@@ -13,3 +13,26 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+
+model User {
+  id String @id
+  email String @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  lastLoginAt DateTime? 
+  provider Provider
+  platform Platform
+  //isVerified Boolean 
+}
+
+enum Platform {
+  IOS
+  ANDROID
+}
+
+enum Provider {
+  GOOGLE
+  FACEBOOK
+  EMAIL
+}
