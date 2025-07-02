@@ -19,7 +19,7 @@ model User {
   email String @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  lastLoginAt DateTime? 
+  lastLoginAt  DateTime @default(now())
   provider Provider
   platform Platform
   //isVerified Boolean 

@@ -10,16 +10,23 @@
     "lint:fix": "eslint . --ext .ts --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "dotenv -e .env.development -- jest",
-    "test:watch": "dotenv -e .env.development -- jest --watch",
-    "test:coverage": "dotenv -e .env.development -- jest --coverage",
+    "test:prepare": "dotenv -e .env.test -- npx prisma migrate reset --force",
+    "test": "npm run test:prepare && dotenv -e .env.test -- jest",
+    "test:watch": "dotenv -e .env.test -- jest --watch",
+    "test:coverage": "dotenv -e .env.test -- jest --coverage",
     "check:types": "tsc --noEmit",
     "prisma:generate:dev": "dotenv -e .env.development -- npx prisma generate",
     "prisma:generate:prod": "dotenv -e .env.production -- npx prisma generate",
     "prisma:migrate:dev": "dotenv -e .env.development -- npx prisma migrate dev",
     "prisma:migrate:prod": "dotenv -e .env.production -- npx prisma migrate deploy",
     "prisma:db:pull:dev": "dotenv -e .env.development -- npx prisma db pull",
-    "prisma:db:pull:prod": "dotenv -e .env.production -- npx prisma db pull"
+    "prisma:db:pull:prod": "dotenv -e .env.production -- npx prisma db pull",
+    "prisma:generate:test": "dotenv -e .env.test -- npx prisma generate",
+    "prisma:migrate:test": "dotenv -e .env.test -- npx prisma migrate deploy",
+    "prisma:db:pull:test": "dotenv -e .env.test -- npx prisma db pull"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   },
   "keywords": [],
   "author": "",
@@ -34,7 +41,8 @@
     "swagger-jsdoc": "^6.2.8",
     "swagger-ui-express": "^5.0.1",
     "winston": "^3.17.0",
-    "winston-daily-rotate-file": "^5.0.0"
+    "winston-daily-rotate-file": "^5.0.0",
+    "zod": "^3.25.67"
   },
   "devDependencies": {
     "@eslint/js": "^9.30.0",

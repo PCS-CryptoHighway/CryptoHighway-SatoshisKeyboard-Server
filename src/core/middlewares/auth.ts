@@ -1,6 +1,6 @@
 import { Response, NextFunction } from 'express';
 import admin from '../config/firebase';
-import { AuthRequest } from '../types/AuthRequest';
+import { AuthRequest } from '../types/request';
 import { HttpError } from '../types/error';
 import logger from '../config/logger';
 
