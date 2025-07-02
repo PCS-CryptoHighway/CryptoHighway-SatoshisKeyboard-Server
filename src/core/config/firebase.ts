@@ -1,5 +1,7 @@
 import admin from 'firebase-admin';
-import * as serviceAccount from '../../../secrets/firebase-admin-key.json';
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const serviceAccount = require('../../../secrets/firebase-admin-key.json');
+
 import logger from './logger';
 
 // export let isInitialized = false;

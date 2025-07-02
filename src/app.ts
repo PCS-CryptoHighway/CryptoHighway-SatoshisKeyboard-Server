@@ -13,7 +13,7 @@ app.use(loggerMiddleware);
 app.use(express.json());
 app.use(rateLimit({ windowMs: 1 * 60 * 1000, max: 100 }));
 
-app.get('/health', health);
+app.use('/health', health);
 
 app.use(authenticator);
 

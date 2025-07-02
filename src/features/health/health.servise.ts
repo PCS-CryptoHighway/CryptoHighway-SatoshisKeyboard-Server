@@ -1,11 +1,13 @@
 import prisma from '../../core/config/db';
 import admin from '../../core/config/firebase';
+import logger from '../../core/config/logger';
 
 export async function checkDb() {
   try {
     await prisma.$queryRaw`SELECT 1`;
     return { ok: true, status: 'ok' };
   } catch (error) {
+    logger.error(error as Error);
     return { ok: false, status: 'error', error };
   }
 }
@@ -16,6 +18,7 @@ export async function checkFirebaseAdmin() {
     await admin.auth().listUsers(1);
     return { ok: true, status: 'ok' };
   } catch (error) {
+    logger.error(error as Error);
     return { ok: false, status: 'error', error };
   }
 }
