@@ -1,7 +1,7 @@
 // src/core/middleware/logger.ts
 
 import { Request, Response, NextFunction } from 'express';
-import logger from '../../config/logger'; // Winston instance
+import logger from '../config/logger'; // Winston instance
 
 export default function loggerMiddleware(req: Request, res: Response, next: NextFunction) {
   const start = Date.now();

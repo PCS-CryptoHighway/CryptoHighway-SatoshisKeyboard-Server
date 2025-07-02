@@ -1,6 +1,6 @@
-import './config/env';
+import './core/config/env';
 import app from './app';
-import logger from './config/logger';
+import logger from './core/config/logger';
 
 const PORT = process.env.PORT || 3000;
 
