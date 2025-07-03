@@ -35,6 +35,7 @@ describe('POST /users', () => {
     expect(res.body.user.provider).toBeDefined();
     expect(res.body.user.avatarUrl).toBe(createUser.avatarUrl);
     expect(res.body.user.username).toBe(createUser.username);
+    expect(res.body.user.lastLoginAt).toBeDefined();
   });
 
   it('should fail if token missing', async () => {
@@ -79,6 +80,7 @@ describe('POST /users', () => {
 
 describe('GET /users/me', () => {
   it('should return auth users with valid token', async () => {
+    const before = Date.now();
     const res = await request(app)
       .get('/users/me')
       .set('Authorization', `Bearer ${global.TEST_ID_TOKEN}`);
@@ -87,6 +89,12 @@ describe('GET /users/me', () => {
     expect(res.body.user).toBeDefined();
     expect(res.body.user.email).toBe(global.TEST_USER_EMAIL);
     expect(res.body.user.id).toBe(global.TEST_USER_UID);
+    const lastLoginAt = new Date(res.body.user.lastLoginAt).getTime();
+    const after = Date.now();
+
+    // 0-5 sn arası bir fark kabul edilebilir
+    expect(lastLoginAt).toBeGreaterThanOrEqual(before);
+    expect(lastLoginAt).toBeLessThanOrEqual(after + 2000); // network gecikmesi için +2sn esneklik
   });
 
   it('should return 401 if auth token is missing', async () => {

@@ -30,7 +30,13 @@ export async function createUser(data: CreateUserCommand) {
 
 export async function getAuthUser(id: string) {
   try {
-    const user = await prisma.user.findUniqueOrThrow({ where: { id } });
+    const lastLoginAt = new Date();
+
+    const user = await prisma.user.update({
+      where: { id },
+      data: { lastLoginAt },
+    });
+
     logger.info('User fetched', { user });
     return user;
   } catch (error) {

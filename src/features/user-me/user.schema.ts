@@ -37,3 +37,5 @@ export const CreateUserCommandSchema = z.object({
   avatarUrl: z.string().url().optional(),
   isVerified: z.boolean(), // Bu alan serviste oluşturulup burada set edilecek
 });
+
+export const updateUserSchema = z.object({});
