@@ -1,14 +1,9 @@
 import { z } from 'zod';
-import { createUserSchema } from './user.schema';
+import { CreateUserCommandSchema, createUserSchema } from './user.schema';
 
 export type CreateUserRequest = z.infer<typeof createUserSchema>['body'];
 
-export type CreateUserCommand = {
-  id: string;
-  email: string;
-  provider: Provider;
-  platform: Platform;
-};
+export type CreateUserCommand = z.infer<typeof CreateUserCommandSchema>;
 
 export enum Provider {
   GOOGLE = 'GOOGLE',

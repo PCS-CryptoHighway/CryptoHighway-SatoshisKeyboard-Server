@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import { createUserHandler } from './user.controller';
-import { validate } from '../../core/middlewares/validate';
+import { validator } from '../../core/middlewares/validator';
 import { createUserSchema } from './user.schema';
 
 const router = Router();
 
-router.post('/', validate(createUserSchema), createUserHandler);
+router.post('/', validator(createUserSchema), createUserHandler);
 
 export default router;
