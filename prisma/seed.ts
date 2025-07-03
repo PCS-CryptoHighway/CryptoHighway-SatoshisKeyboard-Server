@@ -8,15 +8,20 @@ async function main() {
     data: [
       {
         id: 'test-user-1',
+        username: 'test-user-1',
         email: 'test1@example.com',
         provider: 'EMAIL',
         platform: 'ANDROID',
+        isVerified: true,
+        avatarUrl: 'https://example.com/avatar.png',
       },
       {
         id: 'test-user-2',
+        username: 'test-user-2',
         email: 'test2@example.com',
         provider: 'GOOGLE',
         platform: 'IOS',
+        isVerified: false,
       },
     ],
   });

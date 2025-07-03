@@ -16,13 +16,15 @@ datasource db {
 
 model User {
   id String @id
+  username String @unique
   email String @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   lastLoginAt  DateTime @default(now())
   provider Provider
   platform Platform
-  //isVerified Boolean 
+  avatarUrl String?
+  isVerified Boolean @default(false)
 }
 
 enum Platform {

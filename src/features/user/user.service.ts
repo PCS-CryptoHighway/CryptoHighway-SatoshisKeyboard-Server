@@ -27,3 +27,19 @@ export async function createUser(data: CreateUserCommand) {
     throw new HttpError(500, 'Internal server error', { error });
   }
 }
+
+export async function getAuthUser(id: string) {
+  try {
+    const user = await prisma.user.findUniqueOrThrow({ where: { id } });
+    logger.info('User fetched', { user });
+    return user;
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+      logger.warn('Get user failed: user not found', { id });
+      throw new HttpError(404, 'User not found', { id });
+    }
+    if (error instanceof HttpError) throw error;
+    logger.error('Get user failed', { error, id });
+    throw new HttpError(500, 'Internal server error', { error });
+  }
+}

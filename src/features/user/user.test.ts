@@ -2,8 +2,17 @@ import request from 'supertest';
 import app from '../../app';
 import prisma from '../../core/config/db';
 
-const platformValid = 'ANDROID';
-const platformInvalid = 'TOASTER';
+const createUser = {
+  platform: 'IOS',
+  avatarUrl: 'https://example.com/avatar.png',
+  username: 'testuser_' + Math.floor(Math.random() * 10000),
+};
+
+const createInvalidUser = {
+  platform: 'TOASTER',
+  avatarUrl: 'deneme',
+  username: '1',
+};
 
 afterAll(async () => {
   await prisma.$disconnect();
@@ -14,18 +23,22 @@ describe('POST /users', () => {
     const res = await request(app)
       .post('/users')
       .set('Authorization', `Bearer ${global.TEST_ID_TOKEN}`)
-      .send({ platform: platformValid });
+      .send(createUser);
+
+    console.log(res.body);
 
     expect(res.status).toBe(201);
     expect(res.body.user).toBeDefined();
     expect(res.body.user.email).toBe(global.TEST_USER_EMAIL);
     expect(res.body.user.id).toBe(global.TEST_USER_UID);
-    expect(res.body.user.platform).toBe(platformValid);
+    expect(res.body.user.platform).toBe(createUser.platform);
     expect(res.body.user.provider).toBeDefined();
+    expect(res.body.user.avatarUrl).toBe(createUser.avatarUrl);
+    expect(res.body.user.username).toBe(createUser.username);
   });
 
   it('should fail if token missing', async () => {
-    const res = await request(app).post('/users').send({ platform: platformValid });
+    const res = await request(app).post('/users').send(createUser);
 
     expect(res.status).toBe(401);
   });
@@ -34,29 +47,22 @@ describe('POST /users', () => {
     const res = await request(app)
       .post('/users')
       .set('Authorization', 'Bearer fake.invalid.token')
-      .send({ platform: platformValid });
+      .send(createUser);
 
     expect([400, 401]).toContain(res.status);
   });
 
-  it('should fail if platform is missing', async () => {
+  it('should fail if user is invalid', async () => {
     const res = await request(app)
       .post('/users')
       .set('Authorization', `Bearer ${global.TEST_ID_TOKEN}`)
-      .send({}); // platform yok
+      .send(createInvalidUser);
 
     expect(res.status).toBe(400);
-    expect(res.body.message).toMatch(/platform is required/i);
-  });
-
-  it('should fail if platform is invalid', async () => {
-    const res = await request(app)
-      .post('/users')
-      .set('Authorization', `Bearer ${global.TEST_ID_TOKEN}`)
-      .send({ platform: platformInvalid });
-
-    expect(res.status).toBe(400);
-    expect(res.body.message).toMatch(/Invalid enum value/i);
+    // Üç farklı validasyon mesajının da dönmesini bekliyoruz:
+    expect(res.body.message).toMatch(/Invalid enum value/i); // platform
+    expect(res.body.message).toMatch(/must start with a letter/i); // username
+    expect(res.body.message).toMatch(/Invalid url/i); // avatarUrl
   });
 
   it('should fail on duplicate user', async () => {
@@ -64,9 +70,47 @@ describe('POST /users', () => {
     const res = await request(app)
       .post('/users')
       .set('Authorization', `Bearer ${global.TEST_ID_TOKEN}`)
-      .send({ platform: platformValid });
+      .send(createUser);
 
     expect(res.status).toBe(409);
     expect(res.body.message).toMatch(/already exists/i);
+  });
+});
+
+describe('GET /users/me', () => {
+  it('should return auth users with valid token', async () => {
+    const res = await request(app)
+      .get('/users/me')
+      .set('Authorization', `Bearer ${global.TEST_ID_TOKEN}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.user).toBeDefined();
+    expect(res.body.user.email).toBe(global.TEST_USER_EMAIL);
+    expect(res.body.user.id).toBe(global.TEST_USER_UID);
+  });
+
+  it('should return 401 if auth token is missing', async () => {
+    const res = await request(app).get('/users/me');
+
+    expect(res.status).toBe(401);
+  });
+
+  it('should return 404 if user was deleted after login', async () => {
+    const res1 = await request(app)
+      .get('/users/me')
+      .set('Authorization', `Bearer ${global.TEST_ID_TOKEN}`);
+
+    expect(res1.status).toBe(200);
+
+    await prisma.user.deleteMany({
+      where: { id: global.TEST_USER_UID },
+    });
+
+    const res2 = await request(app)
+      .get('/users/me')
+      .set('Authorization', `Bearer ${global.TEST_ID_TOKEN}`);
+
+    expect(res2.status).toBe(404);
+    expect(res2.body.message).toMatch(/not found/i);
   });
 });

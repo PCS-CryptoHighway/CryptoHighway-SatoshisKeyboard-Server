@@ -6,6 +6,15 @@ export const createUserSchema = z.object({
       required_error: 'platform is required',
       invalid_type_error: 'Invalid platform value',
     }),
+    username: z
+      .string()
+      .min(3, 'Username must be at least 3 characters')
+      .max(30, 'Username must be at most 30 characters')
+      .regex(
+        /^[a-zA-Z][a-zA-Z0-9_.]*$/,
+        'Username must start with a letter and can only contain letters, numbers, underscores, and dots',
+      ),
+    avatarUrl: z.string().url().optional(),
   }),
 });
 
@@ -17,4 +26,14 @@ export const CreateUserCommandSchema = z.object({
     required_error: 'platform is required',
     invalid_type_error: 'Invalid platform value',
   }),
+  username: z
+    .string()
+    .min(3, 'Username must be at least 3 characters')
+    .max(30, 'Username must be at most 30 characters')
+    .regex(
+      /^[a-zA-Z][a-zA-Z0-9_.]*$/,
+      'Username must start with a letter and can only contain letters, numbers, underscores, and dots',
+    ),
+  avatarUrl: z.string().url().optional(),
+  isVerified: z.boolean(), // Bu alan serviste oluşturulup burada set edilecek
 });
