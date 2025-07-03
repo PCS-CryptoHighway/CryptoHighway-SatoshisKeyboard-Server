@@ -21,7 +21,7 @@ afterAll(async () => {
 describe('POST /users', () => {
   it('should create user with valid token', async () => {
     const res = await request(app)
-      .post('/users')
+      .post('/users/me')
       .set('Authorization', `Bearer ${global.TEST_ID_TOKEN}`)
       .send(createUser);
 
@@ -38,14 +38,14 @@ describe('POST /users', () => {
   });
 
   it('should fail if token missing', async () => {
-    const res = await request(app).post('/users').send(createUser);
+    const res = await request(app).post('/users/me').send(createUser);
 
     expect(res.status).toBe(401);
   });
 
   it('should fail if token is invalid', async () => {
     const res = await request(app)
-      .post('/users')
+      .post('/users/me')
       .set('Authorization', 'Bearer fake.invalid.token')
       .send(createUser);
 
@@ -54,7 +54,7 @@ describe('POST /users', () => {
 
   it('should fail if user is invalid', async () => {
     const res = await request(app)
-      .post('/users')
+      .post('/users/me')
       .set('Authorization', `Bearer ${global.TEST_ID_TOKEN}`)
       .send(createInvalidUser);
 
@@ -68,7 +68,7 @@ describe('POST /users', () => {
   it('should fail on duplicate user', async () => {
     // Aynı kullanıcıyla bir daha oluşturmayı dene
     const res = await request(app)
-      .post('/users')
+      .post('/users/me')
       .set('Authorization', `Bearer ${global.TEST_ID_TOKEN}`)
       .send(createUser);
 

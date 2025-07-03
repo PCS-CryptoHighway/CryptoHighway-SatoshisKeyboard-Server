@@ -1,4 +1,4 @@
-import { Provider } from '../features/user/user.types';
+import { Provider } from '../features/user-me/user.types';
 
 export const providerMap: Record<string, Provider> = {
   'google.com': Provider.GOOGLE,

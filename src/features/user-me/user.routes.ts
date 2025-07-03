@@ -5,7 +5,7 @@ import { createUserSchema } from './user.schema';
 
 /**
  * @openapi
- * /users:
+ * /users/me:
  *   post:
  *     summary: Yeni kullanıcı oluşturur
  *     tags:
@@ -76,8 +76,6 @@ import { createUserSchema } from './user.schema';
  *         description: Kullanıcı zaten mevcut
  *       500:
  *         description: Sunucu hatası
- *
- * /users/me:
  *   get:
  *     summary: Giriş yapan kullanıcının bilgisini getirir
  *     tags:
@@ -130,6 +128,6 @@ import { createUserSchema } from './user.schema';
 const router = Router();
 
 router.post('/', validator(createUserSchema), createUserHandler);
-router.get('/me', getAuthUserHandler);
+router.get('/', getAuthUserHandler);
 
 export default router;
