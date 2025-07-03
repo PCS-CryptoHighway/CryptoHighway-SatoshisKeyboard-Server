@@ -18,7 +18,7 @@ export const createUserSchema = z.object({
   }),
 });
 
-export const CreateUserCommandSchema = z.object({
+export const createUserCommandSchema = z.object({
   id: z.string().min(1),
   email: z.string().email(),
   provider: z.enum(['GOOGLE', 'FACEBOOK', 'EMAIL']),
@@ -38,4 +38,11 @@ export const CreateUserCommandSchema = z.object({
   isVerified: z.boolean(), // Bu alan serviste oluşturulup burada set edilecek
 });
 
-export const updateUserSchema = z.object({});
+export const updateUserSchema = z.object({
+  avatarUrl: z.string().url().optional(),
+});
+
+export const updateUserCommandSchema = z.object({
+  id: z.string().min(1),
+  avatarUrl: z.string().url().optional(),
+});

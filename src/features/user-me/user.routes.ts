@@ -1,7 +1,11 @@
 import { Router } from 'express';
-import { createUserHandler, getAuthUserHandler } from './user.controller';
+import {
+  createAuthUserHandler,
+  getAuthUserHandler,
+  updateAuthUserHandler,
+} from './user.controller';
 import { validator } from '../../core/middlewares/validator';
-import { createUserSchema } from './user.schema';
+import { createUserSchema, updateUserSchema } from './user.schema';
 
 /**
  * @openapi
@@ -123,11 +127,53 @@ import { createUserSchema } from './user.schema';
  *         description: Kullanıcı bulunamadı
  *       500:
  *         description: Sunucu hatası
+ *   put:
+ *     summary: Kullanıcı profilini günceller
+ *     tags:
+ *       - User
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               avatarUrl:
+ *                 type: string
+ *                 format: url
+ *                 example: "https://cdn.domain.com/avatars/987.png"
+ *     responses:
+ *       200:
+ *         description: Kullanıcı başarıyla güncellendi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 user:
+ *                   $ref: '#/components/schemas/User'
+ *       400:
+ *         description: Geçersiz istek, validation hatası
+ *       401:
+ *         description: Kimlik doğrulama başarısız
+ *       404:
+ *         description: Kullanıcı bulunamadı
+ *       500:
+ *         description: Sunucu hatası
  */
 
 const router = Router();
 
-router.post('/', validator(createUserSchema), createUserHandler);
+router.post('/', validator(createUserSchema), createAuthUserHandler);
 router.get('/', getAuthUserHandler);
+router.put('/', validator(updateUserSchema), updateAuthUserHandler);
+
+// TODO: POST /users/me için username duplicate testlerini kontrol et
+// TODO: PUT /users/me için testler yazılacak
+// TODO: /users/me/verification enpointi yazılacak -> jwt ile maili alıp code gönderilecek (transporter ile) cachede tutulacak (3dk olabilir), provider mail olmak zorunda değil google hesabına da kod göndertmek isteyebiliriz, geriye statüs dönsek yeter
+// TODO: /users/me/confirmation enpointi yazılacak -> jwt ile maili al, cacheden code ile requestten code karşılaştır geriye status dön
+// TODO: DELETE /users/me endpointi yazılacak, burada firebaseden silmeden önce kendimiz silmeliyiz jwt lazım, geriye bir şey dönmeye gerek yok, status dönebiliriz
 
 export default router;

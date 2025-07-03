@@ -1,14 +1,14 @@
 import { AuthRequest } from '../../core/types/request';
 import { NextFunction, Response } from 'express';
-import { createUser, getAuthUser } from './user.service';
-import { CreateUserCommand } from './user.types';
-import { HttpError } from '../../core/types/error'; // Yolunu kontrol et!
+import { createAuthUser, getAuthUser, updateAuthUser } from './user.service';
+import { CreateUserCommand, UpdateUserCommand } from './user.types';
+import { HttpError } from '../../core/types/error';
 import { providerMap } from '../../utils/providerMap';
 
-export async function createUserHandler(req: AuthRequest, res: Response, next: NextFunction) {
+export async function createAuthUserHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const command = toCreateCommand(req);
-    const user = await createUser(command);
+    const user = await createAuthUser(command);
     res.status(201).json({ user });
   } catch (error) {
     next(error);
@@ -33,6 +33,29 @@ function toCreateCommand(req: AuthRequest): CreateUserCommand {
     avatarUrl: avatarUrl ?? user.picture,
     isVerified: user.email_verified ?? false,
   };
+  return command;
+}
+
+export async function updateAuthUserHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const command = toUpdateCommand(req);
+    const user = updateAuthUser(command);
+    res.status(201).json({ user });
+  } catch (error) {
+    next(error);
+  }
+}
+
+function toUpdateCommand(req: AuthRequest): UpdateUserCommand {
+  const user = req.user;
+  if (!user) throw new HttpError(401, 'Unauthorized');
+  const { avatarUrl } = req.body;
+  const id = user.uid;
+  const command: UpdateUserCommand = {
+    id,
+    avatarUrl,
+  };
+
   return command;
 }
 

@@ -1,14 +1,14 @@
 import { Prisma } from '@prisma/client';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
-import { CreateUserCommand } from './user.types';
+import { CreateUserCommand, UpdateUserCommand } from './user.types';
 import { HttpError } from '../../core/types/error'; // Yolu kendi dosya yapına göre güncelle!
-import { CreateUserCommandSchema } from './user.schema';
+import { createUserCommandSchema, updateUserCommandSchema } from './user.schema';
 import { validate } from '../../utils/validate';
 
-export async function createUser(data: CreateUserCommand) {
+export async function createAuthUser(data: CreateUserCommand) {
   try {
-    validate(CreateUserCommandSchema, data);
+    validate(createUserCommandSchema, data);
     const user = await prisma.user.create({
       data,
     });
@@ -37,12 +37,35 @@ export async function getAuthUser(id: string) {
       data: { lastLoginAt },
     });
 
-    logger.info('User fetched', { user });
+    logger.info('User login and fetched', { user });
     return user;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
       logger.warn('Get user failed: user not found', { id });
       throw new HttpError(404, 'User not found', { id });
+    }
+    if (error instanceof HttpError) throw error;
+    logger.error('Get user failed', { error, id });
+    throw new HttpError(500, 'Internal server error', { error });
+  }
+}
+
+export async function updateAuthUser(data: UpdateUserCommand) {
+  const { id, ...updateFields } = data;
+  try {
+    validate(updateUserCommandSchema, data);
+    const user = await prisma.user.update({
+      where: { id },
+      data: updateFields,
+    });
+
+    logger.info('User updated', { id, email: user.email });
+
+    return user;
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+      logger.warn('Get user failed: user not found', { id: data.id });
+      throw new HttpError(404, 'User not found', { id: data.id });
     }
     if (error instanceof HttpError) throw error;
     logger.error('Get user failed', { error, id });
