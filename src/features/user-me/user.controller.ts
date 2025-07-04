@@ -1,6 +1,6 @@
 import { AuthRequest } from '../../core/types/request';
 import { NextFunction, Response } from 'express';
-import { createAuthUser, getAuthUser, updateAuthUser } from './user.service';
+import { createAuthUser, getAuthUser, updateAuthUser, deleteAuthUser } from './user.service';
 import { CreateUserCommand, UpdateUserCommand } from './user.types';
 import { HttpError } from '../../core/types/error';
 import { providerMap } from '../../utils/providerMap';
@@ -57,6 +57,15 @@ function toUpdateCommand(req: AuthRequest): UpdateUserCommand {
   };
 
   return command;
+}
+
+export async function deleteAuthUserHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    await deleteAuthUser(req.user!.id);
+    res.status(200);
+  } catch (error) {
+    next(error);
+  }
 }
 
 export async function getAuthUserHandler(req: AuthRequest, res: Response, next: NextFunction) {

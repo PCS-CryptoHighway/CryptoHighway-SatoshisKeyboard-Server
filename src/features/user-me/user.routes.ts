@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   createAuthUserHandler,
+  deleteAuthUserHandler,
   getAuthUserHandler,
   updateAuthUserHandler,
 } from './user.controller';
@@ -169,11 +170,12 @@ const router = Router();
 router.post('/', validator(createUserSchema), createAuthUserHandler);
 router.get('/', getAuthUserHandler);
 router.put('/', validator(updateUserSchema), updateAuthUserHandler);
+router.delete('/', deleteAuthUserHandler);
 
 // TODO: POST /users/me için username duplicate testlerini kontrol et
 // TODO: PUT /users/me için testler yazılacak
 // TODO: /users/me/verification enpointi yazılacak -> jwt ile maili alıp code gönderilecek (transporter ile) cachede tutulacak (3dk olabilir), provider mail olmak zorunda değil google hesabına da kod göndertmek isteyebiliriz, geriye statüs dönsek yeter
 // TODO: /users/me/confirmation enpointi yazılacak -> jwt ile maili al, cacheden code ile requestten code karşılaştır geriye status dön
-// TODO: DELETE /users/me endpointi yazılacak, burada firebaseden silmeden önce kendimiz silmeliyiz jwt lazım, geriye bir şey dönmeye gerek yok, status dönebiliriz
+// TODO: DELETE /users/me testleri yazılacak
 
 export default router;
