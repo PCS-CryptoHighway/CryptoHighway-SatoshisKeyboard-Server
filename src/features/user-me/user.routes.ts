@@ -163,6 +163,29 @@ import { createUserSchema, updateUserSchema } from './user.schema';
  *         description: Kullanıcı bulunamadı
  *       500:
  *         description: Sunucu hatası
+ * delete:
+ *     summary: Giriş yapan kullanıcının hesabını siler
+ *     tags:
+ *       - User
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Kullanıcı hesabı başarıyla silindi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: Kullanıcı hesabı silindi
+ *       401:
+ *         description: Kimlik doğrulama başarısız
+ *       404:
+ *         description: Kullanıcı bulunamadı
+ *       500:
+ *         description: Sunucu hatası
  */
 
 const router = Router();
@@ -172,7 +195,6 @@ router.get('/', getAuthUserHandler);
 router.put('/', validator(updateUserSchema), updateAuthUserHandler);
 router.delete('/', deleteAuthUserHandler);
 
-// TODO: POST /users/me için username duplicate testlerini kontrol et
 // TODO: PUT /users/me için testler yazılacak
 // TODO: /users/me/verification enpointi yazılacak -> jwt ile maili alıp code gönderilecek (transporter ile) cachede tutulacak (3dk olabilir), provider mail olmak zorunda değil google hesabına da kod göndertmek isteyebiliriz, geriye statüs dönsek yeter
 // TODO: /users/me/confirmation enpointi yazılacak -> jwt ile maili al, cacheden code ile requestten code karşılaştır geriye status dön

@@ -76,6 +76,16 @@ describe('POST /users', () => {
     expect(res.status).toBe(409);
     expect(res.body.message).toMatch(/already exists/i);
   });
+
+  it('should fail on duplicate username', async () => {
+    const res = await request(app)
+      .post('/users/me')
+      .set('Authorization', `Bearer ${global.TEST_ID_TOKEN_2}`)
+      .send(createUser);
+
+    expect(res.status).toBe(409);
+    expect(res.body.message).toMatch(/already exists/i);
+  });
 });
 
 describe('GET /users/me', () => {
