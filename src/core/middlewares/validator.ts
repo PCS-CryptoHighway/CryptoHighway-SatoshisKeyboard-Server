@@ -6,7 +6,7 @@ import { HttpError } from '../types/error'; // Yolu güncelle!
 export function validator(schema: AnyZodObject) {
   return (req: Request, _res: Response, next: NextFunction) => {
     try {
-      schema.parse({ body: req.body });
+      schema.parse(req);
       next();
     } catch (e) {
       if (e instanceof ZodError) {

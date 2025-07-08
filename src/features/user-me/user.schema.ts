@@ -39,7 +39,9 @@ export const createUserCommandSchema = z.object({
 });
 
 export const updateUserSchema = z.object({
-  avatarUrl: z.string().url().optional(),
+  body: z.object({
+    avatarUrl: z.string().url().optional(),
+  }),
 });
 
 export const updateUserCommandSchema = z.object({

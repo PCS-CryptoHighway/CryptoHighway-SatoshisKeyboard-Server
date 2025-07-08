@@ -39,7 +39,7 @@ function toCreateCommand(req: AuthRequest): CreateUserCommand {
 export async function updateAuthUserHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const command = toUpdateCommand(req);
-    const user = updateAuthUser(command);
+    const user = await updateAuthUser(command);
     res.status(201).json({ user });
   } catch (error) {
     next(error);

@@ -14,11 +14,13 @@ const createInvalidUser = {
   username: '1',
 };
 
+const updatedAvatar = 'https://example.com/new-avatar.png';
+
 afterAll(async () => {
   await prisma.$disconnect();
 });
 
-describe('POST /users', () => {
+describe('POST /users/me', () => {
   it('should create user with valid token', async () => {
     const res = await request(app)
       .post('/users/me')
@@ -112,23 +114,49 @@ describe('GET /users/me', () => {
 
     expect(res.status).toBe(401);
   });
+});
 
-  it('should return 404 if user was deleted after login', async () => {
-    const res1 = await request(app)
-      .get('/users/me')
-      .set('Authorization', `Bearer ${global.TEST_ID_TOKEN}`);
+describe('PUT /users/me', () => {
+  it('shoulr update user avatar with valid token and valid data', async () => {
+    const res = await request(app)
+      .put('/users/me')
+      .set('Authorization', `Bearer ${global.TEST_ID_TOKEN}`)
+      .send({ avatarUrl: updatedAvatar });
 
-    expect(res1.status).toBe(200);
+    expect(res.status).toBe(201);
+    expect(res.body.user).toBeDefined();
+    expect(res.body.user.avatarUrl).toBe(updatedAvatar);
+    expect(res.body.user.id).toBe(global.TEST_USER_UID);
+  });
 
+  it('should return 400 if avatarUrl is invalid', async () => {
+    const res = await request(app)
+      .put('/users/me')
+      .set('Authorization', `Bearer ${global.TEST_ID_TOKEN}`)
+      .send({ avatarUrl: 'not-a-valid-url' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toMatch(/Invalid url/i);
+  });
+
+  it('should return 401 if auth token is missing', async () => {
+    const res = await request(app).put('/users/me').send({ avatarUrl: updatedAvatar });
+
+    expect(res.status).toBe(401);
+  });
+
+  it('should return 404 if user is not found in DB', async () => {
+    // Kullanıcıyı sil
     await prisma.user.deleteMany({
       where: { id: global.TEST_USER_UID },
     });
 
-    const res2 = await request(app)
-      .get('/users/me')
-      .set('Authorization', `Bearer ${global.TEST_ID_TOKEN}`);
+    const res = await request(app)
+      .put('/users/me')
+      .set('Authorization', `Bearer ${global.TEST_ID_TOKEN}`)
+      .send({ avatarUrl: updatedAvatar });
 
-    expect(res2.status).toBe(404);
-    expect(res2.body.message).toMatch(/not found/i);
+    expect(res.status).toBe(404);
+    expect(res.body.message).toMatch(/User not found/i);
   });
 });

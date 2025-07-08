@@ -68,13 +68,11 @@ async function deleteTestUser(idToken: string) {
 
 // Testlerden önce user oluştur ve idToken al
 beforeAll(async () => {
-  await createTestUser(TEST_EMAIL, TEST_PASSWORD);
   const user1 = await signInTestUser(TEST_EMAIL, TEST_PASSWORD);
   global.TEST_ID_TOKEN = user1.idToken!;
   global.TEST_USER_EMAIL = TEST_EMAIL;
   global.TEST_USER_UID = user1.localId!;
 
-  await createTestUser(TEST_EMAIL_2, TEST_PASSWORD_2);
   const user2 = await signInTestUser(TEST_EMAIL_2, TEST_PASSWORD_2);
   global.TEST_ID_TOKEN_2 = user2.idToken!;
   global.TEST_USER_EMAIL_2 = TEST_EMAIL_2;
@@ -82,7 +80,7 @@ beforeAll(async () => {
 });
 
 // Testlerden sonra user'ı sil
-afterAll(async () => {
-  await deleteTestUser(global.TEST_ID_TOKEN);
-  await deleteTestUser(global.TEST_ID_TOKEN_2);
-});
+// afterAll(async () => {
+//   await deleteTestUser(global.TEST_ID_TOKEN);
+//   await deleteTestUser(global.TEST_ID_TOKEN_2);
+// });

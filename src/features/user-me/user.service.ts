@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { CreateUserCommand, UpdateUserCommand } from './user.types';
-import { HttpError } from '../../core/types/error'; // Yolu kendi dosya yapına göre güncelle!
+import { HttpError } from '../../core/types/error';
 import { createUserCommandSchema, updateUserCommandSchema } from './user.schema';
 import { validate } from '../../utils/validate';
 
@@ -58,9 +58,7 @@ export async function updateAuthUser(data: UpdateUserCommand) {
       where: { id },
       data: updateFields,
     });
-
     logger.info('User updated', { id, email: user.email });
-
     return user;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
