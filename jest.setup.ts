@@ -3,10 +3,6 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const API_KEY = process.env.FIREBASE_API_KEY!;
-const TEST_EMAIL = 'testuser@criptohighway.com';
-const TEST_PASSWORD = 'Test1234!';
-const TEST_EMAIL_2 = 'testuser2@criptohighway.com';
-const TEST_PASSWORD_2 = 'Test1234!';
 
 // Kullanıcıyı oluşturur, varsa hata vermez
 async function createTestUser(email: string, password: string) {
@@ -68,15 +64,25 @@ async function deleteTestUser(idToken: string) {
 
 // Testlerden önce user oluştur ve idToken al
 beforeAll(async () => {
-  const user1 = await signInTestUser(TEST_EMAIL, TEST_PASSWORD);
-  global.TEST_ID_TOKEN = user1.idToken!;
-  global.TEST_USER_EMAIL = TEST_EMAIL;
-  global.TEST_USER_UID = user1.localId!;
+  global.testUsers = {};
+  const USERS = [
+    { key: 'createUser1', email: 'createuser1@criptohighway.com', password: 'Test1234!' },
+    { key: 'createUser2', email: 'createuser2@criptohighway.com', password: 'Test1234!' },
+    { key: 'updateUser', email: 'updateuser@criptohighway.com', password: 'Test1234!' },
+    { key: 'getUser', email: 'getuser@criptohighway.com', password: 'Test1234!' },
+    { key: 'deleteUser', email: 'deleteuser@criptohighway.com', password: 'Test1234!' },
+  ];
 
-  const user2 = await signInTestUser(TEST_EMAIL_2, TEST_PASSWORD_2);
-  global.TEST_ID_TOKEN_2 = user2.idToken!;
-  global.TEST_USER_EMAIL_2 = TEST_EMAIL_2;
-  global.TEST_USER_UID_2 = user2.localId!;
+  for (const user of USERS) {
+    await createTestUser(user.email, user.password);
+    const session = await signInTestUser(user.email, user.password);
+
+    global.testUsers[user.key] = {
+      idToken: session.idToken,
+      email: user.email,
+      uid: session.localId,
+    };
+  }
 });
 
 // Testlerden sonra user'ı sil

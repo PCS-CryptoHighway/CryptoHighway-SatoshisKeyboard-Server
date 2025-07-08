@@ -73,8 +73,7 @@ export async function updateAuthUser(data: UpdateUserCommand) {
 
 export async function deleteAuthUser(id: string) {
   try {
-    await prisma.user.delete({ where: { id } });
-
+    await prisma.user.delete({ where: { id: id } });
     logger.info('User deleted', { id });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
