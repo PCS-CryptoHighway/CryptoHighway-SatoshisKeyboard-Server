@@ -5,6 +5,8 @@ import { CreateUserCommand, UpdateUserCommand } from './user.types';
 import { HttpError } from '../../core/types/error';
 import { createUserCommandSchema, updateUserCommandSchema } from './user.schema';
 import { validate } from '../../utils/validate';
+import transporter from '../../core/config/transporter';
+import { getHtmlTemplate } from '../../utils/getVerificationHtml';
 
 export async function createAuthUser(data: CreateUserCommand) {
   try {
@@ -84,4 +86,13 @@ export async function deleteAuthUser(id: string) {
     logger.error('Delete user failed', { error, id });
     throw new HttpError(500, 'Internal server error', { error });
   }
+}
+
+export async function sendVerificationCode(email: string) {
+  const info = await transporter.sendMail({
+    from: '"CryptoHighway" <info@seezsoft.com>',
+    to: email,
+    subject: 'CryptoHighway Doğrulama Kodun',
+    html: getHtmlTemplate('111111'),
+  });
 }

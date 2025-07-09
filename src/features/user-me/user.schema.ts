@@ -48,3 +48,16 @@ export const updateUserCommandSchema = z.object({
   id: z.string().min(1),
   avatarUrl: z.string().url().optional(),
 });
+
+export const verificationRequestSchema = z.object({
+  body: z.object({
+    email: z.string().email(),
+  }),
+});
+
+export const confirmationRequestSchema = z.object({
+  body: z.object({
+    email: z.string().email(),
+    code: z.string().length(6),
+  }),
+});
