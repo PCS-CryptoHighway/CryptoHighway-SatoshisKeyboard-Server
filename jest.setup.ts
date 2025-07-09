@@ -66,11 +66,11 @@ async function deleteTestUser(idToken: string) {
 beforeAll(async () => {
   global.testUsers = {};
   const USERS = [
-    { key: 'createUser1', email: 'createuser1@criptohighway.com', password: 'Test1234!' },
-    { key: 'createUser2', email: 'createuser2@criptohighway.com', password: 'Test1234!' },
-    { key: 'updateUser', email: 'updateuser@criptohighway.com', password: 'Test1234!' },
-    { key: 'getUser', email: 'getuser@criptohighway.com', password: 'Test1234!' },
-    { key: 'deleteUser', email: 'deleteuser@criptohighway.com', password: 'Test1234!' },
+    { key: 'createUser1', email: 'createuser1@cryptohighway.com', password: 'Test1234!' },
+    { key: 'createUser2', email: 'createuser2@cryptohighway.com', password: 'Test1234!' },
+    { key: 'updateUser', email: 'updateuser@cryptohighway.com', password: 'Test1234!' },
+    { key: 'getUser', email: 'getuser@cryptohighway.com', password: 'Test1234!' },
+    { key: 'deleteUser', email: 'deleteuser@cryptohighway.com', password: 'Test1234!' },
   ];
 
   for (const user of USERS) {
