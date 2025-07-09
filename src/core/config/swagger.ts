@@ -7,7 +7,7 @@ const options = {
   definition: {
     openapi: '3.0.0',
     info: {
-      title: 'Cripto Highway API',
+      title: 'Crypto Highway API',
       version: '1.0.0',
     },
     components: {
