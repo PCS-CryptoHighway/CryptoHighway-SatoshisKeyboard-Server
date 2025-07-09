@@ -4,18 +4,23 @@ import loggerMiddleware from './core/middlewares/logger';
 import errorMiddleware from './core/middlewares/error';
 import rateLimit from 'express-rate-limit';
 import { authenticator } from './core/middlewares/auth';
-
-import health from './features/health/health.routes';
+import userRouter from './features/user-me/user.routes';
+import healthRouter from './features/health/health.routes';
+import { setupSwagger } from './core/config/swagger';
 
 const app = express();
 
 app.use(loggerMiddleware);
 app.use(express.json());
+
+setupSwagger(app);
+
 app.use(rateLimit({ windowMs: 1 * 60 * 1000, max: 100 }));
 
-app.use('/health', health);
+app.use('/health', healthRouter);
 
 app.use(authenticator);
+app.use('/users/me', userRouter);
 
 app.use(errorMiddleware);
 
