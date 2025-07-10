@@ -1,7 +1,7 @@
 import { AuthRequest } from '../../core/types/request';
 import { NextFunction, Response } from 'express';
-import { createAuthUser, getAuthUser, updateAuthUser, deleteAuthUser } from './user.service';
-import { CreateUserCommand, UpdateUserCommand } from './user.types';
+import { createAuthUser, getAuthUser, updateAuthUser, deleteAuthUser } from './user-me.service';
+import { CreateUserCommand, UpdateUserCommand } from './user-me.types';
 import { HttpError } from '../../core/types/error';
 import { providerMap } from '../../utils/providerMap';
 

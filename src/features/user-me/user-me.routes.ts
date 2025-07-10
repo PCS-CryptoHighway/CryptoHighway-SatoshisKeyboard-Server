@@ -4,9 +4,9 @@ import {
   deleteAuthUserHandler,
   getAuthUserHandler,
   updateAuthUserHandler,
-} from './user.controller';
+} from './user-me.controller';
 import { validator } from '../../core/middlewares/validator';
-import { createUserSchema, updateUserSchema } from './user.schema';
+import { createUserSchema, updateUserSchema } from './user-me.schema';
 
 /**
  * @openapi
