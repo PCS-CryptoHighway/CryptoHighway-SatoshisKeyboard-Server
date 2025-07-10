@@ -12,6 +12,7 @@
     "format:check": "prettier --check .",
     "test:prepare": "dotenv -e .env.test -- npx prisma migrate reset --force",
     "test": "npm run test:prepare && dotenv -e .env.test -- jest",
+    "test:file": "dotenv -e .env.test -- jest",
     "test:watch": "dotenv -e .env.test -- jest --watch",
     "test:coverage": "dotenv -e .env.test -- jest --coverage",
     "check:types": "tsc --noEmit",
@@ -45,6 +46,7 @@
     "swagger-ui-express": "^5.0.1",
     "winston": "^3.17.0",
     "winston-daily-rotate-file": "^5.0.0",
+    "ws": "^8.18.3",
     "zod": "^3.25.67"
   },
   "devDependencies": {
@@ -60,6 +62,7 @@
     "@types/swagger-jsdoc": "^6.0.4",
     "@types/swagger-ui-express": "^4.1.8",
     "@types/winston": "^2.4.4",
+    "@types/ws": "^8.18.1",
     "@typescript-eslint/eslint-plugin": "^8.35.1",
     "@typescript-eslint/parser": "^8.35.1",
     "cross-env": "^7.0.3",
