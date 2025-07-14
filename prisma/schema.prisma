@@ -72,4 +72,7 @@ enum Platform {
   WEB
 }
 
-
+// TODO: Role schema ve endpointleri yazılacak, User için endpointler yazılacak
+// TODO: Games endpointleri yazılacak
+// TODO: Roller için permission middlewareları yazılacak
+// TODO: users endpointleri yazılacak

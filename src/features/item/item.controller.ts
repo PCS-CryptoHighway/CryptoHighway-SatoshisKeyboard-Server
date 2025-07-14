@@ -11,6 +11,8 @@ import { Request, Response } from 'express';
 import { createItem, deleteItem, getItem, listItem, updateItem } from './item.service';
 import { ListItemRequest } from '../../core/types/schema';
 
+// TODO: Testleri yazılacak
+
 export const createItemHandler = async (req: Request, res: Response, next: NextFunction) => {
   const { body } = req as unknown as CreateItemRequest;
 
