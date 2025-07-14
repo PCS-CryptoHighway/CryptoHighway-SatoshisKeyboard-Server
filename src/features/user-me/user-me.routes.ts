@@ -4,9 +4,9 @@ import {
   deleteAuthUserHandler,
   getAuthUserHandler,
   updateAuthUserHandler,
-} from './user.controller';
+} from './user-me.controller';
 import { validator } from '../../core/middlewares/validator';
-import { createUserSchema, updateUserSchema } from './user.schema';
+import { createUserSchema, updateUserSchema } from './user-me.schema';
 
 /**
  * @openapi
@@ -29,7 +29,7 @@ import { createUserSchema, updateUserSchema } from './user.schema';
  *             properties:
  *               platform:
  *                 type: string
- *                 enum: [IOS, ANDROID]
+ *                 enum: [IOS, ANDROID, WEB]
  *                 example: IOS
  *               username:
  *                 type: string
@@ -57,11 +57,10 @@ import { createUserSchema, updateUserSchema } from './user.schema';
  *                       example: "user@example.com"
  *                     provider:
  *                       type: string
- *                       enum: [GOOGLE, FACEBOOK, EMAIL]
- *                       example: "GOOGLE"
+ *                       example: "google.com"
  *                     platform:
  *                       type: string
- *                       enum: [IOS, ANDROID]
+ *                       enum: [IOS, ANDROID, WEB]
  *                       example: "IOS"
  *                     username:
  *                       type: string
@@ -106,11 +105,10 @@ import { createUserSchema, updateUserSchema } from './user.schema';
  *                       example: "user@example.com"
  *                     provider:
  *                       type: string
- *                       enum: [GOOGLE, FACEBOOK, EMAIL]
- *                       example: "GOOGLE"
+ *                       example: "google.com"
  *                     platform:
  *                       type: string
- *                       enum: [IOS, ANDROID]
+ *                       enum: [IOS, ANDROID, WEB]
  *                       example: "IOS"
  *                     username:
  *                       type: string

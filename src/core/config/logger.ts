@@ -29,7 +29,7 @@ const logger = createLogger({
       ),
     }),
     new DailyRotateFile({
-      filename: path.join(__dirname, '../../logs/application-%DATE%.log'),
+      filename: path.join(__dirname, '../../../logs/application-%DATE%.log'),
       datePattern: 'YYYY-MM-DD',
       maxFiles: '14d', // 14 günlük log saklama
       zippedArchive: true,

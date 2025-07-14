@@ -1,9 +1,9 @@
 import { Prisma } from '@prisma/client';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
-import { CreateUserCommand, UpdateUserCommand } from './user.types';
+import { CreateUserCommand, UpdateUserCommand } from './user-me.types';
 import { HttpError } from '../../core/types/error';
-import { createUserCommandSchema, updateUserCommandSchema } from './user.schema';
+import { createUserCommandSchema, updateUserCommandSchema } from './user-me.schema';
 import { validate } from '../../utils/validate';
 
 export async function createAuthUser(data: CreateUserCommand) {
