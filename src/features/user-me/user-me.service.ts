@@ -1,10 +1,10 @@
-import { Prisma } from '@prisma/client';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { CreateUserCommand, UpdateUserCommand } from './user-me.types';
 import { HttpError } from '../../core/types/error';
 import { createUserCommandSchema, updateUserCommandSchema } from './user-me.schema';
 import { validate } from '../../utils/validate';
+import { prismaProblems } from '../../utils/problems';
 
 export async function createAuthUser(data: CreateUserCommand) {
   try {
@@ -15,16 +15,8 @@ export async function createAuthUser(data: CreateUserCommand) {
     logger.info('User created', { id: user.id, email: user.email });
     return user;
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-      logger.warn('User creation failed: duplicate key', {
-        target: error.meta?.target,
-        data,
-      });
-      throw new HttpError(409, 'User already exists', { target: error.meta?.target });
-    }
     if (error instanceof HttpError) throw error;
-    logger.error('User creation failed', { error, data });
-    throw new HttpError(500, 'Internal server error', { error });
+    throw prismaProblems(error, 'User');
   }
 }
 
@@ -40,13 +32,8 @@ export async function getAuthUser(id: string) {
     logger.info('User login and fetched', { user });
     return user;
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
-      logger.warn('Get user failed: user not found', { id });
-      throw new HttpError(404, 'User not found', { id });
-    }
     if (error instanceof HttpError) throw error;
-    logger.error('Get user failed', { error, id });
-    throw new HttpError(500, 'Internal server error', { error });
+    throw prismaProblems(error, 'User');
   }
 }
 
@@ -61,13 +48,8 @@ export async function updateAuthUser(data: UpdateUserCommand) {
     logger.info('User updated', { id, email: user.email });
     return user;
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
-      logger.warn('Update user failed: user not found', { id: data.id });
-      throw new HttpError(404, 'User not found', { id: data.id });
-    }
     if (error instanceof HttpError) throw error;
-    logger.error('Update user failed', { error, id });
-    throw new HttpError(500, 'Internal server error', { error });
+    throw prismaProblems(error, 'User');
   }
 }
 
@@ -76,12 +58,7 @@ export async function deleteAuthUser(id: string) {
     await prisma.user.delete({ where: { id: id } });
     logger.info('User deleted', { id });
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
-      logger.warn('Delete user failed: user not found', { id });
-      throw new HttpError(404, 'User not found', { id });
-    }
     if (error instanceof HttpError) throw error;
-    logger.error('Delete user failed', { error, id });
-    throw new HttpError(500, 'Internal server error', { error });
+    throw prismaProblems(error, 'User');
   }
 }
