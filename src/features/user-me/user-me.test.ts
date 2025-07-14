@@ -66,6 +66,7 @@ describe('POST /users/me', () => {
     expect(res.body.user.id).toBe(user.uid);
     expect(res.body.user.platform).toBe(createUser.platform);
     expect(res.body.user.provider).toBeDefined();
+    expect(res.body.user.identities).toBeDefined();
     expect(res.body.user.avatarUrl).toBe(createUser.avatarUrl);
     expect(res.body.user.username).toBe(createUser.username);
     expect(res.body.user.lastLoginAt).toBeDefined();

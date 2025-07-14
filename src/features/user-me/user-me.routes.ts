@@ -29,7 +29,7 @@ import { createUserSchema, updateUserSchema } from './user-me.schema';
  *             properties:
  *               platform:
  *                 type: string
- *                 enum: [IOS, ANDROID]
+ *                 enum: [IOS, ANDROID, WEB]
  *                 example: IOS
  *               username:
  *                 type: string
@@ -57,11 +57,10 @@ import { createUserSchema, updateUserSchema } from './user-me.schema';
  *                       example: "user@example.com"
  *                     provider:
  *                       type: string
- *                       enum: [GOOGLE, FACEBOOK, EMAIL]
- *                       example: "GOOGLE"
+ *                       example: "google.com"
  *                     platform:
  *                       type: string
- *                       enum: [IOS, ANDROID]
+ *                       enum: [IOS, ANDROID, WEB]
  *                       example: "IOS"
  *                     username:
  *                       type: string
@@ -106,11 +105,10 @@ import { createUserSchema, updateUserSchema } from './user-me.schema';
  *                       example: "user@example.com"
  *                     provider:
  *                       type: string
- *                       enum: [GOOGLE, FACEBOOK, EMAIL]
- *                       example: "GOOGLE"
+ *                       example: "google.com"
  *                     platform:
  *                       type: string
- *                       enum: [IOS, ANDROID]
+ *                       enum: [IOS, ANDROID, WEB]
  *                       example: "IOS"
  *                     username:
  *                       type: string

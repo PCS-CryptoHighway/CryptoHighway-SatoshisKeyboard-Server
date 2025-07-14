@@ -2,10 +2,6 @@ import { z } from 'zod';
 
 export const createUserSchema = z.object({
   body: z.object({
-    platform: z.enum(['IOS', 'ANDROID'], {
-      required_error: 'platform is required',
-      invalid_type_error: 'Invalid platform value',
-    }),
     username: z
       .string()
       .min(3, 'Username must be at least 3 characters')
@@ -14,6 +10,10 @@ export const createUserSchema = z.object({
         /^[a-zA-Z][a-zA-Z0-9_.]*$/,
         'Username must start with a letter and can only contain letters, numbers, underscores, and dots',
       ),
+    platform: z.enum(['IOS', 'ANDROID', 'WEB'], {
+      required_error: 'platform is required',
+      invalid_type_error: 'Invalid platform value',
+    }),
     avatarUrl: z.string().url().optional(),
   }),
 });
@@ -21,8 +21,9 @@ export const createUserSchema = z.object({
 export const createUserCommandSchema = z.object({
   id: z.string().min(1),
   email: z.string().email(),
-  provider: z.enum(['GOOGLE', 'FACEBOOK', 'EMAIL']),
-  platform: z.enum(['IOS', 'ANDROID'], {
+  provider: z.string(),
+  identities: z.record(z.string(), z.array(z.string())),
+  platform: z.enum(['IOS', 'ANDROID', 'WEB'], {
     required_error: 'platform is required',
     invalid_type_error: 'Invalid platform value',
   }),
@@ -35,7 +36,7 @@ export const createUserCommandSchema = z.object({
       'Username must start with a letter and can only contain letters, numbers, underscores, and dots',
     ),
   avatarUrl: z.string().url().optional(),
-  isVerified: z.boolean(), // Bu alan serviste oluşturulup burada set edilecek
+  isVerified: z.boolean(),
 });
 
 export const updateUserSchema = z.object({

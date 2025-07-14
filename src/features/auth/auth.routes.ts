@@ -5,6 +5,14 @@ import { confirmVerificationHandler, sendVerificationCodeHandler } from './auth.
 
 const router = Router();
 
+/*
+ * @openapi
+ *
+ *
+ *
+ *
+ */
+
 router.post('/verifications', validator(verifyRequestSchema), sendVerificationCodeHandler);
 
 router.post(
