@@ -8,6 +8,7 @@ import { HttpError } from '../../core/types/error';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
+import { prismaProblems } from '../../utils/problems';
 
 export async function sendVerificationCodeHandler(req: Request, res: Response, next: NextFunction) {
   try {
@@ -57,10 +58,8 @@ export async function confirmVerificationHandler(req: Request, res: Response, ne
         data: { isVerified: true },
       });
     } catch (err) {
-      if (err instanceof PrismaClientKnownRequestError && err.code === 'P2025') {
-        throw new HttpError(404, 'User not found to verify ' + email);
-      }
-      throw err;
+      if (err instanceof HttpError) throw err;
+      throw prismaProblems(err, 'User');
     }
 
     await redisClient.del(getVerificationKey(email));

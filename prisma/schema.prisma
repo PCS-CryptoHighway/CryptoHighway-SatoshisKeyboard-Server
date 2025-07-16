@@ -25,6 +25,7 @@ model User {
   provider String
   platform Platform
   avatarUrl String?
+  status String
   isVerified Boolean @default(false)
   items UserItem[]
   roles Role[] @relation("UserRole")
@@ -100,3 +101,8 @@ enum Platform {
   ANDROID
   WEB
 }
+
+// TODO: Role schema ve endpointleri yazılacak, User için endpointler yazılacak
+// TODO: Games endpointleri yazılacak
+// TODO: Roller için permission middlewareları yazılacak
+// TODO: users endpointleri yazılacak

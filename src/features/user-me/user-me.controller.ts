@@ -27,6 +27,7 @@ function toCreateCommand(req: AuthRequest): CreateUserCommand {
     id,
     username,
     email,
+    state: 'ACTIVE',
     provider: user.firebase.sign_in_provider,
     identities: user.firebase.identities,
     platform,
