@@ -36,7 +36,7 @@ export const createUserCommandSchema = z.object({
       'Username must start with a letter and can only contain letters, numbers, underscores, and dots',
     ),
   avatarUrl: z.string().url().optional(),
-  state: z.enum(['ACTIVE', 'INACTIVE']),
+  status: z.enum(['ACTIVE', 'INACTIVE']),
   isVerified: z.boolean(),
 });
 

@@ -1,0 +1,151 @@
+import prisma from '../../core/config/db';
+import { validate } from '../../utils/validate';
+import {
+  addRolePermissionsCommandSchema,
+  createRoleCommandSchema,
+  deleteRolePermissionsCommandSchema,
+  updateRoleCommandSchema,
+} from './role.schema';
+import {
+  AddRolePermissionsCommand,
+  CreateRoleCommand,
+  DeleteRolePermissionsCommand,
+  UpdateRoleCommand,
+} from './role.types';
+import { HttpError } from '../../core/types/error';
+import { prismaProblems } from '../../utils/problems';
+import { buildOrderBy, buildWhere } from '../../utils/filterParser';
+import { ListItemRequest } from '../../core/types/schema';
+
+export const createRole = async (data: CreateRoleCommand) => {
+  try {
+    validate(createRoleCommandSchema, data);
+    const result = await prisma.role.create({
+      data,
+    });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Role');
+  }
+};
+
+export const updateRole = async (data: UpdateRoleCommand) => {
+  try {
+    validate(updateRoleCommandSchema, data);
+    const result = await prisma.role.update({
+      where: { id: data.id },
+      data: data,
+    });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Role');
+  }
+};
+
+export const deleteRole = async (id: string) => {
+  try {
+    const result = await prisma.role.delete({
+      where: { id },
+    });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Role');
+  }
+};
+
+export const getRole = async (id: string) => {
+  try {
+    const result = await prisma.role.findUnique({
+      where: { id },
+    });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Role');
+  }
+};
+
+export const listRole = async (req: ListItemRequest) => {
+  const { search, query, page, size, sort } = req.query;
+  try {
+    const where = buildWhere({
+      search,
+      query,
+      searchFields: ['name'],
+    });
+    const orderBy = buildOrderBy(sort);
+    const [items, totalItems] = await Promise.all([
+      prisma.role.findMany({
+        where,
+        orderBy,
+        skip: (page - 1) * size,
+        take: size,
+      }),
+      prisma.item.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(totalItems / size);
+
+    return {
+      data: items,
+      page,
+      size,
+      totalItems,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPrevPage: page > 1,
+    };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Role');
+  }
+};
+
+export const addRolePermissions = async (data: AddRolePermissionsCommand) => {
+  try {
+    validate(addRolePermissionsCommandSchema, data);
+    const { roleId, permissionIds } = data;
+    const result = await prisma.rolePermission.createMany({
+      data: permissionIds.map(permissionId => ({
+        roleId,
+        permissionId,
+      })),
+      skipDuplicates: true,
+    });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'RolePermission');
+  }
+};
+
+export const deleteRolePermissions = async (data: DeleteRolePermissionsCommand) => {
+  try {
+    validate(deleteRolePermissionsCommandSchema, data);
+    const { roleId, permissionIds, all } = data;
+
+    if (all) {
+      const result = await prisma.rolePermission.deleteMany({
+        where: { roleId },
+      });
+      return result;
+    }
+
+    if (permissionIds && permissionIds.length > 0) {
+      const result = await prisma.rolePermission.deleteMany({
+        where: {
+          roleId,
+          permissionId: { in: permissionIds },
+        },
+      });
+      return result;
+    }
+    throw new HttpError(400, 'You must provide permissionIds or set all: true');
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Role');
+  }
+};

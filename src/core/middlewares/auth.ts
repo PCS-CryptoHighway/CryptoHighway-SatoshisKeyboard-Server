@@ -4,7 +4,7 @@ import { AuthRequest } from '../types/request';
 import { HttpError } from '../types/error';
 import logger from '../config/logger';
 
-export async function authenticator(req: AuthRequest, res: Response, next: NextFunction) {
+export async function authenticator(req: AuthRequest, _res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
