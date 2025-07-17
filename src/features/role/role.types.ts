@@ -14,14 +14,7 @@ import {
 
 export interface Permission {
   resourceName: string;
-  action: Action;
-}
-
-export enum Action {
-  READ = 'READ',
-  UPDATE = 'UPDATE',
-  CREATE = 'CREATE',
-  DELETE = 'DELETE',
+  action: string;
 }
 
 export type CreateRoleRequest = z.infer<typeof createRoleRequestSchema>;

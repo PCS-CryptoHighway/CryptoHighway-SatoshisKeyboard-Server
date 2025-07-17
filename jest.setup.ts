@@ -73,6 +73,7 @@ beforeAll(async () => {
     { key: 'deleteUser', email: 'deleteuser@cryptohighway.com', password: 'Test1234!' },
     { key: 'websocketUser', email: 'websocketUser@cryptohighway.com', password: 'Test1234!' },
     { key: 'emailVerifyUser', email: 'emailverifyuser@cryptohighway.com', password: 'Test1234!' },
+    { key: 'adminUser', email: 'adminuser@cryptohighway.com', password: 'Test1234!' },
   ];
 
   for (const user of USERS) {

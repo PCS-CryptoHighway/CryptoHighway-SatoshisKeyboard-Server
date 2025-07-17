@@ -84,7 +84,7 @@ export const listRole = async (req: ListItemRequest) => {
         skip: (page - 1) * size,
         take: size,
       }),
-      prisma.item.count({ where }),
+      prisma.role.count({ where }),
     ]);
 
     const totalPages = Math.ceil(totalItems / size);

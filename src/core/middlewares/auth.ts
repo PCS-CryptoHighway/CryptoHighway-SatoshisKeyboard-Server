@@ -3,6 +3,37 @@ import admin from '../config/firebase';
 import { AuthRequest } from '../types/request';
 import { HttpError } from '../types/error';
 import logger from '../config/logger';
+import prisma from '../config/db';
+import { Permission } from '../../features/role/role.types';
+import { SecurityContext, setSecureContext } from '../config/context';
+
+async function getSecurityContext(userId: string) {
+  const userRoles = await prisma.userRole.findMany({
+    where: { userId },
+    include: { role: true },
+  });
+
+  const roles = userRoles.map(ur => ur.role.name);
+
+  const roleIds = userRoles.map(ur => ur.roleId);
+
+  const rolePermissions = await prisma.rolePermission.findMany({
+    where: { roleId: { in: roleIds } },
+    include: { permission: true },
+  });
+
+  const permissions: string[] = rolePermissions.map(
+    rp => `${rp.permission.resourceName}/${rp.permission.action}`,
+  );
+
+  const ctx: SecurityContext = {
+    userId,
+    roles,
+    permissions,
+  };
+
+  return ctx;
+}
 
 export async function authenticator(req: AuthRequest, _res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
@@ -17,6 +48,10 @@ export async function authenticator(req: AuthRequest, _res: Response, next: Next
   try {
     const decodedToken = await admin.auth().verifyIdToken(token);
     req.user = decodedToken;
+    const ctx = await getSecurityContext(decodedToken.uid);
+    setSecureContext(ctx, async () => {
+      await next();
+    });
     next();
   } catch (error) {
     return next(new HttpError(401, 'Unauthorized access', { error, path: req.originalUrl }));

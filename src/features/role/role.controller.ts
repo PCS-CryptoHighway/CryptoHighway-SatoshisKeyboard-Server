@@ -1,19 +1,12 @@
 import { NextFunction, Request, Response } from 'express';
 import { AuthRequest } from '../../core/types/request';
-import { unknown } from 'zod';
 import {
   AddRolePermissionsCommand,
-  AddRolePermissionsRequest,
   CreateRoleCommand,
-  CreateRoleRequest,
   DeleteRolePermissionsCommand,
-  DeleteRolePermissionsRequest,
-  DeleteRoleRequest,
-  GetRoleRequest,
   UpdateRoleCommand,
-  UpdateRoleRequest,
 } from './role.types';
-import { ListItemRequest } from '../../core/types/schema';
+import { listItemRequestSchema } from '../../core/types/schema';
 import {
   addRolePermissions,
   createRole,
@@ -27,9 +20,9 @@ import {
 //TODO: Role endpoint testleri yazılacak
 
 export async function createRoleHandler(req: AuthRequest, res: Response, next: NextFunction) {
-  const { body } = req.body as unknown as CreateRoleRequest;
+  const { name, status } = req.body;
 
-  const command: CreateRoleCommand = body;
+  const command: CreateRoleCommand = { name, status };
 
   try {
     const result = await createRole(command);
@@ -40,9 +33,10 @@ export async function createRoleHandler(req: AuthRequest, res: Response, next: N
 }
 
 export async function updateRoleHandler(req: AuthRequest, res: Response, next: NextFunction) {
-  const { body, params } = req as unknown as UpdateRoleRequest;
+  const { id } = req.params;
+  const { name, status } = req.body;
 
-  const command: UpdateRoleCommand = { ...body, ...params };
+  const command: UpdateRoleCommand = { id, name, status };
 
   try {
     const result = await updateRole(command);
@@ -53,33 +47,32 @@ export async function updateRoleHandler(req: AuthRequest, res: Response, next: N
 }
 
 export async function deleteRoleHandler(req: AuthRequest, res: Response, next: NextFunction) {
-  const { params } = req as unknown as DeleteRoleRequest;
+  const { id } = req.params;
 
   try {
-    const result = await deleteRole(params.id);
-    res.status(201).json(result);
+    const result = await deleteRole(id);
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }
 }
 
 export async function getRoleHandler(req: AuthRequest, res: Response, next: NextFunction) {
-  const { params } = req as unknown as GetRoleRequest;
+  const { id } = req.params;
 
   try {
-    const result = await getRole(params.id);
-    res.status(201).json(result);
+    const result = await getRole(id);
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }
 }
 
 export const listRoleHandler = async (req: Request, res: Response, next: NextFunction) => {
-  const query = req as unknown as ListItemRequest;
-
   try {
+    const query = listItemRequestSchema.parse({ query: req.query });
     const result = await listRole(query);
-    res.status(201).json(result);
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }
@@ -90,13 +83,14 @@ export async function addRolePermissionsHandler(
   res: Response,
   next: NextFunction,
 ) {
-  const { body, params } = req.body as unknown as AddRolePermissionsRequest;
+  const { roleId } = req.params;
+  const { permissionIds } = req.body;
 
-  const command: AddRolePermissionsCommand = { ...body, roleId: params.id };
+  const command: AddRolePermissionsCommand = { roleId, permissionIds };
 
   try {
     const result = await addRolePermissions(command);
-    res.status(201).json(result);
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }
@@ -107,13 +101,14 @@ export async function deleteRolePermissionsHandler(
   res: Response,
   next: NextFunction,
 ) {
-  const { params, body } = req as unknown as DeleteRolePermissionsRequest;
+  const { roleId } = req.params;
+  const { permissionIds, all } = req.body;
 
-  const command: DeleteRolePermissionsCommand = { ...body, roleId: params.id };
+  const command: DeleteRolePermissionsCommand = { roleId, permissionIds, all };
 
   try {
     const result = await deleteRolePermissions(command);
-    res.status(201).json(result);
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }
