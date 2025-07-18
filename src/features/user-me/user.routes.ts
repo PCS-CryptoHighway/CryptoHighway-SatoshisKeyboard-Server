@@ -195,7 +195,6 @@ router.get('/', getAuthUserHandler);
 router.put('/', validator(updateUserSchema), updateAuthUserHandler);
 router.delete('/', deleteAuthUserHandler);
 
-// TODO: /users/me/verification enpointi yazılacak -> jwt ile maili alıp code gönderilecek (transporter ile) cachede tutulacak (3dk olabilir), provider mail olmak zorunda değil google hesabına da kod göndertmek isteyebiliriz, geriye statüs dönsek yeter
-// TODO: /users/me/confirmation enpointi yazılacak -> jwt ile maili al, cacheden code ile requestten code karşılaştır geriye status dön
+//TODO: change-email, change-password için endpointler yazılacak mı ?
 
 export default router;

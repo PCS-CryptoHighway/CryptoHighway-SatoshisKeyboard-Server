@@ -7,6 +7,8 @@ import { createUserCommandSchema, updateUserCommandSchema } from './user.schema'
 import { validate } from '../../utils/validate';
 import transporter from '../../core/config/transporter';
 import { getHtmlTemplate } from '../../utils/getVerificationHtml';
+import { setCache } from '../../core/services/redis.service';
+import { randomInt } from 'crypto';
 
 export async function createAuthUser(data: CreateUserCommand) {
   try {
@@ -88,11 +90,14 @@ export async function deleteAuthUser(id: string) {
   }
 }
 
-export async function sendVerificationCode(email: string) {
-  const info = await transporter.sendMail({
+export async function sendVerificationCode(email: string): Promise<void> {
+  const code = String(randomInt(100000, 999999));
+  await setCache(`verify:${email}`, code, 600);
+  await transporter.sendMail({
     from: '"CryptoHighway" <info@seezsoft.com>',
     to: email,
     subject: 'CryptoHighway Doğrulama Kodun',
-    html: getHtmlTemplate('111111'),
+    html: getHtmlTemplate(code),
   });
+  logger.info('Verification code sended ', { email: email });
 }
