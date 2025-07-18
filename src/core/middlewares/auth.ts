@@ -49,10 +49,7 @@ export async function authenticator(req: AuthRequest, _res: Response, next: Next
     const decodedToken = await admin.auth().verifyIdToken(token);
     req.user = decodedToken;
     const ctx = await getSecurityContext(decodedToken.uid);
-    setSecureContext(ctx, async () => {
-      await next();
-    });
-    next();
+    setSecureContext(ctx, async () => next());
   } catch (error) {
     return next(new HttpError(401, 'Unauthorized access', { error, path: req.originalUrl }));
   }

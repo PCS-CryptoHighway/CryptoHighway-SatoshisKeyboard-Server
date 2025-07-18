@@ -10,21 +10,25 @@ const PORT = 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 
 async function bootstrap() {
+  let redisReady = false;
   try {
     await initRedis();
     logger.info('✅ Redis initialized.');
-
-    const server = http.createServer(app);
-    const wss = new WebSocketServer({ server });
-    initWebSocketServer(wss);
-
-    server.listen(PORT, '0.0.0.0', () => {
-      logger.info(`🚀 Server is running on http://${HOST}:${PORT}`);
-    });
+    redisReady = true;
   } catch (err) {
-    logger.error('❌ Startup failed:', err);
-    process.exit(1); // Uygulama başlamasın, doğrudan çıksın
+    logger.warn('⚠️ Redis could not be initialized! Continuing without Redis cache...', err);
   }
+
+  const server = http.createServer(app);
+  const wss = new WebSocketServer({ server });
+  initWebSocketServer(wss);
+
+  server.listen(PORT, '0.0.0.0', () => {
+    logger.info(`🚀 Server is running on http://${HOST}:${PORT}`);
+    if (!redisReady) {
+      logger.warn('🚨 Redis not connected! Some features may not work as expected.');
+    }
+  });
 }
 
 bootstrap();

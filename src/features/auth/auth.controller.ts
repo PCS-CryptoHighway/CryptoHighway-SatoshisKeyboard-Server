@@ -2,13 +2,12 @@ import { NextFunction, Request, Response } from 'express';
 import transporter from '../../core/config/transporter';
 import { randomInt } from 'crypto';
 import { getHtmlTemplate } from '../../utils/getVerificationHtml';
-import redisClient from '../../core/config/redis';
 import { getVerificationKey } from '../../utils/redisKey';
 import { HttpError } from '../../core/types/error';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 import { prismaProblems } from '../../utils/problems';
+import { delCache, getCache, setCache } from '../../core/services/redis.service';
 
 export async function sendVerificationCodeHandler(req: Request, res: Response, next: NextFunction) {
   try {
@@ -16,12 +15,7 @@ export async function sendVerificationCodeHandler(req: Request, res: Response, n
 
     const code = randomInt(100000, 999999).toString();
 
-    await redisClient.set(getVerificationKey(email), code, {
-      expiration: {
-        type: 'EX',
-        value: 600,
-      },
-    });
+    await setCache(getVerificationKey(email), code, 60 * 1000);
 
     const info = await transporter.sendMail({
       from: 'CryptoHighway <info@seezsoft.com>',
@@ -45,13 +39,10 @@ export async function sendVerificationCodeHandler(req: Request, res: Response, n
 export async function confirmVerificationHandler(req: Request, res: Response, next: NextFunction) {
   try {
     const { email, code } = req.body;
-
-    const redisCode = await redisClient.get(getVerificationKey(email));
-
+    const redisCode = await getCache<string>(getVerificationKey(email));
     if (!redisCode || redisCode !== code) {
       throw new HttpError(400, 'Invalid or expired verification code');
     }
-
     try {
       await prisma.user.update({
         where: { email },
@@ -61,9 +52,7 @@ export async function confirmVerificationHandler(req: Request, res: Response, ne
       if (err instanceof HttpError) throw err;
       throw prismaProblems(err, 'User');
     }
-
-    await redisClient.del(getVerificationKey(email));
-
+    await delCache(getVerificationKey(email));
     res.status(200).json({
       message: 'verification is successfull',
     });

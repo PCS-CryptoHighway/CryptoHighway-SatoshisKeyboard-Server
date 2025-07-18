@@ -1,5 +1,3 @@
-// src/utils/logger.ts
-
 import { createLogger, format, transports } from 'winston';
 import DailyRotateFile from 'winston-daily-rotate-file';
 import path from 'path';
@@ -23,15 +21,12 @@ const logger = createLogger({
   transports: [
     new transports.Console({
       level: logLevel,
-      format: format.combine(
-        format.colorize(), // renkli console çıktısı
-        logFormat,
-      ),
+      format: format.combine(format.colorize(), logFormat),
     }),
     new DailyRotateFile({
       filename: path.join(__dirname, '../../../logs/application-%DATE%.log'),
       datePattern: 'YYYY-MM-DD',
-      maxFiles: '14d', // 14 günlük log saklama
+      maxFiles: '14d',
       zippedArchive: true,
       level: 'info',
     }),

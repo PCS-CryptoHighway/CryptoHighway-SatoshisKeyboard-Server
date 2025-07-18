@@ -1,3 +1,4 @@
+import logger from '../config/logger';
 import redisClient from '../config/redis';
 
 export async function setCache<T>(key: string, value: T, ttlSeconds = 60): Promise<void> {
@@ -12,7 +13,11 @@ export async function getCache<T>(key: string): Promise<T | null> {
   try {
     return JSON.parse(data) as T;
   } catch (err) {
-    // parse hatası olursa null dön (veya istersen error fırlat)
+    logger.error('Redis Parse Error', err);
     return null;
   }
+}
+
+export async function delCache(key: string) {
+  await redisClient.del(key);
 }

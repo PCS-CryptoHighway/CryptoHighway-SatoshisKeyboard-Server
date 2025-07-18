@@ -245,8 +245,6 @@ describe('DELETE /users/me', () => {
       .delete('/users/me')
       .set('Authorization', `Bearer ${user.idToken}`);
 
-    console.log(res);
-
     expect(res.status).toBe(404);
     expect(res.body.message).toMatch(/User not found/i);
   });
