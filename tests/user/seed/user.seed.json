@@ -6,7 +6,7 @@
     "identities": {
       "email": ["getuser@cryptohighway.com"]
     },
-    "provilder": "password",
+    "provider": "password",
     "platform": "IOS",
     "avatarUrl": "https://deneme",
     "isVerified": true
@@ -18,7 +18,7 @@
     "identities": {
       "email": ["updateuser@cryptohighway.com"]
     },
-    "provilder": "password",
+    "provider": "password",
     "platform": "IOS",
     "avatarUrl": "https://deneme",
     "isVerified": true
@@ -30,7 +30,7 @@
     "identities": {
       "email": ["deleteuser@cryptohighway.com"]
     },
-    "provilder": "password",
+    "provider": "password",
     "platform": "IOS",
     "avatarUrl": "https://deneme",
     "isVerified": true
