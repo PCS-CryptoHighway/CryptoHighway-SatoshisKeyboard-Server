@@ -1,7 +1,7 @@
 import request from 'supertest';
 import app from '../../src/app';
 import prisma from '../../src/core/config/db';
-import { userSeed } from './seed/user.seed';
+import { userSeed } from './seed/user.start';
 import { createTestUser, signInTestUser } from '../../src/utils/firebaseRestApi';
 
 const createUser = {
@@ -21,10 +21,7 @@ const updatedAvatar = 'https://example.com/new-avatar.png';
 beforeAll(async () => {
   await createTestUser('createuser@cryptohighway.com', 'Test1234!');
   await createTestUser('createuser2@cryptohighway.com', 'Test1234!');
-  await createTestUser('getuser@cryptohighway.com', 'Test1234!');
   await createTestUser('getuser2@cryptohighway.com', 'Test1234!');
-  await createTestUser('deleteuser@cryptohighway.com', 'Test1234!');
-  await createTestUser('updateuser@cryptohighway.com', 'Test1234!');
   await userSeed();
 });
 
@@ -197,7 +194,6 @@ describe('DELETE /users/me', () => {
 
     expect(del.status).toBe(200);
 
-    // 3. Tekrar GET yap → 404 beklenmeli
     const getAfter = await request(app)
       .get('/users/me')
       .set('Authorization', `Bearer ${user.idToken}`);

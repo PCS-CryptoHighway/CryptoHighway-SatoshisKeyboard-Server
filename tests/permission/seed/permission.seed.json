@@ -1,0 +1,89 @@
+[
+  {
+    "id": "1e8e1f62-7c2a-4e63-9b37-111111111111",
+    "resourceName": "role",
+    "action": "CREATE"
+  },
+  {
+    "id": "2e8e1f62-7c2a-4e63-9b37-222222222222",
+    "resourceName": "role",
+    "action": "UPDATE"
+  },
+  {
+    "id": "3e8e1f62-7c2a-4e63-9b37-333333333333",
+    "resourceName": "role",
+    "action": "DELETE"
+  },
+  {
+    "id": "4e8e1f62-7c2a-4e63-9b37-444444444444",
+    "resourceName": "role",
+    "action": "QUERY"
+  },
+  {
+    "id": "5e8e1f62-7c2a-4e63-9b37-555555555555",
+    "resourceName": "role",
+    "action": "READ"
+  },
+  {
+    "id": "6e8e1f62-7c2a-4e63-9b37-666666666666",
+    "resourceName": "role",
+    "action": "ADD_PERMISSION"
+  },
+  {
+    "id": "7e8e1f62-7c2a-4e63-9b37-777777777777",
+    "resourceName": "role",
+    "action": "DELETE_PERMISSION"
+  },
+
+  {
+    "id": "8e8e1f62-7c2a-4e63-9b37-888888888888",
+    "resourceName": "user",
+    "action": "CREATE"
+  },
+  {
+    "id": "9e8e1f62-7c2a-4e63-9b37-999999999999",
+    "resourceName": "user",
+    "action": "UPDATE"
+  },
+  {
+    "id": "10e8e1f62-7c2a-4e63-9b37-101010101010",
+    "resourceName": "user",
+    "action": "DELETE"
+  },
+  {
+    "id": "11e8e1f62-7c2a-4e63-9b37-111111111112",
+    "resourceName": "user",
+    "action": "QUERY"
+  },
+  {
+    "id": "12e8e1f62-7c2a-4e63-9b37-121212121212",
+    "resourceName": "user",
+    "action": "READ"
+  },
+
+  {
+    "id": "13e8e1f62-7c2a-4e63-9b37-131313131313",
+    "resourceName": "permission",
+    "action": "CREATE"
+  },
+  {
+    "id": "14e8e1f62-7c2a-4e63-9b37-141414141414",
+    "resourceName": "permission",
+    "action": "UPDATE"
+  },
+  {
+    "id": "15e8e1f62-7c2a-4e63-9b37-151515151515",
+    "resourceName": "permission",
+    "action": "DELETE"
+  },
+  {
+    "id": "16e8e1f62-7c2a-4e63-9b37-161616161616",
+    "resourceName": "permission",
+    "action": "QUERY"
+  },
+  {
+    "id": "17e8e1f62-7c2a-4e63-9b37-171717171717",
+    "resourceName": "permission",
+    "action": "READ"
+  }
+]

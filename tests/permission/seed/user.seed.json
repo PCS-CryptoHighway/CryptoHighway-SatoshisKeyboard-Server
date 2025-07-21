@@ -1,0 +1,41 @@
+[
+  {
+    "id": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "username": "user",
+    "email": "user@cryptohighway.com",
+    "identities": {
+      "email": ["user@cryptohighway.com"]
+    },
+    "provider": "password",
+    "platform": "IOS",
+    "avatarUrl": "https://deneme",
+    "isVerified": true,
+    "status": "ACTIVE"
+  },
+  {
+    "id": "KFlCr4bv35P6YJYcRwbe2yc2Onl2",
+    "username": "adminuser",
+    "email": "adminuser@cryptohighway.com",
+    "identities": {
+      "email": ["adminuser@cryptohighway.com"]
+    },
+    "provider": "password",
+    "platform": "IOS",
+    "avatarUrl": "https://deneme",
+    "isVerified": true,
+    "status": "ACTIVE"
+  },
+  {
+    "id": "Wv579mzhEvU0Y2pTXKz7nOSsNEi2",
+    "username": "superadminuser",
+    "email": "superadminuser@cryptohighway.com",
+    "identities": {
+      "email": ["superadminuser@cryptohighway.com"]
+    },
+    "provider": "password",
+    "platform": "IOS",
+    "avatarUrl": "https://deneme",
+    "isVerified": true,
+    "status": "ACTIVE"
+  }
+]

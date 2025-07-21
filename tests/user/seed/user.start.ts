@@ -22,6 +22,7 @@ export async function userSeed() {
         platform: user.platform,
         avatarUrl: user.avatarUrl,
         isVerified: user.isVerified,
+        status: user.status,
       },
     });
   }

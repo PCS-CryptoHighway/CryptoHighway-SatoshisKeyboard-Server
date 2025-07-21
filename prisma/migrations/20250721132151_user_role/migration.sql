@@ -1,22 +1,23 @@
-/*
-  Warnings:
+-- CreateEnum
+CREATE TYPE "Platform" AS ENUM ('IOS', 'ANDROID', 'WEB');
 
-  - Added the required column `identities` to the `User` table without a default value. This is not possible if the table is not empty.
-  - Added the required column `status` to the `User` table without a default value. This is not possible if the table is not empty.
-  - Changed the type of `provider` on the `User` table. No cast exists, the column would be dropped and recreated, which cannot be done if there is data, since the column is required.
+-- CreateTable
+CREATE TABLE "User" (
+    "id" TEXT NOT NULL,
+    "username" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    "lastLoginAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "identities" JSONB NOT NULL,
+    "provider" TEXT NOT NULL,
+    "platform" "Platform" NOT NULL,
+    "avatarUrl" TEXT,
+    "status" TEXT NOT NULL,
+    "isVerified" BOOLEAN NOT NULL DEFAULT false,
 
-*/
--- AlterEnum
-ALTER TYPE "Platform" ADD VALUE 'WEB';
-
--- AlterTable
-ALTER TABLE "User" ADD COLUMN     "identities" JSONB NOT NULL,
-ADD COLUMN     "status" TEXT NOT NULL,
-DROP COLUMN "provider",
-ADD COLUMN     "provider" TEXT NOT NULL;
-
--- DropEnum
-DROP TYPE "Provider";
+    CONSTRAINT "User_pkey" PRIMARY KEY ("id")
+);
 
 -- CreateTable
 CREATE TABLE "Role" (
@@ -97,6 +98,12 @@ CREATE TABLE "Game" (
 
     CONSTRAINT "Game_pkey" PRIMARY KEY ("id")
 );
+
+-- CreateIndex
+CREATE UNIQUE INDEX "User_username_key" ON "User"("username");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Role_name_key" ON "Role"("name");

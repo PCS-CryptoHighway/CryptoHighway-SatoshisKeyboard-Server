@@ -1,6 +1,11 @@
+import app from '../../src/app';
+import { signInTestUser } from '../../src/utils/firebaseRestApi';
+import { permissionSeed } from './seed/permission.start';
 import request from 'supertest';
-import app from '../../app';
-import prisma from '../../core/config/db';
+
+beforeAll(async () => {
+  await permissionSeed();
+});
 
 const createPermission = {
   resourceName: 'resource',
@@ -13,7 +18,7 @@ const createInvalidPermission = {
 
 describe('POST /permissions', () => {
   it('should create permission with super admin', async () => {
-    const user = global.testUsers['adminUser'];
+    const user = await signInTestUser('superadminuser@cryptohighway.com', 'Test1234!');
 
     const res = await request(app)
       .post('/permissions')
@@ -27,7 +32,7 @@ describe('POST /permissions', () => {
     expect(res.body.action).toBe(createPermission.action);
   });
   it('should not create if not valid permission with super admin', async () => {
-    const user = global.testUsers['adminUser'];
+    const user = await signInTestUser('superadminuser@cryptohighway.com', 'Test1234!');
 
     const res = await request(app)
       .post('/permissions')
@@ -37,7 +42,7 @@ describe('POST /permissions', () => {
     expect(res.status).toBe(400);
   });
   it('should not create permission and return 403 if user is unauthorized', async () => {
-    const user = global.testUsers['user'];
+    const user = await signInTestUser('user@cryptohighway.com', 'Test1234!');
 
     const res = await request(app)
       .post('/permissions')
