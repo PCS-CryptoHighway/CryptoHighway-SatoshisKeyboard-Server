@@ -13,24 +13,11 @@
     "status": "ACTIVE"
   },
   {
-    "id": "KFlCr4bv35P6YJYcRwbe2yc2Onl2",
-    "username": "adminuser",
-    "email": "adminuser@cryptohighway.com",
+    "id": "TZbJ6HpFnwU7XTbCTKr6Smq2p2S2",
+    "username": "update-permission-user",
+    "email": "update-permission-user@cryptohighway.com",
     "identities": {
-      "email": ["adminuser@cryptohighway.com"]
-    },
-    "provider": "password",
-    "platform": "IOS",
-    "avatarUrl": "https://deneme",
-    "isVerified": true,
-    "status": "ACTIVE"
-  },
-  {
-    "id": "Wv579mzhEvU0Y2pTXKz7nOSsNEi2",
-    "username": "superadminuser",
-    "email": "superadminuser@cryptohighway.com",
-    "identities": {
-      "email": ["superadminuser@cryptohighway.com"]
+      "email": ["update-permission-user@cryptohighway.com"]
     },
     "provider": "password",
     "platform": "IOS",

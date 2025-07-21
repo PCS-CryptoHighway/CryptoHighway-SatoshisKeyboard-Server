@@ -12,6 +12,7 @@ import { getSecureContext } from '../config/context';
  */
 export function checkPermission(permission: string, allowRoles: string[] = []): boolean {
   const ctx = getSecureContext();
+
   if (!ctx) return false;
 
   if (ctx.roles.includes('SUPER_ADMIN')) {

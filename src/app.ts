@@ -26,7 +26,7 @@ app.use('/auth', authRouter);
 app.use(authenticator);
 app.use('/users/me', userRouter);
 app.use('/roles', roleRouter);
-app.use('/permissions', roleRouter);
+app.use('/permissions', permissionRouter);
 app.use(errorMiddleware);
 
 export default app;

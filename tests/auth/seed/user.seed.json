@@ -1,0 +1,15 @@
+[
+  {
+    "id": "0SduUWo0r4WWNWovjc0ZznlyEDz2",
+    "username": "emailverifyuser",
+    "email": "emailverifyuser@cryptohighway.com",
+    "identities": {
+      "email": ["emailverifyuser@cryptohighway.com"]
+    },
+    "provider": "password",
+    "platform": "IOS",
+    "avatarUrl": "https://deneme",
+    "isVerified": false,
+    "status": "ACTIVE"
+  }
+]

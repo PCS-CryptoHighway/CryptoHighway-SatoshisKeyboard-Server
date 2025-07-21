@@ -45,6 +45,7 @@ export const deletePermission = async (id: string) => {
 export const getPermission = async (id: string) => {
   try {
     const permission = await prisma.permission.findUnique({ where: { id } });
+    if (!permission) throw new HttpError(404, `Permission id:${id} not found`);
     return permission;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -53,7 +54,7 @@ export const getPermission = async (id: string) => {
 };
 
 export const listPermission = async (req: ListItemRequest) => {
-  const { search, query, page, size, sort } = req.query;
+  const { search, query, page = 1, size = 20, sort } = req.query;
   const where = buildWhere({
     search,
     query,

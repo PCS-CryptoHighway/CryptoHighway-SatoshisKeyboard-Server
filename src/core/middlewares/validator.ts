@@ -10,7 +10,7 @@ export function validator(schema: AnyZodObject) {
       next();
     } catch (e) {
       if (e instanceof ZodError) {
-        const issues = e.errors.map(i => i.message).join('; ');
+        const issues = e.errors.map(i => `${i.path.join('.')}: ${i.message}`).join('; ');
         return next(new HttpError(400, issues, { errors: e.errors }));
       }
     }
