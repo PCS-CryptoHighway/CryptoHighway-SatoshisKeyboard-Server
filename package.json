@@ -26,9 +26,6 @@
     "prisma:migrate:test": "dotenv -e .env.test -- npx prisma migrate deploy",
     "prisma:db:pull:test": "dotenv -e .env.test -- npx prisma db pull"
   },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
-  },
   "keywords": [],
   "author": "",
   "license": "ISC",
@@ -66,6 +63,7 @@
     "@typescript-eslint/eslint-plugin": "^8.35.1",
     "@typescript-eslint/parser": "^8.35.1",
     "cross-env": "^7.0.3",
+    "cross-var": "^1.1.0",
     "dotenv-cli": "^8.0.0",
     "eslint": "^9.30.0",
     "eslint-config-prettier": "^10.1.5",

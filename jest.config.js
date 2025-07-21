@@ -13,7 +13,6 @@ module.exports = {
   clearMocks: true,
   coverageDirectory: 'coverage',
   collectCoverageFrom: ['src/**/*.ts', '!src/**/*.test.ts'],
-  setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   moduleNameMapper: {
     '^nodemailer$': '<rootDir>/src/__mocks__/nodemailer.ts',
   },
