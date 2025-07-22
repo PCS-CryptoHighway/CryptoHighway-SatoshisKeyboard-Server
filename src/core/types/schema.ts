@@ -6,8 +6,25 @@ export const idParamSchema = z.object({
   }),
 });
 
-export const listItemRequestSchema = z.object({
+export const requestSchema = z.object({
   query: z.object({
+    includes: z
+      .string()
+      .optional()
+      .transform(val =>
+        val
+          ? val
+              .split(',')
+              .map(x => x.trim())
+              .filter(Boolean)
+          : [],
+      ),
+  }),
+});
+
+// Liste için genişleten schema
+export const listItemRequestSchema = requestSchema.extend({
+  query: requestSchema.shape.query.extend({
     page: z
       .string()
       .optional()
@@ -38,6 +55,7 @@ export const listItemRequestSchema = z.object({
   }),
 });
 
+export type RequestModel = z.infer<typeof requestSchema>;
 export type ListItemRequest = z.infer<typeof listItemRequestSchema>;
 
 export interface PageResult<T> {

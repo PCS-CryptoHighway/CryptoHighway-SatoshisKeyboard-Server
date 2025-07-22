@@ -190,8 +190,25 @@ describe('GET /roles', () => {
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
-    expect(res.body.name).toBe('USER');
-    expect(res.body.status).toBe('ACTIVE');
+    console.log(res.body);
+    expect(res.body.data.name).toBe('USER');
+    expect(res.body.data.status).toBe('ACTIVE');
+    expect(res.body.includes).toBeUndefined();
+  });
+
+  it('should return 200 with id includes = permissions and users', async () => {
+    const user = permissionUser;
+
+    const res = await request(app)
+      .get('/roles/11111111-1111-1111-1111-111111111111?includes=permissions,users')
+      .set('Authorization', `Bearer ${user.idToken}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.name).toBe('USER');
+    expect(res.body.data.status).toBe('ACTIVE');
+    expect(res.body.includes).toBeDefined();
+    expect(res.body.includes.permissions).toBeDefined();
+    expect(res.body.includes.users).toBeDefined();
   });
 
   it('should return 404 with not found id', async () => {
@@ -220,7 +237,7 @@ describe('GET /roles', () => {
     const res = await request(app).get('/roles').set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
-    expect(res.body.data).toBeDefined();
+    expect(Array.isArray(res.body.items)).toBe(true);
   });
 
   it('should return 200 and role list with page and size query', async () => {
@@ -231,26 +248,7 @@ describe('GET /roles', () => {
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
-    expect(res.body.data).toBeDefined();
-    expect(Array.isArray(res.body.data)).toBe(true);
-    expect(res.body.page).toBe(1);
-    expect(res.body.size).toBe(5);
-    expect(res.body.totalItems).toBeGreaterThanOrEqual(5);
-    expect(res.body.totalPages).toBeGreaterThanOrEqual(1);
-    expect(typeof res.body.hasNextPage).toBe('boolean');
-    expect(typeof res.body.hasPrevPage).toBe('boolean');
-  });
-
-  it('should return 200 and role list with page and size query', async () => {
-    const user = permissionUser;
-
-    const res = await request(app)
-      .get('/roles?page=1&size=5')
-      .set('Authorization', `Bearer ${user.idToken}`);
-
-    expect(res.status).toBe(200);
-    expect(res.body.data).toBeDefined();
-    expect(Array.isArray(res.body.data)).toBe(true);
+    expect(Array.isArray(res.body.items)).toBe(true);
     expect(res.body.page).toBe(1);
     expect(res.body.size).toBe(5);
     expect(res.body.totalItems).toBeGreaterThanOrEqual(5);
@@ -267,13 +265,12 @@ describe('GET /roles', () => {
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
-    expect(res.body.data).toBeDefined();
-    expect(Array.isArray(res.body.data)).toBe(true);
+    expect(Array.isArray(res.body.items)).toBe(true);
     expect(res.body.page).toBe(1);
     expect(res.body.size).toBe(10);
     expect(res.body.totalItems).toBeGreaterThanOrEqual(1);
 
-    expect(res.body.data[0].name).toBe('USER');
+    expect(res.body.items[0].data.name).toBe('USER');
   });
 
   it('should return roles filtered by search param with default page and size', async () => {
@@ -284,14 +281,37 @@ describe('GET /roles', () => {
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
-    expect(res.body.data).toBeDefined();
-    expect(Array.isArray(res.body.data)).toBe(true);
+    expect(Array.isArray(res.body.items)).toBe(true);
     expect(res.body.page).toBe(1);
     expect(res.body.size).toBe(10);
 
-    res.body.data.forEach((role: any) => {
-      expect(role.name).toContain('ROLE');
-      expect(['ACTIVE', 'INACTIVE']).toContain(role.status); // Örnek status kontrolü
+    res.body.items.forEach((role: any) => {
+      expect(role.data.name).toContain('ROLE');
+      expect(['ACTIVE', 'INACTIVE']).toContain(role.data.status); // Örnek status kontrolü
+    });
+  });
+
+  it('returns roles with permissions when includes=permissions and users', async () => {
+    const user = permissionUser;
+
+    const res = await request(app)
+      .get('/roles?includes=permissions,users')
+      .set('Authorization', `Bearer ${user.idToken}`);
+
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body.items)).toBe(true);
+
+    expect(res.body).toHaveProperty('page');
+    expect(res.body).toHaveProperty('size');
+    expect(res.body).toHaveProperty('totalItems');
+    expect(res.body).toHaveProperty('totalPages');
+    expect(res.body).toHaveProperty('hasNextPage');
+    expect(res.body).toHaveProperty('hasPrevPage');
+
+    res.body.items.forEach((item: any) => {
+      expect(item).toHaveProperty('includes');
+      expect(item.includes).toHaveProperty('permissions');
+      expect(item.includes).toHaveProperty('users');
     });
   });
 });

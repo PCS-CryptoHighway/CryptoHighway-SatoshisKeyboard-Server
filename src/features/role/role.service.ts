@@ -61,6 +61,7 @@ export const getRole = async (id: string) => {
   try {
     const result = await prisma.role.findUnique({
       where: { id },
+      include: {},
     });
     if (!result) throw new HttpError(404, `role with id: ${id} is not found`);
     return result;
@@ -147,5 +148,31 @@ export const deleteRolePermissions = async (data: DeleteRolePermissionsCommand) 
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Role');
+  }
+};
+
+// TODO: controller ve routerları yazılacak aşağıdaki 2 fonksiyonun
+
+export const getRolePermissions = async (roleId: string) => {
+  try {
+    const rolePermissions = await prisma.rolePermission.findMany({
+      where: { roleId },
+      include: { permission: true },
+    });
+    return rolePermissions.map(rp => rp.permission);
+  } catch (error) {
+    throw prismaProblems(error, 'RolePermission');
+  }
+};
+
+export const getUsersByRoleId = async (roleId: string) => {
+  try {
+    const users = await prisma.userRole.findMany({
+      where: { roleId },
+      include: { user: true },
+    });
+    return users.map(u => u.user);
+  } catch (error) {
+    throw prismaProblems(error, 'RolePermission');
   }
 };

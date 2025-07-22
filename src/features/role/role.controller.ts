@@ -6,7 +6,7 @@ import {
   DeleteRolePermissionsCommand,
   UpdateRoleCommand,
 } from './role.types';
-import { listItemRequestSchema } from '../../core/types/schema';
+import { listItemRequestSchema, requestSchema } from '../../core/types/schema';
 import {
   addRolePermissions,
   createRole,
@@ -16,8 +16,11 @@ import {
   listRole,
   updateRole,
 } from './role.service';
+import { ResponseModelBuilder } from '../../core/rest/response';
+import { roleIncludeFetchers, RoleIncludeMap } from './role.fetchers';
+import { Role } from '@prisma/client';
 
-//TODO: Role endpoint testleri yazılacak
+const builder = new ResponseModelBuilder<Role, RoleIncludeMap>(roleIncludeFetchers);
 
 export async function createRoleHandler(req: AuthRequest, res: Response, next: NextFunction) {
   const { name, status } = req.body;
@@ -59,10 +62,11 @@ export async function deleteRoleHandler(req: AuthRequest, res: Response, next: N
 
 export async function getRoleHandler(req: AuthRequest, res: Response, next: NextFunction) {
   const { id } = req.params;
-
+  const query = requestSchema.parse({ query: req.query });
   try {
     const result = await getRole(id);
-    res.status(200).json(result);
+    const responseModel = await builder.toModel(result, query);
+    res.status(200).json(responseModel);
   } catch (error) {
     next(error);
   }
@@ -71,8 +75,16 @@ export async function getRoleHandler(req: AuthRequest, res: Response, next: Next
 export const listRoleHandler = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const query = listItemRequestSchema.parse({ query: req.query });
-    const result = await listRole(query);
-    res.status(200).json(result);
+    const pageResult = await listRole(query);
+    const response = await builder.toPageModel(
+      pageResult.data,
+      query,
+      pageResult.page,
+      pageResult.size,
+      pageResult.totalItems,
+    );
+
+    res.status(200).json(response);
   } catch (error) {
     next(error);
   }
