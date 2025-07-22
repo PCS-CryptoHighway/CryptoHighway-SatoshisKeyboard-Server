@@ -13,8 +13,7 @@ import { createUserSchema, updateUserSchema } from './user-me.schema';
  * /users/me:
  *   post:
  *     summary: Yeni kullanıcı oluşturur
- *     tags:
- *       - User
+ *     tags: [User]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -22,22 +21,7 @@ import { createUserSchema, updateUserSchema } from './user-me.schema';
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             required:
- *               - platform
- *               - username
- *             properties:
- *               platform:
- *                 type: string
- *                 enum: [IOS, ANDROID, WEB]
- *                 example: IOS
- *               username:
- *                 type: string
- *                 example: johndoe_123
- *               avatarUrl:
- *                 type: string
- *                 format: url
- *                 example: "https://cdn.domain.com/avatars/123.png"
+ *             $ref: '#/components/schemas/CreateUserBody'
  *     responses:
  *       201:
  *         description: Kullanıcı başarıyla oluşturuldu
@@ -47,43 +31,59 @@ import { createUserSchema, updateUserSchema } from './user-me.schema';
  *               type: object
  *               properties:
  *                 user:
- *                   type: object
- *                   properties:
- *                     id:
- *                       type: string
- *                       example: "u_1h23asd90"
- *                     email:
- *                       type: string
- *                       example: "user@example.com"
- *                     provider:
- *                       type: string
- *                       example: "google.com"
- *                     platform:
- *                       type: string
- *                       enum: [IOS, ANDROID, WEB]
- *                       example: "IOS"
- *                     username:
- *                       type: string
- *                       example: "johndoe_123"
- *                     avatarUrl:
- *                       type: string
- *                       format: url
- *                       example: "https://cdn.domain.com/avatars/123.png"
- *                     isVerified:
- *                       type: boolean
- *                       example: true
+ *                   $ref: '#/components/schemas/User'
  *       400:
  *         description: Geçersiz istek, validation hatası
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *             examples:
+ *               ValidationError:
+ *                 value:
+ *                   status: error
+ *                   message: "username: must be at least 3 characters"
+ *                   details:
+ *                     errors:
+ *                       - path: [username]
+ *                         message: "must be at least 3 characters"
  *       401:
  *         description: Kimlik doğrulama başarısız
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *             examples:
+ *               Unauthorized:
+ *                 value:
+ *                   status: error
+ *                   message: "Unauthorized"
  *       409:
  *         description: Kullanıcı zaten mevcut
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *             examples:
+ *               AlreadyExists:
+ *                 value:
+ *                   status: error
+ *                   message: "User already exists"
  *       500:
  *         description: Sunucu hatası
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *             examples:
+ *               InternalError:
+ *                 value:
+ *                   status: error
+ *                   message: "Internal server error"
+ *
  *   get:
  *     summary: Giriş yapan kullanıcının bilgisini getirir
- *     tags:
- *       - User
+ *     tags: [User]
  *     security:
  *       - bearerAuth: []
  *     responses:
@@ -95,41 +95,34 @@ import { createUserSchema, updateUserSchema } from './user-me.schema';
  *               type: object
  *               properties:
  *                 user:
- *                   type: object
- *                   properties:
- *                     id:
- *                       type: string
- *                       example: "u_1h23asd90"
- *                     email:
- *                       type: string
- *                       example: "user@example.com"
- *                     provider:
- *                       type: string
- *                       example: "google.com"
- *                     platform:
- *                       type: string
- *                       enum: [IOS, ANDROID, WEB]
- *                       example: "IOS"
- *                     username:
- *                       type: string
- *                       example: "johndoe_123"
- *                     avatarUrl:
- *                       type: string
- *                       format: url
- *                       example: "https://cdn.domain.com/avatars/123.png"
- *                     isVerified:
- *                       type: boolean
- *                       example: true
+ *                   $ref: '#/components/schemas/User'
  *       401:
  *         description: Kimlik doğrulama başarısız
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  *       404:
  *         description: Kullanıcı bulunamadı
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *             examples:
+ *               NotFound:
+ *                 value:
+ *                   status: error
+ *                   message: "User not found"
  *       500:
  *         description: Sunucu hatası
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *
  *   put:
  *     summary: Kullanıcı profilini günceller
- *     tags:
- *       - User
+ *     tags: [User]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -137,14 +130,9 @@ import { createUserSchema, updateUserSchema } from './user-me.schema';
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             properties:
- *               avatarUrl:
- *                 type: string
- *                 format: url
- *                 example: "https://cdn.domain.com/avatars/987.png"
+ *             $ref: '#/components/schemas/UpdateUserBody'
  *     responses:
- *       200:
+ *       201:
  *         description: Kullanıcı başarıyla güncellendi
  *         content:
  *           application/json:
@@ -155,37 +143,149 @@ import { createUserSchema, updateUserSchema } from './user-me.schema';
  *                   $ref: '#/components/schemas/User'
  *       400:
  *         description: Geçersiz istek, validation hatası
- *       401:
- *         description: Kimlik doğrulama başarısız
- *       404:
- *         description: Kullanıcı bulunamadı
- *       500:
- *         description: Sunucu hatası
- * delete:
- *     summary: Giriş yapan kullanıcının hesabını siler
- *     tags:
- *       - User
- *     security:
- *       - bearerAuth: []
- *     responses:
- *       200:
- *         description: Kullanıcı hesabı başarıyla silindi
  *         content:
  *           application/json:
  *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: Kullanıcı hesabı silindi
+ *               $ref: '#/components/schemas/Error'
  *       401:
  *         description: Kimlik doğrulama başarısız
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  *       404:
  *         description: Kullanıcı bulunamadı
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  *       500:
  *         description: Sunucu hatası
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *
+ *   delete:
+ *     summary: Giriş yapan kullanıcının hesabını siler
+ *     tags: [User]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       204:
+ *         description: Kullanıcı hesabı başarıyla silindi
+ *       401:
+ *         description: Kimlik doğrulama başarısız
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Kullanıcı bulunamadı
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Sunucu hatası
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *
+ * components:
+ *   schemas:
+ *     CreateUserBody:
+ *       type: object
+ *       required:
+ *         - username
+ *         - platform
+ *       properties:
+ *         username:
+ *           type: string
+ *           minLength: 3
+ *           maxLength: 30
+ *           pattern: '^[a-zA-Z][a-zA-Z0-9_.]*$'
+ *           example: "johndoe_123"
+ *         platform:
+ *           type: string
+ *           enum: [IOS, ANDROID, WEB]
+ *           example: "IOS"
+ *         avatarUrl:
+ *           type: string
+ *           format: url
+ *           example: "https://cdn.domain.com/avatars/123.png"
+ *     UpdateUserBody:
+ *       type: object
+ *       properties:
+ *         avatarUrl:
+ *           type: string
+ *           format: url
+ *           example: "https://cdn.domain.com/avatars/987.png"
+ *     User:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: string
+ *           example: "u_1h23asd90"
+ *         username:
+ *           type: string
+ *           example: "johndoe_123"
+ *         email:
+ *           type: string
+ *           example: "user@example.com"
+ *         createdAt:
+ *           type: string
+ *           format: date-time
+ *           example: "2024-07-22T18:34:00.000Z"
+ *         updatedAt:
+ *           type: string
+ *           format: date-time
+ *           example: "2024-07-22T18:34:00.000Z"
+ *         lastLoginAt:
+ *           type: string
+ *           format: date-time
+ *           example: "2024-07-22T18:34:00.000Z"
+ *         identities:
+ *           type: object
+ *           additionalProperties:
+ *             type: array
+ *             items:
+ *               type: string
+ *           example: { "google.com": ["google_uid"] }
+ *         provider:
+ *           type: string
+ *           example: "google.com"
+ *         platform:
+ *           type: string
+ *           enum: [IOS, ANDROID, WEB]
+ *           example: "IOS"
+ *         avatarUrl:
+ *           type: string
+ *           format: url
+ *           nullable: true
+ *           example: "https://cdn.domain.com/avatars/123.png"
+ *         status:
+ *           type: string
+ *           enum: [ACTIVE, INACTIVE]
+ *           example: "ACTIVE"
+ *         isVerified:
+ *           type: boolean
+ *           example: true
+ *     Error:
+ *       type: object
+ *       properties:
+ *         status:
+ *           type: string
+ *           example: error
+ *         message:
+ *           type: string
+ *           example: "username: must be at least 3 characters"
+ *         details:
+ *           type: object
+ *           nullable: true
+ *           example: { errors: [ { path: ["username"], message: "must be at least 3 characters" } ] }
  */
-
 const router = Router();
 
 router.post('/', validator(createUserSchema), createAuthUserHandler);

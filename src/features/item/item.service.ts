@@ -1,0 +1,92 @@
+import { Prisma } from '@prisma/client';
+import prisma from '../../core/config/db';
+import logger from '../../core/config/logger';
+import { validate } from '../../utils/validate';
+import { createItemCommandSchema, updateItemCommandSchema } from './item.schema';
+import { CreateItemCommand, UpdateItemCommand } from './item.types';
+import { HttpError } from '../../core/types/error';
+import { prismaProblems } from '../../utils/problems';
+import { buildOrderBy, buildWhere } from '../../utils/filterParser';
+import { ListItemRequest } from '../../core/types/schema';
+
+export const createItem = async (data: CreateItemCommand) => {
+  try {
+    validate(createItemCommandSchema, data);
+    const result = await prisma.item.create({
+      data,
+    });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Item');
+  }
+};
+
+export const updateItem = async (data: UpdateItemCommand) => {
+  try {
+    validate(updateItemCommandSchema, data);
+    const result = await prisma.item.update({ where: { id: data.id }, data: data });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Item');
+  }
+};
+
+export const deleteItem = async (id: string) => {
+  try {
+    const result = await prisma.item.delete({ where: { id } });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Item');
+  }
+};
+
+export const getItem = async (id: string) => {
+  try {
+    const result = await prisma.item.findUnique({
+      where: { id },
+    });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Item');
+  }
+};
+
+export const listItem = async (req: ListItemRequest) => {
+  const { search, query, page, size, sort } = req.query;
+  try {
+    const where = buildWhere({
+      search,
+      query,
+      searchFields: ['name'],
+    });
+    const orderBy = buildOrderBy(sort);
+    const [items, totalItems] = await Promise.all([
+      prisma.item.findMany({
+        where,
+        orderBy,
+        skip: (page - 1) * size,
+        take: size,
+      }),
+      prisma.item.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(totalItems / size);
+
+    return {
+      data: items,
+      page,
+      size,
+      totalItems,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPrevPage: page > 1,
+    };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Item');
+  }
+};

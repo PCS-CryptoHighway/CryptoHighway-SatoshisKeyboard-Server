@@ -7,6 +7,8 @@ import { authenticator } from './core/middlewares/auth';
 import userRouter from './features/user-me/user-me.routes';
 import healthRouter from './features/health/health.routes';
 import authRouter from './features/auth/auth.routes';
+import roleRouter from './features/role/role.routes';
+import permissionRouter from './features/permission/permission.routes';
 import { setupSwagger } from './core/config/swagger';
 
 const app = express();
@@ -23,7 +25,8 @@ app.use('/auth', authRouter);
 
 app.use(authenticator);
 app.use('/users/me', userRouter);
-
+app.use('/roles', roleRouter);
+app.use('/permissions', permissionRouter);
 app.use(errorMiddleware);
 
 export default app;

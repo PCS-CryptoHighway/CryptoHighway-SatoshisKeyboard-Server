@@ -9,7 +9,8 @@
     "provider": "password",
     "platform": "IOS",
     "avatarUrl": "https://deneme",
-    "isVerified": true
+    "isVerified": true,
+    "status": "ACTIVE"
   },
   {
     "id": "7NmqJR1MFOebWlRGro91fRoll062",
@@ -21,7 +22,8 @@
     "provider": "password",
     "platform": "IOS",
     "avatarUrl": "https://deneme",
-    "isVerified": true
+    "isVerified": true,
+    "status": "ACTIVE"
   },
   {
     "id": "65jwlyP3bdbOZLCD66U3nLeTdsu1",
@@ -33,6 +35,7 @@
     "provider": "password",
     "platform": "IOS",
     "avatarUrl": "https://deneme",
-    "isVerified": true
+    "isVerified": true,
+    "status": "ACTIVE"
   }
 ]

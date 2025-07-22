@@ -1,5 +1,10 @@
 import request from 'supertest';
-import app from '../../app';
+import app from '../../src/app';
+import { resetDatabase } from '../utils/resetDatabase';
+
+beforeAll(async () => {
+  await resetDatabase();
+}, 60000);
 
 describe('/health endpoint', () => {
   it('should return status 200 and status: ok when everything is fine', async () => {
