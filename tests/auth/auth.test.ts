@@ -3,14 +3,15 @@ import request from 'supertest';
 import { getVerificationKey } from '../../src/utils/redisKey';
 import app from '../../src/app';
 import prisma from '../../src/core/config/db';
-import { signInTestUser } from '../../src/utils/firebaseRestApi';
+import { resetDatabase } from '../utils/resetDatabase';
 
 describe('Auth Flow Test', () => {
   beforeAll(async () => {
+    await resetDatabase();
     if (!redisClient.isOpen) {
       await redisClient.connect();
     }
-  });
+  }, 60000);
 
   afterAll(async () => {
     await redisClient.close();

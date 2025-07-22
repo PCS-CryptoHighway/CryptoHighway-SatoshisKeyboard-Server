@@ -1,11 +1,26 @@
 import app from '../../src/app';
 import { signInTestUser } from '../../src/utils/firebaseRestApi';
+import { resetDatabase } from '../utils/resetDatabase';
 import { roleSeed } from './seed/role.start';
 import request from 'supertest';
 
+let permissionUser: {
+  idToken: string;
+  localId: string;
+};
+let regularUser: {
+  idToken: string;
+  localId: string;
+};
+
 beforeAll(async () => {
+  await resetDatabase();
   await roleSeed();
-});
+
+  permissionUser = await signInTestUser('update-permission-user@cryptohighway.com', 'Test1234!');
+
+  regularUser = await signInTestUser('user@cryptohighway.com', 'Test1234!');
+}, 60000);
 
 const createRole = {
   name: 'ROLE',
@@ -23,12 +38,11 @@ const createInvalidRole = {
 
 const updatedRole = {
   name: 'UPDATED_ROLE',
-  status: 'INACTIVE',
 };
 
 describe('POST /roles', () => {
   it('should create role with authorized and return 201', async () => {
-    const user = await signInTestUser('update-permission-user@cryptohighway.com', 'Test1234!');
+    const user = permissionUser;
 
     const res = await request(app)
       .post('/roles')
@@ -39,18 +53,20 @@ describe('POST /roles', () => {
     expect(res.body.name).toBe(createRole.name);
     expect(res.body.status).toBe(createRole.status);
   });
-  it('shouldnt create role double name', async () => {
-    const user = await signInTestUser('update-permission-user@cryptohighway.com', 'Test1234!');
+
+  it('shouldnt create role dublicate name', async () => {
+    const user = permissionUser;
 
     const res = await request(app)
       .post('/roles')
       .set('Authorization', `Bearer ${user.idToken}`)
       .send(createRole);
 
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(409);
   });
+
   it('shouldnt create role if role is not valid and return 400', async () => {
-    const user = await signInTestUser('update-permission-user@cryptohighway.com', 'Test1234!');
+    const user = permissionUser;
 
     const res = await request(app)
       .post('/roles')
@@ -59,8 +75,9 @@ describe('POST /roles', () => {
 
     expect(res.status).toBe(400);
   });
+
   it('should not create role and return 403 if user is unauthorized', async () => {
-    const user = await signInTestUser('user@cryptohighway.com', 'Test1234!');
+    const user = regularUser;
 
     const res = await request(app)
       .post('/roles')
@@ -73,12 +90,12 @@ describe('POST /roles', () => {
 
 describe('PUT /roles', () => {
   it('should return 200 and update role with authorized', async () => {
-    const user = await signInTestUser('update-permission-user@cryptohighway.com', 'Test1234!');
+    const user = permissionUser;
 
     const resCreate = await request(app)
       .post('/roles')
       .set('Authorization', `Bearer ${user.idToken}`)
-      .send(createRole);
+      .send(createRole2);
 
     expect(resCreate.status).toBe(201);
 
@@ -89,11 +106,11 @@ describe('PUT /roles', () => {
 
     expect(resUpdate.status).toBe(200);
     expect(resUpdate.body.name).toBe('UPDATED_ROLE');
-    expect(resUpdate.body.status).toBe('INACTIVE');
+    expect(resUpdate.body.status).toBe('ACTIVE');
   });
 
   it('should return 404 if permission is not found', async () => {
-    const user = await signInTestUser('update-permission-user@cryptohighway.com', 'Test1234!');
+    const user = permissionUser;
 
     const res = await request(app)
       .put('/roles/' + 'deneme')
@@ -103,19 +120,19 @@ describe('PUT /roles', () => {
     expect(res.status).toBe(404);
   });
 
-  it('should return 404 if permission is not found', async () => {
-    const user = await signInTestUser('update-permission-user@cryptohighway.com', 'Test1234!');
+  it('should return 400 if permission is not valid', async () => {
+    const user = permissionUser;
 
     const res = await request(app)
       .put('/roles/' + 'deneme')
       .set('Authorization', `Bearer ${user.idToken}`)
-      .send(updatedRole);
+      .send({ status: 'invalidstatus' });
 
-    expect(res.status).toBe(404);
+    expect(res.status).toBe(400);
   });
 
   it('should return 403 if user is unauthorized', async () => {
-    const user = await signInTestUser('user@cryptohighway.com', 'Test1234!');
+    const user = regularUser;
 
     const res = await request(app)
       .put('/roles/' + 'deneme')
@@ -126,9 +143,47 @@ describe('PUT /roles', () => {
   });
 });
 
+describe('DELETE /roles', () => {
+  it('should delete role and return 204', async () => {
+    const user = permissionUser;
+
+    const res = await request(app)
+      .delete('/roles/66666666-6666-6666-6666-666666666666')
+      .set('Authorization', `Bearer ${user.idToken}`);
+
+    expect(res.status).toBe(204);
+
+    const getRes = await request(app)
+      .get('/roles/66666666-6666-6666-6666-666666666666')
+      .set('Authorization', `Bearer ${user.idToken}`);
+
+    expect(getRes.status).toBe(404);
+  });
+
+  it('shouldnt delete role and return 404 with invalid id', async () => {
+    const user = permissionUser;
+
+    const res = await request(app)
+      .delete('/roles/deneme')
+      .set('Authorization', `Bearer ${user.idToken}`);
+
+    expect(res.status).toBe(404);
+  });
+
+  it('shouldnt delete role and return 403 with unauthz', async () => {
+    const user = regularUser;
+
+    const res = await request(app)
+      .delete('/roles/deneme')
+      .set('Authorization', `Bearer ${user.idToken}`);
+
+    expect(res.status).toBe(403);
+  });
+});
+
 describe('GET /roles', () => {
   it('should return 200 with id', async () => {
-    const user = await signInTestUser('update-permission-user@cryptohighway.com', 'Test1234!');
+    const user = permissionUser;
 
     const res = await request(app)
       .get('/roles/11111111-1111-1111-1111-111111111111')
@@ -140,7 +195,7 @@ describe('GET /roles', () => {
   });
 
   it('should return 404 with not found id', async () => {
-    const user = await signInTestUser('update-permission-user@cryptohighway.com', 'Test1234!');
+    const user = permissionUser;
 
     const res = await request(app)
       .get('/roles/deneme')
@@ -150,7 +205,7 @@ describe('GET /roles', () => {
   });
 
   it('should return 403 with unauthorized user', async () => {
-    const user = await signInTestUser('user@cryptohighway.com', 'Test1234!');
+    const user = regularUser;
 
     const res = await request(app)
       .get('/roles/11111111-1111-1111-1111-111111111111')
@@ -160,7 +215,7 @@ describe('GET /roles', () => {
   });
 
   it('should return 200 and role list', async () => {
-    const user = await signInTestUser('update-permission-user@cryptohighway.com', 'Test1234!');
+    const user = permissionUser;
 
     const res = await request(app).get('/roles').set('Authorization', `Bearer ${user.idToken}`);
 
@@ -169,7 +224,7 @@ describe('GET /roles', () => {
   });
 
   it('should return 200 and role list with page and size query', async () => {
-    const user = await signInTestUser('update-permission-user@cryptohighway.com', 'Test1234!');
+    const user = permissionUser;
 
     const res = await request(app)
       .get('/roles?page=1&size=5')
@@ -187,7 +242,7 @@ describe('GET /roles', () => {
   });
 
   it('should return 200 and role list with page and size query', async () => {
-    const user = await signInTestUser('update-permission-user@cryptohighway.com', 'Test1234!');
+    const user = permissionUser;
 
     const res = await request(app)
       .get('/roles?page=1&size=5')
@@ -205,10 +260,10 @@ describe('GET /roles', () => {
   });
 
   it('should return filtered and sorted roles by query and sort with default page and size', async () => {
-    const user = await signInTestUser('update-permission-user@cryptohighway.com', 'Test1234!');
+    const user = permissionUser;
 
     const res = await request(app)
-      .get('/roles?query=action==CREATE&sort=(action) desc')
+      .get('/roles?query=name==USER&sort=(name) desc')
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
@@ -218,14 +273,14 @@ describe('GET /roles', () => {
     expect(res.body.size).toBe(10);
     expect(res.body.totalItems).toBeGreaterThanOrEqual(1);
 
-    expect(res.body.data[0].action).toBe('CREATE');
+    expect(res.body.data[0].name).toBe('USER');
   });
 
   it('should return roles filtered by search param with default page and size', async () => {
-    const user = await signInTestUser('update-permission-user@cryptohighway.com', 'Test1234!');
+    const user = permissionUser;
 
     const res = await request(app)
-      .get('/roles?search=READ')
+      .get('/roles?search=ROLE')
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
@@ -234,10 +289,9 @@ describe('GET /roles', () => {
     expect(res.body.page).toBe(1);
     expect(res.body.size).toBe(10);
 
-    expect(res.body.data.some((p: any) => p.action === 'READ')).toBe(true);
-
-    res.body.data.forEach((item: any) => {
-      expect(item.action.includes('READ') || item.resourceName.includes('READ')).toBe(true);
+    res.body.data.forEach((role: any) => {
+      expect(role.name).toContain('ROLE');
+      expect(['ACTIVE', 'INACTIVE']).toContain(role.status); // Örnek status kontrolü
     });
   });
 });

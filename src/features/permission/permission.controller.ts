@@ -32,8 +32,8 @@ export async function updatePermissionHandler(req: Request, res: Response, next:
 export async function deletePermissionHandler(req: Request, res: Response, next: NextFunction) {
   const { id } = req.params;
   try {
-    const result = await deletePermission(id);
-    res.status(200).json(result);
+    await deletePermission(id);
+    res.status(204).send();
   } catch (error) {
     next(error);
   }

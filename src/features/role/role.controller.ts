@@ -40,7 +40,7 @@ export async function updateRoleHandler(req: AuthRequest, res: Response, next: N
 
   try {
     const result = await updateRole(command);
-    res.status(201).json(result);
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }
@@ -50,8 +50,8 @@ export async function deleteRoleHandler(req: AuthRequest, res: Response, next: N
   const { id } = req.params;
 
   try {
-    const result = await deleteRole(id);
-    res.status(200).json(result);
+    await deleteRole(id);
+    res.status(204).send();
   } catch (error) {
     next(error);
   }
@@ -107,8 +107,8 @@ export async function deleteRolePermissionsHandler(
   const command: DeleteRolePermissionsCommand = { roleId, permissionIds, all };
 
   try {
-    const result = await deleteRolePermissions(command);
-    res.status(200).json(result);
+    await deleteRolePermissions(command);
+    res.status(204).send();
   } catch (error) {
     next(error);
   }

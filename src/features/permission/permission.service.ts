@@ -34,8 +34,7 @@ export const updatePermission = async (data: UpdatePermissionCommand) => {
 
 export const deletePermission = async (id: string) => {
   try {
-    const permission = await prisma.permission.delete({ where: { id } });
-    return permission;
+    await prisma.permission.delete({ where: { id } });
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Permission');

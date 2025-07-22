@@ -63,7 +63,7 @@ function toUpdateCommand(req: AuthRequest): UpdateUserCommand {
 export async function deleteAuthUserHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     await deleteAuthUser(req.user!.uid);
-    res.status(200).json({ message: 'User deleted' });
+    res.status(204).send();
   } catch (error) {
     next(error);
   }

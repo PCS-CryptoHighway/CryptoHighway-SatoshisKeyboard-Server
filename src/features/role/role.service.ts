@@ -16,6 +16,7 @@ import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListItemRequest } from '../../core/types/schema';
+import logger from '../../core/config/logger';
 
 export const createRole = async (data: CreateRoleCommand) => {
   try {
@@ -49,7 +50,7 @@ export const deleteRole = async (id: string) => {
     const result = await prisma.role.delete({
       where: { id },
     });
-    return result;
+    logger.info('ROLE DELETED -> ', result);
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Role');
@@ -61,6 +62,7 @@ export const getRole = async (id: string) => {
     const result = await prisma.role.findUnique({
       where: { id },
     });
+    if (!result) throw new HttpError(404, `role with id: ${id} is not found`);
     return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -69,7 +71,7 @@ export const getRole = async (id: string) => {
 };
 
 export const listRole = async (req: ListItemRequest) => {
-  const { search, query, page, size, sort } = req.query;
+  const { search, query, page = 1, size = 10, sort } = req.query;
   try {
     const where = buildWhere({
       search,
@@ -128,12 +130,10 @@ export const deleteRolePermissions = async (data: DeleteRolePermissionsCommand) 
     const { roleId, permissionIds, all } = data;
 
     if (all) {
-      const result = await prisma.rolePermission.deleteMany({
+      await prisma.rolePermission.deleteMany({
         where: { roleId },
       });
-      return result;
     }
-
     if (permissionIds && permissionIds.length > 0) {
       const result = await prisma.rolePermission.deleteMany({
         where: {

@@ -7,6 +7,7 @@ import {
   updateRoleRequestSchema,
   addRolePermissionsRequestSchema,
   deleteRolePermissionsRequestSchema,
+  getRoleRequestSchema,
 } from './role.schema';
 import {
   addRolePermissionsHandler,
@@ -44,7 +45,7 @@ router.delete(
 router.get(
   '/:id',
   requirePermission('role/READ', ['ADMIN']),
-  validator(createRoleRequestSchema),
+  validator(getRoleRequestSchema),
   getRoleHandler,
 );
 router.get(
