@@ -15,10 +15,12 @@ export const createRoleCommandSchema = z.object({
 });
 
 export const updateRoleRequestSchema = z.object({
-  body: z.object({
-    name: z.string().min(1, 'Name is required').optional(),
-    status: z.enum(['ACTIVE', 'INACTIVE']).optional(),
-  }),
+  body: z
+    .object({
+      name: z.string().min(1, 'Name is required').optional(),
+      status: z.enum(['ACTIVE', 'INACTIVE']).optional(),
+    })
+    .strict(),
   params: idParamSchema.shape.params,
 });
 

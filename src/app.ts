@@ -9,6 +9,9 @@ import healthRouter from './features/health/health.routes';
 import authRouter from './features/auth/auth.routes';
 import roleRouter from './features/role/role.routes';
 import permissionRouter from './features/permission/permission.routes';
+import categoryRouter from './features/category/category.routes';
+import gameRouter from './features/game/game.routes';
+import itemRouter from './features/item/item.routes';
 import { setupSwagger } from './core/config/swagger';
 
 const app = express();
@@ -27,6 +30,9 @@ app.use(authenticator);
 app.use('/users/me', userRouter);
 app.use('/roles', roleRouter);
 app.use('/permissions', permissionRouter);
+app.use('/categories', categoryRouter);
+app.use('/games', gameRouter);
+app.use('/items', itemRouter);
 app.use(errorMiddleware);
 
 export default app;

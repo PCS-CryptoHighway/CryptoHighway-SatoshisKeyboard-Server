@@ -1,5 +1,5 @@
 import { Permission, Role, User } from '@prisma/client';
-import { getRolePermissions, getUsersByRoleId } from './role.service';
+import { getRolePermissions, getRoleUsers } from './role.service';
 
 export interface RoleIncludeMap {
   permissions: Permission[];
@@ -11,6 +11,6 @@ export const roleIncludeFetchers = {
     return await getRolePermissions(role.id);
   },
   users: async (role: Role): Promise<User[]> => {
-    return await getUsersByRoleId(role.id);
+    return await getRoleUsers(role.id);
   },
 };

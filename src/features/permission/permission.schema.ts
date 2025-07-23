@@ -13,10 +13,12 @@ export const createPermissionCommandSchema = z.object({
 });
 
 export const updatePermissionRequestSchema = z.object({
-  body: z.object({
-    resourceName: z.string().min(1).optional(),
-    action: z.string().min(1).optional(),
-  }),
+  body: z
+    .object({
+      resourceName: z.string().min(1).optional(),
+      action: z.string().min(1).optional(),
+    })
+    .strict(),
   params: idParamSchema.shape.params,
 });
 export const updatePermissionCommandSchema = z.object({

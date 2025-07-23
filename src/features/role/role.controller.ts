@@ -72,7 +72,7 @@ export async function getRoleHandler(req: AuthRequest, res: Response, next: Next
   }
 }
 
-export const listRoleHandler = async (req: Request, res: Response, next: NextFunction) => {
+export const listRoleHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const query = listItemRequestSchema.parse({ query: req.query });
     const pageResult = await listRole(query);

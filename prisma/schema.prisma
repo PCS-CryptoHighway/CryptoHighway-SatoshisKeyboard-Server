@@ -13,87 +13,110 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum Platform {
+  IOS
+  ANDROID
+  WEB
+}
+
+enum Currency {
+  PCS
+  USD
+  PIX
+  USDT
+}
 
 model User {
-  id String @id
-  username String @unique
-  email String @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  lastLoginAt  DateTime @default(now())
-  identities Json
-  provider String
-  platform Platform
-  avatarUrl String?
-  status String
-  isVerified Boolean @default(false)
-  items UserItem[]
-  userRoles UserRole[]
+  id          String     @id
+  username    String     @unique
+  email       String     @unique
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  lastLoginAt DateTime   @default(now())
+  identities  Json
+  provider    String
+  platform    Platform
+  avatarUrl   String?
+  status      String
+  isVerified  Boolean    @default(false)
+  items       UserItem[]
+  userRoles   UserRole[]
 }
 
 model Role {
-  id          String       @id @default(uuid())
-  name    String       @unique
-  status String
+  id          String           @id @default(uuid())
+  name        String           @unique
+  status      String
   permissions RolePermission[]
-  userRoles UserRole[]
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  userRoles   UserRole[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
 }
 
 model UserRole {
-  id         String   @id @default(uuid())
-  user       User     @relation(fields: [userId], references: [id])
-  userId     String
-  role       Role     @relation(fields: [roleId], references: [id])
-  roleId     String
+  id     String @id @default(uuid())
+  user   User   @relation(fields: [userId], references: [id])
+  userId String
+  role   Role   @relation(fields: [roleId], references: [id])
+  roleId String
 
   assignedAt DateTime @default(now())
-  assignedBy String? 
-  status     String? 
+  assignedBy String?
+  status     String?
 
   @@unique([userId, roleId])
 }
 
 model Permission {
-  id           String            @id @default(uuid())
+  id           String           @id @default(uuid())
   resourceName String
   action       String
   roles        RolePermission[]
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
 
   @@unique([resourceName, action])
 }
 
 model RolePermission {
-  role        Role        @relation(fields: [roleId], references: [id])
-  roleId      String
-  permission  Permission  @relation(fields: [permissionId], references: [id])
+  role         Role       @relation(fields: [roleId], references: [id])
+  roleId       String
+  permission   Permission @relation(fields: [permissionId], references: [id])
   permissionId String
 
   @@id([roleId, permissionId])
 }
 
 model Item {
-  id         String    @id @default(uuid())
-  name       String
-  price      Float
-  image_url  String
-  item_code  String @unique
-  description String 
-  users      UserItem[]
-  gameId     String
-  status     String
-  game       Game      @relation(fields: [gameId], references: [id])
+  id          String     @id @default(uuid())
+  gameId      String
+  categoryId  String
+  name        String
+  price       Float
+  currency    Currency
+  image_url   String
+  item_code   String     @unique
+  description String
+  users       UserItem[]
+  status      String
+  game        Game       @relation(fields: [gameId], references: [id])
+  category    Category   @relation(fields: [categoryId], references: [id])
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Category {
+  id        String   @id @default(uuid())
+  name      String   @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  items     Item[]
 }
 
 model UserItem {
-  user User @relation(fields: [userId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
   userId String
-  item Item @relation(fields: [itemId], references: [id])
+  item   Item   @relation(fields: [itemId], references: [id])
   itemId String
 
   @@id([userId, itemId])
@@ -107,14 +130,8 @@ model Game {
   icon        String
   game_code   String   @unique
   items       Item[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-enum Platform {
-  IOS
-  ANDROID
-  WEB
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 // TODO: Games endpointleri yazılacak

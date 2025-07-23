@@ -109,7 +109,7 @@ describe('PUT /roles', () => {
     expect(resUpdate.body.status).toBe('ACTIVE');
   });
 
-  it('should return 404 if permission is not found', async () => {
+  it('should return 404 if role is not found', async () => {
     const user = permissionUser;
 
     const res = await request(app)
@@ -120,7 +120,7 @@ describe('PUT /roles', () => {
     expect(res.status).toBe(404);
   });
 
-  it('should return 400 if permission is not valid', async () => {
+  it('should return 400 if role is not valid', async () => {
     const user = permissionUser;
 
     const res = await request(app)
@@ -190,7 +190,6 @@ describe('GET /roles', () => {
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
-    console.log(res.body);
     expect(res.body.data.name).toBe('USER');
     expect(res.body.data.status).toBe('ACTIVE');
     expect(res.body.includes).toBeUndefined();
