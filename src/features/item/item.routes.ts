@@ -14,12 +14,40 @@ import {
   updateItemHandler,
 } from './item.controller';
 import { listItemRequestSchema } from '../../core/types/schema';
+import { requirePermission } from '../../core/middlewares/permission';
 
 const router = Router();
 
 // TODO: openapi dökümanları yazılacak
-router.post('/', validator(createItemRequestSchema), createItemHandler);
-router.put('/:id', validator(updateItemRequestSchema), updateItemHandler);
-router.delete('/:id', validator(deleteItemRequestSchema), deleteItemHandler);
-router.get('/:id', validator(getItemRequestSchema), getItemHandler);
-router.get('/', validator(listItemRequestSchema), listItemHandler);
+router.post(
+  '/',
+  requirePermission('item/CREATE', ['ADMIN']),
+  validator(createItemRequestSchema),
+  createItemHandler,
+);
+router.put(
+  '/:id',
+  requirePermission('item/UPDATE', ['ADMIN']),
+  validator(updateItemRequestSchema),
+  updateItemHandler,
+);
+router.delete(
+  '/:id',
+  requirePermission('item/DELETE', ['ADMIN']),
+  validator(deleteItemRequestSchema),
+  deleteItemHandler,
+);
+router.get(
+  '/:id',
+  requirePermission('item/READ', ['ADMIN']),
+  validator(getItemRequestSchema),
+  getItemHandler,
+);
+router.get(
+  '/',
+  requirePermission('item/QUERY', ['ADMIN']),
+  validator(listItemRequestSchema),
+  listItemHandler,
+);
+
+export default router;

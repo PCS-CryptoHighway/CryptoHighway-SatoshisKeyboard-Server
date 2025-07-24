@@ -61,7 +61,6 @@ export const getRole = async (id: string) => {
   try {
     const result = await prisma.role.findUnique({
       where: { id },
-      include: {},
     });
     if (!result) throw new HttpError(404, `role with id: ${id} is not found`);
     return result;
@@ -165,7 +164,7 @@ export const getRolePermissions = async (roleId: string) => {
   }
 };
 
-export const getUsersByRoleId = async (roleId: string) => {
+export const getRoleUsers = async (roleId: string) => {
   try {
     const users = await prisma.userRole.findMany({
       where: { roleId },

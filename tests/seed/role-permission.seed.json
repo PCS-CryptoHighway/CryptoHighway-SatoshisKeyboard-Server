@@ -1,0 +1,31 @@
+[
+  {
+    "roleId": "role-admin",
+    "permissionId": "perm-item-create"
+  },
+  {
+    "roleId": "role-admin",
+    "permissionId": "perm-item-read"
+  },
+  {
+    "roleId": "role-admin",
+    "permissionId": "perm-item-update"
+  },
+  {
+    "roleId": "role-admin",
+    "permissionId": "perm-item-delete"
+  },
+  {
+    "roleId": "role-admin",
+    "permissionId": "perm-item-query"
+  },
+
+  {
+    "roleId": "role-user",
+    "permissionId": "perm-item-read"
+  },
+  {
+    "roleId": "role-user",
+    "permissionId": "perm-item-query"
+  }
+]

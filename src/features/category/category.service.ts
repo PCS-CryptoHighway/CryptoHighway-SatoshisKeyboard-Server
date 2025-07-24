@@ -1,0 +1,109 @@
+import prisma from '../../core/config/db';
+import { validate } from '../../utils/validate';
+import { createCategoryCommandSchema, updateCategoryCommandSchema } from './category.schema';
+import { CreateCategoryCommand, UpdateCategoryCommand } from './category.types';
+import { HttpError } from '../../core/types/error';
+import { prismaProblems } from '../../utils/problems';
+import logger from '../../core/config/logger';
+import { ListItemRequest } from '../../core/types/schema';
+import { buildOrderBy, buildWhere } from '../../utils/filterParser';
+
+export const createCategory = async (data: CreateCategoryCommand) => {
+  try {
+    validate(createCategoryCommandSchema, data);
+    const result = await prisma.category.create({
+      data,
+    });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Category');
+  }
+};
+
+export const updateCategory = async (data: UpdateCategoryCommand) => {
+  try {
+    validate(updateCategoryCommandSchema, data);
+    const result = await prisma.category.update({
+      where: { id: data.id },
+      data,
+    });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Category');
+  }
+};
+
+export const deleteCategory = async (id: string) => {
+  try {
+    const result = await prisma.category.delete({
+      where: { id },
+    });
+    logger.info('CATEGORY Deleted -> ', result);
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Category');
+  }
+};
+
+export const getCategory = async (id: string) => {
+  try {
+    const result = await prisma.category.findUnique({
+      where: { id },
+    });
+    if (!result) throw new HttpError(404, `Category with id: ${id} is not found`);
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Category');
+  }
+};
+
+export const listCategory = async (req: ListItemRequest) => {
+  const { search, query, page, size, sort } = req.query;
+  try {
+    const where = buildWhere({
+      search,
+      query,
+      searchFields: ['name'],
+    });
+    const orderBy = buildOrderBy(sort);
+    const [items, totalItems] = await Promise.all([
+      prisma.category.findMany({
+        where,
+        orderBy,
+        skip: (page - 1) * size,
+        take: size,
+      }),
+      prisma.category.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(totalItems / size);
+
+    return {
+      data: items,
+      page,
+      size,
+      totalItems,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPrevPage: page > 1,
+    };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Category');
+  }
+};
+
+export const getCategoryItems = async (id: string) => {
+  try {
+    const items = await prisma.item.findMany({
+      where: { categoryId: id },
+    });
+    return items;
+  } catch (error) {
+    throw prismaProblems(error, 'CategoryItems');
+  }
+};

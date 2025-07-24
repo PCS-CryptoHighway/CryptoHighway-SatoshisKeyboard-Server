@@ -293,6 +293,6 @@ router.get('/', getAuthUserHandler);
 router.put('/', validator(updateUserSchema), updateAuthUserHandler);
 router.delete('/', deleteAuthUserHandler);
 
-//TODO: change-email, change-password için endpointler yazılacak mı ?
+//TODO: change-email, change-password için endpointler
 
 export default router;

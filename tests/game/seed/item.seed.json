@@ -1,0 +1,74 @@
+[
+  {
+    "id": "item-1",
+    "gameId": "game-1",
+    "categoryId": "item-category-1",
+    "name": "Item 1",
+    "price": 9.99,
+    "currency": "USD",
+    "image_url": "https://placehold.co/200x200?text=Item+1",
+    "item_code": "ITM_001",
+    "description": "This is item 1.",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "item-2",
+    "gameId": "game-1",
+    "categoryId": "item-category-1",
+    "name": "Item 2",
+    "price": 9.99,
+    "currency": "USD",
+    "image_url": "https://placehold.co/200x200?text=Item+2",
+    "item_code": "ITM_002",
+    "description": "This is item 2.",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "item-3",
+    "gameId": "game-1",
+    "categoryId": "item-category-1",
+    "name": "Item 3",
+    "price": 9.99,
+    "currency": "USD",
+    "image_url": "https://placehold.co/200x200?text=Item+3",
+    "item_code": "ITM_003",
+    "description": "This is item 3.",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "item-4",
+    "gameId": "game-2",
+    "categoryId": "item-category-2",
+    "name": "Item 4",
+    "price": 9.99,
+    "currency": "USD",
+    "image_url": "https://placehold.co/200x200?text=Item+4",
+    "item_code": "ITM_004",
+    "description": "This is item 4.",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "item-5",
+    "gameId": "game-2",
+    "categoryId": "item-category-2",
+    "name": "Item 5",
+    "price": 9.99,
+    "currency": "USD",
+    "image_url": "https://placehold.co/200x200?text=Item+5",
+    "item_code": "ITM_005",
+    "description": "This is item 5.",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "item-6",
+    "gameId": "game-2",
+    "categoryId": "item-category-3",
+    "name": "Item 6",
+    "price": 9.99,
+    "currency": "USD",
+    "image_url": "https://placehold.co/200x200?text=Item+6",
+    "item_code": "ITM_006",
+    "description": "This is item 6.",
+    "status": "ACTIVE"
+  }
+]

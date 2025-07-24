@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import { Currency, Prisma } from '@prisma/client';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { validate } from '../../utils/validate';
@@ -13,7 +13,10 @@ export const createItem = async (data: CreateItemCommand) => {
   try {
     validate(createItemCommandSchema, data);
     const result = await prisma.item.create({
-      data,
+      data: {
+        ...data,
+        currency: Currency[data.currency as keyof typeof Currency],
+      },
     });
     return result;
   } catch (error) {
@@ -25,7 +28,13 @@ export const createItem = async (data: CreateItemCommand) => {
 export const updateItem = async (data: UpdateItemCommand) => {
   try {
     validate(updateItemCommandSchema, data);
-    const result = await prisma.item.update({ where: { id: data.id }, data: data });
+    const result = await prisma.item.update({
+      where: { id: data.id },
+      data: {
+        ...data,
+        currency: Currency[data.currency as keyof typeof Currency],
+      },
+    });
     return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -36,7 +45,7 @@ export const updateItem = async (data: UpdateItemCommand) => {
 export const deleteItem = async (id: string) => {
   try {
     const result = await prisma.item.delete({ where: { id } });
-    return result;
+    logger.info('ITEM Deleted -> ', result);
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Item');
@@ -48,6 +57,7 @@ export const getItem = async (id: string) => {
     const result = await prisma.item.findUnique({
       where: { id },
     });
+    if (!result) throw new HttpError(404, `item with id: ${id} is not found`);
     return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;

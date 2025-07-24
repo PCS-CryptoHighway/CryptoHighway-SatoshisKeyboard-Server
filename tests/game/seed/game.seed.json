@@ -1,0 +1,42 @@
+[
+  {
+    "id": "game-1",
+    "name": "Game 1",
+    "description": "Description for Game 1",
+    "status": "ACTIVE",
+    "icon": "https://placehold.co/64x64?text=Game+1",
+    "game_code": "GAME_001"
+  },
+  {
+    "id": "game-2",
+    "name": "Game 2",
+    "description": "Description for Game 2",
+    "status": "INACTIVE",
+    "icon": "https://placehold.co/64x64?text=Game+2",
+    "game_code": "GAME_002"
+  },
+  {
+    "id": "get-game",
+    "name": "Game 3",
+    "description": "Description for Game 3",
+    "status": "INACTIVE",
+    "icon": "https://placehold.co/64x64?text=Game+3",
+    "game_code": "GAME_003"
+  },
+  {
+    "id": "update-game",
+    "name": "Game 4",
+    "description": "Description for Game 4",
+    "status": "INACTIVE",
+    "icon": "https://placehold.co/64x64?text=Game+4",
+    "game_code": "GAME_004"
+  },
+  {
+    "id": "delete-game",
+    "name": "Game 5",
+    "description": "Description for Game 5",
+    "status": "INACTIVE",
+    "icon": "https://placehold.co/64x64?text=Game+5",
+    "game_code": "GAME_005"
+  }
+]

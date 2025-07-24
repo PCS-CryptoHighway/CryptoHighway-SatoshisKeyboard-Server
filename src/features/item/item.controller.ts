@@ -1,22 +1,19 @@
 import { NextFunction } from 'express';
-import {
-  CreateItemCommand,
-  CreateItemRequest,
-  DeleteItemRequest,
-  GetItemRequest,
-  UpdateItemCommand,
-  UpdateItemRequest,
-} from './item.types';
-import { Request, Response } from 'express';
+import { CreateItemCommand, UpdateItemCommand } from './item.types';
+import { Response } from 'express';
 import { createItem, deleteItem, getItem, listItem, updateItem } from './item.service';
-import { ListItemRequest } from '../../core/types/schema';
+import { listItemRequestSchema, requestSchema } from '../../core/types/schema';
+import { ResponseModelBuilder } from '../../core/rest/response';
+import { Item } from '@prisma/client';
+import { itemIncludeFetchers, ItemIncludeMap } from './item.fetchers';
+import { AuthRequest } from '../../core/types/request';
 
-// TODO: Testleri yazılacak
+const builder = new ResponseModelBuilder<Item, ItemIncludeMap>(itemIncludeFetchers);
 
-export const createItemHandler = async (req: Request, res: Response, next: NextFunction) => {
-  const { body } = req as unknown as CreateItemRequest;
+export const createItemHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  const body = req.body;
 
-  const command: CreateItemCommand = body;
+  const command: CreateItemCommand = { ...body };
 
   try {
     const result = await createItem(command);
@@ -26,47 +23,62 @@ export const createItemHandler = async (req: Request, res: Response, next: NextF
   }
 };
 
-export const updateItemHandler = async (req: Request, res: Response, next: NextFunction) => {
-  const { body, params } = req as unknown as UpdateItemRequest;
+export const updateItemHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  const { id } = req.params;
+  const body = req.body;
 
-  const command: UpdateItemCommand = { ...body, ...params };
+  const command: UpdateItemCommand = { ...body, id };
 
   try {
     const result = await updateItem(command);
-    res.status(201).json(result);
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }
 };
 
-export const deleteItemHandler = async (req: Request, res: Response, next: NextFunction) => {
-  const { params } = req as unknown as DeleteItemRequest;
+export const deleteItemHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  const { id } = req.params;
 
   try {
-    const result = await deleteItem(params.id);
-    res.status(201).json(result);
+    await deleteItem(id);
+    res.status(204).send();
   } catch (error) {
     next(error);
   }
 };
 
-export const getItemHandler = async (req: Request, res: Response, next: NextFunction) => {
-  const { params } = req as unknown as GetItemRequest;
+export const getItemHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  const { id } = req.params;
+
+  console.log(id);
+
+  const query = requestSchema.parse({ query: req.query });
+
+  console.log(query);
 
   try {
-    const result = await getItem(params.id);
-    res.status(201).json(result);
+    const result = await getItem(id);
+    console.log('Result -> ', result);
+    const model = await builder.toModel(result, query);
+    res.status(200).json(model);
   } catch (error) {
     next(error);
   }
 };
 
-export const listItemHandler = async (req: Request, res: Response, next: NextFunction) => {
-  const query = req as unknown as ListItemRequest;
-
+export const listItemHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  const query = listItemRequestSchema.parse({ query: req.query });
   try {
-    const result = await listItem(query);
-    res.status(201).json(result);
+    const pageResult = await listItem(query);
+    const model = await builder.toPageModel(
+      pageResult.data,
+      query,
+      pageResult.page,
+      pageResult.size,
+      pageResult.totalItems,
+    );
+    res.status(200).json(model);
   } catch (error) {
     next(error);
   }

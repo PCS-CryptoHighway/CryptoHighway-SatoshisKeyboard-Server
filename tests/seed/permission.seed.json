@@ -1,0 +1,27 @@
+[
+  {
+    "id": "perm-item-create",
+    "resourceName": "item",
+    "action": "CREATE"
+  },
+  {
+    "id": "perm-item-read",
+    "resourceName": "item",
+    "action": "READ"
+  },
+  {
+    "id": "perm-item-update",
+    "resourceName": "item",
+    "action": "UPDATE"
+  },
+  {
+    "id": "perm-item-delete",
+    "resourceName": "item",
+    "action": "DELETE"
+  },
+  {
+    "id": "perm-item-query",
+    "resourceName": "item",
+    "action": "QUERY"
+  }
+]
