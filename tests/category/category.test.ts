@@ -1,5 +1,4 @@
 import app from '../../src/app';
-import admin from '../../src/core/config/firebase';
 import { signInTestUser } from '../../src/utils/firebaseRestApi';
 import { seed } from '../seed/seed.start';
 import { resetDatabase } from '../utils/resetDatabase';
@@ -164,7 +163,7 @@ describe('DELETE /categories', () => {
     expect(res.status).toBe(404);
   });
 
-  it('shouldnt delete role and return 403 with unauthz', async () => {
+  it('shouldnt delete category and return 403 with unauthz', async () => {
     const res = await request(app)
       .delete('/categories/deneme')
       .set('Authorization', `Bearer ${user.idToken}`);
@@ -184,7 +183,7 @@ describe('GET /categories', () => {
     expect(res.body.includes).toBeUndefined();
   });
 
-  it('should return 200 with id includes = permissions and users', async () => {
+  it('should return 200 with id includes = itemss', async () => {
     const res = await request(app)
       .get('/categories/item-category-1?includes=items')
       .set('Authorization', `Bearer ${user.idToken}`);
@@ -256,7 +255,7 @@ describe('GET /categories', () => {
     });
   });
 
-  it('returns categories with permissions when includes=permissions and users', async () => {
+  it('returns categories with permissions when includes=items', async () => {
     const res = await request(app)
       .get('/categories?includes=items')
       .set('Authorization', `Bearer ${user.idToken}`);

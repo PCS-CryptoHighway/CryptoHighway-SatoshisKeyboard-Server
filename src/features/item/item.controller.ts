@@ -1,14 +1,12 @@
 import { NextFunction } from 'express';
 import { CreateItemCommand, UpdateItemCommand } from './item.types';
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { createItem, deleteItem, getItem, listItem, updateItem } from './item.service';
 import { listItemRequestSchema, requestSchema } from '../../core/types/schema';
 import { ResponseModelBuilder } from '../../core/rest/response';
 import { Item } from '@prisma/client';
 import { itemIncludeFetchers, ItemIncludeMap } from './item.fetchers';
 import { AuthRequest } from '../../core/types/request';
-
-// TODO: Testleri yazılacak
 
 const builder = new ResponseModelBuilder<Item, ItemIncludeMap>(itemIncludeFetchers);
 
@@ -52,11 +50,17 @@ export const deleteItemHandler = async (req: AuthRequest, res: Response, next: N
 
 export const getItemHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const { id } = req.params;
+
+  console.log(id);
+
   const query = requestSchema.parse({ query: req.query });
+
+  console.log(query);
 
   try {
     const result = await getItem(id);
-    const model = builder.toModel(result, query);
+    console.log('Result -> ', result);
+    const model = await builder.toModel(result, query);
     res.status(200).json(model);
   } catch (error) {
     next(error);

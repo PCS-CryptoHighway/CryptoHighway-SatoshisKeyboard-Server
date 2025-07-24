@@ -19,7 +19,7 @@
     "price": 9.99,
     "currency": "USD",
     "image_url": "https://placehold.co/200x200?text=Item+2",
-    "item_code": "ITM_001",
+    "item_code": "ITM_002",
     "description": "This is item 2.",
     "status": "ACTIVE"
   },
@@ -31,7 +31,7 @@
     "price": 9.99,
     "currency": "USD",
     "image_url": "https://placehold.co/200x200?text=Item+3",
-    "item_code": "ITM_001",
+    "item_code": "ITM_003",
     "description": "This is item 3.",
     "status": "ACTIVE"
   },
@@ -69,6 +69,42 @@
     "image_url": "https://placehold.co/200x200?text=Item+6",
     "item_code": "ITM_006",
     "description": "This is item 6.",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "get-item",
+    "gameId": "game-2",
+    "categoryId": "item-category-3",
+    "name": "Get Item",
+    "price": 9.99,
+    "currency": "USD",
+    "image_url": "https://placehold.co/200x200?text=Item+6",
+    "item_code": "ITM_007",
+    "description": "This is get item",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "update-item",
+    "gameId": "game-2",
+    "categoryId": "item-category-3",
+    "name": "Update Item",
+    "price": 9.99,
+    "currency": "USD",
+    "image_url": "https://placehold.co/200x200?text=Item+6",
+    "item_code": "ITM_008",
+    "description": "This is update item",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "delete-item",
+    "gameId": "game-2",
+    "categoryId": "item-category-3",
+    "name": "Delete Item",
+    "price": 9.99,
+    "currency": "USD",
+    "image_url": "https://placehold.co/200x200?text=Item+6",
+    "item_code": "ITM_009",
+    "description": "This is delete item",
     "status": "ACTIVE"
   }
 ]

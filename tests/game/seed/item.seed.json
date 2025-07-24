@@ -19,7 +19,7 @@
     "price": 9.99,
     "currency": "USD",
     "image_url": "https://placehold.co/200x200?text=Item+2",
-    "item_code": "ITM_001",
+    "item_code": "ITM_002",
     "description": "This is item 2.",
     "status": "ACTIVE"
   },
@@ -31,7 +31,7 @@
     "price": 9.99,
     "currency": "USD",
     "image_url": "https://placehold.co/200x200?text=Item+3",
-    "item_code": "ITM_001",
+    "item_code": "ITM_003",
     "description": "This is item 3.",
     "status": "ACTIVE"
   },

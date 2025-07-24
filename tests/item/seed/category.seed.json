@@ -10,17 +10,5 @@
   {
     "id": "item-category-3",
     "name": "item-catgory-3"
-  },
-  {
-    "id": "update-category",
-    "name": "update-category"
-  },
-  {
-    "id": "delete-category",
-    "name": "delete-category"
-  },
-  {
-    "id": "get-category",
-    "name": "get-category"
   }
 ]

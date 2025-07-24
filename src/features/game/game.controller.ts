@@ -58,7 +58,7 @@ export const getGameHandler = async (req: AuthRequest, res: Response, next: Next
 
   try {
     const result = await getGame(id);
-    const model = builder.toModel(result, query);
+    const model = await builder.toModel(result, query);
     res.status(200).json(model);
   } catch (error) {
     next(error);

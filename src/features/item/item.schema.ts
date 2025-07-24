@@ -13,8 +13,8 @@ export const createItemRequestSchema = z.object({
     currency: z.enum(Object.values(Currency) as [string, ...string[]]),
     image_url: z.string().url('Image URL must be a valid URL.'),
     item_code: z.string().regex(/^[A-Z]{3}_\d{3}$/, 'Item code must match the AAA_111 format.'),
-    gameId: z.string().uuid('gameId must be a valid UUID.'),
-    categoryId: z.string().uuid('gameId must be a valid UUID.'),
+    gameId: z.string(),
+    categoryId: z.string(),
   }),
 });
 
@@ -28,8 +28,8 @@ export const createItemCommandSchema = z.object({
   currency: z.enum(Object.values(Currency) as [string, ...string[]]),
   image_url: z.string().url('Image URL must be a valid URL.'),
   item_code: z.string().regex(/^[A-Z]{3}_\d{3}$/, 'Item code must match the AAA_111 format.'),
-  gameId: z.string().uuid('gameId must be a valid UUID.'),
-  categoryId: z.string().uuid('gameId must be a valid UUID.'),
+  gameId: z.string(),
+  categoryId: z.string(),
 });
 
 export const updateItemRequestSchema = z.object({
@@ -44,8 +44,8 @@ export const updateItemRequestSchema = z.object({
         .optional(),
       currency: z.enum(Object.values(Currency) as [string, ...string[]]).optional(),
       image_url: z.string().url('Image URL must be a valid URL.').optional(),
-      gameId: z.string().uuid('gameId must be a valid UUID.').optional(),
-      categoryId: z.string().uuid('gameId must be a valid UUID.').optional(),
+      gameId: z.string().optional(),
+      categoryId: z.string().optional(),
     })
     .strict(),
   params: idParamSchema.shape.params,
@@ -62,8 +62,8 @@ export const updateItemCommandSchema = z.object({
     .optional(),
   currency: z.enum(Object.values(Currency) as [string, ...string[]]).optional(),
   image_url: z.string().url('Image URL must be a valid URL.').optional(),
-  gameId: z.string().uuid('gameId must be a valid UUID.').optional(),
-  categoryId: z.string().uuid('gameId must be a valid UUID.').optional(),
+  gameId: z.string().optional(),
+  categoryId: z.string().optional(),
 });
 
 export const deleteItemRequestSchema = idParamSchema;
