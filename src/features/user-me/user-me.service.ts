@@ -5,6 +5,7 @@ import { HttpError } from '../../core/types/error';
 import { createUserCommandSchema, updateUserCommandSchema } from './user-me.schema';
 import { validate } from '../../utils/validate';
 import { prismaProblems } from '../../utils/problems';
+import eventBus from '../../core/config/eventBus';
 
 export async function createAuthUser(data: CreateUserCommand) {
   try {
@@ -13,6 +14,7 @@ export async function createAuthUser(data: CreateUserCommand) {
       data,
     });
     logger.info('User created', { id: user.id, email: user.email });
+    eventBus.emit('UserCreated', { userId: user.id });
     return user;
   } catch (error) {
     if (error instanceof HttpError) throw error;

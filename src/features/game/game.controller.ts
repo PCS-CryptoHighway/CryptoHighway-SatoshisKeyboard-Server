@@ -15,8 +15,6 @@ import { ResponseModelBuilder } from '../../core/rest/response';
 import { Game } from '@prisma/client';
 import { gameIncludeFetchers, GameIncludeMap } from './game.fetchers';
 
-// TODO: Testleri yazılacak
-
 const builder = new ResponseModelBuilder<Game, GameIncludeMap>(gameIncludeFetchers);
 
 export const createGameHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
