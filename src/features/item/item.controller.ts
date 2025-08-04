@@ -51,11 +51,7 @@ export const deleteItemHandler = async (req: AuthRequest, res: Response, next: N
 export const getItemHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const { id } = req.params;
 
-  console.log(id);
-
   const query = requestSchema.parse({ query: req.query });
-
-  console.log(query);
 
   try {
     const result = await getItem(id);

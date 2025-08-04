@@ -14,8 +14,6 @@ import { ResponseModelBuilder } from '../../core/rest/response';
 import { Category, Item } from '@prisma/client';
 import { categoryIncludeFetchers, CategoryIncludeMap } from './category.fetchers';
 
-// TODO: Testleri yazılacak
-
 const builder = new ResponseModelBuilder<Category, CategoryIncludeMap>(categoryIncludeFetchers);
 
 export const createCategoryHandler = async (

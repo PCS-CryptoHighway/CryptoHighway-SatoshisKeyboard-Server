@@ -32,7 +32,9 @@
   "description": "",
   "dependencies": {
     "@prisma/client": "^6.11.0",
+    "@solana/web3.js": "^1.98.2",
     "dotenv": "^17.0.0",
+    "events": "^3.3.0",
     "express": "^5.1.0",
     "express-rate-limit": "^7.5.1",
     "firebase-admin": "^13.4.0",

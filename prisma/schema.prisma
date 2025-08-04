@@ -41,6 +41,18 @@ model User {
   isVerified  Boolean    @default(false)
   items       UserItem[]
   userRoles   UserRole[]
+  wallet     Wallet?
+}
+
+model Wallet {
+  id                    String   @id @default(uuid())
+  userId                String   @unique
+  user                  User     @relation(fields: [userId], references: [id])
+  usdBalance            Float
+  pcsBalance            Float
+  solana_wallet_address String?   @unique
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
 }
 
 model Role {
@@ -134,5 +146,4 @@ model Game {
   updatedAt   DateTime @updatedAt
 }
 
-// TODO: Games endpointleri yazılacak
 // TODO: users endpointleri yazılacak
