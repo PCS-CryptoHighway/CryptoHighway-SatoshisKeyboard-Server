@@ -28,7 +28,7 @@ const createdGame = {
   description: 'Description for Game 1',
   status: 'ACTIVE',
   icon: 'https://placehold.co/64x64?text=Game+1',
-  game_code: 'GAME_006',
+  gameCode: 'GAME_006',
 };
 
 const createdGame2 = {
@@ -36,7 +36,7 @@ const createdGame2 = {
   description: 'Description for Game 2',
   status: 'ACTIVE',
   icon: 'https://placehold.co/64x64?text=Game+2',
-  game_code: 'GAME_007',
+  gameCode: 'GAME_007',
 };
 
 const createdGameInvalid = {
@@ -61,7 +61,7 @@ describe('POST /games', () => {
     expect(res.body.name).toBe(createdGame.name);
   });
 
-  it('shouldnt create game with dublicate GAME_CODE and return 409', async () => {
+  it('shouldnt create game with dublicate gameCode and return 409', async () => {
     const user = adminUser;
 
     const res = await request(app)

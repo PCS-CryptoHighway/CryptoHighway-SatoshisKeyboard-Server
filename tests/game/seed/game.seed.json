@@ -5,7 +5,7 @@
     "description": "Description for Game 1",
     "status": "ACTIVE",
     "icon": "https://placehold.co/64x64?text=Game+1",
-    "game_code": "GAME_001"
+    "gameCode": "GAME_001"
   },
   {
     "id": "game-2",
@@ -13,7 +13,7 @@
     "description": "Description for Game 2",
     "status": "INACTIVE",
     "icon": "https://placehold.co/64x64?text=Game+2",
-    "game_code": "GAME_002"
+    "gameCode": "GAME_002"
   },
   {
     "id": "get-game",
@@ -21,7 +21,7 @@
     "description": "Description for Game 3",
     "status": "INACTIVE",
     "icon": "https://placehold.co/64x64?text=Game+3",
-    "game_code": "GAME_003"
+    "gameCode": "GAME_003"
   },
   {
     "id": "update-game",
@@ -29,7 +29,7 @@
     "description": "Description for Game 4",
     "status": "INACTIVE",
     "icon": "https://placehold.co/64x64?text=Game+4",
-    "game_code": "GAME_004"
+    "gameCode": "GAME_004"
   },
   {
     "id": "delete-game",
@@ -37,6 +37,6 @@
     "description": "Description for Game 5",
     "status": "INACTIVE",
     "icon": "https://placehold.co/64x64?text=Game+5",
-    "game_code": "GAME_005"
+    "gameCode": "GAME_005"
   }
 ]

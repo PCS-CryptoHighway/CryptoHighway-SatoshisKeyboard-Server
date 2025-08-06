@@ -12,6 +12,7 @@ import permissionRouter from './features/permission/permission.routes';
 import categoryRouter from './features/category/category.routes';
 import gameRouter from './features/game/game.routes';
 import itemRouter from './features/item/item.routes';
+import walletRouter from './features/wallet/wallet.routes';
 import { setupSwagger } from './core/config/swagger';
 
 const app = express();
@@ -33,6 +34,7 @@ app.use('/permissions', permissionRouter);
 app.use('/categories', categoryRouter);
 app.use('/games', gameRouter);
 app.use('/items', itemRouter);
+app.use('/wallets', walletRouter);
 app.use(errorMiddleware);
 
 export default app;
