@@ -1,4 +1,3 @@
-import { Currency, Prisma } from '@prisma/client';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { validate } from '../../utils/validate';
@@ -13,10 +12,7 @@ export const createItem = async (data: CreateItemCommand) => {
   try {
     validate(createItemCommandSchema, data);
     const result = await prisma.item.create({
-      data: {
-        ...data,
-        currency: Currency[data.currency as keyof typeof Currency],
-      },
+      data,
     });
     return result;
   } catch (error) {
@@ -30,10 +26,7 @@ export const updateItem = async (data: UpdateItemCommand) => {
     validate(updateItemCommandSchema, data);
     const result = await prisma.item.update({
       where: { id: data.id },
-      data: {
-        ...data,
-        currency: Currency[data.currency as keyof typeof Currency],
-      },
+      data,
     });
     return result;
   } catch (error) {

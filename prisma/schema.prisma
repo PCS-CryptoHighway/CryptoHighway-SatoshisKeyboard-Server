@@ -104,8 +104,6 @@ model Item {
   gameId      String
   categoryId  String
   name        String
-  price       Float
-  currency    Currency
   imageUrl   String
   itemCode   String     @unique
   description String
