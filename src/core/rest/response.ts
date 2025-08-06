@@ -26,24 +26,25 @@ type IncludeFetcher<T, IMap> = {
   [K in keyof IMap]: (data: T) => Promise<IMap[K]>;
 };
 
-export class ResponseModelBuilder<T, IMap extends Record<string, any>> {
-  constructor(private includeFetchers: IncludeFetcher<T, IMap>) {}
+export class ResponseModelBuilder<T, IMap extends Record<string, any> = {}> {
+  constructor(private includeFetchers?: IncludeFetcher<T, IMap>) {}
 
-  async toModel(data: T, request: RequestModel): Promise<ResponseModel<T, IMap>> {
+  async toModel(data: T, request?: RequestModel): Promise<ResponseModel<T, IMap>> {
     const response: ResponseModel<T, IMap> = { data };
-    const includes = request.query.includes;
+    const includes = request?.query.includes;
 
-    if (includes && includes.length) {
+    if (includes?.length && this.includeFetchers) {
       response.includes = {} as any;
       await Promise.all(
         includes.map(async includeKey => {
-          const fetcher = this.includeFetchers[includeKey as keyof IMap];
+          const fetcher = this.includeFetchers?.[includeKey as keyof IMap];
           if (fetcher) {
             response.includes![includeKey as keyof IMap] = await fetcher(data);
           }
         }),
       );
     }
+
     return response;
   }
 

@@ -1,0 +1,28 @@
+import { z } from 'zod';
+import {
+  addRotationItemsCommandSchema,
+  addRotationItemsRequestSchema,
+  createRotationCommandSchema,
+  createRotationRequestSchema,
+  deleteRotationItemsCommandSchema,
+  deleteRotationItemsRequestSchema,
+  deleteRotationRequestSchema,
+  getRotationRequestSchema,
+  updateRotationCommandSchema,
+  updateRotationRequestSchema,
+} from './caravan.rotation.schema';
+
+export type CreateRotationRequest = z.infer<typeof createRotationRequestSchema>;
+export type CreateRotationCommand = z.infer<typeof createRotationCommandSchema>;
+
+export type UpdateRotationRequest = z.infer<typeof updateRotationRequestSchema>;
+export type UpdateRotationCommand = z.infer<typeof updateRotationCommandSchema>;
+
+export type DeleteRotationRequest = z.infer<typeof deleteRotationRequestSchema>;
+export type GetRotationRequest = z.infer<typeof getRotationRequestSchema>;
+
+export type AddRotationItemsRequest = z.infer<typeof addRotationItemsRequestSchema>;
+export type AddRotationItemsCommand = z.infer<typeof addRotationItemsCommandSchema>;
+
+export type DeleteRotationItemsRequest = z.infer<typeof deleteRotationItemsRequestSchema>;
+export type DeleteRotationItemsCommand = z.infer<typeof deleteRotationItemsCommandSchema>;

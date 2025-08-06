@@ -1,0 +1,142 @@
+import { NextFunction, Response } from 'express';
+import { AuthRequest } from '../../../core/types/request';
+import { listItemRequestSchema, requestSchema } from '../../../core/types/schema';
+import { ResponseModelBuilder } from '../../../core/rest/response';
+import {
+  AddRotationItemsCommand,
+  CreateRotationCommand,
+  DeleteRotationItemsCommand,
+  UpdateRotationCommand,
+} from './caravan.rotation.types';
+import { CaravanRotation } from '@prisma/client';
+import {
+  addRotationItems,
+  createRotation,
+  deleteRotation,
+  deleteRotationItems,
+  getCurrentRotation,
+  getRotation,
+  listRotation,
+  updateRotation,
+} from './caravan.rotation.service';
+
+const builder = new ResponseModelBuilder<CaravanRotation>();
+
+export async function createRotationHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  const { type, startsAt, endsAt } = req.body;
+
+  const command: CreateRotationCommand = { type, startsAt, endsAt };
+
+  try {
+    const result = await createRotation(command);
+    res.status(201).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function updateRotationHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  const { id } = req.params;
+  const { type, startsAt, endsAt } = req.body;
+
+  const command: UpdateRotationCommand = { id, type, startsAt, endsAt };
+
+  try {
+    const result = await updateRotation(command);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function deleteRotationHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  const { id } = req.params;
+
+  try {
+    await deleteRotation(id);
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getRotationHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  const { id } = req.params;
+  const query = requestSchema.parse({ query: req.query });
+  try {
+    const result = await getRotation(id);
+    const responseModel = await builder.toModel(result, query);
+    res.status(200).json(responseModel);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export const listRotationHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const query = listItemRequestSchema.parse({ query: req.query });
+    const pageResult = await listRotation(query);
+    const response = await builder.toPageModel(
+      pageResult.data,
+      query,
+      pageResult.page,
+      pageResult.size,
+      pageResult.totalItems,
+    );
+
+    res.status(200).json(response);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getCurrentRotationHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const query = requestSchema.parse({ query: req.query });
+    const rotation = await getCurrentRotation();
+    const response = await builder.toModel(rotation);
+    res.status(200).json(response);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export async function addRotationItemssHandler(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) {
+  const { rotationId } = req.params;
+  const { items } = req.body;
+
+  const command: AddRotationItemsCommand = { rotationId, items };
+
+  try {
+    const result = await addRotationItems(command);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function deleteRotationItemsHandler(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) {
+  const { rotationId } = req.params;
+  const { itemIds, all } = req.body;
+
+  const command: DeleteRotationItemsCommand = { rotationId, itemIds, all };
+
+  try {
+    await deleteRotationItems(command);
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+}
