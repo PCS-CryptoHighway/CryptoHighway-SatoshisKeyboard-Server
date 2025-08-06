@@ -13,19 +13,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Platform {
-  IOS
-  ANDROID
-  WEB
-}
-
-enum Currency {
-  PCS
-  USD
-  PIX
-  USDT
-}
-
 model User {
   id          String     @id
   username    String     @unique
@@ -35,13 +22,15 @@ model User {
   lastLoginAt DateTime   @default(now())
   identities  Json
   provider    String
-  platform    Platform
+  platform    String
   avatarUrl   String?
   status      String
   isVerified  Boolean    @default(false)
   items       UserItem[]
   userRoles   UserRole[]
   wallet     Wallet?
+  topUpTransactions TopupTransaction[]
+  caravanItemPurchases CaravanPurchase[]
 }
 
 model Wallet {
@@ -113,6 +102,8 @@ model Item {
   category    Category   @relation(fields: [categoryId], references: [id])
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
+  rotations CaravanRotationItem[]
+  purchases CaravanPurchase[]
 }
 
 model Category {
@@ -128,6 +119,7 @@ model UserItem {
   userId String
   item   Item   @relation(fields: [itemId], references: [id])
   itemId String
+  quantity Int
 
   @@id([userId, itemId])
 }
@@ -144,4 +136,69 @@ model Game {
   updatedAt   DateTime @updatedAt
 }
 
-// TODO: users endpointleri yazılacak
+model CaravanRotation {
+  id String @id @default(uuid())
+  type String 
+  startsAt DateTime
+  endsAt DateTime
+  items CaravanRotationItem[]
+}
+
+model CaravanRotationItem {             
+  id           String   @id @default(uuid())
+  rotationId   String
+  itemId       String
+  price        Decimal
+  currency     String
+  stock        Int?              
+  Rotation     CaravanRotation @relation(fields:[rotationId], references:[id])
+  Item         Item     @relation(fields:[itemId], references:[id])
+}
+
+model TopUp {
+  id String   @id @default(uuid())
+  fiatAmount Decimal
+  fiatCurrency String
+  toCurrency String
+  toAmount Decimal
+
+  transactions TopupTransaction[]
+}
+
+model TopupTransaction {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+
+  topupOfferId   String
+  topupOffer     TopUp @relation(fields: [topupOfferId], references: [id])
+
+  fiatAmount     Decimal        
+  fiatCurrency   String        
+  toCurrency     String     
+  toAmount       Decimal       
+
+  status         String
+  externalRef    String?
+  createdAt      DateTime       @default(now())
+  completedAt    DateTime?
+}
+
+model CaravanPurchase {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+
+  itemId         String
+  item           Item     @relation(fields: [itemId], references: [id])
+
+  fiatAmount     Decimal        
+  fiatCurrency   String         
+
+  quantity       Int
+  status         String 
+
+  externalRef    String?        
+  createdAt      DateTime       @default(now())
+  completedAt    DateTime?
+}
