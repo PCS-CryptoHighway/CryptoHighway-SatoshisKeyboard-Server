@@ -293,6 +293,6 @@ router.get('/', getAuthUserHandler);
 router.put('/', validator(updateUserSchema), updateAuthUserHandler);
 router.delete('/', deleteAuthUserHandler);
 
-//TODO: change-email, change-password için endpointler
+//TODO: change-email, change-password için endpointler, wallet için post ve get endpointleri, items için get endpointi
 
 export default router;

@@ -50,7 +50,7 @@ model Wallet {
   user                  User     @relation(fields: [userId], references: [id])
   usdBalance            Float
   pcsBalance            Float
-  solana_wallet_address String?   @unique
+  solanaWalletAddress String?   @unique
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
 }
@@ -106,8 +106,8 @@ model Item {
   name        String
   price       Float
   currency    Currency
-  image_url   String
-  item_code   String     @unique
+  imageUrl   String
+  itemCode   String     @unique
   description String
   users       UserItem[]
   status      String
@@ -140,7 +140,7 @@ model Game {
   description String
   status      String
   icon        String
-  game_code   String   @unique
+  gameCode   String   @unique
   items       Item[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

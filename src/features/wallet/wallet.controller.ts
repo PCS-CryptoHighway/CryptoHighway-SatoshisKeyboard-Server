@@ -9,9 +9,16 @@ import { walletIncludeFetchers, WalletIncludeMap } from './wallet.fetchers';
 
 const builder = new ResponseModelBuilder<Wallet, WalletIncludeMap>(walletIncludeFetchers);
 
+// TODO: Cüzdanı başka hesaba taşıma özelliği eklenecek
+
 export const createWalletHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const body = req.body;
-  const command: CreateWalletCommand = { ...body, usdBalance: 0, pcsBalance: 0 };
+  const command: CreateWalletCommand = {
+    ...body,
+    usdBalance: 0,
+    pcsBalance: 0,
+    userId: req.user?.uid,
+  };
 
   try {
     const result = await createWallet(command);

@@ -7,7 +7,7 @@ export const createGameRequestSchema = z.object({
     description: z.string().min(1, 'Description is required.'),
     status: z.enum(['ACTIVE', 'INACTIVE']),
     icon: z.string().url('Icon must be a valid URL.'),
-    game_code: z.string().min(1, 'Game code is required.'),
+    gameCode: z.string().min(1, 'Game code is required.'),
   }),
 });
 
@@ -16,7 +16,7 @@ export const createGameCommandSchema = z.object({
   description: z.string().min(1, 'Description is required.'),
   status: z.enum(['ACTIVE', 'INACTIVE']),
   icon: z.string().url('Icon must be a valid URL.'),
-  game_code: z.string().min(1, 'Game code is required.'),
+  gameCode: z.string().min(1, 'Game code is required.'),
 });
 
 export const updateGameRequestSchema = z.object({
@@ -26,7 +26,7 @@ export const updateGameRequestSchema = z.object({
       description: z.string().min(1, 'Description is required.').optional(),
       status: z.enum(['ACTIVE', 'INACTIVE']).optional(),
       icon: z.string().url('Icon must be a valid URL.').optional(),
-      game_code: z.string().min(1, 'Game code is required.').optional(),
+      gameCode: z.string().min(1, 'Game code is required.').optional(),
     })
     .strict(),
   params: idParamSchema.shape.params,
@@ -38,7 +38,7 @@ export const updateGameCommandSchema = z.object({
   description: z.string().min(1, 'Description is required.').optional(),
   status: z.enum(['ACTIVE', 'INACTIVE']).optional(),
   icon: z.string().url('Icon must be a valid URL.').optional(),
-  game_code: z.string().min(1, 'Game code is required.').optional(),
+  gameCode: z.string().min(1, 'Game code is required.').optional(),
 });
 
 export const deleteGameRequestSchema = idParamSchema;

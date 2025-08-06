@@ -33,7 +33,7 @@ export async function itemSeed() {
         description: game.description,
         status: game.status,
         icon: game.icon,
-        game_code: game.game_code,
+        gameCode: game.gameCode,
       },
     });
   }
@@ -48,8 +48,8 @@ export async function itemSeed() {
         name: item.name,
         price: item.price,
         currency: item.currency,
-        image_url: item.image_url,
-        item_code: item.item_code,
+        imageUrl: item.imageUrl,
+        itemCode: item.itemCode,
         description: item.description,
         status: item.status,
       },

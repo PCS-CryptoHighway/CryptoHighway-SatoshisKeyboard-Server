@@ -6,8 +6,8 @@
     "name": "Item 1",
     "price": 9.99,
     "currency": "USD",
-    "image_url": "https://placehold.co/200x200?text=Item+1",
-    "item_code": "ITM_001",
+    "imageUrl": "https://placehold.co/200x200?text=Item+1",
+    "itemCode": "ITM_001",
     "description": "This is item 1.",
     "status": "ACTIVE"
   },
@@ -18,8 +18,8 @@
     "name": "Item 2",
     "price": 9.99,
     "currency": "USD",
-    "image_url": "https://placehold.co/200x200?text=Item+2",
-    "item_code": "ITM_002",
+    "imageUrl": "https://placehold.co/200x200?text=Item+2",
+    "itemCode": "ITM_002",
     "description": "This is item 2.",
     "status": "ACTIVE"
   },
@@ -30,8 +30,8 @@
     "name": "Item 3",
     "price": 9.99,
     "currency": "USD",
-    "image_url": "https://placehold.co/200x200?text=Item+3",
-    "item_code": "ITM_003",
+    "imageUrl": "https://placehold.co/200x200?text=Item+3",
+    "itemCode": "ITM_003",
     "description": "This is item 3.",
     "status": "ACTIVE"
   },
@@ -42,8 +42,8 @@
     "name": "Item 4",
     "price": 9.99,
     "currency": "USD",
-    "image_url": "https://placehold.co/200x200?text=Item+4",
-    "item_code": "ITM_004",
+    "imageUrl": "https://placehold.co/200x200?text=Item+4",
+    "itemCode": "ITM_004",
     "description": "This is item 4.",
     "status": "ACTIVE"
   },
@@ -54,8 +54,8 @@
     "name": "Item 5",
     "price": 9.99,
     "currency": "USD",
-    "image_url": "https://placehold.co/200x200?text=Item+5",
-    "item_code": "ITM_005",
+    "imageUrl": "https://placehold.co/200x200?text=Item+5",
+    "itemCode": "ITM_005",
     "description": "This is item 5.",
     "status": "ACTIVE"
   },
@@ -66,8 +66,8 @@
     "name": "Item 6",
     "price": 9.99,
     "currency": "USD",
-    "image_url": "https://placehold.co/200x200?text=Item+6",
-    "item_code": "ITM_006",
+    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "itemCode": "ITM_006",
     "description": "This is item 6.",
     "status": "ACTIVE"
   },
@@ -78,8 +78,8 @@
     "name": "Get Item",
     "price": 9.99,
     "currency": "USD",
-    "image_url": "https://placehold.co/200x200?text=Item+6",
-    "item_code": "ITM_007",
+    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "itemCode": "ITM_007",
     "description": "This is get item",
     "status": "ACTIVE"
   },
@@ -90,8 +90,8 @@
     "name": "Update Item",
     "price": 9.99,
     "currency": "USD",
-    "image_url": "https://placehold.co/200x200?text=Item+6",
-    "item_code": "ITM_008",
+    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "itemCode": "ITM_008",
     "description": "This is update item",
     "status": "ACTIVE"
   },
@@ -102,8 +102,8 @@
     "name": "Delete Item",
     "price": 9.99,
     "currency": "USD",
-    "image_url": "https://placehold.co/200x200?text=Item+6",
-    "item_code": "ITM_009",
+    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "itemCode": "ITM_009",
     "description": "This is delete item",
     "status": "ACTIVE"
   }

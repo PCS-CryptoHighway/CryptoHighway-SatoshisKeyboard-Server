@@ -29,8 +29,8 @@ const createdItem = {
   name: 'Created Item',
   price: 9.99,
   currency: 'USD',
-  image_url: 'https://placehold.co/200x200?text=Item+1',
-  item_code: 'ITM_012',
+  imageUrl: 'https://placehold.co/200x200?text=Item+1',
+  itemCode: 'ITM_012',
   description: 'This is created item.',
   status: 'ACTIVE',
 };
@@ -41,8 +41,8 @@ const createdItem2 = {
   name: 'Created2 Item',
   price: 9.99,
   currency: 'USD',
-  image_url: 'https://placehold.co/200x200?text=Item+1',
-  item_code: 'ITM_013',
+  imageUrl: 'https://placehold.co/200x200?text=Item+1',
+  itemCode: 'ITM_013',
   description: 'This is created2 item.',
   status: 'ACTIVE',
 };
@@ -69,7 +69,7 @@ describe('POST /items', () => {
     expect(res.body.name).toBe(createdItem.name);
   });
 
-  it('shouldnt create item with dublicate ITEM_CODE and return 409', async () => {
+  it('shouldnt create item with dublicate itemCode and return 409', async () => {
     const user = adminUser;
 
     const res = await request(app)
@@ -119,7 +119,7 @@ describe('PUT /items', () => {
 
     expect(resUpdate.status).toBe(200);
     expect(resUpdate.body.name).toBe(updatedItem.name);
-    expect(resUpdate.body.image_url).toBe(createdItem2.image_url);
+    expect(resUpdate.body.imageUrl).toBe(createdItem2.imageUrl);
   });
 
   it('should return 404 if item is not found', async () => {

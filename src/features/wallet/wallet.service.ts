@@ -13,7 +13,7 @@ import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 export const createWallet = async (data: CreateWalletCommand) => {
   try {
     validate(createWalletCommandSchema, data);
-    if (data.solana_wallet_address && !isValidSolanaAddress(data.solana_wallet_address))
+    if (data.solanaWalletAddress && !isValidSolanaAddress(data.solanaWalletAddress))
       throw new HttpError(404, 'Solana address is not valid');
     const result = await prisma.wallet.create({
       data: {
@@ -34,7 +34,7 @@ eventBus.on('UserCreated', async event => {
       userId: event.userId,
       usdBalance: 0,
       pcsBalance: 0,
-      solana_wallet_address: '',
+      solanaWalletAddress: '',
     });
     logger.info(`[WalletEvent] Wallet has been created succesfully! UserID: ${event.userId}`);
   } catch (err) {
@@ -45,7 +45,7 @@ eventBus.on('UserCreated', async event => {
 export const updateWallet = async (data: UpdateWalletCommand) => {
   try {
     validate(updateWalletCommandSchema, data);
-    if (data.solana_wallet_address && !isValidSolanaAddress(data.solana_wallet_address))
+    if (data.solanaWalletAddress && !isValidSolanaAddress(data.solanaWalletAddress))
       throw new HttpError(404, 'Solana address is not valid');
     const { id, ...updateData } = data;
     const result = await prisma.wallet.update({

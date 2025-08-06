@@ -43,3 +43,5 @@ router.get(
   validator(listItemRequestSchema),
   listWalletHandler,
 );
+
+export default router;
