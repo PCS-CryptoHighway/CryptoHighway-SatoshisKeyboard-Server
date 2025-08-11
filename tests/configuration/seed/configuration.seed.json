@@ -1,0 +1,42 @@
+[
+  {
+    "id": "deneme-configuration-get-001",
+    "key": "deneme-get",
+    "data": {
+      "deneme_degeri": "1",
+      "deneme_degeri2": "2"
+    }
+  },
+  {
+    "id": "deneme-configuration-get-002",
+    "key": "configuration",
+    "data": {
+      "deneme_degeri": "1",
+      "deneme_degeri2": "2"
+    }
+  },
+  {
+    "id": "deneme-configuration-delete-001",
+    "key": "deneme-delete",
+    "data": {
+      "deneme_degeri": "1",
+      "deneme_degeri2": "2"
+    }
+  },
+  {
+    "id": "deneme-configuration-update-001",
+    "key": "deneme-update",
+    "data": {
+      "deneme_degeri": "1",
+      "deneme_degeri2": "2"
+    }
+  },
+  {
+    "id": "deneme-configuration-001",
+    "key": "deneme",
+    "data": {
+      "deneme_degeri": "1",
+      "deneme_degeri2": "2"
+    }
+  }
+]

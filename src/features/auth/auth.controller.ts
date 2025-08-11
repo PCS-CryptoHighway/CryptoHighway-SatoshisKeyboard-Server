@@ -14,15 +14,9 @@ export async function sendVerificationCodeHandler(req: Request, res: Response, n
   try {
     const { email } = req.body;
 
-    console.log('Email geldi -> ', email);
-
     const code = randomInt(100000, 999999).toString();
 
-    console.log('Code-> ', code);
-
     await setCache(getVerificationKey(email), code, 60 * 1000);
-
-    console.log('Code cache eklendi');
 
     const transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,
@@ -34,15 +28,11 @@ export async function sendVerificationCodeHandler(req: Request, res: Response, n
       },
     });
 
-    console.log('Transporter oluşturuldu', transporter);
-
     const info = await transporter.sendMail({
       from: 'CryptoHighway <info@cryptohighway.app>',
       to: email,
       html: getHtmlTemplate(code),
     });
-
-    console.log('Mail Gönderildi');
 
     if (info.rejected?.length) {
       logger.warn('Mail rejected by SMTP server', { rejected: info.rejected });

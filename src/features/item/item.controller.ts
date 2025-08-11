@@ -55,7 +55,6 @@ export const getItemHandler = async (req: AuthRequest, res: Response, next: Next
 
   try {
     const result = await getItem(id);
-    console.log('Result -> ', result);
     const model = await builder.toModel(result, query);
     res.status(200).json(model);
   } catch (error) {
