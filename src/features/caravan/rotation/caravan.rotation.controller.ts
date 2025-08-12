@@ -19,13 +19,14 @@ import {
   listRotation,
   updateRotation,
 } from './caravan.rotation.service';
+import { toCreateCommand } from './caravan.rotation.request.assembler';
 
 const builder = new ResponseModelBuilder<CaravanRotation>();
 
 export async function createRotationHandler(req: AuthRequest, res: Response, next: NextFunction) {
-  const { type, startsAt, endsAt } = req.body;
+  const { type, startsAt } = req.body;
 
-  const command: CreateRotationCommand = { type, startsAt, endsAt };
+  const command: CreateRotationCommand = await toCreateCommand({ type, startsAt });
 
   try {
     const result = await createRotation(command);

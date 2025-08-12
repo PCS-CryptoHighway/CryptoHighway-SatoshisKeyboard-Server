@@ -54,3 +54,5 @@ router.get(
   requirePermission('rotation/GET_CURRENT', ['USER', 'ADMIN']),
   getCurrentRotationHandler,
 );
+
+export default router;

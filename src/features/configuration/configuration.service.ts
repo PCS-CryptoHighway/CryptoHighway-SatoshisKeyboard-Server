@@ -1,11 +1,11 @@
+import { z } from 'zod';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
-import { ListItemRequest } from '../../core/types/schema';
-import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { prismaProblems } from '../../utils/problems';
 import { validate } from '../../utils/validate';
 import {
+  configSchemas,
   createConfigurationCommandSchema,
   updateConfigurationCommandSchema,
 } from './configuration.schema';
@@ -66,38 +66,13 @@ export const getConfiguration = async (id: string) => {
   }
 };
 
-export const listConfiguration = async (req: ListItemRequest) => {
-  const { search, query, page = 1, size = 10, sort } = req.query;
+export async function getConfigurationByKey(key: string) {
   try {
-    const where = buildWhere({
-      search,
-      query,
-      searchFields: ['key'],
-    });
-    const orderBy = buildOrderBy(sort);
-    const [items, totalItems] = await Promise.all([
-      prisma.configuration.findMany({
-        where,
-        orderBy,
-        skip: (page - 1) * size,
-        take: size,
-      }),
-      prisma.configuration.count({ where }),
-    ]);
-
-    const totalPages = Math.ceil(totalItems / size);
-
-    return {
-      data: items,
-      page,
-      size,
-      totalItems,
-      totalPages,
-      hasNextPage: page < totalPages,
-      hasPrevPage: page > 1,
-    };
+    const row = await prisma.configuration.findUnique({ where: { key } });
+    if (!row) throw new HttpError(404, `Configuration with key: ${key} is not found`);
+    return { key: row.key, data: row.data };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Configuration');
   }
-};
+}

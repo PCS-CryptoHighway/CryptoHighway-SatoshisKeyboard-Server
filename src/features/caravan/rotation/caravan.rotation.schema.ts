@@ -1,12 +1,23 @@
 import { z } from 'zod';
 import { idParamSchema } from '../../../core/types/schema';
-import { Decimal, Param } from '@prisma/client/runtime/library';
+import { Decimal } from '@prisma/client/runtime/library';
+
+const DD_MM_YYYY = /^\d{2}-\d{2}-\d{4}$/;
 
 export const createRotationRequestSchema = z.object({
   body: z.object({
     type: z.enum(['WEEKLY', 'DAILY']),
-    startsAt: z.string().datetime(),
-    endsAt: z.string().datetime(),
+
+    startsAt: z
+      .string()
+      .regex(DD_MM_YYYY, 'startsAt must be a date in DD-MM-YYYY format')
+      .refine(str => {
+        const [day, month, year] = str.split('-').map(Number);
+        const dt = new Date(Date.UTC(year, month - 1, day));
+        return (
+          dt.getUTCFullYear() === year && dt.getUTCMonth() === month - 1 && dt.getUTCDate() === day
+        );
+      }, 'startsAt must be a valid calendar date'),
   }),
 });
 
@@ -24,14 +35,14 @@ export const createRotationCommandSchema = z
     data => {
       const start = new Date(data.startsAt);
       const end = new Date(data.endsAt);
-      const diffInMs = end.getTime() - start.getTime();
-      const diffInDays = diffInMs / (1000 * 60 * 60 * 24);
-      if (data.type === 'DAILY') return diffInDays === 1;
-      if (data.type === 'WEEKLY') return diffInDays === 7;
+      const diffMs = end.getTime() - start.getTime();
+      const dayMs = 24 * 60 * 60 * 1000;
+      if (data.type === 'DAILY') return diffMs === 1 * dayMs;
+      if (data.type === 'WEEKLY') return diffMs === 7 * dayMs;
       return true;
     },
     {
-      message: 'For DAILY type, the rotation must be exactly 1 day. For WEEKLY, it must be 7 days.',
+      message: 'For DAILY: exactly 1 day; for WEEKLY: exactly 7 days.',
       path: ['endsAt'],
     },
   );

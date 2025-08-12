@@ -4,6 +4,7 @@ import {
   createConfigurationRequestSchema,
   deleteConfigurationRequestSchema,
   getConfigurationRequestSchema,
+  rotationConfigSchema,
   updateConfigurationCommandSchema,
   updateConfigurationRequestSchema,
 } from './configuration.schema';
@@ -16,3 +17,5 @@ export type UpdateConfigurationCommand = z.infer<typeof updateConfigurationComma
 
 export type DeleteConfigurationRequest = z.infer<typeof deleteConfigurationRequestSchema>;
 export type GetConfigurationRequest = z.infer<typeof getConfigurationRequestSchema>;
+
+export type CaravanRotationConfiguration = z.infer<typeof rotationConfigSchema>;
