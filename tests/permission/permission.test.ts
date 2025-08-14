@@ -251,7 +251,7 @@ describe('GET /permissions', () => {
     const user = permissionUser;
 
     const res = await request(app)
-      .get('/permissions?query=action==CREATE&sort=(action) desc')
+      .get('/permissions?query=action==CREATE&sort=action:desc')
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);

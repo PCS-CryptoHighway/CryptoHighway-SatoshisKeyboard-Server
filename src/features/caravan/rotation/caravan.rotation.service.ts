@@ -10,6 +10,7 @@ import {
   AddRotationItemsCommand,
   CreateRotationCommand,
   DeleteRotationItemsCommand,
+  RotationEntity,
   UpdateRotationCommand,
 } from './caravan.rotation.types';
 import { HttpError } from '../../../core/types/error';
@@ -18,27 +19,18 @@ import { buildOrderBy, buildWhere } from '../../../utils/filterParser';
 import { ListItemRequest } from '../../../core/types/schema';
 import logger from '../../../core/config/logger';
 import { rulesService } from '../../../core/services/rules.service';
-
-//TODO: iş kuralları yazılacak ve test edilecek
-
-type RotationContext = {
-  id?: string;
-  startsAt: Date;
-  endsAt: Date;
-  type: 'DAILY' | 'WEEKLY';
-};
+import { toEntity, toUpdate } from './caravan.rotation.mapper';
 
 export const createRotation = async (data: CreateRotationCommand) => {
   try {
     const parsed = validate(createRotationCommandSchema, data);
-    const ctx: RotationContext = {
-      type: parsed.type,
-      startsAt: new Date(parsed.startsAt),
-      endsAt: new Date(parsed.endsAt),
-    };
-    const [ok, err] = await rulesService.runRules<RotationContext>('caravan.rotation.create', ctx);
+    const entity = toEntity(parsed);
+    const [ok, err] = await rulesService.runRules<RotationEntity>(
+      'caravan.rotation.create',
+      entity,
+    );
     if (!ok) throw err ?? new HttpError(409, 'Rotation overlaps existing rotation');
-    const result = await prisma.caravanRotation.create({ data: parsed });
+    const result = await prisma.caravanRotation.create({ data: entity });
     return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -51,14 +43,11 @@ export const updateRotation = async (data: UpdateRotationCommand) => {
     const parsed = validate(updateRotationCommandSchema, data);
     const existing = await prisma.caravanRotation.findUnique({ where: { id: data.id } });
     if (!existing) throw new HttpError(404, `Rotation with id: ${data.id} is not found`);
-
-    const ctx: RotationContext = {
-      id: data.id,
-      type: (parsed.type ?? existing.type) as 'DAILY' | 'WEEKLY',
-      startsAt: new Date(parsed.startsAt ?? existing.startsAt),
-      endsAt: new Date(parsed.endsAt ?? existing.endsAt),
-    };
-    const [ok, err] = await rulesService.runRules<RotationContext>('caravan.rotation.update', ctx);
+    const entity = toUpdate(parsed, existing);
+    const [ok, err] = await rulesService.runRules<RotationEntity>(
+      'caravan.rotation.update',
+      entity,
+    );
     if (!ok) throw err ?? new HttpError(409, 'Rotation overlaps another rotation');
 
     const result = await prisma.caravanRotation.update({
@@ -103,9 +92,9 @@ export const listRotation = async (req: ListItemRequest) => {
     const where = buildWhere({
       search,
       query,
-      searchFields: ['type'], // name yok, type/startsAt/endsAt kullanılabilir
+      searchFields: ['type'],
     });
-    const orderBy = buildOrderBy(sort);
+    const orderBy = buildOrderBy(sort, 'startsAt');
     const [items, totalItems] = await Promise.all([
       prisma.caravanRotation.findMany({
         where,
@@ -158,6 +147,7 @@ export const deleteRotationItems = async (data: DeleteRotationItemsCommand) => {
       await prisma.caravanRotationItem.deleteMany({
         where: { rotationId },
       });
+      return;
     }
     if (itemIds && itemIds.length > 0) {
       const result = await prisma.caravanRotationItem.deleteMany({

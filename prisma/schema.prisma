@@ -146,10 +146,15 @@ model Game {
 
 model CaravanRotation {
   id String @id @default(uuid())
-  type String 
+  type RotationType 
   startsAt DateTime
   endsAt DateTime
   items CaravanRotationItem[]
+}
+
+enum RotationType {
+  DAILY
+  WEEKLY
 }
 
 model CaravanRotationItem {             

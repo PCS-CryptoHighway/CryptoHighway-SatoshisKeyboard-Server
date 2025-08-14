@@ -26,3 +26,10 @@ export type AddRotationItemsCommand = z.infer<typeof addRotationItemsCommandSche
 
 export type DeleteRotationItemsRequest = z.infer<typeof deleteRotationItemsRequestSchema>;
 export type DeleteRotationItemsCommand = z.infer<typeof deleteRotationItemsCommandSchema>;
+
+export interface RotationEntity {
+  id?: string;
+  startsAt: Date;
+  endsAt: Date;
+  type: 'WEEKLY' | 'DAILY';
+}

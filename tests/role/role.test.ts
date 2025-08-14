@@ -4,6 +4,8 @@ import { resetDatabase } from '../utils/resetDatabase';
 import { roleSeed } from './seed/role.start';
 import request from 'supertest';
 
+// TODO: /roles/:id/permissions testleri eksik
+
 let permissionUser: {
   idToken: string;
   localId: string;
@@ -260,7 +262,7 @@ describe('GET /roles', () => {
     const user = permissionUser;
 
     const res = await request(app)
-      .get('/roles?query=name==USER&sort=(name) desc')
+      .get('/roles?query=name==USER&sort=name:desc')
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);

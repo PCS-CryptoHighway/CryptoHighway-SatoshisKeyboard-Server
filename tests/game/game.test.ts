@@ -236,7 +236,7 @@ describe('GET /games', () => {
 
   it('should return filtered and sorted games by query and sort with default page and size', async () => {
     const res = await request(app)
-      .get('/games?query=name==Game 1&sort=(name) desc')
+      .get('/games?query=name==Game 1&sort=name:desc')
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);

@@ -241,7 +241,7 @@ describe('GET /items', () => {
 
   it('should return filtered and sorted items by query and sort with default page and size', async () => {
     const res = await request(app)
-      .get('/items?query=name==Item 1&sort=(name) desc')
+      .get('/items?query=name==Item 1&sort=name:desc')
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);

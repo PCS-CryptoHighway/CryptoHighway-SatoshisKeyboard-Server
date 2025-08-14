@@ -1,11 +1,24 @@
-export function dateOnlyToUtcAtHour(dateDDMMYYYY: string, hour: number): string {
-  const [day, month, year] = dateDDMMYYYY.split('-').map(Number);
-  const dt = new Date(Date.UTC(year, month - 1, day, hour, 0, 0, 0));
-  return dt.toISOString();
+/**
+ * Gelen bir ISO tarih/saat string'ini alır ve saatini
+ * belirtilen UTC saatine ayarlar.
+ * @param isoString - 'YYYY-MM-DDTHH:mm:ss.sssZ' formatında bir tarih.
+ * @param hour - Ayarlanacak UTC saat.
+ * @returns {Date} - Saati ayarlanmış yeni bir Date nesnesi.
+ */
+export function setUtcHour(isoString: string, hour: number): Date {
+  const dt = new Date(isoString);
+  dt.setUTCHours(hour, 0, 0, 0); // Saati ayarla, dakika/saniye/ms sıfırla
+  return dt;
 }
 
-export function addExactDaysUtc(iso: string, days: 1 | 7): string {
-  const start = new Date(iso);
-  const end = new Date(start.getTime() + days * 24 * 60 * 60 * 1000);
-  return end.toISOString();
+/**
+ * Verilen bir başlangıç tarihine belirtilen gün sayısını ekler.
+ * @param startDate - Başlangıç tarihi Date nesnesi.
+ * @param days - Eklenecek gün sayısı (1 veya 7).
+ * @returns {Date} - Yeni bir Date nesnesi.
+ */
+export function addExactDaysUtc(startDate: Date, days: 1 | 7): Date {
+  const endDate = new Date(startDate.getTime());
+  endDate.setUTCDate(endDate.getUTCDate() + days); // Bu yöntem DST gibi saat kaymalarından etkilenmez
+  return endDate;
 }

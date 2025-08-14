@@ -2,22 +2,10 @@ import { z } from 'zod';
 import { idParamSchema } from '../../../core/types/schema';
 import { Decimal } from '@prisma/client/runtime/library';
 
-const DD_MM_YYYY = /^\d{2}-\d{2}-\d{4}$/;
-
 export const createRotationRequestSchema = z.object({
   body: z.object({
     type: z.enum(['WEEKLY', 'DAILY']),
-
-    startsAt: z
-      .string()
-      .regex(DD_MM_YYYY, 'startsAt must be a date in DD-MM-YYYY format')
-      .refine(str => {
-        const [day, month, year] = str.split('-').map(Number);
-        const dt = new Date(Date.UTC(year, month - 1, day));
-        return (
-          dt.getUTCFullYear() === year && dt.getUTCMonth() === month - 1 && dt.getUTCDate() === day
-        );
-      }, 'startsAt must be a valid calendar date'),
+    startsAt: z.string().datetime(),
   }),
 });
 

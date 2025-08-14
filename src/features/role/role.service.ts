@@ -133,6 +133,7 @@ export const deleteRolePermissions = async (data: DeleteRolePermissionsCommand) 
       await prisma.rolePermission.deleteMany({
         where: { roleId },
       });
+      return;
     }
     if (permissionIds && permissionIds.length > 0) {
       const result = await prisma.rolePermission.deleteMany({

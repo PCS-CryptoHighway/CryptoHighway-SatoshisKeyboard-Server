@@ -20,9 +20,15 @@ import {
   listRotationHandler,
   updateRotationHandler,
 } from './caravan.rotation.controller';
+import './caravan.rotation.rules';
 
 const router = Router();
 
+router.get(
+  '/current',
+  requirePermission('rotation/GET_CURRENT', ['USER', 'ADMIN']),
+  getCurrentRotationHandler,
+);
 router.post(
   '/',
   requirePermission('rotation/CREATE', ['ADMIN']),
@@ -64,11 +70,6 @@ router.delete(
   requirePermission('rotation_item/CREATE', ['ADMIN']),
   validator(deleteRotationItemsRequestSchema),
   deleteRotationItemsHandler,
-);
-router.get(
-  '/current',
-  requirePermission('rotation/GET_CURRENT', ['USER', 'ADMIN']),
-  getCurrentRotationHandler,
 );
 
 export default router;

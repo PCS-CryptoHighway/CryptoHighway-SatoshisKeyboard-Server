@@ -1,7 +1,7 @@
 import { getConfigurationByKey } from '../../configuration/configuration.service';
 import { CaravanRotationConfiguration } from '../../configuration/configuration.types';
-import { addExactDaysUtc, dateOnlyToUtcAtHour } from './caravan.rotation.utils';
-import { CreateRotationCommand, UpdateRotationCommand } from './caravan.rotation.types';
+import { addExactDaysUtc, setUtcHour } from './caravan.rotation.utils';
+import { CreateRotationCommand } from './caravan.rotation.types';
 
 type CreateRotationCommandProps = {
   type: 'DAILY' | 'WEEKLY';
@@ -13,13 +13,14 @@ export async function toCreateCommand(props: CreateRotationCommandProps) {
   const rotationConfig = data as CaravanRotationConfiguration;
   const { startHour, durationDays } = rotationConfig[props.type];
 
-  const startsAt = dateOnlyToUtcAtHour(props.startsAt, startHour);
+  const startsAtDate: Date = setUtcHour(props.startsAt, startHour);
+  const endsAtDate: Date = addExactDaysUtc(startsAtDate, durationDays);
 
-  const endsAt = addExactDaysUtc(startsAt, durationDays);
   const createCommand: CreateRotationCommand = {
     type: props.type,
-    startsAt,
-    endsAt,
+    startsAt: startsAtDate.toISOString(),
+    endsAt: endsAtDate.toISOString(),
   };
+
   return createCommand;
 }

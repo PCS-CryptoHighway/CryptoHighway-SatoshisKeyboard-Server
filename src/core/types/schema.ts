@@ -43,9 +43,21 @@ export const listItemRequestSchema = requestSchema.extend({
     sort: z
       .string()
       .optional()
-      .refine(val => !val || /^(\((\w+)\)\s*)?(asc|desc)$/i.test(val), {
-        message: "Sort must be 'asc', 'desc', or '(field) asc/desc'.",
-      }),
+      .refine(
+        val => {
+          if (!val) {
+            return true;
+          }
+          const sortParts = val.split(',');
+          const partRegex = /^\w+:(asc|desc)$/i;
+
+          return sortParts.every(part => partRegex.test(part.trim()));
+        },
+        {
+          message:
+            "Sort parametresi 'alanAdi:asc' veya 'alanAdi:desc' formatında olmalıdır. Çoklu sıralama için virgül kullanın (örn: 'type:asc,startsAt:desc').",
+        },
+      ),
     query: z
       .string()
       .optional()

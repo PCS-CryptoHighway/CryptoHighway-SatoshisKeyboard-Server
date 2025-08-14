@@ -1,20 +1,14 @@
 import { HttpError } from '../../../core/types/error';
 import prisma from '../../../core/config/db';
 import { BusinessRule, rulesService } from '../../../core/services/rules.service';
+import { RotationEntity } from './caravan.rotation.types';
 
-export interface RotationContext {
-  id?: string;
-  startsAt: Date;
-  endsAt: Date;
-  type: 'DAILY' | 'WEEKLY';
-}
-
-const noOverlapRule: BusinessRule<RotationContext> = async ({ startsAt, endsAt, type }) => {
+const noOverlapRule: BusinessRule<RotationEntity> = async ({ startsAt, endsAt, type }) => {
   const exists = await prisma.caravanRotation.findFirst({
     where: {
       type,
-      startsAt: { lte: endsAt },
-      endsAt: { gte: startsAt },
+      startsAt: { lt: endsAt },
+      endsAt: { gt: startsAt },
     },
   });
   if (exists) {
@@ -23,7 +17,7 @@ const noOverlapRule: BusinessRule<RotationContext> = async ({ startsAt, endsAt, 
   return [true];
 };
 
-const noOverlapOnUpdateRule: BusinessRule<RotationContext> = async ({
+const noOverlapOnUpdateRule: BusinessRule<RotationEntity> = async ({
   id,
   startsAt,
   endsAt,
@@ -33,8 +27,8 @@ const noOverlapOnUpdateRule: BusinessRule<RotationContext> = async ({
   const exists = await prisma.caravanRotation.findFirst({
     where: {
       type,
-      startsAt: { lte: endsAt },
-      endsAt: { gte: startsAt },
+      startsAt: { lt: endsAt },
+      endsAt: { gt: startsAt },
       id: { not: id },
     },
   });
@@ -44,5 +38,5 @@ const noOverlapOnUpdateRule: BusinessRule<RotationContext> = async ({
   return [true];
 };
 
-rulesService.register<RotationContext>('caravan.rotation.create', [noOverlapRule]);
-rulesService.register<RotationContext>('caravan.rotation.update', [noOverlapOnUpdateRule]);
+rulesService.register<RotationEntity>('caravan.rotation.create', [noOverlapRule]);
+rulesService.register<RotationEntity>('caravan.rotation.update', [noOverlapOnUpdateRule]);

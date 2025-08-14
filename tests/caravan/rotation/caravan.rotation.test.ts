@@ -1,3 +1,4 @@
+import { create } from 'domain';
 import app from '../../../src/app';
 import { createRotation } from '../../../src/features/caravan/rotation/caravan.rotation.service';
 import { signInTestUser } from '../../../src/utils/firebaseRestApi';
@@ -41,7 +42,7 @@ describe('POST /rotations', () => {
 
     const createRotation: CreateRotation = {
       type: 'DAILY',
-      startsAt: '01-09-2025',
+      startsAt: '2025-08-13T00:00:00.000Z',
     };
 
     const res = await request(app)
@@ -51,7 +52,8 @@ describe('POST /rotations', () => {
 
     expect(res.status).toBe(201);
     expect(res.body.type).toBe('DAILY');
-    expect(res.body.startsAt).toBe('01-09-2025T07:00:00.000Z');
+    expect(res.body.startsAt).toBe('2025-08-13T07:00:00.000Z');
+    expect(res.body.endsAt).toBe('2025-08-14T07:00:00.000Z');
   });
   test('should return 400 for invalid date format', async () => {
     const u = adminUser;
@@ -67,25 +69,33 @@ describe('POST /rotations', () => {
     const res = await request(app)
       .post('/caravan/rotations')
       .set('Authorization', `Bearer ${u.idToken}`)
-      .send({ type: 'DAILY', startsAt: '02-09-2025' });
+      .send({ type: 'DAILY', startsAt: '2025-09-21T00:00:00.000Z' });
     expect(res.status).toBe(403);
   });
 
   test('should return 409 when creating overlapping DAILY rotation', async () => {
     const u = adminUser;
+    const createRotation: CreateRotation = {
+      type: 'DAILY',
+      startsAt: '2025-08-13T00:00:00.000Z',
+    };
     const res = await request(app)
       .post('/caravan/rotations')
       .set('Authorization', `Bearer ${u.idToken}`)
-      .send({ type: 'DAILY', startsAt: '12-08-2025' });
+      .send(createRotation);
     expect(res.status).toBe(409);
   });
 
   test('should return 409 when creating overlapping WEEKLY rotation', async () => {
     const u = adminUser;
+    const createRotation: CreateRotation = {
+      type: 'WEEKLY',
+      startsAt: '2025-08-15T07:00:00.000Z',
+    };
     const res = await request(app)
       .post('/caravan/rotations')
       .set('Authorization', `Bearer ${u.idToken}`)
-      .send({ type: 'WEEKLY', startsAt: '14-08-2025' });
+      .send(createRotation);
     expect(res.status).toBe(409);
   });
 });
@@ -93,10 +103,14 @@ describe('POST /rotations', () => {
 describe('PUT /rotations/:id', () => {
   test('should update rotation with authorized and return 200 (DAILY exact 1 day)', async () => {
     const u = adminUser;
+    const createRotation: CreateRotation = {
+      type: 'DAILY',
+      startsAt: '2025-10-21T00:00:00.000Z',
+    };
     const c = await request(app)
       .post('/caravan/rotations')
       .set('Authorization', `Bearer ${u.idToken}`)
-      .send({ type: 'DAILY', startsAt: '03-09-2025' });
+      .send(createRotation);
     expect(c.status).toBe(201);
     const id = c.body.id;
     const res = await request(app)
@@ -277,7 +291,7 @@ describe('GET /rotations', () => {
   test('should return filtered and sorted list', async () => {
     const u = adminUser;
     const res = await request(app)
-      .get('/caravan/rotations?query=type==DAILY&sort=(startsAt) desc')
+      .get('/caravan/rotations?query=type==DAILY&sort=startsAt:desc')
       .set('Authorization', `Bearer ${u.idToken}`);
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body.items)).toBe(true);
@@ -302,8 +316,8 @@ describe('POST /rotations/:id/items', () => {
       .set('Authorization', `Bearer ${u.idToken}`)
       .send({
         items: [
-          { itemId: 'item-001', price: '10.50', currency: 'USD', stock: 5 },
-          { itemId: 'item-002', price: '1', currency: 'EUR' },
+          { itemId: 'item-1', price: '10.50', currency: 'USD', stock: 5 },
+          { itemId: 'item-2', price: '1', currency: 'EUR' },
         ],
       });
     expect([200, 201]).toContain(res.status);
@@ -338,7 +352,7 @@ describe('DELETE /rotations/:id/items', () => {
     const res = await request(app)
       .delete('/caravan/rotations/rotation-004/items')
       .set('Authorization', `Bearer ${u.idToken}`)
-      .send({ itemIds: ['item-001', 'item-002'] });
+      .send({ itemIds: ['item-1', 'item-2'] });
     expect([200, 204]).toContain(res.status);
   });
 

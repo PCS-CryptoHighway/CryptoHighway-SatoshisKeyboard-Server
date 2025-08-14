@@ -228,7 +228,7 @@ describe('GET /categories', () => {
 
   it('should return filtered and sorted categories by query and sort with default page and size', async () => {
     const res = await request(app)
-      .get('/categories?query=name==item-category-1&sort=(name) desc')
+      .get('/categories?query=name==item-category-1&sort=name:desc')
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);

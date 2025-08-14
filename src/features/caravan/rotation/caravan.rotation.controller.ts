@@ -84,7 +84,6 @@ export const listRotationHandler = async (req: AuthRequest, res: Response, next:
       pageResult.size,
       pageResult.totalItems,
     );
-
     res.status(200).json(response);
   } catch (error) {
     next(error);
@@ -97,7 +96,6 @@ export const getCurrentRotationHandler = async (
   next: NextFunction,
 ) => {
   try {
-    const query = requestSchema.parse({ query: req.query });
     const rotation = await getCurrentRotation();
     const response = await builder.toModel(rotation);
     res.status(200).json(response);
