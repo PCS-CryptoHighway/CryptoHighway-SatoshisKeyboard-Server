@@ -1,6 +1,6 @@
-export function dateOnlyToUtcAtHour(dateYYYYMMDD: string, hour: number): string {
-  const [y, m, d] = dateYYYYMMDD.split('-').map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d, hour, 0, 0, 0));
+export function dateOnlyToUtcAtHour(dateDDMMYYYY: string, hour: number): string {
+  const [day, month, year] = dateDDMMYYYY.split('-').map(Number);
+  const dt = new Date(Date.UTC(year, month - 1, day, hour, 0, 0, 0));
   return dt.toISOString();
 }
 

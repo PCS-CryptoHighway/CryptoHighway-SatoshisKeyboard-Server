@@ -17,15 +17,28 @@ import { prismaProblems } from '../../../utils/problems';
 import { buildOrderBy, buildWhere } from '../../../utils/filterParser';
 import { ListItemRequest } from '../../../core/types/schema';
 import logger from '../../../core/config/logger';
+import { rulesService } from '../../../core/services/rules.service';
 
 //TODO: iş kuralları yazılacak ve test edilecek
+
+type RotationContext = {
+  id?: string;
+  startsAt: Date;
+  endsAt: Date;
+  type: 'DAILY' | 'WEEKLY';
+};
 
 export const createRotation = async (data: CreateRotationCommand) => {
   try {
     const parsed = validate(createRotationCommandSchema, data);
-    const result = await prisma.caravanRotation.create({
-      data: parsed,
-    });
+    const ctx: RotationContext = {
+      type: parsed.type,
+      startsAt: new Date(parsed.startsAt),
+      endsAt: new Date(parsed.endsAt),
+    };
+    const [ok, err] = await rulesService.runRules<RotationContext>('caravan.rotation.create', ctx);
+    if (!ok) throw err ?? new HttpError(409, 'Rotation overlaps existing rotation');
+    const result = await prisma.caravanRotation.create({ data: parsed });
     return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -36,6 +49,18 @@ export const createRotation = async (data: CreateRotationCommand) => {
 export const updateRotation = async (data: UpdateRotationCommand) => {
   try {
     const parsed = validate(updateRotationCommandSchema, data);
+    const existing = await prisma.caravanRotation.findUnique({ where: { id: data.id } });
+    if (!existing) throw new HttpError(404, `Rotation with id: ${data.id} is not found`);
+
+    const ctx: RotationContext = {
+      id: data.id,
+      type: (parsed.type ?? existing.type) as 'DAILY' | 'WEEKLY',
+      startsAt: new Date(parsed.startsAt ?? existing.startsAt),
+      endsAt: new Date(parsed.endsAt ?? existing.endsAt),
+    };
+    const [ok, err] = await rulesService.runRules<RotationContext>('caravan.rotation.update', ctx);
+    if (!ok) throw err ?? new HttpError(409, 'Rotation overlaps another rotation');
+
     const result = await prisma.caravanRotation.update({
       where: { id: data.id },
       data: parsed,
@@ -78,7 +103,7 @@ export const listRotation = async (req: ListItemRequest) => {
     const where = buildWhere({
       search,
       query,
-      searchFields: ['name'],
+      searchFields: ['type'], // name yok, type/startsAt/endsAt kullanılabilir
     });
     const orderBy = buildOrderBy(sort);
     const [items, totalItems] = await Promise.all([
@@ -90,9 +115,7 @@ export const listRotation = async (req: ListItemRequest) => {
       }),
       prisma.caravanRotation.count({ where }),
     ]);
-
     const totalPages = Math.ceil(totalItems / size);
-
     return {
       data: items,
       page,
@@ -162,7 +185,7 @@ export const getCurrentRotation = async () => {
         endsAt: { gte: now },
       },
       orderBy: {
-        startsAt: 'desc', // En güncel başlayan rotation gelsin
+        startsAt: 'desc',
       },
     });
 

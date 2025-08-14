@@ -106,16 +106,10 @@ export const getCurrentRotationHandler = async (
   }
 };
 
-export async function addRotationItemssHandler(
-  req: AuthRequest,
-  res: Response,
-  next: NextFunction,
-) {
-  const { rotationId } = req.params;
+export async function addRotationItemsHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  const { id } = req.params;
   const { items } = req.body;
-
-  const command: AddRotationItemsCommand = { rotationId, items };
-
+  const command: AddRotationItemsCommand = { rotationId: id, items };
   try {
     const result = await addRotationItems(command);
     res.status(200).json(result);
@@ -129,11 +123,9 @@ export async function deleteRotationItemsHandler(
   res: Response,
   next: NextFunction,
 ) {
-  const { rotationId } = req.params;
+  const { id } = req.params;
   const { itemIds, all } = req.body;
-
-  const command: DeleteRotationItemsCommand = { rotationId, itemIds, all };
-
+  const command: DeleteRotationItemsCommand = { rotationId: id, itemIds, all };
   try {
     await deleteRotationItems(command);
     res.status(204).send();

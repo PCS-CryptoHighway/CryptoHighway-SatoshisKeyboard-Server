@@ -1,0 +1,10 @@
+[
+  {
+    "id": "caravan.rotation",
+    "key": "caravan.rotation",
+    "data": {
+      "DAILY": { "startHour": 7, "durationDays": 1 },
+      "WEEKLY": { "startHour": 7, "durationDays": 7 }
+    }
+  }
+]

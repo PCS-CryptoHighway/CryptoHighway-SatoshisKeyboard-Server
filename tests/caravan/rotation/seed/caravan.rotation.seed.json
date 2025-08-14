@@ -1,0 +1,32 @@
+[
+  {
+    "id": "rotation-001",
+    "type": "DAILY",
+    "startsAt": "2025-08-12T07:00:00.000Z",
+    "endsAt": "2025-08-13T07:00:00.000Z"
+  },
+  {
+    "id": "rotation-002",
+    "type": "WEEKLY",
+    "startsAt": "2025-08-13T07:00:00.000Z",
+    "endsAt": "2025-08-20T07:00:00.000Z"
+  },
+  {
+    "id": "rotation-delete-001",
+    "type": "DAILY",
+    "startsAt": "2025-08-20T07:00:00.000Z",
+    "endsAt": "2025-08-21T07:00:00.000Z"
+  },
+  {
+    "id": "rotation-003",
+    "type": "DAILY",
+    "startsAt": "2025-08-21T07:00:00.000Z",
+    "endsAt": "2025-08-22T07:00:00.000Z"
+  },
+  {
+    "id": "rotation-004",
+    "type": "WEEKLY",
+    "startsAt": "2025-08-22T07:00:00.000Z",
+    "endsAt": "2025-08-29T07:00:00.000Z"
+  }
+]

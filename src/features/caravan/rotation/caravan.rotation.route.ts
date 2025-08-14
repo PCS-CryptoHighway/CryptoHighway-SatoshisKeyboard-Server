@@ -3,14 +3,18 @@ import { requirePermission } from '../../../core/middlewares/permission';
 import { validator } from '../../../core/middlewares/validator';
 import { listItemRequestSchema } from '../../../core/types/schema';
 import {
+  addRotationItemsRequestSchema,
   createRotationRequestSchema,
+  deleteRotationItemsRequestSchema,
   deleteRotationRequestSchema,
   getRotationRequestSchema,
   updateRotationRequestSchema,
 } from './caravan.rotation.schema';
 import {
+  addRotationItemsHandler,
   createRotationHandler,
   deleteRotationHandler,
+  deleteRotationItemsHandler,
   getCurrentRotationHandler,
   getRotationHandler,
   listRotationHandler,
@@ -48,6 +52,18 @@ router.get(
   requirePermission('rotation/CREATE', ['ADMIN']),
   validator(listItemRequestSchema),
   listRotationHandler,
+);
+router.post(
+  '/:id/items',
+  requirePermission('rotation_item/CREATE', ['ADMIN']),
+  validator(addRotationItemsRequestSchema),
+  addRotationItemsHandler,
+);
+router.delete(
+  '/:id/items',
+  requirePermission('rotation_item/CREATE', ['ADMIN']),
+  validator(deleteRotationItemsRequestSchema),
+  deleteRotationItemsHandler,
 );
 router.get(
   '/current',

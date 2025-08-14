@@ -10,6 +10,8 @@ import {
   updateConfigurationCommandSchema,
 } from './configuration.schema';
 import { CreateConfigurationCommand, UpdateConfigurationCommand } from './configuration.types';
+import { ListItemRequest } from '../../core/types/schema';
+import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 
 export const createConfiguration = async (data: CreateConfigurationCommand) => {
   try {
@@ -60,6 +62,42 @@ export const getConfiguration = async (id: string) => {
     });
     if (!result) throw new HttpError(404, `Configuration with id: ${id} is not found`);
     return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Configuration');
+  }
+};
+
+export const listConfiguration = async (req: ListItemRequest) => {
+  const { search, query, page = 1, size = 10, sort } = req.query;
+  try {
+    const where = buildWhere({
+      search,
+      query,
+      searchFields: ['key'],
+    });
+    const orderBy = buildOrderBy(sort);
+    const [items, totalItems] = await Promise.all([
+      prisma.configuration.findMany({
+        where,
+        orderBy,
+        skip: (page - 1) * size,
+        take: size,
+      }),
+      prisma.configuration.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(totalItems / size);
+
+    return {
+      data: items,
+      page,
+      size,
+      totalItems,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPrevPage: page > 1,
+    };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Configuration');
