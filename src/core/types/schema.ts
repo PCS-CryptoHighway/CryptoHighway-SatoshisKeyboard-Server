@@ -22,6 +22,10 @@ export const requestSchema = z.object({
   }),
 });
 
+const singleQueryStringSchema = z.string().refine(val => /^([a-zA-Z0-9_]+)==(.+)$/.test(val), {
+  message: "Query must be in 'field==value' format.",
+});
+
 // Liste için genişleten schema
 export const listItemRequestSchema = requestSchema.extend({
   query: requestSchema.shape.query.extend({
@@ -45,25 +49,19 @@ export const listItemRequestSchema = requestSchema.extend({
       .optional()
       .refine(
         val => {
-          if (!val) {
-            return true;
-          }
+          if (!val) return true;
           const sortParts = val.split(',');
           const partRegex = /^\w+:(asc|desc)$/i;
-
           return sortParts.every(part => partRegex.test(part.trim()));
         },
         {
-          message:
-            "Sort parametresi 'alanAdi:asc' veya 'alanAdi:desc' formatında olmalıdır. Çoklu sıralama için virgül kullanın (örn: 'type:asc,startsAt:desc').",
+          message: "Sort parametresi 'alanAdi:asc' veya 'alanAdi:desc' formatında olmalıdır.",
         },
       ),
-    query: z
-      .string()
-      .optional()
-      .refine(val => !val || /^([a-zA-Z0-9_]+)==(.+)$/.test(val), {
-        message: "Query must be in 'field==value' format.",
-      }),
+
+    // --- DEĞİŞİKLİK BURADA ---
+    // Artık tek bir string VEYA string'lerden oluşan bir dizi kabul ediyor.
+    query: z.union([singleQueryStringSchema, z.array(singleQueryStringSchema)]).optional(),
   }),
 });
 

@@ -242,3 +242,15 @@ describe('DELETE /users/me', () => {
     expect(res.body.message).toMatch(/User not found/i);
   });
 });
+
+describe('GET /users/me/items', () => {
+  it('shoult get user items and return 201', async () => {
+    const user = users['getuser@cryptohighway.com'];
+
+    const res = await request(app)
+      .get('/users/me/items')
+      .set('Authorization', `Bearer ${user.idToken}`);
+
+    expect(res.status).toBe(200);
+  });
+});

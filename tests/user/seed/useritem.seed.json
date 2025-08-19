@@ -1,0 +1,42 @@
+[
+  {
+    "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "itemId": "item-1",
+    "quantity": 1
+  },
+  {
+    "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "itemId": "item-3",
+    "quantity": 5
+  },
+  {
+    "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "itemId": "get-item",
+    "quantity": 1
+  },
+  {
+    "userId": "7NmqJR1MFOebWlRGro91fRoll062",
+    "itemId": "item-4",
+    "quantity": 10
+  },
+  {
+    "userId": "7NmqJR1MFOebWlRGro91fRoll062",
+    "itemId": "update-item",
+    "quantity": 1
+  },
+  {
+    "userId": "65jwlyP3bdbOZLCD66U3nLeTdsu1",
+    "itemId": "item-6",
+    "quantity": 2
+  },
+  {
+    "userId": "65jwlyP3bdbOZLCD66U3nLeTdsu1",
+    "itemId": "delete-item",
+    "quantity": 1
+  },
+  {
+    "userId": "65jwlyP3bdbOZLCD66U3nLeTdsu1",
+    "itemId": "item-1",
+    "quantity": 3
+  }
+]
