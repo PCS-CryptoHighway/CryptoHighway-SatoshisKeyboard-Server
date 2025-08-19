@@ -64,3 +64,36 @@ export async function deleteAuthUser(id: string) {
     throw prismaProblems(error, 'User');
   }
 }
+
+export async function getUserItems(id: string) {
+  try {
+    const userItemsWithDetails = await prisma.userItem.findMany({
+      where: {
+        userId: id,
+      },
+      include: {
+        item: true,
+      },
+    });
+    const userItems = userItemsWithDetails.map(userItem => ({
+      ...userItem.item,
+      quantity: userItem.quantity,
+    }));
+    return userItems;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'User');
+  }
+}
+
+export async function getUserWallet(id: string) {
+  try {
+    const wallet = await prisma.wallet.findUnique({
+      where: { userId: id },
+    });
+    return wallet;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'User');
+  }
+}

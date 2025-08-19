@@ -90,16 +90,7 @@ export const addRotationItemsRequestSchema = z.object({
       .array(
         z.object({
           itemId: z.string().min(1, 'Item ID is required'),
-          price: z
-            .string()
-            .min(1, 'Price is required')
-            .refine(val => !isNaN(Number(val)), {
-              message: 'Price must be a valid number',
-            })
-            .refine(val => Number(val) > 0, {
-              message: 'Price must be greater than 0',
-            }),
-          currency: z.string().min(1, 'Currency is required'),
+          storeProductId: z.string().min(1, 'Store Product Id is required'),
           stock: z.number().int().nonnegative().optional(),
         }),
       )
@@ -114,17 +105,7 @@ export const addRotationItemsCommandSchema = z.object({
     .array(
       z.object({
         itemId: z.string().min(1, 'Item ID is required'),
-        price: z
-          .string()
-          .min(1, 'Price is required')
-          .refine(val => !isNaN(Number(val)), {
-            message: 'Price must be a valid number',
-          })
-          .refine(val => Number(val) > 0, {
-            message: 'Price must be greater than 0',
-          })
-          .transform(val => new Decimal(val)),
-        currency: z.string().min(1, 'Currency is required'),
+        storeProductId: z.string().min(1, 'Store Product Id is required'),
         stock: z.number().int().nonnegative().optional(),
       }),
     )

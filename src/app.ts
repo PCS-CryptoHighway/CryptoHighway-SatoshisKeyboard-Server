@@ -30,7 +30,7 @@ app.use('/health', healthRouter);
 app.use('/auth', authRouter);
 
 app.use(authenticator);
-app.use('/users/me', userRouter);
+app.use('/users', userRouter);
 app.use('/roles', roleRouter);
 app.use('/permissions', permissionRouter);
 app.use('/categories', categoryRouter);

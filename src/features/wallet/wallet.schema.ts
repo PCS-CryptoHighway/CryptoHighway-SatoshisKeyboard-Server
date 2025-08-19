@@ -32,13 +32,9 @@ export const updateWalletRequestSchema = z.object({
         .optional(),
     })
     .strict(),
-  params: idParamSchema.shape.params,
 });
 
 export const updateWalletCommandSchema = z.object({
-  id: z.string().min(1, 'ID is required.'),
-  usdBalance: z.number().optional(),
-  pcsBalance: z.number().optional(),
   solanaWalletAddress: z
     .string()
     .regex(/^([1-9A-HJ-NP-Za-km-z]{32,44})$/, 'Invalid Solana address.')

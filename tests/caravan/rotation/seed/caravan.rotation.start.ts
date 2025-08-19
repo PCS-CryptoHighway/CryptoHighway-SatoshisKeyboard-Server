@@ -5,6 +5,9 @@ import * as path from 'path';
 const prisma = new PrismaClient();
 
 export async function rotationSeed() {
+  const storeProducts = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'storeproduct.seed.json'), 'utf-8'),
+  );
   const categories = JSON.parse(
     fs.readFileSync(path.resolve(__dirname, 'category.seed.json'), 'utf-8'),
   );
@@ -19,6 +22,21 @@ export async function rotationSeed() {
   const rotationItems = JSON.parse(
     fs.readFileSync(path.resolve(__dirname, 'caravan.rotation.item.seed.json'), 'utf-8'),
   );
+
+  for (const storeProduct of storeProducts) {
+    await prisma.storeProduct.upsert({
+      where: { id: storeProduct.id },
+      update: {},
+      create: {
+        id: storeProduct.id,
+        fiatAmount: storeProduct.fiatAmount,
+        fiatCurrency: storeProduct.fiatCurrency,
+        googleProductId: storeProduct.googleProductId,
+        appleProductId: storeProduct.appleProductId,
+        priceTier: storeProduct.priceTier,
+      },
+    });
+  }
 
   for (const category of categories) {
     await prisma.category.upsert({
@@ -96,8 +114,7 @@ export async function rotationSeed() {
         id: rotationItem.id,
         itemId: rotationItem.itemId,
         rotationId: rotationItem.rotationId,
-        price: rotationItem.price,
-        currency: rotationItem.currency,
+        storeProductId: rotationItem.storeProductId,
       },
     });
   }

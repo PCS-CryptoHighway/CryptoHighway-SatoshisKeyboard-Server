@@ -9,9 +9,9 @@ import {
 import { listItemRequestSchema } from '../../../core/types/schema';
 
 export async function createTopUpHandler(req: Request, res: Response, next: NextFunction) {
-  const { fiatAmount, fiatCurrency, toAmount, toCurrency } = req.body;
+  const { storeProductId, toAmount, toCurrency } = req.body;
   try {
-    const result = await createTopUp({ fiatAmount, fiatCurrency, toAmount, toCurrency });
+    const result = await createTopUp({ toAmount, toCurrency, storeProductId });
     res.status(201).json(result);
   } catch (error) {
     next(error);
@@ -20,9 +20,9 @@ export async function createTopUpHandler(req: Request, res: Response, next: Next
 
 export async function updateTopUpHandler(req: Request, res: Response, next: NextFunction) {
   const { id } = req.params;
-  const { fiatAmount, fiatCurrency, toAmount, toCurrency } = req.body;
+  const { storeProductId, toAmount, toCurrency } = req.body;
   try {
-    const result = await updateTopUp({ id, fiatAmount, fiatCurrency, toAmount, toCurrency });
+    const result = await updateTopUp({ id, storeProductId, toAmount, toCurrency });
     res.status(200).json(result);
   } catch (error) {
     next(error);

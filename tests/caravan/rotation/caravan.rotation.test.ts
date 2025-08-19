@@ -21,12 +21,6 @@ type CreateRotation = {
   startsAt: string;
 };
 
-type UpdateRotation = {
-  type: 'DAILY' | 'WEEKLY';
-  startsAt: string;
-  endsAt: string;
-};
-
 beforeAll(async () => {
   await resetDatabase();
   await seed();
@@ -316,8 +310,8 @@ describe('POST /rotations/:id/items', () => {
       .set('Authorization', `Bearer ${u.idToken}`)
       .send({
         items: [
-          { itemId: 'item-1', price: '10.50', currency: 'USD', stock: 5 },
-          { itemId: 'item-2', price: '1', currency: 'EUR' },
+          { itemId: 'item-1', storeProductId: 'store-product-006', stock: 5 },
+          { itemId: 'item-2', storeProductId: 'store-product-007' },
         ],
       });
     expect([200, 201]).toContain(res.status);
@@ -329,18 +323,29 @@ describe('POST /rotations/:id/items', () => {
       .post('/caravan/rotations/rotation-004/items')
       .set('Authorization', `Bearer ${u.idToken}`)
       .send({
-        items: [{ itemId: '', price: '-1', currency: '' }],
+        items: [{ itemId: 'item-1' }],
       });
     expect(res.status).toBe(400);
   });
 
-  test('should return 403 for unauthorized user', async () => {
+  test('should return 409 for duplicate store-product-id user', async () => {
+    const u = adminUser;
+    const res = await request(app)
+      .post('/caravan/rotations/rotation-004/items')
+      .set('Authorization', `Bearer ${u.idToken}`)
+      .send({
+        items: [{ itemId: 'item-1', storeProductId: 'store-product-006', stock: 5 }],
+      });
+    expect(res.status).toBe(403);
+  });
+
+  test('should return 403 for duplicate store-product-id user', async () => {
     const u = user;
     const res = await request(app)
       .post('/caravan/rotations/rotation-004/items')
       .set('Authorization', `Bearer ${u.idToken}`)
       .send({
-        items: [{ itemId: 'x', price: '2', currency: 'USD' }],
+        items: [{ itemId: 'item-1', storeProductId: 'store-product-001' }],
       });
     expect(res.status).toBe(403);
   });

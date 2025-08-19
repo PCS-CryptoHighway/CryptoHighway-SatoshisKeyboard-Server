@@ -1,0 +1,12 @@
+[
+  {
+    "id": "role-admin",
+    "name": "ADMIN",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "role-user",
+    "name": "USER",
+    "status": "ACTIVE"
+  }
+]
