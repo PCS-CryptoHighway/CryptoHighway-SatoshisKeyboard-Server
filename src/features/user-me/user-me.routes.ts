@@ -299,8 +299,8 @@ router.get('/me', getAuthUserHandler);
 router.put('/me', validator(updateUserSchema), updateAuthUserHandler);
 router.delete('/me', deleteAuthUserHandler);
 router.get('/me/items', validator(listItemRequestSchema), getUserItemsHandler);
-router.get('me/wallet', getUserWalletHandler);
-router.post('me/wallet', validator(createWalletRequestSchema), createUserWalletHandler);
+router.get('/me/wallet', getUserWalletHandler);
+router.post('/me/wallet', validator(createWalletRequestSchema), createUserWalletHandler);
 router.put('/me/wallet', validator(updateWalletRequestSchema), updateUserWalletHandler);
 
 //TODO: change-email, change-password için endpointler, wallet için post ve get endpointleri

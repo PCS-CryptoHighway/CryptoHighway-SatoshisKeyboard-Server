@@ -6,6 +6,8 @@ import { createUserCommandSchema, updateUserCommandSchema } from './user-me.sche
 import { validate } from '../../utils/validate';
 import { prismaProblems } from '../../utils/problems';
 import eventBus from '../../core/config/eventBus';
+import { ListItemRequest } from '../../core/types/schema';
+import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 
 export async function createAuthUser(data: CreateUserCommand) {
   try {
@@ -65,32 +67,59 @@ export async function deleteAuthUser(id: string) {
   }
 }
 
-export async function getUserItems(id: string) {
+export async function getUserItems(req: ListItemRequest, userId: string) {
   try {
-    const userItemsWithDetails = await prisma.userItem.findMany({
-      where: {
-        userId: id,
-      },
-      include: {
-        item: true,
-      },
+    const { search, query, page, size, sort } = req.query;
+    const baseWhere = buildWhere({
+      search,
+      query,
+      searchFields: [],
     });
-    const userItems = userItemsWithDetails.map(userItem => ({
+    const where = {
+      ...baseWhere,
+      userId: userId,
+    };
+    const orderBy = buildOrderBy(sort);
+    const [userItemsWithDetails, totalItems] = await Promise.all([
+      prisma.userItem.findMany({
+        where,
+        orderBy,
+        include: {
+          item: true,
+        },
+        skip: (page - 1) * size,
+        take: size,
+      }),
+      prisma.userItem.count({ where }),
+    ]);
+    const items = userItemsWithDetails.map(userItem => ({
       ...userItem.item,
       quantity: userItem.quantity,
     }));
-    return userItems;
+    const totalPages = Math.ceil(totalItems / size);
+
+    return {
+      data: items,
+      page,
+      size,
+      totalItems,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPrevPage: page > 1,
+    };
   } catch (error) {
     if (error instanceof HttpError) throw error;
-    throw prismaProblems(error, 'User');
+    throw prismaProblems(error, 'User Items');
   }
 }
 
 export async function getUserWallet(id: string) {
   try {
+    console.log('Wallet getiriliyor');
     const wallet = await prisma.wallet.findUnique({
       where: { userId: id },
     });
+    console.log('Wallet -> ', wallet);
     return wallet;
   } catch (error) {
     if (error instanceof HttpError) throw error;

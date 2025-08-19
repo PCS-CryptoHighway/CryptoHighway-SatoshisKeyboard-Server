@@ -44,7 +44,7 @@ model User {
 model Wallet {
   id                  String   @id @default(uuid())
   userId              String   @unique
-  user                User     @relation(fields: [userId], references: [id])
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   usdBalance          Float
   pcsBalance          Float
   solanaWalletAddress String?  @unique
@@ -64,9 +64,9 @@ model Role {
 
 model UserRole {
   id     String @id @default(uuid())
-  user   User   @relation(fields: [userId], references: [id])
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId String
-  role   Role   @relation(fields: [roleId], references: [id])
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
   roleId String
 
   assignedAt DateTime @default(now())
@@ -88,9 +88,9 @@ model Permission {
 }
 
 model RolePermission {
-  role         Role       @relation(fields: [roleId], references: [id])
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
   roleId       String
-  permission   Permission @relation(fields: [permissionId], references: [id])
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
   permissionId String
 
   @@id([roleId, permissionId])
@@ -123,11 +123,12 @@ model Category {
 }
 
 model UserItem {
-  user     User   @relation(fields: [userId], references: [id])
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId   String
-  item     Item   @relation(fields: [itemId], references: [id])
+  item     Item   @relation(fields: [itemId], references: [id], onDelete: Cascade)
   itemId   String
   quantity Int
+  createdAt DateTime @default(now())
 
   @@id([userId, itemId])
 }
@@ -190,7 +191,7 @@ model TopUp {
   storeProductId String @unique
 
   transactions TopupTransaction[]
-  StoreProduct StoreProduct @relation(fields: [storeProductId], references: [id])
+  StoreProduct StoreProduct @relation(fields: [storeProductId], references: [id], onDelete: Cascade)
 }
 
 model TopupTransaction {

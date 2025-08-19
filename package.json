@@ -10,7 +10,7 @@
     "lint:fix": "eslint . --ext .ts --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:prepare": "dotenv -e .env.test -- npx prisma migrate reset --force",
+    "test:prepare": "dotenv -e .env.test -- npx prisma migrate reset --force --skip-seed",
     "test": "npm run test:prepare && dotenv -e .env.test -- jest",
     "test:debug": "dotenv -e .env.test -- node --inspect-brk ./node_modules/jest/bin/jest.js --runInBand",
     "test:file": "dotenv -e .env.test -- jest",

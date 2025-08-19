@@ -14,7 +14,6 @@ import { createWallet, updateWallet } from '../wallet/wallet.service';
 import { CreateWalletCommand, UpdateWalletCommand } from '../wallet/wallet.types';
 import { ResponseModelBuilder } from '../../core/rest/response';
 import { Item } from '@prisma/client';
-import { listItem } from '../item/item.service';
 import { listItemRequestSchema } from '../../core/types/schema';
 
 const itemBuilder = new ResponseModelBuilder<Item>();
@@ -108,27 +107,7 @@ export async function getUserItemsHandler(req: AuthRequest, res: Response, next:
     if (!userId) {
       return next(new HttpError(401, 'Unauthorized: User ID not found in token.'));
     }
-    const parsedQuery = listItemRequestSchema.parse({ query: req.query }).query;
-    const originalQuery = parsedQuery.query;
-    let newQuery: string[];
-
-    const userQueryString = `userId==${userId}`;
-
-    if (!originalQuery) {
-      newQuery = [userQueryString];
-    } else if (Array.isArray(originalQuery)) {
-      newQuery = [...originalQuery, userQueryString];
-    } else {
-      newQuery = [originalQuery, userQueryString];
-    }
-
-    const modifiedRequest = {
-      query: {
-        ...parsedQuery,
-        query: newQuery,
-      },
-    };
-    const pageResult = await listItem(modifiedRequest);
+    const pageResult = await getUserItems(query, userId);
     const model = await itemBuilder.toPageModel(
       pageResult.data,
       query,
@@ -148,6 +127,7 @@ export async function getUserWalletHandler(req: AuthRequest, res: Response, next
     if (!userId) {
       return next(new HttpError(401, 'Unauthorized: User ID not found in token.'));
     }
+    console.log('UserId -> ', userId);
     const wallet = await getUserWallet(userId);
     res.status(200).json(wallet);
   } catch (error) {
@@ -178,12 +158,13 @@ export async function createUserWalletHandler(req: AuthRequest, res: Response, n
 export async function updateUserWalletHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const userId = req.user?.uid;
-    const { solanaWalletAddress } = req.body;
+    const { solanaWalletAddress, id } = req.body;
     if (!userId) {
       return next(new HttpError(401, 'Unauthorized: User ID not found in token.'));
     }
     const updateWalletCommand: UpdateWalletCommand = {
       solanaWalletAddress,
+      id,
     };
     const wallet = updateWallet(updateWalletCommand);
     res.status(201).json(wallet);

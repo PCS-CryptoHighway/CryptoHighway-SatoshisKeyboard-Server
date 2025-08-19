@@ -29,7 +29,6 @@ export async function userSeed() {
     });
   }
 
-  // GAME
   for (const game of games) {
     await prisma.game.upsert({
       where: { id: game.id },
@@ -44,6 +43,7 @@ export async function userSeed() {
       },
     });
   }
+
   for (const item of items) {
     await prisma.item.upsert({
       where: { id: item.id },
