@@ -10,7 +10,7 @@ import {
   updateCategory,
 } from './category.service';
 import { listItemRequestSchema, requestSchema } from '../../core/types/schema';
-import { ResponseModelBuilder } from '../../core/rest/response';
+import { ResponseModelBuilder } from '../../core/rest/responseModel';
 import { Category, Item } from '@prisma/client';
 import { categoryIncludeFetchers, CategoryIncludeMap } from './category.fetchers';
 

@@ -1,7 +1,7 @@
 import { NextFunction, Response } from 'express';
 import { AuthRequest } from '../../core/types/request';
 import { CreateConfigurationCommand, UpdateConfigurationCommand } from './configuration.types';
-import { ResponseModelBuilder } from '../../core/rest/response';
+import { ResponseModelBuilder } from '../../core/rest/responseModel';
 import { listItemRequestSchema } from '../../core/types/schema';
 import { Configuration } from '@prisma/client';
 import {

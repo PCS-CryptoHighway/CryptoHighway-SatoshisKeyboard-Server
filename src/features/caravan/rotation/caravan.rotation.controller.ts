@@ -1,7 +1,7 @@
 import { NextFunction, Response } from 'express';
 import { AuthRequest } from '../../../core/types/request';
 import { listItemRequestSchema, requestSchema } from '../../../core/types/schema';
-import { ResponseModelBuilder } from '../../../core/rest/response';
+import { ResponseModelBuilder } from '../../../core/rest/responseModel';
 import {
   AddRotationItemsCommand,
   CreateRotationCommand,

@@ -11,7 +11,7 @@ import {
   updateGame,
 } from './game.service';
 import { listItemRequestSchema, requestSchema } from '../../core/types/schema';
-import { ResponseModelBuilder } from '../../core/rest/response';
+import { ResponseModelBuilder } from '../../core/rest/responseModel';
 import { Game } from '@prisma/client';
 import { gameIncludeFetchers, GameIncludeMap } from './game.fetchers';
 

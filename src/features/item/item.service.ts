@@ -6,7 +6,8 @@ import { CreateItemCommand, UpdateItemCommand } from './item.types';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import { buildOrderBy, buildWhere } from '../../utils/filterParser';
-import { ListItemRequest } from '../../core/types/schema';
+import { ListItemRequest, ListResult, PageResult } from '../../core/types/schema';
+import { Item } from '@prisma/client';
 
 export const createItem = async (data: CreateItemCommand) => {
   try {
@@ -58,8 +59,11 @@ export const getItem = async (id: string) => {
   }
 };
 
-export const listItem = async (req: ListItemRequest) => {
+export const listItem = async (
+  req: ListItemRequest,
+): Promise<PageResult<Item> | ListResult<Item>> => {
   const { search, query, page, size, sort } = req.query;
+  console.log(req.query);
   try {
     const where = buildWhere({
       search,

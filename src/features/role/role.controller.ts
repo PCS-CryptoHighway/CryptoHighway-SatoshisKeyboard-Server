@@ -16,7 +16,7 @@ import {
   listRole,
   updateRole,
 } from './role.service';
-import { ResponseModelBuilder } from '../../core/rest/response';
+import { ResponseModelBuilder } from '../../core/rest/responseModel';
 import { roleIncludeFetchers, RoleIncludeMap } from './role.fetchers';
 import { Role } from '@prisma/client';
 

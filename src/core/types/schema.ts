@@ -67,13 +67,3 @@ export const listItemRequestSchema = requestSchema.extend({
 
 export type RequestModel = z.infer<typeof requestSchema>;
 export type ListItemRequest = z.infer<typeof listItemRequestSchema>;
-
-export interface PageResult<T> {
-  data: T[];
-  page: number;
-  size: number;
-  totalItems: number;
-  totalPages: number;
-  hasNextPage: boolean;
-  hasPrevPage: boolean;
-}

@@ -115,11 +115,9 @@ export async function getUserItems(req: ListItemRequest, userId: string) {
 
 export async function getUserWallet(id: string) {
   try {
-    console.log('Wallet getiriliyor');
     const wallet = await prisma.wallet.findUnique({
       where: { userId: id },
     });
-    console.log('Wallet -> ', wallet);
     return wallet;
   } catch (error) {
     if (error instanceof HttpError) throw error;

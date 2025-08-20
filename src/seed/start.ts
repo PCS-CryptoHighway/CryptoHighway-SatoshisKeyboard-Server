@@ -132,9 +132,7 @@ export async function startSeed() {
 }
 
 async function main() {
-  console.log('🌱 Veritabanı seed işlemi başlıyor...');
   await startSeed();
-  console.log('✅ Seed işlemi başarıyla tamamlandı.');
 }
 
 main()
@@ -144,5 +142,4 @@ main()
   })
   .finally(async () => {
     await prisma.$disconnect();
-    console.log('🔚 Veritabanı bağlantısı kapatıldı.');
   });

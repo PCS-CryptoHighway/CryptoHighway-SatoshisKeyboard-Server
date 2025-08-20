@@ -13,14 +13,24 @@ import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 export const createWallet = async (data: CreateWalletCommand) => {
   try {
     validate(createWalletCommandSchema, data);
-    if (data.solanaWalletAddress && !isValidSolanaAddress(data.solanaWalletAddress))
-      throw new HttpError(404, 'Solana address is not valid');
+    if (data.solanaWalletAddress && !isValidSolanaAddress(data.solanaWalletAddress)) {
+      throw new HttpError(400, 'Solana address is not valid');
+    }
+    const existingWallet = await prisma.wallet.findUnique({
+      where: {
+        userId: data.userId,
+      },
+    });
+
+    if (existingWallet) {
+      logger.info(`Wallet for UserID ${data.userId} already exists. Creation skipped.`);
+      return;
+    }
     const result = await prisma.wallet.create({
       data: {
         ...data,
       },
     });
-    logger.info('WALLET Created -> ', result);
     return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;

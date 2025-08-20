@@ -12,7 +12,7 @@ import { CreateUserCommand, UpdateUserCommand } from './user-me.types';
 import { HttpError } from '../../core/types/error';
 import { createWallet, updateWallet } from '../wallet/wallet.service';
 import { CreateWalletCommand, UpdateWalletCommand } from '../wallet/wallet.types';
-import { ResponseModelBuilder } from '../../core/rest/response';
+import { ResponseModelBuilder } from '../../core/rest/responseModel';
 import { Item } from '@prisma/client';
 import { listItemRequestSchema } from '../../core/types/schema';
 
@@ -127,7 +127,6 @@ export async function getUserWalletHandler(req: AuthRequest, res: Response, next
     if (!userId) {
       return next(new HttpError(401, 'Unauthorized: User ID not found in token.'));
     }
-    console.log('UserId -> ', userId);
     const wallet = await getUserWallet(userId);
     res.status(200).json(wallet);
   } catch (error) {
@@ -138,7 +137,7 @@ export async function getUserWalletHandler(req: AuthRequest, res: Response, next
 export async function createUserWalletHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const userId = req.user?.uid;
-    const { solanaWalletAddress } = req.body;
+    const solanaWalletAddress = req.body?.solanaWalletAddress;
     if (!userId) {
       return next(new HttpError(401, 'Unauthorized: User ID not found in token.'));
     }
@@ -148,8 +147,9 @@ export async function createUserWalletHandler(req: AuthRequest, res: Response, n
       pcsBalance: 0,
       solanaWalletAddress,
     };
-    const wallet = createWallet(createWalletCommand);
-    res.status(201).json(wallet);
+    const wallet = await createWallet(createWalletCommand);
+    if (wallet) res.status(201).json(wallet);
+    else res.status(204).send();
   } catch (error) {
     next(error);
   }

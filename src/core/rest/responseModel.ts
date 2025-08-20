@@ -1,12 +1,15 @@
 import { ListItemRequest, RequestModel } from '../types/schema';
 
-export interface ResponseModel<T, IMap> {
-  data: T;
+export interface ResponseModel<IMap> {
   includes?: { [K in keyof IMap]?: IMap[K] };
 }
 
-export interface ResponseCollectionModel<T, I> {
-  items: Array<ResponseModel<T, I>>;
+export interface ResponseCollectionModel<T, I> extends ResponseModel<I> {
+  items: T[];
+}
+
+export interface SingleResponseModel<T, I> extends ResponseModel<I> {
+  data: T;
 }
 
 export interface ListResponseModel<T, I> extends ResponseCollectionModel<T, I> {
@@ -29,8 +32,8 @@ type IncludeFetcher<T, IMap> = {
 export class ResponseModelBuilder<T, IMap extends Record<string, any> = {}> {
   constructor(private includeFetchers?: IncludeFetcher<T, IMap>) {}
 
-  async toModel(data: T, request?: RequestModel): Promise<ResponseModel<T, IMap>> {
-    const response: ResponseModel<T, IMap> = { data };
+  async toModel(data: T, request?: RequestModel): Promise<SingleResponseModel<T, IMap>> {
+    const response: SingleResponseModel<T, IMap> = { data };
     const includes = request?.query.includes;
 
     if (includes?.length && this.includeFetchers) {
