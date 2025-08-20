@@ -6,7 +6,6 @@ export type IncludeFetcher<T, IMap> = {
   [K in keyof IMap]: (data: T) => Promise<IMap[K]>;
 };
 
-// ✅ Ortak yardımcı tip
 type WithIncludes<T, IMap> = T & Partial<{ [K in keyof IMap]: IMap[K] }>;
 
 export interface SingleResponseModel<T, IMap> {

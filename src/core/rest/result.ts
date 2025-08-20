@@ -11,6 +11,6 @@ export interface PageResult<T> extends Result<T> {
   hasPrevPage: boolean;
 }
 
-export interface ListResult<T> {
+export interface ListResult<T> extends Result<T> {
   totalItems: number;
 }

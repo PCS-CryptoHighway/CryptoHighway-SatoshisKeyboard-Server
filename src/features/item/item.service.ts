@@ -6,8 +6,9 @@ import { CreateItemCommand, UpdateItemCommand } from './item.types';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import { buildOrderBy, buildWhere } from '../../utils/filterParser';
-import { ListItemRequest, ListResult, PageResult } from '../../core/types/schema';
+import { ListItemRequest } from '../../core/types/schema';
 import { Item } from '@prisma/client';
+import { ListResult, PageResult, Result } from '../../core/rest/result';
 
 export const createItem = async (data: CreateItemCommand) => {
   try {
@@ -59,9 +60,7 @@ export const getItem = async (id: string) => {
   }
 };
 
-export const listItem = async (
-  req: ListItemRequest,
-): Promise<PageResult<Item> | ListResult<Item>> => {
+export const listItem = async (req: ListItemRequest): Promise<Result<Item>> => {
   const { search, query, page, size, sort } = req.query;
   console.log(req.query);
   try {
@@ -83,7 +82,7 @@ export const listItem = async (
 
     const totalPages = Math.ceil(totalItems / size);
 
-    return {
+    const pageResult: PageResult<Item> = {
       data: items,
       page,
       size,
@@ -92,6 +91,7 @@ export const listItem = async (
       hasNextPage: page < totalPages,
       hasPrevPage: page > 1,
     };
+    return pageResult;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Item');
