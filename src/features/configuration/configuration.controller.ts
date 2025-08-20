@@ -82,13 +82,7 @@ export const listConfigurationHandler = async (
   try {
     const query = listItemRequestSchema.parse({ query: req.query });
     const pageResult = await listConfiguration(query);
-    const response = await builder.toPageModel(
-      pageResult.data,
-      query,
-      pageResult.page,
-      pageResult.size,
-      pageResult.totalItems,
-    );
+    const response = await builder.toCollectionModel(pageResult, query);
     res.status(200).json(response);
   } catch (error) {
     next(error);

@@ -12,6 +12,8 @@ import {
 import { CreateConfigurationCommand, UpdateConfigurationCommand } from './configuration.types';
 import { ListItemRequest } from '../../core/types/schema';
 import { buildOrderBy, buildWhere } from '../../utils/filterParser';
+import { ListResult, PageResult } from '../../core/rest/result';
+import { Configuration } from '@prisma/client';
 
 export const createConfiguration = async (data: CreateConfigurationCommand) => {
   try {
@@ -77,27 +79,37 @@ export const listConfiguration = async (req: ListItemRequest) => {
       searchFields: ['key'],
     });
     const orderBy = buildOrderBy(sort);
+    const isPaged = page !== undefined && size !== undefined;
     const [items, totalItems] = await Promise.all([
       prisma.configuration.findMany({
         where,
         orderBy,
-        skip: (page - 1) * size,
-        take: size,
+        ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
       }),
       prisma.configuration.count({ where }),
     ]);
 
-    const totalPages = Math.ceil(totalItems / size);
+    if (isPaged) {
+      const safeSize = Math.max(size!, 1);
+      const totalPages = Math.max(1, Math.ceil(totalItems / safeSize));
 
-    return {
+      const pageResult: PageResult<Configuration> = {
+        data: items,
+        page: page!,
+        size: safeSize,
+        totalItems,
+        totalPages,
+        hasNextPage: page! < totalPages,
+        hasPrevPage: page! > 1,
+      };
+      return pageResult;
+    }
+
+    const listResult: ListResult<Configuration> = {
       data: items,
-      page,
-      size,
       totalItems,
-      totalPages,
-      hasNextPage: page < totalPages,
-      hasPrevPage: page > 1,
     };
+    return listResult;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Configuration');

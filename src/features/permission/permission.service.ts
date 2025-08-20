@@ -5,6 +5,8 @@ import { CreatePermissionCommand, UpdatePermissionCommand } from './permission.t
 import { ListItemRequest } from '../../core/types/schema';
 import { createPermissionCommandSchema, updatePermissionCommandSchema } from './permission.schema';
 import { buildOrderBy, buildWhere } from '../../utils/filterParser';
+import { ListResult, PageResult } from '../../core/rest/result';
+import { Permission } from '@prisma/client';
 
 export const createPermission = async (data: CreatePermissionCommand) => {
   try {
@@ -53,31 +55,41 @@ export const getPermission = async (id: string) => {
 };
 
 export const listPermission = async (req: ListItemRequest) => {
-  const { search, query, page = 1, size = 20, sort } = req.query;
+  const { search, query, page, size, sort } = req.query;
   const where = buildWhere({
     search,
     query,
     searchFields: ['resourceName', 'action'],
   });
   const orderBy = buildOrderBy(sort);
+  const isPaged = page !== undefined && size !== undefined;
   const [items, totalItems] = await Promise.all([
     prisma.permission.findMany({
       where,
       orderBy,
-      skip: (page - 1) * size,
-      take: size,
+      ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
     }),
     prisma.permission.count({ where }),
   ]);
-  const totalPages = Math.ceil(totalItems / size);
+  if (isPaged) {
+    const safeSize = Math.max(size!, 1);
+    const totalPages = Math.max(1, Math.ceil(totalItems / safeSize));
 
-  return {
+    const pageResult: PageResult<Permission> = {
+      data: items,
+      page: page!,
+      size: safeSize,
+      totalItems,
+      totalPages,
+      hasNextPage: page! < totalPages,
+      hasPrevPage: page! > 1,
+    };
+    return pageResult;
+  }
+
+  const listResult: ListResult<Permission> = {
     data: items,
-    page,
-    size,
     totalItems,
-    totalPages,
-    hasNextPage: page < totalPages,
-    hasPrevPage: page > 1,
   };
+  return listResult;
 };

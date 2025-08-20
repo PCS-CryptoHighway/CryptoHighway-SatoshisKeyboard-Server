@@ -14,3 +14,7 @@ export interface PageResult<T> extends Result<T> {
 export interface ListResult<T> extends Result<T> {
   totalItems: number;
 }
+
+export interface CursorResult<T, C> extends Result<T> {
+  cursor: C;
+}

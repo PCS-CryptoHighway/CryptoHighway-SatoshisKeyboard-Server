@@ -247,7 +247,7 @@ describe('GET /permissions', () => {
     expect(typeof res.body.hasPrevPage).toBe('boolean');
   });
 
-  it('should return filtered and sorted permissions by query and sort with default page and size', async () => {
+  it('should return filtered and sorted permissions by query and sort', async () => {
     const user = permissionUser;
 
     const res = await request(app)
@@ -257,14 +257,12 @@ describe('GET /permissions', () => {
     expect(res.status).toBe(200);
     expect(res.body.data).toBeDefined();
     expect(Array.isArray(res.body.data)).toBe(true);
-    expect(res.body.page).toBe(1);
-    expect(res.body.size).toBe(10);
     expect(res.body.totalItems).toBeGreaterThanOrEqual(1);
 
     expect(res.body.data[0].action).toBe('CREATE');
   });
 
-  it('should return permissions filtered by search param with default page and size', async () => {
+  it('should return permissions filtered by search param', async () => {
     const user = permissionUser;
 
     const res = await request(app)
@@ -274,8 +272,6 @@ describe('GET /permissions', () => {
     expect(res.status).toBe(200);
     expect(res.body.data).toBeDefined();
     expect(Array.isArray(res.body.data)).toBe(true);
-    expect(res.body.page).toBe(1);
-    expect(res.body.size).toBe(10);
 
     expect(res.body.data.some((p: any) => p.action === 'READ')).toBe(true);
 

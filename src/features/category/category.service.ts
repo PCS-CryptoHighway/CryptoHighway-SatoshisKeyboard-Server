@@ -7,6 +7,8 @@ import { prismaProblems } from '../../utils/problems';
 import logger from '../../core/config/logger';
 import { ListItemRequest } from '../../core/types/schema';
 import { buildOrderBy, buildWhere } from '../../utils/filterParser';
+import { ListResult, PageResult } from '../../core/rest/result';
+import { Category } from '@prisma/client';
 
 export const createCategory = async (data: CreateCategoryCommand) => {
   try {
@@ -70,27 +72,38 @@ export const listCategory = async (req: ListItemRequest) => {
       searchFields: ['name'],
     });
     const orderBy = buildOrderBy(sort);
+    const isPaged = page !== undefined && size !== undefined;
+
     const [items, totalItems] = await Promise.all([
       prisma.category.findMany({
         where,
         orderBy,
-        skip: (page - 1) * size,
-        take: size,
+        ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
       }),
       prisma.category.count({ where }),
     ]);
 
-    const totalPages = Math.ceil(totalItems / size);
+    if (isPaged) {
+      const safeSize = Math.max(size!, 1);
+      const totalPages = Math.max(1, Math.ceil(totalItems / safeSize));
 
-    return {
+      const pageResult: PageResult<Category> = {
+        data: items,
+        page: page!,
+        size: safeSize,
+        totalItems,
+        totalPages,
+        hasNextPage: page! < totalPages,
+        hasPrevPage: page! > 1,
+      };
+      return pageResult;
+    }
+
+    const listResult: ListResult<Category> = {
       data: items,
-      page,
-      size,
       totalItems,
-      totalPages,
-      hasNextPage: page < totalPages,
-      hasPrevPage: page > 1,
     };
+    return listResult;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Category');

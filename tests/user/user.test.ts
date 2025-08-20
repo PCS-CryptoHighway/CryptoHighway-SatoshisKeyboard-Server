@@ -251,6 +251,7 @@ describe('GET /users/me/items', () => {
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
+    expect(Array.isArray(res.body.data)).toBe(true);
   });
 });
 

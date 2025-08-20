@@ -5,6 +5,8 @@ import { CreateTopUpCommand, UpdateTopUpCommand } from './caravan.topup.types';
 import { ListItemRequest } from '../../../core/types/schema';
 import { createTopUpCommandSchema, updateTopUpCommandSchema } from './caravan.topup.schema';
 import { buildOrderBy, buildWhere } from '../../../utils/filterParser';
+import { ListResult, PageResult } from '../../../core/rest/result';
+import { TopUp } from '@prisma/client';
 
 export const createTopUp = async (data: CreateTopUpCommand) => {
   try {
@@ -60,24 +62,35 @@ export const listTopUp = async (req: ListItemRequest) => {
     searchFields: ['resourceName', 'action'],
   });
   const orderBy = buildOrderBy(sort);
+  const isPaged = page !== undefined && size !== undefined;
+
   const [items, totalItems] = await Promise.all([
     prisma.topUp.findMany({
       where,
       orderBy,
-      skip: (page - 1) * size,
-      take: size,
+      ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
     }),
     prisma.topUp.count({ where }),
   ]);
-  const totalPages = Math.ceil(totalItems / size);
+  if (isPaged) {
+    const safeSize = Math.max(size!, 1);
+    const totalPages = Math.max(1, Math.ceil(totalItems / safeSize));
 
-  return {
+    const pageResult: PageResult<TopUp> = {
+      data: items,
+      page: page!,
+      size: safeSize,
+      totalItems,
+      totalPages,
+      hasNextPage: page! < totalPages,
+      hasPrevPage: page! > 1,
+    };
+    return pageResult;
+  }
+
+  const listResult: ListResult<TopUp> = {
     data: items,
-    page,
-    size,
     totalItems,
-    totalPages,
-    hasNextPage: page < totalPages,
-    hasPrevPage: page > 1,
   };
+  return listResult;
 };

@@ -235,7 +235,6 @@ describe('GET /rotations/:id', () => {
     expect(res.body.data.type).toBe('DAILY');
     expect(typeof res.body.data.startsAt).toBe('string');
     expect(typeof res.body.data.endsAt).toBe('string');
-    expect(res.body.includes).toBeUndefined();
   });
 
   test('should return 404 with not found id', async () => {
@@ -262,13 +261,7 @@ describe('GET /rotations', () => {
       .get('/caravan/rotations')
       .set('Authorization', `Bearer ${u.idToken}`);
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.items)).toBe(true);
-    expect(res.body).toHaveProperty('page');
-    expect(res.body).toHaveProperty('size');
-    expect(res.body).toHaveProperty('totalItems');
-    expect(res.body).toHaveProperty('totalPages');
-    expect(res.body).toHaveProperty('hasNextPage');
-    expect(res.body).toHaveProperty('hasPrevPage');
+    expect(Array.isArray(res.body.data)).toBe(true);
   });
 
   test('should return 200 with page and size query', async () => {
@@ -277,9 +270,7 @@ describe('GET /rotations', () => {
       .get('/caravan/rotations?page=1&size=5')
       .set('Authorization', `Bearer ${u.idToken}`);
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.items)).toBe(true);
-    expect(res.body.page).toBe(1);
-    expect(res.body.size).toBe(5);
+    expect(Array.isArray(res.body.data)).toBe(true);
   });
 
   test('should return filtered and sorted list', async () => {
@@ -288,9 +279,9 @@ describe('GET /rotations', () => {
       .get('/caravan/rotations?query=type==DAILY&sort=startsAt:desc')
       .set('Authorization', `Bearer ${u.idToken}`);
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.items)).toBe(true);
+    expect(Array.isArray(res.body.data)).toBe(true);
     expect(res.body.totalItems).toBeGreaterThanOrEqual(1);
-    expect(res.body.items[0].data.type).toBe('DAILY');
+    expect(res.body.data[0].type).toBe('DAILY');
   });
 
   test('should return 403 for unauthorized user', async () => {
@@ -334,12 +325,12 @@ describe('POST /rotations/:id/items', () => {
       .post('/caravan/rotations/rotation-004/items')
       .set('Authorization', `Bearer ${u.idToken}`)
       .send({
-        items: [{ itemId: 'item-1', storeProductId: 'store-product-006', stock: 5 }],
+        items: [{ itemId: 'item-1', storeProductId: 'store-product-001', stock: 5 }],
       });
     expect(res.status).toBe(403);
   });
 
-  test('should return 403 for duplicate store-product-id user', async () => {
+  test('should return 403 for authz user', async () => {
     const u = user;
     const res = await request(app)
       .post('/caravan/rotations/rotation-004/items')

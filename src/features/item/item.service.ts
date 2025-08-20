@@ -62,9 +62,8 @@ export const getItem = async (id: string) => {
 
 export const listItem = async (
   req: ListItemRequest,
-): Promise<ListResult<Item> | PageResult<Item>> => {
-  const { search, query, page, size, sort } = req.query; // page/size: number | undefined (Zod şemasına göre)
-
+): Promise<PageResult<Item> | ListResult<Item>> => {
+  const { search, query, page, size, sort } = req.query;
   try {
     const where = buildWhere({
       search,

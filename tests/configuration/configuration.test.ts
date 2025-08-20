@@ -219,7 +219,7 @@ describe('GET /configurations', () => {
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.items)).toBe(true);
+    expect(Array.isArray(res.body.data)).toBe(true);
   });
 
   it('should return 200 and configuration list with page and size query', async () => {
@@ -230,7 +230,7 @@ describe('GET /configurations', () => {
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.items)).toBe(true);
+    expect(Array.isArray(res.body.data)).toBe(true);
     expect(res.body.page).toBe(1);
     expect(res.body.size).toBe(5);
     expect(res.body.totalItems).toBeGreaterThanOrEqual(5);
@@ -239,7 +239,7 @@ describe('GET /configurations', () => {
     expect(typeof res.body.hasPrevPage).toBe('boolean');
   });
 
-  it('should return filtered and sorted configurations by query and sort with default page and size', async () => {
+  it('should return filtered and sorted configurations by query and sort', async () => {
     const user = adminUser;
 
     const res = await request(app)
@@ -247,15 +247,13 @@ describe('GET /configurations', () => {
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.items)).toBe(true);
-    expect(res.body.page).toBe(1);
-    expect(res.body.size).toBe(10);
+    expect(Array.isArray(res.body.data)).toBe(true);
     expect(res.body.totalItems).toBeGreaterThanOrEqual(1);
 
-    expect(res.body.items[0].data.key).toBe('caravan.rotation');
+    expect(res.body.data[0].key).toBe('caravan.rotation');
   });
 
-  it('should return configurations filtered by search param with default page and size', async () => {
+  it('should return configurations filtered by search param', async () => {
     const user = adminUser;
 
     const res = await request(app)
@@ -263,12 +261,10 @@ describe('GET /configurations', () => {
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.items)).toBe(true);
-    expect(res.body.page).toBe(1);
-    expect(res.body.size).toBe(10);
+    expect(Array.isArray(res.body.data)).toBe(true);
 
-    res.body.items.forEach((configuration: any) => {
-      expect(configuration.data.key).toContain('configuration');
+    res.body.data.forEach((configuration: any) => {
+      expect(configuration.key).toContain('configuration');
     });
   });
 });

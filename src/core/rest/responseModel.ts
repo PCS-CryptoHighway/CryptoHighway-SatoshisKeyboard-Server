@@ -15,12 +15,12 @@ export interface SingleResponseModel<T, IMap> {
 }
 
 export interface ResponseCollectionModel<T, IMap> {
-  items: Array<WithIncludes<T, IMap>>;
+  data: Array<WithIncludes<T, IMap>>;
   includes?: (keyof IMap)[];
 }
 
 export interface ListResponseModel<T, IMap> extends ResponseCollectionModel<T, IMap> {
-  count: number;
+  totalItems: number;
 }
 
 export interface PageResponseModel<T, IMap> extends ResponseCollectionModel<T, IMap> {
@@ -132,8 +132,8 @@ export class ResponseModelBuilder<
     );
 
     const listModel: ListResponseModel<T, IMap> = {
-      items: mergedItems,
-      count: result.totalItems,
+      data: mergedItems,
+      totalItems: result.totalItems,
     };
 
     return listModel;
@@ -149,7 +149,7 @@ export class ResponseModelBuilder<
       result.data.map(item => this.mergeIncludesIntoData(item, includeKeys)),
     );
     const pageModel: PageResponseModel<T, IMap> = {
-      items: mergedItems,
+      data: mergedItems,
       page: result.page,
       size: result.size,
       totalItems: result.totalItems,

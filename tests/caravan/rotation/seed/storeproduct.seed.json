@@ -46,5 +46,13 @@
     "googleProductId": "googleproductid-006",
     "appleProductId": "appleproductid-006",
     "priceTier": "tier_3"
+  },
+  {
+    "id": "store-product-007",
+    "fiatAmount": 299.9,
+    "fiatCurrency": "TRY",
+    "googleProductId": "googleproductid-007",
+    "appleProductId": "appleproductid-007",
+    "priceTier": "tier_3"
   }
 ]

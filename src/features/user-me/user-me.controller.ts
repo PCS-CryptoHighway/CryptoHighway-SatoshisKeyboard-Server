@@ -108,13 +108,7 @@ export async function getUserItemsHandler(req: AuthRequest, res: Response, next:
       return next(new HttpError(401, 'Unauthorized: User ID not found in token.'));
     }
     const pageResult = await getUserItems(query, userId);
-    const model = await itemBuilder.toPageModel(
-      pageResult.data,
-      query,
-      pageResult.page,
-      pageResult.size,
-      pageResult.totalItems,
-    );
+    const model = await itemBuilder.toCollectionModel(pageResult, query);
     res.status(200).json(model);
   } catch (error) {
     next(error);

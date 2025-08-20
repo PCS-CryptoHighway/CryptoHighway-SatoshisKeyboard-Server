@@ -20,6 +20,8 @@ import { ListItemRequest } from '../../../core/types/schema';
 import logger from '../../../core/config/logger';
 import { rulesService } from '../../../core/services/rules.service';
 import { toEntity, toUpdate } from './caravan.rotation.mapper';
+import { ListResult, PageResult } from '../../../core/rest/result';
+import { CaravanRotation } from '@prisma/client';
 
 export const createRotation = async (data: CreateRotationCommand) => {
   try {
@@ -95,25 +97,37 @@ export const listRotation = async (req: ListItemRequest) => {
       searchFields: ['type'],
     });
     const orderBy = buildOrderBy(sort, 'startsAt');
+    const isPaged = page !== undefined && size !== undefined;
+
     const [items, totalItems] = await Promise.all([
       prisma.caravanRotation.findMany({
         where,
         orderBy,
-        skip: (page - 1) * size,
-        take: size,
+        ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
       }),
       prisma.caravanRotation.count({ where }),
     ]);
-    const totalPages = Math.ceil(totalItems / size);
-    return {
+    if (isPaged) {
+      const safeSize = Math.max(size!, 1);
+      const totalPages = Math.max(1, Math.ceil(totalItems / safeSize));
+
+      const pageResult: PageResult<CaravanRotation> = {
+        data: items,
+        page: page!,
+        size: safeSize,
+        totalItems,
+        totalPages,
+        hasNextPage: page! < totalPages,
+        hasPrevPage: page! > 1,
+      };
+      return pageResult;
+    }
+
+    const listResult: ListResult<CaravanRotation> = {
       data: items,
-      page,
-      size,
       totalItems,
-      totalPages,
-      hasNextPage: page < totalPages,
-      hasPrevPage: page > 1,
     };
+    return listResult;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Rotation');
@@ -178,11 +192,10 @@ export const getCurrentRotation = async () => {
         startsAt: 'desc',
       },
     });
-
+    console.log(result);
     if (!result) {
       throw new HttpError(404, 'No active rotation found');
     }
-
     return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;

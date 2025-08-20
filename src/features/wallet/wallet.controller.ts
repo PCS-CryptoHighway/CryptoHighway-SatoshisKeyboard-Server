@@ -70,13 +70,7 @@ export const listWalletHandler = async (req: AuthRequest, res: Response, next: N
   const query = listItemRequestSchema.parse({ query: req.query });
   try {
     const pageResult = await listWallet(query);
-    const model = await builder.toPageModel(
-      pageResult.data,
-      query,
-      pageResult.page,
-      pageResult.size,
-      pageResult.totalItems,
-    );
+    const model = await builder.toCollectionModel(pageResult, query);
     res.status(200).json(model);
   } catch (error) {
     next(error);

@@ -8,6 +8,8 @@ import { prismaProblems } from '../../utils/problems';
 import eventBus from '../../core/config/eventBus';
 import { ListItemRequest } from '../../core/types/schema';
 import { buildOrderBy, buildWhere } from '../../utils/filterParser';
+import { ListResult, PageResult } from '../../core/rest/result';
+import { Item } from '@prisma/client';
 
 export async function createAuthUser(data: CreateUserCommand) {
   try {
@@ -67,7 +69,10 @@ export async function deleteAuthUser(id: string) {
   }
 }
 
-export async function getUserItems(req: ListItemRequest, userId: string) {
+export async function getUserItems(
+  req: ListItemRequest,
+  userId: string,
+): Promise<ListResult<Item> | PageResult<Item>> {
   try {
     const { search, query, page, size, sort } = req.query;
     const baseWhere = buildWhere({
@@ -80,6 +85,7 @@ export async function getUserItems(req: ListItemRequest, userId: string) {
       userId: userId,
     };
     const orderBy = buildOrderBy(sort);
+    const isPaged = page !== undefined && size !== undefined;
     const [userItemsWithDetails, totalItems] = await Promise.all([
       prisma.userItem.findMany({
         where,
@@ -87,8 +93,7 @@ export async function getUserItems(req: ListItemRequest, userId: string) {
         include: {
           item: true,
         },
-        skip: (page - 1) * size,
-        take: size,
+        ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
       }),
       prisma.userItem.count({ where }),
     ]);
@@ -96,17 +101,27 @@ export async function getUserItems(req: ListItemRequest, userId: string) {
       ...userItem.item,
       quantity: userItem.quantity,
     }));
-    const totalPages = Math.ceil(totalItems / size);
+    if (isPaged) {
+      const safeSize = Math.max(size!, 1);
+      const totalPages = Math.max(1, Math.ceil(totalItems / safeSize));
 
-    return {
+      const pageResult: PageResult<Item> = {
+        data: items,
+        page: page!,
+        size: safeSize,
+        totalItems,
+        totalPages,
+        hasNextPage: page! < totalPages,
+        hasPrevPage: page! > 1,
+      };
+      return pageResult;
+    }
+
+    const listResult: ListResult<Item> = {
       data: items,
-      page,
-      size,
       totalItems,
-      totalPages,
-      hasNextPage: page < totalPages,
-      hasPrevPage: page > 1,
     };
+    return listResult;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'User Items');

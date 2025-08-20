@@ -66,13 +66,7 @@ export const listItemHandler = async (req: AuthRequest, res: Response, next: Nex
   const query = listItemRequestSchema.parse({ query: req.query });
   try {
     const result = await listItem(query);
-    const model = await builder.toPageModel(
-      result.data,
-      query,
-      result.page,
-      result.size,
-      result.totalItems,
-    );
+    const model = await builder.toCollectionModel(result, query);
     res.status(200).json(model);
   } catch (error) {
     next(error);
