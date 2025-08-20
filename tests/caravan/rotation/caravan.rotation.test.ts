@@ -301,8 +301,8 @@ describe('POST /rotations/:id/items', () => {
       .set('Authorization', `Bearer ${u.idToken}`)
       .send({
         items: [
-          { itemId: 'item-1', storeProductId: 'store-product-006', stock: 5 },
-          { itemId: 'item-2', storeProductId: 'store-product-007' },
+          { itemId: 'item-6', storeProductId: 'store-product-006', stock: 5 },
+          { itemId: 'item-7', storeProductId: 'store-product-007' },
         ],
       });
     expect([200, 201]).toContain(res.status);
@@ -327,7 +327,7 @@ describe('POST /rotations/:id/items', () => {
       .send({
         items: [{ itemId: 'item-1', storeProductId: 'store-product-001', stock: 5 }],
       });
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(409);
   });
 
   test('should return 403 for authz user', async () => {

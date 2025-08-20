@@ -60,12 +60,22 @@
     "status": "ACTIVE"
   },
   {
+    "id": "item-7",
+    "gameId": "game-2",
+    "categoryId": "item-category-3",
+    "name": "Item 7",
+    "imageUrl": "https://placehold.co/200x200?text=Item+7",
+    "itemCode": "ITM_007",
+    "description": "This is item 7.",
+    "status": "ACTIVE"
+  },
+  {
     "id": "get-item",
     "gameId": "game-2",
     "categoryId": "item-category-3",
     "name": "Get Item",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
-    "itemCode": "ITM_007",
+    "itemCode": "ITM_008",
     "description": "This is get item",
     "status": "ACTIVE"
   },
@@ -75,7 +85,7 @@
     "categoryId": "item-category-3",
     "name": "Update Item",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
-    "itemCode": "ITM_008",
+    "itemCode": "ITM_009",
     "description": "This is update item",
     "status": "ACTIVE"
   },
@@ -85,7 +95,7 @@
     "categoryId": "item-category-3",
     "name": "Delete Item",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
-    "itemCode": "ITM_009",
+    "itemCode": "ITM_010",
     "description": "This is delete item",
     "status": "ACTIVE"
   }

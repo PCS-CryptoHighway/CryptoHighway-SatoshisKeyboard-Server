@@ -182,6 +182,8 @@ model CaravanRotationItem {
   StoreProduct StoreProduct    @relation(fields: [storeProductId], references: [id])
 
   @@unique([rotationId, itemId, storeProductId])
+  @@unique([rotationId, storeProductId])
+  @@unique([rotationId, itemId])
 }
 
 model TopUp {

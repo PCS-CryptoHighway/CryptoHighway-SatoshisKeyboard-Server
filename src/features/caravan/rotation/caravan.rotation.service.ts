@@ -143,7 +143,6 @@ export const addRotationItems = async (data: AddRotationItemsCommand) => {
         rotationId,
         ...item,
       })),
-      skipDuplicates: true,
     });
     return result;
   } catch (error) {
@@ -183,6 +182,7 @@ export const getCurrentRotation = async () => {
   const now = new Date();
 
   try {
+    console.log('current time -> ', now);
     const result = await prisma.caravanRotation.findFirst({
       where: {
         startsAt: { lte: now },
@@ -192,7 +192,7 @@ export const getCurrentRotation = async () => {
         startsAt: 'desc',
       },
     });
-    console.log(result);
+    console.log('result -> ', result);
     if (!result) {
       throw new HttpError(404, 'No active rotation found');
     }
