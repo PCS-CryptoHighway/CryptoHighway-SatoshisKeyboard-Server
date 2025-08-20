@@ -1,6 +1,7 @@
 // response-model.ts
 import logger from '../config/logger';
 import { ListItemRequest, RequestModel } from '../types/schema';
+import { ListResult, PageResult, Result } from './result';
 
 export type IncludeFetcher<T, IMap> = {
   [K in keyof IMap]: (data: T) => Promise<IMap[K]>;
@@ -106,51 +107,57 @@ export class ResponseModelBuilder<
   }
 
   async toCollectionModel(
-    items: T[],
+    result: ListResult<T> | PageResult<T>,
     request: ListItemRequest,
-  ): Promise<ResponseCollectionModel<T, IMap>> {
-    const includeKeys = this.resolveIncludeKeys(request);
-
-    const mergedItems = await Promise.all(
-      items.map(item => this.mergeIncludesIntoData(item, includeKeys)),
-    );
-
-    return {
-      items: mergedItems,
-      includes: includeKeys.length ? includeKeys : undefined,
-    };
+  ): Promise<ListResponseModel<T, IMap> | PageResponseModel<T, IMap>> {
+    if (
+      typeof (result as any).page === 'number' &&
+      typeof (result as any).size === 'number' &&
+      typeof (result as any).totalPages === 'number'
+    ) {
+      return this.toPageModel(result as PageResult<T>, request);
+    } else {
+      return this.toListModel(result as ListResult<T>, request);
+    }
   }
 
   async toListModel(
-    items: T[],
+    result: ListResult<T>,
     request: ListItemRequest,
-    count: number,
   ): Promise<ListResponseModel<T, IMap>> {
-    const collection = await this.toCollectionModel(items, request);
-    return {
-      ...collection,
-      count,
+    const includeKeys = this.resolveIncludeKeys(request);
+
+    const mergedItems = await Promise.all(
+      result.data.map(item => this.mergeIncludesIntoData(item, includeKeys)),
+    );
+
+    const listModel: ListResponseModel<T, IMap> = {
+      items: mergedItems,
+      count: result.totalItems,
     };
+
+    return listModel;
   }
 
   async toPageModel(
-    items: T[],
+    result: PageResult<T>,
     request: ListItemRequest,
-    page: number,
-    size: number,
-    totalItems: number,
   ): Promise<PageResponseModel<T, IMap>> {
-    const collection = await this.toCollectionModel(items, request);
-    const totalPages = Math.max(1, Math.ceil(totalItems / Math.max(size, 1)));
+    const includeKeys = this.resolveIncludeKeys(request);
 
-    return {
-      ...collection,
-      page,
-      size,
-      totalItems,
-      totalPages,
-      hasNextPage: page < totalPages,
-      hasPrevPage: page > 1,
+    const mergedItems = await Promise.all(
+      result.data.map(item => this.mergeIncludesIntoData(item, includeKeys)),
+    );
+    const pageModel: PageResponseModel<T, IMap> = {
+      items: mergedItems,
+      page: result.page,
+      size: result.size,
+      totalItems: result.totalItems,
+      totalPages: result.totalPages,
+      hasNextPage: result.hasNextPage,
+      hasPrevPage: result.hasPrevPage,
     };
+
+    return pageModel;
   }
 }
