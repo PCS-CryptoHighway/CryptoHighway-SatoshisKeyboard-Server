@@ -60,38 +60,52 @@ export const getItem = async (id: string) => {
   }
 };
 
-export const listItem = async (req: ListItemRequest): Promise<Result<Item>> => {
-  const { search, query, page, size, sort } = req.query;
-  console.log(req.query);
+export const listItem = async (
+  req: ListItemRequest,
+): Promise<ListResult<Item> | PageResult<Item>> => {
+  const { search, query, page, size, sort } = req.query; // page/size: number | undefined (Zod şemasına göre)
+
   try {
     const where = buildWhere({
       search,
       query,
       searchFields: ['name'],
     });
+
     const orderBy = buildOrderBy(sort);
+
+    const isPaged = page !== undefined && size !== undefined;
+
     const [items, totalItems] = await Promise.all([
       prisma.item.findMany({
         where,
         orderBy,
-        skip: (page - 1) * size,
-        take: size,
+        ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
       }),
       prisma.item.count({ where }),
     ]);
 
-    const totalPages = Math.ceil(totalItems / size);
+    if (isPaged) {
+      const safeSize = Math.max(size!, 1);
+      const totalPages = Math.max(1, Math.ceil(totalItems / safeSize));
 
-    const pageResult: PageResult<Item> = {
+      const pageResult: PageResult<Item> = {
+        data: items,
+        page: page!,
+        size: safeSize,
+        totalItems,
+        totalPages,
+        hasNextPage: page! < totalPages,
+        hasPrevPage: page! > 1,
+      };
+      return pageResult;
+    }
+
+    const listResult: ListResult<Item> = {
       data: items,
-      page,
-      size,
       totalItems,
-      totalPages,
-      hasNextPage: page < totalPages,
-      hasPrevPage: page > 1,
     };
-    return pageResult;
+    return listResult;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Item');

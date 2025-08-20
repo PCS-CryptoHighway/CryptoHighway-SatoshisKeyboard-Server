@@ -32,17 +32,19 @@ export const listItemRequestSchema = requestSchema.extend({
     page: z
       .string()
       .optional()
-      .transform(val => (val ? parseInt(val) : 1))
-      .refine(val => Number.isInteger(val) && val > 0, {
+      .transform(val => (val ? parseInt(val) : undefined)) // ❌ 1 verme, undefined bırak
+      .refine(val => val === undefined || (Number.isInteger(val) && val > 0), {
         message: 'Page must be a positive integer.',
       }),
+
     size: z
       .string()
       .optional()
-      .transform(val => (val ? parseInt(val) : 10))
-      .refine(val => Number.isInteger(val) && val > 0 && val <= 100, {
+      .transform(val => (val ? parseInt(val) : undefined)) // ❌ 10 verme, undefined bırak
+      .refine(val => val === undefined || (Number.isInteger(val) && val > 0 && val <= 100), {
         message: 'Size must be between 1 and 100.',
       }),
+
     search: z.string().optional(),
     sort: z
       .string()
