@@ -1,4 +1,3 @@
-import { Currency, Prisma } from '@prisma/client';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { validate } from '../../utils/validate';
@@ -8,15 +7,14 @@ import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListItemRequest } from '../../core/types/schema';
+import { Item } from '@prisma/client';
+import { ListResult, PageResult, Result } from '../../core/rest/result';
 
 export const createItem = async (data: CreateItemCommand) => {
   try {
     validate(createItemCommandSchema, data);
     const result = await prisma.item.create({
-      data: {
-        ...data,
-        currency: Currency[data.currency as keyof typeof Currency],
-      },
+      data,
     });
     return result;
   } catch (error) {
@@ -30,10 +28,7 @@ export const updateItem = async (data: UpdateItemCommand) => {
     validate(updateItemCommandSchema, data);
     const result = await prisma.item.update({
       where: { id: data.id },
-      data: {
-        ...data,
-        currency: Currency[data.currency as keyof typeof Currency],
-      },
+      data,
     });
     return result;
   } catch (error) {
@@ -65,7 +60,9 @@ export const getItem = async (id: string) => {
   }
 };
 
-export const listItem = async (req: ListItemRequest) => {
+export const listItem = async (
+  req: ListItemRequest,
+): Promise<PageResult<Item> | ListResult<Item>> => {
   const { search, query, page, size, sort } = req.query;
   try {
     const where = buildWhere({
@@ -73,28 +70,41 @@ export const listItem = async (req: ListItemRequest) => {
       query,
       searchFields: ['name'],
     });
+
     const orderBy = buildOrderBy(sort);
+
+    const isPaged = page !== undefined && size !== undefined;
+
     const [items, totalItems] = await Promise.all([
       prisma.item.findMany({
         where,
         orderBy,
-        skip: (page - 1) * size,
-        take: size,
+        ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
       }),
       prisma.item.count({ where }),
     ]);
 
-    const totalPages = Math.ceil(totalItems / size);
+    if (isPaged) {
+      const safeSize = Math.max(size!, 1);
+      const totalPages = Math.max(1, Math.ceil(totalItems / safeSize));
 
-    return {
+      const pageResult: PageResult<Item> = {
+        data: items,
+        page: page!,
+        size: safeSize,
+        totalItems,
+        totalPages,
+        hasNextPage: page! < totalPages,
+        hasPrevPage: page! > 1,
+      };
+      return pageResult;
+    }
+
+    const listResult: ListResult<Item> = {
       data: items,
-      page,
-      size,
       totalItems,
-      totalPages,
-      hasNextPage: page < totalPages,
-      hasPrevPage: page > 1,
     };
+    return listResult;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Item');

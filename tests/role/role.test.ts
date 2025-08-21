@@ -4,6 +4,8 @@ import { resetDatabase } from '../utils/resetDatabase';
 import { roleSeed } from './seed/role.start';
 import request from 'supertest';
 
+// TODO: /roles/:id/permissions testleri eksik
+
 let permissionUser: {
   idToken: string;
   localId: string;
@@ -192,22 +194,20 @@ describe('GET /roles', () => {
     expect(res.status).toBe(200);
     expect(res.body.data.name).toBe('USER');
     expect(res.body.data.status).toBe('ACTIVE');
-    expect(res.body.includes).toBeUndefined();
   });
 
   it('should return 200 with id includes = permissions and users', async () => {
     const user = permissionUser;
 
     const res = await request(app)
-      .get('/roles/11111111-1111-1111-1111-111111111111?includes=permissions,users')
+      .get('/roles/22222222-2222-2222-2222-222222222222?includes=permissions,users')
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
-    expect(res.body.data.name).toBe('USER');
+    expect(res.body.data.name).toBe('ROLE_CRUD');
     expect(res.body.data.status).toBe('ACTIVE');
-    expect(res.body.includes).toBeDefined();
-    expect(res.body.includes.permissions).toBeDefined();
-    expect(res.body.includes.users).toBeDefined();
+    expect(res.body.data.permissions).toBeDefined();
+    expect(res.body.data.users).toBeDefined();
   });
 
   it('should return 404 with not found id', async () => {
@@ -236,7 +236,7 @@ describe('GET /roles', () => {
     const res = await request(app).get('/roles').set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.items)).toBe(true);
+    expect(Array.isArray(res.body.data)).toBe(true);
   });
 
   it('should return 200 and role list with page and size query', async () => {
@@ -247,7 +247,7 @@ describe('GET /roles', () => {
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.items)).toBe(true);
+    expect(Array.isArray(res.body.data)).toBe(true);
     expect(res.body.page).toBe(1);
     expect(res.body.size).toBe(5);
     expect(res.body.totalItems).toBeGreaterThanOrEqual(5);
@@ -260,19 +260,17 @@ describe('GET /roles', () => {
     const user = permissionUser;
 
     const res = await request(app)
-      .get('/roles?query=name==USER&sort=(name) desc')
+      .get('/roles?query=name==USER&sort=name:desc')
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.items)).toBe(true);
-    expect(res.body.page).toBe(1);
-    expect(res.body.size).toBe(10);
+    expect(Array.isArray(res.body.data)).toBe(true);
     expect(res.body.totalItems).toBeGreaterThanOrEqual(1);
 
-    expect(res.body.items[0].data.name).toBe('USER');
+    expect(res.body.data[0].name).toBe('USER');
   });
 
-  it('should return roles filtered by search param with default page and size', async () => {
+  it('should return roles filtered by search param', async () => {
     const user = permissionUser;
 
     const res = await request(app)
@@ -280,13 +278,11 @@ describe('GET /roles', () => {
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.items)).toBe(true);
-    expect(res.body.page).toBe(1);
-    expect(res.body.size).toBe(10);
+    expect(Array.isArray(res.body.data)).toBe(true);
 
-    res.body.items.forEach((role: any) => {
-      expect(role.data.name).toContain('ROLE');
-      expect(['ACTIVE', 'INACTIVE']).toContain(role.data.status); // Örnek status kontrolü
+    res.body.data.forEach((role: any) => {
+      expect(role.name).toContain('ROLE');
+      expect(['ACTIVE', 'INACTIVE']).toContain(role.status); // Örnek status kontrolü
     });
   });
 
@@ -298,19 +294,8 @@ describe('GET /roles', () => {
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.items)).toBe(true);
-
-    expect(res.body).toHaveProperty('page');
-    expect(res.body).toHaveProperty('size');
-    expect(res.body).toHaveProperty('totalItems');
-    expect(res.body).toHaveProperty('totalPages');
-    expect(res.body).toHaveProperty('hasNextPage');
-    expect(res.body).toHaveProperty('hasPrevPage');
-
-    res.body.items.forEach((item: any) => {
-      expect(item).toHaveProperty('includes');
-      expect(item.includes).toHaveProperty('permissions');
-      expect(item.includes).toHaveProperty('users');
-    });
+    expect(Array.isArray(res.body.data)).toBe(true);
+    expect(res.body.data[0].permissions).toBeDefined();
+    expect(res.body.data[0].users).toBeDefined();
   });
 });

@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { idParamSchema } from '../../core/types/schema';
-import { Param } from '@prisma/client/runtime/library';
 
 export const createRoleRequestSchema = z.object({
   body: z.object({

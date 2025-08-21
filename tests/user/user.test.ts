@@ -196,7 +196,6 @@ describe('PUT /users/me', () => {
     await prisma.user.deleteMany({
       where: { id: user.localId },
     });
-
     const res = await request(app)
       .put('/users/me')
       .set('Authorization', `Bearer ${user.idToken}`)
@@ -240,5 +239,42 @@ describe('DELETE /users/me', () => {
 
     expect(res.status).toBe(404);
     expect(res.body.message).toMatch(/User not found/i);
+  });
+});
+
+describe('GET /users/me/items', () => {
+  it('shoult get user items and return 200', async () => {
+    const user = users['getuser@cryptohighway.com'];
+
+    const res = await request(app)
+      .get('/users/me/items')
+      .set('Authorization', `Bearer ${user.idToken}`);
+
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body.data)).toBe(true);
+  });
+});
+
+describe('GET & POST /users/me/wallet', () => {
+  it('shoult get user wallet and return 200', async () => {
+    const user = users['getuser@cryptohighway.com'];
+
+    const res = await request(app)
+      .get('/users/me/wallet')
+      .set('Authorization', `Bearer ${user.idToken}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toBeDefined();
+  });
+
+  it('shoult post user wallet and return 201', async () => {
+    const user = users['getuser@cryptohighway.com'];
+
+    const res = await request(app)
+      .post('/users/me/wallet')
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .send();
+
+    expect(res.status).toBe(204);
   });
 });

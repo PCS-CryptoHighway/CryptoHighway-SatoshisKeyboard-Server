@@ -1,0 +1,122 @@
+[
+  {
+    "id": "rotation-item-001",
+    "rotationId": "rotation-001",
+    "itemId": "item-1",
+    "storeProductId": "store-product-001"
+  },
+  {
+    "id": "rotation-item-002",
+    "rotationId": "rotation-001",
+    "itemId": "item-2",
+    "storeProductId": "store-product-002"
+  },
+  {
+    "id": "rotation-item-003",
+    "rotationId": "rotation-001",
+    "itemId": "item-3",
+    "storeProductId": "store-product-003"
+  },
+  {
+    "id": "rotation-item-004",
+    "rotationId": "rotation-001",
+    "itemId": "item-4",
+    "storeProductId": "store-product-004"
+  },
+  {
+    "id": "rotation-item-005",
+    "rotationId": "rotation-001",
+    "itemId": "item-5",
+    "storeProductId": "store-product-005"
+  },
+  {
+    "id": "rotation-item-006",
+    "rotationId": "rotation-002",
+    "itemId": "item-1",
+    "storeProductId": "store-product-001"
+  },
+  {
+    "id": "rotation-item-007",
+    "rotationId": "rotation-002",
+    "itemId": "item-2",
+    "storeProductId": "store-product-002"
+  },
+  {
+    "id": "rotation-item-008",
+    "rotationId": "rotation-002",
+    "itemId": "item-3",
+    "storeProductId": "store-product-003"
+  },
+  {
+    "id": "rotation-item-009",
+    "rotationId": "rotation-002",
+    "itemId": "item-4",
+    "storeProductId": "store-product-004"
+  },
+  {
+    "id": "rotation-item-010",
+    "rotationId": "rotation-002",
+    "itemId": "item-5",
+    "storeProductId": "store-product-005"
+  },
+  {
+    "id": "rotation-item-011",
+    "rotationId": "rotation-003",
+    "itemId": "item-1",
+    "storeProductId": "store-product-001"
+  },
+  {
+    "id": "rotation-item-012",
+    "rotationId": "rotation-003",
+    "itemId": "item-2",
+    "storeProductId": "store-product-002"
+  },
+  {
+    "id": "rotation-item-013",
+    "rotationId": "rotation-003",
+    "itemId": "item-3",
+    "storeProductId": "store-product-003"
+  },
+  {
+    "id": "rotation-item-014",
+    "rotationId": "rotation-003",
+    "itemId": "item-4",
+    "storeProductId": "store-product-004"
+  },
+  {
+    "id": "rotation-item-015",
+    "rotationId": "rotation-003",
+    "itemId": "item-5",
+    "storeProductId": "store-product-005"
+  },
+  {
+    "id": "rotation-item-016",
+    "rotationId": "rotation-004",
+    "itemId": "item-1",
+    "storeProductId": "store-product-001"
+  },
+  {
+    "id": "rotation-item-017",
+    "rotationId": "rotation-004",
+    "itemId": "item-2",
+    "storeProductId": "store-product-002"
+  },
+  {
+    "id": "rotation-item-018",
+    "rotationId": "rotation-004",
+    "itemId": "item-3",
+    "storeProductId": "store-product-003"
+  },
+  {
+    "id": "rotation-item-019",
+    "rotationId": "rotation-004",
+    "itemId": "item-4",
+    "storeProductId": "store-product-004"
+  },
+  {
+    "id": "rotation-item-020",
+    "rotationId": "rotation-004",
+    "itemId": "item-5",
+    "storeProductId": "store-product-005"
+  }
+]

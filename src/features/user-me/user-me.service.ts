@@ -6,6 +6,10 @@ import { createUserCommandSchema, updateUserCommandSchema } from './user-me.sche
 import { validate } from '../../utils/validate';
 import { prismaProblems } from '../../utils/problems';
 import eventBus from '../../core/config/eventBus';
+import { ListItemRequest } from '../../core/types/schema';
+import { buildOrderBy, buildWhere } from '../../utils/filterParser';
+import { ListResult, PageResult } from '../../core/rest/result';
+import { Item } from '@prisma/client';
 
 export async function createAuthUser(data: CreateUserCommand) {
   try {
@@ -59,6 +63,77 @@ export async function deleteAuthUser(id: string) {
   try {
     await prisma.user.delete({ where: { id: id } });
     logger.info('User deleted', { id });
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'User');
+  }
+}
+
+export async function getUserItems(
+  req: ListItemRequest,
+  userId: string,
+): Promise<ListResult<Item> | PageResult<Item>> {
+  try {
+    const { search, query, page, size, sort } = req.query;
+    const baseWhere = buildWhere({
+      search,
+      query,
+      searchFields: [],
+    });
+    const where = {
+      ...baseWhere,
+      userId: userId,
+    };
+    const orderBy = buildOrderBy(sort);
+    const isPaged = page !== undefined && size !== undefined;
+    const [userItemsWithDetails, totalItems] = await Promise.all([
+      prisma.userItem.findMany({
+        where,
+        orderBy,
+        include: {
+          item: true,
+        },
+        ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
+      }),
+      prisma.userItem.count({ where }),
+    ]);
+    const items = userItemsWithDetails.map(userItem => ({
+      ...userItem.item,
+      quantity: userItem.quantity,
+    }));
+    if (isPaged) {
+      const safeSize = Math.max(size!, 1);
+      const totalPages = Math.max(1, Math.ceil(totalItems / safeSize));
+
+      const pageResult: PageResult<Item> = {
+        data: items,
+        page: page!,
+        size: safeSize,
+        totalItems,
+        totalPages,
+        hasNextPage: page! < totalPages,
+        hasPrevPage: page! > 1,
+      };
+      return pageResult;
+    }
+
+    const listResult: ListResult<Item> = {
+      data: items,
+      totalItems,
+    };
+    return listResult;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'User Items');
+  }
+}
+
+export async function getUserWallet(id: string) {
+  try {
+    const wallet = await prisma.wallet.findUnique({
+      where: { userId: id },
+    });
+    return wallet;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'User');

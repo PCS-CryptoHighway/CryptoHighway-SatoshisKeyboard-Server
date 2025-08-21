@@ -1,12 +1,18 @@
 import { Router } from 'express';
 import {
   createAuthUserHandler,
+  createUserWalletHandler,
   deleteAuthUserHandler,
   getAuthUserHandler,
+  getUserItemsHandler,
+  getUserWalletHandler,
   updateAuthUserHandler,
+  updateUserWalletHandler,
 } from './user-me.controller';
 import { validator } from '../../core/middlewares/validator';
 import { createUserSchema, updateUserSchema } from './user-me.schema';
+import { createWalletRequestSchema, updateWalletRequestSchema } from '../wallet/wallet.schema';
+import { listItemRequestSchema } from '../../core/types/schema';
 
 /**
  * @openapi
@@ -288,11 +294,15 @@ import { createUserSchema, updateUserSchema } from './user-me.schema';
  */
 const router = Router();
 
-router.post('/', validator(createUserSchema), createAuthUserHandler);
-router.get('/', getAuthUserHandler);
-router.put('/', validator(updateUserSchema), updateAuthUserHandler);
-router.delete('/', deleteAuthUserHandler);
+router.post('/me', validator(createUserSchema), createAuthUserHandler);
+router.get('/me', getAuthUserHandler);
+router.put('/me', validator(updateUserSchema), updateAuthUserHandler);
+router.delete('/me', deleteAuthUserHandler);
+router.get('/me/items', validator(listItemRequestSchema), getUserItemsHandler);
+router.get('/me/wallet', getUserWalletHandler);
+router.post('/me/wallet', validator(createWalletRequestSchema), createUserWalletHandler);
+router.put('/me/wallet', validator(updateWalletRequestSchema), updateUserWalletHandler);
 
-//TODO: change-email, change-password için endpointler, wallet için post ve get endpointleri, items için get endpointi
+//TODO: change-email, change-password için endpointler, wallet için post ve get endpointleri
 
 export default router;

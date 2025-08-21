@@ -13,6 +13,8 @@ import categoryRouter from './features/category/category.routes';
 import gameRouter from './features/game/game.routes';
 import itemRouter from './features/item/item.routes';
 import walletRouter from './features/wallet/wallet.routes';
+import configurationRouter from './features/configuration/configuration.route';
+import caravanRouter from './features/caravan/caravan.route';
 import { setupSwagger } from './core/config/swagger';
 
 const app = express();
@@ -28,13 +30,15 @@ app.use('/health', healthRouter);
 app.use('/auth', authRouter);
 
 app.use(authenticator);
-app.use('/users/me', userRouter);
+app.use('/users', userRouter);
 app.use('/roles', roleRouter);
 app.use('/permissions', permissionRouter);
 app.use('/categories', categoryRouter);
 app.use('/games', gameRouter);
 app.use('/items', itemRouter);
 app.use('/wallets', walletRouter);
+app.use('/configurations', configurationRouter);
+app.use('/caravan', caravanRouter);
 app.use(errorMiddleware);
 
 export default app;

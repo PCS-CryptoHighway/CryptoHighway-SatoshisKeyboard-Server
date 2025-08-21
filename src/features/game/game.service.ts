@@ -7,6 +7,8 @@ import { prismaProblems } from '../../utils/problems';
 import logger from '../../core/config/logger';
 import { ListItemRequest } from '../../core/types/schema';
 import { buildOrderBy, buildWhere } from '../../utils/filterParser';
+import { ListResult, PageResult } from '../../core/rest/result';
+import { Game } from '@prisma/client';
 
 export const createGame = async (data: CreateGameCommand) => {
   try {
@@ -69,27 +71,38 @@ export const listGame = async (req: ListItemRequest) => {
       searchFields: ['name', 'description'],
     });
     const orderBy = buildOrderBy(sort);
+    const isPaged = page !== undefined && size !== undefined;
+
     const [items, totalItems] = await Promise.all([
       prisma.game.findMany({
         where,
         orderBy,
-        skip: (page - 1) * size,
-        take: size,
+        ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
       }),
       prisma.game.count({ where }),
     ]);
 
-    const totalPages = Math.ceil(totalItems / size);
+    if (isPaged) {
+      const safeSize = Math.max(size!, 1);
+      const totalPages = Math.max(1, Math.ceil(totalItems / safeSize));
 
-    return {
+      const pageResult: PageResult<Game> = {
+        data: items,
+        page: page!,
+        size: safeSize,
+        totalItems,
+        totalPages,
+        hasNextPage: page! < totalPages,
+        hasPrevPage: page! > 1,
+      };
+      return pageResult;
+    }
+
+    const listResult: ListResult<Game> = {
       data: items,
-      page,
-      size,
       totalItems,
-      totalPages,
-      hasNextPage: page < totalPages,
-      hasPrevPage: page > 1,
     };
+    return listResult;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Game');

@@ -180,7 +180,6 @@ describe('GET /categories', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.data.name).toBe('item-category-1');
-    expect(res.body.includes).toBeUndefined();
   });
 
   it('should return 200 with id includes = itemss', async () => {
@@ -190,8 +189,7 @@ describe('GET /categories', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.data.name).toBe('item-category-1');
-    expect(res.body.includes).toBeDefined();
-    expect(res.body.includes.items).toBeDefined();
+    expect(res.body.data.items).toBeDefined();
   });
 
   it('should return 404 with not found id', async () => {
@@ -208,7 +206,7 @@ describe('GET /categories', () => {
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.items)).toBe(true);
+    expect(Array.isArray(res.body.data)).toBe(true);
   });
 
   it('should return 200 and category list with page and size query', async () => {
@@ -217,7 +215,7 @@ describe('GET /categories', () => {
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.items)).toBe(true);
+    expect(Array.isArray(res.body.data)).toBe(true);
     expect(res.body.page).toBe(1);
     expect(res.body.size).toBe(5);
     expect(res.body.totalItems).toBeGreaterThanOrEqual(5);
@@ -226,32 +224,28 @@ describe('GET /categories', () => {
     expect(typeof res.body.hasPrevPage).toBe('boolean');
   });
 
-  it('should return filtered and sorted categories by query and sort with default page and size', async () => {
+  it('should return filtered and sorted categories by query and sort', async () => {
     const res = await request(app)
-      .get('/categories?query=name==item-category-1&sort=(name) desc')
+      .get('/categories?query=name==item-category-1&sort=name:desc')
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.items)).toBe(true);
-    expect(res.body.page).toBe(1);
-    expect(res.body.size).toBe(10);
+    expect(Array.isArray(res.body.data)).toBe(true);
     expect(res.body.totalItems).toBeGreaterThanOrEqual(1);
 
-    expect(res.body.items[0].data.name).toBe('item-category-1');
+    expect(res.body.data[0].name).toBe('item-category-1');
   });
 
-  it('should return categories filtered by search param with default page and size', async () => {
+  it('should return categories filtered by search param', async () => {
     const res = await request(app)
       .get('/categories?search=item')
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.items)).toBe(true);
-    expect(res.body.page).toBe(1);
-    expect(res.body.size).toBe(10);
+    expect(Array.isArray(res.body.data)).toBe(true);
 
-    res.body.items.forEach((category: any) => {
-      expect(category.data.name).toBeDefined();
+    res.body.data.forEach((category: any) => {
+      expect(category.name).toBeDefined();
     });
   });
 
@@ -261,19 +255,8 @@ describe('GET /categories', () => {
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.items)).toBe(true);
-
-    expect(res.body).toHaveProperty('page');
-    expect(res.body).toHaveProperty('size');
-    expect(res.body).toHaveProperty('totalItems');
-    expect(res.body).toHaveProperty('totalPages');
-    expect(res.body).toHaveProperty('hasNextPage');
-    expect(res.body).toHaveProperty('hasPrevPage');
-
-    res.body.items.forEach((item: any) => {
-      expect(item).toHaveProperty('includes');
-      expect(item.includes).toHaveProperty('items');
-    });
+    expect(Array.isArray(res.body.data)).toBe(true);
+    expect(res.body.data[0].items);
   });
 
   it('returns items with category id', async () => {

@@ -17,6 +17,8 @@ import { prismaProblems } from '../../utils/problems';
 import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListItemRequest } from '../../core/types/schema';
 import logger from '../../core/config/logger';
+import { ListResult, PageResult } from '../../core/rest/result';
+import { Role } from '@prisma/client';
 
 export const createRole = async (data: CreateRoleCommand) => {
   try {
@@ -71,7 +73,7 @@ export const getRole = async (id: string) => {
 };
 
 export const listRole = async (req: ListItemRequest) => {
-  const { search, query, page = 1, size = 10, sort } = req.query;
+  const { search, query, page, size, sort } = req.query;
   try {
     const where = buildWhere({
       search,
@@ -79,27 +81,37 @@ export const listRole = async (req: ListItemRequest) => {
       searchFields: ['name'],
     });
     const orderBy = buildOrderBy(sort);
+    const isPaged = page !== undefined && size !== undefined;
     const [items, totalItems] = await Promise.all([
       prisma.role.findMany({
         where,
         orderBy,
-        skip: (page - 1) * size,
-        take: size,
+        ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
       }),
       prisma.role.count({ where }),
     ]);
 
-    const totalPages = Math.ceil(totalItems / size);
+    if (isPaged) {
+      const safeSize = Math.max(size!, 1);
+      const totalPages = Math.max(1, Math.ceil(totalItems / safeSize));
 
-    return {
+      const pageResult: PageResult<Role> = {
+        data: items,
+        page: page!,
+        size: safeSize,
+        totalItems,
+        totalPages,
+        hasNextPage: page! < totalPages,
+        hasPrevPage: page! > 1,
+      };
+      return pageResult;
+    }
+
+    const listResult: ListResult<Role> = {
       data: items,
-      page,
-      size,
       totalItems,
-      totalPages,
-      hasNextPage: page < totalPages,
-      hasPrevPage: page > 1,
     };
+    return listResult;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Role');
@@ -133,6 +145,7 @@ export const deleteRolePermissions = async (data: DeleteRolePermissionsCommand) 
       await prisma.rolePermission.deleteMany({
         where: { roleId },
       });
+      return;
     }
     if (permissionIds && permissionIds.length > 0) {
       const result = await prisma.rolePermission.deleteMany({

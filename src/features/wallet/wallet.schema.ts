@@ -2,13 +2,15 @@ import { z } from 'zod';
 import { idParamSchema } from '../../core/types/schema';
 
 export const createWalletRequestSchema = z.object({
-  body: z.object({
-    solanaWalletAddress: z
-      .string()
-      .min(1, 'Solana wallet address is required.')
-      .regex(/^([1-9A-HJ-NP-Za-km-z]{32,44})$/, 'Invalid Solana address.')
-      .optional(),
-  }),
+  body: z
+    .object({
+      solanaWalletAddress: z
+        .string()
+        .min(1, 'Solana wallet address is required.')
+        .regex(/^([1-9A-HJ-NP-Za-km-z]{32,44})$/, 'Invalid Solana address.')
+        .optional(),
+    })
+    .optional(),
 });
 
 export const createWalletCommandSchema = z.object({
@@ -37,8 +39,6 @@ export const updateWalletRequestSchema = z.object({
 
 export const updateWalletCommandSchema = z.object({
   id: z.string().min(1, 'ID is required.'),
-  usdBalance: z.number().optional(),
-  pcsBalance: z.number().optional(),
   solanaWalletAddress: z
     .string()
     .regex(/^([1-9A-HJ-NP-Za-km-z]{32,44})$/, 'Invalid Solana address.')

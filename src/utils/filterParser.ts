@@ -60,22 +60,29 @@ export function buildWhere({ search, query, searchFields = [] }: BuildWhereOptio
   return where;
 }
 
-export function buildOrderBy(sort?: string): Prisma.ItemOrderByWithRelationInput[] {
-  if (!sort) return [{ createdAt: 'desc' }];
-  const sortParts = sort
-    .split(',')
-    .map(s => s.trim())
-    .filter(Boolean);
-  const orderBy: Prisma.ItemOrderByWithRelationInput[] = [];
-  for (const s of sortParts) {
-    const m = s.match(/^\(?(\w+)\)?\s*(asc|desc)$/i);
-    if (m) {
-      const [, field, direction] = m;
-      // direction as 'asc' | 'desc'
-      orderBy.push({ [field]: direction.toLowerCase() as Prisma.SortOrder });
-    } else if (['asc', 'desc'].includes(s.toLowerCase())) {
-      orderBy.push({ createdAt: s.toLowerCase() as Prisma.SortOrder });
-    }
+type OrderByInput = { [key: string]: 'asc' | 'desc' };
+
+export const buildOrderBy = (sort?: string, defaultField: string = 'createdAt'): OrderByInput[] => {
+  if (!sort) {
+    return [{ [defaultField]: 'desc' }];
   }
-  return orderBy.length ? orderBy : [{ createdAt: 'desc' }];
-}
+
+  const orderByClauses = sort
+    .split(',')
+    .map(part => {
+      const [field, direction] = part.trim().split(':');
+      const cleanDirection = direction?.toLowerCase();
+
+      if (field && (cleanDirection === 'asc' || cleanDirection === 'desc')) {
+        return { [field]: cleanDirection } as OrderByInput;
+      }
+      return null;
+    })
+    .filter((clause): clause is OrderByInput => clause !== null);
+
+  if (orderByClauses.length === 0) {
+    return [{ [defaultField]: 'desc' }];
+  }
+
+  return orderByClauses;
+};

@@ -1,0 +1,145 @@
+import { PrismaClient } from '@prisma/client';
+import * as fs from 'fs';
+import * as path from 'path';
+
+const prisma = new PrismaClient();
+
+export async function startSeed() {
+  const categories = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'category.seed.json'), 'utf-8'),
+  );
+  const games = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'game.seed.json'), 'utf-8'));
+  const items = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'item.seed.json'), 'utf-8'));
+  const roles = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'role.seed.json'), 'utf-8'));
+  const permissions = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'permission.seed.json'), 'utf-8'),
+  );
+  const rolePermissions = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'rolepermission.seed.json'), 'utf-8'),
+  );
+  const users = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'user.seed.json'), 'utf-8'));
+  const userRoles = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'userrole.seed.json'), 'utf-8'),
+  );
+  const userItems = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'useritem.seed.json'), 'utf-8'),
+  );
+
+  for (const category of categories) {
+    await prisma.category.upsert({
+      where: { id: category.id },
+      update: {},
+      create: { ...category },
+    });
+  }
+
+  for (const game of games) {
+    await prisma.game.upsert({
+      where: { id: game.id },
+      update: {},
+      create: {
+        ...game,
+      },
+    });
+  }
+
+  for (const item of items) {
+    await prisma.item.upsert({
+      where: { id: item.id },
+      update: {},
+      create: {
+        ...item,
+      },
+    });
+  }
+
+  for (const role of roles) {
+    await prisma.role.upsert({
+      where: { id: role.id },
+      update: {},
+      create: {
+        ...role,
+      },
+    });
+  }
+
+  for (const permission of permissions) {
+    await prisma.permission.upsert({
+      where: { id: permission.id },
+      update: {},
+      create: {
+        ...permission,
+      },
+    });
+  }
+
+  for (const rp of rolePermissions) {
+    await prisma.rolePermission.upsert({
+      where: {
+        roleId_permissionId: {
+          roleId: rp.roleId,
+          permissionId: rp.permissionId,
+        },
+      },
+      update: {},
+      create: {
+        roleId: rp.roleId,
+        permissionId: rp.permissionId,
+      },
+    });
+  }
+
+  for (const user of users) {
+    await prisma.user.upsert({
+      where: { id: user.id },
+      update: {},
+      create: {
+        ...user,
+      },
+    });
+  }
+
+  for (const ur of userRoles) {
+    await prisma.userRole.upsert({
+      where: {
+        userId_roleId: {
+          userId: ur.userId,
+          roleId: ur.roleId,
+        },
+      },
+      update: {},
+      create: {
+        userId: ur.userId,
+        roleId: ur.roleId,
+      },
+    });
+  }
+
+  for (const userItem of userItems) {
+    await prisma.userItem.upsert({
+      where: {
+        userId_itemId: {
+          userId: userItem.userId,
+          itemId: userItem.itemId,
+        },
+      },
+      update: {},
+      create: {
+        ...userItem,
+      },
+    });
+  }
+}
+
+async function main() {
+  await startSeed();
+}
+
+main()
+  .catch(e => {
+    console.error('❌ Seed işlemi sırasında bir hata oluştu:', e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

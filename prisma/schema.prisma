@@ -13,46 +13,43 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Platform {
-  IOS
-  ANDROID
-  WEB
-}
-
-enum Currency {
-  PCS
-  USD
-  PIX
-  USDT
+model Configuration {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  data      Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model User {
-  id          String     @id
-  username    String     @unique
-  email       String     @unique
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-  lastLoginAt DateTime   @default(now())
-  identities  Json
-  provider    String
-  platform    Platform
-  avatarUrl   String?
-  status      String
-  isVerified  Boolean    @default(false)
-  items       UserItem[]
-  userRoles   UserRole[]
-  wallet     Wallet?
+  id                   String             @id
+  username             String             @unique
+  email                String             @unique
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  lastLoginAt          DateTime           @default(now())
+  identities           Json
+  provider             String
+  platform             String
+  avatarUrl            String?
+  status               String
+  isVerified           Boolean            @default(false)
+  items                UserItem[]
+  userRoles            UserRole[]
+  wallet               Wallet?
+  topUpTransactions    TopupTransaction[]
+  caravanItemPurchases CaravanPurchase[]
 }
 
 model Wallet {
-  id                    String   @id @default(uuid())
-  userId                String   @unique
-  user                  User     @relation(fields: [userId], references: [id])
-  usdBalance            Float
-  pcsBalance            Float
-  solanaWalletAddress String?   @unique
-  createdAt             DateTime @default(now())
-  updatedAt             DateTime @updatedAt
+  id                  String   @id @default(uuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  usdBalance          Float
+  pcsBalance          Float
+  solanaWalletAddress String?  @unique
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 }
 
 model Role {
@@ -67,9 +64,9 @@ model Role {
 
 model UserRole {
   id     String @id @default(uuid())
-  user   User   @relation(fields: [userId], references: [id])
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId String
-  role   Role   @relation(fields: [roleId], references: [id])
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
   roleId String
 
   assignedAt DateTime @default(now())
@@ -91,30 +88,30 @@ model Permission {
 }
 
 model RolePermission {
-  role         Role       @relation(fields: [roleId], references: [id])
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
   roleId       String
-  permission   Permission @relation(fields: [permissionId], references: [id])
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
   permissionId String
 
   @@id([roleId, permissionId])
 }
 
 model Item {
-  id          String     @id @default(uuid())
+  id          String                @id @default(uuid())
   gameId      String
   categoryId  String
   name        String
-  price       Float
-  currency    Currency
-  imageUrl   String
-  itemCode   String     @unique
+  imageUrl    String
+  itemCode    String                @unique
   description String
   users       UserItem[]
   status      String
-  game        Game       @relation(fields: [gameId], references: [id])
-  category    Category   @relation(fields: [categoryId], references: [id])
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  game        Game                  @relation(fields: [gameId], references: [id])
+  category    Category              @relation(fields: [categoryId], references: [id])
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  rotations   CaravanRotationItem[]
+  purchases   CaravanPurchase[]
 }
 
 model Category {
@@ -126,10 +123,12 @@ model Category {
 }
 
 model UserItem {
-  user   User   @relation(fields: [userId], references: [id])
-  userId String
-  item   Item   @relation(fields: [itemId], references: [id])
-  itemId String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId   String
+  item     Item   @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  itemId   String
+  quantity Int
+  createdAt DateTime @default(now())
 
   @@id([userId, itemId])
 }
@@ -140,10 +139,97 @@ model Game {
   description String
   status      String
   icon        String
-  gameCode   String   @unique
+  gameCode    String   @unique
   items       Item[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
 
-// TODO: users endpointleri yazılacak
+model CaravanRotation {
+  id       String                @id @default(uuid())
+  type     RotationType
+  startsAt DateTime
+  endsAt   DateTime
+  items    CaravanRotationItem[]
+}
+
+enum RotationType {
+  DAILY
+  WEEKLY
+}
+
+model StoreProduct {
+  id              String  @id @default(uuid())
+  fiatAmount      Decimal
+  fiatCurrency    String
+  googleProductId String? @unique
+  appleProductId  String? @unique
+  priceTier       String?
+
+  topUp        TopUp?
+  rotationItem CaravanRotationItem[]
+}
+
+model CaravanRotationItem {
+  id             String @id @default(uuid())
+  rotationId     String
+  itemId         String
+  storeProductId String
+  stock          Int?
+
+  Rotation     CaravanRotation @relation(fields: [rotationId], references: [id])
+  Item         Item            @relation(fields: [itemId], references: [id])
+  StoreProduct StoreProduct    @relation(fields: [storeProductId], references: [id])
+
+  @@unique([rotationId, itemId, storeProductId])
+  @@unique([rotationId, storeProductId])
+  @@unique([rotationId, itemId])
+}
+
+model TopUp {
+  id             String  @id @default(uuid())
+  toCurrency     String
+  toAmount       Decimal
+  storeProductId String @unique
+
+  transactions TopupTransaction[]
+  StoreProduct StoreProduct @relation(fields: [storeProductId], references: [id], onDelete: Cascade)
+}
+
+model TopupTransaction {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  topupOfferId String
+  topupOffer   TopUp  @relation(fields: [topupOfferId], references: [id])
+
+  fiatAmount   Decimal
+  fiatCurrency String
+  toCurrency   String
+  toAmount     Decimal
+
+  status      String
+  externalRef String?
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+}
+
+model CaravanPurchase {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  itemId String
+  item   Item   @relation(fields: [itemId], references: [id])
+
+  fiatAmount   Decimal
+  fiatCurrency String
+
+  quantity Int
+  status   String
+
+  externalRef String?
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+}

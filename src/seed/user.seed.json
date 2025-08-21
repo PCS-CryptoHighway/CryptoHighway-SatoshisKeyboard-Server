@@ -1,0 +1,67 @@
+[
+  {
+    "id": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "username": "getuser",
+    "email": "getuser@cryptohighway.com",
+    "identities": {
+      "email": ["getuser@cryptohighway.com"]
+    },
+    "provider": "password",
+    "platform": "IOS",
+    "avatarUrl": "https://deneme",
+    "isVerified": true,
+    "status": "ACTIVE"
+  },
+  {
+    "id": "7NmqJR1MFOebWlRGro91fRoll062",
+    "username": "updateuser",
+    "email": "updateuser@cryptohighway.com",
+    "identities": {
+      "email": ["updateuser@cryptohighway.com"]
+    },
+    "provider": "password",
+    "platform": "IOS",
+    "avatarUrl": "https://deneme",
+    "isVerified": true,
+    "status": "ACTIVE"
+  },
+  {
+    "id": "65jwlyP3bdbOZLCD66U3nLeTdsu1",
+    "username": "deleteuser",
+    "email": "deleteuser@cryptohighway.com",
+    "identities": {
+      "email": ["deleteuser@cryptohighway.com"]
+    },
+    "provider": "password",
+    "platform": "IOS",
+    "avatarUrl": "https://deneme",
+    "isVerified": true,
+    "status": "ACTIVE"
+  },
+  {
+    "id": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "username": "user",
+    "email": "user@cryptohighway.com",
+    "identities": {
+      "email": ["user@cryptohighway.com"]
+    },
+    "provider": "password",
+    "platform": "IOS",
+    "avatarUrl": "https://deneme",
+    "isVerified": true,
+    "status": "ACTIVE"
+  },
+  {
+    "id": "KFlCr4bv35P6YJYcRwbe2yc2Onl2",
+    "username": "adminuser",
+    "email": "adminuser@cryptohighway.com",
+    "identities": {
+      "email": ["adminuser@cryptohighway.com"]
+    },
+    "provider": "password",
+    "platform": "IOS",
+    "avatarUrl": "https://deneme",
+    "isVerified": true,
+    "status": "ACTIVE"
+  }
+]

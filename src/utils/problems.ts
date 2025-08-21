@@ -24,11 +24,11 @@ export function internalError(details?: Record<string, unknown>) {
 export function prismaProblems(error: any, entity = 'Entity') {
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     switch (error.code) {
-      case 'P2002': // Unique constraint failed
+      case 'P2002':
         return entityAlreadyExists(entity, { target: error.meta?.target });
-      case 'P2003': // Foreign key constraint failed
+      case 'P2003':
         return foreignKeyConstraintFailed(entity, { target: error.meta?.target });
-      case 'P2025': // Record not found
+      case 'P2025':
         return entityNotFound(entity, { cause: error.meta?.cause });
       default:
         return internalError({ code: error.code, meta: error.meta });

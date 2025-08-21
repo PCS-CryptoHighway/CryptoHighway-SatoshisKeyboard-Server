@@ -46,8 +46,6 @@ export async function itemSeed() {
         gameId: item.gameId,
         categoryId: item.categoryId,
         name: item.name,
-        price: item.price,
-        currency: item.currency,
         imageUrl: item.imageUrl,
         itemCode: item.itemCode,
         description: item.description,

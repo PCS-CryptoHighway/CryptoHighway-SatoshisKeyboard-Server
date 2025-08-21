@@ -3,7 +3,7 @@ import { CreateItemCommand, UpdateItemCommand } from './item.types';
 import { Response } from 'express';
 import { createItem, deleteItem, getItem, listItem, updateItem } from './item.service';
 import { listItemRequestSchema, requestSchema } from '../../core/types/schema';
-import { ResponseModelBuilder } from '../../core/rest/response';
+import { ResponseModelBuilder } from '../../core/rest/responseModel';
 import { Item } from '@prisma/client';
 import { itemIncludeFetchers, ItemIncludeMap } from './item.fetchers';
 import { AuthRequest } from '../../core/types/request';
@@ -55,7 +55,6 @@ export const getItemHandler = async (req: AuthRequest, res: Response, next: Next
 
   try {
     const result = await getItem(id);
-    console.log('Result -> ', result);
     const model = await builder.toModel(result, query);
     res.status(200).json(model);
   } catch (error) {
@@ -66,14 +65,8 @@ export const getItemHandler = async (req: AuthRequest, res: Response, next: Next
 export const listItemHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const query = listItemRequestSchema.parse({ query: req.query });
   try {
-    const pageResult = await listItem(query);
-    const model = await builder.toPageModel(
-      pageResult.data,
-      query,
-      pageResult.page,
-      pageResult.size,
-      pageResult.totalItems,
-    );
+    const result = await listItem(query);
+    const model = await builder.toCollectionModel(result, query);
     res.status(200).json(model);
   } catch (error) {
     next(error);
