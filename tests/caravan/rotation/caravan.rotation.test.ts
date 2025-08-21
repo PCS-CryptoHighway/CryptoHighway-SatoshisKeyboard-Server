@@ -386,6 +386,7 @@ describe('GET /rotations/current', () => {
     const res = await request(app)
       .get('/caravan/rotations/current')
       .set('Authorization', `Bearer ${u.idToken}`);
+    console.log(res.body);
     expect(res.status).toBe(200);
   });
 

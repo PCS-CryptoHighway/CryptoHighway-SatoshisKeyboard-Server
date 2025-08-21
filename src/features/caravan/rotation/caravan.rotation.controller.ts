@@ -4,6 +4,7 @@ import { listItemRequestSchema, requestSchema } from '../../../core/types/schema
 import { ResponseModelBuilder } from '../../../core/rest/responseModel';
 import {
   AddRotationItemsCommand,
+  CaravanRotationItemModel,
   CreateRotationCommand,
   DeleteRotationItemsCommand,
   UpdateRotationCommand,
@@ -22,6 +23,7 @@ import {
 import { toCreateCommand } from './caravan.rotation.request.assembler';
 
 const builder = new ResponseModelBuilder<CaravanRotation>();
+const caravanRotationBuilder = new ResponseModelBuilder<CaravanRotationItemModel>();
 
 export async function createRotationHandler(req: AuthRequest, res: Response, next: NextFunction) {
   const { type, startsAt } = req.body;
@@ -90,8 +92,9 @@ export const getCurrentRotationHandler = async (
   next: NextFunction,
 ) => {
   try {
-    const rotation = await getCurrentRotation();
-    const response = await builder.toModel(rotation);
+    const query = listItemRequestSchema.parse({ query: req.query });
+    const rotation = await getCurrentRotation(query);
+    const response = await caravanRotationBuilder.toCollectionModel(rotation, query);
     res.status(200).json(response);
   } catch (error) {
     next(error);

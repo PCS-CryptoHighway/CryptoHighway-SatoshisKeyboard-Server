@@ -33,3 +33,17 @@ export interface RotationEntity {
   endsAt: Date;
   type: 'WEEKLY' | 'DAILY';
 }
+
+export interface CaravanRotationItemModel {
+  id: string;
+  itemId: string;
+  name: string;
+  imageUrl: string;
+  itemCode: string;
+  description: string;
+  categoryId: string;
+  category: string;
+  stock: string;
+  googleProductId: string;
+  appleProductId: string;
+}

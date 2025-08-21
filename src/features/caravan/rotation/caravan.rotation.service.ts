@@ -8,6 +8,7 @@ import {
 } from './caravan.rotation.schema';
 import {
   AddRotationItemsCommand,
+  CaravanRotationItemModel,
   CreateRotationCommand,
   DeleteRotationItemsCommand,
   RotationEntity,
@@ -22,6 +23,7 @@ import { rulesService } from '../../../core/services/rules.service';
 import { toEntity, toUpdate } from './caravan.rotation.mapper';
 import { ListResult, PageResult } from '../../../core/rest/result';
 import { CaravanRotation } from '@prisma/client';
+import { toCaravanRotationItemModelList } from './caravan.rotation.mapper';
 
 export const createRotation = async (data: CreateRotationCommand) => {
   try {
@@ -89,7 +91,7 @@ export const getRotation = async (id: string) => {
 };
 
 export const listRotation = async (req: ListItemRequest) => {
-  const { search, query, page = 1, size = 10, sort } = req.query;
+  const { search, query, page, size, sort } = req.query;
   try {
     const where = buildWhere({
       search,
@@ -178,11 +180,9 @@ export const deleteRotationItems = async (data: DeleteRotationItemsCommand) => {
   }
 };
 
-export const getCurrentRotation = async () => {
+export const getCurrentRotation = async (req: ListItemRequest) => {
   const now = new Date();
-
   try {
-    console.log('current time -> ', now);
     const result = await prisma.caravanRotation.findFirst({
       where: {
         startsAt: { lte: now },
@@ -192,13 +192,63 @@ export const getCurrentRotation = async () => {
         startsAt: 'desc',
       },
     });
-    console.log('result -> ', result);
     if (!result) {
       throw new HttpError(404, 'No active rotation found');
     }
-    return result;
+    return await getRotationItems(req, result.id);
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Rotation');
+  }
+};
+
+export const getRotationItems = async (
+  req: ListItemRequest,
+  rotationId: string,
+): Promise<PageResult<CaravanRotationItemModel> | ListResult<CaravanRotationItemModel>> => {
+  const { page, size, sort } = req.query;
+  try {
+    const orderBy = buildOrderBy(sort, 'id');
+    const isPaged = page !== undefined && size !== undefined;
+
+    const [rows, totalItems] = await Promise.all([
+      prisma.caravanRotationItem.findMany({
+        where: { rotationId },
+        orderBy,
+        ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
+        include: {
+          Item: { include: { category: true } },
+          StoreProduct: true,
+        },
+      }),
+      prisma.caravanRotationItem.count({ where: { rotationId } }),
+    ]);
+
+    const items = toCaravanRotationItemModelList(rows);
+
+    if (isPaged) {
+      const safeSize = Math.max(size!, 1);
+      const totalPages = Math.max(1, Math.ceil(totalItems / safeSize));
+
+      const pageResult: PageResult<CaravanRotationItemModel> = {
+        data: items,
+        page: page!,
+        size: safeSize,
+        totalItems,
+        totalPages,
+        hasNextPage: page! < totalPages,
+        hasPrevPage: page! > 1,
+      };
+      return pageResult;
+    }
+
+    const listResult: ListResult<CaravanRotationItemModel> = {
+      data: items,
+      totalItems,
+    };
+    return listResult;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error as any, 'caravanRotationItem');
   }
 };
