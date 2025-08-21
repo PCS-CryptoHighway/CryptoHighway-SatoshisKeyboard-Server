@@ -17,4 +17,5 @@ export interface ListResult<T> extends Result<T> {
 
 export interface CursorResult<T, C> extends Result<T> {
   cursor: C;
+  limit: number;
 }

@@ -1,7 +1,7 @@
 // response-model.ts
 import logger from '../config/logger';
 import { ListItemRequest, RequestModel } from '../types/schema';
-import { ListResult, PageResult, Result } from './result';
+import { ListResult, PageResult, CursorResult, Result } from './result';
 
 export type IncludeFetcher<T, IMap> = {
   [K in keyof IMap]: (data: T) => Promise<IMap[K]>;
@@ -32,6 +32,11 @@ export interface PageResponseModel<T, IMap> extends ResponseCollectionModel<T, I
   hasPrevPage: boolean;
 }
 
+export interface CursorResponseModel<T, IMap, C> extends ResponseCollectionModel<T, IMap> {
+  cursor: C;
+  limit: number;
+}
+
 /** ---------------------------------------------------------------
  *  Builder
  *  ---------------------------------------------------------------*/
@@ -52,7 +57,7 @@ export class ResponseModelBuilder<
     const hasOwn = (obj: object, key: PropertyKey) =>
       Object.prototype.hasOwnProperty.call(obj, key);
 
-    // predicate kullanmıyoruz; closure-safe ve basit cast
+    // Sadece fetcher'ı olan anahtarları al
     const valid = requested.filter(k => hasOwn(fetchers, k)) as (keyof IMap)[];
     const invalid = requested.filter(k => !hasOwn(fetchers, k));
 
@@ -67,11 +72,9 @@ export class ResponseModelBuilder<
     includeKeys: (keyof IMap)[],
   ): Promise<WithIncludes<T, IMap>> {
     if (!includeKeys.length || !this.includeFetchers) {
-      // ✅ erken dönüşte explicit cast
       return base as WithIncludes<T, IMap>;
     }
 
-    // ✅ literal -> kesişim tipe explicit cast
     const result = { ...(base as any) } as WithIncludes<T, IMap>;
 
     await Promise.all(
@@ -107,18 +110,29 @@ export class ResponseModelBuilder<
   }
 
   async toCollectionModel(
-    result: ListResult<T> | PageResult<T>,
+    result: ListResult<T> | PageResult<T> | CursorResult<T, any>,
     request: ListItemRequest,
-  ): Promise<ListResponseModel<T, IMap> | PageResponseModel<T, IMap>> {
+  ): Promise<
+    ListResponseModel<T, IMap> | PageResponseModel<T, IMap> | CursorResponseModel<T, IMap, any>
+  > {
+    // PageResult sezgisel kontrol
     if (
       typeof (result as any).page === 'number' &&
       typeof (result as any).size === 'number' &&
       typeof (result as any).totalPages === 'number'
     ) {
       return this.toPageModel(result as PageResult<T>, request);
-    } else {
-      return this.toListModel(result as ListResult<T>, request);
     }
+    // CursorResult sezgisel kontrol
+    if (
+      (result as any) &&
+      Object.prototype.hasOwnProperty.call(result as any, 'cursor') &&
+      Object.prototype.hasOwnProperty.call(result as any, 'limit')
+    ) {
+      return this.toCursorModel<any>(result as CursorResult<T, any>, request);
+    }
+    // Varsayılan: ListResult
+    return this.toListModel(result as ListResult<T>, request);
   }
 
   async toListModel(
@@ -134,6 +148,7 @@ export class ResponseModelBuilder<
     const listModel: ListResponseModel<T, IMap> = {
       data: mergedItems,
       totalItems: result.totalItems,
+      includes: includeKeys.length ? includeKeys : undefined,
     };
 
     return listModel;
@@ -148,6 +163,7 @@ export class ResponseModelBuilder<
     const mergedItems = await Promise.all(
       result.data.map(item => this.mergeIncludesIntoData(item, includeKeys)),
     );
+
     const pageModel: PageResponseModel<T, IMap> = {
       data: mergedItems,
       page: result.page,
@@ -156,8 +172,29 @@ export class ResponseModelBuilder<
       totalPages: result.totalPages,
       hasNextPage: result.hasNextPage,
       hasPrevPage: result.hasPrevPage,
+      includes: includeKeys.length ? includeKeys : undefined,
     };
 
     return pageModel;
+  }
+
+  async toCursorModel<C>(
+    result: CursorResult<T, C>,
+    request: ListItemRequest,
+  ): Promise<CursorResponseModel<T, IMap, C>> {
+    const includeKeys = this.resolveIncludeKeys(request);
+
+    const mergedItems = await Promise.all(
+      result.data.map(item => this.mergeIncludesIntoData(item, includeKeys)),
+    );
+
+    const cursorModel: CursorResponseModel<T, IMap, C> = {
+      data: mergedItems,
+      cursor: result.cursor,
+      limit: result.limit,
+      includes: includeKeys.length ? includeKeys : undefined,
+    };
+
+    return cursorModel;
   }
 }
