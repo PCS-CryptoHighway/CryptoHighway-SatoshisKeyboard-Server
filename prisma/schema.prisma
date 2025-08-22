@@ -22,31 +22,33 @@ model Configuration {
 }
 
 model User {
-  id                   String             @id
-  username             String             @unique
-  email                String             @unique
-  createdAt            DateTime           @default(now())
-  updatedAt            DateTime           @updatedAt
-  lastLoginAt          DateTime           @default(now())
-  identities           Json
-  provider             String
-  platform             String
-  avatarUrl            String?
-  status               String
-  isVerified           Boolean            @default(false)
+  id          String   @id
+  username    String   @unique
+  email       String   @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  lastLoginAt DateTime @default(now())
+  identities  Json
+  provider    String
+  platform    String
+  avatarUrl   String?
+  status      String
+  isVerified  Boolean  @default(false)
+
   items                UserItem[]
   userRoles            UserRole[]
   wallet               Wallet?
   topUpTransactions    TopupTransaction[]
   caravanItemPurchases CaravanPurchase[]
+  purchases            Purchase[]
 }
 
 model Wallet {
   id                  String   @id @default(uuid())
   userId              String   @unique
   user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  usdBalance          Float
-  pcsBalance          Float
+  usdBalance          Decimal  @default(0) @db.Decimal(20, 8)
+  pcsBalance          Decimal  @default(0) @db.Decimal(20, 8)
   solanaWalletAddress String?  @unique
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
@@ -123,11 +125,11 @@ model Category {
 }
 
 model UserItem {
-  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId   String
-  item     Item   @relation(fields: [itemId], references: [id], onDelete: Cascade)
-  itemId   String
-  quantity Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  itemId    String
+  quantity  Int
   createdAt DateTime @default(now())
 
   @@id([userId, itemId])
@@ -168,6 +170,7 @@ model StoreProduct {
 
   topUp        TopUp?
   rotationItem CaravanRotationItem[]
+  purchases    Purchase[]
 }
 
 model CaravanRotationItem {
@@ -177,9 +180,10 @@ model CaravanRotationItem {
   storeProductId String
   stock          Int?
 
-  Rotation     CaravanRotation @relation(fields: [rotationId], references: [id])
-  Item         Item            @relation(fields: [itemId], references: [id])
-  StoreProduct StoreProduct    @relation(fields: [storeProductId], references: [id])
+  Rotation        CaravanRotation   @relation(fields: [rotationId], references: [id])
+  Item            Item              @relation(fields: [itemId], references: [id])
+  StoreProduct    StoreProduct      @relation(fields: [storeProductId], references: [id])
+  CaravanPurchase CaravanPurchase[]
 
   @@unique([rotationId, itemId, storeProductId])
   @@unique([rotationId, storeProductId])
@@ -190,10 +194,10 @@ model TopUp {
   id             String  @id @default(uuid())
   toCurrency     String
   toAmount       Decimal
-  storeProductId String @unique
+  storeProductId String  @unique
 
   transactions TopupTransaction[]
-  StoreProduct StoreProduct @relation(fields: [storeProductId], references: [id], onDelete: Cascade)
+  StoreProduct StoreProduct       @relation(fields: [storeProductId], references: [id], onDelete: Cascade)
 }
 
 model TopupTransaction {
@@ -204,32 +208,94 @@ model TopupTransaction {
   topupOfferId String
   topupOffer   TopUp  @relation(fields: [topupOfferId], references: [id])
 
-  fiatAmount   Decimal
+  fiatAmount   Decimal @db.Decimal(20, 8)
   fiatCurrency String
   toCurrency   String
-  toAmount     Decimal
+  toAmount     Decimal @db.Decimal(20, 8)
 
-  status      String
-  externalRef String?
-  createdAt   DateTime  @default(now())
+  status      PurchaseStatus
+  externalRef String?        @unique
+  createdAt   DateTime       @default(now())
   completedAt DateTime?
+
+  // 1-1 back to Purchase
+  purchaseId String   @unique
+  purchase   Purchase @relation("PurchaseTopup", fields: [purchaseId], references: [id], onDelete: Cascade)
 }
 
 model CaravanPurchase {
   id     String @id @default(uuid())
   userId String
   user   User   @relation(fields: [userId], references: [id])
-
   itemId String
   item   Item   @relation(fields: [itemId], references: [id])
 
-  fiatAmount   Decimal
+  rotationItemId String?
+  rotationItem   CaravanRotationItem? @relation(fields: [rotationItemId], references: [id])
+
+  fiatAmount   Decimal        @db.Decimal(20, 8)
   fiatCurrency String
+  quantity     Int
+  status       PurchaseStatus
+  externalRef  String?        @unique
+  createdAt    DateTime       @default(now())
+  completedAt  DateTime?
 
-  quantity Int
-  status   String
+  purchaseId String   @unique
+  purchase   Purchase @relation("PurchaseItem", fields: [purchaseId], references: [id], onDelete: Cascade)
 
-  externalRef String?
-  createdAt   DateTime  @default(now())
-  completedAt DateTime?
+  @@index([userId, createdAt])
+}
+
+model Purchase {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type           PurchaseType
+  status         PurchaseStatus
+  provider       PaymentProvider
+  platform       Platform?
+  storeProductId String?
+  storeProduct   StoreProduct?   @relation(fields: [storeProductId], references: [id])
+
+  providerTxnId  String?   @unique
+  idempotencyKey String?   @unique
+  totalAmount    Decimal   @db.Decimal(20, 8)
+  currency       String
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  completedAt    DateTime?
+  failedReason   String?
+
+  topup        TopupTransaction? @relation("PurchaseTopup")
+  itemPurchase CaravanPurchase?  @relation("PurchaseItem")
+
+  @@index([userId, createdAt])
+}
+
+enum PurchaseType {
+  TOPUP
+  ITEM
+}
+
+enum PurchaseStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELED
+  REFUNDED
+}
+
+enum PaymentProvider {
+  APPLE
+  GOOGLE
+  STRIPE
+  INTERNAL
+}
+
+enum Platform {
+  IOS
+  ANDROID
+  WEB
 }
