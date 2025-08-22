@@ -1,0 +1,48 @@
+import { Router } from 'express';
+import { requirePermission } from '../../core/middlewares/permission';
+import { validator } from '../../core/middlewares/validator';
+import { listItemRequestSchema } from '../../core/types/schema';
+import {
+  createOfferHandler,
+  deleteOfferHandler,
+  getOfferHandler,
+  listOfferHandler,
+} from './offer.controller';
+import {
+  createOfferRequestSchema,
+  deleteOfferRequestSchema,
+  getOfferRequestSchema,
+} from './offer.schema';
+import './offer.rule';
+
+const router = Router();
+
+router.post(
+  '/',
+  requirePermission('offer/CREATE', ['USER']),
+  validator(createOfferRequestSchema),
+  createOfferHandler,
+);
+
+router.delete(
+  '/:id',
+  requirePermission('offer/DELETE', ['USER']),
+  validator(deleteOfferRequestSchema),
+  deleteOfferHandler,
+);
+
+router.get(
+  '/:id',
+  requirePermission('offer/READ', ['USER', 'ADMIN']),
+  validator(getOfferRequestSchema),
+  getOfferHandler,
+);
+
+router.get(
+  '/',
+  requirePermission('offer/READ', ['USER', 'ADMIN']),
+  validator(listItemRequestSchema),
+  listOfferHandler,
+);
+
+export default router;

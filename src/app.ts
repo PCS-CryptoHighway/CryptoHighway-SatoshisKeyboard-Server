@@ -15,6 +15,7 @@ import itemRouter from './features/item/item.routes';
 import walletRouter from './features/wallet/wallet.routes';
 import configurationRouter from './features/configuration/configuration.route';
 import caravanRouter from './features/caravan/caravan.route';
+import offerRouter from './features/offer/offer.route';
 import { setupSwagger } from './core/config/swagger';
 
 const app = express();
@@ -39,6 +40,7 @@ app.use('/items', itemRouter);
 app.use('/wallets', walletRouter);
 app.use('/configurations', configurationRouter);
 app.use('/caravan', caravanRouter);
+app.use('/offers', offerRouter);
 app.use(errorMiddleware);
 
 export default app;

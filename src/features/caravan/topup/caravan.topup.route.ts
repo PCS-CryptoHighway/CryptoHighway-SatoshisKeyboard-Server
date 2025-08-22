@@ -20,35 +20,35 @@ const router = Router();
 
 router.post(
   '/',
-  requirePermission('permission/CREATE', ['ADMIN']),
+  requirePermission('topup/CREATE', ['ADMIN']),
   validator(createTopUpRequestSchema),
   createTopUpHandler,
 );
 
 router.put(
   '/:id',
-  requirePermission('permission/UPDATE', ['ADMIN']),
+  requirePermission('topup/UPDATE', ['ADMIN']),
   validator(updateTopUpRequestSchema),
   updateTopUpHandler,
 );
 
 router.delete(
   '/:id',
-  requirePermission('permission/DELETE', ['ADMIN']),
+  requirePermission('topup/DELETE', ['ADMIN']),
   validator(deleteTopUpRequestSchema),
   deleteTopUpHandler,
 );
 
 router.get(
   '/:id',
-  requirePermission('permission/READ', ['ADMIN']),
+  requirePermission('topup/READ', ['ADMIN']),
   validator(getTopUpRequestSchema),
   getTopUpHandler,
 );
 
 router.get(
   '/',
-  requirePermission('permission/READ', ['ADMIN']),
+  requirePermission('topup/READ', ['ADMIN']),
   validator(listItemRequestSchema),
   listTopUpHandler,
 );
