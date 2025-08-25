@@ -3,6 +3,7 @@ import { requirePermission } from '../../core/middlewares/permission';
 import { validator } from '../../core/middlewares/validator';
 import { listItemRequestSchema } from '../../core/types/schema';
 import {
+  acceptOfferHandler,
   createOfferHandler,
   deleteOfferHandler,
   getOfferHandler,
@@ -44,5 +45,7 @@ router.get(
   validator(listItemRequestSchema),
   listOfferHandler,
 );
+
+router.post('/:id/accept', requirePermission('offer/ACCEPT', ['USER']), acceptOfferHandler);
 
 export default router;

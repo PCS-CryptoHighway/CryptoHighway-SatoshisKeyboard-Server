@@ -5,10 +5,10 @@
     "data": {
       "maxOpenPerUser": 5,
       "bounds": {
-        "PCS": { "min": 0.0001, "max": 10000 },
-        "PIX": { "min": 0.0001, "max": 1000000 },
+        "PCS": { "min": 0.0001, "max": 1000000000 },
+        "PIX": { "min": 0.0001, "max": 1000000000 },
         "USD": { "min": 0.01, "max": "infinite" },
-        "USDT": { "min": 0.01, "max": 100000 }
+        "USDT": { "min": 0.01, "max": 1000000000 }
       }
     }
   }

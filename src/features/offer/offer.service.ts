@@ -194,3 +194,70 @@ export const listOffer = async (req: ListItemRequest) => {
     throw prismaProblems(error, 'Offer');
   }
 };
+
+export const acceptOffer = async (offerId: string, takerId: string) => {
+  try {
+    const result = await prisma.$transaction(async tx => {
+      const offer = await tx.exchangeOffer.findUnique({ where: { id: offerId } });
+      if (!offer) throw new HttpError(404, 'Offer not found');
+      if (offer.status !== 'OPEN') throw new HttpError(409, 'Offer is not OPEN');
+      if (offer.makerId === takerId) throw new HttpError(409, 'Maker cannot accept own offer');
+
+      const fromIsIngame = isIngame(offer.fromCurrency);
+      const toIsIngame = isIngame(offer.toCurrency);
+      if (!fromIsIngame || !toIsIngame) {
+        throw new HttpError(422, 'Coin settlement not supported yet');
+      }
+
+      await debitIngameBalance(tx, takerId, offer.toCurrency as 'USD' | 'PCS', offer.toAmount);
+
+      await creditIngameBalance(
+        tx,
+        offer.makerId,
+        offer.toCurrency as 'USD' | 'PCS',
+        offer.toAmount,
+      );
+
+      await creditIngameBalance(tx, takerId, offer.fromCurrency as 'USD' | 'PCS', offer.fromAmount);
+
+      const updatedOfferRes = await tx.exchangeOffer.updateMany({
+        where: { id: offer.id, status: 'OPEN' },
+        data: { status: 'FILLED' },
+      });
+
+      if (updatedOfferRes.count !== 1) {
+        throw new HttpError(409, 'Offer was modified concurrently');
+      }
+
+      const trade = await tx.exchangeTrade.create({
+        data: {
+          offerId: offer.id,
+          fromUserId: offer.makerId,
+          toUserId: takerId,
+          fromCurrency: offer.fromCurrency,
+          fromAmount: offer.fromAmount,
+          toCurrency: offer.toCurrency,
+          toAmount: offer.toAmount,
+          status: 'COMPLETED',
+          completedAt: new Date(),
+        },
+      });
+
+      logger.info('offer.accept.success', {
+        offerId: offer.id,
+        tradeId: trade.id,
+        makerId: offer.makerId,
+        takerId,
+        fromCurrency: offer.fromCurrency,
+        toCurrency: offer.toCurrency,
+      });
+
+      return trade;
+    });
+
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Offer');
+  }
+};

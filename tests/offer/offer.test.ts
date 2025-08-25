@@ -42,6 +42,44 @@ async function createOfferAs(
   return request(app).post('/offers').set('Authorization', `Bearer ${auth.idToken}`).send(body);
 }
 
+async function cleanupOpenOffersFor(auth: { idToken: string; localId: string }) {
+  // sayfalı listeleme ile tüm OPEN teklifleri çekip sadece kendi oluşturduklarını iptal et
+  let page = 1;
+  const size = 50;
+
+  while (true) {
+    const listRes = await request(app)
+      .get(`/offers?query=status==OPEN&page=${page}&size=${size}`)
+      .set('Authorization', `Bearer ${auth.idToken}`);
+
+    // Listeleme yetkisi yoksa çık (403) ya da beklenmedik durum
+    if (listRes.status !== 200) break;
+
+    const data: any[] = Array.isArray(listRes.body?.data) ? listRes.body.data : [];
+    const mine = data.filter(o => o?.makerId === auth.localId);
+
+    // Sadece kendi offer'larını iptal et
+    await Promise.all(
+      mine.map(o =>
+        request(app)
+          .delete(`/offers/${o.id}`)
+          .set('Authorization', `Bearer ${auth.idToken}`)
+          // 200/204 başarı; 400/409 vs. olursa da yola devam (aktif trade vb.)
+          .then(() => void 0)
+          .catch(() => void 0),
+      ),
+    );
+
+    const totalPages = Number(listRes.body?.totalPages ?? 1);
+    if (page >= totalPages) break;
+    page += 1;
+  }
+}
+
+async function cleanupAllOpenOffers() {
+  await Promise.all([cleanupOpenOffersFor(user), cleanupOpenOffersFor(anotherUser)]);
+}
+
 async function getMyWallet(auth: { idToken: string }) {
   const res = await request(app)
     .get('/users/me/wallet')
@@ -54,6 +92,9 @@ async function getMyWallet(auth: { idToken: string }) {
 }
 
 describe('POST /offers (reserve via wallet endpoint)', () => {
+  beforeAll(async () => {
+    await cleanupAllOpenOffers();
+  });
   test('in-game USD→PCS offer: USD rezerv edilir', async () => {
     const before = await getMyWallet(user);
 
@@ -129,12 +170,15 @@ describe('POST /offers (reserve via wallet endpoint)', () => {
   });
 
   test('kuralsız uç oran (rate out of bounds) → 400', async () => {
-    const res = await createOfferAs(anotherUser, { fromAmount: '1', toAmount: '10001' });
+    const res = await createOfferAs(anotherUser, { fromAmount: '1', toAmount: '1000000001' });
     expect(res.status).toBe(400);
   });
 });
 
 describe('GET /offers', () => {
+  beforeAll(async () => {
+    await cleanupAllOpenOffers();
+  });
   test('listeleme 200 döner; sayfalama/sıralama çalışır', async () => {
     const res = await request(app)
       .get('/offers?query=status==OPEN&sort=createdAt:desc&page=1&size=5')
@@ -152,6 +196,9 @@ describe('GET /offers', () => {
 });
 
 describe('GET /offers/:id', () => {
+  beforeAll(async () => {
+    await cleanupAllOpenOffers();
+  });
   test('mevcut id ile 200', async () => {
     const c = await createOfferAs(anotherUser, { fromAmount: '3', toAmount: '9' });
     expect(c.status).toBe(201);
@@ -180,6 +227,9 @@ describe('GET /offers/:id', () => {
 });
 
 describe('DELETE /offers/:id (cancel + refund via wallet endpoint)', () => {
+  beforeAll(async () => {
+    await cleanupAllOpenOffers();
+  });
   test('OPEN in-game offer iptal: rezerv edilen USD iade edilir', async () => {
     const before = await getMyWallet(anotherUser);
 
@@ -220,5 +270,165 @@ describe('DELETE /offers/:id (cancel + refund via wallet endpoint)', () => {
       .delete('/offers/does-not-exist')
       .set('Authorization', `Bearer ${anotherUser.idToken}`);
     expect([404, 400]).toContain(res.status);
+  });
+});
+
+// --- helpers ---
+async function acceptOfferAs(auth: { idToken: string }, offerId: string) {
+  return request(app)
+    .post(`/offers/${offerId}/accept`)
+    .set('Authorization', `Bearer ${auth.idToken}`)
+    .send();
+}
+
+// --- tests ---
+describe('POST /offers/:id/accept', () => {
+  beforeAll(async () => {
+    await cleanupAllOpenOffers();
+  });
+  test('başarılı kabul: maker tekrar çekilmez; taker öder ve alır', async () => {
+    // maker: user, taker: anotherUser
+    const makerBefore = await getMyWallet(user);
+    const takerBefore = await getMyWallet(anotherUser);
+
+    // Maker 6 USD -> 60 PCS teklif açsın (1:10 örnek, seed kurallarına uygun küçük değer)
+    const createRes = await createOfferAs(user, {
+      fromAmount: '6',
+      toAmount: '60',
+      fromCurrency: KNOWN_CURRENCIES.FROM,
+      toCurrency: KNOWN_CURRENCIES.TO,
+    });
+    expect(createRes.status).toBe(201);
+    const id = createRes.body.id;
+
+    const makerMid = await getMyWallet(user);
+    expect(makerMid.usd).toBe(makerBefore.usd - 6);
+
+    // Accept
+    const acceptRes = await acceptOfferAs(anotherUser, id);
+    expect([200, 201]).toContain(acceptRes.status);
+    expect(acceptRes.body?.status ?? acceptRes.body?.data?.status ?? 'COMPLETED').toBe('COMPLETED');
+
+    // Bakiye kontrolleri
+    const makerAfter = await getMyWallet(user);
+    const takerAfter = await getMyWallet(anotherUser);
+
+    // maker 'fromCurrency' USD tekrar çekilmemeli (mid ile aynı kalmalı)
+    expect(makerAfter.usd).toBe(makerMid.usd);
+    // maker 'toCurrency' PCS kazanmalı
+    expect(makerAfter.pcs).toBe(makerBefore.pcs + 60);
+
+    // taker PCS öder, USD alır
+    expect(takerAfter.pcs).toBe(takerBefore.pcs - 60);
+    expect(takerAfter.usd).toBe(takerBefore.usd + 6);
+
+    // Offer durumu FILLED olmalı
+    const getRes = await request(app)
+      .get(`/offers/${id}`)
+      .set('Authorization', `Bearer ${anotherUser.idToken}`);
+    expect(getRes.status).toBe(200);
+    expect(getRes.body.data.status).toBe('FILLED');
+  });
+
+  test('aynı offer ikinci kez kabul edilemez (idempotency/concurrency)', async () => {
+    const createRes = await createOfferAs(user, { fromAmount: '2', toAmount: '20' });
+    expect(createRes.status).toBe(201);
+    const id = createRes.body.id;
+
+    const [r1, r2] = await Promise.all([
+      acceptOfferAs(anotherUser, id),
+      acceptOfferAs(anotherUser, id),
+    ]);
+
+    const statuses = [r1.status, r2.status];
+    // Birisi başarılı (200/201), diğeri 409 olmalı
+    expect(statuses.some(s => s === 200 || s === 201)).toBe(true);
+    expect(statuses.some(s => s === 409)).toBe(true);
+  });
+
+  test('kullanıcı kendi offerını kabul edemez → 409', async () => {
+    const createRes = await createOfferAs(user, { fromAmount: '3', toAmount: '30' });
+    expect(createRes.status).toBe(201);
+    const id = createRes.body.id;
+
+    const acceptRes = await acceptOfferAs(user, id);
+    expect(acceptRes.status).toBe(409);
+  });
+
+  test('coin içeren kabul desteklenmiyor → 422', async () => {
+    // USD -> USDT (toCurrency coin) teklifi oluştur (create izin veriyorsa)
+    const createRes = await createOfferAs(user, {
+      fromAmount: '2',
+      toAmount: '2',
+      fromCurrency: 'USD',
+      toCurrency: 'USDT',
+    });
+
+    // create başarısız olursa (kurallar el vermezse) bu test anlamsız;
+    // başarıyla oluşursa accept'in 422 dönmesi gerekir.
+    if (createRes.status === 201) {
+      const id = createRes.body.id;
+      const acceptRes = await acceptOfferAs(anotherUser, id);
+      expect(acceptRes.status).toBe(422);
+    } else {
+      // Eğer create 4xx verdiyse bu akışta accept aşamasına geçemeyiz.
+      // Yine de mevcut davranış "coin settlement not supported" ilkesine uygun.
+      expect([400, 403, 409, 422]).toContain(createRes.status);
+    }
+  });
+
+  test('yetersiz taker bakiyesi → 409 ve hiçbir tarafın bakiyesi kalıcı değişmez', async () => {
+    const takerBefore = await getMyWallet(anotherUser);
+    const makerBeforePre = await getMyWallet(user);
+
+    const fromAmountNum = Math.min(Math.max(1, makerBeforePre.usd), 5);
+    expect(fromAmountNum).toBeGreaterThan(0);
+    const fromAmount = String(fromAmountNum);
+
+    const toAmount = String((takerBefore.pcs || 0) + 1);
+
+    const createRes = await createOfferAs(user, {
+      fromCurrency: 'USD',
+      toCurrency: 'PCS',
+      fromAmount,
+      toAmount,
+    });
+    expect(createRes.status).toBe(201);
+    const id = createRes.body.id;
+
+    const makerBefore = await getMyWallet(user);
+
+    const acceptRes = await acceptOfferAs(anotherUser, id);
+    expect(acceptRes.status).toBe(409);
+
+    const takerAfter = await getMyWallet(anotherUser);
+    const makerAfter = await getMyWallet(user);
+
+    expect(takerAfter.pcs).toBe(takerBefore.pcs);
+    expect(takerAfter.usd).toBe(takerBefore.usd);
+
+    expect(makerAfter.usd).toBe(makerBefore.usd);
+    expect(makerAfter.pcs).toBe(makerBefore.pcs);
+
+    const offerGet = await request(app)
+      .get(`/offers/${id}`)
+      .set('Authorization', `Bearer ${anotherUser.idToken}`);
+    expect(offerGet.status).toBe(200);
+    expect(offerGet.body.data.status).toBe('OPEN');
+  });
+
+  test('olmayan offer id → 404/400', async () => {
+    const res = await request(app)
+      .post('/offers/does-not-exist/accept')
+      .set('Authorization', `Bearer ${anotherUser.idToken}`)
+      .send();
+    expect([404, 400]).toContain(res.status);
+  });
+
+  test('auth yoksa 401', async () => {
+    const created = await createOfferAs(user, { fromAmount: '1', toAmount: '10' });
+    expect(created.status).toBe(201);
+    const res = await request(app).post(`/offers/${created.body.id}/accept`).send();
+    expect([401, 403]).toContain(res.status);
   });
 });

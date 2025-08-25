@@ -1,9 +1,9 @@
-import { NextFunction, Response } from 'express';
+import { NextFunction, response, Response } from 'express';
 import { AuthRequest } from '../../core/types/request';
 import { ChangeOfferStatusCommand, CreateOfferCommand, OfferEntity } from './offer.types';
 import { ResponseModelBuilder } from '../../core/rest/responseModel';
 import { HttpError } from '../../core/types/error';
-import { createOffer, deleteOffer, getOffer, listOffer } from './offer.service';
+import { acceptOffer, createOffer, deleteOffer, getOffer, listOffer } from './offer.service';
 import { listItemRequestSchema, requestSchema } from '../../core/types/schema';
 
 const builder = new ResponseModelBuilder<OfferEntity>();
@@ -63,3 +63,15 @@ export const listOfferHandler = async (req: AuthRequest, res: Response, next: Ne
     next(error);
   }
 };
+
+export async function acceptOfferHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const { id } = req.params;
+    const userId = req.user?.uid;
+    if (!userId) throw new HttpError(401, 'Unauthorized request');
+    const result = await acceptOffer(id, userId);
+    res.status(201).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
