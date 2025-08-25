@@ -1,4 +1,4 @@
-import { ExchangeOffer, FundingStatus, Prisma } from '@prisma/client';
+import { ExchangeOffer, FundingStatus, Prisma, TradeStatus } from '@prisma/client';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { rulesService } from '../../core/services/rules.service';
@@ -11,7 +11,7 @@ import { toEntity } from './offer.mapper';
 import { createOfferCommandSchema } from './offer.schema';
 import { ChangeOfferStatusCommand, CreateOfferCommand, OfferEntity } from './offer.types';
 import { ListResult, PageResult } from '../../core/rest/result';
-import { debitIngameBalance, isCoin, isIngame } from './offer.utils';
+import { creditIngameBalance, debitIngameBalance, isCoin, isIngame } from './offer.utils';
 
 export const createOffer = async (data: CreateOfferCommand) => {
   try {
@@ -85,16 +85,51 @@ export const createOffer = async (data: CreateOfferCommand) => {
 
 export const deleteOffer = async (command: ChangeOfferStatusCommand) => {
   try {
-    const entity = await getOffer(command.id);
-    const [ok, error] = await rulesService.runRules<OfferEntity>('offer.delete', entity);
-    if (!ok) throw error;
-    const result = await prisma.exchangeOffer.update({
-      where: { id: command.id },
-      data: {
-        ...command,
-      },
+    const result = await prisma.$transaction(async tx => {
+      const offer = await tx.exchangeOffer.findUnique({ where: { id: command.id } });
+      if (!offer) throw new HttpError(404, 'Offer not found');
+
+      const [ok, error] = await rulesService.runRules<OfferEntity>('offer.delete', offer);
+      if (!ok) throw error;
+      if (offer.status !== 'OPEN') throw new HttpError(409, 'Only OPEN offers can be cancelled');
+
+      const activeTrades = await tx.exchangeTrade.count({
+        where: {
+          offerId: offer.id,
+          status: { in: [TradeStatus.PENDING] },
+        },
+      });
+      if (activeTrades > 0) throw new HttpError(409, 'Offer has active trade(s); cannot cancel');
+
+      if (isIngame(offer.fromCurrency)) {
+        await creditIngameBalance(
+          tx,
+          offer.makerId,
+          offer.fromCurrency as 'USD' | 'PCS',
+          offer.fromAmount,
+        );
+        logger.info('offer.cancel.refund_ingame');
+      } else if (isCoin(offer.fromCurrency)) {
+        logger.info('offer.cancel.coin_mock_refund', {
+          offerId: offer.id,
+          currency: offer.fromCurrency,
+          amount: offer.fromAmount.toString(),
+          escrowRef: (offer as any).escrowRef ?? null,
+        });
+      } else {
+        throw new HttpError(422, `Unsupported fromCurrency: ${offer.fromCurrency}`);
+      }
+
+      const updated = await tx.exchangeOffer.update({
+        where: { id: offer.id },
+        data: { ...command },
+      });
+
+      logger.info('offer.cancel.success', { offerId: updated.id, status: updated.status });
+      return updated;
     });
-    logger.info('Offer canceled -> ', result);
+
+    return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Offer');

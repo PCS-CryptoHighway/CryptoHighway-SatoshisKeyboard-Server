@@ -39,29 +39,3 @@ export async function creditIngameBalance(
     throw new HttpError(404, 'Wallet not found for credit');
   }
 }
-
-// Opsiyonel: coin refund’u async tetikle (queue / outbox / webhook).
-export async function requestCoinRefund(
-  tx: Prisma.TransactionClient,
-  params: {
-    offerId: string;
-    makerId: string;
-    currency: 'USDT' | 'PIX';
-    amount: Prisma.Decimal | string | number;
-    escrowRef: string;
-  },
-) {
-  // 1) Outbox pattern (tavsiye): refund olayı sıra/queue’ya yaz.
-  await tx.eventOutbox.create({
-    data: {
-      topic: 'coin.refund.requested',
-      payload: JSON.stringify(params),
-      status: 'PENDING',
-    },
-  });
-  // 2) Offer üzerinde bir bayrak (opsiyonel)
-  await tx.exchangeOffer.update({
-    where: { id: params.offerId },
-    data: { refundRequestedAt: new Date() },
-  });
-}

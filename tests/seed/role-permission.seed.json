@@ -19,7 +19,6 @@
     "roleId": "role-admin",
     "permissionId": "perm-item-query"
   },
-
   {
     "roleId": "role-user",
     "permissionId": "perm-item-read"

@@ -266,7 +266,6 @@ enum TradeStatus {
 model ExchangeOffer {
   id      String @id @default(uuid())
   makerId String
-  maker   User   @relation(fields: [makerId], references: [id], onDelete: Cascade)
 
   fromCurrency Currency
   fromAmount   Decimal
@@ -276,10 +275,10 @@ model ExchangeOffer {
   status       OfferStatus @default(OPEN)
   fundingStatus   FundingStatus @default(FUNDED)
   escrowRef       String?
-  
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
 
+  maker   User   @relation(fields: [makerId], references: [id], onDelete: Cascade)
   trades ExchangeTrade[]
 }
 

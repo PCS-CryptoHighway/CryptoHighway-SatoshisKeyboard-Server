@@ -22,6 +22,7 @@ export function internalError(details?: Record<string, unknown>) {
 }
 
 export function prismaProblems(error: any, entity = 'Entity') {
+  console.log(error);
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     switch (error.code) {
       case 'P2002':
