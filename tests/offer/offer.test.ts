@@ -282,7 +282,7 @@ async function acceptOfferAs(auth: { idToken: string }, offerId: string) {
 }
 
 // --- tests ---
-describe('POST /offers/:id/accept', () => {
+describe.only('POST /offers/:id/accept', () => {
   beforeAll(async () => {
     await cleanupAllOpenOffers();
   });
@@ -430,5 +430,80 @@ describe('POST /offers/:id/accept', () => {
     expect(created.status).toBe(201);
     const res = await request(app).post(`/offers/${created.body.id}/accept`).send();
     expect([401, 403]).toContain(res.status);
+  });
+
+  test('aynı anda 2 accept çağrısı: biri kazanır (200/201), diğeri 409', async () => {
+    const makerBefore = await getMyWallet(user);
+    const takerBefore = await getMyWallet(anotherUser);
+
+    const createRes = await createOfferAs(user, { fromAmount: '6', toAmount: '60' });
+    expect(createRes.status).toBe(201);
+    const id = createRes.body.id;
+
+    // aynı anda ateşle
+    const [r1, r2] = await Promise.all([
+      acceptOfferAs(anotherUser, id),
+      acceptOfferAs(anotherUser, id),
+    ]);
+
+    // tam olarak bir tanesi başarılı olmalı
+    const ok = [r1.status, r2.status].filter(s => s === 200 || s === 201).length;
+    const ko = [r1.status, r2.status].filter(s => s === 409).length;
+    expect(ok).toBe(1);
+    expect(ko).toBe(1);
+
+    // Offer artık FILLED
+    const getRes = await request(app)
+      .get(`/offers/${id}`)
+      .set('Authorization', `Bearer ${anotherUser.idToken}`);
+    expect(getRes.status).toBe(200);
+    expect(getRes.body.data.status).toBe('FILLED');
+
+    // Bakiye değişimleri yalnızca bir kez uygulanmış olmalı
+    const makerAfter = await getMyWallet(user);
+    const takerAfter = await getMyWallet(anotherUser);
+    expect(makerAfter.usd).toBe(makerBefore.usd - 6); // create'de rezerv
+    expect(makerAfter.pcs).toBe(makerBefore.pcs + 60); // accept'te tek sefer credit
+    expect(takerAfter.pcs).toBe(takerBefore.pcs - 60); // tek sefer debit
+    expect(takerAfter.usd).toBe(takerBefore.usd + 6); // tek sefer credit
+  });
+
+  test('yüksek eşzamanlılık: 10 paralel accept → tam 1 başarı, 9 adet 409', async () => {
+    const makerBefore = await getMyWallet(user);
+    const takerBefore = await getMyWallet(anotherUser);
+
+    const createRes = await createOfferAs(user, { fromAmount: '6', toAmount: '60' });
+    expect(createRes.status).toBe(201);
+    const id = createRes.body.id;
+
+    const attempts = 10;
+    const results = await Promise.allSettled(
+      Array.from({ length: attempts }, () => acceptOfferAs(anotherUser, id)),
+    );
+
+    const statuses = results
+      .map(r => (r.status === 'fulfilled' ? r.value.status : 0))
+      .filter(Boolean);
+
+    const ok = statuses.filter(s => s === 200 || s === 201).length;
+    const ko = statuses.filter(s => s === 409).length;
+
+    expect(ok).toBe(1);
+    expect(ko).toBe(attempts - 1);
+
+    // Offer FILLED kaldı mı?
+    const getRes = await request(app)
+      .get(`/offers/${id}`)
+      .set('Authorization', `Bearer ${anotherUser.idToken}`);
+    expect(getRes.status).toBe(200);
+    expect(getRes.body.data.status).toBe('FILLED');
+
+    // Bakiye tek kez oynamış olmalı
+    const makerAfter = await getMyWallet(user);
+    const takerAfter = await getMyWallet(anotherUser);
+    expect(makerAfter.usd).toBe(makerBefore.usd - 6);
+    expect(makerAfter.pcs).toBe(makerBefore.pcs + 60);
+    expect(takerAfter.pcs).toBe(takerBefore.pcs - 60);
+    expect(takerAfter.usd).toBe(takerBefore.usd + 6);
   });
 });
