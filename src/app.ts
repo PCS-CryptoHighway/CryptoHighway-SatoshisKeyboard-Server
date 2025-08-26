@@ -12,7 +12,6 @@ import permissionRouter from './features/permission/permission.routes';
 import categoryRouter from './features/category/category.routes';
 import gameRouter from './features/game/game.routes';
 import itemRouter from './features/item/item.routes';
-import walletRouter from './features/wallet/wallet.routes';
 import configurationRouter from './features/configuration/configuration.route';
 import caravanRouter from './features/caravan/caravan.route';
 import offerRouter from './features/offer/offer.route';
@@ -25,7 +24,7 @@ app.use(express.json());
 
 setupSwagger(app);
 
-app.use(rateLimit({ windowMs: 1 * 60 * 1000, max: 100 }));
+app.use(rateLimit({ windowMs: 1 * 60 * 1000, max: process.env.NODE_ENV === 'test' ? 10000 : 300 }));
 
 app.use('/health', healthRouter);
 app.use('/auth', authRouter);
@@ -37,7 +36,6 @@ app.use('/permissions', permissionRouter);
 app.use('/categories', categoryRouter);
 app.use('/games', gameRouter);
 app.use('/items', itemRouter);
-app.use('/wallets', walletRouter);
 app.use('/configurations', configurationRouter);
 app.use('/caravan', caravanRouter);
 app.use('/offers', offerRouter);

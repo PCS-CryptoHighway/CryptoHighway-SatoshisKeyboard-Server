@@ -282,7 +282,7 @@ async function acceptOfferAs(auth: { idToken: string }, offerId: string) {
 }
 
 // --- tests ---
-describe.only('POST /offers/:id/accept', () => {
+describe('POST /offers/:id/accept', () => {
   beforeAll(async () => {
     await cleanupAllOpenOffers();
   });
