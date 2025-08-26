@@ -12,6 +12,7 @@ import {
   updateRotationRequestSchema,
 } from './caravan.rotation.schema';
 
+/** Rotation oluşturma istek tipi. */
 export type CreateRotationRequest = z.infer<typeof createRotationRequestSchema>;
 export type CreateRotationCommand = z.infer<typeof createRotationCommandSchema>;
 
@@ -27,6 +28,10 @@ export type AddRotationItemsCommand = z.infer<typeof addRotationItemsCommandSche
 export type DeleteRotationItemsRequest = z.infer<typeof deleteRotationItemsRequestSchema>;
 export type DeleteRotationItemsCommand = z.infer<typeof deleteRotationItemsCommandSchema>;
 
+/**
+ * Kurallarda kullanılan domain entity.
+ * Tarihler Date tipindedir, komutlardan dönüştürülür.
+ */
 export interface RotationEntity {
   id?: string;
   startsAt: Date;
@@ -34,6 +39,9 @@ export interface RotationEntity {
   type: 'WEEKLY' | 'DAILY';
 }
 
+/**
+ * Rotation item'larının API modeli. Join'lerden gelen alanları içerir.
+ */
 export interface CaravanRotationItemModel {
   id: string;
   itemId: string;

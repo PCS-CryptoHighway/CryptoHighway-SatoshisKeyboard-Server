@@ -13,6 +13,7 @@ import { ChangeOfferStatusCommand, CreateOfferCommand, OfferEntity } from './off
 import { ListResult, PageResult } from '../../core/rest/result';
 import { creditIngameBalance, debitIngameBalance, isCoin, isIngame } from './offer.utils';
 
+/** Teklif oluşturma use-case'i. İş kuralları ve fonlama mantığı içerir. */
 export const createOffer = async (data: CreateOfferCommand) => {
   try {
     const parsed = validate(createOfferCommandSchema, data);
@@ -83,6 +84,7 @@ export const createOffer = async (data: CreateOfferCommand) => {
   }
 };
 
+/** Teklifi CANCELLED durumuna çeker, gerekli iade işlemlerini yapar. */
 export const deleteOffer = async (command: ChangeOfferStatusCommand) => {
   try {
     const result = await prisma.$transaction(async tx => {
@@ -136,6 +138,7 @@ export const deleteOffer = async (command: ChangeOfferStatusCommand) => {
   }
 };
 
+/** Tekil teklif sorgusu. */
 export const getOffer = async (id: string) => {
   try {
     const result = await prisma.exchangeOffer.findUnique({
@@ -149,6 +152,7 @@ export const getOffer = async (id: string) => {
   }
 };
 
+/** Teklif listeleme. */
 export const listOffer = async (req: ListItemRequest) => {
   const { search, query, page, size, sort } = req.query;
   try {
@@ -195,6 +199,7 @@ export const listOffer = async (req: ListItemRequest) => {
   }
 };
 
+/** Teklifi kabul eder ve ticareti tamamlar. */
 export const acceptOffer = async (offerId: string, takerId: string) => {
   try {
     const result = await prisma.$transaction(async tx => {

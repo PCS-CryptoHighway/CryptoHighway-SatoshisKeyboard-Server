@@ -10,6 +10,7 @@ import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListResult, PageResult } from '../../core/rest/result';
 import { Game } from '@prisma/client';
 
+/** Oyun oluşturma use-case'i. */
 export const createGame = async (data: CreateGameCommand) => {
   try {
     validate(createGameCommandSchema, data);
@@ -23,6 +24,7 @@ export const createGame = async (data: CreateGameCommand) => {
   }
 };
 
+/** Oyun güncelleme use-case'i. */
 export const updateGame = async (data: UpdateGameCommand) => {
   try {
     validate(updateGameCommandSchema, data);
@@ -37,6 +39,7 @@ export const updateGame = async (data: UpdateGameCommand) => {
   }
 };
 
+/** Oyun silme use-case'i. */
 export const deleteGame = async (id: string) => {
   try {
     const result = await prisma.game.delete({
@@ -49,6 +52,7 @@ export const deleteGame = async (id: string) => {
   }
 };
 
+/** Tekil oyun sorgusu. */
 export const getGame = async (id: string) => {
   try {
     const result = await prisma.game.findUnique({
@@ -62,6 +66,10 @@ export const getGame = async (id: string) => {
   }
 };
 
+/**
+ * Oyun listeleme.
+ * - `page` ve `size` sağlanırsa sayfalı sonuç döner, aksi halde basit liste.
+ */
 export const listGame = async (req: ListItemRequest) => {
   const { search, query, page, size, sort } = req.query;
   try {
@@ -109,6 +117,7 @@ export const listGame = async (req: ListItemRequest) => {
   }
 };
 
+/** Oyuna bağlı item'lar. */
 export const getGameItems = async (id: string) => {
   try {
     const items = await prisma.item.findMany({

@@ -11,6 +11,7 @@ import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListResult, PageResult } from '../../core/rest/result';
 import { Item } from '@prisma/client';
 
+/** Kimliği doğrulanmış kullanıcıyı oluşturur. */
 export async function createAuthUser(data: CreateUserCommand) {
   try {
     validate(createUserCommandSchema, data);
@@ -26,6 +27,7 @@ export async function createAuthUser(data: CreateUserCommand) {
   }
 }
 
+/** Kimliği doğrulanmış kullanıcıyı getirir ve lastLoginAt alanını günceller. */
 export async function getAuthUser(id: string) {
   try {
     const lastLoginAt = new Date();
@@ -43,6 +45,7 @@ export async function getAuthUser(id: string) {
   }
 }
 
+/** Kimliği doğrulanmış kullanıcıyı günceller. */
 export async function updateAuthUser(data: UpdateUserCommand) {
   const { id, ...updateFields } = data;
   try {
@@ -59,6 +62,7 @@ export async function updateAuthUser(data: UpdateUserCommand) {
   }
 }
 
+/** Kimliği doğrulanmış kullanıcıyı siler. */
 export async function deleteAuthUser(id: string) {
   try {
     await prisma.user.delete({ where: { id: id } });
@@ -69,6 +73,7 @@ export async function deleteAuthUser(id: string) {
   }
 }
 
+/** Kullanıcının item'larını listeler (paged/list). */
 export async function getUserItems(
   req: ListItemRequest,
   userId: string,
@@ -128,6 +133,7 @@ export async function getUserItems(
   }
 }
 
+/** Kullanıcının cüzdanını getirir. */
 export async function getUserWallet(id: string) {
   try {
     const wallet = await prisma.wallet.findUnique({

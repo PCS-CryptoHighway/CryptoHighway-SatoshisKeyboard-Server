@@ -2,6 +2,7 @@ import { Currency, OfferStatus } from '@prisma/client';
 import { z } from 'zod';
 import { idParamSchema } from '../../core/types/schema';
 
+/** Teklif oluşturma isteği/komutu şemaları. */
 export const createOfferRequestSchema = z.object({
   body: z.object({
     fromCurrency: z.nativeEnum(Currency),

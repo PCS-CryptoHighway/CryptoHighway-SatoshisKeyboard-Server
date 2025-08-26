@@ -10,6 +10,7 @@ import { AuthRequest } from '../../core/types/request';
 
 const builder = new ResponseModelBuilder<Item, ItemIncludeMap>(itemIncludeFetchers);
 
+/** Item oluşturur. */
 export const createItemHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const body = req.body;
 
@@ -23,6 +24,7 @@ export const createItemHandler = async (req: AuthRequest, res: Response, next: N
   }
 };
 
+/** Item günceller. */
 export const updateItemHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const { id } = req.params;
   const body = req.body;
@@ -37,6 +39,7 @@ export const updateItemHandler = async (req: AuthRequest, res: Response, next: N
   }
 };
 
+/** Item siler. */
 export const deleteItemHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const { id } = req.params;
 
@@ -48,6 +51,7 @@ export const deleteItemHandler = async (req: AuthRequest, res: Response, next: N
   }
 };
 
+/** Tekil item getirir. Includes destekler. */
 export const getItemHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const { id } = req.params;
 
@@ -62,6 +66,7 @@ export const getItemHandler = async (req: AuthRequest, res: Response, next: Next
   }
 };
 
+/** Item listesini sayfalı veya basit liste olarak döner. */
 export const listItemHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const query = listItemRequestSchema.parse({ query: req.query });
   try {

@@ -8,6 +8,7 @@ import { listItemRequestSchema, requestSchema } from '../../core/types/schema';
 
 const builder = new ResponseModelBuilder<OfferEntity>();
 
+/** Teklif oluşturur. */
 export async function createOfferHandler(req: AuthRequest, res: Response, next: NextFunction) {
   const { fromAmount, fromCurrency, toAmount, toCurrency } = req.body;
   const makerId = req.user?.uid;
@@ -27,6 +28,7 @@ export async function createOfferHandler(req: AuthRequest, res: Response, next: 
   }
 }
 
+/** Teklifi CANCELLED durumuna çeker. */
 export async function deleteOfferHandler(req: AuthRequest, res: Response, next: NextFunction) {
   const { id } = req.params;
   const command: ChangeOfferStatusCommand = {
@@ -41,6 +43,7 @@ export async function deleteOfferHandler(req: AuthRequest, res: Response, next: 
   }
 }
 
+/** Tekil teklif getirir. Includes destekler. */
 export async function getOfferHandler(req: AuthRequest, res: Response, next: NextFunction) {
   const { id } = req.params;
   const query = requestSchema.parse({ query: req.query });
@@ -53,6 +56,7 @@ export async function getOfferHandler(req: AuthRequest, res: Response, next: Nex
   }
 }
 
+/** Teklif listesini döner (paged/list). */
 export const listOfferHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const query = listItemRequestSchema.parse({ query: req.query });
@@ -64,6 +68,7 @@ export const listOfferHandler = async (req: AuthRequest, res: Response, next: Ne
   }
 };
 
+/** Teklifi kabul eder ve trade oluşturur. */
 export async function acceptOfferHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const { id } = req.params;

@@ -17,6 +17,7 @@ import { gameIncludeFetchers, GameIncludeMap } from './game.fetchers';
 
 const builder = new ResponseModelBuilder<Game, GameIncludeMap>(gameIncludeFetchers);
 
+/** Oyun oluşturur. */
 export const createGameHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const body = req.body;
   const command: CreateGameCommand = { ...body };
@@ -28,6 +29,7 @@ export const createGameHandler = async (req: AuthRequest, res: Response, next: N
   }
 };
 
+/** Oyun günceller. */
 export const updateGameHander = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const { id } = req.params;
   const body = req.body;
@@ -40,6 +42,7 @@ export const updateGameHander = async (req: AuthRequest, res: Response, next: Ne
   }
 };
 
+/** Oyun siler. */
 export const deleteGameHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const { id } = req.params;
   try {
@@ -50,6 +53,7 @@ export const deleteGameHandler = async (req: AuthRequest, res: Response, next: N
   }
 };
 
+/** Tekil oyun getirir. Includes destekler. */
 export const getGameHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const { id } = req.params;
   const query = requestSchema.parse({ query: req.query });
@@ -63,6 +67,7 @@ export const getGameHandler = async (req: AuthRequest, res: Response, next: Next
   }
 };
 
+/** Oyun listesini sayfalı veya basit liste olarak döner. */
 export const listGameHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const query = listItemRequestSchema.parse({ query: req.query });
   try {
@@ -74,6 +79,7 @@ export const listGameHandler = async (req: AuthRequest, res: Response, next: Nex
   }
 };
 
+/** Oyuna bağlı item'ları döner. */
 export const getGameItemsHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const { id } = req.params;
 

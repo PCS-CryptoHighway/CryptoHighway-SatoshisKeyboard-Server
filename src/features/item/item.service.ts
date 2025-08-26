@@ -10,6 +10,7 @@ import { ListItemRequest } from '../../core/types/schema';
 import { Item } from '@prisma/client';
 import { ListResult, PageResult, Result } from '../../core/rest/result';
 
+/** Item oluşturma use-case'i. */
 export const createItem = async (data: CreateItemCommand) => {
   try {
     validate(createItemCommandSchema, data);
@@ -23,6 +24,7 @@ export const createItem = async (data: CreateItemCommand) => {
   }
 };
 
+/** Item güncelleme use-case'i. */
 export const updateItem = async (data: UpdateItemCommand) => {
   try {
     validate(updateItemCommandSchema, data);
@@ -37,6 +39,7 @@ export const updateItem = async (data: UpdateItemCommand) => {
   }
 };
 
+/** Item silme use-case'i. */
 export const deleteItem = async (id: string) => {
   try {
     const result = await prisma.item.delete({ where: { id } });
@@ -47,6 +50,7 @@ export const deleteItem = async (id: string) => {
   }
 };
 
+/** Tekil item sorgusu. */
 export const getItem = async (id: string) => {
   try {
     const result = await prisma.item.findUnique({
@@ -60,6 +64,10 @@ export const getItem = async (id: string) => {
   }
 };
 
+/**
+ * Item listeleme.
+ * - `page` ve `size` sağlanırsa sayfalı sonuç döner, aksi halde basit liste.
+ */
 export const listItem = async (
   req: ListItemRequest,
 ): Promise<PageResult<Item> | ListResult<Item>> => {

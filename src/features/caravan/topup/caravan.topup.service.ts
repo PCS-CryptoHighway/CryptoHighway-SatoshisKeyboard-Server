@@ -8,6 +8,7 @@ import { buildOrderBy, buildWhere } from '../../../utils/filterParser';
 import { ListResult, PageResult } from '../../../core/rest/result';
 import { TopUp } from '@prisma/client';
 
+/** TopUp oluşturma use-case'i. */
 export const createTopUp = async (data: CreateTopUpCommand) => {
   try {
     createTopUpCommandSchema.parse(data);
@@ -19,6 +20,7 @@ export const createTopUp = async (data: CreateTopUpCommand) => {
   }
 };
 
+/** TopUp güncelleme use-case'i. */
 export const updateTopUp = async (data: UpdateTopUpCommand) => {
   try {
     updateTopUpCommandSchema.parse(data);
@@ -34,6 +36,7 @@ export const updateTopUp = async (data: UpdateTopUpCommand) => {
   }
 };
 
+/** TopUp silme use-case'i. */
 export const deleteTopUp = async (id: string) => {
   try {
     await prisma.topUp.delete({ where: { id } });
@@ -43,6 +46,7 @@ export const deleteTopUp = async (id: string) => {
   }
 };
 
+/** Tekil TopUp sorgusu. */
 export const getTopUp = async (id: string) => {
   try {
     const topUp = await prisma.topUp.findUnique({ where: { id } });
@@ -54,6 +58,7 @@ export const getTopUp = async (id: string) => {
   }
 };
 
+/** TopUp listeleme. */
 export const listTopUp = async (req: ListItemRequest) => {
   const { search, query, page = 1, size = 20, sort } = req.query;
   const where = buildWhere({

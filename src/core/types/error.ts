@@ -1,3 +1,7 @@
+/**
+ * HTTP uyumlu hata tipi.
+ * Status kodu ve isteğe bağlı detay nesnesi taşır.
+ */
 export class HttpError extends Error {
   public statusCode: number;
   public details?: Record<string, unknown>;

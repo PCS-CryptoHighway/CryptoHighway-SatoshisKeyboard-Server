@@ -20,6 +20,7 @@ import logger from '../../core/config/logger';
 import { ListResult, PageResult } from '../../core/rest/result';
 import { Role } from '@prisma/client';
 
+/** Rol oluşturma use-case'i. */
 export const createRole = async (data: CreateRoleCommand) => {
   try {
     validate(createRoleCommandSchema, data);
@@ -33,6 +34,7 @@ export const createRole = async (data: CreateRoleCommand) => {
   }
 };
 
+/** Rol güncelleme use-case'i. */
 export const updateRole = async (data: UpdateRoleCommand) => {
   try {
     validate(updateRoleCommandSchema, data);
@@ -47,6 +49,7 @@ export const updateRole = async (data: UpdateRoleCommand) => {
   }
 };
 
+/** Rol silme use-case'i. */
 export const deleteRole = async (id: string) => {
   try {
     const result = await prisma.role.delete({
@@ -59,6 +62,7 @@ export const deleteRole = async (id: string) => {
   }
 };
 
+/** Tekil rol sorgusu. */
 export const getRole = async (id: string) => {
   try {
     const result = await prisma.role.findUnique({
@@ -72,6 +76,7 @@ export const getRole = async (id: string) => {
   }
 };
 
+/** Rol listeleme. */
 export const listRole = async (req: ListItemRequest) => {
   const { search, query, page, size, sort } = req.query;
   try {
@@ -118,6 +123,7 @@ export const listRole = async (req: ListItemRequest) => {
   }
 };
 
+/** Role permission ekleme. */
 export const addRolePermissions = async (data: AddRolePermissionsCommand) => {
   try {
     validate(addRolePermissionsCommandSchema, data);
@@ -136,6 +142,7 @@ export const addRolePermissions = async (data: AddRolePermissionsCommand) => {
   }
 };
 
+/** Role permission silme. */
 export const deleteRolePermissions = async (data: DeleteRolePermissionsCommand) => {
   try {
     validate(deleteRolePermissionsCommandSchema, data);

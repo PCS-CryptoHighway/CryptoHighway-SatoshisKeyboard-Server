@@ -18,6 +18,7 @@ import { listItemRequestSchema } from '../../core/types/schema';
 
 const itemBuilder = new ResponseModelBuilder<Item>();
 
+/** Kimliği doğrulanmış kullanıcıyı oluşturur. */
 export async function createAuthUserHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const command = toCreateCommand(req);
@@ -28,6 +29,7 @@ export async function createAuthUserHandler(req: AuthRequest, res: Response, nex
   }
 }
 
+/** İstekten CreateUserCommand üretir. */
 function toCreateCommand(req: AuthRequest): CreateUserCommand {
   const user = req.user;
   if (!user) throw new HttpError(401, 'Unauthorized');
@@ -51,6 +53,7 @@ function toCreateCommand(req: AuthRequest): CreateUserCommand {
   return command;
 }
 
+/** Kimliği doğrulanmış kullanıcıyı günceller. */
 export async function updateAuthUserHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const command = toUpdateCommand(req);
@@ -61,6 +64,7 @@ export async function updateAuthUserHandler(req: AuthRequest, res: Response, nex
   }
 }
 
+/** İstekten UpdateUserCommand üretir. */
 function toUpdateCommand(req: AuthRequest): UpdateUserCommand {
   const user = req.user;
   if (!user) throw new HttpError(401, 'Unauthorized');
@@ -74,6 +78,7 @@ function toUpdateCommand(req: AuthRequest): UpdateUserCommand {
   return command;
 }
 
+/** Kimliği doğrulanmış kullanıcıyı siler. */
 export async function deleteAuthUserHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const userId = req.user?.uid;
@@ -87,6 +92,7 @@ export async function deleteAuthUserHandler(req: AuthRequest, res: Response, nex
   }
 }
 
+/** Kimliği doğrulanmış kullanıcıyı getirir. */
 export async function getAuthUserHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const userId = req.user?.uid;
@@ -100,6 +106,7 @@ export async function getAuthUserHandler(req: AuthRequest, res: Response, next: 
   }
 }
 
+/** Kullanıcının item'larını listeler (paged/list). */
 export async function getUserItemsHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const userId = req.user?.uid;
@@ -115,6 +122,7 @@ export async function getUserItemsHandler(req: AuthRequest, res: Response, next:
   }
 }
 
+/** Kullanıcının cüzdanını getirir. */
 export async function getUserWalletHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const userId = req.user?.uid;
@@ -128,6 +136,7 @@ export async function getUserWalletHandler(req: AuthRequest, res: Response, next
   }
 }
 
+/** Kullanıcı için cüzdan oluşturur. */
 export async function createUserWalletHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const userId = req.user?.uid;
@@ -149,6 +158,7 @@ export async function createUserWalletHandler(req: AuthRequest, res: Response, n
   }
 }
 
+/** Kullanıcının cüzdanını günceller. */
 export async function updateUserWalletHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const userId = req.user?.uid;

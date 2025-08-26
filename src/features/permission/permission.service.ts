@@ -8,6 +8,7 @@ import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListResult, PageResult } from '../../core/rest/result';
 import { Permission } from '@prisma/client';
 
+/** Permission oluşturma use-case'i. */
 export const createPermission = async (data: CreatePermissionCommand) => {
   try {
     createPermissionCommandSchema.parse(data);
@@ -19,6 +20,7 @@ export const createPermission = async (data: CreatePermissionCommand) => {
   }
 };
 
+/** Permission güncelleme use-case'i. */
 export const updatePermission = async (data: UpdatePermissionCommand) => {
   try {
     updatePermissionCommandSchema.parse(data);
@@ -34,6 +36,7 @@ export const updatePermission = async (data: UpdatePermissionCommand) => {
   }
 };
 
+/** Permission silme use-case'i. */
 export const deletePermission = async (id: string) => {
   try {
     await prisma.permission.delete({ where: { id } });
@@ -43,6 +46,7 @@ export const deletePermission = async (id: string) => {
   }
 };
 
+/** Tekil permission sorgusu. */
 export const getPermission = async (id: string) => {
   try {
     const permission = await prisma.permission.findUnique({ where: { id } });
@@ -54,6 +58,7 @@ export const getPermission = async (id: string) => {
   }
 };
 
+/** Permission listeleme. */
 export const listPermission = async (req: ListItemRequest) => {
   const { search, query, page, size, sort } = req.query;
   const where = buildWhere({

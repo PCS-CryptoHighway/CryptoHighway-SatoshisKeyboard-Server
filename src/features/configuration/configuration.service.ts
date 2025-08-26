@@ -15,6 +15,7 @@ import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListResult, PageResult } from '../../core/rest/result';
 import { Configuration } from '@prisma/client';
 
+/** Konfigürasyon oluşturma use-case'i. */
 export const createConfiguration = async (data: CreateConfigurationCommand) => {
   try {
     const parsed = validate(createConfigurationCommandSchema, data);
@@ -31,6 +32,7 @@ export const createConfiguration = async (data: CreateConfigurationCommand) => {
   }
 };
 
+/** Konfigürasyon güncelleme use-case'i. */
 export const updateConfiguration = async (data: UpdateConfigurationCommand) => {
   try {
     const parsed = validate(updateConfigurationCommandSchema, data);
@@ -45,6 +47,7 @@ export const updateConfiguration = async (data: UpdateConfigurationCommand) => {
   }
 };
 
+/** Konfigürasyon silme use-case'i. */
 export const deleteConfiguration = async (id: string) => {
   try {
     const result = await prisma.configuration.delete({
@@ -57,6 +60,7 @@ export const deleteConfiguration = async (id: string) => {
   }
 };
 
+/** Tekil konfigürasyon sorgusu. */
 export const getConfiguration = async (id: string) => {
   try {
     const result = await prisma.configuration.findUnique({
@@ -70,6 +74,10 @@ export const getConfiguration = async (id: string) => {
   }
 };
 
+/**
+ * Konfigürasyon listeleme.
+ * - `page` ve `size` sağlanırsa sayfalı sonuç döner, aksi halde basit liste.
+ */
 export const listConfiguration = async (req: ListItemRequest) => {
   const { search, query, page = 1, size = 10, sort } = req.query;
   try {
@@ -116,6 +124,7 @@ export const listConfiguration = async (req: ListItemRequest) => {
   }
 };
 
+/** Anahtara göre konfigürasyon değeri. */
 export async function getConfigurationByKey(key: string) {
   try {
     const row = await prisma.configuration.findUnique({ where: { key } });

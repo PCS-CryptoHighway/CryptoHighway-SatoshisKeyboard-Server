@@ -18,6 +18,14 @@ import { listItemRequestSchema } from '../../../core/types/schema';
 
 const router = Router();
 
+/**
+ * Caravan TopUp Routes
+ * POST   /      -> TopUp oluştur
+ * PUT    /:id   -> TopUp güncelle
+ * DELETE /:id   -> TopUp sil
+ * GET    /:id   -> TopUp getir
+ * GET    /      -> TopUp listele
+ */
 router.post(
   '/',
   requirePermission('topup/CREATE', ['ADMIN']),

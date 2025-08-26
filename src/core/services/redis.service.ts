@@ -1,6 +1,9 @@
 import logger from '../config/logger';
 import redisClient from '../config/redis';
 
+/**
+ * JSON veri için basit Redis önbellek servisi.
+ */
 export async function setCache<T>(key: string, value: T, ttlSeconds = 60): Promise<void> {
   const serialized = JSON.stringify(value);
   await redisClient.setEx(key, ttlSeconds, serialized);

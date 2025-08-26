@@ -12,6 +12,7 @@ import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { Wallet } from '@prisma/client';
 import { ListResult, PageResult } from '../../core/rest/result';
 
+/** Cüzdan oluşturma use-case'i. */
 export const createWallet = async (data: CreateWalletCommand) => {
   try {
     validate(createWalletCommandSchema, data);
@@ -74,6 +75,7 @@ export const updateWallet = async (data: UpdateWalletCommand) => {
   }
 };
 
+/** Cüzdan silme use-case'i. */
 export const deleteWallet = async (id: string) => {
   try {
     const result = await prisma.wallet.delete({ where: { id } });
@@ -84,6 +86,7 @@ export const deleteWallet = async (id: string) => {
   }
 };
 
+/** Tekil cüzdan sorgusu. */
 export const getWallet = async (id: string) => {
   try {
     const result = await prisma.wallet.findUnique({
@@ -110,6 +113,7 @@ export const getWalletByUserId = async (userId: string) => {
   }
 };
 
+/** Cüzdan listeleme. */
 export const listWallet = async (req: ListItemRequest) => {
   const { search, query, page, size, sort } = req.query;
   try {

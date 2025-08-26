@@ -25,6 +25,7 @@ import { ListResult, PageResult } from '../../../core/rest/result';
 import { CaravanRotation } from '@prisma/client';
 import { toCaravanRotationItemModelList } from './caravan.rotation.mapper';
 
+/** Rotation oluşturma use-case'i. Çakışma kuralları uygulanır. */
 export const createRotation = async (data: CreateRotationCommand) => {
   try {
     const parsed = validate(createRotationCommandSchema, data);
@@ -42,6 +43,7 @@ export const createRotation = async (data: CreateRotationCommand) => {
   }
 };
 
+/** Rotation güncelleme use-case'i. */
 export const updateRotation = async (data: UpdateRotationCommand) => {
   try {
     const parsed = validate(updateRotationCommandSchema, data);
@@ -65,6 +67,7 @@ export const updateRotation = async (data: UpdateRotationCommand) => {
   }
 };
 
+/** Rotation silme use-case'i. */
 export const deleteRotation = async (id: string) => {
   try {
     const result = await prisma.caravanRotation.delete({
@@ -77,6 +80,7 @@ export const deleteRotation = async (id: string) => {
   }
 };
 
+/** Tekil rotation sorgusu. */
 export const getRotation = async (id: string) => {
   try {
     const result = await prisma.caravanRotation.findUnique({
@@ -90,6 +94,7 @@ export const getRotation = async (id: string) => {
   }
 };
 
+/** Rotation listeleme. */
 export const listRotation = async (req: ListItemRequest) => {
   const { search, query, page, size, sort } = req.query;
   try {
@@ -136,6 +141,7 @@ export const listRotation = async (req: ListItemRequest) => {
   }
 };
 
+/** Rotation'a item ekleme. */
 export const addRotationItems = async (data: AddRotationItemsCommand) => {
   try {
     const parsed = validate(addRotationItemsCommandSchema, data);
@@ -153,6 +159,7 @@ export const addRotationItems = async (data: AddRotationItemsCommand) => {
   }
 };
 
+/** Rotation'dan item silme. */
 export const deleteRotationItems = async (data: DeleteRotationItemsCommand) => {
   try {
     const parsed = validate(deleteRotationItemsCommandSchema, data);
@@ -180,6 +187,7 @@ export const deleteRotationItems = async (data: DeleteRotationItemsCommand) => {
   }
 };
 
+/** Aktif rotation'ı getirir ve item'larını modeller. */
 export const getCurrentRotation = async (req: ListItemRequest) => {
   const now = new Date();
   try {
@@ -202,6 +210,7 @@ export const getCurrentRotation = async (req: ListItemRequest) => {
   }
 };
 
+/** Rotation için item listeleme (paged/list) ve modele dönüştürme. */
 export const getRotationItems = async (
   req: ListItemRequest,
   rotationId: string,

@@ -1,5 +1,13 @@
 const API_KEY = process.env.FIREBASE_API_KEY;
 
+/**
+ * Firebase Identity Toolkit ile test kullanıcısını e-posta/şifre ile giriş yaptırır.
+ *
+ * @param email Kullanıcı e-postası
+ * @param password Kullanıcı şifresi
+ * @returns Promise<{ idToken: string; localId: string }>
+ * @throws Error HTTP hata durumlarında ayrıntılı mesaj ile hata fırlatır
+ */
 export async function signInTestUser(email: string, password: string) {
   const url = `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${API_KEY}`;
   const res = await fetch(url, {
@@ -21,6 +29,15 @@ export async function signInTestUser(email: string, password: string) {
   };
 }
 
+/**
+ * Firebase Identity Toolkit ile test kullanıcısı oluşturur.
+ * Zaten mevcutsa sessizce döner.
+ *
+ * @param email E-posta
+ * @param password Şifre
+ * @returns Promise<void>
+ * @throws Error HTTP hata durumlarında ayrıntılı mesaj ile hata fırlatır
+ */
 export async function createTestUser(email: string, password: string) {
   const url = `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${API_KEY}`;
   const res = await fetch(url, {

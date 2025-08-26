@@ -7,6 +7,11 @@ import prisma from '../config/db';
 import { Permission } from '../../features/role/role.types';
 import { SecurityContext, setSecureContext } from '../config/context';
 
+/**
+ * Verilen kullanıcı için roller ve izinlerden oluşan `SecurityContext` üretir.
+ *
+ * @param userId Firebase UID
+ */
 async function getSecurityContext(userId: string) {
   const userRoles = await prisma.userRole.findMany({
     where: { userId },
@@ -35,6 +40,10 @@ async function getSecurityContext(userId: string) {
   return ctx;
 }
 
+/**
+ * Firebase ID token doğrulaması yapan kimlik doğrulama middleware'i.
+ * Doğrulama başarılıysa `SecurityContext` kurar ve istek yaşam döngüsüne bağlar.
+ */
 export async function authenticator(req: AuthRequest, _res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
 

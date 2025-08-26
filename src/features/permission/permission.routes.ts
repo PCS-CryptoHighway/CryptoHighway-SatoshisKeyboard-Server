@@ -18,6 +18,14 @@ import { listItemRequestSchema } from '../../core/types/schema';
 const router = Router();
 
 /**
+ * Permission Routes
+ * POST   /      -> Permission oluştur
+ * PUT    /:id   -> Permission güncelle
+ * DELETE /:id   -> Permission sil
+ * GET    /:id   -> Permission getir
+ * GET    /      -> Permission listele
+ */
+/**
  * @openapi
  * /permissions:
  *   post:

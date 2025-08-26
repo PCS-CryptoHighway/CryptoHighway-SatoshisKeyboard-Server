@@ -10,6 +10,7 @@ import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListResult, PageResult } from '../../core/rest/result';
 import { Category } from '@prisma/client';
 
+/** Kategori oluşturma use-case'i. */
 export const createCategory = async (data: CreateCategoryCommand) => {
   try {
     validate(createCategoryCommandSchema, data);
@@ -23,6 +24,7 @@ export const createCategory = async (data: CreateCategoryCommand) => {
   }
 };
 
+/** Kategori güncelleme use-case'i. */
 export const updateCategory = async (data: UpdateCategoryCommand) => {
   try {
     validate(updateCategoryCommandSchema, data);
@@ -37,6 +39,7 @@ export const updateCategory = async (data: UpdateCategoryCommand) => {
   }
 };
 
+/** Kategori silme use-case'i. */
 export const deleteCategory = async (id: string) => {
   try {
     const result = await prisma.category.delete({
@@ -50,6 +53,7 @@ export const deleteCategory = async (id: string) => {
   }
 };
 
+/** Tekil kategori sorgusu. */
 export const getCategory = async (id: string) => {
   try {
     const result = await prisma.category.findUnique({
@@ -63,6 +67,10 @@ export const getCategory = async (id: string) => {
   }
 };
 
+/**
+ * Kategori listeleme.
+ * - `page` ve `size` sağlanırsa sayfalı sonuç döner, aksi halde basit liste.
+ */
 export const listCategory = async (req: ListItemRequest) => {
   const { search, query, page, size, sort } = req.query;
   try {
@@ -110,6 +118,7 @@ export const listCategory = async (req: ListItemRequest) => {
   }
 };
 
+/** Kategoriye bağlı item'lar. */
 export const getCategoryItems = async (id: string) => {
   try {
     const items = await prisma.item.findMany({

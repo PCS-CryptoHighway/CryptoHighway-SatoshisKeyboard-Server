@@ -6,6 +6,7 @@ import {
   UpdateRotationCommand,
 } from './caravan.rotation.types';
 
+/** CreateRotationCommand -> RotationEntity dönüşümü. */
 export const toEntity = (command: CreateRotationCommand): RotationEntity => {
   return {
     startsAt: new Date(command.startsAt),
@@ -14,6 +15,7 @@ export const toEntity = (command: CreateRotationCommand): RotationEntity => {
   };
 };
 
+/** UpdateRotationCommand + mevcut entity -> güncellenmiş RotationEntity. */
 export const toUpdate = (
   command: UpdateRotationCommand,
   entity: RotationEntity,
@@ -33,6 +35,7 @@ export type RotationItemWithJoins = Prisma.CaravanRotationItemGetPayload<
   typeof rotationItemWithJoins
 >;
 
+/** Join'li satırı dışa açık API modeline dönüştürür. */
 export const toCaravanRotationItemModel = (r: RotationItemWithJoins): CaravanRotationItemModel => ({
   id: r.id,
   itemId: r.itemId,

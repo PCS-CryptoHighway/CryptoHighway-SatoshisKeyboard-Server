@@ -2,6 +2,10 @@ import { Request, Response, NextFunction } from 'express';
 import logger from '../config/logger';
 import { HttpError } from '../types/error';
 
+/**
+ * Global hata yakalama middleware'i.
+ * `HttpError` değilse 500 seviyesine yükseltir ve tutarlı JSON çıktısı döner.
+ */
 export default function errorMiddleware(
   err: HttpError | Error,
   req: Request,

@@ -14,6 +14,7 @@ import {
 
 const builder = new ResponseModelBuilder<Configuration>();
 
+/** Konfigürasyon oluşturur. */
 export const createConfigurationHandler = async (
   req: AuthRequest,
   res: Response,
@@ -29,6 +30,7 @@ export const createConfigurationHandler = async (
   }
 };
 
+/** Konfigürasyon günceller. */
 export const updateConfigurationHandler = async (
   req: AuthRequest,
   res: Response,
@@ -45,6 +47,7 @@ export const updateConfigurationHandler = async (
   }
 };
 
+/** Konfigürasyon siler. */
 export const deleteConfigurationHandler = async (
   req: AuthRequest,
   res: Response,
@@ -59,6 +62,7 @@ export const deleteConfigurationHandler = async (
   }
 };
 
+/** Tekil konfigürasyon getirir. */
 export const getConfigurationHandler = async (
   req: AuthRequest,
   res: Response,
@@ -74,6 +78,7 @@ export const getConfigurationHandler = async (
   }
 };
 
+/** Konfigürasyon listesini döner. */
 export const listConfigurationHandler = async (
   req: AuthRequest,
   res: Response,

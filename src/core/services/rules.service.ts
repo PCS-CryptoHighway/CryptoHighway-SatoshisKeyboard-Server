@@ -3,6 +3,10 @@ import { HttpError } from '../types/error';
 export type BusinessRuleResult = [true] | [false, HttpError];
 export type BusinessRule<T> = (ctx: T) => Promise<BusinessRuleResult> | BusinessRuleResult;
 
+/**
+ * İş kuralları için basit kayıt ve yürütme servisi.
+ * Aynı anahtar için kurallar yalnızca bir kez kaydedilebilir.
+ */
 class RulesService {
   private registry = new Map<string, BusinessRule<any>[]>();
 
