@@ -13,12 +13,15 @@ import { ListResult, PageResult, Result } from '../../core/rest/result';
 /** Item oluşturma use-case'i. */
 export const createItem = async (data: CreateItemCommand) => {
   try {
+    logger.debug('item.create.start', { name: data.name });
     validate(createItemCommandSchema, data);
     const result = await prisma.item.create({
       data,
     });
+    logger.info('item.create.success', { itemId: result.id });
     return result;
   } catch (error) {
+    logger.error('item.create.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Item');
   }
@@ -27,13 +30,16 @@ export const createItem = async (data: CreateItemCommand) => {
 /** Item güncelleme use-case'i. */
 export const updateItem = async (data: UpdateItemCommand) => {
   try {
+    logger.debug('item.update.start', { id: data.id });
     validate(updateItemCommandSchema, data);
     const result = await prisma.item.update({
       where: { id: data.id },
       data,
     });
+    logger.info('item.update.success', { itemId: result.id });
     return result;
   } catch (error) {
+    logger.error('item.update.failed', { error, id: data.id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Item');
   }
@@ -42,9 +48,11 @@ export const updateItem = async (data: UpdateItemCommand) => {
 /** Item silme use-case'i. */
 export const deleteItem = async (id: string) => {
   try {
+    logger.debug('item.delete.start', { id });
     const result = await prisma.item.delete({ where: { id } });
-    logger.info('ITEM Deleted -> ', result);
+    logger.info('item.delete.success', { itemId: result.id });
   } catch (error) {
+    logger.error('item.delete.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Item');
   }
@@ -53,12 +61,14 @@ export const deleteItem = async (id: string) => {
 /** Tekil item sorgusu. */
 export const getItem = async (id: string) => {
   try {
+    logger.debug('item.get.start', { id });
     const result = await prisma.item.findUnique({
       where: { id },
     });
     if (!result) throw new HttpError(404, `item with id: ${id} is not found`);
     return result;
   } catch (error) {
+    logger.error('item.get.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Item');
   }
@@ -73,6 +83,7 @@ export const listItem = async (
 ): Promise<PageResult<Item> | ListResult<Item>> => {
   const { search, query, page, size, sort } = req.query;
   try {
+    logger.debug('item.list.start', { search, query, page, size, sort });
     const where = buildWhere({
       search,
       query,
@@ -112,8 +123,10 @@ export const listItem = async (
       data: items,
       totalItems,
     };
+    logger.info('item.list.success', { count: items.length, totalItems });
     return listResult;
   } catch (error) {
+    logger.error('item.list.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Item');
   }

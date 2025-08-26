@@ -13,12 +13,15 @@ import { Game } from '@prisma/client';
 /** Oyun oluşturma use-case'i. */
 export const createGame = async (data: CreateGameCommand) => {
   try {
+    logger.debug('game.create.start', { name: data.name });
     validate(createGameCommandSchema, data);
     const result = await prisma.game.create({
       data,
     });
+    logger.info('game.create.success', { gameId: result.id });
     return result;
   } catch (error) {
+    logger.error('game.create.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Game');
   }
@@ -27,13 +30,16 @@ export const createGame = async (data: CreateGameCommand) => {
 /** Oyun güncelleme use-case'i. */
 export const updateGame = async (data: UpdateGameCommand) => {
   try {
+    logger.debug('game.update.start', { id: data.id });
     validate(updateGameCommandSchema, data);
     const result = await prisma.game.update({
       where: { id: data.id },
       data,
     });
+    logger.info('game.update.success', { gameId: result.id });
     return result;
   } catch (error) {
+    logger.error('game.update.failed', { error, id: data.id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Game');
   }
@@ -42,11 +48,13 @@ export const updateGame = async (data: UpdateGameCommand) => {
 /** Oyun silme use-case'i. */
 export const deleteGame = async (id: string) => {
   try {
+    logger.debug('game.delete.start', { id });
     const result = await prisma.game.delete({
       where: { id },
     });
-    logger.info('GAME Deleted -> ', result);
+    logger.info('game.delete.success', { gameId: result.id });
   } catch (error) {
+    logger.error('game.delete.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Game');
   }
@@ -55,12 +63,14 @@ export const deleteGame = async (id: string) => {
 /** Tekil oyun sorgusu. */
 export const getGame = async (id: string) => {
   try {
+    logger.debug('game.get.start', { id });
     const result = await prisma.game.findUnique({
       where: { id },
     });
     if (!result) throw new HttpError(404, `Game with id: ${id} is not found`);
     return result;
   } catch (error) {
+    logger.error('game.get.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Game');
   }
@@ -73,6 +83,7 @@ export const getGame = async (id: string) => {
 export const listGame = async (req: ListItemRequest) => {
   const { search, query, page, size, sort } = req.query;
   try {
+    logger.debug('game.list.start', { search, query, page, size, sort });
     const where = buildWhere({
       search,
       query,
@@ -110,8 +121,10 @@ export const listGame = async (req: ListItemRequest) => {
       data: items,
       totalItems,
     };
+    logger.info('game.list.success', { count: items.length, totalItems });
     return listResult;
   } catch (error) {
+    logger.error('game.list.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Game');
   }
@@ -120,9 +133,11 @@ export const listGame = async (req: ListItemRequest) => {
 /** Oyuna bağlı item'lar. */
 export const getGameItems = async (id: string) => {
   try {
+    logger.debug('game.items.start', { id });
     const items = await prisma.item.findMany({
       where: { gameId: id },
     });
+    logger.info('game.items.success', { id, count: items.length });
     return items;
   } catch (error) {
     throw prismaProblems(error, 'RolePermission');

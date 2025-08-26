@@ -15,6 +15,7 @@ import { ListResult, PageResult } from '../../core/rest/result';
 /** Cüzdan oluşturma use-case'i. */
 export const createWallet = async (data: CreateWalletCommand) => {
   try {
+    logger.debug('wallet.create.start', { userId: data?.userId });
     validate(createWalletCommandSchema, data);
     if (data.solanaWalletAddress && !isValidSolanaAddress(data.solanaWalletAddress)) {
       throw new HttpError(400, 'Solana address is not valid');
@@ -26,16 +27,18 @@ export const createWallet = async (data: CreateWalletCommand) => {
     });
 
     if (existingWallet) {
-      logger.info(`Wallet for UserID ${data.userId} already exists. Creation skipped.`);
-      return;
+      logger.info('wallet.create.exists', { userId: data.userId });
+      return existingWallet;
     }
     const result = await prisma.wallet.create({
       data: {
         ...data,
       },
     });
+    logger.info('wallet.create.success', { walletId: result.id, userId: result.userId });
     return result;
   } catch (error) {
+    logger.error('wallet.create.failed', { error, userId: data?.userId });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Wallet');
   }
@@ -57,6 +60,7 @@ eventBus.on('UserCreated', async event => {
 
 export const updateWallet = async (data: UpdateWalletCommand) => {
   try {
+    logger.debug('wallet.update.start', { id: data?.id });
     validate(updateWalletCommandSchema, data);
     if (data.solanaWalletAddress && !isValidSolanaAddress(data.solanaWalletAddress))
       throw new HttpError(404, 'Solana address is not valid');
@@ -67,9 +71,10 @@ export const updateWallet = async (data: UpdateWalletCommand) => {
         ...updateData,
       },
     });
-    logger.info('WALLET Updated -> ', result);
+    logger.info('wallet.update.success', { walletId: result.id });
     return result;
   } catch (error) {
+    logger.error('wallet.update.failed', { error, id: data?.id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Wallet');
   }
@@ -78,9 +83,11 @@ export const updateWallet = async (data: UpdateWalletCommand) => {
 /** Cüzdan silme use-case'i. */
 export const deleteWallet = async (id: string) => {
   try {
+    logger.debug('wallet.delete.start', { id });
     const result = await prisma.wallet.delete({ where: { id } });
-    logger.info('WALLET Deleted -> ', result);
+    logger.info('wallet.delete.success', { walletId: result.id });
   } catch (error) {
+    logger.error('wallet.delete.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Wallet');
   }
@@ -89,12 +96,14 @@ export const deleteWallet = async (id: string) => {
 /** Tekil cüzdan sorgusu. */
 export const getWallet = async (id: string) => {
   try {
+    logger.debug('wallet.get.start', { id });
     const result = await prisma.wallet.findUnique({
       where: { id },
     });
     if (!result) throw new HttpError(404, `Wallet with id: ${id} is not found`);
     return result;
   } catch (error) {
+    logger.error('wallet.get.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Wallet');
   }
@@ -102,12 +111,14 @@ export const getWallet = async (id: string) => {
 
 export const getWalletByUserId = async (userId: string) => {
   try {
+    logger.debug('wallet.get_by_user.start', { userId });
     const result = await prisma.wallet.findUnique({
       where: { userId },
     });
     if (!result) throw new HttpError(404, `Wallet for user: ${userId} is not found`);
     return result;
   } catch (error) {
+    logger.error('wallet.get_by_user.failed', { error, userId });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Wallet');
   }
@@ -117,6 +128,7 @@ export const getWalletByUserId = async (userId: string) => {
 export const listWallet = async (req: ListItemRequest) => {
   const { search, query, page, size, sort } = req.query;
   try {
+    logger.debug('wallet.list.start', { search, query, page, size, sort });
     const where = buildWhere({
       search,
       query,
@@ -153,8 +165,10 @@ export const listWallet = async (req: ListItemRequest) => {
       data: items,
       totalItems,
     };
+    logger.info('wallet.list.success', { count: items.length, totalItems });
     return listResult;
   } catch (error) {
+    logger.error('wallet.list.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Wallet');
   }

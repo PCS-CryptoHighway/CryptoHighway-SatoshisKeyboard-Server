@@ -28,6 +28,11 @@ import { toCaravanRotationItemModelList } from './caravan.rotation.mapper';
 /** Rotation oluşturma use-case'i. Çakışma kuralları uygulanır. */
 export const createRotation = async (data: CreateRotationCommand) => {
   try {
+    logger.debug('caravan.rotation.create.start', {
+      type: data.type,
+      startsAt: data.startsAt,
+      endsAt: data.endsAt,
+    });
     const parsed = validate(createRotationCommandSchema, data);
     const entity = toEntity(parsed);
     const [ok, err] = await rulesService.runRules<RotationEntity>(
@@ -36,8 +41,10 @@ export const createRotation = async (data: CreateRotationCommand) => {
     );
     if (!ok) throw err ?? new HttpError(409, 'Rotation overlaps existing rotation');
     const result = await prisma.caravanRotation.create({ data: entity });
+    logger.info('caravan.rotation.create.success', { id: result.id, type: result.type });
     return result;
   } catch (error) {
+    logger.error('caravan.rotation.create.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Rotation');
   }
@@ -46,6 +53,7 @@ export const createRotation = async (data: CreateRotationCommand) => {
 /** Rotation güncelleme use-case'i. */
 export const updateRotation = async (data: UpdateRotationCommand) => {
   try {
+    logger.debug('caravan.rotation.update.start', { id: data.id });
     const parsed = validate(updateRotationCommandSchema, data);
     const existing = await prisma.caravanRotation.findUnique({ where: { id: data.id } });
     if (!existing) throw new HttpError(404, `Rotation with id: ${data.id} is not found`);
@@ -60,8 +68,10 @@ export const updateRotation = async (data: UpdateRotationCommand) => {
       where: { id: data.id },
       data: parsed,
     });
+    logger.info('caravan.rotation.update.success', { id: result.id });
     return result;
   } catch (error) {
+    logger.error('caravan.rotation.update.failed', { error, id: data.id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Rotation');
   }
@@ -70,11 +80,13 @@ export const updateRotation = async (data: UpdateRotationCommand) => {
 /** Rotation silme use-case'i. */
 export const deleteRotation = async (id: string) => {
   try {
+    logger.debug('caravan.rotation.delete.start', { id });
     const result = await prisma.caravanRotation.delete({
       where: { id },
     });
-    logger.info('Rotation DELETED -> ', result);
+    logger.info('caravan.rotation.delete.success', { id: result.id });
   } catch (error) {
+    logger.error('caravan.rotation.delete.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Rotation');
   }
@@ -83,12 +95,14 @@ export const deleteRotation = async (id: string) => {
 /** Tekil rotation sorgusu. */
 export const getRotation = async (id: string) => {
   try {
+    logger.debug('caravan.rotation.get.start', { id });
     const result = await prisma.caravanRotation.findUnique({
       where: { id },
     });
     if (!result) throw new HttpError(404, `Rotation with id: ${id} is not found`);
     return result;
   } catch (error) {
+    logger.error('caravan.rotation.get.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Rotation');
   }
@@ -98,6 +112,7 @@ export const getRotation = async (id: string) => {
 export const listRotation = async (req: ListItemRequest) => {
   const { search, query, page, size, sort } = req.query;
   try {
+    logger.debug('caravan.rotation.list.start', { search, query, page, size, sort });
     const where = buildWhere({
       search,
       query,
@@ -134,8 +149,10 @@ export const listRotation = async (req: ListItemRequest) => {
       data: items,
       totalItems,
     };
+    logger.info('caravan.rotation.list.success', { count: items.length, totalItems });
     return listResult;
   } catch (error) {
+    logger.error('caravan.rotation.list.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Rotation');
   }
@@ -144,6 +161,10 @@ export const listRotation = async (req: ListItemRequest) => {
 /** Rotation'a item ekleme. */
 export const addRotationItems = async (data: AddRotationItemsCommand) => {
   try {
+    logger.debug('caravan.rotation.items.add.start', {
+      rotationId: data.rotationId,
+      count: data.items?.length,
+    });
     const parsed = validate(addRotationItemsCommandSchema, data);
     const { rotationId, items } = parsed;
     const result = await prisma.caravanRotationItem.createMany({
@@ -152,8 +173,13 @@ export const addRotationItems = async (data: AddRotationItemsCommand) => {
         ...item,
       })),
     });
+    logger.info('caravan.rotation.items.add.success', { rotationId, inserted: result.count });
     return result;
   } catch (error) {
+    logger.error('caravan.rotation.items.add.failed', {
+      error,
+      rotationId: data.rotationId,
+    });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'caravanRotationItem');
   }
@@ -162,6 +188,11 @@ export const addRotationItems = async (data: AddRotationItemsCommand) => {
 /** Rotation'dan item silme. */
 export const deleteRotationItems = async (data: DeleteRotationItemsCommand) => {
   try {
+    logger.debug('caravan.rotation.items.delete.start', {
+      rotationId: data.rotationId,
+      all: data.all,
+      count: data.itemIds?.length,
+    });
     const parsed = validate(deleteRotationItemsCommandSchema, data);
     const { rotationId, itemIds, all } = parsed;
 
@@ -169,6 +200,7 @@ export const deleteRotationItems = async (data: DeleteRotationItemsCommand) => {
       await prisma.caravanRotationItem.deleteMany({
         where: { rotationId },
       });
+      logger.info('caravan.rotation.items.delete.all.success', { rotationId });
       return;
     }
     if (itemIds && itemIds.length > 0) {
@@ -178,10 +210,18 @@ export const deleteRotationItems = async (data: DeleteRotationItemsCommand) => {
           itemId: { in: itemIds },
         },
       });
+      logger.info('caravan.rotation.items.delete.batch.success', {
+        rotationId,
+        deleted: result.count,
+      });
       return result;
     }
     throw new HttpError(400, 'You must provide itemIds or set all: true');
   } catch (error) {
+    logger.error('caravan.rotation.items.delete.failed', {
+      error,
+      rotationId: data.rotationId,
+    });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Rotation');
   }
@@ -191,6 +231,7 @@ export const deleteRotationItems = async (data: DeleteRotationItemsCommand) => {
 export const getCurrentRotation = async (req: ListItemRequest) => {
   const now = new Date();
   try {
+    logger.debug('caravan.rotation.current.start');
     const result = await prisma.caravanRotation.findFirst({
       where: {
         startsAt: { lte: now },
@@ -203,8 +244,10 @@ export const getCurrentRotation = async (req: ListItemRequest) => {
     if (!result) {
       throw new HttpError(404, 'No active rotation found');
     }
+    logger.info('caravan.rotation.current.success', { id: result.id, type: result.type });
     return await getRotationItems(req, result.id);
   } catch (error) {
+    logger.error('caravan.rotation.current.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Rotation');
   }
@@ -217,6 +260,7 @@ export const getRotationItems = async (
 ): Promise<PageResult<CaravanRotationItemModel> | ListResult<CaravanRotationItemModel>> => {
   const { page, size, sort } = req.query;
   try {
+    logger.debug('caravan.rotation.items.list.start', { rotationId, page, size, sort });
     const orderBy = buildOrderBy(sort, 'id');
     const isPaged = page !== undefined && size !== undefined;
 
@@ -255,9 +299,15 @@ export const getRotationItems = async (
       data: items,
       totalItems,
     };
+    logger.info('caravan.rotation.items.list.success', {
+      rotationId,
+      count: items.length,
+      totalItems,
+    });
     return listResult;
   } catch (error) {
+    logger.error('caravan.rotation.items.list.failed', { error, rotationId });
     if (error instanceof HttpError) throw error;
-    throw prismaProblems(error as any, 'caravanRotationItem');
+    throw prismaProblems(error, 'caravanRotationItem');
   }
 };
