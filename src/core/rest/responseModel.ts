@@ -40,6 +40,10 @@ export interface CursorResponseModel<T, IMap, C> extends ResponseCollectionModel
 /** ---------------------------------------------------------------
  *  Builder
  *  ---------------------------------------------------------------*/
+/**
+ * API yanıtlarını zenginleştirmek (includes) ve tutarlı hale getirmek için builder.
+ * Controller katmanında veri ile ilişik ek varlıkları isteğe bağlı olarak birleştirir.
+ */
 export class ResponseModelBuilder<
   T extends Record<string, any>,
   IMap extends Record<string, any> = {},
@@ -99,6 +103,7 @@ export class ResponseModelBuilder<
     return result;
   }
 
+  /** Tekil varlık için yanıt modeli oluşturur. */
   async toModel(data: T, request?: RequestModel): Promise<SingleResponseModel<T, IMap>> {
     const includeKeys = this.resolveIncludeKeys(request);
     const merged = await this.mergeIncludesIntoData(data, includeKeys);
@@ -109,6 +114,7 @@ export class ResponseModelBuilder<
     };
   }
 
+  /** Liste, sayfalı veya cursor tabanlı sonuçları uygun yanıt modeline dönüştürür. */
   async toCollectionModel(
     result: ListResult<T> | PageResult<T> | CursorResult<T, any>,
     request: ListItemRequest,
@@ -135,6 +141,7 @@ export class ResponseModelBuilder<
     return this.toListModel(result as ListResult<T>, request);
   }
 
+  /** Basit liste sonuçları için yanıt modeli. */
   async toListModel(
     result: ListResult<T>,
     request: ListItemRequest,
@@ -154,6 +161,7 @@ export class ResponseModelBuilder<
     return listModel;
   }
 
+  /** Sayfalı sonuçları için yanıt modeli. */
   async toPageModel(
     result: PageResult<T>,
     request: ListItemRequest,
@@ -178,6 +186,7 @@ export class ResponseModelBuilder<
     return pageModel;
   }
 
+  /** Cursor tabanlı sonuçları için yanıt modeli. */
   async toCursorModel<C>(
     result: CursorResult<T, C>,
     request: ListItemRequest,

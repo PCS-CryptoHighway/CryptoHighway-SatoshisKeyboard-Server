@@ -16,6 +16,13 @@ import { listItemRequestSchema } from '../../core/types/schema';
 
 const router = Router();
 
+/**
+ * Wallet Routes
+ * POST   /      -> Cüzdan oluştur
+ * PUT    /:id   -> Cüzdan güncelle
+ * GET    /:id   -> Cüzdan getir (includes destekler)
+ * GET    /      -> Cüzdan listele
+ */
 router.post(
   '/',
   requirePermission('wallet/CREATE', ['ADMIN']),

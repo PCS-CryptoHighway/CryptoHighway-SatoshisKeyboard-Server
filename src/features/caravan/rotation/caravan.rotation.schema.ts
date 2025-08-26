@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { idParamSchema } from '../../../core/types/schema';
 import { Decimal } from '@prisma/client/runtime/library';
 
+/** Rotation oluşturma isteği/komutu şemaları. */
 export const createRotationRequestSchema = z.object({
   body: z.object({
     type: z.enum(['WEEKLY', 'DAILY']),
@@ -35,6 +36,7 @@ export const createRotationCommandSchema = z
     },
   );
 
+/** Rotation güncelleme isteği/komutu şemaları. */
 export const updateRotationRequestSchema = z.object({
   body: z.object({
     type: z.enum(['WEEKLY', 'DAILY']).optional(),
@@ -84,6 +86,7 @@ export const updateRotationCommandSchema = z
 export const deleteRotationRequestSchema = idParamSchema;
 export const getRotationRequestSchema = idParamSchema;
 
+/** Rotation'a item ekleme isteği/komutu şemaları. */
 export const addRotationItemsRequestSchema = z.object({
   body: z.object({
     items: z
@@ -112,6 +115,7 @@ export const addRotationItemsCommandSchema = z.object({
     .min(1, 'At least one item must be provided'),
 });
 
+/** Rotation'dan item silme isteği/komutu şemaları. */
 export const deleteRotationItemsRequestSchema = z.object({
   body: z.object({
     itemIds: z.array(z.string().min(1, 'Item ID cannot be blank')).optional(),

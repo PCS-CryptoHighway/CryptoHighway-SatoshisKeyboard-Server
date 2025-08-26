@@ -11,6 +11,7 @@ const builder = new ResponseModelBuilder<Wallet, WalletIncludeMap>(walletInclude
 
 // TODO: Cüzdanı başka hesaba taşıma özelliği eklenecek
 
+/** Cüzdan oluşturur. */
 export const createWalletHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const body = req.body;
   const command: CreateWalletCommand = {
@@ -28,6 +29,7 @@ export const createWalletHandler = async (req: AuthRequest, res: Response, next:
   }
 };
 
+/** Cüzdan günceller. */
 export const updateWalletHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const { id } = req.params;
   const body = req.body;
@@ -41,6 +43,7 @@ export const updateWalletHandler = async (req: AuthRequest, res: Response, next:
   }
 };
 
+/** Cüzdan siler. */
 export const deleteWalletHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const { id } = req.params;
 
@@ -52,6 +55,7 @@ export const deleteWalletHandler = async (req: AuthRequest, res: Response, next:
   }
 };
 
+/** Tekil cüzdan getirir. Includes destekler. */
 export const getWalletHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const { id } = req.params;
 
@@ -66,6 +70,7 @@ export const getWalletHandler = async (req: AuthRequest, res: Response, next: Ne
   }
 };
 
+/** Cüzdan listesini sayfalı veya basit liste olarak döner. */
 export const listWalletHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const query = listItemRequestSchema.parse({ query: req.query });
   try {

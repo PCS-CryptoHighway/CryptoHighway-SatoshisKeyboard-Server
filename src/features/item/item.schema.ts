@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { idParamSchema } from '../../core/types/schema';
 
+/** Item oluşturma isteği şeması. */
 export const createItemRequestSchema = z.object({
   body: z.object({
     name: z.string().min(1, 'Name is required.'),
@@ -13,6 +14,7 @@ export const createItemRequestSchema = z.object({
   }),
 });
 
+/** Item oluşturma komutu şeması. */
 export const createItemCommandSchema = z.object({
   name: z.string().min(1, 'Name is required.'),
   description: z.string().min(1, 'Description is required'),
@@ -23,6 +25,7 @@ export const createItemCommandSchema = z.object({
   categoryId: z.string(),
 });
 
+/** Item güncelleme isteği şeması. */
 export const updateItemRequestSchema = z.object({
   body: z
     .object({
@@ -37,6 +40,7 @@ export const updateItemRequestSchema = z.object({
   params: idParamSchema.shape.params,
 });
 
+/** Item güncelleme komutu şeması. */
 export const updateItemCommandSchema = z.object({
   id: z.string().min(1, 'ID is required'),
   name: z.string().min(1, 'Name can not blank.').optional(),

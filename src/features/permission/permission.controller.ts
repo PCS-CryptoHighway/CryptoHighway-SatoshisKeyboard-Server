@@ -18,6 +18,7 @@ export async function createPermissionHandler(req: Request, res: Response, next:
   }
 }
 
+/** Permission günceller. */
 export async function updatePermissionHandler(req: Request, res: Response, next: NextFunction) {
   const { id } = req.params;
   const { resourceName, action } = req.body;
@@ -29,6 +30,7 @@ export async function updatePermissionHandler(req: Request, res: Response, next:
   }
 }
 
+/** Permission siler. */
 export async function deletePermissionHandler(req: Request, res: Response, next: NextFunction) {
   const { id } = req.params;
   try {
@@ -39,6 +41,7 @@ export async function deletePermissionHandler(req: Request, res: Response, next:
   }
 }
 
+/** Tekil permission getirir. */
 export async function getPermissionHandler(req: Request, res: Response, next: NextFunction) {
   const { id } = req.params;
   try {
@@ -49,6 +52,7 @@ export async function getPermissionHandler(req: Request, res: Response, next: Ne
   }
 }
 
+/** Permission listesini döner. */
 export const listPermissionHandler = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const query = listItemRequestSchema.parse({ query: req.query });

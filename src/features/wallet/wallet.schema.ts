@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { idParamSchema } from '../../core/types/schema';
 
+/** Cüzdan oluşturma isteği/komutu şemaları. */
 export const createWalletRequestSchema = z.object({
   body: z
     .object({
@@ -24,6 +25,7 @@ export const createWalletCommandSchema = z.object({
     .optional(),
 });
 
+/** Cüzdan güncelleme isteği/komutu şemaları. */
 export const updateWalletRequestSchema = z.object({
   body: z
     .object({

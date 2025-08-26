@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { idParamSchema } from '../../core/types/schema';
 import { Currency } from '@prisma/client';
 
+/** Karavan rotasyonu yapılandırma şemaları. */
 export const rotationConfigSchema = z.object({
   DAILY: z.object({ startHour: z.number(), durationDays: z.literal(1) }),
   WEEKLY: z.object({ startHour: z.number(), durationDays: z.literal(7) }),

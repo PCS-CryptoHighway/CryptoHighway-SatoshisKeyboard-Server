@@ -4,6 +4,10 @@ const serviceAccount = require('../../../secrets/firebase-admin-key.json');
 
 import logger from './logger';
 
+/**
+ * Firebase Admin SDK başlatma ve paylaşılmış instance.
+ * Kimlik doğrulama ve token doğrulama işlemleri için kullanılır.
+ */
 try {
   if (!admin.apps.length) {
     admin.initializeApp({

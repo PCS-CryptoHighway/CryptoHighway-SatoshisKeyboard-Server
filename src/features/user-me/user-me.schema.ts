@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+/** Kullanıcı oluşturma isteği/komutu şemaları. */
 export const createUserSchema = z.object({
   body: z.object({
     username: z
@@ -40,6 +41,7 @@ export const createUserCommandSchema = z.object({
   isVerified: z.boolean(),
 });
 
+/** Kullanıcı güncelleme isteği/komutu şemaları. */
 export const updateUserSchema = z.object({
   body: z
     .object({
@@ -53,6 +55,7 @@ export const updateUserCommandSchema = z.object({
   avatarUrl: z.string().url().optional(),
 });
 
+/** E-posta doğrulama/Onay şemaları. */
 export const verificationRequestSchema = z.object({
   body: z.object({
     email: z.string().email(),

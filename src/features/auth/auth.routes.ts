@@ -5,7 +5,11 @@ import { confirmVerificationHandler, sendVerificationCodeHandler } from './auth.
 
 const router = Router();
 
-// TODO: openapi dökümanları yazılacak
+/**
+ * Auth Routes
+ * POST /verifications         -> Doğrulama kodu gönder
+ * POST /verifications/confirm -> Doğrulama kodunu onayla
+ */
 
 router.post('/verifications', validator(verifyRequestSchema), sendVerificationCodeHandler);
 

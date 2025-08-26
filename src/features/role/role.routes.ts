@@ -23,6 +23,15 @@ import { requirePermission } from '../../core/middlewares/permission';
 const router = Router();
 
 /**
+ * Role Routes
+ * POST            /                 -> Rol oluştur
+ * PUT             /:id              -> Rol güncelle
+ * DELETE          /:id              -> Rol sil
+ * GET             /:id              -> Rol getir (includes destekler)
+ * GET             /                 -> Rol listele
+ * POST, DELETE    /:id/permissions  -> Role permission ekle/sil
+ */
+/**
  * @openapi
  * /roles:
  *   post:

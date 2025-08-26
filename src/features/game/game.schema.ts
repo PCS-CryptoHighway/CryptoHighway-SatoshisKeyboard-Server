@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { idParamSchema } from '../../core/types/schema';
 
+/** Oyun oluşturma isteği şeması. */
 export const createGameRequestSchema = z.object({
   body: z.object({
     name: z.string().min(1, 'Name is required.'),
@@ -11,6 +12,7 @@ export const createGameRequestSchema = z.object({
   }),
 });
 
+/** Oyun oluşturma komutu şeması. */
 export const createGameCommandSchema = z.object({
   name: z.string().min(1, 'Name is required.'),
   description: z.string().min(1, 'Description is required.'),
@@ -19,6 +21,7 @@ export const createGameCommandSchema = z.object({
   gameCode: z.string().min(1, 'Game code is required.'),
 });
 
+/** Oyun güncelleme isteği şeması. */
 export const updateGameRequestSchema = z.object({
   body: z
     .object({
@@ -32,6 +35,7 @@ export const updateGameRequestSchema = z.object({
   params: idParamSchema.shape.params,
 });
 
+/** Oyun güncelleme komutu şeması. */
 export const updateGameCommandSchema = z.object({
   id: z.string().min(1, 'ID is required.'),
   name: z.string().min(1, 'Name is required.').optional(),

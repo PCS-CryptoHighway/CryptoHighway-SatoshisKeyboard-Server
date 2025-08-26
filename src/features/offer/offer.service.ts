@@ -13,8 +13,10 @@ import { ChangeOfferStatusCommand, CreateOfferCommand, OfferEntity } from './off
 import { ListResult, PageResult } from '../../core/rest/result';
 import { creditIngameBalance, debitIngameBalance, isCoin, isIngame } from './offer.utils';
 
+/** Teklif oluşturma use-case'i. İş kuralları ve fonlama mantığı içerir. */
 export const createOffer = async (data: CreateOfferCommand) => {
   try {
+    logger.debug('offer.create.validate', { data });
     const parsed = validate(createOfferCommandSchema, data);
     const entity: OfferEntity = toEntity(parsed);
 
@@ -26,6 +28,7 @@ export const createOffer = async (data: CreateOfferCommand) => {
       let escrowRef: string | null = null;
 
       if (isIngame(entity.fromCurrency)) {
+        logger.debug('offer.create.reserve_ingame.start', { makerId: entity.makerId });
         await debitIngameBalance(
           tx,
           entity.makerId,
@@ -78,13 +81,16 @@ export const createOffer = async (data: CreateOfferCommand) => {
 
     return created;
   } catch (error) {
+    logger.error('offer.create.failed', { error });
     if (error instanceof HttpError) throw error;
-    throw prismaProblems(error, 'Offer'); // "Rotation" yerine doğru context
+    throw prismaProblems(error, 'Offer');
   }
 };
 
+/** Teklifi CANCELLED durumuna çeker, gerekli iade işlemlerini yapar. */
 export const deleteOffer = async (command: ChangeOfferStatusCommand) => {
   try {
+    logger.debug('offer.delete.start', { id: command.id });
     const result = await prisma.$transaction(async tx => {
       const offer = await tx.exchangeOffer.findUnique({ where: { id: command.id } });
       if (!offer) throw new HttpError(404, 'Offer not found');
@@ -114,7 +120,7 @@ export const deleteOffer = async (command: ChangeOfferStatusCommand) => {
           offerId: offer.id,
           currency: offer.fromCurrency,
           amount: offer.fromAmount.toString(),
-          escrowRef: (offer as any).escrowRef ?? null,
+          escrowRef: offer.escrowRef ?? null,
         });
       } else {
         throw new HttpError(422, `Unsupported fromCurrency: ${offer.fromCurrency}`);
@@ -131,27 +137,33 @@ export const deleteOffer = async (command: ChangeOfferStatusCommand) => {
 
     return result;
   } catch (error) {
+    logger.error('offer.delete.failed', { error, id: command.id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Offer');
   }
 };
 
+/** Tekil teklif sorgusu. */
 export const getOffer = async (id: string) => {
   try {
+    logger.debug('offer.get.start', { id });
     const result = await prisma.exchangeOffer.findUnique({
       where: { id },
     });
     if (!result) throw new HttpError(404, `Offer with id: ${id} is not found`);
     return result;
   } catch (error) {
+    logger.error('offer.get.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Offer');
   }
 };
 
+/** Teklif listeleme. */
 export const listOffer = async (req: ListItemRequest) => {
   const { search, query, page, size, sort } = req.query;
   try {
+    logger.debug('offer.list.start', { search, query, page, size, sort });
     const where = buildWhere({
       search,
       query,
@@ -190,13 +202,16 @@ export const listOffer = async (req: ListItemRequest) => {
     };
     return listResult;
   } catch (error) {
+    logger.error('offer.list.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Offer');
   }
 };
 
+/** Teklifi kabul eder ve ticareti tamamlar. */
 export const acceptOffer = async (offerId: string, takerId: string) => {
   try {
+    logger.debug('offer.accept.start', { offerId, takerId });
     const result = await prisma.$transaction(async tx => {
       const offer = await tx.exchangeOffer.findUnique({ where: { id: offerId } });
       if (!offer) throw new HttpError(404, 'Offer not found');
@@ -257,6 +272,7 @@ export const acceptOffer = async (offerId: string, takerId: string) => {
 
     return result;
   } catch (error) {
+    logger.error('offer.accept.failed', { error, offerId, takerId });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Offer');
   }

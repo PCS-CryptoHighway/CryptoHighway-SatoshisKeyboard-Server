@@ -18,6 +18,14 @@ import './offer.rule';
 
 const router = Router();
 
+/**
+ * Offer Routes
+ * POST   /        -> Teklif oluştur
+ * DELETE /:id     -> Teklifi iptal et (CANCELLED)
+ * GET    /:id     -> Teklif getir (includes destekler)
+ * GET    /        -> Teklif listele
+ * POST   /:id/accept -> Teklifi kabul et (trade oluşturur)
+ */
 router.post(
   '/',
   requirePermission('offer/CREATE', ['USER']),
