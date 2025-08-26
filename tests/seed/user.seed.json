@@ -13,6 +13,19 @@
     "status": "ACTIVE"
   },
   {
+    "id": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "username": "anoutherUser",
+    "email": "anotheruser@cryptohighway.com",
+    "identities": {
+      "email": ["anotheruser@cryptohighway.com"]
+    },
+    "provider": "password",
+    "platform": "IOS",
+    "avatarUrl": "https://deneme",
+    "isVerified": true,
+    "status": "ACTIVE"
+  },
+  {
     "id": "KFlCr4bv35P6YJYcRwbe2yc2Onl2",
     "username": "adminuser",
     "email": "adminuser@cryptohighway.com",
