@@ -72,14 +72,14 @@ export const getTopUp = async (id: string) => {
 
 /** TopUp listeleme. */
 export const listTopUp = async (req: ListItemRequest) => {
-  const { search, query, page = 1, size = 20, sort } = req.query;
+  const { search, query, page, size, sort } = req.query;
   logger.debug('topup.list.start', { search, query, page, size, sort });
   const where = buildWhere({
     search,
     query,
-    searchFields: ['resourceName', 'action'],
+    searchFields: ['toCurrency'],
   });
-  const orderBy = buildOrderBy(sort);
+  const orderBy = buildOrderBy(sort, 'toAmount');
   const isPaged = page !== undefined && size !== undefined;
 
   const [items, totalItems] = await Promise.all([
