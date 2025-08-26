@@ -1,4 +1,5 @@
 import prisma from '../../../core/config/db';
+import logger from '../../../core/config/logger';
 import { HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
 import { CreateTopUpCommand, UpdateTopUpCommand } from './caravan.topup.types';
@@ -8,60 +9,77 @@ import { buildOrderBy, buildWhere } from '../../../utils/filterParser';
 import { ListResult, PageResult } from '../../../core/rest/result';
 import { TopUp } from '@prisma/client';
 
+/** TopUp oluşturma use-case'i. */
 export const createTopUp = async (data: CreateTopUpCommand) => {
   try {
+    logger.debug('topup.create.start', { data });
     createTopUpCommandSchema.parse(data);
     const topUp = await prisma.topUp.create({ data });
+    logger.info('topup.create.success', { id: topUp.id });
     return topUp;
   } catch (error) {
+    logger.error('topup.create.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'TopUp');
   }
 };
 
+/** TopUp güncelleme use-case'i. */
 export const updateTopUp = async (data: UpdateTopUpCommand) => {
   try {
+    logger.debug('topup.update.start', { id: data.id });
     updateTopUpCommandSchema.parse(data);
     const { id, ...updateData } = data;
     const topUp = await prisma.topUp.update({
       where: { id },
       data: updateData,
     });
+    logger.info('topup.update.success', { id: topUp.id });
     return topUp;
   } catch (error) {
+    logger.error('topup.update.failed', { error, id: data.id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'TopUp');
   }
 };
 
+/** TopUp silme use-case'i. */
 export const deleteTopUp = async (id: string) => {
   try {
+    logger.debug('topup.delete.start', { id });
     await prisma.topUp.delete({ where: { id } });
+    logger.info('topup.delete.success', { id });
   } catch (error) {
+    logger.error('topup.delete.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'TopUp');
   }
 };
 
+/** Tekil TopUp sorgusu. */
 export const getTopUp = async (id: string) => {
   try {
+    logger.debug('topup.get.start', { id });
     const topUp = await prisma.topUp.findUnique({ where: { id } });
     if (!topUp) throw new HttpError(404, `TopUp id:${id} not found`);
     return topUp;
   } catch (error) {
+    logger.error('topup.get.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'TopUp');
   }
 };
 
+/** TopUp listeleme. */
 export const listTopUp = async (req: ListItemRequest) => {
-  const { search, query, page = 1, size = 20, sort } = req.query;
+  const { search, query, page, size, sort } = req.query;
+  logger.debug('topup.list.start', { search, query, page, size, sort });
   const where = buildWhere({
     search,
     query,
-    searchFields: ['resourceName', 'action'],
+    searchFields: ['toCurrency'],
   });
-  const orderBy = buildOrderBy(sort);
+  const orderBy = buildOrderBy(sort, 'toAmount');
   const isPaged = page !== undefined && size !== undefined;
 
   const [items, totalItems] = await Promise.all([
@@ -92,5 +110,6 @@ export const listTopUp = async (req: ListItemRequest) => {
     data: items,
     totalItems,
   };
+  logger.info('topup.list.success', { count: items.length, totalItems });
   return listResult;
 };

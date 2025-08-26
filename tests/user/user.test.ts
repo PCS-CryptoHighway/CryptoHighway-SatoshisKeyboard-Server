@@ -275,6 +275,6 @@ describe('GET & POST /users/me/wallet', () => {
       .set('Authorization', `Bearer ${user.idToken}`)
       .send();
 
-    expect(res.status).toBe(204);
+    expect(res.status).toBe(201);
   });
 });

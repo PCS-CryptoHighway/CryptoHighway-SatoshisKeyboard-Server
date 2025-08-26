@@ -4,6 +4,10 @@ import path from 'path';
 
 const logLevel = process.env.LOG_LEVEL || 'info';
 
+/**
+ * Uygulama genelinde kullanılan Winston tabanlı logger.
+ * Konsol ve günlük rotasyonuna sahip dosya çıktılarını destekler.
+ */
 const logFormat = format.combine(
   format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
   format.errors({ stack: true }),

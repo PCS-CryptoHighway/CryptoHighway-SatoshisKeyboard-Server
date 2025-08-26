@@ -18,6 +18,7 @@ export async function createTopUpHandler(req: Request, res: Response, next: Next
   }
 }
 
+/** TopUp günceller. */
 export async function updateTopUpHandler(req: Request, res: Response, next: NextFunction) {
   const { id } = req.params;
   const { storeProductId, toAmount, toCurrency } = req.body;
@@ -29,6 +30,7 @@ export async function updateTopUpHandler(req: Request, res: Response, next: Next
   }
 }
 
+/** TopUp siler. */
 export async function deleteTopUpHandler(req: Request, res: Response, next: NextFunction) {
   const { id } = req.params;
   try {
@@ -39,6 +41,7 @@ export async function deleteTopUpHandler(req: Request, res: Response, next: Next
   }
 }
 
+/** Tekil TopUp getirir. */
 export async function getTopUpHandler(req: Request, res: Response, next: NextFunction) {
   const { id } = req.params;
   try {
@@ -49,6 +52,7 @@ export async function getTopUpHandler(req: Request, res: Response, next: NextFun
   }
 }
 
+/** TopUp listesini döner. */
 export const listTopUpHandler = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const query = listItemRequestSchema.parse({ query: req.query });

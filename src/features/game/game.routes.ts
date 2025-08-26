@@ -20,7 +20,15 @@ import { listItemRequestSchema } from '../../core/types/schema';
 
 const router = Router();
 
-// TODO: openapi dökümanları yazılacak
+/**
+ * Game Routes
+ * POST   /            -> Oyun oluştur
+ * PUT    /:id         -> Oyun güncelle
+ * DELETE /:id         -> Oyun sil
+ * GET    /:id         -> Oyun getir (includes destekler)
+ * GET    /            -> Oyun listele
+ * GET    /:id/items   -> Oyuna bağlı item'lar
+ */
 
 router.post(
   '/',

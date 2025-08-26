@@ -3,6 +3,9 @@ import logger from './logger';
 
 const isDev = process.env.NODE_ENV != 'production';
 
+/**
+ * Paylaşılan Redis istemcisi. Prod ortamda daha agresif yeniden bağlanma stratejisi uygular.
+ */
 const redisClient = createClient({
   url: process.env.REDIS_URL || 'redis://localhost:6379',
   socket: {

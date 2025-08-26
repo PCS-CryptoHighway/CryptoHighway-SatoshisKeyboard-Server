@@ -1,11 +1,17 @@
 import { z } from 'zod';
 
+/**
+ * Route parametrelerinde tekil `id` doğrulaması.
+ */
 export const idParamSchema = z.object({
   params: z.object({
     id: z.string().min(1, 'ID is required'),
   }),
 });
 
+/**
+ * Ortak query parametreleri (örn. includes) için temel istek şeması.
+ */
 export const requestSchema = z.object({
   query: z.object({
     includes: z

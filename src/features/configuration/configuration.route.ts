@@ -19,6 +19,14 @@ import {
 
 const router = Router();
 
+/**
+ * Configuration Routes
+ * POST   /      -> Konfigürasyon oluştur
+ * PUT    /:id   -> Konfigürasyon güncelle
+ * DELETE /:id   -> Konfigürasyon sil
+ * GET    /:id   -> Konfigürasyon getir
+ * GET    /      -> Konfigürasyon listele
+ */
 router.post(
   '/',
   requirePermission('configuration/CREATE', ['ADMIN']),

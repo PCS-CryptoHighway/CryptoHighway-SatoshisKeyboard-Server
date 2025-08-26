@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { idParamSchema } from '../../../core/types/schema';
 import { Decimal } from '@prisma/client/runtime/library';
 
+/** TopUp oluşturma isteği/komutu şemaları. */
 export const createTopUpRequestSchema = z.object({
   body: z.object({
     storeProductId: z.string().min(1, 'Store Product Id is required'),
@@ -22,6 +23,7 @@ export const createTopUpCommandSchema = createTopUpRequestSchema.shape.body.tran
   toAmount: new Decimal(data.toAmount),
 }));
 
+/** TopUp güncelleme isteği/komutu şemaları. */
 export const updateTopUpRequestSchema = z.object({
   body: z.object({
     storeProductId: z.string().min(1, 'StoreProduct is required'),

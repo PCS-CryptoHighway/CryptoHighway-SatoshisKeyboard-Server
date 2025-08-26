@@ -25,6 +25,7 @@ import { toCreateCommand } from './caravan.rotation.request.assembler';
 const builder = new ResponseModelBuilder<CaravanRotation>();
 const caravanRotationBuilder = new ResponseModelBuilder<CaravanRotationItemModel>();
 
+/** Rotation oluşturur. */
 export async function createRotationHandler(req: AuthRequest, res: Response, next: NextFunction) {
   const { type, startsAt } = req.body;
 
@@ -38,6 +39,7 @@ export async function createRotationHandler(req: AuthRequest, res: Response, nex
   }
 }
 
+/** Rotation günceller. */
 export async function updateRotationHandler(req: AuthRequest, res: Response, next: NextFunction) {
   const { id } = req.params;
   const { type, startsAt, endsAt } = req.body;
@@ -52,6 +54,7 @@ export async function updateRotationHandler(req: AuthRequest, res: Response, nex
   }
 }
 
+/** Rotation siler. */
 export async function deleteRotationHandler(req: AuthRequest, res: Response, next: NextFunction) {
   const { id } = req.params;
 
@@ -63,6 +66,7 @@ export async function deleteRotationHandler(req: AuthRequest, res: Response, nex
   }
 }
 
+/** Tekil rotation getirir. Includes destekler. */
 export async function getRotationHandler(req: AuthRequest, res: Response, next: NextFunction) {
   const { id } = req.params;
   const query = requestSchema.parse({ query: req.query });
@@ -75,6 +79,7 @@ export async function getRotationHandler(req: AuthRequest, res: Response, next: 
   }
 }
 
+/** Rotation listesini döner. */
 export const listRotationHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const query = listItemRequestSchema.parse({ query: req.query });
@@ -86,6 +91,7 @@ export const listRotationHandler = async (req: AuthRequest, res: Response, next:
   }
 };
 
+/** Aktif rotation'ı ve item'larını döner. */
 export const getCurrentRotationHandler = async (
   req: AuthRequest,
   res: Response,
@@ -101,6 +107,7 @@ export const getCurrentRotationHandler = async (
   }
 };
 
+/** Rotation'a item ekler. */
 export async function addRotationItemsHandler(req: AuthRequest, res: Response, next: NextFunction) {
   const { id } = req.params;
   const { items } = req.body;
@@ -113,6 +120,7 @@ export async function addRotationItemsHandler(req: AuthRequest, res: Response, n
   }
 }
 
+/** Rotation'dan item siler. */
 export async function deleteRotationItemsHandler(
   req: AuthRequest,
   res: Response,

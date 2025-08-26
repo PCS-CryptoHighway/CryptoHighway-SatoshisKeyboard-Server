@@ -10,6 +10,11 @@ import { prismaProblems } from '../../utils/problems';
 import { delCache, getCache, setCache } from '../../core/services/redis.service';
 import nodemailer from 'nodemailer';
 
+/**
+ * Kullanıcıya doğrulama kodu gönderir.
+ * - 6 haneli kod üretir ve kısa süreliğine Redis'te saklar.
+ * - SMTP üzerinden e-posta ile gönderir.
+ */
 export async function sendVerificationCodeHandler(req: Request, res: Response, next: NextFunction) {
   try {
     const { email } = req.body;
@@ -47,6 +52,11 @@ export async function sendVerificationCodeHandler(req: Request, res: Response, n
   }
 }
 
+/**
+ * Kullanıcının doğrulama kodunu onaylar.
+ * - Redis'teki kod ile eşleşmesini kontrol eder.
+ * - Kullanıcıyı `isVerified=true` olarak günceller.
+ */
 export async function confirmVerificationHandler(req: Request, res: Response, next: NextFunction) {
   try {
     const { email, code } = req.body;

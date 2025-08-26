@@ -24,6 +24,17 @@ import './caravan.rotation.rules';
 
 const router = Router();
 
+/**
+ * Caravan Rotation Routes
+ * GET    /current     -> Aktif rotation ve item'ları
+ * POST   /            -> Rotation oluştur
+ * PUT    /:id         -> Rotation güncelle
+ * DELETE /:id         -> Rotation sil
+ * GET    /:id         -> Rotation getir
+ * GET    /            -> Rotation listele
+ * POST   /:id/items   -> Rotation'a item ekle
+ * DELETE /:id/items   -> Rotation'dan item sil
+ */
 router.get(
   '/current',
   requirePermission('rotation/GET_CURRENT', ['USER', 'ADMIN']),

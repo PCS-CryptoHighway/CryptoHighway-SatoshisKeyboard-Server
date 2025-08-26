@@ -18,7 +18,14 @@ import { requirePermission } from '../../core/middlewares/permission';
 
 const router = Router();
 
-// TODO: openapi dökümanları yazılacak
+/**
+ * Item Routes
+ * POST   /      -> Item oluştur
+ * PUT    /:id   -> Item güncelle
+ * DELETE /:id   -> Item sil
+ * GET    /:id   -> Item getir (includes destekler)
+ * GET    /      -> Item listele
+ */
 router.post(
   '/',
   requirePermission('item/CREATE', ['ADMIN']),

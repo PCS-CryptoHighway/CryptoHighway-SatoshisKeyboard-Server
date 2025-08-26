@@ -17,4 +17,18 @@ module.exports = {
   moduleNameMapper: {
     '^nodemailer$': '<rootDir>/src/__mocks__/nodemailer.ts',
   },
+  reporters: [
+    'default',
+    [
+      'jest-html-reporters',
+      {
+        publicPath: './reports',
+        filename: 'report.html',
+        pageTitle: 'Test Report',
+        expand: true, // suite'leri açık başlat
+        includeFailureMsg: true, // hata mesajlarını göster
+        includeConsoleLog: true, // console.log çıktısını ekle
+      },
+    ],
+  ],
 };

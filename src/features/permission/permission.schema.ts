@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { idParamSchema } from '../../core/types/schema';
 
+/** Permission oluşturma isteği/komutu şemaları. */
 export const createPermissionRequestSchema = z.object({
   body: z.object({
     resourceName: z.string().min(1, 'Resource Name is required'),
@@ -12,6 +13,7 @@ export const createPermissionCommandSchema = z.object({
   action: z.string().min(1, 'Action is required'),
 });
 
+/** Permission güncelleme isteği/komutu şemaları. */
 export const updatePermissionRequestSchema = z.object({
   body: z
     .object({

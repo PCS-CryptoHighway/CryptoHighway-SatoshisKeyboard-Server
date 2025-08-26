@@ -22,6 +22,7 @@ import { Role } from '@prisma/client';
 
 const builder = new ResponseModelBuilder<Role, RoleIncludeMap>(roleIncludeFetchers);
 
+/** Rol oluşturur. */
 export async function createRoleHandler(req: AuthRequest, res: Response, next: NextFunction) {
   const { name, status } = req.body;
 
@@ -35,6 +36,7 @@ export async function createRoleHandler(req: AuthRequest, res: Response, next: N
   }
 }
 
+/** Rol günceller. */
 export async function updateRoleHandler(req: AuthRequest, res: Response, next: NextFunction) {
   const { id } = req.params;
   const { name, status } = req.body;
@@ -49,6 +51,7 @@ export async function updateRoleHandler(req: AuthRequest, res: Response, next: N
   }
 }
 
+/** Rol siler. */
 export async function deleteRoleHandler(req: AuthRequest, res: Response, next: NextFunction) {
   const { id } = req.params;
 
@@ -60,6 +63,7 @@ export async function deleteRoleHandler(req: AuthRequest, res: Response, next: N
   }
 }
 
+/** Tekil rol getirir. Includes destekler. */
 export async function getRoleHandler(req: AuthRequest, res: Response, next: NextFunction) {
   const { id } = req.params;
   const query = requestSchema.parse({ query: req.query });
@@ -72,6 +76,7 @@ export async function getRoleHandler(req: AuthRequest, res: Response, next: Next
   }
 }
 
+/** Rol listesini döner. */
 export const listRoleHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const query = listItemRequestSchema.parse({ query: req.query });
@@ -84,6 +89,7 @@ export const listRoleHandler = async (req: AuthRequest, res: Response, next: Nex
   }
 };
 
+/** Role permission ekler. */
 export async function addRolePermissionsHandler(
   req: AuthRequest,
   res: Response,
@@ -102,6 +108,7 @@ export async function addRolePermissionsHandler(
   }
 }
 
+/** Role permission siler. */
 export async function deleteRolePermissionsHandler(
   req: AuthRequest,
   res: Response,

@@ -3,6 +3,10 @@
 import { Request, Response, NextFunction } from 'express';
 import logger from '../config/logger'; // Winston instance
 
+/**
+ * Temel HTTP istek/cevap loglama middleware'i.
+ * İşlem süresini ve istemci IP bilgisini kaydeder.
+ */
 export default function loggerMiddleware(req: Request, res: Response, next: NextFunction) {
   const start = Date.now();
   const ip = req.ip || 'unknown';

@@ -1,0 +1,107 @@
+=========================================================
+                EXCHANGE SYSTEM FLOW
+=========================================================
+
+Currencies:
+- In-game: USD, PCS
+- Coins  : USDT, PIX
+---------------------------------------------------------
+
+COMMON RULES
+---------------------------------------------------------
+- Maker (offer creator):
+  -> When offer is created, maker's "from" asset is LOCKED
+     (in wallet if in-game, in escrow if coin).
+- Taker (offer acceptor):
+  -> When accept, taker's "to" asset is LOCKED immediately.
+- Settlement:
+  -> When both sides locked, cross-transfer happens.
+- Offer has no expiry. Only trade may expire (on-chain wait).
+
+States:
+- Offer:  OPEN -> FILLED / CANCELLED
+- Trade:  INITIATED -> RESERVED/ONCHAIN_PENDING -> SETTLING
+          -> COMPLETED | FAILED | CANCELLED | EXPIRED
+=========================================================
+
+
+SCENARIO A: IN-GAME ↔ IN-GAME (PCS ↔ USD)
+---------------------------------------------------------
+Example: Maker wants 1000 USD for 100 PCS.
+
+Maker creates offer:
+  [Maker Wallet] -100 PCS (reserved)
+  Offer status = OPEN
+
+Taker accepts offer:
+  [Taker Wallet] -1000 USD
+  [Maker Wallet] +1000 USD
+  [Taker Wallet] +100 PCS (from reserved)
+  Trade status = COMPLETED
+  Offer status = FILLED
+---------------------------------------------------------
+
+
+SCENARIO B: COIN ↔ IN-GAME
+---------------------------------------------------------
+Example: Maker wants 50 USDT for 100 PCS.
+
+B1) Maker in-game, taker coin
+-----------------------------
+Offer creation:
+  [Maker Wallet] -100 PCS (reserved)
+  Offer = OPEN
+
+Taker accepts:
+  [Taker Wallet] transfer 50 USDT -> ESCROW (on-chain)
+  Trade = ONCHAIN_PENDING
+
+When transfer confirmed:
+  [Maker Wallet] +50 USDT (from ESCROW)
+  [Taker Wallet] +100 PCS (released from reserve)
+  Trade = COMPLETED
+  Offer = FILLED
+
+B2) Maker coin, taker in-game
+-----------------------------
+Offer creation:
+  Maker must deposit 50 USDT -> ESCROW
+  Once received -> Offer = OPEN
+
+Taker accepts:
+  [Taker Wallet] -1000 USD -> Maker Wallet
+  [Taker Wallet] receives 50 USDT (from ESCROW)
+  Trade = COMPLETED
+  Offer = FILLED
+---------------------------------------------------------
+
+
+SCENARIO C: COIN ↔ COIN (USDT ↔ PIX)
+---------------------------------------------------------
+Example: Maker wants 100 PIX for 50 USDT.
+
+Offer creation:
+  Maker deposits 50 USDT -> ESCROW
+  Offer = OPEN
+
+Taker accepts:
+  Taker deposits 100 PIX -> ESCROW
+  Trade = ONCHAIN_PENDING
+
+When both confirmed:
+  ESCROW sends:
+    -> 50 USDT -> Taker
+    -> 100 PIX -> Maker
+  Trade = COMPLETED
+  Offer = FILLED
+---------------------------------------------------------
+
+
+FAILURE / CANCELLATION
+---------------------------------------------------------
+- If taker has insufficient funds -> Reject (409/422).
+- If on-chain transfer not received in timeout -> Trade = EXPIRED,
+  reserved assets refunded.
+- Maker may cancel only if offer not yet accepted.
+- On error after funds locked -> Trade = FAILED, requires manual review.
+---------------------------------------------------------

@@ -40,6 +40,9 @@ model User {
   wallet               Wallet?
   topUpTransactions    TopupTransaction[]
   caravanItemPurchases CaravanPurchase[]
+  offers               ExchangeOffer[]
+  sentTrades           ExchangeTrade[]    @relation("TradeFromUser") // varlık gönderdiği işlemler
+  receivedTrades       ExchangeTrade[]    @relation("TradeToUser") // varlık aldığı işlemler
   purchases            Purchase[]
 }
 
@@ -47,8 +50,8 @@ model Wallet {
   id                  String   @id @default(uuid())
   userId              String   @unique
   user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  usdBalance          Decimal  @default(0) @db.Decimal(20, 8)
-  pcsBalance          Decimal  @default(0) @db.Decimal(20, 8)
+  usdBalance          Decimal  @default(0)
+  pcsBalance          Decimal  @default(0)
   solanaWalletAddress String?  @unique
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
@@ -235,16 +238,16 @@ model CaravanPurchase {
 
   fiatAmount   Decimal        @db.Decimal(20, 8)
   fiatCurrency String
-  quantity     Int
-  status       PurchaseStatus
-  externalRef  String?        @unique
-  createdAt    DateTime       @default(now())
-  completedAt  DateTime?
+
+  quantity Int
+  status   String
+
+  externalRef String?
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
 
   purchaseId String   @unique
   purchase   Purchase @relation("PurchaseItem", fields: [purchaseId], references: [id], onDelete: Cascade)
-
-  @@index([userId, createdAt])
 }
 
 model Purchase {
@@ -274,6 +277,19 @@ model Purchase {
   @@index([userId, createdAt])
 }
 
+enum PaymentProvider {
+  APPLE
+  GOOGLE
+  STRIPE
+  INTERNAL
+}
+
+enum Platform {
+  IOS
+  ANDROID
+  WEB
+}
+
 enum PurchaseType {
   TOPUP
   ITEM
@@ -287,15 +303,66 @@ enum PurchaseStatus {
   REFUNDED
 }
 
-enum PaymentProvider {
-  APPLE
-  GOOGLE
-  STRIPE
-  INTERNAL
+enum Currency {
+  USD
+  PCS
+  USDT
+  PIX
 }
 
-enum Platform {
-  IOS
-  ANDROID
-  WEB
+enum OfferStatus {
+  OPEN
+  FILLED
+  CANCELLED
+}
+
+enum FundingStatus {
+  FUNDED
+  PENDING_FUNDS
+}
+
+enum TradeStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+model ExchangeOffer {
+  id      String @id @default(uuid())
+  makerId String
+
+  fromCurrency Currency
+  fromAmount   Decimal
+  toCurrency   Currency
+  toAmount     Decimal
+
+  status       OfferStatus @default(OPEN)
+  fundingStatus   FundingStatus @default(FUNDED)
+  escrowRef       String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  maker   User   @relation(fields: [makerId], references: [id], onDelete: Cascade)
+  trades ExchangeTrade[]
+}
+
+model ExchangeTrade {
+  id      String        @id @default(uuid())
+  offerId String
+  offer   ExchangeOffer @relation(fields: [offerId], references: [id], onDelete: Cascade)
+
+  fromUserId String
+  fromUser   User   @relation("TradeFromUser", fields: [fromUserId], references: [id])
+  toUserId   String
+  toUser     User   @relation("TradeToUser", fields: [toUserId], references: [id])
+
+  fromCurrency Currency
+  fromAmount   Decimal
+  toCurrency   Currency
+  toAmount     Decimal
+
+  status      TradeStatus @default(PENDING)
+  createdAt   DateTime    @default(now())
+  completedAt DateTime?
 }

@@ -16,6 +16,9 @@ import { categoryIncludeFetchers, CategoryIncludeMap } from './category.fetchers
 
 const builder = new ResponseModelBuilder<Category, CategoryIncludeMap>(categoryIncludeFetchers);
 
+/**
+ * Kategori oluşturur.
+ */
 export const createCategoryHandler = async (
   req: AuthRequest,
   res: Response,
@@ -31,6 +34,9 @@ export const createCategoryHandler = async (
   }
 };
 
+/**
+ * Kategori günceller.
+ */
 export const updateCategoryHandler = async (
   req: AuthRequest,
   res: Response,
@@ -47,6 +53,9 @@ export const updateCategoryHandler = async (
   }
 };
 
+/**
+ * Kategori siler.
+ */
 export const deleteCategoryHandler = async (
   req: AuthRequest,
   res: Response,
@@ -61,6 +70,9 @@ export const deleteCategoryHandler = async (
   }
 };
 
+/**
+ * Tekil kategori getirir. Includes destekler.
+ */
 export const getCategoryHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const { id } = req.params;
   const query = requestSchema.parse({ query: req.query });
@@ -74,6 +86,9 @@ export const getCategoryHandler = async (req: AuthRequest, res: Response, next: 
   }
 };
 
+/**
+ * Kategori listesini sayfalı veya basit liste olarak döner.
+ */
 export const listCategoryHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const query = listItemRequestSchema.parse({ query: req.query });
   try {
@@ -85,6 +100,9 @@ export const listCategoryHandler = async (req: AuthRequest, res: Response, next:
   }
 };
 
+/**
+ * Kategoriye bağlı item'ları döner.
+ */
 export const getCategoryItemsHandler = async (
   req: AuthRequest,
   res: Response,

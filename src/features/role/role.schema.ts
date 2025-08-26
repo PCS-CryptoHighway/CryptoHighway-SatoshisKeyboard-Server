@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { idParamSchema } from '../../core/types/schema';
 
+/** Rol oluşturma isteği/komutu şemaları. */
 export const createRoleRequestSchema = z.object({
   body: z.object({
     name: z.string().min(1, 'Name is required'),
@@ -13,6 +14,7 @@ export const createRoleCommandSchema = z.object({
   status: z.enum(['ACTIVE', 'INACTIVE']),
 });
 
+/** Rol güncelleme isteği/komutu şemaları. */
 export const updateRoleRequestSchema = z.object({
   body: z
     .object({

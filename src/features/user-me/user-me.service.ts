@@ -11,13 +11,15 @@ import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListResult, PageResult } from '../../core/rest/result';
 import { Item } from '@prisma/client';
 
+/** Kimliği doğrulanmış kullanıcıyı oluşturur. */
 export async function createAuthUser(data: CreateUserCommand) {
   try {
+    logger.debug('user.create.start', { email: data.email });
     validate(createUserCommandSchema, data);
     const user = await prisma.user.create({
       data,
     });
-    logger.info('User created', { id: user.id, email: user.email });
+    logger.info('user.create.success', { id: user.id, email: user.email });
     eventBus.emit('UserCreated', { userId: user.id });
     return user;
   } catch (error) {
@@ -26,8 +28,10 @@ export async function createAuthUser(data: CreateUserCommand) {
   }
 }
 
+/** Kimliği doğrulanmış kullanıcıyı getirir ve lastLoginAt alanını günceller. */
 export async function getAuthUser(id: string) {
   try {
+    logger.debug('user.get_auth.start', { id });
     const lastLoginAt = new Date();
 
     const user = await prisma.user.update({
@@ -35,7 +39,7 @@ export async function getAuthUser(id: string) {
       data: { lastLoginAt },
     });
 
-    logger.info('User login and fetched', { user });
+    logger.info('user.get_auth.success', { id: user.id, lastLoginAt });
     return user;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -43,15 +47,17 @@ export async function getAuthUser(id: string) {
   }
 }
 
+/** Kimliği doğrulanmış kullanıcıyı günceller. */
 export async function updateAuthUser(data: UpdateUserCommand) {
   const { id, ...updateFields } = data;
   try {
+    logger.debug('user.update.start', { id });
     validate(updateUserCommandSchema, data);
     const user = await prisma.user.update({
       where: { id },
       data: updateFields,
     });
-    logger.info('User updated', { id, email: user.email });
+    logger.info('user.update.success', { id, email: user.email });
     return user;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -59,21 +65,30 @@ export async function updateAuthUser(data: UpdateUserCommand) {
   }
 }
 
+/** Kimliği doğrulanmış kullanıcıyı siler. */
 export async function deleteAuthUser(id: string) {
   try {
+    logger.debug('user.delete.start', { id });
     await prisma.user.delete({ where: { id: id } });
-    logger.info('User deleted', { id });
+    logger.info('user.delete.success', { id });
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'User');
   }
 }
 
+/** Kullanıcının item'larını listeler (paged/list). */
 export async function getUserItems(
   req: ListItemRequest,
   userId: string,
 ): Promise<ListResult<Item> | PageResult<Item>> {
   try {
+    logger.debug('user.items.list.start', {
+      userId,
+      page: req.query.page,
+      size: req.query.size,
+      sort: req.query.sort,
+    });
     const { search, query, page, size, sort } = req.query;
     const baseWhere = buildWhere({
       search,
@@ -121,6 +136,7 @@ export async function getUserItems(
       data: items,
       totalItems,
     };
+    logger.info('user.items.list.success', { userId, count: items.length, totalItems });
     return listResult;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -128,11 +144,14 @@ export async function getUserItems(
   }
 }
 
+/** Kullanıcının cüzdanını getirir. */
 export async function getUserWallet(id: string) {
   try {
+    logger.debug('user.wallet.get.start', { id });
     const wallet = await prisma.wallet.findUnique({
       where: { userId: id },
     });
+    logger.info('user.wallet.get.success', { id, found: Boolean(wallet) });
     return wallet;
   } catch (error) {
     if (error instanceof HttpError) throw error;

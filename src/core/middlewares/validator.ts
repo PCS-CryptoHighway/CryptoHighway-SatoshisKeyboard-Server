@@ -1,8 +1,11 @@
-// src/core/middlewares/validate.ts
 import { AnyZodObject, ZodError } from 'zod';
 import { Request, Response, NextFunction } from 'express';
-import { HttpError } from '../types/error'; // Yolu güncelle!
+import { HttpError } from '../types/error';
 
+/**
+ * Zod tabanlı istek doğrulama middleware factory.
+ * Şema doğrulaması başarısız olursa 400 döner.
+ */
 export function validator(schema: AnyZodObject) {
   return (req: Request, _res: Response, next: NextFunction) => {
     try {

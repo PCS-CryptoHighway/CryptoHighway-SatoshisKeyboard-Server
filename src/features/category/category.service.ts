@@ -10,62 +10,81 @@ import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListResult, PageResult } from '../../core/rest/result';
 import { Category } from '@prisma/client';
 
+/** Kategori oluşturma use-case'i. */
 export const createCategory = async (data: CreateCategoryCommand) => {
   try {
+    logger.debug('category.create.start', { name: data.name });
     validate(createCategoryCommandSchema, data);
     const result = await prisma.category.create({
       data,
     });
+    logger.info('category.create.success', { categoryId: result.id });
     return result;
   } catch (error) {
+    logger.error('category.create.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Category');
   }
 };
 
+/** Kategori güncelleme use-case'i. */
 export const updateCategory = async (data: UpdateCategoryCommand) => {
   try {
+    logger.debug('category.update.start', { id: data.id });
     validate(updateCategoryCommandSchema, data);
     const result = await prisma.category.update({
       where: { id: data.id },
       data,
     });
+    logger.info('category.update.success', { categoryId: result.id });
     return result;
   } catch (error) {
+    logger.error('category.update.failed', { error, id: data.id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Category');
   }
 };
 
+/** Kategori silme use-case'i. */
 export const deleteCategory = async (id: string) => {
   try {
+    logger.debug('category.delete.start', { id });
     const result = await prisma.category.delete({
       where: { id },
     });
-    logger.info('CATEGORY Deleted -> ', result);
+    logger.info('category.delete.success', { categoryId: result.id });
     return result;
   } catch (error) {
+    logger.error('category.delete.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Category');
   }
 };
 
+/** Tekil kategori sorgusu. */
 export const getCategory = async (id: string) => {
   try {
+    logger.debug('category.get.start', { id });
     const result = await prisma.category.findUnique({
       where: { id },
     });
     if (!result) throw new HttpError(404, `Category with id: ${id} is not found`);
     return result;
   } catch (error) {
+    logger.error('category.get.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Category');
   }
 };
 
+/**
+ * Kategori listeleme.
+ * - `page` ve `size` sağlanırsa sayfalı sonuç döner, aksi halde basit liste.
+ */
 export const listCategory = async (req: ListItemRequest) => {
   const { search, query, page, size, sort } = req.query;
   try {
+    logger.debug('category.list.start', { search, query, page, size, sort });
     const where = buildWhere({
       search,
       query,
@@ -103,18 +122,23 @@ export const listCategory = async (req: ListItemRequest) => {
       data: items,
       totalItems,
     };
+    logger.info('category.list.success', { count: items.length, totalItems });
     return listResult;
   } catch (error) {
+    logger.error('category.list.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Category');
   }
 };
 
+/** Kategoriye bağlı item'lar. */
 export const getCategoryItems = async (id: string) => {
   try {
+    logger.debug('category.items.start', { id });
     const items = await prisma.item.findMany({
       where: { categoryId: id },
     });
+    logger.info('category.items.success', { id, count: items.length });
     return items;
   } catch (error) {
     throw prismaProblems(error, 'CategoryItems');
