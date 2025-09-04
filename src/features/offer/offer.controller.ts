@@ -2,7 +2,7 @@ import { NextFunction, response, Response } from 'express';
 import { AuthRequest } from '../../core/types/request';
 import { ChangeOfferStatusCommand, CreateOfferCommand, OfferEntity } from './offer.types';
 import { ResponseModelBuilder } from '../../core/rest/responseModel';
-import { HttpError } from '../../core/types/error';
+import { ErrorCode, HttpError } from '../../core/types/error';
 import { acceptOffer, createOffer, deleteOffer, getOffer, listOffer } from './offer.service';
 import { listItemRequestSchema, requestSchema } from '../../core/types/schema';
 import logger from '../../core/config/logger';
@@ -14,7 +14,8 @@ export async function createOfferHandler(req: AuthRequest, res: Response, next: 
   logger.debug('offer.create.request', { body: req.body, userId: req.user?.uid });
   const { fromAmount, fromCurrency, toAmount, toCurrency } = req.body;
   const makerId = req.user?.uid;
-  if (!makerId) throw new HttpError(403, 'Unauthorized request');
+  if (!makerId)
+    throw new HttpError(403, 'Unauthorized request', undefined, ErrorCode.INVALID_CREDENTIALS);
   const command: CreateOfferCommand = {
     makerId,
     fromAmount,
@@ -87,7 +88,8 @@ export async function acceptOfferHandler(req: AuthRequest, res: Response, next: 
   try {
     const { id } = req.params;
     const userId = req.user?.uid;
-    if (!userId) throw new HttpError(401, 'Unauthorized request');
+    if (!userId)
+      throw new HttpError(401, 'Unauthorized request', undefined, ErrorCode.INVALID_CREDENTIALS);
     const result = await acceptOffer(id, userId);
     logger.info('offer.accept.success', { offerId: id, tradeId: result.id });
     res.status(201).json(result);

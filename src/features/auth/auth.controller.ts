@@ -3,7 +3,7 @@ import { NextFunction, Request, Response } from 'express';
 import { randomInt } from 'crypto';
 import { getHtmlTemplate } from '../../utils/getVerificationHtml';
 import { getVerificationKey } from '../../utils/redisKey';
-import { HttpError } from '../../core/types/error';
+import { ErrorCode, HttpError } from '../../core/types/error';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { prismaProblems } from '../../utils/problems';
@@ -41,7 +41,7 @@ export async function sendVerificationCodeHandler(req: Request, res: Response, n
 
     if (info.rejected?.length) {
       logger.warn('Mail rejected by SMTP server', { rejected: info.rejected });
-      throw new HttpError(500, 'Failed to deliver email');
+      throw new HttpError(500, 'Failed to deliver email', undefined, ErrorCode.INTERNAL_ERROR);
     }
 
     logger.info('Verification code is sended', { email, info });
@@ -62,7 +62,12 @@ export async function confirmVerificationHandler(req: Request, res: Response, ne
     const { email, code } = req.body;
     const redisCode = await getCache<string>(getVerificationKey(email));
     if (!redisCode || redisCode !== code) {
-      throw new HttpError(400, 'Invalid or expired verification code');
+      throw new HttpError(
+        400,
+        'Invalid or expired verification code',
+        undefined,
+        ErrorCode.INVALID_CREDENTIALS,
+      );
     }
     try {
       await prisma.user.update({

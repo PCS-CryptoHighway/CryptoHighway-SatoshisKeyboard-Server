@@ -1,29 +1,34 @@
 import { Prisma } from '@prisma/client';
-import { HttpError } from '../core/types/error';
+import { ErrorCode, HttpError } from '../core/types/error';
 
 /** 404 not found hatası üretir. */
 export function entityNotFound(entity = 'Entity', details?: Record<string, unknown>) {
-  return new HttpError(404, `${entity} not found`, details);
+  return new HttpError(404, `${entity} not found`, details, ErrorCode.ENTITY_NOT_FOUND);
 }
 
 /** 409 conflict (already exists) hatası üretir. */
 export function entityAlreadyExists(entity = 'Entity', details?: Record<string, unknown>) {
-  return new HttpError(409, `${entity} already exists`, details);
+  return new HttpError(409, `${entity} already exists`, details, ErrorCode.ENTITY_ALREADY_EXISTS);
 }
 
 /** 400 foreign key constraint ihlali hatası üretir. */
 export function foreignKeyConstraintFailed(entity = 'Entity', details?: Record<string, unknown>) {
-  return new HttpError(400, `Foreign key constraint failed for ${entity}`, details);
+  return new HttpError(
+    400,
+    `Foreign key constraint failed for ${entity}`,
+    details,
+    ErrorCode.FOREIGN_KEY_CONSTRAINT_FAILED,
+  );
 }
 
 /** 400 validation hatası üretir. */
 export function validationError(message = 'Validation error', details?: Record<string, unknown>) {
-  return new HttpError(400, message, details);
+  return new HttpError(400, message, details, ErrorCode.VALIDATION_ERROR);
 }
 
 /** 500 internal error üretir. */
 export function internalError(details?: Record<string, unknown>) {
-  return new HttpError(500, 'Internal server error', details);
+  return new HttpError(500, 'Internal server error', details, ErrorCode.INTERNAL_ERROR);
 }
 
 /**

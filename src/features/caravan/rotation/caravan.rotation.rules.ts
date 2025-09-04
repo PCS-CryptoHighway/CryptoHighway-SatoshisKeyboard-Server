@@ -1,4 +1,4 @@
-import { HttpError } from '../../../core/types/error';
+import { ErrorCode, HttpError } from '../../../core/types/error';
 import prisma from '../../../core/config/db';
 import { BusinessRule, rulesService } from '../../../core/services/rules.service';
 import { RotationEntity } from './caravan.rotation.types';
@@ -12,7 +12,15 @@ const noOverlapRule: BusinessRule<RotationEntity> = async ({ startsAt, endsAt, t
     },
   });
   if (exists) {
-    return [false, new HttpError(409, `${type} rotation already exists in this time range`)];
+    return [
+      false,
+      new HttpError(
+        409,
+        `${type} rotation already exists in this time range`,
+        undefined,
+        ErrorCode.ENTITY_ALREADY_EXISTS,
+      ),
+    ];
   }
   return [true];
 };
@@ -33,7 +41,15 @@ const noOverlapOnUpdateRule: BusinessRule<RotationEntity> = async ({
     },
   });
   if (exists) {
-    return [false, new HttpError(409, `${type} rotation overlaps another rotation`)];
+    return [
+      false,
+      new HttpError(
+        409,
+        `${type} rotation overlaps another rotation`,
+        undefined,
+        ErrorCode.ENTITY_ALREADY_EXISTS,
+      ),
+    ];
   }
   return [true];
 };

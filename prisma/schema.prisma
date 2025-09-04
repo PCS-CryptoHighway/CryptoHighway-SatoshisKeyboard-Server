@@ -41,8 +41,8 @@ model User {
   topUpTransactions    TopupTransaction[]
   caravanItemPurchases CaravanPurchase[]
   offers               ExchangeOffer[]
-  sentTrades           ExchangeTrade[]    @relation("TradeFromUser") // varlık gönderdiği işlemler
-  receivedTrades       ExchangeTrade[]    @relation("TradeToUser") // varlık aldığı işlemler
+  sentTrades           ExchangeTrade[]    @relation("TradeFromUser") //
+  receivedTrades       ExchangeTrade[]    @relation("TradeToUser") // varlık
   purchases            Purchase[]
 }
 
@@ -221,7 +221,6 @@ model TopupTransaction {
   createdAt   DateTime       @default(now())
   completedAt DateTime?
 
-  // 1-1 back to Purchase
   purchaseId String   @unique
   purchase   Purchase @relation("PurchaseTopup", fields: [purchaseId], references: [id], onDelete: Cascade)
 }

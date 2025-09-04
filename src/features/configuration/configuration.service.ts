@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
-import { HttpError } from '../../core/types/error';
+import { ErrorCode, HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import { validate } from '../../utils/validate';
 import {
@@ -75,7 +75,13 @@ export const getConfiguration = async (id: string) => {
     const result = await prisma.configuration.findUnique({
       where: { id },
     });
-    if (!result) throw new HttpError(404, `Configuration with id: ${id} is not found`);
+    if (!result)
+      throw new HttpError(
+        404,
+        `Configuration with id: ${id} is not found`,
+        undefined,
+        ErrorCode.ENTITY_NOT_FOUND,
+      );
     return result;
   } catch (error) {
     logger.error('configuration.get.failed', { error, id });
@@ -142,7 +148,13 @@ export async function getConfigurationByKey(key: string) {
   try {
     logger.debug('configuration.get_by_key.start', { key });
     const row = await prisma.configuration.findUnique({ where: { key } });
-    if (!row) throw new HttpError(404, `Configuration with key: ${key} is not found`);
+    if (!row)
+      throw new HttpError(
+        404,
+        `Configuration with key: ${key} is not found`,
+        undefined,
+        ErrorCode.ENTITY_NOT_FOUND,
+      );
     logger.info('configuration.get_by_key.success', { id: row.id, key: row.key });
     return { key: row.key, data: row.data };
   } catch (error) {

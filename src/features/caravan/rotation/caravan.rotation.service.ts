@@ -14,7 +14,7 @@ import {
   RotationEntity,
   UpdateRotationCommand,
 } from './caravan.rotation.types';
-import { HttpError } from '../../../core/types/error';
+import { ErrorCode, HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
 import { buildOrderBy, buildWhere } from '../../../utils/filterParser';
 import { ListItemRequest } from '../../../core/types/schema';
@@ -39,7 +39,16 @@ export const createRotation = async (data: CreateRotationCommand) => {
       'caravan.rotation.create',
       entity,
     );
-    if (!ok) throw err ?? new HttpError(409, 'Rotation overlaps existing rotation');
+    if (!ok)
+      throw (
+        err ??
+        new HttpError(
+          409,
+          'Rotation overlaps existing rotation',
+          undefined,
+          ErrorCode.ENTITY_ALREADY_EXISTS,
+        )
+      );
     const result = await prisma.caravanRotation.create({ data: entity });
     logger.info('caravan.rotation.create.success', { id: result.id, type: result.type });
     return result;
@@ -56,13 +65,28 @@ export const updateRotation = async (data: UpdateRotationCommand) => {
     logger.debug('caravan.rotation.update.start', { id: data.id });
     const parsed = validate(updateRotationCommandSchema, data);
     const existing = await prisma.caravanRotation.findUnique({ where: { id: data.id } });
-    if (!existing) throw new HttpError(404, `Rotation with id: ${data.id} is not found`);
+    if (!existing)
+      throw new HttpError(
+        404,
+        `Rotation with id: ${data.id} is not found`,
+        undefined,
+        ErrorCode.ENTITY_NOT_FOUND,
+      );
     const entity = toUpdate(parsed, existing);
     const [ok, err] = await rulesService.runRules<RotationEntity>(
       'caravan.rotation.update',
       entity,
     );
-    if (!ok) throw err ?? new HttpError(409, 'Rotation overlaps another rotation');
+    if (!ok)
+      throw (
+        err ??
+        new HttpError(
+          409,
+          'Rotation overlaps another rotation',
+          undefined,
+          ErrorCode.ENTITY_ALREADY_EXISTS,
+        )
+      );
 
     const result = await prisma.caravanRotation.update({
       where: { id: data.id },
@@ -99,7 +123,13 @@ export const getRotation = async (id: string) => {
     const result = await prisma.caravanRotation.findUnique({
       where: { id },
     });
-    if (!result) throw new HttpError(404, `Rotation with id: ${id} is not found`);
+    if (!result)
+      throw new HttpError(
+        404,
+        `Rotation with id: ${id} is not found`,
+        undefined,
+        ErrorCode.ENTITY_NOT_FOUND,
+      );
     return result;
   } catch (error) {
     logger.error('caravan.rotation.get.failed', { error, id });
@@ -242,7 +272,7 @@ export const getCurrentRotation = async (req: ListItemRequest) => {
       },
     });
     if (!result) {
-      throw new HttpError(404, 'No active rotation found');
+      throw new HttpError(404, 'No active rotation found', undefined, ErrorCode.ENTITY_NOT_FOUND);
     }
     logger.info('caravan.rotation.current.success', { id: result.id, type: result.type });
     return await getRotationItems(req, result.id);

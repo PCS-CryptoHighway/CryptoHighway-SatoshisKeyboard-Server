@@ -1,6 +1,6 @@
 import prisma from '../../../core/config/db';
 import logger from '../../../core/config/logger';
-import { HttpError } from '../../../core/types/error';
+import { ErrorCode, HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
 import { CreateTopUpCommand, UpdateTopUpCommand } from './caravan.topup.types';
 import { ListItemRequest } from '../../../core/types/schema';
@@ -61,7 +61,8 @@ export const getTopUp = async (id: string) => {
   try {
     logger.debug('topup.get.start', { id });
     const topUp = await prisma.topUp.findUnique({ where: { id } });
-    if (!topUp) throw new HttpError(404, `TopUp id:${id} not found`);
+    if (!topUp)
+      throw new HttpError(404, `TopUp id:${id} not found`, undefined, ErrorCode.ENTITY_NOT_FOUND);
     return topUp;
   } catch (error) {
     logger.error('topup.get.failed', { error, id });
