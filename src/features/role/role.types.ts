@@ -2,6 +2,8 @@ import { z } from 'zod';
 import {
   addRolePermissionsCommandSchema,
   addRolePermissionsRequestSchema,
+  assignRoleCommandSchema,
+  assignRoleRequestSchema,
   createRoleCommandSchema,
   createRoleRequestSchema,
   deleteRolePermissionsCommandSchema,
@@ -31,3 +33,6 @@ export type AddRolePermissionsCommand = z.infer<typeof addRolePermissionsCommand
 
 export type DeleteRolePermissionsRequest = z.infer<typeof deleteRolePermissionsRequestSchema>;
 export type DeleteRolePermissionsCommand = z.infer<typeof deleteRolePermissionsCommandSchema>;
+
+export type AssignRoleRequest = z.infer<typeof assignRoleRequestSchema>;
+export type AssignRoleCommand = z.infer<typeof assignRoleCommandSchema>;

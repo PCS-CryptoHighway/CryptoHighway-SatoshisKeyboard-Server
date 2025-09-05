@@ -17,6 +17,10 @@ export async function userSeed() {
     fs.readFileSync(path.resolve(__dirname, 'useritem.seed.json'), 'utf-8'),
   );
   const wallets = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'wallet.seed.json'), 'utf-8'));
+  const roles = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'role.seed.json'), 'utf-8'));
+  const userRoles = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'user-role.seed.json'), 'utf-8'),
+  );
 
   for (const category of categories) {
     await prisma.category.upsert({
@@ -75,6 +79,34 @@ export async function userSeed() {
         avatarUrl: user.avatarUrl,
         isVerified: user.isVerified,
         status: user.status,
+      },
+    });
+  }
+
+  for (const role of roles) {
+    await prisma.role.upsert({
+      where: { id: role.id },
+      update: {},
+      create: {
+        id: role.id,
+        name: role.name,
+        status: role.status,
+      },
+    });
+  }
+
+  for (const ur of userRoles) {
+    await prisma.userRole.upsert({
+      where: {
+        userId_roleId: {
+          userId: ur.userId,
+          roleId: ur.roleId,
+        },
+      },
+      update: {},
+      create: {
+        userId: ur.userId,
+        roleId: ur.roleId,
       },
     });
   }

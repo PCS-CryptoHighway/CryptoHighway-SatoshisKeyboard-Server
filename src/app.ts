@@ -4,7 +4,7 @@ import loggerMiddleware from './core/middlewares/logger';
 import errorMiddleware from './core/middlewares/error';
 import rateLimit from 'express-rate-limit';
 import { authenticator } from './core/middlewares/auth';
-import userRouter from './features/user-me/user-me.routes';
+import userRouter from './features/user/user.route';
 import healthRouter from './features/health/health.routes';
 import authRouter from './features/auth/auth.routes';
 import roleRouter from './features/role/role.routes';

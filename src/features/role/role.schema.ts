@@ -68,3 +68,16 @@ export const deleteRolePermissionsCommandSchema = z.object({
   permissionIds: z.array(z.string().min(1, 'Permission ID cannot be blank')).optional(),
   all: z.boolean().optional(),
 });
+
+export const assignRoleRequestSchema = z.object({
+  body: z.object({
+    roleName: z.string().min(1, 'role name is required'),
+    userId: z.string().min(1, 'user id is required'),
+  }),
+});
+
+export const assignRoleCommandSchema = z.object({
+  roleName: z.string().min(1, 'role name is required'),
+  userId: z.string().min(1, 'user id is required'),
+  assignedBy: z.string().min(1, 'user id is required'),
+});

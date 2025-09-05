@@ -1,8 +1,8 @@
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { validate } from '../../utils/validate';
-import { createWalletCommandSchema, updateWalletCommandSchema } from './wallet.schema';
-import { CreateWalletCommand, UpdateWalletCommand } from './wallet.types';
+import { updateWalletCommandSchema } from './wallet.schema';
+import { UpdateWalletCommand } from './wallet.types';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import { isValidSolanaAddress } from '../../utils/isValidSolanaAddress';
@@ -13,50 +13,31 @@ import { Wallet } from '@prisma/client';
 import { ListResult, PageResult } from '../../core/rest/result';
 
 /** Cüzdan oluşturma use-case'i. */
-export const createWallet = async (data: CreateWalletCommand) => {
+export const createWallet = async (userId: string) => {
   try {
-    logger.debug('wallet.create.start', { userId: data?.userId });
-    validate(createWalletCommandSchema, data);
-    if (data.solanaWalletAddress && !isValidSolanaAddress(data.solanaWalletAddress)) {
-      throw new HttpError(400, 'Solana address is not valid');
-    }
+    logger.debug('wallet.create.start', { userId });
     const existingWallet = await prisma.wallet.findUnique({
       where: {
-        userId: data.userId,
+        userId,
       },
     });
-
     if (existingWallet) {
-      logger.info('wallet.create.exists', { userId: data.userId });
+      logger.info('wallet.create.exists', { userId });
       return existingWallet;
     }
     const result = await prisma.wallet.create({
       data: {
-        ...data,
+        userId,
       },
     });
     logger.info('wallet.create.success', { walletId: result.id, userId: result.userId });
     return result;
   } catch (error) {
-    logger.error('wallet.create.failed', { error, userId: data?.userId });
+    logger.error('wallet.create.failed', { error, userId });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Wallet');
   }
 };
-
-eventBus.on('UserCreated', async event => {
-  try {
-    await createWallet({
-      userId: event.userId,
-      usdBalance: 0,
-      pcsBalance: 0,
-      solanaWalletAddress: '',
-    });
-    logger.info(`[WalletEvent] Wallet has been created succesfully! UserID: ${event.userId}`);
-  } catch (err) {
-    logger.error('[WalletEvent] Creating Wallet Error:', err);
-  }
-});
 
 export const updateWallet = async (data: UpdateWalletCommand) => {
   try {
