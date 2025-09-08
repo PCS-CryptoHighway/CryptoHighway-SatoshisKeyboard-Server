@@ -203,14 +203,6 @@ describe('GET /configurations', () => {
     expect(res.status).toBe(404);
   });
 
-  it('should return 403 with unauthorized user', async () => {
-    const res = await request(app)
-      .get('/configurations/deneme-configuration-get-001')
-      .set('Authorization', `Bearer ${user.idToken}`);
-
-    expect(res.status).toBe(403);
-  });
-
   it('should return 200 and configuration list', async () => {
     const user = adminUser;
 

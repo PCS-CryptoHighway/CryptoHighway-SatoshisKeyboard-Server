@@ -8,17 +8,18 @@ import { createTopUpCommandSchema, updateTopUpCommandSchema } from './caravan.to
 import { buildOrderBy, buildWhere } from '../../../utils/filterParser';
 import { ListResult, PageResult } from '../../../core/rest/result';
 import { TopUp } from '@prisma/client';
+import { ensurePermission } from '../../../core/services/permission.service';
 
 /** TopUp oluşturma use-case'i. */
 export const createTopUp = async (data: CreateTopUpCommand) => {
   try {
+    ensurePermission('topup/CREATE', { allowRoles: ['ADMIN'] });
     logger.debug('topup.create.start', { data });
     createTopUpCommandSchema.parse(data);
     const topUp = await prisma.topUp.create({ data });
     logger.info('topup.create.success', { id: topUp.id });
     return topUp;
   } catch (error) {
-    logger.error('topup.create.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'TopUp');
   }
@@ -27,6 +28,8 @@ export const createTopUp = async (data: CreateTopUpCommand) => {
 /** TopUp güncelleme use-case'i. */
 export const updateTopUp = async (data: UpdateTopUpCommand) => {
   try {
+    ensurePermission('topup/UPDATE', { allowRoles: ['ADMIN'] });
+
     logger.debug('topup.update.start', { id: data.id });
     updateTopUpCommandSchema.parse(data);
     const { id, ...updateData } = data;
@@ -37,7 +40,6 @@ export const updateTopUp = async (data: UpdateTopUpCommand) => {
     logger.info('topup.update.success', { id: topUp.id });
     return topUp;
   } catch (error) {
-    logger.error('topup.update.failed', { error, id: data.id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'TopUp');
   }
@@ -46,11 +48,12 @@ export const updateTopUp = async (data: UpdateTopUpCommand) => {
 /** TopUp silme use-case'i. */
 export const deleteTopUp = async (id: string) => {
   try {
+    ensurePermission('topup/DELETE', { allowRoles: ['ADMIN'] });
+
     logger.debug('topup.delete.start', { id });
     await prisma.topUp.delete({ where: { id } });
     logger.info('topup.delete.success', { id });
   } catch (error) {
-    logger.error('topup.delete.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'TopUp');
   }
@@ -59,12 +62,12 @@ export const deleteTopUp = async (id: string) => {
 /** Tekil TopUp sorgusu. */
 export const getTopUp = async (id: string) => {
   try {
+    ensurePermission('topup/READ', { allowRoles: ['ADMIN', 'USER'] });
     logger.debug('topup.get.start', { id });
     const topUp = await prisma.topUp.findUnique({ where: { id } });
     if (!topUp) throw new HttpError(404, `TopUp id:${id} not found`);
     return topUp;
   } catch (error) {
-    logger.error('topup.get.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'TopUp');
   }
@@ -72,44 +75,50 @@ export const getTopUp = async (id: string) => {
 
 /** TopUp listeleme. */
 export const listTopUp = async (req: ListItemRequest) => {
-  const { search, query, page, size, sort } = req.query;
-  logger.debug('topup.list.start', { search, query, page, size, sort });
-  const where = buildWhere({
-    search,
-    query,
-    searchFields: ['toCurrency'],
-  });
-  const orderBy = buildOrderBy(sort, 'toAmount');
-  const isPaged = page !== undefined && size !== undefined;
+  try {
+    ensurePermission('topup/QUERY', { allowRoles: ['ADMIN', 'USER'] });
+    const { search, query, page, size, sort } = req.query;
+    logger.debug('topup.list.start', { search, query, page, size, sort });
+    const where = buildWhere({
+      search,
+      query,
+      searchFields: ['toCurrency'],
+    });
+    const orderBy = buildOrderBy(sort, 'toAmount');
+    const isPaged = page !== undefined && size !== undefined;
 
-  const [items, totalItems] = await Promise.all([
-    prisma.topUp.findMany({
-      where,
-      orderBy,
-      ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
-    }),
-    prisma.topUp.count({ where }),
-  ]);
-  if (isPaged) {
-    const safeSize = Math.max(size!, 1);
-    const totalPages = Math.max(1, Math.ceil(totalItems / safeSize));
+    const [items, totalItems] = await Promise.all([
+      prisma.topUp.findMany({
+        where,
+        orderBy,
+        ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
+      }),
+      prisma.topUp.count({ where }),
+    ]);
+    if (isPaged) {
+      const safeSize = Math.max(size!, 1);
+      const totalPages = Math.max(1, Math.ceil(totalItems / safeSize));
 
-    const pageResult: PageResult<TopUp> = {
+      const pageResult: PageResult<TopUp> = {
+        data: items,
+        page: page!,
+        size: safeSize,
+        totalItems,
+        totalPages,
+        hasNextPage: page! < totalPages,
+        hasPrevPage: page! > 1,
+      };
+      return pageResult;
+    }
+
+    const listResult: ListResult<TopUp> = {
       data: items,
-      page: page!,
-      size: safeSize,
       totalItems,
-      totalPages,
-      hasNextPage: page! < totalPages,
-      hasPrevPage: page! > 1,
     };
-    return pageResult;
+    logger.info('topup.list.success', { count: items.length, totalItems });
+    return listResult;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'TopUp');
   }
-
-  const listResult: ListResult<TopUp> = {
-    data: items,
-    totalItems,
-  };
-  logger.info('topup.list.success', { count: items.length, totalItems });
-  return listResult;
 };

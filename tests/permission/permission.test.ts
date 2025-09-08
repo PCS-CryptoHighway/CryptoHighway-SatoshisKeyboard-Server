@@ -69,7 +69,7 @@ describe('POST /permissions', () => {
     const res = await request(app)
       .post('/permissions')
       .set('Authorization', `Bearer ${user.idToken}`)
-      .send(createInvalidPermission);
+      .send({ resourceName: 'denemeResource', action: 'DENEMEPERMISSION' });
 
     expect(res.status).toBe(403);
   });

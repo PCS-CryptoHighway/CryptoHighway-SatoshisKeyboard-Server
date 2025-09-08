@@ -34,5 +34,35 @@
     "type": "WEEKLY",
     "startsAt": "2025-08-22T07:00:00.000Z",
     "endsAt": "2025-08-29T07:00:00.000Z"
+  },
+  {
+    "id": "rotation-006",
+    "type": "DAILY",
+    "startsAt": "2025-08-29T07:00:00.000Z",
+    "endsAt": "2025-08-30T07:00:00.000Z"
+  },
+  {
+    "id": "rotation-007",
+    "type": "WEEKLY",
+    "startsAt": "2025-08-30T07:00:00.000Z",
+    "endsAt": "2025-09-06T07:00:00.000Z"
+  },
+  {
+    "id": "rotation-008",
+    "type": "DAILY",
+    "startsAt": "2025-09-06T07:00:00.000Z",
+    "endsAt": "2025-09-07T07:00:00.000Z"
+  },
+  {
+    "id": "rotation-009",
+    "type": "WEEKLY",
+    "startsAt": "2025-09-07T07:00:00.000Z",
+    "endsAt": "2025-09-14T07:00:00.000Z"
+  },
+  {
+    "id": "rotation-010",
+    "type": "DAILY",
+    "startsAt": "2025-09-14T07:00:00.000Z",
+    "endsAt": "2025-09-15T07:00:00.000Z"
   }
 ]

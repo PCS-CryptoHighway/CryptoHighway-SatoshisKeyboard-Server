@@ -35,50 +35,15 @@ const router = Router();
  * POST   /:id/items   -> Rotation'a item ekle
  * DELETE /:id/items   -> Rotation'dan item sil
  */
-router.get(
-  '/current',
-  requirePermission('rotation/GET_CURRENT', ['USER', 'ADMIN']),
-  getCurrentRotationHandler,
-);
-router.post(
-  '/',
-  requirePermission('rotation/CREATE', ['ADMIN']),
-  validator(createRotationRequestSchema),
-  createRotationHandler,
-);
-router.put(
-  '/:id',
-  requirePermission('rotation/UPDATE', ['ADMIN']),
-  validator(updateRotationRequestSchema),
-  updateRotationHandler,
-);
-router.delete(
-  '/:id',
-  requirePermission('rotation/DELETE', ['ADMIN']),
-  validator(deleteRotationRequestSchema),
-  deleteRotationHandler,
-);
-router.get(
-  '/:id',
-  requirePermission('rotation/READ', ['ADMIN']),
-  validator(getRotationRequestSchema),
-  getRotationHandler,
-);
-router.get(
-  '/',
-  requirePermission('rotation/CREATE', ['ADMIN']),
-  validator(listItemRequestSchema),
-  listRotationHandler,
-);
-router.post(
-  '/:id/items',
-  requirePermission('rotation_item/CREATE', ['ADMIN']),
-  validator(addRotationItemsRequestSchema),
-  addRotationItemsHandler,
-);
+router.get('/current', getCurrentRotationHandler);
+router.post('/', validator(createRotationRequestSchema), createRotationHandler);
+router.put('/:id', validator(updateRotationRequestSchema), updateRotationHandler);
+router.delete('/:id', validator(deleteRotationRequestSchema), deleteRotationHandler);
+router.get('/:id', validator(getRotationRequestSchema), getRotationHandler);
+router.get('/', validator(listItemRequestSchema), listRotationHandler);
+router.post('/:id/items', validator(addRotationItemsRequestSchema), addRotationItemsHandler);
 router.delete(
   '/:id/items',
-  requirePermission('rotation_item/CREATE', ['ADMIN']),
   validator(deleteRotationItemsRequestSchema),
   deleteRotationItemsHandler,
 );

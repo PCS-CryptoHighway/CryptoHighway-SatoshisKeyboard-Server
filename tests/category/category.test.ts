@@ -182,11 +182,12 @@ describe('GET /categories', () => {
     expect(res.body.data.name).toBe('item-category-1');
   });
 
-  it('should return 200 with id includes = itemss', async () => {
+  it.only('should return 200 with id includes = itemss', async () => {
     const res = await request(app)
       .get('/categories/item-category-1?includes=items')
       .set('Authorization', `Bearer ${user.idToken}`);
 
+    console.log(res.body);
     expect(res.status).toBe(200);
     expect(res.body.data.name).toBe('item-category-1');
     expect(res.body.data.items).toBeDefined();

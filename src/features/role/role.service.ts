@@ -26,6 +26,7 @@ import { ensurePermission } from '../../core/services/permission.service';
 /** Rol oluşturma use-case'i. */
 export const createRole = async (data: CreateRoleCommand) => {
   try {
+    ensurePermission('role/CREATE', { allowRoles: ['ADMIN'] });
     logger.debug('role.create.start', { name: data?.name });
     validate(createRoleCommandSchema, data);
     const result = await prisma.role.create({
@@ -43,6 +44,7 @@ export const createRole = async (data: CreateRoleCommand) => {
 /** Rol güncelleme use-case'i. */
 export const updateRole = async (data: UpdateRoleCommand) => {
   try {
+    ensurePermission('role/UPDATE', { allowRoles: ['ADMIN'] });
     logger.debug('role.update.start', { id: data?.id });
     validate(updateRoleCommandSchema, data);
     const result = await prisma.role.update({
@@ -61,6 +63,7 @@ export const updateRole = async (data: UpdateRoleCommand) => {
 /** Rol silme use-case'i. */
 export const deleteRole = async (id: string) => {
   try {
+    ensurePermission('role/DELETE', { allowRoles: ['ADMIN'] });
     logger.debug('role.delete.start', { id });
     const result = await prisma.role.delete({
       where: { id },
@@ -76,6 +79,7 @@ export const deleteRole = async (id: string) => {
 /** Tekil rol sorgusu. */
 export const getRole = async (id: string) => {
   try {
+    ensurePermission('role/READ', { allowRoles: ['ADMIN'] });
     logger.debug('role.get.start', { id });
     const result = await prisma.role.findUnique({
       where: { id },
@@ -93,6 +97,7 @@ export const getRole = async (id: string) => {
 export const listRole = async (req: ListItemRequest) => {
   const { search, query, page, size, sort } = req.query;
   try {
+    ensurePermission('role/QUERY', { allowRoles: ['ADMIN'] });
     logger.debug('role.list.start', { search, query, page, size, sort });
     const where = buildWhere({
       search,
@@ -142,6 +147,7 @@ export const listRole = async (req: ListItemRequest) => {
 /** Role permission ekleme. */
 export const addRolePermissions = async (data: AddRolePermissionsCommand) => {
   try {
+    ensurePermission('role/CREATE', { allowRoles: ['ADMIN'] });
     logger.debug('rolePermission.add.start', {
       roleId: data?.roleId,
       count: data?.permissionIds?.length,
@@ -167,6 +173,7 @@ export const addRolePermissions = async (data: AddRolePermissionsCommand) => {
 /** Role permission silme. */
 export const deleteRolePermissions = async (data: DeleteRolePermissionsCommand) => {
   try {
+    ensurePermission('role/DELETE', { allowRoles: ['ADMIN'] });
     logger.debug('rolePermission.delete.start', {
       roleId: data?.roleId,
       all: data?.all,
@@ -200,10 +207,9 @@ export const deleteRolePermissions = async (data: DeleteRolePermissionsCommand) 
   }
 };
 
-// TODO: controller ve routerları yazılacak aşağıdaki 2 fonksiyonun
-
 export const getRolePermissions = async (roleId: string) => {
   try {
+    ensurePermission('role/READ', { allowRoles: ['ADMIN'] });
     logger.debug('rolePermission.get.start', { roleId });
     const rolePermissions = await prisma.rolePermission.findMany({
       where: { roleId },
@@ -219,6 +225,7 @@ export const getRolePermissions = async (roleId: string) => {
 
 export const getRoleUsers = async (roleId: string) => {
   try {
+    ensurePermission('role/READ', { allowRoles: ['ADMIN'] });
     logger.debug('roleUser.get.start', { roleId });
     const users = await prisma.userRole.findMany({
       where: { roleId },
@@ -232,7 +239,7 @@ export const getRoleUsers = async (roleId: string) => {
   }
 };
 
-export async function getRoleByName(db: Tx = prisma, name: string) {
+async function getRoleByName(db: Tx = prisma, name: string) {
   try {
     logger.debug('role.get.name.start', { name });
     const role = await db.role.findUnique({ where: { name } });

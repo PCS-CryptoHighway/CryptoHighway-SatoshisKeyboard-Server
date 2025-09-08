@@ -12,10 +12,12 @@ import { createOfferCommandSchema } from './offer.schema';
 import { ChangeOfferStatusCommand, CreateOfferCommand, OfferEntity } from './offer.types';
 import { ListResult, PageResult } from '../../core/rest/result';
 import { creditIngameBalance, debitIngameBalance, isCoin, isIngame } from './offer.utils';
+import { ensurePermission } from '../../core/services/permission.service';
 
 /** Teklif oluşturma use-case'i. İş kuralları ve fonlama mantığı içerir. */
 export const createOffer = async (data: CreateOfferCommand) => {
   try {
+    ensurePermission('offer/CREATE', { allowRoles: ['USER'] });
     logger.debug('offer.create.validate', { data });
     const parsed = validate(createOfferCommandSchema, data);
     const entity: OfferEntity = toEntity(parsed);
@@ -90,6 +92,7 @@ export const createOffer = async (data: CreateOfferCommand) => {
 /** Teklifi CANCELLED durumuna çeker, gerekli iade işlemlerini yapar. */
 export const deleteOffer = async (command: ChangeOfferStatusCommand) => {
   try {
+    ensurePermission('offer/DELETE', { allowRoles: ['USER'] });
     logger.debug('offer.delete.start', { id: command.id });
     const result = await prisma.$transaction(async tx => {
       const offer = await tx.exchangeOffer.findUnique({ where: { id: command.id } });
@@ -146,6 +149,7 @@ export const deleteOffer = async (command: ChangeOfferStatusCommand) => {
 /** Tekil teklif sorgusu. */
 export const getOffer = async (id: string) => {
   try {
+    ensurePermission('offer/READ', { allowRoles: ['USER', 'ADMIN'] });
     logger.debug('offer.get.start', { id });
     const result = await prisma.exchangeOffer.findUnique({
       where: { id },
@@ -163,6 +167,7 @@ export const getOffer = async (id: string) => {
 export const listOffer = async (req: ListItemRequest) => {
   const { search, query, page, size, sort } = req.query;
   try {
+    ensurePermission('offer/QUERY', { allowRoles: ['USER', 'ADMIN'] });
     logger.debug('offer.list.start', { search, query, page, size, sort });
     const where = buildWhere({
       search,
@@ -211,6 +216,7 @@ export const listOffer = async (req: ListItemRequest) => {
 /** Teklifi kabul eder ve ticareti tamamlar. */
 export const acceptOffer = async (offerId: string, takerId: string) => {
   try {
+    ensurePermission('offer/ACCEPT', { allowRoles: ['USER'] });
     logger.debug('offer.accept.start', { offerId, takerId });
     const result = await prisma.$transaction(async tx => {
       const offer = await tx.exchangeOffer.findUnique({ where: { id: offerId } });

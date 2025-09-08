@@ -26,35 +26,10 @@ const router = Router();
  * GET    /:id   -> Item getir (includes destekler)
  * GET    /      -> Item listele
  */
-router.post(
-  '/',
-  requirePermission('item/CREATE', ['ADMIN']),
-  validator(createItemRequestSchema),
-  createItemHandler,
-);
-router.put(
-  '/:id',
-  requirePermission('item/UPDATE', ['ADMIN']),
-  validator(updateItemRequestSchema),
-  updateItemHandler,
-);
-router.delete(
-  '/:id',
-  requirePermission('item/DELETE', ['ADMIN']),
-  validator(deleteItemRequestSchema),
-  deleteItemHandler,
-);
-router.get(
-  '/:id',
-  requirePermission('item/READ', ['ADMIN']),
-  validator(getItemRequestSchema),
-  getItemHandler,
-);
-router.get(
-  '/',
-  requirePermission('item/QUERY', ['ADMIN']),
-  validator(listItemRequestSchema),
-  listItemHandler,
-);
+router.post('/', validator(createItemRequestSchema), createItemHandler);
+router.put('/:id', validator(updateItemRequestSchema), updateItemHandler);
+router.delete('/:id', validator(deleteItemRequestSchema), deleteItemHandler);
+router.get('/:id', validator(getItemRequestSchema), getItemHandler);
+router.get('/', validator(listItemRequestSchema), listItemHandler);
 
 export default router;
