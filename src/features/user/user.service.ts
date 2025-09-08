@@ -1,39 +1,45 @@
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
-import { CreateUserCommand, UpdateUserCommand } from './user-me.types';
+import { CreateUserCommand, UpdateUserCommand } from './user.types';
 import { HttpError } from '../../core/types/error';
-import { createUserCommandSchema, updateUserCommandSchema } from './user-me.schema';
+import { updateUserCommandSchema } from './user.schema';
 import { validate } from '../../utils/validate';
 import { prismaProblems } from '../../utils/problems';
-import eventBus from '../../core/config/eventBus';
 import { ListItemRequest } from '../../core/types/schema';
 import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListResult, PageResult } from '../../core/rest/result';
 import { Item } from '@prisma/client';
+import { ensurePermission } from '../../core/services/permission.service';
+import { assignRole } from '../role/role.service';
+import { createWallet } from '../wallet/wallet.service';
 
 /** Kimliği doğrulanmış kullanıcıyı oluşturur. */
-export async function createAuthUser(data: CreateUserCommand) {
+export async function createUser(data: CreateUserCommand) {
   try {
-    logger.debug('user.create.start', { email: data.email });
-    validate(createUserCommandSchema, data);
-    const user = await prisma.user.create({
-      data,
+    logger.info('user.create.start', { data });
+    return await prisma.$transaction(async tx => {
+      const user = await tx.user.create({
+        data,
+      });
+      logger.info('user.created', { user });
+      await assignRole({ userId: user.id, roleName: 'USER', assignedBy: user.id }, tx);
+      await createWallet(user.id, tx);
+      logger.info('user.create.end');
+      return user;
     });
-    logger.info('user.create.success', { id: user.id, email: user.email });
-    eventBus.emit('UserCreated', { userId: user.id });
-    return user;
   } catch (error) {
+    console.log(error);
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'User');
   }
 }
 
 /** Kimliği doğrulanmış kullanıcıyı getirir ve lastLoginAt alanını günceller. */
-export async function getAuthUser(id: string) {
+export async function getUser(id: string) {
   try {
+    ensurePermission('user/OWN_READ', { allowRoles: [], ownerId: id });
     logger.debug('user.get_auth.start', { id });
     const lastLoginAt = new Date();
-
     const user = await prisma.user.update({
       where: { id },
       data: { lastLoginAt },
@@ -48,9 +54,10 @@ export async function getAuthUser(id: string) {
 }
 
 /** Kimliği doğrulanmış kullanıcıyı günceller. */
-export async function updateAuthUser(data: UpdateUserCommand) {
+export async function updateUser(data: UpdateUserCommand) {
   const { id, ...updateFields } = data;
   try {
+    ensurePermission('user/OWN_UPDATE', { allowRoles: [], ownerId: id });
     logger.debug('user.update.start', { id });
     validate(updateUserCommandSchema, data);
     const user = await prisma.user.update({
@@ -66,8 +73,9 @@ export async function updateAuthUser(data: UpdateUserCommand) {
 }
 
 /** Kimliği doğrulanmış kullanıcıyı siler. */
-export async function deleteAuthUser(id: string) {
+export async function deleteUser(id: string) {
   try {
+    ensurePermission('user/OWN_DELETE', { allowRoles: [], ownerId: id });
     logger.debug('user.delete.start', { id });
     await prisma.user.delete({ where: { id: id } });
     logger.info('user.delete.success', { id });
@@ -83,6 +91,7 @@ export async function getUserItems(
   userId: string,
 ): Promise<ListResult<Item> | PageResult<Item>> {
   try {
+    ensurePermission('user/OWN_READ', { allowRoles: [], ownerId: userId });
     logger.debug('user.items.list.start', {
       userId,
       page: req.query.page,
@@ -147,6 +156,7 @@ export async function getUserItems(
 /** Kullanıcının cüzdanını getirir. */
 export async function getUserWallet(id: string) {
   try {
+    ensurePermission('user/OWN_READ', { allowRoles: [], ownerId: id });
     logger.debug('user.wallet.get.start', { id });
     const wallet = await prisma.wallet.findUnique({
       where: { userId: id },

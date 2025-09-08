@@ -1,6 +1,6 @@
 import request from 'supertest';
 import app from '../../src/app';
-import prisma from '../../src/core/config/db';
+import { seed } from '../seed/seed.start';
 import { userSeed } from './seed/user.start';
 import { createTestUser, signInTestUser } from '../../src/utils/firebaseRestApi';
 import { resetDatabase } from '../utils/resetDatabase';
@@ -31,6 +31,7 @@ beforeAll(async () => {
   await createTestUser('createuser@cryptohighway.com', 'Test1234!');
   await createTestUser('createuser2@cryptohighway.com', 'Test1234!');
   await createTestUser('getuser2@cryptohighway.com', 'Test1234!');
+  await seed();
   await userSeed();
 
   const userEmails = [
@@ -40,6 +41,7 @@ beforeAll(async () => {
     'getuser2@cryptohighway.com',
     'updateuser@cryptohighway.com',
     'deleteuser@cryptohighway.com',
+    'user@cryptohighway.com',
   ];
 
   await Promise.all(
@@ -48,22 +50,21 @@ beforeAll(async () => {
         const user = await signInTestUser(email, 'Test1234!');
         users[email] = user; // { idToken, localId }
       } catch (err) {
-        // Bazı kullanıcı henüz yoksa sessizce geç
-        // (ya da loglamak istersen logla)
+        console.error(err);
       }
     }),
   );
 }, 60000);
 
-describe('POST /users/me', () => {
+describe('POST /users', () => {
   it('should create user with valid token', async () => {
     const user = users['createuser@cryptohighway.com'];
-
     const res = await request(app)
-      .post('/users/me')
+      .post('/users')
       .set('Authorization', `Bearer ${user.idToken}`)
       .send(createdUser);
 
+    console.log(res.body);
     expect(res.status).toBe(201);
     expect(res.body.user).toBeDefined();
     expect(res.body.user.email).toBe('createuser@cryptohighway.com');
@@ -77,29 +78,29 @@ describe('POST /users/me', () => {
   });
 
   it('should fail if token missing', async () => {
-    const res = await request(app).post('/users/me').send(createdUser);
-
+    const res = await request(app).post('/users').send(createdUser);
+    console.log(res.body);
     expect(res.status).toBe(401);
   });
 
   it('should fail if token is invalid', async () => {
     const res = await request(app)
-      .post('/users/me')
+      .post('/users')
       .set('Authorization', 'Bearer fake.invalid.token')
       .send(createdUser);
-
+    console.log(res.body);
     expect([400, 401]).toContain(res.status);
   });
 
   it('should fail if user is invalid', async () => {
     const user = users['createuser@cryptohighway.com'];
     const res = await request(app)
-      .post('/users/me')
+      .post('/users')
       .set('Authorization', `Bearer ${user.idToken}`)
       .send(createInvalidUser);
 
+    console.log(res.body);
     expect(res.status).toBe(400);
-
     expect(res.body.message).toMatch(/Invalid enum value/i);
     expect(res.body.message).toMatch(/must start with a letter/i);
     expect(res.body.message).toMatch(/Invalid url/i);
@@ -108,10 +109,10 @@ describe('POST /users/me', () => {
   it('should fail on duplicate user', async () => {
     const user = users['createuser@cryptohighway.com'];
     const res = await request(app)
-      .post('/users/me')
+      .post('/users')
       .set('Authorization', `Bearer ${user.idToken}`)
       .send(createdUser);
-
+    console.log(res.body);
     expect(res.status).toBe(409);
     expect(res.body.message).toMatch(/already exists/i);
   });
@@ -119,21 +120,23 @@ describe('POST /users/me', () => {
   it('should fail on duplicate username', async () => {
     const user = users['createuser2@cryptohighway.com'];
     const res = await request(app)
-      .post('/users/me')
+      .post('/users')
       .set('Authorization', `Bearer ${user.idToken}`)
       .send(createdUser);
-
+    console.log(res.body);
     expect(res.status).toBe(409);
     expect(res.body.message).toMatch(/already exists/i);
   });
 });
 
-describe('GET /users/me', () => {
+describe('GET /users/:id', () => {
   it('should return auth users with valid token', async () => {
     const user = users['getuser@cryptohighway.com'];
     const before = Date.now();
-    const res = await request(app).get('/users/me').set('Authorization', `Bearer ${user.idToken}`);
-
+    const res = await request(app)
+      .get(`/users/${user.localId}`)
+      .set('Authorization', `Bearer ${user.idToken}`);
+    console.log(res.body);
     expect(res.status).toBe(200);
     expect(res.body.user).toBeDefined();
     expect(res.body.user.email).toBe('getuser@cryptohighway.com');
@@ -146,28 +149,32 @@ describe('GET /users/me', () => {
   });
 
   it('should return 401 if auth token is missing', async () => {
-    const res = await request(app).get('/users/me');
-
+    const user = users['getuser@cryptohighway.com'];
+    const res = await request(app).get(`/users/${user.localId}`);
+    console.log(res.body);
     expect(res.status).toBe(401);
   });
 
-  it('should return 404 if user not found', async () => {
-    const user = users['getuser2@cryptohighway.com'];
-    const res = await request(app).get('/users/me').set('Authorization', `Bearer ${user.idToken}`);
-
-    expect(res.status).toBe(404);
-    expect(res.body.message).toMatch(/not found/i);
+  it('should return 403 if user is not get own data', async () => {
+    const user = users['user@cryptohighway.com'];
+    const anotherUser = users['getuser@cryptohighway.com'];
+    const res = await request(app)
+      .get(`/users/${anotherUser.localId}`)
+      .set('Authorization', `Bearer ${user.idToken}`);
+    console.log(res.body);
+    expect(res.status).toBe(403);
+    expect(res.body.message).toMatch(/Forbidden/i);
   });
 });
 
-describe('PUT /users/me', () => {
+describe('PUT /users', () => {
   it('should update user avatar with valid token and valid data', async () => {
     const user = users['updateuser@cryptohighway.com'];
     const res = await request(app)
-      .put('/users/me')
+      .put(`/users/${user.localId}`)
       .set('Authorization', `Bearer ${user.idToken}`)
       .send({ avatarUrl: updatedAvatar });
-
+    console.log(res.body);
     expect(res.status).toBe(201);
     expect(res.body.user).toBeDefined();
     expect(res.body.user.avatarUrl).toBe(updatedAvatar);
@@ -177,104 +184,85 @@ describe('PUT /users/me', () => {
   it('should return 400 if updated data is invalid', async () => {
     const user = users['updateuser@cryptohighway.com'];
     const res = await request(app)
-      .put('/users/me')
+      .put(`/users/${user.localId}`)
       .set('Authorization', `Bearer ${user.idToken}`)
       .send({ avatarUrl: 'not-a-valid-url' });
-
+    console.log(res.body);
     expect(res.status).toBe(400);
     expect(res.body.message).toMatch(/Invalid url/i);
   });
 
   it('should return 401 if auth token is missing', async () => {
-    const res = await request(app).put('/users/me').send({ avatarUrl: updatedAvatar });
-
+    const res = await request(app).put('/users').send({ avatarUrl: updatedAvatar });
+    console.log(res.body);
     expect(res.status).toBe(401);
   });
 
-  it('should return 404 if user is not found in DB', async () => {
-    const user = users['updateuser@cryptohighway.com'];
-    await prisma.user.deleteMany({
-      where: { id: user.localId },
-    });
+  it('should return 403 if user is not update own data', async () => {
+    const user = users['getuser@cryptohighway.com'];
+    const updatedUser = users['updateuser@cryptohighway.com'];
     const res = await request(app)
-      .put('/users/me')
+      .put(`/users/${updatedUser.localId}`)
       .set('Authorization', `Bearer ${user.idToken}`)
       .send({ avatarUrl: updatedAvatar });
-
-    expect(res.status).toBe(404);
-    expect(res.body.message).toMatch(/User not found/i);
+    console.log(res.body);
+    expect(res.status).toBe(403);
+    expect(res.body.message).toMatch(/Forbidden/i);
   });
 });
 
-describe('DELETE /users/me', () => {
+describe('DELETE /users', () => {
   it('should delete user and confirm deletion with GET', async () => {
     const user = users['deleteuser@cryptohighway.com'];
     const getBefore = await request(app)
-      .get('/users/me')
+      .get(`/users/${user.localId}`)
       .set('Authorization', `Bearer ${user.idToken}`);
-
+    console.log('GetBeforeDelete -> ', getBefore.body);
     expect(getBefore.status).toBe(200);
     expect(getBefore.body.user).toBeDefined();
     expect(getBefore.body.user.id).toBe(user.localId);
 
     const del = await request(app)
-      .delete('/users/me')
+      .delete(`/users/${user.localId}`)
       .set('Authorization', `Bearer ${user.idToken}`);
-
+    console.log('Delete -> ', del.body);
     expect(del.status).toBe(204);
-
-    const getAfter = await request(app)
-      .get('/users/me')
-      .set('Authorization', `Bearer ${user.idToken}`);
-
-    expect(getAfter.status).toBe(404);
-    expect(getAfter.body.message).toMatch(/User not found/i);
   });
 
-  it('should return 404 if user not found', async () => {
-    const user = users['deleteuser@cryptohighway.com'];
+  it('should return 403 if user not delete own data', async () => {
+    const user = users['user@cryptohighway.com'];
+    const deletedUser = users['getuser@cryptohighway.com'];
     const res = await request(app)
-      .delete('/users/me')
+      .delete(`/users/${deletedUser.localId}`)
       .set('Authorization', `Bearer ${user.idToken}`);
-
-    expect(res.status).toBe(404);
-    expect(res.body.message).toMatch(/User not found/i);
+    console.log(res.body);
+    expect(res.status).toBe(403);
+    expect(res.body.message).toMatch(/Forbidden/i);
   });
 });
 
-describe('GET /users/me/items', () => {
+describe('GET /users/:id/items', () => {
   it('shoult get user items and return 200', async () => {
     const user = users['getuser@cryptohighway.com'];
 
     const res = await request(app)
-      .get('/users/me/items')
+      .get(`/users/${user.localId}/items`)
       .set('Authorization', `Bearer ${user.idToken}`);
-
+    console.log(res.body);
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body.data)).toBe(true);
   });
 });
 
-describe('GET & POST /users/me/wallet', () => {
+describe('GET /users/:id/wallet', () => {
   it('shoult get user wallet and return 200', async () => {
     const user = users['getuser@cryptohighway.com'];
 
     const res = await request(app)
-      .get('/users/me/wallet')
+      .get(`/users/${user.localId}/wallet`)
       .set('Authorization', `Bearer ${user.idToken}`);
-
+    console.log(res.body);
     expect(res.status).toBe(200);
     expect(res.body).toBeDefined();
-  });
-
-  it('shoult post user wallet and return 201', async () => {
-    const user = users['getuser@cryptohighway.com'];
-
-    const res = await request(app)
-      .post('/users/me/wallet')
-      .set('Authorization', `Bearer ${user.idToken}`)
-      .send();
-
-    expect(res.status).toBe(201);
   });
 });

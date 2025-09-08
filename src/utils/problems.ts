@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library.js';
 import { HttpError } from '../core/types/error';
 
 /** 404 not found hatası üretir. */
@@ -34,7 +34,7 @@ export function internalError(details?: Record<string, unknown>) {
  * @returns HttpError
  */
 export function prismaProblems(error: any, entity = 'Entity') {
-  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+  if (error instanceof PrismaClientKnownRequestError) {
     switch (error.code) {
       case 'P2002':
         return entityAlreadyExists(entity, { target: error.meta?.target });

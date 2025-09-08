@@ -1,13 +1,15 @@
-import prisma from '../../core/config/db';
+import prisma, { Tx } from '../../core/config/db';
 import { validate } from '../../utils/validate';
 import {
   addRolePermissionsCommandSchema,
+  assignRoleCommandSchema,
   createRoleCommandSchema,
   deleteRolePermissionsCommandSchema,
   updateRoleCommandSchema,
 } from './role.schema';
 import {
   AddRolePermissionsCommand,
+  AssignRoleCommand,
   CreateRoleCommand,
   DeleteRolePermissionsCommand,
   UpdateRoleCommand,
@@ -19,6 +21,7 @@ import { ListItemRequest } from '../../core/types/schema';
 import logger from '../../core/config/logger';
 import { ListResult, PageResult } from '../../core/rest/result';
 import { Role } from '@prisma/client';
+import { ensurePermission } from '../../core/services/permission.service';
 
 /** Rol oluşturma use-case'i. */
 export const createRole = async (data: CreateRoleCommand) => {
@@ -209,6 +212,7 @@ export const getRolePermissions = async (roleId: string) => {
     logger.info('rolePermission.get.success', { roleId, count: rolePermissions.length });
     return rolePermissions.map(rp => rp.permission);
   } catch (error) {
+    if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'RolePermission');
   }
 };
@@ -223,6 +227,46 @@ export const getRoleUsers = async (roleId: string) => {
     logger.info('roleUser.get.success', { roleId, count: users.length });
     return users.map(u => u.user);
   } catch (error) {
+    if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'RolePermission');
   }
 };
+
+export async function getRoleByName(db: Tx = prisma, name: string) {
+  try {
+    logger.debug('role.get.name.start', { name });
+    const role = await db.role.findUnique({ where: { name } });
+    if (!role) throw new HttpError(404, `role with name: ${name} is not found`);
+    logger.info('role.get.name.success', { name, roleId: role.id });
+    return role;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Role');
+  }
+}
+
+export async function assignRole(data: AssignRoleCommand, db: Tx = prisma) {
+  try {
+    logger.debug('role.assign.start');
+    const { roleName, assignedBy, userId } = validate(assignRoleCommandSchema, data);
+
+    if (!(roleName === 'USER' && assignedBy === userId)) {
+      ensurePermission('role/ASSIGN');
+    }
+
+    const role = await getRoleByName(db, roleName);
+
+    const userRole = await db.userRole.upsert({
+      where: { userId_roleId: { userId, roleId: role.id } }, // DİKKAT: role.id
+      update: {},
+      create: { userId, roleId: role.id, assignedBy, status: 'ACTIVE' },
+      include: { role: true },
+    });
+
+    logger.info('role.assigned', { userId, roleName, roleId: role.id, assignedBy });
+    return userRole;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Role');
+  }
+}

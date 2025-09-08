@@ -1,0 +1,39 @@
+import { HttpError } from '../../core/types/error';
+import { AuthRequest } from '../../core/types/request';
+import { CreateUserCommand, UpdateUserCommand } from './user.types';
+
+/** İstekten CreateUserCommand üretir. */
+export function toCreateCommand(req: AuthRequest): CreateUserCommand {
+  const user = req.user;
+  if (!user) throw new HttpError(401, 'Unauthorized');
+  const { platform, username, avatarUrl } = req.body;
+  const email = user.email;
+  const id = user.uid;
+  if (!email) {
+    throw new HttpError(400, 'Email is required in token');
+  }
+  const command: CreateUserCommand = {
+    id,
+    username,
+    email,
+    status: 'ACTIVE',
+    provider: user.firebase.sign_in_provider,
+    identities: user.firebase.identities,
+    platform,
+    avatarUrl: avatarUrl,
+    isVerified: user.email_verified ?? false,
+  };
+  return command;
+}
+
+/** İstekten UpdateUserCommand üretir. */
+export function toUpdateCommand(req: AuthRequest): UpdateUserCommand {
+  const { avatarUrl } = req.body;
+  const { id } = req.params;
+  const command: UpdateUserCommand = {
+    id,
+    avatarUrl,
+  };
+
+  return command;
+}
