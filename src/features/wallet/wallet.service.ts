@@ -1,4 +1,3 @@
-import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { validate } from '../../utils/validate';
 import { updateWalletCommandSchema } from './wallet.schema';
@@ -6,17 +5,17 @@ import { UpdateWalletCommand } from './wallet.types';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import { isValidSolanaAddress } from '../../utils/isValidSolanaAddress';
-import eventBus from '../../core/config/eventBus';
 import { ListItemRequest } from '../../core/types/schema';
 import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { Wallet } from '@prisma/client';
 import { ListResult, PageResult } from '../../core/rest/result';
+import prisma, { Tx } from '../../core/config/db';
 
 /** Cüzdan oluşturma use-case'i. */
-export const createWallet = async (userId: string) => {
+export const createWallet = async (userId: string, db: Tx = prisma) => {
   try {
     logger.debug('wallet.create.start', { userId });
-    const existingWallet = await prisma.wallet.findUnique({
+    const existingWallet = await db.wallet.findUnique({
       where: {
         userId,
       },
@@ -25,7 +24,7 @@ export const createWallet = async (userId: string) => {
       logger.info('wallet.create.exists', { userId });
       return existingWallet;
     }
-    const result = await prisma.wallet.create({
+    const result = await db.wallet.create({
       data: {
         userId,
       },

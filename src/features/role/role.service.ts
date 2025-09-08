@@ -1,4 +1,4 @@
-import prisma from '../../core/config/db';
+import prisma, { Tx } from '../../core/config/db';
 import { validate } from '../../utils/validate';
 import {
   addRolePermissionsCommandSchema,
@@ -20,9 +20,8 @@ import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListItemRequest } from '../../core/types/schema';
 import logger from '../../core/config/logger';
 import { ListResult, PageResult } from '../../core/rest/result';
-import { Prisma, PrismaClient, Role } from '@prisma/client';
-import { checkPermission, ensurePermission } from '../../core/services/permission.service';
-import { log } from 'console';
+import { Role } from '@prisma/client';
+import { ensurePermission } from '../../core/services/permission.service';
 
 /** Rol oluşturma use-case'i. */
 export const createRole = async (data: CreateRoleCommand) => {
@@ -233,8 +232,6 @@ export const getRoleUsers = async (roleId: string) => {
   }
 };
 
-export type Tx = PrismaClient | Prisma.TransactionClient;
-
 export async function getRoleByName(db: Tx = prisma, name: string) {
   try {
     logger.debug('role.get.name.start', { name });
@@ -248,7 +245,7 @@ export async function getRoleByName(db: Tx = prisma, name: string) {
   }
 }
 
-export async function assignRole(db: Tx = prisma, data: AssignRoleCommand) {
+export async function assignRole(data: AssignRoleCommand, db: Tx = prisma) {
   try {
     logger.debug('role.assign.start');
     const { roleName, assignedBy, userId } = validate(assignRoleCommandSchema, data);
