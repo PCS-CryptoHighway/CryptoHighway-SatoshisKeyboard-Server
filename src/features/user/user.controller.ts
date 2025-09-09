@@ -21,7 +21,7 @@ export async function createUserHandler(req: AuthRequest, res: Response, next: N
   try {
     const command = toCreateCommand(req);
     const user = await createUser(command);
-    res.status(201).json({ user });
+    res.status(201).json(user);
   } catch (error) {
     next(error);
   }
@@ -32,7 +32,7 @@ export async function updateUserHandler(req: AuthRequest, res: Response, next: N
   try {
     const command = toUpdateCommand(req);
     const user = await updateUser(command);
-    res.status(201).json({ user });
+    res.status(201).json(user);
   } catch (error) {
     next(error);
   }
@@ -54,7 +54,7 @@ export async function getUserHandler(req: AuthRequest, res: Response, next: Next
   try {
     const { id: userId } = req.params;
     const user = await getUser(userId);
-    res.status(200).json({ user });
+    res.status(200).json(user);
   } catch (error) {
     next(error);
   }

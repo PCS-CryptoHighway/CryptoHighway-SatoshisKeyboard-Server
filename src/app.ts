@@ -6,7 +6,7 @@ import rateLimit from 'express-rate-limit';
 import { authenticator } from './core/middlewares/auth';
 import userRouter from './features/user/user.route';
 import healthRouter from './features/health/health.routes';
-import authRouter from './features/auth/auth.routes';
+import authRouter from './features/auth/auth.route';
 import roleRouter from './features/role/role.route';
 import permissionRouter from './features/permission/permission.route';
 import categoryRouter from './features/category/category.route';

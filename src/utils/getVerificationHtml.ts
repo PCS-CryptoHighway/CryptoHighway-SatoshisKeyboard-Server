@@ -1,7 +1,7 @@
 /**
  * E-posta doğrulama kodunu içeren HTML şablonunu üretir.
  *
- * @param code Gönderilecek doğrulama kodu (6 haneli)
+ * @param code Gönderilecek doğrulama kodu (4 haneli)
  * @returns HTML string
  */
 export const getHtmlTemplate = (code: string): string => {

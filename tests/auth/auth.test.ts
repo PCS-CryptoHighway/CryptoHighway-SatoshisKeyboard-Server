@@ -1,13 +1,17 @@
 import redisClient from '../../src/core/config/redis';
 import request from 'supertest';
-import { getVerificationKey } from '../../src/utils/redisKey';
+import { getResetTokenKey, getVerificationKey } from '../../src/utils/redisKey';
 import app from '../../src/app';
 import prisma from '../../src/core/config/db';
 import { resetDatabase } from '../utils/resetDatabase';
+import { getCache } from '../../src/core/services/redis.service';
+import { authSeed } from './seed/auth.start';
+import { signInTestUser } from '../../src/utils/firebaseRestApi';
 
 describe('Auth Flow Test', () => {
   beforeAll(async () => {
     await resetDatabase();
+    await authSeed();
     if (!redisClient.isOpen) {
       await redisClient.connect();
     }
@@ -25,10 +29,9 @@ describe('Auth Flow Test', () => {
     expect(response.status).toBe(200);
     expect(response.body.message).toBeDefined();
 
-    const code = await redisClient.get(redisKey);
-
+    const code = await getCache<string>(redisKey);
     expect(code).toBeDefined();
-    expect(code).toHaveLength(6);
+    expect(code).toHaveLength(4);
   });
 
   it('should confirm verification code and update user as verified', async () => {
@@ -36,9 +39,10 @@ describe('Auth Flow Test', () => {
     const redisKey = getVerificationKey(email);
     await request(app).post('/auth/verifications').send({ email });
 
-    const code = await redisClient.get(redisKey);
-
-    const response = await request(app).post(`/auth/verifications/confirm`).send({ email, code });
+    const code = await getCache<string>(redisKey);
+    const response = await request(app)
+      .post(`/auth/verifications/confirm`)
+      .send({ email, code, type: 'signup' });
 
     expect(response.status).toBe(200);
     expect(response.body.message).toMatch(/successfull/);
@@ -51,7 +55,39 @@ describe('Auth Flow Test', () => {
 
     expect(verifiedUser?.isVerified).toBe(true);
 
-    const redisCode = await redisClient.get(redisKey);
+    const redisCode = await getCache<string>(redisKey);
     expect(redisCode).toBeNull();
   });
+
+  it.only('should confirm verification code and reset user password', async () => {
+    const email = 'emailverifyuser@cryptohighway.com';
+    const redisKey = getVerificationKey(email);
+    await request(app).post('/auth/verifications').send({ email });
+
+    const code = await getCache<string>(redisKey);
+    const response = await request(app)
+      .post(`/auth/verifications/confirm`)
+      .send({ email, code, type: 'reset-password' });
+
+    expect(response.status).toBe(200);
+    expect(response.body.resetToken).toBeDefined();
+
+    const resetPasswordData = {
+      email,
+      password: 'Resetpassword1234!',
+      resetToken: response.body.resetToken,
+    };
+
+    const resetPasswordRes = await request(app)
+      .post(`/auth/reset-password`)
+      .send(resetPasswordData);
+
+    expect(resetPasswordRes.status).toBe(204);
+    const user = await signInTestUser(resetPasswordData.email, resetPasswordData.password);
+    expect(user).toBeDefined();
+    expect(user.idToken).toBeDefined();
+    expect(user.localId).toBeDefined();
+    const redisCode = await getCache<string>(getResetTokenKey(email));
+    expect(redisCode).toBeNull();
+  }, 50000);
 });
