@@ -9,10 +9,12 @@ import { ListItemRequest } from '../../core/types/schema';
 import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListResult, PageResult } from '../../core/rest/result';
 import { Game } from '@prisma/client';
+import { ensurePermission } from '../../core/services/permission.service';
 
 /** Oyun oluşturma use-case'i. */
 export const createGame = async (data: CreateGameCommand) => {
   try {
+    ensurePermission('game/CREATE', { allowRoles: ['ADMIN'] });
     logger.debug('game.create.start', { name: data.name });
     validate(createGameCommandSchema, data);
     const result = await prisma.game.create({
@@ -30,6 +32,7 @@ export const createGame = async (data: CreateGameCommand) => {
 /** Oyun güncelleme use-case'i. */
 export const updateGame = async (data: UpdateGameCommand) => {
   try {
+    ensurePermission('game/UPDATE', { allowRoles: ['ADMIN'] });
     logger.debug('game.update.start', { id: data.id });
     validate(updateGameCommandSchema, data);
     const result = await prisma.game.update({
@@ -48,6 +51,7 @@ export const updateGame = async (data: UpdateGameCommand) => {
 /** Oyun silme use-case'i. */
 export const deleteGame = async (id: string) => {
   try {
+    ensurePermission('game/DELETE', { allowRoles: ['ADMIN'] });
     logger.debug('game.delete.start', { id });
     const result = await prisma.game.delete({
       where: { id },
@@ -63,6 +67,7 @@ export const deleteGame = async (id: string) => {
 /** Tekil oyun sorgusu. */
 export const getGame = async (id: string) => {
   try {
+    ensurePermission('game/READ', { allowRoles: ['ADMIN', 'USER'] });
     logger.debug('game.get.start', { id });
     const result = await prisma.game.findUnique({
       where: { id },
@@ -83,6 +88,7 @@ export const getGame = async (id: string) => {
 export const listGame = async (req: ListItemRequest) => {
   const { search, query, page, size, sort } = req.query;
   try {
+    ensurePermission('game/QUERY', { allowRoles: ['ADMIN', 'USER'] });
     logger.debug('game.list.start', { search, query, page, size, sort });
     const where = buildWhere({
       search,
@@ -133,6 +139,7 @@ export const listGame = async (req: ListItemRequest) => {
 /** Oyuna bağlı item'lar. */
 export const getGameItems = async (id: string) => {
   try {
+    ensurePermission('game/ITEMS_READ', { allowRoles: ['ADMIN', 'USER'] });
     logger.debug('game.items.start', { id });
     const items = await prisma.item.findMany({
       where: { gameId: id },

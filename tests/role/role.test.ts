@@ -4,8 +4,6 @@ import { resetDatabase } from '../utils/resetDatabase';
 import { roleSeed } from './seed/role.start';
 import request from 'supertest';
 
-// TODO: /roles/:id/permissions testleri eksik
-
 let permissionUser: {
   idToken: string;
   localId: string;
@@ -84,7 +82,7 @@ describe('POST /roles', () => {
     const res = await request(app)
       .post('/roles')
       .set('Authorization', `Bearer ${user.idToken}`)
-      .send(createInvalidRole);
+      .send({ name: 'ROLE-DENEME', status: 'ACTIVE' });
 
     expect(res.status).toBe(403);
   });

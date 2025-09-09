@@ -29,7 +29,6 @@ const router = Router();
  */
 router.post(
   '/',
-  requirePermission('configuration/CREATE', ['ADMIN']),
   validator(createConfigurationRequestSchema),
   validateConfigValue,
   createConfigurationHandler,
@@ -37,31 +36,15 @@ router.post(
 
 router.put(
   '/:id',
-  requirePermission('configuration/UPDATE', ['ADMIN']),
   validator(updateConfigurationRequestSchema),
   validateConfigValue,
   updateConfigurationHandler,
 );
 
-router.delete(
-  '/:id',
-  requirePermission('configuration/CREATE', ['ADMIN']),
-  validator(deleteConfigurationRequestSchema),
-  deleteConfigurationHandler,
-);
+router.delete('/:id', validator(deleteConfigurationRequestSchema), deleteConfigurationHandler);
 
-router.get(
-  '/:id',
-  requirePermission('configuration/CREATE', ['ADMIN']),
-  validator(getConfigurationRequestSchema),
-  getConfigurationHandler,
-);
+router.get('/:id', validator(getConfigurationRequestSchema), getConfigurationHandler);
 
-router.get(
-  '/',
-  requirePermission('configuration/CREATE', ['ADMIN']),
-  validator(listItemRequestSchema),
-  listConfigurationHandler,
-);
+router.get('/', validator(listItemRequestSchema), listConfigurationHandler);
 
 export default router;

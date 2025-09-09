@@ -187,6 +187,7 @@ describe('GET /categories', () => {
       .get('/categories/item-category-1?includes=items')
       .set('Authorization', `Bearer ${user.idToken}`);
 
+    console.log(res.body);
     expect(res.status).toBe(200);
     expect(res.body.data.name).toBe('item-category-1');
     expect(res.body.data.items).toBeDefined();

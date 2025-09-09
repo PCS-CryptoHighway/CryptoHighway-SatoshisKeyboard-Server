@@ -30,46 +30,16 @@ const router = Router();
  * GET    /:id/items   -> Oyuna bağlı item'lar
  */
 
-router.post(
-  '/',
-  requirePermission('game/CREATE', ['ADMIN']),
-  validator(createGameRequestSchema),
-  createGameHandler,
-);
+router.post('/', validator(createGameRequestSchema), createGameHandler);
 
-router.put(
-  '/:id',
-  requirePermission('game/UPDATE', ['ADMIN']),
-  validator(updateGameRequestSchema),
-  updateGameHander,
-);
+router.put('/:id', validator(updateGameRequestSchema), updateGameHander);
 
-router.delete(
-  '/:id',
-  requirePermission('game/DELETE', ['ADMIN']),
-  validator(deleteGameRequestSchema),
-  deleteGameHandler,
-);
+router.delete('/:id', validator(deleteGameRequestSchema), deleteGameHandler);
 
-router.get(
-  '/:id',
-  requirePermission('game/READ', ['ADMIN', 'USER']),
-  validator(getGameRequestSchema),
-  getGameHandler,
-);
+router.get('/:id', validator(getGameRequestSchema), getGameHandler);
 
-router.get(
-  '/',
-  requirePermission('game/QUERY', ['ADMIN', 'USER']),
-  validator(listItemRequestSchema),
-  listGameHandler,
-);
+router.get('/', validator(listItemRequestSchema), listGameHandler);
 
-router.get(
-  '/:id/items',
-  requirePermission('game/GET_ITEMS', ['ADMIN']),
-  validator(getGameRequestSchema),
-  getGameItemsHandler,
-);
+router.get('/:id/items', validator(getGameRequestSchema), getGameItemsHandler);
 
 export default router;

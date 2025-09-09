@@ -29,46 +29,16 @@ const router = Router();
  * GET    /:id/items   -> Kategoriye bağlı item'lar
  */
 
-router.post(
-  '/',
-  requirePermission('category/CREATE', ['ADMIN']),
-  validator(createCategoryRequestSchema),
-  createCategoryHandler,
-);
+router.post('/', validator(createCategoryRequestSchema), createCategoryHandler);
 
-router.put(
-  '/:id',
-  requirePermission('category/UPDATE', ['ADMIN']),
-  validator(updateCategoryRequestSchema),
-  updateCategoryHandler,
-);
+router.put('/:id', validator(updateCategoryRequestSchema), updateCategoryHandler);
 
-router.delete(
-  '/:id',
-  requirePermission('category/DELETE', ['ADMIN']),
-  validator(deleteCategoryRequestSchema),
-  deleteCategoryHandler,
-);
+router.delete('/:id', validator(deleteCategoryRequestSchema), deleteCategoryHandler);
 
-router.get(
-  '/:id',
-  requirePermission('category/READ', ['ADMIN', 'USER']),
-  validator(getCategoryRequestSchema),
-  getCategoryHandler,
-);
+router.get('/:id', validator(getCategoryRequestSchema), getCategoryHandler);
 
-router.get(
-  '/',
-  requirePermission('category/QUERY', ['ADMIN', 'USER']),
-  validator(listItemRequestSchema),
-  listCategoryHandler,
-);
+router.get('/', validator(listItemRequestSchema), listCategoryHandler);
 
-router.get(
-  '/:id/items',
-  requirePermission('category/GET_ITEMS', ['ADMIN']),
-  validator(getCategoryRequestSchema),
-  getCategoryItemsHandler,
-);
+router.get('/:id/items', validator(getCategoryRequestSchema), getCategoryItemsHandler);
 
 export default router;

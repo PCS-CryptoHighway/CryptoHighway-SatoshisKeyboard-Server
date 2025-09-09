@@ -24,10 +24,12 @@ import { toEntity, toUpdate } from './caravan.rotation.mapper';
 import { ListResult, PageResult } from '../../../core/rest/result';
 import { CaravanRotation } from '@prisma/client';
 import { toCaravanRotationItemModelList } from './caravan.rotation.mapper';
+import { ensurePermission } from '../../../core/services/permission.service';
 
 /** Rotation oluşturma use-case'i. Çakışma kuralları uygulanır. */
 export const createRotation = async (data: CreateRotationCommand) => {
   try {
+    ensurePermission('rotation/CREATE', { allowRoles: ['ADMIN'] });
     logger.debug('caravan.rotation.create.start', {
       type: data.type,
       startsAt: data.startsAt,
@@ -53,6 +55,8 @@ export const createRotation = async (data: CreateRotationCommand) => {
 /** Rotation güncelleme use-case'i. */
 export const updateRotation = async (data: UpdateRotationCommand) => {
   try {
+    ensurePermission('rotation/UPDATE', { allowRoles: ['ADMIN'] });
+
     logger.debug('caravan.rotation.update.start', { id: data.id });
     const parsed = validate(updateRotationCommandSchema, data);
     const existing = await prisma.caravanRotation.findUnique({ where: { id: data.id } });
@@ -80,6 +84,8 @@ export const updateRotation = async (data: UpdateRotationCommand) => {
 /** Rotation silme use-case'i. */
 export const deleteRotation = async (id: string) => {
   try {
+    ensurePermission('rotation/DELETE', { allowRoles: ['ADMIN'] });
+
     logger.debug('caravan.rotation.delete.start', { id });
     const result = await prisma.caravanRotation.delete({
       where: { id },
@@ -95,6 +101,8 @@ export const deleteRotation = async (id: string) => {
 /** Tekil rotation sorgusu. */
 export const getRotation = async (id: string) => {
   try {
+    ensurePermission('rotation/READ', { allowRoles: ['ADMIN'] });
+
     logger.debug('caravan.rotation.get.start', { id });
     const result = await prisma.caravanRotation.findUnique({
       where: { id },
@@ -112,6 +120,8 @@ export const getRotation = async (id: string) => {
 export const listRotation = async (req: ListItemRequest) => {
   const { search, query, page, size, sort } = req.query;
   try {
+    ensurePermission('rotation/QUERY', { allowRoles: ['ADMIN'] });
+
     logger.debug('caravan.rotation.list.start', { search, query, page, size, sort });
     const where = buildWhere({
       search,
@@ -161,6 +171,8 @@ export const listRotation = async (req: ListItemRequest) => {
 /** Rotation'a item ekleme. */
 export const addRotationItems = async (data: AddRotationItemsCommand) => {
   try {
+    ensurePermission('rotation/CREATE', { allowRoles: ['ADMIN'] });
+
     logger.debug('caravan.rotation.items.add.start', {
       rotationId: data.rotationId,
       count: data.items?.length,
@@ -188,6 +200,8 @@ export const addRotationItems = async (data: AddRotationItemsCommand) => {
 /** Rotation'dan item silme. */
 export const deleteRotationItems = async (data: DeleteRotationItemsCommand) => {
   try {
+    ensurePermission('rotation/DELETE', { allowRoles: ['ADMIN'] });
+
     logger.debug('caravan.rotation.items.delete.start', {
       rotationId: data.rotationId,
       all: data.all,
@@ -231,6 +245,7 @@ export const deleteRotationItems = async (data: DeleteRotationItemsCommand) => {
 export const getCurrentRotation = async (req: ListItemRequest) => {
   const now = new Date();
   try {
+    ensurePermission('rotation/CURRENT', { allowRoles: ['ADMIN', 'USER'] });
     logger.debug('caravan.rotation.current.start');
     const result = await prisma.caravanRotation.findFirst({
       where: {
