@@ -1,28 +1,30 @@
 import { NextFunction, Request, Response } from 'express';
-// import transporter from '../../core/config/transporter';
-import { randomInt } from 'crypto';
+import crypto, { randomInt } from 'crypto';
 import { getHtmlTemplate } from '../../utils/getVerificationHtml';
-import { getVerificationKey } from '../../utils/redisKey';
+import { getResetTokenKey, getVerificationKey } from '../../utils/redisKey';
 import { HttpError } from '../../core/types/error';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { prismaProblems } from '../../utils/problems';
 import { delCache, getCache, setCache } from '../../core/services/redis.service';
 import nodemailer from 'nodemailer';
+import { confirmVerificationSchema, resetPasswordSchema } from './auth.schema';
+import admin from '../../core/config/firebase';
 
 /**
  * Kullanıcıya doğrulama kodu gönderir.
- * - 6 haneli kod üretir ve kısa süreliğine Redis'te saklar.
+ * - 4 haneli kod üretir ve kısa süreliğine Redis'te saklar.
  * - SMTP üzerinden e-posta ile gönderir.
  */
 export async function sendVerificationCodeHandler(req: Request, res: Response, next: NextFunction) {
   try {
+    logger.info('auth.verification.code.start');
+
     const { email } = req.body;
 
-    const code = randomInt(100000, 999999).toString();
-
+    const code = randomInt(1000, 9999).toString();
+    logger.debug('auth.verification.code.cached', { code });
     await setCache(getVerificationKey(email), code, 60 * 1000);
-
     const transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,
       port: 465,
@@ -32,25 +34,23 @@ export async function sendVerificationCodeHandler(req: Request, res: Response, n
         pass: process.env.SMTP_PASS,
       },
     });
-
     const info = await transporter.sendMail({
       from: 'CryptoHighway <info@cryptohighway.app>',
       to: email,
       html: getHtmlTemplate(code),
     });
-
     if (info.rejected?.length) {
       logger.warn('Mail rejected by SMTP server', { rejected: info.rejected });
       throw new HttpError(500, 'Failed to deliver email');
     }
-
     logger.info('Verification code is sended', { email, info });
-
     res.status(200).json({ message: 'Verification code is sended to ' + email });
   } catch (error) {
     next(error);
   }
 }
+
+const RESET_TOKEN_TTL_SECONDS = 15 * 60;
 
 /**
  * Kullanıcının doğrulama kodunu onaylar.
@@ -59,24 +59,103 @@ export async function sendVerificationCodeHandler(req: Request, res: Response, n
  */
 export async function confirmVerificationHandler(req: Request, res: Response, next: NextFunction) {
   try {
-    const { email, code } = req.body;
+    const { email, code, type } = confirmVerificationSchema.parse(req).body;
     const redisCode = await getCache<string>(getVerificationKey(email));
+    logger.debug('auth.confirm.verification.start', {
+      email,
+      type,
+      code,
+      redisCode,
+    });
     if (!redisCode || redisCode !== code) {
       throw new HttpError(400, 'Invalid or expired verification code');
     }
-    try {
-      await prisma.user.update({
-        where: { email },
-        data: { isVerified: true },
-      });
-    } catch (err) {
-      if (err instanceof HttpError) throw err;
-      throw prismaProblems(err, 'User');
+    if (type === 'signup') {
+      try {
+        await prisma.user.update({
+          where: { email },
+          data: { isVerified: true },
+        });
+        await delCache(getVerificationKey(email));
+        logger.info('auth.verify.signup.success', { email });
+        res.status(200).json({
+          message: 'verification is successfull',
+        });
+      } catch (err) {
+        if (err instanceof HttpError) throw err;
+        throw prismaProblems(err, 'User');
+      }
     }
+
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (!user) {
+      await delCache(getVerificationKey(email));
+      logger.warn('auth.verify.reset.user_not_found', { email });
+      throw new HttpError(400, 'Invalid or expired verification code');
+    }
+    const resetToken = crypto.randomBytes(32).toString('base64url');
+    await setCache(
+      getResetTokenKey(email),
+      JSON.stringify({
+        userId: user.id,
+        email: user.email,
+        createdAt: Date.now(),
+        used: false,
+        resetToken: resetToken,
+      }),
+      RESET_TOKEN_TTL_SECONDS,
+    );
     await delCache(getVerificationKey(email));
-    res.status(200).json({
-      message: 'verification is successfull',
+    logger.info('auth.verify.reset.success', {
+      email: email,
+      userId: user.id,
+      ttl: RESET_TOKEN_TTL_SECONDS,
     });
+    res.status(200).json({
+      resetToken,
+      expiresIn: RESET_TOKEN_TTL_SECONDS,
+      message: 'verification is successful',
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function resetPasswordHandler(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { email, password, resetToken } = resetPasswordSchema.parse(req).body;
+    const cacheVal = await getCache<string>(getResetTokenKey(email));
+    logger.info('auth.reset-password.start', { email, password, resetToken });
+    if (!cacheVal) {
+      throw new HttpError(404, 'Reset token not found or expired');
+    }
+    const tokenData = JSON.parse(cacheVal) as {
+      userId: string;
+      email: string;
+      createdAt: number;
+      used: boolean;
+      resetToken: string;
+    };
+
+    if (tokenData.used) {
+      throw new HttpError(410, 'Reset token already used');
+    }
+
+    if (tokenData.resetToken !== resetToken) {
+      throw new HttpError(400, 'Invalid reset token');
+    }
+
+    const user = await prisma.user.findUnique({ where: { id: tokenData.userId } });
+    if (!user) {
+      await delCache(getResetTokenKey(email));
+      throw new HttpError(404, 'User not found');
+    }
+
+    const uid = user.id; // veya user.firebaseUid
+    await admin.auth().updateUser(uid, { password });
+    await admin.auth().revokeRefreshTokens(uid);
+    await delCache(getResetTokenKey(email));
+    res.status(204).send();
   } catch (error) {
     next(error);
   }

@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "roleId": "role-user",
+    "permissionId": "user-own-read"
+  },
+  {
+    "roleId": "role-user",
+    "permissionId": "user-own-delete"
+  },
+  {
+    "roleId": "role-user",
+    "permissionId": "user-own-update"
+  }
+]
