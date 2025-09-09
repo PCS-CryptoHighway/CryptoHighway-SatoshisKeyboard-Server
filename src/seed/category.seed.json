@@ -1,26 +1,26 @@
 [
   {
     "id": "item-category-1",
-    "name": "item-category-1"
+    "name": "Kılıç"
   },
   {
     "id": "item-category-2",
-    "name": "item-category-2"
+    "name": "Balta"
   },
   {
     "id": "item-category-3",
-    "name": "item-category-3"
+    "name": "Hızlandırıcı"
   },
   {
     "id": "update-category",
-    "name": "update-category"
+    "name": "Yavaşlatıcı"
   },
   {
     "id": "delete-category",
-    "name": "delete-category"
+    "name": "Koşturucu"
   },
   {
     "id": "get-category",
-    "name": "get-category"
+    "name": "Yüzdürücü"
   }
 ]
