@@ -159,3 +159,18 @@ export async function resetPasswordHandler(req: Request, res: Response, next: Ne
     next(error);
   }
 }
+
+export async function checkEmailHandler(req: Request, res: Response, next: NextFunction) {
+  try {
+    logger.info('auth.verification.code.start');
+    const { email } = req.body;
+
+    const user = await admin.auth().getUserByEmail(email);
+    res.status(200).json({ exists: true });
+  } catch (error: any) {
+    if (error?.code === 'auth/user-not-found') {
+      res.status(200).json({ exists: false });
+    }
+    next(error);
+  }
+}

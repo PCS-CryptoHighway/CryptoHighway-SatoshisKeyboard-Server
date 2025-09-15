@@ -34,6 +34,21 @@ describe('Auth Flow Test', () => {
     expect(code).toHaveLength(4);
   });
 
+  it.only('should checkEmail and return exists with email', async () => {
+    const existsEmail = 'yusufsonmez951@gmail.com';
+    const notExistsEmail = 'deneme@gmail.com';
+
+    const existsRes = await request(app).post('/auth/check-email').send({ email: existsEmail });
+    expect(existsRes.status).toBe(200);
+    expect(existsRes.body.exists).toBe(true);
+
+    const notExistsRes = await request(app)
+      .post('/auth/check-email')
+      .send({ email: notExistsEmail });
+    expect(notExistsRes.status).toBe(200);
+    expect(notExistsRes.body.exists).toBe(false);
+  });
+
   it('should confirm verification code and update user as verified', async () => {
     const email = 'emailverifyuser@cryptohighway.com';
     const redisKey = getVerificationKey(email);
@@ -59,7 +74,7 @@ describe('Auth Flow Test', () => {
     expect(redisCode).toBeNull();
   });
 
-  it.only('should confirm verification code and reset user password', async () => {
+  it('should confirm verification code and reset user password', async () => {
     const email = 'emailverifyuser@cryptohighway.com';
     const redisKey = getVerificationKey(email);
     await request(app).post('/auth/verifications').send({ email });

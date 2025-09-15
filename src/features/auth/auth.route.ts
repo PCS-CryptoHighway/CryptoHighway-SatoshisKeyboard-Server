@@ -1,7 +1,13 @@
 import { Router } from 'express';
 import { validator } from '../../core/middlewares/validator';
-import { confirmVerificationSchema, resetPasswordSchema, verifyRequestSchema } from './auth.schema';
 import {
+  checkEmailSchema,
+  confirmVerificationSchema,
+  resetPasswordSchema,
+  verifyRequestSchema,
+} from './auth.schema';
+import {
+  checkEmailHandler,
   confirmVerificationHandler,
   resetPasswordHandler,
   sendVerificationCodeHandler,
@@ -24,5 +30,7 @@ router.post(
 );
 
 router.post('/reset-password', validator(resetPasswordSchema), resetPasswordHandler);
+
+router.post('/check-email', validator(checkEmailSchema), checkEmailHandler);
 
 export default router;

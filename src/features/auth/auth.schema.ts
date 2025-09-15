@@ -20,6 +20,12 @@ export const confirmVerificationSchema = z.object({
   }),
 });
 
+export const checkEmailSchema = z.object({
+  body: z.object({
+    email: z.string().email(),
+  }),
+});
+
 export const resetPasswordSchema = z.object({
   body: z.object({
     email: z.string().email(),
