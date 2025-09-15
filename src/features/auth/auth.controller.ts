@@ -35,7 +35,7 @@ export async function sendVerificationCodeHandler(req: Request, res: Response, n
       },
     });
     const info = await transporter.sendMail({
-      from: 'CryptoHighway <info@cryptohighway.app>',
+      from: 'CryptoHighway <noreply@cryptohighway.app>',
       to: email,
       html: getHtmlTemplate(code),
     });
@@ -61,6 +61,7 @@ export async function confirmVerificationHandler(req: Request, res: Response, ne
   try {
     const { email, code, type } = confirmVerificationSchema.parse(req).body;
     const redisCode = await getCache<string>(getVerificationKey(email));
+    console.log(redisCode);
     logger.debug('auth.confirm.verification.start', {
       email,
       type,
@@ -72,18 +73,16 @@ export async function confirmVerificationHandler(req: Request, res: Response, ne
     }
     if (type === 'signup') {
       try {
-        await prisma.user.update({
-          where: { email },
-          data: { isVerified: true },
-        });
+        const user = await admin.auth().getUserByEmail(email);
+        const uid = user.uid;
+        await admin.auth().updateUser(uid, { emailVerified: true });
         await delCache(getVerificationKey(email));
         logger.info('auth.verify.signup.success', { email });
         res.status(200).json({
           message: 'verification is successfull',
         });
       } catch (err) {
-        if (err instanceof HttpError) throw err;
-        throw prismaProblems(err, 'User');
+        throw err;
       }
     }
 
