@@ -4,7 +4,7 @@ import {
   createUserSchema,
   updateUserCommandSchema,
   updateUserSchema,
-} from './user-me.schema';
+} from './user.schema';
 
 export type CreateUserRequest = z.infer<typeof createUserSchema>['body'];
 

@@ -1,31 +1,95 @@
 import { getSecureContext } from '../config/context';
+import { HttpError } from '../types/error';
+
+type PermissionOptions = {
+  ownerId?: string;
+  /** Son segmentteki OWN işaretinin prefix'i. Varsayılan: "OWN_" */
+  ownerPrefix?: string;
+  allowRoles?: string[];
+};
+
+/** "user/OWN_UPDATE" gibi son segmentten OWN_* algılar. */
+function isOwnPermission(permission: string, ownerPrefix = 'OWN_'): boolean {
+  const actionSegment = permission.split('/').pop() ?? '';
+  return actionSegment.toUpperCase().startsWith(ownerPrefix.toUpperCase());
+}
 
 /**
- * Kullanıcının bir permission string'ine (örn: "role/update") erişimi olup olmadığını kontrol eder.
- * - SUPER_ADMIN ise her zaman true döner.
- * - allowRoles'dan biri varsa true döner.
- * - permission varsa true döner.
- *
- * @param permission string (örn: "item/create", "role/update" ...)
- * @param allowRoles (opsiyonel) İzin için yeterli olacak roller. (örn: ["ADMIN"])
- * @returns boolean
+ * Örnek izinler:
+ * - "user/UPDATE"
+ * - "user/OWN_UPDATE"  -> sahiplik gerektirir (ctx.userId === ownerId) + izin match
+ * - "trade/OWN_CANCEL" -> sahiplik gerektirir
  */
-export function checkPermission(permission: string, allowRoles: string[] = []): boolean {
+export function checkPermission(
+  permission: string,
+  { ownerId, ownerPrefix = 'OWN_', allowRoles = [] }: PermissionOptions = {},
+): boolean {
   const ctx = getSecureContext();
-
   if (!ctx) return false;
 
-  if (ctx.roles.includes('SUPER_ADMIN')) {
-    return true;
+  // 1) Süper admin
+  if (ctx.roles.includes('SUPER_ADMIN')) return true;
+
+  // 2) Role bazlı yetki
+  if (ctx.roles.some(r => allowRoles.includes(r))) return true;
+
+  // 3) OWN_* izin ise: hem sahiplik hem explicit izin gerekir
+  if (isOwnPermission(permission, ownerPrefix)) {
+    if (!ownerId) return false;
+    if (String(ctx.userId) !== String(ownerId)) return false;
+    return ctx.permissions.includes(permission);
   }
 
-  if (ctx.roles.some(r => allowRoles.includes(r))) {
-    return true;
+  // 4) Düz izin kontrolü
+  return ctx.permissions.includes(permission);
+}
+
+/**
+ * checkPermission başarısızsa HttpError fırlatır.
+ * - Context yoksa 401 Unauthorized
+ * - Yetki yoksa 403 Forbidden
+ */
+export function ensurePermission(permission: string, opts: PermissionOptions = {}): void {
+  const ctx = getSecureContext();
+  if (!ctx) {
+    throw new HttpError(401, 'Unauthorized', {
+      permission,
+      reason: 'NO_CONTEXT',
+    });
   }
 
-  if (ctx.permissions.includes(permission)) {
-    return true;
+  // Önce dene: geçtiyse erken çık (gereksiz hesap yok)
+  if (checkPermission(permission, opts)) return;
+
+  const { ownerId, ownerPrefix = 'OWN_', allowRoles = [] } = opts;
+
+  // Buradan sonrası sadece başarısızlıkta çalışır
+  const own = isOwnPermission(permission, ownerPrefix);
+
+  const details: Record<string, unknown> = {
+    permission,
+    isOwn: own,
+    ctxUserId: ctx.userId ?? null,
+    ownerId: ownerId ?? null,
+    roles: ctx.roles,
+    // Güvenlik için tüm permission listesini eklemiyoruz.
+  };
+
+  // Hata nedenini daha anlamlı yazalım
+  if (own) {
+    if (!ownerId) {
+      details.reason = 'OWN_PERMISSION_REQUIRES_OWNER_ID';
+    } else if (String(ctx.userId) !== String(ownerId)) {
+      details.reason = 'OWNER_MISMATCH';
+    } else {
+      // Sahiplik sağlanmış, o halde explicit OWN_* izni eksik
+      details.reason = 'MISSING_OWN_PERMISSION';
+    }
+  } else {
+    // Ne rol ne de düz permission yeterli
+    details.reason = 'MISSING_PERMISSION_OR_ROLE';
+    details.allowRolesTried = allowRoles;
   }
 
-  return false;
+  throw new HttpError(403, 'Forbidden', details);
 }

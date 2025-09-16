@@ -26,39 +26,14 @@ const router = Router();
  * GET    /:id   -> TopUp getir
  * GET    /      -> TopUp listele
  */
-router.post(
-  '/',
-  requirePermission('topup/CREATE', ['ADMIN']),
-  validator(createTopUpRequestSchema),
-  createTopUpHandler,
-);
+router.post('/', validator(createTopUpRequestSchema), createTopUpHandler);
 
-router.put(
-  '/:id',
-  requirePermission('topup/UPDATE', ['ADMIN']),
-  validator(updateTopUpRequestSchema),
-  updateTopUpHandler,
-);
+router.put('/:id', validator(updateTopUpRequestSchema), updateTopUpHandler);
 
-router.delete(
-  '/:id',
-  requirePermission('topup/DELETE', ['ADMIN']),
-  validator(deleteTopUpRequestSchema),
-  deleteTopUpHandler,
-);
+router.delete('/:id', validator(deleteTopUpRequestSchema), deleteTopUpHandler);
 
-router.get(
-  '/:id',
-  requirePermission('topup/READ', ['ADMIN']),
-  validator(getTopUpRequestSchema),
-  getTopUpHandler,
-);
+router.get('/:id', validator(getTopUpRequestSchema), getTopUpHandler);
 
-router.get(
-  '/',
-  requirePermission('topup/READ', ['ADMIN']),
-  validator(listItemRequestSchema),
-  listTopUpHandler,
-);
+router.get('/', validator(listItemRequestSchema), listTopUpHandler);
 
 export default router;

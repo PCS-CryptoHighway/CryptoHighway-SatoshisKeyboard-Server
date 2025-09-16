@@ -1,17 +1,14 @@
 import { Router } from 'express';
 import {
-  createAuthUserHandler,
-  createUserWalletHandler,
-  deleteAuthUserHandler,
-  getAuthUserHandler,
+  createUserHandler,
+  deleteUserHandler,
+  getUserHandler,
   getUserItemsHandler,
   getUserWalletHandler,
-  updateAuthUserHandler,
-  updateUserWalletHandler,
-} from './user-me.controller';
+  updateUserHandler,
+} from './user.controller';
 import { validator } from '../../core/middlewares/validator';
-import { createUserSchema, updateUserSchema } from './user-me.schema';
-import { createWalletRequestSchema, updateWalletRequestSchema } from '../wallet/wallet.schema';
+import { createUserSchema, updateUserSchema } from './user.schema';
 import { listItemRequestSchema } from '../../core/types/schema';
 
 /**
@@ -294,14 +291,12 @@ import { listItemRequestSchema } from '../../core/types/schema';
  */
 const router = Router();
 
-router.post('/me', validator(createUserSchema), createAuthUserHandler);
-router.get('/me', getAuthUserHandler);
-router.put('/me', validator(updateUserSchema), updateAuthUserHandler);
-router.delete('/me', deleteAuthUserHandler);
-router.get('/me/items', validator(listItemRequestSchema), getUserItemsHandler);
-router.get('/me/wallet', getUserWalletHandler);
-router.post('/me/wallet', validator(createWalletRequestSchema), createUserWalletHandler);
-router.put('/me/wallet', validator(updateWalletRequestSchema), updateUserWalletHandler);
+router.post('/', validator(createUserSchema), createUserHandler);
+router.get('/:id', getUserHandler);
+router.put('/:id', validator(updateUserSchema), updateUserHandler);
+router.delete('/:id', deleteUserHandler);
+router.get('/:id/items', validator(listItemRequestSchema), getUserItemsHandler);
+router.get('/:id/wallet', getUserWalletHandler);
 
 //TODO: change-email, change-password için endpointler, wallet için post ve get endpointleri
 

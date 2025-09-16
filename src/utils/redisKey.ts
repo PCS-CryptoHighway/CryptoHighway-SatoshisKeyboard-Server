@@ -7,3 +7,7 @@
 export function getVerificationKey(email: string) {
   return `verification:${email}`;
 }
+
+export function getResetTokenKey(email: string) {
+  return `reset-password:${email}`;
+}

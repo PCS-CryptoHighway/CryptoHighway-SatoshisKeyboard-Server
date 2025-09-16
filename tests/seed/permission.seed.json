@@ -23,5 +23,20 @@
     "id": "perm-item-query",
     "resourceName": "item",
     "action": "QUERY"
+  },
+  {
+    "id": "user-own-read",
+    "resourceName": "user",
+    "action": "OWN_READ"
+  },
+  {
+    "id": "user-own-update",
+    "resourceName": "user",
+    "action": "OWN_UPDATE"
+  },
+  {
+    "id": "user-own-delete",
+    "resourceName": "user",
+    "action": "OWN_DELETE"
   }
 ]

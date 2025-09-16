@@ -11,7 +11,7 @@ import { HttpError } from '../types/error';
  */
 export function requirePermission(permission: string, allowRoles: string[] = []) {
   return (req: AuthRequest, res: Response, next: NextFunction) => {
-    if (!checkPermission(permission, allowRoles)) {
+    if (!checkPermission(permission)) {
       const error = new HttpError(403, 'Forbidden');
       return next(error);
     }

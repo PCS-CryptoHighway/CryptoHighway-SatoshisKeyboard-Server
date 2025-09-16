@@ -263,6 +263,7 @@ describe('GET /games', () => {
       .get('/games?includes=items')
       .set('Authorization', `Bearer ${user.idToken}`);
 
+    console.log(res.body);
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body.data)).toBe(true);
     expect(res.body.data[0].items).toBeDefined();

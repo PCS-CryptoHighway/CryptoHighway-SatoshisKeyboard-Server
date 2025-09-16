@@ -15,16 +15,10 @@ export async function getCache<T>(key: string): Promise<T | null> {
   logger.debug('cache.get.request', { key });
   const data = await redisClient.get(key);
   if (!data) return null;
-
-  try {
-    return JSON.parse(data) as T;
-  } catch (err) {
-    logger.error('Redis Parse Error', err);
-    return null;
-  }
+  return JSON.parse(data) as T;
 }
 
-export async function delCache(key: string) {
+export async function delCache(key: string): Promise<void> {
   logger.debug('cache.del.request', { key });
   await redisClient.del(key);
   logger.info('cache.del.success', { key });

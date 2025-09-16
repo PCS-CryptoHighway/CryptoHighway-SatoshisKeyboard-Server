@@ -4,7 +4,7 @@ import * as path from 'path';
 
 const prisma = new PrismaClient();
 
-export async function userSeed() {
+export async function authSeed() {
   const filePath = path.resolve(__dirname, 'user.seed.json');
   const data = fs.readFileSync(filePath, 'utf-8');
   const users = JSON.parse(data);

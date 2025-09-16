@@ -1,5 +1,5 @@
 import { User, Wallet } from '@prisma/client';
-import { getAuthUser } from '../user-me/user-me.service';
+import { getAuthUser } from '../user/user.service';
 
 export interface WalletIncludeMap {
   user: User;

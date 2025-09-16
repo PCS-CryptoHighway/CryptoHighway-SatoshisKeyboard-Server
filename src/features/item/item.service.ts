@@ -8,11 +8,13 @@ import { prismaProblems } from '../../utils/problems';
 import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListItemRequest } from '../../core/types/schema';
 import { Item } from '@prisma/client';
-import { ListResult, PageResult, Result } from '../../core/rest/result';
+import { ListResult, PageResult } from '../../core/rest/result';
+import { ensurePermission } from '../../core/services/permission.service';
 
 /** Item oluşturma use-case'i. */
 export const createItem = async (data: CreateItemCommand) => {
   try {
+    ensurePermission('item/CREATE', { allowRoles: ['ADMIN'] });
     logger.debug('item.create.start', { name: data.name });
     validate(createItemCommandSchema, data);
     const result = await prisma.item.create({
@@ -30,6 +32,7 @@ export const createItem = async (data: CreateItemCommand) => {
 /** Item güncelleme use-case'i. */
 export const updateItem = async (data: UpdateItemCommand) => {
   try {
+    ensurePermission('item/UPDATE', { allowRoles: ['ADMIN'] });
     logger.debug('item.update.start', { id: data.id });
     validate(updateItemCommandSchema, data);
     const result = await prisma.item.update({
@@ -48,6 +51,7 @@ export const updateItem = async (data: UpdateItemCommand) => {
 /** Item silme use-case'i. */
 export const deleteItem = async (id: string) => {
   try {
+    ensurePermission('item/DELETE', { allowRoles: ['ADMIN'] });
     logger.debug('item.delete.start', { id });
     const result = await prisma.item.delete({ where: { id } });
     logger.info('item.delete.success', { itemId: result.id });
@@ -61,6 +65,7 @@ export const deleteItem = async (id: string) => {
 /** Tekil item sorgusu. */
 export const getItem = async (id: string) => {
   try {
+    ensurePermission('item/READ', { allowRoles: ['ADMIN', 'USER'] });
     logger.debug('item.get.start', { id });
     const result = await prisma.item.findUnique({
       where: { id },
@@ -89,6 +94,7 @@ export const listItem = async (
 ): Promise<PageResult<Item> | ListResult<Item>> => {
   const { search, query, page, size, sort } = req.query;
   try {
+    ensurePermission('item/QUERY', { allowRoles: ['ADMIN', 'USER'] });
     logger.debug('item.list.start', { search, query, page, size, sort });
     const where = buildWhere({
       search,

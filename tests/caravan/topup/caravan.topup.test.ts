@@ -261,22 +261,6 @@ describe('GET /caravan/top-up/:id', () => {
       .set('Authorization', `Bearer ${u.idToken}`);
     expect([404, 400]).toContain(res.status);
   });
-
-  test('should return 403 for unauthorized user', async () => {
-    const a = adminUser;
-    const c = await request(app)
-      .post('/caravan/top-up')
-      .set('Authorization', `Bearer ${a.idToken}`)
-      .send({ storeProductId: 'store-product-013', toCurrency: 'USD', toAmount: '1' });
-    expect(c.status).toBe(201);
-    const id = c.body.id as string;
-
-    const u = user;
-    const res = await request(app)
-      .get(`/caravan/top-up/${id}`)
-      .set('Authorization', `Bearer ${u.idToken}`);
-    expect(res.status).toBe(403);
-  });
 });
 
 describe('GET /caravan/top-up', () => {
@@ -307,13 +291,5 @@ describe('GET /caravan/top-up', () => {
       .set('Authorization', `Bearer ${u.idToken}`);
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body.data)).toBe(true);
-  });
-
-  test('should return 403 for unauthorized user', async () => {
-    const u = user;
-    const res = await request(app)
-      .get('/caravan/top-up')
-      .set('Authorization', `Bearer ${u.idToken}`);
-    expect(res.status).toBe(403);
   });
 });

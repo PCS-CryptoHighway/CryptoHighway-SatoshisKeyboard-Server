@@ -9,10 +9,12 @@ import { ListItemRequest } from '../../core/types/schema';
 import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListResult, PageResult } from '../../core/rest/result';
 import { Category } from '@prisma/client';
+import { ensurePermission } from '../../core/services/permission.service';
 
 /** Kategori oluşturma use-case'i. */
 export const createCategory = async (data: CreateCategoryCommand) => {
   try {
+    ensurePermission('category/CREATE', { allowRoles: ['ADMIN'] });
     logger.debug('category.create.start', { name: data.name });
     validate(createCategoryCommandSchema, data);
     const result = await prisma.category.create({
@@ -30,6 +32,8 @@ export const createCategory = async (data: CreateCategoryCommand) => {
 /** Kategori güncelleme use-case'i. */
 export const updateCategory = async (data: UpdateCategoryCommand) => {
   try {
+    ensurePermission('category/UPDATE', { allowRoles: ['ADMIN'] });
+
     logger.debug('category.update.start', { id: data.id });
     validate(updateCategoryCommandSchema, data);
     const result = await prisma.category.update({
@@ -48,6 +52,8 @@ export const updateCategory = async (data: UpdateCategoryCommand) => {
 /** Kategori silme use-case'i. */
 export const deleteCategory = async (id: string) => {
   try {
+    ensurePermission('category/DELETE', { allowRoles: ['ADMIN'] });
+
     logger.debug('category.delete.start', { id });
     const result = await prisma.category.delete({
       where: { id },
@@ -64,6 +70,7 @@ export const deleteCategory = async (id: string) => {
 /** Tekil kategori sorgusu. */
 export const getCategory = async (id: string) => {
   try {
+    ensurePermission('category/READ', { allowRoles: ['ADMIN', 'USER'] });
     logger.debug('category.get.start', { id });
     const result = await prisma.category.findUnique({
       where: { id },
@@ -84,6 +91,7 @@ export const getCategory = async (id: string) => {
 export const listCategory = async (req: ListItemRequest) => {
   const { search, query, page, size, sort } = req.query;
   try {
+    ensurePermission('category/QUERY', { allowRoles: ['ADMIN', 'USER'] });
     logger.debug('category.list.start', { search, query, page, size, sort });
     const where = buildWhere({
       search,
@@ -134,6 +142,8 @@ export const listCategory = async (req: ListItemRequest) => {
 /** Kategoriye bağlı item'lar. */
 export const getCategoryItems = async (id: string) => {
   try {
+    ensurePermission('category/GET_ITEMS', { allowRoles: ['ADMIN', 'USER'] });
+
     logger.debug('category.items.start', { id });
     const items = await prisma.item.findMany({
       where: { categoryId: id },

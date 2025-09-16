@@ -14,10 +14,12 @@ import { ListItemRequest } from '../../core/types/schema';
 import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListResult, PageResult } from '../../core/rest/result';
 import { Configuration } from '@prisma/client';
+import { ensurePermission } from '../../core/services/permission.service';
 
 /** Konfigürasyon oluşturma use-case'i. */
 export const createConfiguration = async (data: CreateConfigurationCommand) => {
   try {
+    ensurePermission('configuration/CREATE', { allowRoles: ['ADMIN'] });
     logger.debug('configuration.create.start', { key: data.key });
     const parsed = validate(createConfigurationCommandSchema, data);
     const result = await prisma.configuration.create({
@@ -38,6 +40,7 @@ export const createConfiguration = async (data: CreateConfigurationCommand) => {
 /** Konfigürasyon güncelleme use-case'i. */
 export const updateConfiguration = async (data: UpdateConfigurationCommand) => {
   try {
+    ensurePermission('configuration/UPDATE', { allowRoles: ['ADMIN'] });
     logger.debug('configuration.update.start', { id: data.id });
     const parsed = validate(updateConfigurationCommandSchema, data);
     const result = await prisma.configuration.update({
@@ -56,6 +59,7 @@ export const updateConfiguration = async (data: UpdateConfigurationCommand) => {
 /** Konfigürasyon silme use-case'i. */
 export const deleteConfiguration = async (id: string) => {
   try {
+    ensurePermission('configuration/DELETE', { allowRoles: ['ADMIN'] });
     logger.debug('configuration.delete.start', { id });
     const result = await prisma.configuration.delete({
       where: { id },
@@ -71,6 +75,7 @@ export const deleteConfiguration = async (id: string) => {
 /** Tekil konfigürasyon sorgusu. */
 export const getConfiguration = async (id: string) => {
   try {
+    ensurePermission('configuration/READ', { allowRoles: ['ADMIN', 'USER'] });
     logger.debug('configuration.get.start', { id });
     const result = await prisma.configuration.findUnique({
       where: { id },
@@ -97,6 +102,7 @@ export const getConfiguration = async (id: string) => {
 export const listConfiguration = async (req: ListItemRequest) => {
   const { search, query, page = 1, size = 10, sort } = req.query;
   try {
+    ensurePermission('configuration/QUERY', { allowRoles: ['ADMIN'] });
     logger.debug('configuration.list.start', { search, query, page, size, sort });
     const where = buildWhere({
       search,
@@ -146,6 +152,7 @@ export const listConfiguration = async (req: ListItemRequest) => {
 /** Anahtara göre konfigürasyon değeri. */
 export async function getConfigurationByKey(key: string) {
   try {
+    ensurePermission('configuration/READ', { allowRoles: ['ADMIN', 'USER'] });
     logger.debug('configuration.get_by_key.start', { key });
     const row = await prisma.configuration.findUnique({ where: { key } });
     if (!row)

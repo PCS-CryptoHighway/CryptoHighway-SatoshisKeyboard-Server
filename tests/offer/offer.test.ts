@@ -80,9 +80,9 @@ async function cleanupAllOpenOffers() {
   await Promise.all([cleanupOpenOffersFor(user), cleanupOpenOffersFor(anotherUser)]);
 }
 
-async function getMyWallet(auth: { idToken: string }) {
+async function getMyWallet(auth: { idToken: string; localId: string }) {
   const res = await request(app)
-    .get('/users/me/wallet')
+    .get(`/users/${auth.localId}/wallet`)
     .set('Authorization', `Bearer ${auth.idToken}`);
   expect(res.status).toBe(200);
   const payload: any = res.body?.data ?? res.body ?? {};
