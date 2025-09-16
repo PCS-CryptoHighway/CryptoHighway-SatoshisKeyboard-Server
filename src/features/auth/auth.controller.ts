@@ -73,7 +73,7 @@ export async function confirmVerificationHandler(req: Request, res: Response, ne
         400,
         'Invalid or expired verification code',
         undefined,
-        ErrorCode.INVALID_CREDENTIALS,
+        ErrorCode.EXPIRED_TOKEN,
       );
     }
     if (type === 'signup') {

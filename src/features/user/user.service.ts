@@ -37,14 +37,13 @@ export async function createUser(data: CreateUserCommand) {
 /** Kimliği doğrulanmış kullanıcıyı getirir ve lastLoginAt alanını günceller. */
 export async function getUser(id: string) {
   try {
-    ensurePermission('user/OWN_READ', { allowRoles: [], ownerId: id });
     logger.debug('user.get_auth.start', { id });
     const lastLoginAt = new Date();
     const user = await prisma.user.update({
       where: { id },
       data: { lastLoginAt },
     });
-
+    ensurePermission('user/OWN_READ', { allowRoles: [], ownerId: id });
     logger.info('user.get_auth.success', { id: user.id, lastLoginAt });
     return user;
   } catch (error) {
