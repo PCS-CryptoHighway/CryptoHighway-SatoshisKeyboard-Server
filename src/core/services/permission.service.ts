@@ -30,17 +30,21 @@ export function checkPermission(
   // 1) Süper admin
   if (ctx.roles.includes('SUPER_ADMIN')) return true;
 
-  // 2) Role bazlı yetki
-  if (ctx.roles.some(r => allowRoles.includes(r))) return true;
+  const own = isOwnPermission(permission, ownerPrefix);
 
-  // 3) OWN_* izin ise: hem sahiplik hem explicit izin gerekir
-  if (isOwnPermission(permission, ownerPrefix)) {
+  if (own) {
+    // OWN izinleri için önce sahiplik zorunlu
     if (!ownerId) return false;
     if (String(ctx.userId) !== String(ownerId)) return false;
-    return ctx.permissions.includes(permission);
+
+    // Sahiplik sağlandı — ya role ya explicit OWN izni yeterli
+    const hasRole = ctx.roles.some(r => allowRoles.includes(r));
+    const hasExplicit = ctx.permissions.includes(permission);
+    return hasRole || hasExplicit;
   }
 
-  // 4) Düz izin kontrolü
+  // OWN olmayan izinler: role veya explicit permission yeterli
+  if (ctx.roles.some(r => allowRoles.includes(r))) return true;
   return ctx.permissions.includes(permission);
 }
 

@@ -1,0 +1,14 @@
+[
+  {
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "itemId": "item-1",
+    "status": "OWNED",
+    "quantity": 5
+  },
+  {
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "itemId": "item-1",
+    "status": "ON_SALE",
+    "quantity": 5
+  }
+]

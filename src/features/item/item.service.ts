@@ -1,15 +1,25 @@
-import prisma from '../../core/config/db';
+import prisma, { Tx } from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { validate } from '../../utils/validate';
-import { createItemCommandSchema, updateItemCommandSchema } from './item.schema';
-import { CreateItemCommand, UpdateItemCommand } from './item.types';
+import {
+  changeUserItemStatusCommandSchema,
+  createItemCommandSchema,
+  updateItemCommandSchema,
+} from './item.schema';
+import {
+  ChangeUserItemStatusCommand,
+  CreateItemCommand,
+  UpdateItemCommand,
+  UserItemView,
+} from './item.types';
 import { ErrorCode, HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListItemRequest } from '../../core/types/schema';
-import { Item } from '@prisma/client';
+import { Item, UserItem } from '@prisma/client';
 import { ListResult, PageResult } from '../../core/rest/result';
 import { ensurePermission } from '../../core/services/permission.service';
+import { tr } from 'zod/v4/locales';
 
 /** Item oluşturma use-case'i. */
 export const createItem = async (data: CreateItemCommand) => {
@@ -139,6 +149,99 @@ export const listItem = async (
     return listResult;
   } catch (error) {
     logger.error('item.list.failed', { error });
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Item');
+  }
+};
+
+export const getUserItemById = async (
+  db: Tx = prisma,
+  userId: string,
+  itemId: string,
+): Promise<UserItemView> => {
+  try {
+    ensurePermission('item/OWN_READ', {
+      ownerId: userId,
+      allowRoles: ['USER'],
+    });
+    logger.debug('userItem.get.start', { userId, itemId });
+    const userItem = await db.userItem.findUnique({
+      where: { userId_itemId: { userId, itemId } },
+      select: {
+        userId: true,
+        status: true,
+        item: {
+          select: {
+            id: true,
+            name: true,
+            description: true,
+            imageUrl: true,
+            game: { select: { name: true } },
+            category: { select: { name: true } },
+          },
+        },
+      },
+    });
+    if (!userItem) {
+      throw new HttpError(
+        404,
+        `user ${userId} does not own item ${itemId}`,
+        undefined,
+        ErrorCode.ENTITY_NOT_FOUND,
+      );
+    }
+    const view: UserItemView = {
+      userId: userItem.userId,
+      itemId: userItem.item.id,
+      status: userItem.status,
+      name: userItem.item.name,
+      description: userItem.item.description,
+      imageUrl: userItem.item.imageUrl,
+      game: userItem.item.game.name,
+      category: userItem.item.category.name,
+    };
+
+    logger.info('userItem.get.success', { userId, itemId });
+    return view;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'UserItem');
+  }
+};
+
+export const changeUserItemStatus = async (
+  db: Tx = prisma,
+  command: ChangeUserItemStatusCommand,
+) => {
+  try {
+    ensurePermission('item/OWN_UPDATE', {
+      ownerId: command.userId,
+      allowRoles: ['USER'],
+    });
+    const data = changeUserItemStatusCommandSchema.parse(command);
+    logger.debug('userItem.status.change.start', {
+      ...data,
+    });
+    const exists = await db.userItem.findUnique({
+      where: { userId_itemId: { userId: data.userId, itemId: data.itemId } },
+      select: { userId: true, itemId: true },
+    });
+
+    if (!exists) {
+      throw new HttpError(
+        404,
+        `user ${data.userId} does not own item ${data.itemId}`,
+        undefined,
+        ErrorCode.ENTITY_NOT_FOUND,
+      );
+    }
+    const updated = await db.userItem.update({
+      where: { userId_itemId: { userId: data.userId, itemId: data.itemId } },
+      data: { status: data.status },
+    });
+    logger.info('userItem.status.change.success', { ...data });
+    return updated;
+  } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Item');
   }
