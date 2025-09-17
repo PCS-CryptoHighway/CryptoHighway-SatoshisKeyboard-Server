@@ -279,8 +279,6 @@ model Purchase {
 enum PaymentProvider {
   APPLE
   GOOGLE
-  STRIPE
-  INTERNAL
 }
 
 enum Platform {
