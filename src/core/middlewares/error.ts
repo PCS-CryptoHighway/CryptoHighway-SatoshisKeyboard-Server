@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import logger from '../config/logger';
-import { HttpError } from '../types/error';
+import { ErrorCode, HttpError } from '../types/error';
+import { http } from 'winston';
 
 /**
  * Global hata yakalama middleware'i.
@@ -13,7 +14,14 @@ export default function errorMiddleware(
   _next: NextFunction,
 ) {
   const httpError =
-    err instanceof HttpError ? err : new HttpError(500, err.message || 'Internal Server Error');
+    err instanceof HttpError
+      ? err
+      : new HttpError(
+          500,
+          err.message || 'Internal Server Error',
+          undefined,
+          ErrorCode.INTERNAL_ERROR,
+        );
 
   logger.error({
     message: httpError.message,
@@ -32,9 +40,26 @@ export default function errorMiddleware(
     timestamp: new Date().toISOString(),
   });
 
+  const code = getCodeFromHttpStatus(httpError.statusCode);
+
   res.status(httpError.statusCode).json({
     status: 'error',
     message: httpError.message,
     ...(httpError.details ? { details: httpError.details } : {}),
+    code: httpError.code ?? code,
   });
 }
+
+const getCodeFromHttpStatus = (status: number) => {
+  switch (status) {
+    case 401:
+    case 403:
+      return ErrorCode.INVALID_CREDENTIALS;
+    case 404:
+      return ErrorCode.ENTITY_NOT_FOUND;
+    case 500:
+      return ErrorCode.INTERNAL_ERROR;
+    default:
+      return ErrorCode.UNKNOWN;
+  }
+};

@@ -3,7 +3,7 @@ import logger from '../../core/config/logger';
 import { validate } from '../../utils/validate';
 import { createItemCommandSchema, updateItemCommandSchema } from './item.schema';
 import { CreateItemCommand, UpdateItemCommand } from './item.types';
-import { HttpError } from '../../core/types/error';
+import { ErrorCode, HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListItemRequest } from '../../core/types/schema';
@@ -70,7 +70,13 @@ export const getItem = async (id: string) => {
     const result = await prisma.item.findUnique({
       where: { id },
     });
-    if (!result) throw new HttpError(404, `item with id: ${id} is not found`);
+    if (!result)
+      throw new HttpError(
+        404,
+        `item with id: ${id} is not found`,
+        undefined,
+        ErrorCode.ENTITY_NOT_FOUND,
+      );
     return result;
   } catch (error) {
     logger.error('item.get.failed', { error, id });

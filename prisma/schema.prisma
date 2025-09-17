@@ -41,8 +41,9 @@ model User {
   topUpTransactions    TopupTransaction[]
   caravanItemPurchases CaravanPurchase[]
   offers               ExchangeOffer[]
-  sentTrades           ExchangeTrade[]    @relation("TradeFromUser") // varlık gönderdiği işlemler
-  receivedTrades       ExchangeTrade[]    @relation("TradeToUser") // varlık aldığı işlemler
+  sentTrades           ExchangeTrade[]    @relation("TradeFromUser") //
+  receivedTrades       ExchangeTrade[]    @relation("TradeToUser") // varlık
+  purchases            Purchase[]
 }
 
 model Wallet {
@@ -172,6 +173,7 @@ model StoreProduct {
 
   topUp        TopUp?
   rotationItem CaravanRotationItem[]
+  purchases    Purchase[]
 }
 
 model CaravanRotationItem {
@@ -181,9 +183,10 @@ model CaravanRotationItem {
   storeProductId String
   stock          Int?
 
-  Rotation     CaravanRotation @relation(fields: [rotationId], references: [id])
-  Item         Item            @relation(fields: [itemId], references: [id])
-  StoreProduct StoreProduct    @relation(fields: [storeProductId], references: [id])
+  Rotation        CaravanRotation   @relation(fields: [rotationId], references: [id])
+  Item            Item              @relation(fields: [itemId], references: [id])
+  StoreProduct    StoreProduct      @relation(fields: [storeProductId], references: [id])
+  CaravanPurchase CaravanPurchase[]
 
   @@unique([rotationId, itemId, storeProductId])
   @@unique([rotationId, storeProductId])
@@ -208,26 +211,31 @@ model TopupTransaction {
   topupOfferId String
   topupOffer   TopUp  @relation(fields: [topupOfferId], references: [id])
 
-  fiatAmount   Decimal
+  fiatAmount   Decimal @db.Decimal(20, 8)
   fiatCurrency String
   toCurrency   String
-  toAmount     Decimal
+  toAmount     Decimal @db.Decimal(20, 8)
 
-  status      String
-  externalRef String?
-  createdAt   DateTime  @default(now())
+  status      PurchaseStatus
+  externalRef String?        @unique
+  createdAt   DateTime       @default(now())
   completedAt DateTime?
+
+  purchaseId String   @unique
+  purchase   Purchase @relation("PurchaseTopup", fields: [purchaseId], references: [id], onDelete: Cascade)
 }
 
 model CaravanPurchase {
   id     String @id @default(uuid())
   userId String
   user   User   @relation(fields: [userId], references: [id])
-
   itemId String
   item   Item   @relation(fields: [itemId], references: [id])
 
-  fiatAmount   Decimal
+  rotationItemId String?
+  rotationItem   CaravanRotationItem? @relation(fields: [rotationItemId], references: [id])
+
+  fiatAmount   Decimal        @db.Decimal(20, 8)
   fiatCurrency String
 
   quantity Int
@@ -236,6 +244,60 @@ model CaravanPurchase {
   externalRef String?
   createdAt   DateTime  @default(now())
   completedAt DateTime?
+
+  purchaseId String   @unique
+  purchase   Purchase @relation("PurchaseItem", fields: [purchaseId], references: [id], onDelete: Cascade)
+}
+
+model Purchase {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type           PurchaseType
+  status         PurchaseStatus
+  provider       PaymentProvider
+  platform       Platform?
+  storeProductId String?
+  storeProduct   StoreProduct?   @relation(fields: [storeProductId], references: [id])
+
+  providerTxnId  String?   @unique
+  idempotencyKey String?   @unique
+  totalAmount    Decimal   @db.Decimal(20, 8)
+  currency       String
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  completedAt    DateTime?
+  failedReason   String?
+
+  topup        TopupTransaction? @relation("PurchaseTopup")
+  itemPurchase CaravanPurchase?  @relation("PurchaseItem")
+
+  @@index([userId, createdAt])
+}
+
+enum PaymentProvider {
+  APPLE
+  GOOGLE
+}
+
+enum Platform {
+  IOS
+  ANDROID
+  WEB
+}
+
+enum PurchaseType {
+  TOPUP
+  ITEM
+}
+
+enum PurchaseStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELED
+  REFUNDED
 }
 
 enum Currency {

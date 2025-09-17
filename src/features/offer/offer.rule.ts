@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { Decimal } from '@prisma/client/runtime/library';
 import prisma from '../../core/config/db';
 import { BusinessRule, rulesService } from '../../core/services/rules.service';
-import { HttpError } from '../../core/types/error';
+import { ErrorCode, HttpError } from '../../core/types/error';
 import { OfferEntity } from './offer.types';
 import { exchangeOfferConfigSchema } from '../configuration/configuration.schema';
 import { validate } from '../../utils/validate';
@@ -26,7 +26,12 @@ export const limitOpenOffersPerUser: BusinessRule<OfferEntity> = async ({ makerI
   if (openCount >= cfg.maxOpenPerUser) {
     return [
       false,
-      new HttpError(409, `Maximum number of open offers reached (${cfg.maxOpenPerUser}).`),
+      new HttpError(
+        409,
+        `Maximum number of open offers reached (${cfg.maxOpenPerUser}).`,
+        undefined,
+        ErrorCode.LIMIT_REACHED,
+      ),
     ];
   }
   return [true];
@@ -49,7 +54,10 @@ export const amountBoundsRule: BusinessRule<OfferEntity> = async ({
   toAmount,
 }) => {
   if (fromAmount.lte(0) || toAmount.lte(0)) {
-    return [false, new HttpError(400, 'Amounts must be positive')];
+    return [
+      false,
+      new HttpError(400, 'Amounts must be positive', undefined, ErrorCode.VALIDATION_ERROR),
+    ];
   }
 
   const cfg = await loadOfferConfig();
@@ -66,6 +74,8 @@ export const amountBoundsRule: BusinessRule<OfferEntity> = async ({
         `From amount out of bounds for ${fromCurrency} (allowed: min ${minTxt ?? 0}${
           maxTxt ? `, max ${maxTxt}` : ''
         }).`,
+        undefined,
+        ErrorCode.VALIDATION_ERROR,
       ),
     ];
   }
@@ -80,6 +90,8 @@ export const amountBoundsRule: BusinessRule<OfferEntity> = async ({
         `To amount out of bounds for ${toCurrency} (allowed: min ${minTxt ?? 0}${
           maxTxt ? `, max ${maxTxt}` : ''
         }).`,
+        undefined,
+        ErrorCode.VALIDATION_ERROR,
       ),
     ];
   }
@@ -97,7 +109,8 @@ export const onlyOwnerCanCancelRule: BusinessRule<OfferEntity & { actorId?: stri
   makerId,
 }) => {
   const actorId = getSecureContext()?.userId;
-  if (!actorId || makerId !== actorId) return [false, new HttpError(403, 'Forbidden')];
+  if (!actorId || makerId !== actorId)
+    return [false, new HttpError(403, 'Forbidden', undefined, ErrorCode.INVALID_CREDENTIALS)];
   return [true];
 };
 
