@@ -110,7 +110,7 @@ export const onlyOwnerCanCancelRule: BusinessRule<OfferEntity & { actorId?: stri
 }) => {
   const actorId = getSecureContext()?.userId;
   if (!actorId || makerId !== actorId)
-    return [false, new HttpError(403, 'Forbidden', undefined, ErrorCode.INVALID_CREDENTIALS)];
+    return [false, new HttpError(403, 'Forbidden', undefined, ErrorCode.INVALID_CREDENTIAL)];
   return [true];
 };
 

@@ -54,7 +54,7 @@ const getCodeFromHttpStatus = (status: number) => {
   switch (status) {
     case 401:
     case 403:
-      return ErrorCode.INVALID_CREDENTIALS;
+      return ErrorCode.INVALID_CREDENTIAL;
     case 404:
       return ErrorCode.ENTITY_NOT_FOUND;
     case 500:

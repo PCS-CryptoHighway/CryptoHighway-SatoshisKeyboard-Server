@@ -15,7 +15,7 @@ export async function createOfferHandler(req: AuthRequest, res: Response, next: 
   const { fromAmount, fromCurrency, toAmount, toCurrency } = req.body;
   const makerId = req.user?.uid;
   if (!makerId)
-    throw new HttpError(403, 'Unauthorized request', undefined, ErrorCode.INVALID_CREDENTIALS);
+    throw new HttpError(403, 'Unauthorized request', undefined, ErrorCode.INVALID_CREDENTIAL);
   const command: CreateOfferCommand = {
     makerId,
     fromAmount,
@@ -89,7 +89,7 @@ export async function acceptOfferHandler(req: AuthRequest, res: Response, next: 
     const { id } = req.params;
     const userId = req.user?.uid;
     if (!userId)
-      throw new HttpError(401, 'Unauthorized request', undefined, ErrorCode.INVALID_CREDENTIALS);
+      throw new HttpError(401, 'Unauthorized request', undefined, ErrorCode.INVALID_CREDENTIAL);
     const result = await acceptOffer(id, userId);
     logger.info('offer.accept.success', { offerId: id, tradeId: result.id });
     res.status(201).json(result);
