@@ -38,7 +38,7 @@ export const listItemRequestSchema = requestSchema.extend({
     page: z
       .string()
       .optional()
-      .transform(val => (val ? parseInt(val) : undefined)) // ❌ 1 verme, undefined bırak
+      .transform(val => (val ? parseInt(val, 10) : undefined))
       .refine(val => val === undefined || (Number.isInteger(val) && val > 0), {
         message: 'Page must be a positive integer.',
       }),
@@ -46,9 +46,22 @@ export const listItemRequestSchema = requestSchema.extend({
     size: z
       .string()
       .optional()
-      .transform(val => (val ? parseInt(val) : undefined)) // ❌ 10 verme, undefined bırak
-      .refine(val => val === undefined || (Number.isInteger(val) && val > 0 && val <= 100), {
+      .transform(val => (val ? parseInt(val, 10) : 20)) // default 20
+      .refine(v => Number.isInteger(v) && v > 0 && v <= 100, {
         message: 'Size must be between 1 and 100.',
+      }),
+
+    cursor: z
+      .string()
+      .optional()
+      .transform(v => (v && v.trim() !== '' ? v.trim() : undefined)),
+
+    limit: z
+      .string()
+      .optional()
+      .transform(v => (v ? parseInt(v, 10) : 20)) // default 20
+      .refine(v => Number.isInteger(v) && v > 0 && v <= 100, {
+        message: 'Limit must be between 1 and 100.',
       }),
 
     search: z.string().optional(),
@@ -67,8 +80,6 @@ export const listItemRequestSchema = requestSchema.extend({
         },
       ),
 
-    // --- DEĞİŞİKLİK BURADA ---
-    // Artık tek bir string VEYA string'lerden oluşan bir dizi kabul ediyor.
     query: z.union([singleQueryStringSchema, z.array(singleQueryStringSchema)]).optional(),
   }),
 });

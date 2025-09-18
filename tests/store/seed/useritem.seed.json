@@ -7,8 +7,44 @@
   },
   {
     "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
-    "itemId": "item-1",
+    "itemId": "item-2",
     "status": "ON_SALE",
+    "quantity": 5
+  },
+  {
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-1",
+    "status": "OWNED",
+    "quantity": 5
+  },
+  {
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-2",
+    "status": "OWNED",
+    "quantity": 5
+  },
+  {
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-3",
+    "status": "OWNED",
+    "quantity": 5
+  },
+  {
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-4",
+    "status": "OWNED",
+    "quantity": 5
+  },
+  {
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-5",
+    "status": "OWNED",
+    "quantity": 5
+  },
+  {
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-6",
+    "status": "OWNED",
     "quantity": 5
   }
 ]
