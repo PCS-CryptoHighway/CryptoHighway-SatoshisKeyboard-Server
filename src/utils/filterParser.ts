@@ -1,5 +1,3 @@
-import { Prisma } from '@prisma/client';
-
 const OPERATORS = [
   { op: '==', prisma: 'equals' },
   { op: '=cont=', prisma: 'contains' },

@@ -3,9 +3,23 @@
 import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
-export default tseslint.config(eslint.configs.recommended, tseslint.configs.recommended, {
-  rules: {
-    '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
-    // başka custom kurallar ekleyebilirsin...
+export default tseslint.config(
+  eslint.configs.recommended,
+  tseslint.configs.recommended,
+  {
+    ignores: [
+      'dist/**',
+      'coverage/**',
+      '**/__tests__/**',
+      '**/*.test.*',
+      '**/*.spec.*',
+      'node_modules/**',
+    ],
   },
-});
+  {
+    rules: {
+      '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+      // başka custom kurallar ekleyebilirsin...
+    },
+  },
+);
