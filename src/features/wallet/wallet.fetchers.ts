@@ -1,5 +1,5 @@
 import { User, Wallet } from '@prisma/client';
-import { getAuthUser } from '../user/user.service';
+import { getUser } from '../user/user.service';
 
 export interface WalletIncludeMap {
   user: User;
@@ -7,6 +7,6 @@ export interface WalletIncludeMap {
 
 export const walletIncludeFetchers = {
   user: async (wallet: Wallet): Promise<User> => {
-    return await getAuthUser(wallet.userId);
+    return await getUser(wallet.userId);
   },
 };
