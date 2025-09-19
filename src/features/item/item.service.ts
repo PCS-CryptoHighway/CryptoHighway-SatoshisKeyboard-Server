@@ -143,7 +143,7 @@ export const listItem = async (
     throw prismaProblems(error, 'Item');
   }
 };
-
+//FIXME userItemId formatına geri dönecek
 export const getUserItemById = async (
   db: Tx = prisma,
   userId: string,

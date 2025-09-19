@@ -131,15 +131,16 @@ model Category {
 }
 
 model UserItem {
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id        String         @id @default(uuid())
   userId    String
-  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
   itemId    String
-  quantity  Int
   status    UserItemStatus @default(OWNED)
-  createdAt DateTime @default(now())
+  createdAt DateTime       @default(now())
 
-  @@id([userId, itemId])
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item      Item           @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([userId, itemId], map: "idx_useritem_user_item")
 }
 
 model Game {
