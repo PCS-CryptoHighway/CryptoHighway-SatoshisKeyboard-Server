@@ -6,7 +6,6 @@ import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import { isValidSolanaAddress } from '../../utils/isValidSolanaAddress';
 import { ListItemRequest } from '../../core/types/schema';
-import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { Wallet } from '@prisma/client';
 import { ListResult, PageResult } from '../../core/rest/result';
 import prisma, { Tx } from '../../core/config/db';
@@ -99,56 +98,6 @@ export const getWalletByUserId = async (userId: string) => {
     return result;
   } catch (error) {
     logger.error('wallet.get_by_user.failed', { error, userId });
-    if (error instanceof HttpError) throw error;
-    throw prismaProblems(error, 'Wallet');
-  }
-};
-
-/** Cüzdan listeleme. */
-export const listWallet = async (req: ListItemRequest) => {
-  const { search, query, page, size, sort } = req.query;
-  try {
-    logger.debug('wallet.list.start', { search, query, page, size, sort });
-    const where = buildWhere({
-      search,
-      query,
-      searchFields: [],
-    });
-    const orderBy = buildOrderBy(sort);
-    const isPaged = page !== undefined && size !== undefined;
-    const [items, totalItems] = await Promise.all([
-      prisma.wallet.findMany({
-        where,
-        orderBy,
-        ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
-      }),
-      prisma.wallet.count({ where }),
-    ]);
-
-    if (isPaged) {
-      const safeSize = Math.max(size!, 1);
-      const totalPages = Math.max(1, Math.ceil(totalItems / safeSize));
-
-      const pageResult: PageResult<Wallet> = {
-        data: items,
-        page: page!,
-        size: safeSize,
-        totalItems,
-        totalPages,
-        hasNextPage: page! < totalPages,
-        hasPrevPage: page! > 1,
-      };
-      return pageResult;
-    }
-
-    const listResult: ListResult<Wallet> = {
-      data: items,
-      totalItems,
-    };
-    logger.info('wallet.list.success', { count: items.length, totalItems });
-    return listResult;
-  } catch (error) {
-    logger.error('wallet.list.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Wallet');
   }

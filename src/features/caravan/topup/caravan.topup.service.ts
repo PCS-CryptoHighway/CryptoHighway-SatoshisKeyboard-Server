@@ -5,7 +5,6 @@ import { prismaProblems } from '../../../utils/problems';
 import { CreateTopUpCommand, UpdateTopUpCommand } from './caravan.topup.types';
 import { ListItemRequest } from '../../../core/types/schema';
 import { createTopUpCommandSchema, updateTopUpCommandSchema } from './caravan.topup.schema';
-import { buildOrderBy, buildWhere } from '../../../utils/filterParser';
 import { ListResult, PageResult } from '../../../core/rest/result';
 import { TopUp } from '@prisma/client';
 import { ensurePermission } from '../../../core/services/permission.service';
@@ -74,27 +73,20 @@ export const getTopUp = async (id: string) => {
   }
 };
 
+//FIXME: yeni dynamic query yapısına göre güncellenecek
 /** TopUp listeleme. */
 export const listTopUp = async (req: ListItemRequest) => {
   try {
     ensurePermission('topup/QUERY', { allowRoles: ['ADMIN', 'USER'] });
     const { search, query, page, size, sort } = req.query;
     logger.debug('topup.list.start', { search, query, page, size, sort });
-    const where = buildWhere({
-      search,
-      query,
-      searchFields: ['toCurrency'],
-    });
-    const orderBy = buildOrderBy(sort, 'toAmount');
     const isPaged = page !== undefined && size !== undefined;
 
     const [items, totalItems] = await Promise.all([
       prisma.topUp.findMany({
-        where,
-        orderBy,
         ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
       }),
-      prisma.topUp.count({ where }),
+      prisma.topUp.count(),
     ]);
     if (isPaged) {
       const safeSize = Math.max(size!, 1);

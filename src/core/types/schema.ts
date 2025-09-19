@@ -28,9 +28,11 @@ export const requestSchema = z.object({
   }),
 });
 
-const singleQueryStringSchema = z.string().refine(val => /^([a-zA-Z0-9_]+)==(.+)$/.test(val), {
-  message: "Query must be in 'field==value' format.",
-});
+const singleQueryStringSchema = z
+  .string()
+  .refine(val => /^([a-zA-Z0-9_.]+)==(.+)$/.test(val), {
+    message: "Query must be in 'field==value' format.",
+  });
 
 // Liste için genişleten schema
 export const listItemRequestSchema = requestSchema.extend({

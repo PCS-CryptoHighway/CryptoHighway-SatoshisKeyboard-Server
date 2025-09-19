@@ -5,7 +5,6 @@ import { prismaProblems } from '../../utils/problems';
 import { CreatePermissionCommand, UpdatePermissionCommand } from './permission.types';
 import { ListItemRequest } from '../../core/types/schema';
 import { createPermissionCommandSchema, updatePermissionCommandSchema } from './permission.schema';
-import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListResult, PageResult } from '../../core/rest/result';
 import { Permission } from '@prisma/client';
 import { ensurePermission } from '../../core/services/permission.service';
@@ -77,26 +76,19 @@ export const getPermission = async (id: string) => {
   }
 };
 
+// FIXME: yeni dynamic query yapısına göre güncellenecek
 /** Permission listeleme. */
 export const listPermission = async (req: ListItemRequest) => {
   try {
     ensurePermission('permission/QUERY', { allowRoles: ['ADMIN'] });
     const { search, query, page, size, sort } = req.query;
     logger.debug('permission.list.start', { search, query, page, size, sort });
-    const where = buildWhere({
-      search,
-      query,
-      searchFields: ['resourceName', 'action'],
-    });
-    const orderBy = buildOrderBy(sort);
     const isPaged = page !== undefined && size !== undefined;
     const [items, totalItems] = await Promise.all([
       prisma.permission.findMany({
-        where,
-        orderBy,
         ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
       }),
-      prisma.permission.count({ where }),
+      prisma.permission.count(),
     ]);
     if (isPaged) {
       const safeSize = Math.max(size!, 1);

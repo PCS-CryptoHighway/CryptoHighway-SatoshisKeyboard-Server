@@ -88,5 +88,65 @@
     "itemCode": "ITM_009",
     "description": "This is delete item",
     "status": "ACTIVE"
+  },
+  {
+    "id": "cursor-test-1",
+    "gameId": "game-1",
+    "categoryId": "item-category-1",
+    "name": "cursor-test-1",
+    "imageUrl": "https://placehold.co/200x200?text=Item+1",
+    "itemCode": "ITM_010",
+    "description": "This is item 1.",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "cursor-test-2",
+    "gameId": "game-1",
+    "categoryId": "item-category-1",
+    "name": "cursor-test-2",
+    "imageUrl": "https://placehold.co/200x200?text=Item+2",
+    "itemCode": "ITM_011",
+    "description": "This is item 2.",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "cursor-test-3",
+    "gameId": "game-1",
+    "categoryId": "item-category-1",
+    "name": "cursor-test-3",
+    "imageUrl": "https://placehold.co/200x200?text=Item+3",
+    "itemCode": "ITM_012",
+    "description": "This is item 3.",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "cursor-test-4",
+    "gameId": "game-2",
+    "categoryId": "item-category-2",
+    "name": "cursor-test-4",
+    "imageUrl": "https://placehold.co/200x200?text=Item+4",
+    "itemCode": "ITM_013",
+    "description": "This is item 4.",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "cursor-test-5",
+    "gameId": "game-2",
+    "categoryId": "item-category-2",
+    "name": "cursor-test-5",
+    "imageUrl": "https://placehold.co/200x200?text=Item+5",
+    "itemCode": "ITM_014",
+    "description": "This is item 5.",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "cursor-test-6",
+    "gameId": "game-2",
+    "categoryId": "item-category-3",
+    "name": "cursor-test-6",
+    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "itemCode": "ITM_015",
+    "description": "This is item 6.",
+    "status": "ACTIVE"
   }
 ]

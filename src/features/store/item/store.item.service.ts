@@ -9,9 +9,17 @@ import { changeUserItemStatus, getUserItemById } from '../../item/item.service';
 import { StoreItemCreateCtx } from './store.item.rule';
 import { createStoreItemCommandSchema } from './store.item.schema';
 import { CreateStoreItemCommand, StoreItemView } from './store.item.types';
-import { buildOrderBy, buildWhere } from '../../../utils/filterParser';
-import { CursorResult, ListResult, PageResult } from '../../../core/rest/result';
+import { ListResult, PageResult } from '../../../core/rest/result';
 import { ListItemRequest } from '../../../core/types/schema';
+import {
+  buildKeysetWhereGeneric,
+  normalizeCursorPayload,
+  pickCursorFromRow,
+} from '../../../utils/keyset-where';
+import { STORE_ITEM_CURSOR_DEFAULTS, STORE_ITEM_SORT_CFG } from './store.item.config';
+import { buildOrderBy, toCursorOrderSpec } from '../../../utils/order-by';
+import { decodeCursor, encodeCursor } from '../../../utils/keyset-helpers';
+import { buildWhere } from '../../../utils/filter-parser';
 
 export const createStoreItem = async (command: CreateStoreItemCommand): Promise<StoreItemView> => {
   try {
@@ -46,11 +54,14 @@ export const createStoreItem = async (command: CreateStoreItemCommand): Promise<
         id: created.id,
         itemId: created.itemId,
         sellerId: created.sellerId,
+        price: created.price,
+        currency: created.currency,
         name: userItem.name,
         description: userItem.description,
         imageUrl: userItem.imageUrl,
         game: userItem.game,
         category: userItem.category,
+        createdAt: created.createdAt,
       };
 
       return result;
@@ -79,11 +90,14 @@ export const getStoreItem = async (id: string): Promise<StoreItemView> => {
       id: si.id,
       itemId: si.itemId,
       sellerId: si.sellerId,
+      price: si.price,
+      currency: si.currency,
       name: userItem.name,
       description: userItem.description,
       imageUrl: userItem.imageUrl,
       game: userItem.game,
       category: userItem.category,
+      createdAt: si.createdAt,
     };
     return view;
   } catch (error) {
@@ -138,17 +152,15 @@ const mapToView = (si: JoinedRow): StoreItemView => ({
   id: si.id,
   itemId: si.itemId,
   sellerId: si.sellerId,
+  price: si.price,
+  currency: si.currency,
   name: si.Item.name,
   description: si.Item.description,
   imageUrl: si.Item.imageUrl,
   game: si.Item.game?.name ?? null,
   category: si.Item.category?.name ?? null,
+  createdAt: si.createdAt,
 });
-
-const ensureStableOrderBy = (ob: ReturnType<typeof buildOrderBy>) =>
-  ob.some(o => Object.prototype.hasOwnProperty.call(o, 'id'))
-    ? ob
-    : [...ob, { id: 'desc' as const }];
 
 const baseInclude = {
   Item: {
@@ -159,104 +171,85 @@ const baseInclude = {
   },
 } as const;
 
-async function listWithCursor(args: {
-  where: any;
-  orderBy: ReturnType<typeof buildOrderBy>;
+async function listWithCursorKeyset(args: {
+  where: Prisma.StoreItemWhereInput;
+  orderByRaw: { [key: string]: 'asc' | 'desc' }[];
   cursor?: string;
   limit: number;
-}): Promise<CursorResult<StoreItemView, string | undefined>> {
+}) {
+  // 1) Page-based sort → cursor-friendly spec
+  const orderSpec = toCursorOrderSpec(
+    args.orderByRaw,
+    STORE_ITEM_SORT_CFG,
+    STORE_ITEM_CURSOR_DEFAULTS,
+  );
+
+  // 2) Cursor’ı decode et ve tiplerine çevir
+  const rawPayload = decodeCursor<Record<string, unknown>>(args.cursor);
+  const after = normalizeCursorPayload(rawPayload, STORE_ITEM_SORT_CFG);
+
+  // 3) Keyset WHERE (N alanlı lexicographic)
+  const keysetWhere = buildKeysetWhereGeneric(after, orderSpec);
+
+  // 4) Prisma orderBy (dot-path)
+  const orderBy = orderSpec.map(o => ({ [o.key]: o.dir })) as any;
+
   const rows = await prisma.storeItem.findMany({
-    where: args.where,
-    orderBy: args.orderBy,
+    where: { AND: [args.where, keysetWhere] },
+    orderBy,
     take: args.limit,
-    ...(args.cursor ? { cursor: { id: String(args.cursor) }, skip: 1 } : {}),
     include: baseInclude,
   });
 
-  const views = rows.map(mapToView);
-  const nextCursor = rows.length === args.limit ? rows[rows.length - 1].id : undefined;
-
-  return { data: views, cursor: nextCursor, limit: args.limit };
-}
-
-async function listWithPaging(args: {
-  where: any;
-  orderBy: ReturnType<typeof buildOrderBy>;
-  page: number;
-  size: number;
-}): Promise<PageResult<StoreItemView>> {
-  const [rows, totalItems] = await Promise.all([
-    prisma.storeItem.findMany({
-      where: args.where,
-      orderBy: args.orderBy,
-      skip: (args.page - 1) * args.size,
-      take: args.size,
-      include: baseInclude,
-    }),
-    prisma.storeItem.count({ where: args.where }),
-  ]);
-
-  const views = rows.map(mapToView);
-  const totalPages = Math.max(1, Math.ceil(totalItems / args.size));
+  // 5) Next cursor (satırdan alanları topla → encode)
+  const last = rows[rows.length - 1];
+  const nextCursor = last ? encodeCursor(pickCursorFromRow(last, orderSpec)) : undefined;
 
   return {
-    data: views,
-    page: args.page,
-    size: args.size,
-    totalItems,
-    totalPages,
-    hasNextPage: args.page < totalPages,
-    hasPrevPage: args.page > 1,
+    data: rows.map(mapToView),
+    cursor: nextCursor,
+    limit: args.limit,
   };
 }
 
 export const listStoreItem = async (req: ListItemRequest) => {
-  const { search, query, page, size, sort, cursor, limit } = req.query as any;
+  const { search, query, sort, cursor, limit } = req.query;
 
   try {
     ensurePermission('storeItem/QUERY', { allowRoles: ['ADMIN', 'USER'] });
 
-    // dot-notation destekli: Item.name / Item.description araması
     const where = buildWhere({
       search,
       query,
       searchFields: ['Item.name', 'Item.description'],
     });
 
-    let orderBy = ensureStableOrderBy(buildOrderBy(sort));
-    const isCursor = cursor !== undefined && limit !== undefined;
-    const isPaged = page !== undefined && size !== undefined;
+    const orderByRaw = buildOrderBy(sort, STORE_ITEM_SORT_CFG, STORE_ITEM_CURSOR_DEFAULTS);
+
+    const isCursor = typeof limit !== 'undefined';
 
     if (isCursor) {
-      const take = Math.max(1, Math.min(Number(limit), 100));
-      const result = await listWithCursor({ where, orderBy, cursor: String(cursor), limit: take });
+      const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+      const result = await listWithCursorKeyset({
+        where,
+        orderByRaw,
+        cursor: cursor ? String(cursor) : undefined,
+        limit: take,
+      });
       logger.info('storeItem.list.success.cursor', {
         count: result.data.length,
         nextCursor: result.cursor,
+        sort,
       });
       return result;
     }
-
-    if (isPaged) {
-      const safeSize = Math.max(Number(size), 1);
-      const currentPage = Math.max(Number(page), 1);
-      const result = await listWithPaging({ where, orderBy, page: currentPage, size: safeSize });
-      logger.info('storeItem.list.success.page', {
-        count: result.data.length,
-        totalItems: result.totalItems,
-      });
-      return result;
-    }
-
-    // default: FLAT LIST (bu fonksiyonda kalsın)
     const [rows, totalItems] = await Promise.all([
-      prisma.storeItem.findMany({ where, orderBy, include: baseInclude }),
+      prisma.storeItem.findMany({ where, orderBy: orderByRaw, include: baseInclude }),
       prisma.storeItem.count({ where }),
     ]);
-
     const views = rows.map(mapToView);
     const listResult: ListResult<StoreItemView> = { data: views, totalItems };
-    logger.info('storeItem.list.success.flat', { count: views.length, totalItems });
+    logger.info('storeItem.list.success.flat', { count: views.length, totalItems, sort });
     return listResult;
   } catch (error) {
     logger.error('storeItem.list.failed', { error });

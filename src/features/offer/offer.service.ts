@@ -4,7 +4,6 @@ import logger from '../../core/config/logger';
 import { rulesService } from '../../core/services/rules.service';
 import { HttpError } from '../../core/types/error';
 import { ListItemRequest } from '../../core/types/schema';
-import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { prismaProblems } from '../../utils/problems';
 import { validate } from '../../utils/validate';
 import { toEntity } from './offer.mapper';
@@ -163,27 +162,20 @@ export const getOffer = async (id: string) => {
   }
 };
 
+//FIXME: yeni dynamic query yapısına göre güncellenecek
 /** Teklif listeleme. */
 export const listOffer = async (req: ListItemRequest) => {
   const { search, query, page, size, sort } = req.query;
   try {
     ensurePermission('offer/QUERY', { allowRoles: ['USER', 'ADMIN'] });
     logger.debug('offer.list.start', { search, query, page, size, sort });
-    const where = buildWhere({
-      search,
-      query,
-      searchFields: ['fromCurrency', 'toCurrency'],
-    });
-    const orderBy = buildOrderBy(sort);
     const isPaged = page !== undefined && size !== undefined;
 
     const [items, totalItems] = await Promise.all([
       prisma.exchangeOffer.findMany({
-        where,
-        orderBy,
         ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
       }),
-      prisma.exchangeOffer.count({ where }),
+      prisma.exchangeOffer.count(),
     ]);
     if (isPaged) {
       const safeSize = Math.max(size!, 1);

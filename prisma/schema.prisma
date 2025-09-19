@@ -329,6 +329,9 @@ model StoreItem {
 
   Item            Item              @relation(fields: [itemId], references: [id])
   User            User              @relation(fields: [sellerId], references: [id])
+
+  @@index([createdAt, id], map: "idx_storeitem_createdAt_id")
+  @@unique([createdAt, id], map: "uq_storeitem_createdAt_id")
 }
 
 enum PaymentProvider {

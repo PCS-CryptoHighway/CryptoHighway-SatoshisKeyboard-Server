@@ -14,7 +14,6 @@ import {
 } from './item.types';
 import { ErrorCode, HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
-import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListItemRequest } from '../../core/types/schema';
 import { Item, UserItem } from '@prisma/client';
 import { ListResult, PageResult } from '../../core/rest/result';
@@ -95,6 +94,7 @@ export const getItem = async (id: string) => {
   }
 };
 
+//FIXME: yeni dynamic query yapısına göre güncellenecek
 /**
  * Item listeleme.
  * - `page` ve `size` sağlanırsa sayfalı sonuç döner, aksi halde basit liste.
@@ -106,23 +106,13 @@ export const listItem = async (
   try {
     ensurePermission('item/QUERY', { allowRoles: ['ADMIN', 'USER'] });
     logger.debug('item.list.start', { search, query, page, size, sort });
-    const where = buildWhere({
-      search,
-      query,
-      searchFields: ['name'],
-    });
-
-    const orderBy = buildOrderBy(sort);
-
     const isPaged = page !== undefined && size !== undefined;
 
     const [items, totalItems] = await Promise.all([
       prisma.item.findMany({
-        where,
-        orderBy,
         ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
       }),
-      prisma.item.count({ where }),
+      prisma.item.count(),
     ]);
 
     if (isPaged) {

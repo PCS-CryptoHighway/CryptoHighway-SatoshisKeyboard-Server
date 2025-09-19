@@ -16,7 +16,6 @@ import {
 } from './caravan.rotation.types';
 import { ErrorCode, HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
-import { buildOrderBy, buildWhere } from '../../../utils/filterParser';
 import { ListItemRequest } from '../../../core/types/schema';
 import logger from '../../../core/config/logger';
 import { rulesService } from '../../../core/services/rules.service';
@@ -153,21 +152,13 @@ export const listRotation = async (req: ListItemRequest) => {
     ensurePermission('rotation/QUERY', { allowRoles: ['ADMIN'] });
 
     logger.debug('caravan.rotation.list.start', { search, query, page, size, sort });
-    const where = buildWhere({
-      search,
-      query,
-      searchFields: ['type'],
-    });
-    const orderBy = buildOrderBy(sort, 'startsAt');
     const isPaged = page !== undefined && size !== undefined;
 
     const [items, totalItems] = await Promise.all([
       prisma.caravanRotation.findMany({
-        where,
-        orderBy,
         ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
       }),
-      prisma.caravanRotation.count({ where }),
+      prisma.caravanRotation.count(),
     ]);
     if (isPaged) {
       const safeSize = Math.max(size!, 1);
@@ -306,13 +297,11 @@ export const getRotationItems = async (
   const { page, size, sort } = req.query;
   try {
     logger.debug('caravan.rotation.items.list.start', { rotationId, page, size, sort });
-    const orderBy = buildOrderBy(sort, 'id');
     const isPaged = page !== undefined && size !== undefined;
 
     const [rows, totalItems] = await Promise.all([
       prisma.caravanRotationItem.findMany({
         where: { rotationId },
-        orderBy,
         ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
         include: {
           Item: { include: { category: true } },

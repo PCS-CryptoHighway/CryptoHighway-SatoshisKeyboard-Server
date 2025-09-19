@@ -1,3 +1,4 @@
+import { tr } from 'zod/v4/locales';
 import app from '../../src/app';
 import { signInTestUser } from '../../src/utils/firebaseRestApi';
 import { seed } from '../seed/seed.start';
@@ -240,7 +241,205 @@ describe('GET /store/items', () => {
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
 
     expect(res.status).toBe(200);
-    console.log('List Data -> ', res.body.data);
+    console.log('List Data -> ', res.body);
+    const items = Array(res.body.data);
+    expect(Array.isArray(items)).toBe(true);
+    expect(res.body.limit).toBe(20);
+    expect(res.body.cursor).toBeDefined();
+  });
+  it('should list store items and return 200 limit param', async () => {
+    const res = await request(app)
+      .get(`/store/items?limit=5&`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+
+    expect(res.status).toBe(200);
+    console.log('List Data -> ', res.body);
     expect(Array.isArray(res.body.data)).toBe(true);
+    expect(res.body.limit).toBe(5);
+  });
+});
+
+describe('StoreItem Cursor Tests', () => {
+  it('default keyset (createdAt desc, id tie-breaker): should return 3 pages (2+2+2), no overlaps, strictly ordered', async () => {
+    const res1 = await request(app)
+      .get(`/store/items?search=cursor-test&limit=2&sort=createdAt:desc`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+
+    expect(res1.status).toBe(200);
+    const items = res1.body.data;
+    expect(Array.isArray(items)).toBeDefined();
+
+    const res2 = await request(app)
+      .get(`/store/items?search=cursor-test&limit=2&cursor=${res1.body.cursor}&sort=createdAt:desc`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+
+    expect(res2.status).toBe(200);
+    const items2 = res2.body.data;
+    expect(Array.isArray(items2)).toBeDefined();
+
+    const res3 = await request(app)
+      .get(`/store/items?search=cursor-test&limit=2&cursor=${res2.body.cursor}&sort=createdAt:desc`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+
+    expect(res3.status).toBe(200);
+    const items3 = res3.body.data;
+    expect(Array.isArray(items3)).toBeDefined();
+
+    const res4 = await request(app)
+      .get(`/store/items?search=cursor-test&limit=2&cursor=${res3.body.cursor}&sort=createdAt:desc`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+
+    expect(res4.status).toBe(200);
+    const items4 = res4.body.data;
+    expect(Array.isArray(items4)).toBeDefined();
+    expect(items4.length).toBe(0);
+
+    const flatlist = [...items, ...items2, ...items3];
+
+    console.log(flatlist);
+
+    expect(flatlist.length).toBe(6);
+
+    for (const it of flatlist) {
+      // view'da name alanı var:
+      expect(typeof it.name).toBe('string');
+      expect(it.name.toLowerCase()).toContain('cursor');
+    }
+
+    // ---- Benzersizlik (overlap yok) ----
+    const ids = flatlist.map((x: any) => x.id);
+    const uniq = new Set(ids);
+    expect(uniq.size).toBe(ids.length);
+
+    // ---- Sıralama: createdAt desc, tie-breaker id desc ----
+    const toDate = (s: string) => new Date(s).getTime();
+    for (let i = 1; i < flatlist.length; i++) {
+      const prev = flatlist[i - 1];
+      const cur = flatlist[i];
+
+      const prevTs = toDate(prev.createdAt);
+      const curTs = toDate(cur.createdAt);
+
+      // primary: createdAt DESC
+      expect(
+        prevTs > curTs || (prevTs === curTs && prev.id > cur.id), // tie: id DESC (string karşılaştırma)
+      ).toBe(true);
+    }
+  });
+  it('default keyset (price desc, createdAt tie-breaker): should return 3 pages (2+2+2), no overlaps, strictly ordered', async () => {
+    const res1 = await request(app)
+      .get(`/store/items?search=cursor-test&limit=2&sort=price:asc,createdAt:desc`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+
+    expect(res1.status).toBe(200);
+    const items = res1.body.data;
+    expect(Array.isArray(items)).toBeDefined();
+
+    const res2 = await request(app)
+      .get(
+        `/store/items?search=cursor-test&limit=2&cursor=${res1.body.cursor}&sort=price:asc,createdAt:desc`,
+      )
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+
+    expect(res2.status).toBe(200);
+    const items2 = res2.body.data;
+    expect(Array.isArray(items2)).toBeDefined();
+
+    const res3 = await request(app)
+      .get(
+        `/store/items?search=cursor-test&limit=2&cursor=${res2.body.cursor}&sort=price:asc,createdAt:desc`,
+      )
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+
+    expect(res3.status).toBe(200);
+    const items3 = res3.body.data;
+    expect(Array.isArray(items3)).toBeDefined();
+
+    const res4 = await request(app)
+      .get(
+        `/store/items?search=cursor-test&limit=2&cursor=${res3.body.cursor}&sort=price:asc,createdAt:desc`,
+      )
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+
+    expect(res4.status).toBe(200);
+    const items4 = res4.body.data;
+    expect(Array.isArray(items4)).toBeDefined();
+    expect(items4.length).toBe(0);
+
+    const flatlist = [...items, ...items2, ...items3];
+
+    console.log(flatlist);
+
+    expect(flatlist.length).toBe(6);
+
+    for (const it of flatlist) {
+      // view'da name alanı var:
+      expect(typeof it.name).toBe('string');
+      expect(it.name.toLowerCase()).toContain('cursor');
+    }
+
+    // ---- Benzersizlik (overlap yok) ----
+    const ids = flatlist.map((x: any) => x.id);
+    const uniq = new Set(ids);
+    expect(uniq.size).toBe(ids.length);
+
+    // ---- Sıralama
+    const toTs = (s: string) => new Date(s).getTime();
+    const toNum = (v: any) => (typeof v === 'number' ? v : Number(v));
+
+    for (let i = 1; i < flatlist.length; i++) {
+      const prev = flatlist[i - 1];
+      const cur = flatlist[i];
+
+      const prevPrice = toNum(prev.price);
+      const curPrice = toNum(cur.price);
+
+      const prevTs = toTs(prev.createdAt);
+      const curTs = toTs(cur.createdAt);
+
+      // primary: price ASC
+      // tie-1: createdAt DESC
+      // tie-2: id DESC (lexicographic)
+      expect(
+        prevPrice < curPrice ||
+          (prevPrice === curPrice && (prevTs > curTs || (prevTs === curTs && prev.id > cur.id))),
+      ).toBe(true);
+    }
+  });
+});
+
+describe('StoreItem filters', () => {
+  it('should return only game=game-1 store items', async () => {
+    const res = await request(app)
+      .get(`/store/items?query=${encodeURIComponent('Item.gameId==game-1')}`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body.data)).toBe(true);
+    expect(res.body.data.length).toBeGreaterThan(0);
+
+    for (const it of res.body.data) {
+      expect(it.game).toBe('Game 1');
+    }
+
+    const wrong = res.body.data.find((x: any) => x.game !== 'Game 1');
+    expect(wrong).toBeUndefined();
+  });
+
+  it('should return only category=item-category-1 store items', async () => {
+    const res = await request(app)
+      .get(`/store/items?query=${encodeURIComponent('Item.categoryId==item-category-1')}`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body.data)).toBe(true);
+    expect(res.body.data.length).toBeGreaterThan(0);
+
+    for (const it of res.body.data) {
+      expect(it.category).toBe('item-catgory-1');
+    }
+
+    const wrong = res.body.data.find((x: any) => x.category !== 'item-catgory-1');
+    expect(wrong).toBeUndefined();
   });
 });
