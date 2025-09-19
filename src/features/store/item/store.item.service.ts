@@ -137,6 +137,11 @@ export const deleteStoreItem = async (id: string): Promise<void> => {
   }
 };
 
+export const purchaseStoreItem = async (storeItemId: string, buyerId: string) => {
+  try {
+  } catch (error) {}
+};
+
 type JoinedRow = Prisma.StoreItemGetPayload<{
   include: {
     Item: {

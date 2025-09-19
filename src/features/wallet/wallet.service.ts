@@ -1,14 +1,16 @@
 import logger from '../../core/config/logger';
 import { validate } from '../../utils/validate';
-import { updateWalletCommandSchema } from './wallet.schema';
-import { UpdateWalletCommand } from './wallet.types';
+import { moneyCommandSchema, updateWalletCommandSchema } from './wallet.schema';
+import { MoneyCommand, UpdateWalletCommand } from './wallet.types';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import { isValidSolanaAddress } from '../../utils/isValidSolanaAddress';
-import { ListItemRequest } from '../../core/types/schema';
 import { Wallet } from '@prisma/client';
-import { ListResult, PageResult } from '../../core/rest/result';
-import prisma, { Tx } from '../../core/config/db';
+import prisma, { Tx, TxOnly } from '../../core/config/db';
+import { ensurePermission } from '../../core/services/permission.service';
+import { fieldFor } from './wallet.utils';
+import { WalletOperationCtx } from './wallet.rule';
+import { rulesService } from '../../core/services/rules.service';
 
 /** Cüzdan oluşturma use-case'i. */
 export const createWallet = async (userId: string, db: Tx = prisma) => {
@@ -102,3 +104,79 @@ export const getWalletByUserId = async (userId: string) => {
     throw prismaProblems(error, 'Wallet');
   }
 };
+
+export async function withDrawFunds(cmd: MoneyCommand, db: TxOnly) {
+  try {
+    const { amount, userId, currency } = moneyCommandSchema.parse(cmd);
+    logger.debug('wallet.withdraw.start', { amount, userId, currency });
+    ensurePermission('wallet/WITHDRAW');
+    const field = fieldFor(currency);
+    const wallet = await lockWalletByUserId(db, userId);
+    const currentBalance = wallet[field];
+    const [ok, ruleErr] = await rulesService.runRules<WalletOperationCtx>('wallet.withdraw', {
+      currency,
+      currentBalance,
+      amount,
+    });
+    if (!ok) throw ruleErr;
+
+    const updated = await db.wallet.update({
+      where: { id: wallet.id },
+      data: { [field]: currentBalance.minus(amount) },
+    });
+
+    logger.info('wallet.withdraw.success', {
+      userId,
+      currency,
+      amount: amount.toString(),
+      walletId: updated.id,
+    });
+
+    return updated;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Wallet');
+  }
+}
+
+export async function depositFunds(cmd: MoneyCommand, db: TxOnly) {
+  try {
+    const { amount, userId, currency } = moneyCommandSchema.parse(cmd);
+    logger.debug('wallet.deposit.start', {
+      amount: amount.toString?.() ?? String(amount),
+      userId,
+      currency,
+    });
+    ensurePermission('wallet/DEPOSIT');
+
+    const field = fieldFor(currency);
+    const wallet = await lockWalletByUserId(db, userId);
+    const currentBalance = wallet[field];
+
+    const updated = await db.wallet.update({
+      where: { id: wallet.id },
+      data: { [field]: currentBalance.plus(amount) },
+    });
+
+    logger.info('wallet.deposit.success', {
+      userId,
+      currency,
+      amount: amount.toString?.() ?? String(amount),
+      walletId: updated.id,
+    });
+
+    return updated;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Wallet');
+  }
+}
+
+async function lockWalletByUserId(db: TxOnly, userId: string): Promise<Wallet> {
+  // Satırı kilitle (yarış koşullarını engelle)
+  await db.$queryRawUnsafe(`SELECT 1 FROM "Wallet" WHERE "userId" = $1 FOR UPDATE`, userId);
+
+  const wallet = await db.wallet.findUnique({ where: { userId } });
+  if (!wallet) throw new HttpError(404, `Wallet for user: ${userId} is not found`);
+  return wallet;
+}

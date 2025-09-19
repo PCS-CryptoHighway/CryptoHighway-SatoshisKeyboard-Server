@@ -1,4 +1,3 @@
-import { tr } from 'zod/v4/locales';
 import app from '../../src/app';
 import { signInTestUser } from '../../src/utils/firebaseRestApi';
 import { seed } from '../seed/seed.start';
@@ -260,7 +259,7 @@ describe('GET /store/items', () => {
 });
 
 describe('StoreItem Cursor Tests', () => {
-  it('default keyset (createdAt desc, id tie-breaker): should return 3 pages (2+2+2), no overlaps, strictly ordered', async () => {
+  it('keyset (createdAt desc, id tie-breaker): should return 3 pages (2+2+2), no overlaps, strictly ordered', async () => {
     const res1 = await request(app)
       .get(`/store/items?search=cursor-test&limit=2&sort=createdAt:desc`)
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
@@ -326,7 +325,7 @@ describe('StoreItem Cursor Tests', () => {
       ).toBe(true);
     }
   });
-  it('default keyset (price desc, createdAt tie-breaker): should return 3 pages (2+2+2), no overlaps, strictly ordered', async () => {
+  it('keyset (price desc, createdAt tie-breaker): should return 3 pages (2+2+2), no overlaps, strictly ordered', async () => {
     const res1 = await request(app)
       .get(`/store/items?search=cursor-test&limit=2&sort=price:asc,createdAt:desc`)
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
@@ -404,6 +403,60 @@ describe('StoreItem Cursor Tests', () => {
         prevPrice < curPrice ||
           (prevPrice === curPrice && (prevTs > curTs || (prevTs === curTs && prev.id > cur.id))),
       ).toBe(true);
+    }
+  });
+  it('default keyset (id asc): 3 pages (2+2+2), no overlaps, strictly ordered', async () => {
+    // sort YOK: default config neyse onu kullanacağız (id:asc varsayıyoruz)
+    const common = `search=${encodeURIComponent('cursor-test')}&limit=2`;
+
+    // page 1
+    const res1 = await request(app)
+      .get(`/store/items?${common}`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+    expect(res1.status).toBe(200);
+    expect(Array.isArray(res1.body.data)).toBe(true);
+
+    // page 2
+    const res2 = await request(app)
+      .get(`/store/items?${common}&cursor=${encodeURIComponent(res1.body.cursor ?? '')}`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+    expect(res2.status).toBe(200);
+    expect(Array.isArray(res2.body.data)).toBe(true);
+
+    // page 3
+    const res3 = await request(app)
+      .get(`/store/items?${common}&cursor=${encodeURIComponent(res2.body.cursor ?? '')}`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+    expect(res3.status).toBe(200);
+    expect(Array.isArray(res3.body.data)).toBe(true);
+
+    // page 4 (bitmeli)
+    const res4 = await request(app)
+      .get(`/store/items?${common}&cursor=${encodeURIComponent(res3.body.cursor ?? '')}`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+    expect(res4.status).toBe(200);
+    expect(Array.isArray(res4.body.data)).toBe(true);
+    expect(res4.body.data.length).toBe(0);
+
+    const all = [...res1.body.data, ...res2.body.data, ...res3.body.data];
+
+    // beklenen toplam (2+2+2)
+    expect(all.length).toBe(6);
+
+    // filtre doğrulaması
+    for (const it of all) {
+      const hay = `${it.name ?? ''} ${it.description ?? ''}`.toLowerCase();
+      expect(hay).toContain('cursor');
+    }
+
+    // overlap yok (benzersiz id)
+    const ids = all.map((x: any) => x.id);
+    expect(new Set(ids).size).toBe(ids.length);
+
+    // Sıra: id ASC (lexicographic). Eğer defaultun id:desc ise '<' yerine '>' kullan.
+    for (let i = 1; i < all.length; i++) {
+      expect(all[i - 1].id < all[i].id).toBe(true);
+      // desc için: expect(all[i - 1].id > all[i].id).toBe(true);
     }
   });
 });

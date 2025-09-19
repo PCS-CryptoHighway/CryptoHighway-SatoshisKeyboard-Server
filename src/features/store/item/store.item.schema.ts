@@ -24,3 +24,5 @@ export const createStoreItemCommandSchema = z.object({
 export const deleteStoreItemRequestSchema = idParamSchema;
 
 export const getStoreItemRequestSchema = idParamSchema;
+
+export const purchaseStoreItemRequestSchema = idParamSchema;
