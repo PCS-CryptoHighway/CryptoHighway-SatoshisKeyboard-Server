@@ -1,0 +1,189 @@
+[
+  {
+    "id": "useritem-1",
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "itemId": "item-1",
+    "status": "OWNED"
+  },
+  {
+    "id": "useritem-2",
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "itemId": "item-2",
+    "status": "ON_SALE"
+  },
+  {
+    "id": "useritem-3",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-1",
+    "status": "OWNED"
+  },
+  {
+    "id": "useritem-4",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-2",
+    "status": "OWNED"
+  },
+  {
+    "id": "useritem-5",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-3",
+    "status": "OWNED"
+  },
+  {
+    "id": "useritem-6",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-4",
+    "status": "OWNED"
+  },
+  {
+    "id": "useritem-7",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-5",
+    "status": "OWNED"
+  },
+  {
+    "id": "useritem-8",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-6",
+    "status": "OWNED"
+  },
+  {
+    "id": "useritem-9",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-6",
+    "status": "OWNED"
+  },
+  {
+    "id": "useritem-10",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-6",
+    "status": "OWNED"
+  },
+  {
+    "id": "useritem-11",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-6",
+    "status": "OWNED"
+  },
+  {
+    "id": "useritem-12",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-6",
+    "status": "OWNED"
+  },
+  {
+    "id": "useritem-13",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-6",
+    "status": "OWNED"
+  },
+  {
+    "id": "useritem-14",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-6",
+    "status": "OWNED"
+  },
+  {
+    "id": "useritem-15",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-6",
+    "status": "OWNED"
+  },
+  {
+    "id": "useritem-16",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-6",
+    "status": "OWNED"
+  },
+  {
+    "id": "useritem-17",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-6",
+    "status": "OWNED"
+  },
+  {
+    "id": "useritem-18",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-6",
+    "status": "OWNED"
+  },
+  {
+    "id": "useritem-19",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-6",
+    "status": "OWNED"
+  },
+  {
+    "id": "cursor-test-1",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "cursor-test-1",
+    "status": "OWNED"
+  },
+  {
+    "id": "cursor-test-2",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "cursor-test-2",
+    "status": "OWNED"
+  },
+  {
+    "id": "cursor-test-3",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "cursor-test-3",
+    "status": "OWNED"
+  },
+  {
+    "id": "cursor-test-4",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "cursor-test-4",
+    "status": "OWNED"
+  },
+  {
+    "id": "cursor-test-5",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "cursor-test-5",
+    "status": "OWNED"
+  },
+
+  {
+    "id": "cursor-test-6",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "cursor-test-6",
+    "status": "OWNED"
+  },
+  {
+    "id": "filter-user-item",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "filter-item",
+    "status": "OWNED"
+  },
+  {
+    "id": "filter-user-item-2",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "filter-item-2",
+    "status": "OWNED"
+  },
+  {
+    "id": "filter-user-item-3",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "filter-item-3",
+    "status": "OWNED"
+  },
+  {
+    "id": "cancelled-user-item",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-1",
+    "status": "OWNED"
+  },
+  {
+    "id": "cancelled-user-item-2",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-2",
+    "status": "OWNED"
+  },
+  {
+    "id": "cancelled-user-item-3",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-3",
+    "status": "OWNED"
+  }
+]

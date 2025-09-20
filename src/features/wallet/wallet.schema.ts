@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { idParamSchema } from '../../core/types/schema';
+import { GameCurrency, Prisma } from '@prisma/client';
 
 /** Cüzdan güncelleme isteği/komutu şemaları. */
 export const updateWalletRequestSchema = z.object({
@@ -25,3 +26,23 @@ export const updateWalletCommandSchema = z.object({
 
 export const deleteWalletRequestSchema = idParamSchema;
 export const getWalletRequestSchema = idParamSchema;
+
+const decimalOrNumber = z
+  .union([
+    z.number().positive('amount must be greater than 0'),
+    z.instanceof(Prisma.Decimal).refine(d => d.greaterThan(0), 'amount must be greater than 0'),
+  ])
+  .transform(v => (v instanceof Prisma.Decimal ? v : new Prisma.Decimal(v)));
+
+export const moneyCommandSchema = z.object({
+  userId: z.string().min(1, 'user id is required'),
+  currency: z.nativeEnum(GameCurrency),
+  amount: decimalOrNumber, // <— burada
+});
+
+export const transferOneToOneCommandSchema = z.object({
+  fromUserId: z.string().min(1, 'from user id is required'),
+  toUserId: z.string().min(1, 'to user id is required'),
+  currency: z.nativeEnum(GameCurrency),
+  amount: decimalOrNumber, // <— burada
+});

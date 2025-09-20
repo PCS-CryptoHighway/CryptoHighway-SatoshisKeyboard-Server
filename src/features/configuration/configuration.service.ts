@@ -11,7 +11,6 @@ import {
 } from './configuration.schema';
 import { CreateConfigurationCommand, UpdateConfigurationCommand } from './configuration.types';
 import { ListItemRequest } from '../../core/types/schema';
-import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListResult, PageResult } from '../../core/rest/result';
 import { Configuration } from '@prisma/client';
 import { ensurePermission } from '../../core/services/permission.service';
@@ -95,6 +94,7 @@ export const getConfiguration = async (id: string) => {
   }
 };
 
+//FIXME: yeni dynamic query yapısına göre güncellenecek
 /**
  * Konfigürasyon listeleme.
  * - `page` ve `size` sağlanırsa sayfalı sonuç döner, aksi halde basit liste.
@@ -104,20 +104,12 @@ export const listConfiguration = async (req: ListItemRequest) => {
   try {
     ensurePermission('configuration/QUERY', { allowRoles: ['ADMIN'] });
     logger.debug('configuration.list.start', { search, query, page, size, sort });
-    const where = buildWhere({
-      search,
-      query,
-      searchFields: ['key'],
-    });
-    const orderBy = buildOrderBy(sort);
     const isPaged = page !== undefined && size !== undefined;
     const [items, totalItems] = await Promise.all([
       prisma.configuration.findMany({
-        where,
-        orderBy,
         ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
       }),
-      prisma.configuration.count({ where }),
+      prisma.configuration.count(),
     ]);
 
     if (isPaged) {

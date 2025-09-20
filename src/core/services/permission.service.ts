@@ -1,4 +1,4 @@
-import { getSecureContext } from '../config/context';
+import { getSecureContext, SecurityContext, setSecureContext } from '../config/context';
 import { HttpError } from '../types/error';
 
 type PermissionOptions = {
@@ -30,17 +30,21 @@ export function checkPermission(
   // 1) Süper admin
   if (ctx.roles.includes('SUPER_ADMIN')) return true;
 
-  // 2) Role bazlı yetki
-  if (ctx.roles.some(r => allowRoles.includes(r))) return true;
+  const own = isOwnPermission(permission, ownerPrefix);
 
-  // 3) OWN_* izin ise: hem sahiplik hem explicit izin gerekir
-  if (isOwnPermission(permission, ownerPrefix)) {
+  if (own) {
+    // OWN izinleri için önce sahiplik zorunlu
     if (!ownerId) return false;
     if (String(ctx.userId) !== String(ownerId)) return false;
-    return ctx.permissions.includes(permission);
+
+    // Sahiplik sağlandı — ya role ya explicit OWN izni yeterli
+    const hasRole = ctx.roles.some(r => allowRoles.includes(r));
+    const hasExplicit = ctx.permissions.includes(permission);
+    return hasRole || hasExplicit;
   }
 
-  // 4) Düz izin kontrolü
+  // OWN olmayan izinler: role veya explicit permission yeterli
+  if (ctx.roles.some(r => allowRoles.includes(r))) return true;
   return ctx.permissions.includes(permission);
 }
 
@@ -92,4 +96,25 @@ export function ensurePermission(permission: string, opts: PermissionOptions = {
   }
 
   throw new HttpError(403, 'Forbidden', details);
+}
+
+export async function runAs<T>(fn: () => Promise<T>, role: string = 'SUPER_ADMIN'): Promise<T> {
+  const current = getSecureContext();
+  if (!current) {
+    throw new HttpError(401, 'Unauthorized', { reason: 'NO_CONTEXT' });
+  }
+
+  // Rolü bir kere ekle (duplicate olmasın)
+  const elevatedRoles = current.roles.includes(role) ? current.roles : [...current.roles, role];
+
+  const elevatedCtx: SecurityContext = {
+    ...current,
+    roles: elevatedRoles,
+  };
+
+  // setSecureContext(ALS.run) yeni bir asenkron kapsam açar.
+  // try/finally'e gerek yok; kapsam bittiğinde otomatik eski bağlama döner.
+  return setSecureContext(elevatedCtx, async () => {
+    return await fn();
+  });
 }

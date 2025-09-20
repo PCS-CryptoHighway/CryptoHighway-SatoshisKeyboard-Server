@@ -6,7 +6,6 @@ import { ErrorCode, HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import logger from '../../core/config/logger';
 import { ListItemRequest } from '../../core/types/schema';
-import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListResult, PageResult } from '../../core/rest/result';
 import { Game } from '@prisma/client';
 import { ensurePermission } from '../../core/services/permission.service';
@@ -87,6 +86,7 @@ export const getGame = async (id: string) => {
   }
 };
 
+//FIXME: yeni dynamic query yapısına göre güncellenecek
 /**
  * Oyun listeleme.
  * - `page` ve `size` sağlanırsa sayfalı sonuç döner, aksi halde basit liste.
@@ -96,21 +96,13 @@ export const listGame = async (req: ListItemRequest) => {
   try {
     ensurePermission('game/QUERY', { allowRoles: ['ADMIN', 'USER'] });
     logger.debug('game.list.start', { search, query, page, size, sort });
-    const where = buildWhere({
-      search,
-      query,
-      searchFields: ['name', 'description'],
-    });
-    const orderBy = buildOrderBy(sort);
     const isPaged = page !== undefined && size !== undefined;
 
     const [items, totalItems] = await Promise.all([
       prisma.game.findMany({
-        where,
-        orderBy,
         ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
       }),
-      prisma.game.count({ where }),
+      prisma.game.count(),
     ]);
 
     if (isPaged) {

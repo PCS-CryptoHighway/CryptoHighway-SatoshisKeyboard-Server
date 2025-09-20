@@ -36,6 +36,7 @@ model User {
   isVerified  Boolean  @default(false)
 
   items                UserItem[]
+  storeItems           StoreItem[]
   userRoles            UserRole[]
   wallet               Wallet?
   topUpTransactions    TopupTransaction[]
@@ -102,21 +103,23 @@ model RolePermission {
 }
 
 model Item {
-  id          String                @id @default(uuid())
+  id          String   @id @default(uuid())
   gameId      String
   categoryId  String
   name        String
   imageUrl    String
-  itemCode    String                @unique
+  itemCode    String   @unique
   description String
-  users       UserItem[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
   status      String
-  game        Game                  @relation(fields: [gameId], references: [id])
-  category    Category              @relation(fields: [categoryId], references: [id])
-  createdAt   DateTime              @default(now())
-  updatedAt   DateTime              @updatedAt
-  rotations   CaravanRotationItem[]
-  purchases   CaravanPurchase[]
+
+  users      UserItem[]
+  game       Game                  @relation(fields: [gameId], references: [id])
+  category   Category              @relation(fields: [categoryId], references: [id])
+  rotations  CaravanRotationItem[]
+  purchases  CaravanPurchase[]
+  storeItems StoreItem[]
 }
 
 model Category {
@@ -128,14 +131,17 @@ model Category {
 }
 
 model UserItem {
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id        String         @id @default(uuid())
   userId    String
-  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
   itemId    String
-  quantity  Int
-  createdAt DateTime @default(now())
+  status    UserItemStatus @default(OWNED)
+  createdAt DateTime       @default(now())
 
-  @@id([userId, itemId])
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item       Item        @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  storeItems StoreItem[]
+
+  @@index([userId, itemId], map: "idx_useritem_user_item")
 }
 
 model Game {
@@ -235,7 +241,7 @@ model CaravanPurchase {
   rotationItemId String?
   rotationItem   CaravanRotationItem? @relation(fields: [rotationItemId], references: [id])
 
-  fiatAmount   Decimal        @db.Decimal(20, 8)
+  fiatAmount   Decimal @db.Decimal(20, 8)
   fiatCurrency String
 
   quantity Int
@@ -276,6 +282,76 @@ model Purchase {
   @@index([userId, createdAt])
 }
 
+model ExchangeOffer {
+  id      String @id @default(uuid())
+  makerId String
+
+  fromCurrency Currency
+  fromAmount   Decimal
+  toCurrency   Currency
+  toAmount     Decimal
+
+  status        OfferStatus   @default(OPEN)
+  fundingStatus FundingStatus @default(FUNDED)
+  escrowRef     String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  maker  User            @relation(fields: [makerId], references: [id], onDelete: Cascade)
+  trades ExchangeTrade[]
+}
+
+model ExchangeTrade {
+  id      String        @id @default(uuid())
+  offerId String
+  offer   ExchangeOffer @relation(fields: [offerId], references: [id], onDelete: Cascade)
+
+  fromUserId String
+  fromUser   User   @relation("TradeFromUser", fields: [fromUserId], references: [id])
+  toUserId   String
+  toUser     User   @relation("TradeToUser", fields: [toUserId], references: [id])
+
+  fromCurrency Currency
+  fromAmount   Decimal
+  toCurrency   Currency
+  toAmount     Decimal
+
+  status      TradeStatus @default(PENDING)
+  createdAt   DateTime    @default(now())
+  completedAt DateTime?
+}
+
+model StoreItem {
+  id          String          @id @default(uuid())
+  userItemId  String
+  sellerId    String
+  currency    GameCurrency
+  price       Decimal
+  createdAt   DateTime        @default(now())
+  soldAt      DateTime?
+  status      StoreItemStatus @default(ACTIVE)
+  itemId      String
+  name        String
+  description String
+  imageUrl    String
+
+  userItem UserItem @relation(fields: [userItemId], references: [id], onDelete: Restrict)
+  seller   User     @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  item     Item     @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt, id], map: "idx_storeitem_createdAt_id")
+  @@index([soldAt, id], map: "idx_storeitem_soldAt_id")
+  @@index([userItemId], map: "idx_storeitem_userItemId")
+  @@index([sellerId, createdAt, id], map: "idx_storeitem_seller_createdAt_id")
+  @@index([status, createdAt, id], map: "idx_storeitem_status_createdAt_id")
+}
+
+enum StoreItemStatus {
+  ACTIVE
+  SOLD
+  CANCELLED
+}
+
 enum PaymentProvider {
   APPLE
   GOOGLE
@@ -307,6 +383,16 @@ enum Currency {
   PIX
 }
 
+enum UserItemStatus {
+  OWNED
+  ON_SALE
+}
+
+enum GameCurrency {
+  USD
+  PCS
+}
+
 enum OfferStatus {
   OPEN
   FILLED
@@ -323,43 +409,4 @@ enum TradeStatus {
   COMPLETED
   FAILED
   CANCELLED
-}
-
-model ExchangeOffer {
-  id      String @id @default(uuid())
-  makerId String
-
-  fromCurrency Currency
-  fromAmount   Decimal
-  toCurrency   Currency
-  toAmount     Decimal
-
-  status       OfferStatus @default(OPEN)
-  fundingStatus   FundingStatus @default(FUNDED)
-  escrowRef       String?
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
-
-  maker   User   @relation(fields: [makerId], references: [id], onDelete: Cascade)
-  trades ExchangeTrade[]
-}
-
-model ExchangeTrade {
-  id      String        @id @default(uuid())
-  offerId String
-  offer   ExchangeOffer @relation(fields: [offerId], references: [id], onDelete: Cascade)
-
-  fromUserId String
-  fromUser   User   @relation("TradeFromUser", fields: [fromUserId], references: [id])
-  toUserId   String
-  toUser     User   @relation("TradeToUser", fields: [toUserId], references: [id])
-
-  fromCurrency Currency
-  fromAmount   Decimal
-  toCurrency   Currency
-  toAmount     Decimal
-
-  status      TradeStatus @default(PENDING)
-  createdAt   DateTime    @default(now())
-  completedAt DateTime?
 }

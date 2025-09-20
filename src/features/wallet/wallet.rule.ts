@@ -1,0 +1,33 @@
+import { Prisma } from '@prisma/client';
+import { ErrorCode, HttpError } from '../../core/types/error';
+import { BusinessRule, rulesService } from '../../core/services/rules.service';
+
+export type WalletOperationCtx = {
+  currency: 'USD' | 'PCS';
+  amount: Prisma.Decimal; // zaten zod schema ile Decimal’e dönmüş olacak
+  currentBalance?: Prisma.Decimal; // withdraw için mevcut bakiye
+};
+
+export const sufficientBalanceRule: BusinessRule<WalletOperationCtx> = async ({
+  amount,
+  currentBalance,
+  currency,
+}) => {
+  if (currentBalance === undefined) {
+    return [true];
+  }
+  if (currentBalance.lt(amount)) {
+    return [
+      false,
+      new HttpError(
+        409,
+        `Insufficient ${currency} balance: have ${currentBalance.toString()}, need ${amount.toString()}`,
+        undefined,
+        ErrorCode.CONFLICT,
+      ),
+    ];
+  }
+  return [true];
+};
+
+rulesService.register<WalletOperationCtx>('wallet.withdraw', [sufficientBalanceRule]);

@@ -16,7 +16,6 @@ import {
 } from './role.types';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
-import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListItemRequest } from '../../core/types/schema';
 import logger from '../../core/config/logger';
 import { ListResult, PageResult } from '../../core/rest/result';
@@ -93,26 +92,19 @@ export const getRole = async (id: string) => {
   }
 };
 
+// FIXME: yeni dynamic querye göre güncellenecek
 /** Rol listeleme. */
 export const listRole = async (req: ListItemRequest) => {
   const { search, query, page, size, sort } = req.query;
   try {
     ensurePermission('role/QUERY', { allowRoles: ['ADMIN'] });
     logger.debug('role.list.start', { search, query, page, size, sort });
-    const where = buildWhere({
-      search,
-      query,
-      searchFields: ['name'],
-    });
-    const orderBy = buildOrderBy(sort);
     const isPaged = page !== undefined && size !== undefined;
     const [items, totalItems] = await Promise.all([
       prisma.role.findMany({
-        where,
-        orderBy,
         ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
       }),
-      prisma.role.count({ where }),
+      prisma.role.count(),
     ]);
 
     if (isPaged) {

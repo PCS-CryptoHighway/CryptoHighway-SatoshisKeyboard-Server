@@ -6,7 +6,6 @@ import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import logger from '../../core/config/logger';
 import { ListItemRequest } from '../../core/types/schema';
-import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListResult, PageResult } from '../../core/rest/result';
 import { Category } from '@prisma/client';
 import { ensurePermission } from '../../core/services/permission.service';
@@ -93,21 +92,13 @@ export const listCategory = async (req: ListItemRequest) => {
   try {
     ensurePermission('category/QUERY', { allowRoles: ['ADMIN', 'USER'] });
     logger.debug('category.list.start', { search, query, page, size, sort });
-    const where = buildWhere({
-      search,
-      query,
-      searchFields: ['name'],
-    });
-    const orderBy = buildOrderBy(sort);
     const isPaged = page !== undefined && size !== undefined;
 
     const [items, totalItems] = await Promise.all([
       prisma.category.findMany({
-        where,
-        orderBy,
         ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
       }),
-      prisma.category.count({ where }),
+      prisma.category.count(),
     ]);
 
     if (isPaged) {

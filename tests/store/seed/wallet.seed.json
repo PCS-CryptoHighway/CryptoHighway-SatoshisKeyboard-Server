@@ -1,0 +1,21 @@
+[
+  {
+    "id": "wallet-01",
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "usdBalance": 10000,
+    "pcsBalance": 10000,
+    "solanaWalletAddress": "8f2e4b6d5c1a9f0e3b7c4d2a1f9e8b6a3d0c5b4e2f1a9d8c7b6e5f4d3c2b1a0"
+  },
+  {
+    "id": "wallet-02",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "usdBalance": 10000,
+    "pcsBalance": 10000
+  },
+  {
+    "id": "wallet-03",
+    "userId": "KFlCr4bv35P6YJYcRwbe2yc2Onl2",
+    "usdBalance": 10000,
+    "pcsBalance": 10000
+  }
+]

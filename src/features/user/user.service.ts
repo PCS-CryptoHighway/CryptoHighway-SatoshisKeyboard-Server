@@ -6,12 +6,14 @@ import { updateUserCommandSchema } from './user.schema';
 import { validate } from '../../utils/validate';
 import { prismaProblems } from '../../utils/problems';
 import { ListItemRequest } from '../../core/types/schema';
-import { buildOrderBy, buildWhere } from '../../utils/filterParser';
 import { ListResult, PageResult } from '../../core/rest/result';
 import { Item } from '@prisma/client';
 import { ensurePermission } from '../../core/services/permission.service';
 import { assignRole } from '../role/role.service';
 import { createWallet } from '../wallet/wallet.service';
+import { buildWhere } from '../../utils/filter-parser';
+import { buildOrderBy } from '../../utils/order-by';
+import { USER_ITEM_CURSOR_DEFAULTS, USER_ITEM_SORT_CFG } from './user.config';
 
 /** Kimliği doğrulanmış kullanıcıyı oluşturur. */
 export async function createUser(data: CreateUserCommand) {
@@ -107,7 +109,7 @@ export async function getUserItems(
       ...baseWhere,
       userId: userId,
     };
-    const orderBy = buildOrderBy(sort);
+    const orderBy = buildOrderBy(sort, USER_ITEM_SORT_CFG, USER_ITEM_CURSOR_DEFAULTS);
     const isPaged = page !== undefined && size !== undefined;
     const [userItemsWithDetails, totalItems] = await Promise.all([
       prisma.userItem.findMany({
@@ -122,7 +124,6 @@ export async function getUserItems(
     ]);
     const items = userItemsWithDetails.map(userItem => ({
       ...userItem.item,
-      quantity: userItem.quantity,
     }));
     if (isPaged) {
       const safeSize = Math.max(size!, 1);
