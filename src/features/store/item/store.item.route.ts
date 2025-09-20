@@ -4,12 +4,14 @@ import {
   createStoreItemRequestSchema,
   deleteStoreItemRequestSchema,
   getStoreItemRequestSchema,
+  purchaseStoreItemRequestSchema,
 } from './store.item.schema';
 import {
   createStoreItemHandler,
   deleteStoreItemHandler,
   getStoreItemHandler,
   listStoreItemsHandler,
+  purchaseStoreItemHandler,
 } from './store.item.controller';
 import './store.item.rule';
 import { listItemRequestSchema } from '../../../core/types/schema';
@@ -20,5 +22,10 @@ router.post('/items', validator(createStoreItemRequestSchema), createStoreItemHa
 router.get('/items/:id', validator(getStoreItemRequestSchema), getStoreItemHandler);
 router.delete('/items/:id', validator(deleteStoreItemRequestSchema), deleteStoreItemHandler);
 router.get('/items', validator(listItemRequestSchema), listStoreItemsHandler);
+router.post(
+  '/items/:id/purchase',
+  validator(purchaseStoreItemRequestSchema),
+  purchaseStoreItemHandler,
+);
 
 export default router;

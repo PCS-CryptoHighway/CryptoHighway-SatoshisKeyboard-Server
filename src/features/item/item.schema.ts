@@ -67,7 +67,6 @@ export const changeUserItemRequestSchema = z.object({
 });
 
 export const changeUserItemStatusCommandSchema = z.object({
-  userId: z.string().min(1, 'userId must be a valid uuid'),
-  itemId: z.string().min(1, 'itemId must be a valid uuid'),
+  userItemId: z.string().min(1, 'userItemId must be a valid uuid'),
   status: z.nativeEnum(UserItemStatus),
 });

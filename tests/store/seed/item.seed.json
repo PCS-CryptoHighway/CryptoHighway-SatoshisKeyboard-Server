@@ -148,5 +148,35 @@
     "itemCode": "ITM_015",
     "description": "This is item 6.",
     "status": "ACTIVE"
+  },
+  {
+    "id": "filter-item",
+    "gameId": "filter-game",
+    "categoryId": "filter-category",
+    "name": "Filter Item",
+    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "itemCode": "ITM_016",
+    "description": "This is filter item",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "filter-item-2",
+    "gameId": "filter-game",
+    "categoryId": "filter-category-2",
+    "name": "Filter Item 2",
+    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "itemCode": "ITM_017",
+    "description": "This is filter item 2",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "filter-item-3",
+    "gameId": "filter-game-2",
+    "categoryId": "filter-category-2",
+    "name": "Filter Item 3",
+    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "itemCode": "ITM_018",
+    "description": "This is filter item 3",
+    "status": "ACTIVE"
   }
 ]

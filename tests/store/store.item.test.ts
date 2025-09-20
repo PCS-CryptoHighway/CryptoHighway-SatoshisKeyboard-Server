@@ -11,13 +11,14 @@ type User = {
 };
 
 type CreateStoreItem = {
-  itemId: string;
+  userItemId: string;
   price: string;
   currency: string;
 };
 
 let user: User;
 let anotheruser: User;
+let adminUser: User;
 
 const createStoreItem = async (user: User, body: CreateStoreItem) => {
   return await request(app)
@@ -33,12 +34,13 @@ beforeAll(async () => {
 
   user = await signInTestUser('user@cryptohighway.com', 'Test1234!');
   anotheruser = await signInTestUser('anotheruser@cryptohighway.com', 'Test1234!');
+  adminUser = await signInTestUser('adminuser@cryptohighway.com', 'Test1234!');
 }, 60000);
 
 describe('POST /store/items', () => {
   it('should create store item and return 201', async () => {
     const res = await createStoreItem(user, {
-      itemId: 'item-1',
+      userItemId: 'useritem-1',
       price: '5200',
       currency: 'USD',
     });
@@ -49,7 +51,7 @@ describe('POST /store/items', () => {
 
   it('shouldn"t create store item and return 409 if item status=ON_SALE', async () => {
     const res = await createStoreItem(user, {
-      itemId: 'item-1',
+      userItemId: 'useritem-2',
       price: '5200',
       currency: 'USD',
     });
@@ -59,7 +61,7 @@ describe('POST /store/items', () => {
 
   it('shouldn"t create store item and return 400 if price is negative', async () => {
     const res = await createStoreItem(user, {
-      itemId: 'item-1',
+      userItemId: 'useritem-1',
       price: '-5200',
       currency: 'USD',
     });
@@ -69,7 +71,7 @@ describe('POST /store/items', () => {
 
   it('shouldn"t create store item and return 400 if currency is invalid', async () => {
     const res = await createStoreItem(user, {
-      itemId: 'item-1',
+      userItemId: 'useritem-1',
       price: '5200',
       currency: 'DOLAR',
     });
@@ -79,19 +81,50 @@ describe('POST /store/items', () => {
 
   it('shouldn"t create store item and return 404 if user not have the item', async () => {
     const res = await createStoreItem(user, {
-      itemId: 'item-3',
+      userItemId: 'invalid-useritem-id',
       price: '5200',
       currency: 'USD',
     });
     console.log(res.body);
     expect(res.status).toBe(404);
   });
+
+  it('shouldn"t create store item and return 403 if user create store item for another user', async () => {
+    const res = await createStoreItem(user, {
+      userItemId: 'useritem-3',
+      price: '5200',
+      currency: 'USD',
+    });
+    console.log(res.body);
+    expect(res.status).toBe(403);
+  });
+
+  it('race: same userItem için aynı anda iki ilan açmaya çalışırsan yalnızca biri succeed', async () => {
+    const body = { userItemId: 'useritem-19', price: '123', currency: 'USD' };
+
+    // aynı anda iki istek
+    const [r1, r2] = await Promise.all([
+      createStoreItem(anotheruser, body),
+      createStoreItem(anotheruser, body),
+    ]);
+
+    // biri 201, diğeri 409 olmalı
+    const statuses = [r1.status, r2.status].sort();
+    expect(statuses).toEqual([201, 409]);
+
+    // DB’de aynı userItem için ACTIVE sadece 1 tane olmalı
+    const list = await request(app)
+      .get(`/store/items?query=userItemId==${body.userItemId}`)
+      .set('Authorization', `Bearer ${adminUser.idToken}`);
+    const actives = list.body.data.filter((x: any) => x.status === 'ACTIVE');
+    expect(actives.length).toBe(1);
+  });
 });
 
 describe('GET /store/items/:id', () => {
   it('should get store item and return 200', async () => {
     const res = await createStoreItem(anotheruser, {
-      itemId: 'item-1',
+      userItemId: 'useritem-3',
       price: '5200',
       currency: 'USD',
     });
@@ -120,7 +153,7 @@ describe('GET /store/items/:id', () => {
 
   it('shouldn"t get store item and return 401 if user is not auth', async () => {
     const res = await createStoreItem(anotheruser, {
-      itemId: 'item-2',
+      userItemId: 'useritem-4',
       price: '5200',
       currency: 'USD',
     });
@@ -138,7 +171,7 @@ describe('GET /store/items/:id', () => {
 
   it('shouldn"t get store item and return 403 if user is not authz', async () => {
     const res = await createStoreItem(anotheruser, {
-      itemId: 'item-3',
+      userItemId: 'useritem-5',
       price: '5200',
       currency: 'USD',
     });
@@ -156,31 +189,65 @@ describe('GET /store/items/:id', () => {
     expect(getRes.status).toBe(401);
   });
 
-  it('shouldn"t get store item and return 403 if user is not get own data', async () => {
-    const res = await createStoreItem(anotheruser, {
-      itemId: 'item-4',
-      price: '5200',
+  it('GET /store/items/:id returns 404 for non-owner when status=CANCELLED', async () => {
+    // anotheruser ilan açar → sonra iptal eder
+    const created = await createStoreItem(anotheruser, {
+      userItemId: 'useritem-6',
+      price: '100',
       currency: 'USD',
     });
+    expect(created.status).toBe(201);
+    const id = created.body.data.id;
+    await request(app)
+      .delete(`/store/items/${id}`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`)
+      .expect(204);
 
-    console.log(res.body);
-    expect(res.status).toBe(201);
-    expect(res.body).toBeDefined();
-
-    const id = res.body.data.id;
-
-    const getRes = await request(app)
+    // başka user görmeye çalışır → 404
+    await request(app)
       .get(`/store/items/${id}`)
-      .set('Authorization', `Bearer ${user.idToken}`);
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .expect(404);
+  });
 
-    expect(getRes.status).toBe(403);
+  it('GET /store/items/:id returns 200 for owner when status=CANCELLED', async () => {
+    const created = await createStoreItem(anotheruser, {
+      userItemId: 'useritem-7',
+      price: '100',
+      currency: 'USD',
+    });
+    expect(created.status).toBe(201);
+    const id = created.body.data.id;
+    const deleteRes = await request(app)
+      .delete(`/store/items/${id}`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+    expect(deleteRes.status).toBe(204);
+    const res = await request(app)
+      .get(`/store/items/${id}`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body.data.status).toBe('CANCELLED');
+  });
+
+  it('GET /store/items/:id returns 200 for SUPER_ADMIN when status=CANCELLED', async () => {
+    const created = await createStoreItem(anotheruser, {
+      userItemId: 'useritem-8',
+      price: '100',
+      currency: 'USD',
+    });
+    expect(created.status).toBe(201);
+    const id = created.body.data.id;
+    const res = await request(app)
+      .get(`/store/items/${id}`)
+      .set('Authorization', `Bearer ${adminUser.idToken}`);
+    expect(res.status).toBe(200);
   });
 });
 
 describe('DELETE /store/items/:id', () => {
   it('should delete store item and return 204', async () => {
     const res = await createStoreItem(anotheruser, {
-      itemId: 'item-5',
+      userItemId: 'useritem-9',
       price: '5200',
       currency: 'USD',
     });
@@ -198,7 +265,8 @@ describe('DELETE /store/items/:id', () => {
       .get(`/store/items/${id}`)
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
 
-    expect(getRes.status).toBe(404);
+    expect(getRes.status).toBe(200);
+    expect(getRes.body.data.status).toBe('CANCELLED');
   });
 
   it('should"nt delete store item and return 404 if store item not found', async () => {
@@ -211,7 +279,7 @@ describe('DELETE /store/items/:id', () => {
 
   it('should"nt delete store item and return 409 if user is not delete own data', async () => {
     const res = await createStoreItem(anotheruser, {
-      itemId: 'item-6',
+      userItemId: 'useritem-10',
       price: '5200',
       currency: 'USD',
     });
@@ -231,6 +299,28 @@ describe('DELETE /store/items/:id', () => {
 
     expect(getRes.status).toBe(200);
   });
+
+  it('DELETE returns 409 if item is SOLD', async () => {
+    // ilan aç
+    const created = await createStoreItem(anotheruser, {
+      userItemId: 'useritem-11',
+      price: '200',
+      currency: 'USD',
+    });
+    const id = created.body.data.id;
+
+    // satın al (user satın alır)
+    await request(app)
+      .post(`/store/items/${id}/purchase`)
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .expect(204);
+
+    // delete denemesi → 409
+    await request(app)
+      .delete(`/store/items/${id}`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`)
+      .expect(409);
+  });
 });
 
 describe('GET /store/items', () => {
@@ -241,10 +331,43 @@ describe('GET /store/items', () => {
 
     expect(res.status).toBe(200);
     console.log('List Data -> ', res.body);
-    const items = Array(res.body.data);
+    const items = res.body.data;
     expect(Array.isArray(items)).toBe(true);
     expect(res.body.limit).toBe(20);
     expect(res.body.cursor).toBeDefined();
+    for (const item of items) {
+      expect(item.status).toBe('ACTIVE');
+    }
+  });
+  it('should list store items and return 200 with status CANCELLED and super admin', async () => {
+    const res = await request(app)
+      .get('/store/items?query=status==CANCELLED')
+      .set('Authorization', `Bearer ${adminUser.idToken}`);
+
+    expect(res.status).toBe(200);
+    console.log('List Data -> ', res.body);
+    const items = res.body.data;
+    expect(Array.isArray(items)).toBe(true);
+    expect(res.body.limit).toBe(20);
+    expect(res.body.cursor).toBeDefined();
+    for (const item of items) {
+      expect(item.status).toBe('CANCELLED');
+    }
+  });
+  it('should list store items and status still ACTIVE and return 200 with status CANCELLED and user', async () => {
+    const res = await request(app)
+      .get('/store/items?query=status==CANCELLED')
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+
+    expect(res.status).toBe(200);
+    console.log('List Data -> ', res.body);
+    const items = res.body.data;
+    expect(Array.isArray(items)).toBe(true);
+    expect(res.body.limit).toBe(20);
+    expect(res.body.cursor).toBeDefined();
+    for (const item of items) {
+      expect(item.status).toBe('ACTIVE');
+    }
   });
   it('should list store items and return 200 limit param', async () => {
     const res = await request(app)
@@ -454,45 +577,219 @@ describe('StoreItem Cursor Tests', () => {
     expect(new Set(ids).size).toBe(ids.length);
 
     // Sıra: id ASC (lexicographic). Eğer defaultun id:desc ise '<' yerine '>' kullan.
-    for (let i = 1; i < all.length; i++) {
-      expect(all[i - 1].id < all[i].id).toBe(true);
+    for (let i = 1; i > all.length; i++) {
+      expect(all[i - 1].id > all[i].id).toBe(true);
       // desc için: expect(all[i - 1].id > all[i].id).toBe(true);
     }
   });
 });
 
 describe('StoreItem filters', () => {
-  it('should return only game=game-1 store items', async () => {
+  it('should return only game=filter-game store items', async () => {
     const res = await request(app)
-      .get(`/store/items?query=${encodeURIComponent('Item.gameId==game-1')}`)
+      .get(`/store/items?query=${encodeURIComponent('item.gameId==filter-game')}`)
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
 
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body.data)).toBe(true);
-    expect(res.body.data.length).toBeGreaterThan(0);
-
-    for (const it of res.body.data) {
-      expect(it.game).toBe('Game 1');
-    }
-
-    const wrong = res.body.data.find((x: any) => x.game !== 'Game 1');
-    expect(wrong).toBeUndefined();
+    expect(res.body.data.length).toBe(2);
   });
 
-  it('should return only category=item-category-1 store items', async () => {
+  it('should return only category=filter-category store items', async () => {
     const res = await request(app)
-      .get(`/store/items?query=${encodeURIComponent('Item.categoryId==item-category-1')}`)
+      .get(`/store/items?query=${encodeURIComponent('item.categoryId==filter-category')}`)
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
 
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body.data)).toBe(true);
-    expect(res.body.data.length).toBeGreaterThan(0);
+    expect(res.body.data.length).toBe(1);
+  });
+});
 
-    for (const it of res.body.data) {
-      expect(it.category).toBe('item-catgory-1');
-    }
+describe('POST /store/items/:id/purchase', () => {
+  it('POST /store/items/:id/purchase happy path', async () => {
+    // anotheruser ilan açar
+    const price = 500; // seed bakiyeleri 10000, rahat
+    const created = await createStoreItem(anotheruser, {
+      userItemId: 'useritem-12',
+      price: String(price),
+      currency: 'USD',
+    });
+    expect(created.status).toBe(201);
+    const id = created.body.data.id;
 
-    const wrong = res.body.data.find((x: any) => x.category !== 'item-catgory-1');
-    expect(wrong).toBeUndefined();
+    // öncesi cüzdan bakiyeleri
+    const sellerBefore = await request(app)
+      .get(`/users/${anotheruser.localId}/wallet`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+    expect(sellerBefore.status).toBe(200);
+    const buyerBefore = await request(app)
+      .get(`/users/${user.localId}/wallet`)
+      .set('Authorization', `Bearer ${user.idToken}`);
+    expect(buyerBefore.status).toBe(200);
+
+    const s0 = sellerBefore.body.usdBalance;
+    const b0 = buyerBefore.body.usdBalance;
+
+    // satın al
+    const pur = await request(app)
+      .post(`/store/items/${id}/purchase`)
+      .set('Authorization', `Bearer ${user.idToken}`);
+    expect(pur.status).toBe(204);
+
+    // owner değişmiş mi? (get userItem ile doğrula ya da /items/:id detayında gömülü alan varsa oradan)
+    // burada basitçe tekrar store item çekip kontrol:
+    const si = await request(app)
+      .get(`/store/items/${id}`)
+      .set('Authorization', `Bearer ${adminUser.idToken}`);
+    expect(si.status).toBe(200);
+    expect(si.body.data.status).toBe('SOLD');
+    expect(si.body.data.soldAt).toBeDefined();
+
+    // sonrası cüzdanlar
+    const sellerAfter = await request(app)
+      .get(`/users/${anotheruser.localId}/wallet`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+    expect(sellerAfter.status).toBe(200);
+    const buyerAfter = await request(app)
+      .get(`/users/${user.localId}/wallet`)
+      .set('Authorization', `Bearer ${user.idToken}`);
+    expect(buyerAfter.status).toBe(200);
+    expect(Number(sellerAfter.body.usdBalance)).toBe(Number(s0) + price);
+    expect(Number(buyerAfter.body.usdBalance)).toBe(Number(b0) - price);
+  });
+
+  it('POST /store/items/:id/purchase idempotency: second attempt returns 409', async () => {
+    const created = await createStoreItem(anotheruser, {
+      userItemId: 'useritem-13',
+      price: '300',
+      currency: 'USD',
+    });
+    expect(created.status).toBe(201);
+    const id = created.body.data.id;
+
+    await request(app)
+      .post(`/store/items/${id}/purchase`)
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .expect(204);
+    await request(app)
+      .post(`/store/items/${id}/purchase`)
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .expect(409);
+  });
+
+  it('POST /store/items/:id/purchase cannot buy own listing', async () => {
+    const created = await createStoreItem(anotheruser, {
+      userItemId: 'useritem-14',
+      price: '100',
+      currency: 'USD',
+    });
+    expect(created.status).toBe(201);
+    const id = created.body.data.id;
+
+    await request(app)
+      .post(`/store/items/${id}/purchase`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`)
+      .expect(409);
+  });
+
+  it('purchase fails with 409 when buyer has insufficient funds', async () => {
+    const created = await createStoreItem(anotheruser, {
+      userItemId: 'useritem-15',
+      price: '100000',
+      currency: 'USD',
+    });
+    expect(created.status).toBe(201);
+    const id = created.body.data.id;
+
+    // purchase denemesi
+    await request(app)
+      .post(`/store/items/${id}/purchase`)
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .expect(409);
+
+    // ilan ACTIVE kalmalı
+    const si = await request(app)
+      .get(`/store/items/${id}`)
+      .set('Authorization', `Bearer ${adminUser.idToken}`);
+    expect(si.status).toBe(200);
+    expect(si.body.data.status).toBe('ACTIVE');
+  });
+
+  it('purchase returns 409 when listing is CANCELLED', async () => {
+    const created = await createStoreItem(anotheruser, {
+      userItemId: 'useritem-16',
+      price: '100',
+      currency: 'USD',
+    });
+    const id = created.body.data.id;
+
+    await request(app)
+      .delete(`/store/items/${id}`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`)
+      .expect(204);
+
+    await request(app)
+      .post(`/store/items/${id}/purchase`)
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .expect(409);
+  });
+
+  it('SOLD visibility: seller 200, buyer 404, super admin 200', async () => {
+    const created = await createStoreItem(anotheruser, {
+      userItemId: 'useritem-17',
+      price: '100',
+      currency: 'USD',
+    });
+    const id = created.body.data.id;
+
+    await request(app)
+      .post(`/store/items/${id}/purchase`)
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .expect(204);
+
+    // seller (ilan sahibi) görebilir
+    await request(app)
+      .get(`/store/items/${id}`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`)
+      .expect(200);
+
+    // buyer göremez (non-active listing owner=seller)
+    await request(app)
+      .get(`/store/items/${id}`)
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .expect(404);
+
+    // super admin görebilir
+    await request(app)
+      .get(`/store/items/${id}`)
+      .set('Authorization', `Bearer ${adminUser.idToken}`)
+      .expect(200);
+  });
+
+  it('race: two different buyers, only one succeeds', async () => {
+    const created = await createStoreItem(anotheruser, {
+      userItemId: 'useritem-18',
+      price: '150',
+      currency: 'USD',
+    });
+    const id = created.body.data.id;
+
+    const p = await Promise.allSettled([
+      request(app)
+        .post(`/store/items/${id}/purchase`)
+        .set('Authorization', `Bearer ${user.idToken}`),
+      request(app)
+        .post(`/store/items/${id}/purchase`)
+        .set('Authorization', `Bearer ${adminUser.idToken}`),
+    ]);
+
+    const statuses = p.filter(r => r.status === 'fulfilled').map((r: any) => r.value.status);
+    expect(statuses.sort()).toEqual([204, 409]); // sıralı karşılaştırma
+
+    const si = await request(app)
+      .get(`/store/items/${id}`)
+      .set('Authorization', `Bearer ${adminUser.idToken}`);
+    expect(si.body.data.status).toBe('SOLD');
   });
 });

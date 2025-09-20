@@ -103,23 +103,23 @@ model RolePermission {
 }
 
 model Item {
-  id          String                @id @default(uuid())
+  id          String   @id @default(uuid())
   gameId      String
   categoryId  String
   name        String
   imageUrl    String
-  itemCode    String                @unique
+  itemCode    String   @unique
   description String
-    createdAt   DateTime              @default(now())
-  updatedAt   DateTime              @updatedAt
-    status      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  status      String
 
-  users       UserItem[]
-  game        Game                  @relation(fields: [gameId], references: [id])
-  category    Category              @relation(fields: [categoryId], references: [id])
-  rotations   CaravanRotationItem[]
-  purchases   CaravanPurchase[]
-  storeItems  StoreItem[]
+  users      UserItem[]
+  game       Game                  @relation(fields: [gameId], references: [id])
+  category   Category              @relation(fields: [categoryId], references: [id])
+  rotations  CaravanRotationItem[]
+  purchases  CaravanPurchase[]
+  storeItems StoreItem[]
 }
 
 model Category {
@@ -137,8 +137,9 @@ model UserItem {
   status    UserItemStatus @default(OWNED)
   createdAt DateTime       @default(now())
 
-  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  item      Item           @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item       Item        @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  storeItems StoreItem[]
 
   @@index([userId, itemId], map: "idx_useritem_user_item")
 }
@@ -321,18 +322,34 @@ model ExchangeTrade {
 }
 
 model StoreItem {
-  id        String   @id @default(uuid())
-  itemId    String
-  sellerId  String
-  currency  String
-  price     Decimal
-  createdAt DateTime @default(now())
+  id          String          @id @default(uuid())
+  userItemId  String
+  sellerId    String
+  currency    GameCurrency
+  price       Decimal
+  createdAt   DateTime        @default(now())
+  soldAt      DateTime?
+  status      StoreItemStatus @default(ACTIVE)
+  itemId      String
+  name        String
+  description String
+  imageUrl    String
 
-  Item            Item              @relation(fields: [itemId], references: [id])
-  User            User              @relation(fields: [sellerId], references: [id])
+  userItem UserItem @relation(fields: [userItemId], references: [id], onDelete: Restrict)
+  seller   User     @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  item     Item     @relation(fields: [itemId], references: [id], onDelete: Restrict)
 
   @@index([createdAt, id], map: "idx_storeitem_createdAt_id")
-  @@unique([createdAt, id], map: "uq_storeitem_createdAt_id")
+  @@index([soldAt, id], map: "idx_storeitem_soldAt_id")
+  @@index([userItemId], map: "idx_storeitem_userItemId")
+  @@index([sellerId, createdAt, id], map: "idx_storeitem_seller_createdAt_id")
+  @@index([status, createdAt, id], map: "idx_storeitem_status_createdAt_id")
+}
+
+enum StoreItemStatus {
+  ACTIVE
+  SOLD
+  CANCELLED
 }
 
 enum PaymentProvider {

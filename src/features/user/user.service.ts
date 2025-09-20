@@ -124,7 +124,6 @@ export async function getUserItems(
     ]);
     const items = userItemsWithDetails.map(userItem => ({
       ...userItem.item,
-      quantity: userItem.quantity,
     }));
     if (isPaged) {
       const safeSize = Math.max(size!, 1);

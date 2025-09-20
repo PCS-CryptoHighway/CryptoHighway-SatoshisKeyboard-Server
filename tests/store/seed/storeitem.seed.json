@@ -1,44 +1,137 @@
 [
   {
     "id": "cursor-1",
-    "itemId": "cursor-test-1",
+    "userItemId": "cursor-test-1",
     "sellerId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "currency": "USD",
-    "price": "1500"
+    "price": "1500",
+    "itemId": "cursor-test-1",
+    "name": "cursor-test-1",
+    "imageUrl": "https://placehold.co/200x200?text=Item+1",
+    "description": "This is item 1."
   },
   {
     "id": "cursor-2",
-    "itemId": "cursor-test-2",
+    "userItemId": "cursor-test-2",
     "sellerId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "currency": "USD",
-    "price": "1000"
+    "price": "1000",
+    "itemId": "cursor-test-2",
+    "name": "cursor-test-2",
+    "imageUrl": "https://placehold.co/200x200?text=Item+2",
+    "description": "This is item 2."
   },
   {
     "id": "cursor-3",
-    "itemId": "cursor-test-3",
+    "userItemId": "cursor-test-3",
     "sellerId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "currency": "USD",
-    "price": "1500"
+    "price": "1500",
+    "itemId": "cursor-test-3",
+    "name": "cursor-test-3",
+    "imageUrl": "https://placehold.co/200x200?text=Item+3",
+    "description": "This is item 3."
   },
   {
     "id": "cursor-4",
-    "itemId": "cursor-test-4",
+    "userItemId": "cursor-test-4",
     "sellerId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "currency": "USD",
-    "price": "2000"
+    "price": "2000",
+    "itemId": "cursor-test-4",
+    "name": "cursor-test-4",
+    "imageUrl": "https://placehold.co/200x200?text=Item+4",
+    "description": "This is item 4."
   },
   {
     "id": "cursor-5",
-    "itemId": "cursor-test-5",
+    "userItemId": "cursor-test-5",
     "sellerId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "currency": "USD",
-    "price": "3000"
+    "price": "3000",
+    "itemId": "cursor-test-5",
+    "name": "cursor-test-5",
+    "imageUrl": "https://placehold.co/200x200?text=Item+5",
+    "description": "This is item 5."
   },
   {
     "id": "cursor-6",
-    "itemId": "cursor-test-6",
+    "userItemId": "cursor-test-6",
     "sellerId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "currency": "USD",
-    "price": "2000"
+    "price": "2000",
+    "itemId": "cursor-test-6",
+    "name": "cursor-test-6",
+    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "description": "This is item 6."
+  },
+  {
+    "id": "filter-1",
+    "userItemId": "filter-user-item",
+    "sellerId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "currency": "USD",
+    "price": "1500",
+    "itemId": "filter-item",
+    "name": "filter-item",
+    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "description": "This is item 6."
+  },
+  {
+    "id": "filter-2",
+    "userItemId": "filter-user-item-2",
+    "sellerId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "currency": "USD",
+    "price": "1000",
+    "itemId": "filter-item-2",
+    "name": "filter-item-2",
+    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "description": "This is item 6."
+  },
+  {
+    "id": "filter-3",
+    "userItemId": "filter-user-item-3",
+    "sellerId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "currency": "USD",
+    "price": "1500",
+    "itemId": "filter-item-3",
+    "name": "filter-item-3",
+    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "description": "This is item 6."
+  },
+  {
+    "id": "cancelled-1",
+    "userItemId": "cancelled-user-item",
+    "sellerId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "currency": "USD",
+    "price": "1500",
+    "itemId": "item-1",
+    "name": "Item 1",
+    "imageUrl": "https://placehold.co/200x200?text=Item+1",
+    "description": "This is item 1.",
+    "status": "CANCELLED"
+  },
+  {
+    "id": "cancelled-2",
+    "userItemId": "cancelled-user-item-2",
+    "sellerId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "currency": "USD",
+    "price": "1000",
+    "itemId": "item-2",
+    "name": " ",
+    "imageUrl": "https://placehold.co/200x200?text=Item+2",
+    "description": "This is item 2.",
+    "status": "CANCELLED"
+  },
+  {
+    "id": "cancelled-3",
+    "userItemId": "cancelled-user-item-3",
+    "sellerId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "currency": "USD",
+    "price": "1500",
+    "itemId": "item-3",
+    "name": "Item 3",
+    "imageUrl": "https://placehold.co/200x200?text=Item+3",
+    "description": "This is item 3.",
+    "status": "CANCELLED"
   }
 ]

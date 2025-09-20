@@ -14,5 +14,21 @@
     "status": "INACTIVE",
     "icon": "https://placehold.co/64x64?text=Game+2",
     "gameCode": "GAME_002"
+  },
+  {
+    "id": "filter-game",
+    "name": "Filter Game",
+    "description": "Description for Filter Game",
+    "status": "INACTIVE",
+    "icon": "https://placehold.co/64x64?text=Filter+Game",
+    "gameCode": "GAME_004"
+  },
+  {
+    "id": "filter-game-2",
+    "name": "Filter Game 2",
+    "description": "Description for Filter Game 2",
+    "status": "INACTIVE",
+    "icon": "https://placehold.co/64x64?text=Filter+Game+2",
+    "gameCode": "GAME_005"
   }
 ]

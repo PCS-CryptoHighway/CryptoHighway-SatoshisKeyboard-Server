@@ -1,6 +1,10 @@
 import logger from '../../core/config/logger';
 import { validate } from '../../utils/validate';
-import { moneyCommandSchema, updateWalletCommandSchema } from './wallet.schema';
+import {
+  moneyCommandSchema,
+  updateWalletCommandSchema,
+  transferOneToOneCommandSchema,
+} from './wallet.schema';
 import { MoneyCommand, UpdateWalletCommand } from './wallet.types';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
@@ -11,6 +15,8 @@ import { ensurePermission } from '../../core/services/permission.service';
 import { fieldFor } from './wallet.utils';
 import { WalletOperationCtx } from './wallet.rule';
 import { rulesService } from '../../core/services/rules.service';
+import { TransferOneToOneCommand } from './wallet.types';
+import './wallet.rule';
 
 /** Cüzdan oluşturma use-case'i. */
 export const createWallet = async (userId: string, db: Tx = prisma) => {
@@ -105,7 +111,7 @@ export const getWalletByUserId = async (userId: string) => {
   }
 };
 
-export async function withDrawFunds(cmd: MoneyCommand, db: TxOnly) {
+export async function withDrawFunds(db: TxOnly, cmd: MoneyCommand) {
   try {
     const { amount, userId, currency } = moneyCommandSchema.parse(cmd);
     logger.debug('wallet.withdraw.start', { amount, userId, currency });
@@ -139,7 +145,7 @@ export async function withDrawFunds(cmd: MoneyCommand, db: TxOnly) {
   }
 }
 
-export async function depositFunds(cmd: MoneyCommand, db: TxOnly) {
+export async function depositFunds(db: TxOnly, cmd: MoneyCommand) {
   try {
     const { amount, userId, currency } = moneyCommandSchema.parse(cmd);
     logger.debug('wallet.deposit.start', {
@@ -171,6 +177,50 @@ export async function depositFunds(cmd: MoneyCommand, db: TxOnly) {
     throw prismaProblems(error, 'Wallet');
   }
 }
+
+export const transferOneToOneFunds = async (db: TxOnly, cmd: TransferOneToOneCommand) => {
+  try {
+    const { amount, fromUserId, toUserId, currency } = transferOneToOneCommandSchema.parse(cmd);
+    logger.debug('wallet.transfer.start', {
+      amount: amount.toString?.() ?? String(amount),
+      fromUserId,
+      toUserId,
+      currency,
+    });
+    ensurePermission('wallet/TRANSFER_ONE_TO_ONE');
+
+    // self-transfer: no-op
+    if (fromUserId === toUserId) {
+      const w = await lockWalletByUserId(db, fromUserId);
+      logger.info('wallet.transfer.noop.self', {
+        userId: fromUserId,
+        currency,
+        amount: amount.toString?.() ?? String(amount),
+      });
+      return { from: w, to: w };
+    }
+
+    // 1) önce para çıkışı
+    const from = await withDrawFunds(db, { userId: fromUserId, currency, amount });
+
+    // 2) sonra para girişi
+    const to = await depositFunds(db, { userId: toUserId, currency, amount });
+
+    logger.info('wallet.transfer.success', {
+      currency,
+      amount: amount.toString?.() ?? String(amount),
+      fromUserId,
+      toUserId,
+      fromWalletId: from.id,
+      toWalletId: to.id,
+    });
+
+    return { from, to };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Wallet');
+  }
+};
 
 async function lockWalletByUserId(db: TxOnly, userId: string): Promise<Wallet> {
   // Satırı kilitle (yarış koşullarını engelle)

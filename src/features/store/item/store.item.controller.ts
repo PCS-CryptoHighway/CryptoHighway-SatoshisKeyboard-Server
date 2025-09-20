@@ -5,13 +5,15 @@ import {
   deleteStoreItem,
   getStoreItem,
   listStoreItem,
+  purchaseStoreItem,
 } from './store.item.service';
-import { CreateStoreItemCommand, StoreItemView } from './store.item.types';
+import { CreateStoreItemCommand } from './store.item.types';
 import { HttpError } from '../../../core/types/error';
 import { ResponseModelBuilder } from '../../../core/rest/responseModel';
 import { listItemRequestSchema } from '../../../core/types/schema';
+import { StoreItem } from '@prisma/client';
 
-const builder = new ResponseModelBuilder<StoreItemView>();
+const builder = new ResponseModelBuilder<StoreItem>();
 
 export const createStoreItemHandler = async (
   req: AuthRequest,
@@ -19,11 +21,11 @@ export const createStoreItemHandler = async (
   next: NextFunction,
 ) => {
   try {
-    const { itemId, currency, price } = req.body;
+    const { userItemId, currency, price } = req.body;
     const user = req.user?.uid;
     if (!user) throw new HttpError(401, 'unauthorized request');
     const command: CreateStoreItemCommand = {
-      itemId,
+      userItemId,
       currency,
       price,
       sellerId: user,
@@ -71,6 +73,22 @@ export const listStoreItemsHandler = async (
     const result = await listStoreItem(query);
     const model = await builder.toCollectionModel(result, query);
     res.status(200).json(model);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const purchaseStoreItemHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { id } = req.params;
+    const user = req.user?.uid;
+    if (!user) throw new HttpError(401, 'unauthorized request');
+    await purchaseStoreItem(id, user);
+    res.status(204).send();
   } catch (error) {
     next(error);
   }

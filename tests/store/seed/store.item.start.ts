@@ -17,6 +17,8 @@ export async function storeItemSeed() {
     fs.readFileSync(path.resolve(__dirname, 'storeitem.seed.json'), 'utf-8'),
   );
 
+  const wallets = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'wallet.seed.json'), 'utf-8'));
+
   for (const category of categories) {
     await prisma.category.upsert({
       where: { id: category.id },
@@ -62,7 +64,7 @@ export async function storeItemSeed() {
 
   for (const userItem of useritems) {
     await prisma.userItem.upsert({
-      where: { userId_itemId: { userId: userItem.userId, itemId: userItem.itemId } },
+      where: { id: userItem.id },
       update: {},
       create: {
         ...userItem,
@@ -77,6 +79,14 @@ export async function storeItemSeed() {
       create: {
         ...storeItem,
       },
+    });
+  }
+
+  for (const wallet of wallets) {
+    await prisma.wallet.upsert({
+      where: { id: wallet.id },
+      update: {},
+      create: { ...wallet },
     });
   }
 }
