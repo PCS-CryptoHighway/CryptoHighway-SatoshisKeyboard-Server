@@ -1,4 +1,4 @@
-import { Prisma, StoreItem, StoreItemStatus } from '@prisma/client';
+import { Prisma, StoreItem, StoreItemBidStatus, StoreItemStatus } from '@prisma/client';
 import prisma from '../../../core/config/db';
 import logger from '../../../core/config/logger';
 import { ensurePermission, runAs } from '../../../core/services/permission.service';
@@ -10,8 +10,8 @@ import {
   changeUserItemStatus,
   getUserItemById,
 } from '../../item/item.service';
-import { StoreItemCancelCtx, StoreItemCreateCtx } from './store.item.rule';
-import { createStoreItemCommandSchema } from './store.item.schema';
+import { StoreItemBidCtx, StoreItemCancelCtx, StoreItemCreateCtx } from './store.item.rule';
+import { bidStoreItemCommandSchema, createStoreItemCommandSchema } from './store.item.schema';
 import { CreateStoreItemCommand } from './store.item.types';
 import { ListResult } from '../../../core/rest/result';
 import { ListItemRequest } from '../../../core/types/schema';
@@ -25,6 +25,7 @@ import { buildOrderBy, toCursorOrderSpec } from '../../../utils/order-by';
 import { decodeCursor, encodeCursor } from '../../../utils/keyset-helpers';
 import { buildWhere } from '../../../utils/filter-parser';
 import { transferOneToOneFunds } from '../../wallet/wallet.service';
+import { StoreItemBidView } from '../../user/bids/bid.types';
 
 export const createStoreItem = async (command: CreateStoreItemCommand) => {
   try {
@@ -308,5 +309,63 @@ export const listStoreItem = async (req: ListItemRequest) => {
     logger.error('storeItem.list.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'StoreItem');
+  }
+};
+
+export const bidStoreItem = async (command: unknown) => {
+  try {
+    const data = bidStoreItemCommandSchema.parse(command);
+    logger.debug('storeItem.bid.start', { ...data });
+    ensurePermission('storeItem/BID', { allowRoles: ['USER'] });
+    const existing = await getStoreItem(data.storeItemId);
+    const [ok, err] = await rulesService.runRules<StoreItemBidCtx>('storeItem.bid', {
+      storeItem: {
+        id: existing.id,
+        status: existing.status,
+        price: existing.price,
+        sellerId: existing.sellerId,
+      },
+      bidderId: data.bidderId,
+      bid: data.bid,
+    });
+    if (!ok) throw err;
+    const result = await prisma.$transaction(async tx => {
+      const created = await tx.storeItemBid.create({
+        data: {
+          storeItemId: data.storeItemId,
+          bidderId: data.bidderId,
+          bid: data.bid,
+          currency: existing.currency,
+          status: StoreItemBidStatus.PLACED,
+        },
+        include: {
+          storeItem: true,
+        },
+      });
+      const bidView: StoreItemBidView = {
+        id: created.id,
+        itemId: created.storeItem.id,
+        itemName: created.storeItem.name,
+        itemDescription: created.storeItem.description,
+        itemImageUrl: created.storeItem.imageUrl,
+        itemPrice: created.storeItem.price.toString(),
+        bid: created.bid.toString(),
+        currency: created.currency,
+        createdAt: created.createdAt,
+        updatedAt: created.updatedAt,
+        status: created.status,
+      };
+      return bidView;
+    });
+    logger.info('storeItem.bid.success', {
+      storeItemId: data.storeItemId,
+      bidderId: data.bidderId,
+      bid: data.bid,
+    });
+    return result;
+  } catch (error) {
+    logger.error('storeItem.bid.failed', { error });
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'StoreItemBid');
   }
 };

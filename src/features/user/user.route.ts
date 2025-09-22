@@ -10,6 +10,7 @@ import {
 import { validator } from '../../core/middlewares/validator';
 import { createUserSchema, updateUserSchema } from './user.schema';
 import { listItemRequestSchema } from '../../core/types/schema';
+import bidsRouter from './bids/bid.route';
 
 /**
  * @openapi
@@ -297,6 +298,8 @@ router.put('/:id', validator(updateUserSchema), updateUserHandler);
 router.delete('/:id', deleteUserHandler);
 router.get('/:id/items', validator(listItemRequestSchema), getUserItemsHandler);
 router.get('/:id/wallet', getUserWalletHandler);
+
+router.use('/:id/bids', bidsRouter);
 
 //TODO: change-email, change-password için endpointler, wallet için post ve get endpointleri
 

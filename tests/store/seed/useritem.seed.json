@@ -114,6 +114,42 @@
     "status": "OWNED"
   },
   {
+    "id": "user-bid-item-1",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-1",
+    "status": "OWNED"
+  },
+  {
+    "id": "user-bid-item-2",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-1",
+    "status": "OWNED"
+  },
+  {
+    "id": "user-bid-item-3",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-1",
+    "status": "OWNED"
+  },
+  {
+    "id": "user-bid-item-4",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-1",
+    "status": "OWNED"
+  },
+  {
+    "id": "user-bid-item-5",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-1",
+    "status": "OWNED"
+  },
+  {
+    "id": "user-bid-item-6",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-1",
+    "status": "OWNED"
+  },
+  {
     "id": "cursor-test-1",
     "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "itemId": "cursor-test-1",
@@ -184,6 +220,12 @@
     "id": "cancelled-user-item-3",
     "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "itemId": "item-3",
+    "status": "OWNED"
+  },
+  {
+    "id": "sold-user-item",
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "itemId": "item-1",
     "status": "OWNED"
   }
 ]

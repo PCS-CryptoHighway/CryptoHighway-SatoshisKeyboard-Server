@@ -1,4 +1,4 @@
-import { GameCurrency } from '@prisma/client';
+import { GameCurrency, Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { idParamSchema } from '../../../core/types/schema';
 
@@ -26,3 +26,22 @@ export const deleteStoreItemRequestSchema = idParamSchema;
 export const getStoreItemRequestSchema = idParamSchema;
 
 export const purchaseStoreItemRequestSchema = idParamSchema;
+
+export const bidStoreItemRequestSchema = idParamSchema.extend({
+  body: z.object({
+    bid: z.string().refine(val => !isNaN(Number(val)) && Number(val) > 0, {
+      message: 'bid must be a positive number',
+    }),
+  }),
+});
+
+export const bidStoreItemCommandSchema = z.object({
+  storeItemId: z.string().min(1, 'storeItemId is required'),
+  bidderId: z.string().min(1, 'bidderId is required'),
+  bid: z
+    .string()
+    .refine(val => !isNaN(Number(val)) && Number(val) > 0, {
+      message: 'bid must be a positive number',
+    })
+    .transform(val => new Prisma.Decimal(val)),
+});

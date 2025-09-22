@@ -1,0 +1,125 @@
+import { resetDatabase } from '../utils/resetDatabase';
+import { storeItemSeed } from './seed/store.item.start';
+import { seed } from '../seed/seed.start';
+import { signInTestUser } from '../../src/utils/firebaseRestApi';
+import app from '../../src/app';
+import request from 'supertest';
+
+let adminUser: {
+  idToken: string;
+  localId: string;
+};
+let user: {
+  idToken: string;
+  localId: string;
+};
+let anotherUser: {
+  idToken: string;
+  localId: string;
+};
+
+type CreateStoreItem = {
+  userItemId: string;
+  price: string;
+  currency: string;
+};
+
+beforeAll(async () => {
+  await resetDatabase();
+  await seed();
+  await storeItemSeed();
+  adminUser = await signInTestUser('adminuser@cryptohighway.com', 'Test1234!');
+  user = await signInTestUser('user@cryptohighway.com', 'Test1234!');
+  anotherUser = await signInTestUser('anotheruser@cryptohighway.com', 'Test1234!');
+}, 60000);
+
+const createStoreItem = async (
+  user: { idToken: string; localId: string },
+  body: CreateStoreItem,
+) => {
+  return await request(app)
+    .post('/store/items')
+    .set('Authorization', `Bearer ${user.idToken}`)
+    .send(body);
+};
+
+describe('POST /store/items/:id/bid', () => {
+  it('should create a bid', async () => {
+    const response = await createStoreItem(anotherUser, {
+      userItemId: 'user-bid-item-1',
+      price: '5200',
+      currency: 'USD',
+    });
+    expect(response.status).toBe(201);
+    const storeItem = response.body.data;
+    const bidResponse = await request(app)
+      .post(`/store/items/${storeItem.id}/bid`)
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .send({ bid: '100' });
+    expect(bidResponse.status).toBe(201);
+
+    const getBidResponse = await request(app)
+      .get(`/users/${user.localId}/bids`)
+      .set('Authorization', `Bearer ${user.idToken}`);
+    expect(getBidResponse.status).toBe(200);
+    expect(getBidResponse.body.data).toBeDefined();
+    const data = getBidResponse.body.data;
+    console.log(data);
+    expect(data.length).toBe(1);
+    expect(data[0].id).toBe(bidResponse.body.data.id);
+    expect(data[0].bid).toBe('100');
+    expect(data[0].currency).toBe('USD');
+    expect(data[0].status).toBe('PLACED');
+  });
+  it('should not create a bid if the user has bid', async () => {
+    const response = await createStoreItem(anotherUser, {
+      userItemId: 'user-bid-item-2',
+      price: '5200',
+      currency: 'USD',
+    });
+    expect(response.status).toBe(201);
+    const bidResponse = await request(app)
+      .post(`/store/items/${response.body.data.id}/bid`)
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .send({ bid: '100' });
+    expect(bidResponse.status).toBe(201);
+    const bidResponse2 = await request(app)
+      .post(`/store/items/${response.body.data.id}/bid`)
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .send({ bid: '100' });
+    expect(bidResponse2.status).toBe(409);
+  });
+  it('should not create a bid if the user is the seller', async () => {
+    const response = await createStoreItem(anotherUser, {
+      userItemId: 'user-bid-item-3',
+      price: '5200',
+      currency: 'USD',
+    });
+    expect(response.status).toBe(201);
+    const bidResponse = await request(app)
+      .post(`/store/items/${response.body.data.id}/bid`)
+      .set('Authorization', `Bearer ${anotherUser.idToken}`)
+      .send({ bid: '100' });
+    expect(bidResponse.status).toBe(409);
+  });
+  it('should not create a bid if the bid is higher than the price', async () => {
+    const response = await createStoreItem(anotherUser, {
+      userItemId: 'user-bid-item-4',
+      price: '5200',
+      currency: 'USD',
+    });
+    expect(response.status).toBe(201);
+    const bidResponse = await request(app)
+      .post(`/store/items/${response.body.data.id}/bid`)
+      .set('Authorization', `Bearer ${anotherUser.idToken}`)
+      .send({ bid: '6000' });
+    expect(bidResponse.status).toBe(409);
+  });
+  it('should not create a bid if the item is not active', async () => {
+    const bidResponse = await request(app)
+      .post(`/store/items/sold-1/bid`)
+      .set('Authorization', `Bearer ${anotherUser.idToken}`)
+      .send({ bid: '100' });
+    expect(bidResponse.status).toBe(409);
+  });
+});

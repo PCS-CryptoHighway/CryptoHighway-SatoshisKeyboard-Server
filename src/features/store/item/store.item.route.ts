@@ -5,6 +5,7 @@ import {
   deleteStoreItemRequestSchema,
   getStoreItemRequestSchema,
   purchaseStoreItemRequestSchema,
+  bidStoreItemRequestSchema,
 } from './store.item.schema';
 import {
   createStoreItemHandler,
@@ -12,6 +13,7 @@ import {
   getStoreItemHandler,
   listStoreItemsHandler,
   purchaseStoreItemHandler,
+  bidStoreItemHandler,
 } from './store.item.controller';
 import './store.item.rule';
 import { listItemRequestSchema } from '../../../core/types/schema';
@@ -27,5 +29,6 @@ router.post(
   validator(purchaseStoreItemRequestSchema),
   purchaseStoreItemHandler,
 );
+router.post('/items/:id/bid', validator(bidStoreItemRequestSchema), bidStoreItemHandler);
 
 export default router;

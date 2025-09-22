@@ -45,6 +45,7 @@ model User {
   sentTrades           ExchangeTrade[]    @relation("TradeFromUser") //
   receivedTrades       ExchangeTrade[]    @relation("TradeToUser") // varlık
   purchases            Purchase[]
+  bids                 StoreItemBid[]
 }
 
 model Wallet {
@@ -338,12 +339,36 @@ model StoreItem {
   userItem UserItem @relation(fields: [userItemId], references: [id], onDelete: Restrict)
   seller   User     @relation(fields: [sellerId], references: [id], onDelete: Restrict)
   item     Item     @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  bids StoreItemBid[]
 
   @@index([createdAt, id], map: "idx_storeitem_createdAt_id")
   @@index([soldAt, id], map: "idx_storeitem_soldAt_id")
   @@index([userItemId], map: "idx_storeitem_userItemId")
   @@index([sellerId, createdAt, id], map: "idx_storeitem_seller_createdAt_id")
   @@index([status, createdAt, id], map: "idx_storeitem_status_createdAt_id")
+}
+
+model StoreItemBid {
+  id String @id @default(uuid())
+  storeItemId String
+  bidderId String
+  bid Decimal
+  currency GameCurrency
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  status StoreItemBidStatus @default(PENDING)
+
+  storeItem StoreItem @relation(fields: [storeItemId], references: [id], onDelete: Cascade)
+  bidder User @relation(fields: [bidderId], references: [id], onDelete: Cascade)
+
+  @@unique([storeItemId, bidderId])
+}
+
+enum StoreItemBidStatus {
+  PLACED
+  PENDING
+  ACCEPTED
+  REJECTED
 }
 
 enum StoreItemStatus {
