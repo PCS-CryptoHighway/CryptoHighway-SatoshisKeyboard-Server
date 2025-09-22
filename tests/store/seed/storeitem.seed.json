@@ -133,5 +133,17 @@
     "imageUrl": "https://placehold.co/200x200?text=Item+3",
     "description": "This is item 3.",
     "status": "CANCELLED"
+  },
+  {
+    "id": "sold-1",
+    "userItemId": "sold-user-item",
+    "sellerId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "currency": "USD",
+    "price": "1500",
+    "itemId": "item-3",
+    "name": "Item 3",
+    "imageUrl": "https://placehold.co/200x200?text=Item+3",
+    "description": "This is item 3.",
+    "status": "SOLD"
   }
 ]
