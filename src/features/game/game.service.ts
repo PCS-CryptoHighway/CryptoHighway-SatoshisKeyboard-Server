@@ -6,9 +6,18 @@ import { ErrorCode, HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import logger from '../../core/config/logger';
 import { ListItemRequest } from '../../core/types/schema';
-import { ListResult, PageResult } from '../../core/rest/result';
-import { Game } from '@prisma/client';
 import { ensurePermission } from '../../core/services/permission.service';
+import { buildOrderBy, toCursorOrderSpec } from '../../utils/order-by';
+import { GAME_SORT_CFG, GAME_CURSOR_DEFAULTS } from './game.config';
+import {
+  normalizeCursorPayload,
+  buildKeysetWhereGeneric,
+  pickCursorFromRow,
+} from '../../utils/keyset-where';
+import { encodeCursor } from '../../utils/keyset-helpers';
+import { Prisma } from '@prisma/client';
+import { decodeCursor } from '../../utils/keyset-helpers';
+import { buildWhere } from '../../utils/filter-parser';
 
 /** Oyun oluşturma use-case'i. */
 export const createGame = async (data: CreateGameCommand) => {
@@ -86,65 +95,70 @@ export const getGame = async (id: string) => {
   }
 };
 
-//FIXME: yeni dynamic query yapısına göre güncellenecek
-/**
- * Oyun listeleme.
- * - `page` ve `size` sağlanırsa sayfalı sonuç döner, aksi halde basit liste.
- */
 export const listGame = async (req: ListItemRequest) => {
-  const { search, query, page, size, sort } = req.query;
+  const { search, query, cursor, limit, sort } = req.query;
   try {
     ensurePermission('game/QUERY', { allowRoles: ['ADMIN', 'USER'] });
-    logger.debug('game.list.start', { search, query, page, size, sort });
-    const isPaged = page !== undefined && size !== undefined;
-
-    const [items, totalItems] = await Promise.all([
-      prisma.game.findMany({
-        ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
-      }),
-      prisma.game.count(),
-    ]);
-
-    if (isPaged) {
-      const safeSize = Math.max(size!, 1);
-      const totalPages = Math.max(1, Math.ceil(totalItems / safeSize));
-
-      const pageResult: PageResult<Game> = {
-        data: items,
-        page: page!,
-        size: safeSize,
-        totalItems,
-        totalPages,
-        hasNextPage: page! < totalPages,
-        hasPrevPage: page! > 1,
-      };
-      return pageResult;
-    }
-
-    const listResult: ListResult<Game> = {
-      data: items,
-      totalItems,
+    logger.debug('game.list.start', { search, query, cursor, limit, sort });
+    const baseWhere = buildWhere({
+      search,
+      query,
+      searchFields: ['name', 'description'],
+    });
+    const where = {
+      ...baseWhere,
     };
-    logger.info('game.list.success', { count: items.length, totalItems });
-    return listResult;
+    const orderByRaw = buildOrderBy(sort, GAME_SORT_CFG, GAME_CURSOR_DEFAULTS);
+    const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+    const result = await listWithCursorKeyset({
+      where,
+      orderByRaw,
+      cursor: cursor ? String(cursor) : undefined,
+      limit: take,
+    });
+    logger.info('game.list.success', {
+      count: result.data.length,
+      nextCursor: result.cursor,
+      sort,
+    });
+    return result;
   } catch (error) {
-    logger.error('game.list.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Game');
   }
 };
 
-/** Oyuna bağlı item'lar. */
-export const getGameItems = async (id: string) => {
-  try {
-    ensurePermission('game/ITEMS_READ', { allowRoles: ['ADMIN', 'USER'] });
-    logger.debug('game.items.start', { id });
-    const items = await prisma.item.findMany({
-      where: { gameId: id },
-    });
-    logger.info('game.items.success', { id, count: items.length });
-    return items;
-  } catch (error) {
-    throw prismaProblems(error, 'RolePermission');
-  }
-};
+async function listWithCursorKeyset(args: {
+  where: Prisma.GameWhereInput;
+  orderByRaw: { [key: string]: 'asc' | 'desc' }[];
+  cursor?: string;
+  limit: number;
+}) {
+  // 1) Page-based sort → cursor-friendly spec
+  const orderSpec = toCursorOrderSpec(args.orderByRaw, GAME_SORT_CFG, GAME_CURSOR_DEFAULTS);
+
+  // 2) Cursor’ı decode et ve tiplerine çevir
+  const rawPayload = decodeCursor<Record<string, unknown>>(args.cursor);
+  const after = normalizeCursorPayload(rawPayload, GAME_SORT_CFG);
+
+  // 3) Keyset WHERE (N alanlı lexicographic)
+  const keysetWhere = buildKeysetWhereGeneric(after, orderSpec);
+
+  // 4) Prisma orderBy (dot-path)
+  const orderBy = orderSpec.map(o => ({ [o.key]: o.dir })) as any;
+
+  const rows = await prisma.game.findMany({
+    where: { AND: [args.where, keysetWhere] },
+    orderBy,
+    take: args.limit,
+  });
+
+  // 5) Next cursor (satırdan alanları topla → encode)
+  const last = rows[rows.length - 1];
+  const nextCursor = last ? encodeCursor(pickCursorFromRow(last, orderSpec)) : undefined;
+  return {
+    data: rows,
+    cursor: nextCursor,
+    limit: args.limit,
+  };
+}

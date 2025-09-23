@@ -4,285 +4,311 @@
     "sellerId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
     "userItemId": "useritem-1",
     "currency": "USD",
-    "price": "100",
+    "price": "10000",
     "itemId": "item-1",
     "name": "item-1",
     "description": "item-1",
-    "imageUrl": "https://placehold.co/200x200?text=Item+1"
+    "imageUrl": "https://placehold.co/200x200?text=Item+1",
+    "createdAt": "2025-01-01T00:00:00.000Z"
   },
   {
     "id": "storeitem-2",
     "sellerId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
     "userItemId": "useritem-2",
     "currency": "USD",
-    "price": "100",
+    "price": "1000",
     "itemId": "item-11",
     "name": "item-11",
     "description": "item-11",
-    "imageUrl": "https://placehold.co/200x200?text=Item+11"
+    "imageUrl": "https://placehold.co/200x200?text=Item+11",
+    "createdAt": "2025-06-02T00:00:00.000Z"
   },
   {
     "id": "storeitem-3",
     "sellerId": "7NmqJR1MFOebWlRGro91fRoll062",
     "userItemId": "useritem-11",
     "currency": "USD",
-    "price": "100",
+    "price": "2000",
     "itemId": "item-12",
     "name": "item-12",
     "description": "item-12",
-    "imageUrl": "https://placehold.co/200x200?text=Item+12"
+    "imageUrl": "https://placehold.co/200x200?text=Item+12",
+    "createdAt": "2025-05-03T00:00:00.000Z"
   },
   {
     "id": "storeitem-4",
     "sellerId": "7NmqJR1MFOebWlRGro91fRoll062",
     "userItemId": "useritem-12",
     "currency": "USD",
-    "price": "100",
+    "price": "200",
     "itemId": "item-2",
     "name": "item-2",
     "description": "item-2",
-    "imageUrl": "https://placehold.co/200x200?text=Item+2"
+    "imageUrl": "https://placehold.co/200x200?text=Item+2",
+    "createdAt": "2025-01-05T00:00:00.000Z"
   },
   {
     "id": "storeitem-5",
     "sellerId": "65jwlyP3bdbOZLCD66U3nLeTdsu1",
     "userItemId": "useritem-15",
     "currency": "USD",
-    "price": "100",
+    "price": "500",
     "itemId": "item-7",
     "name": "item-7",
     "description": "item-7",
-    "imageUrl": "https://placehold.co/200x200?text=Item+7"
+    "imageUrl": "https://placehold.co/200x200?text=Item+7",
+    "createdAt": "2025-09-15T00:00:00.000Z"
   },
   {
     "id": "storeitem-6",
     "sellerId": "7ux2dEmRffMC3LEWVPeBAhBqgm42",
     "userItemId": "useritem-53",
     "currency": "USD",
-    "price": "100",
+    "price": "5000",
     "itemId": "item-2",
     "name": "item-2",
     "description": "item-2",
-    "imageUrl": "https://placehold.co/200x200?text=Item+2"
+    "imageUrl": "https://placehold.co/200x200?text=Item+2",
+    "createdAt": "2025-05-16T00:00:00.000Z"
   },
   {
     "id": "storeitem-7",
     "sellerId": "7ux2dEmRffMC3LEWVPeBAhBqgm42",
     "userItemId": "useritem-54",
     "currency": "USD",
-    "price": "100",
+    "price": "450",
     "itemId": "item-4",
     "name": "item-4",
     "description": "item-4",
-    "imageUrl": "https://placehold.co/200x200?text=Item+4"
+    "imageUrl": "https://placehold.co/200x200?text=Item+4",
+    "createdAt": "2025-05-15T00:00:00.000Z"
   },
   {
     "id": "storeitem-8",
     "sellerId": "7ux2dEmRffMC3LEWVPeBAhBqgm42",
     "userItemId": "useritem-55",
     "currency": "USD",
-    "price": "100",
+    "price": "375",
     "itemId": "item-12",
     "name": "item-12",
     "description": "item-12",
-    "imageUrl": "https://placehold.co/200x200?text=Item+12"
+    "imageUrl": "https://placehold.co/200x200?text=Item+12",
+    "createdAt": "2025-08-15T00:00:00.000Z"
   },
   {
     "id": "storeitem-9",
     "sellerId": "7ux2dEmRffMC3LEWVPeBAhBqgm42",
     "userItemId": "useritem-56",
     "currency": "USD",
-    "price": "100",
+    "price": "3750",
     "itemId": "item-6",
     "name": "item-6",
     "description": "item-6",
-    "imageUrl": "https://placehold.co/200x200?text=Item+6"
+    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "createdAt": "2025-06-15T00:00:00.000Z"
   },
   {
     "id": "storeitem-10",
     "sellerId": "7ux2dEmRffMC3LEWVPeBAhBqgm42",
     "userItemId": "useritem-57",
     "currency": "USD",
-    "price": "100",
+    "price": "25000",
     "itemId": "item-11",
     "name": "item-11",
     "description": "item-11",
-    "imageUrl": "https://placehold.co/200x200?text=Item+11"
+    "imageUrl": "https://placehold.co/200x200?text=Item+11",
+    "createdAt": "2025-02-22T00:00:00.000Z"
   },
   {
     "id": "storeitem-11",
     "sellerId": "7ux2dEmRffMC3LEWVPeBAhBqgm42",
     "userItemId": "useritem-51",
     "currency": "USD",
-    "price": "100",
+    "price": "100000",
     "itemId": "item-13",
     "name": "item-13",
     "description": "item-13",
-    "imageUrl": "https://placehold.co/200x200?text=Item+13"
+    "imageUrl": "https://placehold.co/200x200?text=Item+13",
+    "createdAt": "2025-02-20T00:00:00.000Z"
   },
   {
     "id": "storeitem-12",
     "sellerId": "k5CnMSwRmnhUADxqZSwvfuWssMH2",
     "userItemId": "useritem-50",
     "currency": "USD",
-    "price": "100",
+    "price": "10000",
     "itemId": "item-4",
     "name": "item-4",
     "description": "item-4",
-    "imageUrl": "https://placehold.co/200x200?text=Item+4"
+    "imageUrl": "https://placehold.co/200x200?text=Item+4",
+    "createdAt": "2025-02-19T00:00:00.000Z"
   },
   {
     "id": "storeitem-13",
     "sellerId": "k5CnMSwRmnhUADxqZSwvfuWssMH2",
     "userItemId": "useritem-49",
     "currency": "USD",
-    "price": "100",
+    "price": "100000",
     "itemId": "item-6",
     "name": "item-6",
     "description": "item-6",
-    "imageUrl": "https://placehold.co/200x200?text=Item+6"
+    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "createdAt": "2025-03-18T00:00:00.000Z"
   },
   {
     "id": "storeitem-14",
     "sellerId": "k5CnMSwRmnhUADxqZSwvfuWssMH2",
     "userItemId": "useritem-48",
     "currency": "USD",
-    "price": "100",
+    "price": "10",
     "itemId": "item-5",
     "name": "item-5",
     "description": "item-5",
-    "imageUrl": "https://placehold.co/200x200?text=Item+5"
+    "imageUrl": "https://placehold.co/200x200?text=Item+5",
+    "createdAt": "2025-03-17T00:00:00.000Z"
   },
   {
     "id": "storeitem-15",
     "sellerId": "k5CnMSwRmnhUADxqZSwvfuWssMH2",
     "userItemId": "useritem-47",
     "currency": "USD",
-    "price": "100",
+    "price": "300",
     "itemId": "item-10",
     "name": "item-10",
     "description": "item-10",
-    "imageUrl": "https://placehold.co/200x200?text=Item+10"
+    "imageUrl": "https://placehold.co/200x200?text=Item+10",
+    "createdAt": "2025-03-16T00:00:00.000Z"
   },
   {
     "id": "storeitem-16",
     "sellerId": "oKMgAQ1h8aMY4qgOyqyPGSX3NuJ2",
     "userItemId": "useritem-46",
     "currency": "USD",
-    "price": "100",
+    "price": "500",
     "itemId": "item-3",
     "name": "item-3",
     "description": "item-3",
-    "imageUrl": "https://placehold.co/200x200?text=Item+3"
+    "imageUrl": "https://placehold.co/200x200?text=Item+3",
+    "createdAt": "2025-03-15T00:00:00.000Z"
   },
   {
     "id": "storeitem-17",
     "sellerId": "oKMgAQ1h8aMY4qgOyqyPGSX3NuJ2",
     "userItemId": "useritem-45",
     "currency": "USD",
-    "price": "100",
+    "price": "500",
     "itemId": "item-15",
     "name": "item-15",
     "description": "item-15",
-    "imageUrl": "https://placehold.co/200x200?text=Item+15"
+    "imageUrl": "https://placehold.co/200x200?text=Item+15",
+    "createdAt": "2025-03-14T00:00:00.000Z"
   },
   {
     "id": "storeitem-18",
     "sellerId": "surVgt0OMDXos4oXhJaGrXQrp3J2",
     "userItemId": "useritem-58",
     "currency": "USD",
-    "price": "100",
+    "price": "250",
     "itemId": "item-1",
     "name": "item-1",
     "description": "item-1",
-    "imageUrl": "https://placehold.co/200x200?text=Item+1"
+    "imageUrl": "https://placehold.co/200x200?text=Item+1",
+    "createdAt": "2025-05-13T00:00:00.000Z"
   },
   {
     "id": "storeitem-19",
     "sellerId": "surVgt0OMDXos4oXhJaGrXQrp3J2",
     "userItemId": "useritem-59",
     "currency": "USD",
-    "price": "100",
+    "price": "250",
     "itemId": "item-2",
     "name": "item-2",
     "description": "item-2",
-    "imageUrl": "https://placehold.co/200x200?text=Item+2"
+    "imageUrl": "https://placehold.co/200x200?text=Item+2",
+    "createdAt": "2025-05-12T00:00:00.000Z"
   },
   {
     "id": "storeitem-20",
     "sellerId": "surVgt0OMDXos4oXhJaGrXQrp3J2",
     "userItemId": "useritem-60",
     "currency": "USD",
-    "price": "100",
+    "price": "350",
     "itemId": "item-3",
     "name": "item-3",
     "description": "item-3",
-    "imageUrl": "https://placehold.co/200x200?text=Item+3"
+    "imageUrl": "https://placehold.co/200x200?text=Item+3",
+    "createdAt": "2025-05-11T00:00:00.000Z"
   },
   {
     "id": "storeitem-21",
     "sellerId": "surVgt0OMDXos4oXhJaGrXQrp3J2",
     "userItemId": "useritem-61",
     "currency": "USD",
-    "price": "100",
+    "price": "350",
     "itemId": "item-4",
     "name": "item-4",
     "description": "item-4",
-    "imageUrl": "https://placehold.co/200x200?text=Item+4"
+    "imageUrl": "https://placehold.co/200x200?text=Item+4",
+    "createdAt": "2025-05-10T00:00:00.000Z"
   },
   {
     "id": "storeitem-22",
     "sellerId": "surVgt0OMDXos4oXhJaGrXQrp3J2",
     "userItemId": "useritem-62",
     "currency": "USD",
-    "price": "100",
+    "price": "350",
     "itemId": "item-5",
     "name": "item-5",
     "description": "item-5",
-    "imageUrl": "https://placehold.co/200x200?text=Item+5"
+    "imageUrl": "https://placehold.co/200x200?text=Item+5",
+    "createdAt": "2025-05-06T00:00:00.000Z"
   },
   {
     "id": "storeitem-23",
     "sellerId": "surVgt0OMDXos4oXhJaGrXQrp3J2",
     "userItemId": "useritem-63",
     "currency": "USD",
-    "price": "100",
+    "price": "350",
     "itemId": "item-6",
     "name": "item-6",
     "description": "item-6",
-    "imageUrl": "https://placehold.co/200x200?text=Item+6"
+    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "createdAt": "2025-05-06T00:00:00.000Z"
   },
   {
     "id": "storeitem-24",
     "sellerId": "surVgt0OMDXos4oXhJaGrXQrp3J2",
     "userItemId": "useritem-64",
     "currency": "USD",
-    "price": "100",
+    "price": "600",
     "itemId": "item-7",
     "name": "item-7",
     "description": "item-7",
-    "imageUrl": "https://placehold.co/200x200?text=Item+7"
+    "imageUrl": "https://placehold.co/200x200?text=Item+7",
+    "createdAt": "2025-05-06T00:00:00.000Z"
   },
   {
     "id": "storeitem-25",
     "sellerId": "surVgt0OMDXos4oXhJaGrXQrp3J2",
     "userItemId": "useritem-65",
     "currency": "USD",
-    "price": "100",
+    "price": "600",
     "itemId": "item-8",
     "name": "item-8",
     "description": "item-8",
-    "imageUrl": "https://placehold.co/200x200?text=Item+8"
+    "imageUrl": "https://placehold.co/200x200?text=Item+8",
+    "createdAt": "2025-05-06T00:00:00.000Z"
   },
   {
     "id": "storeitem-26",
     "sellerId": "surVgt0OMDXos4oXhJaGrXQrp3J2",
     "userItemId": "useritem-66",
     "currency": "USD",
-    "price": "100",
+    "price": "600",
     "itemId": "item-9",
     "name": "item-9",
     "description": "item-9",
-    "imageUrl": "https://placehold.co/200x200?text=Item+9"
+    "imageUrl": "https://placehold.co/200x200?text=Item+9",
+    "createdAt": "2025-05-06T00:00:00.000Z"
   }
 ]

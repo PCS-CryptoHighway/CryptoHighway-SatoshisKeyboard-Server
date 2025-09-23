@@ -193,16 +193,6 @@ describe('GET /games', () => {
     expect(res.body.includes).toBeUndefined();
   });
 
-  it('should return 200 with id includes = items', async () => {
-    const res = await request(app)
-      .get('/games/get-game?includes=items')
-      .set('Authorization', `Bearer ${user.idToken}`);
-
-    expect(res.status).toBe(200);
-    expect(res.body.data.name).toBe('Game 3');
-    expect(res.body.data.items).toBeDefined();
-  });
-
   it('should return 404 with not found id', async () => {
     const res = await request(app)
       .get('/games/deneme')
@@ -216,21 +206,20 @@ describe('GET /games', () => {
 
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body.data)).toBe(true);
+    expect(res.body.limit).toBe(20);
+    expect(res.body.cursor).toBeDefined();
   });
 
-  it('should return 200 and game list with page and size query', async () => {
+  it('should return 200 and game list', async () => {
     const res = await request(app)
-      .get('/games?page=1&size=5')
+      .get('/games?limit=2')
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body.data)).toBe(true);
-    expect(res.body.page).toBe(1);
-    expect(res.body.size).toBe(5);
-    expect(res.body.totalItems).toBeGreaterThanOrEqual(5);
-    expect(res.body.totalPages).toBeGreaterThanOrEqual(1);
-    expect(typeof res.body.hasNextPage).toBe('boolean');
-    expect(typeof res.body.hasPrevPage).toBe('boolean');
+    expect(res.body.limit).toBe(2);
+    expect(res.body.data.length).toBe(2);
+    expect(res.body.cursor).toBeDefined();
   });
 
   it('should return filtered and sorted games by query and sort', async () => {
@@ -240,43 +229,23 @@ describe('GET /games', () => {
 
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body.data)).toBe(true);
-    expect(res.body.totalItems).toBeGreaterThanOrEqual(1);
+    expect(res.body.limit).toBe(20);
+    expect(res.body.cursor).toBeDefined();
+    expect(res.body.data.length).toBe(1);
 
     expect(res.body.data[0].name).toBe('Game 1');
   });
 
   it('should return games filtered by search param', async () => {
     const res = await request(app)
-      .get('/games?search=Game')
+      .get('/games?search=Game 3')
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body.data)).toBe(true);
 
     res.body.data.forEach((game: any) => {
-      expect(game.name).toBeDefined();
+      expect(game.name.contains('Game 3')).toBe(true);
     });
-  });
-
-  it('returns games with permissions when includes=items', async () => {
-    const res = await request(app)
-      .get('/games?includes=items')
-      .set('Authorization', `Bearer ${user.idToken}`);
-
-    console.log(res.body);
-    expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.data)).toBe(true);
-    expect(res.body.data[0].items).toBeDefined();
-  });
-
-  it('returns items with game id', async () => {
-    const user = adminUser;
-    const res = await request(app)
-      .get('/games/game-1/items')
-      .set('Authorization', `Bearer ${user.idToken}`);
-
-    expect(res.status).toBe(200);
-    expect(Array.isArray(res.body)).toBe(true);
-    expect(res.body.length).toBe(3);
   });
 });
