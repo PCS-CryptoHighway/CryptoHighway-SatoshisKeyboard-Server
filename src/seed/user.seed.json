@@ -13,6 +13,19 @@
     "status": "ACTIVE"
   },
   {
+    "id": "surVgt0OMDXos4oXhJaGrXQrp3J2",
+    "username": "sefades",
+    "email": "sefades@icloud.com",
+    "identities": {
+      "email": ["sefades@icloud.com"]
+    },
+    "provider": "password",
+    "platform": "IOS",
+    "avatarUrl": "https://deneme",
+    "isVerified": true,
+    "status": "ACTIVE"
+  },
+  {
     "id": "7NmqJR1MFOebWlRGro91fRoll062",
     "username": "updateuser",
     "email": "updateuser@cryptohighway.com",
