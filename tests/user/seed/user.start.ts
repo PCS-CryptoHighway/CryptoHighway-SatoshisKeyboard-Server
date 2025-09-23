@@ -101,10 +101,7 @@ export async function userSeed() {
   for (const userItem of userItems) {
     await prisma.userItem.upsert({
       where: {
-        userId_itemId: {
-          userId: userItem.userId,
-          itemId: userItem.itemId,
-        },
+        id: userItem.id,
       },
       update: {},
       create: {

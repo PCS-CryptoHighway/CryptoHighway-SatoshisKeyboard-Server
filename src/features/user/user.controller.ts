@@ -13,8 +13,9 @@ import { ResponseModelBuilder } from '../../core/rest/responseModel';
 import { Item } from '@prisma/client';
 import { listItemRequestSchema } from '../../core/types/schema';
 import { toCreateCommand, toUpdateCommand } from './user.mapper';
+import { UserItemView } from './user.types';
 
-const itemBuilder = new ResponseModelBuilder<Item>();
+const userItemBuilder = new ResponseModelBuilder<UserItemView>();
 
 /** Kimliği doğrulanmış kullanıcıyı oluşturur. */
 export async function createUserHandler(req: AuthRequest, res: Response, next: NextFunction) {
@@ -65,8 +66,8 @@ export async function getUserItemsHandler(req: AuthRequest, res: Response, next:
   try {
     const { id: userId } = req.params;
     const query = listItemRequestSchema.parse({ query: req.query });
-    const pageResult = await getUserItems(query, userId);
-    const model = await itemBuilder.toCollectionModel(pageResult, query);
+    const result = await getUserItems(query, userId);
+    const model = await userItemBuilder.toCollectionModel(result, query);
     res.status(200).json(model);
   } catch (error) {
     next(error);

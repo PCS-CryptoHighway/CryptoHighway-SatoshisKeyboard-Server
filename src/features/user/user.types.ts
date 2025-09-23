@@ -5,6 +5,8 @@ import {
   updateUserCommandSchema,
   updateUserSchema,
 } from './user.schema';
+import { exitOnError } from 'winston';
+import { UserItemStatus } from '@prisma/client';
 
 export type CreateUserRequest = z.infer<typeof createUserSchema>['body'];
 
@@ -19,3 +21,15 @@ export enum Platform {
   ANDROID = 'ANDROID',
   WEB = 'WEB',
 }
+
+export type UserItemView = {
+  id: string;
+  userId: string;
+  name: string;
+  description: string;
+  imageUrl: string;
+  game: string;
+  category: string;
+  status: UserItemStatus;
+  createdAt: Date;
+};

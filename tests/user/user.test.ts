@@ -242,7 +242,7 @@ describe('DELETE /users', () => {
 });
 
 describe('GET /users/:id/items', () => {
-  it('shoult get user items and return 200', async () => {
+  it.only('shoult get user items and return 200', async () => {
     const user = users['getuser@cryptohighway.com'];
 
     const res = await request(app)

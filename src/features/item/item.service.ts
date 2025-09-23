@@ -15,7 +15,7 @@ import {
 import { ErrorCode, HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import { ListItemRequest } from '../../core/types/schema';
-import { Item, UserItemStatus } from '@prisma/client';
+import { Item } from '@prisma/client';
 import { ListResult, PageResult } from '../../core/rest/result';
 import { ensurePermission } from '../../core/services/permission.service';
 import { rulesService } from '../../core/services/rules.service';

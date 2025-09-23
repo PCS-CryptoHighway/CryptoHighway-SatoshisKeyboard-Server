@@ -7,13 +7,19 @@ import { validate } from '../../utils/validate';
 import { prismaProblems } from '../../utils/problems';
 import { ListItemRequest } from '../../core/types/schema';
 import { ListResult, PageResult } from '../../core/rest/result';
-import { Item } from '@prisma/client';
+import { Item, Prisma } from '@prisma/client';
 import { ensurePermission } from '../../core/services/permission.service';
 import { assignRole } from '../role/role.service';
 import { createWallet } from '../wallet/wallet.service';
 import { buildWhere } from '../../utils/filter-parser';
-import { buildOrderBy } from '../../utils/order-by';
+import { buildOrderBy, toCursorOrderSpec } from '../../utils/order-by';
 import { USER_ITEM_CURSOR_DEFAULTS, USER_ITEM_SORT_CFG } from './user.config';
+import { decodeCursor, encodeCursor } from '../../utils/keyset-helpers';
+import {
+  buildKeysetWhereGeneric,
+  normalizeCursorPayload,
+  pickCursorFromRow,
+} from '../../utils/keyset-where';
 
 /** Kimliği doğrulanmış kullanıcıyı oluşturur. */
 export async function createUser(data: CreateUserCommand) {
@@ -86,20 +92,75 @@ export async function deleteUser(id: string) {
   }
 }
 
+async function listWithCursorKeyset(args: {
+  where: Prisma.UserItemWhereInput;
+  orderByRaw: { [key: string]: 'asc' | 'desc' }[];
+  cursor?: string;
+  limit: number;
+}) {
+  // 1) Page-based sort → cursor-friendly spec
+  const orderSpec = toCursorOrderSpec(
+    args.orderByRaw,
+    USER_ITEM_SORT_CFG,
+    USER_ITEM_CURSOR_DEFAULTS,
+  );
+
+  // 2) Cursor’ı decode et ve tiplerine çevir
+  const rawPayload = decodeCursor<Record<string, unknown>>(args.cursor);
+  const after = normalizeCursorPayload(rawPayload, USER_ITEM_SORT_CFG);
+
+  // 3) Keyset WHERE (N alanlı lexicographic)
+  const keysetWhere = buildKeysetWhereGeneric(after, orderSpec);
+
+  // 4) Prisma orderBy (dot-path)
+  const orderBy = orderSpec.map(o => ({ [o.key]: o.dir })) as any;
+
+  const rows = await prisma.userItem.findMany({
+    where: { AND: [args.where, keysetWhere] },
+    orderBy,
+    take: args.limit,
+    include: {
+      item: {
+        include: {
+          game: true,
+          category: true,
+        },
+      },
+    },
+  });
+
+  // 5) Next cursor (satırdan alanları topla → encode)
+  const last = rows[rows.length - 1];
+  const nextCursor = last ? encodeCursor(pickCursorFromRow(last, orderSpec)) : undefined;
+  const data = rows.map(item => ({
+    id: item.id,
+    userId: item.userId,
+    name: item.item.name,
+    description: item.item.description,
+    imageUrl: item.item.imageUrl,
+    game: item.item.game.name,
+    category: item.item.category.name,
+    status: item.status,
+    createdAt: item.createdAt,
+  }));
+  return {
+    data,
+    cursor: nextCursor,
+    limit: args.limit,
+  };
+}
+
 /** Kullanıcının item'larını listeler (paged/list). */
-export async function getUserItems(
-  req: ListItemRequest,
-  userId: string,
-): Promise<ListResult<Item> | PageResult<Item>> {
+export async function getUserItems(req: ListItemRequest, userId: string) {
   try {
-    ensurePermission('user/OWN_READ', { allowRoles: [], ownerId: userId });
+    const { search, query, cursor, limit, sort } = req.query;
+    ensurePermission('item/OWN_READ', { allowRoles: ['USER'], ownerId: userId });
     logger.debug('user.items.list.start', {
       userId,
-      page: req.query.page,
-      size: req.query.size,
-      sort: req.query.sort,
+      cursor,
+      limit,
+      sort,
     });
-    const { search, query, page, size, sort } = req.query;
     const baseWhere = buildWhere({
       search,
       query,
@@ -109,44 +170,18 @@ export async function getUserItems(
       ...baseWhere,
       userId: userId,
     };
-    const orderBy = buildOrderBy(sort, USER_ITEM_SORT_CFG, USER_ITEM_CURSOR_DEFAULTS);
-    const isPaged = page !== undefined && size !== undefined;
-    const [userItemsWithDetails, totalItems] = await Promise.all([
-      prisma.userItem.findMany({
-        where,
-        orderBy,
-        include: {
-          item: true,
-        },
-        ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
-      }),
-      prisma.userItem.count({ where }),
-    ]);
-    const items = userItemsWithDetails.map(userItem => ({
-      ...userItem.item,
-    }));
-    if (isPaged) {
-      const safeSize = Math.max(size!, 1);
-      const totalPages = Math.max(1, Math.ceil(totalItems / safeSize));
-
-      const pageResult: PageResult<Item> = {
-        data: items,
-        page: page!,
-        size: safeSize,
-        totalItems,
-        totalPages,
-        hasNextPage: page! < totalPages,
-        hasPrevPage: page! > 1,
-      };
-      return pageResult;
-    }
-
-    const listResult: ListResult<Item> = {
-      data: items,
-      totalItems,
-    };
-    logger.info('user.items.list.success', { userId, count: items.length, totalItems });
-    return listResult;
+    const orderByRaw = buildOrderBy(sort, USER_ITEM_SORT_CFG, USER_ITEM_CURSOR_DEFAULTS);
+    const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+    const result = await listWithCursorKeyset({
+      where,
+      orderByRaw,
+      cursor: cursor ? String(cursor) : undefined,
+      limit: take,
+    });
+    logger.info('user.items.list.success.cursor', {
+      result,
+    });
+    return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'User Items');
