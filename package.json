@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "dev": "dotenv -e .env.development -- npx prisma migrate reset --force --skip-generate && cross-env NODE_ENV=development ts-node-dev --respawn src/server.ts",
+    "dev": "dotenv -e .env.development -- npx prisma migrate reset --force --skip-generate && dotenv -e .env.development -- ts-node-dev --respawn src/server.ts",
     "start": "dotenv -e .env.production -- node dist/server.js",
     "build": "tsc",
     "lint": "eslint . --ext .ts",
