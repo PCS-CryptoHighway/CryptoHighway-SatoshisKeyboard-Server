@@ -24,6 +24,9 @@ export async function startSeed() {
   const userItems = JSON.parse(
     fs.readFileSync(path.resolve(__dirname, 'useritem.seed.json'), 'utf-8'),
   );
+  const storeItems = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'storeitem.seed.json'), 'utf-8'),
+  );
 
   for (const category of categories) {
     await prisma.category.upsert({
@@ -122,6 +125,14 @@ export async function startSeed() {
       create: {
         ...userItem,
       },
+    });
+  }
+
+  for (const storeItem of storeItems) {
+    await prisma.storeItem.upsert({
+      where: { id: storeItem.id },
+      update: {},
+      create: { ...storeItem },
     });
   }
 }
