@@ -51,7 +51,7 @@ export async function getUser(id: string) {
       where: { id },
       data: { lastLoginAt },
     });
-    ensurePermission('user/OWN_READ', { allowRoles: [], ownerId: id });
+    ensurePermission('user/OWN_READ', { allowRoles: ['USER'], ownerId: id });
     logger.info('user.get_auth.success', { id: user.id, lastLoginAt });
     return user;
   } catch (error) {
@@ -64,7 +64,7 @@ export async function getUser(id: string) {
 export async function updateUser(data: UpdateUserCommand) {
   const { id, ...updateFields } = data;
   try {
-    ensurePermission('user/OWN_UPDATE', { allowRoles: [], ownerId: id });
+    ensurePermission('user/OWN_UPDATE', { allowRoles: ['USER'], ownerId: id });
     logger.debug('user.update.start', { id });
     validate(updateUserCommandSchema, data);
     const user = await prisma.user.update({
@@ -82,7 +82,7 @@ export async function updateUser(data: UpdateUserCommand) {
 /** Kimliği doğrulanmış kullanıcıyı siler. */
 export async function deleteUser(id: string) {
   try {
-    ensurePermission('user/OWN_DELETE', { allowRoles: [], ownerId: id });
+    ensurePermission('user/OWN_DELETE', { allowRoles: ['USER'], ownerId: id });
     logger.debug('user.delete.start', { id });
     await prisma.user.delete({ where: { id: id } });
     logger.info('user.delete.success', { id });
@@ -191,7 +191,7 @@ export async function getUserItems(req: ListItemRequest, userId: string) {
 /** Kullanıcının cüzdanını getirir. */
 export async function getUserWallet(id: string) {
   try {
-    ensurePermission('user/OWN_READ', { allowRoles: [], ownerId: id });
+    ensurePermission('user/OWN_READ', { allowRoles: ['USER'], ownerId: id });
     logger.debug('user.wallet.get.start', { id });
     const wallet = await prisma.wallet.findUnique({
       where: { userId: id },
