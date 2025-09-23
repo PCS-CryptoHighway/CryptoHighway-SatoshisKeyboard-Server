@@ -2,20 +2,8 @@ import { NextFunction } from 'express';
 import { AuthRequest } from '../../core/types/request';
 import { Response } from 'express';
 import { CreateGameCommand, UpdateGameCommand } from './game.types';
-import {
-  createGame,
-  deleteGame,
-  getGame,
-  getGameItems,
-  listGame,
-  updateGame,
-} from './game.service';
+import { createGame, deleteGame, getGame, listGame, updateGame } from './game.service';
 import { listItemRequestSchema, requestSchema } from '../../core/types/schema';
-import { ResponseModelBuilder } from '../../core/rest/responseModel';
-import { Game } from '@prisma/client';
-import { gameIncludeFetchers, GameIncludeMap } from './game.fetchers';
-
-const builder = new ResponseModelBuilder<Game, GameIncludeMap>(gameIncludeFetchers);
 
 /** Oyun oluşturur. */
 export const createGameHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -56,12 +44,9 @@ export const deleteGameHandler = async (req: AuthRequest, res: Response, next: N
 /** Tekil oyun getirir. Includes destekler. */
 export const getGameHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const { id } = req.params;
-  const query = requestSchema.parse({ query: req.query });
-
   try {
     const result = await getGame(id);
-    const model = await builder.toModel(result, query);
-    res.status(200).json(model);
+    res.status(200).json({ data: result });
   } catch (error) {
     next(error);
   }
@@ -71,21 +56,8 @@ export const getGameHandler = async (req: AuthRequest, res: Response, next: Next
 export const listGameHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const query = listItemRequestSchema.parse({ query: req.query });
   try {
-    const pageResult = await listGame(query);
-    const model = await builder.toCollectionModel(pageResult, query);
-    res.status(200).json(model);
-  } catch (error) {
-    next(error);
-  }
-};
-
-/** Oyuna bağlı item'ları döner. */
-export const getGameItemsHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
-  const { id } = req.params;
-
-  try {
-    const items = await getGameItems(id);
-    res.status(200).json(items);
+    const result = await listGame(query);
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }
