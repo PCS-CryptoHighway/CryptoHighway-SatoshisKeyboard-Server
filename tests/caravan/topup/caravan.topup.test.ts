@@ -264,32 +264,32 @@ describe('GET /caravan/top-up/:id', () => {
 });
 
 describe('GET /caravan/top-up', () => {
-  test('should return 200 and list', async () => {
-    const u = adminUser;
+  test('should return 200 and list with default query', async () => {
+    const u = user;
     const res = await request(app)
       .get('/caravan/top-up')
       .set('Authorization', `Bearer ${u.idToken}`);
     expect(res.status).toBe(200);
+    console.log('TopUp List -> ', res.body);
     expect(Array.isArray(res.body.data)).toBe(true);
+    expect(res.body.limit).toBe(20);
+    expect(res.body.cursor).toBeDefined();
   });
 
-  test('should return 200 with page and size query', async () => {
-    const u = adminUser;
+  test('should return 200 and list with query', async () => {
+    const u = user;
     const res = await request(app)
-      .get('/caravan/top-up?page=1&size=5')
+      .get('/caravan/top-up?query=toCurrency==USD')
       .set('Authorization', `Bearer ${u.idToken}`);
     expect(res.status).toBe(200);
+    console.log('TopUp List -> ', res.body);
     expect(Array.isArray(res.body.data)).toBe(true);
-    expect(typeof res.body.totalItems).toBe('number');
-    expect(typeof res.body.totalPages).toBe('number');
-  });
+    expect(res.body.limit).toBe(20);
+    expect(res.body.cursor).toBeDefined();
+    const items = res.body.data;
 
-  test('should return filtered and sorted list', async () => {
-    const u = adminUser;
-    const res = await request(app)
-      .get('/caravan/top-up?query=toCurrency==USD&sort=toCurrency:asc')
-      .set('Authorization', `Bearer ${u.idToken}`);
-    expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.data)).toBe(true);
+    for (const item of items) {
+      expect(item.toCurrency).toBe('USD');
+    }
   });
 });

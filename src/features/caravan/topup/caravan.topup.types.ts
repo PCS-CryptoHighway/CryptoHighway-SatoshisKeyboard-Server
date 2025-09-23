@@ -16,3 +16,13 @@ export type UpdateTopUpCommand = z.infer<typeof updateTopUpCommandSchema>;
 
 export type DeleteTopUpRequest = z.infer<typeof deleteTopUpRequestSchema>;
 export type GetTopUpRequest = z.infer<typeof getTopUpRequestSchema>;
+
+export type TopUpView = {
+  id: string;
+  toCurrency: string;
+  toAmount: string;
+  fiatAmount: string;
+  fiatCurrency: string;
+  googleProductId: string;
+  appleProductId: string;
+};

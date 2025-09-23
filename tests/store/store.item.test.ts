@@ -324,7 +324,7 @@ describe('DELETE /store/items/:id', () => {
 });
 
 describe('GET /store/items', () => {
-  it.only('should list store items and return 200', async () => {
+  it('should list store items and return 200', async () => {
     const res = await request(app)
       .get('/store/items')
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
