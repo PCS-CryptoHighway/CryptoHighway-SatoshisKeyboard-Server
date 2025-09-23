@@ -387,6 +387,10 @@ describe('GET /rotations/current', () => {
       .get('/caravan/rotations/current')
       .set('Authorization', `Bearer ${u.idToken}`);
     expect(res.status).toBe(200);
+    console.log('Current Rotation -> ', res.body);
+    expect(Array.isArray(res.body.data)).toBe(true);
+    expect(res.body.limit).toBe(20);
+    expect(res.body.cursor).toBeDefined();
   });
 
   test('should return 200 for ADMIN', async () => {

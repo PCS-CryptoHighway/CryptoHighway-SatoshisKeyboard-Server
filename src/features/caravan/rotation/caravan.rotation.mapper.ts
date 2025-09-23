@@ -46,6 +46,8 @@ export const toCaravanRotationItemModel = (r: RotationItemWithJoins): CaravanRot
   categoryId: r.Item?.categoryId ?? '',
   category: r.Item?.category?.name ?? '',
   stock: r.stock != null ? String(r.stock) : '',
+  fiatAmount: r.StoreProduct?.fiatAmount != null ? String(r.StoreProduct.fiatAmount) : '',
+  fiatCurrency: r.StoreProduct?.fiatCurrency ?? '',
   googleProductId: r.StoreProduct?.googleProductId ?? '',
   appleProductId: r.StoreProduct?.appleProductId ?? '',
 });

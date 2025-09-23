@@ -28,6 +28,21 @@ export async function startSeed() {
     fs.readFileSync(path.resolve(__dirname, 'storeitem.seed.json'), 'utf-8'),
   );
 
+  const storeProducts = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'storeproduct.seed.json'), 'utf-8'),
+  );
+
+  const caravanRotations = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'caravanrotation.seed.json'), 'utf-8'),
+  );
+  const caravanRotationItems = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'caravanrotationitem.seed.json'), 'utf-8'),
+  );
+
+  const topups = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'topup.seed.json'), 'utf-8'));
+
+  const wallets = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'wallet.seed.json'), 'utf-8'));
+
   for (const category of categories) {
     await prisma.category.upsert({
       where: { id: category.id },
@@ -133,6 +148,46 @@ export async function startSeed() {
       where: { id: storeItem.id },
       update: {},
       create: { ...storeItem },
+    });
+  }
+
+  for (const storeProduct of storeProducts) {
+    await prisma.storeProduct.upsert({
+      where: { id: storeProduct.id },
+      update: {},
+      create: { ...storeProduct },
+    });
+  }
+
+  for (const caravanRotation of caravanRotations) {
+    await prisma.caravanRotation.upsert({
+      where: { id: caravanRotation.id },
+      update: {},
+      create: { ...caravanRotation },
+    });
+  }
+
+  for (const caravanRotationItem of caravanRotationItems) {
+    await prisma.caravanRotationItem.upsert({
+      where: { id: caravanRotationItem.id },
+      update: {},
+      create: { ...caravanRotationItem },
+    });
+  }
+
+  for (const topup of topups) {
+    await prisma.topUp.upsert({
+      where: { id: topup.id },
+      update: {},
+      create: { ...topup },
+    });
+  }
+
+  for (const wallet of wallets) {
+    await prisma.wallet.upsert({
+      where: { id: wallet.id },
+      update: {},
+      create: { ...wallet },
     });
   }
 }

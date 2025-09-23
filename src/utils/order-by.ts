@@ -87,3 +87,13 @@ export function toCursorOrderSpec(
 
   return supported;
 }
+
+export function dotOrder(key: string, dir: 'asc' | 'desc') {
+  // "StoreProduct.fiatAmount" -> { StoreProduct: { fiatAmount: 'desc' } }
+  return key
+    .split('.')
+    .reverse()
+    .reduce<any>((acc, k, i) => {
+      return i === 0 ? { [k]: dir } : { [k]: acc };
+    }, {});
+}

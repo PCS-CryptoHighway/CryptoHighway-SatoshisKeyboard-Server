@@ -64,5 +64,65 @@
     "type": "DAILY",
     "startsAt": "2025-09-14T07:00:00.000Z",
     "endsAt": "2025-09-15T07:00:00.000Z"
+  },
+  {
+    "id": "rotation-011",
+    "type": "WEEKLY",
+    "startsAt": "2025-09-15T07:00:00.000Z",
+    "endsAt": "2025-09-22T07:00:00.000Z"
+  },
+  {
+    "id": "rotation-012",
+    "type": "DAILY",
+    "startsAt": "2025-09-22T07:00:00.000Z",
+    "endsAt": "2025-09-23T07:00:00.000Z"
+  },
+  {
+    "id": "rotation-013",
+    "type": "WEEKLY",
+    "startsAt": "2025-09-23T07:00:00.000Z",
+    "endsAt": "2025-09-30T07:00:00.000Z"
+  },
+  {
+    "id": "rotation-014",
+    "type": "DAILY",
+    "startsAt": "2025-09-30T07:00:00.000Z",
+    "endsAt": "2025-10-01T07:00:00.000Z"
+  },
+  {
+    "id": "rotation-015",
+    "type": "WEEKLY",
+    "startsAt": "2025-10-01T07:00:00.000Z",
+    "endsAt": "2025-10-08T07:00:00.000Z"
+  },
+  {
+    "id": "rotation-016",
+    "type": "DAILY",
+    "startsAt": "2025-10-08T07:00:00.000Z",
+    "endsAt": "2025-10-09T07:00:00.000Z"
+  },
+  {
+    "id": "rotation-017",
+    "type": "WEEKLY",
+    "startsAt": "2025-10-09T07:00:00.000Z",
+    "endsAt": "2025-10-16T07:00:00.000Z"
+  },
+  {
+    "id": "rotation-018",
+    "type": "DAILY",
+    "startsAt": "2025-10-16T07:00:00.000Z",
+    "endsAt": "2025-10-17T07:00:00.000Z"
+  },
+  {
+    "id": "rotation-019",
+    "type": "WEEKLY",
+    "startsAt": "2025-10-17T07:00:00.000Z",
+    "endsAt": "2025-10-24T07:00:00.000Z"
+  },
+  {
+    "id": "rotation-020",
+    "type": "DAILY",
+    "startsAt": "2025-10-24T07:00:00.000Z",
+    "endsAt": "2025-10-25T07:00:00.000Z"
   }
 ]

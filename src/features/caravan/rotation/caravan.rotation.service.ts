@@ -21,9 +21,21 @@ import logger from '../../../core/config/logger';
 import { rulesService } from '../../../core/services/rules.service';
 import { toEntity, toUpdate } from './caravan.rotation.mapper';
 import { ListResult, PageResult } from '../../../core/rest/result';
-import { CaravanRotation } from '@prisma/client';
+import { CaravanRotation, Prisma } from '@prisma/client';
 import { toCaravanRotationItemModelList } from './caravan.rotation.mapper';
 import { ensurePermission } from '../../../core/services/permission.service';
+import { buildOrderBy, dotOrder, toCursorOrderSpec } from '../../../utils/order-by';
+import {
+  CARAVAN_ROTATION_CURRENT_CURSOR_DEFAULTS,
+  CARAVAN_ROTATION_CURRENT_SORT_CFG,
+} from './caravan.rotation.config';
+import { decodeCursor, encodeCursor } from '../../../utils/keyset-helpers';
+import {
+  buildKeysetWhereGeneric,
+  normalizeCursorPayload,
+  pickCursorFromRow,
+} from '../../../utils/keyset-where';
+import { buildWhere } from '../../../utils/filter-parser';
 
 /** Rotation oluşturma use-case'i. Çakışma kuralları uygulanır. */
 export const createRotation = async (data: CreateRotationCommand) => {
@@ -262,33 +274,6 @@ export const deleteRotationItems = async (data: DeleteRotationItemsCommand) => {
   }
 };
 
-/** Aktif rotation'ı getirir ve item'larını modeller. */
-export const getCurrentRotation = async (req: ListItemRequest) => {
-  const now = new Date();
-  try {
-    ensurePermission('rotation/CURRENT', { allowRoles: ['ADMIN', 'USER'] });
-    logger.debug('caravan.rotation.current.start');
-    const result = await prisma.caravanRotation.findFirst({
-      where: {
-        startsAt: { lte: now },
-        endsAt: { gte: now },
-      },
-      orderBy: {
-        startsAt: 'desc',
-      },
-    });
-    if (!result) {
-      throw new HttpError(404, 'No active rotation found', undefined, ErrorCode.ENTITY_NOT_FOUND);
-    }
-    logger.info('caravan.rotation.current.success', { id: result.id, type: result.type });
-    return await getRotationItems(req, result.id);
-  } catch (error) {
-    logger.error('caravan.rotation.current.failed', { error });
-    if (error instanceof HttpError) throw error;
-    throw prismaProblems(error, 'Rotation');
-  }
-};
-
 /** Rotation için item listeleme (paged/list) ve modele dönüştürme. */
 export const getRotationItems = async (
   req: ListItemRequest,
@@ -345,3 +330,84 @@ export const getRotationItems = async (
     throw prismaProblems(error, 'caravanRotationItem');
   }
 };
+
+/** Aktif rotation'ı getirir ve item'larını modeller. */
+export const getCurrentRotation = async (req: ListItemRequest) => {
+  try {
+    const { cursor, limit } = req.query;
+    ensurePermission('rotation/CURRENT', { allowRoles: ['ADMIN', 'USER'] });
+    logger.debug('caravan.rotation.current.start', { cursor, limit });
+    const baseWhere = buildWhere({
+      searchFields: [],
+    });
+    const orderByRaw = buildOrderBy(
+      undefined,
+      CARAVAN_ROTATION_CURRENT_SORT_CFG,
+      CARAVAN_ROTATION_CURRENT_CURSOR_DEFAULTS,
+    );
+    const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+    const result = await listWithCursorKeyset({
+      where: baseWhere,
+      orderByRaw,
+      cursor: cursor ? String(cursor) : undefined,
+      limit: take,
+    });
+    logger.info('caravan.rotation.current.success', {
+      count: result.data.length,
+      nextCursor: result.cursor,
+    });
+    return result;
+  } catch (error) {
+    logger.error('caravan.rotation.current.failed', { error });
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Rotation');
+  }
+};
+
+async function listWithCursorKeyset(args: {
+  where: Prisma.CaravanRotationItemWhereInput;
+  orderByRaw: { [key: string]: 'asc' | 'desc' }[];
+  cursor?: string;
+  limit: number;
+}) {
+  const now = new Date();
+  // 1) Page-based sort → cursor-friendly spec
+  const orderSpec = toCursorOrderSpec(
+    args.orderByRaw,
+    CARAVAN_ROTATION_CURRENT_SORT_CFG,
+    CARAVAN_ROTATION_CURRENT_CURSOR_DEFAULTS,
+  );
+
+  // 2) Cursor’ı decode et ve tiplerine çevir
+  const rawPayload = decodeCursor<Record<string, unknown>>(args.cursor);
+  const after = normalizeCursorPayload(rawPayload, CARAVAN_ROTATION_CURRENT_SORT_CFG);
+
+  // 3) Keyset WHERE (N alanlı lexicographic)
+  const keysetWhere = buildKeysetWhereGeneric(after, orderSpec);
+
+  // 4) Prisma orderBy (dot-path)
+  const orderBy = orderSpec.map(o => dotOrder(o.key, o.dir)) as any;
+
+  const rows = await prisma.caravanRotationItem.findMany({
+    where: {
+      AND: [args.where, keysetWhere],
+      Rotation: { startsAt: { lte: now }, endsAt: { gte: now } },
+    },
+    orderBy, // ← artık dotOrder ile nested
+    take: args.limit,
+    include: {
+      Item: { include: { category: true } },
+      StoreProduct: true,
+    },
+  });
+
+  // 5) Next cursor (satırdan alanları topla → encode)
+  const last = rows[rows.length - 1];
+  const nextCursor = last ? encodeCursor(pickCursorFromRow(last, orderSpec)) : undefined;
+  const items = toCaravanRotationItemModelList(rows);
+  return {
+    data: items,
+    cursor: nextCursor,
+    limit: args.limit,
+  };
+}
