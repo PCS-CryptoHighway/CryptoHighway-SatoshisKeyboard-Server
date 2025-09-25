@@ -7,6 +7,6 @@ export interface WalletIncludeMap {
 
 export const walletIncludeFetchers = {
   user: async (wallet: Wallet): Promise<User> => {
-    return await getUser(wallet.userId);
+    return (await getUser(wallet.userId)).data;
   },
 };
