@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Wallet" ALTER COLUMN "usdBalance" SET DEFAULT 0,
+ALTER COLUMN "pcsBalance" SET DEFAULT 0;

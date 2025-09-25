@@ -34,6 +34,8 @@ export const createWallet = async (userId: string, db: Tx = prisma) => {
     const result = await db.wallet.create({
       data: {
         userId,
+        usdBalance: 0,
+        pcsBalance: 0,
       },
     });
     logger.info('wallet.create.success', { walletId: result.id, userId: result.userId });
@@ -47,7 +49,7 @@ export const createWallet = async (userId: string, db: Tx = prisma) => {
 
 export const updateWallet = async (data: UpdateWalletCommand) => {
   try {
-    logger.debug('wallet.update.start', { id: data?.id });
+    logger.debug('wallet.update.start', { id: data.id });
     validate(updateWalletCommandSchema, data);
     if (data.solanaWalletAddress && !isValidSolanaAddress(data.solanaWalletAddress))
       throw new HttpError(404, 'Solana address is not valid');
