@@ -153,7 +153,7 @@ export async function listUsers(req: ListItemRequest) {
     };
     const orderByRaw = buildOrderBy(sort, USER_SORT_CFG, USER_CURSOR_DEFAULTS);
     const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
-    const result = await listWithCursorKeyset({
+    const result = await listUserWithCursorKeyset({
       where,
       orderByRaw,
       cursor: cursor ? String(cursor) : undefined,
