@@ -8,14 +8,8 @@ import {
   getUserItems,
   getUserWallet,
 } from './user.service';
-import { createWallet } from '../wallet/wallet.service';
-import { ResponseModelBuilder } from '../../core/rest/responseModel';
-import { Item } from '@prisma/client';
 import { listItemRequestSchema } from '../../core/types/schema';
 import { toCreateCommand, toUpdateCommand } from './user.mapper';
-import { UserItemView } from './user.types';
-
-const userItemBuilder = new ResponseModelBuilder<UserItemView>();
 
 /** Kimliği doğrulanmış kullanıcıyı oluşturur. */
 export async function createUserHandler(req: AuthRequest, res: Response, next: NextFunction) {
@@ -67,8 +61,7 @@ export async function getUserItemsHandler(req: AuthRequest, res: Response, next:
     const { id: userId } = req.params;
     const query = listItemRequestSchema.parse({ query: req.query });
     const result = await getUserItems(query, userId);
-    const model = await userItemBuilder.toCollectionModel(result, query);
-    res.status(200).json(model);
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }

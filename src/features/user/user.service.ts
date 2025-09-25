@@ -6,8 +6,7 @@ import { updateUserCommandSchema } from './user.schema';
 import { validate } from '../../utils/validate';
 import { prismaProblems } from '../../utils/problems';
 import { ListItemRequest } from '../../core/types/schema';
-import { ListResult, PageResult } from '../../core/rest/result';
-import { Item, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { ensurePermission } from '../../core/services/permission.service';
 import { assignRole } from '../role/role.service';
 import { createWallet } from '../wallet/wallet.service';
@@ -33,7 +32,7 @@ export async function createUser(data: CreateUserCommand) {
       await assignRole({ userId: user.id, roleName: 'USER', assignedBy: user.id }, tx);
       await createWallet(user.id, tx);
       logger.info('user.create.end');
-      return user;
+      return { data: user };
     });
   } catch (error) {
     console.log(error);
@@ -53,7 +52,7 @@ export async function getUser(id: string) {
     });
     ensurePermission('user/OWN_READ', { allowRoles: ['USER'], ownerId: id });
     logger.info('user.get_auth.success', { id: user.id, lastLoginAt });
-    return user;
+    return { data: user };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'User');
@@ -72,7 +71,7 @@ export async function updateUser(data: UpdateUserCommand) {
       data: updateFields,
     });
     logger.info('user.update.success', { id, email: user.email });
-    return user;
+    return { data: user };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'User');
@@ -193,11 +192,14 @@ export async function getUserWallet(id: string) {
   try {
     ensurePermission('user/OWN_READ', { allowRoles: ['USER'], ownerId: id });
     logger.debug('user.wallet.get.start', { id });
-    const wallet = await prisma.wallet.findUnique({
+    let wallet = await prisma.wallet.findUnique({
       where: { userId: id },
     });
+    if (!wallet) {
+      wallet = await createWallet(id);
+    }
     logger.info('user.wallet.get.success', { id, found: Boolean(wallet) });
-    return wallet;
+    return { data: wallet };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'User');
