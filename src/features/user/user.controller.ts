@@ -7,6 +7,7 @@ import {
   deleteUser,
   getUserItems,
   getUserWallet,
+  listUsers,
 } from './user.service';
 import { listItemRequestSchema } from '../../core/types/schema';
 import { toCreateCommand, toUpdateCommand } from './user.mapper';
@@ -73,6 +74,17 @@ export async function getUserWalletHandler(req: AuthRequest, res: Response, next
     const { id: userId } = req.params;
     const wallet = await getUserWallet(userId);
     res.status(200).json(wallet);
+  } catch (error) {
+    next(error);
+  }
+}
+
+/** Kullanıcıları listeler (paged/list). */
+export async function listUsersHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const query = listItemRequestSchema.parse({ query: req.query });
+    const result = await listUsers(query);
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }

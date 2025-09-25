@@ -5,6 +5,7 @@ import {
   getUserHandler,
   getUserItemsHandler,
   getUserWalletHandler,
+  listUsersHandler,
   updateUserHandler,
 } from './user.controller';
 import { validator } from '../../core/middlewares/validator';
@@ -298,6 +299,7 @@ router.put('/:id', validator(updateUserSchema), updateUserHandler);
 router.delete('/:id', deleteUserHandler);
 router.get('/:id/items', validator(listItemRequestSchema), getUserItemsHandler);
 router.get('/:id/wallet', getUserWalletHandler);
+router.get('/', listUsersHandler);
 
 router.use('/:id/bids', bidsRouter);
 

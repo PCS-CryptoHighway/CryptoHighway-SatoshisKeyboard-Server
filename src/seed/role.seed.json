@@ -1,7 +1,7 @@
 [
   {
-    "id": "role-admin",
-    "name": "ADMIN",
+    "id": "role-super-admin",
+    "name": "SUPER_ADMIN",
     "status": "ACTIVE"
   },
   {
