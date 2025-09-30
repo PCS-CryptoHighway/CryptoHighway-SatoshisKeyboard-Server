@@ -26,6 +26,7 @@ import { decodeCursor, encodeCursor } from '../../../utils/keyset-helpers';
 import { buildWhere } from '../../../utils/filter-parser';
 import { transferOneToOneFunds } from '../../wallet/wallet.service';
 import { StoreItemBidView } from '../../user/bids/bid.types';
+import { emitPurchaseCompleted } from './store.item.event';
 
 export const createStoreItem = async (command: CreateStoreItemCommand) => {
   try {
@@ -193,7 +194,8 @@ export const purchaseStoreItem = async (storeItemId: string, buyerId: string) =>
     });
 
     logger.info('storeItem.purchase.success', { storeItemId, buyerId });
-    return result;
+    emitPurchaseCompleted({ storeItemId, buyerId, sellerId: existing.sellerId });
+    return;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'StoreItem');

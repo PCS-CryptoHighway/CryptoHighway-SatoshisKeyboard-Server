@@ -1,5 +1,5 @@
 import { resetDatabase } from '../utils/resetDatabase';
-import { storeItemSeed } from './seed/store.item.start';
+import { storeSeed } from './seed/store.start';
 import { seed } from '../seed/seed.start';
 import { signInTestUser } from '../../src/utils/firebaseRestApi';
 import app from '../../src/app';
@@ -27,7 +27,7 @@ type CreateStoreItem = {
 beforeAll(async () => {
   await resetDatabase();
   await seed();
-  await storeItemSeed();
+  await storeSeed();
   adminUser = await signInTestUser('adminuser@cryptohighway.com', 'Test1234!');
   user = await signInTestUser('user@cryptohighway.com', 'Test1234!');
   anotherUser = await signInTestUser('anotheruser@cryptohighway.com', 'Test1234!');
