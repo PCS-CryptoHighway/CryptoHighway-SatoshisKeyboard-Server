@@ -17,6 +17,7 @@ import caravanRouter from './features/caravan/caravan.route';
 import offerRouter from './features/offer/offer.route';
 import storeRouter from './features/store/item/store.item.route';
 import { setupSwagger } from './core/config/swagger';
+import preRegistrationRouter from './features/pre-registration/pre-registration.route';
 
 const app = express();
 
@@ -29,6 +30,7 @@ app.use(rateLimit({ windowMs: 1 * 60 * 1000, max: process.env.NODE_ENV === 'test
 
 app.use('/health', healthRouter);
 app.use('/auth', authRouter);
+app.use('/pre-registrations', preRegistrationRouter);
 
 app.use(authenticator);
 app.use('/users', userRouter);
