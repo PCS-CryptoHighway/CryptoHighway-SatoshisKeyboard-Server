@@ -1,0 +1,85 @@
+// src/features/pre-registration/pre-registration.service.ts
+import prisma from '../../core/config/db';
+import crypto from 'crypto';
+import { HttpError } from '../../core/types/error';
+import { PreRegistrationRequestStatus } from '@prisma/client';
+import { prismaProblems } from '../../utils/problems';
+import logger from '../../core/config/logger';
+import { sendPreRegistrationEmail } from './pre-registration.mailer';
+
+const TOKEN_TTL_MS = 1000 * 60 * 30; // 30 dk
+
+export const preRegistrationRequest = async (email: string) => {
+  try {
+    logger.info('preRegistrationRequest.start', { email });
+    const normEmail = email.trim().toLowerCase();
+    const token = crypto.randomBytes(32).toString('hex'); // 64-char hex
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+    const expiresAt = new Date(Date.now() + TOKEN_TTL_MS);
+    await prisma.preRegistrationRequest.upsert({
+      where: { email: normEmail },
+      create: {
+        email: normEmail,
+        tokenHash,
+        expiresAt,
+        status: PreRegistrationRequestStatus.PENDING,
+      },
+      update: { tokenHash, expiresAt, status: PreRegistrationRequestStatus.PENDING },
+    });
+    logger.info('preRegistrationRequest.upserted', { email: normEmail });
+    const info = await sendPreRegistrationEmail(normEmail, token);
+    logger.info('preRegistrationRequest.success', { email: normEmail, messageId: info.messageId });
+  } catch (error) {
+    logger.error('preRegistrationRequest.failed', { err: error, email });
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'PreRegistrationRequest');
+  }
+};
+
+export const preRegistrationVerify = async (email: string, token: string) => {
+  try {
+    const normEmail = email.trim().toLowerCase();
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+
+    const req = await prisma.preRegistrationRequest.findUnique({ where: { tokenHash } });
+
+    if (!req || req.email.toLowerCase() !== normEmail) {
+      throw new HttpError(400, 'Invalid or expired token');
+    }
+
+    // expire olduysa flagle ve hata ver
+    if (req.expiresAt < new Date() || req.status === PreRegistrationRequestStatus.EXPIRED) {
+      if (req.status !== PreRegistrationRequestStatus.EXPIRED) {
+        await prisma.preRegistrationRequest.update({
+          where: { id: req.id },
+          data: { status: PreRegistrationRequestStatus.EXPIRED },
+        });
+      }
+      throw new HttpError(400, 'Pre registration token expired');
+    }
+
+    // ✅ Idempotent: COMPLETED ise başarılı say
+    if (req.status === PreRegistrationRequestStatus.COMPLETED) {
+      logger.info('preRegistrationVerify.idempotent', { email: req.email });
+      return;
+    }
+
+    await prisma.$transaction(async tx => {
+      await tx.preRegistrationRequest.update({
+        where: { id: req.id },
+        data: { status: PreRegistrationRequestStatus.COMPLETED },
+      });
+      await tx.preRegistration.upsert({
+        where: { email: req.email },
+        create: { email: req.email },
+        update: {},
+      });
+    });
+
+    logger.info('preRegistrationVerify.success', { email: req.email });
+  } catch (error) {
+    logger.error('preRegistrationVerify.failed', { err: error, email });
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'PreRegistrationRequest');
+  }
+};

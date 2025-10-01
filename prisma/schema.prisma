@@ -368,6 +368,30 @@ model StoreItemBid {
   @@unique([storeItemId, bidderId])
 }
 
+model PreRegistrationRequest {
+  id String @id @default(uuid())
+  email String @unique
+  tokenHash String @unique
+  status PreRegistrationRequestStatus @default(PENDING)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email])
+  @@index([tokenHash])
+}
+
+model PreRegistration {
+  id String @id @default(uuid())
+  email String @unique
+  createdAt DateTime @default(now())
+}
+
+enum PreRegistrationRequestStatus {
+  PENDING
+  COMPLETED
+  EXPIRED
+}
+
 model StoreSales {
   id String @id @default(uuid())
   sellerId String?
