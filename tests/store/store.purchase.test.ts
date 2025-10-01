@@ -1,0 +1,254 @@
+import request from 'supertest';
+import { resetDatabase } from '../utils/resetDatabase';
+import { seed } from '../seed/seed.start';
+import { signInTestUser } from '../../src/utils/firebaseRestApi';
+import app from '../../src/app';
+import { storeSeed } from './seed/store.start';
+
+type User = {
+  idToken: string;
+  localId: string;
+};
+
+type CreateStoreItem = {
+  userItemId: string;
+  price: string;
+  currency: string;
+};
+
+let user: User;
+let anotheruser: User;
+let adminUser: User;
+
+const createStoreItem = async (user: User, body: CreateStoreItem) => {
+  return await request(app)
+    .post('/store/items')
+    .set('Authorization', `Bearer ${user.idToken}`)
+    .send(body);
+};
+
+beforeAll(async () => {
+  await resetDatabase();
+  await seed();
+  await storeSeed();
+
+  user = await signInTestUser('user@cryptohighway.com', 'Test1234!');
+  anotheruser = await signInTestUser('anotheruser@cryptohighway.com', 'Test1234!');
+  adminUser = await signInTestUser('adminuser@cryptohighway.com', 'Test1234!');
+}, 60000);
+
+describe('POST /store/items/:id/purchase', () => {
+  it('POST /store/items/:id/purchase happy path', async () => {
+    // anotheruser ilan açar
+    const price = 500; // seed bakiyeleri 10000, rahat
+    const created = await createStoreItem(anotheruser, {
+      userItemId: 'purchase-user-item',
+      price: String(price),
+      currency: 'USD',
+    });
+    expect(created.status).toBe(201);
+    const id = created.body.data.id;
+
+    // öncesi cüzdan bakiyeleri
+    const sellerBefore = await request(app)
+      .get(`/users/${anotheruser.localId}/wallet`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+    expect(sellerBefore.status).toBe(200);
+    const buyerBefore = await request(app)
+      .get(`/users/${user.localId}/wallet`)
+      .set('Authorization', `Bearer ${user.idToken}`);
+    expect(buyerBefore.status).toBe(200);
+
+    const s0 = sellerBefore.body.usdBalance;
+    const b0 = buyerBefore.body.usdBalance;
+
+    const bidRes = await request(app)
+      .post(`/store/items/${id}/bid`)
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .send({ bid: '500' });
+    expect(bidRes.status).toBe(201);
+
+    // satın al
+    const pur = await request(app)
+      .post(`/store/items/${id}/purchase`)
+      .set('Authorization', `Bearer ${user.idToken}`);
+    expect(pur.status).toBe(204);
+
+    // owner değişmiş mi? (get userItem ile doğrula ya da /items/:id detayında gömülü alan varsa oradan)
+    // burada basitçe tekrar store item çekip kontrol:
+    const si = await request(app)
+      .get(`/store/items/${id}`)
+      .set('Authorization', `Bearer ${adminUser.idToken}`);
+    expect(si.status).toBe(200);
+    expect(si.body.data.status).toBe('SOLD');
+    expect(si.body.data.soldAt).toBeDefined();
+
+    // sonrası cüzdanlar
+    const sellerAfter = await request(app)
+      .get(`/users/${anotheruser.localId}/wallet`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+    expect(sellerAfter.status).toBe(200);
+    const buyerAfter = await request(app)
+      .get(`/users/${user.localId}/wallet`)
+      .set('Authorization', `Bearer ${user.idToken}`);
+    expect(buyerAfter.status).toBe(200);
+    expect(Number(sellerAfter.body.usdBalance)).toBe(Number(s0) + price);
+    expect(Number(buyerAfter.body.usdBalance)).toBe(Number(b0) - price);
+
+    const purchases = await request(app)
+      .get(`/users/${user.localId}/store/purchases`)
+      .set('Authorization', `Bearer ${user.idToken}`);
+    expect(purchases.status).toBe(200);
+    expect(purchases.body.data[0].sellerId).toBe(anotheruser.localId);
+    expect(purchases.body.data[0].buyerId).toBe(user.localId);
+
+    const sales = await request(app)
+      .get(`/users/${anotheruser.localId}/store/sales`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+    expect(sales.status).toBe(200);
+    expect(sales.body.data[0].sellerId).toBe(anotheruser.localId);
+    expect(sales.body.data[0].buyerId).toBe(user.localId);
+
+    const bids = await request(app)
+      .get(`/users/${user.localId}/store/bids`)
+      .set('Authorization', `Bearer ${user.idToken}`);
+    expect(bids.status).toBe(200);
+    console.log(bids.body.data);
+    expect(bids.body.data[0].storeItemId).toBe(id);
+    expect(bids.body.data[0].status).toBe('SOLDOUT');
+  });
+
+  it('POST /store/items/:id/purchase idempotency: second attempt returns 409', async () => {
+    const created = await createStoreItem(anotheruser, {
+      userItemId: 'useritem-13',
+      price: '300',
+      currency: 'USD',
+    });
+    expect(created.status).toBe(201);
+    const id = created.body.data.id;
+
+    await request(app)
+      .post(`/store/items/${id}/purchase`)
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .expect(204);
+    await request(app)
+      .post(`/store/items/${id}/purchase`)
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .expect(409);
+  });
+
+  it('POST /store/items/:id/purchase cannot buy own listing', async () => {
+    const created = await createStoreItem(anotheruser, {
+      userItemId: 'useritem-14',
+      price: '100',
+      currency: 'USD',
+    });
+    expect(created.status).toBe(201);
+    const id = created.body.data.id;
+
+    await request(app)
+      .post(`/store/items/${id}/purchase`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`)
+      .expect(409);
+  });
+
+  it('purchase fails with 409 when buyer has insufficient funds', async () => {
+    const created = await createStoreItem(anotheruser, {
+      userItemId: 'useritem-15',
+      price: '100000',
+      currency: 'USD',
+    });
+    expect(created.status).toBe(201);
+    const id = created.body.data.id;
+
+    // purchase denemesi
+    await request(app)
+      .post(`/store/items/${id}/purchase`)
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .expect(409);
+
+    // ilan ACTIVE kalmalı
+    const si = await request(app)
+      .get(`/store/items/${id}`)
+      .set('Authorization', `Bearer ${adminUser.idToken}`);
+    expect(si.status).toBe(200);
+    expect(si.body.data.status).toBe('ACTIVE');
+  });
+
+  it('purchase returns 409 when listing is CANCELLED', async () => {
+    const created = await createStoreItem(anotheruser, {
+      userItemId: 'useritem-16',
+      price: '100',
+      currency: 'USD',
+    });
+    const id = created.body.data.id;
+
+    await request(app)
+      .delete(`/store/items/${id}`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`)
+      .expect(204);
+
+    await request(app)
+      .post(`/store/items/${id}/purchase`)
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .expect(409);
+  });
+
+  it('SOLD visibility: seller 200, buyer 404, super admin 200', async () => {
+    const created = await createStoreItem(anotheruser, {
+      userItemId: 'useritem-17',
+      price: '100',
+      currency: 'USD',
+    });
+    const id = created.body.data.id;
+
+    await request(app)
+      .post(`/store/items/${id}/purchase`)
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .expect(204);
+
+    // seller (ilan sahibi) görebilir
+    await request(app)
+      .get(`/store/items/${id}`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`)
+      .expect(200);
+
+    // buyer göremez (non-active listing owner=seller)
+    await request(app)
+      .get(`/store/items/${id}`)
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .expect(404);
+
+    // super admin görebilir
+    await request(app)
+      .get(`/store/items/${id}`)
+      .set('Authorization', `Bearer ${adminUser.idToken}`)
+      .expect(200);
+  });
+
+  it('race: two different buyers, only one succeeds', async () => {
+    const created = await createStoreItem(anotheruser, {
+      userItemId: 'useritem-18',
+      price: '150',
+      currency: 'USD',
+    });
+    const id = created.body.data.id;
+
+    const p = await Promise.allSettled([
+      request(app)
+        .post(`/store/items/${id}/purchase`)
+        .set('Authorization', `Bearer ${user.idToken}`),
+      request(app)
+        .post(`/store/items/${id}/purchase`)
+        .set('Authorization', `Bearer ${adminUser.idToken}`),
+    ]);
+
+    const statuses = p.filter(r => r.status === 'fulfilled').map((r: any) => r.value.status);
+    expect(statuses.sort()).toEqual([204, 409]); // sıralı karşılaştırma
+
+    const si = await request(app)
+      .get(`/store/items/${id}`)
+      .set('Authorization', `Bearer ${adminUser.idToken}`);
+    expect(si.body.data.status).toBe('SOLD');
+  });
+});

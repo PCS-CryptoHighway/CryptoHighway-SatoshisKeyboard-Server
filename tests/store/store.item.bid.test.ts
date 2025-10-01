@@ -52,6 +52,13 @@ describe('POST /store/items/:id/bid', () => {
     });
     expect(response.status).toBe(201);
     const storeItem = response.body.data;
+
+    const getWalletResponseBefore = await request(app)
+      .get(`/users/${user.localId}/wallet`)
+      .set('Authorization', `Bearer ${user.idToken}`);
+    expect(getWalletResponseBefore.status).toBe(200);
+    const usdBalanceBefore = getWalletResponseBefore.body.data.usdBalance;
+
     const bidResponse = await request(app)
       .post(`/store/items/${storeItem.id}/bid`)
       .set('Authorization', `Bearer ${user.idToken}`)
@@ -59,7 +66,7 @@ describe('POST /store/items/:id/bid', () => {
     expect(bidResponse.status).toBe(201);
 
     const getBidResponse = await request(app)
-      .get(`/users/${user.localId}/bids`)
+      .get(`/users/${user.localId}/store/bids`)
       .set('Authorization', `Bearer ${user.idToken}`);
     expect(getBidResponse.status).toBe(200);
     expect(getBidResponse.body.data).toBeDefined();
@@ -70,6 +77,13 @@ describe('POST /store/items/:id/bid', () => {
     expect(data[0].bid).toBe('100');
     expect(data[0].currency).toBe('USD');
     expect(data[0].status).toBe('PLACED');
+
+    const getWalletResponse = await request(app)
+      .get(`/users/${user.localId}/wallet`)
+      .set('Authorization', `Bearer ${user.idToken}`);
+    expect(getWalletResponse.status).toBe(200);
+    const usdBalanceAfter = getWalletResponse.body.data.usdBalance;
+    expect(Number(usdBalanceAfter)).toBe(Number(usdBalanceBefore) - 100);
   });
   it('should not create a bid if the user has bid', async () => {
     const response = await createStoreItem(anotherUser, {

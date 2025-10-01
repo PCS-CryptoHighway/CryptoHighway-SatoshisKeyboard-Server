@@ -40,7 +40,6 @@ export async function createUser(data: CreateUserCommand) {
       return { data: user };
     });
   } catch (error) {
-    console.log(error);
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'User');
   }
