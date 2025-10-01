@@ -18,9 +18,10 @@ import offerRouter from './features/offer/offer.route';
 import storeRouter from './features/store/item/store.item.route';
 import { setupSwagger } from './core/config/swagger';
 import preRegistrationRouter from './features/pre-registration/pre-registration.route';
+import { initEventConsumers } from './core/config/eventBus';
 
 const app = express();
-
+initEventConsumers();
 app.use(loggerMiddleware);
 app.use(express.json());
 
