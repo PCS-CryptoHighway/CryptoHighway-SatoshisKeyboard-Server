@@ -25,8 +25,8 @@ import { buildOrderBy, toCursorOrderSpec } from '../../../utils/order-by';
 import { decodeCursor, encodeCursor } from '../../../utils/keyset-helpers';
 import { buildWhere } from '../../../utils/filter-parser';
 import { transferOneToOneFunds } from '../../wallet/wallet.service';
-import { StoreItemBidView } from '../../user/bids/bid.types';
 import { emitPurchaseCompleted } from './store.item.event';
+import { StoreIncomingBidView } from '../../user/store/user.store.types';
 
 export const createStoreItem = async (command: CreateStoreItemCommand) => {
   try {
@@ -67,7 +67,7 @@ export const createStoreItem = async (command: CreateStoreItemCommand) => {
       sellerId: result.sellerId,
     });
 
-    return result;
+    return { data: result };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'StoreItem');
@@ -342,19 +342,23 @@ export const bidStoreItem = async (command: unknown) => {
         },
         include: {
           storeItem: true,
+          bidder: true,
         },
       });
-      const bidView: StoreItemBidView = {
+      const bidView: StoreIncomingBidView = {
         id: created.id,
-        itemId: created.storeItem.id,
-        itemName: created.storeItem.name,
-        itemDescription: created.storeItem.description,
-        itemImageUrl: created.storeItem.imageUrl,
-        itemPrice: created.storeItem.price.toString(),
+        storeItemId: created.storeItem.id,
+        bidderId: created.bidderId,
+        bidderUsername: created.bidder.username,
+        bidderAvatarUrl: created.bidder.avatarUrl ?? '',
+        storeItemName: created.storeItem.name,
+        storeItemDescription: created.storeItem.description,
+        storeItemImageUrl: created.storeItem.imageUrl,
+        storeItemPrice: created.storeItem.price.toString(),
+        storeItemCurrency: created.storeItem.currency,
         bid: created.bid.toString(),
         currency: created.currency,
         createdAt: created.createdAt,
-        updatedAt: created.updatedAt,
         status: created.status,
       };
       return bidView;
@@ -364,7 +368,7 @@ export const bidStoreItem = async (command: unknown) => {
       bidderId: data.bidderId,
       bid: data.bid,
     });
-    return result;
+    return { data: result };
   } catch (error) {
     logger.error('storeItem.bid.failed', { error });
     if (error instanceof HttpError) throw error;

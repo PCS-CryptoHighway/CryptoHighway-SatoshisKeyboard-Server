@@ -38,5 +38,41 @@
     "id": "useritem-8",
     "userId": "65jwlyP3bdbOZLCD66U3nLeTdsu1",
     "itemId": "item-1"
+  },
+  {
+    "id": "get-user-item-1",
+    "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "itemId": "item-1",
+    "status": "ON_SALE"
+  },
+  {
+    "id": "get-user-item-2",
+    "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "itemId": "item-2",
+    "status": "ON_SALE"
+  },
+  {
+    "id": "sold-user-item-1",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-3",
+    "status": "OWNED"
+  },
+  {
+    "id": "sold-user-item-2",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-4",
+    "status": "OWNED"
+  },
+  {
+    "id": "cancelled-user-item-1",
+    "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "itemId": "item-5",
+    "status": "OWNED"
+  },
+  {
+    "id": "cancelled-user-item-2",
+    "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "itemId": "item-6",
+    "status": "OWNED"
   }
 ]

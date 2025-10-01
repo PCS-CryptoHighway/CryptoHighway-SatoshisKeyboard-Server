@@ -1,10 +1,14 @@
 import { AuthRequest } from '../../../core/types/request';
 import { NextFunction, Response } from 'express';
-import { listStoreSale } from '../../store/sale/store.sale.service';
 import { listItemRequestSchema } from '../../../core/types/schema';
 import { HttpError } from '../../../core/types/error';
-import { listStoreItem } from '../../store/item/store.item.service';
-import { listUserStoreItemBids } from './user.store.service';
+import {
+  listUserStoreBids,
+  listUserStoreItems,
+  listUserStoreItemBids,
+  listUserStorePurchases,
+  listUserStoreSales,
+} from './user.store.service';
 
 // Kullanıcının store satışlarını listeler
 export const listUserStoreSalesHandler = async (
@@ -18,10 +22,9 @@ export const listUserStoreSalesHandler = async (
       throw new HttpError(401, 'Unauthorized');
     }
 
-    const rawQuery = { ...req.query, query: `sellerId==${userId}` };
-    const parsed = listItemRequestSchema.parse({ query: rawQuery });
+    const parsed = listItemRequestSchema.parse({ query: req.query });
 
-    const result = await listStoreSale(parsed);
+    const result = await listUserStoreSales(userId, parsed);
     res.status(200).json(result);
   } catch (error) {
     next(error);
@@ -39,9 +42,8 @@ export const listUserStorePurchasesHandler = async (
     if (!userId) {
       throw new HttpError(401, 'Unauthorized');
     }
-    const rawQuery = { ...req.query, query: `buyerId==${userId}` };
-    const parsed = listItemRequestSchema.parse({ query: rawQuery });
-    const result = await listStoreSale(parsed);
+    const parsed = listItemRequestSchema.parse({ query: req.query });
+    const result = await listUserStorePurchases(userId, parsed);
     res.status(200).json(result);
   } catch (error) {
     next(error);
@@ -59,9 +61,8 @@ export const listUserStoreItemsHandler = async (
     if (!userId) {
       throw new HttpError(401, 'Unauthorized');
     }
-    const rawQuery = { ...req.query, query: `sellerId==${userId}` };
-    const parsed = listItemRequestSchema.parse({ query: rawQuery });
-    const result = await listStoreItem(parsed);
+    const parsed = listItemRequestSchema.parse({ query: req.query });
+    const result = await listUserStoreItems(userId, parsed);
     res.status(200).json(result);
   } catch (error) {
     next(error);
@@ -79,9 +80,27 @@ export const listUserStoreItemBidsHandler = async (
     if (!userId) {
       throw new HttpError(401, 'Unauthorized');
     }
-    const rawQuery = { ...req.query, query: `bidderId==${userId}` };
-    const parsed = listItemRequestSchema.parse({ query: rawQuery });
-    const result = await listUserStoreItemBids(userId);
+    const parsed = listItemRequestSchema.parse({ query: req.query });
+    const result = await listUserStoreItemBids(userId, parsed);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Kullanıcının mağazadaki itemlere yaptığı teklifleri listeler
+export const listUserStoreBidsHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = req.user?.uid;
+    if (!userId) {
+      throw new HttpError(401, 'Unauthorized');
+    }
+    const parsed = listItemRequestSchema.parse({ query: req.query });
+    const result = await listUserStoreBids(userId, parsed);
     res.status(200).json(result);
   } catch (error) {
     next(error);

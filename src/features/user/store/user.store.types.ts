@@ -1,11 +1,9 @@
-import { GameCurrency, StoreItemBidStatus } from '@prisma/client';
+import { GameCurrency, StoreItemBidStatus, StoreItemStatus } from '@prisma/client';
 
-export interface UserStoreItemBidView {
+// Kullanıcının bidlerinin listesini görüntülemek için kullanılır.
+export interface StoreUserBidView {
   id: string;
   storeItemId: string;
-  bidderId: string;
-  bidderUsername: string;
-  bidderAvatarUrl: string;
   bid: string;
   currency: GameCurrency;
   createdAt: Date;
@@ -15,4 +13,26 @@ export interface UserStoreItemBidView {
   storeItemPrice: string;
   storeItemCurrency: GameCurrency;
   status: StoreItemBidStatus;
+}
+
+// Kullanıcıya yapılan bidlerin listesini görüntülemek için kullanılır.
+export interface StoreIncomingBidView extends StoreUserBidView, Bidder {}
+
+interface Bidder {
+  bidderId: string;
+  bidderUsername: string;
+  bidderAvatarUrl: string;
+}
+
+export interface UserStoreItemView {
+  id: string;
+  sellerId: string;
+  name: string;
+  description: string;
+  imageUrl: string;
+  price: string;
+  currency: GameCurrency;
+  status: StoreItemStatus;
+  createdAt: Date;
+  soldAt?: Date;
 }

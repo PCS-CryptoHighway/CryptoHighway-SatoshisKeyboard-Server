@@ -47,8 +47,8 @@ model User {
   purchases            Purchase[]
   bids                 StoreItemBid[]
 
-  storeItemSales StoreSales[] @relation("StoreItemSales")
-  storeItemPurchases StoreSales[] @relation("StoreItemPurchases")
+  storeItemSales StoreSale[] @relation("StoreItemSales")
+  storeItemPurchases StoreSale[] @relation("StoreItemPurchases")
 }
 
 model Wallet {
@@ -343,7 +343,7 @@ model StoreItem {
   seller   User     @relation(fields: [sellerId], references: [id], onDelete: Restrict)
   item     Item     @relation(fields: [itemId], references: [id], onDelete: Restrict)
   bids StoreItemBid[]
-  sales StoreSales[]
+  sales StoreSale[]
 
   @@index([createdAt, id], map: "idx_storeitem_createdAt_id")
   @@index([soldAt, id], map: "idx_storeitem_soldAt_id")
@@ -360,7 +360,7 @@ model StoreItemBid {
   currency GameCurrency
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  status StoreItemBidStatus @default(PENDING)
+  status StoreItemBidStatus @default(PLACED)
 
   storeItem StoreItem @relation(fields: [storeItemId], references: [id], onDelete: Cascade)
   bidder User @relation(fields: [bidderId], references: [id], onDelete: Cascade)
@@ -392,7 +392,7 @@ enum PreRegistrationRequestStatus {
   EXPIRED
 }
 
-model StoreSales {
+model StoreSale {
   id String @id @default(uuid())
   sellerId String?
   buyerId String?

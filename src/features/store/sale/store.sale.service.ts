@@ -21,7 +21,7 @@ export const createStoreSale = async (cmd: unknown) => {
   try {
     const data = createStoreSaleCommandSchema.parse(cmd);
     logger.debug('storeSale.create.start', data);
-    const result = await prisma.storeSales.create({
+    const result = await prisma.storeSale.create({
       data: {
         sellerId: data.sellerId,
         buyerId: data.buyerId,
@@ -57,7 +57,7 @@ export const createStoreSale = async (cmd: unknown) => {
 };
 
 async function listWithCursorKeyset(args: {
-  where: Prisma.StoreSalesWhereInput;
+  where: Prisma.StoreSaleWhereInput;
   orderByRaw: { [key: string]: 'asc' | 'desc' }[];
   cursor?: string;
   limit: number;
@@ -79,18 +79,32 @@ async function listWithCursorKeyset(args: {
   // 4) Prisma orderBy (dot-path)
   const orderBy = orderSpec.map(o => ({ [o.key]: o.dir })) as any;
 
-  const rows = await prisma.storeSales.findMany({
+  const rows = await prisma.storeSale.findMany({
     where: { AND: [args.where, keysetWhere] },
     orderBy,
     take: args.limit,
+    include: {
+      storeItem: true,
+    },
   });
 
   // 5) Next cursor (satırdan alanları topla → encode)
   const last = rows[rows.length - 1];
   const nextCursor = last ? encodeCursor(pickCursorFromRow(last, orderSpec)) : undefined;
-
+  const data: StoreSaleView[] = rows.map(row => ({
+    id: row.id,
+    sellerId: row.sellerId!,
+    buyerId: row.buyerId!,
+    storeItemId: row.storeItemId,
+    storeItemName: row.storeItem.name,
+    storeItemDescription: row.storeItem.description,
+    storeItemImageUrl: row.storeItem.imageUrl,
+    storeItemPrice: row.storeItem.price.toString(),
+    storeItemCurrency: row.storeItem.currency,
+    createdAt: row.createdAt,
+  }));
   return {
-    data: rows,
+    data,
     cursor: nextCursor,
     limit: args.limit,
   };
