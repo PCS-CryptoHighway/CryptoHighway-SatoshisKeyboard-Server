@@ -1,0 +1,76 @@
+[
+  {
+    "id": "get-store-item-1",
+    "userItemId": "get-user-item-1",
+    "sellerId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "currency": "USD",
+    "price": "100",
+    "itemId": "item-1",
+    "name": "Item 1",
+    "description": "Item 1 description",
+    "imageUrl": "https://placehold.co/200x200?text=Item+1"
+  },
+  {
+    "id": "get-store-item-2",
+    "userItemId": "get-user-item-2",
+    "sellerId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "currency": "USD",
+    "price": "200",
+    "itemId": "item-2",
+    "name": "Item 2",
+    "description": "Item 2 description",
+    "imageUrl": "https://placehold.co/200x200?text=Item+2"
+  },
+  {
+    "id": "sold-store-item-1",
+    "userItemId": "sold-user-item-1",
+    "sellerId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "currency": "USD",
+    "price": "300",
+    "itemId": "item-3",
+    "name": "Item 3",
+    "description": "Item 3 description",
+    "imageUrl": "https://placehold.co/200x200?text=Item+3",
+    "status": "SOLD",
+    "soldAt": "2025-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "sold-store-item-2",
+    "userItemId": "sold-user-item-2",
+    "sellerId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "currency": "USD",
+    "price": "300",
+    "itemId": "item-4",
+    "name": "Item 4",
+    "description": "Item 4 description",
+    "imageUrl": "https://placehold.co/200x200?text=Item+4",
+    "status": "SOLD",
+    "soldAt": "2025-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "cancelled-store-item-1",
+    "userItemId": "cancelled-user-item-1",
+    "sellerId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "currency": "USD",
+    "price": "400",
+    "itemId": "item-5",
+    "name": "Item 5",
+    "description": "Item 5 description",
+    "imageUrl": "https://placehold.co/200x200?text=Item+5",
+    "status": "CANCELLED",
+    "soldAt": "2025-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "cancelled-store-item-2",
+    "userItemId": "cancelled-user-item-2",
+    "sellerId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "currency": "USD",
+    "price": "400",
+    "itemId": "item-6",
+    "name": "Item 6",
+    "description": "Item 6 description",
+    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "status": "CANCELLED",
+    "soldAt": "2025-01-01T00:00:00.000Z"
+  }
+]

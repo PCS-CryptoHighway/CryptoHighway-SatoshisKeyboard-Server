@@ -4,7 +4,7 @@ import * as path from 'path';
 
 const prisma = new PrismaClient();
 
-export async function storeItemSeed() {
+export async function storeSeed() {
   const categories = JSON.parse(
     fs.readFileSync(path.resolve(__dirname, 'category.seed.json'), 'utf-8'),
   );

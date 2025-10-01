@@ -1,0 +1,14 @@
+[
+  {
+    "id": "user-store-sale-1",
+    "sellerId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "buyerId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "storeItemId": "sold-store-item-1"
+  },
+  {
+    "id": "user-store-sale-2",
+    "sellerId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "buyerId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "storeItemId": "sold-store-item-2"
+  }
+]

@@ -2,7 +2,7 @@ import app from '../../src/app';
 import { signInTestUser } from '../../src/utils/firebaseRestApi';
 import { seed } from '../seed/seed.start';
 import { resetDatabase } from '../utils/resetDatabase';
-import { storeItemSeed } from './seed/store.item.start';
+import { storeSeed } from './seed/store.start';
 import request from 'supertest';
 
 type User = {
@@ -30,7 +30,7 @@ const createStoreItem = async (user: User, body: CreateStoreItem) => {
 beforeAll(async () => {
   await resetDatabase();
   await seed();
-  await storeItemSeed();
+  await storeSeed();
 
   user = await signInTestUser('user@cryptohighway.com', 'Test1234!');
   anotheruser = await signInTestUser('anotheruser@cryptohighway.com', 'Test1234!');

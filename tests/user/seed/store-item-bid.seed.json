@@ -1,0 +1,58 @@
+[
+  {
+    "id": "store-item-bid-1",
+    "storeItemId": "get-store-item-1",
+    "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "bid": "100",
+    "currency": "USD",
+    "status": "PLACED"
+  },
+  {
+    "id": "store-item-bid-2",
+    "storeItemId": "get-store-item-2",
+    "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "bid": "200",
+    "currency": "USD",
+    "status": "PLACED"
+  },
+  {
+    "id": "store-item-bid-3",
+    "storeItemId": "sold-store-item-1",
+    "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "bid": "300",
+    "currency": "USD",
+    "status": "ACCEPTED"
+  },
+  {
+    "id": "store-item-bid-4",
+    "storeItemId": "sold-store-item-2",
+    "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "bid": "400",
+    "currency": "USD",
+    "status": "ACCEPTED"
+  },
+  {
+    "id": "store-item-bid-5",
+    "storeItemId": "cancelled-store-item-1",
+    "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "bid": "500",
+    "currency": "USD",
+    "status": "REJECTED"
+  },
+  {
+    "id": "store-item-bid-6",
+    "storeItemId": "cancelled-store-item-2",
+    "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "bid": "600",
+    "currency": "USD",
+    "status": "REJECTED"
+  },
+  {
+    "id": "store-item-bid-7",
+    "storeItemId": "get-store-item-1",
+    "bidderId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "bid": "700",
+    "currency": "USD",
+    "status": "PLACED"
+  }
+]

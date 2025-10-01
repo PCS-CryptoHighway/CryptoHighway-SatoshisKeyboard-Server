@@ -20,6 +20,15 @@ export async function userSeed() {
   const userRoles = JSON.parse(
     fs.readFileSync(path.resolve(__dirname, 'user-role.seed.json'), 'utf-8'),
   );
+  const storeItems = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'store-item.seed.json'), 'utf-8'),
+  );
+  const storeItemBids = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'store-item-bid.seed.json'), 'utf-8'),
+  );
+  const storeSales = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'user-store-sale.seed.json'), 'utf-8'),
+  );
 
   for (const category of categories) {
     await prisma.category.upsert({
@@ -116,6 +125,36 @@ export async function userSeed() {
       update: {},
       create: {
         ...wallet,
+      },
+    });
+  }
+
+  for (const storeItem of storeItems) {
+    await prisma.storeItem.upsert({
+      where: { id: storeItem.id },
+      update: {},
+      create: {
+        ...storeItem,
+      },
+    });
+  }
+
+  for (const storeItemBid of storeItemBids) {
+    await prisma.storeItemBid.upsert({
+      where: { id: storeItemBid.id },
+      update: {},
+      create: {
+        ...storeItemBid,
+      },
+    });
+  }
+
+  for (const storeSale of storeSales) {
+    await prisma.storeSale.upsert({
+      where: { id: storeSale.id },
+      update: {},
+      create: {
+        ...storeSale,
       },
     });
   }

@@ -46,6 +46,9 @@ model User {
   receivedTrades       ExchangeTrade[]    @relation("TradeToUser") // varlık
   purchases            Purchase[]
   bids                 StoreItemBid[]
+
+  storeItemSales StoreSale[] @relation("StoreItemSales")
+  storeItemPurchases StoreSale[] @relation("StoreItemPurchases")
 }
 
 model Wallet {
@@ -340,6 +343,7 @@ model StoreItem {
   seller   User     @relation(fields: [sellerId], references: [id], onDelete: Restrict)
   item     Item     @relation(fields: [itemId], references: [id], onDelete: Restrict)
   bids StoreItemBid[]
+  sales StoreSale[]
 
   @@index([createdAt, id], map: "idx_storeitem_createdAt_id")
   @@index([soldAt, id], map: "idx_storeitem_soldAt_id")
@@ -356,7 +360,7 @@ model StoreItemBid {
   currency GameCurrency
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  status StoreItemBidStatus @default(PENDING)
+  status StoreItemBidStatus @default(PLACED)
 
   storeItem StoreItem @relation(fields: [storeItemId], references: [id], onDelete: Cascade)
   bidder User @relation(fields: [bidderId], references: [id], onDelete: Cascade)
@@ -386,6 +390,23 @@ enum PreRegistrationRequestStatus {
   PENDING
   COMPLETED
   EXPIRED
+}
+
+model StoreSale {
+  id String @id @default(uuid())
+  sellerId String?
+  buyerId String?
+  storeItemId String
+  createdAt DateTime @default(now())
+
+  seller User? @relation(fields: [sellerId], references: [id], onDelete: SetNull, name: "StoreItemSales")
+  buyer User? @relation(fields: [buyerId], references: [id], onDelete: SetNull, name: "StoreItemPurchases")
+  storeItem StoreItem @relation(fields: [storeItemId], references: [id], onDelete: Cascade)
+
+  @@unique([sellerId, buyerId, storeItemId])
+  @@index([sellerId, createdAt])
+  @@index([buyerId, createdAt])
+  @@index([createdAt, id], map: "idx_storesales_createdAt_id")
 }
 
 enum StoreItemBidStatus {

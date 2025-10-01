@@ -1,9 +1,8 @@
+// core/events/bus.ts
 import { EventEmitter } from 'events';
 
-/**
- * Basit bir uygulama içi olay otobüsü.
- * Mikro modüller arası loosely-coupled iletişimi sağlar.
- */
-const eventBus = new EventEmitter();
+const bus: EventEmitter = (globalThis as any).__app_bus ?? new EventEmitter();
+bus.setMaxListeners(50);
+(globalThis as any).__app_bus = bus;
 
-export default eventBus;
+export default bus;
