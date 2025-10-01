@@ -34,7 +34,7 @@ describe('Auth Flow Test', () => {
     expect(code).toHaveLength(4);
   });
 
-  it.only('should checkEmail and return exists with email', async () => {
+  it('should checkEmail and return exists with email', async () => {
     const existsEmail = 'yusufsonmez951@gmail.com';
     const notExistsEmail = 'deneme@gmail.com';
 

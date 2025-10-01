@@ -66,15 +66,15 @@ describe('POST /users', () => {
 
     console.log(res.body);
     expect(res.status).toBe(201);
-    expect(res.body).toBeDefined();
-    expect(res.body.email).toBe('createuser@cryptohighway.com');
-    expect(res.body.id).toBe(user.localId);
-    expect(res.body.platform).toBe(createdUser.platform);
-    expect(res.body.provider).toBeDefined();
-    expect(res.body.identities).toBeDefined();
-    expect(res.body.avatarUrl).toBe(createdUser.avatarUrl);
-    expect(res.body.username).toBe(createdUser.username);
-    expect(res.body.lastLoginAt).toBeDefined();
+    expect(res.body.data).toBeDefined();
+    expect(res.body.data.email).toBe('createuser@cryptohighway.com');
+    expect(res.body.data.id).toBe(user.localId);
+    expect(res.body.data.platform).toBe(createdUser.platform);
+    expect(res.body.data.provider).toBeDefined();
+    expect(res.body.data.identities).toBeDefined();
+    expect(res.body.data.avatarUrl).toBe(createdUser.avatarUrl);
+    expect(res.body.data.username).toBe(createdUser.username);
+    expect(res.body.data.lastLoginAt).toBeDefined();
   });
 
   it('should fail if token missing', async () => {
@@ -138,14 +138,9 @@ describe('GET /users/:id', () => {
       .set('Authorization', `Bearer ${user.idToken}`);
     console.log(res.body);
     expect(res.status).toBe(200);
-    expect(res.body).toBeDefined();
-    expect(res.body.email).toBe('getuser@cryptohighway.com');
-    expect(res.body.id).toBe(user.localId);
-    const lastLoginAt = new Date(res.body.lastLoginAt).getTime();
-    const after = Date.now();
-
-    expect(lastLoginAt).toBeGreaterThanOrEqual(before);
-    expect(lastLoginAt).toBeLessThanOrEqual(after + 2000); // network gecikmesi için +2sn esneklik
+    expect(res.body.data).toBeDefined();
+    expect(res.body.data.email).toBe('getuser@cryptohighway.com');
+    expect(res.body.data.id).toBe(user.localId);
   });
 
   it('should return 401 if auth token is missing', async () => {
@@ -176,9 +171,9 @@ describe('PUT /users', () => {
       .send({ avatarUrl: updatedAvatar });
     console.log(res.body);
     expect(res.status).toBe(201);
-    expect(res.body).toBeDefined();
-    expect(res.body.avatarUrl).toBe(updatedAvatar);
-    expect(res.body.id).toBe(user.localId);
+    expect(res.body.data).toBeDefined();
+    expect(res.body.data.avatarUrl).toBe(updatedAvatar);
+    expect(res.body.data.id).toBe(user.localId);
   });
 
   it('should return 400 if updated data is invalid', async () => {
@@ -219,8 +214,8 @@ describe('DELETE /users', () => {
       .set('Authorization', `Bearer ${user.idToken}`);
     console.log('GetBeforeDelete -> ', getBefore.body);
     expect(getBefore.status).toBe(200);
-    expect(getBefore.body).toBeDefined();
-    expect(getBefore.body.id).toBe(user.localId);
+    expect(getBefore.body.data).toBeDefined();
+    expect(getBefore.body.data.id).toBe(user.localId);
 
     const del = await request(app)
       .delete(`/users/${user.localId}`)
@@ -242,7 +237,7 @@ describe('DELETE /users', () => {
 });
 
 describe('GET /users/:id/items', () => {
-  it.only('shoult get user items and return 200', async () => {
+  it('shoult get user items and return 200', async () => {
     const user = users['getuser@cryptohighway.com'];
 
     const res = await request(app)

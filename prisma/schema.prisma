@@ -414,6 +414,7 @@ enum StoreItemBidStatus {
   PENDING
   ACCEPTED
   REJECTED
+  SOLDOUT
 }
 
 enum StoreItemStatus {

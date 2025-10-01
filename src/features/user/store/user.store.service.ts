@@ -24,7 +24,7 @@ export const listUserStoreBids = async (userId: string, req: ListItemRequest) =>
   try {
     ensurePermission('bid/OWN_READ', { allowRoles: ['USER'], ownerId: userId });
     const { query, sort, cursor, limit } = req.query;
-    console.log('bid.list.start', {
+    logger.debug('bid.list.start', {
       query,
       sort,
       cursor,
@@ -85,7 +85,7 @@ export const listUserStoreItems = async (userId: string, req: ListItemRequest) =
   try {
     ensurePermission('storeItem/OWN_READ', { allowRoles: ['USER'], ownerId: userId });
     const { query, sort, cursor, limit } = req.query;
-    console.log('item.list.start', {
+    logger.debug('item.list.start', {
       query,
       sort,
       cursor,
@@ -141,7 +141,7 @@ export const listUserStoreItemBids = async (userId: string, req: ListItemRequest
   try {
     ensurePermission('storeItemBid/OWN_READ', { allowRoles: ['USER'], ownerId: userId });
     const { query, sort, cursor, limit } = req.query;
-    console.log('item.bid.list.start', {
+    logger.debug('item.bid.list.start', {
       query,
       sort,
       cursor,
@@ -198,7 +198,7 @@ export const listUserStoreSales = async (userId: string, req: ListItemRequest) =
   try {
     ensurePermission('storeItem/OWN_READ', { allowRoles: ['USER'], ownerId: userId });
     const { sort, cursor, limit } = req.query;
-    console.log('sale.list.start', {
+    logger.debug('sale.list.start', {
       sort,
       cursor,
       limit,
@@ -253,7 +253,7 @@ export const listUserStorePurchases = async (userId: string, req: ListItemReques
   try {
     ensurePermission('storeItem/OWN_READ', { allowRoles: ['USER'], ownerId: userId });
     const { sort, cursor, limit } = req.query;
-    console.log('purchase.list.start', {
+    logger.debug('purchase.list.start', {
       sort,
       cursor,
       limit,

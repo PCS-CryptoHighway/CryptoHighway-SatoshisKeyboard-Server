@@ -61,7 +61,6 @@ export async function confirmVerificationHandler(req: Request, res: Response, ne
   try {
     const { email, code, type } = confirmVerificationSchema.parse(req).body;
     const redisCode = await getCache<string>(getVerificationKey(email));
-    console.log(redisCode);
     logger.debug('auth.confirm.verification.start', {
       email,
       type,
