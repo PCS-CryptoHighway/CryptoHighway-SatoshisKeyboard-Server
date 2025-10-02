@@ -17,7 +17,7 @@ export const createSolanaChallengeCommandSchema = z.object({
 export const linkSolanaWalletRequestSchema = z.object({
   body: z.object({
     challengeId: z.string().uuid(),
-    publicKey: z.string().min(1, 'public key is required'),
+    publicKey: z.string().regex(base58Regex, 'public key must be a valid base58 string'),
     signature: z.string().min(32), // base64 string
     provider: z.nativeEnum(SolanaWalletProvider).optional(),
   }),
@@ -26,7 +26,7 @@ export const linkSolanaWalletRequestSchema = z.object({
 export const linkSolanaWalletCommandSchema = z.object({
   userId: z.string().min(1),
   challengeId: z.string().uuid(),
-  publicKey: z.string().min(1, 'public key is required'),
+  publicKey: z.string().regex(base58Regex, 'public key must be a valid base58 string'),
   signature: z.string().min(32),
   provider: z.nativeEnum(SolanaWalletProvider).optional(),
 });

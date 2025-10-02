@@ -35,7 +35,7 @@ export const linkSolanaWalletHandler = async (
       provider,
     };
     const result = await linkSolanaWallet(command);
-    res.status(200).json(result);
+    res.status(200).json({ data: result });
   } catch (error) {
     next(error);
   }
