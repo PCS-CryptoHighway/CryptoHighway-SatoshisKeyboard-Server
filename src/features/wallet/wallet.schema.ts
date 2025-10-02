@@ -1,31 +1,35 @@
 import { z } from 'zod';
-import { idParamSchema } from '../../core/types/schema';
-import { GameCurrency, Prisma } from '@prisma/client';
+import { GameCurrency, Prisma, SolanaWalletProvider } from '@prisma/client';
 
-/** Cüzdan güncelleme isteği/komutu şemaları. */
-export const updateWalletRequestSchema = z.object({
-  body: z
-    .object({
-      solanaWalletAddress: z
-        .string()
-        .min(1, 'Solana wallet address is required.')
-        .regex(/^([1-9A-HJ-NP-Za-km-z]{32,44})$/, 'Invalid Solana address.')
-        .optional(),
-    })
-    .strict(),
-  params: idParamSchema.shape.params,
+const base58Regex = /^[1-9A-HJ-NP-Za-km-z]+$/;
+
+export const createSolanaChallengeRequestSchema = z.object({
+  body: z.object({
+    publicKey: z.string().min(1, 'public key is required'),
+  }),
 });
 
-export const updateWalletCommandSchema = z.object({
-  id: z.string().min(1, 'ID is required.'),
-  solanaWalletAddress: z
-    .string()
-    .regex(/^([1-9A-HJ-NP-Za-km-z]{32,44})$/, 'Invalid Solana address.')
-    .optional(),
+export const createSolanaChallengeCommandSchema = z.object({
+  userId: z.string().min(1, 'user id is required'),
+  publicKey: z.string().min(1, 'public key is required'),
 });
 
-export const deleteWalletRequestSchema = idParamSchema;
-export const getWalletRequestSchema = idParamSchema;
+export const linkSolanaWalletRequestSchema = z.object({
+  body: z.object({
+    challengeId: z.string().uuid(),
+    publicKey: z.string().min(1, 'public key is required'),
+    signature: z.string().min(32), // base64 string
+    provider: z.nativeEnum(SolanaWalletProvider).optional(),
+  }),
+});
+
+export const linkSolanaWalletCommandSchema = z.object({
+  userId: z.string().min(1),
+  challengeId: z.string().uuid(),
+  publicKey: z.string().min(1, 'public key is required'),
+  signature: z.string().min(32),
+  provider: z.nativeEnum(SolanaWalletProvider).optional(),
+});
 
 const decimalOrNumber = z
   .union([

@@ -12,6 +12,7 @@ import { ChangeOfferStatusCommand, CreateOfferCommand, OfferEntity } from './off
 import { ListResult, PageResult } from '../../core/rest/result';
 import { creditIngameBalance, debitIngameBalance, isCoin, isIngame } from './offer.utils';
 import { ensurePermission } from '../../core/services/permission.service';
+import crypto from 'crypto';
 
 /** Teklif oluşturma use-case'i. İş kuralları ve fonlama mantığı içerir. */
 export const createOffer = async (data: CreateOfferCommand) => {
@@ -47,7 +48,7 @@ export const createOffer = async (data: CreateOfferCommand) => {
         escrowRef = crypto.randomUUID();
 
         const w = await tx.wallet.findUnique({ where: { userId: entity.makerId } });
-        if (!w?.solanaWalletAddress) {
+        if (!w?.solanaPublicKey) {
           throw new HttpError(422, 'Maker wallet missing solanaWalletAddress for coin funding');
         }
 
