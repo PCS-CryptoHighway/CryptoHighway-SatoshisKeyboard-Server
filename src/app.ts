@@ -19,6 +19,7 @@ import storeRouter from './features/store/item/store.item.route';
 import { setupSwagger } from './core/config/swagger';
 import preRegistrationRouter from './features/pre-registration/pre-registration.route';
 import { initEventConsumers } from './core/config/eventBus';
+import walletRouter from './features/wallet/wallet.route';
 
 const app = express();
 initEventConsumers();
@@ -35,6 +36,7 @@ app.use('/pre-registrations', preRegistrationRouter);
 
 app.use(authenticator);
 app.use('/users', userRouter);
+app.use('/wallets', walletRouter);
 app.use('/roles', roleRouter);
 app.use('/permissions', permissionRouter);
 app.use('/categories', categoryRouter);

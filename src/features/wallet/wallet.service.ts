@@ -1,22 +1,25 @@
 import logger from '../../core/config/logger';
-import { validate } from '../../utils/validate';
 import {
   moneyCommandSchema,
-  updateWalletCommandSchema,
   transferOneToOneCommandSchema,
+  createSolanaChallengeCommandSchema,
+  linkSolanaWalletCommandSchema,
 } from './wallet.schema';
-import { MoneyCommand, UpdateWalletCommand } from './wallet.types';
+import { MoneyCommand } from './wallet.types';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
-import { isValidSolanaAddress } from '../../utils/isValidSolanaAddress';
 import { Wallet } from '@prisma/client';
 import prisma, { Tx, TxOnly } from '../../core/config/db';
 import { ensurePermission } from '../../core/services/permission.service';
-import { fieldFor } from './wallet.utils';
+import { buildChallengeMessage, fieldFor } from './wallet.utils';
 import { WalletOperationCtx } from './wallet.rule';
 import { rulesService } from '../../core/services/rules.service';
 import { TransferOneToOneCommand } from './wallet.types';
 import './wallet.rule';
+import crypto from 'crypto';
+import { nowPlusMinutes } from '../../utils/time';
+import bs58 from 'bs58';
+import nacl from 'tweetnacl';
 
 /** Cüzdan oluşturma use-case'i. */
 export const createWallet = async (userId: string, db: Tx = prisma) => {
@@ -42,28 +45,6 @@ export const createWallet = async (userId: string, db: Tx = prisma) => {
     return result;
   } catch (error) {
     logger.error('wallet.create.failed', { error, userId });
-    if (error instanceof HttpError) throw error;
-    throw prismaProblems(error, 'Wallet');
-  }
-};
-
-export const updateWallet = async (data: UpdateWalletCommand) => {
-  try {
-    logger.debug('wallet.update.start', { id: data.id });
-    validate(updateWalletCommandSchema, data);
-    if (data.solanaWalletAddress && !isValidSolanaAddress(data.solanaWalletAddress))
-      throw new HttpError(404, 'Solana address is not valid');
-    const { id, ...updateData } = data;
-    const result = await prisma.wallet.update({
-      where: { id },
-      data: {
-        ...updateData,
-      },
-    });
-    logger.info('wallet.update.success', { walletId: result.id });
-    return result;
-  } catch (error) {
-    logger.error('wallet.update.failed', { error, id: data?.id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Wallet');
   }
@@ -231,4 +212,136 @@ async function lockWalletByUserId(db: TxOnly, userId: string): Promise<Wallet> {
   const wallet = await db.wallet.findUnique({ where: { userId } });
   if (!wallet) throw new HttpError(404, `Wallet for user: ${userId} is not found`);
   return wallet;
+}
+
+const CHALLENGE_TTL_MIN = 5;
+
+export const createSolanaChallenge = async (cmd: unknown) => {
+  try {
+    const { userId, publicKey } = createSolanaChallengeCommandSchema.parse(cmd);
+    const appName = 'CryptoHighway';
+    const issuedAt = new Date();
+    const expiresAt = nowPlusMinutes(CHALLENGE_TTL_MIN);
+    const nonce = crypto.randomBytes(12).toString('hex');
+    const message = buildChallengeMessage({
+      appName,
+      userId,
+      publicKey,
+      nonce,
+      issuedAt,
+      expiresAt,
+    });
+    const created = await prisma.$transaction(async tx => {
+      await tx.walletLinkChallenge.updateMany({
+        where: {
+          userId,
+          publicKey,
+          usedAt: null,
+          expiresAt: {
+            gt: issuedAt,
+          },
+        },
+        data: {
+          usedAt: issuedAt,
+        },
+      });
+      return tx.walletLinkChallenge.create({
+        data: {
+          userId,
+          publicKey,
+          message,
+          nonce,
+          expiresAt,
+        },
+        select: {
+          id: true,
+          expiresAt: true,
+          message: true,
+        },
+      });
+    });
+
+    return {
+      challengeId: created.id,
+      expiresAt: created.expiresAt.toISOString(),
+      message: created.message,
+    };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Wallet');
+  }
+};
+
+export async function linkSolanaWallet(cmd: unknown) {
+  const { userId, challengeId, publicKey, signature, provider } =
+    linkSolanaWalletCommandSchema.parse(cmd);
+
+  const challenge = await prisma.walletLinkChallenge.findFirst({
+    where: {
+      id: challengeId,
+      userId,
+      usedAt: null,
+      expiresAt: { gt: new Date() },
+    },
+    select: {
+      id: true,
+      userId: true,
+      publicKey: true,
+      message: true,
+      expiresAt: true,
+    },
+  });
+
+  if (!challenge) {
+    throw new HttpError(410, 'challenge_expired_or_not_found'); // 410 Gone
+  }
+
+  if (challenge.publicKey !== publicKey) {
+    throw new HttpError(400, 'public_key_mismatch');
+  }
+
+  const msgBytes = new TextEncoder().encode(challenge.message);
+  const sigBytes = Buffer.from(signature, 'base64'); // client base64 gönderdi
+  const pubBytes = bs58.decode(publicKey);
+
+  const ok = nacl.sign.detached.verify(msgBytes, sigBytes, pubBytes);
+  if (!ok) {
+    throw new HttpError(400, 'invalid_signature');
+  }
+
+  const now = new Date();
+  const result = await prisma.$transaction(async tx => {
+    const wallet = await tx.wallet.update({
+      where: { userId },
+      data: {
+        solanaPublicKey: publicKey,
+        solanaProvider: provider ?? undefined,
+        solanaLinkStatus: 'VERIFIED',
+        solanaLinkedAt: now,
+      },
+      select: {
+        solanaPublicKey: true,
+        solanaProvider: true,
+        solanaLinkStatus: true,
+        solanaLinkedAt: true,
+      },
+    });
+
+    await tx.walletLinkChallenge.update({
+      where: { id: challenge.id },
+      data: { usedAt: now, wallet: { connect: { userId } } },
+    });
+
+    return wallet;
+  });
+
+  return {
+    linked: true,
+    wallet: {
+      solanaPublicKey: result.solanaPublicKey!,
+      solanaProvider: result.solanaProvider ?? null,
+      solanaLinkStatus: result.solanaLinkStatus as any,
+      solanaLinkedAt: result.solanaLinkedAt ? result.solanaLinkedAt.toISOString() : null,
+    },
+  };
 }

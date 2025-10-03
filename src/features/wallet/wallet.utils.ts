@@ -6,3 +6,22 @@ export function fieldFor(currency: GameCurrency) {
   if (currency === 'PCS') return 'pcsBalance' as const;
   throw new HttpError(400, `Unsupported currency: ${currency}`);
 }
+
+export function buildChallengeMessage(args: {
+  appName: string;
+  userId: string;
+  publicKey: string;
+  nonce: string;
+  issuedAt: Date;
+  expiresAt: Date;
+}) {
+  const { appName, userId, publicKey, nonce, issuedAt, expiresAt } = args;
+  return [
+    `${appName} Wallet Link`,
+    `User: ${userId}`,
+    `Wallet: ${publicKey}`,
+    `Nonce: ${nonce}`,
+    `IssuedAt: ${issuedAt.toISOString()}`,
+    `ExpiresAt: ${expiresAt.toISOString()}`,
+  ].join('\n');
+}

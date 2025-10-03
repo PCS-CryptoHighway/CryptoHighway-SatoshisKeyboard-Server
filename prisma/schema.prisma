@@ -46,6 +46,7 @@ model User {
   receivedTrades       ExchangeTrade[]    @relation("TradeToUser") // varlık
   purchases            Purchase[]
   bids                 StoreItemBid[]
+  walletChallenges     WalletLinkChallenge[]
 
   storeItemSales StoreSale[] @relation("StoreItemSales")
   storeItemPurchases StoreSale[] @relation("StoreItemPurchases")
@@ -57,9 +58,35 @@ model Wallet {
   user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   usdBalance          Decimal  @default(0) @db.Decimal(20, 0)
   pcsBalance          Decimal  @default(0) @db.Decimal(20, 0)
-  solanaWalletAddress String?  @unique
+
+  solanaPublicKey     String?  @unique @db.VarChar(64)
+  solanaProvider      SolanaWalletProvider?
+  solanaLinkStatus    SolanaLinkStatus @default(NONE)
+  solanaLinkedAt      DateTime?
+  solanaRevokedAt     DateTime?
+  solanaRevokeReason  String?  @db.VarChar(160)
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
+
+  walletLinkChallenges WalletLinkChallenge[]
+}
+
+model WalletLinkChallenge {
+  id String @id @default(uuid())
+  userId String
+  publicKey String @db.VarChar(64)
+  message String @db.Text
+  nonce String @db.VarChar(64)
+  expiresAt DateTime
+  usedAt DateTime?
+  createdAt DateTime @default(now())
+
+  walletId String?
+  wallet Wallet? @relation(fields: [walletId], references: [id], onDelete: SetNull)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade) 
+  @@index([userId, publicKey])
+  @@index([expiresAt])
 }
 
 model Role {
@@ -480,4 +507,18 @@ enum TradeStatus {
   COMPLETED
   FAILED
   CANCELLED
+}
+
+enum SolanaLinkStatus {
+  NONE
+  PENDING
+  VERIFIED
+  REVOKED
+}
+
+enum SolanaWalletProvider {
+  PHANTOM
+  SOLFLARE
+  SLOPE
+  OTHER
 }
