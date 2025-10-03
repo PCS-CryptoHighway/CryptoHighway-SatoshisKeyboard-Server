@@ -5,7 +5,10 @@ import { HttpError } from '../../core/types/error';
 import { PreRegistrationRequestStatus } from '@prisma/client';
 import { prismaProblems } from '../../utils/problems';
 import logger from '../../core/config/logger';
-import { sendPreRegistrationEmail } from './pre-registration.mailer';
+import {
+  sendPreRegistrationEmail,
+  sendPreRegistrationSuccessEmail,
+} from './pre-registration.mailer';
 import { ListItemRequest } from '../../core/types/schema';
 import { ensurePermission } from '../../core/services/permission.service';
 import { buildWhere } from '../../utils/filter-parser';
@@ -82,7 +85,7 @@ export const preRegistrationVerify = async (email: string, token: string) => {
         update: {},
       });
     });
-
+    await sendPreRegistrationSuccessEmail(req.email);
     logger.info('preRegistrationVerify.success', { email: req.email });
   } catch (error) {
     logger.error('preRegistrationVerify.failed', { err: error, email });

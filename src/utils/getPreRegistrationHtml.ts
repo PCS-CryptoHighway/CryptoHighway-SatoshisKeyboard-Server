@@ -1,90 +1,122 @@
-// src/features/pre-registration/pre-registration.mail.ts
 import { escape } from 'html-escaper';
 
 type GetPreRegistrationHtmlParams = {
   email: string;
   verifyUrl: string; // tam link (GET /verify?email=&token=)
   brandName?: string; // opsiyonel
-  supportEmail?: string; // opsiyonel
+  supportEmail?: string; // opsiyonel (bu şablonda kullanılmıyor ama interface'i koruyoruz)
 };
 
 export function getPreRegistrationHtml(params: GetPreRegistrationHtmlParams) {
   const brand = params.brandName ?? 'CryptoHighway';
-  const support = params.supportEmail ?? 'support@cryptohighway.app';
   const safeEmail = escape(params.email);
   const safeUrl = escape(params.verifyUrl);
 
-  const subject = `${brand} — Confirm your pre-registration`;
+  // Konu başlığı TR
+  const subject = `Ön kaydını onayla | ${brand}`;
 
+  // Plain-text fallback
   const text = [
-    `Hi,`,
+    `Merhaba,`,
     ``,
-    `Please confirm your pre-registration for ${brand}.`,
-    `Click the link below or paste it into your browser:`,
-    `${params.verifyUrl}`,
+    `${brand} için ön kaydını aşağıdaki bağlantı ile onayla:`,
+    params.verifyUrl,
     ``,
-    `If you didn’t request this, you can safely ignore this email.`,
+    `Buton çalışmazsa linki tarayıcına kopyalayıp yapıştır.`,
     ``,
-    `— ${brand} Team`,
+    `— ${brand} Ekibi`,
   ].join('\n');
 
+  // Yeni HTML şablonu (yalnızca tasarım değişti; link & email aynen korunur)
   const html = `<!doctype html>
-<html lang="en">
+<html>
   <head>
-    <meta charset="utf-8" />
-    <meta name="x-apple-disable-message-reformatting" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>${escape(subject)}</title>
-    <style>
-      /* Basit, inline dostu stiller */
-      body { margin:0; padding:0; background:#f6f8fa; }
-      .wrap { width:100%; background:#f6f8fa; padding:24px 0; }
-      .card {
-        max-width:600px; margin:0 auto; background:#ffffff;
-        border-radius:12px; padding:28px; font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
-        color:#0f172a; line-height:1.6; border:1px solid #e5e7eb;
-      }
-      h1 { margin:0 0 12px; font-size:20px; }
-      p { margin:0 0 12px; }
-      .btn {
-        display:inline-block; padding:12px 18px; border-radius:10px; text-decoration:none; 
-        background:#111827; color:#ffffff; font-weight:600;
-      }
-      .muted { color:#6b7280; font-size:12px; }
-      .divider { height:1px; background:#e5e7eb; margin:20px 0; }
-      .code {
-        word-break:break-all; background:#f9fafb; border:1px solid #e5e7eb; border-radius:8px;
-        padding:10px; font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:12px;
-      }
-      @media (prefers-color-scheme: dark) {
-        body { background:#0b0f14; }
-        .card { background:#0f172a; color:#e5e7eb; border-color:#1f2937; }
-        .btn { background:#2563eb; }
-        .muted { color:#94a3b8; }
-        .code { background:#0b1220; border-color:#1f2937; }
-      }
-    </style>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Ön kaydını onayla</title>
   </head>
-  <body>
-    <div class="wrap">
-      <div class="card">
-        <h1>Confirm your pre-registration</h1>
-        <p>Hello,</p>
-        <p>Please confirm your pre-registration for <strong>${escape(brand)}</strong> with this email:</p>
-        <p><strong>${safeEmail}</strong></p>
-        <p style="margin-top:16px;margin-bottom:16px;">
-          <a class="btn" href="${safeUrl}" target="_blank" rel="noopener">Confirm pre-registration</a>
-        </p>
-        <p class="muted">If the button doesn’t work, copy and paste this URL into your browser:</p>
-        <div class="code">${safeUrl}</div>
-        <div class="divider"></div>
-        <p class="muted">
-          If you didn’t request this, you can safely ignore this email. Need help?
-          Contact us at <a href="mailto:${escape(support)}">${escape(support)}</a>.
-        </p>
-        <p class="muted">© ${new Date().getFullYear()} ${escape(brand)}. All rights reserved.</p>
-      </div>
-    </div>
+  <body style="margin:0;padding:0;background:#0b0f14;">
+    <!-- Wrapper -->
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#0b0f14;">
+      <tr>
+        <td align="center" style="padding:24px;">
+          <!-- Card -->
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:640px;background:#121821;border-radius:16px;border:1px solid #1f2732;">
+            <tr>
+              <td style="height:6px;background:#32D77E;border-radius:16px 16px 0 0;"></td>
+            </tr>
+            <tr>
+              <td style="padding:28px 24px 8px 24px;font-family:'Syne',Arial,sans-serif;color:#e8edf3;">
+                <h1 style="margin:0 0 10px 0;font-size:24px;line-height:1.3;font-weight:800;letter-spacing:.2px;color:#ffffff;">
+                  Ön kaydını onayla
+                </h1>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="padding:0 24px 6px 24px;font-family:'Syne',Arial,sans-serif;color:#c7d0db;font-size:15px;line-height:1.7;">
+                Merhaba,
+              </td>
+            </tr>
+
+            <tr>
+              <td style="padding:0 24px 18px 24px;font-family:'Syne',Arial,sans-serif;color:#c7d0db;font-size:15px;line-height:1.7;">
+                Lütfen <strong style="color:#ffffff;">${escape(brand)}</strong> için ön kaydını şu e-posta ile onayla:
+                <br>
+                <a href="mailto:${safeEmail}" style="color:#8ab4ff;text-decoration:underline;word-break:break-all;">${safeEmail}</a>
+              </td>
+            </tr>
+
+            <!-- Button -->
+            <tr>
+              <td align="left" style="padding:8px 24px 22px 24px;">
+                <!--[if mso]>
+                <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="${safeUrl}" arcsize="20%" stroke="f" fillcolor="#F3F4F6" style="height:48px;v-text-anchor:middle;width:260px;">
+                  <w:anchorlock/>
+                  <center style="color:#111827;font-family:Arial,sans-serif;font-size:16px;font-weight:700;">
+                    Ön kaydı onayla
+                  </center>
+                </v:roundrect>
+                <![endif]-->
+                <!--[if !mso]><!-- -->
+                <a href="${safeUrl}"
+                   style="display:inline-block;background:#F3F4F6;color:#111827;text-decoration:none;
+                          font-family:'Syne',Arial,sans-serif;font-size:16px;font-weight:800;
+                          padding:14px 18px;border-radius:14px;box-shadow:0 2px 0 rgba(0,0,0,.05);">
+                  Ön kaydı onayla
+                </a>
+                <!--<![endif]-->
+              </td>
+            </tr>
+
+            <!-- Fallback URL box -->
+            <tr>
+              <td style="padding:0 24px 12px 24px;font-family:'Syne',Arial,sans-serif;color:#9fb0c6;font-size:13px;line-height:1.6;">
+                Buton çalışmazsa, bu adresi tarayıcına kopyalayıp yapıştır:
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:0 24px 24px 24px;">
+                <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;
+                            color:#cfe0f1;background:#0e141c;border:1px solid #1f2732;border-radius:12px;
+                            padding:12px;word-break:break-all;overflow-wrap:anywhere;">
+                  ${safeUrl}
+                </div>
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td style="padding:8px 24px 24px 24px;font-family:'Syne',Arial,sans-serif;color:#5b6b7f;font-size:12px;line-height:1.5;">
+                Bu e-posta, birisi bu adresi ${escape(brand)}’de ön kayıt için kullandığı için gönderildi.
+                Sen değilsen, bu mesajı yok sayabilirsin.
+              </td>
+            </tr>
+          </table>
+          <!-- /Card -->
+        </td>
+      </tr>
+    </table>
   </body>
 </html>`;
 

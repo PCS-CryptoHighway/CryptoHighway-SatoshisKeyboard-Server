@@ -1,6 +1,6 @@
 // src/features/pre-registration/pre-registration.mailer.ts
 import transporter from '../../core/config/transporter'; // senin transporter yolu
-import { getPreRegistrationHtml } from '../../utils/getPreRegistrationHtml';
+import { getPreRegistrationSuccessHtml, getPreRegistrationHtml } from './pre-registration.utils';
 
 const VERIFY_BASE_URL = process.env.PREREG_VERIFY_URL!;
 // Örn: "https://api.cryptohighway.app/pre-registrations/verify" (GET endpoint)
@@ -29,4 +29,23 @@ export async function sendPreRegistrationEmail(email: string, token: string) {
   });
 
   return info; // messageId vb. loglayabilirsin
+}
+
+export async function sendPreRegistrationSuccessEmail(email: string) {
+  const { subject, html, text } = getPreRegistrationSuccessHtml({
+    email,
+    siteUrl: process.env.SITE_URL || 'https://cryptohighway.app',
+    brandName: 'CryptoHighway',
+    // unsubscribeUrl: 'https://cryptohighway.app/unsubscribe?...', // varsa
+  });
+
+  const info = transporter.sendMail({
+    to: email,
+    subject,
+    html,
+    text,
+    from: process.env.MAIL_FROM || 'Crypto Highway <no-reply@cryptohighway.app>',
+  });
+
+  return info;
 }
