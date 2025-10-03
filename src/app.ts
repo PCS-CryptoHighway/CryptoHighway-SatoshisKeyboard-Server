@@ -1,5 +1,6 @@
 // src/app.ts
 import express from 'express';
+import cors from 'cors';
 import loggerMiddleware from './core/middlewares/logger';
 import errorMiddleware from './core/middlewares/error';
 import rateLimit from 'express-rate-limit';
@@ -25,6 +26,22 @@ const app = express();
 initEventConsumers();
 app.use(loggerMiddleware);
 app.use(express.json());
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Postman gibi "origin" göndermeyen tool'lara izin verelim (dev/test için)
+      if (!origin) return callback(null, true);
+
+      const allowedOrigins = ['https://cryptohighway.app'];
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      } else {
+        return callback(new Error('Not allowed by CORS'));
+      }
+    },
+    credentials: true, // cookie / auth header destekler
+  }),
+);
 
 setupSwagger(app);
 
