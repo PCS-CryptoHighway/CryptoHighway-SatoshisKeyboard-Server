@@ -1,10 +1,15 @@
 // src/features/pre-registration/pre-registration.controller.ts
 import { NextFunction, Request, Response } from 'express';
-import { preRegistrationRequest, preRegistrationVerify } from './pre-registration.service';
+import {
+  getPreRegistrations,
+  preRegistrationRequest,
+  preRegistrationVerify,
+} from './pre-registration.service';
 import {
   preRegistrationRequestSchema,
   preRegistrationVerifySchema,
 } from './pre-registration.schema';
+import { listItemRequestSchema } from '../../core/types/schema';
 
 export async function preRegistrationRequestHandler(
   req: Request,
@@ -47,5 +52,19 @@ export async function preRegistrationVerifyHandler(
     }
     res.redirect(302, process.env.WEB_HOME_URL!);
     return;
+  }
+}
+
+export async function getPreRegistrationsHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const query = listItemRequestSchema.parse({ query: req.query });
+    const result = await getPreRegistrations(query);
+    res.status(200).send(result);
+  } catch (error) {
+    next(error);
   }
 }

@@ -6,6 +6,13 @@ import { PreRegistrationRequestStatus } from '@prisma/client';
 import { prismaProblems } from '../../utils/problems';
 import logger from '../../core/config/logger';
 import { sendPreRegistrationEmail } from './pre-registration.mailer';
+import { ListItemRequest } from '../../core/types/schema';
+import { ensurePermission } from '../../core/services/permission.service';
+import { buildWhere } from '../../utils/filter-parser';
+import { buildOrderBy } from '../../utils/order-by';
+import { listWithCursorKeyset } from '../../utils/cursor-helper';
+import { PRE_REGISTRATION_SORT_CFG } from './pre-registration.config';
+import { PRE_REGISTRATION_CURSOR_DEFAULTS } from './pre-registration.config';
 
 const TOKEN_TTL_MS = 1000 * 60 * 30; // 30 dk
 
@@ -79,6 +86,39 @@ export const preRegistrationVerify = async (email: string, token: string) => {
     logger.info('preRegistrationVerify.success', { email: req.email });
   } catch (error) {
     logger.error('preRegistrationVerify.failed', { err: error, email });
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'PreRegistrationRequest');
+  }
+};
+
+export const getPreRegistrations = async (req: ListItemRequest) => {
+  try {
+    ensurePermission('preRegistration/QUERY', { allowRoles: ['ADMIN'] });
+    const { search, query, cursor, limit, sort } = req.query;
+    logger.debug('preRegistration.list.start', { search, query, cursor, limit, sort });
+    const where = buildWhere({
+      search,
+      query,
+      searchFields: [],
+    });
+    const orderByRaw = buildOrderBy(
+      sort,
+      PRE_REGISTRATION_SORT_CFG,
+      PRE_REGISTRATION_CURSOR_DEFAULTS,
+    );
+    const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+    const result = await listWithCursorKeyset({
+      prismaFindMany: prisma.preRegistration.findMany,
+      sortCfg: PRE_REGISTRATION_SORT_CFG,
+      cursorDefaults: PRE_REGISTRATION_CURSOR_DEFAULTS,
+      where,
+      orderByRaw,
+      cursor: cursor ? String(cursor) : undefined,
+      limit: take,
+    });
+    logger.info('preRegistration.list.success.cursor', { result });
+    return result;
+  } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'PreRegistrationRequest');
   }
