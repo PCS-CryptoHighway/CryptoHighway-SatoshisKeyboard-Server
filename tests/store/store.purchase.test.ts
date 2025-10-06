@@ -14,6 +14,8 @@ type CreateStoreItem = {
   userItemId: string;
   price: string;
   currency: string;
+  quantity?: number;
+  note?: string;
 };
 
 let user: User;
@@ -21,10 +23,11 @@ let anotheruser: User;
 let adminUser: User;
 
 const createStoreItem = async (user: User, body: CreateStoreItem) => {
+  const { quantity = 1, ...rest } = body;
   return await request(app)
     .post('/store/items')
     .set('Authorization', `Bearer ${user.idToken}`)
-    .send(body);
+    .send({ ...rest, quantity });
 };
 
 beforeAll(async () => {

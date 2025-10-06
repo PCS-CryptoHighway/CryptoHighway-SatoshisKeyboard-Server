@@ -22,6 +22,8 @@ type CreateStoreItem = {
   userItemId: string;
   price: string;
   currency: string;
+  quantity?: number;
+  note?: string;
 };
 
 beforeAll(async () => {
@@ -37,10 +39,11 @@ const createStoreItem = async (
   user: { idToken: string; localId: string },
   body: CreateStoreItem,
 ) => {
+  const { quantity = 1, ...rest } = body;
   return await request(app)
     .post('/store/items')
     .set('Authorization', `Bearer ${user.idToken}`)
-    .send(body);
+    .send({ ...rest, quantity });
 };
 
 describe('POST /store/items/:id/bid', () => {
@@ -85,6 +88,7 @@ describe('POST /store/items/:id/bid', () => {
     const usdBalanceAfter = getWalletResponse.body.data.usdBalance;
     expect(Number(usdBalanceAfter)).toBe(Number(usdBalanceBefore) - 100);
   });
+
   it('should not create a bid if the user has bid', async () => {
     const response = await createStoreItem(anotherUser, {
       userItemId: 'user-bid-item-2',
@@ -103,6 +107,7 @@ describe('POST /store/items/:id/bid', () => {
       .send({ bid: '100' });
     expect(bidResponse2.status).toBe(409);
   });
+
   it('should not create a bid if the user is the seller', async () => {
     const response = await createStoreItem(anotherUser, {
       userItemId: 'user-bid-item-3',
@@ -116,6 +121,7 @@ describe('POST /store/items/:id/bid', () => {
       .send({ bid: '100' });
     expect(bidResponse.status).toBe(409);
   });
+
   it('should not create a bid if the bid is higher than the price', async () => {
     const response = await createStoreItem(anotherUser, {
       userItemId: 'user-bid-item-4',
@@ -129,6 +135,7 @@ describe('POST /store/items/:id/bid', () => {
       .send({ bid: '6000' });
     expect(bidResponse.status).toBe(409);
   });
+
   it('should not create a bid if the item is not active', async () => {
     const bidResponse = await request(app)
       .post(`/store/items/sold-1/bid`)

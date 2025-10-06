@@ -14,6 +14,8 @@ type CreateStoreItem = {
   userItemId: string;
   price: string;
   currency: string;
+  quantity?: number;
+  note?: string;
 };
 
 let user: User;
@@ -21,10 +23,11 @@ let anotheruser: User;
 let adminUser: User;
 
 const createStoreItem = async (user: User, body: CreateStoreItem) => {
+  const { quantity = 1, ...rest } = body;
   return await request(app)
     .post('/store/items')
     .set('Authorization', `Bearer ${user.idToken}`)
-    .send(body);
+    .send({ ...rest, quantity });
 };
 
 beforeAll(async () => {
@@ -43,10 +46,14 @@ describe('POST /store/items', () => {
       userItemId: 'useritem-1',
       price: '5200',
       currency: 'USD',
+      quantity: 5,
+      note: 'test note',
     });
     console.log(res.body);
     expect(res.status).toBe(201);
     expect(res.body).toBeDefined();
+    expect(res.body.data.quantity).toBe(5);
+    expect(res.body.data.note).toBe('test note');
   });
 
   it('shouldn"t create store item and return 409 if item status=ON_SALE', async () => {
@@ -127,6 +134,8 @@ describe('GET /store/items/:id', () => {
       userItemId: 'useritem-3',
       price: '5200',
       currency: 'USD',
+      quantity: 5,
+      note: 'test note',
     });
 
     console.log(res.body);
@@ -141,6 +150,8 @@ describe('GET /store/items/:id', () => {
 
     expect(getRes.status).toBe(200);
     expect(getRes.body.data).toBeDefined();
+    expect(getRes.body.data.quantity).toBe(5);
+    expect(getRes.body.data.note).toBe('test note');
   });
 
   it('shouldn"t get store item and return 404 if store item not found', async () => {

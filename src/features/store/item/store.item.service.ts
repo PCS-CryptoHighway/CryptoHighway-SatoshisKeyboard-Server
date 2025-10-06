@@ -28,10 +28,10 @@ import { reserveFunds, transferOneToOneFunds } from '../../wallet/wallet.service
 import { emitPurchaseCompleted } from './store.item.event';
 import { StoreIncomingBidView } from '../../user/store/user.store.types';
 
-export const createStoreItem = async (command: CreateStoreItemCommand) => {
+export const createStoreItem = async (command: unknown) => {
   try {
-    ensurePermission('storeItem/OWN_CREATE', { allowRoles: ['USER'], ownerId: command.sellerId });
     const data = createStoreItemCommandSchema.parse(command);
+    ensurePermission('storeItem/OWN_CREATE', { allowRoles: ['USER'], ownerId: data.sellerId });
     logger.debug('storeItem.create.start', data);
     const result = await prisma.$transaction(async tx => {
       const userItem = await getUserItemById(tx, data.userItemId);
@@ -51,7 +51,8 @@ export const createStoreItem = async (command: CreateStoreItemCommand) => {
           sellerId: data.sellerId,
           currency: data.currency,
           price: new Prisma.Decimal(data.price),
-
+          quantity: data.quantity,
+          note: data.note,
           itemId: userItem.itemId,
           name: userItem.name,
           description: userItem.description,

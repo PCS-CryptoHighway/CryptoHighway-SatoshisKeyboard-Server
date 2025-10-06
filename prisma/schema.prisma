@@ -360,6 +360,7 @@ model StoreItem {
   sellerId    String
   currency    GameCurrency
   price       Decimal @db.Decimal(20, 2)
+  quantity    Int @default(1)
   createdAt   DateTime        @default(now())
   soldAt      DateTime?
   status      StoreItemStatus @default(ACTIVE)
@@ -367,6 +368,7 @@ model StoreItem {
   name        String
   description String
   imageUrl    String
+  note        String?
 
   userItem UserItem @relation(fields: [userItemId], references: [id], onDelete: Restrict)
   seller   User     @relation(fields: [sellerId], references: [id], onDelete: Restrict)
@@ -387,6 +389,7 @@ model StoreItemBid {
   bidderId String
   bid Decimal @db.Decimal(20, 2)
   currency GameCurrency
+  note String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   status StoreItemBidStatus @default(PLACED)

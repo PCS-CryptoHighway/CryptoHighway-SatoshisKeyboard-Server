@@ -9,6 +9,8 @@ export const createStoreItemRequestSchema = z.object({
     price: z.string().refine(val => !isNaN(Number(val)) && Number(val) > 0, {
       message: 'price must be a positive number',
     }),
+    quantity: z.number().min(1, 'quantity must be a positive number'),
+    note: z.string().optional(),
   }),
 });
 
@@ -19,6 +21,8 @@ export const createStoreItemCommandSchema = z.object({
   price: z.string().refine(val => !isNaN(Number(val)) && Number(val) > 0, {
     message: 'price must be a positive number',
   }),
+  quantity: z.number().min(1, 'quantity must be a positive number'),
+  note: z.string().optional(),
 });
 
 export const deleteStoreItemRequestSchema = idParamSchema;
@@ -32,6 +36,7 @@ export const bidStoreItemRequestSchema = idParamSchema.extend({
     bid: z.string().refine(val => !isNaN(Number(val)) && Number(val) > 0, {
       message: 'bid must be a positive number',
     }),
+    note: z.string().optional(),
   }),
 });
 
@@ -44,4 +49,5 @@ export const bidStoreItemCommandSchema = z.object({
       message: 'bid must be a positive number',
     })
     .transform(val => new Prisma.Decimal(val)),
+  note: z.string().optional(),
 });

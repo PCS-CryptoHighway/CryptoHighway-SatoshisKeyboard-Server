@@ -34,6 +34,8 @@ describe('GET /users/:id/store', () => {
     expect(res.body.cursor).toBeDefined();
     for (const item of items) {
       expect(item.sellerId).toBe(getuser.localId);
+      expect(item.quantity).toBe(1);
+      expect(item.note).toBeDefined();
     }
   });
 
