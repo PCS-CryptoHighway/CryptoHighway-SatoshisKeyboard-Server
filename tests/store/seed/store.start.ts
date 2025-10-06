@@ -16,7 +16,6 @@ export async function storeSeed() {
   const storeItems = JSON.parse(
     fs.readFileSync(path.resolve(__dirname, 'storeitem.seed.json'), 'utf-8'),
   );
-
   const wallets = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'wallet.seed.json'), 'utf-8'));
 
   for (const category of categories) {

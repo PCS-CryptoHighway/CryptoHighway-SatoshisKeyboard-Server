@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Wallet" ADD COLUMN     "pcsReserved" DECIMAL(20,0) NOT NULL DEFAULT 0,
+ADD COLUMN     "usdReserved" DECIMAL(20,0) NOT NULL DEFAULT 0;

@@ -58,6 +58,8 @@ model Wallet {
   user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   usdBalance          Decimal  @default(0) @db.Decimal(20, 0)
   pcsBalance          Decimal  @default(0) @db.Decimal(20, 0)
+  usdReserved         Decimal  @default(0) @db.Decimal(20, 0)
+  pcsReserved         Decimal  @default(0) @db.Decimal(20, 0)
 
   solanaPublicKey     String?  @unique @db.VarChar(64)
   solanaProvider      SolanaWalletProvider?

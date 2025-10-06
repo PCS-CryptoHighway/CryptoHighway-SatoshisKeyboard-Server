@@ -136,4 +136,58 @@ describe('POST /store/items/:id/bid', () => {
       .send({ bid: '100' });
     expect(bidResponse.status).toBe(409);
   });
+
+  it('should cancel all open bids for an item and release reservations when the item is sold', async () => {
+    // 0) Satın almadan önce cüzdan snapshot
+    const beforeWalletResAdmin = await request(app)
+      .get(`/users/${adminUser.localId}/wallet`)
+      .set('Authorization', `Bearer ${adminUser.idToken}`);
+    expect(beforeWalletResAdmin.status).toBe(200);
+
+    const usdBalanceBefore = Number(beforeWalletResAdmin.body.data.usdBalance);
+    const usdReservedBefore = Number(beforeWalletResAdmin.body.data.usdReserved);
+
+    const bidResponse = await request(app)
+      .post(`/store/items/purchase-1/bid`)
+      .set('Authorization', `Bearer ${adminUser.idToken}`)
+      .send({ bid: '100' });
+    expect(bidResponse.status).toBe(201);
+
+    const purchaseRes = await request(app)
+      .post(`/store/items/purchase-1/purchase`)
+      .set('Authorization', `Bearer ${user.idToken}`);
+
+    expect(purchaseRes.status).toBe(204);
+
+    const afterWalletResAdmin = await request(app)
+      .get(`/users/${adminUser.localId}/wallet`)
+      .set('Authorization', `Bearer ${adminUser.idToken}`);
+    expect(afterWalletResAdmin.status).toBe(200);
+
+    const usdBalanceAfter = Number(afterWalletResAdmin.body.data.usdBalance);
+    const usdReservedAfter = Number(afterWalletResAdmin.body.data.usdReserved);
+
+    expect(usdReservedAfter).toBe(usdReservedBefore);
+
+    expect(usdBalanceAfter).toBe(usdBalanceBefore);
+
+    const bidsRes = await request(app)
+      .get(`/users/${adminUser.localId}/store/bids?storeItemId=purchase-1`)
+      .set('Authorization', `Bearer ${adminUser.idToken}`);
+    expect(bidsRes.status).toBe(200);
+
+    const bids: Array<{
+      id: string;
+      storeItemId: string;
+      bidderId: string;
+      bid: string;
+      currency: 'USD' | 'PCS';
+      status: string;
+    }> = bidsRes.body.data.items ?? bidsRes.body.data ?? [];
+
+    const myBid = bids.find(b => b.id === bidResponse.body.data.id);
+    expect(myBid).toBeTruthy();
+    expect(myBid!.storeItemId).toBe('purchase-1');
+    expect(myBid!.status).toBe('SOLDOUT');
+  });
 });

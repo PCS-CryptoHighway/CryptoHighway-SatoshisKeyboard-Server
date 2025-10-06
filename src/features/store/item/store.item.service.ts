@@ -24,7 +24,7 @@ import { STORE_ITEM_CURSOR_DEFAULTS, STORE_ITEM_SORT_CFG } from './store.item.co
 import { buildOrderBy, toCursorOrderSpec } from '../../../utils/order-by';
 import { decodeCursor, encodeCursor } from '../../../utils/keyset-helpers';
 import { buildWhere } from '../../../utils/filter-parser';
-import { transferOneToOneFunds } from '../../wallet/wallet.service';
+import { reserveFunds, transferOneToOneFunds } from '../../wallet/wallet.service';
 import { emitPurchaseCompleted } from './store.item.event';
 import { StoreIncomingBidView } from '../../user/store/user.store.types';
 
@@ -344,6 +344,11 @@ export const bidStoreItem = async (command: unknown) => {
           storeItem: true,
           bidder: true,
         },
+      });
+      await reserveFunds(tx, {
+        userId: data.bidderId,
+        currency: existing.currency,
+        amount: data.bid,
       });
       const bidView: StoreIncomingBidView = {
         id: created.id,
