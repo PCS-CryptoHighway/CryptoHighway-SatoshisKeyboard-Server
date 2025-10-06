@@ -10,6 +10,7 @@ import {
   preRegistrationVerifySchema,
 } from './pre-registration.schema';
 import { listItemRequestSchema } from '../../core/types/schema';
+import logger from '../../core/config/logger';
 
 export async function preRegistrationRequestHandler(
   req: Request,
@@ -41,7 +42,6 @@ export async function preRegistrationVerifyHandler(
       res.status(200).send({ ok: true, message: 'Pre registration verified' });
       return;
     }
-
     res.redirect(302, process.env.WEB_HOME_URL!);
     return;
   } catch (error: any) {
