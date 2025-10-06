@@ -4,6 +4,7 @@ import {
   transferOneToOneCommandSchema,
   createSolanaChallengeCommandSchema,
   linkSolanaWalletCommandSchema,
+  fundsReservationCommandSchema,
 } from './wallet.schema';
 import { MoneyCommand } from './wallet.types';
 import { HttpError } from '../../core/types/error';
@@ -11,7 +12,7 @@ import { prismaProblems } from '../../utils/problems';
 import { Wallet } from '@prisma/client';
 import prisma, { Tx, TxOnly } from '../../core/config/db';
 import { ensurePermission } from '../../core/services/permission.service';
-import { buildChallengeMessage, fieldFor } from './wallet.utils';
+import { buildChallengeMessage, balanceField, reservedField } from './wallet.utils';
 import { WalletOperationCtx } from './wallet.rule';
 import { rulesService } from '../../core/services/rules.service';
 import { TransferOneToOneCommand } from './wallet.types';
@@ -98,8 +99,7 @@ export async function withDrawFunds(db: TxOnly, cmd: MoneyCommand) {
   try {
     const { amount, userId, currency } = moneyCommandSchema.parse(cmd);
     logger.debug('wallet.withdraw.start', { amount, userId, currency });
-    ensurePermission('wallet/WITHDRAW');
-    const field = fieldFor(currency);
+    const field = balanceField(currency);
     const wallet = await lockWalletByUserId(db, userId);
     const currentBalance = wallet[field];
     const [ok, ruleErr] = await rulesService.runRules<WalletOperationCtx>('wallet.withdraw', {
@@ -136,9 +136,7 @@ export async function depositFunds(db: TxOnly, cmd: MoneyCommand) {
       userId,
       currency,
     });
-    ensurePermission('wallet/DEPOSIT');
-
-    const field = fieldFor(currency);
+    const field = balanceField(currency);
     const wallet = await lockWalletByUserId(db, userId);
     const currentBalance = wallet[field];
 
@@ -170,8 +168,6 @@ export const transferOneToOneFunds = async (db: TxOnly, cmd: TransferOneToOneCom
       toUserId,
       currency,
     });
-    ensurePermission('wallet/TRANSFER_ONE_TO_ONE');
-
     // self-transfer: no-op
     if (fromUserId === toUserId) {
       const w = await lockWalletByUserId(db, fromUserId);
@@ -205,6 +201,77 @@ export const transferOneToOneFunds = async (db: TxOnly, cmd: TransferOneToOneCom
   }
 };
 
+/**
+ * Aktif bakiyeden rezerv alanına aktarır (örn. teklif, işlem tutarı tutmak için)
+ */
+export const reserveFunds = async (db: TxOnly, cmd: unknown) => {
+  try {
+    const { userId, currency, amount } = fundsReservationCommandSchema.parse(cmd);
+    logger.debug('wallet.reserveFunds.start', { userId, currency, amount });
+    // Wallet'ı kilitle (SELECT ... FOR UPDATE)
+    const wallet = await lockWalletByUserId(db, userId);
+    const balField = balanceField(currency);
+    const resField = reservedField(currency);
+    const currentBalance = wallet[balField];
+    const currentReserved = wallet[resField];
+    if (currentBalance.lt(amount)) {
+      throw new HttpError(400, 'INSUFFICIENT_FUNDS');
+    }
+    const updated = await db.wallet.update({
+      where: { id: wallet.id },
+      data: {
+        [balField]: currentBalance.minus(amount),
+        [resField]: currentReserved.plus(amount),
+      },
+    });
+    logger.debug('wallet.reserveFunds.success', {
+      userId,
+      currency,
+      amount: amount.toString?.() ?? String(amount),
+      walletId: updated.id,
+      wallet: updated,
+    });
+    return updated;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Wallet.reserveFunds');
+  }
+};
+
+/**
+ * Rezerv edilmiş fonu çözer, aktif bakiyeye geri aktarır
+ */
+export const releaseFunds = async (db: TxOnly, cmd: unknown) => {
+  try {
+    const { userId, currency, amount } = fundsReservationCommandSchema.parse(cmd);
+
+    const wallet = await lockWalletByUserId(db, userId);
+
+    const balField = balanceField(currency);
+    const resField = reservedField(currency);
+
+    const currentBalance = wallet[balField];
+    const currentReserved = wallet[resField];
+
+    if (currentReserved.lt(amount)) {
+      throw new HttpError(400, 'INVALID_RELEASE');
+    }
+
+    const updated = await db.wallet.update({
+      where: { id: wallet.id },
+      data: {
+        [balField]: currentBalance.plus(amount),
+        [resField]: currentReserved.minus(amount),
+      },
+    });
+
+    return updated;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Wallet.releaseFunds');
+  }
+};
+
 async function lockWalletByUserId(db: TxOnly, userId: string): Promise<Wallet> {
   // Satırı kilitle (yarış koşullarını engelle)
   await db.$queryRawUnsafe(`SELECT 1 FROM "Wallet" WHERE "userId" = $1 FOR UPDATE`, userId);
@@ -219,6 +286,10 @@ const CHALLENGE_TTL_MIN = 5;
 export const createSolanaChallenge = async (cmd: unknown) => {
   try {
     const { userId, publicKey } = createSolanaChallengeCommandSchema.parse(cmd);
+    ensurePermission('wallet/OWN_CREATE_SOLANA_CHALLENGE', {
+      ownerId: userId,
+      allowRoles: ['USER'],
+    });
     const appName = 'CryptoHighway';
     const issuedAt = new Date();
     const expiresAt = nowPlusMinutes(CHALLENGE_TTL_MIN);
@@ -273,75 +344,80 @@ export const createSolanaChallenge = async (cmd: unknown) => {
 };
 
 export async function linkSolanaWallet(cmd: unknown) {
-  const { userId, challengeId, publicKey, signature, provider } =
-    linkSolanaWalletCommandSchema.parse(cmd);
-
-  const challenge = await prisma.walletLinkChallenge.findFirst({
-    where: {
-      id: challengeId,
-      userId,
-      usedAt: null,
-      expiresAt: { gt: new Date() },
-    },
-    select: {
-      id: true,
-      userId: true,
-      publicKey: true,
-      message: true,
-      expiresAt: true,
-    },
-  });
-
-  if (!challenge) {
-    throw new HttpError(410, 'challenge_expired_or_not_found'); // 410 Gone
-  }
-
-  if (challenge.publicKey !== publicKey) {
-    throw new HttpError(400, 'public_key_mismatch');
-  }
-
-  const msgBytes = new TextEncoder().encode(challenge.message);
-  const sigBytes = Buffer.from(signature, 'base64'); // client base64 gönderdi
-  const pubBytes = bs58.decode(publicKey);
-
-  const ok = nacl.sign.detached.verify(msgBytes, sigBytes, pubBytes);
-  if (!ok) {
-    throw new HttpError(400, 'invalid_signature');
-  }
-
-  const now = new Date();
-  const result = await prisma.$transaction(async tx => {
-    const wallet = await tx.wallet.update({
-      where: { userId },
-      data: {
-        solanaPublicKey: publicKey,
-        solanaProvider: provider ?? undefined,
-        solanaLinkStatus: 'VERIFIED',
-        solanaLinkedAt: now,
+  try {
+    const { userId, challengeId, publicKey, signature, provider } =
+      linkSolanaWalletCommandSchema.parse(cmd);
+    ensurePermission('wallet/OWN_LINK_SOLANA_WALLET', { ownerId: userId, allowRoles: ['USER'] });
+    const challenge = await prisma.walletLinkChallenge.findFirst({
+      where: {
+        id: challengeId,
+        userId,
+        usedAt: null,
+        expiresAt: { gt: new Date() },
       },
       select: {
-        solanaPublicKey: true,
-        solanaProvider: true,
-        solanaLinkStatus: true,
-        solanaLinkedAt: true,
+        id: true,
+        userId: true,
+        publicKey: true,
+        message: true,
+        expiresAt: true,
       },
     });
 
-    await tx.walletLinkChallenge.update({
-      where: { id: challenge.id },
-      data: { usedAt: now, wallet: { connect: { userId } } },
+    if (!challenge) {
+      throw new HttpError(410, 'challenge_expired_or_not_found'); // 410 Gone
+    }
+
+    if (challenge.publicKey !== publicKey) {
+      throw new HttpError(400, 'public_key_mismatch');
+    }
+
+    const msgBytes = new TextEncoder().encode(challenge.message);
+    const sigBytes = Buffer.from(signature, 'base64'); // client base64 gönderdi
+    const pubBytes = bs58.decode(publicKey);
+
+    const ok = nacl.sign.detached.verify(msgBytes, sigBytes, pubBytes);
+    if (!ok) {
+      throw new HttpError(400, 'invalid_signature');
+    }
+
+    const now = new Date();
+    const result = await prisma.$transaction(async tx => {
+      const wallet = await tx.wallet.update({
+        where: { userId },
+        data: {
+          solanaPublicKey: publicKey,
+          solanaProvider: provider ?? undefined,
+          solanaLinkStatus: 'VERIFIED',
+          solanaLinkedAt: now,
+        },
+        select: {
+          solanaPublicKey: true,
+          solanaProvider: true,
+          solanaLinkStatus: true,
+          solanaLinkedAt: true,
+        },
+      });
+
+      await tx.walletLinkChallenge.update({
+        where: { id: challenge.id },
+        data: { usedAt: now, wallet: { connect: { userId } } },
+      });
+
+      return wallet;
     });
 
-    return wallet;
-  });
-
-  return {
-    linked: true,
-    wallet: {
-      solanaPublicKey: result.solanaPublicKey!,
-      solanaProvider: result.solanaProvider ?? null,
-      solanaLinkStatus: result.solanaLinkStatus as any,
-      solanaLinkedAt: result.solanaLinkedAt ? result.solanaLinkedAt.toISOString() : null,
-    },
-  };
+    return {
+      linked: true,
+      wallet: {
+        solanaPublicKey: result.solanaPublicKey!,
+        solanaProvider: result.solanaProvider ?? null,
+        solanaLinkStatus: result.solanaLinkStatus as any,
+        solanaLinkedAt: result.solanaLinkedAt ? result.solanaLinkedAt.toISOString() : null,
+      },
+    };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Wallet');
+  }
 }

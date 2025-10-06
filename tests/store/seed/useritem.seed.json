@@ -233,5 +233,11 @@
     "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "itemId": "item-1",
     "status": "OWNED"
+  },
+  {
+    "id": "purchase-user-item-2",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-1",
+    "status": "OWNED"
   }
 ]

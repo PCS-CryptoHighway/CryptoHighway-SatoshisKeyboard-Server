@@ -1,7 +1,9 @@
-import { StoreItemBidStatus } from '@prisma/client';
+import { GameCurrency, StoreItemBidStatus } from '@prisma/client';
 import logger from '../../../core/config/logger';
 import prisma from '../../../core/config/db';
 import { onPurchaseCompleted } from '../item/store.item.event';
+import { releaseFunds } from '../../wallet/wallet.service';
+import { Decimal } from '@prisma/client/runtime/library';
 
 const sleep = (ms: number) => new Promise(res => setTimeout(res, ms));
 function isPrismaUniqueErr(e: any) {
@@ -30,33 +32,66 @@ export async function withBackoff(run: () => Promise<void>, attempts = 7, base =
   }
 }
 
-/**
- * Bir StoreItem satıldıktan sonra o ürüne ait tüm "açık" teklifleri kapat.
- * Hedef durum: CANCELLED (veya sisteminde "EXPIRED" tercih ediyorsan oraya çek).
- */
 async function cancelAllOpenBidsForItem(storeItemId: string) {
-  // Açık saydığın statüler (kendi enum’unu genişletiyorsan burayı düzenle)
+  // Açık sayılan statüler
   const OPEN_STATUSES: StoreItemBidStatus[] = [
     StoreItemBidStatus.PLACED,
     StoreItemBidStatus.PENDING,
   ];
 
+  // Eğer şemanda SOLDOUT yoksa CANCELLED kullan:
+  const TARGET_STATUS = StoreItemBidStatus.SOLDOUT;
+
   await prisma.$transaction(async tx => {
-    // İyimser kilit: sadece açık olanları etkiler
-    const res = await tx.storeItemBid.updateMany({
-      where: {
-        storeItemId,
-        status: { in: OPEN_STATUSES },
-      },
-      data: {
-        status: StoreItemBidStatus.SOLDOUT,
+    // 1) Hedeflenecek açık bid’leri çek
+    const bids = await tx.storeItemBid.findMany({
+      where: { storeItemId, status: { in: OPEN_STATUSES } },
+      select: {
+        id: true,
+        bidderId: true,
+        bid: true, // Decimal
+        currency: true, // örn: 'USD' | 'PCS'
       },
     });
+
+    if (bids.length === 0) {
+      logger.info('storeBid.cleanup.skip', { storeItemId, reason: 'no_open_bids' });
+      return;
+    }
+
+    // 2) İlgili bid’leri kapat
+    const ids = bids.map(b => b.id);
+    const res = await tx.storeItemBid.updateMany({
+      where: { id: { in: ids }, status: { in: OPEN_STATUSES } },
+      data: { status: TARGET_STATUS },
+    });
+
+    // 3) (bidderId, currency) bazında grupla ve rezervleri serbest bırak
+    const grouped = new Map<string, { userId: string; currency: GameCurrency; amount: Decimal }>();
+
+    for (const b of bids) {
+      const key = `${b.bidderId}::${b.currency}`;
+      const prev = grouped.get(key);
+      if (prev) {
+        prev.amount = prev.amount.plus(b.bid);
+      } else {
+        grouped.set(key, { userId: b.bidderId, currency: b.currency, amount: new Decimal(b.bid) });
+      }
+    }
+
+    for (const g of grouped.values()) {
+      await releaseFunds(tx, {
+        userId: g.userId,
+        currency: g.currency as any,
+        amount: g.amount,
+      });
+    }
 
     logger.info('storeBid.cleanup.updated', {
       storeItemId,
       affected: res.count,
-      toStatus: StoreItemBidStatus.SOLDOUT,
+      toStatus: TARGET_STATUS,
+      groups: grouped.size,
     });
   });
 }
