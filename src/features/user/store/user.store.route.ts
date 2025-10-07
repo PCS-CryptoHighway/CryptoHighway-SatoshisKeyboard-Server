@@ -7,7 +7,7 @@ import {
   listUserStoreBidsHandler,
 } from './user.store.controller';
 
-const router = Router();
+const router = Router({ mergeParams: true });
 
 router.get('/sales', listUserStoreSalesHandler);
 router.get('/purchases', listUserStorePurchasesHandler);

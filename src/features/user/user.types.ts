@@ -21,15 +21,3 @@ export enum Platform {
   ANDROID = 'ANDROID',
   WEB = 'WEB',
 }
-
-export type UserItemView = {
-  id: string;
-  userId: string;
-  name: string;
-  description: string;
-  imageUrl: string;
-  game: string;
-  category: string;
-  status: UserItemStatus;
-  createdAt: Date;
-};

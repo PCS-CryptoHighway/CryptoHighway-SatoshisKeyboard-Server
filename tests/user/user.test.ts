@@ -246,6 +246,10 @@ describe('GET /users/:id/items', () => {
     console.log(res.body);
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body.data)).toBe(true);
+    for (const item of res.body.data) {
+      expect(item.quantity).toBeGreaterThan(0);
+      expect(item.availableQuantity).toBeDefined();
+    }
   });
 });
 

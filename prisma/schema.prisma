@@ -47,7 +47,7 @@ model User {
   purchases            Purchase[]
   bids                 StoreItemBid[]
   walletChallenges     WalletLinkChallenge[]
-
+  userItemReservations UserItemReservation[]
   storeItemSales StoreSale[] @relation("StoreItemSales")
   storeItemPurchases StoreSale[] @relation("StoreItemPurchases")
 }
@@ -153,6 +153,7 @@ model Item {
   rotations  CaravanRotationItem[]
   purchases  CaravanPurchase[]
   storeItems StoreItem[]
+  userItemReservations UserItemReservation[]
 }
 
 model Category {
@@ -167,14 +168,17 @@ model UserItem {
   id        String         @id @default(uuid())
   userId    String
   itemId    String
-  status    UserItemStatus @default(OWNED)
+  quantity  Int            @default(1)
   createdAt DateTime       @default(now())
+
 
   user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   item       Item        @relation(fields: [itemId], references: [id], onDelete: Cascade)
   storeItems StoreItem[]
+  userItemReservations UserItemReservation[]
 
   @@index([userId, itemId], map: "idx_useritem_user_item")
+  @@unique([userId, itemId], name: "user_item_unique_user_item")
 }
 
 model Game {
@@ -371,16 +375,40 @@ model StoreItem {
   note        String?
 
   userItem UserItem @relation(fields: [userItemId], references: [id], onDelete: Restrict)
-  seller   User     @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  seller   User     @relation(fields: [sellerId], references: [id], onDelete: Cascade)
   item     Item     @relation(fields: [itemId], references: [id], onDelete: Restrict)
   bids StoreItemBid[]
   sales StoreSale[]
+  userItemReservations UserItemReservation[]
 
   @@index([createdAt, id], map: "idx_storeitem_createdAt_id")
   @@index([soldAt, id], map: "idx_storeitem_soldAt_id")
   @@index([userItemId], map: "idx_storeitem_userItemId")
   @@index([sellerId, createdAt, id], map: "idx_storeitem_seller_createdAt_id")
   @@index([status, createdAt, id], map: "idx_storeitem_status_createdAt_id")
+}
+
+model UserItemReservation {
+  id String @id @default(uuid())
+  userId String
+  itemId String
+  userItemId String
+  storeItemId String
+  quantity Int
+  consumedQuantity Int @default(0)
+  status UserItemReservationStatus @default(ACTIVE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  userItem UserItem @relation(fields: [userItemId], references: [id], onDelete: Cascade)
+  storeItem StoreItem @relation(fields: [storeItemId], references: [id], onDelete: Cascade)
+
+  @@unique([storeItemId])
+  @@index([userId, itemId, status])
+  @@index([storeItemId])
+  @@index([userItemId, status], map: "idx_useritemreservation_useritem_status")
 }
 
 model StoreItemBid {
@@ -526,4 +554,10 @@ enum SolanaWalletProvider {
   SOLFLARE
   SLOPE
   OTHER
+}
+
+enum UserItemReservationStatus {
+  ACTIVE
+  SOLDOUT
+  CANCELLED
 }

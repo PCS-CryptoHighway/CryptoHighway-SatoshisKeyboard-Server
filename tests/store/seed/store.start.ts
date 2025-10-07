@@ -11,12 +11,15 @@ export async function storeSeed() {
   const games = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'game.seed.json'), 'utf-8'));
   const items = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'item.seed.json'), 'utf-8'));
   const useritems = JSON.parse(
-    fs.readFileSync(path.resolve(__dirname, 'useritem.seed.json'), 'utf-8'),
+    fs.readFileSync(path.resolve(__dirname, 'user-item.seed.json'), 'utf-8'),
   );
   const storeItems = JSON.parse(
-    fs.readFileSync(path.resolve(__dirname, 'storeitem.seed.json'), 'utf-8'),
+    fs.readFileSync(path.resolve(__dirname, 'store-item.seed.json'), 'utf-8'),
   );
   const wallets = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'wallet.seed.json'), 'utf-8'));
+  const userItemReservations = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'user-item-reservation.seed.json'), 'utf-8'),
+  );
 
   for (const category of categories) {
     await prisma.category.upsert({
@@ -86,6 +89,14 @@ export async function storeSeed() {
       where: { id: wallet.id },
       update: {},
       create: { ...wallet },
+    });
+  }
+
+  for (const userItemReservation of userItemReservations) {
+    await prisma.userItemReservation.upsert({
+      where: { id: userItemReservation.id },
+      update: {},
+      create: { ...userItemReservation },
     });
   }
 }

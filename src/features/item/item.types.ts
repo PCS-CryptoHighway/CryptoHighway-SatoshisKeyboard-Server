@@ -31,7 +31,8 @@ export type ItemView = {
 };
 
 export type UserItemView = {
+  quantity: number;
+  availableQuantity: number;
   userId: string;
   itemId: string;
-  status: UserItemStatus;
-} & Omit<ItemView, 'id'>;
+} & ItemView;

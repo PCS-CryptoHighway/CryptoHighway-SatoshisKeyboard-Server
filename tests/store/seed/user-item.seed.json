@@ -1,0 +1,20 @@
+[
+  {
+    "id": "useritem-1",
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "itemId": "item-1",
+    "quantity": 200
+  },
+  {
+    "id": "useritem-2",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-2",
+    "quantity": 100
+  },
+  {
+    "id": "useritem-3",
+    "userId": "KFlCr4bv35P6YJYcRwbe2yc2Onl2",
+    "itemId": "item-3",
+    "quantity": 100
+  }
+]

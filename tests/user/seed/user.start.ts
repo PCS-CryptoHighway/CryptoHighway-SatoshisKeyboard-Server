@@ -14,7 +14,7 @@ export async function userSeed() {
   const games = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'game.seed.json'), 'utf-8'));
   const items = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'item.seed.json'), 'utf-8'));
   const userItems = JSON.parse(
-    fs.readFileSync(path.resolve(__dirname, 'useritem.seed.json'), 'utf-8'),
+    fs.readFileSync(path.resolve(__dirname, 'user-item.seed.json'), 'utf-8'),
   );
   const wallets = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'wallet.seed.json'), 'utf-8'));
   const userRoles = JSON.parse(
