@@ -46,6 +46,7 @@ export const createStoreSale = async (cmd: unknown) => {
       storeItemDescription: result.storeItem.description,
       storeItemImageUrl: result.storeItem.imageUrl,
       storeItemPrice: result.storeItem.price.toString(),
+      storeItemSoldPrice: result.storeItem.soldPrice?.toString() ?? null,
       storeItemCurrency: result.storeItem.currency,
       createdAt: result.createdAt,
     };
@@ -91,6 +92,10 @@ async function listWithCursorKeyset(args: {
   // 5) Next cursor (satırdan alanları topla → encode)
   const last = rows[rows.length - 1];
   const nextCursor = last ? encodeCursor(pickCursorFromRow(last, orderSpec)) : undefined;
+  logger.debug(
+    'storeItem -> ',
+    rows.map(row => row.storeItem),
+  );
   const data: StoreSaleView[] = rows.map(row => ({
     id: row.id,
     sellerId: row.sellerId!,
@@ -100,6 +105,7 @@ async function listWithCursorKeyset(args: {
     storeItemDescription: row.storeItem.description,
     storeItemImageUrl: row.storeItem.imageUrl,
     storeItemPrice: row.storeItem.price.toString(),
+    storeItemSoldPrice: row.storeItem.soldPrice?.toString() ?? null,
     storeItemCurrency: row.storeItem.currency,
     createdAt: row.createdAt,
   }));

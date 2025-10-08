@@ -1,10 +1,10 @@
 import { ListItemRequest } from '../../../core/types/schema';
-import { HttpError } from '../../../core/types/error';
+import { ErrorCode, HttpError } from '../../../core/types/error';
 import { ensurePermission } from '../../../core/services/permission.service';
 import { prismaProblems } from '../../../utils/problems';
-import prisma from '../../../core/config/db';
+import prisma, { Tx } from '../../../core/config/db';
 import { StoreIncomingBidView, StoreUserBidView } from './user.store.types';
-import { Prisma } from '@prisma/client';
+import { Prisma, StoreItemStatus } from '@prisma/client';
 import { buildOrderBy } from '../../../utils/order-by';
 import { buildWhere } from '../../../utils/filter-parser';
 import {
@@ -18,6 +18,9 @@ import { BID_CURSOR_DEFAULTS } from './user.store.config';
 import logger from '../../../core/config/logger';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { StoreSaleView } from '../../store/sale/store.sale.types';
+import { soldoutUserItemReservation, transferUserItem } from '../item/user.item.service';
+import { releaseFunds, transferOneToOneFunds } from '../../wallet/wallet.service';
+import { emitPurchaseCompleted } from '../../store/item/store.item.event';
 
 export const listUserStoreBids = async (userId: string, req: ListItemRequest) => {
   try {
@@ -65,6 +68,7 @@ export const listUserStoreBids = async (userId: string, req: ListItemRequest) =>
         currency: bid.currency,
         createdAt: bid.createdAt,
         status: bid.status,
+        note: bid.note ?? undefined,
       }),
     });
 
@@ -159,6 +163,7 @@ export const listUserStoreItemBids = async (userId: string, req: ListItemRequest
         currency: bid.currency,
         createdAt: bid.createdAt,
         status: bid.status,
+        note: bid.note ?? undefined,
       }),
     });
     logger.info('item.bid.list.success.cursor', {
@@ -170,6 +175,43 @@ export const listUserStoreItemBids = async (userId: string, req: ListItemRequest
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'User Store Item Bids');
+  }
+};
+
+export const getStoreItemBid = async (db: Tx = prisma, storeItemBidId: string) => {
+  try {
+    const bid = await db.storeItemBid.findUnique({
+      where: { id: storeItemBidId },
+      include: { storeItem: true, bidder: true },
+    });
+    if (!bid) {
+      throw new HttpError(404, 'Store item bid not found', undefined, ErrorCode.ENTITY_NOT_FOUND);
+    }
+    ensurePermission('storeItemBid/OWN_READ', {
+      allowRoles: ['USER'],
+      ownerId: bid.storeItem.sellerId,
+    });
+    const bidView: StoreIncomingBidView = {
+      id: bid.id,
+      storeItemId: bid.storeItem.id,
+      bidderId: bid.bidderId,
+      bidderUsername: bid.bidder.username,
+      bidderAvatarUrl: bid.bidder.avatarUrl ?? '',
+      storeItemName: bid.storeItem.name,
+      storeItemDescription: bid.storeItem.description,
+      storeItemImageUrl: bid.storeItem.imageUrl,
+      storeItemPrice: bid.storeItem.price.toString(),
+      storeItemCurrency: bid.storeItem.currency,
+      bid: bid.bid.toString(),
+      currency: bid.currency,
+      createdAt: bid.createdAt,
+      status: bid.status,
+      note: bid.note ?? undefined,
+    };
+    return bidView;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Store Item Bid');
   }
 };
 
@@ -212,6 +254,7 @@ export const listUserStoreSales = async (userId: string, req: ListItemRequest) =
         storeItemDescription: sale.storeItem.description,
         storeItemImageUrl: sale.storeItem.imageUrl,
         storeItemPrice: sale.storeItem.price.toString(),
+        storeItemSoldPrice: sale.storeItem.soldPrice?.toString(),
         storeItemCurrency: sale.storeItem.currency,
         createdAt: sale.createdAt,
       }),
@@ -267,6 +310,7 @@ export const listUserStorePurchases = async (userId: string, req: ListItemReques
         storeItemDescription: sale.storeItem.description,
         storeItemImageUrl: sale.storeItem.imageUrl,
         storeItemPrice: sale.storeItem.price.toString(),
+        storeItemSoldPrice: sale.storeItem.soldPrice?.toString(),
         storeItemCurrency: sale.storeItem.currency,
         createdAt: sale.createdAt,
       }),
@@ -280,5 +324,167 @@ export const listUserStorePurchases = async (userId: string, req: ListItemReques
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'User Store Purchases');
+  }
+};
+
+export const acceptStoreItemBid = async (storeItemBidId: string): Promise<StoreIncomingBidView> => {
+  try {
+    const result = await prisma.$transaction(async tx => {
+      const bid = await tx.storeItemBid.updateManyAndReturn({
+        where: { id: storeItemBidId, status: 'PLACED' },
+        data: { status: 'ACCEPTED' },
+        include: { storeItem: true, bidder: true },
+      });
+      if (bid.length !== 1) throw new HttpError(409, 'Bid is not PLACED');
+      const updatedBid = bid[0];
+      const data = await tx.storeItem.updateManyAndReturn({
+        where: { id: updatedBid.storeItem.id, status: StoreItemStatus.ACTIVE },
+        data: { status: StoreItemStatus.SOLD, soldAt: new Date(), soldPrice: updatedBid.bid },
+        select: {
+          id: true,
+          sellerId: true,
+          userItemId: true,
+          itemId: true,
+          quantity: true,
+          price: true,
+          currency: true,
+        },
+      });
+      if (data.length !== 1) throw new HttpError(409, 'Item is no longer available');
+      ensurePermission('storeItem/OWN_ACCEPT_BID', {
+        allowRoles: ['USER'],
+        ownerId: updatedBid.storeItem.sellerId,
+      });
+      const updatedStoreItem = data[0];
+      await soldoutUserItemReservation(tx, updatedStoreItem.id);
+      await transferUserItem(tx, {
+        fromUserItemId: updatedStoreItem.userItemId,
+        toUserId: updatedBid.bidderId,
+        itemId: updatedStoreItem.itemId,
+        quantity: updatedStoreItem.quantity,
+      });
+      await transferOneToOneFunds(tx, {
+        fromUserId: updatedBid.bidderId,
+        toUserId: updatedStoreItem.sellerId,
+        currency: updatedBid.currency,
+        amount: updatedBid.bid,
+        source: 'RESERVED',
+      });
+      return {
+        data: {
+          id: updatedBid.id,
+          storeItemId: updatedBid.storeItem.id,
+          bidderId: updatedBid.bidderId,
+          bidderUsername: updatedBid.bidder.username,
+          bidderAvatarUrl: updatedBid.bidder.avatarUrl ?? '',
+          storeItemName: updatedBid.storeItem.name,
+          storeItemDescription: updatedBid.storeItem.description,
+          storeItemImageUrl: updatedBid.storeItem.imageUrl,
+          storeItemPrice: updatedBid.storeItem.price.toString(),
+          storeItemCurrency: updatedBid.storeItem.currency,
+          bid: updatedBid.bid.toString(),
+          currency: updatedBid.currency,
+          createdAt: updatedBid.createdAt,
+          status: updatedBid.status,
+          note: updatedBid.note ?? undefined,
+        },
+        sellerId: updatedStoreItem.sellerId,
+      };
+    });
+    logger.info('storeItem.bid.accept.success', { storeItemBidId });
+    emitPurchaseCompleted({
+      storeItemId: result.data.storeItemId,
+      buyerId: result.data.bidderId,
+      sellerId: result.sellerId,
+    });
+    return result.data;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Store Item Bid');
+  }
+};
+
+export const rejectStoreItemBid = async (storeItemBidId: string): Promise<StoreIncomingBidView> => {
+  try {
+    const result = await prisma.$transaction(async tx => {
+      const bid = await tx.storeItemBid.updateManyAndReturn({
+        where: { id: storeItemBidId, status: 'PLACED' },
+        data: { status: 'REJECTED' },
+        include: { storeItem: true, bidder: true },
+      });
+      if (bid.length !== 1) throw new HttpError(409, 'Bid is not PLACED');
+      const updatedBid = bid[0];
+      ensurePermission('storeItem/OWN_REJECT_BID', {
+        allowRoles: ['USER'],
+        ownerId: updatedBid.storeItem.sellerId,
+      });
+      await releaseFunds(tx, {
+        userId: updatedBid.bidderId,
+        currency: updatedBid.currency,
+        amount: updatedBid.bid,
+      });
+      return {
+        id: updatedBid.id,
+        storeItemId: updatedBid.storeItem.id,
+        bidderId: updatedBid.bidderId,
+        bidderUsername: updatedBid.bidder.username,
+        bidderAvatarUrl: updatedBid.bidder.avatarUrl ?? '',
+        storeItemName: updatedBid.storeItem.name,
+        storeItemDescription: updatedBid.storeItem.description,
+        storeItemImageUrl: updatedBid.storeItem.imageUrl,
+        storeItemPrice: updatedBid.storeItem.price.toString(),
+        storeItemCurrency: updatedBid.storeItem.currency,
+        bid: updatedBid.bid.toString(),
+        currency: updatedBid.currency,
+        createdAt: updatedBid.createdAt,
+        status: updatedBid.status,
+        note: updatedBid.note ?? undefined,
+      };
+    });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Store Item Bid');
+  }
+};
+
+export const pendingStoreItemBid = async (
+  storeItemBidId: string,
+): Promise<StoreIncomingBidView> => {
+  try {
+    const result = await prisma.$transaction(async tx => {
+      const bid = await tx.storeItemBid.updateManyAndReturn({
+        where: { id: storeItemBidId, status: 'PLACED' },
+        data: { status: 'PENDING' },
+        include: { storeItem: true, bidder: true },
+      });
+      if (bid.length !== 1) throw new HttpError(409, 'Bid is not PLACED');
+      const updatedBid = bid[0];
+      ensurePermission('storeItem/OWN_PENDING_BID', {
+        allowRoles: ['USER'],
+        ownerId: updatedBid.storeItem.sellerId,
+      });
+      return {
+        id: updatedBid.id,
+        storeItemId: updatedBid.storeItem.id,
+        bidderId: updatedBid.bidderId,
+        bidderUsername: updatedBid.bidder.username,
+        bidderAvatarUrl: updatedBid.bidder.avatarUrl ?? '',
+        storeItemName: updatedBid.storeItem.name,
+        storeItemDescription: updatedBid.storeItem.description,
+        storeItemImageUrl: updatedBid.storeItem.imageUrl,
+        storeItemPrice: updatedBid.storeItem.price.toString(),
+        storeItemCurrency: updatedBid.storeItem.currency,
+        bid: updatedBid.bid.toString(),
+        currency: updatedBid.currency,
+        createdAt: updatedBid.createdAt,
+        status: updatedBid.status,
+        note: updatedBid.note ?? undefined,
+      };
+    });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Store Item Bid');
   }
 };

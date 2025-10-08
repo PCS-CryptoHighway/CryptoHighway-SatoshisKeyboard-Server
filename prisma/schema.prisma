@@ -364,6 +364,7 @@ model StoreItem {
   sellerId    String
   currency    GameCurrency
   price       Decimal @db.Decimal(20, 2)
+  soldPrice   Decimal? @db.Decimal(20, 2)
   quantity    Int @default(1)
   createdAt   DateTime        @default(now())
   soldAt      DateTime?

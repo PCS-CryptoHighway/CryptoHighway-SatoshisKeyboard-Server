@@ -150,9 +150,20 @@ export const purchaseStoreItem = async (storeItemId: string, buyerId: string) =>
     ensurePermission('storeItem/PURCHASE', { allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'] });
 
     const result = await prisma.$transaction(async tx => {
+      const item = await tx.storeItem.findUnique({
+        where: { id: storeItemId },
+        select: { price: true },
+      });
+      if (!item) throw new HttpError(404, 'Item not found');
+
+      // 2) update et
       const data = await tx.storeItem.updateManyAndReturn({
         where: { id: storeItemId, status: StoreItemStatus.ACTIVE },
-        data: { status: StoreItemStatus.SOLD, soldAt: new Date() },
+        data: {
+          status: StoreItemStatus.SOLD,
+          soldAt: new Date(),
+          soldPrice: item.price, // ✅ burası artık dolu
+        },
         select: {
           id: true,
           sellerId: true,
@@ -163,11 +174,10 @@ export const purchaseStoreItem = async (storeItemId: string, buyerId: string) =>
           currency: true,
         },
       });
+
       if (data.length !== 1) throw new HttpError(409, 'Item is no longer available');
       const updated = data[0];
-      if (updated.sellerId === buyerId) {
-        throw new HttpError(400, 'Seller cannot purchase own item');
-      }
+      if (updated.sellerId === buyerId) throw new HttpError(400, 'Seller cannot purchase own item');
       await soldoutUserItemReservation(tx, updated.id);
       await transferUserItem(tx, {
         fromUserItemId: updated.userItemId,

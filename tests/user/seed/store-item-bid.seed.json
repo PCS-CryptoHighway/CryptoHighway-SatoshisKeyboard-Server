@@ -5,7 +5,8 @@
     "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "bid": "100",
     "currency": "USD",
-    "status": "PLACED"
+    "status": "PLACED",
+    "note": "test note"
   },
   {
     "id": "store-item-bid-2",
@@ -13,7 +14,8 @@
     "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "bid": "200",
     "currency": "USD",
-    "status": "PLACED"
+    "status": "PLACED",
+    "note": "test note"
   },
   {
     "id": "store-item-bid-3",
@@ -21,7 +23,8 @@
     "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "bid": "300",
     "currency": "USD",
-    "status": "ACCEPTED"
+    "status": "ACCEPTED",
+    "note": "test note"
   },
   {
     "id": "store-item-bid-4",
@@ -29,7 +32,8 @@
     "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "bid": "400",
     "currency": "USD",
-    "status": "ACCEPTED"
+    "status": "ACCEPTED",
+    "note": "test note"
   },
   {
     "id": "store-item-bid-5",
@@ -37,7 +41,8 @@
     "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "bid": "500",
     "currency": "USD",
-    "status": "REJECTED"
+    "status": "REJECTED",
+    "note": "test note"
   },
   {
     "id": "store-item-bid-6",
@@ -45,7 +50,8 @@
     "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "bid": "600",
     "currency": "USD",
-    "status": "REJECTED"
+    "status": "REJECTED",
+    "note": "test note"
   },
   {
     "id": "store-item-bid-7",
@@ -53,6 +59,7 @@
     "bidderId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
     "bid": "700",
     "currency": "USD",
-    "status": "PLACED"
+    "status": "PLACED",
+    "note": "test note"
   }
 ]

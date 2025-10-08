@@ -42,6 +42,7 @@ export const moneyCommandSchema = z.object({
   userId: z.string().min(1, 'user id is required'),
   currency: z.nativeEnum(GameCurrency),
   amount: decimalOrNumber, // <— burada
+  source: z.enum(['BALANCE', 'RESERVED']).optional().default('BALANCE'),
 });
 
 export const transferOneToOneCommandSchema = z.object({
@@ -49,6 +50,7 @@ export const transferOneToOneCommandSchema = z.object({
   toUserId: z.string().min(1, 'to user id is required'),
   currency: z.nativeEnum(GameCurrency),
   amount: decimalOrNumber, // <— burada
+  source: z.enum(['BALANCE', 'RESERVED']).optional().default('BALANCE'),
 });
 
 export const fundsReservationCommandSchema = z.object({

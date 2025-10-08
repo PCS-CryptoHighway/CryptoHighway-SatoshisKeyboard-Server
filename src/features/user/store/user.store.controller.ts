@@ -8,6 +8,9 @@ import {
   listUserStoreItemBids,
   listUserStorePurchases,
   listUserStoreSales,
+  acceptStoreItemBid,
+  rejectStoreItemBid,
+  pendingStoreItemBid,
 } from './user.store.service';
 
 // Kullanıcının store satışlarını listeler
@@ -102,6 +105,48 @@ export const listUserStoreBidsHandler = async (
     const parsed = listItemRequestSchema.parse({ query: req.query });
     const result = await listUserStoreBids(userId, parsed);
     res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const acceptStoreItemBidHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { bidId } = req.params;
+    const result = await acceptStoreItemBid(bidId);
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const rejectStoreItemBidHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { bidId } = req.params;
+    const result = await rejectStoreItemBid(bidId);
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const pendingStoreItemBidHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { bidId } = req.params;
+    const result = await pendingStoreItemBid(bidId);
+    res.status(200).json({ data: result });
   } catch (error) {
     next(error);
   }

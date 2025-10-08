@@ -38,7 +38,8 @@
     "description": "Item 3 description",
     "imageUrl": "https://placehold.co/200x200?text=Item+3",
     "status": "SOLD",
-    "soldAt": "2025-01-01T00:00:00.000Z"
+    "soldAt": "2025-01-01T00:00:00.000Z",
+    "soldPrice": "300"
   },
   {
     "id": "sold-store-item-2",
@@ -53,7 +54,8 @@
     "description": "Item 4 description",
     "imageUrl": "https://placehold.co/200x200?text=Item+4",
     "status": "SOLD",
-    "soldAt": "2025-01-01T00:00:00.000Z"
+    "soldAt": "2025-01-01T00:00:00.000Z",
+    "soldPrice": "400"
   },
   {
     "id": "cancelled-store-item-1",

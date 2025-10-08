@@ -129,7 +129,8 @@
     "description": "Item 1 description",
     "imageUrl": "https://placehold.co/200x200?text=Item+1",
     "status": "SOLD",
-    "soldAt": "2025-01-01T00:00:00.000Z"
+    "soldAt": "2025-01-01T00:00:00.000Z",
+    "soldPrice": "100"
   },
   {
     "id": "purchase-1",

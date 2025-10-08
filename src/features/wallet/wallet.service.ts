@@ -91,11 +91,11 @@ export const getWalletByUserId = async (userId: string) => {
   }
 };
 
-export async function withDrawFunds(db: TxOnly, cmd: MoneyCommand) {
+export async function withDrawFunds(db: TxOnly, cmd: unknown) {
   try {
-    const { amount, userId, currency } = moneyCommandSchema.parse(cmd);
+    const { amount, userId, currency, source = 'BALANCE' } = moneyCommandSchema.parse(cmd);
     logger.debug('wallet.withdraw.start', { amount, userId, currency });
-    const field = balanceField(currency);
+    const field = source === 'BALANCE' ? balanceField(currency) : reservedField(currency);
     const wallet = await lockWalletByUserId(db, userId);
     const currentBalance = wallet[field];
     const [ok, ruleErr] = await rulesService.runRules<WalletOperationCtx>('wallet.withdraw', {
@@ -124,15 +124,15 @@ export async function withDrawFunds(db: TxOnly, cmd: MoneyCommand) {
   }
 }
 
-export async function depositFunds(db: TxOnly, cmd: MoneyCommand) {
+export async function depositFunds(db: TxOnly, cmd: unknown) {
   try {
-    const { amount, userId, currency } = moneyCommandSchema.parse(cmd);
+    const { amount, userId, currency, source = 'BALANCE' } = moneyCommandSchema.parse(cmd);
     logger.debug('wallet.deposit.start', {
       amount: amount.toString?.() ?? String(amount),
       userId,
       currency,
     });
-    const field = balanceField(currency);
+    const field = source === 'BALANCE' ? balanceField(currency) : reservedField(currency);
     const wallet = await lockWalletByUserId(db, userId);
     const currentBalance = wallet[field];
 
@@ -155,14 +155,21 @@ export async function depositFunds(db: TxOnly, cmd: MoneyCommand) {
   }
 }
 
-export const transferOneToOneFunds = async (db: TxOnly, cmd: TransferOneToOneCommand) => {
+export const transferOneToOneFunds = async (db: TxOnly, cmd: unknown) => {
   try {
-    const { amount, fromUserId, toUserId, currency } = transferOneToOneCommandSchema.parse(cmd);
+    const {
+      amount,
+      fromUserId,
+      toUserId,
+      currency,
+      source = 'BALANCE',
+    } = transferOneToOneCommandSchema.parse(cmd);
     logger.debug('wallet.transfer.start', {
       amount: amount.toString?.() ?? String(amount),
       fromUserId,
       toUserId,
       currency,
+      source,
     });
     // self-transfer: no-op
     if (fromUserId === toUserId) {
@@ -176,10 +183,10 @@ export const transferOneToOneFunds = async (db: TxOnly, cmd: TransferOneToOneCom
     }
 
     // 1) önce para çıkışı
-    const from = await withDrawFunds(db, { userId: fromUserId, currency, amount });
+    const from = await withDrawFunds(db, { userId: fromUserId, currency, amount, source });
 
     // 2) sonra para girişi
-    const to = await depositFunds(db, { userId: toUserId, currency, amount });
+    const to = await depositFunds(db, { userId: toUserId, currency, amount, source });
 
     logger.info('wallet.transfer.success', {
       currency,
