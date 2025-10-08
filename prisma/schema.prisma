@@ -178,7 +178,7 @@ model UserItem {
   userItemReservations UserItemReservation[]
 
   @@index([userId, itemId], map: "idx_useritem_user_item")
-  @@unique([userId, itemId], name: "user_item_unique_user_item")
+  // @@unique([userId, itemId], name: "user_item_unique_user_item")
 }
 
 model Game {
@@ -512,11 +512,6 @@ enum Currency {
   PCS
   USDT
   PIX
-}
-
-enum UserItemStatus {
-  OWNED
-  ON_SALE
 }
 
 enum GameCurrency {
