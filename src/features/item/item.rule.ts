@@ -1,7 +1,5 @@
 // src/modules/item/useritem.remove.rule.ts
-import { UserItem, UserItemStatus } from '@prisma/client';
-import { BusinessRule, rulesService } from '../../core/services/rules.service';
-import { HttpError } from '../../core/types/error';
+import { UserItem } from '@prisma/client';
 
 export type UserItemRemoveCtx = {
   userItemId: string;

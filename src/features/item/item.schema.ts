@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { idParamSchema } from '../../core/types/schema';
-import { UserItemStatus } from '@prisma/client';
 
 /** Item oluşturma isteği şeması. */
 export const createItemRequestSchema = z.object({
@@ -55,18 +54,3 @@ export const updateItemCommandSchema = z.object({
 export const deleteItemRequestSchema = idParamSchema;
 
 export const getItemRequestSchema = idParamSchema;
-
-export const changeUserItemRequestSchema = z.object({
-  params: z.object({
-    userId: z.string().min(1, 'userId must be a valid uuid'),
-    itemId: z.string().min(1, 'itemId must be a valid uuid'),
-  }),
-  body: z.object({
-    status: z.nativeEnum(UserItemStatus),
-  }),
-});
-
-export const changeUserItemStatusCommandSchema = z.object({
-  userItemId: z.string().min(1, 'userItemId must be a valid uuid'),
-  status: z.nativeEnum(UserItemStatus),
-});

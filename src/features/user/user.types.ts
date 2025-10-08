@@ -5,8 +5,6 @@ import {
   updateUserCommandSchema,
   updateUserSchema,
 } from './user.schema';
-import { exitOnError } from 'winston';
-import { UserItemStatus } from '@prisma/client';
 
 export type CreateUserRequest = z.infer<typeof createUserSchema>['body'];
 

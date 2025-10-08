@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import {
-  changeUserItemStatusCommandSchema,
   createItemCommandSchema,
   createItemRequestSchema,
   deleteItemRequestSchema,
@@ -8,7 +7,6 @@ import {
   updateItemCommandSchema,
   updateItemRequestSchema,
 } from './item.schema';
-import { UserItemStatus } from '@prisma/client';
 
 export type CreateItemRequest = z.infer<typeof createItemRequestSchema>;
 export type CreateItemCommand = z.infer<typeof createItemCommandSchema>;
@@ -18,8 +16,6 @@ export type UpdateItemCommand = z.infer<typeof updateItemCommandSchema>;
 
 export type DeleteItemRequest = z.infer<typeof deleteItemRequestSchema>;
 export type GetItemRequest = z.infer<typeof getItemRequestSchema>;
-
-export type ChangeUserItemStatusCommand = z.infer<typeof changeUserItemStatusCommandSchema>;
 
 export type ItemView = {
   id: string;
