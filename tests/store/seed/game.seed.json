@@ -22,5 +22,13 @@
     "status": "INACTIVE",
     "icon": "https://placehold.co/64x64?text=Game+3",
     "gameCode": "GAME_003"
+  },
+  {
+    "id": "filter-game",
+    "name": "filter-game",
+    "description": "Description for filter-game",
+    "status": "ACTIVE",
+    "icon": "https://placehold.co/64x64?text=filter-game",
+    "gameCode": "GAME_004"
   }
 ]

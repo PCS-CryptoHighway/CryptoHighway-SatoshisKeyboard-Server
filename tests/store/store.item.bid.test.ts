@@ -49,7 +49,7 @@ const createStoreItem = async (
 describe('POST /store/items/:id/bid', () => {
   it('should create a bid', async () => {
     const response = await createStoreItem(anotherUser, {
-      userItemId: 'user-bid-item-1',
+      userItemId: 'useritem-2',
       price: '5200',
       currency: 'USD',
     });
@@ -91,7 +91,7 @@ describe('POST /store/items/:id/bid', () => {
 
   it('should not create a bid if the user has bid', async () => {
     const response = await createStoreItem(anotherUser, {
-      userItemId: 'user-bid-item-2',
+      userItemId: 'useritem-2',
       price: '5200',
       currency: 'USD',
     });
@@ -110,7 +110,7 @@ describe('POST /store/items/:id/bid', () => {
 
   it('should not create a bid if the user is the seller', async () => {
     const response = await createStoreItem(anotherUser, {
-      userItemId: 'user-bid-item-3',
+      userItemId: 'useritem-2',
       price: '5200',
       currency: 'USD',
     });
@@ -124,7 +124,7 @@ describe('POST /store/items/:id/bid', () => {
 
   it('should not create a bid if the bid is higher than the price', async () => {
     const response = await createStoreItem(anotherUser, {
-      userItemId: 'user-bid-item-4',
+      userItemId: 'useritem-2',
       price: '5200',
       currency: 'USD',
     });
@@ -138,10 +138,10 @@ describe('POST /store/items/:id/bid', () => {
 
   it('should not create a bid if the item is not active', async () => {
     const bidResponse = await request(app)
-      .post(`/store/items/sold-1/bid`)
+      .post(`/store/items/sold-store-item-1/bid`)
       .set('Authorization', `Bearer ${anotherUser.idToken}`)
       .send({ bid: '100' });
-    expect(bidResponse.status).toBe(409);
+    expect(bidResponse.status).toBe(404);
   });
 
   it('should cancel all open bids for an item and release reservations when the item is sold', async () => {

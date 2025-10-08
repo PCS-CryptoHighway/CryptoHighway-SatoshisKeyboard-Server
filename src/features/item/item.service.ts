@@ -33,7 +33,6 @@ export const createItem = async (data: CreateItemCommand) => {
     logger.info('item.create.success', { itemId: result.id });
     return result;
   } catch (error) {
-    logger.error('item.create.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Item');
   }
@@ -52,7 +51,6 @@ export const updateItem = async (data: UpdateItemCommand) => {
     logger.info('item.update.success', { itemId: result.id });
     return result;
   } catch (error) {
-    logger.error('item.update.failed', { error, id: data.id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Item');
   }
@@ -66,7 +64,6 @@ export const deleteItem = async (id: string) => {
     const result = await prisma.item.delete({ where: { id } });
     logger.info('item.delete.success', { itemId: result.id });
   } catch (error) {
-    logger.error('item.delete.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Item');
   }
@@ -89,7 +86,6 @@ export const getItem = async (id: string) => {
       );
     return result;
   } catch (error) {
-    logger.error('item.get.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Item');
   }
@@ -139,7 +135,6 @@ export const listItem = async (
     logger.info('item.list.success', { count: items.length, totalItems });
     return listResult;
   } catch (error) {
-    logger.error('item.list.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Item');
   }

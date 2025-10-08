@@ -31,7 +31,6 @@ export const createGame = async (data: CreateGameCommand) => {
     logger.info('game.create.success', { gameId: result.id });
     return result;
   } catch (error) {
-    logger.error('game.create.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Game');
   }
@@ -50,7 +49,6 @@ export const updateGame = async (data: UpdateGameCommand) => {
     logger.info('game.update.success', { gameId: result.id });
     return result;
   } catch (error) {
-    logger.error('game.update.failed', { error, id: data.id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Game');
   }
@@ -66,7 +64,6 @@ export const deleteGame = async (id: string) => {
     });
     logger.info('game.delete.success', { gameId: result.id });
   } catch (error) {
-    logger.error('game.delete.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Game');
   }
@@ -89,7 +86,6 @@ export const getGame = async (id: string) => {
       );
     return result;
   } catch (error) {
-    logger.error('game.get.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Game');
   }

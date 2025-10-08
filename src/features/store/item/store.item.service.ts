@@ -26,10 +26,10 @@ import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 export const createStoreItem = async (command: unknown) => {
   try {
     const data = createStoreItemCommandSchema.parse(command);
-    ensurePermission('storeItem/OWN_CREATE', { allowRoles: ['USER'], ownerId: data.sellerId });
     logger.debug('storeItem.create.start', data);
     const result = await prisma.$transaction(async tx => {
       const userItem = await getUserItemById(tx, data.userItemId);
+      ensurePermission('storeItem/OWN_CREATE', { allowRoles: ['USER'], ownerId: userItem.userId });
       const [ok, ruleErr] = await rulesService.runRules<StoreItemCreateCtx>('storeItem.create', {
         cmd: { quantity: data.quantity },
         userItem,
@@ -195,6 +195,7 @@ export const purchaseStoreItem = async (storeItemId: string, buyerId: string) =>
 export const listStoreItem = async (req: ListItemRequest) => {
   const { search, query, sort, cursor, limit } = req.query;
   try {
+    logger.debug('storeItem.list.start', { search, query, sort, cursor, limit });
     // temel izin: herkes listeleyebilir (kendi auth sistemine göre)
     ensurePermission('storeItem/QUERY', { allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'] });
     // kullanıcı SUPER_ADMIN mi?
@@ -245,7 +246,6 @@ export const listStoreItem = async (req: ListItemRequest) => {
     });
     return result;
   } catch (error) {
-    logger.error('storeItem.list.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'StoreItem');
   }
@@ -312,7 +312,6 @@ export const bidStoreItem = async (command: unknown) => {
     });
     return { data: result };
   } catch (error) {
-    logger.error('storeItem.bid.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'StoreItemBid');
   }

@@ -68,7 +68,7 @@ export async function authenticator(req: AuthRequest, _res: Response, next: Next
     setSecureContext(ctx, async () => next());
     logger.info('auth.success', { uid: decodedToken.uid, path: req.originalUrl });
   } catch (error) {
-    logger.error('auth.error', { error, path: req.originalUrl });
+    logger.warn('auth.error', { error, path: req.originalUrl });
     return next(new HttpError(401, 'Unauthorized access', { error, path: req.originalUrl }));
   }
 }

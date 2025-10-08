@@ -30,7 +30,6 @@ export const createConfiguration = async (data: CreateConfigurationCommand) => {
     logger.info('configuration.create.success', { id: result.id, key: result.key });
     return result;
   } catch (error) {
-    logger.error('configuration.create.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Configuration');
   }
@@ -49,7 +48,6 @@ export const updateConfiguration = async (data: UpdateConfigurationCommand) => {
     logger.info('configuration.update.success', { id: result.id });
     return result;
   } catch (error) {
-    logger.error('configuration.update.failed', { error, id: data.id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Configuration');
   }
@@ -65,7 +63,6 @@ export const deleteConfiguration = async (id: string) => {
     });
     logger.info('configuration.delete.success', { id: result.id, key: result.key });
   } catch (error) {
-    logger.error('configuration.delete.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Configuration');
   }
@@ -88,7 +85,6 @@ export const getConfiguration = async (id: string) => {
       );
     return result;
   } catch (error) {
-    logger.error('configuration.get.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Configuration');
   }
@@ -135,7 +131,6 @@ export const listConfiguration = async (req: ListItemRequest) => {
     logger.info('configuration.list.success', { count: items.length, totalItems });
     return listResult;
   } catch (error) {
-    logger.error('configuration.list.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Configuration');
   }
@@ -157,7 +152,6 @@ export async function getConfigurationByKey(key: string) {
     logger.info('configuration.get_by_key.success', { id: row.id, key: row.key });
     return { key: row.key, data: row.data };
   } catch (error) {
-    logger.error('configuration.get_by_key.failed', { error, key });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Configuration');
   }

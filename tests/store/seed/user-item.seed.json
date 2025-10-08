@@ -16,5 +16,23 @@
     "userId": "KFlCr4bv35P6YJYcRwbe2yc2Onl2",
     "itemId": "item-3",
     "quantity": 100
+  },
+  {
+    "id": "useritem-4",
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "itemId": "item-4",
+    "quantity": 1
+  },
+  {
+    "id": "filter-user-item",
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "itemId": "filter-item",
+    "quantity": 100
+  },
+  {
+    "id": "cursor-user-item",
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "itemId": "cursor-item",
+    "quantity": 100
   }
 ]

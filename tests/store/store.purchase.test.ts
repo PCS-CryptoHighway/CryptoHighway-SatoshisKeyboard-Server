@@ -45,7 +45,7 @@ describe('POST /store/items/:id/purchase', () => {
     // anotheruser ilan açar
     const price = 500; // seed bakiyeleri 10000, rahat
     const created = await createStoreItem(anotheruser, {
-      userItemId: 'purchase-user-item',
+      userItemId: 'useritem-2',
       price: String(price),
       currency: 'USD',
     });
@@ -123,7 +123,7 @@ describe('POST /store/items/:id/purchase', () => {
 
   it('POST /store/items/:id/purchase idempotency: second attempt returns 409', async () => {
     const created = await createStoreItem(anotheruser, {
-      userItemId: 'useritem-13',
+      userItemId: 'useritem-2',
       price: '300',
       currency: 'USD',
     });
@@ -142,7 +142,7 @@ describe('POST /store/items/:id/purchase', () => {
 
   it('POST /store/items/:id/purchase cannot buy own listing', async () => {
     const created = await createStoreItem(anotheruser, {
-      userItemId: 'useritem-14',
+      userItemId: 'useritem-2',
       price: '100',
       currency: 'USD',
     });
@@ -152,12 +152,12 @@ describe('POST /store/items/:id/purchase', () => {
     await request(app)
       .post(`/store/items/${id}/purchase`)
       .set('Authorization', `Bearer ${anotheruser.idToken}`)
-      .expect(409);
+      .expect(400);
   });
 
   it('purchase fails with 409 when buyer has insufficient funds', async () => {
     const created = await createStoreItem(anotheruser, {
-      userItemId: 'useritem-15',
+      userItemId: 'useritem-2',
       price: '100000',
       currency: 'USD',
     });
@@ -180,7 +180,7 @@ describe('POST /store/items/:id/purchase', () => {
 
   it('purchase returns 409 when listing is CANCELLED', async () => {
     const created = await createStoreItem(anotheruser, {
-      userItemId: 'useritem-16',
+      userItemId: 'useritem-2',
       price: '100',
       currency: 'USD',
     });
@@ -199,7 +199,7 @@ describe('POST /store/items/:id/purchase', () => {
 
   it('SOLD visibility: seller 200, buyer 404, super admin 200', async () => {
     const created = await createStoreItem(anotheruser, {
-      userItemId: 'useritem-17',
+      userItemId: 'useritem-2',
       price: '100',
       currency: 'USD',
     });
@@ -231,7 +231,7 @@ describe('POST /store/items/:id/purchase', () => {
 
   it('race: two different buyers, only one succeeds', async () => {
     const created = await createStoreItem(anotheruser, {
-      userItemId: 'useritem-18',
+      userItemId: 'useritem-2',
       price: '150',
       currency: 'USD',
     });

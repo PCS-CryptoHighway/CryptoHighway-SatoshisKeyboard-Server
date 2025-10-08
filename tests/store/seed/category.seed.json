@@ -10,5 +10,9 @@
   {
     "id": "item-category-3",
     "name": "item-category-3"
+  },
+  {
+    "id": "filter-category",
+    "name": "filter-category"
   }
 ]

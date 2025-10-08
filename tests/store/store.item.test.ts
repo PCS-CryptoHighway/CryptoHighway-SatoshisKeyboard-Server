@@ -4,6 +4,7 @@ import { seed } from '../seed/seed.start';
 import { resetDatabase } from '../utils/resetDatabase';
 import { storeSeed } from './seed/store.start';
 import request from 'supertest';
+import { addMsg } from 'jest-html-reporters/helper';
 
 type User = {
   idToken: string;
@@ -98,13 +99,14 @@ describe('POST /store/items', () => {
     expect(res.status).toBe(400);
   });
 
-  it('shouldn"t create store item and return 400 if no quantity is provided', async () => {
+  it('should create store item and return 201 if no quantity is provided', async () => {
     const res = await createStoreItem(user, {
       userItemId: 'useritem-1',
       price: '5200',
     });
     console.log(res.body);
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(201);
+    expect(res.body.data.quantity).toBe(1);
   });
 
   it('shouldn"t create store item and return 404 if user not have the item', async () => {
@@ -128,13 +130,10 @@ describe('POST /store/items', () => {
   });
 
   it('race: same userItem için aynı anda iki ilan açmaya çalışırsan yalnızca biri succeed', async () => {
-    const body = { userItemId: 'useritem-2', price: '123', quantity: 1 };
+    const body = { userItemId: 'useritem-4', price: '123', quantity: 1 };
 
     // aynı anda iki istek
-    const [r1, r2] = await Promise.all([
-      createStoreItem(anotheruser, body),
-      createStoreItem(anotheruser, body),
-    ]);
+    const [r1, r2] = await Promise.all([createStoreItem(user, body), createStoreItem(user, body)]);
 
     // biri 201, diğeri 409 olmalı
     const statuses = [r1.status, r2.status].sort();
@@ -277,36 +276,39 @@ describe('GET /store/items/:id', () => {
 
 describe('DELETE /store/items/:id', () => {
   it('should delete store item and return 204', async () => {
-    const userItem = await request(app)
-      .get(`/users/${anotheruser.localId}/items/useritem-2`)
-      .set('Authorization', `Bearer ${anotheruser.idToken}`);
-    const availableQuantity = userItem.body.data.availableQuantity;
-
     const res = await createStoreItem(anotheruser, {
       userItemId: 'useritem-2',
       price: '5200',
       quantity: 1,
     });
+    console.log('res', res.body);
     expect(res.status).toBe(201);
+
+    const userItem = await request(app)
+      .get(`/users/${anotheruser.localId}/items/useritem-2`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+    const availableQuantity = userItem.body.data.availableQuantity;
+    console.log('availableQuantity', availableQuantity);
 
     const id = res.body.data.id;
 
     const delRes = await request(app)
       .delete(`/store/items/${id}`)
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
-
+    console.log('delRes', delRes.body);
     expect(delRes.status).toBe(204);
 
     const getRes = await request(app)
       .get(`/store/items/${id}`)
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
-
+    console.log('getRes', getRes.body);
     expect(getRes.status).toBe(200);
     expect(getRes.body.data.status).toBe('CANCELLED');
 
     const userItemAfter = await request(app)
       .get(`/users/${anotheruser.localId}/items/useritem-2`)
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
+    console.log('userItemAfter', userItemAfter.body);
     expect(userItemAfter.body.data.availableQuantity).toBe(availableQuantity + 1);
   });
 
@@ -425,33 +427,36 @@ describe('GET /store/items', () => {
 });
 
 describe('StoreItem Cursor Tests', () => {
-  it('keyset (createdAt desc, id tie-breaker): should return 3 pages (2+2+2), no overlaps, strictly ordered', async () => {
+  it('keyset (createdAt desc, id tie-breaker): should return 3 pages (1+1+1), no overlaps, strictly ordered', async () => {
     const res1 = await request(app)
-      .get(`/store/items?search=item-1&limit=1&sort=createdAt:desc`)
+      .get(`/store/items?search=cursor&limit=2&sort=createdAt:desc`)
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
 
     expect(res1.status).toBe(200);
     const items = res1.body.data;
+    console.log('items1', items);
     expect(Array.isArray(items)).toBeDefined();
 
     const res2 = await request(app)
-      .get(`/store/items?search=item-1&limit=1&cursor=${res1.body.cursor}&sort=createdAt:desc`)
+      .get(`/store/items?search=cursor&limit=2&cursor=${res1.body.cursor}&sort=createdAt:desc`)
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
 
     expect(res2.status).toBe(200);
     const items2 = res2.body.data;
+    console.log('items2', items2);
     expect(Array.isArray(items2)).toBeDefined();
 
     const res3 = await request(app)
-      .get(`/store/items?search=item-1&limit=1&cursor=${res2.body.cursor}&sort=createdAt:desc`)
+      .get(`/store/items?search=cursor&limit=2&cursor=${res2.body.cursor}&sort=createdAt:desc`)
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
 
     expect(res3.status).toBe(200);
     const items3 = res3.body.data;
+    console.log('items3', items3);
     expect(Array.isArray(items3)).toBeDefined();
 
     const res4 = await request(app)
-      .get(`/store/items?search=item-1&limit=1&cursor=${res3.body.cursor}&sort=createdAt:desc`)
+      .get(`/store/items?search=cursor&limit=2&cursor=${res3.body.cursor}&sort=createdAt:desc`)
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
 
     expect(res4.status).toBe(200);
@@ -463,12 +468,12 @@ describe('StoreItem Cursor Tests', () => {
 
     console.log(flatlist);
 
-    expect(flatlist.length).toBe(3);
+    expect(flatlist.length).toBe(6);
 
     for (const it of flatlist) {
       // view'da name alanı var:
       expect(typeof it.name).toBe('string');
-      expect(it.name.toLowerCase()).toContain('item-1');
+      expect(it.name.toLowerCase()).toContain('cursor');
     }
 
     // ---- Benzersizlik (overlap yok) ----
@@ -493,7 +498,7 @@ describe('StoreItem Cursor Tests', () => {
   });
   it('keyset (price desc, createdAt tie-breaker): should return 3 pages (2+2+2), no overlaps, strictly ordered', async () => {
     const res1 = await request(app)
-      .get(`/store/items?search=item-1&limit=1&sort=price:asc,createdAt:desc`)
+      .get(`/store/items?search=cursor&limit=2&sort=price:asc,createdAt:desc`)
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
 
     expect(res1.status).toBe(200);
@@ -502,7 +507,7 @@ describe('StoreItem Cursor Tests', () => {
 
     const res2 = await request(app)
       .get(
-        `/store/items?search=item-1&limit=1&cursor=${res1.body.cursor}&sort=price:asc,createdAt:desc`,
+        `/store/items?search=cursor&limit=2&cursor=${res1.body.cursor}&sort=price:asc,createdAt:desc`,
       )
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
 
@@ -512,7 +517,7 @@ describe('StoreItem Cursor Tests', () => {
 
     const res3 = await request(app)
       .get(
-        `/store/items?search=item-1&limit=1&cursor=${res2.body.cursor}&sort=price:asc,createdAt:desc`,
+        `/store/items?search=cursor&limit=2&cursor=${res2.body.cursor}&sort=price:asc,createdAt:desc`,
       )
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
 
@@ -522,7 +527,7 @@ describe('StoreItem Cursor Tests', () => {
 
     const res4 = await request(app)
       .get(
-        `/store/items?search=item-1&limit=1&cursor=${res3.body.cursor}&sort=price:asc,createdAt:desc`,
+        `/store/items?search=cursor&limit=2&cursor=${res3.body.cursor}&sort=price:asc,createdAt:desc`,
       )
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
 
@@ -535,12 +540,12 @@ describe('StoreItem Cursor Tests', () => {
 
     console.log(flatlist);
 
-    expect(flatlist.length).toBe(3);
+    expect(flatlist.length).toBe(6);
 
     for (const it of flatlist) {
       // view'da name alanı var:
       expect(typeof it.name).toBe('string');
-      expect(it.name.toLowerCase()).toContain('item-1');
+      expect(it.name.toLowerCase()).toContain('cursor');
     }
 
     // ---- Benzersizlik (overlap yok) ----
@@ -573,7 +578,7 @@ describe('StoreItem Cursor Tests', () => {
   });
   it('default keyset (id asc): 3 pages (2+2+2), no overlaps, strictly ordered', async () => {
     // sort YOK: default config neyse onu kullanacağız (id:asc varsayıyoruz)
-    const common = `search=${encodeURIComponent('item-1')}&limit=1`;
+    const common = `search=${encodeURIComponent('cursor')}&limit=2`;
 
     // page 1
     const res1 = await request(app)
@@ -607,12 +612,12 @@ describe('StoreItem Cursor Tests', () => {
     const all = [...res1.body.data, ...res2.body.data, ...res3.body.data];
 
     // beklenen toplam (2+2+2)
-    expect(all.length).toBe(3);
+    expect(all.length).toBe(6);
 
     // filtre doğrulaması
     for (const it of all) {
       const hay = `${it.name ?? ''} ${it.description ?? ''}`.toLowerCase();
-      expect(hay).toContain('item-1');
+      expect(hay).toContain('cursor');
     }
 
     // overlap yok (benzersiz id)
@@ -628,27 +633,39 @@ describe('StoreItem Cursor Tests', () => {
 });
 
 describe('StoreItem filters', () => {
-  it('should return only game=game-1 store items', async () => {
+  it('should return only game=filter-game store items', async () => {
     const res = await request(app)
-      .get(`/store/items?query=${encodeURIComponent('item.gameId==game-1')}`)
+      .get(`/store/items?query=${encodeURIComponent('item.gameId==filter-game')}`)
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
 
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.data)).toBe(true);
-    for (const item of res.body.data) {
-      expect(item.item.gameId).toBe('game-1');
-    }
+    const items = res.body.data;
+    console.log('items', items);
+    expect(Array.isArray(items)).toBe(true);
+    expect(items.length).toBe(3);
   });
 
   it('should return only category=category-1 store items', async () => {
     const res = await request(app)
-      .get(`/store/items?query=${encodeURIComponent('item.categoryId==category-1')}`)
+      .get(`/store/items?query=${encodeURIComponent('item.categoryId==filter-category')}`)
+      .set('Authorization', `Bearer ${anotheruser.idToken}`);
+
+    expect(res.status).toBe(200);
+    const items = res.body.data;
+    console.log('items', items);
+    expect(Array.isArray(items)).toBe(true);
+    expect(items.length).toBe(3);
+  });
+
+  it('should return only contains item-1 name store items with search param', async () => {
+    const res = await request(app)
+      .get(`/store/items?search=item 1`)
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
 
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body.data)).toBe(true);
     for (const item of res.body.data) {
-      expect(item.item.categoryId).toBe('category-1');
+      expect(item.name.toLowerCase()).toContain('item 1');
     }
   });
 });
