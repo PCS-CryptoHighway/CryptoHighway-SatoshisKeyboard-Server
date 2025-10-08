@@ -66,7 +66,6 @@ export const createRotation = async (data: CreateRotationCommand) => {
     logger.info('caravan.rotation.create.success', { id: result.id, type: result.type });
     return result;
   } catch (error) {
-    logger.error('caravan.rotation.create.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Rotation');
   }
@@ -110,7 +109,6 @@ export const updateRotation = async (data: UpdateRotationCommand) => {
     logger.info('caravan.rotation.update.success', { id: result.id });
     return result;
   } catch (error) {
-    logger.error('caravan.rotation.update.failed', { error, id: data.id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Rotation');
   }
@@ -127,7 +125,6 @@ export const deleteRotation = async (id: string) => {
     });
     logger.info('caravan.rotation.delete.success', { id: result.id });
   } catch (error) {
-    logger.error('caravan.rotation.delete.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Rotation');
   }
@@ -151,7 +148,6 @@ export const getRotation = async (id: string) => {
       );
     return result;
   } catch (error) {
-    logger.error('caravan.rotation.get.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Rotation');
   }
@@ -195,7 +191,6 @@ export const listRotation = async (req: ListItemRequest) => {
     logger.info('caravan.rotation.list.success', { count: items.length, totalItems });
     return listResult;
   } catch (error) {
-    logger.error('caravan.rotation.list.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Rotation');
   }
@@ -221,10 +216,6 @@ export const addRotationItems = async (data: AddRotationItemsCommand) => {
     logger.info('caravan.rotation.items.add.success', { rotationId, inserted: result.count });
     return result;
   } catch (error) {
-    logger.error('caravan.rotation.items.add.failed', {
-      error,
-      rotationId: data.rotationId,
-    });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'caravanRotationItem');
   }
@@ -265,10 +256,6 @@ export const deleteRotationItems = async (data: DeleteRotationItemsCommand) => {
     }
     throw new HttpError(400, 'You must provide itemIds or set all: true');
   } catch (error) {
-    logger.error('caravan.rotation.items.delete.failed', {
-      error,
-      rotationId: data.rotationId,
-    });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Rotation');
   }
@@ -325,7 +312,6 @@ export const getRotationItems = async (
     });
     return listResult;
   } catch (error) {
-    logger.error('caravan.rotation.items.list.failed', { error, rotationId });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'caravanRotationItem');
   }
@@ -358,7 +344,6 @@ export const getCurrentRotation = async (req: ListItemRequest) => {
     });
     return result;
   } catch (error) {
-    logger.error('caravan.rotation.current.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Rotation');
   }

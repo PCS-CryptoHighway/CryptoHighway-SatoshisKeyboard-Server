@@ -1,22 +1,18 @@
 [
   {
     "id": "item-category-1",
-    "name": "item-catgory-1"
+    "name": "item-category-1"
   },
   {
     "id": "item-category-2",
-    "name": "item-catgory-2"
+    "name": "item-category-2"
   },
   {
     "id": "item-category-3",
-    "name": "item-catgory-3"
+    "name": "item-category-3"
   },
   {
     "id": "filter-category",
-    "name": "Filter Category"
-  },
-  {
-    "id": "filter-category-2",
-    "name": "Filter Category 2"
+    "name": "filter-category"
   }
 ]

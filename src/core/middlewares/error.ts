@@ -22,23 +22,39 @@ export default function errorMiddleware(
           undefined,
           ErrorCode.INTERNAL_ERROR,
         );
-
-  logger.error({
-    message: httpError.message,
-    method: req.method,
-    url: req.originalUrl,
-    statusCode: httpError.statusCode,
-    ip: req.ip,
-    body: req.body,
-    query: req.query,
-    params: req.params,
-    stack: httpError.stack,
-    // Eğer detay varsa logla
-    ...(httpError.details ? { details: httpError.details } : {}),
-    // istersen error type'ı da ekleyebilirsin
-    errorName: httpError.name,
-    timestamp: new Date().toISOString(),
-  });
+  if (httpError.statusCode >= 500) {
+    logger.error({
+      message: httpError.message,
+      method: req.method,
+      url: req.originalUrl,
+      statusCode: httpError.statusCode,
+      ip: req.ip,
+      body: req.body,
+      query: req.query,
+      params: req.params,
+      stack: httpError.stack,
+      // Eğer detay varsa logla
+      ...(httpError.details ? { details: httpError.details } : {}),
+      // istersen error type'ı da ekleyebilirsin
+      errorName: httpError.name,
+      timestamp: new Date().toISOString(),
+    });
+  } else {
+    logger.warn({
+      message: httpError.message,
+      method: req.method,
+      url: req.originalUrl,
+      statusCode: httpError.statusCode,
+      ip: req.ip,
+      body: req.body,
+      query: req.query,
+      params: req.params,
+      stack: httpError.stack,
+      ...(httpError.details ? { details: httpError.details } : {}),
+      errorName: httpError.name,
+      timestamp: new Date().toISOString(),
+    });
+  }
 
   const code = getCodeFromHttpStatus(httpError.statusCode);
 

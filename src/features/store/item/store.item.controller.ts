@@ -17,13 +17,15 @@ export const createStoreItemHandler = async (
   next: NextFunction,
 ) => {
   try {
-    const { userItemId, currency, price } = req.body;
+    const { userItemId, currency, price, quantity, note } = req.body;
     const user = req.user?.uid;
     if (!user) throw new HttpError(401, 'unauthorized request');
-    const command: CreateStoreItemCommand = {
+    const command = {
       userItemId,
       currency,
       price,
+      quantity,
+      note,
       sellerId: user,
     };
     const result = await createStoreItem(command);

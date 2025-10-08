@@ -2,10 +2,9 @@ import { ListItemRequest } from '../../../core/types/schema';
 import { HttpError } from '../../../core/types/error';
 import { ensurePermission } from '../../../core/services/permission.service';
 import { prismaProblems } from '../../../utils/problems';
-import { getStoreItem } from '../../store/item/store.item.service';
 import prisma from '../../../core/config/db';
-import { StoreIncomingBidView, StoreUserBidView, UserStoreItemView } from './user.store.types';
-import { Prisma, StoreItemBidStatus, StoreItemStatus } from '@prisma/client';
+import { StoreIncomingBidView, StoreUserBidView } from './user.store.types';
+import { Prisma } from '@prisma/client';
 import { buildOrderBy } from '../../../utils/order-by';
 import { buildWhere } from '../../../utils/filter-parser';
 import {
@@ -96,34 +95,14 @@ export const listUserStoreItems = async (userId: string, req: ListItemRequest) =
     };
     const orderBy = buildOrderBy(sort, ITEM_SORT_CFG, ITEM_CURSOR_DEFAULTS);
     const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
-    const result = await listWithCursorKeyset<
-      Prisma.StoreItemWhereInput,
-      Prisma.StoreItemGetPayload<{ include: { seller: true } }>,
-      UserStoreItemView
-    >({
-      prismaFindMany: args =>
-        prisma.storeItem.findMany({
-          ...(args as Prisma.StoreItemFindManyArgs),
-          include: { seller: true },
-        }),
+    const result = await listWithCursorKeyset({
+      prismaFindMany: prisma.storeItem.findMany,
       sortCfg: ITEM_SORT_CFG,
       cursorDefaults: ITEM_CURSOR_DEFAULTS,
       where,
       orderByRaw: orderBy,
       cursor: cursor ? String(cursor) : undefined,
       limit: take,
-      mapRow: item => ({
-        id: item.id,
-        sellerId: item.sellerId,
-        name: item.name,
-        description: item.description,
-        imageUrl: item.imageUrl,
-        price: item.price.toString(),
-        currency: item.currency,
-        status: item.status,
-        createdAt: item.createdAt,
-        soldAt: item.soldAt ?? undefined,
-      }),
     });
     logger.info('item.list.success.cursor', {
       count: result.data.length,

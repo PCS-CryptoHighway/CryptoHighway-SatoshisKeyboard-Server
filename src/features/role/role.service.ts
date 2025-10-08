@@ -34,7 +34,6 @@ export const createRole = async (data: CreateRoleCommand) => {
     logger.info('role.create.success', { roleId: result.id });
     return result;
   } catch (error) {
-    logger.error('role.create.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Role');
   }
@@ -53,7 +52,6 @@ export const updateRole = async (data: UpdateRoleCommand) => {
     logger.info('role.update.success', { roleId: result.id });
     return result;
   } catch (error) {
-    logger.error('role.update.failed', { error, id: data?.id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Role');
   }
@@ -69,7 +67,6 @@ export const deleteRole = async (id: string) => {
     });
     logger.info('role.delete.success', { roleId: result.id });
   } catch (error) {
-    logger.error('role.delete.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Role');
   }
@@ -86,7 +83,6 @@ export const getRole = async (id: string) => {
     if (!result) throw new HttpError(404, `role with id: ${id} is not found`);
     return result;
   } catch (error) {
-    logger.error('role.get.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Role');
   }
@@ -130,7 +126,6 @@ export const listRole = async (req: ListItemRequest) => {
     logger.info('role.list.success', { count: items.length, totalItems });
     return listResult;
   } catch (error) {
-    logger.error('role.list.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Role');
   }
@@ -156,7 +151,6 @@ export const addRolePermissions = async (data: AddRolePermissionsCommand) => {
     logger.info('rolePermission.add.success', { roleId, inserted: result.count });
     return result;
   } catch (error) {
-    logger.error('rolePermission.add.failed', { error, roleId: data?.roleId });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'RolePermission');
   }
@@ -193,7 +187,6 @@ export const deleteRolePermissions = async (data: DeleteRolePermissionsCommand) 
     }
     throw new HttpError(400, 'You must provide permissionIds or set all: true');
   } catch (error) {
-    logger.error('rolePermission.delete.failed', { error, roleId: data?.roleId });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Role');
   }

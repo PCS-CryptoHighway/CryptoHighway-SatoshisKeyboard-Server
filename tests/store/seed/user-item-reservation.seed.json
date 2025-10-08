@@ -1,0 +1,74 @@
+[
+  {
+    "id": "user-item-reservation-1",
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "itemId": "cursor-item",
+    "userItemId": "cursor-user-item",
+    "storeItemId": "cursor-1",
+    "quantity": 1
+  },
+  {
+    "id": "user-item-reservation-2",
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "itemId": "cursor-item",
+    "userItemId": "cursor-user-item",
+    "storeItemId": "cursor-2",
+    "quantity": 1
+  },
+  {
+    "id": "user-item-reservation-3",
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "itemId": "cursor-item",
+    "userItemId": "cursor-user-item",
+    "storeItemId": "cursor-3",
+    "quantity": 1
+  },
+  {
+    "id": "user-item-reservation-4",
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "itemId": "cursor-item",
+    "userItemId": "cursor-user-item",
+    "storeItemId": "cursor-4",
+    "quantity": 1
+  },
+  {
+    "id": "user-item-reservation-5",
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "itemId": "cursor-item",
+    "userItemId": "cursor-user-item",
+    "storeItemId": "cursor-5",
+    "quantity": 1
+  },
+  {
+    "id": "user-item-reservation-6",
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "itemId": "cursor-item",
+    "userItemId": "cursor-user-item",
+    "storeItemId": "cursor-6",
+    "quantity": 1
+  },
+  {
+    "id": "user-item-reservation-7",
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "itemId": "filter-item",
+    "userItemId": "filter-user-item",
+    "storeItemId": "filter-1",
+    "quantity": 1
+  },
+  {
+    "id": "user-item-reservation-8",
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "itemId": "filter-item",
+    "userItemId": "filter-user-item",
+    "storeItemId": "filter-2",
+    "quantity": 1
+  },
+  {
+    "id": "user-item-reservation-9",
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "itemId": "filter-item",
+    "userItemId": "filter-user-item",
+    "storeItemId": "filter-3",
+    "quantity": 1
+  }
+]

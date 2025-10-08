@@ -29,11 +29,14 @@ describe('GET /users/:id/store', () => {
     const items = res.body.data;
     expect(res.status).toBe(200);
     expect(items).toBeDefined();
-    expect(items.length).toBe(6);
+    expect(items.length).toBe(5);
     expect(res.body.limit).toBe(20);
     expect(res.body.cursor).toBeDefined();
+    console.log(items);
     for (const item of items) {
       expect(item.sellerId).toBe(getuser.localId);
+      expect(item.quantity).toBeGreaterThan(0);
+      expect(item.note).toBeDefined();
     }
   });
 
@@ -108,7 +111,7 @@ describe('GET /users/:id/store', () => {
     console.log(bids);
     expect(res.status).toBe(200);
     expect(bids).toBeDefined();
-    expect(bids.length).toBe(7);
+    expect(bids.length).toBe(5);
   });
 
   it('should return store item bids with query', async () => {
@@ -119,6 +122,6 @@ describe('GET /users/:id/store', () => {
     console.log(bids);
     expect(res.status).toBe(200);
     expect(bids).toBeDefined();
-    expect(bids.length).toBe(3);
+    expect(bids.length).toBe(1);
   });
 });

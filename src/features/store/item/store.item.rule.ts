@@ -1,12 +1,16 @@
-import { Prisma, StoreItem, StoreItemStatus, UserItem, UserItemStatus } from '@prisma/client';
+import { Prisma, StoreItem, StoreItemStatus } from '@prisma/client';
 import { BusinessRule, rulesService } from '../../../core/services/rules.service';
 import { ErrorCode, HttpError } from '../../../core/types/error';
 import prisma from '../../../core/config/db';
+import { UserItemView } from '../../item/item.types';
 
 export type StoreItemCreateCtx = {
-  sellerId: string;
-  userItemId: string;
-  userItem: Pick<UserItem, 'userId' | 'itemId' | 'status'>; // preloaded
+  userItem: UserItemView;
+  cmd: { quantity: number };
+};
+
+export type StoreItemCancelCtx = {
+  storeItem: Pick<StoreItem, 'id' | 'status'>;
 };
 
 export type StoreItemBidCtx = {
@@ -15,22 +19,22 @@ export type StoreItemBidCtx = {
   bid: Prisma.Decimal;
 };
 
-/** Kural: Item zaten satışta olmamalı */
-export const userItemNotOnSaleRule: BusinessRule<StoreItemCreateCtx> = async ({
+export const storeItemCreateOnlyEnoughQuantityRule: BusinessRule<StoreItemCreateCtx> = async ({
   userItem,
-  userItemId,
+  cmd,
 }) => {
-  if (userItem.status === UserItemStatus.ON_SALE) {
+  if (userItem.availableQuantity < cmd.quantity) {
     return [
       false,
-      new HttpError(409, `item ${userItemId} is already ON_SALE`, undefined, ErrorCode.CONFLICT),
+      new HttpError(
+        409,
+        'not enough quantity',
+        { quantity: userItem.availableQuantity, required: cmd.quantity },
+        ErrorCode.CONFLICT,
+      ),
     ];
   }
   return [true];
-};
-
-export type StoreItemCancelCtx = {
-  storeItem: Pick<StoreItem, 'id' | 'status'>;
 };
 
 export const storeItemCancelOnlyActiveRule: BusinessRule<StoreItemCancelCtx> = async ({
@@ -108,6 +112,7 @@ rulesService.register<StoreItemBidCtx>('storeItem.bid', [
   storeItemBidOnlyLowerThanPriceRule,
 ]);
 
+rulesService.register<StoreItemCreateCtx>('storeItem.create', [
+  storeItemCreateOnlyEnoughQuantityRule,
+]);
 rulesService.register<StoreItemCancelCtx>('storeItem.cancel', [storeItemCancelOnlyActiveRule]);
-
-rulesService.register<StoreItemCreateCtx>('storeItem.create', [userItemNotOnSaleRule]);

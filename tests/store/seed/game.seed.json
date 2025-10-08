@@ -16,19 +16,19 @@
     "gameCode": "GAME_002"
   },
   {
-    "id": "filter-game",
-    "name": "Filter Game",
-    "description": "Description for Filter Game",
+    "id": "game-3",
+    "name": "Game 3",
+    "description": "Description for Game 3",
     "status": "INACTIVE",
-    "icon": "https://placehold.co/64x64?text=Filter+Game",
-    "gameCode": "GAME_004"
+    "icon": "https://placehold.co/64x64?text=Game+3",
+    "gameCode": "GAME_003"
   },
   {
-    "id": "filter-game-2",
-    "name": "Filter Game 2",
-    "description": "Description for Filter Game 2",
-    "status": "INACTIVE",
-    "icon": "https://placehold.co/64x64?text=Filter+Game+2",
-    "gameCode": "GAME_005"
+    "id": "filter-game",
+    "name": "filter-game",
+    "description": "Description for filter-game",
+    "status": "ACTIVE",
+    "icon": "https://placehold.co/64x64?text=filter-game",
+    "gameCode": "GAME_004"
   }
 ]

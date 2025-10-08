@@ -22,7 +22,6 @@ export const createCategory = async (data: CreateCategoryCommand) => {
     logger.info('category.create.success', { categoryId: result.id });
     return result;
   } catch (error) {
-    logger.error('category.create.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Category');
   }
@@ -42,7 +41,6 @@ export const updateCategory = async (data: UpdateCategoryCommand) => {
     logger.info('category.update.success', { categoryId: result.id });
     return result;
   } catch (error) {
-    logger.error('category.update.failed', { error, id: data.id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Category');
   }
@@ -60,7 +58,6 @@ export const deleteCategory = async (id: string) => {
     logger.info('category.delete.success', { categoryId: result.id });
     return result;
   } catch (error) {
-    logger.error('category.delete.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Category');
   }
@@ -77,7 +74,6 @@ export const getCategory = async (id: string) => {
     if (!result) throw new HttpError(404, `Category with id: ${id} is not found`);
     return result;
   } catch (error) {
-    logger.error('category.get.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Category');
   }
@@ -124,7 +120,6 @@ export const listCategory = async (req: ListItemRequest) => {
     logger.info('category.list.success', { count: items.length, totalItems });
     return listResult;
   } catch (error) {
-    logger.error('category.list.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Category');
   }

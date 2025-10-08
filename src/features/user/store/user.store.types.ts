@@ -1,4 +1,4 @@
-import { GameCurrency, StoreItemBidStatus, StoreItemStatus } from '@prisma/client';
+import { GameCurrency, StoreItemBidStatus } from '@prisma/client';
 
 // Kullanıcının bidlerinin listesini görüntülemek için kullanılır.
 export interface StoreUserBidView {
@@ -32,7 +32,7 @@ export interface UserStoreItemView {
   imageUrl: string;
   price: string;
   currency: GameCurrency;
-  status: StoreItemStatus;
   createdAt: Date;
-  soldAt?: Date;
+  quantity: number;
+  note?: string;
 }

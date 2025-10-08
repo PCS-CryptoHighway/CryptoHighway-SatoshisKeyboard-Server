@@ -3,127 +3,111 @@
     "id": "useritem-1",
     "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
     "itemId": "item-7",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-2",
     "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
     "itemId": "item-11",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-3",
     "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
-    "itemId": "item-6",
-    "status": "OWNED"
+    "itemId": "item-6"
   },
   {
     "id": "useritem-4",
     "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
-    "itemId": "item-12",
-    "status": "OWNED"
+    "itemId": "item-12"
   },
   {
     "id": "useritem-5",
     "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
-    "itemId": "item-9",
-    "status": "OWNED"
+    "itemId": "item-9"
   },
   {
     "id": "useritem-6",
     "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
-    "itemId": "item-2",
-    "status": "OWNED"
+    "itemId": "item-2"
   },
   {
     "id": "useritem-7",
     "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
-    "itemId": "item-10",
-    "status": "OWNED"
+    "itemId": "item-10"
   },
   {
     "id": "useritem-8",
     "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
-    "itemId": "item-4",
-    "status": "OWNED"
+    "itemId": "item-4"
   },
   {
     "id": "useritem-9",
     "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
-    "itemId": "item-1",
-    "status": "OWNED"
+    "itemId": "item-1"
   },
   {
     "id": "useritem-10",
     "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
-    "itemId": "item-13",
-    "status": "OWNED"
+    "itemId": "item-13"
   },
   {
     "id": "useritem-11",
     "userId": "7NmqJR1MFOebWlRGro91fRoll062",
     "itemId": "item-12",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-12",
     "userId": "7NmqJR1MFOebWlRGro91fRoll062",
     "itemId": "item-2",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-13",
     "userId": "7NmqJR1MFOebWlRGro91fRoll062",
-    "itemId": "item-6",
-    "status": "OWNED"
+    "itemId": "item-6"
   },
   {
     "id": "useritem-14",
     "userId": "7NmqJR1MFOebWlRGro91fRoll062",
-    "itemId": "item-13",
-    "status": "OWNED"
+    "itemId": "item-13"
   },
   {
     "id": "useritem-15",
     "userId": "65jwlyP3bdbOZLCD66U3nLeTdsu1",
     "itemId": "item-7",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-16",
     "userId": "65jwlyP3bdbOZLCD66U3nLeTdsu1",
-    "itemId": "item-12",
-    "status": "OWNED"
+    "itemId": "item-12"
   },
   {
     "id": "useritem-17",
     "userId": "65jwlyP3bdbOZLCD66U3nLeTdsu1",
-    "itemId": "item-11",
-    "status": "OWNED"
+    "itemId": "item-11"
   },
   {
     "id": "useritem-18",
     "userId": "65jwlyP3bdbOZLCD66U3nLeTdsu1",
-    "itemId": "item-3",
-    "status": "OWNED"
+    "itemId": "item-3"
   },
   {
     "id": "useritem-19",
     "userId": "65jwlyP3bdbOZLCD66U3nLeTdsu1",
-    "itemId": "item-1",
-    "status": "OWNED"
+    "itemId": "item-1"
   },
   {
     "id": "useritem-20",
     "userId": "65jwlyP3bdbOZLCD66U3nLeTdsu1",
-    "itemId": "item-4",
-    "status": "OWNED"
+    "itemId": "item-4"
   },
   {
     "id": "useritem-21",
     "userId": "65jwlyP3bdbOZLCD66U3nLeTdsu1",
-    "itemId": "item-13",
-    "status": "OWNED"
+    "itemId": "item-13"
   },
   {
     "id": "useritem-22",
@@ -244,43 +228,43 @@
     "id": "useritem-45",
     "userId": "oKMgAQ1h8aMY4qgOyqyPGSX3NuJ2",
     "itemId": "item-15",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-46",
     "userId": "oKMgAQ1h8aMY4qgOyqyPGSX3NuJ2",
     "itemId": "item-3",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-47",
     "userId": "k5CnMSwRmnhUADxqZSwvfuWssMH2",
     "itemId": "item-10",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-48",
     "userId": "k5CnMSwRmnhUADxqZSwvfuWssMH2",
     "itemId": "item-5",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-49",
     "userId": "k5CnMSwRmnhUADxqZSwvfuWssMH2",
     "itemId": "item-6",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-50",
     "userId": "k5CnMSwRmnhUADxqZSwvfuWssMH2",
     "itemId": "item-4",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-51",
     "userId": "7ux2dEmRffMC3LEWVPeBAhBqgm42",
     "itemId": "item-13",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-52",
@@ -291,84 +275,84 @@
     "id": "useritem-53",
     "userId": "7ux2dEmRffMC3LEWVPeBAhBqgm42",
     "itemId": "item-2",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-54",
     "userId": "7ux2dEmRffMC3LEWVPeBAhBqgm42",
     "itemId": "item-4",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-55",
     "userId": "7ux2dEmRffMC3LEWVPeBAhBqgm42",
     "itemId": "item-12",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-56",
     "userId": "7ux2dEmRffMC3LEWVPeBAhBqgm42",
     "itemId": "item-6",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-57",
     "userId": "7ux2dEmRffMC3LEWVPeBAhBqgm42",
     "itemId": "item-11",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-58",
     "userId": "surVgt0OMDXos4oXhJaGrXQrp3J2",
     "itemId": "item-1",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-59",
     "userId": "surVgt0OMDXos4oXhJaGrXQrp3J2",
     "itemId": "item-2",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-60",
     "userId": "surVgt0OMDXos4oXhJaGrXQrp3J2",
     "itemId": "item-3",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-61",
     "userId": "surVgt0OMDXos4oXhJaGrXQrp3J2",
     "itemId": "item-4",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-62",
     "userId": "surVgt0OMDXos4oXhJaGrXQrp3J2",
     "itemId": "item-5",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-63",
     "userId": "surVgt0OMDXos4oXhJaGrXQrp3J2",
     "itemId": "item-6",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-64",
     "userId": "surVgt0OMDXos4oXhJaGrXQrp3J2",
     "itemId": "item-7",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-65",
     "userId": "surVgt0OMDXos4oXhJaGrXQrp3J2",
     "itemId": "item-8",
-    "status": "ON_SALE"
+    "quantity": 1
   },
   {
     "id": "useritem-66",
     "userId": "surVgt0OMDXos4oXhJaGrXQrp3J2",
     "itemId": "item-9",
-    "status": "ON_SALE"
+    "quantity": 1
   }
 ]

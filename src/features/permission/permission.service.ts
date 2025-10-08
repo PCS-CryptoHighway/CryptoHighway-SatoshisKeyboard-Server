@@ -22,7 +22,6 @@ export const createPermission = async (data: CreatePermissionCommand) => {
     logger.info('permission.create.success', { id: permission.id });
     return permission;
   } catch (error) {
-    logger.error('permission.create.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Permission');
   }
@@ -42,7 +41,6 @@ export const updatePermission = async (data: UpdatePermissionCommand) => {
     logger.info('permission.update.success', { id: permission.id });
     return permission;
   } catch (error) {
-    logger.error('permission.update.failed', { error, id: data.id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Permission');
   }
@@ -56,7 +54,6 @@ export const deletePermission = async (id: string) => {
     await prisma.permission.delete({ where: { id } });
     logger.info('permission.delete.success', { id });
   } catch (error) {
-    logger.error('permission.delete.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Permission');
   }

@@ -83,7 +83,6 @@ export const createOffer = async (data: CreateOfferCommand) => {
 
     return created;
   } catch (error) {
-    logger.error('offer.create.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Offer');
   }
@@ -140,7 +139,6 @@ export const deleteOffer = async (command: ChangeOfferStatusCommand) => {
 
     return result;
   } catch (error) {
-    logger.error('offer.delete.failed', { error, id: command.id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Offer');
   }
@@ -157,7 +155,6 @@ export const getOffer = async (id: string) => {
     if (!result) throw new HttpError(404, `Offer with id: ${id} is not found`);
     return result;
   } catch (error) {
-    logger.error('offer.get.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Offer');
   }
@@ -200,7 +197,6 @@ export const listOffer = async (req: ListItemRequest) => {
     };
     return listResult;
   } catch (error) {
-    logger.error('offer.list.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Offer');
   }
@@ -271,7 +267,6 @@ export const acceptOffer = async (offerId: string, takerId: string) => {
 
     return result;
   } catch (error) {
-    logger.error('offer.accept.failed', { error, offerId, takerId });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Offer');
   }

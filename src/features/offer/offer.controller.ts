@@ -28,7 +28,6 @@ export async function createOfferHandler(req: AuthRequest, res: Response, next: 
     logger.info('offer.create.success', { offerId: result.id, makerId });
     res.status(201).json(result);
   } catch (error) {
-    logger.error('offer.create.error', { error, makerId });
     next(error);
   }
 }
@@ -46,7 +45,6 @@ export async function deleteOfferHandler(req: AuthRequest, res: Response, next: 
     logger.info('offer.delete.success', { offerId: id });
     res.status(204).send();
   } catch (error) {
-    logger.error('offer.delete.error', { error, offerId: id });
     next(error);
   }
 }
@@ -62,7 +60,6 @@ export async function getOfferHandler(req: AuthRequest, res: Response, next: Nex
     logger.info('offer.get.success', { offerId: id });
     res.status(200).json(responseModel);
   } catch (error) {
-    logger.error('offer.get.error', { error, offerId: id });
     next(error);
   }
 }
@@ -77,7 +74,6 @@ export const listOfferHandler = async (req: AuthRequest, res: Response, next: Ne
     logger.info('offer.list.success', { totalItems: (pageResult as any).totalItems });
     res.status(200).json(response);
   } catch (error) {
-    logger.error('offer.list.error', { error });
     next(error);
   }
 };
@@ -94,7 +90,6 @@ export async function acceptOfferHandler(req: AuthRequest, res: Response, next: 
     logger.info('offer.accept.success', { offerId: id, tradeId: result.id });
     res.status(201).json(result);
   } catch (error) {
-    logger.error('offer.accept.error', { error, offerId: req.params?.id });
     next(error);
   }
 }

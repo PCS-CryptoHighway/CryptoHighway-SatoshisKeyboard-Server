@@ -147,7 +147,6 @@ export const listStoreSale = async (req: ListItemRequest) => {
     });
     return result;
   } catch (error) {
-    logger.error('storeSale.list.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'StoreSale');
   }

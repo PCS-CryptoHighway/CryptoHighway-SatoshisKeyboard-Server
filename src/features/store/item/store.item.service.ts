@@ -1,62 +1,60 @@
-import { Prisma, StoreItem, StoreItemBidStatus, StoreItemStatus } from '@prisma/client';
+import { GameCurrency, Prisma, StoreItemBidStatus, StoreItemStatus } from '@prisma/client';
 import prisma from '../../../core/config/db';
 import logger from '../../../core/config/logger';
-import { ensurePermission, runAs } from '../../../core/services/permission.service';
+import { ensurePermission } from '../../../core/services/permission.service';
 import { rulesService } from '../../../core/services/rules.service';
 import { HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
-import {
-  changeUserItemOwner,
-  changeUserItemStatus,
-  getUserItemById,
-} from '../../item/item.service';
 import { StoreItemBidCtx, StoreItemCancelCtx, StoreItemCreateCtx } from './store.item.rule';
 import { bidStoreItemCommandSchema, createStoreItemCommandSchema } from './store.item.schema';
-import { CreateStoreItemCommand } from './store.item.types';
-import { ListResult } from '../../../core/rest/result';
 import { ListItemRequest } from '../../../core/types/schema';
-import {
-  buildKeysetWhereGeneric,
-  normalizeCursorPayload,
-  pickCursorFromRow,
-} from '../../../utils/keyset-where';
 import { STORE_ITEM_CURSOR_DEFAULTS, STORE_ITEM_SORT_CFG } from './store.item.config';
-import { buildOrderBy, toCursorOrderSpec } from '../../../utils/order-by';
-import { decodeCursor, encodeCursor } from '../../../utils/keyset-helpers';
+import { buildOrderBy } from '../../../utils/order-by';
 import { buildWhere } from '../../../utils/filter-parser';
 import { reserveFunds, transferOneToOneFunds } from '../../wallet/wallet.service';
 import { emitPurchaseCompleted } from './store.item.event';
 import { StoreIncomingBidView } from '../../user/store/user.store.types';
+import {
+  releaseUserItemReservation,
+  reserveUserItemReservation,
+  soldoutUserItemReservation,
+  transferUserItem,
+} from '../../user/item/user.item.service';
+import { getUserItemById } from '../../user/item/user.item.service';
+import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 
-export const createStoreItem = async (command: CreateStoreItemCommand) => {
+export const createStoreItem = async (command: unknown) => {
   try {
-    ensurePermission('storeItem/OWN_CREATE', { allowRoles: ['USER'], ownerId: command.sellerId });
     const data = createStoreItemCommandSchema.parse(command);
     logger.debug('storeItem.create.start', data);
     const result = await prisma.$transaction(async tx => {
       const userItem = await getUserItemById(tx, data.userItemId);
+      ensurePermission('storeItem/OWN_CREATE', { allowRoles: ['USER'], ownerId: userItem.userId });
       const [ok, ruleErr] = await rulesService.runRules<StoreItemCreateCtx>('storeItem.create', {
-        sellerId: data.sellerId,
-        userItemId: data.userItemId,
+        cmd: { quantity: data.quantity },
         userItem,
       });
       if (!ok) throw ruleErr;
-      await changeUserItemStatus(tx, {
-        userItemId: data.userItemId,
-        status: 'ON_SALE',
-      });
+
       const created = await tx.storeItem.create({
         data: {
           userItemId: data.userItemId,
           sellerId: data.sellerId,
-          currency: data.currency,
+          currency: GameCurrency.USD,
           price: new Prisma.Decimal(data.price),
-
+          quantity: data.quantity,
+          note: data.note,
           itemId: userItem.itemId,
           name: userItem.name,
           description: userItem.description,
           imageUrl: userItem.imageUrl,
         },
+      });
+
+      await reserveUserItemReservation(tx, {
+        userItemId: data.userItemId,
+        storeItemId: created.id,
+        quantity: data.quantity,
       });
       return created;
     });
@@ -125,10 +123,7 @@ export const deleteStoreItem = async (id: string): Promise<void> => {
 
     await prisma.$transaction(async tx => {
       // 1) UserItem geri OWNED
-      await changeUserItemStatus(tx, {
-        userItemId: existing.userItemId,
-        status: 'OWNED',
-      });
+      await releaseUserItemReservation(tx, existing.id);
 
       // 2) Hard delete yerine soft delete
       const { count } = await tx.storeItem.updateMany({
@@ -152,49 +147,44 @@ export const deleteStoreItem = async (id: string): Promise<void> => {
 export const purchaseStoreItem = async (storeItemId: string, buyerId: string) => {
   try {
     logger.debug('storeItem.purchase.start', { storeItemId, buyerId });
-
-    const existing = await prisma.storeItem.findUnique({ where: { id: storeItemId } });
-    if (!existing) throw new HttpError(404, 'StoreItem not found');
-
     ensurePermission('storeItem/PURCHASE', { allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'] });
-    if (existing.sellerId === buyerId) {
-      throw new HttpError(409, 'Seller cannot purchase own item');
-    }
 
     const result = await prisma.$transaction(async tx => {
-      // 1) Optimistic lock: sadece ACTIVE ise SOLD’a çek
-      const { count } = await tx.storeItem.updateMany({
+      const data = await tx.storeItem.updateManyAndReturn({
         where: { id: storeItemId, status: StoreItemStatus.ACTIVE },
         data: { status: StoreItemStatus.SOLD, soldAt: new Date() },
+        select: {
+          id: true,
+          sellerId: true,
+          userItemId: true,
+          itemId: true,
+          quantity: true,
+          price: true,
+          currency: true,
+        },
       });
-      if (count !== 1) throw new HttpError(409, 'Item is no longer available');
-
-      // 2) Fon transferi + status/owner değişimi — permission için SUPER_ADMIN olarak çalıştır
-      await runAs(async () => {
-        // Para transferi (Decimal: existing.price)
-        await transferOneToOneFunds(tx, {
-          fromUserId: buyerId,
-          toUserId: existing.sellerId,
-          currency: existing.currency,
-          amount: existing.price,
-        });
-
-        // UserItem: ON_SALE → OWNED
-        await changeUserItemStatus(tx, {
-          userItemId: existing.userItemId,
-          status: 'OWNED',
-        });
-
-        // Sahipliği buyer’a geçir
-        await changeUserItemOwner(tx, existing.userItemId, buyerId);
-      }, 'SUPER_ADMIN');
-
-      // 3) Güncel kaydı dön
-      return tx.storeItem.findUnique({ where: { id: storeItemId } });
+      if (data.length !== 1) throw new HttpError(409, 'Item is no longer available');
+      const updated = data[0];
+      if (updated.sellerId === buyerId) {
+        throw new HttpError(400, 'Seller cannot purchase own item');
+      }
+      await soldoutUserItemReservation(tx, updated.id);
+      await transferUserItem(tx, {
+        fromUserItemId: updated.userItemId,
+        toUserId: buyerId,
+        itemId: updated.itemId,
+        quantity: updated.quantity,
+      });
+      await transferOneToOneFunds(tx, {
+        fromUserId: buyerId,
+        toUserId: updated.sellerId,
+        currency: updated.currency,
+        amount: updated.price,
+      });
+      return updated;
     });
-
     logger.info('storeItem.purchase.success', { storeItemId, buyerId });
-    emitPurchaseCompleted({ storeItemId, buyerId, sellerId: existing.sellerId });
+    emitPurchaseCompleted({ storeItemId, buyerId, sellerId: result.sellerId });
     return;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -202,53 +192,12 @@ export const purchaseStoreItem = async (storeItemId: string, buyerId: string) =>
   }
 };
 
-async function listWithCursorKeyset(args: {
-  where: Prisma.StoreItemWhereInput;
-  orderByRaw: { [key: string]: 'asc' | 'desc' }[];
-  cursor?: string;
-  limit: number;
-}) {
-  // 1) Page-based sort → cursor-friendly spec
-  const orderSpec = toCursorOrderSpec(
-    args.orderByRaw,
-    STORE_ITEM_SORT_CFG,
-    STORE_ITEM_CURSOR_DEFAULTS,
-  );
-
-  // 2) Cursor’ı decode et ve tiplerine çevir
-  const rawPayload = decodeCursor<Record<string, unknown>>(args.cursor);
-  const after = normalizeCursorPayload(rawPayload, STORE_ITEM_SORT_CFG);
-
-  // 3) Keyset WHERE (N alanlı lexicographic)
-  const keysetWhere = buildKeysetWhereGeneric(after, orderSpec);
-
-  // 4) Prisma orderBy (dot-path)
-  const orderBy = orderSpec.map(o => ({ [o.key]: o.dir })) as any;
-
-  const rows = await prisma.storeItem.findMany({
-    where: { AND: [args.where, keysetWhere] },
-    orderBy,
-    take: args.limit,
-  });
-
-  // 5) Next cursor (satırdan alanları topla → encode)
-  const last = rows[rows.length - 1];
-  const nextCursor = last ? encodeCursor(pickCursorFromRow(last, orderSpec)) : undefined;
-
-  return {
-    data: rows,
-    cursor: nextCursor,
-    limit: args.limit,
-  };
-}
-
 export const listStoreItem = async (req: ListItemRequest) => {
   const { search, query, sort, cursor, limit } = req.query;
-
   try {
+    logger.debug('storeItem.list.start', { search, query, sort, cursor, limit });
     // temel izin: herkes listeleyebilir (kendi auth sistemine göre)
     ensurePermission('storeItem/QUERY', { allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'] });
-
     // kullanıcı SUPER_ADMIN mi?
     let isSuperAdmin = false;
     try {
@@ -257,13 +206,11 @@ export const listStoreItem = async (req: ListItemRequest) => {
     } catch {
       isSuperAdmin = false;
     }
-
     // Kullanıcı SUPER_ADMIN değilse status filtrelerini tamamen YOK SAY
     const rawQuery = Array.isArray(query) ? query : query ? [query] : [];
     const STATUS_RE = /^(status)(==|=cont=|>=|<=|>|<)/i;
     const sanitizedQuery = isSuperAdmin ? rawQuery : rawQuery.filter(q => !STATUS_RE.test(q));
     const hasStatusFilter = rawQuery.some(q => STATUS_RE.test(q));
-
     // where’i kur
     const baseWhere = buildWhere({
       search,
@@ -281,34 +228,24 @@ export const listStoreItem = async (req: ListItemRequest) => {
     };
 
     const orderByRaw = buildOrderBy(sort, STORE_ITEM_SORT_CFG, STORE_ITEM_CURSOR_DEFAULTS);
-    const isCursor = typeof limit !== 'undefined';
 
-    if (isCursor) {
-      const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
-      const result = await listWithCursorKeyset({
-        where,
-        orderByRaw,
-        cursor: cursor ? String(cursor) : undefined,
-        limit: take,
-      });
-      logger.info('storeItem.list.success.cursor', {
-        count: result.data.length,
-        nextCursor: result.cursor,
-        sort,
-      });
-      return result;
-    }
-
-    const [rows, totalItems] = await Promise.all([
-      prisma.storeItem.findMany({ where, orderBy: orderByRaw }),
-      prisma.storeItem.count({ where }),
-    ]);
-
-    const listResult: ListResult<StoreItem> = { data: rows, totalItems };
-    logger.info('storeItem.list.success.flat', { count: rows.length, totalItems, sort });
-    return listResult;
+    const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+    const result = await listWithCursorKeyset({
+      prismaFindMany: prisma.storeItem.findMany,
+      sortCfg: STORE_ITEM_SORT_CFG,
+      cursorDefaults: STORE_ITEM_CURSOR_DEFAULTS,
+      where,
+      orderByRaw,
+      cursor: cursor ? String(cursor) : undefined,
+      limit: take,
+    });
+    logger.info('storeItem.list.success.cursor', {
+      count: result.data.length,
+      nextCursor: result.cursor,
+      sort,
+    });
+    return result;
   } catch (error) {
-    logger.error('storeItem.list.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'StoreItem');
   }
@@ -375,7 +312,6 @@ export const bidStoreItem = async (command: unknown) => {
     });
     return { data: result };
   } catch (error) {
-    logger.error('storeItem.bid.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'StoreItemBid');
   }

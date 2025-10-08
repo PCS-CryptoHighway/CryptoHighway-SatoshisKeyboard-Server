@@ -45,7 +45,6 @@ export const createWallet = async (userId: string, db: Tx = prisma) => {
     logger.info('wallet.create.success', { walletId: result.id, userId: result.userId });
     return result;
   } catch (error) {
-    logger.error('wallet.create.failed', { error, userId });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Wallet');
   }
@@ -58,7 +57,6 @@ export const deleteWallet = async (id: string) => {
     const result = await prisma.wallet.delete({ where: { id } });
     logger.info('wallet.delete.success', { walletId: result.id });
   } catch (error) {
-    logger.error('wallet.delete.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Wallet');
   }
@@ -74,7 +72,6 @@ export const getWallet = async (id: string) => {
     if (!result) throw new HttpError(404, `Wallet with id: ${id} is not found`);
     return result;
   } catch (error) {
-    logger.error('wallet.get.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Wallet');
   }
@@ -89,7 +86,6 @@ export const getWalletByUserId = async (userId: string) => {
     if (!result) throw new HttpError(404, `Wallet for user: ${userId} is not found`);
     return result;
   } catch (error) {
-    logger.error('wallet.get_by_user.failed', { error, userId });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Wallet');
   }

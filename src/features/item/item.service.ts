@@ -33,7 +33,6 @@ export const createItem = async (data: CreateItemCommand) => {
     logger.info('item.create.success', { itemId: result.id });
     return result;
   } catch (error) {
-    logger.error('item.create.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Item');
   }
@@ -52,7 +51,6 @@ export const updateItem = async (data: UpdateItemCommand) => {
     logger.info('item.update.success', { itemId: result.id });
     return result;
   } catch (error) {
-    logger.error('item.update.failed', { error, id: data.id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Item');
   }
@@ -66,7 +64,6 @@ export const deleteItem = async (id: string) => {
     const result = await prisma.item.delete({ where: { id } });
     logger.info('item.delete.success', { itemId: result.id });
   } catch (error) {
-    logger.error('item.delete.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Item');
   }
@@ -89,7 +86,6 @@ export const getItem = async (id: string) => {
       );
     return result;
   } catch (error) {
-    logger.error('item.get.failed', { error, id });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Item');
   }
@@ -139,65 +135,57 @@ export const listItem = async (
     logger.info('item.list.success', { count: items.length, totalItems });
     return listResult;
   } catch (error) {
-    logger.error('item.list.failed', { error });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Item');
   }
 };
-//FIXME userItemId formatına geri dönecek
-export const getUserItemById = async (
-  db: Tx = prisma,
-  userItemId: string,
-): Promise<UserItemView> => {
+
+export const addItemToUser = async (db: Tx = prisma, userId: string, itemId: string) => {
   try {
-    logger.debug('userItem.get.start', { userItemId });
-    const userItem = await db.userItem.findUnique({
-      where: { id: userItemId },
-      select: {
-        userId: true,
-        status: true,
-        item: {
-          select: {
-            id: true,
-            name: true,
-            description: true,
-            imageUrl: true,
-            game: { select: { name: true } },
-            category: { select: { name: true } },
-          },
-        },
-      },
+    ensurePermission('item/ADD_TO_USER');
+    logger.debug('item.add.to.user.start', { userId, itemId });
+    const userItem = await db.userItem.create({
+      data: { userId, itemId },
     });
-    if (!userItem) {
-      throw new HttpError(
-        404,
-        `user item ${userItemId} is not found`,
-        undefined,
-        ErrorCode.ENTITY_NOT_FOUND,
-      );
-    }
-    ensurePermission('item/OWN_READ', {
-      ownerId: userItem.userId,
-      allowRoles: ['USER'],
-    });
-    const view: UserItemView = {
-      userId: userItem.userId,
-      itemId: userItem.item.id,
-      status: userItem.status,
-      name: userItem.item.name,
-      description: userItem.item.description,
-      imageUrl: userItem.item.imageUrl,
-      game: userItem.item.game.name,
-      category: userItem.item.category.name,
-    };
-    logger.info('userItem.get.success', { userItemId });
-    return view;
+    logger.info('item.add.to.user.success', { userId, itemId });
+    return userItem;
   } catch (error) {
     if (error instanceof HttpError) throw error;
-    throw prismaProblems(error, 'UserItem');
+    throw prismaProblems(error, 'Item');
   }
 };
 
+export const removeItemFromUser = async (db: Tx = prisma, id: string) => {
+  try {
+    ensurePermission('item/REMOVE_FROM_USER');
+    logger.debug('item.remove.from.user.start', { id });
+
+    // kural için status’u yükle
+    const existing = await db.userItem.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+    if (!existing) throw new HttpError(404, 'UserItem not found');
+
+    const [ok, err] = await rulesService.runRules<UserItemRemoveCtx>('userItem.remove', {
+      userItemId: id,
+      userItem: existing,
+    });
+    if (!ok) throw err;
+
+    // burası FK yüzünden fail ederse zaten prismaProblems map’ler
+    const deleted = await db.userItem.delete({ where: { id } });
+
+    logger.info('item.remove.from.user.success', { id });
+    return deleted;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Item');
+  }
+};
+
+/**
+deprecated
 export const changeUserItemStatus = async (
   db: Tx = prisma,
   command: ChangeUserItemStatusCommand,
@@ -234,51 +222,10 @@ export const changeUserItemStatus = async (
     throw prismaProblems(error, 'Item');
   }
 };
+ */
 
-export const addItemToUser = async (db: Tx = prisma, userId: string, itemId: string) => {
-  try {
-    ensurePermission('item/ADD_TO_USER');
-    logger.debug('item.add.to.user.start', { userId, itemId });
-    const userItem = await db.userItem.create({
-      data: { userId, itemId },
-    });
-    logger.info('item.add.to.user.success', { userId, itemId });
-    return userItem;
-  } catch (error) {
-    if (error instanceof HttpError) throw error;
-    throw prismaProblems(error, 'Item');
-  }
-};
-
-export const removeItemFromUser = async (db: Tx = prisma, id: string) => {
-  try {
-    ensurePermission('item/REMOVE_FROM_USER');
-    logger.debug('item.remove.from.user.start', { id });
-
-    // kural için status’u yükle
-    const existing = await db.userItem.findUnique({
-      where: { id },
-      select: { id: true, status: true },
-    });
-    if (!existing) throw new HttpError(404, 'UserItem not found');
-
-    const [ok, err] = await rulesService.runRules<UserItemRemoveCtx>('userItem.remove', {
-      userItemId: id,
-      userItem: existing,
-    });
-    if (!ok) throw err;
-
-    // burası FK yüzünden fail ederse zaten prismaProblems map’ler
-    const deleted = await db.userItem.delete({ where: { id } });
-
-    logger.info('item.remove.from.user.success', { id });
-    return deleted;
-  } catch (error) {
-    if (error instanceof HttpError) throw error;
-    throw prismaProblems(error, 'Item');
-  }
-};
-
+/**
+ * deprecated
 export const changeUserItemOwner = async (
   db: Tx = prisma,
   userItemId: string,
@@ -309,3 +256,4 @@ export const changeUserItemOwner = async (
     throw prismaProblems(error, 'Item');
   }
 };
+*/

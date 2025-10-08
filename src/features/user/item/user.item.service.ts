@@ -1,0 +1,308 @@
+import { ListItemRequest } from '../../../core/types/schema';
+import logger from '../../../core/config/logger';
+import { buildWhere } from '../../../utils/filter-parser';
+import { buildOrderBy } from '../../../utils/order-by';
+import { listWithCursorKeyset } from '../../../utils/cursor-helper';
+import { Prisma, UserItemReservationStatus } from '@prisma/client';
+import { USER_ITEM_SORT_CFG, USER_ITEM_CURSOR_DEFAULTS } from './user.item.config';
+import { UserItemDetailView, UserItemListView } from './user.item.types';
+import { prismaProblems } from '../../../utils/problems';
+import { ErrorCode, HttpError } from '../../../core/types/error';
+import prisma from '../../../core/config/db';
+import { reserveItemCommandSchema, transferItemCommandSchema } from './user.item.schema';
+import { TxOnly, Tx } from '../../../core/config/db';
+
+/** Kullanıcının item'larını listeler (paged/list) — availableQuantity her zaman hesaplanır. */
+export async function getUserItems(req: ListItemRequest, userId: string) {
+  try {
+    const { search, query, cursor, limit, sort } = req.query;
+    logger.debug('user.items.list.start', { userId, cursor, limit, sort });
+
+    const baseWhere = buildWhere({
+      search,
+      query,
+      searchFields: [], // istersen item.name vb. ekleyebiliriz
+    });
+
+    const where: Prisma.UserItemWhereInput = {
+      ...baseWhere,
+      userId,
+      quantity: { gt: 0 },
+    };
+
+    const orderByRaw = buildOrderBy(sort, USER_ITEM_SORT_CFG, USER_ITEM_CURSOR_DEFAULTS);
+    const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+
+    // 1) sayfa verisini çek
+    const page = await listWithCursorKeyset<
+      Prisma.UserItemWhereInput,
+      Prisma.UserItemGetPayload<{ include: { item: true } }>,
+      UserItemListView
+    >({
+      prismaFindMany: args =>
+        prisma.userItem.findMany({
+          ...(args as Prisma.UserItemFindManyArgs),
+          include: { item: true },
+        }),
+      sortCfg: USER_ITEM_SORT_CFG,
+      cursorDefaults: USER_ITEM_CURSOR_DEFAULTS,
+      where,
+      orderByRaw,
+      cursor: cursor ? String(cursor) : undefined,
+      limit: take,
+      mapRow: userItem => ({
+        id: userItem.id,
+        userId: userItem.userId,
+        itemId: userItem.item.id,
+        quantity: userItem.quantity,
+        // geçici; aşağıda gerçek available ile güncellenecek
+        availableQuantity: userItem.quantity,
+        name: userItem.item.name,
+        description: userItem.item.description,
+        imageUrl: userItem.item.imageUrl,
+        createdAt: userItem.createdAt,
+      }),
+    });
+
+    // 2) tek sorguda aktif rezervleri topla ve available'ı güncelle
+    if (page.data.length > 0) {
+      const userItemIds = page.data.map(r => r.id);
+
+      const holds = await prisma.userItemReservation.groupBy({
+        by: ['userItemId'],
+        where: {
+          userItemId: { in: userItemIds },
+          status: UserItemReservationStatus.ACTIVE,
+        },
+        _sum: {
+          quantity: true,
+          consumedQuantity: true,
+        },
+      });
+
+      const holdMap = new Map<string, number>(
+        holds.map(h => {
+          const q = Number(h._sum.quantity ?? 0);
+          const cq = Number(h._sum.consumedQuantity ?? 0);
+          const activeHold = Math.max(q - cq, 0);
+          return [h.userItemId, activeHold];
+        }),
+      );
+
+      for (const row of page.data) {
+        const activeHold = holdMap.get(row.id) ?? 0;
+        row.availableQuantity = Math.max(row.quantity - activeHold, 0);
+      }
+    }
+
+    logger.info('user.items.list.success.cursor', { count: page.data.length });
+    return page;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'User Items');
+  }
+}
+
+export const getUserItemById = async (
+  db: Tx = prisma,
+  userItemId: string,
+): Promise<UserItemDetailView> => {
+  try {
+    logger.debug('userItem.get.start', { userItemId });
+
+    // userItem temel bilgileri
+    const userItem = await db.userItem.findUnique({
+      where: { id: userItemId, quantity: { gt: 0 } },
+      select: {
+        userId: true,
+        itemId: true,
+        quantity: true,
+        item: {
+          select: {
+            id: true,
+            name: true,
+            description: true,
+            imageUrl: true,
+            game: { select: { name: true } },
+            category: { select: { name: true } },
+          },
+        },
+      },
+    });
+
+    if (!userItem) {
+      throw new HttpError(
+        404,
+        `user item ${userItemId} is not found`,
+        undefined,
+        ErrorCode.ENTITY_NOT_FOUND,
+      );
+    }
+
+    // aktif rezervleri topla
+    const holdAgg = await db.userItemReservation.aggregate({
+      where: { userItemId, status: UserItemReservationStatus.ACTIVE },
+      _sum: { quantity: true, consumedQuantity: true },
+    });
+
+    const sumQ = Number(holdAgg._sum.quantity ?? 0);
+    const sumCQ = Number(holdAgg._sum.consumedQuantity ?? 0);
+    const activeHold = Math.max(sumQ - sumCQ, 0);
+    const available = Math.max(userItem.quantity - activeHold, 0);
+
+    const view: UserItemDetailView = {
+      id: userItemId,
+      userId: userItem.userId,
+      itemId: userItem.item.id,
+      quantity: userItem.quantity, // total owned
+      availableQuantity: available, // her daim net available
+      name: userItem.item.name,
+      description: userItem.item.description,
+      imageUrl: userItem.item.imageUrl,
+      game: userItem.item.game.name,
+      category: userItem.item.category.name,
+    };
+
+    logger.info('userItem.get.success', { userItemId });
+    return view;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'UserItem');
+  }
+};
+
+export const reserveUserItemReservation = async (tx: TxOnly, cmd: unknown) => {
+  try {
+    const data = reserveItemCommandSchema.parse(cmd);
+    logger.debug('userItem.reserve.start', { ...data });
+    const userItem = await getUserItemById(tx, data.userItemId);
+    if (userItem.availableQuantity < data.quantity) {
+      throw new HttpError(400, 'INSUFFICIENT_AVAILABLE_QUANTITY');
+    }
+    const created = await tx.userItemReservation.create({
+      data: {
+        ...data,
+        userId: userItem.userId,
+        itemId: userItem.itemId,
+        status: UserItemReservationStatus.ACTIVE,
+        consumedQuantity: 0,
+      },
+    });
+    logger.info('userItem.reserve.success', { userItemId: created.userItemId });
+    return created;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'UserItemReservation');
+  }
+};
+
+export async function releaseUserItemReservation(tx: TxOnly, storeItemId: string) {
+  try {
+    logger.debug('userItem.release.start', { storeItemId });
+
+    // unique olduğundan findUnique kullanılabilir (schema'da unique olmalı)
+    const res = await tx.userItemReservation.findUnique({
+      where: { storeItemId }, // <-- @unique(storeItemId)
+      select: { id: true, status: true },
+    });
+
+    if (!res) {
+      logger.info('userItem.release.skip', { storeItemId, reason: 'no_reservation' });
+      return { released: false };
+    }
+    if (res.status !== UserItemReservationStatus.ACTIVE) {
+      logger.info('userItem.release.skip', { storeItemId, reason: `status_${res.status}` });
+      return { released: false };
+    }
+
+    await tx.userItemReservation.update({
+      where: { storeItemId },
+      data: { status: UserItemReservationStatus.CANCELLED },
+    });
+
+    logger.info('userItem.release.success', { storeItemId, reservationId: res.id });
+    return { released: true };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'UserItemReservation');
+  }
+}
+
+export async function soldoutUserItemReservation(tx: TxOnly, storeItemId: string) {
+  try {
+    logger.debug('userItem.soldout.start', { storeItemId });
+
+    const res = await tx.userItemReservation.findUnique({
+      where: { storeItemId },
+      select: { id: true, status: true, quantity: true },
+    });
+
+    if (!res) {
+      logger.info('userItem.soldout.skip', { storeItemId, reason: 'no_reservation' });
+      return { updated: false };
+    }
+    if (res.status !== UserItemReservationStatus.ACTIVE) {
+      logger.info('userItem.soldout.skip', { storeItemId, reason: `status_${res.status}` });
+      return { updated: false };
+    }
+
+    await tx.userItemReservation.update({
+      where: { storeItemId },
+      data: {
+        status: UserItemReservationStatus.SOLDOUT,
+        consumedQuantity: res.quantity, // tamamını tüket
+      },
+    });
+
+    logger.info('userItem.soldout.success', { storeItemId, reservationId: res.id });
+    return { updated: true };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'UserItemReservation');
+  }
+}
+
+export async function transferUserItem(tx: TxOnly, cmd: unknown) {
+  const data = transferItemCommandSchema.parse(cmd);
+  const { fromUserItemId, toUserId, itemId, quantity } = data;
+
+  logger.debug('userItem.transfer.start', { fromUserItemId, toUserId, itemId, quantity });
+
+  const seller = await tx.userItem.findUnique({
+    where: { id: fromUserItemId },
+    select: { id: true, userId: true, itemId: true, quantity: true },
+  });
+  if (!seller)
+    throw new HttpError(
+      404,
+      `user item ${fromUserItemId} is not found`,
+      undefined,
+      ErrorCode.ENTITY_NOT_FOUND,
+    );
+  if (seller.itemId !== itemId) throw new HttpError(400, 'ITEM_MISMATCH');
+  if (seller.userId === toUserId) throw new HttpError(400, 'CANNOT_TRANSFER_TO_SAME_USER');
+
+  // 1) Satıcıdan güvenli düş
+  const dec = await tx.userItem.updateMany({
+    where: { id: fromUserItemId, userId: seller.userId, itemId, quantity: { gte: quantity } },
+    data: { quantity: { decrement: quantity } },
+  });
+  if (dec.count === 0) throw new HttpError(400, 'INSUFFICIENT_QUANTITY');
+
+  // 2) Alıcıya ekle (composite unique: userId+itemId)
+  await tx.userItem.upsert({
+    where: { user_item_unique_user_item: { userId: toUserId, itemId } }, // <-- doğru selector adı
+    update: { quantity: { increment: quantity } },
+    create: { userId: toUserId, itemId, quantity },
+  });
+
+  logger.info('userItem.transfer.success', {
+    fromUserItemId,
+    sellerId: seller.userId,
+    toUserId,
+    itemId,
+    quantity,
+  });
+
+  return { transferred: true, quantity };
+}

@@ -5,7 +5,6 @@ import {
   getUser,
   updateUser,
   deleteUser,
-  getUserItems,
   getUserWallet,
   listUsers,
 } from './user.service';
@@ -51,18 +50,6 @@ export async function getUserHandler(req: AuthRequest, res: Response, next: Next
     const { id: userId } = req.params;
     const user = await getUser(userId);
     res.status(200).json(user);
-  } catch (error) {
-    next(error);
-  }
-}
-
-/** Kullanıcının item'larını listeler (paged/list). */
-export async function getUserItemsHandler(req: AuthRequest, res: Response, next: NextFunction) {
-  try {
-    const { id: userId } = req.params;
-    const query = listItemRequestSchema.parse({ query: req.query });
-    const result = await getUserItems(query, userId);
-    res.status(200).json(result);
   } catch (error) {
     next(error);
   }

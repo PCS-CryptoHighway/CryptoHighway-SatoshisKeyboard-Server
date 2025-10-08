@@ -40,7 +40,6 @@ export const preRegistrationRequest = async (email: string) => {
     const info = await sendPreRegistrationEmail(normEmail, token);
     logger.info('preRegistrationRequest.success', { email: normEmail, messageId: info.messageId });
   } catch (error) {
-    logger.error('preRegistrationRequest.failed', { err: error, email });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'PreRegistrationRequest');
   }
@@ -88,7 +87,6 @@ export const preRegistrationVerify = async (email: string, token: string) => {
     await sendPreRegistrationSuccessEmail(req.email);
     logger.info('preRegistrationVerify.success', { email: req.email });
   } catch (error) {
-    logger.error('preRegistrationVerify.failed', { err: error, email });
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'PreRegistrationRequest');
   }
