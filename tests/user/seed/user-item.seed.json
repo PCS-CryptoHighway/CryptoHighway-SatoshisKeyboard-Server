@@ -76,5 +76,29 @@
     "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
     "itemId": "item-6",
     "quantity": 1
+  },
+  {
+    "id": "will-be-accepted-user-item-1",
+    "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "itemId": "will-be-accepted-item-1",
+    "quantity": 8
+  },
+  {
+    "id": "will-be-rejected-user-item-1",
+    "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "itemId": "will-be-rejected-item-1",
+    "quantity": 8
+  },
+  {
+    "id": "will-be-pending-user-item-1",
+    "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "itemId": "will-be-pending-item-1",
+    "quantity": 8
+  },
+  {
+    "id": "will-be-cancelled-user-item-1",
+    "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "itemId": "will-be-cancelled-item-1",
+    "quantity": 8
   }
 ]

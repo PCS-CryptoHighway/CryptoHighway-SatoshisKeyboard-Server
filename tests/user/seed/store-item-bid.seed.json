@@ -61,5 +61,41 @@
     "currency": "USD",
     "status": "PLACED",
     "note": "test note"
+  },
+  {
+    "id": "will-be-accepted-store-item-bid-1",
+    "storeItemId": "will-be-accepted-store-item-1",
+    "bidderId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "bid": "800",
+    "currency": "USD",
+    "status": "PLACED",
+    "note": "test note"
+  },
+  {
+    "id": "will-be-rejected-store-item-bid-1",
+    "storeItemId": "will-be-rejected-store-item-1",
+    "bidderId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "bid": "800",
+    "currency": "USD",
+    "status": "PLACED",
+    "note": "test note"
+  },
+  {
+    "id": "will-be-pending-store-item-bid-1",
+    "storeItemId": "will-be-pending-store-item-1",
+    "bidderId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "bid": "800",
+    "currency": "USD",
+    "status": "PLACED",
+    "note": "test note"
+  },
+  {
+    "id": "will-be-cancelled-store-item-bid-1",
+    "storeItemId": "will-be-cancelled-store-item-1",
+    "bidderId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "bid": "800",
+    "currency": "USD",
+    "status": "PLACED",
+    "note": "test note"
   }
 ]

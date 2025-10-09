@@ -218,14 +218,15 @@ export const getStoreItemBid = async (db: Tx = prisma, storeItemBidId: string) =
 export const listUserStoreSales = async (userId: string, req: ListItemRequest) => {
   try {
     ensurePermission('storeItem/OWN_READ', { allowRoles: ['USER'], ownerId: userId });
-    const { sort, cursor, limit } = req.query;
+    const { sort, cursor, limit, query } = req.query;
     logger.debug('sale.list.start', {
       sort,
       cursor,
       limit,
+      query,
     });
     const where: Prisma.StoreSaleWhereInput = {
-      AND: [{ sellerId: userId }],
+      AND: [{ sellerId: userId }, buildWhere({ query })],
     };
     const orderBy = buildOrderBy(sort, SALE_SORT_CFG, SALE_CURSOR_DEFAULTS);
     const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
@@ -274,14 +275,15 @@ export const listUserStoreSales = async (userId: string, req: ListItemRequest) =
 export const listUserStorePurchases = async (userId: string, req: ListItemRequest) => {
   try {
     ensurePermission('storeItem/OWN_READ', { allowRoles: ['USER'], ownerId: userId });
-    const { sort, cursor, limit } = req.query;
+    const { sort, cursor, limit, query } = req.query;
     logger.debug('purchase.list.start', {
       sort,
       cursor,
       limit,
+      query,
     });
     const where: Prisma.StoreSaleWhereInput = {
-      AND: [{ buyerId: userId }],
+      AND: [{ buyerId: userId }, buildWhere({ query })],
     };
     const orderBy = buildOrderBy(sort, SALE_SORT_CFG, SALE_CURSOR_DEFAULTS);
     const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
@@ -470,6 +472,47 @@ export const pendingStoreItemBid = async (
         bidderId: updatedBid.bidderId,
         bidderUsername: updatedBid.bidder.username,
         bidderAvatarUrl: updatedBid.bidder.avatarUrl ?? '',
+        storeItemName: updatedBid.storeItem.name,
+        storeItemDescription: updatedBid.storeItem.description,
+        storeItemImageUrl: updatedBid.storeItem.imageUrl,
+        storeItemPrice: updatedBid.storeItem.price.toString(),
+        storeItemCurrency: updatedBid.storeItem.currency,
+        bid: updatedBid.bid.toString(),
+        currency: updatedBid.currency,
+        createdAt: updatedBid.createdAt,
+        status: updatedBid.status,
+        note: updatedBid.note ?? undefined,
+      };
+    });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Store Item Bid');
+  }
+};
+
+export const cancelStoreItemBid = async (storeItemBidId: string): Promise<StoreUserBidView> => {
+  try {
+    const result = await prisma.$transaction(async tx => {
+      const bid = await tx.storeItemBid.updateManyAndReturn({
+        where: { id: storeItemBidId, status: 'PLACED' },
+        data: { status: 'CANCELLED' },
+        include: { storeItem: true },
+      });
+      if (bid.length !== 1) throw new HttpError(409, 'Bid is not PLACED');
+      const updatedBid = bid[0];
+      ensurePermission('storeItem/OWN_CANCEL_BID', {
+        allowRoles: ['USER'],
+        ownerId: updatedBid.bidderId,
+      });
+      await releaseFunds(tx, {
+        userId: updatedBid.bidderId,
+        currency: updatedBid.currency,
+        amount: updatedBid.bid,
+      });
+      return {
+        id: updatedBid.id,
+        storeItemId: updatedBid.storeItem.id,
         storeItemName: updatedBid.storeItem.name,
         storeItemDescription: updatedBid.storeItem.description,
         storeItemImageUrl: updatedBid.storeItem.imageUrl,

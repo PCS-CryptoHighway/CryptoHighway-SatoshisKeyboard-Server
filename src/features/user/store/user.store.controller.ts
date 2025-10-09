@@ -11,6 +11,7 @@ import {
   acceptStoreItemBid,
   rejectStoreItemBid,
   pendingStoreItemBid,
+  cancelStoreItemBid,
 } from './user.store.service';
 
 // Kullanıcının store satışlarını listeler
@@ -146,6 +147,20 @@ export const pendingStoreItemBidHandler = async (
   try {
     const { bidId } = req.params;
     const result = await pendingStoreItemBid(bidId);
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const cancelStoreItemBidHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { bidId } = req.params;
+    const result = await cancelStoreItemBid(bidId);
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);

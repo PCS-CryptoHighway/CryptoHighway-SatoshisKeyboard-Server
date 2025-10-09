@@ -86,5 +86,57 @@
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
     "status": "CANCELLED",
     "soldAt": "2025-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "will-be-accepted-store-item-1",
+    "userItemId": "will-be-accepted-user-item-1",
+    "sellerId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "currency": "USD",
+    "price": "500",
+    "quantity": 5,
+    "note": "test note",
+    "itemId": "will-be-accepted-item-1",
+    "name": "will-be-accepted-item-1",
+    "description": "will-be-accepted-item-1 description",
+    "imageUrl": "https://placehold.co/200x200?text=will-be-accepted-item-1"
+  },
+  {
+    "id": "will-be-rejected-store-item-1",
+    "userItemId": "will-be-rejected-user-item-1",
+    "sellerId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "currency": "USD",
+    "price": "500",
+    "quantity": 5,
+    "note": "test note",
+    "itemId": "will-be-rejected-item-1",
+    "name": "will-be-rejected-item-1",
+    "description": "will-be-rejected-item-1 description",
+    "imageUrl": "https://placehold.co/200x200?text=will-be-rejected-item-1"
+  },
+  {
+    "id": "will-be-pending-store-item-1",
+    "userItemId": "will-be-pending-user-item-1",
+    "sellerId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "currency": "USD",
+    "price": "500",
+    "quantity": 5,
+    "note": "test note",
+    "itemId": "will-be-pending-item-1",
+    "name": "will-be-pending-item-1",
+    "description": "will-be-pending-item-1 description",
+    "imageUrl": "https://placehold.co/200x200?text=will-be-pending-item-1"
+  },
+  {
+    "id": "will-be-cancelled-store-item-1",
+    "userItemId": "will-be-cancelled-user-item-1",
+    "sellerId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "currency": "USD",
+    "price": "500",
+    "quantity": 5,
+    "note": "test note",
+    "itemId": "will-be-cancelled-item-1",
+    "name": "will-be-cancelled-item-1",
+    "description": "will-be-cancelled-item-1 description",
+    "imageUrl": "https://placehold.co/200x200?text=will-be-cancelled-item-1"
   }
 ]

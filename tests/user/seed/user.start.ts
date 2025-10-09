@@ -29,6 +29,9 @@ export async function userSeed() {
   const storeSales = JSON.parse(
     fs.readFileSync(path.resolve(__dirname, 'user-store-sale.seed.json'), 'utf-8'),
   );
+  const userItemReservations = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'user-item-reservation.seed.json'), 'utf-8'),
+  );
 
   for (const category of categories) {
     await prisma.category.upsert({
@@ -156,6 +159,14 @@ export async function userSeed() {
       create: {
         ...storeSale,
       },
+    });
+  }
+
+  for (const userItemReservation of userItemReservations) {
+    await prisma.userItemReservation.upsert({
+      where: { id: userItemReservation.id },
+      update: {},
+      create: { ...userItemReservation },
     });
   }
 }

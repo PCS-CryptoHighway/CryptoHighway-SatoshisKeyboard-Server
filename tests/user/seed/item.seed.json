@@ -88,5 +88,45 @@
     "itemCode": "ITM_009",
     "description": "This is delete item",
     "status": "ACTIVE"
+  },
+  {
+    "id": "will-be-accepted-item-1",
+    "gameId": "game-2",
+    "categoryId": "item-category-3",
+    "name": "will-be-accepted-item-1",
+    "imageUrl": "https://placehold.co/200x200?text=will-be-accepted-item-1",
+    "itemCode": "ITM_010",
+    "description": "This is will-be-accepted-item-1",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "will-be-rejected-item-1",
+    "gameId": "game-2",
+    "categoryId": "item-category-3",
+    "name": "will-be-rejected-item-1",
+    "imageUrl": "https://placehold.co/200x200?text=will-be-rejected-item-1",
+    "itemCode": "ITM_011",
+    "description": "This is will-be-rejected-item-1",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "will-be-pending-item-1",
+    "gameId": "game-2",
+    "categoryId": "item-category-3",
+    "name": "will-be-pending-item-1",
+    "imageUrl": "https://placehold.co/200x200?text=will-be-pending-item-1",
+    "itemCode": "ITM_012",
+    "description": "This is will-be-pending-item-1",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "will-be-cancelled-item-1",
+    "gameId": "game-2",
+    "categoryId": "item-category-3",
+    "name": "will-be-cancelled-item-1",
+    "imageUrl": "https://placehold.co/200x200?text=will-be-cancelled-item-1",
+    "itemCode": "ITM_013",
+    "description": "This is will-be-cancelled-item-1",
+    "status": "ACTIVE"
   }
 ]

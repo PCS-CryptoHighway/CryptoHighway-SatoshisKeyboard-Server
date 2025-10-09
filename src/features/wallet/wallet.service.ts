@@ -186,7 +186,7 @@ export const transferOneToOneFunds = async (db: TxOnly, cmd: unknown) => {
     const from = await withDrawFunds(db, { userId: fromUserId, currency, amount, source });
 
     // 2) sonra para girişi
-    const to = await depositFunds(db, { userId: toUserId, currency, amount, source });
+    const to = await depositFunds(db, { userId: toUserId, currency, amount });
 
     logger.info('wallet.transfer.success', {
       currency,

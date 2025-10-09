@@ -16,5 +16,13 @@
     "userId": "65jwlyP3bdbOZLCD66U3nLeTdsu1",
     "usdBalance": 0.0,
     "pcsBalance": 50.0
+  },
+  {
+    "id": "wallet-04",
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "usdBalance": 0,
+    "pcsBalance": 0,
+    "usdReserved": 3200,
+    "pcsReserved": 0
   }
 ]
