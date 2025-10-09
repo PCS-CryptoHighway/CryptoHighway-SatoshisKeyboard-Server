@@ -20,7 +20,7 @@
     "prisma:generate:dev": "dotenv -e .env.development -- npx prisma generate",
     "prisma:generate:prod": "dotenv -e .env.production -- npx prisma generate",
     "prisma:migrate:dev": "dotenv -e .env.development -- npx prisma migrate dev",
-    "prisma:migrate:prod": "dotenv -e .env.production -- npx prisma migrate deploy",
+    "prisma:migrate:prod": "dotenv -e .env.development -- npx prisma migrate deploy",
     "prisma:migrate:reset": "dotenv -e .env.development -- npx prisma migrate reset",
     "prisma:db:pull:dev": "dotenv -e .env.development -- npx prisma db pull",
     "prisma:db:pull:prod": "dotenv -e .env.production -- npx prisma db pull",
