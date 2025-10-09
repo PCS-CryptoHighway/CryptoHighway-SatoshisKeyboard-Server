@@ -1,0 +1,34 @@
+[
+  {
+    "id": "will-be-accepted-user-item-reservation-1",
+    "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "itemId": "will-be-accepted-item-1",
+    "userItemId": "will-be-accepted-user-item-1",
+    "storeItemId": "will-be-accepted-store-item-1",
+    "quantity": 5
+  },
+  {
+    "id": "will-be-rejected-user-item-reservation-1",
+    "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "itemId": "will-be-rejected-item-1",
+    "userItemId": "will-be-rejected-user-item-1",
+    "storeItemId": "will-be-rejected-store-item-1",
+    "quantity": 5
+  },
+  {
+    "id": "will-be-pending-user-item-reservation-1",
+    "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "itemId": "will-be-pending-item-1",
+    "userItemId": "will-be-pending-user-item-1",
+    "storeItemId": "will-be-pending-store-item-1",
+    "quantity": 5
+  },
+  {
+    "id": "will-be-cancelled-user-item-reservation-1",
+    "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "itemId": "will-be-cancelled-item-1",
+    "userItemId": "will-be-cancelled-user-item-1",
+    "storeItemId": "will-be-cancelled-store-item-1",
+    "quantity": 5
+  }
+]

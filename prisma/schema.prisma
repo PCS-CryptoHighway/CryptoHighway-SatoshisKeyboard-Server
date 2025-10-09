@@ -364,6 +364,7 @@ model StoreItem {
   sellerId    String
   currency    GameCurrency
   price       Decimal @db.Decimal(20, 2)
+  soldPrice   Decimal? @db.Decimal(20, 2)
   quantity    Int @default(1)
   createdAt   DateTime        @default(now())
   soldAt      DateTime?
@@ -378,7 +379,7 @@ model StoreItem {
   seller   User     @relation(fields: [sellerId], references: [id], onDelete: Cascade)
   item     Item     @relation(fields: [itemId], references: [id], onDelete: Restrict)
   bids StoreItemBid[]
-  sales StoreSale[]
+  sale StoreSale?
   userItemReservations UserItemReservation[]
 
   @@index([createdAt, id], map: "idx_storeitem_createdAt_id")
@@ -462,7 +463,8 @@ model StoreSale {
   seller User? @relation(fields: [sellerId], references: [id], onDelete: SetNull, name: "StoreItemSales")
   buyer User? @relation(fields: [buyerId], references: [id], onDelete: SetNull, name: "StoreItemPurchases")
   storeItem StoreItem @relation(fields: [storeItemId], references: [id], onDelete: Cascade)
-
+  
+  @@unique([storeItemId])
   @@unique([sellerId, buyerId, storeItemId])
   @@index([sellerId, createdAt])
   @@index([buyerId, createdAt])
@@ -475,6 +477,7 @@ enum StoreItemBidStatus {
   ACCEPTED
   REJECTED
   SOLDOUT
+  CANCELLED
 }
 
 enum StoreItemStatus {

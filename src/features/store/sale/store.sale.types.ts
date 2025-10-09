@@ -9,6 +9,7 @@ export interface StoreSaleView {
   storeItemDescription: string;
   storeItemImageUrl: string;
   storeItemPrice: string;
+  storeItemSoldPrice?: string | null;
   storeItemCurrency: GameCurrency;
   createdAt: Date;
 }

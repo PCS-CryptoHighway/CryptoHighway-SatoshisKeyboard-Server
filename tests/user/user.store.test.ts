@@ -86,6 +86,7 @@ describe('GET /users/:id/store', () => {
     expect(res.status).toBe(200);
     expect(bids).toBeDefined();
     expect(bids.length).toBe(6);
+    expect(bids[0].note).toBeDefined();
     expect(res.body.limit).toBe(20);
     expect(res.body.cursor).toBeDefined();
   });
@@ -112,6 +113,7 @@ describe('GET /users/:id/store', () => {
     expect(res.status).toBe(200);
     expect(bids).toBeDefined();
     expect(bids.length).toBe(5);
+    expect(bids[0].note).toBeDefined();
   });
 
   it('should return store item bids with query', async () => {

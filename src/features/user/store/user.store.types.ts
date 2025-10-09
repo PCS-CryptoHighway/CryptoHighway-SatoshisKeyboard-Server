@@ -13,6 +13,7 @@ export interface StoreUserBidView {
   storeItemPrice: string;
   storeItemCurrency: GameCurrency;
   status: StoreItemBidStatus;
+  note?: string;
 }
 
 // Kullanıcıya yapılan bidlerin listesini görüntülemek için kullanılır.
