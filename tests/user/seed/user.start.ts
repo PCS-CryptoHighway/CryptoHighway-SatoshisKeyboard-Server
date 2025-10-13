@@ -90,6 +90,7 @@ export async function userSeed() {
         avatarUrl: user.avatarUrl,
         isVerified: user.isVerified,
         status: user.status,
+        name: user.name,
       },
     });
   }

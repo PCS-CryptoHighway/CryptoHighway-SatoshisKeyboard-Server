@@ -16,12 +16,14 @@ const createdUser = {
   platform: 'IOS',
   avatarUrl: 'https://example.com/avatar.png',
   username: 'createuser_' + Math.floor(Math.random() * 10000),
+  name: 'createuser',
 };
 
 const createInvalidUser = {
   platform: 'TOASTER',
   avatarUrl: 'deneme',
   username: '1',
+  name: 'createuser',
 };
 
 const updatedAvatar = 'https://example.com/new-avatar.png';
@@ -74,6 +76,7 @@ describe('POST /users', () => {
     expect(res.body.data.identities).toBeDefined();
     expect(res.body.data.avatarUrl).toBe(createdUser.avatarUrl);
     expect(res.body.data.username).toBe(createdUser.username);
+    expect(res.body.data.name).toBe(createdUser.name);
     expect(res.body.data.lastLoginAt).toBeDefined();
   });
 
@@ -141,6 +144,7 @@ describe('GET /users/:id', () => {
     expect(res.body.data).toBeDefined();
     expect(res.body.data.email).toBe('getuser@cryptohighway.com');
     expect(res.body.data.id).toBe(user.localId);
+    expect(res.body.data.name).toBe('getuser');
   });
 
   it('should return 401 if auth token is missing', async () => {

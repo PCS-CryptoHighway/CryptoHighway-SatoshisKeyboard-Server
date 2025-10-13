@@ -3,6 +3,7 @@
     "id": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
     "username": "user",
     "email": "user@cryptohighway.com",
+    "name": "user",
     "identities": {
       "email": ["user@cryptohighway.com"]
     },
@@ -16,6 +17,7 @@
     "id": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "username": "anoutherUser",
     "email": "anotheruser@cryptohighway.com",
+    "name": "anoutherUser",
     "identities": {
       "email": ["anotheruser@cryptohighway.com"]
     },
@@ -29,6 +31,7 @@
     "id": "KFlCr4bv35P6YJYcRwbe2yc2Onl2",
     "username": "adminuser",
     "email": "adminuser@cryptohighway.com",
+    "name": "adminuser",
     "identities": {
       "email": ["adminuser@cryptohighway.com"]
     },
