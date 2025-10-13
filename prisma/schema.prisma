@@ -137,6 +137,7 @@ model RolePermission {
 
 model Item {
   id          String   @id @default(uuid())
+  parentId    String?
   gameId      String
   categoryId  String
   name        String
@@ -147,6 +148,8 @@ model Item {
   updatedAt   DateTime @updatedAt
   status      String
 
+  parent Item? @relation("ItemToItem", fields: [parentId], references: [id])
+  children Item[] @relation("ItemToItem")
   users      UserItem[]
   game       Game                  @relation(fields: [gameId], references: [id])
   category   Category              @relation(fields: [categoryId], references: [id])
