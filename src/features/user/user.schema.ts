@@ -16,6 +16,7 @@ export const createUserSchema = z.object({
       invalid_type_error: 'Invalid platform value',
     }),
     avatarUrl: z.string().url().optional(),
+    name: z.string().optional(),
   }),
 });
 
@@ -39,6 +40,7 @@ export const createUserCommandSchema = z.object({
   avatarUrl: z.string().url().optional(),
   status: z.enum(['ACTIVE', 'INACTIVE']),
   isVerified: z.boolean(),
+  name: z.string().optional(),
 });
 
 /** Kullanıcı güncelleme isteği/komutu şemaları. */
@@ -46,6 +48,7 @@ export const updateUserSchema = z.object({
   body: z
     .object({
       avatarUrl: z.string().url().optional(),
+      name: z.string().optional(),
     })
     .strict(),
 });
@@ -53,6 +56,7 @@ export const updateUserSchema = z.object({
 export const updateUserCommandSchema = z.object({
   id: z.string().min(1),
   avatarUrl: z.string().url().optional(),
+  name: z.string().optional(),
 });
 
 /** E-posta doğrulama/Onay şemaları. */

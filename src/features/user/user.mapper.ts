@@ -6,7 +6,7 @@ import { CreateUserCommand, UpdateUserCommand } from './user.types';
 export function toCreateCommand(req: AuthRequest): CreateUserCommand {
   const user = req.user;
   if (!user) throw new HttpError(401, 'Unauthorized');
-  const { platform, username, avatarUrl } = req.body;
+  const { platform, username, avatarUrl, name } = req.body;
   const email = user.email;
   const id = user.uid;
   if (!email) {
@@ -22,17 +22,19 @@ export function toCreateCommand(req: AuthRequest): CreateUserCommand {
     platform,
     avatarUrl: avatarUrl,
     isVerified: user.email_verified ?? false,
+    name,
   };
   return command;
 }
 
 /** İstekten UpdateUserCommand üretir. */
 export function toUpdateCommand(req: AuthRequest): UpdateUserCommand {
-  const { avatarUrl } = req.body;
+  const { avatarUrl, name } = req.body;
   const { id } = req.params;
   const command: UpdateUserCommand = {
     id,
     avatarUrl,
+    name,
   };
 
   return command;
