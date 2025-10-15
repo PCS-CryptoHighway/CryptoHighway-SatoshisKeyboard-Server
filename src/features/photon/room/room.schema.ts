@@ -19,8 +19,10 @@ export const createRoomCommandSchema = z.object({
 // --- Join Room ---
 export const joinRoomRequestSchema = z.object({
   body: z.object({
-    photonRoomId: z.string(),
     items: z.array(z.string()),
+  }),
+  params: z.object({
+    id: z.string().uuid(),
   }),
 });
 

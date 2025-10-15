@@ -1,5 +1,11 @@
 import { Router } from 'express';
-import { createRoomHandler } from './room.controller';
+import {
+  cancelRoomHandler,
+  changeHostHandler,
+  createRoomHandler,
+  joinRoomHandler,
+  leaveRoomHandler,
+} from './room.controller';
 import { createRoomRequestSchema, joinRoomRequestSchema } from './room.schema';
 import { validator } from '../../../core/middlewares/validator';
 

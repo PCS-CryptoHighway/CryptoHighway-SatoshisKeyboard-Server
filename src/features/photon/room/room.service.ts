@@ -137,6 +137,7 @@ export const changeHost = async (cmd: unknown, tx: Tx = prisma) => {
       data: {
         hostId: newHostIsParticipant.userId,
       },
+      select: getRoomSelect,
     });
     return updatedRoom;
   } catch (error) {
