@@ -1,5 +1,12 @@
 import { NextFunction, Request, Response } from 'express';
-import { cancelRoom, changeHost, createRoom, joinRoom, leaveRoom } from './room.service';
+import {
+  cancelRoom,
+  changeHost,
+  createRoom,
+  getRoomByPhotonId,
+  joinRoom,
+  leaveRoom,
+} from './room.service';
 import { AuthRequest } from '../../../core/types/request';
 
 export const createRoomHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -21,41 +28,51 @@ export const createRoomHandler = async (req: AuthRequest, res: Response, next: N
 export const joinRoomHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
-    const { userId } = req.body;
-    await joinRoom(id, userId);
+    const { items } = req.body;
+    const userId = req.user?.uid;
+    await joinRoom({ photonRoomId: id, userId, items });
     res.status(200).json({ message: 'Joined room successfully' });
   } catch (error) {
     next(error);
   }
 };
 
-export const leaveRoomHandler = async (req: Request, res: Response, next: NextFunction) => {
+export const leaveRoomHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
-    const { userId } = req.body;
-    await leaveRoom(id, userId);
-    res.status(200).json({ message: 'Left room successfully' });
+    const userId = req.user?.uid;
+    await leaveRoom({ photonRoomId: id, userId });
+    res.status(204).json({ message: 'Left room successfully' });
   } catch (error) {
     next(error);
   }
 };
 
-export const cancelRoomHandler = async (req: Request, res: Response, next: NextFunction) => {
+export const cancelRoomHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
-    const { userId } = req.body;
-    await cancelRoom(id, userId);
-    res.status(200).json({ message: 'Cancelled room successfully' });
+    await cancelRoom({ photonRoomId: id, userId: req.user?.uid });
+    res.status(204).json({ message: 'Cancelled room successfully' });
   } catch (error) {
     next(error);
   }
 };
 
-export const changeHostHandler = async (req: Request, res: Response, next: NextFunction) => {
+export const changeHostHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
-    const { userId } = req.body;
-    const room = await changeHost(id, userId);
+    const userId = req.user?.uid;
+    const room = await changeHost({ photonRoomId: id, newHostUserId: userId });
+    res.status(200).json({ data: room });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getRoomHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const { id } = req.params;
+    const room = await getRoomByPhotonId(id);
     res.status(200).json({ data: room });
   } catch (error) {
     next(error);
