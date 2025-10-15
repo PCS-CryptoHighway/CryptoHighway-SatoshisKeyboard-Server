@@ -40,7 +40,7 @@ model User {
   storeItems           StoreItem[]
   userRoles            UserRole[]
   rooms                Room[]                @relation("HostRooms")
-  players              RoomPlayer[]
+  players              Participant[]
   wallet               Wallet?
   topUpTransactions    TopupTransaction[]
   caravanItemPurchases CaravanPurchase[]
@@ -182,7 +182,7 @@ model UserItem {
   item                 Item                  @relation(fields: [itemId], references: [id], onDelete: Cascade)
   storeItems           StoreItem[]
   userItemReservations UserItemReservation[]
-  roomPlayers          RoomPlayer[]
+  roomPlayers          Participant[]
 
   @@unique([userId, itemId], name: "user_item_unique_user_item")
   @@index([userId, itemId], map: "idx_useritem_user_item")
@@ -484,20 +484,22 @@ model Room {
   hostId       String
   gameId       String
   photonRoomId String     @unique
+  maxPlayers   Int        @default(4)
   status       RoomStatus @default(ACTIVE)
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
+  cancelledAt  DateTime?
 
-  host    User         @relation("HostRooms", fields: [hostId], references: [id], onDelete: Cascade)
-  game    Game         @relation(fields: [gameId], references: [id], onDelete: Cascade)
-  players RoomPlayer[]
-  matches Match[]
+  host    User          @relation("HostRooms", fields: [hostId], references: [id], onDelete: Cascade)
+  game    Game          @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  players Participant[]
+  matches Match?
 
   @@index([status])
   @@index([gameId])
 }
 
-model RoomPlayer {
+model Participant {
   id             String     @id @default(uuid())
   roomId         String
   userId         String
@@ -512,7 +514,7 @@ model RoomPlayer {
 
 model Match {
   id         String      @id @default(uuid())
-  roomId     String
+  roomId     String      @unique
   status     MatchStatus @default(ACTIVE)
   createdAt  DateTime    @default(now())
   updatedAt  DateTime    @updatedAt
@@ -522,6 +524,25 @@ model Match {
 
   @@index([roomId])
   @@index([status, roomId])
+}
+
+model ApiKey {
+  id              String    @id @default(uuid())
+  name            String
+  salt            String
+  saltLookup      String    @unique
+  keyHash         String
+  fingerprint     String
+  scopes          String[]
+  owner           String
+  revokedAt       DateTime?
+  expiresAt       DateTime?
+  lastUsedAt      DateTime?
+  usageCount      BigInt    @default(0)
+  rateLimitPerMin Int       @default(0)
+  metadata        Json?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 }
 
 enum RoomStatus {

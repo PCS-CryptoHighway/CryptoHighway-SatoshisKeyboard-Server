@@ -1,24 +1,48 @@
-import z from 'zod';
-import { idParamSchema } from '../../../core/types/schema';
-import { RoomStatus } from '@prisma/client';
+import { z } from 'zod';
 
+// --- Create Room ---
 export const createRoomRequestSchema = z.object({
   body: z.object({
-    gameId: z.string(),
-    photonRoomId: z.string(),
-    hostId: z.string(),
+    gameId: z.string().uuid('Invalid game ID format'),
+    photonRoomId: z.string().min(1, 'Photon Room ID is required'),
+    items: z.array(z.string()),
   }),
 });
 
 export const createRoomCommandSchema = z.object({
-  gameId: z.string(),
+  gameId: z.string().uuid(),
   photonRoomId: z.string(),
-  hostId: z.string(),
+  hostId: z.string().uuid(),
+  items: z.array(z.string()),
 });
 
-export const updateRoomRequestSchema = z.object({
+// --- Join Room ---
+export const joinRoomRequestSchema = z.object({
   body: z.object({
-    status: z.nativeEnum(RoomStatus),
+    photonRoomId: z.string(),
+    items: z.array(z.string()),
   }),
-  params: idParamSchema.shape.params,
+});
+
+export const joinRoomCommandSchema = z.object({
+  photonRoomId: z.string(),
+  userId: z.string().uuid(),
+  items: z.array(z.string()),
+});
+
+// --- Leave Room ---
+export const leaveRoomCommandSchema = z.object({
+  photonRoomId: z.string(),
+  userId: z.string().uuid(),
+});
+
+// --- Cancel Room ---
+export const cancelRoomCommandSchema = z.object({
+  photonRoomId: z.string(),
+  userId: z.string().uuid(),
+});
+
+export const changeHostCommandSchema = z.object({
+  photonRoomId: z.string(),
+  newHostUserId: z.string().uuid(),
 });
