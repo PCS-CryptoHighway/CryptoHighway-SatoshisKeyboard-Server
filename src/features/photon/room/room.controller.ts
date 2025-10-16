@@ -7,9 +7,11 @@ import {
   joinRoom,
   leaveRoom,
   getRoomParticipantByRoomIdAndUserId,
+  listRoom,
 } from './room.service';
 import { AuthRequest } from '../../../core/types/request';
 import { HttpError } from '../../../core/types/error';
+import { listItemRequestSchema } from '../../../core/types/schema';
 
 export const createRoomHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
@@ -94,6 +96,16 @@ export const getParticipantHandler = async (
     }
     const participant = await getRoomParticipantByRoomIdAndUserId(id, userId);
     res.status(200).json({ data: participant });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getRoomListHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const query = listItemRequestSchema.parse({ query: req.query });
+    const rooms = await listRoom(query);
+    res.status(200).json(rooms);
   } catch (error) {
     next(error);
   }

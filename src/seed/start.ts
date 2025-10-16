@@ -47,14 +47,6 @@ export async function startSeed() {
 
   const wallets = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'wallet.seed.json'), 'utf-8'));
 
-  for (const category of categories) {
-    await prisma.category.upsert({
-      where: { id: category.id },
-      update: {},
-      create: { ...category },
-    });
-  }
-
   for (const game of games) {
     await prisma.game.upsert({
       where: { id: game.id },
@@ -62,6 +54,14 @@ export async function startSeed() {
       create: {
         ...game,
       },
+    });
+  }
+
+  for (const category of categories) {
+    await prisma.category.upsert({
+      where: { id: category.id },
+      update: {},
+      create: { ...category },
     });
   }
 

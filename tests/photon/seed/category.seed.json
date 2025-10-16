@@ -1,6 +1,14 @@
 [
   {
     "id": "item-category-1",
-    "name": "item-category-1"
+    "name": "Body"
+  },
+  {
+    "id": "item-category-2",
+    "name": "Chip"
+  },
+  {
+    "id": "item-category-3",
+    "name": "Controller"
   }
 ]

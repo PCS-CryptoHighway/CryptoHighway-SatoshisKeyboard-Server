@@ -84,10 +84,6 @@ export async function photonSeed() {
         id: participant.id,
         roomId: participant.roomId,
         userId: participant.userId,
-        equipmentItems:
-          participant.equipmentItems && participant.equipmentItems.length > 0
-            ? { connect: participant.equipmentItems.map((itemId: string) => ({ id: itemId })) }
-            : undefined,
       },
     });
   }

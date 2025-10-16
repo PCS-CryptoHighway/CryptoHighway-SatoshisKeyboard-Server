@@ -161,7 +161,6 @@ model Item {
   purchases            CaravanPurchase[]
   storeItems           StoreItem[]
   userItemReservations UserItemReservation[]
-  participantEquipmentItems ParticipantEquipmentItem[]
 }
 
 model Category {
@@ -186,6 +185,8 @@ model UserItem {
   item                 Item                  @relation(fields: [itemId], references: [id], onDelete: Cascade)
   storeItems           StoreItem[]
   userItemReservations UserItemReservation[]
+  participantEquipmentItems ParticipantEquipmentItem[]
+
 
   @@unique([userId, itemId], name: "user_item_unique_user_item")
   @@index([userId, itemId], map: "idx_useritem_user_item")
@@ -519,14 +520,14 @@ model Participant {
 model ParticipantEquipmentItem {
   id        String   @id @default(uuid())
   participantId String
-  itemId String
+  userItemId String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   participant Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
-  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  userItem UserItem @relation(fields: [userItemId], references: [id], onDelete: Cascade)
 
-  @@unique([participantId, itemId])
+  @@unique([participantId, userItemId])
 }
 
 model Match {

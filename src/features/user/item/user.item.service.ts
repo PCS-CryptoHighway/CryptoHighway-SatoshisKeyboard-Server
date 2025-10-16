@@ -123,6 +123,8 @@ export const getUserItemById = async (
             name: true,
             description: true,
             imageUrl: true,
+            gameId: true,
+            categoryId: true,
             game: { select: { name: true } },
             category: { select: { name: true } },
           },
@@ -159,6 +161,8 @@ export const getUserItemById = async (
       name: userItem.item.name,
       description: userItem.item.description,
       imageUrl: userItem.item.imageUrl,
+      gameId: userItem.item.gameId,
+      categoryId: userItem.item.categoryId,
       game: userItem.item.game.name,
       category: userItem.item.category.name,
     };

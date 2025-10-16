@@ -6,5 +6,13 @@
     "status": "ACTIVE",
     "icon": "https://placehold.co/64x64?text=Game+1",
     "gameCode": "GAME_001"
+  },
+  {
+    "id": "game-2",
+    "name": "Game 2",
+    "description": "Description for Game 2",
+    "status": "ACTIVE",
+    "icon": "https://placehold.co/64x64?text=Game+2",
+    "gameCode": "GAME_002"
   }
 ]

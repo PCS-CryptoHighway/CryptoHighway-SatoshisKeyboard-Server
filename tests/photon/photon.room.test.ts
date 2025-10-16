@@ -46,21 +46,21 @@ const createApiKey = async () => {
 
 const getRoomState = async (actor: User, photonRoomId: string) => {
   return await request(app)
-    .get(`/photon/room/${photonRoomId}`)
+    .get(`/photon/rooms/${photonRoomId}`)
     .set('Authorization', `Bearer ${actor.idToken}`)
     .set('x-api-key-minerift', API_KEY);
 };
 
 const getParticipantState = async (actor: User, photonRoomId: string) => {
   return await request(app)
-    .get(`/photon/room/${photonRoomId}/participant`)
+    .get(`/photon/rooms/${photonRoomId}/participant`)
     .set('Authorization', `Bearer ${actor.idToken}`)
     .set('x-api-key-minerift', API_KEY);
 };
 
 const createRoom = async (actor: User, photonRoomId: string, items: string[] = []) => {
   const response = await request(app)
-    .post('/photon/room')
+    .post('/photon/rooms')
     .set('Authorization', `Bearer ${actor.idToken}`)
     .set('x-api-key-minerift', API_KEY)
     .send({
@@ -75,7 +75,7 @@ const createRoom = async (actor: User, photonRoomId: string, items: string[] = [
 
 const joinRoomRaw = async (actor: User, photonRoomId: string, items: string[] = []) => {
   return await request(app)
-    .post(`/photon/room/${photonRoomId}/join`)
+    .post(`/photon/rooms/${photonRoomId}/join`)
     .set('Authorization', `Bearer ${actor.idToken}`)
     .set('x-api-key-minerift', API_KEY)
     .send({ items });
@@ -83,21 +83,21 @@ const joinRoomRaw = async (actor: User, photonRoomId: string, items: string[] = 
 
 const leaveRoomRaw = async (actor: User, photonRoomId: string) => {
   return await request(app)
-    .post(`/photon/room/${photonRoomId}/leave`)
+    .post(`/photon/rooms/${photonRoomId}/leave`)
     .set('Authorization', `Bearer ${actor.idToken}`)
     .set('x-api-key-minerift', API_KEY);
 };
 
 const cancelRoomRaw = async (actor: User, photonRoomId: string) => {
   return request(app)
-    .post(`/photon/room/${photonRoomId}/cancel`)
+    .post(`/photon/rooms/${photonRoomId}/cancel`)
     .set('Authorization', `Bearer ${actor.idToken}`)
     .set('x-api-key-minerift', API_KEY);
 };
 
 const changeHostRaw = async (newHost: User, photonRoomId: string) => {
   return await request(app)
-    .post(`/photon/room/${photonRoomId}/change-host`)
+    .post(`/photon/rooms/${photonRoomId}/change-host`)
     .set('Authorization', `Bearer ${newHost.idToken}`)
     .set('x-api-key-minerift', API_KEY)
     .send({ newHostUserId: newHost.localId });
@@ -118,7 +118,7 @@ describe('Room Lifecycle and Core Functionality', () => {
   it('should create a room, add the host as the first participant, then allow another user to join', async () => {
     const photonRoomId = 'e2e-lifecycle-room-1';
 
-    const createdRoom = await createRoom(hostUser, photonRoomId);
+    const createdRoom = await createRoom(hostUser, photonRoomId, ['user-item-1', 'user-item-2']);
     createdPhotonRoomIdForCleanup = photonRoomId;
     expect(createdRoom.hostId).toBe(hostUser.localId);
     expect(createdRoom.photonRoomId).toBe(photonRoomId);
@@ -129,6 +129,42 @@ describe('Room Lifecycle and Core Functionality', () => {
     const roomState = await getRoomState(hostUser, photonRoomId);
     expect(roomState.status).toBe(200);
     expect(roomState.body.data.players).toBe(2);
+  });
+
+  it('should create a room, add the host as the first participant, then error if the user item quantity is 0', async () => {
+    const photonRoomId = 'e2e-zero-quantity-item-room-1';
+    const createdRoom = await createRoom(hostUser, photonRoomId);
+    createdPhotonRoomIdForCleanup = photonRoomId;
+    expect(createdRoom.hostId).toBe(hostUser.localId);
+    expect(createdRoom.photonRoomId).toBe(photonRoomId);
+
+    const joinResponse = await joinRoomRaw(participantUser1, photonRoomId, ['user-item-3']);
+    expect(joinResponse.status).toBe(404);
+  });
+
+  it('should create a room, add the host as the first participant, then error if the user items category is same', async () => {
+    const photonRoomId = 'e2e-category-duplicate-item-room-1';
+    const createdRoom = await createRoom(hostUser, photonRoomId);
+    createdPhotonRoomIdForCleanup = photonRoomId;
+    expect(createdRoom.hostId).toBe(hostUser.localId);
+    expect(createdRoom.photonRoomId).toBe(photonRoomId);
+
+    const joinResponse = await joinRoomRaw(participantUser1, photonRoomId, [
+      'user-item-4',
+      'user-item-5',
+    ]);
+    expect(joinResponse.status).toBe(400);
+  });
+
+  it('should create a room, add the host as the first participant, then error if the user item gameId is not valid', async () => {
+    const photonRoomId = 'e2e-game-id-not-valid-room-1';
+    const createdRoom = await createRoom(hostUser, photonRoomId);
+    createdPhotonRoomIdForCleanup = photonRoomId;
+    expect(createdRoom.hostId).toBe(hostUser.localId);
+    expect(createdRoom.photonRoomId).toBe(photonRoomId);
+
+    const joinResponse = await joinRoomRaw(participantUser1, photonRoomId, ['user-item-6']);
+    expect(joinResponse.status).toBe(400);
   });
 
   it('should allow a participant to leave, and then the host to cancel the room', async () => {
@@ -210,7 +246,7 @@ describe('Room Negative Scenarios (Authorization & Logic)', () => {
     await createRoom(hostUser, photonRoomId1);
     createdPhotonRoomIdForCleanup = photonRoomId1;
     const response = await request(app)
-      .post('/photon/room')
+      .post('/photon/rooms')
       .set('Authorization', `Bearer ${hostUser.idToken}`)
       .set('x-api-key-minerift', API_KEY)
       .send({ gameId, photonRoomId: photonRoomId2, items: [] });
