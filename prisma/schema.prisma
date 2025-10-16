@@ -538,6 +538,7 @@ model Match {
   updatedAt  DateTime    @updatedAt
   finishedAt DateTime?
   score      String?
+  reward     Decimal?    @db.Decimal(20, 2)
   room       Room        @relation(fields: [roomId], references: [id], onDelete: Cascade)
 
   @@index([roomId])
