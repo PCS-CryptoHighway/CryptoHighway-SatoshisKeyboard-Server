@@ -14,7 +14,6 @@ const calculateSaltLookup = (rawKey: string): string => {
 export const validateApiKey = (requiredScopes: string[]) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      console.debug('Headers -> ', req.headers);
       const rawKey = req.headers['x-api-key-minerift'] as string;
       if (!rawKey) {
         throw new HttpError(401, 'Unauthorized Request', undefined, ErrorCode.UNAUTHORIZED_REQUEST);

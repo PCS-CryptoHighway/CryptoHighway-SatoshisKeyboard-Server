@@ -1,0 +1,14 @@
+[
+  {
+    "id": "user-item-1",
+    "userId": "cgBPrnhhzmSVzfgyRxtBfUcKQ3w2",
+    "itemId": "item-1",
+    "quantity": 100
+  },
+  {
+    "id": "user-item-2",
+    "userId": "cgBPrnhhzmSVzfgyRxtBfUcKQ3w2",
+    "itemId": "item-2",
+    "quantity": 100
+  }
+]

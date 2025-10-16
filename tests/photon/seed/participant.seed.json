@@ -1,0 +1,8 @@
+[
+  {
+    "id": "participant-1",
+    "roomId": "room-1",
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "equipmentItems": ["user-item-1", "user-item-2"]
+  }
+]

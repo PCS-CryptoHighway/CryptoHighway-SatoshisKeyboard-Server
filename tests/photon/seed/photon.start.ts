@@ -8,8 +8,18 @@ export async function photonSeed() {
   const filePath = path.resolve(__dirname, 'user.seed.json');
   const data = fs.readFileSync(filePath, 'utf-8');
   const users = JSON.parse(data);
-
+  const rooms = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'room.seed.json'), 'utf-8'));
+  const participants = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'participant.seed.json'), 'utf-8'),
+  );
   const games = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'game.seed.json'), 'utf-8'));
+  const categories = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'category.seed.json'), 'utf-8'),
+  );
+  const items = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'item.seed.json'), 'utf-8'));
+  const userItems = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'user-item.seed.json'), 'utf-8'),
+  );
 
   for (const user of users) {
     await prisma.user.upsert({
@@ -26,6 +36,58 @@ export async function photonSeed() {
       update: {},
       create: {
         ...game,
+      },
+    });
+  }
+
+  for (const room of rooms) {
+    await prisma.room.upsert({
+      where: { id: room.id },
+      update: {},
+      create: {
+        ...room,
+      },
+    });
+  }
+  for (const category of categories) {
+    await prisma.category.upsert({
+      where: { id: category.id },
+      update: {},
+      create: {
+        ...category,
+      },
+    });
+  }
+  for (const item of items) {
+    await prisma.item.upsert({
+      where: { id: item.id },
+      update: {},
+      create: {
+        ...item,
+      },
+    });
+  }
+  for (const userItem of userItems) {
+    await prisma.userItem.upsert({
+      where: { id: userItem.id },
+      update: {},
+      create: {
+        ...userItem,
+      },
+    });
+  }
+  for (const participant of participants) {
+    await prisma.participant.upsert({
+      where: { id: participant.id },
+      update: {},
+      create: {
+        id: participant.id,
+        roomId: participant.roomId,
+        userId: participant.userId,
+        equipmentItems:
+          participant.equipmentItems && participant.equipmentItems.length > 0
+            ? { connect: participant.equipmentItems.map((itemId: string) => ({ id: itemId })) }
+            : undefined,
       },
     });
   }

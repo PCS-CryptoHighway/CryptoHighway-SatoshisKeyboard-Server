@@ -6,8 +6,10 @@ import {
   getRoomByPhotonId,
   joinRoom,
   leaveRoom,
+  getRoomParticipantByRoomIdAndUserId,
 } from './room.service';
 import { AuthRequest } from '../../../core/types/request';
+import { HttpError } from '../../../core/types/error';
 
 export const createRoomHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
@@ -74,6 +76,24 @@ export const getRoomHandler = async (req: AuthRequest, res: Response, next: Next
     const { id } = req.params;
     const room = await getRoomByPhotonId(id);
     res.status(200).json({ data: room });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getParticipantHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { id } = req.params;
+    const userId = req.user?.uid;
+    if (!userId) {
+      throw new HttpError(401, 'Unauthorized');
+    }
+    const participant = await getRoomParticipantByRoomIdAndUserId(id, userId);
+    res.status(200).json({ data: participant });
   } catch (error) {
     next(error);
   }

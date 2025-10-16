@@ -1,0 +1,22 @@
+[
+  {
+    "id": "item-1",
+    "name": "item-1",
+    "description": "This is item 1.",
+    "status": "ACTIVE",
+    "gameId": "game-1",
+    "categoryId": "item-category-1",
+    "imageUrl": "https://placehold.co/200x200?text=Item+1",
+    "itemCode": "ITM_001"
+  },
+  {
+    "id": "item-2",
+    "gameId": "game-1",
+    "categoryId": "item-category-1",
+    "name": "Item 2",
+    "imageUrl": "https://placehold.co/200x200?text=Item+2",
+    "itemCode": "ITM_002",
+    "description": "This is item 2.",
+    "status": "ACTIVE"
+  }
+]

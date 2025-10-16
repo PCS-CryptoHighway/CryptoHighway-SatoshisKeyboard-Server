@@ -25,7 +25,7 @@ export const createRoom = async (cmd: unknown) => {
     const newRoom = await prisma.$transaction(async tx => {
       const existingRoom = await getRoomByHostId(data.hostId, tx);
       if (existingRoom) {
-        throw new HttpError(409, 'Room already exists.');
+        throw new HttpError(409, 'Host already has an active room.');
       }
       const room = await tx.room.create({
         data: {
@@ -190,6 +190,11 @@ export const getRoomParticipantByRoomIdAndUserId = async (
   try {
     const participant = await tx.participant.findUnique({
       where: { roomId_userId: { roomId, userId } },
+      select: {
+        id: true,
+        roomId: true,
+        userId: true,
+      },
     });
     if (!participant) {
       throw new HttpError(404, 'Participant not found.');
