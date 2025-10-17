@@ -1,0 +1,85 @@
+import { NextFunction, Request, Response } from 'express';
+import prisma from '../../core/config/db';
+import crypto from 'crypto';
+import { ErrorCode, HttpError } from '../../core/types/error';
+
+const calculateSaltLookup = (rawKey: string): string => {
+  return crypto.createHash('sha256').update(rawKey).digest('hex').slice(0, 16);
+};
+
+/**
+ * API Anahtarını doğrulayan ve scope kontrolü yapan bir Express middleware'i oluşturan fabrika fonksiyonu.
+ * @param requiredScopes Bu endpoint'e erişim için gerekli olan scope'ların (yetkilerin) listesi.
+ */
+export const validateApiKey = (requiredScopes: string[]) => {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const rawKey = req.headers['x-api-key-minerift'] as string;
+      if (!rawKey) {
+        throw new HttpError(401, 'Unauthorized Request', undefined, ErrorCode.UNAUTHORIZED_REQUEST);
+      }
+
+      // Adım 1: Gelen anahtardan `saltLookup` değerini hesapla
+      const saltLookup = calculateSaltLookup(rawKey);
+
+      // Adım 2: Veritabanından anahtarı `saltLookup` ile bul
+      const apiKey = await prisma.apiKey.findUnique({
+        where: { saltLookup },
+      });
+
+      // Anahtar bulunamazsa veya temel kontrollerden geçemezse reddet
+      if (!apiKey) {
+        throw new HttpError(401, 'Unauthorized', undefined, ErrorCode.UNAUTHORIZED_REQUEST);
+      }
+      if (apiKey.revokedAt) {
+        throw new HttpError(401, 'Unauthorized', undefined, ErrorCode.UNAUTHORIZED_REQUEST);
+      }
+      if (apiKey.expiresAt && apiKey.expiresAt < new Date()) {
+        throw new HttpError(401, 'Unauthorized', undefined, ErrorCode.UNAUTHORIZED_REQUEST);
+      }
+
+      // Adım 3: Hash'leri zamanlama saldırılarına karşı güvenli bir şekilde karşılaştır
+      const keyHashToCompare = crypto
+        .createHash('sha256')
+        .update(apiKey.salt + rawKey) // DB'deki salt + Gelen rawKey
+        .digest('hex');
+
+      const isKeyValid = crypto.timingSafeEqual(
+        Buffer.from(apiKey.keyHash),
+        Buffer.from(keyHashToCompare),
+      );
+
+      if (!isKeyValid) {
+        throw new HttpError(401, 'Unauthorized', undefined, ErrorCode.UNAUTHORIZED_REQUEST);
+      }
+
+      // Adım 4: Scope (Yetki) kontrolü
+      const hasAllScopes = requiredScopes.every(scope => apiKey.scopes.includes(scope));
+
+      if (!hasAllScopes) {
+        throw new HttpError(403, 'Forbidden', undefined, ErrorCode.FORBIDDEN_REQUEST);
+      }
+
+      // Adım 5: Kullanım istatistiklerini güncelle (bu işlemi beklemeden de yapabiliriz)
+      prisma.apiKey
+        .update({
+          where: { id: apiKey.id },
+          data: {
+            lastUsedAt: new Date(),
+            usageCount: {
+              increment: 1,
+            },
+          },
+        })
+        .catch(err => console.error('Failed to update API key usage stats:', err)); // Hata olursa logla ama akışı durdurma
+
+      // Doğrulama başarılı. İsteğe bağlı olarak sonraki adımlarda kullanmak üzere
+      // `req` objesine kullanıcı/anahtar bilgilerini ekleyebiliriz.
+      // Örneğin: (req as any).apiKeyOwner = apiKey.owner;
+
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
+};

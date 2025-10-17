@@ -21,6 +21,7 @@ import { setupSwagger } from './core/config/swagger';
 import preRegistrationRouter from './features/pre-registration/pre-registration.route';
 import { initEventConsumers } from './core/config/eventBus';
 import walletRouter from './features/wallet/wallet.route';
+import photonRouter from './features/photon/photon.route';
 
 const app = express();
 initEventConsumers();
@@ -63,6 +64,7 @@ app.use('/configurations', configurationRouter);
 app.use('/caravan', caravanRouter);
 app.use('/offers', offerRouter);
 app.use('/store', storeRouter);
+app.use('/photon', photonRouter);
 app.use(errorMiddleware);
 
 export default app;

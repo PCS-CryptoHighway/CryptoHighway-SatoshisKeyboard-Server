@@ -1,0 +1,62 @@
+[
+  {
+    "id": "item-1",
+    "name": "item-1",
+    "description": "This is item 1.",
+    "status": "ACTIVE",
+    "gameId": "game-1",
+    "categoryId": "item-category-1",
+    "imageUrl": "https://placehold.co/200x200?text=Item+1",
+    "itemCode": "ITM_001"
+  },
+  {
+    "id": "item-2",
+    "gameId": "game-1",
+    "categoryId": "item-category-2",
+    "name": "Item 2",
+    "imageUrl": "https://placehold.co/200x200?text=Item+2",
+    "itemCode": "ITM_002",
+    "description": "This is item 2.",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "item-3",
+    "name": "item-3",
+    "description": "This is item 3.",
+    "status": "ACTIVE",
+    "gameId": "game-1",
+    "categoryId": "item-category-2",
+    "imageUrl": "https://placehold.co/200x200?text=Item+3",
+    "itemCode": "ITM_003"
+  },
+  {
+    "id": "item-4",
+    "name": "item-4",
+    "description": "This is item 4.",
+    "status": "ACTIVE",
+    "gameId": "game-1",
+    "categoryId": "item-category-3",
+    "imageUrl": "https://placehold.co/200x200?text=Item+4",
+    "itemCode": "ITM_004"
+  },
+  {
+    "id": "item-5",
+    "name": "item-5",
+    "description": "This is item 5.",
+    "status": "ACTIVE",
+    "gameId": "game-1",
+    "categoryId": "item-category-3",
+    "imageUrl": "https://placehold.co/200x200?text=Item+5",
+    "itemCode": "ITM_005"
+  },
+  {
+    "id": "item-6",
+    "name": "item-6",
+    "description": "This is item 6.",
+    "status": "ACTIVE",
+    "gameId": "game-2",
+    "categoryId": "item-category-3",
+    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "itemCode": "ITM_006"
+  }
+]

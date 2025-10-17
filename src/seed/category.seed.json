@@ -1,26 +1,17 @@
 [
   {
     "id": "item-category-1",
-    "name": "Kılıç"
+    "gameId": "game-1",
+    "name": "Body"
   },
   {
     "id": "item-category-2",
-    "name": "Balta"
+    "gameId": "game-1",
+    "name": "Chip"
   },
   {
     "id": "item-category-3",
-    "name": "Hızlandırıcı"
-  },
-  {
-    "id": "update-category",
-    "name": "Yavaşlatıcı"
-  },
-  {
-    "id": "delete-category",
-    "name": "Koşturucu"
-  },
-  {
-    "id": "get-category",
-    "name": "Yüzdürücü"
+    "gameId": "game-1",
+    "name": "Controller"
   }
 ]

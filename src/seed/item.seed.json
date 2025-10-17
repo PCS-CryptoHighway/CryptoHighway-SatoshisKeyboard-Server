@@ -31,7 +31,7 @@
   },
   {
     "id": "item-4",
-    "gameId": "game-2",
+    "gameId": "game-1",
     "categoryId": "item-category-2",
     "name": "Buldozer Ezerkan",
     "imageUrl": "https://placehold.co/200x200?text=Item+4",
@@ -41,7 +41,7 @@
   },
   {
     "id": "item-5",
-    "gameId": "game-2",
+    "gameId": "game-1",
     "categoryId": "item-category-2",
     "name": "Para Kaldıran",
     "imageUrl": "https://placehold.co/200x200?text=Item+5",
@@ -51,7 +51,7 @@
   },
   {
     "id": "item-6",
-    "gameId": "game-2",
+    "gameId": "game-1",
     "categoryId": "item-category-2",
     "name": "Böcek Temizleyici",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
@@ -61,7 +61,7 @@
   },
   {
     "id": "item-7",
-    "gameId": "game-2",
+    "gameId": "game-1",
     "categoryId": "item-category-3",
     "name": "Item Getiren",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
@@ -71,7 +71,7 @@
   },
   {
     "id": "item-8",
-    "gameId": "game-2",
+    "gameId": "game-1",
     "categoryId": "item-category-3",
     "name": "Kolluk Kuvvetleri",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
@@ -81,7 +81,7 @@
   },
   {
     "id": "item-9",
-    "gameId": "game-2",
+    "gameId": "game-1",
     "categoryId": "item-category-3",
     "name": "Item Silici",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
@@ -91,7 +91,7 @@
   },
   {
     "id": "item-10",
-    "gameId": "game-2",
+    "gameId": "game-1",
     "categoryId": "item-category-3",
     "name": "Kazıklayıcı",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
@@ -101,7 +101,7 @@
   },
   {
     "id": "item-11",
-    "gameId": "game-2",
+    "gameId": "game-1",
     "categoryId": "item-category-3",
     "name": "Şafağın Mızrağı",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
@@ -111,7 +111,7 @@
   },
   {
     "id": "item-12",
-    "gameId": "game-2",
+    "gameId": "game-1",
     "categoryId": "item-category-3",
     "name": "Ufuk Yırtan",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
@@ -121,7 +121,7 @@
   },
   {
     "id": "item-13",
-    "gameId": "game-2",
+    "gameId": "game-1",
     "categoryId": "item-category-3",
     "name": "Ioslayıcı",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
@@ -131,7 +131,7 @@
   },
   {
     "id": "item-14",
-    "gameId": "game-2",
+    "gameId": "game-1",
     "categoryId": "item-category-3",
     "name": "Çoklayıcı",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
@@ -141,7 +141,7 @@
   },
   {
     "id": "item-15",
-    "gameId": "game-2",
+    "gameId": "game-1",
     "categoryId": "item-category-3",
     "name": "Androidleyici",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",

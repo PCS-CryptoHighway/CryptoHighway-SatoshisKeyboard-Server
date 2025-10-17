@@ -39,55 +39,58 @@ model User {
   items                UserItem[]
   storeItems           StoreItem[]
   userRoles            UserRole[]
+  rooms                Room[]                @relation("HostRooms")
+  players              Participant[]
   wallet               Wallet?
   topUpTransactions    TopupTransaction[]
   caravanItemPurchases CaravanPurchase[]
   offers               ExchangeOffer[]
-  sentTrades           ExchangeTrade[]    @relation("TradeFromUser") //
-  receivedTrades       ExchangeTrade[]    @relation("TradeToUser") // varlık
+  sentTrades           ExchangeTrade[]       @relation("TradeFromUser") //
+  receivedTrades       ExchangeTrade[]       @relation("TradeToUser") // varlık
   purchases            Purchase[]
   bids                 StoreItemBid[]
   walletChallenges     WalletLinkChallenge[]
   userItemReservations UserItemReservation[]
-  storeItemSales StoreSale[] @relation("StoreItemSales")
-  storeItemPurchases StoreSale[] @relation("StoreItemPurchases")
+  storeItemSales       StoreSale[]           @relation("StoreItemSales")
+  storeItemPurchases   StoreSale[]           @relation("StoreItemPurchases")
 }
 
 model Wallet {
-  id                  String   @id @default(uuid())
-  userId              String   @unique
-  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  usdBalance          Decimal  @default(0) @db.Decimal(20, 0)
-  pcsBalance          Decimal  @default(0) @db.Decimal(20, 0)
-  usdReserved         Decimal  @default(0) @db.Decimal(20, 0)
-  pcsReserved         Decimal  @default(0) @db.Decimal(20, 0)
+  id          String  @id @default(uuid())
+  userId      String  @unique
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  usdBalance  Decimal @default(0) @db.Decimal(20, 0)
+  pcsBalance  Decimal @default(0) @db.Decimal(20, 0)
+  usdReserved Decimal @default(0) @db.Decimal(20, 0)
+  pcsReserved Decimal @default(0) @db.Decimal(20, 0)
 
-  solanaPublicKey     String?  @unique @db.VarChar(64)
-  solanaProvider      SolanaWalletProvider?
-  solanaLinkStatus    SolanaLinkStatus @default(NONE)
-  solanaLinkedAt      DateTime?
-  solanaRevokedAt     DateTime?
-  solanaRevokeReason  String?  @db.VarChar(160)
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  solanaPublicKey    String?               @unique @db.VarChar(64)
+  solanaProvider     SolanaWalletProvider?
+  solanaLinkStatus   SolanaLinkStatus      @default(NONE)
+  solanaLinkedAt     DateTime?
+  solanaRevokedAt    DateTime?
+  solanaRevokeReason String?               @db.VarChar(160)
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
 
   walletLinkChallenges WalletLinkChallenge[]
 }
 
 model WalletLinkChallenge {
-  id String @id @default(uuid())
-  userId String
-  publicKey String @db.VarChar(64)
-  message String @db.Text
-  nonce String @db.VarChar(64)
+  id        String    @id @default(uuid())
+  userId    String
+  publicKey String    @db.VarChar(64)
+  message   String    @db.Text
+  nonce     String    @db.VarChar(64)
   expiresAt DateTime
-  usedAt DateTime?
-  createdAt DateTime @default(now())
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
 
   walletId String?
-  wallet Wallet? @relation(fields: [walletId], references: [id], onDelete: SetNull)
+  wallet   Wallet? @relation(fields: [walletId], references: [id], onDelete: SetNull)
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade) 
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId, publicKey])
   @@index([expiresAt])
 }
@@ -149,40 +152,44 @@ model Item {
   updatedAt   DateTime @updatedAt
   status      String
 
-  parent Item? @relation("ItemToItem", fields: [parentId], references: [id])
-  children Item[] @relation("ItemToItem")
-  users      UserItem[]
-  game       Game                  @relation(fields: [gameId], references: [id])
-  category   Category              @relation(fields: [categoryId], references: [id])
-  rotations  CaravanRotationItem[]
-  purchases  CaravanPurchase[]
-  storeItems StoreItem[]
+  parent               Item?                 @relation("ItemToItem", fields: [parentId], references: [id])
+  children             Item[]                @relation("ItemToItem")
+  users                UserItem[]
+  game                 Game                  @relation(fields: [gameId], references: [id])
+  category             Category              @relation(fields: [categoryId], references: [id])
+  rotations            CaravanRotationItem[]
+  purchases            CaravanPurchase[]
+  storeItems           StoreItem[]
   userItemReservations UserItemReservation[]
 }
 
 model Category {
   id        String   @id @default(uuid())
+  gameId    String?
   name      String   @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
   items     Item[]
+  game      Game?     @relation(fields: [gameId], references: [id])
 }
 
 model UserItem {
-  id        String         @id @default(uuid())
+  id        String   @id @default(uuid())
   userId    String
   itemId    String
-  quantity  Int            @default(1)
-  createdAt DateTime       @default(now())
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
 
-
-  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  item       Item        @relation(fields: [itemId], references: [id], onDelete: Cascade)
-  storeItems StoreItem[]
+  user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item                 Item                  @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  storeItems           StoreItem[]
   userItemReservations UserItemReservation[]
+  participantEquipmentItems ParticipantEquipmentItem[]
 
-  @@index([userId, itemId], map: "idx_useritem_user_item")
+
   @@unique([userId, itemId], name: "user_item_unique_user_item")
+  @@index([userId, itemId], map: "idx_useritem_user_item")
 }
 
 model Game {
@@ -195,6 +202,8 @@ model Game {
   items       Item[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  rooms       Room[]
+  categories  Category[]
 }
 
 model CaravanRotation {
@@ -367,9 +376,9 @@ model StoreItem {
   userItemId  String
   sellerId    String
   currency    GameCurrency
-  price       Decimal @db.Decimal(20, 2)
-  soldPrice   Decimal? @db.Decimal(20, 2)
-  quantity    Int @default(1)
+  price       Decimal         @db.Decimal(20, 2)
+  soldPrice   Decimal?        @db.Decimal(20, 2)
+  quantity    Int             @default(1)
   createdAt   DateTime        @default(now())
   soldAt      DateTime?
   status      StoreItemStatus @default(ACTIVE)
@@ -379,11 +388,11 @@ model StoreItem {
   imageUrl    String
   note        String?
 
-  userItem UserItem @relation(fields: [userItemId], references: [id], onDelete: Restrict)
-  seller   User     @relation(fields: [sellerId], references: [id], onDelete: Cascade)
-  item     Item     @relation(fields: [itemId], references: [id], onDelete: Restrict)
-  bids StoreItemBid[]
-  sale StoreSale?
+  userItem             UserItem              @relation(fields: [userItemId], references: [id], onDelete: Restrict)
+  seller               User                  @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  item                 Item                  @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  bids                 StoreItemBid[]
+  sale                 StoreSale?
   userItemReservations UserItemReservation[]
 
   @@index([createdAt, id], map: "idx_storeitem_createdAt_id")
@@ -394,20 +403,20 @@ model StoreItem {
 }
 
 model UserItemReservation {
-  id String @id @default(uuid())
-  userId String
-  itemId String
-  userItemId String
-  storeItemId String
-  quantity Int
-  consumedQuantity Int @default(0)
-  status UserItemReservationStatus @default(ACTIVE)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id               String                    @id @default(uuid())
+  userId           String
+  itemId           String
+  userItemId       String
+  storeItemId      String
+  quantity         Int
+  consumedQuantity Int                       @default(0)
+  status           UserItemReservationStatus @default(ACTIVE)
+  createdAt        DateTime                  @default(now())
+  updatedAt        DateTime                  @updatedAt
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
-  userItem UserItem @relation(fields: [userItemId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item      Item      @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  userItem  UserItem  @relation(fields: [userItemId], references: [id], onDelete: Cascade)
   storeItem StoreItem @relation(fields: [storeItemId], references: [id], onDelete: Cascade)
 
   @@unique([storeItemId])
@@ -417,37 +426,37 @@ model UserItemReservation {
 }
 
 model StoreItemBid {
-  id String @id @default(uuid())
+  id          String             @id @default(uuid())
   storeItemId String
-  bidderId String
-  bid Decimal @db.Decimal(20, 2)
-  currency GameCurrency
-  note String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  status StoreItemBidStatus @default(PLACED)
+  bidderId    String
+  bid         Decimal            @db.Decimal(20, 2)
+  currency    GameCurrency
+  note        String?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  status      StoreItemBidStatus @default(PLACED)
 
   storeItem StoreItem @relation(fields: [storeItemId], references: [id], onDelete: Cascade)
-  bidder User @relation(fields: [bidderId], references: [id], onDelete: Cascade)
+  bidder    User      @relation(fields: [bidderId], references: [id], onDelete: Cascade)
 
   @@unique([storeItemId, bidderId])
 }
 
 model PreRegistrationRequest {
-  id String @id @default(uuid())
-  email String @unique
-  tokenHash String @unique
-  status PreRegistrationRequestStatus @default(PENDING)
+  id        String                       @id @default(uuid())
+  email     String                       @unique
+  tokenHash String                       @unique
+  status    PreRegistrationRequestStatus @default(PENDING)
   expiresAt DateTime
-  createdAt DateTime @default(now())
+  createdAt DateTime                     @default(now())
 
   @@index([email])
   @@index([tokenHash])
 }
 
 model PreRegistration {
-  id String @id @default(uuid())
-  email String @unique
+  id        String   @id @default(uuid())
+  email     String   @unique
   createdAt DateTime @default(now())
 }
 
@@ -458,21 +467,114 @@ enum PreRegistrationRequestStatus {
 }
 
 model StoreSale {
-  id String @id @default(uuid())
-  sellerId String?
-  buyerId String?
+  id          String   @id @default(uuid())
+  sellerId    String?
+  buyerId     String?
   storeItemId String
-  createdAt DateTime @default(now())
+  createdAt   DateTime @default(now())
 
-  seller User? @relation(fields: [sellerId], references: [id], onDelete: SetNull, name: "StoreItemSales")
-  buyer User? @relation(fields: [buyerId], references: [id], onDelete: SetNull, name: "StoreItemPurchases")
+  seller    User?     @relation(fields: [sellerId], references: [id], onDelete: SetNull, name: "StoreItemSales")
+  buyer     User?     @relation(fields: [buyerId], references: [id], onDelete: SetNull, name: "StoreItemPurchases")
   storeItem StoreItem @relation(fields: [storeItemId], references: [id], onDelete: Cascade)
-  
+
   @@unique([storeItemId])
   @@unique([sellerId, buyerId, storeItemId])
   @@index([sellerId, createdAt])
   @@index([buyerId, createdAt])
   @@index([createdAt, id], map: "idx_storesales_createdAt_id")
+}
+
+model Room {
+  id           String     @id @default(uuid())
+  hostId       String
+  gameId       String
+  photonRoomId String     @unique
+  maxPlayers   Int        @default(4)
+  status       RoomStatus @default(ACTIVE)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  cancelledAt  DateTime?
+
+  host    User          @relation("HostRooms", fields: [hostId], references: [id], onDelete: Cascade)
+  game    Game          @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  players Participant[]
+  matches Match?
+
+  @@index([status])
+  @@index([gameId])
+}
+
+model Participant {
+  id             String     @id @default(uuid())
+  roomId         String
+  userId         String
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  room           Room       @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  equipmentItems ParticipantEquipmentItem[]
+  @@unique([roomId, userId])
+}
+
+model ParticipantEquipmentItem {
+  id        String   @id @default(uuid())
+  participantId String
+  userItemId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  participant Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  userItem UserItem @relation(fields: [userItemId], references: [id], onDelete: Cascade)
+
+  @@unique([participantId, userItemId])
+}
+
+model Match {
+  id         String      @id @default(uuid())
+  roomId     String      @unique
+  status     MatchStatus @default(ACTIVE)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  finishedAt DateTime?
+  score      String?
+  reward     Decimal?    @db.Decimal(20, 2)
+  room       Room        @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@index([roomId])
+  @@index([status, roomId])
+}
+
+model ApiKey {
+  id              String    @id @default(uuid())
+  name            String
+  salt            String
+  saltLookup      String    @unique
+  keyHash         String
+  fingerprint     String
+  scopes          String[]
+  owner           String
+  revokedAt       DateTime?
+  expiresAt       DateTime?
+  lastUsedAt      DateTime?
+  usageCount      BigInt    @default(0)
+  rateLimitPerMin Int       @default(0)
+  metadata        Json?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+enum RoomStatus {
+  ACTIVE
+  RUNNING
+  FINISHED
+  CANCELLED
+}
+
+enum MatchStatus {
+  ACTIVE
+  FINISHED
+  CANCELLED
 }
 
 enum StoreItemBidStatus {

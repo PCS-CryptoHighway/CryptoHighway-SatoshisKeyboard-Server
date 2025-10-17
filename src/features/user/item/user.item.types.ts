@@ -10,6 +10,8 @@ export interface UserItemListView {
 }
 
 export interface UserItemDetailView extends UserItemListView {
+  gameId: string;
+  categoryId: string;
   game: string;
   category: string;
 }
