@@ -20,6 +20,11 @@ export async function photonSeed() {
   const userItems = JSON.parse(
     fs.readFileSync(path.resolve(__dirname, 'user-item.seed.json'), 'utf-8'),
   );
+  const wallets = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'wallet.seed.json'), 'utf-8'));
+  const roles = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'role.seed.json'), 'utf-8'));
+  const userRoles = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'user-role.seed.json'), 'utf-8'),
+  );
 
   for (const user of users) {
     await prisma.user.upsert({
@@ -28,6 +33,22 @@ export async function photonSeed() {
       create: {
         ...user,
       },
+    });
+  }
+  for (const role of roles) {
+    await prisma.role.upsert({
+      where: { id: role.id },
+      update: {},
+      create: {
+        ...role,
+      },
+    });
+  }
+  for (const userRole of userRoles) {
+    await prisma.userRole.upsert({
+      where: { userId_roleId: { userId: userRole.userId, roleId: userRole.roleId } },
+      update: {},
+      create: { ...userRole },
     });
   }
   for (const game of games) {
@@ -84,6 +105,15 @@ export async function photonSeed() {
         id: participant.id,
         roomId: participant.roomId,
         userId: participant.userId,
+      },
+    });
+  }
+  for (const wallet of wallets) {
+    await prisma.wallet.upsert({
+      where: { id: wallet.id },
+      update: {},
+      create: {
+        ...wallet,
       },
     });
   }

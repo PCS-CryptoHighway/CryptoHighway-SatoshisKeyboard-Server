@@ -8,6 +8,7 @@ export const createMatchRequestSchema = z.object({
 
 export const createMatchCommandSchema = z.object({
   roomId: z.string().min(1, 'Room ID is required'),
+  hostId: z.string().min(1, 'Host ID is required'),
 });
 
 export const finishMatchAndSubmitScoreRequestSchema = z.object({
@@ -28,4 +29,5 @@ export const finishMatchAndSubmitScoreCommandSchema = z.object({
     message: 'reward must be a positive number',
   }),
   matchId: z.string().min(1, 'Match ID is required'),
+  hostId: z.string().min(1, 'Host ID is required'),
 });

@@ -2,7 +2,7 @@ import { NextFunction, Request, Response } from 'express';
 import prisma from '../../core/config/db';
 import crypto from 'crypto';
 import { ErrorCode, HttpError } from '../../core/types/error';
-
+import logger from '../../core/config/logger';
 const calculateSaltLookup = (rawKey: string): string => {
   return crypto.createHash('sha256').update(rawKey).digest('hex').slice(0, 16);
 };
@@ -15,6 +15,7 @@ export const validateApiKey = (requiredScopes: string[]) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
       const rawKey = req.headers['x-api-key-minerift'] as string;
+      logger.debug('validateApiKey.start', { rawKey, requiredScopes });
       if (!rawKey) {
         throw new HttpError(401, 'Unauthorized Request', undefined, ErrorCode.UNAUTHORIZED_REQUEST);
       }
@@ -57,7 +58,12 @@ export const validateApiKey = (requiredScopes: string[]) => {
       const hasAllScopes = requiredScopes.every(scope => apiKey.scopes.includes(scope));
 
       if (!hasAllScopes) {
-        throw new HttpError(403, 'Forbidden', undefined, ErrorCode.FORBIDDEN_REQUEST);
+        throw new HttpError(
+          403,
+          'Forbidden: Missing required scopes',
+          undefined,
+          ErrorCode.FORBIDDEN_REQUEST,
+        );
       }
 
       // Adım 5: Kullanım istatistiklerini güncelle (bu işlemi beklemeden de yapabiliriz)
@@ -76,7 +82,7 @@ export const validateApiKey = (requiredScopes: string[]) => {
       // Doğrulama başarılı. İsteğe bağlı olarak sonraki adımlarda kullanmak üzere
       // `req` objesine kullanıcı/anahtar bilgilerini ekleyebiliriz.
       // Örneğin: (req as any).apiKeyOwner = apiKey.owner;
-
+      logger.info('validateApiKey.end', { apiKey, hasAllScopes });
       next();
     } catch (error) {
       next(error);
