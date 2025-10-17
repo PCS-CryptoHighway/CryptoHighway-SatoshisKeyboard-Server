@@ -53,6 +53,12 @@ model User {
   userItemReservations UserItemReservation[]
   storeItemSales       StoreSale[]           @relation("StoreItemSales")
   storeItemPurchases   StoreSale[]           @relation("StoreItemPurchases")
+  sentFriendRequests   FriendRequest[]       @relation("FriendRequestRequester")
+  receivedFriendRequests FriendRequest[]       @relation("FriendRequestAddressee")
+  actedFriendRequests FriendRequest[]       @relation("FriendRequestActedBy")
+
+  friends Friend[] @relation("FriendOwner")
+  friendOf Friend[] @relation("FriendFriend")
 }
 
 model Wallet {
@@ -562,6 +568,48 @@ model ApiKey {
   metadata        Json?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
+}
+
+model FriendRequest {
+  id        String   @id @default(uuid())
+  requesterId String
+  addresseeId String
+  status FriendRequestStatus @default(PENDING)
+
+  actedAt DateTime?
+  actedId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  requester User @relation(fields: [requesterId], references: [id], onDelete: Cascade, name: "FriendRequestRequester")
+  addressee User @relation(fields: [addresseeId], references: [id], onDelete: Cascade, name: "FriendRequestAddressee")
+  actedBy User? @relation(fields: [actedId], references: [id], onDelete: SetNull, name: "FriendRequestActedBy")
+
+  @@unique([requesterId, addresseeId])
+  @@index([requesterId, status])
+  @@index([addresseeId, status])
+  @@index([createdAt, id])                      
+  @@index([addresseeId, status, createdAt, id]) 
+  @@index([requesterId, status, createdAt, id]) 
+}
+
+model Friend {
+  ownerId String
+  friendId String
+  createdAt DateTime @default(now())
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade, name: "FriendOwner")
+  friend User @relation(fields: [friendId], references: [id], onDelete: Cascade, name: "FriendFriend")
+  @@id([ownerId, friendId])
+}
+
+
+
+enum FriendRequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
 }
 
 enum RoomStatus {

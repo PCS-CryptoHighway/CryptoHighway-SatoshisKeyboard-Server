@@ -144,3 +144,9 @@ export async function getUserWallet(id: string) {
     throw prismaProblems(error, 'User');
   }
 }
+
+export async function getUserByUsername(username: string) {
+  return await prisma.user.findUnique({
+    where: { username },
+  });
+}
