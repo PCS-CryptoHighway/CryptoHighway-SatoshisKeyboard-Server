@@ -1,12 +1,12 @@
 import z from 'zod';
 
-export const addFriendRequestSchema = z.object({
+export const createFriendRequestSchema = z.object({
   body: z.object({
     username: z.string(),
   }),
 });
 
-export const addFriendRequestCommandSchema = z.object({
+export const createFriendRequestCommandSchema = z.object({
   username: z.string(),
   requesterId: z.string(),
 });

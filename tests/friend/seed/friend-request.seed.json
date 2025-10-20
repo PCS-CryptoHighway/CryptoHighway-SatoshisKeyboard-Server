@@ -1,0 +1,14 @@
+[
+  {
+    "id": "accepted-friend",
+    "requesterId": "F3xLm3AhTncUsA47nyO4F8kQaU43",
+    "addresseeId": "Husi3dzjhbRc8Av1e47OwCYxoaP2",
+    "status": "ACCEPTED"
+  },
+  {
+    "id": "pending-friend",
+    "requesterId": "F3xLm3AhTncUsA47nyO4F8kQaU43",
+    "addresseeId": "oKMgAQ1h8aMY4qgOyqyPGSX3NuJ2",
+    "status": "PENDING"
+  }
+]
