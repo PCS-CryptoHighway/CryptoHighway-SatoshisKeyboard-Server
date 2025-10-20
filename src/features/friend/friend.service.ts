@@ -1,0 +1,229 @@
+import prisma from '../../core/config/db';
+import { HttpError } from '../../core/types/error';
+import { prismaProblems } from '../../utils/problems';
+import { validate } from '../../utils/validate';
+import { createFriendRequestCommandSchema } from './friend.schema';
+import { getUserByUsername } from '../user/user.service';
+import { FriendRequestStatus } from '@prisma/client';
+import logger from '../../core/config/logger';
+import { listWithCursorKeyset } from '../../utils/cursor-helper';
+import { FRIEND_CURSOR_DEFAULTS, FRIEND_SORT_CFG } from './friend.config';
+import { buildOrderBy } from '../../utils/order-by';
+import { buildWhere } from '../../utils/filter-parser';
+import { ListItemRequest } from '../../core/types/schema';
+import { Prisma } from '@prisma/client';
+import { FriendListView } from './friend.type';
+
+export const createFriendRequest = async (cmd: unknown) => {
+  try {
+    const parsed = validate(createFriendRequestCommandSchema, cmd);
+    const user = await getUserByUsername(parsed.username);
+    if (!user) {
+      throw new HttpError(404, 'User not found');
+    }
+    if (user.id === parsed.requesterId) {
+      throw new HttpError(400, 'You cannot add yourself as a friend');
+    }
+    const existingFriendRequest = await prisma.friendRequest.findFirst({
+      where: {
+        requesterId: parsed.requesterId,
+        addresseeId: user.id,
+        status: FriendRequestStatus.PENDING,
+      },
+    });
+    if (existingFriendRequest) {
+      throw new HttpError(400, 'Friend request already exists');
+    }
+    const addresseeAlreadyHasFriendRequest = await prisma.friendRequest.findFirst({
+      where: {
+        requesterId: user.id,
+        addresseeId: parsed.requesterId,
+        status: FriendRequestStatus.PENDING,
+      },
+    });
+    if (addresseeAlreadyHasFriendRequest) {
+      return await acceptFriendRequest(addresseeAlreadyHasFriendRequest.id, parsed.requesterId);
+    }
+    const friendRequest = await prisma.friendRequest.create({
+      data: {
+        requesterId: parsed.requesterId,
+        addresseeId: user.id,
+        status: FriendRequestStatus.PENDING,
+      },
+    });
+    return friendRequest;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Friend');
+  }
+};
+
+export const getFriendRequest = async (requestId: string) => {
+  try {
+    const friendRequest = await prisma.friendRequest.findUnique({
+      where: { id: requestId },
+    });
+    if (!friendRequest) {
+      throw new HttpError(404, 'Friend request not found');
+    }
+    return friendRequest;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'FriendRequest');
+  }
+};
+
+export const acceptFriendRequest = async (requestId: string, addresseeId: string) => {
+  try {
+    logger.info('friendRequest.accept.start', { requestId, addresseeId });
+    const result = await prisma.$transaction(async tx => {
+      const friendRequest = await getFriendRequest(requestId);
+      if (friendRequest.addresseeId !== addresseeId) {
+        throw new HttpError(403, 'You are not allowed to accept this friend request');
+      }
+      if (friendRequest.status !== FriendRequestStatus.PENDING) {
+        throw new HttpError(409, 'Friend request is not pending');
+      }
+      const updated = await tx.friendRequest.update({
+        where: { id: requestId },
+        data: {
+          status: FriendRequestStatus.ACCEPTED,
+          actedAt: new Date(),
+          actedId: addresseeId,
+        },
+      });
+
+      await tx.friend.create({
+        data: { ownerId: friendRequest.requesterId, friendId: friendRequest.addresseeId },
+      });
+      await tx.friend.create({
+        data: { ownerId: friendRequest.addresseeId, friendId: friendRequest.requesterId },
+      });
+      return updated;
+    });
+    logger.info('friendRequest.accept.success', { requestId, result });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'FriendRequest');
+  }
+};
+
+export const rejectFriendRequest = async (requestId: string, addresseeId: string) => {
+  try {
+    logger.debug('friendRequest.reject.start', { requestId });
+    const result = await prisma.$transaction(async tx => {
+      const friendRequest = await getFriendRequest(requestId);
+      if (friendRequest.addresseeId !== addresseeId) {
+        throw new HttpError(403, 'You are not allowed to reject this friend request');
+      }
+      if (friendRequest.status !== FriendRequestStatus.PENDING) {
+        throw new HttpError(409, 'Friend request is not pending');
+      }
+      const updated = await tx.friendRequest.update({
+        where: { id: requestId },
+        data: { status: FriendRequestStatus.REJECTED, actedAt: new Date(), actedId: addresseeId },
+      });
+      return updated;
+    });
+    logger.info('friendRequest.reject.success', { requestId, result });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'FriendRequest');
+  }
+};
+
+export const listFriends = async (ownerId: string, req: ListItemRequest) => {
+  try {
+    logger.debug('friend.list.start', { ownerId, req });
+    const { search, query, cursor, limit, sort } = req.query;
+    const baseWhere = buildWhere({
+      search,
+      query,
+      searchFields: ['username'],
+    });
+    const where = {
+      ...baseWhere,
+      ownerId,
+    };
+    const orderByRaw = buildOrderBy(sort, FRIEND_SORT_CFG, FRIEND_CURSOR_DEFAULTS);
+    const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+    const result = await listWithCursorKeyset<
+      Prisma.FriendWhereInput,
+      Prisma.FriendGetPayload<{ include: { friend: true } }>,
+      FriendListView
+    >({
+      prismaFindMany: args =>
+        prisma.friend.findMany({
+          ...(args as Prisma.FriendFindManyArgs),
+          include: { friend: true },
+        }),
+      where,
+      orderByRaw,
+      cursor: cursor ? String(cursor) : undefined,
+      limit: take,
+      sortCfg: FRIEND_SORT_CFG,
+      cursorDefaults: FRIEND_CURSOR_DEFAULTS,
+      mapRow: row => ({
+        id: row.friend.id,
+        username: row.friend.username,
+        name: row.friend.name,
+        avatarUrl: row.friend.avatarUrl,
+        createdAt: row.friend.createdAt.toISOString(),
+      }),
+    });
+    logger.info('friend.list.success', { ownerId, result });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Friend');
+  }
+};
+
+export const listFriendRequests = async (addresseeId: string, req: ListItemRequest) => {
+  try {
+    logger.debug('friendRequests.list.start', { addresseeId, req });
+    const { search, query, cursor, limit, sort } = req.query;
+    const baseWhere = buildWhere({
+      search,
+      query,
+      searchFields: ['username'],
+    });
+    const where = {
+      ...baseWhere,
+      addresseeId,
+    };
+    const orderByRaw = buildOrderBy(sort, FRIEND_SORT_CFG, FRIEND_CURSOR_DEFAULTS);
+    const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+    const result = await listWithCursorKeyset<
+      Prisma.FriendRequestWhereInput,
+      Prisma.FriendRequestGetPayload<{ include: { requester: true } }>,
+      FriendListView
+    >({
+      prismaFindMany: args =>
+        prisma.friendRequest.findMany({
+          ...(args as Prisma.FriendRequestFindManyArgs),
+          include: { requester: true },
+        }),
+      where,
+      orderByRaw,
+      cursor: cursor ? String(cursor) : undefined,
+      limit: take,
+      sortCfg: FRIEND_SORT_CFG,
+      cursorDefaults: FRIEND_CURSOR_DEFAULTS,
+      mapRow: row => ({
+        id: row.id,
+        username: row.requester.username,
+        name: row.requester.name,
+        avatarUrl: row.requester.avatarUrl,
+        createdAt: row.requester.createdAt.toISOString(),
+      }),
+    });
+    logger.info('friend.list.success', { addresseeId, result });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Friend');
+  }
+};

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "F3xLm3AhTncUsA47nyO4F8kQaU43",
+    "username": "user1",
+    "email": "user1@cryptohighway.com",
+    "name": "user1",
+    "identities": {
+      "email": ["user1@cryptohighway.com"]
+    },
+    "provider": "password",
+    "platform": "IOS",
+    "avatarUrl": "https://deneme",
+    "isVerified": true,
+    "status": "ACTIVE"
+  },
+  {
+    "id": "Husi3dzjhbRc8Av1e47OwCYxoaP2",
+    "username": "user2",
+    "email": "user2@cryptohighway.com",
+    "name": "user2",
+    "identities": {
+      "email": ["user2@cryptohighway.com"]
+    },
+    "provider": "password",
+    "platform": "IOS",
+    "avatarUrl": "https://deneme",
+    "isVerified": true,
+    "status": "ACTIVE"
+  },
+  {
+    "id": "oKMgAQ1h8aMY4qgOyqyPGSX3NuJ2",
+    "username": "user3",
+    "email": "user3@cryptohighway.com",
+    "name": "user3",
+    "identities": {
+      "email": ["user3@cryptohighway.com"]
+    },
+    "provider": "password",
+    "platform": "IOS",
+    "avatarUrl": "https://deneme",
+    "isVerified": true,
+    "status": "ACTIVE"
+  },
+  {
+    "id": "k5CnMSwRmnhUADxqZSwvfuWssMH2",
+    "username": "user4",
+    "email": "user4@cryptohighway.com",
+    "name": "user4",
+    "identities": {
+      "email": ["user4@cryptohighway.com"]
+    },
+    "provider": "password",
+    "platform": "IOS",
+    "avatarUrl": "https://deneme",
+    "isVerified": true,
+    "status": "ACTIVE"
+  },
+  {
+    "id": "dgg7r09lwqRpocCSbBfCRfoBc8n1",
+    "username": "user5",
+    "email": "user5@cryptohighway.com",
+    "name": "user5",
+    "identities": {
+      "email": ["user5@cryptohighway.com"]
+    },
+    "provider": "password",
+    "platform": "IOS",
+    "avatarUrl": "https://deneme",
+    "isVerified": true,
+    "status": "ACTIVE"
+  },
+  {
+    "id": "7ux2dEmRffMC3LEWVPeBAhBqgm42",
+    "username": "user6",
+    "email": "user6@cryptohighway.com",
+    "name": "user6",
+    "identities": {
+      "email": ["user6@cryptohighway.com"]
+    },
+    "provider": "password",
+    "platform": "IOS",
+    "avatarUrl": "https://deneme",
+    "isVerified": true,
+    "status": "ACTIVE"
+  }
+]

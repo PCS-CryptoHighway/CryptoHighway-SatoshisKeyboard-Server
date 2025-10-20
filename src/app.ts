@@ -22,6 +22,7 @@ import preRegistrationRouter from './features/pre-registration/pre-registration.
 import { initEventConsumers } from './core/config/eventBus';
 import walletRouter from './features/wallet/wallet.route';
 import photonRouter from './features/photon/photon.route';
+import friendRouter from './features/friend/friend.route';
 
 const app = express();
 initEventConsumers();
@@ -65,6 +66,7 @@ app.use('/caravan', caravanRouter);
 app.use('/offers', offerRouter);
 app.use('/store', storeRouter);
 app.use('/photon', photonRouter);
+app.use('/friends', friendRouter);
 app.use(errorMiddleware);
 
 export default app;
