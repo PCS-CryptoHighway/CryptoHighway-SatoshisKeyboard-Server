@@ -23,6 +23,7 @@ import { initEventConsumers } from './core/config/eventBus';
 import walletRouter from './features/wallet/wallet.route';
 import photonRouter from './features/photon/photon.route';
 import friendRouter from './features/friend/friend.route';
+import positionRouter from './features/leverage/position/position.route';
 
 const app = express();
 initEventConsumers();
@@ -67,6 +68,7 @@ app.use('/offers', offerRouter);
 app.use('/store', storeRouter);
 app.use('/photon', photonRouter);
 app.use('/friends', friendRouter);
+app.use('/positions', positionRouter);
 app.use(errorMiddleware);
 
 export default app;
