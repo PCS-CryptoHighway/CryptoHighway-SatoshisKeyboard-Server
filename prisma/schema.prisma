@@ -615,6 +615,10 @@ model Position {
   marginUsd Decimal @db.Decimal(20, 2)
   pnlUsd Decimal @db.Decimal(20, 2) @default(0)
   status PositionStatus @default(OPEN)
+  stopLossPrice   Decimal?    @db.Decimal(20, 2) // Stop-loss tetiklenme fiyatı
+  takeProfitPrice Decimal?    @db.Decimal(20, 2) // Take-profit tetiklenme fiyatı
+  closePrice      Decimal?    @db.Decimal(20, 2) // Pozisyonun kapatıldığı fiyat
+  closeReason     PositionCloseReason? // Pozisyonun kapatılma nedeni
 
   openedAt DateTime @default(now())
   closedAt DateTime?
@@ -634,7 +638,13 @@ enum PositionSide {
 enum PositionStatus {
   OPEN
   CLOSED
-  LIQUIDATED
+}
+
+enum PositionCloseReason {
+  TAKE_PROFIT
+  STOP_LOSS
+  LIQUIDATION
+  MANUAL
 }
 
 enum FriendRequestStatus {
