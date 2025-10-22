@@ -56,6 +56,7 @@ model User {
   sentFriendRequests   FriendRequest[]       @relation("FriendRequestRequester")
   receivedFriendRequests FriendRequest[]       @relation("FriendRequestAddressee")
   actedFriendRequests FriendRequest[]       @relation("FriendRequestActedBy")
+  positions Position[]
 
   friends Friend[] @relation("FriendOwner")
   friendOf Friend[] @relation("FriendFriend")
@@ -603,7 +604,48 @@ model Friend {
   @@id([ownerId, friendId])
 }
 
+model Position {
+  id String @id @default(uuid())
+  userId String
+  symbol String
+  side PositionSide
+  leverage Int @default(1)
+  entryPrice Decimal @db.Decimal(20, 2)
+  sizeUsd Decimal @db.Decimal(20, 2)
+  marginUsd Decimal @db.Decimal(20, 2)
+  pnlUsd Decimal @db.Decimal(20, 2) @default(0)
+  status PositionStatus @default(OPEN)
+  stopLossPrice   Decimal?    @db.Decimal(20, 2) // Stop-loss tetiklenme fiyatı
+  takeProfitPrice Decimal?    @db.Decimal(20, 2) // Take-profit tetiklenme fiyatı
+  closePrice      Decimal?    @db.Decimal(20, 2) // Pozisyonun kapatıldığı fiyat
+  closeReason     PositionCloseReason? // Pozisyonun kapatılma nedeni
 
+  openedAt DateTime @default(now())
+  closedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([symbol, status])
+}
+
+enum PositionSide {
+  LONG
+  SHORT
+}
+
+
+enum PositionStatus {
+  OPEN
+  CLOSED
+}
+
+enum PositionCloseReason {
+  TAKE_PROFIT
+  STOP_LOSS
+  LIQUIDATION
+  MANUAL
+}
 
 enum FriendRequestStatus {
   PENDING

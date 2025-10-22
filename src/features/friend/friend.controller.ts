@@ -66,7 +66,7 @@ export const listFriendsHandler = async (req: AuthRequest, res: Response, next: 
     if (!userId) throw new HttpError(401, 'Unauthorized');
     const query = listItemRequestSchema.parse({ query: req.query });
     const result = await listFriends(userId, query);
-    res.status(200).json({ data: result });
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }
@@ -82,7 +82,7 @@ export const listFriendRequestsHandler = async (
     if (!userId) throw new HttpError(401, 'Unauthorized');
     const query = listItemRequestSchema.parse({ query: req.query });
     const result = await listFriendRequests(userId, query);
-    res.status(200).json({ data: result });
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }
