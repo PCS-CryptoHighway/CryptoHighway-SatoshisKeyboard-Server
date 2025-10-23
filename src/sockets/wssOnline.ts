@@ -53,7 +53,7 @@ export function initWebSocketServer(wss: WebSocketServer) {
 
     try {
       await publisher.sAdd(REDIS_ONLINE_SET, userId);
-      const onlineCheck = await publisher.sismember(REDIS_ONLINE_SET, userId);
+      const onlineCheck = await publisher.sIsMember(REDIS_ONLINE_SET, userId);
       logger.debug(`[WS] online set add: user=${userId} -> now=${onlineCheck}`);
     } catch {}
 
@@ -101,7 +101,7 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
         }
         if (topics.includes('pnl')) {
           await publisher.sAdd('ws:subs:pnl', userId);
-          const subCheck = await publisher.sismember('ws:subs:pnl', userId);
+          const subCheck = await publisher.sIsMember('ws:subs:pnl', userId);
           logger.debug(`[WS] pnl sub add: user=${userId} -> now=${subCheck}`);
         }
 
