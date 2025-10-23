@@ -5,16 +5,64 @@ import prisma from '../core/config/db';
 import logger from '../core/config/logger';
 import { Position, PositionCloseReason, PositionSide, PositionStatus } from '@prisma/client';
 
-import { subscriber } from '../core/config/redis';
+import { publisher, subscriber } from '../core/config/redis';
 import { calculatePnL, logTrackedPositionCount } from '../utils/pnl';
 import { closePosition } from '../features/leverage/position/position.service';
 
 const POSITION_CHANGE_CHANNEL = 'positions:change';
+const PNL_UPDATE_CHANNEL = 'pnl:updates';
+
+const REDIS_ONLINE_SET = 'ws:online_users';
+const REDIS_WATCH_PREFIX = 'ws:watch:';
+const REDIS_PNL_SUBS_SET = 'ws:subs:pnl';
 
 const openPositions = new Map<string, Position[]>();
 
 let wsConnection: any = null;
 const activeStreams = new Set<string>();
+
+const lastPnlByPosition = new Map<string, string>(); // positionId -> pnl string
+
+function pnlChanged(positionId: string, pnl: Decimal): boolean {
+  const next = pnl.toFixed(2); // tutarlılık için 2 hane
+  const prev = lastPnlByPosition.get(positionId);
+  if (prev === next) return false;
+  lastPnlByPosition.set(positionId, next);
+  return true;
+}
+
+async function isUserOnline(userId: string) {
+  try {
+    return await publisher.sIsMember(REDIS_ONLINE_SET, userId);
+  } catch {
+    return false;
+  }
+}
+
+async function isUserPnlSubscribed(userId: string) {
+  try {
+    return await publisher.sIsMember(REDIS_PNL_SUBS_SET, userId);
+  } catch {
+    return false;
+  }
+}
+
+async function isWatched(userId: string, positionId: string) {
+  const key = `${REDIS_WATCH_PREFIX}${userId}`;
+  try {
+    const count = await publisher.sCard(key); // set yoksa 0 döner
+    if (!count) return true; // watch boş -> hepsi
+    return await publisher.sIsMember(key, positionId);
+  } catch {
+    return true; // hata olursa engelleme
+  }
+}
+
+async function shouldPublishPnL(userId: string, positionId: string) {
+  const [online, pnlSub] = await Promise.all([isUserOnline(userId), isUserPnlSubscribed(userId)]);
+  const watched = await isWatched(userId, positionId);
+  return !!online && !!pnlSub && watched;
+}
 
 const loadOpenPositions = async () => {
   logger.info('[PositionWorker] Loading open positions from DB...');
@@ -122,7 +170,7 @@ const closePositionInWorker = async (
   }
 };
 
-const handlePriceMessage = (data: any) => {
+const handlePriceMessage = async (data: any) => {
   try {
     if (!data.s || !data.b || !data.a) {
       return;
@@ -139,6 +187,19 @@ const handlePriceMessage = (data: any) => {
     const positionsCopy = [...positionsToCheck];
     for (const pos of positionsCopy) {
       const pnl = calculatePnL(pos, midPrice);
+
+      // --- PNL publish (yalnız abone + online + (opsiyonel) watch) ---
+      if (pnlChanged(pos.id, pnl)) {
+        const pnlStr = pnl.toFixed(2);
+        if (await shouldPublishPnL(pos.userId, pos.id)) {
+          try {
+            const payload = { positionId: pos.id, userId: pos.userId, pnl: pnlStr };
+            publisher.publish(PNL_UPDATE_CHANNEL, JSON.stringify(payload));
+          } catch (redisError) {
+            logger.error(`[PositionWorker] Failed to publish PnL update for ${pos.id}`, redisError);
+          }
+        }
+      }
       if (pnl.isNegative() && pnl.abs().gte(pos.marginUsd)) {
         closePositionInWorker(pos, midPrice, PositionCloseReason.LIQUIDATION);
         continue;
