@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Position" ADD COLUMN     "fee" INTEGER NOT NULL DEFAULT 0;

@@ -5,10 +5,9 @@ import {
   closePositionCommandSchema,
   createPositionCommandSchema,
 } from './position.schema';
-import prisma from '../../../core/config/db';
+import prisma, { TxOnly } from '../../../core/config/db';
 import { validate } from '../../../utils/validate';
-import { binanceSpot } from '../binance/binance.service';
-import { depositFunds, reserveFunds, withDrawFunds } from '../../wallet/wallet.service';
+import { depositFunds, withDrawFunds } from '../../wallet/wallet.service';
 import logger from '../../../core/config/logger';
 import { publisher } from '../../../core/config/redis';
 import { Decimal } from '@prisma/client/runtime/library';
@@ -17,62 +16,34 @@ import { buildOrderBy } from '../../../utils/order-by';
 import { buildWhere } from '../../../utils/filter-parser';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { POSITION_CURSOR_DEFAULTS, POSITION_SORT_CFG } from './position.config';
-import { PositionCloseReason, PositionStatus } from '@prisma/client';
+import { PositionCloseReason, PositionSide, PositionStatus } from '@prisma/client';
 import { calculatePnL } from '../../../utils/pnl';
+import { getCurrentPrice } from '../binance/binance.service';
 
-const POSITION_CHANGE_CHANNEL = 'positions:change';
-
-const getCurrentPrice = async (symbol: string) => {
-  const midPrice = await binanceSpot.getMidPrice(symbol);
-  return new Decimal(midPrice);
-};
-
-const getFee = (leverage: number) => {
-  return Math.floor(leverage / 100);
-};
-
-export const createPosition = async (data: unknown) => {
+export const createPosition = async (data: unknown, tx: TxOnly) => {
   try {
     const parsed = validate(createPositionCommandSchema, data);
     logger.debug('createPosition.start', { data });
-    const entryPrice = await getCurrentPrice(parsed.symbol);
-    const position = await prisma.$transaction(async tx => {
-      await reserveFunds(tx, {
+    if (parsed.fee > 0) {
+      await withDrawFunds(tx, {
         userId: parsed.userId,
-        currency: 'USD',
-        amount: parsed.marginUsd,
+        currency: 'PCS',
+        amount: parsed.fee,
+        source: 'RESERVED',
       });
-      const fee = getFee(parsed.leverage);
-      if (fee > 0) {
-        await withDrawFunds(tx, {
-          userId: parsed.userId,
-          currency: 'PCS',
-          amount: new Decimal(fee),
-          source: 'BALANCE',
-        });
-      }
-      const created = await tx.position.create({
-        data: {
-          userId: parsed.userId,
-          symbol: parsed.symbol,
-          side: parsed.side,
-          leverage: parsed.leverage,
-          entryPrice: entryPrice,
-          sizeUsd: parsed.sizeUsd,
-          marginUsd: parsed.marginUsd,
-          stopLossPrice: parsed.stopLossPrice,
-          takeProfitPrice: parsed.takeProfitPrice,
-        },
-      });
-      return created;
-    });
-    try {
-      await publisher.publish(POSITION_CHANGE_CHANNEL, JSON.stringify(position));
-      logger.info(`position.created.event`, { position });
-    } catch (redisError) {
-      logger.error('position.created.event.error', { position, error: redisError });
     }
-    logger.info('position.created.success', { position });
+    await withDrawFunds(tx, {
+      userId: parsed.userId,
+      currency: 'USD',
+      amount: parsed.marginUsd,
+      source: 'RESERVED',
+    });
+    const position = await tx.position.create({
+      data: {
+        ...parsed,
+      },
+    });
+    logger.info('position.created.success', { positionId: position.id });
     return position;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -85,59 +56,60 @@ export const closePosition = async (data: unknown) => {
     const parsed = validate(closePositionCommandSchema, data);
     const { positionId, closePrice, closeReason, userId } = parsed;
     let currentPrice: Decimal | undefined = closePrice;
+
     logger.debug('closePosition.start', { data });
+
     const position = await prisma.$transaction(async tx => {
-      const currentPos = await tx.position.findUnique({
-        where: { id: parsed.positionId, status: PositionStatus.OPEN, userId },
+      const currentPos = await tx.position.findFirst({
+        where: { id: positionId, userId, status: PositionStatus.OPEN },
       });
       if (!currentPos) {
-        logger.warn(`closePosition.warning.position_not_found ${positionId}`);
+        logger.warn('closePosition.warning.position_not_found', { positionId });
         return null;
       }
+
       if (!currentPrice) {
-        logger.debug('closePosition.warning.current_price_not_provided', { positionId });
         currentPrice = await getCurrentPrice(currentPos.symbol);
         logger.debug('closePosition.info.current_price_fetched', { positionId, currentPrice });
       }
-      let finalPnl = calculatePnL(currentPos, currentPrice);
+
+      let finalPnl = calculatePnL(currentPos, currentPrice!);
       if (closeReason === PositionCloseReason.LIQUIDATION) {
         finalPnl = Decimal.max(finalPnl, currentPos.marginUsd.negated());
       }
-      const amountToReturn = currentPos.marginUsd.plus(finalPnl);
-      await withDrawFunds(tx, {
-        userId,
-        currency: 'USD',
-        amount: currentPos.marginUsd,
-        source: 'RESERVED',
-      });
-      if (amountToReturn.gt(0)) {
+
+      const refund = Decimal.max(new Decimal(0), currentPos.marginUsd.plus(finalPnl));
+      if (refund.gt(0)) {
         await depositFunds(tx, {
           userId,
           currency: 'USD',
-          amount: amountToReturn,
+          amount: refund,
           source: 'BALANCE',
         });
       }
-      const updated = await tx.position.update({
-        where: { id: parsed.positionId, userId },
+      const updatedCount = await tx.position.updateMany({
+        where: { id: positionId, userId, status: PositionStatus.OPEN },
         data: {
           status: PositionStatus.CLOSED,
-          closePrice: currentPrice,
+          closePrice: currentPrice!,
           pnlUsd: finalPnl,
           closedAt: new Date(),
-          closeReason: closeReason,
+          closeReason,
         },
       });
-      return updated;
+      if (updatedCount.count === 0) {
+        throw new HttpError(
+          409,
+          'Position state changed; cannot close',
+          undefined,
+          'POSITION_STATE_CHANGED',
+        );
+      }
+      return tx.position.findUnique({ where: { id: positionId } });
     });
     if (position) {
-      logger.info('closePosition.success', { position });
-      try {
-        await publisher.publish(POSITION_CHANGE_CHANNEL, JSON.stringify(position));
-        logger.info(`closePosition.event`, { position });
-      } catch (redisError) {
-        logger.error('closePosition.event.error', { position, error: redisError });
-      }
+      logger.info('closePosition.success', { positionId: position.id });
+      await publisher.publish('positions:closed', JSON.stringify(position));
     }
     return position;
   } catch (error) {
@@ -146,29 +118,46 @@ export const closePosition = async (data: unknown) => {
   }
 };
 
-export const addOrder = async (data: unknown) => {
+export const addOrder = async (positionId: string, userId: string, data: unknown) => {
   try {
     const parsed = validate(addOrderCommandSchema, data);
     logger.debug('addOrder.start', { data });
-    const position = await prisma.position.findUnique({ where: { id: parsed.positionId } });
-    if (!position) {
-      throw new HttpError(404, 'Position not found');
-    }
-    const updated = await prisma.position.update({
-      where: { id: parsed.positionId, userId: parsed.userId },
-      data: {
-        stopLossPrice: parsed.stopLossPrice,
-        takeProfitPrice: parsed.takeProfitPrice,
-      },
+    const position = await prisma.$transaction(async tx => {
+      const current = await tx.position.findFirst({
+        where: { id: positionId, userId, status: PositionStatus.OPEN },
+      });
+      if (!current) {
+        throw new HttpError(404, 'Position not found', undefined, 'POSITION_NOT_FOUND');
+      }
+      validateTPSL(parsed.takeProfitPrice, parsed.stopLossPrice, current.entryPrice, current.side);
+      const updated = await tx.position.updateManyAndReturn({
+        where: { id: positionId, userId, status: PositionStatus.OPEN },
+        data: {
+          ...parsed,
+        },
+        select: {
+          id: true,
+          stopLossPrice: true,
+          takeProfitPrice: true,
+        },
+      });
+      if (updated.length === 0) {
+        throw new HttpError(
+          409,
+          'Position state changed; cannot add order',
+          undefined,
+          'POSITION_STATE_CHANGED',
+        );
+      }
+      return updated[0];
     });
-    try {
-      await publisher.publish(POSITION_CHANGE_CHANNEL, JSON.stringify(updated));
-      logger.info(`position.updated.event`, { updated });
-    } catch (redisError) {
-      logger.error('position.updated.event.error', { updated, error: redisError });
-    }
-    logger.info('position.updated.success', { updated });
-    return updated;
+    await publisher.publish('positions:updated', JSON.stringify(position));
+    logger.info('addOrder.success', { positionId: position.id });
+    return {
+      positionId: position.id,
+      stopLossPrice: position.stopLossPrice,
+      takeProfitPrice: position.takeProfitPrice,
+    };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Position');
@@ -205,4 +194,28 @@ export const getPositions = async (req: ListItemRequest, userId: string) => {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Position');
   }
+};
+
+const validateTPSL = (
+  tp: Decimal | undefined,
+  sl: Decimal | undefined,
+  price: Decimal,
+  side: PositionSide,
+) => {
+  if (side === 'LONG') {
+    if (tp && tp.lte(price)) {
+      throw new HttpError(400, 'TP must be above current price', undefined, 'TP_BELOW_FOR_LONG');
+    }
+    if (sl && sl.gte(price)) {
+      throw new HttpError(400, 'SL must be below current price', undefined, 'SL_ABOVE_FOR_LONG');
+    }
+  } else if (side === 'SHORT') {
+    if (tp && tp.gte(price)) {
+      throw new HttpError(400, 'TP must be below current price', undefined, 'TP_ABOVE_FOR_SHORT');
+    }
+    if (sl && sl.lte(price)) {
+      throw new HttpError(400, 'SL must be above current price', undefined, 'SL_BELOW_FOR_SHORT');
+    }
+  }
+  return true;
 };

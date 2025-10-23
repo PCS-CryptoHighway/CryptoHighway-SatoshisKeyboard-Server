@@ -1,6 +1,7 @@
 import axios, { AxiosInstance } from 'axios';
 import { z } from 'zod';
 import logger from '../../../core/config/logger';
+import { Decimal } from '@prisma/client/runtime/library';
 // import { DerivativesTradingUsdsFutures } from '@binance/derivatives-trading-usds-futures'; // SİLDİK
 
 // --- Config ---
@@ -96,3 +97,7 @@ export class BinanceService {
 // --- Factory helpers ---
 export const binanceSpot = new BinanceService('https://api.binance.com');
 // export const binanceFutures = new BinanceService('https://fapi.binance.com'); // SİLDİK
+export const getCurrentPrice = async (symbol: string) => {
+  const midPrice = await binanceSpot.getMidPrice(symbol);
+  return new Decimal(midPrice);
+};
