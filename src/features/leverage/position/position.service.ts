@@ -95,7 +95,9 @@ export const closePosition = async (data: unknown) => {
         return null;
       }
       if (!currentPrice) {
+        logger.debug('closePosition.warning.current_price_not_provided', { positionId });
         currentPrice = await getCurrentPrice(currentPos.symbol);
+        logger.debug('closePosition.info.current_price_fetched', { positionId, currentPrice });
       }
       let finalPnl = calculatePnL(currentPos, currentPrice);
       if (closeReason === PositionCloseReason.LIQUIDATION) {
@@ -120,7 +122,7 @@ export const closePosition = async (data: unknown) => {
         where: { id: parsed.positionId, userId },
         data: {
           status: PositionStatus.CLOSED,
-          closePrice: closePrice,
+          closePrice: currentPrice,
           pnlUsd: finalPnl,
           closedAt: new Date(),
           closeReason: closeReason,
