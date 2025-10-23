@@ -3,11 +3,11 @@ import app from './app';
 import logger from './core/config/logger';
 import { WebSocketServer } from 'ws';
 import http from 'http';
-import { initRedis } from './core/config/redis';
-import { initWebSocketServer } from './sockets/wssOnline';
+import { initRedis, subscriber } from './core/config/redis'; // Subscriber importuna gerek yok aslında burada
+import { initializeRedisSubscriptionsForWs, initWebSocketServer } from './sockets/wssOnline';
 
 const PORT = 3000;
-const HOST = process.env.HOST || '0.0.0.0';
+const HOST = process.env.HOST || '127.0.0.1'; // Lokal için 127.0.0.1 iyi
 
 async function bootstrap() {
   let redisReady = false;
@@ -16,17 +16,27 @@ async function bootstrap() {
     logger.info('✅ Redis initialized.');
     redisReady = true;
   } catch (err) {
-    logger.warn('⚠️ Redis could not be initialized! Continuing without Redis cache...', err);
+    logger.error('❌ FATAL: Redis could not be initialized! Real-time updates will fail.', {
+      error: err,
+    });
   }
 
   const server = http.createServer(app);
+
   const wss = new WebSocketServer({ server });
+
   initWebSocketServer(wss);
 
-  server.listen(PORT, '0.0.0.0', () => {
+  if (redisReady) {
+    initializeRedisSubscriptionsForWs(wss);
+  } else {
+    logger.error('❌ Redis not ready, skipping Redis subscriptions for WebSocket.');
+  }
+
+  server.listen(PORT, HOST, () => {
     logger.info(`🚀 Server is running on http://${HOST}:${PORT}`);
     if (!redisReady) {
-      logger.warn('🚨 Redis not connected! Some features may not work as expected.');
+      logger.warn('🚨 Redis not connected! Real-time updates via WebSocket WILL NOT WORK!');
     }
   });
 }

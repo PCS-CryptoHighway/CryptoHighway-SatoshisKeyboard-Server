@@ -114,7 +114,8 @@ export const closePositionCommandSchema = z.object({
     .refine(val => !isNaN(Number(val)) && Number(val) > 0, {
       message: 'closePrice must be a positive number',
     })
-    .transform(val => new Decimal(val)),
+    .optional()
+    .transform(val => (val ? new Decimal(val) : undefined)),
   closeReason: z.nativeEnum(PositionCloseReason),
   userId: z.string().min(1, 'User ID is required'),
 });

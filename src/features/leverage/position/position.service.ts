@@ -22,22 +22,35 @@ import { calculatePnL } from '../../../utils/pnl';
 
 const POSITION_CHANGE_CHANNEL = 'positions:change';
 
-const getEntryPrice = async (symbol: string) => {
+const getCurrentPrice = async (symbol: string) => {
   const midPrice = await binanceSpot.getMidPrice(symbol);
   return new Decimal(midPrice);
+};
+
+const getFee = (leverage: number) => {
+  return Math.floor(leverage / 100);
 };
 
 export const createPosition = async (data: unknown) => {
   try {
     const parsed = validate(createPositionCommandSchema, data);
     logger.debug('createPosition.start', { data });
-    const entryPrice = await getEntryPrice(parsed.symbol);
+    const entryPrice = await getCurrentPrice(parsed.symbol);
     const position = await prisma.$transaction(async tx => {
       await reserveFunds(tx, {
         userId: parsed.userId,
         currency: 'USD',
         amount: parsed.marginUsd,
       });
+      const fee = getFee(parsed.leverage);
+      if (fee > 0) {
+        await withDrawFunds(tx, {
+          userId: parsed.userId,
+          currency: 'PCS',
+          amount: new Decimal(fee),
+          source: 'BALANCE',
+        });
+      }
       const created = await tx.position.create({
         data: {
           userId: parsed.userId,
@@ -71,6 +84,7 @@ export const closePosition = async (data: unknown) => {
   try {
     const parsed = validate(closePositionCommandSchema, data);
     const { positionId, closePrice, closeReason, userId } = parsed;
+    let currentPrice: Decimal | undefined = closePrice;
     logger.debug('closePosition.start', { data });
     const position = await prisma.$transaction(async tx => {
       const currentPos = await tx.position.findUnique({
@@ -80,7 +94,12 @@ export const closePosition = async (data: unknown) => {
         logger.warn(`closePosition.warning.position_not_found ${positionId}`);
         return null;
       }
-      let finalPnl = calculatePnL(currentPos, closePrice);
+      if (!currentPrice) {
+        logger.debug('closePosition.warning.current_price_not_provided', { positionId });
+        currentPrice = await getCurrentPrice(currentPos.symbol);
+        logger.debug('closePosition.info.current_price_fetched', { positionId, currentPrice });
+      }
+      let finalPnl = calculatePnL(currentPos, currentPrice);
       if (closeReason === PositionCloseReason.LIQUIDATION) {
         finalPnl = Decimal.max(finalPnl, currentPos.marginUsd.negated());
       }
@@ -103,7 +122,7 @@ export const closePosition = async (data: unknown) => {
         where: { id: parsed.positionId, userId },
         data: {
           status: PositionStatus.CLOSED,
-          closePrice: closePrice,
+          closePrice: currentPrice,
           pnlUsd: finalPnl,
           closedAt: new Date(),
           closeReason: closeReason,
