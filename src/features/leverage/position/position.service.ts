@@ -27,8 +27,8 @@ const getCurrentPrice = async (symbol: string) => {
   return new Decimal(midPrice);
 };
 
-const getFee = async (leverage: number) => {
-  return leverage / 100;
+const getFee = (leverage: number) => {
+  return Math.floor(leverage / 100);
 };
 
 export const createPosition = async (data: unknown) => {
@@ -42,7 +42,15 @@ export const createPosition = async (data: unknown) => {
         currency: 'USD',
         amount: parsed.marginUsd,
       });
-      const fee = await getFee(parsed.leverage);
+      const fee = getFee(parsed.leverage);
+      if (fee > 0) {
+        await withDrawFunds(tx, {
+          userId: parsed.userId,
+          currency: 'PCS',
+          amount: new Decimal(fee),
+          source: 'BALANCE',
+        });
+      }
       const created = await tx.position.create({
         data: {
           userId: parsed.userId,
