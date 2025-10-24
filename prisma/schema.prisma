@@ -36,29 +36,30 @@ model User {
   status      String
   isVerified  Boolean  @default(false)
 
-  items                UserItem[]
-  storeItems           StoreItem[]
-  userRoles            UserRole[]
-  rooms                Room[]                @relation("HostRooms")
-  players              Participant[]
-  wallet               Wallet?
-  topUpTransactions    TopupTransaction[]
-  caravanItemPurchases CaravanPurchase[]
-  offers               ExchangeOffer[]
-  sentTrades           ExchangeTrade[]       @relation("TradeFromUser") //
-  receivedTrades       ExchangeTrade[]       @relation("TradeToUser") // varlık
-  purchases            Purchase[]
-  bids                 StoreItemBid[]
-  walletChallenges     WalletLinkChallenge[]
-  userItemReservations UserItemReservation[]
-  storeItemSales       StoreSale[]           @relation("StoreItemSales")
-  storeItemPurchases   StoreSale[]           @relation("StoreItemPurchases")
-  sentFriendRequests   FriendRequest[]       @relation("FriendRequestRequester")
+  items                  UserItem[]
+  storeItems             StoreItem[]
+  userRoles              UserRole[]
+  rooms                  Room[]                @relation("HostRooms")
+  players                Participant[]
+  wallet                 Wallet?
+  topUpTransactions      TopupTransaction[]
+  caravanItemPurchases   CaravanPurchase[]
+  offers                 ExchangeOffer[]
+  sentTrades             ExchangeTrade[]       @relation("TradeFromUser") //
+  receivedTrades         ExchangeTrade[]       @relation("TradeToUser") // varlık
+  purchases              Purchase[]
+  bids                   StoreItemBid[]
+  walletChallenges       WalletLinkChallenge[]
+  userItemReservations   UserItemReservation[]
+  storeItemSales         StoreSale[]           @relation("StoreItemSales")
+  storeItemPurchases     StoreSale[]           @relation("StoreItemPurchases")
+  sentFriendRequests     FriendRequest[]       @relation("FriendRequestRequester")
   receivedFriendRequests FriendRequest[]       @relation("FriendRequestAddressee")
-  actedFriendRequests FriendRequest[]       @relation("FriendRequestActedBy")
-  positions Position[]
+  actedFriendRequests    FriendRequest[]       @relation("FriendRequestActedBy")
+  positions              Position[]
+  orders                 Order[]
 
-  friends Friend[] @relation("FriendOwner")
+  friends  Friend[] @relation("FriendOwner")
   friendOf Friend[] @relation("FriendFriend")
 }
 
@@ -177,8 +178,8 @@ model Category {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  items     Item[]
-  game      Game?     @relation(fields: [gameId], references: [id])
+  items Item[]
+  game  Game?  @relation(fields: [gameId], references: [id])
 }
 
 model UserItem {
@@ -188,27 +189,26 @@ model UserItem {
   quantity  Int      @default(1)
   createdAt DateTime @default(now())
 
-  user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  item                 Item                  @relation(fields: [itemId], references: [id], onDelete: Cascade)
-  storeItems           StoreItem[]
-  userItemReservations UserItemReservation[]
+  user                      User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item                      Item                       @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  storeItems                StoreItem[]
+  userItemReservations      UserItemReservation[]
   participantEquipmentItems ParticipantEquipmentItem[]
-
 
   @@unique([userId, itemId], name: "user_item_unique_user_item")
   @@index([userId, itemId], map: "idx_useritem_user_item")
 }
 
 model Game {
-  id          String   @id @default(uuid())
+  id          String     @id @default(uuid())
   name        String
   description String
   status      String
   icon        String
-  gameCode    String   @unique
+  gameCode    String     @unique
   items       Item[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
   rooms       Room[]
   categories  Category[]
 }
@@ -512,27 +512,28 @@ model Room {
 }
 
 model Participant {
-  id             String     @id @default(uuid())
-  roomId         String
-  userId         String
-  createdAt      DateTime   @default(now())
-  updatedAt      DateTime   @updatedAt
-  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  room           Room       @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  id        String   @id @default(uuid())
+  roomId    String
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
 
   equipmentItems ParticipantEquipmentItem[]
+
   @@unique([roomId, userId])
 }
 
 model ParticipantEquipmentItem {
-  id        String   @id @default(uuid())
+  id            String   @id @default(uuid())
   participantId String
-  userItemId String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  userItemId    String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   participant Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
-  userItem UserItem @relation(fields: [userItemId], references: [id], onDelete: Cascade)
+  userItem    UserItem    @relation(fields: [userItemId], references: [id], onDelete: Cascade)
 
   @@unique([participantId, userItemId])
 }
@@ -572,59 +573,91 @@ model ApiKey {
 }
 
 model FriendRequest {
-  id        String   @id @default(uuid())
+  id          String              @id @default(uuid())
   requesterId String
   addresseeId String
-  status FriendRequestStatus @default(PENDING)
+  status      FriendRequestStatus @default(PENDING)
 
-  actedAt DateTime?
-  actedId String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  actedAt   DateTime?
+  actedId   String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
-  requester User @relation(fields: [requesterId], references: [id], onDelete: Cascade, name: "FriendRequestRequester")
-  addressee User @relation(fields: [addresseeId], references: [id], onDelete: Cascade, name: "FriendRequestAddressee")
-  actedBy User? @relation(fields: [actedId], references: [id], onDelete: SetNull, name: "FriendRequestActedBy")
+  requester User  @relation(fields: [requesterId], references: [id], onDelete: Cascade, name: "FriendRequestRequester")
+  addressee User  @relation(fields: [addresseeId], references: [id], onDelete: Cascade, name: "FriendRequestAddressee")
+  actedBy   User? @relation(fields: [actedId], references: [id], onDelete: SetNull, name: "FriendRequestActedBy")
 
   @@unique([requesterId, addresseeId])
   @@index([requesterId, status])
   @@index([addresseeId, status])
-  @@index([createdAt, id])                      
-  @@index([addresseeId, status, createdAt, id]) 
-  @@index([requesterId, status, createdAt, id]) 
+  @@index([createdAt, id])
+  @@index([addresseeId, status, createdAt, id])
+  @@index([requesterId, status, createdAt, id])
 }
 
 model Friend {
-  ownerId String
-  friendId String
+  ownerId   String
+  friendId  String
   createdAt DateTime @default(now())
 
-  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade, name: "FriendOwner")
+  owner  User @relation(fields: [ownerId], references: [id], onDelete: Cascade, name: "FriendOwner")
   friend User @relation(fields: [friendId], references: [id], onDelete: Cascade, name: "FriendFriend")
+
   @@id([ownerId, friendId])
 }
 
+model Order {
+  id              String       @id @default(uuid())
+  userId          String
+  symbol          String
+  side            PositionSide
+  type            OrderType
+  status          OrderStatus  @default(PENDING)
+  price           Decimal?     @db.Decimal(20, 2)
+  marginUsd       Decimal      @db.Decimal(20, 2)
+  sizeUsd         Decimal      @db.Decimal(20, 2)
+  fee             Int          @default(0)
+  leverage        Int          @default(1)
+  createdAt       DateTime     @default(now())
+  triggeredAt     DateTime?
+  canceledAt      DateTime?
+  filledPrice     Decimal?     @db.Decimal(20, 2)
+  stopLossPrice   Decimal?     @db.Decimal(20, 2)
+  takeProfitPrice Decimal?     @db.Decimal(20, 2)
+  mode            PositionMode   @default(MARKET)
+
+  position Position?
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([symbol, status])
+}
+
 model Position {
-  id String @id @default(uuid())
-  userId String
-  symbol String
-  side PositionSide
-  leverage Int @default(1)
-  entryPrice Decimal @db.Decimal(20, 2)
-  sizeUsd Decimal @db.Decimal(20, 2)
-  marginUsd Decimal @db.Decimal(20, 2)
-  pnlUsd Decimal @db.Decimal(20, 2) @default(0)
-  status PositionStatus @default(OPEN)
-  stopLossPrice   Decimal?    @db.Decimal(20, 2) // Stop-loss tetiklenme fiyatı
-  takeProfitPrice Decimal?    @db.Decimal(20, 2) // Take-profit tetiklenme fiyatı
-  closePrice      Decimal?    @db.Decimal(20, 2) // Pozisyonun kapatıldığı fiyat
-  closeReason     PositionCloseReason? // Pozisyonun kapatılma nedeni
+  id              String               @id @default(uuid())
+  orderId         String? 
+  userId          String
+  symbol          String
+  side            PositionSide
+  leverage        Int                  @default(1)
+  fee             Int                  @default(0)
+  entryPrice      Decimal              @db.Decimal(20, 2)
+  sizeUsd         Decimal              @db.Decimal(20, 2)
+  marginUsd       Decimal              @db.Decimal(20, 2)
+  pnlUsd          Decimal              @default(0) @db.Decimal(20, 2)
+  status          PositionStatus       @default(OPEN)
+  stopLossPrice   Decimal?             @db.Decimal(20, 2)
+  takeProfitPrice Decimal?             @db.Decimal(20, 2)
+  closePrice      Decimal?             @db.Decimal(20, 2)
+  closeReason     PositionCloseReason?
+  openedAt        DateTime             @default(now())
+  closedAt        DateTime?
+  mode            PositionMode         @default(MARKET)
 
-  openedAt DateTime @default(now())
-  closedAt DateTime?
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order Order? @relation(fields: [orderId], references: [id])
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
+  @@unique([orderId])
   @@index([userId, status])
   @@index([symbol, status])
 }
@@ -633,7 +666,6 @@ enum PositionSide {
   LONG
   SHORT
 }
-
 
 enum PositionStatus {
   OPEN
@@ -645,6 +677,22 @@ enum PositionCloseReason {
   STOP_LOSS
   LIQUIDATION
   MANUAL
+}
+
+enum PositionMode {
+  MARKET
+  CRYPTO_MARKET
+}
+
+enum OrderType {
+  MARKET
+  LIMIT
+}
+
+enum OrderStatus {
+  PENDING
+  FILLED
+  CANCELED
 }
 
 enum FriendRequestStatus {

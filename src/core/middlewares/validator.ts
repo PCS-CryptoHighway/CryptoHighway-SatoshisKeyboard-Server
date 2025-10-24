@@ -1,4 +1,4 @@
-import { AnyZodObject, ZodError } from 'zod';
+import { ZodTypeAny, ZodError } from 'zod';
 import { Request, Response, NextFunction } from 'express';
 import { HttpError } from '../types/error';
 
@@ -6,7 +6,7 @@ import { HttpError } from '../types/error';
  * Zod tabanlı istek doğrulama middleware factory.
  * Şema doğrulaması başarısız olursa 400 döner.
  */
-export function validator(schema: AnyZodObject) {
+export function validator(schema: ZodTypeAny) {
   return (req: Request, _res: Response, next: NextFunction) => {
     try {
       schema.parse(req);
