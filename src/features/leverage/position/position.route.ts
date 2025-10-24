@@ -6,6 +6,8 @@ import { listItemRequestSchema } from '../../../core/types/schema';
 
 const router = Router();
 
+//TODO: TESTLER YAZILACAK
+
 router.put('/:id', validator(addOrderRequestSchema), addOrderHandler);
 router.post('/:id/close', closePositionHandler);
 router.get('/', validator(listItemRequestSchema), getPositionsHandler);

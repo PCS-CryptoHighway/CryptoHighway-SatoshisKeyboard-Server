@@ -10,6 +10,8 @@ import { createOrderRequestSchema, editOrderRequestSchema } from './order.schema
 
 const router = Router();
 
+//TODO: TESTLER YAZILACAK
+
 router.post('/', validator(createOrderRequestSchema), createOrderHandler);
 router.get('/', getOrdersHandler);
 router.post('/:id/close', closeOrderHandler);

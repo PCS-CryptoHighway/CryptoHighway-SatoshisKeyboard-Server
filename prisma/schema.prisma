@@ -58,6 +58,7 @@ model User {
   actedFriendRequests    FriendRequest[]       @relation("FriendRequestActedBy")
   positions              Position[]
   orders                 Order[]
+  favoriteSymbols        FavoriteCoin[]
 
   friends  Friend[] @relation("FriendOwner")
   friendOf Friend[] @relation("FriendFriend")
@@ -624,7 +625,7 @@ model Order {
   filledPrice     Decimal?     @db.Decimal(20, 2)
   stopLossPrice   Decimal?     @db.Decimal(20, 2)
   takeProfitPrice Decimal?     @db.Decimal(20, 2)
-  mode            PositionMode   @default(MARKET)
+  mode            PositionMode @default(MARKET)
 
   position Position?
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -635,7 +636,7 @@ model Order {
 
 model Position {
   id              String               @id @default(uuid())
-  orderId         String? 
+  orderId         String?
   userId          String
   symbol          String
   side            PositionSide
@@ -660,6 +661,17 @@ model Position {
   @@unique([orderId])
   @@index([userId, status])
   @@index([symbol, status])
+}
+
+model FavoriteCoin {
+  userId    String
+  coin      String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, coin])
+  @@index([userId])
+  @@index([userId, createdAt])
 }
 
 enum PositionSide {

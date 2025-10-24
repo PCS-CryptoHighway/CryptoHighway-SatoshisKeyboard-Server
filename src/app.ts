@@ -25,6 +25,7 @@ import photonRouter from './features/photon/photon.route';
 import friendRouter from './features/friend/friend.route';
 import positionRouter from './features/leverage/position/position.route';
 import orderRouter from './features/leverage/order/order.route';
+import favoriteRouter from './features/leverage/favorite/favorite.route';
 
 const app = express();
 initEventConsumers();
@@ -71,6 +72,7 @@ app.use('/photon', photonRouter);
 app.use('/friends', friendRouter);
 app.use('/orders', orderRouter);
 app.use('/positions', positionRouter);
+app.use('/favorites', favoriteRouter);
 app.use(errorMiddleware);
 
 export default app;

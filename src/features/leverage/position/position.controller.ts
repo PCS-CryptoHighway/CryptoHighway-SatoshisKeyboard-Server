@@ -7,8 +7,6 @@ import { ErrorCode, HttpError } from '../../../core/types/error';
 import { getPositions } from './position.service';
 import { PositionCloseReason } from '@prisma/client';
 
-//TODO: TESTLER YAZILACAK
-
 export const closePositionHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const userId = req.user?.uid;
