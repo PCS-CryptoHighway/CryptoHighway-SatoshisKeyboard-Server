@@ -49,6 +49,15 @@ export async function initRedis() {
   }
 }
 
+export type PubSubEvent<T> = {
+  version: string;
+  type: string;
+  payload: T;
+  meta: {
+    ts: string;
+    source: string;
+  };
+};
 /**
  * Publisher, ana istemci ile aynıdır.
  */

@@ -65,9 +65,31 @@ export const createOrder = async (data: unknown) => {
       }
       return { order };
     });
-    await publisher.publish('orders:created', JSON.stringify(order));
+    publisher.publish(
+      'orders:change',
+      JSON.stringify({
+        version: 'v1',
+        type: 'CREATED',
+        payload: order,
+        meta: {
+          ts: Date.now().toString(),
+          source: 'service',
+        },
+      }),
+    );
     if (position) {
-      await publisher.publish('positions:created', JSON.stringify(position));
+      publisher.publish(
+        'positions:change',
+        JSON.stringify({
+          version: 'v1',
+          type: 'CREATED',
+          payload: position,
+          meta: {
+            ts: Date.now().toString(),
+            source: 'service',
+          },
+        }),
+      );
     }
     logger.info('createOrder.success', { orderId: order.id });
     return order;
@@ -101,7 +123,10 @@ export const getOrders = async (req: ListItemRequest, userId: string) => {
       cursor: cursor ? String(cursor) : undefined,
       limit: take,
     });
-    logger.info('getOrders.success', { orders });
+    logger.info('getOrders.success', {
+      count: orders.data.length,
+      nextCursor: orders.cursor,
+    });
     return orders;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -140,7 +165,18 @@ export const closeOrder = async (orderId: string, userId: string) => {
       });
       return order;
     });
-    await publisher.publish('orders:canceled', JSON.stringify(updated));
+    await publisher.publish(
+      'orders:change',
+      JSON.stringify({
+        version: 'v1',
+        type: 'CANCELED',
+        payload: updated,
+        meta: {
+          ts: Date.now().toString(),
+          source: 'service',
+        },
+      }),
+    );
     logger.info('closeOrder.success', { orderId });
     return { id: orderId, status: OrderStatus.CANCELED };
   } catch (error) {
@@ -156,13 +192,6 @@ export const editOrder = async (orderId: string, userId: string, data: unknown) 
     const order = await prisma.$transaction(async tx => {
       const current = await tx.order.findFirst({
         where: { id: orderId, userId, status: OrderStatus.PENDING },
-        select: {
-          id: true,
-          takeProfitPrice: true,
-          stopLossPrice: true,
-          side: true,
-          price: true,
-        },
       });
       if (!current || current.price === null) {
         throw new HttpError(
@@ -178,18 +207,24 @@ export const editOrder = async (orderId: string, userId: string, data: unknown) 
         data: {
           ...cmd,
         },
-        select: {
-          id: true,
-          takeProfitPrice: true,
-          stopLossPrice: true,
-        },
       });
       if (updated.length === 0) {
         throw new HttpError(409, 'Order not found', undefined, 'ORDER_NO_LONGER_PENDING');
       }
       return updated[0];
     });
-    await publisher.publish('orders:updated', JSON.stringify(order));
+    publisher.publish(
+      'orders:change',
+      JSON.stringify({
+        version: 'v1',
+        type: 'UPDATED',
+        payload: order,
+        meta: {
+          ts: Date.now().toString(),
+          source: 'service',
+        },
+      }),
+    );
     logger.info('editOrder.success', { orderId });
     return { orderId, takeProfitPrice: order.takeProfitPrice, stopLossPrice: order.stopLossPrice };
   } catch (error) {

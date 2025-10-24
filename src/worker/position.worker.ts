@@ -1,288 +1,318 @@
 import { Spot } from '@binance/spot';
-
+import type { Position, PositionCloseReason } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
-import prisma from '../core/config/db';
-import logger from '../core/config/logger';
-import { Position, PositionCloseReason, PositionSide, PositionStatus } from '@prisma/client';
-
-import { publisher, subscriber } from '../core/config/redis';
-import { calculatePnL, logTrackedPositionCount } from '../utils/pnl';
 import { closePosition } from '../features/leverage/position/position.service';
+import { PubSubEvent } from '../core/config/redis';
+import { calculatePnL as calcPnL } from '../utils/pnl';
 
-const POSITION_CHANGE_CHANNEL = 'positions:change';
-const PNL_UPDATE_CHANNEL = 'pnl:updates';
+type Deps = {
+  prisma: any;
+  logger: any;
+  publisher: any;
+  subscriber: any;
+  spotFactory?: () => any;
+};
 
-const REDIS_ONLINE_SET = 'ws:online_users';
-const REDIS_WATCH_PREFIX = 'ws:watch:';
-const REDIS_PNL_SUBS_SET = 'ws:subs:pnl';
+export class PositionWorker {
+  private prisma;
+  private logger;
+  private pub;
+  private sub;
+  private wsConn: any = null;
+  private started = false;
+  private unsubPositionsChange: (() => Promise<void>) | null = null;
 
-const openPositions = new Map<string, Position[]>();
+  private openPositions = new Map<string, Position[]>();
+  private activeStreams = new Set<string>();
+  private streamsByName = new Map<string, any>();
+  private lastPnlByPosition = new Map<string, string>();
+  private closingSet = new Set<string>();
 
-let wsConnection: any = null;
-const activeStreams = new Set<string>();
+  private readonly PNL_UPDATE_CHANNEL = 'pnl:update';
+  private readonly POS_CHANGE_CHANNEL = 'positions:change';
 
-const lastPnlByPosition = new Map<string, string>(); // positionId -> pnl string
+  private spotFactory?: () => any;
 
-function pnlChanged(positionId: string, pnl: Decimal): boolean {
-  const next = pnl.toFixed(2); // tutarlılık için 2 hane
-  const prev = lastPnlByPosition.get(positionId);
-  if (prev === next) return false;
-  lastPnlByPosition.set(positionId, next);
-  return true;
-}
-
-async function isUserOnline(userId: string) {
-  try {
-    return await publisher.sIsMember(REDIS_ONLINE_SET, userId);
-  } catch {
-    return false;
+  constructor({ prisma, logger, publisher, subscriber, spotFactory }: Deps) {
+    this.prisma = prisma;
+    this.logger = logger;
+    this.pub = publisher;
+    this.sub = subscriber;
+    this.spotFactory = spotFactory;
   }
-}
 
-async function isUserPnlSubscribed(userId: string) {
-  try {
-    return await publisher.sIsMember(REDIS_PNL_SUBS_SET, userId);
-  } catch {
-    return false;
+  public async start() {
+    if (this.started) return;
+    this.started = true;
+    this.logger.info('[PositionWorker] starting...');
+
+    await this.subscribePositionChanges();
+    const symbols = await this.loadOpenPositions();
+    await this.connectSpotAndSubscribe(symbols);
+
+    process.once('SIGINT', () => this.stop());
+    process.once('SIGTERM', () => this.stop());
   }
-}
 
-async function isWatched(userId: string, positionId: string) {
-  const key = `${REDIS_WATCH_PREFIX}${userId}`;
-  try {
-    const count = await publisher.sCard(key); // set yoksa 0 döner
-    if (!count) return true; // watch boş -> hepsi
-    return await publisher.sIsMember(key, positionId);
-  } catch {
-    return true; // hata olursa engelleme
+  public async stop() {
+    if (!this.started) return;
+    this.started = false;
+    this.logger.info('[PositionWorker] stopping...');
+
+    try {
+      await this.unsubPositionsChange?.();
+    } catch {}
+    this.unsubPositionsChange = null;
+
+    this.closeAllStreams();
+
+    try {
+      this.wsConn?.close?.();
+    } catch {}
+    this.wsConn = null;
+
+    // Clear state
+    this.openPositions.clear();
+    this.activeStreams.clear();
+    this.streamsByName.clear();
+    this.lastPnlByPosition.clear();
+    this.closingSet.clear();
+
+    this.logger.info('[PositionWorker] stopped.');
   }
-}
 
-async function shouldPublishPnL(userId: string, positionId: string) {
-  const [online, pnlSub] = await Promise.all([isUserOnline(userId), isUserPnlSubscribed(userId)]);
-  const watched = await isWatched(userId, positionId);
-  return !!online && !!pnlSub && watched;
-}
+  // --- Redis subscribe ---
+  private async subscribePositionChanges() {
+    const handler = async (raw: string) => {
+      let evt: PubSubEvent<Position> | null = null;
+      try {
+        evt = JSON.parse(raw) as PubSubEvent<Position>;
+      } catch {
+        return;
+      }
+      if (!evt?.type || !evt?.payload) return;
+      const pos = this.normalize(evt.payload);
 
-const loadOpenPositions = async () => {
-  logger.info('[PositionWorker] Loading open positions from DB...');
-  try {
-    const positionsFromDb = await prisma.position.findMany({
-      where: { status: PositionStatus.OPEN },
+      if (evt.type === 'CREATED' || evt.type === 'UPDATED') {
+        this.upsertPositionInCache(pos);
+      } else if (evt.type === 'CLOSED') {
+        this.removePositionFromCache(pos);
+      }
+    };
+
+    await this.sub.subscribe(this.POS_CHANGE_CHANNEL, handler);
+    this.unsubPositionsChange = async () => {
+      await this.sub.unsubscribe(this.POS_CHANGE_CHANNEL, handler);
+    };
+    this.logger.info(`[PositionWorker] subscribed: ${this.POS_CHANGE_CHANNEL}`);
+  }
+
+  // --- DB bootstrap ---
+  private async loadOpenPositions(): Promise<string[]> {
+    this.logger.info('[PositionWorker] loading open positions...');
+    const rows: Position[] = await this.prisma.position.findMany({ where: { status: 'OPEN' } });
+    this.openPositions.clear();
+    for (const pos of rows) {
+      const sym = pos.symbol.toUpperCase();
+      if (!this.openPositions.has(sym)) this.openPositions.set(sym, []);
+      this.openPositions.get(sym)!.push(pos);
+    }
+    this.logger.info(`[PositionWorker] loaded ${rows.length} positions`);
+    return Array.from(this.openPositions.keys());
+  }
+
+  // --- Spot connect/subscribe ---
+  private async connectSpotAndSubscribe(symbols: string[]) {
+    const client = this.spotFactory
+      ? this.spotFactory()
+      : new Spot({ configurationWebsocketStreams: {} });
+    try {
+      this.wsConn = await client.websocketStreams.connect();
+      this.logger.info(`[PositionWorker] Spot connected; subscribing ${symbols.length} streams`);
+      for (const s of symbols) this.ensureStreamForSymbol(s);
+    } catch (e) {
+      this.logger.error('[PositionWorker] Spot connect fail', e);
+      this.scheduleReconnect();
+    }
+  }
+
+  private ensureStreamForSymbol(symbolUpper: string) {
+    const sym = symbolUpper.toUpperCase();
+    const name = `${sym.toLowerCase()}@bookTicker`;
+    if (this.activeStreams.has(name)) return;
+    if (!this.wsConn) return;
+
+    const stream = this.wsConn.bookTicker({ symbol: sym.toLowerCase() });
+    stream.on('message', (data: any) => this.handlePriceMessage(data));
+    this.activeStreams.add(name);
+    this.streamsByName.set(name, stream);
+    this.logger.info(`[PositionWorker] subscribed ${name}`);
+  }
+
+  private closeAllStreams() {
+    this.streamsByName.forEach(h => {
+      try {
+        h?.close?.();
+      } catch {}
     });
-
-    openPositions.clear();
-
-    for (const pos of positionsFromDb) {
-      const symbol = pos.symbol;
-      if (!openPositions.has(symbol)) {
-        openPositions.set(symbol, []);
-      }
-      openPositions.get(symbol)!.push(pos);
-    }
-
-    logger.info(`[PositionWorker] Loaded ${positionsFromDb.length} positions initially.`);
-    logTrackedPositionCount(openPositions);
-
-    return Array.from(openPositions.keys());
-  } catch (error) {
-    logger.error('[PositionWorker] Failed to load positions:', error);
-    return [];
-  }
-};
-
-const upsertPositionInCache = (pos: Position) => {
-  const position = {
-    ...pos,
-    entryPrice: new Decimal(pos.entryPrice),
-    marginUsd: new Decimal(pos.marginUsd),
-    stopLossPrice: pos.stopLossPrice ? new Decimal(pos.stopLossPrice) : null,
-    takeProfitPrice: pos.takeProfitPrice ? new Decimal(pos.takeProfitPrice) : null,
-  };
-
-  if (!wsConnection) {
-    logger.warn('[PositionWorker] WS Connection not ready, skipping cache upsert.');
-    return;
+    this.streamsByName.clear();
+    this.activeStreams.clear();
   }
 
-  logger.info(
-    `[PositionWorker] Upserting position ${position.id} in cache (Symbol: ${position.symbol}, Status: ${position.status})`,
-  );
-  const symbol = position.symbol;
-  const streamName = `${symbol.toLowerCase()}@bookTicker`;
-
-  const currentPositions = openPositions.get(symbol) || [];
-  const filteredPositions = currentPositions.filter(p => p.id !== position.id);
-
-  if (position.status === PositionStatus.OPEN) {
-    filteredPositions.push(position);
+  private scheduleReconnect() {
+    setTimeout(async () => {
+      if (!this.started) return;
+      this.closeAllStreams();
+      const symbols = await this.loadOpenPositions();
+      await this.connectSpotAndSubscribe(symbols);
+    }, 5000);
   }
 
-  if (filteredPositions.length > 0) {
-    openPositions.set(symbol, filteredPositions);
-
-    if (!activeStreams.has(streamName) && position.status === PositionStatus.OPEN) {
-      logger.info(`[PositionWorker] New symbol detected: ${symbol}. Subscribing...`);
-      const stream = wsConnection.bookTicker({ symbol: symbol.toLowerCase() });
-      stream.on('message', (data: any) => handlePriceMessage(data));
-      activeStreams.add(streamName);
-    }
-  } else {
-    openPositions.delete(symbol);
-    if (activeStreams.has(streamName)) {
-      logger.info(
-        `[PositionWorker] No more positions for ${symbol}. Unsubscribing (from cache)...`,
-      );
-      activeStreams.delete(streamName);
+  // --- Cache ops ---
+  private upsertPositionInCache(pos: Position) {
+    const position = this.decimalize(pos);
+    const sym = position.symbol.toUpperCase();
+    const list = (this.openPositions.get(sym) ?? []).filter(p => p.id !== position.id);
+    if (position.status === 'OPEN') list.push(position as any);
+    if (list.length) {
+      this.openPositions.set(sym, list);
+      this.ensureStreamForSymbol(sym);
+    } else {
+      this.removePositionFromCache(position);
     }
   }
-};
 
-const closePositionInWorker = async (
-  pos: Position,
-  closePrice: Decimal,
-  reason: PositionCloseReason,
-) => {
-  const positionsForSymbol = openPositions.get(pos.symbol);
-  if (!positionsForSymbol || !positionsForSymbol.find(p => p.id === pos.id)) {
-    return;
-  }
-  const updatedPositions = positionsForSymbol.filter(p => p.id !== pos.id);
-  if (updatedPositions.length > 0) {
-    openPositions.set(pos.symbol, updatedPositions);
-  } else {
-    openPositions.delete(pos.symbol);
-    activeStreams.delete(`${pos.symbol.toLowerCase()}@bookTicker`);
-    logger.info(`[PositionWorker] Removed last position for ${pos.symbol} from cache.`);
-  }
-  logTrackedPositionCount(openPositions);
-
-  logger.info(`[PositionWorker] Triggering close for position ${pos.id}. Reason: ${reason}`);
-  try {
-    closePosition({
-      positionId: pos.id,
-      closePrice: closePrice.toString(),
-      closeReason: reason,
-      userId: pos.userId,
-    });
-  } catch (error) {
-    logger.error(`[PositionWorker] Error invoking closePosition service for ${pos.id}`, error);
-  }
-};
-
-const handlePriceMessage = async (data: any) => {
-  try {
-    if (!data.s || !data.b || !data.a) {
-      return;
+  private removePositionFromCache(pos: Position) {
+    const sym = String(pos.symbol).toUpperCase();
+    const name = `${sym.toLowerCase()}@bookTicker`;
+    const cur = this.openPositions.get(sym);
+    if (!cur) return;
+    const next = cur.filter(p => p.id !== pos.id);
+    if (next.length) {
+      this.openPositions.set(sym, next);
+    } else {
+      this.openPositions.delete(sym);
+      const handle = this.streamsByName.get(name);
+      try {
+        handle?.close?.();
+      } catch {}
+      this.streamsByName.delete(name);
+      this.activeStreams.delete(name);
+      this.logger.info(`[PositionWorker] unsubscribed ${name} (last position)`);
     }
-    const symbol = data.s;
-    const bidPrice = new Decimal(data.b);
-    const askPrice = new Decimal(data.a);
-    const midPrice = bidPrice.plus(askPrice).div(2);
-    const positionsToCheck = openPositions.get(symbol);
-    if (!positionsToCheck || positionsToCheck.length === 0) {
-      return;
-    }
+  }
 
-    const positionsCopy = [...positionsToCheck];
-    for (const pos of positionsCopy) {
-      const pnl = calculatePnL(pos, midPrice);
+  // --- Price handler ---
+  private async handlePriceMessage(data: any) {
+    try {
+      if (!data?.s || !data?.b || !data?.a) return;
+      const symbol = String(data.s).toUpperCase();
+      const bid = new Decimal(data.b);
+      const ask = new Decimal(data.a);
+      const mid = bid.plus(ask).div(2);
 
-      // --- PNL publish (yalnız abone + online + (opsiyonel) watch) ---
-      if (pnlChanged(pos.id, pnl)) {
-        const pnlStr = pnl.toFixed(2);
-        if (await shouldPublishPnL(pos.userId, pos.id)) {
-          try {
-            const payload = { positionId: pos.id, userId: pos.userId, pnl: pnlStr };
-            publisher.publish(PNL_UPDATE_CHANNEL, JSON.stringify(payload));
-          } catch (redisError) {
-            logger.error(`[PositionWorker] Failed to publish PnL update for ${pos.id}`, redisError);
-          }
+      const positions = this.openPositions.get(symbol);
+      if (!positions?.length) return;
+
+      for (const pos of [...positions]) {
+        const pnl = this.calculatePnL(pos, mid);
+
+        if (this.pnlChanged(pos.id, pnl) && (await this.shouldPublishPnL(pos.userId, pos.id))) {
+          const payload = { positionId: pos.id, userId: pos.userId, pnl: pnl.toFixed(2) };
+          const evt: PubSubEvent<typeof payload> = {
+            version: 'v1',
+            type: 'PNL_UPDATE',
+            payload,
+            meta: { ts: new Date().toISOString(), source: 'position-worker' },
+          };
+          this.pub.publish(this.PNL_UPDATE_CHANNEL, JSON.stringify(evt)).catch((err: any) =>
+            this.logger.error('pnl.update.publish_failed', {
+              positionId: pos.id,
+              err: String(err),
+            }),
+          );
         }
-      }
-      if (pnl.isNegative() && pnl.abs().gte(pos.marginUsd)) {
-        closePositionInWorker(pos, midPrice, PositionCloseReason.LIQUIDATION);
-        continue;
-      }
-      if (pos.stopLossPrice) {
-        const isLong = pos.side === PositionSide.LONG;
-        if (isLong && midPrice.lte(pos.stopLossPrice)) {
-          closePositionInWorker(pos, pos.stopLossPrice, PositionCloseReason.STOP_LOSS);
+
+        // liquidation
+        if (pnl.isNegative() && pnl.abs().gte(new Decimal(pos.marginUsd))) {
+          await this.safeClose(pos, mid, 'LIQUIDATION');
           continue;
         }
-        if (!isLong && midPrice.gte(pos.stopLossPrice)) {
-          closePositionInWorker(pos, pos.stopLossPrice, PositionCloseReason.STOP_LOSS);
+        // SL/TP
+        const isLong = (pos as any).side === 'LONG';
+        const sl = (pos as any).stopLossPrice ? new Decimal((pos as any).stopLossPrice) : null;
+        const tp = (pos as any).takeProfitPrice ? new Decimal((pos as any).takeProfitPrice) : null;
+
+        if (sl && ((isLong && mid.lte(sl)) || (!isLong && mid.gte(sl)))) {
+          await this.safeClose(pos, sl, 'STOP_LOSS');
+          continue;
+        }
+        if (tp && ((isLong && mid.gte(tp)) || (!isLong && mid.lte(tp)))) {
+          await this.safeClose(pos, tp, 'TAKE_PROFIT');
           continue;
         }
       }
-      if (pos.takeProfitPrice) {
-        const isLong = pos.side === PositionSide.LONG;
-        if (isLong && midPrice.gte(pos.takeProfitPrice)) {
-          closePositionInWorker(pos, pos.takeProfitPrice, PositionCloseReason.TAKE_PROFIT);
-          continue;
-        }
-        if (!isLong && midPrice.lte(pos.takeProfitPrice)) {
-          closePositionInWorker(pos, pos.takeProfitPrice, PositionCloseReason.TAKE_PROFIT);
-          continue;
-        }
-      }
+    } catch (e) {
+      this.logger.error('[PositionWorker] handlePriceMessage error', e);
     }
-  } catch (error) {
-    logger.error('[PositionWorker] Error processing message:', error);
-  }
-};
-
-export const startPriceWorker = async () => {
-  try {
-    await subscriber.subscribe(POSITION_CHANGE_CHANNEL, (message, channel) => {
-      if (channel === POSITION_CHANGE_CHANNEL) {
-        try {
-          const position = JSON.parse(message) as Position;
-          upsertPositionInCache(position);
-        } catch (e) {
-          logger.error('[PositionWorker] Failed to parse Redis message', e);
-        }
-      }
-    });
-    logger.info(`[PositionWorker] Subscribed to Redis channel: ${POSITION_CHANGE_CHANNEL}`);
-  } catch (err) {
-    logger.error('[PositionWorker] Failed to subscribe to Redis', err);
-    setTimeout(startPriceWorker, 5000);
-    return;
   }
 
-  const symbolsToTrack = await loadOpenPositions();
-
-  if (symbolsToTrack.length === 0) {
-    logger.warn('[PositionWorker] No open positions to track. Worker will idle.');
+  // --- Helpers ---
+  private pnlChanged(id: string, pnl: Decimal) {
+    const next = pnl.toFixed(2);
+    const prev = this.lastPnlByPosition.get(id);
+    if (prev === next) return false;
+    this.lastPnlByPosition.set(id, next);
+    return true;
   }
 
-  const client = new Spot({
-    configurationWebsocketStreams: {},
-  });
+  private async shouldPublishPnL(userId: string, positionId: string) {
+    const online = await this.pub.sIsMember('ws:online_users', userId);
+    const subbed = await this.pub.sIsMember('ws:subs:pnl', userId);
+    const key = `ws:watch:${userId}`;
+    const count = await this.pub.sCard(key);
+    const watched = count ? await this.pub.sIsMember(key, positionId) : true;
+    return !!online && !!subbed && watched;
+  }
 
-  logger.info(`[PositionWorker] Connecting to Binance SPOT WebSocket Streams...`);
-
-  try {
-    wsConnection = await client.websocketStreams.connect();
-
-    logger.info(
-      `[PositionWorker] WebSocket connected. Subscribing to ${symbolsToTrack.length} bookTicker streams...`,
-    );
-
-    for (const symbol of symbolsToTrack) {
-      const streamName = `${symbol.toLowerCase()}@bookTicker`;
-      if (activeStreams.has(streamName)) continue;
-
-      const stream = wsConnection.bookTicker({ symbol: symbol.toLowerCase() });
-      stream.on('message', (data: any) => handlePriceMessage(data));
-
-      activeStreams.add(streamName);
-      logger.info(`[PositionWorker] Subscribed to ${streamName}`);
+  private async safeClose(pos: Position, price: Decimal, reason: PositionCloseReason) {
+    if (this.closingSet.has(pos.id)) return;
+    this.closingSet.add(pos.id);
+    try {
+      await closePosition({
+        positionId: pos.id,
+        userId: (pos as any).userId,
+        closePrice: price.toString(),
+        closeReason: reason,
+      });
+    } catch (e) {
+      this.logger.error(`[PositionWorker] closePosition failed ${pos.id}`, e);
+    } finally {
+      setTimeout(() => this.closingSet.delete(pos.id), 5000);
     }
-  } catch (error) {
-    logger.error('[PositionWorker] WebSocket connection failed:', error);
-    logger.info('[PositionWorker] Retrying connection in 5 seconds...');
-    setTimeout(startPriceWorker, 5000);
   }
-};
+
+  private calculatePnL(pos: Position, mid: Decimal): Decimal {
+    try {
+      return calcPnL(pos, mid);
+    } catch (e) {
+      this.logger.error('[PositionWorker] calculatePnL failed', { id: pos.id, err: String(e) });
+      return new Decimal(0);
+    }
+  }
+
+  private decimalize(p: any) {
+    return {
+      ...p,
+      symbol: String(p.symbol).toUpperCase(),
+      entryPrice: new Decimal(p.entryPrice),
+      marginUsd: new Decimal(p.marginUsd),
+      stopLossPrice: p.stopLossPrice ? new Decimal(p.stopLossPrice) : null,
+      takeProfitPrice: p.takeProfitPrice ? new Decimal(p.takeProfitPrice) : null,
+    };
+  }
+
+  private normalize(p: any) {
+    return { ...p, symbol: String(p.symbol).toUpperCase() } as Position;
+  }
+}

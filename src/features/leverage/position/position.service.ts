@@ -16,7 +16,7 @@ import { buildOrderBy } from '../../../utils/order-by';
 import { buildWhere } from '../../../utils/filter-parser';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { POSITION_CURSOR_DEFAULTS, POSITION_SORT_CFG } from './position.config';
-import { PositionCloseReason, PositionSide, PositionStatus } from '@prisma/client';
+import { Position, PositionCloseReason, PositionSide, PositionStatus } from '@prisma/client';
 import { calculatePnL } from '../../../utils/pnl';
 import { getCurrentPrice } from '../binance/binance.service';
 
@@ -44,6 +44,28 @@ export const createPosition = async (data: unknown, tx: TxOnly) => {
       },
     });
     logger.info('position.created.success', { positionId: position.id });
+    return position;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Position');
+  }
+};
+
+export const createPositionWithEvent = async (data: unknown) => {
+  try {
+    const position = await prisma.$transaction(tx => createPosition(data, tx));
+    publisher.publish(
+      'positions:change',
+      JSON.stringify({
+        version: 'v1',
+        type: 'CREATED',
+        payload: position,
+        meta: {
+          ts: new Date().toISOString(),
+          source: 'service',
+        },
+      }),
+    );
     return position;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -109,7 +131,18 @@ export const closePosition = async (data: unknown) => {
     });
     if (position) {
       logger.info('closePosition.success', { positionId: position.id });
-      await publisher.publish('positions:closed', JSON.stringify(position));
+      publisher.publish(
+        'positions:change',
+        JSON.stringify({
+          version: 'v1',
+          type: 'CLOSED',
+          payload: position,
+          meta: {
+            ts: new Date().toISOString(),
+            source: 'service',
+          },
+        }),
+      );
     }
     return position;
   } catch (error) {
@@ -135,11 +168,6 @@ export const addOrder = async (positionId: string, userId: string, data: unknown
         data: {
           ...parsed,
         },
-        select: {
-          id: true,
-          stopLossPrice: true,
-          takeProfitPrice: true,
-        },
       });
       if (updated.length === 0) {
         throw new HttpError(
@@ -151,7 +179,18 @@ export const addOrder = async (positionId: string, userId: string, data: unknown
       }
       return updated[0];
     });
-    await publisher.publish('positions:updated', JSON.stringify(position));
+    publisher.publish(
+      'positions:change',
+      JSON.stringify({
+        version: 'v1',
+        type: 'UPDATED',
+        payload: position,
+        meta: {
+          ts: new Date().toISOString(),
+          source: 'service',
+        },
+      }),
+    );
     logger.info('addOrder.success', { positionId: position.id });
     return {
       positionId: position.id,
@@ -188,13 +227,50 @@ export const getPositions = async (req: ListItemRequest, userId: string) => {
       cursor: cursor ? String(cursor) : undefined,
       limit: take,
     });
-    logger.info('getPositions.success', { positions });
-    return positions;
+    logger.info('getPositions.success', {
+      count: positions.data.length,
+      nextCursor: positions.cursor,
+    });
+    const positionsWithPnl = await getPositionsWithPnl(positions.data);
+    return {
+      data: positionsWithPnl,
+      cursor: positions.cursor,
+      limit: positions.limit,
+    };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Position');
   }
 };
+
+async function getPositionsWithPnl(positions: Position[]): Promise<Position[]> {
+  if (!positions.length) return positions;
+
+  const openPositions = positions.filter(p => p.status === PositionStatus.OPEN);
+  const symbols = Array.from(new Set(openPositions.map(p => p.symbol)));
+  const priceMap = new Map<string, Decimal>();
+
+  await Promise.all(
+    symbols.map(async symbol => {
+      try {
+        const price = await getCurrentPrice(symbol);
+        priceMap.set(symbol, price);
+      } catch {
+        priceMap.set(symbol, null as any);
+      }
+    }),
+  );
+
+  return positions.map(p => {
+    if (p.status !== PositionStatus.OPEN) return p;
+
+    const currentPrice = priceMap.get(p.symbol);
+    if (!currentPrice) return p;
+
+    const pnl = calculatePnL(p, currentPrice).toDP(2); // Decimal, 2 hane
+    return { ...p, pnlUsd: pnl } as Position;
+  });
+}
 
 const validateTPSL = (
   tp: Decimal | undefined,

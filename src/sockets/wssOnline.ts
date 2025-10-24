@@ -2,12 +2,12 @@ import { WebSocketServer, WebSocket } from 'ws';
 import logger from '../core/config/logger';
 import { parse } from 'url';
 import admin from '../core/config/firebase';
-import { publisher, subscriber } from '../core/config/redis';
+import { publisher, PubSubEvent, subscriber } from '../core/config/redis';
 import { Position, PositionCloseReason } from '@prisma/client';
 import { closePosition } from '../features/leverage/position/position.service';
 
 const POSITION_CHANGE_CHANNEL = 'positions:change';
-const PNL_UPDATE_CHANNEL = 'pnl:updates';
+const PNL_UPDATE_CHANNEL = 'pnl:update';
 
 interface ClientInfo {
   ws: AuthedSocket;
@@ -20,8 +20,24 @@ const REDIS_WATCH_PREFIX = 'ws:watch:';
 
 interface AuthedSocket extends WebSocket {
   uid?: string;
-  subscriptions?: Set<'presence' | 'pnl'>;
+  tokenExp?: number;
+  subscriptions?: Set<'presence' | 'pnl' | 'positions'>;
   watchPositions?: Set<string>;
+}
+
+function setAuthExpiryTimer(ws: AuthedSocket) {
+  if (!ws.tokenExp) return;
+  const skewMs = 10_000; // 10sn tolerans
+  const wait = Math.max(0, ws.tokenExp - Date.now() - skewMs);
+  setTimeout(() => {
+    try {
+      // istemciye haber ver, yenilemezse kapat
+      ws.send(JSON.stringify({ type: 'reauthRequired' }));
+      setTimeout(() => {
+        if (ws.readyState === WebSocket.OPEN) ws.close(4001, 'Auth expired');
+      }, 15_000); // 15sn grace
+    } catch {}
+  }, wait);
 }
 
 export function initWebSocketServer(wss: WebSocketServer) {
@@ -41,6 +57,8 @@ export function initWebSocketServer(wss: WebSocketServer) {
       const decoded = await admin.auth().verifyIdToken(token);
       userId = decoded.uid;
       ws.uid = userId;
+      ws.tokenExp = decoded.exp! * 1000;
+      setAuthExpiryTimer(ws);
       ws.subscriptions = new Set();
       ws.watchPositions = new Set();
     } catch (err) {
@@ -63,7 +81,6 @@ export function initWebSocketServer(wss: WebSocketServer) {
     broadcastOnlineCount();
 
     ws.on('message', buf => {
-      // gürültüyü azalt: sadece debug
       logger.debug(`WS msg from ${userId}: ${buf}B`);
       handleClientMessage(ws, userId, buf.toString());
     });
@@ -97,8 +114,11 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
       case 'subscribe': {
         const topics = Array.isArray(message.payload?.topics) ? message.payload.topics : [];
         for (const t of topics) {
-          if (t === 'presence' || t === 'pnl') ws.subscriptions!.add(t);
+          if (t === 'presence' || t === 'pnl' || t === 'positions') {
+            ws.subscriptions!.add(t);
+          }
         }
+
         if (topics.includes('pnl')) {
           await publisher.sAdd('ws:subs:pnl', userId);
           const subCheck = await publisher.sIsMember('ws:subs:pnl', userId);
@@ -109,10 +129,8 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
           ? message.payload.positionIds
           : [];
 
-        // Yerel cache (WS tarafı hızlı filtre için)
         if (ws.subscriptions!.has('pnl')) {
           ws.watchPositions = new Set(positionIds);
-          // Redis global watch set
           const key = `${REDIS_WATCH_PREFIX}${userId}`;
           try {
             await publisher.del(key);
@@ -124,6 +142,10 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
 
         if (ws.subscriptions!.has('presence')) {
           sendToClient(userId, { type: 'onlineCount', payload: { count: clients.size } });
+        }
+
+        if (ws.subscriptions!.has('positions')) {
+          sendToClient(userId, { type: 'positionsReady' });
         }
 
         logger.debug(
@@ -141,7 +163,6 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
           ? message.payload.positionIds
           : [];
         ws.watchPositions = new Set(positionIds);
-        // Redis set'i güncelle
         const key = `${REDIS_WATCH_PREFIX}${userId}`;
         try {
           await publisher.del(key);
@@ -156,7 +177,9 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
       case 'unsubscribe': {
         const topics = Array.isArray(message.payload?.topics) ? message.payload.topics : [];
         for (const t of topics) {
-          if (t === 'presence' || t === 'pnl') ws.subscriptions!.delete(t);
+          if (t === 'presence' || t === 'pnl' || t === 'positions') {
+            ws.subscriptions!.delete(t);
+          }
         }
         if (topics.includes('pnl')) {
           try {
@@ -165,11 +188,11 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
         }
         if (!ws.subscriptions!.has('pnl')) {
           ws.watchPositions = new Set();
-          // Redis tarafını da sıfırla
           try {
             await publisher.del(`${REDIS_WATCH_PREFIX}${userId}`);
           } catch {}
         }
+
         logger.debug(`WS unsubscribe ${userId}: topics=${topics.join(',')}`);
         sendToClient(userId, { type: 'unsubscribed', payload: { topics } });
         break;
@@ -203,6 +226,29 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
         break;
       }
 
+      case 'refreshAuth': {
+        const next = message.payload?.token as string;
+        if (!next) {
+          sendToClient(userId, { type: 'errorResponse', payload: { message: 'Missing token' } });
+          break;
+        }
+        try {
+          const dec = await admin.auth().verifyIdToken(next, true); // revocation check istersen
+          if (ws.uid && ws.uid !== dec.uid) {
+            ws.close(4003, 'UID mismatch');
+            break;
+          }
+          ws.uid = dec.uid;
+          ws.tokenExp = dec.exp! * 1000;
+          setAuthExpiryTimer(ws);
+          sendToClient(dec.uid, { type: 'authRefreshed' });
+        } catch (e) {
+          logger.warn('WS refreshAuth failed', e);
+          ws.close(4001, 'Auth refresh failed');
+        }
+        break;
+      }
+
       default: {
         logger.warn(`WS unknown msg type (${userId}): ${message.type}`);
         sendToClient(userId, {
@@ -219,18 +265,31 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
     });
   }
 }
-
 export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
   logger.info('WS: subscribing Redis channels...');
   try {
     await subscriber.subscribe(POSITION_CHANGE_CHANNEL, message => {
-      // debug seviyesinde kısa log
       logger.debug('Redis positions:change msg');
       try {
-        const position = JSON.parse(message) as Position & { userId: string };
-        if (!position?.userId) return;
-        const type = position.status === 'CLOSED' ? 'positionClosed' : 'positionUpdated';
-        sendToClient(position.userId, { type, payload: position });
+        const evt = JSON.parse(message) as PubSubEvent<Position>;
+        if (!evt?.payload?.userId) return;
+
+        const ci = clients.get(evt.payload.userId);
+        if (!ci) return;
+
+        const { ws } = ci;
+        if (ws.readyState !== WebSocket.OPEN) return;
+
+        if (!ws.subscriptions?.has('positions')) return;
+
+        if (evt.type === 'CREATED' || evt.payload.status === 'CLOSED') {
+          sendToClient(evt.payload.userId, {
+            type: 'positionsDirty',
+            payload: {
+              reason: evt.type === 'CREATED' ? 'CREATED' : 'CLOSED',
+            },
+          });
+        }
       } catch (e) {
         logger.error(`Redis positions:change parse error: ${String(e)}`);
       }
@@ -239,15 +298,14 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
 
     await subscriber.subscribe(PNL_UPDATE_CHANNEL, message => {
       try {
-        // debug yerine hiç loglama; yoğun bir kanal
-        const pnlUpdate = JSON.parse(message) as {
+        const evt = JSON.parse(message) as PubSubEvent<{
           positionId: string;
           userId: string;
           pnl: string;
-        };
-        if (!pnlUpdate?.userId) return;
+        }>;
+        if (!evt?.payload?.userId) return;
 
-        const clientInfo = clients.get(pnlUpdate.userId);
+        const clientInfo = clients.get(evt.payload.userId);
         if (!clientInfo) return;
 
         const { ws } = clientInfo;
@@ -256,13 +314,13 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
         if (
           ws.watchPositions &&
           ws.watchPositions.size > 0 &&
-          !ws.watchPositions.has(pnlUpdate.positionId)
+          !ws.watchPositions.has(evt.payload.positionId)
         )
           return;
 
-        sendToClient(pnlUpdate.userId, { type: 'pnlUpdate', payload: pnlUpdate });
+        sendToClient(evt.payload.userId, { type: 'pnlUpdate', payload: evt.payload });
       } catch (e) {
-        logger.error(`Redis pnl:updates parse error: ${String(e)}`);
+        logger.error(`Redis pnl:update parse error: ${String(e)}`);
       }
     });
     logger.info(`WS: subscribed ${PNL_UPDATE_CHANNEL}`);

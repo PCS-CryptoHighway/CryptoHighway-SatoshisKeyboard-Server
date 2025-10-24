@@ -1,14 +1,24 @@
-import { startPriceWorker } from './position.worker';
-import { initRedis } from '../core/config/redis';
+// src/workers/run-worker.ts
+import { PositionWorker } from './position.worker';
+import prisma from '../core/config/db';
 import logger from '../core/config/logger';
+import { initRedis, publisher, subscriber } from '../core/config/redis';
+import { OrderWorker } from './order.worker';
+import { createPositionWithEvent } from '../features/leverage/position/position.service';
 
-const run = async () => {
-  logger.info('[WorkerRunner] Starting Price Worker process...');
+(async () => {
+  logger.info('[WorkerRunner] bootstrap');
   await initRedis();
-  startPriceWorker().catch(err => {
-    logger.error('[WorkerRunner] Worker process failed critically', err);
-    process.exit(1);
-  });
-};
 
-run();
+  const positionWorker = new PositionWorker({ prisma, logger, publisher, subscriber });
+  const orderWorker = new OrderWorker({
+    prisma,
+    logger,
+    publisher,
+    subscriber,
+    createPositionWithEvent,
+  });
+
+  await positionWorker.start();
+  await orderWorker.start();
+})();
