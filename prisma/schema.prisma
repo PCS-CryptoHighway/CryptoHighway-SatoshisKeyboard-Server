@@ -59,6 +59,7 @@ model User {
   positions              Position[]
   orders                 Order[]
   favoriteSymbols        FavoriteCoin[]
+  leaderboardScores      LeaderboardScore[]
 
   friends  Friend[] @relation("FriendOwner")
   friendOf Friend[] @relation("FriendFriend")
@@ -672,6 +673,65 @@ model FavoriteCoin {
   @@id([userId, coin])
   @@index([userId])
   @@index([userId, createdAt])
+}
+
+model LeaderboardConfig {
+  id String @id @default(uuid())
+  name String
+
+  strategy LeaderboardStrategy
+  rewardToken RewardToken
+  sourceType LeaderboardSourceType
+
+  gameId String?
+  positionMode PositionMode?
+
+  scores LeaderboardScore[]
+
+  @@index([sourceType])
+}
+
+model LeaderboardScore {
+  id String @id @default(uuid())
+  leaderboardId String
+  userId String
+  period LeaderboardPeriod
+  periodTimestamp DateTime
+  score Decimal @db.Decimal(20, 2)
+
+  //FOR PNL AND MARGIN AVERAGE CALCULATION
+  avg_numerator    Decimal?  @db.Decimal(20, 2)
+  avg_denominator Decimal?  @db.Decimal(20, 2)
+
+  updatedAt       DateTime  @updatedAt
+
+  config          LeaderboardConfig @relation(fields: [leaderboardId], references: [id])
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, leaderboardId, period, periodTimestamp])
+  @@index([leaderboardId, period, periodTimestamp, score(sort: Desc)])
+}
+
+enum LeaderboardPeriod {
+  DAILY
+  WEEKLY
+  MONTHLY
+  ALL_TIME
+}
+
+enum LeaderboardStrategy {
+  AVG
+  BEST
+}
+
+enum LeaderboardSourceType {
+  POSITION
+  GAME
+}
+
+enum RewardToken {
+  PCS
+  P1X
 }
 
 enum PositionSide {
