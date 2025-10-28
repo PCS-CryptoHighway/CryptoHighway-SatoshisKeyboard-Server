@@ -213,6 +213,7 @@ model Game {
   updatedAt   DateTime   @updatedAt
   rooms       Room[]
   categories  Category[]
+  leaderboardConfigs LeaderboardConfig[]
 }
 
 model CaravanRotation {
@@ -683,12 +684,15 @@ model LeaderboardConfig {
   rewardToken RewardToken
   sourceType LeaderboardSourceType
 
-  gameId String?
-  positionMode PositionMode?
+  gameId String? @unique
+  positionMode PositionMode? @unique
 
   scores LeaderboardScore[]
+  game Game? @relation(fields: [gameId], references: [id])
 
   @@index([sourceType])
+  @@index([gameId])
+
 }
 
 model LeaderboardScore {
