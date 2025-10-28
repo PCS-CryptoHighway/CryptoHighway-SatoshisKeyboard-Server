@@ -1,6 +1,7 @@
-import { PositionMode } from '@prisma/client';
+import { Position, PositionMode } from '@prisma/client';
 import { Details } from '../features/leaderboard/score/leaderboard.score.schema';
 import { PubSubEvent } from '../core/config/redis';
+import { Decimal } from '@prisma/client/runtime/library';
 
 export interface PositionPayload {
   id: string;
@@ -89,13 +90,14 @@ export class LeaderboardWorker {
   }
 
   private async handlePositionClosed(message: string) {
-    const eventData = JSON.parse(message) as PubSubEvent<PositionPayload>;
+    const eventData = JSON.parse(message) as PubSubEvent<Position>;
 
     if (eventData.type !== 'CLOSED' || !eventData.payload) {
       return;
     }
 
     const pos = eventData.payload;
+    this.logger.debug('handlePositionClosed.triggered', { position: pos });
     const userId = pos.userId;
 
     if (this.processingUsers.has(userId)) {
@@ -113,8 +115,8 @@ export class LeaderboardWorker {
         details: {
           kind: 'POSITION_PNL',
           positionMode: pos.mode,
-          pnl: parseFloat(pos.pnlUsd),
-          margin: parseFloat(pos.marginUsd),
+          pnl: new Decimal(pos.pnlUsd.toString()),
+          margin: new Decimal(pos.marginUsd.toString()),
         },
       };
       await this.applyLeaderboardScore(applyPayload);
