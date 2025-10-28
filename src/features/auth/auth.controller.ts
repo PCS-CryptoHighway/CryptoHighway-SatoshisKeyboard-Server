@@ -5,7 +5,6 @@ import { getResetTokenKey, getVerificationKey } from '../../utils/redisKey';
 import { ErrorCode, HttpError } from '../../core/types/error';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
-import { prismaProblems } from '../../utils/problems';
 import { delCache, getCache, setCache } from '../../core/services/redis.service';
 import nodemailer from 'nodemailer';
 import { confirmVerificationSchema, resetPasswordSchema } from './auth.schema';

@@ -28,6 +28,7 @@ import orderRouter from './features/leverage/order/order.route';
 import favoriteRouter from './features/leverage/favorite/favorite.route';
 import leaderboardConfigRouter from './features/leaderboard/config/leaderboard.config.route';
 import leaderboardScoreRouter from './features/leaderboard/score/leaderboard.score.route';
+import signalRouter from './features/signal/signal.route';
 
 const app = express();
 initEventConsumers();
@@ -77,6 +78,7 @@ app.use('/positions', positionRouter);
 app.use('/favorites', favoriteRouter);
 app.use('/leaderboard-configs', leaderboardConfigRouter);
 app.use('/leaderboards', leaderboardScoreRouter);
+app.use('/signals', signalRouter);
 app.use(errorMiddleware);
 
 export default app;
