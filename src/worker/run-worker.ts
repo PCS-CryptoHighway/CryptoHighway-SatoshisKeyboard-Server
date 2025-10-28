@@ -5,6 +5,8 @@ import logger from '../core/config/logger';
 import { initRedis, publisher, subscriber } from '../core/config/redis';
 import { OrderWorker } from './order.worker';
 import { createPositionWithEvent } from '../features/leverage/position/position.service';
+import { LeaderboardWorker } from './leaderboard.worker';
+import { applyLeaderboardScore } from '../features/leaderboard/score/leaderboard.score.service';
 
 (async () => {
   logger.info('[WorkerRunner] bootstrap');
@@ -18,7 +20,9 @@ import { createPositionWithEvent } from '../features/leverage/position/position.
     subscriber,
     createPositionWithEvent,
   });
+  const leaderboardWorker = new LeaderboardWorker({ logger, subscriber, applyLeaderboardScore });
 
   await positionWorker.start();
   await orderWorker.start();
+  await leaderboardWorker.start();
 })();
