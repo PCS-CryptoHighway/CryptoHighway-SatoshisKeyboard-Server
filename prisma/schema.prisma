@@ -678,7 +678,7 @@ model FavoriteCoin {
 
 model LeaderboardConfig {
   id String @id @default(uuid())
-  name String
+  name String @unique
 
   strategy LeaderboardStrategy
   rewardToken RewardToken
@@ -692,7 +692,6 @@ model LeaderboardConfig {
 
   @@index([sourceType])
   @@index([gameId])
-
 }
 
 model LeaderboardScore {

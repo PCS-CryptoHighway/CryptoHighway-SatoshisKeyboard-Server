@@ -1,3 +1,4 @@
+import { Decimal } from '@prisma/client/runtime/library';
 import z from 'zod';
 
 const GameScoreDetails = z.object({
@@ -9,8 +10,8 @@ const GameScoreDetails = z.object({
 const PositionPnlDetails = z.object({
   kind: z.literal('POSITION_PNL'),
   positionMode: z.enum(['MARKET', 'CRYPTO_MARKET']),
-  pnl: z.number(),
-  margin: z.number().positive('Margin pozitif olmalı'),
+  pnl: z.instanceof(Decimal),
+  margin: z.instanceof(Decimal),
 });
 
 const GameMatchDetails = z.object({
@@ -20,7 +21,7 @@ const GameMatchDetails = z.object({
 });
 
 export const applyLeaderboardScorePayloadSchema = z.object({
-  userId: z.string().uuid('Geçerli bir userId olmalı'),
+  userId: z.string().min(1, 'Geçerli bir userId olmalı'),
   businessTimestamp: z.string().datetime('Geçerli bir ISO datetime olmalı'),
   details: z.discriminatedUnion('kind', [GameScoreDetails, PositionPnlDetails, GameMatchDetails]),
 });
