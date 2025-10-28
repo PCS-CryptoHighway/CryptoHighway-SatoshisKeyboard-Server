@@ -202,17 +202,17 @@ model UserItem {
 }
 
 model Game {
-  id          String     @id @default(uuid())
-  name        String
-  description String
-  status      String
-  icon        String
-  gameCode    String     @unique
-  items       Item[]
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-  rooms       Room[]
-  categories  Category[]
+  id                 String              @id @default(uuid())
+  name               String
+  description        String
+  status             String
+  icon               String
+  gameCode           String              @unique
+  items              Item[]
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  rooms              Room[]
+  categories         Category[]
   leaderboardConfigs LeaderboardConfig[]
 }
 
@@ -677,42 +677,66 @@ model FavoriteCoin {
 }
 
 model LeaderboardConfig {
-  id String @id @default(uuid())
+  id   String @id @default(uuid())
   name String @unique
 
-  strategy LeaderboardStrategy
+  strategy    LeaderboardStrategy
   rewardToken RewardToken
-  sourceType LeaderboardSourceType
+  sourceType  LeaderboardSourceType
 
-  gameId String? @unique
+  gameId       String?       @unique
   positionMode PositionMode? @unique
 
   scores LeaderboardScore[]
-  game Game? @relation(fields: [gameId], references: [id])
+  game   Game?              @relation(fields: [gameId], references: [id])
 
   @@index([sourceType])
   @@index([gameId])
 }
 
 model LeaderboardScore {
-  id String @id @default(uuid())
-  leaderboardId String
-  userId String
-  period LeaderboardPeriod
+  id              String            @id @default(uuid())
+  leaderboardId   String
+  userId          String
+  period          LeaderboardPeriod
   periodTimestamp DateTime
-  score Decimal @db.Decimal(20, 2)
+  score           Decimal           @db.Decimal(20, 2)
 
   //FOR PNL AND MARGIN AVERAGE CALCULATION
-  avg_numerator    Decimal?  @db.Decimal(20, 2)
-  avg_denominator Decimal?  @db.Decimal(20, 2)
+  avg_numerator   Decimal? @db.Decimal(20, 2)
+  avg_denominator Decimal? @db.Decimal(20, 2)
 
-  updatedAt       DateTime  @updatedAt
+  updatedAt DateTime @updatedAt
 
-  config          LeaderboardConfig @relation(fields: [leaderboardId], references: [id])
-  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  config LeaderboardConfig @relation(fields: [leaderboardId], references: [id])
+  user   User              @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, leaderboardId, period, periodTimestamp])
   @@index([leaderboardId, period, periodTimestamp, score(sort: Desc)])
+}
+
+model Signal {
+  id String @id @default(uuid())
+
+  truePosition   String 
+  btcPercentage  Int    
+  ethPercentage  Int    
+  cashPercentage Int    
+
+  currentMarket String 
+  marketTrend   String 
+  trendValue    Float  
+
+  mediumTermProbability String 
+  mtpiValue             Float  
+
+  longTermProbability String 
+  ltpiValue           Float 
+
+  description String 
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 enum LeaderboardPeriod {
