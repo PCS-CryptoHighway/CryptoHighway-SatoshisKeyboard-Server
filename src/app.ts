@@ -38,7 +38,6 @@ app.use(express.json());
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Postman gibi "origin" göndermeyen tool'lara izin verelim (dev/test için)
       if (!origin) return callback(null, true);
 
       const allowedOrigins = ['https://cryptohighway.app'];
@@ -48,7 +47,7 @@ app.use(
         return callback(new Error('Not allowed by CORS'));
       }
     },
-    credentials: true, // cookie / auth header destekler
+    credentials: true,
   }),
 );
 

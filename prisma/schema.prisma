@@ -164,9 +164,9 @@ model Item {
   users                UserItem[]
   game                 Game                  @relation(fields: [gameId], references: [id])
   category             Category              @relation(fields: [categoryId], references: [id])
-  rotations            CaravanRotationItem[]
   storeItems           StoreItem[]
   userItemReservations UserItemReservation[]
+  caravanItems         CaravanItem[]
 }
 
 model Category {
@@ -212,47 +212,20 @@ model Game {
   leaderboardConfigs LeaderboardConfig[]
 }
 
-model CaravanRotation {
-  id       String                @id @default(uuid())
-  type     RotationType
-  startsAt DateTime
-  endsAt   DateTime
-  items    CaravanRotationItem[]
-}
-
-enum RotationType {
-  DAILY
-  WEEKLY
-}
-
 model StoreProduct {
-  id              String  @id @default(uuid())
-  internalId      String?  @unique 
-  googleProductId String @unique
-  appleProductId  String @unique
-  productType     ProductType @default(CONSUMABLE)
-  managementName   String?
-  status          StoreProductStatus @default(ACTIVE)
-  priceTier       String
+  id                   String             @id @default(uuid())
+  internalId           String?            @unique
+  googleProductId      String             @unique
+  appleProductId       String             @unique
+  productType          ProductType        @default(CONSUMABLE)
+  managementName       String?
+  status               StoreProductStatus @default(ACTIVE)
+  priceTier            String
+  defaultPrice         Float              @default(0)
+  defaultPriceCurrency String             @default("USD")
 
   topUp        TopUp?
-  rotationItem CaravanRotationItem[]
-}
-
-model CaravanRotationItem {
-  id             String @id @default(uuid())
-  rotationId     String
-  itemId         String
-  storeProductId String
-  stock          Int?
-
-  Rotation        CaravanRotation   @relation(fields: [rotationId], references: [id])
-  Item            Item              @relation(fields: [itemId], references: [id])
-  StoreProduct    StoreProduct      @relation(fields: [storeProductId], references: [id], onDelete: Cascade)
-
-  @@unique([rotationId, itemId, storeProductId])
-  @@unique([rotationId, storeProductId])
-  @@unique([rotationId, itemId])
+  caravanItems CaravanItem[]
 }
 
 model TopUp {
@@ -261,7 +234,27 @@ model TopUp {
   toAmount       Decimal @db.Decimal(20, 0)
   storeProductId String  @unique
 
-  StoreProduct StoreProduct       @relation(fields: [storeProductId], references: [id], onDelete: Cascade)
+  StoreProduct StoreProduct @relation(fields: [storeProductId], references: [id], onDelete: Cascade)
+}
+
+model CaravanItem {
+  id             String            @id @default(uuid())
+  itemId         String
+  storeProductId String
+  startsAt       DateTime
+  endsAt         DateTime
+  status         CaravanItemStatus @default(SCHEDULED)
+
+  item         Item         @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  storeProduct StoreProduct @relation(fields: [storeProductId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([itemId, storeProductId, startsAt, endsAt])
+  @@index([storeProductId, startsAt])
+  @@index([startsAt, endsAt])
+  @@index([itemId, startsAt])
 }
 
 model ExchangeOffer {
@@ -640,22 +633,22 @@ model LeaderboardScore {
 model Signal {
   id String @id @default(uuid())
 
-  truePosition   String 
-  btcPercentage  Int    
-  ethPercentage  Int    
-  cashPercentage Int    
+  truePosition   String
+  btcPercentage  Int
+  ethPercentage  Int
+  cashPercentage Int
 
-  currentMarket String 
-  marketTrend   String 
-  trendValue    Float  
+  currentMarket String
+  marketTrend   String
+  trendValue    Float
 
-  mediumTermProbability String 
-  mtpiValue             Float  
+  mediumTermProbability String
+  mtpiValue             Float
 
-  longTermProbability String 
-  ltpiValue           Float 
+  longTermProbability String
+  ltpiValue           Float
 
-  description String 
+  description String
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -833,4 +826,11 @@ enum ProductType {
 enum StoreProductStatus {
   ACTIVE
   INACTIVE
+}
+
+enum CaravanItemStatus {
+  ACTIVE
+  SCHEDULED
+  CANCELED
+  ENDED
 }

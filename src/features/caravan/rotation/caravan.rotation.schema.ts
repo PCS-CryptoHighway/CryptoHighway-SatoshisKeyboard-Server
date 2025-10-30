@@ -1,131 +1,119 @@
 import { z } from 'zod';
-import { idParamSchema } from '../../../core/types/schema';
-import { Decimal } from '@prisma/client/runtime/library';
+import { CaravanItemStatus } from '@prisma/client';
+import { tomorrowUtc00, toUtcMidnight } from '../../../utils/time';
 
-/** Rotation oluşturma isteği/komutu şemaları. */
-export const createRotationRequestSchema = z.object({
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export const createCaravanItemRequestSchema = z.object({
   body: z.object({
-    type: z.enum(['WEEKLY', 'DAILY']),
-    startsAt: z.string().datetime(),
-  }),
-});
-
-export const createRotationCommandSchema = z
-  .object({
-    type: z.enum(['WEEKLY', 'DAILY']),
+    itemId: z.string(),
+    storeProductId: z.string(),
+    status: z.nativeEnum(CaravanItemStatus),
     startsAt: z.string().datetime(),
     endsAt: z.string().datetime(),
-  })
-  .refine(data => new Date(data.startsAt) < new Date(data.endsAt), {
-    message: 'startsAt must be before endsAt',
-    path: ['startsAt'],
-  })
-  .refine(
-    data => {
-      const start = new Date(data.startsAt);
-      const end = new Date(data.endsAt);
-      const diffMs = end.getTime() - start.getTime();
-      const dayMs = 24 * 60 * 60 * 1000;
-      if (data.type === 'DAILY') return diffMs === 1 * dayMs;
-      if (data.type === 'WEEKLY') return diffMs === 7 * dayMs;
-      return true;
-    },
-    {
-      message: 'For DAILY: exactly 1 day; for WEEKLY: exactly 7 days.',
-      path: ['endsAt'],
-    },
-  );
-
-/** Rotation güncelleme isteği/komutu şemaları. */
-export const updateRotationRequestSchema = z.object({
-  body: z.object({
-    type: z.enum(['WEEKLY', 'DAILY']).optional(),
-    startsAt: z.string().datetime().optional(),
-    endsAt: z.string().datetime().optional(),
   }),
-  params: idParamSchema.shape.params,
 });
 
-export const updateRotationCommandSchema = z
+export const createCaravanItemCommandSchema = z
   .object({
-    id: z.string().min(1, 'ID is required'),
-    type: z.enum(['WEEKLY', 'DAILY']).optional(),
-    startsAt: z.string().datetime().optional(),
-    endsAt: z.string().datetime().optional(),
+    itemId: z.string().min(1),
+    storeProductId: z.string().min(1),
+    status: z.nativeEnum(CaravanItemStatus).optional(),
+    startsAt: z.any().transform(toUtcMidnight),
+    endsAt: z.any().transform(toUtcMidnight),
   })
-  .refine(
-    data => {
-      if (data.startsAt && data.endsAt) {
-        return new Date(data.startsAt) < new Date(data.endsAt);
-      }
-      return true;
-    },
-    {
-      message: 'startsAt must be before endsAt',
-      path: ['startsAt'],
-    },
-  )
-  .refine(
-    data => {
-      if (data.type && data.startsAt && data.endsAt) {
-        const start = new Date(data.startsAt);
-        const end = new Date(data.endsAt);
-        const diffInMs = end.getTime() - start.getTime();
-        const diffInDays = diffInMs / (1000 * 60 * 60 * 24);
-        if (data.type === 'DAILY') return diffInDays === 1;
-        if (data.type === 'WEEKLY') return diffInDays === 7;
-      }
-      return true;
-    },
-    {
-      message: 'For DAILY type, the rotation must be exactly 1 day. For WEEKLY, it must be 7 days.',
-      path: ['endsAt'],
-    },
-  );
+  .superRefine((v, ctx) => {
+    const start = v.startsAt as Date;
+    const end = v.endsAt as Date;
 
-export const deleteRotationRequestSchema = idParamSchema;
-export const getRotationRequestSchema = idParamSchema;
+    if (isNaN(start.getTime())) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'startsAt geçerli bir gün olmalı',
+        path: ['startsAt'],
+      });
+    }
+    if (isNaN(end.getTime())) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'endsAt geçerli bir gün olmalı',
+        path: ['endsAt'],
+      });
+    }
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) return;
 
-/** Rotation'a item ekleme isteği/komutu şemaları. */
-export const addRotationItemsRequestSchema = z.object({
+    if (start.getTime() < tomorrowUtc00().getTime()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'startsAt yalnızca geleceğe girilebilir (en erken yarın UTC 00:00)',
+        path: ['startsAt'],
+      });
+    }
+
+    if (end.getTime() - start.getTime() < DAY_MS) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'endsAt, startsAt tarihinden en az 1 gün sonra olmalı',
+        path: ['endsAt'],
+      });
+    }
+  })
+  .transform(v => ({
+    ...v,
+    status: CaravanItemStatus.SCHEDULED,
+  }));
+
+export const updateCaravanItemRequestSchema = z.object({
   body: z.object({
-    items: z
-      .array(
-        z.object({
-          itemId: z.string().min(1, 'Item ID is required'),
-          storeProductId: z.string().min(1, 'Store Product Id is required'),
-          stock: z.number().int().nonnegative().optional(),
-        }),
-      )
-      .min(1, 'At least one item must be provided'),
+    status: z.nativeEnum(CaravanItemStatus),
+    startsAt: z.string().datetime(),
+    endsAt: z.string().datetime(),
   }),
-  params: idParamSchema.shape.params,
 });
 
-export const addRotationItemsCommandSchema = z.object({
-  rotationId: z.string().min(1, 'Rotation ID is required'),
-  items: z
-    .array(
-      z.object({
-        itemId: z.string().min(1, 'Item ID is required'),
-        storeProductId: z.string().min(1, 'Store Product Id is required'),
-        stock: z.number().int().nonnegative().optional(),
-      }),
-    )
-    .min(1, 'At least one item must be provided'),
-});
+export const updateCaravanItemCommandSchema = z
+  .object({
+    id: z.string().uuid(),
+    status: z.nativeEnum(CaravanItemStatus).optional(),
+    startsAt: z.any().transform(toUtcMidnight),
+    endsAt: z.any().transform(toUtcMidnight),
+  })
+  .superRefine((v, ctx) => {
+    const start = v.startsAt as Date;
+    const end = v.endsAt as Date;
 
-/** Rotation'dan item silme isteği/komutu şemaları. */
-export const deleteRotationItemsRequestSchema = z.object({
-  body: z.object({
-    itemIds: z.array(z.string().min(1, 'Item ID cannot be blank')).optional(),
-    all: z.boolean().optional(),
-  }),
-  params: idParamSchema.shape.params,
-});
+    if (isNaN(start.getTime())) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'startsAt geçerli bir gün olmalı',
+        path: ['startsAt'],
+      });
+    }
+    if (isNaN(end.getTime())) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'endsAt geçerli bir gün olmalı',
+        path: ['endsAt'],
+      });
+    }
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) return;
 
-export const deleteRotationItemsCommandSchema = z.object({
-  rotationId: z.string().min(1, 'Rotation ID is required'),
-  itemIds: z.array(z.string().min(1, 'Item ID cannot be blank')).optional(),
-  all: z.boolean().optional(),
-});
+    if (start.getTime() < tomorrowUtc00().getTime()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'startsAt yalnızca geleceğe girilebilir (en erken yarın UTC 00:00)',
+        path: ['startsAt'],
+      });
+    }
+    if (end.getTime() - start.getTime() < DAY_MS) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'endsAt, startsAt tarihinden en az 1 gün sonra olmalı',
+        path: ['endsAt'],
+      });
+    }
+  })
+  .transform(v => ({
+    ...v,
+    status: CaravanItemStatus.SCHEDULED,
+  }));

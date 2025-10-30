@@ -1,51 +1,31 @@
 import { ErrorCode, HttpError } from '../../../core/types/error';
 import prisma from '../../../core/config/db';
 import { BusinessRule, rulesService } from '../../../core/services/rules.service';
-import { RotationEntity } from './caravan.rotation.types';
+import { CaravanItem, CaravanItemStatus } from '@prisma/client';
 
-const noOverlapRule: BusinessRule<RotationEntity> = async ({ startsAt, endsAt, type }) => {
-  const exists = await prisma.caravanRotation.findFirst({
-    where: {
-      type,
-      startsAt: { lt: endsAt },
-      endsAt: { gt: startsAt },
-    },
-  });
-  if (exists) {
-    return [
-      false,
-      new HttpError(
-        409,
-        `${type} rotation already exists in this time range`,
-        undefined,
-        ErrorCode.ENTITY_ALREADY_EXISTS,
-      ),
-    ];
-  }
-  return [true];
-};
-
-const noOverlapOnUpdateRule: BusinessRule<RotationEntity> = async ({
-  id,
+const noOverlapCreate: BusinessRule<Omit<CaravanItem, 'id'>> = async ({
+  itemId,
+  storeProductId,
   startsAt,
   endsAt,
-  type,
 }) => {
-  if (!id) return [true];
-  const exists = await prisma.caravanRotation.findFirst({
+  const hit = await prisma.caravanItem.findFirst({
     where: {
-      type,
+      itemId,
+      storeProductId,
+      status: { in: [CaravanItemStatus.SCHEDULED, CaravanItemStatus.ACTIVE] },
       startsAt: { lt: endsAt },
       endsAt: { gt: startsAt },
-      id: { not: id },
     },
+    select: { id: true },
   });
-  if (exists) {
+
+  if (hit) {
     return [
       false,
       new HttpError(
         409,
-        `${type} rotation overlaps another rotation`,
+        'Bu item + storeProduct için çakışan tarih aralığı var',
         undefined,
         ErrorCode.ENTITY_ALREADY_EXISTS,
       ),
@@ -54,5 +34,41 @@ const noOverlapOnUpdateRule: BusinessRule<RotationEntity> = async ({
   return [true];
 };
 
-rulesService.register<RotationEntity>('caravan.rotation.create', [noOverlapRule]);
-rulesService.register<RotationEntity>('caravan.rotation.update', [noOverlapOnUpdateRule]);
+const noOverlapUpdate: BusinessRule<CaravanItem> = async ({
+  id,
+  itemId,
+  storeProductId,
+  startsAt,
+  endsAt,
+}) => {
+  if (!id) return [true];
+
+  const hit = await prisma.caravanItem.findFirst({
+    where: {
+      id: { not: id },
+      itemId,
+      storeProductId,
+      status: { in: ['SCHEDULED', 'ACTIVE'] },
+      startsAt: { lt: endsAt },
+      endsAt: { gt: startsAt },
+    },
+    select: { id: true },
+  });
+
+  if (hit) {
+    return [
+      false,
+      new HttpError(
+        409,
+        'Güncelleme mevcut pencereyle çakışıyor',
+        undefined,
+        ErrorCode.ENTITY_ALREADY_EXISTS,
+      ),
+    ];
+  }
+  return [true];
+};
+
+// Rule kayıtları
+rulesService.register<CaravanItem>('caravan.item.create', [noOverlapCreate]);
+rulesService.register<CaravanItem>('caravan.item.update', [noOverlapUpdate]);
