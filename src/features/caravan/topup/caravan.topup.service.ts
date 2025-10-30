@@ -157,8 +157,6 @@ async function listWithCursorKeyset(args: {
     id: row.id,
     toCurrency: row.toCurrency,
     toAmount: row.toAmount,
-    fiatAmount: row.StoreProduct.fiatAmount,
-    fiatCurrency: row.StoreProduct.fiatCurrency,
     googleProductId: row.StoreProduct.googleProductId,
     appleProductId: row.StoreProduct.appleProductId,
   }));

@@ -52,8 +52,6 @@ export interface CaravanRotationItemModel {
   categoryId: string;
   category: string;
   stock: string;
-  fiatAmount: string;
-  fiatCurrency: string;
   googleProductId: string;
   appleProductId: string;
 }
