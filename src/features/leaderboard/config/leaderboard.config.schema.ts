@@ -21,7 +21,6 @@ export const createLeaderboardConfigCommandSchema = createLeaderboardConfigReque
 
 export const updateLeaderboardConfigRequestSchema = z.object({
   body: z.object({
-    name: z.string().optional(),
     strategy: z.nativeEnum(LeaderboardStrategy).optional(),
     rewardToken: z.nativeEnum(RewardToken).optional(),
     sourceType: z.nativeEnum(LeaderboardSourceType).optional(),
@@ -31,6 +30,10 @@ export const updateLeaderboardConfigRequestSchema = z.object({
 });
 
 export const updateLeaderboardConfigCommandSchema = z.object({
-  id: z.string().uuid(),
-  data: updateLeaderboardConfigRequestSchema.shape.body,
+  name: z.string(),
+  strategy: z.nativeEnum(LeaderboardStrategy).optional(),
+  rewardToken: z.nativeEnum(RewardToken).optional(),
+  sourceType: z.nativeEnum(LeaderboardSourceType).optional(),
+  gameId: z.string().optional(),
+  positionMode: z.nativeEnum(PositionMode).optional(),
 });
