@@ -4,7 +4,6 @@ import { AuthRequest } from '../types/request';
 import { HttpError } from '../types/error';
 import logger from '../config/logger';
 import prisma from '../config/db';
-import { Permission } from '../../features/role/role.types';
 import { SecurityContext, setSecureContext } from '../config/context';
 
 /**
@@ -13,7 +12,6 @@ import { SecurityContext, setSecureContext } from '../config/context';
  * @param userId Firebase UID
  */
 async function getSecurityContext(userId: string) {
-  logger.debug('auth.context.build.start', { userId });
   const userRoles = await prisma.userRole.findMany({
     where: { userId },
     include: { role: true },
@@ -27,22 +25,14 @@ async function getSecurityContext(userId: string) {
     where: { roleId: { in: roleIds } },
     include: { permission: true },
   });
-
   const permissions: string[] = rolePermissions.map(
     rp => `${rp.permission.resourceName}/${rp.permission.action}`,
   );
-
   const ctx: SecurityContext = {
     userId,
     roles,
     permissions,
   };
-
-  logger.debug('auth.context.build.done', {
-    userId,
-    rolesCount: roles.length,
-    permCount: permissions.length,
-  });
   return ctx;
 }
 
@@ -55,7 +45,6 @@ export async function authenticator(req: AuthRequest, _res: Response, next: Next
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    logger.warn('Authorization header missing or malformed', { path: req.originalUrl, ip: req.ip });
     return next(new HttpError(401, 'Unauthorized', { path: req.originalUrl }));
   }
 
@@ -66,9 +55,8 @@ export async function authenticator(req: AuthRequest, _res: Response, next: Next
     req.user = decodedToken;
     const ctx = await getSecurityContext(decodedToken.uid);
     setSecureContext(ctx, async () => next());
-    logger.info('auth.success', { uid: decodedToken.uid, path: req.originalUrl });
+    logger.info('auth.success', { uid: decodedToken.uid, path: req.originalUrl, context: ctx });
   } catch (error) {
-    logger.warn('auth.error', { error, path: req.originalUrl });
     return next(new HttpError(401, 'Unauthorized access', { error, path: req.originalUrl }));
   }
 }

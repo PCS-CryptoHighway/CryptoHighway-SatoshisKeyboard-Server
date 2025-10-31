@@ -1,4 +1,4 @@
-export interface CaravanRotationItemModel {
+export interface CaravanItemModel {
   id: string;
   itemId: string;
   name: string;
@@ -7,4 +7,6 @@ export interface CaravanRotationItemModel {
   defaultPriceCurrency: string;
   googleProductId: string;
   appleProductId: string;
+  startsAt: Date;
+  endsAt: Date;
 }

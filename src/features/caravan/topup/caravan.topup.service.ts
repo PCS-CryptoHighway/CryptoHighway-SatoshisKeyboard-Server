@@ -5,8 +5,7 @@ import { prismaProblems } from '../../../utils/problems';
 import { CreateTopUpCommand, UpdateTopUpCommand } from './caravan.topup.types';
 import { ListItemRequest } from '../../../core/types/schema';
 import { createTopUpCommandSchema, updateTopUpCommandSchema } from './caravan.topup.schema';
-import { ListResult, PageResult } from '../../../core/rest/result';
-import { Prisma, TopUp } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { ensurePermission } from '../../../core/services/permission.service';
 import { buildOrderBy, dotOrder, toCursorOrderSpec } from '../../../utils/order-by';
 import { decodeCursor, encodeCursor } from '../../../utils/keyset-helpers';
@@ -146,7 +145,7 @@ async function listWithCursorKeyset(args: {
     orderBy, // ← artık dotOrder ile nested
     take: args.limit,
     include: {
-      StoreProduct: true,
+      storeProduct: true,
     },
   });
 
@@ -157,8 +156,8 @@ async function listWithCursorKeyset(args: {
     id: row.id,
     toCurrency: row.toCurrency,
     toAmount: row.toAmount,
-    googleProductId: row.StoreProduct.googleProductId,
-    appleProductId: row.StoreProduct.appleProductId,
+    googleProductId: row.storeProduct?.googleProductId,
+    appleProductId: row.storeProduct?.appleProductId,
   }));
   return {
     data: items,

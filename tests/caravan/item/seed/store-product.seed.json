@@ -1,0 +1,92 @@
+[
+  {
+    "id": "store-product-001",
+    "internalId": "store-product-001",
+    "googleProductId": "googleproductid-001",
+    "appleProductId": "appleproductid-001",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD",
+    "itemId": "item-001"
+  },
+  {
+    "id": "store-product-002",
+    "internalId": "store-product-002",
+    "googleProductId": "googleproductid-002",
+    "appleProductId": "appleproductid-002",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD",
+    "itemId": "item-002"
+  },
+  {
+    "id": "store-product-003",
+    "internalId": "store-product-003",
+    "googleProductId": "googleproductid-003",
+    "appleProductId": "appleproductid-003",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD",
+    "itemId": "item-003"
+  },
+  {
+    "id": "create-caravan-item-store-product-001",
+    "internalId": "create-caravan-item-store-product-001",
+    "googleProductId": "googleproductid-004",
+    "appleProductId": "appleproductid-004",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD",
+    "itemId": "item-004"
+  },
+  {
+    "id": "update-caravan-item-store-product-001",
+    "internalId": "update-caravan-item-store-product-001",
+    "googleProductId": "googleproductid-005",
+    "appleProductId": "appleproductid-005",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD",
+    "itemId": "item-005"
+  },
+  {
+    "id": "scheduled-caravan-item-store-product-001",
+    "internalId": "scheduled-caravan-item-store-product-001",
+    "googleProductId": "googleproductid-006",
+    "appleProductId": "appleproductid-006",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD",
+    "itemId": "item-006"
+  },
+  {
+    "id": "active-caravan-item-store-product-001",
+    "internalId": "active-caravan-item-store-product-001",
+    "googleProductId": "googleproductid-007",
+    "appleProductId": "appleproductid-007",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD",
+    "itemId": "item-007"
+  },
+  {
+    "id": "ended-caravan-item-store-product-001",
+    "internalId": "ended-caravan-item-store-product-001",
+    "googleProductId": "googleproductid-008",
+    "appleProductId": "appleproductid-008",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD",
+    "itemId": "item-008"
+  },
+  {
+    "id": "delete-caravan-item-store-product-001",
+    "internalId": "delete-caravan-item-store-product-001",
+    "googleProductId": "googleproductid-009",
+    "appleProductId": "appleproductid-009",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD",
+    "itemId": "item-009"
+  }
+]

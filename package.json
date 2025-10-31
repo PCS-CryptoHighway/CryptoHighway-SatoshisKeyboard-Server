@@ -7,7 +7,7 @@
     "dev": "concurrently \"npm:dev:api\" \"npm:dev:worker\"",
     "start": "concurrently \"npm:start:api\" \"npm:start:worker\"",
     "//--- PROSESLER (API) ---//": "",
-    "dev:api": "dotenv -e .env.development -- npx prisma migrate dev && dotenv -e .env.development -- ts-node-dev --respawn src/server.ts",
+    "dev:api": "dotenv -e .env.development -- ts-node-dev --respawn src/server.ts",
     "start:api": "dotenv -e .env.production -- node dist/server.js",
     "//--- PROSESLER (WORKER) ---//": "",
     "dev:worker": "dotenv -e .env.development -- ts-node-dev --respawn src/worker/run-worker.ts",

@@ -47,6 +47,20 @@ export const getStoreProduct = async (id: string) => {
   }
 };
 
+export const existsStoreProduct = async (id: string) => {
+  try {
+    ensurePermission('storeProduct/READ', { allowRoles: ['ADMIN'] });
+    const exists = await prisma.storeProduct.findFirst({
+      where: { id },
+      select: { id: true },
+    });
+    return !!exists;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'StoreProduct');
+  }
+};
+
 export const updateStoreProduct = async (data: unknown) => {
   try {
     ensurePermission('storeProduct/UPDATE', { allowRoles: ['ADMIN'] });

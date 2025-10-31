@@ -1,0 +1,58 @@
+[
+  {
+    "id": "caravan-item-001",
+    "storeProductId": "store-product-001",
+    "startsAt": "2025-01-01T00:00:00.000Z",
+    "endsAt": "2026-01-01T00:00:00.000Z",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "caravan-item-002",
+    "storeProductId": "store-product-002",
+    "startsAt": "2025-01-01T00:00:00.000Z",
+    "endsAt": "2026-01-01T00:00:00.000Z",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "caravan-item-003",
+    "storeProductId": "store-product-003",
+    "startsAt": "2025-01-01T00:00:00.000Z",
+    "endsAt": "2026-01-01T00:00:00.000Z",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "update-caravan-item-1",
+    "storeProductId": "update-caravan-item-store-product-001",
+    "startsAt": "2025-11-02T00:05:00.000Z",
+    "endsAt": "2025-11-03T00:06:00.000Z",
+    "status": "SCHEDULED"
+  },
+  {
+    "id": "scheduled-caravan-item-1",
+    "storeProductId": "scheduled-caravan-item-store-product-001",
+    "startsAt": "2026-01-01T00:05:00.000Z",
+    "endsAt": "2026-12-31T00:06:00.000Z",
+    "status": "SCHEDULED"
+  },
+  {
+    "id": "active-caravan-item-1",
+    "storeProductId": "active-caravan-item-store-product-001",
+    "startsAt": "2025-01-01T00:00:00.000Z",
+    "endsAt": "2026-01-01T00:00:00.000Z",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "ended-caravan-item-1",
+    "storeProductId": "ended-caravan-item-store-product-001",
+    "startsAt": "2025-01-01T00:00:00.000Z",
+    "endsAt": "2025-02-01T00:00:00.000Z",
+    "status": "ENDED"
+  },
+  {
+    "id": "delete-caravan-item-1",
+    "storeProductId": "delete-caravan-item-store-product-001",
+    "startsAt": "2025-01-01T00:00:00.000Z",
+    "endsAt": "2026-01-01T00:00:00.000Z",
+    "status": "ACTIVE"
+  }
+]
