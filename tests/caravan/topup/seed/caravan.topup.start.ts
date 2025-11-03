@@ -6,7 +6,7 @@ const prisma = new PrismaClient();
 
 export async function topupSeed() {
   const storeProducts = JSON.parse(
-    fs.readFileSync(path.resolve(__dirname, 'storeproduct.seed.json'), 'utf-8'),
+    fs.readFileSync(path.resolve(__dirname, 'store-product.seed.json'), 'utf-8'),
   );
 
   for (const storeProduct of storeProducts) {
@@ -14,12 +14,7 @@ export async function topupSeed() {
       where: { id: storeProduct.id },
       update: {},
       create: {
-        id: storeProduct.id,
-        fiatAmount: storeProduct.fiatAmount,
-        fiatCurrency: storeProduct.fiatCurrency,
-        googleProductId: storeProduct.googleProductId,
-        appleProductId: storeProduct.appleProductId,
-        priceTier: storeProduct.priceTier,
+        ...storeProduct,
       },
     });
   }

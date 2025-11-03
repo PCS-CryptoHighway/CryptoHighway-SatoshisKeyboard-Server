@@ -18,6 +18,7 @@ let user: {
 
 type CreateCaravanItem = {
   storeProductId: string;
+  itemId: string;
   startsAt: string;
   endsAt: string;
 };
@@ -67,38 +68,42 @@ const getCaravanItem = async (user: { idToken: string }, id: string) => {
 describe('POST /caravan/items', () => {
   it('should create a caravan item and create again with same store product if the time isnt overlap', async () => {
     const res = await createCaravanItem(adminUser, {
+      itemId: 'item-001',
       storeProductId: 'create-caravan-item-store-product-001',
-      startsAt: '2025-11-02T00:05:00.000Z',
-      endsAt: '2025-11-03T00:06:00.000Z',
+      startsAt: '2026-11-02T00:05:00.000Z',
+      endsAt: '2026-11-03T00:06:00.000Z',
     });
     expect(res.status).toBe(201);
     expect(res.body.data.storeProductId).toBe('create-caravan-item-store-product-001');
     expect(res.body.data.status).toBe('SCHEDULED');
-    expect(res.body.data.startsAt).toBe('2025-11-02T00:00:00.000Z');
-    expect(res.body.data.endsAt).toBe('2025-11-03T00:00:00.000Z');
+    expect(res.body.data.startsAt).toBe('2026-11-02T00:00:00.000Z');
+    expect(res.body.data.endsAt).toBe('2026-11-03T00:00:00.000Z');
 
     const resCreate = await createCaravanItem(adminUser, {
+      itemId: 'item-001',
       storeProductId: 'create-caravan-item-store-product-001',
-      startsAt: '2025-11-04T00:05:00.000Z',
-      endsAt: '2025-11-05T00:06:00.000Z',
+      startsAt: '2026-11-04T00:05:00.000Z',
+      endsAt: '2026-11-05T00:06:00.000Z',
     });
     expect(resCreate.status).toBe(201);
     expect(resCreate.body.data.storeProductId).toBe('create-caravan-item-store-product-001');
     expect(resCreate.body.data.status).toBe('SCHEDULED');
-    expect(resCreate.body.data.startsAt).toBe('2025-11-04T00:00:00.000Z');
+    expect(resCreate.body.data.startsAt).toBe('2026-11-04T00:00:00.000Z');
   });
 
   it('should not create a caravan item if store product is not found', async () => {
     const res = await createCaravanItem(adminUser, {
+      itemId: 'item-001',
       storeProductId: 'invalid-caravan-item-store-product-id',
-      startsAt: '2025-11-02T00:05:00.000Z',
-      endsAt: '2025-11-03T00:06:00.000Z',
+      startsAt: '2026-11-02T00:05:00.000Z',
+      endsAt: '2026-11-03T00:06:00.000Z',
     });
     expect(res.status).toBe(404);
   });
 
   it('should not create a caravan item if startsAt is in the past', async () => {
     const res = await createCaravanItem(adminUser, {
+      itemId: 'item-001',
       storeProductId: 'create-caravan-item-store-product-001',
       startsAt: '2025-10-31T00:05:00.000Z',
       endsAt: '2025-11-02T00:06:00.000Z',
@@ -108,27 +113,30 @@ describe('POST /caravan/items', () => {
 
   it('should not create a caravan item if endsAt is less than startsAt', async () => {
     const res = await createCaravanItem(adminUser, {
+      itemId: 'item-001',
       storeProductId: 'create-caravan-item-store-product-001',
-      startsAt: '2025-11-02T00:05:00.000Z',
-      endsAt: '2025-11-01T00:06:00.000Z',
+      startsAt: '2026-11-02T00:05:00.000Z',
+      endsAt: '2026-11-01T00:06:00.000Z',
     });
     expect(res.status).toBe(400);
   });
 
   it('should not create a caravan item if startsAt and endsAt are less than 1 day apart', async () => {
     const res = await createCaravanItem(adminUser, {
+      itemId: 'item-001',
       storeProductId: 'create-caravan-item-store-product-001',
-      startsAt: '2025-11-03T00:05:00.000Z',
-      endsAt: '2025-11-03T00:07:00.000Z',
+      startsAt: '2026-11-03T00:05:00.000Z',
+      endsAt: '2026-11-03T00:07:00.000Z',
     });
     expect(res.status).toBe(400);
   });
 
   it('should not create a caravan item if item is already active', async () => {
     const res = await createCaravanItem(adminUser, {
+      itemId: 'item-001',
       storeProductId: 'create-caravan-item-store-product-001',
-      startsAt: '2025-11-02T00:05:00.000Z',
-      endsAt: '2025-11-03T00:06:00.000Z',
+      startsAt: '2026-11-02T00:05:00.000Z',
+      endsAt: '2026-11-03T00:06:00.000Z',
     });
     expect(res.status).toBe(409);
   });
@@ -165,7 +173,7 @@ describe('PUT /caravan/items', () => {
     const res = await updateCaravanItem(adminUser, {
       id: 'active-caravan-item-1',
       status: 'ENDED',
-      endsAt: '2025-01-01T00:06:00.000Z',
+      endsAt: '2026-01-01T00:06:00.000Z',
     });
     expect(res.status).toBe(200);
     expect(res.body.data.status).toBe('ENDED');
@@ -193,8 +201,8 @@ describe('PUT /caravan/items', () => {
     const res = await updateCaravanItem(adminUser, {
       id: 'update-caravan-item-1',
       status: 'INVALID',
-      startsAt: '2025-10-02T00:05:00.000Z',
-      endsAt: '2025-11-03T00:06:00.000Z',
+      startsAt: '2026-10-02T00:05:00.000Z',
+      endsAt: '2026-11-03T00:06:00.000Z',
     });
     expect(res.status).toBe(400);
   });
@@ -203,8 +211,8 @@ describe('PUT /caravan/items', () => {
     const res = await updateCaravanItem(adminUser, {
       id: 'update-caravan-item-1',
       status: 'ACTIVE',
-      startsAt: '2025-11-02T00:05:00.000Z',
-      endsAt: '2025-11-01T00:06:00.000Z',
+      startsAt: '2026-11-02T00:05:00.000Z',
+      endsAt: '2026-11-01T00:06:00.000Z',
     });
     expect(res.status).toBe(400);
   });

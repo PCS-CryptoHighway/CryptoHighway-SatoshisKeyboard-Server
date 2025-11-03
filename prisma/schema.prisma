@@ -166,7 +166,7 @@ model Item {
   category             Category              @relation(fields: [categoryId], references: [id])
   storeItems           StoreItem[]
   userItemReservations UserItemReservation[]
-  storeProduct         StoreProduct?         @relation("StoreProduct_Item")
+  caravanItems CaravanItem[]
 }
 
 model Category {
@@ -224,36 +224,36 @@ model StoreProduct {
   defaultPrice         Float              @default(0)
   defaultPriceCurrency String             @default("USD")
 
-  itemId   String?  @unique
-  topupId  String?  @unique
-
-  item     Item?    @relation(fields: [itemId], references: [id], onDelete: Cascade, name: "StoreProduct_Item")
-  topup    TopUp?   @relation(fields: [topupId], references: [id], onDelete: Cascade, name: "StoreProduct_TopUp")
-
+  topup    TopUp?   
   caravanItems CaravanItem[]
 }
 
 model TopUp {
   id             String  @id @default(uuid())
-  toCurrency     String
-  toAmount       Decimal @db.Decimal(20, 0)
+  storeProductId String @unique
+  currency     String
+  amount       Decimal @db.Decimal(20, 0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  storeProduct StoreProduct? @relation("StoreProduct_TopUp")
+
+  storeProduct StoreProduct @relation(fields: [storeProductId], references: [id], onDelete: Restrict)
 }
 
 model CaravanItem {
   id             String            @id @default(uuid())
   storeProductId String
+  itemId String
   startsAt       DateTime
   endsAt         DateTime
   status         CaravanItemStatus @default(SCHEDULED)
 
   storeProduct StoreProduct @relation(fields: [storeProductId], references: [id], onDelete: Cascade)
-
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([storeProductId, startsAt, endsAt])
+  @@unique([itemId, startsAt, endsAt])
   @@index([storeProductId, startsAt])
   @@index([startsAt, endsAt])
 }

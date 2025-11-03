@@ -6,8 +6,7 @@
     "appleProductId": "appleproductid-001",
     "priceTier": "tier_1",
     "defaultPrice": 99.9,
-    "defaultPriceCurrency": "USD",
-    "itemId": "item-001"
+    "defaultPriceCurrency": "USD"
   },
   {
     "id": "store-product-002",
@@ -16,8 +15,7 @@
     "appleProductId": "appleproductid-002",
     "priceTier": "tier_1",
     "defaultPrice": 99.9,
-    "defaultPriceCurrency": "USD",
-    "itemId": "item-002"
+    "defaultPriceCurrency": "USD"
   },
   {
     "id": "store-product-003",
@@ -26,8 +24,7 @@
     "appleProductId": "appleproductid-003",
     "priceTier": "tier_1",
     "defaultPrice": 99.9,
-    "defaultPriceCurrency": "USD",
-    "itemId": "item-003"
+    "defaultPriceCurrency": "USD"
   },
   {
     "id": "create-caravan-item-store-product-001",
@@ -36,8 +33,7 @@
     "appleProductId": "appleproductid-004",
     "priceTier": "tier_1",
     "defaultPrice": 99.9,
-    "defaultPriceCurrency": "USD",
-    "itemId": "item-004"
+    "defaultPriceCurrency": "USD"
   },
   {
     "id": "update-caravan-item-store-product-001",
@@ -46,8 +42,7 @@
     "appleProductId": "appleproductid-005",
     "priceTier": "tier_1",
     "defaultPrice": 99.9,
-    "defaultPriceCurrency": "USD",
-    "itemId": "item-005"
+    "defaultPriceCurrency": "USD"
   },
   {
     "id": "scheduled-caravan-item-store-product-001",
@@ -56,8 +51,7 @@
     "appleProductId": "appleproductid-006",
     "priceTier": "tier_1",
     "defaultPrice": 99.9,
-    "defaultPriceCurrency": "USD",
-    "itemId": "item-006"
+    "defaultPriceCurrency": "USD"
   },
   {
     "id": "active-caravan-item-store-product-001",
@@ -66,8 +60,7 @@
     "appleProductId": "appleproductid-007",
     "priceTier": "tier_1",
     "defaultPrice": 99.9,
-    "defaultPriceCurrency": "USD",
-    "itemId": "item-007"
+    "defaultPriceCurrency": "USD"
   },
   {
     "id": "ended-caravan-item-store-product-001",
@@ -76,8 +69,7 @@
     "appleProductId": "appleproductid-008",
     "priceTier": "tier_1",
     "defaultPrice": 99.9,
-    "defaultPriceCurrency": "USD",
-    "itemId": "item-008"
+    "defaultPriceCurrency": "USD"
   },
   {
     "id": "delete-caravan-item-store-product-001",
@@ -86,7 +78,6 @@
     "appleProductId": "appleproductid-009",
     "priceTier": "tier_1",
     "defaultPrice": 99.9,
-    "defaultPriceCurrency": "USD",
-    "itemId": "item-009"
+    "defaultPriceCurrency": "USD"
   }
 ]

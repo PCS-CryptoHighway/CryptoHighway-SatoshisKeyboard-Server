@@ -30,8 +30,9 @@ export const requestSchema = z.object({
 
 const singleQueryStringSchema = z
   .string()
-  .refine(val => /^([a-zA-Z0-9_.]+)==(.+)$/.test(val), {
-    message: "Query must be in 'field==value' format.",
+  .refine(val => /^[a-zA-Z0-9_.]+(>=|<=|==|!=|=cont=|>|<).+$/.test(val), {
+    message:
+      "Query must be in 'field[OPERATOR]value' format (e.g. name==Kaan, price>10, storeProduct!=null).",
   });
 
 // Liste için genişleten schema
@@ -78,7 +79,7 @@ export const listItemRequestSchema = requestSchema.extend({
           return sortParts.every(part => partRegex.test(part.trim()));
         },
         {
-          message: "Sort parametresi 'alanAdi:asc' veya 'alanAdi:desc' formatında olmalıdır.",
+          message: "Sort must be in 'field:asc' or 'field:desc' format.",
         },
       ),
 

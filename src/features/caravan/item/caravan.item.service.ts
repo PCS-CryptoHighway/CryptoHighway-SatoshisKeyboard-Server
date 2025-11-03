@@ -22,12 +22,12 @@ export const createCaravanItem = async (data: unknown) => {
   try {
     ensurePermission('caravanItem/CREATE', { allowRoles: ['ADMIN'] });
     const parsed = validate(createCaravanItemCommandSchema, data);
-    const { storeProductId, status, startsAt, endsAt } = parsed;
-    logger.debug('caravan.item.create.start', { storeProductId, status, startsAt, endsAt });
+    const { storeProductId, itemId, status, startsAt, endsAt } = parsed;
+    logger.debug('caravan.item.create.start', { storeProductId, itemId, status, startsAt, endsAt });
 
     const [ok, err] = await rulesService.runRules<
       Omit<CaravanItem, 'id' | 'createdAt' | 'updatedAt'>
-    >('caravan.item.create', { storeProductId, status, startsAt, endsAt });
+    >('caravan.item.create', { storeProductId, itemId, status, startsAt, endsAt });
     if (!ok) throw err;
 
     const result = await prisma.caravanItem.create({ data: parsed });
@@ -35,6 +35,7 @@ export const createCaravanItem = async (data: unknown) => {
     logger.info('caravan.item.create.success', {
       id: result.id,
       storeProductId,
+      itemId,
       status,
       startsAt,
       endsAt,
@@ -131,13 +132,13 @@ export const getActiveCaravanItems = async (req: ListItemRequest) => {
     const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
     const result = await listWithCursorKeyset<
       Prisma.CaravanItemWhereInput,
-      Prisma.CaravanItemGetPayload<{ include: { storeProduct: { include: { item: true } } } }>,
+      Prisma.CaravanItemGetPayload<{ include: { item: true; storeProduct: true } }>,
       CaravanItemModel
     >({
       prismaFindMany: args =>
         prisma.caravanItem.findMany({
           ...(args as Prisma.CaravanItemFindManyArgs),
-          include: { storeProduct: { include: { item: true } } },
+          include: { item: true, storeProduct: true },
         }),
       sortCfg: CARAVAN_ITEM_SORT_CFG,
       cursorDefaults: CARAVAN_ITEM_CURSOR_DEFAULTS,
@@ -149,9 +150,9 @@ export const getActiveCaravanItems = async (req: ListItemRequest) => {
         id: row.id,
         startsAt: row.startsAt,
         endsAt: row.endsAt,
-        itemId: row.storeProduct.itemId!,
-        name: row.storeProduct.item!.name,
-        imageUrl: row.storeProduct.item!.imageUrl,
+        itemId: row.itemId,
+        name: row.item.name,
+        imageUrl: row.item.imageUrl,
         defaultPrice: row.storeProduct.defaultPrice,
         defaultPriceCurrency: row.storeProduct.defaultPriceCurrency,
         googleProductId: row.storeProduct.googleProductId,
@@ -183,13 +184,13 @@ export const getAllCaravanItems = async (req: ListItemRequest) => {
     const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
     const result = await listWithCursorKeyset<
       Prisma.CaravanItemWhereInput,
-      Prisma.CaravanItemGetPayload<{ include: { storeProduct: { include: { item: true } } } }>,
+      Prisma.CaravanItemGetPayload<{ include: { item: true; storeProduct: true } }>,
       CaravanItemModel
     >({
       prismaFindMany: args =>
         prisma.caravanItem.findMany({
           ...(args as Prisma.CaravanItemFindManyArgs),
-          include: { storeProduct: { include: { item: true } } },
+          include: { item: true, storeProduct: true },
         }),
       sortCfg: CARAVAN_ITEM_SORT_CFG,
       cursorDefaults: CARAVAN_ITEM_CURSOR_DEFAULTS,
@@ -201,9 +202,9 @@ export const getAllCaravanItems = async (req: ListItemRequest) => {
         id: row.id,
         startsAt: row.startsAt,
         endsAt: row.endsAt,
-        itemId: row.storeProduct.itemId!,
-        name: row.storeProduct.item!.name,
-        imageUrl: row.storeProduct.item!.imageUrl,
+        itemId: row.itemId,
+        name: row.item.name,
+        imageUrl: row.item.imageUrl,
         defaultPrice: row.storeProduct.defaultPrice,
         defaultPriceCurrency: row.storeProduct.defaultPriceCurrency,
         googleProductId: row.storeProduct.googleProductId,

@@ -6,7 +6,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const createCaravanItemRequestSchema = z.object({
   body: z.object({
-    storeProductId: z.string(),
+    storeProductId: z.string().min(1, 'storeProductId is required'),
+    itemId: z.string().min(1, 'itemId is required'),
     startsAt: z.string().datetime(),
     endsAt: z.string().datetime(),
   }),
@@ -15,6 +16,7 @@ export const createCaravanItemRequestSchema = z.object({
 export const createCaravanItemCommandSchema = z
   .object({
     storeProductId: z.string().min(1, 'storeProductId is required'),
+    itemId: z.string().min(1, 'itemId is required'),
     status: z.nativeEnum(CaravanItemStatus).optional(),
     startsAt: z.any().transform(toUtcMidnight),
     endsAt: z.any().transform(toUtcMidnight),

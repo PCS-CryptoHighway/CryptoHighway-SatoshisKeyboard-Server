@@ -11,6 +11,6 @@ const router = Router();
  */
 router.use('/items', itemRouter);
 //TODO: testler ve iş kuralları yazılacak
-router.use('/top-up', topUpRouter);
+router.use('/topups', topUpRouter);
 
 export default router;

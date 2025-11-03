@@ -4,6 +4,7 @@ import { setDeepCond, escapeRegex, coerceToType } from './keyset-helpers';
 
 const OPERATORS = [
   { op: '==', prisma: 'equals' as const },
+  { op: '!=', prisma: 'isNot' as const },
   { op: '=cont=', prisma: 'contains' as const },
   { op: '>=', prisma: 'gte' as const },
   { op: '<=', prisma: 'lte' as const },
@@ -12,6 +13,7 @@ const OPERATORS = [
 ];
 
 function parseLoose(val: string) {
+  if (val.toLowerCase() === 'null') return null;
   // 'true'/'false' → boolean; sayısal → number; aksi halde string
   if (val === 'true') return true;
   if (val === 'false') return false;
