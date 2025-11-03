@@ -1,0 +1,88 @@
+import { google as googleApis, androidpublisher_v3 } from 'googleapis';
+import { IStoreAdapter, IStoreProduct, IValidationResult } from './store-provider.interfaces';
+import path from 'path';
+
+export class GoogleStoreAdapter implements IStoreAdapter {
+  private readonly publisher: androidpublisher_v3.Androidpublisher;
+  private readonly packageName = 'com.cryptohighway.app';
+  private readonly keyPath: string = path.resolve(
+    __dirname,
+    '../../../secrets/google-service-account.json',
+  );
+  constructor() {
+    const auth = new googleApis.auth.GoogleAuth({
+      keyFile: this.keyPath,
+      scopes: ['https://www.googleapis.com/auth/androidpublisher'],
+    });
+
+    this.publisher = googleApis.androidpublisher({
+      version: 'v3',
+      auth,
+    });
+  }
+
+  async getProducts(): Promise<IStoreProduct[]> {
+    const response = await this.publisher.inappproducts.list({
+      packageName: this.packageName,
+    });
+
+    return (
+      response.data.inappproduct?.map(prod => ({
+        providerProductId: prod.sku!,
+        name: prod.listings?.['en-US']?.title || 'Untitled',
+        priceCurrencyCode: prod.defaultPrice?.currency || 'USD',
+        priceAmountMicros: prod.defaultPrice?.priceMicros || 0,
+      })) || []
+    );
+  }
+
+  async getProduct(productId: string): Promise<IStoreProduct | null> {
+    return null;
+  }
+
+  async validatePurchase(purchaseToken: string, productId: string): Promise<IValidationResult> {
+    try {
+      const response = await this.publisher.purchases.products.get({
+        packageName: this.packageName,
+        productId: productId,
+        token: purchaseToken,
+      });
+
+      const data = response.data;
+      const purchaseState = data.purchaseState;
+
+      if (purchaseState !== 0) {
+        return {
+          success: false,
+          isValid: false,
+          transactionId: data.orderId || purchaseToken,
+          productId: productId,
+          error: `Purchase state is not valid (${purchaseState})`,
+        };
+      }
+
+      return {
+        success: true,
+        isValid: true,
+        transactionId: data.orderId!,
+        productId: productId,
+        isTest: data.purchaseType === 0,
+      };
+    } catch (error: any) {
+      return {
+        success: false,
+        isValid: false,
+        transactionId: purchaseToken,
+        productId: productId,
+        error: error.message || 'Google validation failed',
+      };
+    }
+  }
+
+  async consumePurchase(purchaseToken: string): Promise<void> {
+    await this.publisher.purchases.products.consume({
+      packageName: this.packageName,
+      token: purchaseToken,
+    });
+  }
+}

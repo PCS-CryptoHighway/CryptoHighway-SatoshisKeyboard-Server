@@ -57,7 +57,7 @@ model User {
   orders                 Order[]
   favoriteSymbols        FavoriteCoin[]
   leaderboardScores      LeaderboardScore[]
-
+  purchases              Purchase[]
   friends  Friend[] @relation("FriendOwner")
   friendOf Friend[] @relation("FriendFriend")
 }
@@ -226,6 +226,7 @@ model StoreProduct {
 
   topup    TopUp?   
   caravanItems CaravanItem[]
+  purchases Purchase[]
 }
 
 model TopUp {
@@ -257,6 +258,32 @@ model CaravanItem {
   @@index([storeProductId, startsAt])
   @@index([startsAt, endsAt])
 }
+
+model Purchase {
+  id String @id @default(uuid())
+  userId String
+  storeProductId String
+  provider PaymentProvider
+  transactionId String
+  originalTransactionId String?
+  receipt String? @db.Text
+  status PurchaseStatus @default(PENDING)
+  type PurchaseType
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  validatedAt DateTime?
+  processedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storeProduct StoreProduct @relation(fields: [storeProductId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, transactionId])
+  @@index([userId])
+  @@index([storeProductId])
+  @@index([status])
+}
+
+
 
 model ExchangeOffer {
   id      String @id @default(uuid())
@@ -765,8 +792,8 @@ enum PurchaseStatus {
   PENDING
   COMPLETED
   FAILED
-  CANCELED
   REFUNDED
+  CANCELED
 }
 
 enum Currency {

@@ -30,6 +30,7 @@ import leaderboardConfigRouter from './features/leaderboard/config/leaderboard.c
 import leaderboardScoreRouter from './features/leaderboard/score/leaderboard.score.route';
 import signalRouter from './features/signal/signal.route';
 import storeProductRouter from './features/store-product/store-product.route';
+import purchaseRouter from './features/purchase/purchase.route';
 
 const app = express();
 initEventConsumers();
@@ -80,6 +81,7 @@ app.use('/leaderboard-configs', leaderboardConfigRouter);
 app.use('/leaderboards', leaderboardScoreRouter);
 app.use('/signals', signalRouter);
 app.use('/store-products', storeProductRouter);
+app.use('/purchases', purchaseRouter);
 app.use(errorMiddleware);
 
 export default app;
