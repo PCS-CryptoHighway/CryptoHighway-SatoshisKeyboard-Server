@@ -29,6 +29,8 @@ import favoriteRouter from './features/leverage/favorite/favorite.route';
 import leaderboardConfigRouter from './features/leaderboard/config/leaderboard.config.route';
 import leaderboardScoreRouter from './features/leaderboard/score/leaderboard.score.route';
 import signalRouter from './features/signal/signal.route';
+import storeProductRouter from './features/store-product/store-product.route';
+import purchaseRouter from './features/purchase/purchase.route';
 
 const app = express();
 initEventConsumers();
@@ -37,7 +39,6 @@ app.use(express.json());
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Postman gibi "origin" göndermeyen tool'lara izin verelim (dev/test için)
       if (!origin) return callback(null, true);
 
       const allowedOrigins = ['https://cryptohighway.app'];
@@ -47,7 +48,7 @@ app.use(
         return callback(new Error('Not allowed by CORS'));
       }
     },
-    credentials: true, // cookie / auth header destekler
+    credentials: true,
   }),
 );
 
@@ -79,6 +80,8 @@ app.use('/favorites', favoriteRouter);
 app.use('/leaderboard-configs', leaderboardConfigRouter);
 app.use('/leaderboards', leaderboardScoreRouter);
 app.use('/signals', signalRouter);
+app.use('/store-products', storeProductRouter);
+app.use('/purchases', purchaseRouter);
 app.use(errorMiddleware);
 
 export default app;

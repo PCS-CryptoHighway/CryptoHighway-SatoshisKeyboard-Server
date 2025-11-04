@@ -6,6 +6,7 @@ import logger from '../config/logger'; // Winston instance
 /**
  * Temel HTTP istek/cevap loglama middleware'i.
  * İşlem süresini ve istemci IP bilgisini kaydeder.
+ * Durum koduna göre farklı log seviyeleri kullanır (info, warn, error).
  */
 export default function loggerMiddleware(req: Request, res: Response, next: NextFunction) {
   const start = Date.now();
@@ -13,7 +14,17 @@ export default function loggerMiddleware(req: Request, res: Response, next: Next
 
   res.on('finish', () => {
     const duration = Date.now() - start;
-    logger.info(`${req.method} ${req.originalUrl} ${res.statusCode} - ${duration}ms - ip: ${ip}`);
+    const { method, originalUrl: url } = req;
+
+    const logMessage = `${method} ${url} ${res.statusCode} - ${duration}ms - ip: ${ip}`;
+
+    if (res.statusCode >= 500) {
+      logger.error(logMessage);
+    } else if (res.statusCode >= 400) {
+      logger.warn(logMessage);
+    } else {
+      logger.info(logMessage);
+    }
   });
 
   next();

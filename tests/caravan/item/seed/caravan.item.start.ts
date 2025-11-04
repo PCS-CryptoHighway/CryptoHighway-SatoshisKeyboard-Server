@@ -1,0 +1,68 @@
+import { PrismaClient } from '@prisma/client';
+import * as fs from 'fs';
+import * as path from 'path';
+
+const prisma = new PrismaClient();
+
+export async function itemSeed() {
+  const storeProducts = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'store-product.seed.json'), 'utf-8'),
+  );
+  const categories = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'category.seed.json'), 'utf-8'),
+  );
+  const games = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'game.seed.json'), 'utf-8'));
+  const items = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'item.seed.json'), 'utf-8'));
+  const caravanItems = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, 'caravan-item.seed.json'), 'utf-8'),
+  );
+
+  for (const category of categories) {
+    await prisma.category.upsert({
+      where: { id: category.id },
+      update: {},
+      create: {
+        id: category.id,
+        name: category.name,
+      },
+    });
+  }
+
+  for (const game of games) {
+    await prisma.game.upsert({
+      where: { id: game.id },
+      update: {},
+      create: {
+        ...game,
+      },
+    });
+  }
+
+  for (const item of items) {
+    await prisma.item.upsert({
+      where: { id: item.id },
+      update: {},
+      create: {
+        ...item,
+      },
+    });
+  }
+
+  for (const storeProduct of storeProducts) {
+    await prisma.storeProduct.upsert({
+      where: { id: storeProduct.id },
+      update: {},
+      create: {
+        ...storeProduct,
+      },
+    });
+  }
+
+  for (const caravanItem of caravanItems) {
+    await prisma.caravanItem.upsert({
+      where: { id: caravanItem.id },
+      update: {},
+      create: { ...caravanItem },
+    });
+  }
+}

@@ -1,0 +1,10 @@
+[
+  {
+    "id": "game-1",
+    "name": "Game 1",
+    "description": "Description for Game 1",
+    "status": "ACTIVE",
+    "icon": "https://placehold.co/64x64?text=Game+1",
+    "gameCode": "GAME_001"
+  }
+]

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "item-001",
+    "gameId": "game-1",
+    "categoryId": "item-category-1",
+    "name": "Item 1",
+    "imageUrl": "https://placehold.co/200x200?text=Item+1",
+    "itemCode": "ITM_001",
+    "description": "This is item 1.",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "item-002",
+    "gameId": "game-1",
+    "categoryId": "item-category-1",
+    "name": "Item 2",
+    "imageUrl": "https://placehold.co/200x200?text=Item+2",
+    "itemCode": "ITM_002",
+    "description": "This is item 2.",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "item-003",
+    "gameId": "game-1",
+    "categoryId": "item-category-1",
+    "name": "Item 3",
+    "imageUrl": "https://placehold.co/200x200?text=Item+3",
+    "itemCode": "ITM_003",
+    "description": "This is item 3.",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "item-004",
+    "gameId": "game-1",
+    "categoryId": "item-category-1",
+    "name": "Create Caravan Item",
+    "imageUrl": "https://placehold.co/200x200?text=Create+Caravan+Item",
+    "itemCode": "ITM_004",
+    "description": "This is create caravan item.",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "item-005",
+    "gameId": "game-1",
+    "categoryId": "item-category-1",
+    "name": "Update Caravan Item",
+    "imageUrl": "https://placehold.co/200x200?text=Update+Caravan+Item",
+    "itemCode": "ITM_005",
+    "description": "This is update caravan item.",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "item-006",
+    "gameId": "game-1",
+    "categoryId": "item-category-1",
+    "name": "Scheduled Caravan Item",
+    "imageUrl": "https://placehold.co/200x200?text=Scheduled+Caravan+Item",
+    "itemCode": "ITM_006",
+    "description": "This is scheduled caravan item.",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "item-007",
+    "gameId": "game-1",
+    "categoryId": "item-category-1",
+    "name": "Active Caravan Item",
+    "imageUrl": "https://placehold.co/200x200?text=Active+Caravan+Item",
+    "itemCode": "ITM_007",
+    "description": "This is active caravan item.",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "item-008",
+    "gameId": "game-1",
+    "categoryId": "item-category-1",
+    "name": "Ended Caravan Item",
+    "imageUrl": "https://placehold.co/200x200?text=Ended+Caravan+Item",
+    "itemCode": "ITM_008",
+    "description": "This is ended caravan item.",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "item-009",
+    "gameId": "game-1",
+    "categoryId": "item-category-1",
+    "name": "Delete Caravan Item",
+    "imageUrl": "https://placehold.co/200x200?text=Delete+Caravan+Item",
+    "itemCode": "ITM_009",
+    "description": "This is delete caravan item.",
+    "status": "ACTIVE"
+  }
+]

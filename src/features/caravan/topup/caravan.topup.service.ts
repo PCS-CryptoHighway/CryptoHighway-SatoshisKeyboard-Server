@@ -2,29 +2,24 @@ import prisma from '../../../core/config/db';
 import logger from '../../../core/config/logger';
 import { ErrorCode, HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
-import { CreateTopUpCommand, UpdateTopUpCommand } from './caravan.topup.types';
+import { CreateTopUpCommand, TopUpModel, UpdateTopUpCommand } from './caravan.topup.types';
 import { ListItemRequest } from '../../../core/types/schema';
 import { createTopUpCommandSchema, updateTopUpCommandSchema } from './caravan.topup.schema';
-import { ListResult, PageResult } from '../../../core/rest/result';
-import { Prisma, TopUp } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { ensurePermission } from '../../../core/services/permission.service';
-import { buildOrderBy, dotOrder, toCursorOrderSpec } from '../../../utils/order-by';
-import { decodeCursor, encodeCursor } from '../../../utils/keyset-helpers';
+import { buildOrderBy } from '../../../utils/order-by';
 import { CARAVAN_TOPUP_SORT_CFG, CARAVAN_TOPUP_CURSOR_DEFAULTS } from './caravan.topup.config';
-import {
-  buildKeysetWhereGeneric,
-  normalizeCursorPayload,
-  pickCursorFromRow,
-} from '../../../utils/keyset-where';
+import { validate } from '../../../utils/validate';
+import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { buildWhere } from '../../../utils/filter-parser';
 
 /** TopUp oluşturma use-case'i. */
-export const createTopUp = async (data: CreateTopUpCommand) => {
+export const createTopUp = async (data: unknown) => {
   try {
     ensurePermission('topup/CREATE', { allowRoles: ['ADMIN'] });
     logger.debug('topup.create.start', { data });
-    createTopUpCommandSchema.parse(data);
-    const topUp = await prisma.topUp.create({ data });
+    const parsed = validate(createTopUpCommandSchema, data);
+    const topUp = await prisma.topUp.create({ data: parsed });
     logger.info('topup.create.success', { id: topUp.id });
     return topUp;
   } catch (error) {
@@ -34,16 +29,14 @@ export const createTopUp = async (data: CreateTopUpCommand) => {
 };
 
 /** TopUp güncelleme use-case'i. */
-export const updateTopUp = async (data: UpdateTopUpCommand) => {
+export const updateTopUp = async (data: unknown) => {
   try {
     ensurePermission('topup/UPDATE', { allowRoles: ['ADMIN'] });
-
-    logger.debug('topup.update.start', { id: data.id });
-    updateTopUpCommandSchema.parse(data);
-    const { id, ...updateData } = data;
+    const parsed = validate(updateTopUpCommandSchema, data);
+    logger.debug('topup.update.start', { id: parsed.id });
     const topUp = await prisma.topUp.update({
-      where: { id },
-      data: updateData,
+      where: { id: parsed.id },
+      data: parsed,
     });
     logger.info('topup.update.success', { id: topUp.id });
     return topUp;
@@ -57,7 +50,6 @@ export const updateTopUp = async (data: UpdateTopUpCommand) => {
 export const deleteTopUp = async (id: string) => {
   try {
     ensurePermission('topup/DELETE', { allowRoles: ['ADMIN'] });
-
     logger.debug('topup.delete.start', { id });
     await prisma.topUp.delete({ where: { id } });
     logger.info('topup.delete.success', { id });
@@ -72,10 +64,33 @@ export const getTopUp = async (id: string) => {
   try {
     ensurePermission('topup/READ', { allowRoles: ['ADMIN', 'USER'] });
     logger.debug('topup.get.start', { id });
-    const topUp = await prisma.topUp.findUnique({ where: { id } });
+    const topUp = await prisma.topUp.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        currency: true,
+        amount: true,
+        storeProduct: {
+          select: {
+            googleProductId: true,
+            appleProductId: true,
+            defaultPrice: true,
+            defaultPriceCurrency: true,
+          },
+        },
+      },
+    });
     if (!topUp)
       throw new HttpError(404, `TopUp id:${id} not found`, undefined, ErrorCode.ENTITY_NOT_FOUND);
-    return topUp;
+    return {
+      id: topUp.id,
+      currency: topUp.currency,
+      amount: topUp.amount,
+      googleProductId: topUp.storeProduct.googleProductId,
+      appleProductId: topUp.storeProduct.appleProductId,
+      defaultPrice: topUp.storeProduct.defaultPrice,
+      defaultPriceCurrency: topUp.storeProduct.defaultPriceCurrency,
+    };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'TopUp');
@@ -89,20 +104,66 @@ export const listTopUp = async (req: ListItemRequest) => {
     logger.debug('topup.list.start', { cursor, limit });
     const baseWhere = buildWhere({
       query,
-      searchFields: [],
     });
     const orderByRaw = buildOrderBy(
       undefined,
       CARAVAN_TOPUP_SORT_CFG,
       CARAVAN_TOPUP_CURSOR_DEFAULTS,
     );
-
     const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
-    const result = await listWithCursorKeyset({
-      where: baseWhere,
+    const result = await listWithCursorKeyset<
+      Prisma.TopUpWhereInput,
+      Prisma.TopUpGetPayload<{
+        select: {
+          id: true;
+          currency: true;
+          amount: true;
+          storeProduct: {
+            select: {
+              appleProductId: true;
+              googleProductId: true;
+              defaultPrice: true;
+              defaultPriceCurrency: true;
+            };
+          };
+        };
+      }>,
+      TopUpModel
+    >({
+      prismaFindMany: args =>
+        prisma.topUp.findMany({
+          ...(args as Prisma.TopUpFindManyArgs),
+          select: {
+            id: true,
+            currency: true,
+            amount: true,
+            storeProduct: {
+              select: {
+                googleProductId: true,
+                appleProductId: true,
+                defaultPrice: true,
+                defaultPriceCurrency: true,
+              },
+            },
+          },
+        }),
+      sortCfg: CARAVAN_TOPUP_SORT_CFG,
+      cursorDefaults: CARAVAN_TOPUP_CURSOR_DEFAULTS,
+      where: {
+        ...baseWhere,
+      },
       orderByRaw,
       cursor: cursor ? String(cursor) : undefined,
       limit: take,
+      mapRow: row => ({
+        id: row.id,
+        currency: row.currency.toString(),
+        amount: row.amount.toString(),
+        googleProductId: row.storeProduct.googleProductId,
+        appleProductId: row.storeProduct.appleProductId,
+        defaultPrice: row.storeProduct.defaultPrice.toString(),
+        defaultPriceCurrency: row.storeProduct.defaultPriceCurrency,
+      }),
     });
     logger.info('topup.list.success', {
       count: result.data.length,
@@ -114,57 +175,3 @@ export const listTopUp = async (req: ListItemRequest) => {
     throw prismaProblems(error, 'TopUp');
   }
 };
-
-async function listWithCursorKeyset(args: {
-  where: Prisma.TopUpWhereInput;
-  orderByRaw: { [key: string]: 'asc' | 'desc' }[];
-  cursor?: string;
-  limit: number;
-}) {
-  const now = new Date();
-  // 1) Page-based sort → cursor-friendly spec
-  const orderSpec = toCursorOrderSpec(
-    args.orderByRaw,
-    CARAVAN_TOPUP_SORT_CFG,
-    CARAVAN_TOPUP_CURSOR_DEFAULTS,
-  );
-
-  // 2) Cursor’ı decode et ve tiplerine çevir
-  const rawPayload = decodeCursor<Record<string, unknown>>(args.cursor);
-  const after = normalizeCursorPayload(rawPayload, CARAVAN_TOPUP_SORT_CFG);
-
-  // 3) Keyset WHERE (N alanlı lexicographic)
-  const keysetWhere = buildKeysetWhereGeneric(after, orderSpec);
-
-  // 4) Prisma orderBy (dot-path)
-  const orderBy = orderSpec.map(o => dotOrder(o.key, o.dir)) as any;
-
-  const rows = await prisma.topUp.findMany({
-    where: {
-      AND: [args.where, keysetWhere],
-    },
-    orderBy, // ← artık dotOrder ile nested
-    take: args.limit,
-    include: {
-      StoreProduct: true,
-    },
-  });
-
-  // 5) Next cursor (satırdan alanları topla → encode)
-  const last = rows[rows.length - 1];
-  const nextCursor = last ? encodeCursor(pickCursorFromRow(last, orderSpec)) : undefined;
-  const items = rows.map(row => ({
-    id: row.id,
-    toCurrency: row.toCurrency,
-    toAmount: row.toAmount,
-    fiatAmount: row.StoreProduct.fiatAmount,
-    fiatCurrency: row.StoreProduct.fiatCurrency,
-    googleProductId: row.StoreProduct.googleProductId,
-    appleProductId: row.StoreProduct.appleProductId,
-  }));
-  return {
-    data: items,
-    cursor: nextCursor,
-    limit: args.limit,
-  };
-}

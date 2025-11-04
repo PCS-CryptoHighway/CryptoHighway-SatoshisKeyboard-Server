@@ -89,7 +89,6 @@ export function toCursorOrderSpec(
 }
 
 export function dotOrder(key: string, dir: 'asc' | 'desc') {
-  // "StoreProduct.fiatAmount" -> { StoreProduct: { fiatAmount: 'desc' } }
   return key
     .split('.')
     .reverse()

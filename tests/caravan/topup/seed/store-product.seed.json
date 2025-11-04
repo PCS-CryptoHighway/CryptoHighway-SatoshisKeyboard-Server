@@ -1,0 +1,110 @@
+[
+  {
+    "id": "store-product-001",
+    "internalId": "store-product-001",
+    "googleProductId": "googleproductid-001",
+    "appleProductId": "appleproductid-001",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD"
+  },
+  {
+    "id": "store-product-002",
+    "internalId": "store-product-002",
+    "googleProductId": "googleproductid-002",
+    "appleProductId": "appleproductid-002",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD"
+  },
+  {
+    "id": "store-product-003",
+    "internalId": "store-product-003",
+    "googleProductId": "googleproductid-003",
+    "appleProductId": "appleproductid-003",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD"
+  },
+  {
+    "id": "store-product-004",
+    "internalId": "store-product-004",
+    "googleProductId": "googleproductid-004",
+    "appleProductId": "appleproductid-004",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD"
+  },
+  {
+    "id": "store-product-005",
+    "internalId": "store-product-005",
+    "googleProductId": "googleproductid-005",
+    "appleProductId": "appleproductid-005",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD"
+  },
+  {
+    "id": "store-product-006",
+    "internalId": "store-product-006",
+    "googleProductId": "googleproductid-006",
+    "appleProductId": "appleproductid-006",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD"
+  },
+  {
+    "id": "store-product-007",
+    "internalId": "store-product-007",
+    "googleProductId": "googleproductid-007",
+    "appleProductId": "appleproductid-007",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD"
+  },
+  {
+    "id": "store-product-008",
+    "internalId": "store-product-008",
+    "googleProductId": "googleproductid-008",
+    "appleProductId": "appleproductid-008",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD"
+  },
+  {
+    "id": "store-product-009",
+    "internalId": "store-product-009",
+    "googleProductId": "googleproductid-009",
+    "appleProductId": "appleproductid-009",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD"
+  },
+  {
+    "id": "store-product-010",
+    "internalId": "store-product-010",
+    "googleProductId": "googleproductid-010",
+    "appleProductId": "appleproductid-010",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD"
+  },
+  {
+    "id": "store-product-011",
+    "internalId": "store-product-011",
+    "googleProductId": "googleproductid-011",
+    "appleProductId": "appleproductid-011",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD"
+  },
+  {
+    "id": "store-product-012",
+    "internalId": "store-product-012",
+    "googleProductId": "googleproductid-012",
+    "appleProductId": "appleproductid-012",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD"
+  }
+]

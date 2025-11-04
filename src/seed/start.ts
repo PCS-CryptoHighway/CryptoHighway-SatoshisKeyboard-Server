@@ -36,13 +36,6 @@ export async function startSeed() {
     fs.readFileSync(path.resolve(__dirname, 'storeproduct.seed.json'), 'utf-8'),
   );
 
-  const caravanRotations = JSON.parse(
-    fs.readFileSync(path.resolve(__dirname, 'caravanrotation.seed.json'), 'utf-8'),
-  );
-  const caravanRotationItems = JSON.parse(
-    fs.readFileSync(path.resolve(__dirname, 'caravanrotationitem.seed.json'), 'utf-8'),
-  );
-
   const topups = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'topup.seed.json'), 'utf-8'));
 
   const wallets = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'wallet.seed.json'), 'utf-8'));
@@ -168,22 +161,6 @@ export async function startSeed() {
       where: { id: storeProduct.id },
       update: {},
       create: { ...storeProduct },
-    });
-  }
-
-  for (const caravanRotation of caravanRotations) {
-    await prisma.caravanRotation.upsert({
-      where: { id: caravanRotation.id },
-      update: {},
-      create: { ...caravanRotation },
-    });
-  }
-
-  for (const caravanRotationItem of caravanRotationItems) {
-    await prisma.caravanRotationItem.upsert({
-      where: { id: caravanRotationItem.id },
-      update: {},
-      create: { ...caravanRotationItem },
     });
   }
 
