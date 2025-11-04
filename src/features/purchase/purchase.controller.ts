@@ -1,7 +1,8 @@
 import { AuthRequest } from '../../core/types/request';
 import { Response, NextFunction } from 'express';
-import { purchase } from './purchase.service';
+import { getAllPurchases, purchase } from './purchase.service';
 import { HttpError } from '../../core/types/error';
+import { listItemRequestSchema } from '../../core/types/schema';
 export const purchaseHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const userId = req.user?.uid;
@@ -10,6 +11,20 @@ export const purchaseHandler = async (req: AuthRequest, res: Response, next: Nex
       ...req.body,
       userId: userId,
     });
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getAllPurchasesHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const parsed = listItemRequestSchema.parse({ query: req.query });
+    const result = await getAllPurchases(parsed);
     res.status(200).json(result);
   } catch (error) {
     next(error);

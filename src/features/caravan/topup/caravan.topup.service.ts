@@ -64,10 +64,33 @@ export const getTopUp = async (id: string) => {
   try {
     ensurePermission('topup/READ', { allowRoles: ['ADMIN', 'USER'] });
     logger.debug('topup.get.start', { id });
-    const topUp = await prisma.topUp.findUnique({ where: { id } });
+    const topUp = await prisma.topUp.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        currency: true,
+        amount: true,
+        storeProduct: {
+          select: {
+            googleProductId: true,
+            appleProductId: true,
+            defaultPrice: true,
+            defaultPriceCurrency: true,
+          },
+        },
+      },
+    });
     if (!topUp)
       throw new HttpError(404, `TopUp id:${id} not found`, undefined, ErrorCode.ENTITY_NOT_FOUND);
-    return topUp;
+    return {
+      id: topUp.id,
+      currency: topUp.currency,
+      amount: topUp.amount,
+      googleProductId: topUp.storeProduct.googleProductId,
+      appleProductId: topUp.storeProduct.appleProductId,
+      defaultPrice: topUp.storeProduct.defaultPrice,
+      defaultPriceCurrency: topUp.storeProduct.defaultPriceCurrency,
+    };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'TopUp');

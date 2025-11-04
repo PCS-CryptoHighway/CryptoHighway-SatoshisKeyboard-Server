@@ -1,0 +1,8 @@
+[
+  {
+    "id": "topup-001",
+    "currency": "USD",
+    "amount": 100,
+    "storeProductId": "store-product-002"
+  }
+]

@@ -118,3 +118,16 @@ export async function runAs<T>(fn: () => Promise<T>, role: string = 'SUPER_ADMIN
     return await fn();
   });
 }
+
+/**
+ * Mevcut güvenlik bağlamındaki (context) kullanıcının belirli bir role (veya SUPER_ADMIN)
+ * sahip olup olmadığını kontrol eder.
+ * @param roleName Kontrol edilecek rol (örn: "ADMIN")
+ * @returns {boolean} Role sahipse true, değilse false.
+ */
+export function hasRole(roleName: string): boolean {
+  const ctx = getSecureContext();
+  if (!ctx) return false;
+  if (ctx.roles.includes('SUPER_ADMIN')) return true;
+  return ctx.roles.includes(roleName);
+}

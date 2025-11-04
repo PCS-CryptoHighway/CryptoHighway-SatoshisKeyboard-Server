@@ -133,10 +133,11 @@ export const listItem = async (
 
 export const addItemToUser = async (db: Tx = prisma, userId: string, itemId: string) => {
   try {
-    ensurePermission('item/ADD_TO_USER');
     logger.debug('item.add.to.user.start', { userId, itemId });
-    const userItem = await db.userItem.create({
-      data: { userId, itemId },
+    const userItem = await db.userItem.upsert({
+      where: { user_item_unique_user_item: { userId, itemId } },
+      update: { quantity: { increment: 1 } },
+      create: { userId, itemId, quantity: 1 },
     });
     logger.info('item.add.to.user.success', { userId, itemId });
     return userItem;
@@ -148,10 +149,7 @@ export const addItemToUser = async (db: Tx = prisma, userId: string, itemId: str
 
 export const removeItemFromUser = async (db: Tx = prisma, id: string) => {
   try {
-    ensurePermission('item/REMOVE_FROM_USER');
     logger.debug('item.remove.from.user.start', { id });
-
-    // kural için status’u yükle
     const existing = await db.userItem.findUnique({
       where: { id },
       select: { id: true },

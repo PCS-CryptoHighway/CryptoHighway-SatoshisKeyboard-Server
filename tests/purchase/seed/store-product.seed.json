@@ -1,0 +1,20 @@
+[
+  {
+    "id": "store-product-001",
+    "internalId": "store-product-001",
+    "googleProductId": "googleproductid-001",
+    "appleProductId": "appleproductid-001",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD"
+  },
+  {
+    "id": "store-product-002",
+    "internalId": "store-product-002",
+    "googleProductId": "googleproductid-002",
+    "appleProductId": "appleproductid-002",
+    "priceTier": "tier_1",
+    "defaultPrice": 99.9,
+    "defaultPriceCurrency": "USD"
+  }
+]

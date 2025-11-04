@@ -58,8 +58,8 @@ model User {
   favoriteSymbols        FavoriteCoin[]
   leaderboardScores      LeaderboardScore[]
   purchases              Purchase[]
-  friends  Friend[] @relation("FriendOwner")
-  friendOf Friend[] @relation("FriendFriend")
+  friends                Friend[]              @relation("FriendOwner")
+  friendOf               Friend[]              @relation("FriendFriend")
 }
 
 model Wallet {
@@ -166,7 +166,7 @@ model Item {
   category             Category              @relation(fields: [categoryId], references: [id])
   storeItems           StoreItem[]
   userItemReservations UserItemReservation[]
-  caravanItems CaravanItem[]
+  caravanItems         CaravanItem[]
 }
 
 model Category {
@@ -224,35 +224,35 @@ model StoreProduct {
   defaultPrice         Float              @default(0)
   defaultPriceCurrency String             @default("USD")
 
-  topup    TopUp?   
+  topup        TopUp?
   caravanItems CaravanItem[]
-  purchases Purchase[]
 }
 
 model TopUp {
-  id             String  @id @default(uuid())
-  storeProductId String @unique
-  currency     String
-  amount       Decimal @db.Decimal(20, 0)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-
+  id             String   @id @default(uuid())
+  storeProductId String   @unique
+  currency       String
+  amount         Decimal  @db.Decimal(20, 0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   storeProduct StoreProduct @relation(fields: [storeProductId], references: [id], onDelete: Restrict)
+  purchases    Purchase[]
 }
 
 model CaravanItem {
   id             String            @id @default(uuid())
   storeProductId String
-  itemId String
+  itemId         String
   startsAt       DateTime
   endsAt         DateTime
   status         CaravanItemStatus @default(SCHEDULED)
 
   storeProduct StoreProduct @relation(fields: [storeProductId], references: [id], onDelete: Cascade)
-  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  item         Item         @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  purchases    Purchase[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
 
   @@unique([itemId, startsAt, endsAt])
   @@index([storeProductId, startsAt])
@@ -260,30 +260,31 @@ model CaravanItem {
 }
 
 model Purchase {
-  id String @id @default(uuid())
-  userId String
-  storeProductId String
-  provider PaymentProvider
-  transactionId String
+  id                    String          @id @default(uuid())
+  userId                String
+  provider              PaymentProvider
+  transactionId         String
   originalTransactionId String?
-  receipt String? @db.Text
-  status PurchaseStatus @default(PENDING)
-  type PurchaseType
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  validatedAt DateTime?
-  processedAt DateTime?
+  receipt               String?         @db.Text
+  status                PurchaseStatus  @default(PENDING)
+  type                  PurchaseType
+  caravanItemId         String?
+  topupId               String?
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+  validatedAt           DateTime?
+  processedAt           DateTime?
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  storeProduct StoreProduct @relation(fields: [storeProductId], references: [id], onDelete: Cascade)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  caravanItem CaravanItem? @relation(fields: [caravanItemId], references: [id], onDelete: Cascade)
+  topup       TopUp?       @relation(fields: [topupId], references: [id], onDelete: Cascade)
 
   @@unique([provider, transactionId])
   @@index([userId])
-  @@index([storeProductId])
+  @@index([caravanItemId])
+  @@index([topupId])
   @@index([status])
 }
-
-
 
 model ExchangeOffer {
   id      String @id @default(uuid())

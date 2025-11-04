@@ -9,7 +9,7 @@ import { prismaProblems } from '../../../utils/problems';
 import logger from '../../../core/config/logger';
 import { rulesService } from '../../../core/services/rules.service';
 import { CaravanItem, CaravanItemStatus } from '@prisma/client';
-import { ensurePermission } from '../../../core/services/permission.service';
+import { ensurePermission, hasRole } from '../../../core/services/permission.service';
 import { ListItemRequest } from '../../../core/types/schema';
 import { CARAVAN_ITEM_CURSOR_DEFAULTS, CARAVAN_ITEM_SORT_CFG } from './caravan.item.config';
 import { buildOrderBy } from '../../../utils/order-by';
@@ -109,14 +109,52 @@ export const deleteCaravanItem = async (id: string) => {
 
 export const getCaravanItem = async (id: string) => {
   try {
-    ensurePermission('caravanItem/GET', { allowRoles: ['ADMIN'] });
+    ensurePermission('caravanItem/GET', { allowRoles: ['ADMIN', 'USER'] });
+    const isAdmin = hasRole('ADMIN');
+    const where = {
+      id,
+      ...(isAdmin ? {} : { status: CaravanItemStatus.ACTIVE }),
+    };
     logger.debug('caravan.item.get.start', { id });
-    const result = await prisma.caravanItem.findUnique({ where: { id } });
+    const result = await prisma.caravanItem.findUnique({
+      where,
+      select: {
+        id: true,
+        startsAt: true,
+        endsAt: true,
+        item: {
+          select: {
+            id: true,
+            name: true,
+            imageUrl: true,
+          },
+        },
+        storeProduct: {
+          select: {
+            defaultPrice: true,
+            defaultPriceCurrency: true,
+            googleProductId: true,
+            appleProductId: true,
+          },
+        },
+      },
+    });
     if (!result) {
       throw new HttpError(404, 'This item does not exist', undefined, ErrorCode.ENTITY_NOT_FOUND);
     }
     logger.info('caravan.item.get.success', { id: result.id });
-    return result;
+    return {
+      id: result.id,
+      itemId: result.item.id,
+      name: result.item.name,
+      imageUrl: result.item.imageUrl,
+      startsAt: result.startsAt,
+      endsAt: result.endsAt,
+      defaultPrice: result.storeProduct.defaultPrice,
+      defaultPriceCurrency: result.storeProduct.defaultPriceCurrency,
+      googleProductId: result.storeProduct.googleProductId,
+      appleProductId: result.storeProduct.appleProductId,
+    };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'CaravanItem');
@@ -169,7 +207,11 @@ export const getActiveCaravanItems = async (req: ListItemRequest) => {
 
 export const getAllCaravanItems = async (req: ListItemRequest) => {
   try {
-    ensurePermission('caravanItem/GET', { allowRoles: ['ADMIN'] });
+    ensurePermission('caravanItem/GET', { allowRoles: ['ADMIN', 'USER'] });
+    const isAdmin = hasRole('ADMIN');
+    if (!isAdmin) {
+      return getActiveCaravanItems(req);
+    }
     const { query, cursor, limit, sort, search } = req.query;
     logger.debug('caravan.item.getAll.start');
     const baseWhere = buildWhere({
