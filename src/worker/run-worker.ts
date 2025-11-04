@@ -7,6 +7,7 @@ import { OrderWorker } from './order.worker';
 import { createPositionWithEvent } from '../features/leverage/position/position.service';
 import { LeaderboardWorker } from './leaderboard.worker';
 import { applyLeaderboardScore } from '../features/leaderboard/score/leaderboard.score.service';
+import { initializeJobs } from '../jobs/scheduler';
 
 (async () => {
   logger.info('[WorkerRunner] bootstrap');
@@ -25,4 +26,6 @@ import { applyLeaderboardScore } from '../features/leaderboard/score/leaderboard
   await positionWorker.start();
   await orderWorker.start();
   await leaderboardWorker.start();
+
+  initializeJobs();
 })();
