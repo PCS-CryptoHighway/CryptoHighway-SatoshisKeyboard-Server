@@ -1,0 +1,86 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+// src/app.ts
+const express_1 = __importDefault(require("express"));
+const cors_1 = __importDefault(require("cors"));
+const logger_1 = __importDefault(require("./core/middlewares/logger"));
+const error_1 = __importDefault(require("./core/middlewares/error"));
+const express_rate_limit_1 = __importDefault(require("express-rate-limit"));
+const auth_1 = require("./core/middlewares/auth");
+const user_route_1 = __importDefault(require("./features/user/user.route"));
+const health_routes_1 = __importDefault(require("./features/health/health.routes"));
+const auth_route_1 = __importDefault(require("./features/auth/auth.route"));
+const role_route_1 = __importDefault(require("./features/role/role.route"));
+const permission_route_1 = __importDefault(require("./features/permission/permission.route"));
+const category_route_1 = __importDefault(require("./features/category/category.route"));
+const game_route_1 = __importDefault(require("./features/game/game.route"));
+const item_route_1 = __importDefault(require("./features/item/item.route"));
+const configuration_route_1 = __importDefault(require("./features/configuration/configuration.route"));
+const caravan_route_1 = __importDefault(require("./features/caravan/caravan.route"));
+const offer_route_1 = __importDefault(require("./features/offer/offer.route"));
+const store_item_route_1 = __importDefault(require("./features/store/item/store.item.route"));
+const swagger_1 = require("./core/config/swagger");
+const pre_registration_route_1 = __importDefault(require("./features/pre-registration/pre-registration.route"));
+const eventBus_1 = require("./core/config/eventBus");
+const wallet_route_1 = __importDefault(require("./features/wallet/wallet.route"));
+const photon_route_1 = __importDefault(require("./features/photon/photon.route"));
+const friend_route_1 = __importDefault(require("./features/friend/friend.route"));
+const position_route_1 = __importDefault(require("./features/leverage/position/position.route"));
+const order_route_1 = __importDefault(require("./features/leverage/order/order.route"));
+const favorite_route_1 = __importDefault(require("./features/leverage/favorite/favorite.route"));
+const leaderboard_config_route_1 = __importDefault(require("./features/leaderboard/config/leaderboard.config.route"));
+const leaderboard_score_route_1 = __importDefault(require("./features/leaderboard/score/leaderboard.score.route"));
+const signal_route_1 = __importDefault(require("./features/signal/signal.route"));
+const store_product_route_1 = __importDefault(require("./features/store-product/store-product.route"));
+const purchase_route_1 = __importDefault(require("./features/purchase/purchase.route"));
+const app = (0, express_1.default)();
+(0, eventBus_1.initEventConsumers)();
+app.use(logger_1.default);
+app.use(express_1.default.json());
+app.use((0, cors_1.default)({
+    origin: (origin, callback) => {
+        if (!origin)
+            return callback(null, true);
+        const allowedOrigins = ['https://cryptohighway.app'];
+        if (allowedOrigins.includes(origin)) {
+            return callback(null, true);
+        }
+        else {
+            return callback(new Error('Not allowed by CORS'));
+        }
+    },
+    credentials: true,
+}));
+(0, swagger_1.setupSwagger)(app);
+app.use((0, express_rate_limit_1.default)({ windowMs: 1 * 60 * 1000, max: process.env.NODE_ENV === 'test' ? 10000 : 300 }));
+app.use('/health', health_routes_1.default);
+app.use('/auth', auth_route_1.default);
+app.use('/pre-registrations', pre_registration_route_1.default);
+app.use(auth_1.authenticator);
+app.use('/users', user_route_1.default);
+app.use('/wallets', wallet_route_1.default);
+app.use('/roles', role_route_1.default);
+app.use('/permissions', permission_route_1.default);
+app.use('/categories', category_route_1.default);
+app.use('/games', game_route_1.default);
+app.use('/items', item_route_1.default);
+app.use('/configurations', configuration_route_1.default);
+app.use('/caravan', caravan_route_1.default);
+app.use('/offers', offer_route_1.default);
+app.use('/store', store_item_route_1.default);
+app.use('/photon', photon_route_1.default);
+app.use('/friends', friend_route_1.default);
+app.use('/orders', order_route_1.default);
+app.use('/positions', position_route_1.default);
+app.use('/favorites', favorite_route_1.default);
+app.use('/leaderboard-configs', leaderboard_config_route_1.default);
+app.use('/leaderboards', leaderboard_score_route_1.default);
+app.use('/signals', signal_route_1.default);
+app.use('/store-products', store_product_route_1.default);
+app.use('/purchases', purchase_route_1.default);
+app.use(error_1.default);
+exports.default = app;
+//# sourceMappingURL=app.js.map

@@ -5,7 +5,6 @@ secrets/
 reports/
 
 # Build output
-dist/
 build/
 
 # TypeScript cache

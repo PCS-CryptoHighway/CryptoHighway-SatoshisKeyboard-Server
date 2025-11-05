@@ -1,0 +1,131 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.getAllPurchases = exports.purchase = void 0;
+const purchase_schema_1 = require("./purchase.schema");
+const validate_1 = require("../../utils/validate");
+const logger_1 = __importDefault(require("../../core/config/logger"));
+const error_1 = require("../../core/types/error");
+const problems_1 = require("../../utils/problems");
+const store_provider_1 = __importDefault(require("../store-provider"));
+const db_1 = __importDefault(require("../../core/config/db"));
+const client_1 = require("@prisma/client");
+const item_service_1 = require("../item/item.service");
+const wallet_service_1 = require("../wallet/wallet.service");
+const caravan_topup_service_1 = require("../caravan/topup/caravan.topup.service");
+const caravan_item_service_1 = require("../caravan/item/caravan.item.service");
+const permission_service_1 = require("../../core/services/permission.service");
+const order_by_1 = require("../../utils/order-by");
+const filter_parser_1 = require("../../utils/filter-parser");
+const purchase_config_1 = require("./purchase.config");
+const cursor_helper_1 = require("../../utils/cursor-helper");
+const context_1 = require("../../core/config/context");
+const purchase = async (data) => {
+    try {
+        (0, permission_service_1.ensurePermission)('purchase/CREATE', { allowRoles: ['USER'] });
+        const command = (0, validate_1.validate)(purchase_schema_1.createPurhaseCommandSchema, data);
+        logger_1.default.debug('purchase.start', { command });
+        let providerProductId;
+        let transactionPayload;
+        if (command.type === client_1.PurchaseType.ITEM) {
+            const item = await (0, caravan_item_service_1.getCaravanItem)(command.caravanItemId);
+            providerProductId =
+                command.provider === client_1.PaymentProvider.APPLE ? item.appleProductId : item.googleProductId;
+            transactionPayload = { type: client_1.PurchaseType.ITEM, itemId: item.itemId };
+        }
+        else {
+            const topup = await (0, caravan_topup_service_1.getTopUp)(command.topupId);
+            providerProductId =
+                command.provider === client_1.PaymentProvider.APPLE ? topup.appleProductId : topup.googleProductId;
+            transactionPayload = {
+                type: client_1.PurchaseType.TOPUP,
+                amount: topup.amount,
+                currency: topup.currency,
+            };
+        }
+        const validationResult = await store_provider_1.default.validate({
+            provider: command.provider,
+            token: command.receipt,
+            productId: providerProductId,
+        });
+        if (!validationResult.success || !validationResult.isValid)
+            throw new error_1.HttpError(400, 'Purchase validation failed');
+        const fullPurchaseData = {
+            ...command,
+            transactionId: validationResult.transactionId,
+            originalTransactionId: validationResult.originalTransactionId ?? '',
+        };
+        return _processPurchaseTransaction(fullPurchaseData, transactionPayload);
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Purchase');
+    }
+};
+exports.purchase = purchase;
+const _processPurchaseTransaction = async (data, payload) => {
+    try {
+        const result = await db_1.default.$transaction(async (tx) => {
+            const purchase = await tx.purchase.create({
+                data: {
+                    ...data,
+                    status: client_1.PurchaseStatus.COMPLETED,
+                    processedAt: new Date(),
+                    validatedAt: new Date(),
+                },
+            });
+            if (payload.type === client_1.PurchaseType.ITEM) {
+                await (0, item_service_1.addItemToUser)(tx, data.userId, payload.itemId);
+            }
+            else if (payload.type === client_1.PurchaseType.TOPUP) {
+                await (0, wallet_service_1.depositFunds)(tx, {
+                    amount: payload.amount,
+                    currency: payload.currency,
+                    userId: data.userId,
+                });
+            }
+            return purchase;
+        });
+        logger_1.default.info('processPurchase.success', { data });
+        return result;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Purchase');
+    }
+};
+const getAllPurchases = async (req) => {
+    try {
+        (0, permission_service_1.ensurePermission)('purchase/QUERY', { allowRoles: ['ADMIN', 'USER'] });
+        const { query, cursor, limit, sort } = req.query;
+        const isAdmin = (0, permission_service_1.hasRole)('ADMIN');
+        logger_1.default.debug('purchase.getAll.start', { query, cursor, limit, sort });
+        const where = {
+            ...(isAdmin ? (0, filter_parser_1.buildWhere)({ query }) : { userId: (0, context_1.getSecureContext)()?.userId }),
+        };
+        const orderBy = (0, order_by_1.buildOrderBy)(sort, purchase_config_1.PURCHASE_SORT_CFG, purchase_config_1.PURCHASE_CURSOR_DEFAULTS);
+        const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+        const result = await (0, cursor_helper_1.listWithCursorKeyset)({
+            prismaFindMany: db_1.default.purchase.findMany,
+            sortCfg: purchase_config_1.PURCHASE_SORT_CFG,
+            cursorDefaults: purchase_config_1.PURCHASE_CURSOR_DEFAULTS,
+            where,
+            orderByRaw: orderBy,
+            cursor: cursor ? String(cursor) : undefined,
+            limit: take,
+        });
+        logger_1.default.info('purchase.getAll.success.cursor', { result });
+        return result;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Purchase');
+    }
+};
+exports.getAllPurchases = getAllPurchases;
+//# sourceMappingURL=purchase.service.js.map

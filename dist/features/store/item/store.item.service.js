@@ -1,0 +1,330 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.bidStoreItem = exports.listStoreItem = exports.purchaseStoreItem = exports.deleteStoreItem = exports.getStoreItem = exports.createStoreItem = void 0;
+const client_1 = require("@prisma/client");
+const db_1 = __importDefault(require("../../../core/config/db"));
+const logger_1 = __importDefault(require("../../../core/config/logger"));
+const permission_service_1 = require("../../../core/services/permission.service");
+const rules_service_1 = require("../../../core/services/rules.service");
+const error_1 = require("../../../core/types/error");
+const problems_1 = require("../../../utils/problems");
+const store_item_schema_1 = require("./store.item.schema");
+const store_item_config_1 = require("./store.item.config");
+const order_by_1 = require("../../../utils/order-by");
+const filter_parser_1 = require("../../../utils/filter-parser");
+const wallet_service_1 = require("../../wallet/wallet.service");
+const store_item_event_1 = require("./store.item.event");
+const user_item_service_1 = require("../../user/item/user.item.service");
+const user_item_service_2 = require("../../user/item/user.item.service");
+const cursor_helper_1 = require("../../../utils/cursor-helper");
+const createStoreItem = async (command) => {
+    try {
+        const data = store_item_schema_1.createStoreItemCommandSchema.parse(command);
+        logger_1.default.debug('storeItem.create.start', data);
+        const result = await db_1.default.$transaction(async (tx) => {
+            const userItem = await (0, user_item_service_2.getUserItemById)(tx, data.userItemId);
+            (0, permission_service_1.ensurePermission)('storeItem/OWN_CREATE', { allowRoles: ['USER'], ownerId: userItem.userId });
+            const [ok, ruleErr] = await rules_service_1.rulesService.runRules('storeItem.create', {
+                cmd: { quantity: data.quantity },
+                userItem,
+            });
+            if (!ok)
+                throw ruleErr;
+            const created = await tx.storeItem.create({
+                data: {
+                    userItemId: data.userItemId,
+                    sellerId: data.sellerId,
+                    currency: client_1.GameCurrency.USD,
+                    price: new client_1.Prisma.Decimal(data.price),
+                    quantity: data.quantity,
+                    note: data.note,
+                    itemId: userItem.itemId,
+                    name: userItem.name,
+                    description: userItem.description,
+                    imageUrl: userItem.imageUrl,
+                },
+            });
+            await (0, user_item_service_1.reserveUserItemReservation)(tx, {
+                userItemId: data.userItemId,
+                storeItemId: created.id,
+                quantity: data.quantity,
+            });
+            return created;
+        });
+        logger_1.default.info('storeItem.create.success', {
+            storeItemId: result.id,
+            userItemId: result.userItemId,
+            sellerId: result.sellerId,
+        });
+        return { data: result };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'StoreItem');
+    }
+};
+exports.createStoreItem = createStoreItem;
+const getStoreItem = async (id) => {
+    try {
+        // temel okuma izni (auth zorunlu)
+        (0, permission_service_1.ensurePermission)('storeItem/READ', { allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'] });
+        const si = await db_1.default.storeItem.findUnique({ where: { id } });
+        if (!si)
+            throw new error_1.HttpError(404, 'StoreItem not found');
+        // ACTIVE DEĞİLSE: yalnızca owner veya SUPER_ADMIN görebilsin, aksi halde 404 ile gizle
+        if (si.status !== client_1.StoreItemStatus.ACTIVE) {
+            let permitted = false;
+            try {
+                // owner (sellerId eşleşirse) **veya** SUPER_ADMIN ise geçsin
+                (0, permission_service_1.ensurePermission)('storeItem/OWN_READ_NON_ACTIVE', {
+                    ownerId: si.sellerId,
+                    allowRoles: ['USER'],
+                });
+                permitted = true;
+            }
+            catch {
+                // ignore: yetkin yoksa permitted=false kalır
+            }
+            if (!permitted) {
+                // 403 yerine 404: varlığın sızmasını engelle
+                throw new error_1.HttpError(404, 'StoreItem not found');
+            }
+        }
+        return si;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'StoreItem');
+    }
+};
+exports.getStoreItem = getStoreItem;
+const deleteStoreItem = async (id) => {
+    try {
+        const existing = await db_1.default.storeItem.findUnique({ where: { id } });
+        if (!existing)
+            throw new error_1.HttpError(404, 'StoreItem not found');
+        (0, permission_service_1.ensurePermission)('storeItem/OWN_DELETE', {
+            allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'],
+            ownerId: existing.sellerId,
+        });
+        const [ok, err] = await rules_service_1.rulesService.runRules('storeItem.cancel', {
+            storeItem: { id: existing.id, status: existing.status },
+        });
+        if (!ok)
+            throw err;
+        await db_1.default.$transaction(async (tx) => {
+            // 1) UserItem geri OWNED
+            await (0, user_item_service_1.releaseUserItemReservation)(tx, existing.id);
+            // 2) Hard delete yerine soft delete
+            const { count } = await tx.storeItem.updateMany({
+                where: { id, status: client_1.StoreItemStatus.ACTIVE },
+                data: { status: client_1.StoreItemStatus.CANCELLED },
+            });
+            if (count !== 1)
+                throw new error_1.HttpError(409, 'StoreItem is no longer ACTIVE');
+        });
+        logger_1.default.info('storeItem.delete.success', {
+            storeItemId: id,
+            userItemId: existing.userItemId,
+            sellerId: existing.sellerId,
+        });
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'StoreItem');
+    }
+};
+exports.deleteStoreItem = deleteStoreItem;
+const purchaseStoreItem = async (storeItemId, buyerId) => {
+    try {
+        logger_1.default.debug('storeItem.purchase.start', { storeItemId, buyerId });
+        (0, permission_service_1.ensurePermission)('storeItem/PURCHASE', { allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'] });
+        const result = await db_1.default.$transaction(async (tx) => {
+            const item = await tx.storeItem.findUnique({
+                where: { id: storeItemId },
+                select: { price: true },
+            });
+            if (!item)
+                throw new error_1.HttpError(404, 'Item not found');
+            // 2) update et
+            const data = await tx.storeItem.updateManyAndReturn({
+                where: { id: storeItemId, status: client_1.StoreItemStatus.ACTIVE },
+                data: {
+                    status: client_1.StoreItemStatus.SOLD,
+                    soldAt: new Date(),
+                    soldPrice: item.price, // ✅ burası artık dolu
+                },
+                select: {
+                    id: true,
+                    sellerId: true,
+                    userItemId: true,
+                    itemId: true,
+                    quantity: true,
+                    price: true,
+                    currency: true,
+                },
+            });
+            if (data.length !== 1)
+                throw new error_1.HttpError(409, 'Item is no longer available');
+            const updated = data[0];
+            if (updated.sellerId === buyerId)
+                throw new error_1.HttpError(400, 'Seller cannot purchase own item');
+            await (0, user_item_service_1.soldoutUserItemReservation)(tx, updated.id);
+            await (0, user_item_service_1.transferUserItem)(tx, {
+                fromUserItemId: updated.userItemId,
+                toUserId: buyerId,
+                itemId: updated.itemId,
+                quantity: updated.quantity,
+            });
+            await (0, wallet_service_1.transferOneToOneFunds)(tx, {
+                fromUserId: buyerId,
+                toUserId: updated.sellerId,
+                currency: updated.currency,
+                amount: updated.price,
+            });
+            return updated;
+        });
+        logger_1.default.info('storeItem.purchase.success', { storeItemId, buyerId });
+        (0, store_item_event_1.emitPurchaseCompleted)({ storeItemId, buyerId, sellerId: result.sellerId });
+        return;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'StoreItem');
+    }
+};
+exports.purchaseStoreItem = purchaseStoreItem;
+const listStoreItem = async (req) => {
+    const { search, query, sort, cursor, limit } = req.query;
+    try {
+        logger_1.default.debug('storeItem.list.start', { search, query, sort, cursor, limit });
+        // temel izin: herkes listeleyebilir (kendi auth sistemine göre)
+        (0, permission_service_1.ensurePermission)('storeItem/QUERY', { allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'] });
+        // kullanıcı SUPER_ADMIN mi?
+        let isSuperAdmin = false;
+        try {
+            (0, permission_service_1.ensurePermission)('storeItem/QUERY_STATUS', { allowRoles: ['SUPER_ADMIN'] });
+            isSuperAdmin = true;
+        }
+        catch {
+            isSuperAdmin = false;
+        }
+        // Kullanıcı SUPER_ADMIN değilse status filtrelerini tamamen YOK SAY
+        const rawQuery = Array.isArray(query) ? query : query ? [query] : [];
+        const STATUS_RE = /^(status)(==|=cont=|>=|<=|>|<)/i;
+        const sanitizedQuery = isSuperAdmin ? rawQuery : rawQuery.filter(q => !STATUS_RE.test(q));
+        const hasStatusFilter = rawQuery.some(q => STATUS_RE.test(q));
+        // where’i kur
+        const baseWhere = (0, filter_parser_1.buildWhere)({
+            search,
+            query: sanitizedQuery,
+            searchFields: ['name', 'description'],
+        });
+        // Default kural: herkes için ACTIVE.
+        // SUPER_ADMIN olsa bile, özel status filtresi göndermediği sürece ACTIVE veririz.
+        const enforcedStatus = !isSuperAdmin || !hasStatusFilter ? { status: client_1.StoreItemStatus.ACTIVE } : {};
+        const where = {
+            AND: [baseWhere, enforcedStatus],
+        };
+        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, store_item_config_1.STORE_ITEM_SORT_CFG, store_item_config_1.STORE_ITEM_CURSOR_DEFAULTS);
+        const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+        const result = await (0, cursor_helper_1.listWithCursorKeyset)({
+            prismaFindMany: db_1.default.storeItem.findMany,
+            sortCfg: store_item_config_1.STORE_ITEM_SORT_CFG,
+            cursorDefaults: store_item_config_1.STORE_ITEM_CURSOR_DEFAULTS,
+            where,
+            orderByRaw,
+            cursor: cursor ? String(cursor) : undefined,
+            limit: take,
+        });
+        logger_1.default.info('storeItem.list.success.cursor', {
+            count: result.data.length,
+            nextCursor: result.cursor,
+            sort,
+        });
+        return result;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'StoreItem');
+    }
+};
+exports.listStoreItem = listStoreItem;
+const bidStoreItem = async (command) => {
+    try {
+        const data = store_item_schema_1.bidStoreItemCommandSchema.parse(command);
+        logger_1.default.debug('storeItem.bid.start', { ...data });
+        (0, permission_service_1.ensurePermission)('storeItem/BID', { allowRoles: ['USER'] });
+        const existing = await (0, exports.getStoreItem)(data.storeItemId);
+        const [ok, err] = await rules_service_1.rulesService.runRules('storeItem.bid', {
+            storeItem: {
+                id: existing.id,
+                status: existing.status,
+                price: existing.price,
+                sellerId: existing.sellerId,
+            },
+            bidderId: data.bidderId,
+            bid: data.bid,
+        });
+        if (!ok)
+            throw err;
+        const result = await db_1.default.$transaction(async (tx) => {
+            const created = await tx.storeItemBid.create({
+                data: {
+                    storeItemId: data.storeItemId,
+                    bidderId: data.bidderId,
+                    bid: data.bid,
+                    currency: existing.currency,
+                    status: client_1.StoreItemBidStatus.PLACED,
+                },
+                include: {
+                    storeItem: true,
+                    bidder: true,
+                },
+            });
+            await (0, wallet_service_1.reserveFunds)(tx, {
+                userId: data.bidderId,
+                currency: existing.currency,
+                amount: data.bid,
+            });
+            const bidView = {
+                id: created.id,
+                storeItemId: created.storeItem.id,
+                bidderId: created.bidderId,
+                bidderUsername: created.bidder.username,
+                bidderAvatarUrl: created.bidder.avatarUrl ?? '',
+                storeItemName: created.storeItem.name,
+                storeItemDescription: created.storeItem.description,
+                storeItemImageUrl: created.storeItem.imageUrl,
+                storeItemPrice: created.storeItem.price.toString(),
+                storeItemCurrency: created.storeItem.currency,
+                bid: created.bid.toString(),
+                currency: created.currency,
+                createdAt: created.createdAt,
+                status: created.status,
+            };
+            return bidView;
+        });
+        logger_1.default.info('storeItem.bid.success', {
+            storeItemId: data.storeItemId,
+            bidderId: data.bidderId,
+            bid: data.bid,
+        });
+        return { data: result };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'StoreItemBid');
+    }
+};
+exports.bidStoreItem = bidStoreItem;
+//# sourceMappingURL=store.item.service.js.map

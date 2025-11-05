@@ -1,0 +1,53 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.getCurrentSignal = exports.createSignal = void 0;
+const db_1 = __importDefault(require("../../core/config/db"));
+const error_1 = require("../../core/types/error");
+const problems_1 = require("../../utils/problems");
+const validate_1 = require("../../utils/validate");
+const logger_1 = __importDefault(require("../../core/config/logger"));
+const permission_service_1 = require("../../core/services/permission.service");
+const signal_schema_1 = require("./signal.schema");
+const createSignal = async (data) => {
+    try {
+        const parsed = (0, validate_1.validate)(signal_schema_1.createSignalCommandSchema, data);
+        logger_1.default.debug('signal.create.start', { data: parsed });
+        (0, permission_service_1.ensurePermission)('signal/CREATE', { allowRoles: ['ADMIN'] });
+        const result = await db_1.default.signal.create({
+            data: parsed,
+        });
+        logger_1.default.info('signal.create.success', { signalId: result.id });
+        return result;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Signal');
+    }
+};
+exports.createSignal = createSignal;
+const getCurrentSignal = async () => {
+    try {
+        (0, permission_service_1.ensurePermission)('signal/READ', { allowRoles: ['ADMIN', 'USER'] });
+        logger_1.default.debug('signal.get.current.start');
+        const result = await db_1.default.signal.findFirst({
+            orderBy: {
+                createdAt: 'desc',
+            },
+        });
+        if (!result)
+            throw new error_1.HttpError(404, 'Signal not found');
+        logger_1.default.info('signal.get.current.success', { signalId: result.id });
+        return result;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Signal');
+    }
+};
+exports.getCurrentSignal = getCurrentSignal;
+//# sourceMappingURL=signal.service.js.map

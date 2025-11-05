@@ -1,0 +1,78 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.createUserHandler = createUserHandler;
+exports.updateUserHandler = updateUserHandler;
+exports.deleteUserHandler = deleteUserHandler;
+exports.getUserHandler = getUserHandler;
+exports.getUserWalletHandler = getUserWalletHandler;
+exports.listUsersHandler = listUsersHandler;
+const user_service_1 = require("./user.service");
+const schema_1 = require("../../core/types/schema");
+const user_mapper_1 = require("./user.mapper");
+/** Kimliği doğrulanmış kullanıcıyı oluşturur. */
+async function createUserHandler(req, res, next) {
+    try {
+        const command = (0, user_mapper_1.toCreateCommand)(req);
+        const user = await (0, user_service_1.createUser)(command);
+        res.status(201).json(user);
+    }
+    catch (error) {
+        next(error);
+    }
+}
+/** Kimliği doğrulanmış kullanıcıyı günceller. */
+async function updateUserHandler(req, res, next) {
+    try {
+        const command = (0, user_mapper_1.toUpdateCommand)(req);
+        const user = await (0, user_service_1.updateUser)(command);
+        res.status(201).json(user);
+    }
+    catch (error) {
+        next(error);
+    }
+}
+/** Kimliği doğrulanmış kullanıcıyı siler. */
+async function deleteUserHandler(req, res, next) {
+    try {
+        const { id: userId } = req.params;
+        await (0, user_service_1.deleteUser)(userId);
+        res.status(204).send();
+    }
+    catch (error) {
+        next(error);
+    }
+}
+/** Kimliği doğrulanmış kullanıcıyı getirir. */
+async function getUserHandler(req, res, next) {
+    try {
+        const { id: userId } = req.params;
+        const user = await (0, user_service_1.getUser)(userId);
+        res.status(200).json(user);
+    }
+    catch (error) {
+        next(error);
+    }
+}
+/** Kullanıcının cüzdanını getirir. */
+async function getUserWalletHandler(req, res, next) {
+    try {
+        const { id: userId } = req.params;
+        const wallet = await (0, user_service_1.getUserWallet)(userId);
+        res.status(200).json(wallet);
+    }
+    catch (error) {
+        next(error);
+    }
+}
+/** Kullanıcıları listeler (paged/list). */
+async function listUsersHandler(req, res, next) {
+    try {
+        const query = schema_1.listItemRequestSchema.parse({ query: req.query });
+        const result = await (0, user_service_1.listUsers)(query);
+        res.status(200).json(result);
+    }
+    catch (error) {
+        next(error);
+    }
+}
+//# sourceMappingURL=user.controller.js.map

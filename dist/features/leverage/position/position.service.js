@@ -1,0 +1,276 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.getPositions = exports.addOrder = exports.closePosition = exports.createPositionWithEvent = exports.createPosition = void 0;
+const error_1 = require("../../../core/types/error");
+const problems_1 = require("../../../utils/problems");
+const position_schema_1 = require("./position.schema");
+const db_1 = __importDefault(require("../../../core/config/db"));
+const validate_1 = require("../../../utils/validate");
+const wallet_service_1 = require("../../wallet/wallet.service");
+const logger_1 = __importDefault(require("../../../core/config/logger"));
+const redis_1 = require("../../../core/config/redis");
+const library_1 = require("@prisma/client/runtime/library");
+const order_by_1 = require("../../../utils/order-by");
+const filter_parser_1 = require("../../../utils/filter-parser");
+const cursor_helper_1 = require("../../../utils/cursor-helper");
+const position_config_1 = require("./position.config");
+const client_1 = require("@prisma/client");
+const pnl_1 = require("../../../utils/pnl");
+const binance_service_1 = require("../binance/binance.service");
+const createPosition = async (data, tx) => {
+    try {
+        const parsed = (0, validate_1.validate)(position_schema_1.createPositionCommandSchema, data);
+        logger_1.default.debug('createPosition.start', { data });
+        if (parsed.fee > 0) {
+            await (0, wallet_service_1.withDrawFunds)(tx, {
+                userId: parsed.userId,
+                currency: 'PCS',
+                amount: parsed.fee,
+                source: 'RESERVED',
+            });
+        }
+        await (0, wallet_service_1.withDrawFunds)(tx, {
+            userId: parsed.userId,
+            currency: 'USD',
+            amount: parsed.marginUsd,
+            source: 'RESERVED',
+        });
+        const position = await tx.position.create({
+            data: {
+                ...parsed,
+            },
+        });
+        logger_1.default.info('position.created.success', { positionId: position.id });
+        return position;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Position');
+    }
+};
+exports.createPosition = createPosition;
+const createPositionWithEvent = async (data) => {
+    try {
+        const position = await db_1.default.$transaction(tx => (0, exports.createPosition)(data, tx));
+        redis_1.publisher.publish('positions:change', JSON.stringify({
+            version: 'v1',
+            type: 'CREATED',
+            payload: position,
+            meta: {
+                ts: new Date().toISOString(),
+                source: 'service',
+            },
+        }));
+        return position;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Position');
+    }
+};
+exports.createPositionWithEvent = createPositionWithEvent;
+const closePosition = async (data) => {
+    try {
+        const parsed = (0, validate_1.validate)(position_schema_1.closePositionCommandSchema, data);
+        const { positionId, closePrice, closeReason, userId } = parsed;
+        let currentPrice = closePrice;
+        logger_1.default.debug('closePosition.start', { data });
+        const position = await db_1.default.$transaction(async (tx) => {
+            const currentPos = await tx.position.findFirst({
+                where: { id: positionId, userId, status: client_1.PositionStatus.OPEN },
+            });
+            if (!currentPos) {
+                logger_1.default.warn('closePosition.warning.position_not_found', { positionId });
+                return null;
+            }
+            if (!currentPrice) {
+                currentPrice = await (0, binance_service_1.getCurrentPrice)(currentPos.symbol);
+                logger_1.default.debug('closePosition.info.current_price_fetched', { positionId, currentPrice });
+            }
+            let finalPnl = (0, pnl_1.calculatePnL)(currentPos, currentPrice);
+            if (closeReason === client_1.PositionCloseReason.LIQUIDATION) {
+                finalPnl = library_1.Decimal.max(finalPnl, currentPos.marginUsd.negated());
+            }
+            const refund = library_1.Decimal.max(new library_1.Decimal(0), currentPos.marginUsd.plus(finalPnl));
+            if (refund.gt(0)) {
+                await (0, wallet_service_1.depositFunds)(tx, {
+                    userId,
+                    currency: 'USD',
+                    amount: refund,
+                    source: 'BALANCE',
+                });
+            }
+            const updatedCount = await tx.position.updateMany({
+                where: { id: positionId, userId, status: client_1.PositionStatus.OPEN },
+                data: {
+                    status: client_1.PositionStatus.CLOSED,
+                    closePrice: currentPrice,
+                    pnlUsd: finalPnl,
+                    closedAt: new Date(),
+                    closeReason,
+                },
+            });
+            if (updatedCount.count === 0) {
+                throw new error_1.HttpError(409, 'Position state changed; cannot close', undefined, 'POSITION_STATE_CHANGED');
+            }
+            return tx.position.findUnique({ where: { id: positionId } });
+        });
+        if (position) {
+            logger_1.default.info('closePosition.success', { positionId: position.id });
+            redis_1.publisher.publish('positions:change', JSON.stringify({
+                version: 'v1',
+                type: 'CLOSED',
+                payload: position,
+                meta: {
+                    ts: new Date().toISOString(),
+                    source: 'service',
+                },
+            }));
+        }
+        return position;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Position');
+    }
+};
+exports.closePosition = closePosition;
+const addOrder = async (positionId, userId, data) => {
+    try {
+        const parsed = (0, validate_1.validate)(position_schema_1.addOrderCommandSchema, data);
+        logger_1.default.debug('addOrder.start', { data });
+        const position = await db_1.default.$transaction(async (tx) => {
+            const current = await tx.position.findFirst({
+                where: { id: positionId, userId, status: client_1.PositionStatus.OPEN },
+            });
+            if (!current) {
+                throw new error_1.HttpError(404, 'Position not found', undefined, 'POSITION_NOT_FOUND');
+            }
+            validateTPSL(parsed.takeProfitPrice, parsed.stopLossPrice, current.entryPrice, current.side);
+            const updated = await tx.position.updateManyAndReturn({
+                where: { id: positionId, userId, status: client_1.PositionStatus.OPEN },
+                data: {
+                    ...parsed,
+                },
+            });
+            if (updated.length === 0) {
+                throw new error_1.HttpError(409, 'Position state changed; cannot add order', undefined, 'POSITION_STATE_CHANGED');
+            }
+            return updated[0];
+        });
+        redis_1.publisher.publish('positions:change', JSON.stringify({
+            version: 'v1',
+            type: 'UPDATED',
+            payload: position,
+            meta: {
+                ts: new Date().toISOString(),
+                source: 'service',
+            },
+        }));
+        logger_1.default.info('addOrder.success', { positionId: position.id });
+        return {
+            positionId: position.id,
+            stopLossPrice: position.stopLossPrice,
+            takeProfitPrice: position.takeProfitPrice,
+        };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Position');
+    }
+};
+exports.addOrder = addOrder;
+const getPositions = async (req, userId) => {
+    try {
+        const { search, query, cursor, limit, sort } = req.query;
+        logger_1.default.debug('getPositions.start', { search, query, cursor, limit, sort, userId });
+        const baseWhere = (0, filter_parser_1.buildWhere)({
+            search,
+            query,
+            searchFields: ['symbol'],
+        });
+        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, position_config_1.POSITION_SORT_CFG, position_config_1.POSITION_CURSOR_DEFAULTS);
+        const where = {
+            ...baseWhere,
+            userId,
+        };
+        const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+        const positions = await (0, cursor_helper_1.listWithCursorKeyset)({
+            prismaFindMany: db_1.default.position.findMany,
+            sortCfg: position_config_1.POSITION_SORT_CFG,
+            cursorDefaults: position_config_1.POSITION_CURSOR_DEFAULTS,
+            where,
+            orderByRaw,
+            cursor: cursor ? String(cursor) : undefined,
+            limit: take,
+        });
+        logger_1.default.info('getPositions.success', {
+            count: positions.data.length,
+            nextCursor: positions.cursor,
+        });
+        const positionsWithPnl = await getPositionsWithPnl(positions.data);
+        return {
+            data: positionsWithPnl,
+            cursor: positions.cursor,
+            limit: positions.limit,
+        };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Position');
+    }
+};
+exports.getPositions = getPositions;
+async function getPositionsWithPnl(positions) {
+    if (!positions.length)
+        return positions;
+    const openPositions = positions.filter(p => p.status === client_1.PositionStatus.OPEN);
+    const symbols = Array.from(new Set(openPositions.map(p => p.symbol)));
+    const priceMap = new Map();
+    await Promise.all(symbols.map(async (symbol) => {
+        try {
+            const price = await (0, binance_service_1.getCurrentPrice)(symbol);
+            priceMap.set(symbol, price);
+        }
+        catch {
+            priceMap.set(symbol, null);
+        }
+    }));
+    return positions.map(p => {
+        if (p.status !== client_1.PositionStatus.OPEN)
+            return p;
+        const currentPrice = priceMap.get(p.symbol);
+        if (!currentPrice)
+            return p;
+        const pnl = (0, pnl_1.calculatePnL)(p, currentPrice).toDP(2); // Decimal, 2 hane
+        return { ...p, pnlUsd: pnl };
+    });
+}
+const validateTPSL = (tp, sl, price, side) => {
+    if (side === 'LONG') {
+        if (tp && tp.lte(price)) {
+            throw new error_1.HttpError(400, 'TP must be above current price', undefined, 'TP_BELOW_FOR_LONG');
+        }
+        if (sl && sl.gte(price)) {
+            throw new error_1.HttpError(400, 'SL must be below current price', undefined, 'SL_ABOVE_FOR_LONG');
+        }
+    }
+    else if (side === 'SHORT') {
+        if (tp && tp.gte(price)) {
+            throw new error_1.HttpError(400, 'TP must be below current price', undefined, 'TP_ABOVE_FOR_SHORT');
+        }
+        if (sl && sl.lte(price)) {
+            throw new error_1.HttpError(400, 'SL must be above current price', undefined, 'SL_BELOW_FOR_SHORT');
+        }
+    }
+    return true;
+};
+//# sourceMappingURL=position.service.js.map

@@ -1,0 +1,414 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.createSolanaChallenge = exports.releaseFunds = exports.reserveFunds = exports.transferOneToOneFunds = exports.getWalletByUserId = exports.getWallet = exports.deleteWallet = exports.createWallet = void 0;
+exports.withDrawFunds = withDrawFunds;
+exports.depositFunds = depositFunds;
+exports.linkSolanaWallet = linkSolanaWallet;
+const logger_1 = __importDefault(require("../../core/config/logger"));
+const wallet_schema_1 = require("./wallet.schema");
+const error_1 = require("../../core/types/error");
+const problems_1 = require("../../utils/problems");
+const db_1 = __importDefault(require("../../core/config/db"));
+const permission_service_1 = require("../../core/services/permission.service");
+const wallet_utils_1 = require("./wallet.utils");
+const rules_service_1 = require("../../core/services/rules.service");
+require("./wallet.rule");
+const crypto_1 = __importDefault(require("crypto"));
+const time_1 = require("../../utils/time");
+const bs58_1 = __importDefault(require("bs58"));
+const tweetnacl_1 = __importDefault(require("tweetnacl"));
+/** Cüzdan oluşturma use-case'i. */
+const createWallet = async (userId, db = db_1.default) => {
+    try {
+        logger_1.default.debug('wallet.create.start', { userId });
+        const existingWallet = await db.wallet.findUnique({
+            where: {
+                userId,
+            },
+        });
+        if (existingWallet) {
+            logger_1.default.info('wallet.create.exists', { userId });
+            return existingWallet;
+        }
+        const result = await db.wallet.create({
+            data: {
+                userId,
+                usdBalance: 0,
+                pcsBalance: 0,
+            },
+        });
+        logger_1.default.info('wallet.create.success', { walletId: result.id, userId: result.userId });
+        return result;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Wallet');
+    }
+};
+exports.createWallet = createWallet;
+/** Cüzdan silme use-case'i. */
+const deleteWallet = async (id) => {
+    try {
+        logger_1.default.debug('wallet.delete.start', { id });
+        const result = await db_1.default.wallet.delete({ where: { id } });
+        logger_1.default.info('wallet.delete.success', { walletId: result.id });
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Wallet');
+    }
+};
+exports.deleteWallet = deleteWallet;
+/** Tekil cüzdan sorgusu. */
+const getWallet = async (id) => {
+    try {
+        logger_1.default.debug('wallet.get.start', { id });
+        const result = await db_1.default.wallet.findUnique({
+            where: { id },
+        });
+        if (!result)
+            throw new error_1.HttpError(404, `Wallet with id: ${id} is not found`);
+        return result;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Wallet');
+    }
+};
+exports.getWallet = getWallet;
+const getWalletByUserId = async (userId) => {
+    try {
+        logger_1.default.debug('wallet.get_by_user.start', { userId });
+        const result = await db_1.default.wallet.findUnique({
+            where: { userId },
+        });
+        if (!result)
+            throw new error_1.HttpError(404, `Wallet for user: ${userId} is not found`);
+        return result;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Wallet');
+    }
+};
+exports.getWalletByUserId = getWalletByUserId;
+async function withDrawFunds(db, cmd) {
+    try {
+        const { amount, userId, currency, source = 'BALANCE' } = wallet_schema_1.moneyCommandSchema.parse(cmd);
+        logger_1.default.debug('wallet.withdraw.start', { amount, userId, currency });
+        const field = source === 'BALANCE' ? (0, wallet_utils_1.balanceField)(currency) : (0, wallet_utils_1.reservedField)(currency);
+        const wallet = await lockWalletByUserId(db, userId);
+        const currentBalance = wallet[field];
+        const [ok, ruleErr] = await rules_service_1.rulesService.runRules('wallet.withdraw', {
+            currency,
+            currentBalance,
+            amount,
+        });
+        if (!ok)
+            throw ruleErr;
+        const updated = await db.wallet.update({
+            where: { id: wallet.id },
+            data: { [field]: currentBalance.minus(amount) },
+        });
+        logger_1.default.info('wallet.withdraw.success', {
+            userId,
+            currency,
+            amount: amount.toString(),
+            walletId: updated.id,
+        });
+        return updated;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Wallet');
+    }
+}
+async function depositFunds(db, cmd) {
+    try {
+        const { amount, userId, currency, source = 'BALANCE' } = wallet_schema_1.moneyCommandSchema.parse(cmd);
+        logger_1.default.debug('wallet.deposit.start', {
+            amount: amount.toString?.() ?? String(amount),
+            userId,
+            currency,
+        });
+        const field = source === 'BALANCE' ? (0, wallet_utils_1.balanceField)(currency) : (0, wallet_utils_1.reservedField)(currency);
+        const wallet = await lockWalletByUserId(db, userId);
+        const currentBalance = wallet[field];
+        const updated = await db.wallet.update({
+            where: { id: wallet.id },
+            data: { [field]: currentBalance.plus(amount) },
+        });
+        logger_1.default.info('wallet.deposit.success', {
+            userId,
+            currency,
+            amount: amount.toString?.() ?? String(amount),
+            walletId: updated.id,
+        });
+        return updated;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Wallet');
+    }
+}
+const transferOneToOneFunds = async (db, cmd) => {
+    try {
+        const { amount, fromUserId, toUserId, currency, source = 'BALANCE', } = wallet_schema_1.transferOneToOneCommandSchema.parse(cmd);
+        logger_1.default.debug('wallet.transfer.start', {
+            amount: amount.toString?.() ?? String(amount),
+            fromUserId,
+            toUserId,
+            currency,
+            source,
+        });
+        // self-transfer: no-op
+        if (fromUserId === toUserId) {
+            const w = await lockWalletByUserId(db, fromUserId);
+            logger_1.default.info('wallet.transfer.noop.self', {
+                userId: fromUserId,
+                currency,
+                amount: amount.toString?.() ?? String(amount),
+            });
+            return { from: w, to: w };
+        }
+        // 1) önce para çıkışı
+        const from = await withDrawFunds(db, { userId: fromUserId, currency, amount, source });
+        // 2) sonra para girişi
+        const to = await depositFunds(db, { userId: toUserId, currency, amount });
+        logger_1.default.info('wallet.transfer.success', {
+            currency,
+            amount: amount.toString?.() ?? String(amount),
+            fromUserId,
+            toUserId,
+            fromWalletId: from.id,
+            toWalletId: to.id,
+        });
+        return { from, to };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Wallet');
+    }
+};
+exports.transferOneToOneFunds = transferOneToOneFunds;
+/**
+ * Aktif bakiyeden rezerv alanına aktarır (örn. teklif, işlem tutarı tutmak için)
+ */
+const reserveFunds = async (db, cmd) => {
+    try {
+        const { userId, currency, amount } = wallet_schema_1.fundsReservationCommandSchema.parse(cmd);
+        logger_1.default.debug('wallet.reserveFunds.start', { userId, currency, amount });
+        // Wallet'ı kilitle (SELECT ... FOR UPDATE)
+        const wallet = await lockWalletByUserId(db, userId);
+        const balField = (0, wallet_utils_1.balanceField)(currency);
+        const resField = (0, wallet_utils_1.reservedField)(currency);
+        const currentBalance = wallet[balField];
+        const currentReserved = wallet[resField];
+        if (currentBalance.lt(amount)) {
+            throw new error_1.HttpError(400, 'INSUFFICIENT_FUNDS');
+        }
+        const updated = await db.wallet.update({
+            where: { id: wallet.id },
+            data: {
+                [balField]: currentBalance.minus(amount),
+                [resField]: currentReserved.plus(amount),
+            },
+        });
+        logger_1.default.debug('wallet.reserveFunds.success', {
+            userId,
+            currency,
+            amount: amount.toString?.() ?? String(amount),
+            walletId: updated.id,
+            wallet: updated,
+        });
+        return updated;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Wallet.reserveFunds');
+    }
+};
+exports.reserveFunds = reserveFunds;
+/**
+ * Rezerv edilmiş fonu çözer, aktif bakiyeye geri aktarır
+ */
+const releaseFunds = async (db, cmd) => {
+    try {
+        const { userId, currency, amount } = wallet_schema_1.fundsReservationCommandSchema.parse(cmd);
+        const wallet = await lockWalletByUserId(db, userId);
+        const balField = (0, wallet_utils_1.balanceField)(currency);
+        const resField = (0, wallet_utils_1.reservedField)(currency);
+        const currentBalance = wallet[balField];
+        const currentReserved = wallet[resField];
+        if (currentReserved.lt(amount)) {
+            throw new error_1.HttpError(400, 'INVALID_RELEASE');
+        }
+        const updated = await db.wallet.update({
+            where: { id: wallet.id },
+            data: {
+                [balField]: currentBalance.plus(amount),
+                [resField]: currentReserved.minus(amount),
+            },
+        });
+        return updated;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Wallet.releaseFunds');
+    }
+};
+exports.releaseFunds = releaseFunds;
+async function lockWalletByUserId(db, userId) {
+    // Satırı kilitle (yarış koşullarını engelle)
+    await db.$queryRawUnsafe(`SELECT 1 FROM "Wallet" WHERE "userId" = $1 FOR UPDATE`, userId);
+    const wallet = await db.wallet.findUnique({ where: { userId } });
+    if (!wallet)
+        throw new error_1.HttpError(404, `Wallet for user: ${userId} is not found`);
+    return wallet;
+}
+const CHALLENGE_TTL_MIN = 5;
+const createSolanaChallenge = async (cmd) => {
+    try {
+        const { userId, publicKey } = wallet_schema_1.createSolanaChallengeCommandSchema.parse(cmd);
+        (0, permission_service_1.ensurePermission)('wallet/OWN_CREATE_SOLANA_CHALLENGE', {
+            ownerId: userId,
+            allowRoles: ['USER'],
+        });
+        const appName = 'CryptoHighway';
+        const issuedAt = new Date();
+        const expiresAt = (0, time_1.nowPlusMinutes)(CHALLENGE_TTL_MIN);
+        const nonce = crypto_1.default.randomBytes(12).toString('hex');
+        const message = (0, wallet_utils_1.buildChallengeMessage)({
+            appName,
+            userId,
+            publicKey,
+            nonce,
+            issuedAt,
+            expiresAt,
+        });
+        const created = await db_1.default.$transaction(async (tx) => {
+            await tx.walletLinkChallenge.updateMany({
+                where: {
+                    userId,
+                    publicKey,
+                    usedAt: null,
+                    expiresAt: {
+                        gt: issuedAt,
+                    },
+                },
+                data: {
+                    usedAt: issuedAt,
+                },
+            });
+            return tx.walletLinkChallenge.create({
+                data: {
+                    userId,
+                    publicKey,
+                    message,
+                    nonce,
+                    expiresAt,
+                },
+                select: {
+                    id: true,
+                    expiresAt: true,
+                    message: true,
+                },
+            });
+        });
+        return {
+            challengeId: created.id,
+            expiresAt: created.expiresAt.toISOString(),
+            message: created.message,
+        };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Wallet');
+    }
+};
+exports.createSolanaChallenge = createSolanaChallenge;
+async function linkSolanaWallet(cmd) {
+    try {
+        const { userId, challengeId, publicKey, signature, provider } = wallet_schema_1.linkSolanaWalletCommandSchema.parse(cmd);
+        (0, permission_service_1.ensurePermission)('wallet/OWN_LINK_SOLANA_WALLET', { ownerId: userId, allowRoles: ['USER'] });
+        const challenge = await db_1.default.walletLinkChallenge.findFirst({
+            where: {
+                id: challengeId,
+                userId,
+                usedAt: null,
+                expiresAt: { gt: new Date() },
+            },
+            select: {
+                id: true,
+                userId: true,
+                publicKey: true,
+                message: true,
+                expiresAt: true,
+            },
+        });
+        if (!challenge) {
+            throw new error_1.HttpError(410, 'challenge_expired_or_not_found'); // 410 Gone
+        }
+        if (challenge.publicKey !== publicKey) {
+            throw new error_1.HttpError(400, 'public_key_mismatch');
+        }
+        const msgBytes = new TextEncoder().encode(challenge.message);
+        const sigBytes = Buffer.from(signature, 'base64'); // client base64 gönderdi
+        const pubBytes = bs58_1.default.decode(publicKey);
+        const ok = tweetnacl_1.default.sign.detached.verify(msgBytes, sigBytes, pubBytes);
+        if (!ok) {
+            throw new error_1.HttpError(400, 'invalid_signature');
+        }
+        const now = new Date();
+        const result = await db_1.default.$transaction(async (tx) => {
+            const wallet = await tx.wallet.update({
+                where: { userId },
+                data: {
+                    solanaPublicKey: publicKey,
+                    solanaProvider: provider ?? undefined,
+                    solanaLinkStatus: 'VERIFIED',
+                    solanaLinkedAt: now,
+                },
+                select: {
+                    solanaPublicKey: true,
+                    solanaProvider: true,
+                    solanaLinkStatus: true,
+                    solanaLinkedAt: true,
+                },
+            });
+            await tx.walletLinkChallenge.update({
+                where: { id: challenge.id },
+                data: { usedAt: now, wallet: { connect: { userId } } },
+            });
+            return wallet;
+        });
+        return {
+            linked: true,
+            wallet: {
+                solanaPublicKey: result.solanaPublicKey,
+                solanaProvider: result.solanaProvider ?? null,
+                solanaLinkStatus: result.solanaLinkStatus,
+                solanaLinkedAt: result.solanaLinkedAt ? result.solanaLinkedAt.toISOString() : null,
+            },
+        };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Wallet');
+    }
+}
+//# sourceMappingURL=wallet.service.js.map

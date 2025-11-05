@@ -1,0 +1,167 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.createUser = createUser;
+exports.getUser = getUser;
+exports.updateUser = updateUser;
+exports.deleteUser = deleteUser;
+exports.listUsers = listUsers;
+exports.getUserWallet = getUserWallet;
+exports.getUserByUsername = getUserByUsername;
+const db_1 = __importDefault(require("../../core/config/db"));
+const logger_1 = __importDefault(require("../../core/config/logger"));
+const error_1 = require("../../core/types/error");
+const user_schema_1 = require("./user.schema");
+const validate_1 = require("../../utils/validate");
+const problems_1 = require("../../utils/problems");
+const permission_service_1 = require("../../core/services/permission.service");
+const role_service_1 = require("../role/role.service");
+const wallet_service_1 = require("../wallet/wallet.service");
+const filter_parser_1 = require("../../utils/filter-parser");
+const order_by_1 = require("../../utils/order-by");
+const user_config_1 = require("./user.config");
+const cursor_helper_1 = require("../../utils/cursor-helper");
+/** Kimliği doğrulanmış kullanıcıyı oluşturur. */
+async function createUser(data) {
+    try {
+        logger_1.default.info('user.create.start', { data });
+        return await db_1.default.$transaction(async (tx) => {
+            const user = await tx.user.create({
+                data,
+            });
+            logger_1.default.info('user.created', { user });
+            await (0, role_service_1.assignRole)({ userId: user.id, roleName: 'USER', assignedBy: user.id }, tx);
+            await (0, wallet_service_1.createWallet)(user.id, tx);
+            logger_1.default.info('user.create.end');
+            return { data: user };
+        });
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'User');
+    }
+}
+/** Kimliği doğrulanmış kullanıcıyı getirir ve lastLoginAt alanını günceller. */
+async function getUser(id) {
+    try {
+        logger_1.default.debug('user.get_auth.start', { id });
+        const lastLoginAt = new Date();
+        const user = await db_1.default.user.update({
+            where: { id },
+            data: { lastLoginAt },
+        });
+        (0, permission_service_1.ensurePermission)('user/OWN_READ', { allowRoles: ['USER'], ownerId: id });
+        logger_1.default.info('user.get_auth.success', { id: user.id, lastLoginAt });
+        return { data: user };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'User');
+    }
+}
+/** Kimliği doğrulanmış kullanıcıyı günceller. */
+async function updateUser(data) {
+    const { id, ...updateFields } = data;
+    try {
+        (0, permission_service_1.ensurePermission)('user/OWN_UPDATE', { allowRoles: ['USER'], ownerId: id });
+        logger_1.default.debug('user.update.start', { id });
+        (0, validate_1.validate)(user_schema_1.updateUserCommandSchema, data);
+        const user = await db_1.default.user.update({
+            where: { id },
+            data: updateFields,
+        });
+        logger_1.default.info('user.update.success', { id, email: user.email });
+        return { data: user };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'User');
+    }
+}
+/** Kimliği doğrulanmış kullanıcıyı siler. */
+async function deleteUser(id) {
+    try {
+        (0, permission_service_1.ensurePermission)('user/OWN_DELETE', { allowRoles: ['USER'], ownerId: id });
+        logger_1.default.debug('user.delete.start', { id });
+        await db_1.default.user.delete({ where: { id: id } });
+        logger_1.default.info('user.delete.success', { id });
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'User');
+    }
+}
+/** Kullanıcının item'larını listeler (paged/list). */
+async function listUsers(req) {
+    try {
+        const { search, query, cursor, limit, sort } = req.query;
+        (0, permission_service_1.ensurePermission)('user/QUERY');
+        logger_1.default.debug('user.list.start', {
+            search,
+            query,
+            cursor,
+            limit,
+            sort,
+        });
+        const baseWhere = (0, filter_parser_1.buildWhere)({
+            search,
+            query,
+            searchFields: [],
+        });
+        const where = {
+            ...baseWhere,
+        };
+        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, user_config_1.USER_SORT_CFG, user_config_1.USER_CURSOR_DEFAULTS);
+        const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+        const result = await (0, cursor_helper_1.listWithCursorKeyset)({
+            prismaFindMany: args => db_1.default.user.findMany({ ...args }),
+            sortCfg: user_config_1.USER_SORT_CFG,
+            cursorDefaults: user_config_1.USER_CURSOR_DEFAULTS,
+            where,
+            orderByRaw,
+            cursor: cursor ? String(cursor) : undefined,
+            limit: take,
+        });
+        logger_1.default.info('user.list.success.cursor', {
+            result,
+        });
+        return result;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'User');
+    }
+}
+/** Kullanıcının cüzdanını getirir. */
+async function getUserWallet(id) {
+    try {
+        (0, permission_service_1.ensurePermission)('user/OWN_READ', { allowRoles: ['USER'], ownerId: id });
+        logger_1.default.debug('user.wallet.get.start', { id });
+        let wallet = await db_1.default.wallet.findUnique({
+            where: { userId: id },
+        });
+        if (!wallet) {
+            wallet = await (0, wallet_service_1.createWallet)(id);
+        }
+        logger_1.default.info('user.wallet.get.success', { id, found: Boolean(wallet) });
+        return { data: wallet };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'User');
+    }
+}
+async function getUserByUsername(username) {
+    return await db_1.default.user.findUnique({
+        where: { username },
+    });
+}
+//# sourceMappingURL=user.service.js.map
