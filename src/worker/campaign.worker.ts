@@ -1,24 +1,22 @@
-import { CampaignStatus } from '@prisma/client';
-
 type Deps = {
   prisma: any;
   logger: any;
   executeCampaign: (id: string) => Promise<void>;
+  getDueCampaignsIds: () => Promise<string[]>;
 };
 
 export class CampaignWorker {
-  private prisma;
   private logger;
   private executeCampaign;
-
+  private getDueCampaignsIds;
   private started = false;
   private pollInterval: NodeJS.Timeout | null = null;
   private isProcessing = false;
 
   constructor(deps: Deps) {
-    this.prisma = deps.prisma;
     this.logger = deps.logger;
     this.executeCampaign = deps.executeCampaign;
+    this.getDueCampaignsIds = deps.getDueCampaignsIds;
   }
 
   public start() {
@@ -26,7 +24,7 @@ export class CampaignWorker {
     this.started = true;
     this.logger.info('[CampaignWorker] starting...');
 
-    this.pollInterval = setInterval(() => this.runScheduledCampaigns(), 30000);
+    this.pollInterval = setInterval(() => this.runScheduledCampaigns(), 60000);
     this.runScheduledCampaigns();
 
     process.once('SIGINT', () => this.stop());
@@ -54,33 +52,29 @@ export class CampaignWorker {
     this.isProcessing = true;
     this.logger.debug('[CampaignWorker] polling for due campaigns...');
 
-    let campaignsToRun: { id: string }[] = [];
+    let campaignsToRunIds: string[] = []; // Tipi string[] olarak güncellendi
+
     try {
-      campaignsToRun = await this.prisma.notificationCampaign.findMany({
-        where: {
-          status: CampaignStatus.SCHEDULED,
-          scheduledAt: { lte: new Date() },
-        },
-        select: { id: true },
-        take: 100,
-      });
+      campaignsToRunIds = await this.getDueCampaignsIds();
     } catch (dbError) {
       this.logger.error('[CampaignWorker] failed to query campaigns', { error: dbError });
       this.isProcessing = false;
       return;
     }
 
-    if (campaignsToRun.length === 0) {
+    if (campaignsToRunIds.length === 0) {
       this.logger.debug('[CampaignWorker] no campaigns due.');
       this.isProcessing = false;
       return;
     }
 
-    this.logger.info(`[CampaignWorker] found ${campaignsToRun.length} due campaigns. Executing...`);
+    this.logger.info(
+      `[CampaignWorker] found ${campaignsToRunIds.length} due campaigns. Executing...`,
+    );
 
-    const promises = campaignsToRun.map(campaign =>
-      this.executeCampaign(campaign.id).catch(err => {
-        this.logger.warn(`[CampaignWorker] execution failed for ${campaign.id}`, {
+    const promises = campaignsToRunIds.map(campaignId =>
+      this.executeCampaign(campaignId).catch(err => {
+        this.logger.warn(`[CampaignWorker] execution failed for ${campaignId}`, {
           error: (err as Error).message,
         });
       }),
@@ -88,7 +82,7 @@ export class CampaignWorker {
 
     await Promise.allSettled(promises);
 
-    this.logger.info(`[CampaignWorker] finished processing batch of ${campaignsToRun.length}.`);
+    this.logger.info(`[CampaignWorker] finished processing batch of ${campaignsToRunIds.length}.`);
     this.isProcessing = false;
   }
 }

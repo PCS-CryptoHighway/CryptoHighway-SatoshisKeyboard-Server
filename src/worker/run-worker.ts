@@ -8,6 +8,11 @@ import { createPositionWithEvent } from '../features/leverage/position/position.
 import { LeaderboardWorker } from './leaderboard.worker';
 import { applyLeaderboardScore } from '../features/leaderboard/score/leaderboard.score.service';
 import { initializeJobs } from '../jobs/scheduler';
+import { CampaignWorker } from './campaign.worker';
+import {
+  executeNotificationCampaign,
+  getDueCampaignsIds,
+} from '../features/notification/campaign/campaign.service';
 
 (async () => {
   logger.info('[WorkerRunner] bootstrap');
@@ -22,10 +27,16 @@ import { initializeJobs } from '../jobs/scheduler';
     createPositionWithEvent,
   });
   const leaderboardWorker = new LeaderboardWorker({ logger, subscriber, applyLeaderboardScore });
+  const campaignWorker = new CampaignWorker({
+    prisma,
+    logger,
+    executeCampaign: executeNotificationCampaign,
+    getDueCampaignsIds,
+  });
 
   await positionWorker.start();
   await orderWorker.start();
   await leaderboardWorker.start();
-
+  await campaignWorker.start();
   initializeJobs();
 })();

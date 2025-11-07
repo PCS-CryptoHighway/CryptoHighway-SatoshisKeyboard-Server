@@ -153,6 +153,18 @@ export const executeNotificationCampaign = async (id: string) => {
   }
 };
 
+export const getDueCampaignsIds = async () => {
+  const campaigns = await prisma.notificationCampaign.findMany({
+    where: {
+      status: CampaignStatus.SCHEDULED,
+      scheduledAt: { lte: new Date() },
+    },
+    take: 100,
+    select: { id: true },
+  });
+  return campaigns.map(campaign => campaign.id);
+};
+
 const startNotificationCampaignRun = async (campaignId: string) => {
   try {
     const campaign = await prisma.notificationCampaign.update({
