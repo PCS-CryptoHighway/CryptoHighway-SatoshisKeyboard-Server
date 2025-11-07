@@ -1,3 +1,5 @@
+import z from 'zod';
+
 export function nowPlusMinutes(m: number) {
   const d = new Date();
   d.setMinutes(d.getMinutes() + m);
@@ -48,3 +50,14 @@ export const todayUtc00 = (): Date => {
 
 // Yarın UTC 00:00
 export const tomorrowUtc00 = (): Date => new Date(todayUtc00().getTime() + DAY_MS);
+
+export const timezoneSchema = z
+  .string()
+  .regex(
+    /^[A-Za-z_]+\/[A-Za-z_]+(?:\/[A-Za-z_]+)?$/,
+    'Invalid timezone format (use IANA TZ, e.g. Europe/Istanbul)',
+  );
+
+export const localeSchema = z
+  .string()
+  .regex(/^[a-z]{2,3}(-[A-Z]{2})?$/, 'Invalid locale format (use BCP-47, e.g. tr-TR, en-US)');

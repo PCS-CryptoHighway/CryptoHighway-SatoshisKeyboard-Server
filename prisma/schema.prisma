@@ -688,15 +688,15 @@ model Signal {
 
 model DeviceToken {
   id String @id @default(uuid())
-  userId String?
-  token String
+  userId String
+  token String @unique
   platform PushPlatform
-  locale String?
-  timezone String?
+  locale String
+  timezone String
   appVersion String?
   enabled Boolean @default(true)
   revokedAt DateTime?
-  lastSeenAt DateTime?
+  lastSeenAt DateTime? @default(now())
   createdAt DateTime @default(now()) 
   updatedAt DateTime @updatedAt 
 
@@ -713,10 +713,7 @@ model UserNotificationPreference {
   locale String?
   timezone String?
 
-  allowSystem Boolean @default(true)
-  allowMarket Boolean @default(true)
-  allowTrade Boolean @default(true)
-  allowMarketing Boolean @default(true)
+  allowedTopics NotificationTopic[] @default([SYSTEM, MARKETPLACE, TRADE, MARKETING, SOCIAL])
 
   quietStartMin Int?
   quietEndMin Int?
@@ -800,7 +797,6 @@ model NotificationCampaign {
 model CampaignRun {
   id             String    @id @default(uuid())
   campaignId     String
-  campaign       NotificationCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
 
   plannedAt      DateTime
   startedAt      DateTime?
@@ -815,6 +811,7 @@ model CampaignRun {
   audienceSnapshot Json?
 
   deliveries NotificationDelivery[]
+  campaign       NotificationCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
 
   @@index([campaignId])
   @@index([plannedAt])
@@ -836,7 +833,7 @@ model NotificationDelivery {
   title          String
   body           String
   dataJson       Json?
-  deeplink       String?
+  deepLink       String?
   imageUrl       String?
   sound          String?
 
@@ -1086,7 +1083,8 @@ enum DeliveryStatus {
 
 enum NotificationTopic {
   SYSTEM       
-  MARKET       
+  MARKETPLACE       
   TRADE        
-  MARKETING    
+  MARKETING
+  SOCIAL
 }

@@ -65,31 +65,39 @@ export const createOrder = async (data: unknown) => {
       }
       return { order };
     });
-    publisher.publish(
-      'orders:change',
-      JSON.stringify({
-        version: 'v1',
-        type: 'CREATED',
-        payload: order,
-        meta: {
-          ts: Date.now().toString(),
-          source: 'service',
-        },
-      }),
-    );
-    if (position) {
-      publisher.publish(
-        'positions:change',
+    publisher
+      .publish(
+        'orders:change',
         JSON.stringify({
           version: 'v1',
           type: 'CREATED',
-          payload: position,
+          payload: order,
           meta: {
             ts: Date.now().toString(),
             source: 'service',
           },
         }),
-      );
+      )
+      .catch(error => {
+        logger.error('CRITICAL: Failed to publish order created event', { error });
+      });
+    if (position) {
+      publisher
+        .publish(
+          'positions:change',
+          JSON.stringify({
+            version: 'v1',
+            type: 'CREATED',
+            payload: position,
+            meta: {
+              ts: Date.now().toString(),
+              source: 'service',
+            },
+          }),
+        )
+        .catch(error => {
+          logger.error('CRITICAL: Failed to publish position created event', { error });
+        });
     }
     logger.info('createOrder.success', { orderId: order.id });
     return order;
@@ -165,18 +173,22 @@ export const closeOrder = async (orderId: string, userId: string) => {
       });
       return order;
     });
-    await publisher.publish(
-      'orders:change',
-      JSON.stringify({
-        version: 'v1',
-        type: 'CANCELED',
-        payload: updated,
-        meta: {
-          ts: Date.now().toString(),
-          source: 'service',
-        },
-      }),
-    );
+    publisher
+      .publish(
+        'orders:change',
+        JSON.stringify({
+          version: 'v1',
+          type: 'CANCELED',
+          payload: updated,
+          meta: {
+            ts: Date.now().toString(),
+            source: 'service',
+          },
+        }),
+      )
+      .catch(error => {
+        logger.error('CRITICAL: Failed to publish order canceled event', { error });
+      });
     logger.info('closeOrder.success', { orderId });
     return { id: orderId, status: OrderStatus.CANCELED };
   } catch (error) {
@@ -213,18 +225,22 @@ export const editOrder = async (orderId: string, userId: string, data: unknown) 
       }
       return updated[0];
     });
-    publisher.publish(
-      'orders:change',
-      JSON.stringify({
-        version: 'v1',
-        type: 'UPDATED',
-        payload: order,
-        meta: {
-          ts: Date.now().toString(),
-          source: 'service',
-        },
-      }),
-    );
+    publisher
+      .publish(
+        'orders:change',
+        JSON.stringify({
+          version: 'v1',
+          type: 'UPDATED',
+          payload: order,
+          meta: {
+            ts: Date.now().toString(),
+            source: 'service',
+          },
+        }),
+      )
+      .catch(error => {
+        logger.error('CRITICAL: Failed to publish order updated event', { error });
+      });
     logger.info('editOrder.success', { orderId });
     return { orderId, takeProfitPrice: order.takeProfitPrice, stopLossPrice: order.stopLossPrice };
   } catch (error) {
