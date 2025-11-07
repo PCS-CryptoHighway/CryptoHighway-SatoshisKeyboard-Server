@@ -61,3 +61,14 @@ export const timezoneSchema = z
 export const localeSchema = z
   .string()
   .regex(/^[a-z]{2,3}(-[A-Z]{2})?$/, 'Invalid locale format (use BCP-47, e.g. tr-TR, en-US)');
+
+export const isValidTimeZone = (tz: string | undefined): boolean => {
+  if (!tz) return true; // Alan opsiyonel olduğu için 'undefined' geçerlidir.
+  try {
+    // Intl API'ını kullanarak TZ'nin geçerli olup olmadığını kontrol et
+    Intl.DateTimeFormat(undefined, { timeZone: tz });
+    return true;
+  } catch (e) {
+    return false;
+  }
+};

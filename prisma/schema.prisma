@@ -760,16 +760,16 @@ model TemplateVariant {
 model NotificationCampaign {
   id String @id @default(uuid())
   name String
-  type CampaignType
-  status CampaignStatus
+  type CampaignType @default(ONE_OFF)
+  status CampaignStatus @default(SCHEDULED)
 
-  scheduledAt DateTime?
+  scheduledAt DateTime? 
   cron String?
   tz String?
 
   audienceFilter Json?
-  includeTopics NotificationTopic[]
-  excludeTopics NotificationTopic[]
+  includeTopics NotificationTopic[] @default([MARKETING])
+  excludeTopics NotificationTopic[] @default([])
 
   templateId String?
   titleOverride String?
