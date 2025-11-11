@@ -36,6 +36,7 @@ const leaderboard_score_route_1 = __importDefault(require("./features/leaderboar
 const signal_route_1 = __importDefault(require("./features/signal/signal.route"));
 const store_product_route_1 = __importDefault(require("./features/store-product/store-product.route"));
 const purchase_route_1 = __importDefault(require("./features/purchase/purchase.route"));
+const notification_route_1 = __importDefault(require("./features/notification/notification.route"));
 const app = (0, express_1.default)();
 (0, eventBus_1.initEventConsumers)();
 app.use(logger_1.default);
@@ -81,6 +82,7 @@ app.use('/leaderboards', leaderboard_score_route_1.default);
 app.use('/signals', signal_route_1.default);
 app.use('/store-products', store_product_route_1.default);
 app.use('/purchases', purchase_route_1.default);
+app.use('/notifications', notification_route_1.default);
 app.use(error_1.default);
 exports.default = app;
 //# sourceMappingURL=app.js.map

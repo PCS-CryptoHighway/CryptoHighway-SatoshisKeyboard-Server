@@ -67,7 +67,8 @@ const createOrder = async (data) => {
             }
             return { order };
         });
-        redis_1.publisher.publish('orders:change', JSON.stringify({
+        redis_1.publisher
+            .publish('orders:change', JSON.stringify({
             version: 'v1',
             type: 'CREATED',
             payload: order,
@@ -75,9 +76,13 @@ const createOrder = async (data) => {
                 ts: Date.now().toString(),
                 source: 'service',
             },
-        }));
+        }))
+            .catch(error => {
+            logger_1.default.error('CRITICAL: Failed to publish order created event', { error });
+        });
         if (position) {
-            redis_1.publisher.publish('positions:change', JSON.stringify({
+            redis_1.publisher
+                .publish('positions:change', JSON.stringify({
                 version: 'v1',
                 type: 'CREATED',
                 payload: position,
@@ -85,7 +90,10 @@ const createOrder = async (data) => {
                     ts: Date.now().toString(),
                     source: 'service',
                 },
-            }));
+            }))
+                .catch(error => {
+                logger_1.default.error('CRITICAL: Failed to publish position created event', { error });
+            });
         }
         logger_1.default.info('createOrder.success', { orderId: order.id });
         return order;
@@ -160,7 +168,8 @@ const closeOrder = async (orderId, userId) => {
             });
             return order;
         });
-        await redis_1.publisher.publish('orders:change', JSON.stringify({
+        redis_1.publisher
+            .publish('orders:change', JSON.stringify({
             version: 'v1',
             type: 'CANCELED',
             payload: updated,
@@ -168,7 +177,10 @@ const closeOrder = async (orderId, userId) => {
                 ts: Date.now().toString(),
                 source: 'service',
             },
-        }));
+        }))
+            .catch(error => {
+            logger_1.default.error('CRITICAL: Failed to publish order canceled event', { error });
+        });
         logger_1.default.info('closeOrder.success', { orderId });
         return { id: orderId, status: client_1.OrderStatus.CANCELED };
     }
@@ -202,7 +214,8 @@ const editOrder = async (orderId, userId, data) => {
             }
             return updated[0];
         });
-        redis_1.publisher.publish('orders:change', JSON.stringify({
+        redis_1.publisher
+            .publish('orders:change', JSON.stringify({
             version: 'v1',
             type: 'UPDATED',
             payload: order,
@@ -210,7 +223,10 @@ const editOrder = async (orderId, userId, data) => {
                 ts: Date.now().toString(),
                 source: 'service',
             },
-        }));
+        }))
+            .catch(error => {
+            logger_1.default.error('CRITICAL: Failed to publish order updated event', { error });
+        });
         logger_1.default.info('editOrder.success', { orderId });
         return { orderId, takeProfitPrice: order.takeProfitPrice, stopLossPrice: order.stopLossPrice };
     }

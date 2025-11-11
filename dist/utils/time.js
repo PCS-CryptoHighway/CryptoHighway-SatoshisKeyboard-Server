@@ -1,11 +1,15 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.tomorrowUtc00 = exports.todayUtc00 = exports.toUtcMidnight = void 0;
+exports.isValidTimeZone = exports.localeSchema = exports.timezoneSchema = exports.tomorrowUtc00 = exports.todayUtc00 = exports.toUtcMidnight = void 0;
 exports.nowPlusMinutes = nowPlusMinutes;
 exports.getStartsOfDay = getStartsOfDay;
 exports.getStartsOfWeek = getStartsOfWeek;
 exports.getStartsOfMonth = getStartsOfMonth;
 exports.getStartsOfAllTime = getStartsOfAllTime;
+const zod_1 = __importDefault(require("zod"));
 function nowPlusMinutes(m) {
     const d = new Date();
     d.setMinutes(d.getMinutes() + m);
@@ -51,4 +55,23 @@ exports.todayUtc00 = todayUtc00;
 // Yarın UTC 00:00
 const tomorrowUtc00 = () => new Date((0, exports.todayUtc00)().getTime() + DAY_MS);
 exports.tomorrowUtc00 = tomorrowUtc00;
+exports.timezoneSchema = zod_1.default
+    .string()
+    .regex(/^[A-Za-z_]+\/[A-Za-z_]+(?:\/[A-Za-z_]+)?$/, 'Invalid timezone format (use IANA TZ, e.g. Europe/Istanbul)');
+exports.localeSchema = zod_1.default
+    .string()
+    .regex(/^[a-z]{2,3}(-[A-Z]{2})?$/, 'Invalid locale format (use BCP-47, e.g. tr-TR, en-US)');
+const isValidTimeZone = (tz) => {
+    if (!tz)
+        return true; // Alan opsiyonel olduğu için 'undefined' geçerlidir.
+    try {
+        // Intl API'ını kullanarak TZ'nin geçerli olup olmadığını kontrol et
+        Intl.DateTimeFormat(undefined, { timeZone: tz });
+        return true;
+    }
+    catch (e) {
+        return false;
+    }
+};
+exports.isValidTimeZone = isValidTimeZone;
 //# sourceMappingURL=time.js.map

@@ -56,7 +56,8 @@ exports.createPosition = createPosition;
 const createPositionWithEvent = async (data) => {
     try {
         const position = await db_1.default.$transaction(tx => (0, exports.createPosition)(data, tx));
-        redis_1.publisher.publish('positions:change', JSON.stringify({
+        redis_1.publisher
+            .publish('positions:change', JSON.stringify({
             version: 'v1',
             type: 'CREATED',
             payload: position,
@@ -64,7 +65,10 @@ const createPositionWithEvent = async (data) => {
                 ts: new Date().toISOString(),
                 source: 'service',
             },
-        }));
+        }))
+            .catch(error => {
+            logger_1.default.error('CRITICAL: Failed to publish position created event', { error });
+        });
         return position;
     }
     catch (error) {
@@ -122,7 +126,8 @@ const closePosition = async (data) => {
         });
         if (position) {
             logger_1.default.info('closePosition.success', { positionId: position.id });
-            redis_1.publisher.publish('positions:change', JSON.stringify({
+            redis_1.publisher
+                .publish('positions:change', JSON.stringify({
                 version: 'v1',
                 type: 'CLOSED',
                 payload: position,
@@ -130,7 +135,10 @@ const closePosition = async (data) => {
                     ts: new Date().toISOString(),
                     source: 'service',
                 },
-            }));
+            }))
+                .catch(error => {
+                logger_1.default.error('CRITICAL: Failed to publish position closed event', { error });
+            });
         }
         return position;
     }
@@ -164,7 +172,8 @@ const addOrder = async (positionId, userId, data) => {
             }
             return updated[0];
         });
-        redis_1.publisher.publish('positions:change', JSON.stringify({
+        redis_1.publisher
+            .publish('positions:change', JSON.stringify({
             version: 'v1',
             type: 'UPDATED',
             payload: position,
@@ -172,7 +181,10 @@ const addOrder = async (positionId, userId, data) => {
                 ts: new Date().toISOString(),
                 source: 'service',
             },
-        }));
+        }))
+            .catch(error => {
+            logger_1.default.error('CRITICAL: Failed to publish position updated event', { error });
+        });
         logger_1.default.info('addOrder.success', { positionId: position.id });
         return {
             positionId: position.id,

@@ -20,6 +20,7 @@ const store_item_event_1 = require("./store.item.event");
 const user_item_service_1 = require("../../user/item/user.item.service");
 const user_item_service_2 = require("../../user/item/user.item.service");
 const cursor_helper_1 = require("../../../utils/cursor-helper");
+const notification_queue_1 = require("../../notification/notification.queue");
 const createStoreItem = async (command) => {
     try {
         const data = store_item_schema_1.createStoreItemCommandSchema.parse(command);
@@ -152,19 +153,24 @@ const purchaseStoreItem = async (storeItemId, buyerId) => {
             });
             if (!item)
                 throw new error_1.HttpError(404, 'Item not found');
-            // 2) update et
             const data = await tx.storeItem.updateManyAndReturn({
                 where: { id: storeItemId, status: client_1.StoreItemStatus.ACTIVE },
                 data: {
                     status: client_1.StoreItemStatus.SOLD,
                     soldAt: new Date(),
-                    soldPrice: item.price, // ✅ burası artık dolu
+                    soldPrice: item.price,
                 },
                 select: {
                     id: true,
                     sellerId: true,
                     userItemId: true,
                     itemId: true,
+                    item: {
+                        select: {
+                            name: true,
+                            imageUrl: true,
+                        },
+                    },
                     quantity: true,
                     price: true,
                     currency: true,
@@ -192,6 +198,17 @@ const purchaseStoreItem = async (storeItemId, buyerId) => {
         });
         logger_1.default.info('storeItem.purchase.success', { storeItemId, buyerId });
         (0, store_item_event_1.emitPurchaseCompleted)({ storeItemId, buyerId, sellerId: result.sellerId });
+        void (0, notification_queue_1.sendNotificationEvent)({
+            userId: result.sellerId,
+            topic: client_1.NotificationTopic.MARKETPLACE,
+            templateKey: 'store_item_purchased',
+            data: {
+                price: result.price.toString(),
+                name: result.item.name,
+                quantity: result.quantity.toString(),
+                imageUrl: result.item.imageUrl,
+            },
+        });
         return;
     }
     catch (error) {

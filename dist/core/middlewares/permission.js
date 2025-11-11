@@ -2,7 +2,6 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.requirePermission = requirePermission;
 const permission_service_1 = require("../services/permission.service");
-const error_1 = require("../types/error");
 /**
  * Router'larda kullanmak için permission middleware.
  *
@@ -11,11 +10,13 @@ const error_1 = require("../types/error");
  */
 function requirePermission(permission, allowRoles = []) {
     return (req, res, next) => {
-        if (!(0, permission_service_1.checkPermission)(permission)) {
-            const error = new error_1.HttpError(403, 'Forbidden');
-            return next(error);
+        try {
+            (0, permission_service_1.ensurePermission)(permission, { allowRoles });
+            next();
         }
-        next();
+        catch (error) {
+            next(error);
+        }
     };
 }
 //# sourceMappingURL=permission.js.map
