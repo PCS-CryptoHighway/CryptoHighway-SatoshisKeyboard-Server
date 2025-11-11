@@ -46,6 +46,38 @@ export const getUserNotificationPreference = async (userId: string) => {
   }
 };
 
+export const checkUserNotificationPreference = async (
+  userId: string,
+  preference: NotificationTopic,
+) => {
+  try {
+    const result = await prisma.userNotificationPreference.findUnique({
+      where: { userId },
+    });
+    if (!result) {
+      await createOrUpdateUserNotificationPreference({
+        userId: userId,
+        pushEnabled: true,
+        locale: 'tr-TR',
+        timezone: 'Europe/Istanbul',
+        allowedTopics: [
+          NotificationTopic.SYSTEM,
+          NotificationTopic.MARKETPLACE,
+          NotificationTopic.TRADE,
+          NotificationTopic.MARKETING,
+          NotificationTopic.SOCIAL,
+        ],
+      });
+      return true;
+    }
+    const isAllowed = result.allowedTopics.includes(preference);
+    return isAllowed;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'UserNotificationPreference');
+  }
+};
+
 type GetEligibleUserIdsForCampaignPayload = {
   includeTopics: NotificationTopic[];
   excludeTopics: NotificationTopic[];

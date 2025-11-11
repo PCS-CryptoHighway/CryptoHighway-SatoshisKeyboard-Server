@@ -138,6 +138,29 @@ export const getNotificationTemplateById = async (id: string) => {
   }
 };
 
+export const getNotificationTemplateByKey = async (key: string) => {
+  try {
+    logger.debug('notification.template.get.start', { key });
+    const result = await prisma.notificationTemplate.findUnique({
+      where: { key },
+      include: {
+        variants: true,
+      },
+    });
+    if (!result)
+      throw new HttpError(
+        404,
+        `Notification template with key: ${key} not found`,
+        undefined,
+        ErrorCode.ENTITY_NOT_FOUND,
+      );
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'NotificationTemplate');
+  }
+};
+
 type RenderedContent = {
   title: string;
   body: string;

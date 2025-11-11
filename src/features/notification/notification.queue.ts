@@ -1,0 +1,33 @@
+import { Queue } from 'bullmq';
+import { NotificationTopic } from '@prisma/client';
+import { bullmqConnection } from '../../core/config/bullmq';
+
+export const NOTIFICATION_QUEUE_NAME = 'notification-event-queue';
+
+export type NotificationEventPayload = {
+  userId: string;
+  topic: NotificationTopic;
+  templateKey: string;
+  data?: Record<string, string>;
+  titleOverride?: string;
+  bodyOverride?: string;
+  deepLinkOverride?: string;
+  imageUrlOverride?: string;
+};
+
+export const notificationQueue = new Queue<NotificationEventPayload>(NOTIFICATION_QUEUE_NAME, {
+  connection: bullmqConnection,
+  defaultJobOptions: {
+    attempts: 5,
+    backoff: {
+      type: 'exponential',
+      delay: 1000,
+    },
+    removeOnComplete: true,
+    removeOnFail: 1000,
+  },
+});
+
+export const sendNotificationEvent = async (payload: NotificationEventPayload) => {
+  return notificationQueue.add('send-notification', payload);
+};

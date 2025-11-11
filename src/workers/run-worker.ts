@@ -13,6 +13,9 @@ import {
   executeNotificationCampaign,
   getDueCampaignsIds,
 } from '../features/notification/campaign/campaign.service';
+import { PushWorker } from './push.worker';
+import { processPushBatch } from '../features/notification/push/push.service';
+import { NotificationEventWorker } from './notification-event.worker';
 
 (async () => {
   logger.info('[WorkerRunner] bootstrap');
@@ -33,10 +36,17 @@ import {
     executeCampaign: executeNotificationCampaign,
     getDueCampaignsIds,
   });
+  const pushWorker = new PushWorker({
+    logger,
+    processPushBatch,
+  });
+  const notificationEventWorker = new NotificationEventWorker();
 
   await positionWorker.start();
   await orderWorker.start();
   await leaderboardWorker.start();
   await campaignWorker.start();
+  await pushWorker.start();
+  await notificationEventWorker.start();
   initializeJobs();
 })();

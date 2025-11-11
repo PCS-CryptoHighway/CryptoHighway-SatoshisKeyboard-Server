@@ -14,6 +14,8 @@ import { buildWhere } from '../../../utils/filter-parser';
 import {
   NOTIFICATION_CAMPAIGN_SORT_CFG,
   NOTIFICATION_CAMPAIGN_CURSOR_DEFAULTS,
+  NOTIFICATION_CAMPAIGN_RUN_SORT_CFG,
+  NOTIFICATION_CAMPAIGN_RUN_CURSOR_DEFAULTS,
 } from './campaign.config';
 import {
   CampaignRun,
@@ -245,5 +247,37 @@ const failNotificationCampaignRun = async (run: CampaignRun, error: Error) => {
       originalError: error.message,
       dbError,
     });
+  }
+};
+
+export const getNotificationCampaignRuns = async (req: ListItemRequest) => {
+  try {
+    const { search, query, cursor, limit, sort } = req.query;
+    const baseWhere = buildWhere({
+      search,
+      query,
+      searchFields: ['name'],
+    });
+    const orderByRaw = buildOrderBy(
+      sort,
+      NOTIFICATION_CAMPAIGN_RUN_SORT_CFG,
+      NOTIFICATION_CAMPAIGN_RUN_CURSOR_DEFAULTS,
+    );
+    const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+    const result = await listWithCursorKeyset({
+      prismaFindMany: prisma.campaignRun.findMany,
+      sortCfg: NOTIFICATION_CAMPAIGN_RUN_SORT_CFG,
+      cursorDefaults: NOTIFICATION_CAMPAIGN_RUN_CURSOR_DEFAULTS,
+      where: {
+        ...baseWhere,
+      },
+      orderByRaw,
+      cursor: cursor ? String(cursor) : undefined,
+      limit: take,
+    });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'NotificationCampaign');
   }
 };

@@ -14,7 +14,6 @@ export const LEADERBOARD_SCORE_SORT_CFG: SortFieldConfig[] = [
     defaultDir: 'desc',
   },
 ];
-
 export const LEADERBOARD_SCORE_CURSOR_DEFAULTS: OrderSpec[] = [
   { key: 'score', dir: 'desc' },
   { key: 'updatedAt', dir: 'desc' },

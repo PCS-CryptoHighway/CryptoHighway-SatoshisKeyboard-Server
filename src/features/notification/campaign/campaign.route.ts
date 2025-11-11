@@ -4,6 +4,7 @@ import {
   executeNotificationCampaignHandler,
   getNotificationCampaignByIdHandler,
   getNotificationCampaignsHandler,
+  getNotificationCampaignRunsHandler,
   updateNotificationCampaignHandler,
 } from './campaign.controller';
 import { requirePermission } from '../../../core/middlewares/permission';
@@ -20,6 +21,11 @@ router.post(
   validator(createNotificationCampaignRequestSchema),
   requirePermission('notification/campaign/CREATE', ['ADMIN']),
   createNotificationCampaignHandler,
+);
+router.get(
+  '/runs',
+  requirePermission('notification/campaign/READ', ['ADMIN']),
+  getNotificationCampaignRunsHandler,
 );
 router.get(
   '/:id',
@@ -42,4 +48,5 @@ router.post(
   requirePermission('notification/campaign/EXECUTE', ['ADMIN']),
   executeNotificationCampaignHandler,
 );
+
 export default router;

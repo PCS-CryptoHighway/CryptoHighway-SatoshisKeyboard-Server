@@ -4,6 +4,7 @@ import {
   executeNotificationCampaign,
   getNotificationCampaignById,
   getNotificationCampaigns,
+  getNotificationCampaignRuns,
   updateNotificationCampaign,
 } from './campaign.service';
 import { AuthRequest } from '../../../core/types/request';
@@ -77,6 +78,20 @@ export const executeNotificationCampaignHandler = async (
     res.status(202).json({
       message: 'Notification campaign execution started with id: ' + req.params.id,
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getNotificationCampaignRunsHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const query = listItemRequestSchema.parse({ query: req.query });
+    const result = await getNotificationCampaignRuns(query);
+    res.status(200).json({ data: result });
   } catch (error) {
     next(error);
   }

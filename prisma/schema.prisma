@@ -790,8 +790,7 @@ model NotificationCampaign {
   runs           CampaignRun[]
   deliveries     NotificationDelivery[]
 
-  @@index([status])
-  @@index([scheduledAt])
+  @@index([status, scheduledAt])
 }
 
 model CampaignRun {
@@ -860,8 +859,7 @@ model NotificationDelivery {
 
   @@index([userId])
   @@index([deviceTokenId])
-  @@index([status])
-  @@index([queuedAt])
+  @@index([status, queuedAt])
   @@index([sentAt])
   @@unique([dedupeKey], map: "notification_dedupe_unique")
 }
