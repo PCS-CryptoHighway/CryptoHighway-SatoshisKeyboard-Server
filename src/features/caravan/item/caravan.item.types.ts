@@ -3,7 +3,7 @@ export interface CaravanItemModel {
   itemId: string;
   name: string;
   imageUrl: string;
-  defaultPrice: number;
+  defaultPrice: string;
   defaultPriceCurrency: string;
   googleProductId: string;
   appleProductId: string;

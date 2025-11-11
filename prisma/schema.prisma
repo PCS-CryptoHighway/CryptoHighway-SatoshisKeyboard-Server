@@ -60,6 +60,9 @@ model User {
   purchases              Purchase[]
   friends                Friend[]              @relation("FriendOwner")
   friendOf               Friend[]              @relation("FriendFriend")
+  deviceTokens           DeviceToken[]
+  notificationPreferences UserNotificationPreference?
+  notifications          NotificationDelivery[]
 }
 
 model Wallet {
@@ -683,6 +686,184 @@ model Signal {
   updatedAt DateTime @updatedAt
 }
 
+model DeviceToken {
+  id String @id @default(uuid())
+  userId String
+  token String @unique
+  platform PushPlatform
+  locale String
+  timezone String
+  appVersion String?
+  enabled Boolean @default(true)
+  revokedAt DateTime?
+  lastSeenAt DateTime? @default(now())
+  createdAt DateTime @default(now()) 
+  updatedAt DateTime @updatedAt 
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries NotificationDelivery[]
+  @@index([userId])
+  @@index([platform])
+}
+
+model UserNotificationPreference {
+  userId String @id
+
+  pushEnabled Boolean @default(true)
+  locale String?
+  timezone String?
+
+  allowedTopics NotificationTopic[] @default([SYSTEM, MARKETPLACE, TRADE, MARKETING, SOCIAL])
+
+  quietStartMin Int?
+  quietEndMin Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model NotificationTemplate {
+  id String @id @default(uuid())
+  key String @unique
+  title String
+  body String
+  data Json?
+  deepLink String?
+  imageUrl String?
+  sound String?
+
+  createdById String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  variants TemplateVariant[]
+}
+
+model TemplateVariant {
+  id String @id @default(uuid())
+  templateId String
+  locale String
+  title String
+  body String
+  data Json?
+  deepLink String?
+  imageUrl String?
+  sound String?
+
+  template NotificationTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@unique([templateId, locale])
+}
+
+model NotificationCampaign {
+  id String @id @default(uuid())
+  name String
+  type CampaignType @default(ONE_OFF)
+  status CampaignStatus @default(SCHEDULED)
+
+  scheduledAt DateTime? 
+  cron String?
+  tz String?
+
+  audienceFilter Json?
+  includeTopics NotificationTopic[] @default([MARKETING])
+  excludeTopics NotificationTopic[] @default([])
+
+  templateId String?
+  titleOverride String?
+  bodyOverride String?
+  data Json?
+  deepLink String?
+  imageUrl String?
+  sound String?
+
+  createdById    String?
+  createdAt      DateTime @default(now()) 
+  updatedAt      DateTime @updatedAt 
+  startedAt      DateTime?
+  completedAt    DateTime?
+  cancelledAt    DateTime?
+  lastError      String?
+
+  runs           CampaignRun[]
+  deliveries     NotificationDelivery[]
+
+  @@index([status, scheduledAt])
+}
+
+model CampaignRun {
+  id             String    @id @default(uuid())
+  campaignId     String
+
+  plannedAt      DateTime
+  startedAt      DateTime?
+  completedAt    DateTime?
+  status         CampaignStatus @default(SCHEDULED)
+  targetCount    Int?
+  sentCount      Int?
+  successCount   Int?
+  failCount      Int?
+  lastError      String?
+
+  audienceSnapshot Json?
+
+  deliveries NotificationDelivery[]
+  campaign       NotificationCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId])
+  @@index([plannedAt])
+}
+
+model NotificationDelivery {
+  id             String         @id @default(uuid())
+
+  campaignId     String?
+  campaignRunId  String?
+
+  userId         String?
+  deviceTokenId  String?
+
+  topic          NotificationTopic?
+  locale         String?
+  timezone       String?
+
+  title          String
+  body           String
+  dataJson       Json?
+  deepLink       String?
+  imageUrl       String?
+  sound          String?
+
+  status         DeliveryStatus @default(QUEUED)
+  providerMsgId  String?
+  errorCode      String?
+  errorMessage   String?
+  queuedAt       DateTime  @default(now())
+  sendingAt      DateTime?
+  sentAt         DateTime?
+  deliveredAt    DateTime?
+  openedAt       DateTime?
+
+  dedupeKey      String?
+  ttlSeconds     Int?
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  campaign       NotificationCampaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  user           User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  deviceToken    DeviceToken?   @relation(fields: [deviceTokenId], references: [id], onDelete: SetNull)
+  run            CampaignRun?   @relation(fields: [campaignRunId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([deviceTokenId])
+  @@index([status, queuedAt])
+  @@index([sentAt])
+  @@unique([dedupeKey], map: "notification_dedupe_unique")
+}
+
 enum LeaderboardPeriod {
   DAILY
   WEEKLY
@@ -862,4 +1043,46 @@ enum CaravanItemStatus {
   SCHEDULED
   CANCELED
   ENDED
+}
+
+enum PushPlatform {
+  ANDROID
+  IOS
+  WEB
+}
+
+enum CampaignType {
+  ONE_OFF       
+  SCHEDULED     
+  RECURRING     
+}
+
+enum CampaignStatus {
+  DRAFT
+  SCHEDULED
+  RUNNING
+  PAUSED
+  COMPLETED
+  CANCELLED
+  FAILED
+}
+
+enum DeliveryStatus {
+  QUEUED
+  SENDING
+  SENT
+  DELIVERED
+  OPENED
+  FAILED
+  SUPPRESSED     
+  UNREGISTERED   
+  UNAUTHORIZED   
+}
+
+enum NotificationTopic {
+  SYSTEM       
+  MARKETPLACE       
+  TRADE        
+  MARKETING
+  SOCIAL
 }

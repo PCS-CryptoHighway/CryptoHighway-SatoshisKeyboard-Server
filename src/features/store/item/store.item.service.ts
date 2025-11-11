@@ -1,4 +1,10 @@
-import { GameCurrency, Prisma, StoreItemBidStatus, StoreItemStatus } from '@prisma/client';
+import {
+  GameCurrency,
+  NotificationTopic,
+  Prisma,
+  StoreItemBidStatus,
+  StoreItemStatus,
+} from '@prisma/client';
 import prisma from '../../../core/config/db';
 import logger from '../../../core/config/logger';
 import { ensurePermission } from '../../../core/services/permission.service';
@@ -22,6 +28,7 @@ import {
 } from '../../user/item/user.item.service';
 import { getUserItemById } from '../../user/item/user.item.service';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
+import { sendNotificationEvent } from '../../notification/notification.queue';
 
 export const createStoreItem = async (command: unknown) => {
   try {
@@ -156,19 +163,24 @@ export const purchaseStoreItem = async (storeItemId: string, buyerId: string) =>
       });
       if (!item) throw new HttpError(404, 'Item not found');
 
-      // 2) update et
       const data = await tx.storeItem.updateManyAndReturn({
         where: { id: storeItemId, status: StoreItemStatus.ACTIVE },
         data: {
           status: StoreItemStatus.SOLD,
           soldAt: new Date(),
-          soldPrice: item.price, // ✅ burası artık dolu
+          soldPrice: item.price,
         },
         select: {
           id: true,
           sellerId: true,
           userItemId: true,
           itemId: true,
+          item: {
+            select: {
+              name: true,
+              imageUrl: true,
+            },
+          },
           quantity: true,
           price: true,
           currency: true,
@@ -195,6 +207,17 @@ export const purchaseStoreItem = async (storeItemId: string, buyerId: string) =>
     });
     logger.info('storeItem.purchase.success', { storeItemId, buyerId });
     emitPurchaseCompleted({ storeItemId, buyerId, sellerId: result.sellerId });
+    void sendNotificationEvent({
+      userId: result.sellerId,
+      topic: NotificationTopic.MARKETPLACE,
+      templateKey: 'store_item_purchased',
+      data: {
+        price: result.price.toString(),
+        name: result.item.name,
+        quantity: result.quantity.toString(),
+        imageUrl: result.item.imageUrl,
+      },
+    });
     return;
   } catch (error) {
     if (error instanceof HttpError) throw error;

@@ -54,18 +54,22 @@ export const createPosition = async (data: unknown, tx: TxOnly) => {
 export const createPositionWithEvent = async (data: unknown) => {
   try {
     const position = await prisma.$transaction(tx => createPosition(data, tx));
-    publisher.publish(
-      'positions:change',
-      JSON.stringify({
-        version: 'v1',
-        type: 'CREATED',
-        payload: position,
-        meta: {
-          ts: new Date().toISOString(),
-          source: 'service',
-        },
-      }),
-    );
+    publisher
+      .publish(
+        'positions:change',
+        JSON.stringify({
+          version: 'v1',
+          type: 'CREATED',
+          payload: position,
+          meta: {
+            ts: new Date().toISOString(),
+            source: 'service',
+          },
+        }),
+      )
+      .catch(error => {
+        logger.error('CRITICAL: Failed to publish position created event', { error });
+      });
     return position;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -131,18 +135,22 @@ export const closePosition = async (data: unknown) => {
     });
     if (position) {
       logger.info('closePosition.success', { positionId: position.id });
-      publisher.publish(
-        'positions:change',
-        JSON.stringify({
-          version: 'v1',
-          type: 'CLOSED',
-          payload: position,
-          meta: {
-            ts: new Date().toISOString(),
-            source: 'service',
-          },
-        }),
-      );
+      publisher
+        .publish(
+          'positions:change',
+          JSON.stringify({
+            version: 'v1',
+            type: 'CLOSED',
+            payload: position,
+            meta: {
+              ts: new Date().toISOString(),
+              source: 'service',
+            },
+          }),
+        )
+        .catch(error => {
+          logger.error('CRITICAL: Failed to publish position closed event', { error });
+        });
     }
     return position;
   } catch (error) {
@@ -179,18 +187,22 @@ export const addOrder = async (positionId: string, userId: string, data: unknown
       }
       return updated[0];
     });
-    publisher.publish(
-      'positions:change',
-      JSON.stringify({
-        version: 'v1',
-        type: 'UPDATED',
-        payload: position,
-        meta: {
-          ts: new Date().toISOString(),
-          source: 'service',
-        },
-      }),
-    );
+    publisher
+      .publish(
+        'positions:change',
+        JSON.stringify({
+          version: 'v1',
+          type: 'UPDATED',
+          payload: position,
+          meta: {
+            ts: new Date().toISOString(),
+            source: 'service',
+          },
+        }),
+      )
+      .catch(error => {
+        logger.error('CRITICAL: Failed to publish position updated event', { error });
+      });
     logger.info('addOrder.success', { positionId: position.id });
     return {
       positionId: position.id,

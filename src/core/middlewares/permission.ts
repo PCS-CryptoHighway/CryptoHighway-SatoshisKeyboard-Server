@@ -1,7 +1,6 @@
 import { NextFunction, Response } from 'express';
 import { AuthRequest } from '../types/request';
-import { checkPermission } from '../services/permission.service';
-import { HttpError } from '../types/error';
+import { ensurePermission } from '../services/permission.service';
 
 /**
  * Router'larda kullanmak için permission middleware.
@@ -11,10 +10,11 @@ import { HttpError } from '../types/error';
  */
 export function requirePermission(permission: string, allowRoles: string[] = []) {
   return (req: AuthRequest, res: Response, next: NextFunction) => {
-    if (!checkPermission(permission)) {
-      const error = new HttpError(403, 'Forbidden');
-      return next(error);
+    try {
+      ensurePermission(permission, { allowRoles });
+      next();
+    } catch (error) {
+      next(error);
     }
-    next();
   };
 }

@@ -1,0 +1,118 @@
+import { HttpError } from '../../../core/types/error';
+import { prismaProblems } from '../../../utils/problems';
+import { validate } from '../../../utils/validate';
+import prisma from '../../../core/config/db';
+import {
+  createManyNotificationDeliveriesCommandSchema,
+  createNotificationDeliveryCommandSchema,
+} from './delivery.schema';
+import logger from '../../../core/config/logger';
+import { ListItemRequest } from '../../../core/types/schema';
+import { buildWhere } from '../../../utils/filter-parser';
+import { buildOrderBy } from '../../../utils/order-by';
+import {
+  NOTIFICATION_DELIVERY_SORT_CFG,
+  NOTIFICATION_DELIVERY_CURSOR_DEFAULTS,
+} from './delivery.config';
+import { listWithCursorKeyset } from '../../../utils/cursor-helper';
+import { hasRole } from '../../../core/services/permission.service';
+import { getSecureContext } from '../../../core/config/context';
+import { DeliveryStatus, NotificationDelivery, Prisma } from '@prisma/client';
+import { NotificationList, NotificationListUser } from './delivery.types';
+
+export const createNotificationDelivery = async (data: unknown) => {
+  try {
+    logger.debug('notification.delivery.create.start', { data });
+    const parsed = validate(createNotificationDeliveryCommandSchema, data);
+    const result = await prisma.notificationDelivery.create({
+      data: parsed,
+    });
+    logger.info('notification.delivery.create.success', { deliveryId: result.id });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'NotificationDelivery');
+  }
+};
+
+export const createManyDeliveries = async (data: unknown) => {
+  try {
+    logger.debug('notification.delivery.create.start', { data });
+    const parsed = validate(createManyNotificationDeliveriesCommandSchema, data);
+    const result = await prisma.notificationDelivery.createMany({
+      data: parsed,
+    });
+    logger.info('notification.delivery.create.success', { count: result.count });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'NotificationDelivery');
+  }
+};
+
+export const getNotificationsDeliveryList = async (req: ListItemRequest) => {
+  try {
+    const { query, cursor, limit, sort } = req.query;
+
+    const isAdmin = hasRole('ADMIN');
+
+    const userId = getSecureContext()?.userId;
+
+    const baseWhere: Prisma.NotificationDeliveryWhereInput = isAdmin
+      ? buildWhere({ query, searchFields: ['title', 'body', 'userId'] })
+      : {
+          userId: userId,
+          status: DeliveryStatus.SENT,
+        };
+
+    const orderByRaw = buildOrderBy(
+      sort,
+      NOTIFICATION_DELIVERY_SORT_CFG,
+      NOTIFICATION_DELIVERY_CURSOR_DEFAULTS,
+    );
+    const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+
+    const select = isAdmin
+      ? undefined
+      : {
+          id: true,
+          title: true,
+          body: true,
+          deepLink: true,
+          imageUrl: true,
+          sentAt: true,
+          openedAt: true,
+        };
+
+    const mapRow = isAdmin
+      ? (row: NotificationDelivery) => row
+      : (row: Partial<NotificationDelivery>): NotificationListUser => ({
+          id: row.id!,
+          title: row.title!,
+          body: row.body!,
+          deepLink: row.deepLink,
+          imageUrl: row.imageUrl,
+          sentAt: row.sentAt,
+          openedAt: row.openedAt,
+        });
+    const result = await listWithCursorKeyset<
+      Prisma.NotificationDeliveryWhereInput,
+      any,
+      NotificationList
+    >({
+      prismaFindMany: prisma.notificationDelivery.findMany,
+      sortCfg: NOTIFICATION_DELIVERY_SORT_CFG,
+      cursorDefaults: NOTIFICATION_DELIVERY_CURSOR_DEFAULTS,
+      where: baseWhere,
+      orderByRaw,
+      cursor: cursor ? String(cursor) : undefined,
+      limit: take,
+      select,
+      mapRow: mapRow,
+    });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'NotificationDelivery');
+  }
+};

@@ -8,6 +8,14 @@ import { createPositionWithEvent } from '../features/leverage/position/position.
 import { LeaderboardWorker } from './leaderboard.worker';
 import { applyLeaderboardScore } from '../features/leaderboard/score/leaderboard.score.service';
 import { initializeJobs } from '../jobs/scheduler';
+import { CampaignWorker } from './campaign.worker';
+import {
+  executeNotificationCampaign,
+  getDueCampaignsIds,
+} from '../features/notification/campaign/campaign.service';
+import { PushWorker } from './push.worker';
+import { processPushBatch } from '../features/notification/push/push.service';
+import { NotificationEventWorker } from './notification-event.worker';
 
 (async () => {
   logger.info('[WorkerRunner] bootstrap');
@@ -22,10 +30,23 @@ import { initializeJobs } from '../jobs/scheduler';
     createPositionWithEvent,
   });
   const leaderboardWorker = new LeaderboardWorker({ logger, subscriber, applyLeaderboardScore });
+  const campaignWorker = new CampaignWorker({
+    prisma,
+    logger,
+    executeCampaign: executeNotificationCampaign,
+    getDueCampaignsIds,
+  });
+  const pushWorker = new PushWorker({
+    logger,
+    processPushBatch,
+  });
+  const notificationEventWorker = new NotificationEventWorker();
 
   await positionWorker.start();
   await orderWorker.start();
   await leaderboardWorker.start();
-
+  await campaignWorker.start();
+  await pushWorker.start();
+  await notificationEventWorker.start();
   initializeJobs();
 })();

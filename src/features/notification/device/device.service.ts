@@ -1,0 +1,82 @@
+import prisma from '../../../core/config/db';
+import logger from '../../../core/config/logger';
+import { ErrorCode, HttpError } from '../../../core/types/error';
+import { prismaProblems } from '../../../utils/problems';
+import { validate } from '../../../utils/validate';
+import { createDeviceTokenCommandSchema } from './device.schema';
+import { createHash } from 'crypto';
+
+const mask = (t: string) => createHash('sha256').update(t).digest('hex').slice(0, 8);
+
+export const createOrRefreshDeviceToken = async (data: unknown) => {
+  try {
+    const parsed = validate(createDeviceTokenCommandSchema, data);
+    logger.debug('device.create.start', { userId: parsed.userId, token: mask(parsed.token) });
+    const existing = await prisma.deviceToken.findUnique({
+      where: { token: parsed.token },
+      select: { id: true, userId: true },
+    });
+    if (existing && existing.userId && existing.userId !== parsed.userId) {
+      throw new HttpError(
+        409,
+        'Device token belongs to another user',
+        undefined,
+        ErrorCode.CONFLICT,
+      );
+    }
+    const result = await prisma.deviceToken.upsert({
+      where: { token: parsed.token },
+      create: parsed,
+      update: {
+        ...parsed,
+        lastSeenAt: new Date(),
+        enabled: true,
+        revokedAt: null,
+      },
+    });
+    logger.info('device.create.success', { deviceId: result.id });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Device');
+  }
+};
+
+export const getActiveDeviceTokensByUserId = async (userId: string) => {
+  try {
+    const result = await prisma.deviceToken.findMany({
+      where: { userId, enabled: true, revokedAt: null },
+      orderBy: [{ lastSeenAt: 'desc' }, { createdAt: 'desc' }],
+    });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'DeviceToken');
+  }
+};
+
+export const revokeDeviceToken = async (tokenId: string, reason?: string) => {
+  try {
+    const res = await prisma.deviceToken.update({
+      where: { id: tokenId },
+      data: { enabled: false, revokedAt: new Date() },
+    });
+    logger.info('device.revoke', { tokenId, reason });
+    return res;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'DeviceToken');
+  }
+};
+
+export const getActiveDevicesForUsers = async (userIds: string[]) => {
+  try {
+    const result = await prisma.deviceToken.findMany({
+      where: { userId: { in: userIds }, enabled: true, revokedAt: null },
+    });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'DeviceToken');
+  }
+};
