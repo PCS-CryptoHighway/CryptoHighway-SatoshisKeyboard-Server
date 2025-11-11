@@ -7,6 +7,41 @@ import { CreateP2PTradeCommand, createP2PTradeCommandSchema } from './trade.sche
 import { P2POffer, Prisma } from '@prisma/client';
 import { depositFunds, transferOneToOneFunds, withDrawFunds } from '../../wallet/wallet.service';
 import { prismaProblems } from '../../../utils/problems';
+import { ListItemRequest } from '../../../core/types/schema';
+import { listWithCursorKeyset } from '../../../utils/cursor-helper';
+import { buildOrderBy } from '../../../utils/order-by';
+import { buildWhere } from '../../../utils/filter-parser';
+import { P2PTRADE_CURSOR_DEFAULTS, P2PTRADE_SORT_CFG } from './trade.config';
+import { hasRole } from '../../../core/services/permission.service';
+import { getSecureContext } from '../../../core/config/context';
+
+export const listP2PTrades = async (req: ListItemRequest) => {
+  try {
+    const { query, cursor, limit, sort } = req.query;
+    logger.debug('listP2PTrades.start', { query, cursor, limit, sort });
+    const isAdmin = hasRole('ADMIN');
+    const where = {
+      ...buildWhere({ query }),
+      ...(isAdmin ? {} : { buyerId: getSecureContext()?.userId, status: 'SETTLED' }),
+    };
+    const orderByRaw = buildOrderBy(sort, P2PTRADE_SORT_CFG, P2PTRADE_CURSOR_DEFAULTS);
+    const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+    const trades = await listWithCursorKeyset({
+      prismaFindMany: prisma.p2PTrade.findMany,
+      sortCfg: P2PTRADE_SORT_CFG,
+      cursorDefaults: P2PTRADE_CURSOR_DEFAULTS,
+      where,
+      orderByRaw,
+      cursor: cursor ? String(cursor) : undefined,
+      limit: take,
+    });
+    logger.info('listP2PTrades.success', { count: trades.data.length });
+    return trades;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'P2PTrade');
+  }
+};
 
 export const createP2PTrade = async (command: unknown) => {
   try {
