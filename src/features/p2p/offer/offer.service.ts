@@ -54,6 +54,22 @@ export const getP2POffer = async (id: string) => {
   }
 };
 
+export async function tryReserveOfferQty(tx: TxOnly, offerId: string, qty: Prisma.Decimal) {
+  const updated = await tx.p2POffer.updateMany({
+    where: {
+      id: offerId,
+      status: 'OPEN',
+      remainingQty: { gte: qty }, // kritik guard
+    },
+    data: {
+      remainingQty: { decrement: qty },
+      pendingQty: { increment: qty },
+    },
+  });
+
+  return updated.count === 1;
+}
+
 export const fillP2POffer = async (tx: TxOnly, id: string, qty: string) => {
   try {
     logger.debug('fillP2POffer.start', { offerId: id, qty });

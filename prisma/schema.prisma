@@ -830,6 +830,7 @@ model P2POffer {
   unitPrice      Decimal
   totalQty       Decimal
   remainingQty   Decimal
+  pendingQty     Decimal @default(0)
   flow           P2PFlowKind
   status         P2POfferStatus @default(OPEN)
   createdAt      DateTime       @default(now())
@@ -863,6 +864,10 @@ model P2PTrade {
   escrowConfirmedAt    DateTime?
   payoutTxId           String?   
   refundTxId           String?   
+
+  expiresAt        DateTime?
+  cancelReason     String?
+  amountRaw        String?
 
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
@@ -898,7 +903,8 @@ enum P2PTradeStatus {
   RESERVED       
   SETTLED        
   REVERSED       
-  FAILED      
+  FAILED
+  EXPIRED
 }
 
 enum P2PFlowKind {
