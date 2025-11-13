@@ -3,7 +3,7 @@ import app from './app';
 import logger from './core/config/logger';
 import { WebSocketServer } from 'ws';
 import http from 'http';
-import { initRedis, subscriber } from './core/config/redis'; // Subscriber importuna gerek yok aslında burada
+import { initRedis } from './core/config/redis';
 import { initializeRedisSubscriptionsForWs, initWebSocketServer } from './sockets/wssOnline';
 
 const PORT = 3000;

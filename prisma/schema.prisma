@@ -42,9 +42,6 @@ model User {
   rooms                  Room[]                @relation("HostRooms")
   players                Participant[]
   wallet                 Wallet?
-  offers                 ExchangeOffer[]
-  sentTrades             ExchangeTrade[]       @relation("TradeFromUser") //
-  receivedTrades         ExchangeTrade[]       @relation("TradeToUser") // varlık
   bids                   StoreItemBid[]
   walletChallenges       WalletLinkChallenge[]
   userItemReservations   UserItemReservation[]
@@ -287,45 +284,6 @@ model Purchase {
   @@index([caravanItemId])
   @@index([topupId])
   @@index([status])
-}
-
-model ExchangeOffer {
-  id      String @id @default(uuid())
-  makerId String
-
-  fromCurrency Currency
-  fromAmount   Decimal
-  toCurrency   Currency
-  toAmount     Decimal
-
-  status        OfferStatus   @default(OPEN)
-  fundingStatus FundingStatus @default(FUNDED)
-  escrowRef     String?
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
-
-  maker  User            @relation(fields: [makerId], references: [id], onDelete: Cascade)
-  trades ExchangeTrade[]
-}
-
-model ExchangeTrade {
-  id      String        @id @default(uuid())
-  offerId String
-  offer   ExchangeOffer @relation(fields: [offerId], references: [id], onDelete: Cascade)
-
-  fromUserId String
-  fromUser   User   @relation("TradeFromUser", fields: [fromUserId], references: [id])
-  toUserId   String
-  toUser     User   @relation("TradeToUser", fields: [toUserId], references: [id])
-
-  fromCurrency Currency
-  fromAmount   Decimal
-  toCurrency   Currency
-  toAmount     Decimal
-
-  status      TradeStatus @default(PENDING)
-  createdAt   DateTime    @default(now())
-  completedAt DateTime?
 }
 
 model StoreItem {
@@ -864,6 +822,96 @@ model NotificationDelivery {
   @@unique([dedupeKey], map: "notification_dedupe_unique")
 }
 
+model P2POffer {
+  id             String         @id @default(uuid())
+  ownerId        String
+  baseAsset      P2PBaseAsset
+  quoteAsset     P2PQuoteAsset
+  unitPrice      Decimal
+  totalQty       Decimal
+  remainingQty   Decimal
+  pendingQty     Decimal @default(0)
+  flow           P2PFlowKind
+  status         P2POfferStatus @default(OPEN)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  trades         P2PTrade[]
+
+  @@index([ownerId, status])
+  @@index([baseAsset, quoteAsset, status])
+}
+
+model P2PTrade {
+  id               String        @id @default(uuid())
+  offerId          String
+  buyerId          String        
+  flow             P2PFlowKind   
+  baseAsset        P2PBaseAsset
+  quoteAsset       P2PQuoteAsset
+  unitPrice        Decimal       
+  qty              Decimal       
+  grossQuoteAmount Decimal       
+
+  status           P2PTradeStatus @default(PENDING)
+
+  dedupeKey        String?       
+  debitEntryId     String?
+  creditEntryId    String?
+  escrowExpectedMemo   String?   
+  escrowFromAddress    String?
+  escrowTxId           String?
+  escrowConfirmedAt    DateTime?
+  payoutTxId           String?   
+  refundTxId           String?   
+
+  expiresAt        DateTime?
+  cancelReason     String?
+  amountRaw        String?
+
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  offer            P2POffer      @relation(fields: [offerId], references: [id], onDelete: Cascade)
+
+  @@index([offerId, status])
+  @@index([buyerId, status])
+  @@index([flow, status])
+  @@unique([dedupeKey]) 
+}
+
+enum P2PBaseAsset {
+  PCS
+  USD
+}
+
+enum P2PQuoteAsset {
+  USD
+  PCS
+  USDT
+}
+
+enum P2POfferStatus {
+  OPEN       
+  PAUSED     
+  FILLED     
+  CANCELLED  
+}
+
+enum P2PTradeStatus {
+  PENDING        
+  RESERVED       
+  SETTLED        
+  REVERSED       
+  FAILED
+  EXPIRED
+}
+
+enum P2PFlowKind {
+  OFFCHAIN
+  ONCHAIN_IN
+}
+
 enum LeaderboardPeriod {
   DAILY
   WEEKLY
@@ -988,24 +1036,6 @@ enum Currency {
 enum GameCurrency {
   USD
   PCS
-}
-
-enum OfferStatus {
-  OPEN
-  FILLED
-  CANCELLED
-}
-
-enum FundingStatus {
-  FUNDED
-  PENDING_FUNDS
-}
-
-enum TradeStatus {
-  PENDING
-  COMPLETED
-  FAILED
-  CANCELLED
 }
 
 enum SolanaLinkStatus {

@@ -6,7 +6,6 @@ import {
   linkSolanaWalletCommandSchema,
   fundsReservationCommandSchema,
 } from './wallet.schema';
-import { MoneyCommand } from './wallet.types';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import { Wallet } from '@prisma/client';
@@ -15,7 +14,6 @@ import { ensurePermission } from '../../core/services/permission.service';
 import { buildChallengeMessage, balanceField, reservedField } from './wallet.utils';
 import { WalletOperationCtx } from './wallet.rule';
 import { rulesService } from '../../core/services/rules.service';
-import { TransferOneToOneCommand } from './wallet.types';
 import './wallet.rule';
 import crypto from 'crypto';
 import { nowPlusMinutes } from '../../utils/time';
