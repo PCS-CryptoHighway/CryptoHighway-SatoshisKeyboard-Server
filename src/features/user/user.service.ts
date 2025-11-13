@@ -6,7 +6,7 @@ import { updateUserCommandSchema } from './user.schema';
 import { validate } from '../../utils/validate';
 import { prismaProblems } from '../../utils/problems';
 import { ListItemRequest } from '../../core/types/schema';
-import { Prisma } from '@prisma/client';
+import { NotificationTopic, Prisma } from '@prisma/client';
 import { ensurePermission } from '../../core/services/permission.service';
 import { assignRole } from '../role/role.service';
 import { createWallet } from '../wallet/wallet.service';
@@ -14,21 +14,39 @@ import { buildWhere } from '../../utils/filter-parser';
 import { buildOrderBy } from '../../utils/order-by';
 import { USER_CURSOR_DEFAULTS, USER_SORT_CFG } from './user.config';
 import { listWithCursorKeyset } from '../../utils/cursor-helper';
+import { createOrUpdateUserNotificationPreference } from '../notification/preference/preference.service';
 
 /** Kimliği doğrulanmış kullanıcıyı oluşturur. */
 export async function createUser(data: CreateUserCommand) {
   try {
     logger.info('user.create.start', { data });
-    return await prisma.$transaction(async tx => {
+    const result = await prisma.$transaction(async tx => {
       const user = await tx.user.create({
         data,
       });
       logger.info('user.created', { user });
       await assignRole({ userId: user.id, roleName: 'USER', assignedBy: user.id }, tx);
       await createWallet(user.id, tx);
+
       logger.info('user.create.end');
       return { data: user };
     });
+    createOrUpdateUserNotificationPreference({
+      userId: result.data.id,
+      pushEnabled: true,
+      locale: 'tr-TR',
+      timezone: 'Europe/Istanbul',
+      allowedTopics: [
+        NotificationTopic.SYSTEM,
+        NotificationTopic.MARKETPLACE,
+        NotificationTopic.TRADE,
+        NotificationTopic.MARKETING,
+        NotificationTopic.SOCIAL,
+      ],
+    }).catch(error => {
+      logger.error('user.create.notification.preference.error', { error });
+    });
+    return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'User');
