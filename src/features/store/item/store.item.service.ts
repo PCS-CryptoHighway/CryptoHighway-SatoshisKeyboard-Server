@@ -217,6 +217,7 @@ export const purchaseStoreItem = async (storeItemId: string, buyerId: string) =>
         id: result.itemId,
         quantity: result.quantity.toString(),
         imageUrl: result.item.imageUrl,
+        path: 'sales',
       },
     });
     return;
@@ -354,6 +355,7 @@ export const bidStoreItem = async (command: unknown) => {
         name: result.storeItemName,
         imageUrl: result.storeItemImageUrl,
         currency: result.storeItemCurrency,
+        path: 'store-item-bid',
       },
     });
     return { data: result };

@@ -270,6 +270,7 @@ export class OrderWorker {
           symbol: ord.symbol,
           side: ord.side === 'LONG' ? 'Long' : 'Short',
           price: filled.toFixed(2),
+          path: 'market',
         },
       });
 

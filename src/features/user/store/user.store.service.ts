@@ -409,6 +409,7 @@ export const acceptStoreItemBid = async (storeItemBidId: string): Promise<StoreI
         price: result.data.bid,
         currency: result.data.currency,
         imageUrl: result.data.storeItemImageUrl,
+        path: 'my-bid',
       },
     });
     return result.data;
@@ -464,6 +465,7 @@ export const rejectStoreItemBid = async (storeItemBidId: string): Promise<StoreI
         price: result.bid,
         currency: result.currency,
         imageUrl: result.storeItemImageUrl,
+        path: 'my-bid',
       },
     });
     return result;

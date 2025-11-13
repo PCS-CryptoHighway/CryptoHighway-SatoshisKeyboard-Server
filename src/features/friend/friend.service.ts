@@ -63,6 +63,7 @@ export const createFriendRequest = async (cmd: unknown) => {
       templateKey: 'friend_request_received',
       data: {
         username: requesterUser.username,
+        path: 'friends',
       },
     });
     return friendRequest;

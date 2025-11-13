@@ -299,6 +299,7 @@ export class PositionWorker {
           data: {
             symbol: pos.symbol,
             price: price.toFixed(2),
+            path: 'market',
           },
         });
       }
