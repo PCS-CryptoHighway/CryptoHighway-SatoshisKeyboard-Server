@@ -20,12 +20,11 @@ import { ListItemRequest } from '../../core/types/schema';
 import logger from '../../core/config/logger';
 import { ListResult, PageResult } from '../../core/rest/result';
 import { Role } from '@prisma/client';
-import { ensurePermission } from '../../core/services/permission.service';
+import { removeRoleCommandSchema } from './role.schema';
 
 /** Rol oluşturma use-case'i. */
 export const createRole = async (data: CreateRoleCommand) => {
   try {
-    ensurePermission('role/CREATE', { allowRoles: ['ADMIN'] });
     logger.debug('role.create.start', { name: data?.name });
     validate(createRoleCommandSchema, data);
     const result = await prisma.role.create({
@@ -42,7 +41,6 @@ export const createRole = async (data: CreateRoleCommand) => {
 /** Rol güncelleme use-case'i. */
 export const updateRole = async (data: UpdateRoleCommand) => {
   try {
-    ensurePermission('role/UPDATE', { allowRoles: ['ADMIN'] });
     logger.debug('role.update.start', { id: data?.id });
     validate(updateRoleCommandSchema, data);
     const result = await prisma.role.update({
@@ -60,7 +58,6 @@ export const updateRole = async (data: UpdateRoleCommand) => {
 /** Rol silme use-case'i. */
 export const deleteRole = async (id: string) => {
   try {
-    ensurePermission('role/DELETE', { allowRoles: ['ADMIN'] });
     logger.debug('role.delete.start', { id });
     const result = await prisma.role.delete({
       where: { id },
@@ -75,7 +72,6 @@ export const deleteRole = async (id: string) => {
 /** Tekil rol sorgusu. */
 export const getRole = async (id: string) => {
   try {
-    ensurePermission('role/READ', { allowRoles: ['ADMIN'] });
     logger.debug('role.get.start', { id });
     const result = await prisma.role.findUnique({
       where: { id },
@@ -93,7 +89,6 @@ export const getRole = async (id: string) => {
 export const listRole = async (req: ListItemRequest) => {
   const { search, query, page, size, sort } = req.query;
   try {
-    ensurePermission('role/QUERY', { allowRoles: ['ADMIN'] });
     logger.debug('role.list.start', { search, query, page, size, sort });
     const isPaged = page !== undefined && size !== undefined;
     const [items, totalItems] = await Promise.all([
@@ -134,7 +129,6 @@ export const listRole = async (req: ListItemRequest) => {
 /** Role permission ekleme. */
 export const addRolePermissions = async (data: AddRolePermissionsCommand) => {
   try {
-    ensurePermission('role/CREATE', { allowRoles: ['ADMIN'] });
     logger.debug('rolePermission.add.start', {
       roleId: data?.roleId,
       count: data?.permissionIds?.length,
@@ -159,7 +153,6 @@ export const addRolePermissions = async (data: AddRolePermissionsCommand) => {
 /** Role permission silme. */
 export const deleteRolePermissions = async (data: DeleteRolePermissionsCommand) => {
   try {
-    ensurePermission('role/DELETE', { allowRoles: ['ADMIN'] });
     logger.debug('rolePermission.delete.start', {
       roleId: data?.roleId,
       all: data?.all,
@@ -194,7 +187,6 @@ export const deleteRolePermissions = async (data: DeleteRolePermissionsCommand) 
 
 export const getRolePermissions = async (roleId: string) => {
   try {
-    ensurePermission('role/READ', { allowRoles: ['ADMIN'] });
     logger.debug('rolePermission.get.start', { roleId });
     const rolePermissions = await prisma.rolePermission.findMany({
       where: { roleId },
@@ -210,7 +202,6 @@ export const getRolePermissions = async (roleId: string) => {
 
 export const getRoleUsers = async (roleId: string) => {
   try {
-    ensurePermission('role/READ', { allowRoles: ['ADMIN'] });
     logger.debug('roleUser.get.start', { roleId });
     const users = await prisma.userRole.findMany({
       where: { roleId },
@@ -242,14 +233,10 @@ export async function assignRole(data: AssignRoleCommand, db: Tx = prisma) {
     logger.debug('role.assign.start');
     const { roleName, assignedBy, userId } = validate(assignRoleCommandSchema, data);
 
-    if (!(roleName === 'USER' && assignedBy === userId)) {
-      ensurePermission('role/ASSIGN');
-    }
-
     const role = await getRoleByName(db, roleName);
 
     const userRole = await db.userRole.upsert({
-      where: { userId_roleId: { userId, roleId: role.id } }, // DİKKAT: role.id
+      where: { userId_roleId: { userId, roleId: role.id } },
       update: {},
       create: { userId, roleId: role.id, assignedBy, status: 'ACTIVE' },
       include: { role: true },
@@ -257,6 +244,22 @@ export async function assignRole(data: AssignRoleCommand, db: Tx = prisma) {
 
     logger.info('role.assigned', { userId, roleName, roleId: role.id, assignedBy });
     return userRole;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Role');
+  }
+}
+
+export async function removeRole(data: unknown, db: Tx = prisma) {
+  try {
+    logger.debug('role.remove.start');
+    const { roleName, userId } = validate(removeRoleCommandSchema, data);
+    const role = await getRoleByName(db, roleName);
+    const userRole = await db.userRole.delete({
+      where: { userId_roleId: { userId, roleId: role.id } },
+    });
+    logger.info('role.removed', { userId, roleName, roleId: role.id });
+    return;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Role');
