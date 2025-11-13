@@ -10,7 +10,7 @@ const zod_2 = require("../../../utils/zod");
 exports.createNotificationDeliveryCommandSchema = zod_1.default.object({
     title: zod_1.default.string().min(1),
     body: zod_1.default.string().min(1),
-    deviceTokenId: zod_1.default.string(),
+    deviceTokenId: zod_1.default.string().nullish(),
     userId: zod_1.default.string().nullish(),
     dataJson: zod_1.default.record(zod_1.default.string(), zod_2.jsonSchema.optional()).optional(),
     deepLink: zod_1.default.string().nullish(),

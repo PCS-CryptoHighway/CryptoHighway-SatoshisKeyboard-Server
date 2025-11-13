@@ -205,8 +205,10 @@ const purchaseStoreItem = async (storeItemId, buyerId) => {
             data: {
                 price: result.price.toString(),
                 name: result.item.name,
+                id: result.itemId,
                 quantity: result.quantity.toString(),
                 imageUrl: result.item.imageUrl,
+                path: 'sales',
             },
         });
         return;
@@ -334,6 +336,19 @@ const bidStoreItem = async (command) => {
             storeItemId: data.storeItemId,
             bidderId: data.bidderId,
             bid: data.bid,
+        });
+        void (0, notification_queue_1.sendNotificationEvent)({
+            userId: existing.sellerId,
+            topic: client_1.NotificationTopic.MARKETPLACE,
+            templateKey: 'store_item_bidded',
+            data: {
+                bid: result.bid.toString(),
+                id: result.storeItemId,
+                name: result.storeItemName,
+                imageUrl: result.storeItemImageUrl,
+                currency: result.storeItemCurrency,
+                path: 'store-item-bid',
+            },
         });
         return { data: result };
     }

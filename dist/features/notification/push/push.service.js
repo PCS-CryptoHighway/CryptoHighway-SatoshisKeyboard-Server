@@ -16,15 +16,21 @@ const processPushBatch = async () => {
         if (deliveries.length === 0) {
             return 0;
         }
+        const pushableDeliveries = deliveries.filter(d => d.token && d.token.length > 0);
+        const inAppOnlyDeliveries = deliveries.filter(d => !d.token || d.token.length === 0);
         logger_1.default.info(`[PushService] Claimed ${deliveries.length} deliveries. Preparing to send...`);
-        const messages = deliveries.map(d => ({
-            token: d.token,
-            title: d.title,
-            body: d.body,
-            data: d.dataJson ?? undefined,
-        }));
-        const fcmResults = await (0, push_service_1.sendPushNotificationBatch)(messages);
-        await updateDeliveryResults(deliveries, fcmResults);
+        let fcmResults = [];
+        if (pushableDeliveries.length > 0) {
+            const messages = pushableDeliveries.map(d => ({
+                token: d.token,
+                title: d.title,
+                body: d.body,
+                data: d.dataJson ?? undefined,
+            }));
+            fcmResults = await (0, push_service_1.sendPushNotificationBatch)(messages);
+            await updateDeliveryResults(pushableDeliveries, fcmResults);
+        }
+        await markInAppDeliveriesAsSent(inAppOnlyDeliveries);
         logger_1.default.info(`[PushService] Successfully processed ${deliveries.length} deliveries.`);
         return deliveries.length;
     }
@@ -53,15 +59,13 @@ const claimDeliveries = async () => {
             return [];
         }
         const ids = candidates.map(c => c.id);
-        // 2. Adayları 'SENDING' olarak güncelle
         await tx.notificationDelivery.updateMany({
             where: {
                 id: { in: ids },
-                status: client_1.DeliveryStatus.QUEUED, // Güvenlik için tekrar kontrol et
+                status: client_1.DeliveryStatus.QUEUED,
             },
             data: { status: client_1.DeliveryStatus.SENDING },
         });
-        // 3. Kilitlediğimiz kayıtları tüm verileriyle geri al
         const deliveries = await tx.notificationDelivery.findMany({
             where: {
                 id: { in: ids },
@@ -119,6 +123,19 @@ const requeueFailedBatch = async (ids) => {
             status: client_1.DeliveryStatus.SENDING,
         },
         data: { status: client_1.DeliveryStatus.QUEUED },
+    });
+};
+const markInAppDeliveriesAsSent = async (deliveries) => {
+    if (deliveries.length === 0)
+        return;
+    const ids = deliveries.map(d => d.id);
+    await db_1.default.notificationDelivery.updateMany({
+        where: { id: { in: ids } },
+        data: {
+            status: client_1.DeliveryStatus.SENT,
+            sentAt: new Date(),
+            providerMsgId: 'IN_APP_ONLY',
+        },
     });
 };
 //# sourceMappingURL=push.service.js.map

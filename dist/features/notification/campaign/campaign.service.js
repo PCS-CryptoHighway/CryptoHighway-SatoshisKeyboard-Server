@@ -105,40 +105,75 @@ const executeNotificationCampaign = async (id) => {
             includeTopics: campaign.includeTopics,
             excludeTopics: campaign.excludeTopics,
         });
-        const devices = await (0, device_service_1.getActiveDevicesForUsers)(eligibleUserIds);
-        if (devices.length === 0)
-            throw new Error('No active devices found for eligible users');
-        const uniqueLocales = [...new Set(devices.map(d => d.locale))];
-        const contentMap = await (0, template_service_1.getRenderedTemplateMap)(campaign.templateId, uniqueLocales);
-        const deliveriesToCreate = devices.map(device => {
-            const content = contentMap.get(device.locale);
-            const title = campaign.titleOverride ?? content?.title;
-            const body = campaign.bodyOverride ?? content?.body;
-            if (!title || !body) {
-                throw new Error(`Failed to resolve title or body for device ${device.id}.`);
-            }
-            return {
-                campaignId: campaign.id,
-                campaignRunId: campaignRun.id,
-                userId: device.userId,
-                deviceTokenId: device.id,
-                topic: client_1.NotificationTopic.MARKETING,
-                locale: device.locale,
-                timezone: device.timezone,
-                title: title,
-                body: body,
-                dataJson: campaign.data ?? content?.dataJson,
-                deepLink: campaign.deepLink ?? content?.deepLink,
-                imageUrl: campaign.imageUrl ?? content?.imageUrl,
-                sound: campaign.sound ?? content?.sound,
-                status: client_1.DeliveryStatus.QUEUED,
-            };
+        const allDevices = await (0, device_service_1.getActiveDevicesForUsers)(eligibleUserIds);
+        const userDeviceMap = new Map();
+        allDevices.forEach(d => {
+            const existing = userDeviceMap.get(d.userId) || [];
+            existing.push(d);
+            userDeviceMap.set(d.userId, existing);
         });
+        const uniqueLocales = [...new Set(allDevices.map(d => d.locale))];
+        if (uniqueLocales.length === 0)
+            uniqueLocales.push('tr-TR');
+        const contentMap = await (0, template_service_1.getRenderedTemplateMap)(campaign.templateId, uniqueLocales);
+        const deliveriesToCreate = [];
+        for (const userId of eligibleUserIds) {
+            const userDevices = userDeviceMap.get(userId);
+            if (userDevices && userDevices.length > 0) {
+                userDevices.forEach(device => {
+                    const content = contentMap.get(device.locale) ?? contentMap.get('tr-TR');
+                    const title = campaign.titleOverride ?? content?.title;
+                    const body = campaign.bodyOverride ?? content?.body;
+                    if (title && body) {
+                        deliveriesToCreate.push({
+                            campaignId: campaign.id,
+                            campaignRunId: campaignRun.id,
+                            userId: userId,
+                            deviceTokenId: device.id,
+                            topic: client_1.NotificationTopic.MARKETING,
+                            locale: device.locale,
+                            timezone: device.timezone,
+                            title: title,
+                            body: body,
+                            dataJson: campaign.data ?? content?.dataJson,
+                            deepLink: campaign.deepLink ?? content?.deepLink,
+                            imageUrl: campaign.imageUrl ?? content?.imageUrl,
+                            sound: campaign.sound ?? content?.sound,
+                            status: client_1.DeliveryStatus.QUEUED,
+                        });
+                    }
+                });
+            }
+            else {
+                const defaultLocale = 'tr-TR';
+                const content = contentMap.get(defaultLocale);
+                const title = campaign.titleOverride ?? content?.title;
+                const body = campaign.bodyOverride ?? content?.body;
+                if (title && body) {
+                    deliveriesToCreate.push({
+                        campaignId: campaign.id,
+                        campaignRunId: campaignRun.id,
+                        userId: userId,
+                        deviceTokenId: null,
+                        topic: client_1.NotificationTopic.MARKETING,
+                        locale: defaultLocale,
+                        timezone: 'Europe/Istanbul',
+                        title: title,
+                        body: body,
+                        dataJson: campaign.data ?? content?.dataJson,
+                        deepLink: campaign.deepLink ?? content?.deepLink,
+                        imageUrl: campaign.imageUrl ?? content?.imageUrl,
+                        sound: campaign.sound ?? content?.sound,
+                        status: client_1.DeliveryStatus.QUEUED,
+                    });
+                }
+            }
+        }
         await (0, delivery_service_1.createManyDeliveries)(deliveriesToCreate);
         await endNotificationCampaignRun({
             runId: campaignRun.id,
             campaignId: campaign.id,
-            targetCount: devices.length,
+            targetCount: eligibleUserIds.length,
             sentCount: deliveriesToCreate.length,
             type: campaign.type,
         });

@@ -18,6 +18,7 @@ const cursor_helper_1 = require("../../../utils/cursor-helper");
 const user_item_service_1 = require("../item/user.item.service");
 const wallet_service_1 = require("../../wallet/wallet.service");
 const store_item_event_1 = require("../../store/item/store.item.event");
+const notification_queue_1 = require("../../notification/notification.queue");
 const listUserStoreBids = async (userId, req) => {
     try {
         (0, permission_service_1.ensurePermission)('bid/OWN_READ', { allowRoles: ['USER'], ownerId: userId });
@@ -387,6 +388,18 @@ const acceptStoreItemBid = async (storeItemBidId) => {
             buyerId: result.data.bidderId,
             sellerId: result.sellerId,
         });
+        void (0, notification_queue_1.sendNotificationEvent)({
+            userId: result.data.bidderId, // Alıcı: Teklifi Yapan
+            topic: client_1.NotificationTopic.MARKETPLACE,
+            templateKey: 'store_bid_accepted',
+            data: {
+                name: result.data.storeItemName,
+                price: result.data.bid,
+                currency: result.data.currency,
+                imageUrl: result.data.storeItemImageUrl,
+                path: 'my-bid',
+            },
+        });
         return result.data;
     }
     catch (error) {
@@ -433,6 +446,18 @@ const rejectStoreItemBid = async (storeItemBidId) => {
                 status: updatedBid.status,
                 note: updatedBid.note ?? undefined,
             };
+        });
+        void (0, notification_queue_1.sendNotificationEvent)({
+            userId: result.bidderId,
+            topic: client_1.NotificationTopic.MARKETPLACE,
+            templateKey: 'store_bid_rejected',
+            data: {
+                name: result.storeItemName,
+                price: result.bid,
+                currency: result.currency,
+                imageUrl: result.storeItemImageUrl,
+                path: 'my-bid',
+            },
         });
         return result;
     }

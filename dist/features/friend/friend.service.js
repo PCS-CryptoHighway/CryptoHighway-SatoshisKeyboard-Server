@@ -16,6 +16,7 @@ const cursor_helper_1 = require("../../utils/cursor-helper");
 const friend_config_1 = require("./friend.config");
 const order_by_1 = require("../../utils/order-by");
 const filter_parser_1 = require("../../utils/filter-parser");
+const notification_queue_1 = require("../notification/notification.queue");
 const createFriendRequest = async (cmd) => {
     try {
         const parsed = (0, validate_1.validate)(friend_schema_1.createFriendRequestCommandSchema, cmd);
@@ -26,6 +27,12 @@ const createFriendRequest = async (cmd) => {
         if (user.id === parsed.requesterId) {
             throw new error_1.HttpError(400, 'You cannot add yourself as a friend');
         }
+        const requesterUser = await db_1.default.user.findUnique({
+            where: { id: parsed.requesterId },
+            select: { username: true, name: true },
+        });
+        if (!requesterUser)
+            throw new error_1.HttpError(404, 'Requester not found');
         const existingFriendRequest = await db_1.default.friendRequest.findFirst({
             where: {
                 requesterId: parsed.requesterId,
@@ -51,6 +58,15 @@ const createFriendRequest = async (cmd) => {
                 requesterId: parsed.requesterId,
                 addresseeId: user.id,
                 status: client_1.FriendRequestStatus.PENDING,
+            },
+        });
+        void (0, notification_queue_1.sendNotificationEvent)({
+            userId: user.id,
+            topic: client_1.NotificationTopic.SOCIAL,
+            templateKey: 'friend_request_received',
+            data: {
+                username: requesterUser.username,
+                path: 'friends',
             },
         });
         return friendRequest;
@@ -82,6 +98,12 @@ exports.getFriendRequest = getFriendRequest;
 const acceptFriendRequest = async (requestId, addresseeId) => {
     try {
         logger_1.default.info('friendRequest.accept.start', { requestId, addresseeId });
+        const acceptingUser = await db_1.default.user.findUnique({
+            where: { id: addresseeId },
+            select: { username: true },
+        });
+        if (!acceptingUser)
+            throw new error_1.HttpError(404, 'Accepting user not found');
         const result = await db_1.default.$transaction(async (tx) => {
             const friendRequest = await (0, exports.getFriendRequest)(requestId);
             if (friendRequest.addresseeId !== addresseeId) {
@@ -107,6 +129,14 @@ const acceptFriendRequest = async (requestId, addresseeId) => {
             return updated;
         });
         logger_1.default.info('friendRequest.accept.success', { requestId, result });
+        void (0, notification_queue_1.sendNotificationEvent)({
+            userId: result.requesterId,
+            topic: client_1.NotificationTopic.SOCIAL,
+            templateKey: 'friend_request_accepted',
+            data: {
+                username: acceptingUser.username,
+            },
+        });
         return result;
     }
     catch (error) {

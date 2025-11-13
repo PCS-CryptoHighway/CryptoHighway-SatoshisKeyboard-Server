@@ -2,9 +2,11 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PositionWorker = void 0;
 const spot_1 = require("@binance/spot");
+const client_1 = require("@prisma/client");
 const library_1 = require("@prisma/client/runtime/library");
 const position_service_1 = require("../features/leverage/position/position.service");
 const pnl_1 = require("../utils/pnl");
+const notification_queue_1 = require("../features/notification/notification.queue");
 class PositionWorker {
     prisma;
     logger;
@@ -266,6 +268,25 @@ class PositionWorker {
                 closePrice: price.toString(),
                 closeReason: reason,
             });
+            let templateKey = '';
+            if (reason === 'LIQUIDATION')
+                templateKey = 'trade_position_liquidated';
+            else if (reason === 'TAKE_PROFIT')
+                templateKey = 'trade_position_tp';
+            else if (reason === 'STOP_LOSS')
+                templateKey = 'trade_position_sl';
+            if (templateKey) {
+                void (0, notification_queue_1.sendNotificationEvent)({
+                    userId: pos.userId,
+                    topic: client_1.NotificationTopic.TRADE,
+                    templateKey,
+                    data: {
+                        symbol: pos.symbol,
+                        price: price.toFixed(2),
+                        path: 'market',
+                    },
+                });
+            }
         }
         catch (e) {
             this.logger.error(`[PositionWorker] closePosition failed ${pos.id}`, e);

@@ -4,6 +4,8 @@ exports.OrderWorker = void 0;
 // src/workers/OrderWorker.ts
 const spot_1 = require("@binance/spot");
 const library_1 = require("@prisma/client/runtime/library");
+const client_1 = require("@prisma/client");
+const notification_queue_1 = require("../features/notification/notification.queue");
 class OrderWorker {
     prisma;
     logger;
@@ -238,6 +240,17 @@ class OrderWorker {
                 fee: ord.fee,
                 entryPrice: filled.toString(),
                 userId: ord.userId,
+            });
+            void (0, notification_queue_1.sendNotificationEvent)({
+                userId: ord.userId,
+                topic: client_1.NotificationTopic.TRADE,
+                templateKey: 'trade_order_filled',
+                data: {
+                    symbol: ord.symbol,
+                    side: ord.side === 'LONG' ? 'Long' : 'Short',
+                    price: filled.toFixed(2),
+                    path: 'market',
+                },
             });
             void this.pub
                 .publish(this.ORD_CHANGE_CHANNEL, JSON.stringify({
