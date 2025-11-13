@@ -1,8 +1,9 @@
 // src/workers/OrderWorker.ts
 import { Spot } from '@binance/spot';
 import { Decimal } from '@prisma/client/runtime/library';
-import { Order } from '@prisma/client';
+import { NotificationTopic, Order } from '@prisma/client';
 import { PubSubEvent } from '../core/config/redis';
+import { sendNotificationEvent } from '../features/notification/notification.queue';
 
 type Deps = {
   prisma: any;
@@ -259,6 +260,17 @@ export class OrderWorker {
         fee: ord.fee,
         entryPrice: filled.toString(),
         userId: ord.userId,
+      });
+
+      void sendNotificationEvent({
+        userId: ord.userId,
+        topic: NotificationTopic.TRADE,
+        templateKey: 'trade_order_filled',
+        data: {
+          symbol: ord.symbol,
+          side: ord.side === 'LONG' ? 'Long' : 'Short',
+          price: filled.toFixed(2),
+        },
       });
 
       void this.pub

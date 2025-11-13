@@ -4,7 +4,7 @@ import { ensurePermission } from '../../../core/services/permission.service';
 import { prismaProblems } from '../../../utils/problems';
 import prisma, { Tx } from '../../../core/config/db';
 import { StoreIncomingBidView, StoreUserBidView } from './user.store.types';
-import { Prisma, StoreItemStatus } from '@prisma/client';
+import { NotificationTopic, Prisma, StoreItemStatus } from '@prisma/client';
 import { buildOrderBy } from '../../../utils/order-by';
 import { buildWhere } from '../../../utils/filter-parser';
 import {
@@ -21,6 +21,7 @@ import { StoreSaleView } from '../../store/sale/store.sale.types';
 import { soldoutUserItemReservation, transferUserItem } from '../item/user.item.service';
 import { releaseFunds, transferOneToOneFunds } from '../../wallet/wallet.service';
 import { emitPurchaseCompleted } from '../../store/item/store.item.event';
+import { sendNotificationEvent } from '../../notification/notification.queue';
 
 export const listUserStoreBids = async (userId: string, req: ListItemRequest) => {
   try {
@@ -399,6 +400,17 @@ export const acceptStoreItemBid = async (storeItemBidId: string): Promise<StoreI
       buyerId: result.data.bidderId,
       sellerId: result.sellerId,
     });
+    void sendNotificationEvent({
+      userId: result.data.bidderId, // Alıcı: Teklifi Yapan
+      topic: NotificationTopic.MARKETPLACE,
+      templateKey: 'store_bid_accepted',
+      data: {
+        name: result.data.storeItemName,
+        price: result.data.bid,
+        currency: result.data.currency,
+        imageUrl: result.data.storeItemImageUrl,
+      },
+    });
     return result.data;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -442,6 +454,17 @@ export const rejectStoreItemBid = async (storeItemBidId: string): Promise<StoreI
         status: updatedBid.status,
         note: updatedBid.note ?? undefined,
       };
+    });
+    void sendNotificationEvent({
+      userId: result.bidderId,
+      topic: NotificationTopic.MARKETPLACE,
+      templateKey: 'store_bid_rejected',
+      data: {
+        name: result.storeItemName,
+        price: result.bid,
+        currency: result.currency,
+        imageUrl: result.storeItemImageUrl,
+      },
     });
     return result;
   } catch (error) {

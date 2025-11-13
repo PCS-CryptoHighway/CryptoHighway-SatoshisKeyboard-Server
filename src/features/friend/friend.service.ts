@@ -4,7 +4,7 @@ import { prismaProblems } from '../../utils/problems';
 import { validate } from '../../utils/validate';
 import { createFriendRequestCommandSchema } from './friend.schema';
 import { getUserByUsername } from '../user/user.service';
-import { FriendRequestStatus } from '@prisma/client';
+import { FriendRequestStatus, NotificationTopic } from '@prisma/client';
 import logger from '../../core/config/logger';
 import { listWithCursorKeyset } from '../../utils/cursor-helper';
 import { FRIEND_CURSOR_DEFAULTS, FRIEND_SORT_CFG } from './friend.config';
@@ -13,6 +13,7 @@ import { buildWhere } from '../../utils/filter-parser';
 import { ListItemRequest } from '../../core/types/schema';
 import { Prisma } from '@prisma/client';
 import { FriendListView } from './friend.type';
+import { sendNotificationEvent } from '../notification/notification.queue';
 
 export const createFriendRequest = async (cmd: unknown) => {
   try {
@@ -24,6 +25,11 @@ export const createFriendRequest = async (cmd: unknown) => {
     if (user.id === parsed.requesterId) {
       throw new HttpError(400, 'You cannot add yourself as a friend');
     }
+    const requesterUser = await prisma.user.findUnique({
+      where: { id: parsed.requesterId },
+      select: { username: true, name: true },
+    });
+    if (!requesterUser) throw new HttpError(404, 'Requester not found');
     const existingFriendRequest = await prisma.friendRequest.findFirst({
       where: {
         requesterId: parsed.requesterId,
@@ -51,6 +57,14 @@ export const createFriendRequest = async (cmd: unknown) => {
         status: FriendRequestStatus.PENDING,
       },
     });
+    void sendNotificationEvent({
+      userId: user.id,
+      topic: NotificationTopic.SOCIAL,
+      templateKey: 'friend_request_received',
+      data: {
+        username: requesterUser.username,
+      },
+    });
     return friendRequest;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -76,6 +90,11 @@ export const getFriendRequest = async (requestId: string) => {
 export const acceptFriendRequest = async (requestId: string, addresseeId: string) => {
   try {
     logger.info('friendRequest.accept.start', { requestId, addresseeId });
+    const acceptingUser = await prisma.user.findUnique({
+      where: { id: addresseeId },
+      select: { username: true },
+    });
+    if (!acceptingUser) throw new HttpError(404, 'Accepting user not found');
     const result = await prisma.$transaction(async tx => {
       const friendRequest = await getFriendRequest(requestId);
       if (friendRequest.addresseeId !== addresseeId) {
@@ -102,6 +121,14 @@ export const acceptFriendRequest = async (requestId: string, addresseeId: string
       return updated;
     });
     logger.info('friendRequest.accept.success', { requestId, result });
+    void sendNotificationEvent({
+      userId: result.requesterId,
+      topic: NotificationTopic.SOCIAL,
+      templateKey: 'friend_request_accepted',
+      data: {
+        username: acceptingUser.username,
+      },
+    });
     return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;
