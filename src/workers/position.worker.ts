@@ -1,9 +1,10 @@
 import { Spot } from '@binance/spot';
-import type { Position, PositionCloseReason } from '@prisma/client';
+import { NotificationTopic, Position, PositionCloseReason } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import { closePosition } from '../features/leverage/position/position.service';
 import { PubSubEvent } from '../core/config/redis';
 import { calculatePnL as calcPnL } from '../utils/pnl';
+import { sendNotificationEvent } from '../features/notification/notification.queue';
 
 type Deps = {
   prisma: any;
@@ -285,6 +286,22 @@ export class PositionWorker {
         closePrice: price.toString(),
         closeReason: reason,
       });
+      let templateKey = '';
+      if (reason === 'LIQUIDATION') templateKey = 'trade_position_liquidated';
+      else if (reason === 'TAKE_PROFIT') templateKey = 'trade_position_tp';
+      else if (reason === 'STOP_LOSS') templateKey = 'trade_position_sl';
+
+      if (templateKey) {
+        void sendNotificationEvent({
+          userId: (pos as any).userId,
+          topic: NotificationTopic.TRADE,
+          templateKey,
+          data: {
+            symbol: pos.symbol,
+            price: price.toFixed(2),
+          },
+        });
+      }
     } catch (e) {
       this.logger.error(`[PositionWorker] closePosition failed ${pos.id}`, e);
     } finally {

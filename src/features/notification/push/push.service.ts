@@ -19,19 +19,23 @@ export const processPushBatch = async (): Promise<number> => {
       return 0;
     }
 
+    const pushableDeliveries = deliveries.filter(d => d.token && d.token.length > 0);
+    const inAppOnlyDeliveries = deliveries.filter(d => !d.token || d.token.length === 0);
+
     logger.info(`[PushService] Claimed ${deliveries.length} deliveries. Preparing to send...`);
 
-    const messages: FcmMessage[] = deliveries.map(d => ({
-      token: d.token,
-      title: d.title,
-      body: d.body,
-      data: (d.dataJson as { [key: string]: string }) ?? undefined,
-    }));
-
-    const fcmResults = await sendPushNotificationBatch(messages);
-
-    await updateDeliveryResults(deliveries, fcmResults);
-
+    let fcmResults: FcmResponse[] = [];
+    if (pushableDeliveries.length > 0) {
+      const messages: FcmMessage[] = pushableDeliveries.map(d => ({
+        token: d.token,
+        title: d.title,
+        body: d.body,
+        data: (d.dataJson as { [key: string]: string }) ?? undefined,
+      }));
+      fcmResults = await sendPushNotificationBatch(messages);
+      await updateDeliveryResults(pushableDeliveries, fcmResults);
+    }
+    await markInAppDeliveriesAsSent(inAppOnlyDeliveries);
     logger.info(`[PushService] Successfully processed ${deliveries.length} deliveries.`);
     return deliveries.length;
   } catch (error) {
@@ -61,16 +65,14 @@ const claimDeliveries = async (): Promise<DeliveryWithToken[]> => {
     }
     const ids = candidates.map(c => c.id);
 
-    // 2. Adayları 'SENDING' olarak güncelle
     await tx.notificationDelivery.updateMany({
       where: {
         id: { in: ids },
-        status: DeliveryStatus.QUEUED, // Güvenlik için tekrar kontrol et
+        status: DeliveryStatus.QUEUED,
       },
       data: { status: DeliveryStatus.SENDING },
     });
 
-    // 3. Kilitlediğimiz kayıtları tüm verileriyle geri al
     const deliveries = await tx.notificationDelivery.findMany({
       where: {
         id: { in: ids },
@@ -137,5 +139,18 @@ const requeueFailedBatch = async (ids: string[]) => {
       status: DeliveryStatus.SENDING,
     },
     data: { status: DeliveryStatus.QUEUED },
+  });
+};
+
+const markInAppDeliveriesAsSent = async (deliveries: DeliveryWithToken[]) => {
+  if (deliveries.length === 0) return;
+  const ids = deliveries.map(d => d.id);
+  await prisma.notificationDelivery.updateMany({
+    where: { id: { in: ids } },
+    data: {
+      status: DeliveryStatus.SENT,
+      sentAt: new Date(),
+      providerMsgId: 'IN_APP_ONLY',
+    },
   });
 };

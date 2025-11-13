@@ -1,6 +1,7 @@
 import { Queue } from 'bullmq';
 import { NotificationTopic } from '@prisma/client';
 import { bullmqConnection } from '../../core/config/bullmq';
+import logger from '../../core/config/logger';
 
 export const NOTIFICATION_QUEUE_NAME = 'notification-event-queue';
 
@@ -29,5 +30,6 @@ export const notificationQueue = new Queue<NotificationEventPayload>(NOTIFICATIO
 });
 
 export const sendNotificationEvent = async (payload: NotificationEventPayload) => {
+  logger.info('sendNotificationEvent', { payload });
   return notificationQueue.add('send-notification', payload);
 };

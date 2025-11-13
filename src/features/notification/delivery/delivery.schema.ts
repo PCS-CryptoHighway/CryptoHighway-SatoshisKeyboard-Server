@@ -6,7 +6,7 @@ export const createNotificationDeliveryCommandSchema = z.object({
   title: z.string().min(1),
   body: z.string().min(1),
 
-  deviceTokenId: z.string(),
+  deviceTokenId: z.string().nullish(),
   userId: z.string().nullish(),
 
   dataJson: z.record(z.string(), jsonSchema.optional()).optional(),

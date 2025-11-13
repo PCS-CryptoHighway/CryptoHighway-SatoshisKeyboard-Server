@@ -24,42 +24,65 @@ export const sendNotification = async (payload: SendNotificationPayload) => {
       return;
     }
     const devices = await getActiveDeviceTokensByUserId(userId);
-    if (devices.length === 0) {
-      logger.debug(`[Notification] User ${userId} has no active devices. Skipping.`);
-      return;
-    }
     const template = await getNotificationTemplateByKey(templateKey);
     if (!template) {
       logger.error(`[Notification] Template not found: ${templateKey}`);
       return;
     }
-    const uniqueLocales = [...new Set(devices.map(d => d.locale))];
-    const contentMap = await getRenderedTemplateMap(template.id, uniqueLocales);
-    const deliveriesToCreate = devices.map(device => {
-      const content = contentMap.get(device.locale)!;
+    let deliveriesToCreate: any[] = [];
 
-      const titleRaw = payload.titleOverride ?? content.title;
-      const bodyRaw = payload.bodyOverride ?? content.body;
-      return {
-        userId,
-        deviceTokenId: device.id,
-        topic,
-        locale: device.locale,
-        timezone: device.timezone,
-        title: renderString(titleRaw, data),
-        body: renderString(bodyRaw, data),
-        dataJson: { ...(content.dataJson as object), ...data },
-        deepLink: payload.deepLinkOverride ?? content.deepLink,
-        imageUrl: payload.imageUrlOverride ?? content.imageUrl,
-        sound: content.sound,
-        status: DeliveryStatus.QUEUED,
-      };
-    });
+    if (devices.length > 0) {
+      const uniqueLocales = [...new Set(devices.map(d => d.locale))];
+      const contentMap = await getRenderedTemplateMap(template.id, uniqueLocales);
+
+      deliveriesToCreate = devices.map(device => {
+        const content = contentMap.get(device.locale)!;
+        const titleRaw = payload.titleOverride ?? content.title;
+        const bodyRaw = payload.bodyOverride ?? content.body;
+
+        return {
+          userId,
+          deviceTokenId: device.id,
+          topic,
+          locale: device.locale,
+          timezone: device.timezone,
+          title: renderString(titleRaw, data),
+          body: renderString(bodyRaw, data),
+          dataJson: { ...(content.dataJson as object), ...data },
+          deepLink: payload.deepLinkOverride ?? content.deepLink,
+          imageUrl: payload.imageUrlOverride ?? content.imageUrl,
+          sound: content.sound,
+          status: DeliveryStatus.QUEUED,
+        };
+      });
+    } else {
+      const defaultLocale = 'tr-TR';
+      const contentMap = await getRenderedTemplateMap(template.id, [defaultLocale]);
+      const content = contentMap.get(defaultLocale);
+
+      if (content) {
+        const titleRaw = payload.titleOverride ?? content.title;
+        const bodyRaw = payload.bodyOverride ?? content.body;
+
+        deliveriesToCreate.push({
+          userId,
+          deviceTokenId: null,
+          topic,
+          locale: defaultLocale,
+          timezone: 'Europe/Istanbul',
+          title: renderString(titleRaw, data),
+          body: renderString(bodyRaw, data),
+          dataJson: { ...(content.dataJson as object), ...data },
+          deepLink: payload.deepLinkOverride ?? content.deepLink,
+          imageUrl: payload.imageUrlOverride ?? content.imageUrl,
+          sound: content.sound,
+          status: DeliveryStatus.QUEUED,
+        });
+      }
+    }
+
     if (deliveriesToCreate.length > 0) {
       await createManyDeliveries(deliveriesToCreate);
-      logger.info(
-        `[Notification] Queued ${deliveriesToCreate.length} notifications for user ${userId}`,
-      );
     }
   } catch (error) {
     logger.error('[Notification] Failed to send event notification', { error, payload });
