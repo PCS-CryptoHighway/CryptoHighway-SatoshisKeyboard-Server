@@ -111,63 +111,68 @@ const offchainTrade = async (tx: TxOnly, cmd: CreateP2PTradeCommand, offer: P2PO
   }
 };
 
+// FIXME: Buraya daha sonra tekrar geleceğim şu anki çalışma durumunu düzeltmem lazım.
+/**
+ * @deprecated Bu özellik geçici olarak devre dışı bırakılmıştır. Lütfen kullanmayınız.
+ */
 const onchainTrade = async (tx: TxOnly, cmd: CreateP2PTradeCommand, offer: P2POffer) => {
   try {
-    if (offer.flow !== 'ONCHAIN_IN' || offer.quoteAsset !== 'USDT') {
-      throw new HttpError(400, 'OFFER_NOT_ONCHAIN_USDT');
-    }
-    const qty = new Prisma.Decimal(cmd.qty);
-    if (qty.lte(0)) throw new HttpError(400, 'INVALID_QTY');
-    if (offer.remainingQty.lt(qty)) throw new HttpError(400, 'INSUFFICIENT_REMAINING_QTY');
-    const reserved = await tryReserveOfferQty(tx, offer.id, qty);
-    if (!reserved) throw new HttpError(400, 'INSUFFICIENT_REMAINING_QTY');
-    const grossQuoteAmount = offer.unitPrice.mul(qty);
-    const raw = BigInt(Math.round(Number(grossQuoteAmount) * 10 ** USDT_DECIMALS));
-    const buyerWallet = await getWalletByUserId(cmd.buyerId);
-    if (!buyerWallet?.solanaPublicKey || buyerWallet.solanaLinkStatus !== 'VERIFIED') {
-      throw new HttpError(400, 'BUYER_WALLET_NOT_LINKED');
-    }
-    const buyerPubkey = buyerWallet.solanaPublicKey;
-    const hotAtaPk = await getHotUsdtAta();
-    const trade = await tx.p2PTrade.create({
-      data: {
-        offerId: offer.id,
-        buyerId: cmd.buyerId,
-        flow: offer.flow,
-        baseAsset: offer.baseAsset,
-        quoteAsset: offer.quoteAsset,
-        unitPrice: offer.unitPrice,
-        qty: qty,
-        grossQuoteAmount,
-        status: 'PENDING',
-        escrowFromAddress: buyerPubkey,
-      },
-      select: { id: true },
-    });
+    // if (offer.flow !== 'ONCHAIN_IN' || offer.quoteAsset !== 'USDT') {
+    //   throw new HttpError(400, 'OFFER_NOT_ONCHAIN_USDT');
+    // }
+    // const qty = new Prisma.Decimal(cmd.qty);
+    // if (qty.lte(0)) throw new HttpError(400, 'INVALID_QTY');
+    // if (offer.remainingQty.lt(qty)) throw new HttpError(400, 'INSUFFICIENT_REMAINING_QTY');
+    // const reserved = await tryReserveOfferQty(tx, offer.id, qty);
+    // if (!reserved) throw new HttpError(400, 'INSUFFICIENT_REMAINING_QTY');
+    // const grossQuoteAmount = offer.unitPrice.mul(qty);
+    // const raw = BigInt(Math.round(Number(grossQuoteAmount) * 10 ** USDT_DECIMALS));
+    // const buyerWallet = await getWalletByUserId(cmd.buyerId);
+    // if (!buyerWallet?.solanaPublicKey || buyerWallet.solanaLinkStatus !== 'VERIFIED') {
+    //   throw new HttpError(400, 'BUYER_WALLET_NOT_LINKED');
+    // }
+    // const buyerPubkey = buyerWallet.solanaPublicKey;
+    // const hotAtaPk = await getHotUsdtAta();
+    // const trade = await tx.p2PTrade.create({
+    //   data: {
+    //     offerId: offer.id,
+    //     buyerId: cmd.buyerId,
+    //     flow: offer.flow,
+    //     baseAsset: offer.baseAsset,
+    //     quoteAsset: offer.quoteAsset,
+    //     unitPrice: offer.unitPrice,
+    //     qty: qty,
+    //     grossQuoteAmount,
+    //     status: 'PENDING',
+    //     escrowFromAddress: buyerPubkey,
+    //   },
+    //   select: { id: true },
+    // });
 
-    const memo = buildEscrowMemo(trade.id);
+    // const memo = buildEscrowMemo(trade.id);
 
-    await tx.p2PTrade.update({
-      where: { id: trade.id },
-      data: {
-        escrowExpectedMemo: memo,
-      },
-    });
+    // await tx.p2PTrade.update({
+    //   where: { id: trade.id },
+    //   data: {
+    //     escrowExpectedMemo: memo,
+    //   },
+    // });
 
-    return {
-      id: trade.id,
-      status: 'PENDING' as const,
-      payment: {
-        network: 'solana',
-        mint: USDT_MINT.toBase58(),
-        decimals: USDT_DECIMALS,
-        destinationAta: hotAtaPk.toBase58(),
-        amountUi: grossQuoteAmount.toString(),
-        amountRaw: raw.toString(),
-        memo,
-        expiresAt: new Date(Date.now() + 1000 * 60 * 10).toISOString(),
-      },
-    };
+    // return {
+    //   id: trade.id,
+    //   status: 'PENDING' as const,
+    //   payment: {
+    //     network: 'solana',
+    //     mint: USDT_MINT.toBase58(),
+    //     decimals: USDT_DECIMALS,
+    //     destinationAta: hotAtaPk.toBase58(),
+    //     amountUi: grossQuoteAmount.toString(),
+    //     amountRaw: raw.toString(),
+    //     memo,
+    //     expiresAt: new Date(Date.now() + 1000 * 60 * 10).toISOString(),
+    //   },
+    // };
+    throw new HttpError(503, 'SERVICE_UNAVAILABLE');
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'P2PTrade');
