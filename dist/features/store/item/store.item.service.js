@@ -206,6 +206,7 @@ const purchaseStoreItem = async (storeItemId, buyerId) => {
                 price: result.price.toString(),
                 name: result.item.name,
                 id: result.itemId,
+                currency: result.currency,
                 quantity: result.quantity.toString(),
                 imageUrl: result.item.imageUrl,
                 path: 'sales',
@@ -342,7 +343,7 @@ const bidStoreItem = async (command) => {
             topic: client_1.NotificationTopic.MARKETPLACE,
             templateKey: 'store_item_bidded',
             data: {
-                bid: result.bid.toString(),
+                price: result.bid.toString(),
                 id: result.storeItemId,
                 name: result.storeItemName,
                 imageUrl: result.storeItemImageUrl,

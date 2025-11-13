@@ -16,6 +16,7 @@ const error_1 = require("../../core/types/error");
 const user_schema_1 = require("./user.schema");
 const validate_1 = require("../../utils/validate");
 const problems_1 = require("../../utils/problems");
+const client_1 = require("@prisma/client");
 const permission_service_1 = require("../../core/services/permission.service");
 const role_service_1 = require("../role/role.service");
 const wallet_service_1 = require("../wallet/wallet.service");
@@ -23,11 +24,12 @@ const filter_parser_1 = require("../../utils/filter-parser");
 const order_by_1 = require("../../utils/order-by");
 const user_config_1 = require("./user.config");
 const cursor_helper_1 = require("../../utils/cursor-helper");
+const preference_service_1 = require("../notification/preference/preference.service");
 /** Kimliği doğrulanmış kullanıcıyı oluşturur. */
 async function createUser(data) {
     try {
         logger_1.default.info('user.create.start', { data });
-        return await db_1.default.$transaction(async (tx) => {
+        const result = await db_1.default.$transaction(async (tx) => {
             const user = await tx.user.create({
                 data,
             });
@@ -37,6 +39,22 @@ async function createUser(data) {
             logger_1.default.info('user.create.end');
             return { data: user };
         });
+        (0, preference_service_1.createOrUpdateUserNotificationPreference)({
+            userId: result.data.id,
+            pushEnabled: true,
+            locale: 'tr-TR',
+            timezone: 'Europe/Istanbul',
+            allowedTopics: [
+                client_1.NotificationTopic.SYSTEM,
+                client_1.NotificationTopic.MARKETPLACE,
+                client_1.NotificationTopic.TRADE,
+                client_1.NotificationTopic.MARKETING,
+                client_1.NotificationTopic.SOCIAL,
+            ],
+        }).catch(error => {
+            logger_1.default.error('user.create.notification.preference.error', { error });
+        });
+        return result;
     }
     catch (error) {
         if (error instanceof error_1.HttpError)
