@@ -1,5 +1,10 @@
 import { google as googleApis, androidpublisher_v3 } from 'googleapis';
-import { IStoreAdapter, IStoreProduct, IValidationResult } from './store-provider.interfaces';
+import {
+  IStoreAdapter,
+  IStoreProduct,
+  ISubscriptionDetails,
+  IValidationResult,
+} from './store-provider.interfaces';
 import path from 'path';
 
 export class GoogleStoreAdapter implements IStoreAdapter {
@@ -84,5 +89,31 @@ export class GoogleStoreAdapter implements IStoreAdapter {
       packageName: this.packageName,
       token: purchaseToken,
     });
+  }
+
+  async getSubscription(
+    token: string,
+    subscriptionId: string,
+  ): Promise<ISubscriptionDetails | null> {
+    try {
+      const response = await this.publisher.purchases.subscriptions.get({
+        packageName: this.packageName,
+        subscriptionId: subscriptionId,
+        token: token,
+      });
+
+      const data = response.data;
+
+      return {
+        orderId: data.orderId || '',
+        expiryTimeMillis: parseInt(data.expiryTimeMillis || '0', 10),
+        autoRenewing: data.autoRenewing || false,
+        priceCurrencyCode: data.priceCurrencyCode || 'USD',
+        priceAmountMicros: parseInt(data.priceAmountMicros || '0', 10),
+        countryCode: data.countryCode || 'US',
+      };
+    } catch (error: any) {
+      return null;
+    }
   }
 }

@@ -1,6 +1,12 @@
-import { IStoreAdapter, IValidatePayload, IValidationResult } from './store-provider.interfaces';
+import {
+  IStoreAdapter,
+  ISubscriptionDetails,
+  IValidatePayload,
+  IValidationResult,
+} from './store-provider.interfaces';
 import { PaymentProvider } from '@prisma/client';
 import logger from '../../core/config/logger';
+import { AppleStoreAdapter } from './apple.adapter';
 
 export class StoreProviderService {
   private adapters: Map<PaymentProvider, IStoreAdapter>;
@@ -36,5 +42,20 @@ export class StoreProviderService {
   async getProducts(provider: PaymentProvider) {
     const adapter = this.adapters.get(provider);
     return adapter ? adapter.getProducts() : [];
+  }
+  async getSubscriptionDetails(
+    provider: PaymentProvider,
+    token: string,
+    productId: string,
+  ): Promise<ISubscriptionDetails | null> {
+    const adapter = this.adapters.get(provider);
+    if (!adapter) return null;
+    return adapter.getSubscription(token, productId);
+  }
+
+  // Apple Helper (decodeJWS kullanımı için)
+  getAppleAdapter(): AppleStoreAdapter | undefined {
+    const adapter = this.adapters.get(PaymentProvider.APPLE);
+    return adapter instanceof AppleStoreAdapter ? adapter : undefined;
   }
 }

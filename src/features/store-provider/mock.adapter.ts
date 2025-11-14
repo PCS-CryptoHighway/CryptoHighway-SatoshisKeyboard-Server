@@ -1,4 +1,9 @@
-import { IStoreAdapter, IStoreProduct, IValidationResult } from './store-provider.interfaces';
+import {
+  IStoreAdapter,
+  IStoreProduct,
+  ISubscriptionDetails,
+  IValidationResult,
+} from './store-provider.interfaces';
 import logger from '../../core/config/logger';
 
 export class MockStoreAdapter implements IStoreAdapter {
@@ -68,5 +73,10 @@ export class MockStoreAdapter implements IStoreAdapter {
   async consumePurchase(purchaseToken: string): Promise<void> {
     logger.debug('MOCK ADAPTER: consumePurchase() çağrıldı.', { purchaseToken });
     return Promise.resolve();
+  }
+
+  async getSubscription(productId: string): Promise<ISubscriptionDetails | null> {
+    logger.debug('MOCK ADAPTER: getSubscription() çağrıldı.', { productId });
+    return null;
   }
 }

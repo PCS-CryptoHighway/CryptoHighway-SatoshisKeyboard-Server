@@ -1,6 +1,8 @@
 import { NextFunction, Request, Response } from 'express';
 import { processAppleWebhook, processGoogleWebhook } from './subscription.service';
 
+// TESTLER YAZILACAK VE TEST EDİLECEK
+
 export const handleAppleWebhookHandler = async (
   req: Request,
   res: Response,

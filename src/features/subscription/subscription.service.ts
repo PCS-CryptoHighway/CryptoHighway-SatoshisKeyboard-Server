@@ -1,40 +1,52 @@
-import { SubscriptionStatus } from '@prisma/client';
+import { SubscriptionStatus, PaymentProvider } from '@prisma/client';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import prisma from '../../core/config/db';
 import { assignRole, removeRole } from '../role/role.service';
+import storeProviderService from '../store-provider';
 
-interface ApplePayload {
-  notificationType: 'DID_RENEW' | 'EXPIRED' | 'DID_FAIL_TO_RENEW' | 'SUBSCRIBED';
-  subtype?: string;
+// ---------- APPLE TYPES & HELPERS ----------
+
+type AppleNotificationPayload = {
+  notificationType: string;
   data: {
     signedTransactionInfo: string;
-    signedRenewalInfo: string;
+    signedRenewalInfo?: string;
   };
+};
+
+type AppleTransactionInfo = {
+  originalTransactionId: string;
+  expiresDate?: string | number;
+};
+
+type AppleRenewalInfo = {
+  autoRenewStatus: number; // 1 = on, 0 = off
+};
+
+function parseAppleJwt<T = any>(token: string): T {
+  const parts = token.split('.');
+  if (parts.length < 2) throw new Error('Invalid JWT');
+
+  const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+  const jsonPayload = Buffer.from(base64, 'base64').toString('utf8');
+
+  return JSON.parse(jsonPayload) as T;
 }
 
-function parseAppleJwt(token: string) {
-  const base64Url = token.split('.')[1];
-  const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-  const jsonPayload = decodeURIComponent(
-    atob(base64)
-      .split('')
-      .map(function (c) {
-        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-      })
-      .join(''),
-  );
-  return JSON.parse(jsonPayload);
-}
+// ---------- APPLE WEBHOOK ----------
 
 export const processAppleWebhook = async (body: { signedPayload: string }) => {
   try {
-    const decodedPayload = parseAppleJwt(body.signedPayload);
+    const decodedPayload = parseAppleJwt<AppleNotificationPayload>(body.signedPayload);
 
-    const transactionInfo = parseAppleJwt(decodedPayload.data.signedTransactionInfo);
+    const transactionInfo = parseAppleJwt<AppleTransactionInfo>(
+      decodedPayload.data.signedTransactionInfo,
+    );
 
     const { originalTransactionId, expiresDate } = transactionInfo;
-    const newExpiresAt = new Date(expiresDate);
+
+    const newExpiresAt = expiresDate ? new Date(Number(expiresDate)) : new Date();
 
     switch (decodedPayload.notificationType) {
       case 'DID_RENEW':
@@ -47,11 +59,12 @@ export const processAppleWebhook = async (body: { signedPayload: string }) => {
         );
         break;
 
-      case 'DID_CHANGE_RENEWAL_STATUS':
-        const renewalInfo = parseAppleJwt(decodedPayload.data.signedRenewalInfo);
+      case 'DID_CHANGE_RENEWAL_STATUS': {
+        const renewalInfo = parseAppleJwt<AppleRenewalInfo>(decodedPayload.data.signedRenewalInfo!);
         const isAutoRenewOn = renewalInfo.autoRenewStatus === 1;
         await updateAutoRenewStatus(originalTransactionId, isAutoRenewOn);
         break;
+      }
 
       case 'EXPIRED':
       case 'DID_FAIL_TO_RENEW':
@@ -80,21 +93,52 @@ export const processAppleWebhook = async (body: { signedPayload: string }) => {
   }
 };
 
-export const processGoogleWebhook = async (body: any) => {
+// ---------- GOOGLE WEBHOOK (GERÇEK PLAY API ENTEGRE) ----------
+
+type GooglePubSubBody = {
+  message: {
+    data: string; // base64
+    messageId?: string;
+    publishTime?: string;
+  };
+  subscription?: string;
+};
+
+type GoogleSubscriptionNotification = {
+  version: string;
+  packageName: string;
+  eventTimeMillis: string;
+  subscriptionNotification?: {
+    version: string;
+    notificationType: number;
+    purchaseToken: string;
+    subscriptionId: string;
+  };
+};
+
+export const processGoogleWebhook = async (body: GooglePubSubBody) => {
   try {
     const dataBuffer = Buffer.from(body.message.data, 'base64');
-    const dataJson = JSON.parse(dataBuffer.toString('utf-8'));
+    const dataJson = JSON.parse(dataBuffer.toString('utf-8')) as GoogleSubscriptionNotification;
+
     const { subscriptionNotification } = dataJson;
     if (!subscriptionNotification) return;
 
-    const { notificationType } = subscriptionNotification;
+    const { notificationType, purchaseToken, subscriptionId } = subscriptionNotification;
 
-    const purchaseDetails = {
-      orderId: 'GPA.1234...',
-      expiryTimeMillis: Date.now() + 86400000,
-    };
-    const originalTransactionId = purchaseDetails.orderId;
-    const newExpiresAt = new Date(Number(purchaseDetails.expiryTimeMillis));
+    const subDetails = await storeProviderService.getSubscriptionDetails(
+      PaymentProvider.GOOGLE,
+      purchaseToken,
+      subscriptionId,
+    );
+
+    if (!subDetails) {
+      return;
+    }
+
+    const originalTransactionId = subDetails.orderId || purchaseToken;
+    const newExpiresAt = new Date(subDetails.expiryTimeMillis);
+    const isAutoRenewing = subDetails.autoRenewing;
 
     switch (notificationType) {
       case 2:
@@ -105,6 +149,7 @@ export const processGoogleWebhook = async (body: any) => {
           newExpiresAt,
           true,
         );
+        await updateAutoRenewStatus(originalTransactionId, isAutoRenewing);
         break;
 
       case 3:
@@ -119,6 +164,7 @@ export const processGoogleWebhook = async (body: any) => {
           newExpiresAt,
           false,
         );
+        await updateAutoRenewStatus(originalTransactionId, isAutoRenewing);
         break;
 
       case 12:
@@ -129,6 +175,10 @@ export const processGoogleWebhook = async (body: any) => {
           newExpiresAt,
           false,
         );
+        await updateAutoRenewStatus(originalTransactionId, isAutoRenewing);
+        break;
+
+      default:
         break;
     }
 
@@ -158,17 +208,28 @@ async function updateSubscriptionStatus(
 
   if (!subscription) return;
 
+  if (!subscription.subscriptionPlan.roleToAssign) {
+    await prisma.userSubscription.update({
+      where: { id: subscription.id },
+      data: {
+        status,
+        expiresAt,
+      },
+    });
+    return;
+  }
+
   await prisma.$transaction(async tx => {
     await tx.userSubscription.update({
       where: { id: subscription.id },
       data: {
         status,
         expiresAt,
-        isAutoRenewing: status === SubscriptionStatus.ACTIVE,
+        isAutoRenewing: subscription.isAutoRenewing,
       },
     });
 
-    const roleName = subscription.subscriptionPlan.roleToAssign.name;
+    const roleName = subscription.subscriptionPlan.roleToAssign!.name;
     const userId = subscription.userId;
 
     if (grantRole) {
@@ -193,7 +254,7 @@ async function updateSubscriptionStatus(
 }
 
 async function updateAutoRenewStatus(originalTransactionId: string, isAutoRenewing: boolean) {
-  await prisma.userSubscription.update({
+  await prisma.userSubscription.updateMany({
     where: { originalTransactionId },
     data: { isAutoRenewing },
   });

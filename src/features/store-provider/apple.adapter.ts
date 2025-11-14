@@ -3,7 +3,12 @@ import jwt from 'jsonwebtoken';
 import fs from 'fs';
 import path from 'path';
 import logger from '../../core/config/logger';
-import { IStoreAdapter, IStoreProduct, IValidationResult } from './store-provider.interfaces';
+import {
+  IStoreAdapter,
+  IStoreProduct,
+  ISubscriptionDetails,
+  IValidationResult,
+} from './store-provider.interfaces';
 
 interface AppleTransactionInfo {
   transactionId: string;
@@ -129,6 +134,13 @@ export class AppleStoreAdapter implements IStoreAdapter {
   async consumePurchase(purchaseToken: string): Promise<void> {
     logger.debug('Apple.consumePurchase called, but no action is needed.', { purchaseToken });
     return Promise.resolve();
+  }
+
+  async getSubscription(
+    token: string,
+    subscriptionId: string,
+  ): Promise<ISubscriptionDetails | null> {
+    return null;
   }
 
   private generateJWT(audience: 'appstoreconnect-v1' | 'appstore'): string {
