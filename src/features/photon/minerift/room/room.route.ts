@@ -7,8 +7,16 @@ import {
   joinRoomHandler,
   leaveRoomHandler,
   getParticipantHandler,
+  submitScoreHandler,
+  startGameHandler,
+  mineHandler,
 } from './room.controller';
-import { createRoomRequestSchema, joinRoomRequestSchema } from './room.schema';
+import {
+  createRoomRequestSchema,
+  joinRoomRequestSchema,
+  submitScoreRequestSchema,
+  mineRequestSchema,
+} from './room.schema';
 import { validator } from '../../../../core/middlewares/validator';
 
 const router = Router();
@@ -20,5 +28,8 @@ router.post('/:id/cancel', cancelRoomHandler);
 router.post('/:id/change-host', changeHostHandler);
 router.get('/:id', getRoomHandler);
 router.get('/:id/participant', getParticipantHandler);
+router.post('/:id/submit-score', validator(submitScoreRequestSchema), submitScoreHandler);
+router.post('/:id/start-game', startGameHandler);
+router.post('/:id/mine', validator(mineRequestSchema), mineHandler);
 
 export default router;

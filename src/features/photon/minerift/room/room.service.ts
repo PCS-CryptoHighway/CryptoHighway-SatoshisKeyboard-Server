@@ -10,8 +10,9 @@ import {
   changeHostCommandSchema,
   submitScoreCommandSchema,
   startGameCommandSchema,
+  mineCommandSchema,
 } from './room.schema';
-import { Prisma, RoomStatus } from '@prisma/client';
+import { GameCurrency, Prisma, RoomStatus } from '@prisma/client';
 import { ListItemRequest } from '../../../../core/types/schema';
 import logger from '../../../../core/config/logger';
 import { buildWhere } from '../../../../utils/filter-parser';
@@ -21,6 +22,8 @@ import { RoomListView } from './room.types';
 import { ROOM_CURSOR_DEFAULTS, ROOM_SORT_CFG } from './room.config';
 import { ensurePermission } from '../../../../core/services/permission.service';
 import { getUserItemById } from '../../../user/item/user.item.service';
+import { Decimal } from '@prisma/client/runtime/library';
+import { depositFunds } from '../../../wallet/wallet.service';
 
 const getRoomSelect = {
   id: true,
@@ -49,7 +52,12 @@ export const createRoom = async (cmd: unknown) => {
         select: getRoomSelect,
       });
       await joinRoom(
-        { photonRoomId: room.photonRoomId, userId: data.hostId, items: data.items },
+        {
+          photonRoomId: room.photonRoomId,
+          userId: data.hostId,
+          items: data.items,
+          actorNumber: data.actorNumber,
+        },
         tx,
       );
       return room;
@@ -63,7 +71,7 @@ export const createRoom = async (cmd: unknown) => {
 
 export const joinRoom = async (cmd: unknown, tx: Tx = prisma) => {
   try {
-    const { photonRoomId, userId, items } = validate(joinRoomCommandSchema, cmd);
+    const { photonRoomId, userId, items, actorNumber } = validate(joinRoomCommandSchema, cmd);
     const room = await prisma.room.findUnique({
       where: { photonRoomId, status: RoomStatus.ACTIVE },
       select: {
@@ -88,6 +96,7 @@ export const joinRoom = async (cmd: unknown, tx: Tx = prisma) => {
       data: {
         photonRoomId: room.photonRoomId,
         userId,
+        actorNumber,
         equipmentItems: {
           create: userItems.map(ui => ({
             userItem: { connect: { id: ui.userItemId } },
@@ -127,13 +136,16 @@ export const leaveRoom = async (cmd: unknown, tx: Tx = prisma) => {
     if (!room) {
       throw new HttpError(404, 'Active or running room not found.');
     }
+
     const isHostLeaving = room.hostId === userId;
     const remainingPlayersCount = room._count.players - 1;
+
     await tx.participant.delete({
       where: {
         photonRoomId_userId: { photonRoomId: room.photonRoomId, userId },
       },
     });
+
     if (remainingPlayersCount === 0) {
       const newStatus =
         room.status === RoomStatus.ACTIVE ? RoomStatus.CANCELLED : RoomStatus.FINISHED;
@@ -148,10 +160,11 @@ export const leaveRoom = async (cmd: unknown, tx: Tx = prisma) => {
       });
       return;
     }
+
     if (isHostLeaving) {
       const nextHost = await tx.participant.findFirst({
         where: { photonRoomId: room.photonRoomId },
-        orderBy: { createdAt: 'asc' },
+        orderBy: { actorNumber: 'asc' },
         select: { userId: true },
       });
 
@@ -448,6 +461,44 @@ export const submitScore = async (cmd: unknown, tx: Tx = prisma) => {
     });
 
     return updatedRoom;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Room');
+  }
+};
+
+export const mine = async (cmd: unknown) => {
+  try {
+    const parsed = validate(mineCommandSchema, cmd);
+    await prisma.$transaction(async tx => {
+      const room = await tx.room.findFirst({
+        where: {
+          photonRoomId: parsed.photonRoomId,
+          status: RoomStatus.RUNNING,
+          players: { some: { userId: parsed.userId } },
+        },
+        select: {
+          id: true,
+          hostId: true,
+          status: true,
+          players: { select: { userId: true } },
+          _count: { select: { players: true } },
+        },
+      });
+      if (!room) {
+        throw new HttpError(404, 'Room not found.');
+      }
+      const reward = new Decimal(room._count.players).mul(parsed.mined);
+      const depositPromises = room.players.map(player =>
+        depositFunds(tx, {
+          userId: player.userId,
+          currency: GameCurrency.USD,
+          amount: reward,
+        }),
+      );
+      await Promise.all(depositPromises);
+    });
+    logger.info('photon.rooms.mine.success', { photonRoomId: parsed.photonRoomId });
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Room');

@@ -6,6 +6,7 @@ export const createRoomRequestSchema = z.object({
     gameId: z.string().min(1, 'Game ID is required'),
     photonRoomId: z.string().min(1, 'Photon Room ID is required'),
     items: z.array(z.string()),
+    actorNumber: z.number().positive(),
   }),
 });
 
@@ -14,12 +15,14 @@ export const createRoomCommandSchema = z.object({
   photonRoomId: z.string().min(1, 'Photon Room ID is required'),
   hostId: z.string().min(1, 'Host ID is required'),
   items: z.array(z.string()),
+  actorNumber: z.number().positive(),
 });
 
 // --- Join Room ---
 export const joinRoomRequestSchema = z.object({
   body: z.object({
     items: z.array(z.string()),
+    actorNumber: z.number().positive(),
   }),
   params: z.object({
     id: z.string().min(1, 'Room ID is required'),
@@ -30,6 +33,7 @@ export const joinRoomCommandSchema = z.object({
   photonRoomId: z.string().min(1, 'Photon Room ID is required'),
   userId: z.string().min(1, 'User ID is required'),
   items: z.array(z.string()),
+  actorNumber: z.number().positive(),
 });
 
 // --- Leave Room ---
@@ -56,12 +60,24 @@ export const startGameCommandSchema = z.object({
 
 export const submitScoreRequestSchema = z.object({
   body: z.object({
-    score: z.string().min(1, 'Score is required'),
+    score: z.number().positive(),
   }),
 });
 
 export const submitScoreCommandSchema = z.object({
-  score: z.string().min(1, 'Score is required'),
+  score: z.number().positive(),
   photonRoomId: z.string().min(1, 'Photon Room ID is required'),
+  userId: z.string().min(1, 'User ID is required'),
+});
+
+export const mineRequestSchema = z.object({
+  body: z.object({
+    mined: z.number().positive(),
+  }),
+});
+
+export const mineCommandSchema = z.object({
+  photonRoomId: z.string().min(1, 'Photon Room ID is required'),
+  mined: z.number().positive(),
   userId: z.string().min(1, 'User ID is required'),
 });
