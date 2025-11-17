@@ -11,7 +11,7 @@ import {
   transferOneToOneFunds,
   withDrawFunds,
 } from '../../wallet/wallet.service';
-import { getHotUsdtAta, buildEscrowMemo, USDT_DECIMALS, USDT_MINT } from '../onchain-helpers';
+// import { getHotUsdtAta, buildEscrowMemo, USDT_DECIMALS, USDT_MINT } from '../onchain-helpers';
 import { prismaProblems } from '../../../utils/problems';
 import { ListItemRequest } from '../../../core/types/schema';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
