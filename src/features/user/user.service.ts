@@ -7,7 +7,7 @@ import { validate } from '../../utils/validate';
 import { prismaProblems } from '../../utils/problems';
 import { ListItemRequest } from '../../core/types/schema';
 import { NotificationTopic, Prisma } from '@prisma/client';
-import { ensurePermission } from '../../core/services/permission.service';
+import { ensurePermission, hasRole } from '../../core/services/permission.service';
 import { assignRole } from '../role/role.service';
 import { createWallet } from '../wallet/wallet.service';
 import { buildWhere } from '../../utils/filter-parser';
@@ -15,8 +15,8 @@ import { buildOrderBy } from '../../utils/order-by';
 import { USER_CURSOR_DEFAULTS, USER_SORT_CFG } from './user.config';
 import { listWithCursorKeyset } from '../../utils/cursor-helper';
 import { createOrUpdateUserNotificationPreference } from '../notification/preference/preference.service';
+import { getSecureContext } from '../../core/config/context';
 
-/** Kimliği doğrulanmış kullanıcıyı oluşturur. */
 export async function createUser(data: CreateUserCommand) {
   try {
     logger.info('user.create.start', { data });
@@ -53,17 +53,19 @@ export async function createUser(data: CreateUserCommand) {
   }
 }
 
-/** Kimliği doğrulanmış kullanıcıyı getirir ve lastLoginAt alanını günceller. */
 export async function getUser(id: string) {
   try {
-    logger.debug('user.get_auth.start', { id });
+    logger.debug('user.get.start', { id });
+    const isAdmin = hasRole('ADMIN');
+    if (!isAdmin && id !== getSecureContext()?.userId) {
+      throw new HttpError(403, 'Forbidden', { reason: 'NOT_ALLOWED' });
+    }
     const lastLoginAt = new Date();
     const user = await prisma.user.update({
       where: { id },
       data: { lastLoginAt },
     });
-    ensurePermission('user/OWN_READ', { allowRoles: ['USER'], ownerId: id });
-    logger.info('user.get_auth.success', { id: user.id, lastLoginAt });
+    logger.info('user.get.success', { id: user.id, lastLoginAt });
     return { data: user };
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -71,11 +73,13 @@ export async function getUser(id: string) {
   }
 }
 
-/** Kimliği doğrulanmış kullanıcıyı günceller. */
 export async function updateUser(data: UpdateUserCommand) {
   const { id, ...updateFields } = data;
   try {
-    ensurePermission('user/OWN_UPDATE', { allowRoles: ['USER'], ownerId: id });
+    const isAdmin = hasRole('ADMIN');
+    if (!isAdmin && id !== getSecureContext()?.userId) {
+      throw new HttpError(403, 'Forbidden', { reason: 'NOT_ALLOWED' });
+    }
     logger.debug('user.update.start', { id });
     validate(updateUserCommandSchema, data);
     const user = await prisma.user.update({
@@ -90,10 +94,12 @@ export async function updateUser(data: UpdateUserCommand) {
   }
 }
 
-/** Kimliği doğrulanmış kullanıcıyı siler. */
 export async function deleteUser(id: string) {
   try {
-    ensurePermission('user/OWN_DELETE', { allowRoles: ['USER'], ownerId: id });
+    const isAdmin = hasRole('ADMIN');
+    if (!isAdmin && id !== getSecureContext()?.userId) {
+      throw new HttpError(403, 'Forbidden', { reason: 'NOT_ALLOWED' });
+    }
     logger.debug('user.delete.start', { id });
     await prisma.user.delete({ where: { id: id } });
     logger.info('user.delete.success', { id });
@@ -103,11 +109,9 @@ export async function deleteUser(id: string) {
   }
 }
 
-/** Kullanıcının item'larını listeler (paged/list). */
 export async function listUsers(req: ListItemRequest) {
   try {
     const { search, query, cursor, limit, sort } = req.query;
-    ensurePermission('user/QUERY');
     logger.debug('user.list.start', {
       search,
       query,
@@ -144,11 +148,13 @@ export async function listUsers(req: ListItemRequest) {
   }
 }
 
-/** Kullanıcının cüzdanını getirir. */
 export async function getUserWallet(id: string) {
   try {
-    ensurePermission('user/OWN_READ', { allowRoles: ['USER'], ownerId: id });
     logger.debug('user.wallet.get.start', { id });
+    const isAdmin = hasRole('ADMIN');
+    if (!isAdmin && id !== getSecureContext()?.userId) {
+      throw new HttpError(403, 'Forbidden', { reason: 'NOT_ALLOWED' });
+    }
     let wallet = await prisma.wallet.findUnique({
       where: { userId: id },
     });
