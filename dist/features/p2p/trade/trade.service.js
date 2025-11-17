@@ -12,6 +12,7 @@ const offer_service_1 = require("../offer/offer.service");
 const trade_schema_1 = require("./trade.schema");
 const client_1 = require("@prisma/client");
 const wallet_service_1 = require("../../wallet/wallet.service");
+// import { getHotUsdtAta, buildEscrowMemo, USDT_DECIMALS, USDT_MINT } from '../onchain-helpers';
 const problems_1 = require("../../../utils/problems");
 const cursor_helper_1 = require("../../../utils/cursor-helper");
 const order_by_1 = require("../../../utils/order-by");
