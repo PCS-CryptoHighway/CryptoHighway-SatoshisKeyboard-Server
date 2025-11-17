@@ -48,3 +48,20 @@ export const changeHostCommandSchema = z.object({
   photonRoomId: z.string().min(1, 'Photon Room ID is required'),
   newHostUserId: z.string().min(1, 'New Host User ID is required'),
 });
+
+export const startGameCommandSchema = z.object({
+  photonRoomId: z.string().min(1, 'Photon Room ID is required'),
+  userId: z.string().min(1, 'User ID is required'),
+});
+
+export const submitScoreRequestSchema = z.object({
+  body: z.object({
+    score: z.string().min(1, 'Score is required'),
+  }),
+});
+
+export const submitScoreCommandSchema = z.object({
+  score: z.string().min(1, 'Score is required'),
+  photonRoomId: z.string().min(1, 'Photon Room ID is required'),
+  userId: z.string().min(1, 'User ID is required'),
+});

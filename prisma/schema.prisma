@@ -413,11 +413,14 @@ model Room {
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
   cancelledAt  DateTime?
+  runningAt    DateTime?
+  finishedAt   DateTime?
+  score        String?
+
 
   host    User          @relation("HostRooms", fields: [hostId], references: [id], onDelete: Cascade)
   game    Game          @relation(fields: [gameId], references: [id], onDelete: Cascade)
   players Participant[]
-  matches Match?
 
   @@index([status])
   @@index([gameId])
@@ -425,16 +428,16 @@ model Room {
 
 model Participant {
   id        String   @id @default(uuid())
-  roomId    String
+  photonRoomId    String
   userId    String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  room      Room     @relation(fields: [photonRoomId], references: [photonRoomId], onDelete: Cascade)
 
   equipmentItems ParticipantEquipmentItem[]
 
-  @@unique([roomId, userId])
+  @@unique([photonRoomId, userId])
 }
 
 model ParticipantEquipmentItem {
@@ -448,21 +451,6 @@ model ParticipantEquipmentItem {
   userItem    UserItem    @relation(fields: [userItemId], references: [id], onDelete: Cascade)
 
   @@unique([participantId, userItemId])
-}
-
-model Match {
-  id         String      @id @default(uuid())
-  roomId     String      @unique
-  status     MatchStatus @default(ACTIVE)
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
-  finishedAt DateTime?
-  score      String?
-  reward     Decimal?    @db.Decimal(20, 2)
-  room       Room        @relation(fields: [roomId], references: [id], onDelete: Cascade)
-
-  @@index([roomId])
-  @@index([status, roomId])
 }
 
 model ApiKey {
@@ -1035,12 +1023,6 @@ enum FriendRequestStatus {
 enum RoomStatus {
   ACTIVE
   RUNNING
-  FINISHED
-  CANCELLED
-}
-
-enum MatchStatus {
-  ACTIVE
   FINISHED
   CANCELLED
 }

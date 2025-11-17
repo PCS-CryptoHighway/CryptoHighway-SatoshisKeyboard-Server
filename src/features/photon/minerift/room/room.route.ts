@@ -9,7 +9,7 @@ import {
   getParticipantHandler,
 } from './room.controller';
 import { createRoomRequestSchema, joinRoomRequestSchema } from './room.schema';
-import { validator } from '../../../core/middlewares/validator';
+import { validator } from '../../../../core/middlewares/validator';
 
 const router = Router();
 

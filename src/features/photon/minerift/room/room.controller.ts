@@ -6,12 +6,14 @@ import {
   getRoomByPhotonId,
   joinRoom,
   leaveRoom,
-  getRoomParticipantByRoomIdAndUserId,
+  getRoomParticipantByPhotonRoomIdAndUserId,
   listRoom,
+  startGame,
+  submitScore,
 } from './room.service';
-import { AuthRequest } from '../../../core/types/request';
-import { HttpError } from '../../../core/types/error';
-import { listItemRequestSchema } from '../../../core/types/schema';
+import { AuthRequest } from '../../../../core/types/request';
+import { HttpError } from '../../../../core/types/error';
+import { listItemRequestSchema } from '../../../../core/types/schema';
 
 export const createRoomHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
@@ -94,7 +96,7 @@ export const getParticipantHandler = async (
     if (!userId) {
       throw new HttpError(401, 'Unauthorized');
     }
-    const participant = await getRoomParticipantByRoomIdAndUserId(id, userId);
+    const participant = await getRoomParticipantByPhotonRoomIdAndUserId(id, userId);
     res.status(200).json({ data: participant });
   } catch (error) {
     next(error);
@@ -106,6 +108,28 @@ export const getRoomListHandler = async (req: AuthRequest, res: Response, next: 
     const query = listItemRequestSchema.parse({ query: req.query });
     const rooms = await listRoom(query);
     res.status(200).json(rooms);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const startGameHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const { id } = req.params;
+    const userId = req.user?.uid;
+    const room = await startGame({ photonRoomId: id, userId });
+    res.status(200).json({ data: room });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const submitScoreHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const { id } = req.params;
+    const userId = req.user?.uid;
+    const room = await submitScore({ photonRoomId: id, userId, score: req.body.score });
+    res.status(200).json({ data: room });
   } catch (error) {
     next(error);
   }
