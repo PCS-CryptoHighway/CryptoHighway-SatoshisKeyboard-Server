@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.StoreProviderService = void 0;
 const client_1 = require("@prisma/client");
 const logger_1 = __importDefault(require("../../core/config/logger"));
+const apple_adapter_1 = require("./apple.adapter");
 class StoreProviderService {
     adapters;
     constructor(googleAdapter, appleAdapter) {
@@ -36,6 +37,17 @@ class StoreProviderService {
     async getProducts(provider) {
         const adapter = this.adapters.get(provider);
         return adapter ? adapter.getProducts() : [];
+    }
+    async getSubscriptionDetails(provider, token, productId) {
+        const adapter = this.adapters.get(provider);
+        if (!adapter)
+            return null;
+        return adapter.getSubscription(token, productId);
+    }
+    // Apple Helper (decodeJWS kullanımı için)
+    getAppleAdapter() {
+        const adapter = this.adapters.get(client_1.PaymentProvider.APPLE);
+        return adapter instanceof apple_adapter_1.AppleStoreAdapter ? adapter : undefined;
     }
 }
 exports.StoreProviderService = StoreProviderService;

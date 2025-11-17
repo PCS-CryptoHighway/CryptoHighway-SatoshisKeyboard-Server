@@ -105,6 +105,9 @@ class AppleStoreAdapter {
         logger_1.default.debug('Apple.consumePurchase called, but no action is needed.', { purchaseToken });
         return Promise.resolve();
     }
+    async getSubscription(token, subscriptionId) {
+        return null;
+    }
     generateJWT(audience) {
         const privateKey = fs_1.default.readFileSync(this.keyPath, 'utf8');
         const token = jsonwebtoken_1.default.sign({

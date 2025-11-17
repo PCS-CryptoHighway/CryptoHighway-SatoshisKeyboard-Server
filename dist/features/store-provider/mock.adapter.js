@@ -64,6 +64,10 @@ class MockStoreAdapter {
         logger_1.default.debug('MOCK ADAPTER: consumePurchase() çağrıldı.', { purchaseToken });
         return Promise.resolve();
     }
+    async getSubscription(productId) {
+        logger_1.default.debug('MOCK ADAPTER: getSubscription() çağrıldı.', { productId });
+        return null;
+    }
 }
 exports.MockStoreAdapter = MockStoreAdapter;
 //# sourceMappingURL=mock.adapter.js.map

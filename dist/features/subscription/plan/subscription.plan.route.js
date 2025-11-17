@@ -1,0 +1,11 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const subscription_plan_controller_1 = require("./subscription.plan.controller");
+const validator_1 = require("../../../core/middlewares/validator");
+const subscription_plan_schema_1 = require("./subscription.plan.schema");
+const permission_1 = require("../../../core/middlewares/permission");
+const router = (0, express_1.Router)();
+router.post('/', (0, permission_1.requirePermission)('subscriptionPlan/CREATE', ['ADMIN']), (0, validator_1.validator)(subscription_plan_schema_1.createSubscriptionPlanRequestSchema), subscription_plan_controller_1.createSubscriptionPlanHandler);
+exports.default = router;
+//# sourceMappingURL=subscription.plan.route.js.map

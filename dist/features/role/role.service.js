@@ -5,17 +5,17 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getRoleUsers = exports.getRolePermissions = exports.deleteRolePermissions = exports.addRolePermissions = exports.listRole = exports.getRole = exports.deleteRole = exports.updateRole = exports.createRole = void 0;
 exports.assignRole = assignRole;
+exports.removeRole = removeRole;
 const db_1 = __importDefault(require("../../core/config/db"));
 const validate_1 = require("../../utils/validate");
 const role_schema_1 = require("./role.schema");
 const error_1 = require("../../core/types/error");
 const problems_1 = require("../../utils/problems");
 const logger_1 = __importDefault(require("../../core/config/logger"));
-const permission_service_1 = require("../../core/services/permission.service");
+const role_schema_2 = require("./role.schema");
 /** Rol oluşturma use-case'i. */
 const createRole = async (data) => {
     try {
-        (0, permission_service_1.ensurePermission)('role/CREATE', { allowRoles: ['ADMIN'] });
         logger_1.default.debug('role.create.start', { name: data?.name });
         (0, validate_1.validate)(role_schema_1.createRoleCommandSchema, data);
         const result = await db_1.default.role.create({
@@ -34,7 +34,6 @@ exports.createRole = createRole;
 /** Rol güncelleme use-case'i. */
 const updateRole = async (data) => {
     try {
-        (0, permission_service_1.ensurePermission)('role/UPDATE', { allowRoles: ['ADMIN'] });
         logger_1.default.debug('role.update.start', { id: data?.id });
         (0, validate_1.validate)(role_schema_1.updateRoleCommandSchema, data);
         const result = await db_1.default.role.update({
@@ -54,7 +53,6 @@ exports.updateRole = updateRole;
 /** Rol silme use-case'i. */
 const deleteRole = async (id) => {
     try {
-        (0, permission_service_1.ensurePermission)('role/DELETE', { allowRoles: ['ADMIN'] });
         logger_1.default.debug('role.delete.start', { id });
         const result = await db_1.default.role.delete({
             where: { id },
@@ -71,7 +69,6 @@ exports.deleteRole = deleteRole;
 /** Tekil rol sorgusu. */
 const getRole = async (id) => {
     try {
-        (0, permission_service_1.ensurePermission)('role/READ', { allowRoles: ['ADMIN'] });
         logger_1.default.debug('role.get.start', { id });
         const result = await db_1.default.role.findUnique({
             where: { id },
@@ -92,7 +89,6 @@ exports.getRole = getRole;
 const listRole = async (req) => {
     const { search, query, page, size, sort } = req.query;
     try {
-        (0, permission_service_1.ensurePermission)('role/QUERY', { allowRoles: ['ADMIN'] });
         logger_1.default.debug('role.list.start', { search, query, page, size, sort });
         const isPaged = page !== undefined && size !== undefined;
         const [items, totalItems] = await Promise.all([
@@ -132,7 +128,6 @@ exports.listRole = listRole;
 /** Role permission ekleme. */
 const addRolePermissions = async (data) => {
     try {
-        (0, permission_service_1.ensurePermission)('role/CREATE', { allowRoles: ['ADMIN'] });
         logger_1.default.debug('rolePermission.add.start', {
             roleId: data?.roleId,
             count: data?.permissionIds?.length,
@@ -159,7 +154,6 @@ exports.addRolePermissions = addRolePermissions;
 /** Role permission silme. */
 const deleteRolePermissions = async (data) => {
     try {
-        (0, permission_service_1.ensurePermission)('role/DELETE', { allowRoles: ['ADMIN'] });
         logger_1.default.debug('rolePermission.delete.start', {
             roleId: data?.roleId,
             all: data?.all,
@@ -195,7 +189,6 @@ const deleteRolePermissions = async (data) => {
 exports.deleteRolePermissions = deleteRolePermissions;
 const getRolePermissions = async (roleId) => {
     try {
-        (0, permission_service_1.ensurePermission)('role/READ', { allowRoles: ['ADMIN'] });
         logger_1.default.debug('rolePermission.get.start', { roleId });
         const rolePermissions = await db_1.default.rolePermission.findMany({
             where: { roleId },
@@ -213,7 +206,6 @@ const getRolePermissions = async (roleId) => {
 exports.getRolePermissions = getRolePermissions;
 const getRoleUsers = async (roleId) => {
     try {
-        (0, permission_service_1.ensurePermission)('role/READ', { allowRoles: ['ADMIN'] });
         logger_1.default.debug('roleUser.get.start', { roleId });
         const users = await db_1.default.userRole.findMany({
             where: { roleId },
@@ -248,18 +240,32 @@ async function assignRole(data, db = db_1.default) {
     try {
         logger_1.default.debug('role.assign.start');
         const { roleName, assignedBy, userId } = (0, validate_1.validate)(role_schema_1.assignRoleCommandSchema, data);
-        if (!(roleName === 'USER' && assignedBy === userId)) {
-            (0, permission_service_1.ensurePermission)('role/ASSIGN');
-        }
         const role = await getRoleByName(db, roleName);
         const userRole = await db.userRole.upsert({
-            where: { userId_roleId: { userId, roleId: role.id } }, // DİKKAT: role.id
+            where: { userId_roleId: { userId, roleId: role.id } },
             update: {},
             create: { userId, roleId: role.id, assignedBy, status: 'ACTIVE' },
             include: { role: true },
         });
         logger_1.default.info('role.assigned', { userId, roleName, roleId: role.id, assignedBy });
         return userRole;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Role');
+    }
+}
+async function removeRole(data, db = db_1.default) {
+    try {
+        logger_1.default.debug('role.remove.start');
+        const { roleName, userId } = (0, validate_1.validate)(role_schema_2.removeRoleCommandSchema, data);
+        const role = await getRoleByName(db, roleName);
+        const userRole = await db.userRole.delete({
+            where: { userId_roleId: { userId, roleId: role.id } },
+        });
+        logger_1.default.info('role.removed', { userId, roleName, roleId: role.id });
+        return;
     }
     catch (error) {
         if (error instanceof error_1.HttpError)

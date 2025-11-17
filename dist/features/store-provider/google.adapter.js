@@ -76,6 +76,27 @@ class GoogleStoreAdapter {
             token: purchaseToken,
         });
     }
+    async getSubscription(token, subscriptionId) {
+        try {
+            const response = await this.publisher.purchases.subscriptions.get({
+                packageName: this.packageName,
+                subscriptionId: subscriptionId,
+                token: token,
+            });
+            const data = response.data;
+            return {
+                orderId: data.orderId || '',
+                expiryTimeMillis: parseInt(data.expiryTimeMillis || '0', 10),
+                autoRenewing: data.autoRenewing || false,
+                priceCurrencyCode: data.priceCurrencyCode || 'USD',
+                priceAmountMicros: parseInt(data.priceAmountMicros || '0', 10),
+                countryCode: data.countryCode || 'US',
+            };
+        }
+        catch (error) {
+            return null;
+        }
+    }
 }
 exports.GoogleStoreAdapter = GoogleStoreAdapter;
 //# sourceMappingURL=google.adapter.js.map
