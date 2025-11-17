@@ -25,7 +25,7 @@ const order_by_1 = require("../../utils/order-by");
 const user_config_1 = require("./user.config");
 const cursor_helper_1 = require("../../utils/cursor-helper");
 const preference_service_1 = require("../notification/preference/preference.service");
-/** Kimliği doğrulanmış kullanıcıyı oluşturur. */
+const context_1 = require("../../core/config/context");
 async function createUser(data) {
     try {
         logger_1.default.info('user.create.start', { data });
@@ -62,17 +62,19 @@ async function createUser(data) {
         throw (0, problems_1.prismaProblems)(error, 'User');
     }
 }
-/** Kimliği doğrulanmış kullanıcıyı getirir ve lastLoginAt alanını günceller. */
 async function getUser(id) {
     try {
-        logger_1.default.debug('user.get_auth.start', { id });
+        logger_1.default.debug('user.get.start', { id });
+        const isAdmin = (0, permission_service_1.hasRole)('ADMIN');
+        if (!isAdmin && id !== (0, context_1.getSecureContext)()?.userId) {
+            throw new error_1.HttpError(403, 'Forbidden', { reason: 'NOT_ALLOWED' });
+        }
         const lastLoginAt = new Date();
         const user = await db_1.default.user.update({
             where: { id },
             data: { lastLoginAt },
         });
-        (0, permission_service_1.ensurePermission)('user/OWN_READ', { allowRoles: ['USER'], ownerId: id });
-        logger_1.default.info('user.get_auth.success', { id: user.id, lastLoginAt });
+        logger_1.default.info('user.get.success', { id: user.id, lastLoginAt });
         return { data: user };
     }
     catch (error) {
@@ -81,11 +83,13 @@ async function getUser(id) {
         throw (0, problems_1.prismaProblems)(error, 'User');
     }
 }
-/** Kimliği doğrulanmış kullanıcıyı günceller. */
 async function updateUser(data) {
     const { id, ...updateFields } = data;
     try {
-        (0, permission_service_1.ensurePermission)('user/OWN_UPDATE', { allowRoles: ['USER'], ownerId: id });
+        const isAdmin = (0, permission_service_1.hasRole)('ADMIN');
+        if (!isAdmin && id !== (0, context_1.getSecureContext)()?.userId) {
+            throw new error_1.HttpError(403, 'Forbidden', { reason: 'NOT_ALLOWED' });
+        }
         logger_1.default.debug('user.update.start', { id });
         (0, validate_1.validate)(user_schema_1.updateUserCommandSchema, data);
         const user = await db_1.default.user.update({
@@ -101,10 +105,12 @@ async function updateUser(data) {
         throw (0, problems_1.prismaProblems)(error, 'User');
     }
 }
-/** Kimliği doğrulanmış kullanıcıyı siler. */
 async function deleteUser(id) {
     try {
-        (0, permission_service_1.ensurePermission)('user/OWN_DELETE', { allowRoles: ['USER'], ownerId: id });
+        const isAdmin = (0, permission_service_1.hasRole)('ADMIN');
+        if (!isAdmin && id !== (0, context_1.getSecureContext)()?.userId) {
+            throw new error_1.HttpError(403, 'Forbidden', { reason: 'NOT_ALLOWED' });
+        }
         logger_1.default.debug('user.delete.start', { id });
         await db_1.default.user.delete({ where: { id: id } });
         logger_1.default.info('user.delete.success', { id });
@@ -115,11 +121,9 @@ async function deleteUser(id) {
         throw (0, problems_1.prismaProblems)(error, 'User');
     }
 }
-/** Kullanıcının item'larını listeler (paged/list). */
 async function listUsers(req) {
     try {
         const { search, query, cursor, limit, sort } = req.query;
-        (0, permission_service_1.ensurePermission)('user/QUERY');
         logger_1.default.debug('user.list.start', {
             search,
             query,
@@ -157,11 +161,13 @@ async function listUsers(req) {
         throw (0, problems_1.prismaProblems)(error, 'User');
     }
 }
-/** Kullanıcının cüzdanını getirir. */
 async function getUserWallet(id) {
     try {
-        (0, permission_service_1.ensurePermission)('user/OWN_READ', { allowRoles: ['USER'], ownerId: id });
         logger_1.default.debug('user.wallet.get.start', { id });
+        const isAdmin = (0, permission_service_1.hasRole)('ADMIN');
+        if (!isAdmin && id !== (0, context_1.getSecureContext)()?.userId) {
+            throw new error_1.HttpError(403, 'Forbidden', { reason: 'NOT_ALLOWED' });
+        }
         let wallet = await db_1.default.wallet.findUnique({
             where: { userId: id },
         });
