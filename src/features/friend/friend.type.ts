@@ -1,3 +1,4 @@
+import { FriendRequestStatus } from '@prisma/client';
 export interface FriendListView {
   id: string;
   username: string;

@@ -50,8 +50,34 @@ export const createFriendRequest = async (cmd: unknown) => {
     if (addresseeAlreadyHasFriendRequest) {
       return await acceptFriendRequest(addresseeAlreadyHasFriendRequest.id, parsed.requesterId);
     }
-    const friendRequest = await prisma.friendRequest.create({
-      data: {
+    const existing = await prisma.friendRequest.findUnique({
+      where: {
+        requesterId_addresseeId: {
+          requesterId: parsed.requesterId,
+          addresseeId: user.id,
+        },
+      },
+    });
+
+    if (existing && existing.status === FriendRequestStatus.PENDING) {
+      throw new HttpError(400, 'Friend request already exists');
+    }
+
+    if (existing && existing.status === FriendRequestStatus.ACCEPTED) {
+      throw new HttpError(400, 'You are already friends');
+    }
+
+    const friendRequest = await prisma.friendRequest.upsert({
+      where: {
+        requesterId_addresseeId: {
+          requesterId: parsed.requesterId,
+          addresseeId: user.id,
+        },
+      },
+      update: {
+        status: FriendRequestStatus.PENDING,
+      },
+      create: {
         requesterId: parsed.requesterId,
         addresseeId: user.id,
         status: FriendRequestStatus.PENDING,
@@ -227,7 +253,7 @@ export const listFriendRequests = async (addresseeId: string, req: ListItemReque
     const result = await listWithCursorKeyset<
       Prisma.FriendRequestWhereInput,
       Prisma.FriendRequestGetPayload<{ include: { requester: true } }>,
-      FriendListView
+      FriendListView & { status: FriendRequestStatus }
     >({
       prismaFindMany: args =>
         prisma.friendRequest.findMany({
@@ -246,6 +272,7 @@ export const listFriendRequests = async (addresseeId: string, req: ListItemReque
         name: row.requester.name,
         avatarUrl: row.requester.avatarUrl,
         createdAt: row.requester.createdAt.toISOString(),
+        status: row.status,
       }),
     });
     logger.info('friend.list.success', { addresseeId, result });
