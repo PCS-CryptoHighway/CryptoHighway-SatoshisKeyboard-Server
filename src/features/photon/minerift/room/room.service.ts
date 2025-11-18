@@ -19,8 +19,7 @@ import { buildWhere } from '../../../../utils/filter-parser';
 import { buildOrderBy } from '../../../../utils/order-by';
 import { listWithCursorKeyset } from '../../../../utils/cursor-helper';
 import { RoomListView } from './room.types';
-import { ROOM_CURSOR_DEFAULTS, ROOM_SORT_CFG } from './room.config';
-import { ensurePermission } from '../../../../core/services/permission.service';
+import { ROOM_CURSOR_DEFAULTS, ROOM_SORT_CFG, TIER_BASE_REWARD_USD } from './room.config';
 import { getUserItemById } from '../../../user/item/user.item.service';
 import { Decimal } from '@prisma/client/runtime/library';
 import { depositFunds } from '../../../wallet/wallet.service';
@@ -123,7 +122,6 @@ export const joinRoom = async (cmd: unknown, tx: Tx = prisma) => {
 export const leaveRoom = async (cmd: unknown, tx: Tx = prisma) => {
   try {
     const { photonRoomId, userId } = validate(leaveRoomCommandSchema, cmd);
-
     const room = await tx.room.findFirst({
       where: {
         photonRoomId,
@@ -136,57 +134,84 @@ export const leaveRoom = async (cmd: unknown, tx: Tx = prisma) => {
         status: true,
       },
     });
-
     if (!room) {
       throw new HttpError(404, 'Active, running or scored room not found.');
     }
-
     const participant = await tx.participant.findUnique({
       where: {
         photonRoomId_userId: { photonRoomId: room.photonRoomId, userId },
       },
       select: { id: true, status: true },
     });
-
     if (!participant) {
       throw new HttpError(404, 'Participant not found in this room.');
     }
-
     if (participant.status !== ParticipantStatus.ACTIVE) {
       return;
     }
-
     const isHostLeaving = room.hostId === userId;
+    if (room.status === RoomStatus.ACTIVE) {
+      await tx.participant.delete({
+        where: { id: participant.id },
+      });
+      const remainingActiveCount = await tx.participant.count({
+        where: {
+          photonRoomId: room.photonRoomId,
+          status: ParticipantStatus.ACTIVE,
+        },
+      });
+      if (remainingActiveCount === 0) {
+        await tx.room.update({
+          where: { id: room.id },
+          data: {
+            status: RoomStatus.CANCELLED,
+            cancelledAt: new Date(),
+          },
+        });
 
+        return;
+      }
+      if (isHostLeaving) {
+        const nextHost = await tx.participant.findFirst({
+          where: {
+            photonRoomId: room.photonRoomId,
+            status: ParticipantStatus.ACTIVE,
+          },
+          orderBy: { actorNumber: 'asc' },
+          select: { userId: true },
+        });
+        if (nextHost) {
+          await tx.room.update({
+            where: { id: room.id },
+            data: { hostId: nextHost.userId },
+          });
+        }
+      }
+      return;
+    }
     let newParticipantStatus: ParticipantStatus;
-
     if (room.status === RoomStatus.SCORED) {
       newParticipantStatus = ParticipantStatus.FINISHED;
     } else {
       newParticipantStatus = ParticipantStatus.LEFT;
     }
-
     const data: Prisma.ParticipantUpdateInput = {
       status: newParticipantStatus,
       updatedAt: new Date(),
     };
-
     if (newParticipantStatus === ParticipantStatus.LEFT) {
       data.leftAt = new Date();
     }
     if (newParticipantStatus === ParticipantStatus.FINISHED) {
       data.finishedAt = new Date();
     }
-
     await tx.participant.update({ where: { id: participant.id }, data });
-
     const remainingActiveCount = await tx.participant.count({
       where: {
         photonRoomId: room.photonRoomId,
         status: ParticipantStatus.ACTIVE,
       },
     });
-
     if (remainingActiveCount === 0) {
       const newRoomStatus =
         room.status === RoomStatus.SCORED ? RoomStatus.FINISHED : RoomStatus.CANCELLED;
@@ -203,7 +228,6 @@ export const leaveRoom = async (cmd: unknown, tx: Tx = prisma) => {
 
       return;
     }
-
     if (isHostLeaving) {
       const nextHost = await tx.participant.findFirst({
         where: {
@@ -221,7 +245,6 @@ export const leaveRoom = async (cmd: unknown, tx: Tx = prisma) => {
         });
       }
     }
-
     return;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -557,6 +580,7 @@ export const submitScore = async (cmd: unknown, tx: Tx = prisma) => {
 export const mine = async (cmd: unknown) => {
   try {
     const parsed = validate(mineCommandSchema, cmd);
+    const now = new Date();
 
     await prisma.$transaction(async tx => {
       const room = await tx.room.findFirst({
@@ -590,17 +614,59 @@ export const mine = async (cmd: unknown) => {
         throw new HttpError(400, 'NO_ACTIVE_PLAYERS');
       }
 
-      const reward = new Decimal(activePlayerCount).mul(parsed.mined);
+      const participant = await tx.participant.findUnique({
+        where: {
+          photonRoomId_userId: {
+            photonRoomId: parsed.photonRoomId,
+            userId: parsed.userId,
+          },
+        },
+        select: {
+          id: true,
+          status: true,
+          lastMinedAt: true,
+          comboCount: true,
+        },
+      });
 
-      const depositPromises = room.players.map(player =>
-        depositFunds(tx, {
-          userId: player.userId,
-          currency: GameCurrency.USD,
-          amount: reward,
-        }),
+      if (!participant || participant.status !== ParticipantStatus.ACTIVE) {
+        throw new HttpError(400, 'PLAYER_NOT_ACTIVE_IN_ROOM');
+      }
+
+      let newComboCount = 0;
+
+      if (participant.lastMinedAt) {
+        const diffMs = now.getTime() - participant.lastMinedAt.getTime();
+        const isCombo = diffMs <= 3000;
+
+        if (isCombo) {
+          newComboCount = (participant.comboCount ?? 0) + 1;
+        }
+      }
+
+      const multiplier = new Decimal(10 + newComboCount).div(10);
+
+      const baseReward = TIER_BASE_REWARD_USD[parsed.tier];
+
+      const rewardPerPlayer = baseReward.mul(activePlayerCount).mul(multiplier);
+
+      await tx.participant.update({
+        where: { id: participant.id },
+        data: {
+          lastMinedAt: now,
+          comboCount: newComboCount,
+        },
+      });
+
+      await Promise.all(
+        room.players.map(player =>
+          depositFunds(tx, {
+            userId: player.userId,
+            currency: GameCurrency.USD,
+            amount: rewardPerPlayer,
+          }),
+        ),
       );
-
-      await Promise.all(depositPromises);
     });
 
     logger.info('photon.rooms.mine.success', { photonRoomId: parsed.photonRoomId });

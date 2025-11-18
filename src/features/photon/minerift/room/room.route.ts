@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import {
   cancelRoomHandler,
-  changeHostHandler,
   createRoomHandler,
   getRoomHandler,
   joinRoomHandler,

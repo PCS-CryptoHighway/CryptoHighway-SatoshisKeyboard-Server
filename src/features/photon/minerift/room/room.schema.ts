@@ -88,12 +88,12 @@ export const submitScoreCommandSchema = z.object({
 
 export const mineRequestSchema = z.object({
   body: z.object({
-    mined: z.number().positive(),
+    tier: z.enum(['TIER_1', 'TIER_2', 'TIER_3']),
   }),
 });
 
 export const mineCommandSchema = z.object({
   photonRoomId: z.string().min(1, 'Photon Room ID is required'),
-  mined: z.number().positive(),
+  tier: z.enum(['TIER_1', 'TIER_2', 'TIER_3']),
   userId: z.string().min(1, 'User ID is required'),
 });

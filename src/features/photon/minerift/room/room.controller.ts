@@ -130,7 +130,12 @@ export const submitScoreHandler = async (req: AuthRequest, res: Response, next: 
   try {
     const { id } = req.params;
     const userId = req.user?.uid;
-    const room = await submitScore({ photonRoomId: id, userId, score: req.body.score });
+    const room = await submitScore({
+      photonRoomId: id,
+      userId,
+      score: req.body.score,
+      players: req.body.players,
+    });
     res.status(200).json({ data: room });
   } catch (error) {
     next(error);
@@ -141,7 +146,7 @@ export const mineHandler = async (req: AuthRequest, res: Response, next: NextFun
   try {
     const { id } = req.params;
     const userId = req.user?.uid;
-    await mine({ photonRoomId: id, mined: req.body.mined, userId });
+    await mine({ photonRoomId: id, tier: req.body.tier, userId });
     res.status(204).json();
   } catch (error) {
     next(error);
