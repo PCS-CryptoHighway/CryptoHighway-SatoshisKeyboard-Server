@@ -414,8 +414,9 @@ model Room {
   updatedAt    DateTime   @updatedAt
   cancelledAt  DateTime?
   runningAt    DateTime?
-  finishedAt   DateTime?
+  scoredAt     DateTime?
   score        Int?
+  finishedAt   DateTime?
 
   host    User          @relation("HostRooms", fields: [hostId], references: [id], onDelete: Cascade)
   game    Game          @relation(fields: [gameId], references: [id], onDelete: Cascade)
@@ -430,6 +431,13 @@ model Participant {
   photonRoomId String
   actorNumber  Int
   userId       String
+
+  status       ParticipantStatus @default(ACTIVE)
+  leftAt       DateTime?
+  finishedAt   DateTime?
+  personalScore Int?
+  rankInRoom    Int?
+
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -1025,6 +1033,7 @@ enum FriendRequestStatus {
 enum RoomStatus {
   ACTIVE
   RUNNING
+  SCORED
   FINISHED
   CANCELLED
 }
@@ -1159,3 +1168,10 @@ enum NotificationTopic {
   MARKETING
   SOCIAL
 }
+
+enum ParticipantStatus {
+  ACTIVE
+  LEFT
+  FINISHED
+}
+

@@ -12,7 +12,7 @@ import {
   startGameCommandSchema,
   mineCommandSchema,
 } from './room.schema';
-import { GameCurrency, Prisma, RoomStatus } from '@prisma/client';
+import { GameCurrency, ParticipantStatus, Prisma, RoomStatus } from '@prisma/client';
 import { ListItemRequest } from '../../../../core/types/schema';
 import logger from '../../../../core/config/logger';
 import { buildWhere } from '../../../../utils/filter-parser';
@@ -37,8 +37,11 @@ export const createRoom = async (cmd: unknown) => {
   try {
     const data = validate(createRoomCommandSchema, cmd);
     const newRoom = await prisma.$transaction(async tx => {
-      const existingRoom = await prisma.room.findFirst({
-        where: { hostId: data.hostId, status: RoomStatus.ACTIVE },
+      const existingRoom = await tx.room.findFirst({
+        where: {
+          hostId: data.hostId,
+          status: { notIn: [RoomStatus.CANCELLED, RoomStatus.FINISHED] },
+        },
       });
       if (existingRoom) {
         throw new HttpError(409, 'Host already has an active room.');
@@ -72,7 +75,7 @@ export const createRoom = async (cmd: unknown) => {
 export const joinRoom = async (cmd: unknown, tx: Tx = prisma) => {
   try {
     const { photonRoomId, userId, items, actorNumber } = validate(joinRoomCommandSchema, cmd);
-    const room = await prisma.room.findUnique({
+    const room = await tx.room.findUnique({
       where: { photonRoomId, status: RoomStatus.ACTIVE },
       select: {
         id: true,
@@ -120,50 +123,93 @@ export const joinRoom = async (cmd: unknown, tx: Tx = prisma) => {
 export const leaveRoom = async (cmd: unknown, tx: Tx = prisma) => {
   try {
     const { photonRoomId, userId } = validate(leaveRoomCommandSchema, cmd);
+
     const room = await tx.room.findFirst({
       where: {
         photonRoomId,
-        status: { in: [RoomStatus.ACTIVE, RoomStatus.RUNNING] },
+        status: { in: [RoomStatus.ACTIVE, RoomStatus.RUNNING, RoomStatus.SCORED] },
       },
       select: {
         id: true,
         hostId: true,
         photonRoomId: true,
         status: true,
-        _count: { select: { players: true } },
       },
     });
+
     if (!room) {
-      throw new HttpError(404, 'Active or running room not found.');
+      throw new HttpError(404, 'Active, running or scored room not found.');
     }
 
-    const isHostLeaving = room.hostId === userId;
-    const remainingPlayersCount = room._count.players - 1;
-
-    await tx.participant.delete({
+    const participant = await tx.participant.findUnique({
       where: {
         photonRoomId_userId: { photonRoomId: room.photonRoomId, userId },
       },
+      select: { id: true, status: true },
     });
 
-    if (remainingPlayersCount === 0) {
-      const newStatus =
-        room.status === RoomStatus.ACTIVE ? RoomStatus.CANCELLED : RoomStatus.FINISHED;
-      const newTimestamp =
-        newStatus === RoomStatus.CANCELLED
-          ? { cancelledAt: new Date() }
-          : { finishedAt: new Date() };
+    if (!participant) {
+      throw new HttpError(404, 'Participant not found in this room.');
+    }
+
+    if (participant.status !== ParticipantStatus.ACTIVE) {
+      return;
+    }
+
+    const isHostLeaving = room.hostId === userId;
+
+    let newParticipantStatus: ParticipantStatus;
+
+    if (room.status === RoomStatus.SCORED) {
+      newParticipantStatus = ParticipantStatus.FINISHED;
+    } else {
+      newParticipantStatus = ParticipantStatus.LEFT;
+    }
+
+    const data: Prisma.ParticipantUpdateInput = {
+      status: newParticipantStatus,
+      updatedAt: new Date(),
+    };
+
+    if (newParticipantStatus === ParticipantStatus.LEFT) {
+      data.leftAt = new Date();
+    }
+    if (newParticipantStatus === ParticipantStatus.FINISHED) {
+      data.finishedAt = new Date();
+    }
+
+    await tx.participant.update({ where: { id: participant.id }, data });
+
+    const remainingActiveCount = await tx.participant.count({
+      where: {
+        photonRoomId: room.photonRoomId,
+        status: ParticipantStatus.ACTIVE,
+      },
+    });
+
+    if (remainingActiveCount === 0) {
+      const newRoomStatus =
+        room.status === RoomStatus.SCORED ? RoomStatus.FINISHED : RoomStatus.CANCELLED;
+
+      const timestampField = newRoomStatus === RoomStatus.FINISHED ? 'finishedAt' : 'cancelledAt';
 
       await tx.room.update({
         where: { id: room.id },
-        data: { status: newStatus, ...newTimestamp },
+        data: {
+          status: newRoomStatus,
+          [timestampField]: new Date(),
+        },
       });
+
       return;
     }
 
     if (isHostLeaving) {
       const nextHost = await tx.participant.findFirst({
-        where: { photonRoomId: room.photonRoomId },
+        where: {
+          photonRoomId: room.photonRoomId,
+          status: ParticipantStatus.ACTIVE,
+        },
         orderBy: { actorNumber: 'asc' },
         select: { userId: true },
       });
@@ -175,6 +221,7 @@ export const leaveRoom = async (cmd: unknown, tx: Tx = prisma) => {
         });
       }
     }
+
     return;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -186,7 +233,7 @@ export const cancelRoom = async (cmd: unknown, tx: Tx = prisma) => {
   try {
     const { photonRoomId, userId } = validate(cancelRoomCommandSchema, cmd);
 
-    const room = await prisma.room.findUnique({
+    const room = await tx.room.findUnique({
       where: { photonRoomId, status: RoomStatus.ACTIVE },
       select: { id: true, hostId: true },
     });
@@ -254,8 +301,16 @@ export const changeHost = async (cmd: unknown, tx: Tx = prisma) => {
 
 export const getRoomByPhotonId = async (photonRoomId: string, tx: Tx = prisma) => {
   const room = await tx.room.findFirst({
-    where: { photonRoomId, status: { in: [RoomStatus.ACTIVE, RoomStatus.RUNNING] } },
-    select: { ...getRoomSelect, _count: { select: { players: true } }, status: true },
+    where: {
+      photonRoomId,
+      status: { not: RoomStatus.CANCELLED },
+    },
+    select: {
+      ...getRoomSelect,
+      _count: { select: { players: true } },
+      status: true,
+      players: true,
+    },
   });
   if (!room) {
     throw new HttpError(404, 'Active room with this Photon ID not found.');
@@ -266,7 +321,7 @@ export const getRoomByPhotonId = async (photonRoomId: string, tx: Tx = prisma) =
     gameId: room.gameId,
     photonRoomId: room.photonRoomId,
     maxPlayers: room.maxPlayers,
-    players: room._count.players,
+    players: room.players,
     status: room.status,
   };
 };
@@ -346,7 +401,6 @@ const validateAndGetEquipmentItems = async (
 
 export async function listRoom(req: ListItemRequest) {
   try {
-    ensurePermission('room/QUERY');
     const { search, query, cursor, limit, sort } = req.query;
     logger.debug('photon.rooms.list.start', { query, cursor, limit, sort, search });
 
@@ -358,7 +412,6 @@ export async function listRoom(req: ListItemRequest) {
 
     const where: Prisma.RoomWhereInput = {
       ...baseWhere,
-      status: RoomStatus.ACTIVE,
     };
 
     const orderByRaw = buildOrderBy(sort, ROOM_SORT_CFG, ROOM_CURSOR_DEFAULTS);
@@ -389,6 +442,7 @@ export async function listRoom(req: ListItemRequest) {
         maxPlayers: room.maxPlayers,
         players: room.players,
         createdAt: room.createdAt,
+        status: room.status,
       }),
     });
 
@@ -404,7 +458,7 @@ export const startGame = async (cmd: unknown, tx: Tx = prisma) => {
   try {
     const { photonRoomId, userId } = validate(startGameCommandSchema, cmd);
 
-    const room = await prisma.room.findUnique({
+    const room = await tx.room.findUnique({
       where: { photonRoomId, status: RoomStatus.ACTIVE },
       select: { id: true, hostId: true, status: true },
     });
@@ -435,11 +489,11 @@ export const startGame = async (cmd: unknown, tx: Tx = prisma) => {
 
 export const submitScore = async (cmd: unknown, tx: Tx = prisma) => {
   try {
-    const { photonRoomId, userId, score } = validate(submitScoreCommandSchema, cmd);
+    const { photonRoomId, userId, score, players } = validate(submitScoreCommandSchema, cmd);
 
-    const room = await prisma.room.findUnique({
+    const room = await tx.room.findUnique({
       where: { photonRoomId, status: RoomStatus.RUNNING },
-      select: { id: true, hostId: true, status: true },
+      select: { id: true, hostId: true, status: true, photonRoomId: true },
     });
 
     if (!room) {
@@ -450,11 +504,44 @@ export const submitScore = async (cmd: unknown, tx: Tx = prisma) => {
       throw new HttpError(403, 'Forbidden: Only the host can submit the score.');
     }
 
+    const participants = await tx.participant.findMany({
+      where: {
+        photonRoomId: room.photonRoomId,
+        status: ParticipantStatus.ACTIVE,
+      },
+      select: { id: true, userId: true },
+    });
+
+    const participantByUserId = new Map(participants.map(p => [p.userId, p]));
+
+    const rankedPlayers = players
+      .slice()
+      .sort((a, b) => b.personalScore - a.personalScore) // yüksek skor önce
+      .map((p, index) => ({
+        ...p,
+        rankInRoom: index + 1,
+      }));
+
+    await Promise.all(
+      rankedPlayers.map(rp => {
+        const participant = participantByUserId.get(rp.userId);
+        if (!participant) return; // odada olmayan / ACTIVE olmayan biri ise skip
+
+        return tx.participant.update({
+          where: { id: participant.id },
+          data: {
+            personalScore: rp.personalScore,
+            rankInRoom: rp.rankInRoom,
+          },
+        });
+      }),
+    );
+
     const updatedRoom = await tx.room.update({
       where: { id: room.id },
       data: {
-        status: RoomStatus.FINISHED,
-        finishedAt: new Date(),
+        scoredAt: new Date(),
+        status: RoomStatus.SCORED,
         score: score,
       },
       select: getRoomSelect,
@@ -470,25 +557,41 @@ export const submitScore = async (cmd: unknown, tx: Tx = prisma) => {
 export const mine = async (cmd: unknown) => {
   try {
     const parsed = validate(mineCommandSchema, cmd);
+
     await prisma.$transaction(async tx => {
       const room = await tx.room.findFirst({
         where: {
           photonRoomId: parsed.photonRoomId,
-          status: RoomStatus.RUNNING,
-          players: { some: { userId: parsed.userId } },
+          status: { in: [RoomStatus.RUNNING, RoomStatus.SCORED] },
+          players: {
+            some: {
+              userId: parsed.userId,
+              status: ParticipantStatus.ACTIVE,
+            },
+          },
         },
         select: {
           id: true,
           hostId: true,
           status: true,
-          players: { select: { userId: true } },
-          _count: { select: { players: true } },
+          players: {
+            where: { status: ParticipantStatus.ACTIVE },
+            select: { userId: true },
+          },
         },
       });
+
       if (!room) {
         throw new HttpError(404, 'Room not found.');
       }
-      const reward = new Decimal(room._count.players).mul(parsed.mined);
+
+      const activePlayerCount = room.players.length;
+      if (activePlayerCount === 0) {
+        throw new HttpError(400, 'NO_ACTIVE_PLAYERS');
+      }
+
+      const reward = new Decimal(activePlayerCount).mul(parsed.mined);
+
       const depositPromises = room.players.map(player =>
         depositFunds(tx, {
           userId: player.userId,
@@ -496,8 +599,10 @@ export const mine = async (cmd: unknown) => {
           amount: reward,
         }),
       );
+
       await Promise.all(depositPromises);
     });
+
     logger.info('photon.rooms.mine.success', { photonRoomId: parsed.photonRoomId });
   } catch (error) {
     if (error instanceof HttpError) throw error;

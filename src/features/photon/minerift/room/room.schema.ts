@@ -61,6 +61,14 @@ export const startGameCommandSchema = z.object({
 export const submitScoreRequestSchema = z.object({
   body: z.object({
     score: z.number().positive(),
+    players: z
+      .array(
+        z.object({
+          userId: z.string().min(1, 'User ID is required'),
+          personalScore: z.number().nonnegative(),
+        }),
+      )
+      .min(1, 'At least one player score is required'),
   }),
 });
 
@@ -68,6 +76,14 @@ export const submitScoreCommandSchema = z.object({
   score: z.number().positive(),
   photonRoomId: z.string().min(1, 'Photon Room ID is required'),
   userId: z.string().min(1, 'User ID is required'),
+  players: z
+    .array(
+      z.object({
+        userId: z.string().min(1, 'User ID is required'),
+        personalScore: z.number().nonnegative(),
+      }),
+    )
+    .min(1, 'At least one player score is required'),
 });
 
 export const mineRequestSchema = z.object({
