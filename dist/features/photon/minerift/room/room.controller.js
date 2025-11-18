@@ -1,17 +1,18 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getRoomListHandler = exports.getParticipantHandler = exports.getRoomHandler = exports.changeHostHandler = exports.cancelRoomHandler = exports.leaveRoomHandler = exports.joinRoomHandler = exports.createRoomHandler = void 0;
+exports.mineHandler = exports.submitScoreHandler = exports.startGameHandler = exports.getRoomListHandler = exports.getParticipantHandler = exports.getRoomHandler = exports.changeHostHandler = exports.cancelRoomHandler = exports.leaveRoomHandler = exports.joinRoomHandler = exports.createRoomHandler = void 0;
 const room_service_1 = require("./room.service");
-const error_1 = require("../../../core/types/error");
-const schema_1 = require("../../../core/types/schema");
+const error_1 = require("../../../../core/types/error");
+const schema_1 = require("../../../../core/types/schema");
 const createRoomHandler = async (req, res, next) => {
     try {
-        const { gameId, photonRoomId, items } = req.body;
+        const { gameId, photonRoomId, items, actorNumber } = req.body;
         const command = {
             hostId: req.user?.uid,
             gameId,
             photonRoomId,
             items,
+            actorNumber,
         };
         const room = await (0, room_service_1.createRoom)(command);
         res.status(201).json({ data: room });
@@ -24,9 +25,9 @@ exports.createRoomHandler = createRoomHandler;
 const joinRoomHandler = async (req, res, next) => {
     try {
         const { id } = req.params;
-        const { items } = req.body;
+        const { items, actorNumber } = req.body;
         const userId = req.user?.uid;
-        await (0, room_service_1.joinRoom)({ photonRoomId: id, userId, items });
+        await (0, room_service_1.joinRoom)({ photonRoomId: id, userId, items, actorNumber });
         res.status(200).json({ message: 'Joined room successfully' });
     }
     catch (error) {
@@ -87,7 +88,7 @@ const getParticipantHandler = async (req, res, next) => {
         if (!userId) {
             throw new error_1.HttpError(401, 'Unauthorized');
         }
-        const participant = await (0, room_service_1.getRoomParticipantByRoomIdAndUserId)(id, userId);
+        const participant = await (0, room_service_1.getRoomParticipantByPhotonRoomIdAndUserId)(id, userId);
         res.status(200).json({ data: participant });
     }
     catch (error) {
@@ -106,4 +107,45 @@ const getRoomListHandler = async (req, res, next) => {
     }
 };
 exports.getRoomListHandler = getRoomListHandler;
+const startGameHandler = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const userId = req.user?.uid;
+        const room = await (0, room_service_1.startGame)({ photonRoomId: id, userId });
+        res.status(200).json({ data: room });
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.startGameHandler = startGameHandler;
+const submitScoreHandler = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const userId = req.user?.uid;
+        const room = await (0, room_service_1.submitScore)({
+            photonRoomId: id,
+            userId,
+            score: req.body.score,
+            players: req.body.players,
+        });
+        res.status(200).json({ data: room });
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.submitScoreHandler = submitScoreHandler;
+const mineHandler = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const userId = req.user?.uid;
+        await (0, room_service_1.mine)({ photonRoomId: id, tier: req.body.tier, userId });
+        res.status(204).json();
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.mineHandler = mineHandler;
 //# sourceMappingURL=room.controller.js.map

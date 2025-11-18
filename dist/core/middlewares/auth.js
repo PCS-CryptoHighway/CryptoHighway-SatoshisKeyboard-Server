@@ -49,7 +49,6 @@ async function authenticator(req, _res, next) {
         req.user = decodedToken;
         const ctx = await getSecurityContext(decodedToken.uid);
         (0, context_1.setSecureContext)(ctx, async () => next());
-        logger_1.default.info('auth.success', { uid: decodedToken.uid, path: req.originalUrl, context: ctx });
     }
     catch (error) {
         return next(new error_1.HttpError(401, 'Unauthorized access', { error, path: req.originalUrl }));
