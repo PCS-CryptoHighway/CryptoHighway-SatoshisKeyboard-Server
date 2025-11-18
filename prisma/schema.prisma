@@ -36,31 +36,31 @@ model User {
   status      String
   isVerified  Boolean  @default(false)
 
-  items                  UserItem[]
-  storeItems             StoreItem[]
-  userRoles              UserRole[]
-  rooms                  Room[]                @relation("HostRooms")
-  players                Participant[]
-  wallet                 Wallet?
-  bids                   StoreItemBid[]
-  walletChallenges       WalletLinkChallenge[]
-  userItemReservations   UserItemReservation[]
-  storeItemSales         StoreSale[]           @relation("StoreItemSales")
-  storeItemPurchases     StoreSale[]           @relation("StoreItemPurchases")
-  sentFriendRequests     FriendRequest[]       @relation("FriendRequestRequester")
-  receivedFriendRequests FriendRequest[]       @relation("FriendRequestAddressee")
-  actedFriendRequests    FriendRequest[]       @relation("FriendRequestActedBy")
-  positions              Position[]
-  orders                 Order[]
-  favoriteSymbols        FavoriteCoin[]
-  leaderboardScores      LeaderboardScore[]
-  purchases              Purchase[]
-  friends                Friend[]              @relation("FriendOwner")
-  friendOf               Friend[]              @relation("FriendFriend")
-  deviceTokens           DeviceToken[]
+  items                   UserItem[]
+  storeItems              StoreItem[]
+  userRoles               UserRole[]
+  rooms                   Room[]                      @relation("HostRooms")
+  players                 Participant[]
+  wallet                  Wallet?
+  bids                    StoreItemBid[]
+  walletChallenges        WalletLinkChallenge[]
+  userItemReservations    UserItemReservation[]
+  storeItemSales          StoreSale[]                 @relation("StoreItemSales")
+  storeItemPurchases      StoreSale[]                 @relation("StoreItemPurchases")
+  sentFriendRequests      FriendRequest[]             @relation("FriendRequestRequester")
+  receivedFriendRequests  FriendRequest[]             @relation("FriendRequestAddressee")
+  actedFriendRequests     FriendRequest[]             @relation("FriendRequestActedBy")
+  positions               Position[]
+  orders                  Order[]
+  favoriteSymbols         FavoriteCoin[]
+  leaderboardScores       LeaderboardScore[]
+  purchases               Purchase[]
+  friends                 Friend[]                    @relation("FriendOwner")
+  friendOf                Friend[]                    @relation("FriendFriend")
+  deviceTokens            DeviceToken[]
   notificationPreferences UserNotificationPreference?
-  notifications          NotificationDelivery[]
-  userSubscriptions      UserSubscription[]
+  notifications           NotificationDelivery[]
+  userSubscriptions       UserSubscription[]
 }
 
 model Wallet {
@@ -104,13 +104,13 @@ model WalletLinkChallenge {
 }
 
 model Role {
-  id          String           @id @default(uuid())
-  name        String           @unique
-  status      String
-  permissions RolePermission[]
-  userRoles   UserRole[]
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  id                String             @id @default(uuid())
+  name              String             @unique
+  status            String
+  permissions       RolePermission[]
+  userRoles         UserRole[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
   subscriptionPlans SubscriptionPlan[]
 }
 
@@ -226,8 +226,8 @@ model StoreProduct {
   defaultPrice         Float              @default(0)
   defaultPriceCurrency String             @default("USD")
 
-  topup        TopUp?
-  caravanItems CaravanItem[]
+  topup             TopUp?
+  caravanItems      CaravanItem[]
   subscriptionPlans SubscriptionPlan[]
   userSubscriptions UserSubscription[]
 }
@@ -413,28 +413,43 @@ model Room {
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
   cancelledAt  DateTime?
+  runningAt    DateTime?
+  scoredAt     DateTime?
+  score        Int?
+  finishedAt   DateTime?
 
   host    User          @relation("HostRooms", fields: [hostId], references: [id], onDelete: Cascade)
   game    Game          @relation(fields: [gameId], references: [id], onDelete: Cascade)
   players Participant[]
-  matches Match?
 
   @@index([status])
   @@index([gameId])
 }
 
 model Participant {
-  id        String   @id @default(uuid())
-  roomId    String
-  userId    String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  id           String   @id @default(uuid())
+  photonRoomId String
+  actorNumber  Int
+  userId       String
+
+  status       ParticipantStatus @default(ACTIVE)
+  leftAt       DateTime?
+  finishedAt   DateTime?
+  personalScore Int?
+  rankInRoom    Int?
+
+  lastMinedAt DateTime?
+  comboCount  Int        @default(0)
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  room         Room     @relation(fields: [photonRoomId], references: [photonRoomId], onDelete: Cascade)
 
   equipmentItems ParticipantEquipmentItem[]
 
-  @@unique([roomId, userId])
+  @@unique([photonRoomId, userId])
+  @@unique([photonRoomId, actorNumber])
 }
 
 model ParticipantEquipmentItem {
@@ -448,21 +463,6 @@ model ParticipantEquipmentItem {
   userItem    UserItem    @relation(fields: [userItemId], references: [id], onDelete: Cascade)
 
   @@unique([participantId, userItemId])
-}
-
-model Match {
-  id         String      @id @default(uuid())
-  roomId     String      @unique
-  status     MatchStatus @default(ACTIVE)
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
-  finishedAt DateTime?
-  score      String?
-  reward     Decimal?    @db.Decimal(20, 2)
-  room       Room        @relation(fields: [roomId], references: [id], onDelete: Cascade)
-
-  @@index([roomId])
-  @@index([status, roomId])
 }
 
 model ApiKey {
@@ -649,21 +649,22 @@ model Signal {
 }
 
 model DeviceToken {
-  id String @id @default(uuid())
-  userId String
-  token String @unique
-  platform PushPlatform
-  locale String
-  timezone String
+  id         String       @id @default(uuid())
+  userId     String
+  token      String       @unique
+  platform   PushPlatform
+  locale     String
+  timezone   String
   appVersion String?
-  enabled Boolean @default(true)
-  revokedAt DateTime?
-  lastSeenAt DateTime? @default(now())
-  createdAt DateTime @default(now()) 
-  updatedAt DateTime @updatedAt 
+  enabled    Boolean      @default(true)
+  revokedAt  DateTime?
+  lastSeenAt DateTime?    @default(now())
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
 
-  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User?                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   deliveries NotificationDelivery[]
+
   @@index([userId])
   @@index([platform])
 }
@@ -672,13 +673,13 @@ model UserNotificationPreference {
   userId String @id
 
   pushEnabled Boolean @default(true)
-  locale String?
-  timezone String?
+  locale      String?
+  timezone    String?
 
   allowedTopics NotificationTopic[] @default([SYSTEM, MARKETPLACE, TRADE, MARKETING, SOCIAL])
 
   quietStartMin Int?
-  quietEndMin Int?
+  quietEndMin   Int?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -687,32 +688,32 @@ model UserNotificationPreference {
 }
 
 model NotificationTemplate {
-  id String @id @default(uuid())
-  key String @unique
-  title String
-  body String
-  data Json?
+  id       String  @id @default(uuid())
+  key      String  @unique
+  title    String
+  body     String
+  data     Json?
   deepLink String?
   imageUrl String?
-  sound String?
+  sound    String?
 
   createdById String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   variants TemplateVariant[]
 }
 
 model TemplateVariant {
-  id String @id @default(uuid())
+  id         String  @id @default(uuid())
   templateId String
-  locale String
-  title String
-  body String
-  data Json?
-  deepLink String?
-  imageUrl String?
-  sound String?
+  locale     String
+  title      String
+  body       String
+  data       Json?
+  deepLink   String?
+  imageUrl   String?
+  sound      String?
 
   template NotificationTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
 
@@ -720,127 +721,127 @@ model TemplateVariant {
 }
 
 model NotificationCampaign {
-  id String @id @default(uuid())
-  name String
-  type CampaignType @default(ONE_OFF)
+  id     String         @id @default(uuid())
+  name   String
+  type   CampaignType   @default(ONE_OFF)
   status CampaignStatus @default(SCHEDULED)
 
-  scheduledAt DateTime? 
-  cron String?
-  tz String?
+  scheduledAt DateTime?
+  cron        String?
+  tz          String?
 
   audienceFilter Json?
-  includeTopics NotificationTopic[] @default([MARKETING])
-  excludeTopics NotificationTopic[] @default([])
+  includeTopics  NotificationTopic[] @default([MARKETING])
+  excludeTopics  NotificationTopic[] @default([])
 
-  templateId String?
+  templateId    String?
   titleOverride String?
-  bodyOverride String?
-  data Json?
-  deepLink String?
-  imageUrl String?
-  sound String?
+  bodyOverride  String?
+  data          Json?
+  deepLink      String?
+  imageUrl      String?
+  sound         String?
 
-  createdById    String?
-  createdAt      DateTime @default(now()) 
-  updatedAt      DateTime @updatedAt 
-  startedAt      DateTime?
-  completedAt    DateTime?
-  cancelledAt    DateTime?
-  lastError      String?
+  createdById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  startedAt   DateTime?
+  completedAt DateTime?
+  cancelledAt DateTime?
+  lastError   String?
 
-  runs           CampaignRun[]
-  deliveries     NotificationDelivery[]
+  runs       CampaignRun[]
+  deliveries NotificationDelivery[]
 
   @@index([status, scheduledAt])
 }
 
 model CampaignRun {
-  id             String    @id @default(uuid())
-  campaignId     String
+  id         String @id @default(uuid())
+  campaignId String
 
-  plannedAt      DateTime
-  startedAt      DateTime?
-  completedAt    DateTime?
-  status         CampaignStatus @default(SCHEDULED)
-  targetCount    Int?
-  sentCount      Int?
-  successCount   Int?
-  failCount      Int?
-  lastError      String?
+  plannedAt    DateTime
+  startedAt    DateTime?
+  completedAt  DateTime?
+  status       CampaignStatus @default(SCHEDULED)
+  targetCount  Int?
+  sentCount    Int?
+  successCount Int?
+  failCount    Int?
+  lastError    String?
 
   audienceSnapshot Json?
 
   deliveries NotificationDelivery[]
-  campaign       NotificationCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  campaign   NotificationCampaign   @relation(fields: [campaignId], references: [id], onDelete: Cascade)
 
   @@index([campaignId])
   @@index([plannedAt])
 }
 
 model NotificationDelivery {
-  id             String         @id @default(uuid())
+  id String @id @default(uuid())
 
-  campaignId     String?
-  campaignRunId  String?
+  campaignId    String?
+  campaignRunId String?
 
-  userId         String?
-  deviceTokenId  String?
+  userId        String?
+  deviceTokenId String?
 
-  topic          NotificationTopic?
-  locale         String?
-  timezone       String?
+  topic    NotificationTopic?
+  locale   String?
+  timezone String?
 
-  title          String
-  body           String
-  dataJson       Json?
-  deepLink       String?
-  imageUrl       String?
-  sound          String?
+  title    String
+  body     String
+  dataJson Json?
+  deepLink String?
+  imageUrl String?
+  sound    String?
 
-  status         DeliveryStatus @default(QUEUED)
-  providerMsgId  String?
-  errorCode      String?
-  errorMessage   String?
-  queuedAt       DateTime  @default(now())
-  sendingAt      DateTime?
-  sentAt         DateTime?
-  deliveredAt    DateTime?
-  openedAt       DateTime?
+  status        DeliveryStatus @default(QUEUED)
+  providerMsgId String?
+  errorCode     String?
+  errorMessage  String?
+  queuedAt      DateTime       @default(now())
+  sendingAt     DateTime?
+  sentAt        DateTime?
+  deliveredAt   DateTime?
+  openedAt      DateTime?
 
-  dedupeKey      String?
-  ttlSeconds     Int?
+  dedupeKey  String?
+  ttlSeconds Int?
 
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  campaign       NotificationCampaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
-  user           User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
-  deviceToken    DeviceToken?   @relation(fields: [deviceTokenId], references: [id], onDelete: SetNull)
-  run            CampaignRun?   @relation(fields: [campaignRunId], references: [id], onDelete: SetNull)
+  campaign    NotificationCampaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  user        User?                 @relation(fields: [userId], references: [id], onDelete: SetNull)
+  deviceToken DeviceToken?          @relation(fields: [deviceTokenId], references: [id], onDelete: SetNull)
+  run         CampaignRun?          @relation(fields: [campaignRunId], references: [id], onDelete: SetNull)
 
+  @@unique([dedupeKey], map: "notification_dedupe_unique")
   @@index([userId])
   @@index([deviceTokenId])
   @@index([status, queuedAt])
   @@index([sentAt])
-  @@unique([dedupeKey], map: "notification_dedupe_unique")
 }
 
 model P2POffer {
-  id             String         @id @default(uuid())
-  ownerId        String
-  baseAsset      P2PBaseAsset
-  quoteAsset     P2PQuoteAsset
-  unitPrice      Decimal
-  totalQty       Decimal
-  remainingQty   Decimal
-  pendingQty     Decimal @default(0)
-  flow           P2PFlowKind
-  status         P2POfferStatus @default(OPEN)
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
+  id           String         @id @default(uuid())
+  ownerId      String
+  baseAsset    P2PBaseAsset
+  quoteAsset   P2PQuoteAsset
+  unitPrice    Decimal
+  totalQty     Decimal
+  remainingQty Decimal
+  pendingQty   Decimal        @default(0)
+  flow         P2PFlowKind
+  status       P2POfferStatus @default(OPEN)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
 
-  trades         P2PTrade[]
+  trades P2PTrade[]
 
   @@index([ownerId, status])
   @@index([baseAsset, quoteAsset, status])
@@ -849,75 +850,75 @@ model P2POffer {
 model P2PTrade {
   id               String        @id @default(uuid())
   offerId          String
-  buyerId          String        
-  flow             P2PFlowKind   
+  buyerId          String
+  flow             P2PFlowKind
   baseAsset        P2PBaseAsset
   quoteAsset       P2PQuoteAsset
-  unitPrice        Decimal       
-  qty              Decimal       
-  grossQuoteAmount Decimal       
+  unitPrice        Decimal
+  qty              Decimal
+  grossQuoteAmount Decimal
 
-  status           P2PTradeStatus @default(PENDING)
+  status P2PTradeStatus @default(PENDING)
 
-  dedupeKey        String?       
-  debitEntryId     String?
-  creditEntryId    String?
-  escrowExpectedMemo   String?   
-  escrowFromAddress    String?
-  escrowTxId           String?
-  escrowConfirmedAt    DateTime?
-  payoutTxId           String?   
-  refundTxId           String?   
+  dedupeKey          String?
+  debitEntryId       String?
+  creditEntryId      String?
+  escrowExpectedMemo String?
+  escrowFromAddress  String?
+  escrowTxId         String?
+  escrowConfirmedAt  DateTime?
+  payoutTxId         String?
+  refundTxId         String?
 
-  expiresAt        DateTime?
-  cancelReason     String?
-  amountRaw        String?
+  expiresAt    DateTime?
+  cancelReason String?
+  amountRaw    String?
 
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  offer            P2POffer      @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  offer P2POffer @relation(fields: [offerId], references: [id], onDelete: Cascade)
 
+  @@unique([dedupeKey])
   @@index([offerId, status])
   @@index([buyerId, status])
   @@index([flow, status])
-  @@unique([dedupeKey]) 
 }
 
 model SubscriptionPlan {
-  id String @id @default(uuid())
-  storeProductId String? @unique
-  name String
-  duration SubscriptionDuration @default(MONTHLY)
+  id             String               @id @default(uuid())
+  storeProductId String?              @unique
+  name           String
+  duration       SubscriptionDuration @default(MONTHLY)
   roleToAssignId String
-  tierLevel Int @default(1)
+  tierLevel      Int                  @default(1)
 
-  roleToAssign Role @relation(fields: [roleToAssignId], references: [id])
-  storeProduct StoreProduct? @relation(fields: [storeProductId], references: [id], onDelete: Cascade)
+  roleToAssign      Role               @relation(fields: [roleToAssignId], references: [id])
+  storeProduct      StoreProduct?      @relation(fields: [storeProductId], references: [id], onDelete: Cascade)
   userSubscriptions UserSubscription[]
 }
 
 model UserSubscription {
-  id String @id @default(uuid())
-  userId String
+  id                 String  @id @default(uuid())
+  userId             String
   subscriptionPlanId String
-  storeProductId String?
+  storeProductId     String?
 
-  originalTransactionId String? @unique
-  latestTransactionId String?
-  platform PaymentProvider
-  status SubscriptionStatus @default(ACTIVE)
-  startsAt DateTime @default(now())
-  expiresAt DateTime?
-  cancelledAt DateTime?
+  originalTransactionId String?            @unique
+  latestTransactionId   String?
+  platform              PaymentProvider
+  status                SubscriptionStatus @default(ACTIVE)
+  startsAt              DateTime           @default(now())
+  expiresAt             DateTime?
+  cancelledAt           DateTime?
 
   isAutoRenewing Boolean @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  storeProduct StoreProduct? @relation(fields: [storeProductId], references: [id], onDelete: SetNull)
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storeProduct     StoreProduct?    @relation(fields: [storeProductId], references: [id], onDelete: SetNull)
   subscriptionPlan SubscriptionPlan @relation(fields: [subscriptionPlanId], references: [id], onDelete: Restrict)
 
   @@index([userId, status])
@@ -950,17 +951,17 @@ enum P2PQuoteAsset {
 }
 
 enum P2POfferStatus {
-  OPEN       
-  PAUSED     
-  FILLED     
-  CANCELLED  
+  OPEN
+  PAUSED
+  FILLED
+  CANCELLED
 }
 
 enum P2PTradeStatus {
-  PENDING        
-  RESERVED       
-  SETTLED        
-  REVERSED       
+  PENDING
+  RESERVED
+  SETTLED
+  REVERSED
   FAILED
   EXPIRED
 }
@@ -1035,12 +1036,7 @@ enum FriendRequestStatus {
 enum RoomStatus {
   ACTIVE
   RUNNING
-  FINISHED
-  CANCELLED
-}
-
-enum MatchStatus {
-  ACTIVE
+  SCORED
   FINISHED
   CANCELLED
 }
@@ -1141,9 +1137,9 @@ enum PushPlatform {
 }
 
 enum CampaignType {
-  ONE_OFF       
-  SCHEDULED     
-  RECURRING     
+  ONE_OFF
+  SCHEDULED
+  RECURRING
 }
 
 enum CampaignStatus {
@@ -1163,15 +1159,22 @@ enum DeliveryStatus {
   DELIVERED
   OPENED
   FAILED
-  SUPPRESSED     
-  UNREGISTERED   
-  UNAUTHORIZED   
+  SUPPRESSED
+  UNREGISTERED
+  UNAUTHORIZED
 }
 
 enum NotificationTopic {
-  SYSTEM       
-  MARKETPLACE       
-  TRADE        
+  SYSTEM
+  MARKETPLACE
+  TRADE
   MARKETING
   SOCIAL
 }
+
+enum ParticipantStatus {
+  ACTIVE
+  LEFT
+  FINISHED
+}
+

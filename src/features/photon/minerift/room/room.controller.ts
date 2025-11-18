@@ -6,21 +6,25 @@ import {
   getRoomByPhotonId,
   joinRoom,
   leaveRoom,
-  getRoomParticipantByRoomIdAndUserId,
+  getRoomParticipantByPhotonRoomIdAndUserId,
   listRoom,
+  startGame,
+  submitScore,
+  mine,
 } from './room.service';
-import { AuthRequest } from '../../../core/types/request';
-import { HttpError } from '../../../core/types/error';
-import { listItemRequestSchema } from '../../../core/types/schema';
+import { AuthRequest } from '../../../../core/types/request';
+import { HttpError } from '../../../../core/types/error';
+import { listItemRequestSchema } from '../../../../core/types/schema';
 
 export const createRoomHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const { gameId, photonRoomId, items } = req.body;
+    const { gameId, photonRoomId, items, actorNumber } = req.body;
     const command = {
       hostId: req.user?.uid,
       gameId,
       photonRoomId,
       items,
+      actorNumber,
     };
     const room = await createRoom(command);
     res.status(201).json({ data: room });
@@ -32,9 +36,9 @@ export const createRoomHandler = async (req: AuthRequest, res: Response, next: N
 export const joinRoomHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
-    const { items } = req.body;
+    const { items, actorNumber } = req.body;
     const userId = req.user?.uid;
-    await joinRoom({ photonRoomId: id, userId, items });
+    await joinRoom({ photonRoomId: id, userId, items, actorNumber });
     res.status(200).json({ message: 'Joined room successfully' });
   } catch (error) {
     next(error);
@@ -94,7 +98,7 @@ export const getParticipantHandler = async (
     if (!userId) {
       throw new HttpError(401, 'Unauthorized');
     }
-    const participant = await getRoomParticipantByRoomIdAndUserId(id, userId);
+    const participant = await getRoomParticipantByPhotonRoomIdAndUserId(id, userId);
     res.status(200).json({ data: participant });
   } catch (error) {
     next(error);
@@ -106,6 +110,44 @@ export const getRoomListHandler = async (req: AuthRequest, res: Response, next: 
     const query = listItemRequestSchema.parse({ query: req.query });
     const rooms = await listRoom(query);
     res.status(200).json(rooms);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const startGameHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const { id } = req.params;
+    const userId = req.user?.uid;
+    const room = await startGame({ photonRoomId: id, userId });
+    res.status(200).json({ data: room });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const submitScoreHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const { id } = req.params;
+    const userId = req.user?.uid;
+    const room = await submitScore({
+      photonRoomId: id,
+      userId,
+      score: req.body.score,
+      players: req.body.players,
+    });
+    res.status(200).json({ data: room });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const mineHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const { id } = req.params;
+    const userId = req.user?.uid;
+    await mine({ photonRoomId: id, tier: req.body.tier, userId });
+    res.status(204).json();
   } catch (error) {
     next(error);
   }

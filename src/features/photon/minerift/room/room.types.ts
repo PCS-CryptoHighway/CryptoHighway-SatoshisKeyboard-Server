@@ -1,3 +1,5 @@
+import { RoomStatus } from '@prisma/client';
+
 export type RoomListView = {
   id: string;
   hostId: string;
@@ -6,6 +8,7 @@ export type RoomListView = {
   maxPlayers: number;
   players: RoomPlayerListView[];
   createdAt: Date;
+  status: RoomStatus;
 };
 
 export type RoomPlayerListView = {
