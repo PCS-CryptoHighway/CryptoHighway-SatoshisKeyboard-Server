@@ -53,8 +53,31 @@ const createFriendRequest = async (cmd) => {
         if (addresseeAlreadyHasFriendRequest) {
             return await (0, exports.acceptFriendRequest)(addresseeAlreadyHasFriendRequest.id, parsed.requesterId);
         }
-        const friendRequest = await db_1.default.friendRequest.create({
-            data: {
+        const existing = await db_1.default.friendRequest.findUnique({
+            where: {
+                requesterId_addresseeId: {
+                    requesterId: parsed.requesterId,
+                    addresseeId: user.id,
+                },
+            },
+        });
+        if (existing && existing.status === client_1.FriendRequestStatus.PENDING) {
+            throw new error_1.HttpError(400, 'Friend request already exists');
+        }
+        if (existing && existing.status === client_1.FriendRequestStatus.ACCEPTED) {
+            throw new error_1.HttpError(400, 'You are already friends');
+        }
+        const friendRequest = await db_1.default.friendRequest.upsert({
+            where: {
+                requesterId_addresseeId: {
+                    requesterId: parsed.requesterId,
+                    addresseeId: user.id,
+                },
+            },
+            update: {
+                status: client_1.FriendRequestStatus.PENDING,
+            },
+            create: {
                 requesterId: parsed.requesterId,
                 addresseeId: user.id,
                 status: client_1.FriendRequestStatus.PENDING,
@@ -249,6 +272,7 @@ const listFriendRequests = async (addresseeId, req) => {
                 name: row.requester.name,
                 avatarUrl: row.requester.avatarUrl,
                 createdAt: row.requester.createdAt.toISOString(),
+                status: row.status,
             }),
         });
         logger_1.default.info('friend.list.success', { addresseeId, result });
