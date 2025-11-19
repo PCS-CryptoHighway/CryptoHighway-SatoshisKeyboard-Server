@@ -11,10 +11,10 @@ const calculateSaltLookup = (rawKey: string): string => {
  * API Anahtarını doğrulayan ve scope kontrolü yapan bir Express middleware'i oluşturan fabrika fonksiyonu.
  * @param requiredScopes Bu endpoint'e erişim için gerekli olan scope'ların (yetkilerin) listesi.
  */
-export const validateApiKey = (requiredScopes: string[]) => {
+export const validateApiKey = (requiredScopes: string[], apiKeyName: string) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const rawKey = req.headers['x-api-key-minerift'] as string;
+      const rawKey = req.headers[`x-api-key-${apiKeyName}`] as string;
       logger.debug('validateApiKey.start', { rawKey, requiredScopes });
       if (!rawKey) {
         throw new HttpError(401, 'Unauthorized Request', undefined, ErrorCode.UNAUTHORIZED_REQUEST);
