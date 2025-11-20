@@ -64,6 +64,7 @@ model User {
   fightArenaVictories     FightArena[] @relation("FightArenaVictories")
   fightArenaHosting       FightArena[] @relation("FightArenaHosting")
   fightArenaParticipants  FightArenaParticipant[]
+  mergefalls             Mergefall[]
 }
 
 model Wallet {
@@ -205,6 +206,7 @@ model UserItem {
 model Game {
   id                 String              @id @default(uuid())
   name               String
+  slug               String?              @unique 
   description        String
   status             String
   icon               String
@@ -215,6 +217,8 @@ model Game {
   rooms              Room[]
   categories         Category[]
   leaderboardConfigs LeaderboardConfig[]
+  fightArenas         FightArena[]
+  mergefalls         Mergefall[]
 }
 
 model StoreProduct {
@@ -931,6 +935,7 @@ model UserSubscription {
 
 model FightArena {
   id                  String           @id @default(uuid())
+  gameId              String?
   symbol              String
   status              FightArenaStatus @default(ACTIVE)
   hostId              String
@@ -947,6 +952,7 @@ model FightArena {
   winner       User?                   @relation("FightArenaVictories", fields: [winnerId], references: [id], onDelete: SetNull)
   host         User                    @relation("FightArenaHosting", fields: [hostId], references: [id], onDelete: Cascade)
   participants FightArenaParticipant[]
+  game         Game?                    @relation(fields: [gameId], references: [id], onDelete: Cascade)
 
   @@index([status])
   @@index([winnerId])
@@ -967,6 +973,30 @@ model FightArenaParticipant {
 
   @@unique([fightArenaId, userId])
   @@unique([fightArenaId, actorNumber])
+}
+
+model Mergefall {
+  id                  String           @id @default(uuid())
+  gameId              String
+  status              MergefallStatus @default(ACTIVE)
+  userId              String
+  score               Int              @default(0)
+  scoreSnapshot       Int              @default(0)
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+  finishedAt          DateTime?
+  cancelledAt         DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+}
+
+enum MergefallStatus {
+  ACTIVE
+  FINISHED
+  CANCELLED
 }
 
 enum FightArenaStatus {

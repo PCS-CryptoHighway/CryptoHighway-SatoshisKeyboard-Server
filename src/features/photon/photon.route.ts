@@ -2,29 +2,38 @@ import { Router } from 'express';
 import keyRouter from './key/key.route';
 import mineriftRouter from './minerift/minerift.route';
 import { validateApiKey } from './photon.middleware';
-import fightArenaRouter from './fight-arena/fight-arena.route';
+import fightArenaRouter from './fightarena/fight-arena.route';
+import mergefallRouter from './mergefall/mergefall.route';
 
 const router = Router();
 
 router.use('/key', keyRouter);
 router.use(
   '/minerift',
-  validateApiKey(['room:create', 'room:join', 'score:submit'], 'minerift'),
+  validateApiKey(
+    ['minerift:room:create', 'minerift:room:join', 'minerift:score:submit'],
+    'minerift',
+  ),
   mineriftRouter,
 );
 router.use(
-  '/fight-arena',
+  '/fightarena',
   validateApiKey(
     [
-      'fight-arena:create',
-      'fight-arena:join',
-      'fight-arena:quit',
-      'fight-arena:ready-to-start',
-      'fight-arena:run',
-      'fight-arena:complete',
+      'fightarena:create',
+      'fightarena:join',
+      'fightarena:quit',
+      'fightarena:ready-to-start',
+      'fightarena:run',
+      'fightarena:complete',
     ],
     'fight-arena',
   ),
   fightArenaRouter,
+);
+router.use(
+  '/mergefall',
+  validateApiKey(['mergefall:create', 'mergefall:score:submit', 'mergefall:finish'], 'mergefall'),
+  mergefallRouter,
 );
 export default router;

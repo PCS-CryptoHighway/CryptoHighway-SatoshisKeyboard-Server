@@ -6,7 +6,6 @@ import { ErrorCode, HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import logger from '../../core/config/logger';
 import { ListItemRequest } from '../../core/types/schema';
-import { ensurePermission } from '../../core/services/permission.service';
 import { buildOrderBy, toCursorOrderSpec } from '../../utils/order-by';
 import { GAME_SORT_CFG, GAME_CURSOR_DEFAULTS } from './game.config';
 import {
@@ -18,15 +17,18 @@ import { encodeCursor } from '../../utils/keyset-helpers';
 import { Prisma } from '@prisma/client';
 import { decodeCursor } from '../../utils/keyset-helpers';
 import { buildWhere } from '../../utils/filter-parser';
+import slugify from 'slugify';
 
 /** Oyun oluşturma use-case'i. */
 export const createGame = async (data: CreateGameCommand) => {
   try {
-    ensurePermission('game/CREATE', { allowRoles: ['ADMIN'] });
     logger.debug('game.create.start', { name: data.name });
     validate(createGameCommandSchema, data);
     const result = await prisma.game.create({
-      data,
+      data: {
+        ...data,
+        slug: slugify(data.name),
+      },
     });
     logger.info('game.create.success', { gameId: result.id });
     return result;
@@ -39,12 +41,14 @@ export const createGame = async (data: CreateGameCommand) => {
 /** Oyun güncelleme use-case'i. */
 export const updateGame = async (data: UpdateGameCommand) => {
   try {
-    ensurePermission('game/UPDATE', { allowRoles: ['ADMIN'] });
     logger.debug('game.update.start', { id: data.id });
     validate(updateGameCommandSchema, data);
     const result = await prisma.game.update({
       where: { id: data.id },
-      data,
+      data: {
+        ...data,
+        ...(data.name ? { slug: slugify(data.name) } : {}),
+      },
     });
     logger.info('game.update.success', { gameId: result.id });
     return result;
@@ -57,7 +61,6 @@ export const updateGame = async (data: UpdateGameCommand) => {
 /** Oyun silme use-case'i. */
 export const deleteGame = async (id: string) => {
   try {
-    ensurePermission('game/DELETE', { allowRoles: ['ADMIN'] });
     logger.debug('game.delete.start', { id });
     const result = await prisma.game.delete({
       where: { id },
@@ -72,7 +75,6 @@ export const deleteGame = async (id: string) => {
 /** Tekil oyun sorgusu. */
 export const getGame = async (id: string) => {
   try {
-    ensurePermission('game/READ', { allowRoles: ['ADMIN', 'USER'] });
     logger.debug('game.get.start', { id });
     const result = await prisma.game.findUnique({
       where: { id },
@@ -91,10 +93,30 @@ export const getGame = async (id: string) => {
   }
 };
 
+export const getGameBySlug = async (slug: string) => {
+  try {
+    logger.debug('game.getBySlug.start', { slug });
+    const result = await prisma.game.findUnique({
+      where: { slug },
+    });
+    if (!result)
+      throw new HttpError(
+        404,
+        `Game with slug: ${slug} is not found`,
+        undefined,
+        ErrorCode.ENTITY_NOT_FOUND,
+      );
+    logger.info('game.getBySlug.success', { gameId: result.id });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Game');
+  }
+};
+
 export const listGame = async (req: ListItemRequest) => {
   const { search, query, cursor, limit, sort } = req.query;
   try {
-    ensurePermission('game/QUERY', { allowRoles: ['ADMIN', 'USER'] });
     logger.debug('game.list.start', { search, query, cursor, limit, sort });
     const baseWhere = buildWhere({
       search,
