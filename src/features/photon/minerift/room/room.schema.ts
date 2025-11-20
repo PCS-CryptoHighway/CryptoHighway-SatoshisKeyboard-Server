@@ -3,7 +3,6 @@ import { z } from 'zod';
 // --- Create Room ---
 export const createRoomRequestSchema = z.object({
   body: z.object({
-    gameId: z.string().min(1, 'Game ID is required'),
     photonRoomId: z.string().min(1, 'Photon Room ID is required'),
     items: z.array(z.string()),
     actorNumber: z.number().positive(),
@@ -11,7 +10,6 @@ export const createRoomRequestSchema = z.object({
 });
 
 export const createRoomCommandSchema = z.object({
-  gameId: z.string().min(1, 'Game ID is required'),
   photonRoomId: z.string().min(1, 'Photon Room ID is required'),
   hostId: z.string().min(1, 'Host ID is required'),
   items: z.array(z.string()),

@@ -25,6 +25,7 @@ import { buildOrderBy } from '../../../utils/order-by';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { FIGHT_ARENA_SORT_CFG, FIGHT_ARENA_CURSOR_DEFAULTS } from './fight-arena.config';
 import { Prisma } from '@prisma/client';
+import { getGameBySlug } from '../../game/game.service';
 
 export const createFightArena = async (cmd: unknown) => {
   try {
@@ -43,10 +44,12 @@ export const createFightArena = async (cmd: unknown) => {
         throw new HttpError(409, 'Host already has an active fight arena.');
       }
 
+      const game = await getGameBySlug('fightarena');
       const fightArena = await tx.fightArena.create({
         data: {
           symbol: data.symbol,
           hostId: data.hostId,
+          gameId: game.id,
         },
       });
       const created = await tx.fightArenaParticipant.create({

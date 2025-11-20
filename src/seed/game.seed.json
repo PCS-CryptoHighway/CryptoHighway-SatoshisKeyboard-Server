@@ -5,7 +5,8 @@
     "description": "Taş Kırma Oyunu",
     "status": "ACTIVE",
     "icon": "https://placehold.co/64x64?text=Game+1",
-    "gameCode": "GAME_001"
+    "gameCode": "GAME_001",
+    "slug": "minerift"
   },
   {
     "id": "game-2",
@@ -13,7 +14,8 @@
     "description": "Öylesine kapışıyoruz keyifli",
     "status": "ACTIVE",
     "icon": "https://placehold.co/64x64?text=Game+2",
-    "gameCode": "GAME_002"
+    "gameCode": "GAME_002",
+    "slug": "fightarena"
   },
   {
     "id": "game-3",
@@ -21,6 +23,7 @@
     "description": "Bişiler düşüyor sen de birleştiriyon",
     "status": "ACTIVE",
     "icon": "https://placehold.co/64x64?text=Game+3",
-    "gameCode": "GAME_003"
+    "gameCode": "GAME_003",
+    "slug": "mergefall"
   }
 ]
