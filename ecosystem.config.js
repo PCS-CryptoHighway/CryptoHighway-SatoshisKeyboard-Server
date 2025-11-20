@@ -4,6 +4,7 @@ module.exports = {
     {
       // 1. API Sunucusu
       name: 'api',
+      cwd: '/home/ubuntu/crypto-highway',
       script: 'npm', // PM2'ye 'npm' komutunu çalıştırmasını söylüyoruz
       args: 'run start:api', // 'npm' komutuna 'run start:api' argümanını veriyoruz
       watch: false, // Prod'da dosya izlemeyi kapatıyoruz, build sonrası reload yapacağız
@@ -16,6 +17,7 @@ module.exports = {
     {
       // 2. Worker
       name: 'worker',
+      cwd: '/home/ubuntu/crypto-highway',
       script: 'npm', // Bu da 'npm' komutunu çalıştıracak
       args: 'run start:worker', // 'npm run start:worker' script'ini tetikleyecek
       watch: false,
