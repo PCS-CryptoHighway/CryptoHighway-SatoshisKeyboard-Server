@@ -16,6 +16,7 @@ const filter_parser_1 = require("../../../utils/filter-parser");
 const order_by_1 = require("../../../utils/order-by");
 const cursor_helper_1 = require("../../../utils/cursor-helper");
 const fight_arena_config_2 = require("./fight-arena.config");
+const game_service_1 = require("../../game/game.service");
 const createFightArena = async (cmd) => {
     try {
         const data = (0, validate_1.validate)(fight_arena_schema_1.createFightArenaCommandSchema, cmd);
@@ -31,10 +32,12 @@ const createFightArena = async (cmd) => {
             if (existingArena) {
                 throw new error_1.HttpError(409, 'Host already has an active fight arena.');
             }
+            const game = await (0, game_service_1.getGameBySlug)('fightarena');
             const fightArena = await tx.fightArena.create({
                 data: {
                     symbol: data.symbol,
                     hostId: data.hostId,
+                    gameId: game.id,
                 },
             });
             const created = await tx.fightArenaParticipant.create({

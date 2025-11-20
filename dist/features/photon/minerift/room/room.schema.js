@@ -5,14 +5,12 @@ const zod_1 = require("zod");
 // --- Create Room ---
 exports.createRoomRequestSchema = zod_1.z.object({
     body: zod_1.z.object({
-        gameId: zod_1.z.string().min(1, 'Game ID is required'),
         photonRoomId: zod_1.z.string().min(1, 'Photon Room ID is required'),
         items: zod_1.z.array(zod_1.z.string()),
         actorNumber: zod_1.z.number().positive(),
     }),
 });
 exports.createRoomCommandSchema = zod_1.z.object({
-    gameId: zod_1.z.string().min(1, 'Game ID is required'),
     photonRoomId: zod_1.z.string().min(1, 'Photon Room ID is required'),
     hostId: zod_1.z.string().min(1, 'Host ID is required'),
     items: zod_1.z.array(zod_1.z.string()),

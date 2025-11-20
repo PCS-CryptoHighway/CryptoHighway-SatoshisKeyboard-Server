@@ -3,28 +3,30 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.listGame = exports.getGame = exports.deleteGame = exports.updateGame = exports.createGame = void 0;
+exports.listGame = exports.getGameBySlug = exports.getGame = exports.deleteGame = exports.updateGame = exports.createGame = void 0;
 const db_1 = __importDefault(require("../../core/config/db"));
 const validate_1 = require("../../utils/validate");
 const game_schema_1 = require("./game.schema");
 const error_1 = require("../../core/types/error");
 const problems_1 = require("../../utils/problems");
 const logger_1 = __importDefault(require("../../core/config/logger"));
-const permission_service_1 = require("../../core/services/permission.service");
 const order_by_1 = require("../../utils/order-by");
 const game_config_1 = require("./game.config");
 const keyset_where_1 = require("../../utils/keyset-where");
 const keyset_helpers_1 = require("../../utils/keyset-helpers");
 const keyset_helpers_2 = require("../../utils/keyset-helpers");
 const filter_parser_1 = require("../../utils/filter-parser");
+const slugify_1 = __importDefault(require("slugify"));
 /** Oyun oluşturma use-case'i. */
 const createGame = async (data) => {
     try {
-        (0, permission_service_1.ensurePermission)('game/CREATE', { allowRoles: ['ADMIN'] });
         logger_1.default.debug('game.create.start', { name: data.name });
         (0, validate_1.validate)(game_schema_1.createGameCommandSchema, data);
         const result = await db_1.default.game.create({
-            data,
+            data: {
+                ...data,
+                slug: (0, slugify_1.default)(data.name),
+            },
         });
         logger_1.default.info('game.create.success', { gameId: result.id });
         return result;
@@ -39,12 +41,14 @@ exports.createGame = createGame;
 /** Oyun güncelleme use-case'i. */
 const updateGame = async (data) => {
     try {
-        (0, permission_service_1.ensurePermission)('game/UPDATE', { allowRoles: ['ADMIN'] });
         logger_1.default.debug('game.update.start', { id: data.id });
         (0, validate_1.validate)(game_schema_1.updateGameCommandSchema, data);
         const result = await db_1.default.game.update({
             where: { id: data.id },
-            data,
+            data: {
+                ...data,
+                ...(data.name ? { slug: (0, slugify_1.default)(data.name) } : {}),
+            },
         });
         logger_1.default.info('game.update.success', { gameId: result.id });
         return result;
@@ -59,7 +63,6 @@ exports.updateGame = updateGame;
 /** Oyun silme use-case'i. */
 const deleteGame = async (id) => {
     try {
-        (0, permission_service_1.ensurePermission)('game/DELETE', { allowRoles: ['ADMIN'] });
         logger_1.default.debug('game.delete.start', { id });
         const result = await db_1.default.game.delete({
             where: { id },
@@ -76,7 +79,6 @@ exports.deleteGame = deleteGame;
 /** Tekil oyun sorgusu. */
 const getGame = async (id) => {
     try {
-        (0, permission_service_1.ensurePermission)('game/READ', { allowRoles: ['ADMIN', 'USER'] });
         logger_1.default.debug('game.get.start', { id });
         const result = await db_1.default.game.findUnique({
             where: { id },
@@ -92,10 +94,27 @@ const getGame = async (id) => {
     }
 };
 exports.getGame = getGame;
+const getGameBySlug = async (slug) => {
+    try {
+        logger_1.default.debug('game.getBySlug.start', { slug });
+        const result = await db_1.default.game.findUnique({
+            where: { slug },
+        });
+        if (!result)
+            throw new error_1.HttpError(404, `Game with slug: ${slug} is not found`, undefined, error_1.ErrorCode.ENTITY_NOT_FOUND);
+        logger_1.default.info('game.getBySlug.success', { gameId: result.id });
+        return result;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Game');
+    }
+};
+exports.getGameBySlug = getGameBySlug;
 const listGame = async (req) => {
     const { search, query, cursor, limit, sort } = req.query;
     try {
-        (0, permission_service_1.ensurePermission)('game/QUERY', { allowRoles: ['ADMIN', 'USER'] });
         logger_1.default.debug('game.list.start', { search, query, cursor, limit, sort });
         const baseWhere = (0, filter_parser_1.buildWhere)({
             search,

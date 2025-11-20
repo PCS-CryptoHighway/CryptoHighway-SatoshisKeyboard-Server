@@ -19,6 +19,7 @@ const room_config_1 = require("./room.config");
 const user_item_service_1 = require("../../../user/item/user.item.service");
 const library_1 = require("@prisma/client/runtime/library");
 const wallet_service_1 = require("../../../wallet/wallet.service");
+const game_service_1 = require("../../../game/game.service");
 const getRoomSelect = {
     id: true,
     hostId: true,
@@ -39,10 +40,11 @@ const createRoom = async (cmd) => {
             if (existingRoom) {
                 throw new error_1.HttpError(409, 'Host already has an active room.');
             }
+            const game = await (0, game_service_1.getGameBySlug)('minerift');
             const room = await tx.room.create({
                 data: {
                     hostId: data.hostId,
-                    gameId: data.gameId,
+                    gameId: game.id,
                     photonRoomId: data.photonRoomId,
                 },
                 select: getRoomSelect,
