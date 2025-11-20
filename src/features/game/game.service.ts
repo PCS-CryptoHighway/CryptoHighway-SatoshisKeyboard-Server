@@ -27,7 +27,7 @@ export const createGame = async (data: CreateGameCommand) => {
     const result = await prisma.game.create({
       data: {
         ...data,
-        slug: slugify(data.name),
+        slug: slugify(data.name, { lower: true }),
       },
     });
     logger.info('game.create.success', { gameId: result.id });
@@ -47,7 +47,7 @@ export const updateGame = async (data: UpdateGameCommand) => {
       where: { id: data.id },
       data: {
         ...data,
-        ...(data.name ? { slug: slugify(data.name) } : {}),
+        ...(data.name ? { slug: slugify(data.name, { lower: true }) } : {}),
       },
     });
     logger.info('game.update.success', { gameId: result.id });
