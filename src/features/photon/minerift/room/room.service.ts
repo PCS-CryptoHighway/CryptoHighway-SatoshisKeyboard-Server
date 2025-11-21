@@ -24,6 +24,7 @@ import { getUserItemById } from '../../../user/item/user.item.service';
 import { Decimal } from '@prisma/client/runtime/library';
 import { depositFunds } from '../../../wallet/wallet.service';
 import { getGameBySlug } from '../../../game/game.service';
+import { leaderboardQueue } from '../../../leaderboard/leaderboard.queue';
 
 const getRoomSelect = {
   id: true,
@@ -562,15 +563,36 @@ export const submitScore = async (cmd: unknown, tx: Tx = prisma) => {
       }),
     );
 
+    const scoredAt = new Date();
+
     const updatedRoom = await tx.room.update({
       where: { id: room.id },
       data: {
-        scoredAt: new Date(),
+        scoredAt,
         status: RoomStatus.SCORED,
         score: score,
       },
       select: getRoomSelect,
     });
+
+    const jobs = rankedPlayers
+      .map(rp => {
+        const participant = participantByUserId.get(rp.userId);
+        if (!participant) return null;
+
+        return {
+          kind: 'MINERIFT' as const,
+          userId: rp.userId,
+          roomId: room.id,
+          scoreMs: score,
+          scoredAt: scoredAt.toISOString(),
+          rankInRoom: rp.rankInRoom,
+          personalScore: rp.personalScore,
+        };
+      })
+      .filter((j): j is NonNullable<typeof j> => j !== null);
+
+    await Promise.all(jobs.map(job => leaderboardQueue.add('entry', job)));
 
     return updatedRoom;
   } catch (error) {

@@ -10,7 +10,7 @@ import {
 export class NotificationEventWorker {
   private worker: Worker | null = null;
 
-  public start() {
+  public async start() {
     if (this.worker) return;
 
     logger.info('[NotificationEventWorker] starting...');

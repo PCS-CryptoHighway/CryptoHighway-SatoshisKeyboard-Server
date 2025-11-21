@@ -19,7 +19,7 @@ export class CampaignWorker {
     this.getDueCampaignsIds = deps.getDueCampaignsIds;
   }
 
-  public start() {
+  public async start() {
     if (this.started) return;
     this.started = true;
     this.logger.info('[CampaignWorker] starting...');

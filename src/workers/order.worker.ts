@@ -14,6 +14,8 @@ type Deps = {
   createPositionWithEvent: (data: any) => Promise<any>;
 };
 
+const BINANCE_WS_ENABLED = process.env.BINANCE_WS_ENABLED !== 'false';
+
 export class OrderWorker {
   private prisma;
   private logger;
@@ -50,6 +52,15 @@ export class OrderWorker {
 
     await this.subscribeOrderChanges();
     const symbols = await this.loadPendingLimitOrders();
+    if (!BINANCE_WS_ENABLED) {
+      this.logger.warn('[OrderWorker] Binance WS disabled (BINANCE_WS_ENABLED=false)');
+      return;
+    }
+
+    if (!symbols.length) {
+      this.logger.info('[OrderWorker] no pending limit orders; WS connect skipped');
+      return;
+    }
     await this.connectSpotAndSubscribe(symbols);
 
     process.once('SIGINT', () => this.stop());

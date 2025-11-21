@@ -14,6 +14,7 @@ import { GameCurrency, MergefallStatus } from '@prisma/client';
 import { MERGEFALL_TIER_SCORES } from './mergefall.config';
 import { getGameBySlug } from '../../game/game.service';
 import { depositFunds } from '../../wallet/wallet.service';
+import { leaderboardQueue } from '../../leaderboard/leaderboard.queue';
 export const createMergefall = async (cmd: CreateMergefallCommand) => {
   try {
     const { userId } = validate(createMergefallCommandSchema, cmd);
@@ -68,6 +69,7 @@ export const submitMergefallScore = async (cmd: SubmitMergefallScoreCommand) => 
       });
       return updated;
     });
+
     return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -102,6 +104,13 @@ export const finishMergefall = async (cmd: FinishMergefallCommand) => {
         amount: updated.score,
       });
       return updated;
+    });
+    await leaderboardQueue.add('entry', {
+      kind: 'MERGEFALL',
+      userId: result.userId,
+      runId: result.id,
+      finishedAt: result.finishedAt!.toISOString(),
+      score: result.score,
     });
     return result;
   } catch (error) {

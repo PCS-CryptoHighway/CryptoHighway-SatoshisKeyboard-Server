@@ -1,0 +1,324 @@
+import { ListItemRequest } from '../../core/types/schema';
+import { HttpError } from '../../core/types/error';
+import { prismaProblems } from '../../utils/problems';
+import logger from '../../core/config/logger';
+import { LeaderboardPeriodType } from '@prisma/client';
+import { buildWhere } from '../../utils/filter-parser';
+import { buildOrderBy } from '../../utils/order-by';
+import {
+  MINERIFT_LEADERBOARD_CURSOR_DEFAULTS,
+  MINERIFT_LEADERBOARD_SORT_CFG,
+  FIGHT_ARENA_LEADERBOARD_CURSOR_DEFAULTS,
+  FIGHT_ARENA_LEADERBOARD_SORT_CFG,
+  MERGEFALL_LEADERBOARD_CURSOR_DEFAULTS,
+  MERGEFALL_LEADERBOARD_SORT_CFG,
+  MARKET_LEADERBOARD_CURSOR_DEFAULTS,
+  MARKET_LEADERBOARD_SORT_CFG,
+} from './leaderboard.config';
+import { listWithCursorKeyset } from '../../utils/cursor-helper';
+import { Prisma } from '@prisma/client';
+import { LeaderboardListView } from './leaderboard.types';
+import prisma from '../../core/config/db';
+import { hasRole } from '../../core/services/permission.service';
+import { resolveCurrentPeriod } from '../../utils/time';
+import { getUsdWalletLeaderboard } from '../wallet/wallet.service';
+
+export const getLeaderboard = async (title: string, req: ListItemRequest) => {
+  try {
+    switch (title) {
+      case 'minerift':
+        return getMineriftLeaderboard(req);
+      case 'fightarena':
+        return getFightArenaLeaderboard(req);
+      case 'mergefall':
+        return getMergefallLeaderboard(req);
+      case 'market':
+        return getMarketLeaderboard(req);
+      case 'wallet':
+        return getWalletLeaderboard(req);
+      default:
+        throw new HttpError(400, 'Invalid leaderboard title');
+    }
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Leaderboard');
+  }
+};
+
+const getMineriftLeaderboard = async (req: ListItemRequest) => {
+  try {
+    const { cursor, limit, query } = req.query;
+    logger.debug('mineriftLeaderboard.get.start', { cursor, limit, query });
+    const { periodType, periodQueryRest } = extractPeriodFromQuery(query);
+
+    const { periodStart } = resolveCurrentPeriod(periodType);
+
+    const isAdmin = hasRole('ADMIN');
+    const whereFilters = isAdmin ? buildWhere({ query: periodQueryRest }) : {};
+
+    const baseWhere = {
+      periodType,
+      periodStart,
+      ...whereFilters,
+    };
+    const orderByRaw = buildOrderBy(
+      undefined,
+      MINERIFT_LEADERBOARD_SORT_CFG,
+      MINERIFT_LEADERBOARD_CURSOR_DEFAULTS,
+    );
+    const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+    const result = await listWithCursorKeyset<
+      Prisma.MineriftLeaderboardWhereInput,
+      Prisma.MineriftLeaderboardGetPayload<{
+        include: { user: true };
+      }>,
+      LeaderboardListView
+    >({
+      prismaFindMany: args =>
+        prisma.mineriftLeaderboard.findMany({
+          ...(args as Prisma.MineriftLeaderboardFindManyArgs),
+          include: { user: true },
+        }),
+      sortCfg: MINERIFT_LEADERBOARD_SORT_CFG,
+      cursorDefaults: MINERIFT_LEADERBOARD_CURSOR_DEFAULTS,
+      where: baseWhere,
+      orderByRaw,
+      limit: take,
+      mapRow: row => ({
+        id: row.id,
+        username: row.user.username,
+        avatarUrl: row.user.avatarUrl ?? '',
+        score: row.bestScoreMs.toString(),
+      }),
+    });
+    logger.info('mineriftLeaderboard.get.success', { count: result.data.length });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Leaderboard');
+  }
+};
+
+const getFightArenaLeaderboard = async (req: ListItemRequest) => {
+  try {
+    const { cursor, limit, query } = req.query;
+    logger.debug('fightArenaLeaderboard.get.start', { cursor, limit, query });
+
+    const { periodType, periodQueryRest } = extractPeriodFromQuery(query);
+    const { periodStart } = resolveCurrentPeriod(periodType);
+
+    const isAdmin = hasRole('ADMIN');
+    const whereFilters = isAdmin ? buildWhere({ query: periodQueryRest }) : {};
+
+    const baseWhere: Prisma.FightArenaLeaderboardWhereInput = {
+      periodType,
+      periodStart,
+      ...whereFilters,
+    };
+
+    const orderByRaw = buildOrderBy(
+      undefined,
+      FIGHT_ARENA_LEADERBOARD_SORT_CFG,
+      FIGHT_ARENA_LEADERBOARD_CURSOR_DEFAULTS,
+    );
+
+    const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+
+    const result = await listWithCursorKeyset<
+      Prisma.FightArenaLeaderboardWhereInput,
+      Prisma.FightArenaLeaderboardGetPayload<{ include: { user: true } }>,
+      LeaderboardListView
+    >({
+      prismaFindMany: args =>
+        prisma.fightArenaLeaderboard.findMany({
+          ...(args as Prisma.FightArenaLeaderboardFindManyArgs),
+          include: { user: true },
+        }),
+      sortCfg: FIGHT_ARENA_LEADERBOARD_SORT_CFG,
+      cursorDefaults: FIGHT_ARENA_LEADERBOARD_CURSOR_DEFAULTS,
+      where: baseWhere,
+      orderByRaw,
+      limit: take,
+      mapRow: row => ({
+        id: row.id,
+        username: row.user.username,
+        avatarUrl: row.user.avatarUrl ?? '',
+        // winRate'i decimal olarak saklıyorsun; .toString UI'da formatlamak için yeterli
+        score: row.winRate.toString(), // örn: "58.6723" → UI'da "%58.67" yaparsın
+      }),
+    });
+
+    logger.info('fightArenaLeaderboard.get.success', { count: result.data.length });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Leaderboard');
+  }
+};
+
+const getMergefallLeaderboard = async (req: ListItemRequest) => {
+  try {
+    const { cursor, limit, query } = req.query;
+    logger.debug('mergefallLeaderboard.get.start', { cursor, limit, query });
+
+    const { periodType, periodQueryRest } = extractPeriodFromQuery(query);
+    const { periodStart } = resolveCurrentPeriod(periodType);
+
+    const isAdmin = hasRole('ADMIN');
+    const whereFilters = isAdmin ? buildWhere({ query: periodQueryRest }) : {};
+
+    const baseWhere: Prisma.MergefallLeaderboardWhereInput = {
+      periodType,
+      periodStart,
+      ...whereFilters,
+    };
+
+    const orderByRaw = buildOrderBy(
+      undefined,
+      MERGEFALL_LEADERBOARD_SORT_CFG,
+      MERGEFALL_LEADERBOARD_CURSOR_DEFAULTS,
+    );
+
+    const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+
+    const result = await listWithCursorKeyset<
+      Prisma.MergefallLeaderboardWhereInput,
+      Prisma.MergefallLeaderboardGetPayload<{ include: { user: true } }>,
+      LeaderboardListView
+    >({
+      prismaFindMany: args =>
+        prisma.mergefallLeaderboard.findMany({
+          ...(args as Prisma.MergefallLeaderboardFindManyArgs),
+          include: { user: true },
+        }),
+      sortCfg: MERGEFALL_LEADERBOARD_SORT_CFG,
+      cursorDefaults: MERGEFALL_LEADERBOARD_CURSOR_DEFAULTS,
+      where: baseWhere,
+      orderByRaw,
+      limit: take,
+      mapRow: row => ({
+        id: row.id,
+        username: row.user.username,
+        avatarUrl: row.user.avatarUrl ?? '',
+        score: row.bestScore.toString(), // Örn: "12840"
+      }),
+    });
+
+    logger.info('mergefallLeaderboard.get.success', { count: result.data.length });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Leaderboard');
+  }
+};
+
+const getMarketLeaderboard = async (req: ListItemRequest) => {
+  try {
+    const { cursor, limit, query } = req.query;
+    logger.debug('marketLeaderboard.get.start', { cursor, limit, query });
+
+    const { periodType, periodQueryRest } = extractPeriodFromQuery(query);
+    const { periodStart } = resolveCurrentPeriod(periodType);
+
+    const isAdmin = hasRole('ADMIN');
+    const whereFilters = isAdmin ? buildWhere({ query: periodQueryRest }) : {};
+
+    const baseWhere: Prisma.MarketLeaderboardWhereInput = {
+      periodType,
+      periodStart,
+      ...whereFilters,
+    };
+
+    const orderByRaw = buildOrderBy(
+      undefined,
+      MARKET_LEADERBOARD_SORT_CFG,
+      MARKET_LEADERBOARD_CURSOR_DEFAULTS,
+    );
+
+    const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+
+    const result = await listWithCursorKeyset<
+      Prisma.MarketLeaderboardWhereInput,
+      Prisma.MarketLeaderboardGetPayload<{ include: { user: true } }>,
+      LeaderboardListView
+    >({
+      prismaFindMany: args =>
+        prisma.marketLeaderboard.findMany({
+          ...(args as Prisma.MarketLeaderboardFindManyArgs),
+          include: { user: true },
+        }),
+      sortCfg: MARKET_LEADERBOARD_SORT_CFG,
+      cursorDefaults: MARKET_LEADERBOARD_CURSOR_DEFAULTS,
+      where: baseWhere,
+      orderByRaw,
+      limit: take,
+      mapRow: row => ({
+        id: row.id,
+        username: row.user.username,
+        avatarUrl: row.user.avatarUrl ?? '',
+        // avgPnlPercent da Decimal, string döndürmek en güvenlisi
+        score: row.avgPnlPercent.toString(), // UI'da "%123.45" formatı verebilirsin
+      }),
+    });
+
+    logger.info('marketLeaderboard.get.success', { count: result.data.length });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Leaderboard');
+  }
+};
+
+const getWalletLeaderboard = async (req: ListItemRequest) => {
+  try {
+    const { cursor, limit, query } = req.query;
+    logger.debug('walletLeaderboard.get.start', { cursor, limit, query });
+    const result = await getUsdWalletLeaderboard({ cursor, limit });
+    logger.info('walletLeaderboard.get.success', { count: result.data.length });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Leaderboard');
+  }
+};
+
+function extractPeriodFromQuery(queryParam: string | string[] | undefined): {
+  periodType: LeaderboardPeriodType;
+  periodQueryRest: string[]; // diğer query'ler
+} {
+  const queries = Array.isArray(queryParam) ? queryParam : queryParam ? [queryParam] : [];
+
+  let periodType: LeaderboardPeriodType = 'ALL_TIME';
+  const periodQueryRest: string[] = [];
+
+  for (const q of queries) {
+    // "periodType==DAILY" yakalar
+    if (q.startsWith('periodType==')) {
+      const val = q.split('==')[1]?.toUpperCase();
+
+      switch (val) {
+        case 'DAILY':
+          periodType = 'DAILY';
+          break;
+        case 'WEEKLY':
+          periodType = 'WEEKLY';
+          break;
+        case 'MONTHLY':
+          periodType = 'MONTHLY';
+          break;
+        case 'ALL_TIME':
+          periodType = 'ALL_TIME';
+          break;
+        default:
+          periodType = 'ALL_TIME';
+      }
+
+      continue; // bu item periodType olduğu için normal filtreye eklenmiyor
+    }
+
+    // Diğer tüm query item’ları bu listeye dâhil
+    periodQueryRest.push(q);
+  }
+
+  return { periodType, periodQueryRest };
+}

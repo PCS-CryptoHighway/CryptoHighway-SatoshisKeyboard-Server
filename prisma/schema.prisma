@@ -53,7 +53,6 @@ model User {
   positions               Position[]
   orders                  Order[]
   favoriteSymbols         FavoriteCoin[]
-  leaderboardScores       LeaderboardScore[]
   purchases               Purchase[]
   friends                 Friend[]                    @relation("FriendOwner")
   friendOf                Friend[]                    @relation("FriendFriend")
@@ -65,6 +64,10 @@ model User {
   fightArenaHosting       FightArena[] @relation("FightArenaHosting")
   fightArenaParticipants  FightArenaParticipant[]
   mergefalls             Mergefall[]
+  mineriftLeaderboards   MineriftLeaderboard[]
+  fightArenaLeaderboards FightArenaLeaderboard[]
+  mergefallLeaderboards MergefallLeaderboard[]
+  marketLeaderboards    MarketLeaderboard[]
 }
 
 model Wallet {
@@ -216,7 +219,6 @@ model Game {
   updatedAt          DateTime            @updatedAt
   rooms              Room[]
   categories         Category[]
-  leaderboardConfigs LeaderboardConfig[]
   fightArenas         FightArena[]
   mergefalls         Mergefall[]
 }
@@ -592,45 +594,6 @@ model FavoriteCoin {
   @@index([userId, createdAt])
 }
 
-model LeaderboardConfig {
-  id   String @id @default(uuid())
-  name String @unique
-
-  strategy    LeaderboardStrategy
-  rewardToken RewardToken
-  sourceType  LeaderboardSourceType
-
-  gameId       String?       @unique
-  positionMode PositionMode? @unique
-
-  scores LeaderboardScore[]
-  game   Game?              @relation(fields: [gameId], references: [id])
-
-  @@index([sourceType])
-  @@index([gameId])
-}
-
-model LeaderboardScore {
-  id              String            @id @default(uuid())
-  leaderboardId   String
-  userId          String
-  period          LeaderboardPeriod
-  periodTimestamp DateTime
-  score           Decimal           @db.Decimal(20, 2)
-
-  //FOR PNL AND MARGIN AVERAGE CALCULATION
-  avg_numerator   Decimal? @db.Decimal(20, 2)
-  avg_denominator Decimal? @db.Decimal(20, 2)
-
-  updatedAt DateTime @updatedAt
-
-  config LeaderboardConfig @relation(fields: [leaderboardId], references: [id])
-  user   User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, leaderboardId, period, periodTimestamp])
-  @@index([leaderboardId, period, periodTimestamp, score(sort: Desc)])
-}
-
 model Signal {
   id String @id @default(uuid())
 
@@ -993,6 +956,103 @@ model Mergefall {
   @@index([userId, status])
 }
 
+model MineriftLeaderboard {
+  id           String                @id @default(uuid())
+  userId       String
+  periodType   LeaderboardPeriodType
+  periodStart  DateTime              
+
+  bestScoreMs      Int               
+  bestScoredAt     DateTime          
+  bestRankInRoom   Int               
+  bestRoomId       String            
+
+  playCount    Int                   @default(0) 
+
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+
+  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, periodType, periodStart])
+  @@index([periodType, periodStart])
+  @@index([bestScoreMs, bestScoredAt])
+}
+
+model FightArenaLeaderboard {
+  id           String                @id @default(uuid())
+  userId       String
+  periodType   LeaderboardPeriodType
+  periodStart  DateTime
+
+  wins         Int                   @default(0)
+  losses       Int                   @default(0)
+  matches      Int                   @default(0)
+  winRate      Decimal               @default(0) @db.Decimal(10, 4) 
+
+  lastMatchAt  DateTime?
+
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+
+  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, periodType, periodStart])
+  @@index([periodType, periodStart])
+  @@index([winRate, matches])
+}
+
+model MergefallLeaderboard {
+  id           String                @id @default(uuid())
+  userId       String
+  periodType   LeaderboardPeriodType
+  periodStart  DateTime
+
+  bestScore        Int               @default(0)
+  bestRunId        String?           
+  bestFinishedAt   DateTime?
+
+  playCount        Int               @default(0)
+
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+
+  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, periodType, periodStart])
+  @@index([periodType, periodStart])
+  @@index([bestScore])
+}
+
+model MarketLeaderboard {
+  id           String                @id @default(uuid())
+  userId       String
+  periodType   LeaderboardPeriodType
+  periodStart  DateTime
+
+  positionsCount  Int                @default(0)
+  sumPnlPercent   Decimal            @default(0) @db.Decimal(20, 4)
+  avgPnlPercent   Decimal            @default(0) @db.Decimal(20, 4)
+
+  lastPositionClosedAt DateTime?
+
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+
+  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, periodType, periodStart])
+  @@index([periodType, periodStart])
+  @@index([avgPnlPercent, positionsCount])
+}
+
+enum LeaderboardPeriodType {
+  DAILY
+  WEEKLY
+  MONTHLY
+  ALL_TIME
+}
+
 enum MergefallStatus {
   ACTIVE
   FINISHED
@@ -1059,27 +1119,6 @@ enum P2PFlowKind {
   ONCHAIN_IN
 }
 
-enum LeaderboardPeriod {
-  DAILY
-  WEEKLY
-  MONTHLY
-  ALL_TIME
-}
-
-enum LeaderboardStrategy {
-  AVG
-  BEST
-}
-
-enum LeaderboardSourceType {
-  POSITION
-  GAME
-}
-
-enum RewardToken {
-  PCS
-  P1X
-}
 
 enum PositionSide {
   LONG

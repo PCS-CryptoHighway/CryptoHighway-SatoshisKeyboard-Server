@@ -1,3 +1,4 @@
+import { leaderboardQueue } from './../../leaderboard/leaderboard.queue';
 import { HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
 import {
@@ -16,7 +17,13 @@ import { buildOrderBy } from '../../../utils/order-by';
 import { buildWhere } from '../../../utils/filter-parser';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { POSITION_CURSOR_DEFAULTS, POSITION_SORT_CFG } from './position.config';
-import { Position, PositionCloseReason, PositionSide, PositionStatus } from '@prisma/client';
+import {
+  Position,
+  PositionCloseReason,
+  PositionMode,
+  PositionSide,
+  PositionStatus,
+} from '@prisma/client';
 import { calculatePnL } from '../../../utils/pnl';
 import { getCurrentPrice } from '../binance/binance.service';
 
@@ -151,6 +158,18 @@ export const closePosition = async (data: unknown) => {
         .catch(error => {
           logger.error('CRITICAL: Failed to publish position closed event', { error });
         });
+      if (position.mode === PositionMode.MARKET && position.marginUsd.gt(0)) {
+        // pnlPercent = (pnlUsd / marginUsd) * 100
+        const pnlPercent = position.pnlUsd.div(position.marginUsd).mul(100);
+
+        await leaderboardQueue.add('entry', {
+          kind: 'MARKET' as const,
+          userId: position.userId,
+          positionId: position.id,
+          closedAt: position.closedAt!.toISOString(),
+          pnlPercent: Number(pnlPercent.toString()), // handler Decimal'e çeviriyor
+        });
+      }
     }
     return position;
   } catch (error) {
