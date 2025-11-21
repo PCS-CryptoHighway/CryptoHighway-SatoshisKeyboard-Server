@@ -20,6 +20,7 @@ const user_item_service_1 = require("../../../user/item/user.item.service");
 const library_1 = require("@prisma/client/runtime/library");
 const wallet_service_1 = require("../../../wallet/wallet.service");
 const game_service_1 = require("../../../game/game.service");
+const leaderboard_queue_1 = require("../../../leaderboard/leaderboard.queue");
 const getRoomSelect = {
     id: true,
     hostId: true,
@@ -505,15 +506,33 @@ const submitScore = async (cmd, tx = db_1.default) => {
                 },
             });
         }));
+        const scoredAt = new Date();
         const updatedRoom = await tx.room.update({
             where: { id: room.id },
             data: {
-                scoredAt: new Date(),
+                scoredAt,
                 status: client_1.RoomStatus.SCORED,
                 score: score,
             },
             select: getRoomSelect,
         });
+        const jobs = rankedPlayers
+            .map(rp => {
+            const participant = participantByUserId.get(rp.userId);
+            if (!participant)
+                return null;
+            return {
+                kind: 'MINERIFT',
+                userId: rp.userId,
+                roomId: room.id,
+                scoreMs: score,
+                scoredAt: scoredAt.toISOString(),
+                rankInRoom: rp.rankInRoom,
+                personalScore: rp.personalScore,
+            };
+        })
+            .filter((j) => j !== null);
+        await Promise.all(jobs.map(job => leaderboard_queue_1.leaderboardQueue.add('entry', job)));
         return updatedRoom;
     }
     catch (error) {

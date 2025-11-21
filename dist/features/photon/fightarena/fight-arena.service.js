@@ -17,6 +17,7 @@ const order_by_1 = require("../../../utils/order-by");
 const cursor_helper_1 = require("../../../utils/cursor-helper");
 const fight_arena_config_2 = require("./fight-arena.config");
 const game_service_1 = require("../../game/game.service");
+const leaderboard_queue_1 = require("../../leaderboard/leaderboard.queue");
 const createFightArena = async (cmd) => {
     try {
         const data = (0, validate_1.validate)(fight_arena_schema_1.createFightArenaCommandSchema, cmd);
@@ -221,7 +222,7 @@ exports.runFightArena = runFightArena;
 const completeFightArena = async (cmd) => {
     try {
         const { fightArenaId, winnerId, hostId } = (0, validate_1.validate)(fight_arena_schema_1.completeFightArenaCommandSchema, cmd);
-        const result = await db_1.default.$transaction(async (tx) => {
+        const { arena, participants } = await db_1.default.$transaction(async (tx) => {
             const fightArena = await tx.fightArena.findUnique({
                 where: { id: fightArenaId, status: client_1.FightArenaStatus.RUNNING },
             });
@@ -240,7 +241,7 @@ const completeFightArena = async (cmd) => {
                 where: { fightArenaId_userId: { fightArenaId, userId: winnerId } },
                 data: { status: client_1.FightArenaParticipantStatus.WINNER },
             });
-            await tx.fightArena.update({
+            const updatedArena = await tx.fightArena.update({
                 where: { id: fightArenaId },
                 data: { status: client_1.FightArenaStatus.COMPLETED, winnerId, completedAt: new Date() },
             });
@@ -249,9 +250,28 @@ const completeFightArena = async (cmd) => {
                 currency: client_1.GameCurrency.USD,
                 amount: fight_arena_config_1.FIGHT_ARENA_USD_REWARD,
             });
-            return fightArena;
+            const participants = await tx.fightArenaParticipant.findMany({
+                where: {
+                    fightArenaId,
+                    status: {
+                        in: [client_1.FightArenaParticipantStatus.WINNER, client_1.FightArenaParticipantStatus.ELIMINATED],
+                    },
+                },
+                select: {
+                    userId: true,
+                    status: true,
+                },
+            });
+            return { arena: updatedArena, participants };
         });
-        return result;
+        await Promise.all(participants.map(p => leaderboard_queue_1.leaderboardQueue.add('entry', {
+            kind: 'FIGHT_ARENA',
+            userId: p.userId,
+            arenaId: arena.id,
+            finishedAt: arena.completedAt.toISOString(),
+            didWin: p.status === client_1.FightArenaParticipantStatus.WINNER,
+        })));
+        return arena;
     }
     catch (error) {
         if (error instanceof error_1.HttpError)

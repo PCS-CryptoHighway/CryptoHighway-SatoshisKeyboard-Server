@@ -7,6 +7,7 @@ const library_1 = require("@prisma/client/runtime/library");
 const position_service_1 = require("../features/leverage/position/position.service");
 const pnl_1 = require("../utils/pnl");
 const notification_queue_1 = require("../features/notification/notification.queue");
+const BINANCE_WS_ENABLED = process.env.BINANCE_WS_ENABLED !== 'false';
 class PositionWorker {
     prisma;
     logger;
@@ -37,6 +38,15 @@ class PositionWorker {
         this.logger.info('[PositionWorker] starting...');
         await this.subscribePositionChanges();
         const symbols = await this.loadOpenPositions();
+        if (!BINANCE_WS_ENABLED) {
+            this.logger.warn('[PositionWorker] Binance WS disabled (BINANCE_WS_ENABLED=false)');
+            // sadece cache + redis’le yaşar; canlı fiyat yok
+            return;
+        }
+        if (!symbols.length) {
+            this.logger.info('[PositionWorker] no open positions; WS connect skipped');
+            return;
+        }
         await this.connectSpotAndSubscribe(symbols);
         process.once('SIGINT', () => this.stop());
         process.once('SIGTERM', () => this.stop());

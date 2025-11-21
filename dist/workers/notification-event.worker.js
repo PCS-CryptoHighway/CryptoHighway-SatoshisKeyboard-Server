@@ -11,7 +11,7 @@ const notification_service_1 = require("../features/notification/notification.se
 const notification_queue_1 = require("../features/notification/notification.queue");
 class NotificationEventWorker {
     worker = null;
-    start() {
+    async start() {
         if (this.worker)
             return;
         logger_1.default.info('[NotificationEventWorker] starting...');

@@ -25,7 +25,7 @@ const createGame = async (data) => {
         const result = await db_1.default.game.create({
             data: {
                 ...data,
-                slug: (0, slugify_1.default)(data.name),
+                slug: (0, slugify_1.default)(data.name, { lower: true }),
             },
         });
         logger_1.default.info('game.create.success', { gameId: result.id });
@@ -47,7 +47,7 @@ const updateGame = async (data) => {
             where: { id: data.id },
             data: {
                 ...data,
-                ...(data.name ? { slug: (0, slugify_1.default)(data.name) } : {}),
+                ...(data.name ? { slug: (0, slugify_1.default)(data.name, { lower: true }) } : {}),
             },
         });
         logger_1.default.info('game.update.success', { gameId: result.id });

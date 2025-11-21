@@ -4,6 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getPositions = exports.addOrder = exports.closePosition = exports.createPositionWithEvent = exports.createPosition = void 0;
+const leaderboard_queue_1 = require("./../../leaderboard/leaderboard.queue");
 const error_1 = require("../../../core/types/error");
 const problems_1 = require("../../../utils/problems");
 const position_schema_1 = require("./position.schema");
@@ -139,6 +140,17 @@ const closePosition = async (data) => {
                 .catch(error => {
                 logger_1.default.error('CRITICAL: Failed to publish position closed event', { error });
             });
+            if (position.mode === client_1.PositionMode.MARKET && position.marginUsd.gt(0)) {
+                // pnlPercent = (pnlUsd / marginUsd) * 100
+                const pnlPercent = position.pnlUsd.div(position.marginUsd).mul(100);
+                await leaderboard_queue_1.leaderboardQueue.add('entry', {
+                    kind: 'MARKET',
+                    userId: position.userId,
+                    positionId: position.id,
+                    closedAt: position.closedAt.toISOString(),
+                    pnlPercent: Number(pnlPercent.toString()), // handler Decimal'e çeviriyor
+                });
+            }
         }
         return position;
     }

@@ -16,7 +16,7 @@ exports.createPositionCommandSchema = zod_1.default
         .transform(s => s.toUpperCase().trim()),
     side: zod_1.default.nativeEnum(client_1.PositionSide),
     leverage: zod_1.default.number().int().min(1, 'Leverage must be greater than 0').max(1000),
-    mode: zod_1.default.nativeEnum(client_1.PositionMode),
+    mode: zod_1.default.literal(client_1.PositionMode.MARKET), // TODO: Add crypto market mode
     marginUsd: zod_1.default
         .string()
         .refine(v => !Number.isNaN(Number(v)) && Number(v) > 0, {

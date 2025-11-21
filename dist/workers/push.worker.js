@@ -13,7 +13,7 @@ class PushWorker {
         this.logger = deps.logger;
         this.processPushBatch = deps.processPushBatch;
     }
-    start() {
+    async start() {
         if (this.started)
             return;
         this.started = true;

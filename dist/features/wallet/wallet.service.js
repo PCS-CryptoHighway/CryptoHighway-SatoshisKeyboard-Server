@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.createSolanaChallenge = exports.releaseFunds = exports.reserveFunds = exports.transferOneToOneFunds = exports.getWalletByUserId = exports.getWallet = exports.deleteWallet = exports.createWallet = void 0;
+exports.getUsdWalletLeaderboard = exports.createSolanaChallenge = exports.releaseFunds = exports.reserveFunds = exports.transferOneToOneFunds = exports.getWalletByUserId = exports.getWallet = exports.deleteWallet = exports.createWallet = void 0;
 exports.withDrawFunds = withDrawFunds;
 exports.depositFunds = depositFunds;
 exports.linkSolanaWallet = linkSolanaWallet;
@@ -20,6 +20,8 @@ const crypto_1 = __importDefault(require("crypto"));
 const time_1 = require("../../utils/time");
 const bs58_1 = __importDefault(require("bs58"));
 const tweetnacl_1 = __importDefault(require("tweetnacl"));
+const cursor_helper_1 = require("../../utils/cursor-helper");
+const wallet_config_1 = require("./wallet.config");
 /** Cüzdan oluşturma use-case'i. */
 const createWallet = async (userId, db = db_1.default) => {
     try {
@@ -411,4 +413,42 @@ async function linkSolanaWallet(cmd) {
         throw (0, problems_1.prismaProblems)(error, 'Wallet');
     }
 }
+const getUsdWalletLeaderboard = async (opts) => {
+    const { cursor, limit } = opts;
+    try {
+        logger_1.default.debug('wallet.usdLeaderboard.get.start', { cursor, limit });
+        const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+        // Sıralama: usdBalance DESC, createdAt DESC (yeni cüzdan önde)
+        const orderByRaw = [
+            { usdBalance: 'desc' },
+            { createdAt: 'desc' },
+        ];
+        const result = await (0, cursor_helper_1.listWithCursorKeyset)({
+            prismaFindMany: args => db_1.default.wallet.findMany({
+                ...args,
+                include: { user: true },
+            }),
+            where: {},
+            orderByRaw,
+            cursor,
+            limit: take,
+            sortCfg: wallet_config_1.WALLET_USD_LEADERBOARD_SORT_CFG,
+            cursorDefaults: wallet_config_1.WALLET_USD_LEADERBOARD_CURSOR_DEFAULTS,
+            mapRow: row => ({
+                id: row.id,
+                username: row.user.username,
+                avatarUrl: row.user.avatarUrl ?? '',
+                score: row.usdBalance.toString(),
+            }),
+        });
+        logger_1.default.info('wallet.usdLeaderboard.get.success', { count: result.data.length });
+        return result;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Wallet.usdLeaderboard');
+    }
+};
+exports.getUsdWalletLeaderboard = getUsdWalletLeaderboard;
 //# sourceMappingURL=wallet.service.js.map

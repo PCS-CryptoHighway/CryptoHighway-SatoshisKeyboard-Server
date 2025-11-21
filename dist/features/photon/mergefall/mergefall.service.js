@@ -13,6 +13,7 @@ const client_1 = require("@prisma/client");
 const mergefall_config_1 = require("./mergefall.config");
 const game_service_1 = require("../../game/game.service");
 const wallet_service_1 = require("../../wallet/wallet.service");
+const leaderboard_queue_1 = require("../../leaderboard/leaderboard.queue");
 const createMergefall = async (cmd) => {
     try {
         const { userId } = (0, validate_1.validate)(mergefall_schema_1.createMergefallCommandSchema, cmd);
@@ -107,6 +108,13 @@ const finishMergefall = async (cmd) => {
                 amount: updated.score,
             });
             return updated;
+        });
+        await leaderboard_queue_1.leaderboardQueue.add('entry', {
+            kind: 'MERGEFALL',
+            userId: result.userId,
+            runId: result.id,
+            finishedAt: result.finishedAt.toISOString(),
+            score: result.score,
         });
         return result;
     }

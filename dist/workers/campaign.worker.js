@@ -13,7 +13,7 @@ class CampaignWorker {
         this.executeCampaign = deps.executeCampaign;
         this.getDueCampaignsIds = deps.getDueCampaignsIds;
     }
-    start() {
+    async start() {
         if (this.started)
             return;
         this.started = true;

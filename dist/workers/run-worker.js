@@ -3,21 +3,19 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-// src/workers/run-worker.ts
 const position_worker_1 = require("./position.worker");
 const db_1 = __importDefault(require("../core/config/db"));
 const logger_1 = __importDefault(require("../core/config/logger"));
 const redis_1 = require("../core/config/redis");
 const order_worker_1 = require("./order.worker");
 const position_service_1 = require("../features/leverage/position/position.service");
-const leaderboard_worker_1 = require("./leaderboard.worker");
-const leaderboard_score_service_1 = require("../features/leaderboard/score/leaderboard.score.service");
 const scheduler_1 = require("../jobs/scheduler");
 const campaign_worker_1 = require("./campaign.worker");
 const campaign_service_1 = require("../features/notification/campaign/campaign.service");
 const push_worker_1 = require("./push.worker");
 const push_service_1 = require("../features/notification/push/push.service");
 const notification_event_worker_1 = require("./notification-event.worker");
+const leaderboard_worker_1 = require("./leaderboard.worker");
 (async () => {
     logger_1.default.info('[WorkerRunner] bootstrap');
     await (0, redis_1.initRedis)();
@@ -29,7 +27,6 @@ const notification_event_worker_1 = require("./notification-event.worker");
         subscriber: redis_1.subscriber,
         createPositionWithEvent: position_service_1.createPositionWithEvent,
     });
-    const leaderboardWorker = new leaderboard_worker_1.LeaderboardWorker({ logger: logger_1.default, subscriber: redis_1.subscriber, applyLeaderboardScore: leaderboard_score_service_1.applyLeaderboardScore });
     const campaignWorker = new campaign_worker_1.CampaignWorker({
         prisma: db_1.default,
         logger: logger_1.default,
@@ -41,12 +38,13 @@ const notification_event_worker_1 = require("./notification-event.worker");
         processPushBatch: push_service_1.processPushBatch,
     });
     const notificationEventWorker = new notification_event_worker_1.NotificationEventWorker();
+    const leaderboardWorker = new leaderboard_worker_1.LeaderboardWorker();
     await positionWorker.start();
     await orderWorker.start();
-    await leaderboardWorker.start();
     await campaignWorker.start();
     await pushWorker.start();
     await notificationEventWorker.start();
+    await leaderboardWorker.start();
     (0, scheduler_1.initializeJobs)();
 })();
 //# sourceMappingURL=run-worker.js.map

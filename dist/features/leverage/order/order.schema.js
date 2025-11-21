@@ -19,7 +19,7 @@ exports.createOrderRequestSchema = zod_1.default
         type: zod_1.default.nativeEnum(client_1.OrderType),
         // Not: optional, ama boş string gelirse invalid olsun
         price: zod_1.default.preprocess(v => (v === '' ? undefined : v), zod_1.default.coerce.string().optional()),
-        mode: zod_1.default.nativeEnum(client_1.PositionMode),
+        mode: zod_1.default.literal(client_1.PositionMode.MARKET), // TODO: Add crypto market mode
         marginUsd: zod_1.default.coerce.string().refine(v => !Number.isNaN(Number(v)) && Number(v) > 0, {
             message: 'Margin must be greater than 0',
         }),

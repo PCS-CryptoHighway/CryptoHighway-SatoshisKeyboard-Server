@@ -6,6 +6,7 @@ const spot_1 = require("@binance/spot");
 const library_1 = require("@prisma/client/runtime/library");
 const client_1 = require("@prisma/client");
 const notification_queue_1 = require("../features/notification/notification.queue");
+const BINANCE_WS_ENABLED = process.env.BINANCE_WS_ENABLED !== 'false';
 class OrderWorker {
     prisma;
     logger;
@@ -36,6 +37,14 @@ class OrderWorker {
         this.logger.info('[OrderWorker] starting...');
         await this.subscribeOrderChanges();
         const symbols = await this.loadPendingLimitOrders();
+        if (!BINANCE_WS_ENABLED) {
+            this.logger.warn('[OrderWorker] Binance WS disabled (BINANCE_WS_ENABLED=false)');
+            return;
+        }
+        if (!symbols.length) {
+            this.logger.info('[OrderWorker] no pending limit orders; WS connect skipped');
+            return;
+        }
         await this.connectSpotAndSubscribe(symbols);
         process.once('SIGINT', () => this.stop());
         process.once('SIGTERM', () => this.stop());
