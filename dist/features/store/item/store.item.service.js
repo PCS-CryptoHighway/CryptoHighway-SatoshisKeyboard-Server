@@ -282,7 +282,6 @@ const bidStoreItem = async (command) => {
     try {
         const data = store_item_schema_1.bidStoreItemCommandSchema.parse(command);
         logger_1.default.debug('storeItem.bid.start', { ...data });
-        (0, permission_service_1.ensurePermission)('storeItem/BID', { allowRoles: ['USER'] });
         const existing = await (0, exports.getStoreItem)(data.storeItemId);
         const [ok, err] = await rules_service_1.rulesService.runRules('storeItem.bid', {
             storeItem: {
@@ -297,24 +296,62 @@ const bidStoreItem = async (command) => {
         if (!ok)
             throw err;
         const result = await db_1.default.$transaction(async (tx) => {
-            const created = await tx.storeItemBid.create({
-                data: {
+            // Aynı kullanıcı + item için var mı diye bak
+            const existingBid = await tx.storeItemBid.findFirst({
+                where: {
                     storeItemId: data.storeItemId,
                     bidderId: data.bidderId,
-                    bid: data.bid,
-                    currency: existing.currency,
-                    status: client_1.StoreItemBidStatus.PLACED,
                 },
                 include: {
                     storeItem: true,
                     bidder: true,
                 },
             });
+            let createdOrUpdated;
+            if (!existingBid) {
+                // İlk defa bid veriyor
+                createdOrUpdated = await tx.storeItemBid.create({
+                    data: {
+                        storeItemId: data.storeItemId,
+                        bidderId: data.bidderId,
+                        bid: data.bid,
+                        currency: existing.currency,
+                        status: client_1.StoreItemBidStatus.PLACED,
+                    },
+                    include: {
+                        storeItem: true,
+                        bidder: true,
+                    },
+                });
+            }
+            else if (existingBid.status === client_1.StoreItemBidStatus.REJECTED ||
+                existingBid.status === client_1.StoreItemBidStatus.CANCELLED) {
+                // Daha önce reject/cancel olmuş, tekrar bid verebilsin
+                createdOrUpdated = await tx.storeItemBid.update({
+                    where: { id: existingBid.id },
+                    data: {
+                        bid: data.bid,
+                        currency: existing.currency,
+                        status: client_1.StoreItemBidStatus.PLACED,
+                        // istersen createdAt'i de yenileyebilirsin:
+                        createdAt: new Date(),
+                    },
+                    include: {
+                        storeItem: true,
+                        bidder: true,
+                    },
+                });
+            }
+            else {
+                // Hâlâ aktif bir bid’i var (PLACED / ACCEPTED vs.)
+                throw new error_1.HttpError(400, 'You already have an active bid for this item.');
+            }
             await (0, wallet_service_1.reserveFunds)(tx, {
                 userId: data.bidderId,
                 currency: existing.currency,
                 amount: data.bid,
             });
+            const created = createdOrUpdated;
             const bidView = {
                 id: created.id,
                 storeItemId: created.storeItem.id,
