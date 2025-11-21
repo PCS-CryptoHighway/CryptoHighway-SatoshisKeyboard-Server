@@ -291,7 +291,6 @@ export const bidStoreItem = async (command: unknown) => {
   try {
     const data = bidStoreItemCommandSchema.parse(command);
     logger.debug('storeItem.bid.start', { ...data });
-    ensurePermission('storeItem/BID', { allowRoles: ['USER'] });
     const existing = await getStoreItem(data.storeItemId);
     const [ok, err] = await rulesService.runRules<StoreItemBidCtx>('storeItem.bid', {
       storeItem: {
@@ -305,24 +304,67 @@ export const bidStoreItem = async (command: unknown) => {
     });
     if (!ok) throw err;
     const result = await prisma.$transaction(async tx => {
-      const created = await tx.storeItemBid.create({
-        data: {
+      // Aynı kullanıcı + item için var mı diye bak
+      const existingBid = await tx.storeItemBid.findFirst({
+        where: {
           storeItemId: data.storeItemId,
           bidderId: data.bidderId,
-          bid: data.bid,
-          currency: existing.currency,
-          status: StoreItemBidStatus.PLACED,
         },
         include: {
           storeItem: true,
           bidder: true,
         },
       });
+
+      let createdOrUpdated;
+
+      if (!existingBid) {
+        // İlk defa bid veriyor
+        createdOrUpdated = await tx.storeItemBid.create({
+          data: {
+            storeItemId: data.storeItemId,
+            bidderId: data.bidderId,
+            bid: data.bid,
+            currency: existing.currency,
+            status: StoreItemBidStatus.PLACED,
+          },
+          include: {
+            storeItem: true,
+            bidder: true,
+          },
+        });
+      } else if (
+        existingBid.status === StoreItemBidStatus.REJECTED ||
+        existingBid.status === StoreItemBidStatus.CANCELLED
+      ) {
+        // Daha önce reject/cancel olmuş, tekrar bid verebilsin
+        createdOrUpdated = await tx.storeItemBid.update({
+          where: { id: existingBid.id },
+          data: {
+            bid: data.bid,
+            currency: existing.currency,
+            status: StoreItemBidStatus.PLACED,
+            // istersen createdAt'i de yenileyebilirsin:
+            createdAt: new Date(),
+          },
+          include: {
+            storeItem: true,
+            bidder: true,
+          },
+        });
+      } else {
+        // Hâlâ aktif bir bid’i var (PLACED / ACCEPTED vs.)
+        throw new HttpError(400, 'You already have an active bid for this item.');
+      }
+
       await reserveFunds(tx, {
         userId: data.bidderId,
         currency: existing.currency,
         amount: data.bid,
       });
+
+      const created = createdOrUpdated;
+
       const bidView: StoreIncomingBidView = {
         id: created.id,
         storeItemId: created.storeItem.id,
@@ -339,13 +381,16 @@ export const bidStoreItem = async (command: unknown) => {
         createdAt: created.createdAt,
         status: created.status,
       };
+
       return bidView;
     });
+
     logger.info('storeItem.bid.success', {
       storeItemId: data.storeItemId,
       bidderId: data.bidderId,
       bid: data.bid,
     });
+
     void sendNotificationEvent({
       userId: existing.sellerId,
       topic: NotificationTopic.MARKETPLACE,
@@ -359,6 +404,7 @@ export const bidStoreItem = async (command: unknown) => {
         path: 'store-item-bid',
       },
     });
+
     return { data: result };
   } catch (error) {
     if (error instanceof HttpError) throw error;
