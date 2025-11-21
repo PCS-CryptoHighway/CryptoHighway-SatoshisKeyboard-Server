@@ -18,7 +18,7 @@ export class PushWorker {
     this.processPushBatch = deps.processPushBatch;
   }
 
-  public start() {
+  public async start() {
     if (this.started) return;
     this.started = true;
     this.logger.info('[PushWorker] starting...');

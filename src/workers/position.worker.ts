@@ -14,6 +14,8 @@ type Deps = {
   spotFactory?: () => any;
 };
 
+const BINANCE_WS_ENABLED = process.env.BINANCE_WS_ENABLED !== 'false';
+
 export class PositionWorker {
   private prisma;
   private logger;
@@ -49,6 +51,16 @@ export class PositionWorker {
 
     await this.subscribePositionChanges();
     const symbols = await this.loadOpenPositions();
+    if (!BINANCE_WS_ENABLED) {
+      this.logger.warn('[PositionWorker] Binance WS disabled (BINANCE_WS_ENABLED=false)');
+      // sadece cache + redis’le yaşar; canlı fiyat yok
+      return;
+    }
+
+    if (!symbols.length) {
+      this.logger.info('[PositionWorker] no open positions; WS connect skipped');
+      return;
+    }
     await this.connectSpotAndSubscribe(symbols);
 
     process.once('SIGINT', () => this.stop());

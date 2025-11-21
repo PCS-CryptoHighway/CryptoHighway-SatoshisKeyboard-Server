@@ -26,6 +26,7 @@ import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { FIGHT_ARENA_SORT_CFG, FIGHT_ARENA_CURSOR_DEFAULTS } from './fight-arena.config';
 import { Prisma } from '@prisma/client';
 import { getGameBySlug } from '../../game/game.service';
+import { leaderboardQueue } from '../../leaderboard/leaderboard.queue';
 
 export const createFightArena = async (cmd: unknown) => {
   try {
@@ -229,7 +230,7 @@ export const runFightArena = async (cmd: unknown) => {
 export const completeFightArena = async (cmd: unknown) => {
   try {
     const { fightArenaId, winnerId, hostId } = validate(completeFightArenaCommandSchema, cmd);
-    const result = await prisma.$transaction(async tx => {
+    const { arena, participants } = await prisma.$transaction(async tx => {
       const fightArena = await tx.fightArena.findUnique({
         where: { id: fightArenaId, status: FightArenaStatus.RUNNING },
       });
@@ -247,7 +248,7 @@ export const completeFightArena = async (cmd: unknown) => {
         where: { fightArenaId_userId: { fightArenaId, userId: winnerId } },
         data: { status: FightArenaParticipantStatus.WINNER },
       });
-      await tx.fightArena.update({
+      const updatedArena = await tx.fightArena.update({
         where: { id: fightArenaId },
         data: { status: FightArenaStatus.COMPLETED, winnerId, completedAt: new Date() },
       });
@@ -256,9 +257,33 @@ export const completeFightArena = async (cmd: unknown) => {
         currency: GameCurrency.USD,
         amount: FIGHT_ARENA_USD_REWARD,
       });
-      return fightArena;
+      const participants = await tx.fightArenaParticipant.findMany({
+        where: {
+          fightArenaId,
+          status: {
+            in: [FightArenaParticipantStatus.WINNER, FightArenaParticipantStatus.ELIMINATED],
+          },
+        },
+        select: {
+          userId: true,
+          status: true,
+        },
+      });
+
+      return { arena: updatedArena, participants };
     });
-    return result;
+    await Promise.all(
+      participants.map(p =>
+        leaderboardQueue.add('entry', {
+          kind: 'FIGHT_ARENA',
+          userId: p.userId,
+          arenaId: arena.id,
+          finishedAt: arena.completedAt!.toISOString(),
+          didWin: p.status === FightArenaParticipantStatus.WINNER,
+        }),
+      ),
+    );
+    return arena;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'FightArena');

@@ -1,7 +1,6 @@
 import { OrderType, PositionMode, PositionSide } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import z from 'zod';
-import { idParamSchema } from '../../../core/types/schema';
 
 export const createOrderRequestSchema = z
   .object({
@@ -17,7 +16,7 @@ export const createOrderRequestSchema = z
         // Not: optional, ama boş string gelirse invalid olsun
         price: z.preprocess(v => (v === '' ? undefined : v), z.coerce.string().optional()),
 
-        mode: z.nativeEnum(PositionMode),
+        mode: z.literal(PositionMode.MARKET), // TODO: Add crypto market mode
 
         marginUsd: z.coerce.string().refine(v => !Number.isNaN(Number(v)) && Number(v) > 0, {
           message: 'Margin must be greater than 0',

@@ -12,7 +12,7 @@ export const createPositionCommandSchema = z
       .transform(s => s.toUpperCase().trim()),
     side: z.nativeEnum(PositionSide),
     leverage: z.number().int().min(1, 'Leverage must be greater than 0').max(1000),
-    mode: z.nativeEnum(PositionMode),
+    mode: z.literal(PositionMode.MARKET), // TODO: Add crypto market mode
     marginUsd: z
       .string()
       .refine(v => !Number.isNaN(Number(v)) && Number(v) > 0, {

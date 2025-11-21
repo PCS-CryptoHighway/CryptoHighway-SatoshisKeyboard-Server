@@ -8,7 +8,7 @@ import {
 } from './wallet.schema';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
-import { Wallet } from '@prisma/client';
+import { Prisma, Wallet } from '@prisma/client';
 import prisma, { Tx, TxOnly } from '../../core/config/db';
 import { ensurePermission } from '../../core/services/permission.service';
 import { buildChallengeMessage, balanceField, reservedField } from './wallet.utils';
@@ -19,6 +19,12 @@ import crypto from 'crypto';
 import { nowPlusMinutes } from '../../utils/time';
 import bs58 from 'bs58';
 import nacl from 'tweetnacl';
+import { listWithCursorKeyset } from '../../utils/cursor-helper';
+import { LeaderboardListView } from '../leaderboard/leaderboard.types';
+import {
+  WALLET_USD_LEADERBOARD_SORT_CFG,
+  WALLET_USD_LEADERBOARD_CURSOR_DEFAULTS,
+} from './wallet.config';
 
 /** Cüzdan oluşturma use-case'i. */
 export const createWallet = async (userId: string, db: Tx = prisma) => {
@@ -422,3 +428,48 @@ export async function linkSolanaWallet(cmd: unknown) {
     throw prismaProblems(error, 'Wallet');
   }
 }
+
+export const getUsdWalletLeaderboard = async (opts: { cursor?: string; limit?: number }) => {
+  const { cursor, limit } = opts;
+  try {
+    logger.debug('wallet.usdLeaderboard.get.start', { cursor, limit });
+
+    const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+
+    // Sıralama: usdBalance DESC, createdAt DESC (yeni cüzdan önde)
+    const orderByRaw: Array<{ [key: string]: 'asc' | 'desc' }> = [
+      { usdBalance: 'desc' },
+      { createdAt: 'desc' },
+    ];
+
+    const result = await listWithCursorKeyset<
+      Prisma.WalletWhereInput,
+      Prisma.WalletGetPayload<{ include: { user: true } }>,
+      LeaderboardListView
+    >({
+      prismaFindMany: args =>
+        prisma.wallet.findMany({
+          ...(args as Prisma.WalletFindManyArgs),
+          include: { user: true },
+        }),
+      where: {},
+      orderByRaw,
+      cursor,
+      limit: take,
+      sortCfg: WALLET_USD_LEADERBOARD_SORT_CFG,
+      cursorDefaults: WALLET_USD_LEADERBOARD_CURSOR_DEFAULTS,
+      mapRow: row => ({
+        id: row.id,
+        username: row.user.username,
+        avatarUrl: row.user.avatarUrl ?? '',
+        score: row.usdBalance.toString(),
+      }),
+    });
+
+    logger.info('wallet.usdLeaderboard.get.success', { count: result.data.length });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Wallet.usdLeaderboard');
+  }
+};
