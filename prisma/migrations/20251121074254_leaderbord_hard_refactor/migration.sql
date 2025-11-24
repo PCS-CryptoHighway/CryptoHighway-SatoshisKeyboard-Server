@@ -8,32 +8,26 @@
 -- CreateEnum
 CREATE TYPE "LeaderboardPeriodType" AS ENUM ('DAILY', 'WEEKLY', 'MONTHLY', 'ALL_TIME');
 
--- DropForeignKey
-ALTER TABLE "LeaderboardConfig" DROP CONSTRAINT "LeaderboardConfig_gameId_fkey";
+-- DropForeignKey (safe)
+ALTER TABLE IF EXISTS "LeaderboardConfig"
+    DROP CONSTRAINT IF EXISTS "LeaderboardConfig_gameId_fkey";
 
--- DropForeignKey
-ALTER TABLE "LeaderboardScore" DROP CONSTRAINT "LeaderboardScore_leaderboardId_fkey";
+ALTER TABLE IF EXISTS "LeaderboardScore"
+    DROP CONSTRAINT IF EXISTS "LeaderboardScore_leaderboardId_fkey";
 
--- DropForeignKey
-ALTER TABLE "LeaderboardScore" DROP CONSTRAINT "LeaderboardScore_userId_fkey";
+ALTER TABLE IF EXISTS "LeaderboardScore"
+    DROP CONSTRAINT IF EXISTS "LeaderboardScore_userId_fkey";
 
--- DropTable
-DROP TABLE "LeaderboardConfig";
+-- DropTable (safe)
+DROP TABLE IF EXISTS "LeaderboardConfig";
+DROP TABLE IF EXISTS "LeaderboardScore";
 
--- DropTable
-DROP TABLE "LeaderboardScore";
 
--- DropEnum
-DROP TYPE "LeaderboardPeriod";
-
--- DropEnum
-DROP TYPE "LeaderboardSourceType";
-
--- DropEnum
-DROP TYPE "LeaderboardStrategy";
-
--- DropEnum
-DROP TYPE "RewardToken";
+-- DropEnum (safe)
+DROP TYPE IF EXISTS "LeaderboardPeriod";
+DROP TYPE IF EXISTS "LeaderboardSourceType";
+DROP TYPE IF EXISTS "LeaderboardStrategy";
+DROP TYPE IF EXISTS "RewardToken";
 
 -- CreateTable
 CREATE TABLE "MineriftLeaderboard" (
