@@ -216,9 +216,10 @@ export class PositionWorker {
   }
 
   // --- Price handler ---
-  private async handlePriceMessage(data: any) {
+  private handlePriceMessage(data: any) {
     try {
       if (!data?.s || !data?.b || !data?.a) return;
+
       const symbol = String(data.s).toUpperCase();
       const bid = new Decimal(data.b);
       const ask = new Decimal(data.a);
@@ -227,17 +228,23 @@ export class PositionWorker {
       const positions = this.openPositions.get(symbol);
       if (!positions?.length) return;
 
-      for (const pos of [...positions]) {
+      for (const pos of positions) {
         const pnl = this.calculatePnL(pos, mid);
 
-        if (this.pnlChanged(pos.id, pnl) && (await this.shouldPublishPnL(pos.userId, pos.id))) {
-          const payload = { positionId: pos.id, userId: pos.userId, pnl: pnl.toFixed(2) };
+        if (this.pnlChanged(pos.id, pnl)) {
+          const payload = {
+            positionId: pos.id,
+            userId: pos.userId,
+            pnl: pnl.toFixed(2),
+          };
+
           const evt: PubSubEvent<typeof payload> = {
             version: 'v1',
             type: 'PNL_UPDATE',
             payload,
             meta: { ts: new Date().toISOString(), source: 'position-worker' },
           };
+
           this.pub.publish(this.PNL_UPDATE_CHANNEL, JSON.stringify(evt)).catch((err: any) =>
             this.logger.error('pnl.update.publish_failed', {
               positionId: pos.id,
@@ -246,22 +253,21 @@ export class PositionWorker {
           );
         }
 
-        // liquidation
         if (pnl.isNegative() && pnl.abs().gte(new Decimal(pos.marginUsd))) {
-          await this.safeClose(pos, mid, 'LIQUIDATION');
+          void this.safeClose(pos, mid, 'LIQUIDATION');
           continue;
         }
-        // SL/TP
+
         const isLong = (pos as any).side === 'LONG';
         const sl = (pos as any).stopLossPrice ? new Decimal((pos as any).stopLossPrice) : null;
         const tp = (pos as any).takeProfitPrice ? new Decimal((pos as any).takeProfitPrice) : null;
 
         if (sl && ((isLong && mid.lte(sl)) || (!isLong && mid.gte(sl)))) {
-          await this.safeClose(pos, sl, 'STOP_LOSS');
+          void this.safeClose(pos, sl, 'STOP_LOSS');
           continue;
         }
         if (tp && ((isLong && mid.gte(tp)) || (!isLong && mid.lte(tp)))) {
-          await this.safeClose(pos, tp, 'TAKE_PROFIT');
+          void this.safeClose(pos, tp, 'TAKE_PROFIT');
           continue;
         }
       }
@@ -277,15 +283,6 @@ export class PositionWorker {
     if (prev === next) return false;
     this.lastPnlByPosition.set(id, next);
     return true;
-  }
-
-  private async shouldPublishPnL(userId: string, positionId: string) {
-    const online = await this.pub.sIsMember('ws:online_users', userId);
-    const subbed = await this.pub.sIsMember('ws:subs:pnl', userId);
-    const key = `ws:watch:${userId}`;
-    const count = await this.pub.sCard(key);
-    const watched = count ? await this.pub.sIsMember(key, positionId) : true;
-    return !!online && !!subbed && watched;
   }
 
   private async safeClose(pos: Position, price: Decimal, reason: PositionCloseReason) {
