@@ -91,3 +91,7 @@ export const closePositionCommandSchema = z.object({
   closeReason: z.nativeEnum(PositionCloseReason),
   userId: z.string().min(1, 'User ID is required'),
 });
+
+export const closeAllPositionsSchema = z.object({
+  side: z.nativeEnum(PositionSide).optional(),
+});

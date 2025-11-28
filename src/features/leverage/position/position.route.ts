@@ -1,7 +1,12 @@
 import { Router } from 'express';
 import { validator } from '../../../core/middlewares/validator';
-import { addOrderRequestSchema } from './position.schema';
-import { addOrderHandler, closePositionHandler, getPositionsHandler } from './position.controller';
+import { addOrderRequestSchema, closeAllPositionsSchema } from './position.schema';
+import {
+  addOrderHandler,
+  closeAllPositionsHandler,
+  closePositionHandler,
+  getPositionsHandler,
+} from './position.controller';
 import { listItemRequestSchema } from '../../../core/types/schema';
 
 const router = Router();
@@ -11,5 +16,6 @@ const router = Router();
 router.put('/:id', validator(addOrderRequestSchema), addOrderHandler);
 router.post('/:id/close', closePositionHandler);
 router.get('/', validator(listItemRequestSchema), getPositionsHandler);
+router.delete('/close-all', closeAllPositionsHandler);
 
 export default router;

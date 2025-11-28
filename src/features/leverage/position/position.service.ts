@@ -326,3 +326,137 @@ const validateTPSL = (
   }
   return true;
 };
+
+export const closeAllPositions = async (userId: string, side?: PositionSide) => {
+  try {
+    const positions = await prisma.position.findMany({
+      where: {
+        userId,
+        status: PositionStatus.OPEN,
+        ...(side && { side }),
+      },
+    });
+
+    if (!positions.length) return [];
+
+    const reason = side ? `CLOSE_ALL_${side}` : 'CLOSE_ALL';
+
+    return await processBulkClose(userId, positions, reason);
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Position');
+  }
+};
+
+const processBulkClose = async (userId: string, positions: Position[], reasonCode: string) => {
+  const symbols = Array.from(new Set(positions.map(p => p.symbol)));
+  const priceMap = new Map<string, Decimal>();
+
+  await Promise.all(
+    symbols.map(async symbol => {
+      try {
+        const price = await getCurrentPrice(symbol);
+        priceMap.set(symbol, price);
+      } catch (error) {
+        logger.error(`Bulk close price fetch failed for ${symbol}`, { error });
+      }
+    }),
+  );
+
+  const calculatedPositions = positions
+    .map(p => {
+      const currentPrice = priceMap.get(p.symbol);
+      if (!currentPrice) return null;
+
+      let finalPnl = calculatePnL(p, currentPrice);
+      const refund = Decimal.max(new Decimal(0), p.marginUsd.plus(finalPnl));
+
+      return {
+        original: p,
+        updates: {
+          status: PositionStatus.CLOSED,
+          closePrice: currentPrice,
+          pnlUsd: finalPnl,
+          closedAt: new Date(),
+          closeReason: PositionCloseReason.MANUAL,
+        },
+        refundAmount: refund,
+      };
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null);
+
+  if (calculatedPositions.length === 0) return [];
+
+  const totalRefund = calculatedPositions.reduce(
+    (acc, curr) => acc.plus(curr.refundAmount),
+    new Decimal(0),
+  );
+
+  await prisma.$transaction(async tx => {
+    if (totalRefund.gt(0)) {
+      await depositFunds(tx, {
+        userId,
+        currency: 'USD',
+        amount: totalRefund,
+        source: 'BALANCE',
+      });
+    }
+
+    for (const item of calculatedPositions) {
+      await tx.position.update({
+        where: { id: item.original.id },
+        data: item.updates,
+      });
+    }
+  });
+
+  const redisPromises: Promise<number>[] = [];
+  const leaderboardJobs: any[] = [];
+  const nowIso = new Date().toISOString();
+
+  calculatedPositions.forEach(item => {
+    const finalPosition = { ...item.original, ...item.updates };
+
+    const redisPayload = JSON.stringify({
+      version: 'v1',
+      type: 'CLOSED',
+      payload: finalPosition,
+      meta: {
+        ts: nowIso,
+        source: 'service',
+        bulkReason: reasonCode,
+      },
+    });
+    redisPromises.push(publisher.publish('positions:change', redisPayload));
+
+    if (finalPosition.mode === PositionMode.MARKET && finalPosition.marginUsd.gt(0)) {
+      const pnlPercent = finalPosition.pnlUsd.div(finalPosition.marginUsd).mul(100);
+      leaderboardJobs.push({
+        name: 'entry',
+        data: {
+          kind: 'MARKET',
+          userId: finalPosition.userId,
+          positionId: finalPosition.id,
+          closedAt: nowIso,
+          pnlPercent: Number(pnlPercent.toFixed(2)),
+        },
+      });
+    }
+  });
+
+  Promise.all(redisPromises).catch(err => logger.error('Bulk close redis publish error', { err }));
+
+  if (leaderboardJobs.length > 0) {
+    leaderboardQueue
+      .addBulk(leaderboardJobs)
+      .catch(err => logger.error('Bulk leaderboard add error', { err }));
+  }
+
+  logger.info('bulkClose.success', {
+    userId,
+    count: calculatedPositions.length,
+    reason: reasonCode,
+  });
+
+  return calculatedPositions.map(c => ({ ...c.original, ...c.updates }));
+};

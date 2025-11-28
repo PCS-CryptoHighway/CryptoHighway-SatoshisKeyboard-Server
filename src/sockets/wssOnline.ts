@@ -14,6 +14,7 @@ interface ClientInfo {
   userId: string;
 }
 const clients = new Map<string, ClientInfo>();
+const dirtyDebounceTimers = new Map<string, NodeJS.Timeout>();
 
 const REDIS_ONLINE_SET = 'ws:online_users';
 const REDIS_WATCH_PREFIX = 'ws:watch:';
@@ -86,6 +87,10 @@ export function initWebSocketServer(wss: WebSocketServer) {
     });
 
     ws.on('close', async () => {
+      if (dirtyDebounceTimers.has(userId)) {
+        clearTimeout(dirtyDebounceTimers.get(userId));
+        dirtyDebounceTimers.delete(userId);
+      }
       clients.delete(userId);
       logger.info(`WS disconnected: ${userId}`);
       try {
@@ -269,7 +274,7 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
   logger.info('WS: subscribing Redis channels...');
   try {
     await subscriber.subscribe(POSITION_CHANGE_CHANNEL, message => {
-      logger.debug('Redis positions:change msg');
+      //logger.debug('Redis positions:change msg');
       try {
         const evt = JSON.parse(message) as PubSubEvent<Position>;
         if (!evt?.payload?.userId) return;
@@ -283,12 +288,20 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
         if (!ws.subscriptions?.has('positions')) return;
 
         if (evt.type === 'CREATED' || evt.payload.status === 'CLOSED') {
-          sendToClient(evt.payload.userId, {
-            type: 'positionsDirty',
-            payload: {
-              reason: evt.type === 'CREATED' ? 'CREATED' : 'CLOSED',
-            },
-          });
+          const uid = evt.payload.userId;
+          if (dirtyDebounceTimers.has(uid)) {
+            clearTimeout(dirtyDebounceTimers.get(uid));
+          }
+          const timer = setTimeout(() => {
+            sendToClient(uid, {
+              type: 'positionsDirty',
+              payload: {
+                reason: evt.type === 'CREATED' ? 'CREATED' : 'CLOSED',
+              },
+            });
+            dirtyDebounceTimers.delete(uid);
+          }, 100);
+          dirtyDebounceTimers.set(uid, timer);
         }
       } catch (e) {
         logger.error(`Redis positions:change parse error: ${String(e)}`);

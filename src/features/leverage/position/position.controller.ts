@@ -1,11 +1,12 @@
 import { NextFunction, Response } from 'express';
-import { addOrder, closePosition } from './position.service';
+import { addOrder, closeAllPositions, closePosition } from './position.service';
 import { AuthRequest } from '../../../core/types/request';
-import { addOrderRequestSchema } from './position.schema';
+import { addOrderRequestSchema, closeAllPositionsSchema } from './position.schema';
 import { listItemRequestSchema } from '../../../core/types/schema';
 import { ErrorCode, HttpError } from '../../../core/types/error';
 import { getPositions } from './position.service';
 import { PositionCloseReason } from '@prisma/client';
+import { validate } from '../../../utils/validate';
 
 export const closePositionHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
@@ -55,6 +56,24 @@ export const getPositionsHandler = async (req: AuthRequest, res: Response, next:
     const query = listItemRequestSchema.parse({ query: req.query });
     const positions = await getPositions(query, userId);
     res.status(200).json(positions);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const closeAllPositionsHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = req.user?.uid;
+    if (!userId) {
+      throw new HttpError(403, 'Unauthorized request', undefined, ErrorCode.INVALID_CREDENTIAL);
+    }
+    const query = validate(closeAllPositionsSchema, req.query);
+    await closeAllPositions(userId, query.side);
+    res.status(204).send();
   } catch (error) {
     next(error);
   }
