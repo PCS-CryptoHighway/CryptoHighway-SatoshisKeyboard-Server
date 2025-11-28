@@ -60,14 +60,14 @@ model User {
   notificationPreferences UserNotificationPreference?
   notifications           NotificationDelivery[]
   userSubscriptions       UserSubscription[]
-  fightArenaVictories     FightArena[] @relation("FightArenaVictories")
-  fightArenaHosting       FightArena[] @relation("FightArenaHosting")
+  fightArenaVictories     FightArena[]                @relation("FightArenaVictories")
+  fightArenaHosting       FightArena[]                @relation("FightArenaHosting")
   fightArenaParticipants  FightArenaParticipant[]
-  mergefalls             Mergefall[]
-  mineriftLeaderboards   MineriftLeaderboard[]
-  fightArenaLeaderboards FightArenaLeaderboard[]
-  mergefallLeaderboards MergefallLeaderboard[]
-  marketLeaderboards    MarketLeaderboard[]
+  mergefalls              Mergefall[]
+  mineriftLeaderboards    MineriftLeaderboard[]
+  fightArenaLeaderboards  FightArenaLeaderboard[]
+  mergefallLeaderboards   MergefallLeaderboard[]
+  marketLeaderboards      MarketLeaderboard[]
 }
 
 model Wallet {
@@ -207,20 +207,20 @@ model UserItem {
 }
 
 model Game {
-  id                 String              @id @default(uuid())
-  name               String
-  slug               String?              @unique 
-  description        String
-  status             String
-  icon               String
-  gameCode           String              @unique
-  items              Item[]
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @updatedAt
-  rooms              Room[]
-  categories         Category[]
-  fightArenas         FightArena[]
-  mergefalls         Mergefall[]
+  id          String       @id @default(uuid())
+  name        String
+  slug        String?      @unique
+  description String
+  status      String
+  icon        String
+  gameCode    String       @unique
+  items       Item[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  rooms       Room[]
+  categories  Category[]
+  fightArenas FightArena[]
+  mergefalls  Mergefall[]
 }
 
 model StoreProduct {
@@ -555,25 +555,26 @@ model Order {
 }
 
 model Position {
-  id              String               @id @default(uuid())
-  orderId         String?
-  userId          String
-  symbol          String
-  side            PositionSide
-  leverage        Int                  @default(1)
-  fee             Int                  @default(0)
-  entryPrice      Decimal              @db.Decimal(20, 2)
-  sizeUsd         Decimal              @db.Decimal(20, 2)
-  marginUsd       Decimal              @db.Decimal(20, 2)
-  pnlUsd          Decimal              @default(0) @db.Decimal(20, 2)
-  status          PositionStatus       @default(OPEN)
-  stopLossPrice   Decimal?             @db.Decimal(20, 2)
-  takeProfitPrice Decimal?             @db.Decimal(20, 2)
-  closePrice      Decimal?             @db.Decimal(20, 2)
-  closeReason     PositionCloseReason?
-  openedAt        DateTime             @default(now())
-  closedAt        DateTime?
-  mode            PositionMode         @default(MARKET)
+  id               String               @id @default(uuid())
+  orderId          String?
+  userId           String
+  symbol           String
+  side             PositionSide
+  leverage         Int                  @default(1)
+  fee              Int                  @default(0)
+  entryPrice       Decimal              @db.Decimal(20, 2)
+  sizeUsd          Decimal              @db.Decimal(20, 2)
+  marginUsd        Decimal              @db.Decimal(20, 2)
+  pnlUsd           Decimal              @default(0) @db.Decimal(20, 2)
+  status           PositionStatus       @default(OPEN)
+  liquidationPrice Decimal?             @db.Decimal(20, 2)
+  stopLossPrice    Decimal?             @db.Decimal(20, 2)
+  takeProfitPrice  Decimal?             @db.Decimal(20, 2)
+  closePrice       Decimal?             @db.Decimal(20, 2)
+  closeReason      PositionCloseReason?
+  openedAt         DateTime             @default(now())
+  closedAt         DateTime?
+  mode             PositionMode         @default(MARKET)
 
   user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   order Order? @relation(fields: [orderId], references: [id])
@@ -897,17 +898,17 @@ model UserSubscription {
 }
 
 model FightArena {
-  id                  String           @id @default(uuid())
-  gameId              String?
-  symbol              String
-  status              FightArenaStatus @default(ACTIVE)
-  hostId              String
-  winnerId            String?
+  id        String           @id @default(uuid())
+  gameId    String?
+  symbol    String
+  status    FightArenaStatus @default(ACTIVE)
+  hostId    String
+  winnerId  String?
   slotCount Int              @default(6)
 
-  startedAt DateTime?
-  completedAt   DateTime?
-  cancelledAt   DateTime?
+  startedAt   DateTime?
+  completedAt DateTime?
+  cancelledAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -915,7 +916,7 @@ model FightArena {
   winner       User?                   @relation("FightArenaVictories", fields: [winnerId], references: [id], onDelete: SetNull)
   host         User                    @relation("FightArenaHosting", fields: [hostId], references: [id], onDelete: Cascade)
   participants FightArenaParticipant[]
-  game         Game?                    @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  game         Game?                   @relation(fields: [gameId], references: [id], onDelete: Cascade)
 
   @@index([status])
   @@index([winnerId])
@@ -939,16 +940,16 @@ model FightArenaParticipant {
 }
 
 model Mergefall {
-  id                  String           @id @default(uuid())
-  gameId              String
-  status              MergefallStatus @default(ACTIVE)
-  userId              String
-  score               Int              @default(0)
-  scoreSnapshot       Int              @default(0)
-  createdAt           DateTime         @default(now())
-  updatedAt           DateTime         @updatedAt
-  finishedAt          DateTime?
-  cancelledAt         DateTime?
+  id            String          @id @default(uuid())
+  gameId        String
+  status        MergefallStatus @default(ACTIVE)
+  userId        String
+  score         Int             @default(0)
+  scoreSnapshot Int             @default(0)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  finishedAt    DateTime?
+  cancelledAt   DateTime?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
@@ -957,22 +958,22 @@ model Mergefall {
 }
 
 model MineriftLeaderboard {
-  id           String                @id @default(uuid())
-  userId       String
-  periodType   LeaderboardPeriodType
-  periodStart  DateTime              
+  id          String                @id @default(uuid())
+  userId      String
+  periodType  LeaderboardPeriodType
+  periodStart DateTime
 
-  bestScoreMs      Int               
-  bestScoredAt     DateTime          
-  bestRankInRoom   Int               
-  bestRoomId       String            
+  bestScoreMs    Int
+  bestScoredAt   DateTime
+  bestRankInRoom Int
+  bestRoomId     String
 
-  playCount    Int                   @default(0) 
+  playCount Int @default(0)
 
-  createdAt    DateTime              @default(now())
-  updatedAt    DateTime              @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, periodType, periodStart])
   @@index([periodType, periodStart])
@@ -980,22 +981,22 @@ model MineriftLeaderboard {
 }
 
 model FightArenaLeaderboard {
-  id           String                @id @default(uuid())
-  userId       String
-  periodType   LeaderboardPeriodType
-  periodStart  DateTime
+  id          String                @id @default(uuid())
+  userId      String
+  periodType  LeaderboardPeriodType
+  periodStart DateTime
 
-  wins         Int                   @default(0)
-  losses       Int                   @default(0)
-  matches      Int                   @default(0)
-  winRate      Decimal               @default(0) @db.Decimal(10, 4) 
+  wins    Int     @default(0)
+  losses  Int     @default(0)
+  matches Int     @default(0)
+  winRate Decimal @default(0) @db.Decimal(10, 4)
 
-  lastMatchAt  DateTime?
+  lastMatchAt DateTime?
 
-  createdAt    DateTime              @default(now())
-  updatedAt    DateTime              @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, periodType, periodStart])
   @@index([periodType, periodStart])
@@ -1003,21 +1004,21 @@ model FightArenaLeaderboard {
 }
 
 model MergefallLeaderboard {
-  id           String                @id @default(uuid())
-  userId       String
-  periodType   LeaderboardPeriodType
-  periodStart  DateTime
+  id          String                @id @default(uuid())
+  userId      String
+  periodType  LeaderboardPeriodType
+  periodStart DateTime
 
-  bestScore        Int               @default(0)
-  bestRunId        String?           
-  bestFinishedAt   DateTime?
+  bestScore      Int       @default(0)
+  bestRunId      String?
+  bestFinishedAt DateTime?
 
-  playCount        Int               @default(0)
+  playCount Int @default(0)
 
-  createdAt    DateTime              @default(now())
-  updatedAt    DateTime              @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, periodType, periodStart])
   @@index([periodType, periodStart])
@@ -1025,21 +1026,21 @@ model MergefallLeaderboard {
 }
 
 model MarketLeaderboard {
-  id           String                @id @default(uuid())
-  userId       String
-  periodType   LeaderboardPeriodType
-  periodStart  DateTime
+  id          String                @id @default(uuid())
+  userId      String
+  periodType  LeaderboardPeriodType
+  periodStart DateTime
 
-  positionsCount  Int                @default(0)
-  sumPnlPercent   Decimal            @default(0) @db.Decimal(20, 4)
-  avgPnlPercent   Decimal            @default(0) @db.Decimal(20, 4)
+  positionsCount Int     @default(0)
+  sumPnlPercent  Decimal @default(0) @db.Decimal(20, 4)
+  avgPnlPercent  Decimal @default(0) @db.Decimal(20, 4)
 
   lastPositionClosedAt DateTime?
 
-  createdAt    DateTime              @default(now())
-  updatedAt    DateTime              @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, periodType, periodStart])
   @@index([periodType, periodStart])
@@ -1118,7 +1119,6 @@ enum P2PFlowKind {
   OFFCHAIN
   ONCHAIN_IN
 }
-
 
 enum PositionSide {
   LONG

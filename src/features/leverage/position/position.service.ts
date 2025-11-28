@@ -27,6 +27,22 @@ import {
 import { calculatePnL } from '../../../utils/pnl';
 import { getCurrentPrice } from '../binance/binance.service';
 
+const calculateLiquidationPrice = (
+  entryPrice: Decimal | string | number,
+  leverage: number,
+  side: 'LONG' | 'SHORT',
+): Decimal => {
+  const ep = new Decimal(entryPrice);
+  const lev = new Decimal(leverage);
+  const one = new Decimal(1);
+
+  if (side === 'LONG') {
+    return ep.mul(one.sub(one.div(lev)));
+  } else {
+    return ep.mul(one.add(one.div(lev)));
+  }
+};
+
 export const createPosition = async (data: unknown, tx: TxOnly) => {
   try {
     const parsed = validate(createPositionCommandSchema, data);
@@ -45,9 +61,16 @@ export const createPosition = async (data: unknown, tx: TxOnly) => {
       amount: parsed.marginUsd,
       source: 'RESERVED',
     });
+
+    const liquidationPrice = calculateLiquidationPrice(
+      parsed.entryPrice,
+      parsed.leverage,
+      parsed.side,
+    );
     const position = await tx.position.create({
       data: {
         ...parsed,
+        liquidationPrice,
       },
     });
     logger.info('position.created.success', { positionId: position.id });
