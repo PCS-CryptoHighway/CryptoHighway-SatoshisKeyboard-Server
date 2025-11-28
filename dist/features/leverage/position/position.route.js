@@ -10,5 +10,6 @@ const router = (0, express_1.Router)();
 router.put('/:id', (0, validator_1.validator)(position_schema_1.addOrderRequestSchema), position_controller_1.addOrderHandler);
 router.post('/:id/close', position_controller_1.closePositionHandler);
 router.get('/', (0, validator_1.validator)(schema_1.listItemRequestSchema), position_controller_1.getPositionsHandler);
+router.delete('/close-all', position_controller_1.closeAllPositionsHandler);
 exports.default = router;
 //# sourceMappingURL=position.route.js.map

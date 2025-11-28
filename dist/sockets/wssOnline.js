@@ -14,6 +14,7 @@ const position_service_1 = require("../features/leverage/position/position.servi
 const POSITION_CHANGE_CHANNEL = 'positions:change';
 const PNL_UPDATE_CHANNEL = 'pnl:update';
 const clients = new Map();
+const dirtyDebounceTimers = new Map();
 const REDIS_ONLINE_SET = 'ws:online_users';
 const REDIS_WATCH_PREFIX = 'ws:watch:';
 function setAuthExpiryTimer(ws) {
@@ -77,6 +78,10 @@ function initWebSocketServer(wss) {
             handleClientMessage(ws, userId, buf.toString());
         });
         ws.on('close', async () => {
+            if (dirtyDebounceTimers.has(userId)) {
+                clearTimeout(dirtyDebounceTimers.get(userId));
+                dirtyDebounceTimers.delete(userId);
+            }
             clients.delete(userId);
             logger_1.default.info(`WS disconnected: ${userId}`);
             try {
@@ -253,7 +258,7 @@ async function initializeRedisSubscriptionsForWs(wss) {
     logger_1.default.info('WS: subscribing Redis channels...');
     try {
         await redis_1.subscriber.subscribe(POSITION_CHANGE_CHANNEL, message => {
-            logger_1.default.debug('Redis positions:change msg');
+            //logger.debug('Redis positions:change msg');
             try {
                 const evt = JSON.parse(message);
                 if (!evt?.payload?.userId)
@@ -267,12 +272,20 @@ async function initializeRedisSubscriptionsForWs(wss) {
                 if (!ws.subscriptions?.has('positions'))
                     return;
                 if (evt.type === 'CREATED' || evt.payload.status === 'CLOSED') {
-                    sendToClient(evt.payload.userId, {
-                        type: 'positionsDirty',
-                        payload: {
-                            reason: evt.type === 'CREATED' ? 'CREATED' : 'CLOSED',
-                        },
-                    });
+                    const uid = evt.payload.userId;
+                    if (dirtyDebounceTimers.has(uid)) {
+                        clearTimeout(dirtyDebounceTimers.get(uid));
+                    }
+                    const timer = setTimeout(() => {
+                        sendToClient(uid, {
+                            type: 'positionsDirty',
+                            payload: {
+                                reason: evt.type === 'CREATED' ? 'CREATED' : 'CLOSED',
+                            },
+                        });
+                        dirtyDebounceTimers.delete(uid);
+                    }, 100);
+                    dirtyDebounceTimers.set(uid, timer);
                 }
             }
             catch (e) {

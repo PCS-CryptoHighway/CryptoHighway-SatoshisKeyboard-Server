@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.closePositionCommandSchema = exports.addOrderCommandSchema = exports.addOrderRequestSchema = exports.createPositionCommandSchema = void 0;
+exports.closeAllPositionsSchema = exports.closePositionCommandSchema = exports.addOrderCommandSchema = exports.addOrderRequestSchema = exports.createPositionCommandSchema = void 0;
 const client_1 = require("@prisma/client");
 const library_1 = require("@prisma/client/runtime/library");
 const zod_1 = __importDefault(require("zod"));
@@ -90,5 +90,8 @@ exports.closePositionCommandSchema = zod_1.default.object({
         .transform(val => (val ? new library_1.Decimal(val) : undefined)),
     closeReason: zod_1.default.nativeEnum(client_1.PositionCloseReason),
     userId: zod_1.default.string().min(1, 'User ID is required'),
+});
+exports.closeAllPositionsSchema = zod_1.default.object({
+    side: zod_1.default.nativeEnum(client_1.PositionSide).optional(),
 });
 //# sourceMappingURL=position.schema.js.map

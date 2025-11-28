@@ -1,11 +1,13 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getPositionsHandler = exports.addOrderHandler = exports.closePositionHandler = void 0;
+exports.closeAllPositionsHandler = exports.getPositionsHandler = exports.addOrderHandler = exports.closePositionHandler = void 0;
 const position_service_1 = require("./position.service");
+const position_schema_1 = require("./position.schema");
 const schema_1 = require("../../../core/types/schema");
 const error_1 = require("../../../core/types/error");
 const position_service_2 = require("./position.service");
 const client_1 = require("@prisma/client");
+const validate_1 = require("../../../utils/validate");
 const closePositionHandler = async (req, res, next) => {
     try {
         const userId = req.user?.uid;
@@ -62,4 +64,19 @@ const getPositionsHandler = async (req, res, next) => {
     }
 };
 exports.getPositionsHandler = getPositionsHandler;
+const closeAllPositionsHandler = async (req, res, next) => {
+    try {
+        const userId = req.user?.uid;
+        if (!userId) {
+            throw new error_1.HttpError(403, 'Unauthorized request', undefined, error_1.ErrorCode.INVALID_CREDENTIAL);
+        }
+        const query = (0, validate_1.validate)(position_schema_1.closeAllPositionsSchema, req.query);
+        await (0, position_service_1.closeAllPositions)(userId, query.side);
+        res.status(204).send();
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.closeAllPositionsHandler = closeAllPositionsHandler;
 //# sourceMappingURL=position.controller.js.map

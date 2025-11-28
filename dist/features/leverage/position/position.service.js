@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getPositions = exports.addOrder = exports.closePosition = exports.createPositionWithEvent = exports.createPosition = void 0;
+exports.closeAllPositions = exports.getPositions = exports.addOrder = exports.closePosition = exports.createPositionWithEvent = exports.createPosition = void 0;
 const leaderboard_queue_1 = require("./../../leaderboard/leaderboard.queue");
 const error_1 = require("../../../core/types/error");
 const problems_1 = require("../../../utils/problems");
@@ -296,5 +296,120 @@ const validateTPSL = (tp, sl, price, side) => {
         }
     }
     return true;
+};
+const closeAllPositions = async (userId, side) => {
+    try {
+        const positions = await db_1.default.position.findMany({
+            where: {
+                userId,
+                status: client_1.PositionStatus.OPEN,
+                ...(side && { side }),
+            },
+        });
+        if (!positions.length)
+            return [];
+        const reason = side ? `CLOSE_ALL_${side}` : 'CLOSE_ALL';
+        return await processBulkClose(userId, positions, reason);
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Position');
+    }
+};
+exports.closeAllPositions = closeAllPositions;
+const processBulkClose = async (userId, positions, reasonCode) => {
+    const symbols = Array.from(new Set(positions.map(p => p.symbol)));
+    const priceMap = new Map();
+    await Promise.all(symbols.map(async (symbol) => {
+        try {
+            const price = await (0, binance_service_1.getCurrentPrice)(symbol);
+            priceMap.set(symbol, price);
+        }
+        catch (error) {
+            logger_1.default.error(`Bulk close price fetch failed for ${symbol}`, { error });
+        }
+    }));
+    const calculatedPositions = positions
+        .map(p => {
+        const currentPrice = priceMap.get(p.symbol);
+        if (!currentPrice)
+            return null;
+        let finalPnl = (0, pnl_1.calculatePnL)(p, currentPrice);
+        const refund = library_1.Decimal.max(new library_1.Decimal(0), p.marginUsd.plus(finalPnl));
+        return {
+            original: p,
+            updates: {
+                status: client_1.PositionStatus.CLOSED,
+                closePrice: currentPrice,
+                pnlUsd: finalPnl,
+                closedAt: new Date(),
+                closeReason: client_1.PositionCloseReason.MANUAL,
+            },
+            refundAmount: refund,
+        };
+    })
+        .filter((item) => item !== null);
+    if (calculatedPositions.length === 0)
+        return [];
+    const totalRefund = calculatedPositions.reduce((acc, curr) => acc.plus(curr.refundAmount), new library_1.Decimal(0));
+    await db_1.default.$transaction(async (tx) => {
+        if (totalRefund.gt(0)) {
+            await (0, wallet_service_1.depositFunds)(tx, {
+                userId,
+                currency: 'USD',
+                amount: totalRefund,
+                source: 'BALANCE',
+            });
+        }
+        for (const item of calculatedPositions) {
+            await tx.position.update({
+                where: { id: item.original.id },
+                data: item.updates,
+            });
+        }
+    });
+    const redisPromises = [];
+    const leaderboardJobs = [];
+    const nowIso = new Date().toISOString();
+    calculatedPositions.forEach(item => {
+        const finalPosition = { ...item.original, ...item.updates };
+        const redisPayload = JSON.stringify({
+            version: 'v1',
+            type: 'CLOSED',
+            payload: finalPosition,
+            meta: {
+                ts: nowIso,
+                source: 'service',
+                bulkReason: reasonCode,
+            },
+        });
+        redisPromises.push(redis_1.publisher.publish('positions:change', redisPayload));
+        if (finalPosition.mode === client_1.PositionMode.MARKET && finalPosition.marginUsd.gt(0)) {
+            const pnlPercent = finalPosition.pnlUsd.div(finalPosition.marginUsd).mul(100);
+            leaderboardJobs.push({
+                name: 'entry',
+                data: {
+                    kind: 'MARKET',
+                    userId: finalPosition.userId,
+                    positionId: finalPosition.id,
+                    closedAt: nowIso,
+                    pnlPercent: Number(pnlPercent.toFixed(2)),
+                },
+            });
+        }
+    });
+    Promise.all(redisPromises).catch(err => logger_1.default.error('Bulk close redis publish error', { err }));
+    if (leaderboardJobs.length > 0) {
+        leaderboard_queue_1.leaderboardQueue
+            .addBulk(leaderboardJobs)
+            .catch(err => logger_1.default.error('Bulk leaderboard add error', { err }));
+    }
+    logger_1.default.info('bulkClose.success', {
+        userId,
+        count: calculatedPositions.length,
+        reason: reasonCode,
+    });
+    return calculatedPositions.map(c => ({ ...c.original, ...c.updates }));
 };
 //# sourceMappingURL=position.service.js.map
