@@ -21,6 +21,17 @@ const position_config_1 = require("./position.config");
 const client_1 = require("@prisma/client");
 const pnl_1 = require("../../../utils/pnl");
 const binance_service_1 = require("../binance/binance.service");
+const calculateLiquidationPrice = (entryPrice, leverage, side) => {
+    const ep = new library_1.Decimal(entryPrice);
+    const lev = new library_1.Decimal(leverage);
+    const one = new library_1.Decimal(1);
+    if (side === 'LONG') {
+        return ep.mul(one.sub(one.div(lev)));
+    }
+    else {
+        return ep.mul(one.add(one.div(lev)));
+    }
+};
 const createPosition = async (data, tx) => {
     try {
         const parsed = (0, validate_1.validate)(position_schema_1.createPositionCommandSchema, data);
@@ -39,9 +50,11 @@ const createPosition = async (data, tx) => {
             amount: parsed.marginUsd,
             source: 'RESERVED',
         });
+        const liquidationPrice = calculateLiquidationPrice(parsed.entryPrice, parsed.leverage, parsed.side);
         const position = await tx.position.create({
             data: {
                 ...parsed,
+                liquidationPrice,
             },
         });
         logger_1.default.info('position.created.success', { positionId: position.id });
