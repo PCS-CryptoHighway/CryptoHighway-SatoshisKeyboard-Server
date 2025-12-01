@@ -9,7 +9,7 @@ import path from 'path';
 
 export class GoogleStoreAdapter implements IStoreAdapter {
   private readonly publisher: androidpublisher_v3.Androidpublisher;
-  private readonly packageName = 'com.cryptohighway.app';
+  private readonly packageName = 'com.pcs.cryptohighway';
   private readonly keyPath: string = path.resolve(
     __dirname,
     '../../../secrets/google-service-account.json',

@@ -8,7 +8,7 @@ const googleapis_1 = require("googleapis");
 const path_1 = __importDefault(require("path"));
 class GoogleStoreAdapter {
     publisher;
-    packageName = 'com.cryptohighway.app';
+    packageName = 'com.pcs.cryptohighway';
     keyPath = path_1.default.resolve(__dirname, '../../../secrets/google-service-account.json');
     constructor() {
         const auth = new googleapis_1.google.auth.GoogleAuth({

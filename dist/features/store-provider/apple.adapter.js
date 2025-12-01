@@ -13,7 +13,7 @@ class AppleStoreAdapter {
     issuerId;
     keyId;
     keyPath;
-    bundleId = 'com.cryptohighway.app';
+    bundleId = 'com.pcs.cryptohighway';
     apiAxiosInstance;
     verifyAxiosInstance;
     constructor() {

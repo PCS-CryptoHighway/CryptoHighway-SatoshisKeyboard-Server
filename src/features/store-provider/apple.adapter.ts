@@ -28,7 +28,7 @@ export class AppleStoreAdapter implements IStoreAdapter {
   private readonly issuerId: string;
   private readonly keyId: string;
   private readonly keyPath: string;
-  private readonly bundleId: string = 'com.cryptohighway.app';
+  private readonly bundleId: string = 'com.pcs.cryptohighway';
   private readonly apiAxiosInstance: AxiosInstance;
   private readonly verifyAxiosInstance: AxiosInstance;
 
