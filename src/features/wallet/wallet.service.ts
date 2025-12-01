@@ -26,6 +26,8 @@ import {
   WALLET_USD_LEADERBOARD_CURSOR_DEFAULTS,
 } from './wallet.config';
 
+const BASE_BALANCE = '100000';
+
 /** Cüzdan oluşturma use-case'i. */
 export const createWallet = async (userId: string, db: Tx = prisma) => {
   try {
@@ -42,7 +44,7 @@ export const createWallet = async (userId: string, db: Tx = prisma) => {
     const result = await db.wallet.create({
       data: {
         userId,
-        usdBalance: 0,
+        usdBalance: BASE_BALANCE,
         pcsBalance: 0,
       },
     });
