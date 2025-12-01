@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getCurrentSignal = exports.createSignal = void 0;
+exports.applySignal = exports.getCurrentSignal = exports.createSignal = void 0;
 const db_1 = __importDefault(require("../../core/config/db"));
 const error_1 = require("../../core/types/error");
 const problems_1 = require("../../utils/problems");
@@ -11,13 +11,26 @@ const validate_1 = require("../../utils/validate");
 const logger_1 = __importDefault(require("../../core/config/logger"));
 const permission_service_1 = require("../../core/services/permission.service");
 const signal_schema_1 = require("./signal.schema");
+const client_1 = require("@prisma/client");
+const order_service_1 = require("../leverage/order/order.service");
+const position_service_1 = require("../leverage/position/position.service");
+const wallet_service_1 = require("../wallet/wallet.service");
 const createSignal = async (data) => {
     try {
         const parsed = (0, validate_1.validate)(signal_schema_1.createSignalCommandSchema, data);
         logger_1.default.debug('signal.create.start', { data: parsed });
         (0, permission_service_1.ensurePermission)('signal/CREATE', { allowRoles: ['ADMIN'] });
+        const { assets, ...signalData } = parsed;
         const result = await db_1.default.signal.create({
-            data: parsed,
+            data: {
+                ...signalData,
+                assets: {
+                    create: assets,
+                },
+            },
+            include: {
+                assets: true,
+            },
         });
         logger_1.default.info('signal.create.success', { signalId: result.id });
         return result;
@@ -37,6 +50,9 @@ const getCurrentSignal = async () => {
             orderBy: {
                 createdAt: 'desc',
             },
+            include: {
+                assets: true,
+            },
         });
         if (!result)
             throw new error_1.HttpError(404, 'Signal not found');
@@ -50,4 +66,49 @@ const getCurrentSignal = async () => {
     }
 };
 exports.getCurrentSignal = getCurrentSignal;
+const applySignal = async (userId) => {
+    try {
+        logger_1.default.info('signal.apply.start', { userId });
+        await (0, position_service_1.closeAllPositions)(userId);
+        const signal = await (0, exports.getCurrentSignal)();
+        const wallet = await (0, wallet_service_1.getWalletByUserId)(userId);
+        if (!wallet || wallet.usdBalance.lte(0)) {
+            throw new error_1.HttpError(400, 'Insufficient funds to apply signal');
+        }
+        const totalBalance = Number(wallet.usdBalance);
+        const results = [];
+        for (const asset of signal.assets) {
+            if (['USDT', 'USD', 'CASH'].includes(asset.symbol.toUpperCase())) {
+                continue;
+            }
+            if (asset.percentage <= 0)
+                continue;
+            const allocationAmount = totalBalance * (asset.percentage / 100);
+            try {
+                const order = await (0, order_service_1.createOrder)({
+                    userId,
+                    symbol: asset.symbol,
+                    side: client_1.PositionSide.LONG,
+                    type: client_1.OrderType.MARKET,
+                    mode: client_1.PositionMode.MARKET,
+                    leverage: 1,
+                    marginUsd: allocationAmount.toFixed(2),
+                });
+                results.push({ symbol: asset.symbol, status: 'OPENED', orderId: order.id });
+            }
+            catch (err) {
+                logger_1.default.error('signal.apply.asset_failed', { symbol: asset.symbol, error: err });
+                results.push({ symbol: asset.symbol, status: 'FAILED', error: err });
+            }
+        }
+        logger_1.default.info('signal.apply.success', { userId, results });
+        return { applied: true, results };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'SignalApplication');
+    }
+};
+exports.applySignal = applySignal;
 //# sourceMappingURL=signal.service.js.map

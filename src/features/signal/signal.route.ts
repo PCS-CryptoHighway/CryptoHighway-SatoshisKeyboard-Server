@@ -1,11 +1,22 @@
 import { Router } from 'express';
-import { createSignalHandler, getCurrentSignalHandler } from './signal.controller';
+import {
+  applySignalHandler,
+  createSignalHandler,
+  getCurrentSignalHandler,
+} from './signal.controller';
 import { validator } from '../../core/middlewares/validator';
 import { createSignalRequestSchema } from './signal.schema';
+import { requirePermission } from '../../core/middlewares/permission';
 
 const router = Router();
 
-router.post('/', validator(createSignalRequestSchema), createSignalHandler);
+router.post(
+  '/',
+  requirePermission('signal/CREATE', ['ADMIN']),
+  validator(createSignalRequestSchema),
+  createSignalHandler,
+);
 router.get('/current', getCurrentSignalHandler);
+router.post('/apply', applySignalHandler);
 
 export default router;

@@ -1,13 +1,14 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.createSignalCommandSchema = exports.createSignalRequestSchema = void 0;
+exports.createSignalCommandSchema = exports.createSignalRequestSchema = exports.signalAssetSchema = void 0;
 const zod_1 = require("zod");
+exports.signalAssetSchema = zod_1.z.object({
+    symbol: zod_1.z.string().min(1),
+    percentage: zod_1.z.number().min(0).max(100),
+});
 exports.createSignalRequestSchema = zod_1.z.object({
     body: zod_1.z.object({
-        truePosition: zod_1.z.string(),
-        btcPercentage: zod_1.z.number(),
-        ethPercentage: zod_1.z.number(),
-        cashPercentage: zod_1.z.number(),
+        truePositionLabel: zod_1.z.string().optional(),
         currentMarket: zod_1.z.string(),
         marketTrend: zod_1.z.string(),
         trendValue: zod_1.z.number(),
@@ -16,13 +17,11 @@ exports.createSignalRequestSchema = zod_1.z.object({
         longTermProbability: zod_1.z.string(),
         ltpiValue: zod_1.z.number(),
         description: zod_1.z.string(),
+        assets: zod_1.z.array(exports.signalAssetSchema),
     }),
 });
 exports.createSignalCommandSchema = zod_1.z.object({
-    truePosition: zod_1.z.string(),
-    btcPercentage: zod_1.z.number(),
-    ethPercentage: zod_1.z.number(),
-    cashPercentage: zod_1.z.number(),
+    truePositionLabel: zod_1.z.string().optional(),
     currentMarket: zod_1.z.string(),
     marketTrend: zod_1.z.string(),
     trendValue: zod_1.z.number(),
@@ -31,5 +30,11 @@ exports.createSignalCommandSchema = zod_1.z.object({
     longTermProbability: zod_1.z.string(),
     ltpiValue: zod_1.z.number(),
     description: zod_1.z.string(),
+    assets: zod_1.z.array(exports.signalAssetSchema).refine(assets => {
+        const total = assets.reduce((sum, asset) => sum + asset.percentage, 0);
+        return Math.abs(total - 100) < 0.1;
+    }, {
+        message: 'Total percentage must be 100%',
+    }),
 });
 //# sourceMappingURL=signal.schema.js.map

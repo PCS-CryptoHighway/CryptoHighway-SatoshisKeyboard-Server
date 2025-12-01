@@ -5,14 +5,29 @@ import { validate } from '../../utils/validate';
 import logger from '../../core/config/logger';
 import { ensurePermission } from '../../core/services/permission.service';
 import { createSignalCommandSchema } from './signal.schema';
+import { OrderType, PositionMode, PositionSide } from '@prisma/client';
+import { createOrder } from '../leverage/order/order.service';
+import { closeAllPositions } from '../leverage/position/position.service';
+import { getWalletByUserId } from '../wallet/wallet.service';
 
 export const createSignal = async (data: unknown) => {
   try {
     const parsed = validate(createSignalCommandSchema, data);
     logger.debug('signal.create.start', { data: parsed });
     ensurePermission('signal/CREATE', { allowRoles: ['ADMIN'] });
+
+    const { assets, ...signalData } = parsed;
+
     const result = await prisma.signal.create({
-      data: parsed,
+      data: {
+        ...signalData,
+        assets: {
+          create: assets,
+        },
+      },
+      include: {
+        assets: true,
+      },
     });
     logger.info('signal.create.success', { signalId: result.id });
     return result;
@@ -30,6 +45,9 @@ export const getCurrentSignal = async () => {
       orderBy: {
         createdAt: 'desc',
       },
+      include: {
+        assets: true,
+      },
     });
     if (!result) throw new HttpError(404, 'Signal not found');
     logger.info('signal.get.current.success', { signalId: result.id });
@@ -37,5 +55,56 @@ export const getCurrentSignal = async () => {
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Signal');
+  }
+};
+
+export const applySignal = async (userId: string) => {
+  try {
+    logger.info('signal.apply.start', { userId });
+
+    await closeAllPositions(userId);
+
+    const signal = await getCurrentSignal();
+
+    const wallet = await getWalletByUserId(userId);
+
+    if (!wallet || wallet.usdBalance.lte(0)) {
+      throw new HttpError(400, 'Insufficient funds to apply signal');
+    }
+
+    const totalBalance = Number(wallet.usdBalance);
+    const results = [];
+
+    for (const asset of signal.assets) {
+      if (['USDT', 'USD', 'CASH'].includes(asset.symbol.toUpperCase())) {
+        continue;
+      }
+
+      if (asset.percentage <= 0) continue;
+
+      const allocationAmount = totalBalance * (asset.percentage / 100);
+
+      try {
+        const order = await createOrder({
+          userId,
+          symbol: asset.symbol,
+          side: PositionSide.LONG,
+          type: OrderType.MARKET,
+          mode: PositionMode.MARKET,
+          leverage: 1,
+          marginUsd: allocationAmount.toFixed(2),
+        });
+        results.push({ symbol: asset.symbol, status: 'OPENED', orderId: order.id });
+      } catch (err) {
+        logger.error('signal.apply.asset_failed', { symbol: asset.symbol, error: err });
+        results.push({ symbol: asset.symbol, status: 'FAILED', error: err });
+      }
+    }
+
+    logger.info('signal.apply.success', { userId, results });
+    return { applied: true, results };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'SignalApplication');
   }
 };

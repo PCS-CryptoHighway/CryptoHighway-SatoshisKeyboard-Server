@@ -598,11 +598,8 @@ model FavoriteCoin {
 model Signal {
   id String @id @default(uuid())
 
-  truePosition   String
-  btcPercentage  Int
-  ethPercentage  Int
-  cashPercentage Int
-
+  truePositionLabel String? 
+  
   currentMarket String
   marketTrend   String
   trendValue    Float
@@ -615,8 +612,20 @@ model Signal {
 
   description String
 
+  assets SignalAsset[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model SignalAsset {
+  id String @id @default(uuid())
+  
+  symbol     String 
+  percentage Float  
+  
+  signalId String
+  signal   Signal @relation(fields: [signalId], references: [id], onDelete: Cascade)
 }
 
 model DeviceToken {
