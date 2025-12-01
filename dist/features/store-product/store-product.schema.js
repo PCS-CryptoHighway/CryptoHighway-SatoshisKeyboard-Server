@@ -29,6 +29,8 @@ exports.updateStoreProductRequestSchema = zod_1.z.object({
         managementName: zod_1.z.string().min(1, 'Management Name is required').optional(),
         status: zod_1.z.nativeEnum(client_1.StoreProductStatus).optional(),
         priceTier: zod_1.z.string().min(1, 'Price Tier is required').optional(),
+        googleProductId: zod_1.z.string().min(1, 'Google Product ID cannot blank').optional(),
+        appleProductId: zod_1.z.string().min(1, 'Apple Product ID cannot blank').optional(),
     }),
 });
 exports.updateStoreProductCommandSchema = zod_1.z.object({
@@ -37,5 +39,7 @@ exports.updateStoreProductCommandSchema = zod_1.z.object({
     managementName: zod_1.z.string().min(1, 'Management Name is required').optional(),
     status: zod_1.z.nativeEnum(client_1.StoreProductStatus).optional(),
     priceTier: zod_1.z.string().min(1, 'Price Tier is required').optional(),
+    googleProductId: zod_1.z.string().min(1, 'Google Product ID cannot blank').optional(),
+    appleProductId: zod_1.z.string().min(1, 'Apple Product ID cannot blank').optional(),
 });
 //# sourceMappingURL=store-product.schema.js.map

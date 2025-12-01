@@ -29,6 +29,8 @@ export const updateStoreProductRequestSchema = z.object({
     managementName: z.string().min(1, 'Management Name is required').optional(),
     status: z.nativeEnum(StoreProductStatus).optional(),
     priceTier: z.string().min(1, 'Price Tier is required').optional(),
+    googleProductId: z.string().min(1, 'Google Product ID cannot blank').optional(),
+    appleProductId: z.string().min(1, 'Apple Product ID cannot blank').optional(),
   }),
 });
 
@@ -38,4 +40,6 @@ export const updateStoreProductCommandSchema = z.object({
   managementName: z.string().min(1, 'Management Name is required').optional(),
   status: z.nativeEnum(StoreProductStatus).optional(),
   priceTier: z.string().min(1, 'Price Tier is required').optional(),
+  googleProductId: z.string().min(1, 'Google Product ID cannot blank').optional(),
+  appleProductId: z.string().min(1, 'Apple Product ID cannot blank').optional(),
 });
