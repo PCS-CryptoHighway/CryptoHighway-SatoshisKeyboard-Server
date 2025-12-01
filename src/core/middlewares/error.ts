@@ -61,7 +61,6 @@ export default function errorMiddleware(
   res.status(httpError.statusCode).json({
     status: 'error',
     message: httpError.message,
-    ...(httpError.details ? { details: httpError.details } : {}),
     code: httpError.code ?? code,
   });
 }

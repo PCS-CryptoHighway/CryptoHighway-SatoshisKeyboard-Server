@@ -67,7 +67,17 @@ export const purchase = async (data: unknown) => {
       productId: providerProductId,
     });
     if (!validationResult.success || !validationResult.isValid)
-      throw new HttpError(400, 'Purchase validation failed');
+      throw new HttpError(
+        400,
+        'Purchase validation failed',
+        {
+          provider: command.provider,
+          validationError: validationResult.error,
+          transactionId: validationResult.transactionId,
+          debugInfo: validationResult,
+        },
+        'PURCHASE_VALIDATION_ERROR',
+      );
     const fullPurchaseData = {
       ...command,
       transactionId: validationResult.transactionId,

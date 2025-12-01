@@ -52,7 +52,6 @@ function errorMiddleware(err, req, res, _next) {
     res.status(httpError.statusCode).json({
         status: 'error',
         message: httpError.message,
-        ...(httpError.details ? { details: httpError.details } : {}),
         code: httpError.code ?? code,
     });
 }
