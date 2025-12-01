@@ -84,10 +84,15 @@ export const applySignal = async (userId: string) => {
 
       const allocationAmount = totalBalance * (asset.percentage / 100);
 
+      let tradingSymbol = asset.symbol.toUpperCase();
+      if (!tradingSymbol.endsWith('USDT')) {
+        tradingSymbol += 'USDT';
+      }
+
       try {
         const order = await createOrder({
           userId,
-          symbol: asset.symbol,
+          symbol: tradingSymbol,
           side: PositionSide.LONG,
           type: OrderType.MARKET,
           mode: PositionMode.MARKET,
