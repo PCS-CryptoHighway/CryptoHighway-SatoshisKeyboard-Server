@@ -72,8 +72,17 @@ export const applySignal = async (userId: string) => {
       throw new HttpError(400, 'Insufficient funds to apply signal');
     }
 
-    const totalBalance = Number(wallet.usdBalance);
+    // DÜZELTME 1: Bakiyenin tamamını değil, %99'unu baz al.
+    // Bu, yuvarlama hataları ve olası fee kesintileri için tampon bölge bırakır.
+    const SAFE_MULTIPLIER = 0.99;
+    const totalBalance = Number(wallet.usdBalance) * SAFE_MULTIPLIER;
+
     const results = [];
+
+    const toFixedFloor = (num: number, fixed: number) => {
+      const re = new RegExp('^-?\\d+(?:\.\\d{0,' + (fixed || -1) + '})?');
+      return num.toString().match(re)?.[0] ?? '';
+    };
 
     for (const asset of signal.assets) {
       if (['USDT', 'USD', 'CASH'].includes(asset.symbol.toUpperCase())) {
@@ -97,7 +106,8 @@ export const applySignal = async (userId: string) => {
           type: OrderType.MARKET,
           mode: PositionMode.MARKET,
           leverage: 1,
-          marginUsd: allocationAmount.toFixed(2),
+          // DÜZELTME 2: toFixed yerine floor mantığı ve hesaplanan güvenli bakiye
+          marginUsd: toFixedFloor(allocationAmount, 2),
         });
         results.push({ symbol: asset.symbol, status: 'OPENED', orderId: order.id });
       } catch (err) {

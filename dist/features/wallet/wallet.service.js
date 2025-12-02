@@ -22,7 +22,7 @@ const bs58_1 = __importDefault(require("bs58"));
 const tweetnacl_1 = __importDefault(require("tweetnacl"));
 const cursor_helper_1 = require("../../utils/cursor-helper");
 const wallet_config_1 = require("./wallet.config");
-const BASE_BALANCE = '100000';
+const BASE_BALANCE = '3000';
 /** Cüzdan oluşturma use-case'i. */
 const createWallet = async (userId, db = db_1.default) => {
     try {
