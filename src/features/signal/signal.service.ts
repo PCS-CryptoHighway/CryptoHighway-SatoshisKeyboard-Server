@@ -9,6 +9,7 @@ import { OrderType, PositionMode, PositionSide } from '@prisma/client';
 import { createOrder } from '../leverage/order/order.service';
 import { closeAllPositions } from '../leverage/position/position.service';
 import { getWalletByUserId } from '../wallet/wallet.service';
+import { sendRewardEvent } from '../reward/reward.queue';
 
 export const createSignal = async (data: unknown) => {
   try {
@@ -117,6 +118,12 @@ export const applySignal = async (userId: string) => {
     }
 
     logger.info('signal.apply.success', { userId, results });
+
+    // Reward sistemi için SIGNAL_APPLIED event'i gönder
+    sendRewardEvent({ type: 'SIGNAL_APPLIED', userId }).catch(error => {
+      logger.error('signal.apply.reward.event.error', { error });
+    });
+
     return { applied: true, results };
   } catch (error) {
     if (error instanceof HttpError) throw error;

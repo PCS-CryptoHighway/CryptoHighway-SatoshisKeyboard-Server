@@ -15,6 +15,7 @@ import { buildOrderBy } from '../../utils/order-by';
 import { USER_CURSOR_DEFAULTS, USER_SORT_CFG } from './user.config';
 import { listWithCursorKeyset } from '../../utils/cursor-helper';
 import { createOrUpdateUserNotificationPreference } from '../notification/preference/preference.service';
+import { sendRewardEvent } from '../reward/reward.queue';
 import { getSecureContext } from '../../core/config/context';
 
 export async function createUser(data: CreateUserCommand) {
@@ -46,6 +47,12 @@ export async function createUser(data: CreateUserCommand) {
     }).catch(error => {
       logger.error('user.create.notification.preference.error', { error });
     });
+
+    // Yeni kullanıcı için reward kampanyasını tetikleyen event
+    sendRewardEvent({ type: 'USER_CREATED', userId: result.data.id }).catch(error => {
+      logger.error('user.create.reward.event.error', { error });
+    });
+
     return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;
