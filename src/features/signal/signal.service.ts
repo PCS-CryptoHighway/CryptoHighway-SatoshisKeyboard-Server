@@ -118,7 +118,7 @@ export const applySignal = async (userId: string) => {
           type: OrderType.MARKET,
           mode: PositionMode.MARKET,
           leverage: 1,
-          marginUsd: finalMarginUsd,
+          marginUsd: finalMarginUsd.toString(),
         });
         results.push({ symbol: asset.symbol, status: 'OPENED', orderId: order.id });
       } catch (err) {

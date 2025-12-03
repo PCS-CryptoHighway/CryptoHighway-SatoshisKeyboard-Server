@@ -109,7 +109,7 @@ const applySignal = async (userId) => {
                     type: client_1.OrderType.MARKET,
                     mode: client_1.PositionMode.MARKET,
                     leverage: 1,
-                    marginUsd: finalMarginUsd,
+                    marginUsd: finalMarginUsd.toString(),
                 });
                 results.push({ symbol: asset.symbol, status: 'OPENED', orderId: order.id });
             }
