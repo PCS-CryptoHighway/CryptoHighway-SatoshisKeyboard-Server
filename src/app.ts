@@ -32,6 +32,7 @@ import signalRouter from './features/signal/signal.route';
 import storeProductRouter from './features/store-product/store-product.route';
 import purchaseRouter from './features/purchase/purchase.route';
 import notificationRouter from './features/notification/notification.route';
+import rewardRouter from './features/reward/reward.route';
 import subscriptionRouter from './features/subscription/subscription.route';
 
 const app = express();
@@ -86,6 +87,7 @@ app.use('/store-products', storeProductRouter);
 app.use('/purchases', purchaseRouter);
 app.use('/notifications', notificationRouter);
 app.use('/subscriptions', subscriptionRouter);
+app.use('/rewards', rewardRouter);
 app.use(errorMiddleware);
 
 export default app;

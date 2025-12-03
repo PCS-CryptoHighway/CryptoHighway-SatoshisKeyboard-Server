@@ -14,6 +14,7 @@ import { PushWorker } from './push.worker';
 import { processPushBatch } from '../features/notification/push/push.service';
 import { NotificationEventWorker } from './notification-event.worker';
 import { LeaderboardWorker } from './leaderboard.worker';
+import { RewardWorker } from './reward.worker';
 
 (async () => {
   logger.info('[WorkerRunner] bootstrap');
@@ -39,11 +40,13 @@ import { LeaderboardWorker } from './leaderboard.worker';
   });
   const notificationEventWorker = new NotificationEventWorker();
   const leaderboardWorker = new LeaderboardWorker();
+  const rewardWorker = new RewardWorker();
   await positionWorker.start();
   await orderWorker.start();
   await campaignWorker.start();
   await pushWorker.start();
   await notificationEventWorker.start();
   await leaderboardWorker.start();
+  await rewardWorker.start();
   initializeJobs();
 })();

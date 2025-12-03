@@ -1,6 +1,7 @@
 import cron from 'node-cron';
 import logger from '../core/config/logger';
 import { processCaravanStatusUpdates } from './caravan.job';
+import { processDailyRewardReminders } from './reward.job';
 
 export const initializeJobs = () => {
   logger.info('Scheduler service initializing...');
@@ -29,5 +30,23 @@ export const initializeJobs = () => {
     },
   );
 
-  logger.info('Scheduler service initialized. [1] jobs running.');
+  // Daily reward reminder (UTC 07:00 -> 10:00 Istanbul civarı)
+  cron.schedule(
+    '0 7 * * *',
+    async () => {
+      logger.info('cron:reward.reminder.triggered', {
+        time: new Date().toISOString(),
+      });
+      const sentCount = await processDailyRewardReminders();
+      logger.info('cron:reward.reminder.completed', {
+        time: new Date().toISOString(),
+        sentCount,
+      });
+    },
+    {
+      timezone: 'UTC',
+    },
+  );
+
+  logger.info('Scheduler service initialized. [2] jobs running.');
 };
