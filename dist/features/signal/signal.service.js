@@ -67,6 +67,9 @@ const getCurrentSignal = async () => {
     }
 };
 exports.getCurrentSignal = getCurrentSignal;
+const toInteger = (num) => {
+    return Math.floor(num);
+};
 const applySignal = async (userId) => {
     try {
         logger_1.default.info('signal.apply.start', { userId });
@@ -76,27 +79,29 @@ const applySignal = async (userId) => {
         if (!wallet || wallet.usdBalance.lte(0)) {
             throw new error_1.HttpError(400, 'Insufficient funds to apply signal');
         }
-        // DÜZELTME 1: Bakiyenin tamamını değil, %99'unu baz al.
-        // Bu, yuvarlama hataları ve olası fee kesintileri için tampon bölge bırakır.
-        const SAFE_MULTIPLIER = 0.99;
-        const totalBalance = Number(wallet.usdBalance) * SAFE_MULTIPLIER;
+        const SAFE_MULTIPLIER = 0.95;
+        const currentBalance = Number(wallet.usdBalance);
+        const usableBalance = toInteger(currentBalance * SAFE_MULTIPLIER);
         const results = [];
-        const toFixedFloor = (num, fixed) => {
-            const re = new RegExp('^-?\\d+(?:\.\\d{0,' + (fixed || -1) + '})?');
-            return num.toString().match(re)?.[0] ?? '';
-        };
+        const totalPercentage = signal.assets.reduce((acc, curr) => acc + curr.percentage, 0);
+        const normalizationFactor = totalPercentage > 0 ? 100 / Math.max(100, totalPercentage) : 0;
         for (const asset of signal.assets) {
             if (['USDT', 'USD', 'CASH'].includes(asset.symbol.toUpperCase())) {
                 continue;
             }
             if (asset.percentage <= 0)
                 continue;
-            const allocationAmount = totalBalance * (asset.percentage / 100);
+            const effectivePercentage = asset.percentage * normalizationFactor;
+            const rawAllocation = usableBalance * (effectivePercentage / 100);
+            const finalMarginUsd = toInteger(rawAllocation);
             let tradingSymbol = asset.symbol.toUpperCase();
             if (!tradingSymbol.endsWith('USDT')) {
                 tradingSymbol += 'USDT';
             }
             try {
+                if (finalMarginUsd < 1) {
+                    continue;
+                }
                 const order = await (0, order_service_1.createOrder)({
                     userId,
                     symbol: tradingSymbol,
@@ -104,18 +109,20 @@ const applySignal = async (userId) => {
                     type: client_1.OrderType.MARKET,
                     mode: client_1.PositionMode.MARKET,
                     leverage: 1,
-                    // DÜZELTME 2: toFixed yerine floor mantığı ve hesaplanan güvenli bakiye
-                    marginUsd: toFixedFloor(allocationAmount, 2),
+                    marginUsd: finalMarginUsd,
                 });
                 results.push({ symbol: asset.symbol, status: 'OPENED', orderId: order.id });
             }
             catch (err) {
-                logger_1.default.error('signal.apply.asset_failed', { symbol: asset.symbol, error: err });
+                logger_1.default.error('signal.apply.asset_failed', {
+                    symbol: asset.symbol,
+                    error: err,
+                    attemptedAmount: finalMarginUsd,
+                });
                 results.push({ symbol: asset.symbol, status: 'FAILED', error: err });
             }
         }
         logger_1.default.info('signal.apply.success', { userId, results });
-        // Reward sistemi için SIGNAL_APPLIED event'i gönder
         (0, reward_queue_1.sendRewardEvent)({ type: 'SIGNAL_APPLIED', userId }).catch(error => {
             logger_1.default.error('signal.apply.reward.event.error', { error });
         });
