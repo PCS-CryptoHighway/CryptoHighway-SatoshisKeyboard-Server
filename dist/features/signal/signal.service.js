@@ -15,6 +15,7 @@ const client_1 = require("@prisma/client");
 const order_service_1 = require("../leverage/order/order.service");
 const position_service_1 = require("../leverage/position/position.service");
 const wallet_service_1 = require("../wallet/wallet.service");
+const reward_queue_1 = require("../reward/reward.queue");
 const createSignal = async (data) => {
     try {
         const parsed = (0, validate_1.validate)(signal_schema_1.createSignalCommandSchema, data);
@@ -114,6 +115,10 @@ const applySignal = async (userId) => {
             }
         }
         logger_1.default.info('signal.apply.success', { userId, results });
+        // Reward sistemi için SIGNAL_APPLIED event'i gönder
+        (0, reward_queue_1.sendRewardEvent)({ type: 'SIGNAL_APPLIED', userId }).catch(error => {
+            logger_1.default.error('signal.apply.reward.event.error', { error });
+        });
         return { applied: true, results };
     }
     catch (error) {

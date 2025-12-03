@@ -25,6 +25,7 @@ const order_by_1 = require("../../utils/order-by");
 const user_config_1 = require("./user.config");
 const cursor_helper_1 = require("../../utils/cursor-helper");
 const preference_service_1 = require("../notification/preference/preference.service");
+const reward_queue_1 = require("../reward/reward.queue");
 const context_1 = require("../../core/config/context");
 async function createUser(data) {
     try {
@@ -53,6 +54,10 @@ async function createUser(data) {
             ],
         }).catch(error => {
             logger_1.default.error('user.create.notification.preference.error', { error });
+        });
+        // Yeni kullanıcı için reward kampanyasını tetikleyen event
+        (0, reward_queue_1.sendRewardEvent)({ type: 'USER_CREATED', userId: result.data.id }).catch(error => {
+            logger_1.default.error('user.create.reward.event.error', { error });
         });
         return result;
     }

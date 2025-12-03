@@ -7,6 +7,7 @@ exports.initializeJobs = void 0;
 const node_cron_1 = __importDefault(require("node-cron"));
 const logger_1 = __importDefault(require("../core/config/logger"));
 const caravan_job_1 = require("./caravan.job");
+const reward_job_1 = require("./reward.job");
 const initializeJobs = () => {
     logger_1.default.info('Scheduler service initializing...');
     /**
@@ -28,7 +29,20 @@ const initializeJobs = () => {
     }, {
         timezone: 'UTC',
     });
-    logger_1.default.info('Scheduler service initialized. [1] jobs running.');
+    // Daily reward reminder (UTC 07:00 -> 10:00 Istanbul civarı)
+    node_cron_1.default.schedule('0 7 * * *', async () => {
+        logger_1.default.info('cron:reward.reminder.triggered', {
+            time: new Date().toISOString(),
+        });
+        const sentCount = await (0, reward_job_1.processDailyRewardReminders)();
+        logger_1.default.info('cron:reward.reminder.completed', {
+            time: new Date().toISOString(),
+            sentCount,
+        });
+    }, {
+        timezone: 'UTC',
+    });
+    logger_1.default.info('Scheduler service initialized. [2] jobs running.');
 };
 exports.initializeJobs = initializeJobs;
 //# sourceMappingURL=scheduler.js.map
