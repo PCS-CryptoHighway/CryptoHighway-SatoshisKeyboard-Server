@@ -76,10 +76,10 @@ model Wallet {
   id          String  @id @default(uuid())
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  usdBalance  Decimal @default(0) @db.Decimal(20, 0)
-  pcsBalance  Decimal @default(0) @db.Decimal(20, 0)
-  usdReserved Decimal @default(0) @db.Decimal(20, 0)
-  pcsReserved Decimal @default(0) @db.Decimal(20, 0)
+  usdBalance  Decimal @default(0) @db.Decimal(36, 0)
+  pcsBalance  Decimal @default(0) @db.Decimal(36, 0)
+  usdReserved Decimal @default(0) @db.Decimal(36, 0)
+  pcsReserved Decimal @default(0) @db.Decimal(36, 0)
 
   solanaPublicKey    String?               @unique @db.VarChar(64)
   solanaProvider     SolanaWalletProvider?
@@ -306,8 +306,8 @@ model StoreItem {
   userItemId  String
   sellerId    String
   currency    GameCurrency
-  price       Decimal         @db.Decimal(20, 2)
-  soldPrice   Decimal?        @db.Decimal(20, 2)
+  price       Decimal         @db.Decimal(36, 2)
+  soldPrice   Decimal?        @db.Decimal(36, 2)
   quantity    Int             @default(1)
   createdAt   DateTime        @default(now())
   soldAt      DateTime?
@@ -359,7 +359,7 @@ model StoreItemBid {
   id          String             @id @default(uuid())
   storeItemId String
   bidderId    String
-  bid         Decimal            @db.Decimal(20, 2)
+  bid         Decimal            @db.Decimal(36, 2)
   currency    GameCurrency
   note        String?
   createdAt   DateTime           @default(now())
@@ -536,17 +536,17 @@ model Order {
   side            PositionSide
   type            OrderType
   status          OrderStatus  @default(PENDING)
-  price           Decimal?     @db.Decimal(20, 2)
-  marginUsd       Decimal      @db.Decimal(20, 2)
-  sizeUsd         Decimal      @db.Decimal(20, 2)
+  price           Decimal?     @db.Decimal(36, 2)
+  marginUsd       Decimal      @db.Decimal(36, 2)
+  sizeUsd         Decimal      @db.Decimal(36, 2)
   fee             Int          @default(0)
   leverage        Int          @default(1)
   createdAt       DateTime     @default(now())
   triggeredAt     DateTime?
   canceledAt      DateTime?
-  filledPrice     Decimal?     @db.Decimal(20, 2)
-  stopLossPrice   Decimal?     @db.Decimal(20, 2)
-  takeProfitPrice Decimal?     @db.Decimal(20, 2)
+  filledPrice     Decimal?     @db.Decimal(36, 6)
+  stopLossPrice   Decimal?     @db.Decimal(36, 6)
+  takeProfitPrice Decimal?     @db.Decimal(36, 6)
   mode            PositionMode @default(MARKET)
 
   position Position?
@@ -564,15 +564,15 @@ model Position {
   side             PositionSide
   leverage         Int                  @default(1)
   fee              Int                  @default(0)
-  entryPrice       Decimal              @db.Decimal(20, 2)
-  sizeUsd          Decimal              @db.Decimal(20, 2)
-  marginUsd        Decimal              @db.Decimal(20, 2)
-  pnlUsd           Decimal              @default(0) @db.Decimal(20, 2)
+  entryPrice       Decimal              @db.Decimal(36, 6)
+  sizeUsd          Decimal              @db.Decimal(36, 6)
+  marginUsd        Decimal              @db.Decimal(36, 6)
+  pnlUsd           Decimal              @default(0) @db.Decimal(36, 6)
   status           PositionStatus       @default(OPEN)
-  liquidationPrice Decimal?             @db.Decimal(20, 2)
-  stopLossPrice    Decimal?             @db.Decimal(20, 2)
-  takeProfitPrice  Decimal?             @db.Decimal(20, 2)
-  closePrice       Decimal?             @db.Decimal(20, 2)
+  liquidationPrice Decimal?             @db.Decimal(36, 6)
+  stopLossPrice    Decimal?             @db.Decimal(36, 6)
+  takeProfitPrice  Decimal?             @db.Decimal(36, 6)
+  closePrice       Decimal?             @db.Decimal(36, 6)
   closeReason      PositionCloseReason?
   openedAt         DateTime             @default(now())
   closedAt         DateTime?
@@ -1043,8 +1043,8 @@ model MarketLeaderboard {
   periodStart DateTime
 
   positionsCount Int     @default(0)
-  sumPnlPercent  Decimal @default(0) @db.Decimal(20, 4)
-  avgPnlPercent  Decimal @default(0) @db.Decimal(20, 4)
+  sumPnlPercent  Decimal @default(0) @db.Decimal(36, 4)
+  avgPnlPercent  Decimal @default(0) @db.Decimal(36, 4)
 
   lastPositionClosedAt DateTime?
 
@@ -1064,7 +1064,7 @@ model RewardCampaign {
   type         RewardCampaignType @default(NEW_USER_DAILY)
   isActive     Boolean            @default(true)
   durationDays Int                @default(30)
-  totalPotentialRewardUsd Decimal @default(0) @db.Decimal(20, 2)
+  totalPotentialRewardUsd Decimal @default(0) @db.Decimal(36, 2)
 
   startsAt  DateTime?
   endsAt    DateTime?
@@ -1084,7 +1084,7 @@ model RewardDailyTask {
   dayIndex   Int
   taskType   RewardTaskType
   taskParams Json?
-  rewardUsd  Decimal        @default(0) @db.Decimal(20, 2)
+  rewardUsd  Decimal        @default(0) @db.Decimal(36, 2)
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt
 
@@ -1124,7 +1124,7 @@ model UserRewardProgress {
   completedAt        DateTime?
   
   claimedAt          DateTime?
-  claimedAmountUsd   Decimal   @default(0) @db.Decimal(20, 2)
+  claimedAmountUsd   Decimal   @default(0) @db.Decimal(36, 2)
   
   meta      Json?
   createdAt DateTime @default(now())

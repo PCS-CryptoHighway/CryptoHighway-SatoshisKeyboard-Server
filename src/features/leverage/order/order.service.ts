@@ -16,9 +16,9 @@ import { ORDER_CURSOR_DEFAULTS, ORDER_SORT_CFG } from './order.config';
 import { OrderStatus, PositionSide } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 
-const getFee = (leverage: number) => {
-  return Math.floor(leverage / 100);
-};
+// const getFee = (leverage: number) => {
+//   return Math.floor(leverage / 100);
+// };
 
 export const createOrder = async (data: unknown) => {
   try {
@@ -30,14 +30,15 @@ export const createOrder = async (data: unknown) => {
         currency: 'USD',
         amount: cmd.marginUsd,
       });
-      const fee = getFee(cmd.leverage);
-      if (fee > 0) {
-        await reserveFunds(tx, {
-          userId: cmd.userId,
-          currency: 'PCS',
-          amount: fee,
-        });
-      }
+      // const fee = getFee(cmd.leverage);
+      // if (fee > 0) {
+      //   await reserveFunds(tx, {
+      //     userId: cmd.userId,
+      //     currency: 'PCS',
+      //     amount: fee,
+      //   });
+      // }
+      const fee = 0;
       const filledPrice = cmd.type === 'MARKET' ? await getCurrentPrice(cmd.symbol) : null;
       const order = await tx.order.create({
         data: {
@@ -56,6 +57,7 @@ export const createOrder = async (data: unknown) => {
           leverage: cmd.leverage,
           mode: cmd.mode,
           marginUsd: cmd.marginUsd.toString(),
+          // fee,
           fee,
           entryPrice: filledPrice!.toString(),
           userId: cmd.userId,
