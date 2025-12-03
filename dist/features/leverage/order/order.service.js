@@ -19,9 +19,9 @@ const order_by_1 = require("../../../utils/order-by");
 const cursor_helper_1 = require("../../../utils/cursor-helper");
 const order_config_1 = require("./order.config");
 const client_1 = require("@prisma/client");
-const getFee = (leverage) => {
-    return Math.floor(leverage / 100);
-};
+// const getFee = (leverage: number) => {
+//   return Math.floor(leverage / 100);
+// };
 const createOrder = async (data) => {
     try {
         const cmd = (0, validate_1.validate)(order_schema_1.createOrderCommandSchema, data);
@@ -32,14 +32,15 @@ const createOrder = async (data) => {
                 currency: 'USD',
                 amount: cmd.marginUsd,
             });
-            const fee = getFee(cmd.leverage);
-            if (fee > 0) {
-                await (0, wallet_service_1.reserveFunds)(tx, {
-                    userId: cmd.userId,
-                    currency: 'PCS',
-                    amount: fee,
-                });
-            }
+            // const fee = getFee(cmd.leverage);
+            // if (fee > 0) {
+            //   await reserveFunds(tx, {
+            //     userId: cmd.userId,
+            //     currency: 'PCS',
+            //     amount: fee,
+            //   });
+            // }
+            const fee = 0;
             const filledPrice = cmd.type === 'MARKET' ? await (0, binance_service_1.getCurrentPrice)(cmd.symbol) : null;
             const order = await tx.order.create({
                 data: {
@@ -58,6 +59,7 @@ const createOrder = async (data) => {
                     leverage: cmd.leverage,
                     mode: cmd.mode,
                     marginUsd: cmd.marginUsd.toString(),
+                    // fee,
                     fee,
                     entryPrice: filledPrice.toString(),
                     userId: cmd.userId,
