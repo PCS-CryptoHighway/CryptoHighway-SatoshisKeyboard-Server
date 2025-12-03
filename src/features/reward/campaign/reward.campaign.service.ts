@@ -10,14 +10,17 @@ import { ListItemRequest } from '../../../core/types/schema';
 import { buildOrderBy } from '../../../utils/order-by';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { buildWhere } from '../../../utils/filter-parser';
-
+import {
+  REWARD_CAMPAIGN_SORT_CFG,
+  REWARD_CAMPAIGN_CURSOR_DEFAULTS,
+} from './reward.campaign.config';
 const DEFAULT_DURATION_DAYS = 30;
 const DEFAULT_DAILY_REWARD_USD = new Prisma.Decimal('100000');
 
 export const createRewardCampaign = async (data: unknown) => {
   try {
     logger.debug('reward.campaign.create.start', { data });
-    const input = validate<CreateRewardCampaignInput>(createRewardCampaignCommandSchema, data);
+    const input = validate(createRewardCampaignCommandSchema, data);
 
     const durationDays = input.durationDays ?? DEFAULT_DURATION_DAYS;
     const type = input.type ?? RewardCampaignType.NEW_USER_DAILY;
@@ -97,15 +100,6 @@ export const getRewardCampaignById = async (id: string) => {
   }
 };
 
-const REWARD_CAMPAIGN_SORT_CFG = {
-  createdAt: { field: 'createdAt', order: 'desc' as const },
-};
-
-const REWARD_CAMPAIGN_CURSOR_DEFAULTS = {
-  orderBy: [{ createdAt: 'desc' as const }],
-  idField: 'id',
-};
-
 export const getRewardCampaigns = async (req: ListItemRequest) => {
   try {
     const { search, query, cursor, limit, sort } = req.query;
@@ -114,7 +108,11 @@ export const getRewardCampaigns = async (req: ListItemRequest) => {
       query,
       searchFields: ['name'],
     });
-    const orderByRaw = buildOrderBy(sort, REWARD_CAMPAIGN_SORT_CFG, REWARD_CAMPAIGN_CURSOR_DEFAULTS);
+    const orderByRaw = buildOrderBy(
+      sort,
+      REWARD_CAMPAIGN_SORT_CFG,
+      REWARD_CAMPAIGN_CURSOR_DEFAULTS,
+    );
     const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
     const result = await listWithCursorKeyset({
       prismaFindMany: prisma.rewardCampaign.findMany,
@@ -205,5 +203,3 @@ const addDays = (d: Date, days: number) => {
   const ms = d.getTime() + days * 24 * 60 * 60 * 1000;
   return new Date(ms);
 };
-
-

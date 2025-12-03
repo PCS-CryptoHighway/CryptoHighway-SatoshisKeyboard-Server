@@ -1,4 +1,4 @@
-import { Prisma, RewardTaskType, UserRewardStatus } from '@prisma/client';
+import { Prisma, RewardTaskType, UserRewardStatus, NotificationTopic } from '@prisma/client';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { prismaProblems } from '../../utils/problems';
@@ -6,24 +6,33 @@ import { HttpError } from '../../core/types/error';
 import { RewardEventPayload } from './reward.types';
 import { createUserRewardCampaignForUser } from './campaign/reward.campaign.service';
 import { depositFunds } from '../wallet/wallet.service';
+import { REWARD_TASK_STRATEGIES } from './reward.strategy.map';
+import { sendNotificationEvent } from '../notification/notification.queue';
+
+const EVENT_TO_TASK_TYPE: Record<string, RewardTaskType> = {
+  SIGNAL_APPLIED: RewardTaskType.APPLY_SIGNAL_ONCE,
+  ORDER_CREATED: RewardTaskType.CREATE_ORDER_AT_LEAST_N,
+  USER_LOGIN: RewardTaskType.LOGIN_ONCE,
+};
 
 export const handleRewardEvent = async (payload: RewardEventPayload) => {
   try {
     logger.debug('reward.event.handle.start', { payload });
-    switch (payload.type) {
-      case 'USER_CREATED':
-        await handleUserCreated(payload.userId);
-        break;
-      case 'SIGNAL_APPLIED':
-        await handleSignalApplied(payload.userId);
-        break;
-      case 'USER_LOGIN':
-      case 'ORDER_CREATED':
-      default:
-        // Henüz bu event tipleri için görev tanımı yok, sessizce yutuyoruz
-        logger.debug('reward.event.unhandled_type', { type: payload.type });
-        break;
+
+    if (payload.type === 'USER_CREATED') {
+      await handleUserCreated(payload.userId);
+      return;
     }
+
+    const targetTaskType = EVENT_TO_TASK_TYPE[payload.type];
+
+    if (!targetTaskType) {
+      logger.debug('reward.event.unhandled_type_mapping', { type: payload.type });
+      return;
+    }
+
+    await processRewardTask(payload.userId, targetTaskType, payload);
+
     logger.debug('reward.event.handle.success', { payload });
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -33,9 +42,20 @@ export const handleRewardEvent = async (payload: RewardEventPayload) => {
 
 const handleUserCreated = async (userId: string) => {
   await createUserRewardCampaignForUser(userId);
+
+  // Yeni kullanıcı için hoş geldin + daily reward bilgisi bildirimi
+  await sendNotificationEvent({
+    userId,
+    topic: NotificationTopic.SYSTEM,
+    templateKey: 'daily_reward_welcome',
+  });
 };
 
-const handleSignalApplied = async (userId: string) => {
+const processRewardTask = async (
+  userId: string,
+  requiredTaskType: RewardTaskType,
+  payload: any,
+) => {
   const now = new Date();
   const today = startOfUtcDay(now);
 
@@ -47,9 +67,10 @@ const handleSignalApplied = async (userId: string) => {
       endDate: { gte: today },
     },
   });
+
   if (!userCampaign) {
-    logger.debug('reward.signalApplied.skip_no_active_user_campaign', { userId });
-    return;
+    logger.debug('reward.process.skip_no_active_campaign', { userId });
+    throw new Error('User campaign not found yet, retrying...');
   }
 
   const progress = await prisma.userRewardProgress.findFirst({
@@ -59,21 +80,13 @@ const handleSignalApplied = async (userId: string) => {
       date: today,
     },
   });
+
   if (!progress) {
-    logger.warn('reward.signalApplied.no_progress_for_today', {
-      userId,
-      campaignId: userCampaign.campaignId,
-      today: today.toISOString(),
-    });
+    logger.warn('reward.process.no_progress_for_today', { userId, today });
     return;
   }
 
   if (progress.completedAt || progress.claimedAt) {
-    logger.debug('reward.signalApplied.already_completed', {
-      userId,
-      campaignId: userCampaign.campaignId,
-      dayIndex: progress.dayIndex,
-    });
     return;
   }
 
@@ -85,18 +98,31 @@ const handleSignalApplied = async (userId: string) => {
   });
 
   if (!task) {
-    logger.warn('reward.signalApplied.no_task_for_day', {
+    logger.warn('reward.process.no_task_defined', {
       campaignId: userCampaign.campaignId,
       dayIndex: progress.dayIndex,
     });
     return;
   }
 
-  if (task.taskType !== RewardTaskType.APPLY_SIGNAL_ONCE) {
-    logger.debug('reward.signalApplied.task_type_mismatch', {
-      taskType: task.taskType,
-      expected: RewardTaskType.APPLY_SIGNAL_ONCE,
+  if (task.taskType !== requiredTaskType) {
+    logger.debug('reward.process.task_mismatch', {
+      todayTask: task.taskType,
+      eventTriggered: requiredTaskType,
     });
+    return;
+  }
+
+  const handler = REWARD_TASK_STRATEGIES[task.taskType];
+
+  if (!handler) {
+    logger.error(`Strategy handler not found for type: ${task.taskType}`);
+    return;
+  }
+
+  const isSuccess = await handler(userId, payload, task.taskParams);
+
+  if (!isSuccess) {
     return;
   }
 
@@ -105,15 +131,10 @@ const handleSignalApplied = async (userId: string) => {
   await prisma.$transaction(async tx => {
     const fresh = await tx.userRewardProgress.findUnique({
       where: { id: progress.id },
-      select: {
-        id: true,
-        completedAt: true,
-        claimedAt: true,
-      },
+      select: { completedAt: true, claimedAt: true },
     });
-    if (!fresh || fresh.completedAt || fresh.claimedAt) {
-      return;
-    }
+
+    if (!fresh || fresh.completedAt || fresh.claimedAt) return;
 
     const nowTx = new Date();
 
@@ -134,16 +155,25 @@ const handleSignalApplied = async (userId: string) => {
     });
   });
 
-  logger.info('reward.signalApplied.reward_granted', {
+  logger.info('reward.process.success', {
     userId,
-    campaignId: userCampaign.campaignId,
     dayIndex: progress.dayIndex,
-    rewardAmount: rewardAmount.toString(),
+    amount: rewardAmount.toString(),
+    taskType: task.taskType,
+  });
+
+  // Görev başarıyla tamamlandıktan sonra claim bildirimi gönder
+  await sendNotificationEvent({
+    userId,
+    topic: NotificationTopic.SYSTEM,
+    templateKey: 'daily_reward_claim',
+    data: {
+      dayIndex: String(progress.dayIndex),
+      amountUsd: rewardAmount.toString(),
+    },
   });
 };
 
 const startOfUtcDay = (d: Date) => {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
 };
-
-
