@@ -3,6 +3,7 @@ import {
   applySignalHandler,
   createSignalHandler,
   getCurrentSignalHandler,
+  getSignalPositionsHandler,
 } from './signal.controller';
 import { validator } from '../../core/middlewares/validator';
 import { createSignalRequestSchema } from './signal.schema';
@@ -18,5 +19,6 @@ router.post(
 );
 router.get('/current', getCurrentSignalHandler);
 router.post('/apply', applySignalHandler);
+router.get('/positions', getSignalPositionsHandler);
 
 export default router;
