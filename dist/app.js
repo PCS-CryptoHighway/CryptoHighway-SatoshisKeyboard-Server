@@ -39,6 +39,7 @@ const purchase_route_1 = __importDefault(require("./features/purchase/purchase.r
 const notification_route_1 = __importDefault(require("./features/notification/notification.route"));
 const reward_route_1 = __importDefault(require("./features/reward/reward.route"));
 const subscription_route_1 = __importDefault(require("./features/subscription/subscription.route"));
+const click_route_1 = __importDefault(require("./features/click/click.route"));
 const app = (0, express_1.default)();
 (0, eventBus_1.initEventConsumers)();
 app.use(logger_1.default);
@@ -87,6 +88,7 @@ app.use('/purchases', purchase_route_1.default);
 app.use('/notifications', notification_route_1.default);
 app.use('/subscriptions', subscription_route_1.default);
 app.use('/rewards', reward_route_1.default);
+app.use('/click', click_route_1.default);
 app.use(error_1.default);
 exports.default = app;
 //# sourceMappingURL=app.js.map
