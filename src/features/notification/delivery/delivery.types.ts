@@ -1,4 +1,4 @@
-import { NotificationDelivery } from '@prisma/client';
+import { NotificationDelivery, NotificationTopic } from '@prisma/client';
 
 export type NotificationListUser = {
   id: string;
@@ -8,6 +8,7 @@ export type NotificationListUser = {
   imageUrl?: string | null;
   sentAt?: Date | null;
   openedAt?: Date | null;
+  topic?: NotificationTopic | null;
 };
 
 export type NotificationListAdmin = NotificationDelivery;

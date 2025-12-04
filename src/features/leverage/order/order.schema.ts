@@ -1,4 +1,4 @@
-import { OrderType, PositionMode, PositionSide } from '@prisma/client';
+import { OrderSource, OrderType, PositionMode, PositionSide } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import z from 'zod';
 
@@ -74,6 +74,7 @@ export const createOrderCommandSchema = z
     leverage: z.number().int().min(1).max(1000),
 
     userId: z.string().min(1),
+    source: z.nativeEnum(OrderSource),
   })
   .superRefine((cmd, ctx) => {
     if (cmd.type === 'LIMIT' && !cmd.price) {

@@ -61,6 +61,7 @@ export const getNotificationsDeliveryList = async (req: ListItemRequest) => {
     const baseWhere: Prisma.NotificationDeliveryWhereInput = isAdmin
       ? buildWhere({ query, searchFields: ['title', 'body', 'userId'] })
       : {
+          ...buildWhere({ query }),
           userId: userId,
           status: DeliveryStatus.SENT,
         };
@@ -82,6 +83,7 @@ export const getNotificationsDeliveryList = async (req: ListItemRequest) => {
           imageUrl: true,
           sentAt: true,
           openedAt: true,
+          topic: true,
         };
 
     const mapRow = isAdmin
@@ -94,6 +96,7 @@ export const getNotificationsDeliveryList = async (req: ListItemRequest) => {
           imageUrl: row.imageUrl,
           sentAt: row.sentAt,
           openedAt: row.openedAt,
+          topic: row.topic,
         });
     const result = await listWithCursorKeyset<
       Prisma.NotificationDeliveryWhereInput,

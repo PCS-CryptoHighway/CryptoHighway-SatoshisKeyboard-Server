@@ -2,6 +2,7 @@ import { NextFunction, Response } from 'express';
 import { AuthRequest } from '../../../core/types/request';
 import { ErrorCode, HttpError } from '../../../core/types/error';
 import { createOrderRequestSchema, editOrderRequestSchema } from './order.schema';
+import { OrderSource } from '@prisma/client';
 import { createOrder, getOrders, closeOrder, editOrder } from './order.service';
 import { listItemRequestSchema } from '../../../core/types/schema';
 
@@ -25,6 +26,7 @@ export const createOrderHandler = async (req: AuthRequest, res: Response, next: 
       marginUsd,
       leverage,
       userId,
+      source: OrderSource.MARKETPLACE,
     };
     const result = await createOrder(command);
     res.status(201).json({ data: result });

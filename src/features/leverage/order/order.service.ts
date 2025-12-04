@@ -13,7 +13,7 @@ import { buildOrderBy } from '../../../utils/order-by';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { ListItemRequest } from '../../../core/types/schema';
 import { ORDER_CURSOR_DEFAULTS, ORDER_SORT_CFG } from './order.config';
-import { OrderStatus, PositionSide } from '@prisma/client';
+import { OrderSource, OrderStatus, PositionSide } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 
 // const getFee = (leverage: number) => {
@@ -43,6 +43,7 @@ export const createOrder = async (data: unknown) => {
       const order = await tx.order.create({
         data: {
           ...cmd,
+          source: cmd.source ?? OrderSource.MARKETPLACE,
           filledPrice,
           fee,
           triggeredAt: filledPrice ? new Date() : null,

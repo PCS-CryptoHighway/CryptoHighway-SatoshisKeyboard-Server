@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.editOrderHandler = exports.closeOrderHandler = exports.getOrdersHandler = exports.createOrderHandler = void 0;
 const error_1 = require("../../../core/types/error");
 const order_schema_1 = require("./order.schema");
+const client_1 = require("@prisma/client");
 const order_service_1 = require("./order.service");
 const schema_1 = require("../../../core/types/schema");
 const createOrderHandler = async (req, res, next) => {
@@ -23,6 +24,7 @@ const createOrderHandler = async (req, res, next) => {
             marginUsd,
             leverage,
             userId,
+            source: client_1.OrderSource.MARKETPLACE,
         };
         const result = await (0, order_service_1.createOrder)(command);
         res.status(201).json({ data: result });

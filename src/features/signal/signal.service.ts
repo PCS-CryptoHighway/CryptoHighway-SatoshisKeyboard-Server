@@ -5,7 +5,7 @@ import { validate } from '../../utils/validate';
 import logger from '../../core/config/logger';
 import { ensurePermission } from '../../core/services/permission.service';
 import { createSignalCommandSchema } from './signal.schema';
-import { OrderType, PositionMode, PositionSide } from '@prisma/client';
+import { OrderSource, OrderType, PositionMode, PositionSide } from '@prisma/client';
 import { createOrder } from '../leverage/order/order.service';
 import { closeAllPositions } from '../leverage/position/position.service';
 import { getWalletByUserId } from '../wallet/wallet.service';
@@ -119,6 +119,7 @@ export const applySignal = async (userId: string) => {
           mode: PositionMode.MARKET,
           leverage: 1,
           marginUsd: finalMarginUsd.toString(),
+          source: OrderSource.SIGNAL,
         });
         results.push({ symbol: asset.symbol, status: 'OPENED', orderId: order.id });
       } catch (err) {
@@ -141,5 +142,25 @@ export const applySignal = async (userId: string) => {
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'SignalApplication');
+  }
+};
+
+export const getSignalPositions = async (userId: string) => {
+  try {
+    logger.debug('signal.positions.start', { userId });
+    const positions = await prisma.position.findMany({
+      where: {
+        userId,
+        source: OrderSource.SIGNAL,
+      },
+      orderBy: {
+        openedAt: 'desc',
+      },
+    });
+    logger.info('signal.positions.success', { userId, count: positions.length });
+    return positions;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'SignalPositions');
   }
 };

@@ -548,6 +548,7 @@ model Order {
   stopLossPrice   Decimal?     @db.Decimal(36, 6)
   takeProfitPrice Decimal?     @db.Decimal(36, 6)
   mode            PositionMode @default(MARKET)
+  source          OrderSource  @default(MARKETPLACE)
 
   position Position?
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -577,6 +578,7 @@ model Position {
   openedAt         DateTime             @default(now())
   closedAt         DateTime?
   mode             PositionMode         @default(MARKET)
+  source           OrderSource          @default(MARKETPLACE)
 
   user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   order Order? @relation(fields: [orderId], references: [id])
@@ -1410,4 +1412,9 @@ enum ParticipantStatus {
   ACTIVE
   LEFT
   FINISHED
+}
+
+enum OrderSource {
+  MARKETPLACE
+  SIGNAL
 }

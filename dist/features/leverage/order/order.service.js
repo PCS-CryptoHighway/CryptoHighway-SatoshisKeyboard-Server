@@ -45,6 +45,7 @@ const createOrder = async (data) => {
             const order = await tx.order.create({
                 data: {
                     ...cmd,
+                    source: cmd.source ?? client_1.OrderSource.MARKETPLACE,
                     filledPrice,
                     fee,
                     triggeredAt: filledPrice ? new Date() : null,

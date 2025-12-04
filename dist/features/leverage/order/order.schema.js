@@ -68,6 +68,7 @@ exports.createOrderCommandSchema = zod_1.default
         .transform(v => new library_1.Decimal(v)),
     leverage: zod_1.default.number().int().min(1).max(1000),
     userId: zod_1.default.string().min(1),
+    source: zod_1.default.nativeEnum(client_1.OrderSource),
 })
     .superRefine((cmd, ctx) => {
     if (cmd.type === 'LIMIT' && !cmd.price) {

@@ -59,6 +59,7 @@ const getNotificationsDeliveryList = async (req) => {
         const baseWhere = isAdmin
             ? (0, filter_parser_1.buildWhere)({ query, searchFields: ['title', 'body', 'userId'] })
             : {
+                ...(0, filter_parser_1.buildWhere)({ query }),
                 userId: userId,
                 status: client_1.DeliveryStatus.SENT,
             };
@@ -74,6 +75,7 @@ const getNotificationsDeliveryList = async (req) => {
                 imageUrl: true,
                 sentAt: true,
                 openedAt: true,
+                topic: true,
             };
         const mapRow = isAdmin
             ? (row) => row
@@ -85,6 +87,7 @@ const getNotificationsDeliveryList = async (req) => {
                 imageUrl: row.imageUrl,
                 sentAt: row.sentAt,
                 openedAt: row.openedAt,
+                topic: row.topic,
             });
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: db_1.default.notificationDelivery.findMany,
