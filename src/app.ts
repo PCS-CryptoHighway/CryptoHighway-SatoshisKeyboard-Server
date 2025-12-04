@@ -34,6 +34,7 @@ import purchaseRouter from './features/purchase/purchase.route';
 import notificationRouter from './features/notification/notification.route';
 import rewardRouter from './features/reward/reward.route';
 import subscriptionRouter from './features/subscription/subscription.route';
+import clickRouter from './features/click/click.route';
 
 const app = express();
 initEventConsumers();
@@ -88,6 +89,7 @@ app.use('/purchases', purchaseRouter);
 app.use('/notifications', notificationRouter);
 app.use('/subscriptions', subscriptionRouter);
 app.use('/rewards', rewardRouter);
+app.use('/click', clickRouter);
 app.use(errorMiddleware);
 
 export default app;
