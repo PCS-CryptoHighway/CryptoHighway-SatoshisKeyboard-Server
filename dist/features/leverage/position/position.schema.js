@@ -31,6 +31,7 @@ exports.createPositionCommandSchema = zod_1.default
     })
         .transform(val => new library_1.Decimal(val)),
     userId: zod_1.default.string().min(1, 'User ID is required'),
+    source: zod_1.default.nativeEnum(client_1.OrderSource).default(client_1.OrderSource.MARKETPLACE),
     stopLossPrice: zod_1.default
         .preprocess(v => (v === '' ? undefined : v), zod_1.default.string().optional())
         .refine(v => v === undefined || (!Number.isNaN(Number(v)) && Number(v) > 0), {

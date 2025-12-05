@@ -62,6 +62,7 @@ export const createOrder = async (data: unknown) => {
           fee,
           entryPrice: filledPrice!.toString(),
           userId: cmd.userId,
+          source: cmd.source ?? OrderSource.MARKETPLACE,
         };
         const position = await createPosition(posPayload, tx);
         return { order, position };

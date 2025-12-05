@@ -1,4 +1,4 @@
-import { PositionCloseReason, PositionMode, PositionSide } from '@prisma/client';
+import { OrderSource, PositionCloseReason, PositionMode, PositionSide } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import z from 'zod';
 import { idParamSchema } from '../../../core/types/schema';
@@ -27,6 +27,7 @@ export const createPositionCommandSchema = z
       })
       .transform(val => new Decimal(val)),
     userId: z.string().min(1, 'User ID is required'),
+    source: z.nativeEnum(OrderSource).default(OrderSource.MARKETPLACE),
     stopLossPrice: z
       .preprocess(v => (v === '' ? undefined : v), z.string().optional())
       .refine(v => v === undefined || (!Number.isNaN(Number(v)) && Number(v) > 0), {
