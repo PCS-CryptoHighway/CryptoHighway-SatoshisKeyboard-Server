@@ -23,6 +23,7 @@ import {
   PositionMode,
   PositionSide,
   PositionStatus,
+  OrderSource,
 } from '@prisma/client';
 import { calculatePnL } from '../../../utils/pnl';
 import { getCurrentPrice } from '../binance/binance.service';
@@ -350,13 +351,18 @@ const validateTPSL = (
   return true;
 };
 
-export const closeAllPositions = async (userId: string, side?: PositionSide) => {
+export const closeAllPositions = async (
+  userId: string,
+  side?: PositionSide,
+  source?: OrderSource,
+) => {
   try {
     const positions = await prisma.position.findMany({
       where: {
         userId,
         status: PositionStatus.OPEN,
         ...(side && { side }),
+        ...(source && { source }),
       },
     });
 

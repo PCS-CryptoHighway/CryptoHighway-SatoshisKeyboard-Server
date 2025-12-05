@@ -310,13 +310,14 @@ const validateTPSL = (tp, sl, price, side) => {
     }
     return true;
 };
-const closeAllPositions = async (userId, side) => {
+const closeAllPositions = async (userId, side, source) => {
     try {
         const positions = await db_1.default.position.findMany({
             where: {
                 userId,
                 status: client_1.PositionStatus.OPEN,
                 ...(side && { side }),
+                ...(source && { source }),
             },
         });
         if (!positions.length)

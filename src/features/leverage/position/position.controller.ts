@@ -7,6 +7,7 @@ import { ErrorCode, HttpError } from '../../../core/types/error';
 import { getPositions } from './position.service';
 import { PositionCloseReason } from '@prisma/client';
 import { validate } from '../../../utils/validate';
+import { OrderSource } from '@prisma/client';
 
 export const closePositionHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
@@ -72,7 +73,7 @@ export const closeAllPositionsHandler = async (
       throw new HttpError(403, 'Unauthorized request', undefined, ErrorCode.INVALID_CREDENTIAL);
     }
     const query = validate(closeAllPositionsSchema, req.query);
-    await closeAllPositions(userId, query.side);
+    await closeAllPositions(userId, query.side, OrderSource.MARKETPLACE);
     res.status(204).send();
   } catch (error) {
     next(error);
