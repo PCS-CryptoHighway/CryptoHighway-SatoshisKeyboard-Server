@@ -1,7 +1,7 @@
 import { NextFunction, Response } from 'express';
 import { addOrder, closeAllPositions, closePosition } from './position.service';
 import { AuthRequest } from '../../../core/types/request';
-import { addOrderRequestSchema, closeAllPositionsSchema } from './position.schema';
+import { closeAllPositionsSchema } from './position.schema';
 import { listItemRequestSchema } from '../../../core/types/schema';
 import { ErrorCode, HttpError } from '../../../core/types/error';
 import { getPositions } from './position.service';

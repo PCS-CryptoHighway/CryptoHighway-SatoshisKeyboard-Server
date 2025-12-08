@@ -13,6 +13,7 @@ const redis_1 = require("../core/config/redis");
 const position_service_1 = require("../features/leverage/position/position.service");
 const POSITION_CHANGE_CHANNEL = 'positions:change';
 const PNL_UPDATE_CHANNEL = 'pnl:update';
+const EQUITY_UPDATE_CHANNEL = 'equity:update';
 const clients = new Map();
 const dirtyDebounceTimers = new Map();
 const REDIS_ONLINE_SET = 'ws:online_users';
@@ -317,6 +318,26 @@ async function initializeRedisSubscriptionsForWs(wss) {
             }
         });
         logger_1.default.info(`WS: subscribed ${PNL_UPDATE_CHANNEL}`);
+        await redis_1.subscriber.subscribe(EQUITY_UPDATE_CHANNEL, message => {
+            try {
+                const evt = JSON.parse(message);
+                if (!evt?.payload?.userId)
+                    return;
+                const clientInfo = clients.get(evt.payload.userId);
+                if (!clientInfo)
+                    return;
+                const { ws } = clientInfo;
+                if (ws.readyState !== ws_1.WebSocket.OPEN)
+                    return;
+                if (!ws.subscriptions?.has('pnl'))
+                    return; // aynı topic altında gönderiyoruz
+                sendToClient(evt.payload.userId, { type: 'equityUpdate', payload: evt.payload });
+            }
+            catch (e) {
+                logger_1.default.error(`Redis equity:update parse error: ${String(e)}`);
+            }
+        });
+        logger_1.default.info(`WS: subscribed ${EQUITY_UPDATE_CHANNEL}`);
     }
     catch (err) {
         logger_1.default.error(`WS: Redis subscribe fail: ${String(err)}`);

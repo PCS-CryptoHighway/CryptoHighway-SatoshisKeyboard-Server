@@ -8,6 +8,7 @@ import { closePosition } from '../features/leverage/position/position.service';
 
 const POSITION_CHANGE_CHANNEL = 'positions:change';
 const PNL_UPDATE_CHANNEL = 'pnl:update';
+const EQUITY_UPDATE_CHANNEL = 'equity:update';
 
 interface ClientInfo {
   ws: AuthedSocket;
@@ -337,6 +338,31 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
       }
     });
     logger.info(`WS: subscribed ${PNL_UPDATE_CHANNEL}`);
+
+    await subscriber.subscribe(EQUITY_UPDATE_CHANNEL, message => {
+      try {
+        const evt = JSON.parse(message) as PubSubEvent<{
+          userId: string;
+          balanceUsd: string;
+          reservedUsd: string;
+          unrealizedPnlUsd: string;
+          projectedUsd: string;
+        }>;
+        if (!evt?.payload?.userId) return;
+
+        const clientInfo = clients.get(evt.payload.userId);
+        if (!clientInfo) return;
+
+        const { ws } = clientInfo;
+        if (ws.readyState !== WebSocket.OPEN) return;
+        if (!ws.subscriptions?.has('pnl')) return; // aynı topic altında gönderiyoruz
+
+        sendToClient(evt.payload.userId, { type: 'equityUpdate', payload: evt.payload });
+      } catch (e) {
+        logger.error(`Redis equity:update parse error: ${String(e)}`);
+      }
+    });
+    logger.info(`WS: subscribed ${EQUITY_UPDATE_CHANNEL}`);
   } catch (err) {
     logger.error(`WS: Redis subscribe fail: ${String(err)}`);
   }

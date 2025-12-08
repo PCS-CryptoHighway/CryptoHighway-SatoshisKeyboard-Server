@@ -20,9 +20,12 @@ class PositionWorker {
     activeStreams = new Set();
     streamsByName = new Map();
     lastPnlByPosition = new Map();
+    lastProjectedByUser = new Map();
+    lastPriceBySymbol = new Map();
     closingSet = new Set();
     PNL_UPDATE_CHANNEL = 'pnl:update';
     POS_CHANGE_CHANNEL = 'positions:change';
+    EQUITY_UPDATE_CHANNEL = 'equity:update';
     spotFactory;
     constructor({ prisma, logger, publisher, subscriber, spotFactory }) {
         this.prisma = prisma;
@@ -209,9 +212,11 @@ class PositionWorker {
             const bid = new library_1.Decimal(data.b);
             const ask = new library_1.Decimal(data.a);
             const mid = bid.plus(ask).div(2);
+            this.lastPriceBySymbol.set(symbol, mid);
             const positions = this.openPositions.get(symbol);
             if (!positions?.length)
                 return;
+            const affectedUsers = new Set();
             for (const pos of positions) {
                 const pnl = this.calculatePnL(pos, mid);
                 if (this.pnlChanged(pos.id, pnl)) {
@@ -220,6 +225,7 @@ class PositionWorker {
                         userId: pos.userId,
                         pnl: pnl.toFixed(2),
                     };
+                    affectedUsers.add(pos.userId);
                     const evt = {
                         version: 'v1',
                         type: 'PNL_UPDATE',
@@ -246,6 +252,12 @@ class PositionWorker {
                     void this.safeClose(pos, tp, 'TAKE_PROFIT');
                     continue;
                 }
+            }
+            // aggregate projected balance for affected users
+            if (affectedUsers.size) {
+                affectedUsers.forEach(uid => {
+                    this.publishProjected(uid).catch(err => this.logger.error('equity.update.publish_failed', { userId: uid, err: String(err) }));
+                });
             }
         }
         catch (e) {
@@ -320,6 +332,50 @@ class PositionWorker {
     }
     normalize(p) {
         return { ...p, symbol: String(p.symbol).toUpperCase() };
+    }
+    async publishProjected(userId) {
+        // collect all open positions for this user
+        const userPositions = [];
+        for (const list of this.openPositions.values()) {
+            for (const p of list) {
+                if (p.userId === userId)
+                    userPositions.push(p);
+            }
+        }
+        // fetch wallet
+        const wallet = await this.prisma.wallet.findUnique({ where: { userId } });
+        if (!wallet)
+            return;
+        let unrealized = new library_1.Decimal(0);
+        for (const pos of userPositions) {
+            const price = this.lastPriceBySymbol.get(pos.symbol.toUpperCase());
+            if (!price)
+                continue;
+            const pnl = this.calculatePnL(pos, price);
+            unrealized = unrealized.plus(pnl);
+        }
+        const balanceUsd = new library_1.Decimal(wallet.usdBalance);
+        const reservedUsd = new library_1.Decimal(wallet.usdReserved);
+        const projected = balanceUsd.plus(reservedUsd).plus(unrealized);
+        const next = projected.toFixed(2);
+        const prev = this.lastProjectedByUser.get(userId);
+        if (prev === next)
+            return;
+        this.lastProjectedByUser.set(userId, next);
+        const payload = {
+            userId,
+            balanceUsd: balanceUsd.toFixed(2),
+            reservedUsd: reservedUsd.toFixed(2),
+            unrealizedPnlUsd: unrealized.toFixed(2),
+            projectedUsd: next,
+        };
+        const evt = {
+            version: 'v1',
+            type: 'EQUITY_UPDATE',
+            payload,
+            meta: { ts: new Date().toISOString(), source: 'position-worker' },
+        };
+        await this.pub.publish(this.EQUITY_UPDATE_CHANNEL, JSON.stringify(evt));
     }
 }
 exports.PositionWorker = PositionWorker;

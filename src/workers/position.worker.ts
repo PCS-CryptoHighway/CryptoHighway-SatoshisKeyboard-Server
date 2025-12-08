@@ -29,10 +29,13 @@ export class PositionWorker {
   private activeStreams = new Set<string>();
   private streamsByName = new Map<string, any>();
   private lastPnlByPosition = new Map<string, string>();
+  private lastProjectedByUser = new Map<string, string>();
+  private lastPriceBySymbol = new Map<string, Decimal>();
   private closingSet = new Set<string>();
 
   private readonly PNL_UPDATE_CHANNEL = 'pnl:update';
   private readonly POS_CHANGE_CHANNEL = 'positions:change';
+  private readonly EQUITY_UPDATE_CHANNEL = 'equity:update';
 
   private spotFactory?: () => any;
 
@@ -224,9 +227,12 @@ export class PositionWorker {
       const bid = new Decimal(data.b);
       const ask = new Decimal(data.a);
       const mid = bid.plus(ask).div(2);
+      this.lastPriceBySymbol.set(symbol, mid);
 
       const positions = this.openPositions.get(symbol);
       if (!positions?.length) return;
+
+      const affectedUsers = new Set<string>();
 
       for (const pos of positions) {
         const pnl = this.calculatePnL(pos, mid);
@@ -237,6 +243,7 @@ export class PositionWorker {
             userId: pos.userId,
             pnl: pnl.toFixed(2),
           };
+          affectedUsers.add(pos.userId);
 
           const evt: PubSubEvent<typeof payload> = {
             version: 'v1',
@@ -270,6 +277,15 @@ export class PositionWorker {
           void this.safeClose(pos, tp, 'TAKE_PROFIT');
           continue;
         }
+      }
+
+      // aggregate projected balance for affected users
+      if (affectedUsers.size) {
+        affectedUsers.forEach(uid => {
+          this.publishProjected(uid).catch(err =>
+            this.logger.error('equity.update.publish_failed', { userId: uid, err: String(err) }),
+          );
+        });
       }
     } catch (e) {
       this.logger.error('[PositionWorker] handlePriceMessage error', e);
@@ -341,5 +357,53 @@ export class PositionWorker {
 
   private normalize(p: any) {
     return { ...p, symbol: String(p.symbol).toUpperCase() } as Position;
+  }
+
+  private async publishProjected(userId: string) {
+    // collect all open positions for this user
+    const userPositions: Position[] = [];
+    for (const list of this.openPositions.values()) {
+      for (const p of list) {
+        if (p.userId === userId) userPositions.push(p);
+      }
+    }
+
+    // fetch wallet
+    const wallet = await this.prisma.wallet.findUnique({ where: { userId } });
+    if (!wallet) return;
+
+    let unrealized = new Decimal(0);
+    for (const pos of userPositions) {
+      const price = this.lastPriceBySymbol.get(pos.symbol.toUpperCase());
+      if (!price) continue;
+      const pnl = this.calculatePnL(pos, price);
+      unrealized = unrealized.plus(pnl);
+    }
+
+    const balanceUsd = new Decimal(wallet.usdBalance);
+    const reservedUsd = new Decimal(wallet.usdReserved);
+    const projected = balanceUsd.plus(reservedUsd).plus(unrealized);
+
+    const next = projected.toFixed(2);
+    const prev = this.lastProjectedByUser.get(userId);
+    if (prev === next) return;
+    this.lastProjectedByUser.set(userId, next);
+
+    const payload = {
+      userId,
+      balanceUsd: balanceUsd.toFixed(2),
+      reservedUsd: reservedUsd.toFixed(2),
+      unrealizedPnlUsd: unrealized.toFixed(2),
+      projectedUsd: next,
+    };
+
+    const evt: PubSubEvent<typeof payload> = {
+      version: 'v1',
+      type: 'EQUITY_UPDATE',
+      payload,
+      meta: { ts: new Date().toISOString(), source: 'position-worker' },
+    };
+
+    await this.pub.publish(this.EQUITY_UPDATE_CHANNEL, JSON.stringify(evt));
   }
 }
