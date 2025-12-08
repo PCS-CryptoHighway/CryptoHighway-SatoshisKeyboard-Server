@@ -8,6 +8,7 @@ import { getPositions } from './position.service';
 import { PositionCloseReason } from '@prisma/client';
 import { validate } from '../../../utils/validate';
 import { OrderSource } from '@prisma/client';
+import { harvestOpenProfits } from './position.service';
 
 export const closePositionHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
@@ -74,6 +75,23 @@ export const closeAllPositionsHandler = async (
     }
     const query = validate(closeAllPositionsSchema, req.query);
     await closeAllPositions(userId, query.side, OrderSource.MARKETPLACE);
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const harvestProfitsHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = req.user?.uid;
+    if (!userId) {
+      throw new HttpError(403, 'Unauthorized request', undefined, ErrorCode.INVALID_CREDENTIAL);
+    }
+    await harvestOpenProfits(userId);
     res.status(204).send();
   } catch (error) {
     next(error);

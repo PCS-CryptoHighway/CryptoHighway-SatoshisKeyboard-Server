@@ -6,6 +6,7 @@ import {
   closeAllPositionsHandler,
   closePositionHandler,
   getPositionsHandler,
+  harvestProfitsHandler,
 } from './position.controller';
 import { listItemRequestSchema } from '../../../core/types/schema';
 
@@ -17,5 +18,5 @@ router.put('/:id', validator(addOrderRequestSchema), addOrderHandler);
 router.post('/:id/close', closePositionHandler);
 router.get('/', validator(listItemRequestSchema), getPositionsHandler);
 router.delete('/close-all', closeAllPositionsHandler);
-
+router.post('/harvest-profits', harvestProfitsHandler);
 export default router;

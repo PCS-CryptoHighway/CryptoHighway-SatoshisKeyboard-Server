@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.closeAllPositionsHandler = exports.getPositionsHandler = exports.addOrderHandler = exports.closePositionHandler = void 0;
+exports.harvestProfitsHandler = exports.closeAllPositionsHandler = exports.getPositionsHandler = exports.addOrderHandler = exports.closePositionHandler = void 0;
 const position_service_1 = require("./position.service");
 const position_schema_1 = require("./position.schema");
 const schema_1 = require("../../../core/types/schema");
@@ -9,6 +9,7 @@ const position_service_2 = require("./position.service");
 const client_1 = require("@prisma/client");
 const validate_1 = require("../../../utils/validate");
 const client_2 = require("@prisma/client");
+const position_service_3 = require("./position.service");
 const closePositionHandler = async (req, res, next) => {
     try {
         const userId = req.user?.uid;
@@ -80,4 +81,18 @@ const closeAllPositionsHandler = async (req, res, next) => {
     }
 };
 exports.closeAllPositionsHandler = closeAllPositionsHandler;
+const harvestProfitsHandler = async (req, res, next) => {
+    try {
+        const userId = req.user?.uid;
+        if (!userId) {
+            throw new error_1.HttpError(403, 'Unauthorized request', undefined, error_1.ErrorCode.INVALID_CREDENTIAL);
+        }
+        await (0, position_service_3.harvestOpenProfits)(userId);
+        res.status(204).send();
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.harvestProfitsHandler = harvestProfitsHandler;
 //# sourceMappingURL=position.controller.js.map
