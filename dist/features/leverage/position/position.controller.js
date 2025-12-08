@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.harvestProfitsHandler = exports.closeAllPositionsHandler = exports.getPositionsHandler = exports.addOrderHandler = exports.closePositionHandler = void 0;
+exports.harvestPreviewHandler = exports.harvestProfitsHandler = exports.closeAllPositionsHandler = exports.getPositionsHandler = exports.addOrderHandler = exports.closePositionHandler = void 0;
 const position_service_1 = require("./position.service");
 const position_schema_1 = require("./position.schema");
 const schema_1 = require("../../../core/types/schema");
@@ -95,4 +95,18 @@ const harvestProfitsHandler = async (req, res, next) => {
     }
 };
 exports.harvestProfitsHandler = harvestProfitsHandler;
+const harvestPreviewHandler = async (req, res, next) => {
+    try {
+        const uid = req.user?.uid;
+        if (!uid) {
+            throw new error_1.HttpError(403, 'Unauthorized request', undefined, error_1.ErrorCode.INVALID_CREDENTIAL);
+        }
+        const result = await (0, position_service_3.previewHarvestOpenProfits)(uid);
+        res.status(200).json({ data: result });
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.harvestPreviewHandler = harvestPreviewHandler;
 //# sourceMappingURL=position.controller.js.map

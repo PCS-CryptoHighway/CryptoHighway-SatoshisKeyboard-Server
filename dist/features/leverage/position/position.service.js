@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.closeAllPositions = exports.getPositions = exports.addOrder = exports.closePosition = exports.harvestOpenProfits = exports.createPositionWithEvent = exports.createPosition = void 0;
+exports.closeAllPositions = exports.getPositions = exports.addOrder = exports.closePosition = exports.previewHarvestOpenProfits = exports.harvestOpenProfits = exports.createPositionWithEvent = exports.createPosition = void 0;
 const leaderboard_queue_1 = require("./../../leaderboard/leaderboard.queue");
 const error_1 = require("../../../core/types/error");
 const problems_1 = require("../../../utils/problems");
@@ -170,6 +170,66 @@ const harvestOpenProfits = async (userId) => {
     }
 };
 exports.harvestOpenProfits = harvestOpenProfits;
+/**
+ * Preview harvest: returns per-currency fee totals and profit sum without mutating state.
+ */
+const previewHarvestOpenProfits = async (userId) => {
+    try {
+        logger_1.default.debug('harvestOpenProfits.preview.start', { userId });
+        const candidates = await db_1.default.position.findMany({
+            where: {
+                userId,
+                status: client_1.PositionStatus.OPEN,
+                actioned: false,
+            },
+        });
+        if (!candidates.length) {
+            return {
+                harvested: 0,
+                totalProfitUsd: new library_1.Decimal(0),
+                fee: { GOLD: 0, PCS: 0 },
+            };
+        }
+        const symbols = Array.from(new Set(candidates.map(p => p.symbol)));
+        const priceMap = new Map();
+        await Promise.all(symbols.map(async (symbol) => {
+            try {
+                const price = await (0, binance_service_1.getCurrentPrice)(symbol);
+                priceMap.set(symbol, price);
+            }
+            catch (error) {
+                logger_1.default.error('harvestOpenProfits.preview.price_fetch_failed', { symbol, error });
+            }
+        }));
+        let totalProfitUsd = new library_1.Decimal(0);
+        const fee = { GOLD: 0, PCS: 0 };
+        let count = 0;
+        for (const p of candidates) {
+            const price = priceMap.get(p.symbol);
+            if (!price)
+                continue;
+            const pnl = (0, pnl_1.calculatePnL)(p, price);
+            if (pnl.lte(0))
+                continue;
+            totalProfitUsd = totalProfitUsd.plus(pnl);
+            const f = calculateFee(p.leverage);
+            const cur = feeCurrencyForMode(p.mode);
+            fee[cur] += f;
+            count += 1;
+        }
+        return {
+            harvested: count,
+            totalProfitUsd,
+            fee,
+        };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'HarvestProfitsPreview');
+    }
+};
+exports.previewHarvestOpenProfits = previewHarvestOpenProfits;
 const closePosition = async (data) => {
     try {
         const parsed = (0, validate_1.validate)(position_schema_1.closePositionCommandSchema, data);

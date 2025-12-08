@@ -12,5 +12,6 @@ router.post('/:id/close', position_controller_1.closePositionHandler);
 router.get('/', (0, validator_1.validator)(schema_1.listItemRequestSchema), position_controller_1.getPositionsHandler);
 router.delete('/close-all', position_controller_1.closeAllPositionsHandler);
 router.post('/harvest-profits', position_controller_1.harvestProfitsHandler);
+router.get('/harvest-profits/preview', position_controller_1.harvestPreviewHandler);
 exports.default = router;
 //# sourceMappingURL=position.route.js.map

@@ -196,6 +196,70 @@ export const harvestOpenProfits = async (userId: string) => {
   }
 };
 
+/**
+ * Preview harvest: returns per-currency fee totals and profit sum without mutating state.
+ */
+export const previewHarvestOpenProfits = async (userId: string) => {
+  try {
+    logger.debug('harvestOpenProfits.preview.start', { userId });
+
+    const candidates = await prisma.position.findMany({
+      where: {
+        userId,
+        status: PositionStatus.OPEN,
+        actioned: false,
+      },
+    });
+
+    if (!candidates.length) {
+      return {
+        harvested: 0,
+        totalProfitUsd: new Decimal(0),
+        fee: { GOLD: 0, PCS: 0 },
+      };
+    }
+
+    const symbols = Array.from(new Set(candidates.map(p => p.symbol)));
+    const priceMap = new Map<string, Decimal>();
+
+    await Promise.all(
+      symbols.map(async symbol => {
+        try {
+          const price = await getCurrentPrice(symbol);
+          priceMap.set(symbol, price);
+        } catch (error) {
+          logger.error('harvestOpenProfits.preview.price_fetch_failed', { symbol, error });
+        }
+      }),
+    );
+
+    let totalProfitUsd = new Decimal(0);
+    const fee: Record<'GOLD' | 'PCS', number> = { GOLD: 0, PCS: 0 };
+    let count = 0;
+
+    for (const p of candidates) {
+      const price = priceMap.get(p.symbol);
+      if (!price) continue;
+      const pnl = calculatePnL(p, price);
+      if (pnl.lte(0)) continue;
+      totalProfitUsd = totalProfitUsd.plus(pnl);
+      const f = calculateFee(p.leverage);
+      const cur = feeCurrencyForMode(p.mode) as 'GOLD' | 'PCS';
+      fee[cur] += f;
+      count += 1;
+    }
+
+    return {
+      harvested: count,
+      totalProfitUsd,
+      fee,
+    };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'HarvestProfitsPreview');
+  }
+};
+
 export const closePosition = async (data: unknown) => {
   try {
     const parsed = validate(closePositionCommandSchema, data);
