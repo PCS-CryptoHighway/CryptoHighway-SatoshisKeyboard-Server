@@ -347,16 +347,18 @@ class PositionWorker {
         if (!wallet)
             return;
         let unrealized = new library_1.Decimal(0);
+        let totalMargin = new library_1.Decimal(0);
         for (const pos of userPositions) {
             const price = this.lastPriceBySymbol.get(pos.symbol.toUpperCase());
             if (!price)
                 continue;
             const pnl = this.calculatePnL(pos, price);
             unrealized = unrealized.plus(pnl);
+            totalMargin = totalMargin.plus(new library_1.Decimal(pos.marginUsd));
         }
         const balanceUsd = new library_1.Decimal(wallet.usdBalance);
         const reservedUsd = new library_1.Decimal(wallet.usdReserved);
-        const projected = balanceUsd.plus(reservedUsd).plus(unrealized);
+        const projected = balanceUsd.plus(totalMargin).plus(unrealized);
         const next = projected.toFixed(2);
         const prev = this.lastProjectedByUser.get(userId);
         if (prev === next)
@@ -366,6 +368,7 @@ class PositionWorker {
             userId,
             balanceUsd: balanceUsd.toFixed(2),
             reservedUsd: reservedUsd.toFixed(2),
+            marginUsd: totalMargin.toFixed(2),
             unrealizedPnlUsd: unrealized.toFixed(2),
             projectedUsd: next,
         };
