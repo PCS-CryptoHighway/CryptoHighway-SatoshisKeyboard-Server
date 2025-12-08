@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getSignalPositions = exports.applySignal = exports.getCurrentSignal = exports.createSignal = void 0;
+exports.applySignal = exports.getCurrentSignal = exports.createSignal = void 0;
 const db_1 = __importDefault(require("../../core/config/db"));
 const error_1 = require("../../core/types/error");
 const problems_1 = require("../../utils/problems");
@@ -136,26 +136,4 @@ const applySignal = async (userId) => {
     }
 };
 exports.applySignal = applySignal;
-const getSignalPositions = async (userId) => {
-    try {
-        logger_1.default.debug('signal.positions.start', { userId });
-        const positions = await db_1.default.position.findMany({
-            where: {
-                userId,
-                source: client_1.OrderSource.SIGNAL,
-            },
-            orderBy: {
-                openedAt: 'desc',
-            },
-        });
-        logger_1.default.info('signal.positions.success', { userId, count: positions.length });
-        return positions;
-    }
-    catch (error) {
-        if (error instanceof error_1.HttpError)
-            throw error;
-        throw (0, problems_1.prismaProblems)(error, 'SignalPositions');
-    }
-};
-exports.getSignalPositions = getSignalPositions;
 //# sourceMappingURL=signal.service.js.map

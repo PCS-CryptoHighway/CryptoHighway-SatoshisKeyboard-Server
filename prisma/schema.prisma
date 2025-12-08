@@ -77,8 +77,10 @@ model Wallet {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   usdBalance  Decimal @default(0) @db.Decimal(36, 0)
+  goldBalance  Decimal @default(0) @db.Decimal(36, 0)
   pcsBalance  Decimal @default(0) @db.Decimal(36, 0)
   usdReserved Decimal @default(0) @db.Decimal(36, 0)
+  goldReserved Decimal @default(0) @db.Decimal(36, 0)
   pcsReserved Decimal @default(0) @db.Decimal(36, 0)
 
   solanaPublicKey    String?               @unique @db.VarChar(64)
@@ -579,6 +581,7 @@ model Position {
   closedAt         DateTime?
   mode             PositionMode         @default(MARKET)
   source           OrderSource          @default(MARKETPLACE)
+  actioned         Boolean              @default(false)
 
   user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   order Order? @relation(fields: [orderId], references: [id])
@@ -586,6 +589,7 @@ model Position {
   @@unique([orderId])
   @@index([userId, status])
   @@index([symbol, status])
+  @@index([userId, status, actioned])
 }
 
 model FavoriteCoin {
@@ -1200,11 +1204,13 @@ enum SubscriptionStatus {
 enum P2PBaseAsset {
   PCS
   USD
+  GOLD
 }
 
 enum P2PQuoteAsset {
   USD
   PCS
+  GOLD
   USDT
 }
 
@@ -1319,6 +1325,7 @@ enum PurchaseStatus {
 enum Currency {
   USD
   PCS
+  GOLD
   USDT
   PIX
 }
@@ -1326,6 +1333,7 @@ enum Currency {
 enum GameCurrency {
   USD
   PCS
+  GOLD
 }
 
 enum SolanaLinkStatus {

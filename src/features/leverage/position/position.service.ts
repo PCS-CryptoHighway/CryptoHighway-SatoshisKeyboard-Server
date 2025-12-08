@@ -28,6 +28,10 @@ import {
 import { calculatePnL } from '../../../utils/pnl';
 import { getCurrentPrice } from '../binance/binance.service';
 
+const feeCurrencyForMode = (mode: PositionMode) =>
+  mode === PositionMode.CRYPTO_MARKET ? 'PCS' : 'GOLD';
+const calculateFee = (leverage: number) => Math.floor(leverage / 100);
+
 const calculateLiquidationPrice = (
   entryPrice: Decimal | string | number,
   leverage: number,
@@ -51,7 +55,7 @@ export const createPosition = async (data: unknown, tx: TxOnly) => {
     if (parsed.fee > 0) {
       await withDrawFunds(tx, {
         userId: parsed.userId,
-        currency: 'PCS',
+        currency: feeCurrencyForMode(parsed.mode),
         amount: parsed.fee,
         source: 'RESERVED',
       });
@@ -105,6 +109,90 @@ export const createPositionWithEvent = async (data: unknown) => {
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Position');
+  }
+};
+
+export const harvestOpenProfits = async (userId: string) => {
+  try {
+    logger.debug('harvestOpenProfits.start', { userId });
+
+    const candidates = await prisma.position.findMany({
+      where: {
+        userId,
+        status: PositionStatus.OPEN,
+        actioned: false,
+      },
+    });
+
+    if (!candidates.length) return { harvested: 0, totalUsd: new Decimal(0) };
+
+    const symbols = Array.from(new Set(candidates.map(p => p.symbol)));
+    const priceMap = new Map<string, Decimal>();
+
+    await Promise.all(
+      symbols.map(async symbol => {
+        try {
+          const price = await getCurrentPrice(symbol);
+          priceMap.set(symbol, price);
+        } catch (error) {
+          logger.error('harvestOpenProfits.price_fetch_failed', { symbol, error });
+        }
+      }),
+    );
+
+    const profitable = candidates
+      .map(p => {
+        const price = priceMap.get(p.symbol);
+        if (!price) return null;
+        const pnl = calculatePnL(p, price);
+        if (pnl.lte(0)) return null;
+        const fee = calculateFee(p.leverage);
+        const feeCurrency = feeCurrencyForMode(p.mode);
+        return { position: p, pnl, fee, feeCurrency };
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null);
+
+    if (!profitable.length) return { harvested: 0, totalUsd: new Decimal(0) };
+
+    const totalUsd = profitable.reduce((acc, curr) => acc.plus(curr.pnl), new Decimal(0));
+
+    await prisma.$transaction(async tx => {
+      for (const item of profitable) {
+        const { position: p, pnl, fee, feeCurrency } = item;
+
+        if (fee > 0) {
+          await withDrawFunds(tx, {
+            userId,
+            currency: feeCurrency,
+            amount: fee,
+            source: 'BALANCE',
+          });
+        }
+
+        await depositFunds(tx, {
+          userId,
+          currency: 'USD',
+          amount: pnl,
+          source: 'BALANCE',
+        });
+
+        await tx.position.update({
+          where: { id: p.id },
+          data: { actioned: true },
+        });
+      }
+    });
+
+    logger.info('harvestOpenProfits.success', {
+      userId,
+      harvested: profitable.length,
+      totalUsd: totalUsd.toString(),
+    });
+
+    return { harvested: profitable.length, totalUsd };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'HarvestProfits');
   }
 };
 
@@ -183,7 +271,6 @@ export const closePosition = async (data: unknown) => {
           logger.error('CRITICAL: Failed to publish position closed event', { error });
         });
       if (position.mode === PositionMode.MARKET && position.marginUsd.gt(0)) {
-        // pnlPercent = (pnlUsd / marginUsd) * 100
         const pnlPercent = position.pnlUsd.div(position.marginUsd).mul(100);
 
         await leaderboardQueue.add('entry', {
@@ -191,7 +278,7 @@ export const closePosition = async (data: unknown) => {
           userId: position.userId,
           positionId: position.id,
           closedAt: position.closedAt!.toISOString(),
-          pnlPercent: Number(pnlPercent.toString()), // handler Decimal'e çeviriyor
+          pnlPercent: Number(pnlPercent.toString()),
         });
       }
     }
@@ -311,7 +398,7 @@ async function getPositionsWithPnl(positions: Position[]): Promise<Position[]> {
         const price = await getCurrentPrice(symbol);
         priceMap.set(symbol, price);
       } catch {
-        priceMap.set(symbol, null as any);
+        priceMap.set(symbol, new Decimal(0));
       }
     }),
   );
@@ -322,7 +409,7 @@ async function getPositionsWithPnl(positions: Position[]): Promise<Position[]> {
     const currentPrice = priceMap.get(p.symbol);
     if (!currentPrice) return p;
 
-    const pnl = calculatePnL(p, currentPrice).toDP(2); // Decimal, 2 hane
+    const pnl = calculatePnL(p, currentPrice).toDP(2);
     return { ...p, pnlUsd: pnl } as Position;
   });
 }

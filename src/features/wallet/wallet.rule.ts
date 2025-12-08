@@ -3,7 +3,7 @@ import { ErrorCode, HttpError } from '../../core/types/error';
 import { BusinessRule, rulesService } from '../../core/services/rules.service';
 
 export type WalletOperationCtx = {
-  currency: 'USD' | 'PCS';
+  currency: 'USD' | 'PCS' | 'GOLD';
   amount: Prisma.Decimal; // zaten zod schema ile Decimal’e dönmüş olacak
   currentBalance?: Prisma.Decimal; // withdraw için mevcut bakiye
 };

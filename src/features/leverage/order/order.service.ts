@@ -13,32 +13,36 @@ import { buildOrderBy } from '../../../utils/order-by';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { ListItemRequest } from '../../../core/types/schema';
 import { ORDER_CURSOR_DEFAULTS, ORDER_SORT_CFG } from './order.config';
-import { OrderSource, OrderStatus, PositionSide } from '@prisma/client';
+import { OrderSource, OrderStatus, PositionMode, PositionSide } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 
 // const getFee = (leverage: number) => {
 //   return Math.floor(leverage / 100);
 // };
 
+const calculateFee = (leverage: number) => Math.floor(leverage / 100);
+const feeCurrencyForMode = (mode: PositionMode) =>
+  mode === PositionMode.CRYPTO_MARKET ? 'PCS' : 'GOLD';
+
 export const createOrder = async (data: unknown) => {
   try {
     const cmd = validate(createOrderCommandSchema, data);
     logger.debug('createOrder.start', { data });
     const { order, position } = await prisma.$transaction(async tx => {
+      const fee = calculateFee(cmd.leverage);
+      const feeCurrency = feeCurrencyForMode(cmd.mode);
       await reserveFunds(tx, {
         userId: cmd.userId,
         currency: 'USD',
         amount: cmd.marginUsd,
       });
-      // const fee = getFee(cmd.leverage);
-      // if (fee > 0) {
-      //   await reserveFunds(tx, {
-      //     userId: cmd.userId,
-      //     currency: 'PCS',
-      //     amount: fee,
-      //   });
-      // }
-      const fee = 0;
+      if (fee > 0) {
+        await reserveFunds(tx, {
+          userId: cmd.userId,
+          currency: feeCurrency as any,
+          amount: fee,
+        });
+      }
       const filledPrice = cmd.type === 'MARKET' ? await getCurrentPrice(cmd.symbol) : null;
       const order = await tx.order.create({
         data: {
@@ -164,9 +168,10 @@ export const closeOrder = async (orderId: string, userId: string) => {
       }
       const order = updatedOrder[0];
       if (updatedOrder[0].fee > 0) {
+        const feeCurrency = feeCurrencyForMode(order.mode);
         await releaseFunds(tx, {
           userId,
-          currency: 'PCS',
+          currency: feeCurrency as any,
           amount: order.fee,
         });
       }

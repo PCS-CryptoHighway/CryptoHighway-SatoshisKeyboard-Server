@@ -22,25 +22,27 @@ const client_1 = require("@prisma/client");
 // const getFee = (leverage: number) => {
 //   return Math.floor(leverage / 100);
 // };
+const calculateFee = (leverage) => Math.floor(leverage / 100);
+const feeCurrencyForMode = (mode) => mode === client_1.PositionMode.CRYPTO_MARKET ? 'PCS' : 'GOLD';
 const createOrder = async (data) => {
     try {
         const cmd = (0, validate_1.validate)(order_schema_1.createOrderCommandSchema, data);
         logger_1.default.debug('createOrder.start', { data });
         const { order, position } = await db_1.default.$transaction(async (tx) => {
+            const fee = calculateFee(cmd.leverage);
+            const feeCurrency = feeCurrencyForMode(cmd.mode);
             await (0, wallet_service_1.reserveFunds)(tx, {
                 userId: cmd.userId,
                 currency: 'USD',
                 amount: cmd.marginUsd,
             });
-            // const fee = getFee(cmd.leverage);
-            // if (fee > 0) {
-            //   await reserveFunds(tx, {
-            //     userId: cmd.userId,
-            //     currency: 'PCS',
-            //     amount: fee,
-            //   });
-            // }
-            const fee = 0;
+            if (fee > 0) {
+                await (0, wallet_service_1.reserveFunds)(tx, {
+                    userId: cmd.userId,
+                    currency: feeCurrency,
+                    amount: fee,
+                });
+            }
             const filledPrice = cmd.type === 'MARKET' ? await (0, binance_service_1.getCurrentPrice)(cmd.symbol) : null;
             const order = await tx.order.create({
                 data: {
@@ -159,9 +161,10 @@ const closeOrder = async (orderId, userId) => {
             }
             const order = updatedOrder[0];
             if (updatedOrder[0].fee > 0) {
+                const feeCurrency = feeCurrencyForMode(order.mode);
                 await (0, wallet_service_1.releaseFunds)(tx, {
                     userId,
-                    currency: 'PCS',
+                    currency: feeCurrency,
                     amount: order.fee,
                 });
             }

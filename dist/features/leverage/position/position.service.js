@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.closeAllPositions = exports.getPositions = exports.addOrder = exports.closePosition = exports.createPositionWithEvent = exports.createPosition = void 0;
+exports.closeAllPositions = exports.getPositions = exports.addOrder = exports.closePosition = exports.harvestOpenProfits = exports.createPositionWithEvent = exports.createPosition = void 0;
 const leaderboard_queue_1 = require("./../../leaderboard/leaderboard.queue");
 const error_1 = require("../../../core/types/error");
 const problems_1 = require("../../../utils/problems");
@@ -21,6 +21,8 @@ const position_config_1 = require("./position.config");
 const client_1 = require("@prisma/client");
 const pnl_1 = require("../../../utils/pnl");
 const binance_service_1 = require("../binance/binance.service");
+const feeCurrencyForMode = (mode) => mode === client_1.PositionMode.CRYPTO_MARKET ? 'PCS' : 'GOLD';
+const calculateFee = (leverage) => Math.floor(leverage / 100);
 const calculateLiquidationPrice = (entryPrice, leverage, side) => {
     const ep = new library_1.Decimal(entryPrice);
     const lev = new library_1.Decimal(leverage);
@@ -39,7 +41,7 @@ const createPosition = async (data, tx) => {
         if (parsed.fee > 0) {
             await (0, wallet_service_1.withDrawFunds)(tx, {
                 userId: parsed.userId,
-                currency: 'PCS',
+                currency: feeCurrencyForMode(parsed.mode),
                 amount: parsed.fee,
                 source: 'RESERVED',
             });
@@ -92,6 +94,82 @@ const createPositionWithEvent = async (data) => {
     }
 };
 exports.createPositionWithEvent = createPositionWithEvent;
+const harvestOpenProfits = async (userId) => {
+    try {
+        logger_1.default.debug('harvestOpenProfits.start', { userId });
+        const candidates = await db_1.default.position.findMany({
+            where: {
+                userId,
+                status: client_1.PositionStatus.OPEN,
+                actioned: false,
+            },
+        });
+        if (!candidates.length)
+            return { harvested: 0, totalUsd: new library_1.Decimal(0) };
+        const symbols = Array.from(new Set(candidates.map(p => p.symbol)));
+        const priceMap = new Map();
+        await Promise.all(symbols.map(async (symbol) => {
+            try {
+                const price = await (0, binance_service_1.getCurrentPrice)(symbol);
+                priceMap.set(symbol, price);
+            }
+            catch (error) {
+                logger_1.default.error('harvestOpenProfits.price_fetch_failed', { symbol, error });
+            }
+        }));
+        const profitable = candidates
+            .map(p => {
+            const price = priceMap.get(p.symbol);
+            if (!price)
+                return null;
+            const pnl = (0, pnl_1.calculatePnL)(p, price);
+            if (pnl.lte(0))
+                return null;
+            const fee = calculateFee(p.leverage);
+            const feeCurrency = feeCurrencyForMode(p.mode);
+            return { position: p, pnl, fee, feeCurrency };
+        })
+            .filter((x) => x !== null);
+        if (!profitable.length)
+            return { harvested: 0, totalUsd: new library_1.Decimal(0) };
+        const totalUsd = profitable.reduce((acc, curr) => acc.plus(curr.pnl), new library_1.Decimal(0));
+        await db_1.default.$transaction(async (tx) => {
+            for (const item of profitable) {
+                const { position: p, pnl, fee, feeCurrency } = item;
+                if (fee > 0) {
+                    await (0, wallet_service_1.withDrawFunds)(tx, {
+                        userId,
+                        currency: feeCurrency,
+                        amount: fee,
+                        source: 'BALANCE',
+                    });
+                }
+                await (0, wallet_service_1.depositFunds)(tx, {
+                    userId,
+                    currency: 'USD',
+                    amount: pnl,
+                    source: 'BALANCE',
+                });
+                await tx.position.update({
+                    where: { id: p.id },
+                    data: { actioned: true },
+                });
+            }
+        });
+        logger_1.default.info('harvestOpenProfits.success', {
+            userId,
+            harvested: profitable.length,
+            totalUsd: totalUsd.toString(),
+        });
+        return { harvested: profitable.length, totalUsd };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'HarvestProfits');
+    }
+};
+exports.harvestOpenProfits = harvestOpenProfits;
 const closePosition = async (data) => {
     try {
         const parsed = (0, validate_1.validate)(position_schema_1.closePositionCommandSchema, data);
@@ -154,14 +232,13 @@ const closePosition = async (data) => {
                 logger_1.default.error('CRITICAL: Failed to publish position closed event', { error });
             });
             if (position.mode === client_1.PositionMode.MARKET && position.marginUsd.gt(0)) {
-                // pnlPercent = (pnlUsd / marginUsd) * 100
                 const pnlPercent = position.pnlUsd.div(position.marginUsd).mul(100);
                 await leaderboard_queue_1.leaderboardQueue.add('entry', {
                     kind: 'MARKET',
                     userId: position.userId,
                     positionId: position.id,
                     closedAt: position.closedAt.toISOString(),
-                    pnlPercent: Number(pnlPercent.toString()), // handler Decimal'e çeviriyor
+                    pnlPercent: Number(pnlPercent.toString()),
                 });
             }
         }
@@ -278,7 +355,7 @@ async function getPositionsWithPnl(positions) {
             priceMap.set(symbol, price);
         }
         catch {
-            priceMap.set(symbol, null);
+            priceMap.set(symbol, new library_1.Decimal(0));
         }
     }));
     return positions.map(p => {
@@ -287,7 +364,7 @@ async function getPositionsWithPnl(positions) {
         const currentPrice = priceMap.get(p.symbol);
         if (!currentPrice)
             return p;
-        const pnl = (0, pnl_1.calculatePnL)(p, currentPrice).toDP(2); // Decimal, 2 hane
+        const pnl = (0, pnl_1.calculatePnL)(p, currentPrice).toDP(2);
         return { ...p, pnlUsd: pnl };
     });
 }

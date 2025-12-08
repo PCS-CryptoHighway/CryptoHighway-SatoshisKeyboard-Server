@@ -10,6 +10,8 @@ import { createOrder } from '../leverage/order/order.service';
 import { closeAllPositions } from '../leverage/position/position.service';
 import { getWalletByUserId } from '../wallet/wallet.service';
 import { sendRewardEvent } from '../reward/reward.queue';
+import { ListItemRequest } from '../../core/types/schema';
+import { buildWhere } from '../../utils/filter-parser';
 
 export const createSignal = async (data: unknown) => {
   try {
@@ -142,25 +144,5 @@ export const applySignal = async (userId: string) => {
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'SignalApplication');
-  }
-};
-
-export const getSignalPositions = async (userId: string) => {
-  try {
-    logger.debug('signal.positions.start', { userId });
-    const positions = await prisma.position.findMany({
-      where: {
-        userId,
-        source: OrderSource.SIGNAL,
-      },
-      orderBy: {
-        openedAt: 'desc',
-      },
-    });
-    logger.info('signal.positions.success', { userId, count: positions.length });
-    return positions;
-  } catch (error) {
-    if (error instanceof HttpError) throw error;
-    throw prismaProblems(error, 'SignalPositions');
   }
 };
