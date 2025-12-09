@@ -6,9 +6,7 @@ import { Decimal } from '@prisma/client/runtime/library';
 export const createTopUpRequestSchema = z.object({
   body: z.object({
     storeProductId: z.string().min(1, 'storeProductId is required'),
-    currency: z
-      .string({ required_error: 'currency is required' })
-      .length(3, 'currency must be a 3-character code'),
+    currency: z.string({ required_error: 'currency is required' }),
     amount: z
       .string({ required_error: 'amount is required' })
       .min(1, 'amount cannot be empty')
@@ -26,7 +24,7 @@ export const createTopUpCommandSchema = createTopUpRequestSchema.shape.body.tran
 /** TopUp güncelleme isteği/komutu şemaları. */
 export const updateTopUpRequestSchema = z.object({
   body: z.object({
-    currency: z.string().length(3, 'currency must be a 3-character code').optional(),
+    currency: z.string().optional(),
     amount: z
       .string()
       .min(1)

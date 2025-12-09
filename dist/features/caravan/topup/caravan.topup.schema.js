@@ -8,9 +8,7 @@ const library_1 = require("@prisma/client/runtime/library");
 exports.createTopUpRequestSchema = zod_1.z.object({
     body: zod_1.z.object({
         storeProductId: zod_1.z.string().min(1, 'storeProductId is required'),
-        currency: zod_1.z
-            .string({ required_error: 'currency is required' })
-            .length(3, 'currency must be a 3-character code'),
+        currency: zod_1.z.string({ required_error: 'currency is required' }),
         amount: zod_1.z
             .string({ required_error: 'amount is required' })
             .min(1, 'amount cannot be empty')
@@ -26,7 +24,7 @@ exports.createTopUpCommandSchema = exports.createTopUpRequestSchema.shape.body.t
 /** TopUp güncelleme isteği/komutu şemaları. */
 exports.updateTopUpRequestSchema = zod_1.z.object({
     body: zod_1.z.object({
-        currency: zod_1.z.string().length(3, 'currency must be a 3-character code').optional(),
+        currency: zod_1.z.string().optional(),
         amount: zod_1.z
             .string()
             .min(1)
