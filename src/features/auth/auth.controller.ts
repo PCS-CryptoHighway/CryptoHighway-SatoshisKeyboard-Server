@@ -7,8 +7,15 @@ import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { delCache, getCache, setCache } from '../../core/services/redis.service';
 import nodemailer from 'nodemailer';
-import { confirmVerificationSchema, resetPasswordSchema } from './auth.schema';
+import {
+  checkUsernameSchema,
+  confirmVerificationSchema,
+  resetPasswordSchema,
+  verifyRequestSchema,
+  checkEmailSchema,
+} from './auth.schema';
 import admin from '../../core/config/firebase';
+import { existsByUsername } from '../user/user.service';
 
 /**
  * Kullanıcıya doğrulama kodu gönderir.
@@ -166,14 +173,24 @@ export async function resetPasswordHandler(req: Request, res: Response, next: Ne
 export async function checkEmailHandler(req: Request, res: Response, next: NextFunction) {
   try {
     logger.info('auth.verification.code.start');
-    const { email } = req.body;
+    const { email } = checkEmailSchema.parse(req).body;
 
     const user = await admin.auth().getUserByEmail(email);
-    res.status(200).json({ exists: true });
+    res.status(200).json({ data: { exists: true } });
   } catch (error: any) {
     if (error?.code === 'auth/user-not-found') {
-      res.status(200).json({ exists: false });
+      res.status(200).json({ data: { exists: false } });
     }
+    next(error);
+  }
+}
+
+export async function checkUsernameHandler(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { username } = req.body;
+    const exists = await existsByUsername(username);
+    res.status(200).json({ data: { exists } });
+  } catch (error) {
     next(error);
   }
 }

@@ -181,3 +181,11 @@ export async function getUserByUsername(username: string) {
     where: { username },
   });
 }
+
+export async function existsByUsername(username: string) {
+  const user = await prisma.user.findUnique({
+    where: { username },
+    select: { id: true },
+  });
+  return Boolean(user);
+}

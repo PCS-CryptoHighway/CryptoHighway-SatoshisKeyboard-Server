@@ -40,6 +40,7 @@ exports.sendVerificationCodeHandler = sendVerificationCodeHandler;
 exports.confirmVerificationHandler = confirmVerificationHandler;
 exports.resetPasswordHandler = resetPasswordHandler;
 exports.checkEmailHandler = checkEmailHandler;
+exports.checkUsernameHandler = checkUsernameHandler;
 const crypto_1 = __importStar(require("crypto"));
 const getVerificationHtml_1 = require("../../utils/getVerificationHtml");
 const redisKey_1 = require("../../utils/redisKey");
@@ -50,6 +51,7 @@ const redis_service_1 = require("../../core/services/redis.service");
 const nodemailer_1 = __importDefault(require("nodemailer"));
 const auth_schema_1 = require("./auth.schema");
 const firebase_1 = __importDefault(require("../../core/config/firebase"));
+const user_service_1 = require("../user/user.service");
 /**
  * Kullanıcıya doğrulama kodu gönderir.
  * - 4 haneli kod üretir ve kısa süreliğine Redis'te saklar.
@@ -184,14 +186,24 @@ async function resetPasswordHandler(req, res, next) {
 async function checkEmailHandler(req, res, next) {
     try {
         logger_1.default.info('auth.verification.code.start');
-        const { email } = req.body;
+        const { email } = auth_schema_1.checkEmailSchema.parse(req).body;
         const user = await firebase_1.default.auth().getUserByEmail(email);
-        res.status(200).json({ exists: true });
+        res.status(200).json({ data: { exists: true } });
     }
     catch (error) {
         if (error?.code === 'auth/user-not-found') {
-            res.status(200).json({ exists: false });
+            res.status(200).json({ data: { exists: false } });
         }
+        next(error);
+    }
+}
+async function checkUsernameHandler(req, res, next) {
+    try {
+        const { username } = req.body;
+        const exists = await (0, user_service_1.existsByUsername)(username);
+        res.status(200).json({ data: { exists } });
+    }
+    catch (error) {
         next(error);
     }
 }

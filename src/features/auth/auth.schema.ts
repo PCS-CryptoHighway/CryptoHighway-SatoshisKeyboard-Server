@@ -26,6 +26,12 @@ export const checkEmailSchema = z.object({
   }),
 });
 
+export const checkUsernameSchema = z.object({
+  body: z.object({
+    username: z.string().min(3).max(32),
+  }),
+});
+
 export const resetPasswordSchema = z.object({
   body: z.object({
     email: z.string().email(),

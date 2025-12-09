@@ -35,6 +35,8 @@ import notificationRouter from './features/notification/notification.route';
 import rewardRouter from './features/reward/reward.route';
 import subscriptionRouter from './features/subscription/subscription.route';
 import clickRouter from './features/click/click.route';
+import uiLogRouter from './features/ui-log/ui-log.route';
+import uiLogPrivateRouter from './features/ui-log/ui-log.private.route';
 
 const app = express();
 initEventConsumers();
@@ -63,8 +65,10 @@ app.use(rateLimit({ windowMs: 1 * 60 * 1000, max: process.env.NODE_ENV === 'test
 app.use('/health', healthRouter);
 app.use('/auth', authRouter);
 app.use('/pre-registrations', preRegistrationRouter);
+app.use('/logs', uiLogRouter); // public: UI error logs (no auth)
 
 app.use(authenticator);
+app.use('/logs', uiLogPrivateRouter); // protected: admin read
 app.use('/users', userRouter);
 app.use('/wallets', walletRouter);
 app.use('/roles', roleRouter);

@@ -5,12 +5,14 @@ import {
   confirmVerificationSchema,
   resetPasswordSchema,
   verifyRequestSchema,
+  checkUsernameSchema,
 } from './auth.schema';
 import {
   checkEmailHandler,
   confirmVerificationHandler,
   resetPasswordHandler,
   sendVerificationCodeHandler,
+  checkUsernameHandler,
 } from './auth.controller';
 
 const router = Router();
@@ -32,5 +34,6 @@ router.post(
 router.post('/reset-password', validator(resetPasswordSchema), resetPasswordHandler);
 
 router.post('/check-email', validator(checkEmailSchema), checkEmailHandler);
+router.post('/check-username', validator(checkUsernameSchema), checkUsernameHandler);
 
 export default router;

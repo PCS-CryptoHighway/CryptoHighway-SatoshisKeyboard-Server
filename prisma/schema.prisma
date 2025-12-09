@@ -1426,3 +1426,19 @@ enum OrderSource {
   MARKETPLACE
   SIGNAL
 }
+
+model UiErrorLog {
+  id          String   @id @default(uuid())
+  userId      String?
+  message     String
+  stack       String?
+  url         String?
+  userAgent   String?
+  appVersion  String?
+  locale      String?
+  meta        Json?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+}

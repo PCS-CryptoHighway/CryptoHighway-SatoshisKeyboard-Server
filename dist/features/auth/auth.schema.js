@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.resetPasswordSchema = exports.checkEmailSchema = exports.confirmVerificationSchema = exports.verifyRequestSchema = void 0;
+exports.resetPasswordSchema = exports.checkUsernameSchema = exports.checkEmailSchema = exports.confirmVerificationSchema = exports.verifyRequestSchema = void 0;
 const zod_1 = require("zod");
 /**
  * Doğrulama kodu gönderme isteği şeması.
@@ -23,6 +23,11 @@ exports.confirmVerificationSchema = zod_1.z.object({
 exports.checkEmailSchema = zod_1.z.object({
     body: zod_1.z.object({
         email: zod_1.z.string().email(),
+    }),
+});
+exports.checkUsernameSchema = zod_1.z.object({
+    body: zod_1.z.object({
+        username: zod_1.z.string().min(3).max(32),
     }),
 });
 exports.resetPasswordSchema = zod_1.z.object({

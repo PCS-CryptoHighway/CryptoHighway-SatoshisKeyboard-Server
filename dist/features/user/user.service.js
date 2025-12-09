@@ -10,6 +10,7 @@ exports.deleteUser = deleteUser;
 exports.listUsers = listUsers;
 exports.getUserWallet = getUserWallet;
 exports.getUserByUsername = getUserByUsername;
+exports.existsByUsername = existsByUsername;
 const db_1 = __importDefault(require("../../core/config/db"));
 const logger_1 = __importDefault(require("../../core/config/logger"));
 const error_1 = require("../../core/types/error");
@@ -192,5 +193,12 @@ async function getUserByUsername(username) {
     return await db_1.default.user.findUnique({
         where: { username },
     });
+}
+async function existsByUsername(username) {
+    const user = await db_1.default.user.findUnique({
+        where: { username },
+        select: { id: true },
+    });
+    return Boolean(user);
 }
 //# sourceMappingURL=user.service.js.map

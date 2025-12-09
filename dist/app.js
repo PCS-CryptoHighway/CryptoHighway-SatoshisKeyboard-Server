@@ -40,6 +40,8 @@ const notification_route_1 = __importDefault(require("./features/notification/no
 const reward_route_1 = __importDefault(require("./features/reward/reward.route"));
 const subscription_route_1 = __importDefault(require("./features/subscription/subscription.route"));
 const click_route_1 = __importDefault(require("./features/click/click.route"));
+const ui_log_route_1 = __importDefault(require("./features/ui-log/ui-log.route"));
+const ui_log_private_route_1 = __importDefault(require("./features/ui-log/ui-log.private.route"));
 const app = (0, express_1.default)();
 (0, eventBus_1.initEventConsumers)();
 app.use(logger_1.default);
@@ -63,7 +65,9 @@ app.use((0, express_rate_limit_1.default)({ windowMs: 1 * 60 * 1000, max: proces
 app.use('/health', health_routes_1.default);
 app.use('/auth', auth_route_1.default);
 app.use('/pre-registrations', pre_registration_route_1.default);
+app.use('/logs', ui_log_route_1.default); // public: UI error logs (no auth)
 app.use(auth_1.authenticator);
+app.use('/logs', ui_log_private_route_1.default); // protected: admin read
 app.use('/users', user_route_1.default);
 app.use('/wallets', wallet_route_1.default);
 app.use('/roles', role_route_1.default);
