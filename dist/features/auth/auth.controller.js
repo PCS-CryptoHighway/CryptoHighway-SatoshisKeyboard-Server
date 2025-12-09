@@ -73,9 +73,13 @@ async function sendVerificationCodeHandler(req, res, next) {
                 pass: process.env.SMTP_PASS,
             },
         });
+        const subject = 'CryptoHighway Doğrulama Kodu';
+        const text = `Doğrulama kodunuz: ${code}`;
         const info = await transporter.sendMail({
             from: 'CryptoHighway <noreply@cryptohighway.app>',
             to: email,
+            subject,
+            text,
             html: (0, getVerificationHtml_1.getHtmlTemplate)(code),
         });
         if (info.rejected?.length) {
@@ -123,16 +127,27 @@ async function confirmVerificationHandler(req, res, next) {
                 throw err;
             }
         }
+        // reset-password flow: allow firebase-only users too
+        let uid = null;
         const user = await db_1.default.user.findUnique({ where: { email } });
-        if (!user) {
-            await (0, redis_service_1.delCache)((0, redisKey_1.getVerificationKey)(email));
-            logger_1.default.warn('auth.verify.reset.user_not_found', { email });
-            throw new error_1.HttpError(400, 'Invalid or expired verification code');
+        if (user) {
+            uid = user.id;
+        }
+        else {
+            try {
+                const fbUser = await firebase_1.default.auth().getUserByEmail(email);
+                uid = fbUser.uid;
+            }
+            catch {
+                await (0, redis_service_1.delCache)((0, redisKey_1.getVerificationKey)(email));
+                logger_1.default.warn('auth.verify.reset.user_not_found', { email });
+                throw new error_1.HttpError(400, 'Invalid or expired verification code');
+            }
         }
         const resetToken = crypto_1.default.randomBytes(32).toString('base64url');
         await (0, redis_service_1.setCache)((0, redisKey_1.getResetTokenKey)(email), JSON.stringify({
-            userId: user.id,
-            email: user.email,
+            userId: uid,
+            email,
             createdAt: Date.now(),
             used: false,
             resetToken: resetToken,
@@ -140,7 +155,7 @@ async function confirmVerificationHandler(req, res, next) {
         await (0, redis_service_1.delCache)((0, redisKey_1.getVerificationKey)(email));
         logger_1.default.info('auth.verify.reset.success', {
             email: email,
-            userId: user.id,
+            userId: uid,
             ttl: RESET_TOKEN_TTL_SECONDS,
         });
         res.status(200).json({
@@ -168,14 +183,15 @@ async function resetPasswordHandler(req, res, next) {
         if (tokenData.resetToken !== resetToken) {
             throw new error_1.HttpError(400, 'Invalid reset token');
         }
-        const user = await db_1.default.user.findUnique({ where: { id: tokenData.userId } });
-        if (!user) {
-            await (0, redis_service_1.delCache)((0, redisKey_1.getResetTokenKey)(email));
-            throw new error_1.HttpError(404, 'User not found');
+        const uid = tokenData.userId;
+        try {
+            await firebase_1.default.auth().updateUser(uid, { password });
+            await firebase_1.default.auth().revokeRefreshTokens(uid);
         }
-        const uid = user.id; // veya user.firebaseUid
-        await firebase_1.default.auth().updateUser(uid, { password });
-        await firebase_1.default.auth().revokeRefreshTokens(uid);
+        catch (e) {
+            await (0, redis_service_1.delCache)((0, redisKey_1.getResetTokenKey)(email));
+            throw e;
+        }
         await (0, redis_service_1.delCache)((0, redisKey_1.getResetTokenKey)(email));
         res.status(204).send();
     }

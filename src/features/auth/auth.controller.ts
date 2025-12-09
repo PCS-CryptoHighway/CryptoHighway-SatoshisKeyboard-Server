@@ -40,9 +40,13 @@ export async function sendVerificationCodeHandler(req: Request, res: Response, n
         pass: process.env.SMTP_PASS,
       },
     });
+    const subject = 'CryptoHighway Doğrulama Kodu';
+    const text = `Doğrulama kodunuz: ${code}`;
     const info = await transporter.sendMail({
       from: 'CryptoHighway <noreply@cryptohighway.app>',
       to: email,
+      subject,
+      text,
       html: getHtmlTemplate(code),
     });
     if (info.rejected?.length) {
@@ -96,18 +100,27 @@ export async function confirmVerificationHandler(req: Request, res: Response, ne
       }
     }
 
+    // reset-password flow: allow firebase-only users too
+    let uid: string | null = null;
     const user = await prisma.user.findUnique({ where: { email } });
-    if (!user) {
-      await delCache(getVerificationKey(email));
-      logger.warn('auth.verify.reset.user_not_found', { email });
-      throw new HttpError(400, 'Invalid or expired verification code');
+    if (user) {
+      uid = user.id;
+    } else {
+      try {
+        const fbUser = await admin.auth().getUserByEmail(email);
+        uid = fbUser.uid;
+      } catch {
+        await delCache(getVerificationKey(email));
+        logger.warn('auth.verify.reset.user_not_found', { email });
+        throw new HttpError(400, 'Invalid or expired verification code');
+      }
     }
     const resetToken = crypto.randomBytes(32).toString('base64url');
     await setCache(
       getResetTokenKey(email),
       JSON.stringify({
-        userId: user.id,
-        email: user.email,
+        userId: uid,
+        email,
         createdAt: Date.now(),
         used: false,
         resetToken: resetToken,
@@ -117,7 +130,7 @@ export async function confirmVerificationHandler(req: Request, res: Response, ne
     await delCache(getVerificationKey(email));
     logger.info('auth.verify.reset.success', {
       email: email,
-      userId: user.id,
+      userId: uid,
       ttl: RESET_TOKEN_TTL_SECONDS,
     });
     res.status(200).json({
@@ -154,15 +167,14 @@ export async function resetPasswordHandler(req: Request, res: Response, next: Ne
       throw new HttpError(400, 'Invalid reset token');
     }
 
-    const user = await prisma.user.findUnique({ where: { id: tokenData.userId } });
-    if (!user) {
+    const uid = tokenData.userId;
+    try {
+      await admin.auth().updateUser(uid, { password });
+      await admin.auth().revokeRefreshTokens(uid);
+    } catch (e) {
       await delCache(getResetTokenKey(email));
-      throw new HttpError(404, 'User not found');
+      throw e;
     }
-
-    const uid = user.id; // veya user.firebaseUid
-    await admin.auth().updateUser(uid, { password });
-    await admin.auth().revokeRefreshTokens(uid);
     await delCache(getResetTokenKey(email));
     res.status(204).send();
   } catch (error) {
