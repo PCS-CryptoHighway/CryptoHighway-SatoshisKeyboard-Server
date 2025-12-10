@@ -161,7 +161,7 @@ const harvestOpenProfits = async (userId) => {
             harvested: profitable.length,
             totalUsd: totalUsd.toString(),
         });
-        return { harvested: profitable.length, totalUsd };
+        return { harvested: profitable.length, totalUsd: totalUsd.toFixed(0, library_1.Decimal.ROUND_DOWN) };
     }
     catch (error) {
         if (error instanceof error_1.HttpError)

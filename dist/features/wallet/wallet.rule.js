@@ -8,9 +8,10 @@ const sufficientBalanceRule = async ({ amount, currentBalance, currency, }) => {
         return [true];
     }
     if (currentBalance.lt(amount)) {
+        const errorCode = currency === 'GOLD' ? 'INSUFFICIENT_GOLD' : 'INSUFFICIENT_USD';
         return [
             false,
-            new error_1.HttpError(409, `Insufficient ${currency} balance: have ${currentBalance.toString()}, need ${amount.toString()}`, undefined, error_1.ErrorCode.CONFLICT),
+            new error_1.HttpError(409, `Insufficient ${currency} balance: have ${currentBalance.toString()}, need ${amount.toString()}`, undefined, errorCode),
         ];
     }
     return [true];

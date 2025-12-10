@@ -17,13 +17,14 @@ export const sufficientBalanceRule: BusinessRule<WalletOperationCtx> = async ({
     return [true];
   }
   if (currentBalance.lt(amount)) {
+    const errorCode = currency === 'GOLD' ? 'INSUFFICIENT_GOLD' : 'INSUFFICIENT_USD';
     return [
       false,
       new HttpError(
         409,
         `Insufficient ${currency} balance: have ${currentBalance.toString()}, need ${amount.toString()}`,
         undefined,
-        ErrorCode.CONFLICT,
+        errorCode,
       ),
     ];
   }

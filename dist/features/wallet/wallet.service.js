@@ -218,7 +218,8 @@ const reserveFunds = async (db, cmd) => {
         const currentBalance = wallet[balField];
         const currentReserved = wallet[resField];
         if (currentBalance.lt(amount)) {
-            throw new error_1.HttpError(400, 'INSUFFICIENT_FUNDS');
+            const errorCode = currency === 'GOLD' ? 'INSUFFICIENT_GOLD' : 'INSUFFICIENT_USD';
+            throw new error_1.HttpError(409, 'Insufficient funds', undefined, errorCode);
         }
         const updated = await db.wallet.update({
             where: { id: wallet.id },

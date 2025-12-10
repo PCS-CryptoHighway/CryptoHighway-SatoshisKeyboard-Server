@@ -189,7 +189,7 @@ export const harvestOpenProfits = async (userId: string) => {
       totalUsd: totalUsd.toString(),
     });
 
-    return { harvested: profitable.length, totalUsd };
+    return { harvested: profitable.length, totalUsd: totalUsd.toFixed(0, Decimal.ROUND_DOWN) };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'HarvestProfits');
