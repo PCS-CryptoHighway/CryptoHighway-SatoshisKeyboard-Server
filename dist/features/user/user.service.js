@@ -179,10 +179,11 @@ async function getUserWallet(id) {
             where: { userId: id },
         });
         if (!wallet) {
-            wallet = await (0, wallet_service_1.createWallet)(id);
+            await (0, wallet_service_1.createWallet)(id);
         }
-        logger_1.default.info('user.wallet.get.success', { id, found: Boolean(wallet) });
-        return { data: wallet };
+        const walletWithBtc = await (0, wallet_service_1.getWalletByUserId)(id);
+        logger_1.default.info('user.wallet.get.success', { id, found: Boolean(walletWithBtc) });
+        return { data: walletWithBtc };
     }
     catch (error) {
         if (error instanceof error_1.HttpError)

@@ -9,7 +9,7 @@ import { ListItemRequest } from '../../core/types/schema';
 import { NotificationTopic, Prisma } from '@prisma/client';
 import { ensurePermission, hasRole } from '../../core/services/permission.service';
 import { assignRole } from '../role/role.service';
-import { createWallet } from '../wallet/wallet.service';
+import { createWallet, getWalletByUserId } from '../wallet/wallet.service';
 import { buildWhere } from '../../utils/filter-parser';
 import { buildOrderBy } from '../../utils/order-by';
 import { USER_CURSOR_DEFAULTS, USER_SORT_CFG } from './user.config';
@@ -162,14 +162,18 @@ export async function getUserWallet(id: string) {
     if (!isAdmin && id !== getSecureContext()?.userId) {
       throw new HttpError(403, 'Forbidden', { reason: 'NOT_ALLOWED' });
     }
+
     let wallet = await prisma.wallet.findUnique({
       where: { userId: id },
     });
+
     if (!wallet) {
-      wallet = await createWallet(id);
+      await createWallet(id);
     }
-    logger.info('user.wallet.get.success', { id, found: Boolean(wallet) });
-    return { data: wallet };
+    const walletWithBtc = await getWalletByUserId(id);
+    logger.info('user.wallet.get.success', { id, found: Boolean(walletWithBtc) });
+
+    return { data: walletWithBtc };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'User');
