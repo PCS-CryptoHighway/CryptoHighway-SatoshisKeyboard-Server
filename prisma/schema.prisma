@@ -70,6 +70,7 @@ model User {
   marketLeaderboards      MarketLeaderboard[]
   userRewardCampaigns     UserRewardCampaign[]
   userRewardProgresses    UserRewardProgress[]
+  earlyUserReward         EarlyUserReward?
 }
 
 model Wallet {
@@ -1142,6 +1143,20 @@ model UserRewardProgress {
 
   @@unique([userId, campaignId, dayIndex])
   @@index([userId, date])
+}
+
+enum EarlyUserSegment {
+  PREREG
+  GENERAL
+}
+
+model EarlyUserReward {
+  id        String          @id @default(uuid())
+  userId    String          @unique
+  segment   EarlyUserSegment
+  createdAt DateTime        @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 enum LeaderboardPeriodType {

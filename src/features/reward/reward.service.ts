@@ -8,6 +8,7 @@ import { createUserRewardCampaignForUser } from './campaign/reward.campaign.serv
 import { depositFunds } from '../wallet/wallet.service';
 import { REWARD_TASK_STRATEGIES } from './reward.strategy.map';
 import { sendNotificationEvent } from '../notification/notification.queue';
+import { tryGrantEarlyUserReward } from './early-user-reward.service';
 
 const EVENT_TO_TASK_TYPE: Record<string, RewardTaskType> = {
   SIGNAL_APPLIED: RewardTaskType.APPLY_SIGNAL_ONCE,
@@ -43,7 +44,10 @@ export const handleRewardEvent = async (payload: RewardEventPayload) => {
 const handleUserCreated = async (userId: string) => {
   await createUserRewardCampaignForUser(userId);
 
-  // Yeni kullanıcı için hoş geldin + daily reward bilgisi bildirimi
+  await tryGrantEarlyUserReward(userId).catch(error => {
+    logger.error('earlyUserReward.error', { userId, error });
+  });
+
   await sendNotificationEvent({
     userId,
     topic: NotificationTopic.SYSTEM,

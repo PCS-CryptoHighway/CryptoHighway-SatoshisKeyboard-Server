@@ -22,7 +22,15 @@ const bs58_1 = __importDefault(require("bs58"));
 const tweetnacl_1 = __importDefault(require("tweetnacl"));
 const cursor_helper_1 = require("../../utils/cursor-helper");
 const wallet_config_1 = require("./wallet.config");
+const library_1 = require("@prisma/client/runtime/library");
+const binance_service_1 = require("../leverage/binance/binance.service");
 const BASE_BALANCE = '3000';
+const VUSD_PACK_AMOUNT = new library_1.Decimal('10000000');
+const VUSD_PACK_PRICE_USD = new library_1.Decimal('5.5');
+const VUSD_UNIT_PRICE_USD = VUSD_PACK_PRICE_USD.div(VUSD_PACK_AMOUNT);
+const GOLD_PACK_AMOUNT = new library_1.Decimal('100000');
+const GOLD_PACK_PRICE_USD = new library_1.Decimal('5');
+const GOLD_UNIT_PRICE_USD = GOLD_PACK_PRICE_USD.div(GOLD_PACK_AMOUNT);
 /** Cüzdan oluşturma use-case'i. */
 const createWallet = async (userId, db = db_1.default) => {
     try {
@@ -88,12 +96,42 @@ exports.getWallet = getWallet;
 const getWalletByUserId = async (userId) => {
     try {
         logger_1.default.debug('wallet.get_by_user.start', { userId });
-        const result = await db_1.default.wallet.findUnique({
+        const wallet = await db_1.default.wallet.findUnique({
             where: { userId },
         });
-        if (!result)
+        if (!wallet) {
             throw new error_1.HttpError(404, `Wallet for user: ${userId} is not found`);
-        return result;
+        }
+        let btcBalance = null;
+        try {
+            const btcPriceUsdt = await (0, binance_service_1.getCurrentPrice)('BTCUSDT');
+            const usdBalance = wallet.usdBalance ?? new library_1.Decimal(0);
+            const goldBalance = wallet.goldBalance ?? wallet.pcsBalance ?? new library_1.Decimal(0);
+            const usdValueInUsd = usdBalance.mul(VUSD_UNIT_PRICE_USD);
+            const goldValueInUsd = goldBalance.mul(GOLD_UNIT_PRICE_USD);
+            const totalValueUsd = usdValueInUsd.plus(goldValueInUsd);
+            if (btcPriceUsdt.gt(0)) {
+                const btcValue = totalValueUsd.div(btcPriceUsdt);
+                btcBalance = btcValue.toDecimalPlaces(8, library_1.Decimal.ROUND_DOWN).toString();
+            }
+            else {
+                logger_1.default.warn('wallet.get_by_user.btcPrice.zero_or_negative', {
+                    userId,
+                    price: btcPriceUsdt.toString(),
+                });
+            }
+        }
+        catch (e) {
+            logger_1.default.warn('wallet.get_by_user.btcBalance.compute_failed', {
+                userId,
+                error: e?.message,
+            });
+            btcBalance = null;
+        }
+        return {
+            ...wallet,
+            btcBalance,
+        };
     }
     catch (error) {
         if (error instanceof error_1.HttpError)

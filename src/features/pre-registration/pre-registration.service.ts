@@ -124,3 +124,29 @@ export const getPreRegistrations = async (req: ListItemRequest) => {
     throw prismaProblems(error, 'PreRegistrationRequest');
   }
 };
+
+export const isPreRegisteredEmail = async (email: string): Promise<boolean> => {
+  try {
+    const normEmail = email.trim().toLowerCase();
+    const found = await prisma.preRegistration.findUnique({
+      where: { email: normEmail },
+      select: { id: true },
+    });
+    return Boolean(found);
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'PreRegistration.isPreRegisteredEmail');
+  }
+};
+
+export const getPreRegistrationCount = async (): Promise<number> => {
+  try {
+    logger.debug('preRegistration.count.start');
+    const count = await prisma.preRegistration.count();
+    logger.info('preRegistration.count.success', { count });
+    return count;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'PreRegistration.count');
+  }
+};

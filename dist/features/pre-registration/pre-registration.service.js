@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getPreRegistrations = exports.preRegistrationVerify = exports.preRegistrationRequest = void 0;
+exports.getPreRegistrationCount = exports.isPreRegisteredEmail = exports.getPreRegistrations = exports.preRegistrationVerify = exports.preRegistrationRequest = void 0;
 // src/features/pre-registration/pre-registration.service.ts
 const db_1 = __importDefault(require("../../core/config/db"));
 const crypto_1 = __importDefault(require("crypto"));
@@ -122,4 +122,34 @@ const getPreRegistrations = async (req) => {
     }
 };
 exports.getPreRegistrations = getPreRegistrations;
+const isPreRegisteredEmail = async (email) => {
+    try {
+        const normEmail = email.trim().toLowerCase();
+        const found = await db_1.default.preRegistration.findUnique({
+            where: { email: normEmail },
+            select: { id: true },
+        });
+        return Boolean(found);
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'PreRegistration.isPreRegisteredEmail');
+    }
+};
+exports.isPreRegisteredEmail = isPreRegisteredEmail;
+const getPreRegistrationCount = async () => {
+    try {
+        logger_1.default.debug('preRegistration.count.start');
+        const count = await db_1.default.preRegistration.count();
+        logger_1.default.info('preRegistration.count.success', { count });
+        return count;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'PreRegistration.count');
+    }
+};
+exports.getPreRegistrationCount = getPreRegistrationCount;
 //# sourceMappingURL=pre-registration.service.js.map

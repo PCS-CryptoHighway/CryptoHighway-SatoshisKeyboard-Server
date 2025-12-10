@@ -13,6 +13,7 @@ const reward_campaign_service_1 = require("./campaign/reward.campaign.service");
 const wallet_service_1 = require("../wallet/wallet.service");
 const reward_strategy_map_1 = require("./reward.strategy.map");
 const notification_queue_1 = require("../notification/notification.queue");
+const early_user_reward_service_1 = require("./early-user-reward.service");
 const EVENT_TO_TASK_TYPE = {
     SIGNAL_APPLIED: client_1.RewardTaskType.APPLY_SIGNAL_ONCE,
     ORDER_CREATED: client_1.RewardTaskType.CREATE_ORDER_AT_LEAST_N,
@@ -42,7 +43,9 @@ const handleRewardEvent = async (payload) => {
 exports.handleRewardEvent = handleRewardEvent;
 const handleUserCreated = async (userId) => {
     await (0, reward_campaign_service_1.createUserRewardCampaignForUser)(userId);
-    // Yeni kullanıcı için hoş geldin + daily reward bilgisi bildirimi
+    await (0, early_user_reward_service_1.tryGrantEarlyUserReward)(userId).catch(error => {
+        logger_1.default.error('earlyUserReward.error', { userId, error });
+    });
     await (0, notification_queue_1.sendNotificationEvent)({
         userId,
         topic: client_1.NotificationTopic.SYSTEM,

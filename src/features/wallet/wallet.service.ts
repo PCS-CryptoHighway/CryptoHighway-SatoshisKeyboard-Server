@@ -25,8 +25,18 @@ import {
   WALLET_USD_LEADERBOARD_SORT_CFG,
   WALLET_USD_LEADERBOARD_CURSOR_DEFAULTS,
 } from './wallet.config';
+import { Decimal } from '@prisma/client/runtime/library';
+import { getCurrentPrice } from '../leverage/binance/binance.service';
 
 const BASE_BALANCE = '3000';
+
+const VUSD_PACK_AMOUNT = new Decimal('10000000');
+const VUSD_PACK_PRICE_USD = new Decimal('5.5');
+const VUSD_UNIT_PRICE_USD = VUSD_PACK_PRICE_USD.div(VUSD_PACK_AMOUNT);
+
+const GOLD_PACK_AMOUNT = new Decimal('100000');
+const GOLD_PACK_PRICE_USD = new Decimal('5');
+const GOLD_UNIT_PRICE_USD = GOLD_PACK_PRICE_USD.div(GOLD_PACK_AMOUNT);
 
 /** Cüzdan oluşturma use-case'i. */
 export const createWallet = async (userId: string, db: Tx = prisma) => {
@@ -86,11 +96,41 @@ export const getWallet = async (id: string) => {
 export const getWalletByUserId = async (userId: string) => {
   try {
     logger.debug('wallet.get_by_user.start', { userId });
-    const result = await prisma.wallet.findUnique({
+    const wallet = await prisma.wallet.findUnique({
       where: { userId },
     });
-    if (!result) throw new HttpError(404, `Wallet for user: ${userId} is not found`);
-    return result;
+    if (!wallet) {
+      throw new HttpError(404, `Wallet for user: ${userId} is not found`);
+    }
+    let btcBalance: string | null = null;
+    try {
+      const btcPriceUsdt = await getCurrentPrice('BTCUSDT');
+      const usdBalance = wallet.usdBalance ?? new Decimal(0);
+      const goldBalance =
+        (wallet as any).goldBalance ?? (wallet as any).pcsBalance ?? new Decimal(0);
+      const usdValueInUsd = usdBalance.mul(VUSD_UNIT_PRICE_USD);
+      const goldValueInUsd = goldBalance.mul(GOLD_UNIT_PRICE_USD);
+      const totalValueUsd = usdValueInUsd.plus(goldValueInUsd);
+      if (btcPriceUsdt.gt(0)) {
+        const btcValue = totalValueUsd.div(btcPriceUsdt);
+        btcBalance = btcValue.toDecimalPlaces(8, Decimal.ROUND_DOWN).toString();
+      } else {
+        logger.warn('wallet.get_by_user.btcPrice.zero_or_negative', {
+          userId,
+          price: btcPriceUsdt.toString(),
+        });
+      }
+    } catch (e: any) {
+      logger.warn('wallet.get_by_user.btcBalance.compute_failed', {
+        userId,
+        error: e?.message,
+      });
+      btcBalance = null;
+    }
+    return {
+      ...wallet,
+      btcBalance,
+    };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Wallet');

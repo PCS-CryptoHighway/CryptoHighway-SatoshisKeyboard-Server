@@ -11,6 +11,7 @@ exports.listUsers = listUsers;
 exports.getUserWallet = getUserWallet;
 exports.getUserByUsername = getUserByUsername;
 exports.existsByUsername = existsByUsername;
+exports.getUserCount = getUserCount;
 const db_1 = __importDefault(require("../../core/config/db"));
 const logger_1 = __importDefault(require("../../core/config/logger"));
 const error_1 = require("../../core/types/error");
@@ -200,5 +201,18 @@ async function existsByUsername(username) {
         select: { id: true },
     });
     return Boolean(user);
+}
+async function getUserCount() {
+    try {
+        logger_1.default.debug('user.count.start');
+        const count = await db_1.default.user.count();
+        logger_1.default.info('user.count.success', { count });
+        return count;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'User.count');
+    }
 }
 //# sourceMappingURL=user.service.js.map

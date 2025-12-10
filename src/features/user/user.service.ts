@@ -189,3 +189,15 @@ export async function existsByUsername(username: string) {
   });
   return Boolean(user);
 }
+
+export async function getUserCount() {
+  try {
+    logger.debug('user.count.start');
+    const count = await prisma.user.count();
+    logger.info('user.count.success', { count });
+    return count;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'User.count');
+  }
+}
