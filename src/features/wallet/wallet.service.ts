@@ -113,7 +113,15 @@ export const getWalletByUserId = async (userId: string) => {
       const totalValueUsd = usdValueInUsd.plus(goldValueInUsd);
       if (btcPriceUsdt.gt(0)) {
         const btcValue = totalValueUsd.div(btcPriceUsdt);
-        btcBalance = btcValue.toDecimalPlaces(8, Decimal.ROUND_DOWN).toString();
+        const btcDecimal = btcValue.toDecimalPlaces(8, Decimal.ROUND_DOWN);
+        let s = btcDecimal.toFixed(8);
+        if (s.includes('.')) {
+          s = s.replace(/0+$/, '');
+          if (s.endsWith('.')) {
+            s = s.slice(0, -1);
+          }
+        }
+        btcBalance = s;
       } else {
         logger.warn('wallet.get_by_user.btcPrice.zero_or_negative', {
           userId,
