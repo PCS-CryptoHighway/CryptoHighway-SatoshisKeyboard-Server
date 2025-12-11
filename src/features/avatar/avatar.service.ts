@@ -1,0 +1,39 @@
+import admin from '../../core/config/firebase';
+import logger from '../../core/config/logger';
+
+export type AvatarKind = 'ai' | 'animal' | 'human';
+
+interface AvatarResponse {
+  id: string;
+  url: string;
+  kind: AvatarKind;
+}
+
+export const getAvatars = async (kind: AvatarKind): Promise<AvatarResponse[]> => {
+  try {
+    logger.debug('avatar.service.getAvatars.start', { kind });
+    const bucket = admin.storage().bucket();
+    const prefix = `avatars/${kind}/`;
+    const [files] = await bucket.getFiles({
+      prefix: prefix,
+    });
+    logger.debug('avatar.service.getAvatars.files', { files });
+
+    const avatarList = files
+      .filter(file => !file.name.endsWith('/'))
+      .map(file => {
+        const publicUrl = `https://storage.googleapis.com/${bucket.name}/${encodeURIComponent(file.name)}`;
+        const fileName = file.name.split('/').pop() || file.name;
+        return {
+          id: fileName,
+          url: publicUrl,
+          kind: kind,
+        };
+      });
+    logger.info('avatar.service.getAvatars.end', { count: avatarList.length });
+    return avatarList;
+  } catch (error) {
+    logger.error({ message: `Error fetching avatars for ${kind}`, error });
+    return [];
+  }
+};

@@ -65,6 +65,7 @@ export const listUserStoreBids = async (userId: string, req: ListItemRequest) =>
         storeItemImageUrl: bid.storeItem.imageUrl,
         storeItemPrice: bid.storeItem.price.toString(),
         storeItemCurrency: bid.storeItem.currency,
+        storeItemQuantity: bid.storeItem.quantity,
         bid: bid.bid.toString(),
         currency: bid.currency,
         createdAt: bid.createdAt,
@@ -152,6 +153,7 @@ export const listUserStoreItemBids = async (userId: string, req: ListItemRequest
       mapRow: bid => ({
         id: bid.id,
         storeItemId: bid.storeItem.id,
+        storeItemQuantity: bid.storeItem.quantity,
         bidderId: bid.bidderId,
         bidderUsername: bid.bidder.username,
         bidderAvatarUrl: bid.bidder.avatarUrl ?? '',
@@ -195,6 +197,7 @@ export const getStoreItemBid = async (db: Tx = prisma, storeItemBidId: string) =
     const bidView: StoreIncomingBidView = {
       id: bid.id,
       storeItemId: bid.storeItem.id,
+      storeItemQuantity: bid.storeItem.quantity,
       bidderId: bid.bidderId,
       bidderUsername: bid.bidder.username,
       bidderAvatarUrl: bid.bidder.avatarUrl ?? '',
@@ -256,6 +259,7 @@ export const listUserStoreSales = async (userId: string, req: ListItemRequest) =
         storeItemDescription: sale.storeItem.description,
         storeItemImageUrl: sale.storeItem.imageUrl,
         storeItemPrice: sale.storeItem.price.toString(),
+        storeItemQuantity: sale.storeItem.quantity,
         storeItemSoldPrice: sale.storeItem.soldPrice?.toString(),
         storeItemCurrency: sale.storeItem.currency,
         createdAt: sale.createdAt,
@@ -313,6 +317,7 @@ export const listUserStorePurchases = async (userId: string, req: ListItemReques
         storeItemDescription: sale.storeItem.description,
         storeItemImageUrl: sale.storeItem.imageUrl,
         storeItemPrice: sale.storeItem.price.toString(),
+        storeItemQuantity: sale.storeItem.quantity,
         storeItemSoldPrice: sale.storeItem.soldPrice?.toString(),
         storeItemCurrency: sale.storeItem.currency,
         createdAt: sale.createdAt,
@@ -377,6 +382,7 @@ export const acceptStoreItemBid = async (storeItemBidId: string): Promise<StoreI
         data: {
           id: updatedBid.id,
           storeItemId: updatedBid.storeItem.id,
+          storeItemQuantity: updatedBid.storeItem.quantity,
           bidderId: updatedBid.bidderId,
           bidderUsername: updatedBid.bidder.username,
           bidderAvatarUrl: updatedBid.bidder.avatarUrl ?? '',
@@ -441,6 +447,7 @@ export const rejectStoreItemBid = async (storeItemBidId: string): Promise<StoreI
       return {
         id: updatedBid.id,
         storeItemId: updatedBid.storeItem.id,
+        storeItemQuantity: updatedBid.storeItem.quantity,
         bidderId: updatedBid.bidderId,
         bidderUsername: updatedBid.bidder.username,
         bidderAvatarUrl: updatedBid.bidder.avatarUrl ?? '',
@@ -494,6 +501,7 @@ export const pendingStoreItemBid = async (
       return {
         id: updatedBid.id,
         storeItemId: updatedBid.storeItem.id,
+        storeItemQuantity: updatedBid.storeItem.quantity,
         bidderId: updatedBid.bidderId,
         bidderUsername: updatedBid.bidder.username,
         bidderAvatarUrl: updatedBid.bidder.avatarUrl ?? '',
@@ -538,6 +546,7 @@ export const cancelStoreItemBid = async (storeItemBidId: string): Promise<StoreU
       return {
         id: updatedBid.id,
         storeItemId: updatedBid.storeItem.id,
+        storeItemQuantity: updatedBid.storeItem.quantity,
         storeItemName: updatedBid.storeItem.name,
         storeItemDescription: updatedBid.storeItem.description,
         storeItemImageUrl: updatedBid.storeItem.imageUrl,

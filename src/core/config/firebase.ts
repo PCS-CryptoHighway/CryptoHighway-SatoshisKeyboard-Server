@@ -12,6 +12,7 @@ try {
   if (!admin.apps.length) {
     admin.initializeApp({
       credential: admin.credential.cert(serviceAccount as admin.ServiceAccount),
+      storageBucket: 'cyriptohighway.firebasestorage.app',
     });
     logger.info('Firebase Admin initialized successfully.');
   }

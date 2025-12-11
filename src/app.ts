@@ -37,6 +37,7 @@ import subscriptionRouter from './features/subscription/subscription.route';
 import clickRouter from './features/click/click.route';
 import uiLogRouter from './features/ui-log/ui-log.route';
 import uiLogPrivateRouter from './features/ui-log/ui-log.private.route';
+import avatarRouter from './features/avatar/avatar.route';
 
 const app = express();
 initEventConsumers();
@@ -65,6 +66,7 @@ app.use(rateLimit({ windowMs: 1 * 60 * 1000, max: process.env.NODE_ENV === 'test
 app.use('/health', healthRouter);
 app.use('/auth', authRouter);
 app.use('/pre-registrations', preRegistrationRouter);
+app.use('/avatars', avatarRouter);
 app.use('/logs', uiLogRouter); // public: UI error logs (no auth)
 
 app.use(authenticator);

@@ -13,6 +13,7 @@ exports.createItemRequestSchema = zod_1.z.object({
         itemCode: zod_1.z.string().regex(/^[A-Z]{3}_\d{3}$/, 'Item code must match the AAA_111 format.'),
         gameId: zod_1.z.string(),
         categoryId: zod_1.z.string(),
+        metadata: zod_1.z.record(zod_1.z.string(), zod_1.z.any()).optional(),
     }),
 });
 /** Item oluşturma komutu şeması. */
@@ -48,6 +49,7 @@ exports.updateItemCommandSchema = zod_1.z.object({
     imageUrl: zod_1.z.string().url('Image URL must be a valid URL.').optional(),
     gameId: zod_1.z.string().optional(),
     categoryId: zod_1.z.string().optional(),
+    metadata: zod_1.z.record(zod_1.z.string(), zod_1.z.any()).optional(),
 });
 exports.deleteItemRequestSchema = schema_1.idParamSchema;
 exports.getItemRequestSchema = schema_1.idParamSchema;

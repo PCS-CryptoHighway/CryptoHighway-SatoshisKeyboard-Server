@@ -1,3 +1,5 @@
+import { JsonValue } from '@prisma/client/runtime/library';
+
 export interface UserItemListView {
   id: string;
   userId: string;
@@ -7,6 +9,7 @@ export interface UserItemListView {
   name: string;
   description: string;
   imageUrl: string;
+  metadata: JsonValue;
 }
 
 export interface UserItemDetailView extends UserItemListView {

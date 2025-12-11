@@ -11,6 +11,7 @@ export const createItemRequestSchema = z.object({
     itemCode: z.string().regex(/^[A-Z]{3}_\d{3}$/, 'Item code must match the AAA_111 format.'),
     gameId: z.string(),
     categoryId: z.string(),
+    metadata: z.record(z.string(), z.any()).optional(),
   }),
 });
 
@@ -49,6 +50,7 @@ export const updateItemCommandSchema = z.object({
   imageUrl: z.string().url('Image URL must be a valid URL.').optional(),
   gameId: z.string().optional(),
   categoryId: z.string().optional(),
+  metadata: z.record(z.string(), z.any()).optional(),
 });
 
 export const deleteItemRequestSchema = idParamSchema;

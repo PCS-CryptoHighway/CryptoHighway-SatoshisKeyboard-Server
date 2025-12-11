@@ -61,6 +61,7 @@ export async function getUserItems(req: ListItemRequest, userId: string) {
         description: userItem.item.description,
         imageUrl: userItem.item.imageUrl,
         createdAt: userItem.createdAt,
+        metadata: userItem.item.metadata,
       }),
     });
 
@@ -127,6 +128,7 @@ export const getUserItemById = async (
             categoryId: true,
             game: { select: { name: true } },
             category: { select: { name: true } },
+            metadata: true,
           },
         },
       },
@@ -165,6 +167,7 @@ export const getUserItemById = async (
       categoryId: userItem.item.categoryId,
       game: userItem.item.game.name,
       category: userItem.item.category.name,
+      metadata: userItem.item.metadata,
     };
 
     logger.info('userItem.get.success', { userItemId });

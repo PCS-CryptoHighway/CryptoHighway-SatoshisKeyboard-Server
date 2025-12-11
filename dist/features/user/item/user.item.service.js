@@ -58,6 +58,7 @@ async function getUserItems(req, userId) {
                 description: userItem.item.description,
                 imageUrl: userItem.item.imageUrl,
                 createdAt: userItem.createdAt,
+                metadata: userItem.item.metadata,
             }),
         });
         // 2) tek sorguda aktif rezervleri topla ve available'ı güncelle
@@ -114,6 +115,7 @@ const getUserItemById = async (db = db_1.default, userItemId) => {
                         categoryId: true,
                         game: { select: { name: true } },
                         category: { select: { name: true } },
+                        metadata: true,
                     },
                 },
             },
@@ -143,6 +145,7 @@ const getUserItemById = async (db = db_1.default, userItemId) => {
             categoryId: userItem.item.categoryId,
             game: userItem.item.game.name,
             category: userItem.item.category.name,
+            metadata: userItem.item.metadata,
         };
         logger_1.default.info('userItem.get.success', { userItemId });
         return view;

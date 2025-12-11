@@ -12,6 +12,7 @@ export interface StoreUserBidView {
   storeItemImageUrl: string;
   storeItemPrice: string;
   storeItemCurrency: GameCurrency;
+  storeItemQuantity: number;
   status: StoreItemBidStatus;
   note?: string;
 }

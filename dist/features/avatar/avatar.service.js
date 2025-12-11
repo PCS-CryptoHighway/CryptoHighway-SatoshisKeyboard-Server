@@ -1,0 +1,38 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.getAvatars = void 0;
+const firebase_1 = __importDefault(require("../../core/config/firebase"));
+const logger_1 = __importDefault(require("../../core/config/logger"));
+const getAvatars = async (kind) => {
+    try {
+        logger_1.default.debug('avatar.service.getAvatars.start', { kind });
+        const bucket = firebase_1.default.storage().bucket();
+        const prefix = `avatars/${kind}/`;
+        const [files] = await bucket.getFiles({
+            prefix: prefix,
+        });
+        logger_1.default.debug('avatar.service.getAvatars.files', { files });
+        const avatarList = files
+            .filter(file => !file.name.endsWith('/'))
+            .map(file => {
+            const publicUrl = `https://storage.googleapis.com/${bucket.name}/${encodeURIComponent(file.name)}`;
+            const fileName = file.name.split('/').pop() || file.name;
+            return {
+                id: fileName,
+                url: publicUrl,
+                kind: kind,
+            };
+        });
+        logger_1.default.info('avatar.service.getAvatars.end', { count: avatarList.length });
+        return avatarList;
+    }
+    catch (error) {
+        logger_1.default.error({ message: `Error fetching avatars for ${kind}`, error });
+        return [];
+    }
+};
+exports.getAvatars = getAvatars;
+//# sourceMappingURL=avatar.service.js.map

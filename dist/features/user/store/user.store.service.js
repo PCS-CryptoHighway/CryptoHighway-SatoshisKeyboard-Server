@@ -55,6 +55,7 @@ const listUserStoreBids = async (userId, req) => {
                 storeItemImageUrl: bid.storeItem.imageUrl,
                 storeItemPrice: bid.storeItem.price.toString(),
                 storeItemCurrency: bid.storeItem.currency,
+                storeItemQuantity: bid.storeItem.quantity,
                 bid: bid.bid.toString(),
                 currency: bid.currency,
                 createdAt: bid.createdAt,
@@ -140,6 +141,7 @@ const listUserStoreItemBids = async (userId, req) => {
             mapRow: bid => ({
                 id: bid.id,
                 storeItemId: bid.storeItem.id,
+                storeItemQuantity: bid.storeItem.quantity,
                 bidderId: bid.bidderId,
                 bidderUsername: bid.bidder.username,
                 bidderAvatarUrl: bid.bidder.avatarUrl ?? '',
@@ -185,6 +187,7 @@ const getStoreItemBid = async (db = db_1.default, storeItemBidId) => {
         const bidView = {
             id: bid.id,
             storeItemId: bid.storeItem.id,
+            storeItemQuantity: bid.storeItem.quantity,
             bidderId: bid.bidderId,
             bidderUsername: bid.bidder.username,
             bidderAvatarUrl: bid.bidder.avatarUrl ?? '',
@@ -243,6 +246,7 @@ const listUserStoreSales = async (userId, req) => {
                 storeItemDescription: sale.storeItem.description,
                 storeItemImageUrl: sale.storeItem.imageUrl,
                 storeItemPrice: sale.storeItem.price.toString(),
+                storeItemQuantity: sale.storeItem.quantity,
                 storeItemSoldPrice: sale.storeItem.soldPrice?.toString(),
                 storeItemCurrency: sale.storeItem.currency,
                 createdAt: sale.createdAt,
@@ -297,6 +301,7 @@ const listUserStorePurchases = async (userId, req) => {
                 storeItemDescription: sale.storeItem.description,
                 storeItemImageUrl: sale.storeItem.imageUrl,
                 storeItemPrice: sale.storeItem.price.toString(),
+                storeItemQuantity: sale.storeItem.quantity,
                 storeItemSoldPrice: sale.storeItem.soldPrice?.toString(),
                 storeItemCurrency: sale.storeItem.currency,
                 createdAt: sale.createdAt,
@@ -365,6 +370,7 @@ const acceptStoreItemBid = async (storeItemBidId) => {
                 data: {
                     id: updatedBid.id,
                     storeItemId: updatedBid.storeItem.id,
+                    storeItemQuantity: updatedBid.storeItem.quantity,
                     bidderId: updatedBid.bidderId,
                     bidderUsername: updatedBid.bidder.username,
                     bidderAvatarUrl: updatedBid.bidder.avatarUrl ?? '',
@@ -432,6 +438,7 @@ const rejectStoreItemBid = async (storeItemBidId) => {
             return {
                 id: updatedBid.id,
                 storeItemId: updatedBid.storeItem.id,
+                storeItemQuantity: updatedBid.storeItem.quantity,
                 bidderId: updatedBid.bidderId,
                 bidderUsername: updatedBid.bidder.username,
                 bidderAvatarUrl: updatedBid.bidder.avatarUrl ?? '',
@@ -486,6 +493,7 @@ const pendingStoreItemBid = async (storeItemBidId) => {
             return {
                 id: updatedBid.id,
                 storeItemId: updatedBid.storeItem.id,
+                storeItemQuantity: updatedBid.storeItem.quantity,
                 bidderId: updatedBid.bidderId,
                 bidderUsername: updatedBid.bidder.username,
                 bidderAvatarUrl: updatedBid.bidder.avatarUrl ?? '',
@@ -533,6 +541,7 @@ const cancelStoreItemBid = async (storeItemBidId) => {
             return {
                 id: updatedBid.id,
                 storeItemId: updatedBid.storeItem.id,
+                storeItemQuantity: updatedBid.storeItem.quantity,
                 storeItemName: updatedBid.storeItem.name,
                 storeItemDescription: updatedBid.storeItem.description,
                 storeItemImageUrl: updatedBid.storeItem.imageUrl,

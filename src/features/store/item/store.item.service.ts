@@ -376,6 +376,7 @@ export const bidStoreItem = async (command: unknown) => {
         storeItemImageUrl: created.storeItem.imageUrl,
         storeItemPrice: created.storeItem.price.toString(),
         storeItemCurrency: created.storeItem.currency,
+        storeItemQuantity: created.storeItem.quantity,
         bid: created.bid.toString(),
         currency: created.currency,
         createdAt: created.createdAt,
