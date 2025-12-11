@@ -22,7 +22,7 @@ export const getAvatars = async (kind: AvatarKind): Promise<AvatarResponse[]> =>
     const avatarList = files
       .filter(file => !file.name.endsWith('/'))
       .map(file => {
-        const publicUrl = `https://storage.googleapis.com/${bucket.name}/${encodeURIComponent(file.name)}`;
+        const publicUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(file.name)}?alt=media`;
         const fileName = file.name.split('/').pop() || file.name;
         return {
           id: fileName,
