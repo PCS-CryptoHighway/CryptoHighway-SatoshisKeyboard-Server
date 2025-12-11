@@ -1,4 +1,4 @@
-import { DeliveryStatus, NotificationDelivery } from '@prisma/client';
+import { DeliveryStatus } from '@prisma/client';
 import logger from '../../../core/config/logger';
 import {
   FcmMessage,
@@ -32,9 +32,13 @@ export const processPushBatch = async (): Promise<number> => {
         body: d.body,
         data: (d.dataJson as { [key: string]: string }) ?? undefined,
       }));
+
       fcmResults = await sendPushNotificationBatch(messages);
+
+      // 👇 GÜNCELLENEN KISIM BURASI
       await updateDeliveryResults(pushableDeliveries, fcmResults);
     }
+
     await markInAppDeliveriesAsSent(inAppOnlyDeliveries);
     logger.info(`[PushService] Successfully processed ${deliveries.length} deliveries.`);
     return deliveries.length;
@@ -48,8 +52,7 @@ export const processPushBatch = async (): Promise<number> => {
 };
 
 /**
- * Atomik olarak 'QUEUED' olan X kaydı bulur, 'SENDING'e çeker ve
- * cihaz token'larıyla birlikte döndürür.
+ * Atomik olarak 'QUEUED' olan X kaydı bulur, 'SENDING'e çeker.
  */
 const claimDeliveries = async (): Promise<DeliveryWithToken[]> => {
   return prisma.$transaction(async tx => {
@@ -92,17 +95,23 @@ const claimDeliveries = async (): Promise<DeliveryWithToken[]> => {
 
 /**
  * FCM'den gelen cevapları veritabanına yazar.
+ * Push gitmese bile SENT olarak işaretler, hatalı tokenları siler.
  */
 const updateDeliveryResults = async (
   deliveries: DeliveryWithToken[],
   fcmResults: FcmResponse[],
 ) => {
   const promises: any[] = [];
+
+  // Toplu silinecek tokenları burada biriktirebiliriz ama
+  // transaction bütünlüğü için promise array içine gömmek daha güvenli.
+
   for (let i = 0; i < deliveries.length; i++) {
     const delivery = deliveries[i];
     const result = fcmResults[i];
 
     if (result.success) {
+      // ✅ BAŞARILI DURUM
       promises.push(
         prisma.notificationDelivery.update({
           where: { id: delivery.id },
@@ -114,23 +123,44 @@ const updateDeliveryResults = async (
         }),
       );
     } else {
+      // ❌ HATA DURUMU (Ama yine de SENT yapıyoruz)
+
+      const errorCode = result.error?.code || 'unknown';
+
+      // Hata koduna göre token ölü mü kontrol et
+      const isDeadToken =
+        errorCode === 'messaging/registration-token-not-registered' ||
+        errorCode === 'messaging/invalid-registration-token';
+
+      // 1. Bildirimi SENT yap (Kullanıcı App içinde görsün)
       promises.push(
         prisma.notificationDelivery.update({
           where: { id: delivery.id },
           data: {
-            status: DeliveryStatus.FAILED,
+            status: DeliveryStatus.SENT, // FAILED yerine SENT
+            sentAt: new Date(),
+            // Hata sebebini ID alanına not düşüyoruz ki debug yaparken anlayalım
+            providerMsgId: `PUSH_FAIL:${errorCode}`,
           },
         }),
       );
+
+      // 2. Eğer token ölüyse, veritabanından sil (Temizlik)
+      if (isDeadToken && delivery.token) {
+        logger.warn(`[PushService] Removing dead token: ${delivery.token}`);
+        promises.push(
+          prisma.deviceToken.deleteMany({
+            where: { token: delivery.token },
+          }),
+        );
+      }
     }
   }
+
+  // Tüm işlemleri paralel olarak çalıştır
   await Promise.all(promises);
 };
 
-/**
- * İşleme sırasında kritik bir hata olursa, 'SENDING'de takılı kalan
- * kayıtları 'QUEUED'a geri döndürür ki bir sonraki döngüde tekrar denensin.
- */
 const requeueFailedBatch = async (ids: string[]) => {
   logger.warn(`[PushService] Re-queuing ${ids.length} deliveries due to processing failure.`);
   await prisma.notificationDelivery.updateMany({

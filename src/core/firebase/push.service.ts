@@ -1,5 +1,5 @@
 import logger from '../config/logger';
-
+import admin from '../../core/config/firebase';
 export type FcmMessage = {
   token: string;
   title: string;
@@ -15,26 +15,53 @@ export type FcmResponse = {
 
 // TODO: Implement real Firebase Admin SDK sendEach method
 export const sendPushNotificationBatch = async (messages: FcmMessage[]): Promise<FcmResponse[]> => {
-  logger.info(`[FirebasePushService] Simulating sending ${messages.length} messages...`);
+  if (messages.length === 0) {
+    return [];
+  }
 
-  const results: FcmResponse[] = messages.map(msg => {
-    if (msg.token === 'INVALID_TOKEN_FOR_TESTING') {
-      return {
-        success: false,
-        error: {
-          code: 'messaging/registration-token-not-registered',
-          message: 'The provided registration token is not registered.',
-        },
-      };
-    }
-    return {
-      success: true,
-      messageId: `fake-fcm-id-${Math.random().toString(36).substring(2, 10)}`,
-    };
-  });
+  const fcmMessages = messages.map(msg => ({
+    token: msg.token,
+    notification: {
+      title: msg.title,
+      body: msg.body,
+    },
+    data: msg.data || {},
+  }));
 
-  await new Promise(resolve => setTimeout(resolve, 250));
+  try {
+    logger.info(`[FirebasePushService] Sending ${messages.length} messages via FCM...`);
+    const batchResponse = await admin.messaging().sendEach(fcmMessages);
+    const results: FcmResponse[] = batchResponse.responses.map(resp => {
+      if (resp.success) {
+        return {
+          success: true,
+          messageId: resp.messageId,
+        };
+      } else {
+        return {
+          success: false,
+          error: {
+            code: resp.error?.code || 'unknown-error',
+            message: resp.error?.message || 'Unknown FCM error',
+          },
+        };
+      }
+    });
 
-  logger.info(`[FirebasePushService] Simulation complete.`);
-  return results;
+    logger.info(
+      `[FirebasePushService] Batch complete. Success: ${batchResponse.successCount}, Failure: ${batchResponse.failureCount}`,
+    );
+
+    return results;
+  } catch (error) {
+    logger.error('[FirebasePushService] Critical error sending batch', { error });
+
+    return messages.map(() => ({
+      success: false,
+      error: {
+        code: 'batch-network-error',
+        message: 'Entire batch failed due to an exception',
+      },
+    }));
+  }
 };

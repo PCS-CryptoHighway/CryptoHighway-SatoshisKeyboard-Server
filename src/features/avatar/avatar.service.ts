@@ -9,6 +9,9 @@ interface AvatarResponse {
   kind: AvatarKind;
 }
 
+export const getDefaultAvatar =
+  'https://firebasestorage.googleapis.com/v0/b/cyriptohighway.firebasestorage.app/o/avatars%2Fhuman%2Fhuman_2.png?alt=media';
+
 export const getAvatars = async (kind: AvatarKind): Promise<AvatarResponse[]> => {
   try {
     logger.debug('avatar.service.getAvatars.start', { kind });

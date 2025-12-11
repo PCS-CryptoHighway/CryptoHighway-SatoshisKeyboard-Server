@@ -119,3 +119,55 @@ export const getNotificationsDeliveryList = async (req: ListItemRequest) => {
     throw prismaProblems(error, 'NotificationDelivery');
   }
 };
+
+export const markNotificationAsRead = async (deliveryId: string) => {
+  try {
+    const context = getSecureContext();
+    const userId = context?.userId;
+    if (!userId) {
+      throw new HttpError(401, 'Unauthorized');
+    }
+    const result = await prisma.notificationDelivery.updateMany({
+      where: {
+        id: deliveryId,
+        userId: userId,
+      },
+      data: {
+        openedAt: new Date(),
+      },
+    });
+    if (result.count === 0) {
+      throw new HttpError(404, 'Notification not found or does not belong to user');
+    }
+    logger.info('notification.delivery.markRead.success', { deliveryId, userId });
+    return { success: true };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'NotificationDelivery');
+  }
+};
+
+export const markAllNotificationsAsRead = async () => {
+  try {
+    const context = getSecureContext();
+    const userId = context?.userId;
+    if (!userId) {
+      throw new HttpError(401, 'Unauthorized');
+    }
+    const result = await prisma.notificationDelivery.updateMany({
+      where: {
+        userId: userId,
+        openedAt: null,
+        status: DeliveryStatus.SENT,
+      },
+      data: {
+        openedAt: new Date(),
+      },
+    });
+    logger.info('notification.delivery.markAllRead.success', { userId, count: result.count });
+    return { count: result.count, success: true };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'NotificationDelivery');
+  }
+};

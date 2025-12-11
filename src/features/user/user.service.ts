@@ -17,13 +17,17 @@ import { listWithCursorKeyset } from '../../utils/cursor-helper';
 import { createOrUpdateUserNotificationPreference } from '../notification/preference/preference.service';
 import { sendRewardEvent } from '../reward/reward.queue';
 import { getSecureContext } from '../../core/config/context';
+import { getDefaultAvatar } from '../avatar/avatar.service';
 
 export async function createUser(data: CreateUserCommand) {
   try {
     logger.info('user.create.start', { data });
     const result = await prisma.$transaction(async tx => {
       const user = await tx.user.create({
-        data,
+        data: {
+          ...data,
+          avatarUrl: data.avatarUrl ?? getDefaultAvatar,
+        },
       });
       logger.info('user.created', { user });
       await assignRole({ userId: user.id, roleName: 'USER', assignedBy: user.id }, tx);

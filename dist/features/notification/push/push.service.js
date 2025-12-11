@@ -28,6 +28,7 @@ const processPushBatch = async () => {
                 data: d.dataJson ?? undefined,
             }));
             fcmResults = await (0, push_service_1.sendPushNotificationBatch)(messages);
+            // 👇 GÜNCELLENEN KISIM BURASI
             await updateDeliveryResults(pushableDeliveries, fcmResults);
         }
         await markInAppDeliveriesAsSent(inAppOnlyDeliveries);
@@ -44,8 +45,7 @@ const processPushBatch = async () => {
 };
 exports.processPushBatch = processPushBatch;
 /**
- * Atomik olarak 'QUEUED' olan X kaydı bulur, 'SENDING'e çeker ve
- * cihaz token'larıyla birlikte döndürür.
+ * Atomik olarak 'QUEUED' olan X kaydı bulur, 'SENDING'e çeker.
  */
 const claimDeliveries = async () => {
     return db_1.default.$transaction(async (tx) => {
@@ -84,13 +84,17 @@ const claimDeliveries = async () => {
 };
 /**
  * FCM'den gelen cevapları veritabanına yazar.
+ * Push gitmese bile SENT olarak işaretler, hatalı tokenları siler.
  */
 const updateDeliveryResults = async (deliveries, fcmResults) => {
     const promises = [];
+    // Toplu silinecek tokenları burada biriktirebiliriz ama
+    // transaction bütünlüğü için promise array içine gömmek daha güvenli.
     for (let i = 0; i < deliveries.length; i++) {
         const delivery = deliveries[i];
         const result = fcmResults[i];
         if (result.success) {
+            // ✅ BAŞARILI DURUM
             promises.push(db_1.default.notificationDelivery.update({
                 where: { id: delivery.id },
                 data: {
@@ -101,20 +105,33 @@ const updateDeliveryResults = async (deliveries, fcmResults) => {
             }));
         }
         else {
+            // ❌ HATA DURUMU (Ama yine de SENT yapıyoruz)
+            const errorCode = result.error?.code || 'unknown';
+            // Hata koduna göre token ölü mü kontrol et
+            const isDeadToken = errorCode === 'messaging/registration-token-not-registered' ||
+                errorCode === 'messaging/invalid-registration-token';
+            // 1. Bildirimi SENT yap (Kullanıcı App içinde görsün)
             promises.push(db_1.default.notificationDelivery.update({
                 where: { id: delivery.id },
                 data: {
-                    status: client_1.DeliveryStatus.FAILED,
+                    status: client_1.DeliveryStatus.SENT, // FAILED yerine SENT
+                    sentAt: new Date(),
+                    // Hata sebebini ID alanına not düşüyoruz ki debug yaparken anlayalım
+                    providerMsgId: `PUSH_FAIL:${errorCode}`,
                 },
             }));
+            // 2. Eğer token ölüyse, veritabanından sil (Temizlik)
+            if (isDeadToken && delivery.token) {
+                logger_1.default.warn(`[PushService] Removing dead token: ${delivery.token}`);
+                promises.push(db_1.default.deviceToken.deleteMany({
+                    where: { token: delivery.token },
+                }));
+            }
         }
     }
+    // Tüm işlemleri paralel olarak çalıştır
     await Promise.all(promises);
 };
-/**
- * İşleme sırasında kritik bir hata olursa, 'SENDING'de takılı kalan
- * kayıtları 'QUEUED'a geri döndürür ki bir sonraki döngüde tekrar denensin.
- */
 const requeueFailedBatch = async (ids) => {
     logger_1.default.warn(`[PushService] Re-queuing ${ids.length} deliveries due to processing failure.`);
     await db_1.default.notificationDelivery.updateMany({

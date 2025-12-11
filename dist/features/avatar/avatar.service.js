@@ -3,9 +3,10 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getAvatars = void 0;
+exports.getAvatars = exports.getDefaultAvatar = void 0;
 const firebase_1 = __importDefault(require("../../core/config/firebase"));
 const logger_1 = __importDefault(require("../../core/config/logger"));
+exports.getDefaultAvatar = 'https://firebasestorage.googleapis.com/v0/b/cyriptohighway.firebasestorage.app/o/avatars%2Fhuman%2Fhuman_2.png?alt=media';
 const getAvatars = async (kind) => {
     try {
         logger_1.default.debug('avatar.service.getAvatars.start', { kind });

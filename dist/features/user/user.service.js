@@ -29,12 +29,16 @@ const cursor_helper_1 = require("../../utils/cursor-helper");
 const preference_service_1 = require("../notification/preference/preference.service");
 const reward_queue_1 = require("../reward/reward.queue");
 const context_1 = require("../../core/config/context");
+const avatar_service_1 = require("../avatar/avatar.service");
 async function createUser(data) {
     try {
         logger_1.default.info('user.create.start', { data });
         const result = await db_1.default.$transaction(async (tx) => {
             const user = await tx.user.create({
-                data,
+                data: {
+                    ...data,
+                    avatarUrl: data.avatarUrl ?? avatar_service_1.getDefaultAvatar,
+                },
             });
             logger_1.default.info('user.created', { user });
             await (0, role_service_1.assignRole)({ userId: user.id, roleName: 'USER', assignedBy: user.id }, tx);

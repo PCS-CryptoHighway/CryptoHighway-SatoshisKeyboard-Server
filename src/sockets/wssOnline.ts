@@ -5,6 +5,7 @@ import admin from '../core/config/firebase';
 import { publisher, PubSubEvent, subscriber } from '../core/config/redis';
 import { Position, PositionCloseReason } from '@prisma/client';
 import { closePosition } from '../features/leverage/position/position.service';
+import { NOTIFICATION_CHANNEL } from '../workers/notification-event.worker';
 
 const POSITION_CHANGE_CHANNEL = 'positions:change';
 const PNL_UPDATE_CHANNEL = 'pnl:update';
@@ -23,7 +24,7 @@ const REDIS_WATCH_PREFIX = 'ws:watch:';
 interface AuthedSocket extends WebSocket {
   uid?: string;
   tokenExp?: number;
-  subscriptions?: Set<'presence' | 'pnl' | 'positions'>;
+  subscriptions?: Set<'presence' | 'pnl' | 'positions' | 'notifications'>;
   watchPositions?: Set<string>;
 }
 
@@ -120,7 +121,7 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
       case 'subscribe': {
         const topics = Array.isArray(message.payload?.topics) ? message.payload.topics : [];
         for (const t of topics) {
-          if (t === 'presence' || t === 'pnl' || t === 'positions') {
+          if (t === 'presence' || t === 'pnl' || t === 'positions' || t === 'notifications') {
             ws.subscriptions!.add(t);
           }
         }
@@ -183,7 +184,7 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
       case 'unsubscribe': {
         const topics = Array.isArray(message.payload?.topics) ? message.payload.topics : [];
         for (const t of topics) {
-          if (t === 'presence' || t === 'pnl' || t === 'positions') {
+          if (t === 'presence' || t === 'pnl' || t === 'positions' || t === 'notifications') {
             ws.subscriptions!.delete(t);
           }
         }
@@ -363,6 +364,27 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
       }
     });
     logger.info(`WS: subscribed ${EQUITY_UPDATE_CHANNEL}`);
+
+    await subscriber.subscribe(NOTIFICATION_CHANNEL, message => {
+      try {
+        const evt = JSON.parse(message) as {
+          userId: string;
+          type: string;
+        };
+        if (!evt?.userId) return;
+        const clientInfo = clients.get(evt.userId);
+        if (!clientInfo) return;
+        const { ws } = clientInfo;
+        if (ws.readyState !== WebSocket.OPEN) return;
+        if (!ws.subscriptions?.has('notifications')) return;
+        sendToClient(evt.userId, {
+          type: 'notificationReceived',
+        });
+      } catch (e) {
+        logger.error(`Redis notifications:new parse error: ${String(e)}`);
+      }
+    });
+    logger.info(`WS: subscribed ${NOTIFICATION_CHANNEL}`);
   } catch (err) {
     logger.error(`WS: Redis subscribe fail: ${String(err)}`);
   }

@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getNotificationsDeliveryList = exports.createManyDeliveries = exports.createNotificationDelivery = void 0;
+exports.markAllNotificationsAsRead = exports.markNotificationAsRead = exports.getNotificationsDeliveryList = exports.createManyDeliveries = exports.createNotificationDelivery = void 0;
 const error_1 = require("../../../core/types/error");
 const problems_1 = require("../../../utils/problems");
 const validate_1 = require("../../../utils/validate");
@@ -109,4 +109,60 @@ const getNotificationsDeliveryList = async (req) => {
     }
 };
 exports.getNotificationsDeliveryList = getNotificationsDeliveryList;
+const markNotificationAsRead = async (deliveryId) => {
+    try {
+        const context = (0, context_1.getSecureContext)();
+        const userId = context?.userId;
+        if (!userId) {
+            throw new error_1.HttpError(401, 'Unauthorized');
+        }
+        const result = await db_1.default.notificationDelivery.updateMany({
+            where: {
+                id: deliveryId,
+                userId: userId,
+            },
+            data: {
+                openedAt: new Date(),
+            },
+        });
+        if (result.count === 0) {
+            throw new error_1.HttpError(404, 'Notification not found or does not belong to user');
+        }
+        logger_1.default.info('notification.delivery.markRead.success', { deliveryId, userId });
+        return { success: true };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'NotificationDelivery');
+    }
+};
+exports.markNotificationAsRead = markNotificationAsRead;
+const markAllNotificationsAsRead = async () => {
+    try {
+        const context = (0, context_1.getSecureContext)();
+        const userId = context?.userId;
+        if (!userId) {
+            throw new error_1.HttpError(401, 'Unauthorized');
+        }
+        const result = await db_1.default.notificationDelivery.updateMany({
+            where: {
+                userId: userId,
+                openedAt: null,
+                status: client_1.DeliveryStatus.SENT,
+            },
+            data: {
+                openedAt: new Date(),
+            },
+        });
+        logger_1.default.info('notification.delivery.markAllRead.success', { userId, count: result.count });
+        return { count: result.count, success: true };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'NotificationDelivery');
+    }
+};
+exports.markAllNotificationsAsRead = markAllNotificationsAsRead;
 //# sourceMappingURL=delivery.service.js.map

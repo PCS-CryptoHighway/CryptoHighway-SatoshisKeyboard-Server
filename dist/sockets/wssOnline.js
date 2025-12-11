@@ -11,6 +11,7 @@ const url_1 = require("url");
 const firebase_1 = __importDefault(require("../core/config/firebase"));
 const redis_1 = require("../core/config/redis");
 const position_service_1 = require("../features/leverage/position/position.service");
+const notification_event_worker_1 = require("../workers/notification-event.worker");
 const POSITION_CHANGE_CHANNEL = 'positions:change';
 const PNL_UPDATE_CHANNEL = 'pnl:update';
 const EQUITY_UPDATE_CHANNEL = 'equity:update';
@@ -111,7 +112,7 @@ async function handleClientMessage(ws, userId, messageString) {
             case 'subscribe': {
                 const topics = Array.isArray(message.payload?.topics) ? message.payload.topics : [];
                 for (const t of topics) {
-                    if (t === 'presence' || t === 'pnl' || t === 'positions') {
+                    if (t === 'presence' || t === 'pnl' || t === 'positions' || t === 'notifications') {
                         ws.subscriptions.add(t);
                     }
                 }
@@ -166,7 +167,7 @@ async function handleClientMessage(ws, userId, messageString) {
             case 'unsubscribe': {
                 const topics = Array.isArray(message.payload?.topics) ? message.payload.topics : [];
                 for (const t of topics) {
-                    if (t === 'presence' || t === 'pnl' || t === 'positions') {
+                    if (t === 'presence' || t === 'pnl' || t === 'positions' || t === 'notifications') {
                         ws.subscriptions.delete(t);
                     }
                 }
@@ -338,6 +339,28 @@ async function initializeRedisSubscriptionsForWs(wss) {
             }
         });
         logger_1.default.info(`WS: subscribed ${EQUITY_UPDATE_CHANNEL}`);
+        await redis_1.subscriber.subscribe(notification_event_worker_1.NOTIFICATION_CHANNEL, message => {
+            try {
+                const evt = JSON.parse(message);
+                if (!evt?.userId)
+                    return;
+                const clientInfo = clients.get(evt.userId);
+                if (!clientInfo)
+                    return;
+                const { ws } = clientInfo;
+                if (ws.readyState !== ws_1.WebSocket.OPEN)
+                    return;
+                if (!ws.subscriptions?.has('notifications'))
+                    return;
+                sendToClient(evt.userId, {
+                    type: 'notificationReceived',
+                });
+            }
+            catch (e) {
+                logger_1.default.error(`Redis notifications:new parse error: ${String(e)}`);
+            }
+        });
+        logger_1.default.info(`WS: subscribed ${notification_event_worker_1.NOTIFICATION_CHANNEL}`);
     }
     catch (err) {
         logger_1.default.error(`WS: Redis subscribe fail: ${String(err)}`);

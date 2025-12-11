@@ -6,6 +6,9 @@ import {
   NotificationEventPayload,
   NOTIFICATION_QUEUE_NAME,
 } from '../features/notification/notification.queue';
+import { publisher } from '../core/config/redis';
+
+export const NOTIFICATION_CHANNEL = 'notifications:new';
 
 export class NotificationEventWorker {
   private worker: Worker | null = null;
@@ -20,6 +23,25 @@ export class NotificationEventWorker {
       async (job: Job<NotificationEventPayload>) => {
         logger.debug(`[NotificationEventWorker] processing job ${job.id}`);
         await sendNotification(job.data);
+        publisher
+          .publish(
+            NOTIFICATION_CHANNEL,
+            JSON.stringify({
+              userId: job.data.userId,
+              type: 'NEW_NOTIFICATION',
+            }),
+          )
+          .then(() => {
+            logger.debug(
+              `[NotificationEventWorker] published notification to channel ${NOTIFICATION_CHANNEL}`,
+            );
+          })
+          .catch(err => {
+            logger.error(
+              `[NotificationEventWorker] failed to publish notification to channel ${NOTIFICATION_CHANNEL}`,
+              { error: err },
+            );
+          });
       },
       {
         connection: bullmqConnection,
