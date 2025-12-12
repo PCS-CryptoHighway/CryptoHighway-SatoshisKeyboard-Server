@@ -28,10 +28,10 @@ class StoreProviderService {
         }
         return adapter.validatePurchase(payload.token, payload.productId);
     }
-    async consume(provider, token) {
+    async consume(provider, token, productId) {
         const adapter = this.adapters.get(provider);
         if (adapter) {
-            await adapter.consumePurchase(token);
+            await adapter.consumePurchase(token, productId);
         }
     }
     async getProducts(provider) {

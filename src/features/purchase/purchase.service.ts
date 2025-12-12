@@ -83,6 +83,8 @@ export const purchase = async (data: unknown) => {
       transactionId: validationResult.transactionId,
       originalTransactionId: validationResult.originalTransactionId ?? '',
     };
+
+    const purchase = await _processPurchaseTransaction(fullPurchaseData, transactionPayload);
     try {
       await storeProviderService.consume(command.provider, command.receipt, providerProductId);
       logger.info('purchase.consume.success', { transactionId: validationResult.transactionId });
@@ -92,7 +94,7 @@ export const purchase = async (data: unknown) => {
         receipt: command.receipt,
       });
     }
-    return _processPurchaseTransaction(fullPurchaseData, transactionPayload);
+    return purchase;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Purchase');

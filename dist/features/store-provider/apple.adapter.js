@@ -101,8 +101,11 @@ class AppleStoreAdapter {
             };
         }
     }
-    async consumePurchase(purchaseToken) {
-        logger_1.default.debug('Apple.consumePurchase called, but no action is needed.', { purchaseToken });
+    async consumePurchase(purchaseToken, productId) {
+        logger_1.default.debug('Apple.consumePurchase called, but no action is needed.', {
+            purchaseToken,
+            productId,
+        });
         return Promise.resolve();
     }
     async getSubscription(token, subscriptionId) {

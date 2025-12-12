@@ -62,19 +62,18 @@ const purchase = async (data) => {
             transactionId: validationResult.transactionId,
             originalTransactionId: validationResult.originalTransactionId ?? '',
         };
-        if (command.provider === client_1.PaymentProvider.GOOGLE) {
-            try {
-                await store_provider_1.default.consume(command.provider, command.receipt);
-                logger_1.default.info('purchase.consume.success', { transactionId: validationResult.transactionId });
-            }
-            catch (consumeError) {
-                logger_1.default.error('purchase.consume.failed', {
-                    error: consumeError,
-                    receipt: command.receipt,
-                });
-            }
+        const purchase = await _processPurchaseTransaction(fullPurchaseData, transactionPayload);
+        try {
+            await store_provider_1.default.consume(command.provider, command.receipt, providerProductId);
+            logger_1.default.info('purchase.consume.success', { transactionId: validationResult.transactionId });
         }
-        return _processPurchaseTransaction(fullPurchaseData, transactionPayload);
+        catch (consumeError) {
+            logger_1.default.error('purchase.consume.failed', {
+                error: consumeError,
+                receipt: command.receipt,
+            });
+        }
+        return purchase;
     }
     catch (error) {
         if (error instanceof error_1.HttpError)

@@ -70,10 +70,11 @@ class GoogleStoreAdapter {
             };
         }
     }
-    async consumePurchase(purchaseToken) {
+    async consumePurchase(purchaseToken, productId) {
         await this.publisher.purchases.products.consume({
             packageName: this.packageName,
             token: purchaseToken,
+            productId: productId,
         });
     }
     async getSubscription(token, subscriptionId) {
