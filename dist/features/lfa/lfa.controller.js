@@ -9,8 +9,8 @@ const claimLfaHandler = async (req, res, next) => {
             userId,
             combo: req.body.combo,
         };
-        const result = await (0, lfa_service_1.claimLfa)(command);
-        res.status(200).json({ data: result });
+        await (0, lfa_service_1.claimLfa)(command);
+        res.status(204).send();
     }
     catch (error) {
         next(error);

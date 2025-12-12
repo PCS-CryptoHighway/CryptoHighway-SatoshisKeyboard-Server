@@ -9,8 +9,8 @@ export const claimLfaHandler = async (req: AuthRequest, res: Response, next: Nex
       userId,
       combo: req.body.combo,
     };
-    const result = await claimLfa(command);
-    res.status(200).json({ data: result });
+    await claimLfa(command);
+    res.status(204).send();
   } catch (error) {
     next(error);
   }
