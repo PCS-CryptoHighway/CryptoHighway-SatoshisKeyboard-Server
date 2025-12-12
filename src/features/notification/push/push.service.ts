@@ -130,7 +130,8 @@ const updateDeliveryResults = async (
       // Hata koduna göre token ölü mü kontrol et
       const isDeadToken =
         errorCode === 'messaging/registration-token-not-registered' ||
-        errorCode === 'messaging/invalid-registration-token';
+        errorCode === 'messaging/invalid-registration-token' ||
+        errorCode === 'messaging/invalid-argument';
 
       // 1. Bildirimi SENT yap (Kullanıcı App içinde görsün)
       promises.push(

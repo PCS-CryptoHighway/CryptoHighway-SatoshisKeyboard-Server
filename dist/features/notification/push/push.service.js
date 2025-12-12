@@ -109,7 +109,8 @@ const updateDeliveryResults = async (deliveries, fcmResults) => {
             const errorCode = result.error?.code || 'unknown';
             // Hata koduna göre token ölü mü kontrol et
             const isDeadToken = errorCode === 'messaging/registration-token-not-registered' ||
-                errorCode === 'messaging/invalid-registration-token';
+                errorCode === 'messaging/invalid-registration-token' ||
+                errorCode === 'messaging/invalid-argument';
             // 1. Bildirimi SENT yap (Kullanıcı App içinde görsün)
             promises.push(db_1.default.notificationDelivery.update({
                 where: { id: delivery.id },

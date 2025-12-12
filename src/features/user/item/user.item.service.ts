@@ -3,9 +3,9 @@ import logger from '../../../core/config/logger';
 import { buildWhere } from '../../../utils/filter-parser';
 import { buildOrderBy } from '../../../utils/order-by';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
-import { Prisma, UserItemReservationStatus } from '@prisma/client';
+import { GameCurrency, Prisma, UserItemReservationStatus } from '@prisma/client';
 import { USER_ITEM_SORT_CFG, USER_ITEM_CURSOR_DEFAULTS } from './user.item.config';
-import { UserItemDetailView, UserItemListView } from './user.item.types';
+import { UserGameItemView, UserItemDetailView, UserItemListView } from './user.item.types';
 import { prismaProblems } from '../../../utils/problems';
 import { ErrorCode, HttpError } from '../../../core/types/error';
 import prisma from '../../../core/config/db';
@@ -312,4 +312,26 @@ export async function transferUserItem(tx: TxOnly, cmd: unknown) {
   });
 
   return { transferred: true, quantity };
+}
+
+export async function getUserGameItems(userId: string, game: string): Promise<UserGameItemView[]> {
+  try {
+    logger.debug('user.game.items.get.start', { userId, game });
+    const items = await prisma.userItem.findMany({
+      where: { userId, item: { game: { slug: game } } },
+      include: { item: true },
+    });
+    logger.info('user.game.items.get.success', { userId, game, count: items.length });
+    return items.map(item => ({
+      id: item.id,
+      name: item.item.name,
+      description: item.item.description,
+      imageUrl: item.item.imageUrl,
+      metadata: item.item.metadata,
+      itemCode: item.item.itemCode,
+    }));
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'UserItem');
+  }
 }

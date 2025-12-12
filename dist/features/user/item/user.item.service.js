@@ -8,6 +8,7 @@ exports.getUserItems = getUserItems;
 exports.releaseUserItemReservation = releaseUserItemReservation;
 exports.soldoutUserItemReservation = soldoutUserItemReservation;
 exports.transferUserItem = transferUserItem;
+exports.getUserGameItems = getUserGameItems;
 const logger_1 = __importDefault(require("../../../core/config/logger"));
 const filter_parser_1 = require("../../../utils/filter-parser");
 const order_by_1 = require("../../../utils/order-by");
@@ -279,5 +280,28 @@ async function transferUserItem(tx, cmd) {
         quantity,
     });
     return { transferred: true, quantity };
+}
+async function getUserGameItems(userId, game) {
+    try {
+        logger_1.default.debug('user.game.items.get.start', { userId, game });
+        const items = await db_1.default.userItem.findMany({
+            where: { userId, item: { game: { slug: game } } },
+            include: { item: true },
+        });
+        logger_1.default.info('user.game.items.get.success', { userId, game, count: items.length });
+        return items.map(item => ({
+            id: item.id,
+            name: item.item.name,
+            description: item.item.description,
+            imageUrl: item.item.imageUrl,
+            metadata: item.item.metadata,
+            itemCode: item.item.itemCode,
+        }));
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'UserItem');
+    }
 }
 //# sourceMappingURL=user.item.service.js.map

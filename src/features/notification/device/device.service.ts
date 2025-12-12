@@ -12,10 +12,12 @@ export const createOrRefreshDeviceToken = async (data: unknown) => {
   try {
     const parsed = validate(createDeviceTokenCommandSchema, data);
     logger.debug('device.create.start', { userId: parsed.userId, token: mask(parsed.token) });
+
     const existing = await prisma.deviceToken.findUnique({
       where: { token: parsed.token },
       select: { id: true, userId: true },
     });
+
     if (existing && existing.userId && existing.userId !== parsed.userId) {
       throw new HttpError(
         409,
@@ -24,16 +26,37 @@ export const createOrRefreshDeviceToken = async (data: unknown) => {
         ErrorCode.CONFLICT,
       );
     }
-    const result = await prisma.deviceToken.upsert({
-      where: { token: parsed.token },
-      create: parsed,
-      update: {
-        ...parsed,
-        lastSeenAt: new Date(),
-        enabled: true,
-        revokedAt: null,
-      },
+
+    // Transaction: ya hepsi başarılı ya hiçbiri
+    const result = await prisma.$transaction(async tx => {
+      // 1) Yeni token'ı upsert et (önce bunu yap, başarısız olursa eski tokenlara dokunulmaz)
+      const newToken = await tx.deviceToken.upsert({
+        where: { token: parsed.token },
+        create: parsed,
+        update: {
+          ...parsed,
+          lastSeenAt: new Date(),
+          enabled: true,
+          revokedAt: null,
+        },
+      });
+
+      // 2) Kullanıcının diğer tüm token'larını devre dışı bırak
+      await tx.deviceToken.updateMany({
+        where: {
+          userId: parsed.userId,
+          id: { not: newToken.id }, // Yeni token hariç
+          enabled: true,
+        },
+        data: {
+          enabled: false,
+          revokedAt: new Date(),
+        },
+      });
+
+      return newToken;
     });
+
     logger.info('device.create.success', { deviceId: result.id });
     return result;
   } catch (error) {

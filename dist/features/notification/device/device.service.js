@@ -23,15 +23,32 @@ const createOrRefreshDeviceToken = async (data) => {
         if (existing && existing.userId && existing.userId !== parsed.userId) {
             throw new error_1.HttpError(409, 'Device token belongs to another user', undefined, error_1.ErrorCode.CONFLICT);
         }
-        const result = await db_1.default.deviceToken.upsert({
-            where: { token: parsed.token },
-            create: parsed,
-            update: {
-                ...parsed,
-                lastSeenAt: new Date(),
-                enabled: true,
-                revokedAt: null,
-            },
+        // Transaction: ya hepsi başarılı ya hiçbiri
+        const result = await db_1.default.$transaction(async (tx) => {
+            // 1) Yeni token'ı upsert et (önce bunu yap, başarısız olursa eski tokenlara dokunulmaz)
+            const newToken = await tx.deviceToken.upsert({
+                where: { token: parsed.token },
+                create: parsed,
+                update: {
+                    ...parsed,
+                    lastSeenAt: new Date(),
+                    enabled: true,
+                    revokedAt: null,
+                },
+            });
+            // 2) Kullanıcının diğer tüm token'larını devre dışı bırak
+            await tx.deviceToken.updateMany({
+                where: {
+                    userId: parsed.userId,
+                    id: { not: newToken.id }, // Yeni token hariç
+                    enabled: true,
+                },
+                data: {
+                    enabled: false,
+                    revokedAt: new Date(),
+                },
+            });
+            return newToken;
         });
         logger_1.default.info('device.create.success', { deviceId: result.id });
         return result;

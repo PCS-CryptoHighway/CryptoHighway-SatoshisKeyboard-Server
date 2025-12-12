@@ -18,3 +18,12 @@ export interface UserItemDetailView extends UserItemListView {
   game: string;
   category: string;
 }
+
+export interface UserGameItemView {
+  id: string;
+  itemCode: string;
+  name: string;
+  description: string;
+  imageUrl: string;
+  metadata: JsonValue;
+}
