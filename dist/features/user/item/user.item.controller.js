@@ -29,9 +29,8 @@ async function getUserItemByIdHandler(req, res, next) {
 }
 async function getUserGameItemsHandler(req, res, next) {
     try {
-        const { id: userId } = req.params;
-        const { game } = req.query;
-        const result = await (0, user_item_service_1.getUserGameItems)(userId, game);
+        const { id: userId, gameSlug } = req.params;
+        const result = await (0, user_item_service_1.getUserGameItems)(userId, gameSlug);
         res.status(200).json({ data: result });
     }
     catch (error) {
