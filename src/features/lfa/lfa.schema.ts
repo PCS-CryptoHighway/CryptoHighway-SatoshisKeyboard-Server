@@ -1,14 +1,12 @@
 import z from 'zod';
 
-export const lfaClaimSchema = z
-  .object({
-    body: z
-      .object({
-        combo: z.number().int().min(1, 'Combo must be greater than 0'),
-      })
-      .strict(),
-  })
-  .strict();
+export const lfaClaimSchema = z.object({
+  body: z
+    .object({
+      combo: z.number().int().min(1, 'Combo must be greater than 0'),
+    })
+    .strict(),
+});
 
 export const lfaClaimCommandSchema = z
   .object({

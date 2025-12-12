@@ -34,7 +34,6 @@ import purchaseRouter from './features/purchase/purchase.route';
 import notificationRouter from './features/notification/notification.route';
 import rewardRouter from './features/reward/reward.route';
 import subscriptionRouter from './features/subscription/subscription.route';
-import clickRouter from './features/click/click.route';
 import uiLogRouter from './features/ui-log/ui-log.route';
 import uiLogPrivateRouter from './features/ui-log/ui-log.private.route';
 import avatarRouter from './features/avatar/avatar.route';
