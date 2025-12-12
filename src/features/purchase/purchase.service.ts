@@ -83,6 +83,17 @@ export const purchase = async (data: unknown) => {
       transactionId: validationResult.transactionId,
       originalTransactionId: validationResult.originalTransactionId ?? '',
     };
+    if (command.provider === PaymentProvider.GOOGLE) {
+      try {
+        await storeProviderService.consume(command.provider, command.receipt);
+        logger.info('purchase.consume.success', { transactionId: validationResult.transactionId });
+      } catch (consumeError) {
+        logger.error('purchase.consume.failed', {
+          error: consumeError,
+          receipt: command.receipt,
+        });
+      }
+    }
     return _processPurchaseTransaction(fullPurchaseData, transactionPayload);
   } catch (error) {
     if (error instanceof HttpError) throw error;

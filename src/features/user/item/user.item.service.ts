@@ -3,7 +3,7 @@ import logger from '../../../core/config/logger';
 import { buildWhere } from '../../../utils/filter-parser';
 import { buildOrderBy } from '../../../utils/order-by';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
-import { GameCurrency, Prisma, UserItemReservationStatus } from '@prisma/client';
+import { Prisma, UserItemReservationStatus } from '@prisma/client';
 import { USER_ITEM_SORT_CFG, USER_ITEM_CURSOR_DEFAULTS } from './user.item.config';
 import { UserGameItemView, UserItemDetailView, UserItemListView } from './user.item.types';
 import { prismaProblems } from '../../../utils/problems';
