@@ -32,7 +32,7 @@ export interface IStoreAdapter {
 
   validatePurchase(receiptToken: string, productId?: string): Promise<IValidationResult>;
 
-  consumePurchase(purchaseToken: string): Promise<void>;
+  consumePurchase(purchaseToken: string, productId: string): Promise<void>;
   getSubscription(token: string, subscriptionId: string): Promise<ISubscriptionDetails | null>;
 }
 

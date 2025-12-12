@@ -33,10 +33,10 @@ export class StoreProviderService {
 
     return adapter.validatePurchase(payload.token, payload.productId);
   }
-  async consume(provider: PaymentProvider, token: string): Promise<void> {
+  async consume(provider: PaymentProvider, token: string, productId: string): Promise<void> {
     const adapter = this.adapters.get(provider);
     if (adapter) {
-      await adapter.consumePurchase(token);
+      await adapter.consumePurchase(token, productId);
     }
   }
   async getProducts(provider: PaymentProvider) {

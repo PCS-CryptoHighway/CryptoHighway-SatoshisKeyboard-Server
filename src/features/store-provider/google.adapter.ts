@@ -84,10 +84,11 @@ export class GoogleStoreAdapter implements IStoreAdapter {
     }
   }
 
-  async consumePurchase(purchaseToken: string): Promise<void> {
+  async consumePurchase(purchaseToken: string, productId: string): Promise<void> {
     await this.publisher.purchases.products.consume({
       packageName: this.packageName,
       token: purchaseToken,
+      productId: productId,
     });
   }
 

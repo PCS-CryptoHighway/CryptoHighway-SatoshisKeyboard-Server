@@ -131,8 +131,11 @@ export class AppleStoreAdapter implements IStoreAdapter {
     }
   }
 
-  async consumePurchase(purchaseToken: string): Promise<void> {
-    logger.debug('Apple.consumePurchase called, but no action is needed.', { purchaseToken });
+  async consumePurchase(purchaseToken: string, productId: string): Promise<void> {
+    logger.debug('Apple.consumePurchase called, but no action is needed.', {
+      purchaseToken,
+      productId,
+    });
     return Promise.resolve();
   }
 
