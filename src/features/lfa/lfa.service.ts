@@ -10,7 +10,7 @@ export const claimLfa = async (cmd: unknown) => {
     const parsed = validate(lfaClaimCommandSchema, cmd);
     const { userId, combo } = parsed;
     await prisma.$transaction(async tx => {
-      depositFunds(tx, {
+      await depositFunds(tx, {
         userId: userId,
         amount: combo,
         currency: 'USD',

@@ -15,7 +15,7 @@ const claimLfa = async (cmd) => {
         const parsed = (0, validate_1.validate)(lfa_schema_1.lfaClaimCommandSchema, cmd);
         const { userId, combo } = parsed;
         await db_1.default.$transaction(async (tx) => {
-            (0, wallet_service_1.depositFunds)(tx, {
+            await (0, wallet_service_1.depositFunds)(tx, {
                 userId: userId,
                 amount: combo,
                 currency: 'USD',
