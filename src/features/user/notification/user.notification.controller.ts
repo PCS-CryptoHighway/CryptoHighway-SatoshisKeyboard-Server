@@ -2,6 +2,10 @@ import { NextFunction, Response } from 'express';
 import { AuthRequest } from '../../../core/types/request';
 import { listItemRequestSchema } from '../../../core/types/schema';
 import { getNotificationsDeliveryList } from '../../notification/delivery/delivery.service';
+import {
+  markNotificationAsRead,
+  markAllNotificationsAsRead,
+} from '../../notification/delivery/delivery.service';
 
 //TODO: görüntülenen bildirimleri işaretleme yazılacak
 //TODO: Testler yazılacak
@@ -14,6 +18,33 @@ export const getUserNotificationsHandler = async (
   try {
     const query = listItemRequestSchema.parse({ query: req.query });
     const result = await getNotificationsDeliveryList(query);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const markNotificationAsReadHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { id } = req.params;
+    const result = await markNotificationAsRead(id);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const markAllNotificationsAsReadHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const result = await markAllNotificationsAsRead();
     res.status(200).json(result);
   } catch (error) {
     next(error);
