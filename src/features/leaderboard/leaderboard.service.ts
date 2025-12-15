@@ -14,6 +14,8 @@ import {
   MERGEFALL_LEADERBOARD_SORT_CFG,
   MARKET_LEADERBOARD_CURSOR_DEFAULTS,
   MARKET_LEADERBOARD_SORT_CFG,
+  LFA_LEADERBOARD_CURSOR_DEFAULTS,
+  LFA_LEADERBOARD_SORT_CFG,
 } from './leaderboard.config';
 import { listWithCursorKeyset } from '../../utils/cursor-helper';
 import { Prisma } from '@prisma/client';
@@ -36,6 +38,8 @@ export const getLeaderboard = async (title: string, req: ListItemRequest) => {
         return getMarketLeaderboard(req);
       case 'wallet':
         return getWalletLeaderboard(req);
+      case 'lfa':
+        return getLfaLeaderboard(req);
       default:
         throw new HttpError(400, 'Invalid leaderboard title');
     }
@@ -275,6 +279,62 @@ const getWalletLeaderboard = async (req: ListItemRequest) => {
     logger.debug('walletLeaderboard.get.start', { cursor, limit, query });
     const result = await getUsdWalletLeaderboard({ cursor, limit });
     logger.info('walletLeaderboard.get.success', { count: result.data.length });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Leaderboard');
+  }
+};
+
+const getLfaLeaderboard = async (req: ListItemRequest) => {
+  try {
+    const { cursor, limit, query } = req.query;
+    logger.debug('lfaLeaderboard.get.start', { cursor, limit, query });
+
+    const { periodType, periodQueryRest } = extractPeriodFromQuery(query);
+    const { periodStart } = resolveCurrentPeriod(periodType);
+
+    const isAdmin = hasRole('ADMIN');
+    const whereFilters = isAdmin ? buildWhere({ query: periodQueryRest }) : {};
+
+    const baseWhere: Prisma.LfaLeaderboardWhereInput = {
+      periodType,
+      periodStart,
+      ...whereFilters,
+    };
+
+    const orderByRaw = buildOrderBy(
+      undefined,
+      LFA_LEADERBOARD_SORT_CFG,
+      LFA_LEADERBOARD_CURSOR_DEFAULTS,
+    );
+
+    const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+
+    const result = await listWithCursorKeyset<
+      Prisma.LfaLeaderboardWhereInput,
+      Prisma.LfaLeaderboardGetPayload<{ include: { user: true } }>,
+      LeaderboardListView
+    >({
+      prismaFindMany: args =>
+        prisma.lfaLeaderboard.findMany({
+          ...(args as Prisma.LfaLeaderboardFindManyArgs),
+          include: { user: true },
+        }),
+      sortCfg: LFA_LEADERBOARD_SORT_CFG,
+      cursorDefaults: LFA_LEADERBOARD_CURSOR_DEFAULTS,
+      where: baseWhere,
+      orderByRaw,
+      limit: take,
+      mapRow: row => ({
+        id: row.id,
+        username: row.user.username,
+        avatarUrl: row.user.avatarUrl ?? '',
+        score: row.bestScore.toString(),
+      }),
+    });
+
+    logger.info('lfaLeaderboard.get.success', { count: result.data.length });
     return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;

@@ -7,6 +7,7 @@ import {
   FightArenaLeaderboardJob,
   MergefallLeaderboardJob,
   MarketLeaderboardJob,
+  LfaLeaderboardJob,
 } from './leaderboard.queue';
 import { getPeriodStartsForDate } from '../../utils/time';
 
@@ -20,6 +21,8 @@ export async function handleLeaderboardJob(payload: LeaderboardJobPayload) {
       return handleMergefallLeaderboard(payload);
     case 'MARKET':
       return handleMarketLeaderboard(payload);
+    case 'LFA':
+      return handleLfaLeaderboard(payload);
     default: {
       const _exhaustive: never = payload;
       logger.warn('[LeaderboardHandler] unknown payload kind', payload);
@@ -266,4 +269,58 @@ async function handleMarketLeaderboard(job: MarketLeaderboardJob) {
   }
 
   logger.debug('[LeaderboardHandler] MARKET done', { userId: job.userId });
+}
+
+/* ---------------- LFA ---------------- */
+
+async function handleLfaLeaderboard(job: LfaLeaderboardJob) {
+  const scoredAt = new Date(job.scoredAt);
+  const periods = getPeriodStartsForDate(scoredAt);
+
+  logger.debug('[LeaderboardHandler] LFA start', { job });
+
+  for (const { periodType, periodStart } of periods) {
+    await prisma.$transaction(async tx => {
+      const existing = await tx.lfaLeaderboard.findUnique({
+        where: {
+          userId_periodType_periodStart: {
+            userId: job.userId,
+            periodType,
+            periodStart,
+          },
+        },
+      });
+
+      if (!existing) {
+        await tx.lfaLeaderboard.create({
+          data: {
+            userId: job.userId,
+            periodType,
+            periodStart,
+            bestScore: job.score,
+            bestScoredAt: scoredAt,
+            playCount: 1,
+          },
+        });
+        return;
+      }
+
+      const isBetter = job.score > existing.bestScore;
+
+      await tx.lfaLeaderboard.update({
+        where: { id: existing.id },
+        data: isBetter
+          ? {
+              bestScore: job.score,
+              bestScoredAt: scoredAt,
+              playCount: existing.playCount + 1,
+            }
+          : {
+              playCount: existing.playCount + 1,
+            },
+      });
+    });
+  }
+
+  logger.debug('[LeaderboardHandler] LFA done', { userId: job.userId });
 }

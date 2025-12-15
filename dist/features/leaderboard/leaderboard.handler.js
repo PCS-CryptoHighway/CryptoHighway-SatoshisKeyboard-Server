@@ -18,6 +18,8 @@ async function handleLeaderboardJob(payload) {
             return handleMergefallLeaderboard(payload);
         case 'MARKET':
             return handleMarketLeaderboard(payload);
+        case 'LFA':
+            return handleLfaLeaderboard(payload);
         default: {
             const _exhaustive = payload;
             logger_1.default.warn('[LeaderboardHandler] unknown payload kind', payload);
@@ -229,5 +231,51 @@ async function handleMarketLeaderboard(job) {
         });
     }
     logger_1.default.debug('[LeaderboardHandler] MARKET done', { userId: job.userId });
+}
+/* ---------------- LFA ---------------- */
+async function handleLfaLeaderboard(job) {
+    const scoredAt = new Date(job.scoredAt);
+    const periods = (0, time_1.getPeriodStartsForDate)(scoredAt);
+    logger_1.default.debug('[LeaderboardHandler] LFA start', { job });
+    for (const { periodType, periodStart } of periods) {
+        await db_1.default.$transaction(async (tx) => {
+            const existing = await tx.lfaLeaderboard.findUnique({
+                where: {
+                    userId_periodType_periodStart: {
+                        userId: job.userId,
+                        periodType,
+                        periodStart,
+                    },
+                },
+            });
+            if (!existing) {
+                await tx.lfaLeaderboard.create({
+                    data: {
+                        userId: job.userId,
+                        periodType,
+                        periodStart,
+                        bestScore: job.score,
+                        bestScoredAt: scoredAt,
+                        playCount: 1,
+                    },
+                });
+                return;
+            }
+            const isBetter = job.score > existing.bestScore;
+            await tx.lfaLeaderboard.update({
+                where: { id: existing.id },
+                data: isBetter
+                    ? {
+                        bestScore: job.score,
+                        bestScoredAt: scoredAt,
+                        playCount: existing.playCount + 1,
+                    }
+                    : {
+                        playCount: existing.playCount + 1,
+                    },
+            });
+        });
+    }
+    logger_1.default.debug('[LeaderboardHandler] LFA done', { userId: job.userId });
 }
 //# sourceMappingURL=leaderboard.handler.js.map

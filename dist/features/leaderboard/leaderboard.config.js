@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.MARKET_LEADERBOARD_CURSOR_DEFAULTS = exports.MARKET_LEADERBOARD_SORT_CFG = exports.MERGEFALL_LEADERBOARD_CURSOR_DEFAULTS = exports.MERGEFALL_LEADERBOARD_SORT_CFG = exports.FIGHT_ARENA_LEADERBOARD_CURSOR_DEFAULTS = exports.FIGHT_ARENA_LEADERBOARD_SORT_CFG = exports.MINERIFT_LEADERBOARD_CURSOR_DEFAULTS = exports.MINERIFT_LEADERBOARD_SORT_CFG = void 0;
+exports.LFA_LEADERBOARD_CURSOR_DEFAULTS = exports.LFA_LEADERBOARD_SORT_CFG = exports.MARKET_LEADERBOARD_CURSOR_DEFAULTS = exports.MARKET_LEADERBOARD_SORT_CFG = exports.MERGEFALL_LEADERBOARD_CURSOR_DEFAULTS = exports.MERGEFALL_LEADERBOARD_SORT_CFG = exports.FIGHT_ARENA_LEADERBOARD_CURSOR_DEFAULTS = exports.FIGHT_ARENA_LEADERBOARD_SORT_CFG = exports.MINERIFT_LEADERBOARD_CURSOR_DEFAULTS = exports.MINERIFT_LEADERBOARD_SORT_CFG = void 0;
 exports.MINERIFT_LEADERBOARD_SORT_CFG = [
     { key: 'bestScoreMs', type: 'number', allowCursor: true, defaultDir: 'asc' },
     { key: 'bestScoredAt', type: 'date', allowCursor: true, defaultDir: 'asc' },
@@ -41,5 +41,14 @@ exports.MARKET_LEADERBOARD_CURSOR_DEFAULTS = [
     { key: 'avgPnlPercent', dir: 'desc' },
     { key: 'positionsCount', dir: 'desc' },
     { key: 'lastPositionClosedAt', dir: 'asc' },
+];
+// LFA → bestScore DESC, bestScoredAt ASC
+exports.LFA_LEADERBOARD_SORT_CFG = [
+    { key: 'bestScore', type: 'number', allowCursor: true, defaultDir: 'desc' },
+    { key: 'bestScoredAt', type: 'date', allowCursor: true, defaultDir: 'asc' },
+];
+exports.LFA_LEADERBOARD_CURSOR_DEFAULTS = [
+    { key: 'bestScore', dir: 'desc' },
+    { key: 'bestScoredAt', dir: 'asc' },
 ];
 //# sourceMappingURL=leaderboard.config.js.map

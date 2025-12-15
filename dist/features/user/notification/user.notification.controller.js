@@ -1,8 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getUserNotificationsHandler = void 0;
+exports.markAllNotificationsAsReadHandler = exports.markNotificationAsReadHandler = exports.getUserNotificationsHandler = void 0;
 const schema_1 = require("../../../core/types/schema");
 const delivery_service_1 = require("../../notification/delivery/delivery.service");
+const delivery_service_2 = require("../../notification/delivery/delivery.service");
 //TODO: görüntülenen bildirimleri işaretleme yazılacak
 //TODO: Testler yazılacak
 const getUserNotificationsHandler = async (req, res, next) => {
@@ -16,4 +17,25 @@ const getUserNotificationsHandler = async (req, res, next) => {
     }
 };
 exports.getUserNotificationsHandler = getUserNotificationsHandler;
+const markNotificationAsReadHandler = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const result = await (0, delivery_service_2.markNotificationAsRead)(id);
+        res.status(200).json(result);
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.markNotificationAsReadHandler = markNotificationAsReadHandler;
+const markAllNotificationsAsReadHandler = async (req, res, next) => {
+    try {
+        const result = await (0, delivery_service_2.markAllNotificationsAsRead)();
+        res.status(200).json(result);
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.markAllNotificationsAsReadHandler = markAllNotificationsAsReadHandler;
 //# sourceMappingURL=user.notification.controller.js.map

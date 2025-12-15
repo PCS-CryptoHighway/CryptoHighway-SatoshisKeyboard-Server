@@ -285,11 +285,26 @@ async function getUserGameItems(userId, game) {
     try {
         logger_1.default.debug('user.game.items.get.start', { userId, game });
         const items = await db_1.default.userItem.findMany({
-            where: { userId, item: { game: { slug: game } } },
-            include: { item: true },
+            where: {
+                userId,
+                item: { game: { slug: game } },
+                quantity: { gt: 0 },
+            },
+            include: {
+                item: true,
+                userItemReservations: {
+                    where: { status: client_1.UserItemReservationStatus.ACTIVE },
+                    select: { quantity: true },
+                },
+            },
         });
-        logger_1.default.info('user.game.items.get.success', { userId, game, count: items.length });
-        return items.map(item => ({
+        const availableItems = items.filter(userItem => {
+            const reservedAmount = userItem.userItemReservations.reduce((sum, res) => sum + res.quantity, 0);
+            const available = userItem.quantity - reservedAmount;
+            return available > 0;
+        });
+        logger_1.default.info('user.game.items.get.success', { userId, game, count: availableItems.length });
+        return availableItems.map(item => ({
             id: item.id,
             name: item.item.name,
             description: item.item.description,

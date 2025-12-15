@@ -28,6 +28,8 @@ const getLeaderboard = async (title, req) => {
                 return getMarketLeaderboard(req);
             case 'wallet':
                 return getWalletLeaderboard(req);
+            case 'lfa':
+                return getLfaLeaderboard(req);
             default:
                 throw new error_1.HttpError(400, 'Invalid leaderboard title');
         }
@@ -211,6 +213,47 @@ const getWalletLeaderboard = async (req) => {
         logger_1.default.debug('walletLeaderboard.get.start', { cursor, limit, query });
         const result = await (0, wallet_service_1.getUsdWalletLeaderboard)({ cursor, limit });
         logger_1.default.info('walletLeaderboard.get.success', { count: result.data.length });
+        return result;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Leaderboard');
+    }
+};
+const getLfaLeaderboard = async (req) => {
+    try {
+        const { cursor, limit, query } = req.query;
+        logger_1.default.debug('lfaLeaderboard.get.start', { cursor, limit, query });
+        const { periodType, periodQueryRest } = extractPeriodFromQuery(query);
+        const { periodStart } = (0, time_1.resolveCurrentPeriod)(periodType);
+        const isAdmin = (0, permission_service_1.hasRole)('ADMIN');
+        const whereFilters = isAdmin ? (0, filter_parser_1.buildWhere)({ query: periodQueryRest }) : {};
+        const baseWhere = {
+            periodType,
+            periodStart,
+            ...whereFilters,
+        };
+        const orderByRaw = (0, order_by_1.buildOrderBy)(undefined, leaderboard_config_1.LFA_LEADERBOARD_SORT_CFG, leaderboard_config_1.LFA_LEADERBOARD_CURSOR_DEFAULTS);
+        const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+        const result = await (0, cursor_helper_1.listWithCursorKeyset)({
+            prismaFindMany: args => db_1.default.lfaLeaderboard.findMany({
+                ...args,
+                include: { user: true },
+            }),
+            sortCfg: leaderboard_config_1.LFA_LEADERBOARD_SORT_CFG,
+            cursorDefaults: leaderboard_config_1.LFA_LEADERBOARD_CURSOR_DEFAULTS,
+            where: baseWhere,
+            orderByRaw,
+            limit: take,
+            mapRow: row => ({
+                id: row.id,
+                username: row.user.username,
+                avatarUrl: row.user.avatarUrl ?? '',
+                score: row.bestScore.toString(),
+            }),
+        });
+        logger_1.default.info('lfaLeaderboard.get.success', { count: result.data.length });
         return result;
     }
     catch (error) {

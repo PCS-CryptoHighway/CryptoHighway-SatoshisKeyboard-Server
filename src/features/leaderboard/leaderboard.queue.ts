@@ -37,11 +37,19 @@ export type MarketLeaderboardJob = {
   pnlPercent: number;
 };
 
+export type LfaLeaderboardJob = {
+  kind: 'LFA';
+  userId: string;
+  score: number;
+  scoredAt: string;
+};
+
 export type LeaderboardJobPayload =
   | MineriftLeaderboardJob
   | FightArenaLeaderboardJob
   | MergefallLeaderboardJob
-  | MarketLeaderboardJob;
+  | MarketLeaderboardJob
+  | LfaLeaderboardJob;
 
 export const leaderboardQueue = new Queue<LeaderboardJobPayload>(LEADERBOARD_QUEUE_NAME, {
   connection: bullmqConnection,

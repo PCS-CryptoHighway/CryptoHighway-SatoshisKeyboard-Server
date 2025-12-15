@@ -68,6 +68,7 @@ model User {
   fightArenaLeaderboards  FightArenaLeaderboard[]
   mergefallLeaderboards   MergefallLeaderboard[]
   marketLeaderboards      MarketLeaderboard[]
+  lfaLeaderboards         LfaLeaderboard[]
   userRewardCampaigns     UserRewardCampaign[]
   userRewardProgresses    UserRewardProgress[]
   earlyUserReward         EarlyUserReward?
@@ -1064,6 +1065,27 @@ model MarketLeaderboard {
   @@unique([userId, periodType, periodStart])
   @@index([periodType, periodStart])
   @@index([avgPnlPercent, positionsCount])
+}
+
+model LfaLeaderboard {
+  id          String                @id @default(uuid())
+  userId      String
+  periodType  LeaderboardPeriodType
+  periodStart DateTime
+
+  bestScore    Int       @default(0)
+  bestScoredAt DateTime?
+
+  playCount Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, periodType, periodStart])
+  @@index([periodType, periodStart])
+  @@index([bestScore])
 }
 
 model RewardCampaign {
