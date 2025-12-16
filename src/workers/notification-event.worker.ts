@@ -10,6 +10,13 @@ import { publisher } from '../core/config/redis';
 
 export const NOTIFICATION_CHANNEL = 'notifications:new';
 
+export interface NotificationWsPayload {
+  userId: string;
+  type: 'NEW_NOTIFICATION';
+  topic: string;
+  templateKey: string;
+}
+
 export class NotificationEventWorker {
   private worker: Worker | null = null;
 
@@ -23,14 +30,16 @@ export class NotificationEventWorker {
       async (job: Job<NotificationEventPayload>) => {
         logger.debug(`[NotificationEventWorker] processing job ${job.id}`);
         await sendNotification(job.data);
+
+        const wsPayload: NotificationWsPayload = {
+          userId: job.data.userId,
+          type: 'NEW_NOTIFICATION',
+          topic: job.data.topic,
+          templateKey: job.data.templateKey,
+        };
+
         publisher
-          .publish(
-            NOTIFICATION_CHANNEL,
-            JSON.stringify({
-              userId: job.data.userId,
-              type: 'NEW_NOTIFICATION',
-            }),
-          )
+          .publish(NOTIFICATION_CHANNEL, JSON.stringify(wsPayload))
           .then(() => {
             logger.debug(
               `[NotificationEventWorker] published notification to channel ${NOTIFICATION_CHANNEL}`,

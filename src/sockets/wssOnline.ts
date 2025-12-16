@@ -370,6 +370,8 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
         const evt = JSON.parse(message) as {
           userId: string;
           type: string;
+          topic: string;
+          templateKey: string;
         };
         if (!evt?.userId) return;
         const clientInfo = clients.get(evt.userId);
@@ -379,6 +381,10 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
         if (!ws.subscriptions?.has('notifications')) return;
         sendToClient(evt.userId, {
           type: 'notificationReceived',
+          payload: {
+            topic: evt.topic,
+            templateKey: evt.templateKey,
+          },
         });
       } catch (e) {
         logger.error(`Redis notifications:new parse error: ${String(e)}`);

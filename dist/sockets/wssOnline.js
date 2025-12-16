@@ -354,6 +354,10 @@ async function initializeRedisSubscriptionsForWs(wss) {
                     return;
                 sendToClient(evt.userId, {
                     type: 'notificationReceived',
+                    payload: {
+                        topic: evt.topic,
+                        templateKey: evt.templateKey,
+                    },
                 });
             }
             catch (e) {

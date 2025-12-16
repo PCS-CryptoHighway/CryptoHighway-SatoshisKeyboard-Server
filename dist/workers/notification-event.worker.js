@@ -20,11 +20,14 @@ class NotificationEventWorker {
         this.worker = new bullmq_1.Worker(notification_queue_1.NOTIFICATION_QUEUE_NAME, async (job) => {
             logger_1.default.debug(`[NotificationEventWorker] processing job ${job.id}`);
             await (0, notification_service_1.sendNotification)(job.data);
-            redis_1.publisher
-                .publish(exports.NOTIFICATION_CHANNEL, JSON.stringify({
+            const wsPayload = {
                 userId: job.data.userId,
                 type: 'NEW_NOTIFICATION',
-            }))
+                topic: job.data.topic,
+                templateKey: job.data.templateKey,
+            };
+            redis_1.publisher
+                .publish(exports.NOTIFICATION_CHANNEL, JSON.stringify(wsPayload))
                 .then(() => {
                 logger_1.default.debug(`[NotificationEventWorker] published notification to channel ${exports.NOTIFICATION_CHANNEL}`);
             })

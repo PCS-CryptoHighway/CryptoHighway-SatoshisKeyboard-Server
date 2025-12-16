@@ -19,7 +19,14 @@ import {
 } from './leaderboard.config';
 import { listWithCursorKeyset } from '../../utils/cursor-helper';
 import { Prisma } from '@prisma/client';
-import { LeaderboardListView } from './leaderboard.types';
+import {
+  LeaderboardListView,
+  LeaderboardEntry,
+  PeriodBestRanks,
+  AllTimeRankInfo,
+  UserLeaderboardSummary,
+  UserPastRankEntry,
+} from './leaderboard.types';
 import prisma from '../../core/config/db';
 import { hasRole } from '../../core/services/permission.service';
 import { resolveCurrentPeriod } from '../../utils/time';
@@ -376,9 +383,540 @@ function extractPeriodFromQuery(queryParam: string | string[] | undefined): {
       continue; // bu item periodType olduğu için normal filtreye eklenmiyor
     }
 
-    // Diğer tüm query item’ları bu listeye dâhil
+    // Diğer tüm query item'ları bu listeye dâhil
     periodQueryRest.push(q);
   }
 
   return { periodType, periodQueryRest };
+}
+
+/* ========== USER LEADERBOARD SUMMARY ========== */
+
+export const getUserLeaderboardSummary = async (
+  title: string,
+  userId: string,
+): Promise<UserLeaderboardSummary> => {
+  try {
+    switch (title) {
+      case 'lfa':
+        return getLfaUserSummary(userId);
+      case 'mergefall':
+        return getMergefallUserSummary(userId);
+      case 'minerift':
+        return getMineriftUserSummary(userId);
+      case 'fightarena':
+        return getFightArenaUserSummary(userId);
+      case 'market':
+        return getMarketUserSummary(userId);
+      default:
+        throw new HttpError(400, 'Invalid leaderboard title');
+    }
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Leaderboard');
+  }
+};
+
+/* ---------------- LFA USER SUMMARY ---------------- */
+
+async function getLfaUserSummary(userId: string): Promise<UserLeaderboardSummary> {
+  const [daily, weekly, monthly, allTime] = await Promise.all([
+    getLfaPastBestRanks(userId, 'DAILY'),
+    getLfaPastBestRanks(userId, 'WEEKLY'),
+    getLfaPastBestRanks(userId, 'MONTHLY'),
+    getLfaAllTimeRankInfo(userId),
+  ]);
+
+  return { daily, weekly, monthly, allTime };
+}
+
+async function getLfaPastBestRanks(
+  userId: string,
+  periodType: LeaderboardPeriodType,
+): Promise<PeriodBestRanks> {
+  const { periodStart: currentPeriodStart } = resolveCurrentPeriod(periodType);
+
+  // Kullanıcının geçmiş periyotlardaki kayıtlarını al (mevcut periyot hariç)
+  const pastRecords = await prisma.lfaLeaderboard.findMany({
+    where: {
+      userId,
+      periodType,
+      periodStart: { lt: currentPeriodStart },
+    },
+    orderBy: { bestScore: 'desc' },
+    take: 10, // En iyi 10 score'u al, sonra rank hesapla
+  });
+
+  if (pastRecords.length === 0) {
+    return { periodType, bestRanks: [] };
+  }
+
+  // Her kayıt için rank hesapla
+  const ranksWithData = await Promise.all(
+    pastRecords.map(async record => {
+      const betterCount = await prisma.lfaLeaderboard.count({
+        where: {
+          periodType,
+          periodStart: record.periodStart,
+          OR: [
+            { bestScore: { gt: record.bestScore } },
+            {
+              bestScore: record.bestScore,
+              bestScoredAt: { lt: record.bestScoredAt ?? new Date() },
+            },
+          ],
+        },
+      });
+
+      return {
+        periodStart: record.periodStart.toISOString(),
+        rank: betterCount + 1,
+        score: record.bestScore.toString(),
+      };
+    }),
+  );
+
+  // Rank'a göre sırala ve en iyi 3'ü al
+  const bestRanks = ranksWithData.sort((a, b) => a.rank - b.rank).slice(0, 3);
+
+  return { periodType, bestRanks };
+}
+
+async function getLfaAllTimeRankInfo(userId: string): Promise<AllTimeRankInfo> {
+  const { periodStart } = resolveCurrentPeriod('ALL_TIME');
+
+  const userRecord = await prisma.lfaLeaderboard.findUnique({
+    where: {
+      userId_periodType_periodStart: { userId, periodType: 'ALL_TIME', periodStart },
+    },
+  });
+
+  if (!userRecord) {
+    return { periodType: 'ALL_TIME', rank: null, score: null };
+  }
+
+  const betterCount = await prisma.lfaLeaderboard.count({
+    where: {
+      periodType: 'ALL_TIME',
+      periodStart,
+      OR: [
+        { bestScore: { gt: userRecord.bestScore } },
+        {
+          bestScore: userRecord.bestScore,
+          bestScoredAt: { lt: userRecord.bestScoredAt ?? new Date() },
+        },
+      ],
+    },
+  });
+
+  return {
+    periodType: 'ALL_TIME',
+    rank: betterCount + 1,
+    score: userRecord.bestScore.toString(),
+  };
+}
+
+/* ---------------- MERGEFALL USER SUMMARY ---------------- */
+
+async function getMergefallUserSummary(userId: string): Promise<UserLeaderboardSummary> {
+  const [daily, weekly, monthly, allTime] = await Promise.all([
+    getMergefallPastBestRanks(userId, 'DAILY'),
+    getMergefallPastBestRanks(userId, 'WEEKLY'),
+    getMergefallPastBestRanks(userId, 'MONTHLY'),
+    getMergefallAllTimeRankInfo(userId),
+  ]);
+
+  return { daily, weekly, monthly, allTime };
+}
+
+async function getMergefallPastBestRanks(
+  userId: string,
+  periodType: LeaderboardPeriodType,
+): Promise<PeriodBestRanks> {
+  const { periodStart: currentPeriodStart } = resolveCurrentPeriod(periodType);
+
+  const pastRecords = await prisma.mergefallLeaderboard.findMany({
+    where: {
+      userId,
+      periodType,
+      periodStart: { lt: currentPeriodStart },
+    },
+    orderBy: { bestScore: 'desc' },
+    take: 10,
+  });
+
+  if (pastRecords.length === 0) {
+    return { periodType, bestRanks: [] };
+  }
+
+  const ranksWithData = await Promise.all(
+    pastRecords.map(async record => {
+      const betterCount = await prisma.mergefallLeaderboard.count({
+        where: {
+          periodType,
+          periodStart: record.periodStart,
+          OR: [
+            { bestScore: { gt: record.bestScore } },
+            {
+              bestScore: record.bestScore,
+              bestFinishedAt: { lt: record.bestFinishedAt ?? new Date() },
+            },
+          ],
+        },
+      });
+
+      return {
+        periodStart: record.periodStart.toISOString(),
+        rank: betterCount + 1,
+        score: record.bestScore.toString(),
+      };
+    }),
+  );
+
+  const bestRanks = ranksWithData.sort((a, b) => a.rank - b.rank).slice(0, 3);
+
+  return { periodType, bestRanks };
+}
+
+async function getMergefallAllTimeRankInfo(userId: string): Promise<AllTimeRankInfo> {
+  const { periodStart } = resolveCurrentPeriod('ALL_TIME');
+
+  const userRecord = await prisma.mergefallLeaderboard.findUnique({
+    where: {
+      userId_periodType_periodStart: { userId, periodType: 'ALL_TIME', periodStart },
+    },
+  });
+
+  if (!userRecord) {
+    return { periodType: 'ALL_TIME', rank: null, score: null };
+  }
+
+  const betterCount = await prisma.mergefallLeaderboard.count({
+    where: {
+      periodType: 'ALL_TIME',
+      periodStart,
+      OR: [
+        { bestScore: { gt: userRecord.bestScore } },
+        {
+          bestScore: userRecord.bestScore,
+          bestFinishedAt: { lt: userRecord.bestFinishedAt ?? new Date() },
+        },
+      ],
+    },
+  });
+
+  return {
+    periodType: 'ALL_TIME',
+    rank: betterCount + 1,
+    score: userRecord.bestScore.toString(),
+  };
+}
+
+/* ---------------- MINERIFT USER SUMMARY ---------------- */
+
+async function getMineriftUserSummary(userId: string): Promise<UserLeaderboardSummary> {
+  const [daily, weekly, monthly, allTime] = await Promise.all([
+    getMineriftPastBestRanks(userId, 'DAILY'),
+    getMineriftPastBestRanks(userId, 'WEEKLY'),
+    getMineriftPastBestRanks(userId, 'MONTHLY'),
+    getMineriftAllTimeRankInfo(userId),
+  ]);
+
+  return { daily, weekly, monthly, allTime };
+}
+
+async function getMineriftPastBestRanks(
+  userId: string,
+  periodType: LeaderboardPeriodType,
+): Promise<PeriodBestRanks> {
+  const { periodStart: currentPeriodStart } = resolveCurrentPeriod(periodType);
+
+  // Minerift'te düşük skor daha iyi (ms cinsinden süre)
+  const pastRecords = await prisma.mineriftLeaderboard.findMany({
+    where: {
+      userId,
+      periodType,
+      periodStart: { lt: currentPeriodStart },
+    },
+    orderBy: { bestScoreMs: 'asc' }, // Düşük ms daha iyi
+    take: 10,
+  });
+
+  if (pastRecords.length === 0) {
+    return { periodType, bestRanks: [] };
+  }
+
+  const ranksWithData = await Promise.all(
+    pastRecords.map(async record => {
+      const betterCount = await prisma.mineriftLeaderboard.count({
+        where: {
+          periodType,
+          periodStart: record.periodStart,
+          OR: [
+            { bestScoreMs: { lt: record.bestScoreMs } },
+            {
+              bestScoreMs: record.bestScoreMs,
+              bestScoredAt: { lt: record.bestScoredAt },
+            },
+          ],
+        },
+      });
+
+      return {
+        periodStart: record.periodStart.toISOString(),
+        rank: betterCount + 1,
+        score: record.bestScoreMs.toString(),
+      };
+    }),
+  );
+
+  const bestRanks = ranksWithData.sort((a, b) => a.rank - b.rank).slice(0, 3);
+
+  return { periodType, bestRanks };
+}
+
+async function getMineriftAllTimeRankInfo(userId: string): Promise<AllTimeRankInfo> {
+  const { periodStart } = resolveCurrentPeriod('ALL_TIME');
+
+  const userRecord = await prisma.mineriftLeaderboard.findUnique({
+    where: {
+      userId_periodType_periodStart: { userId, periodType: 'ALL_TIME', periodStart },
+    },
+  });
+
+  if (!userRecord) {
+    return { periodType: 'ALL_TIME', rank: null, score: null };
+  }
+
+  const betterCount = await prisma.mineriftLeaderboard.count({
+    where: {
+      periodType: 'ALL_TIME',
+      periodStart,
+      OR: [
+        { bestScoreMs: { lt: userRecord.bestScoreMs } },
+        {
+          bestScoreMs: userRecord.bestScoreMs,
+          bestScoredAt: { lt: userRecord.bestScoredAt },
+        },
+      ],
+    },
+  });
+
+  return {
+    periodType: 'ALL_TIME',
+    rank: betterCount + 1,
+    score: userRecord.bestScoreMs.toString(),
+  };
+}
+
+/* ---------------- FIGHT ARENA USER SUMMARY ---------------- */
+
+async function getFightArenaUserSummary(userId: string): Promise<UserLeaderboardSummary> {
+  const [daily, weekly, monthly, allTime] = await Promise.all([
+    getFightArenaPastBestRanks(userId, 'DAILY'),
+    getFightArenaPastBestRanks(userId, 'WEEKLY'),
+    getFightArenaPastBestRanks(userId, 'MONTHLY'),
+    getFightArenaAllTimeRankInfo(userId),
+  ]);
+
+  return { daily, weekly, monthly, allTime };
+}
+
+async function getFightArenaPastBestRanks(
+  userId: string,
+  periodType: LeaderboardPeriodType,
+): Promise<PeriodBestRanks> {
+  const { periodStart: currentPeriodStart } = resolveCurrentPeriod(periodType);
+
+  const pastRecords = await prisma.fightArenaLeaderboard.findMany({
+    where: {
+      userId,
+      periodType,
+      periodStart: { lt: currentPeriodStart },
+    },
+    orderBy: [{ winRate: 'desc' }, { matches: 'desc' }],
+    take: 10,
+  });
+
+  if (pastRecords.length === 0) {
+    return { periodType, bestRanks: [] };
+  }
+
+  const ranksWithData = await Promise.all(
+    pastRecords.map(async record => {
+      const betterCount = await prisma.fightArenaLeaderboard.count({
+        where: {
+          periodType,
+          periodStart: record.periodStart,
+          OR: [
+            { winRate: { gt: record.winRate } },
+            {
+              winRate: record.winRate,
+              matches: { gt: record.matches },
+            },
+            {
+              winRate: record.winRate,
+              matches: record.matches,
+              lastMatchAt: { lt: record.lastMatchAt ?? new Date() },
+            },
+          ],
+        },
+      });
+
+      return {
+        periodStart: record.periodStart.toISOString(),
+        rank: betterCount + 1,
+        score: record.winRate.toString(),
+      };
+    }),
+  );
+
+  const bestRanks = ranksWithData.sort((a, b) => a.rank - b.rank).slice(0, 3);
+
+  return { periodType, bestRanks };
+}
+
+async function getFightArenaAllTimeRankInfo(userId: string): Promise<AllTimeRankInfo> {
+  const { periodStart } = resolveCurrentPeriod('ALL_TIME');
+
+  const userRecord = await prisma.fightArenaLeaderboard.findUnique({
+    where: {
+      userId_periodType_periodStart: { userId, periodType: 'ALL_TIME', periodStart },
+    },
+  });
+
+  if (!userRecord) {
+    return { periodType: 'ALL_TIME', rank: null, score: null };
+  }
+
+  const betterCount = await prisma.fightArenaLeaderboard.count({
+    where: {
+      periodType: 'ALL_TIME',
+      periodStart,
+      OR: [
+        { winRate: { gt: userRecord.winRate } },
+        {
+          winRate: userRecord.winRate,
+          matches: { gt: userRecord.matches },
+        },
+        {
+          winRate: userRecord.winRate,
+          matches: userRecord.matches,
+          lastMatchAt: { lt: userRecord.lastMatchAt ?? new Date() },
+        },
+      ],
+    },
+  });
+
+  return {
+    periodType: 'ALL_TIME',
+    rank: betterCount + 1,
+    score: userRecord.winRate.toString(),
+  };
+}
+
+/* ---------------- MARKET USER SUMMARY ---------------- */
+
+async function getMarketUserSummary(userId: string): Promise<UserLeaderboardSummary> {
+  const [daily, weekly, monthly, allTime] = await Promise.all([
+    getMarketPastBestRanks(userId, 'DAILY'),
+    getMarketPastBestRanks(userId, 'WEEKLY'),
+    getMarketPastBestRanks(userId, 'MONTHLY'),
+    getMarketAllTimeRankInfo(userId),
+  ]);
+
+  return { daily, weekly, monthly, allTime };
+}
+
+async function getMarketPastBestRanks(
+  userId: string,
+  periodType: LeaderboardPeriodType,
+): Promise<PeriodBestRanks> {
+  const { periodStart: currentPeriodStart } = resolveCurrentPeriod(periodType);
+
+  const pastRecords = await prisma.marketLeaderboard.findMany({
+    where: {
+      userId,
+      periodType,
+      periodStart: { lt: currentPeriodStart },
+    },
+    orderBy: [{ avgPnlPercent: 'desc' }, { positionsCount: 'desc' }],
+    take: 10,
+  });
+
+  if (pastRecords.length === 0) {
+    return { periodType, bestRanks: [] };
+  }
+
+  const ranksWithData = await Promise.all(
+    pastRecords.map(async record => {
+      const betterCount = await prisma.marketLeaderboard.count({
+        where: {
+          periodType,
+          periodStart: record.periodStart,
+          OR: [
+            { avgPnlPercent: { gt: record.avgPnlPercent } },
+            {
+              avgPnlPercent: record.avgPnlPercent,
+              positionsCount: { gt: record.positionsCount },
+            },
+            {
+              avgPnlPercent: record.avgPnlPercent,
+              positionsCount: record.positionsCount,
+              lastPositionClosedAt: { lt: record.lastPositionClosedAt ?? new Date() },
+            },
+          ],
+        },
+      });
+
+      return {
+        periodStart: record.periodStart.toISOString(),
+        rank: betterCount + 1,
+        score: record.avgPnlPercent.toString(),
+      };
+    }),
+  );
+
+  const bestRanks = ranksWithData.sort((a, b) => a.rank - b.rank).slice(0, 3);
+
+  return { periodType, bestRanks };
+}
+
+async function getMarketAllTimeRankInfo(userId: string): Promise<AllTimeRankInfo> {
+  const { periodStart } = resolveCurrentPeriod('ALL_TIME');
+
+  const userRecord = await prisma.marketLeaderboard.findUnique({
+    where: {
+      userId_periodType_periodStart: { userId, periodType: 'ALL_TIME', periodStart },
+    },
+  });
+
+  if (!userRecord) {
+    return { periodType: 'ALL_TIME', rank: null, score: null };
+  }
+
+  const betterCount = await prisma.marketLeaderboard.count({
+    where: {
+      periodType: 'ALL_TIME',
+      periodStart,
+      OR: [
+        { avgPnlPercent: { gt: userRecord.avgPnlPercent } },
+        {
+          avgPnlPercent: userRecord.avgPnlPercent,
+          positionsCount: { gt: userRecord.positionsCount },
+        },
+        {
+          avgPnlPercent: userRecord.avgPnlPercent,
+          positionsCount: userRecord.positionsCount,
+          lastPositionClosedAt: { lt: userRecord.lastPositionClosedAt ?? new Date() },
+        },
+      ],
+    },
+  });
+
+  return {
+    periodType: 'ALL_TIME',
+    rank: betterCount + 1,
+    score: userRecord.avgPnlPercent.toString(),
+  };
 }
