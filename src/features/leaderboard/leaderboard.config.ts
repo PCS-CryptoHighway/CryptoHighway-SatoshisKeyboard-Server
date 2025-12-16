@@ -49,13 +49,15 @@ export const MARKET_LEADERBOARD_CURSOR_DEFAULTS: OrderSpec[] = [
   { key: 'lastPositionClosedAt', dir: 'asc' },
 ];
 
-// LFA → bestScore DESC, bestScoredAt ASC
+// LFA → bestScore DESC, mr DESC, bestScoredAt ASC
 export const LFA_LEADERBOARD_SORT_CFG: SortFieldConfig[] = [
   { key: 'bestScore', type: 'number', allowCursor: true, defaultDir: 'desc' },
+  { key: 'mr', type: 'number', allowCursor: true, defaultDir: 'desc' },
   { key: 'bestScoredAt', type: 'date', allowCursor: true, defaultDir: 'asc' },
 ];
 
 export const LFA_LEADERBOARD_CURSOR_DEFAULTS: OrderSpec[] = [
   { key: 'bestScore', dir: 'desc' },
+  { key: 'mr', dir: 'desc' },
   { key: 'bestScoredAt', dir: 'asc' },
 ];

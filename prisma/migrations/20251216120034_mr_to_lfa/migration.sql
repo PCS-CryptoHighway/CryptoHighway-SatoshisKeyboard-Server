@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "LfaLeaderboard" ADD COLUMN     "mr" DOUBLE PRECISION NOT NULL DEFAULT 0;

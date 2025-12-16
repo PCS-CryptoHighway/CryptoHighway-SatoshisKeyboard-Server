@@ -255,18 +255,21 @@ async function handleLfaLeaderboard(job) {
                         periodType,
                         periodStart,
                         bestScore: job.score,
+                        mr: job.mr,
                         bestScoredAt: scoredAt,
                         playCount: 1,
                     },
                 });
                 return;
             }
-            const isBetter = job.score > existing.bestScore;
+            const isBetter = job.score > existing.bestScore ||
+                (job.score === existing.bestScore && job.mr > (existing.mr ?? 0));
             await tx.lfaLeaderboard.update({
                 where: { id: existing.id },
                 data: isBetter
                     ? {
                         bestScore: job.score,
+                        mr: job.mr,
                         bestScoredAt: scoredAt,
                         playCount: existing.playCount + 1,
                     }

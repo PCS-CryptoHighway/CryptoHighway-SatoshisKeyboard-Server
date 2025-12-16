@@ -41,6 +41,7 @@ export type LfaLeaderboardJob = {
   kind: 'LFA';
   userId: string;
   score: number;
+  mr: number;
   scoredAt: string;
 };
 

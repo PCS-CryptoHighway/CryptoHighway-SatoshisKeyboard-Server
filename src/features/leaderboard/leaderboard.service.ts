@@ -331,6 +331,7 @@ const getLfaLeaderboard = async (req: ListItemRequest) => {
         username: row.user.username,
         avatarUrl: row.user.avatarUrl ?? '',
         score: row.bestScore.toString(),
+        mr: row.mr.toString(),
       }),
     });
 
@@ -344,7 +345,7 @@ const getLfaLeaderboard = async (req: ListItemRequest) => {
 
 function extractPeriodFromQuery(queryParam: string | string[] | undefined): {
   periodType: LeaderboardPeriodType;
-  periodQueryRest: string[]; // diğer query'ler
+  periodQueryRest: string[];
 } {
   const queries = Array.isArray(queryParam) ? queryParam : queryParam ? [queryParam] : [];
 
@@ -352,10 +353,8 @@ function extractPeriodFromQuery(queryParam: string | string[] | undefined): {
   const periodQueryRest: string[] = [];
 
   for (const q of queries) {
-    // "periodType==DAILY" yakalar
     if (q.startsWith('periodType==')) {
       const val = q.split('==')[1]?.toUpperCase();
-
       switch (val) {
         case 'DAILY':
           periodType = 'DAILY';
@@ -373,12 +372,9 @@ function extractPeriodFromQuery(queryParam: string | string[] | undefined): {
           periodType = 'ALL_TIME';
       }
 
-      continue; // bu item periodType olduğu için normal filtreye eklenmiyor
+      continue;
     }
-
-    // Diğer tüm query item'ları bu listeye dâhil
     periodQueryRest.push(q);
   }
-
   return { periodType, periodQueryRest };
 }

@@ -42,13 +42,15 @@ exports.MARKET_LEADERBOARD_CURSOR_DEFAULTS = [
     { key: 'positionsCount', dir: 'desc' },
     { key: 'lastPositionClosedAt', dir: 'asc' },
 ];
-// LFA → bestScore DESC, bestScoredAt ASC
+// LFA → bestScore DESC, mr DESC, bestScoredAt ASC
 exports.LFA_LEADERBOARD_SORT_CFG = [
     { key: 'bestScore', type: 'number', allowCursor: true, defaultDir: 'desc' },
+    { key: 'mr', type: 'number', allowCursor: true, defaultDir: 'desc' },
     { key: 'bestScoredAt', type: 'date', allowCursor: true, defaultDir: 'asc' },
 ];
 exports.LFA_LEADERBOARD_CURSOR_DEFAULTS = [
     { key: 'bestScore', dir: 'desc' },
+    { key: 'mr', dir: 'desc' },
     { key: 'bestScoredAt', dir: 'asc' },
 ];
 //# sourceMappingURL=leaderboard.config.js.map

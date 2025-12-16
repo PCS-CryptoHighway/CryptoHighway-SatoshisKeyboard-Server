@@ -19,6 +19,7 @@ export const lfaSubmitScoreSchema = z.object({
   body: z
     .object({
       score: z.number().int().min(0, 'Score must be a non-negative integer'),
+      mr: z.number().min(0, 'MR must be a non-negative integer'),
     })
     .strict(),
 });
@@ -27,6 +28,7 @@ export const lfaSubmitScoreCommandSchema = z
   .object({
     userId: z.string().min(1, 'User ID is required'),
     score: z.number().int().min(0, 'Score must be a non-negative integer'),
+    mr: z.number().min(0, 'MR must be a non-negative integer'),
   })
   .strict();
 

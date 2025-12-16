@@ -72,6 +72,7 @@ model User {
   userRewardCampaigns     UserRewardCampaign[]
   userRewardProgresses    UserRewardProgress[]
   earlyUserReward         EarlyUserReward?
+  lfaScoreEntries        LFAScoreEntry[]
 }
 
 model Wallet {
@@ -1074,6 +1075,7 @@ model LfaLeaderboard {
   periodStart DateTime
 
   bestScore    Int       @default(0)
+  mr           Float     @default(0)
   bestScoredAt DateTime?
 
   playCount Int @default(0)
@@ -1166,6 +1168,18 @@ model UserRewardProgress {
 
   @@unique([userId, campaignId, dayIndex])
   @@index([userId, date])
+}
+
+model LFAScoreEntry {
+  id        String   @id @default(uuid())
+  userId    String
+  score     Int
+  mr        Float
+  scoredAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, scoredAt])
+  @@index([userId, score, mr])
 }
 
 enum EarlyUserSegment {

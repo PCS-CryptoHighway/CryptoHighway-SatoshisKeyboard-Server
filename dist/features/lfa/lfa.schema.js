@@ -22,6 +22,7 @@ exports.lfaSubmitScoreSchema = zod_1.default.object({
     body: zod_1.default
         .object({
         score: zod_1.default.number().int().min(0, 'Score must be a non-negative integer'),
+        mr: zod_1.default.number().min(0, 'MR must be a non-negative integer'),
     })
         .strict(),
 });
@@ -29,6 +30,7 @@ exports.lfaSubmitScoreCommandSchema = zod_1.default
     .object({
     userId: zod_1.default.string().min(1, 'User ID is required'),
     score: zod_1.default.number().int().min(0, 'Score must be a non-negative integer'),
+    mr: zod_1.default.number().min(0, 'MR must be a non-negative integer'),
 })
     .strict();
 //# sourceMappingURL=lfa.schema.js.map

@@ -9,6 +9,9 @@ import {
   LfaSubmitScoreCommand,
 } from './lfa.schema';
 import { leaderboardQueue } from '../leaderboard/leaderboard.queue';
+import { LeaderboardPeriodType } from '@prisma/client';
+import { getPeriodStartsForDate } from '../../utils/time';
+import logger from '../../core/config/logger';
 
 export const claimLfa = async (cmd: unknown) => {
   try {
@@ -30,18 +33,114 @@ export const claimLfa = async (cmd: unknown) => {
 export const submitLfaScore = async (cmd: unknown) => {
   try {
     const parsed = validate(lfaSubmitScoreCommandSchema, cmd);
-    const { userId, score } = parsed;
+    const { userId, score, mr } = parsed;
 
     const scoredAt = new Date();
+
+    await prisma.lFAScoreEntry.create({
+      data: {
+        userId,
+        score,
+        mr,
+        scoredAt,
+      },
+    });
 
     await leaderboardQueue.add('entry', {
       kind: 'LFA',
       userId,
       score,
+      mr,
       scoredAt: scoredAt.toISOString(),
     });
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Lfa');
   }
+};
+
+function resolveCurrentPeriod(type: LeaderboardPeriodType): { periodStart: Date } {
+  const now = new Date();
+  const periods = getPeriodStartsForDate(now);
+
+  const match = periods.find(p => p.periodType === type);
+  return { periodStart: match ? match.periodStart : new Date(0) };
+}
+
+export const getUserLfaStats = async (
+  userId: string,
+  periodType: LeaderboardPeriodType = 'DAILY',
+) => {
+  const { periodStart } = resolveCurrentPeriod(periodType);
+  logger.debug('getUserLfaStats.start', { userId, periodType, periodStart });
+
+  const bestEntry = await prisma.lfaLeaderboard.findUnique({
+    where: {
+      userId_periodType_periodStart: {
+        userId,
+        periodType,
+        periodStart,
+      },
+    },
+  });
+
+  let bestRank = null;
+  if (bestEntry) {
+    const betterCount = await prisma.lfaLeaderboard.count({
+      where: {
+        periodType,
+        periodStart,
+        OR: [
+          { bestScore: { gt: bestEntry.bestScore } },
+          { bestScore: bestEntry.bestScore, mr: { gt: bestEntry.mr } },
+        ],
+      },
+    });
+    bestRank = betterCount + 1;
+  }
+
+  // 2. LAST SCORE & HYPOTHETICAL RANK (Son oynayışı kaçıncı olurdu?)
+  const lastEntry = await prisma.lFAScoreEntry.findFirst({
+    where: {
+      userId,
+      scoredAt: { gte: periodStart },
+    },
+    orderBy: { scoredAt: 'desc' },
+  });
+
+  let lastRank = null;
+  if (lastEntry) {
+    const betterCountForLast = await prisma.lfaLeaderboard.count({
+      where: {
+        periodType,
+        periodStart,
+        OR: [
+          { bestScore: { gt: lastEntry.score } },
+          { bestScore: lastEntry.score, mr: { gt: lastEntry.mr } },
+        ],
+      },
+    });
+    lastRank = betterCountForLast + 1;
+  }
+
+  return {
+    periodType,
+    best: bestEntry
+      ? {
+          score: bestEntry.bestScore,
+          mr: bestEntry.mr,
+          rank: bestRank,
+        }
+      : null,
+    last: lastEntry
+      ? {
+          score: lastEntry.score,
+          mr: lastEntry.mr,
+          rank: lastRank,
+          isBest: bestEntry
+            ? lastEntry.score === bestEntry.bestScore && lastEntry.mr === bestEntry.mr
+            : true,
+        }
+      : null,
+  };
 };

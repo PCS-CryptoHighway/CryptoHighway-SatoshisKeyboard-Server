@@ -1,7 +1,8 @@
 import { NextFunction, Response } from 'express';
 import { AuthRequest } from '../../core/types/request';
-import { claimLfa, submitLfaScore } from './lfa.service';
-
+import { claimLfa, submitLfaScore, getUserLfaStats } from './lfa.service';
+import { HttpError } from '../../core/types/error';
+import { LeaderboardPeriodType } from '@prisma/client';
 export const claimLfaHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const userId = req.user?.uid;
@@ -23,13 +24,32 @@ export const submitLfaScoreHandler = async (
 ) => {
   try {
     const userId = req.user?.uid;
-    const { score } = req.body;
+    const { score, mr } = req.body;
     const command = {
       userId,
       score,
+      mr,
     };
     await submitLfaScore(command);
     res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getUserLfaStatsHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = req.user?.uid;
+    if (!userId) {
+      throw new HttpError(401, 'Unauthorized');
+    }
+    const { periodType } = req.query;
+    const stats = await getUserLfaStats(userId, periodType as LeaderboardPeriodType);
+    res.json(stats);
   } catch (error) {
     next(error);
   }
