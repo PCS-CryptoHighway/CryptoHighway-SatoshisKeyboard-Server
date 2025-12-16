@@ -5,7 +5,7 @@ const statistics_service_1 = require("./statistics.service");
 const getUserLeaderboardStatisticsHandler = async (req, res, next) => {
     try {
         const { title, userId } = req.params;
-        const result = await (0, statistics_service_1.getUserLeaderboardStatistics)(userId, title);
+        const result = await (0, statistics_service_1.getUserLeaderboardStatistics)(title, userId);
         res.json(result);
     }
     catch (error) {

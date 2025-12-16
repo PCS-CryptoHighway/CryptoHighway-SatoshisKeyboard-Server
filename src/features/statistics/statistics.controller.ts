@@ -9,7 +9,7 @@ export const getUserLeaderboardStatisticsHandler = async (
 ) => {
   try {
     const { title, userId } = req.params;
-    const result = await getUserLeaderboardStatistics(userId, title);
+    const result = await getUserLeaderboardStatistics(title, userId);
     res.json(result);
   } catch (error) {
     next(error);
