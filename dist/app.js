@@ -43,6 +43,7 @@ const ui_log_route_1 = __importDefault(require("./features/ui-log/ui-log.route")
 const ui_log_private_route_1 = __importDefault(require("./features/ui-log/ui-log.private.route"));
 const avatar_route_1 = __importDefault(require("./features/avatar/avatar.route"));
 const lfa_route_1 = __importDefault(require("./features/lfa/lfa.route"));
+const statistics_route_1 = __importDefault(require("./features/statistics/statistics.route"));
 const app = (0, express_1.default)();
 (0, eventBus_1.initEventConsumers)();
 app.use(logger_1.default);
@@ -95,6 +96,7 @@ app.use('/notifications', notification_route_1.default);
 app.use('/subscriptions', subscription_route_1.default);
 app.use('/rewards', reward_route_1.default);
 app.use('/lfa', lfa_route_1.default);
+app.use('/statistics', statistics_route_1.default);
 app.use(error_1.default);
 exports.default = app;
 //# sourceMappingURL=app.js.map

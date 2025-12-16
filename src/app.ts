@@ -38,6 +38,7 @@ import uiLogRouter from './features/ui-log/ui-log.route';
 import uiLogPrivateRouter from './features/ui-log/ui-log.private.route';
 import avatarRouter from './features/avatar/avatar.route';
 import lfaRouter from './features/lfa/lfa.route';
+import statisticsRouter from './features/statistics/statistics.route';
 
 const app = express();
 initEventConsumers();
@@ -96,6 +97,7 @@ app.use('/notifications', notificationRouter);
 app.use('/subscriptions', subscriptionRouter);
 app.use('/rewards', rewardRouter);
 app.use('/lfa', lfaRouter);
+app.use('/statistics', statisticsRouter);
 app.use(errorMiddleware);
 
 export default app;
