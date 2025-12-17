@@ -99,7 +99,6 @@ export const getUserLfaStats = async (
     bestRank = betterCount + 1;
   }
 
-  // 2. LAST SCORE & HYPOTHETICAL RANK (Son oynayışı kaçıncı olurdu?)
   const lastEntry = await prisma.lFAScoreEntry.findFirst({
     where: {
       userId,
@@ -127,16 +126,16 @@ export const getUserLfaStats = async (
     periodType,
     best: bestEntry
       ? {
-          score: bestEntry.bestScore,
-          mr: bestEntry.mr,
-          rank: bestRank,
+          score: bestEntry.bestScore.toString(),
+          mr: bestEntry.mr.toString(),
+          rank: bestRank?.toString() ?? null,
         }
       : null,
     last: lastEntry
       ? {
-          score: lastEntry.score,
-          mr: lastEntry.mr,
-          rank: lastRank,
+          score: lastEntry.score.toString(),
+          mr: lastEntry.mr.toString(),
+          rank: lastRank?.toString() ?? null,
           isBest: bestEntry
             ? lastEntry.score === bestEntry.bestScore && lastEntry.mr === bestEntry.mr
             : true,

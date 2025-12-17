@@ -43,7 +43,7 @@ const getUserLfaStatsHandler = async (req, res, next) => {
         }
         const { periodType } = req.query;
         const stats = await (0, lfa_service_1.getUserLfaStats)(userId, periodType);
-        res.json(stats);
+        res.json({ data: stats });
     }
     catch (error) {
         next(error);

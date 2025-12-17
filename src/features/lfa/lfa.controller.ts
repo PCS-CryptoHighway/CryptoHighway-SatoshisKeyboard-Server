@@ -49,7 +49,7 @@ export const getUserLfaStatsHandler = async (
     }
     const { periodType } = req.query;
     const stats = await getUserLfaStats(userId, periodType as LeaderboardPeriodType);
-    res.json(stats);
+    res.json({ data: stats });
   } catch (error) {
     next(error);
   }
