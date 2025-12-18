@@ -152,8 +152,10 @@ export const getWalletByUserId = async (userId: string) => {
     const usdPnL = calculatePnL(currentUsd, snapshot.usdBalance);
     const goldPnL = calculatePnL(currentGold, snapshot.goldBalance);
 
+    const { walletSnapshots, createdAt, updatedAt, ...walletData } = wallet;
+
     return {
-      ...wallet,
+      ...walletData,
       btcBalance,
       pnl: {
         total: totalPnL,
