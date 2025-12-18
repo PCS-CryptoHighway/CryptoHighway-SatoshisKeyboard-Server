@@ -2,6 +2,7 @@ import cron from 'node-cron';
 import logger from '../core/config/logger';
 import { processCaravanStatusUpdates } from './caravan.job';
 import { processDailyRewardReminders } from './reward.job';
+import { processDailyWalletSnapshots } from './wallet.job';
 
 export const initializeJobs = () => {
   logger.info('Scheduler service initializing...');
@@ -41,6 +42,22 @@ export const initializeJobs = () => {
       logger.info('cron:reward.reminder.completed', {
         time: new Date().toISOString(),
         sentCount,
+      });
+    },
+    {
+      timezone: 'UTC',
+    },
+  );
+
+  cron.schedule(
+    '0 0 * * *',
+    async () => {
+      logger.info('cron:wallet.snapshot.triggered', {
+        time: new Date().toISOString(),
+      });
+      await processDailyWalletSnapshots();
+      logger.info('cron:wallet.snapshot.completed', {
+        time: new Date().toISOString(),
       });
     },
     {

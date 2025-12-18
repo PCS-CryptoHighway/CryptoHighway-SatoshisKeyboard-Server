@@ -8,6 +8,7 @@ const node_cron_1 = __importDefault(require("node-cron"));
 const logger_1 = __importDefault(require("../core/config/logger"));
 const caravan_job_1 = require("./caravan.job");
 const reward_job_1 = require("./reward.job");
+const wallet_job_1 = require("./wallet.job");
 const initializeJobs = () => {
     logger_1.default.info('Scheduler service initializing...');
     /**
@@ -38,6 +39,17 @@ const initializeJobs = () => {
         logger_1.default.info('cron:reward.reminder.completed', {
             time: new Date().toISOString(),
             sentCount,
+        });
+    }, {
+        timezone: 'UTC',
+    });
+    node_cron_1.default.schedule('0 0 * * *', async () => {
+        logger_1.default.info('cron:wallet.snapshot.triggered', {
+            time: new Date().toISOString(),
+        });
+        await (0, wallet_job_1.processDailyWalletSnapshots)();
+        logger_1.default.info('cron:wallet.snapshot.completed', {
+            time: new Date().toISOString(),
         });
     }, {
         timezone: 'UTC',

@@ -95,49 +95,63 @@ export const getWallet = async (id: string) => {
 
 export const getWalletByUserId = async (userId: string) => {
   try {
-    logger.debug('wallet.get_by_user.start', { userId });
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+
     const wallet = await prisma.wallet.findUnique({
       where: { userId },
+      include: {
+        walletSnapshots: {
+          where: { snapshotDate: { gte: todayStart } },
+          take: 1,
+          orderBy: { snapshotDate: 'asc' },
+        },
+      },
     });
-    if (!wallet) {
-      throw new HttpError(404, `Wallet for user: ${userId} is not found`);
+
+    if (!wallet) throw new HttpError(404, `Wallet not found`);
+
+    const snapshot = wallet.walletSnapshots[0];
+    const btcPriceUsdt = await getCurrentPrice('BTCUSDT').catch(() => new Decimal(0));
+
+    const currentUsd = wallet.usdBalance ?? new Decimal(0);
+    const currentGold = (wallet as any).goldBalance ?? (wallet as any).pcsBalance ?? new Decimal(0);
+
+    const currentTotalUsdValue = currentUsd
+      .mul(VUSD_UNIT_PRICE_USD)
+      .plus(currentGold.mul(GOLD_UNIT_PRICE_USD));
+
+    let btcBalance = '0';
+    if (btcPriceUsdt.gt(0)) {
+      const btcDecimal = currentTotalUsdValue
+        .div(btcPriceUsdt)
+        .toDecimalPlaces(8, Decimal.ROUND_DOWN);
+      btcBalance = btcDecimal.toFixed(8).replace(/\.?0+$/, '');
+      if (btcBalance.endsWith('.')) btcBalance = btcBalance.slice(0, -1);
     }
-    let btcBalance: string | null = null;
-    try {
-      const btcPriceUsdt = await getCurrentPrice('BTCUSDT');
-      const usdBalance = wallet.usdBalance ?? new Decimal(0);
-      const goldBalance =
-        (wallet as any).goldBalance ?? (wallet as any).pcsBalance ?? new Decimal(0);
-      const usdValueInUsd = usdBalance.mul(VUSD_UNIT_PRICE_USD);
-      const goldValueInUsd = goldBalance.mul(GOLD_UNIT_PRICE_USD);
-      const totalValueUsd = usdValueInUsd.plus(goldValueInUsd);
-      if (btcPriceUsdt.gt(0)) {
-        const btcValue = totalValueUsd.div(btcPriceUsdt);
-        const btcDecimal = btcValue.toDecimalPlaces(8, Decimal.ROUND_DOWN);
-        let s = btcDecimal.toFixed(8);
-        if (s.includes('.')) {
-          s = s.replace(/0+$/, '');
-          if (s.endsWith('.')) {
-            s = s.slice(0, -1);
-          }
-        }
-        btcBalance = s;
-      } else {
-        logger.warn('wallet.get_by_user.btcPrice.zero_or_negative', {
-          userId,
-          price: btcPriceUsdt.toString(),
-        });
-      }
-    } catch (e: any) {
-      logger.warn('wallet.get_by_user.btcBalance.compute_failed', {
-        userId,
-        error: e?.message,
-      });
-      btcBalance = null;
+
+    let totalPnL = { amount: '0', percentage: 0 };
+    let usdPnL = { amount: '0', percentage: 0 };
+    let goldPnL = { amount: '0', percentage: 0 };
+
+    if (snapshot) {
+      const snapTotalUsdValue = snapshot.usdBalance
+        .mul(VUSD_UNIT_PRICE_USD)
+        .plus(snapshot.goldBalance.mul(GOLD_UNIT_PRICE_USD));
+
+      totalPnL = calculatePnL(currentTotalUsdValue, snapTotalUsdValue);
+      usdPnL = calculatePnL(currentUsd, snapshot.usdBalance);
+      goldPnL = calculatePnL(currentGold, snapshot.goldBalance);
     }
+
     return {
       ...wallet,
       btcBalance,
+      pnl: {
+        total: totalPnL,
+        usd: usdPnL,
+        gold: goldPnL,
+      },
     };
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -523,4 +537,16 @@ export const getUsdWalletLeaderboard = async (opts: { cursor?: string; limit?: n
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Wallet.usdLeaderboard');
   }
+};
+
+const calculatePnL = (current: Decimal, initial: Decimal) => {
+  const diff = current.minus(initial);
+  const percentage = initial.isZero()
+    ? new Decimal(0)
+    : diff.div(initial).mul(100).toDecimalPlaces(2);
+
+  return {
+    amount: diff.toString(),
+    percentage: percentage.toNumber(),
+  };
 };

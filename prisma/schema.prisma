@@ -94,8 +94,22 @@ model Wallet {
   solanaRevokeReason String?               @db.VarChar(160)
   createdAt          DateTime              @default(now())
   updatedAt          DateTime              @updatedAt
+  walletSnapshots    WalletSnapshot[]
 
   walletLinkChallenges WalletLinkChallenge[]
+}
+
+model WalletSnapshot {
+  id           String   @id @default(uuid())
+  walletId     String
+  wallet       Wallet   @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  usdBalance   Decimal  @db.Decimal(36, 0)
+  goldBalance  Decimal  @db.Decimal(36, 0)
+  pcsBalance   Decimal  @db.Decimal(36, 0)
+  snapshotDate DateTime @default(now())
+
+  @@unique([walletId, snapshotDate])
+  @@index([walletId])
 }
 
 model WalletLinkChallenge {
