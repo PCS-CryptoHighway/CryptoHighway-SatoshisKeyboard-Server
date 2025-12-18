@@ -88,7 +88,7 @@ const listUserStoreItems = async (userId, req) => {
             limit,
         });
         const where = {
-            AND: [{ sellerId: userId }, (0, filter_parser_1.buildWhere)({ query })],
+            AND: [{ sellerId: userId }, { status: 'ACTIVE', ...(0, filter_parser_1.buildWhere)({ query }) }],
         };
         const orderBy = (0, order_by_1.buildOrderBy)(sort, user_store_config_1.ITEM_SORT_CFG, user_store_config_1.ITEM_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));

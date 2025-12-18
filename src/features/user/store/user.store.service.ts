@@ -97,7 +97,7 @@ export const listUserStoreItems = async (userId: string, req: ListItemRequest) =
       limit,
     });
     const where: Prisma.StoreItemWhereInput = {
-      AND: [{ sellerId: userId }, buildWhere({ query })],
+      AND: [{ sellerId: userId }, { status: 'ACTIVE', ...buildWhere({ query }) }],
     };
     const orderBy = buildOrderBy(sort, ITEM_SORT_CFG, ITEM_CURSOR_DEFAULTS);
     const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
