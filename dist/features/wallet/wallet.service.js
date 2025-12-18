@@ -108,11 +108,23 @@ const getWalletByUserId = async (userId) => {
             },
         });
         if (!wallet)
-            throw new error_1.HttpError(404, `Wallet not found`);
-        const snapshot = wallet.walletSnapshots[0];
-        const btcPriceUsdt = await (0, binance_service_1.getCurrentPrice)('BTCUSDT').catch(() => new library_1.Decimal(0));
+            throw new error_1.HttpError(404, `Wallet for user: ${userId} is not found`);
         const currentUsd = wallet.usdBalance ?? new library_1.Decimal(0);
         const currentGold = wallet.goldBalance ?? wallet.pcsBalance ?? new library_1.Decimal(0);
+        let snapshot = wallet.walletSnapshots[0];
+        if (!snapshot) {
+            snapshot = await db_1.default.walletSnapshot.create({
+                data: {
+                    walletId: wallet.id,
+                    usdBalance: currentUsd,
+                    goldBalance: currentGold,
+                    pcsBalance: wallet.pcsBalance ?? new library_1.Decimal(0),
+                    snapshotDate: todayStart,
+                },
+            });
+            logger_1.default.info('wallet.snapshot.lazy_created', { userId, walletId: wallet.id });
+        }
+        const btcPriceUsdt = await (0, binance_service_1.getCurrentPrice)('BTCUSDT').catch(() => new library_1.Decimal(0));
         const currentTotalUsdValue = currentUsd
             .mul(VUSD_UNIT_PRICE_USD)
             .plus(currentGold.mul(GOLD_UNIT_PRICE_USD));
@@ -125,17 +137,12 @@ const getWalletByUserId = async (userId) => {
             if (btcBalance.endsWith('.'))
                 btcBalance = btcBalance.slice(0, -1);
         }
-        let totalPnL = { amount: '0', percentage: 0 };
-        let usdPnL = { amount: '0', percentage: 0 };
-        let goldPnL = { amount: '0', percentage: 0 };
-        if (snapshot) {
-            const snapTotalUsdValue = snapshot.usdBalance
-                .mul(VUSD_UNIT_PRICE_USD)
-                .plus(snapshot.goldBalance.mul(GOLD_UNIT_PRICE_USD));
-            totalPnL = calculatePnL(currentTotalUsdValue, snapTotalUsdValue);
-            usdPnL = calculatePnL(currentUsd, snapshot.usdBalance);
-            goldPnL = calculatePnL(currentGold, snapshot.goldBalance);
-        }
+        const snapTotalUsdValue = snapshot.usdBalance
+            .mul(VUSD_UNIT_PRICE_USD)
+            .plus(snapshot.goldBalance.mul(GOLD_UNIT_PRICE_USD));
+        const totalPnL = calculatePnL(currentTotalUsdValue, snapTotalUsdValue);
+        const usdPnL = calculatePnL(currentUsd, snapshot.usdBalance);
+        const goldPnL = calculatePnL(currentGold, snapshot.goldBalance);
         return {
             ...wallet,
             btcBalance,
