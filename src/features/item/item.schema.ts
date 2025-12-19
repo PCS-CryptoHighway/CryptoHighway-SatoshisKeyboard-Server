@@ -8,9 +8,9 @@ export const createItemRequestSchema = z.object({
     description: z.string().min(1, 'Description is required'),
     status: z.enum(['ACTIVE', 'INACTIVE']),
     imageUrl: z.string().url('Image URL must be a valid URL.'),
-    itemCode: z.string().regex(/^[A-Z]{3}_\d{3}$/, 'Item code must match the AAA_111 format.'),
-    gameId: z.string(),
-    categoryId: z.string(),
+    itemCode: z.string().min(1, 'Item code is required'),
+    gameId: z.string().optional(),
+    categoryId: z.string().optional(),
     metadata: z.record(z.string(), z.any()).optional(),
   }),
 });
@@ -21,9 +21,10 @@ export const createItemCommandSchema = z.object({
   description: z.string().min(1, 'Description is required'),
   status: z.enum(['ACTIVE', 'INACTIVE']),
   imageUrl: z.string().url('Image URL must be a valid URL.'),
-  itemCode: z.string().regex(/^[A-Z]{3}_\d{3}$/, 'Item code must match the AAA_111 format.'),
-  gameId: z.string(),
-  categoryId: z.string(),
+  itemCode: z.string().min(1, 'Item code is required'),
+  gameId: z.string().optional(),
+  categoryId: z.string().optional(),
+  metadata: z.record(z.string(), z.any()).optional(),
 });
 
 /** Item güncelleme isteği şeması. */
@@ -36,6 +37,7 @@ export const updateItemRequestSchema = z.object({
       imageUrl: z.string().url('Image URL must be a valid URL.').optional(),
       gameId: z.string().optional(),
       categoryId: z.string().optional(),
+      metadata: z.record(z.string(), z.any()).optional(),
     })
     .strict(),
   params: idParamSchema.shape.params,

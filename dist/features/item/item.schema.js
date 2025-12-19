@@ -10,9 +10,9 @@ exports.createItemRequestSchema = zod_1.z.object({
         description: zod_1.z.string().min(1, 'Description is required'),
         status: zod_1.z.enum(['ACTIVE', 'INACTIVE']),
         imageUrl: zod_1.z.string().url('Image URL must be a valid URL.'),
-        itemCode: zod_1.z.string().regex(/^[A-Z]{3}_\d{3}$/, 'Item code must match the AAA_111 format.'),
-        gameId: zod_1.z.string(),
-        categoryId: zod_1.z.string(),
+        itemCode: zod_1.z.string().min(1, 'Item code is required'),
+        gameId: zod_1.z.string().optional(),
+        categoryId: zod_1.z.string().optional(),
         metadata: zod_1.z.record(zod_1.z.string(), zod_1.z.any()).optional(),
     }),
 });
@@ -22,9 +22,10 @@ exports.createItemCommandSchema = zod_1.z.object({
     description: zod_1.z.string().min(1, 'Description is required'),
     status: zod_1.z.enum(['ACTIVE', 'INACTIVE']),
     imageUrl: zod_1.z.string().url('Image URL must be a valid URL.'),
-    itemCode: zod_1.z.string().regex(/^[A-Z]{3}_\d{3}$/, 'Item code must match the AAA_111 format.'),
-    gameId: zod_1.z.string(),
-    categoryId: zod_1.z.string(),
+    itemCode: zod_1.z.string().min(1, 'Item code is required'),
+    gameId: zod_1.z.string().optional(),
+    categoryId: zod_1.z.string().optional(),
+    metadata: zod_1.z.record(zod_1.z.string(), zod_1.z.any()).optional(),
 });
 /** Item güncelleme isteği şeması. */
 exports.updateItemRequestSchema = zod_1.z.object({
@@ -36,6 +37,7 @@ exports.updateItemRequestSchema = zod_1.z.object({
         imageUrl: zod_1.z.string().url('Image URL must be a valid URL.').optional(),
         gameId: zod_1.z.string().optional(),
         categoryId: zod_1.z.string().optional(),
+        metadata: zod_1.z.record(zod_1.z.string(), zod_1.z.any()).optional(),
     })
         .strict(),
     params: schema_1.idParamSchema.shape.params,

@@ -22,8 +22,8 @@ export type ItemView = {
   name: string;
   description: string;
   imageUrl: string;
-  game: string;
-  category: string;
+  game?: string;
+  category?: string;
 };
 
 export type UserItemView = {

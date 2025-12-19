@@ -9,9 +9,9 @@ export interface ItemIncludeMap {
 
 export const itemIncludeFetchers = {
   game: async (item: Item): Promise<Game> => {
-    return await getGame(item.gameId);
+    return await getGame(item.gameId ?? '');
   },
   category: async (item: Item): Promise<Category> => {
-    return await getCategory(item.categoryId);
+    return await getCategory(item.categoryId ?? '');
   },
 };

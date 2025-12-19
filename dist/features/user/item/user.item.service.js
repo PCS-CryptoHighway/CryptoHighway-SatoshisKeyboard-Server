@@ -142,10 +142,10 @@ const getUserItemById = async (db = db_1.default, userItemId) => {
             name: userItem.item.name,
             description: userItem.item.description,
             imageUrl: userItem.item.imageUrl,
-            gameId: userItem.item.gameId,
-            categoryId: userItem.item.categoryId,
-            game: userItem.item.game.name,
-            category: userItem.item.category.name,
+            gameId: userItem.item.gameId ?? undefined,
+            categoryId: userItem.item.categoryId ?? undefined,
+            game: userItem.item.game?.name,
+            category: userItem.item.category?.name,
             metadata: userItem.item.metadata,
         };
         logger_1.default.info('userItem.get.success', { userItemId });

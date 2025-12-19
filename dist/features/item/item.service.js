@@ -16,10 +16,12 @@ const rules_service_1 = require("../../core/services/rules.service");
 const createItem = async (data) => {
     try {
         (0, permission_service_1.ensurePermission)('item/CREATE', { allowRoles: ['ADMIN'] });
-        logger_1.default.debug('item.create.start', { name: data.name });
-        (0, validate_1.validate)(item_schema_1.createItemCommandSchema, data);
+        const parsed = (0, validate_1.validate)(item_schema_1.createItemCommandSchema, data);
+        logger_1.default.debug('item.create.start', { name: parsed.name });
         const result = await db_1.default.item.create({
-            data,
+            data: {
+                ...parsed,
+            },
         });
         logger_1.default.info('item.create.success', { itemId: result.id });
         return result;

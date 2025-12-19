@@ -13,10 +13,10 @@ export interface UserItemListView {
 }
 
 export interface UserItemDetailView extends UserItemListView {
-  gameId: string;
-  categoryId: string;
-  game: string;
-  category: string;
+  gameId?: string;
+  categoryId?: string;
+  game?: string;
+  category?: string;
 }
 
 export interface UserGameItemView {

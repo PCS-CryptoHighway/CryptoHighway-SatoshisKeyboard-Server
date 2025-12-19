@@ -393,8 +393,8 @@ const validateAndGetEquipmentItems = async (
       const item = await getUserItemById(tx, itemId);
       return {
         userItemId: item.id,
-        categoryId: item.categoryId,
-        gameId: item.gameId,
+        categoryId: item.categoryId!,
+        gameId: item.gameId!,
         userId: item.userId,
         availableQuantity: item.availableQuantity,
       };

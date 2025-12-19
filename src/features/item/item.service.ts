@@ -13,13 +13,15 @@ import { rulesService } from '../../core/services/rules.service';
 import { UserItemRemoveCtx } from './item.rule';
 
 /** Item oluşturma use-case'i. */
-export const createItem = async (data: CreateItemCommand) => {
+export const createItem = async (data: unknown) => {
   try {
     ensurePermission('item/CREATE', { allowRoles: ['ADMIN'] });
-    logger.debug('item.create.start', { name: data.name });
-    validate(createItemCommandSchema, data);
+    const parsed = validate(createItemCommandSchema, data);
+    logger.debug('item.create.start', { name: parsed.name });
     const result = await prisma.item.create({
-      data,
+      data: {
+        ...parsed,
+      },
     });
     logger.info('item.create.success', { itemId: result.id });
     return result;
