@@ -97,31 +97,34 @@ export const getWalletByUserId = async (userId: string) => {
   try {
     const todayStart = new Date();
     todayStart.setHours(0, 0, 0, 0);
-
-    const wallet = await prisma.wallet.findUnique({
-      where: { userId },
-      include: {
-        walletSnapshots: {
-          where: { snapshotDate: { gte: todayStart } },
-          take: 1,
-          orderBy: { snapshotDate: 'asc' },
+    const [wallet, goldStats] = await Promise.all([
+      prisma.wallet.findUnique({
+        where: { userId },
+        include: {
+          walletSnapshots: {
+            where: { snapshotDate: { gte: todayStart } },
+            take: 1,
+            orderBy: { snapshotDate: 'asc' },
+          },
         },
-      },
-    });
+      }),
+      calculateUserGoldStats(userId),
+    ]);
 
     if (!wallet) throw new HttpError(404, `Wallet for user: ${userId} is not found`);
 
     const currentUsd = wallet.usdBalance ?? new Decimal(0);
-    const currentGold = (wallet as any).goldBalance ?? (wallet as any).pcsBalance ?? new Decimal(0);
+    const currentGold = goldStats.goldBalance; // Client'ın beklediği net bakiye
 
     let snapshot = wallet.walletSnapshots[0];
 
+    // Snapshot yoksa, yeni hesaplanan Gold verisiyle oluşturuyoruz
     if (!snapshot) {
       snapshot = await prisma.walletSnapshot.create({
         data: {
           walletId: wallet.id,
           usdBalance: currentUsd,
-          goldBalance: currentGold,
+          goldBalance: currentGold, // Hesaplanan net gold
           pcsBalance: wallet.pcsBalance ?? new Decimal(0),
           snapshotDate: todayStart,
         },
@@ -131,6 +134,7 @@ export const getWalletByUserId = async (userId: string) => {
 
     const btcPriceUsdt = await getCurrentPrice('BTCUSDT').catch(() => new Decimal(0));
 
+    // Toplam USD değeri hesaplama (USD + Gold Değeri)
     const currentTotalUsdValue = currentUsd
       .mul(VUSD_UNIT_PRICE_USD)
       .plus(currentGold.mul(GOLD_UNIT_PRICE_USD));
@@ -148,14 +152,28 @@ export const getWalletByUserId = async (userId: string) => {
       .mul(VUSD_UNIT_PRICE_USD)
       .plus(snapshot.goldBalance.mul(GOLD_UNIT_PRICE_USD));
 
+    // PnL Hesaplamaları
     const totalPnL = calculatePnL(currentTotalUsdValue, snapTotalUsdValue);
     const usdPnL = calculatePnL(currentUsd, snapshot.usdBalance);
     const goldPnL = calculatePnL(currentGold, snapshot.goldBalance);
 
-    const { walletSnapshots, createdAt, updatedAt, ...walletData } = wallet;
+    // Wallet objesinden eski gold alanlarını (varsa) ve teknik alanları ayıklıyoruz
+    const {
+      walletSnapshots,
+      createdAt,
+      updatedAt,
+      // @ts-ignore - Schema'dan silindiğinde hata vermemesi için
+      goldBalance: _oldBal,
+      // @ts-ignore
+      goldReserved: _oldRes,
+      ...walletData
+    } = wallet as any;
 
     return {
       ...walletData,
+      goldBalance: goldStats.goldBalance.toString(),
+      goldReserved: goldStats.goldReserved.toString(),
+      goldTotal: goldStats.goldTotal.toString(),
       btcBalance,
       pnl: {
         total: totalPnL,
@@ -296,7 +314,7 @@ export const reserveFunds = async (db: TxOnly, cmd: unknown) => {
     const currentBalance = wallet[balField];
     const currentReserved = wallet[resField];
     if (currentBalance.lt(amount)) {
-      const errorCode = currency === 'GOLD' ? 'INSUFFICIENT_GOLD' : 'INSUFFICIENT_USD';
+      const errorCode = currency === 'PCS' ? 'INSUFFICIENT_PCS' : 'INSUFFICIENT_USD';
       throw new HttpError(409, 'Insufficient funds', undefined, errorCode);
     }
     const updated = await db.wallet.update({
@@ -558,5 +576,51 @@ const calculatePnL = (current: Decimal, initial: Decimal) => {
   return {
     amount: diff.toString(),
     percentage: percentage.toNumber(),
+  };
+};
+
+const calculateUserGoldStats = async (userId: string) => {
+  // Önce GOLD item'ın ID'sini buluyoruz (Ortamlar arası ID farkından etkilenmemek için itemCode kullanıyoruz)
+  const goldItem = await prisma.item.findUnique({
+    where: { itemCode: 'GOLD' },
+    select: { id: true },
+  });
+
+  if (!goldItem) {
+    return {
+      goldBalance: new Decimal(0),
+      goldReserved: new Decimal(0),
+      goldTotal: new Decimal(0),
+    };
+  }
+
+  const [userItem, reservationAggregate] = await Promise.all([
+    prisma.userItem.findUnique({
+      where: {
+        user_item_unique_user_item: {
+          userId,
+          itemId: goldItem.id,
+        },
+      },
+      select: { quantity: true },
+    }),
+    prisma.userItemReservation.aggregate({
+      where: {
+        userId,
+        itemId: goldItem.id,
+        status: 'ACTIVE',
+      },
+      _sum: { quantity: true },
+    }),
+  ]);
+
+  const goldTotal = new Decimal(userItem?.quantity ?? 0);
+  const goldReserved = new Decimal(reservationAggregate._sum.quantity ?? 0);
+  const goldBalance = goldTotal.minus(goldReserved);
+
+  return {
+    goldBalance,
+    goldReserved,
+    goldTotal,
   };
 };

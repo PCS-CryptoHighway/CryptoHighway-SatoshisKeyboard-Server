@@ -12,6 +12,7 @@ export const createItemRequestSchema = z.object({
     gameId: z.string().optional(),
     categoryId: z.string().optional(),
     metadata: z.record(z.string(), z.any()).optional(),
+    consumable: z.boolean().optional(),
   }),
 });
 
@@ -25,6 +26,7 @@ export const createItemCommandSchema = z.object({
   gameId: z.string().optional(),
   categoryId: z.string().optional(),
   metadata: z.record(z.string(), z.any()).optional(),
+  consumable: z.boolean().optional(),
 });
 
 /** Item güncelleme isteği şeması. */
@@ -38,6 +40,7 @@ export const updateItemRequestSchema = z.object({
       gameId: z.string().optional(),
       categoryId: z.string().optional(),
       metadata: z.record(z.string(), z.any()).optional(),
+      consumable: z.boolean().optional(),
     })
     .strict(),
   params: idParamSchema.shape.params,
@@ -53,6 +56,7 @@ export const updateItemCommandSchema = z.object({
   gameId: z.string().optional(),
   categoryId: z.string().optional(),
   metadata: z.record(z.string(), z.any()).optional(),
+  consumable: z.boolean().optional(),
 });
 
 export const deleteItemRequestSchema = idParamSchema;

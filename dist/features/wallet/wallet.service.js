@@ -97,27 +97,31 @@ const getWalletByUserId = async (userId) => {
     try {
         const todayStart = new Date();
         todayStart.setHours(0, 0, 0, 0);
-        const wallet = await db_1.default.wallet.findUnique({
-            where: { userId },
-            include: {
-                walletSnapshots: {
-                    where: { snapshotDate: { gte: todayStart } },
-                    take: 1,
-                    orderBy: { snapshotDate: 'asc' },
+        const [wallet, goldStats] = await Promise.all([
+            db_1.default.wallet.findUnique({
+                where: { userId },
+                include: {
+                    walletSnapshots: {
+                        where: { snapshotDate: { gte: todayStart } },
+                        take: 1,
+                        orderBy: { snapshotDate: 'asc' },
+                    },
                 },
-            },
-        });
+            }),
+            calculateUserGoldStats(userId),
+        ]);
         if (!wallet)
             throw new error_1.HttpError(404, `Wallet for user: ${userId} is not found`);
         const currentUsd = wallet.usdBalance ?? new library_1.Decimal(0);
-        const currentGold = wallet.goldBalance ?? wallet.pcsBalance ?? new library_1.Decimal(0);
+        const currentGold = goldStats.goldBalance; // Client'ın beklediği net bakiye
         let snapshot = wallet.walletSnapshots[0];
+        // Snapshot yoksa, yeni hesaplanan Gold verisiyle oluşturuyoruz
         if (!snapshot) {
             snapshot = await db_1.default.walletSnapshot.create({
                 data: {
                     walletId: wallet.id,
                     usdBalance: currentUsd,
-                    goldBalance: currentGold,
+                    goldBalance: currentGold, // Hesaplanan net gold
                     pcsBalance: wallet.pcsBalance ?? new library_1.Decimal(0),
                     snapshotDate: todayStart,
                 },
@@ -125,6 +129,7 @@ const getWalletByUserId = async (userId) => {
             logger_1.default.info('wallet.snapshot.lazy_created', { userId, walletId: wallet.id });
         }
         const btcPriceUsdt = await (0, binance_service_1.getCurrentPrice)('BTCUSDT').catch(() => new library_1.Decimal(0));
+        // Toplam USD değeri hesaplama (USD + Gold Değeri)
         const currentTotalUsdValue = currentUsd
             .mul(VUSD_UNIT_PRICE_USD)
             .plus(currentGold.mul(GOLD_UNIT_PRICE_USD));
@@ -140,12 +145,21 @@ const getWalletByUserId = async (userId) => {
         const snapTotalUsdValue = snapshot.usdBalance
             .mul(VUSD_UNIT_PRICE_USD)
             .plus(snapshot.goldBalance.mul(GOLD_UNIT_PRICE_USD));
+        // PnL Hesaplamaları
         const totalPnL = calculatePnL(currentTotalUsdValue, snapTotalUsdValue);
         const usdPnL = calculatePnL(currentUsd, snapshot.usdBalance);
         const goldPnL = calculatePnL(currentGold, snapshot.goldBalance);
-        const { walletSnapshots, createdAt, updatedAt, ...walletData } = wallet;
+        // Wallet objesinden eski gold alanlarını (varsa) ve teknik alanları ayıklıyoruz
+        const { walletSnapshots, createdAt, updatedAt, 
+        // @ts-ignore - Schema'dan silindiğinde hata vermemesi için
+        goldBalance: _oldBal, 
+        // @ts-ignore
+        goldReserved: _oldRes, ...walletData } = wallet;
         return {
             ...walletData,
+            goldBalance: goldStats.goldBalance.toString(),
+            goldReserved: goldStats.goldReserved.toString(),
+            goldTotal: goldStats.goldTotal.toString(),
             btcBalance,
             pnl: {
                 total: totalPnL,
@@ -277,7 +291,7 @@ const reserveFunds = async (db, cmd) => {
         const currentBalance = wallet[balField];
         const currentReserved = wallet[resField];
         if (currentBalance.lt(amount)) {
-            const errorCode = currency === 'GOLD' ? 'INSUFFICIENT_GOLD' : 'INSUFFICIENT_USD';
+            const errorCode = currency === 'PCS' ? 'INSUFFICIENT_PCS' : 'INSUFFICIENT_USD';
             throw new error_1.HttpError(409, 'Insufficient funds', undefined, errorCode);
         }
         const updated = await db.wallet.update({
@@ -520,6 +534,47 @@ const calculatePnL = (current, initial) => {
     return {
         amount: diff.toString(),
         percentage: percentage.toNumber(),
+    };
+};
+const calculateUserGoldStats = async (userId) => {
+    // Önce GOLD item'ın ID'sini buluyoruz (Ortamlar arası ID farkından etkilenmemek için itemCode kullanıyoruz)
+    const goldItem = await db_1.default.item.findUnique({
+        where: { itemCode: 'GOLD' },
+        select: { id: true },
+    });
+    if (!goldItem) {
+        return {
+            goldBalance: new library_1.Decimal(0),
+            goldReserved: new library_1.Decimal(0),
+            goldTotal: new library_1.Decimal(0),
+        };
+    }
+    const [userItem, reservationAggregate] = await Promise.all([
+        db_1.default.userItem.findUnique({
+            where: {
+                user_item_unique_user_item: {
+                    userId,
+                    itemId: goldItem.id,
+                },
+            },
+            select: { quantity: true },
+        }),
+        db_1.default.userItemReservation.aggregate({
+            where: {
+                userId,
+                itemId: goldItem.id,
+                status: 'ACTIVE',
+            },
+            _sum: { quantity: true },
+        }),
+    ]);
+    const goldTotal = new library_1.Decimal(userItem?.quantity ?? 0);
+    const goldReserved = new library_1.Decimal(reservationAggregate._sum.quantity ?? 0);
+    const goldBalance = goldTotal.minus(goldReserved);
+    return {
+        goldBalance,
+        goldReserved,
+        goldTotal,
     };
 };
 //# sourceMappingURL=wallet.service.js.map

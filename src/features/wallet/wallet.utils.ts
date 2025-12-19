@@ -3,14 +3,12 @@ import { HttpError } from '../../core/types/error';
 
 export function balanceField(currency: GameCurrency) {
   if (currency === 'USD') return 'usdBalance' as const;
-  if (currency === 'GOLD') return 'goldBalance' as const;
   if (currency === 'PCS') return 'pcsBalance' as const;
   throw new HttpError(400, `Unsupported currency: ${currency}`);
 }
 
 export function reservedField(currency: GameCurrency) {
   if (currency === 'USD') return 'usdReserved' as const;
-  if (currency === 'GOLD') return 'goldReserved' as const;
   if (currency === 'PCS') return 'pcsReserved' as const;
   throw new HttpError(400, `Unsupported currency: ${currency}`);
 }

@@ -14,6 +14,7 @@ exports.createItemRequestSchema = zod_1.z.object({
         gameId: zod_1.z.string().optional(),
         categoryId: zod_1.z.string().optional(),
         metadata: zod_1.z.record(zod_1.z.string(), zod_1.z.any()).optional(),
+        consumable: zod_1.z.boolean().optional(),
     }),
 });
 /** Item oluşturma komutu şeması. */
@@ -26,6 +27,7 @@ exports.createItemCommandSchema = zod_1.z.object({
     gameId: zod_1.z.string().optional(),
     categoryId: zod_1.z.string().optional(),
     metadata: zod_1.z.record(zod_1.z.string(), zod_1.z.any()).optional(),
+    consumable: zod_1.z.boolean().optional(),
 });
 /** Item güncelleme isteği şeması. */
 exports.updateItemRequestSchema = zod_1.z.object({
@@ -38,6 +40,7 @@ exports.updateItemRequestSchema = zod_1.z.object({
         gameId: zod_1.z.string().optional(),
         categoryId: zod_1.z.string().optional(),
         metadata: zod_1.z.record(zod_1.z.string(), zod_1.z.any()).optional(),
+        consumable: zod_1.z.boolean().optional(),
     })
         .strict(),
     params: schema_1.idParamSchema.shape.params,
@@ -52,6 +55,7 @@ exports.updateItemCommandSchema = zod_1.z.object({
     gameId: zod_1.z.string().optional(),
     categoryId: zod_1.z.string().optional(),
     metadata: zod_1.z.record(zod_1.z.string(), zod_1.z.any()).optional(),
+    consumable: zod_1.z.boolean().optional(),
 });
 exports.deleteItemRequestSchema = schema_1.idParamSchema;
 exports.getItemRequestSchema = schema_1.idParamSchema;

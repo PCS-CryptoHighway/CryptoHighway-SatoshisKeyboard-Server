@@ -7,8 +7,6 @@ const error_1 = require("../../core/types/error");
 function balanceField(currency) {
     if (currency === 'USD')
         return 'usdBalance';
-    if (currency === 'GOLD')
-        return 'goldBalance';
     if (currency === 'PCS')
         return 'pcsBalance';
     throw new error_1.HttpError(400, `Unsupported currency: ${currency}`);
@@ -16,8 +14,6 @@ function balanceField(currency) {
 function reservedField(currency) {
     if (currency === 'USD')
         return 'usdReserved';
-    if (currency === 'GOLD')
-        return 'goldReserved';
     if (currency === 'PCS')
         return 'pcsReserved';
     throw new error_1.HttpError(400, `Unsupported currency: ${currency}`);
