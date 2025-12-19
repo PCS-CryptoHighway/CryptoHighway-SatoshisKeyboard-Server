@@ -27,6 +27,7 @@ import {
 } from '@prisma/client';
 import { calculatePnL } from '../../../utils/pnl';
 import { getCurrentPrice } from '../binance/binance.service';
+import { consumeUserItemByCode } from '../../user/item/user.item.service';
 
 const feeCurrencyForMode = (mode: PositionMode) =>
   mode === PositionMode.CRYPTO_MARKET ? 'PCS' : 'GOLD';
@@ -52,10 +53,11 @@ export const createPosition = async (data: unknown, tx: TxOnly) => {
   try {
     const parsed = validate(createPositionCommandSchema, data);
     logger.debug('createPosition.start', { data });
-    if (parsed.fee > 0) {
+    const feeCurrency = feeCurrencyForMode(parsed.mode);
+    if (parsed.fee > 0 && feeCurrency !== 'GOLD') {
       await withDrawFunds(tx, {
         userId: parsed.userId,
-        currency: feeCurrencyForMode(parsed.mode),
+        currency: feeCurrency as any,
         amount: parsed.fee,
         source: 'RESERVED',
       });
@@ -161,12 +163,16 @@ export const harvestOpenProfits = async (userId: string) => {
         const { position: p, pnl, fee, feeCurrency } = item;
 
         if (fee > 0) {
-          await withDrawFunds(tx, {
-            userId,
-            currency: feeCurrency,
-            amount: fee,
-            source: 'BALANCE',
-          });
+          if (feeCurrency === 'GOLD') {
+            await consumeUserItemByCode(tx, userId, 'GOLD', fee);
+          } else {
+            await withDrawFunds(tx, {
+              userId,
+              currency: feeCurrency as any,
+              amount: fee,
+              source: 'BALANCE',
+            });
+          }
         }
 
         await depositFunds(tx, {

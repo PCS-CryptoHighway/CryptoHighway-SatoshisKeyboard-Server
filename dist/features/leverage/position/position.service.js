@@ -21,6 +21,7 @@ const position_config_1 = require("./position.config");
 const client_1 = require("@prisma/client");
 const pnl_1 = require("../../../utils/pnl");
 const binance_service_1 = require("../binance/binance.service");
+const user_item_service_1 = require("../../user/item/user.item.service");
 const feeCurrencyForMode = (mode) => mode === client_1.PositionMode.CRYPTO_MARKET ? 'PCS' : 'GOLD';
 const calculateFee = (leverage) => Math.floor(leverage / 100);
 const calculateLiquidationPrice = (entryPrice, leverage, side) => {
@@ -38,10 +39,11 @@ const createPosition = async (data, tx) => {
     try {
         const parsed = (0, validate_1.validate)(position_schema_1.createPositionCommandSchema, data);
         logger_1.default.debug('createPosition.start', { data });
-        if (parsed.fee > 0) {
+        const feeCurrency = feeCurrencyForMode(parsed.mode);
+        if (parsed.fee > 0 && feeCurrency !== 'GOLD') {
             await (0, wallet_service_1.withDrawFunds)(tx, {
                 userId: parsed.userId,
-                currency: feeCurrencyForMode(parsed.mode),
+                currency: feeCurrency,
                 amount: parsed.fee,
                 source: 'RESERVED',
             });
@@ -137,12 +139,17 @@ const harvestOpenProfits = async (userId) => {
             for (const item of profitable) {
                 const { position: p, pnl, fee, feeCurrency } = item;
                 if (fee > 0) {
-                    await (0, wallet_service_1.withDrawFunds)(tx, {
-                        userId,
-                        currency: feeCurrency,
-                        amount: fee,
-                        source: 'BALANCE',
-                    });
+                    if (feeCurrency === 'GOLD') {
+                        await (0, user_item_service_1.consumeUserItemByCode)(tx, userId, 'GOLD', fee);
+                    }
+                    else {
+                        await (0, wallet_service_1.withDrawFunds)(tx, {
+                            userId,
+                            currency: feeCurrency,
+                            amount: fee,
+                            source: 'BALANCE',
+                        });
+                    }
                 }
                 await (0, wallet_service_1.depositFunds)(tx, {
                     userId,
