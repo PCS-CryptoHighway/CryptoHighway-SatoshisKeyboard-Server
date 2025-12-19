@@ -357,3 +357,65 @@ export async function getUserGameItems(userId: string, game: string): Promise<Us
     throw prismaProblems(error, 'UserItem');
   }
 }
+
+export async function consumeUserItemByCode(
+  tx: TxOnly,
+  userId: string,
+  itemCode: string,
+  quantity: number,
+) {
+  try {
+    const item = await tx.item.findUnique({
+      where: { itemCode },
+      select: { id: true },
+    });
+
+    if (!item) {
+      throw new HttpError(404, `Item ${itemCode} not found`);
+    }
+
+    const userItem = await tx.userItem.findUnique({
+      where: { user_item_unique_user_item: { userId, itemId: item.id } },
+    });
+
+    if (!userItem || userItem.quantity < quantity) {
+      const errorCode = itemCode === 'GOLD' ? 'INSUFFICIENT_GOLD' : `INSUFFICIENT_${itemCode}`;
+      throw new HttpError(400, errorCode, undefined, errorCode);
+    }
+
+    return await tx.userItem.update({
+      where: { id: userItem.id },
+      data: { quantity: { decrement: quantity } },
+    });
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'UserItem');
+  }
+}
+
+export async function addUserItemByCode(
+  tx: TxOnly,
+  userId: string,
+  itemCode: string,
+  quantity: number,
+) {
+  try {
+    const item = await tx.item.findUnique({
+      where: { itemCode },
+      select: { id: true },
+    });
+
+    if (!item) {
+      throw new HttpError(404, `Item ${itemCode} not found`);
+    }
+
+    return await tx.userItem.upsert({
+      where: { user_item_unique_user_item: { userId, itemId: item.id } },
+      update: { quantity: { increment: quantity } },
+      create: { userId, itemId: item.id, quantity },
+    });
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'UserItem');
+  }
+}

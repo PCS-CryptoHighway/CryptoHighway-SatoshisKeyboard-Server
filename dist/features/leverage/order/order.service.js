@@ -19,6 +19,7 @@ const order_by_1 = require("../../../utils/order-by");
 const cursor_helper_1 = require("../../../utils/cursor-helper");
 const order_config_1 = require("./order.config");
 const client_1 = require("@prisma/client");
+const user_item_service_1 = require("../../user/item/user.item.service");
 // const getFee = (leverage: number) => {
 //   return Math.floor(leverage / 100);
 // };
@@ -37,11 +38,16 @@ const createOrder = async (data) => {
                 amount: cmd.marginUsd,
             });
             if (fee > 0) {
-                await (0, wallet_service_1.reserveFunds)(tx, {
-                    userId: cmd.userId,
-                    currency: feeCurrency,
-                    amount: fee,
-                });
+                if (feeCurrency === 'GOLD') {
+                    await (0, user_item_service_1.consumeUserItemByCode)(tx, cmd.userId, 'GOLD', fee);
+                }
+                else {
+                    await (0, wallet_service_1.reserveFunds)(tx, {
+                        userId: cmd.userId,
+                        currency: feeCurrency,
+                        amount: fee,
+                    });
+                }
             }
             const filledPrice = cmd.type === 'MARKET' ? await (0, binance_service_1.getCurrentPrice)(cmd.symbol) : null;
             const order = await tx.order.create({
@@ -160,13 +166,18 @@ const closeOrder = async (orderId, userId) => {
                 throw new error_1.HttpError(409, 'Order not found or already closed', undefined, 'ORDER_NOT_FOUND_OR_ALREADY_CLOSED');
             }
             const order = updatedOrder[0];
-            if (updatedOrder[0].fee > 0) {
+            if (order.fee > 0) {
                 const feeCurrency = feeCurrencyForMode(order.mode);
-                await (0, wallet_service_1.releaseFunds)(tx, {
-                    userId,
-                    currency: feeCurrency,
-                    amount: order.fee,
-                });
+                if (feeCurrency === 'GOLD') {
+                    await (0, user_item_service_1.addUserItemByCode)(tx, userId, 'GOLD', order.fee);
+                }
+                else {
+                    await (0, wallet_service_1.releaseFunds)(tx, {
+                        userId,
+                        currency: feeCurrency,
+                        amount: order.fee,
+                    });
+                }
             }
             await (0, wallet_service_1.releaseFunds)(tx, {
                 userId,

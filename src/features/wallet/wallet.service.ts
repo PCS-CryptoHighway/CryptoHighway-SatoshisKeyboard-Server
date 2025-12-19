@@ -173,7 +173,6 @@ export const getWalletByUserId = async (userId: string) => {
       ...walletData,
       goldBalance: goldStats.goldBalance.toString(),
       goldReserved: goldStats.goldReserved.toString(),
-      goldTotal: goldStats.goldTotal.toString(),
       btcBalance,
       pnl: {
         total: totalPnL,
@@ -590,7 +589,6 @@ const calculateUserGoldStats = async (userId: string) => {
     return {
       goldBalance: new Decimal(0),
       goldReserved: new Decimal(0),
-      goldTotal: new Decimal(0),
     };
   }
 
@@ -621,6 +619,5 @@ const calculateUserGoldStats = async (userId: string) => {
   return {
     goldBalance,
     goldReserved,
-    goldTotal,
   };
 };

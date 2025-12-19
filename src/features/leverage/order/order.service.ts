@@ -15,6 +15,7 @@ import { ListItemRequest } from '../../../core/types/schema';
 import { ORDER_CURSOR_DEFAULTS, ORDER_SORT_CFG } from './order.config';
 import { OrderSource, OrderStatus, PositionMode, PositionSide } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
+import { addUserItemByCode, consumeUserItemByCode } from '../../user/item/user.item.service';
 
 // const getFee = (leverage: number) => {
 //   return Math.floor(leverage / 100);
@@ -37,11 +38,15 @@ export const createOrder = async (data: unknown) => {
         amount: cmd.marginUsd,
       });
       if (fee > 0) {
-        await reserveFunds(tx, {
-          userId: cmd.userId,
-          currency: feeCurrency as any,
-          amount: fee,
-        });
+        if (feeCurrency === 'GOLD') {
+          await consumeUserItemByCode(tx, cmd.userId, 'GOLD', fee);
+        } else {
+          await reserveFunds(tx, {
+            userId: cmd.userId,
+            currency: feeCurrency as any,
+            amount: fee,
+          });
+        }
       }
       const filledPrice = cmd.type === 'MARKET' ? await getCurrentPrice(cmd.symbol) : null;
       const order = await tx.order.create({
@@ -167,13 +172,17 @@ export const closeOrder = async (orderId: string, userId: string) => {
         );
       }
       const order = updatedOrder[0];
-      if (updatedOrder[0].fee > 0) {
+      if (order.fee > 0) {
         const feeCurrency = feeCurrencyForMode(order.mode);
-        await releaseFunds(tx, {
-          userId,
-          currency: feeCurrency as any,
-          amount: order.fee,
-        });
+        if (feeCurrency === 'GOLD') {
+          await addUserItemByCode(tx, userId, 'GOLD', order.fee);
+        } else {
+          await releaseFunds(tx, {
+            userId,
+            currency: feeCurrency as any,
+            amount: order.fee,
+          });
+        }
       }
       await releaseFunds(tx, {
         userId,

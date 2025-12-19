@@ -159,7 +159,6 @@ const getWalletByUserId = async (userId) => {
             ...walletData,
             goldBalance: goldStats.goldBalance.toString(),
             goldReserved: goldStats.goldReserved.toString(),
-            goldTotal: goldStats.goldTotal.toString(),
             btcBalance,
             pnl: {
                 total: totalPnL,
@@ -546,7 +545,6 @@ const calculateUserGoldStats = async (userId) => {
         return {
             goldBalance: new library_1.Decimal(0),
             goldReserved: new library_1.Decimal(0),
-            goldTotal: new library_1.Decimal(0),
         };
     }
     const [userItem, reservationAggregate] = await Promise.all([
@@ -574,7 +572,6 @@ const calculateUserGoldStats = async (userId) => {
     return {
         goldBalance,
         goldReserved,
-        goldTotal,
     };
 };
 //# sourceMappingURL=wallet.service.js.map

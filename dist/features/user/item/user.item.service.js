@@ -9,6 +9,8 @@ exports.releaseUserItemReservation = releaseUserItemReservation;
 exports.soldoutUserItemReservation = soldoutUserItemReservation;
 exports.transferUserItem = transferUserItem;
 exports.getUserGameItems = getUserGameItems;
+exports.consumeUserItemByCode = consumeUserItemByCode;
+exports.addUserItemByCode = addUserItemByCode;
 const logger_1 = __importDefault(require("../../../core/config/logger"));
 const filter_parser_1 = require("../../../utils/filter-parser");
 const order_by_1 = require("../../../utils/order-by");
@@ -312,6 +314,54 @@ async function getUserGameItems(userId, game) {
             metadata: item.item.metadata,
             itemCode: item.item.itemCode,
         }));
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'UserItem');
+    }
+}
+async function consumeUserItemByCode(tx, userId, itemCode, quantity) {
+    try {
+        const item = await tx.item.findUnique({
+            where: { itemCode },
+            select: { id: true },
+        });
+        if (!item) {
+            throw new error_1.HttpError(404, `Item ${itemCode} not found`);
+        }
+        const userItem = await tx.userItem.findUnique({
+            where: { user_item_unique_user_item: { userId, itemId: item.id } },
+        });
+        if (!userItem || userItem.quantity < quantity) {
+            const errorCode = itemCode === 'GOLD' ? 'INSUFFICIENT_GOLD' : `INSUFFICIENT_${itemCode}`;
+            throw new error_1.HttpError(400, errorCode, undefined, errorCode);
+        }
+        return await tx.userItem.update({
+            where: { id: userItem.id },
+            data: { quantity: { decrement: quantity } },
+        });
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'UserItem');
+    }
+}
+async function addUserItemByCode(tx, userId, itemCode, quantity) {
+    try {
+        const item = await tx.item.findUnique({
+            where: { itemCode },
+            select: { id: true },
+        });
+        if (!item) {
+            throw new error_1.HttpError(404, `Item ${itemCode} not found`);
+        }
+        return await tx.userItem.upsert({
+            where: { user_item_unique_user_item: { userId, itemId: item.id } },
+            update: { quantity: { increment: quantity } },
+            create: { userId, itemId: item.id, quantity },
+        });
     }
     catch (error) {
         if (error instanceof error_1.HttpError)
