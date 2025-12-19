@@ -100,7 +100,7 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
       await sendNotificationEvent({
         userId: user.id,
         topic: NotificationTopic.SYSTEM,
-        templateKey: 'early_user_reward', // veya istersen 'early-user-reward'
+        templateKey: 'early_user_reward',
         data: {
           amountGold: EARLY_USER_REWARD_GOLD.toString(),
         },
