@@ -39,6 +39,7 @@ import uiLogPrivateRouter from './features/ui-log/ui-log.private.route';
 import avatarRouter from './features/avatar/avatar.route';
 import lfaRouter from './features/lfa/lfa.route';
 import statisticsRouter from './features/statistics/statistics.route';
+import { appInfoPublicRouter, appInfoProtectedRouter } from './features/app/app.route';
 
 const app = express();
 initEventConsumers();
@@ -68,10 +69,11 @@ app.use('/health', healthRouter);
 app.use('/auth', authRouter);
 app.use('/pre-registrations', preRegistrationRouter);
 app.use('/avatars', avatarRouter);
-app.use('/logs', uiLogRouter); // public: UI error logs (no auth)
+app.use('/logs', uiLogRouter);
+app.use('/app-info', appInfoPublicRouter);
 
 app.use(authenticator);
-app.use('/logs', uiLogPrivateRouter); // protected: admin read
+app.use('/logs', uiLogPrivateRouter);
 app.use('/users', userRouter);
 app.use('/wallets', walletRouter);
 app.use('/roles', roleRouter);
@@ -98,6 +100,7 @@ app.use('/subscriptions', subscriptionRouter);
 app.use('/rewards', rewardRouter);
 app.use('/lfa', lfaRouter);
 app.use('/statistics', statisticsRouter);
+app.use('/app-info', appInfoProtectedRouter);
 app.use(errorMiddleware);
 
 export default app;

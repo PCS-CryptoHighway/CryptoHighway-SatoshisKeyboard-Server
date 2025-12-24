@@ -44,6 +44,7 @@ const ui_log_private_route_1 = __importDefault(require("./features/ui-log/ui-log
 const avatar_route_1 = __importDefault(require("./features/avatar/avatar.route"));
 const lfa_route_1 = __importDefault(require("./features/lfa/lfa.route"));
 const statistics_route_1 = __importDefault(require("./features/statistics/statistics.route"));
+const app_route_1 = require("./features/app/app.route");
 const app = (0, express_1.default)();
 (0, eventBus_1.initEventConsumers)();
 app.use(logger_1.default);
@@ -68,9 +69,10 @@ app.use('/health', health_routes_1.default);
 app.use('/auth', auth_route_1.default);
 app.use('/pre-registrations', pre_registration_route_1.default);
 app.use('/avatars', avatar_route_1.default);
-app.use('/logs', ui_log_route_1.default); // public: UI error logs (no auth)
+app.use('/logs', ui_log_route_1.default);
+app.use('/app-info', app_route_1.appInfoPublicRouter);
 app.use(auth_1.authenticator);
-app.use('/logs', ui_log_private_route_1.default); // protected: admin read
+app.use('/logs', ui_log_private_route_1.default);
 app.use('/users', user_route_1.default);
 app.use('/wallets', wallet_route_1.default);
 app.use('/roles', role_route_1.default);
@@ -97,6 +99,7 @@ app.use('/subscriptions', subscription_route_1.default);
 app.use('/rewards', reward_route_1.default);
 app.use('/lfa', lfa_route_1.default);
 app.use('/statistics', statistics_route_1.default);
+app.use('/app-info', app_route_1.appInfoProtectedRouter);
 app.use(error_1.default);
 exports.default = app;
 //# sourceMappingURL=app.js.map
