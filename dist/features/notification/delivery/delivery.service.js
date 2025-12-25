@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.markAllNotificationsAsRead = exports.markNotificationAsRead = exports.getNotificationsDeliveryList = exports.createManyDeliveries = exports.createNotificationDelivery = void 0;
+exports.getUnreadNotificationCount = exports.markAllNotificationsAsRead = exports.markNotificationAsRead = exports.getNotificationsDeliveryList = exports.createManyDeliveries = exports.createNotificationDelivery = void 0;
 const error_1 = require("../../../core/types/error");
 const problems_1 = require("../../../utils/problems");
 const validate_1 = require("../../../utils/validate");
@@ -165,4 +165,27 @@ const markAllNotificationsAsRead = async () => {
     }
 };
 exports.markAllNotificationsAsRead = markAllNotificationsAsRead;
+const getUnreadNotificationCount = async () => {
+    try {
+        const context = (0, context_1.getSecureContext)();
+        const userId = context?.userId;
+        if (!userId) {
+            throw new error_1.HttpError(401, 'Unauthorized');
+        }
+        const count = await db_1.default.notificationDelivery.count({
+            where: {
+                userId: userId,
+                openedAt: null,
+                status: client_1.DeliveryStatus.SENT,
+            },
+        });
+        return { count };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'NotificationDelivery');
+    }
+};
+exports.getUnreadNotificationCount = getUnreadNotificationCount;
 //# sourceMappingURL=delivery.service.js.map

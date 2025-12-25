@@ -5,6 +5,7 @@ import {
   getUserNotificationsHandler,
   markNotificationAsReadHandler,
   markAllNotificationsAsReadHandler,
+  getUnreadNotificationCountHandler,
 } from './user.notification.controller';
 import { requirePermission } from '../../../core/middlewares/permission';
 
@@ -19,5 +20,6 @@ router.get(
 
 router.post('/:id/read', markNotificationAsReadHandler);
 router.post('/read', markAllNotificationsAsReadHandler);
+router.get('/unread-count', getUnreadNotificationCountHandler);
 
 export default router;

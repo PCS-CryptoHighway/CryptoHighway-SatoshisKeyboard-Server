@@ -171,3 +171,24 @@ export const markAllNotificationsAsRead = async () => {
     throw prismaProblems(error, 'NotificationDelivery');
   }
 };
+
+export const getUnreadNotificationCount = async () => {
+  try {
+    const context = getSecureContext();
+    const userId = context?.userId;
+    if (!userId) {
+      throw new HttpError(401, 'Unauthorized');
+    }
+    const count = await prisma.notificationDelivery.count({
+      where: {
+        userId: userId,
+        openedAt: null,
+        status: DeliveryStatus.SENT,
+      },
+    });
+    return { count };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'NotificationDelivery');
+  }
+};

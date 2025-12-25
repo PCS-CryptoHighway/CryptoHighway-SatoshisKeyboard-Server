@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.markAllNotificationsAsReadHandler = exports.markNotificationAsReadHandler = exports.getUserNotificationsHandler = void 0;
+exports.getUnreadNotificationCountHandler = exports.markAllNotificationsAsReadHandler = exports.markNotificationAsReadHandler = exports.getUserNotificationsHandler = void 0;
 const schema_1 = require("../../../core/types/schema");
 const delivery_service_1 = require("../../notification/delivery/delivery.service");
 const delivery_service_2 = require("../../notification/delivery/delivery.service");
@@ -38,4 +38,14 @@ const markAllNotificationsAsReadHandler = async (req, res, next) => {
     }
 };
 exports.markAllNotificationsAsReadHandler = markAllNotificationsAsReadHandler;
+const getUnreadNotificationCountHandler = async (req, res, next) => {
+    try {
+        const result = await (0, delivery_service_2.getUnreadNotificationCount)();
+        res.status(200).json(result);
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.getUnreadNotificationCountHandler = getUnreadNotificationCountHandler;
 //# sourceMappingURL=user.notification.controller.js.map

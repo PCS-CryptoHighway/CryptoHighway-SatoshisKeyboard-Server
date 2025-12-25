@@ -5,6 +5,7 @@ import { getNotificationsDeliveryList } from '../../notification/delivery/delive
 import {
   markNotificationAsRead,
   markAllNotificationsAsRead,
+  getUnreadNotificationCount,
 } from '../../notification/delivery/delivery.service';
 
 //TODO: görüntülenen bildirimleri işaretleme yazılacak
@@ -45,6 +46,19 @@ export const markAllNotificationsAsReadHandler = async (
 ) => {
   try {
     const result = await markAllNotificationsAsRead();
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getUnreadNotificationCountHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const result = await getUnreadNotificationCount();
     res.status(200).json(result);
   } catch (error) {
     next(error);
