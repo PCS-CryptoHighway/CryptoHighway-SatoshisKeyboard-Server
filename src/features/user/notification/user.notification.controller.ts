@@ -59,7 +59,7 @@ export const getUnreadNotificationCountHandler = async (
 ) => {
   try {
     const result = await getUnreadNotificationCount();
-    res.status(200).json(result);
+    res.status(200).json({data: result});
   } catch (error) {
     next(error);
   }

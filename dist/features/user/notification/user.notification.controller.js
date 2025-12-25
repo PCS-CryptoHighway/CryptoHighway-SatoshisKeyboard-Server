@@ -41,7 +41,7 @@ exports.markAllNotificationsAsReadHandler = markAllNotificationsAsReadHandler;
 const getUnreadNotificationCountHandler = async (req, res, next) => {
     try {
         const result = await (0, delivery_service_2.getUnreadNotificationCount)();
-        res.status(200).json(result);
+        res.status(200).json({ data: result });
     }
     catch (error) {
         next(error);
