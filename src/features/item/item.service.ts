@@ -69,6 +69,10 @@ export const getItem = async (id: string) => {
     logger.debug('item.get.start', { id });
     const result = await prisma.item.findUnique({
       where: { id },
+      include: {
+        category: { select: { name: true } },
+        game: { select: { name: true } },
+      },
     });
     if (!result)
       throw new HttpError(
@@ -77,7 +81,14 @@ export const getItem = async (id: string) => {
         undefined,
         ErrorCode.ENTITY_NOT_FOUND,
       );
-    return result;
+
+    const { category, game, categoryId, gameId, ...rest } = result;
+
+    return {
+      ...rest,
+      category: category?.name ?? null,
+      game: game?.name ?? null,
+    };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Item');

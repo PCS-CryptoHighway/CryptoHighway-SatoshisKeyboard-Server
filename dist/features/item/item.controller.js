@@ -48,11 +48,9 @@ exports.deleteItemHandler = deleteItemHandler;
 /** Tekil item getirir. Includes destekler. */
 const getItemHandler = async (req, res, next) => {
     const { id } = req.params;
-    const query = schema_1.requestSchema.parse({ query: req.query });
     try {
         const result = await (0, item_service_1.getItem)(id);
-        const model = await builder.toModel(result, query);
-        res.status(200).json(model);
+        res.status(200).json({ data: result });
     }
     catch (error) {
         next(error);

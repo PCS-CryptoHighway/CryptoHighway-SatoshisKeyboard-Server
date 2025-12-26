@@ -55,12 +55,9 @@ export const deleteItemHandler = async (req: AuthRequest, res: Response, next: N
 export const getItemHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const { id } = req.params;
 
-  const query = requestSchema.parse({ query: req.query });
-
   try {
     const result = await getItem(id);
-    const model = await builder.toModel(result, query);
-    res.status(200).json(model);
+    res.status(200).json({data: result});
   } catch (error) {
     next(error);
   }

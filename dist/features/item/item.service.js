@@ -75,10 +75,19 @@ const getItem = async (id) => {
         logger_1.default.debug('item.get.start', { id });
         const result = await db_1.default.item.findUnique({
             where: { id },
+            include: {
+                category: { select: { name: true } },
+                game: { select: { name: true } },
+            },
         });
         if (!result)
             throw new error_1.HttpError(404, `item with id: ${id} is not found`, undefined, error_1.ErrorCode.ENTITY_NOT_FOUND);
-        return result;
+        const { category, game, categoryId, gameId, ...rest } = result;
+        return {
+            ...rest,
+            category: category?.name ?? null,
+            game: game?.name ?? null,
+        };
     }
     catch (error) {
         if (error instanceof error_1.HttpError)
