@@ -42,6 +42,7 @@ import statisticsRouter from './features/statistics/statistics.route';
 import { appInfoPublicRouter, appInfoProtectedRouter } from './features/app/app.route';
 
 const app = express();
+app.set('trust proxy', 1);
 initEventConsumers();
 app.use(loggerMiddleware);
 app.use(express.json());

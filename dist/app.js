@@ -46,6 +46,7 @@ const lfa_route_1 = __importDefault(require("./features/lfa/lfa.route"));
 const statistics_route_1 = __importDefault(require("./features/statistics/statistics.route"));
 const app_route_1 = require("./features/app/app.route");
 const app = (0, express_1.default)();
+app.set('trust proxy', 1);
 (0, eventBus_1.initEventConsumers)();
 app.use(logger_1.default);
 app.use(express_1.default.json());
