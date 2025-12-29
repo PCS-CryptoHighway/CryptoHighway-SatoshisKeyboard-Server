@@ -40,6 +40,7 @@ import avatarRouter from './features/avatar/avatar.route';
 import lfaRouter from './features/lfa/lfa.route';
 import statisticsRouter from './features/statistics/statistics.route';
 import { appInfoPublicRouter, appInfoProtectedRouter } from './features/app/app.route';
+import { refundRouter } from './features/refund';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -72,6 +73,9 @@ app.use('/pre-registrations', preRegistrationRouter);
 app.use('/avatars', avatarRouter);
 app.use('/logs', uiLogRouter);
 app.use('/app-info', appInfoPublicRouter);
+
+// Refund webhook - public (Google Pub/Sub)
+app.use('/refund', refundRouter);
 
 app.use(authenticator);
 app.use('/logs', uiLogPrivateRouter);

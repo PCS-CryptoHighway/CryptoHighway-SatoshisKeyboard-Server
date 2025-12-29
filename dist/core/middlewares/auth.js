@@ -36,6 +36,8 @@ async function getSecurityContext(userId) {
 /**
  * Firebase ID token doğrulaması yapan kimlik doğrulama middleware'i.
  * Doğrulama başarılıysa `SecurityContext` kurar ve istek yaşam döngüsüne bağlar.
+ *
+ * Zero Tolerance: Suspended kullanıcılar için 403 döner.
  */
 async function authenticator(req, _res, next) {
     logger_1.default.debug('auth.incoming.request', { path: req.originalUrl, ip: req.ip });
@@ -46,6 +48,18 @@ async function authenticator(req, _res, next) {
     const token = authHeader.split(' ')[1];
     try {
         const decodedToken = await firebase_1.default.auth().verifyIdToken(token);
+        // Zero Tolerance: Suspended kullanıcı kontrolü
+        const user = await db_1.default.user.findUnique({
+            where: { id: decodedToken.uid },
+            select: { isSuspended: true },
+        });
+        if (user?.isSuspended) {
+            logger_1.default.warn('auth.suspended_user_blocked', {
+                userId: decodedToken.uid,
+                path: req.originalUrl,
+            });
+            return next(new error_1.HttpError(403, 'Account suspended due to refund debt. Contact support.', { userId: decodedToken.uid }, 'ACCOUNT_SUSPENDED'));
+        }
         req.user = decodedToken;
         const ctx = await getSecurityContext(decodedToken.uid);
         (0, context_1.setSecureContext)(ctx, async () => next());

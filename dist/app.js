@@ -45,6 +45,7 @@ const avatar_route_1 = __importDefault(require("./features/avatar/avatar.route")
 const lfa_route_1 = __importDefault(require("./features/lfa/lfa.route"));
 const statistics_route_1 = __importDefault(require("./features/statistics/statistics.route"));
 const app_route_1 = require("./features/app/app.route");
+const refund_1 = require("./features/refund");
 const app = (0, express_1.default)();
 app.set('trust proxy', 1);
 (0, eventBus_1.initEventConsumers)();
@@ -72,6 +73,8 @@ app.use('/pre-registrations', pre_registration_route_1.default);
 app.use('/avatars', avatar_route_1.default);
 app.use('/logs', ui_log_route_1.default);
 app.use('/app-info', app_route_1.appInfoPublicRouter);
+// Refund webhook - public (Google Pub/Sub)
+app.use('/refund', refund_1.refundRouter);
 app.use(auth_1.authenticator);
 app.use('/logs', ui_log_private_route_1.default);
 app.use('/users', user_route_1.default);

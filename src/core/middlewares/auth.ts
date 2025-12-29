@@ -39,6 +39,8 @@ async function getSecurityContext(userId: string) {
 /**
  * Firebase ID token doğrulaması yapan kimlik doğrulama middleware'i.
  * Doğrulama başarılıysa `SecurityContext` kurar ve istek yaşam döngüsüne bağlar.
+ *
+ * Zero Tolerance: Suspended kullanıcılar için 403 döner.
  */
 export async function authenticator(req: AuthRequest, _res: Response, next: NextFunction) {
   logger.debug('auth.incoming.request', { path: req.originalUrl, ip: req.ip });
@@ -52,6 +54,28 @@ export async function authenticator(req: AuthRequest, _res: Response, next: Next
 
   try {
     const decodedToken = await admin.auth().verifyIdToken(token);
+
+    // Zero Tolerance: Suspended kullanıcı kontrolü
+    const user = await prisma.user.findUnique({
+      where: { id: decodedToken.uid },
+      select: { isSuspended: true },
+    });
+
+    if (user?.isSuspended) {
+      logger.warn('auth.suspended_user_blocked', {
+        userId: decodedToken.uid,
+        path: req.originalUrl,
+      });
+      return next(
+        new HttpError(
+          403,
+          'Account suspended due to refund debt. Contact support.',
+          { userId: decodedToken.uid },
+          'ACCOUNT_SUSPENDED',
+        ),
+      );
+    }
+
     req.user = decodedToken;
     const ctx = await getSecurityContext(decodedToken.uid);
     setSecureContext(ctx, async () => next());

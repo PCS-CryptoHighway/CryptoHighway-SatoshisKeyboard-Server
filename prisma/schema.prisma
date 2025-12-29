@@ -35,6 +35,8 @@ model User {
   avatarUrl   String?
   status      String
   isVerified  Boolean  @default(false)
+  isSuspended Boolean  @default(false)
+  suspendedAt DateTime?
 
   items                   UserItem[]
   storeItems              StoreItem[]
@@ -73,6 +75,7 @@ model User {
   userRewardProgresses    UserRewardProgress[]
   earlyUserReward         EarlyUserReward?
   lfaScoreEntries        LFAScoreEntry[]
+  refunds                 Refund[]
 }
 
 model Wallet {
@@ -312,6 +315,7 @@ model Purchase {
   user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   caravanItem CaravanItem? @relation(fields: [caravanItemId], references: [id], onDelete: Cascade)
   topup       TopUp?       @relation(fields: [topupId], references: [id], onDelete: Cascade)
+  refund      Refund?
 
   @@unique([provider, transactionId])
   @@index([userId])
@@ -1390,6 +1394,49 @@ enum PurchaseStatus {
   FAILED
   REFUNDED
   CANCELED
+}
+
+model Refund {
+  id                    String       @id @default(uuid())
+  purchaseId            String       @unique
+  userId                String
+  type                  PurchaseType
+  reason                RefundReason
+  
+  // TOPUP refund için
+  amount                Decimal?     @db.Decimal(36, 0)
+  currency              String?
+  
+  // ITEM refund için
+  itemId                String?
+  itemQuantity          Int          @default(1)
+  
+  // Sonuç durumu
+  resultedInSuspension  Boolean      @default(false)
+  balanceAfterRefund    Decimal?     @db.Decimal(36, 0)
+  quantityAfterRefund   Int?
+  
+  // Google Play bilgileri
+  googleOrderId         String?
+  notificationType      Int?
+  
+  processedAt           DateTime     @default(now())
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+  
+  purchase              Purchase     @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  user                  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([purchaseId])
+  @@index([googleOrderId])
+}
+
+enum RefundReason {
+  GOOGLE_VOIDED
+  APPLE_REFUND
+  CHARGEBACK
+  ADMIN_MANUAL
 }
 
 enum Currency {
