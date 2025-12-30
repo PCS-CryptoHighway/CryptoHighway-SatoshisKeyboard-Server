@@ -160,6 +160,27 @@ export const addItemToUser = async (db: Tx = prisma, userId: string, itemId: str
   }
 };
 
+export const addItemToUserWithQuantity = async (
+  db: Tx = prisma,
+  userId: string,
+  itemId: string,
+  quantity: number,
+) => {
+  try {
+    logger.debug('item.add.to.user.with.quantity.start', { userId, itemId, quantity });
+    const userItem = await db.userItem.upsert({
+      where: { user_item_unique_user_item: { userId, itemId } },
+      update: { quantity: { increment: quantity } },
+      create: { userId, itemId, quantity },
+    });
+    logger.info('item.add.to.user.with.quantity.success', { userId, itemId, quantity });
+    return userItem;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Item');
+  }
+};
+
 export const removeItemFromUser = async (db: Tx = prisma, id: string) => {
   try {
     logger.debug('item.remove.from.user.start', { id });

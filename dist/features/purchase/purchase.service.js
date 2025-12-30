@@ -39,10 +39,23 @@ const purchase = async (data) => {
             const topup = await (0, caravan_topup_service_1.getTopUp)(command.topupId);
             providerProductId =
                 command.provider === client_1.PaymentProvider.APPLE ? topup.appleProductId : topup.googleProductId;
+            // GOLD currency ise item ID'sini bul
+            let goldItemId;
+            if (topup.currency === 'GOLD') {
+                const goldItem = await db_1.default.item.findUnique({
+                    where: { itemCode: 'GOLD' },
+                    select: { id: true },
+                });
+                if (!goldItem) {
+                    throw new error_1.HttpError(500, 'GOLD item not found in database');
+                }
+                goldItemId = goldItem.id;
+            }
             transactionPayload = {
                 type: client_1.PurchaseType.TOPUP,
                 amount: topup.amount,
                 currency: topup.currency,
+                itemId: goldItemId,
             };
         }
         const validationResult = await store_provider_1.default.validate({
@@ -97,11 +110,21 @@ const _processPurchaseTransaction = async (data, payload) => {
                 await (0, item_service_1.addItemToUser)(tx, data.userId, payload.itemId);
             }
             else if (payload.type === client_1.PurchaseType.TOPUP) {
-                await (0, wallet_service_1.depositFunds)(tx, {
-                    amount: payload.amount,
-                    currency: payload.currency,
-                    userId: data.userId,
-                });
+                // GOLD currency ise UserItem olarak ekle, değilse wallet'a deposit et
+                if (payload.currency === 'GOLD' && payload.itemId) {
+                    await (0, item_service_1.addItemToUserWithQuantity)(tx, data.userId, payload.itemId, payload.amount.toNumber());
+                    logger_1.default.info('purchase.gold.added', {
+                        userId: data.userId,
+                        amount: payload.amount.toString(),
+                    });
+                }
+                else {
+                    await (0, wallet_service_1.depositFunds)(tx, {
+                        amount: payload.amount,
+                        currency: payload.currency,
+                        userId: data.userId,
+                    });
+                }
             }
             return purchase;
         });

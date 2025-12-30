@@ -6,7 +6,7 @@ import { prismaProblems } from '../../utils/problems';
 import storeProviderService from '../store-provider';
 import prisma from '../../core/config/db';
 import { PaymentProvider, PurchaseStatus, PurchaseType } from '@prisma/client';
-import { addItemToUser } from '../item/item.service';
+import { addItemToUser, addItemToUserWithQuantity } from '../item/item.service';
 import { depositFunds } from '../wallet/wallet.service';
 import { getTopUp } from '../caravan/topup/caravan.topup.service';
 import { getCaravanItem } from '../caravan/item/caravan.item.service';
@@ -34,6 +34,7 @@ type TopupTransactionPayload = {
   type: 'TOPUP';
   amount: Decimal;
   currency: string;
+  itemId?: string; // GOLD currency için item ID
 };
 
 export type TransactionPayload = ItemTransactionPayload | TopupTransactionPayload;
@@ -55,10 +56,25 @@ export const purchase = async (data: unknown) => {
       const topup = await getTopUp(command.topupId);
       providerProductId =
         command.provider === PaymentProvider.APPLE ? topup.appleProductId : topup.googleProductId;
+
+      // GOLD currency ise item ID'sini bul
+      let goldItemId: string | undefined;
+      if (topup.currency === 'GOLD') {
+        const goldItem = await prisma.item.findUnique({
+          where: { itemCode: 'GOLD' },
+          select: { id: true },
+        });
+        if (!goldItem) {
+          throw new HttpError(500, 'GOLD item not found in database');
+        }
+        goldItemId = goldItem.id;
+      }
+
       transactionPayload = {
         type: PurchaseType.TOPUP,
         amount: topup.amount,
         currency: topup.currency,
+        itemId: goldItemId,
       };
     }
     const validationResult = await storeProviderService.validate({
@@ -119,11 +135,25 @@ const _processPurchaseTransaction = async (
       if (payload.type === PurchaseType.ITEM) {
         await addItemToUser(tx, data.userId, payload.itemId);
       } else if (payload.type === PurchaseType.TOPUP) {
-        await depositFunds(tx, {
-          amount: payload.amount,
-          currency: payload.currency,
-          userId: data.userId,
-        });
+        // GOLD currency ise UserItem olarak ekle, değilse wallet'a deposit et
+        if (payload.currency === 'GOLD' && payload.itemId) {
+          await addItemToUserWithQuantity(
+            tx,
+            data.userId,
+            payload.itemId,
+            payload.amount.toNumber(),
+          );
+          logger.info('purchase.gold.added', {
+            userId: data.userId,
+            amount: payload.amount.toString(),
+          });
+        } else {
+          await depositFunds(tx, {
+            amount: payload.amount,
+            currency: payload.currency,
+            userId: data.userId,
+          });
+        }
       }
 
       return purchase;

@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.removeItemFromUser = exports.addItemToUser = exports.listItem = exports.getItem = exports.deleteItem = exports.updateItem = exports.createItem = void 0;
+exports.removeItemFromUser = exports.addItemToUserWithQuantity = exports.addItemToUser = exports.listItem = exports.getItem = exports.deleteItem = exports.updateItem = exports.createItem = void 0;
 const db_1 = __importDefault(require("../../core/config/db"));
 const logger_1 = __importDefault(require("../../core/config/logger"));
 const validate_1 = require("../../utils/validate");
@@ -159,6 +159,24 @@ const addItemToUser = async (db = db_1.default, userId, itemId) => {
     }
 };
 exports.addItemToUser = addItemToUser;
+const addItemToUserWithQuantity = async (db = db_1.default, userId, itemId, quantity) => {
+    try {
+        logger_1.default.debug('item.add.to.user.with.quantity.start', { userId, itemId, quantity });
+        const userItem = await db.userItem.upsert({
+            where: { user_item_unique_user_item: { userId, itemId } },
+            update: { quantity: { increment: quantity } },
+            create: { userId, itemId, quantity },
+        });
+        logger_1.default.info('item.add.to.user.with.quantity.success', { userId, itemId, quantity });
+        return userItem;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Item');
+    }
+};
+exports.addItemToUserWithQuantity = addItemToUserWithQuantity;
 const removeItemFromUser = async (db = db_1.default, id) => {
     try {
         logger_1.default.debug('item.remove.from.user.start', { id });
