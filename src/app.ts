@@ -41,6 +41,7 @@ import lfaRouter from './features/lfa/lfa.route';
 import statisticsRouter from './features/statistics/statistics.route';
 import { appInfoPublicRouter, appInfoProtectedRouter } from './features/app/app.route';
 import { refundRouter } from './features/refund';
+import marketplaceRouter from './features/marketplace/marketplace.route';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -91,6 +92,7 @@ app.use('/caravan', caravanRouter);
 app.use('/offers', offerRouter);
 app.use('/trades', tradeRouter);
 app.use('/store', storeRouter);
+app.use('/marketplace', marketplaceRouter); // Marketplace V2 - Order Book Trading
 app.use('/photon', photonRouter);
 app.use('/friends', friendRouter);
 app.use('/orders', orderRouter);

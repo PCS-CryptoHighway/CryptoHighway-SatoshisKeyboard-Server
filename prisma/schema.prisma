@@ -22,20 +22,20 @@ model Configuration {
 }
 
 model User {
-  id          String   @id
-  username    String   @unique
-  email       String   @unique
+  id          String    @id
+  username    String    @unique
+  email       String    @unique
   name        String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  lastLoginAt DateTime @default(now())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  lastLoginAt DateTime  @default(now())
   identities  Json
   provider    String
   platform    String
   avatarUrl   String?
   status      String
-  isVerified  Boolean  @default(false)
-  isSuspended Boolean  @default(false)
+  isVerified  Boolean   @default(false)
+  isSuspended Boolean   @default(false)
   suspendedAt DateTime?
 
   items                   UserItem[]
@@ -74,8 +74,10 @@ model User {
   userRewardCampaigns     UserRewardCampaign[]
   userRewardProgresses    UserRewardProgress[]
   earlyUserReward         EarlyUserReward?
-  lfaScoreEntries        LFAScoreEntry[]
+  lfaScoreEntries         LFAScoreEntry[]
   refunds                 Refund[]
+  marketOrders            MarketOrder[]               @relation("MarketOrders")
+  marketItemReservations  MarketItemReservation[]
 }
 
 model Wallet {
@@ -192,14 +194,17 @@ model Item {
   status      String
   metadata    Json?
 
-  parent               Item?                 @relation("ItemToItem", fields: [parentId], references: [id])
-  children             Item[]                @relation("ItemToItem")
-  users                UserItem[]
-  game                 Game?                  @relation(fields: [gameId], references: [id])
-  category             Category?              @relation(fields: [categoryId], references: [id])
-  storeItems           StoreItem[]
-  userItemReservations UserItemReservation[]
-  caravanItems         CaravanItem[]
+  parent                 Item?                   @relation("ItemToItem", fields: [parentId], references: [id])
+  children               Item[]                  @relation("ItemToItem")
+  users                  UserItem[]
+  game                   Game?                   @relation(fields: [gameId], references: [id])
+  category               Category?               @relation(fields: [categoryId], references: [id])
+  storeItems             StoreItem[]
+  userItemReservations   UserItemReservation[]
+  caravanItems           CaravanItem[]
+  tradePairsAsBase       TradePair[]             @relation("TradePairBase")
+  tradePairsAsQuote      TradePair[]             @relation("TradePairQuote")
+  marketItemReservations MarketItemReservation[]
 }
 
 model Category {
@@ -225,6 +230,7 @@ model UserItem {
   storeItems                StoreItem[]
   userItemReservations      UserItemReservation[]
   participantEquipmentItems ParticipantEquipmentItem[]
+  marketItemReservations    MarketItemReservation[]
 
   @@unique([userId, itemId], name: "user_item_unique_user_item")
   @@index([userId, itemId], map: "idx_useritem_user_item")
@@ -627,8 +633,8 @@ model FavoriteCoin {
 model Signal {
   id String @id @default(uuid())
 
-  truePositionLabel String? 
-  
+  truePositionLabel String?
+
   currentMarket String
   marketTrend   String
   trendValue    Float
@@ -649,10 +655,10 @@ model Signal {
 
 model SignalAsset {
   id String @id @default(uuid())
-  
-  symbol     String 
-  percentage Float  
-  
+
+  symbol     String
+  percentage Float
+
   signalId String
   signal   Signal @relation(fields: [signalId], references: [id], onDelete: Cascade)
 }
@@ -1108,12 +1114,12 @@ model LfaLeaderboard {
 }
 
 model RewardCampaign {
-  id           String             @id @default(uuid())
-  name         String
-  type         RewardCampaignType @default(NEW_USER_DAILY)
-  isActive     Boolean            @default(true)
-  durationDays Int                @default(30)
-  totalPotentialRewardUsd Decimal @default(0) @db.Decimal(36, 2)
+  id                      String             @id @default(uuid())
+  name                    String
+  type                    RewardCampaignType @default(NEW_USER_DAILY)
+  isActive                Boolean            @default(true)
+  durationDays            Int                @default(30)
+  totalPotentialRewardUsd Decimal            @default(0) @db.Decimal(36, 2)
 
   startsAt  DateTime?
   endsAt    DateTime?
@@ -1153,8 +1159,8 @@ model UserRewardCampaign {
   createdAt  DateTime         @default(now())
   updatedAt  DateTime         @updatedAt
 
-  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  campaign RewardCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  user     User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaign RewardCampaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   progress UserRewardProgress[]
 
   @@unique([userId, campaignId])
@@ -1168,13 +1174,13 @@ model UserRewardProgress {
   userCampaignId String
   dayIndex       Int
   date           DateTime
-  
-  taskCompleted      Boolean   @default(false)
-  completedAt        DateTime?
-  
-  claimedAt          DateTime?
-  claimedAmountUsd   Decimal   @default(0) @db.Decimal(36, 2)
-  
+
+  taskCompleted Boolean   @default(false)
+  completedAt   DateTime?
+
+  claimedAt        DateTime?
+  claimedAmountUsd Decimal   @default(0) @db.Decimal(36, 2)
+
   meta      Json?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1188,21 +1194,22 @@ model UserRewardProgress {
 }
 
 model LFAScoreEntry {
-  id        String   @id @default(uuid())
-  userId    String
-  score     Int
-  mr        Float
-  scoredAt  DateTime @default(now())
+  id       String   @id @default(uuid())
+  userId   String
+  score    Int
+  mr       Float
+  scoredAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId, scoredAt])
   @@index([userId, score, mr])
 }
 
 model AppInfo {
-  id String @id @default(uuid())
-  platform Platform
-  minVersion String
+  id             String   @id @default(uuid())
+  platform       Platform
+  minVersion     String
   currentVersion String
 }
 
@@ -1212,10 +1219,10 @@ enum EarlyUserSegment {
 }
 
 model EarlyUserReward {
-  id        String          @id @default(uuid())
-  userId    String          @unique
+  id        String           @id @default(uuid())
+  userId    String           @unique
   segment   EarlyUserSegment
-  createdAt DateTime        @default(now())
+  createdAt DateTime         @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -1397,36 +1404,36 @@ enum PurchaseStatus {
 }
 
 model Refund {
-  id                    String       @id @default(uuid())
-  purchaseId            String       @unique
-  userId                String
-  type                  PurchaseType
-  reason                RefundReason
-  
+  id         String       @id @default(uuid())
+  purchaseId String       @unique
+  userId     String
+  type       PurchaseType
+  reason     RefundReason
+
   // TOPUP refund için
-  amount                Decimal?     @db.Decimal(36, 0)
-  currency              String?
-  
+  amount   Decimal? @db.Decimal(36, 0)
+  currency String?
+
   // ITEM refund için
-  itemId                String?
-  itemQuantity          Int          @default(1)
-  
+  itemId       String?
+  itemQuantity Int     @default(1)
+
   // Sonuç durumu
-  resultedInSuspension  Boolean      @default(false)
-  balanceAfterRefund    Decimal?     @db.Decimal(36, 0)
-  quantityAfterRefund   Int?
-  
+  resultedInSuspension Boolean  @default(false)
+  balanceAfterRefund   Decimal? @db.Decimal(36, 0)
+  quantityAfterRefund  Int?
+
   // Google Play bilgileri
-  googleOrderId         String?
-  notificationType      Int?
-  
-  processedAt           DateTime     @default(now())
-  createdAt             DateTime     @default(now())
-  updatedAt             DateTime     @updatedAt
-  
-  purchase              Purchase     @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
-  user                  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+  googleOrderId    String?
+  notificationType Int?
+
+  processedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  purchase Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId])
   @@index([purchaseId])
   @@index([googleOrderId])
@@ -1543,17 +1550,163 @@ enum OrderSource {
 }
 
 model UiErrorLog {
-  id          String   @id @default(uuid())
-  userId      String?
-  message     String
-  stack       String?
-  url         String?
-  userAgent   String?
-  appVersion  String?
-  locale      String?
-  meta        Json?
-  createdAt   DateTime @default(now())
+  id         String   @id @default(uuid())
+  userId     String?
+  message    String
+  stack      String?
+  url        String?
+  userAgent  String?
+  appVersion String?
+  locale     String?
+  meta       Json?
+  createdAt  DateTime @default(now())
 
   @@index([createdAt])
   @@index([userId, createdAt])
+}
+
+// ===================== MARKETPLACE V2 =====================
+
+// Hangi item'ların trade edilebileceğini tanımlar (örn: GOLD/USD, GOLD/SILVER)
+model TradePair {
+  id             String          @id @default(uuid())
+  baseItemId     String // Satılan/alınan item (örn: GOLD)
+  quoteAsset     TradeQuoteAsset // USD veya başka bir item
+  quoteItemId    String? // quoteAsset = ITEM ise
+  status         TradePairStatus @default(ACTIVE)
+  minQuantity    Int             @default(1)
+  pricePrecision Int             @default(2)
+
+  // UI İstatistikleri (Cron veya işlem sonrası güncellenir)
+  lastPrice      Decimal? @db.Decimal(36, 6) // Son işlem fiyatı
+  volume24h      Decimal  @default(0) @db.Decimal(36, 2) // Son 24 saat hacmi
+  priceChange24h Decimal  @default(0) @db.Decimal(10, 4) // % değişim
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  baseItem  Item          @relation("TradePairBase", fields: [baseItemId], references: [id])
+  quoteItem Item?         @relation("TradePairQuote", fields: [quoteItemId], references: [id])
+  orders    MarketOrder[]
+  trades    MarketTrade[]
+
+  @@unique([baseItemId, quoteAsset, quoteItemId])
+  @@index([status])
+}
+
+// Alış/Satış Emirleri (Order Book)
+model MarketOrder {
+  id          String            @id @default(uuid())
+  userId      String
+  tradePairId String
+  side        MarketOrderSide // BUY veya SELL
+  type        MarketOrderType // LIMIT veya MARKET
+  status      MarketOrderStatus @default(OPEN)
+
+  price          Decimal? @db.Decimal(36, 6) // LIMIT için zorunlu
+  quantity       Int // Kaç adet item
+  filledQuantity Int      @default(0)
+  remainingQty   Int // quantity - filledQuantity
+
+  // Rezervasyonlar
+  reservedItemId String? // SELL için UserItem reservation ID
+  reservedAmount Decimal? @db.Decimal(36, 2) // BUY için USD rezervasyonu
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  filledAt    DateTime?
+  cancelledAt DateTime?
+
+  user            User                   @relation("MarketOrders", fields: [userId], references: [id], onDelete: Cascade)
+  tradePair       TradePair              @relation(fields: [tradePairId], references: [id])
+  buyTrades       MarketTrade[]          @relation("BuyerTrades")
+  sellTrades      MarketTrade[]          @relation("SellerTrades")
+  itemReservation MarketItemReservation?
+
+  @@index([tradePairId, side, status, price])
+  @@index([userId, status])
+  @@index([status, createdAt])
+}
+
+// İşlem Geçmişi (Trade History) - TradingView tarzı chart verisi için
+model MarketTrade {
+  id          String @id @default(uuid())
+  tradePairId String
+  buyOrderId  String
+  sellOrderId String
+  buyerId     String
+  sellerId    String
+
+  price       Decimal @db.Decimal(36, 6)
+  quantity    Int
+  totalAmount Decimal @db.Decimal(36, 2) // price * quantity
+
+  executedAt DateTime @default(now())
+
+  tradePair TradePair   @relation(fields: [tradePairId], references: [id])
+  buyOrder  MarketOrder @relation("BuyerTrades", fields: [buyOrderId], references: [id])
+  sellOrder MarketOrder @relation("SellerTrades", fields: [sellOrderId], references: [id])
+
+  @@index([tradePairId, executedAt])
+  @@index([buyerId, executedAt])
+  @@index([sellerId, executedAt])
+}
+
+// ===================== MARKETPLACE V2 ENUMS =====================
+
+enum TradeQuoteAsset {
+  USD
+  ITEM
+}
+
+enum TradePairStatus {
+  ACTIVE
+  PAUSED
+  DEPRECATED
+}
+
+enum MarketOrderSide {
+  BUY
+  SELL
+}
+
+enum MarketOrderType {
+  LIMIT
+  MARKET
+}
+
+enum MarketOrderStatus {
+  OPEN
+  PARTIAL
+  FILLED
+  CANCELLED
+}
+
+// SELL emirleri için Item Rezervasyonu
+// UserItemReservation'dan bağımsız, Marketplace V2'ye özel
+model MarketItemReservation {
+  id               String                      @id @default(uuid())
+  userId           String
+  itemId           String
+  userItemId       String
+  marketOrderId    String                      @unique // Her order için 1 rezervasyon
+  quantity         Int
+  consumedQuantity Int                         @default(0) // Eşleşen miktar
+  status           MarketItemReservationStatus @default(ACTIVE)
+  createdAt        DateTime                    @default(now())
+  updatedAt        DateTime                    @updatedAt
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item        Item        @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  userItem    UserItem    @relation(fields: [userItemId], references: [id], onDelete: Cascade)
+  marketOrder MarketOrder @relation(fields: [marketOrderId], references: [id], onDelete: Cascade)
+
+  @@index([userId, itemId, status])
+  @@index([userItemId, status])
+}
+
+enum MarketItemReservationStatus {
+  ACTIVE
+  CONSUMED // Tamamen eşleşti
+  CANCELLED // İptal edildi
 }

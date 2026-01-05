@@ -3,7 +3,7 @@ import logger from '../../../core/config/logger';
 import { buildWhere } from '../../../utils/filter-parser';
 import { buildOrderBy } from '../../../utils/order-by';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
-import { Prisma, UserItemReservationStatus } from '@prisma/client';
+import { Prisma, UserItemReservationStatus, MarketItemReservationStatus } from '@prisma/client';
 import { USER_ITEM_SORT_CFG, USER_ITEM_CURSOR_DEFAULTS } from './user.item.config';
 import { UserGameItemView, UserItemDetailView, UserItemListView } from './user.item.types';
 import { prismaProblems } from '../../../utils/problems';
@@ -143,15 +143,27 @@ export const getUserItemById = async (
       );
     }
 
-    // aktif rezervleri topla
-    const holdAgg = await db.userItemReservation.aggregate({
+    // aktif rezervleri topla (Eski Store sistemi)
+    const storeHoldAgg = await db.userItemReservation.aggregate({
       where: { userItemId, status: UserItemReservationStatus.ACTIVE },
       _sum: { quantity: true, consumedQuantity: true },
     });
 
-    const sumQ = Number(holdAgg._sum.quantity ?? 0);
-    const sumCQ = Number(holdAgg._sum.consumedQuantity ?? 0);
-    const activeHold = Math.max(sumQ - sumCQ, 0);
+    // aktif rezervleri topla (Yeni Marketplace V2 sistemi)
+    const marketHoldAgg = await db.marketItemReservation.aggregate({
+      where: { userItemId, status: MarketItemReservationStatus.ACTIVE },
+      _sum: { quantity: true, consumedQuantity: true },
+    });
+
+    const storeHold = Math.max(
+      (storeHoldAgg._sum.quantity ?? 0) - (storeHoldAgg._sum.consumedQuantity ?? 0),
+      0,
+    );
+    const marketHold = Math.max(
+      (marketHoldAgg._sum.quantity ?? 0) - (marketHoldAgg._sum.consumedQuantity ?? 0),
+      0,
+    );
+    const activeHold = storeHold + marketHold;
     const available = Math.max(userItem.quantity - activeHold, 0);
 
     const view: UserItemDetailView = {

@@ -1,0 +1,217 @@
+import { Prisma } from '@prisma/client';
+import prisma from '../../../core/config/db';
+import logger from '../../../core/config/logger';
+import { HttpError } from '../../../core/types/error';
+import { prismaProblems } from '../../../utils/problems';
+import { ListItemRequest } from '../../../core/types/schema';
+import { buildOrderBy } from '../../../utils/order-by';
+import { listWithCursorKeyset } from '../../../utils/cursor-helper';
+import { MARKET_TRADE_CURSOR_DEFAULTS, MARKET_TRADE_SORT_CFG } from './market.trade.config';
+
+export type MarketTradeView = {
+  id: string;
+  tradePairId: string;
+  buyerId: string;
+  sellerId: string;
+  price: string;
+  quantity: number;
+  totalAmount: string;
+  executedAt: Date;
+  baseItemName: string;
+  baseItemImageUrl: string;
+};
+
+/**
+ * Trade history listeler (chart data için)
+ */
+export async function listMarketTrades(req: ListItemRequest, tradePairId?: string) {
+  const { sort, cursor, limit } = req.query;
+
+  try {
+    logger.debug('marketTrade.list.start', { tradePairId, cursor, limit, sort });
+
+    const where: Prisma.MarketTradeWhereInput = tradePairId ? { tradePairId } : {};
+
+    const orderByRaw = buildOrderBy(sort, MARKET_TRADE_SORT_CFG, MARKET_TRADE_CURSOR_DEFAULTS);
+    const take = Math.max(1, Math.min(Number(limit ?? 50), 200));
+
+    const result = await listWithCursorKeyset<
+      Prisma.MarketTradeWhereInput,
+      Prisma.MarketTradeGetPayload<{ include: { tradePair: { include: { baseItem: true } } } }>,
+      MarketTradeView
+    >({
+      prismaFindMany: args =>
+        prisma.marketTrade.findMany({
+          ...(args as Prisma.MarketTradeFindManyArgs),
+          include: { tradePair: { include: { baseItem: true } } },
+        }),
+      sortCfg: MARKET_TRADE_SORT_CFG,
+      cursorDefaults: MARKET_TRADE_CURSOR_DEFAULTS,
+      where,
+      orderByRaw,
+      cursor: cursor ? String(cursor) : undefined,
+      limit: take,
+      mapRow: trade => ({
+        id: trade.id,
+        tradePairId: trade.tradePairId,
+        buyerId: trade.buyerId,
+        sellerId: trade.sellerId,
+        price: trade.price.toString(),
+        quantity: trade.quantity,
+        totalAmount: trade.totalAmount.toString(),
+        executedAt: trade.executedAt,
+        baseItemName: trade.tradePair.baseItem.name,
+        baseItemImageUrl: trade.tradePair.baseItem.imageUrl,
+      }),
+    });
+
+    logger.info('marketTrade.list.success', { count: result.data.length });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'MarketTrade');
+  }
+}
+
+/**
+ * Kullanıcının kendi trade geçmişi
+ */
+export async function listUserTrades(req: ListItemRequest, userId: string) {
+  const { sort, cursor, limit } = req.query;
+
+  try {
+    logger.debug('marketTrade.listUser.start', { userId, cursor, limit, sort });
+
+    const where: Prisma.MarketTradeWhereInput = {
+      OR: [{ buyerId: userId }, { sellerId: userId }],
+    };
+
+    const orderByRaw = buildOrderBy(sort, MARKET_TRADE_SORT_CFG, MARKET_TRADE_CURSOR_DEFAULTS);
+    const take = Math.max(1, Math.min(Number(limit ?? 50), 200));
+
+    const result = await listWithCursorKeyset<
+      Prisma.MarketTradeWhereInput,
+      Prisma.MarketTradeGetPayload<{ include: { tradePair: { include: { baseItem: true } } } }>,
+      MarketTradeView & { role: 'buyer' | 'seller' }
+    >({
+      prismaFindMany: args =>
+        prisma.marketTrade.findMany({
+          ...(args as Prisma.MarketTradeFindManyArgs),
+          include: { tradePair: { include: { baseItem: true } } },
+        }),
+      sortCfg: MARKET_TRADE_SORT_CFG,
+      cursorDefaults: MARKET_TRADE_CURSOR_DEFAULTS,
+      where,
+      orderByRaw,
+      cursor: cursor ? String(cursor) : undefined,
+      limit: take,
+      mapRow: trade => ({
+        id: trade.id,
+        tradePairId: trade.tradePairId,
+        buyerId: trade.buyerId,
+        sellerId: trade.sellerId,
+        price: trade.price.toString(),
+        quantity: trade.quantity,
+        totalAmount: trade.totalAmount.toString(),
+        executedAt: trade.executedAt,
+        baseItemName: trade.tradePair.baseItem.name,
+        baseItemImageUrl: trade.tradePair.baseItem.imageUrl,
+        role: trade.buyerId === userId ? 'buyer' : 'seller',
+      }),
+    });
+
+    logger.info('marketTrade.listUser.success', { count: result.data.length });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'MarketTrade');
+  }
+}
+
+/**
+ * OHLC data for charts (TradingView format)
+ */
+export async function getOHLCData(
+  tradePairId: string,
+  interval: '1m' | '5m' | '15m' | '1h' | '4h' | '1d' = '1h',
+  limit: number = 100,
+) {
+  try {
+    logger.debug('marketTrade.ohlc.start', { tradePairId, interval, limit });
+
+    // Interval to milliseconds
+    const intervalMs: Record<string, number> = {
+      '1m': 60 * 1000,
+      '5m': 5 * 60 * 1000,
+      '15m': 15 * 60 * 1000,
+      '1h': 60 * 60 * 1000,
+      '4h': 4 * 60 * 60 * 1000,
+      '1d': 24 * 60 * 60 * 1000,
+    };
+
+    const ms = intervalMs[interval] ?? intervalMs['1h'];
+    const since = new Date(Date.now() - ms * limit);
+
+    const trades = await prisma.marketTrade.findMany({
+      where: {
+        tradePairId,
+        executedAt: { gte: since },
+      },
+      orderBy: { executedAt: 'asc' },
+      select: {
+        price: true,
+        quantity: true,
+        executedAt: true,
+      },
+    });
+
+    // Group trades into candles
+    const candles: Map<
+      number,
+      {
+        open: Prisma.Decimal;
+        high: Prisma.Decimal;
+        low: Prisma.Decimal;
+        close: Prisma.Decimal;
+        volume: number;
+      }
+    > = new Map();
+
+    for (const trade of trades) {
+      const bucket = Math.floor(trade.executedAt.getTime() / ms) * ms;
+
+      if (!candles.has(bucket)) {
+        candles.set(bucket, {
+          open: trade.price,
+          high: trade.price,
+          low: trade.price,
+          close: trade.price,
+          volume: trade.quantity,
+        });
+      } else {
+        const candle = candles.get(bucket)!;
+        if (trade.price.gt(candle.high)) candle.high = trade.price;
+        if (trade.price.lt(candle.low)) candle.low = trade.price;
+        candle.close = trade.price;
+        candle.volume += trade.quantity;
+      }
+    }
+
+    const data = Array.from(candles.entries())
+      .sort((a, b) => a[0] - b[0])
+      .map(([time, candle]) => ({
+        time,
+        open: candle.open.toString(),
+        high: candle.high.toString(),
+        low: candle.low.toString(),
+        close: candle.close.toString(),
+        volume: candle.volume,
+      }));
+
+    logger.info('marketTrade.ohlc.success', { tradePairId, candleCount: data.length });
+    return { data };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'MarketTrade');
+  }
+}

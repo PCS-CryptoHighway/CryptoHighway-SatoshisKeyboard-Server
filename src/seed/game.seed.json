@@ -25,5 +25,41 @@
     "icon": "https://placehold.co/64x64?text=Game+3",
     "gameCode": "GAME_003",
     "slug": "mergefall"
+  },
+  {
+    "id": "game-1",
+    "name": "MineRift",
+    "description": "Taş Kırma Oyunu",
+    "status": "ACTIVE",
+    "icon": "https://placehold.co/64x64?text=Game+1",
+    "gameCode": "GAME_001",
+    "slug": "minerift"
+  },
+  {
+    "id": "game-2",
+    "name": "FightArena",
+    "description": "Öylesine kapışıyoruz keyifli",
+    "status": "ACTIVE",
+    "icon": "https://placehold.co/64x64?text=Game+2",
+    "gameCode": "GAME_002",
+    "slug": "fightarena"
+  },
+  {
+    "id": "game-4",
+    "name": "Market",
+    "description": "Market Simülasyonu",
+    "status": "ACTIVE",
+    "icon": "https://placehold.co/64x64?text=Game+3",
+    "gameCode": "GAME_004",
+    "slug": "market"
+  },
+  {
+    "id": "game-5",
+    "name": "LFA",
+    "description": "LFA",
+    "status": "ACTIVE",
+    "icon": "https://placehold.co/64x64?text=Game+3",
+    "gameCode": "GAME_005",
+    "slug": "lfa"
   }
 ]
