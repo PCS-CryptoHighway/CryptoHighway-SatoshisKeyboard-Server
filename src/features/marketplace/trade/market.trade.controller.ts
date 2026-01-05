@@ -38,12 +38,12 @@ export const listUserTradesHandler = async (
 
 export const getOHLCDataHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const { pairId } = req.params;
+    const { id } = req.params;
     const interval = (req.query.interval as string) ?? '1h';
     const limit = Number(req.query.limit ?? 100);
 
     const result = await getOHLCData(
-      pairId,
+      id,
       interval as '1m' | '5m' | '15m' | '1h' | '4h' | '1d',
       limit,
     );

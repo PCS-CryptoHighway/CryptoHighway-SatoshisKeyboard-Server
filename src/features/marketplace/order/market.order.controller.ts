@@ -117,8 +117,8 @@ export const getMarketSnapshotHandler = async (
   next: NextFunction,
 ) => {
   try {
-    const { pairId } = req.params;
-    const result = await getMarketSnapshot(pairId);
+    const { id } = req.params;
+    const result = await getMarketSnapshot(id);
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);

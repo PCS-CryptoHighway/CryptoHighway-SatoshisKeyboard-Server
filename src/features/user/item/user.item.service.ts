@@ -69,7 +69,8 @@ export async function getUserItems(req: ListItemRequest, userId: string) {
     if (page.data.length > 0) {
       const userItemIds = page.data.map(r => r.id);
 
-      const holds = await prisma.userItemReservation.groupBy({
+      // Eski Store sistemi rezervasyonları
+      const storeHolds = await prisma.userItemReservation.groupBy({
         by: ['userItemId'],
         where: {
           userItemId: { in: userItemIds },
@@ -81,18 +82,42 @@ export async function getUserItems(req: ListItemRequest, userId: string) {
         },
       });
 
-      const holdMap = new Map<string, number>(
-        holds.map(h => {
+      // Yeni Marketplace V2 sistemi rezervasyonları
+      const marketHolds = await prisma.marketItemReservation.groupBy({
+        by: ['userItemId'],
+        where: {
+          userItemId: { in: userItemIds },
+          status: MarketItemReservationStatus.ACTIVE,
+        },
+        _sum: {
+          quantity: true,
+          consumedQuantity: true,
+        },
+      });
+
+      // Store holdları map'e çevir
+      const storeHoldMap = new Map<string, number>(
+        storeHolds.map(h => {
           const q = Number(h._sum.quantity ?? 0);
           const cq = Number(h._sum.consumedQuantity ?? 0);
-          const activeHold = Math.max(q - cq, 0);
-          return [h.userItemId, activeHold];
+          return [h.userItemId, Math.max(q - cq, 0)];
+        }),
+      );
+
+      // Market holdları map'e çevir
+      const marketHoldMap = new Map<string, number>(
+        marketHolds.map(h => {
+          const q = Number(h._sum.quantity ?? 0);
+          const cq = Number(h._sum.consumedQuantity ?? 0);
+          return [h.userItemId, Math.max(q - cq, 0)];
         }),
       );
 
       for (const row of page.data) {
-        const activeHold = holdMap.get(row.id) ?? 0;
-        row.availableQuantity = Math.max(row.quantity - activeHold, 0);
+        const storeHold = storeHoldMap.get(row.id) ?? 0;
+        const marketHold = marketHoldMap.get(row.id) ?? 0;
+        const totalHold = storeHold + marketHold;
+        row.availableQuantity = Math.max(row.quantity - totalHold, 0);
       }
     }
 

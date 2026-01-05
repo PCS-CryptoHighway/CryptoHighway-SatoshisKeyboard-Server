@@ -16,6 +16,6 @@ router.get('/', validator(listItemRequestSchema), listMarketTradesHandler);
 router.get('/me', validator(listItemRequestSchema), listUserTradesHandler);
 
 // OHLC chart data
-router.get('/ohlc/:pairId', validator(idParamSchema), getOHLCDataHandler);
+router.get('/ohlc/:id', validator(idParamSchema), getOHLCDataHandler);
 
 export default router;

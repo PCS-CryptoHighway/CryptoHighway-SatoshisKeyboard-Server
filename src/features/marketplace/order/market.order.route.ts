@@ -31,6 +31,6 @@ router.post('/market/sell', validator(marketSellRequestSchema), marketSellHandle
 router.get('/market/quote', validator(getMarketQuoteRequestSchema), getMarketQuoteHandler);
 
 // Snapshot (UI polling)
-router.get('/snapshot/:pairId', validator(idParamSchema), getMarketSnapshotHandler);
+router.get('/snapshot/:id', validator(idParamSchema), getMarketSnapshotHandler);
 
 export default router;
