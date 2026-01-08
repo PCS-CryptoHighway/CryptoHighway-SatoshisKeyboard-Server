@@ -46,6 +46,77 @@ export async function listTradePairs(): Promise<{ data: TradePairView[] }> {
 }
 
 /**
+ * Belirli bir item için mevcut trade pair'leri listeler
+ * Base olarak seçilen item'ın hangi quote'larla eşleştiğini döner
+ */
+export async function listPairsForItem(baseItemId: string): Promise<{ data: TradePairView[] }> {
+  try {
+    logger.debug('tradePair.listForItem.start', { baseItemId });
+
+    const pairs = await prisma.tradePair.findMany({
+      where: {
+        baseItemId,
+        status: TradePairStatus.ACTIVE,
+      },
+      include: {
+        baseItem: { select: { id: true, name: true, imageUrl: true } },
+        quoteItem: { select: { id: true, name: true, imageUrl: true } },
+      },
+      orderBy: { volume24h: 'desc' },
+    });
+
+    const data: TradePairView[] = pairs.map(pair => ({
+      id: pair.id,
+      baseItemId: pair.baseItemId,
+      baseItemName: pair.baseItem.name,
+      baseItemImageUrl: pair.baseItem.imageUrl,
+      quoteAsset: pair.quoteAsset,
+      quoteItemId: pair.quoteItemId,
+      quoteItemName: pair.quoteItem?.name ?? null,
+      status: pair.status,
+      minQuantity: pair.minQuantity,
+      lastPrice: pair.lastPrice?.toString() ?? null,
+      volume24h: pair.volume24h.toString(),
+      priceChange24h: pair.priceChange24h.toString(),
+    }));
+
+    logger.info('tradePair.listForItem.success', { baseItemId, count: data.length });
+    return { data };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'TradePair');
+  }
+}
+
+/**
+ * Trade edilebilir benzersiz item'ları listeler
+ * Aktif pair'i olan tüm unique base item'ları döner
+ */
+export async function listTradeableItems(): Promise<{
+  data: Array<{ id: string; name: string; imageUrl: string | null }>;
+}> {
+  try {
+    logger.debug('tradePair.listTradeableItems.start');
+
+    const pairs = await prisma.tradePair.findMany({
+      where: { status: TradePairStatus.ACTIVE },
+      select: {
+        baseItem: { select: { id: true, name: true, imageUrl: true } },
+      },
+      distinct: ['baseItemId'],
+    });
+
+    const data = pairs.map(p => p.baseItem);
+
+    logger.info('tradePair.listTradeableItems.success', { count: data.length });
+    return { data };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'TradePair');
+  }
+}
+
+/**
  * Tek bir trade pair getirir
  */
 export async function getTradePair(id: string): Promise<TradePairView> {

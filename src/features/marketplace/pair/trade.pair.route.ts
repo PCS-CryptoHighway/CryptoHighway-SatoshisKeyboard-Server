@@ -4,6 +4,8 @@ import {
   listTradePairsHandler,
   getTradePairHandler,
   createTradePairHandler,
+  listPairsForItemHandler,
+  listTradeableItemsHandler,
 } from './trade.pair.controller';
 import { idParamSchema } from '../../../core/types/schema';
 import { z } from 'zod';
@@ -28,5 +30,15 @@ router.get('/:id', validator(idParamSchema), getTradePairHandler);
 
 // Create trade pair (Admin only)
 router.post('/', validator(createTradePairSchema), createTradePairHandler);
+
+// List tradeable items (unique base items)
+router.get('/items/tradeable', listTradeableItemsHandler);
+
+// List pairs for specific base item
+router.get(
+  '/for-item/:itemId',
+  validator(z.object({ params: z.object({ itemId: z.string().uuid() }) })),
+  listPairsForItemHandler,
+);
 
 export default router;

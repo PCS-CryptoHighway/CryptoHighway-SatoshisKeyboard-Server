@@ -1,6 +1,12 @@
 import { NextFunction, Response } from 'express';
 import { AuthRequest } from '../../../core/types/request';
-import { listTradePairs, getTradePair, createTradePair } from './trade.pair.service';
+import {
+  listTradePairs,
+  getTradePair,
+  createTradePair,
+  listPairsForItem,
+  listTradeableItems,
+} from './trade.pair.service';
 import { HttpError } from '../../../core/types/error';
 
 export const listTradePairsHandler = async (
@@ -41,6 +47,33 @@ export const createTradePairHandler = async (
       pricePrecision,
     });
     res.status(201).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const listPairsForItemHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { itemId } = req.params;
+    const result = await listPairsForItem(itemId);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const listTradeableItemsHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const result = await listTradeableItems();
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }

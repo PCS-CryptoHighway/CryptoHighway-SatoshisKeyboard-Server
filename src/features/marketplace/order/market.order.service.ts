@@ -47,7 +47,7 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
       // 1) TradePair kontrolü
       const tradePair = await tx.tradePair.findUnique({
         where: { id: data.tradePairId },
-        include: { baseItem: true },
+        include: { baseItem: true, quoteItem: true },
       });
 
       if (!tradePair || tradePair.status !== TradePairStatus.ACTIVE) {
@@ -107,28 +107,94 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
 
         reservedItemId = userItem.id;
       } else {
-        // BUY: Kullanıcının USD'si olmalı ve rezerve edilmeli
-        if (data.type === 'LIMIT' && data.price) {
-          const totalCost = data.price.mul(data.quantity);
-          await reserveFunds(tx, {
-            userId: data.userId,
-            currency: 'USD',
-            amount: totalCost,
-          });
-          reservedAmount = totalCost;
-        }
-        // MARKET order için quote hesaplayıp rezerve edeceğiz
-        if (data.type === 'MARKET') {
-          const quote = await calculateQuote(tx, data.tradePairId, 'BUY', data.quantity);
-          if (quote.availableQuantity < data.quantity) {
-            throw new HttpError(409, 'Not enough sell orders in market');
+        // BUY: quoteAsset'e göre USD veya Item rezerve et
+        if (tradePair.quoteAsset === 'USD') {
+          // USD ile ödeme
+          if (data.type === 'LIMIT' && data.price) {
+            const totalCost = data.price.mul(data.quantity);
+            await reserveFunds(tx, {
+              userId: data.userId,
+              currency: 'USD',
+              amount: totalCost,
+            });
+            reservedAmount = totalCost;
           }
-          await reserveFunds(tx, {
-            userId: data.userId,
-            currency: 'USD',
-            amount: quote.estimatedTotal,
+          // MARKET order için quote hesaplayıp rezerve edeceğiz
+          if (data.type === 'MARKET') {
+            const quote = await calculateQuote(tx, data.tradePairId, 'BUY', data.quantity);
+            if (quote.availableQuantity < data.quantity) {
+              throw new HttpError(409, 'Not enough sell orders in market');
+            }
+            await reserveFunds(tx, {
+              userId: data.userId,
+              currency: 'USD',
+              amount: quote.estimatedTotal,
+            });
+            reservedAmount = quote.estimatedTotal;
+          }
+        } else {
+          // ITEM ile ödeme (örn: GOLD ile SILVER almak)
+          if (!tradePair.quoteItemId) {
+            throw new HttpError(400, 'Quote item not configured for this pair');
+          }
+
+          // Quote item miktarını hesapla
+          let quoteItemQuantity: number;
+          if (data.type === 'LIMIT' && data.price) {
+            // price = kaç quote item per base item
+            quoteItemQuantity = Math.ceil(data.price.mul(data.quantity).toNumber());
+          } else {
+            // MARKET order için quote hesapla
+            const quote = await calculateQuote(tx, data.tradePairId, 'BUY', data.quantity);
+            if (quote.availableQuantity < data.quantity) {
+              throw new HttpError(409, 'Not enough sell orders in market');
+            }
+            quoteItemQuantity = Math.ceil(quote.estimatedTotal.toNumber());
+          }
+
+          // Kullanıcının quote item'ı var mı kontrol et
+          const buyerQuoteItem = await tx.userItem.findFirst({
+            where: {
+              userId: data.userId,
+              itemId: tradePair.quoteItemId,
+              quantity: { gte: quoteItemQuantity },
+            },
           });
-          reservedAmount = quote.estimatedTotal;
+
+          if (!buyerQuoteItem) {
+            throw new HttpError(
+              409,
+              `Insufficient ${tradePair.quoteItem?.name ?? 'quote item'} quantity`,
+              undefined,
+              'INSUFFICIENT_QUOTE_ITEMS',
+            );
+          }
+
+          // Mevcut rezervasyonları kontrol et
+          const existingReservations = await tx.marketItemReservation.aggregate({
+            where: {
+              userItemId: buyerQuoteItem.id,
+              status: MarketItemReservationStatus.ACTIVE,
+            },
+            _sum: { quantity: true, consumedQuantity: true },
+          });
+
+          const reservedQty =
+            (existingReservations._sum.quantity ?? 0) -
+            (existingReservations._sum.consumedQuantity ?? 0);
+          const availableQty = buyerQuoteItem.quantity - reservedQty;
+
+          if (availableQty < quoteItemQuantity) {
+            throw new HttpError(
+              409,
+              `Insufficient available ${tradePair.quoteItem?.name ?? 'quote item'} quantity`,
+              undefined,
+              'INSUFFICIENT_AVAILABLE_QUOTE_ITEMS',
+            );
+          }
+
+          reservedItemId = buyerQuoteItem.id;
+          reservedAmount = new Prisma.Decimal(quoteItemQuantity);
         }
       }
 
@@ -149,7 +215,7 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
         },
       });
 
-      // 5.1) SELL için Item Reservation oluştur
+      // 5.1) SELL için base item reservation oluştur
       if (data.side === 'SELL' && reservedItemId) {
         await tx.marketItemReservation.create({
           data: {
@@ -158,6 +224,26 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
             userItemId: reservedItemId,
             marketOrderId: order.id,
             quantity: data.quantity,
+            consumedQuantity: 0,
+            status: MarketItemReservationStatus.ACTIVE,
+          },
+        });
+      }
+
+      // 5.2) BUY + ITEM quote için quote item reservation oluştur
+      if (
+        data.side === 'BUY' &&
+        tradePair.quoteAsset === 'ITEM' &&
+        reservedItemId &&
+        tradePair.quoteItemId
+      ) {
+        await tx.marketItemReservation.create({
+          data: {
+            userId: data.userId,
+            itemId: tradePair.quoteItemId,
+            userItemId: reservedItemId,
+            marketOrderId: order.id,
+            quantity: reservedAmount?.toNumber() ?? 0,
             consumedQuantity: 0,
             status: MarketItemReservationStatus.ACTIVE,
           },
@@ -203,7 +289,7 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
           },
         });
 
-        // Item transferi
+        // Base Item transferi (Seller -> Buyer)
         const sellerUserItem = await tx.userItem.findFirst({
           where: { userId: sellerId, itemId: tradePair.baseItemId },
         });
@@ -217,17 +303,44 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
           });
         }
 
-        // USD transferi
-        const totalUsd = match.price.mul(match.matchedQuantity);
-        await transferOneToOneFunds(tx, {
-          fromUserId: buyerId,
-          toUserId: sellerId,
-          currency: 'USD',
-          amount: totalUsd,
-          source: 'RESERVED',
-        });
+        // Quote transferi (Buyer -> Seller)
+        if (tradePair.quoteAsset === 'USD') {
+          // USD transferi
+          const totalUsd = match.price.mul(match.matchedQuantity);
+          await transferOneToOneFunds(tx, {
+            fromUserId: buyerId,
+            toUserId: sellerId,
+            currency: 'USD',
+            amount: totalUsd,
+            source: 'RESERVED',
+          });
+        } else {
+          // ITEM transferi (örn: GOLD transferi)
+          const quoteItemQuantity = Math.ceil(match.price.mul(match.matchedQuantity).toNumber());
+          const buyerQuoteItem = await tx.userItem.findFirst({
+            where: { userId: buyerId, itemId: tradePair.quoteItemId! },
+          });
 
-        // Seller'ın item reservation'ını consume et
+          if (buyerQuoteItem) {
+            await transferUserItem(tx, {
+              fromUserItemId: buyerQuoteItem.id,
+              toUserId: sellerId,
+              itemId: tradePair.quoteItemId!,
+              quantity: quoteItemQuantity,
+            });
+          }
+
+          // Buyer'ın quote item reservation'ını consume et
+          const buyOrder = order.side === 'BUY' ? order : oppositeOrder;
+          await tx.marketItemReservation.updateMany({
+            where: { marketOrderId: buyOrder.id, status: MarketItemReservationStatus.ACTIVE },
+            data: {
+              consumedQuantity: { increment: quoteItemQuantity },
+            },
+          });
+        }
+
+        // Seller'ın base item reservation'ını consume et
         const sellOrder = order.side === 'SELL' ? order : oppositeOrder;
         await tx.marketItemReservation.updateMany({
           where: { marketOrderId: sellOrder.id, status: MarketItemReservationStatus.ACTIVE },
@@ -301,22 +414,35 @@ export async function cancelMarketOrder(cmd: unknown): Promise<void> {
     await prisma.$transaction(async tx => {
       // Rezervasyonları geri al
       if (order.side === 'BUY' && order.reservedAmount) {
-        // Kalan rezerv miktarını hesapla
-        const usedAmount = order.tradePair.lastPrice
-          ? order.tradePair.lastPrice.mul(order.filledQuantity)
-          : new Prisma.Decimal(0);
-        const remainingReserved = order.reservedAmount.minus(usedAmount);
+        if (order.tradePair.quoteAsset === 'USD') {
+          // USD rezervasyonunu geri al
+          const usedAmount = order.tradePair.lastPrice
+            ? order.tradePair.lastPrice.mul(order.filledQuantity)
+            : new Prisma.Decimal(0);
+          const remainingReserved = order.reservedAmount.minus(usedAmount);
 
-        if (remainingReserved.gt(0)) {
-          await releaseFunds(tx, {
-            userId: order.userId,
-            currency: 'USD',
-            amount: remainingReserved,
+          if (remainingReserved.gt(0)) {
+            await releaseFunds(tx, {
+              userId: order.userId,
+              currency: 'USD',
+              amount: remainingReserved,
+            });
+          }
+        } else {
+          // ITEM quote rezervasyonunu geri al (iptal et)
+          await tx.marketItemReservation.updateMany({
+            where: {
+              marketOrderId: order.id,
+              status: MarketItemReservationStatus.ACTIVE,
+            },
+            data: {
+              status: MarketItemReservationStatus.CANCELLED,
+            },
           });
         }
       }
 
-      // SELL: Item reservation'ı iptal et
+      // SELL: base item reservation'ı iptal et
       if (order.side === 'SELL') {
         await tx.marketItemReservation.updateMany({
           where: {
