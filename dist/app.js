@@ -46,6 +46,7 @@ const lfa_route_1 = __importDefault(require("./features/lfa/lfa.route"));
 const statistics_route_1 = __importDefault(require("./features/statistics/statistics.route"));
 const app_route_1 = require("./features/app/app.route");
 const refund_1 = require("./features/refund");
+const marketplace_route_1 = __importDefault(require("./features/marketplace/marketplace.route"));
 const app = (0, express_1.default)();
 app.set('trust proxy', 1);
 (0, eventBus_1.initEventConsumers)();
@@ -89,6 +90,7 @@ app.use('/caravan', caravan_route_1.default);
 app.use('/offers', offer_route_1.default);
 app.use('/trades', trade_route_1.default);
 app.use('/store', store_item_route_1.default);
+app.use('/marketplace', marketplace_route_1.default); // Marketplace V2 - Order Book Trading
 app.use('/photon', photon_route_1.default);
 app.use('/friends', friend_route_1.default);
 app.use('/orders', order_route_1.default);

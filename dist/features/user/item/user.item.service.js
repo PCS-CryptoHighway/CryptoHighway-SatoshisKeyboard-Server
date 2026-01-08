@@ -67,7 +67,8 @@ async function getUserItems(req, userId) {
         // 2) tek sorguda aktif rezervleri topla ve available'ı güncelle
         if (page.data.length > 0) {
             const userItemIds = page.data.map(r => r.id);
-            const holds = await db_1.default.userItemReservation.groupBy({
+            // Eski Store sistemi rezervasyonları
+            const storeHolds = await db_1.default.userItemReservation.groupBy({
                 by: ['userItemId'],
                 where: {
                     userItemId: { in: userItemIds },
@@ -78,15 +79,35 @@ async function getUserItems(req, userId) {
                     consumedQuantity: true,
                 },
             });
-            const holdMap = new Map(holds.map(h => {
+            // Yeni Marketplace V2 sistemi rezervasyonları
+            const marketHolds = await db_1.default.marketItemReservation.groupBy({
+                by: ['userItemId'],
+                where: {
+                    userItemId: { in: userItemIds },
+                    status: client_1.MarketItemReservationStatus.ACTIVE,
+                },
+                _sum: {
+                    quantity: true,
+                    consumedQuantity: true,
+                },
+            });
+            // Store holdları map'e çevir
+            const storeHoldMap = new Map(storeHolds.map(h => {
                 const q = Number(h._sum.quantity ?? 0);
                 const cq = Number(h._sum.consumedQuantity ?? 0);
-                const activeHold = Math.max(q - cq, 0);
-                return [h.userItemId, activeHold];
+                return [h.userItemId, Math.max(q - cq, 0)];
+            }));
+            // Market holdları map'e çevir
+            const marketHoldMap = new Map(marketHolds.map(h => {
+                const q = Number(h._sum.quantity ?? 0);
+                const cq = Number(h._sum.consumedQuantity ?? 0);
+                return [h.userItemId, Math.max(q - cq, 0)];
             }));
             for (const row of page.data) {
-                const activeHold = holdMap.get(row.id) ?? 0;
-                row.availableQuantity = Math.max(row.quantity - activeHold, 0);
+                const storeHold = storeHoldMap.get(row.id) ?? 0;
+                const marketHold = marketHoldMap.get(row.id) ?? 0;
+                const totalHold = storeHold + marketHold;
+                row.availableQuantity = Math.max(row.quantity - totalHold, 0);
             }
         }
         logger_1.default.info('user.items.list.success.cursor', { count: page.data.length });
@@ -126,14 +147,19 @@ const getUserItemById = async (db = db_1.default, userItemId) => {
         if (!userItem) {
             throw new error_1.HttpError(404, `user item ${userItemId} is not found`, undefined, error_1.ErrorCode.ENTITY_NOT_FOUND);
         }
-        // aktif rezervleri topla
-        const holdAgg = await db.userItemReservation.aggregate({
+        // aktif rezervleri topla (Eski Store sistemi)
+        const storeHoldAgg = await db.userItemReservation.aggregate({
             where: { userItemId, status: client_1.UserItemReservationStatus.ACTIVE },
             _sum: { quantity: true, consumedQuantity: true },
         });
-        const sumQ = Number(holdAgg._sum.quantity ?? 0);
-        const sumCQ = Number(holdAgg._sum.consumedQuantity ?? 0);
-        const activeHold = Math.max(sumQ - sumCQ, 0);
+        // aktif rezervleri topla (Yeni Marketplace V2 sistemi)
+        const marketHoldAgg = await db.marketItemReservation.aggregate({
+            where: { userItemId, status: client_1.MarketItemReservationStatus.ACTIVE },
+            _sum: { quantity: true, consumedQuantity: true },
+        });
+        const storeHold = Math.max((storeHoldAgg._sum.quantity ?? 0) - (storeHoldAgg._sum.consumedQuantity ?? 0), 0);
+        const marketHold = Math.max((marketHoldAgg._sum.quantity ?? 0) - (marketHoldAgg._sum.consumedQuantity ?? 0), 0);
+        const activeHold = storeHold + marketHold;
         const available = Math.max(userItem.quantity - activeHold, 0);
         const view = {
             id: userItemId,

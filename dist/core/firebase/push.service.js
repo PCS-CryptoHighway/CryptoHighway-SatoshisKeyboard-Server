@@ -11,6 +11,14 @@ const sendPushNotificationBatch = async (messages) => {
     if (messages.length === 0) {
         return [];
     }
+    // 🛡️ DEV modunda gerçek bildirim gönderme
+    if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') {
+        logger_1.default.warn(`[FirebasePushService] DEV MODE - Skipping ${messages.length} push notifications (not sent to real users)`);
+        return messages.map(() => ({
+            success: true,
+            messageId: 'DEV_MODE_MOCK',
+        }));
+    }
     const fcmMessages = messages.map(msg => ({
         token: msg.token,
         notification: {

@@ -1,0 +1,269 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.listTradePairs = listTradePairs;
+exports.listPairsForItem = listPairsForItem;
+exports.listTradeableItems = listTradeableItems;
+exports.getTradePair = getTradePair;
+exports.createTradePair = createTradePair;
+exports.update24hStats = update24hStats;
+const client_1 = require("@prisma/client");
+const db_1 = __importDefault(require("../../../core/config/db"));
+const logger_1 = __importDefault(require("../../../core/config/logger"));
+const error_1 = require("../../../core/types/error");
+const problems_1 = require("../../../utils/problems");
+const permission_service_1 = require("../../../core/services/permission.service");
+/**
+ * Aktif trade pair'leri listeler
+ */
+async function listTradePairs() {
+    try {
+        logger_1.default.debug('tradePair.list.start');
+        const pairs = await db_1.default.tradePair.findMany({
+            where: { status: client_1.TradePairStatus.ACTIVE },
+            include: {
+                baseItem: { select: { id: true, name: true, imageUrl: true } },
+                quoteItem: { select: { id: true, name: true } },
+            },
+            orderBy: { volume24h: 'desc' },
+        });
+        const data = pairs.map(pair => ({
+            id: pair.id,
+            baseItemId: pair.baseItemId,
+            baseItemName: pair.baseItem.name,
+            baseItemImageUrl: pair.baseItem.imageUrl,
+            quoteAsset: pair.quoteAsset,
+            quoteItemId: pair.quoteItemId,
+            quoteItemName: pair.quoteItem?.name ?? null,
+            status: pair.status,
+            minQuantity: pair.minQuantity,
+            lastPrice: pair.lastPrice?.toString() ?? null,
+            volume24h: pair.volume24h.toString(),
+            priceChange24h: pair.priceChange24h.toString(),
+        }));
+        logger_1.default.info('tradePair.list.success', { count: data.length });
+        return { data };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'TradePair');
+    }
+}
+/**
+ * Belirli bir item için mevcut trade pair'leri listeler
+ * Base olarak seçilen item'ın hangi quote'larla eşleştiğini döner
+ */
+async function listPairsForItem(baseItemId) {
+    try {
+        logger_1.default.debug('tradePair.listForItem.start', { baseItemId });
+        const pairs = await db_1.default.tradePair.findMany({
+            where: {
+                baseItemId,
+                status: client_1.TradePairStatus.ACTIVE,
+            },
+            include: {
+                baseItem: { select: { id: true, name: true, imageUrl: true } },
+                quoteItem: { select: { id: true, name: true, imageUrl: true } },
+            },
+            orderBy: { volume24h: 'desc' },
+        });
+        const data = pairs.map(pair => ({
+            id: pair.id,
+            baseItemId: pair.baseItemId,
+            baseItemName: pair.baseItem.name,
+            baseItemImageUrl: pair.baseItem.imageUrl,
+            quoteAsset: pair.quoteAsset,
+            quoteItemId: pair.quoteItemId,
+            quoteItemName: pair.quoteItem?.name ?? null,
+            status: pair.status,
+            minQuantity: pair.minQuantity,
+            lastPrice: pair.lastPrice?.toString() ?? null,
+            volume24h: pair.volume24h.toString(),
+            priceChange24h: pair.priceChange24h.toString(),
+        }));
+        logger_1.default.info('tradePair.listForItem.success', { baseItemId, count: data.length });
+        return { data };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'TradePair');
+    }
+}
+/**
+ * Trade edilebilir benzersiz item'ları listeler
+ * Aktif pair'i olan tüm unique base item'ları döner
+ */
+async function listTradeableItems() {
+    try {
+        logger_1.default.debug('tradePair.listTradeableItems.start');
+        const pairs = await db_1.default.tradePair.findMany({
+            where: { status: client_1.TradePairStatus.ACTIVE },
+            select: {
+                baseItem: { select: { id: true, name: true, imageUrl: true } },
+            },
+            distinct: ['baseItemId'],
+        });
+        const data = pairs.map(p => p.baseItem);
+        logger_1.default.info('tradePair.listTradeableItems.success', { count: data.length });
+        return { data };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'TradePair');
+    }
+}
+/**
+ * Tek bir trade pair getirir
+ */
+async function getTradePair(id) {
+    try {
+        logger_1.default.debug('tradePair.get.start', { id });
+        const pair = await db_1.default.tradePair.findUnique({
+            where: { id },
+            include: {
+                baseItem: { select: { id: true, name: true, imageUrl: true } },
+                quoteItem: { select: { id: true, name: true } },
+            },
+        });
+        if (!pair) {
+            throw new error_1.HttpError(404, 'Trade pair not found');
+        }
+        return {
+            id: pair.id,
+            baseItemId: pair.baseItemId,
+            baseItemName: pair.baseItem.name,
+            baseItemImageUrl: pair.baseItem.imageUrl,
+            quoteAsset: pair.quoteAsset,
+            quoteItemId: pair.quoteItemId,
+            quoteItemName: pair.quoteItem?.name ?? null,
+            status: pair.status,
+            minQuantity: pair.minQuantity,
+            lastPrice: pair.lastPrice?.toString() ?? null,
+            volume24h: pair.volume24h.toString(),
+            priceChange24h: pair.priceChange24h.toString(),
+        };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'TradePair');
+    }
+}
+/**
+ * Trade pair oluşturur (Admin only)
+ */
+async function createTradePair(cmd) {
+    try {
+        logger_1.default.debug('tradePair.create.start', cmd);
+        (0, permission_service_1.ensurePermission)('marketplace/CREATE_PAIR', { allowRoles: ['ADMIN', 'SUPER_ADMIN'] });
+        // Validate base item exists
+        const baseItem = await db_1.default.item.findUnique({
+            where: { id: cmd.baseItemId },
+            select: { id: true, name: true, imageUrl: true },
+        });
+        if (!baseItem) {
+            throw new error_1.HttpError(404, 'Base item not found');
+        }
+        // If ITEM quote, validate quote item
+        let quoteItem = null;
+        if (cmd.quoteAsset === 'ITEM') {
+            if (!cmd.quoteItemId) {
+                throw new error_1.HttpError(400, 'quoteItemId is required when quoteAsset is ITEM');
+            }
+            quoteItem = await db_1.default.item.findUnique({
+                where: { id: cmd.quoteItemId },
+                select: { id: true, name: true },
+            });
+            if (!quoteItem) {
+                throw new error_1.HttpError(404, 'Quote item not found');
+            }
+        }
+        const pair = await db_1.default.tradePair.create({
+            data: {
+                baseItemId: cmd.baseItemId,
+                quoteAsset: cmd.quoteAsset,
+                quoteItemId: cmd.quoteItemId ?? null,
+                minQuantity: cmd.minQuantity ?? 1,
+                pricePrecision: cmd.pricePrecision ?? 2,
+                status: client_1.TradePairStatus.ACTIVE,
+            },
+        });
+        logger_1.default.info('tradePair.create.success', { id: pair.id });
+        return {
+            id: pair.id,
+            baseItemId: pair.baseItemId,
+            baseItemName: baseItem.name,
+            baseItemImageUrl: baseItem.imageUrl,
+            quoteAsset: pair.quoteAsset,
+            quoteItemId: pair.quoteItemId,
+            quoteItemName: quoteItem?.name ?? null,
+            status: pair.status,
+            minQuantity: pair.minQuantity,
+            lastPrice: null,
+            volume24h: '0',
+            priceChange24h: '0',
+        };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'TradePair');
+    }
+}
+/**
+ * 24 saat hacim ve fiyat değişimini günceller (Cron job ile çağrılır)
+ */
+async function update24hStats() {
+    try {
+        logger_1.default.debug('tradePair.update24hStats.start');
+        const now = new Date();
+        const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+        const pairs = await db_1.default.tradePair.findMany({
+            where: { status: client_1.TradePairStatus.ACTIVE },
+            select: { id: true, lastPrice: true },
+        });
+        for (const pair of pairs) {
+            // Get trades in last 24h
+            const trades = await db_1.default.marketTrade.findMany({
+                where: {
+                    tradePairId: pair.id,
+                    executedAt: { gte: yesterday },
+                },
+                orderBy: { executedAt: 'asc' },
+                select: {
+                    price: true,
+                    totalAmount: true,
+                },
+            });
+            if (trades.length === 0)
+                continue;
+            // Calculate volume
+            const volume24h = trades.reduce((sum, t) => sum.add(t.totalAmount), new client_1.Prisma.Decimal(0));
+            // Calculate price change
+            const firstPrice = trades[0].price;
+            const lastPrice = trades[trades.length - 1].price;
+            const priceChange = firstPrice.isZero()
+                ? new client_1.Prisma.Decimal(0)
+                : lastPrice.minus(firstPrice).div(firstPrice).mul(100);
+            await db_1.default.tradePair.update({
+                where: { id: pair.id },
+                data: {
+                    volume24h,
+                    priceChange24h: priceChange,
+                    lastPrice: lastPrice,
+                },
+            });
+        }
+        logger_1.default.info('tradePair.update24hStats.success', { pairCount: pairs.length });
+    }
+    catch (error) {
+        logger_1.default.error('tradePair.update24hStats.error', { error });
+        throw (0, problems_1.prismaProblems)(error, 'TradePair');
+    }
+}
+//# sourceMappingURL=trade.pair.service.js.map
