@@ -5,7 +5,7 @@ import { buildOrderBy } from '../../../utils/order-by';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { Prisma, UserItemReservationStatus, MarketItemReservationStatus } from '@prisma/client';
 import { USER_ITEM_SORT_CFG, USER_ITEM_CURSOR_DEFAULTS } from './user.item.config';
-import { UserGameItemView, UserItemDetailView, UserItemListView } from './user.item.types';
+import { EquippedGameItemView, UserGameItemView, UserItemDetailView, UserItemListView } from './user.item.types';
 import { prismaProblems } from '../../../utils/problems';
 import { ErrorCode, HttpError } from '../../../core/types/error';
 import prisma from '../../../core/config/db';
@@ -454,5 +454,155 @@ export async function addUserItemByCode(
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'UserItem');
+  }
+}
+
+// ============== EQUIPMENT FUNCTIONS ==============
+
+/**
+ * Oyuna özel equipped itemleri listeler (slot bilgisi ile).
+ */
+export async function getEquippedGameItems(
+  userId: string,
+  gameSlug: string,
+): Promise<EquippedGameItemView[]> {
+  try {
+    logger.debug('user.equipped.items.get.start', { userId, gameSlug });
+
+    // Kullanıcının bu oyundaki tüm itemlerini ve equipment durumlarını çek
+    const items = await prisma.userItem.findMany({
+      where: {
+        userId,
+        item: { game: { slug: gameSlug } },
+        quantity: { gt: 0 },
+      },
+      include: {
+        item: true,
+        userItemEquipments: {
+          where: { gameSlug },
+          select: { slot: true },
+        },
+        userItemReservations: {
+          where: { status: UserItemReservationStatus.ACTIVE },
+          select: { quantity: true },
+        },
+      },
+    });
+
+    // available > 0 veya equipped olanları filtrele
+    const result = items
+      .filter(userItem => {
+        const reservedAmount = userItem.userItemReservations.reduce(
+          (sum, res) => sum + res.quantity,
+          0,
+        );
+        const available = userItem.quantity - reservedAmount;
+        const isEquipped = userItem.userItemEquipments.length > 0;
+        return available > 0 || isEquipped;
+      })
+      .map(userItem => ({
+        id: userItem.id,
+        name: userItem.item.name,
+        description: userItem.item.description,
+        imageUrl: userItem.item.imageUrl,
+        metadata: userItem.item.metadata,
+        itemCode: userItem.item.itemCode,
+        equippedSlot: userItem.userItemEquipments[0]?.slot ?? null,
+      }));
+
+    logger.info('user.equipped.items.get.success', { userId, gameSlug, count: result.length });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'UserItemEquipment');
+  }
+}
+
+/**
+ * Bir itemi belirtilen slota takar.
+ */
+export async function equipUserItem(
+  userId: string,
+  userItemId: string,
+  gameSlug: string,
+  slot: number,
+) {
+  try {
+    logger.debug('user.item.equip.start', { userId, userItemId, gameSlug, slot });
+
+    // UserItem'ın bu kullanıcıya ait olduğunu ve ilgili oyuna ait olduğunu kontrol et
+    const userItem = await prisma.userItem.findFirst({
+      where: {
+        id: userItemId,
+        userId,
+        item: { game: { slug: gameSlug } },
+        quantity: { gt: 0 },
+      },
+      include: { item: true },
+    });
+
+    if (!userItem) {
+      throw new HttpError(404, 'UserItem not found or not available', undefined, ErrorCode.ENTITY_NOT_FOUND);
+    }
+
+    // Zaten bu oyunda equipped mı kontrol et
+    const existingEquip = await prisma.userItemEquipment.findUnique({
+      where: { userItemId_gameSlug: { userItemId, gameSlug } },
+    });
+
+    if (existingEquip) {
+      // Sadece slot değiştir
+      const updated = await prisma.userItemEquipment.update({
+        where: { id: existingEquip.id },
+        data: { slot },
+      });
+      logger.info('user.item.equip.slot.updated', { userId, userItemId, gameSlug, slot });
+      return updated;
+    }
+
+    // Aynı slot'ta başka item var mı? Varsa kaldır (swap)
+    await prisma.userItemEquipment.deleteMany({
+      where: { userId, gameSlug, slot },
+    });
+
+    // Yeni equipment oluştur
+    const equipment = await prisma.userItemEquipment.create({
+      data: {
+        userId,
+        userItemId,
+        gameSlug,
+        slot,
+      },
+    });
+
+    logger.info('user.item.equip.success', { userId, userItemId, gameSlug, slot });
+    return equipment;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'UserItemEquipment');
+  }
+}
+
+/**
+ * Belirtilen slot'taki itemi çıkarır.
+ */
+export async function unequipUserItem(userId: string, gameSlug: string, slot: number) {
+  try {
+    logger.debug('user.item.unequip.start', { userId, gameSlug, slot });
+
+    const deleted = await prisma.userItemEquipment.deleteMany({
+      where: { userId, gameSlug, slot },
+    });
+
+    if (deleted.count === 0) {
+      logger.info('user.item.unequip.skip', { userId, gameSlug, slot, reason: 'no_equipment' });
+      return { unequipped: false };
+    }
+
+    logger.info('user.item.unequip.success', { userId, gameSlug, slot });
+    return { unequipped: true };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'UserItemEquipment');
   }
 }

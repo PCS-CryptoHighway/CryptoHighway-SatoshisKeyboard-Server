@@ -148,5 +148,78 @@
     "itemCode": "ITM_015",
     "description": "Bunu da açıklim mi",
     "status": "ACTIVE"
+  },
+  {
+    "id": "item-gold",
+    "name": "Gold",
+    "imageUrl": "https://placehold.co/200x200?text=GOLD",
+    "itemCode": "GOLD",
+    "description": "In-game currency",
+    "status": "ACTIVE",
+    "consumable": true
+  },
+  {
+    "id": "lfa-item-1",
+    "gameId": "game-5",
+    "name": "Momentum Lens",
+    "imageUrl": "https://placehold.co/200x200?text=Momentum",
+    "itemCode": "MOMENTUM_LENS",
+    "description": "Her 10 manual combo'da +1 CPS bonus kazanırsın.",
+    "status": "ACTIVE",
+    "consumable": false,
+    "metadata": {
+      "color": "#00FFFF",
+      "effects": [
+        {
+          "type": "MOMENTUM_BONUS",
+          "threshold": 10,
+          "bonus": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "lfa-item-2",
+    "gameId": "game-5",
+    "name": "Prism Refractor",
+    "imageUrl": "https://placehold.co/200x200?text=Prism",
+    "itemCode": "PRISM_REFRACTOR",
+    "description": "Laser verimliliğini x1.5 artırır.",
+    "status": "ACTIVE",
+    "consumable": false,
+    "metadata": {
+      "color": "#9933FF",
+      "effects": [
+        {
+          "type": "CPS_MULTIPLIER",
+          "value": 1.5
+        },
+        {
+          "type": "CPT_MULTIPLIER",
+          "value": 1.5
+        }
+      ]
+    }
+  },
+  {
+    "id": "lfa-item-3",
+    "gameId": "game-5",
+    "name": "Critical Overdrive",
+    "imageUrl": "https://placehold.co/200x200?text=Critical",
+    "itemCode": "CRITICAL_OVERDRIVE",
+    "description": "%5 ihtimalle x10 critical hit!",
+    "status": "ACTIVE",
+    "consumable": false,
+    "metadata": {
+      "color": "#FF0033",
+      "effects": [
+        {
+          "type": "CRITICAL_HIT",
+          "chance": 0.05,
+          "multiplier": 10
+        }
+      ]
+    }
   }
 ]
+

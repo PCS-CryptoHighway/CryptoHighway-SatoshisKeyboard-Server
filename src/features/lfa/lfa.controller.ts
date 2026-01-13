@@ -24,11 +24,10 @@ export const submitLfaScoreHandler = async (
 ) => {
   try {
     const userId = req.user?.uid;
-    const { score, mr } = req.body;
+    const { combo } = req.body;
     const command = {
       userId,
-      score,
-      mr,
+      combo,
     };
     await submitLfaScore(command);
     res.status(204).send();

@@ -277,7 +277,10 @@ async function handleLfaLeaderboard(job: LfaLeaderboardJob) {
   const scoredAt = new Date(job.scoredAt);
   const periods = getPeriodStartsForDate(scoredAt);
 
-  logger.debug('[LeaderboardHandler] LFA start', { job });
+  // job.score ve job.mr artık aynı değer (combo)
+  const combo = job.score;
+
+  logger.debug('[LeaderboardHandler] LFA start', { job, combo });
 
   for (const { periodType, periodStart } of periods) {
     await prisma.$transaction(async tx => {
@@ -297,8 +300,8 @@ async function handleLfaLeaderboard(job: LfaLeaderboardJob) {
             userId: job.userId,
             periodType,
             periodStart,
-            bestScore: job.score,
-            mr: job.mr,
+            bestScore: combo,
+            mr: combo, // legacy uyumluluk
             bestScoredAt: scoredAt,
             playCount: 1,
           },
@@ -306,16 +309,15 @@ async function handleLfaLeaderboard(job: LfaLeaderboardJob) {
         return;
       }
 
-      const isBetter =
-        job.score > existing.bestScore ||
-        (job.score === existing.bestScore && job.mr > (existing.mr ?? 0));
+      // Sadece combo karşılaştırması - en yüksek combo kazanır
+      const isBetter = combo > existing.bestScore;
 
       await tx.lfaLeaderboard.update({
         where: { id: existing.id },
         data: isBetter
           ? {
-              bestScore: job.score,
-              mr: job.mr,
+              bestScore: combo,
+              mr: combo, // legacy uyumluluk
               bestScoredAt: scoredAt,
               playCount: existing.playCount + 1,
             }
@@ -326,5 +328,6 @@ async function handleLfaLeaderboard(job: LfaLeaderboardJob) {
     });
   }
 
-  logger.debug('[LeaderboardHandler] LFA done', { userId: job.userId });
+  logger.debug('[LeaderboardHandler] LFA done', { userId: job.userId, combo });
 }
+

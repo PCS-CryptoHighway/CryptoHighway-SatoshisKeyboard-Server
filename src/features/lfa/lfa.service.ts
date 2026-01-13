@@ -8,40 +8,60 @@ import {
   lfaSubmitScoreCommandSchema,
   LfaSubmitScoreCommand,
 } from './lfa.schema';
+import { comboToUsdNumber } from './lfa.config';
 import { leaderboardQueue } from '../leaderboard/leaderboard.queue';
 import { LeaderboardPeriodType } from '@prisma/client';
 import { getPeriodStartsForDate } from '../../utils/time';
 import logger from '../../core/config/logger';
 
+/**
+ * Overload claim - combo sayısını USD'ye çevirip cüzdana ekler.
+ */
 export const claimLfa = async (cmd: unknown) => {
   try {
     const parsed = validate(lfaClaimCommandSchema, cmd);
     const { userId, combo } = parsed;
+    
+    // Combo'yu USD'ye çevir
+    const usdAmount = comboToUsdNumber(combo);
+    
+    logger.info('lfa.claim.start', { userId, combo, usdAmount });
+    
     await prisma.$transaction(async tx => {
       await depositFunds(tx, {
         userId: userId,
-        amount: combo,
+        amount: usdAmount,
         currency: 'USD',
       });
     });
+    
+    logger.info('lfa.claim.success', { userId, combo, usdAmount });
+    
+    return { combo, usdAmount };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Lfa');
   }
 };
 
+/**
+ * Overload submit - combo sayısını leaderboard'a kaydeder.
+ * Artık mr yerine sadece combo kullanılıyor.
+ */
 export const submitLfaScore = async (cmd: unknown) => {
   try {
     const parsed = validate(lfaSubmitScoreCommandSchema, cmd);
-    const { userId, score, mr } = parsed;
+    const { userId, combo } = parsed;
 
     const scoredAt = new Date();
+
+    logger.info('lfa.submit.start', { userId, combo });
 
     await prisma.lFAScoreEntry.create({
       data: {
         userId,
-        score,
-        mr,
+        score: combo, // combo değerini score olarak kaydet
+        mr: combo,    // legacy uyumluluk - combo değerini mr olarak da kaydet
         scoredAt,
       },
     });
@@ -49,10 +69,12 @@ export const submitLfaScore = async (cmd: unknown) => {
     await leaderboardQueue.add('entry', {
       kind: 'LFA',
       userId,
-      score,
-      mr,
+      score: combo,
+      mr: combo,
       scoredAt: scoredAt.toISOString(),
     });
+
+    logger.info('lfa.submit.success', { userId, combo });
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Lfa');
@@ -86,14 +108,12 @@ export const getUserLfaStats = async (
 
   let bestRank = null;
   if (bestEntry) {
+    // Sıralama: en yüksek combo (bestScore olarak saklanıyor)
     const betterCount = await prisma.lfaLeaderboard.count({
       where: {
         periodType,
         periodStart,
-        OR: [
-          { bestScore: { gt: bestEntry.bestScore } },
-          { bestScore: bestEntry.bestScore, mr: { gt: bestEntry.mr } },
-        ],
+        bestScore: { gt: bestEntry.bestScore },
       },
     });
     bestRank = betterCount + 1;
@@ -113,10 +133,7 @@ export const getUserLfaStats = async (
       where: {
         periodType,
         periodStart,
-        OR: [
-          { bestScore: { gt: lastEntry.score } },
-          { bestScore: lastEntry.score, mr: { gt: lastEntry.mr } },
-        ],
+        bestScore: { gt: lastEntry.score },
       },
     });
     lastRank = betterCountForLast + 1;
@@ -126,20 +143,19 @@ export const getUserLfaStats = async (
     periodType,
     best: bestEntry
       ? {
-          score: bestEntry.bestScore.toString(),
-          mr: bestEntry.mr.toString(),
+          combo: bestEntry.bestScore.toString(), // artık combo olarak döndür
           rank: bestRank?.toString() ?? null,
         }
       : null,
     last: lastEntry
       ? {
-          score: lastEntry.score.toString(),
-          mr: lastEntry.mr.toString(),
+          combo: lastEntry.score.toString(), // artık combo olarak döndür
           rank: lastRank?.toString() ?? null,
           isBest: bestEntry
-            ? lastEntry.score === bestEntry.bestScore && lastEntry.mr === bestEntry.mr
+            ? lastEntry.score === bestEntry.bestScore
             : true,
         }
       : null,
   };
 };
+

@@ -1,6 +1,13 @@
 import { NextFunction, Response } from 'express';
 import { listItemRequestSchema } from '../../../core/types/schema';
-import { getUserGameItems, getUserItemById, getUserItems } from './user.item.service';
+import {
+  getUserGameItems,
+  getUserItemById,
+  getUserItems,
+  getEquippedGameItems,
+  equipUserItem,
+  unequipUserItem,
+} from './user.item.service';
 import { AuthRequest } from '../../../core/types/request';
 
 /** Kullanıcının item'larını listeler (paged/list). */
@@ -34,3 +41,37 @@ export async function getUserGameItemsHandler(req: AuthRequest, res: Response, n
     next(error);
   }
 }
+
+// ============== EQUIPMENT HANDLERS ==============
+
+export async function getEquippedGameItemsHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const { id: userId, gameSlug } = req.params;
+    const result = await getEquippedGameItems(userId, gameSlug);
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function equipUserItemHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const { id: userId } = req.params;
+    const { userItemId, gameSlug, slot } = req.body;
+    const result = await equipUserItem(userId, userItemId, gameSlug, slot);
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function unequipUserItemHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const { id: userId, gameSlug, slot } = req.params;
+    const result = await unequipUserItem(userId, gameSlug, Number(slot));
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+}
+

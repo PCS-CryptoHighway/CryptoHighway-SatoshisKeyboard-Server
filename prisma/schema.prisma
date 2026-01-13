@@ -78,6 +78,7 @@ model User {
   refunds                 Refund[]
   marketOrders            MarketOrder[]               @relation("MarketOrders")
   marketItemReservations  MarketItemReservation[]
+  userItemEquipments      UserItemEquipment[]
 }
 
 model Wallet {
@@ -231,9 +232,26 @@ model UserItem {
   userItemReservations      UserItemReservation[]
   participantEquipmentItems ParticipantEquipmentItem[]
   marketItemReservations    MarketItemReservation[]
+  userItemEquipments        UserItemEquipment[]
 
   @@unique([userId, itemId], name: "user_item_unique_user_item")
   @@index([userId, itemId], map: "idx_useritem_user_item")
+}
+
+model UserItemEquipment {
+  id         String   @id @default(uuid())
+  userId     String
+  userItemId String
+  gameSlug   String
+  slot       Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userItem UserItem @relation(fields: [userItemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, gameSlug, slot])
+  @@unique([userItemId, gameSlug])
+  @@index([userId, gameSlug])
 }
 
 model Game {
