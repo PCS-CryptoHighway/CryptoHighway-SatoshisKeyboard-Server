@@ -3,6 +3,9 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.getUserItemsHandler = getUserItemsHandler;
 exports.getUserItemByIdHandler = getUserItemByIdHandler;
 exports.getUserGameItemsHandler = getUserGameItemsHandler;
+exports.getEquippedGameItemsHandler = getEquippedGameItemsHandler;
+exports.equipUserItemHandler = equipUserItemHandler;
+exports.unequipUserItemHandler = unequipUserItemHandler;
 const schema_1 = require("../../../core/types/schema");
 const user_item_service_1 = require("./user.item.service");
 /** Kullanıcının item'larını listeler (paged/list). */
@@ -31,6 +34,38 @@ async function getUserGameItemsHandler(req, res, next) {
     try {
         const { id: userId, gameSlug } = req.params;
         const result = await (0, user_item_service_1.getUserGameItems)(userId, gameSlug);
+        res.status(200).json({ data: result });
+    }
+    catch (error) {
+        next(error);
+    }
+}
+// ============== EQUIPMENT HANDLERS ==============
+async function getEquippedGameItemsHandler(req, res, next) {
+    try {
+        const { id: userId, gameSlug } = req.params;
+        const result = await (0, user_item_service_1.getEquippedGameItems)(userId, gameSlug);
+        res.status(200).json({ data: result });
+    }
+    catch (error) {
+        next(error);
+    }
+}
+async function equipUserItemHandler(req, res, next) {
+    try {
+        const { id: userId } = req.params;
+        const { userItemId, gameSlug, slot } = req.body;
+        const result = await (0, user_item_service_1.equipUserItem)(userId, userItemId, gameSlug, slot);
+        res.status(200).json({ data: result });
+    }
+    catch (error) {
+        next(error);
+    }
+}
+async function unequipUserItemHandler(req, res, next) {
+    try {
+        const { id: userId, gameSlug, slot } = req.params;
+        const result = await (0, user_item_service_1.unequipUserItem)(userId, gameSlug, Number(slot));
         res.status(200).json({ data: result });
     }
     catch (error) {

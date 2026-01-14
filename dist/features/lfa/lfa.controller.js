@@ -21,11 +21,10 @@ exports.claimLfaHandler = claimLfaHandler;
 const submitLfaScoreHandler = async (req, res, next) => {
     try {
         const userId = req.user?.uid;
-        const { score, mr } = req.body;
+        const { combo } = req.body;
         const command = {
             userId,
-            score,
-            mr,
+            combo,
         };
         await (0, lfa_service_1.submitLfaScore)(command);
         res.status(204).send();

@@ -236,7 +236,9 @@ async function handleMarketLeaderboard(job) {
 async function handleLfaLeaderboard(job) {
     const scoredAt = new Date(job.scoredAt);
     const periods = (0, time_1.getPeriodStartsForDate)(scoredAt);
-    logger_1.default.debug('[LeaderboardHandler] LFA start', { job });
+    // job.score ve job.mr artık aynı değer (combo)
+    const combo = job.score;
+    logger_1.default.debug('[LeaderboardHandler] LFA start', { job, combo });
     for (const { periodType, periodStart } of periods) {
         await db_1.default.$transaction(async (tx) => {
             const existing = await tx.lfaLeaderboard.findUnique({
@@ -254,22 +256,22 @@ async function handleLfaLeaderboard(job) {
                         userId: job.userId,
                         periodType,
                         periodStart,
-                        bestScore: job.score,
-                        mr: job.mr,
+                        bestScore: combo,
+                        mr: combo, // legacy uyumluluk
                         bestScoredAt: scoredAt,
                         playCount: 1,
                     },
                 });
                 return;
             }
-            const isBetter = job.score > existing.bestScore ||
-                (job.score === existing.bestScore && job.mr > (existing.mr ?? 0));
+            // Sadece combo karşılaştırması - en yüksek combo kazanır
+            const isBetter = combo > existing.bestScore;
             await tx.lfaLeaderboard.update({
                 where: { id: existing.id },
                 data: isBetter
                     ? {
-                        bestScore: job.score,
-                        mr: job.mr,
+                        bestScore: combo,
+                        mr: combo, // legacy uyumluluk
                         bestScoredAt: scoredAt,
                         playCount: existing.playCount + 1,
                     }
@@ -279,6 +281,6 @@ async function handleLfaLeaderboard(job) {
             });
         });
     }
-    logger_1.default.debug('[LeaderboardHandler] LFA done', { userId: job.userId });
+    logger_1.default.debug('[LeaderboardHandler] LFA done', { userId: job.userId, combo });
 }
 //# sourceMappingURL=leaderboard.handler.js.map

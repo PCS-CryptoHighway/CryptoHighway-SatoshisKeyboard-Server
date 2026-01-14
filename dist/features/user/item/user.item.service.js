@@ -11,6 +11,9 @@ exports.transferUserItem = transferUserItem;
 exports.getUserGameItems = getUserGameItems;
 exports.consumeUserItemByCode = consumeUserItemByCode;
 exports.addUserItemByCode = addUserItemByCode;
+exports.getEquippedGameItems = getEquippedGameItems;
+exports.equipUserItem = equipUserItem;
+exports.unequipUserItem = unequipUserItem;
 const logger_1 = __importDefault(require("../../../core/config/logger"));
 const filter_parser_1 = require("../../../utils/filter-parser");
 const order_by_1 = require("../../../utils/order-by");
@@ -393,6 +396,134 @@ async function addUserItemByCode(tx, userId, itemCode, quantity) {
         if (error instanceof error_1.HttpError)
             throw error;
         throw (0, problems_1.prismaProblems)(error, 'UserItem');
+    }
+}
+// ============== EQUIPMENT FUNCTIONS ==============
+/**
+ * Oyuna özel equipped itemleri listeler (slot bilgisi ile).
+ */
+async function getEquippedGameItems(userId, gameSlug) {
+    try {
+        logger_1.default.debug('user.equipped.items.get.start', { userId, gameSlug });
+        // Kullanıcının bu oyundaki tüm itemlerini ve equipment durumlarını çek
+        const items = await db_1.default.userItem.findMany({
+            where: {
+                userId,
+                item: { game: { slug: gameSlug } },
+                quantity: { gt: 0 },
+            },
+            include: {
+                item: true,
+                userItemEquipments: {
+                    where: { gameSlug },
+                    select: { slot: true },
+                },
+                userItemReservations: {
+                    where: { status: client_1.UserItemReservationStatus.ACTIVE },
+                    select: { quantity: true },
+                },
+            },
+        });
+        // available > 0 veya equipped olanları filtrele
+        const result = items
+            .filter(userItem => {
+            const reservedAmount = userItem.userItemReservations.reduce((sum, res) => sum + res.quantity, 0);
+            const available = userItem.quantity - reservedAmount;
+            const isEquipped = userItem.userItemEquipments.length > 0;
+            return available > 0 || isEquipped;
+        })
+            .map(userItem => ({
+            id: userItem.id,
+            name: userItem.item.name,
+            description: userItem.item.description,
+            imageUrl: userItem.item.imageUrl,
+            metadata: userItem.item.metadata,
+            itemCode: userItem.item.itemCode,
+            equippedSlot: userItem.userItemEquipments[0]?.slot ?? null,
+        }));
+        logger_1.default.info('user.equipped.items.get.success', { userId, gameSlug, count: result.length });
+        return result;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'UserItemEquipment');
+    }
+}
+/**
+ * Bir itemi belirtilen slota takar.
+ */
+async function equipUserItem(userId, userItemId, gameSlug, slot) {
+    try {
+        logger_1.default.debug('user.item.equip.start', { userId, userItemId, gameSlug, slot });
+        // UserItem'ın bu kullanıcıya ait olduğunu ve ilgili oyuna ait olduğunu kontrol et
+        const userItem = await db_1.default.userItem.findFirst({
+            where: {
+                id: userItemId,
+                userId,
+                item: { game: { slug: gameSlug } },
+                quantity: { gt: 0 },
+            },
+            include: { item: true },
+        });
+        if (!userItem) {
+            throw new error_1.HttpError(404, 'UserItem not found or not available', undefined, error_1.ErrorCode.ENTITY_NOT_FOUND);
+        }
+        // Zaten bu oyunda equipped mı kontrol et
+        const existingEquip = await db_1.default.userItemEquipment.findUnique({
+            where: { userItemId_gameSlug: { userItemId, gameSlug } },
+        });
+        if (existingEquip) {
+            // Sadece slot değiştir
+            const updated = await db_1.default.userItemEquipment.update({
+                where: { id: existingEquip.id },
+                data: { slot },
+            });
+            logger_1.default.info('user.item.equip.slot.updated', { userId, userItemId, gameSlug, slot });
+            return updated;
+        }
+        // Aynı slot'ta başka item var mı? Varsa kaldır (swap)
+        await db_1.default.userItemEquipment.deleteMany({
+            where: { userId, gameSlug, slot },
+        });
+        // Yeni equipment oluştur
+        const equipment = await db_1.default.userItemEquipment.create({
+            data: {
+                userId,
+                userItemId,
+                gameSlug,
+                slot,
+            },
+        });
+        logger_1.default.info('user.item.equip.success', { userId, userItemId, gameSlug, slot });
+        return equipment;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'UserItemEquipment');
+    }
+}
+/**
+ * Belirtilen slot'taki itemi çıkarır.
+ */
+async function unequipUserItem(userId, gameSlug, slot) {
+    try {
+        logger_1.default.debug('user.item.unequip.start', { userId, gameSlug, slot });
+        const deleted = await db_1.default.userItemEquipment.deleteMany({
+            where: { userId, gameSlug, slot },
+        });
+        if (deleted.count === 0) {
+            logger_1.default.info('user.item.unequip.skip', { userId, gameSlug, slot, reason: 'no_equipment' });
+            return { unequipped: false };
+        }
+        logger_1.default.info('user.item.unequip.success', { userId, gameSlug, slot });
+        return { unequipped: true };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'UserItemEquipment');
     }
 }
 //# sourceMappingURL=user.item.service.js.map
