@@ -17,7 +17,7 @@ export async function listTradePairs(): Promise<{ data: TradePairView[] }> {
       where: { status: TradePairStatus.ACTIVE },
       include: {
         baseItem: { select: { id: true, name: true, imageUrl: true } },
-        quoteItem: { select: { id: true, name: true } },
+        quoteItem: { select: { id: true, name: true, imageUrl: true } },
       },
       orderBy: { volume24h: 'desc' },
     });
@@ -30,6 +30,7 @@ export async function listTradePairs(): Promise<{ data: TradePairView[] }> {
       quoteAsset: pair.quoteAsset,
       quoteItemId: pair.quoteItemId,
       quoteItemName: pair.quoteItem?.name ?? null,
+      quoteItemImageUrl: pair.quoteItem?.imageUrl ?? null,
       status: pair.status,
       minQuantity: pair.minQuantity,
       lastPrice: pair.lastPrice?.toString() ?? null,
@@ -73,6 +74,7 @@ export async function listPairsForItem(baseItemId: string): Promise<{ data: Trad
       quoteAsset: pair.quoteAsset,
       quoteItemId: pair.quoteItemId,
       quoteItemName: pair.quoteItem?.name ?? null,
+      quoteItemImageUrl: pair.quoteItem?.imageUrl ?? null,
       status: pair.status,
       minQuantity: pair.minQuantity,
       lastPrice: pair.lastPrice?.toString() ?? null,
@@ -127,7 +129,7 @@ export async function getTradePair(id: string): Promise<TradePairView> {
       where: { id },
       include: {
         baseItem: { select: { id: true, name: true, imageUrl: true } },
-        quoteItem: { select: { id: true, name: true } },
+        quoteItem: { select: { id: true, name: true, imageUrl: true } },
       },
     });
 
@@ -143,6 +145,7 @@ export async function getTradePair(id: string): Promise<TradePairView> {
       quoteAsset: pair.quoteAsset,
       quoteItemId: pair.quoteItemId,
       quoteItemName: pair.quoteItem?.name ?? null,
+      quoteItemImageUrl: pair.quoteItem?.imageUrl ?? null,
       status: pair.status,
       minQuantity: pair.minQuantity,
       lastPrice: pair.lastPrice?.toString() ?? null,
@@ -188,7 +191,7 @@ export async function createTradePair(cmd: {
       }
       quoteItem = await prisma.item.findUnique({
         where: { id: cmd.quoteItemId },
-        select: { id: true, name: true },
+        select: { id: true, name: true, imageUrl: true },
       });
       if (!quoteItem) {
         throw new HttpError(404, 'Quote item not found');
@@ -216,6 +219,7 @@ export async function createTradePair(cmd: {
       quoteAsset: pair.quoteAsset,
       quoteItemId: pair.quoteItemId,
       quoteItemName: quoteItem?.name ?? null,
+      quoteItemImageUrl: quoteItem?.imageUrl ?? null,
       status: pair.status,
       minQuantity: pair.minQuantity,
       lastPrice: null,

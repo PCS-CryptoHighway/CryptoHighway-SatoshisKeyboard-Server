@@ -41,10 +41,11 @@ export type TradePairView = {
   id: string;
   baseItemId: string;
   baseItemName: string;
-  baseItemImageUrl: string;
+  baseItemImageUrl: string | null;
   quoteAsset: TradeQuoteAsset;
   quoteItemId: string | null;
   quoteItemName: string | null;
+  quoteItemImageUrl: string | null;
   status: string;
   minQuantity: number;
   lastPrice: string | null;

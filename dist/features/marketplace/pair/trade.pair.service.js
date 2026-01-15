@@ -25,7 +25,7 @@ async function listTradePairs() {
             where: { status: client_1.TradePairStatus.ACTIVE },
             include: {
                 baseItem: { select: { id: true, name: true, imageUrl: true } },
-                quoteItem: { select: { id: true, name: true } },
+                quoteItem: { select: { id: true, name: true, imageUrl: true } },
             },
             orderBy: { volume24h: 'desc' },
         });
@@ -37,6 +37,7 @@ async function listTradePairs() {
             quoteAsset: pair.quoteAsset,
             quoteItemId: pair.quoteItemId,
             quoteItemName: pair.quoteItem?.name ?? null,
+            quoteItemImageUrl: pair.quoteItem?.imageUrl ?? null,
             status: pair.status,
             minQuantity: pair.minQuantity,
             lastPrice: pair.lastPrice?.toString() ?? null,
@@ -78,6 +79,7 @@ async function listPairsForItem(baseItemId) {
             quoteAsset: pair.quoteAsset,
             quoteItemId: pair.quoteItemId,
             quoteItemName: pair.quoteItem?.name ?? null,
+            quoteItemImageUrl: pair.quoteItem?.imageUrl ?? null,
             status: pair.status,
             minQuantity: pair.minQuantity,
             lastPrice: pair.lastPrice?.toString() ?? null,
@@ -127,7 +129,7 @@ async function getTradePair(id) {
             where: { id },
             include: {
                 baseItem: { select: { id: true, name: true, imageUrl: true } },
-                quoteItem: { select: { id: true, name: true } },
+                quoteItem: { select: { id: true, name: true, imageUrl: true } },
             },
         });
         if (!pair) {
@@ -141,6 +143,7 @@ async function getTradePair(id) {
             quoteAsset: pair.quoteAsset,
             quoteItemId: pair.quoteItemId,
             quoteItemName: pair.quoteItem?.name ?? null,
+            quoteItemImageUrl: pair.quoteItem?.imageUrl ?? null,
             status: pair.status,
             minQuantity: pair.minQuantity,
             lastPrice: pair.lastPrice?.toString() ?? null,
@@ -177,7 +180,7 @@ async function createTradePair(cmd) {
             }
             quoteItem = await db_1.default.item.findUnique({
                 where: { id: cmd.quoteItemId },
-                select: { id: true, name: true },
+                select: { id: true, name: true, imageUrl: true },
             });
             if (!quoteItem) {
                 throw new error_1.HttpError(404, 'Quote item not found');
@@ -202,6 +205,7 @@ async function createTradePair(cmd) {
             quoteAsset: pair.quoteAsset,
             quoteItemId: pair.quoteItemId,
             quoteItemName: quoteItem?.name ?? null,
+            quoteItemImageUrl: quoteItem?.imageUrl ?? null,
             status: pair.status,
             minQuantity: pair.minQuantity,
             lastPrice: null,
