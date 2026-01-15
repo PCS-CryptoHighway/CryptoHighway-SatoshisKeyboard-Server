@@ -1662,8 +1662,8 @@ model MarketTrade {
   executedAt DateTime @default(now())
 
   tradePair TradePair   @relation(fields: [tradePairId], references: [id])
-  buyOrder  MarketOrder @relation("BuyerTrades", fields: [buyOrderId], references: [id])
-  sellOrder MarketOrder @relation("SellerTrades", fields: [sellOrderId], references: [id])
+  buyOrder  MarketOrder @relation("BuyerTrades", fields: [buyOrderId], references: [id], onDelete: Cascade)
+  sellOrder MarketOrder @relation("SellerTrades", fields: [sellOrderId], references: [id], onDelete: Cascade)
 
   @@index([tradePairId, executedAt])
   @@index([buyerId, executedAt])
