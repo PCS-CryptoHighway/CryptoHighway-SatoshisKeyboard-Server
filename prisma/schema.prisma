@@ -297,7 +297,7 @@ model TopUp {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  storeProduct StoreProduct @relation(fields: [storeProductId], references: [id], onDelete: Restrict)
+  storeProduct StoreProduct @relation(fields: [storeProductId], references: [id], onDelete: Cascade)
   purchases    Purchase[]
 }
 
@@ -365,9 +365,9 @@ model StoreItem {
   imageUrl    String
   note        String?
 
-  userItem             UserItem              @relation(fields: [userItemId], references: [id], onDelete: Restrict)
+  userItem             UserItem              @relation(fields: [userItemId], references: [id], onDelete: Cascade)
   seller               User                  @relation(fields: [sellerId], references: [id], onDelete: Cascade)
-  item                 Item                  @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  item                 Item                  @relation(fields: [itemId], references: [id], onDelete: Cascade)
   bids                 StoreItemBid[]
   sale                 StoreSale?
   userItemReservations UserItemReservation[]
@@ -952,7 +952,7 @@ model UserSubscription {
 
   user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   storeProduct     StoreProduct?    @relation(fields: [storeProductId], references: [id], onDelete: SetNull)
-  subscriptionPlan SubscriptionPlan @relation(fields: [subscriptionPlanId], references: [id], onDelete: Restrict)
+  subscriptionPlan SubscriptionPlan @relation(fields: [subscriptionPlanId], references: [id], onDelete: Cascade)
 
   @@index([userId, status])
   @@index([expiresAt])
