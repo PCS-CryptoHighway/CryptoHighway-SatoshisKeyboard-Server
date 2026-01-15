@@ -1,4 +1,7 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.entityNotFound = entityNotFound;
 exports.entityAlreadyExists = entityAlreadyExists;
@@ -8,6 +11,7 @@ exports.internalError = internalError;
 exports.prismaProblems = prismaProblems;
 const library_js_1 = require("@prisma/client/runtime/library.js");
 const error_1 = require("../core/types/error");
+const logger_1 = __importDefault(require("../core/config/logger"));
 /** 404 not found hatası üretir. */
 function entityNotFound(entity = 'Entity', details) {
     return new error_1.HttpError(404, `${entity} not found`, details, error_1.ErrorCode.ENTITY_NOT_FOUND);
@@ -37,11 +41,23 @@ function internalError(details) {
  */
 function prismaProblems(error, entity = 'Entity') {
     if (error instanceof library_js_1.PrismaClientKnownRequestError) {
+        // Log full Prisma error for debugging
+        logger_1.default.error('prisma.error', {
+            entity,
+            code: error.code,
+            message: error.message,
+            meta: error.meta,
+            clientVersion: error.clientVersion,
+        });
         switch (error.code) {
             case 'P2002':
                 return entityAlreadyExists(entity, { target: error.meta?.target });
             case 'P2003':
-                return foreignKeyConstraintFailed(entity, { target: error.meta?.target });
+                return foreignKeyConstraintFailed(entity, {
+                    target: error.meta?.target,
+                    field_name: error.meta?.field_name,
+                    modelName: error.meta?.modelName,
+                });
             case 'P2025':
                 return entityNotFound(entity, { cause: error.meta?.cause });
             default:

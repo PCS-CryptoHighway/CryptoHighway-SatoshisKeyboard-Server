@@ -1,5 +1,6 @@
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library.js';
 import { ErrorCode, HttpError } from '../core/types/error';
+import logger from '../core/config/logger';
 
 /** 404 not found hatası üretir. */
 export function entityNotFound(entity = 'Entity', details?: Record<string, unknown>) {
@@ -40,11 +41,24 @@ export function internalError(details?: Record<string, unknown>) {
  */
 export function prismaProblems(error: any, entity = 'Entity') {
   if (error instanceof PrismaClientKnownRequestError) {
+    // Log full Prisma error for debugging
+    logger.error('prisma.error', {
+      entity,
+      code: error.code,
+      message: error.message,
+      meta: error.meta,
+      clientVersion: error.clientVersion,
+    });
+
     switch (error.code) {
       case 'P2002':
         return entityAlreadyExists(entity, { target: error.meta?.target });
       case 'P2003':
-        return foreignKeyConstraintFailed(entity, { target: error.meta?.target });
+        return foreignKeyConstraintFailed(entity, {
+          target: error.meta?.target,
+          field_name: error.meta?.field_name,
+          modelName: error.meta?.modelName,
+        });
       case 'P2025':
         return entityNotFound(entity, { cause: error.meta?.cause });
       default:
