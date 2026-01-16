@@ -47,6 +47,7 @@ const statistics_route_1 = __importDefault(require("./features/statistics/statis
 const app_route_1 = require("./features/app/app.route");
 const refund_1 = require("./features/refund");
 const marketplace_route_1 = __importDefault(require("./features/marketplace/marketplace.route"));
+const bot_route_1 = __importDefault(require("./features/bot/bot.route"));
 const app = (0, express_1.default)();
 app.set('trust proxy', 1);
 (0, eventBus_1.initEventConsumers)();
@@ -106,6 +107,7 @@ app.use('/rewards', reward_route_1.default);
 app.use('/lfa', lfa_route_1.default);
 app.use('/statistics', statistics_route_1.default);
 app.use('/app-info', app_route_1.appInfoProtectedRouter);
+app.use('/admin/bots', bot_route_1.default); // Admin bot management
 app.use(error_1.default);
 exports.default = app;
 //# sourceMappingURL=app.js.map

@@ -34,6 +34,7 @@ function randomBool(probability: number = 0.5): boolean {
 /**
  * MARKET_MAKER Strategy
  * Places limit orders on both sides of the spread
+ * Market makers CREATE liquidity - they don't need counter orders
  */
 function marketMakerStrategy(
   pair: TradePairWithSnapshot,
@@ -41,22 +42,18 @@ function marketMakerStrategy(
   hasItems: boolean,
   hasUsd: boolean,
 ): TradeDecision {
-  const snapshot = pair.snapshot;
-  const lastPrice = parseFloat(pair.lastPrice ?? '0');
+  // Use lastPrice or fallback to a reasonable default for new pairs (integer)
+  const lastPrice = parseFloat(pair.lastPrice ?? '0') || randomInt(10, 100);
 
-  if (lastPrice <= 0) {
-    return { action: 'SKIP', type: 'LIMIT', quantity: 0, tradePairId: pair.id };
-  }
-
-  // Decide buy or sell based on available resources
-  const canBuy = hasUsd && (snapshot?.availableForSale ?? 0) > 0;
-  const canSell = hasItems && (snapshot?.availableForBuy ?? 0) > 0;
+  // Market makers can place orders as long as they have resources
+  const canBuy = hasUsd;
+  const canSell = hasItems;
 
   if (!canBuy && !canSell) {
     return { action: 'SKIP', type: 'LIMIT', quantity: 0, tradePairId: pair.id };
   }
 
-  // Prefer the side with better opportunity
+  // Prefer the side with better opportunity, or random if both available
   const action = canBuy && (!canSell || randomBool(0.5)) ? 'BUY' : 'SELL';
   const deviation = config.priceDeviation;
 
@@ -72,7 +69,7 @@ function marketMakerStrategy(
     action,
     type: 'LIMIT',
     quantity,
-    price: price.toFixed(2),
+    price: String(Math.max(1, Math.round(price))),
     tradePairId: pair.id,
   };
 }
@@ -80,6 +77,7 @@ function marketMakerStrategy(
 /**
  * RANDOM_TRADER Strategy
  * Randomly places market or limit orders to generate volume
+ * MARKET orders require counter-orders, LIMIT orders create liquidity
  */
 function randomTraderStrategy(
   pair: TradePairWithSnapshot,
@@ -88,38 +86,41 @@ function randomTraderStrategy(
   hasUsd: boolean,
 ): TradeDecision {
   const snapshot = pair.snapshot;
-  const lastPrice = parseFloat(pair.lastPrice ?? '0');
+  // Use lastPrice or fallback for new pairs (integer)
+  const lastPrice = parseFloat(pair.lastPrice ?? '0') || randomInt(10, 100);
 
-  // Decide action based on what's possible
-  const canBuy = hasUsd && (snapshot?.availableForSale ?? 0) > 0;
-  const canSell = hasItems && (snapshot?.availableForBuy ?? 0) > 0;
+  // For MARKET orders, need counter-orders; for LIMIT, just need resources
+  const hasCounterBuyOrders = (snapshot?.availableForBuy ?? 0) > 0;
+  const hasCounterSellOrders = (snapshot?.availableForSale ?? 0) > 0;
 
-  if (!canBuy && !canSell) {
+  // Determine what actions are possible
+  const canMarketBuy = hasUsd && hasCounterSellOrders;
+  const canMarketSell = hasItems && hasCounterBuyOrders;
+  const canLimitBuy = hasUsd;
+  const canLimitSell = hasItems;
+
+  if (!canLimitBuy && !canLimitSell) {
     return { action: 'SKIP', type: 'MARKET', quantity: 0, tradePairId: pair.id };
   }
 
-  // Random choice
-  const action = canBuy && (!canSell || randomBool(0.5)) ? 'BUY' : 'SELL';
-  const isMarket = randomBool(config.marketOrderProbability);
+  // Decide if we want to try a market order
+  const wantsMarket = randomBool(config.marketOrderProbability);
 
-  // For market orders, use available quantity
-  const maxQty =
-    action === 'BUY'
-      ? Math.min(config.maxQuantity, snapshot?.availableForSale ?? config.maxQuantity)
-      : Math.min(config.maxQuantity, snapshot?.availableForBuy ?? config.maxQuantity);
+  if (wantsMarket && (canMarketBuy || canMarketSell)) {
+    // Market order path - requires counter-orders
+    const action = canMarketBuy && (!canMarketSell || randomBool(0.5)) ? 'BUY' : 'SELL';
+    const maxQty =
+      action === 'BUY'
+        ? Math.min(config.maxQuantity, snapshot?.availableForSale ?? config.maxQuantity)
+        : Math.min(config.maxQuantity, snapshot?.availableForBuy ?? config.maxQuantity);
+    const quantity = randomInt(config.minQuantity, Math.max(config.minQuantity, maxQty));
 
-  const quantity = randomInt(config.minQuantity, Math.max(config.minQuantity, maxQty));
-
-  if (isMarket) {
-    return {
-      action,
-      type: 'MARKET',
-      quantity,
-      tradePairId: pair.id,
-    };
+    return { action, type: 'MARKET', quantity, tradePairId: pair.id };
   }
 
-  // Limit order with slight price variation
+  // Limit order path - creates liquidity, no counter-orders needed
+  const action = canLimitBuy && (!canLimitSell || randomBool(0.5)) ? 'BUY' : 'SELL';
+  const quantity = randomInt(config.minQuantity, config.maxQuantity);
   const deviation = config.priceDeviation;
   const price =
     action === 'BUY'
@@ -130,7 +131,7 @@ function randomTraderStrategy(
     action,
     type: 'LIMIT',
     quantity,
-    price: price.toFixed(2),
+    price: String(Math.max(1, Math.round(price))),
     tradePairId: pair.id,
   };
 }
@@ -138,6 +139,7 @@ function randomTraderStrategy(
 /**
  * TREND_FOLLOWER Strategy
  * Buys when price is rising, sells when falling
+ * MARKET orders require counter-orders, LIMIT orders create liquidity
  */
 function trendFollowerStrategy(
   pair: TradePairWithSnapshot,
@@ -145,42 +147,46 @@ function trendFollowerStrategy(
   hasItems: boolean,
   hasUsd: boolean,
 ): TradeDecision {
-  const lastPrice = parseFloat(pair.lastPrice ?? '0');
+  // Use lastPrice or fallback for new pairs (integer)
+  const lastPrice = parseFloat(pair.lastPrice ?? '0') || randomInt(10, 100);
   const change24h = parseFloat(pair.priceChange24h ?? '0');
   const snapshot = pair.snapshot;
 
-  const canBuy = hasUsd && (snapshot?.availableForSale ?? 0) > 0;
-  const canSell = hasItems && (snapshot?.availableForBuy ?? 0) > 0;
+  // For MARKET orders, need counter-orders; for LIMIT, just need resources
+  const hasCounterBuyOrders = (snapshot?.availableForBuy ?? 0) > 0;
+  const hasCounterSellOrders = (snapshot?.availableForSale ?? 0) > 0;
 
-  if (!canBuy && !canSell) {
+  const canLimitBuy = hasUsd;
+  const canLimitSell = hasItems;
+
+  if (!canLimitBuy && !canLimitSell) {
     return { action: 'SKIP', type: 'MARKET', quantity: 0, tradePairId: pair.id };
   }
 
-  // Follow the trend
-  let action: 'BUY' | 'SELL' | 'SKIP';
-  if (change24h > 0 && canBuy) {
+  // Follow the trend for direction decision
+  let action: 'BUY' | 'SELL';
+  if (change24h > 0 && canLimitBuy) {
     action = 'BUY'; // Price rising, buy
-  } else if (change24h < 0 && canSell) {
+  } else if (change24h < 0 && canLimitSell) {
     action = 'SELL'; // Price falling, sell
-  } else if (canBuy) {
+  } else if (canLimitBuy) {
     action = 'BUY';
-  } else if (canSell) {
-    action = 'SELL';
   } else {
-    action = 'SKIP';
+    action = 'SELL';
   }
 
-  if (action === 'SKIP') {
-    return { action: 'SKIP', type: 'MARKET', quantity: 0, tradePairId: pair.id };
-  }
-
-  const isMarket = randomBool(config.marketOrderProbability);
   const quantity = randomInt(config.minQuantity, config.maxQuantity);
 
-  if (isMarket) {
+  // Try market order if counter-orders exist
+  const wantsMarket = randomBool(config.marketOrderProbability);
+  const canMarket =
+    (action === 'BUY' && hasCounterSellOrders) || (action === 'SELL' && hasCounterBuyOrders);
+
+  if (wantsMarket && canMarket) {
     return { action, type: 'MARKET', quantity, tradePairId: pair.id };
   }
 
+  // Limit order - creates liquidity
   const deviation = config.priceDeviation;
   const price =
     action === 'BUY'
@@ -191,7 +197,7 @@ function trendFollowerStrategy(
     action,
     type: 'LIMIT',
     quantity,
-    price: price.toFixed(2),
+    price: String(Math.max(1, Math.round(price))),
     tradePairId: pair.id,
   };
 }

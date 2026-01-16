@@ -1,4 +1,37 @@
 "use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
@@ -54,7 +87,34 @@ const initializeJobs = () => {
     }, {
         timezone: 'UTC',
     });
-    logger_1.default.info('Scheduler service initialized. [2] jobs running.');
+    // Trading bot execution - Her 5 dakikada bir botları çalıştır
+    node_cron_1.default.schedule('*/5 * * * *', async () => {
+        logger_1.default.info('cron:bot.trading.triggered', {
+            time: new Date().toISOString(),
+        });
+        // Import dynamically to avoid circular deps
+        const { enqueueBotExecution } = await Promise.resolve().then(() => __importStar(require('../features/bot/bot.queue')));
+        await enqueueBotExecution({ type: 'RUN_ALL_BOTS' });
+        logger_1.default.info('cron:bot.trading.queued', {
+            time: new Date().toISOString(),
+        });
+    }, {
+        timezone: 'UTC',
+    });
+    // Marketplace 24h stats güncelleme - Her saat başı
+    node_cron_1.default.schedule('0 * * * *', async () => {
+        logger_1.default.info('cron:marketplace.24hStats.triggered', {
+            time: new Date().toISOString(),
+        });
+        const { update24hStats } = await Promise.resolve().then(() => __importStar(require('../features/marketplace/pair/trade.pair.service')));
+        await update24hStats();
+        logger_1.default.info('cron:marketplace.24hStats.completed', {
+            time: new Date().toISOString(),
+        });
+    }, {
+        timezone: 'UTC',
+    });
+    logger_1.default.info('Scheduler service initialized. [5] jobs running.');
 };
 exports.initializeJobs = initializeJobs;
 //# sourceMappingURL=scheduler.js.map

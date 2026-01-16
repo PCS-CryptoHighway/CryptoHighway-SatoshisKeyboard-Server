@@ -74,9 +74,9 @@ export async function toggleBotHandler(req: Request, res: Response, next: NextFu
  */
 export async function runAllBotsHandler(req: Request, res: Response, next: NextFunction) {
   try {
-    const { async = true } = req.body;
+    const { async: isAsync = true } = req.body ?? {};
 
-    if (async) {
+    if (isAsync) {
       // Queue for background execution
       await enqueueBotExecution({ type: 'RUN_ALL_BOTS' });
       res.json({ success: true, message: 'Bot execution queued' });

@@ -209,7 +209,7 @@ export async function getActiveBots(): Promise<TradingBotWithConfig[]> {
 
   return bots.map(bot => ({
     ...bot,
-    config: (bot.config as BotConfig) ?? DEFAULT_BOT_CONFIG,
+    config: (bot.config as unknown as BotConfig) ?? DEFAULT_BOT_CONFIG,
   }));
 }
 

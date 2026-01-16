@@ -84,5 +84,23 @@ export const initializeJobs = () => {
     },
   );
 
-  logger.info('Scheduler service initialized. [4] jobs running.');
+  // Marketplace 24h stats güncelleme - Her saat başı
+  cron.schedule(
+    '0 * * * *',
+    async () => {
+      logger.info('cron:marketplace.24hStats.triggered', {
+        time: new Date().toISOString(),
+      });
+      const { update24hStats } = await import('../features/marketplace/pair/trade.pair.service');
+      await update24hStats();
+      logger.info('cron:marketplace.24hStats.completed', {
+        time: new Date().toISOString(),
+      });
+    },
+    {
+      timezone: 'UTC',
+    },
+  );
+
+  logger.info('Scheduler service initialized. [5] jobs running.');
 };

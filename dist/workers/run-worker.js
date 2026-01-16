@@ -17,6 +17,7 @@ const push_service_1 = require("../features/notification/push/push.service");
 const notification_event_worker_1 = require("./notification-event.worker");
 const leaderboard_worker_1 = require("./leaderboard.worker");
 const reward_worker_1 = require("./reward.worker");
+const bot_worker_1 = require("./bot.worker");
 (async () => {
     logger_1.default.info('[WorkerRunner] bootstrap');
     await (0, redis_1.initRedis)();
@@ -41,6 +42,7 @@ const reward_worker_1 = require("./reward.worker");
     const notificationEventWorker = new notification_event_worker_1.NotificationEventWorker();
     const leaderboardWorker = new leaderboard_worker_1.LeaderboardWorker();
     const rewardWorker = new reward_worker_1.RewardWorker();
+    const tradingBotWorker = new bot_worker_1.TradingBotWorker();
     await positionWorker.start();
     await orderWorker.start();
     await campaignWorker.start();
@@ -48,6 +50,7 @@ const reward_worker_1 = require("./reward.worker");
     await notificationEventWorker.start();
     await leaderboardWorker.start();
     await rewardWorker.start();
+    await tradingBotWorker.start();
     (0, scheduler_1.initializeJobs)();
 })();
 //# sourceMappingURL=run-worker.js.map
