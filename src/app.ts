@@ -42,6 +42,7 @@ import statisticsRouter from './features/statistics/statistics.route';
 import { appInfoPublicRouter, appInfoProtectedRouter } from './features/app/app.route';
 import { refundRouter } from './features/refund';
 import marketplaceRouter from './features/marketplace/marketplace.route';
+import botRouter from './features/bot/bot.route';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -108,6 +109,7 @@ app.use('/rewards', rewardRouter);
 app.use('/lfa', lfaRouter);
 app.use('/statistics', statisticsRouter);
 app.use('/app-info', appInfoProtectedRouter);
+app.use('/admin/bots', botRouter); // Admin bot management
 app.use(errorMiddleware);
 
 export default app;

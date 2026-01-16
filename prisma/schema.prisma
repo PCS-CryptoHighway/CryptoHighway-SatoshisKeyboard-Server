@@ -37,6 +37,7 @@ model User {
   isVerified  Boolean   @default(false)
   isSuspended Boolean   @default(false)
   suspendedAt DateTime?
+  isBot       Boolean   @default(false)
 
   items                   UserItem[]
   storeItems              StoreItem[]
@@ -79,6 +80,7 @@ model User {
   marketOrders            MarketOrder[]               @relation("MarketOrders")
   marketItemReservations  MarketItemReservation[]
   userItemEquipments      UserItemEquipment[]
+  tradingBot              TradingBot?
 }
 
 model Wallet {
@@ -1727,4 +1729,27 @@ enum MarketItemReservationStatus {
   ACTIVE
   CONSUMED // Tamamen eşleşti
   CANCELLED // İptal edildi
+}
+
+// Trading Bot System
+model TradingBot {
+  id          String      @id @default(uuid())
+  userId      String      @unique
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  strategy    BotStrategy @default(RANDOM_TRADER)
+  isActive    Boolean     @default(true)
+  lastTradeAt DateTime?
+  tradeCount  Int         @default(0)
+  config      Json?       // Min/max amounts, frequency, risk tolerance
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([isActive])
+  @@index([strategy])
+}
+
+enum BotStrategy {
+  MARKET_MAKER    // Spread'in her iki tarafına limit order
+  RANDOM_TRADER   // Rastgele alım satım
+  TREND_FOLLOWER  // Fiyat trend'ine göre işlem
 }

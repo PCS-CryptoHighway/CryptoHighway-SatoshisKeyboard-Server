@@ -65,5 +65,24 @@ export const initializeJobs = () => {
     },
   );
 
-  logger.info('Scheduler service initialized. [2] jobs running.');
+  // Trading bot execution - Her 5 dakikada bir botları çalıştır
+  cron.schedule(
+    '*/5 * * * *',
+    async () => {
+      logger.info('cron:bot.trading.triggered', {
+        time: new Date().toISOString(),
+      });
+      // Import dynamically to avoid circular deps
+      const { enqueueBotExecution } = await import('../features/bot/bot.queue');
+      await enqueueBotExecution({ type: 'RUN_ALL_BOTS' });
+      logger.info('cron:bot.trading.queued', {
+        time: new Date().toISOString(),
+      });
+    },
+    {
+      timezone: 'UTC',
+    },
+  );
+
+  logger.info('Scheduler service initialized. [4] jobs running.');
 };
