@@ -3,6 +3,7 @@ import { AuthRequest } from '../../core/types/request';
 import { claimLfa, submitLfaScore, getUserLfaStats } from './lfa.service';
 import { HttpError } from '../../core/types/error';
 import { LeaderboardPeriodType } from '@prisma/client';
+
 export const claimLfaHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const userId = req.user?.uid;
@@ -24,10 +25,11 @@ export const submitLfaScoreHandler = async (
 ) => {
   try {
     const userId = req.user?.uid;
-    const { combo } = req.body;
+    const { score, mr } = req.body;
     const command = {
       userId,
-      combo,
+      score,
+      mr,
     };
     await submitLfaScore(command);
     res.status(204).send();

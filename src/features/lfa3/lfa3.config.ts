@@ -1,5 +1,5 @@
 /**
- * LFA Game Configuration
+ * LFA3 Game Configuration (Combo-based system backup)
  * Combo to USD conversion rate ve diğer oyun ayarları
  */
 

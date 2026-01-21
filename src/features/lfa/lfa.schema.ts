@@ -1,10 +1,9 @@
 import z from 'zod';
-import { MIN_CLAIM_COMBO } from './lfa.config';
 
 export const lfaClaimSchema = z.object({
   body: z
     .object({
-      combo: z.number().int().min(MIN_CLAIM_COMBO, `Combo must be at least ${MIN_CLAIM_COMBO}`),
+      combo: z.number().int().min(1, 'Combo must be greater than 0'),
     })
     .strict(),
 });
@@ -12,15 +11,15 @@ export const lfaClaimSchema = z.object({
 export const lfaClaimCommandSchema = z
   .object({
     userId: z.string().min(1, 'User ID is required'),
-    combo: z.number().int().min(MIN_CLAIM_COMBO, `Combo must be at least ${MIN_CLAIM_COMBO}`),
+    combo: z.number().int().min(1, 'Combo must be greater than 0'),
   })
   .strict();
 
-// Overload submit - combo sayısını gönderir (leaderboard için)
 export const lfaSubmitScoreSchema = z.object({
   body: z
     .object({
-      combo: z.number().int().min(1, 'Combo must be at least 1'),
+      score: z.number().int().min(0, 'Score must be a non-negative integer'),
+      mr: z.number().min(0, 'MR must be a non-negative integer'),
     })
     .strict(),
 });
@@ -28,9 +27,9 @@ export const lfaSubmitScoreSchema = z.object({
 export const lfaSubmitScoreCommandSchema = z
   .object({
     userId: z.string().min(1, 'User ID is required'),
-    combo: z.number().int().min(1, 'Combo must be at least 1'),
+    score: z.number().int().min(0, 'Score must be a non-negative integer'),
+    mr: z.number().min(0, 'MR must be a non-negative integer'),
   })
   .strict();
 
 export type LfaSubmitScoreCommand = z.infer<typeof lfaSubmitScoreCommandSchema>;
-
