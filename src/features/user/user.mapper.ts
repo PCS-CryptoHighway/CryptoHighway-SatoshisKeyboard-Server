@@ -29,12 +29,13 @@ export function toCreateCommand(req: AuthRequest): CreateUserCommand {
 
 /** İstekten UpdateUserCommand üretir. */
 export function toUpdateCommand(req: AuthRequest): UpdateUserCommand {
-  const { avatarUrl, name } = req.body;
+  const { avatarUrl, name, roles } = req.body;
   const { id } = req.params;
   const command: UpdateUserCommand = {
     id,
     avatarUrl,
     name,
+    roles,
   };
 
   return command;

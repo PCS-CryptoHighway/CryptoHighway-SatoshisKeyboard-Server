@@ -75,9 +75,19 @@ export async function getUser(id: string) {
     const user = await prisma.user.update({
       where: { id },
       data: { lastLoginAt },
+      include: { userRoles: { include: { role: true } } },
     });
     logger.info('user.get.success', { id: user.id, lastLoginAt });
-    return { data: user };
+
+    const formattedUser = {
+      ...user,
+      roles: user.userRoles.map(ur => ur.role.name),
+    };
+
+    // Remove the raw relation from the response
+    const { userRoles, ...userWithoutRelations } = formattedUser;
+
+    return { data: { ...userWithoutRelations, roles: formattedUser.roles } };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'User');
@@ -91,14 +101,28 @@ export async function updateUser(data: UpdateUserCommand) {
     if (!isAdmin && id !== getSecureContext()?.userId) {
       throw new HttpError(403, 'Forbidden', { reason: 'NOT_ALLOWED' });
     }
-    logger.debug('user.update.start', { id });
+    const { roles, ...updateFields } = data;
+    logger.debug('user.update.start', { id: data.id });
     validate(updateUserCommandSchema, data);
-    const user = await prisma.user.update({
-      where: { id },
-      data: updateFields,
+    const result = await prisma.user.update({
+      where: { id: data.id },
+      data: {
+        ...updateFields, // Use updateFields here
+        ...(roles
+          ? {
+              userRoles: {
+                deleteMany: {},
+                create: roles.map(roleName => ({
+                  role: { connect: { name: roleName } },
+                })),
+              },
+            }
+          : {}),
+      },
+      include: { userRoles: { include: { role: true } } },
     });
-    logger.info('user.update.success', { id, email: user.email });
-    return { data: user };
+    logger.info('user.update.success', { id, email: result.email });
+    return { data: result };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'User');

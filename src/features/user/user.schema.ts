@@ -49,6 +49,7 @@ export const updateUserSchema = z.object({
     .object({
       avatarUrl: z.string().url().optional(),
       name: z.string().optional(),
+      roles: z.array(z.string()).optional(),
     })
     .strict(),
 });
@@ -57,6 +58,7 @@ export const updateUserCommandSchema = z.object({
   id: z.string().min(1),
   avatarUrl: z.string().url().optional(),
   name: z.string().optional(),
+  roles: z.array(z.string()).optional(),
 });
 
 /** E-posta doğrulama/Onay şemaları. */

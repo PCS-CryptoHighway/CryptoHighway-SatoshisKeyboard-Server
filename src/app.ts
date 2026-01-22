@@ -39,6 +39,7 @@ import uiLogPrivateRouter from './features/ui-log/ui-log.private.route';
 import avatarRouter from './features/avatar/avatar.route';
 import lfaRouter from './features/lfa/lfa.route';
 import statisticsRouter from './features/statistics/statistics.route';
+import statsPublicRouter from './features/statistics/statistics.public.route';
 import { appInfoPublicRouter, appInfoProtectedRouter } from './features/app/app.route';
 import { refundRouter } from './features/refund';
 import marketplaceRouter from './features/marketplace/marketplace.route';
@@ -78,6 +79,9 @@ app.use('/app-info', appInfoPublicRouter);
 
 // Refund webhook - public (Google Pub/Sub)
 app.use('/refund', refundRouter);
+
+// Public stats endpoint - no auth required (early bird counter)
+app.use('/stats', statsPublicRouter);
 
 app.use(authenticator);
 app.use('/logs', uiLogPrivateRouter);
