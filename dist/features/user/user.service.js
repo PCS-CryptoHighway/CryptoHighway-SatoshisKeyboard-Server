@@ -84,9 +84,16 @@ async function getUser(id) {
         const user = await db_1.default.user.update({
             where: { id },
             data: { lastLoginAt },
+            include: { userRoles: { include: { role: true } } },
         });
         logger_1.default.info('user.get.success', { id: user.id, lastLoginAt });
-        return { data: user };
+        const formattedUser = {
+            ...user,
+            roles: user.userRoles.map(ur => ur.role.name),
+        };
+        // Remove the raw relation from the response
+        const { userRoles, ...userWithoutRelations } = formattedUser;
+        return { data: { ...userWithoutRelations, roles: formattedUser.roles } };
     }
     catch (error) {
         if (error instanceof error_1.HttpError)
@@ -101,14 +108,28 @@ async function updateUser(data) {
         if (!isAdmin && id !== (0, context_1.getSecureContext)()?.userId) {
             throw new error_1.HttpError(403, 'Forbidden', { reason: 'NOT_ALLOWED' });
         }
-        logger_1.default.debug('user.update.start', { id });
+        const { roles, ...updateFields } = data;
+        logger_1.default.debug('user.update.start', { id: data.id });
         (0, validate_1.validate)(user_schema_1.updateUserCommandSchema, data);
-        const user = await db_1.default.user.update({
-            where: { id },
-            data: updateFields,
+        const result = await db_1.default.user.update({
+            where: { id: data.id },
+            data: {
+                ...updateFields, // Use updateFields here
+                ...(roles
+                    ? {
+                        userRoles: {
+                            deleteMany: {},
+                            create: roles.map(roleName => ({
+                                role: { connect: { name: roleName } },
+                            })),
+                        },
+                    }
+                    : {}),
+            },
+            include: { userRoles: { include: { role: true } } },
         });
-        logger_1.default.info('user.update.success', { id, email: user.email });
-        return { data: user };
+        logger_1.default.info('user.update.success', { id, email: result.email });
+        return { data: result };
     }
     catch (error) {
         if (error instanceof error_1.HttpError)

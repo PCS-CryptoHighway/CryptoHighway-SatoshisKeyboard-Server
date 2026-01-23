@@ -43,6 +43,7 @@ exports.updateUserSchema = zod_1.z.object({
         .object({
         avatarUrl: zod_1.z.string().url().optional(),
         name: zod_1.z.string().optional(),
+        roles: zod_1.z.array(zod_1.z.string()).optional(),
     })
         .strict(),
 });
@@ -50,6 +51,7 @@ exports.updateUserCommandSchema = zod_1.z.object({
     id: zod_1.z.string().min(1),
     avatarUrl: zod_1.z.string().url().optional(),
     name: zod_1.z.string().optional(),
+    roles: zod_1.z.array(zod_1.z.string()).optional(),
 });
 /** E-posta doğrulama/Onay şemaları. */
 exports.verificationRequestSchema = zod_1.z.object({

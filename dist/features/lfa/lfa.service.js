@@ -10,29 +10,20 @@ const problems_1 = require("../../utils/problems");
 const validate_1 = require("../../utils/validate");
 const wallet_service_1 = require("../wallet/wallet.service");
 const lfa_schema_1 = require("./lfa.schema");
-const lfa_config_1 = require("./lfa.config");
 const leaderboard_queue_1 = require("../leaderboard/leaderboard.queue");
 const time_1 = require("../../utils/time");
 const logger_1 = __importDefault(require("../../core/config/logger"));
-/**
- * Overload claim - combo sayısını USD'ye çevirip cüzdana ekler.
- */
 const claimLfa = async (cmd) => {
     try {
         const parsed = (0, validate_1.validate)(lfa_schema_1.lfaClaimCommandSchema, cmd);
         const { userId, combo } = parsed;
-        // Combo'yu USD'ye çevir
-        const usdAmount = (0, lfa_config_1.comboToUsdNumber)(combo);
-        logger_1.default.info('lfa.claim.start', { userId, combo, usdAmount });
         await db_1.default.$transaction(async (tx) => {
             await (0, wallet_service_1.depositFunds)(tx, {
                 userId: userId,
-                amount: usdAmount,
+                amount: combo,
                 currency: 'USD',
             });
         });
-        logger_1.default.info('lfa.claim.success', { userId, combo, usdAmount });
-        return { combo, usdAmount };
     }
     catch (error) {
         if (error instanceof error_1.HttpError)
@@ -41,32 +32,26 @@ const claimLfa = async (cmd) => {
     }
 };
 exports.claimLfa = claimLfa;
-/**
- * Overload submit - combo sayısını leaderboard'a kaydeder.
- * Artık mr yerine sadece combo kullanılıyor.
- */
 const submitLfaScore = async (cmd) => {
     try {
         const parsed = (0, validate_1.validate)(lfa_schema_1.lfaSubmitScoreCommandSchema, cmd);
-        const { userId, combo } = parsed;
+        const { userId, score, mr } = parsed;
         const scoredAt = new Date();
-        logger_1.default.info('lfa.submit.start', { userId, combo });
         await db_1.default.lFAScoreEntry.create({
             data: {
                 userId,
-                score: combo, // combo değerini score olarak kaydet
-                mr: combo, // legacy uyumluluk - combo değerini mr olarak da kaydet
+                score,
+                mr,
                 scoredAt,
             },
         });
         await leaderboard_queue_1.leaderboardQueue.add('entry', {
             kind: 'LFA',
             userId,
-            score: combo,
-            mr: combo,
+            score,
+            mr,
             scoredAt: scoredAt.toISOString(),
         });
-        logger_1.default.info('lfa.submit.success', { userId, combo });
     }
     catch (error) {
         if (error instanceof error_1.HttpError)
@@ -95,12 +80,14 @@ const getUserLfaStats = async (userId, periodType = 'DAILY') => {
     });
     let bestRank = null;
     if (bestEntry) {
-        // Sıralama: en yüksek combo (bestScore olarak saklanıyor)
         const betterCount = await db_1.default.lfaLeaderboard.count({
             where: {
                 periodType,
                 periodStart,
-                bestScore: { gt: bestEntry.bestScore },
+                OR: [
+                    { bestScore: { gt: bestEntry.bestScore } },
+                    { bestScore: bestEntry.bestScore, mr: { gt: bestEntry.mr } },
+                ],
             },
         });
         bestRank = betterCount + 1;
@@ -118,7 +105,10 @@ const getUserLfaStats = async (userId, periodType = 'DAILY') => {
             where: {
                 periodType,
                 periodStart,
-                bestScore: { gt: lastEntry.score },
+                OR: [
+                    { bestScore: { gt: lastEntry.score } },
+                    { bestScore: lastEntry.score, mr: { gt: lastEntry.mr } },
+                ],
             },
         });
         lastRank = betterCountForLast + 1;
@@ -127,16 +117,18 @@ const getUserLfaStats = async (userId, periodType = 'DAILY') => {
         periodType,
         best: bestEntry
             ? {
-                combo: bestEntry.bestScore.toString(), // artık combo olarak döndür
+                score: bestEntry.bestScore.toString(),
+                mr: bestEntry.mr.toString(),
                 rank: bestRank?.toString() ?? null,
             }
             : null,
         last: lastEntry
             ? {
-                combo: lastEntry.score.toString(), // artık combo olarak döndür
+                score: lastEntry.score.toString(),
+                mr: lastEntry.mr.toString(),
                 rank: lastRank?.toString() ?? null,
                 isBest: bestEntry
-                    ? lastEntry.score === bestEntry.bestScore
+                    ? lastEntry.score === bestEntry.bestScore && lastEntry.mr === bestEntry.mr
                     : true,
             }
             : null,

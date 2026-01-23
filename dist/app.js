@@ -44,6 +44,7 @@ const ui_log_private_route_1 = __importDefault(require("./features/ui-log/ui-log
 const avatar_route_1 = __importDefault(require("./features/avatar/avatar.route"));
 const lfa_route_1 = __importDefault(require("./features/lfa/lfa.route"));
 const statistics_route_1 = __importDefault(require("./features/statistics/statistics.route"));
+const statistics_public_route_1 = __importDefault(require("./features/statistics/statistics.public.route"));
 const app_route_1 = require("./features/app/app.route");
 const refund_1 = require("./features/refund");
 const marketplace_route_1 = __importDefault(require("./features/marketplace/marketplace.route"));
@@ -77,6 +78,8 @@ app.use('/logs', ui_log_route_1.default);
 app.use('/app-info', app_route_1.appInfoPublicRouter);
 // Refund webhook - public (Google Pub/Sub)
 app.use('/refund', refund_1.refundRouter);
+// Public stats endpoint - no auth required (early bird counter)
+app.use('/stats', statistics_public_route_1.default);
 app.use(auth_1.authenticator);
 app.use('/logs', ui_log_private_route_1.default);
 app.use('/users', user_route_1.default);

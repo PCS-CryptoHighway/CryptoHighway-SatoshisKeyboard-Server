@@ -30,12 +30,13 @@ function toCreateCommand(req) {
 }
 /** İstekten UpdateUserCommand üretir. */
 function toUpdateCommand(req) {
-    const { avatarUrl, name } = req.body;
+    const { avatarUrl, name, roles } = req.body;
     const { id } = req.params;
     const command = {
         id,
         avatarUrl,
         name,
+        roles,
     };
     return command;
 }
