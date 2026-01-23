@@ -20,11 +20,17 @@ class AppleStoreAdapter {
         this.issuerId = process.env.APPLE_ISSUER_ID;
         this.keyId = process.env.APPLE_KEY_ID;
         this.keyPath = path_1.default.resolve(__dirname, `../../../secrets/AuthKey_${this.keyId}.p8`);
+        const isSandbox = process.env.APPLE_IAP === 'sandbox';
+        // StoreKit V2 Base URL (Doğrusu 'inApps/v1' dir)
+        const verifyBaseUrl = isSandbox
+            ? 'https://api.storekit-sandbox.itunes.apple.com/inApps/v1'
+            : 'https://api.storekit.itunes.apple.com/inApps/v1';
+        logger_1.default.info(`Apple Store Adapter initialized in ${isSandbox ? 'SANDBOX' : 'PRODUCTION'} mode`);
         this.apiAxiosInstance = axios_1.default.create({
             baseURL: 'https://api.appstoreconnect.apple.com/v1',
         });
         this.verifyAxiosInstance = axios_1.default.create({
-            baseURL: 'https://api.storekit.itunes.apple.com/appstore/v1',
+            baseURL: verifyBaseUrl,
         });
     }
     async getProducts() {
@@ -62,7 +68,7 @@ class AppleStoreAdapter {
     }
     async validatePurchase(transactionId) {
         logger_1.default.debug('Validating Apple transaction', { transactionId });
-        const token = this.generateJWT('appstore');
+        const token = this.generateJWT('appstoreconnect-v1');
         try {
             const response = await this.verifyAxiosInstance.get(`/transactions/${transactionId}`, {
                 headers: { Authorization: `Bearer ${token}` },
@@ -118,7 +124,7 @@ class AppleStoreAdapter {
             iat: Math.floor(Date.now() / 1000),
             exp: Math.floor(Date.now() / 1000) + 5 * 60,
             aud: audience,
-            bid: audience === 'appstore' ? this.bundleId : undefined,
+            bid: this.bundleId,
         }, privateKey, {
             algorithm: 'ES256',
             header: {

@@ -37,12 +37,21 @@ export class AppleStoreAdapter implements IStoreAdapter {
     this.keyId = process.env.APPLE_KEY_ID!;
     this.keyPath = path.resolve(__dirname, `../../../secrets/AuthKey_${this.keyId}.p8`);
 
+    const isSandbox = process.env.APPLE_IAP === 'sandbox';
+    
+    // StoreKit V2 Base URL (Doğrusu 'inApps/v1' dir)
+    const verifyBaseUrl = isSandbox
+      ? 'https://api.storekit-sandbox.itunes.apple.com/inApps/v1'
+      : 'https://api.storekit.itunes.apple.com/inApps/v1';
+
+    logger.info(`Apple Store Adapter initialized in ${isSandbox ? 'SANDBOX' : 'PRODUCTION'} mode`);
+
     this.apiAxiosInstance = axios.create({
       baseURL: 'https://api.appstoreconnect.apple.com/v1',
     });
 
     this.verifyAxiosInstance = axios.create({
-      baseURL: 'https://api.storekit.itunes.apple.com/appstore/v1',
+      baseURL: verifyBaseUrl,
     });
   }
 
@@ -86,7 +95,7 @@ export class AppleStoreAdapter implements IStoreAdapter {
   async validatePurchase(transactionId: string): Promise<IValidationResult> {
     logger.debug('Validating Apple transaction', { transactionId });
 
-    const token = this.generateJWT('appstore');
+    const token = this.generateJWT('appstoreconnect-v1');
 
     try {
       const response = await this.verifyAxiosInstance.get(`/transactions/${transactionId}`, {
@@ -146,7 +155,7 @@ export class AppleStoreAdapter implements IStoreAdapter {
     return null;
   }
 
-  private generateJWT(audience: 'appstoreconnect-v1' | 'appstore'): string {
+  private generateJWT(audience: 'appstoreconnect-v1'): string {
     const privateKey = fs.readFileSync(this.keyPath, 'utf8');
     const token = jwt.sign(
       {
@@ -154,7 +163,7 @@ export class AppleStoreAdapter implements IStoreAdapter {
         iat: Math.floor(Date.now() / 1000),
         exp: Math.floor(Date.now() / 1000) + 5 * 60,
         aud: audience,
-        bid: audience === 'appstore' ? this.bundleId : undefined,
+        bid: this.bundleId,
       },
       privateKey,
       {
@@ -164,7 +173,7 @@ export class AppleStoreAdapter implements IStoreAdapter {
           kid: this.keyId,
           typ: 'JWT',
         },
-      },
+      }
     );
     return token;
   }
