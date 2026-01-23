@@ -35,7 +35,7 @@ export class AppleStoreAdapter implements IStoreAdapter {
   constructor() {
     this.issuerId = process.env.APPLE_ISSUER_ID!;
     this.keyId = process.env.APPLE_KEY_ID!;
-    this.keyPath = path.resolve(__dirname, '../../../secrets/AuthKey_APPLE_KEY_ID.p8');
+    this.keyPath = path.resolve(__dirname, `../../../secrets/AuthKey_${this.keyId}.p8`);
 
     this.apiAxiosInstance = axios.create({
       baseURL: 'https://api.appstoreconnect.apple.com/v1',

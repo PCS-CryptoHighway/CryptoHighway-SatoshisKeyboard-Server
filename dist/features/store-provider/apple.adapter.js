@@ -19,7 +19,7 @@ class AppleStoreAdapter {
     constructor() {
         this.issuerId = process.env.APPLE_ISSUER_ID;
         this.keyId = process.env.APPLE_KEY_ID;
-        this.keyPath = path_1.default.resolve(__dirname, '../../../secrets/AuthKey_APPLE_KEY_ID.p8');
+        this.keyPath = path_1.default.resolve(__dirname, `../../../secrets/AuthKey_${this.keyId}.p8`);
         this.apiAxiosInstance = axios_1.default.create({
             baseURL: 'https://api.appstoreconnect.apple.com/v1',
         });
