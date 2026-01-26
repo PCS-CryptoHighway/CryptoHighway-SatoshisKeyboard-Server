@@ -51,6 +51,8 @@ export type TradePairView = {
   lastPrice: string | null;
   volume24h: string;
   priceChange24h: string;
+  high24h: string | null;
+  low24h: string | null;
 };
 
 export type MarketQuoteResult = {
@@ -80,6 +82,8 @@ export type MarketSnapshotView = {
   lastPrice: string | null;
   volume24h: string;
   priceChange24h: string;
+  high24h: string | null;
+  low24h: string | null;
   bestBid: string | null;
   bestAsk: string | null;
   bids: OrderBookEntry[];

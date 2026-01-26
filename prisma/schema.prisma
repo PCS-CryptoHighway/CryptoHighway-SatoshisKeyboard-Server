@@ -1599,8 +1599,10 @@ model TradePair {
 
   // UI İstatistikleri (Cron veya işlem sonrası güncellenir)
   lastPrice      Decimal? @db.Decimal(36, 6) // Son işlem fiyatı
-  volume24h      Decimal  @default(0) @db.Decimal(36, 2) // Son 24 saat hacmi
-  priceChange24h Decimal  @default(0) @db.Decimal(10, 4) // % değişim
+  volume24h      Decimal  @default(0) @db.Decimal(36, 2) // Son 24 saat hacmi (rolling)
+  priceChange24h Decimal  @default(0) @db.Decimal(10, 4) // % değişim (rolling 24h)
+  high24h        Decimal? @db.Decimal(36, 6) // Son 24 saatteki en yüksek fiyat
+  low24h         Decimal? @db.Decimal(36, 6) // Son 24 saatteki en düşük fiyat
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

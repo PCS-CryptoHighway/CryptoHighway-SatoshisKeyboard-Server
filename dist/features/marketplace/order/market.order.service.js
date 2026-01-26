@@ -295,14 +295,34 @@ async function createMarketOrder(cmd) {
                     },
                 });
             }
-            // 8) TradePair stats güncelle
+            // 8) TradePair stats güncelle (lastPrice, volume, high24h, low24h)
             if (matchResult.matchedOrders.length > 0) {
                 const lastMatch = matchResult.matchedOrders[matchResult.matchedOrders.length - 1];
+                const totalVolume = matchResult.matchedOrders.reduce((sum, m) => sum.add(m.price.mul(m.matchedQuantity)), new client_1.Prisma.Decimal(0));
+                // high24h ve low24h için tüm eşleşmelerdeki fiyatları kontrol et
+                const tradePrices = matchResult.matchedOrders.map(m => m.price);
+                const maxTradePrice = tradePrices.reduce((max, p) => p.gt(max) ? p : max, tradePrices[0]);
+                const minTradePrice = tradePrices.reduce((min, p) => p.lt(min) ? p : min, tradePrices[0]);
+                // Mevcut high24h/low24h değerlerini al
+                const currentStats = await tx.tradePair.findUnique({
+                    where: { id: data.tradePairId },
+                    select: { high24h: true, low24h: true },
+                });
+                // Yeni high24h: mevcut değerden büyükse veya null ise güncelle
+                const newHigh24h = !currentStats?.high24h || maxTradePrice.gt(currentStats.high24h)
+                    ? maxTradePrice
+                    : currentStats.high24h;
+                // Yeni low24h: mevcut değerden küçükse veya null ise güncelle
+                const newLow24h = !currentStats?.low24h || minTradePrice.lt(currentStats.low24h)
+                    ? minTradePrice
+                    : currentStats.low24h;
                 await tx.tradePair.update({
                     where: { id: data.tradePairId },
                     data: {
                         lastPrice: lastMatch.price,
-                        volume24h: { increment: lastMatch.price.mul(lastMatch.matchedQuantity) },
+                        volume24h: { increment: totalVolume },
+                        high24h: newHigh24h,
+                        low24h: newLow24h,
                     },
                 });
             }
@@ -349,9 +369,12 @@ async function cancelMarketOrder(cmd) {
             if (order.side === 'BUY' && order.reservedAmount) {
                 if (order.tradePair.quoteAsset === 'USD') {
                     // USD rezervasyonunu geri al
-                    const usedAmount = order.tradePair.lastPrice
-                        ? order.tradePair.lastPrice.mul(order.filledQuantity)
-                        : new client_1.Prisma.Decimal(0);
+                    // ⚠️ FIX: Gerçek kullanılan miktarı trade'lerden hesapla
+                    const usedTrades = await tx.marketTrade.aggregate({
+                        where: { buyOrderId: order.id },
+                        _sum: { totalAmount: true },
+                    });
+                    const usedAmount = usedTrades._sum.totalAmount ?? new client_1.Prisma.Decimal(0);
                     const remainingReserved = order.reservedAmount.minus(usedAmount);
                     if (remainingReserved.gt(0)) {
                         await (0, wallet_service_1.releaseFunds)(tx, {
@@ -405,9 +428,23 @@ async function cancelMarketOrder(cmd) {
 }
 /**
  * Market Buy - En ucuzdan anında al
+ * Slippage protection: maxPrice belirtilirse bu fiyatın üstündeki emirler atlanır
  */
 async function marketBuy(cmd) {
     const data = market_order_schema_1.marketBuyCommandSchema.parse(cmd);
+    // Slippage protection check
+    if (data.maxPrice) {
+        const quote = await db_1.default.$transaction(async (tx) => {
+            return (0, matching_engine_1.calculateQuote)(tx, data.tradePairId, 'BUY', data.quantity);
+        });
+        // En kötü fiyat kontrolü
+        const worstPrice = quote.fills.length > 0
+            ? quote.fills[quote.fills.length - 1].price
+            : new client_1.Prisma.Decimal(0);
+        if (worstPrice.gt(data.maxPrice)) {
+            throw new error_1.HttpError(409, `Slippage exceeded: worst price ${worstPrice.toString()} > max ${data.maxPrice.toString()}`, undefined, 'SLIPPAGE_EXCEEDED');
+        }
+    }
     return createMarketOrder({
         ...data,
         side: 'BUY',
@@ -416,9 +453,23 @@ async function marketBuy(cmd) {
 }
 /**
  * Market Sell - En pahalıdan anında sat
+ * Slippage protection: minPrice belirtilirse bu fiyatın altındaki emirler atlanır
  */
 async function marketSell(cmd) {
     const data = market_order_schema_1.marketSellCommandSchema.parse(cmd);
+    // Slippage protection check
+    if (data.minPrice) {
+        const quote = await db_1.default.$transaction(async (tx) => {
+            return (0, matching_engine_1.calculateQuote)(tx, data.tradePairId, 'SELL', data.quantity);
+        });
+        // En kötü fiyat kontrolü
+        const worstPrice = quote.fills.length > 0
+            ? quote.fills[quote.fills.length - 1].price
+            : new client_1.Prisma.Decimal(Infinity);
+        if (worstPrice.lt(data.minPrice)) {
+            throw new error_1.HttpError(409, `Slippage exceeded: worst price ${worstPrice.toString()} < min ${data.minPrice.toString()}`, undefined, 'SLIPPAGE_EXCEEDED');
+        }
+    }
     return createMarketOrder({
         ...data,
         side: 'SELL',
@@ -524,6 +575,8 @@ async function getMarketSnapshot(tradePairId) {
             lastPrice: tradePair.lastPrice?.toString() ?? null,
             volume24h: tradePair.volume24h.toString(),
             priceChange24h: tradePair.priceChange24h.toString(),
+            high24h: tradePair.high24h?.toString() ?? null,
+            low24h: tradePair.low24h?.toString() ?? null,
             bestBid: bidEntries[0]?.price ?? null,
             bestAsk: askEntries[0]?.price ?? null,
             bids: bidEntries,

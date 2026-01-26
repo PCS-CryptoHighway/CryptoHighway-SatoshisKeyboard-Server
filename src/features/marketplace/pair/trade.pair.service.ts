@@ -36,6 +36,8 @@ export async function listTradePairs(): Promise<{ data: TradePairView[] }> {
       lastPrice: pair.lastPrice?.toString() ?? null,
       volume24h: pair.volume24h.toString(),
       priceChange24h: pair.priceChange24h.toString(),
+      high24h: pair.high24h?.toString() ?? null,
+      low24h: pair.low24h?.toString() ?? null,
     }));
 
     logger.info('tradePair.list.success', { count: data.length });
@@ -80,6 +82,8 @@ export async function listPairsForItem(baseItemId: string): Promise<{ data: Trad
       lastPrice: pair.lastPrice?.toString() ?? null,
       volume24h: pair.volume24h.toString(),
       priceChange24h: pair.priceChange24h.toString(),
+      high24h: pair.high24h?.toString() ?? null,
+      low24h: pair.low24h?.toString() ?? null,
     }));
 
     logger.info('tradePair.listForItem.success', { baseItemId, count: data.length });
@@ -151,6 +155,8 @@ export async function getTradePair(id: string): Promise<TradePairView> {
       lastPrice: pair.lastPrice?.toString() ?? null,
       volume24h: pair.volume24h.toString(),
       priceChange24h: pair.priceChange24h.toString(),
+      high24h: pair.high24h?.toString() ?? null,
+      low24h: pair.low24h?.toString() ?? null,
     };
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -225,6 +231,8 @@ export async function createTradePair(cmd: {
       lastPrice: null,
       volume24h: '0',
       priceChange24h: '0',
+      high24h: null,
+      low24h: null,
     };
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -234,6 +242,13 @@ export async function createTradePair(cmd: {
 
 /**
  * 24 saat hacim ve fiyat değişimini günceller (Cron job ile çağrılır)
+ * 
+ * Hesaplama yöntemi: Rolling 24h (son 24 saat)
+ * - volume24h: Son 24 saatteki toplam işlem hacmi
+ * - priceChange24h: Son 24 saatteki ilk ve son işlem fiyatı arasındaki % değişim
+ * - high24h: Son 24 saatteki en yüksek fiyat
+ * - low24h: Son 24 saatteki en düşük fiyat
+ * - lastPrice: En son gerçekleşen işlemin fiyatı
  */
 export async function update24hStats(): Promise<void> {
   try {
@@ -247,28 +262,57 @@ export async function update24hStats(): Promise<void> {
       select: { id: true, lastPrice: true },
     });
 
+    let updatedCount = 0;
+
     for (const pair of pairs) {
-      // Get trades in last 24h
-      const trades = await prisma.marketTrade.findMany({
+      // 1) Aggregate ile high, low, volume hesapla (DB seviyesinde - hızlı!)
+      const aggregateResult = await prisma.marketTrade.aggregate({
         where: {
           tradePairId: pair.id,
           executedAt: { gte: yesterday },
         },
-        orderBy: { executedAt: 'asc' },
-        select: {
-          price: true,
-          totalAmount: true,
-        },
+        _max: { price: true },
+        _min: { price: true },
+        _sum: { totalAmount: true },
+        _count: { id: true },
       });
 
-      if (trades.length === 0) continue;
+      // Trade yoksa sıfırla
+      if (aggregateResult._count.id === 0) {
+        await prisma.tradePair.update({
+          where: { id: pair.id },
+          data: {
+            volume24h: new Prisma.Decimal(0),
+            priceChange24h: new Prisma.Decimal(0),
+            high24h: null,
+            low24h: null,
+          },
+        });
+        continue;
+      }
 
-      // Calculate volume
-      const volume24h = trades.reduce((sum, t) => sum.add(t.totalAmount), new Prisma.Decimal(0));
+      // 2) İlk ve son trade'i al (priceChange hesabı için)
+      const [firstTrade, lastTrade] = await Promise.all([
+        prisma.marketTrade.findFirst({
+          where: { tradePairId: pair.id, executedAt: { gte: yesterday } },
+          orderBy: { executedAt: 'asc' },
+          select: { price: true },
+        }),
+        prisma.marketTrade.findFirst({
+          where: { tradePairId: pair.id, executedAt: { gte: yesterday } },
+          orderBy: { executedAt: 'desc' },
+          select: { price: true },
+        }),
+      ]);
 
-      // Calculate price change
-      const firstPrice = trades[0].price;
-      const lastPrice = trades[trades.length - 1].price;
+      // Değerleri al
+      const high24h = aggregateResult._max.price;
+      const low24h = aggregateResult._min.price;
+      const volume24h = aggregateResult._sum.totalAmount ?? new Prisma.Decimal(0);
+
+      // Price change hesapla
+      const firstPrice = firstTrade?.price ?? new Prisma.Decimal(0);
+      const lastPrice = lastTrade?.price ?? new Prisma.Decimal(0);
       const priceChange = firstPrice.isZero()
         ? new Prisma.Decimal(0)
         : lastPrice.minus(firstPrice).div(firstPrice).mul(100);
@@ -278,12 +322,19 @@ export async function update24hStats(): Promise<void> {
         data: {
           volume24h,
           priceChange24h: priceChange,
-          lastPrice: lastPrice,
+          lastPrice: lastPrice.isZero() ? pair.lastPrice : lastPrice,
+          high24h,
+          low24h,
         },
       });
+
+      updatedCount++;
     }
 
-    logger.info('tradePair.update24hStats.success', { pairCount: pairs.length });
+    logger.info('tradePair.update24hStats.success', { 
+      pairCount: pairs.length, 
+      updatedCount 
+    });
   } catch (error) {
     logger.error('tradePair.update24hStats.error', { error });
     throw prismaProblems(error, 'TradePair');
