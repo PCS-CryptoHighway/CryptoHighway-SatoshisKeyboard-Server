@@ -10,7 +10,6 @@ router.get('/game/:gameSlug', user_item_controller_1.getUserGameItemsHandler);
 router.get('/equipped/:gameSlug', user_item_controller_1.getEquippedGameItemsHandler);
 router.post('/equip', user_item_controller_1.equipUserItemHandler);
 router.delete('/equip/:gameSlug/:slot', user_item_controller_1.unequipUserItemHandler);
-router.get('/by-item/:itemId', user_item_controller_1.getUserItemByItemIdHandler);
-router.get('/:userItemId', user_item_controller_1.getUserItemByIdHandler);
+router.get('/:itemId', user_item_controller_1.getUserItemByItemIdHandler);
 exports.default = router;
 //# sourceMappingURL=user.item.route.js.map
