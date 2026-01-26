@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import {
   getUserGameItemsHandler,
-  getUserItemByIdHandler,
   getUserItemByItemIdHandler,
   getUserItemsHandler,
   getEquippedGameItemsHandler,
@@ -18,8 +17,7 @@ router.get('/game/:gameSlug', getUserGameItemsHandler);
 router.get('/equipped/:gameSlug', getEquippedGameItemsHandler);
 router.post('/equip', equipUserItemHandler);
 router.delete('/equip/:gameSlug/:slot', unequipUserItemHandler);
-router.get('/by-item/:itemId', getUserItemByItemIdHandler);
-router.get('/:userItemId', getUserItemByIdHandler);
+router.get('/:itemId', getUserItemByItemIdHandler);
 
 export default router;
 
