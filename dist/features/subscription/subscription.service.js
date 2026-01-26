@@ -4,12 +4,15 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.processGoogleWebhook = exports.processAppleWebhook = void 0;
+exports.getUserActiveSubscription = getUserActiveSubscription;
+exports.hasActiveSubscription = hasActiveSubscription;
+exports.getUserSubscriptions = getUserSubscriptions;
 const client_1 = require("@prisma/client");
 const error_1 = require("../../core/types/error");
 const problems_1 = require("../../utils/problems");
 const db_1 = __importDefault(require("../../core/config/db"));
-const role_service_1 = require("../role/role.service");
 const store_provider_1 = __importDefault(require("../store-provider"));
+const logger_1 = __importDefault(require("../../core/config/logger"));
 function parseAppleJwt(token) {
     const parts = token.split('.');
     if (parts.length < 2)
@@ -28,7 +31,7 @@ const processAppleWebhook = async (body) => {
         switch (decodedPayload.notificationType) {
             case 'DID_RENEW':
             case 'SUBSCRIBED':
-                await updateSubscriptionStatus(originalTransactionId, client_1.SubscriptionStatus.ACTIVE, newExpiresAt, true);
+                await updateSubscriptionStatus(originalTransactionId, client_1.SubscriptionStatus.ACTIVE, newExpiresAt);
                 break;
             case 'DID_CHANGE_RENEWAL_STATUS': {
                 const renewalInfo = parseAppleJwt(decodedPayload.data.signedRenewalInfo);
@@ -38,10 +41,10 @@ const processAppleWebhook = async (body) => {
             }
             case 'EXPIRED':
             case 'DID_FAIL_TO_RENEW':
-                await updateSubscriptionStatus(originalTransactionId, client_1.SubscriptionStatus.EXPIRED, newExpiresAt, false);
+                await updateSubscriptionStatus(originalTransactionId, client_1.SubscriptionStatus.EXPIRED, newExpiresAt);
                 break;
             case 'REVOKE':
-                await updateSubscriptionStatus(originalTransactionId, client_1.SubscriptionStatus.CANCELED, new Date(), false);
+                await updateSubscriptionStatus(originalTransactionId, client_1.SubscriptionStatus.CANCELED, new Date());
                 break;
         }
         return { success: true };
@@ -71,7 +74,7 @@ const processGoogleWebhook = async (body) => {
         switch (notificationType) {
             case 2:
             case 4:
-                await updateSubscriptionStatus(originalTransactionId, client_1.SubscriptionStatus.ACTIVE, newExpiresAt, true);
+                await updateSubscriptionStatus(originalTransactionId, client_1.SubscriptionStatus.ACTIVE, newExpiresAt);
                 await updateAutoRenewStatus(originalTransactionId, isAutoRenewing);
                 break;
             case 3:
@@ -79,12 +82,12 @@ const processGoogleWebhook = async (body) => {
                 break;
             case 5:
             case 6:
-                await updateSubscriptionStatus(originalTransactionId, client_1.SubscriptionStatus.PAST_DUE, newExpiresAt, false);
+                await updateSubscriptionStatus(originalTransactionId, client_1.SubscriptionStatus.PAST_DUE, newExpiresAt);
                 await updateAutoRenewStatus(originalTransactionId, isAutoRenewing);
                 break;
             case 12:
             case 13:
-                await updateSubscriptionStatus(originalTransactionId, client_1.SubscriptionStatus.EXPIRED, newExpiresAt, false);
+                await updateSubscriptionStatus(originalTransactionId, client_1.SubscriptionStatus.EXPIRED, newExpiresAt);
                 await updateAutoRenewStatus(originalTransactionId, isAutoRenewing);
                 break;
             default:
@@ -99,53 +102,137 @@ const processGoogleWebhook = async (body) => {
     }
 };
 exports.processGoogleWebhook = processGoogleWebhook;
-async function updateSubscriptionStatus(originalTransactionId, status, expiresAt, grantRole) {
+/**
+ * Webhook'lardan yeni abonelik oluşturur veya mevcut aboneliği günceller
+ */
+async function createOrUpdateSubscription(userId, storeProductId, originalTransactionId, status, expiresAt, platform, isAutoRenewing) {
+    // Store product'tan subscription plan'ı bul
+    const storeProduct = await db_1.default.storeProduct.findUnique({
+        where: { id: storeProductId },
+        include: {
+            subscriptionPlans: true,
+        },
+    });
+    if (!storeProduct || storeProduct.subscriptionPlans.length === 0) {
+        logger_1.default.warn('subscription.createOrUpdate.noPlan', { storeProductId, userId });
+        return null;
+    }
+    const subscriptionPlan = storeProduct.subscriptionPlans[0]; // İlk plan'ı kullan
+    // Mevcut aboneliği kontrol et
+    const existing = await db_1.default.userSubscription.findUnique({
+        where: { originalTransactionId },
+        include: {
+            subscriptionPlan: true,
+        },
+    });
+    if (existing) {
+        // Mevcut aboneliği güncelle
+        return await updateSubscriptionStatus(originalTransactionId, status, expiresAt);
+    }
+    // Yeni abonelik oluştur
+    return await db_1.default.$transaction(async (tx) => {
+        const subscription = await tx.userSubscription.create({
+            data: {
+                userId,
+                subscriptionPlanId: subscriptionPlan.id,
+                storeProductId,
+                originalTransactionId,
+                latestTransactionId: originalTransactionId,
+                platform,
+                status,
+                startsAt: new Date(),
+                expiresAt,
+                isAutoRenewing,
+            },
+            include: {
+                subscriptionPlan: true,
+            },
+        });
+        logger_1.default.info('subscription.created.fromWebhook', {
+            subscriptionId: subscription.id,
+            userId,
+            originalTransactionId,
+        });
+        return subscription;
+    });
+}
+async function updateSubscriptionStatus(originalTransactionId, status, expiresAt) {
+    // Önce mevcut aboneliği bul
     const subscription = await db_1.default.userSubscription.findUnique({
         where: { originalTransactionId },
         include: {
-            subscriptionPlan: {
-                include: {
-                    roleToAssign: true,
-                },
-            },
+            subscriptionPlan: true,
         },
     });
-    if (!subscription)
-        return;
-    if (!subscription.subscriptionPlan.roleToAssign) {
-        await db_1.default.userSubscription.update({
-            where: { id: subscription.id },
-            data: {
-                status,
-                expiresAt,
+    // Eğer abonelik yoksa, Purchase'tan userId'yi bul ve yeni abonelik oluştur
+    if (!subscription) {
+        // Purchase'tan userId'yi bul
+        const purchase = await db_1.default.purchase.findFirst({
+            where: {
+                originalTransactionId: originalTransactionId,
+                type: 'ITEM', // Subscription bir ITEM olarak satın alınmış olabilir
+            },
+            include: {
+                caravanItem: {
+                    include: {
+                        storeProduct: {
+                            include: {
+                                subscriptionPlans: true,
+                            },
+                        },
+                    },
+                },
+            },
+            orderBy: {
+                createdAt: 'desc',
             },
         });
-        return;
+        if (!purchase || !purchase.caravanItem?.storeProduct) {
+            logger_1.default.warn('subscription.update.noPurchase', { originalTransactionId });
+            return null;
+        }
+        const storeProduct = purchase.caravanItem.storeProduct;
+        if (storeProduct.subscriptionPlans.length === 0) {
+            logger_1.default.warn('subscription.update.noPlan', { storeProductId: storeProduct.id });
+            return null;
+        }
+        const subscriptionPlan = storeProduct.subscriptionPlans[0];
+        const userId = purchase.userId;
+        // Yeni abonelik oluştur
+        return await db_1.default.$transaction(async (tx) => {
+            const newSubscription = await tx.userSubscription.create({
+                data: {
+                    userId,
+                    subscriptionPlanId: subscriptionPlan.id,
+                    storeProductId: storeProduct.id,
+                    originalTransactionId,
+                    latestTransactionId: originalTransactionId,
+                    platform: purchase.provider,
+                    status,
+                    startsAt: new Date(),
+                    expiresAt,
+                    isAutoRenewing: true,
+                },
+                include: {
+                    subscriptionPlan: true,
+                },
+            });
+            logger_1.default.info('subscription.created.fromWebhook', {
+                subscriptionId: newSubscription.id,
+                userId,
+                originalTransactionId,
+            });
+            return newSubscription;
+        });
     }
-    await db_1.default.$transaction(async (tx) => {
-        await tx.userSubscription.update({
-            where: { id: subscription.id },
-            data: {
-                status,
-                expiresAt,
-                isAutoRenewing: subscription.isAutoRenewing,
-            },
-        });
-        const roleName = subscription.subscriptionPlan.roleToAssign.name;
-        const userId = subscription.userId;
-        if (grantRole) {
-            await (0, role_service_1.assignRole)({
-                userId,
-                roleName,
-                assignedBy: 'SYSTEM',
-            }, tx);
-        }
-        else {
-            await (0, role_service_1.removeRole)({
-                userId,
-                roleName,
-            }, tx);
-        }
+    // Aboneliği güncelle (role atama/kaldırma yok)
+    await db_1.default.userSubscription.update({
+        where: { id: subscription.id },
+        data: {
+            status,
+            expiresAt,
+            isAutoRenewing: subscription.isAutoRenewing,
+        },
     });
 }
 async function updateAutoRenewStatus(originalTransactionId, isAutoRenewing) {
@@ -153,5 +240,74 @@ async function updateAutoRenewStatus(originalTransactionId, isAutoRenewing) {
         where: { originalTransactionId },
         data: { isAutoRenewing },
     });
+}
+// ---------- USER SUBSCRIPTION QUERIES ----------
+/**
+ * Kullanıcının aktif aboneliğini getirir.
+ * Aktif abonelik: status = ACTIVE ve (expiresAt null veya expiresAt > now)
+ */
+async function getUserActiveSubscription(userId) {
+    try {
+        const now = new Date();
+        const subscription = await db_1.default.userSubscription.findFirst({
+            where: {
+                userId,
+                status: client_1.SubscriptionStatus.ACTIVE,
+                OR: [
+                    { expiresAt: null }, // Lifetime subscription
+                    { expiresAt: { gt: now } }, // Not expired yet
+                ],
+            },
+            include: {
+                subscriptionPlan: {
+                    include: {
+                        roleToAssign: true,
+                    },
+                },
+            },
+            orderBy: {
+                createdAt: 'desc', // En yeni aboneliği getir
+            },
+        });
+        return subscription;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'UserSubscription');
+    }
+}
+/**
+ * Kullanıcının aktif aboneliği var mı kontrol eder.
+ */
+async function hasActiveSubscription(userId) {
+    const subscription = await getUserActiveSubscription(userId);
+    return subscription !== null;
+}
+/**
+ * Kullanıcının tüm aboneliklerini getirir.
+ */
+async function getUserSubscriptions(userId) {
+    try {
+        const subscriptions = await db_1.default.userSubscription.findMany({
+            where: { userId },
+            include: {
+                subscriptionPlan: {
+                    include: {
+                        roleToAssign: true,
+                    },
+                },
+            },
+            orderBy: {
+                createdAt: 'desc',
+            },
+        });
+        return subscriptions;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'UserSubscription');
+    }
 }
 //# sourceMappingURL=subscription.service.js.map

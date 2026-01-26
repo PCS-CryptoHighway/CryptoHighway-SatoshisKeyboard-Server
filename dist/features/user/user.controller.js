@@ -6,9 +6,12 @@ exports.deleteUserHandler = deleteUserHandler;
 exports.getUserHandler = getUserHandler;
 exports.getUserWalletHandler = getUserWalletHandler;
 exports.listUsersHandler = listUsersHandler;
+exports.getUserActiveSubscriptionHandler = getUserActiveSubscriptionHandler;
+exports.getUserSubscriptionsHandler = getUserSubscriptionsHandler;
 const user_service_1 = require("./user.service");
 const schema_1 = require("../../core/types/schema");
 const user_mapper_1 = require("./user.mapper");
+const subscription_service_1 = require("../subscription/subscription.service");
 /** Kimliği doğrulanmış kullanıcıyı oluşturur. */
 async function createUserHandler(req, res, next) {
     try {
@@ -70,6 +73,28 @@ async function listUsersHandler(req, res, next) {
         const query = schema_1.listItemRequestSchema.parse({ query: req.query });
         const result = await (0, user_service_1.listUsers)(query);
         res.status(200).json(result);
+    }
+    catch (error) {
+        next(error);
+    }
+}
+/** Kullanıcının aktif aboneliğini getirir. */
+async function getUserActiveSubscriptionHandler(req, res, next) {
+    try {
+        const { id: userId } = req.params;
+        const subscription = await (0, subscription_service_1.getUserActiveSubscription)(userId);
+        res.status(200).json({ data: subscription });
+    }
+    catch (error) {
+        next(error);
+    }
+}
+/** Kullanıcının tüm aboneliklerini getirir. */
+async function getUserSubscriptionsHandler(req, res, next) {
+    try {
+        const { id: userId } = req.params;
+        const subscriptions = await (0, subscription_service_1.getUserSubscriptions)(userId);
+        res.status(200).json({ data: subscriptions });
     }
     catch (error) {
         next(error);

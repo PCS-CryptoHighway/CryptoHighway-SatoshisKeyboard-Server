@@ -30,8 +30,14 @@ const createStoreProduct = async (data) => {
 exports.createStoreProduct = createStoreProduct;
 const getStoreProducts = async () => {
     try {
-        (0, permission_service_1.ensurePermission)('storeProduct/READ', { allowRoles: ['ADMIN'] });
-        const storeProducts = await db_1.default.storeProduct.findMany();
+        // Mobile client (USER) subscription ekranında planları gösterebilmek için READ izni USER'a da açık olmalı.
+        (0, permission_service_1.ensurePermission)('storeProduct/READ', { allowRoles: ['ADMIN', 'USER'] });
+        const storeProducts = await db_1.default.storeProduct.findMany({
+            include: {
+                // Subscription ekranı için gerekli
+                subscriptionPlans: true,
+            },
+        });
         return storeProducts;
     }
     catch (error) {
@@ -43,8 +49,13 @@ const getStoreProducts = async () => {
 exports.getStoreProducts = getStoreProducts;
 const getStoreProduct = async (id) => {
     try {
-        (0, permission_service_1.ensurePermission)('storeProduct/READ', { allowRoles: ['ADMIN'] });
-        const storeProduct = await db_1.default.storeProduct.findUnique({ where: { id } });
+        (0, permission_service_1.ensurePermission)('storeProduct/READ', { allowRoles: ['ADMIN', 'USER'] });
+        const storeProduct = await db_1.default.storeProduct.findUnique({
+            where: { id },
+            include: {
+                subscriptionPlans: true,
+            },
+        });
         if (!storeProduct)
             throw new error_1.HttpError(404, 'Store product not found');
         return storeProduct;

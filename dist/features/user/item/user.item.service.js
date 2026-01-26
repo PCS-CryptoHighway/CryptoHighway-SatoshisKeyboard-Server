@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.reserveUserItemReservation = exports.getUserItemById = void 0;
+exports.reserveUserItemReservation = exports.getUserItemByItemId = exports.getUserItemById = void 0;
 exports.getUserItems = getUserItems;
 exports.releaseUserItemReservation = releaseUserItemReservation;
 exports.soldoutUserItemReservation = soldoutUserItemReservation;
@@ -189,6 +189,74 @@ const getUserItemById = async (db = db_1.default, userItemId) => {
     }
 };
 exports.getUserItemById = getUserItemById;
+const getUserItemByItemId = async (db = db_1.default, userId, itemId) => {
+    try {
+        logger_1.default.debug('userItem.getByItemId.start', { userId, itemId });
+        // userId ve itemId ile unique constraint kullanarak userItem'ı bul
+        const userItem = await db.userItem.findUnique({
+            where: { user_item_unique_user_item: { userId, itemId } },
+            select: {
+                id: true,
+                userId: true,
+                itemId: true,
+                quantity: true,
+                item: {
+                    select: {
+                        id: true,
+                        name: true,
+                        description: true,
+                        imageUrl: true,
+                        gameId: true,
+                        categoryId: true,
+                        game: { select: { name: true } },
+                        category: { select: { name: true } },
+                        metadata: true,
+                    },
+                },
+            },
+        });
+        if (!userItem) {
+            throw new error_1.HttpError(404, `user item with userId ${userId} and itemId ${itemId} is not found`, undefined, error_1.ErrorCode.ENTITY_NOT_FOUND);
+        }
+        // aktif rezervleri topla (Eski Store sistemi)
+        const storeHoldAgg = await db.userItemReservation.aggregate({
+            where: { userItemId: userItem.id, status: client_1.UserItemReservationStatus.ACTIVE },
+            _sum: { quantity: true, consumedQuantity: true },
+        });
+        // aktif rezervleri topla (Yeni Marketplace V2 sistemi)
+        const marketHoldAgg = await db.marketItemReservation.aggregate({
+            where: { userItemId: userItem.id, status: client_1.MarketItemReservationStatus.ACTIVE },
+            _sum: { quantity: true, consumedQuantity: true },
+        });
+        const storeHold = Math.max((storeHoldAgg._sum.quantity ?? 0) - (storeHoldAgg._sum.consumedQuantity ?? 0), 0);
+        const marketHold = Math.max((marketHoldAgg._sum.quantity ?? 0) - (marketHoldAgg._sum.consumedQuantity ?? 0), 0);
+        const activeHold = storeHold + marketHold;
+        const available = Math.max(userItem.quantity - activeHold, 0);
+        const view = {
+            id: userItem.id,
+            userId: userItem.userId,
+            itemId: userItem.item.id,
+            quantity: userItem.quantity, // total owned
+            availableQuantity: available, // her daim net available
+            name: userItem.item.name,
+            description: userItem.item.description,
+            imageUrl: userItem.item.imageUrl,
+            gameId: userItem.item.gameId ?? undefined,
+            categoryId: userItem.item.categoryId ?? undefined,
+            game: userItem.item.game?.name,
+            category: userItem.item.category?.name,
+            metadata: userItem.item.metadata,
+        };
+        logger_1.default.info('userItem.getByItemId.success', { userId, itemId, userItemId: userItem.id });
+        return view;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'UserItem');
+    }
+};
+exports.getUserItemByItemId = getUserItemByItemId;
 const reserveUserItemReservation = async (tx, cmd) => {
     try {
         const data = user_item_schema_1.reserveItemCommandSchema.parse(cmd);

@@ -2,12 +2,14 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getUserItemsHandler = getUserItemsHandler;
 exports.getUserItemByIdHandler = getUserItemByIdHandler;
+exports.getUserItemByItemIdHandler = getUserItemByItemIdHandler;
 exports.getUserGameItemsHandler = getUserGameItemsHandler;
 exports.getEquippedGameItemsHandler = getEquippedGameItemsHandler;
 exports.equipUserItemHandler = equipUserItemHandler;
 exports.unequipUserItemHandler = unequipUserItemHandler;
 const schema_1 = require("../../../core/types/schema");
 const user_item_service_1 = require("./user.item.service");
+const context_1 = require("../../../core/config/context");
 /** Kullanıcının item'larını listeler (paged/list). */
 async function getUserItemsHandler(req, res, next) {
     try {
@@ -24,6 +26,20 @@ async function getUserItemByIdHandler(req, res, next) {
     try {
         const { userItemId } = req.params;
         const result = await (0, user_item_service_1.getUserItemById)(undefined, userItemId);
+        res.status(200).json({ data: result });
+    }
+    catch (error) {
+        next(error);
+    }
+}
+async function getUserItemByItemIdHandler(req, res, next) {
+    try {
+        const { itemId } = req.params;
+        const userId = req.user?.uid || (0, context_1.getSecureContext)()?.userId;
+        if (!userId) {
+            return res.status(401).json({ error: 'Unauthorized: userId not found' });
+        }
+        const result = await (0, user_item_service_1.getUserItemByItemId)(undefined, userId, itemId);
         res.status(200).json({ data: result });
     }
     catch (error) {

@@ -17,6 +17,8 @@ router.get('/:id', (0, permission_1.requirePermission)('user/READ', ['USER']), u
 router.put('/:id', (0, validator_1.validator)(user_schema_1.updateUserSchema), (0, permission_1.requirePermission)('user/UPDATE', ['USER']), user_controller_1.updateUserHandler);
 router.delete('/:id', (0, permission_1.requirePermission)('user/DELETE', ['USER']), user_controller_1.deleteUserHandler);
 router.get('/:id/wallet', (0, permission_1.requirePermission)('user/READ', ['USER']), user_controller_1.getUserWalletHandler);
+router.get('/:id/subscriptions/active', (0, permission_1.requirePermission)('user/READ', ['USER']), user_controller_1.getUserActiveSubscriptionHandler);
+router.get('/:id/subscriptions', (0, permission_1.requirePermission)('user/READ', ['USER']), user_controller_1.getUserSubscriptionsHandler);
 router.get('/', (0, permission_1.requirePermission)('user/READ'), user_controller_1.listUsersHandler);
 router.use('/:id/store', (0, permission_1.requirePermission)('user/READ', ['USER']), user_store_route_1.default);
 router.use('/:id/items', (0, permission_1.requirePermission)('user/READ', ['USER']), user_item_route_1.default);
