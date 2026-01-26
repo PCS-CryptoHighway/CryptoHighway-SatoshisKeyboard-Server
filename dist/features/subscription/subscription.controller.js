@@ -7,11 +7,7 @@ const subscription_service_1 = require("./subscription.service");
  */
 const getActiveSubscriptionHandler = async (req, res, next) => {
     try {
-        const ctx = req.secureContext;
-        if (!ctx) {
-            return res.status(401).json({ error: { message: 'Unauthorized' } });
-        }
-        const subscription = await (0, subscription_service_1.getUserActiveSubscription)(ctx.userId);
+        const subscription = await (0, subscription_service_1.getUserActiveSubscription)(req.user.uid);
         res.status(200).json({ data: subscription });
     }
     catch (error) {
@@ -24,11 +20,7 @@ exports.getActiveSubscriptionHandler = getActiveSubscriptionHandler;
  */
 const getUserSubscriptionsHandler = async (req, res, next) => {
     try {
-        const ctx = req.secureContext;
-        if (!ctx) {
-            return res.status(401).json({ error: { message: 'Unauthorized' } });
-        }
-        const subscriptions = await (0, subscription_service_1.getUserSubscriptions)(ctx.userId);
+        const subscriptions = await (0, subscription_service_1.getUserSubscriptions)(req.user.uid);
         res.status(200).json({ data: subscriptions });
     }
     catch (error) {
