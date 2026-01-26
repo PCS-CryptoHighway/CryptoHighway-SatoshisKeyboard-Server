@@ -215,6 +215,94 @@ export const getUserItemById = async (
   }
 };
 
+export const getUserItemByItemId = async (
+  db: Tx = prisma,
+  userId: string,
+  itemId: string,
+): Promise<UserItemDetailView> => {
+  try {
+    logger.debug('userItem.getByItemId.start', { userId, itemId });
+
+    // userId ve itemId ile unique constraint kullanarak userItem'ı bul
+    const userItem = await db.userItem.findUnique({
+      where: { user_item_unique_user_item: { userId, itemId } },
+      select: {
+        id: true,
+        userId: true,
+        itemId: true,
+        quantity: true,
+        item: {
+          select: {
+            id: true,
+            name: true,
+            description: true,
+            imageUrl: true,
+            gameId: true,
+            categoryId: true,
+            game: { select: { name: true } },
+            category: { select: { name: true } },
+            metadata: true,
+          },
+        },
+      },
+    });
+
+    if (!userItem) {
+      throw new HttpError(
+        404,
+        `user item with userId ${userId} and itemId ${itemId} is not found`,
+        undefined,
+        ErrorCode.ENTITY_NOT_FOUND,
+      );
+    }
+
+    // aktif rezervleri topla (Eski Store sistemi)
+    const storeHoldAgg = await db.userItemReservation.aggregate({
+      where: { userItemId: userItem.id, status: UserItemReservationStatus.ACTIVE },
+      _sum: { quantity: true, consumedQuantity: true },
+    });
+
+    // aktif rezervleri topla (Yeni Marketplace V2 sistemi)
+    const marketHoldAgg = await db.marketItemReservation.aggregate({
+      where: { userItemId: userItem.id, status: MarketItemReservationStatus.ACTIVE },
+      _sum: { quantity: true, consumedQuantity: true },
+    });
+
+    const storeHold = Math.max(
+      (storeHoldAgg._sum.quantity ?? 0) - (storeHoldAgg._sum.consumedQuantity ?? 0),
+      0,
+    );
+    const marketHold = Math.max(
+      (marketHoldAgg._sum.quantity ?? 0) - (marketHoldAgg._sum.consumedQuantity ?? 0),
+      0,
+    );
+    const activeHold = storeHold + marketHold;
+    const available = Math.max(userItem.quantity - activeHold, 0);
+
+    const view: UserItemDetailView = {
+      id: userItem.id,
+      userId: userItem.userId,
+      itemId: userItem.item.id,
+      quantity: userItem.quantity, // total owned
+      availableQuantity: available, // her daim net available
+      name: userItem.item.name,
+      description: userItem.item.description,
+      imageUrl: userItem.item.imageUrl,
+      gameId: userItem.item.gameId ?? undefined,
+      categoryId: userItem.item.categoryId ?? undefined,
+      game: userItem.item.game?.name,
+      category: userItem.item.category?.name,
+      metadata: userItem.item.metadata,
+    };
+
+    logger.info('userItem.getByItemId.success', { userId, itemId, userItemId: userItem.id });
+    return view;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'UserItem');
+  }
+};
+
 export const reserveUserItemReservation = async (tx: TxOnly, cmd: unknown) => {
   try {
     const data = reserveItemCommandSchema.parse(cmd);

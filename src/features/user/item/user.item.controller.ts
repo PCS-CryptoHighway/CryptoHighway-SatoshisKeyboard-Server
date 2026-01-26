@@ -3,12 +3,14 @@ import { listItemRequestSchema } from '../../../core/types/schema';
 import {
   getUserGameItems,
   getUserItemById,
+  getUserItemByItemId,
   getUserItems,
   getEquippedGameItems,
   equipUserItem,
   unequipUserItem,
 } from './user.item.service';
 import { AuthRequest } from '../../../core/types/request';
+import { getSecureContext } from '../../../core/config/context';
 
 /** Kullanıcının item'larını listeler (paged/list). */
 export async function getUserItemsHandler(req: AuthRequest, res: Response, next: NextFunction) {
@@ -26,6 +28,22 @@ export async function getUserItemByIdHandler(req: AuthRequest, res: Response, ne
   try {
     const { userItemId } = req.params;
     const result = await getUserItemById(undefined, userItemId);
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getUserItemByItemIdHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const { itemId } = req.params;
+    const userId = req.user?.uid || getSecureContext()?.userId;
+    
+    if (!userId) {
+      return res.status(401).json({ error: 'Unauthorized: userId not found' });
+    }
+    
+    const result = await getUserItemByItemId(undefined, userId, itemId);
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);

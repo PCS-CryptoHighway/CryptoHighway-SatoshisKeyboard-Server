@@ -2,8 +2,8 @@ import { SubscriptionStatus, PaymentProvider } from '@prisma/client';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import prisma from '../../core/config/db';
-import { assignRole, removeRole } from '../role/role.service';
 import storeProviderService from '../store-provider';
+import logger from '../../core/config/logger';
 
 // ---------- APPLE TYPES & HELPERS ----------
 
@@ -55,7 +55,6 @@ export const processAppleWebhook = async (body: { signedPayload: string }) => {
           originalTransactionId,
           SubscriptionStatus.ACTIVE,
           newExpiresAt,
-          true,
         );
         break;
 
@@ -72,7 +71,6 @@ export const processAppleWebhook = async (body: { signedPayload: string }) => {
           originalTransactionId,
           SubscriptionStatus.EXPIRED,
           newExpiresAt,
-          false,
         );
         break;
 
@@ -81,7 +79,6 @@ export const processAppleWebhook = async (body: { signedPayload: string }) => {
           originalTransactionId,
           SubscriptionStatus.CANCELED,
           new Date(),
-          false,
         );
         break;
     }
@@ -147,7 +144,6 @@ export const processGoogleWebhook = async (body: GooglePubSubBody) => {
           originalTransactionId,
           SubscriptionStatus.ACTIVE,
           newExpiresAt,
-          true,
         );
         await updateAutoRenewStatus(originalTransactionId, isAutoRenewing);
         break;
@@ -162,7 +158,6 @@ export const processGoogleWebhook = async (body: GooglePubSubBody) => {
           originalTransactionId,
           SubscriptionStatus.PAST_DUE,
           newExpiresAt,
-          false,
         );
         await updateAutoRenewStatus(originalTransactionId, isAutoRenewing);
         break;
@@ -173,7 +168,6 @@ export const processGoogleWebhook = async (body: GooglePubSubBody) => {
           originalTransactionId,
           SubscriptionStatus.EXPIRED,
           newExpiresAt,
-          false,
         );
         await updateAutoRenewStatus(originalTransactionId, isAutoRenewing);
         break;
@@ -189,67 +183,165 @@ export const processGoogleWebhook = async (body: GooglePubSubBody) => {
   }
 };
 
+/**
+ * Webhook'lardan yeni abonelik oluşturur veya mevcut aboneliği günceller
+ */
+async function createOrUpdateSubscription(
+  userId: string,
+  storeProductId: string,
+  originalTransactionId: string,
+  status: SubscriptionStatus,
+  expiresAt: Date,
+  platform: PaymentProvider,
+  isAutoRenewing: boolean,
+) {
+  // Store product'tan subscription plan'ı bul
+  const storeProduct = await prisma.storeProduct.findUnique({
+    where: { id: storeProductId },
+    include: {
+      subscriptionPlans: true,
+    },
+  });
+
+  if (!storeProduct || storeProduct.subscriptionPlans.length === 0) {
+    logger.warn('subscription.createOrUpdate.noPlan', { storeProductId, userId });
+    return null;
+  }
+
+  const subscriptionPlan = storeProduct.subscriptionPlans[0]; // İlk plan'ı kullan
+
+  // Mevcut aboneliği kontrol et
+  const existing = await prisma.userSubscription.findUnique({
+    where: { originalTransactionId },
+    include: {
+      subscriptionPlan: true,
+    },
+  });
+
+  if (existing) {
+    // Mevcut aboneliği güncelle
+    return await updateSubscriptionStatus(originalTransactionId, status, expiresAt);
+  }
+
+  // Yeni abonelik oluştur
+  return await prisma.$transaction(async tx => {
+    const subscription = await tx.userSubscription.create({
+      data: {
+        userId,
+        subscriptionPlanId: subscriptionPlan.id,
+        storeProductId,
+        originalTransactionId,
+        latestTransactionId: originalTransactionId,
+        platform,
+        status,
+        startsAt: new Date(),
+        expiresAt,
+        isAutoRenewing,
+      },
+      include: {
+        subscriptionPlan: true,
+      },
+    });
+
+    logger.info('subscription.created.fromWebhook', {
+      subscriptionId: subscription.id,
+      userId,
+      originalTransactionId,
+    });
+
+    return subscription;
+  });
+}
+
 async function updateSubscriptionStatus(
   originalTransactionId: string,
   status: SubscriptionStatus,
   expiresAt: Date,
-  grantRole: boolean,
 ) {
+  // Önce mevcut aboneliği bul
   const subscription = await prisma.userSubscription.findUnique({
     where: { originalTransactionId },
     include: {
-      subscriptionPlan: {
-        include: {
-          roleToAssign: true,
-        },
-      },
+      subscriptionPlan: true,
     },
   });
 
-  if (!subscription) return;
-
-  if (!subscription.subscriptionPlan.roleToAssign) {
-    await prisma.userSubscription.update({
-      where: { id: subscription.id },
-      data: {
-        status,
-        expiresAt,
+  // Eğer abonelik yoksa, Purchase'tan userId'yi bul ve yeni abonelik oluştur
+  if (!subscription) {
+    // Purchase'tan userId'yi bul
+    const purchase = await prisma.purchase.findFirst({
+      where: {
+        originalTransactionId: originalTransactionId,
+        type: 'ITEM', // Subscription bir ITEM olarak satın alınmış olabilir
+      },
+      include: {
+        caravanItem: {
+          include: {
+            storeProduct: {
+              include: {
+                subscriptionPlans: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
       },
     });
-    return;
+
+    if (!purchase || !purchase.caravanItem?.storeProduct) {
+      logger.warn('subscription.update.noPurchase', { originalTransactionId });
+      return null;
+    }
+
+    const storeProduct = purchase.caravanItem.storeProduct;
+    if (storeProduct.subscriptionPlans.length === 0) {
+      logger.warn('subscription.update.noPlan', { storeProductId: storeProduct.id });
+      return null;
+    }
+
+    const subscriptionPlan = storeProduct.subscriptionPlans[0];
+    const userId = purchase.userId;
+
+    // Yeni abonelik oluştur
+    return await prisma.$transaction(async tx => {
+      const newSubscription = await tx.userSubscription.create({
+        data: {
+          userId,
+          subscriptionPlanId: subscriptionPlan.id,
+          storeProductId: storeProduct.id,
+          originalTransactionId,
+          latestTransactionId: originalTransactionId,
+          platform: purchase.provider,
+          status,
+          startsAt: new Date(),
+          expiresAt,
+          isAutoRenewing: true,
+        },
+        include: {
+          subscriptionPlan: true,
+        },
+      });
+
+      logger.info('subscription.created.fromWebhook', {
+        subscriptionId: newSubscription.id,
+        userId,
+        originalTransactionId,
+      });
+
+      return newSubscription;
+    });
   }
 
-  await prisma.$transaction(async tx => {
-    await tx.userSubscription.update({
-      where: { id: subscription.id },
-      data: {
-        status,
-        expiresAt,
-        isAutoRenewing: subscription.isAutoRenewing,
-      },
-    });
-
-    const roleName = subscription.subscriptionPlan.roleToAssign!.name;
-    const userId = subscription.userId;
-
-    if (grantRole) {
-      await assignRole(
-        {
-          userId,
-          roleName,
-          assignedBy: 'SYSTEM',
-        },
-        tx,
-      );
-    } else {
-      await removeRole(
-        {
-          userId,
-          roleName,
-        },
-        tx,
-      );
-    }
+  // Aboneliği güncelle (role atama/kaldırma yok)
+  await prisma.userSubscription.update({
+    where: { id: subscription.id },
+    data: {
+      status,
+      expiresAt,
+      isAutoRenewing: subscription.isAutoRenewing,
+    },
   });
 }
 
@@ -258,4 +350,75 @@ async function updateAutoRenewStatus(originalTransactionId: string, isAutoRenewi
     where: { originalTransactionId },
     data: { isAutoRenewing },
   });
+}
+
+// ---------- USER SUBSCRIPTION QUERIES ----------
+
+/**
+ * Kullanıcının aktif aboneliğini getirir.
+ * Aktif abonelik: status = ACTIVE ve (expiresAt null veya expiresAt > now)
+ */
+export async function getUserActiveSubscription(userId: string) {
+  try {
+    const now = new Date();
+    const subscription = await prisma.userSubscription.findFirst({
+      where: {
+        userId,
+        status: SubscriptionStatus.ACTIVE,
+        OR: [
+          { expiresAt: null }, // Lifetime subscription
+          { expiresAt: { gt: now } }, // Not expired yet
+        ],
+      },
+      include: {
+        subscriptionPlan: {
+          include: {
+            roleToAssign: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc', // En yeni aboneliği getir
+      },
+    });
+
+    return subscription;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'UserSubscription');
+  }
+}
+
+/**
+ * Kullanıcının aktif aboneliği var mı kontrol eder.
+ */
+export async function hasActiveSubscription(userId: string): Promise<boolean> {
+  const subscription = await getUserActiveSubscription(userId);
+  return subscription !== null;
+}
+
+/**
+ * Kullanıcının tüm aboneliklerini getirir.
+ */
+export async function getUserSubscriptions(userId: string) {
+  try {
+    const subscriptions = await prisma.userSubscription.findMany({
+      where: { userId },
+      include: {
+        subscriptionPlan: {
+          include: {
+            roleToAssign: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+
+    return subscriptions;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'UserSubscription');
+  }
 }

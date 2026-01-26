@@ -10,6 +10,10 @@ import {
 } from './user.service';
 import { listItemRequestSchema } from '../../core/types/schema';
 import { toCreateCommand, toUpdateCommand } from './user.mapper';
+import {
+  getUserActiveSubscription,
+  getUserSubscriptions,
+} from '../subscription/subscription.service';
 
 /** Kimliği doğrulanmış kullanıcıyı oluşturur. */
 export async function createUserHandler(req: AuthRequest, res: Response, next: NextFunction) {
@@ -72,6 +76,36 @@ export async function listUsersHandler(req: AuthRequest, res: Response, next: Ne
     const query = listItemRequestSchema.parse({ query: req.query });
     const result = await listUsers(query);
     res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+/** Kullanıcının aktif aboneliğini getirir. */
+export async function getUserActiveSubscriptionHandler(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { id: userId } = req.params;
+    const subscription = await getUserActiveSubscription(userId);
+    res.status(200).json({ data: subscription });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/** Kullanıcının tüm aboneliklerini getirir. */
+export async function getUserSubscriptionsHandler(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { id: userId } = req.params;
+    const subscriptions = await getUserSubscriptions(userId);
+    res.status(200).json({ data: subscriptions });
   } catch (error) {
     next(error);
   }

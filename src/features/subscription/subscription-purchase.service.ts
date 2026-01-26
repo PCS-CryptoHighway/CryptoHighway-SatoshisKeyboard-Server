@@ -1,0 +1,127 @@
+import prisma from '../../core/config/db';
+import { HttpError } from '../../core/types/error';
+import { prismaProblems } from '../../utils/problems';
+import logger from '../../core/config/logger';
+import storeProviderService from '../store-provider';
+import { PaymentProvider, SubscriptionStatus } from '@prisma/client';
+import { getSecureContext } from '../../core/config/context';
+import { ensurePermission } from '../../core/services/permission.service';
+
+/**
+ * Kullanıcı abonelik satın alır (İlk satın alma)
+ * Bu endpoint frontend'den çağrılır, satın alma doğrulanır ve UserSubscription oluşturulur
+ * Sonrasında webhook'lar aboneliği yönetir (yenileme, iptal, vs.)
+ */
+export const purchaseSubscription = async (data: {
+  storeProductId: string;
+  receipt: string;
+  provider: PaymentProvider;
+}) => {
+  try {
+    ensurePermission('subscription/PURCHASE', { allowRoles: ['USER'] });
+    const ctx = getSecureContext();
+    if (!ctx) {
+      throw new HttpError(401, 'Unauthorized');
+    }
+
+    const userId = ctx.userId;
+    const { storeProductId, receipt, provider } = data;
+
+    logger.debug('subscription.purchase.start', { userId, storeProductId, provider });
+
+    // StoreProduct'ı kontrol et
+    const storeProduct = await prisma.storeProduct.findUnique({
+      where: { id: storeProductId },
+      include: {
+        subscriptionPlans: true,
+      },
+    });
+
+    if (!storeProduct) {
+      throw new HttpError(404, 'Store product not found');
+    }
+
+    if (storeProduct.subscriptionPlans.length === 0) {
+      throw new HttpError(400, 'Store product has no subscription plan');
+    }
+
+    const subscriptionPlan = storeProduct.subscriptionPlans[0];
+    const providerProductId =
+      provider === PaymentProvider.APPLE ? storeProduct.appleProductId : storeProduct.googleProductId;
+
+    // Satın alma doğrulama
+    const validationResult = await storeProviderService.validate({
+      provider,
+      token: receipt,
+      productId: providerProductId,
+    });
+
+    if (!validationResult.success || !validationResult.isValid) {
+      throw new HttpError(
+        400,
+        'Subscription purchase validation failed',
+        {
+          provider,
+          validationError: validationResult.error,
+          transactionId: validationResult.transactionId,
+        },
+        'SUBSCRIPTION_PURCHASE_VALIDATION_ERROR',
+      );
+    }
+
+    const originalTransactionId = validationResult.originalTransactionId || validationResult.transactionId;
+
+    // Abonelik detaylarını al (expiry date için)
+    let expiresAt: Date | null = null;
+    if (subscriptionPlan.duration === 'MONTHLY') {
+      expiresAt = new Date();
+      expiresAt.setMonth(expiresAt.getMonth() + 1);
+    }
+
+    // UserSubscription oluştur
+    const subscription = await prisma.$transaction(async tx => {
+      // Mevcut abonelik var mı kontrol et
+      const existing = await tx.userSubscription.findUnique({
+        where: { originalTransactionId },
+      });
+
+      if (existing) {
+        logger.warn('subscription.purchase.alreadyExists', { originalTransactionId, userId });
+        throw new HttpError(409, 'Subscription already exists');
+      }
+
+      // Yeni abonelik oluştur
+      const newSubscription = await tx.userSubscription.create({
+        data: {
+          userId,
+          subscriptionPlanId: subscriptionPlan.id,
+          storeProductId,
+          originalTransactionId,
+          latestTransactionId: validationResult.transactionId,
+          platform: provider,
+          status: SubscriptionStatus.ACTIVE,
+          startsAt: new Date(),
+          expiresAt,
+          isAutoRenewing: true,
+        },
+        include: {
+          subscriptionPlan: true,
+        },
+      });
+
+      logger.info('subscription.purchase.success', {
+        subscriptionId: newSubscription.id,
+        userId,
+        originalTransactionId,
+      });
+
+      return newSubscription;
+    });
+
+    return subscription;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'SubscriptionPurchase');
+  }
+};
+

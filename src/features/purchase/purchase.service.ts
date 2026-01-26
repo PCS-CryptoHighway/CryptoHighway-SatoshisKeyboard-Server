@@ -10,6 +10,8 @@ import { addItemToUser, addItemToUserWithQuantity } from '../item/item.service';
 import { depositFunds } from '../wallet/wallet.service';
 import { getTopUp } from '../caravan/topup/caravan.topup.service';
 import { getCaravanItem } from '../caravan/item/caravan.item.service';
+import { SubscriptionStatus } from '@prisma/client';
+import { assignRole } from '../role/role.service';
 import { PurchaseCommand } from './purchase.schema';
 import { Decimal } from '@prisma/client/runtime/library';
 import { ensurePermission, hasRole } from '../../core/services/permission.service';

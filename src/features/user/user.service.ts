@@ -75,19 +75,35 @@ export async function getUser(id: string) {
     const user = await prisma.user.update({
       where: { id },
       data: { lastLoginAt },
-      include: { userRoles: { include: { role: true } } },
+      include: {
+        userRoles: { include: { role: true } },
+        userSubscriptions: {
+          include: {
+            subscriptionPlan: true,
+          },
+        },
+      },
     });
     logger.info('user.get.success', { id: user.id, lastLoginAt });
 
     const formattedUser = {
       ...user,
       roles: user.userRoles.map(ur => ur.role.name),
+      subscriptions: user.userSubscriptions.map(sub => ({
+        id: sub.id,
+        planName: sub.subscriptionPlan.name,
+        status: sub.status,
+        startsAt: sub.startsAt,
+        expiresAt: sub.expiresAt,
+        isAutoRenewing: sub.isAutoRenewing,
+        tierLevel: sub.subscriptionPlan.tierLevel,
+      })),
     };
 
     // Remove the raw relation from the response
-    const { userRoles, ...userWithoutRelations } = formattedUser;
+    const { userRoles, userSubscriptions, ...userWithoutRelations } = formattedUser;
 
-    return { data: { ...userWithoutRelations, roles: formattedUser.roles } };
+    return { data: { ...userWithoutRelations, roles: formattedUser.roles, subscriptions: formattedUser.subscriptions } };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'User');

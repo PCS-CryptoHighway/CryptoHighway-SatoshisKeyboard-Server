@@ -4,6 +4,8 @@ import {
   deleteUserHandler,
   getUserHandler,
   getUserWalletHandler,
+  getUserActiveSubscriptionHandler,
+  getUserSubscriptionsHandler,
   listUsersHandler,
   updateUserHandler,
 } from './user.controller';
@@ -26,6 +28,16 @@ router.put(
 );
 router.delete('/:id', requirePermission('user/DELETE', ['USER']), deleteUserHandler);
 router.get('/:id/wallet', requirePermission('user/READ', ['USER']), getUserWalletHandler);
+router.get(
+  '/:id/subscriptions/active',
+  requirePermission('user/READ', ['USER']),
+  getUserActiveSubscriptionHandler,
+);
+router.get(
+  '/:id/subscriptions',
+  requirePermission('user/READ', ['USER']),
+  getUserSubscriptionsHandler,
+);
 router.get('/', requirePermission('user/READ'), listUsersHandler);
 router.use('/:id/store', requirePermission('user/READ', ['USER']), storeRouter);
 router.use('/:id/items', requirePermission('user/READ', ['USER']), itemRouter);
