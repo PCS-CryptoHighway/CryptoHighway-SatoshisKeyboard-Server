@@ -1752,12 +1752,24 @@ model TradingBot {
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 
+  // V2: Goal-Oriented Trading
+  targetItemId   String?   // Item the bot wants to acquire/sell
+  targetAction   String?   // "ACQUIRE" | "LIQUIDATE" | null
+  targetQuantity Int?      // How many to acquire/sell
+  currentStep    String?   // "NEED_GOLD" | "NEED_USD" | "READY" | "EXECUTING"
+  planJson       Json?     // Multi-step execution plan
+  lastGoalAt     DateTime? // When goal was last set
+
   @@index([isActive])
   @@index([strategy])
+  @@index([targetItemId])
 }
 
 enum BotStrategy {
-  MARKET_MAKER    // Spread'in her iki tarafına limit order
-  RANDOM_TRADER   // Rastgele alım satım
-  TREND_FOLLOWER  // Fiyat trend'ine göre işlem
+  MARKET_MAKER    // Spread'in her iki tarafına limit order (Likidite sağlar)
+  RANDOM_TRADER   // Rastgele alım satım (Noise/Volatilite)
+  TREND_FOLLOWER  // Fair Value takibi (VALUE_HUNTER gibi davranır)
+  VALUE_HUNTER    // Ucuzdan al, pahalıdan sat
+  ARBITRAGEUR     // Cross-pair fiyat dengesizliklerini yakalar
 }
+

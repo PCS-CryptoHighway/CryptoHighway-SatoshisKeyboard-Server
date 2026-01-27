@@ -334,6 +334,11 @@ export function makeTradeDecision(
     case 'TREND_FOLLOWER':
       // V2: TREND_FOLLOWER now acts as VALUE_HUNTER (fair value aware)
       return valueHunterStrategy(pair, config, hasItems, hasUsd);
+    case 'VALUE_HUNTER':
+      return valueHunterStrategy(pair, config, hasItems, hasUsd);
+    case 'ARBITRAGEUR':
+      // V2: Arbitrageur uses value hunting for now; full cross-pair in Phase 3
+      return valueHunterStrategy(pair, config, hasItems, hasUsd);
     default:
       return randomTraderStrategy(pair, config, hasItems, hasUsd);
   }

@@ -15,6 +15,13 @@ import { makeTradeDecision, selectRandomPair, shuffleAndSelect, randomDelay } fr
 import { getMarketSnapshot } from '../marketplace/order/market.order.service';
 import { listTradePairs } from '../marketplace/pair/trade.pair.service';
 import { runWithBotContext } from './bot.context';
+import {
+  selectGoalForBot,
+  generatePlan,
+  setGoalForBot,
+  clearGoalForBot,
+  ExecutionPlan,
+} from './bot.goal';
 
 /**
  * Random integer between min and max (inclusive)
@@ -27,7 +34,13 @@ function randomInt(min: number, max: number): number {
  * Pick random strategy based on distribution
  */
 function pickStrategy(distribution?: { [K in BotStrategy]?: number }): BotStrategy {
-  const strategies: BotStrategy[] = ['MARKET_MAKER', 'RANDOM_TRADER', 'TREND_FOLLOWER'];
+  const strategies: BotStrategy[] = [
+    'MARKET_MAKER',
+    'RANDOM_TRADER',
+    'TREND_FOLLOWER',
+    'VALUE_HUNTER',
+    'ARBITRAGEUR',
+  ];
 
   if (!distribution) {
     return strategies[randomInt(0, strategies.length - 1)];
