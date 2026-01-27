@@ -55,6 +55,7 @@ const bot_strategy_1 = require("./bot.strategy");
 const market_order_service_1 = require("../marketplace/order/market.order.service");
 const trade_pair_service_1 = require("../marketplace/pair/trade.pair.service");
 const bot_context_1 = require("./bot.context");
+const bot_arbitrage_executor_1 = require("./bot.arbitrage-executor");
 /**
  * Random integer between min and max (inclusive)
  */
@@ -65,7 +66,13 @@ function randomInt(min, max) {
  * Pick random strategy based on distribution
  */
 function pickStrategy(distribution) {
-    const strategies = ['MARKET_MAKER', 'RANDOM_TRADER', 'TREND_FOLLOWER'];
+    const strategies = [
+        'MARKET_MAKER',
+        'RANDOM_TRADER',
+        'TREND_FOLLOWER',
+        'VALUE_HUNTER',
+        'ARBITRAGEUR',
+    ];
     if (!distribution) {
         return strategies[randomInt(0, strategies.length - 1)];
     }
@@ -273,6 +280,25 @@ async function deleteAllBots() {
  */
 async function executeBotTrade(bot) {
     try {
+        // V2: ARBITRAGEUR bots try cross-pair arbitrage first
+        if (bot.strategy === 'ARBITRAGEUR') {
+            const arbResult = await (0, bot_arbitrage_executor_1.executeArbitrage)(bot);
+            if (arbResult.success && arbResult.buyOrderId) {
+                logger_1.default.info('bot.arbitrage.executed', {
+                    botId: bot.id,
+                    opportunity: arbResult.opportunity?.itemName,
+                    profitPercent: arbResult.opportunity?.profitPercent,
+                });
+                return {
+                    botId: bot.id,
+                    userId: bot.userId,
+                    success: true,
+                    action: 'BUY', // Arbitrage is primarily a buy action
+                    orderId: arbResult.buyOrderId,
+                };
+            }
+            // If no arbitrage opportunity, fall through to normal trading
+        }
         // Get active trade pairs
         const pairsResult = await (0, trade_pair_service_1.listTradePairs)();
         const pairs = pairsResult.data;

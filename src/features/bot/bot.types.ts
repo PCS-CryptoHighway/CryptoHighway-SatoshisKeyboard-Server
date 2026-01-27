@@ -55,6 +55,7 @@ export interface BotExecutionResult {
   action?: 'BUY' | 'SELL' | 'SKIP';
   quantity?: number;
   tradePairId?: string;
+  orderId?: string; // V2: For tracking arbitrage orders
   error?: string;
 }
 

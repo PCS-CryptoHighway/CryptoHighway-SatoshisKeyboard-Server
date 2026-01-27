@@ -11,7 +11,7 @@
  */
 
 import prisma from '../../core/config/db';
-import { TradePairStatus, TradingBot } from '@prisma/client';
+import { TradePairStatus, TradingBot, Prisma } from '@prisma/client';
 import { getFairValue } from './bot.fair-values';
 import { findArbitrageOpportunities } from './bot.arbitrage';
 import logger from '../../core/config/logger';
@@ -308,7 +308,7 @@ export async function clearGoalForBot(botId: string): Promise<void> {
       targetAction: null,
       targetQuantity: null,
       currentStep: null,
-      planJson: null,
+      planJson: Prisma.DbNull,
     },
   });
 

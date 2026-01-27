@@ -101,8 +101,8 @@ const initializeJobs = () => {
     }, {
         timezone: 'UTC',
     });
-    // Marketplace 24h stats güncelleme - Her saat başı
-    node_cron_1.default.schedule('0 * * * *', async () => {
+    // Marketplace 24h stats güncelleme - Her 5 dakikada bir
+    node_cron_1.default.schedule('*/5 * * * *', async () => {
         logger_1.default.info('cron:marketplace.24hStats.triggered', {
             time: new Date().toISOString(),
         });
