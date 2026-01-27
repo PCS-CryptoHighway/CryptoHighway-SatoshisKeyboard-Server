@@ -1,68 +1,65 @@
 /**
  * Fair Value Configuration for Bot Trading
  *
- * These values serve as REFERENCE prices, not fixed prices.
- * Bots use these to:
- * 1. Detect arbitrage opportunities (cross-pair inconsistencies)
- * 2. Determine if current market price is "fair"
- * 3. Decide whether to buy (undervalued) or sell (overvalued)
+ * These values serve as REFERENCE prices for bootstrap liquidity.
  *
- * Values should be updated periodically based on market conditions.
+ * Gold/USD: $7,500 - $15,000 (avg $10,000)
+ * Items: 10 - 100 Gold each
+ *
+ * Once real users come (2-3x bot volume), bots will be disabled.
  */
 
 export interface ItemFairValue {
-  /** Item name (lowercase, matches DB name) */
   name: string;
-  /** Fair value in USD */
-  usdValue: number;
-  /** Fair value in Gold (how many Gold is this item worth) */
-  goldValue: number;
-  /** Volatility tolerance (0.1 = 10% deviation is acceptable) */
-  volatility: number;
+  goldValue: number; // How many Gold this item is worth
+  usdValue: number; // goldValue * GOLD_USD_PRICE
+  volatility: number; // How much it can deviate (0.2 = 20%)
 }
+
+// Base Gold price in USD
+export const GOLD_USD_BASE = 10000;
 
 /**
  * Fair value table for all tradeable items
- *
- * Gold is the anchor: 1 Gold = 10,000 USD
- * Other items are valued relative to Gold
+ * Items are priced in Gold (10-100 range)
  */
 export const FAIR_VALUES: Record<string, ItemFairValue> = {
-  // Currency
+  // Currency base
   gold: {
     name: 'gold',
-    usdValue: 10000,
     goldValue: 1,
-    volatility: 0.15, // 15% swing allowed
+    usdValue: GOLD_USD_BASE,
+    volatility: 0.25, // Can swing 25% ($7,500 - $12,500)
   },
 
-  // Rare Items
+  // Rare Items (50-100 Gold)
   speedmaster: {
     name: 'speedmaster',
-    usdValue: 12500, // ~1.25 Gold
-    goldValue: 1.25,
-    volatility: 0.25,
+    goldValue: 80, // 80 Gold
+    usdValue: 80 * GOLD_USD_BASE, // $800,000
+    volatility: 0.2,
   },
 
+  // Mid-tier Items (20-50 Gold)
   firemaster: {
     name: 'firemaster',
-    usdValue: 2300, // ~0.23 Gold
-    goldValue: 0.23,
+    goldValue: 35, // 35 Gold
+    usdValue: 35 * GOLD_USD_BASE, // $350,000
     volatility: 0.25,
-  },
-
-  // Common Items
-  fire: {
-    name: 'fire',
-    usdValue: 115, // ~0.0115 Gold
-    goldValue: 0.0115,
-    volatility: 0.3,
   },
 
   onegetsu: {
     name: 'onegetsu',
-    usdValue: 160, // ~0.016 Gold
-    goldValue: 0.016,
+    goldValue: 25, // 25 Gold
+    usdValue: 25 * GOLD_USD_BASE, // $250,000
+    volatility: 0.25,
+  },
+
+  // Common Items (10-20 Gold)
+  fire: {
+    name: 'fire',
+    goldValue: 12, // 12 Gold
+    usdValue: 12 * GOLD_USD_BASE, // $120,000
     volatility: 0.3,
   },
 };
