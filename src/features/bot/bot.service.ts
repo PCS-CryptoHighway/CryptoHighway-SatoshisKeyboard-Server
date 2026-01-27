@@ -22,6 +22,7 @@ import {
   clearGoalForBot,
   ExecutionPlan,
 } from './bot.goal';
+import { executeArbitrage } from './bot.arbitrage-executor';
 
 /**
  * Random integer between min and max (inclusive)
@@ -283,6 +284,26 @@ export async function deleteAllBots(): Promise<{ deleted: number }> {
  */
 export async function executeBotTrade(bot: TradingBotWithConfig): Promise<BotExecutionResult> {
   try {
+    // V2: ARBITRAGEUR bots try cross-pair arbitrage first
+    if (bot.strategy === 'ARBITRAGEUR') {
+      const arbResult = await executeArbitrage(bot);
+      if (arbResult.success && arbResult.buyOrderId) {
+        logger.info('bot.arbitrage.executed', {
+          botId: bot.id,
+          opportunity: arbResult.opportunity?.itemName,
+          profitPercent: arbResult.opportunity?.profitPercent,
+        });
+        return {
+          botId: bot.id,
+          userId: bot.userId,
+          success: true,
+          action: 'BUY', // Arbitrage is primarily a buy action
+          orderId: arbResult.buyOrderId,
+        };
+      }
+      // If no arbitrage opportunity, fall through to normal trading
+    }
+
     // Get active trade pairs
     const pairsResult = await listTradePairs();
     const pairs = pairsResult.data;
