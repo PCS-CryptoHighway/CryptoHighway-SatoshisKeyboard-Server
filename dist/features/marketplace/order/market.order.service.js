@@ -15,7 +15,6 @@ const db_1 = __importDefault(require("../../../core/config/db"));
 const logger_1 = __importDefault(require("../../../core/config/logger"));
 const error_1 = require("../../../core/types/error");
 const problems_1 = require("../../../utils/problems");
-const permission_service_1 = require("../../../core/services/permission.service");
 const market_order_schema_1 = require("./market.order.schema");
 const matching_engine_1 = require("../engine/matching.engine");
 const wallet_service_1 = require("../../wallet/wallet.service");
@@ -31,7 +30,6 @@ async function createMarketOrder(cmd) {
     try {
         const data = market_order_schema_1.createMarketOrderCommandSchema.parse(cmd);
         logger_1.default.debug('marketOrder.create.start', data);
-        (0, permission_service_1.ensurePermission)('marketplace/CREATE_ORDER', { allowRoles: ['USER', 'ADMIN'] });
         const result = await db_1.default.$transaction(async (tx) => {
             // 1) TradePair kontrolü
             const tradePair = await tx.tradePair.findUnique({
@@ -337,10 +335,6 @@ async function cancelMarketOrder(cmd) {
         if (!order) {
             throw new error_1.HttpError(404, 'Order not found');
         }
-        (0, permission_service_1.ensurePermission)('marketplace/OWN_CANCEL_ORDER', {
-            allowRoles: ['USER', 'ADMIN'],
-            ownerId: order.userId,
-        });
         if (order.status === 'FILLED' || order.status === 'CANCELLED') {
             throw new error_1.HttpError(409, `Order is already ${order.status.toLowerCase()}`);
         }
@@ -547,7 +541,6 @@ async function listUserOrders(req, userId) {
     const { search, query, sort, cursor, limit } = req.query;
     try {
         logger_1.default.debug('marketOrder.list.start', { userId, cursor, limit, sort });
-        (0, permission_service_1.ensurePermission)('marketplace/OWN_READ_ORDERS', { allowRoles: ['USER', 'ADMIN'] });
         const baseWhere = (0, filter_parser_1.buildWhere)({ search, query, searchFields: [] });
         const where = {
             ...baseWhere,

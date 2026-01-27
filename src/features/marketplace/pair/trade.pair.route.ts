@@ -9,6 +9,7 @@ import {
 } from './trade.pair.controller';
 import { idParamSchema } from '../../../core/types/schema';
 import { z } from 'zod';
+import { requirePermission } from '../../../core/middlewares/permission';
 
 const createTradePairSchema = z.object({
   body: z.object({
@@ -29,7 +30,12 @@ router.get('/', listTradePairsHandler);
 router.get('/:id', validator(idParamSchema), getTradePairHandler);
 
 // Create trade pair (Admin only)
-router.post('/', validator(createTradePairSchema), createTradePairHandler);
+router.post(
+  '/',
+  requirePermission('ADMIN'),
+  validator(createTradePairSchema),
+  createTradePairHandler,
+);
 
 // List tradeable items (unique base items)
 router.get('/items/tradeable', listTradeableItemsHandler);

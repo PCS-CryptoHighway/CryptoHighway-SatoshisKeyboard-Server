@@ -5,6 +5,7 @@ const validator_1 = require("../../../core/middlewares/validator");
 const trade_pair_controller_1 = require("./trade.pair.controller");
 const schema_1 = require("../../../core/types/schema");
 const zod_1 = require("zod");
+const permission_1 = require("../../../core/middlewares/permission");
 const createTradePairSchema = zod_1.z.object({
     body: zod_1.z.object({
         baseItemId: zod_1.z.string().uuid('baseItemId must be a valid UUID'),
@@ -20,7 +21,7 @@ router.get('/', trade_pair_controller_1.listTradePairsHandler);
 // Get single trade pair
 router.get('/:id', (0, validator_1.validator)(schema_1.idParamSchema), trade_pair_controller_1.getTradePairHandler);
 // Create trade pair (Admin only)
-router.post('/', (0, validator_1.validator)(createTradePairSchema), trade_pair_controller_1.createTradePairHandler);
+router.post('/', (0, permission_1.requirePermission)('ADMIN'), (0, validator_1.validator)(createTradePairSchema), trade_pair_controller_1.createTradePairHandler);
 // List tradeable items (unique base items)
 router.get('/items/tradeable', trade_pair_controller_1.listTradeableItemsHandler);
 // List pairs for specific base item

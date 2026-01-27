@@ -11,7 +11,6 @@ import prisma from '../../../core/config/db';
 import logger from '../../../core/config/logger';
 import { HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
-import { ensurePermission } from '../../../core/services/permission.service';
 import {
   createMarketOrderCommandSchema,
   cancelMarketOrderCommandSchema,
@@ -40,9 +39,6 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
   try {
     const data = createMarketOrderCommandSchema.parse(cmd);
     logger.debug('marketOrder.create.start', data);
-
-    ensurePermission('marketplace/CREATE_ORDER', { allowRoles: ['USER', 'ADMIN'] });
-
     const result = await prisma.$transaction(async tx => {
       // 1) TradePair kontrolü
       const tradePair = await tx.tradePair.findUnique({
@@ -402,11 +398,6 @@ export async function cancelMarketOrder(cmd: unknown): Promise<void> {
       throw new HttpError(404, 'Order not found');
     }
 
-    ensurePermission('marketplace/OWN_CANCEL_ORDER', {
-      allowRoles: ['USER', 'ADMIN'],
-      ownerId: order.userId,
-    });
-
     if (order.status === 'FILLED' || order.status === 'CANCELLED') {
       throw new HttpError(409, `Order is already ${order.status.toLowerCase()}`);
     }
@@ -631,8 +622,6 @@ export async function listUserOrders(req: ListItemRequest, userId: string) {
 
   try {
     logger.debug('marketOrder.list.start', { userId, cursor, limit, sort });
-
-    ensurePermission('marketplace/OWN_READ_ORDERS', { allowRoles: ['USER', 'ADMIN'] });
 
     const baseWhere = buildWhere({ search, query, searchFields: [] });
     const where: Prisma.MarketOrderWhereInput = {

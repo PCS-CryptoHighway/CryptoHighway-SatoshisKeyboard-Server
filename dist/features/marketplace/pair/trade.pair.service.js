@@ -14,7 +14,6 @@ const db_1 = __importDefault(require("../../../core/config/db"));
 const logger_1 = __importDefault(require("../../../core/config/logger"));
 const error_1 = require("../../../core/types/error");
 const problems_1 = require("../../../utils/problems");
-const permission_service_1 = require("../../../core/services/permission.service");
 /**
  * Aktif trade pair'leri listeler
  */
@@ -169,7 +168,6 @@ async function getTradePair(id) {
 async function createTradePair(cmd) {
     try {
         logger_1.default.debug('tradePair.create.start', cmd);
-        (0, permission_service_1.ensurePermission)('marketplace/CREATE_PAIR', { allowRoles: ['ADMIN', 'SUPER_ADMIN'] });
         // Validate base item exists
         const baseItem = await db_1.default.item.findUnique({
             where: { id: cmd.baseItemId },
@@ -306,7 +304,7 @@ async function update24hStats() {
         }
         logger_1.default.info('tradePair.update24hStats.success', {
             pairCount: pairs.length,
-            updatedCount
+            updatedCount,
         });
     }
     catch (error) {

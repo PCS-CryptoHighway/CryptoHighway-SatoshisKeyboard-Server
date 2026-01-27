@@ -3,7 +3,6 @@ import prisma from '../../../core/config/db';
 import logger from '../../../core/config/logger';
 import { HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
-import { ensurePermission } from '../../../core/services/permission.service';
 import { TradePairView } from '../order/market.order.types';
 
 /**
@@ -177,8 +176,6 @@ export async function createTradePair(cmd: {
   try {
     logger.debug('tradePair.create.start', cmd);
 
-    ensurePermission('marketplace/CREATE_PAIR', { allowRoles: ['ADMIN', 'SUPER_ADMIN'] });
-
     // Validate base item exists
     const baseItem = await prisma.item.findUnique({
       where: { id: cmd.baseItemId },
@@ -242,7 +239,7 @@ export async function createTradePair(cmd: {
 
 /**
  * 24 saat hacim ve fiyat değişimini günceller (Cron job ile çağrılır)
- * 
+ *
  * Hesaplama yöntemi: Rolling 24h (son 24 saat)
  * - volume24h: Son 24 saatteki toplam işlem hacmi
  * - priceChange24h: Son 24 saatteki ilk ve son işlem fiyatı arasındaki % değişim
@@ -329,9 +326,9 @@ export async function update24hStats(): Promise<void> {
       updatedCount++;
     }
 
-    logger.info('tradePair.update24hStats.success', { 
-      pairCount: pairs.length, 
-      updatedCount 
+    logger.info('tradePair.update24hStats.success', {
+      pairCount: pairs.length,
+      updatedCount,
     });
   } catch (error) {
     logger.error('tradePair.update24hStats.error', { error });
