@@ -25,26 +25,75 @@ function randomBool(probability = 0.5) {
     return Math.random() < probability;
 }
 /**
- * MARKET_MAKER Strategy
- * Places limit orders on both sides of the spread
- * Market makers CREATE liquidity - they don't need counter orders
+ * Gaussian/Normal random using Box-Muller transform.
+ * Returns a value centered around `mean` with standard deviation `stdDev`.
+ * Clamps output between min and max.
+ */
+function gaussianRandom(mean, stdDev, min, max) {
+    let u1 = Math.random();
+    let u2 = Math.random();
+    // Avoid log(0)
+    while (u1 === 0)
+        u1 = Math.random();
+    const z = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+    let value = mean + z * stdDev;
+    if (min !== undefined && value < min)
+        value = min;
+    if (max !== undefined && value > max)
+        value = max;
+    return value;
+}
+/**
+ * MARKET_MAKER Strategy (SMART)
+ * Places limit orders INSIDE the spread to provide real liquidity.
+ * Uses Gaussian distribution for realistic price clustering.
  */
 function marketMakerStrategy(pair, config, hasItems, hasUsd) {
-    // Use lastPrice or fallback to a reasonable default for new pairs (integer)
-    const lastPrice = parseFloat(pair.lastPrice ?? '0') || randomInt(10, 100);
+    const snapshot = pair.snapshot;
+    // Determine reference price:
+    // Priority: Mid of spread > lastPrice > fallback
+    const bestBid = snapshot?.bestBid ? parseFloat(snapshot.bestBid) : null;
+    const bestAsk = snapshot?.bestAsk ? parseFloat(snapshot.bestAsk) : null;
+    const lastPrice = parseFloat(pair.lastPrice ?? '0');
+    let referencePrice;
+    let currentSpread = 0;
+    if (bestBid && bestAsk && bestBid > 0 && bestAsk > 0) {
+        referencePrice = (bestBid + bestAsk) / 2; // Mid price
+        currentSpread = (bestAsk - bestBid) / referencePrice; // Percentage spread
+    }
+    else if (lastPrice > 0) {
+        referencePrice = lastPrice;
+        currentSpread = config.priceDeviation; // Use config as fallback spread
+    }
+    else {
+        referencePrice = randomInt(10, 100); // New pair fallback
+        currentSpread = config.priceDeviation;
+    }
     // Market makers can place orders as long as they have resources
     const canBuy = hasUsd;
     const canSell = hasItems;
     if (!canBuy && !canSell) {
         return { action: 'SKIP', type: 'LIMIT', quantity: 0, tradePairId: pair.id };
     }
-    // Prefer the side with better opportunity, or random if both available
+    // Intelligent side selection:
+    // If spread is wide, try to place ON BOTH SIDES alternately (50/50).
+    // If canBuy only -> BUY, if canSell only -> SELL.
     const action = canBuy && (!canSell || randomBool(0.5)) ? 'BUY' : 'SELL';
-    const deviation = config.priceDeviation;
-    // Market makers place limit orders slightly off the market price
-    const price = action === 'BUY'
-        ? lastPrice * (1 - deviation * Math.random()) // Bid below market
-        : lastPrice * (1 + deviation * Math.random()); // Ask above market
+    // Smart pricing: Place order INSIDE the spread to tighten it.
+    // Use Gaussian to cluster prices near the reference, with small variance.
+    const halfSpread = Math.max(0.005, currentSpread / 2); // At least 0.5% from mid
+    const priceVariance = referencePrice * halfSpread * 0.5; // Tight variance
+    let price;
+    if (action === 'BUY') {
+        // Place bid slightly below mid, but above current bestBid to improve spread
+        const targetBid = referencePrice * (1 - halfSpread * 0.3); // Aim for 30% inside half-spread
+        price = gaussianRandom(targetBid, priceVariance, 1, referencePrice);
+    }
+    else {
+        // Place ask slightly above mid, but below current bestAsk to improve spread
+        const targetAsk = referencePrice * (1 + halfSpread * 0.3);
+        price = gaussianRandom(targetAsk, priceVariance, referencePrice, referencePrice * 2);
+    }
     const quantity = randomInt(config.minQuantity, config.maxQuantity);
     return {
         action,
