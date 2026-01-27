@@ -87,6 +87,21 @@ export const createRewardCampaign = async (data: unknown) => {
       return campaign;
     });
 
+    if (type === RewardCampaignType.FIRST_N_USERS && result.isActive) {
+      // Trigger async backfill for existing users
+      // Importing dynamically or at top level? Top level is better but watch for circular deps.
+      // `reward.service.ts` imports `reward.campaign.service.ts` (createUserRewardCampaignForUser).
+      // So importing `reward.service.ts` here creates a cycle:
+      // reward.service -> reward.campaign.service -> reward.service.
+      // We should use dynamic import or event queue to avoid cycle.
+      // Using dynamic import for safety.
+      import('../reward.service').then(({ distributeToExistingUsers }) => {
+        distributeToExistingUsers(result.id).catch(err =>
+          logger.error('reward.campaign.create.backfill_error', { err }),
+        );
+      });
+    }
+
     logger.info('reward.campaign.create.success', { id: result.id });
     return result;
   } catch (error) {
@@ -95,13 +110,13 @@ export const createRewardCampaign = async (data: unknown) => {
   }
 };
 
-export const updateRewardCampaign = async (id: string, data: unknown) => {
+export const updateRewardCampaign = async (data: unknown) => {
   try {
-    logger.debug('reward.campaign.update.start', { id, data });
-    const input = validate(updateRewardCampaignCommandSchema, { id, ...data } as any);
+    logger.debug('reward.campaign.update.start', { data });
+    const input = validate(updateRewardCampaignCommandSchema, data);
 
     const campaign = await prisma.rewardCampaign.update({
-      where: { id },
+      where: { id: input.id },
       data: {
         name: input.name,
         isActive: input.isActive,
@@ -110,6 +125,15 @@ export const updateRewardCampaign = async (id: string, data: unknown) => {
         description: input.description,
       },
     });
+
+    if (campaign.type === RewardCampaignType.FIRST_N_USERS && campaign.isActive) {
+      // Trigger backfill (idempotent safe)
+      import('../reward.service').then(({ distributeToExistingUsers }) => {
+        distributeToExistingUsers(campaign.id).catch(err =>
+          logger.error('reward.campaign.update.backfill_error', { err }),
+        );
+      });
+    }
 
     logger.info('reward.campaign.update.success', { id: campaign.id });
     return campaign;

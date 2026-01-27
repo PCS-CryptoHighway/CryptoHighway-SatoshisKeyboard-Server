@@ -31,14 +31,12 @@ async function matchOrder(tx, order, tradePair) {
             : { price: { gte: order.price } } // Satıcı: Emir fiyatından yüksek veya eşit
         : {}; // MARKET order için tüm fiyatlar
     // Karşı emirleri bul (en iyi fiyattan başlayarak)
-    // ⚠️ Self-trade engellemesi: Kendi emirlerini hariç tut
     const oppositeOrders = await tx.marketOrder.findMany({
         where: {
             tradePairId: order.tradePairId,
             side: oppositeSide,
             status: { in: [client_1.MarketOrderStatus.OPEN, client_1.MarketOrderStatus.PARTIAL] },
             remainingQty: { gt: 0 },
-            userId: { not: order.userId }, // 🛡️ Self-trade prevention
             ...priceFilter,
         },
         orderBy: [

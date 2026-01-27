@@ -35,7 +35,7 @@ const grantReward = async (tx: Prisma.TransactionClient, userId: string, rewards
   }
 };
 
-const checkAndGrantFirstNUsersReward = async (userId: string) => {
+export const checkAndGrantFirstNUsersReward = async (userId: string) => {
   try {
     const campaigns = await prisma.rewardCampaign.findMany({
       where: {
@@ -50,52 +50,190 @@ const checkAndGrantFirstNUsersReward = async (userId: string) => {
       }
 
       await prisma.$transaction(async tx => {
-        // Re-check count within transaction for safety
-        const current = await tx.rewardCampaign.findUnique({
-          where: { id: campaign.id },
-          select: { currentParticipants: true, maxParticipants: true },
+        // Atomic increment check: Update ONLY IF currentParticipants < maxParticipants
+        // This prevents race conditions where multiple requests read the same value and increment past the limit.
+        const updateResult = await tx.rewardCampaign.updateMany({
+          where: {
+            id: campaign.id,
+            isActive: true, // Ensure it's still active
+            currentParticipants: {
+              lt: campaign.maxParticipants ?? 999999999, // Less than max
+            },
+          },
+          data: {
+            currentParticipants: {
+              increment: 1,
+            },
+          },
         });
 
-        if (
-          !current ||
-          (current.maxParticipants && current.currentParticipants >= current.maxParticipants)
-        ) {
+        if (updateResult.count === 0) {
+          // Failed to increment, meaning limit reached or campaign inactive
           return;
         }
 
-        // Check if user already got this reward (optional, based on req "if user deletes account... can get again")
-        // The requirement says: "if user deletes account... can get again".
-        // So we strictly check if they CURRENTLY have an active record?
-        // Or we simply check keys.
-        // Prisma schema `UserRewardCampaign` has unique constraints on `userId, campaignId`.
-        // If the user was deleted, the `User` and cascade `UserRewardCampaign` are gone.
-        // So they are treated as new.
-
-        // However, if the user account EXISTS but just finished the campaign, that's different.
-        // But here we are in "User Created" flow. Users are new.
-
-        await tx.rewardCampaign.update({
-          where: { id: campaign.id },
-          data: { currentParticipants: { increment: 1 } },
+        // Check if user already got this reward to avoid duplicates (just in case)
+        const existing = await tx.userRewardCampaign.findUnique({
+          where: {
+            userId_campaignId: {
+              userId,
+              campaignId: campaign.id,
+            },
+          },
         });
+
+        if (existing) {
+          // Should ideally rollback the increment if we don't give the reward,
+          // BUT "First 10k users" usually implies the first 10k REGISTRATIONS/ATTEMPTS.
+          // If a user re-registers, they take up a NEW slot or the SAME slot?
+          // The prompt says: "diyelelim kullanıcı kayıt oldu... sonra hesabını sildi aynı mail ile tekrar hesap açtı... 10bin sayısı dolmadıysa tekrar alabilir"
+          // This implies they take a FRESH slot if the old one is gone.
+          // If `existing` is found here, it means they have the reward record.
+          // If they are a new user (USER_CREATED), they shouldn't have an existing record, unless something is weird.
+          // If they do, we just ignore.
+          return;
+        }
 
         await tx.userRewardCampaign.create({
           data: {
             userId,
             campaignId: campaign.id,
-            status: UserRewardStatus.COMPLETED, // Instant reward
+            status: UserRewardStatus.COMPLETED,
             startDate: new Date(),
-            endDate: new Date(), // Instant
+            endDate: new Date(),
           },
         });
 
         if (campaign.rewards) {
           await grantReward(tx, userId, campaign.rewards);
         }
+
+        // Send notification outside of transaction (or inside, job queue is safe)
+        // Ideally we want to be sure tx committed, but bullmq add is async.
+        // Putting it here means if tx fails, we might still send? No, if this is inside async tx callback...
+        // Wait, prisma $transaction(async tx => {...}) waits for promise.
+        // If we await sendNotificationEvent inside, and it fails, tx rolls back?
+        // Queue add checks redis. Safe to do after tx or inside if we don't mind rollback on queue error.
+        // Better: do it after transaction success.
       });
+
+      // Send notification after successful transaction
+      try {
+        await sendNotificationEvent({
+          userId,
+          topic: NotificationTopic.SYSTEM,
+          templateKey: 'campaign_reward_granted',
+          data: {
+            campaignName: campaign.name,
+            rewardType: 'FIRST_N_USERS',
+          },
+        });
+      } catch (e) {
+        logger.warn('reward.first_n_users.notification_failed', { userId, error: e });
+      }
     }
   } catch (error) {
     logger.error('reward.first_n_users.error', { userId, error });
+  }
+};
+
+/**
+ * Backfill rewards for existing users when a campaign is activated or created.
+ * Grants rewards to the first N users (by createdAt) who haven't received it yet.
+ */
+export const distributeToExistingUsers = async (campaignId: string) => {
+  try {
+    const campaign = await prisma.rewardCampaign.findUnique({
+      where: { id: campaignId },
+    });
+
+    if (!campaign || !campaign.isActive || campaign.type !== 'FIRST_N_USERS') {
+      return;
+    }
+
+    const max = campaign.maxParticipants ?? 10000;
+    const current = campaign.currentParticipants;
+
+    if (current >= max) {
+      return;
+    }
+
+    const remainingSlots = max - current;
+
+    // Find candidate users: Oldest first, limit to remaining slots + buffer
+    // efficient approach: Stream or chunk. For "First 10k", fetching 10k IDs is okay.
+    // We need users who DO NOT have this campaign.
+
+    // 1. Get IDs of users who already have this campaign (to exclude them)
+    //    Actually, simpler: Get first N users, check if they have it.
+
+    const users = await prisma.user.findMany({
+      orderBy: { createdAt: 'asc' },
+      take: max, // We only care about the first N users globally
+      select: { id: true },
+    });
+
+    let distributedCount = 0;
+
+    for (const user of users) {
+      // Stop if we run out of slots during processing
+      if (distributedCount >= remainingSlots) break;
+
+      await prisma.$transaction(async tx => {
+        // Check inside tx for safety
+        const existing = await tx.userRewardCampaign.findUnique({
+          where: { userId_campaignId: { userId: user.id, campaignId } },
+        });
+
+        if (existing) return;
+
+        // Atomic increment
+        const updateRes = await tx.rewardCampaign.updateMany({
+          where: {
+            id: campaignId,
+            currentParticipants: { lt: max },
+          },
+          data: { currentParticipants: { increment: 1 } },
+        });
+
+        if (updateRes.count === 0) return; // Limit hit by someone else
+
+        await tx.userRewardCampaign.create({
+          data: {
+            userId: user.id,
+            campaignId,
+            status: UserRewardStatus.COMPLETED,
+            startDate: new Date(),
+            endDate: new Date(),
+          },
+        });
+
+        if (campaign.rewards) {
+          await grantReward(tx, user.id, campaign.rewards);
+        }
+
+        distributedCount++;
+      });
+
+      // Notification for backfilled user
+      try {
+        await sendNotificationEvent({
+          userId: user.id,
+          topic: NotificationTopic.SYSTEM,
+          templateKey: 'campaign_reward_granted',
+          data: {
+            campaignName: campaign.name,
+            rewardType: 'FIRST_N_USERS',
+          },
+        });
+      } catch (e) {
+        logger.warn('reward.backfill.notification_failed', { userId: user.id, error: e });
+      }
+    }
+
+    logger.info('reward.backfill.completed', { campaignId, distributedCount });
+  } catch (error) {
+    logger.error('reward.backfill.error', { campaignId, error });
   }
 };
 

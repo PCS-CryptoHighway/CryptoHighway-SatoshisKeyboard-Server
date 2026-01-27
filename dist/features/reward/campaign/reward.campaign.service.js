@@ -1,9 +1,42 @@
 "use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.createUserRewardCampaignForUser = exports.findActiveNewUserRewardCampaign = exports.getRewardCampaigns = exports.getRewardCampaignById = exports.createRewardCampaign = void 0;
+exports.createUserRewardCampaignForUser = exports.findActiveNewUserRewardCampaign = exports.getRewardCampaigns = exports.getRewardCampaignById = exports.updateRewardCampaign = exports.createRewardCampaign = void 0;
 const client_1 = require("@prisma/client");
 const db_1 = __importDefault(require("../../../core/config/db"));
 const logger_1 = __importDefault(require("../../../core/config/logger"));
@@ -24,7 +57,7 @@ const createRewardCampaign = async (data) => {
         const durationDays = input.durationDays ?? DEFAULT_DURATION_DAYS;
         const type = input.type ?? client_1.RewardCampaignType.NEW_USER_DAILY;
         let tasks = input.tasks ?? [];
-        if (!tasks.length) {
+        if (!tasks.length && type === client_1.RewardCampaignType.NEW_USER_DAILY) {
             // Eğer task listesi verilmediyse: 1..durationDays arası her güne aynı görevi yaz
             tasks = Array.from({ length: durationDays }, (_, idx) => ({
                 dayIndex: idx + 1,
@@ -46,7 +79,7 @@ const createRewardCampaign = async (data) => {
             });
         }
         const totalPotentialRewardUsd = tasks.reduce((acc, t) => {
-            const val = t.rewardUsd;
+            const val = t.rewardUsd ?? new client_1.Prisma.Decimal(0);
             return acc.plus(val);
         }, new client_1.Prisma.Decimal(0));
         const result = await db_1.default.$transaction(async (tx) => {
@@ -55,22 +88,40 @@ const createRewardCampaign = async (data) => {
                     name: input.name,
                     type,
                     durationDays,
-                    isActive: true,
+                    isActive: input.isActive ?? true,
                     totalPotentialRewardUsd,
+                    maxParticipants: input.maxParticipants,
+                    description: input.description,
+                    rewards: input.rewards,
                 },
             });
-            await tx.rewardDailyTask.createMany({
-                data: tasks.map(t => ({
-                    campaignId: campaign.id,
-                    dayIndex: t.dayIndex,
-                    taskType: t.taskType,
-                    rewardUsd: t.rewardUsd,
-                    taskParams: t.taskParams ?? undefined,
-                })),
-                skipDuplicates: true,
-            });
+            if (tasks.length > 0) {
+                await tx.rewardDailyTask.createMany({
+                    data: tasks.map(t => ({
+                        campaignId: campaign.id,
+                        dayIndex: t.dayIndex,
+                        taskType: t.taskType,
+                        rewardUsd: t.rewardUsd,
+                        rewards: t.rewards,
+                        taskParams: t.taskParams ?? undefined,
+                    })),
+                    skipDuplicates: true,
+                });
+            }
             return campaign;
         });
+        if (type === client_1.RewardCampaignType.FIRST_N_USERS && result.isActive) {
+            // Trigger async backfill for existing users
+            // Importing dynamically or at top level? Top level is better but watch for circular deps.
+            // `reward.service.ts` imports `reward.campaign.service.ts` (createUserRewardCampaignForUser).
+            // So importing `reward.service.ts` here creates a cycle:
+            // reward.service -> reward.campaign.service -> reward.service.
+            // We should use dynamic import or event queue to avoid cycle.
+            // Using dynamic import for safety.
+            Promise.resolve().then(() => __importStar(require('../reward.service'))).then(({ distributeToExistingUsers }) => {
+                distributeToExistingUsers(result.id).catch(err => logger_1.default.error('reward.campaign.create.backfill_error', { err }));
+            });
+        }
         logger_1.default.info('reward.campaign.create.success', { id: result.id });
         return result;
     }
@@ -81,6 +132,36 @@ const createRewardCampaign = async (data) => {
     }
 };
 exports.createRewardCampaign = createRewardCampaign;
+const updateRewardCampaign = async (data) => {
+    try {
+        logger_1.default.debug('reward.campaign.update.start', { data });
+        const input = (0, validate_1.validate)(reward_campaign_schema_1.updateRewardCampaignCommandSchema, data);
+        const campaign = await db_1.default.rewardCampaign.update({
+            where: { id: input.id },
+            data: {
+                name: input.name,
+                isActive: input.isActive,
+                maxParticipants: input.maxParticipants,
+                rewards: input.rewards, // allow updating implicit rewards
+                description: input.description,
+            },
+        });
+        if (campaign.type === client_1.RewardCampaignType.FIRST_N_USERS && campaign.isActive) {
+            // Trigger backfill (idempotent safe)
+            Promise.resolve().then(() => __importStar(require('../reward.service'))).then(({ distributeToExistingUsers }) => {
+                distributeToExistingUsers(campaign.id).catch(err => logger_1.default.error('reward.campaign.update.backfill_error', { err }));
+            });
+        }
+        logger_1.default.info('reward.campaign.update.success', { id: campaign.id });
+        return campaign;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'RewardCampaign');
+    }
+};
+exports.updateRewardCampaign = updateRewardCampaign;
 const getRewardCampaignById = async (id) => {
     try {
         const campaign = await db_1.default.rewardCampaign.findUnique({
