@@ -1140,6 +1140,10 @@ model RewardCampaign {
   isActive                Boolean            @default(true)
   durationDays            Int                @default(30)
   totalPotentialRewardUsd Decimal            @default(0) @db.Decimal(36, 2)
+  maxParticipants         Int?
+  currentParticipants     Int                @default(0)
+  description             String?
+  rewards                 Json?
 
   startsAt  DateTime?
   endsAt    DateTime?
@@ -1160,6 +1164,7 @@ model RewardDailyTask {
   taskType   RewardTaskType
   taskParams Json?
   rewardUsd  Decimal        @default(0) @db.Decimal(36, 2)
+  rewards    Json?
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt
 
@@ -1256,6 +1261,7 @@ enum LeaderboardPeriodType {
 
 enum RewardCampaignType {
   NEW_USER_DAILY
+  FIRST_N_USERS
 }
 
 enum RewardTaskType {

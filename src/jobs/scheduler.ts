@@ -84,9 +84,9 @@ export const initializeJobs = () => {
     },
   );
 
-  // Marketplace 24h stats güncelleme - Her 5 dakikada bir (rolling 24h için)
+  // Marketplace 24h stats güncelleme - Her saat başı
   cron.schedule(
-    '*/5 * * * *',
+    '0 * * * *',
     async () => {
       logger.info('cron:marketplace.24hStats.triggered', {
         time: new Date().toISOString(),

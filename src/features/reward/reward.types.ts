@@ -1,25 +1,18 @@
-import { RewardCampaignType, RewardTaskType } from '@prisma/client';
+export interface RewardItemPayload {
+  type: 'ITEM';
+  itemId: string;
+  quantity: number;
+}
 
-export type RewardEventType = 'USER_CREATED' | 'USER_LOGIN' | 'SIGNAL_APPLIED' | 'ORDER_CREATED';
+export interface RewardCurrencyPayload {
+  type: 'USD' | 'PCS' | 'GOLD';
+  amount: string; // Decimal string
+}
 
-export type RewardEventPayload = {
-  type: RewardEventType;
+export type RewardPayload = RewardItemPayload | RewardCurrencyPayload;
+
+export interface RewardEventPayload {
+  type: string;
   userId: string;
-  meta?: Record<string, any>;
-};
-
-export type CreateRewardCampaignTaskInput = {
-  dayIndex?: number;
-  taskType?: RewardTaskType;
-  rewardUsd?: unknown;
-  taskParams?: Record<string, unknown>;
-};
-
-export type CreateRewardCampaignInput = {
-  name: string;
-  durationDays?: number;
-  type?: RewardCampaignType;
-  tasks?: CreateRewardCampaignTaskInput[];
-};
-
-
+  data?: any;
+}

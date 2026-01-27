@@ -21,10 +21,25 @@ export const createRewardCampaignRequestSchema = z.object({
           dayIndex: z.number().int().min(1).optional(),
           taskType: z.nativeEnum(RewardTaskType).optional(),
           rewardUsd: decimalLike.optional(),
+          rewards: jsonSchema.optional(), // New mixed rewards
           taskParams: z.record(z.string(), jsonSchema.optional()).optional(),
         }),
       )
       .optional(),
+    maxParticipants: z.number().int().min(1).optional(),
+    rewards: jsonSchema.optional(), // For FIRST_N_USERS instant rewards
+    description: z.string().optional(),
+    isActive: z.boolean().optional(),
+  }),
+});
+
+export const updateRewardCampaignRequestSchema = z.object({
+  body: z.object({
+    name: z.string().min(1).optional(),
+    isActive: z.boolean().optional(),
+    maxParticipants: z.number().int().optional(),
+    rewards: jsonSchema.optional(),
+    description: z.string().optional(),
   }),
 });
 
@@ -38,10 +53,22 @@ export const createRewardCampaignCommandSchema = z.object({
         dayIndex: z.number().int().min(1).optional(),
         taskType: z.nativeEnum(RewardTaskType).optional(),
         rewardUsd: decimalLike.optional(),
+        rewards: jsonSchema.optional(),
         taskParams: z.record(z.string(), jsonSchema.optional()).optional(),
       }),
     )
     .optional(),
+  maxParticipants: z.number().int().min(1).optional(),
+  rewards: jsonSchema.optional(),
+  description: z.string().optional(),
+  isActive: z.boolean().optional(),
 });
 
-
+export const updateRewardCampaignCommandSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string().min(1).optional(),
+  isActive: z.boolean().optional(),
+  maxParticipants: z.number().int().optional(),
+  rewards: jsonSchema.optional(),
+  description: z.string().optional(),
+});

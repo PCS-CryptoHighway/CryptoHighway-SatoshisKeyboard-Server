@@ -4,8 +4,10 @@ import logger from '../../../core/config/logger';
 import { prismaProblems } from '../../../utils/problems';
 import { validate } from '../../../utils/validate';
 import { HttpError } from '../../../core/types/error';
-import { createRewardCampaignCommandSchema } from './reward.campaign.schema';
-import { CreateRewardCampaignInput } from '../reward.types';
+import {
+  createRewardCampaignCommandSchema,
+  updateRewardCampaignCommandSchema,
+} from './reward.campaign.schema';
 import { ListItemRequest } from '../../../core/types/schema';
 import { buildOrderBy } from '../../../utils/order-by';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
@@ -14,6 +16,7 @@ import {
   REWARD_CAMPAIGN_SORT_CFG,
   REWARD_CAMPAIGN_CURSOR_DEFAULTS,
 } from './reward.campaign.config';
+
 const DEFAULT_DURATION_DAYS = 30;
 const DEFAULT_DAILY_REWARD_USD = new Prisma.Decimal('100000');
 
@@ -27,7 +30,7 @@ export const createRewardCampaign = async (data: unknown) => {
 
     let tasks = input.tasks ?? [];
 
-    if (!tasks.length) {
+    if (!tasks.length && type === RewardCampaignType.NEW_USER_DAILY) {
       // Eğer task listesi verilmediyse: 1..durationDays arası her güne aynı görevi yaz
       tasks = Array.from({ length: durationDays }, (_, idx) => ({
         dayIndex: idx + 1,
@@ -49,7 +52,7 @@ export const createRewardCampaign = async (data: unknown) => {
     }
 
     const totalPotentialRewardUsd = tasks.reduce((acc, t) => {
-      const val = t.rewardUsd as Prisma.Decimal;
+      const val = (t.rewardUsd as Prisma.Decimal) ?? new Prisma.Decimal(0);
       return acc.plus(val);
     }, new Prisma.Decimal(0));
 
@@ -59,27 +62,57 @@ export const createRewardCampaign = async (data: unknown) => {
           name: input.name,
           type,
           durationDays,
-          isActive: true,
+          isActive: input.isActive ?? true,
           totalPotentialRewardUsd,
+          maxParticipants: input.maxParticipants,
+          description: input.description,
+          rewards: input.rewards as any,
         },
       });
 
-      await tx.rewardDailyTask.createMany({
-        data: tasks.map(t => ({
-          campaignId: campaign.id,
-          dayIndex: t.dayIndex!,
-          taskType: t.taskType!,
-          rewardUsd: t.rewardUsd as Prisma.Decimal,
-          taskParams: t.taskParams ?? undefined,
-        })),
-        skipDuplicates: true,
-      });
+      if (tasks.length > 0) {
+        await tx.rewardDailyTask.createMany({
+          data: tasks.map(t => ({
+            campaignId: campaign.id,
+            dayIndex: t.dayIndex!,
+            taskType: t.taskType!,
+            rewardUsd: t.rewardUsd as Prisma.Decimal,
+            rewards: t.rewards as any,
+            taskParams: t.taskParams ?? undefined,
+          })),
+          skipDuplicates: true,
+        });
+      }
 
       return campaign;
     });
 
     logger.info('reward.campaign.create.success', { id: result.id });
     return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'RewardCampaign');
+  }
+};
+
+export const updateRewardCampaign = async (id: string, data: unknown) => {
+  try {
+    logger.debug('reward.campaign.update.start', { id, data });
+    const input = validate(updateRewardCampaignCommandSchema, { id, ...data } as any);
+
+    const campaign = await prisma.rewardCampaign.update({
+      where: { id },
+      data: {
+        name: input.name,
+        isActive: input.isActive,
+        maxParticipants: input.maxParticipants,
+        rewards: input.rewards as any, // allow updating implicit rewards
+        description: input.description,
+      },
+    });
+
+    logger.info('reward.campaign.update.success', { id: campaign.id });
+    return campaign;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'RewardCampaign');

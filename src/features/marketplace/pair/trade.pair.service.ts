@@ -265,20 +265,21 @@ export async function update24hStats(): Promise<void> {
     let updatedCount = 0;
 
     for (const pair of pairs) {
-      // 1) Aggregate ile high, low, volume hesapla (DB seviyesinde - hızlı!)
-      const aggregateResult = await prisma.marketTrade.aggregate({
+      // Get trades in last 24h
+      const trades = await prisma.marketTrade.findMany({
         where: {
           tradePairId: pair.id,
           executedAt: { gte: yesterday },
         },
-        _max: { price: true },
-        _min: { price: true },
-        _sum: { totalAmount: true },
-        _count: { id: true },
+        orderBy: { executedAt: 'asc' },
+        select: {
+          price: true,
+          totalAmount: true,
+        },
       });
 
-      // Trade yoksa sıfırla
-      if (aggregateResult._count.id === 0) {
+      // Trade yoksa sadece volume ve change'i sıfırla, high/low'u koru
+      if (trades.length === 0) {
         await prisma.tradePair.update({
           where: { id: pair.id },
           data: {
@@ -291,38 +292,35 @@ export async function update24hStats(): Promise<void> {
         continue;
       }
 
-      // 2) İlk ve son trade'i al (priceChange hesabı için)
-      const [firstTrade, lastTrade] = await Promise.all([
-        prisma.marketTrade.findFirst({
-          where: { tradePairId: pair.id, executedAt: { gte: yesterday } },
-          orderBy: { executedAt: 'asc' },
-          select: { price: true },
-        }),
-        prisma.marketTrade.findFirst({
-          where: { tradePairId: pair.id, executedAt: { gte: yesterday } },
-          orderBy: { executedAt: 'desc' },
-          select: { price: true },
-        }),
-      ]);
+      // Calculate volume (toplam işlem hacmi)
+      const volume24h = trades.reduce((sum, t) => sum.add(t.totalAmount), new Prisma.Decimal(0));
 
-      // Değerleri al
-      const high24h = aggregateResult._max.price;
-      const low24h = aggregateResult._min.price;
-      const volume24h = aggregateResult._sum.totalAmount ?? new Prisma.Decimal(0);
-
-      // Price change hesapla
-      const firstPrice = firstTrade?.price ?? new Prisma.Decimal(0);
-      const lastPrice = lastTrade?.price ?? new Prisma.Decimal(0);
+      // Calculate price change (ilk ve son fiyat arasındaki % değişim)
+      const firstPrice = trades[0].price;
+      const lastPrice = trades[trades.length - 1].price;
       const priceChange = firstPrice.isZero()
         ? new Prisma.Decimal(0)
         : lastPrice.minus(firstPrice).div(firstPrice).mul(100);
+
+      // Calculate high and low prices
+      let high24h = trades[0].price;
+      let low24h = trades[0].price;
+
+      for (const trade of trades) {
+        if (trade.price.gt(high24h)) {
+          high24h = trade.price;
+        }
+        if (trade.price.lt(low24h)) {
+          low24h = trade.price;
+        }
+      }
 
       await prisma.tradePair.update({
         where: { id: pair.id },
         data: {
           volume24h,
           priceChange24h: priceChange,
-          lastPrice: lastPrice.isZero() ? pair.lastPrice : lastPrice,
+          lastPrice: lastPrice,
           high24h,
           low24h,
         },

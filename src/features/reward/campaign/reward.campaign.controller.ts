@@ -5,6 +5,7 @@ import {
   createRewardCampaign,
   getRewardCampaignById,
   getRewardCampaigns,
+  updateRewardCampaign,
 } from './reward.campaign.service';
 
 export const createRewardCampaignHandler = async (
@@ -15,6 +16,19 @@ export const createRewardCampaignHandler = async (
   try {
     const result = await createRewardCampaign(req.body);
     res.status(201).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateRewardCampaignHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const result = await updateRewardCampaign(req.params.id, req.body);
+    res.status(200).json({ data: result });
   } catch (error) {
     next(error);
   }
@@ -46,5 +60,3 @@ export const getRewardCampaignsHandler = async (
     next(error);
   }
 };
-
-
