@@ -1,6 +1,8 @@
 import { BotStrategy } from '@prisma/client';
 import { TradeDecision, BotConfig, DEFAULT_BOT_CONFIG } from './bot.types';
 import { TradePairView, MarketSnapshotView } from '../marketplace/order/market.order.types';
+import { getFairValue, getPriceDeviation } from './bot.fair-values';
+import { getItemValuation } from './bot.arbitrage';
 
 /**
  * Trading pair with snapshot data for strategy decisions
@@ -253,6 +255,68 @@ function trendFollowerStrategy(
 }
 
 /**
+ * VALUE_HUNTER Strategy (SMART - Fair Value Aware)
+ * Buys undervalued items, sells overvalued items.
+ * Uses Fair Value config to determine if price is good.
+ */
+function valueHunterStrategy(
+  pair: TradePairWithSnapshot,
+  config: BotConfig,
+  hasItems: boolean,
+  hasUsd: boolean,
+): TradeDecision {
+  const lastPrice = parseFloat(pair.lastPrice ?? '0');
+  const itemName = pair.baseItemName.toLowerCase().replace(/\s+/g, '');
+
+  // Determine quote asset type
+  const quoteType = pair.quoteAsset === 'USD' ? 'USD' : 'GOLD';
+
+  // Check valuation
+  const valuation = getItemValuation(itemName, lastPrice, quoteType);
+
+  // Skip if no resources
+  if (!hasUsd && !hasItems) {
+    return { action: 'SKIP', type: 'LIMIT', quantity: 0, tradePairId: pair.id };
+  }
+
+  // Undervalued: BUY if we have funds
+  if (valuation === 'UNDERVALUED' && hasUsd) {
+    const quantity = randomInt(config.minQuantity, config.maxQuantity);
+    // Place buy order slightly above current price to get filled
+    const price = lastPrice * 1.02;
+    return {
+      action: 'BUY',
+      type: 'LIMIT',
+      quantity,
+      price: String(Math.max(1, Math.round(price))),
+      tradePairId: pair.id,
+    };
+  }
+
+  // Overvalued: SELL if we have items
+  if (valuation === 'OVERVALUED' && hasItems) {
+    const quantity = randomInt(config.minQuantity, config.maxQuantity);
+    // Place sell order slightly below current price to get filled
+    const price = lastPrice * 0.98;
+    return {
+      action: 'SELL',
+      type: 'LIMIT',
+      quantity,
+      price: String(Math.max(1, Math.round(price))),
+      tradePairId: pair.id,
+    };
+  }
+
+  // Price is fair - skip or make small random trade
+  if (randomBool(0.3)) {
+    // 30% chance to make a random trade anyway
+    return randomTraderStrategy(pair, config, hasItems, hasUsd);
+  }
+
+  return { action: 'SKIP', type: 'LIMIT', quantity: 0, tradePairId: pair.id };
+}
+
+/**
  * Make trading decision based on bot strategy
  */
 export function makeTradeDecision(
@@ -268,7 +332,8 @@ export function makeTradeDecision(
     case 'RANDOM_TRADER':
       return randomTraderStrategy(pair, config, hasItems, hasUsd);
     case 'TREND_FOLLOWER':
-      return trendFollowerStrategy(pair, config, hasItems, hasUsd);
+      // V2: TREND_FOLLOWER now acts as VALUE_HUNTER (fair value aware)
+      return valueHunterStrategy(pair, config, hasItems, hasUsd);
     default:
       return randomTraderStrategy(pair, config, hasItems, hasUsd);
   }
