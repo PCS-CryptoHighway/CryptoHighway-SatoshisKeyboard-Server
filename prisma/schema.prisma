@@ -1613,8 +1613,8 @@ model TradePair {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  baseItem  Item          @relation("TradePairBase", fields: [baseItemId], references: [id])
-  quoteItem Item?         @relation("TradePairQuote", fields: [quoteItemId], references: [id])
+  baseItem  Item          @relation("TradePairBase", fields: [baseItemId], references: [id], onDelete: Cascade)
+  quoteItem Item?         @relation("TradePairQuote", fields: [quoteItemId], references: [id], onDelete: Cascade)
   orders    MarketOrder[]
   trades    MarketTrade[]
 
