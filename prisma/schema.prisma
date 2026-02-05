@@ -197,7 +197,7 @@ model Item {
   status      String
   metadata    Json?
 
-  parent                 Item?                   @relation("ItemToItem", fields: [parentId], references: [id])
+  parent                 Item?                   @relation("ItemToItem", fields: [parentId], references: [id], onDelete: SetNull)
   children               Item[]                  @relation("ItemToItem")
   users                  UserItem[]
   game                   Game?                   @relation(fields: [gameId], references: [id])
@@ -1646,7 +1646,7 @@ model MarketOrder {
   cancelledAt DateTime?
 
   user            User                   @relation("MarketOrders", fields: [userId], references: [id], onDelete: Cascade)
-  tradePair       TradePair              @relation(fields: [tradePairId], references: [id])
+  tradePair       TradePair              @relation(fields: [tradePairId], references: [id], onDelete: Cascade)
   buyTrades       MarketTrade[]          @relation("BuyerTrades")
   sellTrades      MarketTrade[]          @relation("SellerTrades")
   itemReservation MarketItemReservation?
@@ -1671,7 +1671,7 @@ model MarketTrade {
 
   executedAt DateTime @default(now())
 
-  tradePair TradePair   @relation(fields: [tradePairId], references: [id])
+  tradePair TradePair   @relation(fields: [tradePairId], references: [id], onDelete: Cascade)
   buyOrder  MarketOrder @relation("BuyerTrades", fields: [buyOrderId], references: [id], onDelete: Cascade)
   sellOrder MarketOrder @relation("SellerTrades", fields: [sellOrderId], references: [id], onDelete: Cascade)
 
