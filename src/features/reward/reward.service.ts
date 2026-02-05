@@ -17,7 +17,7 @@ const EVENT_TO_TASK_TYPE: Record<string, RewardTaskType> = {
   USER_LOGIN: RewardTaskType.LOGIN_ONCE,
 };
 
-const grantReward = async (tx: Prisma.TransactionClient, userId: string, rewards: any) => {
+export const grantReward = async (tx: Prisma.TransactionClient, userId: string, rewards: any) => {
   if (!rewards) return;
   const rewardList = Array.isArray(rewards) ? rewards : [rewards];
 

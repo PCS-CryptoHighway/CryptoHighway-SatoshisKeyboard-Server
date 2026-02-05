@@ -8,6 +8,7 @@ exports.nowPlusMinutes = nowPlusMinutes;
 exports.getStartsOfAllTime = getStartsOfAllTime;
 exports.resolveCurrentPeriod = resolveCurrentPeriod;
 exports.getPeriodStartsForDate = getPeriodStartsForDate;
+exports.resolvePeriodDates = resolvePeriodDates;
 const zod_1 = __importDefault(require("zod"));
 function nowPlusMinutes(m) {
     const d = new Date();
@@ -111,5 +112,32 @@ function getPeriodStartsForDate(date) {
         { periodType: 'MONTHLY', periodStart: monthStart },
         { periodType: 'ALL_TIME', periodStart: allTimeStart },
     ];
+}
+function resolvePeriodDates(periodTypeParam, date) {
+    const utcDate = (0, exports.toUtcMidnight)(date);
+    const periodType = normalizePeriodType(periodTypeParam);
+    switch (periodType) {
+        case 'DAILY':
+            return {
+                periodType: 'DAILY',
+                periodStart: utcDate,
+            };
+        case 'WEEKLY':
+            return {
+                periodType: 'WEEKLY',
+                periodStart: getUtcWeekStart(utcDate),
+            };
+        case 'MONTHLY':
+            return {
+                periodType: 'MONTHLY',
+                periodStart: getUtcMonthStart(utcDate),
+            };
+        case 'ALL_TIME':
+        default:
+            return {
+                periodType: 'ALL_TIME',
+                periodStart: getStartsOfAllTime(),
+            };
+    }
 }
 //# sourceMappingURL=time.js.map

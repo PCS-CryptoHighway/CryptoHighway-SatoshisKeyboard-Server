@@ -1,0 +1,41 @@
+import { z } from 'zod';
+import { LeaderboardPeriodType } from '@prisma/client';
+
+export const rewardItemSchema = z.object({
+  type: z.enum(['USD', 'PCS', 'ITEM', 'GOLD']),
+  amount: z.number().min(0),
+  itemCode: z.string().optional(), // Required if type is ITEM
+});
+
+export const rewardTierSchema = z.object({
+  minRank: z.number().int().min(1),
+  maxRank: z.number().int().min(1),
+  rewards: z.array(rewardItemSchema),
+});
+
+export const createRewardConfigSchema = z.object({
+  body: z.object({
+    leaderboardId: z.string().min(1),
+    periodType: z.nativeEnum(LeaderboardPeriodType),
+    isActive: z.boolean().optional(),
+    tiers: z.array(rewardTierSchema).min(1),
+  }),
+});
+
+export const updateRewardConfigSchema = z.object({
+  body: z.object({
+    isActive: z.boolean().optional(),
+    tiers: z.array(rewardTierSchema).optional(),
+  }),
+  params: z.object({
+    id: z.string().uuid(),
+  }),
+});
+
+export const manualDistributionSchema = z.object({
+  body: z.object({
+    leaderboardId: z.string().min(1),
+    periodType: z.nativeEnum(LeaderboardPeriodType),
+    offsetDays: z.number().int().optional().default(1), // 1 = yesterday
+  }),
+});

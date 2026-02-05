@@ -143,6 +143,18 @@ Konum: `src/features/wallet`
   - `wallet.service.ts`: CRUD, validasyon, event dinleyicileri (UserCreated → wallet oluşturma), sayfalama.
   - `wallet.fetchers.ts` (varsa), `wallet.types.ts`.
 
+## Leaderboard
+
+Konum: `src/features/leaderboard`
+
+- Amaç: Oyun skorlarının sıralanması ve periyodik ödül dağıtımı.
+- Temel Endpointler: GET `/:title`, Config CRUD, POST `/rewards/distribute-manual`
+- Dosyalar:
+  - `leaderboard.controller.ts`: Public sıralama endpointi.
+  - `leaderboard.queue.ts`: Skor giriş kuyruğu (Producer).
+  - `leaderboard.reward.*`: Ödül konfigürasyonu ve dağıtım mantığı (Alt modül).
+  - `leaderboard.worker.ts`: (Worker dizininde) Skor işleme background job'ı.
+
 ## Offer
 
 Konum: `src/features/offer`

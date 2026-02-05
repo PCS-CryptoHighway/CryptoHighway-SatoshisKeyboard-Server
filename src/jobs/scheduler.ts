@@ -3,6 +3,8 @@ import logger from '../core/config/logger';
 import { processCaravanStatusUpdates } from './caravan.job';
 import { processDailyRewardReminders } from './reward.job';
 import { processDailyWalletSnapshots } from './wallet.job';
+import { ACTIVE_LEADERBOARDS } from '../features/leaderboard/leaderboard.config';
+import { distributeLeaderboardRewards } from '../features/leaderboard/reward/leaderboard.reward.service';
 
 export const initializeJobs = () => {
   logger.info('Scheduler service initializing...');
@@ -102,5 +104,25 @@ export const initializeJobs = () => {
     },
   );
 
-  logger.info('Scheduler service initialized. [5] jobs running.');
+  // Leaderboard Rewards - Daily 00:05 UTC
+  cron.schedule(
+    '5 0 * * *',
+    async () => {
+      logger.info('cron:leaderboard.rewards.triggered', {
+        time: new Date().toISOString(),
+      });
+      for (const board of ACTIVE_LEADERBOARDS) {
+        // Distribute for 'DAILY' period, offset 1 (Yesterday)
+        await distributeLeaderboardRewards(board, 'DAILY', 1);
+      }
+      logger.info('cron:leaderboard.rewards.completed', {
+        time: new Date().toISOString(),
+      });
+    },
+    {
+      timezone: 'UTC',
+    },
+  );
+
+  logger.info('Scheduler service initialized. [6] jobs running.');
 };

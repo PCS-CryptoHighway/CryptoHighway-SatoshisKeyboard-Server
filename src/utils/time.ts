@@ -127,3 +127,41 @@ export function getPeriodStartsForDate(date: Date): {
     { periodType: 'ALL_TIME', periodStart: allTimeStart },
   ];
 }
+
+export function resolvePeriodDates(
+  periodTypeParam: string,
+  date: Date,
+): {
+  periodType: LeaderboardPeriodType;
+  periodStart: Date;
+} {
+  const utcDate = toUtcMidnight(date);
+  const periodType = normalizePeriodType(periodTypeParam);
+
+  switch (periodType) {
+    case 'DAILY':
+      return {
+        periodType: 'DAILY',
+        periodStart: utcDate,
+      };
+
+    case 'WEEKLY':
+      return {
+        periodType: 'WEEKLY',
+        periodStart: getUtcWeekStart(utcDate),
+      };
+
+    case 'MONTHLY':
+      return {
+        periodType: 'MONTHLY',
+        periodStart: getUtcMonthStart(utcDate),
+      };
+
+    case 'ALL_TIME':
+    default:
+      return {
+        periodType: 'ALL_TIME',
+        periodStart: getStartsOfAllTime(),
+      };
+  }
+}

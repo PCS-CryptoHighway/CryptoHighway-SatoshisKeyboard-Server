@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.handleRewardEvent = exports.distributeToExistingUsers = exports.checkAndGrantFirstNUsersReward = void 0;
+exports.handleRewardEvent = exports.distributeToExistingUsers = exports.checkAndGrantFirstNUsersReward = exports.grantReward = void 0;
 const client_1 = require("@prisma/client");
 const db_1 = __importDefault(require("../../core/config/db"));
 const logger_1 = __importDefault(require("../../core/config/logger"));
@@ -37,6 +37,7 @@ const grantReward = async (tx, userId, rewards) => {
         }
     }
 };
+exports.grantReward = grantReward;
 const checkAndGrantFirstNUsersReward = async (userId) => {
     try {
         const campaigns = await db_1.default.rewardCampaign.findMany({
@@ -100,7 +101,7 @@ const checkAndGrantFirstNUsersReward = async (userId) => {
                     },
                 });
                 if (campaign.rewards) {
-                    await grantReward(tx, userId, campaign.rewards);
+                    await (0, exports.grantReward)(tx, userId, campaign.rewards);
                 }
                 // Send notification outside of transaction (or inside, job queue is safe)
                 // Ideally we want to be sure tx committed, but bullmq add is async.
@@ -192,7 +193,7 @@ const distributeToExistingUsers = async (campaignId) => {
                     },
                 });
                 if (campaign.rewards) {
-                    await grantReward(tx, user.id, campaign.rewards);
+                    await (0, exports.grantReward)(tx, user.id, campaign.rewards);
                 }
                 distributedCount++;
             });

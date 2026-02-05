@@ -1773,3 +1773,44 @@ enum BotStrategy {
   ARBITRAGEUR     // Cross-pair fiyat dengesizliklerini yakalar
 }
 
+
+// ===================== LEADERBOARD REWARDS =====================
+
+model LeaderboardRewardConfig {
+  id            String                @id @default(uuid())
+  leaderboardId String // e.g., "minerift", "fightarena"
+  periodType    LeaderboardPeriodType
+  isActive      Boolean               @default(true)
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  tiers LeaderboardRewardTier[]
+
+  @@unique([leaderboardId, periodType])
+}
+
+model LeaderboardRewardTier {
+  id        String   @id @default(uuid())
+  configId  String
+  minRank   Int
+  maxRank   Int
+  rewards   Json // Array of { type: "USD"|"PCS"|"ITEM"|"GOLD", amount: number, itemCode?: string }
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  config LeaderboardRewardConfig @relation(fields: [configId], references: [id], onDelete: Cascade)
+
+  @@index([configId])
+}
+
+model LeaderboardRewardDistribution {
+  id            String                @id @default(uuid())
+  leaderboardId String
+  periodType    LeaderboardPeriodType
+  periodStart   DateTime // The start date of the period that was rewarded
+  processedAt   DateTime              @default(now())
+  status        String // "COMPLETED", "FAILED"
+  meta          Json? // Store distribution stats (count, totalAmount etc.)
+
+  @@unique([leaderboardId, periodType, periodStart])
+}

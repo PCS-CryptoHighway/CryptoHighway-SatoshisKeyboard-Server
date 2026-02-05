@@ -1,5 +1,7 @@
 import { OrderSpec, SortFieldConfig } from '../../utils/keyset-helpers';
 
+export const ACTIVE_LEADERBOARDS = ['minerift', 'fightarena', 'mergefall', 'market', 'lfa'];
+
 export const MINERIFT_LEADERBOARD_SORT_CFG: SortFieldConfig[] = [
   { key: 'bestScoreMs', type: 'number', allowCursor: true, defaultDir: 'asc' },
   { key: 'bestScoredAt', type: 'date', allowCursor: true, defaultDir: 'asc' },

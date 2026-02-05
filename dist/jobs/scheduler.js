@@ -42,6 +42,8 @@ const logger_1 = __importDefault(require("../core/config/logger"));
 const caravan_job_1 = require("./caravan.job");
 const reward_job_1 = require("./reward.job");
 const wallet_job_1 = require("./wallet.job");
+const leaderboard_config_1 = require("../features/leaderboard/leaderboard.config");
+const leaderboard_reward_service_1 = require("../features/leaderboard/reward/leaderboard.reward.service");
 const initializeJobs = () => {
     logger_1.default.info('Scheduler service initializing...');
     /**
@@ -114,7 +116,22 @@ const initializeJobs = () => {
     }, {
         timezone: 'UTC',
     });
-    logger_1.default.info('Scheduler service initialized. [5] jobs running.');
+    // Leaderboard Rewards - Daily 00:05 UTC
+    node_cron_1.default.schedule('5 0 * * *', async () => {
+        logger_1.default.info('cron:leaderboard.rewards.triggered', {
+            time: new Date().toISOString(),
+        });
+        for (const board of leaderboard_config_1.ACTIVE_LEADERBOARDS) {
+            // Distribute for 'DAILY' period, offset 1 (Yesterday)
+            await (0, leaderboard_reward_service_1.distributeLeaderboardRewards)(board, 'DAILY', 1);
+        }
+        logger_1.default.info('cron:leaderboard.rewards.completed', {
+            time: new Date().toISOString(),
+        });
+    }, {
+        timezone: 'UTC',
+    });
+    logger_1.default.info('Scheduler service initialized. [6] jobs running.');
 };
 exports.initializeJobs = initializeJobs;
 //# sourceMappingURL=scheduler.js.map
