@@ -11,6 +11,8 @@ import {
 } from './subscription.controller';
 import { purchaseSubscriptionHandler } from './subscription-purchase.controller';
 import { purchaseSubscriptionRequestSchema } from './subscription-purchase.schema';
+import { restoreSubscriptionHandler } from './subscription-restore.controller';
+import { restoreSubscriptionRequestSchema } from './subscription-restore.schema';
 import { requirePermission } from '../../core/middlewares/permission';
 
 const router = Router();
@@ -21,11 +23,8 @@ router.use('/users', userSubscriptionRouter);
 router.get('/active', getActiveSubscriptionHandler);
 router.get('/', getUserSubscriptionsHandler);
 
-router.post(
-  '/purchase',
-  validator(purchaseSubscriptionRequestSchema),
-  purchaseSubscriptionHandler,
-);
+router.post('/purchase', validator(purchaseSubscriptionRequestSchema), purchaseSubscriptionHandler);
+router.post('/restore', validator(restoreSubscriptionRequestSchema), restoreSubscriptionHandler);
 
 // Webhook'lar (Apple/Google'dan)
 router.post('/apple', validator(appleWebhookSchema), handleAppleWebhookHandler);

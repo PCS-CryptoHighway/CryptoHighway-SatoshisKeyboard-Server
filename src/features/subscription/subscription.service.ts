@@ -243,6 +243,30 @@ async function createOrUpdateSubscription(
       },
     });
 
+    // Rol ataması (sadece ACTIVE durumda)
+    const roleToAssignId = subscriptionPlan.roleToAssignId;
+    if (roleToAssignId && status === SubscriptionStatus.ACTIVE) {
+      await tx.userRole.upsert({
+        where: {
+          userId_roleId: {
+            userId,
+            roleId: roleToAssignId,
+          },
+        },
+        update: {},
+        create: {
+          userId,
+          roleId: roleToAssignId,
+        },
+      });
+
+      logger.info('subscription.role.assigned', {
+        userId,
+        roleId: roleToAssignId,
+        reason: 'webhook_new_subscription',
+      });
+    }
+
     logger.info('subscription.created.fromWebhook', {
       subscriptionId: subscription.id,
       userId,
@@ -334,14 +358,61 @@ async function updateSubscriptionStatus(
     });
   }
 
-  // Aboneliği güncelle (role atama/kaldırma yok)
-  await prisma.userSubscription.update({
-    where: { id: subscription.id },
-    data: {
-      status,
-      expiresAt,
-      isAutoRenewing: subscription.isAutoRenewing,
-    },
+  // Aboneliği güncelle ve rol yönetimini yap
+  const roleToAssignId = subscription.subscriptionPlan.roleToAssignId;
+  const userId = subscription.userId;
+
+  await prisma.$transaction(async tx => {
+    // Status güncelle
+    await tx.userSubscription.update({
+      where: { id: subscription.id },
+      data: {
+        status,
+        expiresAt,
+        isAutoRenewing: subscription.isAutoRenewing,
+      },
+    });
+
+    // Rol yönetimi
+    if (roleToAssignId) {
+      if (status === SubscriptionStatus.ACTIVE) {
+        // Aktif abonelik - rolü ata
+        await tx.userRole.upsert({
+          where: {
+            userId_roleId: {
+              userId,
+              roleId: roleToAssignId,
+            },
+          },
+          update: {},
+          create: {
+            userId,
+            roleId: roleToAssignId,
+          },
+        });
+
+        logger.info('subscription.role.assigned', {
+          userId,
+          roleId: roleToAssignId,
+          reason: 'webhook_active',
+        });
+      } else if (status === SubscriptionStatus.EXPIRED || status === SubscriptionStatus.CANCELED) {
+        // Expired veya Canceled - rolü kaldır
+        await tx.userRole.deleteMany({
+          where: {
+            userId,
+            roleId: roleToAssignId,
+          },
+        });
+
+        logger.info('subscription.role.removed', {
+          userId,
+          roleId: roleToAssignId,
+          reason: `webhook_${status.toLowerCase()}`,
+        });
+      }
+      // PAST_DUE durumunda rol kalır (grace period)
+    }
   });
 }
 

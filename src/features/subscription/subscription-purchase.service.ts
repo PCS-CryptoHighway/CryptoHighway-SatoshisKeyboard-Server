@@ -47,7 +47,9 @@ export const purchaseSubscription = async (data: {
 
     const subscriptionPlan = storeProduct.subscriptionPlans[0];
     const providerProductId =
-      provider === PaymentProvider.APPLE ? storeProduct.appleProductId : storeProduct.googleProductId;
+      provider === PaymentProvider.APPLE
+        ? storeProduct.appleProductId
+        : storeProduct.googleProductId;
 
     // Satın alma doğrulama
     const validationResult = await storeProviderService.validate({
@@ -69,7 +71,8 @@ export const purchaseSubscription = async (data: {
       );
     }
 
-    const originalTransactionId = validationResult.originalTransactionId || validationResult.transactionId;
+    const originalTransactionId =
+      validationResult.originalTransactionId || validationResult.transactionId;
 
     // Abonelik detaylarını al (expiry date için)
     let expiresAt: Date | null = null;
@@ -109,6 +112,30 @@ export const purchaseSubscription = async (data: {
         },
       });
 
+      // Kullanıcıya abonelik rolünü ata
+      const roleToAssignId = subscriptionPlan.roleToAssignId;
+      if (roleToAssignId) {
+        await tx.userRole.upsert({
+          where: {
+            userId_roleId: {
+              userId,
+              roleId: roleToAssignId,
+            },
+          },
+          update: {}, // Zaten varsa güncelleme yapma
+          create: {
+            userId,
+            roleId: roleToAssignId,
+          },
+        });
+
+        logger.info('subscription.role.assigned', {
+          userId,
+          roleId: roleToAssignId,
+          subscriptionId: newSubscription.id,
+        });
+      }
+
       logger.info('subscription.purchase.success', {
         subscriptionId: newSubscription.id,
         userId,
@@ -124,4 +151,3 @@ export const purchaseSubscription = async (data: {
     throw prismaProblems(error, 'SubscriptionPurchase');
   }
 };
-
