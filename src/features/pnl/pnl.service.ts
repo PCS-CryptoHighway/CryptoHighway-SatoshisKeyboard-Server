@@ -100,29 +100,51 @@ export const calculateCurrentNetWorth = async (userId: string): Promise<NetWorth
  * External withdrawals (Cashout) would naturally decrease PnL with this formula,
  * but since that feature is not active/defined, we assume PnL drops are valid "losses" or "cashouts".
  */
+/**
+ * Gets PnL statistics for 24h and 7d periods.
+ * Formula: PnL = Current Net Worth - Start Net Worth.
+ *
+ * Logic:
+ * - Deposit (TopUp): Increases Current Net Worth -> PnL INCREASES (Gamified Hype).
+ * - Buying Items/Positions: Moves Balance -> Inventory/Reserved. Net Worth stays same -> PnL stays same.
+ * - Selling Items (Profit): Increases Net Worth -> PnL Increases.
+ * - Trading Loss / Bad Refinement: Decreases Net Worth -> PnL Decreases.
+ *
+ * "Withdrawal" in this context refers to internal spending (buying assets), which is safe.
+ * External withdrawals (Cashout) would naturally decrease PnL with this formula,
+ * but since that feature is not active/defined, we assume PnL drops are valid "losses" or "cashouts".
+ */
 export const getPnlStats = async (userId: string): Promise<PnLResponse> => {
   const current = await calculateCurrentNetWorth(userId);
   const now = new Date();
 
-  // 24h ago
-  const date24h = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-  const snapshot24h = await prisma.walletSnapshot.findFirst({
-    where: {
-      wallet: { userId },
-      snapshotDate: { lte: date24h },
-    },
-    orderBy: { snapshotDate: 'desc' },
-  });
+  // Helper to get base snapshot
+  const getBaseSnapshot = async (lookbackMs: number) => {
+    const targetDate = new Date(now.getTime() - lookbackMs);
 
-  // 7d ago
-  const date7d = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-  const snapshot7d = await prisma.walletSnapshot.findFirst({
-    where: {
-      wallet: { userId },
-      snapshotDate: { lte: date7d },
-    },
-    orderBy: { snapshotDate: 'desc' },
-  });
+    // 1. Try to find a snapshot older than targetDate (e.g. > 24h ago)
+    const exactSnapshot = await prisma.walletSnapshot.findFirst({
+      where: {
+        wallet: { userId },
+        snapshotDate: { lte: targetDate },
+      },
+      orderBy: { snapshotDate: 'desc' }, // Closest to targetDate from the past
+    });
+
+    if (exactSnapshot) return exactSnapshot;
+
+    // 2. Fallback (Cold Start): If no snapshot > 24h exists, get the OLDEST snapshot available.
+    // This allows users to see PnL change even if they started tracking 1 hour ago.
+    const oldestSnapshot = await prisma.walletSnapshot.findFirst({
+      where: { wallet: { userId } },
+      orderBy: { snapshotDate: 'asc' }, // Oldest first
+    });
+
+    return oldestSnapshot;
+  };
+
+  const snapshot24h = await getBaseSnapshot(24 * 60 * 60 * 1000);
+  const snapshot7d = await getBaseSnapshot(7 * 24 * 60 * 60 * 1000);
 
   const calcPnL = (startValue: number) => {
     if (!startValue) return { value: 0, percentage: 0 };
@@ -131,7 +153,7 @@ export const getPnlStats = async (userId: string): Promise<PnLResponse> => {
     return { value, percentage };
   };
 
-  const pnl24h = calcPnL(snapshot24h ? Number(snapshot24h.totalNetWorthUsd) : current.total); // If no snapshot, 0 pnl
+  const pnl24h = calcPnL(snapshot24h ? Number(snapshot24h.totalNetWorthUsd) : current.total);
   const pnl7d = calcPnL(snapshot7d ? Number(snapshot7d.totalNetWorthUsd) : current.total);
 
   return {

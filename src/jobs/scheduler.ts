@@ -51,8 +51,9 @@ export const initializeJobs = () => {
     },
   );
 
+  // Hourly Wallet Snapshot (Rolling PnL desteği için)
   cron.schedule(
-    '0 0 * * *',
+    '0 * * * *',
     async () => {
       logger.info('cron:wallet.snapshot.triggered', {
         time: new Date().toISOString(),

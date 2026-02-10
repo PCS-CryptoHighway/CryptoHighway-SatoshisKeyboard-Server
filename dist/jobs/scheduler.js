@@ -78,7 +78,8 @@ const initializeJobs = () => {
     }, {
         timezone: 'UTC',
     });
-    node_cron_1.default.schedule('0 0 * * *', async () => {
+    // Hourly Wallet Snapshot (Rolling PnL desteği için)
+    node_cron_1.default.schedule('0 * * * *', async () => {
         logger_1.default.info('cron:wallet.snapshot.triggered', {
             time: new Date().toISOString(),
         });
