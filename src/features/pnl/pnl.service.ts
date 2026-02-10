@@ -131,23 +131,64 @@ export const getPnlStats = async (userId: string): Promise<PnLResponse> => {
       orderBy: { snapshotDate: 'desc' }, // Closest to targetDate from the past
     });
 
-    if (exactSnapshot) return exactSnapshot;
+    // If we found a valid non-zero snapshot older than 24h, use it.
+    if (exactSnapshot && Number(exactSnapshot.totalNetWorthUsd) > 0) {
+      return exactSnapshot;
+    }
 
-    // 2. Fallback (Cold Start): If no snapshot > 24h exists, get the OLDEST snapshot available.
-    // This allows users to see PnL change even if they started tracking 1 hour ago.
+    // 2. Fallback: If 24h ago was 0 (or didn't exist), find the FIRST NON-ZERO snapshot ever.
+    // This helps "Day 1" users seeing their PnL relative to their first deposit/activity
+    // rather than relative to 0 (which would just be +100% profit).
+    const firstNonZero = await prisma.walletSnapshot.findFirst({
+      where: {
+        wallet: { userId },
+        totalNetWorthUsd: { gt: 0 },
+      },
+      orderBy: { snapshotDate: 'asc' }, // Oldest first
+    });
+
+    if (firstNonZero) return firstNonZero;
+
+    // 3. Absolute fallback to oldest if everything is 0
     const oldestSnapshot = await prisma.walletSnapshot.findFirst({
       where: { wallet: { userId } },
-      orderBy: { snapshotDate: 'asc' }, // Oldest first
+      orderBy: { snapshotDate: 'asc' },
     });
 
     return oldestSnapshot;
   };
 
+  /*
   const snapshot24h = await getBaseSnapshot(24 * 60 * 60 * 1000);
   const snapshot7d = await getBaseSnapshot(7 * 24 * 60 * 60 * 1000);
+  */
+
+  // Debug Logging
+  const snapshot24h = await getBaseSnapshot(24 * 60 * 60 * 1000);
+  console.log('PnL Debug [24h]:', {
+    userId,
+    current: current.total,
+    foundSnapshotId: snapshot24h?.id,
+    foundSnapshotDate: snapshot24h?.snapshotDate,
+    foundSnapshotValue: snapshot24h?.totalNetWorthUsd,
+    lookbackDate: new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString(),
+  });
+
+  const snapshot7d = await getBaseSnapshot(7 * 24 * 60 * 60 * 1000);
+  console.log('PnL Debug [7d]:', {
+    userId,
+    foundSnapshotId: snapshot7d?.id,
+    foundSnapshotDate: snapshot7d?.snapshotDate,
+  });
 
   const calcPnL = (startValue: number) => {
-    if (!startValue) return { value: 0, percentage: 0 };
+    // If start value is 0, but we have a current value, it means infinite growth (or 100% for display)
+    // If both are 0, no change.
+    if (startValue === 0) {
+      if (current.total > 0) return { value: current.total, percentage: 100 };
+      return { value: 0, percentage: 0 };
+    }
+
     const value = current.total - startValue;
     const percentage = (value / startValue) * 100;
     return { value, percentage };
