@@ -144,15 +144,20 @@ export const listItem = async (
   }
 };
 
-export const addItemToUser = async (db: Tx = prisma, userId: string, itemId: string) => {
+export const addItemToUser = async (
+  db: Tx = prisma,
+  userId: string,
+  itemId: string,
+  level: number = 0,
+) => {
   try {
-    logger.debug('item.add.to.user.start', { userId, itemId });
+    logger.debug('item.add.to.user.start', { userId, itemId, level });
     const userItem = await db.userItem.upsert({
-      where: { user_item_unique_user_item: { userId, itemId } },
+      where: { user_item_unique_user_item: { userId, itemId, level } },
       update: { quantity: { increment: 1 } },
-      create: { userId, itemId, quantity: 1 },
+      create: { userId, itemId, level, quantity: 1 },
     });
-    logger.info('item.add.to.user.success', { userId, itemId });
+    logger.info('item.add.to.user.success', { userId, itemId, level });
     return userItem;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -165,15 +170,16 @@ export const addItemToUserWithQuantity = async (
   userId: string,
   itemId: string,
   quantity: number,
+  level: number = 0,
 ) => {
   try {
-    logger.debug('item.add.to.user.with.quantity.start', { userId, itemId, quantity });
+    logger.debug('item.add.to.user.with.quantity.start', { userId, itemId, quantity, level });
     const userItem = await db.userItem.upsert({
-      where: { user_item_unique_user_item: { userId, itemId } },
+      where: { user_item_unique_user_item: { userId, itemId, level } },
       update: { quantity: { increment: quantity } },
-      create: { userId, itemId, quantity },
+      create: { userId, itemId, level, quantity },
     });
-    logger.info('item.add.to.user.with.quantity.success', { userId, itemId, quantity });
+    logger.info('item.add.to.user.with.quantity.success', { userId, itemId, quantity, level });
     return userItem;
   } catch (error) {
     if (error instanceof HttpError) throw error;

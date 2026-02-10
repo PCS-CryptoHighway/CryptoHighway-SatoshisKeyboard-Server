@@ -553,6 +553,7 @@ const calculateUserGoldStats = async (userId) => {
                 user_item_unique_user_item: {
                     userId,
                     itemId: goldItem.id,
+                    level: 0, // Gold has no level system
                 },
             },
             select: { quantity: true },

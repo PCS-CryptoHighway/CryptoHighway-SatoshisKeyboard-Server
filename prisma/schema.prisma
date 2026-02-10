@@ -226,6 +226,7 @@ model UserItem {
   userId    String
   itemId    String
   quantity  Int      @default(1)
+  level     Int      @default(0)
   createdAt DateTime @default(now())
 
   user                      User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -236,7 +237,7 @@ model UserItem {
   marketItemReservations    MarketItemReservation[]
   userItemEquipments        UserItemEquipment[]
 
-  @@unique([userId, itemId], name: "user_item_unique_user_item")
+  @@unique([userId, itemId, level], name: "user_item_unique_user_item")
   @@index([userId, itemId], map: "idx_useritem_user_item")
 }
 

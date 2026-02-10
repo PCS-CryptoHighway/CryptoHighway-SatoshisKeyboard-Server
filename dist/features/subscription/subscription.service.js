@@ -148,6 +148,28 @@ async function createOrUpdateSubscription(userId, storeProductId, originalTransa
                 subscriptionPlan: true,
             },
         });
+        // Rol ataması (sadece ACTIVE durumda)
+        const roleToAssignId = subscriptionPlan.roleToAssignId;
+        if (roleToAssignId && status === client_1.SubscriptionStatus.ACTIVE) {
+            await tx.userRole.upsert({
+                where: {
+                    userId_roleId: {
+                        userId,
+                        roleId: roleToAssignId,
+                    },
+                },
+                update: {},
+                create: {
+                    userId,
+                    roleId: roleToAssignId,
+                },
+            });
+            logger_1.default.info('subscription.role.assigned', {
+                userId,
+                roleId: roleToAssignId,
+                reason: 'webhook_new_subscription',
+            });
+        }
         logger_1.default.info('subscription.created.fromWebhook', {
             subscriptionId: subscription.id,
             userId,
@@ -225,14 +247,58 @@ async function updateSubscriptionStatus(originalTransactionId, status, expiresAt
             return newSubscription;
         });
     }
-    // Aboneliği güncelle (role atama/kaldırma yok)
-    await db_1.default.userSubscription.update({
-        where: { id: subscription.id },
-        data: {
-            status,
-            expiresAt,
-            isAutoRenewing: subscription.isAutoRenewing,
-        },
+    // Aboneliği güncelle ve rol yönetimini yap
+    const roleToAssignId = subscription.subscriptionPlan.roleToAssignId;
+    const userId = subscription.userId;
+    await db_1.default.$transaction(async (tx) => {
+        // Status güncelle
+        await tx.userSubscription.update({
+            where: { id: subscription.id },
+            data: {
+                status,
+                expiresAt,
+                isAutoRenewing: subscription.isAutoRenewing,
+            },
+        });
+        // Rol yönetimi
+        if (roleToAssignId) {
+            if (status === client_1.SubscriptionStatus.ACTIVE) {
+                // Aktif abonelik - rolü ata
+                await tx.userRole.upsert({
+                    where: {
+                        userId_roleId: {
+                            userId,
+                            roleId: roleToAssignId,
+                        },
+                    },
+                    update: {},
+                    create: {
+                        userId,
+                        roleId: roleToAssignId,
+                    },
+                });
+                logger_1.default.info('subscription.role.assigned', {
+                    userId,
+                    roleId: roleToAssignId,
+                    reason: 'webhook_active',
+                });
+            }
+            else if (status === client_1.SubscriptionStatus.EXPIRED || status === client_1.SubscriptionStatus.CANCELED) {
+                // Expired veya Canceled - rolü kaldır
+                await tx.userRole.deleteMany({
+                    where: {
+                        userId,
+                        roleId: roleToAssignId,
+                    },
+                });
+                logger_1.default.info('subscription.role.removed', {
+                    userId,
+                    roleId: roleToAssignId,
+                    reason: `webhook_${status.toLowerCase()}`,
+                });
+            }
+            // PAST_DUE durumunda rol kalır (grace period)
+        }
     });
 }
 async function updateAutoRenewStatus(originalTransactionId, isAutoRenewing) {

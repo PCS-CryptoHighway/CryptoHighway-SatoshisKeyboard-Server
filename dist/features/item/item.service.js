@@ -141,15 +141,15 @@ const listItem = async (req) => {
     }
 };
 exports.listItem = listItem;
-const addItemToUser = async (db = db_1.default, userId, itemId) => {
+const addItemToUser = async (db = db_1.default, userId, itemId, level = 0) => {
     try {
-        logger_1.default.debug('item.add.to.user.start', { userId, itemId });
+        logger_1.default.debug('item.add.to.user.start', { userId, itemId, level });
         const userItem = await db.userItem.upsert({
-            where: { user_item_unique_user_item: { userId, itemId } },
+            where: { user_item_unique_user_item: { userId, itemId, level } },
             update: { quantity: { increment: 1 } },
-            create: { userId, itemId, quantity: 1 },
+            create: { userId, itemId, level, quantity: 1 },
         });
-        logger_1.default.info('item.add.to.user.success', { userId, itemId });
+        logger_1.default.info('item.add.to.user.success', { userId, itemId, level });
         return userItem;
     }
     catch (error) {
@@ -159,15 +159,15 @@ const addItemToUser = async (db = db_1.default, userId, itemId) => {
     }
 };
 exports.addItemToUser = addItemToUser;
-const addItemToUserWithQuantity = async (db = db_1.default, userId, itemId, quantity) => {
+const addItemToUserWithQuantity = async (db = db_1.default, userId, itemId, quantity, level = 0) => {
     try {
-        logger_1.default.debug('item.add.to.user.with.quantity.start', { userId, itemId, quantity });
+        logger_1.default.debug('item.add.to.user.with.quantity.start', { userId, itemId, quantity, level });
         const userItem = await db.userItem.upsert({
-            where: { user_item_unique_user_item: { userId, itemId } },
+            where: { user_item_unique_user_item: { userId, itemId, level } },
             update: { quantity: { increment: quantity } },
-            create: { userId, itemId, quantity },
+            create: { userId, itemId, level, quantity },
         });
-        logger_1.default.info('item.add.to.user.with.quantity.success', { userId, itemId, quantity });
+        logger_1.default.info('item.add.to.user.with.quantity.success', { userId, itemId, quantity, level });
         return userItem;
     }
     catch (error) {

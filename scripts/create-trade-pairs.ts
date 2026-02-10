@@ -2,6 +2,11 @@ import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
+/**
+ * Trade pair oluşturma scripti.
+ * NOT: Trade pair'ler sadece level 0 itemler için oluşturulur.
+ * Level > 0 (refined) itemler marketplace'te al-sat yapılamaz.
+ */
 async function createTradePairs() {
   console.log('🔄 Tüm itemlar çekiliyor...');
 

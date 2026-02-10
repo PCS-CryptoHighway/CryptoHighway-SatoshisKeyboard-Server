@@ -196,6 +196,7 @@ async function seedBotInventories() {
                         user_item_unique_user_item: {
                             userId: bot.userId,
                             itemId: item.id,
+                            level: 0, // Bots always get level 0 items
                         },
                     },
                     update: {
@@ -204,6 +205,7 @@ async function seedBotInventories() {
                     create: {
                         userId: bot.userId,
                         itemId: item.id,
+                        level: 0,
                         quantity,
                     },
                 });

@@ -41,7 +41,9 @@ const purchaseSubscription = async (data) => {
             throw new error_1.HttpError(400, 'Store product has no subscription plan');
         }
         const subscriptionPlan = storeProduct.subscriptionPlans[0];
-        const providerProductId = provider === client_1.PaymentProvider.APPLE ? storeProduct.appleProductId : storeProduct.googleProductId;
+        const providerProductId = provider === client_1.PaymentProvider.APPLE
+            ? storeProduct.appleProductId
+            : storeProduct.googleProductId;
         // Satın alma doğrulama
         const validationResult = await store_provider_1.default.validate({
             provider,
@@ -90,6 +92,28 @@ const purchaseSubscription = async (data) => {
                     subscriptionPlan: true,
                 },
             });
+            // Kullanıcıya abonelik rolünü ata
+            const roleToAssignId = subscriptionPlan.roleToAssignId;
+            if (roleToAssignId) {
+                await tx.userRole.upsert({
+                    where: {
+                        userId_roleId: {
+                            userId,
+                            roleId: roleToAssignId,
+                        },
+                    },
+                    update: {}, // Zaten varsa güncelleme yapma
+                    create: {
+                        userId,
+                        roleId: roleToAssignId,
+                    },
+                });
+                logger_1.default.info('subscription.role.assigned', {
+                    userId,
+                    roleId: roleToAssignId,
+                    subscriptionId: newSubscription.id,
+                });
+            }
             logger_1.default.info('subscription.purchase.success', {
                 subscriptionId: newSubscription.id,
                 userId,

@@ -189,6 +189,7 @@ export async function seedBotInventories(): Promise<{ seeded: number }> {
             user_item_unique_user_item: {
               userId: bot.userId,
               itemId: item.id,
+              level: 0, // Bots always get level 0 items
             },
           },
           update: {
@@ -197,6 +198,7 @@ export async function seedBotInventories(): Promise<{ seeded: number }> {
           create: {
             userId: bot.userId,
             itemId: item.id,
+            level: 0,
             quantity,
           },
         });

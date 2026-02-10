@@ -34,16 +34,21 @@ export async function getUserItemByIdHandler(req: AuthRequest, res: Response, ne
   }
 }
 
-export async function getUserItemByItemIdHandler(req: AuthRequest, res: Response, next: NextFunction) {
+export async function getUserItemByItemIdHandler(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) {
   try {
     const { itemId } = req.params;
     const userId = req.user?.uid || getSecureContext()?.userId;
-    
+    const level = req.query.level !== undefined ? Number(req.query.level) : 0;
+
     if (!userId) {
       return res.status(401).json({ error: 'Unauthorized: userId not found' });
     }
-    
-    const result = await getUserItemByItemId(undefined, userId, itemId);
+
+    const result = await getUserItemByItemId(undefined, userId, itemId, level);
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);
@@ -62,7 +67,11 @@ export async function getUserGameItemsHandler(req: AuthRequest, res: Response, n
 
 // ============== EQUIPMENT HANDLERS ==============
 
-export async function getEquippedGameItemsHandler(req: AuthRequest, res: Response, next: NextFunction) {
+export async function getEquippedGameItemsHandler(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) {
   try {
     const { id: userId, gameSlug } = req.params;
     const result = await getEquippedGameItems(userId, gameSlug);
@@ -92,4 +101,3 @@ export async function unequipUserItemHandler(req: AuthRequest, res: Response, ne
     next(error);
   }
 }
-

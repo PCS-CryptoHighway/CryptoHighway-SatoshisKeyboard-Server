@@ -70,6 +70,7 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
           where: {
             userId: data.userId,
             itemId: tradePair.baseItemId,
+            level: 0, // Only level 0 items can be traded on marketplace
             quantity: { gte: data.quantity },
           },
         });
@@ -153,6 +154,7 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
             where: {
               userId: data.userId,
               itemId: tradePair.quoteItemId,
+              level: 0, // Only level 0 items can be used as quote currency
               quantity: { gte: quoteItemQuantity },
             },
           });
@@ -287,7 +289,7 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
 
         // Base Item transferi (Seller -> Buyer)
         const sellerUserItem = await tx.userItem.findFirst({
-          where: { userId: sellerId, itemId: tradePair.baseItemId },
+          where: { userId: sellerId, itemId: tradePair.baseItemId, level: 0 },
         });
 
         if (sellerUserItem) {
@@ -314,7 +316,7 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
           // ITEM transferi (örn: GOLD transferi)
           const quoteItemQuantity = Math.ceil(match.price.mul(match.matchedQuantity).toNumber());
           const buyerQuoteItem = await tx.userItem.findFirst({
-            where: { userId: buyerId, itemId: tradePair.quoteItemId! },
+            where: { userId: buyerId, itemId: tradePair.quoteItemId!, level: 0 },
           });
 
           if (buyerQuoteItem) {

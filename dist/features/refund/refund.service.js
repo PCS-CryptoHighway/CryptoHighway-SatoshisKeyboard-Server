@@ -108,6 +108,7 @@ const processRefund = async (cmd) => {
                         user_item_unique_user_item: {
                             userId: purchase.userId,
                             itemId: refundItemId,
+                            level: 0, // Refunded items from Caravan are always level 0
                         },
                     },
                 });

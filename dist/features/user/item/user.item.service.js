@@ -189,12 +189,12 @@ const getUserItemById = async (db = db_1.default, userItemId) => {
     }
 };
 exports.getUserItemById = getUserItemById;
-const getUserItemByItemId = async (db = db_1.default, userId, itemId) => {
+const getUserItemByItemId = async (db = db_1.default, userId, itemId, level = 0) => {
     try {
-        logger_1.default.debug('userItem.getByItemId.start', { userId, itemId });
-        // userId ve itemId ile unique constraint kullanarak userItem'ı bul
+        logger_1.default.debug('userItem.getByItemId.start', { userId, itemId, level });
+        // userId, itemId, level ile unique constraint kullanarak userItem'ı bul
         const userItem = await db.userItem.findUnique({
-            where: { user_item_unique_user_item: { userId, itemId } },
+            where: { user_item_unique_user_item: { userId, itemId, level } },
             select: {
                 id: true,
                 userId: true,
@@ -365,11 +365,17 @@ async function transferUserItem(tx, cmd) {
     });
     if (dec.count === 0)
         throw new error_1.HttpError(400, 'INSUFFICIENT_QUANTITY');
-    // 2) Alıcıya ekle (composite unique: userId+itemId)
+    // 2) Alıcıya ekle (composite unique: userId+itemId+level)
+    // Transfer edilen item aynı level'da alıcıya eklenir
+    const sellerItem = await tx.userItem.findUnique({
+        where: { id: fromUserItemId },
+        select: { level: true },
+    });
+    const itemLevel = sellerItem?.level ?? 0;
     await tx.userItem.upsert({
-        where: { user_item_unique_user_item: { userId: toUserId, itemId } }, // <-- doğru selector adı
+        where: { user_item_unique_user_item: { userId: toUserId, itemId, level: itemLevel } },
         update: { quantity: { increment: quantity } },
-        create: { userId: toUserId, itemId, quantity },
+        create: { userId: toUserId, itemId, level: itemLevel, quantity },
     });
     logger_1.default.info('userItem.transfer.success', {
         fromUserItemId,
@@ -418,7 +424,7 @@ async function getUserGameItems(userId, game) {
         throw (0, problems_1.prismaProblems)(error, 'UserItem');
     }
 }
-async function consumeUserItemByCode(tx, userId, itemCode, quantity) {
+async function consumeUserItemByCode(tx, userId, itemCode, quantity, level = 0) {
     try {
         const item = await tx.item.findUnique({
             where: { itemCode },
@@ -428,7 +434,7 @@ async function consumeUserItemByCode(tx, userId, itemCode, quantity) {
             throw new error_1.HttpError(404, `Item ${itemCode} not found`);
         }
         const userItem = await tx.userItem.findUnique({
-            where: { user_item_unique_user_item: { userId, itemId: item.id } },
+            where: { user_item_unique_user_item: { userId, itemId: item.id, level } },
         });
         if (!userItem || userItem.quantity < quantity) {
             const errorCode = itemCode === 'GOLD' ? 'INSUFFICIENT_GOLD' : `INSUFFICIENT_${itemCode}`;
@@ -445,7 +451,7 @@ async function consumeUserItemByCode(tx, userId, itemCode, quantity) {
         throw (0, problems_1.prismaProblems)(error, 'UserItem');
     }
 }
-async function addUserItemByCode(tx, userId, itemCode, quantity) {
+async function addUserItemByCode(tx, userId, itemCode, quantity, level = 0) {
     try {
         const item = await tx.item.findUnique({
             where: { itemCode },
@@ -455,9 +461,9 @@ async function addUserItemByCode(tx, userId, itemCode, quantity) {
             throw new error_1.HttpError(404, `Item ${itemCode} not found`);
         }
         return await tx.userItem.upsert({
-            where: { user_item_unique_user_item: { userId, itemId: item.id } },
+            where: { user_item_unique_user_item: { userId, itemId: item.id, level } },
             update: { quantity: { increment: quantity } },
-            create: { userId, itemId: item.id, quantity },
+            create: { userId, itemId: item.id, level, quantity },
         });
     }
     catch (error) {

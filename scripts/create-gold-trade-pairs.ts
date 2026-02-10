@@ -6,6 +6,9 @@ const prisma = new PrismaClient();
  * GOLD item'ı ile tüm diğer itemler arasında TradePair oluşturur.
  * Bu sayede kullanıcılar GOLD ile diğer itemleri alıp satabilir.
  *
+ * NOT: Trade pair'ler sadece level 0 itemler için geçerlidir.
+ * Level > 0 (refined) itemler marketplace'te al-sat yapılamaz.
+ *
  * Örnek: SILVER/GOLD, DIAMOND/GOLD, POTION/GOLD vb.
  */
 async function createGoldTradePairs() {

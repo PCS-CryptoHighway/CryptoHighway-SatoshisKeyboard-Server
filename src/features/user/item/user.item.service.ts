@@ -5,7 +5,12 @@ import { buildOrderBy } from '../../../utils/order-by';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { Prisma, UserItemReservationStatus, MarketItemReservationStatus } from '@prisma/client';
 import { USER_ITEM_SORT_CFG, USER_ITEM_CURSOR_DEFAULTS } from './user.item.config';
-import { EquippedGameItemView, UserGameItemView, UserItemDetailView, UserItemListView } from './user.item.types';
+import {
+  EquippedGameItemView,
+  UserGameItemView,
+  UserItemDetailView,
+  UserItemListView,
+} from './user.item.types';
 import { prismaProblems } from '../../../utils/problems';
 import { ErrorCode, HttpError } from '../../../core/types/error';
 import prisma from '../../../core/config/db';
@@ -219,13 +224,14 @@ export const getUserItemByItemId = async (
   db: Tx = prisma,
   userId: string,
   itemId: string,
+  level: number = 0,
 ): Promise<UserItemDetailView> => {
   try {
-    logger.debug('userItem.getByItemId.start', { userId, itemId });
+    logger.debug('userItem.getByItemId.start', { userId, itemId, level });
 
-    // userId ve itemId ile unique constraint kullanarak userItem'ı bul
+    // userId, itemId, level ile unique constraint kullanarak userItem'ı bul
     const userItem = await db.userItem.findUnique({
-      where: { user_item_unique_user_item: { userId, itemId } },
+      where: { user_item_unique_user_item: { userId, itemId, level } },
       select: {
         id: true,
         userId: true,
@@ -421,11 +427,17 @@ export async function transferUserItem(tx: TxOnly, cmd: unknown) {
   });
   if (dec.count === 0) throw new HttpError(400, 'INSUFFICIENT_QUANTITY');
 
-  // 2) Alıcıya ekle (composite unique: userId+itemId)
+  // 2) Alıcıya ekle (composite unique: userId+itemId+level)
+  // Transfer edilen item aynı level'da alıcıya eklenir
+  const sellerItem = await tx.userItem.findUnique({
+    where: { id: fromUserItemId },
+    select: { level: true },
+  });
+  const itemLevel = sellerItem?.level ?? 0;
   await tx.userItem.upsert({
-    where: { user_item_unique_user_item: { userId: toUserId, itemId } }, // <-- doğru selector adı
+    where: { user_item_unique_user_item: { userId: toUserId, itemId, level: itemLevel } },
     update: { quantity: { increment: quantity } },
-    create: { userId: toUserId, itemId, quantity },
+    create: { userId: toUserId, itemId, level: itemLevel, quantity },
   });
 
   logger.info('userItem.transfer.success', {
@@ -488,6 +500,7 @@ export async function consumeUserItemByCode(
   userId: string,
   itemCode: string,
   quantity: number,
+  level: number = 0,
 ) {
   try {
     const item = await tx.item.findUnique({
@@ -500,7 +513,7 @@ export async function consumeUserItemByCode(
     }
 
     const userItem = await tx.userItem.findUnique({
-      where: { user_item_unique_user_item: { userId, itemId: item.id } },
+      where: { user_item_unique_user_item: { userId, itemId: item.id, level } },
     });
 
     if (!userItem || userItem.quantity < quantity) {
@@ -523,6 +536,7 @@ export async function addUserItemByCode(
   userId: string,
   itemCode: string,
   quantity: number,
+  level: number = 0,
 ) {
   try {
     const item = await tx.item.findUnique({
@@ -535,9 +549,9 @@ export async function addUserItemByCode(
     }
 
     return await tx.userItem.upsert({
-      where: { user_item_unique_user_item: { userId, itemId: item.id } },
+      where: { user_item_unique_user_item: { userId, itemId: item.id, level } },
       update: { quantity: { increment: quantity } },
-      create: { userId, itemId: item.id, quantity },
+      create: { userId, itemId: item.id, level, quantity },
     });
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -630,7 +644,12 @@ export async function equipUserItem(
     });
 
     if (!userItem) {
-      throw new HttpError(404, 'UserItem not found or not available', undefined, ErrorCode.ENTITY_NOT_FOUND);
+      throw new HttpError(
+        404,
+        'UserItem not found or not available',
+        undefined,
+        ErrorCode.ENTITY_NOT_FOUND,
+      );
     }
 
     // Zaten bu oyunda equipped mı kontrol et

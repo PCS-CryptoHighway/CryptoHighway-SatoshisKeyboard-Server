@@ -36,10 +36,11 @@ async function getUserItemByItemIdHandler(req, res, next) {
     try {
         const { itemId } = req.params;
         const userId = req.user?.uid || (0, context_1.getSecureContext)()?.userId;
+        const level = req.query.level !== undefined ? Number(req.query.level) : 0;
         if (!userId) {
             return res.status(401).json({ error: 'Unauthorized: userId not found' });
         }
-        const result = await (0, user_item_service_1.getUserItemByItemId)(undefined, userId, itemId);
+        const result = await (0, user_item_service_1.getUserItemByItemId)(undefined, userId, itemId, level);
         res.status(200).json({ data: result });
     }
     catch (error) {

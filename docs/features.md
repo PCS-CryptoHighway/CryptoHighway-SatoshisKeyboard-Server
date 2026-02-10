@@ -74,6 +74,19 @@ Konum: `src/features/item`
   - `item.fetchers.ts` (varsa): Includes fetcher’lar.
   - `item.types.ts`: Komut/istek tipleri.
 
+## Refinement (Reforged)
+
+Konum: `src/features/refinement`
+
+- Amaç: Eşya yükseltme (+ basma) ve Paragon sistemi.
+- Temel Endpointler: POST `/refinement/refine`
+- Dosyalar:
+  - `refinement.controller.ts`: İstek karşılama ve yanıt oluşturma.
+  - `refinement.route.ts`: Endpoint tanımları.
+  - `refinement.schema.ts`: Payload (`userItemId`, `useCopyItem`) doğrulama.
+  - `refinement.service.ts`: Validasyon, malzeme tüketimi, şans hesabı ve transactional veritabanı işlemi.
+  - `refinement.config.ts`: Seviyelere göre başarı oranları ve maliyet kuralları.
+
 ## Configuration
 
 Konum: `src/features/configuration`
