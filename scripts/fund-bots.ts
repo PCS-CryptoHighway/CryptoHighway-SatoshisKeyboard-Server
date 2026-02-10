@@ -196,7 +196,7 @@ async function fundBots(botUserIds: string[]) {
 
       if (currentQty < targetQty) {
         await prisma.userItem.upsert({
-          where: { user_item_unique_user_item: { userId, itemId } },
+          where: { user_item_unique_user_item: { userId, itemId, level: 0 } },
           create: { userId, itemId, quantity: targetQty },
           update: { quantity: { increment: targetQty - currentQty } },
         });
@@ -217,8 +217,8 @@ async function fundBots(botUserIds: string[]) {
 
         if (currentGold < targetGold) {
           await prisma.userItem.upsert({
-            where: { user_item_unique_user_item: { userId, itemId: goldItem.id } },
-            create: { userId, itemId: goldItem.id, quantity: targetGold },
+            where: { user_item_unique_user_item: { userId, itemId: goldItem.id, level: 0 } },
+            create: { userId, itemId: goldItem.id, quantity: targetGold, level: 0 },
             update: { quantity: { increment: targetGold - currentGold } },
           });
         }
