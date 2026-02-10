@@ -5,7 +5,7 @@ const pnl_service_1 = require("./pnl.service");
 const wallet_job_1 = require("../../jobs/wallet.job");
 const getPnlStatsHandler = async (req, res) => {
     try {
-        const userId = req.user.id; // Authenticated user
+        const userId = req.user.uid; // Firebase UID
         const stats = await (0, pnl_service_1.getPnlStats)(userId);
         res.json({ data: stats });
     }
@@ -17,7 +17,7 @@ const getPnlStatsHandler = async (req, res) => {
 exports.getPnlStatsHandler = getPnlStatsHandler;
 const triggerPortfolioSnapshotHandler = async (req, res) => {
     try {
-        const userId = req.user.id;
+        const userId = req.user.uid;
         console.log(`Manual Portfolio Snapshot triggered by Admin (${userId})`);
         // Trigger the job logic
         // Running in background to avoid timeout if many users

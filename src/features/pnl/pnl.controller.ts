@@ -5,7 +5,7 @@ import { processDailyWalletSnapshots } from '../../jobs/wallet.job';
 
 export const getPnlStatsHandler = async (req: AuthRequest, res: Response) => {
   try {
-    const userId = req.user!.id; // Authenticated user
+    const userId = req.user!.uid; // Firebase UID
     const stats = await getPnlStats(userId);
     res.json({ data: stats });
   } catch (error) {
@@ -16,7 +16,7 @@ export const getPnlStatsHandler = async (req: AuthRequest, res: Response) => {
 
 export const triggerPortfolioSnapshotHandler = async (req: AuthRequest, res: Response) => {
   try {
-    const userId = req.user!.id;
+    const userId = req.user!.uid;
 
     console.log(`Manual Portfolio Snapshot triggered by Admin (${userId})`);
 
