@@ -46,6 +46,7 @@ import marketplaceRouter from './features/marketplace/marketplace.route';
 import botRouter from './features/bot/bot.route';
 import refinementRouter from './features/refinement/refinement.route';
 import showcaseRouter from './features/showcase/showcase.route';
+import pnlRouter from './features/pnl/pnl.route';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -118,6 +119,7 @@ app.use('/app-info', appInfoProtectedRouter);
 app.use('/admin/bots', botRouter); // Admin bot management
 app.use('/refinement', refinementRouter);
 app.use('/showcase', showcaseRouter);
+app.use('/pnl', pnlRouter);
 app.use(errorMiddleware);
 
 export default app;

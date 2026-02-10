@@ -113,6 +113,11 @@ model WalletSnapshot {
   usdBalance   Decimal  @db.Decimal(36, 0)
   pcsBalance   Decimal  @db.Decimal(36, 0)
   goldBalance  Decimal  @db.Decimal(36, 0)
+
+  // PnL Fields
+  inventoryUsdValue Decimal @default(0) @db.Decimal(36, 2)
+  totalNetWorthUsd  Decimal @default(0) @db.Decimal(36, 2)
+
   snapshotDate DateTime @default(now())
 
   @@unique([walletId, snapshotDate])

@@ -1,45 +1,53 @@
 import prisma from '../core/config/db';
 import logger from '../core/config/logger';
-import { Decimal } from '@prisma/client/runtime/library';
+import { calculateCurrentNetWorth } from '../features/pnl/pnl.service';
 
 export const processDailyWalletSnapshots = async () => {
-  const now = new Date();
-  const todayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-
-  logger.info('wallet.job.snapshot.start', { time: todayStart.toISOString() });
+  logger.info('wallet.job.snapshot.start');
 
   try {
-    const wallets = await prisma.wallet.findMany();
+    const wallets = await prisma.wallet.findMany({
+      select: { id: true, userId: true },
+    });
 
     if (wallets.length === 0) {
       logger.info('wallet.job.snapshot.no_wallets');
       return;
     }
 
-    const snapshotData = wallets.map(wallet => ({
-      walletId: wallet.id,
-      usdBalance: wallet.usdBalance,
-      goldBalance: (wallet as any).goldBalance ?? (wallet as any).pcsBalance ?? new Decimal(0),
-      pcsBalance: wallet.pcsBalance,
-      snapshotDate: todayStart,
-    }));
+    let count = 0;
+    for (const wallet of wallets) {
+      try {
+        const netWorth = await calculateCurrentNetWorth(wallet.userId);
 
-    const result = await prisma.walletSnapshot.createMany({
-      data: snapshotData,
-      skipDuplicates: true,
-    });
+        await prisma.walletSnapshot.create({
+          data: {
+            walletId: wallet.id,
+            usdBalance: netWorth.usdBalance,
+            pcsBalance: 0,
+            goldBalance: 0,
+            inventoryUsdValue: netWorth.inventoryValue,
+            totalNetWorthUsd: netWorth.total,
+            snapshotDate: new Date(),
+          },
+        });
+        count++;
+      } catch (err) {
+        logger.error(`Failed to snapshot wallet ${wallet.id}`, { error: err });
+      }
+    }
 
+    // Cleanup snapshots older than 90 days (Extended from 7 days to allow longer PnL history eventually)
     const cleanupDate = new Date();
-    cleanupDate.setDate(cleanupDate.getDate() - 7);
+    cleanupDate.setDate(cleanupDate.getDate() - 90);
     await prisma.walletSnapshot.deleteMany({
       where: {
         snapshotDate: { lt: cleanupDate },
       },
     });
 
-    logger.info('wallet.job.snapshot.success', { count: result.count });
-
-    return result.count;
+    logger.info('wallet.job.snapshot.success', { count });
+    return count;
   } catch (error) {
     logger.error('wallet.job.snapshot.error', { error });
   }

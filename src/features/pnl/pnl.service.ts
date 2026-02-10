@@ -1,0 +1,142 @@
+import prisma from '../../core/config/db';
+import { NetWorthBreakdown, PnLResponse } from './pnl.types';
+
+/**
+ * Calculates the current Net Worth of a user.
+ * Formula: Wallet Balance + Wallet Reserved + Inventory (Items * Last Price)
+ */
+export const calculateCurrentNetWorth = async (userId: string): Promise<NetWorthBreakdown> => {
+  // 1. Get Wallet Balance
+  const wallet = await prisma.wallet.findUnique({
+    where: { userId },
+  });
+
+  if (!wallet) {
+    throw new Error('Wallet not found');
+  }
+
+  // 2. Calculate Inventory Value
+  // We need to fetch all user items and their corresponding TradePair lastPrice
+  // Also include reserved quantities (Store Service, Market V2 Orders etc.)
+  const userItems = await prisma.userItem.findMany({
+    where: { userId, quantity: { gt: 0 } },
+    include: {
+      item: {
+        include: {
+          tradePairsAsBase: {
+            where: { quoteAsset: 'USD', status: 'ACTIVE' }, // Only consider USD pairs
+            take: 1, // Assume one primary USD pair
+            select: { lastPrice: true },
+          },
+        },
+      },
+      userItemReservations: {
+        where: { status: 'ACTIVE' },
+        select: { quantity: true, consumedQuantity: true },
+      },
+      marketItemReservations: {
+        where: { status: 'ACTIVE' },
+        select: { quantity: true, consumedQuantity: true },
+      },
+      // Note: StoreItems usually use UserItemReservation, so we check that table.
+      // If storeItems relation was needed directly, we'd check it, but reservation table is central.
+    },
+  });
+
+  let inventoryValue = 0;
+
+  for (const userItem of userItems) {
+    const tradePair = userItem.item.tradePairsAsBase[0];
+    const price = tradePair?.lastPrice ? Number(tradePair.lastPrice) : 0;
+
+    // Calculate Total Quantity = Available + Reserved (UserItemRes) + Reserved (MarketItemRes)
+    const reservedQty = userItem.userItemReservations.reduce(
+      (acc, r) => acc + (r.quantity - r.consumedQuantity),
+      0,
+    );
+    const marketReservedQty = userItem.marketItemReservations.reduce(
+      (acc, r) => acc + (r.quantity - r.consumedQuantity),
+      0,
+    );
+    const totalQuantity = userItem.quantity + reservedQty + marketReservedQty;
+
+    inventoryValue += price * totalQuantity;
+  }
+
+  const usdBalance = Number(wallet.usdBalance);
+  const usdReserved = Number(wallet.usdReserved);
+  // const pcsBalance = Number(wallet.pcsBalance); // Not directly used in Net Worth calculation for now
+  // const goldBalance = 0; // Wallet model does not have goldBalance, assuming it's an Item or not tracked here.
+
+  // Total Net Worth logic:
+  // - USD Balance: Liquid funds
+  // - USD Reserved: Funds in open orders/positions (still owned by user)
+  // - Inventory Value: Items owned (Quantity * Market Price)
+  //
+  // Spending USD to buy items or enter positions moves funds from Balance to Inventory or Reserved.
+  // Therefore, Net Worth remains constant, and PnL does not drop.
+
+  const total = usdBalance + usdReserved + inventoryValue;
+
+  return {
+    usdBalance,
+    usdReserved,
+    inventoryValue,
+    total,
+  };
+};
+
+/**
+ * Gets PnL statistics for 24h and 7d periods.
+ * Formula: PnL = Current Net Worth - Start Net Worth.
+ *
+ * Logic:
+ * - Deposit (TopUp): Increases Current Net Worth -> PnL INCREASES (Gamified Hype).
+ * - Buying Items/Positions: Moves Balance -> Inventory/Reserved. Net Worth stays same -> PnL stays same.
+ * - Selling Items (Profit): Increases Net Worth -> PnL Increases.
+ * - Trading Loss / Bad Refinement: Decreases Net Worth -> PnL Decreases.
+ *
+ * "Withdrawal" in this context refers to internal spending (buying assets), which is safe.
+ * External withdrawals (Cashout) would naturally decrease PnL with this formula,
+ * but since that feature is not active/defined, we assume PnL drops are valid "losses" or "cashouts".
+ */
+export const getPnlStats = async (userId: string): Promise<PnLResponse> => {
+  const current = await calculateCurrentNetWorth(userId);
+  const now = new Date();
+
+  // 24h ago
+  const date24h = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  const snapshot24h = await prisma.walletSnapshot.findFirst({
+    where: {
+      wallet: { userId },
+      snapshotDate: { lte: date24h },
+    },
+    orderBy: { snapshotDate: 'desc' },
+  });
+
+  // 7d ago
+  const date7d = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const snapshot7d = await prisma.walletSnapshot.findFirst({
+    where: {
+      wallet: { userId },
+      snapshotDate: { lte: date7d },
+    },
+    orderBy: { snapshotDate: 'desc' },
+  });
+
+  const calcPnL = (startValue: number) => {
+    if (!startValue) return { value: 0, percentage: 0 };
+    const value = current.total - startValue;
+    const percentage = (value / startValue) * 100;
+    return { value, percentage };
+  };
+
+  const pnl24h = calcPnL(snapshot24h ? Number(snapshot24h.totalNetWorthUsd) : current.total); // If no snapshot, 0 pnl
+  const pnl7d = calcPnL(snapshot7d ? Number(snapshot7d.totalNetWorthUsd) : current.total);
+
+  return {
+    currentNetWorth: current.total,
+    pnl24h,
+    pnl7d,
+  };
+};
