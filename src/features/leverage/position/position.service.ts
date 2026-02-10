@@ -430,24 +430,30 @@ export const getPositions = async (req: ListItemRequest, userId: string) => {
       userId,
     };
     const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
-    const positions = await listWithCursorKeyset({
-      prismaFindMany: prisma.position.findMany,
-      sortCfg: POSITION_SORT_CFG,
-      cursorDefaults: POSITION_CURSOR_DEFAULTS,
-      where,
-      orderByRaw,
-      cursor: cursor ? String(cursor) : undefined,
-      limit: take,
-    });
+    const [positions, totalCount] = await Promise.all([
+      listWithCursorKeyset({
+        prismaFindMany: prisma.position.findMany,
+        sortCfg: POSITION_SORT_CFG,
+        cursorDefaults: POSITION_CURSOR_DEFAULTS,
+        where,
+        orderByRaw,
+        cursor: cursor ? String(cursor) : undefined,
+        limit: take,
+      }),
+      prisma.position.count({ where }),
+    ]);
+
     logger.info('getPositions.success', {
       count: positions.data.length,
       nextCursor: positions.cursor,
+      totalCount,
     });
     const positionsWithPnl = await getPositionsWithPnl(positions.data);
     return {
       data: positionsWithPnl,
       cursor: positions.cursor,
       limit: positions.limit,
+      count: totalCount,
     };
   } catch (error) {
     if (error instanceof HttpError) throw error;

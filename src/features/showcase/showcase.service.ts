@@ -28,8 +28,14 @@ export async function getShowcase(userId: string) {
     const orderedItems = user.showcase.map(id => itemMap.get(id)).filter(Boolean);
     const result = orderedItems.map(entry => {
       if (!entry) return null;
-      const { item, ...userItemDetails } = entry;
-      return userItemDetails;
+      return {
+        id: entry.id,
+        itemId: entry.itemId,
+        quantity: entry.quantity,
+        level: entry.level,
+        name: entry.item.name,
+        imageUrl: entry.item.imageUrl,
+      };
     });
     return result;
   } catch (error) {

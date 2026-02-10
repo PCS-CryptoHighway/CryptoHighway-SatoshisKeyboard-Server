@@ -383,24 +383,29 @@ const getPositions = async (req, userId) => {
             userId,
         };
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
-        const positions = await (0, cursor_helper_1.listWithCursorKeyset)({
-            prismaFindMany: db_1.default.position.findMany,
-            sortCfg: position_config_1.POSITION_SORT_CFG,
-            cursorDefaults: position_config_1.POSITION_CURSOR_DEFAULTS,
-            where,
-            orderByRaw,
-            cursor: cursor ? String(cursor) : undefined,
-            limit: take,
-        });
+        const [positions, totalCount] = await Promise.all([
+            (0, cursor_helper_1.listWithCursorKeyset)({
+                prismaFindMany: db_1.default.position.findMany,
+                sortCfg: position_config_1.POSITION_SORT_CFG,
+                cursorDefaults: position_config_1.POSITION_CURSOR_DEFAULTS,
+                where,
+                orderByRaw,
+                cursor: cursor ? String(cursor) : undefined,
+                limit: take,
+            }),
+            db_1.default.position.count({ where }),
+        ]);
         logger_1.default.info('getPositions.success', {
             count: positions.data.length,
             nextCursor: positions.cursor,
+            totalCount,
         });
         const positionsWithPnl = await getPositionsWithPnl(positions.data);
         return {
             data: positionsWithPnl,
             cursor: positions.cursor,
             limit: positions.limit,
+            count: totalCount,
         };
     }
     catch (error) {
