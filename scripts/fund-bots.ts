@@ -197,7 +197,7 @@ async function fundBots(botUserIds: string[]) {
       if (currentQty < targetQty) {
         await prisma.userItem.upsert({
           where: { user_item_unique_user_item: { userId, itemId, level: 0 } },
-          create: { userId, itemId, quantity: targetQty },
+          create: { userId, itemId, quantity: targetQty, level: 0 },
           update: { quantity: { increment: targetQty - currentQty } },
         });
       }

@@ -45,6 +45,7 @@ import { refundRouter } from './features/refund';
 import marketplaceRouter from './features/marketplace/marketplace.route';
 import botRouter from './features/bot/bot.route';
 import refinementRouter from './features/refinement/refinement.route';
+import showcaseRouter from './features/showcase/showcase.route';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -116,6 +117,7 @@ app.use('/statistics', statisticsRouter);
 app.use('/app-info', appInfoProtectedRouter);
 app.use('/admin/bots', botRouter); // Admin bot management
 app.use('/refinement', refinementRouter);
+app.use('/showcase', showcaseRouter);
 app.use(errorMiddleware);
 
 export default app;

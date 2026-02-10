@@ -33,6 +33,7 @@ model User {
   provider    String
   platform    String
   avatarUrl   String?
+  showcase    String[]  @default([])
   status      String
   isVerified  Boolean   @default(false)
   isSuspended Boolean   @default(false)

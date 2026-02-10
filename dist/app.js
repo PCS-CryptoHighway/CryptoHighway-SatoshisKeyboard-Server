@@ -50,6 +50,7 @@ const refund_1 = require("./features/refund");
 const marketplace_route_1 = __importDefault(require("./features/marketplace/marketplace.route"));
 const bot_route_1 = __importDefault(require("./features/bot/bot.route"));
 const refinement_route_1 = __importDefault(require("./features/refinement/refinement.route"));
+const showcase_route_1 = __importDefault(require("./features/showcase/showcase.route"));
 const app = (0, express_1.default)();
 app.set('trust proxy', 1);
 (0, eventBus_1.initEventConsumers)();
@@ -113,6 +114,7 @@ app.use('/statistics', statistics_route_1.default);
 app.use('/app-info', app_route_1.appInfoProtectedRouter);
 app.use('/admin/bots', bot_route_1.default); // Admin bot management
 app.use('/refinement', refinement_route_1.default);
+app.use('/showcase', showcase_route_1.default);
 app.use(error_1.default);
 exports.default = app;
 //# sourceMappingURL=app.js.map
