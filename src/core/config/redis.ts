@@ -4,6 +4,10 @@ import logger from './logger';
 const isDev = process.env.NODE_ENV != 'production';
 const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
 
+export const redisOptions = {
+  url: redisUrl,
+};
+
 /**
  * Ana Redis İstemcisi.
  * Bu, CACHING (GET/SET) ve PUBLISHING (PUBLISH) için kullanılacak.

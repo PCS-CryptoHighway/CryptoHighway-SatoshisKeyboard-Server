@@ -11,18 +11,19 @@ const logger_1 = __importDefault(require("../../../core/config/logger"));
  * Order Book'tan karşı emirleri bulur ve eşleştirir.
  * Optimistic Concurrency Control ile çakışma önlenir.
  *
+ * Batch Processing: Tek seferde en fazla 'limit' kadar emirle eşleşir.
+ *
  * @param tx Prisma transaction
  * @param order Yeni oluşturulan emir
  * @param tradePair İşlem çifti
+ * @param limit Tek seferde işlenecek maksimum emir sayısı (Default: 50)
  */
-async function matchOrder(tx, order, tradePair) {
+async function matchOrder(tx, order, tradePair, limit = 50) {
     const oppositeSide = order.side === 'BUY' ? 'SELL' : 'BUY';
     logger_1.default.debug('matching.engine.start', {
         orderId: order.id,
         side: order.side,
-        type: order.type,
-        price: order.price?.toString(),
-        quantity: order.quantity,
+        remainingQty: order.remainingQty,
     });
     // Price filter: BUY için ucuz olanları al, SELL için pahalı olanları sat
     const priceFilter = order.type === 'LIMIT' && order.price
@@ -45,10 +46,7 @@ async function matchOrder(tx, order, tradePair) {
             { price: order.side === 'BUY' ? 'asc' : 'desc' },
             { createdAt: 'asc' }, // Aynı fiyatta önce gelen önce eşleşir (FIFO)
         ],
-    });
-    logger_1.default.debug('matching.engine.oppositeOrders', {
-        orderId: order.id,
-        foundCount: oppositeOrders.length,
+        take: limit, // Batch limiti
     });
     const matchedOrders = [];
     let remainingQty = order.remainingQty;
@@ -58,8 +56,6 @@ async function matchOrder(tx, order, tradePair) {
         const matchQty = Math.min(remainingQty, opposite.remainingQty);
         const tradePrice = opposite.price; // Maker fiyatı kullanılır
         // ⚠️ KRİTİK: Optimistic Concurrency Control
-        // İki kişi aynı anda aynı emri eşleştirmeye çalışabilir.
-        // filledQuantity ile versiyon kontrolü yapıyoruz.
         const updated = await tx.marketOrder.updateMany({
             where: {
                 id: opposite.id,
@@ -75,25 +71,14 @@ async function matchOrder(tx, order, tradePair) {
                 filledAt: opposite.remainingQty - matchQty === 0 ? new Date() : undefined,
             },
         });
-        // Başka biri önce eşleşti, bu siparişi atla
-        if (updated.count === 0) {
-            logger_1.default.warn('matching.engine.concurrencySkip', {
-                oppositeOrderId: opposite.id,
-            });
+        if (updated.count === 0)
             continue;
-        }
         matchedOrders.push({
             oppositeOrderId: opposite.id,
             matchedQuantity: matchQty,
             price: tradePrice,
         });
         remainingQty -= matchQty;
-        logger_1.default.info('matching.engine.matched', {
-            orderId: order.id,
-            oppositeOrderId: opposite.id,
-            matchedQuantity: matchQty,
-            price: tradePrice.toString(),
-        });
     }
     const totalFilledQuantity = order.quantity - remainingQty;
     // Kendi emrimizi güncelle
@@ -108,15 +93,10 @@ async function matchOrder(tx, order, tradePair) {
             },
         });
     }
-    logger_1.default.info('matching.engine.complete', {
-        orderId: order.id,
-        matchedCount: matchedOrders.length,
-        totalFilledQuantity,
-        remainingQty,
-    });
     return {
         matchedOrders,
         totalFilledQuantity,
+        hasMore: oppositeOrders.length === limit && remainingQty > 0, // Limit kadar veri geldiyse ve hala alacak varsa devamı olabilir
     };
 }
 /**

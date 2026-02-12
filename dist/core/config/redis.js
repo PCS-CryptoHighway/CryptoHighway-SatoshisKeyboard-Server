@@ -3,12 +3,15 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.subscriber = exports.publisher = void 0;
+exports.subscriber = exports.publisher = exports.redisOptions = void 0;
 exports.initRedis = initRedis;
 const redis_1 = require("redis");
 const logger_1 = __importDefault(require("./logger"));
 const isDev = process.env.NODE_ENV != 'production';
 const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
+exports.redisOptions = {
+    url: redisUrl,
+};
 /**
  * Ana Redis İstemcisi.
  * Bu, CACHING (GET/SET) ve PUBLISHING (PUBLISH) için kullanılacak.

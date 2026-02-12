@@ -18,10 +18,13 @@ const notification_event_worker_1 = require("./notification-event.worker");
 const leaderboard_worker_1 = require("./leaderboard.worker");
 const reward_worker_1 = require("./reward.worker");
 const bot_worker_1 = require("./bot.worker");
+const market_order_worker_1 = require("./market.order.worker");
 (async () => {
     logger_1.default.info('[WorkerRunner] bootstrap');
     await (0, redis_1.initRedis)();
     const positionWorker = new position_worker_1.PositionWorker({ prisma: db_1.default, logger: logger_1.default, publisher: redis_1.publisher, subscriber: redis_1.subscriber });
+    // Marketplace Async Worker
+    const marketOrderWorker = new market_order_worker_1.MarketOrderWorker();
     const orderWorker = new order_worker_1.OrderWorker({
         prisma: db_1.default,
         logger: logger_1.default,
@@ -45,6 +48,7 @@ const bot_worker_1 = require("./bot.worker");
     const tradingBotWorker = new bot_worker_1.TradingBotWorker();
     await positionWorker.start();
     await orderWorker.start();
+    await marketOrderWorker.start();
     await campaignWorker.start();
     await pushWorker.start();
     await notificationEventWorker.start();

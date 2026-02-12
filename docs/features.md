@@ -101,6 +101,21 @@ Konum: `src/features/configuration`
   - `configuration.middleware.ts`: Body’deki `data`yı anahtara göre doğrulama (varsa).
   - `configuration.types.ts`: Komut/istek tipleri.
 
+## Marketplace
+
+Konum: `src/features/marketplace`
+
+- Amaç: Spot piyasa alım-satım işlemleri (Limit/Market) ve Order Book yönetimi.
+- Temel Endpointler:
+  - POST `/marketplace/orders` (Async ⚡)
+  - GET `/marketplace/orders`
+  - GET `/marketplace/snapshot/:id`
+- Dosyalar:
+  - `market.order.controller.ts`: Emir oluşturma, iptal ve listeleme handler'ları.
+  - `market.order.service.ts`: Rezervasyon ve kuyruğa ekleme (`marketOrderQueue`).
+  - `market.order.worker.ts`: (Worker dizininde) Async eşleştirme motoru.
+  - `matching.engine.ts`: Eşleşme ve trade yürütme mantığı.
+
 ## Permission
 
 Konum: `src/features/permission`

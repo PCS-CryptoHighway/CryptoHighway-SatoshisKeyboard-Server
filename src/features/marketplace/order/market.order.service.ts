@@ -31,6 +31,7 @@ import { buildOrderBy } from '../../../utils/order-by';
 import { buildWhere } from '../../../utils/filter-parser';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { MARKET_ORDER_CURSOR_DEFAULTS, MARKET_ORDER_SORT_CFG } from './market.order.config';
+import { marketOrderQueue } from './market.order.queue';
 
 /**
  * Limit Order oluşturur (BUY veya SELL)
@@ -248,125 +249,25 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
         });
       }
 
-      // 6) Matching Engine'i çağır
-      const matchResult = await matchOrder(tx, order, tradePair);
+      // 6) Matching Engine'i çağır - ASYNC WORKER'a DEVRET
+      // const matchResult = await matchOrder(tx, order, tradePair);
+      // Eski senkron yapı yerine queue'ya ekliyoruz.
+      // Notification veya Trade işlemleri Worker tarafında yapılacak.
 
-      // 7) Eşleşen emirler için trade oluştur ve transfer yap
-      for (const match of matchResult.matchedOrders) {
-        const oppositeOrder = await tx.marketOrder.findUnique({
-          where: { id: match.oppositeOrderId },
-        });
-
-        if (!oppositeOrder) continue;
-
-        // ⚠️ Self-trade engeli: Kendi emrinle eşleşemezsin
-        if (oppositeOrder.userId === order.userId) {
-          logger.warn('marketOrder.selfTrade.prevented', {
-            orderId: order.id,
-            oppositeOrderId: oppositeOrder.id,
-          });
-          continue;
-        }
-
-        const buyerId = order.side === 'BUY' ? order.userId : oppositeOrder.userId;
-        const sellerId = order.side === 'SELL' ? order.userId : oppositeOrder.userId;
-        const buyOrderId = order.side === 'BUY' ? order.id : oppositeOrder.id;
-        const sellOrderId = order.side === 'SELL' ? order.id : oppositeOrder.id;
-
-        // Trade kaydı oluştur
-        await tx.marketTrade.create({
-          data: {
-            tradePairId: data.tradePairId,
-            buyOrderId,
-            sellOrderId,
-            buyerId,
-            sellerId,
-            price: match.price,
-            quantity: match.matchedQuantity,
-            totalAmount: match.price.mul(match.matchedQuantity),
-          },
-        });
-
-        // Base Item transferi (Seller -> Buyer)
-        const sellerUserItem = await tx.userItem.findFirst({
-          where: { userId: sellerId, itemId: tradePair.baseItemId, level: 0 },
-        });
-
-        if (sellerUserItem) {
-          await transferUserItem(tx, {
-            fromUserItemId: sellerUserItem.id,
-            toUserId: buyerId,
-            itemId: tradePair.baseItemId,
-            quantity: match.matchedQuantity,
-          });
-        }
-
-        // Quote transferi (Buyer -> Seller)
-        if (tradePair.quoteAsset === 'USD') {
-          // USD transferi
-          const totalUsd = match.price.mul(match.matchedQuantity);
-          await transferOneToOneFunds(tx, {
-            fromUserId: buyerId,
-            toUserId: sellerId,
-            currency: 'USD',
-            amount: totalUsd,
-            source: 'RESERVED',
-          });
-        } else {
-          // ITEM transferi (örn: GOLD transferi)
-          const quoteItemQuantity = Math.ceil(match.price.mul(match.matchedQuantity).toNumber());
-          const buyerQuoteItem = await tx.userItem.findFirst({
-            where: { userId: buyerId, itemId: tradePair.quoteItemId!, level: 0 },
-          });
-
-          if (buyerQuoteItem) {
-            await transferUserItem(tx, {
-              fromUserItemId: buyerQuoteItem.id,
-              toUserId: sellerId,
-              itemId: tradePair.quoteItemId!,
-              quantity: quoteItemQuantity,
-            });
-          }
-
-          // Buyer'ın quote item reservation'ını consume et
-          const buyOrder = order.side === 'BUY' ? order : oppositeOrder;
-          await tx.marketItemReservation.updateMany({
-            where: { marketOrderId: buyOrder.id, status: MarketItemReservationStatus.ACTIVE },
-            data: {
-              consumedQuantity: { increment: quoteItemQuantity },
-            },
-          });
-        }
-
-        // Seller'ın base item reservation'ını consume et
-        const sellOrder = order.side === 'SELL' ? order : oppositeOrder;
-        await tx.marketItemReservation.updateMany({
-          where: { marketOrderId: sellOrder.id, status: MarketItemReservationStatus.ACTIVE },
-          data: {
-            consumedQuantity: { increment: match.matchedQuantity },
-            status:
-              sellOrder.remainingQty === 0
-                ? MarketItemReservationStatus.CONSUMED
-                : MarketItemReservationStatus.ACTIVE,
-          },
-        });
-      }
-
-      // 8) TradePair stats güncelle
-      if (matchResult.matchedOrders.length > 0) {
-        const lastMatch = matchResult.matchedOrders[matchResult.matchedOrders.length - 1];
-        await tx.tradePair.update({
-          where: { id: data.tradePairId },
-          data: {
-            lastPrice: lastMatch.price,
-            volume24h: { increment: lastMatch.price.mul(lastMatch.matchedQuantity) },
-          },
-        });
-      }
-
-      // Güncel order'ı al
       return await tx.marketOrder.findUnique({ where: { id: order.id } });
     });
+
+    if (!result) {
+      throw new HttpError(500, 'Order creation failed');
+    }
+
+    // Queue'ya ekle
+    await marketOrderQueue.add('match-order', {
+      orderId: result.id,
+      tradePairId: result.tradePairId,
+    });
+
+    logger.info('marketOrder.create.success', { orderId: result.id });
 
     if (!result) {
       throw new HttpError(500, 'Order creation failed');
