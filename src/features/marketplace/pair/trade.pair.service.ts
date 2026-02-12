@@ -21,23 +21,7 @@ export async function listTradePairs(): Promise<{ data: TradePairView[] }> {
       orderBy: { volume24h: 'desc' },
     });
 
-    const data: TradePairView[] = pairs.map(pair => ({
-      id: pair.id,
-      baseItemId: pair.baseItemId,
-      baseItemName: pair.baseItem.name,
-      baseItemImageUrl: pair.baseItem.imageUrl,
-      quoteAsset: pair.quoteAsset,
-      quoteItemId: pair.quoteItemId,
-      quoteItemName: pair.quoteItem?.name ?? null,
-      quoteItemImageUrl: pair.quoteItem?.imageUrl ?? null,
-      status: pair.status,
-      minQuantity: pair.minQuantity,
-      lastPrice: pair.lastPrice?.toString() ?? null,
-      volume24h: pair.volume24h.toString(),
-      priceChange24h: pair.priceChange24h.toString(),
-      high24h: pair.high24h?.toString() ?? null,
-      low24h: pair.low24h?.toString() ?? null,
-    }));
+    const data: TradePairView[] = pairs.map(mapToTradePairView);
 
     logger.info('tradePair.list.success', { count: data.length });
     return { data };
@@ -67,23 +51,7 @@ export async function listPairsForItem(baseItemId: string): Promise<{ data: Trad
       orderBy: { volume24h: 'desc' },
     });
 
-    const data: TradePairView[] = pairs.map(pair => ({
-      id: pair.id,
-      baseItemId: pair.baseItemId,
-      baseItemName: pair.baseItem.name,
-      baseItemImageUrl: pair.baseItem.imageUrl,
-      quoteAsset: pair.quoteAsset,
-      quoteItemId: pair.quoteItemId,
-      quoteItemName: pair.quoteItem?.name ?? null,
-      quoteItemImageUrl: pair.quoteItem?.imageUrl ?? null,
-      status: pair.status,
-      minQuantity: pair.minQuantity,
-      lastPrice: pair.lastPrice?.toString() ?? null,
-      volume24h: pair.volume24h.toString(),
-      priceChange24h: pair.priceChange24h.toString(),
-      high24h: pair.high24h?.toString() ?? null,
-      low24h: pair.low24h?.toString() ?? null,
-    }));
+    const data: TradePairView[] = pairs.map(mapToTradePairView);
 
     logger.info('tradePair.listForItem.success', { baseItemId, count: data.length });
     return { data };
@@ -140,23 +108,7 @@ export async function getTradePair(id: string): Promise<TradePairView> {
       throw new HttpError(404, 'Trade pair not found');
     }
 
-    return {
-      id: pair.id,
-      baseItemId: pair.baseItemId,
-      baseItemName: pair.baseItem.name,
-      baseItemImageUrl: pair.baseItem.imageUrl,
-      quoteAsset: pair.quoteAsset,
-      quoteItemId: pair.quoteItemId,
-      quoteItemName: pair.quoteItem?.name ?? null,
-      quoteItemImageUrl: pair.quoteItem?.imageUrl ?? null,
-      status: pair.status,
-      minQuantity: pair.minQuantity,
-      lastPrice: pair.lastPrice?.toString() ?? null,
-      volume24h: pair.volume24h.toString(),
-      priceChange24h: pair.priceChange24h.toString(),
-      high24h: pair.high24h?.toString() ?? null,
-      low24h: pair.low24h?.toString() ?? null,
-    };
+    return mapToTradePairView(pair);
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'TradePair');
@@ -214,6 +166,10 @@ export async function createTradePair(cmd: {
 
     logger.info('tradePair.create.success', { id: pair.id });
 
+    const isUSD = pair.quoteAsset === 'USD';
+    const usdImageUrl =
+      'https://firebasestorage.googleapis.com/v0/b/cyriptohighway.firebasestorage.app/o/items%2Fdollar.png?alt=media';
+
     return {
       id: pair.id,
       baseItemId: pair.baseItemId,
@@ -221,8 +177,8 @@ export async function createTradePair(cmd: {
       baseItemImageUrl: baseItem.imageUrl,
       quoteAsset: pair.quoteAsset,
       quoteItemId: pair.quoteItemId,
-      quoteItemName: quoteItem?.name ?? null,
-      quoteItemImageUrl: quoteItem?.imageUrl ?? null,
+      quoteItemName: isUSD ? 'USD' : (quoteItem?.name ?? null),
+      quoteItemImageUrl: isUSD ? usdImageUrl : (quoteItem?.imageUrl ?? null),
       status: pair.status,
       minQuantity: pair.minQuantity,
       lastPrice: null,
@@ -334,4 +290,28 @@ export async function update24hStats(): Promise<void> {
     logger.error('tradePair.update24hStats.error', { error });
     throw prismaProblems(error, 'TradePair');
   }
+}
+
+function mapToTradePairView(pair: any): TradePairView {
+  const isUSD = pair.quoteAsset === 'USD';
+  const usdImageUrl =
+    'https://firebasestorage.googleapis.com/v0/b/cyriptohighway.firebasestorage.app/o/items%2Fdollar.png?alt=media';
+
+  return {
+    id: pair.id,
+    baseItemId: pair.baseItemId,
+    baseItemName: pair.baseItem.name,
+    baseItemImageUrl: pair.baseItem.imageUrl,
+    quoteAsset: pair.quoteAsset,
+    quoteItemId: pair.quoteItemId,
+    quoteItemName: isUSD ? 'USD' : (pair.quoteItem?.name ?? null),
+    quoteItemImageUrl: isUSD ? usdImageUrl : (pair.quoteItem?.imageUrl ?? null),
+    status: pair.status,
+    minQuantity: pair.minQuantity,
+    lastPrice: pair.lastPrice?.toString() ?? null,
+    volume24h: pair.volume24h.toString(),
+    priceChange24h: pair.priceChange24h.toString(),
+    high24h: pair.high24h?.toString() ?? null,
+    low24h: pair.low24h?.toString() ?? null,
+  };
 }
