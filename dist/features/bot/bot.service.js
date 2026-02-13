@@ -1,37 +1,4 @@
 "use strict";
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
-    Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function(o, v) {
-    o["default"] = v;
-});
-var __importStar = (this && this.__importStar) || (function () {
-    var ownKeys = function(o) {
-        ownKeys = Object.getOwnPropertyNames || function (o) {
-            var ar = [];
-            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
-            return ar;
-        };
-        return ownKeys(o);
-    };
-    return function (mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
-        __setModuleDefault(result, mod);
-        return result;
-    };
-})();
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
@@ -51,8 +18,9 @@ const logger_1 = __importDefault(require("../../core/config/logger"));
 const error_1 = require("../../core/types/error");
 const problems_1 = require("../../utils/problems");
 const bot_types_1 = require("./bot.types");
-const bot_strategy_1 = require("./bot.strategy");
-const market_order_service_1 = require("../marketplace/order/market.order.service");
+// import { makeTradeDecision, selectRandomPair, shuffleAndSelect, randomDelay } from './bot.strategy';
+const bot_strategy_1 = require("./bot.strategy"); // Keep helpers
+const bot_engine_1 = require("./bot.engine");
 const trade_pair_service_1 = require("../marketplace/pair/trade.pair.service");
 const bot_context_1 = require("./bot.context");
 const bot_arbitrage_executor_1 = require("./bot.arbitrage-executor");
@@ -295,11 +263,10 @@ async function executeBotTrade(bot) {
                     botId: bot.id,
                     userId: bot.userId,
                     success: true,
-                    action: 'BUY', // Arbitrage is primarily a buy action
+                    action: 'BUY',
                     orderId: arbResult.buyOrderId,
                 };
             }
-            // If no arbitrage opportunity, fall through to normal trading
         }
         // Get active trade pairs
         const pairsResult = await (0, trade_pair_service_1.listTradePairs)();
@@ -313,96 +280,16 @@ async function executeBotTrade(bot) {
                 error: 'No active trade pairs',
             };
         }
-        // Select random pair
-        const pair = (0, bot_strategy_1.selectRandomPair)(pairs);
-        if (!pair) {
-            return {
-                botId: bot.id,
-                userId: bot.userId,
-                success: false,
-                action: 'SKIP',
-                error: 'No pair selected',
-            };
-        }
-        // Get snapshot for the pair
-        const snapshotResult = await (0, market_order_service_1.getMarketSnapshot)(pair.id);
-        const pairWithSnapshot = { ...pair, snapshot: snapshotResult };
-        // Check bot resources
-        const wallet = await db_1.default.wallet.findUnique({ where: { userId: bot.userId } });
-        const hasUsd = wallet ? Number(wallet.usdBalance) > bot.config.minUsdBalance : false;
-        const userItem = await db_1.default.userItem.findFirst({
-            where: {
-                userId: bot.userId,
-                itemId: pair.baseItemId,
-                quantity: { gte: bot.config.minQuantity },
-            },
-        });
-        const hasItems = !!userItem;
-        // Make trading decision
-        const decision = (0, bot_strategy_1.makeTradeDecision)(bot.strategy, pairWithSnapshot, bot.config, hasItems, hasUsd);
-        if (decision.action === 'SKIP') {
-            return {
-                botId: bot.id,
-                userId: bot.userId,
-                success: true,
-                action: 'SKIP',
-                tradePairId: pair.id,
-            };
-        }
-        // Execute trade with bot context
+        // Execute trade with bot context (permissions)
         await (0, bot_context_1.runWithBotContext)(bot.userId, async () => {
-            // Import dynamically to avoid circular dependency
-            const { marketBuy, marketSell, createMarketOrder } = await Promise.resolve().then(() => __importStar(require('../marketplace/order/market.order.service')));
-            if (decision.type === 'MARKET') {
-                if (decision.action === 'BUY') {
-                    await marketBuy({
-                        userId: bot.userId,
-                        tradePairId: decision.tradePairId,
-                        quantity: decision.quantity,
-                    });
-                }
-                else {
-                    await marketSell({
-                        userId: bot.userId,
-                        tradePairId: decision.tradePairId,
-                        quantity: decision.quantity,
-                    });
-                }
-            }
-            else {
-                // LIMIT order
-                await createMarketOrder({
-                    userId: bot.userId,
-                    tradePairId: decision.tradePairId,
-                    side: decision.action,
-                    type: 'LIMIT',
-                    price: decision.price,
-                    quantity: decision.quantity,
-                });
-            }
-        });
-        // Update bot stats
-        await db_1.default.tradingBot.update({
-            where: { id: bot.id },
-            data: {
-                lastTradeAt: new Date(),
-                tradeCount: { increment: 1 },
-            },
-        });
-        logger_1.default.info('bot.trade.executed', {
-            botId: bot.id,
-            action: decision.action,
-            type: decision.type,
-            quantity: decision.quantity,
-            tradePairId: decision.tradePairId,
+            // The BotEngine handles Strategy Selection, Gardener (Cancel), Inventory Skew, and Heartbeat Execution
+            await bot_engine_1.BotEngine.runBot(bot, pairs);
         });
         return {
             botId: bot.id,
             userId: bot.userId,
             success: true,
-            action: decision.action,
-            quantity: decision.quantity,
-            tradePairId: decision.tradePairId,
+            action: 'SKIP', // Action details abstracted away in engine for now
         };
     }
     catch (error) {

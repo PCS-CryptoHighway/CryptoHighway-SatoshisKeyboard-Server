@@ -245,6 +245,12 @@ model Item {
   updatedAt   DateTime @updatedAt
   status      String
   metadata    Json?
+  
+  // Market Supply Stats (Updated nightly)
+  totalSupply       BigInt   @default(0)
+  circulatingSupply BigInt   @default(0)
+  lastSupplyUpdateAt DateTime?
+
 
   parent                 Item?                   @relation("ItemToItem", fields: [parentId], references: [id], onDelete: SetNull)
   children               Item[]                  @relation("ItemToItem")

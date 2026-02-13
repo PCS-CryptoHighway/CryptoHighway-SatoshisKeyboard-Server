@@ -6,8 +6,10 @@ exports.toggleBotHandler = toggleBotHandler;
 exports.runAllBotsHandler = runAllBotsHandler;
 exports.deleteBotsHandler = deleteBotsHandler;
 exports.seedInventoryHandler = seedInventoryHandler;
+exports.updateSupplyHandler = updateSupplyHandler;
 const bot_service_1 = require("./bot.service");
 const bot_queue_1 = require("./bot.queue");
+const update_item_supply_job_1 = require("../../jobs/update-item-supply.job");
 /**
  * POST /admin/bots/setup
  * Initialize bot users with wallets and items
@@ -116,6 +118,23 @@ async function seedInventoryHandler(req, res, next) {
         res.json({
             success: true,
             message: `Seeded ${result.seeded} items to bots`,
+            data: result,
+        });
+    }
+    catch (error) {
+        next(error);
+    }
+}
+/**
+ * POST /admin/bots/update-supply
+ * Manually update item supply stats
+ */
+async function updateSupplyHandler(req, res, next) {
+    try {
+        const result = await (0, update_item_supply_job_1.updateItemSupply)(true);
+        res.json({
+            success: true,
+            message: `Updated supply stats for ${result.updated} items`,
             data: result,
         });
     }

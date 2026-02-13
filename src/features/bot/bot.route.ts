@@ -6,6 +6,7 @@ import {
   runAllBotsHandler,
   deleteBotsHandler,
   seedInventoryHandler,
+  updateSupplyHandler,
 } from './bot.controller';
 import { requirePermission } from '../../core/middlewares/permission';
 
@@ -28,6 +29,9 @@ router.post('/run-all', runAllBotsHandler);
 
 // Seed bot inventories
 router.post('/seed-inventory', seedInventoryHandler);
+
+// Update supply stats
+router.post('/update-supply', updateSupplyHandler);
 
 // Delete all bots
 router.delete('/', deleteBotsHandler);

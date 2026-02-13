@@ -12,7 +12,6 @@
  */
 
 import prisma from '../../core/config/db';
-import { TradePairStatus } from '@prisma/client';
 import logger from '../../core/config/logger';
 import { findArbitrageOpportunities, ArbitrageOpportunity } from './bot.arbitrage';
 import { createMarketOrder } from '../marketplace/order/market.order.service';

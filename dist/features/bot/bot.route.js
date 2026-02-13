@@ -16,6 +16,8 @@ router.post('/:id/toggle', bot_controller_1.toggleBotHandler);
 router.post('/run-all', bot_controller_1.runAllBotsHandler);
 // Seed bot inventories
 router.post('/seed-inventory', bot_controller_1.seedInventoryHandler);
+// Update supply stats
+router.post('/update-supply', bot_controller_1.updateSupplyHandler);
 // Delete all bots
 router.delete('/', bot_controller_1.deleteBotsHandler);
 exports.default = router;

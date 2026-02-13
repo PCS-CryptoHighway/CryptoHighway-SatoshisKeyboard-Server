@@ -9,6 +9,7 @@ import {
 } from './bot.service';
 import { enqueueBotExecution } from './bot.queue';
 import logger from '../../core/config/logger';
+import { updateItemSupply } from '../../jobs/update-item-supply.job';
 
 /**
  * POST /admin/bots/setup
@@ -121,6 +122,23 @@ export async function seedInventoryHandler(req: Request, res: Response, next: Ne
     res.json({
       success: true,
       message: `Seeded ${result.seeded} items to bots`,
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * POST /admin/bots/update-supply
+ * Manually update item supply stats
+ */
+export async function updateSupplyHandler(req: Request, res: Response, next: NextFunction) {
+  try {
+    const result = await updateItemSupply(true);
+    res.json({
+      success: true,
+      message: `Updated supply stats for ${result.updated} items`,
       data: result,
     });
   } catch (error) {

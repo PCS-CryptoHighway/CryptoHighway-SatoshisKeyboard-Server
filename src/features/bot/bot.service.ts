@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
-import { BotStrategy, Prisma, TradePair, TradingBot } from '@prisma/client';
+import { BotStrategy, Prisma, TradingBot } from '@prisma/client';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
@@ -11,17 +11,12 @@ import {
   DEFAULT_BOT_CONFIG,
   TradingBotWithConfig,
 } from './bot.types';
-import { makeTradeDecision, selectRandomPair, shuffleAndSelect, randomDelay } from './bot.strategy';
-import { getMarketSnapshot } from '../marketplace/order/market.order.service';
+// import { makeTradeDecision, selectRandomPair, shuffleAndSelect, randomDelay } from './bot.strategy';
+import { shuffleAndSelect, randomDelay } from './bot.strategy'; // Keep helpers
+import { BotEngine } from './bot.engine';
+
 import { listTradePairs } from '../marketplace/pair/trade.pair.service';
 import { runWithBotContext } from './bot.context';
-import {
-  selectGoalForBot,
-  generatePlan,
-  setGoalForBot,
-  clearGoalForBot,
-  ExecutionPlan,
-} from './bot.goal';
 import { executeArbitrage } from './bot.arbitrage-executor';
 
 /**
@@ -299,11 +294,10 @@ export async function executeBotTrade(bot: TradingBotWithConfig): Promise<BotExe
           botId: bot.id,
           userId: bot.userId,
           success: true,
-          action: 'BUY', // Arbitrage is primarily a buy action
+          action: 'BUY',
           orderId: arbResult.buyOrderId,
         };
       }
-      // If no arbitrage opportunity, fall through to normal trading
     }
 
     // Get active trade pairs
@@ -320,112 +314,17 @@ export async function executeBotTrade(bot: TradingBotWithConfig): Promise<BotExe
       };
     }
 
-    // Select random pair
-    const pair = selectRandomPair(pairs);
-    if (!pair) {
-      return {
-        botId: bot.id,
-        userId: bot.userId,
-        success: false,
-        action: 'SKIP',
-        error: 'No pair selected',
-      };
-    }
-
-    // Get snapshot for the pair
-    const snapshotResult = await getMarketSnapshot(pair.id);
-    const pairWithSnapshot = { ...pair, snapshot: snapshotResult };
-
-    // Check bot resources
-    const wallet = await prisma.wallet.findUnique({ where: { userId: bot.userId } });
-    const hasUsd = wallet ? Number(wallet.usdBalance) > bot.config.minUsdBalance : false;
-
-    const userItem = await prisma.userItem.findFirst({
-      where: {
-        userId: bot.userId,
-        itemId: pair.baseItemId,
-        quantity: { gte: bot.config.minQuantity },
-      },
-    });
-    const hasItems = !!userItem;
-
-    // Make trading decision
-    const decision = makeTradeDecision(
-      bot.strategy,
-      pairWithSnapshot,
-      bot.config,
-      hasItems,
-      hasUsd,
-    );
-
-    if (decision.action === 'SKIP') {
-      return {
-        botId: bot.id,
-        userId: bot.userId,
-        success: true,
-        action: 'SKIP',
-        tradePairId: pair.id,
-      };
-    }
-
-    // Execute trade with bot context
+    // Execute trade with bot context (permissions)
     await runWithBotContext(bot.userId, async () => {
-      // Import dynamically to avoid circular dependency
-      const { marketBuy, marketSell, createMarketOrder } = await import(
-        '../marketplace/order/market.order.service'
-      );
-
-      if (decision.type === 'MARKET') {
-        if (decision.action === 'BUY') {
-          await marketBuy({
-            userId: bot.userId,
-            tradePairId: decision.tradePairId,
-            quantity: decision.quantity,
-          });
-        } else {
-          await marketSell({
-            userId: bot.userId,
-            tradePairId: decision.tradePairId,
-            quantity: decision.quantity,
-          });
-        }
-      } else {
-        // LIMIT order
-        await createMarketOrder({
-          userId: bot.userId,
-          tradePairId: decision.tradePairId,
-          side: decision.action,
-          type: 'LIMIT',
-          price: decision.price!,
-          quantity: decision.quantity,
-        });
-      }
-    });
-
-    // Update bot stats
-    await prisma.tradingBot.update({
-      where: { id: bot.id },
-      data: {
-        lastTradeAt: new Date(),
-        tradeCount: { increment: 1 },
-      },
-    });
-
-    logger.info('bot.trade.executed', {
-      botId: bot.id,
-      action: decision.action,
-      type: decision.type,
-      quantity: decision.quantity,
-      tradePairId: decision.tradePairId,
+      // The BotEngine handles Strategy Selection, Gardener (Cancel), Inventory Skew, and Heartbeat Execution
+      await BotEngine.runBot(bot, pairs);
     });
 
     return {
       botId: bot.id,
       userId: bot.userId,
       success: true,
-      action: decision.action,
-      quantity: decision.quantity,
-      tradePairId: decision.tradePairId,
+      action: 'SKIP', // Action details abstracted away in engine for now
     };
   } catch (error: any) {
     logger.error('bot.trade.error', { botId: bot.id, error: error.message });
