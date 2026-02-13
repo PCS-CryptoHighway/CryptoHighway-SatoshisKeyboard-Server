@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "TradePair" ALTER COLUMN "priceChange24h" SET DATA TYPE DECIMAL(36,4);
