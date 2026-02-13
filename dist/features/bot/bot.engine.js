@@ -31,7 +31,7 @@ class AbstractStrategy {
      * GARDENER LOGIC: Cancel stale and far-from-price orders
      */
     async cancelStaleOrders(pair) {
-        const STALE_MINUTES = 10;
+        const STALE_MINUTES = 60; // 1 hour TTL
         const PRICE_DEVIATION_THRESHOLD = 0.15; // 15% away from price
         // Get open orders
         const openOrders = await db_1.default.marketOrder.findMany({
