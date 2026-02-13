@@ -84,24 +84,31 @@ async function createMarketOrder(cmd) {
                 if (tradePair.quoteAsset === 'USD') {
                     // USD ile ödeme
                     if (data.type === 'LIMIT' && data.price) {
-                        const totalCost = data.price.mul(data.quantity);
+                        // USD Rezerve et
+                        const totalAmount = data.price.mul(data.quantity);
                         await (0, wallet_service_1.reserveFunds)(tx, {
                             userId: data.userId,
                             currency: 'USD',
-                            amount: totalCost,
+                            amount: totalAmount,
+                        }, {
+                            type: client_1.WalletTransactionType.RESERVE,
+                            referenceType: 'MARKET_ORDER_CREATE',
+                            description: `Reserve for ${data.side} ${tradePair.baseItem.itemCode}/${tradePair.quoteItem?.itemCode ?? 'USD'}`,
                         });
-                        reservedAmount = totalCost;
+                        reservedAmount = totalAmount;
                     }
                     // MARKET order için quote hesaplayıp rezerve edeceğiz
                     if (data.type === 'MARKET') {
-                        const quote = await (0, matching_engine_1.calculateQuote)(tx, data.tradePairId, 'BUY', data.quantity);
-                        if (quote.availableQuantity < data.quantity) {
-                            throw new error_1.HttpError(409, 'Not enough sell orders in market');
-                        }
+                        const quote = await (0, matching_engine_1.calculateQuote)(tx, data.tradePairId, data.side, data.quantity);
+                        // Market buy için tahmini tutar rezerve edilir
                         await (0, wallet_service_1.reserveFunds)(tx, {
                             userId: data.userId,
                             currency: 'USD',
                             amount: quote.estimatedTotal,
+                        }, {
+                            type: client_1.WalletTransactionType.RESERVE,
+                            referenceType: 'MARKET_ORDER_CREATE',
+                            description: `Reserve for Market ${data.side} ${tradePair.baseItem.itemCode}/${tradePair.quoteItem?.itemCode ?? 'USD'}`,
                         });
                         reservedAmount = quote.estimatedTotal;
                     }

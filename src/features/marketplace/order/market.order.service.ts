@@ -6,6 +6,7 @@ import {
   MarketItemReservationStatus,
   Prisma,
   TradePairStatus,
+  WalletTransactionType,
 } from '@prisma/client';
 import prisma from '../../../core/config/db';
 import logger from '../../../core/config/logger';
@@ -23,9 +24,8 @@ import {
   MarketSnapshotView,
   OrderBookEntry,
 } from './market.order.types';
-import { matchOrder, calculateQuote } from '../engine/matching.engine';
-import { reserveFunds, releaseFunds, transferOneToOneFunds } from '../../wallet/wallet.service';
-import { transferUserItem } from '../../user/item/user.item.service';
+import { calculateQuote } from '../engine/matching.engine';
+import { reserveFunds, releaseFunds } from '../../wallet/wallet.service';
 import { ListItemRequest } from '../../../core/types/schema';
 import { buildOrderBy } from '../../../utils/order-by';
 import { buildWhere } from '../../../utils/filter-parser';
@@ -109,25 +109,42 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
         if (tradePair.quoteAsset === 'USD') {
           // USD ile ödeme
           if (data.type === 'LIMIT' && data.price) {
-            const totalCost = data.price.mul(data.quantity);
-            await reserveFunds(tx, {
-              userId: data.userId,
-              currency: 'USD',
-              amount: totalCost,
-            });
-            reservedAmount = totalCost;
+            // USD Rezerve et
+            const totalAmount = data.price.mul(data.quantity);
+            await reserveFunds(
+              tx,
+              {
+                userId: data.userId,
+                currency: 'USD',
+                amount: totalAmount,
+              },
+              {
+                type: WalletTransactionType.RESERVE,
+                referenceType: 'MARKET_ORDER_CREATE',
+                description: `Reserve for ${data.side} ${tradePair.baseItem.itemCode}/${tradePair.quoteItem?.itemCode ?? 'USD'}`,
+              },
+            );
+            reservedAmount = totalAmount;
           }
           // MARKET order için quote hesaplayıp rezerve edeceğiz
           if (data.type === 'MARKET') {
-            const quote = await calculateQuote(tx, data.tradePairId, 'BUY', data.quantity);
-            if (quote.availableQuantity < data.quantity) {
-              throw new HttpError(409, 'Not enough sell orders in market');
-            }
-            await reserveFunds(tx, {
-              userId: data.userId,
-              currency: 'USD',
-              amount: quote.estimatedTotal,
-            });
+            const quote = await calculateQuote(tx, data.tradePairId, data.side, data.quantity);
+            // Market buy için tahmini tutar rezerve edilir
+            await reserveFunds(
+              tx,
+              {
+                userId: data.userId,
+                currency: 'USD',
+                amount: quote.estimatedTotal,
+              },
+              {
+                type: WalletTransactionType.RESERVE,
+                referenceType: 'MARKET_ORDER_CREATE',
+                description: `Reserve for Market ${data.side} ${tradePair.baseItem.itemCode}/${
+                  tradePair.quoteItem?.itemCode ?? 'USD'
+                }`,
+              },
+            );
             reservedAmount = quote.estimatedTotal;
           }
         } else {

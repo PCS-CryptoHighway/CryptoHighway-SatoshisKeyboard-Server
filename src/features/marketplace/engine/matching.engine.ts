@@ -1,6 +1,14 @@
-import { MarketOrder, MarketOrderSide, MarketOrderStatus, Prisma, TradePair } from '@prisma/client';
+import {
+  MarketOrder,
+  MarketOrderSide,
+  MarketOrderStatus,
+  Prisma,
+  TradePair,
+  WalletTransactionType,
+} from '@prisma/client';
 import logger from '../../../core/config/logger';
 import { TxOnly } from '../../../core/config/db';
+import { withDrawFunds, depositFunds, releaseFunds } from '../../wallet/wallet.service';
 
 type MatchResult = {
   matchedOrders: Array<{
@@ -143,64 +151,65 @@ export async function matchOrder(
       // We need to "Spend" the reservation and "Add" to Seller.
 
       // Decrease Buyer's Reserved Balance (Spent)
-      // Note: In `market.order.service`, we called `reserveFunds` which moves Available -> Reserved.
-      // So here we just decrement Reserved.
-      await tx.wallet.update({
-        where: { userId: buyerId },
-        data: {
-          usdReserved: { decrement: totalDetails },
+      await withDrawFunds(
+        tx,
+        {
+          userId: buyerId,
+          currency: 'USD',
+          amount: totalDetails,
+          source: 'RESERVED',
         },
-      });
+        {
+          type: WalletTransactionType.TRADE_BUY,
+          referenceId: trade.id,
+          referenceType: 'MARKET_TRADE',
+          description: `Market Buy Pair:${tradePair.id}`,
+        },
+      );
 
       // Increase Seller's Balance (Available)
-      await tx.wallet.update({
-        where: { userId: sellerId },
-        data: {
-          usdBalance: { increment: totalDetails },
+      await depositFunds(
+        tx,
+        {
+          userId: sellerId,
+          currency: 'USD',
+          amount: totalDetails,
         },
-      });
+        {
+          type: WalletTransactionType.TRADE_SELL,
+          referenceId: trade.id,
+          referenceType: 'MARKET_TRADE',
+          description: `Market Sell Pair:${tradePair.id}`,
+        },
+      );
     } else if (tradePair.quoteAsset === 'ITEM' && tradePair.quoteItemId) {
       // Transfer Quote Item from Buyer -> Seller
+      const quoteQty = Math.ceil(totalDetails.toNumber());
 
       if (order.side === 'BUY') {
         // Buyer is current order. They have a reservation.
-        await tx.marketItemReservation.updateMany({
-          where: { marketOrderId: order.id },
-          data: { consumedQuantity: { increment: totalDetails.toNumber() } },
-        });
-
-        // Buyer item is physically deducted from UserItem table?
-        // Strategy:
-        // - Reservation holds it.
-        // - When consumed, we effectively "burn" it from the reservation perspective (it's used).
-        // - AND we must deduct it from UserItem if reservation didn't already?
-        // Check `reserveUserItem` logic: usually it doesn't deduct from UserItem, just marks reservation.
-        // But `createMarketOrder` logic said:
-        // "Reserved Item Id" is set.
-        // If we look at `wallet.service` reserveFunds -> updates Wallet (Balance--, Reserved++).
-        // For Items -> `marketItemReservation` created. UserItem quantity is NOT deducted yet?
-        // Wait, `market.order.service.ts`:
-        // `availableQty = userItem.quantity - reservedQty`.
-        // So UserItem.quantity matches "Total Owned".
-        // So YES, we must Decrement UserItem quantity now regarding the spent amount.
-
         if (order.reservedItemId) {
+          await tx.marketItemReservation.updateMany({
+            where: { marketOrderId: order.id },
+            data: { consumedQuantity: { increment: quoteQty } },
+          });
+
           await tx.userItem.update({
             where: { id: order.reservedItemId },
-            data: { quantity: { decrement: totalDetails.toNumber() } },
+            data: { quantity: { decrement: quoteQty } },
           });
         }
       } else {
         // Buyer is Opposite Order.
-        await tx.marketItemReservation.updateMany({
-          where: { marketOrderId: opposite.id },
-          data: { consumedQuantity: { increment: totalDetails.toNumber() } },
-        });
-
         if (opposite.reservedItemId) {
+          await tx.marketItemReservation.updateMany({
+            where: { marketOrderId: opposite.id },
+            data: { consumedQuantity: { increment: quoteQty } },
+          });
+
           await tx.userItem.update({
             where: { id: opposite.reservedItemId },
-            data: { quantity: { decrement: totalDetails.toNumber() } },
+            data: { quantity: { decrement: quoteQty } },
           });
         }
       }
@@ -208,16 +217,15 @@ export async function matchOrder(
       // Credit Seller (Add Item)
       // Check if seller has item entry, if not create
       // Using upsert for atomicity
-      // Need to find level? Quote items are usually level 0.
       await tx.userItem.upsert({
         where: {
           user_item_unique_user_item: { userId: sellerId, itemId: tradePair.quoteItemId, level: 0 },
         },
-        update: { quantity: { increment: totalDetails.toNumber() } },
+        update: { quantity: { increment: quoteQty } },
         create: {
           userId: sellerId,
           itemId: tradePair.quoteItemId,
-          quantity: totalDetails.toNumber(),
+          quantity: quoteQty,
           level: 0,
         },
       });
@@ -260,16 +268,8 @@ export async function matchOrder(
       where: { id: tradePair.id },
       data: {
         lastPrice: tradePrice,
-        // Volume logic is complex for incremental updates.
-        // We usually depend on `update24hStats` cron for correct 24h volume.
-        // But we can update "Total Volume" if it exists, or just leave it to cron.
-        // Let's at least update lastPrice which is critical for UI.
       },
     });
-
-    // ---------------------------------------------------------
-    // END TRADE EXECUTION
-    // ---------------------------------------------------------
 
     matchedOrders.push({
       oppositeOrderId: opposite.id,
@@ -300,29 +300,39 @@ export async function matchOrder(
 
       // If Filled, Release "Change" (Leftover Reservation)
       if (isFilled && order.side === 'BUY') {
-        // Logic:
-        // Current Reserved in DB = order.reservedAmount (snapshot at start of function)
-        // We decrement 'spentForOrder'.
-        // Result in DB = order.reservedAmount - spentForOrder.
-        // If this result > 0, we have leftover.
-        // We can't easily "check and set" in one update without a raw query or stored proc.
-        // BUT we can calculate it here because 'order.reservedAmount' is from the snapshot at start of function.
-        // So 'leftover' = order.reservedAmount - spentForOrder.
-
         const leftover = order.reservedAmount.minus(spentForOrder);
         if (leftover.gt(0)) {
           // Release the leftover funds from Wallet
           if (tradePair.quoteAsset === 'USD') {
-            await tx.wallet.update({
-              where: { userId: order.userId },
-              data: { usdReserved: { decrement: leftover } },
+            await releaseFunds(
+              tx,
+              {
+                userId: order.userId,
+                currency: 'USD',
+                amount: leftover,
+              },
+              {
+                type: WalletTransactionType.RELEASE,
+                referenceId: order.id,
+                referenceType: 'MARKET_ORDER',
+                description: 'Unused reservation return',
+              },
+            );
+          } else if (tradePair.quoteAsset === 'ITEM' && order.reservedItemId) {
+            // Release leftover Item Reservation
+            await tx.userItem.update({
+              where: { id: order.reservedItemId },
+              data: { quantity: { increment: leftover.toNumber() } },
+            });
+            // Update Reservation Record to reflect reduced quantity?
+            // Optional but good for consistency.
+            await tx.marketItemReservation.updateMany({
+              where: { marketOrderId: order.id },
+              data: { quantity: { decrement: leftover.toNumber() } },
             });
           }
-          // If Quote Item? (This would require similar logic for item reservations)
-          // For now, assuming USD for simplicity as per prompt.
-
           // And set Order Reservation to 0 (since we released all rest)
-          updateData.reservedAmount = new Prisma.Decimal(0); // or 'set: 0'
+          updateData.reservedAmount = new Prisma.Decimal(0);
         }
       }
     }

@@ -104,6 +104,49 @@ model Wallet {
   walletSnapshots    WalletSnapshot[]
 
   walletLinkChallenges WalletLinkChallenge[]
+  transactions         WalletTransaction[]
+}
+
+model WalletTransaction {
+  id            String                  @id @default(uuid())
+  walletId      String
+  wallet        Wallet                  @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  amount        Decimal                 @db.Decimal(36, 18)
+  currency      GameCurrency
+  type          WalletTransactionType
+  status        WalletTransactionStatus @default(COMPLETED)
+  referenceId   String? // Order ID, Transfer ID, etc.
+  referenceType String? // "MARKET_ORDER", "TRANSFER", "ADMIN", etc.
+  description   String?
+  balanceBefore Decimal                 @db.Decimal(36, 18)
+  balanceAfter  Decimal                 @db.Decimal(36, 18)
+  meta          Json?
+  createdAt     DateTime                @default(now())
+
+  @@index([walletId, type])
+  @@index([referenceId])
+  @@index([createdAt])
+}
+
+enum WalletTransactionType {
+  DEPOSIT
+  WITHDRAW
+  TRANSFER_IN
+  TRANSFER_OUT
+  TRADE_BUY
+  TRADE_SELL
+  RESERVE
+  RELEASE
+  FEE
+  ADJUSTMENT
+  REWARD
+}
+
+enum WalletTransactionStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELLED
 }
 
 model WalletSnapshot {

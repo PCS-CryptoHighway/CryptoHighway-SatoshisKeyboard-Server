@@ -11,6 +11,7 @@ const logger_1 = __importDefault(require("../../core/config/logger"));
 const wallet_schema_1 = require("./wallet.schema");
 const error_1 = require("../../core/types/error");
 const problems_1 = require("../../utils/problems");
+const client_1 = require("@prisma/client");
 const db_1 = __importDefault(require("../../core/config/db"));
 const permission_service_1 = require("../../core/services/permission.service");
 const wallet_utils_1 = require("./wallet.utils");
@@ -94,6 +95,7 @@ const getWallet = async (id) => {
 };
 exports.getWallet = getWallet;
 const getWalletByUserId = async (userId) => {
+    // ... existing implementation remains same ...
     try {
         const todayStart = new Date();
         todayStart.setHours(0, 0, 0, 0);
@@ -174,7 +176,24 @@ const getWalletByUserId = async (userId) => {
     }
 };
 exports.getWalletByUserId = getWalletByUserId;
-async function withDrawFunds(db, cmd) {
+async function logTransaction(db, walletId, currency, amount, balanceBefore, balanceAfter, meta) {
+    await db.walletTransaction.create({
+        data: {
+            walletId,
+            currency,
+            amount: new library_1.Decimal(amount),
+            balanceBefore,
+            balanceAfter,
+            type: meta.type,
+            referenceId: meta.referenceId,
+            referenceType: meta.referenceType,
+            description: meta.description,
+            meta: meta.meta ?? {},
+            status: client_1.WalletTransactionStatus.COMPLETED,
+        },
+    });
+}
+async function withDrawFunds(db, cmd, meta) {
     try {
         const { amount, userId, currency, source = 'BALANCE' } = wallet_schema_1.moneyCommandSchema.parse(cmd);
         logger_1.default.debug('wallet.withdraw.start', { amount, userId, currency });
@@ -188,10 +207,14 @@ async function withDrawFunds(db, cmd) {
         });
         if (!ok)
             throw ruleErr;
+        const newBalance = currentBalance.minus(amount);
         const updated = await db.wallet.update({
             where: { id: wallet.id },
-            data: { [field]: currentBalance.minus(amount) },
+            data: { [field]: newBalance },
         });
+        if (meta) {
+            await logTransaction(db, wallet.id, currency, amount, currentBalance, newBalance, meta);
+        }
         logger_1.default.info('wallet.withdraw.success', {
             userId,
             currency,
@@ -206,7 +229,7 @@ async function withDrawFunds(db, cmd) {
         throw (0, problems_1.prismaProblems)(error, 'Wallet');
     }
 }
-async function depositFunds(db, cmd) {
+async function depositFunds(db, cmd, meta) {
     try {
         const { amount, userId, currency, source = 'BALANCE' } = wallet_schema_1.moneyCommandSchema.parse(cmd);
         logger_1.default.debug('wallet.deposit.start', {
@@ -217,10 +240,14 @@ async function depositFunds(db, cmd) {
         const field = source === 'BALANCE' ? (0, wallet_utils_1.balanceField)(currency) : (0, wallet_utils_1.reservedField)(currency);
         const wallet = await lockWalletByUserId(db, userId);
         const currentBalance = wallet[field];
+        const newBalance = currentBalance.plus(amount);
         const updated = await db.wallet.update({
             where: { id: wallet.id },
-            data: { [field]: currentBalance.plus(amount) },
+            data: { [field]: newBalance },
         });
+        if (meta) {
+            await logTransaction(db, wallet.id, currency, amount, currentBalance, newBalance, meta);
+        }
         logger_1.default.info('wallet.deposit.success', {
             userId,
             currency,
@@ -235,7 +262,7 @@ async function depositFunds(db, cmd) {
         throw (0, problems_1.prismaProblems)(error, 'Wallet');
     }
 }
-const transferOneToOneFunds = async (db, cmd) => {
+const transferOneToOneFunds = async (db, cmd, meta) => {
     try {
         const { amount, fromUserId, toUserId, currency, source = 'BALANCE', } = wallet_schema_1.transferOneToOneCommandSchema.parse(cmd);
         logger_1.default.debug('wallet.transfer.start', {
@@ -256,9 +283,9 @@ const transferOneToOneFunds = async (db, cmd) => {
             return { from: w, to: w };
         }
         // 1) önce para çıkışı
-        const from = await withDrawFunds(db, { userId: fromUserId, currency, amount, source });
+        const from = await withDrawFunds(db, { userId: fromUserId, currency, amount, source }, meta?.from);
         // 2) sonra para girişi
-        const to = await depositFunds(db, { userId: toUserId, currency, amount });
+        const to = await depositFunds(db, { userId: toUserId, currency, amount }, meta?.to);
         logger_1.default.info('wallet.transfer.success', {
             currency,
             amount: amount.toString?.() ?? String(amount),
@@ -279,7 +306,7 @@ exports.transferOneToOneFunds = transferOneToOneFunds;
 /**
  * Aktif bakiyeden rezerv alanına aktarır (örn. teklif, işlem tutarı tutmak için)
  */
-const reserveFunds = async (db, cmd) => {
+const reserveFunds = async (db, cmd, meta) => {
     try {
         const { userId, currency, amount } = wallet_schema_1.fundsReservationCommandSchema.parse(cmd);
         logger_1.default.debug('wallet.reserveFunds.start', { userId, currency, amount });
@@ -293,13 +320,21 @@ const reserveFunds = async (db, cmd) => {
             const errorCode = currency === 'PCS' ? 'INSUFFICIENT_PCS' : 'INSUFFICIENT_USD';
             throw new error_1.HttpError(409, 'Insufficient funds', undefined, errorCode);
         }
+        const newBalance = currentBalance.minus(amount);
+        const newReserved = currentReserved.plus(amount);
         const updated = await db.wallet.update({
             where: { id: wallet.id },
             data: {
-                [balField]: currentBalance.minus(amount),
-                [resField]: currentReserved.plus(amount),
+                [balField]: newBalance,
+                [resField]: newReserved,
             },
         });
+        if (meta) {
+            // Reserve logic is usually moving from Balance -> Reserved.
+            // We log "RESERVE" transaction.
+            // Amount is effectively "Deducted" from Balance for reservation purposes.
+            await logTransaction(db, wallet.id, currency, amount, currentBalance, newBalance, meta);
+        }
         logger_1.default.debug('wallet.reserveFunds.success', {
             userId,
             currency,
@@ -319,7 +354,7 @@ exports.reserveFunds = reserveFunds;
 /**
  * Rezerv edilmiş fonu çözer, aktif bakiyeye geri aktarır
  */
-const releaseFunds = async (db, cmd) => {
+const releaseFunds = async (db, cmd, meta) => {
     try {
         const { userId, currency, amount } = wallet_schema_1.fundsReservationCommandSchema.parse(cmd);
         const wallet = await lockWalletByUserId(db, userId);
@@ -330,13 +365,20 @@ const releaseFunds = async (db, cmd) => {
         if (currentReserved.lt(amount)) {
             throw new error_1.HttpError(400, 'INVALID_RELEASE');
         }
+        const newBalance = currentBalance.plus(amount);
+        const newReserved = currentReserved.minus(amount);
         const updated = await db.wallet.update({
             where: { id: wallet.id },
             data: {
-                [balField]: currentBalance.plus(amount),
-                [resField]: currentReserved.minus(amount),
+                [balField]: newBalance,
+                [resField]: newReserved,
             },
         });
+        if (meta) {
+            // Release means Reserved -> Balance.
+            // Effectively "Adding" back to balance.
+            await logTransaction(db, wallet.id, currency, amount, currentBalance, newBalance, meta);
+        }
         return updated;
     }
     catch (error) {
