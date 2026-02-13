@@ -71,7 +71,7 @@ async function listUserTrades(req, userId) {
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: args => db_1.default.marketTrade.findMany({
                 ...args,
-                include: { tradePair: { include: { baseItem: true } } },
+                include: { tradePair: { include: { baseItem: true, quoteItem: true } } },
             }),
             sortCfg: market_trade_config_1.MARKET_TRADE_SORT_CFG,
             cursorDefaults: market_trade_config_1.MARKET_TRADE_CURSOR_DEFAULTS,
@@ -81,15 +81,15 @@ async function listUserTrades(req, userId) {
             limit: take,
             mapRow: trade => ({
                 id: trade.id,
-                tradePairId: trade.tradePairId,
-                buyerId: trade.buyerId,
-                sellerId: trade.sellerId,
                 price: trade.price.toString(),
                 quantity: trade.quantity,
                 totalAmount: trade.totalAmount.toString(),
                 executedAt: trade.executedAt,
                 baseItemName: trade.tradePair.baseItem.name,
                 baseItemImageUrl: trade.tradePair.baseItem.imageUrl,
+                quoteItemName: trade.tradePair.quoteItem?.name ?? 'USD',
+                quoteItemImageUrl: trade.tradePair.quoteItem?.imageUrl ??
+                    'https://firebasestorage.googleapis.com/v0/b/cyriptohighway.firebasestorage.app/o/items%2Fdollar.png?alt=media',
                 role: trade.buyerId === userId ? 'buyer' : 'seller',
             }),
         });

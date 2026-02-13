@@ -21,6 +21,19 @@ export type MarketTradeView = {
   baseItemImageUrl: string;
 };
 
+export type UserTradeView = {
+  id: string;
+  role: 'seller' | 'buyer';
+  price: string;
+  quantity: number;
+  totalAmount: string;
+  baseItemName: string;
+  baseItemImageUrl: string;
+  quoteItemName: string;
+  quoteItemImageUrl: string;
+  executedAt: Date;
+};
+
 /**
  * Trade history listeler (chart data için)
  */
@@ -91,13 +104,15 @@ export async function listUserTrades(req: ListItemRequest, userId: string) {
 
     const result = await listWithCursorKeyset<
       Prisma.MarketTradeWhereInput,
-      Prisma.MarketTradeGetPayload<{ include: { tradePair: { include: { baseItem: true } } } }>,
-      MarketTradeView & { role: 'buyer' | 'seller' }
+      Prisma.MarketTradeGetPayload<{
+        include: { tradePair: { include: { baseItem: true; quoteItem: true } } };
+      }>,
+      UserTradeView
     >({
       prismaFindMany: args =>
         prisma.marketTrade.findMany({
           ...(args as Prisma.MarketTradeFindManyArgs),
-          include: { tradePair: { include: { baseItem: true } } },
+          include: { tradePair: { include: { baseItem: true, quoteItem: true } } },
         }),
       sortCfg: MARKET_TRADE_SORT_CFG,
       cursorDefaults: MARKET_TRADE_CURSOR_DEFAULTS,
@@ -107,15 +122,16 @@ export async function listUserTrades(req: ListItemRequest, userId: string) {
       limit: take,
       mapRow: trade => ({
         id: trade.id,
-        tradePairId: trade.tradePairId,
-        buyerId: trade.buyerId,
-        sellerId: trade.sellerId,
         price: trade.price.toString(),
         quantity: trade.quantity,
         totalAmount: trade.totalAmount.toString(),
         executedAt: trade.executedAt,
         baseItemName: trade.tradePair.baseItem.name,
         baseItemImageUrl: trade.tradePair.baseItem.imageUrl,
+        quoteItemName: trade.tradePair.quoteItem?.name ?? 'USD',
+        quoteItemImageUrl:
+          trade.tradePair.quoteItem?.imageUrl ??
+          'https://firebasestorage.googleapis.com/v0/b/cyriptohighway.firebasestorage.app/o/items%2Fdollar.png?alt=media',
         role: trade.buyerId === userId ? 'buyer' : 'seller',
       }),
     });
