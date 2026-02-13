@@ -142,18 +142,85 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
             });
         }
         else if (tradePair.quoteAsset === 'ITEM' && tradePair.quoteItemId) {
-            // ... existing item logic ...
+            // Transfer Quote Item from Buyer -> Seller
+            const quoteQty = Math.ceil(totalDetails.toNumber());
             if (order.side === 'BUY') {
-                // ...
+                // Buyer is current order. They have a reservation.
+                if (order.reservedItemId) {
+                    await tx.marketItemReservation.updateMany({
+                        where: { marketOrderId: order.id },
+                        data: { consumedQuantity: { increment: quoteQty } },
+                    });
+                    await tx.userItem.update({
+                        where: { id: order.reservedItemId },
+                        data: { quantity: { decrement: quoteQty } },
+                    });
+                }
             }
             else {
-                // ...
+                // Buyer is Opposite Order.
+                if (opposite.reservedItemId) {
+                    await tx.marketItemReservation.updateMany({
+                        where: { marketOrderId: opposite.id },
+                        data: { consumedQuantity: { increment: quoteQty } },
+                    });
+                    await tx.userItem.update({
+                        where: { id: opposite.reservedItemId },
+                        data: { quantity: { decrement: quoteQty } },
+                    });
+                }
             }
-            // ...
+            // Credit Seller (Add Item)
+            // Check if seller has item entry, if not create
+            // Using upsert for atomicity
+            await tx.userItem.upsert({
+                where: {
+                    user_item_unique_user_item: { userId: sellerId, itemId: tradePair.quoteItemId, level: 0 },
+                },
+                update: { quantity: { increment: quoteQty } },
+                create: {
+                    userId: sellerId,
+                    itemId: tradePair.quoteItemId,
+                    quantity: quoteQty,
+                    level: 0,
+                },
+            });
         }
-        // ... existing Base Asset logic ...
-        // ... existing Trade Pair Stats logic ...
-        // ... existing Trade Execution End ...
+        // 2.2 Transfer Base Asset (Seller -> Buyer)
+        // Seller has reserved the Base Item.
+        // Consume Seller Reservation
+        const sellOrder = order.side === 'SELL' ? order : opposite;
+        if (sellOrder.reservedItemId) {
+            await tx.marketItemReservation.updateMany({
+                where: { marketOrderId: sellOrder.id },
+                data: { consumedQuantity: { increment: matchQty } },
+            });
+            // Deduct from Seller Inventory
+            await tx.userItem.update({
+                where: { id: sellOrder.reservedItemId },
+                data: { quantity: { decrement: matchQty } },
+            });
+        }
+        // Credit Buyer Inventory
+        await tx.userItem.upsert({
+            where: {
+                user_item_unique_user_item: { userId: buyerId, itemId: tradePair.baseItemId, level: 0 },
+            },
+            update: { quantity: { increment: matchQty } },
+            create: {
+                userId: buyerId,
+                itemId: tradePair.baseItemId,
+                quantity: matchQty,
+                level: 0,
+            },
+        });
+        // 3. Update Trade Pair Stats
+        await tx.tradePair.update({
+            where: { id: tradePair.id },
+            data: {
+                lastPrice: tradePrice,
+            },
+        });
         matchedOrders.push({
             oppositeOrderId: opposite.id,
             matchedQuantity: matchQty,
@@ -190,6 +257,19 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
                             referenceId: order.id,
                             referenceType: 'MARKET_ORDER',
                             description: 'Unused reservation return',
+                        });
+                    }
+                    else if (tradePair.quoteAsset === 'ITEM' && order.reservedItemId) {
+                        // Release leftover Item Reservation
+                        await tx.userItem.update({
+                            where: { id: order.reservedItemId },
+                            data: { quantity: { increment: leftover.toNumber() } },
+                        });
+                        // Update Reservation Record to reflect reduced quantity?
+                        // Optional but good for consistency.
+                        await tx.marketItemReservation.updateMany({
+                            where: { marketOrderId: order.id },
+                            data: { quantity: { decrement: leftover.toNumber() } },
                         });
                     }
                     // And set Order Reservation to 0 (since we released all rest)
