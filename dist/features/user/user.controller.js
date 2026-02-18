@@ -1,4 +1,7 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.createUserHandler = createUserHandler;
 exports.updateUserHandler = updateUserHandler;
@@ -12,9 +15,19 @@ const user_service_1 = require("./user.service");
 const schema_1 = require("../../core/types/schema");
 const user_mapper_1 = require("./user.mapper");
 const subscription_service_1 = require("../subscription/subscription.service");
+const redis_service_1 = require("../../core/services/redis.service");
+const firebase_1 = __importDefault(require("../../core/config/firebase"));
 /** Kimliği doğrulanmış kullanıcıyı oluşturur. */
 async function createUserHandler(req, res, next) {
     try {
+        const email = req.user.email;
+        if (email) {
+            const preVerified = await (0, redis_service_1.getCache)(`pre-verified:${email}`);
+            if (preVerified) {
+                await firebase_1.default.auth().updateUser(req.user.uid, { emailVerified: true });
+                await (0, redis_service_1.delCache)(`pre-verified:${email}`);
+            }
+        }
         const command = (0, user_mapper_1.toCreateCommand)(req);
         const user = await (0, user_service_1.createUser)(command);
         res.status(201).json(user);

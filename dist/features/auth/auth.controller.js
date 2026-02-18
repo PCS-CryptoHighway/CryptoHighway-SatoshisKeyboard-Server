@@ -112,6 +112,13 @@ async function confirmVerificationHandler(req, res, next) {
         if (!redisCode || redisCode !== code) {
             throw new error_1.HttpError(400, 'Invalid or expired verification code', undefined, error_1.ErrorCode.EXPIRED_TOKEN);
         }
+        if (type === 'pre-verify') {
+            await (0, redis_service_1.delCache)((0, redisKey_1.getVerificationKey)(email));
+            await (0, redis_service_1.setCache)(`pre-verified:${email}`, 'true', 1800);
+            logger_1.default.info('auth.verify.pre-verify.success', { email });
+            res.status(200).json({ message: 'Email pre-verified' });
+            return;
+        }
         if (type === 'signup') {
             try {
                 const user = await firebase_1.default.auth().getUserByEmail(email);

@@ -85,6 +85,14 @@ export async function confirmVerificationHandler(req: Request, res: Response, ne
         ErrorCode.EXPIRED_TOKEN,
       );
     }
+    if (type === 'pre-verify') {
+      await delCache(getVerificationKey(email));
+      await setCache(`pre-verified:${email}`, 'true', 1800);
+      logger.info('auth.verify.pre-verify.success', { email });
+      res.status(200).json({ message: 'Email pre-verified' });
+      return;
+    }
+
     if (type === 'signup') {
       try {
         const user = await admin.auth().getUserByEmail(email);

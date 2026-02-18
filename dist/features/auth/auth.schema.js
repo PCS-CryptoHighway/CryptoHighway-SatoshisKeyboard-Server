@@ -16,7 +16,7 @@ exports.verifyRequestSchema = zod_1.z.object({
 exports.confirmVerificationSchema = zod_1.z.object({
     body: zod_1.z.object({
         email: zod_1.z.string().email(),
-        type: zod_1.z.enum(['reset-password', 'signup']),
+        type: zod_1.z.enum(['reset-password', 'signup', 'pre-verify']),
         code: zod_1.z.string().length(4),
     }),
 });

@@ -14,10 +14,20 @@ import {
   getUserActiveSubscription,
   getUserSubscriptions,
 } from '../subscription/subscription.service';
+import { delCache, getCache } from '../../core/services/redis.service';
+import admin from '../../core/config/firebase';
 
 /** Kimliği doğrulanmış kullanıcıyı oluşturur. */
 export async function createUserHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
+    const email = req.user!.email;
+    if (email) {
+      const preVerified = await getCache<string>(`pre-verified:${email}`);
+      if (preVerified) {
+        await admin.auth().updateUser(req.user!.uid, { emailVerified: true });
+        await delCache(`pre-verified:${email}`);
+      }
+    }
     const command = toCreateCommand(req);
     const user = await createUser(command);
     res.status(201).json(user);

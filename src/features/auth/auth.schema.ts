@@ -15,7 +15,7 @@ export const verifyRequestSchema = z.object({
 export const confirmVerificationSchema = z.object({
   body: z.object({
     email: z.string().email(),
-    type: z.enum(['reset-password', 'signup']),
+    type: z.enum(['reset-password', 'signup', 'pre-verify']),
     code: z.string().length(4),
   }),
 });
