@@ -15,5 +15,6 @@ router.post('/verifications/confirm', (0, validator_1.validator)(auth_schema_1.c
 router.post('/reset-password', (0, validator_1.validator)(auth_schema_1.resetPasswordSchema), auth_controller_1.resetPasswordHandler);
 router.post('/check-email', (0, validator_1.validator)(auth_schema_1.checkEmailSchema), auth_controller_1.checkEmailHandler);
 router.post('/check-username', (0, validator_1.validator)(auth_schema_1.checkUsernameSchema), auth_controller_1.checkUsernameHandler);
+router.post('/check-user-existence', (0, validator_1.validator)(auth_schema_1.checkEmailSchema), auth_controller_1.checkUserExistenceHandler);
 exports.default = router;
 //# sourceMappingURL=auth.route.js.map

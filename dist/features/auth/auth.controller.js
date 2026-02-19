@@ -41,6 +41,7 @@ exports.confirmVerificationHandler = confirmVerificationHandler;
 exports.resetPasswordHandler = resetPasswordHandler;
 exports.checkEmailHandler = checkEmailHandler;
 exports.checkUsernameHandler = checkUsernameHandler;
+exports.checkUserExistenceHandler = checkUserExistenceHandler;
 const crypto_1 = __importStar(require("crypto"));
 const getVerificationHtml_1 = require("../../utils/getVerificationHtml");
 const redisKey_1 = require("../../utils/redisKey");
@@ -224,6 +225,16 @@ async function checkUsernameHandler(req, res, next) {
     try {
         const { username } = req.body;
         const exists = await (0, user_service_1.existsByUsername)(username);
+        res.status(200).json({ data: { exists } });
+    }
+    catch (error) {
+        next(error);
+    }
+}
+async function checkUserExistenceHandler(req, res, next) {
+    try {
+        const { email } = req.body;
+        const exists = await (0, user_service_1.existsByEmail)(email);
         res.status(200).json({ data: { exists } });
     }
     catch (error) {

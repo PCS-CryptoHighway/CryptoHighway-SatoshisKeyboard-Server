@@ -15,7 +15,7 @@ import {
   checkEmailSchema,
 } from './auth.schema';
 import admin from '../../core/config/firebase';
-import { existsByUsername } from '../user/user.service';
+import { existsByUsername, existsByEmail } from '../user/user.service';
 
 /**
  * Kullanıcıya doğrulama kodu gönderir.
@@ -214,3 +214,14 @@ export async function checkUsernameHandler(req: Request, res: Response, next: Ne
     next(error);
   }
 }
+
+export async function checkUserExistenceHandler(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { email } = req.body;
+    const exists = await existsByEmail(email);
+    res.status(200).json({ data: { exists } });
+  } catch (error) {
+    next(error);
+  }
+}
+

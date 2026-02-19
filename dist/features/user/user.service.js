@@ -11,6 +11,7 @@ exports.listUsers = listUsers;
 exports.getUserWallet = getUserWallet;
 exports.getUserByUsername = getUserByUsername;
 exports.existsByUsername = existsByUsername;
+exports.existsByEmail = existsByEmail;
 exports.getUserCount = getUserCount;
 const db_1 = __importDefault(require("../../core/config/db"));
 const logger_1 = __importDefault(require("../../core/config/logger"));
@@ -240,6 +241,13 @@ async function getUserByUsername(username) {
 async function existsByUsername(username) {
     const user = await db_1.default.user.findUnique({
         where: { username },
+        select: { id: true },
+    });
+    return Boolean(user);
+}
+async function existsByEmail(email) {
+    const user = await db_1.default.user.findUnique({
+        where: { email },
         select: { id: true },
     });
     return Boolean(user);

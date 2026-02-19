@@ -13,6 +13,7 @@ import {
   resetPasswordHandler,
   sendVerificationCodeHandler,
   checkUsernameHandler,
+  checkUserExistenceHandler,
 } from './auth.controller';
 
 const router = Router();
@@ -35,5 +36,6 @@ router.post('/reset-password', validator(resetPasswordSchema), resetPasswordHand
 
 router.post('/check-email', validator(checkEmailSchema), checkEmailHandler);
 router.post('/check-username', validator(checkUsernameSchema), checkUsernameHandler);
+router.post('/check-user-existence', validator(checkEmailSchema), checkUserExistenceHandler);
 
 export default router;

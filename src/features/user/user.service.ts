@@ -238,6 +238,14 @@ export async function existsByUsername(username: string) {
   return Boolean(user);
 }
 
+export async function existsByEmail(email: string) {
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: { id: true },
+  });
+  return Boolean(user);
+}
+
 export async function getUserCount() {
   try {
     logger.debug('user.count.start');
