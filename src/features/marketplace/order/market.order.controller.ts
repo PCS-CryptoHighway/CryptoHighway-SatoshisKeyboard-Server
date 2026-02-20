@@ -22,7 +22,7 @@ export const createMarketOrderHandler = async (
     const user = req.user?.uid;
     if (!user) throw new HttpError(401, 'unauthorized request');
 
-    const { tradePairId, side, type, price, quantity } = req.body;
+    const { tradePairId, side, type, price, quantity, expiresAt } = req.body;
     const result = await createMarketOrder({
       userId: user,
       tradePairId,
@@ -30,6 +30,7 @@ export const createMarketOrderHandler = async (
       type,
       price,
       quantity,
+      expiresAt,
     });
     res.status(201).json(result);
   } catch (error) {

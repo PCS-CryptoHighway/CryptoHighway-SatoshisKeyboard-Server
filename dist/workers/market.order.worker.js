@@ -8,8 +8,10 @@ const bullmq_1 = require("bullmq");
 const redis_1 = require("../core/config/redis");
 const logger_1 = __importDefault(require("../core/config/logger"));
 const db_1 = __importDefault(require("../core/config/db"));
+const client_1 = require("@prisma/client");
 const market_order_queue_1 = require("../features/marketplace/order/market.order.queue");
 const matching_engine_1 = require("../features/marketplace/engine/matching.engine");
+const notification_queue_1 = require("../features/notification/notification.queue");
 class MarketOrderWorker {
     worker;
     constructor() {
@@ -54,12 +56,16 @@ class MarketOrderWorker {
                 const result = await db_1.default.$transaction(async (tx) => {
                     const order = await tx.marketOrder.findUnique({ where: { id: orderId } });
                     if (!order || order.status === 'FILLED' || order.status === 'CANCELLED') {
-                        return { hasMore: false }; // Order bitti veya yok
+                        return { hasMore: false, filledOrderIds: [] }; // Order bitti veya yok
+                    }
+                    if (order.expiresAt && order.expiresAt <= new Date()) {
+                        logger_1.default.info('[MarketOrderWorker] Order is expired, skipping match', { orderId });
+                        return { hasMore: false, filledOrderIds: [] };
                     }
                     const tradePair = await tx.tradePair.findUnique({ where: { id: tradePairId } });
                     if (!tradePair) {
                         logger_1.default.warn('[MarketOrderWorker] Trade pair not found', { tradePairId });
-                        return { hasMore: false };
+                        return { hasMore: false, filledOrderIds: [] };
                     }
                     // Run matching engine for ONE batch
                     // hasMore: true dönerse, hala eşleşecek emir var demektir.
@@ -70,6 +76,9 @@ class MarketOrderWorker {
                     maxWait: 5000,
                 });
                 hasMore = result.hasMore;
+                if (result.filledOrderIds.length) {
+                    await this.notifyFilledOrders(result.filledOrderIds);
+                }
                 loopCount++;
                 // Kısa bir mola (CPU/DB nefes alsın)
                 if (hasMore) {
@@ -85,6 +94,47 @@ class MarketOrderWorker {
     }
     async close() {
         await this.worker.close();
+    }
+    async notifyFilledOrders(orderIds) {
+        const uniqueOrderIds = Array.from(new Set(orderIds));
+        if (!uniqueOrderIds.length)
+            return;
+        const orders = await db_1.default.marketOrder.findMany({
+            where: {
+                id: { in: uniqueOrderIds },
+                status: 'FILLED',
+            },
+            select: {
+                id: true,
+                userId: true,
+                side: true,
+                quantity: true,
+                filledQuantity: true,
+                tradePairId: true,
+            },
+        });
+        for (const order of orders) {
+            try {
+                await (0, notification_queue_1.sendNotificationEvent)({
+                    userId: order.userId,
+                    topic: client_1.NotificationTopic.MARKETPLACE,
+                    templateKey: 'marketplace_order_filled',
+                    data: {
+                        orderId: order.id,
+                        tradePairId: order.tradePairId,
+                        side: order.side,
+                        quantity: String(order.quantity),
+                        filledQuantity: String(order.filledQuantity),
+                    },
+                });
+            }
+            catch (error) {
+                logger_1.default.error('[MarketOrderWorker] failed to enqueue filled notification', {
+                    orderId: order.id,
+                    error,
+                });
+            }
+        }
     }
 }
 exports.MarketOrderWorker = MarketOrderWorker;

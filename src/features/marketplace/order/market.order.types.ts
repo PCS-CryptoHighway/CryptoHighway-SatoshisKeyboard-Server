@@ -32,6 +32,7 @@ export type MarketOrderView = {
   quantity: number;
   filledQuantity: number;
   remainingQty: number;
+  expiresAt: Date | null;
   createdAt: Date;
   filledAt: Date | null;
   cancelledAt: Date | null;

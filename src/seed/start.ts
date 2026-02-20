@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import * as fs from 'fs';
 import * as path from 'path';
+import { seedMarketplaceNotificationTemplates } from './notification-template.seed';
 
 const prisma = new PrismaClient();
 
@@ -179,6 +180,8 @@ export async function startSeed() {
       create: { ...wallet },
     });
   }
+
+  await seedMarketplaceNotificationTemplates(prisma);
 }
 
 async function main() {

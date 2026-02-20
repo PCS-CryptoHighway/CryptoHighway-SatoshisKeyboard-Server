@@ -17,6 +17,7 @@ type MatchResult = {
     price: Prisma.Decimal;
   }>;
   totalFilledQuantity: number;
+  filledOrderIds: string[];
 };
 
 /**
@@ -51,6 +52,7 @@ export async function matchOrder(
         ? { price: { lte: order.price } } // Alıcı: Emir fiyatından düşük veya eşit
         : { price: { gte: order.price } } // Satıcı: Emir fiyatından yüksek veya eşit
       : {}; // MARKET order için tüm fiyatlar
+  const now = new Date();
 
   // Karşı emirleri bul (en iyi fiyattan başlayarak)
   const oppositeOrders = await tx.marketOrder.findMany({
@@ -59,6 +61,7 @@ export async function matchOrder(
       side: oppositeSide,
       status: { in: [MarketOrderStatus.OPEN, MarketOrderStatus.PARTIAL] },
       remainingQty: { gt: 0 },
+      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
       ...priceFilter,
     },
     orderBy: [
@@ -71,6 +74,7 @@ export async function matchOrder(
   });
 
   const matchedOrders: MatchResult['matchedOrders'] = [];
+  const filledOrderIds: string[] = [];
   let remainingQty = order.remainingQty;
 
   let spentForOrder = new Prisma.Decimal(0); // Accumulator for the main order's spent reservation
@@ -89,14 +93,12 @@ export async function matchOrder(
 
     // ⚠️ KRİTİK: Optimistic Concurrency Control
     // Prepare data for opposite order update
+    const oppositeIsFilled = opposite.remainingQty - matchQty === 0;
     const oppositeUpdateData: Prisma.MarketOrderUpdateManyMutationInput = {
       filledQuantity: opposite.filledQuantity + matchQty,
       remainingQty: opposite.remainingQty - matchQty,
-      status:
-        opposite.remainingQty - matchQty === 0
-          ? MarketOrderStatus.FILLED
-          : MarketOrderStatus.PARTIAL,
-      filledAt: opposite.remainingQty - matchQty === 0 ? new Date() : undefined,
+      status: oppositeIsFilled ? MarketOrderStatus.FILLED : MarketOrderStatus.PARTIAL,
+      filledAt: oppositeIsFilled ? new Date() : undefined,
     };
 
     // If Opposite is BUYER (and paying USD/Item), decrement their reservation logic
@@ -122,6 +124,7 @@ export async function matchOrder(
     });
 
     if (updated.count === 0) continue;
+    if (oppositeIsFilled) filledOrderIds.push(opposite.id);
 
     // ---------------------------------------------------------
     // ⚔️ TRADE EXECUTION (Missing Logic Implemented)
@@ -341,11 +344,13 @@ export async function matchOrder(
       where: { id: order.id },
       data: updateData,
     });
+    if (isFilled) filledOrderIds.push(order.id);
   }
 
   return {
     matchedOrders,
     totalFilledQuantity,
+    filledOrderIds,
     hasMore: oppositeOrders.length === limit && remainingQty > 0, // Limit kadar veri geldiyse ve hala alacak varsa devamı olabilir
   };
 }
@@ -366,6 +371,7 @@ export async function calculateQuote(
   fills: Array<{ price: Prisma.Decimal; quantity: number; total: Prisma.Decimal }>;
 }> {
   const oppositeSide: MarketOrderSide = side === 'BUY' ? 'SELL' : 'BUY';
+  const now = new Date();
 
   const oppositeOrders = await tx.marketOrder.findMany({
     where: {
@@ -373,6 +379,7 @@ export async function calculateQuote(
       side: oppositeSide,
       status: { in: [MarketOrderStatus.OPEN, MarketOrderStatus.PARTIAL] },
       remainingQty: { gt: 0 },
+      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
     },
     orderBy: [{ price: side === 'BUY' ? 'asc' : 'desc' }, { createdAt: 'asc' }],
     select: {

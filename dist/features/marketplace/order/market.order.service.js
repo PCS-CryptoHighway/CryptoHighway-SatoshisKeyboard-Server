@@ -5,6 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.createMarketOrder = createMarketOrder;
 exports.cancelMarketOrder = cancelMarketOrder;
+exports.cancelMarketOrderBySystem = cancelMarketOrderBySystem;
 exports.marketBuy = marketBuy;
 exports.marketSell = marketSell;
 exports.getMarketQuote = getMarketQuote;
@@ -23,6 +24,12 @@ const filter_parser_1 = require("../../../utils/filter-parser");
 const cursor_helper_1 = require("../../../utils/cursor-helper");
 const market_order_config_1 = require("./market.order.config");
 const market_order_queue_1 = require("./market.order.queue");
+const notification_queue_1 = require("../../notification/notification.queue");
+const buildUnexpiredOpenOrderWhere = (now) => ({
+    status: { in: [client_1.MarketOrderStatus.OPEN, client_1.MarketOrderStatus.PARTIAL] },
+    remainingQty: { gt: 0 },
+    OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+});
 /**
  * Limit Order oluşturur (BUY veya SELL)
  */
@@ -46,6 +53,10 @@ async function createMarketOrder(cmd) {
             // 3) Minimum miktar kontrolü
             if (data.quantity < tradePair.minQuantity) {
                 throw new error_1.HttpError(400, `Minimum quantity is ${tradePair.minQuantity}`);
+            }
+            const orderExpiresAt = data.type === 'LIMIT' ? data.expiresAt ?? null : null;
+            if (data.type === 'LIMIT' && orderExpiresAt && orderExpiresAt.getTime() <= Date.now()) {
+                throw new error_1.HttpError(400, 'expiresAt must be in the future');
             }
             let reservedItemId;
             let reservedAmount;
@@ -174,6 +185,7 @@ async function createMarketOrder(cmd) {
                     quantity: data.quantity,
                     filledQuantity: 0,
                     remainingQty: data.quantity,
+                    expiresAt: orderExpiresAt,
                     reservedItemId: reservedItemId ?? null,
                     reservedAmount: reservedAmount ?? null,
                 },
@@ -224,10 +236,23 @@ async function createMarketOrder(cmd) {
             tradePairId: result.tradePairId,
         });
         logger_1.default.info('marketOrder.create.success', { orderId: result.id });
-        if (!result) {
-            throw new error_1.HttpError(500, 'Order creation failed');
+        if (result.type === 'LIMIT') {
+            void (0, notification_queue_1.sendNotificationEvent)({
+                userId: result.userId,
+                topic: client_1.NotificationTopic.MARKETPLACE,
+                templateKey: 'marketplace_order_created',
+                data: {
+                    orderId: result.id,
+                    tradePairId: result.tradePairId,
+                    side: result.side,
+                    quantity: String(result.quantity),
+                    price: result.price?.toString() ?? '',
+                    expiresAt: result.expiresAt?.toISOString() ?? 'never',
+                },
+            }).catch(error => {
+                logger_1.default.error('marketOrder.create.notification.failed', { orderId: result.id, error });
+            });
         }
-        logger_1.default.info('marketOrder.create.success', { orderId: result.id });
         return {
             data: mapOrderToView(result),
         };
@@ -255,64 +280,115 @@ async function cancelMarketOrder(cmd) {
         if (order.status === 'FILLED' || order.status === 'CANCELLED') {
             throw new error_1.HttpError(409, `Order is already ${order.status.toLowerCase()}`);
         }
-        await db_1.default.$transaction(async (tx) => {
-            // Rezervasyonları geri al
-            if (order.side === 'BUY' && order.reservedAmount) {
-                if (order.tradePair.quoteAsset === 'USD') {
-                    // USD rezervasyonunu geri al
-                    const usedAmount = order.tradePair.lastPrice
-                        ? order.tradePair.lastPrice.mul(order.filledQuantity)
-                        : new client_1.Prisma.Decimal(0);
-                    const remainingReserved = order.reservedAmount.minus(usedAmount);
-                    if (remainingReserved.gt(0)) {
-                        await (0, wallet_service_1.releaseFunds)(tx, {
-                            userId: order.userId,
-                            currency: 'USD',
-                            amount: remainingReserved,
-                        });
-                    }
-                }
-                else {
-                    // ITEM quote rezervasyonunu geri al (iptal et)
-                    await tx.marketItemReservation.updateMany({
-                        where: {
-                            marketOrderId: order.id,
-                            status: client_1.MarketItemReservationStatus.ACTIVE,
-                        },
-                        data: {
-                            status: client_1.MarketItemReservationStatus.CANCELLED,
-                        },
-                    });
-                }
-            }
-            // SELL: base item reservation'ı iptal et
-            if (order.side === 'SELL') {
-                await tx.marketItemReservation.updateMany({
-                    where: {
-                        marketOrderId: order.id,
-                        status: client_1.MarketItemReservationStatus.ACTIVE,
-                    },
-                    data: {
-                        status: client_1.MarketItemReservationStatus.CANCELLED,
-                    },
-                });
-            }
-            // Order'ı iptal et
-            await tx.marketOrder.update({
-                where: { id: order.id },
-                data: {
-                    status: client_1.MarketOrderStatus.CANCELLED,
-                    cancelledAt: new Date(),
-                },
-            });
-        });
+        if (order.userId !== data.userId) {
+            throw new error_1.HttpError(403, 'You can only cancel your own orders');
+        }
+        const cancelledAt = new Date();
+        const cancelled = await db_1.default.$transaction(tx => cancelMarketOrderTx(tx, order, cancelledAt));
+        if (!cancelled) {
+            throw new error_1.HttpError(409, 'Order is already closed');
+        }
         logger_1.default.info('marketOrder.cancel.success', { orderId: order.id });
+        void (0, notification_queue_1.sendNotificationEvent)({
+            userId: order.userId,
+            topic: client_1.NotificationTopic.MARKETPLACE,
+            templateKey: 'marketplace_order_cancelled',
+            data: {
+                orderId: order.id,
+                tradePairId: order.tradePairId,
+                side: order.side,
+                quantity: String(order.quantity),
+                cancelledAt: cancelledAt.toISOString(),
+            },
+        }).catch(error => {
+            logger_1.default.error('marketOrder.cancel.notification.failed', { orderId: order.id, error });
+        });
     }
     catch (error) {
         if (error instanceof error_1.HttpError)
             throw error;
         throw (0, problems_1.prismaProblems)(error, 'MarketOrder');
     }
+}
+/**
+ * System-level cancel (e.g. expiration job)
+ */
+async function cancelMarketOrderBySystem(orderId, cancelledAt = new Date()) {
+    try {
+        const order = await db_1.default.marketOrder.findUnique({
+            where: { id: orderId },
+            include: { tradePair: true },
+        });
+        if (!order)
+            return false;
+        if (order.status === 'FILLED' || order.status === 'CANCELLED')
+            return false;
+        const cancelled = await db_1.default.$transaction(tx => cancelMarketOrderTx(tx, order, cancelledAt));
+        if (cancelled) {
+            logger_1.default.info('marketOrder.cancel.system.success', { orderId: order.id });
+        }
+        return cancelled;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'MarketOrder');
+    }
+}
+async function cancelMarketOrderTx(tx, order, cancelledAt) {
+    const claim = await tx.marketOrder.updateMany({
+        where: {
+            id: order.id,
+            status: { in: [client_1.MarketOrderStatus.OPEN, client_1.MarketOrderStatus.PARTIAL] },
+        },
+        data: {
+            status: client_1.MarketOrderStatus.CANCELLED,
+            cancelledAt,
+        },
+    });
+    if (claim.count === 0) {
+        return false;
+    }
+    // BUY side reservation cleanup
+    if (order.side === 'BUY' && order.reservedAmount) {
+        if (order.tradePair.quoteAsset === 'USD') {
+            const usedAmount = order.tradePair.lastPrice
+                ? order.tradePair.lastPrice.mul(order.filledQuantity)
+                : new client_1.Prisma.Decimal(0);
+            const remainingReserved = order.reservedAmount.minus(usedAmount);
+            if (remainingReserved.gt(0)) {
+                await (0, wallet_service_1.releaseFunds)(tx, {
+                    userId: order.userId,
+                    currency: 'USD',
+                    amount: remainingReserved,
+                });
+            }
+        }
+        else {
+            await tx.marketItemReservation.updateMany({
+                where: {
+                    marketOrderId: order.id,
+                    status: client_1.MarketItemReservationStatus.ACTIVE,
+                },
+                data: {
+                    status: client_1.MarketItemReservationStatus.CANCELLED,
+                },
+            });
+        }
+    }
+    // SELL side base-item reservation cleanup
+    if (order.side === 'SELL') {
+        await tx.marketItemReservation.updateMany({
+            where: {
+                marketOrderId: order.id,
+                status: client_1.MarketItemReservationStatus.ACTIVE,
+            },
+            data: {
+                status: client_1.MarketItemReservationStatus.CANCELLED,
+            },
+        });
+    }
+    return true;
 }
 /**
  * Market Buy - En ucuzdan anında al
@@ -382,6 +458,7 @@ async function getMarketSnapshot(tradePairId) {
         if (!tradePair) {
             throw new error_1.HttpError(404, 'Trade pair not found');
         }
+        const now = new Date();
         // Order book aggregation
         const [bids, asks] = await Promise.all([
             db_1.default.marketOrder.groupBy({
@@ -389,8 +466,7 @@ async function getMarketSnapshot(tradePairId) {
                 where: {
                     tradePairId,
                     side: 'BUY',
-                    status: { in: ['OPEN', 'PARTIAL'] },
-                    remainingQty: { gt: 0 },
+                    ...buildUnexpiredOpenOrderWhere(now),
                 },
                 _sum: { remainingQty: true },
                 _count: { id: true },
@@ -402,8 +478,7 @@ async function getMarketSnapshot(tradePairId) {
                 where: {
                     tradePairId,
                     side: 'SELL',
-                    status: { in: ['OPEN', 'PARTIAL'] },
-                    remainingQty: { gt: 0 },
+                    ...buildUnexpiredOpenOrderWhere(now),
                 },
                 _sum: { remainingQty: true },
                 _count: { id: true },
@@ -497,6 +572,7 @@ function mapOrderToView(order) {
         quantity: order.quantity,
         filledQuantity: order.filledQuantity,
         remainingQty: order.remainingQty,
+        expiresAt: order.expiresAt,
         createdAt: order.createdAt,
         filledAt: order.filledAt,
         cancelledAt: order.cancelledAt,

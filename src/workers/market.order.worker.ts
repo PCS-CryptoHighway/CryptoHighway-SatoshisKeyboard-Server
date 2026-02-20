@@ -2,11 +2,13 @@ import { Worker, Job } from 'bullmq';
 import { redisOptions } from '../core/config/redis';
 import logger from '../core/config/logger';
 import prisma from '../core/config/db';
+import { NotificationTopic } from '@prisma/client';
 import {
   MARKET_ORDER_QUEUE_NAME,
   MarketOrderJobData,
 } from '../features/marketplace/order/market.order.queue';
 import { matchOrder } from '../features/marketplace/engine/matching.engine';
+import { sendNotificationEvent } from '../features/notification/notification.queue';
 
 export class MarketOrderWorker {
   private worker: Worker;
@@ -65,13 +67,17 @@ export class MarketOrderWorker {
           async tx => {
             const order = await tx.marketOrder.findUnique({ where: { id: orderId } });
             if (!order || order.status === 'FILLED' || order.status === 'CANCELLED') {
-              return { hasMore: false }; // Order bitti veya yok
+              return { hasMore: false, filledOrderIds: [] as string[] }; // Order bitti veya yok
+            }
+            if (order.expiresAt && order.expiresAt <= new Date()) {
+              logger.info('[MarketOrderWorker] Order is expired, skipping match', { orderId });
+              return { hasMore: false, filledOrderIds: [] as string[] };
             }
 
             const tradePair = await tx.tradePair.findUnique({ where: { id: tradePairId } });
             if (!tradePair) {
               logger.warn('[MarketOrderWorker] Trade pair not found', { tradePairId });
-              return { hasMore: false };
+              return { hasMore: false, filledOrderIds: [] as string[] };
             }
 
             // Run matching engine for ONE batch
@@ -86,6 +92,9 @@ export class MarketOrderWorker {
         );
 
         hasMore = result.hasMore;
+        if (result.filledOrderIds.length) {
+          await this.notifyFilledOrders(result.filledOrderIds);
+        }
         loopCount++;
 
         // Kısa bir mola (CPU/DB nefes alsın)
@@ -103,5 +112,47 @@ export class MarketOrderWorker {
 
   public async close() {
     await this.worker.close();
+  }
+
+  private async notifyFilledOrders(orderIds: string[]) {
+    const uniqueOrderIds = Array.from(new Set(orderIds));
+    if (!uniqueOrderIds.length) return;
+
+    const orders = await prisma.marketOrder.findMany({
+      where: {
+        id: { in: uniqueOrderIds },
+        status: 'FILLED',
+      },
+      select: {
+        id: true,
+        userId: true,
+        side: true,
+        quantity: true,
+        filledQuantity: true,
+        tradePairId: true,
+      },
+    });
+
+    for (const order of orders) {
+      try {
+        await sendNotificationEvent({
+          userId: order.userId,
+          topic: NotificationTopic.MARKETPLACE,
+          templateKey: 'marketplace_order_filled',
+          data: {
+            orderId: order.id,
+            tradePairId: order.tradePairId,
+            side: order.side,
+            quantity: String(order.quantity),
+            filledQuantity: String(order.filledQuantity),
+          },
+        });
+      } catch (error) {
+        logger.error('[MarketOrderWorker] failed to enqueue filled notification', {
+          orderId: order.id,
+          error,
+        });
+      }
+    }
   }
 }

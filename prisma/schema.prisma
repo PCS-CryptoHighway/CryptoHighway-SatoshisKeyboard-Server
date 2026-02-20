@@ -1691,6 +1691,7 @@ model MarketOrder {
   quantity       Int // Kaç adet item
   filledQuantity Int      @default(0)
   remainingQty   Int // quantity - filledQuantity
+  expiresAt      DateTime? // LIMIT order expiry; null => never
 
   // Rezervasyonlar
   reservedItemId String? // SELL için UserItem reservation ID
@@ -1710,6 +1711,7 @@ model MarketOrder {
   @@index([tradePairId, side, status, price])
   @@index([userId, status])
   @@index([status, createdAt])
+  @@index([type, status, expiresAt])
 }
 
 // İşlem Geçmişi (Trade History) - TradingView tarzı chart verisi için

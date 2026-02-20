@@ -32,6 +32,7 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
             ? { price: { lte: order.price } } // Alıcı: Emir fiyatından düşük veya eşit
             : { price: { gte: order.price } } // Satıcı: Emir fiyatından yüksek veya eşit
         : {}; // MARKET order için tüm fiyatlar
+    const now = new Date();
     // Karşı emirleri bul (en iyi fiyattan başlayarak)
     const oppositeOrders = await tx.marketOrder.findMany({
         where: {
@@ -39,6 +40,7 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
             side: oppositeSide,
             status: { in: [client_1.MarketOrderStatus.OPEN, client_1.MarketOrderStatus.PARTIAL] },
             remainingQty: { gt: 0 },
+            OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
             ...priceFilter,
         },
         orderBy: [
@@ -50,6 +52,7 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
         take: limit, // Batch limiti
     });
     const matchedOrders = [];
+    const filledOrderIds = [];
     let remainingQty = order.remainingQty;
     let spentForOrder = new client_1.Prisma.Decimal(0); // Accumulator for the main order's spent reservation
     for (const opposite of oppositeOrders) {
@@ -64,13 +67,12 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
         }
         // ⚠️ KRİTİK: Optimistic Concurrency Control
         // Prepare data for opposite order update
+        const oppositeIsFilled = opposite.remainingQty - matchQty === 0;
         const oppositeUpdateData = {
             filledQuantity: opposite.filledQuantity + matchQty,
             remainingQty: opposite.remainingQty - matchQty,
-            status: opposite.remainingQty - matchQty === 0
-                ? client_1.MarketOrderStatus.FILLED
-                : client_1.MarketOrderStatus.PARTIAL,
-            filledAt: opposite.remainingQty - matchQty === 0 ? new Date() : undefined,
+            status: oppositeIsFilled ? client_1.MarketOrderStatus.FILLED : client_1.MarketOrderStatus.PARTIAL,
+            filledAt: oppositeIsFilled ? new Date() : undefined,
         };
         // If Opposite is BUYER (and paying USD/Item), decrement their reservation logic
         if (order.side === 'SELL') {
@@ -94,6 +96,8 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
         });
         if (updated.count === 0)
             continue;
+        if (oppositeIsFilled)
+            filledOrderIds.push(opposite.id);
         // ---------------------------------------------------------
         // ⚔️ TRADE EXECUTION (Missing Logic Implemented)
         // ---------------------------------------------------------
@@ -281,10 +285,13 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
             where: { id: order.id },
             data: updateData,
         });
+        if (isFilled)
+            filledOrderIds.push(order.id);
     }
     return {
         matchedOrders,
         totalFilledQuantity,
+        filledOrderIds,
         hasMore: oppositeOrders.length === limit && remainingQty > 0, // Limit kadar veri geldiyse ve hala alacak varsa devamı olabilir
     };
 }
@@ -294,12 +301,14 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
  */
 async function calculateQuote(tx, tradePairId, side, quantity) {
     const oppositeSide = side === 'BUY' ? 'SELL' : 'BUY';
+    const now = new Date();
     const oppositeOrders = await tx.marketOrder.findMany({
         where: {
             tradePairId,
             side: oppositeSide,
             status: { in: [client_1.MarketOrderStatus.OPEN, client_1.MarketOrderStatus.PARTIAL] },
             remainingQty: { gt: 0 },
+            OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
         },
         orderBy: [{ price: side === 'BUY' ? 'asc' : 'desc' }, { createdAt: 'asc' }],
         select: {

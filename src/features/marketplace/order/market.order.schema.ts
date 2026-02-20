@@ -2,6 +2,11 @@ import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { idParamSchema } from '../../../core/types/schema';
 
+const marketOrderExpiryInputSchema = z.union([
+  z.literal('never'),
+  z.string().datetime('expiresAt must be a valid ISO datetime'),
+]);
+
 // ===================== REQUEST SCHEMAS =====================
 
 export const createMarketOrderRequestSchema = z.object({
@@ -16,6 +21,8 @@ export const createMarketOrderRequestSchema = z.object({
       })
       .optional(),
     quantity: z.number().int().min(1, 'quantity must be at least 1'),
+    // Backward-compatible phase: optional for old clients. Missing => never.
+    expiresAt: marketOrderExpiryInputSchema.optional(),
   }),
 });
 
@@ -70,6 +77,17 @@ export const createMarketOrderCommandSchema = z.object({
     .transform(val => new Prisma.Decimal(val))
     .optional(),
   quantity: z.number().int().min(1, 'quantity must be at least 1'),
+  expiresAt: marketOrderExpiryInputSchema
+    .optional()
+    .transform(val => (val && val !== 'never' ? new Date(val) : null)),
+}).superRefine((data, ctx) => {
+  if (data.type === 'LIMIT' && data.expiresAt && data.expiresAt.getTime() <= Date.now()) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['expiresAt'],
+      message: 'expiresAt must be in the future',
+    });
+  }
 });
 
 export const cancelMarketOrderCommandSchema = z.object({

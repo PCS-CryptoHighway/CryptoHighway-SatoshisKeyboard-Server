@@ -5,6 +5,7 @@ import { processDailyRewardReminders } from './reward.job';
 import { processDailyWalletSnapshots } from './wallet.job';
 import { ACTIVE_LEADERBOARDS } from '../features/leaderboard/leaderboard.config';
 import { distributeLeaderboardRewards } from '../features/leaderboard/reward/leaderboard.reward.service';
+import { processExpiredMarketOrders } from './market.order.expiration.job';
 
 export const initializeJobs = () => {
   logger.info('Scheduler service initializing...');
@@ -105,6 +106,24 @@ export const initializeJobs = () => {
     },
   );
 
+  // Expire old marketplace LIMIT orders - Her dakika
+  cron.schedule(
+    '* * * * *',
+    async () => {
+      logger.info('cron:marketplace.expiredOrders.triggered', {
+        time: new Date().toISOString(),
+      });
+      const result = await processExpiredMarketOrders();
+      logger.info('cron:marketplace.expiredOrders.completed', {
+        time: new Date().toISOString(),
+        ...result,
+      });
+    },
+    {
+      timezone: 'UTC',
+    },
+  );
+
   // Leaderboard Rewards - Daily 00:05 UTC
   cron.schedule(
     '5 0 * * *',
@@ -125,5 +144,5 @@ export const initializeJobs = () => {
     },
   );
 
-  logger.info('Scheduler service initialized. [6] jobs running.');
+  logger.info('Scheduler service initialized. [7] jobs running.');
 };

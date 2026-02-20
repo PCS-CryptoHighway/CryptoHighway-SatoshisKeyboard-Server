@@ -37,6 +37,7 @@ exports.startSeed = startSeed;
 const client_1 = require("@prisma/client");
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
+const notification_template_seed_1 = require("./notification-template.seed");
 const prisma = new client_1.PrismaClient();
 async function startSeed() {
     const categories = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'category.seed.json'), 'utf-8'));
@@ -179,6 +180,7 @@ async function startSeed() {
             create: { ...wallet },
         });
     }
+    await (0, notification_template_seed_1.seedMarketplaceNotificationTemplates)(prisma);
 }
 async function main() {
     await startSeed();

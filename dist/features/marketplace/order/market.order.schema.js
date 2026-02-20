@@ -4,6 +4,10 @@ exports.marketSellCommandSchema = exports.marketBuyCommandSchema = exports.cance
 const client_1 = require("@prisma/client");
 const zod_1 = require("zod");
 const schema_1 = require("../../../core/types/schema");
+const marketOrderExpiryInputSchema = zod_1.z.union([
+    zod_1.z.literal('never'),
+    zod_1.z.string().datetime('expiresAt must be a valid ISO datetime'),
+]);
 // ===================== REQUEST SCHEMAS =====================
 exports.createMarketOrderRequestSchema = zod_1.z.object({
     body: zod_1.z.object({
@@ -17,6 +21,8 @@ exports.createMarketOrderRequestSchema = zod_1.z.object({
         })
             .optional(),
         quantity: zod_1.z.number().int().min(1, 'quantity must be at least 1'),
+        // Backward-compatible phase: optional for old clients. Missing => never.
+        expiresAt: marketOrderExpiryInputSchema.optional(),
     }),
 });
 exports.cancelMarketOrderRequestSchema = schema_1.idParamSchema;
@@ -65,6 +71,17 @@ exports.createMarketOrderCommandSchema = zod_1.z.object({
         .transform(val => new client_1.Prisma.Decimal(val))
         .optional(),
     quantity: zod_1.z.number().int().min(1, 'quantity must be at least 1'),
+    expiresAt: marketOrderExpiryInputSchema
+        .optional()
+        .transform(val => (val && val !== 'never' ? new Date(val) : null)),
+}).superRefine((data, ctx) => {
+    if (data.type === 'LIMIT' && data.expiresAt && data.expiresAt.getTime() <= Date.now()) {
+        ctx.addIssue({
+            code: zod_1.z.ZodIssueCode.custom,
+            path: ['expiresAt'],
+            message: 'expiresAt must be in the future',
+        });
+    }
 });
 exports.cancelMarketOrderCommandSchema = zod_1.z.object({
     orderId: zod_1.z.string().uuid('orderId must be a valid UUID'),

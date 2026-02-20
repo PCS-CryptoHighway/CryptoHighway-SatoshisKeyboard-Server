@@ -4,6 +4,7 @@ import {
   MarketOrderStatus,
   MarketOrderType,
   MarketItemReservationStatus,
+  NotificationTopic,
   Prisma,
   TradePairStatus,
   WalletTransactionType,
@@ -32,6 +33,17 @@ import { buildWhere } from '../../../utils/filter-parser';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { MARKET_ORDER_CURSOR_DEFAULTS, MARKET_ORDER_SORT_CFG } from './market.order.config';
 import { marketOrderQueue } from './market.order.queue';
+import { sendNotificationEvent } from '../../notification/notification.queue';
+
+type MarketOrderWithTradePair = Prisma.MarketOrderGetPayload<{
+  include: { tradePair: true };
+}>;
+
+const buildUnexpiredOpenOrderWhere = (now: Date): Prisma.MarketOrderWhereInput => ({
+  status: { in: [MarketOrderStatus.OPEN, MarketOrderStatus.PARTIAL] },
+  remainingQty: { gt: 0 },
+  OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+});
 
 /**
  * Limit Order oluşturur (BUY veya SELL)
@@ -59,6 +71,11 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
       // 3) Minimum miktar kontrolü
       if (data.quantity < tradePair.minQuantity) {
         throw new HttpError(400, `Minimum quantity is ${tradePair.minQuantity}`);
+      }
+
+      const orderExpiresAt = data.type === 'LIMIT' ? data.expiresAt ?? null : null;
+      if (data.type === 'LIMIT' && orderExpiresAt && orderExpiresAt.getTime() <= Date.now()) {
+        throw new HttpError(400, 'expiresAt must be in the future');
       }
 
       let reservedItemId: string | undefined;
@@ -226,6 +243,7 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
           quantity: data.quantity,
           filledQuantity: 0,
           remainingQty: data.quantity,
+          expiresAt: orderExpiresAt,
           reservedItemId: reservedItemId ?? null,
           reservedAmount: reservedAmount ?? null,
         },
@@ -286,11 +304,23 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
 
     logger.info('marketOrder.create.success', { orderId: result.id });
 
-    if (!result) {
-      throw new HttpError(500, 'Order creation failed');
+    if (result.type === 'LIMIT') {
+      void sendNotificationEvent({
+        userId: result.userId,
+        topic: NotificationTopic.MARKETPLACE,
+        templateKey: 'marketplace_order_created',
+        data: {
+          orderId: result.id,
+          tradePairId: result.tradePairId,
+          side: result.side,
+          quantity: String(result.quantity),
+          price: result.price?.toString() ?? '',
+          expiresAt: result.expiresAt?.toISOString() ?? 'never',
+        },
+      }).catch(error => {
+        logger.error('marketOrder.create.notification.failed', { orderId: result.id, error });
+      });
     }
-
-    logger.info('marketOrder.create.success', { orderId: result.id });
 
     return {
       data: mapOrderToView(result),
@@ -322,65 +352,126 @@ export async function cancelMarketOrder(cmd: unknown): Promise<void> {
       throw new HttpError(409, `Order is already ${order.status.toLowerCase()}`);
     }
 
-    await prisma.$transaction(async tx => {
-      // Rezervasyonları geri al
-      if (order.side === 'BUY' && order.reservedAmount) {
-        if (order.tradePair.quoteAsset === 'USD') {
-          // USD rezervasyonunu geri al
-          const usedAmount = order.tradePair.lastPrice
-            ? order.tradePair.lastPrice.mul(order.filledQuantity)
-            : new Prisma.Decimal(0);
-          const remainingReserved = order.reservedAmount.minus(usedAmount);
+    if (order.userId !== data.userId) {
+      throw new HttpError(403, 'You can only cancel your own orders');
+    }
 
-          if (remainingReserved.gt(0)) {
-            await releaseFunds(tx, {
-              userId: order.userId,
-              currency: 'USD',
-              amount: remainingReserved,
-            });
-          }
-        } else {
-          // ITEM quote rezervasyonunu geri al (iptal et)
-          await tx.marketItemReservation.updateMany({
-            where: {
-              marketOrderId: order.id,
-              status: MarketItemReservationStatus.ACTIVE,
-            },
-            data: {
-              status: MarketItemReservationStatus.CANCELLED,
-            },
-          });
-        }
-      }
-
-      // SELL: base item reservation'ı iptal et
-      if (order.side === 'SELL') {
-        await tx.marketItemReservation.updateMany({
-          where: {
-            marketOrderId: order.id,
-            status: MarketItemReservationStatus.ACTIVE,
-          },
-          data: {
-            status: MarketItemReservationStatus.CANCELLED,
-          },
-        });
-      }
-
-      // Order'ı iptal et
-      await tx.marketOrder.update({
-        where: { id: order.id },
-        data: {
-          status: MarketOrderStatus.CANCELLED,
-          cancelledAt: new Date(),
-        },
-      });
-    });
+    const cancelledAt = new Date();
+    const cancelled = await prisma.$transaction(tx => cancelMarketOrderTx(tx, order, cancelledAt));
+    if (!cancelled) {
+      throw new HttpError(409, 'Order is already closed');
+    }
 
     logger.info('marketOrder.cancel.success', { orderId: order.id });
+    void sendNotificationEvent({
+      userId: order.userId,
+      topic: NotificationTopic.MARKETPLACE,
+      templateKey: 'marketplace_order_cancelled',
+      data: {
+        orderId: order.id,
+        tradePairId: order.tradePairId,
+        side: order.side,
+        quantity: String(order.quantity),
+        cancelledAt: cancelledAt.toISOString(),
+      },
+    }).catch(error => {
+      logger.error('marketOrder.cancel.notification.failed', { orderId: order.id, error });
+    });
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'MarketOrder');
   }
+}
+
+/**
+ * System-level cancel (e.g. expiration job)
+ */
+export async function cancelMarketOrderBySystem(
+  orderId: string,
+  cancelledAt: Date = new Date(),
+): Promise<boolean> {
+  try {
+    const order = await prisma.marketOrder.findUnique({
+      where: { id: orderId },
+      include: { tradePair: true },
+    });
+
+    if (!order) return false;
+    if (order.status === 'FILLED' || order.status === 'CANCELLED') return false;
+
+    const cancelled = await prisma.$transaction(tx => cancelMarketOrderTx(tx, order, cancelledAt));
+    if (cancelled) {
+      logger.info('marketOrder.cancel.system.success', { orderId: order.id });
+    }
+    return cancelled;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'MarketOrder');
+  }
+}
+
+async function cancelMarketOrderTx(
+  tx: Prisma.TransactionClient,
+  order: MarketOrderWithTradePair,
+  cancelledAt: Date,
+): Promise<boolean> {
+  const claim = await tx.marketOrder.updateMany({
+    where: {
+      id: order.id,
+      status: { in: [MarketOrderStatus.OPEN, MarketOrderStatus.PARTIAL] },
+    },
+    data: {
+      status: MarketOrderStatus.CANCELLED,
+      cancelledAt,
+    },
+  });
+
+  if (claim.count === 0) {
+    return false;
+  }
+
+  // BUY side reservation cleanup
+  if (order.side === 'BUY' && order.reservedAmount) {
+    if (order.tradePair.quoteAsset === 'USD') {
+      const usedAmount = order.tradePair.lastPrice
+        ? order.tradePair.lastPrice.mul(order.filledQuantity)
+        : new Prisma.Decimal(0);
+      const remainingReserved = order.reservedAmount.minus(usedAmount);
+
+      if (remainingReserved.gt(0)) {
+        await releaseFunds(tx, {
+          userId: order.userId,
+          currency: 'USD',
+          amount: remainingReserved,
+        });
+      }
+    } else {
+      await tx.marketItemReservation.updateMany({
+        where: {
+          marketOrderId: order.id,
+          status: MarketItemReservationStatus.ACTIVE,
+        },
+        data: {
+          status: MarketItemReservationStatus.CANCELLED,
+        },
+      });
+    }
+  }
+
+  // SELL side base-item reservation cleanup
+  if (order.side === 'SELL') {
+    await tx.marketItemReservation.updateMany({
+      where: {
+        marketOrderId: order.id,
+        status: MarketItemReservationStatus.ACTIVE,
+      },
+      data: {
+        status: MarketItemReservationStatus.CANCELLED,
+      },
+    });
+  }
+
+  return true;
 }
 
 /**
@@ -462,6 +553,8 @@ export async function getMarketSnapshot(tradePairId: string): Promise<MarketSnap
       throw new HttpError(404, 'Trade pair not found');
     }
 
+    const now = new Date();
+
     // Order book aggregation
     const [bids, asks] = await Promise.all([
       prisma.marketOrder.groupBy({
@@ -469,8 +562,7 @@ export async function getMarketSnapshot(tradePairId: string): Promise<MarketSnap
         where: {
           tradePairId,
           side: 'BUY',
-          status: { in: ['OPEN', 'PARTIAL'] },
-          remainingQty: { gt: 0 },
+          ...buildUnexpiredOpenOrderWhere(now),
         },
         _sum: { remainingQty: true },
         _count: { id: true },
@@ -482,8 +574,7 @@ export async function getMarketSnapshot(tradePairId: string): Promise<MarketSnap
         where: {
           tradePairId,
           side: 'SELL',
-          status: { in: ['OPEN', 'PARTIAL'] },
-          remainingQty: { gt: 0 },
+          ...buildUnexpiredOpenOrderWhere(now),
         },
         _sum: { remainingQty: true },
         _count: { id: true },
@@ -588,6 +679,7 @@ function mapOrderToView(order: MarketOrder): MarketOrderView {
     quantity: order.quantity,
     filledQuantity: order.filledQuantity,
     remainingQty: order.remainingQty,
+    expiresAt: order.expiresAt,
     createdAt: order.createdAt,
     filledAt: order.filledAt,
     cancelledAt: order.cancelledAt,
