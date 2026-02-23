@@ -1,0 +1,263 @@
+import crypto from 'crypto';
+import prisma from '../core/config/db';
+
+const MOCK_TOKEN_PREFIX = 'mock-token.';
+const DEFAULT_TEST_PASSWORD = 'Test1234!';
+
+type MockAuthUser = {
+  uid: string;
+  email: string;
+  password: string;
+  emailVerified: boolean;
+};
+
+class FirebaseMockError extends Error {
+  code: string;
+
+  constructor(code: string, message: string) {
+    super(message);
+    this.code = code;
+  }
+}
+
+const usersByUid = new Map<string, MockAuthUser>();
+const uidByEmail = new Map<string, string>();
+
+const normalizeEmail = (email: string) => email.trim().toLowerCase();
+
+const deterministicUidFromEmail = (email: string) =>
+  crypto.createHash('sha256').update(normalizeEmail(email)).digest('hex').slice(0, 28);
+
+const cacheUser = (user: MockAuthUser): MockAuthUser => {
+  const normalizedEmail = normalizeEmail(user.email);
+  const normalizedUser: MockAuthUser = {
+    uid: user.uid,
+    email: normalizedEmail,
+    password: user.password,
+    emailVerified: user.emailVerified,
+  };
+
+  usersByUid.set(normalizedUser.uid, normalizedUser);
+  uidByEmail.set(normalizedEmail, normalizedUser.uid);
+  return normalizedUser;
+};
+
+const findCachedUserByEmail = (email: string): MockAuthUser | null => {
+  const uid = uidByEmail.get(normalizeEmail(email));
+  if (!uid) return null;
+  return usersByUid.get(uid) ?? null;
+};
+
+const loadUserFromDatabaseByEmail = async (email: string): Promise<MockAuthUser | null> => {
+  const normalizedEmail = normalizeEmail(email);
+  const dbUser = await prisma.user.findUnique({
+    where: { email: normalizedEmail },
+    select: {
+      id: true,
+      email: true,
+      isVerified: true,
+    },
+  });
+
+  if (!dbUser) return null;
+
+  return cacheUser({
+    uid: dbUser.id,
+    email: dbUser.email,
+    password: DEFAULT_TEST_PASSWORD,
+    emailVerified: dbUser.isVerified,
+  });
+};
+
+const loadUserFromDatabaseByUid = async (uid: string): Promise<MockAuthUser | null> => {
+  const dbUser = await prisma.user.findUnique({
+    where: { id: uid },
+    select: {
+      id: true,
+      email: true,
+      isVerified: true,
+    },
+  });
+
+  if (!dbUser) return null;
+
+  return cacheUser({
+    uid: dbUser.id,
+    email: dbUser.email,
+    password: DEFAULT_TEST_PASSWORD,
+    emailVerified: dbUser.isVerified,
+  });
+};
+
+export const isFirebaseAuthMockEnabled = () =>
+  process.env.FIREBASE_AUTH_MOCK === 'true' ||
+  (process.env.NODE_ENV === 'test' && process.env.FIREBASE_AUTH_MOCK !== 'false');
+
+export async function ensureMockUserByEmail(
+  email: string,
+  overrides?: Partial<Pick<MockAuthUser, 'uid' | 'password' | 'emailVerified'>>,
+): Promise<MockAuthUser> {
+  const normalizedEmail = normalizeEmail(email);
+  const cachedUser = findCachedUserByEmail(normalizedEmail);
+  if (cachedUser) {
+    const merged: MockAuthUser = {
+      ...cachedUser,
+      password: overrides?.password ?? cachedUser.password,
+      emailVerified: overrides?.emailVerified ?? cachedUser.emailVerified,
+    };
+    return cacheUser(merged);
+  }
+
+  const dbUser = await loadUserFromDatabaseByEmail(normalizedEmail);
+  if (dbUser) {
+    const merged: MockAuthUser = {
+      ...dbUser,
+      password: overrides?.password ?? dbUser.password,
+      emailVerified: overrides?.emailVerified ?? dbUser.emailVerified,
+    };
+    return cacheUser(merged);
+  }
+
+  return cacheUser({
+    uid: overrides?.uid ?? deterministicUidFromEmail(normalizedEmail),
+    email: normalizedEmail,
+    password: overrides?.password ?? DEFAULT_TEST_PASSWORD,
+    emailVerified: overrides?.emailVerified ?? true,
+  });
+}
+
+async function getExistingMockUserByEmail(email: string): Promise<MockAuthUser | null> {
+  const normalizedEmail = normalizeEmail(email);
+  return findCachedUserByEmail(normalizedEmail) ?? (await loadUserFromDatabaseByEmail(normalizedEmail));
+}
+
+async function getExistingMockUserByUid(uid: string): Promise<MockAuthUser | null> {
+  const cached = usersByUid.get(uid);
+  if (cached) return cached;
+  return loadUserFromDatabaseByUid(uid);
+}
+
+export function createMockIdToken(uid: string, email: string): string {
+  const payload = Buffer.from(
+    JSON.stringify({
+      uid,
+      email: normalizeEmail(email),
+    }),
+  ).toString('base64url');
+  return `${MOCK_TOKEN_PREFIX}${payload}`;
+}
+
+export async function signInMockUser(email: string, password: string) {
+  const user = await getExistingMockUserByEmail(email);
+  if (!user) {
+    throw new FirebaseMockError('auth/user-not-found', 'SignIn failed: user not found');
+  }
+
+  if (user.password !== password) {
+    throw new FirebaseMockError('auth/invalid-credential', 'SignIn failed: invalid credentials');
+  }
+
+  return {
+    idToken: createMockIdToken(user.uid, user.email),
+    localId: user.uid,
+  };
+}
+
+export async function verifyMockIdToken(token: string) {
+  if (!token || !token.startsWith(MOCK_TOKEN_PREFIX)) {
+    throw new FirebaseMockError('auth/invalid-id-token', 'Invalid token');
+  }
+
+  const encodedPayload = token.slice(MOCK_TOKEN_PREFIX.length);
+  let payload: { uid: string; email: string };
+  try {
+    payload = JSON.parse(Buffer.from(encodedPayload, 'base64url').toString('utf-8')) as {
+      uid: string;
+      email: string;
+    };
+  } catch {
+    throw new FirebaseMockError('auth/invalid-id-token', 'Invalid token payload');
+  }
+
+  if (!payload?.uid || !payload?.email) {
+    throw new FirebaseMockError('auth/invalid-id-token', 'Invalid token payload');
+  }
+
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  return {
+    uid: payload.uid,
+    email: normalizeEmail(payload.email),
+    iat: nowSeconds,
+    exp: nowSeconds + 3600,
+    auth_time: nowSeconds,
+    aud: 'firebase-auth-mock',
+    iss: 'https://firebase-auth-mock.local',
+    firebase: {
+      sign_in_provider: 'password',
+    },
+  };
+}
+
+export async function getMockUserByEmail(email: string): Promise<MockAuthUser> {
+  const user = await getExistingMockUserByEmail(email);
+  if (!user) {
+    throw new FirebaseMockError('auth/user-not-found', 'User not found');
+  }
+  return user;
+}
+
+export async function updateMockUser(
+  uid: string,
+  updates: Partial<{ email: string; password: string; emailVerified: boolean }>,
+) {
+  const existingUser = await getExistingMockUserByUid(uid);
+  if (!existingUser) {
+    throw new FirebaseMockError('auth/user-not-found', 'User not found');
+  }
+
+  const nextEmail = updates.email ? normalizeEmail(updates.email) : existingUser.email;
+  const updatedUser = cacheUser({
+    uid: existingUser.uid,
+    email: nextEmail,
+    password: updates.password ?? existingUser.password,
+    emailVerified: updates.emailVerified ?? existingUser.emailVerified,
+  });
+
+  if (nextEmail !== existingUser.email) {
+    uidByEmail.delete(existingUser.email);
+  }
+
+  return updatedUser;
+}
+
+export const firebaseAdminMock = {
+  apps: [{ name: 'firebase-auth-mock' }],
+  credential: {
+    cert: () => ({}),
+  },
+  initializeApp: () => ({ name: 'firebase-auth-mock' }),
+  auth: () => ({
+    verifyIdToken: async (token: string) => verifyMockIdToken(token),
+    getUserByEmail: async (email: string) => {
+      const user = await getMockUserByEmail(email);
+      return {
+        uid: user.uid,
+        email: user.email,
+        emailVerified: user.emailVerified,
+      };
+    },
+    updateUser: async (
+      uid: string,
+      updates: Partial<{ email: string; password: string; emailVerified: boolean }>,
+    ) => {
+      const user = await updateMockUser(uid, updates);
+      return {
+        uid: user.uid,
+        email: user.email,
+        emailVerified: user.emailVerified,
+      };
+    },
+    revokeRefreshTokens: async (_uid: string) => undefined,
+  }),
+};
+

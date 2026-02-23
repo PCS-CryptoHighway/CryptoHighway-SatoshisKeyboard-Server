@@ -1,4 +1,5 @@
 // src/app.ts
+import './core/config/json';
 import express from 'express';
 import cors from 'cors';
 import loggerMiddleware from './core/middlewares/logger';

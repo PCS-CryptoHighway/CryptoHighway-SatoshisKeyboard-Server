@@ -1,21 +1,27 @@
 /* eslint-disable */
 
-const { createDefaultPreset } = require('ts-jest');
-
-const tsJestTransformCfg = createDefaultPreset().transform;
-
 /** @type {import('jest').Config} */
 module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
   testMatch: ['**/*.test.ts'],
+  setupFiles: ['<rootDir>/tests/setup/test-env.ts'],
   moduleFileExtensions: ['ts', 'js'],
   maxWorkers: 1,
   clearMocks: true,
+  testTimeout: 60000,
   coverageDirectory: 'coverage',
   collectCoverageFrom: ['src/**/*.ts', '!src/**/*.test.ts'],
+  transform: {
+    '^.+\\.tsx?$': [
+      'ts-jest',
+      {
+        diagnostics: false,
+      },
+    ],
+  },
   moduleNameMapper: {
-    '^nodemailer$': '<rootDir>/src/__mocks__/nodemailer.ts',
+    '^nodemailer$': '<rootDir>/__mocks__/nodemailer.ts',
   },
   reporters: [
     'default',

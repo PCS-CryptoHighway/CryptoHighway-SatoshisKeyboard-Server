@@ -1,5 +1,15 @@
 import logger from '../config/logger';
 import admin from '../../core/config/firebase';
+
+type BatchSendResponseItem = {
+  success: boolean;
+  messageId?: string;
+  error?: {
+    code?: string;
+    message?: string;
+  };
+};
+
 export type FcmMessage = {
   token: string;
   title: string;
@@ -42,7 +52,7 @@ export const sendPushNotificationBatch = async (messages: FcmMessage[]): Promise
   try {
     logger.info(`[FirebasePushService] Sending ${messages.length} messages via FCM...`);
     const batchResponse = await admin.messaging().sendEach(fcmMessages);
-    const results: FcmResponse[] = batchResponse.responses.map(resp => {
+    const results: FcmResponse[] = batchResponse.responses.map((resp: BatchSendResponseItem) => {
       if (resp.success) {
         return {
           success: true,

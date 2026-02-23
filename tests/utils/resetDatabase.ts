@@ -1,5 +1,5 @@
-import { execSync } from 'child_process';
+import { resetTestDatabase } from './databaseReset';
 
 export async function resetDatabase() {
-  execSync('npm run test:prepare', { stdio: 'inherit' });
+  await resetTestDatabase();
 }
