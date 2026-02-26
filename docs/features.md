@@ -239,7 +239,19 @@ Konum: `src/features/caravan/topup`
 
 ---
 
-## Mimari İpuçları
+## Mine Rift (Photon)
+
+Konum: `src/features/photon/minerift`
+
+- Amaç: Photon multiplayer odasında taş kırma ile USD kazanma. Dimension mekaniği ve Speed Master (Controller Item) CPS boost desteği.
+- Temel Endpointler:
+  - POST `/rooms` (oda oluştur)
+  - POST `/rooms/:id/join` (katıl)
+  - POST `/rooms/:id/mine` (taş kır – USD hesapla)
+  - POST `/rooms/:id/submit-score` (skor gönder)
+- Detay: `docs/feature_minerift.md`
+
+---
 
 - Validasyon: Controller girişinde `validator` ile Zod şemaları uygulanır; servis içinde de komut şemaları ile ikinci bariyer sağlanır.
 - İzinler: Route seviyesinde `requirePermission(resource/ACTION, allowRoles)` kullanılır. `SUPER_ADMIN` her zaman geçer.

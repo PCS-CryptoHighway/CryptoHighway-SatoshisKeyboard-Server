@@ -1,4 +1,4 @@
-import { NextFunction, Request, Response } from 'express';
+import { NextFunction, Response } from 'express';
 import {
   cancelRoom,
   changeHost,
@@ -146,7 +146,8 @@ export const mineHandler = async (req: AuthRequest, res: Response, next: NextFun
   try {
     const { id } = req.params;
     const userId = req.user?.uid;
-    await mine({ photonRoomId: id, tier: req.body.tier, userId });
+    const { tier, usdMultiplier, dimension } = req.body;
+    await mine({ photonRoomId: id, tier, userId, usdMultiplier, dimension });
     res.status(204).json();
   } catch (error) {
     next(error);

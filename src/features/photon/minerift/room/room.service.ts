@@ -601,10 +601,19 @@ export const submitScore = async (cmd: unknown, tx: Tx = prisma) => {
   }
 };
 
+/**
+ * Processes a mine request from a participant.
+ *
+ * Formula: `finalUSD = BASE_USD[tier] × activePlayerCount × usdMultiplier × dimensionMultiplier`
+ *
+ * - `usdMultiplier`: Client-driven multiplier from Speed Master CPS boost and combo.
+ * - `dimension`: 1 = normal, 2 = Dimension 2 (×2.0 bonus).
+ *
+ * Combo tracking is fully client-side; backend only validates participation and distributes rewards.
+ */
 export const mine = async (cmd: unknown) => {
   try {
     const parsed = validate(mineCommandSchema, cmd);
-    const now = new Date();
 
     await prisma.$transaction(async tx => {
       const room = await tx.room.findFirst({
@@ -648,8 +657,6 @@ export const mine = async (cmd: unknown) => {
         select: {
           id: true,
           status: true,
-          lastMinedAt: true,
-          comboCount: true,
         },
       });
 
@@ -657,30 +664,14 @@ export const mine = async (cmd: unknown) => {
         throw new HttpError(400, 'PLAYER_NOT_ACTIVE_IN_ROOM');
       }
 
-      let newComboCount = 0;
-
-      if (participant.lastMinedAt) {
-        const diffMs = now.getTime() - participant.lastMinedAt.getTime();
-        const isCombo = diffMs <= 3000;
-
-        if (isCombo) {
-          newComboCount = (participant.comboCount ?? 0) + 1;
-        }
-      }
-
-      const multiplier = new Decimal(10 + newComboCount).div(10);
-
       const baseReward = TIER_BASE_REWARD_USD[parsed.tier];
+      const dimensionMultiplier = parsed.dimension === 2 ? new Decimal(2) : new Decimal(1);
+      const usdMultiplier = new Decimal(parsed.usdMultiplier);
 
-      const rewardPerPlayer = baseReward.mul(activePlayerCount).mul(multiplier);
-
-      await tx.participant.update({
-        where: { id: participant.id },
-        data: {
-          lastMinedAt: now,
-          comboCount: newComboCount,
-        },
-      });
+      const rewardPerPlayer = baseReward
+        .mul(activePlayerCount)
+        .mul(usdMultiplier)
+        .mul(dimensionMultiplier);
 
       await Promise.all(
         room.players.map(player =>
@@ -693,7 +684,12 @@ export const mine = async (cmd: unknown) => {
       );
     });
 
-    logger.info('photon.rooms.mine.success', { photonRoomId: parsed.photonRoomId });
+    logger.info('photon.rooms.mine.success', {
+      photonRoomId: parsed.photonRoomId,
+      tier: parsed.tier,
+      usdMultiplier: parsed.usdMultiplier,
+      dimension: parsed.dimension,
+    });
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Room');
