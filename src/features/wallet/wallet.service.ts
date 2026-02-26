@@ -632,6 +632,7 @@ export const getUsdWalletLeaderboard = async (opts: { cursor?: string; limit?: n
       cursorDefaults: WALLET_USD_LEADERBOARD_CURSOR_DEFAULTS,
       mapRow: row => ({
         id: row.id,
+        name: row.user.name ?? null,
         username: row.user.username,
         avatarUrl: row.user.avatarUrl ?? '',
         score: row.usdBalance.toString(),

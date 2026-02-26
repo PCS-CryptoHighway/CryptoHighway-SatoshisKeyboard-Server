@@ -1,5 +1,6 @@
 export interface LeaderboardListView {
   id: string;
+  name: string | null;
   username: string;
   avatarUrl: string;
   score: string;
