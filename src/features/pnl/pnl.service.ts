@@ -1,5 +1,8 @@
 import prisma from '../../core/config/db';
-import { NetWorthBreakdown, PnLResponse } from './pnl.types';
+import { NetWorthBreakdown, PnLResponse, PnlPeriod, UnifiedPnlStatsResponse } from './pnl.types';
+import { getWalletByUserId } from '../wallet/wallet.service';
+import { getPositionsWithPnl } from '../leverage/position/position.service';
+import { PositionStatus } from '@prisma/client';
 
 /**
  * Calculates the current Net Worth of a user.
@@ -201,5 +204,138 @@ export const getPnlStats = async (userId: string): Promise<PnLResponse> => {
     currentNetWorth: current.total,
     pnl24h,
     pnl7d,
+  };
+};
+
+export const getUnifiedPnlStats = async (
+  userId: string,
+  period: PnlPeriod = '7d',
+): Promise<UnifiedPnlStatsResponse> => {
+  const current = await calculateCurrentNetWorth(userId);
+  const now = new Date();
+
+  // Balance and Gold Calculation
+  let balanceValue = 0;
+  let goldValue = 0;
+  try {
+    const walletData = await getWalletByUserId(userId);
+    balanceValue = Number(walletData.usdBalance || 0);
+    // getWalletByUserId returns formatted goldBalance string or object, we parse it to number
+    goldValue = Number(walletData.goldBalance || 0);
+  } catch (error) {
+    console.error('getUnifiedPnlStats: Error fetching wallet balance', error);
+  }
+
+  // Determine lookback date based on period
+  let lookbackMs = 7 * 24 * 60 * 60 * 1000;
+  if (period === '24h') lookbackMs = 24 * 60 * 60 * 1000;
+  if (period === '30d') lookbackMs = 30 * 24 * 60 * 60 * 1000;
+  if (period === 'all') lookbackMs = 3650 * 24 * 60 * 60 * 1000; // ~10 years fallback
+
+  // Helper to get base snapshot
+  const getBaseSnapshot = async (timeMs: number) => {
+    const targetDate = new Date(now.getTime() - timeMs);
+    const exactSnapshot = await prisma.walletSnapshot.findFirst({
+      where: { wallet: { userId }, snapshotDate: { lte: targetDate } },
+      orderBy: { snapshotDate: 'desc' },
+    });
+    if (exactSnapshot && Number(exactSnapshot.totalNetWorthUsd) > 0) return exactSnapshot;
+
+    const firstNonZero = await prisma.walletSnapshot.findFirst({
+      where: {
+        wallet: { userId },
+        totalNetWorthUsd: { gt: 0 },
+      },
+      orderBy: { snapshotDate: 'asc' }, // Oldest first
+    });
+
+    if (firstNonZero) return firstNonZero;
+
+    return prisma.walletSnapshot.findFirst({
+      where: { wallet: { userId } },
+      orderBy: { snapshotDate: 'asc' },
+    });
+  };
+
+  const snapshot = await getBaseSnapshot(lookbackMs);
+  const startValue = snapshot ? Number(snapshot.totalNetWorthUsd) : current.total;
+
+  // Total PnL Calculation
+  let totalPnlValue = 0;
+  let totalPnlPercentage = 0;
+  if (startValue === 0) {
+    if (current.total > 0) {
+      totalPnlValue = current.total;
+      totalPnlPercentage = 100;
+    }
+  } else {
+    totalPnlValue = current.total - startValue;
+    totalPnlPercentage = (totalPnlValue / startValue) * 100;
+  }
+
+  // Positions Calculation (Unrealized & Realized PnL)
+  let unrealizedValue = 0;
+  let unrealizedMargin = 0;
+  let realizedValue = 0;
+  let realizedMargin = 0;
+
+  try {
+    const targetDate = new Date(now.getTime() - lookbackMs);
+
+    const [openPositions, closedPositions] = await Promise.all([
+      prisma.position.findMany({
+        where: { userId, status: PositionStatus.OPEN },
+      }),
+      prisma.position.findMany({
+        where: {
+          userId,
+          status: PositionStatus.CLOSED,
+          closedAt: { gte: targetDate }, // Realized PnL uses time filter
+        },
+      }),
+    ]);
+
+    // Calculate Realized PnL (from closed positions)
+    for (const pos of closedPositions) {
+      realizedValue += Number(pos.pnlUsd || 0);
+      realizedMargin += Number(pos.marginUsd || 0);
+    }
+
+    // Calculate Unrealized PnL (from open positions)
+    const openPositionsWithPnl = await getPositionsWithPnl(openPositions);
+    for (const pos of openPositionsWithPnl) {
+      unrealizedValue += Number(pos.pnlUsd || 0);
+      unrealizedMargin += Number(pos.marginUsd || 0);
+    }
+  } catch (error) {
+    console.error('getUnifiedPnlStats: Error fetching positions', error);
+  }
+
+  const getTrend = (val: number): 'positive' | 'negative' | 'neutral' => {
+    if (val > 0) return 'positive';
+    if (val < 0) return 'negative';
+    return 'neutral';
+  };
+
+  return {
+    balance: {
+      value: balanceValue,
+      goldValue: goldValue,
+    },
+    totalPnl: {
+      value: totalPnlValue,
+      percentage: totalPnlPercentage,
+      trend: getTrend(totalPnlValue),
+    },
+    unrealizedPnl: {
+      value: unrealizedValue,
+      percentage: unrealizedMargin > 0 ? (unrealizedValue / unrealizedMargin) * 100 : 0,
+      trend: getTrend(unrealizedValue),
+    },
+    realizedPnl: {
+      value: realizedValue,
+      percentage: realizedMargin > 0 ? (realizedValue / realizedMargin) * 100 : 0,
+      trend: getTrend(realizedValue),
+    },
   };
 };

@@ -1,4 +1,4 @@
-import { leaderboardQueue } from './../../leaderboard/leaderboard.queue';
+import { LeaderboardJobPayload, leaderboardQueue } from './../../leaderboard/leaderboard.queue';
 import { HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
 import {
@@ -28,6 +28,7 @@ import {
 import { calculatePnL } from '../../../utils/pnl';
 import { getCurrentPrice } from '../binance/binance.service';
 import { consumeUserItemByCode } from '../../user/item/user.item.service';
+import { BulkJobOptions } from 'bullmq';
 
 const feeCurrencyForMode = (mode: PositionMode) =>
   mode === PositionMode.CRYPTO_MARKET ? 'PCS' : 'GOLD';
@@ -57,7 +58,7 @@ export const createPosition = async (data: unknown, tx: TxOnly) => {
     if (parsed.fee > 0 && feeCurrency !== 'GOLD') {
       await withDrawFunds(tx, {
         userId: parsed.userId,
-        currency: feeCurrency as any,
+        currency: feeCurrency,
         amount: parsed.fee,
         source: 'RESERVED',
       });
@@ -168,7 +169,7 @@ export const harvestOpenProfits = async (userId: string) => {
           } else {
             await withDrawFunds(tx, {
               userId,
-              currency: feeCurrency as any,
+              currency: feeCurrency,
               amount: fee,
               source: 'BALANCE',
             });
@@ -461,7 +462,7 @@ export const getPositions = async (req: ListItemRequest, userId: string) => {
   }
 };
 
-async function getPositionsWithPnl(positions: Position[]): Promise<Position[]> {
+export async function getPositionsWithPnl(positions: Position[]): Promise<Position[]> {
   if (!positions.length) return positions;
 
   const openPositions = positions.filter(p => p.status === PositionStatus.OPEN);
@@ -560,7 +561,7 @@ const processBulkClose = async (userId: string, positions: Position[], reasonCod
       const currentPrice = priceMap.get(p.symbol);
       if (!currentPrice) return null;
 
-      let finalPnl = calculatePnL(p, currentPrice);
+      const finalPnl = calculatePnL(p, currentPrice);
       const refund = Decimal.max(new Decimal(0), p.marginUsd.plus(finalPnl));
 
       return {
@@ -603,7 +604,8 @@ const processBulkClose = async (userId: string, positions: Position[], reasonCod
   });
 
   const redisPromises: Promise<number>[] = [];
-  const leaderboardJobs: any[] = [];
+  const leaderboardJobs: { name: string; data: LeaderboardJobPayload; opts?: BulkJobOptions }[] =
+    [];
   const nowIso = new Date().toISOString();
 
   calculatedPositions.forEach(item => {

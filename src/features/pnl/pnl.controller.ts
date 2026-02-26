@@ -1,20 +1,44 @@
-import { Response } from 'express';
+import { NextFunction, Response } from 'express';
 import { AuthRequest } from '../../core/types/request';
-import { getPnlStats } from './pnl.service';
+import { getPnlStats, getUnifiedPnlStats } from './pnl.service';
 import { processDailyWalletSnapshots } from '../../jobs/wallet.job';
+import { PnlPeriod } from './pnl.types';
 
-export const getPnlStatsHandler = async (req: AuthRequest, res: Response) => {
+export const getPnlStatsHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const userId = req.user!.uid; // Firebase UID
+    const userId = req.user!.uid;
     const stats = await getPnlStats(userId);
     res.json({ data: stats });
   } catch (error) {
-    console.error('PnL Stats Error:', error);
-    res.status(500).json({ error: 'Failed to fetch PnL stats' });
+    next(error);
   }
 };
 
-export const triggerPortfolioSnapshotHandler = async (req: AuthRequest, res: Response) => {
+export const getUnifiedPnlStatsHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = req.user!.uid; // Firebase UID
+    const period = (req.query.period as PnlPeriod) || '7d';
+
+    // Validate period parameter
+    const validPeriods: PnlPeriod[] = ['24h', '7d', '30d', 'all'];
+    const finalPeriod = validPeriods.includes(period) ? period : '7d';
+
+    const stats = await getUnifiedPnlStats(userId, finalPeriod);
+    res.json({ data: stats });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const triggerPortfolioSnapshotHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
   try {
     const userId = req.user!.uid;
 
@@ -31,7 +55,6 @@ export const triggerPortfolioSnapshotHandler = async (req: AuthRequest, res: Res
       initiatedBy: userId,
     });
   } catch (error) {
-    console.error('Trigger Snapshot Error:', error);
-    res.status(500).json({ error: 'Failed to trigger snapshot' });
+    next(error);
   }
 };
