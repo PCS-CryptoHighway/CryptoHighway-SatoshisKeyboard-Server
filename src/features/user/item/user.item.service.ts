@@ -488,6 +488,7 @@ export async function getUserGameItems(userId: string, game: string): Promise<Us
       imageUrl: item.item.imageUrl,
       metadata: item.item.metadata,
       itemCode: item.item.itemCode,
+      categoryId: item.item.categoryId,
     }));
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -609,6 +610,7 @@ export async function getEquippedGameItems(
         imageUrl: userItem.item.imageUrl,
         metadata: userItem.item.metadata,
         itemCode: userItem.item.itemCode,
+        categoryId: userItem.item.categoryId,
         equippedSlot: userItem.userItemEquipments[0]?.slot ?? null,
       }));
 

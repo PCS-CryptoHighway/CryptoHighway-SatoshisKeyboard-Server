@@ -26,9 +26,9 @@ export interface UserGameItemView {
   description: string;
   imageUrl: string;
   metadata: JsonValue;
+  categoryId?: string | null;
 }
 
 export interface EquippedGameItemView extends UserGameItemView {
   equippedSlot: number | null; // null = not equipped
 }
-

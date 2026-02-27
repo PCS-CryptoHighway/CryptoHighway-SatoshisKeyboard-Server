@@ -2,7 +2,7 @@ import { NextFunction } from 'express';
 import { CreateItemCommand, UpdateItemCommand } from './item.types';
 import { Response } from 'express';
 import { createItem, deleteItem, getItem, listItem, updateItem } from './item.service';
-import { listItemRequestSchema, requestSchema } from '../../core/types/schema';
+import { listItemRequestSchema } from '../../core/types/schema';
 import { ResponseModelBuilder } from '../../core/rest/responseModel';
 import { Item } from '@prisma/client';
 import { itemIncludeFetchers, ItemIncludeMap } from './item.fetchers';
@@ -57,7 +57,7 @@ export const getItemHandler = async (req: AuthRequest, res: Response, next: Next
 
   try {
     const result = await getItem(id);
-    res.status(200).json({data: result});
+    res.status(200).json({ data: result });
   } catch (error) {
     next(error);
   }

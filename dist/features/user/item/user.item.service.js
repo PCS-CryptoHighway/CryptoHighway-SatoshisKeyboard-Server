@@ -416,6 +416,7 @@ async function getUserGameItems(userId, game) {
             imageUrl: item.item.imageUrl,
             metadata: item.item.metadata,
             itemCode: item.item.itemCode,
+            categoryId: item.item.categoryId,
         }));
     }
     catch (error) {
@@ -513,6 +514,7 @@ async function getEquippedGameItems(userId, gameSlug) {
             imageUrl: userItem.item.imageUrl,
             metadata: userItem.item.metadata,
             itemCode: userItem.item.itemCode,
+            categoryId: userItem.item.categoryId,
             equippedSlot: userItem.userItemEquipments[0]?.slot ?? null,
         }));
         logger_1.default.info('user.equipped.items.get.success', { userId, gameSlug, count: result.length });
