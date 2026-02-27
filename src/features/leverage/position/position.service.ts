@@ -30,8 +30,7 @@ import { getCurrentPrice } from '../binance/binance.service';
 import { consumeUserItemByCode } from '../../user/item/user.item.service';
 import { BulkJobOptions } from 'bullmq';
 
-const feeCurrencyForMode = (mode: PositionMode) =>
-  mode === PositionMode.CRYPTO_MARKET ? 'PCS' : 'GOLD';
+const feeCurrencyForMode = (_mode: PositionMode) => 'GOLD' as const;
 const calculateFee = (leverage: number) => Math.floor(leverage / 100);
 
 const calculateLiquidationPrice = (
@@ -55,17 +54,11 @@ export const createPosition = async (data: unknown, tx: TxOnly) => {
     const parsed = validate(createPositionCommandSchema, data);
     logger.debug('createPosition.start', { data });
     const feeCurrency = feeCurrencyForMode(parsed.mode);
-    if (parsed.fee > 0 && feeCurrency !== 'GOLD') {
-      await withDrawFunds(tx, {
-        userId: parsed.userId,
-        currency: feeCurrency,
-        amount: parsed.fee,
-        source: 'RESERVED',
-      });
+    if (parsed.fee > 0) {
+      await consumeUserItemByCode(tx, parsed.userId, feeCurrency, parsed.fee);
     }
     await withDrawFunds(tx, {
       userId: parsed.userId,
-      currency: 'USD',
       amount: parsed.marginUsd,
       source: 'RESERVED',
     });
@@ -164,21 +157,11 @@ export const harvestOpenProfits = async (userId: string) => {
         const { position: p, pnl, fee, feeCurrency } = item;
 
         if (fee > 0) {
-          if (feeCurrency === 'GOLD') {
-            await consumeUserItemByCode(tx, userId, 'GOLD', fee);
-          } else {
-            await withDrawFunds(tx, {
-              userId,
-              currency: feeCurrency,
-              amount: fee,
-              source: 'BALANCE',
-            });
-          }
+          await consumeUserItemByCode(tx, userId, feeCurrency, fee);
         }
 
         await depositFunds(tx, {
           userId,
-          currency: 'USD',
           amount: pnl,
           source: 'BALANCE',
         });
@@ -222,7 +205,7 @@ export const previewHarvestOpenProfits = async (userId: string) => {
       return {
         harvested: 0,
         totalProfitUsd: new Decimal(0),
-        fee: { GOLD: 0, PCS: 0 },
+        fee: { GOLD: 0 },
       };
     }
 
@@ -241,7 +224,7 @@ export const previewHarvestOpenProfits = async (userId: string) => {
     );
 
     let totalProfitUsd = new Decimal(0);
-    const fee: Record<'GOLD' | 'PCS', number> = { GOLD: 0, PCS: 0 };
+    const fee: Record<'GOLD', number> = { GOLD: 0 };
     let count = 0;
 
     for (const p of candidates) {
@@ -251,8 +234,7 @@ export const previewHarvestOpenProfits = async (userId: string) => {
       if (pnl.lte(0)) continue;
       totalProfitUsd = totalProfitUsd.plus(pnl);
       const f = calculateFee(p.leverage);
-      const cur = feeCurrencyForMode(p.mode) as 'GOLD' | 'PCS';
-      fee[cur] += f;
+      fee.GOLD += f;
       count += 1;
     }
 
@@ -298,7 +280,6 @@ export const closePosition = async (data: unknown) => {
       if (refund.gt(0)) {
         await depositFunds(tx, {
           userId,
-          currency: 'USD',
           amount: refund,
           source: 'BALANCE',
         });
@@ -589,7 +570,6 @@ const processBulkClose = async (userId: string, positions: Position[], reasonCod
     if (totalRefund.gt(0)) {
       await depositFunds(tx, {
         userId,
-        currency: 'USD',
         amount: totalRefund,
         source: 'BALANCE',
       });

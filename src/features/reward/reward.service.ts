@@ -22,15 +22,15 @@ export const grantReward = async (tx: Prisma.TransactionClient, userId: string, 
   const rewardList = Array.isArray(rewards) ? rewards : [rewards];
 
   for (const reward of rewardList) {
-    if (reward.type === 'USD' || reward.type === 'PCS' || reward.type === 'GOLD') {
+    if (reward.type === 'USD') {
       await depositFunds(tx, {
         userId,
-        currency: reward.type,
         amount: new Prisma.Decimal(reward.amount),
-        source: 'BALANCE', // Explicitly set source
+        source: 'BALANCE',
       });
-    } else if (reward.type === 'ITEM') {
-      await addUserItemByCode(tx, userId, reward.itemCode, reward.quantity);
+    } else if (reward.type === 'GOLD' || reward.type === 'PCS' || reward.type === 'ITEM') {
+      const code = reward.type === 'ITEM' ? reward.itemCode : reward.type;
+      await addUserItemByCode(tx, userId, code, reward.quantity ?? reward.amount ?? 1);
     }
   }
 };
@@ -373,7 +373,6 @@ const processRewardTask = async (
 
     await depositFunds(tx, {
       userId,
-      currency: 'USD',
       amount: rewardAmount,
     });
   });

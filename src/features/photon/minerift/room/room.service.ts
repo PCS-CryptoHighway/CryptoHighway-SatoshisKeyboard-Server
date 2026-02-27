@@ -677,7 +677,6 @@ export const mine = async (cmd: unknown) => {
         room.players.map(player =>
           depositFunds(tx, {
             userId: player.userId,
-            currency: GameCurrency.USD,
             amount: rewardPerPlayer,
           }),
         ),

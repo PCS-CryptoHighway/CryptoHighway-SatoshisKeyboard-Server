@@ -89,9 +89,11 @@ model Wallet {
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   usdBalance  Decimal @default(0) @db.Decimal(36, 0)
-  pcsBalance  Decimal @default(0) @db.Decimal(36, 0)
   usdReserved Decimal @default(0) @db.Decimal(36, 0)
-  pcsReserved Decimal @default(0) @db.Decimal(36, 0)
+
+  // Pool System
+  mode             WalletMode             @default(CROSS)
+  distributionType WalletDistributionType @default(MANUAL)
 
   solanaPublicKey    String?               @unique @db.VarChar(64)
   solanaProvider     SolanaWalletProvider?
@@ -105,6 +107,8 @@ model Wallet {
 
   walletLinkChallenges WalletLinkChallenge[]
   transactions         WalletTransaction[]
+  poolBalances         WalletPoolBalance[]
+  distributions        WalletDistribution[]
 }
 
 model WalletTransaction {
@@ -120,6 +124,7 @@ model WalletTransaction {
   description   String?
   balanceBefore Decimal                 @db.Decimal(36, 18)
   balanceAfter  Decimal                 @db.Decimal(36, 18)
+  pool          WalletPool?
   meta          Json?
   createdAt     DateTime                @default(now())
 
@@ -140,6 +145,7 @@ enum WalletTransactionType {
   FEE
   ADJUSTMENT
   REWARD
+  POOL_TRANSFER
 }
 
 enum WalletTransactionStatus {
@@ -154,8 +160,6 @@ model WalletSnapshot {
   walletId     String
   wallet       Wallet   @relation(fields: [walletId], references: [id], onDelete: Cascade)
   usdBalance   Decimal  @db.Decimal(36, 0)
-  pcsBalance   Decimal  @db.Decimal(36, 0)
-  goldBalance  Decimal  @db.Decimal(36, 0)
 
   // PnL Fields
   inventoryUsdValue Decimal @default(0) @db.Decimal(36, 2)
@@ -1538,6 +1542,49 @@ enum Currency {
 enum GameCurrency {
   USD
   PCS
+}
+
+enum WalletPool {
+  MAIN
+  ACTIVITY
+  TERMINAL
+  MARKET
+}
+
+enum WalletMode {
+  CROSS
+  ISOLATED
+}
+
+enum WalletDistributionType {
+  MANUAL
+  AUTOMATIC
+}
+
+model WalletPoolBalance {
+  id          String     @id @default(uuid())
+  walletId    String
+  pool        WalletPool
+  usdBalance  Decimal    @default(0) @db.Decimal(36, 0)
+  usdReserved Decimal    @default(0) @db.Decimal(36, 0)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@unique([walletId, pool])
+  @@index([walletId])
+}
+
+model WalletDistribution {
+  id         String     @id @default(uuid())
+  walletId   String
+  pool       WalletPool
+  percentage Int        @default(0)
+
+  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@unique([walletId, pool])
 }
 
 enum SolanaLinkStatus {

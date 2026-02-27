@@ -24,7 +24,6 @@ export const createP2POffer = async (command: unknown) => {
     const result = await prisma.$transaction(async tx => {
       await reserveFunds(tx, {
         userId: cmd.ownerId,
-        currency: cmd.baseAsset,
         amount: new Prisma.Decimal(cmd.totalQty),
       });
       const offer = await tx.p2POffer.create({

@@ -90,16 +90,15 @@ export const processRefund = async (cmd: ProcessRefundCommand): Promise<RefundRe
           throw new HttpError(404, 'User wallet not found');
         }
 
-        // Zero Tolerance: Soru sorma, direkt düş
-        const field = currency === 'PCS' ? 'pcsBalance' : 'usdBalance';
-        const currentBalance = wallet[field] as Decimal;
+        // Zero Tolerance: Wallet is USD-only now, PCS removed
+        const currentBalance = wallet.usdBalance;
         const newBalance = currentBalance.minus(amount);
 
         balanceAfterRefund = newBalance;
 
         await tx.wallet.update({
           where: { id: wallet.id },
-          data: { [field]: newBalance },
+          data: { usdBalance: newBalance },
         });
 
         logger.info('refund.topup.decremented', {

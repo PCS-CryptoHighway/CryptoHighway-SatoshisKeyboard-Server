@@ -200,7 +200,6 @@ export const purchaseStoreItem = async (storeItemId: string, buyerId: string) =>
       await transferOneToOneFunds(tx, {
         fromUserId: buyerId,
         toUserId: updated.sellerId,
-        currency: updated.currency,
         amount: updated.price,
       });
       return updated;
@@ -359,7 +358,6 @@ export const bidStoreItem = async (command: unknown) => {
 
       await reserveFunds(tx, {
         userId: data.bidderId,
-        currency: existing.currency,
         amount: data.bid,
       });
 

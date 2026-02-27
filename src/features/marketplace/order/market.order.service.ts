@@ -73,7 +73,7 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
         throw new HttpError(400, `Minimum quantity is ${tradePair.minQuantity}`);
       }
 
-      const orderExpiresAt = data.type === 'LIMIT' ? data.expiresAt ?? null : null;
+      const orderExpiresAt = data.type === 'LIMIT' ? (data.expiresAt ?? null) : null;
       if (data.type === 'LIMIT' && orderExpiresAt && orderExpiresAt.getTime() <= Date.now()) {
         throw new HttpError(400, 'expiresAt must be in the future');
       }
@@ -132,7 +132,6 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
               tx,
               {
                 userId: data.userId,
-                currency: 'USD',
                 amount: totalAmount,
               },
               {
@@ -151,7 +150,6 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
               tx,
               {
                 userId: data.userId,
-                currency: 'USD',
                 amount: quote.estimatedTotal,
               },
               {
@@ -441,7 +439,6 @@ async function cancelMarketOrderTx(
       if (remainingReserved.gt(0)) {
         await releaseFunds(tx, {
           userId: order.userId,
-          currency: 'USD',
           amount: remainingReserved,
         });
       }

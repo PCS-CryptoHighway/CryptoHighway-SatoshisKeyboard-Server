@@ -214,16 +214,31 @@ export const getUnifiedPnlStats = async (
   const current = await calculateCurrentNetWorth(userId);
   const now = new Date();
 
-  // Balance and Gold Calculation
+  // Balance and Gold Equivalent Calculation
   let balanceValue = 0;
   let goldValue = 0;
   try {
     const walletData = await getWalletByUserId(userId);
     balanceValue = Number(walletData.usdBalance || 0);
-    // getWalletByUserId returns formatted goldBalance string or object, we parse it to number
-    goldValue = Number(walletData.goldBalance || 0);
+
+    // Fetch GOLD/USD trade pair to calculate equivalent gold value of the USD balance
+    const goldTradePair = await prisma.tradePair.findFirst({
+      where: {
+        baseItem: {
+          itemCode: 'GOLD',
+        },
+        quoteAsset: 'USD',
+        status: 'ACTIVE',
+      },
+      select: { lastPrice: true },
+    });
+
+    const goldPrice = goldTradePair?.lastPrice ? Number(goldTradePair.lastPrice) : 0;
+    if (goldPrice > 0) {
+      goldValue = balanceValue / goldPrice;
+    }
   } catch (error) {
-    console.error('getUnifiedPnlStats: Error fetching wallet balance', error);
+    console.error('getUnifiedPnlStats: Error fetching wallet balance or gold price', error);
   }
 
   // Determine lookback date based on period

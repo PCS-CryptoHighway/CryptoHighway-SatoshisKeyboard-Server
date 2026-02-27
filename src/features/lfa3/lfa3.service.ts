@@ -3,11 +3,7 @@ import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import { validate } from '../../utils/validate';
 import { depositFunds } from '../wallet/wallet.service';
-import {
-  lfa3ClaimCommandSchema,
-  lfa3SubmitScoreCommandSchema,
-  Lfa3SubmitScoreCommand,
-} from './lfa3.schema';
+import { lfa3ClaimCommandSchema, lfa3SubmitScoreCommandSchema } from './lfa3.schema';
 import { comboToUsdNumber } from './lfa3.config';
 import { leaderboardQueue } from '../leaderboard/leaderboard.queue';
 import { LeaderboardPeriodType } from '@prisma/client';
@@ -31,7 +27,6 @@ export const claimLfa3 = async (cmd: unknown) => {
       await depositFunds(tx, {
         userId: userId,
         amount: usdAmount,
-        currency: 'USD',
       });
     });
 
