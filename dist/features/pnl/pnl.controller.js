@@ -1,21 +1,35 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.triggerPortfolioSnapshotHandler = exports.getPnlStatsHandler = void 0;
+exports.triggerPortfolioSnapshotHandler = exports.getUnifiedPnlStatsHandler = exports.getPnlStatsHandler = void 0;
 const pnl_service_1 = require("./pnl.service");
 const wallet_job_1 = require("../../jobs/wallet.job");
-const getPnlStatsHandler = async (req, res) => {
+const getPnlStatsHandler = async (req, res, next) => {
     try {
-        const userId = req.user.uid; // Firebase UID
+        const userId = req.user.uid;
         const stats = await (0, pnl_service_1.getPnlStats)(userId);
         res.json({ data: stats });
     }
     catch (error) {
-        console.error('PnL Stats Error:', error);
-        res.status(500).json({ error: 'Failed to fetch PnL stats' });
+        next(error);
     }
 };
 exports.getPnlStatsHandler = getPnlStatsHandler;
-const triggerPortfolioSnapshotHandler = async (req, res) => {
+const getUnifiedPnlStatsHandler = async (req, res, next) => {
+    try {
+        const userId = req.user.uid; // Firebase UID
+        const period = req.query.period || '7d';
+        // Validate period parameter
+        const validPeriods = ['24h', '7d', '30d', 'all'];
+        const finalPeriod = validPeriods.includes(period) ? period : '7d';
+        const stats = await (0, pnl_service_1.getUnifiedPnlStats)(userId, finalPeriod);
+        res.json({ data: stats });
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.getUnifiedPnlStatsHandler = getUnifiedPnlStatsHandler;
+const triggerPortfolioSnapshotHandler = async (req, res, next) => {
     try {
         const userId = req.user.uid;
         console.log(`Manual Portfolio Snapshot triggered by Admin (${userId})`);
@@ -30,8 +44,7 @@ const triggerPortfolioSnapshotHandler = async (req, res) => {
         });
     }
     catch (error) {
-        console.error('Trigger Snapshot Error:', error);
-        res.status(500).json({ error: 'Failed to trigger snapshot' });
+        next(error);
     }
 };
 exports.triggerPortfolioSnapshotHandler = triggerPortfolioSnapshotHandler;

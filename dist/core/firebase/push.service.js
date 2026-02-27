@@ -30,7 +30,7 @@ const sendPushNotificationBatch = async (messages) => {
     try {
         logger_1.default.info(`[FirebasePushService] Sending ${messages.length} messages via FCM...`);
         const batchResponse = await firebase_1.default.messaging().sendEach(fcmMessages);
-        const results = batchResponse.responses.map(resp => {
+        const results = batchResponse.responses.map((resp) => {
             if (resp.success) {
                 return {
                     success: true,

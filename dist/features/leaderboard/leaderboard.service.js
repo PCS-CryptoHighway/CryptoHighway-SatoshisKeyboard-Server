@@ -68,6 +68,7 @@ const getMineriftLeaderboard = async (req) => {
             limit: take,
             mapRow: row => ({
                 id: row.id,
+                name: row.user.name ?? null,
                 username: row.user.username,
                 avatarUrl: row.user.avatarUrl ?? '',
                 score: row.bestScoreMs.toString(),
@@ -109,6 +110,7 @@ const getFightArenaLeaderboard = async (req) => {
             limit: take,
             mapRow: row => ({
                 id: row.id,
+                name: row.user.name ?? null,
                 username: row.user.username,
                 avatarUrl: row.user.avatarUrl ?? '',
                 // winRate'i decimal olarak saklıyorsun; .toString UI'da formatlamak için yeterli
@@ -151,6 +153,7 @@ const getMergefallLeaderboard = async (req) => {
             limit: take,
             mapRow: row => ({
                 id: row.id,
+                name: row.user.name ?? null,
                 username: row.user.username,
                 avatarUrl: row.user.avatarUrl ?? '',
                 score: row.bestScore.toString(), // Örn: "12840"
@@ -192,6 +195,7 @@ const getMarketLeaderboard = async (req) => {
             limit: take,
             mapRow: row => ({
                 id: row.id,
+                name: row.user.name ?? null,
                 username: row.user.username,
                 avatarUrl: row.user.avatarUrl ?? '',
                 // avgPnlPercent da Decimal, string döndürmek en güvenlisi
@@ -248,6 +252,7 @@ const getLfaLeaderboard = async (req) => {
             limit: take,
             mapRow: row => ({
                 id: row.id,
+                name: row.user.name ?? null,
                 username: row.user.username,
                 avatarUrl: row.user.avatarUrl ?? '',
                 score: row.bestScore.toString(),

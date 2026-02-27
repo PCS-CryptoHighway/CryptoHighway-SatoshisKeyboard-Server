@@ -140,7 +140,8 @@ const mineHandler = async (req, res, next) => {
     try {
         const { id } = req.params;
         const userId = req.user?.uid;
-        await (0, room_service_1.mine)({ photonRoomId: id, tier: req.body.tier, userId });
+        const { tier, usdMultiplier, dimension } = req.body;
+        await (0, room_service_1.mine)({ photonRoomId: id, tier, userId, usdMultiplier, dimension });
         res.status(204).json();
     }
     catch (error) {

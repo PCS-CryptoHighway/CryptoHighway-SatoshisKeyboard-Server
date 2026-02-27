@@ -4,6 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.closeAllPositions = exports.getPositions = exports.addOrder = exports.closePosition = exports.previewHarvestOpenProfits = exports.harvestOpenProfits = exports.createPositionWithEvent = exports.createPosition = void 0;
+exports.getPositionsWithPnl = getPositionsWithPnl;
 const leaderboard_queue_1 = require("./../../leaderboard/leaderboard.queue");
 const error_1 = require("../../../core/types/error");
 const problems_1 = require("../../../utils/problems");
@@ -498,7 +499,7 @@ const processBulkClose = async (userId, positions, reasonCode) => {
         const currentPrice = priceMap.get(p.symbol);
         if (!currentPrice)
             return null;
-        let finalPnl = (0, pnl_1.calculatePnL)(p, currentPrice);
+        const finalPnl = (0, pnl_1.calculatePnL)(p, currentPrice);
         const refund = library_1.Decimal.max(new library_1.Decimal(0), p.marginUsd.plus(finalPnl));
         return {
             original: p,

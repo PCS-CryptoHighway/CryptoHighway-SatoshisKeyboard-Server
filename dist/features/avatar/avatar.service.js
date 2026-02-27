@@ -17,8 +17,8 @@ const getAvatars = async (kind) => {
         });
         logger_1.default.debug('avatar.service.getAvatars.files', { files });
         const avatarList = files
-            .filter(file => !file.name.endsWith('/'))
-            .map(file => {
+            .filter((file) => !file.name.endsWith('/'))
+            .map((file) => {
             const publicUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(file.name)}?alt=media`;
             const fileName = file.name.split('/').pop() || file.name;
             return {

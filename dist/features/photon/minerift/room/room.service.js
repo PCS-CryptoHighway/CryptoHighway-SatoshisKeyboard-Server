@@ -542,10 +542,19 @@ const submitScore = async (cmd, tx = db_1.default) => {
     }
 };
 exports.submitScore = submitScore;
+/**
+ * Processes a mine request from a participant.
+ *
+ * Formula: `finalUSD = BASE_USD[tier] × activePlayerCount × usdMultiplier × dimensionMultiplier`
+ *
+ * - `usdMultiplier`: Client-driven multiplier from Speed Master CPS boost and combo.
+ * - `dimension`: 1 = normal, 2 = Dimension 2 (×2.0 bonus).
+ *
+ * Combo tracking is fully client-side; backend only validates participation and distributes rewards.
+ */
 const mine = async (cmd) => {
     try {
         const parsed = (0, validate_1.validate)(room_schema_1.mineCommandSchema, cmd);
-        const now = new Date();
         await db_1.default.$transaction(async (tx) => {
             const room = await tx.room.findFirst({
                 where: {
@@ -585,38 +594,30 @@ const mine = async (cmd) => {
                 select: {
                     id: true,
                     status: true,
-                    lastMinedAt: true,
-                    comboCount: true,
                 },
             });
             if (!participant || participant.status !== client_1.ParticipantStatus.ACTIVE) {
                 throw new error_1.HttpError(400, 'PLAYER_NOT_ACTIVE_IN_ROOM');
             }
-            let newComboCount = 0;
-            if (participant.lastMinedAt) {
-                const diffMs = now.getTime() - participant.lastMinedAt.getTime();
-                const isCombo = diffMs <= 3000;
-                if (isCombo) {
-                    newComboCount = (participant.comboCount ?? 0) + 1;
-                }
-            }
-            const multiplier = new library_1.Decimal(10 + newComboCount).div(10);
             const baseReward = room_config_1.TIER_BASE_REWARD_USD[parsed.tier];
-            const rewardPerPlayer = baseReward.mul(activePlayerCount).mul(multiplier);
-            await tx.participant.update({
-                where: { id: participant.id },
-                data: {
-                    lastMinedAt: now,
-                    comboCount: newComboCount,
-                },
-            });
+            const dimensionMultiplier = parsed.dimension === 2 ? new library_1.Decimal(2) : new library_1.Decimal(1);
+            const usdMultiplier = new library_1.Decimal(parsed.usdMultiplier);
+            const rewardPerPlayer = baseReward
+                .mul(activePlayerCount)
+                .mul(usdMultiplier)
+                .mul(dimensionMultiplier);
             await Promise.all(room.players.map(player => (0, wallet_service_1.depositFunds)(tx, {
                 userId: player.userId,
                 currency: client_1.GameCurrency.USD,
                 amount: rewardPerPlayer,
             })));
         });
-        logger_1.default.info('photon.rooms.mine.success', { photonRoomId: parsed.photonRoomId });
+        logger_1.default.info('photon.rooms.mine.success', {
+            photonRoomId: parsed.photonRoomId,
+            tier: parsed.tier,
+            usdMultiplier: parsed.usdMultiplier,
+            dimension: parsed.dimension,
+        });
     }
     catch (error) {
         if (error instanceof error_1.HttpError)

@@ -75,11 +75,15 @@ exports.submitScoreCommandSchema = zod_1.z.object({
 exports.mineRequestSchema = zod_1.z.object({
     body: zod_1.z.object({
         tier: zod_1.z.enum(['TIER_1', 'TIER_2', 'TIER_3']),
+        usdMultiplier: zod_1.z.number().positive().default(1),
+        dimension: zod_1.z.union([zod_1.z.literal(1), zod_1.z.literal(2)]).default(1),
     }),
 });
 exports.mineCommandSchema = zod_1.z.object({
     photonRoomId: zod_1.z.string().min(1, 'Photon Room ID is required'),
     tier: zod_1.z.enum(['TIER_1', 'TIER_2', 'TIER_3']),
     userId: zod_1.z.string().min(1, 'User ID is required'),
+    usdMultiplier: zod_1.z.number().positive().default(1),
+    dimension: zod_1.z.union([zod_1.z.literal(1), zod_1.z.literal(2)]).default(1),
 });
 //# sourceMappingURL=room.schema.js.map
