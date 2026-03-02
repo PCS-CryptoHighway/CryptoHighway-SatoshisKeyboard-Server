@@ -3,6 +3,8 @@
     "target": "esnext",
     "moduleResolution": "node",
     "module": "commonjs",
+    "skipLibCheck": true,
+    "incremental": true,
     "sourceMap": true,
     "outDir": "dist",
     "strict": true,
