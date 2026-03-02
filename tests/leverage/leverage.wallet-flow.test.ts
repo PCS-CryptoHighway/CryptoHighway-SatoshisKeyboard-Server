@@ -547,4 +547,8 @@ describe('Leverage Wallet Flow API', () => {
     expect(Number(walletAfterAllClose.usdBalance)).toBe(1000);
     expect(Number(walletAfterAllClose.usdReserved)).toBe(0);
   });
+
+afterAll(async () => {
+    await prisma.$disconnect();
+  });
 });
