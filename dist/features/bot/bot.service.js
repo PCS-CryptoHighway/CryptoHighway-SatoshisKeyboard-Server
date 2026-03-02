@@ -24,6 +24,7 @@ const bot_engine_1 = require("./bot.engine");
 const trade_pair_service_1 = require("../marketplace/pair/trade.pair.service");
 const bot_context_1 = require("./bot.context");
 const bot_arbitrage_executor_1 = require("./bot.arbitrage-executor");
+const wallet_service_1 = require("../wallet/wallet.service");
 /**
  * Random integer between min and max (inclusive)
  */
@@ -74,13 +75,31 @@ async function createBotUser(index, usdBalance) {
                 isBot: true,
             },
         });
-        // Create wallet with balance
-        await tx.wallet.create({
-            data: {
-                userId: user.id,
-                usdBalance: new client_1.Prisma.Decimal(usdBalance),
-            },
+        await (0, wallet_service_1.createWallet)(user.id, tx);
+        const wallet = await tx.wallet.findUnique({
+            where: { userId: user.id },
+            include: { poolBalances: true },
         });
+        if (!wallet)
+            throw new error_1.HttpError(404, 'Wallet not found after create');
+        const currentBalance = wallet.poolBalances.reduce((sum, pb) => sum.plus(pb.usdBalance), new client_1.Prisma.Decimal(0));
+        const targetBalance = new client_1.Prisma.Decimal(usdBalance);
+        if (targetBalance.gt(currentBalance)) {
+            await (0, wallet_service_1.depositFunds)(tx, {
+                userId: user.id,
+                amount: targetBalance.minus(currentBalance),
+                source: 'BALANCE',
+                pool: 'MAIN',
+            });
+        }
+        else if (targetBalance.lt(currentBalance)) {
+            await (0, wallet_service_1.withDrawFunds)(tx, {
+                userId: user.id,
+                amount: currentBalance.minus(targetBalance),
+                source: 'BALANCE',
+                pool: 'MAIN',
+            });
+        }
         // Assign USER role
         const userRole = await tx.role.findUnique({ where: { name: 'USER' } });
         if (userRole) {

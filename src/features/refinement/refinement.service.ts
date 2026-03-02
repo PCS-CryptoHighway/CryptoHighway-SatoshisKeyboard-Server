@@ -3,6 +3,7 @@ import { HttpError } from '../../core/types/error';
 import { REFINEMENT_CONFIG, RefinementCost } from './refinement.config';
 import { RefineItemDto } from './refinement.schema';
 import { RefinementResult } from './refinement.types';
+import { withDrawFunds } from '../wallet/wallet.service';
 
 /**
  * Refine an item (Upgrade level).
@@ -104,7 +105,7 @@ export const refineItem = async (
     const effectiveChance = baseChance + boostItemsUsed * REFINEMENT_CONFIG.BOOST.CHANCE_PER_ITEM;
 
     // 4. Check & Deduct Currency Cost
-    const wallet = await tx.wallet.findUnique({ where: { userId } });
+    const wallet = await tx.wallet.findUnique({ where: { userId }, include: { poolBalances: true } });
     if (!wallet) throw new HttpError(404, 'Wallet not found');
 
     if (cost.currency === 'GOLD') {
@@ -131,12 +132,17 @@ export const refineItem = async (
         data: { quantity: { decrement: cost.amount } },
       });
     } else if (cost.currency === 'USD') {
-      if (wallet.usdBalance.toNumber() < cost.amount) {
+      const totalUsdBalance = wallet.poolBalances.reduce(
+        (sum, pb) => sum + pb.usdBalance.toNumber(),
+        0,
+      );
+      if (totalUsdBalance < cost.amount) {
         throw new HttpError(400, 'Insufficient USD');
       }
-      await tx.wallet.update({
-        where: { userId },
-        data: { usdBalance: { decrement: cost.amount } },
+      await withDrawFunds(tx, {
+        userId,
+        amount: cost.amount,
+        source: 'BALANCE',
       });
     }
 

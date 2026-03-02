@@ -35,8 +35,11 @@ async function selectGoalForBot(bot) {
         });
         const wallet = await db_1.default.wallet.findUnique({
             where: { userId: bot.userId },
+            include: { poolBalances: true },
         });
-        const usdBalance = wallet ? Number(wallet.usdBalance) : 0;
+        const usdBalance = wallet
+            ? wallet.poolBalances.reduce((sum, pb) => sum + Number(pb.usdBalance), 0)
+            : 0;
         // Get tradeable items
         const tradePairs = await db_1.default.tradePair.findMany({
             where: { status: client_1.TradePairStatus.ACTIVE },
@@ -132,8 +135,13 @@ async function generatePlan(bot, targetItemId, targetAction, targetQuantity) {
             return null;
         }
         // Get bot resources
-        const wallet = await db_1.default.wallet.findUnique({ where: { userId: bot.userId } });
-        const usdBalance = wallet ? Number(wallet.usdBalance) : 0;
+        const wallet = await db_1.default.wallet.findUnique({
+            where: { userId: bot.userId },
+            include: { poolBalances: true },
+        });
+        const usdBalance = wallet
+            ? wallet.poolBalances.reduce((sum, pb) => sum + Number(pb.usdBalance), 0)
+            : 0;
         const goldItem = await db_1.default.item.findFirst({
             where: { name: { contains: 'Gold', mode: 'insensitive' } },
         });

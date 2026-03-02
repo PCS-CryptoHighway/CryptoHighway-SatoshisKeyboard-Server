@@ -14,7 +14,6 @@ const click = async (userId) => {
             await (0, wallet_service_1.depositFunds)(tx, {
                 userId,
                 amount: 1,
-                currency: 'USD',
             });
         });
     }

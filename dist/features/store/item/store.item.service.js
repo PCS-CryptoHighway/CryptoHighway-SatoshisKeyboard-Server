@@ -191,7 +191,6 @@ const purchaseStoreItem = async (storeItemId, buyerId) => {
             await (0, wallet_service_1.transferOneToOneFunds)(tx, {
                 fromUserId: buyerId,
                 toUserId: updated.sellerId,
-                currency: updated.currency,
                 amount: updated.price,
             });
             return updated;
@@ -344,11 +343,10 @@ const bidStoreItem = async (command) => {
             }
             else {
                 // Hâlâ aktif bir bid’i var (PLACED / ACCEPTED vs.)
-                throw new error_1.HttpError(400, 'You already have an active bid for this item.');
+                throw new error_1.HttpError(409, 'You already have an active bid for this item.', undefined, error_1.ErrorCode.CONFLICT);
             }
             await (0, wallet_service_1.reserveFunds)(tx, {
                 userId: data.bidderId,
-                currency: existing.currency,
                 amount: data.bid,
             });
             const created = createdOrUpdated;

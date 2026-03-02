@@ -23,7 +23,7 @@ const client_1 = require("@prisma/client");
 const pnl_1 = require("../../../utils/pnl");
 const binance_service_1 = require("../binance/binance.service");
 const user_item_service_1 = require("../../user/item/user.item.service");
-const feeCurrencyForMode = (mode) => mode === client_1.PositionMode.CRYPTO_MARKET ? 'PCS' : 'GOLD';
+const feeCurrencyForMode = (_mode) => 'GOLD';
 const calculateFee = (leverage) => Math.floor(leverage / 100);
 const calculateLiquidationPrice = (entryPrice, leverage, side) => {
     const ep = new library_1.Decimal(entryPrice);
@@ -41,17 +41,11 @@ const createPosition = async (data, tx) => {
         const parsed = (0, validate_1.validate)(position_schema_1.createPositionCommandSchema, data);
         logger_1.default.debug('createPosition.start', { data });
         const feeCurrency = feeCurrencyForMode(parsed.mode);
-        if (parsed.fee > 0 && feeCurrency !== 'GOLD') {
-            await (0, wallet_service_1.withDrawFunds)(tx, {
-                userId: parsed.userId,
-                currency: feeCurrency,
-                amount: parsed.fee,
-                source: 'RESERVED',
-            });
+        if (parsed.fee > 0) {
+            await (0, user_item_service_1.consumeUserItemByCode)(tx, parsed.userId, feeCurrency, parsed.fee);
         }
         await (0, wallet_service_1.withDrawFunds)(tx, {
             userId: parsed.userId,
-            currency: 'USD',
             amount: parsed.marginUsd,
             source: 'RESERVED',
         });
@@ -140,21 +134,10 @@ const harvestOpenProfits = async (userId) => {
             for (const item of profitable) {
                 const { position: p, pnl, fee, feeCurrency } = item;
                 if (fee > 0) {
-                    if (feeCurrency === 'GOLD') {
-                        await (0, user_item_service_1.consumeUserItemByCode)(tx, userId, 'GOLD', fee);
-                    }
-                    else {
-                        await (0, wallet_service_1.withDrawFunds)(tx, {
-                            userId,
-                            currency: feeCurrency,
-                            amount: fee,
-                            source: 'BALANCE',
-                        });
-                    }
+                    await (0, user_item_service_1.consumeUserItemByCode)(tx, userId, feeCurrency, fee);
                 }
                 await (0, wallet_service_1.depositFunds)(tx, {
                     userId,
-                    currency: 'USD',
                     amount: pnl,
                     source: 'BALANCE',
                 });
@@ -195,7 +178,7 @@ const previewHarvestOpenProfits = async (userId) => {
             return {
                 harvested: 0,
                 totalProfitUsd: new library_1.Decimal(0),
-                fee: { GOLD: 0, PCS: 0 },
+                fee: { GOLD: 0 },
             };
         }
         const symbols = Array.from(new Set(candidates.map(p => p.symbol)));
@@ -210,7 +193,7 @@ const previewHarvestOpenProfits = async (userId) => {
             }
         }));
         let totalProfitUsd = new library_1.Decimal(0);
-        const fee = { GOLD: 0, PCS: 0 };
+        const fee = { GOLD: 0 };
         let count = 0;
         for (const p of candidates) {
             const price = priceMap.get(p.symbol);
@@ -221,8 +204,7 @@ const previewHarvestOpenProfits = async (userId) => {
                 continue;
             totalProfitUsd = totalProfitUsd.plus(pnl);
             const f = calculateFee(p.leverage);
-            const cur = feeCurrencyForMode(p.mode);
-            fee[cur] += f;
+            fee.GOLD += f;
             count += 1;
         }
         return {
@@ -264,7 +246,6 @@ const closePosition = async (data) => {
             if (refund.gt(0)) {
                 await (0, wallet_service_1.depositFunds)(tx, {
                     userId,
-                    currency: 'USD',
                     amount: refund,
                     source: 'BALANCE',
                 });
@@ -521,7 +502,6 @@ const processBulkClose = async (userId, positions, reasonCode) => {
         if (totalRefund.gt(0)) {
             await (0, wallet_service_1.depositFunds)(tx, {
                 userId,
-                currency: 'USD',
                 amount: totalRefund,
                 source: 'BALANCE',
             });

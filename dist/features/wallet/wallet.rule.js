@@ -3,15 +3,14 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.sufficientBalanceRule = void 0;
 const error_1 = require("../../core/types/error");
 const rules_service_1 = require("../../core/services/rules.service");
-const sufficientBalanceRule = async ({ amount, currentBalance, currency, }) => {
+const sufficientBalanceRule = async ({ amount, currentBalance, }) => {
     if (currentBalance === undefined) {
         return [true];
     }
     if (currentBalance.lt(amount)) {
-        const errorCode = currency === 'GOLD' ? 'INSUFFICIENT_GOLD' : 'INSUFFICIENT_USD';
         return [
             false,
-            new error_1.HttpError(409, `Insufficient ${currency} balance: have ${currentBalance.toString()}, need ${amount.toString()}`, undefined, errorCode),
+            new error_1.HttpError(409, `Insufficient USD balance: have ${currentBalance.toString()}, need ${amount.toString()}`, undefined, 'INSUFFICIENT_USD'),
         ];
     }
     return [true];

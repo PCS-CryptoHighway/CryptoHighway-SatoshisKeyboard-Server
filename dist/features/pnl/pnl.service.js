@@ -16,6 +16,7 @@ const calculateCurrentNetWorth = async (userId) => {
     // 1. Get Wallet Balance
     const wallet = await db_1.default.wallet.findUnique({
         where: { userId },
+        include: { poolBalances: true },
     });
     if (!wallet) {
         throw new Error('Wallet not found');
@@ -57,8 +58,8 @@ const calculateCurrentNetWorth = async (userId) => {
         const totalQuantity = userItem.quantity + reservedQty + marketReservedQty;
         inventoryValue += price * totalQuantity;
     }
-    const usdBalance = Number(wallet.usdBalance);
-    const usdReserved = Number(wallet.usdReserved);
+    const usdBalance = wallet.poolBalances.reduce((sum, pb) => sum + Number(pb.usdBalance), 0);
+    const usdReserved = wallet.poolBalances.reduce((sum, pb) => sum + Number(pb.usdReserved), 0);
     // const pcsBalance = Number(wallet.pcsBalance); // Not directly used in Net Worth calculation for now
     // const goldBalance = 0; // Wallet model does not have goldBalance, assuming it's an Item or not tracked here.
     // Total Net Worth logic:
@@ -186,17 +187,30 @@ exports.getPnlStats = getPnlStats;
 const getUnifiedPnlStats = async (userId, period = '7d') => {
     const current = await (0, exports.calculateCurrentNetWorth)(userId);
     const now = new Date();
-    // Balance and Gold Calculation
+    // Balance and Gold Equivalent Calculation
     let balanceValue = 0;
     let goldValue = 0;
     try {
         const walletData = await (0, wallet_service_1.getWalletByUserId)(userId);
         balanceValue = Number(walletData.usdBalance || 0);
-        // getWalletByUserId returns formatted goldBalance string or object, we parse it to number
-        goldValue = Number(walletData.goldBalance || 0);
+        // Fetch GOLD/USD trade pair to calculate equivalent gold value of the USD balance
+        const goldTradePair = await db_1.default.tradePair.findFirst({
+            where: {
+                baseItem: {
+                    itemCode: 'GOLD',
+                },
+                quoteAsset: 'USD',
+                status: 'ACTIVE',
+            },
+            select: { lastPrice: true },
+        });
+        const goldPrice = goldTradePair?.lastPrice ? Number(goldTradePair.lastPrice) : 0;
+        if (goldPrice > 0) {
+            goldValue = balanceValue / goldPrice;
+        }
     }
     catch (error) {
-        console.error('getUnifiedPnlStats: Error fetching wallet balance', error);
+        console.error('getUnifiedPnlStats: Error fetching wallet balance or gold price', error);
     }
     // Determine lookback date based on period
     let lookbackMs = 7 * 24 * 60 * 60 * 1000;

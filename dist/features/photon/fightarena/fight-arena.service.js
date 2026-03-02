@@ -247,7 +247,6 @@ const completeFightArena = async (cmd) => {
             });
             await (0, wallet_service_1.depositFunds)(tx, {
                 userId: winnerId,
-                currency: client_1.GameCurrency.USD,
                 amount: fight_arena_config_1.FIGHT_ARENA_USD_REWARD,
             });
             const participants = await tx.fightArenaParticipant.findMany({

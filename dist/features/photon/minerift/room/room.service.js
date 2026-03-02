@@ -19,7 +19,6 @@ const room_config_1 = require("./room.config");
 const user_item_service_1 = require("../../../user/item/user.item.service");
 const library_1 = require("@prisma/client/runtime/library");
 const wallet_service_1 = require("../../../wallet/wallet.service");
-const game_service_1 = require("../../../game/game.service");
 const leaderboard_queue_1 = require("../../../leaderboard/leaderboard.queue");
 const getRoomSelect = {
     id: true,
@@ -41,7 +40,13 @@ const createRoom = async (cmd) => {
             if (existingRoom) {
                 throw new error_1.HttpError(409, 'Host already has an active room.');
             }
-            const game = await (0, game_service_1.getGameBySlug)('minerift');
+            const game = await tx.game.findUnique({
+                where: { slug: 'minerift' },
+                select: { id: true },
+            });
+            if (!game) {
+                throw new error_1.HttpError(404, 'Game with slug: minerift is not found');
+            }
             const room = await tx.room.create({
                 data: {
                     hostId: data.hostId,
@@ -608,7 +613,6 @@ const mine = async (cmd) => {
                 .mul(dimensionMultiplier);
             await Promise.all(room.players.map(player => (0, wallet_service_1.depositFunds)(tx, {
                 userId: player.userId,
-                currency: client_1.GameCurrency.USD,
                 amount: rewardPerPlayer,
             })));
         });

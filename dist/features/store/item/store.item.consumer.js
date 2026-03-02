@@ -81,7 +81,6 @@ async function cancelAllOpenBidsForItem(storeItemId) {
         for (const g of grouped.values()) {
             await (0, wallet_service_1.releaseFunds)(tx, {
                 userId: g.userId,
-                currency: g.currency,
                 amount: g.amount,
             });
         }

@@ -54,9 +54,12 @@ export async function selectGoalForBot(bot: TradingBot): Promise<{
 
     const wallet = await prisma.wallet.findUnique({
       where: { userId: bot.userId },
+      include: { poolBalances: true },
     });
 
-    const usdBalance = wallet ? Number(wallet.usdBalance) : 0;
+    const usdBalance = wallet
+      ? wallet.poolBalances.reduce((sum, pb) => sum + Number(pb.usdBalance), 0)
+      : 0;
 
     // Get tradeable items
     const tradePairs = await prisma.tradePair.findMany({
@@ -171,8 +174,13 @@ export async function generatePlan(
     }
 
     // Get bot resources
-    const wallet = await prisma.wallet.findUnique({ where: { userId: bot.userId } });
-    const usdBalance = wallet ? Number(wallet.usdBalance) : 0;
+    const wallet = await prisma.wallet.findUnique({
+      where: { userId: bot.userId },
+      include: { poolBalances: true },
+    });
+    const usdBalance = wallet
+      ? wallet.poolBalances.reduce((sum, pb) => sum + Number(pb.usdBalance), 0)
+      : 0;
 
     const goldItem = await prisma.item.findFirst({
       where: { name: { contains: 'Gold', mode: 'insensitive' } },

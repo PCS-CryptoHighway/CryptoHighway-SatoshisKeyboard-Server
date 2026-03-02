@@ -369,7 +369,10 @@ export class PositionWorker {
     }
 
     // fetch wallet
-    const wallet = await this.prisma.wallet.findUnique({ where: { userId } });
+    const wallet = await this.prisma.wallet.findUnique({
+      where: { userId },
+      include: { poolBalances: true },
+    });
     if (!wallet) return;
 
     let unrealized = new Decimal(0);
@@ -382,8 +385,14 @@ export class PositionWorker {
       totalMargin = totalMargin.plus(new Decimal(pos.marginUsd));
     }
 
-    const balanceUsd = new Decimal(wallet.usdBalance);
-    const reservedUsd = new Decimal(wallet.usdReserved);
+    const balanceUsd = wallet.poolBalances.reduce(
+      (sum: Decimal, pb: { usdBalance: Decimal }) => sum.plus(pb.usdBalance),
+      new Decimal(0),
+    );
+    const reservedUsd = wallet.poolBalances.reduce(
+      (sum: Decimal, pb: { usdReserved: Decimal }) => sum.plus(pb.usdReserved),
+      new Decimal(0),
+    );
     const projected = balanceUsd.plus(totalMargin).plus(unrealized);
 
     const next = projected.toFixed(2);

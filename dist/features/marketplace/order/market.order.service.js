@@ -25,6 +25,7 @@ const cursor_helper_1 = require("../../../utils/cursor-helper");
 const market_order_config_1 = require("./market.order.config");
 const market_order_queue_1 = require("./market.order.queue");
 const notification_queue_1 = require("../../notification/notification.queue");
+const validate_1 = require("../../../utils/validate");
 const buildUnexpiredOpenOrderWhere = (now) => ({
     status: { in: [client_1.MarketOrderStatus.OPEN, client_1.MarketOrderStatus.PARTIAL] },
     remainingQty: { gt: 0 },
@@ -35,7 +36,7 @@ const buildUnexpiredOpenOrderWhere = (now) => ({
  */
 async function createMarketOrder(cmd) {
     try {
-        const data = market_order_schema_1.createMarketOrderCommandSchema.parse(cmd);
+        const data = (0, validate_1.validate)(market_order_schema_1.createMarketOrderCommandSchema, cmd);
         logger_1.default.debug('marketOrder.create.start', data);
         const result = await db_1.default.$transaction(async (tx) => {
             // 1) TradePair kontrolü
@@ -54,7 +55,7 @@ async function createMarketOrder(cmd) {
             if (data.quantity < tradePair.minQuantity) {
                 throw new error_1.HttpError(400, `Minimum quantity is ${tradePair.minQuantity}`);
             }
-            const orderExpiresAt = data.type === 'LIMIT' ? data.expiresAt ?? null : null;
+            const orderExpiresAt = data.type === 'LIMIT' ? (data.expiresAt ?? null) : null;
             if (data.type === 'LIMIT' && orderExpiresAt && orderExpiresAt.getTime() <= Date.now()) {
                 throw new error_1.HttpError(400, 'expiresAt must be in the future');
             }
@@ -99,7 +100,6 @@ async function createMarketOrder(cmd) {
                         const totalAmount = data.price.mul(data.quantity);
                         await (0, wallet_service_1.reserveFunds)(tx, {
                             userId: data.userId,
-                            currency: 'USD',
                             amount: totalAmount,
                         }, {
                             type: client_1.WalletTransactionType.RESERVE,
@@ -114,7 +114,6 @@ async function createMarketOrder(cmd) {
                         // Market buy için tahmini tutar rezerve edilir
                         await (0, wallet_service_1.reserveFunds)(tx, {
                             userId: data.userId,
-                            currency: 'USD',
                             amount: quote.estimatedTotal,
                         }, {
                             type: client_1.WalletTransactionType.RESERVE,
@@ -268,7 +267,7 @@ async function createMarketOrder(cmd) {
  */
 async function cancelMarketOrder(cmd) {
     try {
-        const data = market_order_schema_1.cancelMarketOrderCommandSchema.parse(cmd);
+        const data = (0, validate_1.validate)(market_order_schema_1.cancelMarketOrderCommandSchema, cmd);
         logger_1.default.debug('marketOrder.cancel.start', data);
         const order = await db_1.default.marketOrder.findUnique({
             where: { id: data.orderId },
@@ -352,15 +351,12 @@ async function cancelMarketOrderTx(tx, order, cancelledAt) {
     // BUY side reservation cleanup
     if (order.side === 'BUY' && order.reservedAmount) {
         if (order.tradePair.quoteAsset === 'USD') {
-            const usedAmount = order.tradePair.lastPrice
-                ? order.tradePair.lastPrice.mul(order.filledQuantity)
-                : new client_1.Prisma.Decimal(0);
-            const remainingReserved = order.reservedAmount.minus(usedAmount);
-            if (remainingReserved.gt(0)) {
+            // reservedAmount field already represents currently locked (remaining) amount.
+            // On cancel, release all remaining reservation back to available balance.
+            if (order.reservedAmount.gt(0)) {
                 await (0, wallet_service_1.releaseFunds)(tx, {
                     userId: order.userId,
-                    currency: 'USD',
-                    amount: remainingReserved,
+                    amount: order.reservedAmount,
                 });
             }
         }
@@ -394,7 +390,7 @@ async function cancelMarketOrderTx(tx, order, cancelledAt) {
  * Market Buy - En ucuzdan anında al
  */
 async function marketBuy(cmd) {
-    const data = market_order_schema_1.marketBuyCommandSchema.parse(cmd);
+    const data = (0, validate_1.validate)(market_order_schema_1.marketBuyCommandSchema, cmd);
     return createMarketOrder({
         ...data,
         side: 'BUY',
@@ -405,7 +401,7 @@ async function marketBuy(cmd) {
  * Market Sell - En pahalıdan anında sat
  */
 async function marketSell(cmd) {
-    const data = market_order_schema_1.marketSellCommandSchema.parse(cmd);
+    const data = (0, validate_1.validate)(market_order_schema_1.marketSellCommandSchema, cmd);
     return createMarketOrder({
         ...data,
         side: 'SELL',

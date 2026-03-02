@@ -42,8 +42,13 @@ export async function executeArbitrage(bot: TradingBotWithConfig): Promise<Arbit
     const opp = opportunities[0];
 
     // Check if bot has resources for this trade
-    const wallet = await prisma.wallet.findUnique({ where: { userId: bot.userId } });
-    const usdBalance = wallet ? Number(wallet.usdBalance) : 0;
+    const wallet = await prisma.wallet.findUnique({
+      where: { userId: bot.userId },
+      include: { poolBalances: true },
+    });
+    const usdBalance = wallet
+      ? wallet.poolBalances.reduce((sum, pb) => sum + Number(pb.usdBalance), 0)
+      : 0;
 
     // Get the buy pair details
     const buyPair = await prisma.tradePair.findUnique({

@@ -9,10 +9,10 @@ const logger_1 = __importDefault(require("../../core/config/logger"));
 const problems_1 = require("../../utils/problems");
 const error_1 = require("../../core/types/error");
 const library_1 = require("@prisma/client/runtime/library");
-const wallet_service_1 = require("../wallet/wallet.service");
 const pre_registration_service_1 = require("../pre-registration/pre-registration.service");
 const notification_queue_1 = require("../notification/notification.queue");
 const client_1 = require("@prisma/client");
+const user_item_service_1 = require("../user/item/user.item.service");
 const EARLY_USER_TOTAL_SLOTS = 10_000;
 const EARLY_USER_REWARD_GOLD = new library_1.Decimal('1000000');
 const tryGrantEarlyUserReward = async (userId) => {
@@ -84,11 +84,7 @@ const tryGrantEarlyUserReward = async (userId) => {
                 });
                 return;
             }
-            await (0, wallet_service_1.depositFunds)(tx, {
-                userId: user.id,
-                currency: 'GOLD',
-                amount: EARLY_USER_REWARD_GOLD,
-            });
+            await (0, user_item_service_1.addUserItemByCode)(tx, user.id, 'GOLD', EARLY_USER_REWARD_GOLD.toNumber());
             await tx.earlyUserReward.create({
                 data: {
                     userId: user.id,

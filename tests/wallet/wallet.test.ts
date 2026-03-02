@@ -102,14 +102,20 @@ describe('PATCH /wallets/mode', () => {
     expect(response.status).toBe(200);
     expect(response.body.data.mode).toBe('CROSS');
 
-    const { wallet, pools } = await getWalletAndPoolsByUserId(USER_1_ID);
-    expect(Number(wallet.usdBalance)).toBe(1000);
-    expect(Number(wallet.usdReserved)).toBe(0);
+    const { pools } = await getWalletAndPoolsByUserId(USER_1_ID);
+    const main = pools.find(p => p.pool === 'MAIN');
+    const activity = pools.find(p => p.pool === 'ACTIVITY');
+    const terminal = pools.find(p => p.pool === 'TERMINAL');
+    const market = pools.find(p => p.pool === 'MARKET');
 
-    for (const pool of pools) {
-      expect(Number(pool.usdBalance)).toBe(0);
-      expect(Number(pool.usdReserved)).toBe(0);
-    }
+    expect(Number(main?.usdBalance)).toBe(1000);
+    expect(Number(main?.usdReserved)).toBe(0);
+    expect(Number(activity?.usdBalance)).toBe(0);
+    expect(Number(activity?.usdReserved)).toBe(0);
+    expect(Number(terminal?.usdBalance)).toBe(0);
+    expect(Number(terminal?.usdReserved)).toBe(0);
+    expect(Number(market?.usdBalance)).toBe(0);
+    expect(Number(market?.usdReserved)).toBe(0);
   });
 
   it('should return 400 for invalid mode body', async () => {

@@ -13,6 +13,7 @@ const error_1 = require("../../core/types/error");
 const problems_1 = require("../../utils/problems");
 const logger_1 = __importDefault(require("../../core/config/logger"));
 const role_schema_2 = require("./role.schema");
+const filter_parser_1 = require("../../utils/filter-parser");
 /** Rol oluşturma use-case'i. */
 const createRole = async (data) => {
     try {
@@ -90,12 +91,29 @@ const listRole = async (req) => {
     const { search, query, page, size, sort } = req.query;
     try {
         logger_1.default.debug('role.list.start', { search, query, page, size, sort });
+        const where = (0, filter_parser_1.buildWhere)({
+            search,
+            query,
+            searchFields: ['name'],
+        });
+        const orderBy = typeof sort === 'string' && sort.length > 0
+            ? sort
+                .split(',')
+                .map(part => part.trim())
+                .filter(Boolean)
+                .map(part => {
+                const [key, dir] = part.split(':');
+                return { [key]: (dir?.toLowerCase() === 'asc' ? 'asc' : 'desc') };
+            })
+            : undefined;
         const isPaged = page !== undefined && size !== undefined;
         const [items, totalItems] = await Promise.all([
             db_1.default.role.findMany({
+                where,
+                ...(orderBy ? { orderBy } : {}),
                 ...(isPaged ? { skip: (page - 1) * size, take: size } : {}),
             }),
-            db_1.default.role.count(),
+            db_1.default.role.count({ where }),
         ]);
         if (isPaged) {
             const safeSize = Math.max(size, 1);

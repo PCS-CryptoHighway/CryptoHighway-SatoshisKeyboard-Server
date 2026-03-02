@@ -24,16 +24,16 @@ const grantReward = async (tx, userId, rewards) => {
         return;
     const rewardList = Array.isArray(rewards) ? rewards : [rewards];
     for (const reward of rewardList) {
-        if (reward.type === 'USD' || reward.type === 'PCS' || reward.type === 'GOLD') {
+        if (reward.type === 'USD') {
             await (0, wallet_service_1.depositFunds)(tx, {
                 userId,
-                currency: reward.type,
                 amount: new client_1.Prisma.Decimal(reward.amount),
-                source: 'BALANCE', // Explicitly set source
+                source: 'BALANCE',
             });
         }
-        else if (reward.type === 'ITEM') {
-            await (0, user_item_service_1.addUserItemByCode)(tx, userId, reward.itemCode, reward.quantity);
+        else if (reward.type === 'GOLD' || reward.type === 'PCS' || reward.type === 'ITEM') {
+            const code = reward.type === 'ITEM' ? reward.itemCode : reward.type;
+            await (0, user_item_service_1.addUserItemByCode)(tx, userId, code, reward.quantity ?? reward.amount ?? 1);
         }
     }
 };
@@ -329,7 +329,6 @@ const processRewardTask = async (userId, requiredTaskType, payload) => {
         });
         await (0, wallet_service_1.depositFunds)(tx, {
             userId,
-            currency: 'USD',
             amount: rewardAmount,
         });
     });

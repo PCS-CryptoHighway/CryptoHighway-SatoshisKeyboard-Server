@@ -362,7 +362,6 @@ const acceptStoreItemBid = async (storeItemBidId) => {
             await (0, wallet_service_1.transferOneToOneFunds)(tx, {
                 fromUserId: updatedBid.bidderId,
                 toUserId: updatedStoreItem.sellerId,
-                currency: updatedBid.currency,
                 amount: updatedBid.bid,
                 source: 'RESERVED',
             });
@@ -432,7 +431,6 @@ const rejectStoreItemBid = async (storeItemBidId) => {
             });
             await (0, wallet_service_1.releaseFunds)(tx, {
                 userId: updatedBid.bidderId,
-                currency: updatedBid.currency,
                 amount: updatedBid.bid,
             });
             return {
@@ -535,7 +533,6 @@ const cancelStoreItemBid = async (storeItemBidId) => {
             });
             await (0, wallet_service_1.releaseFunds)(tx, {
                 userId: updatedBid.bidderId,
-                currency: updatedBid.currency,
                 amount: updatedBid.bid,
             });
             return {

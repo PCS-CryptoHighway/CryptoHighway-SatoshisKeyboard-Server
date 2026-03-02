@@ -18,6 +18,7 @@ import { BotEngine } from './bot.engine';
 import { listTradePairs } from '../marketplace/pair/trade.pair.service';
 import { runWithBotContext } from './bot.context';
 import { executeArbitrage } from './bot.arbitrage-executor';
+import { createWallet, depositFunds, withDrawFunds } from '../wallet/wallet.service';
 
 /**
  * Random integer between min and max (inclusive)
@@ -77,13 +78,34 @@ async function createBotUser(index: number, usdBalance: number): Promise<string>
       },
     });
 
-    // Create wallet with balance
-    await tx.wallet.create({
-      data: {
-        userId: user.id,
-        usdBalance: new Prisma.Decimal(usdBalance),
-      },
+    await createWallet(user.id, tx);
+    const wallet = await tx.wallet.findUnique({
+      where: { userId: user.id },
+      include: { poolBalances: true },
     });
+    if (!wallet) throw new HttpError(404, 'Wallet not found after create');
+
+    const currentBalance = wallet.poolBalances.reduce(
+      (sum, pb) => sum.plus(pb.usdBalance),
+      new Prisma.Decimal(0),
+    );
+    const targetBalance = new Prisma.Decimal(usdBalance);
+
+    if (targetBalance.gt(currentBalance)) {
+      await depositFunds(tx, {
+        userId: user.id,
+        amount: targetBalance.minus(currentBalance),
+        source: 'BALANCE',
+        pool: 'MAIN',
+      });
+    } else if (targetBalance.lt(currentBalance)) {
+      await withDrawFunds(tx, {
+        userId: user.id,
+        amount: currentBalance.minus(targetBalance),
+        source: 'BALANCE',
+        pool: 'MAIN',
+      });
+    }
 
     // Assign USER role
     const userRole = await tx.role.findUnique({ where: { name: 'USER' } });

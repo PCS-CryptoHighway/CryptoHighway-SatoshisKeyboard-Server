@@ -97,14 +97,19 @@ export abstract class AbstractStrategy {
    */
   async getPortfolioStatus(pair: TradePairView) {
     const [wallet, userItem] = await Promise.all([
-      prisma.wallet.findUnique({ where: { userId: this.bot.userId } }),
+      prisma.wallet.findUnique({
+        where: { userId: this.bot.userId },
+        include: { poolBalances: true },
+      }),
       prisma.userItem.findFirst({
         where: { userId: this.bot.userId, itemId: pair.baseItemId },
       }),
     ]);
 
     return {
-      usd: wallet?.usdBalance ? parseFloat(wallet.usdBalance.toString()) : 0,
+      usd: wallet
+        ? wallet.poolBalances.reduce((sum, pb) => sum + Number(pb.usdBalance), 0)
+        : 0,
       itemQty: userItem?.quantity ?? 0,
     };
   }

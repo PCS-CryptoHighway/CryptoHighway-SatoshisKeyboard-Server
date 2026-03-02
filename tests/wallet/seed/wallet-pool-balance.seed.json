@@ -2,7 +2,7 @@
   {
     "walletId": "wallet-user1",
     "pool": "MAIN",
-    "usdBalance": 0,
+    "usdBalance": 1000,
     "usdReserved": 0
   },
   {

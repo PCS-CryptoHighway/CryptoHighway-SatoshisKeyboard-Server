@@ -24,7 +24,7 @@ const user_item_service_1 = require("../../user/item/user.item.service");
 //   return Math.floor(leverage / 100);
 // };
 const calculateFee = (leverage) => Math.floor(leverage / 100);
-const feeCurrencyForMode = (mode) => mode === client_1.PositionMode.CRYPTO_MARKET ? 'PCS' : 'GOLD';
+const feeCurrencyForMode = (_mode) => 'GOLD';
 const createOrder = async (data) => {
     try {
         const cmd = (0, validate_1.validate)(order_schema_1.createOrderCommandSchema, data);
@@ -34,20 +34,10 @@ const createOrder = async (data) => {
             const feeCurrency = feeCurrencyForMode(cmd.mode);
             await (0, wallet_service_1.reserveFunds)(tx, {
                 userId: cmd.userId,
-                currency: 'USD',
                 amount: cmd.marginUsd,
             });
             if (fee > 0) {
-                if (feeCurrency === 'GOLD') {
-                    await (0, user_item_service_1.consumeUserItemByCode)(tx, cmd.userId, 'GOLD', fee);
-                }
-                else {
-                    await (0, wallet_service_1.reserveFunds)(tx, {
-                        userId: cmd.userId,
-                        currency: feeCurrency,
-                        amount: fee,
-                    });
-                }
+                await (0, user_item_service_1.consumeUserItemByCode)(tx, cmd.userId, feeCurrency, fee);
             }
             const filledPrice = cmd.type === 'MARKET' ? await (0, binance_service_1.getCurrentPrice)(cmd.symbol) : null;
             const order = await tx.order.create({
@@ -168,20 +158,10 @@ const closeOrder = async (orderId, userId) => {
             const order = updatedOrder[0];
             if (order.fee > 0) {
                 const feeCurrency = feeCurrencyForMode(order.mode);
-                if (feeCurrency === 'GOLD') {
-                    await (0, user_item_service_1.addUserItemByCode)(tx, userId, 'GOLD', order.fee);
-                }
-                else {
-                    await (0, wallet_service_1.releaseFunds)(tx, {
-                        userId,
-                        currency: feeCurrency,
-                        amount: order.fee,
-                    });
-                }
+                await (0, user_item_service_1.addUserItemByCode)(tx, userId, feeCurrency, order.fee);
             }
             await (0, wallet_service_1.releaseFunds)(tx, {
                 userId,
-                currency: 'USD',
                 amount: order.marginUsd,
             });
             return order;

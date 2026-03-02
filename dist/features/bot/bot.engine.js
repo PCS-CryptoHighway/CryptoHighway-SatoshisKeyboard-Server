@@ -80,13 +80,18 @@ class AbstractStrategy {
      */
     async getPortfolioStatus(pair) {
         const [wallet, userItem] = await Promise.all([
-            db_1.default.wallet.findUnique({ where: { userId: this.bot.userId } }),
+            db_1.default.wallet.findUnique({
+                where: { userId: this.bot.userId },
+                include: { poolBalances: true },
+            }),
             db_1.default.userItem.findFirst({
                 where: { userId: this.bot.userId, itemId: pair.baseItemId },
             }),
         ]);
         return {
-            usd: wallet?.usdBalance ? parseFloat(wallet.usdBalance.toString()) : 0,
+            usd: wallet
+                ? wallet.poolBalances.reduce((sum, pb) => sum + Number(pb.usdBalance), 0)
+                : 0,
             itemQty: userItem?.quantity ?? 0,
         };
     }

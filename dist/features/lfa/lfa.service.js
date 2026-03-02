@@ -21,7 +21,6 @@ const claimLfa = async (cmd) => {
             await (0, wallet_service_1.depositFunds)(tx, {
                 userId: userId,
                 amount: combo,
-                currency: 'USD',
             });
         });
     }
