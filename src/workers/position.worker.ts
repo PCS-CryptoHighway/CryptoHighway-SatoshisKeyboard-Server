@@ -176,12 +176,13 @@ export class PositionWorker {
   }
 
   private scheduleReconnect() {
-    setTimeout(async () => {
+    const timer = setTimeout(async () => {
       if (!this.started) return;
       this.closeAllStreams();
       const symbols = await this.loadOpenPositions();
       await this.connectSpotAndSubscribe(symbols);
     }, 5000);
+    timer.unref?.();
   }
 
   // --- Cache ops ---
@@ -331,7 +332,8 @@ export class PositionWorker {
     } catch (e) {
       this.logger.error(`[PositionWorker] closePosition failed ${pos.id}`, e);
     } finally {
-      setTimeout(() => this.closingSet.delete(pos.id), 5000);
+      const timer = setTimeout(() => this.closingSet.delete(pos.id), 5000);
+      timer.unref?.();
     }
   }
 

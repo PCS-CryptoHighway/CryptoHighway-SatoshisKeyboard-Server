@@ -53,10 +53,6 @@ export const createPosition = async (data: unknown, tx: TxOnly) => {
   try {
     const parsed = validate(createPositionCommandSchema, data);
     logger.debug('createPosition.start', { data });
-    const feeCurrency = feeCurrencyForMode(parsed.mode);
-    if (parsed.fee > 0) {
-      await consumeUserItemByCode(tx, parsed.userId, feeCurrency, parsed.fee);
-    }
     await withDrawFunds(tx, {
       userId: parsed.userId,
       amount: parsed.marginUsd,
