@@ -29,12 +29,7 @@ import crypto from 'crypto';
 import { nowPlusMinutes } from '../../utils/time';
 import bs58 from 'bs58';
 import nacl from 'tweetnacl';
-import { listWithCursorKeyset } from '../../utils/cursor-helper';
 import { LeaderboardListView } from '../leaderboard/leaderboard.types';
-import {
-  WALLET_USD_LEADERBOARD_SORT_CFG,
-  WALLET_USD_LEADERBOARD_CURSOR_DEFAULTS,
-} from './wallet.config';
 import { Decimal } from '@prisma/client/runtime/library';
 import {
   MoneyCommand,
@@ -42,6 +37,7 @@ import {
   FundsReservationCommand,
   PoolTransferCommand,
 } from './wallet.types';
+import { decodeCursor, encodeCursor } from '../../utils/keyset-helpers';
 
 const BASE_BALANCE = '3000';
 
@@ -929,35 +925,79 @@ export const getUsdWalletLeaderboard = async (opts: { cursor?: string; limit?: n
 
     const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
 
-    const orderByRaw: Array<{ [key: string]: 'asc' | 'desc' }> = [
-      { usdBalance: 'desc' },
-      { createdAt: 'desc' },
-    ];
+    const decoded = decodeCursor<{ score: string; createdAt: string; id: string }>(cursor);
+    let cursorWhere = Prisma.empty;
 
-    const result = await listWithCursorKeyset<
-      Prisma.WalletWhereInput,
-      Prisma.WalletGetPayload<{ include: { user: true } }>,
-      LeaderboardListView
-    >({
-      prismaFindMany: args =>
-        prisma.wallet.findMany({
-          ...(args as Prisma.WalletFindManyArgs),
-          include: { user: true },
-        }),
-      where: {},
-      orderByRaw,
-      cursor,
-      limit: take,
-      sortCfg: WALLET_USD_LEADERBOARD_SORT_CFG,
-      cursorDefaults: WALLET_USD_LEADERBOARD_CURSOR_DEFAULTS,
-      mapRow: row => ({
-        id: row.id,
-        name: row.user.name ?? null,
-        username: row.user.username,
-        avatarUrl: row.user.avatarUrl ?? '',
-        score: row.usdBalance.toString(),
-      }),
-    });
+    if (decoded?.score && decoded?.createdAt && decoded?.id) {
+      const score = new Decimal(decoded.score);
+      const createdAt = new Date(decoded.createdAt);
+      if (!Number.isNaN(createdAt.getTime())) {
+        cursorWhere = Prisma.sql`
+          AND (
+            pb.total_usd_balance < ${score}
+            OR (
+              pb.total_usd_balance = ${score}
+              AND (
+                w."createdAt" < ${createdAt}
+                OR (w."createdAt" = ${createdAt} AND w.id < ${decoded.id})
+              )
+            )
+          )
+        `;
+      }
+    }
+
+    const rows = await prisma.$queryRaw<
+      Array<{
+        id: string;
+        createdAt: Date;
+        username: string;
+        name: string | null;
+        avatarUrl: string | null;
+        score: Decimal;
+      }>
+    >(Prisma.sql`
+      WITH pb AS (
+        SELECT
+          "walletId",
+          COALESCE(SUM("usdBalance"), 0)::numeric AS total_usd_balance
+        FROM "WalletPoolBalance"
+        GROUP BY "walletId"
+      )
+      SELECT
+        w.id,
+        w."createdAt",
+        u.username,
+        u.name,
+        u."avatarUrl" AS "avatarUrl",
+        COALESCE(pb.total_usd_balance, 0)::numeric AS score
+      FROM "Wallet" w
+      JOIN "User" u ON u.id = w."userId"
+      LEFT JOIN pb ON pb."walletId" = w.id
+      WHERE 1 = 1
+      ${cursorWhere}
+      ORDER BY score DESC, w."createdAt" DESC, w.id DESC
+      LIMIT ${take}
+    `);
+
+    const data: LeaderboardListView[] = rows.map(row => ({
+      id: row.id,
+      name: row.name ?? null,
+      username: row.username,
+      avatarUrl: row.avatarUrl ?? '',
+      score: row.score.toString(),
+    }));
+
+    const last = rows[rows.length - 1];
+    const nextCursor = last
+      ? encodeCursor({
+          score: last.score.toString(),
+          createdAt: last.createdAt.toISOString(),
+          id: last.id,
+        })
+      : undefined;
+
+    const result = { data, cursor: nextCursor, limit: take };
 
     logger.info('wallet.usdLeaderboard.get.success', { count: result.data.length });
     return result;

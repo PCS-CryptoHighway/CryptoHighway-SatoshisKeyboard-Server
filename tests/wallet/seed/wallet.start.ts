@@ -17,7 +17,12 @@ export async function walletSeed() {
     await prisma.wallet.upsert({
       where: { id: wallet.id },
       update: {},
-      create: { ...wallet },
+      create: {
+        id: wallet.id,
+        userId: wallet.userId,
+        mode: wallet.mode ?? 'CROSS',
+        distributionType: wallet.distributionType ?? 'MANUAL',
+      },
     });
   }
 

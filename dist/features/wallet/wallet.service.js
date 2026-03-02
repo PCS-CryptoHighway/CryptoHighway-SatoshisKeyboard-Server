@@ -23,9 +23,8 @@ const crypto_1 = __importDefault(require("crypto"));
 const time_1 = require("../../utils/time");
 const bs58_1 = __importDefault(require("bs58"));
 const tweetnacl_1 = __importDefault(require("tweetnacl"));
-const cursor_helper_1 = require("../../utils/cursor-helper");
-const wallet_config_1 = require("./wallet.config");
 const library_1 = require("@prisma/client/runtime/library");
+const keyset_helpers_1 = require("../../utils/keyset-helpers");
 const BASE_BALANCE = '3000';
 // ────────────────────────────────────────────────────────────────
 // Ortak Yardımcılar
@@ -748,29 +747,65 @@ const getUsdWalletLeaderboard = async (opts) => {
     try {
         logger_1.default.debug('wallet.usdLeaderboard.get.start', { cursor, limit });
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
-        const orderByRaw = [
-            { usdBalance: 'desc' },
-            { createdAt: 'desc' },
-        ];
-        const result = await (0, cursor_helper_1.listWithCursorKeyset)({
-            prismaFindMany: args => db_1.default.wallet.findMany({
-                ...args,
-                include: { user: true },
-            }),
-            where: {},
-            orderByRaw,
-            cursor,
-            limit: take,
-            sortCfg: wallet_config_1.WALLET_USD_LEADERBOARD_SORT_CFG,
-            cursorDefaults: wallet_config_1.WALLET_USD_LEADERBOARD_CURSOR_DEFAULTS,
-            mapRow: row => ({
-                id: row.id,
-                name: row.user.name ?? null,
-                username: row.user.username,
-                avatarUrl: row.user.avatarUrl ?? '',
-                score: row.usdBalance.toString(),
-            }),
-        });
+        const decoded = (0, keyset_helpers_1.decodeCursor)(cursor);
+        let cursorWhere = client_1.Prisma.empty;
+        if (decoded?.score && decoded?.createdAt && decoded?.id) {
+            const score = new library_1.Decimal(decoded.score);
+            const createdAt = new Date(decoded.createdAt);
+            if (!Number.isNaN(createdAt.getTime())) {
+                cursorWhere = client_1.Prisma.sql `
+          AND (
+            pb.total_usd_balance < ${score}
+            OR (
+              pb.total_usd_balance = ${score}
+              AND (
+                w."createdAt" < ${createdAt}
+                OR (w."createdAt" = ${createdAt} AND w.id < ${decoded.id})
+              )
+            )
+          )
+        `;
+            }
+        }
+        const rows = await db_1.default.$queryRaw(client_1.Prisma.sql `
+      WITH pb AS (
+        SELECT
+          "walletId",
+          COALESCE(SUM("usdBalance"), 0)::numeric AS total_usd_balance
+        FROM "WalletPoolBalance"
+        GROUP BY "walletId"
+      )
+      SELECT
+        w.id,
+        w."createdAt",
+        u.username,
+        u.name,
+        u."avatarUrl" AS "avatarUrl",
+        COALESCE(pb.total_usd_balance, 0)::numeric AS score
+      FROM "Wallet" w
+      JOIN "User" u ON u.id = w."userId"
+      LEFT JOIN pb ON pb."walletId" = w.id
+      WHERE 1 = 1
+      ${cursorWhere}
+      ORDER BY score DESC, w."createdAt" DESC, w.id DESC
+      LIMIT ${take}
+    `);
+        const data = rows.map(row => ({
+            id: row.id,
+            name: row.name ?? null,
+            username: row.username,
+            avatarUrl: row.avatarUrl ?? '',
+            score: row.score.toString(),
+        }));
+        const last = rows[rows.length - 1];
+        const nextCursor = last
+            ? (0, keyset_helpers_1.encodeCursor)({
+                score: last.score.toString(),
+                createdAt: last.createdAt.toISOString(),
+                id: last.id,
+            })
+            : undefined;
+        const result = { data, cursor: nextCursor, limit: take };
         logger_1.default.info('wallet.usdLeaderboard.get.success', { count: result.data.length });
         return result;
     }

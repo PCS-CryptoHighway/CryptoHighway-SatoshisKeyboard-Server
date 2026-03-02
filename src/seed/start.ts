@@ -1112,8 +1112,6 @@ async function seedWallets() {
       data: {
         id: wallet.id,
         userId,
-        usdBalance: wallet.usdBalance ?? 0,
-        usdReserved: wallet.usdReserved ?? 0,
         mode: wallet.mode ?? 'CROSS',
         distributionType: wallet.distributionType ?? 'MANUAL',
       },

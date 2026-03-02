@@ -88,8 +88,6 @@ model Wallet {
   id          String  @id @default(uuid())
   userId      String  @unique
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  usdBalance  Decimal @default(0) @db.Decimal(36, 0)
-  usdReserved Decimal @default(0) @db.Decimal(36, 0)
 
   // Pool System
   mode             WalletMode             @default(CROSS)

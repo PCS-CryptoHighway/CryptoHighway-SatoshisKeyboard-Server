@@ -157,7 +157,10 @@ export async function photonSeed() {
       where: { id: wallet.id },
       update: {},
       create: {
-        ...wallet,
+        id: wallet.id,
+        userId: wallet.userId,
+        mode: wallet.mode ?? 'CROSS',
+        distributionType: wallet.distributionType ?? 'MANUAL',
       },
     });
     await ensureWalletPoolState(wallet);
