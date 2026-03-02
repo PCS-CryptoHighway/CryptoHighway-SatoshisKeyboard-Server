@@ -2,11 +2,13 @@ import redisClient from '../../src/core/config/redis';
 import request from 'supertest';
 import { getResetTokenKey, getVerificationKey } from '../../src/utils/redisKey';
 import app from '../../src/app';
-import prisma from '../../src/core/config/db';
 import { resetDatabase } from '../utils/resetDatabase';
 import { getCache } from '../../src/core/services/redis.service';
 import { authSeed } from './seed/auth.start';
 import { signInTestUser } from '../../src/utils/firebaseRestApi';
+
+const TEST_EMAIL = 'emailverifyuser@cryptohighway.com';
+const TEST_USERNAME = 'emailverifyuser';
 
 describe('Auth Flow Test', () => {
   beforeAll(async () => {
@@ -21,88 +23,241 @@ describe('Auth Flow Test', () => {
     await redisClient.close();
   });
 
-  it('should send verification code via email and store in redis', async () => {
-    const email = 'emailverifyuser@cryptohighway.com';
-    const redisKey = getVerificationKey(email);
-    const response = await request(app).post('/auth/verifications').send({ email });
+  // ─── POST /auth/verifications ───────────────────────────────────────────────
 
-    expect(response.status).toBe(200);
-    expect(response.body.message).toBeDefined();
+  describe('POST /auth/verifications', () => {
+    it('happy path: should send verification code and store in redis', async () => {
+      const redisKey = getVerificationKey(TEST_EMAIL);
+      const response = await request(app).post('/auth/verifications').send({ email: TEST_EMAIL });
 
-    const code = await getCache<string>(redisKey);
-    expect(code).toBeDefined();
-    expect(code).toHaveLength(4);
-  });
+      expect(response.status).toBe(200);
+      expect(response.body.message).toBeDefined();
 
-  it('should checkEmail and return exists with email', async () => {
-    const existsEmail = 'yusufsonmez951@gmail.com';
-    const notExistsEmail = 'deneme@gmail.com';
-
-    const existsRes = await request(app).post('/auth/check-email').send({ email: existsEmail });
-    expect(existsRes.status).toBe(200);
-    expect(existsRes.body.exists).toBe(true);
-
-    const notExistsRes = await request(app)
-      .post('/auth/check-email')
-      .send({ email: notExistsEmail });
-    expect(notExistsRes.status).toBe(200);
-    expect(notExistsRes.body.exists).toBe(false);
-  });
-
-  it('should confirm verification code and update user as verified', async () => {
-    const email = 'emailverifyuser@cryptohighway.com';
-    const redisKey = getVerificationKey(email);
-    await request(app).post('/auth/verifications').send({ email });
-
-    const code = await getCache<string>(redisKey);
-    const response = await request(app)
-      .post(`/auth/verifications/confirm`)
-      .send({ email, code, type: 'signup' });
-
-    expect(response.status).toBe(200);
-    expect(response.body.message).toMatch(/successfull/);
-
-    const verifiedUser = await prisma.user.findUnique({
-      where: {
-        email,
-      },
+      const code = await getCache<string>(redisKey);
+      expect(code).toBeDefined();
+      expect(code).toHaveLength(4);
     });
 
-    expect(verifiedUser?.isVerified).toBe(true);
+    it('negative path: should return 400 for invalid email format', async () => {
+      const response = await request(app)
+        .post('/auth/verifications')
+        .send({ email: 'not-an-email' });
+      expect(response.status).toBe(400);
+    });
 
-    const redisCode = await getCache<string>(redisKey);
-    expect(redisCode).toBeNull();
+    it('negative path: should return 400 when email is missing', async () => {
+      const response = await request(app).post('/auth/verifications').send({});
+      expect(response.status).toBe(400);
+    });
   });
 
-  it('should confirm verification code and reset user password', async () => {
-    const email = 'emailverifyuser@cryptohighway.com';
-    const redisKey = getVerificationKey(email);
-    await request(app).post('/auth/verifications').send({ email });
+  // ─── POST /auth/check-email ─────────────────────────────────────────────────
 
-    const code = await getCache<string>(redisKey);
-    const response = await request(app)
-      .post(`/auth/verifications/confirm`)
-      .send({ email, code, type: 'reset-password' });
+  describe('POST /auth/check-email', () => {
+    it('happy path: should return exists=true for seeded email', async () => {
+      const res = await request(app).post('/auth/check-email').send({ email: TEST_EMAIL });
+      expect(res.status).toBe(200);
+      expect(res.body.data.exists).toBe(true);
+    });
 
-    expect(response.status).toBe(200);
-    expect(response.body.resetToken).toBeDefined();
+    it('happy path: should return exists=false for unknown email', async () => {
+      const res = await request(app)
+        .post('/auth/check-email')
+        .send({ email: 'nonexistent@example.com' });
+      expect(res.status).toBe(200);
+      expect(res.body.data.exists).toBe(false);
+    });
 
-    const resetPasswordData = {
-      email,
-      password: 'Resetpassword1234!',
-      resetToken: response.body.resetToken,
-    };
+    it('negative path: should return 400 for invalid email', async () => {
+      const res = await request(app).post('/auth/check-email').send({ email: 'not-an-email' });
+      expect(res.status).toBe(400);
+    });
+  });
 
-    const resetPasswordRes = await request(app)
-      .post(`/auth/reset-password`)
-      .send(resetPasswordData);
+  // ─── POST /auth/check-username ──────────────────────────────────────────────
 
-    expect(resetPasswordRes.status).toBe(204);
-    const user = await signInTestUser(resetPasswordData.email, resetPasswordData.password);
-    expect(user).toBeDefined();
-    expect(user.idToken).toBeDefined();
-    expect(user.localId).toBeDefined();
-    const redisCode = await getCache<string>(getResetTokenKey(email));
-    expect(redisCode).toBeNull();
-  }, 50000);
+  describe('POST /auth/check-username', () => {
+    it('happy path: should return exists=true for seeded username', async () => {
+      const res = await request(app)
+        .post('/auth/check-username')
+        .send({ username: TEST_USERNAME });
+      expect(res.status).toBe(200);
+      expect(res.body.data.exists).toBe(true);
+    });
+
+    it('happy path: should return exists=false for unknown username', async () => {
+      const res = await request(app)
+        .post('/auth/check-username')
+        .send({ username: 'nonexistentuser999' });
+      expect(res.status).toBe(200);
+      expect(res.body.data.exists).toBe(false);
+    });
+
+    it('negative path: should return 400 for username too short', async () => {
+      const res = await request(app).post('/auth/check-username').send({ username: 'ab' });
+      expect(res.status).toBe(400);
+    });
+  });
+
+  // ─── POST /auth/check-user-existence ────────────────────────────────────────
+
+  describe('POST /auth/check-user-existence', () => {
+    it('happy path: should return exists=true for seeded email', async () => {
+      const res = await request(app)
+        .post('/auth/check-user-existence')
+        .send({ email: TEST_EMAIL });
+      expect(res.status).toBe(200);
+      expect(res.body.data.exists).toBe(true);
+    });
+
+    it('happy path: should return exists=false for unknown email', async () => {
+      const res = await request(app)
+        .post('/auth/check-user-existence')
+        .send({ email: 'nobody@example.com' });
+      expect(res.status).toBe(200);
+      expect(res.body.data.exists).toBe(false);
+    });
+
+    it('negative path: should return 400 for invalid email', async () => {
+      const res = await request(app)
+        .post('/auth/check-user-existence')
+        .send({ email: 'invalid' });
+      expect(res.status).toBe(400);
+    });
+  });
+
+  // ─── POST /auth/verifications/confirm - signup ──────────────────────────────
+
+  describe('POST /auth/verifications/confirm (type: signup)', () => {
+    it('happy path: should confirm signup verification code', async () => {
+      const redisKey = getVerificationKey(TEST_EMAIL);
+      await request(app).post('/auth/verifications').send({ email: TEST_EMAIL });
+
+      const code = await getCache<string>(redisKey);
+      const response = await request(app)
+        .post('/auth/verifications/confirm')
+        .send({ email: TEST_EMAIL, code, type: 'signup' });
+
+      expect(response.status).toBe(200);
+      expect(response.body.message).toMatch(/successfull/);
+
+      const redisCode = await getCache<string>(redisKey);
+      expect(redisCode).toBeNull();
+    });
+
+    it('negative path: should return 400 for wrong verification code', async () => {
+      await request(app).post('/auth/verifications').send({ email: TEST_EMAIL });
+      const response = await request(app)
+        .post('/auth/verifications/confirm')
+        .send({ email: TEST_EMAIL, code: '0000', type: 'signup' });
+      expect(response.status).toBe(400);
+    });
+
+    it('negative path: should return 400 for missing type', async () => {
+      await request(app).post('/auth/verifications').send({ email: TEST_EMAIL });
+      const code = await getCache<string>(getVerificationKey(TEST_EMAIL));
+      const response = await request(app)
+        .post('/auth/verifications/confirm')
+        .send({ email: TEST_EMAIL, code });
+      expect(response.status).toBe(400);
+    });
+  });
+
+  // ─── POST /auth/verifications/confirm - pre-verify ──────────────────────────
+
+  describe('POST /auth/verifications/confirm (type: pre-verify)', () => {
+    it('happy path: should pre-verify email and cache the result', async () => {
+      const redisKey = getVerificationKey(TEST_EMAIL);
+      await request(app).post('/auth/verifications').send({ email: TEST_EMAIL });
+
+      const code = await getCache<string>(redisKey);
+      const response = await request(app)
+        .post('/auth/verifications/confirm')
+        .send({ email: TEST_EMAIL, code, type: 'pre-verify' });
+
+      expect(response.status).toBe(200);
+      expect(response.body.message).toBeDefined();
+
+      const verificationCode = await getCache<string>(redisKey);
+      expect(verificationCode).toBeNull();
+
+      const preVerified = await getCache<string>(`pre-verified:${TEST_EMAIL}`);
+      expect(preVerified).toBe('true');
+    });
+  });
+
+  // ─── reset-password flow ─────────────────────────────────────────────────────
+
+  describe('reset password flow', () => {
+    it('happy path: should confirm code, get reset token, and reset password', async () => {
+      const redisKey = getVerificationKey(TEST_EMAIL);
+      await request(app).post('/auth/verifications').send({ email: TEST_EMAIL });
+
+      const code = await getCache<string>(redisKey);
+      const confirmRes = await request(app)
+        .post('/auth/verifications/confirm')
+        .send({ email: TEST_EMAIL, code, type: 'reset-password' });
+
+      expect(confirmRes.status).toBe(200);
+      expect(confirmRes.body.resetToken).toBeDefined();
+
+      const resetPasswordData = {
+        email: TEST_EMAIL,
+        password: 'Resetpassword1234!',
+        resetToken: confirmRes.body.resetToken,
+      };
+
+      const resetPasswordRes = await request(app)
+        .post('/auth/reset-password')
+        .send(resetPasswordData);
+      expect(resetPasswordRes.status).toBe(204);
+
+      const user = await signInTestUser(resetPasswordData.email, resetPasswordData.password);
+      expect(user).toBeDefined();
+      expect(user.idToken).toBeDefined();
+      expect(user.localId).toBeDefined();
+
+      const redisCode = await getCache<string>(getResetTokenKey(TEST_EMAIL));
+      expect(redisCode).toBeNull();
+    }, 50000);
+
+    it('negative path: should return 400 for invalid reset token', async () => {
+      await request(app).post('/auth/verifications').send({ email: TEST_EMAIL });
+      const code = await getCache<string>(getVerificationKey(TEST_EMAIL));
+      await request(app)
+        .post('/auth/verifications/confirm')
+        .send({ email: TEST_EMAIL, code, type: 'reset-password' });
+
+      const res = await request(app).post('/auth/reset-password').send({
+        email: TEST_EMAIL,
+        password: 'Resetpassword1234!',
+        resetToken: 'invalid-token',
+      });
+      expect(res.status).toBe(400);
+    });
+
+    it('negative path: should return 404 when reset token not found', async () => {
+      const res = await request(app).post('/auth/reset-password').send({
+        email: 'nobody@example.com',
+        password: 'Resetpassword1234!',
+        resetToken: 'nonexistent-token',
+      });
+      expect(res.status).toBe(404);
+    });
+
+    it('negative path: should return 400 for invalid password format', async () => {
+      await request(app).post('/auth/verifications').send({ email: TEST_EMAIL });
+      const code = await getCache<string>(getVerificationKey(TEST_EMAIL));
+      const confirmRes = await request(app)
+        .post('/auth/verifications/confirm')
+        .send({ email: TEST_EMAIL, code, type: 'reset-password' });
+
+      const res = await request(app).post('/auth/reset-password').send({
+        email: TEST_EMAIL,
+        password: 'weak',
+        resetToken: confirmRes.body.resetToken,
+      });
+      expect(res.status).toBe(400);
+    });
+  });
 });

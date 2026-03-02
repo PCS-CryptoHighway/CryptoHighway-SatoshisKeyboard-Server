@@ -12,8 +12,9 @@ import {
 import { CreateConfigurationCommand, UpdateConfigurationCommand } from './configuration.types';
 import { ListItemRequest } from '../../core/types/schema';
 import { ListResult, PageResult } from '../../core/rest/result';
-import { Configuration } from '@prisma/client';
+import { Configuration, Prisma } from '@prisma/client';
 import { ensurePermission } from '../../core/services/permission.service';
+import { buildWhere } from '../../utils/filter-parser';
 
 /** Konfigürasyon oluşturma use-case'i. */
 export const createConfiguration = async (data: CreateConfigurationCommand) => {
@@ -100,12 +101,33 @@ export const listConfiguration = async (req: ListItemRequest) => {
   try {
     ensurePermission('configuration/QUERY', { allowRoles: ['ADMIN'] });
     logger.debug('configuration.list.start', { search, query, page, size, sort });
+
+    const where = buildWhere({
+      search,
+      query,
+      searchFields: ['key'],
+    }) as Prisma.ConfigurationWhereInput;
+
+    const orderBy =
+      typeof sort === 'string' && sort.length > 0
+        ? sort
+            .split(',')
+            .map(part => part.trim())
+            .filter(Boolean)
+            .map(part => {
+              const [key, dir] = part.split(':');
+              return { [key]: (dir?.toLowerCase() === 'asc' ? 'asc' : 'desc') as 'asc' | 'desc' };
+            })
+        : undefined;
+
     const isPaged = page !== undefined && size !== undefined;
     const [items, totalItems] = await Promise.all([
       prisma.configuration.findMany({
+        where,
+        ...(orderBy ? { orderBy } : {}),
         ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
       }),
-      prisma.configuration.count(),
+      prisma.configuration.count({ where }),
     ]);
 
     if (isPaged) {

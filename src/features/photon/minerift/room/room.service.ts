@@ -23,7 +23,6 @@ import { ROOM_CURSOR_DEFAULTS, ROOM_SORT_CFG, TIER_BASE_REWARD_USD } from './roo
 import { getUserItemById } from '../../../user/item/user.item.service';
 import { Decimal } from '@prisma/client/runtime/library';
 import { depositFunds } from '../../../wallet/wallet.service';
-import { getGameBySlug } from '../../../game/game.service';
 import { leaderboardQueue } from '../../../leaderboard/leaderboard.queue';
 
 const getRoomSelect = {
@@ -47,7 +46,13 @@ export const createRoom = async (cmd: unknown) => {
       if (existingRoom) {
         throw new HttpError(409, 'Host already has an active room.');
       }
-      const game = await getGameBySlug('minerift');
+      const game = await tx.game.findUnique({
+        where: { slug: 'minerift' },
+        select: { id: true },
+      });
+      if (!game) {
+        throw new HttpError(404, 'Game with slug: minerift is not found');
+      }
       const room = await tx.room.create({
         data: {
           hostId: data.hostId,

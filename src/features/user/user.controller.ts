@@ -16,16 +16,24 @@ import {
 } from '../subscription/subscription.service';
 import { delCache, getCache } from '../../core/services/redis.service';
 import admin from '../../core/config/firebase';
+import logger from '../../core/config/logger';
 
 /** Kimliği doğrulanmış kullanıcıyı oluşturur. */
 export async function createUserHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const email = req.user!.email;
     if (email) {
-      const preVerified = await getCache<string>(`pre-verified:${email}`);
-      if (preVerified) {
-        await admin.auth().updateUser(req.user!.uid, { emailVerified: true });
-        await delCache(`pre-verified:${email}`);
+      try {
+        const preVerified = await getCache<string>(`pre-verified:${email}`);
+        if (preVerified) {
+          await admin.auth().updateUser(req.user!.uid, { emailVerified: true });
+          await delCache(`pre-verified:${email}`);
+        }
+      } catch (error) {
+        logger.warn('user.create.preverify.cache.unavailable', {
+          email,
+          error: String((error as Error)?.message ?? error),
+        });
       }
     }
     const command = toCreateCommand(req);

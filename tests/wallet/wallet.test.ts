@@ -1,0 +1,425 @@
+import crypto from 'crypto';
+import request from 'supertest';
+import nacl from 'tweetnacl';
+import bs58 from 'bs58';
+
+import app from '../../src/app';
+import prisma from '../../src/core/config/db';
+import { signInTestUser } from '../../src/utils/firebaseRestApi';
+import { seed } from '../seed/seed.start';
+import { walletSeed } from './seed/wallet.start';
+import { resetDatabase } from '../utils/resetDatabase';
+
+type TestUser = {
+  idToken: string;
+  localId: string;
+};
+
+type ChallengeResponse = {
+  challengeId: string;
+  expiresAt: string;
+  message: string;
+};
+
+const USER_1_ID = 'LYoOFYZey8YU7c7rIoGTCw5QpJU2';
+const USER_2_ID = 'SAOjxilOfISjZa0peWdKGMsJVVf2';
+
+let user1: TestUser;
+let user2: TestUser;
+
+const auth = (user: TestUser) => `Bearer ${user.idToken}`;
+
+async function getWalletAndPoolsByUserId(userId: string) {
+  const wallet = await prisma.wallet.findUnique({ where: { userId } });
+  if (!wallet) throw new Error(`wallet not found for user ${userId}`);
+
+  const pools = await prisma.walletPoolBalance.findMany({
+    where: { walletId: wallet.id },
+  });
+
+  return { wallet, pools };
+}
+
+async function createChallenge(user: TestUser, publicKey: string): Promise<ChallengeResponse> {
+  const res = await request(app)
+    .post('/wallets/solana/challenge')
+    .set('Authorization', auth(user))
+    .send({ publicKey });
+
+  expect(res.status).toBe(201);
+  return res.body.data;
+}
+
+beforeAll(async () => {
+  await resetDatabase();
+  await seed();
+  await walletSeed();
+
+  user1 = await signInTestUser('user@cryptohighway.com', 'Test1234!');
+  user2 = await signInTestUser('anotheruser@cryptohighway.com', 'Test1234!');
+}, 60000);
+
+describe('PATCH /wallets/mode', () => {
+  it('user1 CROSS -> ISOLATED should move usdBalance to MAIN pool', async () => {
+    const response = await request(app)
+      .patch('/wallets/mode')
+      .set('Authorization', auth(user1))
+      .send({ mode: 'ISOLATED' });
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.mode).toBe('ISOLATED');
+
+    const { pools } = await getWalletAndPoolsByUserId(USER_1_ID);
+    const main = pools.find(p => p.pool === 'MAIN');
+    const activity = pools.find(p => p.pool === 'ACTIVITY');
+    const terminal = pools.find(p => p.pool === 'TERMINAL');
+    const market = pools.find(p => p.pool === 'MARKET');
+
+    expect(Number(main?.usdBalance)).toBe(1000);
+    expect(Number(activity?.usdBalance)).toBe(0);
+    expect(Number(terminal?.usdBalance)).toBe(0);
+    expect(Number(market?.usdBalance)).toBe(0);
+  });
+
+  it('user1 ISOLATED -> CROSS should consolidate pools', async () => {
+    await request(app)
+      .patch('/wallets/mode')
+      .set('Authorization', auth(user1))
+      .send({ mode: 'ISOLATED' })
+      .expect(200);
+
+    await request(app)
+      .post('/wallets/pool-transfer')
+      .set('Authorization', auth(user1))
+      .send({ fromPool: 'MAIN', toPool: 'ACTIVITY', amount: 200 })
+      .expect(200);
+
+    const response = await request(app)
+      .patch('/wallets/mode')
+      .set('Authorization', auth(user1))
+      .send({ mode: 'CROSS' });
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.mode).toBe('CROSS');
+
+    const { wallet, pools } = await getWalletAndPoolsByUserId(USER_1_ID);
+    expect(Number(wallet.usdBalance)).toBe(1000);
+    expect(Number(wallet.usdReserved)).toBe(0);
+
+    for (const pool of pools) {
+      expect(Number(pool.usdBalance)).toBe(0);
+      expect(Number(pool.usdReserved)).toBe(0);
+    }
+  });
+
+  it('should return 400 for invalid mode body', async () => {
+    const response = await request(app)
+      .patch('/wallets/mode')
+      .set('Authorization', auth(user1))
+      .send({ mode: 'INVALID_MODE' });
+
+    expect(response.status).toBe(400);
+  });
+
+  it('should return 401 without auth', async () => {
+    const response = await request(app).patch('/wallets/mode').send({ mode: 'ISOLATED' });
+    expect(response.status).toBe(401);
+  });
+});
+
+describe('PUT /wallets/distribution', () => {
+  it('should set valid distribution percentages and return 200', async () => {
+    const distributions = [
+      { pool: 'MAIN', percentage: 40 },
+      { pool: 'ACTIVITY', percentage: 30 },
+      { pool: 'TERMINAL', percentage: 20 },
+      { pool: 'MARKET', percentage: 10 },
+    ];
+
+    const response = await request(app)
+      .put('/wallets/distribution')
+      .set('Authorization', auth(user2))
+      .send({ distributions });
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.distributions).toEqual(distributions);
+
+    const wallet = await prisma.wallet.findUnique({
+      where: { userId: USER_2_ID },
+      include: { distributions: true },
+    });
+    expect(wallet).toBeTruthy();
+
+    const saved = wallet!.distributions.reduce<Record<string, number>>((acc, d) => {
+      acc[d.pool] = d.percentage;
+      return acc;
+    }, {});
+
+    expect(saved.MAIN).toBe(40);
+    expect(saved.ACTIVITY).toBe(30);
+    expect(saved.TERMINAL).toBe(20);
+    expect(saved.MARKET).toBe(10);
+  });
+
+  it("should return 400 when percentages don't sum to 100", async () => {
+    const response = await request(app)
+      .put('/wallets/distribution')
+      .set('Authorization', auth(user2))
+      .send({
+        distributions: [
+          { pool: 'MAIN', percentage: 40 },
+          { pool: 'ACTIVITY', percentage: 30 },
+          { pool: 'TERMINAL', percentage: 20 },
+        ],
+      });
+
+    expect(response.status).toBe(400);
+  });
+
+  it('should return 401 without auth', async () => {
+    const response = await request(app).put('/wallets/distribution').send({
+      distributions: [
+        { pool: 'MAIN', percentage: 100 },
+        { pool: 'ACTIVITY', percentage: 0 },
+        { pool: 'TERMINAL', percentage: 0 },
+        { pool: 'MARKET', percentage: 0 },
+      ],
+    });
+
+    expect(response.status).toBe(401);
+  });
+});
+
+describe('POST /wallets/pool-transfer', () => {
+  it('user2 (ISOLATED) MAIN->ACTIVITY transfer 100 should return 200', async () => {
+    const response = await request(app)
+      .post('/wallets/pool-transfer')
+      .set('Authorization', auth(user2))
+      .send({ fromPool: 'MAIN', toPool: 'ACTIVITY', amount: 100 });
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.fromPool).toBe('MAIN');
+    expect(response.body.data.toPool).toBe('ACTIVITY');
+    expect(response.body.data.amount).toBe('100');
+
+    const { pools } = await getWalletAndPoolsByUserId(USER_2_ID);
+    const main = pools.find(p => p.pool === 'MAIN');
+    const activity = pools.find(p => p.pool === 'ACTIVITY');
+
+    expect(Number(main?.usdBalance)).toBe(500);
+    expect(Number(activity?.usdBalance)).toBe(300);
+  });
+
+  it('user1 (CROSS) pool transfer should return 400 NOT_ISOLATED', async () => {
+    await request(app)
+      .patch('/wallets/mode')
+      .set('Authorization', auth(user1))
+      .send({ mode: 'CROSS' })
+      .expect(200);
+
+    const response = await request(app)
+      .post('/wallets/pool-transfer')
+      .set('Authorization', auth(user1))
+      .send({ fromPool: 'MAIN', toPool: 'ACTIVITY', amount: 100 });
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe('NOT_ISOLATED');
+  });
+
+  it('same fromPool/toPool should return 400 SAME_POOL', async () => {
+    const response = await request(app)
+      .post('/wallets/pool-transfer')
+      .set('Authorization', auth(user2))
+      .send({ fromPool: 'MAIN', toPool: 'MAIN', amount: 100 });
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe('SAME_POOL');
+  });
+
+  it('insufficient pool balance should return 409', async () => {
+    const response = await request(app)
+      .post('/wallets/pool-transfer')
+      .set('Authorization', auth(user2))
+      .send({ fromPool: 'TERMINAL', toPool: 'MARKET', amount: 99999 });
+
+    expect(response.status).toBe(409);
+    expect(response.body.code).toBe('INSUFFICIENT_USD');
+  });
+
+  it('should return 401 without auth', async () => {
+    const response = await request(app)
+      .post('/wallets/pool-transfer')
+      .send({ fromPool: 'MAIN', toPool: 'ACTIVITY', amount: 100 });
+
+    expect(response.status).toBe(401);
+  });
+});
+
+describe('POST /wallets/solana/challenge', () => {
+  it('should create challenge and return 201', async () => {
+    const keypair = nacl.sign.keyPair();
+    const publicKey = bs58.encode(keypair.publicKey);
+
+    const response = await request(app)
+      .post('/wallets/solana/challenge')
+      .set('Authorization', auth(user1))
+      .send({ publicKey });
+
+    expect(response.status).toBe(201);
+    expect(response.body.data.challengeId).toBeDefined();
+    expect(response.body.data.expiresAt).toBeDefined();
+    expect(response.body.data.message).toContain(publicKey);
+  });
+
+  it('should return 400 when publicKey is missing', async () => {
+    const response = await request(app)
+      .post('/wallets/solana/challenge')
+      .set('Authorization', auth(user1))
+      .send({});
+
+    expect(response.status).toBe(400);
+  });
+
+  it('should return 401 without auth', async () => {
+    const response = await request(app).post('/wallets/solana/challenge').send({
+      publicKey: '5fN3hV2BVY7qg7F6j9E8Qz1r2Z7H5k9tV3j2F8u1w4mP',
+    });
+    expect(response.status).toBe(401);
+  });
+});
+
+describe('POST /wallets/solana/link', () => {
+  it('should verify signature, link wallet and return 200', async () => {
+    const keypair = nacl.sign.keyPair();
+    const publicKey = bs58.encode(keypair.publicKey);
+
+    const challenge = await createChallenge(user1, publicKey);
+    const msgBytes = new TextEncoder().encode(challenge.message);
+    const signature = Buffer.from(nacl.sign.detached(msgBytes, keypair.secretKey)).toString(
+      'base64',
+    );
+
+    const response = await request(app)
+      .post('/wallets/solana/link')
+      .set('Authorization', auth(user1))
+      .send({
+        challengeId: challenge.challengeId,
+        publicKey,
+        signature,
+        provider: 'PHANTOM',
+      });
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.linked).toBe(true);
+    expect(response.body.data.wallet.solanaPublicKey).toBe(publicKey);
+    expect(response.body.data.wallet.solanaProvider).toBe('PHANTOM');
+    expect(response.body.data.wallet.solanaLinkStatus).toBe('VERIFIED');
+    expect(response.body.data.wallet.solanaLinkedAt).toBeDefined();
+
+    const wallet = await prisma.wallet.findUnique({ where: { userId: USER_1_ID } });
+    expect(wallet?.solanaPublicKey).toBe(publicKey);
+    expect(wallet?.solanaLinkStatus).toBe('VERIFIED');
+
+    const usedChallenge = await prisma.walletLinkChallenge.findUnique({
+      where: { id: challenge.challengeId },
+    });
+    expect(usedChallenge?.usedAt).not.toBeNull();
+  });
+
+  it('expired challenge should return 410', async () => {
+    const keypair = nacl.sign.keyPair();
+    const publicKey = bs58.encode(keypair.publicKey);
+    const challenge = await createChallenge(user1, publicKey);
+
+    await prisma.walletLinkChallenge.update({
+      where: { id: challenge.challengeId },
+      data: { expiresAt: new Date(Date.now() - 1000) },
+    });
+
+    const msgBytes = new TextEncoder().encode(challenge.message);
+    const signature = Buffer.from(nacl.sign.detached(msgBytes, keypair.secretKey)).toString(
+      'base64',
+    );
+
+    const response = await request(app)
+      .post('/wallets/solana/link')
+      .set('Authorization', auth(user1))
+      .send({
+        challengeId: challenge.challengeId,
+        publicKey,
+        signature,
+      });
+
+    expect(response.status).toBe(410);
+    expect(response.body.message).toBe('challenge_expired_or_not_found');
+  });
+
+  it('invalid challengeId should return 410', async () => {
+    const keypair = nacl.sign.keyPair();
+    const publicKey = bs58.encode(keypair.publicKey);
+
+    const response = await request(app)
+      .post('/wallets/solana/link')
+      .set('Authorization', auth(user1))
+      .send({
+        challengeId: crypto.randomUUID(),
+        publicKey,
+        signature: Buffer.from('x'.repeat(64)).toString('base64'),
+      });
+
+    expect(response.status).toBe(410);
+    expect(response.body.message).toBe('challenge_expired_or_not_found');
+  });
+
+  it('publicKey mismatch should return 400', async () => {
+    const keypairA = nacl.sign.keyPair();
+    const keypairB = nacl.sign.keyPair();
+
+    const publicKeyA = bs58.encode(keypairA.publicKey);
+    const publicKeyB = bs58.encode(keypairB.publicKey);
+    const challenge = await createChallenge(user1, publicKeyA);
+
+    const response = await request(app)
+      .post('/wallets/solana/link')
+      .set('Authorization', auth(user1))
+      .send({
+        challengeId: challenge.challengeId,
+        publicKey: publicKeyB,
+        signature: Buffer.from('y'.repeat(64)).toString('base64'),
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe('public_key_mismatch');
+  });
+
+  it('invalid signature should return 400', async () => {
+    const keypair = nacl.sign.keyPair();
+    const publicKey = bs58.encode(keypair.publicKey);
+    const challenge = await createChallenge(user1, publicKey);
+
+    const response = await request(app)
+      .post('/wallets/solana/link')
+      .set('Authorization', auth(user1))
+      .send({
+        challengeId: challenge.challengeId,
+        publicKey,
+        signature: Buffer.from('invalid-signature').toString('base64').padEnd(44, 'A'),
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe('invalid_signature');
+  });
+
+  it('should return 401 without auth', async () => {
+    const keypair = nacl.sign.keyPair();
+    const publicKey = bs58.encode(keypair.publicKey);
+
+    const response = await request(app).post('/wallets/solana/link').send({
+      challengeId: crypto.randomUUID(),
+      publicKey,
+      signature: Buffer.from('z'.repeat(64)).toString('base64'),
+    });
+
+    expect(response.status).toBe(401);
+  });
+});

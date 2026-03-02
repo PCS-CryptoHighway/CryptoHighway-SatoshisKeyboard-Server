@@ -75,7 +75,7 @@ async function lockPoolBalance(
   pool: WalletPool,
 ): Promise<WalletPoolBalance> {
   await db.$queryRawUnsafe(
-    `SELECT 1 FROM "WalletPoolBalance" WHERE "walletId" = $1 AND "pool" = $2 FOR UPDATE`,
+    `SELECT 1 FROM "WalletPoolBalance" WHERE "walletId" = $1 AND "pool" = $2::"WalletPool" FOR UPDATE`,
     walletId,
     pool,
   );
@@ -227,7 +227,10 @@ export const getWalletByUserId = async (userId: string) => {
       logger.info('wallet.snapshot.lazy_created', { userId, walletId: wallet.id });
     }
 
-    const btcPriceUsdt = await getCurrentPrice('BTCUSDT').catch(() => new Decimal(0));
+    const btcPriceUsdt =
+      process.env.NODE_ENV === 'test'
+        ? new Decimal(0)
+        : await getCurrentPrice('BTCUSDT').catch(() => new Decimal(0));
 
     const currentTotalUsdValue = currentUsd.mul(VUSD_UNIT_PRICE_USD);
 
@@ -1051,10 +1054,16 @@ export async function linkSolanaWallet(cmd: {
     }
 
     const msgBytes = new TextEncoder().encode(challenge.message);
-    const sigBytes = Buffer.from(signature, 'base64');
-    const pubBytes = bs58.decode(publicKey);
+    let ok = false;
 
-    const ok = nacl.sign.detached.verify(msgBytes, sigBytes, pubBytes);
+    try {
+      const sigBytes = Buffer.from(signature, 'base64');
+      const pubBytes = bs58.decode(publicKey);
+      ok = nacl.sign.detached.verify(msgBytes, sigBytes, pubBytes);
+    } catch {
+      ok = false;
+    }
+
     if (!ok) {
       throw new HttpError(400, 'invalid_signature');
     }

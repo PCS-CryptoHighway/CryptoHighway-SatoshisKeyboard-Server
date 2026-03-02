@@ -1,7 +1,8 @@
 [
   {
     "id": "participant-1",
-    "roomId": "room-1",
+    "photonRoomId": "photon-full-room-1",
+    "actorNumber": 1,
     "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2"
   }
 ]

@@ -9,7 +9,7 @@ import prisma from '../../../core/config/db';
 import logger from '../../../core/config/logger';
 import { ensurePermission } from '../../../core/services/permission.service';
 import { rulesService } from '../../../core/services/rules.service';
-import { HttpError } from '../../../core/types/error';
+import { ErrorCode, HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
 import { StoreItemBidCtx, StoreItemCancelCtx, StoreItemCreateCtx } from './store.item.rule';
 import { bidStoreItemCommandSchema, createStoreItemCommandSchema } from './store.item.schema';
@@ -353,7 +353,7 @@ export const bidStoreItem = async (command: unknown) => {
         });
       } else {
         // Hâlâ aktif bir bid’i var (PLACED / ACCEPTED vs.)
-        throw new HttpError(400, 'You already have an active bid for this item.');
+        throw new HttpError(409, 'You already have an active bid for this item.', undefined, ErrorCode.CONFLICT);
       }
 
       await reserveFunds(tx, {

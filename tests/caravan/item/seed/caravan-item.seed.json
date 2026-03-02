@@ -4,7 +4,7 @@
     "storeProductId": "store-product-001",
     "itemId": "item-001",
     "startsAt": "2025-01-01T00:00:00.000Z",
-    "endsAt": "2026-01-01T00:00:00.000Z",
+    "endsAt": "2030-01-01T00:00:00.000Z",
     "status": "ACTIVE"
   },
   {
@@ -12,7 +12,7 @@
     "storeProductId": "store-product-002",
     "itemId": "item-002",
     "startsAt": "2025-01-01T00:00:00.000Z",
-    "endsAt": "2026-01-01T00:00:00.000Z",
+    "endsAt": "2030-01-01T00:00:00.000Z",
     "status": "ACTIVE"
   },
   {
@@ -20,7 +20,7 @@
     "storeProductId": "store-product-003",
     "itemId": "item-003",
     "startsAt": "2025-01-01T00:00:00.000Z",
-    "endsAt": "2026-01-01T00:00:00.000Z",
+    "endsAt": "2030-01-01T00:00:00.000Z",
     "status": "ACTIVE"
   },
   {
@@ -35,8 +35,8 @@
     "id": "scheduled-caravan-item-1",
     "storeProductId": "scheduled-caravan-item-store-product-001",
     "itemId": "item-006",
-    "startsAt": "2026-01-01T00:05:00.000Z",
-    "endsAt": "2026-12-31T00:06:00.000Z",
+    "startsAt": "2027-01-01T00:00:00.000Z",
+    "endsAt": "2027-12-31T00:00:00.000Z",
     "status": "SCHEDULED"
   },
   {
@@ -44,7 +44,7 @@
     "storeProductId": "active-caravan-item-store-product-001",
     "itemId": "item-007",
     "startsAt": "2025-01-01T00:00:00.000Z",
-    "endsAt": "2026-01-01T00:00:00.000Z",
+    "endsAt": "2030-01-01T00:00:00.000Z",
     "status": "ACTIVE"
   },
   {
@@ -60,7 +60,7 @@
     "storeProductId": "delete-caravan-item-store-product-001",
     "itemId": "item-009",
     "startsAt": "2025-01-01T00:00:00.000Z",
-    "endsAt": "2026-01-01T00:00:00.000Z",
+    "endsAt": "2030-01-01T00:00:00.000Z",
     "status": "ACTIVE"
   }
 ]

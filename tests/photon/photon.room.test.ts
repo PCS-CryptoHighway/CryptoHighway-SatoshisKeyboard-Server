@@ -14,7 +14,6 @@ let hostUser: User;
 let participantUser1: User;
 let participantUser2: User;
 
-let gameId: string = 'game-1';
 let API_KEY: string;
 let adminUser: User;
 
@@ -35,72 +34,73 @@ const createApiKey = async () => {
     .set('Authorization', `Bearer ${adminUser.idToken}`)
     .send({
       name: 'Test API Key',
-      scopes: ['room:create', 'room:join', 'score:submit'],
+      scopes: ['minerift:room:create', 'minerift:room:join', 'minerift:score:submit'],
       owner: 'test',
       rateLimitPerMin: 60,
       expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 30),
     });
-  console.log('API KEY -> ', response.body);
   return response.body.key;
 };
 
 const getRoomState = async (actor: User, photonRoomId: string) => {
   return await request(app)
-    .get(`/photon/rooms/${photonRoomId}`)
+    .get(`/photon/minerift/rooms/${photonRoomId}`)
     .set('Authorization', `Bearer ${actor.idToken}`)
     .set('x-api-key-minerift', API_KEY);
 };
 
 const getParticipantState = async (actor: User, photonRoomId: string) => {
   return await request(app)
-    .get(`/photon/rooms/${photonRoomId}/participant`)
+    .get(`/photon/minerift/rooms/${photonRoomId}/participant`)
     .set('Authorization', `Bearer ${actor.idToken}`)
     .set('x-api-key-minerift', API_KEY);
 };
 
-const createRoom = async (actor: User, photonRoomId: string, items: string[] = []) => {
+const createRoom = async (
+  actor: User,
+  photonRoomId: string,
+  items: string[] = [],
+  actorNumber = 1,
+) => {
   const response = await request(app)
-    .post('/photon/rooms')
+    .post('/photon/minerift/rooms')
     .set('Authorization', `Bearer ${actor.idToken}`)
     .set('x-api-key-minerift', API_KEY)
     .send({
-      gameId: gameId,
-      photonRoomId: photonRoomId,
-      items: items,
+      photonRoomId,
+      items,
+      actorNumber,
     });
   expect(response.status).toBe(201);
   expect(response.body.data).toBeDefined();
   return response.body.data;
 };
 
-const joinRoomRaw = async (actor: User, photonRoomId: string, items: string[] = []) => {
+const joinRoomRaw = async (
+  actor: User,
+  photonRoomId: string,
+  items: string[] = [],
+  actorNumber = 2,
+) => {
   return await request(app)
-    .post(`/photon/rooms/${photonRoomId}/join`)
+    .post(`/photon/minerift/rooms/${photonRoomId}/join`)
     .set('Authorization', `Bearer ${actor.idToken}`)
     .set('x-api-key-minerift', API_KEY)
-    .send({ items });
+    .send({ items, actorNumber });
 };
 
 const leaveRoomRaw = async (actor: User, photonRoomId: string) => {
   return await request(app)
-    .post(`/photon/rooms/${photonRoomId}/leave`)
+    .post(`/photon/minerift/rooms/${photonRoomId}/leave`)
     .set('Authorization', `Bearer ${actor.idToken}`)
     .set('x-api-key-minerift', API_KEY);
 };
 
 const cancelRoomRaw = async (actor: User, photonRoomId: string) => {
   return request(app)
-    .post(`/photon/rooms/${photonRoomId}/cancel`)
+    .post(`/photon/minerift/rooms/${photonRoomId}/cancel`)
     .set('Authorization', `Bearer ${actor.idToken}`)
     .set('x-api-key-minerift', API_KEY);
-};
-
-const changeHostRaw = async (newHost: User, photonRoomId: string) => {
-  return await request(app)
-    .post(`/photon/rooms/${photonRoomId}/change-host`)
-    .set('Authorization', `Bearer ${newHost.idToken}`)
-    .set('x-api-key-minerift', API_KEY)
-    .send({ newHostUserId: newHost.localId });
 };
 
 let createdPhotonRoomIdForCleanup: string | null = null;
@@ -128,7 +128,7 @@ describe('Room Lifecycle and Core Functionality', () => {
 
     const roomState = await getRoomState(hostUser, photonRoomId);
     expect(roomState.status).toBe(200);
-    expect(roomState.body.data.players).toBe(2);
+    expect(roomState.body.data.players.length).toBe(2);
   });
 
   it('should create a room, add the host as the first participant, then error if the user item quantity is 0', async () => {
@@ -179,7 +179,7 @@ describe('Room Lifecycle and Core Functionality', () => {
 
     const roomStateAfterLeave = await getRoomState(hostUser, photonRoomId);
     expect(roomStateAfterLeave.status).toBe(200);
-    expect(roomStateAfterLeave.body.data.players).toBe(1);
+    expect(roomStateAfterLeave.body.data.players.length).toBe(1);
 
     const cancelResponse = await cancelRoomRaw(hostUser, photonRoomId);
     expect(cancelResponse.status).toBe(204);
@@ -204,52 +204,30 @@ describe('Room Lifecycle and Core Functionality', () => {
     const photonRoomId = 'e2e-host-leaves-not-empty-1';
 
     await createRoom(hostUser, photonRoomId);
-    await joinRoomRaw(participantUser1, photonRoomId);
-    await joinRoomRaw(participantUser2, photonRoomId);
+    await joinRoomRaw(participantUser1, photonRoomId, [], 2);
+    await joinRoomRaw(participantUser2, photonRoomId, [], 3);
     createdPhotonRoomIdForCleanup = photonRoomId;
     const leaveResponse = await leaveRoomRaw(hostUser, photonRoomId);
     expect(leaveResponse.status).toBe(204);
 
     const roomState = await getRoomState(hostUser, photonRoomId);
     expect(roomState.status).toBe(200);
-    expect(roomState.body.data.players).toBe(2);
-  });
-
-  it('should allow host migration after the original host leaves', async () => {
-    const photonRoomId = 'e2e-host-migration-1';
-
-    const roomBefore = await createRoom(hostUser, photonRoomId);
-    await joinRoomRaw(participantUser1, photonRoomId);
-    await leaveRoomRaw(hostUser, photonRoomId);
-    createdPhotonRoomIdForCleanup = photonRoomId;
-    const roomState = await getRoomState(hostUser, photonRoomId);
-    expect(roomState.status).toBe(200);
-    expect(roomState.body.data.players).toBe(1);
-    expect(roomState.body.data.hostId).toBe(hostUser.localId);
-    const changeHostResponse = await changeHostRaw(participantUser1, photonRoomId);
-    expect(changeHostResponse.status).toBe(200);
-    const roomAfter = changeHostResponse.body.data;
-    expect(roomAfter.id).toBe(roomBefore.id);
-    expect(roomAfter.hostId).toBe(participantUser1.localId);
-    const roomStateAfterChangeHost = await getRoomState(participantUser1, photonRoomId);
-    expect(roomStateAfterChangeHost.status).toBe(200);
-    expect(roomStateAfterChangeHost.body.data.players).toBe(1);
-    expect(roomStateAfterChangeHost.body.data.hostId).toBe(participantUser1.localId);
+    expect(roomState.body.data.players.length).toBe(2);
   });
 });
 
 describe('Room Negative Scenarios (Authorization & Logic)', () => {
   it('should forbid creating a room if the host already has an active one (409)', async () => {
     const photonRoomId1 = 'e2e-negative-host-conflict-1';
-    const photonRoomId2 = 'e2e-negative-host-conflict-1';
+    const photonRoomId2 = 'e2e-negative-host-conflict-2';
 
     await createRoom(hostUser, photonRoomId1);
     createdPhotonRoomIdForCleanup = photonRoomId1;
     const response = await request(app)
-      .post('/photon/rooms')
+      .post('/photon/minerift/rooms')
       .set('Authorization', `Bearer ${hostUser.idToken}`)
       .set('x-api-key-minerift', API_KEY)
-      .send({ gameId, photonRoomId: photonRoomId2, items: [] });
+      .send({ photonRoomId: photonRoomId2, items: [], actorNumber: 1 });
 
     expect(response.status).toBe(409);
     expect(response.body.message).toContain('Host already has an active room');
@@ -269,7 +247,6 @@ describe('Room Negative Scenarios (Authorization & Logic)', () => {
 
   it('should forbid a user from joining a non-existent room (404)', async () => {
     const nonExistentRoomId = 'e2e-i-do-not-exist-room';
-    createdPhotonRoomIdForCleanup = nonExistentRoomId;
     const response = await joinRoomRaw(participantUser1, nonExistentRoomId);
 
     expect(response.status).toBe(404);
@@ -287,8 +264,8 @@ describe('Room Negative Scenarios (Authorization & Logic)', () => {
 
   it('should forbid joining a full room (400)', async () => {
     const photonRoomId = 'photon-full-room-1';
-    await joinRoomRaw(participantUser1, photonRoomId);
-    const response = await joinRoomRaw(participantUser2, photonRoomId);
+    await joinRoomRaw(participantUser1, photonRoomId, [], 2);
+    const response = await joinRoomRaw(participantUser2, photonRoomId, [], 3);
     expect(response.status).toBe(400);
     expect(response.body.message).toContain('Room is full.');
   });

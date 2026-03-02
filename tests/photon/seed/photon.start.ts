@@ -103,7 +103,8 @@ export async function photonSeed() {
       update: {},
       create: {
         id: participant.id,
-        roomId: participant.roomId,
+        photonRoomId: participant.photonRoomId,
+        actorNumber: participant.actorNumber,
         userId: participant.userId,
       },
     });

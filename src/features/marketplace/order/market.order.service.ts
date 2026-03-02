@@ -34,6 +34,7 @@ import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { MARKET_ORDER_CURSOR_DEFAULTS, MARKET_ORDER_SORT_CFG } from './market.order.config';
 import { marketOrderQueue } from './market.order.queue';
 import { sendNotificationEvent } from '../../notification/notification.queue';
+import { validate } from '../../../utils/validate';
 
 type MarketOrderWithTradePair = Prisma.MarketOrderGetPayload<{
   include: { tradePair: true };
@@ -50,7 +51,7 @@ const buildUnexpiredOpenOrderWhere = (now: Date): Prisma.MarketOrderWhereInput =
  */
 export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrderView }> {
   try {
-    const data = createMarketOrderCommandSchema.parse(cmd);
+    const data = validate(createMarketOrderCommandSchema, cmd);
     logger.debug('marketOrder.create.start', data);
     const result = await prisma.$transaction(async tx => {
       // 1) TradePair kontrolü
@@ -334,7 +335,7 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
  */
 export async function cancelMarketOrder(cmd: unknown): Promise<void> {
   try {
-    const data = cancelMarketOrderCommandSchema.parse(cmd);
+    const data = validate(cancelMarketOrderCommandSchema, cmd);
     logger.debug('marketOrder.cancel.start', data);
 
     const order = await prisma.marketOrder.findUnique({
@@ -475,7 +476,7 @@ async function cancelMarketOrderTx(
  * Market Buy - En ucuzdan anında al
  */
 export async function marketBuy(cmd: unknown): Promise<{ data: MarketOrderView }> {
-  const data = marketBuyCommandSchema.parse(cmd);
+  const data = validate(marketBuyCommandSchema, cmd);
   return createMarketOrder({
     ...data,
     side: 'BUY',
@@ -487,7 +488,7 @@ export async function marketBuy(cmd: unknown): Promise<{ data: MarketOrderView }
  * Market Sell - En pahalıdan anında sat
  */
 export async function marketSell(cmd: unknown): Promise<{ data: MarketOrderView }> {
-  const data = marketSellCommandSchema.parse(cmd);
+  const data = validate(marketSellCommandSchema, cmd);
   return createMarketOrder({
     ...data,
     side: 'SELL',

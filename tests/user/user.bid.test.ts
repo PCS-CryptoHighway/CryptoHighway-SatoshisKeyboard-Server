@@ -45,6 +45,16 @@ const getStoreItemByItemId = async (user: User, itemId: string) => {
   return response.body.data[0];
 };
 
+const listStoreItemsByItemId = async (user: User, itemId: string) => {
+  const response = await request(app)
+    .get(`/users/${user.localId}/store/items?query=itemId==${itemId}`)
+    .set('Authorization', `Bearer ${user.idToken}`);
+  expect(response.status).toBe(200);
+  expect(response.body.data).toBeDefined();
+  console.log('Store Item', { user: user.localId, storeItem: response.body.data });
+  return response.body.data;
+};
+
 const getStoreItemBidByStoreItemId = async (user: User, storeItemId: string) => {
   const response = await request(app)
     .get(`/users/${user.localId}/store/items/bids?query=storeItemId==${storeItemId}`)
@@ -299,11 +309,10 @@ describe('POST bid actions', () => {
     expect(bidAfter.currency).toBe(bid.currency);
 
     // AFTER: STORE ITEM
-    const listingAfter = await getStoreItemByItemId(seller, 'will-be-accepted-item-1');
-    expect(listingAfter.status).toBe('SOLD');
-    expect(listingAfter.soldAt).toBeDefined();
-    expect(listingAfter.soldPrice).toBe(bid.bid);
-    expect(listingAfter.currency).toBe(bid.currency);
+    // /users/:id/store/items endpointi sadece ACTIVE listing dondurur.
+    // ACCEPT sonrasi listing SOLD oldugu icin bu listede gorunmemelidir.
+    const listingAfter = await listStoreItemsByItemId(seller, 'will-be-accepted-item-1');
+    expect(listingAfter.length).toBe(0);
 
     await new Promise(res => setTimeout(res, 5000));
     // SALES / PURCHASES

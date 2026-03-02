@@ -1,0 +1,50 @@
+[
+  {
+    "walletId": "wallet-user1",
+    "pool": "MAIN",
+    "usdBalance": 0,
+    "usdReserved": 0
+  },
+  {
+    "walletId": "wallet-user1",
+    "pool": "ACTIVITY",
+    "usdBalance": 0,
+    "usdReserved": 0
+  },
+  {
+    "walletId": "wallet-user1",
+    "pool": "TERMINAL",
+    "usdBalance": 0,
+    "usdReserved": 0
+  },
+  {
+    "walletId": "wallet-user1",
+    "pool": "MARKET",
+    "usdBalance": 0,
+    "usdReserved": 0
+  },
+  {
+    "walletId": "wallet-user2",
+    "pool": "MAIN",
+    "usdBalance": 600,
+    "usdReserved": 0
+  },
+  {
+    "walletId": "wallet-user2",
+    "pool": "ACTIVITY",
+    "usdBalance": 200,
+    "usdReserved": 0
+  },
+  {
+    "walletId": "wallet-user2",
+    "pool": "TERMINAL",
+    "usdBalance": 100,
+    "usdReserved": 0
+  },
+  {
+    "walletId": "wallet-user2",
+    "pool": "MARKET",
+    "usdBalance": 100,
+    "usdReserved": 0
+  }
+]
