@@ -432,15 +432,12 @@ async function cancelMarketOrderTx(
   // BUY side reservation cleanup
   if (order.side === 'BUY' && order.reservedAmount) {
     if (order.tradePair.quoteAsset === 'USD') {
-      const usedAmount = order.tradePair.lastPrice
-        ? order.tradePair.lastPrice.mul(order.filledQuantity)
-        : new Prisma.Decimal(0);
-      const remainingReserved = order.reservedAmount.minus(usedAmount);
-
-      if (remainingReserved.gt(0)) {
+      // reservedAmount field already represents currently locked (remaining) amount.
+      // On cancel, release all remaining reservation back to available balance.
+      if (order.reservedAmount.gt(0)) {
         await releaseFunds(tx, {
           userId: order.userId,
-          amount: remainingReserved,
+          amount: order.reservedAmount,
         });
       }
     } else {
