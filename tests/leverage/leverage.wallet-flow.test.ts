@@ -31,7 +31,6 @@ import { PositionSide, PositionStatus } from '@prisma/client';
 import app from '../../src/app';
 import prisma from '../../src/core/config/db';
 import { seed } from '../seed/seed.start';
-import { walletSeed } from '../wallet/seed/wallet.start';
 import { resetDatabase } from '../utils/resetDatabase';
 import { signInAs, bearerToken, TestAuthSession } from '../helpers/auth';
 import { getCurrentPrice } from '../../src/features/leverage/binance/binance.service';
@@ -102,6 +101,22 @@ async function seedGoldForUser(userId: string, quantity: number) {
   });
 }
 
+async function seedWalletForUser(userId: string) {
+  await prisma.wallet.upsert({
+    where: { userId },
+    update: {
+      usdBalance: 1000,
+      usdReserved: 0,
+    },
+    create: {
+      id: `wallet-${userId}`,
+      userId,
+      usdBalance: 1000,
+      usdReserved: 0,
+    },
+  });
+}
+
 describe('Leverage Wallet Flow API', () => {
   let user: TestAuthSession;
 
@@ -114,7 +129,7 @@ describe('Leverage Wallet Flow API', () => {
 
     await resetDatabase();
     await seed();
-    await walletSeed();
+    await seedWalletForUser(USER_1_ID);
     await seedGoldForUser(USER_1_ID, 1000);
     user = await signInAs('user@cryptohighway.com');
 
