@@ -20,6 +20,7 @@ import {
   Prisma,
   Signal,
   SignalAsset,
+  WalletMode,
 } from '@prisma/client';
 import { createOrder } from '../leverage/order/order.service';
 import { closeAllPositions } from '../leverage/position/position.service';
@@ -53,6 +54,8 @@ type SignalCycleWithAssets = Prisma.SignalCycleGetPayload<{
 type OpenSignalSessionWithCycle = Prisma.UserSignalSessionGetPayload<{
   include: { cycle: { include: { assets: true } } };
 }>;
+
+type WalletWithPools = Awaited<ReturnType<typeof getWalletByUserId>>;
 
 const normalizeTradingSymbol = (symbol: string) => {
   const s = symbol.toUpperCase().trim();
@@ -97,6 +100,12 @@ const buildTargetMargins = (usableBalance: number, assets: NormalizedAsset[]) =>
 
 const sumMargins = (positions: Position[]) => {
   return positions.reduce((sum, pos) => sum.plus(pos.marginUsd), new Decimal(0));
+};
+
+const getSignalPoolBalance = (wallet: WalletWithPools) => {
+  const activity = wallet.poolBalances.find(pb => pb.pool === 'ACTIVITY')?.usdBalance ?? new Decimal(0);
+  const main = wallet.poolBalances.find(pb => pb.pool === 'MAIN')?.usdBalance ?? new Decimal(0);
+  return wallet.mode === WalletMode.ISOLATED ? activity : main;
 };
 
 const getPriceSafe = async (symbol: string) => {
@@ -247,6 +256,7 @@ const increaseSignalPositionMargin = async (params: {
       userId: params.userId,
       amount: params.addMarginUsd,
       source: 'BALANCE',
+      pool: 'ACTIVITY',
     });
 
     const leverage = new Decimal(current.leverage);
@@ -420,7 +430,7 @@ const computeTargetForUser = async (userId: string, cycle: SignalCycleWithAssets
   });
 
   const openMargin = sumMargins(openSignalPositions);
-  const totalCapital = wallet.usdBalance.plus(openMargin);
+  const totalCapital = getSignalPoolBalance(wallet).plus(openMargin);
   const usableBalance = toInteger(Number(totalCapital) * 0.95);
   const cycleAssets = cycle.assets.map(asset => ({
     symbol: asset.symbol,

@@ -160,6 +160,7 @@ export async function matchOrder(
           userId: buyerId,
           amount: totalDetails,
           source: 'RESERVED',
+          pool: 'TERMINAL',
         },
         {
           type: WalletTransactionType.TRADE_BUY,
@@ -175,6 +176,7 @@ export async function matchOrder(
         {
           userId: sellerId,
           amount: totalDetails,
+          pool: 'TERMINAL',
         },
         {
           type: WalletTransactionType.TRADE_SELL,
@@ -310,6 +312,7 @@ export async function matchOrder(
               {
                 userId: order.userId,
                 amount: leftover,
+                pool: 'TERMINAL',
               },
               {
                 type: WalletTransactionType.RELEASE,

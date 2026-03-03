@@ -16,6 +16,7 @@ import { ORDER_CURSOR_DEFAULTS, ORDER_SORT_CFG } from './order.config';
 import { OrderSource, OrderStatus, PositionMode, PositionSide } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import { addUserItemByCode, consumeUserItemByCode } from '../../user/item/user.item.service';
+import { getPoolByOrderSource } from '../../wallet/wallet.pool-map';
 
 // const getFee = (leverage: number) => {
 //   return Math.floor(leverage / 100);
@@ -27,6 +28,7 @@ const feeCurrencyForMode = (_mode: PositionMode) => 'GOLD' as const;
 export const createOrder = async (data: unknown) => {
   try {
     const cmd = validate(createOrderCommandSchema, data);
+    const orderPool = getPoolByOrderSource(cmd.source ?? OrderSource.MARKETPLACE);
     logger.debug('createOrder.start', { data });
     const { order, position } = await prisma.$transaction(async tx => {
       const fee = calculateFee(cmd.leverage);
@@ -34,6 +36,7 @@ export const createOrder = async (data: unknown) => {
       await reserveFunds(tx, {
         userId: cmd.userId,
         amount: cmd.marginUsd,
+        pool: orderPool,
       });
       if (fee > 0) {
         await consumeUserItemByCode(tx, cmd.userId, feeCurrency, fee);
@@ -169,6 +172,7 @@ export const closeOrder = async (orderId: string, userId: string) => {
       await releaseFunds(tx, {
         userId,
         amount: order.marginUsd,
+        pool: getPoolByOrderSource(order.source),
       });
       return order;
     });

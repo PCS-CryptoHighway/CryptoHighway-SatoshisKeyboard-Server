@@ -34,6 +34,7 @@ import { seed } from '../seed/seed.start';
 import { resetDatabase } from '../utils/resetDatabase';
 import { bearerToken, signInAs, TestAuthSession } from '../helpers/auth';
 import { getCurrentPrice } from '../../src/features/leverage/binance/binance.service';
+import { reserveFunds } from '../../src/features/wallet/wallet.service';
 
 const USER_ID = 'LYoOFYZey8YU7c7rIoGTCw5QpJU2';
 
@@ -73,6 +74,23 @@ async function increaseMainBalance(userId: string, amount: number) {
     where: { walletId_pool: { walletId: wallet.id, pool: 'MAIN' } },
     data: {
       usdBalance: main.usdBalance.plus(amount),
+    },
+  });
+}
+
+async function increasePoolBalance(userId: string, pool: 'MAIN' | 'ACTIVITY', amount: number) {
+  const wallet = await prisma.wallet.findUnique({
+    where: { userId },
+    include: { poolBalances: true },
+  });
+  if (!wallet) throw new Error('wallet not found');
+  const target = wallet.poolBalances.find(pb => pb.pool === pool);
+  if (!target) throw new Error(`${pool.toLowerCase()} pool not found`);
+
+  await prisma.walletPoolBalance.update({
+    where: { walletId_pool: { walletId: wallet.id, pool } },
+    data: {
+      usdBalance: target.usdBalance.plus(amount),
     },
   });
 }
@@ -154,6 +172,37 @@ async function seedWalletForUser(userId: string) {
   });
 }
 
+async function setIsolatedActivityOnlyBalance(userId: string, activityBalance: number) {
+  const wallet = await prisma.wallet.findUnique({
+    where: { userId },
+    include: { poolBalances: true },
+  });
+  if (!wallet) throw new Error('wallet not found');
+
+  await prisma.wallet.update({
+    where: { id: wallet.id },
+    data: { mode: 'ISOLATED' },
+  });
+
+  for (const pb of wallet.poolBalances) {
+    const nextBalance = pb.pool === 'ACTIVITY' ? activityBalance : 0;
+    await prisma.walletPoolBalance.update({
+      where: { walletId_pool: { walletId: wallet.id, pool: pb.pool } },
+      data: { usdBalance: nextBalance, usdReserved: 0 },
+    });
+  }
+}
+
+async function reserveFromPool(userId: string, amount: number, pool: 'MAIN' | 'ACTIVITY') {
+  await prisma.$transaction(async tx => {
+    await reserveFunds(tx, {
+      userId,
+      amount: new Decimal(amount),
+      pool,
+    });
+  });
+}
+
 describe('Signal Apply Flow API', () => {
   let user: TestAuthSession;
   let admin: TestAuthSession;
@@ -224,6 +273,38 @@ describe('Signal Apply Flow API', () => {
     expect(afterTotalMargin).toBeGreaterThan(beforeTotalMargin);
   });
 
+  it('should use MAIN (cross shared pool) when wallet mode is CROSS even if signal sends ACTIVITY pool', async () => {
+    await request(app).post('/signals/apply').set('Authorization', bearerToken(user.idToken)).expect(200);
+
+    const beforePositions = await getSignalOpenPositions();
+    const beforeTotalMargin = beforePositions.reduce((sum, p) => sum + Number(p.marginUsd), 0);
+
+    await increasePoolBalance(USER_ID, 'ACTIVITY', 500);
+
+    const applyAfterActivityTopup = await request(app)
+      .post('/signals/apply')
+      .set('Authorization', bearerToken(user.idToken));
+
+    expect(applyAfterActivityTopup.status).toBe(200);
+    expect(applyAfterActivityTopup.body.data.applied).toBe(false);
+    expect(applyAfterActivityTopup.body.data.action).toBe('NOOP_ALREADY_APPLIED');
+
+    await increasePoolBalance(USER_ID, 'MAIN', 500);
+
+    const applyAfterMainTopup = await request(app)
+      .post('/signals/apply')
+      .set('Authorization', bearerToken(user.idToken));
+
+    expect(applyAfterMainTopup.status).toBe(200);
+    expect(applyAfterMainTopup.body.data.applied).toBe(true);
+    expect(applyAfterMainTopup.body.data.action).toBe('SCALED_WITH_NEW_BALANCE');
+
+    const afterPositions = await getSignalOpenPositions();
+    const afterTotalMargin = afterPositions.reduce((sum, p) => sum + Number(p.marginUsd), 0);
+
+    expect(afterTotalMargin).toBeGreaterThan(beforeTotalMargin);
+  });
+
   it('should rotate positions on signal composition change and keep history endpoint available to user', async () => {
     await request(app).post('/signals/apply').set('Authorization', bearerToken(user.idToken)).expect(200);
 
@@ -273,6 +354,58 @@ describe('Signal Apply Flow API', () => {
 
     expect(closeRes.status).toBe(200);
     expect(closeRes.body.warning).toBe('Sinyallerin dışında hareket ediyorsunuz. Bu oyun deneyimi size aittir.');
+  });
+
+  it('should use ACTIVITY pool when wallet mode is ISOLATED', async () => {
+    await setIsolatedActivityOnlyBalance(USER_ID, 1000);
+
+    const walletBefore = await prisma.wallet.findUnique({
+      where: { userId: USER_ID },
+      include: { poolBalances: true },
+    });
+    const mainBefore = walletBefore!.poolBalances.find(pb => pb.pool === 'MAIN')!;
+    const activityBefore = walletBefore!.poolBalances.find(pb => pb.pool === 'ACTIVITY')!;
+
+    const applyRes = await request(app)
+      .post('/signals/apply')
+      .set('Authorization', bearerToken(user.idToken));
+
+    expect(applyRes.status).toBe(200);
+    expect(applyRes.body.data.applied).toBe(true);
+
+    const walletAfter = await prisma.wallet.findUnique({
+      where: { userId: USER_ID },
+      include: { poolBalances: true },
+    });
+    const mainAfter = walletAfter!.poolBalances.find(pb => pb.pool === 'MAIN')!;
+    const activityAfter = walletAfter!.poolBalances.find(pb => pb.pool === 'ACTIVITY')!;
+
+    expect(Number(mainAfter.usdBalance)).toBe(Number(mainBefore.usdBalance));
+    expect(Number(activityAfter.usdBalance)).toBeLessThan(Number(activityBefore.usdBalance));
+  });
+
+  it('should not treat reserved movement as topup in ISOLATED ACTIVITY mode', async () => {
+    await setIsolatedActivityOnlyBalance(USER_ID, 1000);
+    await request(app).post('/signals/apply').set('Authorization', bearerToken(user.idToken)).expect(200);
+
+    const beforePositions = await getSignalOpenPositions();
+    const beforeTotalMargin = beforePositions.reduce((sum, p) => sum + Number(p.marginUsd), 0);
+
+    await reserveFromPool(USER_ID, 1, 'ACTIVITY');
+
+    const applyAfterReserve = await request(app)
+      .post('/signals/apply')
+      .set('Authorization', bearerToken(user.idToken));
+
+    expect(applyAfterReserve.status).toBe(200);
+    expect(applyAfterReserve.body.data.applied).toBe(false);
+    expect(applyAfterReserve.body.data.action).toBe('NOOP_ALREADY_APPLIED');
+
+    const afterPositions = await getSignalOpenPositions();
+    const afterTotalMargin = afterPositions.reduce((sum, p) => sum + Number(p.marginUsd), 0);
+
+    expect(afterTotalMargin).toBe(beforeTotalMargin);
+    expect(afterPositions.map(p => p.id)).toEqual(beforePositions.map(p => p.id));
   });
 
   afterAll(async () => {

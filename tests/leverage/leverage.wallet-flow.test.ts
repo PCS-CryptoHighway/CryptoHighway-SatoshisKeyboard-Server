@@ -64,6 +64,40 @@ async function getWallet(userId: string) {
   };
 }
 
+async function getPoolState(userId: string, pool: 'MAIN' | 'ACTIVITY' | 'TERMINAL' | 'MARKET') {
+  const wallet = await prisma.wallet.findUnique({
+    where: { userId },
+    include: { poolBalances: true },
+  });
+  if (!wallet) throw new Error(`wallet not found for user ${userId}`);
+  const poolBalance = wallet.poolBalances.find(p => p.pool === pool);
+  if (!poolBalance) throw new Error(`${pool} pool not found for wallet ${wallet.id}`);
+  return poolBalance;
+}
+
+async function setIsolatedMarketOnlyBalance(userId: string, marketBalance: number) {
+  const wallet = await prisma.wallet.findUnique({
+    where: { userId },
+    include: { poolBalances: true },
+  });
+  if (!wallet) throw new Error(`wallet not found for user ${userId}`);
+
+  await prisma.wallet.update({
+    where: { id: wallet.id },
+    data: { mode: 'ISOLATED' },
+  });
+
+  for (const pb of wallet.poolBalances) {
+    await prisma.walletPoolBalance.update({
+      where: { walletId_pool: { walletId: wallet.id, pool: pb.pool } },
+      data: {
+        usdBalance: pb.pool === 'MARKET' ? marketBalance : 0,
+        usdReserved: 0,
+      },
+    });
+  }
+}
+
 async function getGoldQty(userId: string) {
   const item = await prisma.userItem.findUnique({
     where: {
@@ -603,6 +637,36 @@ describe('Leverage Wallet Flow API', () => {
     const walletAfterAllClose = await getWallet(USER_1_ID);
     expect(Number(walletAfterAllClose.usdBalance)).toBe(1000);
     expect(Number(walletAfterAllClose.usdReserved)).toBe(0);
+  });
+
+  it('should use MARKET pool for leverage flow in ISOLATED mode', async () => {
+    await setIsolatedMarketOnlyBalance(USER_1_ID, 1000);
+
+    const marketBefore = await getPoolState(USER_1_ID, 'MARKET');
+    const mainBefore = await getPoolState(USER_1_ID, 'MAIN');
+
+    const createRes = await request(app)
+      .post('/orders')
+      .set('Authorization', bearerToken(user.idToken))
+      .send({
+        symbol: 'BTCUSDT',
+        side: 'LONG',
+        type: 'LIMIT',
+        mode: 'MARKET',
+        price: '100',
+        marginUsd: '100',
+        leverage: 50,
+      });
+
+    expect(createRes.status).toBe(201);
+
+    const marketAfter = await getPoolState(USER_1_ID, 'MARKET');
+    const mainAfter = await getPoolState(USER_1_ID, 'MAIN');
+
+    expect(Number(marketAfter.usdBalance)).toBe(Number(marketBefore.usdBalance) - 100);
+    expect(Number(marketAfter.usdReserved)).toBe(Number(marketBefore.usdReserved) + 100);
+    expect(Number(mainAfter.usdBalance)).toBe(Number(mainBefore.usdBalance));
+    expect(Number(mainAfter.usdReserved)).toBe(Number(mainBefore.usdReserved));
   });
 
   afterAll(async () => {

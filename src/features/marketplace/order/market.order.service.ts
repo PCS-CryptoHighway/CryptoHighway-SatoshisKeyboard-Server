@@ -134,6 +134,7 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
               {
                 userId: data.userId,
                 amount: totalAmount,
+                pool: 'TERMINAL',
               },
               {
                 type: WalletTransactionType.RESERVE,
@@ -152,6 +153,7 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
               {
                 userId: data.userId,
                 amount: quote.estimatedTotal,
+                pool: 'TERMINAL',
               },
               {
                 type: WalletTransactionType.RESERVE,
@@ -438,6 +440,7 @@ async function cancelMarketOrderTx(
         await releaseFunds(tx, {
           userId: order.userId,
           amount: order.reservedAmount,
+          pool: 'TERMINAL',
         });
       }
     } else {

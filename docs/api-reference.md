@@ -392,6 +392,12 @@ Response (`data.action`):
 - `SCALED_WITH_NEW_BALANCE`
 - `ROTATED_TO_NEW_SIGNAL`
 
+Not:
+
+- Signal işlemleri `ACTIVITY` havuzu üzerinden çalışır.
+- Cüzdan `ISOLATED` moddaysa `ACTIVITY` bakiyesi kullanılır.
+- Cüzdan `CROSS` moddaysa wallet servis mapping'i nedeniyle ortak bakiye (`MAIN`) kullanılır.
+
 ---
 
 ### Statistics

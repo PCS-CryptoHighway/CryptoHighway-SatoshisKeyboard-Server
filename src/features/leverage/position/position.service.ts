@@ -24,11 +24,13 @@ import {
   PositionSide,
   PositionStatus,
   OrderSource,
+  WalletPool,
 } from '@prisma/client';
 import { calculatePnL } from '../../../utils/pnl';
 import { getCurrentPrice } from '../binance/binance.service';
 import { consumeUserItemByCode } from '../../user/item/user.item.service';
 import { BulkJobOptions } from 'bullmq';
+import { getPoolByOrderSource } from '../../wallet/wallet.pool-map';
 
 const feeCurrencyForMode = (_mode: PositionMode) => 'GOLD' as const;
 const calculateFee = (leverage: number) => Math.floor(leverage / 100);
@@ -52,11 +54,13 @@ const calculateLiquidationPrice = (
 export const createPosition = async (data: unknown, tx: TxOnly) => {
   try {
     const parsed = validate(createPositionCommandSchema, data);
+    const positionPool = getPoolByOrderSource(parsed.source);
     logger.debug('createPosition.start', { data });
     await withDrawFunds(tx, {
       userId: parsed.userId,
       amount: parsed.marginUsd,
       source: 'RESERVED',
+      pool: positionPool,
     });
 
     const liquidationPrice = calculateLiquidationPrice(
@@ -278,6 +282,7 @@ export const closePosition = async (data: unknown) => {
           userId,
           amount: refund,
           source: 'BALANCE',
+          pool: getPoolByOrderSource(currentPos.source),
         });
       }
       const updatedCount = await tx.position.updateMany({
@@ -557,17 +562,21 @@ const processBulkClose = async (userId: string, positions: Position[], reasonCod
 
   if (calculatedPositions.length === 0) return [];
 
-  const totalRefund = calculatedPositions.reduce(
-    (acc, curr) => acc.plus(curr.refundAmount),
-    new Decimal(0),
-  );
-
   await prisma.$transaction(async tx => {
-    if (totalRefund.gt(0)) {
+    const refundByPool = new Map<WalletPool, Decimal>();
+    for (const item of calculatedPositions) {
+      if (item.refundAmount.lte(0)) continue;
+      const pool = getPoolByOrderSource(item.original.source);
+      const current = refundByPool.get(pool) ?? new Decimal(0);
+      refundByPool.set(pool, current.plus(item.refundAmount));
+    }
+
+    for (const [pool, amount] of refundByPool.entries()) {
       await depositFunds(tx, {
         userId,
-        amount: totalRefund,
+        amount,
         source: 'BALANCE',
+        pool,
       });
     }
 

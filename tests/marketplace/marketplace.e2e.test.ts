@@ -38,6 +38,43 @@ const getWalletState = async (session: TestAuthSession, userId: string) => {
   };
 };
 
+const getPoolState = async (
+  userId: string,
+  pool: 'MAIN' | 'ACTIVITY' | 'TERMINAL' | 'MARKET',
+) => {
+  const wallet = await prisma.wallet.findUnique({
+    where: { userId },
+    include: { poolBalances: true },
+  });
+  if (!wallet) throw new Error(`wallet not found for user ${userId}`);
+  const poolBalance = wallet.poolBalances.find(p => p.pool === pool);
+  if (!poolBalance) throw new Error(`${pool} pool not found for wallet ${wallet.id}`);
+  return poolBalance;
+};
+
+const setIsolatedTerminalOnlyBalance = async (userId: string, terminalBalance: number) => {
+  const wallet = await prisma.wallet.findUnique({
+    where: { userId },
+    include: { poolBalances: true },
+  });
+  if (!wallet) throw new Error(`wallet not found for user ${userId}`);
+
+  await prisma.wallet.update({
+    where: { id: wallet.id },
+    data: { mode: 'ISOLATED' },
+  });
+
+  for (const pb of wallet.poolBalances) {
+    await prisma.walletPoolBalance.update({
+      where: { walletId_pool: { walletId: wallet.id, pool: pb.pool } },
+      data: {
+        usdBalance: pb.pool === 'TERMINAL' ? terminalBalance : 0,
+        usdReserved: 0,
+      },
+    });
+  }
+};
+
 const getUserItemState = async (session: TestAuthSession, userId: string, itemId: string) => {
   const res = await request(app)
     .get(`/users/${userId}/items/${itemId}`)
@@ -640,5 +677,33 @@ describe('Marketplace API e2e', () => {
 
     expect(cancelRes.status).toBe(403);
     expect(String(cancelRes.body.message)).toMatch(/only cancel your own orders/i);
+  });
+
+  it('should use TERMINAL pool for marketplace USD reservation in ISOLATED mode', async () => {
+    await setIsolatedTerminalOnlyBalance(anotherUser.localId, 1000);
+
+    const terminalBefore = await getPoolState(anotherUser.localId, 'TERMINAL');
+    const mainBefore = await getPoolState(anotherUser.localId, 'MAIN');
+
+    const createRes = await request(app)
+      .post('/marketplace/orders')
+      .set('Authorization', bearerToken(anotherUser.idToken))
+      .send({
+        tradePairId: GOLD_USD_PAIR_ID,
+        side: 'BUY',
+        type: 'LIMIT',
+        price: '10',
+        quantity: 5,
+      });
+
+    expect(createRes.status).toBe(201);
+
+    const terminalAfter = await getPoolState(anotherUser.localId, 'TERMINAL');
+    const mainAfter = await getPoolState(anotherUser.localId, 'MAIN');
+
+    expect(Number(terminalAfter.usdBalance)).toBe(Number(terminalBefore.usdBalance) - 50);
+    expect(Number(terminalAfter.usdReserved)).toBe(Number(terminalBefore.usdReserved) + 50);
+    expect(Number(mainAfter.usdBalance)).toBe(Number(mainBefore.usdBalance));
+    expect(Number(mainAfter.usdReserved)).toBe(Number(mainBefore.usdReserved));
   });
 });
