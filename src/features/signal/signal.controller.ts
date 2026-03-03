@@ -1,9 +1,13 @@
-import { NextFunction, Response } from 'express';
+﻿import { NextFunction, Response } from 'express';
 import { AuthRequest } from '../../core/types/request';
-import { applySignal, createSignal, getCurrentSignal } from './signal.service';
+import {
+  applySignal,
+  createSignal,
+  getCurrentSignal,
+  getSignalCards,
+  getSignalHistory,
+} from './signal.service';
 import { HttpError } from '../../core/types/error';
-
-//TODO: TESTLER YAZILACAK
 
 export const createSignalHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
@@ -27,6 +31,34 @@ export const getCurrentSignalHandler = async (
   }
 };
 
+export const getSignalHistoryHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    if (!req.user) throw new HttpError(401, 'Unauthorized');
+    const result = await getSignalHistory(req.user.uid, req.query);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getSignalCardsHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    if (!req.user) throw new HttpError(401, 'Unauthorized');
+    const result = await getSignalCards(req.user.uid, req.query);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const applySignalHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     if (!req.user) throw new HttpError(401, 'Unauthorized');
@@ -36,3 +68,4 @@ export const applySignalHandler = async (req: AuthRequest, res: Response, next: 
     next(error);
   }
 };
+

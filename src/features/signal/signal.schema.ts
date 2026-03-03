@@ -1,4 +1,4 @@
-import { z } from 'zod';
+﻿import { z } from 'zod';
 
 export const signalAssetSchema = z.object({
   symbol: z.string().min(1),
@@ -40,3 +40,33 @@ export const createSignalCommandSchema = z.object({
     },
   ),
 });
+
+export const getSignalHistoryRequestSchema = z.object({
+  query: z.object({
+    cursor: z.string().optional(),
+    limit: z
+      .string()
+      .optional()
+      .transform(v => (v ? parseInt(v, 10) : 20))
+      .refine(v => Number.isInteger(v) && v > 0 && v <= 100, {
+        message: 'Limit must be between 1 and 100',
+      }),
+    from: z
+      .string()
+      .optional()
+      .refine(v => v === undefined || !Number.isNaN(new Date(v).getTime()), {
+        message: 'from must be a valid date string',
+      }),
+    to: z
+      .string()
+      .optional()
+      .refine(v => v === undefined || !Number.isNaN(new Date(v).getTime()), {
+        message: 'to must be a valid date string',
+      }),
+    includeCurrent: z
+      .string()
+      .optional()
+      .transform(v => v === 'true'),
+  }),
+});
+

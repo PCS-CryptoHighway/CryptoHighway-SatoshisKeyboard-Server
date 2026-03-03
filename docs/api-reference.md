@@ -324,7 +324,73 @@ Authentication gerektirir: `Authorization: Bearer <token>`
 | ------ | ------------------ | -------------- | ----- |
 | `POST` | `/signals`         | Sinyal oluştur | ADMIN |
 | `GET`  | `/signals/current` | Güncel sinyal  | USER  |
+| `GET`  | `/signals/history` | Signal geçmişi | USER  |
+| `GET`  | `/signals/cards`   | Signal card geçmişi (Official/Player PnL) | USER  |
 | `POST` | `/signals/apply`   | Sinyali uygula | USER  |
+
+#### GET /signals/history
+
+Query:
+
+```txt
+cursor=<base64>&limit=20&from=2026-01-01T00:00:00.000Z&to=2026-03-01T00:00:00.000Z&includeCurrent=true
+```
+
+Response:
+
+```json
+{
+  "data": [
+    {
+      "id": "signal-id",
+      "createdAt": "2026-03-02T12:00:00.000Z",
+      "assets": [{ "symbol": "BTCUSDT", "percentage": 55 }]
+    }
+  ],
+  "cursor": "next-cursor",
+  "limit": 20
+}
+```
+
+#### GET /signals/cards
+
+Query:
+
+```txt
+cursor=<base64>&limit=20&includeCurrent=false
+```
+
+Response:
+
+```json
+{
+  "data": [
+    {
+      "id": "session-id",
+      "status": "CLOSED",
+      "entryAt": "2026-03-01T09:25:00.000Z",
+      "exitAt": "2026-03-03T11:25:00.000Z",
+      "officialEntryAt": "2026-03-01T09:25:00.000Z",
+      "officialExitAt": "2026-03-03T11:25:00.000Z",
+      "officialPnlPercent": "5.100000",
+      "playerPnlPercent": "3.700000"
+    }
+  ],
+  "cursor": "next-cursor",
+  "limit": 20
+}
+```
+
+#### POST /signals/apply
+
+Response (`data.action`):
+
+- `APPLIED_FIRST_TIME`
+- `NOOP_ALREADY_APPLIED`
+- `NOOP_FOLLOWING`
+- `REOPENED_AFTER_MANUAL_CLOSE`
+- `SCALED_WITH_NEW_BALANCE`
+- `ROTATED_TO_NEW_SIGNAL`
 
 ---
 

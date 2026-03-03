@@ -77,6 +77,7 @@ model User {
   userRewardProgresses    UserRewardProgress[]
   earlyUserReward         EarlyUserReward?
   lfaScoreEntries         LFAScoreEntry[]
+  userSignalSessions      UserSignalSession[]
   refunds                 Refund[]
   marketOrders            MarketOrder[]               @relation("MarketOrders")
   marketItemReservations  MarketItemReservation[]
@@ -667,6 +668,7 @@ model Order {
 model Position {
   id               String               @id @default(uuid())
   orderId          String?
+  signalSessionId  String?
   userId           String
   symbol           String
   side             PositionSide
@@ -688,8 +690,9 @@ model Position {
   source           OrderSource          @default(MARKETPLACE)
   actioned         Boolean              @default(false)
 
-  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  order Order? @relation(fields: [orderId], references: [id])
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order         Order?            @relation(fields: [orderId], references: [id])
+  signalSession UserSignalSession? @relation(fields: [signalSessionId], references: [id], onDelete: SetNull)
 
   @@unique([orderId])
   @@index([userId, status])
@@ -729,6 +732,73 @@ model Signal {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+enum SignalCycleStatus {
+  OPEN
+  CLOSED
+}
+
+enum UserSignalSessionStatus {
+  OPEN
+  CLOSED
+}
+
+model SignalCycle {
+  id            String            @id @default(uuid())
+  signalHash    String
+  startSignalId String
+  endSignalId   String?
+  startedAt     DateTime
+  endedAt       DateTime?
+  status        SignalCycleStatus @default(OPEN)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  assets   SignalCycleAsset[]
+  sessions UserSignalSession[]
+
+  @@index([status, startedAt])
+}
+
+model SignalCycleAsset {
+  id                 String   @id @default(uuid())
+  cycleId            String
+  symbol             String
+  percentage         Float
+  officialEntryPrice Decimal  @db.Decimal(36, 6)
+  officialExitPrice  Decimal? @db.Decimal(36, 6)
+
+  cycle SignalCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+
+  @@unique([cycleId, symbol])
+}
+
+model UserSignalSession {
+  id                   String                  @id @default(uuid())
+  userId               String
+  cycleId              String
+  status               UserSignalSessionStatus @default(OPEN)
+  playerEntryAt        DateTime
+  playerExitAt         DateTime?
+  officialEntryAt      DateTime
+  officialExitAt       DateTime?
+  contributionUsd      Decimal                 @default(0) @db.Decimal(36, 6)
+  lastTargetAppliedUsd Decimal                 @default(0) @db.Decimal(36, 6)
+  realizedPnlUsd       Decimal                 @default(0) @db.Decimal(36, 6)
+  officialPnlPercent   Decimal?                @db.Decimal(36, 6)
+  playerPnlPercent     Decimal?                @db.Decimal(36, 6)
+  deviatedAt           DateTime?
+  lastSeenSignalId     String
+  createdAt            DateTime                @default(now())
+  updatedAt            DateTime                @updatedAt
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cycle     SignalCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  positions Position[]
+
+  @@unique([userId, cycleId])
+  @@index([userId, status, playerEntryAt])
 }
 
 model SignalAsset {
