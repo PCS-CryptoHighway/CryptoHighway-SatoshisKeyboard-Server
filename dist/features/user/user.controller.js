@@ -17,15 +17,24 @@ const user_mapper_1 = require("./user.mapper");
 const subscription_service_1 = require("../subscription/subscription.service");
 const redis_service_1 = require("../../core/services/redis.service");
 const firebase_1 = __importDefault(require("../../core/config/firebase"));
+const logger_1 = __importDefault(require("../../core/config/logger"));
 /** Kimliği doğrulanmış kullanıcıyı oluşturur. */
 async function createUserHandler(req, res, next) {
     try {
         const email = req.user.email;
         if (email) {
-            const preVerified = await (0, redis_service_1.getCache)(`pre-verified:${email}`);
-            if (preVerified) {
-                await firebase_1.default.auth().updateUser(req.user.uid, { emailVerified: true });
-                await (0, redis_service_1.delCache)(`pre-verified:${email}`);
+            try {
+                const preVerified = await (0, redis_service_1.getCache)(`pre-verified:${email}`);
+                if (preVerified) {
+                    await firebase_1.default.auth().updateUser(req.user.uid, { emailVerified: true });
+                    await (0, redis_service_1.delCache)(`pre-verified:${email}`);
+                }
+            }
+            catch (error) {
+                logger_1.default.warn('user.create.preverify.cache.unavailable', {
+                    email,
+                    error: String(error?.message ?? error),
+                });
             }
         }
         const command = (0, user_mapper_1.toCreateCommand)(req);

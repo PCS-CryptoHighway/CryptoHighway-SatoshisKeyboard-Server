@@ -67,7 +67,7 @@ export const validateApiKey = (requiredScopes: string[], apiKeyName: string) => 
       }
 
       // Adım 5: Kullanım istatistiklerini güncelle (bu işlemi beklemeden de yapabiliriz)
-      prisma.apiKey
+      await prisma.apiKey
         .update({
           where: { id: apiKey.id },
           data: {
@@ -77,7 +77,12 @@ export const validateApiKey = (requiredScopes: string[], apiKeyName: string) => 
             },
           },
         })
-        .catch(err => console.error('Failed to update API key usage stats:', err)); // Hata olursa logla ama akışı durdurma
+        .catch(err => {
+          logger.warn('apikey.usage.update.failed', {
+            apiKeyId: apiKey.id,
+            error: String((err as Error)?.message ?? err),
+          });
+        });
 
       // Doğrulama başarılı. İsteğe bağlı olarak sonraki adımlarda kullanmak üzere
       // `req` objesine kullanıcı/anahtar bilgilerini ekleyebiliriz.
@@ -89,3 +94,4 @@ export const validateApiKey = (requiredScopes: string[], apiKeyName: string) => 
     }
   };
 };
+

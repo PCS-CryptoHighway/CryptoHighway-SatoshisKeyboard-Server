@@ -12,6 +12,7 @@ const problems_1 = require("../../utils/problems");
 const validate_1 = require("../../utils/validate");
 const configuration_schema_1 = require("./configuration.schema");
 const permission_service_1 = require("../../core/services/permission.service");
+const filter_parser_1 = require("../../utils/filter-parser");
 /** Konfigürasyon oluşturma use-case'i. */
 const createConfiguration = async (data) => {
     try {
@@ -100,12 +101,29 @@ const listConfiguration = async (req) => {
     try {
         (0, permission_service_1.ensurePermission)('configuration/QUERY', { allowRoles: ['ADMIN'] });
         logger_1.default.debug('configuration.list.start', { search, query, page, size, sort });
+        const where = (0, filter_parser_1.buildWhere)({
+            search,
+            query,
+            searchFields: ['key'],
+        });
+        const orderBy = typeof sort === 'string' && sort.length > 0
+            ? sort
+                .split(',')
+                .map(part => part.trim())
+                .filter(Boolean)
+                .map(part => {
+                const [key, dir] = part.split(':');
+                return { [key]: (dir?.toLowerCase() === 'asc' ? 'asc' : 'desc') };
+            })
+            : undefined;
         const isPaged = page !== undefined && size !== undefined;
         const [items, totalItems] = await Promise.all([
             db_1.default.configuration.findMany({
+                where,
+                ...(orderBy ? { orderBy } : {}),
                 ...(isPaged ? { skip: (page - 1) * size, take: size } : {}),
             }),
-            db_1.default.configuration.count(),
+            db_1.default.configuration.count({ where }),
         ]);
         if (isPaged) {
             const safeSize = Math.max(size, 1);

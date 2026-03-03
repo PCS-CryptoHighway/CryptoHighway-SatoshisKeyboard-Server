@@ -28,7 +28,6 @@ const createP2POffer = async (command) => {
         const result = await db_1.default.$transaction(async (tx) => {
             await (0, wallet_service_1.reserveFunds)(tx, {
                 userId: cmd.ownerId,
-                currency: cmd.baseAsset,
                 amount: new client_1.Prisma.Decimal(cmd.totalQty),
             });
             const offer = await tx.p2POffer.create({

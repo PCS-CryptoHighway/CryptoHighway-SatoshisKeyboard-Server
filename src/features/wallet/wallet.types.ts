@@ -3,8 +3,15 @@ import {
   fundsReservationCommandSchema,
   moneyCommandSchema,
   transferOneToOneCommandSchema,
+  poolTransferCommandSchema,
+  setDistributionRequestSchema,
+  setWalletModeRequestSchema,
 } from './wallet.schema';
 
-export type MoneyCommand = z.infer<typeof moneyCommandSchema>;
-export type TransferOneToOneCommand = z.infer<typeof transferOneToOneCommandSchema>;
-export type FundsReservationCommand = z.infer<typeof fundsReservationCommandSchema>;
+/** Fonksiyon parametreleri olarak kullanılacak input tipleri (opsiyonel alanlar korunur). */
+export type MoneyCommand = z.input<typeof moneyCommandSchema>;
+export type TransferOneToOneCommand = z.input<typeof transferOneToOneCommandSchema>;
+export type FundsReservationCommand = z.input<typeof fundsReservationCommandSchema>;
+export type PoolTransferCommand = z.input<typeof poolTransferCommandSchema>;
+export type SetWalletModeInput = z.infer<typeof setWalletModeRequestSchema>['body'];
+export type SetDistributionInput = z.infer<typeof setDistributionRequestSchema>['body'];

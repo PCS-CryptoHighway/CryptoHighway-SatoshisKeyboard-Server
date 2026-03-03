@@ -22,8 +22,7 @@ import { addUserItemByCode, consumeUserItemByCode } from '../../user/item/user.i
 // };
 
 const calculateFee = (leverage: number) => Math.floor(leverage / 100);
-const feeCurrencyForMode = (mode: PositionMode) =>
-  mode === PositionMode.CRYPTO_MARKET ? 'PCS' : 'GOLD';
+const feeCurrencyForMode = (_mode: PositionMode) => 'GOLD' as const;
 
 export const createOrder = async (data: unknown) => {
   try {
@@ -34,19 +33,10 @@ export const createOrder = async (data: unknown) => {
       const feeCurrency = feeCurrencyForMode(cmd.mode);
       await reserveFunds(tx, {
         userId: cmd.userId,
-        currency: 'USD',
         amount: cmd.marginUsd,
       });
       if (fee > 0) {
-        if (feeCurrency === 'GOLD') {
-          await consumeUserItemByCode(tx, cmd.userId, 'GOLD', fee);
-        } else {
-          await reserveFunds(tx, {
-            userId: cmd.userId,
-            currency: feeCurrency as any,
-            amount: fee,
-          });
-        }
+        await consumeUserItemByCode(tx, cmd.userId, feeCurrency, fee);
       }
       const filledPrice = cmd.type === 'MARKET' ? await getCurrentPrice(cmd.symbol) : null;
       const order = await tx.order.create({
@@ -174,19 +164,10 @@ export const closeOrder = async (orderId: string, userId: string) => {
       const order = updatedOrder[0];
       if (order.fee > 0) {
         const feeCurrency = feeCurrencyForMode(order.mode);
-        if (feeCurrency === 'GOLD') {
-          await addUserItemByCode(tx, userId, 'GOLD', order.fee);
-        } else {
-          await releaseFunds(tx, {
-            userId,
-            currency: feeCurrency as any,
-            amount: order.fee,
-          });
-        }
+        await addUserItemByCode(tx, userId, feeCurrency, order.fee);
       }
       await releaseFunds(tx, {
         userId,
-        currency: 'USD',
         amount: order.marginUsd,
       });
       return order;

@@ -6,6 +6,7 @@ module.exports = {
   testEnvironment: 'node',
   testMatch: ['**/*.test.ts'],
   setupFiles: ['<rootDir>/tests/setup/test-env.ts'],
+  setupFilesAfterEnv: ['<rootDir>/tests/setup/test-teardown.ts'],
   moduleFileExtensions: ['ts', 'js'],
   maxWorkers: 1,
   clearMocks: true,

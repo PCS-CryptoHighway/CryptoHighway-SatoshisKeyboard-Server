@@ -25,13 +25,8 @@ export const runPortfolioSnapshot = async () => {
         data: {
           walletId: wallet.id,
           usdBalance: netWorth.usdBalance,
-          pcsBalance: 0,
-          goldBalance: 0,
           inventoryUsdValue: netWorth.inventoryValue,
           totalNetWorthUsd: netWorth.total,
-          // Handling unique constraint violation (if run twice in same hour/day?)
-          // Schema matches on snapshotDate (datetime).
-          // If we run efficiently, timestamp will differ.
         },
       });
       count++;

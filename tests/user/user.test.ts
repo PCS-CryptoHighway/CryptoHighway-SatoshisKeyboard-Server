@@ -192,7 +192,7 @@ describe('PUT /users', () => {
   });
 
   it('should return 401 if auth token is missing', async () => {
-    const res = await request(app).put('/users').send({ avatarUrl: updatedAvatar });
+    const res = await request(app).put('/users/fake-id').send({ avatarUrl: updatedAvatar });
     console.log(res.body);
     expect(res.status).toBe(401);
   });

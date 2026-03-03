@@ -162,14 +162,22 @@ Konum: `src/features/user-me`
 
 Konum: `src/features/wallet`
 
-- Amaç: Cüzdan CRUD ve sorgulama, Solana adresi validasyonu.
-- Temel Endpointler: CRUD ve query (paged/list)
+- Amaç: Cüzdan CRUD ve USD bakiye yönetimi. **4-Pool Mimarisini** (Main, Activity, Terminal, Market) barındırır.
+- Mimari Detaylar:
+  - **Cross Mode**: Tüm havuzlar tek bir global bakiyeyi paylaşır (Varsayılan).
+  - **Isolated Mode**: Her havuzun bakiyesi (`WalletPoolBalance`) bağımsızdır.
+  - **Distribution**: İzole modda fonların havuzlara nasıl dağıtılacağını belirler (Manual vs Automatic).
+- Temel Endpointler:
+  - CRUD ve query (paged/list)
+  - PATCH `/wallet/mode`: Cross/Isolated mod değişimi
+  - PUT `/wallet/distribution`: Otomatik dağıtım yüzdelerini belirleme
+  - POST `/wallet/pool-transfer`: İzole modda havuzlar arası transfer
+- Detay: `docs/feature_wallet.md` dosyasına bakın.
 - Dosyalar:
-  - `wallet.controller.ts`: CRUD ve listeleme handler’ları, includes ile modelleme.
+  - `wallet.controller.ts`: CRUD, mod değişimi, transfer handler’ları.
   - `wallet.routes.ts`: Endpoint ve permission tanımları.
-  - `wallet.schema.ts`: Create/Update/Id şemaları; Solana adres regex kontrolü.
-  - `wallet.service.ts`: CRUD, validasyon, event dinleyicileri (UserCreated → wallet oluşturma), sayfalama.
-  - `wallet.fetchers.ts` (varsa), `wallet.types.ts`.
+  - `wallet.schema.ts`: Mod değişimi, transfer ve dağıtım için Zod şemaları.
+  - `wallet.service.ts`: Çapraz/İzole bakiye çözümlemesi, otomatik dağıtım motoru, core işlem fonksiyonları (`depositFunds`, `withDrawFunds`).
 
 ## Leaderboard
 

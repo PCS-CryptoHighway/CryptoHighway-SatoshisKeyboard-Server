@@ -3,13 +3,13 @@ import logger from '../../core/config/logger';
 import { prismaProblems } from '../../utils/problems';
 import { HttpError } from '../../core/types/error';
 import { Decimal } from '@prisma/client/runtime/library';
-import { depositFunds } from '../wallet/wallet.service';
 import {
   getPreRegistrationCount,
   isPreRegisteredEmail,
 } from '../pre-registration/pre-registration.service';
 import { sendNotificationEvent } from '../notification/notification.queue';
 import { NotificationTopic } from '@prisma/client';
+import { addUserItemByCode } from '../user/item/user.item.service';
 
 const EARLY_USER_TOTAL_SLOTS = 10_000;
 const EARLY_USER_REWARD_GOLD = new Decimal('1000000');
@@ -81,11 +81,7 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
         });
         return;
       }
-      await depositFunds(tx, {
-        userId: user.id,
-        currency: 'GOLD',
-        amount: EARLY_USER_REWARD_GOLD,
-      });
+      await addUserItemByCode(tx, user.id, 'GOLD', EARLY_USER_REWARD_GOLD.toNumber());
       await tx.earlyUserReward.create({
         data: {
           userId: user.id,

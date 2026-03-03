@@ -55,10 +55,13 @@ async function updateItemSupply(manualTrigger = false) {
 }
 // Register Cron Job (Runs at 00:00 every day)
 // Only valid if this file is imported in the main server entry
-exports.itemSupplyJob = node_cron_1.default.schedule('0 0 * * *', () => {
-    updateItemSupply().catch(err => logger_1.default.error('[SupplyJob] Cron failed', err));
-}, {
-    // @ts-ignore
-    scheduled: false, // Don't auto-start, let the server start it if needed
-});
+const shouldRegisterItemSupplyJob = process.env.NODE_ENV !== 'test';
+exports.itemSupplyJob = shouldRegisterItemSupplyJob
+    ? node_cron_1.default.schedule('0 0 * * *', () => {
+        updateItemSupply().catch(err => logger_1.default.error('[SupplyJob] Cron failed', err));
+    }, {
+        // @ts-ignore
+        scheduled: false, // Don't auto-start, let the server start it if needed
+    })
+    : null;
 //# sourceMappingURL=update-item-supply.job.js.map

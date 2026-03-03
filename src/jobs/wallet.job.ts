@@ -24,8 +24,6 @@ export const processDailyWalletSnapshots = async () => {
           data: {
             walletId: wallet.id,
             usdBalance: netWorth.usdBalance,
-            pcsBalance: 0,
-            goldBalance: 0,
             inventoryUsdValue: netWorth.inventoryValue,
             totalNetWorthUsd: netWorth.total,
             snapshotDate: new Date(),

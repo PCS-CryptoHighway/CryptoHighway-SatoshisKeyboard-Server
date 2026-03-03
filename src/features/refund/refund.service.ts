@@ -5,6 +5,7 @@ import { prismaProblems } from '../../utils/problems';
 import { PaymentProvider, PurchaseStatus, PurchaseType, RefundReason } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import { ensurePermission } from '../../core/services/permission.service';
+import { forceWithDrawFunds } from '../wallet/wallet.service';
 
 export interface ProcessRefundCommand {
   purchaseId: string;
@@ -84,23 +85,37 @@ export const processRefund = async (cmd: ProcessRefundCommand): Promise<RefundRe
 
         const wallet = await tx.wallet.findUnique({
           where: { userId: purchase.userId },
+          include: { poolBalances: true },
         });
 
         if (!wallet) {
           throw new HttpError(404, 'User wallet not found');
         }
 
-        // Zero Tolerance: Soru sorma, direkt düş
-        const field = currency === 'PCS' ? 'pcsBalance' : 'usdBalance';
-        const currentBalance = wallet[field] as Decimal;
+        const currentBalance = wallet.poolBalances.reduce(
+          (sum, pb) => sum.plus(pb.usdBalance),
+          new Decimal(0),
+        );
         const newBalance = currentBalance.minus(amount);
 
         balanceAfterRefund = newBalance;
 
-        await tx.wallet.update({
-          where: { id: wallet.id },
-          data: { [field]: newBalance },
-        });
+        await forceWithDrawFunds(
+          tx,
+          {
+            userId: purchase.userId,
+            amount,
+            source: 'BALANCE',
+            pool: 'MAIN',
+          },
+          {
+            type: 'ADJUSTMENT',
+            referenceId: purchase.id,
+            referenceType: 'PURCHASE',
+            description: `Refund TOPUP (${cmd.reason})`,
+            meta: { reason: cmd.reason, provider: purchase.provider },
+          },
+        );
 
         logger.info('refund.topup.decremented', {
           userId: purchase.userId,

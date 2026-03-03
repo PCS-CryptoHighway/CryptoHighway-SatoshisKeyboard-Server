@@ -19,8 +19,9 @@ import { prismaProblems } from '../../utils/problems';
 import { ListItemRequest } from '../../core/types/schema';
 import logger from '../../core/config/logger';
 import { ListResult, PageResult } from '../../core/rest/result';
-import { Role } from '@prisma/client';
+import { Prisma, Role } from '@prisma/client';
 import { removeRoleCommandSchema } from './role.schema';
+import { buildWhere } from '../../utils/filter-parser';
 
 /** Rol oluşturma use-case'i. */
 export const createRole = async (data: CreateRoleCommand) => {
@@ -90,12 +91,33 @@ export const listRole = async (req: ListItemRequest) => {
   const { search, query, page, size, sort } = req.query;
   try {
     logger.debug('role.list.start', { search, query, page, size, sort });
+
+    const where = buildWhere({
+      search,
+      query,
+      searchFields: ['name'],
+    }) as Prisma.RoleWhereInput;
+
+    const orderBy =
+      typeof sort === 'string' && sort.length > 0
+        ? sort
+            .split(',')
+            .map(part => part.trim())
+            .filter(Boolean)
+            .map(part => {
+              const [key, dir] = part.split(':');
+              return { [key]: (dir?.toLowerCase() === 'asc' ? 'asc' : 'desc') as 'asc' | 'desc' };
+            })
+        : undefined;
+
     const isPaged = page !== undefined && size !== undefined;
     const [items, totalItems] = await Promise.all([
       prisma.role.findMany({
+        where,
+        ...(orderBy ? { orderBy } : {}),
         ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
       }),
-      prisma.role.count(),
+      prisma.role.count({ where }),
     ]);
 
     if (isPaged) {

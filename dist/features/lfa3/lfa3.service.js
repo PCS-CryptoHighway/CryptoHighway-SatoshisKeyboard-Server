@@ -28,7 +28,6 @@ const claimLfa3 = async (cmd) => {
             await (0, wallet_service_1.depositFunds)(tx, {
                 userId: userId,
                 amount: usdAmount,
-                currency: 'USD',
             });
         });
         logger_1.default.info('lfa3.claim.success', { userId, combo, usdAmount });

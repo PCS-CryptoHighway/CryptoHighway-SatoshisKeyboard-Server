@@ -62,8 +62,8 @@ describe('POST /store/items/:id/purchase', () => {
       .set('Authorization', `Bearer ${user.idToken}`);
     expect(buyerBefore.status).toBe(200);
 
-    const s0 = sellerBefore.body.usdBalance;
-    const b0 = buyerBefore.body.usdBalance;
+    const s0 = sellerBefore.body.data.usdBalance;
+    const b0 = buyerBefore.body.data.usdBalance;
 
     const bidRes = await request(app)
       .post(`/store/items/${id}/bid`)
@@ -95,8 +95,8 @@ describe('POST /store/items/:id/purchase', () => {
       .get(`/users/${user.localId}/wallet`)
       .set('Authorization', `Bearer ${user.idToken}`);
     expect(buyerAfter.status).toBe(200);
-    expect(Number(sellerAfter.body.usdBalance)).toBe(Number(s0) + price);
-    expect(Number(buyerAfter.body.usdBalance)).toBe(Number(b0) - price);
+    expect(Number(sellerAfter.body.data.usdBalance)).toBe(Number(s0) + price);
+    expect(Number(buyerAfter.body.data.usdBalance)).toBe(Number(b0) - price);
 
     const purchases = await request(app)
       .get(`/users/${user.localId}/store/purchases`)

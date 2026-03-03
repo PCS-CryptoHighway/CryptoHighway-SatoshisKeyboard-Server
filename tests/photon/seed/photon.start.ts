@@ -3,6 +3,49 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 const prisma = new PrismaClient();
+const ALL_POOLS = ['MAIN', 'ACTIVITY', 'TERMINAL', 'MARKET'] as const;
+
+async function ensureWalletPoolState(wallet: {
+  id: string;
+  usdBalance?: string | number;
+  usdReserved?: string | number;
+}) {
+  const mainBalance = wallet.usdBalance ?? 0;
+  const mainReserved = wallet.usdReserved ?? 0;
+
+  for (const pool of ALL_POOLS) {
+    await prisma.walletPoolBalance.upsert({
+      where: {
+        walletId_pool: {
+          walletId: wallet.id,
+          pool,
+        },
+      },
+      update: {},
+      create: {
+        walletId: wallet.id,
+        pool,
+        usdBalance: pool === 'MAIN' ? mainBalance : 0,
+        usdReserved: pool === 'MAIN' ? mainReserved : 0,
+      },
+    });
+
+    await prisma.walletDistribution.upsert({
+      where: {
+        walletId_pool: {
+          walletId: wallet.id,
+          pool,
+        },
+      },
+      update: {},
+      create: {
+        walletId: wallet.id,
+        pool,
+        percentage: pool === 'MAIN' ? 100 : 0,
+      },
+    });
+  }
+}
 
 export async function photonSeed() {
   const filePath = path.resolve(__dirname, 'user.seed.json');
@@ -103,7 +146,8 @@ export async function photonSeed() {
       update: {},
       create: {
         id: participant.id,
-        roomId: participant.roomId,
+        photonRoomId: participant.photonRoomId,
+        actorNumber: participant.actorNumber,
         userId: participant.userId,
       },
     });
@@ -113,8 +157,12 @@ export async function photonSeed() {
       where: { id: wallet.id },
       update: {},
       create: {
-        ...wallet,
+        id: wallet.id,
+        userId: wallet.userId,
+        mode: wallet.mode ?? 'CROSS',
+        distributionType: wallet.distributionType ?? 'MANUAL',
       },
     });
+    await ensureWalletPoolState(wallet);
   }
 }

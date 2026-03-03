@@ -1,6 +1,13 @@
 import request from 'supertest';
-import app from '../../src/app';
 import { resetDatabase } from '../utils/resetDatabase';
+
+jest.mock('../../src/features/health/health.servise', () => ({
+  checkDb: jest.fn().mockResolvedValue({ ok: true, status: 'ok' }),
+  checkFirebaseAdmin: jest.fn().mockResolvedValue({ ok: true, status: 'ok' }),
+  checkRedis: jest.fn().mockResolvedValue({ ok: true, status: 'ok' }),
+}));
+
+import app from '../../src/app';
 
 beforeAll(async () => {
   await resetDatabase();

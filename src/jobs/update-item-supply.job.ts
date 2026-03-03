@@ -57,13 +57,17 @@ export async function updateItemSupply(manualTrigger = false): Promise<{ updated
 
 // Register Cron Job (Runs at 00:00 every day)
 // Only valid if this file is imported in the main server entry
-export const itemSupplyJob = cron.schedule(
-  '0 0 * * *',
-  () => {
-    updateItemSupply().catch(err => logger.error('[SupplyJob] Cron failed', err));
-  },
-  {
-    // @ts-ignore
-    scheduled: false, // Don't auto-start, let the server start it if needed
-  },
-);
+const shouldRegisterItemSupplyJob = process.env.NODE_ENV !== 'test';
+
+export const itemSupplyJob = shouldRegisterItemSupplyJob
+  ? cron.schedule(
+      '0 0 * * *',
+      () => {
+        updateItemSupply().catch(err => logger.error('[SupplyJob] Cron failed', err));
+      },
+      {
+        // @ts-ignore
+        scheduled: false, // Don't auto-start, let the server start it if needed
+      },
+    )
+  : null;

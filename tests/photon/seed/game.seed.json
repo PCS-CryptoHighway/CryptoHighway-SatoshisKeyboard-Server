@@ -5,7 +5,8 @@
     "description": "Description for Game 1",
     "status": "ACTIVE",
     "icon": "https://placehold.co/64x64?text=Game+1",
-    "gameCode": "GAME_001"
+    "gameCode": "GAME_001",
+    "slug": "minerift"
   },
   {
     "id": "game-2",

@@ -121,7 +121,6 @@ const _processPurchaseTransaction = async (data, payload) => {
                 else {
                     await (0, wallet_service_1.depositFunds)(tx, {
                         amount: payload.amount,
-                        currency: payload.currency,
                         userId: data.userId,
                     });
                 }

@@ -100,7 +100,6 @@ export const finishMergefall = async (cmd: FinishMergefallCommand) => {
       });
       await depositFunds(tx, {
         userId: userId,
-        currency: GameCurrency.USD,
         amount: updated.score,
       });
       return updated;

@@ -14,6 +14,7 @@ import {
   updateGameRequestSchema,
 } from './game.schema';
 import { listItemRequestSchema } from '../../core/types/schema';
+import { requirePermission } from '../../core/middlewares/permission';
 
 const router = Router();
 
@@ -26,14 +27,39 @@ const router = Router();
  * GET    /            -> Oyun listele
  */
 
-router.post('/', validator(createGameRequestSchema), createGameHandler);
+router.post(
+  '/',
+  validator(createGameRequestSchema),
+  requirePermission('game/CREATE', ['ADMIN']),
+  createGameHandler,
+);
 
-router.put('/:id', validator(updateGameRequestSchema), updateGameHander);
+router.put(
+  '/:id',
+  validator(updateGameRequestSchema),
+  requirePermission('game/UPDATE', ['ADMIN']),
+  updateGameHander,
+);
 
-router.delete('/:id', validator(deleteGameRequestSchema), deleteGameHandler);
+router.delete(
+  '/:id',
+  validator(deleteGameRequestSchema),
+  requirePermission('game/DELETE', ['ADMIN']),
+  deleteGameHandler,
+);
 
-router.get('/:id', validator(getGameRequestSchema), getGameHandler);
+router.get(
+  '/:id',
+  validator(getGameRequestSchema),
+  requirePermission('game/READ', ['USER']),
+  getGameHandler,
+);
 
-router.get('/', validator(listItemRequestSchema), listGameHandler);
+router.get(
+  '/',
+  validator(listItemRequestSchema),
+  requirePermission('game/QUERY', ['USER']),
+  listGameHandler,
+);
 
 export default router;

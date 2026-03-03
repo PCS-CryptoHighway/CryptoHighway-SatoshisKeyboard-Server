@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GameCurrency, Prisma, SolanaWalletProvider } from '@prisma/client';
+import { Prisma, SolanaWalletProvider, WalletPool } from '@prisma/client';
 
 const base58Regex = /^[1-9A-HJ-NP-Za-km-z]+$/;
 
@@ -38,23 +38,68 @@ const decimalOrNumber = z
   ])
   .transform(v => (v instanceof Prisma.Decimal ? v : new Prisma.Decimal(v)));
 
+/** Para çekme / yatırma komutu. currency kaldırıldı — cüzdan artık sadece USD tutuyor. */
 export const moneyCommandSchema = z.object({
   userId: z.string().min(1, 'user id is required'),
-  currency: z.nativeEnum(GameCurrency),
-  amount: decimalOrNumber, // <— burada
+  amount: decimalOrNumber,
   source: z.enum(['BALANCE', 'RESERVED']).optional().default('BALANCE'),
+  pool: z.nativeEnum(WalletPool).optional().default('MAIN'),
 });
 
 export const transferOneToOneCommandSchema = z.object({
   fromUserId: z.string().min(1, 'from user id is required'),
   toUserId: z.string().min(1, 'to user id is required'),
-  currency: z.nativeEnum(GameCurrency),
-  amount: decimalOrNumber, // <— burada
+  amount: decimalOrNumber,
   source: z.enum(['BALANCE', 'RESERVED']).optional().default('BALANCE'),
 });
 
 export const fundsReservationCommandSchema = z.object({
   userId: z.string().min(1, 'user id is required'),
-  currency: z.nativeEnum(GameCurrency),
   amount: decimalOrNumber,
+  pool: z.nativeEnum(WalletPool).optional().default('MAIN'),
+});
+
+/** Schema: Havuzlar arası transfer (yalnızca ISOLATED modda) */
+export const poolTransferCommandSchema = z.object({
+  userId: z.string().min(1, 'user id is required'),
+  amount: decimalOrNumber,
+  fromPool: z.nativeEnum(WalletPool),
+  toPool: z.nativeEnum(WalletPool),
+});
+
+/** Schema: Cüzdan modunu değiştir */
+export const setWalletModeRequestSchema = z.object({
+  body: z.object({
+    mode: z.enum(['CROSS', 'ISOLATED']),
+    distributionType: z.enum(['MANUAL', 'AUTOMATIC']).optional(),
+  }),
+});
+
+/** Schema: Otomatik dağıtım yüzdeleri */
+export const setDistributionRequestSchema = z.object({
+  body: z.object({
+    distributions: z
+      .array(
+        z.object({
+          pool: z.nativeEnum(WalletPool),
+          percentage: z.number().int().min(0).max(100),
+        }),
+      )
+      .refine(
+        arr => {
+          const total = arr.reduce((sum, d) => sum + d.percentage, 0);
+          return total === 100;
+        },
+        { message: 'Distribution percentages must sum to 100' },
+      ),
+  }),
+});
+
+/** Schema: Havuzlar arası manuel transfer */
+export const poolTransferRequestSchema = z.object({
+  body: z.object({
+    amount: decimalOrNumber,
+    fromPool: z.nativeEnum(WalletPool),
+    toPool: z.nativeEnum(WalletPool),
+  }),
 });

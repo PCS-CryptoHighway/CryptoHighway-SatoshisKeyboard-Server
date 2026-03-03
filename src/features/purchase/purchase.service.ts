@@ -152,7 +152,6 @@ const _processPurchaseTransaction = async (
         } else {
           await depositFunds(tx, {
             amount: payload.amount,
-            currency: payload.currency,
             userId: data.userId,
           });
         }

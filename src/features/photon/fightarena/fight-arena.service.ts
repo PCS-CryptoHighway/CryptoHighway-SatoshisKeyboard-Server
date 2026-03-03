@@ -11,12 +11,7 @@ import {
 } from './fight-arena.schema';
 import { prismaProblems } from '../../../utils/problems';
 import prisma from '../../../core/config/db';
-import {
-  FightArenaParticipant,
-  FightArenaParticipantStatus,
-  FightArenaStatus,
-  GameCurrency,
-} from '@prisma/client';
+import { FightArenaParticipantStatus, FightArenaStatus } from '@prisma/client';
 import { FIGHT_ARENA_USD_REWARD } from './fight-arena.config';
 import { depositFunds } from '../../wallet/wallet.service';
 import { ListItemRequest } from '../../../core/types/schema';
@@ -254,7 +249,6 @@ export const completeFightArena = async (cmd: unknown) => {
       });
       await depositFunds(tx, {
         userId: winnerId,
-        currency: GameCurrency.USD,
         amount: FIGHT_ARENA_USD_REWARD,
       });
       const participants = await tx.fightArenaParticipant.findMany({

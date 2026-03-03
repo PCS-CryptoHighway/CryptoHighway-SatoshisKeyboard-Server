@@ -7,6 +7,7 @@ exports.refineItem = void 0;
 const db_1 = __importDefault(require("../../core/config/db"));
 const error_1 = require("../../core/types/error");
 const refinement_config_1 = require("./refinement.config");
+const wallet_service_1 = require("../wallet/wallet.service");
 /**
  * Refine an item (Upgrade level).
  * Transactional operation to ensure material consumption and cost deduction happens atomically.
@@ -90,7 +91,7 @@ const refineItem = async (userId, payload) => {
         // Calculate effective chance (base + boost additive)
         const effectiveChance = baseChance + boostItemsUsed * refinement_config_1.REFINEMENT_CONFIG.BOOST.CHANCE_PER_ITEM;
         // 4. Check & Deduct Currency Cost
-        const wallet = await tx.wallet.findUnique({ where: { userId } });
+        const wallet = await tx.wallet.findUnique({ where: { userId }, include: { poolBalances: true } });
         if (!wallet)
             throw new error_1.HttpError(404, 'Wallet not found');
         if (cost.currency === 'GOLD') {
@@ -116,12 +117,14 @@ const refineItem = async (userId, payload) => {
             });
         }
         else if (cost.currency === 'USD') {
-            if (wallet.usdBalance.toNumber() < cost.amount) {
+            const totalUsdBalance = wallet.poolBalances.reduce((sum, pb) => sum + pb.usdBalance.toNumber(), 0);
+            if (totalUsdBalance < cost.amount) {
                 throw new error_1.HttpError(400, 'Insufficient USD');
             }
-            await tx.wallet.update({
-                where: { userId },
-                data: { usdBalance: { decrement: cost.amount } },
+            await (0, wallet_service_1.withDrawFunds)(tx, {
+                userId,
+                amount: cost.amount,
+                source: 'BALANCE',
             });
         }
         // 5. Validate & Burn Material

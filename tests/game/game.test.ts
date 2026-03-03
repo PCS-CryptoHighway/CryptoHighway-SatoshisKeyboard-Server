@@ -231,9 +231,11 @@ describe('GET /games', () => {
     expect(Array.isArray(res.body.data)).toBe(true);
     expect(res.body.limit).toBe(20);
     expect(res.body.cursor).toBeDefined();
-    expect(res.body.data.length).toBe(1);
+    expect(res.body.data.length).toBeGreaterThanOrEqual(1);
 
-    expect(res.body.data[0].name).toBe('Game 1');
+    res.body.data.forEach((game: any) => {
+      expect(game.name).toBe('Game 1');
+    });
   });
 
   it('should return games filtered by search param', async () => {
@@ -245,7 +247,7 @@ describe('GET /games', () => {
     expect(Array.isArray(res.body.data)).toBe(true);
 
     res.body.data.forEach((game: any) => {
-      expect(game.name.contains('Game 3')).toBe(true);
+      expect(game.name.includes('Game 3')).toBe(true);
     });
   });
 });

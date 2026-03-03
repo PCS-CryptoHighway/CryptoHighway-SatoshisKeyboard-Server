@@ -2,19 +2,16 @@
   {
     "id": "wallet-01",
     "userId": "cgBPrnhhzmSVzfgyRxtBfUcKQ3w2",
-    "usdBalance": "0",
-    "pcsBalance": "0"
+    "usdBalance": "0"
   },
   {
     "id": "wallet-02",
     "userId": "t7NjtiGNWjbLR3a8U5NJUw3YIlB3",
-    "usdBalance": "0",
-    "pcsBalance": "0"
+    "usdBalance": "0"
   },
   {
     "id": "wallet-03",
     "userId": "CXPPXIugbMeDdeL0GBxUdTWgMvi2",
-    "usdBalance": "0",
-    "pcsBalance": "0"
+    "usdBalance": "0"
   }
 ]

@@ -6,8 +6,9 @@ import { CreatePermissionCommand, UpdatePermissionCommand } from './permission.t
 import { ListItemRequest } from '../../core/types/schema';
 import { createPermissionCommandSchema, updatePermissionCommandSchema } from './permission.schema';
 import { ListResult, PageResult } from '../../core/rest/result';
-import { Permission } from '@prisma/client';
+import { Permission, Prisma } from '@prisma/client';
 import { ensurePermission } from '../../core/services/permission.service';
+import { buildWhere } from '../../utils/filter-parser';
 
 /** Permission oluşturma use-case'i. */
 export const createPermission = async (data: CreatePermissionCommand) => {
@@ -80,12 +81,33 @@ export const listPermission = async (req: ListItemRequest) => {
     ensurePermission('permission/QUERY', { allowRoles: ['ADMIN'] });
     const { search, query, page, size, sort } = req.query;
     logger.debug('permission.list.start', { search, query, page, size, sort });
+
+    const where = buildWhere({
+      search,
+      query,
+      searchFields: ['resourceName', 'action'],
+    }) as Prisma.PermissionWhereInput;
+
+    const orderBy =
+      typeof sort === 'string' && sort.length > 0
+        ? sort
+            .split(',')
+            .map(part => part.trim())
+            .filter(Boolean)
+            .map(part => {
+              const [key, dir] = part.split(':');
+              return { [key]: (dir?.toLowerCase() === 'asc' ? 'asc' : 'desc') as 'asc' | 'desc' };
+            })
+        : undefined;
+
     const isPaged = page !== undefined && size !== undefined;
     const [items, totalItems] = await Promise.all([
       prisma.permission.findMany({
+        where,
+        ...(orderBy ? { orderBy } : {}),
         ...(isPaged ? { skip: (page! - 1) * size!, take: size! } : {}),
       }),
-      prisma.permission.count(),
+      prisma.permission.count({ where }),
     ]);
     if (isPaged) {
       const safeSize = Math.max(size!, 1);

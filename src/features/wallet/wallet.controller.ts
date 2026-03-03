@@ -1,6 +1,14 @@
 import { NextFunction, Response } from 'express';
 import { AuthRequest } from '../../core/types/request';
-import { createSolanaChallenge, linkSolanaWallet } from './wallet.service';
+import {
+  createSolanaChallenge,
+  linkSolanaWallet,
+  setWalletMode,
+  setDistribution,
+  transferBetweenPools,
+} from './wallet.service';
+import prisma from '../../core/config/db';
+import { WalletMode, WalletDistributionType } from '@prisma/client';
 
 export const createSolanaChallengeHandler = async (
   req: AuthRequest,
@@ -9,11 +17,10 @@ export const createSolanaChallengeHandler = async (
 ) => {
   try {
     const { publicKey } = req.body;
-    const command = {
-      userId: req.user?.uid,
+    const challenge = await createSolanaChallenge({
+      userId: req.user!.uid,
       publicKey,
-    };
-    const challenge = await createSolanaChallenge(command);
+    });
     res.status(201).json({ data: challenge });
   } catch (error) {
     next(error);
@@ -27,14 +34,58 @@ export const linkSolanaWalletHandler = async (
 ) => {
   try {
     const { publicKey, signature, challengeId, provider } = req.body;
-    const command = {
-      userId: req.user?.uid,
+    const result = await linkSolanaWallet({
+      userId: req.user!.uid,
       publicKey,
       signature,
       challengeId,
       provider,
-    };
-    const result = await linkSolanaWallet(command);
+    });
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const setWalletModeHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const { mode, distributionType } = req.body;
+    const result = await setWalletMode(
+      req.user!.uid,
+      mode as WalletMode,
+      distributionType as WalletDistributionType | undefined,
+    );
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const setDistributionHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { distributions } = req.body;
+    const result = await setDistribution(req.user!.uid, distributions);
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const poolTransferHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const { amount, fromPool, toPool } = req.body;
+    const result = await prisma.$transaction(async tx => {
+      return transferBetweenPools(tx, {
+        userId: req.user!.uid,
+        amount,
+        fromPool,
+        toPool,
+      });
+    });
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);

@@ -43,7 +43,7 @@ beforeAll(async () => {
 describe('POST /store/items', () => {
   it('should create store item and return 201', async () => {
     const userItem = await request(app)
-      .get(`/users/${user.localId}/items/useritem-1`)
+      .get(`/users/${user.localId}/items/item-1`)
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(userItem.status).toBe(200);
@@ -62,7 +62,7 @@ describe('POST /store/items', () => {
     expect(res.body.data.note).toBe('test note');
 
     const userItemAfter = await request(app)
-      .get(`/users/${user.localId}/items/useritem-1`)
+      .get(`/users/${user.localId}/items/item-1`)
       .set('Authorization', `Bearer ${user.idToken}`);
 
     expect(userItemAfter.status).toBe(200);
@@ -285,7 +285,7 @@ describe('DELETE /store/items/:id', () => {
     expect(res.status).toBe(201);
 
     const userItem = await request(app)
-      .get(`/users/${anotheruser.localId}/items/useritem-2`)
+      .get(`/users/${anotheruser.localId}/items/item-2`)
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
     const availableQuantity = userItem.body.data.availableQuantity;
     console.log('availableQuantity', availableQuantity);
@@ -306,7 +306,7 @@ describe('DELETE /store/items/:id', () => {
     expect(getRes.body.data.status).toBe('CANCELLED');
 
     const userItemAfter = await request(app)
-      .get(`/users/${anotheruser.localId}/items/useritem-2`)
+      .get(`/users/${anotheruser.localId}/items/item-2`)
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
     console.log('userItemAfter', userItemAfter.body);
     expect(userItemAfter.body.data.availableQuantity).toBe(availableQuantity + 1);

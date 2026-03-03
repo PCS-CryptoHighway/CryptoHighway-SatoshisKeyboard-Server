@@ -12,13 +12,19 @@ export function toCreateCommand(req: AuthRequest): CreateUserCommand {
   if (!email) {
     throw new HttpError(400, 'Email is required in token');
   }
+  const identitiesFromToken = user.firebase?.identities as Record<string, string[]> | undefined;
+  const identities =
+    identitiesFromToken && Object.keys(identitiesFromToken).length > 0
+      ? identitiesFromToken
+      : { email: [email] };
+
   const command: CreateUserCommand = {
     id,
     username,
     email,
     status: 'ACTIVE',
     provider: user.firebase.sign_in_provider,
-    identities: user.firebase.identities,
+    identities,
     platform,
     avatarUrl: avatarUrl,
     isVerified: user.email_verified ?? false,

@@ -147,13 +147,13 @@ describe('PUT /caravan/items', () => {
     const res = await updateCaravanItem(adminUser, {
       id: 'update-caravan-item-1',
       status: 'SCHEDULED',
-      startsAt: '2026-01-01T00:05:00.000Z',
-      endsAt: '2026-12-31T00:06:00.000Z',
+      startsAt: '2027-01-01T00:05:00.000Z',
+      endsAt: '2027-12-31T00:06:00.000Z',
     });
     expect(res.status).toBe(200);
     expect(res.body.data.status).toBe('SCHEDULED');
-    expect(res.body.data.startsAt).toBe('2026-01-01T00:00:00.000Z');
-    expect(res.body.data.endsAt).toBe('2026-12-31T00:00:00.000Z');
+    expect(res.body.data.startsAt).toBe('2027-01-01T00:00:00.000Z');
+    expect(res.body.data.endsAt).toBe('2027-12-31T00:00:00.000Z');
   });
 
   it('should update a caravan item with status ACTIVE with startsAt and endsAt', async () => {
@@ -243,9 +243,10 @@ describe('GET /caravan/items/:id & /caravan/items/current', () => {
     const res = await getCaravanItem(adminUser, 'invalid-caravan-item-id');
     expect(res.status).toBe(404);
   });
-  it('should not get a caravan item if it is not authorized', async () => {
-    const res = await getCaravanItem(user, 'caravan-item-1');
-    expect(res.status).toBe(403);
+  it('should return 404 for a non-active caravan item as user', async () => {
+    // Users can only see ACTIVE items; SCHEDULED items return 404
+    const res = await getCaravanItem(user, 'scheduled-caravan-item-1');
+    expect(res.status).toBe(404);
   });
   it('should get active caravan items', async () => {
     const res = await getCaravanItem(user, 'current');

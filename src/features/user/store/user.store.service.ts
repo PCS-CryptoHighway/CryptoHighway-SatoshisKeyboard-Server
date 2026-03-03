@@ -374,7 +374,6 @@ export const acceptStoreItemBid = async (storeItemBidId: string): Promise<StoreI
       await transferOneToOneFunds(tx, {
         fromUserId: updatedBid.bidderId,
         toUserId: updatedStoreItem.sellerId,
-        currency: updatedBid.currency,
         amount: updatedBid.bid,
         source: 'RESERVED',
       });
@@ -441,7 +440,6 @@ export const rejectStoreItemBid = async (storeItemBidId: string): Promise<StoreI
       });
       await releaseFunds(tx, {
         userId: updatedBid.bidderId,
-        currency: updatedBid.currency,
         amount: updatedBid.bid,
       });
       return {
@@ -540,7 +538,6 @@ export const cancelStoreItemBid = async (storeItemBidId: string): Promise<StoreU
       });
       await releaseFunds(tx, {
         userId: updatedBid.bidderId,
-        currency: updatedBid.currency,
         amount: updatedBid.bid,
       });
       return {

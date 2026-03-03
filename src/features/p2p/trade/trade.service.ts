@@ -2,16 +2,10 @@ import prisma, { TxOnly } from '../../../core/config/db';
 import logger from '../../../core/config/logger';
 import { HttpError } from '../../../core/types/error';
 import { validate } from '../../../utils/validate';
-import { fillP2POffer, getP2POffer, tryReserveOfferQty } from '../offer/offer.service';
+import { fillP2POffer, getP2POffer } from '../offer/offer.service';
 import { CreateP2PTradeCommand, createP2PTradeCommandSchema } from './trade.schema';
 import { P2POffer, Prisma } from '@prisma/client';
-import {
-  depositFunds,
-  getWalletByUserId,
-  transferOneToOneFunds,
-  withDrawFunds,
-} from '../../wallet/wallet.service';
-// import { getHotUsdtAta, buildEscrowMemo, USDT_DECIMALS, USDT_MINT } from '../onchain-helpers';
+import { transferOneToOneFunds } from '../../wallet/wallet.service';
 import { prismaProblems } from '../../../utils/problems';
 import { ListItemRequest } from '../../../core/types/schema';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
@@ -80,13 +74,11 @@ const offchainTrade = async (tx: TxOnly, cmd: CreateP2PTradeCommand, offer: P2PO
     await transferOneToOneFunds(tx, {
       fromUserId: cmd.buyerId,
       toUserId: offer.ownerId,
-      currency: offer.quoteAsset,
       amount: offer.unitPrice.mul(cmd.qty),
     });
     await transferOneToOneFunds(tx, {
       fromUserId: offer.ownerId,
       toUserId: cmd.buyerId,
-      currency: offer.baseAsset,
       amount: new Prisma.Decimal(cmd.qty),
       source: 'RESERVED',
     });

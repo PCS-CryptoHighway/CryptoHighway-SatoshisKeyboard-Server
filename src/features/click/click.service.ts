@@ -9,7 +9,6 @@ export const click = async (userId: string) => {
       await depositFunds(tx, {
         userId,
         amount: 1,
-        currency: 'USD',
       });
     });
   } catch (error) {

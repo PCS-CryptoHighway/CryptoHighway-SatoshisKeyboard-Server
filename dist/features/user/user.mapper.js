@@ -14,13 +14,17 @@ function toCreateCommand(req) {
     if (!email) {
         throw new error_1.HttpError(400, 'Email is required in token');
     }
+    const identitiesFromToken = user.firebase?.identities;
+    const identities = identitiesFromToken && Object.keys(identitiesFromToken).length > 0
+        ? identitiesFromToken
+        : { email: [email] };
     const command = {
         id,
         username,
         email,
         status: 'ACTIVE',
         provider: user.firebase.sign_in_provider,
-        identities: user.firebase.identities,
+        identities,
         platform,
         avatarUrl: avatarUrl,
         isVerified: user.email_verified ?? false,

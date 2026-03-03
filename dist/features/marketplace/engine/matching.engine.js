@@ -124,7 +124,6 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
             // Decrease Buyer's Reserved Balance (Spent)
             await (0, wallet_service_1.withDrawFunds)(tx, {
                 userId: buyerId,
-                currency: 'USD',
                 amount: totalDetails,
                 source: 'RESERVED',
             }, {
@@ -136,7 +135,6 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
             // Increase Seller's Balance (Available)
             await (0, wallet_service_1.depositFunds)(tx, {
                 userId: sellerId,
-                currency: 'USD',
                 amount: totalDetails,
             }, {
                 type: client_1.WalletTransactionType.TRADE_SELL,
@@ -254,7 +252,6 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
                     if (tradePair.quoteAsset === 'USD') {
                         await (0, wallet_service_1.releaseFunds)(tx, {
                             userId: order.userId,
-                            currency: 'USD',
                             amount: leftover,
                         }, {
                             type: client_1.WalletTransactionType.RELEASE,

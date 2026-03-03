@@ -3,24 +3,18 @@
     "id": "wallet-01",
     "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
     "usdBalance": 10000,
-    "pcsBalance": 10000,
-    "usdReserved": 0,
-    "pcsReserved": 0
+    "usdReserved": 0
   },
   {
     "id": "wallet-02",
     "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "usdBalance": 10000,
-    "pcsBalance": 10000,
-    "usdReserved": 0,
-    "pcsReserved": 0
+    "usdReserved": 0
   },
   {
     "id": "wallet-03",
     "userId": "KFlCr4bv35P6YJYcRwbe2yc2Onl2",
     "usdBalance": 10000,
-    "pcsBalance": 10000,
-    "usdReserved": 0,
-    "pcsReserved": 0
+    "usdReserved": 0
   }
 ]

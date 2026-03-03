@@ -9,7 +9,9 @@ const logger_1 = __importDefault(require("../../core/config/logger"));
 const error_1 = require("../../core/types/error");
 const problems_1 = require("../../utils/problems");
 const client_1 = require("@prisma/client");
+const library_1 = require("@prisma/client/runtime/library");
 const permission_service_1 = require("../../core/services/permission.service");
+const wallet_service_1 = require("../wallet/wallet.service");
 /**
  * Zero Tolerance Refund System
  *
@@ -63,18 +65,25 @@ const processRefund = async (cmd) => {
                 refundCurrency = currency;
                 const wallet = await tx.wallet.findUnique({
                     where: { userId: purchase.userId },
+                    include: { poolBalances: true },
                 });
                 if (!wallet) {
                     throw new error_1.HttpError(404, 'User wallet not found');
                 }
-                // Zero Tolerance: Soru sorma, direkt düş
-                const field = currency === 'PCS' ? 'pcsBalance' : 'usdBalance';
-                const currentBalance = wallet[field];
+                const currentBalance = wallet.poolBalances.reduce((sum, pb) => sum.plus(pb.usdBalance), new library_1.Decimal(0));
                 const newBalance = currentBalance.minus(amount);
                 balanceAfterRefund = newBalance;
-                await tx.wallet.update({
-                    where: { id: wallet.id },
-                    data: { [field]: newBalance },
+                await (0, wallet_service_1.forceWithDrawFunds)(tx, {
+                    userId: purchase.userId,
+                    amount,
+                    source: 'BALANCE',
+                    pool: 'MAIN',
+                }, {
+                    type: 'ADJUSTMENT',
+                    referenceId: purchase.id,
+                    referenceType: 'PURCHASE',
+                    description: `Refund TOPUP (${cmd.reason})`,
+                    meta: { reason: cmd.reason, provider: purchase.provider },
                 });
                 logger_1.default.info('refund.topup.decremented', {
                     userId: purchase.userId,

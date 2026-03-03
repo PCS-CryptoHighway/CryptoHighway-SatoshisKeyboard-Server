@@ -34,6 +34,7 @@ import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { MARKET_ORDER_CURSOR_DEFAULTS, MARKET_ORDER_SORT_CFG } from './market.order.config';
 import { marketOrderQueue } from './market.order.queue';
 import { sendNotificationEvent } from '../../notification/notification.queue';
+import { validate } from '../../../utils/validate';
 
 type MarketOrderWithTradePair = Prisma.MarketOrderGetPayload<{
   include: { tradePair: true };
@@ -50,7 +51,7 @@ const buildUnexpiredOpenOrderWhere = (now: Date): Prisma.MarketOrderWhereInput =
  */
 export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrderView }> {
   try {
-    const data = createMarketOrderCommandSchema.parse(cmd);
+    const data = validate(createMarketOrderCommandSchema, cmd);
     logger.debug('marketOrder.create.start', data);
     const result = await prisma.$transaction(async tx => {
       // 1) TradePair kontrolü
@@ -73,7 +74,7 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
         throw new HttpError(400, `Minimum quantity is ${tradePair.minQuantity}`);
       }
 
-      const orderExpiresAt = data.type === 'LIMIT' ? data.expiresAt ?? null : null;
+      const orderExpiresAt = data.type === 'LIMIT' ? (data.expiresAt ?? null) : null;
       if (data.type === 'LIMIT' && orderExpiresAt && orderExpiresAt.getTime() <= Date.now()) {
         throw new HttpError(400, 'expiresAt must be in the future');
       }
@@ -132,7 +133,6 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
               tx,
               {
                 userId: data.userId,
-                currency: 'USD',
                 amount: totalAmount,
               },
               {
@@ -151,7 +151,6 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
               tx,
               {
                 userId: data.userId,
-                currency: 'USD',
                 amount: quote.estimatedTotal,
               },
               {
@@ -336,7 +335,7 @@ export async function createMarketOrder(cmd: unknown): Promise<{ data: MarketOrd
  */
 export async function cancelMarketOrder(cmd: unknown): Promise<void> {
   try {
-    const data = cancelMarketOrderCommandSchema.parse(cmd);
+    const data = validate(cancelMarketOrderCommandSchema, cmd);
     logger.debug('marketOrder.cancel.start', data);
 
     const order = await prisma.marketOrder.findUnique({
@@ -433,16 +432,12 @@ async function cancelMarketOrderTx(
   // BUY side reservation cleanup
   if (order.side === 'BUY' && order.reservedAmount) {
     if (order.tradePair.quoteAsset === 'USD') {
-      const usedAmount = order.tradePair.lastPrice
-        ? order.tradePair.lastPrice.mul(order.filledQuantity)
-        : new Prisma.Decimal(0);
-      const remainingReserved = order.reservedAmount.minus(usedAmount);
-
-      if (remainingReserved.gt(0)) {
+      // reservedAmount field already represents currently locked (remaining) amount.
+      // On cancel, release all remaining reservation back to available balance.
+      if (order.reservedAmount.gt(0)) {
         await releaseFunds(tx, {
           userId: order.userId,
-          currency: 'USD',
-          amount: remainingReserved,
+          amount: order.reservedAmount,
         });
       }
     } else {
@@ -478,7 +473,7 @@ async function cancelMarketOrderTx(
  * Market Buy - En ucuzdan anında al
  */
 export async function marketBuy(cmd: unknown): Promise<{ data: MarketOrderView }> {
-  const data = marketBuyCommandSchema.parse(cmd);
+  const data = validate(marketBuyCommandSchema, cmd);
   return createMarketOrder({
     ...data,
     side: 'BUY',
@@ -490,7 +485,7 @@ export async function marketBuy(cmd: unknown): Promise<{ data: MarketOrderView }
  * Market Sell - En pahalıdan anında sat
  */
 export async function marketSell(cmd: unknown): Promise<{ data: MarketOrderView }> {
-  const data = marketSellCommandSchema.parse(cmd);
+  const data = validate(marketSellCommandSchema, cmd);
   return createMarketOrder({
     ...data,
     side: 'SELL',

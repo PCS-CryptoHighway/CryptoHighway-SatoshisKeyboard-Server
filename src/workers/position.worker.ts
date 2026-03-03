@@ -176,12 +176,13 @@ export class PositionWorker {
   }
 
   private scheduleReconnect() {
-    setTimeout(async () => {
+    const timer = setTimeout(async () => {
       if (!this.started) return;
       this.closeAllStreams();
       const symbols = await this.loadOpenPositions();
       await this.connectSpotAndSubscribe(symbols);
     }, 5000);
+    timer.unref?.();
   }
 
   // --- Cache ops ---
@@ -331,7 +332,8 @@ export class PositionWorker {
     } catch (e) {
       this.logger.error(`[PositionWorker] closePosition failed ${pos.id}`, e);
     } finally {
-      setTimeout(() => this.closingSet.delete(pos.id), 5000);
+      const timer = setTimeout(() => this.closingSet.delete(pos.id), 5000);
+      timer.unref?.();
     }
   }
 
@@ -369,7 +371,10 @@ export class PositionWorker {
     }
 
     // fetch wallet
-    const wallet = await this.prisma.wallet.findUnique({ where: { userId } });
+    const wallet = await this.prisma.wallet.findUnique({
+      where: { userId },
+      include: { poolBalances: true },
+    });
     if (!wallet) return;
 
     let unrealized = new Decimal(0);
@@ -382,8 +387,14 @@ export class PositionWorker {
       totalMargin = totalMargin.plus(new Decimal(pos.marginUsd));
     }
 
-    const balanceUsd = new Decimal(wallet.usdBalance);
-    const reservedUsd = new Decimal(wallet.usdReserved);
+    const balanceUsd = wallet.poolBalances.reduce(
+      (sum: Decimal, pb: { usdBalance: Decimal }) => sum.plus(pb.usdBalance),
+      new Decimal(0),
+    );
+    const reservedUsd = wallet.poolBalances.reduce(
+      (sum: Decimal, pb: { usdReserved: Decimal }) => sum.plus(pb.usdReserved),
+      new Decimal(0),
+    );
     const projected = balanceUsd.plus(totalMargin).plus(unrealized);
 
     const next = projected.toFixed(2);

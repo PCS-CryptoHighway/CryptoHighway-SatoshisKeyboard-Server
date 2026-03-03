@@ -104,7 +104,6 @@ const finishMergefall = async (cmd) => {
             });
             await (0, wallet_service_1.depositFunds)(tx, {
                 userId: userId,
-                currency: client_1.GameCurrency.USD,
                 amount: updated.score,
             });
             return updated;

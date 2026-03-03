@@ -5,7 +5,8 @@ const FULL_RESET_COMMAND = 'npm run test:prepare';
 let hasRunFullReset = false;
 
 const getResetMode = () => {
-  const mode = (process.env.TEST_DB_RESET_MODE || 'hybrid').toLowerCase();
+  // Default to light reset for speed; full reset can be enabled explicitly via env.
+  const mode = (process.env.TEST_DB_RESET_MODE || 'light').toLowerCase();
   if (mode === 'full' || mode === 'light' || mode === 'hybrid') return mode;
   return 'hybrid';
 };

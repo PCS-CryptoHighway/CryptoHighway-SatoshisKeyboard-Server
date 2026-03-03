@@ -3,9 +3,11 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getUsdWalletLeaderboard = exports.createSolanaChallenge = exports.releaseFunds = exports.reserveFunds = exports.transferOneToOneFunds = exports.getWalletByUserId = exports.getWallet = exports.deleteWallet = exports.createWallet = void 0;
+exports.getUsdWalletLeaderboard = exports.createSolanaChallenge = exports.setDistribution = exports.setWalletMode = exports.transferBetweenPools = exports.releaseFunds = exports.reserveFunds = exports.transferOneToOneFunds = exports.getWalletByUserId = exports.getWallet = exports.deleteWallet = exports.createWallet = void 0;
 exports.withDrawFunds = withDrawFunds;
 exports.depositFunds = depositFunds;
+exports.forceWithDrawFunds = forceWithDrawFunds;
+exports.distributePoolBalances = distributePoolBalances;
 exports.linkSolanaWallet = linkSolanaWallet;
 const logger_1 = __importDefault(require("../../core/config/logger"));
 const wallet_schema_1 = require("./wallet.schema");
@@ -21,26 +23,63 @@ const crypto_1 = __importDefault(require("crypto"));
 const time_1 = require("../../utils/time");
 const bs58_1 = __importDefault(require("bs58"));
 const tweetnacl_1 = __importDefault(require("tweetnacl"));
-const cursor_helper_1 = require("../../utils/cursor-helper");
-const wallet_config_1 = require("./wallet.config");
 const library_1 = require("@prisma/client/runtime/library");
-const binance_service_1 = require("../leverage/binance/binance.service");
+const keyset_helpers_1 = require("../../utils/keyset-helpers");
 const BASE_BALANCE = '3000';
-const VUSD_PACK_AMOUNT = new library_1.Decimal('10000000');
-const VUSD_PACK_PRICE_USD = new library_1.Decimal('5.5');
-const VUSD_UNIT_PRICE_USD = VUSD_PACK_PRICE_USD.div(VUSD_PACK_AMOUNT);
-const GOLD_PACK_AMOUNT = new library_1.Decimal('100000');
-const GOLD_PACK_PRICE_USD = new library_1.Decimal('5');
-const GOLD_UNIT_PRICE_USD = GOLD_PACK_PRICE_USD.div(GOLD_PACK_AMOUNT);
-/** Cüzdan oluşturma use-case'i. */
+// ────────────────────────────────────────────────────────────────
+// Ortak Yardımcılar
+// ────────────────────────────────────────────────────────────────
+async function lockWalletByUserId(db, userId) {
+    await db.$queryRawUnsafe(`SELECT 1 FROM "Wallet" WHERE "userId" = $1 FOR UPDATE`, userId);
+    const wallet = await db.wallet.findUnique({ where: { userId } });
+    if (!wallet)
+        throw new error_1.HttpError(404, `Wallet for user: ${userId} is not found`);
+    return wallet;
+}
+async function lockPoolBalance(db, walletId, pool) {
+    await db.$queryRawUnsafe(`SELECT 1 FROM "WalletPoolBalance" WHERE "walletId" = $1 AND "pool" = $2::"WalletPool" FOR UPDATE`, walletId, pool);
+    const pb = await db.walletPoolBalance.findUnique({
+        where: { walletId_pool: { walletId, pool } },
+    });
+    if (!pb)
+        throw new error_1.HttpError(404, `Pool balance not found: ${pool}`);
+    return pb;
+}
+function getOperationalPool(wallet, pool) {
+    return wallet.mode === client_1.WalletMode.CROSS ? 'MAIN' : pool;
+}
+async function sumWalletPools(db, walletId) {
+    const poolBalances = await db.walletPoolBalance.findMany({ where: { walletId } });
+    const usdBalance = poolBalances.reduce((sum, pb) => sum.plus(pb.usdBalance), new library_1.Decimal(0));
+    const usdReserved = poolBalances.reduce((sum, pb) => sum.plus(pb.usdReserved), new library_1.Decimal(0));
+    return { usdBalance, usdReserved };
+}
+async function logTransaction(db, walletId, amount, balanceBefore, balanceAfter, meta, pool) {
+    await db.walletTransaction.create({
+        data: {
+            walletId,
+            currency: 'USD',
+            amount: new library_1.Decimal(amount),
+            balanceBefore,
+            balanceAfter,
+            type: meta.type,
+            referenceId: meta.referenceId,
+            referenceType: meta.referenceType,
+            description: meta.description,
+            meta: meta.meta ?? {},
+            status: client_1.WalletTransactionStatus.COMPLETED,
+            pool: pool ?? null,
+        },
+    });
+}
+// ────────────────────────────────────────────────────────────────
+// Cüzdan Oluşturma & Silme
+// ────────────────────────────────────────────────────────────────
+/** Cüzdan oluşturma. 4 adet WalletPoolBalance satırı ve varsayılan dağıtımlar oluşturur. */
 const createWallet = async (userId, db = db_1.default) => {
     try {
         logger_1.default.debug('wallet.create.start', { userId });
-        const existingWallet = await db.wallet.findUnique({
-            where: {
-                userId,
-            },
-        });
+        const existingWallet = await db.wallet.findUnique({ where: { userId } });
         if (existingWallet) {
             logger_1.default.info('wallet.create.exists', { userId });
             return existingWallet;
@@ -48,9 +87,26 @@ const createWallet = async (userId, db = db_1.default) => {
         const result = await db.wallet.create({
             data: {
                 userId,
-                usdBalance: BASE_BALANCE,
-                pcsBalance: 0,
+                mode: client_1.WalletMode.CROSS,
+                distributionType: client_1.WalletDistributionType.MANUAL,
             },
+        });
+        // 4 havuz bakiyesi oluştur (hepsi 0 başlangıç)
+        await db.walletPoolBalance.createMany({
+            data: wallet_utils_1.ALL_POOLS.map(pool => ({
+                walletId: result.id,
+                pool,
+                usdBalance: pool === 'MAIN' ? BASE_BALANCE : 0,
+                usdReserved: 0,
+            })),
+        });
+        // Varsayılan dağıtım: MAIN %100, diğerleri %0
+        await db.walletDistribution.createMany({
+            data: wallet_utils_1.ALL_POOLS.map(pool => ({
+                walletId: result.id,
+                pool,
+                percentage: pool === 'MAIN' ? 100 : 0,
+            })),
         });
         logger_1.default.info('wallet.create.success', { walletId: result.id, userId: result.userId });
         return result;
@@ -62,7 +118,7 @@ const createWallet = async (userId, db = db_1.default) => {
     }
 };
 exports.createWallet = createWallet;
-/** Cüzdan silme use-case'i. */
+/** Cüzdan silme. */
 const deleteWallet = async (id) => {
     try {
         logger_1.default.debug('wallet.delete.start', { id });
@@ -76,13 +132,14 @@ const deleteWallet = async (id) => {
     }
 };
 exports.deleteWallet = deleteWallet;
-/** Tekil cüzdan sorgusu. */
+// ────────────────────────────────────────────────────────────────
+// Cüzdan Sorgulama
+// ────────────────────────────────────────────────────────────────
+/** Tekil cüzdan sorgusu (id ile). */
 const getWallet = async (id) => {
     try {
         logger_1.default.debug('wallet.get.start', { id });
-        const result = await db_1.default.wallet.findUnique({
-            where: { id },
-        });
+        const result = await db_1.default.wallet.findUnique({ where: { id } });
         if (!result)
             throw new error_1.HttpError(404, `Wallet with id: ${id} is not found`);
         return result;
@@ -94,79 +151,24 @@ const getWallet = async (id) => {
     }
 };
 exports.getWallet = getWallet;
+/** Kullanıcı ID'si ile cüzdan sorgusu (havuz bakiyeleri + dağıtımlar dahil). */
 const getWalletByUserId = async (userId) => {
-    // ... existing implementation remains same ...
     try {
-        const todayStart = new Date();
-        todayStart.setHours(0, 0, 0, 0);
-        const [wallet, goldStats] = await Promise.all([
-            db_1.default.wallet.findUnique({
-                where: { userId },
-                include: {
-                    walletSnapshots: {
-                        where: { snapshotDate: { gte: todayStart } },
-                        take: 1,
-                        orderBy: { snapshotDate: 'asc' },
-                    },
-                },
-            }),
-            calculateUserGoldStats(userId),
-        ]);
+        const wallet = await db_1.default.wallet.findUnique({
+            where: { userId },
+            include: {
+                poolBalances: true,
+                distributions: true,
+            },
+        });
         if (!wallet)
             throw new error_1.HttpError(404, `Wallet for user: ${userId} is not found`);
-        const currentUsd = wallet.usdBalance ?? new library_1.Decimal(0);
-        const currentGold = goldStats.goldBalance; // Client'ın beklediği net bakiye
-        let snapshot = wallet.walletSnapshots[0];
-        // Snapshot yoksa, yeni hesaplanan Gold verisiyle oluşturuyoruz
-        if (!snapshot) {
-            snapshot = await db_1.default.walletSnapshot.create({
-                data: {
-                    walletId: wallet.id,
-                    usdBalance: currentUsd,
-                    goldBalance: currentGold, // Hesaplanan net gold
-                    pcsBalance: wallet.pcsBalance ?? new library_1.Decimal(0),
-                    snapshotDate: todayStart,
-                },
-            });
-            logger_1.default.info('wallet.snapshot.lazy_created', { userId, walletId: wallet.id });
-        }
-        const btcPriceUsdt = await (0, binance_service_1.getCurrentPrice)('BTCUSDT').catch(() => new library_1.Decimal(0));
-        // Toplam USD değeri hesaplama (USD + Gold Değeri)
-        const currentTotalUsdValue = currentUsd
-            .mul(VUSD_UNIT_PRICE_USD)
-            .plus(currentGold.mul(GOLD_UNIT_PRICE_USD));
-        let btcBalance = '0';
-        if (btcPriceUsdt.gt(0)) {
-            const btcDecimal = currentTotalUsdValue
-                .div(btcPriceUsdt)
-                .toDecimalPlaces(8, library_1.Decimal.ROUND_DOWN);
-            btcBalance = btcDecimal.toFixed(8).replace(/\.?0+$/, '');
-            if (btcBalance.endsWith('.'))
-                btcBalance = btcBalance.slice(0, -1);
-        }
-        const snapTotalUsdValue = snapshot.usdBalance
-            .mul(VUSD_UNIT_PRICE_USD)
-            .plus(snapshot.goldBalance.mul(GOLD_UNIT_PRICE_USD));
-        // PnL Hesaplamaları
-        const totalPnL = calculatePnL(currentTotalUsdValue, snapTotalUsdValue);
-        const usdPnL = calculatePnL(currentUsd, snapshot.usdBalance);
-        const goldPnL = calculatePnL(currentGold, snapshot.goldBalance);
-        // Wallet objesinden eski gold alanlarını (varsa) ve teknik alanları ayıklıyoruz
-        const { walletSnapshots, createdAt, updatedAt, 
-        // @ts-ignore - Schema'dan silindiğinde hata vermemesi için
-        goldBalance: _oldBal, 
-        // @ts-ignore
-        goldReserved: _oldRes, ...walletData } = wallet;
+        const usdBalance = wallet.poolBalances.reduce((sum, pb) => sum.plus(pb.usdBalance), new library_1.Decimal(0));
+        const usdReserved = wallet.poolBalances.reduce((sum, pb) => sum.plus(pb.usdReserved), new library_1.Decimal(0));
         return {
-            ...walletData,
-            goldBalance: goldStats.goldBalance.toString(),
-            goldReserved: goldStats.goldReserved.toString(),
-            btcBalance,
-            pnl: {
-                total: totalPnL,
-                usd: usdPnL,
-                gold: goldPnL,
-            },
+            ...wallet,
+            usdBalance,
+            usdReserved,
         };
     }
     catch (error) {
@@ -176,85 +178,67 @@ const getWalletByUserId = async (userId) => {
     }
 };
 exports.getWalletByUserId = getWalletByUserId;
-async function logTransaction(db, walletId, currency, amount, balanceBefore, balanceAfter, meta) {
-    await db.walletTransaction.create({
-        data: {
-            walletId,
-            currency,
-            amount: new library_1.Decimal(amount),
-            balanceBefore,
-            balanceAfter,
-            type: meta.type,
-            referenceId: meta.referenceId,
-            referenceType: meta.referenceType,
-            description: meta.description,
-            meta: meta.meta ?? {},
-            status: client_1.WalletTransactionStatus.COMPLETED,
-        },
-    });
-}
+// ────────────────────────────────────────────────────────────────
+// Para Çekme (Withdraw)
+// ────────────────────────────────────────────────────────────────
+/**
+ * Para çekme.
+ * CROSS modda: Wallet.usdBalance üzerinden çalışır (pool yok sayılır).
+ * ISOLATED modda: Belirtilen pool'un WalletPoolBalance satırından çeker.
+ */
 async function withDrawFunds(db, cmd, meta) {
     try {
-        const { amount, userId, currency, source = 'BALANCE' } = wallet_schema_1.moneyCommandSchema.parse(cmd);
-        logger_1.default.debug('wallet.withdraw.start', { amount, userId, currency });
-        const field = source === 'BALANCE' ? (0, wallet_utils_1.balanceField)(currency) : (0, wallet_utils_1.reservedField)(currency);
+        const { amount, userId, source, pool } = wallet_schema_1.moneyCommandSchema.parse(cmd);
+        logger_1.default.debug('wallet.withdraw.start', { amount, userId, pool });
         const wallet = await lockWalletByUserId(db, userId);
-        const currentBalance = wallet[field];
-        const [ok, ruleErr] = await rules_service_1.rulesService.runRules('wallet.withdraw', {
-            currency,
-            currentBalance,
-            amount,
-        });
-        if (!ok)
-            throw ruleErr;
-        const newBalance = currentBalance.minus(amount);
-        const updated = await db.wallet.update({
-            where: { id: wallet.id },
-            data: { [field]: newBalance },
-        });
-        if (meta) {
-            await logTransaction(db, wallet.id, currency, amount, currentBalance, newBalance, meta);
-        }
-        logger_1.default.info('wallet.withdraw.success', {
-            userId,
-            currency,
-            amount: amount.toString(),
-            walletId: updated.id,
-        });
-        return updated;
+        const operationalPool = getOperationalPool(wallet, pool);
+        return await withdrawFromPool(db, wallet, operationalPool, source, amount, meta);
     }
     catch (error) {
         if (error instanceof error_1.HttpError)
             throw error;
         throw (0, problems_1.prismaProblems)(error, 'Wallet');
     }
+}
+async function withdrawFromPool(db, wallet, pool, source, amount, meta) {
+    const pb = await lockPoolBalance(db, wallet.id, pool);
+    const field = source === 'BALANCE' ? 'usdBalance' : 'usdReserved';
+    const currentBalance = pb[field];
+    const [ok, ruleErr] = await rules_service_1.rulesService.runRules('wallet.withdraw', {
+        currentBalance,
+        amount,
+    });
+    if (!ok)
+        throw ruleErr;
+    const newBalance = currentBalance.minus(amount);
+    await db.walletPoolBalance.update({
+        where: { walletId_pool: { walletId: wallet.id, pool } },
+        data: { [field]: newBalance },
+    });
+    if (meta) {
+        await logTransaction(db, wallet.id, amount, currentBalance, newBalance, meta, pool);
+    }
+    if (wallet.mode === client_1.WalletMode.ISOLATED && wallet.distributionType === client_1.WalletDistributionType.AUTOMATIC) {
+        await distributePoolBalances(db, wallet.id);
+    }
+    logger_1.default.info('wallet.withdraw.pool.success', {
+        userId: wallet.userId,
+        pool,
+        amount: amount.toString(),
+    });
+    return wallet;
 }
 async function depositFunds(db, cmd, meta) {
     try {
-        const { amount, userId, currency, source = 'BALANCE' } = wallet_schema_1.moneyCommandSchema.parse(cmd);
+        const { amount, userId, source, pool } = wallet_schema_1.moneyCommandSchema.parse(cmd);
         logger_1.default.debug('wallet.deposit.start', {
-            amount: amount.toString?.() ?? String(amount),
+            amount: amount.toString(),
             userId,
-            currency,
+            pool,
         });
-        const field = source === 'BALANCE' ? (0, wallet_utils_1.balanceField)(currency) : (0, wallet_utils_1.reservedField)(currency);
         const wallet = await lockWalletByUserId(db, userId);
-        const currentBalance = wallet[field];
-        const newBalance = currentBalance.plus(amount);
-        const updated = await db.wallet.update({
-            where: { id: wallet.id },
-            data: { [field]: newBalance },
-        });
-        if (meta) {
-            await logTransaction(db, wallet.id, currency, amount, currentBalance, newBalance, meta);
-        }
-        logger_1.default.info('wallet.deposit.success', {
-            userId,
-            currency,
-            amount: amount.toString?.() ?? String(amount),
-            walletId: updated.id,
-        });
-        return updated;
+        const operationalPool = getOperationalPool(wallet, pool);
+        return await depositToPool(db, wallet, operationalPool, source, amount, meta);
     }
     catch (error) {
         if (error instanceof error_1.HttpError)
@@ -262,33 +246,49 @@ async function depositFunds(db, cmd, meta) {
         throw (0, problems_1.prismaProblems)(error, 'Wallet');
     }
 }
+async function depositToPool(db, wallet, pool, source, amount, meta) {
+    const pb = await lockPoolBalance(db, wallet.id, pool);
+    const field = source === 'BALANCE' ? 'usdBalance' : 'usdReserved';
+    const currentBalance = pb[field];
+    const newBalance = currentBalance.plus(amount);
+    await db.walletPoolBalance.update({
+        where: { walletId_pool: { walletId: wallet.id, pool } },
+        data: { [field]: newBalance },
+    });
+    if (meta) {
+        await logTransaction(db, wallet.id, amount, currentBalance, newBalance, meta, pool);
+    }
+    if (wallet.mode === client_1.WalletMode.ISOLATED && wallet.distributionType === client_1.WalletDistributionType.AUTOMATIC) {
+        await distributePoolBalances(db, wallet.id);
+    }
+    logger_1.default.info('wallet.deposit.pool.success', {
+        userId: wallet.userId,
+        pool,
+        amount: amount.toString(),
+    });
+    return wallet;
+}
 const transferOneToOneFunds = async (db, cmd, meta) => {
     try {
-        const { amount, fromUserId, toUserId, currency, source = 'BALANCE', } = wallet_schema_1.transferOneToOneCommandSchema.parse(cmd);
+        const { amount, fromUserId, toUserId, source } = wallet_schema_1.transferOneToOneCommandSchema.parse(cmd);
         logger_1.default.debug('wallet.transfer.start', {
-            amount: amount.toString?.() ?? String(amount),
+            amount: amount.toString(),
             fromUserId,
             toUserId,
-            currency,
             source,
         });
-        // self-transfer: no-op
         if (fromUserId === toUserId) {
             const w = await lockWalletByUserId(db, fromUserId);
             logger_1.default.info('wallet.transfer.noop.self', {
                 userId: fromUserId,
-                currency,
-                amount: amount.toString?.() ?? String(amount),
+                amount: amount.toString(),
             });
             return { from: w, to: w };
         }
-        // 1) önce para çıkışı
-        const from = await withDrawFunds(db, { userId: fromUserId, currency, amount, source }, meta?.from);
-        // 2) sonra para girişi
-        const to = await depositFunds(db, { userId: toUserId, currency, amount }, meta?.to);
+        const from = await withDrawFunds(db, { userId: fromUserId, amount, source }, meta?.from);
+        const to = await depositFunds(db, { userId: toUserId, amount }, meta?.to);
         logger_1.default.info('wallet.transfer.success', {
-            currency,
-            amount: amount.toString?.() ?? String(amount),
+            amount: amount.toString(),
             fromUserId,
             toUserId,
             fromWalletId: from.id,
@@ -303,46 +303,21 @@ const transferOneToOneFunds = async (db, cmd, meta) => {
     }
 };
 exports.transferOneToOneFunds = transferOneToOneFunds;
+// ────────────────────────────────────────────────────────────────
+// Fon Rezervasyon & Serbest Bırakma
+// ────────────────────────────────────────────────────────────────
 /**
- * Aktif bakiyeden rezerv alanına aktarır (örn. teklif, işlem tutarı tutmak için)
+ * Aktif bakiyeden rezerv alanına aktarır.
+ * CROSS modda: Wallet alanları üzerinden çalışır.
+ * ISOLATED modda: Belirtilen pool'un WalletPoolBalance satırını kullanır.
  */
 const reserveFunds = async (db, cmd, meta) => {
     try {
-        const { userId, currency, amount } = wallet_schema_1.fundsReservationCommandSchema.parse(cmd);
-        logger_1.default.debug('wallet.reserveFunds.start', { userId, currency, amount });
-        // Wallet'ı kilitle (SELECT ... FOR UPDATE)
+        const { userId, amount, pool } = wallet_schema_1.fundsReservationCommandSchema.parse(cmd);
+        logger_1.default.debug('wallet.reserveFunds.start', { userId, amount, pool });
         const wallet = await lockWalletByUserId(db, userId);
-        const balField = (0, wallet_utils_1.balanceField)(currency);
-        const resField = (0, wallet_utils_1.reservedField)(currency);
-        const currentBalance = wallet[balField];
-        const currentReserved = wallet[resField];
-        if (currentBalance.lt(amount)) {
-            const errorCode = currency === 'PCS' ? 'INSUFFICIENT_PCS' : 'INSUFFICIENT_USD';
-            throw new error_1.HttpError(409, 'Insufficient funds', undefined, errorCode);
-        }
-        const newBalance = currentBalance.minus(amount);
-        const newReserved = currentReserved.plus(amount);
-        const updated = await db.wallet.update({
-            where: { id: wallet.id },
-            data: {
-                [balField]: newBalance,
-                [resField]: newReserved,
-            },
-        });
-        if (meta) {
-            // Reserve logic is usually moving from Balance -> Reserved.
-            // We log "RESERVE" transaction.
-            // Amount is effectively "Deducted" from Balance for reservation purposes.
-            await logTransaction(db, wallet.id, currency, amount, currentBalance, newBalance, meta);
-        }
-        logger_1.default.debug('wallet.reserveFunds.success', {
-            userId,
-            currency,
-            amount: amount.toString?.() ?? String(amount),
-            walletId: updated.id,
-            wallet: updated,
-        });
-        return updated;
+        const operationalPool = getOperationalPool(wallet, pool);
+        return await reserveFromPool(db, wallet, operationalPool, amount, meta);
     }
     catch (error) {
         if (error instanceof error_1.HttpError)
@@ -351,35 +326,41 @@ const reserveFunds = async (db, cmd, meta) => {
     }
 };
 exports.reserveFunds = reserveFunds;
-/**
- * Rezerv edilmiş fonu çözer, aktif bakiyeye geri aktarır
- */
+async function reserveFromPool(db, wallet, pool, amount, meta) {
+    const pb = await lockPoolBalance(db, wallet.id, pool);
+    const currentBalance = pb.usdBalance;
+    const currentReserved = pb.usdReserved;
+    if (currentBalance.lt(amount)) {
+        throw new error_1.HttpError(409, 'Insufficient funds', undefined, 'INSUFFICIENT_USD');
+    }
+    const newBalance = currentBalance.minus(amount);
+    const newReserved = currentReserved.plus(amount);
+    await db.walletPoolBalance.update({
+        where: { walletId_pool: { walletId: wallet.id, pool } },
+        data: {
+            usdBalance: newBalance,
+            usdReserved: newReserved,
+        },
+    });
+    if (meta) {
+        await logTransaction(db, wallet.id, amount, currentBalance, newBalance, meta, pool);
+    }
+    if (wallet.mode === client_1.WalletMode.ISOLATED && wallet.distributionType === client_1.WalletDistributionType.AUTOMATIC) {
+        await distributePoolBalances(db, wallet.id);
+    }
+    logger_1.default.debug('wallet.reserveFunds.pool.success', {
+        userId: wallet.userId,
+        pool,
+        amount: amount.toString(),
+    });
+    return wallet;
+}
 const releaseFunds = async (db, cmd, meta) => {
     try {
-        const { userId, currency, amount } = wallet_schema_1.fundsReservationCommandSchema.parse(cmd);
+        const { userId, amount, pool } = wallet_schema_1.fundsReservationCommandSchema.parse(cmd);
         const wallet = await lockWalletByUserId(db, userId);
-        const balField = (0, wallet_utils_1.balanceField)(currency);
-        const resField = (0, wallet_utils_1.reservedField)(currency);
-        const currentBalance = wallet[balField];
-        const currentReserved = wallet[resField];
-        if (currentReserved.lt(amount)) {
-            throw new error_1.HttpError(400, 'INVALID_RELEASE');
-        }
-        const newBalance = currentBalance.plus(amount);
-        const newReserved = currentReserved.minus(amount);
-        const updated = await db.wallet.update({
-            where: { id: wallet.id },
-            data: {
-                [balField]: newBalance,
-                [resField]: newReserved,
-            },
-        });
-        if (meta) {
-            // Release means Reserved -> Balance.
-            // Effectively "Adding" back to balance.
-            await logTransaction(db, wallet.id, currency, amount, currentBalance, newBalance, meta);
-        }
-        return updated;
+        const operationalPool = getOperationalPool(wallet, pool);
+        return await releaseToPool(db, wallet, operationalPool, amount, meta);
     }
     catch (error) {
         if (error instanceof error_1.HttpError)
@@ -388,14 +369,251 @@ const releaseFunds = async (db, cmd, meta) => {
     }
 };
 exports.releaseFunds = releaseFunds;
-async function lockWalletByUserId(db, userId) {
-    // Satırı kilitle (yarış koşullarını engelle)
-    await db.$queryRawUnsafe(`SELECT 1 FROM "Wallet" WHERE "userId" = $1 FOR UPDATE`, userId);
-    const wallet = await db.wallet.findUnique({ where: { userId } });
-    if (!wallet)
-        throw new error_1.HttpError(404, `Wallet for user: ${userId} is not found`);
+async function releaseToPool(db, wallet, pool, amount, meta) {
+    const pb = await lockPoolBalance(db, wallet.id, pool);
+    const currentBalance = pb.usdBalance;
+    const currentReserved = pb.usdReserved;
+    if (currentReserved.lt(amount)) {
+        throw new error_1.HttpError(400, 'INVALID_RELEASE');
+    }
+    const newBalance = currentBalance.plus(amount);
+    const newReserved = currentReserved.minus(amount);
+    await db.walletPoolBalance.update({
+        where: { walletId_pool: { walletId: wallet.id, pool } },
+        data: {
+            usdBalance: newBalance,
+            usdReserved: newReserved,
+        },
+    });
+    if (meta) {
+        await logTransaction(db, wallet.id, amount, currentBalance, newBalance, meta, pool);
+    }
+    if (wallet.mode === client_1.WalletMode.ISOLATED && wallet.distributionType === client_1.WalletDistributionType.AUTOMATIC) {
+        await distributePoolBalances(db, wallet.id);
+    }
     return wallet;
 }
+/**
+ * Sistem operasyonları için kural kontrolü yapmadan zorla bakiye düşer.
+ * Negatif bakiyeye izin verir (ör: refund chargeback).
+ */
+async function forceWithDrawFunds(db, cmd, meta) {
+    const amount = new library_1.Decimal(cmd.amount);
+    if (amount.lte(0)) {
+        throw new error_1.HttpError(400, 'Amount must be greater than 0');
+    }
+    const source = cmd.source ?? 'BALANCE';
+    const pool = cmd.pool ?? 'MAIN';
+    const wallet = await lockWalletByUserId(db, cmd.userId);
+    const operationalPool = getOperationalPool(wallet, pool);
+    const pb = await lockPoolBalance(db, wallet.id, operationalPool);
+    const field = source === 'BALANCE' ? 'usdBalance' : 'usdReserved';
+    const currentBalance = pb[field];
+    const newBalance = currentBalance.minus(amount);
+    await db.walletPoolBalance.update({
+        where: { walletId_pool: { walletId: wallet.id, pool: operationalPool } },
+        data: { [field]: newBalance },
+    });
+    if (meta) {
+        await logTransaction(db, wallet.id, amount, currentBalance, newBalance, meta, operationalPool);
+    }
+    logger_1.default.info('wallet.forceWithdraw.pool.success', {
+        userId: wallet.userId,
+        pool: operationalPool,
+        source,
+        amount: amount.toString(),
+        previous: currentBalance.toString(),
+        next: newBalance.toString(),
+    });
+    return wallet;
+}
+// ────────────────────────────────────────────────────────────────
+// Havuzlar Arası Transfer (Sadece ISOLATED mod)
+// ────────────────────────────────────────────────────────────────
+/**
+ * Havuzlar arası fon transferi (ISOLATED + MANUAL modda kullanılır).
+ * fromPool'dan toPool'a belirtilen miktarı aktarır.
+ */
+const transferBetweenPools = async (db, cmd) => {
+    try {
+        const { userId, amount, fromPool, toPool } = wallet_schema_1.poolTransferCommandSchema.parse(cmd);
+        logger_1.default.debug('wallet.poolTransfer.start', { userId, amount, fromPool, toPool });
+        if (fromPool === toPool) {
+            throw new error_1.HttpError(400, 'Cannot transfer to the same pool', undefined, 'SAME_POOL');
+        }
+        const wallet = await lockWalletByUserId(db, userId);
+        if (wallet.mode !== client_1.WalletMode.ISOLATED) {
+            throw new error_1.HttpError(400, 'Pool transfer only available in ISOLATED mode', undefined, 'NOT_ISOLATED');
+        }
+        if (wallet.distributionType === client_1.WalletDistributionType.AUTOMATIC) {
+            throw new error_1.HttpError(400, 'Pool transfer is not allowed in AUTOMATIC distribution mode', undefined, 'AUTO_MODE_POOL_TRANSFER_FORBIDDEN');
+        }
+        // Kaynak havuzdan çek
+        const sourcePb = await lockPoolBalance(db, wallet.id, fromPool);
+        const sourceBalance = sourcePb.usdBalance;
+        if (sourceBalance.lt(amount)) {
+            throw new error_1.HttpError(409, 'Insufficient pool balance', undefined, 'INSUFFICIENT_USD');
+        }
+        await db.walletPoolBalance.update({
+            where: { walletId_pool: { walletId: wallet.id, pool: fromPool } },
+            data: { usdBalance: sourceBalance.minus(amount) },
+        });
+        // Hedef havuza ekle
+        const targetPb = await lockPoolBalance(db, wallet.id, toPool);
+        const targetBalance = targetPb.usdBalance;
+        await db.walletPoolBalance.update({
+            where: { walletId_pool: { walletId: wallet.id, pool: toPool } },
+            data: { usdBalance: targetBalance.plus(amount) },
+        });
+        // Transaction log
+        await logTransaction(db, wallet.id, amount, sourceBalance, sourceBalance.minus(amount), {
+            type: client_1.WalletTransactionType.POOL_TRANSFER,
+            description: `Pool transfer: ${fromPool} → ${toPool}`,
+            meta: { fromPool, toPool },
+        }, fromPool);
+        logger_1.default.info('wallet.poolTransfer.success', {
+            userId,
+            amount: amount.toString(),
+            fromPool,
+            toPool,
+        });
+        return { fromPool, toPool, amount: amount.toString() };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Wallet.poolTransfer');
+    }
+};
+exports.transferBetweenPools = transferBetweenPools;
+// ────────────────────────────────────────────────────────────────
+// Otomatik Dağıtım Motoru
+// ────────────────────────────────────────────────────────────────
+/**
+ * Tüm havuzların toplam serbest USD bakiyesini yüzdelere göre yeniden dağıtır.
+ * Sadece ISOLATED + AUTOMATIC modda anlamlıdır.
+ * Reserved bakiyelere dokunmaz, sadece usdBalance'ları yeniden bölüştürür.
+ */
+async function distributePoolBalances(db, walletId) {
+    const distributions = await db.walletDistribution.findMany({
+        where: { walletId },
+    });
+    if (!distributions.length)
+        return;
+    const poolBalances = await db.walletPoolBalance.findMany({
+        where: { walletId },
+    });
+    // Toplam serbest bakiyeyi hesapla (tüm havuzların usdBalance toplamı)
+    const totalFreeBalance = poolBalances.reduce((sum, pb) => sum.plus(pb.usdBalance), new library_1.Decimal(0));
+    // Her havuza hedef bakiyeyi hesapla
+    for (const dist of distributions) {
+        const targetBalance = totalFreeBalance.mul(dist.percentage).div(100).floor();
+        await db.walletPoolBalance.update({
+            where: { walletId_pool: { walletId, pool: dist.pool } },
+            data: { usdBalance: targetBalance },
+        });
+    }
+    logger_1.default.debug('wallet.distribute.success', {
+        walletId,
+        totalFreeBalance: totalFreeBalance.toString(),
+    });
+}
+// ────────────────────────────────────────────────────────────────
+// Cüzdan Modu & Dağıtım Ayarları
+// ────────────────────────────────────────────────────────────────
+/**
+ * Cüzdan modunu değiştirir (CROSS ↔ ISOLATED).
+ * ISOLATED'dan CROSS'a geçişte: tüm havuz bakiyeleri konsolide edilir.
+ * CROSS'tan ISOLATED'a geçişte: mevcut bakiye MAIN havuzuna taşınır.
+ */
+const setWalletMode = async (userId, mode, distributionType) => {
+    try {
+        logger_1.default.debug('wallet.setMode.start', { userId, mode, distributionType });
+        return await db_1.default.$transaction(async (tx) => {
+            const wallet = await lockWalletByUserId(tx, userId);
+            const nextDistributionType = mode === client_1.WalletMode.CROSS
+                ? client_1.WalletDistributionType.MANUAL
+                : (distributionType ?? wallet.distributionType);
+            if (wallet.mode === mode && wallet.distributionType === nextDistributionType) {
+                return wallet;
+            }
+            const totals = await sumWalletPools(tx, wallet.id);
+            await tx.walletPoolBalance.update({
+                where: { walletId_pool: { walletId: wallet.id, pool: 'MAIN' } },
+                data: {
+                    usdBalance: totals.usdBalance,
+                    usdReserved: totals.usdReserved,
+                },
+            });
+            for (const pool of ['ACTIVITY', 'TERMINAL', 'MARKET']) {
+                await tx.walletPoolBalance.update({
+                    where: { walletId_pool: { walletId: wallet.id, pool } },
+                    data: { usdBalance: 0, usdReserved: 0 },
+                });
+            }
+            const updated = await tx.wallet.update({
+                where: { id: wallet.id },
+                data: {
+                    mode,
+                    distributionType: nextDistributionType,
+                },
+            });
+            if (mode === client_1.WalletMode.ISOLATED && nextDistributionType === client_1.WalletDistributionType.AUTOMATIC) {
+                await distributePoolBalances(tx, wallet.id);
+            }
+            logger_1.default.info('wallet.setMode.success', {
+                userId,
+                mode,
+                distributionType: updated.distributionType,
+            });
+            return updated;
+        });
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Wallet.setMode');
+    }
+};
+exports.setWalletMode = setWalletMode;
+const setDistribution = async (userId, distributions) => {
+    try {
+        logger_1.default.debug('wallet.setDistribution.start', { userId, distributions });
+        const total = distributions.reduce((sum, d) => sum + d.percentage, 0);
+        if (total !== 100) {
+            throw new error_1.HttpError(400, 'Distribution percentages must sum to 100');
+        }
+        return await db_1.default.$transaction(async (tx) => {
+            const wallet = await lockWalletByUserId(tx, userId);
+            if (wallet.mode !== client_1.WalletMode.ISOLATED) {
+                throw new error_1.HttpError(400, 'Distribution is only available in ISOLATED mode');
+            }
+            for (const dist of distributions) {
+                await tx.walletDistribution.upsert({
+                    where: { walletId_pool: { walletId: wallet.id, pool: dist.pool } },
+                    update: { percentage: dist.percentage },
+                    create: { walletId: wallet.id, pool: dist.pool, percentage: dist.percentage },
+                });
+            }
+            // Eğer ISOLATED + AUTOMATIC ise hemen dağıtım yap
+            if (wallet.mode === client_1.WalletMode.ISOLATED &&
+                wallet.distributionType === client_1.WalletDistributionType.AUTOMATIC) {
+                await distributePoolBalances(tx, wallet.id);
+            }
+            logger_1.default.info('wallet.setDistribution.success', { userId });
+            return { distributions };
+        });
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Wallet.setDistribution');
+    }
+};
+exports.setDistribution = setDistribution;
+// ────────────────────────────────────────────────────────────────
+// Solana Wallet Linking
+// ────────────────────────────────────────────────────────────────
 const CHALLENGE_TTL_MIN = 5;
 const createSolanaChallenge = async (cmd) => {
     try {
@@ -422,27 +640,13 @@ const createSolanaChallenge = async (cmd) => {
                     userId,
                     publicKey,
                     usedAt: null,
-                    expiresAt: {
-                        gt: issuedAt,
-                    },
+                    expiresAt: { gt: issuedAt },
                 },
-                data: {
-                    usedAt: issuedAt,
-                },
+                data: { usedAt: issuedAt },
             });
             return tx.walletLinkChallenge.create({
-                data: {
-                    userId,
-                    publicKey,
-                    message,
-                    nonce,
-                    expiresAt,
-                },
-                select: {
-                    id: true,
-                    expiresAt: true,
-                    message: true,
-                },
+                data: { userId, publicKey, message, nonce, expiresAt },
+                select: { id: true, expiresAt: true, message: true },
             });
         });
         return {
@@ -478,15 +682,21 @@ async function linkSolanaWallet(cmd) {
             },
         });
         if (!challenge) {
-            throw new error_1.HttpError(410, 'challenge_expired_or_not_found'); // 410 Gone
+            throw new error_1.HttpError(410, 'challenge_expired_or_not_found');
         }
         if (challenge.publicKey !== publicKey) {
             throw new error_1.HttpError(400, 'public_key_mismatch');
         }
         const msgBytes = new TextEncoder().encode(challenge.message);
-        const sigBytes = Buffer.from(signature, 'base64'); // client base64 gönderdi
-        const pubBytes = bs58_1.default.decode(publicKey);
-        const ok = tweetnacl_1.default.sign.detached.verify(msgBytes, sigBytes, pubBytes);
+        let ok = false;
+        try {
+            const sigBytes = Buffer.from(signature, 'base64');
+            const pubBytes = bs58_1.default.decode(publicKey);
+            ok = tweetnacl_1.default.sign.detached.verify(msgBytes, sigBytes, pubBytes);
+        }
+        catch {
+            ok = false;
+        }
         if (!ok) {
             throw new error_1.HttpError(400, 'invalid_signature');
         }
@@ -529,35 +739,73 @@ async function linkSolanaWallet(cmd) {
         throw (0, problems_1.prismaProblems)(error, 'Wallet');
     }
 }
+// ────────────────────────────────────────────────────────────────
+// Leaderboard
+// ────────────────────────────────────────────────────────────────
 const getUsdWalletLeaderboard = async (opts) => {
     const { cursor, limit } = opts;
     try {
         logger_1.default.debug('wallet.usdLeaderboard.get.start', { cursor, limit });
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
-        // Sıralama: usdBalance DESC, createdAt DESC (yeni cüzdan önde)
-        const orderByRaw = [
-            { usdBalance: 'desc' },
-            { createdAt: 'desc' },
-        ];
-        const result = await (0, cursor_helper_1.listWithCursorKeyset)({
-            prismaFindMany: args => db_1.default.wallet.findMany({
-                ...args,
-                include: { user: true },
-            }),
-            where: {},
-            orderByRaw,
-            cursor,
-            limit: take,
-            sortCfg: wallet_config_1.WALLET_USD_LEADERBOARD_SORT_CFG,
-            cursorDefaults: wallet_config_1.WALLET_USD_LEADERBOARD_CURSOR_DEFAULTS,
-            mapRow: row => ({
-                id: row.id,
-                name: row.user.name ?? null,
-                username: row.user.username,
-                avatarUrl: row.user.avatarUrl ?? '',
-                score: row.usdBalance.toString(),
-            }),
-        });
+        const decoded = (0, keyset_helpers_1.decodeCursor)(cursor);
+        let cursorWhere = client_1.Prisma.empty;
+        if (decoded?.score && decoded?.createdAt && decoded?.id) {
+            const score = new library_1.Decimal(decoded.score);
+            const createdAt = new Date(decoded.createdAt);
+            if (!Number.isNaN(createdAt.getTime())) {
+                cursorWhere = client_1.Prisma.sql `
+          AND (
+            pb.total_usd_balance < ${score}
+            OR (
+              pb.total_usd_balance = ${score}
+              AND (
+                w."createdAt" < ${createdAt}
+                OR (w."createdAt" = ${createdAt} AND w.id < ${decoded.id})
+              )
+            )
+          )
+        `;
+            }
+        }
+        const rows = await db_1.default.$queryRaw(client_1.Prisma.sql `
+      WITH pb AS (
+        SELECT
+          "walletId",
+          COALESCE(SUM("usdBalance"), 0)::numeric AS total_usd_balance
+        FROM "WalletPoolBalance"
+        GROUP BY "walletId"
+      )
+      SELECT
+        w.id,
+        w."createdAt",
+        u.username,
+        u.name,
+        u."avatarUrl" AS "avatarUrl",
+        COALESCE(pb.total_usd_balance, 0)::numeric AS score
+      FROM "Wallet" w
+      JOIN "User" u ON u.id = w."userId"
+      LEFT JOIN pb ON pb."walletId" = w.id
+      WHERE 1 = 1
+      ${cursorWhere}
+      ORDER BY score DESC, w."createdAt" DESC, w.id DESC
+      LIMIT ${take}
+    `);
+        const data = rows.map(row => ({
+            id: row.id,
+            name: row.name ?? null,
+            username: row.username,
+            avatarUrl: row.avatarUrl ?? '',
+            score: row.score.toString(),
+        }));
+        const last = rows[rows.length - 1];
+        const nextCursor = last
+            ? (0, keyset_helpers_1.encodeCursor)({
+                score: last.score.toString(),
+                createdAt: last.createdAt.toISOString(),
+                id: last.id,
+            })
+            : undefined;
+        const result = { data, cursor: nextCursor, limit: take };
         logger_1.default.info('wallet.usdLeaderboard.get.success', { count: result.data.length });
         return result;
     }
@@ -568,54 +816,7 @@ const getUsdWalletLeaderboard = async (opts) => {
     }
 };
 exports.getUsdWalletLeaderboard = getUsdWalletLeaderboard;
-const calculatePnL = (current, initial) => {
-    const diff = current.minus(initial);
-    const percentage = initial.isZero()
-        ? new library_1.Decimal(0)
-        : diff.div(initial).mul(100).toDecimalPlaces(2);
-    return {
-        amount: diff.toString(),
-        percentage: percentage.toNumber(),
-    };
-};
-const calculateUserGoldStats = async (userId) => {
-    // Önce GOLD item'ın ID'sini buluyoruz (Ortamlar arası ID farkından etkilenmemek için itemCode kullanıyoruz)
-    const goldItem = await db_1.default.item.findUnique({
-        where: { itemCode: 'GOLD' },
-        select: { id: true },
-    });
-    if (!goldItem) {
-        return {
-            goldBalance: new library_1.Decimal(0),
-            goldReserved: new library_1.Decimal(0),
-        };
-    }
-    const [userItem, reservationAggregate] = await Promise.all([
-        db_1.default.userItem.findUnique({
-            where: {
-                user_item_unique_user_item: {
-                    userId,
-                    itemId: goldItem.id,
-                    level: 0, // Gold has no level system
-                },
-            },
-            select: { quantity: true },
-        }),
-        db_1.default.userItemReservation.aggregate({
-            where: {
-                userId,
-                itemId: goldItem.id,
-                status: 'ACTIVE',
-            },
-            _sum: { quantity: true },
-        }),
-    ]);
-    const goldTotal = new library_1.Decimal(userItem?.quantity ?? 0);
-    const goldReserved = new library_1.Decimal(reservationAggregate._sum.quantity ?? 0);
-    const goldBalance = goldTotal.minus(goldReserved);
-    return {
-        goldBalance,
-        goldReserved,
-    };
-};
+// ────────────────────────────────────────────────────────────────
+// PnL Hesaplamaları
+// ────────────────────────────────────────────────────────────────
 //# sourceMappingURL=wallet.service.js.map

@@ -54,7 +54,7 @@ const validateApiKey = (requiredScopes, apiKeyName) => {
                 throw new error_1.HttpError(403, 'Forbidden: Missing required scopes', undefined, error_1.ErrorCode.FORBIDDEN_REQUEST);
             }
             // Adım 5: Kullanım istatistiklerini güncelle (bu işlemi beklemeden de yapabiliriz)
-            db_1.default.apiKey
+            await db_1.default.apiKey
                 .update({
                 where: { id: apiKey.id },
                 data: {
@@ -64,7 +64,12 @@ const validateApiKey = (requiredScopes, apiKeyName) => {
                     },
                 },
             })
-                .catch(err => console.error('Failed to update API key usage stats:', err)); // Hata olursa logla ama akışı durdurma
+                .catch(err => {
+                logger_1.default.warn('apikey.usage.update.failed', {
+                    apiKeyId: apiKey.id,
+                    error: String(err?.message ?? err),
+                });
+            });
             // Doğrulama başarılı. İsteğe bağlı olarak sonraki adımlarda kullanmak üzere
             // `req` objesine kullanıcı/anahtar bilgilerini ekleyebiliriz.
             // Örneğin: (req as any).apiKeyOwner = apiKey.owner;

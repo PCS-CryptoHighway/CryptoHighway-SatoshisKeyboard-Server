@@ -158,7 +158,6 @@ export async function matchOrder(
         tx,
         {
           userId: buyerId,
-          currency: 'USD',
           amount: totalDetails,
           source: 'RESERVED',
         },
@@ -175,7 +174,6 @@ export async function matchOrder(
         tx,
         {
           userId: sellerId,
-          currency: 'USD',
           amount: totalDetails,
         },
         {
@@ -311,7 +309,6 @@ export async function matchOrder(
               tx,
               {
                 userId: order.userId,
-                currency: 'USD',
                 amount: leftover,
               },
               {

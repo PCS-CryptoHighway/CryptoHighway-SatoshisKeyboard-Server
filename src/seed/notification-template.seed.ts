@@ -40,11 +40,7 @@ export const seedMarketplaceNotificationTemplates = async (prisma: PrismaClient)
   for (const template of MARKETPLACE_NOTIFICATION_TEMPLATES) {
     await prisma.notificationTemplate.upsert({
       where: { key: template.key },
-      update: {
-        title: template.title,
-        body: template.body,
-        deepLink: template.deepLink ?? null,
-      },
+      update: {},
       create: {
         key: template.key,
         title: template.title,

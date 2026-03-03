@@ -1,23 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.balanceField = balanceField;
-exports.reservedField = reservedField;
+exports.ALL_POOLS = void 0;
 exports.buildChallengeMessage = buildChallengeMessage;
-const error_1 = require("../../core/types/error");
-function balanceField(currency) {
-    if (currency === 'USD')
-        return 'usdBalance';
-    if (currency === 'PCS')
-        return 'pcsBalance';
-    throw new error_1.HttpError(400, `Unsupported currency: ${currency}`);
-}
-function reservedField(currency) {
-    if (currency === 'USD')
-        return 'usdReserved';
-    if (currency === 'PCS')
-        return 'pcsReserved';
-    throw new error_1.HttpError(400, `Unsupported currency: ${currency}`);
-}
+/** Tüm havuz türleri (iterasyon için). */
+exports.ALL_POOLS = ['MAIN', 'ACTIVITY', 'TERMINAL', 'MARKET'];
 function buildChallengeMessage(args) {
     const { appName, userId, publicKey, nonce, issuedAt, expiresAt } = args;
     return [
