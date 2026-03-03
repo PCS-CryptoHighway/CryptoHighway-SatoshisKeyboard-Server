@@ -60,9 +60,18 @@ const sub = {
 };
 
 async function getWallet(userId: string) {
-  const wallet = await prisma.wallet.findUnique({ where: { userId } });
+  const wallet = await prisma.wallet.findUnique({
+    where: { userId },
+    include: { poolBalances: true },
+  });
   if (!wallet) throw new Error(`wallet not found for user ${userId}`);
-  return wallet;
+  const mainPool = wallet.poolBalances.find(p => p.pool === 'MAIN');
+  if (!mainPool) throw new Error(`MAIN pool not found for wallet ${wallet.id}`);
+  return {
+    ...wallet,
+    usdBalance: mainPool.usdBalance,
+    usdReserved: mainPool.usdReserved,
+  };
 }
 
 async function waitFor<T>(fn: () => Promise<T>, check: (v: T) => boolean, maxTry = 20, ms = 100) {
@@ -107,19 +116,66 @@ async function seedGoldForUser(userId: string, quantity: number) {
   });
 }
 
+const ALL_POOLS = ['MAIN', 'ACTIVITY', 'TERMINAL', 'MARKET'] as const;
+
+async function ensureWalletPoolState(wallet: {
+  id: string;
+  usdBalance?: string | number;
+  usdReserved?: string | number;
+}) {
+  const mainBalance = wallet.usdBalance ?? 0;
+  const mainReserved = wallet.usdReserved ?? 0;
+
+  for (const pool of ALL_POOLS) {
+    await prisma.walletPoolBalance.upsert({
+      where: {
+        walletId_pool: {
+          walletId: wallet.id,
+          pool,
+        },
+      },
+      update: {},
+      create: {
+        walletId: wallet.id,
+        pool,
+        usdBalance: pool === 'MAIN' ? mainBalance : 0,
+        usdReserved: pool === 'MAIN' ? mainReserved : 0,
+      },
+    });
+
+    await prisma.walletDistribution.upsert({
+      where: {
+        walletId_pool: {
+          walletId: wallet.id,
+          pool,
+        },
+      },
+      update: {},
+      create: {
+        walletId: wallet.id,
+        pool,
+        percentage: pool === 'MAIN' ? 100 : 0,
+      },
+    });
+  }
+}
+
 async function seedWalletForUser(userId: string) {
-  await prisma.wallet.upsert({
+  const wallet = await prisma.wallet.upsert({
     where: { userId },
-    update: {
-      usdBalance: 1000,
-      usdReserved: 0,
-    },
+    update: {},
     create: {
       id: `wallet-${userId}`,
       userId,
-      usdBalance: 1000,
-      usdReserved: 0,
+      mode: 'CROSS',
+      distributionType: 'MANUAL',
     },
+  });
+
+  await ensureWalletPoolState({
+    id: wallet.id,
+    usdBalance: 1000,
+    usdReserved: 0,
   });
 }
 
