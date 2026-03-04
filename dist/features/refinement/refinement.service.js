@@ -29,9 +29,8 @@ const refineItem = async (userId, payload) => {
         });
         if (!targetItem)
             throw new error_1.HttpError(404, 'Item not found');
-        // Check if item is refineable (Has a blueprint)
         if (!item_blueprint_1.ITEM_BLUEPRINTS[targetItem.item.itemCode]) {
-            throw new error_1.HttpError(400, `This item (${targetItem.item.itemCode}) is not refineable (No blueprint found)`);
+            throw new error_1.HttpError(400, `This item (${targetItem.item.itemCode}) is not refineable (No blueprint found)`, undefined, 'VALIDATION_ERROR');
         }
         const currentLevel = targetItem.level;
         const nextLevel = currentLevel + 1;
@@ -264,7 +263,7 @@ const getRefinementPreview = async (userId, userItemId) => {
         throw new error_1.HttpError(404, 'User item not found');
     // Check if item is refineable (Has a blueprint)
     if (!item_blueprint_1.ITEM_BLUEPRINTS[userItem.item.itemCode]) {
-        throw new error_1.HttpError(400, `This item (${userItem.item.itemCode}) is not refineable (No blueprint found)`);
+        throw new error_1.HttpError(400, `This item (${userItem.item.itemCode}) is not refineable (No blueprint found)`, undefined, 'VALIDATION_ERROR');
     }
     const currentLevel = userItem.level;
     const nextLevel = currentLevel + 1;

@@ -165,6 +165,17 @@ describe('PUT /wallets/distribution', () => {
     expect(saved.ACTIVITY).toBe(30);
     expect(saved.TERMINAL).toBe(20);
     expect(saved.MARKET).toBe(10);
+
+    const { pools } = await getWalletAndPoolsByUserId(USER_2_ID);
+    const main = pools.find(p => p.pool === 'MAIN');
+    const activity = pools.find(p => p.pool === 'ACTIVITY');
+    const terminal = pools.find(p => p.pool === 'TERMINAL');
+    const market = pools.find(p => p.pool === 'MARKET');
+
+    expect(Number(main?.usdBalance)).toBe(400);
+    expect(Number(activity?.usdBalance)).toBe(300);
+    expect(Number(terminal?.usdBalance)).toBe(200);
+    expect(Number(market?.usdBalance)).toBe(100);
   });
 
   it("should return 400 when percentages don't sum to 100", async () => {
@@ -198,6 +209,10 @@ describe('PUT /wallets/distribution', () => {
 
 describe('POST /wallets/pool-transfer', () => {
   it('user2 (ISOLATED) MAIN->ACTIVITY transfer 100 should return 200', async () => {
+    const before = await getWalletAndPoolsByUserId(USER_2_ID);
+    const beforeMain = Number(before.pools.find(p => p.pool === 'MAIN')?.usdBalance ?? 0);
+    const beforeActivity = Number(before.pools.find(p => p.pool === 'ACTIVITY')?.usdBalance ?? 0);
+
     const response = await request(app)
       .post('/wallets/pool-transfer')
       .set('Authorization', auth(user2))
@@ -212,8 +227,8 @@ describe('POST /wallets/pool-transfer', () => {
     const main = pools.find(p => p.pool === 'MAIN');
     const activity = pools.find(p => p.pool === 'ACTIVITY');
 
-    expect(Number(main?.usdBalance)).toBe(500);
-    expect(Number(activity?.usdBalance)).toBe(300);
+    expect(Number(main?.usdBalance)).toBe(beforeMain - 100);
+    expect(Number(activity?.usdBalance)).toBe(beforeActivity + 100);
   });
 
   it('user1 (CROSS) pool transfer should return 400 NOT_ISOLATED', async () => {

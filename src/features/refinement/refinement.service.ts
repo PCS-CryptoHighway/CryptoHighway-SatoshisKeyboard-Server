@@ -32,11 +32,12 @@ export const refineItem = async (
 
     if (!targetItem) throw new HttpError(404, 'Item not found');
 
-    // Check if item is refineable (Has a blueprint)
     if (!ITEM_BLUEPRINTS[targetItem.item.itemCode]) {
       throw new HttpError(
         400,
         `This item (${targetItem.item.itemCode}) is not refineable (No blueprint found)`,
+        undefined,
+        'VALIDATION_ERROR',
       );
     }
 
@@ -293,6 +294,8 @@ export const getRefinementPreview = async (
     throw new HttpError(
       400,
       `This item (${userItem.item.itemCode}) is not refineable (No blueprint found)`,
+      undefined,
+      'VALIDATION_ERROR',
     );
   }
 

@@ -595,11 +595,9 @@ const setDistribution = async (userId, distributions) => {
                     create: { walletId: wallet.id, pool: dist.pool, percentage: dist.percentage },
                 });
             }
-            // Eğer ISOLATED + AUTOMATIC ise hemen dağıtım yap
-            if (wallet.mode === client_1.WalletMode.ISOLATED &&
-                wallet.distributionType === client_1.WalletDistributionType.AUTOMATIC) {
-                await distributePoolBalances(tx, wallet.id);
-            }
+            // Save distribution aksiyonunda, ISOLATED modda seçilen dağılımı hemen uygula.
+            // AUTOMATIC modda bu davranış zaten süreklidir; MANUAL modda ise tek-seferlik uygulama sağlar.
+            await distributePoolBalances(tx, wallet.id);
             logger_1.default.info('wallet.setDistribution.success', { userId });
             return { distributions };
         });
