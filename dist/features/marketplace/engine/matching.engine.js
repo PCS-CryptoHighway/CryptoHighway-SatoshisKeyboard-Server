@@ -126,6 +126,7 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
                 userId: buyerId,
                 amount: totalDetails,
                 source: 'RESERVED',
+                pool: 'TERMINAL',
             }, {
                 type: client_1.WalletTransactionType.TRADE_BUY,
                 referenceId: trade.id,
@@ -136,6 +137,7 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
             await (0, wallet_service_1.depositFunds)(tx, {
                 userId: sellerId,
                 amount: totalDetails,
+                pool: 'TERMINAL',
             }, {
                 type: client_1.WalletTransactionType.TRADE_SELL,
                 referenceId: trade.id,
@@ -253,6 +255,7 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
                         await (0, wallet_service_1.releaseFunds)(tx, {
                             userId: order.userId,
                             amount: leftover,
+                            pool: 'TERMINAL',
                         }, {
                             type: client_1.WalletTransactionType.RELEASE,
                             referenceId: order.id,

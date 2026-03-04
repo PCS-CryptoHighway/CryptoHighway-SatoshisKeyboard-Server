@@ -60,5 +60,12 @@ exports.REFINEMENT_CONFIG = {
         /** Maximum number of scrolls that can be used in a single attempt */
         MAX_PER_ATTEMPT: 5,
     },
+    /**
+     * Copy Scroll — consumable item that acts as a duplicate for refinement.
+     */
+    COPY_SCROLL: {
+        /** The itemCode of the copy scroll in the Item table */
+        ITEM_CODE: 'REFINEMENT_COPY_SCROLL',
+    },
 };
 //# sourceMappingURL=refinement.config.js.map

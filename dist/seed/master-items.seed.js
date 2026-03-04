@@ -1,0 +1,99 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const client_1 = require("@prisma/client");
+const prisma = new client_1.PrismaClient();
+async function main() {
+    console.log('🌱 Seeding Master Items and Refinement Essentials...');
+    // 1. Ensure LFA Game exists
+    const lfaGame = await prisma.game.upsert({
+        where: { gameCode: 'LFA' },
+        update: {},
+        create: {
+            name: 'LFA (Little Fast Action)',
+            slug: 'lfa',
+            gameCode: 'LFA',
+            description: 'The fast-paced clicking challenge!',
+            status: 'ACTIVE',
+            icon: 'https://cdn-icons-png.flaticon.com/512/595/595305.png', // Placeholder
+        },
+    });
+    // 2. Refinement Essentials (Gold, Boost, Copy)
+    const essentials = [
+        {
+            itemCode: 'GOLD',
+            name: 'Gold',
+            description: 'The standard currency for refinement and trades.',
+            imageUrl: 'https://cdn-icons-png.flaticon.com/512/248/248927.png',
+            status: 'ACTIVE',
+            consumable: false,
+        },
+        {
+            itemCode: 'REFINEMENT_BOOST_SCROLL',
+            name: 'Refinement Boost Scroll',
+            description: 'Increases the success chance of your next refinement attempt. Use up to 5 per try.',
+            imageUrl: 'https://cdn-icons-png.flaticon.com/512/3306/3306631.png',
+            status: 'ACTIVE',
+            consumable: true,
+            metadata: { boostChance: 5.0 }, // Each scroll adds 5% chance
+        },
+        {
+            itemCode: 'REFINEMENT_COPY_SCROLL',
+            name: 'Refinement Copy Scroll',
+            description: 'A special scroll that acts as a duplicate of the item you are refining. Required for Paragon levels.',
+            imageUrl: 'https://cdn-icons-png.flaticon.com/512/3306/3306640.png',
+            status: 'ACTIVE',
+            consumable: true,
+        },
+    ];
+    for (const item of essentials) {
+        await prisma.item.upsert({
+            where: { itemCode: item.itemCode },
+            update: item,
+            create: { ...item, gameId: lfaGame.id },
+        });
+    }
+    // 3. Master Items for LFA
+    const masterItems = [
+        {
+            itemCode: 'ULTIMATE_MASTER',
+            name: 'Ultimate Master',
+            description: 'The supreme artifact for LFA. Massive USD multiplier on every claim.',
+            imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433048.png',
+            status: 'ACTIVE',
+            consumable: false,
+        },
+        {
+            itemCode: 'CPS_MASTER',
+            name: 'CPS Master',
+            description: 'Manipulates time and speed. Increases the max limit of your combo based on your CPS.',
+            imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433055.png',
+            status: 'ACTIVE',
+            consumable: false,
+        },
+        {
+            itemCode: 'MUGETSU_MASTER',
+            name: 'Mugetsu Master',
+            description: 'Focus your energy for the ultimate strike. Grants a massive multiplier during the Mugetsu window.',
+            imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433060.png',
+            status: 'ACTIVE',
+            consumable: false,
+        },
+    ];
+    for (const item of masterItems) {
+        await prisma.item.upsert({
+            where: { itemCode: item.itemCode },
+            update: item,
+            create: { ...item, gameId: lfaGame.id },
+        });
+    }
+    console.log('✅ All items seeded successfully!');
+}
+main()
+    .catch((e) => {
+    console.error(e);
+    process.exit(1);
+})
+    .finally(async () => {
+    await prisma.$disconnect();
+});
+//# sourceMappingURL=master-items.seed.js.map

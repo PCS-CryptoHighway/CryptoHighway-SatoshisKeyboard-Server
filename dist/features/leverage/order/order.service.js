@@ -20,6 +20,7 @@ const cursor_helper_1 = require("../../../utils/cursor-helper");
 const order_config_1 = require("./order.config");
 const client_1 = require("@prisma/client");
 const user_item_service_1 = require("../../user/item/user.item.service");
+const wallet_pool_map_1 = require("../../wallet/wallet.pool-map");
 // const getFee = (leverage: number) => {
 //   return Math.floor(leverage / 100);
 // };
@@ -28,6 +29,7 @@ const feeCurrencyForMode = (_mode) => 'GOLD';
 const createOrder = async (data) => {
     try {
         const cmd = (0, validate_1.validate)(order_schema_1.createOrderCommandSchema, data);
+        const orderPool = (0, wallet_pool_map_1.getPoolByOrderSource)(cmd.source ?? client_1.OrderSource.MARKETPLACE);
         logger_1.default.debug('createOrder.start', { data });
         const { order, position } = await db_1.default.$transaction(async (tx) => {
             const fee = calculateFee(cmd.leverage);
@@ -35,6 +37,7 @@ const createOrder = async (data) => {
             await (0, wallet_service_1.reserveFunds)(tx, {
                 userId: cmd.userId,
                 amount: cmd.marginUsd,
+                pool: orderPool,
             });
             if (fee > 0) {
                 await (0, user_item_service_1.consumeUserItemByCode)(tx, cmd.userId, feeCurrency, fee);
@@ -163,6 +166,7 @@ const closeOrder = async (orderId, userId) => {
             await (0, wallet_service_1.releaseFunds)(tx, {
                 userId,
                 amount: order.marginUsd,
+                pool: (0, wallet_pool_map_1.getPoolByOrderSource)(order.source),
             });
             return order;
         });

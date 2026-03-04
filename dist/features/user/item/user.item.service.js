@@ -261,9 +261,11 @@ const reserveUserItemReservation = async (tx, cmd) => {
     try {
         const data = user_item_schema_1.reserveItemCommandSchema.parse(cmd);
         logger_1.default.debug('userItem.reserve.start', { ...data });
+        // Serialize reservations per user item to prevent concurrent double-listing.
+        await tx.$queryRaw `SELECT id FROM "UserItem" WHERE id = ${data.userItemId} FOR UPDATE`;
         const userItem = await (0, exports.getUserItemById)(tx, data.userItemId);
         if (userItem.availableQuantity < data.quantity) {
-            throw new error_1.HttpError(400, 'INSUFFICIENT_AVAILABLE_QUANTITY');
+            throw new error_1.HttpError(409, 'INSUFFICIENT_AVAILABLE_QUANTITY', undefined, error_1.ErrorCode.CONFLICT);
         }
         const created = await tx.userItemReservation.create({
             data: {

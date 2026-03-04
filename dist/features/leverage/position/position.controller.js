@@ -25,7 +25,10 @@ const closePositionHandler = async (req, res, next) => {
         if (!result) {
             throw new error_1.HttpError(404, 'Position not found', undefined, error_1.ErrorCode.ENTITY_NOT_FOUND);
         }
-        res.status(200).json({ data: result });
+        const warning = result.source === client_2.OrderSource.SIGNAL
+            ? 'Sinyallerin dışında hareket ediyorsunuz. Bu oyun deneyimi size aittir.'
+            : undefined;
+        res.status(200).json({ data: result, ...(warning ? { warning } : {}) });
     }
     catch (error) {
         next(error);

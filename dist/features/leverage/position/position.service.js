@@ -23,6 +23,7 @@ const client_1 = require("@prisma/client");
 const pnl_1 = require("../../../utils/pnl");
 const binance_service_1 = require("../binance/binance.service");
 const user_item_service_1 = require("../../user/item/user.item.service");
+const wallet_pool_map_1 = require("../../wallet/wallet.pool-map");
 const feeCurrencyForMode = (_mode) => 'GOLD';
 const calculateFee = (leverage) => Math.floor(leverage / 100);
 const calculateLiquidationPrice = (entryPrice, leverage, side) => {
@@ -39,15 +40,13 @@ const calculateLiquidationPrice = (entryPrice, leverage, side) => {
 const createPosition = async (data, tx) => {
     try {
         const parsed = (0, validate_1.validate)(position_schema_1.createPositionCommandSchema, data);
+        const positionPool = (0, wallet_pool_map_1.getPoolByOrderSource)(parsed.source);
         logger_1.default.debug('createPosition.start', { data });
-        const feeCurrency = feeCurrencyForMode(parsed.mode);
-        if (parsed.fee > 0) {
-            await (0, user_item_service_1.consumeUserItemByCode)(tx, parsed.userId, feeCurrency, parsed.fee);
-        }
         await (0, wallet_service_1.withDrawFunds)(tx, {
             userId: parsed.userId,
             amount: parsed.marginUsd,
             source: 'RESERVED',
+            pool: positionPool,
         });
         const liquidationPrice = calculateLiquidationPrice(parsed.entryPrice, parsed.leverage, parsed.side);
         const position = await tx.position.create({
@@ -248,6 +247,7 @@ const closePosition = async (data) => {
                     userId,
                     amount: refund,
                     source: 'BALANCE',
+                    pool: (0, wallet_pool_map_1.getPoolByOrderSource)(currentPos.source),
                 });
             }
             const updatedCount = await tx.position.updateMany({
@@ -497,13 +497,21 @@ const processBulkClose = async (userId, positions, reasonCode) => {
         .filter((item) => item !== null);
     if (calculatedPositions.length === 0)
         return [];
-    const totalRefund = calculatedPositions.reduce((acc, curr) => acc.plus(curr.refundAmount), new library_1.Decimal(0));
     await db_1.default.$transaction(async (tx) => {
-        if (totalRefund.gt(0)) {
+        const refundByPool = new Map();
+        for (const item of calculatedPositions) {
+            if (item.refundAmount.lte(0))
+                continue;
+            const pool = (0, wallet_pool_map_1.getPoolByOrderSource)(item.original.source);
+            const current = refundByPool.get(pool) ?? new library_1.Decimal(0);
+            refundByPool.set(pool, current.plus(item.refundAmount));
+        }
+        for (const [pool, amount] of refundByPool.entries()) {
             await (0, wallet_service_1.depositFunds)(tx, {
                 userId,
-                amount: totalRefund,
+                amount,
                 source: 'BALANCE',
+                pool,
             });
         }
         for (const item of calculatedPositions) {

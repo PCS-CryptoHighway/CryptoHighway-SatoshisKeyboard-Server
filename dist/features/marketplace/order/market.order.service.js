@@ -101,6 +101,7 @@ async function createMarketOrder(cmd) {
                         await (0, wallet_service_1.reserveFunds)(tx, {
                             userId: data.userId,
                             amount: totalAmount,
+                            pool: 'TERMINAL',
                         }, {
                             type: client_1.WalletTransactionType.RESERVE,
                             referenceType: 'MARKET_ORDER_CREATE',
@@ -115,6 +116,7 @@ async function createMarketOrder(cmd) {
                         await (0, wallet_service_1.reserveFunds)(tx, {
                             userId: data.userId,
                             amount: quote.estimatedTotal,
+                            pool: 'TERMINAL',
                         }, {
                             type: client_1.WalletTransactionType.RESERVE,
                             referenceType: 'MARKET_ORDER_CREATE',
@@ -357,6 +359,7 @@ async function cancelMarketOrderTx(tx, order, cancelledAt) {
                 await (0, wallet_service_1.releaseFunds)(tx, {
                     userId: order.userId,
                     amount: order.reservedAmount,
+                    pool: 'TERMINAL',
                 });
             }
         }

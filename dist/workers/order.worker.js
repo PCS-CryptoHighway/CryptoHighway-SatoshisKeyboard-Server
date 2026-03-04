@@ -175,13 +175,14 @@ class OrderWorker {
         this.activeStreams.clear();
     }
     scheduleReconnect() {
-        setTimeout(async () => {
+        const timer = setTimeout(async () => {
             if (!this.started)
                 return;
             this.closeAllStreams();
             const symbols = await this.loadPendingLimitOrders();
             await this.connectSpotAndSubscribe(symbols);
         }, 5000);
+        timer.unref?.();
     }
     async handlePriceMessage(data) {
         try {
@@ -287,7 +288,8 @@ class OrderWorker {
             });
         }
         finally {
-            setTimeout(() => this.fillingSet.delete(ord.id), 3000);
+            const timer = setTimeout(() => this.fillingSet.delete(ord.id), 3000);
+            timer.unref?.();
         }
     }
 }

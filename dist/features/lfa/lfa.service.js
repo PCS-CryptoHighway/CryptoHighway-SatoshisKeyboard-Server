@@ -13,14 +13,38 @@ const lfa_schema_1 = require("./lfa.schema");
 const leaderboard_queue_1 = require("../leaderboard/leaderboard.queue");
 const time_1 = require("../../utils/time");
 const logger_1 = __importDefault(require("../../core/config/logger"));
+const item_blueprint_1 = require("../items/item.blueprint");
 const claimLfa = async (cmd) => {
     try {
         const parsed = (0, validate_1.validate)(lfa_schema_1.lfaClaimCommandSchema, cmd);
         const { userId, combo } = parsed;
         await db_1.default.$transaction(async (tx) => {
+            // 1. Check if ULTIMATE_MASTER is equipped for LFA
+            const equippedUltimate = await tx.userItemEquipment.findFirst({
+                where: {
+                    userId,
+                    gameSlug: 'lfa', // LFA game slug
+                    userItem: {
+                        item: { itemCode: 'ULTIMATE_MASTER' }
+                    }
+                },
+                include: {
+                    userItem: true
+                }
+            });
+            let finalAmount = combo;
+            if (equippedUltimate) {
+                // 2. Calculate multiplier based on level
+                const stats = (0, item_blueprint_1.calculateItemStats)('ULTIMATE_MASTER', equippedUltimate.userItem.level);
+                if (stats && stats.usdMultiplier) {
+                    finalAmount = combo * stats.usdMultiplier;
+                    logger_1.default.info(`LFA Claim: Multiplier applied. Original: ${combo}, Multiplier: ${stats.usdMultiplier}, Final: ${finalAmount}`);
+                }
+            }
+            // 3. Deposit final calculated amount
             await (0, wallet_service_1.depositFunds)(tx, {
                 userId: userId,
-                amount: combo,
+                amount: finalAmount,
             });
         });
     }

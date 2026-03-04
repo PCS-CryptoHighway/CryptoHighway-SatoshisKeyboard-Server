@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.createSignalCommandSchema = exports.createSignalRequestSchema = exports.signalAssetSchema = void 0;
+exports.getSignalHistoryRequestSchema = exports.createSignalCommandSchema = exports.createSignalRequestSchema = exports.signalAssetSchema = void 0;
 const zod_1 = require("zod");
 exports.signalAssetSchema = zod_1.z.object({
     symbol: zod_1.z.string().min(1),
@@ -35,6 +35,34 @@ exports.createSignalCommandSchema = zod_1.z.object({
         return Math.abs(total - 100) < 0.1;
     }, {
         message: 'Total percentage must be 100%',
+    }),
+});
+exports.getSignalHistoryRequestSchema = zod_1.z.object({
+    query: zod_1.z.object({
+        cursor: zod_1.z.string().optional(),
+        limit: zod_1.z
+            .string()
+            .optional()
+            .transform(v => (v ? parseInt(v, 10) : 20))
+            .refine(v => Number.isInteger(v) && v > 0 && v <= 100, {
+            message: 'Limit must be between 1 and 100',
+        }),
+        from: zod_1.z
+            .string()
+            .optional()
+            .refine(v => v === undefined || !Number.isNaN(new Date(v).getTime()), {
+            message: 'from must be a valid date string',
+        }),
+        to: zod_1.z
+            .string()
+            .optional()
+            .refine(v => v === undefined || !Number.isNaN(new Date(v).getTime()), {
+            message: 'to must be a valid date string',
+        }),
+        includeCurrent: zod_1.z
+            .string()
+            .optional()
+            .transform(v => v === 'true'),
     }),
 });
 //# sourceMappingURL=signal.schema.js.map
