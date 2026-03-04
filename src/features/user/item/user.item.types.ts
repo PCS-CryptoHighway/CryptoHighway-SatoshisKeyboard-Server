@@ -4,8 +4,11 @@ export interface UserItemListView {
   id: string;
   userId: string;
   itemId: string;
+  itemCode: string;
   quantity: number;
   availableQuantity: number;
+  level?: number;
+  consumable?: boolean;
   name: string;
   description: string;
   imageUrl: string;

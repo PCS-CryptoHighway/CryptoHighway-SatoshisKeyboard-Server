@@ -253,6 +253,12 @@ describe('GET /users/:id/items', () => {
     for (const item of res.body.data) {
       expect(item.quantity).toBeGreaterThan(0);
       expect(item.availableQuantity).toBeDefined();
+      expect(item.itemCode).toBeDefined();
+      expect(typeof item.itemCode).toBe('string');
+      expect(item.level).toBeDefined();
+      expect(typeof item.level).toBe('number');
+      expect(item.consumable).toBeDefined();
+      expect(typeof item.consumable).toBe('boolean');
     }
   });
 });

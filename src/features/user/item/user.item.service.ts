@@ -59,9 +59,12 @@ export async function getUserItems(req: ListItemRequest, userId: string) {
         id: userItem.id,
         userId: userItem.userId,
         itemId: userItem.item.id,
+        itemCode: userItem.item.itemCode,
         quantity: userItem.quantity,
         // geçici; aşağıda gerçek available ile güncellenecek
         availableQuantity: userItem.quantity,
+        level: userItem.level,
+        consumable: userItem.item.consumable,
         name: userItem.item.name,
         description: userItem.item.description,
         imageUrl: userItem.item.imageUrl,
@@ -148,9 +151,12 @@ export const getUserItemById = async (
         userId: true,
         itemId: true,
         quantity: true,
+        level: true,
         item: {
           select: {
             id: true,
+            itemCode: true,
+            consumable: true,
             name: true,
             description: true,
             imageUrl: true,
@@ -200,8 +206,11 @@ export const getUserItemById = async (
       id: userItemId,
       userId: userItem.userId,
       itemId: userItem.item.id,
+      itemCode: userItem.item.itemCode,
       quantity: userItem.quantity, // total owned
       availableQuantity: available, // her daim net available
+      level: userItem.level,
+      consumable: userItem.item.consumable,
       name: userItem.item.name,
       description: userItem.item.description,
       imageUrl: userItem.item.imageUrl,
@@ -237,9 +246,12 @@ export const getUserItemByItemId = async (
         userId: true,
         itemId: true,
         quantity: true,
+        level: true,
         item: {
           select: {
             id: true,
+            itemCode: true,
+            consumable: true,
             name: true,
             description: true,
             imageUrl: true,
@@ -289,8 +301,11 @@ export const getUserItemByItemId = async (
       id: userItem.id,
       userId: userItem.userId,
       itemId: userItem.item.id,
+      itemCode: userItem.item.itemCode,
       quantity: userItem.quantity, // total owned
       availableQuantity: available, // her daim net available
+      level: userItem.level,
+      consumable: userItem.item.consumable,
       name: userItem.item.name,
       description: userItem.item.description,
       imageUrl: userItem.item.imageUrl,

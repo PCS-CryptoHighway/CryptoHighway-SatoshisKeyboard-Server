@@ -57,9 +57,12 @@ async function getUserItems(req, userId) {
                 id: userItem.id,
                 userId: userItem.userId,
                 itemId: userItem.item.id,
+                itemCode: userItem.item.itemCode,
                 quantity: userItem.quantity,
                 // geçici; aşağıda gerçek available ile güncellenecek
                 availableQuantity: userItem.quantity,
+                level: userItem.level,
+                consumable: userItem.item.consumable,
                 name: userItem.item.name,
                 description: userItem.item.description,
                 imageUrl: userItem.item.imageUrl,
@@ -132,9 +135,12 @@ const getUserItemById = async (db = db_1.default, userItemId) => {
                 userId: true,
                 itemId: true,
                 quantity: true,
+                level: true,
                 item: {
                     select: {
                         id: true,
+                        itemCode: true,
+                        consumable: true,
                         name: true,
                         description: true,
                         imageUrl: true,
@@ -168,8 +174,11 @@ const getUserItemById = async (db = db_1.default, userItemId) => {
             id: userItemId,
             userId: userItem.userId,
             itemId: userItem.item.id,
+            itemCode: userItem.item.itemCode,
             quantity: userItem.quantity, // total owned
             availableQuantity: available, // her daim net available
+            level: userItem.level,
+            consumable: userItem.item.consumable,
             name: userItem.item.name,
             description: userItem.item.description,
             imageUrl: userItem.item.imageUrl,
@@ -200,9 +209,12 @@ const getUserItemByItemId = async (db = db_1.default, userId, itemId, level = 0)
                 userId: true,
                 itemId: true,
                 quantity: true,
+                level: true,
                 item: {
                     select: {
                         id: true,
+                        itemCode: true,
+                        consumable: true,
                         name: true,
                         description: true,
                         imageUrl: true,
@@ -236,8 +248,11 @@ const getUserItemByItemId = async (db = db_1.default, userId, itemId, level = 0)
             id: userItem.id,
             userId: userItem.userId,
             itemId: userItem.item.id,
+            itemCode: userItem.item.itemCode,
             quantity: userItem.quantity, // total owned
             availableQuantity: available, // her daim net available
+            level: userItem.level,
+            consumable: userItem.item.consumable,
             name: userItem.item.name,
             description: userItem.item.description,
             imageUrl: userItem.item.imageUrl,
