@@ -8,15 +8,43 @@ import { leaderboardQueue } from '../leaderboard/leaderboard.queue';
 import { LeaderboardPeriodType } from '@prisma/client';
 import { getPeriodStartsForDate } from '../../utils/time';
 import logger from '../../core/config/logger';
+import { calculateItemStats } from '../items/item.blueprint';
 
 export const claimLfa = async (cmd: unknown) => {
   try {
     const parsed = validate(lfaClaimCommandSchema, cmd);
     const { userId, combo } = parsed;
+
     await prisma.$transaction(async tx => {
+      // 1. Check if ULTIMATE_MASTER is equipped for LFA
+      const equippedUltimate = await tx.userItemEquipment.findFirst({
+        where: {
+          userId,
+          gameSlug: 'lfa', // LFA game slug
+          userItem: {
+            item: { itemCode: 'ULTIMATE_MASTER' }
+          }
+        },
+        include: {
+          userItem: true
+        }
+      });
+
+      let finalAmount = combo;
+
+      if (equippedUltimate) {
+        // 2. Calculate multiplier based on level
+        const stats = calculateItemStats('ULTIMATE_MASTER', equippedUltimate.userItem.level);
+        if (stats && stats.usdMultiplier) {
+          finalAmount = combo * stats.usdMultiplier;
+          logger.info(`LFA Claim: Multiplier applied. Original: ${combo}, Multiplier: ${stats.usdMultiplier}, Final: ${finalAmount}`);
+        }
+      }
+
+      // 3. Deposit final calculated amount
       await depositFunds(tx, {
         userId: userId,
-        amount: combo,
+        amount: finalAmount,
       });
     });
   } catch (error) {

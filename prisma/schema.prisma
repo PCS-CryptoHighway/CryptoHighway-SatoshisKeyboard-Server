@@ -21,6 +21,50 @@ model Configuration {
   updatedAt DateTime @updatedAt
 }
 
+model RefinementConfig {
+  id                      String   @id @default(uuid())
+  maxStandardLevel        Int      @default(10)
+  copyItemMaxLevelUsage   Int      @default(9)
+  
+  // Paragon settings
+  paragonBaseChance       Float    @default(25.0)
+  paragonUsdAmount        Int      @default(10000)
+  paragonGoldAmount       Int      @default(1)
+  paragonCanDrop          Boolean  @default(true)
+  paragonMinLevel         Int      @default(10)
+  paragonLevelsPerStandard Int     @default(10)
+
+  // Boost settings
+  boostItemCode           String   @default("REFINEMENT_BOOST_SCROLL")
+  boostMaxPerAttempt      Int      @default(5)
+
+  // Copy Scroll settings
+  copyScrollItemCode      String   @default("REFINEMENT_COPY_SCROLL")
+
+  isActive                Boolean  @default(true)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  levels RefinementLevelConfig[]
+}
+
+model RefinementLevelConfig {
+  id                 String   @id @default(uuid())
+  refinementConfigId String
+  targetLevel        Int
+  chance             Float
+  usdAmount          Int
+  goldAmount         Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  config RefinementConfig @relation(fields: [refinementConfigId], references: [id], onDelete: Cascade)
+
+  @@unique([refinementConfigId, targetLevel])
+  @@index([refinementConfigId])
+}
+
 model User {
   id          String    @id
   username    String    @unique
@@ -86,9 +130,9 @@ model User {
 }
 
 model Wallet {
-  id          String  @id @default(uuid())
-  userId      String  @unique
-  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   // Pool System
   mode             WalletMode             @default(CROSS)
@@ -145,6 +189,7 @@ enum WalletTransactionType {
   ADJUSTMENT
   REWARD
   POOL_TRANSFER
+  REFINEMENT_COST
 }
 
 enum WalletTransactionStatus {
@@ -155,10 +200,10 @@ enum WalletTransactionStatus {
 }
 
 model WalletSnapshot {
-  id           String   @id @default(uuid())
-  walletId     String
-  wallet       Wallet   @relation(fields: [walletId], references: [id], onDelete: Cascade)
-  usdBalance   Decimal  @db.Decimal(36, 0)
+  id         String  @id @default(uuid())
+  walletId   String
+  wallet     Wallet  @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  usdBalance Decimal @db.Decimal(36, 0)
 
   // PnL Fields
   inventoryUsdValue Decimal @default(0) @db.Decimal(36, 2)
@@ -248,12 +293,11 @@ model Item {
   updatedAt   DateTime @updatedAt
   status      String
   metadata    Json?
-  
-  // Market Supply Stats (Updated nightly)
-  totalSupply       BigInt   @default(0)
-  circulatingSupply BigInt   @default(0)
-  lastSupplyUpdateAt DateTime?
 
+  // Market Supply Stats (Updated nightly)
+  totalSupply        BigInt    @default(0)
+  circulatingSupply  BigInt    @default(0)
+  lastSupplyUpdateAt DateTime?
 
   parent                 Item?                   @relation("ItemToItem", fields: [parentId], references: [id], onDelete: SetNull)
   children               Item[]                  @relation("ItemToItem")
@@ -690,8 +734,8 @@ model Position {
   source           OrderSource          @default(MARKETPLACE)
   actioned         Boolean              @default(false)
 
-  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  order         Order?            @relation(fields: [orderId], references: [id])
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order         Order?             @relation(fields: [orderId], references: [id])
   signalSession UserSignalSession? @relation(fields: [signalSessionId], references: [id], onDelete: SetNull)
 
   @@unique([orderId])
@@ -793,7 +837,7 @@ model UserSignalSession {
   createdAt            DateTime                @default(now())
   updatedAt            DateTime                @updatedAt
 
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   cycle     SignalCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
   positions Position[]
 
@@ -1802,9 +1846,9 @@ model MarketOrder {
   type        MarketOrderType // LIMIT veya MARKET
   status      MarketOrderStatus @default(OPEN)
 
-  price          Decimal? @db.Decimal(36, 6) // LIMIT için zorunlu
+  price          Decimal?  @db.Decimal(36, 6) // LIMIT için zorunlu
   quantity       Int // Kaç adet item
-  filledQuantity Int      @default(0)
+  filledQuantity Int       @default(0)
   remainingQty   Int // quantity - filledQuantity
   expiresAt      DateTime? // LIMIT order expiry; null => never
 
@@ -1921,16 +1965,16 @@ model TradingBot {
   isActive    Boolean     @default(true)
   lastTradeAt DateTime?
   tradeCount  Int         @default(0)
-  config      Json?       // Min/max amounts, frequency, risk tolerance
+  config      Json? // Min/max amounts, frequency, risk tolerance
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 
   // V2: Goal-Oriented Trading
-  targetItemId   String?   // Item the bot wants to acquire/sell
-  targetAction   String?   // "ACQUIRE" | "LIQUIDATE" | null
-  targetQuantity Int?      // How many to acquire/sell
-  currentStep    String?   // "NEED_GOLD" | "NEED_USD" | "READY" | "EXECUTING"
-  planJson       Json?     // Multi-step execution plan
+  targetItemId   String? // Item the bot wants to acquire/sell
+  targetAction   String? // "ACQUIRE" | "LIQUIDATE" | null
+  targetQuantity Int? // How many to acquire/sell
+  currentStep    String? // "NEED_GOLD" | "NEED_USD" | "READY" | "EXECUTING"
+  planJson       Json? // Multi-step execution plan
   lastGoalAt     DateTime? // When goal was last set
 
   @@index([isActive])
@@ -1939,13 +1983,12 @@ model TradingBot {
 }
 
 enum BotStrategy {
-  MARKET_MAKER    // Spread'in her iki tarafına limit order (Likidite sağlar)
-  RANDOM_TRADER   // Rastgele alım satım (Noise/Volatilite)
-  TREND_FOLLOWER  // Fair Value takibi (VALUE_HUNTER gibi davranır)
-  VALUE_HUNTER    // Ucuzdan al, pahalıdan sat
-  ARBITRAGEUR     // Cross-pair fiyat dengesizliklerini yakalar
+  MARKET_MAKER // Spread'in her iki tarafına limit order (Likidite sağlar)
+  RANDOM_TRADER // Rastgele alım satım (Noise/Volatilite)
+  TREND_FOLLOWER // Fair Value takibi (VALUE_HUNTER gibi davranır)
+  VALUE_HUNTER // Ucuzdan al, pahalıdan sat
+  ARBITRAGEUR // Cross-pair fiyat dengesizliklerini yakalar
 }
-
 
 // ===================== LEADERBOARD REWARDS =====================
 

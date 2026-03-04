@@ -1,15 +1,23 @@
 export interface RefinementResult {
   success: boolean;
   newLevel: number;
-  consumedMaterials: string[]; // IDs of consumed items
+  consumedMaterials: string[];
   costPaid: {
-    currency: string;
-    amount: number;
+    usdAmount: number;
+    goldAmount: number;
   };
   message: string;
   isParagon: boolean;
-  /** Number of boost scrolls consumed in this attempt */
   boostItemsUsed: number;
-  /** The effective chance after boost was applied (%) */
   effectiveChance: number;
+}
+
+export interface RefinementPreview {
+  currentLevel: number;
+  nextLevel: number;
+  baseChance: number;
+  usdCost: number;
+  goldCost: number;
+  requiresMaterial: boolean;
+  isParagon: boolean;
 }
