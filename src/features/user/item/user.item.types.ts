@@ -29,6 +29,7 @@ export interface UserGameItemView {
   description: string;
   imageUrl: string;
   metadata: JsonValue;
+  availableQuantity: number;
   categoryId?: string | null;
 }
 

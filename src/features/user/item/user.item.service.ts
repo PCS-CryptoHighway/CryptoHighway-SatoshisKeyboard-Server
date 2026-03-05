@@ -482,19 +482,34 @@ export async function getUserGameItems(userId: string, game: string): Promise<Us
         item: true,
         userItemReservations: {
           where: { status: UserItemReservationStatus.ACTIVE },
-          select: { quantity: true },
+          select: { quantity: true, consumedQuantity: true },
+        },
+        marketItemReservations: {
+          where: { status: MarketItemReservationStatus.ACTIVE },
+          select: { quantity: true, consumedQuantity: true },
         },
       },
     });
 
-    const availableItems = items.filter(userItem => {
-      const reservedAmount = userItem.userItemReservations.reduce(
-        (sum, res) => sum + res.quantity,
+    const processedItems = items.map(userItem => {
+      const storeReservedAmount = userItem.userItemReservations.reduce(
+        (sum, res) => sum + Math.max((res.quantity ?? 0) - (res.consumedQuantity ?? 0), 0),
         0,
       );
-      const available = userItem.quantity - reservedAmount;
-      return available > 0;
+      const marketReservedAmount = userItem.marketItemReservations.reduce(
+        (sum, res) => sum + Math.max((res.quantity ?? 0) - (res.consumedQuantity ?? 0), 0),
+        0,
+      );
+      const totalReservedAmount = storeReservedAmount + marketReservedAmount;
+      const availableQuantity = Math.max(userItem.quantity - totalReservedAmount, 0);
+
+      return {
+        ...userItem,
+        availableQuantity,
+      };
     });
+
+    const availableItems = processedItems.filter(item => item.availableQuantity > 0);
 
     logger.info('user.game.items.get.success', { userId, game, count: availableItems.length });
 
@@ -506,6 +521,7 @@ export async function getUserGameItems(userId: string, game: string): Promise<Us
       metadata: item.item.metadata,
       itemCode: item.item.itemCode,
       categoryId: item.item.categoryId,
+      availableQuantity: item.availableQuantity,
     }));
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -604,21 +620,38 @@ export async function getEquippedGameItems(
         },
         userItemReservations: {
           where: { status: UserItemReservationStatus.ACTIVE },
-          select: { quantity: true },
+          select: { quantity: true, consumedQuantity: true },
+        },
+        marketItemReservations: {
+          where: { status: MarketItemReservationStatus.ACTIVE },
+          select: { quantity: true, consumedQuantity: true },
         },
       },
     });
 
+    const processedItems = items.map(userItem => {
+      const storeReservedAmount = userItem.userItemReservations.reduce(
+        (sum, res) => sum + Math.max((res.quantity ?? 0) - (res.consumedQuantity ?? 0), 0),
+        0,
+      );
+      const marketReservedAmount = userItem.marketItemReservations.reduce(
+        (sum, res) => sum + Math.max((res.quantity ?? 0) - (res.consumedQuantity ?? 0), 0),
+        0,
+      );
+      const totalReservedAmount = storeReservedAmount + marketReservedAmount;
+      const availableQuantity = Math.max(userItem.quantity - totalReservedAmount, 0);
+
+      return {
+        ...userItem,
+        availableQuantity,
+      };
+    });
+
     // available > 0 veya equipped olanları filtrele
-    const result = items
+    const result = processedItems
       .filter(userItem => {
-        const reservedAmount = userItem.userItemReservations.reduce(
-          (sum, res) => sum + res.quantity,
-          0,
-        );
-        const available = userItem.quantity - reservedAmount;
         const isEquipped = userItem.userItemEquipments.length > 0;
-        return available > 0 || isEquipped;
+        return userItem.availableQuantity > 0 || isEquipped;
       })
       .map(userItem => ({
         id: userItem.id,
@@ -628,6 +661,7 @@ export async function getEquippedGameItems(
         metadata: userItem.item.metadata,
         itemCode: userItem.item.itemCode,
         categoryId: userItem.item.categoryId,
+        availableQuantity: userItem.availableQuantity,
         equippedSlot: userItem.userItemEquipments[0]?.slot ?? null,
       }));
 

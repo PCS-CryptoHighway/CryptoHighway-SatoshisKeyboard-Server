@@ -416,15 +416,25 @@ async function getUserGameItems(userId, game) {
                 item: true,
                 userItemReservations: {
                     where: { status: client_1.UserItemReservationStatus.ACTIVE },
-                    select: { quantity: true },
+                    select: { quantity: true, consumedQuantity: true },
+                },
+                marketItemReservations: {
+                    where: { status: client_1.MarketItemReservationStatus.ACTIVE },
+                    select: { quantity: true, consumedQuantity: true },
                 },
             },
         });
-        const availableItems = items.filter(userItem => {
-            const reservedAmount = userItem.userItemReservations.reduce((sum, res) => sum + res.quantity, 0);
-            const available = userItem.quantity - reservedAmount;
-            return available > 0;
+        const processedItems = items.map(userItem => {
+            const storeReservedAmount = userItem.userItemReservations.reduce((sum, res) => sum + Math.max((res.quantity ?? 0) - (res.consumedQuantity ?? 0), 0), 0);
+            const marketReservedAmount = userItem.marketItemReservations.reduce((sum, res) => sum + Math.max((res.quantity ?? 0) - (res.consumedQuantity ?? 0), 0), 0);
+            const totalReservedAmount = storeReservedAmount + marketReservedAmount;
+            const availableQuantity = Math.max(userItem.quantity - totalReservedAmount, 0);
+            return {
+                ...userItem,
+                availableQuantity,
+            };
         });
+        const availableItems = processedItems.filter(item => item.availableQuantity > 0);
         logger_1.default.info('user.game.items.get.success', { userId, game, count: availableItems.length });
         return availableItems.map(item => ({
             id: item.id,
@@ -434,6 +444,7 @@ async function getUserGameItems(userId, game) {
             metadata: item.item.metadata,
             itemCode: item.item.itemCode,
             categoryId: item.item.categoryId,
+            availableQuantity: item.availableQuantity,
         }));
     }
     catch (error) {
@@ -512,17 +523,29 @@ async function getEquippedGameItems(userId, gameSlug) {
                 },
                 userItemReservations: {
                     where: { status: client_1.UserItemReservationStatus.ACTIVE },
-                    select: { quantity: true },
+                    select: { quantity: true, consumedQuantity: true },
+                },
+                marketItemReservations: {
+                    where: { status: client_1.MarketItemReservationStatus.ACTIVE },
+                    select: { quantity: true, consumedQuantity: true },
                 },
             },
         });
+        const processedItems = items.map(userItem => {
+            const storeReservedAmount = userItem.userItemReservations.reduce((sum, res) => sum + Math.max((res.quantity ?? 0) - (res.consumedQuantity ?? 0), 0), 0);
+            const marketReservedAmount = userItem.marketItemReservations.reduce((sum, res) => sum + Math.max((res.quantity ?? 0) - (res.consumedQuantity ?? 0), 0), 0);
+            const totalReservedAmount = storeReservedAmount + marketReservedAmount;
+            const availableQuantity = Math.max(userItem.quantity - totalReservedAmount, 0);
+            return {
+                ...userItem,
+                availableQuantity,
+            };
+        });
         // available > 0 veya equipped olanları filtrele
-        const result = items
+        const result = processedItems
             .filter(userItem => {
-            const reservedAmount = userItem.userItemReservations.reduce((sum, res) => sum + res.quantity, 0);
-            const available = userItem.quantity - reservedAmount;
             const isEquipped = userItem.userItemEquipments.length > 0;
-            return available > 0 || isEquipped;
+            return userItem.availableQuantity > 0 || isEquipped;
         })
             .map(userItem => ({
             id: userItem.id,
@@ -532,6 +555,7 @@ async function getEquippedGameItems(userId, gameSlug) {
             metadata: userItem.item.metadata,
             itemCode: userItem.item.itemCode,
             categoryId: userItem.item.categoryId,
+            availableQuantity: userItem.availableQuantity,
             equippedSlot: userItem.userItemEquipments[0]?.slot ?? null,
         }));
         logger_1.default.info('user.equipped.items.get.success', { userId, gameSlug, count: result.length });
