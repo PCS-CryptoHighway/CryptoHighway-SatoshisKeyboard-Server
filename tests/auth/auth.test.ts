@@ -10,7 +10,7 @@ import { signInTestUser } from '../../src/utils/firebaseRestApi';
 const TEST_EMAIL = 'emailverifyuser@cryptohighway.com';
 const TEST_USERNAME = 'emailverifyuser';
 
-describe('Auth Flow Test', () => {
+describe('Auth Flow test', () => {
   beforeAll(async () => {
     await resetDatabase();
     await authSeed();
