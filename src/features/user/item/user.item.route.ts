@@ -12,11 +12,177 @@ import { validator } from '../../../core/middlewares/validator';
 
 const router = Router({ mergeParams: true });
 
+/**
+ * @openapi
+ * /users/{id}/items:
+ *   get:
+ *     summary: Kullanıcının itemleri
+ *     tags: [UserItem]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *       - $ref: '#/components/parameters/PageParam'
+ *       - $ref: '#/components/parameters/SizeParam'
+ *       - $ref: '#/components/parameters/CursorParam'
+ *       - $ref: '#/components/parameters/LimitParam'
+ *       - $ref: '#/components/parameters/SearchParam'
+ *       - $ref: '#/components/parameters/SortParam'
+ *     responses:
+ *       200:
+ *         description: Item listesi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ListResponse'
+ */
 router.get('/', validator(listItemRequestSchema), getUserItemsHandler);
+
+/**
+ * @openapi
+ * /users/{id}/items/game/{gameSlug}:
+ *   get:
+ *     summary: Kullanıcının oyuna ait itemleri
+ *     tags: [UserItem]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *       - in: path
+ *         name: gameSlug
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Oyun itemleri
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
 router.get('/game/:gameSlug', getUserGameItemsHandler);
+
+/**
+ * @openapi
+ * /users/{id}/items/equipped/{gameSlug}:
+ *   get:
+ *     summary: Kullanıcının oyun için donatılmış itemleri
+ *     tags: [UserItem]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *       - in: path
+ *         name: gameSlug
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Donatılmış itemler
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
 router.get('/equipped/:gameSlug', getEquippedGameItemsHandler);
+
+/**
+ * @openapi
+ * /users/{id}/items/equip:
+ *   post:
+ *     summary: Item donat
+ *     tags: [UserItem]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [userItemId, gameSlug, slot]
+ *             properties:
+ *               userItemId:
+ *                 type: string
+ *               gameSlug:
+ *                 type: string
+ *               slot:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Item donatıldı
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
 router.post('/equip', equipUserItemHandler);
+
+/**
+ * @openapi
+ * /users/{id}/items/equip/{gameSlug}/{slot}:
+ *   delete:
+ *     summary: Item donanımını kaldır
+ *     tags: [UserItem]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *       - in: path
+ *         name: gameSlug
+ *         required: true
+ *         schema:
+ *           type: string
+ *       - in: path
+ *         name: slot
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Donanım kaldırıldı
+ */
 router.delete('/equip/:gameSlug/:slot', unequipUserItemHandler);
+
+/**
+ * @openapi
+ * /users/{id}/items/{itemId}:
+ *   get:
+ *     summary: Kullanıcının itemini getir
+ *     tags: [UserItem]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *       - in: path
+ *         name: itemId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Item detayı
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
 router.get('/:itemId', getUserItemByItemIdHandler);
 
 export default router;

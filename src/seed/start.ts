@@ -5,6 +5,8 @@ import {
   MARKETPLACE_NOTIFICATION_TEMPLATES,
   seedMarketplaceNotificationTemplates,
 } from './notification-template.seed';
+import { seedRefinementConfig } from './refinement-config.seed';
+import { LeaderboardPeriodType } from '@prisma/client';
 
 type SeedUser = {
   id: string;
@@ -618,6 +620,54 @@ async function seedConfigurations() {
   }
 }
 
+async function seedLeaderboardRewards() {
+  const configs = readSeed<
+    Array<{
+      id: string;
+      leaderboardId: string;
+      periodType: LeaderboardPeriodType;
+      isActive: boolean;
+      tiers: Array<{
+        minRank: number;
+        maxRank: number;
+        rewards: Record<string, unknown>[];
+      }>;
+    }>[number]
+  >('leaderboard-rewards.seed.json');
+
+  for (const cfg of configs) {
+    const existing = await prisma.leaderboardRewardConfig.findUnique({
+      where: {
+        leaderboardId_periodType: {
+          leaderboardId: cfg.leaderboardId,
+          periodType: cfg.periodType,
+        },
+      },
+    });
+
+    if (existing) {
+      continue;
+    }
+
+    await prisma.leaderboardRewardConfig.create({
+      data: {
+        leaderboardId: cfg.leaderboardId,
+        periodType: cfg.periodType,
+        isActive: cfg.isActive,
+        tiers: {
+          createMany: {
+            data: cfg.tiers.map(t => ({
+              minRank: t.minRank,
+              maxRank: t.maxRank,
+              rewards: t.rewards as Prisma.InputJsonArray,
+            })),
+          },
+        },
+      },
+    });
+  }
+}
+
 async function seedSignals() {
   const signalId = 'seed-signal-1';
   const existingSignal = await prisma.signal.findUnique({ where: { id: signalId } });
@@ -956,79 +1006,6 @@ async function seedRewardCampaigns() {
   }
 }
 
-async function seedLeaderboardRewardConfigs() {
-  const configs = [
-    {
-      leaderboardId: 'minerift',
-      periodType: 'DAILY' as const,
-      tiers: [
-        { id: 'lb-minerift-daily-tier-1', minRank: 1, maxRank: 1, rewards: [{ type: 'USD', amount: 100 }] },
-        { id: 'lb-minerift-daily-tier-2', minRank: 2, maxRank: 5, rewards: [{ type: 'USD', amount: 25 }] },
-      ],
-    },
-    {
-      leaderboardId: 'fightarena',
-      periodType: 'WEEKLY' as const,
-      tiers: [
-        { id: 'lb-fightarena-weekly-tier-1', minRank: 1, maxRank: 1, rewards: [{ type: 'PCS', amount: 500 }] },
-        { id: 'lb-fightarena-weekly-tier-2', minRank: 2, maxRank: 10, rewards: [{ type: 'PCS', amount: 100 }] },
-      ],
-    },
-  ];
-
-  for (const config of configs) {
-    await prisma.leaderboardRewardConfig.upsert({
-      where: {
-        leaderboardId_periodType: {
-          leaderboardId: config.leaderboardId,
-          periodType: config.periodType,
-        },
-      },
-      update: {},
-      create: {
-        leaderboardId: config.leaderboardId,
-        periodType: config.periodType,
-        isActive: true,
-      },
-    });
-
-    const configRow = await prisma.leaderboardRewardConfig.findUnique({
-      where: {
-        leaderboardId_periodType: {
-          leaderboardId: config.leaderboardId,
-          periodType: config.periodType,
-        },
-      },
-    });
-    if (!configRow) continue;
-
-    for (const tier of config.tiers) {
-      const existingTierById = await prisma.leaderboardRewardTier.findUnique({
-        where: { id: tier.id },
-      });
-      if (existingTierById) continue;
-
-      const existingTierByRange = await prisma.leaderboardRewardTier.findFirst({
-        where: {
-          configId: configRow.id,
-          minRank: tier.minRank,
-          maxRank: tier.maxRank,
-        },
-      });
-      if (existingTierByRange) continue;
-
-      await prisma.leaderboardRewardTier.create({
-        data: {
-          id: tier.id,
-          configId: configRow.id,
-          minRank: tier.minRank,
-          maxRank: tier.maxRank,
-          rewards: asJson(tier.rewards),
-        },
-      });
-    }
-  }
-}
 
 async function seedAppInfo() {
   const appInfoRows = [
@@ -1127,6 +1104,12 @@ export async function startSeed() {
   await seedRolePermissions();
   await seedConfigurations();
 
+  await seedRefinementConfig();
+  console.log('[OK] 19. Refinement config added / verified');
+
+  await seedLeaderboardRewards();
+  console.log('[OK] 20. Leaderboard Reward configs verified');
+
   await seedUsers();
   await seedUserRoles();
   await seedUserNotificationPreferences();
@@ -1149,7 +1132,6 @@ export async function startSeed() {
   await seedMarketplaceNotificationTemplates(prisma);
   await seedTemplateVariants();
   await seedRewardCampaigns();
-  await seedLeaderboardRewardConfigs();
   await seedAppInfo();
 }
 

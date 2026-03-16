@@ -1,12 +1,11 @@
-import { Prisma, LeaderboardPeriodType } from '@prisma/client';
+import { Prisma, LeaderboardPeriodType, NotificationTopic } from '@prisma/client';
 import prisma from '../../../core/config/db';
 import logger from '../../../core/config/logger';
 import { HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
 import { grantReward } from '../../reward/reward.service';
-import { getLeaderboard } from '../leaderboard.service';
-import { LeaderboardRewardTier, LeaderboardRewardConfig } from '@prisma/client';
 import { resolvePeriodDates } from '../../../utils/time';
+import { sendNotificationEvent } from '../../notification/notification.queue';
 
 /**
  * Creates a new Reward Config with validation to prevent duplicates.
@@ -19,7 +18,7 @@ export const createRewardConfig = async (data: {
   tiers: {
     minRank: number;
     maxRank: number;
-    rewards: any; // Checked by Zod
+    rewards: Prisma.InputJsonValue; // Checked by Zod
   }[];
 }) => {
   try {
@@ -69,13 +68,13 @@ export const updateRewardConfig = async (
     tiers?: {
       minRank: number;
       maxRank: number;
-      rewards: any;
+      rewards: Prisma.InputJsonValue;
     }[];
   },
 ) => {
   try {
     return await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
-      const config = await tx.leaderboardRewardConfig.update({
+      await tx.leaderboardRewardConfig.update({
         where: { id },
         data: {
           isActive: data.isActive,
@@ -89,7 +88,7 @@ export const updateRewardConfig = async (
         });
 
         await tx.leaderboardRewardTier.createMany({
-          data: data.tiers.map((t: any) => ({
+          data: data.tiers.map((t) => ({
             ...t,
             configId: id,
           })),
@@ -120,6 +119,24 @@ export const getRewardConfig = async (leaderboardId: string, periodType: Leaderb
         },
       },
       include: { tiers: { orderBy: { minRank: 'asc' } } },
+    });
+  } catch (error) {
+    throw prismaProblems(error, 'LeaderboardRewardConfig');
+  }
+};
+
+/**
+ * Fetches all reward configs for all leaderboards and periods.
+ */
+export const getAllRewardConfigs = async (filters?: {
+  leaderboardId?: string;
+  isActive?: boolean;
+}) => {
+  try {
+    return await prisma.leaderboardRewardConfig.findMany({
+      where: filters,
+      include: { tiers: { orderBy: { minRank: 'asc' } } },
+      orderBy: [{ leaderboardId: 'asc' }, { periodType: 'asc' }],
     });
   } catch (error) {
     throw prismaProblems(error, 'LeaderboardRewardConfig');
@@ -232,7 +249,14 @@ export const distributeLeaderboardRewards = async (
             await grantReward(tx, entry.userId, tier.rewards);
           });
           distributedCount++;
-          // TODO: Notification here
+
+          void sendNotificationEvent({
+            userId: entry.userId,
+            topic: NotificationTopic.SYSTEM,
+            templateKey: 'CUSTOM', // Or matching template if one exists
+            titleOverride: '🏆 Leaderboard Reward!',
+            bodyOverride: `Congratulations! You placed rank ${rank} on the ${leaderboardId} ${periodType} leaderboard and received a reward!`,
+          });
         } catch (e) {
           logger.error('leaderboard.reward.distribute.user_fail', {
             userId: entry.userId,
@@ -269,7 +293,7 @@ async function fetchLeaderboardRankings(
   leaderboardId: string,
   periodType: LeaderboardPeriodType,
   periodStart: Date,
-): Promise<{ userId: string; rank: number; score: any }[]> {
+): Promise<{ userId: string; rank: number; score: number }[]> {
   // This logic mimics the "getLeaderboard" service but strictly for a specific historical period
   // Since we don't store "Rank" in the DB for some boards (calculated on fly),
   // and for others (like Leaderboard tables) we store the record.
@@ -315,14 +339,24 @@ async function fetchLeaderboardRankings(
       return [];
   }
 
+  type LeaderboardItem = {
+    userId: string;
+    bestScore?: number;
+    bestScoreMs?: number;
+    winRate?: number;
+    avgPnlPercent?: number;
+  };
+
   // Assign Ranks
-  return items.map((item: any, index: number) => ({
+  return (items as LeaderboardItem[]).map((item, index) => ({
     userId: item.userId,
     rank: index + 1,
-    score:
-      (item as any).bestScore ??
-      (item as any).bestScoreMs ??
-      (item as any).winRate ??
-      (item as any).avgPnlPercent,
+    score: Number(
+      item.bestScore ??
+      item.bestScoreMs ??
+      item.winRate ??
+      item.avgPnlPercent ??
+      0
+    ),
   }));
 }

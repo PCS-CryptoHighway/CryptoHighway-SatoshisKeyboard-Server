@@ -10,6 +10,7 @@ import {
   getRewardConfig,
   updateRewardConfig,
   distributeLeaderboardRewards,
+  getAllRewardConfigs,
 } from './leaderboard.reward.service';
 import { LeaderboardPeriodType } from '@prisma/client';
 
@@ -63,6 +64,31 @@ export async function getRewardConfigHandler(req: AuthRequest, res: Response, ne
     }
 
     const result = await getRewardConfig(leaderboardId, periodType as LeaderboardPeriodType);
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Retrieves all reward configs with optional filtering.
+ */
+export async function getAllRewardConfigsHandler(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { leaderboardId, isActive } = req.query as {
+      leaderboardId?: string;
+      isActive?: string;
+    };
+
+    const filters: { leaderboardId?: string; isActive?: boolean } = {};
+    if (leaderboardId) filters.leaderboardId = leaderboardId;
+    if (isActive !== undefined) filters.isActive = isActive === 'true';
+
+    const result = await getAllRewardConfigs(filters);
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);

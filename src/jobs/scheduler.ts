@@ -132,8 +132,22 @@ export const initializeJobs = () => {
         time: new Date().toISOString(),
       });
       for (const board of ACTIVE_LEADERBOARDS) {
-        // Distribute for 'DAILY' period, offset 1 (Yesterday)
+        // Her gece günlük ödülleri dünü baz alarak dağıt
         await distributeLeaderboardRewards(board, 'DAILY', 1);
+
+        const today = new Date();
+        const yest = new Date(today);
+        yest.setDate(yest.getDate() - 1);
+
+        // Eğer dün pazar ise (bugün pazartesi), geçen haftanın ödüllerini dağıt
+        if (yest.getUTCDay() === 0) {
+          await distributeLeaderboardRewards(board, 'WEEKLY', 1);
+        }
+
+        // Eğer dün ayın son günü ise (bugün ayın 1'i), geçen ayın ödüllerini dağıt
+        if (today.getUTCDate() === 1) {
+          await distributeLeaderboardRewards(board, 'MONTHLY', 1);
+        }
       }
       logger.info('cron:leaderboard.rewards.completed', {
         time: new Date().toISOString(),

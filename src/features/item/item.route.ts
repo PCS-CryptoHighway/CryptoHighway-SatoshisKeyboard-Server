@@ -26,7 +26,122 @@ const router = Router();
  * GET    /:id   -> Item getir (includes destekler)
  * GET    /      -> Item listele
  */
+
+/**
+ * @openapi
+ * /items:
+ *   post:
+ *     summary: Item oluştur
+ *     tags: [Item]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [name, slug, categoryId]
+ *             properties:
+ *               name:
+ *                 type: string
+ *               slug:
+ *                 type: string
+ *               categoryId:
+ *                 type: string
+ *               description:
+ *                 type: string
+ *               rarity:
+ *                 type: string
+ *               thumbnail:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Item oluşturuldu
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ *   get:
+ *     summary: Itemları listele
+ *     tags: [Item]
+ *     parameters:
+ *       - $ref: '#/components/parameters/PageParam'
+ *       - $ref: '#/components/parameters/SizeParam'
+ *       - $ref: '#/components/parameters/SearchParam'
+ *       - $ref: '#/components/parameters/SortParam'
+ *       - $ref: '#/components/parameters/IncludesParam'
+ *     responses:
+ *       200:
+ *         description: Item listesi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ListResponse'
+ */
 router.post('/', validator(createItemRequestSchema), createItemHandler);
+
+/**
+ * @openapi
+ * /items/{id}:
+ *   put:
+ *     summary: Item güncelle
+ *     tags: [Item]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *               description:
+ *                 type: string
+ *               rarity:
+ *                 type: string
+ *               thumbnail:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Güncellendi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ *   delete:
+ *     summary: Item sil
+ *     tags: [Item]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Silindi
+ *   get:
+ *     summary: Item getir
+ *     tags: [Item]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *       - $ref: '#/components/parameters/IncludesParam'
+ *     responses:
+ *       200:
+ *         description: Item detayı
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
 router.put('/:id', validator(updateItemRequestSchema), updateItemHandler);
 router.delete('/:id', validator(deleteItemRequestSchema), deleteItemHandler);
 router.get('/:id', validator(getItemRequestSchema), getItemHandler);

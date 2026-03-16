@@ -18,7 +18,127 @@ import { requirePermission } from '../../core/middlewares/permission';
 
 const router = Router();
 
+/**
+ * @openapi
+ * /users:
+ *   post:
+ *     summary: Kullanıcı oluştur
+ *     tags: [User]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [email, username]
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *               username:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *               avatarId:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Kullanıcı oluşturuldu
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ *       400:
+ *         description: Validation hatası
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *   get:
+ *     summary: Kullanıcıları listele (Admin)
+ *     tags: [User]
+ *     parameters:
+ *       - $ref: '#/components/parameters/PageParam'
+ *       - $ref: '#/components/parameters/SizeParam'
+ *       - $ref: '#/components/parameters/CursorParam'
+ *       - $ref: '#/components/parameters/LimitParam'
+ *       - $ref: '#/components/parameters/SearchParam'
+ *       - $ref: '#/components/parameters/SortParam'
+ *     responses:
+ *       200:
+ *         description: Kullanıcı listesi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ListResponse'
+ */
 router.post('/', validator(createUserSchema), createUserHandler);
+/**
+ * @openapi
+ * /users/{id}:
+ *   get:
+ *     summary: Kullanıcı getir
+ *     tags: [User]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Kullanıcı bilgisi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ *       404:
+ *         description: Bulunamadı
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *   put:
+ *     summary: Kullanıcı güncelle
+ *     tags: [User]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               username:
+ *                 type: string
+ *               avatarId:
+ *                 type: string
+ *               bio:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Güncellendi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ *   delete:
+ *     summary: Kullanıcı sil
+ *     tags: [User]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Silindi
+ */
 router.get('/:id', requirePermission('user/READ', ['USER']), getUserHandler);
 router.put(
   '/:id',
@@ -27,12 +147,75 @@ router.put(
   updateUserHandler,
 );
 router.delete('/:id', requirePermission('user/DELETE', ['USER']), deleteUserHandler);
+
+/**
+ * @openapi
+ * /users/{id}/wallet:
+ *   get:
+ *     summary: Kullanıcı cüzdanı getir
+ *     tags: [User]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Cüzdan bilgisi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
 router.get('/:id/wallet', requirePermission('user/READ', ['USER']), getUserWalletHandler);
+
+/**
+ * @openapi
+ * /users/{id}/subscriptions/active:
+ *   get:
+ *     summary: Kullanıcının aktif aboneliği
+ *     tags: [User]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Aktif abonelik
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
 router.get(
   '/:id/subscriptions/active',
   requirePermission('user/READ', ['USER']),
   getUserActiveSubscriptionHandler,
 );
+
+/**
+ * @openapi
+ * /users/{id}/subscriptions:
+ *   get:
+ *     summary: Kullanıcının tüm abonelikleri
+ *     tags: [User]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Abonelik listesi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
 router.get(
   '/:id/subscriptions',
   requirePermission('user/READ', ['USER']),

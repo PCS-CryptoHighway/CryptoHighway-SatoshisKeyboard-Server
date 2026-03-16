@@ -1,0 +1,287 @@
+[
+  {
+    "id": "reward-config-minerift-daily",
+    "leaderboardId": "minerift",
+    "periodType": "DAILY",
+    "isActive": true,
+    "tiers": [
+      {
+        "minRank": 1,
+        "maxRank": 1,
+        "rewards": [
+          {
+            "type": "ITEM",
+            "amount": 1,
+            "itemCode": "CPS_MASTER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reward-config-minerift-weekly",
+    "leaderboardId": "minerift",
+    "periodType": "WEEKLY",
+    "isActive": true,
+    "tiers": [
+      {
+        "minRank": 1,
+        "maxRank": 1,
+        "rewards": [
+          {
+            "type": "ITEM",
+            "amount": 1,
+            "itemCode": "CPS_MASTER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reward-config-minerift-monthly",
+    "leaderboardId": "minerift",
+    "periodType": "MONTHLY",
+    "isActive": true,
+    "tiers": [
+      {
+        "minRank": 1,
+        "maxRank": 1,
+        "rewards": [
+          {
+            "type": "ITEM",
+            "amount": 1,
+            "itemCode": "CPS_MASTER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reward-config-fightarena-daily",
+    "leaderboardId": "fightarena",
+    "periodType": "DAILY",
+    "isActive": true,
+    "tiers": [
+      {
+        "minRank": 1,
+        "maxRank": 1,
+        "rewards": [
+          {
+            "type": "ITEM",
+            "amount": 1,
+            "itemCode": "CPS_MASTER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reward-config-fightarena-weekly",
+    "leaderboardId": "fightarena",
+    "periodType": "WEEKLY",
+    "isActive": true,
+    "tiers": [
+      {
+        "minRank": 1,
+        "maxRank": 1,
+        "rewards": [
+          {
+            "type": "ITEM",
+            "amount": 1,
+            "itemCode": "CPS_MASTER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reward-config-fightarena-monthly",
+    "leaderboardId": "fightarena",
+    "periodType": "MONTHLY",
+    "isActive": true,
+    "tiers": [
+      {
+        "minRank": 1,
+        "maxRank": 1,
+        "rewards": [
+          {
+            "type": "ITEM",
+            "amount": 1,
+            "itemCode": "CPS_MASTER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reward-config-mergefall-daily",
+    "leaderboardId": "mergefall",
+    "periodType": "DAILY",
+    "isActive": true,
+    "tiers": [
+      {
+        "minRank": 1,
+        "maxRank": 1,
+        "rewards": [
+          {
+            "type": "ITEM",
+            "amount": 1,
+            "itemCode": "CPS_MASTER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reward-config-mergefall-weekly",
+    "leaderboardId": "mergefall",
+    "periodType": "WEEKLY",
+    "isActive": true,
+    "tiers": [
+      {
+        "minRank": 1,
+        "maxRank": 1,
+        "rewards": [
+          {
+            "type": "ITEM",
+            "amount": 1,
+            "itemCode": "CPS_MASTER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reward-config-mergefall-monthly",
+    "leaderboardId": "mergefall",
+    "periodType": "MONTHLY",
+    "isActive": true,
+    "tiers": [
+      {
+        "minRank": 1,
+        "maxRank": 1,
+        "rewards": [
+          {
+            "type": "ITEM",
+            "amount": 1,
+            "itemCode": "CPS_MASTER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reward-config-market-daily",
+    "leaderboardId": "market",
+    "periodType": "DAILY",
+    "isActive": true,
+    "tiers": [
+      {
+        "minRank": 1,
+        "maxRank": 1,
+        "rewards": [
+          {
+            "type": "ITEM",
+            "amount": 1,
+            "itemCode": "CPS_MASTER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reward-config-market-weekly",
+    "leaderboardId": "market",
+    "periodType": "WEEKLY",
+    "isActive": true,
+    "tiers": [
+      {
+        "minRank": 1,
+        "maxRank": 1,
+        "rewards": [
+          {
+            "type": "ITEM",
+            "amount": 1,
+            "itemCode": "CPS_MASTER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reward-config-market-monthly",
+    "leaderboardId": "market",
+    "periodType": "MONTHLY",
+    "isActive": true,
+    "tiers": [
+      {
+        "minRank": 1,
+        "maxRank": 1,
+        "rewards": [
+          {
+            "type": "ITEM",
+            "amount": 1,
+            "itemCode": "CPS_MASTER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reward-config-lfa-daily",
+    "leaderboardId": "lfa",
+    "periodType": "DAILY",
+    "isActive": true,
+    "tiers": [
+      {
+        "minRank": 1,
+        "maxRank": 1,
+        "rewards": [
+          {
+            "type": "ITEM",
+            "amount": 1,
+            "itemCode": "CPS_MASTER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reward-config-lfa-weekly",
+    "leaderboardId": "lfa",
+    "periodType": "WEEKLY",
+    "isActive": true,
+    "tiers": [
+      {
+        "minRank": 1,
+        "maxRank": 1,
+        "rewards": [
+          {
+            "type": "ITEM",
+            "amount": 1,
+            "itemCode": "CPS_MASTER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reward-config-lfa-monthly",
+    "leaderboardId": "lfa",
+    "periodType": "MONTHLY",
+    "isActive": true,
+    "tiers": [
+      {
+        "minRank": 1,
+        "maxRank": 1,
+        "rewards": [
+          {
+            "type": "ITEM",
+            "amount": 1,
+            "itemCode": "CPS_MASTER"
+          }
+        ]
+      }
+    ]
+  }
+]
