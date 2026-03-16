@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.sendNotificationEvent = exports.notificationQueue = exports.NOTIFICATION_QUEUE_NAME = void 0;
+exports.sendNotificationEventBulk = exports.sendNotificationEvent = exports.notificationQueue = exports.NOTIFICATION_QUEUE_NAME = void 0;
 const bullmq_1 = require("bullmq");
 const bullmq_2 = require("../../core/config/bullmq");
 const logger_1 = __importDefault(require("../../core/config/logger"));
@@ -25,4 +25,13 @@ const sendNotificationEvent = async (payload) => {
     return exports.notificationQueue.add('send-notification', payload);
 };
 exports.sendNotificationEvent = sendNotificationEvent;
+const sendNotificationEventBulk = async (payloads) => {
+    logger_1.default.info(`sendNotificationEventBulk - queueing ${payloads.length} notifications`);
+    const jobs = payloads.map(payload => ({
+        name: 'send-notification',
+        data: payload,
+    }));
+    return exports.notificationQueue.addBulk(jobs);
+};
+exports.sendNotificationEventBulk = sendNotificationEventBulk;
 //# sourceMappingURL=notification.queue.js.map

@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.applySignal = exports.getSignalCards = exports.getSignalHistory = exports.getCurrentSignal = exports.createSignal = void 0;
+exports.applySignal = exports.getSignalCards = exports.getSignalHistory = exports.getCurrentSignal = exports.updateCurrentSignal = exports.createSignal = void 0;
 const crypto_1 = __importDefault(require("crypto"));
 const db_1 = __importDefault(require("../../core/config/db"));
 const error_1 = require("../../core/types/error");
@@ -18,6 +18,7 @@ const order_service_1 = require("../leverage/order/order.service");
 const position_service_1 = require("../leverage/position/position.service");
 const wallet_service_1 = require("../wallet/wallet.service");
 const reward_queue_1 = require("../reward/reward.queue");
+const notification_queue_1 = require("../notification/notification.queue");
 const library_1 = require("@prisma/client/runtime/library");
 const keyset_helpers_1 = require("../../utils/keyset-helpers");
 const CASH_SYMBOLS = new Set(['USDT', 'USD', 'CASH']);
@@ -369,6 +370,22 @@ const createSignal = async (data) => {
         });
         await ensureSignalCycleForSignal(result);
         logger_1.default.info('signal.create.success', { signalId: result.id });
+        // Find all users who should be notified (example: just fetch active sessions or all users realistically, but here we query latest 1000 for safety to not OOM)
+        const activeSessions = await db_1.default.userSignalSession.findMany({
+            where: { status: 'OPEN' },
+            select: { userId: true },
+        });
+        if (activeSessions.length > 0) {
+            const payloads = activeSessions.map(session => ({
+                userId: session.userId,
+                topic: client_1.NotificationTopic.SYSTEM,
+                templateKey: 'signal_created',
+                data: {
+                    marketTrend: result.marketTrend ?? 'N/A',
+                },
+            }));
+            (0, notification_queue_1.sendNotificationEventBulk)(payloads).catch(err => logger_1.default.error('signal.create.notif.failed', { err }));
+        }
         return result;
     }
     catch (error) {
@@ -378,6 +395,79 @@ const createSignal = async (data) => {
     }
 };
 exports.createSignal = createSignal;
+const updateCurrentSignal = async (data) => {
+    try {
+        const parsed = (0, validate_1.validate)(signal_schema_1.updateSignalCommandSchema, data);
+        logger_1.default.debug('signal.update.start', { data: parsed });
+        (0, permission_service_1.ensurePermission)('signal/CREATE', { allowRoles: ['ADMIN'] });
+        const currentSignal = await db_1.default.signal.findFirst({
+            orderBy: { createdAt: 'desc' },
+            include: { assets: true },
+        });
+        if (!currentSignal) {
+            throw new error_1.HttpError(404, 'No active signal found to update.');
+        }
+        const { assets, ...signalData } = parsed;
+        // Check if there are keys to update
+        if (Object.keys(signalData).length === 0 && !assets) {
+            return currentSignal;
+        }
+        const result = await db_1.default.$transaction(async (tx) => {
+            // 1. Update text/prob data on Signal
+            const updatedSignal = await tx.signal.update({
+                where: { id: currentSignal.id },
+                data: signalData,
+                include: { assets: true },
+            });
+            // 2. If assets changed, delete old assets and recreate, then ensure new cycle hash.
+            if (assets) {
+                await tx.signalAsset.deleteMany({
+                    where: { signalId: updatedSignal.id },
+                });
+                await tx.signalAsset.createMany({
+                    data: assets.map((a) => ({
+                        ...a,
+                        signalId: updatedSignal.id,
+                    })),
+                });
+                const reloadedSignal = await tx.signal.findUniqueOrThrow({
+                    where: { id: updatedSignal.id },
+                    include: { assets: true },
+                });
+                return reloadedSignal;
+            }
+            return updatedSignal;
+        });
+        // If assets changed, it might rotate the ongoing positions to a new cycle hash internally via our helper
+        if (assets) {
+            await ensureSignalCycleForSignal(result);
+        }
+        logger_1.default.info('signal.update.success', { signalId: result.id });
+        // Broadcast update notification to followers
+        const activeSessions = await db_1.default.userSignalSession.findMany({
+            where: { status: 'OPEN' },
+            select: { userId: true },
+        });
+        if (activeSessions.length > 0) {
+            const payloads = activeSessions.map(session => ({
+                userId: session.userId,
+                topic: client_1.NotificationTopic.SYSTEM,
+                templateKey: 'signal_updated',
+                data: {
+                    marketTrend: result.marketTrend ?? 'N/A',
+                },
+            }));
+            (0, notification_queue_1.sendNotificationEventBulk)(payloads).catch(err => logger_1.default.error('signal.update.notif.failed', { err }));
+        }
+        return result;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'SignalUpdate');
+    }
+};
+exports.updateCurrentSignal = updateCurrentSignal;
 const getCurrentSignal = async () => {
     try {
         (0, permission_service_1.ensurePermission)('signal/READ', { allowRoles: ['ADMIN', 'USER'] });

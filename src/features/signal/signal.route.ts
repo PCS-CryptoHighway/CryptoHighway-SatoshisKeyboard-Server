@@ -1,13 +1,14 @@
-﻿import { Router } from 'express';
+import { Router } from 'express';
 import {
   applySignalHandler,
   createSignalHandler,
   getCurrentSignalHandler,
   getSignalCardsHandler,
   getSignalHistoryHandler,
+  updateCurrentSignalHandler,
 } from './signal.controller';
 import { validator } from '../../core/middlewares/validator';
-import { createSignalRequestSchema, getSignalHistoryRequestSchema } from './signal.schema';
+import { createSignalRequestSchema, getSignalHistoryRequestSchema, updateSignalRequestSchema } from './signal.schema';
 import { requirePermission } from '../../core/middlewares/permission';
 
 const router = Router();
@@ -69,6 +70,47 @@ router.post(
  *               $ref: '#/components/schemas/DataResponse'
  */
 router.get('/current', getCurrentSignalHandler);
+
+/**
+ * @openapi
+ * /signals/current:
+ *   patch:
+ *     summary: Güncel sinyali düzenle (Admin)
+ *     tags: [Signal]
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               coin:
+ *                 type: string
+ *               direction:
+ *                 type: string
+ *                 enum: [LONG, SHORT]
+ *               entryPrice:
+ *                 type: number
+ *               targets:
+ *                 type: array
+ *                 items:
+ *                   type: number
+ *               stopLoss:
+ *                 type: number
+ *     responses:
+ *       200:
+ *         description: Sinyal güncellendi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
+router.patch(
+  '/current',
+  requirePermission('signal/CREATE', ['ADMIN']),
+  validator(updateSignalRequestSchema),
+  updateCurrentSignalHandler,
+);
 
 /**
  * @openapi

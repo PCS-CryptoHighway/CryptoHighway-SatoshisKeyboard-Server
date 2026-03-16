@@ -144,6 +144,22 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
       { locale: 'tr-TR', title: '🏆 Liderlik Tablosu Ödülü!', body: 'Tebrikler! {{leaderboardId}} {{periodType}} listesinde {{rank}}. oldun ve ödül kazandın!' },
       { locale: 'en-US', title: '🏆 Leaderboard Reward!', body: 'Congratulations! You placed rank {{rank}} on the {{leaderboardId}} {{periodType}} leaderboard and received a reward!' }
     ]
+  },
+  
+  // 7. Sinyaller (Signals)
+  {
+    key: 'signal_created',
+    variants: [
+      { locale: 'tr-TR', title: 'Yeni Sinyal Geldi! 📈', body: 'Yeni bir sinyal yayınlandı. Beklenen trend: {{marketTrend}}. Hemen incele!' },
+      { locale: 'en-US', title: 'New Signal is Here! 📈', body: 'A new signal has been published. Expected trend: {{marketTrend}}. Check it out now!' }
+    ]
+  },
+  {
+    key: 'signal_updated',
+    variants: [
+      { locale: 'tr-TR', title: 'Sinyal Güncellendi! 🔄', body: 'Aktif bir sinyal güncellendi. Beklenen trend: {{marketTrend}}. Yeni detayları incele.' },
+      { locale: 'en-US', title: 'Signal Updated! 🔄', body: 'An active signal has been updated. Expected trend: {{marketTrend}}. Check the latest details.' }
+    ]
   }
 ];
 

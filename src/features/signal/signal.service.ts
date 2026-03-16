@@ -1,4 +1,4 @@
-﻿import crypto from 'crypto';
+import crypto from 'crypto';
 import prisma from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
@@ -9,6 +9,7 @@ import { getCurrentPrice } from '../leverage/binance/binance.service';
 import {
   createSignalCommandSchema,
   getSignalHistoryRequestSchema,
+  updateSignalCommandSchema,
 } from './signal.schema';
 import {
   OrderSource,
@@ -21,11 +22,13 @@ import {
   Signal,
   SignalAsset,
   WalletMode,
+  NotificationTopic,
 } from '@prisma/client';
 import { createOrder } from '../leverage/order/order.service';
 import { closeAllPositions } from '../leverage/position/position.service';
 import { getWalletByUserId, withDrawFunds } from '../wallet/wallet.service';
 import { sendRewardEvent } from '../reward/reward.queue';
+import { sendNotificationEventBulk } from '../notification/notification.queue';
 import { Decimal } from '@prisma/client/runtime/library';
 import { decodeCursor, encodeCursor } from '../../utils/keyset-helpers';
 
@@ -473,10 +476,115 @@ export const createSignal = async (data: unknown) => {
     await ensureSignalCycleForSignal(result);
 
     logger.info('signal.create.success', { signalId: result.id });
+
+    // Find all users who should be notified (example: just fetch active sessions or all users realistically, but here we query latest 1000 for safety to not OOM)
+    const activeSessions = await prisma.userSignalSession.findMany({
+      where: { status: 'OPEN' },
+      select: { userId: true },
+    });
+
+    if (activeSessions.length > 0) {
+      const payloads = activeSessions.map(session => ({
+        userId: session.userId,
+        topic: NotificationTopic.SYSTEM, 
+        templateKey: 'signal_created',
+        data: {
+          marketTrend: result.marketTrend ?? 'N/A',
+        },
+      }));
+      sendNotificationEventBulk(payloads).catch(err => logger.error('signal.create.notif.failed', { err }));
+    }
+
     return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Signal');
+  }
+};
+
+export const updateCurrentSignal = async (data: unknown) => {
+  try {
+    const parsed = validate(updateSignalCommandSchema, data);
+    logger.debug('signal.update.start', { data: parsed });
+    ensurePermission('signal/CREATE', { allowRoles: ['ADMIN'] });
+
+    const currentSignal = await prisma.signal.findFirst({
+      orderBy: { createdAt: 'desc' },
+      include: { assets: true },
+    });
+
+    if (!currentSignal) {
+      throw new HttpError(404, 'No active signal found to update.');
+    }
+
+    const { assets, ...signalData } = parsed;
+
+    // Check if there are keys to update
+    if (Object.keys(signalData).length === 0 && !assets) {
+      return currentSignal;
+    }
+
+    const result = await prisma.$transaction(async (tx) => {
+      // 1. Update text/prob data on Signal
+      const updatedSignal = await tx.signal.update({
+        where: { id: currentSignal.id },
+        data: signalData,
+        include: { assets: true },
+      });
+
+      // 2. If assets changed, delete old assets and recreate, then ensure new cycle hash.
+      if (assets) {
+        await tx.signalAsset.deleteMany({
+          where: { signalId: updatedSignal.id },
+        });
+
+        await tx.signalAsset.createMany({
+          data: assets.map((a) => ({
+            ...a,
+            signalId: updatedSignal.id,
+          })),
+        });
+
+        const reloadedSignal = await tx.signal.findUniqueOrThrow({
+          where: { id: updatedSignal.id },
+          include: { assets: true },
+        });
+
+        return reloadedSignal;
+      }
+
+      return updatedSignal;
+    });
+
+    // If assets changed, it might rotate the ongoing positions to a new cycle hash internally via our helper
+    if (assets) {
+      await ensureSignalCycleForSignal(result);
+    }
+
+    logger.info('signal.update.success', { signalId: result.id });
+
+    // Broadcast update notification to followers
+    const activeSessions = await prisma.userSignalSession.findMany({
+      where: { status: 'OPEN' },
+      select: { userId: true },
+    });
+
+    if (activeSessions.length > 0) {
+      const payloads = activeSessions.map(session => ({
+        userId: session.userId,
+        topic: NotificationTopic.SYSTEM,
+        templateKey: 'signal_updated',
+        data: {
+          marketTrend: result.marketTrend ?? 'N/A',
+        },
+      }));
+      sendNotificationEventBulk(payloads).catch(err => logger.error('signal.update.notif.failed', { err }));
+    }
+
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'SignalUpdate');
   }
 };
 

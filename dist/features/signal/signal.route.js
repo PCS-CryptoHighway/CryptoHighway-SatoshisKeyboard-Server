@@ -59,6 +59,41 @@ router.post('/', (0, permission_1.requirePermission)('signal/CREATE', ['ADMIN'])
 router.get('/current', signal_controller_1.getCurrentSignalHandler);
 /**
  * @openapi
+ * /signals/current:
+ *   patch:
+ *     summary: Güncel sinyali düzenle (Admin)
+ *     tags: [Signal]
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               coin:
+ *                 type: string
+ *               direction:
+ *                 type: string
+ *                 enum: [LONG, SHORT]
+ *               entryPrice:
+ *                 type: number
+ *               targets:
+ *                 type: array
+ *                 items:
+ *                   type: number
+ *               stopLoss:
+ *                 type: number
+ *     responses:
+ *       200:
+ *         description: Sinyal güncellendi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
+router.patch('/current', (0, permission_1.requirePermission)('signal/CREATE', ['ADMIN']), (0, validator_1.validator)(signal_schema_1.updateSignalRequestSchema), signal_controller_1.updateCurrentSignalHandler);
+/**
+ * @openapi
  * /signals/history:
  *   get:
  *     summary: Sinyal geçmişi

@@ -33,3 +33,12 @@ export const sendNotificationEvent = async (payload: NotificationEventPayload) =
   logger.info('sendNotificationEvent', { payload });
   return notificationQueue.add('send-notification', payload);
 };
+
+export const sendNotificationEventBulk = async (payloads: NotificationEventPayload[]) => {
+  logger.info(`sendNotificationEventBulk - queueing ${payloads.length} notifications`);
+  const jobs = payloads.map(payload => ({
+    name: 'send-notification',
+    data: payload,
+  }));
+  return notificationQueue.addBulk(jobs);
+};

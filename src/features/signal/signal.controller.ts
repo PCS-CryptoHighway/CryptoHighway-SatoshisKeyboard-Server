@@ -1,4 +1,4 @@
-﻿import { NextFunction, Response } from 'express';
+import { NextFunction, Response } from 'express';
 import { AuthRequest } from '../../core/types/request';
 import {
   applySignal,
@@ -6,6 +6,7 @@ import {
   getCurrentSignal,
   getSignalCards,
   getSignalHistory,
+  updateCurrentSignal,
 } from './signal.service';
 import { HttpError } from '../../core/types/error';
 
@@ -25,6 +26,19 @@ export const getCurrentSignalHandler = async (
 ) => {
   try {
     const result = await getCurrentSignal();
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateCurrentSignalHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const result = await updateCurrentSignal(req.body);
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);

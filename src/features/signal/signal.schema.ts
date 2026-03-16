@@ -1,4 +1,4 @@
-﻿import { z } from 'zod';
+import { z } from 'zod';
 
 export const signalAssetSchema = z.object({
   symbol: z.string().min(1),
@@ -32,6 +32,43 @@ export const createSignalCommandSchema = z.object({
   description: z.string(),
   assets: z.array(signalAssetSchema).refine(
     assets => {
+      const total = assets.reduce((sum, asset) => sum + asset.percentage, 0);
+      return Math.abs(total - 100) < 0.1;
+    },
+    {
+      message: 'Total percentage must be 100%',
+    },
+  ),
+});
+
+export const updateSignalRequestSchema = z.object({
+  body: z.object({
+    truePositionLabel: z.string().optional(),
+    currentMarket: z.string().optional(),
+    marketTrend: z.string().optional(),
+    trendValue: z.number().optional(),
+    mediumTermProbability: z.string().optional(),
+    mtpiValue: z.number().optional(),
+    longTermProbability: z.string().optional(),
+    ltpiValue: z.number().optional(),
+    description: z.string().optional(),
+    assets: z.array(signalAssetSchema).optional(),
+  }),
+});
+
+export const updateSignalCommandSchema = z.object({
+  truePositionLabel: z.string().optional(),
+  currentMarket: z.string().optional(),
+  marketTrend: z.string().optional(),
+  trendValue: z.number().optional(),
+  mediumTermProbability: z.string().optional(),
+  mtpiValue: z.number().optional(),
+  longTermProbability: z.string().optional(),
+  ltpiValue: z.number().optional(),
+  description: z.string().optional(),
+  assets: z.array(signalAssetSchema).optional().refine(
+    (assets) => {
+      if (!assets) return true; // It's strictly optional
       const total = assets.reduce((sum, asset) => sum + asset.percentage, 0);
       return Math.abs(total - 100) < 0.1;
     },
