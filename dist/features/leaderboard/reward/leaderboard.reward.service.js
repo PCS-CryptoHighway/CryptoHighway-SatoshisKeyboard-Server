@@ -3,13 +3,15 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.distributeLeaderboardRewards = exports.getRewardConfig = exports.updateRewardConfig = exports.createRewardConfig = void 0;
+exports.distributeLeaderboardRewards = exports.getAllRewardConfigs = exports.getRewardConfig = exports.updateRewardConfig = exports.createRewardConfig = void 0;
+const client_1 = require("@prisma/client");
 const db_1 = __importDefault(require("../../../core/config/db"));
 const logger_1 = __importDefault(require("../../../core/config/logger"));
 const error_1 = require("../../../core/types/error");
 const problems_1 = require("../../../utils/problems");
 const reward_service_1 = require("../../reward/reward.service");
 const time_1 = require("../../../utils/time");
+const notification_queue_1 = require("../../notification/notification.queue");
 /**
  * Creates a new Reward Config with validation to prevent duplicates.
  * @param data Config data with Tiers
@@ -57,7 +59,7 @@ exports.createRewardConfig = createRewardConfig;
 const updateRewardConfig = async (id, data) => {
     try {
         return await db_1.default.$transaction(async (tx) => {
-            const config = await tx.leaderboardRewardConfig.update({
+            await tx.leaderboardRewardConfig.update({
                 where: { id },
                 data: {
                     isActive: data.isActive,
@@ -108,6 +110,22 @@ const getRewardConfig = async (leaderboardId, periodType) => {
     }
 };
 exports.getRewardConfig = getRewardConfig;
+/**
+ * Fetches all reward configs for all leaderboards and periods.
+ */
+const getAllRewardConfigs = async (filters) => {
+    try {
+        return await db_1.default.leaderboardRewardConfig.findMany({
+            where: filters,
+            include: { tiers: { orderBy: { minRank: 'asc' } } },
+            orderBy: [{ leaderboardId: 'asc' }, { periodType: 'asc' }],
+        });
+    }
+    catch (error) {
+        throw (0, problems_1.prismaProblems)(error, 'LeaderboardRewardConfig');
+    }
+};
+exports.getAllRewardConfigs = getAllRewardConfigs;
 /**
  * Distributes rewards for a specific passed period.
  * @param leaderboardId 'minerift', 'fightarena', etc.
@@ -196,7 +214,13 @@ const distributeLeaderboardRewards = async (leaderboardId, periodType, offsetDay
                         await (0, reward_service_1.grantReward)(tx, entry.userId, tier.rewards);
                     });
                     distributedCount++;
-                    // TODO: Notification here
+                    void (0, notification_queue_1.sendNotificationEvent)({
+                        userId: entry.userId,
+                        topic: client_1.NotificationTopic.SYSTEM,
+                        templateKey: 'CUSTOM', // Or matching template if one exists
+                        titleOverride: '🏆 Leaderboard Reward!',
+                        bodyOverride: `Congratulations! You placed rank ${rank} on the ${leaderboardId} ${periodType} leaderboard and received a reward!`,
+                    });
                 }
                 catch (e) {
                     logger_1.default.error('leaderboard.reward.distribute.user_fail', {
@@ -276,10 +300,11 @@ async function fetchLeaderboardRankings(leaderboardId, periodType, periodStart) 
     return items.map((item, index) => ({
         userId: item.userId,
         rank: index + 1,
-        score: item.bestScore ??
+        score: Number(item.bestScore ??
             item.bestScoreMs ??
             item.winRate ??
-            item.avgPnlPercent,
+            item.avgPnlPercent ??
+            0),
     }));
 }
 //# sourceMappingURL=leaderboard.reward.service.js.map

@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.createRewardConfigHandler = createRewardConfigHandler;
 exports.updateRewardConfigHandler = updateRewardConfigHandler;
 exports.getRewardConfigHandler = getRewardConfigHandler;
+exports.getAllRewardConfigsHandler = getAllRewardConfigsHandler;
 exports.manualDistributionHandler = manualDistributionHandler;
 const leaderboard_reward_schema_1 = require("./leaderboard.reward.schema");
 const leaderboard_reward_service_1 = require("./leaderboard.reward.service");
@@ -43,6 +44,24 @@ async function getRewardConfigHandler(req, res, next) {
             return res.status(400).json({ error: 'leaderboardId and periodType are required' });
         }
         const result = await (0, leaderboard_reward_service_1.getRewardConfig)(leaderboardId, periodType);
+        res.status(200).json({ data: result });
+    }
+    catch (error) {
+        next(error);
+    }
+}
+/**
+ * Retrieves all reward configs with optional filtering.
+ */
+async function getAllRewardConfigsHandler(req, res, next) {
+    try {
+        const { leaderboardId, isActive } = req.query;
+        const filters = {};
+        if (leaderboardId)
+            filters.leaderboardId = leaderboardId;
+        if (isActive !== undefined)
+            filters.isActive = isActive === 'true';
+        const result = await (0, leaderboard_reward_service_1.getAllRewardConfigs)(filters);
         res.status(200).json({ data: result });
     }
     catch (error) {

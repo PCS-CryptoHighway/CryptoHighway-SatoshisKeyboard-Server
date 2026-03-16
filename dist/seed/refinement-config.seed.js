@@ -1,8 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.seedRefinementConfig = seedRefinementConfig;
 const client_1 = require("@prisma/client");
 const prisma = new client_1.PrismaClient();
-async function main() {
+async function seedRefinementConfig() {
     console.log('🌱 Seeding NEW Refinement Configuration (100% Success & Dual Currency)...');
     // Önce eski aktif configleri pasife çekelim
     await prisma.refinementConfig.updateMany({
@@ -37,12 +38,4 @@ async function main() {
     });
     console.log(`✅ NEW Refinement Config created with ID: ${config.id}`);
 }
-main()
-    .catch((e) => {
-    console.error(e);
-    process.exit(1);
-})
-    .finally(async () => {
-    await prisma.$disconnect();
-});
 //# sourceMappingURL=refinement-config.seed.js.map

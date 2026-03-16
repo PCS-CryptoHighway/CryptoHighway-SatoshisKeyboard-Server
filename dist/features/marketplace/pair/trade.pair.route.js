@@ -17,14 +17,117 @@ const createTradePairSchema = zod_1.z.object({
 });
 const router = (0, express_1.Router)();
 // List all active trade pairs
+/**
+ * @openapi
+ * /marketplace/pairs:
+ *   get:
+ *     summary: Tüm işlem çiftlerini listele
+ *     tags: [TradePair]
+ *     responses:
+ *       200:
+ *         description: İşlem çifti listesi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ *   post:
+ *     summary: İşlem çifti oluştur (Admin)
+ *     tags: [TradePair]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [baseItemId, quoteAsset]
+ *             properties:
+ *               baseItemId:
+ *                 type: string
+ *                 format: uuid
+ *               quoteAsset:
+ *                 type: string
+ *                 enum: [USD, ITEM]
+ *               quoteItemId:
+ *                 type: string
+ *                 format: uuid
+ *               minQuantity:
+ *                 type: integer
+ *                 minimum: 1
+ *               pricePrecision:
+ *                 type: integer
+ *                 minimum: 0
+ *                 maximum: 8
+ *     responses:
+ *       201:
+ *         description: İşlem çifti oluşturuldu
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
 router.get('/', trade_pair_controller_1.listTradePairsHandler);
 // Get single trade pair
+/**
+ * @openapi
+ * /marketplace/pairs/{id}:
+ *   get:
+ *     summary: İşlem çifti getir
+ *     tags: [TradePair]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: İşlem çifti detayı
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
 router.get('/:id', (0, validator_1.validator)(schema_1.idParamSchema), trade_pair_controller_1.getTradePairHandler);
 // Create trade pair (Admin only)
 router.post('/', (0, permission_1.requirePermission)('ADMIN'), (0, validator_1.validator)(createTradePairSchema), trade_pair_controller_1.createTradePairHandler);
 // List tradeable items (unique base items)
+/**
+ * @openapi
+ * /marketplace/pairs/items/tradeable:
+ *   get:
+ *     summary: İşlem yapılabilir itemlar
+ *     tags: [TradePair]
+ *     responses:
+ *       200:
+ *         description: İşlem yapılabilir item listesi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
 router.get('/items/tradeable', trade_pair_controller_1.listTradeableItemsHandler);
 // List pairs for specific base item
+/**
+ * @openapi
+ * /marketplace/pairs/for-item/{itemId}:
+ *   get:
+ *     summary: Item için işlem çiftleri
+ *     tags: [TradePair]
+ *     parameters:
+ *       - in: path
+ *         name: itemId
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: İşlem çifti listesi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
 router.get('/for-item/:itemId', (0, validator_1.validator)(zod_1.z.object({ params: zod_1.z.object({ itemId: zod_1.z.string().uuid() }) })), trade_pair_controller_1.listPairsForItemHandler);
 exports.default = router;
 //# sourceMappingURL=trade.pair.route.js.map

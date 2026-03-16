@@ -37,6 +37,7 @@ exports.startSeed = startSeed;
 const client_1 = require("@prisma/client");
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
+const refinement_config_seed_1 = require("./refinement-config.seed");
 const notification_template_seed_1 = require("./notification-template.seed");
 const prisma = new client_1.PrismaClient();
 const userIdMap = new Map();
@@ -492,6 +493,38 @@ async function seedConfigurations() {
         });
     }
 }
+async function seedLeaderboardRewards() {
+    const configs = readSeed('leaderboard-rewards.seed.json');
+    for (const cfg of configs) {
+        const existing = await prisma.leaderboardRewardConfig.findUnique({
+            where: {
+                leaderboardId_periodType: {
+                    leaderboardId: cfg.leaderboardId,
+                    periodType: cfg.periodType,
+                },
+            },
+        });
+        if (existing) {
+            continue;
+        }
+        await prisma.leaderboardRewardConfig.create({
+            data: {
+                leaderboardId: cfg.leaderboardId,
+                periodType: cfg.periodType,
+                isActive: cfg.isActive,
+                tiers: {
+                    createMany: {
+                        data: cfg.tiers.map(t => ({
+                            minRank: t.minRank,
+                            maxRank: t.maxRank,
+                            rewards: t.rewards,
+                        })),
+                    },
+                },
+            },
+        });
+    }
+}
 async function seedSignals() {
     const signalId = 'seed-signal-1';
     const existingSignal = await prisma.signal.findUnique({ where: { id: signalId } });
@@ -689,46 +722,6 @@ async function seedUserNotificationPreferences() {
         });
     }
 }
-async function seedTemplateVariants() {
-    const variants = [
-        {
-            templateKey: 'marketplace_order_created',
-            locale: 'tr-TR',
-            title: 'Limit emri olusturuldu',
-            body: '{{side}} yonunde {{quantity}} adet limit emrin acildi.',
-        },
-        {
-            templateKey: 'marketplace_order_created',
-            locale: 'en-US',
-            title: 'Limit order created',
-            body: 'Your {{side}} limit order for {{quantity}} units is now open.',
-        },
-    ];
-    for (const template of notification_template_seed_1.MARKETPLACE_NOTIFICATION_TEMPLATES) {
-        const templateRow = await prisma.notificationTemplate.findUnique({
-            where: { key: template.key },
-        });
-        if (!templateRow)
-            continue;
-        for (const variant of variants.filter(v => v.templateKey === template.key)) {
-            await prisma.templateVariant.upsert({
-                where: {
-                    templateId_locale: {
-                        templateId: templateRow.id,
-                        locale: variant.locale,
-                    },
-                },
-                update: {},
-                create: {
-                    templateId: templateRow.id,
-                    locale: variant.locale,
-                    title: variant.title,
-                    body: variant.body,
-                },
-            });
-        }
-    }
-}
 async function seedRewardCampaigns() {
     const campaignSeed = {
         id: 'reward-campaign-new-user-daily',
@@ -808,77 +801,6 @@ async function seedRewardCampaigns() {
         });
     }
 }
-async function seedLeaderboardRewardConfigs() {
-    const configs = [
-        {
-            leaderboardId: 'minerift',
-            periodType: 'DAILY',
-            tiers: [
-                { id: 'lb-minerift-daily-tier-1', minRank: 1, maxRank: 1, rewards: [{ type: 'USD', amount: 100 }] },
-                { id: 'lb-minerift-daily-tier-2', minRank: 2, maxRank: 5, rewards: [{ type: 'USD', amount: 25 }] },
-            ],
-        },
-        {
-            leaderboardId: 'fightarena',
-            periodType: 'WEEKLY',
-            tiers: [
-                { id: 'lb-fightarena-weekly-tier-1', minRank: 1, maxRank: 1, rewards: [{ type: 'PCS', amount: 500 }] },
-                { id: 'lb-fightarena-weekly-tier-2', minRank: 2, maxRank: 10, rewards: [{ type: 'PCS', amount: 100 }] },
-            ],
-        },
-    ];
-    for (const config of configs) {
-        await prisma.leaderboardRewardConfig.upsert({
-            where: {
-                leaderboardId_periodType: {
-                    leaderboardId: config.leaderboardId,
-                    periodType: config.periodType,
-                },
-            },
-            update: {},
-            create: {
-                leaderboardId: config.leaderboardId,
-                periodType: config.periodType,
-                isActive: true,
-            },
-        });
-        const configRow = await prisma.leaderboardRewardConfig.findUnique({
-            where: {
-                leaderboardId_periodType: {
-                    leaderboardId: config.leaderboardId,
-                    periodType: config.periodType,
-                },
-            },
-        });
-        if (!configRow)
-            continue;
-        for (const tier of config.tiers) {
-            const existingTierById = await prisma.leaderboardRewardTier.findUnique({
-                where: { id: tier.id },
-            });
-            if (existingTierById)
-                continue;
-            const existingTierByRange = await prisma.leaderboardRewardTier.findFirst({
-                where: {
-                    configId: configRow.id,
-                    minRank: tier.minRank,
-                    maxRank: tier.maxRank,
-                },
-            });
-            if (existingTierByRange)
-                continue;
-            await prisma.leaderboardRewardTier.create({
-                data: {
-                    id: tier.id,
-                    configId: configRow.id,
-                    minRank: tier.minRank,
-                    maxRank: tier.maxRank,
-                    rewards: asJson(tier.rewards),
-                },
-            });
-        }
-    }
-}
 async function seedAppInfo() {
     const appInfoRows = [
         { platform: 'IOS', minVersion: '1.0.0', currentVersion: '1.0.0' },
@@ -956,6 +878,10 @@ async function startSeed() {
     await seedPermissions();
     await seedRolePermissions();
     await seedConfigurations();
+    await (0, refinement_config_seed_1.seedRefinementConfig)();
+    console.log('[OK] 19. Refinement config added / verified');
+    await seedLeaderboardRewards();
+    console.log('[OK] 20. Leaderboard Reward configs verified');
     await seedUsers();
     await seedUserRoles();
     await seedUserNotificationPreferences();
@@ -972,17 +898,49 @@ async function startSeed() {
     await seedUserItemReservations();
     await seedWallets();
     await seedSignals();
-    await (0, notification_template_seed_1.seedMarketplaceNotificationTemplates)(prisma);
-    await seedTemplateVariants();
+    await (0, notification_template_seed_1.seedNotificationTemplates)(prisma);
     await seedRewardCampaigns();
-    await seedLeaderboardRewardConfigs();
     await seedAppInfo();
 }
 async function main() {
-    await startSeed();
+    const args = process.argv.slice(2);
+    if (args.length > 0) {
+        const seedType = args[0];
+        console.log(`[SEED] Running specific seed: ${seedType}`);
+        switch (seedType) {
+            case 'notifications':
+            case 'notification-templates':
+                await (0, notification_template_seed_1.seedNotificationTemplates)(prisma);
+                console.log('[OK] Notification Templates seeded.');
+                break;
+            case 'leaderboard':
+            case 'leaderboard-rewards':
+                await seedLeaderboardRewards();
+                console.log('[OK] Leaderboard Rewards seeded.');
+                break;
+            case 'campaigns':
+            case 'reward-campaigns':
+                await seedRewardCampaigns();
+                console.log('[OK] Reward Campaigns seeded.');
+                break;
+            case 'refinement':
+                await (0, refinement_config_seed_1.seedRefinementConfig)();
+                console.log('[OK] Refinement config seeded.');
+                break;
+            // Add more specific seeds here as needed
+            default:
+                console.log(`[ERROR] Unknown seed type: ${seedType}`);
+                console.log('Available specific seeds: notifications, leaderboard, campaigns, refinement');
+                process.exit(1);
+        }
+    }
+    else {
+        // Run all seeds if no specific argument is provided
+        await startSeed();
+    }
 }
 main()
-    .catch(error => {
+    .catch((error) => {
     console.error('Seed islemi sirasinda hata olustu:', error);
     process.exit(1);
 })
