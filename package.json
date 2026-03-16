@@ -37,7 +37,7 @@
     "prisma:generate:test": "dotenv -e .env.test -- npx prisma generate",
     "prisma:migrate:test": "dotenv -e .env.test -- npx prisma migrate deploy",
     "prisma:db:pull:test": "dotenv -e .env.test -- npx prisma db pull",
-    "seed:marketplace:templates": "npx ts-node scripts/seed-marketplace-notification-templates.ts"
+    "seed:single": "npx ts-node src/seed/start.ts"
   },
   "prisma": {
     "seed": "ts-node src/seed/start.ts"

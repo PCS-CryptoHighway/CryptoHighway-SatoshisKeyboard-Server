@@ -1,11 +1,8 @@
 import { Prisma, PrismaClient, WalletPool } from '@prisma/client';
 import * as fs from 'fs';
 import * as path from 'path';
-import {
-  MARKETPLACE_NOTIFICATION_TEMPLATES,
-  seedMarketplaceNotificationTemplates,
-} from './notification-template.seed';
 import { seedRefinementConfig } from './refinement-config.seed';
+import { seedNotificationTemplates } from './notification-template.seed';
 import { LeaderboardPeriodType } from '@prisma/client';
 
 type SeedUser = {
@@ -880,47 +877,6 @@ async function seedUserNotificationPreferences() {
   }
 }
 
-async function seedTemplateVariants() {
-  const variants = [
-    {
-      templateKey: 'marketplace_order_created',
-      locale: 'tr-TR',
-      title: 'Limit emri olusturuldu',
-      body: '{{side}} yonunde {{quantity}} adet limit emrin acildi.',
-    },
-    {
-      templateKey: 'marketplace_order_created',
-      locale: 'en-US',
-      title: 'Limit order created',
-      body: 'Your {{side}} limit order for {{quantity}} units is now open.',
-    },
-  ];
-
-  for (const template of MARKETPLACE_NOTIFICATION_TEMPLATES) {
-    const templateRow = await prisma.notificationTemplate.findUnique({
-      where: { key: template.key },
-    });
-    if (!templateRow) continue;
-
-    for (const variant of variants.filter(v => v.templateKey === template.key)) {
-      await prisma.templateVariant.upsert({
-        where: {
-          templateId_locale: {
-            templateId: templateRow.id,
-            locale: variant.locale,
-          },
-        },
-        update: {},
-        create: {
-          templateId: templateRow.id,
-          locale: variant.locale,
-          title: variant.title,
-          body: variant.body,
-        },
-      });
-    }
-  }
-}
 
 async function seedRewardCampaigns() {
   const campaignSeed = {
@@ -1129,18 +1085,51 @@ export async function startSeed() {
 
   await seedWallets();
   await seedSignals();
-  await seedMarketplaceNotificationTemplates(prisma);
-  await seedTemplateVariants();
+  await seedNotificationTemplates(prisma);
   await seedRewardCampaigns();
   await seedAppInfo();
 }
 
 async function main() {
-  await startSeed();
-}
+  const args = process.argv.slice(2);
+  
+  if (args.length > 0) {
+    const seedType = args[0];
+    console.log(`[SEED] Running specific seed: ${seedType}`);
 
+    switch (seedType) {
+      case 'notifications':
+      case 'notification-templates':
+        await seedNotificationTemplates(prisma);
+        console.log('[OK] Notification Templates seeded.');
+        break;
+      case 'leaderboard':
+      case 'leaderboard-rewards':
+        await seedLeaderboardRewards();
+        console.log('[OK] Leaderboard Rewards seeded.');
+        break;
+      case 'campaigns':
+      case 'reward-campaigns':
+        await seedRewardCampaigns();
+        console.log('[OK] Reward Campaigns seeded.');
+        break;
+      case 'refinement':
+        await seedRefinementConfig();
+        console.log('[OK] Refinement config seeded.');
+        break;
+      // Add more specific seeds here as needed
+      default:
+        console.log(`[ERROR] Unknown seed type: ${seedType}`);
+        console.log('Available specific seeds: notifications, leaderboard, campaigns, refinement');
+        process.exit(1);
+    }
+  } else {
+    // Run all seeds if no specific argument is provided
+    await startSeed();
+  }
+}
 main()
-  .catch(error => {
+  .catch((error) => {
     console.error('Seed islemi sirasinda hata olustu:', error);
     process.exit(1);
   })
