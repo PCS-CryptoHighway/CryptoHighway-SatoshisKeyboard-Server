@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.resetPasswordSchema = exports.checkUsernameSchema = exports.checkEmailSchema = exports.confirmVerificationSchema = exports.verifyRequestSchema = void 0;
+exports.loginSchema = exports.resetPasswordSchema = exports.checkUsernameSchema = exports.checkEmailSchema = exports.confirmVerificationSchema = exports.verifyRequestSchema = void 0;
 const zod_1 = require("zod");
 /**
  * Doğrulama kodu gönderme isteği şeması.
@@ -41,6 +41,12 @@ exports.resetPasswordSchema = zod_1.z.object({
             .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
             .regex(/\d/, 'Password must contain at least one number')
             .regex(/[^A-Za-z0-9]/, 'Password must contain at least one special character'),
+    }),
+});
+exports.loginSchema = zod_1.z.object({
+    body: zod_1.z.object({
+        email: zod_1.z.string().email(),
+        password: zod_1.z.string().min(1),
     }),
 });
 //# sourceMappingURL=auth.schema.js.map

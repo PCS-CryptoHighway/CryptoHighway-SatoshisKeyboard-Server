@@ -45,3 +45,10 @@ export const resetPasswordSchema = z.object({
       .regex(/[^A-Za-z0-9]/, 'Password must contain at least one special character'),
   }),
 });
+
+export const loginSchema = z.object({
+  body: z.object({
+    email: z.string().email(),
+    password: z.string().min(1),
+  }),
+});

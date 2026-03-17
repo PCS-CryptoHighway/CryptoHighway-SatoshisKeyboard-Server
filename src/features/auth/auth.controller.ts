@@ -14,8 +14,10 @@ import {
   verifyRequestSchema,
   checkEmailSchema,
 } from './auth.schema';
+import { loginSchema } from './auth.schema';
 import admin from '../../core/config/firebase';
 import { existsByUsername, existsByEmail } from '../user/user.service';
+import { signInTestUser } from '../../utils/firebaseRestApi';
 
 /**
  * Kullanıcıya doğrulama kodu gönderir.
@@ -220,6 +222,22 @@ export async function checkUserExistenceHandler(req: Request, res: Response, nex
     const { email } = req.body;
     const exists = await existsByEmail(email);
     res.status(200).json({ data: { exists } });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function loginHandler(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { email, password } = loginSchema.parse(req).body;
+    const { idToken, localId } = await signInTestUser(email, password);
+
+    res.status(200).json({
+      data: {
+        token: idToken,
+        userId: localId,
+      },
+    });
   } catch (error) {
     next(error);
   }

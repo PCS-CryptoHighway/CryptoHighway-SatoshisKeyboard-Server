@@ -6,6 +6,7 @@ import {
   resetPasswordSchema,
   verifyRequestSchema,
   checkUsernameSchema,
+  loginSchema,
 } from './auth.schema';
 import {
   checkEmailHandler,
@@ -14,6 +15,7 @@ import {
   sendVerificationCodeHandler,
   checkUsernameHandler,
   checkUserExistenceHandler,
+  loginHandler,
 } from './auth.controller';
 
 const router = Router();
@@ -243,5 +245,50 @@ router.post('/check-username', validator(checkUsernameSchema), checkUsernameHand
  *                       type: boolean
  */
 router.post('/check-user-existence', validator(checkEmailSchema), checkUserExistenceHandler);
+
+/**
+ * @openapi
+ * /auth/login:
+ *   post:
+ *     summary: Firebase email/password ile giriş yap
+ *     tags: [Auth]
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [email, password]
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *               password:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Giriş başarılı
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     token:
+ *                       type: string
+ *                       description: Firebase ID token (JWT)
+ *                     userId:
+ *                       type: string
+ *       400:
+ *         description: Geçersiz giriş bilgileri
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
+router.post('/login', validator(loginSchema), loginHandler);
 
 export default router;

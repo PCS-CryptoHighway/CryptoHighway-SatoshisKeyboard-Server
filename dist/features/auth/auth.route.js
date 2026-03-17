@@ -220,5 +220,49 @@ router.post('/check-username', (0, validator_1.validator)(auth_schema_1.checkUse
  *                       type: boolean
  */
 router.post('/check-user-existence', (0, validator_1.validator)(auth_schema_1.checkEmailSchema), auth_controller_1.checkUserExistenceHandler);
+/**
+ * @openapi
+ * /auth/login:
+ *   post:
+ *     summary: Firebase email/password ile giriş yap
+ *     tags: [Auth]
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [email, password]
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *               password:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Giriş başarılı
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     token:
+ *                       type: string
+ *                       description: Firebase ID token (JWT)
+ *                     userId:
+ *                       type: string
+ *       400:
+ *         description: Geçersiz giriş bilgileri
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
+router.post('/login', (0, validator_1.validator)(auth_schema_1.loginSchema), auth_controller_1.loginHandler);
 exports.default = router;
 //# sourceMappingURL=auth.route.js.map

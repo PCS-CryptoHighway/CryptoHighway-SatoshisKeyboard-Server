@@ -106,7 +106,31 @@ const options = {
     apis: ['./src/features/**/*.ts'],
 };
 const swaggerSpec = (0, swagger_jsdoc_1.default)(options);
+const SWAGGER_USER = process.env.SWAGGER_USER || 'admin';
+const SWAGGER_PASSWORD = process.env.SWAGGER_PASSWORD || 'changeme';
+function swaggerBasicAuth(req, res, next) {
+    const header = req.headers.authorization || '';
+    if (!header.startsWith('Basic ')) {
+        res.setHeader('WWW-Authenticate', 'Basic realm="API Docs"');
+        return res.status(401).send('Authentication required');
+    }
+    const base64Credentials = header.slice('Basic '.length).trim();
+    let credentials;
+    try {
+        credentials = Buffer.from(base64Credentials, 'base64').toString('utf8');
+    }
+    catch {
+        res.setHeader('WWW-Authenticate', 'Basic realm="API Docs"');
+        return res.status(401).send('Invalid authorization header');
+    }
+    const [username, password] = credentials.split(':');
+    if (username !== SWAGGER_USER || password !== SWAGGER_PASSWORD) {
+        res.setHeader('WWW-Authenticate', 'Basic realm="API Docs"');
+        return res.status(401).send('Invalid credentials');
+    }
+    return next();
+}
 function setupSwagger(app) {
-    app.use('/api-docs', swagger_ui_express_1.default.serve, swagger_ui_express_1.default.setup(swaggerSpec));
+    app.use('/api-docs', swaggerBasicAuth, swagger_ui_express_1.default.serve, swagger_ui_express_1.default.setup(swaggerSpec));
 }
 //# sourceMappingURL=swagger.js.map

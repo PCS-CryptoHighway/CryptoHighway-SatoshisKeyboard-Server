@@ -42,6 +42,7 @@ exports.resetPasswordHandler = resetPasswordHandler;
 exports.checkEmailHandler = checkEmailHandler;
 exports.checkUsernameHandler = checkUsernameHandler;
 exports.checkUserExistenceHandler = checkUserExistenceHandler;
+exports.loginHandler = loginHandler;
 const crypto_1 = __importStar(require("crypto"));
 const getVerificationHtml_1 = require("../../utils/getVerificationHtml");
 const redisKey_1 = require("../../utils/redisKey");
@@ -51,8 +52,10 @@ const logger_1 = __importDefault(require("../../core/config/logger"));
 const redis_service_1 = require("../../core/services/redis.service");
 const nodemailer_1 = __importDefault(require("nodemailer"));
 const auth_schema_1 = require("./auth.schema");
+const auth_schema_2 = require("./auth.schema");
 const firebase_1 = __importDefault(require("../../core/config/firebase"));
 const user_service_1 = require("../user/user.service");
+const firebaseRestApi_1 = require("../../utils/firebaseRestApi");
 /**
  * Kullanıcıya doğrulama kodu gönderir.
  * - 4 haneli kod üretir ve kısa süreliğine Redis'te saklar.
@@ -236,6 +239,21 @@ async function checkUserExistenceHandler(req, res, next) {
         const { email } = req.body;
         const exists = await (0, user_service_1.existsByEmail)(email);
         res.status(200).json({ data: { exists } });
+    }
+    catch (error) {
+        next(error);
+    }
+}
+async function loginHandler(req, res, next) {
+    try {
+        const { email, password } = auth_schema_2.loginSchema.parse(req).body;
+        const { idToken, localId } = await (0, firebaseRestApi_1.signInTestUser)(email, password);
+        res.status(200).json({
+            data: {
+                token: idToken,
+                userId: localId,
+            },
+        });
     }
     catch (error) {
         next(error);
