@@ -3,6 +3,7 @@ import { AuthRequest } from '../../../core/types/request';
 import {
   createRewardConfigSchema,
   manualDistributionSchema,
+  listDistributionsSchema,
   updateRewardConfigSchema,
 } from './leaderboard.reward.schema';
 import {
@@ -11,6 +12,7 @@ import {
   updateRewardConfig,
   distributeLeaderboardRewards,
   getAllRewardConfigs,
+  listLeaderboardRewardDistributions,
 } from './leaderboard.reward.service';
 import { LeaderboardPeriodType } from '@prisma/client';
 
@@ -114,6 +116,33 @@ export async function manualDistributionHandler(
       body.periodType,
       body.offsetDays,
     );
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Lists leaderboard reward distributions for admin inspection.
+ */
+export async function listDistributionsHandler(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { query } = listDistributionsSchema.parse(req);
+
+    const fromDate = query.from ? new Date(query.from) : undefined;
+    const toDate = query.to ? new Date(query.to) : undefined;
+
+    const result = await listLeaderboardRewardDistributions({
+      leaderboardId: query.leaderboardId,
+      periodType: query.periodType as LeaderboardPeriodType | undefined,
+      from: fromDate,
+      to: toDate,
+    });
+
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);

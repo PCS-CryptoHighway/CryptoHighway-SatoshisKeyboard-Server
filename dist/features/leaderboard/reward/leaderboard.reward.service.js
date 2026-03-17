@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.distributeLeaderboardRewards = exports.getAllRewardConfigs = exports.getRewardConfig = exports.updateRewardConfig = exports.createRewardConfig = void 0;
+exports.distributeLeaderboardRewards = exports.listLeaderboardRewardDistributions = exports.getAllRewardConfigs = exports.getRewardConfig = exports.updateRewardConfig = exports.createRewardConfig = void 0;
 const client_1 = require("@prisma/client");
 const db_1 = __importDefault(require("../../../core/config/db"));
 const logger_1 = __importDefault(require("../../../core/config/logger"));
@@ -71,7 +71,7 @@ const updateRewardConfig = async (id, data) => {
                     where: { configId: id },
                 });
                 await tx.leaderboardRewardTier.createMany({
-                    data: data.tiers.map((t) => ({
+                    data: data.tiers.map(t => ({
                         ...t,
                         configId: id,
                     })),
@@ -126,6 +126,37 @@ const getAllRewardConfigs = async (filters) => {
     }
 };
 exports.getAllRewardConfigs = getAllRewardConfigs;
+/**
+ * Lists leaderboard reward distributions with optional filters.
+ */
+const listLeaderboardRewardDistributions = async (filters) => {
+    try {
+        const where = {};
+        if (filters?.leaderboardId) {
+            where.leaderboardId = filters.leaderboardId;
+        }
+        if (filters?.periodType) {
+            where.periodType = filters.periodType;
+        }
+        if (filters?.from || filters?.to) {
+            where.periodStart = {};
+            if (filters.from) {
+                where.periodStart.gte = filters.from;
+            }
+            if (filters.to) {
+                where.periodStart.lte = filters.to;
+            }
+        }
+        return await db_1.default.leaderboardRewardDistribution.findMany({
+            where,
+            orderBy: [{ periodStart: 'desc' }, { processedAt: 'desc' }],
+        });
+    }
+    catch (error) {
+        throw (0, problems_1.prismaProblems)(error, 'LeaderboardRewardDistribution');
+    }
+};
+exports.listLeaderboardRewardDistributions = listLeaderboardRewardDistributions;
 /**
  * Distributes rewards for a specific passed period.
  * @param leaderboardId 'minerift', 'fightarena', etc.
@@ -300,11 +331,7 @@ async function fetchLeaderboardRankings(leaderboardId, periodType, periodStart) 
     return items.map((item, index) => ({
         userId: item.userId,
         rank: index + 1,
-        score: Number(item.bestScore ??
-            item.bestScoreMs ??
-            item.winRate ??
-            item.avgPnlPercent ??
-            0),
+        score: Number(item.bestScore ?? item.bestScoreMs ?? item.winRate ?? item.avgPnlPercent ?? 0),
     }));
 }
 //# sourceMappingURL=leaderboard.reward.service.js.map

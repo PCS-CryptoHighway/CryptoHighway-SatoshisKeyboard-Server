@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.manualDistributionSchema = exports.updateRewardConfigSchema = exports.createRewardConfigSchema = exports.rewardTierSchema = exports.rewardItemSchema = void 0;
+exports.manualDistributionSchema = exports.listDistributionsSchema = exports.updateRewardConfigSchema = exports.createRewardConfigSchema = exports.rewardTierSchema = exports.rewardItemSchema = void 0;
 const zod_1 = require("zod");
 const client_1 = require("@prisma/client");
 exports.rewardItemSchema = zod_1.z.object({
@@ -28,6 +28,22 @@ exports.updateRewardConfigSchema = zod_1.z.object({
     }),
     params: zod_1.z.object({
         id: zod_1.z.string().uuid(),
+    }),
+});
+exports.listDistributionsSchema = zod_1.z.object({
+    query: zod_1.z.object({
+        leaderboardId: zod_1.z.string().min(1).optional(),
+        periodType: zod_1.z.nativeEnum(client_1.LeaderboardPeriodType).optional(),
+        /**
+         * ISO string (UTC) – filtreleme için başlangıç tarihi.
+         * periodStart alanına göre filtreler.
+         */
+        from: zod_1.z.string().datetime().optional(),
+        /**
+         * ISO string (UTC) – filtreleme için bitiş tarihi.
+         * periodStart alanına göre filtreler.
+         */
+        to: zod_1.z.string().datetime().optional(),
     }),
 });
 exports.manualDistributionSchema = zod_1.z.object({

@@ -88,7 +88,7 @@ export const updateRewardConfig = async (
         });
 
         await tx.leaderboardRewardTier.createMany({
-          data: data.tiers.map((t) => ({
+          data: data.tiers.map(t => ({
             ...t,
             configId: id,
           })),
@@ -140,6 +140,45 @@ export const getAllRewardConfigs = async (filters?: {
     });
   } catch (error) {
     throw prismaProblems(error, 'LeaderboardRewardConfig');
+  }
+};
+
+/**
+ * Lists leaderboard reward distributions with optional filters.
+ */
+export const listLeaderboardRewardDistributions = async (filters?: {
+  leaderboardId?: string;
+  periodType?: LeaderboardPeriodType;
+  from?: Date;
+  to?: Date;
+}) => {
+  try {
+    const where: Prisma.LeaderboardRewardDistributionWhereInput = {};
+
+    if (filters?.leaderboardId) {
+      where.leaderboardId = filters.leaderboardId;
+    }
+
+    if (filters?.periodType) {
+      where.periodType = filters.periodType;
+    }
+
+    if (filters?.from || filters?.to) {
+      where.periodStart = {};
+      if (filters.from) {
+        where.periodStart.gte = filters.from;
+      }
+      if (filters.to) {
+        where.periodStart.lte = filters.to;
+      }
+    }
+
+    return await prisma.leaderboardRewardDistribution.findMany({
+      where,
+      orderBy: [{ periodStart: 'desc' }, { processedAt: 'desc' }],
+    });
+  } catch (error) {
+    throw prismaProblems(error, 'LeaderboardRewardDistribution');
   }
 };
 
@@ -351,12 +390,6 @@ async function fetchLeaderboardRankings(
   return (items as LeaderboardItem[]).map((item, index) => ({
     userId: item.userId,
     rank: index + 1,
-    score: Number(
-      item.bestScore ??
-      item.bestScoreMs ??
-      item.winRate ??
-      item.avgPnlPercent ??
-      0
-    ),
+    score: Number(item.bestScore ?? item.bestScoreMs ?? item.winRate ?? item.avgPnlPercent ?? 0),
   }));
 }

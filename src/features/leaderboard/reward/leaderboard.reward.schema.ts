@@ -32,6 +32,23 @@ export const updateRewardConfigSchema = z.object({
   }),
 });
 
+export const listDistributionsSchema = z.object({
+  query: z.object({
+    leaderboardId: z.string().min(1).optional(),
+    periodType: z.nativeEnum(LeaderboardPeriodType).optional(),
+    /**
+     * ISO string (UTC) – filtreleme için başlangıç tarihi.
+     * periodStart alanına göre filtreler.
+     */
+    from: z.string().datetime().optional(),
+    /**
+     * ISO string (UTC) – filtreleme için bitiş tarihi.
+     * periodStart alanına göre filtreler.
+     */
+    to: z.string().datetime().optional(),
+  }),
+});
+
 export const manualDistributionSchema = z.object({
   body: z.object({
     leaderboardId: z.string().min(1),

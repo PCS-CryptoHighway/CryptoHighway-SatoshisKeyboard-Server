@@ -133,6 +133,45 @@ router.put('/rewards/config/:id', (0, permission_1.requirePermission)('leaderboa
 router.post('/rewards/distribute-manual', (0, permission_1.requirePermission)('leaderboard/UPDATE', ['ADMIN']), (0, validator_1.validator)(leaderboard_reward_schema_1.manualDistributionSchema), leaderboard_reward_controller_1.manualDistributionHandler);
 /**
  * @openapi
+ * /leaderboards/rewards/distributions:
+ *   get:
+ *     summary: Liderlik tablosu ödül dağıtım kayıtlarını listele (Admin)
+ *     tags: [Leaderboard]
+ *     parameters:
+ *       - in: query
+ *         name: leaderboardId
+ *         required: false
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: periodType
+ *         required: false
+ *         schema:
+ *           type: string
+ *           enum: [DAILY, WEEKLY, MONTHLY, ALL_TIME]
+ *       - in: query
+ *         name: from
+ *         required: false
+ *         schema:
+ *           type: string
+ *           format: date-time
+ *       - in: query
+ *         name: to
+ *         required: false
+ *         schema:
+ *           type: string
+ *           format: date-time
+ *     responses:
+ *       200:
+ *         description: Dağıtım kayıtları
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
+router.get('/rewards/distributions', (0, permission_1.requirePermission)('leaderboard/READ', ['ADMIN']), (0, validator_1.validator)(leaderboard_reward_schema_1.listDistributionsSchema), leaderboard_reward_controller_1.listDistributionsHandler);
+/**
+ * @openapi
  * /leaderboards/{title}:
  *   get:
  *     summary: Liderlik tablosunu getir

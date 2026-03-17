@@ -9,12 +9,14 @@ import {
   getAllRewardConfigsHandler,
   manualDistributionHandler,
   updateRewardConfigHandler,
+  listDistributionsHandler,
 } from './reward/leaderboard.reward.controller';
 import { requirePermission } from '../../core/middlewares/permission';
 import {
   createRewardConfigSchema,
   updateRewardConfigSchema,
   manualDistributionSchema,
+  listDistributionsSchema,
 } from './reward/leaderboard.reward.schema';
 
 const router = Router();
@@ -168,6 +170,51 @@ router.post(
   requirePermission('leaderboard/UPDATE', ['ADMIN']),
   validator(manualDistributionSchema),
   manualDistributionHandler,
+);
+
+/**
+ * @openapi
+ * /leaderboards/rewards/distributions:
+ *   get:
+ *     summary: Liderlik tablosu ödül dağıtım kayıtlarını listele (Admin)
+ *     tags: [Leaderboard]
+ *     parameters:
+ *       - in: query
+ *         name: leaderboardId
+ *         required: false
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: periodType
+ *         required: false
+ *         schema:
+ *           type: string
+ *           enum: [DAILY, WEEKLY, MONTHLY, ALL_TIME]
+ *       - in: query
+ *         name: from
+ *         required: false
+ *         schema:
+ *           type: string
+ *           format: date-time
+ *       - in: query
+ *         name: to
+ *         required: false
+ *         schema:
+ *           type: string
+ *           format: date-time
+ *     responses:
+ *       200:
+ *         description: Dağıtım kayıtları
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
+router.get(
+  '/rewards/distributions',
+  requirePermission('leaderboard/READ', ['ADMIN']),
+  validator(listDistributionsSchema),
+  listDistributionsHandler,
 );
 
 /**

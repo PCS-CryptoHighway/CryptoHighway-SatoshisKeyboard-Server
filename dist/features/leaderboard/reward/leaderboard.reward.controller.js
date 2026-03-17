@@ -5,6 +5,7 @@ exports.updateRewardConfigHandler = updateRewardConfigHandler;
 exports.getRewardConfigHandler = getRewardConfigHandler;
 exports.getAllRewardConfigsHandler = getAllRewardConfigsHandler;
 exports.manualDistributionHandler = manualDistributionHandler;
+exports.listDistributionsHandler = listDistributionsHandler;
 const leaderboard_reward_schema_1 = require("./leaderboard.reward.schema");
 const leaderboard_reward_service_1 = require("./leaderboard.reward.service");
 /**
@@ -79,6 +80,26 @@ async function manualDistributionHandler(req, res, next) {
         // For admin manual trigger, awaiting is usually fine if process is not huge.
         // If huge, we should offload to queue. For now, let's await.
         const result = await (0, leaderboard_reward_service_1.distributeLeaderboardRewards)(body.leaderboardId, body.periodType, body.offsetDays);
+        res.status(200).json({ data: result });
+    }
+    catch (error) {
+        next(error);
+    }
+}
+/**
+ * Lists leaderboard reward distributions for admin inspection.
+ */
+async function listDistributionsHandler(req, res, next) {
+    try {
+        const { query } = leaderboard_reward_schema_1.listDistributionsSchema.parse(req);
+        const fromDate = query.from ? new Date(query.from) : undefined;
+        const toDate = query.to ? new Date(query.to) : undefined;
+        const result = await (0, leaderboard_reward_service_1.listLeaderboardRewardDistributions)({
+            leaderboardId: query.leaderboardId,
+            periodType: query.periodType,
+            from: fromDate,
+            to: toDate,
+        });
         res.status(200).json({ data: result });
     }
     catch (error) {
