@@ -411,6 +411,8 @@ export const getPositions = async (req: ListItemRequest, userId: string) => {
     const where = {
       ...baseWhere,
       userId,
+      // Default to OPEN positions unless the caller explicitly filters by status.
+      ...((baseWhere as any)?.status ? {} : { status: PositionStatus.OPEN }),
     };
     const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
     const [positions, totalCount] = await Promise.all([

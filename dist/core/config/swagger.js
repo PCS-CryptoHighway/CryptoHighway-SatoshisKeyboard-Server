@@ -47,6 +47,7 @@ const options = {
                         data: { type: 'array', items: { type: 'object' } },
                         cursor: { type: 'string', nullable: true },
                         limit: { type: 'integer' },
+                        count: { type: 'integer', description: 'Total item count (ignores limit/cursor)' },
                     },
                 },
             },
