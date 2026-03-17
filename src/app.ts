@@ -16,6 +16,7 @@ import gameRouter from './features/game/game.route';
 import itemRouter from './features/item/item.route';
 import configurationRouter from './features/configuration/configuration.route';
 import caravanRouter from './features/caravan/caravan.route';
+import caravanPublicRouter from './features/caravan/caravan.public.route';
 import storeRouter from './features/store/item/store.item.route';
 import offerRouter from './features/p2p/offer/offer.route';
 import tradeRouter from './features/p2p/trade/trade.route';
@@ -91,6 +92,9 @@ app.use('/refund', refundRouter);
 
 // Public stats endpoint - no auth required (early bird counter)
 app.use('/stats', statsPublicRouter);
+
+// Public routes (no auth) — AdMob SSV callback
+app.use('/caravan', caravanPublicRouter);
 
 app.use(authenticator);
 app.use('/logs', uiLogPrivateRouter);

@@ -21,6 +21,7 @@ const game_route_1 = __importDefault(require("./features/game/game.route"));
 const item_route_1 = __importDefault(require("./features/item/item.route"));
 const configuration_route_1 = __importDefault(require("./features/configuration/configuration.route"));
 const caravan_route_1 = __importDefault(require("./features/caravan/caravan.route"));
+const caravan_public_route_1 = __importDefault(require("./features/caravan/caravan.public.route"));
 const store_item_route_1 = __importDefault(require("./features/store/item/store.item.route"));
 const offer_route_1 = __importDefault(require("./features/p2p/offer/offer.route"));
 const trade_route_1 = __importDefault(require("./features/p2p/trade/trade.route"));
@@ -86,6 +87,8 @@ app.use('/app-info', app_route_1.appInfoPublicRouter);
 app.use('/refund', refund_1.refundRouter);
 // Public stats endpoint - no auth required (early bird counter)
 app.use('/stats', statistics_public_route_1.default);
+// Public routes (no auth) — AdMob SSV callback
+app.use('/caravan', caravan_public_route_1.default);
 app.use(auth_1.authenticator);
 app.use('/logs', ui_log_private_route_1.default);
 app.use('/users', user_route_1.default);

@@ -8,12 +8,14 @@ const caravan_item_route_1 = __importDefault(require("./item/caravan.item.route"
 const caravan_topup_route_1 = __importDefault(require("./topup/caravan.topup.route"));
 const router = (0, express_1.Router)();
 /**
- * Caravan Routes
- * GET/POST/PUT/DELETE /items -> Item işlemleri
- * GET/POST/PUT/DELETE /top-up    -> TopUp işlemleri
+ * Caravan Routes (authenticated)
+ * GET/POST/PUT/DELETE /items  -> Item işlemleri
+ * GET/POST/PUT/DELETE /topups -> TopUp işlemleri
+ *
+ * NOT: /ad-reward/callback public route'dadır (caravan.public.route.ts)
+ * çünkü Google AdMob SSV callback auth header içermez.
  */
 router.use('/items', caravan_item_route_1.default);
-//TODO: testler ve iş kuralları yazılacak
 router.use('/topups', caravan_topup_route_1.default);
 exports.default = router;
 //# sourceMappingURL=caravan.route.js.map
