@@ -146,7 +146,49 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     ]
   },
   
-  // 7. Sinyaller (Signals)
+  // 7. Kaldıraç Pozisyon (Leverage Positions)
+  {
+    key: 'trade_position_opened',
+    deepLink: '/terminal',
+    variants: [
+      { locale: 'tr-TR', title: 'Pozisyon Açıldı', body: '{{symbol}} paritesinde {{side}} yönünde {{leverage}}x kaldıraçlı pozisyon açıldı.' },
+      { locale: 'en-US', title: 'Position Opened', body: 'A {{side}} position with {{leverage}}x leverage has been opened for {{symbol}}.' }
+    ]
+  },
+  {
+    key: 'trade_position_closed',
+    deepLink: '/terminal',
+    variants: [
+      { locale: 'tr-TR', title: 'Pozisyon Kapatıldı', body: '{{symbol}} paritesindeki pozisyonun {{price}} fiyatından kapatıldı.' },
+      { locale: 'en-US', title: 'Position Closed', body: 'Your {{symbol}} position has been closed at {{price}}.' }
+    ]
+  },
+  {
+    key: 'trade_position_tp',
+    deepLink: '/terminal',
+    variants: [
+      { locale: 'tr-TR', title: 'Kar Al Tetiklendi ✅', body: '{{symbol}} paritesindeki pozisyonun {{price}} fiyatından kar al ile kapandı.' },
+      { locale: 'en-US', title: 'Take Profit Triggered ✅', body: 'Your {{symbol}} position was closed at {{price}} via take profit.' }
+    ]
+  },
+  {
+    key: 'trade_position_sl',
+    deepLink: '/terminal',
+    variants: [
+      { locale: 'tr-TR', title: 'Zarar Durdur Tetiklendi ⚠️', body: '{{symbol}} paritesindeki pozisyonun {{price}} fiyatından zarar durdur ile kapandı.' },
+      { locale: 'en-US', title: 'Stop Loss Triggered ⚠️', body: 'Your {{symbol}} position was closed at {{price}} via stop loss.' }
+    ]
+  },
+  {
+    key: 'trade_position_liquidated',
+    deepLink: '/terminal',
+    variants: [
+      { locale: 'tr-TR', title: 'Pozisyon Tasfiye Edildi 🔴', body: '{{symbol}} paritesindeki pozisyonun {{price}} fiyatından tasfiye edildi. Tüm marjin kaybedildi.' },
+      { locale: 'en-US', title: 'Position Liquidated 🔴', body: 'Your {{symbol}} position was liquidated at {{price}}. All margin has been lost.' }
+    ]
+  },
+
+  // 8. Sinyaller (Signals)
   {
     key: 'signal_created',
     variants: [

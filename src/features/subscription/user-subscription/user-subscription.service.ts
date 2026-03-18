@@ -10,6 +10,47 @@ import {
 } from './user-subscription.schema';
 
 /**
+ * Tüm kullanıcı aboneliklerini listeler (Admin)
+ */
+export const listUserSubscriptions = async (search?: string) => {
+  try {
+    logger.debug('userSubscription.list.start', { search });
+
+    const where = search
+      ? {
+          user: {
+            OR: [
+              { username: { contains: search, mode: 'insensitive' as const } },
+              { email: { contains: search, mode: 'insensitive' as const } },
+            ],
+          },
+        }
+      : undefined;
+
+    const subscriptions = await prisma.userSubscription.findMany({
+      where,
+      include: {
+        subscriptionPlan: true,
+        user: {
+          select: {
+            id: true,
+            username: true,
+            email: true,
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    logger.info('userSubscription.list.success', { count: subscriptions.length });
+    return subscriptions;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'UserSubscription');
+  }
+};
+
+/**
  * Kullanıcıyı abone eder (manuel olarak)
  */
 export const createUserSubscription = async (data: unknown) => {

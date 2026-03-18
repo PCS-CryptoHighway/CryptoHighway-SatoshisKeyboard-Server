@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import {
+  listUserSubscriptionsHandler,
   createUserSubscriptionHandler,
   updateUserSubscriptionHandler,
   cancelUserSubscriptionHandler,
@@ -12,6 +13,33 @@ import {
 import { requirePermission } from '../../../core/middlewares/permission';
 
 const router = Router();
+
+// Tüm abonelikleri listele (Admin)
+/**
+ * @openapi
+ * /subscriptions/users:
+ *   get:
+ *     summary: Tüm kullanıcı aboneliklerini listele (Admin)
+ *     tags: [UserSubscription]
+ *     parameters:
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Kullanıcı adı veya email ile filtrele
+ *     responses:
+ *       200:
+ *         description: Abonelik listesi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
+router.get(
+  '/',
+  requirePermission('subscription/READ', ['ADMIN']),
+  listUserSubscriptionsHandler,
+);
 
 // Kullanıcıyı abone et (Admin)
 /**

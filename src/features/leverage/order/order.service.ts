@@ -13,7 +13,8 @@ import { buildOrderBy } from '../../../utils/order-by';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { ListItemRequest } from '../../../core/types/schema';
 import { ORDER_CURSOR_DEFAULTS, ORDER_SORT_CFG } from './order.config';
-import { OrderSource, OrderStatus, PositionMode, PositionSide } from '@prisma/client';
+import { NotificationTopic, OrderSource, OrderStatus, PositionMode, PositionSide } from '@prisma/client';
+import { sendNotificationEvent } from '../../notification/notification.queue';
 import { Decimal } from '@prisma/client/runtime/library';
 import { addUserItemByCode, consumeUserItemByCode } from '../../user/item/user.item.service';
 import { getPoolByOrderSource } from '../../wallet/wallet.pool-map';
@@ -104,6 +105,16 @@ export const createOrder = async (data: unknown) => {
         .catch(error => {
           logger.error('CRITICAL: Failed to publish position created event', { error });
         });
+      void sendNotificationEvent({
+        userId: position.userId,
+        topic: NotificationTopic.TRADE,
+        templateKey: 'trade_position_opened',
+        data: {
+          symbol: position.symbol,
+          side: position.side,
+          leverage: String(position.leverage),
+        },
+      });
     }
     logger.info('createOrder.success', { orderId: order.id });
     return order;

@@ -18,6 +18,7 @@ import { buildWhere } from '../../../utils/filter-parser';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { POSITION_CURSOR_DEFAULTS, POSITION_SORT_CFG } from './position.config';
 import {
+  NotificationTopic,
   Position,
   PositionCloseReason,
   PositionMode,
@@ -28,6 +29,7 @@ import {
 } from '@prisma/client';
 import { calculatePnL } from '../../../utils/pnl';
 import { getCurrentPrice } from '../binance/binance.service';
+import { sendNotificationEvent, sendNotificationEventBulk } from '../../notification/notification.queue';
 import { consumeUserItemByCode } from '../../user/item/user.item.service';
 import { BulkJobOptions } from 'bullmq';
 import { getPoolByOrderSource } from '../../wallet/wallet.pool-map';
@@ -334,6 +336,17 @@ export const closePosition = async (data: unknown) => {
           pnlPercent: Number(pnlPercent.toString()),
         });
       }
+      if (closeReason === PositionCloseReason.MANUAL) {
+        void sendNotificationEvent({
+          userId: position.userId,
+          topic: NotificationTopic.TRADE,
+          templateKey: 'trade_position_closed',
+          data: {
+            symbol: position.symbol,
+            price: currentPrice!.toFixed(2),
+          },
+        });
+      }
     }
     return position;
   } catch (error) {
@@ -626,6 +639,17 @@ const processBulkClose = async (userId: string, positions: Position[], reasonCod
   });
 
   Promise.all(redisPromises).catch(err => logger.error('Bulk close redis publish error', { err }));
+
+  const notificationPayloads = calculatedPositions.map(item => ({
+    userId: item.original.userId,
+    topic: NotificationTopic.TRADE,
+    templateKey: 'trade_position_closed',
+    data: {
+      symbol: item.original.symbol,
+      price: item.updates.closePrice.toFixed(2),
+    },
+  }));
+  void sendNotificationEventBulk(notificationPayloads);
 
   if (leaderboardJobs.length > 0) {
     leaderboardQueue

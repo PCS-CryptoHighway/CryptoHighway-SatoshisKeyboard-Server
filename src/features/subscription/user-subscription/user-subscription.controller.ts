@@ -1,11 +1,26 @@
 import { AuthRequest } from '../../../core/types/request';
 import { NextFunction, Response } from 'express';
 import {
+  listUserSubscriptions,
   createUserSubscription,
   updateUserSubscription,
   cancelUserSubscription,
 } from './user-subscription.service';
 import { updateUserSubscriptionRequestSchema } from './user-subscription.schema';
+
+export const listUserSubscriptionsHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const search = typeof req.query.search === 'string' ? req.query.search : undefined;
+    const subscriptions = await listUserSubscriptions(search);
+    res.status(200).json({ data: subscriptions });
+  } catch (error) {
+    next(error);
+  }
+};
 
 export const createUserSubscriptionHandler = async (
   req: AuthRequest,

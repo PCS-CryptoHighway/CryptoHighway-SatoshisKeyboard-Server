@@ -172,6 +172,26 @@ export const markAllNotificationsAsRead = async () => {
   }
 };
 
+export const deleteAllNotifications = async () => {
+  try {
+    const context = getSecureContext();
+    const userId = context?.userId;
+    if (!userId) {
+      throw new HttpError(401, 'Unauthorized');
+    }
+    const result = await prisma.notificationDelivery.deleteMany({
+      where: {
+        userId: userId,
+      },
+    });
+    logger.info('notification.delivery.deleteAll.success', { userId, count: result.count });
+    return { count: result.count, success: true };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'NotificationDelivery');
+  }
+};
+
 export const getUnreadNotificationCount = async () => {
   try {
     const context = getSecureContext();
