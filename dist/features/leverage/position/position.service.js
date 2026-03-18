@@ -22,6 +22,7 @@ const position_config_1 = require("./position.config");
 const client_1 = require("@prisma/client");
 const pnl_1 = require("../../../utils/pnl");
 const binance_service_1 = require("../binance/binance.service");
+const notification_queue_1 = require("../../notification/notification.queue");
 const user_item_service_1 = require("../../user/item/user.item.service");
 const wallet_pool_map_1 = require("../../wallet/wallet.pool-map");
 const feeCurrencyForMode = (_mode) => 'GOLD';
@@ -290,6 +291,17 @@ const closePosition = async (data) => {
                     pnlPercent: Number(pnlPercent.toString()),
                 });
             }
+            if (closeReason === client_1.PositionCloseReason.MANUAL) {
+                void (0, notification_queue_1.sendNotificationEvent)({
+                    userId: position.userId,
+                    topic: client_1.NotificationTopic.TRADE,
+                    templateKey: 'trade_position_closed',
+                    data: {
+                        symbol: position.symbol,
+                        price: currentPrice.toFixed(2),
+                    },
+                });
+            }
         }
         return position;
     }
@@ -554,6 +566,16 @@ const processBulkClose = async (userId, positions, reasonCode) => {
         }
     });
     Promise.all(redisPromises).catch(err => logger_1.default.error('Bulk close redis publish error', { err }));
+    const notificationPayloads = calculatedPositions.map(item => ({
+        userId: item.original.userId,
+        topic: client_1.NotificationTopic.TRADE,
+        templateKey: 'trade_position_closed',
+        data: {
+            symbol: item.original.symbol,
+            price: item.updates.closePrice.toFixed(2),
+        },
+    }));
+    void (0, notification_queue_1.sendNotificationEventBulk)(notificationPayloads);
     if (leaderboardJobs.length > 0) {
         leaderboard_queue_1.leaderboardQueue
             .addBulk(leaderboardJobs)

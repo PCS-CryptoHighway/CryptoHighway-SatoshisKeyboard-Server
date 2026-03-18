@@ -1,7 +1,18 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.cancelUserSubscriptionHandler = exports.updateUserSubscriptionHandler = exports.createUserSubscriptionHandler = void 0;
+exports.cancelUserSubscriptionHandler = exports.updateUserSubscriptionHandler = exports.createUserSubscriptionHandler = exports.listUserSubscriptionsHandler = void 0;
 const user_subscription_service_1 = require("./user-subscription.service");
+const listUserSubscriptionsHandler = async (req, res, next) => {
+    try {
+        const search = typeof req.query.search === 'string' ? req.query.search : undefined;
+        const subscriptions = await (0, user_subscription_service_1.listUserSubscriptions)(search);
+        res.status(200).json({ data: subscriptions });
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.listUserSubscriptionsHandler = listUserSubscriptionsHandler;
 const createUserSubscriptionHandler = async (req, res, next) => {
     try {
         // Date string'leri Date objesine çevir

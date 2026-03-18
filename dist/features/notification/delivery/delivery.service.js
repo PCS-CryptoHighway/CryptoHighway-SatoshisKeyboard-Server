@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getUnreadNotificationCount = exports.markAllNotificationsAsRead = exports.markNotificationAsRead = exports.getNotificationsDeliveryList = exports.createManyDeliveries = exports.createNotificationDelivery = void 0;
+exports.getUnreadNotificationCount = exports.deleteAllNotifications = exports.markAllNotificationsAsRead = exports.markNotificationAsRead = exports.getNotificationsDeliveryList = exports.createManyDeliveries = exports.createNotificationDelivery = void 0;
 const error_1 = require("../../../core/types/error");
 const problems_1 = require("../../../utils/problems");
 const validate_1 = require("../../../utils/validate");
@@ -165,6 +165,28 @@ const markAllNotificationsAsRead = async () => {
     }
 };
 exports.markAllNotificationsAsRead = markAllNotificationsAsRead;
+const deleteAllNotifications = async () => {
+    try {
+        const context = (0, context_1.getSecureContext)();
+        const userId = context?.userId;
+        if (!userId) {
+            throw new error_1.HttpError(401, 'Unauthorized');
+        }
+        const result = await db_1.default.notificationDelivery.deleteMany({
+            where: {
+                userId: userId,
+            },
+        });
+        logger_1.default.info('notification.delivery.deleteAll.success', { userId, count: result.count });
+        return { count: result.count, success: true };
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'NotificationDelivery');
+    }
+};
+exports.deleteAllNotifications = deleteAllNotifications;
 const getUnreadNotificationCount = async () => {
     try {
         const context = (0, context_1.getSecureContext)();

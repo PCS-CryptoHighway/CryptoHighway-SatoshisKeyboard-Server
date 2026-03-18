@@ -19,6 +19,7 @@ const order_by_1 = require("../../../utils/order-by");
 const cursor_helper_1 = require("../../../utils/cursor-helper");
 const order_config_1 = require("./order.config");
 const client_1 = require("@prisma/client");
+const notification_queue_1 = require("../../notification/notification.queue");
 const user_item_service_1 = require("../../user/item/user.item.service");
 const wallet_pool_map_1 = require("../../wallet/wallet.pool-map");
 // const getFee = (leverage: number) => {
@@ -98,6 +99,16 @@ const createOrder = async (data) => {
             }))
                 .catch(error => {
                 logger_1.default.error('CRITICAL: Failed to publish position created event', { error });
+            });
+            void (0, notification_queue_1.sendNotificationEvent)({
+                userId: position.userId,
+                topic: client_1.NotificationTopic.TRADE,
+                templateKey: 'trade_position_opened',
+                data: {
+                    symbol: position.symbol,
+                    side: position.side,
+                    leverage: String(position.leverage),
+                },
             });
         }
         logger_1.default.info('createOrder.success', { orderId: order.id });

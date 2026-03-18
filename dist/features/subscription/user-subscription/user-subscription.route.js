@@ -6,6 +6,28 @@ const validator_1 = require("../../../core/middlewares/validator");
 const user_subscription_schema_1 = require("./user-subscription.schema");
 const permission_1 = require("../../../core/middlewares/permission");
 const router = (0, express_1.Router)();
+// Tüm abonelikleri listele (Admin)
+/**
+ * @openapi
+ * /subscriptions/users:
+ *   get:
+ *     summary: Tüm kullanıcı aboneliklerini listele (Admin)
+ *     tags: [UserSubscription]
+ *     parameters:
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Kullanıcı adı veya email ile filtrele
+ *     responses:
+ *       200:
+ *         description: Abonelik listesi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
+router.get('/', (0, permission_1.requirePermission)('subscription/READ', ['ADMIN']), user_subscription_controller_1.listUserSubscriptionsHandler);
 // Kullanıcıyı abone et (Admin)
 /**
  * @openapi

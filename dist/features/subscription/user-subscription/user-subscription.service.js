@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.cancelUserSubscription = exports.updateUserSubscription = exports.createUserSubscription = void 0;
+exports.cancelUserSubscription = exports.updateUserSubscription = exports.createUserSubscription = exports.listUserSubscriptions = void 0;
 const db_1 = __importDefault(require("../../../core/config/db"));
 const error_1 = require("../../../core/types/error");
 const problems_1 = require("../../../utils/problems");
@@ -11,6 +11,46 @@ const validate_1 = require("../../../utils/validate");
 const client_1 = require("@prisma/client");
 const logger_1 = __importDefault(require("../../../core/config/logger"));
 const user_subscription_schema_1 = require("./user-subscription.schema");
+/**
+ * Tüm kullanıcı aboneliklerini listeler (Admin)
+ */
+const listUserSubscriptions = async (search) => {
+    try {
+        logger_1.default.debug('userSubscription.list.start', { search });
+        const where = search
+            ? {
+                user: {
+                    OR: [
+                        { username: { contains: search, mode: 'insensitive' } },
+                        { email: { contains: search, mode: 'insensitive' } },
+                    ],
+                },
+            }
+            : undefined;
+        const subscriptions = await db_1.default.userSubscription.findMany({
+            where,
+            include: {
+                subscriptionPlan: true,
+                user: {
+                    select: {
+                        id: true,
+                        username: true,
+                        email: true,
+                    },
+                },
+            },
+            orderBy: { createdAt: 'desc' },
+        });
+        logger_1.default.info('userSubscription.list.success', { count: subscriptions.length });
+        return subscriptions;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'UserSubscription');
+    }
+};
+exports.listUserSubscriptions = listUserSubscriptions;
 /**
  * Kullanıcıyı abone eder (manuel olarak)
  */
