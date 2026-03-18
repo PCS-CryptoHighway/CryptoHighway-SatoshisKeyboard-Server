@@ -9,7 +9,7 @@ import { HttpError, ErrorCode } from '../../../core/types/error';
 
 export const AD_REWARD_USD = new Decimal('1000');
 
-// Google'ın public key'lerini cache'le (1 saat TTL)
+// Cache Google public keys for 1 hour.
 let keyCache: { keys: Record<string, string>; fetchedAt: number } | null = null;
 const KEY_CACHE_TTL_MS = 60 * 60 * 1000;
 const ADMOB_KEYS_URL = 'https://www.gstatic.com/admob/reward/verifier-keys.json';
@@ -27,15 +27,19 @@ async function getAdMobPublicKey(keyId: string): Promise<string> {
     keyCache = { keys, fetchedAt: now };
     logger.debug('caravan.ad-reward.keys-refreshed');
   }
+
   const pem = keyCache.keys[keyId];
-  if (!pem) throw new HttpError(400, 'Unknown key_id', undefined, ErrorCode.VALIDATION_ERROR);
+  if (!pem) {
+    throw new HttpError(400, 'Unknown key_id', undefined, ErrorCode.VALIDATION_ERROR);
+  }
+
   return pem;
 }
 
 export type SsvQuery = {
   ad_network?: string;
   ad_unit?: string;
-  custom_data?: string; // userId buraya gelecek
+  custom_data?: string;
   reward_amount?: string;
   reward_item?: string;
   timestamp?: string;
@@ -45,39 +49,43 @@ export type SsvQuery = {
   signature: string;
 };
 
+export function extractSignedMessage(rawQuery: string): string {
+  const signatureMarker = '&signature=';
+  const signatureIndex = rawQuery.indexOf(signatureMarker);
+
+  if (signatureIndex >= 0) {
+    return rawQuery.slice(0, signatureIndex);
+  }
+
+  return rawQuery.startsWith('signature=') ? '' : rawQuery;
+}
+
+function decodeBase64Url(input: string): Buffer {
+  const normalized = input.replace(/-/g, '+').replace(/_/g, '/');
+  const paddingLength = (4 - (normalized.length % 4)) % 4;
+  return Buffer.from(`${normalized}${'='.repeat(paddingLength)}`, 'base64');
+}
+
 /**
- * AdMob SSV imzasını doğrula.
- * Google, query string'i şu sıraya göre imzalar:
- * tüm parametreler alfabetik sırayla, key_id ve signature en sonda.
- * İmzalanan mesaj: signature ve key_id HARİÇ tüm query string'i.
+ * AdMob signs the portion of the query string before the `signature` parameter.
+ * `signature` and `key_id` are not part of the signed payload.
  */
 export async function verifySsvSignature(
   rawQuery: string,
   keyId: string,
   signature: string,
 ): Promise<void> {
-  // URL-encoded query string'den signature=... ve key_id=... kısımlarını çıkar
-  // Google bunları en sona koyar, bu yüzden son iki &param'ı keselim
-  const signatureParam = `signature=${signature}`;
-  const keyIdParam = `key_id=${keyId}`;
-
-  let message = rawQuery;
-  // Önce signature'ı çıkar
-  message = message.replace(`&${signatureParam}`, '').replace(signatureParam, '');
-  // Sonra key_id'yi çıkar
-  message = message.replace(`&${keyIdParam}`, '').replace(keyIdParam, '');
-  // Baştaki & varsa temizle
-  message = message.replace(/^&/, '');
-
+  const message = extractSignedMessage(rawQuery);
   const pem = await getAdMobPublicKey(keyId);
 
   const verify = createVerify('SHA256');
   verify.update(message);
+  verify.end();
 
-  // Signature base64url encoded gelir
-  const sigBuffer = Buffer.from(signature.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+  // AdMob provides a base64url-encoded DER ECDSA signature.
+  const sigBuffer = decodeBase64Url(signature);
+  const isValid = verify.verify({ key: pem, dsaEncoding: 'der' }, sigBuffer);
 
-  const isValid = verify.verify({ key: pem, dsaEncoding: 'ieee-p1363' }, sigBuffer);
   if (!isValid) {
     throw new HttpError(400, 'Invalid SSV signature', undefined, ErrorCode.UNAUTHORIZED_REQUEST);
   }
@@ -90,7 +98,6 @@ export async function processAdReward(query: SsvQuery): Promise<void> {
     throw new HttpError(400, 'Missing transaction_id', undefined, ErrorCode.VALIDATION_ERROR);
   }
 
-  // custom_data'da userId gelecek (frontend'den set edeceğiz)
   const userId = custom_data;
   if (!userId) {
     throw new HttpError(
@@ -101,7 +108,6 @@ export async function processAdReward(query: SsvQuery): Promise<void> {
     );
   }
 
-  // Duplicate önleme: aynı transaction_id daha önce işlendi mi?
   const existing = await prisma.walletTransaction.findFirst({
     where: {
       referenceId: transaction_id,
@@ -111,7 +117,7 @@ export async function processAdReward(query: SsvQuery): Promise<void> {
 
   if (existing) {
     logger.warn('caravan.ad-reward.duplicate', { transaction_id, userId });
-    return; // Idempotent — iki kez para vermiyoruz
+    return;
   }
 
   const amount = reward_amount ? new Decimal(reward_amount) : AD_REWARD_USD;
@@ -129,5 +135,9 @@ export async function processAdReward(query: SsvQuery): Promise<void> {
     );
   });
 
-  logger.info('caravan.ad-reward.success', { userId, amount: amount.toString(), transaction_id });
+  logger.info('caravan.ad-reward.success', {
+    userId,
+    amount: amount.toString(),
+    transaction_id,
+  });
 }
