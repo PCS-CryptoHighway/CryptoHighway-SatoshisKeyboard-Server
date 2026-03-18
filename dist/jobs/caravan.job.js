@@ -7,58 +7,70 @@ exports.processCaravanStatusUpdates = void 0;
 const db_1 = __importDefault(require("../core/config/db"));
 const logger_1 = __importDefault(require("../core/config/logger"));
 const client_1 = require("@prisma/client");
+const caravan_item_status_1 = require("../features/caravan/item/caravan.item.status");
 /**
- * Caravan item'larının statülerini tarihlerine göre günceller.
- * 1. Başlangıç zamanı gelen 'SCHEDULED' item'ları 'ACTIVE' yapar.
- * 2. Bitiş zamanı geçen 'ACTIVE' item'ları 'ENDED' yapar.
+ * Caravan item stat�lerini tarihlerine g�re normalize eder.
+ * CANCELED kay�tlar korunur.
  */
 const processCaravanStatusUpdates = async () => {
     const now = new Date();
     logger_1.default.info('caravan.job.start', { now: now.toISOString() });
     try {
-        const activationResult = await db_1.default.caravanItem.updateMany({
+        const items = await db_1.default.caravanItem.findMany({
             where: {
-                status: client_1.CaravanItemStatus.SCHEDULED,
-                startsAt: {
-                    lte: now,
+                status: {
+                    not: client_1.CaravanItemStatus.CANCELED,
                 },
             },
-            data: {
-                status: client_1.CaravanItemStatus.ACTIVE,
+            select: {
+                id: true,
+                status: true,
+                startsAt: true,
+                endsAt: true,
             },
         });
-        if (activationResult.count > 0) {
-            logger_1.default.info('caravan.job.activate.success', {
-                count: activationResult.count,
+        let activated = 0;
+        let scheduled = 0;
+        let expired = 0;
+        for (const item of items) {
+            const nextStatus = (0, caravan_item_status_1.resolveCaravanItemStatus)({
+                startsAt: item.startsAt,
+                endsAt: item.endsAt,
+                now,
             });
-        }
-        const expirationResult = await db_1.default.caravanItem.updateMany({
-            where: {
-                status: client_1.CaravanItemStatus.ACTIVE,
-                endsAt: {
-                    lte: now,
-                },
-            },
-            data: {
-                status: client_1.CaravanItemStatus.ENDED,
-            },
-        });
-        if (expirationResult.count > 0) {
-            logger_1.default.info('caravan.job.expire.success', {
-                count: expirationResult.count,
+            if (nextStatus === item.status) {
+                continue;
+            }
+            await db_1.default.caravanItem.update({
+                where: { id: item.id },
+                data: { status: nextStatus },
             });
+            if (nextStatus === client_1.CaravanItemStatus.ACTIVE) {
+                activated += 1;
+            }
+            else if (nextStatus === client_1.CaravanItemStatus.SCHEDULED) {
+                scheduled += 1;
+            }
+            else if (nextStatus === client_1.CaravanItemStatus.ENDED) {
+                expired += 1;
+            }
         }
         logger_1.default.info('caravan.job.finish', {
-            activated: activationResult.count,
-            expired: expirationResult.count,
+            total: items.length,
+            activated,
+            scheduled,
+            expired,
         });
         return {
-            activated: activationResult.count,
-            expired: expirationResult.count,
+            total: items.length,
+            activated,
+            scheduled,
+            expired,
         };
     }
     catch (error) {
         logger_1.default.error('caravan.job.error', { error });
+        throw error;
     }
 };
 exports.processCaravanStatusUpdates = processCaravanStatusUpdates;

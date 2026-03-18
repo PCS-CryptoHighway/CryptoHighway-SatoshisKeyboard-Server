@@ -11,15 +11,12 @@ export const initializeJobs = () => {
   logger.info('Scheduler service initializing...');
 
   /**
-   * CRON TAKVİMİ: '1 0 * * *'
-   * Dakika: 1 (Gecikme sorunlarını önlemek için 00:01)
-   * Saat: 0 (Gece 12 UTC)
-   * Gün: * (Her gün)
-   * Ay: * (Her ay)
-   * Haftanın Günü: * (Her gün)
+   * Caravan status drift correction
+   * Runs every 5 minutes so admin create/update actions are reflected quickly
+   * even if a record was previously stuck in the wrong status.
    */
   cron.schedule(
-    '1 0 * * *',
+    '*/5 * * * *',
     async () => {
       logger.info('cron:caravan.job.triggered', {
         time: new Date().toISOString(),
@@ -34,7 +31,7 @@ export const initializeJobs = () => {
     },
   );
 
-  // Daily reward reminder (UTC 07:00 -> 10:00 Istanbul civarı)
+  // Daily reward reminder (UTC 07:00 -> 10:00 Istanbul civari)
   cron.schedule(
     '0 7 * * *',
     async () => {
@@ -52,7 +49,7 @@ export const initializeJobs = () => {
     },
   );
 
-  // Hourly Wallet Snapshot (Rolling PnL desteği için)
+  // Hourly Wallet Snapshot (Rolling PnL destegi icin)
   cron.schedule(
     '0 * * * *',
     async () => {
@@ -69,14 +66,13 @@ export const initializeJobs = () => {
     },
   );
 
-  // Trading bot execution - Her 5 dakikada bir botları çalıştır
+  // Trading bot execution - Her 5 dakikada bir botlari calistir
   cron.schedule(
     '*/5 * * * *',
     async () => {
       logger.info('cron:bot.trading.triggered', {
         time: new Date().toISOString(),
       });
-      // Import dynamically to avoid circular deps
       const { enqueueBotExecution } = await import('../features/bot/bot.queue');
       await enqueueBotExecution({ type: 'RUN_ALL_BOTS' });
       logger.info('cron:bot.trading.queued', {
@@ -88,7 +84,7 @@ export const initializeJobs = () => {
     },
   );
 
-  // Marketplace 24h stats güncelleme - Her 5 dakikada bir
+  // Marketplace 24h stats guncelleme - Her 5 dakikada bir
   cron.schedule(
     '*/5 * * * *',
     async () => {
@@ -132,19 +128,16 @@ export const initializeJobs = () => {
         time: new Date().toISOString(),
       });
       for (const board of ACTIVE_LEADERBOARDS) {
-        // Her gece günlük ödülleri dünü baz alarak dağıt
         await distributeLeaderboardRewards(board, 'DAILY', 1);
 
         const today = new Date();
         const yest = new Date(today);
         yest.setDate(yest.getDate() - 1);
 
-        // Eğer dün pazar ise (bugün pazartesi), geçen haftanın ödüllerini dağıt
         if (yest.getUTCDay() === 0) {
           await distributeLeaderboardRewards(board, 'WEEKLY', 1);
         }
 
-        // Eğer dün ayın son günü ise (bugün ayın 1'i), geçen ayın ödüllerini dağıt
         if (today.getUTCDate() === 1) {
           await distributeLeaderboardRewards(board, 'MONTHLY', 1);
         }

@@ -17,21 +17,41 @@ const caravan_item_config_1 = require("./caravan.item.config");
 const order_by_1 = require("../../../utils/order-by");
 const cursor_helper_1 = require("../../../utils/cursor-helper");
 const filter_parser_1 = require("../../../utils/filter-parser");
+const caravan_item_status_1 = require("./caravan.item.status");
+const buildActiveWhere = (now) => ({
+    status: client_1.CaravanItemStatus.ACTIVE,
+    startsAt: { lte: now },
+    endsAt: { gt: now },
+});
 const createCaravanItem = async (data) => {
     try {
         (0, permission_service_1.ensurePermission)('caravanItem/CREATE', { allowRoles: ['ADMIN'] });
         const parsed = (0, validate_1.validate)(caravan_item_schema_1.createCaravanItemCommandSchema, data);
-        const { storeProductId, itemId, status, startsAt, endsAt } = parsed;
-        logger_1.default.debug('caravan.item.create.start', { storeProductId, itemId, status, startsAt, endsAt });
-        const [ok, err] = await rules_service_1.rulesService.runRules('caravan.item.create', { storeProductId, itemId, status, startsAt, endsAt });
+        const finalStatus = (0, caravan_item_status_1.resolveCaravanItemStatus)({
+            startsAt: parsed.startsAt,
+            endsAt: parsed.endsAt,
+        });
+        const command = {
+            ...parsed,
+            status: finalStatus,
+        };
+        const { storeProductId, itemId, startsAt, endsAt, status } = command;
+        logger_1.default.debug('caravan.item.create.start', {
+            storeProductId,
+            itemId,
+            status,
+            startsAt,
+            endsAt,
+        });
+        const [ok, err] = await rules_service_1.rulesService.runRules('caravan.item.create', command);
         if (!ok)
             throw err;
-        const result = await db_1.default.caravanItem.create({ data: parsed });
+        const result = await db_1.default.caravanItem.create({ data: command });
         logger_1.default.info('caravan.item.create.success', {
             id: result.id,
             storeProductId,
             itemId,
-            status,
+            status: result.status,
             startsAt,
             endsAt,
         });
@@ -55,12 +75,20 @@ const updateCaravanItem = async (data) => {
         if (!existingItem) {
             throw new error_1.HttpError(404, 'This item does not exist', undefined, error_1.ErrorCode.ENTITY_NOT_FOUND);
         }
+        const finalStartsAt = startsAt ?? existingItem.startsAt;
+        const finalEndsAt = endsAt ?? existingItem.endsAt;
+        const finalStatus = (0, caravan_item_status_1.resolveCaravanItemStatus)({
+            startsAt: finalStartsAt,
+            endsAt: finalEndsAt,
+            forcedStatus: status,
+        });
         const finalData = {
             id: id,
-            status: status ?? existingItem.status,
-            startsAt: startsAt ?? existingItem.startsAt,
-            endsAt: endsAt ?? existingItem.endsAt,
+            status: finalStatus,
+            startsAt: finalStartsAt,
+            endsAt: finalEndsAt,
             storeProductId: existingItem.storeProductId,
+            itemId: existingItem.itemId,
         };
         logger_1.default.debug('caravan.item.update.start', finalData);
         const [ok, err] = await rules_service_1.rulesService.runRules('caravan.item.update', finalData);
@@ -108,17 +136,22 @@ const getCaravanItem = async (id) => {
     try {
         (0, permission_service_1.ensurePermission)('caravanItem/GET', { allowRoles: ['ADMIN', 'USER'] });
         const isAdmin = (0, permission_service_1.hasRole)('ADMIN');
-        const where = {
-            id,
-            ...(isAdmin ? {} : { status: client_1.CaravanItemStatus.ACTIVE }),
-        };
+        const now = new Date();
         logger_1.default.debug('caravan.item.get.start', { id });
-        const result = await db_1.default.caravanItem.findUnique({
-            where,
+        const result = await db_1.default.caravanItem.findFirst({
+            where: {
+                id,
+                ...(isAdmin ? {} : buildActiveWhere(now)),
+            },
             select: {
                 id: true,
+                itemId: true,
+                storeProductId: true,
+                status: true,
                 startsAt: true,
                 endsAt: true,
+                createdAt: true,
+                updatedAt: true,
                 item: {
                     select: {
                         id: true,
@@ -143,10 +176,14 @@ const getCaravanItem = async (id) => {
         return {
             id: result.id,
             itemId: result.item.id,
+            storeProductId: result.storeProductId,
+            status: result.status,
             name: result.item.name,
             imageUrl: result.item.imageUrl,
             startsAt: result.startsAt,
             endsAt: result.endsAt,
+            createdAt: result.createdAt,
+            updatedAt: result.updatedAt,
             defaultPrice: result.storeProduct.defaultPrice,
             defaultPriceCurrency: result.storeProduct.defaultPriceCurrency,
             googleProductId: result.storeProduct.googleProductId,
@@ -164,6 +201,7 @@ const getActiveCaravanItems = async (req) => {
     try {
         (0, permission_service_1.ensurePermission)('caravanItem/GET', { allowRoles: ['ADMIN', 'USER'] });
         const { cursor, limit, sort } = req.query;
+        const now = new Date();
         logger_1.default.debug('caravan.item.getActive.start');
         const orderByRaw = (0, order_by_1.buildOrderBy)(sort, caravan_item_config_1.CARAVAN_ITEM_SORT_CFG, caravan_item_config_1.CARAVAN_ITEM_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
@@ -174,15 +212,19 @@ const getActiveCaravanItems = async (req) => {
             }),
             sortCfg: caravan_item_config_1.CARAVAN_ITEM_SORT_CFG,
             cursorDefaults: caravan_item_config_1.CARAVAN_ITEM_CURSOR_DEFAULTS,
-            where: { status: client_1.CaravanItemStatus.ACTIVE },
+            where: buildActiveWhere(now),
             orderByRaw,
             cursor: cursor ? String(cursor) : undefined,
             limit: take,
             mapRow: row => ({
                 id: row.id,
+                itemId: row.itemId,
+                storeProductId: row.storeProductId,
+                status: row.status,
                 startsAt: row.startsAt,
                 endsAt: row.endsAt,
-                itemId: row.itemId,
+                createdAt: row.createdAt,
+                updatedAt: row.updatedAt,
                 name: row.item.name,
                 imageUrl: row.item.imageUrl,
                 defaultPrice: row.storeProduct.defaultPrice.toString(),
@@ -213,7 +255,7 @@ const getAllCaravanItems = async (req) => {
         const baseWhere = (0, filter_parser_1.buildWhere)({
             query,
             search,
-            searchFields: ['name', 'description'],
+            searchFields: ['item.name'],
         });
         const where = {
             ...baseWhere,
@@ -233,9 +275,13 @@ const getAllCaravanItems = async (req) => {
             limit: take,
             mapRow: row => ({
                 id: row.id,
+                itemId: row.itemId,
+                storeProductId: row.storeProductId,
+                status: row.status,
                 startsAt: row.startsAt,
                 endsAt: row.endsAt,
-                itemId: row.itemId,
+                createdAt: row.createdAt,
+                updatedAt: row.updatedAt,
                 name: row.item.name,
                 imageUrl: row.item.imageUrl,
                 defaultPrice: row.storeProduct.defaultPrice.toString(),

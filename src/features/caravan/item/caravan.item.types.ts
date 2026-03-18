@@ -1,6 +1,8 @@
 export interface CaravanItemModel {
   id: string;
   itemId: string;
+  storeProductId: string;
+  status: string;
   name: string;
   imageUrl: string;
   defaultPrice: string;
@@ -9,4 +11,6 @@ export interface CaravanItemModel {
   appleProductId: string;
   startsAt: Date;
   endsAt: Date;
+  createdAt: Date;
+  updatedAt: Date;
 }

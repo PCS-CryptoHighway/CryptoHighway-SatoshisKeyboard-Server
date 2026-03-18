@@ -1,57 +1,75 @@
 import prisma from '../core/config/db';
 import logger from '../core/config/logger';
 import { CaravanItemStatus } from '@prisma/client';
+import { resolveCaravanItemStatus } from '../features/caravan/item/caravan.item.status';
 
 /**
- * Caravan item'larının statülerini tarihlerine göre günceller.
- * 1. Başlangıç zamanı gelen 'SCHEDULED' item'ları 'ACTIVE' yapar.
- * 2. Bitiş zamanı geçen 'ACTIVE' item'ları 'ENDED' yapar.
+ * Caravan item stat�lerini tarihlerine g�re normalize eder.
+ * CANCELED kay�tlar korunur.
  */
 export const processCaravanStatusUpdates = async () => {
   const now = new Date();
   logger.info('caravan.job.start', { now: now.toISOString() });
+
   try {
-    const activationResult = await prisma.caravanItem.updateMany({
+    const items = await prisma.caravanItem.findMany({
       where: {
-        status: CaravanItemStatus.SCHEDULED,
-        startsAt: {
-          lte: now,
+        status: {
+          not: CaravanItemStatus.CANCELED,
         },
       },
-      data: {
-        status: CaravanItemStatus.ACTIVE,
+      select: {
+        id: true,
+        status: true,
+        startsAt: true,
+        endsAt: true,
       },
     });
-    if (activationResult.count > 0) {
-      logger.info('caravan.job.activate.success', {
-        count: activationResult.count,
+
+    let activated = 0;
+    let scheduled = 0;
+    let expired = 0;
+
+    for (const item of items) {
+      const nextStatus = resolveCaravanItemStatus({
+        startsAt: item.startsAt,
+        endsAt: item.endsAt,
+        now,
       });
-    }
-    const expirationResult = await prisma.caravanItem.updateMany({
-      where: {
-        status: CaravanItemStatus.ACTIVE,
-        endsAt: {
-          lte: now,
-        },
-      },
-      data: {
-        status: CaravanItemStatus.ENDED,
-      },
-    });
-    if (expirationResult.count > 0) {
-      logger.info('caravan.job.expire.success', {
-        count: expirationResult.count,
+
+      if (nextStatus === item.status) {
+        continue;
+      }
+
+      await prisma.caravanItem.update({
+        where: { id: item.id },
+        data: { status: nextStatus },
       });
+
+      if (nextStatus === CaravanItemStatus.ACTIVE) {
+        activated += 1;
+      } else if (nextStatus === CaravanItemStatus.SCHEDULED) {
+        scheduled += 1;
+      } else if (nextStatus === CaravanItemStatus.ENDED) {
+        expired += 1;
+      }
     }
+
     logger.info('caravan.job.finish', {
-      activated: activationResult.count,
-      expired: expirationResult.count,
+      total: items.length,
+      activated,
+      scheduled,
+      expired,
     });
+
     return {
-      activated: activationResult.count,
-      expired: expirationResult.count,
+      total: items.length,
+      activated,
+      scheduled,
+      expired,
     };
   } catch (error) {
     logger.error('caravan.job.error', { error });
+    throw error;
   }
 };

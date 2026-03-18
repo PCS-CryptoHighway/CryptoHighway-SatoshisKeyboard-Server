@@ -1,8 +1,22 @@
 import { z } from 'zod';
 import { CaravanItemStatus } from '@prisma/client';
-import { tomorrowUtc00, toUtcMidnight } from '../../../utils/time';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+const parseDateValue = (value: unknown) => {
+  const parsed = value instanceof Date ? new Date(value) : new Date(String(value));
+  return parsed;
+};
+
+const validDateRefinement = (value: Date, ctx: z.RefinementCtx, field: string) => {
+  if (Number.isNaN(value.getTime())) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: `${field} must be a valid date`,
+      path: [field],
+    });
+  }
+};
 
 export const createCaravanItemRequestSchema = z.object({
   body: z.object({
@@ -17,36 +31,17 @@ export const createCaravanItemCommandSchema = z
   .object({
     storeProductId: z.string().min(1, 'storeProductId is required'),
     itemId: z.string().min(1, 'itemId is required'),
-    status: z.nativeEnum(CaravanItemStatus).optional(),
-    startsAt: z.any().transform(toUtcMidnight),
-    endsAt: z.any().transform(toUtcMidnight),
+    startsAt: z.any().transform(parseDateValue),
+    endsAt: z.any().transform(parseDateValue),
   })
   .superRefine((v, ctx) => {
     const start = v.startsAt as Date;
     const end = v.endsAt as Date;
 
-    if (isNaN(start.getTime())) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: 'startsAt must be a valid date',
-        path: ['startsAt'],
-      });
-    }
-    if (isNaN(end.getTime())) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: 'endsAt must be a valid date',
-        path: ['endsAt'],
-      });
-    }
-    if (isNaN(start.getTime()) || isNaN(end.getTime())) return;
-
-    if (start.getTime() < tomorrowUtc00().getTime()) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: 'startsAt only future dates can be entered',
-        path: ['startsAt'],
-      });
+    validDateRefinement(start, ctx, 'startsAt');
+    validDateRefinement(end, ctx, 'endsAt');
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+      return;
     }
 
     if (end.getTime() - start.getTime() < DAY_MS) {
@@ -56,11 +51,7 @@ export const createCaravanItemCommandSchema = z
         path: ['endsAt'],
       });
     }
-  })
-  .transform(v => ({
-    ...v,
-    status: CaravanItemStatus.SCHEDULED,
-  }));
+  });
 
 export const updateCaravanItemRequestSchema = z.object({
   body: z.object({
@@ -74,28 +65,16 @@ export const updateCaravanItemCommandSchema = z
   .object({
     id: z.string().min(1),
     status: z.nativeEnum(CaravanItemStatus).optional(),
-    startsAt: z.any().transform(toUtcMidnight).optional(),
-    endsAt: z.any().transform(toUtcMidnight).optional(),
+    startsAt: z.any().transform(parseDateValue).optional(),
+    endsAt: z.any().transform(parseDateValue).optional(),
   })
   .superRefine((v, ctx) => {
     if (v.startsAt) {
-      if (isNaN((v.startsAt as Date).getTime())) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'startsAt must be a valid date',
-          path: ['startsAt'],
-        });
-      }
+      validDateRefinement(v.startsAt as Date, ctx, 'startsAt');
     }
 
     if (v.endsAt) {
-      if (isNaN((v.endsAt as Date).getTime())) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'endsAt must be a valid date',
-          path: ['endsAt'],
-        });
-      }
+      validDateRefinement(v.endsAt as Date, ctx, 'endsAt');
     }
 
     if (v.startsAt && v.endsAt) {
@@ -109,10 +88,4 @@ export const updateCaravanItemCommandSchema = z
         });
       }
     }
-  })
-  .transform(v => {
-    if (v.status === CaravanItemStatus.ENDED) {
-      v.endsAt = toUtcMidnight(new Date());
-    }
-    return v;
   });

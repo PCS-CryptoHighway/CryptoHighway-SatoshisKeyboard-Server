@@ -8,35 +8,55 @@ import { ErrorCode, HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
 import logger from '../../../core/config/logger';
 import { rulesService } from '../../../core/services/rules.service';
-import { CaravanItem, CaravanItemStatus } from '@prisma/client';
+import { CaravanItem, CaravanItemStatus, Prisma } from '@prisma/client';
 import { ensurePermission, hasRole } from '../../../core/services/permission.service';
 import { ListItemRequest } from '../../../core/types/schema';
 import { CARAVAN_ITEM_CURSOR_DEFAULTS, CARAVAN_ITEM_SORT_CFG } from './caravan.item.config';
 import { buildOrderBy } from '../../../utils/order-by';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
-import { Prisma } from '@prisma/client';
 import { CaravanItemModel } from './caravan.item.types';
 import { buildWhere } from '../../../utils/filter-parser';
+import { resolveCaravanItemStatus } from './caravan.item.status';
+
+const buildActiveWhere = (now: Date): Prisma.CaravanItemWhereInput => ({
+  status: CaravanItemStatus.ACTIVE,
+  startsAt: { lte: now },
+  endsAt: { gt: now },
+});
 
 export const createCaravanItem = async (data: unknown) => {
   try {
     ensurePermission('caravanItem/CREATE', { allowRoles: ['ADMIN'] });
     const parsed = validate(createCaravanItemCommandSchema, data);
-    const { storeProductId, itemId, status, startsAt, endsAt } = parsed;
-    logger.debug('caravan.item.create.start', { storeProductId, itemId, status, startsAt, endsAt });
+    const finalStatus = resolveCaravanItemStatus({
+      startsAt: parsed.startsAt,
+      endsAt: parsed.endsAt,
+    });
+    const command = {
+      ...parsed,
+      status: finalStatus,
+    };
+    const { storeProductId, itemId, startsAt, endsAt, status } = command;
+    logger.debug('caravan.item.create.start', {
+      storeProductId,
+      itemId,
+      status,
+      startsAt,
+      endsAt,
+    });
 
     const [ok, err] = await rulesService.runRules<
       Omit<CaravanItem, 'id' | 'createdAt' | 'updatedAt'>
-    >('caravan.item.create', { storeProductId, itemId, status, startsAt, endsAt });
+    >('caravan.item.create', command);
     if (!ok) throw err;
 
-    const result = await prisma.caravanItem.create({ data: parsed });
+    const result = await prisma.caravanItem.create({ data: command });
 
     logger.info('caravan.item.create.success', {
       id: result.id,
       storeProductId,
       itemId,
-      status,
+      status: result.status,
       startsAt,
       endsAt,
     });
@@ -62,12 +82,21 @@ export const updateCaravanItem = async (data: unknown) => {
       throw new HttpError(404, 'This item does not exist', undefined, ErrorCode.ENTITY_NOT_FOUND);
     }
 
+    const finalStartsAt = startsAt ?? existingItem.startsAt;
+    const finalEndsAt = endsAt ?? existingItem.endsAt;
+    const finalStatus = resolveCaravanItemStatus({
+      startsAt: finalStartsAt,
+      endsAt: finalEndsAt,
+      forcedStatus: status,
+    });
+
     const finalData = {
       id: id as string,
-      status: status ?? existingItem.status,
-      startsAt: startsAt ?? existingItem.startsAt,
-      endsAt: endsAt ?? existingItem.endsAt,
+      status: finalStatus,
+      startsAt: finalStartsAt,
+      endsAt: finalEndsAt,
       storeProductId: existingItem.storeProductId,
+      itemId: existingItem.itemId,
     };
 
     logger.debug('caravan.item.update.start', finalData);
@@ -111,17 +140,22 @@ export const getCaravanItem = async (id: string) => {
   try {
     ensurePermission('caravanItem/GET', { allowRoles: ['ADMIN', 'USER'] });
     const isAdmin = hasRole('ADMIN');
-    const where = {
-      id,
-      ...(isAdmin ? {} : { status: CaravanItemStatus.ACTIVE }),
-    };
+    const now = new Date();
     logger.debug('caravan.item.get.start', { id });
-    const result = await prisma.caravanItem.findUnique({
-      where,
+    const result = await prisma.caravanItem.findFirst({
+      where: {
+        id,
+        ...(isAdmin ? {} : buildActiveWhere(now)),
+      },
       select: {
         id: true,
+        itemId: true,
+        storeProductId: true,
+        status: true,
         startsAt: true,
         endsAt: true,
+        createdAt: true,
+        updatedAt: true,
         item: {
           select: {
             id: true,
@@ -146,10 +180,14 @@ export const getCaravanItem = async (id: string) => {
     return {
       id: result.id,
       itemId: result.item.id,
+      storeProductId: result.storeProductId,
+      status: result.status,
       name: result.item.name,
       imageUrl: result.item.imageUrl,
       startsAt: result.startsAt,
       endsAt: result.endsAt,
+      createdAt: result.createdAt,
+      updatedAt: result.updatedAt,
       defaultPrice: result.storeProduct.defaultPrice,
       defaultPriceCurrency: result.storeProduct.defaultPriceCurrency,
       googleProductId: result.storeProduct.googleProductId,
@@ -165,6 +203,7 @@ export const getActiveCaravanItems = async (req: ListItemRequest) => {
   try {
     ensurePermission('caravanItem/GET', { allowRoles: ['ADMIN', 'USER'] });
     const { cursor, limit, sort } = req.query;
+    const now = new Date();
     logger.debug('caravan.item.getActive.start');
     const orderByRaw = buildOrderBy(sort, CARAVAN_ITEM_SORT_CFG, CARAVAN_ITEM_CURSOR_DEFAULTS);
     const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
@@ -180,15 +219,19 @@ export const getActiveCaravanItems = async (req: ListItemRequest) => {
         }),
       sortCfg: CARAVAN_ITEM_SORT_CFG,
       cursorDefaults: CARAVAN_ITEM_CURSOR_DEFAULTS,
-      where: { status: CaravanItemStatus.ACTIVE },
+      where: buildActiveWhere(now),
       orderByRaw,
       cursor: cursor ? String(cursor) : undefined,
       limit: take,
       mapRow: row => ({
         id: row.id,
+        itemId: row.itemId,
+        storeProductId: row.storeProductId,
+        status: row.status,
         startsAt: row.startsAt,
         endsAt: row.endsAt,
-        itemId: row.itemId,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
         name: row.item.name,
         imageUrl: row.item.imageUrl,
         defaultPrice: row.storeProduct.defaultPrice.toString(),
@@ -217,7 +260,7 @@ export const getAllCaravanItems = async (req: ListItemRequest) => {
     const baseWhere = buildWhere({
       query,
       search,
-      searchFields: ['name', 'description'],
+      searchFields: ['item.name'],
     });
     const where: Prisma.CaravanItemWhereInput = {
       ...baseWhere,
@@ -242,9 +285,13 @@ export const getAllCaravanItems = async (req: ListItemRequest) => {
       limit: take,
       mapRow: row => ({
         id: row.id,
+        itemId: row.itemId,
+        storeProductId: row.storeProductId,
+        status: row.status,
         startsAt: row.startsAt,
         endsAt: row.endsAt,
-        itemId: row.itemId,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
         name: row.item.name,
         imageUrl: row.item.imageUrl,
         defaultPrice: row.storeProduct.defaultPrice.toString(),
@@ -260,3 +307,4 @@ export const getAllCaravanItems = async (req: ListItemRequest) => {
     throw prismaProblems(error, 'CaravanItem');
   }
 };
+
