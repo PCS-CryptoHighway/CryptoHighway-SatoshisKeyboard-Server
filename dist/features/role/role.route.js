@@ -167,6 +167,66 @@ router.get('/', (0, permission_1.requirePermission)('role/READ', ['ADMIN']), (0,
  *       200:
  *         description: İzinler kaldırıldı
  */
+/**
+ * @openapi
+ * /roles/assign:
+ *   post:
+ *     summary: Kullanıcıya rol ata (Super Admin)
+ *     tags: [Role]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [roleName, userId]
+ *             properties:
+ *               roleName:
+ *                 type: string
+ *                 example: ADMIN
+ *               userId:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Rol atandı
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ *       403:
+ *         description: Yetkisiz
+ *       404:
+ *         description: Rol bulunamadı
+ */
+router.post('/assign', (0, permission_1.requirePermission)('role/ASSIGN', ['SUPER_ADMIN']), (0, validator_1.validator)(role_schema_1.assignRoleRequestSchema), role_controller_1.assignRoleHandler);
+/**
+ * @openapi
+ * /roles/remove:
+ *   post:
+ *     summary: Kullanıcıdan rol kaldır (Super Admin)
+ *     tags: [Role]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [roleName, userId]
+ *             properties:
+ *               roleName:
+ *                 type: string
+ *                 example: ADMIN
+ *               userId:
+ *                 type: string
+ *     responses:
+ *       204:
+ *         description: Rol kaldırıldı
+ *       403:
+ *         description: Yetkisiz
+ *       404:
+ *         description: Rol bulunamadı
+ */
+router.post('/remove', (0, permission_1.requirePermission)('role/ASSIGN', ['SUPER_ADMIN']), (0, validator_1.validator)(role_schema_1.removeRoleRequestSchema), role_controller_1.removeRoleHandler);
 router.post('/:id/permissions', (0, permission_1.requirePermission)('role/UPDATE', ['ADMIN']), (0, validator_1.validator)(role_schema_1.addRolePermissionsRequestSchema), role_controller_1.addRolePermissionsHandler);
 router.delete('/:id/permissions', (0, permission_1.requirePermission)('role/UPDATE', ['ADMIN']), (0, validator_1.validator)(role_schema_1.deleteRolePermissionsRequestSchema), role_controller_1.deleteRolePermissionsHandler);
 exports.default = router;

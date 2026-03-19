@@ -701,6 +701,7 @@ model Order {
   takeProfitPrice Decimal?     @db.Decimal(36, 6)
   mode            PositionMode @default(MARKET)
   source          OrderSource  @default(MARKETPLACE)
+  liquidationPrice Decimal     @default(0) @db.Decimal(36, 6)
 
   position Position?
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)

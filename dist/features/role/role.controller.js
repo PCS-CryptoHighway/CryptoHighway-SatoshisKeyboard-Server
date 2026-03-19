@@ -6,6 +6,8 @@ exports.updateRoleHandler = updateRoleHandler;
 exports.deleteRoleHandler = deleteRoleHandler;
 exports.getRoleHandler = getRoleHandler;
 exports.addRolePermissionsHandler = addRolePermissionsHandler;
+exports.assignRoleHandler = assignRoleHandler;
+exports.removeRoleHandler = removeRoleHandler;
 exports.deleteRolePermissionsHandler = deleteRolePermissionsHandler;
 const schema_1 = require("../../core/types/schema");
 const role_service_1 = require("./role.service");
@@ -82,6 +84,29 @@ async function addRolePermissionsHandler(req, res, next) {
     try {
         const result = await (0, role_service_1.addRolePermissions)(command);
         res.status(200).json(result);
+    }
+    catch (error) {
+        next(error);
+    }
+}
+/** Kullanıcıya rol atar. */
+async function assignRoleHandler(req, res, next) {
+    const { roleName, userId } = req.body;
+    const assignedBy = req.user.id;
+    try {
+        const result = await (0, role_service_1.assignRole)({ roleName, userId, assignedBy });
+        res.status(200).json(result);
+    }
+    catch (error) {
+        next(error);
+    }
+}
+/** Kullanıcıdan rol kaldırır. */
+async function removeRoleHandler(req, res, next) {
+    const { roleName, userId } = req.body;
+    try {
+        await (0, role_service_1.removeRole)({ roleName, userId });
+        res.status(204).send();
     }
     catch (error) {
         next(error);

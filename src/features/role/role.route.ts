@@ -8,14 +8,18 @@ import {
   addRolePermissionsRequestSchema,
   deleteRolePermissionsRequestSchema,
   getRoleRequestSchema,
+  assignRoleRequestSchema,
+  removeRoleRequestSchema,
 } from './role.schema';
 import {
   addRolePermissionsHandler,
+  assignRoleHandler,
   createRoleHandler,
   deleteRoleHandler,
   deleteRolePermissionsHandler,
   getRoleHandler,
   listRoleHandler,
+  removeRoleHandler,
   updateRoleHandler,
 } from './role.controller';
 import { requirePermission } from '../../core/middlewares/permission';
@@ -209,6 +213,78 @@ router.get(
  *       200:
  *         description: İzinler kaldırıldı
  */
+/**
+ * @openapi
+ * /roles/assign:
+ *   post:
+ *     summary: Kullanıcıya rol ata (Super Admin)
+ *     tags: [Role]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [roleName, userId]
+ *             properties:
+ *               roleName:
+ *                 type: string
+ *                 example: ADMIN
+ *               userId:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Rol atandı
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ *       403:
+ *         description: Yetkisiz
+ *       404:
+ *         description: Rol bulunamadı
+ */
+router.post(
+  '/assign',
+  requirePermission('role/ASSIGN', ['SUPER_ADMIN']),
+  validator(assignRoleRequestSchema),
+  assignRoleHandler,
+);
+
+/**
+ * @openapi
+ * /roles/remove:
+ *   post:
+ *     summary: Kullanıcıdan rol kaldır (Super Admin)
+ *     tags: [Role]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [roleName, userId]
+ *             properties:
+ *               roleName:
+ *                 type: string
+ *                 example: ADMIN
+ *               userId:
+ *                 type: string
+ *     responses:
+ *       204:
+ *         description: Rol kaldırıldı
+ *       403:
+ *         description: Yetkisiz
+ *       404:
+ *         description: Rol bulunamadı
+ */
+router.post(
+  '/remove',
+  requirePermission('role/ASSIGN', ['SUPER_ADMIN']),
+  validator(removeRoleRequestSchema),
+  removeRoleHandler,
+);
+
 router.post(
   '/:id/permissions',
   requirePermission('role/UPDATE', ['ADMIN']),

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.removeRoleCommandSchema = exports.assignRoleCommandSchema = exports.assignRoleRequestSchema = exports.deleteRolePermissionsCommandSchema = exports.deleteRolePermissionsRequestSchema = exports.addRolePermissionsCommandSchema = exports.addRolePermissionsRequestSchema = exports.getRoleRequestSchema = exports.deleteRoleRequestSchema = exports.updateRoleCommandSchema = exports.updateRoleRequestSchema = exports.createRoleCommandSchema = exports.createRoleRequestSchema = void 0;
+exports.removeRoleCommandSchema = exports.removeRoleRequestSchema = exports.assignRoleCommandSchema = exports.assignRoleRequestSchema = exports.deleteRolePermissionsCommandSchema = exports.deleteRolePermissionsRequestSchema = exports.addRolePermissionsCommandSchema = exports.addRolePermissionsRequestSchema = exports.getRoleRequestSchema = exports.deleteRoleRequestSchema = exports.updateRoleCommandSchema = exports.updateRoleRequestSchema = exports.createRoleCommandSchema = exports.createRoleRequestSchema = void 0;
 const zod_1 = require("zod");
 const schema_1 = require("../../core/types/schema");
 /** Rol oluşturma isteği/komutu şemaları. */
@@ -71,6 +71,12 @@ exports.assignRoleCommandSchema = zod_1.z.object({
     roleName: zod_1.z.string().min(1, 'role name is required'),
     userId: zod_1.z.string().min(1, 'user id is required'),
     assignedBy: zod_1.z.string().min(1, 'user id is required'),
+});
+exports.removeRoleRequestSchema = zod_1.z.object({
+    body: zod_1.z.object({
+        roleName: zod_1.z.string().min(1, 'role name is required'),
+        userId: zod_1.z.string().min(1, 'user id is required'),
+    }),
 });
 exports.removeRoleCommandSchema = zod_1.z.object({
     roleName: zod_1.z.string().min(1, 'role name is required'),

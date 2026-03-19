@@ -9,11 +9,13 @@ import {
 import { listItemRequestSchema, requestSchema } from '../../core/types/schema';
 import {
   addRolePermissions,
+  assignRole,
   createRole,
   deleteRole,
   deleteRolePermissions,
   getRole,
   listRole,
+  removeRole,
   updateRole,
 } from './role.service';
 import { ResponseModelBuilder } from '../../core/rest/responseModel';
@@ -103,6 +105,31 @@ export async function addRolePermissionsHandler(
   try {
     const result = await addRolePermissions(command);
     res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+/** Kullanıcıya rol atar. */
+export async function assignRoleHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  const { roleName, userId } = req.body;
+  const assignedBy = req.user!.id;
+
+  try {
+    const result = await assignRole({ roleName, userId, assignedBy });
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+/** Kullanıcıdan rol kaldırır. */
+export async function removeRoleHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  const { roleName, userId } = req.body;
+
+  try {
+    await removeRole({ roleName, userId });
+    res.status(204).send();
   } catch (error) {
     next(error);
   }

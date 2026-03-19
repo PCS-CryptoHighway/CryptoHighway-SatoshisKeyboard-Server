@@ -26,6 +26,20 @@ import { getPoolByOrderSource } from '../../wallet/wallet.pool-map';
 const calculateFee = (leverage: number) => Math.floor(leverage / 100);
 const feeCurrencyForMode = (_mode: PositionMode) => 'GOLD' as const;
 
+const calculateLiquidationPrice = (
+  price: Decimal,
+  leverage: number,
+  side: PositionSide,
+): Decimal => {
+  const lev = new Decimal(leverage);
+  const one = new Decimal(1);
+  if (side === 'LONG') {
+    return price.mul(one.sub(one.div(lev)));
+  } else {
+    return price.mul(one.add(one.div(lev)));
+  }
+};
+
 export const createOrder = async (data: unknown) => {
   try {
     const cmd = validate(createOrderCommandSchema, data);
@@ -43,12 +57,15 @@ export const createOrder = async (data: unknown) => {
         await consumeUserItemByCode(tx, cmd.userId, feeCurrency, fee);
       }
       const filledPrice = cmd.type === 'MARKET' ? await getCurrentPrice(cmd.symbol) : null;
+      const liqBasePrice = filledPrice ?? cmd.price!;
+      const liquidationPrice = calculateLiquidationPrice(liqBasePrice, cmd.leverage, cmd.side);
       const order = await tx.order.create({
         data: {
           ...cmd,
           source: cmd.source ?? OrderSource.MARKETPLACE,
           filledPrice,
           fee,
+          liquidationPrice,
           triggeredAt: filledPrice ? new Date() : null,
           status: filledPrice ? 'FILLED' : 'PENDING',
         },

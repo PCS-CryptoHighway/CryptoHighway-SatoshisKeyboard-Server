@@ -82,6 +82,13 @@ export const assignRoleCommandSchema = z.object({
   assignedBy: z.string().min(1, 'user id is required'),
 });
 
+export const removeRoleRequestSchema = z.object({
+  body: z.object({
+    roleName: z.string().min(1, 'role name is required'),
+    userId: z.string().min(1, 'user id is required'),
+  }),
+});
+
 export const removeRoleCommandSchema = z.object({
   roleName: z.string().min(1, 'role name is required'),
   userId: z.string().min(1, 'user id is required'),

@@ -27,6 +27,13 @@ const getAvatars = async (kind) => {
                 kind: kind,
             };
         });
+        if (kind === 'ai') {
+            avatarList.push({
+                id: 'mona_lisa_custom',
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg/960px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg',
+                kind: 'ai',
+            });
+        }
         logger_1.default.info('avatar.service.getAvatars.end', { count: avatarList.length });
         return avatarList;
     }

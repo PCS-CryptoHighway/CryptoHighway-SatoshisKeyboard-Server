@@ -20,6 +20,7 @@ const cursor_helper_1 = require("../../../utils/cursor-helper");
 const order_config_1 = require("./order.config");
 const client_1 = require("@prisma/client");
 const notification_queue_1 = require("../../notification/notification.queue");
+const library_1 = require("@prisma/client/runtime/library");
 const user_item_service_1 = require("../../user/item/user.item.service");
 const wallet_pool_map_1 = require("../../wallet/wallet.pool-map");
 // const getFee = (leverage: number) => {
@@ -27,6 +28,16 @@ const wallet_pool_map_1 = require("../../wallet/wallet.pool-map");
 // };
 const calculateFee = (leverage) => Math.floor(leverage / 100);
 const feeCurrencyForMode = (_mode) => 'GOLD';
+const calculateLiquidationPrice = (price, leverage, side) => {
+    const lev = new library_1.Decimal(leverage);
+    const one = new library_1.Decimal(1);
+    if (side === 'LONG') {
+        return price.mul(one.sub(one.div(lev)));
+    }
+    else {
+        return price.mul(one.add(one.div(lev)));
+    }
+};
 const createOrder = async (data) => {
     try {
         const cmd = (0, validate_1.validate)(order_schema_1.createOrderCommandSchema, data);
@@ -44,12 +55,15 @@ const createOrder = async (data) => {
                 await (0, user_item_service_1.consumeUserItemByCode)(tx, cmd.userId, feeCurrency, fee);
             }
             const filledPrice = cmd.type === 'MARKET' ? await (0, binance_service_1.getCurrentPrice)(cmd.symbol) : null;
+            const liqBasePrice = filledPrice ?? cmd.price;
+            const liquidationPrice = calculateLiquidationPrice(liqBasePrice, cmd.leverage, cmd.side);
             const order = await tx.order.create({
                 data: {
                     ...cmd,
                     source: cmd.source ?? client_1.OrderSource.MARKETPLACE,
                     filledPrice,
                     fee,
+                    liquidationPrice,
                     triggeredAt: filledPrice ? new Date() : null,
                     status: filledPrice ? 'FILLED' : 'PENDING',
                 },
