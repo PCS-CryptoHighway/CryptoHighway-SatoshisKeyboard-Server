@@ -203,7 +203,21 @@ async function withDrawFunds(db, cmd, meta) {
 async function withdrawFromPool(db, wallet, pool, source, amount, meta) {
     const pb = await lockPoolBalance(db, wallet.id, pool);
     const field = source === 'BALANCE' ? 'usdBalance' : 'usdReserved';
-    const currentBalance = pb[field];
+    let actualPool = pool;
+    let currentBalance = pb[field];
+    if (source === 'RESERVED' && currentBalance.lt(amount) && pool !== 'MAIN') {
+        logger_1.default.warn('wallet.withdraw.reserved_fallback', {
+            userId: wallet.userId,
+            requestedPool: pool,
+            amount: amount.toString(),
+            poolReserved: currentBalance.toString(),
+        });
+        const mainPb = await lockPoolBalance(db, wallet.id, 'MAIN');
+        if (mainPb.usdReserved.gte(amount)) {
+            actualPool = 'MAIN';
+            currentBalance = mainPb.usdReserved;
+        }
+    }
     const [ok, ruleErr] = await rules_service_1.rulesService.runRules('wallet.withdraw', {
         currentBalance,
         amount,
@@ -212,18 +226,18 @@ async function withdrawFromPool(db, wallet, pool, source, amount, meta) {
         throw ruleErr;
     const newBalance = currentBalance.minus(amount);
     await db.walletPoolBalance.update({
-        where: { walletId_pool: { walletId: wallet.id, pool } },
+        where: { walletId_pool: { walletId: wallet.id, pool: actualPool } },
         data: { [field]: newBalance },
     });
     if (meta) {
-        await logTransaction(db, wallet.id, amount, currentBalance, newBalance, meta, pool);
+        await logTransaction(db, wallet.id, amount, currentBalance, newBalance, meta, actualPool);
     }
     if (wallet.mode === client_1.WalletMode.ISOLATED && wallet.distributionType === client_1.WalletDistributionType.AUTOMATIC) {
         await distributePoolBalances(db, wallet.id);
     }
     logger_1.default.info('wallet.withdraw.pool.success', {
         userId: wallet.userId,
-        pool,
+        pool: actualPool,
         amount: amount.toString(),
     });
     return wallet;
@@ -371,13 +385,36 @@ const releaseFunds = async (db, cmd, meta) => {
 exports.releaseFunds = releaseFunds;
 async function releaseToPool(db, wallet, pool, amount, meta) {
     const pb = await lockPoolBalance(db, wallet.id, pool);
-    const currentBalance = pb.usdBalance;
-    const currentReserved = pb.usdReserved;
-    if (currentReserved.lt(amount)) {
+    if (pb.usdReserved.lt(amount) && pool !== 'MAIN') {
+        logger_1.default.warn('wallet.release.pool_fallback', {
+            userId: wallet.userId,
+            requestedPool: pool,
+            amount: amount.toString(),
+            poolReserved: pb.usdReserved.toString(),
+        });
+        const mainPb = await lockPoolBalance(db, wallet.id, 'MAIN');
+        if (mainPb.usdReserved.gte(amount)) {
+            const newBalance = mainPb.usdBalance.plus(amount);
+            const newReserved = mainPb.usdReserved.minus(amount);
+            await db.walletPoolBalance.update({
+                where: { walletId_pool: { walletId: wallet.id, pool: 'MAIN' } },
+                data: { usdBalance: newBalance, usdReserved: newReserved },
+            });
+            if (meta) {
+                await logTransaction(db, wallet.id, amount, mainPb.usdBalance, newBalance, meta, 'MAIN');
+            }
+            if (wallet.mode === client_1.WalletMode.ISOLATED && wallet.distributionType === client_1.WalletDistributionType.AUTOMATIC) {
+                await distributePoolBalances(db, wallet.id);
+            }
+            return wallet;
+        }
         throw new error_1.HttpError(400, 'INVALID_RELEASE');
     }
-    const newBalance = currentBalance.plus(amount);
-    const newReserved = currentReserved.minus(amount);
+    if (pb.usdReserved.lt(amount)) {
+        throw new error_1.HttpError(400, 'INVALID_RELEASE');
+    }
+    const newBalance = pb.usdBalance.plus(amount);
+    const newReserved = pb.usdReserved.minus(amount);
     await db.walletPoolBalance.update({
         where: { walletId_pool: { walletId: wallet.id, pool } },
         data: {
@@ -386,7 +423,7 @@ async function releaseToPool(db, wallet, pool, amount, meta) {
         },
     });
     if (meta) {
-        await logTransaction(db, wallet.id, amount, currentBalance, newBalance, meta, pool);
+        await logTransaction(db, wallet.id, amount, pb.usdBalance, newBalance, meta, pool);
     }
     if (wallet.mode === client_1.WalletMode.ISOLATED && wallet.distributionType === client_1.WalletDistributionType.AUTOMATIC) {
         await distributePoolBalances(db, wallet.id);
@@ -538,6 +575,12 @@ const setWalletMode = async (userId, mode, distributionType) => {
                 return wallet;
             }
             const totals = await sumWalletPools(tx, wallet.id);
+            if (wallet.mode === client_1.WalletMode.CROSS && mode === client_1.WalletMode.ISOLATED && totals.usdReserved.gt(0)) {
+                logger_1.default.warn('wallet.setMode.active_reserves', {
+                    userId,
+                    totalReserved: totals.usdReserved.toString(),
+                });
+            }
             await tx.walletPoolBalance.update({
                 where: { walletId_pool: { walletId: wallet.id, pool: 'MAIN' } },
                 data: {
