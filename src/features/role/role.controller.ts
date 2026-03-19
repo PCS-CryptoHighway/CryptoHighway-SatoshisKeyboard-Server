@@ -113,7 +113,7 @@ export async function addRolePermissionsHandler(
 /** Kullanıcıya rol atar. */
 export async function assignRoleHandler(req: AuthRequest, res: Response, next: NextFunction) {
   const { roleName, userId } = req.body;
-  const assignedBy = req.user!.id;
+  const assignedBy = req.user!.uid;
 
   try {
     const result = await assignRole({ roleName, userId, assignedBy });
