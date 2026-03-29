@@ -261,6 +261,19 @@ Konum: `src/features/photon/minerift`
 
 ---
 
+## LFA Badge
+
+Konum: `src/features/lfa/badge`
+
+- Amaç: Diablo 3 Kanai's Cube mekaniği — belirli item set'i equipped olunca badge otomatik aktifleşir ve pasif güç verir.
+- Set: `ITM_104` + `CPS_MASTER` + `MUGETSU_MASTER` → `ULTIMATE_MASTER` badge @ Paragon 1000 (1060x USD)
+- Temel Endpointler:
+  - GET `/lfa/badge` (badge durumu ve pasifler)
+  - GET `/lfa/debug` (tüm kullanıcı LFA verileri)
+- Detay: `docs/feature_lfa_badge.md`
+
+---
+
 - Validasyon: Controller girişinde `validator` ile Zod şemaları uygulanır; servis içinde de komut şemaları ile ikinci bariyer sağlanır.
 - İzinler: Route seviyesinde `requirePermission(resource/ACTION, allowRoles)` kullanılır. `SUPER_ADMIN` her zaman geçer.
 - Dahili Bağlam: `SecurityContext` (core/context) ile istek akışı boyunca kullanıcı, roller ve izinler tutulur.

@@ -9,6 +9,7 @@ import { LeaderboardPeriodType } from '@prisma/client';
 import { getPeriodStartsForDate } from '../../utils/time';
 import logger from '../../core/config/logger';
 import { calculateItemStats } from '../items/item.blueprint';
+import { getActiveBadgePassives } from './badge/badge.service';
 
 export const claimLfa = async (cmd: unknown) => {
   try {
@@ -37,11 +38,19 @@ export const claimLfa = async (cmd: unknown) => {
         const stats = calculateItemStats('ULTIMATE_MASTER', equippedUltimate.userItem.level);
         if (stats && stats.usdMultiplier) {
           finalAmount = combo * stats.usdMultiplier;
-          logger.info(`LFA Claim: Multiplier applied. Original: ${combo}, Multiplier: ${stats.usdMultiplier}, Final: ${finalAmount}`);
+          logger.info(`LFA Claim: Equipped multiplier applied. Original: ${combo}, Multiplier: ${stats.usdMultiplier}, Final: ${finalAmount}`);
         }
       }
 
-      // 3. Deposit final calculated amount
+      // 3. Badge passive: if all 3 set items equipped, add badge multiplier
+      const badgePassives = await getActiveBadgePassives(userId);
+      if (badgePassives && badgePassives.usdMultiplier) {
+        const badgeBonus = combo * badgePassives.usdMultiplier;
+        finalAmount += badgeBonus;
+        logger.info(`LFA Claim: Badge passive applied. Badge multiplier: ${badgePassives.usdMultiplier}, Badge bonus: ${badgeBonus}, New total: ${finalAmount}`);
+      }
+
+      // 4. Deposit final calculated amount
       await depositFunds(tx, {
         userId: userId,
         amount: finalAmount,

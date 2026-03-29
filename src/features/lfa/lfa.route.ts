@@ -1,5 +1,11 @@
 import { Router } from 'express';
-import { claimLfaHandler, submitLfaScoreHandler, getUserLfaStatsHandler } from './lfa.controller';
+import {
+  claimLfaHandler,
+  submitLfaScoreHandler,
+  getUserLfaStatsHandler,
+  getBadgeStatusHandler,
+  getLfaDebugHandler,
+} from './lfa.controller';
 import { validator } from '../../core/middlewares/validator';
 import { lfaClaimSchema, lfaSubmitScoreSchema } from './lfa.schema';
 
@@ -74,5 +80,37 @@ router.post('/score', validator(lfaSubmitScoreSchema), submitLfaScoreHandler);
  *               $ref: '#/components/schemas/DataResponse'
  */
 router.get('/stats', getUserLfaStatsHandler);
+
+/**
+ * @openapi
+ * /lfa/badge:
+ *   get:
+ *     summary: LFA badge durumu — set tamamlanma + aktif pasifler
+ *     tags: [LFA]
+ *     responses:
+ *       200:
+ *         description: Badge durumu
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
+router.get('/badge', getBadgeStatusHandler);
+
+/**
+ * @openapi
+ * /lfa/debug:
+ *   get:
+ *     summary: Debug — Tüm kullanıcı LFA verileri (wallet, items, badge, stats)
+ *     tags: [LFA]
+ *     responses:
+ *       200:
+ *         description: Debug verileri
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
+router.get('/debug', getLfaDebugHandler);
 
 export default router;
