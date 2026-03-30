@@ -1054,8 +1054,66 @@ export const getUsdWalletLeaderboard = async (opts: { cursor?: string; limit?: n
 // PnL Hesaplamaları
 // ────────────────────────────────────────────────────────────────
 
+// ────────────────────────────────────────────────────────────────
+// Strategy Mode (Barbell Toggle)
+// ────────────────────────────────────────────────────────────────
 
+/**
+ * Sets the wallet strategy mode (BARBELL or SIGNAL_FOLLOW).
+ *
+ * BARBELL (toggle ON): Manual market trading allowed within 10% risk cap.
+ * SIGNAL_FOLLOW (toggle OFF): Manual trading blocked — all non-signal positions auto-closed.
+ *
+ * @param userId - User ID
+ * @param mode - Target strategy mode
+ */
+export const setStrategyMode = async (
+  userId: string,
+  mode: 'BARBELL' | 'SIGNAL_FOLLOW',
+) => {
+  try {
+    logger.info('wallet.setStrategyMode.start', { userId, mode });
 
+    const wallet = await prisma.wallet.findUnique({ where: { userId } });
+    if (!wallet) throw new HttpError(404, `Wallet for user: ${userId} is not found`);
 
+    if (wallet.strategyMode === mode) {
+      logger.info('wallet.setStrategyMode.noop', { userId, mode });
+      return wallet;
+    }
+
+    // When switching to SIGNAL_FOLLOW, close all non-signal open positions
+    if (mode === 'SIGNAL_FOLLOW') {
+      const { closeAllPositions } = await import('../leverage/position/position.service');
+      // Close positions that are NOT from signal (e.g., MARKETPLACE source)
+      const openNonSignalPositions = await prisma.position.findMany({
+        where: {
+          userId,
+          status: 'OPEN',
+          source: { not: 'SIGNAL' },
+        },
+      });
+
+      if (openNonSignalPositions.length > 0) {
+        await closeAllPositions(userId);
+        logger.info('wallet.setStrategyMode.closedMarketPositions', {
+          userId,
+          closed: openNonSignalPositions.length,
+        });
+      }
+    }
+
+    const updated = await prisma.wallet.update({
+      where: { userId },
+      data: { strategyMode: mode },
+    });
+
+    logger.info('wallet.setStrategyMode.success', { userId, mode });
+    return updated;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Wallet.setStrategyMode');
+  }
+};
 
 

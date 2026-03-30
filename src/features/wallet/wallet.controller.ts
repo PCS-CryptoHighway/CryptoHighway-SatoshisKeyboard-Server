@@ -6,6 +6,7 @@ import {
   setWalletMode,
   setDistribution,
   transferBetweenPools,
+  setStrategyMode,
 } from './wallet.service';
 import prisma from '../../core/config/db';
 import { WalletMode, WalletDistributionType } from '@prisma/client';
@@ -86,6 +87,25 @@ export const poolTransferHandler = async (req: AuthRequest, res: Response, next:
         toPool,
       });
     });
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Sets the wallet strategy mode (Barbell Toggle).
+ * BARBELL = manual trading enabled with 10% risk cap.
+ * SIGNAL_FOLLOW = manual trading disabled, signals only.
+ */
+export const setStrategyModeHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { mode } = req.body;
+    const result = await setStrategyMode(req.user!.uid, mode);
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);

@@ -134,9 +134,12 @@ model Wallet {
   userId String @unique
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  // Pool System
+  // Pool System (legacy, all operations route to MAIN)
   mode             WalletMode             @default(CROSS)
   distributionType WalletDistributionType @default(MANUAL)
+
+  // Strategy Mode: BARBELL = manual trading with 10% risk cap, SIGNAL_FOLLOW = no manual trading
+  strategyMode     StrategyMode           @default(BARBELL)
 
   solanaPublicKey    String?               @unique @db.VarChar(64)
   solanaProvider     SolanaWalletProvider?
@@ -1662,6 +1665,11 @@ enum WalletPool {
   ACTIVITY
   TERMINAL
   MARKET
+}
+
+enum StrategyMode {
+  BARBELL
+  SIGNAL_FOLLOW
 }
 
 enum WalletMode {

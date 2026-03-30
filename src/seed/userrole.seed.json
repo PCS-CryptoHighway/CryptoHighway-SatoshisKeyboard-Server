@@ -1,7 +1,7 @@
 [
   {
     "userId": "KFlCr4bv35P6YJYcRwbe2yc2Onl2",
-    "roleId": "role-super-admin"
+    "roleId": "role-user"
   },
   {
     "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
@@ -25,7 +25,7 @@
   },
   {
     "userId": "F3xLm3AhTncUsA47nyO4F8kQaU43",
-    "roleId": "role-super-admin"
+    "roleId": "role-user"
   },
   {
     "userId": "Husi3dzjhbRc8Av1e47OwCYxoaP2",

@@ -103,3 +103,13 @@ export const poolTransferRequestSchema = z.object({
     toPool: z.nativeEnum(WalletPool),
   }),
 });
+
+/** Schema: Barbell Strategy Mode toggle */
+export const setStrategyModeRequestSchema = z.object({
+  body: z.object({
+    mode: z.enum(['BARBELL', 'SIGNAL_FOLLOW'], {
+      required_error: 'mode is required',
+      invalid_type_error: 'mode must be BARBELL or SIGNAL_FOLLOW',
+    }),
+  }),
+});

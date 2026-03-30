@@ -11,7 +11,7 @@ const marketOrderExpiryInputSchema = z.union([
 
 export const createMarketOrderRequestSchema = z.object({
   body: z.object({
-    tradePairId: z.string().uuid('tradePairId must be a valid UUID'),
+    tradePairId: z.string().min(1, 'tradePairId is required'),
     side: z.enum(['BUY', 'SELL']),
     type: z.enum(['LIMIT', 'MARKET']),
     price: z
@@ -30,7 +30,7 @@ export const cancelMarketOrderRequestSchema = idParamSchema;
 
 export const getMarketQuoteRequestSchema = z.object({
   query: z.object({
-    tradePairId: z.string().uuid('tradePairId must be a valid UUID'),
+    tradePairId: z.string().min(1, 'tradePairId is required'),
     side: z.enum(['BUY', 'SELL']),
     quantity: z.coerce.number().int().min(1, 'quantity must be at least 1'),
   }),
@@ -38,7 +38,7 @@ export const getMarketQuoteRequestSchema = z.object({
 
 export const marketBuyRequestSchema = z.object({
   body: z.object({
-    tradePairId: z.string().uuid('tradePairId must be a valid UUID'),
+    tradePairId: z.string().min(1, 'tradePairId is required'),
     quantity: z.number().int().min(1, 'quantity must be at least 1'),
     maxPrice: z
       .string()
@@ -51,7 +51,7 @@ export const marketBuyRequestSchema = z.object({
 
 export const marketSellRequestSchema = z.object({
   body: z.object({
-    tradePairId: z.string().uuid('tradePairId must be a valid UUID'),
+    tradePairId: z.string().min(1, 'tradePairId is required'),
     quantity: z.number().int().min(1, 'quantity must be at least 1'),
     minPrice: z
       .string()
@@ -66,7 +66,7 @@ export const marketSellRequestSchema = z.object({
 
 export const createMarketOrderCommandSchema = z.object({
   userId: z.string().min(1, 'userId is required'),
-  tradePairId: z.string().uuid('tradePairId must be a valid UUID'),
+  tradePairId: z.string().min(1, 'tradePairId is required'),
   side: z.enum(['BUY', 'SELL']),
   type: z.enum(['LIMIT', 'MARKET']),
   price: z
@@ -97,7 +97,7 @@ export const cancelMarketOrderCommandSchema = z.object({
 
 export const marketBuyCommandSchema = z.object({
   userId: z.string().min(1, 'userId is required'),
-  tradePairId: z.string().uuid('tradePairId must be a valid UUID'),
+  tradePairId: z.string().min(1, 'tradePairId is required'),
   quantity: z.number().int().min(1, 'quantity must be at least 1'),
   maxPrice: z
     .string()
@@ -110,7 +110,7 @@ export const marketBuyCommandSchema = z.object({
 
 export const marketSellCommandSchema = z.object({
   userId: z.string().min(1, 'userId is required'),
-  tradePairId: z.string().uuid('tradePairId must be a valid UUID'),
+  tradePairId: z.string().min(1, 'tradePairId is required'),
   quantity: z.number().int().min(1, 'quantity must be at least 1'),
   minPrice: z
     .string()

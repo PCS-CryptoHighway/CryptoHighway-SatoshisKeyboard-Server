@@ -45,6 +45,43 @@ export const createOrder = async (data: unknown) => {
     const cmd = validate(createOrderCommandSchema, data);
     const orderPool = getPoolByOrderSource(cmd.source ?? OrderSource.MARKETPLACE);
     logger.debug('createOrder.start', { data });
+
+    // ── Strategy Mode Enforcement ──
+    const isManualOrder = (cmd.source ?? OrderSource.MARKETPLACE) !== OrderSource.SIGNAL;
+    if (isManualOrder) {
+      const wallet = await prisma.wallet.findUnique({ where: { userId: cmd.userId } });
+      if (!wallet) {
+        throw new HttpError(404, 'Wallet not found');
+      }
+
+      // SIGNAL_FOLLOW mode: manual trading completely blocked
+      if (wallet.strategyMode === 'SIGNAL_FOLLOW') {
+        throw new HttpError(
+          403,
+          'Manual trading is disabled in Signal Follow mode. Enable Barbell Strategy to trade manually.',
+          undefined,
+          'SIGNAL_FOLLOW_NO_MANUAL',
+        );
+      }
+
+      // BARBELL mode: enforce 10% max risk
+      if (wallet.strategyMode === 'BARBELL') {
+        const { getAvailableMarketMargin } = await import('../../wallet/wallet.strategy');
+        const { getWalletByUserId } = await import('../../wallet/wallet.service');
+        const fullWallet = await getWalletByUserId(cmd.userId);
+        const available = await getAvailableMarketMargin(cmd.userId, fullWallet.usdBalance);
+
+        if (new Decimal(cmd.marginUsd).gt(available)) {
+          throw new HttpError(
+            409,
+            `Risk limit exceeded. Barbell Strategy limits market risk to 10%. Available: $${available.toFixed(0)}`,
+            undefined,
+            'BARBELL_RISK_EXCEEDED',
+          );
+        }
+      }
+    }
+
     const { order, position } = await prisma.$transaction(async tx => {
       const fee = calculateFee(cmd.leverage);
       const feeCurrency = feeCurrencyForMode(cmd.mode);

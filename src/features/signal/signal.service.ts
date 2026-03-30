@@ -21,7 +21,6 @@ import {
   Prisma,
   Signal,
   SignalAsset,
-  WalletMode,
   NotificationTopic,
 } from '@prisma/client';
 import { createOrder } from '../leverage/order/order.service';
@@ -106,9 +105,8 @@ const sumMargins = (positions: Position[]) => {
 };
 
 const getSignalPoolBalance = (wallet: WalletWithPools) => {
-  const activity = wallet.poolBalances.find(pb => pb.pool === 'ACTIVITY')?.usdBalance ?? new Decimal(0);
-  const main = wallet.poolBalances.find(pb => pb.pool === 'MAIN')?.usdBalance ?? new Decimal(0);
-  return wallet.mode === WalletMode.ISOLATED ? activity : main;
+  // Use total balance across all pools (pool system is legacy)
+  return wallet.poolBalances.reduce((sum, pb) => sum.plus(pb.usdBalance), new Decimal(0));
 };
 
 const getPriceSafe = async (symbol: string) => {
@@ -259,7 +257,7 @@ const increaseSignalPositionMargin = async (params: {
       userId: params.userId,
       amount: params.addMarginUsd,
       source: 'BALANCE',
-      pool: 'ACTIVITY',
+      pool: 'MAIN',
     });
 
     const leverage = new Decimal(current.leverage);

@@ -6,6 +6,7 @@ import {
   setWalletModeRequestSchema,
   setDistributionRequestSchema,
   poolTransferRequestSchema,
+  setStrategyModeRequestSchema,
 } from './wallet.schema';
 import {
   createSolanaChallengeHandler,
@@ -13,6 +14,7 @@ import {
   setWalletModeHandler,
   setDistributionHandler,
   poolTransferHandler,
+  setStrategyModeHandler,
 } from './wallet.controller';
 
 const router = Router();
@@ -168,5 +170,36 @@ router.put('/distribution', validator(setDistributionRequestSchema), setDistribu
  *               $ref: '#/components/schemas/DataResponse'
  */
 router.post('/pool-transfer', validator(poolTransferRequestSchema), poolTransferHandler);
+
+// Strategy Mode (Barbell Toggle)
+/**
+ * @openapi
+ * /wallets/strategy-mode:
+ *   patch:
+ *     summary: Barbell Strategy toggle
+ *     description: |
+ *       BARBELL (ON) = Manual trading enabled with 10% risk cap.
+ *       SIGNAL_FOLLOW (OFF) = Manual trading disabled, auto-closes open market positions.
+ *     tags: [Wallet]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [mode]
+ *             properties:
+ *               mode:
+ *                 type: string
+ *                 enum: [BARBELL, SIGNAL_FOLLOW]
+ *     responses:
+ *       200:
+ *         description: Strategy mode updated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
+router.patch('/strategy-mode', validator(setStrategyModeRequestSchema), setStrategyModeHandler);
 
 export default router;
