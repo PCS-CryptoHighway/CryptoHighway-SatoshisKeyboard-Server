@@ -85,7 +85,9 @@ const buildSignalHash = (assets: NormalizedAsset[]) => {
 
 const buildTargetMargins = (usableBalance: number, assets: NormalizedAsset[]) => {
   const totalPercentage = assets.reduce((acc, curr) => acc + curr.percentage, 0);
-  const normalizationFactor = totalPercentage > 0 ? 100 / Math.max(100, totalPercentage) : 0;
+  // Normalize UP to 100% — if signal has 60% BTC + 40% CASH (filtered out),
+  // BTC should get 100% of usable balance, not 60%.
+  const normalizationFactor = totalPercentage > 0 ? 100 / totalPercentage : 0;
 
   const target = new Map<string, number>();
   for (const asset of assets) {
@@ -432,7 +434,8 @@ const computeTargetForUser = async (userId: string, cycle: SignalCycleWithAssets
 
   const openMargin = sumMargins(openSignalPositions);
   const totalCapital = getSignalPoolBalance(wallet).plus(openMargin);
-  const usableBalance = toInteger(Number(totalCapital) * 0.95);
+  // Use 100% of capital for signal allocation (no safety margin)
+  const usableBalance = toInteger(Number(totalCapital));
   const cycleAssets = cycle.assets.map(asset => ({
     symbol: asset.symbol,
     percentage: asset.percentage,
