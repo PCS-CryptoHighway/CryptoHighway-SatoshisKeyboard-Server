@@ -290,6 +290,12 @@ export const createSession = async (params: {
   });
 };
 
+/**
+ * BARBELL mode:  Signals use 90% of total capital (10% reserved for manual trading).
+ * SIGNAL_FOLLOW: Signals use 100% of total capital (no manual trading allowed).
+ */
+const BARBELL_SIGNAL_RATIO = new Decimal(0.90);
+
 export const computeTargetForUser = async (userId: string, cycle: SignalCycleWithAssets) => {
   const wallet = await getWalletByUserId(userId);
   const openSignalPositions = await prisma.position.findMany({
@@ -302,7 +308,13 @@ export const computeTargetForUser = async (userId: string, cycle: SignalCycleWit
 
   const openMargin = sumMargins(openSignalPositions);
   const totalCapital = getSignalPoolBalance(wallet).plus(openMargin);
-  const usableBalance = toInteger(Number(totalCapital));
+
+  // Apply Barbell ratio: if BARBELL, only allocate 90% of total capital to signals
+  const signalCapital = wallet.strategyMode === 'BARBELL'
+    ? totalCapital.mul(BARBELL_SIGNAL_RATIO)
+    : totalCapital;
+
+  const usableBalance = toInteger(Number(signalCapital));
   const cycleAssets = cycle.assets.map(asset => ({
     symbol: asset.symbol,
     percentage: asset.percentage,
@@ -310,6 +322,16 @@ export const computeTargetForUser = async (userId: string, cycle: SignalCycleWit
 
   const targetMargins = buildTargetMargins(usableBalance, cycleAssets);
   const targetTotal = Array.from(targetMargins.values()).reduce((sum, val) => sum + val, 0);
+
+  logger.info('signal.computeTarget', {
+    userId,
+    strategyMode: wallet.strategyMode,
+    totalCapital: totalCapital.toFixed(0),
+    signalCapital: signalCapital.toFixed(0),
+    usableBalance,
+    targetTotal,
+    openMargin: openMargin.toFixed(0),
+  });
 
   return {
     wallet,
