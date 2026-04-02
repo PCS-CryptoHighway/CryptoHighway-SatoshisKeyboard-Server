@@ -268,6 +268,16 @@ export const closePosition = async (data: unknown) => {
         return null;
       }
 
+      // signalLocked guard: only MANUAL close is blocked
+      if (currentPos.signalLocked && closeReason === PositionCloseReason.MANUAL) {
+        throw new HttpError(
+          403,
+          'Signal positions cannot be closed manually.',
+          undefined,
+          'SIGNAL_POSITION_LOCKED',
+        );
+      }
+
       if (!currentPrice) {
         currentPrice = await getCurrentPrice(currentPos.symbol);
         logger.debug('closePosition.info.current_price_fetched', { positionId, currentPrice });
@@ -424,6 +434,8 @@ export const getPositions = async (req: ListItemRequest, userId: string) => {
     const where = {
       ...baseWhere,
       userId,
+      // Hide signal positions from CryptoMarket view
+      source: { not: OrderSource.SIGNAL },
       // Default to OPEN positions unless the caller explicitly filters by status.
       ...((baseWhere as any)?.status ? {} : { status: PositionStatus.OPEN }),
     };
@@ -518,12 +530,15 @@ export const closeAllPositions = async (
   source?: OrderSource,
 ) => {
   try {
+    // When source is SIGNAL, close all signal positions (called by signal service).
+    // Otherwise, skip signalLocked positions to prevent manual bulk close of signal positions.
     const positions = await prisma.position.findMany({
       where: {
         userId,
         status: PositionStatus.OPEN,
         ...(side && { side }),
         ...(source && { source }),
+        ...(source !== OrderSource.SIGNAL && { signalLocked: false }),
       },
     });
 
@@ -531,14 +546,14 @@ export const closeAllPositions = async (
 
     const reason = side ? `CLOSE_ALL_${side}` : 'CLOSE_ALL';
 
-    return await processBulkClose(userId, positions, reason);
+    return await processBulkClose(userId, positions, reason, source);
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Position');
   }
 };
 
-const processBulkClose = async (userId: string, positions: Position[], reasonCode: string) => {
+const processBulkClose = async (userId: string, positions: Position[], reasonCode: string, source?: OrderSource) => {
   const symbols = Array.from(new Set(positions.map(p => p.symbol)));
   const priceMap = new Map<string, Decimal>();
 
@@ -568,7 +583,9 @@ const processBulkClose = async (userId: string, positions: Position[], reasonCod
           closePrice: currentPrice,
           pnlUsd: finalPnl,
           closedAt: new Date(),
-          closeReason: PositionCloseReason.MANUAL,
+          closeReason: source === OrderSource.SIGNAL
+            ? PositionCloseReason.SIGNAL_CLOSE
+            : PositionCloseReason.MANUAL,
         },
         refundAmount: refund,
       };

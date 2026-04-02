@@ -37,6 +37,7 @@ export const getUserNotificationPreference = async (userId: string) => {
           NotificationTopic.TRADE,
           NotificationTopic.MARKETING,
           NotificationTopic.SOCIAL,
+          NotificationTopic.SIGNAL,
         ],
       });
     return result;
@@ -54,6 +55,9 @@ export const checkUserNotificationPreference = async (
     const result = await prisma.userNotificationPreference.findUnique({
       where: { userId },
     });
+    // SIGNAL topic can never be disabled
+    if (preference === NotificationTopic.SIGNAL) return true;
+
     if (!result) {
       await createOrUpdateUserNotificationPreference({
         userId: userId,
@@ -66,6 +70,7 @@ export const checkUserNotificationPreference = async (
           NotificationTopic.TRADE,
           NotificationTopic.MARKETING,
           NotificationTopic.SOCIAL,
+          NotificationTopic.SIGNAL,
         ],
       });
       return true;

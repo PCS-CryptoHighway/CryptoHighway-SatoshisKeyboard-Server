@@ -67,9 +67,7 @@ export const createOrder = async (data: unknown) => {
       // BARBELL mode: enforce 10% max risk
       if (wallet.strategyMode === 'BARBELL') {
         const { getAvailableMarketMargin } = await import('../../wallet/wallet.strategy');
-        const { getWalletByUserId } = await import('../../wallet/wallet.service');
-        const fullWallet = await getWalletByUserId(cmd.userId);
-        const available = await getAvailableMarketMargin(cmd.userId, fullWallet.usdBalance);
+        const available = await getAvailableMarketMargin(cmd.userId);
 
         if (new Decimal(cmd.marginUsd).gt(available)) {
           throw new HttpError(

@@ -2,7 +2,9 @@
   "permissions": {
     "allow": [
       "Bash(npx tsc:*)",
-      "Bash(npx prisma:*)"
+      "Bash(npx prisma:*)",
+      "Bash(ls -d /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/prisma/migrations/*/)",
+      "Bash(xargs -I {} basename {})"
     ]
   }
 }

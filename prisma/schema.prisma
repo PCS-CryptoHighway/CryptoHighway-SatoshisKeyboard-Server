@@ -127,6 +127,8 @@ model User {
   marketItemReservations  MarketItemReservation[]
   userItemEquipments      UserItemEquipment[]
   tradingBot              TradingBot?
+  signalReactions         SignalReaction[]
+  signalProgress          UserSignalProgress?
 }
 
 model Wallet {
@@ -139,7 +141,11 @@ model Wallet {
   distributionType WalletDistributionType @default(MANUAL)
 
   // Strategy Mode: BARBELL = manual trading with 10% risk cap, SIGNAL_FOLLOW = no manual trading
-  strategyMode     StrategyMode           @default(BARBELL)
+  strategyMode     StrategyMode           @default(SIGNAL_FOLLOW)
+
+  // Unified balance (migrated from WalletPoolBalance MAIN pool)
+  usdBalance       Decimal                @default(3000) @db.Decimal(36, 0)
+  usdReserved      Decimal                @default(0)    @db.Decimal(36, 0)
 
   solanaPublicKey    String?               @unique @db.VarChar(64)
   solanaProvider     SolanaWalletProvider?
@@ -736,6 +742,7 @@ model Position {
   closedAt         DateTime?
   mode             PositionMode         @default(MARKET)
   source           OrderSource          @default(MARKETPLACE)
+  signalLocked     Boolean              @default(false)
   actioned         Boolean              @default(false)
 
   user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -763,6 +770,8 @@ model Signal {
   id String @id @default(uuid())
 
   truePositionLabel String?
+  warningLabel      String?
+  reasoning         String?
 
   currentMarket String
   marketTrend   String
@@ -776,7 +785,17 @@ model Signal {
 
   description String
 
-  assets SignalAsset[]
+  // Execute Gate
+  executeAllowed Boolean @default(true)
+  executeRules   Json    @default("[]")
+
+  // Aggregate Counters
+  executeCount  Int @default(0)
+  reactionCount Int @default(0)
+
+  assets    SignalAsset[]
+  reactions SignalReaction[]
+  cycles    SignalCycle[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -795,17 +814,27 @@ enum UserSignalSessionStatus {
 model SignalCycle {
   id            String            @id @default(uuid())
   signalHash    String
+  signalId      String?
   startSignalId String
   endSignalId   String?
   startedAt     DateTime
   endedAt       DateTime?
   status        SignalCycleStatus @default(OPEN)
-  createdAt     DateTime          @default(now())
-  updatedAt     DateTime          @updatedAt
 
-  assets   SignalCycleAsset[]
-  sessions UserSignalSession[]
+  reasoning          String?
+  totalReturnPercent Decimal?          @db.Decimal(36, 6)
+  totalReturnUsd     Decimal?          @db.Decimal(36, 6)
+  durationDays       Int?
 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  signal    Signal?              @relation(fields: [signalId], references: [id])
+  assets    SignalCycleAsset[]
+  sessions  UserSignalSession[]
+  snapshots SignalCycleSnapshot[]
+
+  @@index([signalId])
   @@index([status, startedAt])
 }
 
@@ -859,6 +888,59 @@ model SignalAsset {
   signal   Signal @relation(fields: [signalId], references: [id], onDelete: Cascade)
 }
 
+model SignalReaction {
+  id        String   @id @default(uuid())
+  userId    String
+  signalId  String
+  emoji     String   @db.VarChar(8)
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  signal Signal @relation(fields: [signalId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, signalId])
+  @@index([signalId])
+}
+
+model UserSignalProgress {
+  id              String    @id @default(uuid())
+  userId          String    @unique
+  currentStreak   Int       @default(0)
+  longestStreak   Int       @default(0)
+  lastActiveDate  DateTime?
+  totalExecutions Int       @default(0)
+  signalLevel     Int       @default(1)
+  signalXp        Int       @default(0)
+  paidTier        Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([currentStreak])
+  @@index([longestStreak])
+}
+
+model SignalCycleSnapshot {
+  id                      String   @id @default(uuid())
+  cycleId                 String
+  assets                  Json
+  executeRules            Json?
+  warningLabel            String?
+  description             String?
+  marketTrend             String?
+  trendValue              Float?
+  mtpiValue               Float?
+  ltpiValue               Float?
+  executeCountAtSnapshot  Int      @default(0)
+  reactionCountAtSnapshot Int      @default(0)
+  createdAt               DateTime @default(now())
+
+  cycle SignalCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+
+  @@index([cycleId])
+}
+
 model DeviceToken {
   id         String       @id @default(uuid())
   userId     String
@@ -887,7 +969,7 @@ model UserNotificationPreference {
   locale      String?
   timezone    String?
 
-  allowedTopics NotificationTopic[] @default([SYSTEM, MARKETPLACE, TRADE, MARKETING, SOCIAL])
+  allowedTopics NotificationTopic[] @default([SYSTEM, MARKETPLACE, TRADE, MARKETING, SOCIAL, SIGNAL])
 
   quietStartMin Int?
   quietEndMin   Int?
@@ -1533,6 +1615,7 @@ enum PositionCloseReason {
   STOP_LOSS
   LIQUIDATION
   MANUAL
+  SIGNAL_CLOSE
 }
 
 enum PositionMode {
@@ -1786,6 +1869,7 @@ enum NotificationTopic {
   TRADE
   MARKETING
   SOCIAL
+  SIGNAL
 }
 
 enum ParticipantStatus {

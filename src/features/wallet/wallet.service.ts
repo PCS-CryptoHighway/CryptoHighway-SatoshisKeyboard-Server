@@ -278,6 +278,11 @@ async function withdrawFromPool(
     where: { walletId_pool: { walletId: wallet.id, pool: actualPool } },
     data: { [field]: newBalance },
   });
+  // Dual-write: keep Wallet.usdBalance/usdReserved in sync
+  await db.wallet.update({
+    where: { id: wallet.id },
+    data: { [field]: { decrement: amount } },
+  });
   if (meta) {
     await logTransaction(db, wallet.id, amount, currentBalance, newBalance, meta, actualPool);
   }
@@ -324,6 +329,11 @@ async function depositToPool(
   await db.walletPoolBalance.update({
     where: { walletId_pool: { walletId: wallet.id, pool } },
     data: { [field]: newBalance },
+  });
+  // Dual-write: keep Wallet.usdBalance/usdReserved in sync
+  await db.wallet.update({
+    where: { id: wallet.id },
+    data: { [field]: { increment: amount } },
   });
   if (meta) {
     await logTransaction(db, wallet.id, amount, currentBalance, newBalance, meta, pool);

@@ -274,6 +274,33 @@ Konum: `src/features/lfa/badge`
 
 ---
 
+## Signal (ETS V3)
+
+Konum: `src/features/signal`
+
+- Amaç: Kripto varlık dağıtım sinyalleri, otomatik pozisyon yönetimi, execute gate (cohort kuralları), signalLocked pozisyonlar, streak/XP/level sistemi, leaderboard.
+- Temel Endpointler:
+  - POST `/signals` (admin sinyal oluştur)
+  - PATCH `/signals/current` (admin sinyal güncelle)
+  - GET `/signals/current` (aktif sinyal)
+  - POST `/signals/execute` (sinyali uygula)
+  - GET `/signals/can-execute` (execute edilebilirlik)
+  - GET `/signals/progress` (streak/XP/level)
+  - POST `/signals/:id/react` (emoji reaksiyon)
+  - GET `/signals/leaderboard/streak` (streak sıralaması)
+  - GET `/signals/leaderboard/executions` (execute sıralaması)
+- Dosyalar:
+  - `signal.service.ts`: Ana servis — create, update, execute, react
+  - `signal.cycle.service.ts`: Cycle lifecycle, snapshot, session yönetimi
+  - `signal.progress.service.ts`: Streak, XP, level hesaplama
+  - `signal.leaderboard.service.ts`: Streak ve execute leaderboard
+  - `signal.controller.ts`: HTTP handler'lar
+  - `signal.route.ts`: Route tanımları
+  - `signal.schema.ts`: Zod şemaları
+- Detay: `docs/feature_signal.md`
+
+---
+
 - Validasyon: Controller girişinde `validator` ile Zod şemaları uygulanır; servis içinde de komut şemaları ile ikinci bariyer sağlanır.
 - İzinler: Route seviyesinde `requirePermission(resource/ACTION, allowRoles)` kullanılır. `SUPER_ADMIN` her zaman geçer.
 - Dahili Bağlam: `SecurityContext` (core/context) ile istek akışı boyunca kullanıcı, roller ve izinler tutulur.

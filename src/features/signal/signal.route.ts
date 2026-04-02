@@ -1,14 +1,28 @@
 import { Router } from 'express';
 import {
   applySignalHandler,
+  canExecuteHandler,
   createSignalHandler,
+  executeSignalHandler,
+  getExecutionLeaderboardHandler,
   getCurrentSignalHandler,
+  getProgressHandler,
+  getReactionsHandler,
   getSignalCardsHandler,
   getSignalHistoryHandler,
+  getSignalPositionsHandler,
+  getStreakLeaderboardHandler,
+  reactToSignalHandler,
   updateCurrentSignalHandler,
 } from './signal.controller';
 import { validator } from '../../core/middlewares/validator';
-import { createSignalRequestSchema, getSignalHistoryRequestSchema, updateSignalRequestSchema } from './signal.schema';
+import {
+  createSignalRequestSchema,
+  getSignalHistoryRequestSchema,
+  getSignalReactionsRequestSchema,
+  reactToSignalRequestSchema,
+  updateSignalRequestSchema,
+} from './signal.schema';
 import { requirePermission } from '../../core/middlewares/permission';
 
 const router = Router();
@@ -19,34 +33,9 @@ const router = Router();
  *   post:
  *     summary: Sinyal oluştur (Admin)
  *     tags: [Signal]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required: [coin, direction, entryPrice]
- *             properties:
- *               coin:
- *                 type: string
- *               direction:
- *                 type: string
- *                 enum: [LONG, SHORT]
- *               entryPrice:
- *                 type: number
- *               targets:
- *                 type: array
- *                 items:
- *                   type: number
- *               stopLoss:
- *                 type: number
  *     responses:
  *       201:
  *         description: Sinyal oluşturuldu
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/DataResponse'
  */
 router.post(
   '/',
@@ -64,10 +53,6 @@ router.post(
  *     responses:
  *       200:
  *         description: Aktif sinyal
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/DataResponse'
  */
 router.get('/current', getCurrentSignalHandler);
 
@@ -77,33 +62,9 @@ router.get('/current', getCurrentSignalHandler);
  *   patch:
  *     summary: Güncel sinyali düzenle (Admin)
  *     tags: [Signal]
- *     requestBody:
- *       required: false
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               coin:
- *                 type: string
- *               direction:
- *                 type: string
- *                 enum: [LONG, SHORT]
- *               entryPrice:
- *                 type: number
- *               targets:
- *                 type: array
- *                 items:
- *                   type: number
- *               stopLoss:
- *                 type: number
  *     responses:
  *       200:
  *         description: Sinyal güncellendi
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/DataResponse'
  */
 router.patch(
   '/current',
@@ -116,18 +77,11 @@ router.patch(
  * @openapi
  * /signals/history:
  *   get:
- *     summary: Sinyal geçmişi
+ *     summary: Sinyal geçmişi (cycle bazlı)
  *     tags: [Signal]
- *     parameters:
- *       - $ref: '#/components/parameters/PageParam'
- *       - $ref: '#/components/parameters/SizeParam'
  *     responses:
  *       200:
  *         description: Sinyal geçmişi
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ListResponse'
  */
 router.get('/history', validator(getSignalHistoryRequestSchema), getSignalHistoryHandler);
 
@@ -135,36 +89,147 @@ router.get('/history', validator(getSignalHistoryRequestSchema), getSignalHistor
  * @openapi
  * /signals/cards:
  *   get:
- *     summary: Sinyal kartları
+ *     summary: Kullanıcının sinyal kartları
  *     tags: [Signal]
- *     parameters:
- *       - $ref: '#/components/parameters/PageParam'
- *       - $ref: '#/components/parameters/SizeParam'
  *     responses:
  *       200:
  *         description: Sinyal kartları
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/DataResponse'
  */
 router.get('/cards', validator(getSignalHistoryRequestSchema), getSignalCardsHandler);
 
 /**
  * @openapi
- * /signals/apply:
+ * /signals/execute:
  *   post:
- *     summary: Sinyale katıl
+ *     summary: Sinyali uygula (Execute)
  *     tags: [Signal]
  *     responses:
  *       200:
+ *         description: Sinyal uygulandı
+ *       403:
+ *         description: Execute gate tarafından engellendi
+ */
+router.post('/execute', executeSignalHandler);
+
+/**
+ * @openapi
+ * /signals/can-execute:
+ *   get:
+ *     summary: Execute edilebilir mi kontrol et
+ *     tags: [Signal]
+ *     responses:
+ *       200:
+ *         description: Execute durumu
+ */
+router.get('/can-execute', canExecuteHandler);
+
+/**
+ * @openapi
+ * /signals/progress:
+ *   get:
+ *     summary: Streak, XP, level bilgisi
+ *     tags: [Signal]
+ *     responses:
+ *       200:
+ *         description: Kullanıcının sinyal progress bilgisi
+ */
+router.get('/progress', getProgressHandler);
+
+/**
+ * @openapi
+ * /signals/positions:
+ *   get:
+ *     summary: Sinyal pozisyonları (sadece sinyal sayfası için)
+ *     tags: [Signal]
+ *     responses:
+ *       200:
+ *         description: Açık sinyal pozisyonları
+ */
+router.get('/positions', getSignalPositionsHandler);
+
+/**
+ * @openapi
+ * /signals/leaderboard/streak:
+ *   get:
+ *     summary: En uzun streak leaderboard
+ *     tags: [Signal]
+ *     parameters:
+ *       - name: limit
+ *         in: query
+ *         schema:
+ *           type: integer
+ *           default: 50
+ *     responses:
+ *       200:
+ *         description: Streak leaderboard
+ */
+router.get('/leaderboard/streak', getStreakLeaderboardHandler);
+
+/**
+ * @openapi
+ * /signals/leaderboard/executions:
+ *   get:
+ *     summary: En çok execute leaderboard
+ *     tags: [Signal]
+ *     parameters:
+ *       - name: limit
+ *         in: query
+ *         schema:
+ *           type: integer
+ *           default: 50
+ *     responses:
+ *       200:
+ *         description: Execution leaderboard
+ */
+router.get('/leaderboard/executions', getExecutionLeaderboardHandler);
+
+/**
+ * @openapi
+ * /signals/{id}/react:
+ *   post:
+ *     summary: Sinyale emoji reaksiyon ver
+ *     tags: [Signal]
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Reaksiyon kaydedildi
+ */
+router.post('/:id/react', validator(reactToSignalRequestSchema), reactToSignalHandler);
+
+/**
+ * @openapi
+ * /signals/{id}/reactions:
+ *   get:
+ *     summary: Sinyal reaksiyon sayaçları
+ *     tags: [Signal]
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Reaksiyon sayaçları
+ */
+router.get('/:id/reactions', validator(getSignalReactionsRequestSchema), getReactionsHandler);
+
+/**
+ * @openapi
+ * /signals/apply:
+ *   post:
+ *     summary: Sinyale katıl (DEPRECATED — use POST /signals/execute)
+ *     tags: [Signal]
+ *     deprecated: true
+ *     responses:
+ *       200:
  *         description: Sinyale katıldı
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/DataResponse'
  */
 router.post('/apply', applySignalHandler);
 
 export default router;
-

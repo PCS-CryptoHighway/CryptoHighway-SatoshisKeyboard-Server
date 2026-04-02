@@ -1,11 +1,10 @@
-import crypto from 'crypto';
 import prisma from '../../core/config/db';
+import { publisher } from '../../core/config/redis';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import { validate } from '../../utils/validate';
 import logger from '../../core/config/logger';
 import { ensurePermission } from '../../core/services/permission.service';
-import { getCurrentPrice } from '../leverage/binance/binance.service';
 import {
   createSignalCommandSchema,
   getSignalHistoryRequestSchema,
@@ -19,25 +18,37 @@ import {
   PositionSide,
   PositionStatus,
   Prisma,
-  Signal,
-  SignalAsset,
   NotificationTopic,
 } from '@prisma/client';
 import { createOrder } from '../leverage/order/order.service';
 import { closeAllPositions } from '../leverage/position/position.service';
-import { getWalletByUserId, withDrawFunds } from '../wallet/wallet.service';
+import { withDrawFunds } from '../wallet/wallet.service';
 import { sendRewardEvent } from '../reward/reward.queue';
 import { sendNotificationEventBulk } from '../notification/notification.queue';
 import { Decimal } from '@prisma/client/runtime/library';
 import { decodeCursor, encodeCursor } from '../../utils/keyset-helpers';
+import {
+  ensureSignalCycleForSignal,
+  ensureSignalCycleFromCurrentSignal,
+  finalizeSession,
+  createSession,
+  computeTargetForUser,
+  getPriceSafe,
+  addSnapshot,
+  closeCycle,
+  normalizeSignalAssets,
+} from './signal.cycle.service';
+import { recordActivity, getProgress } from './signal.progress.service';
 
 const CASH_SYMBOLS = new Set(['USDT', 'USD', 'CASH']);
 
-const toInteger = (num: number) => Math.floor(num);
-
-type NormalizedAsset = {
-  symbol: string;
-  percentage: number;
+type ExecuteRule = {
+  label: string;
+  cohort: 'BEFORE_CUTOFF' | 'AFTER_CUTOFF' | 'NO_SESSION' | 'ALL';
+  cutoffDate?: string;
+  action: 'APPLY_DISPLAYED' | 'OVERRIDE_ASSETS' | 'BLOCK';
+  overrideAssets?: { symbol: string; percentage: number }[];
+  blockMessage?: string;
 };
 
 type ApplyResult = {
@@ -47,155 +58,6 @@ type ApplyResult = {
   positionId?: string;
   amountUsd?: string;
   error?: unknown;
-};
-
-type SignalCycleWithAssets = Prisma.SignalCycleGetPayload<{
-  include: { assets: true };
-}>;
-
-type OpenSignalSessionWithCycle = Prisma.UserSignalSessionGetPayload<{
-  include: { cycle: { include: { assets: true } } };
-}>;
-
-type WalletWithPools = Awaited<ReturnType<typeof getWalletByUserId>>;
-
-const normalizeTradingSymbol = (symbol: string) => {
-  const s = symbol.toUpperCase().trim();
-  if (s.endsWith('USDT')) return s;
-  return `${s}USDT`;
-};
-
-const normalizeSignalAssets = (assets: SignalAsset[]): NormalizedAsset[] => {
-  return assets
-    .filter(asset => asset.percentage > 0)
-    .map(asset => ({
-      symbol: normalizeTradingSymbol(asset.symbol),
-      percentage: asset.percentage,
-    }))
-    .filter(asset => !CASH_SYMBOLS.has(asset.symbol));
-};
-
-const buildSignalHash = (assets: NormalizedAsset[]) => {
-  const canonical = [...assets]
-    .sort((a, b) => a.symbol.localeCompare(b.symbol))
-    .map(a => `${a.symbol}:${a.percentage.toFixed(6)}`)
-    .join('|');
-  return crypto.createHash('sha256').update(canonical).digest('hex');
-};
-
-const buildTargetMargins = (usableBalance: number, assets: NormalizedAsset[]) => {
-  const totalPercentage = assets.reduce((acc, curr) => acc + curr.percentage, 0);
-  // Normalize UP to 100% — if signal has 60% BTC + 40% CASH (filtered out),
-  // BTC should get 100% of usable balance, not 60%.
-  const normalizationFactor = totalPercentage > 0 ? 100 / totalPercentage : 0;
-
-  const target = new Map<string, number>();
-  for (const asset of assets) {
-    const effectivePercentage = asset.percentage * normalizationFactor;
-    const rawAllocation = usableBalance * (effectivePercentage / 100);
-    const finalMarginUsd = toInteger(rawAllocation);
-    if (finalMarginUsd >= 1) {
-      target.set(asset.symbol, finalMarginUsd);
-    }
-  }
-
-  return target;
-};
-
-const sumMargins = (positions: Position[]) => {
-  return positions.reduce((sum, pos) => sum.plus(pos.marginUsd), new Decimal(0));
-};
-
-const getSignalPoolBalance = (wallet: WalletWithPools) => {
-  // Use total balance across all pools (pool system is legacy)
-  return wallet.poolBalances.reduce((sum, pb) => sum.plus(pb.usdBalance), new Decimal(0));
-};
-
-const getPriceSafe = async (symbol: string) => {
-  try {
-    return await getCurrentPrice(symbol);
-  } catch (error) {
-    logger.warn('signal.price.snapshot.failed', { symbol, error });
-    return new Decimal(0);
-  }
-};
-
-const fetchPriceMap = async (symbols: string[]) => {
-  const unique = Array.from(new Set(symbols));
-  const pairs = await Promise.all(
-    unique.map(async symbol => {
-      const price = await getPriceSafe(symbol);
-      return [symbol, price] as const;
-    }),
-  );
-  return new Map<string, Decimal>(pairs);
-};
-
-const ensureSignalCycleForSignal = async (signal: Signal & { assets: SignalAsset[] }) => {
-  const normalizedAssets = normalizeSignalAssets(signal.assets);
-  const signalHash = buildSignalHash(normalizedAssets);
-
-  const openCycle = await prisma.signalCycle.findFirst({
-    where: { status: 'OPEN' },
-    include: { assets: true },
-    orderBy: { startedAt: 'desc' },
-  });
-
-  if (openCycle && openCycle.signalHash === signalHash) {
-    return openCycle;
-  }
-
-  const entryPriceMap = await fetchPriceMap(normalizedAssets.map(a => a.symbol));
-  const exitPriceMap = openCycle
-    ? await fetchPriceMap(openCycle.assets.map(asset => asset.symbol))
-    : new Map<string, Decimal>();
-
-  return prisma.$transaction(async tx => {
-    if (openCycle) {
-      await tx.signalCycle.update({
-        where: { id: openCycle.id },
-        data: {
-          status: 'CLOSED',
-          endedAt: signal.createdAt,
-          endSignalId: signal.id,
-        },
-      });
-
-      for (const asset of openCycle.assets) {
-        const officialExitPrice = exitPriceMap.get(asset.symbol) ?? new Decimal(0);
-        await tx.signalCycleAsset.update({
-          where: { id: asset.id },
-          data: { officialExitPrice },
-        });
-      }
-    }
-
-    return tx.signalCycle.create({
-      data: {
-        signalHash,
-        startSignalId: signal.id,
-        startedAt: signal.createdAt,
-        assets: {
-          create: normalizedAssets.map(asset => ({
-            symbol: asset.symbol,
-            percentage: asset.percentage,
-            officialEntryPrice: entryPriceMap.get(asset.symbol) ?? new Decimal(0),
-          })),
-        },
-      },
-      include: { assets: true },
-    });
-  });
-};
-
-const ensureSignalCycleFromCurrentSignal = async (signal: Signal & { assets: SignalAsset[] }) => {
-  const openCycle = await prisma.signalCycle.findFirst({
-    where: { status: 'OPEN' },
-    include: { assets: true },
-    orderBy: { startedAt: 'desc' },
-  });
-  if (openCycle) return openCycle;
-  return ensureSignalCycleForSignal(signal);
 };
 
 const linkPositionToSession = async (positionId: string, sessionId: string) => {
@@ -369,90 +231,6 @@ const reconcileSignalPositions = async (params: {
   return { results, addedMarginUsd };
 };
 
-const finalizeSession = async (session: OpenSignalSessionWithCycle) => {
-  const closedPositions = await prisma.position.findMany({
-    where: {
-      signalSessionId: session.id,
-      status: PositionStatus.CLOSED,
-      source: OrderSource.SIGNAL,
-    },
-  });
-
-  const realizedPnlUsd = closedPositions.reduce((sum, pos) => sum.plus(pos.pnlUsd), new Decimal(0));
-
-  const playerPnlPercent = session.contributionUsd.gt(0)
-    ? realizedPnlUsd.div(session.contributionUsd).mul(100)
-    : null;
-
-  const officialPnlPercentValue = session.cycle.assets.reduce((sum, asset) => {
-    if (!asset.officialExitPrice || asset.officialEntryPrice.lte(0)) return sum;
-    const symbolPct = new Decimal(asset.percentage).div(100);
-    const pctChange = asset.officialExitPrice.minus(asset.officialEntryPrice).div(asset.officialEntryPrice);
-    return sum.plus(symbolPct.mul(pctChange).mul(100));
-  }, new Decimal(0));
-
-  return prisma.userSignalSession.update({
-    where: { id: session.id },
-    data: {
-      status: 'CLOSED',
-      playerExitAt: new Date(),
-      officialExitAt: session.cycle.endedAt ?? new Date(),
-      realizedPnlUsd,
-      officialPnlPercent: session.cycle.endedAt ? officialPnlPercentValue : null,
-      playerPnlPercent,
-    },
-  });
-};
-
-const createSession = async (params: {
-  userId: string;
-  cycleId: string;
-  cycleStartedAt: Date;
-  signalId: string;
-}) => {
-  const now = new Date();
-  return prisma.userSignalSession.create({
-    data: {
-      userId: params.userId,
-      cycleId: params.cycleId,
-      playerEntryAt: now,
-      officialEntryAt: params.cycleStartedAt,
-      lastSeenSignalId: params.signalId,
-    },
-  });
-};
-
-const computeTargetForUser = async (userId: string, cycle: SignalCycleWithAssets) => {
-  const wallet = await getWalletByUserId(userId);
-  const openSignalPositions = await prisma.position.findMany({
-    where: {
-      userId,
-      status: PositionStatus.OPEN,
-      source: OrderSource.SIGNAL,
-    },
-  });
-
-  const openMargin = sumMargins(openSignalPositions);
-  const totalCapital = getSignalPoolBalance(wallet).plus(openMargin);
-  // Use 100% of capital for signal allocation (no safety margin)
-  const usableBalance = toInteger(Number(totalCapital));
-  const cycleAssets = cycle.assets.map(asset => ({
-    symbol: asset.symbol,
-    percentage: asset.percentage,
-  }));
-
-  const targetMargins = buildTargetMargins(usableBalance, cycleAssets);
-  const targetTotal = Array.from(targetMargins.values()).reduce((sum, val) => sum + val, 0);
-
-  return {
-    wallet,
-    openSignalPositions,
-    targetMargins,
-    usableBalance,
-    targetTotal,
-    currentAppliedTotal: Number(openMargin.toFixed(0, Decimal.ROUND_DOWN)),
-  };
-};
 
 export const createSignal = async (data: unknown) => {
   try {
@@ -487,7 +265,7 @@ export const createSignal = async (data: unknown) => {
     if (activeSessions.length > 0) {
       const payloads = activeSessions.map(session => ({
         userId: session.userId,
-        topic: NotificationTopic.SYSTEM, 
+        topic: NotificationTopic.SIGNAL,
         templateKey: 'signal_created',
         data: {
           marketTrend: result.marketTrend ?? 'N/A',
@@ -495,6 +273,13 @@ export const createSignal = async (data: unknown) => {
       }));
       sendNotificationEventBulk(payloads).catch(err => logger.error('signal.create.notif.failed', { err }));
     }
+
+    // Socket.IO broadcast: signal created
+    publisher.publish('signal:update', JSON.stringify({
+      type: 'CREATED',
+      signalId: result.id,
+      ts: new Date().toISOString(),
+    })).catch(err => logger.error('signal.create.socket.failed', { err }));
 
     return result;
   } catch (error) {
@@ -562,6 +347,16 @@ export const updateCurrentSignal = async (data: unknown) => {
       await ensureSignalCycleForSignal(result);
     }
 
+    // Record snapshot for the open cycle on every update
+    const openCycle = await prisma.signalCycle.findFirst({
+      where: { status: 'OPEN' },
+      orderBy: { startedAt: 'desc' },
+      select: { id: true },
+    });
+    if (openCycle) {
+      await addSnapshot(openCycle.id, result);
+    }
+
     logger.info('signal.update.success', { signalId: result.id });
 
     // Broadcast update notification to followers
@@ -573,7 +368,7 @@ export const updateCurrentSignal = async (data: unknown) => {
     if (activeSessions.length > 0) {
       const payloads = activeSessions.map(session => ({
         userId: session.userId,
-        topic: NotificationTopic.SYSTEM,
+        topic: NotificationTopic.SIGNAL,
         templateKey: 'signal_updated',
         data: {
           marketTrend: result.marketTrend ?? 'N/A',
@@ -581,6 +376,13 @@ export const updateCurrentSignal = async (data: unknown) => {
       }));
       sendNotificationEventBulk(payloads).catch(err => logger.error('signal.update.notif.failed', { err }));
     }
+
+    // Socket.IO broadcast: signal updated
+    publisher.publish('signal:update', JSON.stringify({
+      type: 'UPDATED',
+      signalId: result.id,
+      ts: new Date().toISOString(),
+    })).catch(err => logger.error('signal.update.socket.failed', { err }));
 
     return result;
   } catch (error) {
@@ -616,41 +418,38 @@ export const getSignalHistory = async (userId: string, query: unknown) => {
 
     const parsed = validate(getSignalHistoryRequestSchema, { query }).query;
 
-    const where: Prisma.SignalWhereInput = {};
+    const where: Prisma.SignalCycleWhereInput = {};
 
     if (parsed.from || parsed.to) {
-      where.createdAt = {
+      where.startedAt = {
         ...(parsed.from ? { gte: new Date(parsed.from) } : {}),
         ...(parsed.to ? { lte: new Date(parsed.to) } : {}),
       };
     }
 
     if (!parsed.includeCurrent) {
-      const current = await prisma.signal.findFirst({
-        orderBy: { createdAt: 'desc' },
-        select: { id: true },
-      });
-      if (current) {
-        where.id = { not: current.id };
-      }
+      where.status = 'CLOSED';
     }
 
-    const cursorPayload = decodeCursor<{ createdAt: string; id: string }>(parsed.cursor);
+    const cursorPayload = decodeCursor<{ startedAt: string; id: string }>(parsed.cursor);
     if (cursorPayload) {
-      const createdAt = new Date(cursorPayload.createdAt);
+      const startedAt = new Date(cursorPayload.startedAt);
       where.OR = [
-        { createdAt: { lt: createdAt } },
+        { startedAt: { lt: startedAt } },
         {
-          AND: [{ createdAt }, { id: { lt: cursorPayload.id } }],
+          AND: [{ startedAt }, { id: { lt: cursorPayload.id } }],
         },
       ];
     }
 
     const take = parsed.limit + 1;
-    const rows = await prisma.signal.findMany({
+    const rows = await prisma.signalCycle.findMany({
       where,
-      include: { assets: true },
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      include: {
+        assets: true,
+        snapshots: { orderBy: { createdAt: 'asc' } },
+      },
+      orderBy: [{ startedAt: 'desc' }, { id: 'desc' }],
       take,
     });
 
@@ -660,7 +459,7 @@ export const getSignalHistory = async (userId: string, query: unknown) => {
     const last = data[data.length - 1];
     const nextCursor = hasMore && last
       ? encodeCursor({
-          createdAt: last.createdAt.toISOString(),
+          startedAt: last.startedAt.toISOString(),
           id: last.id,
         })
       : undefined;
@@ -755,11 +554,95 @@ export const getSignalCards = async (userId: string, query: unknown) => {
   }
 };
 
-export const applySignal = async (userId: string) => {
+const matchesCohort = (
+  rule: ExecuteRule,
+  session: { playerEntryAt: Date } | null,
+): boolean => {
+  switch (rule.cohort) {
+    case 'ALL':
+      return true;
+    case 'NO_SESSION':
+      return !session;
+    case 'BEFORE_CUTOFF': {
+      if (!rule.cutoffDate || !session) return false;
+      return session.playerEntryAt < new Date(rule.cutoffDate);
+    }
+    case 'AFTER_CUTOFF': {
+      if (!rule.cutoffDate) return false;
+      if (!session) return true;
+      return session.playerEntryAt >= new Date(rule.cutoffDate);
+    }
+    default:
+      return false;
+  }
+};
+
+export const checkExecuteGate = async (
+  userId: string,
+  signal: { executeAllowed: boolean; executeRules: unknown },
+) => {
+  if (!signal.executeAllowed) {
+    return { blocked: true as const, message: 'The Reader has not opened execute today.' };
+  }
+
+  const rules = (signal.executeRules ?? []) as ExecuteRule[];
+  if (!rules.length) return { blocked: false as const };
+
+  const session = await prisma.userSignalSession.findFirst({
+    where: { userId, status: 'OPEN' },
+    orderBy: { playerEntryAt: 'desc' },
+    select: { playerEntryAt: true },
+  });
+
+  for (const rule of rules) {
+    if (!matchesCohort(rule, session)) continue;
+    switch (rule.action) {
+      case 'BLOCK':
+        return { blocked: true as const, message: rule.blockMessage ?? 'Execute blocked.' };
+      case 'OVERRIDE_ASSETS':
+        return { blocked: false as const, overrideAssets: rule.overrideAssets };
+      case 'APPLY_DISPLAYED':
+        return { blocked: false as const };
+    }
+  }
+  return { blocked: false as const };
+};
+
+export const canExecute = async (userId: string) => {
   try {
-    logger.info('signal.apply.start', { userId });
+    const signal = await getCurrentSignal();
+    const gate = await checkExecuteGate(userId, signal);
+    return {
+      canExecute: !gate.blocked,
+      message: gate.blocked ? gate.message : undefined,
+    };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'CanExecute');
+  }
+};
+
+export const executeSignal = async (userId: string) => {
+  try {
+    logger.info('signal.execute.start', { userId });
 
     const signal = await getCurrentSignal();
+
+    // 1. Execute Gate
+    const gate = await checkExecuteGate(userId, signal);
+    if (gate.blocked) {
+      throw new HttpError(403, gate.message, undefined, 'EXECUTE_BLOCKED');
+    }
+
+    // 2. Check if this is a SELL signal (%100 CASH)
+    const effectiveAssets = normalizeSignalAssets(
+      gate.overrideAssets
+        ? gate.overrideAssets.map((a, i) => ({ id: `override-${i}`, symbol: a.symbol, percentage: a.percentage, signalId: signal.id }))
+        : signal.assets,
+    );
+    const isSellSignal = effectiveAssets.length === 0;
+
+    // 3. Cycle management
     const cycle = await ensureSignalCycleFromCurrentSignal(signal);
     let rotatedToNewSignal = false;
 
@@ -775,6 +658,31 @@ export const applySignal = async (userId: string) => {
       rotatedToNewSignal = true;
     }
 
+    // 4. SELL signal — close all signal positions
+    if (isSellSignal) {
+      await closeAllPositions(userId, undefined, OrderSource.SIGNAL);
+      if (existingOpenSession && existingOpenSession.cycleId === cycle.id) {
+        await finalizeSession(existingOpenSession);
+      }
+      await closeCycle(cycle.id);
+
+      await prisma.signal.update({
+        where: { id: signal.id },
+        data: { executeCount: { increment: 1 } },
+      });
+      await recordActivity(userId, 'EXECUTE');
+
+      logger.info('signal.execute.sell', { userId });
+      return {
+        applied: true,
+        action: 'SOLD_ALL' as const,
+        message: 'Tüm sinyal pozisyonları kapatıldı.',
+        results: [],
+        meta: { cycleId: cycle.id, addedMarginUsd: '0' },
+      };
+    }
+
+    // 5. BUY signal — open/scale positions
     const reusableSession =
       existingOpenSession && existingOpenSession.cycleId === cycle.id ? existingOpenSession : null;
     const createdSessionNow = !reusableSession;
@@ -804,6 +712,17 @@ export const applySignal = async (userId: string) => {
       targetMargins: computed.targetMargins,
     });
 
+    // 6. Set signalLocked on opened/scaled positions
+    const positionIdsToLock = results
+      .filter(r => r.positionId && (r.status === 'OPENED' || r.status === 'SCALED' || r.status === 'LINKED'))
+      .map(r => r.positionId!);
+    if (positionIdsToLock.length > 0) {
+      await prisma.position.updateMany({
+        where: { id: { in: positionIdsToLock } },
+        data: { signalLocked: true },
+      });
+    }
+
     const actionHappened = results.some(result => result.status === 'OPENED' || result.status === 'SCALED');
 
     const updatedSession = await prisma.userSignalSession.update({
@@ -811,9 +730,7 @@ export const applySignal = async (userId: string) => {
       data: {
         lastSeenSignalId: signal.id,
         ...(addedMarginUsd.gt(0)
-          ? {
-              contributionUsd: { increment: addedMarginUsd },
-            }
+          ? { contributionUsd: { increment: addedMarginUsd } }
           : {}),
         lastTargetAppliedUsd: new Decimal(computed.targetTotal),
         ...(!createdSessionNow && missingAnyTarget
@@ -822,11 +739,34 @@ export const applySignal = async (userId: string) => {
       },
     });
 
+    // 7. Streak, XP, counters
+    await prisma.signal.update({
+      where: { id: signal.id },
+      data: { executeCount: { increment: 1 } },
+    });
+    await recordActivity(userId, 'EXECUTE');
+
     if (actionHappened) {
       sendRewardEvent({ type: 'SIGNAL_APPLIED', userId }).catch(error => {
-        logger.error('signal.apply.reward.event.error', { error });
+        logger.error('signal.execute.reward.event.error', { error });
       });
     }
+
+    // 8. Notification
+    sendNotificationEventBulk([{
+      userId,
+      topic: NotificationTopic.SIGNAL,
+      templateKey: 'signal_executed',
+      data: { marketTrend: signal.marketTrend ?? 'N/A' },
+    }]).catch(err => logger.error('signal.execute.notif.failed', { err }));
+
+    // Socket.IO: signal executed for this user
+    publisher.publish('signal:executed', JSON.stringify({
+      userId,
+      signalId: signal.id,
+      results,
+      ts: new Date().toISOString(),
+    })).catch(err => logger.error('signal.execute.socket.failed', { err }));
 
     if (!actionHappened) {
       const message = wasSameSignal ? 'Sinyalleri zaten uygulamışsın.' : 'Sinyalleri takip ediyorsun.';
@@ -836,10 +776,7 @@ export const applySignal = async (userId: string) => {
         message,
         signalStatus: updatedSession.deviatedAt ? 'DEVIATED' : 'APPLIED',
         results,
-        meta: {
-          cycleId: cycle.id,
-          addedMarginUsd: '0',
-        },
+        meta: { cycleId: cycle.id, addedMarginUsd: '0' },
       };
     }
 
@@ -864,7 +801,7 @@ export const applySignal = async (userId: string) => {
         ? 'Yeni bakiye mevcut pozisyona eklendi.'
         : 'Sinyaller uygulandı.';
 
-    logger.info('signal.apply.success', { userId, action, results });
+    logger.info('signal.execute.success', { userId, action, results });
 
     return {
       applied: true,
@@ -879,7 +816,86 @@ export const applySignal = async (userId: string) => {
     };
   } catch (error) {
     if (error instanceof HttpError) throw error;
-    throw prismaProblems(error, 'SignalApplication');
+    throw prismaProblems(error, 'SignalExecution');
+  }
+};
+
+/** @deprecated Use executeSignal instead */
+export const applySignal = async (userId: string) => {
+  return executeSignal(userId);
+};
+
+export const reactToSignal = async (userId: string, signalId: string, emoji: string) => {
+  try {
+    const signal = await prisma.signal.findUnique({ where: { id: signalId } });
+    if (!signal) throw new HttpError(404, 'Signal not found');
+
+    const reaction = await prisma.$transaction(async tx => {
+      const upserted = await tx.signalReaction.upsert({
+        where: { userId_signalId: { userId, signalId } },
+        create: { userId, signalId, emoji },
+        update: { emoji },
+      });
+
+      const count = await tx.signalReaction.count({ where: { signalId } });
+      await tx.signal.update({
+        where: { id: signalId },
+        data: { reactionCount: count },
+      });
+
+      return upserted;
+    });
+
+    // If execute is not allowed, reaction preserves streak
+    if (!signal.executeAllowed) {
+      await recordActivity(userId, 'REACTION');
+    }
+
+    return reaction;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'SignalReaction');
+  }
+};
+
+export const getSignalReactions = async (signalId: string) => {
+  const reactions = await prisma.signalReaction.groupBy({
+    by: ['emoji'],
+    where: { signalId },
+    _count: { emoji: true },
+  });
+
+  return reactions.map(r => ({
+    emoji: r.emoji,
+    count: r._count.emoji,
+  }));
+};
+
+export const getSignalPositions = async (userId: string) => {
+  try {
+    ensurePermission('signal/READ', { ownerId: userId, allowRoles: ['USER', 'ADMIN'] });
+
+    return prisma.position.findMany({
+      where: {
+        userId,
+        source: OrderSource.SIGNAL,
+        status: PositionStatus.OPEN,
+      },
+      orderBy: { openedAt: 'desc' },
+    });
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'SignalPositions');
+  }
+};
+
+export const getSignalProgress = async (userId: string) => {
+  try {
+    ensurePermission('signal/READ', { ownerId: userId, allowRoles: ['USER', 'ADMIN'] });
+    return getProgress(userId);
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'SignalProgress');
   }
 };
 
