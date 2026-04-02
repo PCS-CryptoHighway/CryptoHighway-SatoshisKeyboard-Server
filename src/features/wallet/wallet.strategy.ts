@@ -5,7 +5,7 @@
  * BARBELL mode:  Manual trading allowed, max 10% of total wallet balance.
  * SIGNAL_FOLLOW: Manual trading blocked, signals use 100% of balance.
  *
- * Total capital includes: Wallet.usdBalance + Wallet.usdReserved + ALL open position margins (SIGNAL included).
+ * Total capital includes: sum(poolBalances.usdBalance) + sum(poolBalances.usdReserved) + ALL open position margins.
  */
 import { Decimal } from '@prisma/client/runtime/library';
 import { PositionStatus, OrderSource } from '@prisma/client';
@@ -16,21 +16,31 @@ const BARBELL_RISK_PERCENT = new Decimal(0.10);
 
 /**
  * Calculates total capital: free balance + reserved + all open position margins (including SIGNAL).
+ * Uses poolBalances relation since Wallet model does not have top-level usdBalance/usdReserved.
  */
 export const getTotalCapital = async (userId: string): Promise<Decimal> => {
   const wallet = await prisma.wallet.findUnique({
     where: { userId },
-    select: { usdBalance: true, usdReserved: true },
+    include: { poolBalances: true },
   });
   if (!wallet) return new Decimal(0);
+
+  const usdBalance = wallet.poolBalances.reduce(
+    (sum, pb) => sum.plus(pb.usdBalance),
+    new Decimal(0),
+  );
+  const usdReserved = wallet.poolBalances.reduce(
+    (sum, pb) => sum.plus(pb.usdReserved),
+    new Decimal(0),
+  );
 
   const allOpenMargin = await prisma.position.aggregate({
     where: { userId, status: PositionStatus.OPEN },
     _sum: { marginUsd: true },
   });
 
-  return wallet.usdBalance
-    .plus(wallet.usdReserved)
+  return usdBalance
+    .plus(usdReserved)
     .plus(allOpenMargin._sum.marginUsd ?? 0);
 };
 
