@@ -434,8 +434,8 @@ export const getPositions = async (req: ListItemRequest, userId: string) => {
     const where = {
       ...baseWhere,
       userId,
-      // Hide signal positions from CryptoMarket view
-      source: { not: OrderSource.SIGNAL },
+      // Hide signal positions from CryptoMarket view — but respect explicit source filter
+      ...((baseWhere as any)?.source ? {} : { source: { not: OrderSource.SIGNAL } }),
       // Default to OPEN positions unless the caller explicitly filters by status.
       ...((baseWhere as any)?.status ? {} : { status: PositionStatus.OPEN }),
     };
