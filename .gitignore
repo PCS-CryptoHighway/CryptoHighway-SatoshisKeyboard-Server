@@ -6,6 +6,10 @@ reports/
 
 # Build output
 build/
+dist/
+
+# AI/IDE settings
+.claude/
 
 # TypeScript cache
 *.tsbuildinfo

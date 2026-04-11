@@ -44,7 +44,8 @@ const reward_job_1 = require("./reward.job");
 const wallet_job_1 = require("./wallet.job");
 const leaderboard_config_1 = require("../features/leaderboard/leaderboard.config");
 const leaderboard_reward_service_1 = require("../features/leaderboard/reward/leaderboard.reward.service");
-const market_order_expiration_job_1 = require("./market.order.expiration.job");
+const market_deployment_expiration_job_1 = require("./market.deployment.expiration.job");
+const coingecko_proxy_job_1 = require("./coingecko.proxy.job");
 const initializeJobs = () => {
     logger_1.default.info('Scheduler service initializing...');
     /**
@@ -119,7 +120,7 @@ const initializeJobs = () => {
         logger_1.default.info('cron:marketplace.expiredOrders.triggered', {
             time: new Date().toISOString(),
         });
-        const result = await (0, market_order_expiration_job_1.processExpiredMarketOrders)();
+        const result = await (0, market_deployment_expiration_job_1.processExpiredMarketOrders)();
         logger_1.default.info('cron:marketplace.expiredOrders.completed', {
             time: new Date().toISOString(),
             ...result,
@@ -150,7 +151,13 @@ const initializeJobs = () => {
     }, {
         timezone: 'UTC',
     });
-    logger_1.default.info('Scheduler service initialized. [7] jobs running.');
+    // CoinGecko Redis Proxy Cache Job - Her 15 saniyede bir
+    node_cron_1.default.schedule('*/15 * * * * *', async () => {
+        await (0, coingecko_proxy_job_1.processCoinGeckoProxy)();
+    }, {
+        timezone: 'UTC',
+    });
+    logger_1.default.info('Scheduler service initialized. [8] jobs running.');
 };
 exports.initializeJobs = initializeJobs;
 //# sourceMappingURL=scheduler.js.map

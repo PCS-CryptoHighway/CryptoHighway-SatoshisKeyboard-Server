@@ -9,8 +9,6 @@ import { authenticator } from './core/middlewares/auth';
 import userRouter from './features/user/user.route';
 import healthRouter from './features/health/health.routes';
 import authRouter from './features/auth/auth.route';
-import roleRouter from './features/role/role.route';
-import permissionRouter from './features/permission/permission.route';
 import categoryRouter from './features/category/category.route';
 import gameRouter from './features/game/game.route';
 import itemRouter from './features/item/item.route';
@@ -23,14 +21,14 @@ import tradeRouter from './features/p2p/trade/trade.route';
 import { setupSwagger } from './core/config/swagger';
 import preRegistrationRouter from './features/pre-registration/pre-registration.route';
 import { initEventConsumers } from './core/config/eventBus';
-import walletRouter from './features/wallet/wallet.route';
+import memoryCoreRouter from './features/memoryCore/memoryCore.route';
 import photonRouter from './features/photon/photon.route';
 import friendRouter from './features/friend/friend.route';
-import positionRouter from './features/leverage/position/position.route';
-import orderRouter from './features/leverage/order/order.route';
+import activeMissionRouter from './features/leverage/activeMission/activeMission.route';
+import deploymentRouter from './features/leverage/deployment/deployment.route';
 import favoriteRouter from './features/leverage/favorite/favorite.route';
 import leaderboardRouter from './features/leaderboard/leaderboard.route';
-import signalRouter from './features/signal/signal.route';
+import missionRouter from './features/mission/mission.route';
 import storeProductRouter from './features/store-product/store-product.route';
 import purchaseRouter from './features/purchase/purchase.route';
 import notificationRouter from './features/notification/notification.route';
@@ -46,15 +44,24 @@ import { appInfoPublicRouter, appInfoProtectedRouter } from './features/app/app.
 import { refundRouter } from './features/refund';
 import marketplaceRouter from './features/marketplace/marketplace.route';
 import botRouter from './features/bot/bot.route';
+import adminRouter from './features/admin/admin.route';
 import refinementRouter from './features/refinement/refinement.route';
 import showcaseRouter from './features/showcase/showcase.route';
-import pnlRouter from './features/pnl/pnl.route';
+import pcsRouter from './features/p1xelScore/p1xelScore.route';
+import { bigIntInterceptor } from './core/middlewares/bigint-interceptor';
+import citadelRouter from './features/citadel/citadel.route';
+import v3AppleRouter from './features/v3-apple/apple.route';
+import v3TycoonRouter from './features/v3-tycoon/tycoon.route';
+import v3BadgeRouter from './features/v3-badge/badge.route';
+import v3ExchangeRouter from './features/v3-exchange/exchange.route';
+import v3PromptRouter from './features/v3-prompt/prompt.route';
 
 const app = express();
 app.set('trust proxy', 1);
 initEventConsumers();
 app.use(loggerMiddleware);
 app.use(express.json());
+app.use(bigIntInterceptor);
 app.use(
   cors({
     origin: (origin, callback) => {
@@ -99,9 +106,7 @@ app.use('/caravan', caravanPublicRouter);
 app.use(authenticator);
 app.use('/logs', uiLogPrivateRouter);
 app.use('/users', userRouter);
-app.use('/wallets', walletRouter);
-app.use('/roles', roleRouter);
-app.use('/permissions', permissionRouter);
+app.use('/memory-cores', memoryCoreRouter);
 app.use('/categories', categoryRouter);
 app.use('/games', gameRouter);
 app.use('/items', itemRouter);
@@ -110,14 +115,14 @@ app.use('/caravan', caravanRouter);
 app.use('/offers', offerRouter);
 app.use('/trades', tradeRouter);
 app.use('/store', storeRouter);
-app.use('/marketplace', marketplaceRouter); // Marketplace V2 - Order Book Trading
+app.use('/marketplace', marketplaceRouter);
 app.use('/photon', photonRouter);
 app.use('/friends', friendRouter);
-app.use('/orders', orderRouter);
-app.use('/positions', positionRouter);
+app.use('/processing-queue', deploymentRouter);
+app.use('/active-intel', activeMissionRouter);
 app.use('/favorites', favoriteRouter);
 app.use('/leaderboards', leaderboardRouter);
-app.use('/signals', signalRouter);
+app.use('/intel', missionRouter);
 app.use('/store-products', storeProductRouter);
 app.use('/purchases', purchaseRouter);
 app.use('/notifications', notificationRouter);
@@ -126,10 +131,20 @@ app.use('/rewards', rewardRouter);
 app.use('/lfa', lfaRouter);
 app.use('/statistics', statisticsRouter);
 app.use('/app-info', appInfoProtectedRouter);
+app.use('/admin', adminRouter); // Main Admin module
 app.use('/admin/bots', botRouter); // Admin bot management
 app.use('/refinement', refinementRouter);
 app.use('/showcase', showcaseRouter);
-app.use('/pnl', pnlRouter);
+app.use('/pcs', pcsRouter);
+
+// V3 modules
+app.use('/v3/apple', v3AppleRouter);
+app.use('/v3/tycoon', v3TycoonRouter);
+app.use('/v3/badges', v3BadgeRouter);
+app.use('/v3/exchange', v3ExchangeRouter);
+app.use('/v3/prompts', v3PromptRouter);
+app.use('/citadel', citadelRouter);
+
 app.use(errorMiddleware);
 
 export default app;

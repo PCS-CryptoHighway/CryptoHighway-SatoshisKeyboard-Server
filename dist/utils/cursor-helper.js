@@ -5,14 +5,14 @@ const keyset_helpers_1 = require("./keyset-helpers");
 const keyset_where_1 = require("./keyset-where");
 const keyset_helpers_2 = require("./keyset-helpers");
 const keyset_where_2 = require("./keyset-where");
-const order_by_1 = require("./order-by");
+const deployment_by_1 = require("./deployment-by");
 /** Tek generic keyset list’leyici */
 async function listWithCursorKeyset({ prismaFindMany, // örn: args => prisma.storeSales.findMany(args)
 where, orderByRaw, // buildOrderBy çıktısı
 cursor, limit, sortCfg, cursorDefaults, include, select, mapRow, // opsiyonel DTO map
  }) {
     // 1) Page-based sort → cursor spec
-    const orderSpec = (0, order_by_1.toCursorOrderSpec)(orderByRaw, sortCfg, cursorDefaults);
+    const orderSpec = (0, deployment_by_1.toCursorOrderSpec)(orderByRaw, sortCfg, cursorDefaults);
     // 2) Cursor decode + normalize
     const raw = (0, keyset_helpers_1.decodeCursor)(cursor);
     const after = (0, keyset_where_2.normalizeCursorPayload)(raw, sortCfg);

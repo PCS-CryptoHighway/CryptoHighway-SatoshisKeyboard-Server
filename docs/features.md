@@ -274,6 +274,16 @@ Konum: `src/features/lfa/badge`
 
 ---
 
+## LFA Core (Laser Focus Again)
+
+Konum: `src/features/lfa`
+
+- Amaç: 7/24 Kesintisiz, Limit Tanımaz (BigInt tabanlı) saf Biyolojik Input Okuyucu, Waterfall Drop Üreticisi ve Sınırsız Lexicografik Leaderboard Tie-Breaker sistemi.
+- Temel Endpointler: WebSocket (`wss`) üzerinden sadece `lfa:action` dinler. Sıfır gecikme (zero-latency) garantisi için eski nesil HTTP/REST API'ler bypass edilmiştir.
+- Detay: `docs/feature_lfa_core.md`
+
+---
+
 ## Signal (ETS V3)
 
 Konum: `src/features/signal`

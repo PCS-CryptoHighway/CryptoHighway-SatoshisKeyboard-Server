@@ -3,7 +3,7 @@ import {
   createUserHandler,
   deleteUserHandler,
   getUserHandler,
-  getUserWalletHandler,
+  getUserMemoryCoreHandler,
   getUserActiveSubscriptionHandler,
   getUserSubscriptionsHandler,
   listUsersHandler,
@@ -150,7 +150,7 @@ router.delete('/:id', requirePermission('user/DELETE', ['USER']), deleteUserHand
 
 /**
  * @openapi
- * /users/{id}/wallet:
+ * /users/{id}/memory-core:
  *   get:
  *     summary: Kullanıcı cüzdanı getir
  *     tags: [User]
@@ -168,7 +168,7 @@ router.delete('/:id', requirePermission('user/DELETE', ['USER']), deleteUserHand
  *             schema:
  *               $ref: '#/components/schemas/DataResponse'
  */
-router.get('/:id/wallet', requirePermission('user/READ', ['USER']), getUserWalletHandler);
+router.get('/:id/memory-core', requirePermission('user/READ', ['USER']), getUserMemoryCoreHandler);
 
 /**
  * @openapi

@@ -1,0 +1,57 @@
+import {
+  DeploymentSource,
+  ActiveMissionCloseReason,
+  MissionMode,
+  DeploymentSide,
+} from '@prisma/client';
+import { Decimal } from '@prisma/client/runtime/library';
+import z from 'zod';
+
+export const createPositionCommandSchema = z
+  .object({
+    orderId: z.string().min(1, 'Order ID is required'),
+    symbol: z
+      .string()
+      .min(1, 'Symbol is required')
+      .transform(s => s.toUpperCase().trim()),
+    side: z.nativeEnum(DeploymentSide),
+    powerMultiplier: z.number().int().min(1).max(1000),
+    mode: z.literal(MissionMode.MARKET),
+    baseEnergy: z
+      .string()
+      .refine(v => !Number.isNaN(Number(v)) && Number(v) > 0, {
+        message: 'baseEnergy must be a positive number',
+      })
+      .transform(v => new Decimal(v)),
+    fee: z.number().int().min(0).max(1000),
+    deploymentIndex: z
+      .string()
+      .refine(val => !isNaN(Number(val)) && Number(val) > 0, {
+        message: 'deploymentIndex must be a positive number',
+      })
+      .transform(val => new Decimal(val)),
+    userId: z.string().min(1, 'User ID is required'),
+    source: z.nativeEnum(DeploymentSource).default(DeploymentSource.MARKETPLACE),
+  })
+  .strict()
+  .transform(cmd => ({
+    ...cmd,
+    energyP1x: cmd.baseEnergy.mul(cmd.powerMultiplier),
+  }));
+
+export const closePositionCommandSchema = z.object({
+  positionId: z.string().min(1, 'Position ID is required'),
+  closePrice: z
+    .string()
+    .refine(val => !isNaN(Number(val)) && Number(val) > 0, {
+      message: 'closePrice must be a positive number',
+    })
+    .optional()
+    .transform(val => (val ? new Decimal(val) : undefined)),
+  closeReason: z.nativeEnum(ActiveMissionCloseReason),
+  userId: z.string().min(1, 'User ID is required'),
+});
+
+export const closeAllActiveMissionsSchema = z.object({
+  side: z.nativeEnum(DeploymentSide).optional(),
+});

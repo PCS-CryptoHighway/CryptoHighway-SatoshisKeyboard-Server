@@ -9,7 +9,7 @@ exports.runPortfolioSnapshot = void 0;
  * Runs periodically to snapshot user Net Worth.
  */
 const db_1 = __importDefault(require("../core/config/db"));
-const pnl_service_1 = require("../features/pnl/pnl.service");
+const p1xelScore_service_1 = require("../features/p1xelScore/p1xelScore.service");
 const runPortfolioSnapshot = async () => {
     console.log('Starting Portfolio Snapshot...');
     // Fetch all users with wallets
@@ -21,13 +21,13 @@ const runPortfolioSnapshot = async () => {
     let count = 0;
     for (const wallet of wallets) {
         try {
-            const netWorth = await (0, pnl_service_1.calculateCurrentNetWorth)(wallet.userId);
+            const netWorth = await (0, p1xelScore_service_1.calculateCurrentNetWorth)(wallet.userId);
             await db_1.default.walletSnapshot.create({
                 data: {
                     walletId: wallet.id,
-                    usdBalance: netWorth.usdBalance,
-                    inventoryUsdValue: netWorth.inventoryValue,
-                    totalNetWorthUsd: netWorth.total,
+                    p1xBalance: netWorth.p1xBalance,
+                    inventoryP1xValue: netWorth.inventoryValue,
+                    totalNetWorthP1x: netWorth.total,
                 },
             });
             count++;

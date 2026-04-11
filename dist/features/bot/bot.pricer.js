@@ -18,7 +18,7 @@ class BotPricer {
      */
     static async getImpliedUsdPrice(itemId) {
         // 1. Find Item/Gold pair
-        const goldPair = await db_1.default.tradePair.findFirst({
+        const goldPair = await db_1.default.techNetwork.findFirst({
             where: {
                 baseItemId: itemId,
                 quoteAsset: 'ITEM',
@@ -36,10 +36,10 @@ class BotPricer {
         const goldItem = await db_1.default.item.findUnique({ where: { itemCode: 'GOLD' } });
         if (!goldItem)
             return null;
-        const goldUsdPair = await db_1.default.tradePair.findFirst({
+        const goldUsdPair = await db_1.default.techNetwork.findFirst({
             where: {
                 baseItemId: goldItem.id,
-                quoteAsset: 'USD',
+                quoteAsset: 'P1X',
                 status: 'ACTIVE',
             },
         });

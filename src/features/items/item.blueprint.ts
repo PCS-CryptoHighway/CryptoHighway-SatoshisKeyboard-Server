@@ -25,14 +25,14 @@ export const ITEM_BLUEPRINTS: Record<string, ItemStatBlueprint> = {
     paragonScaling: 1, // Paragon'da limit her level +1 artar
     translationKey: 'item_stats.cps_limit',
   },
-  // MUGETSU_MASTER: 3.7s içindeki tıklama çarpanı. (UI)
+  // ONEGETSU_MASTER: 3.7s içindeki tıklama çarpanı. (UI)
   // +0: 2x | +10: 10x | +11: 10.5x ...
-  MUGETSU_MASTER: {
-    itemCode: 'MUGETSU_MASTER',
-    baseStats: { mugetsuMultiplier: 2.0 }, // Base 2x
+  ONEGETSU_MASTER: {
+    itemCode: 'ONEGETSU_MASTER',
+    baseStats: { onegetsuMultiplier: 2.0 }, // Base 2x
     standardScaling: 0.8, // +10'da 10x olur (2 + 10*0.8)
     paragonScaling: 0.5, // Paragon'da her level +0.5x ekler
-    translationKey: 'item_stats.mugetsu_multiplier',
+    translationKey: 'item_stats.onegetsu_multiplier',
   },
   // ITM_104 (Fire): Her N tıklamada CPS artışı sağlar. (Frontend trigger, session CPS)
   // +0: her 10 tap'te +1 CPS | +10: +6 CPS | +11: +6.2 CPS ...

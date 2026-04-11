@@ -7,7 +7,7 @@ exports.BotEngine = exports.VolumeBotStrategy = exports.MarketMakerStrategy = ex
 const client_1 = require("@prisma/client");
 const db_1 = __importDefault(require("../../core/config/db"));
 const logger_1 = __importDefault(require("../../core/config/logger"));
-const market_order_service_1 = require("../marketplace/order/market.order.service");
+const market_deployment_service_1 = require("../marketplace/deployment/market.deployment.service");
 const bot_pricer_1 = require("./bot.pricer");
 // --- Helpers ---
 function randInt(min, max) {
@@ -34,11 +34,11 @@ class AbstractStrategy {
         const STALE_MINUTES = 60; // 1 hour TTL
         const PRICE_DEVIATION_THRESHOLD = 0.15; // 15% away from price
         // Get open orders
-        const openOrders = await db_1.default.marketOrder.findMany({
+        const openOrders = await db_1.default.marketDeployment.findMany({
             where: {
                 userId: this.bot.userId,
-                tradePairId: pair.id,
-                status: { in: [client_1.MarketOrderStatus.OPEN, client_1.MarketOrderStatus.PARTIAL] },
+                techNetworkId: pair.id,
+                status: { in: [client_1.MarketDeploymentStatus.OPEN, client_1.MarketDeploymentStatus.PARTIAL] },
             },
         });
         if (openOrders.length === 0)
@@ -66,7 +66,7 @@ class AbstractStrategy {
             }
             if (shouldCancel) {
                 try {
-                    await (0, market_order_service_1.cancelMarketOrder)({ orderId: order.id, userId: this.bot.userId });
+                    await (0, market_deployment_service_1.cancelMarketDeployment)({ orderId: order.id, userId: this.bot.userId });
                     logger_1.default.info(`[${this.getName()}] Gardener: Cancelled order ${order.id}. Reason: ${reason}`);
                 }
                 catch (e) {
@@ -90,7 +90,7 @@ class AbstractStrategy {
         ]);
         return {
             usd: wallet
-                ? wallet.poolBalances.reduce((sum, pb) => sum + Number(pb.usdBalance), 0)
+                ? wallet.poolBalances.reduce((sum, pb) => sum + Number(pb.p1xBalance), 0)
                 : 0,
             itemQty: userItem?.quantity ?? 0,
         };
@@ -110,12 +110,12 @@ class MarketMakerStrategy extends AbstractStrategy {
         // 1. Gardener: Clean up mess
         await this.cancelStaleOrders(pair);
         // 2. Get Market Data
-        const snapshot = await (0, market_order_service_1.getMarketSnapshot)(pair.id);
+        const snapshot = await (0, market_deployment_service_1.getMarketSnapshot)(pair.id);
         const lastPrice = parseFloat(pair.lastPrice ?? '0');
         // Determine Reference Price (Cross-Pair Aware)
         let refPrice = lastPrice;
         // If this is a USD pair, check for Gold Parity Price
-        if (pair.quoteAsset === 'USD') {
+        if (pair.quoteAsset === 'P1X') {
             const impliedPrice = await bot_pricer_1.BotPricer.getImpliedUsdPrice(pair.baseItemId);
             if (impliedPrice) {
                 // Check Scarcity Premium
@@ -138,10 +138,10 @@ class MarketMakerStrategy extends AbstractStrategy {
         const portfolio = await this.getPortfolioStatus(pair);
         const availableItems = portfolio.itemQty;
         // Check if we already have orders on THIS pair
-        const myOrders = await db_1.default.marketOrder.count({
+        const myOrders = await db_1.default.marketDeployment.count({
             where: {
                 userId: this.bot.userId,
-                tradePairId: pair.id,
+                techNetworkId: pair.id,
                 status: { in: ['OPEN', 'PARTIAL'] },
             },
         });
@@ -199,9 +199,9 @@ class MarketMakerStrategy extends AbstractStrategy {
         if (price <= 0)
             price = 0.01;
         try {
-            await (0, market_order_service_1.createMarketOrder)({
+            await (0, market_deployment_service_1.createMarketDeployment)({
                 userId: this.bot.userId,
-                tradePairId: pair.id,
+                techNetworkId: pair.id,
                 side,
                 type: 'LIMIT',
                 price: price.toFixed(8),
@@ -222,10 +222,10 @@ class MarketMakerStrategy extends AbstractStrategy {
         const quantity = randInt(1, 3);
         try {
             if (side === 'BUY') {
-                await (0, market_order_service_1.marketBuy)({ userId: this.bot.userId, tradePairId: pair.id, quantity });
+                await (0, market_deployment_service_1.marketBuy)({ userId: this.bot.userId, techNetworkId: pair.id, quantity });
             }
             else {
-                await (0, market_order_service_1.marketSell)({ userId: this.bot.userId, tradePairId: pair.id, quantity });
+                await (0, market_deployment_service_1.marketSell)({ userId: this.bot.userId, techNetworkId: pair.id, quantity });
             }
             logger_1.default.info(`[MMv2] Taker ${side} ${quantity}`);
         }
@@ -248,7 +248,7 @@ class VolumeBotStrategy extends AbstractStrategy {
         // 1. Portfolio Check
         const portfolio = await this.getPortfolioStatus(pair);
         // 2. Market liquidity check
-        const snapshot = await (0, market_order_service_1.getMarketSnapshot)(pair.id);
+        const snapshot = await (0, market_deployment_service_1.getMarketSnapshot)(pair.id);
         const canBuy = portfolio.usd > 10;
         const canSell = portfolio.itemQty > 1;
         if (!canBuy && !canSell)
@@ -261,12 +261,12 @@ class VolumeBotStrategy extends AbstractStrategy {
                 // Check if there is anything to buy
                 if (snapshot.availableForSale < quantity)
                     return;
-                await (0, market_order_service_1.marketBuy)({ userId: this.bot.userId, tradePairId: pair.id, quantity });
+                await (0, market_deployment_service_1.marketBuy)({ userId: this.bot.userId, techNetworkId: pair.id, quantity });
             }
             else {
                 if (snapshot.availableForBuy < quantity)
                     return;
-                await (0, market_order_service_1.marketSell)({ userId: this.bot.userId, tradePairId: pair.id, quantity });
+                await (0, market_deployment_service_1.marketSell)({ userId: this.bot.userId, techNetworkId: pair.id, quantity });
             }
             logger_1.default.info(`[VolumeBot] 🚀 ${side} ${quantity}`);
         }

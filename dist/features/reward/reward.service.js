@@ -13,6 +13,7 @@ const reward_campaign_service_1 = require("./campaign/reward.campaign.service");
 const wallet_service_1 = require("../wallet/wallet.service");
 const reward_strategy_map_1 = require("./reward.strategy.map");
 const notification_queue_1 = require("../notification/notification.queue");
+const early_user_reward_service_1 = require("./early-user-reward.service"); // Deprecated but kept for ref reference if needed, or remove.
 const user_item_service_1 = require("../user/item/user.item.service");
 const EVENT_TO_TASK_TYPE = {
     SIGNAL_APPLIED: client_1.RewardTaskType.APPLY_SIGNAL_ONCE,
@@ -24,14 +25,14 @@ const grantReward = async (tx, userId, rewards) => {
         return;
     const rewardList = Array.isArray(rewards) ? rewards : [rewards];
     for (const reward of rewardList) {
-        if (reward.type === 'USD') {
+        if (reward.type === 'P1X') {
             await (0, wallet_service_1.depositFunds)(tx, {
                 userId,
                 amount: new client_1.Prisma.Decimal(reward.amount),
                 source: 'BALANCE',
             });
         }
-        else if (reward.type === 'GOLD' || reward.type === 'PCS' || reward.type === 'ITEM') {
+        else if (reward.type === 'GOLD' || reward.type === 'GOLD' || reward.type === 'ITEM') {
             const code = reward.type === 'ITEM' ? reward.itemCode : reward.type;
             await (0, user_item_service_1.addUserItemByCode)(tx, userId, code, reward.quantity ?? reward.amount ?? 1);
         }
@@ -245,6 +246,7 @@ exports.handleRewardEvent = handleRewardEvent;
 const handleUserCreated = async (userId) => {
     await (0, reward_campaign_service_1.createUserRewardCampaignForUser)(userId);
     await (0, exports.checkAndGrantFirstNUsersReward)(userId);
+    await (0, early_user_reward_service_1.tryGrantEarlyUserReward)(userId);
     await (0, notification_queue_1.sendNotificationEvent)({
         userId,
         topic: client_1.NotificationTopic.SYSTEM,

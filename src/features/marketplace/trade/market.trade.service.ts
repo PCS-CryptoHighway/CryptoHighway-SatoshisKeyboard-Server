@@ -4,13 +4,13 @@ import logger from '../../../core/config/logger';
 import { HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
 import { ListItemRequest } from '../../../core/types/schema';
-import { buildOrderBy } from '../../../utils/order-by';
+import { buildOrderBy } from '../../../utils/deployment-by';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { MARKET_TRADE_CURSOR_DEFAULTS, MARKET_TRADE_SORT_CFG } from './market.trade.config';
 
 export type MarketTradeView = {
   id: string;
-  tradePairId: string;
+  techNetworkId: string;
   buyerId: string;
   sellerId: string;
   price: string;
@@ -37,26 +37,26 @@ export type UserTradeView = {
 /**
  * Trade history listeler (chart data için)
  */
-export async function listMarketTrades(req: ListItemRequest, tradePairId?: string) {
+export async function listMarketTrades(req: ListItemRequest, techNetworkId?: string) {
   const { sort, cursor, limit } = req.query;
 
   try {
-    logger.debug('marketTrade.list.start', { tradePairId, cursor, limit, sort });
+    logger.debug('marketTrade.list.start', { techNetworkId, cursor, limit, sort });
 
-    const where: Prisma.MarketTradeWhereInput = tradePairId ? { tradePairId } : {};
+    const where: Prisma.MarketExchangeWhereInput = techNetworkId ? { techNetworkId } : {};
 
     const orderByRaw = buildOrderBy(sort, MARKET_TRADE_SORT_CFG, MARKET_TRADE_CURSOR_DEFAULTS);
     const take = Math.max(1, Math.min(Number(limit ?? 50), 200));
 
     const result = await listWithCursorKeyset<
-      Prisma.MarketTradeWhereInput,
-      Prisma.MarketTradeGetPayload<{ include: { tradePair: { include: { baseItem: true } } } }>,
+      Prisma.MarketExchangeWhereInput,
+      Prisma.MarketExchangeGetPayload<{ include: { techNetwork: { include: { baseItem: true } } } }>,
       MarketTradeView
     >({
       prismaFindMany: args =>
-        prisma.marketTrade.findMany({
-          ...(args as Prisma.MarketTradeFindManyArgs),
-          include: { tradePair: { include: { baseItem: true } } },
+        prisma.marketExchange.findMany({
+          ...(args as Prisma.MarketExchangeFindManyArgs),
+          include: { techNetwork: { include: { baseItem: true } } },
         }),
       sortCfg: MARKET_TRADE_SORT_CFG,
       cursorDefaults: MARKET_TRADE_CURSOR_DEFAULTS,
@@ -66,15 +66,15 @@ export async function listMarketTrades(req: ListItemRequest, tradePairId?: strin
       limit: take,
       mapRow: trade => ({
         id: trade.id,
-        tradePairId: trade.tradePairId,
+        techNetworkId: trade.techNetworkId,
         buyerId: trade.buyerId,
         sellerId: trade.sellerId,
         price: trade.price.toString(),
         quantity: trade.quantity,
         totalAmount: trade.totalAmount.toString(),
         executedAt: trade.executedAt,
-        baseItemName: trade.tradePair.baseItem.name,
-        baseItemImageUrl: trade.tradePair.baseItem.imageUrl,
+        baseItemName: trade.techNetwork.baseItem.name,
+        baseItemImageUrl: trade.techNetwork.baseItem.imageUrl,
       }),
     });
 
@@ -95,7 +95,7 @@ export async function listUserTrades(req: ListItemRequest, userId: string) {
   try {
     logger.debug('marketTrade.listUser.start', { userId, cursor, limit, sort });
 
-    const where: Prisma.MarketTradeWhereInput = {
+    const where: Prisma.MarketExchangeWhereInput = {
       OR: [{ buyerId: userId }, { sellerId: userId }],
     };
 
@@ -103,16 +103,16 @@ export async function listUserTrades(req: ListItemRequest, userId: string) {
     const take = Math.max(1, Math.min(Number(limit ?? 50), 200));
 
     const result = await listWithCursorKeyset<
-      Prisma.MarketTradeWhereInput,
-      Prisma.MarketTradeGetPayload<{
-        include: { tradePair: { include: { baseItem: true; quoteItem: true } } };
+      Prisma.MarketExchangeWhereInput,
+      Prisma.MarketExchangeGetPayload<{
+        include: { techNetwork: { include: { baseItem: true; quoteItem: true } } };
       }>,
       UserTradeView
     >({
       prismaFindMany: args =>
-        prisma.marketTrade.findMany({
-          ...(args as Prisma.MarketTradeFindManyArgs),
-          include: { tradePair: { include: { baseItem: true, quoteItem: true } } },
+        prisma.marketExchange.findMany({
+          ...(args as Prisma.MarketExchangeFindManyArgs),
+          include: { techNetwork: { include: { baseItem: true, quoteItem: true } } },
         }),
       sortCfg: MARKET_TRADE_SORT_CFG,
       cursorDefaults: MARKET_TRADE_CURSOR_DEFAULTS,
@@ -126,11 +126,11 @@ export async function listUserTrades(req: ListItemRequest, userId: string) {
         quantity: trade.quantity,
         totalAmount: trade.totalAmount.toString(),
         executedAt: trade.executedAt,
-        baseItemName: trade.tradePair.baseItem.name,
-        baseItemImageUrl: trade.tradePair.baseItem.imageUrl,
-        quoteItemName: trade.tradePair.quoteItem?.name ?? 'USD',
+        baseItemName: trade.techNetwork.baseItem.name,
+        baseItemImageUrl: trade.techNetwork.baseItem.imageUrl,
+        quoteItemName: trade.techNetwork.quoteItem?.name ?? 'P1X',
         quoteItemImageUrl:
-          trade.tradePair.quoteItem?.imageUrl ??
+          trade.techNetwork.quoteItem?.imageUrl ??
           'https://firebasestorage.googleapis.com/v0/b/cyriptohighway.firebasestorage.app/o/items%2Fdollar.png?alt=media',
         role: trade.buyerId === userId ? 'buyer' : 'seller',
       }),
@@ -148,12 +148,12 @@ export async function listUserTrades(req: ListItemRequest, userId: string) {
  * OHLC data for charts (TradingView format)
  */
 export async function getOHLCData(
-  tradePairId: string,
+  techNetworkId: string,
   interval: '1m' | '5m' | '15m' | '1h' | '4h' | '1d' = '1h',
   limit: number = 100,
 ) {
   try {
-    logger.debug('marketTrade.ohlc.start', { tradePairId, interval, limit });
+    logger.debug('marketTrade.ohlc.start', { techNetworkId, interval, limit });
 
     // Interval to milliseconds
     const intervalMs: Record<string, number> = {
@@ -168,9 +168,9 @@ export async function getOHLCData(
     const ms = intervalMs[interval] ?? intervalMs['1h'];
     const since = new Date(Date.now() - ms * limit);
 
-    const trades = await prisma.marketTrade.findMany({
+    const trades = await prisma.marketExchange.findMany({
       where: {
-        tradePairId,
+        techNetworkId,
         executedAt: { gte: since },
       },
       orderBy: { executedAt: 'asc' },
@@ -224,7 +224,7 @@ export async function getOHLCData(
         volume: candle.volume,
       }));
 
-    logger.info('marketTrade.ohlc.success', { tradePairId, candleCount: data.length });
+    logger.info('marketTrade.ohlc.success', { techNetworkId, candleCount: data.length });
     return { data };
   } catch (error) {
     if (error instanceof HttpError) throw error;

@@ -8,7 +8,7 @@ const error_1 = require("../../core/types/error");
 const problems_1 = require("../../utils/problems");
 const logger_1 = __importDefault(require("../../core/config/logger"));
 const filter_parser_1 = require("../../utils/filter-parser");
-const order_by_1 = require("../../utils/order-by");
+const deployment_by_1 = require("../../utils/deployment-by");
 const leaderboard_config_1 = require("./leaderboard.config");
 const cursor_helper_1 = require("../../utils/cursor-helper");
 const db_1 = __importDefault(require("../../core/config/db"));
@@ -54,7 +54,7 @@ const getMineriftLeaderboard = async (req) => {
             periodStart,
             ...whereFilters,
         };
-        const orderByRaw = (0, order_by_1.buildOrderBy)(undefined, leaderboard_config_1.MINERIFT_LEADERBOARD_SORT_CFG, leaderboard_config_1.MINERIFT_LEADERBOARD_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(undefined, leaderboard_config_1.MINERIFT_LEADERBOARD_SORT_CFG, leaderboard_config_1.MINERIFT_LEADERBOARD_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: args => db_1.default.mineriftLeaderboard.findMany({
@@ -96,7 +96,7 @@ const getFightArenaLeaderboard = async (req) => {
             periodStart,
             ...whereFilters,
         };
-        const orderByRaw = (0, order_by_1.buildOrderBy)(undefined, leaderboard_config_1.FIGHT_ARENA_LEADERBOARD_SORT_CFG, leaderboard_config_1.FIGHT_ARENA_LEADERBOARD_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(undefined, leaderboard_config_1.FIGHT_ARENA_LEADERBOARD_SORT_CFG, leaderboard_config_1.FIGHT_ARENA_LEADERBOARD_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: args => db_1.default.fightArenaLeaderboard.findMany({
@@ -139,7 +139,7 @@ const getMergefallLeaderboard = async (req) => {
             periodStart,
             ...whereFilters,
         };
-        const orderByRaw = (0, order_by_1.buildOrderBy)(undefined, leaderboard_config_1.MERGEFALL_LEADERBOARD_SORT_CFG, leaderboard_config_1.MERGEFALL_LEADERBOARD_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(undefined, leaderboard_config_1.MERGEFALL_LEADERBOARD_SORT_CFG, leaderboard_config_1.MERGEFALL_LEADERBOARD_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: args => db_1.default.mergefallLeaderboard.findMany({
@@ -181,7 +181,7 @@ const getMarketLeaderboard = async (req) => {
             periodStart,
             ...whereFilters,
         };
-        const orderByRaw = (0, order_by_1.buildOrderBy)(undefined, leaderboard_config_1.MARKET_LEADERBOARD_SORT_CFG, leaderboard_config_1.MARKET_LEADERBOARD_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(undefined, leaderboard_config_1.MARKET_LEADERBOARD_SORT_CFG, leaderboard_config_1.MARKET_LEADERBOARD_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: args => db_1.default.marketLeaderboard.findMany({
@@ -238,7 +238,7 @@ const getLfaLeaderboard = async (req) => {
             periodStart,
             ...whereFilters,
         };
-        const orderByRaw = (0, order_by_1.buildOrderBy)(undefined, leaderboard_config_1.LFA_LEADERBOARD_SORT_CFG, leaderboard_config_1.LFA_LEADERBOARD_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(undefined, leaderboard_config_1.LFA_LEADERBOARD_SORT_CFG, leaderboard_config_1.LFA_LEADERBOARD_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: args => db_1.default.lfaLeaderboard.findMany({

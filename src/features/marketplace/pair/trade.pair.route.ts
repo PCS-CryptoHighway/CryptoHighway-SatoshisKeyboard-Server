@@ -14,7 +14,7 @@ import { requirePermission } from '../../../core/middlewares/permission';
 const createTradePairSchema = z.object({
   body: z.object({
     baseItemId: z.string().uuid('baseItemId must be a valid UUID'),
-    quoteAsset: z.enum(['USD', 'ITEM']),
+    quoteAsset: z.enum(['P1X', 'ITEM']),
     quoteItemId: z.string().uuid('quoteItemId must be a valid UUID').optional(),
     minQuantity: z.number().int().min(1).optional(),
     pricePrecision: z.number().int().min(0).max(8).optional(),

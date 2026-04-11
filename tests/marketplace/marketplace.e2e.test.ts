@@ -27,9 +27,9 @@ const COPPER_ITEM_ID = '33333333-3333-4333-8333-333333333333';
 const GOLD_USD_PAIR_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const GOLD_SILVER_PAIR_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 
-const getWalletState = async (session: TestAuthSession, userId: string) => {
+const getMemoryCoreState = async (session: TestAuthSession, userId: string) => {
   const res = await request(app)
-    .get(`/users/${userId}/wallet`)
+    .get(`/users/${userId}/memoryCore`)
     .set('Authorization', bearerToken(session.idToken));
   expect(res.status).toBe(200);
   return res.body.data as {
@@ -42,31 +42,31 @@ const getPoolState = async (
   userId: string,
   pool: 'MAIN' | 'ACTIVITY' | 'TERMINAL' | 'MARKET',
 ) => {
-  const wallet = await prisma.wallet.findUnique({
+  const memoryCore = await prisma.memoryCore.findUnique({
     where: { userId },
     include: { poolBalances: true },
   });
-  if (!wallet) throw new Error(`wallet not found for user ${userId}`);
-  const poolBalance = wallet.poolBalances.find(p => p.pool === pool);
-  if (!poolBalance) throw new Error(`${pool} pool not found for wallet ${wallet.id}`);
+  if (!memoryCore) throw new Error(`memoryCore not found for user ${userId}`);
+  const poolBalance = memoryCore.poolBalances.find(p => p.pool === pool);
+  if (!poolBalance) throw new Error(`${pool} pool not found for memoryCore ${memoryCore.id}`);
   return poolBalance;
 };
 
 const setIsolatedTerminalOnlyBalance = async (userId: string, terminalBalance: number) => {
-  const wallet = await prisma.wallet.findUnique({
+  const memoryCore = await prisma.memoryCore.findUnique({
     where: { userId },
     include: { poolBalances: true },
   });
-  if (!wallet) throw new Error(`wallet not found for user ${userId}`);
+  if (!memoryCore) throw new Error(`memoryCore not found for user ${userId}`);
 
-  await prisma.wallet.update({
-    where: { id: wallet.id },
+  await prisma.memoryCore.update({
+    where: { id: memoryCore.id },
     data: { mode: 'ISOLATED' },
   });
 
-  for (const pb of wallet.poolBalances) {
-    await prisma.walletPoolBalance.update({
-      where: { walletId_pool: { walletId: wallet.id, pool: pb.pool } },
+  for (const pb of memoryCore.poolBalances) {
+    await prisma.memoryCorePoolBalance.update({
+      where: { memoryCoreId_pool: { memoryCoreId: memoryCore.id, pool: pb.pool } },
       data: {
         usdBalance: pb.pool === 'TERMINAL' ? terminalBalance : 0,
         usdReserved: 0,
@@ -167,9 +167,9 @@ describe('Marketplace API e2e', () => {
     anotherUser = await signInAs('anotheruser@cryptohighway.com');
     adminUser = await signInAs('adminuser@cryptohighway.com');
 
-    await getWalletState(user, user.localId);
-    await getWalletState(anotherUser, anotherUser.localId);
-    await getWalletState(adminUser, adminUser.localId);
+    await getMemoryCoreState(user, user.localId);
+    await getMemoryCoreState(anotherUser, anotherUser.localId);
+    await getMemoryCoreState(adminUser, adminUser.localId);
 
     await createBaseItems();
     await createBasePairs();
@@ -269,7 +269,7 @@ describe('Marketplace API e2e', () => {
   });
 
   it('creates SELL limit order and reserves item via market reservation', async () => {
-    const walletBefore = await getWalletState(user, user.localId);
+    const memoryCoreBefore = await getMemoryCoreState(user, user.localId);
     const sellerItemBefore = await getUserItemState(user, user.localId, GOLD_ITEM_ID);
     expect(sellerItemBefore).toBeTruthy();
 
@@ -286,12 +286,12 @@ describe('Marketplace API e2e', () => {
 
     expect(res.status).toBe(201);
     const sellerItemAfter = await getUserItemState(user, user.localId, GOLD_ITEM_ID);
-    const walletAfter = await getWalletState(user, user.localId);
+    const memoryCoreAfter = await getMemoryCoreState(user, user.localId);
 
     expect(sellerItemAfter?.quantity).toBe(sellerItemBefore?.quantity);
     expect(sellerItemAfter?.availableQuantity).toBe((sellerItemBefore?.availableQuantity ?? 0) - 5);
-    expect(Number(walletAfter.usdBalance)).toBe(Number(walletBefore.usdBalance));
-    expect(Number(walletAfter.usdReserved)).toBe(Number(walletBefore.usdReserved));
+    expect(Number(memoryCoreAfter.usdBalance)).toBe(Number(memoryCoreBefore.usdBalance));
+    expect(Number(memoryCoreAfter.usdReserved)).toBe(Number(memoryCoreBefore.usdReserved));
   });
 
   it('reserves USD on BUY limit and releases it on cancel', async () => {
@@ -309,11 +309,11 @@ describe('Marketplace API e2e', () => {
     expect(createRes.status).toBe(201);
     const orderId = createRes.body.data.id as string;
 
-    const walletAfterCreate = await getWalletState(anotherUser, anotherUser.localId);
+    const memoryCoreAfterCreate = await getMemoryCoreState(anotherUser, anotherUser.localId);
     const createdOrder = await getMyOrderById(anotherUser, orderId);
 
-    expect(Number(walletAfterCreate.usdBalance)).toBe(2950);
-    expect(Number(walletAfterCreate.usdReserved)).toBe(50);
+    expect(Number(memoryCoreAfterCreate.usdBalance)).toBe(2950);
+    expect(Number(memoryCoreAfterCreate.usdReserved)).toBe(50);
     expect(createdOrder?.status).toBe('OPEN');
 
     const cancelRes = await request(app)
@@ -321,11 +321,11 @@ describe('Marketplace API e2e', () => {
       .set('Authorization', bearerToken(anotherUser.idToken));
     expect(cancelRes.status).toBe(204);
 
-    const walletAfterCancel = await getWalletState(anotherUser, anotherUser.localId);
+    const memoryCoreAfterCancel = await getMemoryCoreState(anotherUser, anotherUser.localId);
     const orderAfterCancel = await getMyOrderById(anotherUser, orderId);
 
-    expect(Number(walletAfterCancel.usdBalance)).toBe(3000);
-    expect(Number(walletAfterCancel.usdReserved)).toBe(0);
+    expect(Number(memoryCoreAfterCancel.usdBalance)).toBe(3000);
+    expect(Number(memoryCoreAfterCancel.usdReserved)).toBe(0);
     expect(orderAfterCancel?.status).toBe('CANCELLED');
   });
 
@@ -451,9 +451,9 @@ describe('Marketplace API e2e', () => {
     expect(marketBuyRes.body.data.type).toBe('MARKET');
     expect(marketBuyRes.body.data.side).toBe('BUY');
 
-    const walletAfterBuy = await getWalletState(anotherUser, anotherUser.localId);
-    expect(Number(walletAfterBuy.usdBalance)).toBe(2976);
-    expect(Number(walletAfterBuy.usdReserved)).toBe(24);
+    const memoryCoreAfterBuy = await getMemoryCoreState(anotherUser, anotherUser.localId);
+    expect(Number(memoryCoreAfterBuy.usdBalance)).toBe(2976);
+    expect(Number(memoryCoreAfterBuy.usdReserved)).toBe(24);
 
     const marketSellRes = await request(app)
       .post('/marketplace/market/sell')
@@ -592,8 +592,8 @@ describe('Marketplace API e2e', () => {
     expect(String(secondOrder.body.message)).toMatch(/Insufficient available quantity/i);
   });
 
-  it('rejects BUY limit when wallet balance is insufficient and keeps wallet unchanged', async () => {
-    const walletBefore = await getWalletState(anotherUser, anotherUser.localId);
+  it('rejects BUY limit when memoryCore balance is insufficient and keeps memoryCore unchanged', async () => {
+    const memoryCoreBefore = await getMemoryCoreState(anotherUser, anotherUser.localId);
 
     const res = await request(app)
       .post('/marketplace/orders')
@@ -609,9 +609,9 @@ describe('Marketplace API e2e', () => {
     expect(res.status).toBe(409);
     expect(String(res.body.message)).toMatch(/Insufficient funds/i);
 
-    const walletAfter = await getWalletState(anotherUser, anotherUser.localId);
-    expect(Number(walletAfter.usdBalance)).toBe(Number(walletBefore.usdBalance));
-    expect(Number(walletAfter.usdReserved)).toBe(Number(walletBefore.usdReserved));
+    const memoryCoreAfter = await getMemoryCoreState(anotherUser, anotherUser.localId);
+    expect(Number(memoryCoreAfter.usdBalance)).toBe(Number(memoryCoreBefore.usdBalance));
+    expect(Number(memoryCoreAfter.usdReserved)).toBe(Number(memoryCoreBefore.usdReserved));
   });
 
   it('rejects BUY ITEM quote when quote item quantity is insufficient', async () => {

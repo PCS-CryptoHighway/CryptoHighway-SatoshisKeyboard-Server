@@ -15,9 +15,9 @@ import { StoreItemBidCtx, StoreItemCancelCtx, StoreItemCreateCtx } from './store
 import { bidStoreItemCommandSchema, createStoreItemCommandSchema } from './store.item.schema';
 import { ListItemRequest } from '../../../core/types/schema';
 import { STORE_ITEM_CURSOR_DEFAULTS, STORE_ITEM_SORT_CFG } from './store.item.config';
-import { buildOrderBy } from '../../../utils/order-by';
+import { buildOrderBy } from '../../../utils/deployment-by';
 import { buildWhere } from '../../../utils/filter-parser';
-import { reserveFunds, transferOneToOneFunds } from '../../wallet/wallet.service';
+import { reserveFunds, transferOneToOneFunds } from '../../memoryCore/memoryCore.service';
 import { emitPurchaseCompleted } from './store.item.event';
 import { StoreIncomingBidView } from '../../user/store/user.store.types';
 import {
@@ -47,7 +47,7 @@ export const createStoreItem = async (command: unknown) => {
         data: {
           userItemId: data.userItemId,
           sellerId: data.sellerId,
-          currency: GameCurrency.USD,
+          currency: GameCurrency.GOLD,
           price: new Prisma.Decimal(data.price),
           quantity: data.quantity,
           note: data.note,

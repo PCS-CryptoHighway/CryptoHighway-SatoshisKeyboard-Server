@@ -1,0 +1,98 @@
+[
+  {
+    "id": "memoryCore-1",
+    "userId": "F3xLm3AhTncUsA47nyO4F8kQaU43",
+    "p1xBalance": "1000",
+    "p1xReserved": "0",
+    "mode": "CROSS",
+    "distributionType": "MANUAL"
+  },
+  {
+    "id": "memoryCore-2",
+    "userId": "Husi3dzjhbRc8Av1e47OwCYxoaP2",
+    "p1xBalance": "1000",
+    "p1xReserved": "0",
+    "mode": "CROSS",
+    "distributionType": "MANUAL"
+  },
+  {
+    "id": "memoryCore-3",
+    "userId": "oKMgAQ1h8aMY4qgOyqyPGSX3NuJ2",
+    "p1xBalance": "1000",
+    "p1xReserved": "0",
+    "mode": "CROSS",
+    "distributionType": "MANUAL"
+  },
+  {
+    "id": "memoryCore-4",
+    "userId": "k5CnMSwRmnhUADxqZSwvfuWssMH2",
+    "p1xBalance": "1000",
+    "p1xReserved": "0",
+    "mode": "CROSS",
+    "distributionType": "MANUAL"
+  },
+  {
+    "id": "memoryCore-5",
+    "userId": "dgg7r09lwqRpocCSbBfCRfoBc8n1",
+    "p1xBalance": "1000",
+    "p1xReserved": "0",
+    "mode": "CROSS",
+    "distributionType": "MANUAL"
+  },
+  {
+    "id": "memoryCore-6",
+    "userId": "7ux2dEmRffMC3LEWVPeBAhBqgm42",
+    "p1xBalance": "1000",
+    "p1xReserved": "0",
+    "mode": "CROSS",
+    "distributionType": "MANUAL"
+  },
+  {
+    "id": "memoryCore-7",
+    "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
+    "p1xBalance": "1000",
+    "p1xReserved": "0",
+    "mode": "CROSS",
+    "distributionType": "MANUAL"
+  },
+  {
+    "id": "memoryCore-8",
+    "userId": "7NmqJR1MFOebWlRGro91fRoll062",
+    "p1xBalance": "1000",
+    "p1xReserved": "0",
+    "mode": "CROSS",
+    "distributionType": "MANUAL"
+  },
+  {
+    "id": "memoryCore-9",
+    "userId": "65jwlyP3bdbOZLCD66U3nLeTdsu1",
+    "p1xBalance": "1000",
+    "p1xReserved": "0",
+    "mode": "CROSS",
+    "distributionType": "MANUAL"
+  },
+  {
+    "id": "memoryCore-10",
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "p1xBalance": "1000",
+    "p1xReserved": "0",
+    "mode": "CROSS",
+    "distributionType": "MANUAL"
+  },
+  {
+    "id": "memoryCore-11",
+    "userId": "KFlCr4bv35P6YJYcRwbe2yc2Onl2",
+    "p1xBalance": "1000",
+    "p1xReserved": "0",
+    "mode": "CROSS",
+    "distributionType": "MANUAL"
+  },
+  {
+    "id": "memoryCore-12",
+    "userId": "surVgt0OMDXos4oXhJaGrXQrp3J2",
+    "p1xBalance": "1000000",
+    "p1xReserved": "0",
+    "mode": "CROSS",
+    "distributionType": "MANUAL"
+  }
+]

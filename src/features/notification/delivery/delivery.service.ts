@@ -9,7 +9,7 @@ import {
 import logger from '../../../core/config/logger';
 import { ListItemRequest } from '../../../core/types/schema';
 import { buildWhere } from '../../../utils/filter-parser';
-import { buildOrderBy } from '../../../utils/order-by';
+import { buildOrderBy } from '../../../utils/deployment-by';
 import {
   NOTIFICATION_DELIVERY_SORT_CFG,
   NOTIFICATION_DELIVERY_CURSOR_DEFAULTS,

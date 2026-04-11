@@ -8,7 +8,7 @@ import prisma from '../../../core/config/db';
 import { HttpError } from '../../../core/types/error';
 import logger from '../../../core/config/logger';
 import { ListItemRequest } from '../../../core/types/schema';
-import { buildOrderBy } from '../../../utils/order-by';
+import { buildOrderBy } from '../../../utils/deployment-by';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { buildWhere } from '../../../utils/filter-parser';
 import {

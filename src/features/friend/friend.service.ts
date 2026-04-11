@@ -8,7 +8,7 @@ import { FriendRequestStatus, NotificationTopic } from '@prisma/client';
 import logger from '../../core/config/logger';
 import { listWithCursorKeyset } from '../../utils/cursor-helper';
 import { FRIEND_CURSOR_DEFAULTS, FRIEND_SORT_CFG } from './friend.config';
-import { buildOrderBy } from '../../utils/order-by';
+import { buildOrderBy } from '../../utils/deployment-by';
 import { buildWhere } from '../../utils/filter-parser';
 import { ListItemRequest } from '../../core/types/schema';
 import { Prisma } from '@prisma/client';

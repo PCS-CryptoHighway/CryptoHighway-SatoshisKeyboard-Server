@@ -6,7 +6,7 @@ import { ErrorCode, HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import logger from '../../core/config/logger';
 import { ListItemRequest } from '../../core/types/schema';
-import { buildOrderBy, toCursorOrderSpec } from '../../utils/order-by';
+import { buildOrderBy, toCursorOrderSpec } from '../../utils/deployment-by';
 import { GAME_SORT_CFG, GAME_CURSOR_DEFAULTS } from './game.config';
 import {
   normalizeCursorPayload,

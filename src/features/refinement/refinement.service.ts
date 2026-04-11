@@ -1,336 +1,328 @@
 import prisma from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
 import { RefineItemDto } from './refinement.schema';
-import { RefinementPreview, RefinementResult } from './refinement.types';
-import { withDrawFunds } from '../wallet/wallet.service';
+import { ItemTier, RefinementPreview, RefinementResult, TierInfo } from './refinement.types';
+import { withDrawFunds } from '../memoryCore/memoryCore.service';
 import { ITEM_BLUEPRINTS } from '../items/item.blueprint';
 
-/**
- * Refine an item (Upgrade level).
- * Logic:
- * - Standard (0 to +10): 100% Success, NO materials required. Costs USD + Gold.
- * - Paragon (+10 and above): Fixed Success (25%), Requires Duplicate (any level) OR Copy Scroll. Costs USD + Gold.
- */
+// ─── Tier Boundaries ─────────────────────────────────────────────────────────
+const STANDARD_MAX = 10;       // 0-9 = Standard, 10 = Paragon +0
+const PARAGON_MAX = 1010;      // 10-1009 = Paragon, 1010 = Ancient +0
+const ANCIENT_MAX = 11010;     // 1010-11009 = Ancient, 11010 = Primal +0
+
+// ─── Constants ───────────────────────────────────────────────────────────────
+const REFINE_FIRE_ITEM_CODE = 'ITM_012';
+const COPY_SCROLL_ITEM_CODE = 'REFINEMENT_COPY_SCROLL';
+const BOOST_SCROLL_ITEM_CODE = 'REFINEMENT_BOOST_SCROLL';
+const BOOST_CHANCE_PER_SCROLL = 5;
+const MAX_BOOST_SCROLLS = 5;
+const EQUAL_LEVEL_BONUS = 50;
+
+// ─── Tier Helpers ────────────────────────────────────────────────────────────
+function getTier(level: number): ItemTier {
+  if (level < STANDARD_MAX) return 'STANDARD';
+  if (level < PARAGON_MAX) return 'PARAGON';
+  if (level < ANCIENT_MAX) return 'ANCIENT';
+  return 'PRIMAL_ANCIENT';
+}
+
+function getTierInfo(level: number): TierInfo {
+  if (level < STANDARD_MAX) return { tier: 'STANDARD', displayLevel: level };
+  if (level < PARAGON_MAX) return { tier: 'PARAGON', displayLevel: level - STANDARD_MAX };
+  if (level < ANCIENT_MAX) return { tier: 'ANCIENT', displayLevel: level - PARAGON_MAX };
+  return { tier: 'PRIMAL_ANCIENT', displayLevel: level - ANCIENT_MAX };
+}
+
+function getTierFloor(level: number): number {
+  const tier = getTier(level);
+  if (tier === 'STANDARD') return 0;
+  if (tier === 'PARAGON') return STANDARD_MAX;
+  if (tier === 'ANCIENT') return PARAGON_MAX;
+  return ANCIENT_MAX;
+}
+
+function getMinSacrificeLevel(level: number): number {
+  const tier = getTier(level);
+  if (tier === 'STANDARD') return level; // same level
+  if (tier === 'PARAGON') return STANDARD_MAX;  // Paragon +0
+  if (tier === 'ANCIENT') return PARAGON_MAX;    // Ancient +0
+  return ANCIENT_MAX;                             // Primal +0
+}
+
+// ─── Cost Formula ────────────────────────────────────────────────────────────
+const calcP1xCost = (targetLevel: number): number => 10_000 * Math.pow(2, targetLevel - 1);
+const calcGoldCost = (targetLevel: number): number => Math.pow(2, targetLevel - 1);
+
+// ─── Chance Formula (same for every tier beyond Standard) ────────────────────
+function calcBaseChance(level: number): number {
+  const tier = getTier(level);
+  if (tier === 'STANDARD') return 100;
+  const { displayLevel } = getTierInfo(level);
+  if (displayLevel <= 0) return 99;
+  const chance = 99 - (displayLevel - 1) * 0.0748;
+  return Math.max(chance, 25);
+}
+
+// ─── Helper: consume item stack ─────────────────────────────────────────────
+const burnItem = async (tx: any, itemId: string, qty = 1) => {
+  const item = await tx.userItem.findUnique({ where: { id: itemId } });
+  if (!item || item.quantity < qty) throw new HttpError(400, 'Insufficient item quantity');
+  if (item.quantity > qty) {
+    await tx.userItem.update({ where: { id: itemId }, data: { quantity: { decrement: qty } } });
+  } else {
+    await tx.userItem.delete({ where: { id: itemId } });
+  }
+};
+
+// Tier display name for messages
+function tierLabel(tier: ItemTier): string {
+  if (tier === 'STANDARD') return 'Standard';
+  if (tier === 'PARAGON') return 'Paragon';
+  if (tier === 'ANCIENT') return 'Ancient';
+  return 'Primal Ancient';
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// REFINE
+// ═════════════════════════════════════════════════════════════════════════════
 export const refineItem = async (
   userId: string,
   payload: RefineItemDto,
 ): Promise<RefinementResult> => {
   return await prisma.$transaction(async tx => {
-    const dbConfig = await tx.refinementConfig.findFirst({
-      where: { isActive: true },
-      include: { levels: true },
-    });
-
-    if (!dbConfig) {
-      throw new HttpError(500, 'Refinement system unavailable (No config)');
-    }
-
+    // 1. Load target
     const targetItem = await tx.userItem.findFirst({
       where: { id: payload.userItemId, userId },
       include: { item: true },
     });
-
     if (!targetItem) throw new HttpError(404, 'Item not found');
-
     if (!ITEM_BLUEPRINTS[targetItem.item.itemCode]) {
-      throw new HttpError(
-        400,
-        `This item (${targetItem.item.itemCode}) is not refineable (No blueprint found)`,
-        undefined,
-        'VALIDATION_ERROR',
-      );
+      throw new HttpError(400, `${targetItem.item.itemCode} is not refineable`);
     }
 
     const currentLevel = targetItem.level;
     const nextLevel = currentLevel + 1;
-    const isParagon = currentLevel >= dbConfig.maxStandardLevel;
+    const currentTier = getTier(currentLevel);
+    const nextTierInfo = getTierInfo(nextLevel);
+    const isStandard = currentTier === 'STANDARD';
+    const isTransitionToParagon = currentLevel === 9; // +9→+10
 
-    // 1. Determine Costs & Base Chance
-    let usdCost: number;
-    let goldCost: number;
-    let baseChance: number;
-
-    if (isParagon) {
-      usdCost = dbConfig.paragonUsdAmount;
-      goldCost = dbConfig.paragonGoldAmount;
-      baseChance = dbConfig.paragonBaseChance;
-    } else {
-      const levelConfig = dbConfig.levels.find(l => l.targetLevel === nextLevel);
-      if (!levelConfig) throw new HttpError(400, 'Max level reached');
-      usdCost = levelConfig.usdAmount;
-      goldCost = levelConfig.goldAmount;
-      baseChance = levelConfig.chance;
+    // 2. REFINE_FIRE cap check
+    const refineFireItem = await tx.userItem.findFirst({
+      where: { userId, item: { itemCode: REFINE_FIRE_ITEM_CODE } },
+      orderBy: { level: 'desc' },
+    });
+    if (!refineFireItem || refineFireItem.level < currentLevel) {
+      const rfInfo = getTierInfo(currentLevel);
+      throw new HttpError(
+        400,
+        `Refine Fire must be ${tierLabel(rfInfo.tier)} +${rfInfo.displayLevel} or higher. ` +
+          (refineFireItem
+            ? `Yours is ${tierLabel(getTierInfo(refineFireItem.level).tier)} +${getTierInfo(refineFireItem.level).displayLevel}`
+            : "You don't have one"),
+      );
     }
 
-    // 2. Consume Boost Scrolls
-    const boostCount = payload.boostItemCount ?? 0;
+    // 3. Sacrifice logic
+    let sacrificeBurnId: string | null = null;
+    let equalLevelBonus = false;
+
+    if (payload.useCopyScroll) {
+      // Copy Scroll: ONLY Standard +0→+8 (not +9→+10, not Paragon/Ancient/Primal)
+      if (isTransitionToParagon || !isStandard) {
+        throw new HttpError(400, 'Copy Scroll only works for Standard +0 to +9 refinement');
+      }
+      const scrollDef = await tx.item.findUnique({ where: { itemCode: COPY_SCROLL_ITEM_CODE } });
+      if (!scrollDef) throw new HttpError(500, 'Copy Scroll definition missing');
+      const userScroll = await tx.userItem.findFirst({
+        where: { userId, itemId: scrollDef.id, level: 0 },
+      });
+      if (!userScroll || userScroll.quantity < 1) {
+        throw new HttpError(400, 'Insufficient Copy Scrolls');
+      }
+      await burnItem(tx, userScroll.id, 1);
+      sacrificeBurnId = userScroll.id;
+    } else {
+      if (!payload.sacrificeUserItemId) {
+        throw new HttpError(400, 'Sacrifice item required');
+      }
+      const sacrificeItem = await tx.userItem.findFirst({
+        where: { id: payload.sacrificeUserItemId, userId },
+        include: { item: true },
+      });
+      if (!sacrificeItem) throw new HttpError(404, 'Sacrifice item not found');
+      if (sacrificeItem.itemId !== targetItem.itemId) {
+        throw new HttpError(400, 'Sacrifice must be the same item type');
+      }
+      if (sacrificeItem.id === targetItem.id) {
+        throw new HttpError(400, 'Cannot sacrifice the same item stack');
+      }
+
+      if (isStandard) {
+        // Standard: exact same level
+        if (sacrificeItem.level !== currentLevel) {
+          throw new HttpError(400, `Sacrifice must be +${currentLevel} (got +${sacrificeItem.level})`);
+        }
+      } else {
+        // Paragon/Ancient/Primal: accept tier floor (+0) or same level
+        const minLevel = getMinSacrificeLevel(currentLevel);
+        if (sacrificeItem.level !== minLevel && sacrificeItem.level !== currentLevel) {
+          const minInfo = getTierInfo(minLevel);
+          const curInfo = getTierInfo(currentLevel);
+          throw new HttpError(
+            400,
+            `Requires ${tierLabel(minInfo.tier)} +${minInfo.displayLevel} or ` +
+              `${tierLabel(curInfo.tier)} +${curInfo.displayLevel} sacrifice`,
+          );
+        }
+        if (sacrificeItem.level === currentLevel) {
+          equalLevelBonus = true;
+        }
+      }
+
+      await burnItem(tx, sacrificeItem.id, 1);
+      sacrificeBurnId = sacrificeItem.id;
+    }
+
+    // 4. Boost Scrolls
+    const boostCount = Math.min(payload.boostItemCount ?? 0, MAX_BOOST_SCROLLS);
     let boostItemsUsed = 0;
     let totalBoostChance = 0;
 
     if (boostCount > 0) {
-      if (boostCount > dbConfig.boostMaxPerAttempt) {
-        throw new HttpError(400, `Max ${dbConfig.boostMaxPerAttempt} boost scrolls allowed`);
-      }
-      const boostItemDef = await tx.item.findUnique({
-        where: { itemCode: dbConfig.boostItemCode },
+      const boostDef = await tx.item.findUnique({ where: { itemCode: BOOST_SCROLL_ITEM_CODE } });
+      if (!boostDef) throw new HttpError(500, 'Boost Scroll definition missing');
+      const userBoost = await tx.userItem.findFirst({
+        where: { userId, itemId: boostDef.id, level: 0 },
       });
-      if (!boostItemDef) throw new HttpError(500, 'Boost item not found');
-
-      const userBoost = await tx.userItem.findUnique({
-        where: { user_item_unique_user_item: { userId, itemId: boostItemDef.id, level: 0 } },
-      });
-
-      if (!userBoost || userBoost.quantity < boostCount)
+      if (!userBoost || userBoost.quantity < boostCount) {
         throw new HttpError(400, 'Insufficient Boost Scrolls');
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const boostChancePerItem = (boostItemDef.metadata as any)?.boostChance || 0;
-      totalBoostChance = boostCount * boostChancePerItem;
-
-      if (userBoost.quantity > boostCount) {
-        await tx.userItem.update({
-          where: { id: userBoost.id },
-          data: { quantity: { decrement: boostCount } },
-        });
-      } else {
-        await tx.userItem.delete({ where: { id: userBoost.id } });
       }
+      totalBoostChance = boostCount * BOOST_CHANCE_PER_SCROLL;
+      await burnItem(tx, userBoost.id, boostCount);
       boostItemsUsed = boostCount;
     }
 
-    const effectiveChance = baseChance + totalBoostChance;
+    // 5. Costs
+    const p1xCost = calcP1xCost(nextLevel);
+    const goldCost = calcGoldCost(nextLevel);
 
-    // 3. Dual Currency Deduction (USD via Wallet, GOLD via UserItem)
-    // GOLD Check
-    const goldItemDef = await tx.item.findUnique({ where: { itemCode: 'GOLD' } });
-    if (!goldItemDef) throw new HttpError(500, 'System Error: Gold definition missing');
-
-    const userGold = await tx.userItem.findUnique({
-      where: { user_item_unique_user_item: { userId, itemId: goldItemDef.id, level: 0 } },
-    });
-
-    if (!userGold || userGold.quantity < goldCost) {
-      throw new HttpError(400, 'Insufficient Gold');
-    }
-
-    // Deduct USD (Trust wallet service for balance check and transaction logging)
+    // 6. Deduct P1X
+    const curInfo = getTierInfo(currentLevel);
     await withDrawFunds(
       tx,
-      {
-        userId,
-        amount: usdCost,
-        source: 'BALANCE',
-        pool: 'ACTIVITY',
-      },
+      { userId, amount: p1xCost, source: 'BALANCE', pool: 'ACTIVITY' },
       {
         type: 'REFINEMENT_COST',
-        description: `Item Refinement (+${currentLevel} -> +${nextLevel}): ${targetItem.item.name}`,
+        description: `Quantum Forge (${tierLabel(curInfo.tier)} +${curInfo.displayLevel} → +${curInfo.displayLevel + 1}): ${targetItem.item.name}`,
         referenceId: targetItem.id,
         referenceType: 'REFINEMENT',
         meta: { itemCode: targetItem.item.itemCode, level: currentLevel },
       },
     );
 
-    // Deduct GOLD
-    if (userGold.quantity > goldCost) {
-      await tx.userItem.update({
-        where: { id: userGold.id },
-        data: { quantity: { decrement: goldCost } },
-      });
-    } else {
-      await tx.userItem.delete({ where: { id: userGold.id } });
+    // 7. Deduct GOLD
+    const goldDef = await tx.item.findUnique({ where: { itemCode: 'GOLD' } });
+    if (!goldDef) throw new HttpError(500, 'Gold definition missing');
+    const userGold = await tx.userItem.findFirst({ where: { userId, itemId: goldDef.id, level: 0 } });
+    if (!userGold || userGold.quantity < goldCost) {
+      throw new HttpError(400, 'Insufficient Gold');
     }
+    await burnItem(tx, userGold.id, goldCost);
 
-    // 4. Material Logic (Paragon ONLY)
-    let materialBurnedId: string | null = null;
-    if (isParagon) {
-      if (payload.useCopyItem && payload.copyItemUserItemId) {
-        const copyItem = await tx.userItem.findFirst({
-          where: { id: payload.copyItemUserItemId, userId },
-          include: { item: true },
-        });
-        if (!copyItem || copyItem.item.itemCode !== dbConfig.copyScrollItemCode) {
-          throw new HttpError(400, 'Invalid Copy Scroll');
-        }
-        if (copyItem.quantity > 1) {
-          await tx.userItem.update({
-            where: { id: copyItem.id },
-            data: { quantity: { decrement: 1 } },
-          });
-        } else {
-          await tx.userItem.delete({ where: { id: copyItem.id } });
-        }
-        materialBurnedId = copyItem.id;
-      } else {
-        const materialStack = await tx.userItem.findFirst({
-          where: { userId, itemId: targetItem.itemId, id: { not: targetItem.id } },
-        });
+    // 8. Chance
+    const baseChance = calcBaseChance(currentLevel);
+    const equalBonus = equalLevelBonus ? EQUAL_LEVEL_BONUS : 0;
+    const effectiveChance = Math.min(baseChance + equalBonus + totalBoostChance, 100);
 
-        if (!materialStack && targetItem.quantity < 2) {
-          throw new HttpError(400, 'Paragon requires a Copy Scroll or Duplicate');
-        }
-
-        const stackToBurn = materialStack || targetItem;
-        if (stackToBurn.quantity > 1) {
-          await tx.userItem.update({
-            where: { id: stackToBurn.id },
-            data: { quantity: { decrement: 1 } },
-          });
-        } else {
-          await tx.userItem.delete({ where: { id: stackToBurn.id } });
-        }
-        materialBurnedId = stackToBurn.id;
-      }
-    }
-
-    // 5. Roll RNG
+    // 9. Roll
     const success = Math.random() * 100 <= effectiveChance;
 
     if (success) {
-      const freshTarget = await tx.userItem.findUnique({ where: { id: targetItem.id } });
-      if (!freshTarget || freshTarget.quantity < 1) throw new HttpError(500, 'Item vanished');
-
-      if (freshTarget.quantity > 1) {
-        await tx.userItem.update({
-          where: { id: targetItem.id },
-          data: { quantity: { decrement: 1 } },
-        });
-      } else {
-        await tx.userItem.delete({ where: { id: targetItem.id } });
-      }
-
+      await burnItem(tx, targetItem.id, 1);
       const destStack = await tx.userItem.findUnique({
-        where: {
-          user_item_unique_user_item: { userId, itemId: targetItem.itemId, level: nextLevel },
-        },
+        where: { user_item_unique_user_item: { userId, itemId: targetItem.itemId, level: nextLevel } },
       });
-
       if (destStack) {
-        await tx.userItem.update({
-          where: { id: destStack.id },
-          data: { quantity: { increment: 1 } },
-        });
+        await tx.userItem.update({ where: { id: destStack.id }, data: { quantity: { increment: 1 } } });
       } else {
-        await tx.userItem.create({
-          data: { userId, itemId: targetItem.itemId, level: nextLevel, quantity: 1 },
-        });
+        await tx.userItem.create({ data: { userId, itemId: targetItem.itemId, level: nextLevel, quantity: 1 } });
       }
 
       return {
         success: true,
         newLevel: nextLevel,
-        consumedMaterials: materialBurnedId ? [materialBurnedId] : [],
-        costPaid: { usdAmount: usdCost, goldAmount: goldCost },
-        message: 'Refinement Successful',
-        isParagon,
+        tier: nextTierInfo.tier,
+        displayLevel: nextTierInfo.displayLevel,
+        consumedMaterials: sacrificeBurnId ? [sacrificeBurnId] : [],
+        costPaid: { p1xAmount: p1xCost, goldAmount: goldCost },
+        message: `Quantum Forge: ${tierLabel(nextTierInfo.tier)} +${nextTierInfo.displayLevel} achieved!`,
         boostItemsUsed,
         effectiveChance,
+        equalLevelBonus,
       };
     } else {
-      let finalLevel = currentLevel;
-      if (isParagon && dbConfig.paragonCanDrop && currentLevel > dbConfig.paragonMinLevel) {
-        finalLevel = currentLevel - 1;
-        if (targetItem.quantity > 1) {
-          await tx.userItem.update({
-            where: { id: targetItem.id },
-            data: { quantity: { decrement: 1 } },
-          });
-        } else {
-          await tx.userItem.delete({ where: { id: targetItem.id } });
-        }
-        const prevStack = await tx.userItem.findUnique({
-          where: {
-            user_item_unique_user_item: { userId, itemId: targetItem.itemId, level: finalLevel },
-          },
-        });
-        if (prevStack) {
-          await tx.userItem.update({
-            where: { id: prevStack.id },
-            data: { quantity: { increment: 1 } },
-          });
-        } else {
-          await tx.userItem.create({
-            data: { userId, itemId: targetItem.itemId, level: finalLevel, quantity: 1 },
-          });
-        }
-      }
-
+      const failInfo = getTierInfo(currentLevel);
       return {
         success: false,
-        newLevel: finalLevel,
-        consumedMaterials: materialBurnedId ? [materialBurnedId] : [],
-        costPaid: { usdAmount: usdCost, goldAmount: goldCost },
-        message:
-          finalLevel < currentLevel ? 'Refinement Failed: Level Dropped!' : 'Refinement Failed',
-        isParagon,
+        newLevel: currentLevel,
+        tier: failInfo.tier,
+        displayLevel: failInfo.displayLevel,
+        consumedMaterials: sacrificeBurnId ? [sacrificeBurnId] : [],
+        costPaid: { p1xAmount: p1xCost, goldAmount: goldCost },
+        message: 'Quantum Forge: Materials burned. Item preserved.',
         boostItemsUsed,
         effectiveChance,
+        equalLevelBonus,
       };
     }
   });
 };
 
-/** Get preview of refinement costs and chance for an item */
+// ═════════════════════════════════════════════════════════════════════════════
+// PREVIEW
+// ═════════════════════════════════════════════════════════════════════════════
 export const getRefinementPreview = async (
   userId: string,
   userItemId: string,
 ): Promise<RefinementPreview> => {
-  const dbConfig = await prisma.refinementConfig.findFirst({
-    where: { isActive: true },
-    include: { levels: true },
-  });
-
-  if (!dbConfig) throw new HttpError(500, 'Refinement system unavailable');
-
   const userItem = await prisma.userItem.findFirst({
     where: { id: userItemId, userId },
     include: { item: true },
   });
-
   if (!userItem) throw new HttpError(404, 'User item not found');
-
-  // Check if item is refineable (Has a blueprint)
   if (!ITEM_BLUEPRINTS[userItem.item.itemCode]) {
-    throw new HttpError(
-      400,
-      `This item (${userItem.item.itemCode}) is not refineable (No blueprint found)`,
-      undefined,
-      'VALIDATION_ERROR',
-    );
+    throw new HttpError(400, `${userItem.item.itemCode} is not refineable`);
   }
 
   const currentLevel = userItem.level;
   const nextLevel = currentLevel + 1;
-  const isParagon = currentLevel >= dbConfig.maxStandardLevel;
-
-  let usdCost: number;
-  let goldCost: number;
-  let baseChance: number;
-
-  if (isParagon) {
-    usdCost = dbConfig.paragonUsdAmount;
-    goldCost = dbConfig.paragonGoldAmount;
-    baseChance = dbConfig.paragonBaseChance;
-  } else {
-    const levelConfig = dbConfig.levels.find(l => l.targetLevel === nextLevel);
-    if (!levelConfig) throw new HttpError(400, 'Max level reached');
-    usdCost = levelConfig.usdAmount;
-    goldCost = levelConfig.goldAmount;
-    baseChance = levelConfig.chance;
-  }
+  const currentInfo = getTierInfo(currentLevel);
+  const nextInfo = getTierInfo(nextLevel);
+  const isStandard = currentInfo.tier === 'STANDARD';
+  const isTransitionToParagon = currentLevel === 9;
+  const minSacLevel = getMinSacrificeLevel(currentLevel);
+  const minSacInfo = getTierInfo(minSacLevel);
 
   return {
     currentLevel,
     nextLevel,
-    baseChance,
-    usdCost,
-    goldCost,
-    requiresMaterial: isParagon,
-    isParagon,
+    currentTier: currentInfo.tier,
+    nextTier: nextInfo.tier,
+    currentDisplayLevel: currentInfo.displayLevel,
+    nextDisplayLevel: nextInfo.displayLevel,
+    baseChance: calcBaseChance(currentLevel),
+    p1xCost: calcP1xCost(nextLevel),
+    goldCost: calcGoldCost(nextLevel),
+    requiresSacrifice: true,
+    copyScrollAllowed: isStandard && !isTransitionToParagon,
+    refineFireRequired: currentLevel,
+    minSacrificeLevel: minSacLevel,
+    minSacrificeTier: minSacInfo.tier,
   };
 };
 
-/** Get all item blueprints (stats scaling) */
-export const getRefinementBlueprints = () => {
-  return ITEM_BLUEPRINTS;
-};
+// ═════════════════════════════════════════════════════════════════════════════
+// BLUEPRINTS
+// ═════════════════════════════════════════════════════════════════════════════
+export const getRefinementBlueprints = () => ITEM_BLUEPRINTS;

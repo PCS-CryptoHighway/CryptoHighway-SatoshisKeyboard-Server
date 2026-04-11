@@ -35,7 +35,7 @@ export interface TradeDecision {
   type: 'MARKET' | 'LIMIT';
   quantity: number;
   price?: string; // For LIMIT orders
-  tradePairId: string;
+  techNetworkId: string;
 }
 
 /**
@@ -54,7 +54,7 @@ export interface BotExecutionResult {
   success: boolean;
   action?: 'BUY' | 'SELL' | 'SKIP';
   quantity?: number;
-  tradePairId?: string;
+  techNetworkId?: string;
   orderId?: string; // V2: For tracking arbitrage orders
   error?: string;
 }
@@ -66,7 +66,7 @@ export interface BotSetupOptions {
   /** Number of bots to create */
   count: number;
   /** USD balance range [min, max] */
-  usdBalanceRange: [number, number];
+  p1xBalanceRange: [number, number];
   /** Strategy distribution */
   strategyDistribution?: {
     [K in BotStrategy]?: number; // percentage (0-100)

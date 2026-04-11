@@ -263,12 +263,12 @@ describe('GET /users/:id/items', () => {
   });
 });
 
-describe('GET /users/:id/wallet', () => {
-  it('shoult get user wallet and return 200', async () => {
+describe('GET /users/:id/memoryCore', () => {
+  it('shoult get user memoryCore and return 200', async () => {
     const user = users['getuser@cryptohighway.com'];
 
     const res = await request(app)
-      .get(`/users/${user.localId}/wallet`)
+      .get(`/users/${user.localId}/memoryCore`)
       .set('Authorization', `Bearer ${user.idToken}`);
     console.log(res.body);
     expect(res.status).toBe(200);

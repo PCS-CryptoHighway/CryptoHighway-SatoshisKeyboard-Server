@@ -1,14 +1,14 @@
 import {
-  MarketOrder,
-  MarketOrderSide,
-  MarketOrderStatus,
+  MarketDeployment,
+  MarketDeploymentSide,
+  MarketDeploymentStatus,
   Prisma,
-  TradePair,
-  WalletTransactionType,
+  TechNetwork,
+  MemoryCoreTransactionType,
 } from '@prisma/client';
 import logger from '../../../core/config/logger';
 import { TxOnly } from '../../../core/config/db';
-import { withDrawFunds, depositFunds, releaseFunds } from '../../wallet/wallet.service';
+import { withDrawFunds, depositFunds, releaseFunds } from '../../memoryCore/memoryCore.service';
 
 type MatchResult = {
   matchedOrders: Array<{
@@ -33,11 +33,11 @@ type MatchResult = {
  */
 export async function matchOrder(
   tx: TxOnly,
-  order: MarketOrder,
-  tradePair: TradePair,
+  order: MarketDeployment,
+  tradePair: TechNetwork,
   limit: number = 50,
 ): Promise<MatchResult & { hasMore: boolean }> {
-  const oppositeSide: MarketOrderSide = order.side === 'BUY' ? 'SELL' : 'BUY';
+  const oppositeSide: MarketDeploymentSide = order.side === 'BUY' ? 'SELL' : 'BUY';
 
   logger.debug('matching.engine.start', {
     orderId: order.id,
@@ -46,7 +46,7 @@ export async function matchOrder(
   });
 
   // Price filter: BUY için ucuz olanları al, SELL için pahalı olanları sat
-  const priceFilter: Prisma.MarketOrderWhereInput =
+  const priceFilter: Prisma.MarketDeploymentWhereInput =
     order.type === 'LIMIT' && order.price
       ? order.side === 'BUY'
         ? { price: { lte: order.price } } // Alıcı: Emir fiyatından düşük veya eşit
@@ -55,11 +55,11 @@ export async function matchOrder(
   const now = new Date();
 
   // Karşı emirleri bul (en iyi fiyattan başlayarak)
-  const oppositeOrders = await tx.marketOrder.findMany({
+  const oppositeOrders = await tx.marketDeployment.findMany({
     where: {
-      tradePairId: order.tradePairId,
+      techNetworkId: order.techNetworkId,
       side: oppositeSide,
-      status: { in: [MarketOrderStatus.OPEN, MarketOrderStatus.PARTIAL] },
+      status: { in: [MarketDeploymentStatus.OPEN, MarketDeploymentStatus.PARTIAL] },
       remainingQty: { gt: 0 },
       OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
       ...priceFilter,
@@ -94,10 +94,10 @@ export async function matchOrder(
     // ⚠️ KRİTİK: Optimistic Concurrency Control
     // Prepare data for opposite order update
     const oppositeIsFilled = opposite.remainingQty - matchQty === 0;
-    const oppositeUpdateData: Prisma.MarketOrderUpdateManyMutationInput = {
+    const oppositeUpdateData: Prisma.MarketDeploymentUpdateManyMutationInput = {
       filledQuantity: opposite.filledQuantity + matchQty,
       remainingQty: opposite.remainingQty - matchQty,
-      status: oppositeIsFilled ? MarketOrderStatus.FILLED : MarketOrderStatus.PARTIAL,
+      status: oppositeIsFilled ? MarketDeploymentStatus.FILLED : MarketDeploymentStatus.PARTIAL,
       filledAt: oppositeIsFilled ? new Date() : undefined,
     };
 
@@ -108,17 +108,17 @@ export async function matchOrder(
       // Note: For Limit Orders, this leaves "change" if price is better.
       // We handle simple decrement here. Cleanup of 'change' for opposite orders
       // needs a dedicated cleanup job or specific check.
-      // For now, we ensure we don't 'leak' reservation in the Order record vs Wallet.
+      // For now, we ensure we don't 'leak' reservation in the Order record vs MemoryCore.
       if (opposite.reservedAmount && opposite.reservedAmount.gt(0)) {
         oppositeUpdateData.reservedAmount = { decrement: totalDetails };
       }
     }
 
-    const updated = await tx.marketOrder.updateMany({
+    const updated = await tx.marketDeployment.updateMany({
       where: {
         id: opposite.id,
         filledQuantity: opposite.filledQuantity, // Versiyon kontrolü
-        status: { in: [MarketOrderStatus.OPEN, MarketOrderStatus.PARTIAL] },
+        status: { in: [MarketDeploymentStatus.OPEN, MarketDeploymentStatus.PARTIAL] },
       },
       data: oppositeUpdateData,
     });
@@ -131,9 +131,9 @@ export async function matchOrder(
     // ---------------------------------------------------------
 
     // 1. Create Trade Record
-    const trade = await tx.marketTrade.create({
+    const trade = await tx.marketExchange.create({
       data: {
-        tradePairId: tradePair.id,
+        techNetworkId: tradePair.id,
         buyerId: order.side === 'BUY' ? order.userId : opposite.userId,
         sellerId: order.side === 'SELL' ? order.userId : opposite.userId,
         buyOrderId: order.side === 'BUY' ? order.id : opposite.id,
@@ -149,7 +149,7 @@ export async function matchOrder(
     const sellerId = trade.sellerId;
 
     // 2.1 Transfer Quote Asset (Buyer -> Seller)
-    if (tradePair.quoteAsset === 'USD') {
+    if (tradePair.quoteAsset === 'P1X') {
       // Buyer's USD is already RESERVED.
       // We need to "Spend" the reservation and "Add" to Seller.
 
@@ -163,7 +163,7 @@ export async function matchOrder(
           pool: 'TERMINAL',
         },
         {
-          type: WalletTransactionType.TRADE_BUY,
+          type: MemoryCoreTransactionType.TRADE_BUY,
           referenceId: trade.id,
           referenceType: 'MARKET_TRADE',
           description: `Market Buy Pair:${tradePair.id}`,
@@ -179,7 +179,7 @@ export async function matchOrder(
           pool: 'TERMINAL',
         },
         {
-          type: WalletTransactionType.TRADE_SELL,
+          type: MemoryCoreTransactionType.TRADE_SELL,
           referenceId: trade.id,
           referenceType: 'MARKET_TRADE',
           description: `Market Sell Pair:${tradePair.id}`,
@@ -267,7 +267,7 @@ export async function matchOrder(
     });
 
     // 3. Update Trade Pair Stats
-    await tx.tradePair.update({
+    await tx.techNetwork.update({
       where: { id: tradePair.id },
       data: {
         lastPrice: tradePrice,
@@ -289,10 +289,10 @@ export async function matchOrder(
   if (totalFilledQuantity > 0) {
     const isFilled = remainingQty === 0;
 
-    const updateData: Prisma.MarketOrderUpdateInput = {
+    const updateData: Prisma.MarketDeploymentUpdateInput = {
       filledQuantity: totalFilledQuantity,
       remainingQty: remainingQty,
-      status: isFilled ? MarketOrderStatus.FILLED : MarketOrderStatus.PARTIAL,
+      status: isFilled ? MarketDeploymentStatus.FILLED : MarketDeploymentStatus.PARTIAL,
       filledAt: isFilled ? new Date() : undefined,
     };
 
@@ -305,8 +305,8 @@ export async function matchOrder(
       if (isFilled && order.side === 'BUY') {
         const leftover = order.reservedAmount.minus(spentForOrder);
         if (leftover.gt(0)) {
-          // Release the leftover funds from Wallet
-          if (tradePair.quoteAsset === 'USD') {
+          // Release the leftover funds from MemoryCore
+          if (tradePair.quoteAsset === 'P1X') {
             await releaseFunds(
               tx,
               {
@@ -315,7 +315,7 @@ export async function matchOrder(
                 pool: 'TERMINAL',
               },
               {
-                type: WalletTransactionType.RELEASE,
+                type: MemoryCoreTransactionType.RELEASE,
                 referenceId: order.id,
                 referenceType: 'MARKET_ORDER',
                 description: 'Unused reservation return',
@@ -340,7 +340,7 @@ export async function matchOrder(
       }
     }
 
-    await tx.marketOrder.update({
+    await tx.marketDeployment.update({
       where: { id: order.id },
       data: updateData,
     });
@@ -361,8 +361,8 @@ export async function matchOrder(
  */
 export async function calculateQuote(
   tx: TxOnly,
-  tradePairId: string,
-  side: MarketOrderSide,
+  techNetworkId: string,
+  side: MarketDeploymentSide,
   quantity: number,
 ): Promise<{
   estimatedPrice: Prisma.Decimal;
@@ -370,14 +370,14 @@ export async function calculateQuote(
   availableQuantity: number;
   fills: Array<{ price: Prisma.Decimal; quantity: number; total: Prisma.Decimal }>;
 }> {
-  const oppositeSide: MarketOrderSide = side === 'BUY' ? 'SELL' : 'BUY';
+  const oppositeSide: MarketDeploymentSide = side === 'BUY' ? 'SELL' : 'BUY';
   const now = new Date();
 
-  const oppositeOrders = await tx.marketOrder.findMany({
+  const oppositeOrders = await tx.marketDeployment.findMany({
     where: {
-      tradePairId,
+      techNetworkId,
       side: oppositeSide,
-      status: { in: [MarketOrderStatus.OPEN, MarketOrderStatus.PARTIAL] },
+      status: { in: [MarketDeploymentStatus.OPEN, MarketDeploymentStatus.PARTIAL] },
       remainingQty: { gt: 0 },
       OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
     },

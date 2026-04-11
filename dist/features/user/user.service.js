@@ -24,7 +24,7 @@ const permission_service_1 = require("../../core/services/permission.service");
 const role_service_1 = require("../role/role.service");
 const wallet_service_1 = require("../wallet/wallet.service");
 const filter_parser_1 = require("../../utils/filter-parser");
-const order_by_1 = require("../../utils/order-by");
+const deployment_by_1 = require("../../utils/deployment-by");
 const user_config_1 = require("./user.config");
 const cursor_helper_1 = require("../../utils/cursor-helper");
 const preference_service_1 = require("../notification/preference/preference.service");
@@ -188,7 +188,7 @@ async function listUsers(req) {
         const where = {
             ...baseWhere,
         };
-        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, user_config_1.USER_SORT_CFG, user_config_1.USER_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, user_config_1.USER_SORT_CFG, user_config_1.USER_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: args => db_1.default.user.findMany({ ...args }),

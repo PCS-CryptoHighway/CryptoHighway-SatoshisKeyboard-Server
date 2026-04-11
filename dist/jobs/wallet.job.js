@@ -6,7 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.processDailyWalletSnapshots = void 0;
 const db_1 = __importDefault(require("../core/config/db"));
 const logger_1 = __importDefault(require("../core/config/logger"));
-const pnl_service_1 = require("../features/pnl/pnl.service");
+const p1xelScore_service_1 = require("../features/p1xelScore/p1xelScore.service");
 const processDailyWalletSnapshots = async () => {
     logger_1.default.info('wallet.job.snapshot.start');
     try {
@@ -20,13 +20,13 @@ const processDailyWalletSnapshots = async () => {
         let count = 0;
         for (const wallet of wallets) {
             try {
-                const netWorth = await (0, pnl_service_1.calculateCurrentNetWorth)(wallet.userId);
+                const netWorth = await (0, p1xelScore_service_1.calculateCurrentNetWorth)(wallet.userId);
                 await db_1.default.walletSnapshot.create({
                     data: {
                         walletId: wallet.id,
-                        usdBalance: netWorth.usdBalance,
-                        inventoryUsdValue: netWorth.inventoryValue,
-                        totalNetWorthUsd: netWorth.total,
+                        p1xBalance: netWorth.p1xBalance,
+                        inventoryP1xValue: netWorth.inventoryValue,
+                        totalNetWorthP1x: netWorth.total,
                         snapshotDate: new Date(),
                     },
                 });

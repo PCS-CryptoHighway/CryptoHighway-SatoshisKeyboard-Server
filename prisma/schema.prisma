@@ -28,7 +28,7 @@ model RefinementConfig {
   
   // Paragon settings
   paragonBaseChance       Float    @default(25.0)
-  paragonUsdAmount        Int      @default(10000)
+  paragonP1xAmount        Int      @default(10000)
   paragonGoldAmount       Int      @default(1)
   paragonCanDrop          Boolean  @default(true)
   paragonMinLevel         Int      @default(10)
@@ -53,7 +53,7 @@ model RefinementLevelConfig {
   refinementConfigId String
   targetLevel        Int
   chance             Float
-  usdAmount          Int
+  p1xAmount          Int
   goldAmount         Int
 
   createdAt DateTime @default(now())
@@ -89,17 +89,16 @@ model User {
   userRoles               UserRole[]
   rooms                   Room[]                      @relation("HostRooms")
   players                 Participant[]
-  wallet                  Wallet?
+  memoryCore                  MemoryCore?
   bids                    StoreItemBid[]
-  walletChallenges        WalletLinkChallenge[]
   userItemReservations    UserItemReservation[]
   storeItemSales          StoreSale[]                 @relation("StoreItemSales")
   storeItemPurchases      StoreSale[]                 @relation("StoreItemPurchases")
   sentFriendRequests      FriendRequest[]             @relation("FriendRequestRequester")
   receivedFriendRequests  FriendRequest[]             @relation("FriendRequestAddressee")
   actedFriendRequests     FriendRequest[]             @relation("FriendRequestActedBy")
-  positions               Position[]
-  orders                  Order[]
+  positions               ActiveMission[]
+  orders                  Deployment[]
   favoriteSymbols         FavoriteCoin[]
   purchases               Purchase[]
   friends                 Friend[]                    @relation("FriendOwner")
@@ -121,71 +120,69 @@ model User {
   userRewardProgresses    UserRewardProgress[]
   earlyUserReward         EarlyUserReward?
   lfaScoreEntries         LFAScoreEntry[]
-  userSignalSessions      UserSignalSession[]
+  userMissionSessions      UserMissionSession[]
   refunds                 Refund[]
-  marketOrders            MarketOrder[]               @relation("MarketOrders")
+  marketOrders            MarketDeployment[]               @relation("MarketOrders")
   marketItemReservations  MarketItemReservation[]
   userItemEquipments      UserItemEquipment[]
   tradingBot              TradingBot?
-  signalReactions         SignalReaction[]
-  signalProgress          UserSignalProgress?
+  missionReactions         MissionReaction[]
+  missionProgress          UserMissionProgress?
+  badges                   UserBadge[]
+  memoryCoreLedger         MemoryCoreLedger[]
+  exchangeOrdersSelling    ExchangeOrder[]     @relation("ExchangeSeller")
+  exchangeOrdersBuying     ExchangeOrder[]     @relation("ExchangeBuyer")
+  prompts                  Prompt[]
+  activePrompts            ActivePrompt[]
 }
 
-model Wallet {
+model MemoryCore {
   id     String @id @default(uuid())
   userId String @unique
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   // Pool System (legacy, all operations route to MAIN)
-  mode             WalletMode             @default(CROSS)
-  distributionType WalletDistributionType @default(MANUAL)
+  mode             MemoryCoreMode             @default(CROSS)
+  distributionType MemoryCoreDistributionType @default(MANUAL)
 
-  // Strategy Mode: BARBELL = manual trading with 10% risk cap, SIGNAL_FOLLOW = no manual trading
-  strategyMode     StrategyMode           @default(SIGNAL_FOLLOW)
+  // Strategy Mode: BARBELL = manual trading with 10% risk cap, MISSION_FOLLOW = no manual trading
+  strategyMode     StrategyMode           @default(BARBELL)
 
-  // Unified balance (migrated from WalletPoolBalance MAIN pool)
-  usdBalance       Decimal                @default(3000) @db.Decimal(36, 0)
-  usdReserved      Decimal                @default(0)    @db.Decimal(36, 0)
-
-  solanaPublicKey    String?               @unique @db.VarChar(64)
-  solanaProvider     SolanaWalletProvider?
-  solanaLinkStatus   SolanaLinkStatus      @default(NONE)
-  solanaLinkedAt     DateTime?
-  solanaRevokedAt    DateTime?
-  solanaRevokeReason String?               @db.VarChar(160)
+  // Unified balance
+  p1xBalance       Decimal                @default(3000) @db.Decimal(36, 0)
+  p1xReserved      Decimal                @default(0)    @db.Decimal(36, 0)
   createdAt          DateTime              @default(now())
   updatedAt          DateTime              @updatedAt
-  walletSnapshots    WalletSnapshot[]
+  memoryCoreSnapshots    MemoryCoreSnapshot[]
 
-  walletLinkChallenges WalletLinkChallenge[]
-  transactions         WalletTransaction[]
-  poolBalances         WalletPoolBalance[]
-  distributions        WalletDistribution[]
+  transactions         MemoryCoreTransaction[]
+  poolBalances         MemoryCorePoolBalance[]
+  distributions        MemoryCoreDistribution[]
 }
 
-model WalletTransaction {
+model MemoryCoreTransaction {
   id            String                  @id @default(uuid())
-  walletId      String
-  wallet        Wallet                  @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  memoryCoreId      String
+  memoryCore        MemoryCore                  @relation(fields: [memoryCoreId], references: [id], onDelete: Cascade)
   amount        Decimal                 @db.Decimal(36, 18)
   currency      GameCurrency
-  type          WalletTransactionType
-  status        WalletTransactionStatus @default(COMPLETED)
+  type          MemoryCoreTransactionType
+  status        MemoryCoreTransactionStatus @default(COMPLETED)
   referenceId   String? // Order ID, Transfer ID, etc.
   referenceType String? // "MARKET_ORDER", "TRANSFER", "ADMIN", etc.
   description   String?
   balanceBefore Decimal                 @db.Decimal(36, 18)
   balanceAfter  Decimal                 @db.Decimal(36, 18)
-  pool          WalletPool?
+  pool          MemoryCorePool?
   meta          Json?
   createdAt     DateTime                @default(now())
 
-  @@index([walletId, type])
+  @@index([memoryCoreId, type])
   @@index([referenceId])
   @@index([createdAt])
 }
 
-enum WalletTransactionType {
+enum MemoryCoreTransactionType {
   DEPOSIT
   WITHDRAW
   TRANSFER_IN
@@ -201,46 +198,26 @@ enum WalletTransactionType {
   REFINEMENT_COST
 }
 
-enum WalletTransactionStatus {
+enum MemoryCoreTransactionStatus {
   PENDING
   COMPLETED
   FAILED
   CANCELLED
 }
 
-model WalletSnapshot {
+model MemoryCoreSnapshot {
   id         String  @id @default(uuid())
-  walletId   String
-  wallet     Wallet  @relation(fields: [walletId], references: [id], onDelete: Cascade)
-  usdBalance Decimal @db.Decimal(36, 0)
+  memoryCoreId   String
+  memoryCore     MemoryCore  @relation(fields: [memoryCoreId], references: [id], onDelete: Cascade)
+  p1xBalance Decimal @db.Decimal(36, 0)
 
-  // PnL Fields
-  inventoryUsdValue Decimal @default(0) @db.Decimal(36, 2)
-  totalNetWorthUsd  Decimal @default(0) @db.Decimal(36, 2)
+  inventoryP1xValue Decimal @default(0) @db.Decimal(36, 2)
+  totalNetWorthP1x  Decimal @default(0) @db.Decimal(36, 2)
 
   snapshotDate DateTime @default(now())
 
-  @@unique([walletId, snapshotDate])
-  @@index([walletId])
-}
-
-model WalletLinkChallenge {
-  id        String    @id @default(uuid())
-  userId    String
-  publicKey String    @db.VarChar(64)
-  message   String    @db.Text
-  nonce     String    @db.VarChar(64)
-  expiresAt DateTime
-  usedAt    DateTime?
-  createdAt DateTime  @default(now())
-
-  walletId String?
-  wallet   Wallet? @relation(fields: [walletId], references: [id], onDelete: SetNull)
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId, publicKey])
-  @@index([expiresAt])
+  @@unique([memoryCoreId, snapshotDate])
+  @@index([memoryCoreId])
 }
 
 model Role {
@@ -316,9 +293,10 @@ model Item {
   storeItems             StoreItem[]
   userItemReservations   UserItemReservation[]
   caravanItems           CaravanItem[]
-  tradePairsAsBase       TradePair[]             @relation("TradePairBase")
-  tradePairsAsQuote      TradePair[]             @relation("TradePairQuote")
+  techNetworksAsBase       TechNetwork[]             @relation("TradePairBase")
+  techNetworksAsQuote      TechNetwork[]             @relation("TradePairQuote")
   marketItemReservations MarketItemReservation[]
+  exchangeOrders         ExchangeOrder[]
 }
 
 model Category {
@@ -690,64 +668,60 @@ model Friend {
   @@id([ownerId, friendId])
 }
 
-model Order {
+model Deployment {
   id              String       @id @default(uuid())
   userId          String
   symbol          String
-  side            PositionSide
-  type            OrderType
-  status          OrderStatus  @default(PENDING)
-  price           Decimal?     @db.Decimal(36, 2)
-  marginUsd       Decimal      @db.Decimal(36, 2)
-  sizeUsd         Decimal      @db.Decimal(36, 2)
-  fee             Int          @default(0)
-  leverage        Int          @default(1)
-  createdAt       DateTime     @default(now())
-  triggeredAt     DateTime?
-  canceledAt      DateTime?
-  filledPrice     Decimal?     @db.Decimal(36, 6)
-  stopLossPrice   Decimal?     @db.Decimal(36, 6)
-  takeProfitPrice Decimal?     @db.Decimal(36, 6)
-  mode            PositionMode @default(MARKET)
-  source          OrderSource  @default(MARKETPLACE)
-  liquidationPrice Decimal     @default(0) @db.Decimal(36, 6)
+  side            DeploymentSide
+  type            DeploymentType
+  status          DeploymentStatus  @default(PENDING)
+  price            Decimal?     @db.Decimal(36, 2)
+  baseEnergy       Decimal      @db.Decimal(36, 2)
+  energyP1x        Decimal      @db.Decimal(36, 2)
+  fee              Int          @default(0)
+  powerMultiplier  Int          @default(1)
+  createdAt        DateTime     @default(now())
+  triggeredAt      DateTime?
+  canceledAt       DateTime?
+  filledPrice      Decimal?     @db.Decimal(36, 6)
+  mode             MissionMode @default(MARKET)
+  source           DeploymentSource  @default(MARKETPLACE)
+  failureThreshold Decimal      @default(0) @db.Decimal(36, 6)
 
-  position Position?
+  position ActiveMission?
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, status])
   @@index([symbol, status])
 }
 
-model Position {
+model ActiveMission {
   id               String               @id @default(uuid())
   orderId          String?
-  signalSessionId  String?
+  missionSessionId  String?
   userId           String
   symbol           String
-  side             PositionSide
-  leverage         Int                  @default(1)
+  side             DeploymentSide
+  powerMultiplier  Int                  @default(1)
   fee              Int                  @default(0)
-  entryPrice       Decimal              @db.Decimal(36, 6)
-  sizeUsd          Decimal              @db.Decimal(36, 6)
-  marginUsd        Decimal              @db.Decimal(36, 6)
-  pnlUsd           Decimal              @default(0) @db.Decimal(36, 6)
-  status           PositionStatus       @default(OPEN)
-  liquidationPrice Decimal?             @db.Decimal(36, 6)
-  stopLossPrice    Decimal?             @db.Decimal(36, 6)
-  takeProfitPrice  Decimal?             @db.Decimal(36, 6)
+  deploymentIndex  Decimal              @db.Decimal(36, 6)
+  energyP1x        Decimal              @db.Decimal(36, 6)
+  baseEnergy       Decimal              @db.Decimal(36, 6)
+  craftedP1x       Decimal              @default(0) @db.Decimal(36, 6)
+  status           ActiveMissionStatus       @default(OPEN)
+  failureThreshold Decimal?             @db.Decimal(36, 6)
   closePrice       Decimal?             @db.Decimal(36, 6)
-  closeReason      PositionCloseReason?
+  closeReason      ActiveMissionCloseReason?
   openedAt         DateTime             @default(now())
   closedAt         DateTime?
-  mode             PositionMode         @default(MARKET)
-  source           OrderSource          @default(MARKETPLACE)
-  signalLocked     Boolean              @default(false)
+  mode             MissionMode         @default(MARKET)
+  source           DeploymentSource          @default(MARKETPLACE)
+  missionLocked     Boolean              @default(false)
   actioned         Boolean              @default(false)
 
   user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  order         Order?             @relation(fields: [orderId], references: [id])
-  signalSession UserSignalSession? @relation(fields: [signalSessionId], references: [id], onDelete: SetNull)
+  order         Deployment?             @relation(fields: [orderId], references: [id])
+  missionSession UserMissionSession? @relation(fields: [missionSessionId], references: [id], onDelete: SetNull)
 
   @@unique([orderId])
   @@index([userId, status])
@@ -766,7 +740,7 @@ model FavoriteCoin {
   @@index([userId, createdAt])
 }
 
-model Signal {
+model Mission {
   id String @id @default(uuid())
 
   truePositionLabel String?
@@ -793,52 +767,52 @@ model Signal {
   executeCount  Int @default(0)
   reactionCount Int @default(0)
 
-  assets    SignalAsset[]
-  reactions SignalReaction[]
-  cycles    SignalCycle[]
+  assets    MissionAsset[]
+  reactions MissionReaction[]
+  cycles    MissionCycle[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
-enum SignalCycleStatus {
+enum MissionCycleStatus {
   OPEN
   CLOSED
 }
 
-enum UserSignalSessionStatus {
+enum UserMissionSessionStatus {
   OPEN
   CLOSED
 }
 
-model SignalCycle {
+model MissionCycle {
   id            String            @id @default(uuid())
   signalHash    String
-  signalId      String?
+  missionId      String?
   startSignalId String
   endSignalId   String?
   startedAt     DateTime
   endedAt       DateTime?
-  status        SignalCycleStatus @default(OPEN)
+  status        MissionCycleStatus @default(OPEN)
 
   reasoning          String?
   totalReturnPercent Decimal?          @db.Decimal(36, 6)
-  totalReturnUsd     Decimal?          @db.Decimal(36, 6)
+  totalReturnP1x     Decimal?          @db.Decimal(36, 6)
   durationDays       Int?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  signal    Signal?              @relation(fields: [signalId], references: [id])
-  assets    SignalCycleAsset[]
-  sessions  UserSignalSession[]
-  snapshots SignalCycleSnapshot[]
+  mission    Mission?              @relation(fields: [missionId], references: [id])
+  assets    MissionCycleAsset[]
+  sessions  UserMissionSession[]
+  snapshots MissionCycleSnapshot[]
 
-  @@index([signalId])
+  @@index([missionId])
   @@index([status, startedAt])
 }
 
-model SignalCycleAsset {
+model MissionCycleAsset {
   id                 String   @id @default(uuid())
   cycleId            String
   symbol             String
@@ -846,23 +820,23 @@ model SignalCycleAsset {
   officialEntryPrice Decimal  @db.Decimal(36, 6)
   officialExitPrice  Decimal? @db.Decimal(36, 6)
 
-  cycle SignalCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  cycle MissionCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
 
   @@unique([cycleId, symbol])
 }
 
-model UserSignalSession {
+model UserMissionSession {
   id                   String                  @id @default(uuid())
   userId               String
   cycleId              String
-  status               UserSignalSessionStatus @default(OPEN)
+  status               UserMissionSessionStatus @default(OPEN)
   playerEntryAt        DateTime
   playerExitAt         DateTime?
   officialEntryAt      DateTime
   officialExitAt       DateTime?
-  contributionUsd      Decimal                 @default(0) @db.Decimal(36, 6)
+  contributionP1x      Decimal                 @default(0) @db.Decimal(36, 6)
   lastTargetAppliedUsd Decimal                 @default(0) @db.Decimal(36, 6)
-  realizedPnlUsd       Decimal                 @default(0) @db.Decimal(36, 6)
+  realizedCraftP1x       Decimal                 @default(0) @db.Decimal(36, 6)
   officialPnlPercent   Decimal?                @db.Decimal(36, 6)
   playerPnlPercent     Decimal?                @db.Decimal(36, 6)
   deviatedAt           DateTime?
@@ -871,38 +845,38 @@ model UserSignalSession {
   updatedAt            DateTime                @updatedAt
 
   user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  cycle     SignalCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
-  positions Position[]
+  cycle     MissionCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  positions ActiveMission[]
 
   @@unique([userId, cycleId])
   @@index([userId, status, playerEntryAt])
 }
 
-model SignalAsset {
+model MissionAsset {
   id String @id @default(uuid())
 
   symbol     String
   percentage Float
 
-  signalId String
-  signal   Signal @relation(fields: [signalId], references: [id], onDelete: Cascade)
+  missionId String
+  mission   Mission @relation(fields: [missionId], references: [id], onDelete: Cascade)
 }
 
-model SignalReaction {
+model MissionReaction {
   id        String   @id @default(uuid())
   userId    String
-  signalId  String
+  missionId  String
   emoji     String   @db.VarChar(8)
   createdAt DateTime @default(now())
 
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  signal Signal @relation(fields: [signalId], references: [id], onDelete: Cascade)
+  mission Mission @relation(fields: [missionId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, signalId])
-  @@index([signalId])
+  @@unique([userId, missionId])
+  @@index([missionId])
 }
 
-model UserSignalProgress {
+model UserMissionProgress {
   id              String    @id @default(uuid())
   userId          String    @unique
   currentStreak   Int       @default(0)
@@ -921,7 +895,7 @@ model UserSignalProgress {
   @@index([longestStreak])
 }
 
-model SignalCycleSnapshot {
+model MissionCycleSnapshot {
   id                      String   @id @default(uuid())
   cycleId                 String
   assets                  Json
@@ -936,7 +910,7 @@ model SignalCycleSnapshot {
   reactionCountAtSnapshot Int      @default(0)
   createdAt               DateTime @default(now())
 
-  cycle SignalCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  cycle MissionCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
 
   @@index([cycleId])
 }
@@ -1600,17 +1574,17 @@ enum P2PFlowKind {
   ONCHAIN_IN
 }
 
-enum PositionSide {
-  LONG
-  SHORT
+enum DeploymentSide {
+  ATTACK
+  REINFORCE
 }
 
-enum PositionStatus {
+enum ActiveMissionStatus {
   OPEN
   CLOSED
 }
 
-enum PositionCloseReason {
+enum ActiveMissionCloseReason {
   TAKE_PROFIT
   STOP_LOSS
   LIQUIDATION
@@ -1618,17 +1592,17 @@ enum PositionCloseReason {
   SIGNAL_CLOSE
 }
 
-enum PositionMode {
+enum MissionMode {
   MARKET
-  CRYPTO_MARKET
+  MISSION
 }
 
-enum OrderType {
+enum DeploymentType {
   MARKET
   LIMIT
 }
 
-enum OrderStatus {
+enum DeploymentStatus {
   PENDING
   FILLED
   CANCELED
@@ -1739,11 +1713,11 @@ enum Currency {
 }
 
 enum GameCurrency {
-  USD
-  PCS
+  P1X
+  GOLD
 }
 
-enum WalletPool {
+enum MemoryCorePool {
   MAIN
   ACTIVITY
   TERMINAL
@@ -1752,57 +1726,43 @@ enum WalletPool {
 
 enum StrategyMode {
   BARBELL
-  SIGNAL_FOLLOW
+  MISSION_FOLLOW
 }
 
-enum WalletMode {
+enum MemoryCoreMode {
   CROSS
   ISOLATED
 }
 
-enum WalletDistributionType {
+enum MemoryCoreDistributionType {
   MANUAL
   AUTOMATIC
 }
 
-model WalletPoolBalance {
+model MemoryCorePoolBalance {
   id          String     @id @default(uuid())
-  walletId    String
-  pool        WalletPool
-  usdBalance  Decimal    @default(0) @db.Decimal(36, 0)
-  usdReserved Decimal    @default(0) @db.Decimal(36, 0)
+  memoryCoreId    String
+  pool        MemoryCorePool
+  p1xBalance  Decimal    @default(0) @db.Decimal(36, 0)
+  p1xReserved Decimal    @default(0) @db.Decimal(36, 0)
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
-  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  memoryCore MemoryCore @relation(fields: [memoryCoreId], references: [id], onDelete: Cascade)
 
-  @@unique([walletId, pool])
-  @@index([walletId])
+  @@unique([memoryCoreId, pool])
+  @@index([memoryCoreId])
 }
 
-model WalletDistribution {
+model MemoryCoreDistribution {
   id         String     @id @default(uuid())
-  walletId   String
-  pool       WalletPool
+  memoryCoreId   String
+  pool       MemoryCorePool
   percentage Int        @default(0)
 
-  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  memoryCore MemoryCore @relation(fields: [memoryCoreId], references: [id], onDelete: Cascade)
 
-  @@unique([walletId, pool])
-}
-
-enum SolanaLinkStatus {
-  NONE
-  PENDING
-  VERIFIED
-  REVOKED
-}
-
-enum SolanaWalletProvider {
-  PHANTOM
-  SOLFLARE
-  SLOPE
-  OTHER
+  @@unique([memoryCoreId, pool])
 }
 
 enum UserItemReservationStatus {
@@ -1878,9 +1838,9 @@ enum ParticipantStatus {
   FINISHED
 }
 
-enum OrderSource {
+enum DeploymentSource {
   MARKETPLACE
-  SIGNAL
+  MISSION
 }
 
 model UiErrorLog {
@@ -1902,12 +1862,12 @@ model UiErrorLog {
 // ===================== MARKETPLACE V2 =====================
 
 // Hangi item'ların trade edilebileceğini tanımlar (örn: GOLD/USD, GOLD/SILVER)
-model TradePair {
+model TechNetwork {
   id             String          @id @default(uuid())
   baseItemId     String // Satılan/alınan item (örn: GOLD)
-  quoteAsset     TradeQuoteAsset // USD veya başka bir item
+  quoteAsset     NetworkQuoteAsset // USD veya başka bir item
   quoteItemId    String? // quoteAsset = ITEM ise
-  status         TradePairStatus @default(ACTIVE)
+  status         TechNetworkStatus @default(ACTIVE)
   minQuantity    Int             @default(1)
   pricePrecision Int             @default(2)
 
@@ -1923,21 +1883,21 @@ model TradePair {
 
   baseItem  Item          @relation("TradePairBase", fields: [baseItemId], references: [id], onDelete: Cascade)
   quoteItem Item?         @relation("TradePairQuote", fields: [quoteItemId], references: [id], onDelete: Cascade)
-  orders    MarketOrder[]
-  trades    MarketTrade[]
+  orders    MarketDeployment[]
+  trades    MarketExchange[]
 
   @@unique([baseItemId, quoteAsset, quoteItemId])
   @@index([status])
 }
 
 // Alış/Satış Emirleri (Order Book)
-model MarketOrder {
+model MarketDeployment {
   id          String            @id @default(uuid())
   userId      String
-  tradePairId String
-  side        MarketOrderSide // BUY veya SELL
-  type        MarketOrderType // LIMIT veya MARKET
-  status      MarketOrderStatus @default(OPEN)
+  techNetworkId String
+  side        MarketDeploymentSide // BUY veya SELL
+  type        MarketDeploymentType // LIMIT veya MARKET
+  status      MarketDeploymentStatus @default(OPEN)
 
   price          Decimal?  @db.Decimal(36, 6) // LIMIT için zorunlu
   quantity       Int // Kaç adet item
@@ -1955,21 +1915,21 @@ model MarketOrder {
   cancelledAt DateTime?
 
   user            User                   @relation("MarketOrders", fields: [userId], references: [id], onDelete: Cascade)
-  tradePair       TradePair              @relation(fields: [tradePairId], references: [id], onDelete: Cascade)
-  buyTrades       MarketTrade[]          @relation("BuyerTrades")
-  sellTrades      MarketTrade[]          @relation("SellerTrades")
+  techNetwork       TechNetwork              @relation(fields: [techNetworkId], references: [id], onDelete: Cascade)
+  buyTrades       MarketExchange[]          @relation("BuyerTrades")
+  sellTrades      MarketExchange[]          @relation("SellerTrades")
   itemReservation MarketItemReservation?
 
-  @@index([tradePairId, side, status, price])
+  @@index([techNetworkId, side, status, price])
   @@index([userId, status])
   @@index([status, createdAt])
   @@index([type, status, expiresAt])
 }
 
 // İşlem Geçmişi (Trade History) - TradingView tarzı chart verisi için
-model MarketTrade {
+model MarketExchange {
   id          String @id @default(uuid())
-  tradePairId String
+  techNetworkId String
   buyOrderId  String
   sellOrderId String
   buyerId     String
@@ -1981,39 +1941,39 @@ model MarketTrade {
 
   executedAt DateTime @default(now())
 
-  tradePair TradePair   @relation(fields: [tradePairId], references: [id], onDelete: Cascade)
-  buyOrder  MarketOrder @relation("BuyerTrades", fields: [buyOrderId], references: [id], onDelete: Cascade)
-  sellOrder MarketOrder @relation("SellerTrades", fields: [sellOrderId], references: [id], onDelete: Cascade)
+  techNetwork TechNetwork   @relation(fields: [techNetworkId], references: [id], onDelete: Cascade)
+  buyOrder  MarketDeployment @relation("BuyerTrades", fields: [buyOrderId], references: [id], onDelete: Cascade)
+  sellOrder MarketDeployment @relation("SellerTrades", fields: [sellOrderId], references: [id], onDelete: Cascade)
 
-  @@index([tradePairId, executedAt])
+  @@index([techNetworkId, executedAt])
   @@index([buyerId, executedAt])
   @@index([sellerId, executedAt])
 }
 
 // ===================== MARKETPLACE V2 ENUMS =====================
 
-enum TradeQuoteAsset {
-  USD
+enum NetworkQuoteAsset {
+  P1X
   ITEM
 }
 
-enum TradePairStatus {
+enum TechNetworkStatus {
   ACTIVE
   PAUSED
   DEPRECATED
 }
 
-enum MarketOrderSide {
+enum MarketDeploymentSide {
   BUY
   SELL
 }
 
-enum MarketOrderType {
+enum MarketDeploymentType {
   LIMIT
   MARKET
 }
 
-enum MarketOrderStatus {
+enum MarketDeploymentStatus {
   OPEN
   PARTIAL
   FILLED
@@ -2037,7 +1997,7 @@ model MarketItemReservation {
   user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   item        Item        @relation(fields: [itemId], references: [id], onDelete: Cascade)
   userItem    UserItem    @relation(fields: [userItemId], references: [id], onDelete: Cascade)
-  marketOrder MarketOrder @relation(fields: [marketOrderId], references: [id], onDelete: Cascade)
+  marketOrder MarketDeployment @relation(fields: [marketOrderId], references: [id], onDelete: Cascade)
 
   @@index([userId, itemId, status])
   @@index([userItemId, status])
@@ -2122,4 +2082,87 @@ model LeaderboardRewardDistribution {
   meta          Json? // Store distribution stats (count, totalAmount etc.)
 
   @@unique([leaderboardId, periodType, periodStart])
+}
+
+// ===================== V3 MODELS =====================
+
+model UserBadge {
+  id              String   @id @default(uuid())
+  userId          String
+  slot            Int      // 1=LFA, 2=Prompt, 3=CryptoHighway
+  paragon         Int      @default(1000)
+  sourceItemIds   String[] // Deprecated — artık kullanılmıyor
+  selectedPassive String?  // Kullanıcının seçtiği pasif itemCode (modül havuzundan)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, slot])
+}
+
+model MemoryCoreLedger {
+  id        String   @id @default(uuid())
+  userId    String
+  operation String   // LFA_HARVEST, LAZY_TYCOON, EXCHANGE_BUY, EXCHANGE_SELL
+  amount    Decimal  @db.Decimal(36, 0)
+  balanceAfter Decimal @db.Decimal(36, 0)
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, operation])
+}
+
+model ExchangeOrder {
+  id         String    @id @default(uuid())
+  sellerId   String
+  buyerId    String?
+  userItemId String
+  itemId     String
+  priceP1x   Int
+  status     String    @default("LISTED") // LISTED, SOLD, CANCELLED
+  listedAt   DateTime  @default(now())
+  soldAt     DateTime?
+
+  seller User  @relation("ExchangeSeller", fields: [sellerId], references: [id])
+  buyer  User? @relation("ExchangeBuyer", fields: [buyerId], references: [id])
+  item   Item  @relation(fields: [itemId], references: [id])
+
+  @@index([status])
+  @@index([sellerId])
+  @@index([itemId, status])
+}
+
+model Prompt {
+  id          String   @id @default(uuid())
+  userId      String
+  technology  String   // BTC, ETH, SOL
+  directive   String   // ATTACK, REINFORCE
+  baseEnergy  Decimal  @db.Decimal(36, 0)
+  keyboard    String?  // equipped keyboard item code
+  status      String   @default("PENDING") // PENDING, ACTIVE, COMPLETED
+  createdAt   DateTime @default(now())
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activePrompt ActivePrompt?
+}
+
+model ActivePrompt {
+  id           String   @id @default(uuid())
+  promptId     String   @unique
+  userId       String
+  blockchain   String   // deployment index at entry
+  craftedP1x   Decimal  @default(0) @db.Decimal(36, 6)
+  energyP1x    Decimal  @db.Decimal(36, 6)
+  status       String   @default("ACTIVE") // ACTIVE, COMPLETED, FAILED
+  openedAt     DateTime @default(now())
+  closedAt     DateTime?
+
+  prompt Prompt @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
 }

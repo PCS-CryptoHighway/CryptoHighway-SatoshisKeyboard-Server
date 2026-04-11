@@ -37,21 +37,21 @@ async function selectGoalForBot(bot) {
             where: { userId: bot.userId },
             include: { poolBalances: true },
         });
-        const usdBalance = wallet
-            ? wallet.poolBalances.reduce((sum, pb) => sum + Number(pb.usdBalance), 0)
+        const p1xBalance = wallet
+            ? wallet.poolBalances.reduce((sum, pb) => sum + Number(pb.p1xBalance), 0)
             : 0;
         // Get tradeable items
-        const tradePairs = await db_1.default.tradePair.findMany({
-            where: { status: client_1.TradePairStatus.ACTIVE },
+        const techNetworks = await db_1.default.techNetwork.findMany({
+            where: { status: client_1.TechNetworkStatus.ACTIVE },
             include: { baseItem: true },
         });
-        const tradeableItemIds = [...new Set(tradePairs.map(p => p.baseItemId))];
+        const tradeableItemIds = [...new Set(techNetworks.map(p => p.baseItemId))];
         // Check for arbitrage opportunities first
         const arbitrageOps = await (0, bot_arbitrage_1.findArbitrageOpportunities)();
         if (arbitrageOps.length > 0 && bot.strategy === 'ARBITRAGEUR') {
             // Target the item with best arbitrage opportunity
             const bestOp = arbitrageOps[0];
-            const targetItem = tradePairs.find(p => p.baseItem.name.toLowerCase().replace(/\s+/g, '') === bestOp.itemName);
+            const targetItem = techNetworks.find(p => p.baseItem.name.toLowerCase().replace(/\s+/g, '') === bestOp.itemName);
             if (targetItem) {
                 return {
                     targetItemId: targetItem.baseItemId,
@@ -62,19 +62,19 @@ async function selectGoalForBot(bot) {
         }
         // For VALUE_HUNTER: Find undervalued items to acquire
         if (bot.strategy === 'VALUE_HUNTER' || bot.strategy === 'TREND_FOLLOWER') {
-            for (const pair of tradePairs) {
+            for (const pair of techNetworks) {
                 const itemName = pair.baseItem.name.toLowerCase().replace(/\s+/g, '');
                 const fairValue = (0, bot_fair_values_1.getFairValue)(itemName);
                 if (!fairValue)
                     continue;
                 const lastPrice = pair.lastPrice ? Number(pair.lastPrice) : 0;
-                const quoteAsset = pair.quoteAsset === 'USD' ? fairValue.usdValue : fairValue.goldValue;
+                const quoteAsset = pair.quoteAsset === 'P1X' ? fairValue.usdValue : fairValue.goldValue;
                 // If item is significantly undervalued AND we have funds
-                if (lastPrice < quoteAsset * 0.85 && usdBalance > lastPrice * 2) {
+                if (lastPrice < quoteAsset * 0.85 && p1xBalance > lastPrice * 2) {
                     return {
                         targetItemId: pair.baseItemId,
                         targetAction: 'ACQUIRE',
-                        targetQuantity: Math.min(3, Math.floor(usdBalance / lastPrice / 2)),
+                        targetQuantity: Math.min(3, Math.floor(p1xBalance / lastPrice / 2)),
                     };
                 }
             }
@@ -87,7 +87,7 @@ async function selectGoalForBot(bot) {
             const fairValue = (0, bot_fair_values_1.getFairValue)(itemName);
             if (!fairValue)
                 continue;
-            const pair = tradePairs.find(p => p.baseItemId === userItem.itemId && p.quoteAsset === 'USD');
+            const pair = techNetworks.find(p => p.baseItemId === userItem.itemId && p.quoteAsset === 'P1X');
             if (!pair)
                 continue;
             const lastPrice = pair.lastPrice ? Number(pair.lastPrice) : 0;
@@ -101,7 +101,7 @@ async function selectGoalForBot(bot) {
             }
         }
         // Default: Random item acquisition if we have funds
-        if (usdBalance > 100 && tradeableItemIds.length > 0) {
+        if (p1xBalance > 100 && tradeableItemIds.length > 0) {
             const randomItemId = tradeableItemIds[Math.floor(Math.random() * tradeableItemIds.length)];
             return {
                 targetItemId: randomItemId,
@@ -123,10 +123,10 @@ async function generatePlan(bot, targetItemId, targetAction, targetQuantity) {
     try {
         const steps = [];
         // Get all relevant pairs for this item
-        const pairs = await db_1.default.tradePair.findMany({
+        const pairs = await db_1.default.techNetwork.findMany({
             where: {
                 baseItemId: targetItemId,
-                status: client_1.TradePairStatus.ACTIVE,
+                status: client_1.TechNetworkStatus.ACTIVE,
             },
             include: { baseItem: true, quoteItem: true },
         });
@@ -139,8 +139,8 @@ async function generatePlan(bot, targetItemId, targetAction, targetQuantity) {
             where: { userId: bot.userId },
             include: { poolBalances: true },
         });
-        const usdBalance = wallet
-            ? wallet.poolBalances.reduce((sum, pb) => sum + Number(pb.usdBalance), 0)
+        const p1xBalance = wallet
+            ? wallet.poolBalances.reduce((sum, pb) => sum + Number(pb.p1xBalance), 0)
             : 0;
         const goldItem = await db_1.default.item.findFirst({
             where: { name: { contains: 'Gold', mode: 'insensitive' } },
@@ -153,18 +153,18 @@ async function generatePlan(bot, targetItemId, targetAction, targetQuantity) {
         const goldBalance = userGold?.quantity ?? 0;
         if (targetAction === 'ACQUIRE') {
             // Find best pair to buy from
-            const usdPair = pairs.find(p => p.quoteAsset === 'USD');
+            const usdPair = pairs.find(p => p.quoteAsset === 'P1X');
             const goldPair = pairs.find(p => p.quoteAsset === 'ITEM' && p.quoteItem?.name.toLowerCase() === 'gold');
             // Prefer USD if available
-            if (usdPair && usdBalance > 0) {
+            if (usdPair && p1xBalance > 0) {
                 const price = usdPair.lastPrice ? Number(usdPair.lastPrice) : 100;
                 steps.push({
                     action: 'BUY',
-                    tradePairId: usdPair.id,
+                    techNetworkId: usdPair.id,
                     pairName: `${usdPair.baseItem.name}/USD`,
                     quantity: targetQuantity,
                     maxPrice: Math.round(price * 1.05),
-                    quoteAsset: 'USD',
+                    quoteAsset: 'P1X',
                 });
             }
             else if (goldPair && goldBalance > 0) {
@@ -173,27 +173,27 @@ async function generatePlan(bot, targetItemId, targetAction, targetQuantity) {
                 const goldNeeded = goldPrice * targetQuantity;
                 if (goldBalance < goldNeeded && goldItem) {
                     // Need to buy Gold first
-                    const goldUsdPair = await db_1.default.tradePair.findFirst({
+                    const goldUsdPair = await db_1.default.techNetwork.findFirst({
                         where: {
                             baseItemId: goldItem.id,
-                            quoteAsset: 'USD',
-                            status: client_1.TradePairStatus.ACTIVE,
+                            quoteAsset: 'P1X',
+                            status: client_1.TechNetworkStatus.ACTIVE,
                         },
                     });
                     if (goldUsdPair) {
                         steps.push({
                             action: 'BUY',
-                            tradePairId: goldUsdPair.id,
+                            techNetworkId: goldUsdPair.id,
                             pairName: 'Gold/USD',
                             quantity: Math.ceil(goldNeeded - goldBalance),
                             maxPrice: 11000, // Fair value + buffer
-                            quoteAsset: 'USD',
+                            quoteAsset: 'P1X',
                         });
                     }
                 }
                 steps.push({
                     action: 'BUY',
-                    tradePairId: goldPair.id,
+                    techNetworkId: goldPair.id,
                     pairName: `${goldPair.baseItem.name}/Gold`,
                     quantity: targetQuantity,
                     maxPrice: Math.round((goldPair.lastPrice ? Number(goldPair.lastPrice) : 1) * 1.05),
@@ -203,16 +203,16 @@ async function generatePlan(bot, targetItemId, targetAction, targetQuantity) {
         }
         else {
             // LIQUIDATE - sell item
-            const usdPair = pairs.find(p => p.quoteAsset === 'USD');
+            const usdPair = pairs.find(p => p.quoteAsset === 'P1X');
             if (usdPair) {
                 const price = usdPair.lastPrice ? Number(usdPair.lastPrice) : 100;
                 steps.push({
                     action: 'SELL',
-                    tradePairId: usdPair.id,
+                    techNetworkId: usdPair.id,
                     pairName: `${usdPair.baseItem.name}/USD`,
                     quantity: targetQuantity,
                     minPrice: Math.round(price * 0.95),
-                    quoteAsset: 'USD',
+                    quoteAsset: 'P1X',
                 });
             }
         }

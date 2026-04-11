@@ -16,7 +16,7 @@ const handleCreateOrderStrategy = async (userId, payload, params) => {
     const minOrderCount = params?.minOrderCount || 1;
     const startOfDay = new Date();
     startOfDay.setUTCHours(0, 0, 0, 0);
-    const orderCount = await db_1.default.order.count({
+    const orderCount = await db_1.default.deployment.count({
         where: {
             userId: userId,
             createdAt: { gte: startOfDay },

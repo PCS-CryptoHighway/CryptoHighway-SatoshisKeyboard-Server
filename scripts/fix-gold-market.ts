@@ -75,10 +75,10 @@ async function main() {
     select: { userId: true, reservedAmount: true, side: true },
   });
 
-  // For BUY orders, release USD back to wallet
+  // For BUY orders, release USD back to memoryCore
   for (const order of cancelledOrders) {
     if (order.side === 'BUY' && order.reservedAmount) {
-      await prisma.wallet.update({
+      await prisma.memoryCore.update({
         where: { userId: order.userId },
         data: {
           usdReserved: { decrement: order.reservedAmount },

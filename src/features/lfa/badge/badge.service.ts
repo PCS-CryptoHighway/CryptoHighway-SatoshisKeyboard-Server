@@ -1,79 +1,41 @@
-import prisma from '../../../core/config/db';
+import { getBadgeSlot } from '../../v3-badge/badge.service';
 import logger from '../../../core/config/logger';
-import { HttpError } from '../../../core/types/error';
-import { prismaProblems } from '../../../utils/problems';
-import { calculateItemStats } from '../../items/item.blueprint';
-import { BADGE_SETS } from './badge.blueprint';
-import { ActiveBadgeView, BadgeStatusView, SetItemStatus } from './badge.types';
+import { BadgeStatusView } from './badge.types';
+
+const LFA_BADGE_SLOT = 1;
 
 /**
- * Kullanıcının badge durumunu hesaplar.
- * Equipped item'ları kontrol eder ve set tamamlanmışsa badge bilgisini döndürür.
+ * LFA badge durumunu V3 badge sisteminden döndürür.
+ * Geriye uyumluluk için eski BadgeStatusView formatına çevirir.
  */
 export async function getBadgeStatus(userId: string): Promise<BadgeStatusView> {
-  try {
-    logger.debug('badge.status.start', { userId });
+  const slot = await getBadgeSlot(userId, LFA_BADGE_SLOT);
 
-    // Kullanıcının LFA'da equipped tüm item kodlarını çek
-    const equippedItems = await prisma.userItemEquipment.findMany({
-      where: { userId, gameSlug: 'lfa' },
-      include: {
-        userItem: {
-          include: { item: { select: { itemCode: true } } },
-        },
-      },
-    });
-
-    const equippedCodes = new Set(equippedItems.map(e => e.userItem.item.itemCode));
-
-    // Şu an tek set var, ama ileride genişletilebilir
-    const setDef = BADGE_SETS[0];
-
-    const setItems: SetItemStatus[] = setDef.requiredItemCodes.map(code => ({
-      itemCode: code,
-      equipped: equippedCodes.has(code),
-    }));
-
-    const setComplete = setDef.requiredItemCodes.every(code => equippedCodes.has(code));
-
-    let activeBadge: ActiveBadgeView | null = null;
-
-    if (setComplete) {
-      const passives = calculateItemStats(setDef.badge.itemCode, setDef.badge.paragonLevel);
-      activeBadge = {
-        setId: setDef.setId,
-        itemCode: setDef.badge.itemCode,
-        displayName: setDef.badge.displayName,
-        description: setDef.badge.description,
-        passives: passives ?? {},
-      };
-    }
-
-    logger.info('badge.status.success', {
-      userId,
-      setComplete,
-      equippedCount: equippedCodes.size,
-      activeBadge: activeBadge?.itemCode ?? null,
-    });
-
-    return { setComplete, setItems, activeBadge };
-  } catch (error) {
-    if (error instanceof HttpError) throw error;
-    throw prismaProblems(error, 'Badge');
-  }
+  return {
+    setComplete: slot.setComplete,
+    setItems: slot.equippedItems.map(i => ({
+      itemCode: i.itemCode,
+      equipped: true,
+    })),
+    activeBadge: slot.setComplete && slot.selectedPassive ? {
+      setId: 'LFA_CORE_SET',
+      itemCode: slot.selectedPassive,
+      displayName: `${slot.selectedPassive} Badge`,
+      description: `Paragon ${slot.paragon} — Frame Level ${slot.frameLevel}`,
+      passives: slot.passives ?? {},
+    } : null,
+  };
 }
 
 /**
- * Kullanıcının aktif badge pasif efektlerini döndürür.
- * claimLfa() içinden çağrılır. Badge yoksa null döner.
+ * LFA badge pasif efektlerini döndürür.
  */
 export async function getActiveBadgePassives(
   userId: string,
 ): Promise<Record<string, number> | null> {
   try {
-    const status = await getBadgeStatus(userId);
-    if (!status.activeBadge) return null;
-    return status.activeBadge.passives;
+    const slot = await getBadgeSlot(userId, LFA_BADGE_SLOT);
+    return slot.passives;
   } catch (error) {
     logger.warn('badge.passives.error', { userId, error });
     return null;

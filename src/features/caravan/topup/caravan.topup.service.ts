@@ -7,7 +7,7 @@ import { ListItemRequest } from '../../../core/types/schema';
 import { createTopUpCommandSchema, updateTopUpCommandSchema } from './caravan.topup.schema';
 import { Prisma } from '@prisma/client';
 import { ensurePermission } from '../../../core/services/permission.service';
-import { buildOrderBy } from '../../../utils/order-by';
+import { buildOrderBy } from '../../../utils/deployment-by';
 import { CARAVAN_TOPUP_SORT_CFG, CARAVAN_TOPUP_CURSOR_DEFAULTS } from './caravan.topup.config';
 import { validate } from '../../../utils/validate';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';

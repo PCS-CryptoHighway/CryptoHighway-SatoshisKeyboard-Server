@@ -9,7 +9,7 @@ const permission_service_1 = require("../../../core/services/permission.service"
 const problems_1 = require("../../../utils/problems");
 const db_1 = __importDefault(require("../../../core/config/db"));
 const client_1 = require("@prisma/client");
-const order_by_1 = require("../../../utils/order-by");
+const deployment_by_1 = require("../../../utils/deployment-by");
 const filter_parser_1 = require("../../../utils/filter-parser");
 const user_store_config_1 = require("./user.store.config");
 const user_store_config_2 = require("./user.store.config");
@@ -32,7 +32,7 @@ const listUserStoreBids = async (userId, req) => {
         const where = {
             AND: [{ bidderId: userId }, (0, filter_parser_1.buildWhere)({ query })],
         };
-        const orderBy = (0, order_by_1.buildOrderBy)(sort, user_store_config_1.BID_SORT_CFG, user_store_config_2.BID_CURSOR_DEFAULTS);
+        const orderBy = (0, deployment_by_1.buildOrderBy)(sort, user_store_config_1.BID_SORT_CFG, user_store_config_2.BID_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         // çağrı
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
@@ -90,7 +90,7 @@ const listUserStoreItems = async (userId, req) => {
         const where = {
             AND: [{ sellerId: userId }, { status: 'ACTIVE', ...(0, filter_parser_1.buildWhere)({ query }) }],
         };
-        const orderBy = (0, order_by_1.buildOrderBy)(sort, user_store_config_1.ITEM_SORT_CFG, user_store_config_1.ITEM_CURSOR_DEFAULTS);
+        const orderBy = (0, deployment_by_1.buildOrderBy)(sort, user_store_config_1.ITEM_SORT_CFG, user_store_config_1.ITEM_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: db_1.default.storeItem.findMany,
@@ -125,7 +125,7 @@ const listUserStoreItemBids = async (userId, req) => {
             cursor,
             limit,
         });
-        const orderBy = (0, order_by_1.buildOrderBy)(sort, user_store_config_1.BID_SORT_CFG, user_store_config_2.BID_CURSOR_DEFAULTS);
+        const orderBy = (0, deployment_by_1.buildOrderBy)(sort, user_store_config_1.BID_SORT_CFG, user_store_config_2.BID_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: args => db_1.default.storeItemBid.findMany({
@@ -224,7 +224,7 @@ const listUserStoreSales = async (userId, req) => {
         const where = {
             AND: [{ sellerId: userId }, (0, filter_parser_1.buildWhere)({ query })],
         };
-        const orderBy = (0, order_by_1.buildOrderBy)(sort, user_store_config_1.SALE_SORT_CFG, user_store_config_1.SALE_CURSOR_DEFAULTS);
+        const orderBy = (0, deployment_by_1.buildOrderBy)(sort, user_store_config_1.SALE_SORT_CFG, user_store_config_1.SALE_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: args => db_1.default.storeSale.findMany({
@@ -279,7 +279,7 @@ const listUserStorePurchases = async (userId, req) => {
         const where = {
             AND: [{ buyerId: userId }, (0, filter_parser_1.buildWhere)({ query })],
         };
-        const orderBy = (0, order_by_1.buildOrderBy)(sort, user_store_config_1.SALE_SORT_CFG, user_store_config_1.SALE_CURSOR_DEFAULTS);
+        const orderBy = (0, deployment_by_1.buildOrderBy)(sort, user_store_config_1.SALE_SORT_CFG, user_store_config_1.SALE_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: args => db_1.default.storeSale.findMany({

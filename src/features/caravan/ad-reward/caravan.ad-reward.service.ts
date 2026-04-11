@@ -1,9 +1,9 @@
-import { WalletTransactionType } from '@prisma/client';
+import { MemoryCoreTransactionType } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import { createVerify } from 'crypto';
 import axios from 'axios';
 import prisma from '../../../core/config/db';
-import { depositFunds } from '../../wallet/wallet.service';
+import { depositFunds } from '../../memoryCore/memoryCore.service';
 import logger from '../../../core/config/logger';
 import { HttpError, ErrorCode } from '../../../core/types/error';
 
@@ -108,7 +108,7 @@ export async function processAdReward(query: SsvQuery): Promise<void> {
     );
   }
 
-  const existing = await prisma.walletTransaction.findFirst({
+  const existing = await prisma.memoryCoreTransaction.findFirst({
     where: {
       referenceId: transaction_id,
       referenceType: 'AD_REWARD',
@@ -127,7 +127,7 @@ export async function processAdReward(query: SsvQuery): Promise<void> {
       tx,
       { userId, amount, source: 'BALANCE' },
       {
-        type: WalletTransactionType.REWARD,
+        type: MemoryCoreTransactionType.REWARD,
         referenceId: transaction_id,
         referenceType: 'AD_REWARD',
         description: `Rewarded ad: ${transaction_id}`,

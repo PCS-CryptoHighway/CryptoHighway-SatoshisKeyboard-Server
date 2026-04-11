@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { LeaderboardPeriodType } from '@prisma/client';
 
 export const rewardItemSchema = z.object({
-  type: z.enum(['USD', 'PCS', 'ITEM', 'GOLD']),
+  type: z.enum(['P1X', 'GOLD', 'ITEM', 'GOLD']),
   amount: z.number().min(0),
   itemCode: z.string().optional(), // Required if type is ITEM
 });

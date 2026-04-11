@@ -1,7 +1,7 @@
 import { ListItemRequest } from '../../../core/types/schema';
 import logger from '../../../core/config/logger';
 import { buildWhere } from '../../../utils/filter-parser';
-import { buildOrderBy } from '../../../utils/order-by';
+import { buildOrderBy } from '../../../utils/deployment-by';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { Prisma, UserItemReservationStatus, MarketItemReservationStatus } from '@prisma/client';
 import { USER_ITEM_SORT_CFG, USER_ITEM_CURSOR_DEFAULTS } from './user.item.config';
@@ -16,6 +16,7 @@ import { ErrorCode, HttpError } from '../../../core/types/error';
 import prisma from '../../../core/config/db';
 import { reserveItemCommandSchema, transferItemCommandSchema } from './user.item.schema';
 import { TxOnly, Tx } from '../../../core/config/db';
+import { syncBadgeOnEquipChange } from '../../v3-badge/badge.service';
 
 /** Kullanıcının item'larını listeler (paged/list) — availableQuantity her zaman hesaplanır. */
 export async function getUserItems(req: ListItemRequest, userId: string) {
@@ -488,6 +489,10 @@ export async function getUserGameItems(userId: string, game: string): Promise<Us
           where: { status: MarketItemReservationStatus.ACTIVE },
           select: { quantity: true, consumedQuantity: true },
         },
+        userItemEquipments: {
+          where: { gameSlug: game },
+          select: { id: true },
+        },
       },
     });
 
@@ -522,6 +527,7 @@ export async function getUserGameItems(userId: string, game: string): Promise<Us
       itemCode: item.item.itemCode,
       categoryId: item.item.categoryId,
       availableQuantity: item.availableQuantity,
+      equippedCount: item.userItemEquipments.length,
     }));
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -715,9 +721,10 @@ export async function equipUserItem(
       const updated = await prisma.userItemEquipment.update({
         where: { id: existingEquip.id },
         data: { slot },
+        include: { userItem: { include: { item: true } } },
       });
       logger.info('user.item.equip.slot.updated', { userId, userItemId, gameSlug, slot });
-      return updated;
+      return { ...updated, name: updated.userItem.item.name, itemCode: updated.userItem.item.itemCode, imageUrl: updated.userItem.item.imageUrl, availableQuantity: updated.userItem.quantity, equippedCount: 1 };
     }
 
     // Aynı slot'ta başka item var mı? Varsa kaldır (swap)
@@ -733,10 +740,15 @@ export async function equipUserItem(
         gameSlug,
         slot,
       },
+      include: { userItem: { include: { item: true } } },
     });
 
-    logger.info('user.item.equip.success', { userId, userItemId, gameSlug, slot });
-    return equipment;
+    logger.info('user.item.equip.success', { userId, userItemId, gameSlug, slot, equippedCount: 1 });
+
+    // Badge paragon otomatik senkronizasyonu
+    syncBadgeOnEquipChange(userId, gameSlug).catch(e => logger.warn('[Badge] sync failed after equip', e));
+
+    return { ...equipment, name: equipment.userItem.item.name, itemCode: equipment.userItem.item.itemCode, imageUrl: equipment.userItem.item.imageUrl, availableQuantity: equipment.userItem.quantity, equippedCount: 1 };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'UserItemEquipment');
@@ -756,11 +768,15 @@ export async function unequipUserItem(userId: string, gameSlug: string, slot: nu
 
     if (deleted.count === 0) {
       logger.info('user.item.unequip.skip', { userId, gameSlug, slot, reason: 'no_equipment' });
-      return { unequipped: false };
+      return { unequipped: false, equippedCount: 0 };
     }
 
     logger.info('user.item.unequip.success', { userId, gameSlug, slot });
-    return { unequipped: true };
+
+    // Badge paragon otomatik senkronizasyonu — set kırıldıysa badge deaktif
+    syncBadgeOnEquipChange(userId, gameSlug).catch(e => logger.warn('[Badge] sync failed after unequip', e));
+
+    return { unequipped: true, equippedCount: 0 };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'UserItemEquipment');

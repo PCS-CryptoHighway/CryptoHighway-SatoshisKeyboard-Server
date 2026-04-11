@@ -5,7 +5,7 @@ import { validate } from '../../utils/validate';
 import { createUiLogRequestSchema, listUiLogQuerySchema } from './ui-log.schema';
 import logger from '../../core/config/logger';
 import { ListItemRequest } from '../../core/types/schema';
-import { buildOrderBy } from '../../utils/order-by';
+import { buildOrderBy } from '../../utils/deployment-by';
 import { buildWhere } from '../../utils/filter-parser';
 import { listWithCursorKeyset } from '../../utils/cursor-helper';
 

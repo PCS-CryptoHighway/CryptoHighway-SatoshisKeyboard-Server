@@ -12,7 +12,7 @@ import { CaravanItem, CaravanItemStatus, Prisma } from '@prisma/client';
 import { ensurePermission, hasRole } from '../../../core/services/permission.service';
 import { ListItemRequest } from '../../../core/types/schema';
 import { CARAVAN_ITEM_CURSOR_DEFAULTS, CARAVAN_ITEM_SORT_CFG } from './caravan.item.config';
-import { buildOrderBy } from '../../../utils/order-by';
+import { buildOrderBy } from '../../../utils/deployment-by';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { CaravanItemModel } from './caravan.item.types';
 import { buildWhere } from '../../../utils/filter-parser';

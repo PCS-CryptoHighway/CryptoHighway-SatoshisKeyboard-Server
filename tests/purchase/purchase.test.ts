@@ -48,13 +48,13 @@ const getUserItems = async (
   return response.body.data[0] ?? null;
 };
 
-const getUserWallet = async (user: { idToken: string; localId: string }) => {
+const getUserMemoryCore = async (user: { idToken: string; localId: string }) => {
   const response = await request(app)
-    .get(`/users/${user.localId}/wallet`)
+    .get(`/users/${user.localId}/memoryCore`)
     .set('Authorization', `Bearer ${user.idToken}`);
   expect(response.status).toBe(200);
   expect(response.body.data).toBeDefined();
-  console.log('User Wallet', { user: user.localId, wallet: response.body.data });
+  console.log('User MemoryCore', { user: user.localId, memoryCore: response.body.data });
   return response.body.data;
 };
 
@@ -75,8 +75,8 @@ describe('POST /purchases', () => {
   });
 
   it('POST /purchases happy path for topup', async () => {
-    const wallet = await getUserWallet(user);
-    const usdBalance = Number(wallet.usdBalance);
+    const memoryCore = await getUserMemoryCore(user);
+    const usdBalance = Number(memoryCore.usdBalance);
     const res = await purchase(user, {
       type: 'TOPUP',
       topupId: 'topup-001',
@@ -84,8 +84,8 @@ describe('POST /purchases', () => {
       provider: 'APPLE',
     });
     expect(res.status).toBe(200);
-    const afterWallet = await getUserWallet(user);
-    const afterUsdBalance = Number(afterWallet.usdBalance);
+    const afterMemoryCore = await getUserMemoryCore(user);
+    const afterUsdBalance = Number(afterMemoryCore.usdBalance);
     expect(afterUsdBalance).toBe(usdBalance + 100);
   });
 
@@ -106,8 +106,8 @@ describe('POST /purchases', () => {
   });
 
   it('POST /purchases failed path for invalid topup', async () => {
-    const wallet = await getUserWallet(user);
-    const usdBalance = Number(wallet.usdBalance);
+    const memoryCore = await getUserMemoryCore(user);
+    const usdBalance = Number(memoryCore.usdBalance);
     const res = await purchase(user, {
       type: 'TOPUP',
       topupId: 'topup-001',
@@ -115,8 +115,8 @@ describe('POST /purchases', () => {
       provider: 'APPLE',
     });
     expect(res.status).toBe(400);
-    const afterWallet = await getUserWallet(user);
-    const afterUsdBalance = Number(afterWallet.usdBalance);
+    const afterMemoryCore = await getUserMemoryCore(user);
+    const afterUsdBalance = Number(afterMemoryCore.usdBalance);
     expect(afterUsdBalance).toBe(usdBalance);
   });
 
@@ -133,8 +133,8 @@ describe('POST /purchases', () => {
   });
 
   it('POST /purchases failed path for invalid topup', async () => {
-    const wallet = await getUserWallet(user);
-    const usdBalance = Number(wallet.usdBalance);
+    const memoryCore = await getUserMemoryCore(user);
+    const usdBalance = Number(memoryCore.usdBalance);
     const res = await purchase(user, {
       type: 'TOPUP',
       topupId: 'invalid-topup-id',
@@ -142,14 +142,14 @@ describe('POST /purchases', () => {
       provider: 'APPLE',
     });
     expect(res.status).toBe(404);
-    const afterWallet = await getUserWallet(user);
-    const afterUsdBalance = Number(afterWallet.usdBalance);
+    const afterMemoryCore = await getUserMemoryCore(user);
+    const afterUsdBalance = Number(afterMemoryCore.usdBalance);
     expect(afterUsdBalance).toBe(usdBalance);
   });
 
   it('POST /purchases failed path for invalid body', async () => {
-    const wallet = await getUserWallet(user);
-    const usdBalance = Number(wallet.usdBalance);
+    const memoryCore = await getUserMemoryCore(user);
+    const usdBalance = Number(memoryCore.usdBalance);
     const res = await purchase(user, {
       type: 'INVALID' as 'ITEM' | 'TOPUP',
       topupId: 'invalid-topup-id',
@@ -157,8 +157,8 @@ describe('POST /purchases', () => {
       provider: 'INVALID' as 'APPLE' | 'GOOGLE',
     });
     expect(res.status).toBe(400);
-    const afterWallet = await getUserWallet(user);
-    const afterUsdBalance = Number(afterWallet.usdBalance);
+    const afterMemoryCore = await getUserMemoryCore(user);
+    const afterUsdBalance = Number(afterMemoryCore.usdBalance);
     expect(afterUsdBalance).toBe(usdBalance);
   });
 });

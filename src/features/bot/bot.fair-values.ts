@@ -78,12 +78,12 @@ export function getFairValue(itemName: string): ItemFairValue | null {
 export function isPriceFair(
   itemName: string,
   currentPrice: number,
-  quoteAsset: 'USD' | 'GOLD',
+  quoteAsset: 'P1X' | 'GOLD',
 ): boolean {
   const fair = getFairValue(itemName);
   if (!fair) return true; // Unknown item, assume fair
 
-  const fairPrice = quoteAsset === 'USD' ? fair.usdValue : fair.goldValue;
+  const fairPrice = quoteAsset === 'P1X' ? fair.usdValue : fair.goldValue;
   const minPrice = fairPrice * (1 - fair.volatility);
   const maxPrice = fairPrice * (1 + fair.volatility);
 
@@ -97,12 +97,12 @@ export function isPriceFair(
 export function getPriceDeviation(
   itemName: string,
   currentPrice: number,
-  quoteAsset: 'USD' | 'GOLD',
+  quoteAsset: 'P1X' | 'GOLD',
 ): number {
   const fair = getFairValue(itemName);
   if (!fair) return 0;
 
-  const fairPrice = quoteAsset === 'USD' ? fair.usdValue : fair.goldValue;
+  const fairPrice = quoteAsset === 'P1X' ? fair.usdValue : fair.goldValue;
   return (currentPrice - fairPrice) / fairPrice;
 }
 
@@ -115,7 +115,7 @@ export function findBetterDeal(
   usdPrice: number,
   goldPrice: number,
   goldUsdRate: number,
-): 'USD' | 'GOLD' | 'EQUAL' {
+): 'P1X' | 'GOLD' | 'EQUAL' {
   // Convert gold price to USD equivalent
   const goldPriceInUsd = goldPrice * goldUsdRate;
 
@@ -123,7 +123,7 @@ export function findBetterDeal(
   const threshold = 0.05;
 
   if (usdPrice < goldPriceInUsd * (1 - threshold)) {
-    return 'USD'; // USD is cheaper
+    return 'P1X'; // USD is cheaper
   }
   if (goldPriceInUsd < usdPrice * (1 - threshold)) {
     return 'GOLD'; // Gold is cheaper

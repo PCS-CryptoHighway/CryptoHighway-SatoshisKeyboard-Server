@@ -1,11 +1,11 @@
 import { NextFunction, Response } from 'express';
 import { AuthRequest } from '../../core/types/request';
-import { claimLfa, submitLfaScore, getUserLfaStats } from './lfa.service';
+import { claimLfa, startLfaOnegetsu, submitLfaScore, getUserLfaStats } from './lfa.service';
 import { getBadgeStatus } from './badge/badge.service';
 import { HttpError } from '../../core/types/error';
 import { LeaderboardPeriodType } from '@prisma/client';
 import { getEquippedGameItems } from '../user/item/user.item.service';
-import { getWalletByUserId } from '../wallet/wallet.service';
+import { getMemoryCoreByUserId } from '../memoryCore/memoryCore.service';
 import { getUserGameItems } from '../user/item/user.item.service';
 import { calculateItemStats, ITEM_BLUEPRINTS } from '../items/item.blueprint';
 import prisma from '../../core/config/db';
@@ -17,8 +17,20 @@ export const claimLfaHandler = async (req: AuthRequest, res: Response, next: Nex
       userId,
       combo: req.body.combo,
     };
-    await claimLfa(command);
-    res.status(204).send();
+    const result = await claimLfa(command);
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
+export const startLfaOnegetsuHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.user?.uid;
+    const command = { userId };
+    const result = await startLfaOnegetsu(command);
+    res.status(200).json({ data: result });
   } catch (error) {
     next(error);
   }
@@ -37,8 +49,8 @@ export const submitLfaScoreHandler = async (
       score,
       mr,
     };
-    await submitLfaScore(command);
-    res.status(204).send();
+    const result = await submitLfaScore(command);
+    res.status(200).json({ data: result });
   } catch (error) {
     next(error);
   }
@@ -76,7 +88,14 @@ export const getBadgeStatusHandler = async (
       throw new HttpError(401, 'Unauthorized');
     }
     const status = await getBadgeStatus(userId);
-    res.json({ data: status });
+    const response = {
+      ...status,
+      activeBadge: status.activeBadge ? {
+        ...status.activeBadge,
+        passives: Object.entries(status.activeBadge.passives).map(([key, value]) => ({ key, value })),
+      } : null,
+    };
+    res.json({ data: response });
   } catch (error) {
     next(error);
   }
@@ -98,8 +117,8 @@ export const getLfaDebugHandler = async (
     }
 
     // Tüm verileri paralel çek
-    const [wallet, equippedItems, gameItems, badgeStatus, lfaStats] = await Promise.all([
-      getWalletByUserId(userId).catch(() => null),
+    const [memoryCore, equippedItems, gameItems, badgeStatus, lfaStats] = await Promise.all([
+      getMemoryCoreByUserId(userId).catch(() => null),
       getEquippedGameItems(userId, 'lfa').catch(() => []),
       getUserGameItems(userId, 'lfa').catch(() => []),
       getBadgeStatus(userId),
@@ -134,10 +153,10 @@ export const getLfaDebugHandler = async (
     res.json({
       data: {
         userId,
-        wallet: wallet ? {
-          id: wallet.id,
-          usdBalance: wallet.usdBalance?.toString(),
-          usdReserved: wallet.usdReserved?.toString(),
+        memoryCore: memoryCore ? {
+          id: memoryCore.id,
+          p1xBalance: memoryCore.p1xBalance?.toString(),
+          p1xReserved: memoryCore.p1xReserved?.toString(),
         } : null,
         lfa: {
           equippedItems: equippedWithStats,

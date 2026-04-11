@@ -44,7 +44,7 @@ const problems_1 = require("../../../utils/problems");
 const validate_1 = require("../../../utils/validate");
 const error_1 = require("../../../core/types/error");
 const reward_campaign_schema_1 = require("./reward.campaign.schema");
-const order_by_1 = require("../../../utils/order-by");
+const deployment_by_1 = require("../../../utils/deployment-by");
 const cursor_helper_1 = require("../../../utils/cursor-helper");
 const filter_parser_1 = require("../../../utils/filter-parser");
 const reward_campaign_config_1 = require("./reward.campaign.config");
@@ -187,7 +187,7 @@ const getRewardCampaigns = async (req) => {
             query,
             searchFields: ['name'],
         });
-        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, reward_campaign_config_1.REWARD_CAMPAIGN_SORT_CFG, reward_campaign_config_1.REWARD_CAMPAIGN_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, reward_campaign_config_1.REWARD_CAMPAIGN_SORT_CFG, reward_campaign_config_1.REWARD_CAMPAIGN_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: db_1.default.rewardCampaign.findMany,

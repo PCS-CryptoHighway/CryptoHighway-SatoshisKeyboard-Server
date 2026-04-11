@@ -2,7 +2,7 @@ import { GameCurrency, StoreItemBidStatus } from '@prisma/client';
 import logger from '../../../core/config/logger';
 import prisma from '../../../core/config/db';
 import { onPurchaseCompleted } from '../item/store.item.event';
-import { releaseFunds } from '../../wallet/wallet.service';
+import { releaseFunds } from '../../memoryCore/memoryCore.service';
 import { Decimal } from '@prisma/client/runtime/library';
 
 const sleep = (ms: number) => new Promise(res => setTimeout(res, ms));
@@ -50,7 +50,7 @@ async function cancelAllOpenBidsForItem(storeItemId: string) {
         id: true,
         bidderId: true,
         bid: true, // Decimal
-        currency: true, // örn: 'USD' | 'PCS'
+        currency: true, // örn: 'P1X' | 'GOLD'
       },
     });
 

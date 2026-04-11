@@ -29,7 +29,7 @@ router.use(requirePermission('bot/ADMIN', ['ADMIN']));
  *             schema:
  *               $ref: '#/components/schemas/DataResponse'
  */
-// Setup bots with wallets and items
+// Setup bots with memoryCores and items
 router.post('/setup', setupBotsHandler);
 
 /**

@@ -2,46 +2,46 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.seedNotificationTemplates = exports.NOTIFICATION_TEMPLATES = void 0;
 exports.NOTIFICATION_TEMPLATES = [
-    // 1. Marketplace İşlemleri
+    // 1. Grid Exchange Operations
     {
-        key: 'marketplace_order_created',
-        deepLink: '/market/orders',
+        key: 'marketplace_deployment_created',
+        deepLink: '/market/deployments',
         variants: [
-            { locale: 'tr-TR', title: 'Limit emri oluşturuldu', body: '{{side}} yönünde {{quantity}} adet limit emrin açıldı.' },
-            { locale: 'en-US', title: 'Limit order created', body: 'Your {{side}} limit order for {{quantity}} units is now open.' }
+            { locale: 'tr-TR', title: 'Grid konuslandirmasi olusturuldu', body: '{{side}} yonunde {{quantity}} adet grid konuslandirman aktif.' },
+            { locale: 'en-US', title: 'Grid deployment created', body: 'Your {{side}} grid deployment for {{quantity}} units is now active.' }
         ]
     },
     {
-        key: 'marketplace_order_cancelled',
-        deepLink: '/market/orders',
+        key: 'marketplace_deployment_cancelled',
+        deepLink: '/market/deployments',
         variants: [
-            { locale: 'tr-TR', title: 'Emir iptal edildi', body: '{{side}} yönündeki {{quantity}} adet emrin iptal edildi.' },
-            { locale: 'en-US', title: 'Order cancelled', body: 'Your {{side}} order for {{quantity}} units has been cancelled.' }
+            { locale: 'tr-TR', title: 'Konuslandirma iptal edildi', body: '{{side}} yonundeki {{quantity}} adet konuslandirman iptal edildi.' },
+            { locale: 'en-US', title: 'Deployment cancelled', body: 'Your {{side}} deployment for {{quantity}} units has been cancelled.' }
         ]
     },
     {
-        key: 'marketplace_order_filled',
-        deepLink: '/market/orders',
+        key: 'marketplace_deployment_filled',
+        deepLink: '/market/deployments',
         variants: [
-            { locale: 'tr-TR', title: 'Emir gerçekleşti', body: '{{side}} yönündeki emrin tamamen gerçekleşti ({{filledQuantity}} adet).' },
-            { locale: 'en-US', title: 'Order filled', body: 'Your {{side}} order has been fully executed ({{filledQuantity}} units).' }
+            { locale: 'tr-TR', title: 'Konuslandirma tamamlandi', body: '{{side}} yonundeki konuslandirman tamamlandi ({{filledQuantity}} adet).' },
+            { locale: 'en-US', title: 'Deployment complete', body: 'Your {{side}} deployment has been fully executed ({{filledQuantity}} units).' }
         ]
     },
     {
-        key: 'marketplace_order_expired',
-        deepLink: '/market/orders',
+        key: 'marketplace_deployment_expired',
+        deepLink: '/market/deployments',
         variants: [
-            { locale: 'tr-TR', title: 'Limit emir süresi doldu', body: '{{side}} yönündeki {{quantity}} adet limit emrinin süresi doldu ve otomatik iptal edildi.' },
-            { locale: 'en-US', title: 'Limit order expired', body: 'Your {{side}} limit order for {{quantity}} units expired and was automatically cancelled.' }
+            { locale: 'tr-TR', title: 'Konuslandirma suresi doldu', body: '{{side}} yonundeki {{quantity}} adet konuslandirmanin suresi doldu.' },
+            { locale: 'en-US', title: 'Deployment expired', body: 'Your {{side}} deployment for {{quantity}} units expired and was automatically cancelled.' }
         ]
     },
-    // 2. Terminal (Trade) İşlemleri
+    // 2. Terminal Operations
     {
-        key: 'trade_order_filled',
+        key: 'deployment_filled',
         deepLink: '/terminal',
         variants: [
-            { locale: 'tr-TR', title: 'İşlem emri gerçekleşti', body: '{{symbol}} paritesindeki emriniz {{quantity}} miktarında gerçekleşti.' },
-            { locale: 'en-US', title: 'Trade order executed', body: 'Your order for {{symbol}} has been executed for {{quantity}} units.' }
+            { locale: 'tr-TR', title: 'Konuslandirma tamamlandi', body: '{{symbol}} agindaki konuslandirman {{quantity}} birim olarak tamamlandi.' },
+            { locale: 'en-US', title: 'Deployment executed', body: 'Your deployment for {{symbol}} has been executed for {{quantity}} units.' }
         ]
     },
     // 3. Mağaza (Store) İşlemleri
@@ -136,60 +136,44 @@ exports.NOTIFICATION_TEMPLATES = [
             { locale: 'en-US', title: '🏆 Leaderboard Reward!', body: 'Congratulations! You placed rank {{rank}} on the {{leaderboardId}} {{periodType}} leaderboard and received a reward!' }
         ]
     },
-    // 7. Kaldıraç Pozisyon (Leverage Positions)
+    // 7. Active Missions (Operations)
     {
-        key: 'trade_position_opened',
+        key: 'mission_deployed',
         deepLink: '/terminal',
         variants: [
-            { locale: 'tr-TR', title: 'Pozisyon Açıldı', body: '{{symbol}} paritesinde {{side}} yönünde {{leverage}}x kaldıraçlı pozisyon açıldı.' },
-            { locale: 'en-US', title: 'Position Opened', body: 'A {{side}} position with {{leverage}}x leverage has been opened for {{symbol}}.' }
+            { locale: 'tr-TR', title: 'Operasyon Baslatildi', body: 'P1XEL {{symbol}} agina konuslandirildi.' },
+            { locale: 'en-US', title: 'Mission Deployed', body: 'P1XEL deployed to {{symbol}} network.' }
         ]
     },
     {
-        key: 'trade_position_closed',
+        key: 'mission_completed',
         deepLink: '/terminal',
         variants: [
-            { locale: 'tr-TR', title: 'Pozisyon Kapatıldı', body: '{{symbol}} paritesindeki pozisyonun {{price}} fiyatından kapatıldı.' },
-            { locale: 'en-US', title: 'Position Closed', body: 'Your {{symbol}} position has been closed at {{price}}.' }
+            { locale: 'tr-TR', title: 'Operasyon Tamamlandi', body: '{{symbol}} agindaki operasyonun tamamlandi.' },
+            { locale: 'en-US', title: 'Mission Completed', body: 'Your {{symbol}} mission has been completed.' }
         ]
     },
     {
-        key: 'trade_position_tp',
+        key: 'mission_failed',
         deepLink: '/terminal',
         variants: [
-            { locale: 'tr-TR', title: 'Kar Al Tetiklendi ✅', body: '{{symbol}} paritesindeki pozisyonun {{price}} fiyatından kar al ile kapandı.' },
-            { locale: 'en-US', title: 'Take Profit Triggered ✅', body: 'Your {{symbol}} position was closed at {{price}} via take profit.' }
+            { locale: 'tr-TR', title: 'Operasyon Basarisiz', body: '{{symbol}} agindaki operasyon basarisiz oldu. Enerji Memory Core\'a iade edildi.' },
+            { locale: 'en-US', title: 'Mission Failed', body: 'Mission failed on {{symbol}} network. Energy returned to Memory Core.' }
+        ]
+    },
+    // 8. Intel (Missions)
+    {
+        key: 'mission_created',
+        variants: [
+            { locale: 'tr-TR', title: 'Yeni Gorev Geldi!', body: 'Yeni bir gorev yayinlandi. Radarini kontrol et!' },
+            { locale: 'en-US', title: 'New Mission Available!', body: 'A new mission has been published. Check your radar!' }
         ]
     },
     {
-        key: 'trade_position_sl',
-        deepLink: '/terminal',
+        key: 'mission_updated',
         variants: [
-            { locale: 'tr-TR', title: 'Zarar Durdur Tetiklendi ⚠️', body: '{{symbol}} paritesindeki pozisyonun {{price}} fiyatından zarar durdur ile kapandı.' },
-            { locale: 'en-US', title: 'Stop Loss Triggered ⚠️', body: 'Your {{symbol}} position was closed at {{price}} via stop loss.' }
-        ]
-    },
-    {
-        key: 'trade_position_liquidated',
-        deepLink: '/terminal',
-        variants: [
-            { locale: 'tr-TR', title: 'Pozisyon Tasfiye Edildi 🔴', body: '{{symbol}} paritesindeki pozisyonun {{price}} fiyatından tasfiye edildi. Tüm marjin kaybedildi.' },
-            { locale: 'en-US', title: 'Position Liquidated 🔴', body: 'Your {{symbol}} position was liquidated at {{price}}. All margin has been lost.' }
-        ]
-    },
-    // 8. Sinyaller (Signals)
-    {
-        key: 'signal_created',
-        variants: [
-            { locale: 'tr-TR', title: 'Yeni Sinyal Geldi! 📈', body: 'Yeni bir sinyal yayınlandı. Beklenen trend: {{marketTrend}}. Hemen incele!' },
-            { locale: 'en-US', title: 'New Signal is Here! 📈', body: 'A new signal has been published. Expected trend: {{marketTrend}}. Check it out now!' }
-        ]
-    },
-    {
-        key: 'signal_updated',
-        variants: [
-            { locale: 'tr-TR', title: 'Sinyal Güncellendi! 🔄', body: 'Aktif bir sinyal güncellendi. Beklenen trend: {{marketTrend}}. Yeni detayları incele.' },
-            { locale: 'en-US', title: 'Signal Updated! 🔄', body: 'An active signal has been updated. Expected trend: {{marketTrend}}. Check the latest details.' }
+            { locale: 'tr-TR', title: 'Gorev Guncellendi!', body: 'Aktif gorev guncellendi. Yeni detaylari incele.' },
+            { locale: 'en-US', title: 'Mission Updated!', body: 'Active mission has been updated. Check the latest details.' }
         ]
     }
 ];

@@ -13,7 +13,7 @@ const error_1 = require("../../../core/types/error");
 const problems_1 = require("../../../utils/problems");
 const store_item_schema_1 = require("./store.item.schema");
 const store_item_config_1 = require("./store.item.config");
-const order_by_1 = require("../../../utils/order-by");
+const deployment_by_1 = require("../../../utils/deployment-by");
 const filter_parser_1 = require("../../../utils/filter-parser");
 const wallet_service_1 = require("../../wallet/wallet.service");
 const store_item_event_1 = require("./store.item.event");
@@ -38,7 +38,7 @@ const createStoreItem = async (command) => {
                 data: {
                     userItemId: data.userItemId,
                     sellerId: data.sellerId,
-                    currency: client_1.GameCurrency.USD,
+                    currency: client_1.GameCurrency.GOLD,
                     price: new client_1.Prisma.Decimal(data.price),
                     quantity: data.quantity,
                     note: data.note,
@@ -252,7 +252,7 @@ const listStoreItem = async (req) => {
         const where = {
             AND: [baseWhere, enforcedStatus],
         };
-        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, store_item_config_1.STORE_ITEM_SORT_CFG, store_item_config_1.STORE_ITEM_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, store_item_config_1.STORE_ITEM_SORT_CFG, store_item_config_1.STORE_ITEM_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: db_1.default.storeItem.findMany,

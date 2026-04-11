@@ -1,177 +1,115 @@
-import prisma from '../../core/config/db';
-import { HttpError } from '../../core/types/error';
-import { prismaProblems } from '../../utils/problems';
-import { validate } from '../../utils/validate';
-import { depositFunds } from '../wallet/wallet.service';
-import { lfaClaimCommandSchema, lfaSubmitScoreCommandSchema } from './lfa.schema';
-import { leaderboardQueue } from '../leaderboard/leaderboard.queue';
-import { LeaderboardPeriodType } from '@prisma/client';
-import { getPeriodStartsForDate } from '../../utils/time';
-import logger from '../../core/config/logger';
-import { calculateItemStats } from '../items/item.blueprint';
-import { getActiveBadgePassives } from './badge/badge.service';
+import { LFA_CONFIG } from "./lfa.config";
+import { LFARedisState, LFAActionType, LFActionPayload } from "./lfa.types";
+import { processBiologicalInput, getLFAState } from "./lfa.redis";
+import { LFAWaterfallService } from "./lfa.waterfall";
+import { LFALeaderboardService } from "./lfa.leaderboard";
+import logger from "../../core/config/logger";
 
-export const claimLfa = async (cmd: unknown) => {
-  try {
-    const parsed = validate(lfaClaimCommandSchema, cmd);
-    const { userId, combo } = parsed;
+/**
+ * Transforms string BigInt representations into the LFA Formatting UI abbreviation scale natively.
+ * Uses string length mapping to determine suffixes seamlessly up to 33+ digits (Dc).
+ */
+export const formatHugeNumber = (rawStringNumber: string): string => {
+    // Determine number of zeros associated with abbreviations in the config
+    // "1e3" -> 3 zeros (K), "1e33" -> 33 zeros (Dc)
+    if (rawStringNumber.length <= 3) {
+        return rawStringNumber; // e.g. "999"
+    }
 
-    await prisma.$transaction(async tx => {
-      // 1. Check if ULTIMATE_MASTER is equipped for LFA
-      const equippedUltimate = await tx.userItemEquipment.findFirst({
-        where: {
-          userId,
-          gameSlug: 'lfa', // LFA game slug
-          userItem: {
-            item: { itemCode: 'ULTIMATE_MASTER' }
-          }
-        },
-        include: {
-          userItem: true
+    for (const abv of LFA_CONFIG.ABBREVIATIONS) {
+        const magnitude = parseInt(abv.value.split("e")[1], 10);
+        // Ex: 10^3 means string length of 4 (e.g. 1000)
+        // If string length is strictly greater than magnitude, it fits.
+        if (rawStringNumber.length > magnitude) {
+            // "14500" (len 5). magnitude 3 (K).
+            // Value is 14.5K
+            const integerPartLength = rawStringNumber.length - magnitude;
+            const integerPart = rawStringNumber.slice(0, integerPartLength);
+            const decimalPart = rawStringNumber.slice(integerPartLength, integerPartLength + 1);
+
+            let displayVal = integerPart;
+            if (decimalPart !== "0") {
+                displayVal += "." + decimalPart;
+            }
+            return `${displayVal}${abv.symbol}`;
         }
-      });
+    }
 
-      let finalAmount = combo;
-
-      if (equippedUltimate) {
-        // 2. Calculate multiplier based on level
-        const stats = calculateItemStats('ULTIMATE_MASTER', equippedUltimate.userItem.level);
-        if (stats && stats.usdMultiplier) {
-          finalAmount = combo * stats.usdMultiplier;
-          logger.info(`LFA Claim: Equipped multiplier applied. Original: ${combo}, Multiplier: ${stats.usdMultiplier}, Final: ${finalAmount}`);
-        }
-      }
-
-      // 3. Badge passive: if all 3 set items equipped, add badge multiplier
-      const badgePassives = await getActiveBadgePassives(userId);
-      if (badgePassives && badgePassives.usdMultiplier) {
-        const badgeBonus = combo * badgePassives.usdMultiplier;
-        finalAmount += badgeBonus;
-        logger.info(`LFA Claim: Badge passive applied. Badge multiplier: ${badgePassives.usdMultiplier}, Badge bonus: ${badgeBonus}, New total: ${finalAmount}`);
-      }
-
-      // 4. Deposit final calculated amount
-      await depositFunds(tx, {
-        userId: userId,
-        amount: finalAmount,
-      });
-    });
-  } catch (error) {
-    if (error instanceof HttpError) throw error;
-    throw prismaProblems(error, 'Lfa');
-  }
+    return rawStringNumber;
 };
 
-export const submitLfaScore = async (cmd: unknown) => {
-  try {
-    const parsed = validate(lfaSubmitScoreCommandSchema, cmd);
-    const { userId, score, mr } = parsed;
-
-    const scoredAt = new Date();
-
-    await prisma.lFAScoreEntry.create({
-      data: {
-        userId,
-        score,
-        mr,
-        scoredAt,
-      },
-    });
-
-    await leaderboardQueue.add('entry', {
-      kind: 'LFA',
-      userId,
-      score,
-      mr,
-      scoredAt: scoredAt.toISOString(),
-    });
-  } catch (error) {
-    if (error instanceof HttpError) throw error;
-    throw prismaProblems(error, 'Lfa');
-  }
-};
-
-function resolveCurrentPeriod(type: LeaderboardPeriodType): { periodStart: Date } {
-  const now = new Date();
-  const periods = getPeriodStartsForDate(now);
-
-  const match = periods.find(p => p.periodType === type);
-  return { periodStart: match ? match.periodStart : new Date(0) };
+// Represents the output returned back to UI via Socket
+export interface LFAPendingStateResponse {
+    rawCombo: string;
+    displayCombo: string;
+    rawScore: string;
+    displayScore: string;
+    isOmegatsuActive: boolean;
+    isOmegatsuTriggered: boolean;
 }
 
-export const getUserLfaStats = async (
-  userId: string,
-  periodType: LeaderboardPeriodType = 'DAILY',
-) => {
-  const { periodStart } = resolveCurrentPeriod(periodType);
-  logger.debug('getUserLfaStats.start', { userId, periodType, periodStart });
-
-  const bestEntry = await prisma.lfaLeaderboard.findUnique({
-    where: {
-      userId_periodType_periodStart: {
-        userId,
-        periodType,
-        periodStart,
-      },
-    },
-  });
-
-  let bestRank = null;
-  if (bestEntry) {
-    const betterCount = await prisma.lfaLeaderboard.count({
-      where: {
-        periodType,
-        periodStart,
-        OR: [
-          { bestScore: { gt: bestEntry.bestScore } },
-          { bestScore: bestEntry.bestScore, mr: { gt: bestEntry.mr } },
-        ],
-      },
-    });
-    bestRank = betterCount + 1;
-  }
-
-  const lastEntry = await prisma.lFAScoreEntry.findFirst({
-    where: {
-      userId,
-      scoredAt: { gte: periodStart },
-    },
-    orderBy: { scoredAt: 'desc' },
-  });
-
-  let lastRank = null;
-  if (lastEntry) {
-    const betterCountForLast = await prisma.lfaLeaderboard.count({
-      where: {
-        periodType,
-        periodStart,
-        OR: [
-          { bestScore: { gt: lastEntry.score } },
-          { bestScore: lastEntry.score, mr: { gt: lastEntry.mr } },
-        ],
-      },
-    });
-    lastRank = betterCountForLast + 1;
-  }
-
-  return {
-    periodType,
-    best: bestEntry
-      ? {
-          score: bestEntry.bestScore.toString(),
-          mr: bestEntry.mr.toString(),
-          rank: bestRank?.toString() ?? null,
+export class LFAService {
+    
+    /**
+     * Executes the Core Modulator Pipeline / Middleware path.
+     * Takes biological input, applies necessary naked adjustments, and commutes it securely to Redis.
+     */
+    static async handleAction(userId: string, payload: LFActionPayload): Promise<LFAPendingStateResponse | null> {
+        // 1. Base Stat Extraction (The Naked Truth)
+        const baseStats = LFA_CONFIG.ACTIONS[payload.action];
+        if (!baseStats) {
+            logger.warn(`LFA Action ${payload.action} not found in Config for ${userId}`);
+            return null;
         }
-      : null,
-    last: lastEntry
-      ? {
-          score: lastEntry.score.toString(),
-          mr: lastEntry.mr.toString(),
-          rank: lastRank?.toString() ?? null,
-          isBest: bestEntry
-            ? lastEntry.score === bestEntry.bestScore && lastEntry.mr === bestEntry.mr
-            : true,
+
+        let appliedCombo = baseStats.combo.toString();
+        let appliedAps = baseStats.aps.toString();
+
+        // 2. Fetch Active State to check Boss Window (Omegatsu)
+        const currentState = await getLFAState(userId);
+        const now = Date.now();
+        let isOmegatsuActive = false;
+
+        if (currentState && currentState.omegatsu_end_ts !== "0") {
+            const bossEndsAt = parseInt(currentState.omegatsu_end_ts, 10);
+            if (now <= bossEndsAt) {
+                isOmegatsuActive = true;
+            }
         }
-      : null,
-  };
-};
+
+        // 3. Modifier Pipeline (Future Items Hook here, but for naked core we skip)
+        // e.g., appliedCombo = itemModifiers.apply(userId, appliedCombo);
+
+        try {
+            const updatedState = await processBiologicalInput(
+                userId,
+                appliedCombo,
+                appliedAps,
+                isOmegatsuActive,
+                payload.action
+            );
+
+            // 5. Build presentation packet for the Client
+            // Omegatsu result delivery is handled by lfa.socket.ts (has access to sendToClient)
+            return {
+                rawCombo: updatedState.combo,
+                displayCombo: `${formatHugeNumber(updatedState.combo)}`,
+                rawScore: updatedState.score,
+                displayScore: `${formatHugeNumber(updatedState.score)}`,
+                isOmegatsuActive,
+                isOmegatsuTriggered: payload.action === "Omegatsu"
+            };
+        } catch (error) {
+            logger.error(`Error processing LFA action for ${userId}:`, error);
+            throw error;
+        }
+    }
+}
+
+// ==========================================
+// LEGACY STUBS FOR BACKWARD COMPATIBILITY
+// ==========================================
+export const claimLfa = async (command: any) => ({ error: "Deprecated in favor of WS LFA Core" });
+export const startLfaOnegetsu = async (command: any) => ({ error: "Deprecated in favor of WS LFA Core" });
+export const submitLfaScore = async (command: any) => ({ error: "Deprecated in favor of WS LFA Core" });
+export const getUserLfaStats = async (userId: string, periodType: any) => ({ error: "Deprecated in favor of WS LFA Core" });

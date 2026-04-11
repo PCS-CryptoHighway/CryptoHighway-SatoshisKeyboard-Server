@@ -18,7 +18,7 @@ import { BotEngine } from './bot.engine';
 import { listTradePairs } from '../marketplace/pair/trade.pair.service';
 import { runWithBotContext } from './bot.context';
 import { executeArbitrage } from './bot.arbitrage-executor';
-import { createWallet, depositFunds, withDrawFunds } from '../wallet/wallet.service';
+import { createMemoryCore, depositFunds, withDrawFunds } from '../memoryCore/memoryCore.service';
 
 /**
  * Random integer between min and max (inclusive)
@@ -58,9 +58,9 @@ function pickStrategy(distribution?: { [K in BotStrategy]?: number }): BotStrate
 }
 
 /**
- * Create a single bot user with wallet and role
+ * Create a single bot user with memoryCore and role
  */
-async function createBotUser(index: number, usdBalance: number): Promise<string> {
+async function createBotUser(index: number, p1xBalance: number): Promise<string> {
   const botId = `bot_${uuidv4()}`;
 
   const result = await prisma.$transaction(async tx => {
@@ -78,18 +78,18 @@ async function createBotUser(index: number, usdBalance: number): Promise<string>
       },
     });
 
-    await createWallet(user.id, tx);
-    const wallet = await tx.wallet.findUnique({
+    await createMemoryCore(user.id, tx);
+    const memoryCore = await tx.memoryCore.findUnique({
       where: { userId: user.id },
       include: { poolBalances: true },
     });
-    if (!wallet) throw new HttpError(404, 'Wallet not found after create');
+    if (!memoryCore) throw new HttpError(404, 'MemoryCore not found after create');
 
-    const currentBalance = wallet.poolBalances.reduce(
-      (sum, pb) => sum.plus(pb.usdBalance),
+    const currentBalance = memoryCore.poolBalances.reduce(
+      (sum, pb) => sum.plus(pb.p1xBalance),
       new Prisma.Decimal(0),
     );
-    const targetBalance = new Prisma.Decimal(usdBalance);
+    const targetBalance = new Prisma.Decimal(p1xBalance);
 
     if (targetBalance.gt(currentBalance)) {
       await depositFunds(tx, {
@@ -126,7 +126,7 @@ async function createBotUser(index: number, usdBalance: number): Promise<string>
 }
 
 /**
- * Setup trading bots - creates users, wallets, and bot records
+ * Setup trading bots - creates users, memoryCores, and bot records
  */
 export async function setupTradingBots(options: BotSetupOptions): Promise<{ created: number }> {
   try {
@@ -140,8 +140,8 @@ export async function setupTradingBots(options: BotSetupOptions): Promise<{ crea
     const createdBots: string[] = [];
 
     for (let i = 1; i <= options.count; i++) {
-      const usdBalance = randomInt(options.usdBalanceRange[0], options.usdBalanceRange[1]);
-      const userId = await createBotUser(i, usdBalance);
+      const p1xBalance = randomInt(options.p1xBalanceRange[0], options.p1xBalanceRange[1]);
+      const userId = await createBotUser(i, p1xBalance);
 
       const strategy = pickStrategy(options.strategyDistribution);
 
@@ -284,7 +284,7 @@ export async function deleteAllBots(): Promise<{ deleted: number }> {
 
     const userIds = bots.map(b => b.userId);
 
-    // Delete in order: TradingBot -> User (cascades wallet, items, etc.)
+    // Delete in order: TradingBot -> User (cascades memoryCore, items, etc.)
     await prisma.tradingBot.deleteMany();
     await prisma.user.deleteMany({
       where: { id: { in: userIds } },

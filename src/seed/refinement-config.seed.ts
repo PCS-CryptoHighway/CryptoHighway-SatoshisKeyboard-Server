@@ -17,7 +17,7 @@ export async function seedRefinementConfig() {
       maxStandardLevel: 10,
       copyItemMaxLevelUsage: 9,
       paragonBaseChance: 25.0, // Fixed 25% for Paragon
-      paragonUsdAmount: 10000, // Fixed 10k USD for Paragon
+      paragonP1xAmount: 10000, // Fixed 10k P1X for Paragon
       paragonGoldAmount: 1,    // Fixed 1 Gold for Paragon
       paragonCanDrop: true,    // Fails can drop level
       paragonMinLevel: 10,     // Cannot drop below +10
@@ -30,7 +30,7 @@ export async function seedRefinementConfig() {
           return {
             targetLevel: level,
             chance: 100.0, // 100% Success up to +10
-            usdAmount: 10000 * Math.pow(2, i), // 10k, 20k, 40k...
+            p1xAmount: 10000 * Math.pow(2, i), // 10k, 20k, 40k...
             goldAmount: Math.pow(2, i),        // 1, 2, 4, 8...
           };
         }),

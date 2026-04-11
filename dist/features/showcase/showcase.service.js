@@ -8,6 +8,7 @@ exports.updateShowcase = updateShowcase;
 const db_1 = __importDefault(require("../../core/config/db"));
 const error_1 = require("../../core/types/error");
 const problems_1 = require("../../utils/problems");
+const badge_service_1 = require("../lfa/badge/badge.service");
 async function getShowcase(userId) {
     try {
         const user = await db_1.default.user.findUnique({
@@ -16,34 +17,47 @@ async function getShowcase(userId) {
         });
         if (!user)
             throw new error_1.HttpError(404, 'User not found');
-        if (!user.showcase.length)
-            return { data: [] };
-        // Fetch item details (UserItem + Item)
-        const userItems = await db_1.default.userItem.findMany({
-            where: {
-                id: { in: user.showcase },
-                userId: userId, // Ensure ownership
-            },
-            include: {
-                item: true,
-            },
-        });
-        // Maintain order
-        const itemMap = new Map(userItems.map(i => [i.id, i]));
-        const orderedItems = user.showcase.map(id => itemMap.get(id)).filter(Boolean);
-        const result = orderedItems.map(entry => {
-            if (!entry)
-                return null;
-            return {
-                id: entry.id,
-                itemId: entry.itemId,
-                quantity: entry.quantity,
-                level: entry.level,
-                name: entry.item.name,
-                imageUrl: entry.item.imageUrl,
-            };
-        });
-        return result;
+        // Badge durumunu kontrol et (slot 1 için)
+        const badgeStatus = await (0, badge_service_1.getBadgeStatus)(userId);
+        // Showcase item'larını çek
+        let showcaseItems = [];
+        if (user.showcase.length) {
+            const userItems = await db_1.default.userItem.findMany({
+                where: {
+                    id: { in: user.showcase },
+                    userId: userId,
+                },
+                include: {
+                    item: true,
+                },
+            });
+            const itemMap = new Map(userItems.map(i => [i.id, i]));
+            const orderedItems = user.showcase.map(id => itemMap.get(id)).filter(Boolean);
+            showcaseItems = orderedItems.map(entry => {
+                if (!entry)
+                    return null;
+                return {
+                    id: entry.id,
+                    itemId: entry.itemId,
+                    quantity: entry.quantity,
+                    level: entry.level,
+                    name: entry.item.name,
+                    imageUrl: entry.item.imageUrl,
+                };
+            });
+        }
+        return {
+            badge: badgeStatus.activeBadge
+                ? {
+                    setComplete: badgeStatus.setComplete,
+                    ...badgeStatus.activeBadge,
+                }
+                : {
+                    setComplete: badgeStatus.setComplete,
+                    setItems: badgeStatus.setItems,
+                },
+            items: showcaseItems,
+        };
     }
     catch (error) {
         if (error instanceof error_1.HttpError)

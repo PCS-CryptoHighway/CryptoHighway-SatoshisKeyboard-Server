@@ -20,8 +20,8 @@ const problems_1 = require("../../../utils/problems");
 async function listTradePairs() {
     try {
         logger_1.default.debug('tradePair.list.start');
-        const pairs = await db_1.default.tradePair.findMany({
-            where: { status: client_1.TradePairStatus.ACTIVE },
+        const pairs = await db_1.default.techNetwork.findMany({
+            where: { status: client_1.TechNetworkStatus.ACTIVE },
             include: {
                 baseItem: { select: { id: true, name: true, imageUrl: true } },
                 quoteItem: { select: { id: true, name: true, imageUrl: true } },
@@ -45,10 +45,10 @@ async function listTradePairs() {
 async function listPairsForItem(baseItemId) {
     try {
         logger_1.default.debug('tradePair.listForItem.start', { baseItemId });
-        const pairs = await db_1.default.tradePair.findMany({
+        const pairs = await db_1.default.techNetwork.findMany({
             where: {
                 baseItemId,
-                status: client_1.TradePairStatus.ACTIVE,
+                status: client_1.TechNetworkStatus.ACTIVE,
             },
             include: {
                 baseItem: { select: { id: true, name: true, imageUrl: true } },
@@ -73,8 +73,8 @@ async function listPairsForItem(baseItemId) {
 async function listTradeableItems() {
     try {
         logger_1.default.debug('tradePair.listTradeableItems.start');
-        const pairs = await db_1.default.tradePair.findMany({
-            where: { status: client_1.TradePairStatus.ACTIVE },
+        const pairs = await db_1.default.techNetwork.findMany({
+            where: { status: client_1.TechNetworkStatus.ACTIVE },
             select: {
                 baseItem: { select: { id: true, name: true, imageUrl: true } },
             },
@@ -96,7 +96,7 @@ async function listTradeableItems() {
 async function getTradePair(id) {
     try {
         logger_1.default.debug('tradePair.get.start', { id });
-        const pair = await db_1.default.tradePair.findUnique({
+        const pair = await db_1.default.techNetwork.findUnique({
             where: { id },
             include: {
                 baseItem: { select: { id: true, name: true, imageUrl: true } },
@@ -142,18 +142,18 @@ async function createTradePair(cmd) {
                 throw new error_1.HttpError(404, 'Quote item not found');
             }
         }
-        const pair = await db_1.default.tradePair.create({
+        const pair = await db_1.default.techNetwork.create({
             data: {
                 baseItemId: cmd.baseItemId,
                 quoteAsset: cmd.quoteAsset,
                 quoteItemId: cmd.quoteItemId ?? null,
                 minQuantity: cmd.minQuantity ?? 1,
                 pricePrecision: cmd.pricePrecision ?? 2,
-                status: client_1.TradePairStatus.ACTIVE,
+                status: client_1.TechNetworkStatus.ACTIVE,
             },
         });
         logger_1.default.info('tradePair.create.success', { id: pair.id });
-        const isUSD = pair.quoteAsset === 'USD';
+        const isUSD = pair.quoteAsset === 'P1X';
         const usdImageUrl = 'https://firebasestorage.googleapis.com/v0/b/cyriptohighway.firebasestorage.app/o/items%2Fdollar.png?alt=media';
         return {
             id: pair.id,
@@ -162,7 +162,7 @@ async function createTradePair(cmd) {
             baseItemImageUrl: baseItem.imageUrl,
             quoteAsset: pair.quoteAsset,
             quoteItemId: pair.quoteItemId,
-            quoteItemName: isUSD ? 'USD' : (quoteItem?.name ?? null),
+            quoteItemName: isUSD ? 'P1X' : (quoteItem?.name ?? null),
             quoteItemImageUrl: isUSD ? usdImageUrl : (quoteItem?.imageUrl ?? null),
             status: pair.status,
             minQuantity: pair.minQuantity,
@@ -194,16 +194,16 @@ async function update24hStats() {
         logger_1.default.debug('tradePair.update24hStats.start');
         const now = new Date();
         const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-        const pairs = await db_1.default.tradePair.findMany({
-            where: { status: client_1.TradePairStatus.ACTIVE },
+        const pairs = await db_1.default.techNetwork.findMany({
+            where: { status: client_1.TechNetworkStatus.ACTIVE },
             select: { id: true, lastPrice: true },
         });
         let updatedCount = 0;
         for (const pair of pairs) {
             // Get trades in last 24h
-            const trades = await db_1.default.marketTrade.findMany({
+            const trades = await db_1.default.marketExchange.findMany({
                 where: {
-                    tradePairId: pair.id,
+                    techNetworkId: pair.id,
                     executedAt: { gte: yesterday },
                 },
                 orderBy: { executedAt: 'asc' },
@@ -214,7 +214,7 @@ async function update24hStats() {
             });
             // Trade yoksa sadece volume ve change'i sıfırla, high/low'u koru
             if (trades.length === 0) {
-                await db_1.default.tradePair.update({
+                await db_1.default.techNetwork.update({
                     where: { id: pair.id },
                     data: {
                         volume24h: new client_1.Prisma.Decimal(0),
@@ -244,7 +244,7 @@ async function update24hStats() {
                     low24h = trade.price;
                 }
             }
-            await db_1.default.tradePair.update({
+            await db_1.default.techNetwork.update({
                 where: { id: pair.id },
                 data: {
                     volume24h,
@@ -267,7 +267,7 @@ async function update24hStats() {
     }
 }
 function mapToTradePairView(pair) {
-    const isUSD = pair.quoteAsset === 'USD';
+    const isUSD = pair.quoteAsset === 'P1X';
     const usdImageUrl = 'https://firebasestorage.googleapis.com/v0/b/cyriptohighway.firebasestorage.app/o/items%2Fdollar.png?alt=media';
     return {
         id: pair.id,
@@ -276,7 +276,7 @@ function mapToTradePairView(pair) {
         baseItemImageUrl: pair.baseItem.imageUrl,
         quoteAsset: pair.quoteAsset,
         quoteItemId: pair.quoteItemId,
-        quoteItemName: isUSD ? 'USD' : (pair.quoteItem?.name ?? null),
+        quoteItemName: isUSD ? 'P1X' : (pair.quoteItem?.name ?? null),
         quoteItemImageUrl: isUSD ? usdImageUrl : (pair.quoteItem?.imageUrl ?? null),
         status: pair.status,
         minQuantity: pair.minQuantity,

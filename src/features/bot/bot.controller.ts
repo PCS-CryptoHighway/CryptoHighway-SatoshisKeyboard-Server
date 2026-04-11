@@ -13,7 +13,7 @@ import { updateItemSupply } from '../../jobs/update-item-supply.job';
 
 /**
  * POST /admin/bots/setup
- * Initialize bot users with wallets and items
+ * Initialize bot users with memoryCores and items
  */
 export async function setupBotsHandler(req: Request, res: Response, next: NextFunction) {
   try {
@@ -21,7 +21,7 @@ export async function setupBotsHandler(req: Request, res: Response, next: NextFu
 
     const result = await setupTradingBots({
       count,
-      usdBalanceRange: [minUsd, maxUsd],
+      p1xBalanceRange: [minUsd, maxUsd],
       strategyDistribution: {
         MARKET_MAKER: 30,
         RANDOM_TRADER: 50,

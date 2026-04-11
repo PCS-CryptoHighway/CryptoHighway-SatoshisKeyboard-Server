@@ -19,8 +19,8 @@ const client_1 = require("@prisma/client");
  * Get current prices for all active trade pairs
  */
 async function getAllPairPrices() {
-    const pairs = await db_1.default.tradePair.findMany({
-        where: { status: client_1.TradePairStatus.ACTIVE },
+    const pairs = await db_1.default.techNetwork.findMany({
+        where: { status: client_1.TechNetworkStatus.ACTIVE },
         include: {
             baseItem: { select: { name: true } },
             quoteItem: { select: { name: true } },
@@ -48,7 +48,7 @@ async function findArbitrageOpportunities() {
     const pairs = await getAllPairPrices();
     const opportunities = [];
     // Find Gold/USD price first (our anchor)
-    const goldUsdPair = pairs.find(p => p.baseItemName.toLowerCase() === 'gold' && p.quoteAsset === 'USD');
+    const goldUsdPair = pairs.find(p => p.baseItemName.toLowerCase() === 'gold' && p.quoteAsset === 'P1X');
     const goldUsdRate = goldUsdPair?.lastPrice ?? 10000;
     // Group pairs by base item
     const pairsByItem = {};
@@ -62,7 +62,7 @@ async function findArbitrageOpportunities() {
     for (const [itemName, itemPairs] of Object.entries(pairsByItem)) {
         if (itemPairs.length < 2)
             continue; // Need at least 2 pairs
-        const usdPair = itemPairs.find(p => p.quoteAsset === 'USD');
+        const usdPair = itemPairs.find(p => p.quoteAsset === 'P1X');
         const goldPair = itemPairs.find(p => p.quoteAsset === 'ITEM' && p.quoteItemName?.toLowerCase() === 'gold');
         if (!usdPair || !goldPair)
             continue;
@@ -79,10 +79,10 @@ async function findArbitrageOpportunities() {
                 opportunities.push({
                     itemName,
                     buyWith: betterDeal,
-                    buyPairId: betterDeal === 'USD' ? usdPair.pairId : goldPair.pairId,
-                    sellPairId: betterDeal === 'USD' ? goldPair.pairId : usdPair.pairId,
-                    buyPrice: betterDeal === 'USD' ? usdPrice : goldPrice,
-                    sellPrice: betterDeal === 'USD' ? goldPrice : usdPrice,
+                    buyPairId: betterDeal === 'P1X' ? usdPair.pairId : goldPair.pairId,
+                    sellPairId: betterDeal === 'P1X' ? goldPair.pairId : usdPair.pairId,
+                    buyPrice: betterDeal === 'P1X' ? usdPrice : goldPrice,
+                    sellPrice: betterDeal === 'P1X' ? goldPrice : usdPrice,
                     profitPercent,
                 });
             }
@@ -98,7 +98,7 @@ function getItemValuation(itemName, currentPrice, quoteAsset) {
     const fair = (0, bot_fair_values_1.getFairValue)(itemName);
     if (!fair)
         return 'FAIR';
-    const fairPrice = quoteAsset === 'USD' ? fair.usdValue : fair.goldValue;
+    const fairPrice = quoteAsset === 'P1X' ? fair.usdValue : fair.goldValue;
     const deviation = (currentPrice - fairPrice) / fairPrice;
     if (deviation > fair.volatility)
         return 'OVERVALUED';

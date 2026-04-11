@@ -9,7 +9,7 @@ import {
   updateRewardCampaignCommandSchema,
 } from './reward.campaign.schema';
 import { ListItemRequest } from '../../../core/types/schema';
-import { buildOrderBy } from '../../../utils/order-by';
+import { buildOrderBy } from '../../../utils/deployment-by';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { buildWhere } from '../../../utils/filter-parser';
 import {

@@ -44,7 +44,7 @@ export async function sendPreRegistrationSuccessEmail(email: string) {
     subject,
     html,
     text,
-    from: process.env.MAIL_FROM || 'Crypto Highway <no-reply@cryptohighway.app>',
+    from: process.env.MAIL_FROM || 'P1xelcrafts <no-reply@cryptohighway.app>',
   });
 
   return info;

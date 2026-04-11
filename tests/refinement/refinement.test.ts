@@ -28,9 +28,9 @@ async function getGoldQuantity(userId: string): Promise<number> {
 
 /** Helper: Get USD balance of a specific pool */
 async function getUsdBalance(userId: string, pool: 'MAIN' | 'ACTIVITY'): Promise<number> {
-  const wallet = await prisma.wallet.findUnique({ where: { userId } });
-  const pb = await prisma.walletPoolBalance.findUnique({
-    where: { walletId_pool: { walletId: wallet!.id, pool } }
+  const memoryCore = await prisma.memoryCore.findUnique({ where: { userId } });
+  const pb = await prisma.memoryCorePoolBalance.findUnique({
+    where: { memoryCoreId_pool: { memoryCoreId: memoryCore!.id, pool } }
   });
   return Number(pb?.usdBalance ?? 0);
 }

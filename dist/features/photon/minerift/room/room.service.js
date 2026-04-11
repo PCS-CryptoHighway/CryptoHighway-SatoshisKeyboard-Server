@@ -13,7 +13,7 @@ const room_schema_1 = require("./room.schema");
 const client_1 = require("@prisma/client");
 const logger_1 = __importDefault(require("../../../../core/config/logger"));
 const filter_parser_1 = require("../../../../utils/filter-parser");
-const order_by_1 = require("../../../../utils/order-by");
+const deployment_by_1 = require("../../../../utils/deployment-by");
 const cursor_helper_1 = require("../../../../utils/cursor-helper");
 const room_config_1 = require("./room.config");
 const user_item_service_1 = require("../../../user/item/user.item.service");
@@ -408,7 +408,7 @@ async function listRoom(req) {
         const where = {
             ...baseWhere,
         };
-        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, room_config_1.ROOM_SORT_CFG, room_config_1.ROOM_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, room_config_1.ROOM_SORT_CFG, room_config_1.ROOM_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const page = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: args => db_1.default.room.findMany({

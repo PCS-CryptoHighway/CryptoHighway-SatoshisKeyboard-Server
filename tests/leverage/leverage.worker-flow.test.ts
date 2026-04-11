@@ -59,16 +59,16 @@ const sub = {
   unsubscribe: jest.fn().mockResolvedValue(undefined),
 };
 
-async function getWallet(userId: string) {
-  const wallet = await prisma.wallet.findUnique({
+async function getMemoryCore(userId: string) {
+  const memoryCore = await prisma.memoryCore.findUnique({
     where: { userId },
     include: { poolBalances: true },
   });
-  if (!wallet) throw new Error(`wallet not found for user ${userId}`);
-  const mainPool = wallet.poolBalances.find(p => p.pool === 'MAIN');
-  if (!mainPool) throw new Error(`MAIN pool not found for wallet ${wallet.id}`);
+  if (!memoryCore) throw new Error(`memoryCore not found for user ${userId}`);
+  const mainPool = memoryCore.poolBalances.find(p => p.pool === 'MAIN');
+  if (!mainPool) throw new Error(`MAIN pool not found for memoryCore ${memoryCore.id}`);
   return {
-    ...wallet,
+    ...memoryCore,
     usdBalance: mainPool.usdBalance,
     usdReserved: mainPool.usdReserved,
   };
@@ -118,41 +118,41 @@ async function seedGoldForUser(userId: string, quantity: number) {
 
 const ALL_POOLS = ['MAIN', 'ACTIVITY', 'TERMINAL', 'MARKET'] as const;
 
-async function ensureWalletPoolState(wallet: {
+async function ensureMemoryCorePoolState(memoryCore: {
   id: string;
   usdBalance?: string | number;
   usdReserved?: string | number;
 }) {
-  const mainBalance = wallet.usdBalance ?? 0;
-  const mainReserved = wallet.usdReserved ?? 0;
+  const mainBalance = memoryCore.usdBalance ?? 0;
+  const mainReserved = memoryCore.usdReserved ?? 0;
 
   for (const pool of ALL_POOLS) {
-    await prisma.walletPoolBalance.upsert({
+    await prisma.memoryCorePoolBalance.upsert({
       where: {
-        walletId_pool: {
-          walletId: wallet.id,
+        memoryCoreId_pool: {
+          memoryCoreId: memoryCore.id,
           pool,
         },
       },
       update: {},
       create: {
-        walletId: wallet.id,
+        memoryCoreId: memoryCore.id,
         pool,
         usdBalance: pool === 'MAIN' ? mainBalance : 0,
         usdReserved: pool === 'MAIN' ? mainReserved : 0,
       },
     });
 
-    await prisma.walletDistribution.upsert({
+    await prisma.memoryCoreDistribution.upsert({
       where: {
-        walletId_pool: {
-          walletId: wallet.id,
+        memoryCoreId_pool: {
+          memoryCoreId: memoryCore.id,
           pool,
         },
       },
       update: {},
       create: {
-        walletId: wallet.id,
+        memoryCoreId: memoryCore.id,
         pool,
         percentage: pool === 'MAIN' ? 100 : 0,
       },
@@ -160,39 +160,39 @@ async function ensureWalletPoolState(wallet: {
   }
 }
 
-async function seedWalletForUser(userId: string) {
-  const wallet = await prisma.wallet.upsert({
+async function seedMemoryCoreForUser(userId: string) {
+  const memoryCore = await prisma.memoryCore.upsert({
     where: { userId },
     update: {},
     create: {
-      id: `wallet-${userId}`,
+      id: `memoryCore-${userId}`,
       userId,
       mode: 'CROSS',
       distributionType: 'MANUAL',
     },
   });
 
-  await ensureWalletPoolState({
-    id: wallet.id,
+  await ensureMemoryCorePoolState({
+    id: memoryCore.id,
     usdBalance: 1000,
     usdReserved: 0,
   });
 }
 
-describe('Leverage Worker Wallet Flow', () => {
+describe('Leverage Worker MemoryCore Flow', () => {
   let user: TestAuthSession;
 
   beforeEach(async () => {
     jest.clearAllMocks();
     await resetDatabase();
     await seed();
-    await seedWalletForUser(USER_1_ID);
+    await seedMemoryCoreForUser(USER_1_ID);
     await seedGoldForUser(USER_1_ID, 1000);
     user = await signInAs('user@cryptohighway.com');
   }, 60000);
 
   it('LIMIT order should be auto-filled by OrderWorker and move reserved -> position', async () => {
-    const walletBefore = await getWallet(USER_1_ID);
+    const memoryCoreBefore = await getMemoryCore(USER_1_ID);
 
     const createRes = await request(app)
       .post('/orders')
@@ -209,9 +209,9 @@ describe('Leverage Worker Wallet Flow', () => {
     expect(createRes.status).toBe(201);
     const orderId = createRes.body.data.id;
 
-    const walletAfterCreate = await getWallet(USER_1_ID);
-    expect(Number(walletAfterCreate.usdBalance)).toBe(Number(walletBefore.usdBalance) - 100);
-    expect(Number(walletAfterCreate.usdReserved)).toBe(Number(walletBefore.usdReserved) + 100);
+    const memoryCoreAfterCreate = await getMemoryCore(USER_1_ID);
+    expect(Number(memoryCoreAfterCreate.usdBalance)).toBe(Number(memoryCoreBefore.usdBalance) - 100);
+    expect(Number(memoryCoreAfterCreate.usdReserved)).toBe(Number(memoryCoreBefore.usdReserved) + 100);
 
     const orderWorker = new OrderWorker({
       prisma,
@@ -238,12 +238,12 @@ describe('Leverage Worker Wallet Flow', () => {
     expect(position).toBeTruthy();
     expect(position?.status).toBe('OPEN');
 
-    const walletAfterFill = await getWallet(USER_1_ID);
-    expect(Number(walletAfterFill.usdBalance)).toBe(900);
-    expect(Number(walletAfterFill.usdReserved)).toBe(0);
+    const memoryCoreAfterFill = await getMemoryCore(USER_1_ID);
+    expect(Number(memoryCoreAfterFill.usdBalance)).toBe(900);
+    expect(Number(memoryCoreAfterFill.usdReserved)).toBe(0);
   });
 
-  it('PositionWorker should auto-close on TAKE_PROFIT and increase wallet', async () => {
+  it('PositionWorker should auto-close on TAKE_PROFIT and increase memoryCore', async () => {
     const createRes = await request(app)
       .post('/orders')
       .set('Authorization', bearerToken(user.idToken))
@@ -298,12 +298,12 @@ describe('Leverage Worker Wallet Flow', () => {
     expect(closed?.status).toBe(PositionStatus.CLOSED);
     expect(closed?.closeReason).toBe(PositionCloseReason.TAKE_PROFIT);
 
-    const wallet = await getWallet(USER_1_ID);
-    expect(Number(wallet.usdReserved)).toBe(0);
-    expect(Number(wallet.usdBalance)).toBeGreaterThan(900);
+    const memoryCore = await getMemoryCore(USER_1_ID);
+    expect(Number(memoryCore.usdReserved)).toBe(0);
+    expect(Number(memoryCore.usdBalance)).toBeGreaterThan(900);
   });
 
-  it('PositionWorker should auto-close on STOP_LOSS and wallet should reflect loss', async () => {
+  it('PositionWorker should auto-close on STOP_LOSS and memoryCore should reflect loss', async () => {
     const createRes = await request(app)
       .post('/orders')
       .set('Authorization', bearerToken(user.idToken))
@@ -358,9 +358,9 @@ describe('Leverage Worker Wallet Flow', () => {
     expect(closed?.status).toBe(PositionStatus.CLOSED);
     expect(closed?.closeReason).toBe(PositionCloseReason.STOP_LOSS);
 
-    const wallet = await getWallet(USER_1_ID);
-    expect(Number(wallet.usdReserved)).toBe(0);
-    expect(Number(wallet.usdBalance)).toBe(950);
+    const memoryCore = await getMemoryCore(USER_1_ID);
+    expect(Number(memoryCore.usdReserved)).toBe(0);
+    expect(Number(memoryCore.usdBalance)).toBe(950);
   });
 
   it('PositionWorker should auto-close on LIQUIDATION', async () => {

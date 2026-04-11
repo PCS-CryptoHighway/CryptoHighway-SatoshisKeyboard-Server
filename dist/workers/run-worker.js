@@ -3,12 +3,12 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-const position_worker_1 = require("./position.worker");
+const activeMission_worker_1 = require("./activeMission.worker");
 const db_1 = __importDefault(require("../core/config/db"));
 const logger_1 = __importDefault(require("../core/config/logger"));
 const redis_1 = require("../core/config/redis");
-const order_worker_1 = require("./order.worker");
-const position_service_1 = require("../features/leverage/position/position.service");
+const deployment_worker_1 = require("./deployment.worker");
+const activeMission_service_1 = require("../features/leverage/activeMission/activeMission.service");
 const scheduler_1 = require("../jobs/scheduler");
 const campaign_worker_1 = require("./campaign.worker");
 const campaign_service_1 = require("../features/notification/campaign/campaign.service");
@@ -18,19 +18,18 @@ const notification_event_worker_1 = require("./notification-event.worker");
 const leaderboard_worker_1 = require("./leaderboard.worker");
 const reward_worker_1 = require("./reward.worker");
 const bot_worker_1 = require("./bot.worker");
-const market_order_worker_1 = require("./market.order.worker");
+const market_deployment_worker_1 = require("./market.deployment.worker");
 (async () => {
     logger_1.default.info('[WorkerRunner] bootstrap');
     await (0, redis_1.initRedis)();
-    const positionWorker = new position_worker_1.PositionWorker({ prisma: db_1.default, logger: logger_1.default, publisher: redis_1.publisher, subscriber: redis_1.subscriber });
-    // Marketplace Async Worker
-    const marketOrderWorker = new market_order_worker_1.MarketOrderWorker();
-    const orderWorker = new order_worker_1.OrderWorker({
+    const activeMissionWorker = new activeMission_worker_1.ActiveMissionWorker({ prisma: db_1.default, logger: logger_1.default, publisher: redis_1.publisher, subscriber: redis_1.subscriber });
+    const marketDeploymentWorker = new market_deployment_worker_1.MarketDeploymentWorker();
+    const deploymentWorker = new deployment_worker_1.DeploymentWorker({
         prisma: db_1.default,
         logger: logger_1.default,
         publisher: redis_1.publisher,
         subscriber: redis_1.subscriber,
-        createPositionWithEvent: position_service_1.createPositionWithEvent,
+        createActiveMissionWithEvent: activeMission_service_1.createActiveMissionWithEvent,
     });
     const campaignWorker = new campaign_worker_1.CampaignWorker({
         prisma: db_1.default,
@@ -46,9 +45,9 @@ const market_order_worker_1 = require("./market.order.worker");
     const leaderboardWorker = new leaderboard_worker_1.LeaderboardWorker();
     const rewardWorker = new reward_worker_1.RewardWorker();
     const tradingBotWorker = new bot_worker_1.TradingBotWorker();
-    await positionWorker.start();
-    await orderWorker.start();
-    await marketOrderWorker.start();
+    await activeMissionWorker.start();
+    await deploymentWorker.start();
+    await marketDeploymentWorker.start();
     await campaignWorker.start();
     await pushWorker.start();
     await notificationEventWorker.start();

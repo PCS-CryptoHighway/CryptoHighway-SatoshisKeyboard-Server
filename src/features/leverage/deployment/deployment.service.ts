@@ -1,0 +1,330 @@
+import prisma from '../../../core/config/db';
+import logger from '../../../core/config/logger';
+import { validate } from '../../../utils/validate';
+import { createOrderCommandSchema } from './deployment.schema';
+import { getCurrentPrice } from '../data-provider/grid-feed.service';
+import { prismaProblems } from '../../../utils/problems';
+import { HttpError } from '../../../core/types/error';
+import { publisher } from '../../../core/config/redis';
+import { createPosition } from '../activeMission/activeMission.service';
+import { releaseFunds, reserveFunds } from '../../memoryCore/memoryCore.service';
+import { buildWhere } from '../../../utils/filter-parser';
+import { buildOrderBy } from '../../../utils/deployment-by';
+import { listWithCursorKeyset } from '../../../utils/cursor-helper';
+import { ListItemRequest } from '../../../core/types/schema';
+import { ORDER_CURSOR_DEFAULTS, ORDER_SORT_CFG } from './deployment.config';
+import { NotificationTopic, DeploymentSource, DeploymentStatus, MissionMode, DeploymentSide } from '@prisma/client';
+import { sendNotificationEvent } from '../../notification/notification.queue';
+import { Decimal } from '@prisma/client/runtime/library';
+import { addUserItemByCode, consumeUserItemByCode } from '../../user/item/user.item.service';
+import { getPoolByDeploymentSource } from '../../memoryCore/memoryCore.pool-map';
+
+// const getFee = (powerMultiplier: number) => {
+//   return Math.floor(powerMultiplier / 100);
+// };
+
+const calculateFee = (powerMultiplier: number) => 0;
+const feeCurrencyForMode = (_mode: MissionMode) => 'GOLD' as const;
+
+const calculateLiquidationPrice = (
+  price: Decimal,
+  powerMultiplier: number,
+  side: DeploymentSide,
+): Decimal => {
+  const lev = new Decimal(powerMultiplier);
+  const one = new Decimal(1);
+  if (side === 'ATTACK') {
+    // ATTACK = SHORT: fiyat yükselirse likidasyon
+    return price.mul(one.add(one.div(lev)));
+  } else {
+    // REINFORCE = LONG: fiyat düşerse likidasyon
+    return price.mul(one.sub(one.div(lev)));
+  }
+};
+
+const BADGE_SLOT_CRYPTO = 3;
+const BADGE_BASE_PARAGON = 1000;
+
+const resolvePowerMultiplier = async (userId: string): Promise<number> => {
+  const badge = await prisma.userBadge.findUnique({
+    where: { userId_slot: { userId, slot: BADGE_SLOT_CRYPTO } },
+  });
+  if (!badge) return 1;
+  return Math.max(1, badge.paragon - BADGE_BASE_PARAGON + 1);
+};
+
+export const createOrder = async (data: unknown) => {
+  try {
+    const rawData = data as Record<string, unknown>;
+    let powerMultiplier: number;
+    if (rawData.powerMultiplier != null) {
+      powerMultiplier = rawData.powerMultiplier as number;
+    } else {
+      powerMultiplier = await resolvePowerMultiplier(rawData.userId as string);
+    }
+    const cmd = validate(createOrderCommandSchema, { ...rawData, powerMultiplier });
+    const orderPool = getPoolByDeploymentSource(cmd.source ?? DeploymentSource.MARKETPLACE);
+    logger.debug('createOrder.start', { data, resolvedPowerMultiplier: powerMultiplier });
+
+    // ── Strategy Mode Enforcement ──
+    const isManualOrder = (cmd.source ?? DeploymentSource.MARKETPLACE) !== DeploymentSource.MISSION;
+    if (isManualOrder) {
+      const memoryCore = await prisma.memoryCore.findUnique({ where: { userId: cmd.userId } });
+      if (!memoryCore) {
+        throw new HttpError(404, 'MemoryCore not found');
+      }
+
+      // MISSION_FOLLOW mode: manual trading completely blocked
+      if (memoryCore.strategyMode === 'MISSION_FOLLOW') {
+        throw new HttpError(
+          403,
+          'Manual trading is disabled in Signal Follow mode. Enable Barbell Strategy to trade manually.',
+          undefined,
+          'MISSION_FOLLOW_NO_MANUAL',
+        );
+      }
+
+      // BARBELL mode: enforce 10% max risk
+      if (memoryCore.strategyMode === 'BARBELL') {
+        const { getAvailableMarketMargin } = await import('../../memoryCore/memoryCore.strategy');
+        const available = await getAvailableMarketMargin(cmd.userId);
+
+        if (new Decimal(cmd.baseEnergy).gt(available)) {
+          throw new HttpError(
+            409,
+            `Risk limit exceeded. Barbell Strategy limits market risk to 10%. Available: $${available.toFixed(0)}`,
+            undefined,
+            'BARBELL_RISK_EXCEEDED',
+          );
+        }
+      }
+    }
+
+    const { order, position } = await prisma.$transaction(async tx => {
+      const fee = calculateFee(cmd.powerMultiplier);
+      const feeCurrency = feeCurrencyForMode(cmd.mode);
+      await reserveFunds(tx, {
+        userId: cmd.userId,
+        amount: cmd.baseEnergy,
+        pool: orderPool,
+      });
+      if (fee > 0) {
+        await consumeUserItemByCode(tx, cmd.userId, feeCurrency, fee);
+      }
+      const filledPrice = cmd.type === 'MARKET' ? await getCurrentPrice(cmd.symbol) : null;
+      const order = await tx.deployment.create({
+        data: {
+          ...cmd,
+          source: cmd.source ?? DeploymentSource.MARKETPLACE,
+          filledPrice,
+          fee,
+          triggeredAt: filledPrice ? new Date() : null,
+          status: filledPrice ? 'FILLED' : 'PENDING',
+        },
+      });
+      if (cmd.type === 'MARKET') {
+        const posPayload = {
+          orderId: order.id,
+          symbol: cmd.symbol,
+          side: cmd.side,
+          powerMultiplier: cmd.powerMultiplier,
+          mode: cmd.mode,
+          baseEnergy: cmd.baseEnergy.toString(),
+          // fee,
+          fee,
+          deploymentIndex: filledPrice!.toString(),
+          userId: cmd.userId,
+          source: cmd.source ?? DeploymentSource.MARKETPLACE,
+        };
+        const position = await createPosition(posPayload, tx);
+        return { order, position };
+      }
+      return { order };
+    });
+    publisher
+      .publish(
+        'orders:change',
+        JSON.stringify({
+          version: 'v1',
+          type: 'CREATED',
+          payload: order,
+          meta: {
+            ts: Date.now().toString(),
+            source: 'service',
+          },
+        }),
+      )
+      .catch(error => {
+        logger.error('CRITICAL: Failed to publish order created event', { error });
+      });
+    if (position) {
+      publisher
+        .publish(
+          'positions:change',
+          JSON.stringify({
+            version: 'v1',
+            type: 'CREATED',
+            payload: position,
+            meta: {
+              ts: Date.now().toString(),
+              source: 'service',
+            },
+          }),
+        )
+        .catch(error => {
+          logger.error('CRITICAL: Failed to publish position created event', { error });
+        });
+      void sendNotificationEvent({
+        userId: position.userId,
+        topic: NotificationTopic.TRADE,
+        templateKey: 'trade_position_opened',
+        data: {
+          symbol: position.symbol,
+          side: position.side,
+          powerMultiplier: String(position.powerMultiplier),
+        },
+      });
+    }
+    logger.info('createOrder.success', { orderId: order.id });
+    return order;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Order');
+  }
+};
+
+export const getOrders = async (req: ListItemRequest, userId: string) => {
+  try {
+    const { search, query, cursor, limit, sort } = req.query;
+    logger.debug('getOrders.start', { search, query, cursor, limit, sort, userId });
+    const baseWhere = buildWhere({
+      search,
+      query,
+      searchFields: ['symbol'],
+    });
+    const orderByRaw = buildOrderBy(sort, ORDER_SORT_CFG, ORDER_CURSOR_DEFAULTS);
+    const where = {
+      ...baseWhere,
+      userId,
+    };
+    const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+    const orders = await listWithCursorKeyset({
+      prismaFindMany: prisma.deployment.findMany,
+      sortCfg: ORDER_SORT_CFG,
+      cursorDefaults: ORDER_CURSOR_DEFAULTS,
+      where,
+      orderByRaw,
+      cursor: cursor ? String(cursor) : undefined,
+      limit: take,
+    });
+    logger.info('getOrders.success', {
+      count: orders.data.length,
+      nextCursor: orders.cursor,
+    });
+    return orders;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Order');
+  }
+};
+
+export const closeOrder = async (orderId: string, userId: string) => {
+  try {
+    logger.debug('closeOrder.start', { orderId, userId });
+    const updated = await prisma.$transaction(async tx => {
+      const updatedOrder = await tx.deployment.updateManyAndReturn({
+        where: { id: orderId, userId, status: DeploymentStatus.PENDING },
+        data: { status: DeploymentStatus.CANCELED, canceledAt: new Date() },
+      });
+      if (updatedOrder.length === 0) {
+        throw new HttpError(
+          409,
+          'Order not found or already closed',
+          undefined,
+          'ORDER_NOT_FOUND_OR_ALREADY_CLOSED',
+        );
+      }
+      const order = updatedOrder[0];
+      if (order.fee > 0) {
+        const feeCurrency = feeCurrencyForMode(order.mode);
+        await addUserItemByCode(tx, userId, feeCurrency, order.fee);
+      }
+      await releaseFunds(tx, {
+        userId,
+        amount: order.baseEnergy,
+        pool: getPoolByDeploymentSource(order.source),
+      });
+      return order;
+    });
+    publisher
+      .publish(
+        'orders:change',
+        JSON.stringify({
+          version: 'v1',
+          type: 'CANCELED',
+          payload: updated,
+          meta: {
+            ts: Date.now().toString(),
+            source: 'service',
+          },
+        }),
+      )
+      .catch(error => {
+        logger.error('CRITICAL: Failed to publish order canceled event', { error });
+      });
+    logger.info('closeOrder.success', { orderId });
+    return { id: orderId, status: DeploymentStatus.CANCELED };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Order');
+  }
+};
+
+export const editOrder = async (orderId: string, userId: string, data: unknown) => {
+  try {
+    logger.debug('editOrder.start', { orderId, userId, data });
+    const order = await prisma.$transaction(async tx => {
+      const current = await tx.deployment.findFirst({
+        where: { id: orderId, userId, status: DeploymentStatus.PENDING },
+      });
+      if (!current || current.price === null) {
+        throw new HttpError(
+          409,
+          'Order not found or already edited',
+          undefined,
+          'ORDER_NOT_FOUND_OR_NO_LONGER_PENDING',
+        );
+      }
+      const updated = await tx.deployment.updateManyAndReturn({
+        where: { id: orderId, userId, status: DeploymentStatus.PENDING },
+        data: {
+          ...data as Record<string, unknown>,
+        },
+      });
+      if (updated.length === 0) {
+        throw new HttpError(409, 'Order not found', undefined, 'ORDER_NO_LONGER_PENDING');
+      }
+      return updated[0];
+    });
+    publisher
+      .publish(
+        'orders:change',
+        JSON.stringify({
+          version: 'v1',
+          type: 'UPDATED',
+          payload: order,
+          meta: {
+            ts: Date.now().toString(),
+            source: 'service',
+          },
+        }),
+      )
+      .catch(error => {
+        logger.error('CRITICAL: Failed to publish order updated event', { error });
+      });
+    logger.info('editOrder.success', { orderId });
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Order');
+  }
+};

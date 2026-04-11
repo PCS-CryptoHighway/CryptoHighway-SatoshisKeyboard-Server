@@ -11,7 +11,7 @@
  */
 
 import prisma from '../../core/config/db';
-import { TradePairStatus, TradingBot, Prisma } from '@prisma/client';
+import { TechNetworkStatus, TradingBot, Prisma } from '@prisma/client';
 import { getFairValue } from './bot.fair-values';
 import { findArbitrageOpportunities } from './bot.arbitrage';
 import logger from '../../core/config/logger';
@@ -21,12 +21,12 @@ export type GoalStep = 'NEED_GOLD' | 'NEED_USD' | 'READY' | 'EXECUTING' | 'COMPL
 
 export interface ExecutionStep {
   action: 'BUY' | 'SELL';
-  tradePairId: string;
+  techNetworkId: string;
   pairName: string;
   quantity: number;
   maxPrice?: number;
   minPrice?: number;
-  quoteAsset: 'USD' | 'ITEM';
+  quoteAsset: 'P1X' | 'ITEM';
 }
 
 export interface ExecutionPlan {
@@ -52,29 +52,29 @@ export async function selectGoalForBot(bot: TradingBot): Promise<{
       include: { item: true },
     });
 
-    const wallet = await prisma.wallet.findUnique({
+    const memoryCore = await prisma.memoryCore.findUnique({
       where: { userId: bot.userId },
       include: { poolBalances: true },
     });
 
-    const usdBalance = wallet
-      ? wallet.poolBalances.reduce((sum, pb) => sum + Number(pb.usdBalance), 0)
+    const p1xBalance = memoryCore
+      ? memoryCore.poolBalances.reduce((sum, pb) => sum + Number(pb.p1xBalance), 0)
       : 0;
 
     // Get tradeable items
-    const tradePairs = await prisma.tradePair.findMany({
-      where: { status: TradePairStatus.ACTIVE },
+    const techNetworks = await prisma.techNetwork.findMany({
+      where: { status: TechNetworkStatus.ACTIVE },
       include: { baseItem: true },
     });
 
-    const tradeableItemIds = [...new Set(tradePairs.map(p => p.baseItemId))];
+    const tradeableItemIds = [...new Set(techNetworks.map(p => p.baseItemId))];
 
     // Check for arbitrage opportunities first
     const arbitrageOps = await findArbitrageOpportunities();
     if (arbitrageOps.length > 0 && bot.strategy === 'ARBITRAGEUR') {
       // Target the item with best arbitrage opportunity
       const bestOp = arbitrageOps[0];
-      const targetItem = tradePairs.find(
+      const targetItem = techNetworks.find(
         p => p.baseItem.name.toLowerCase().replace(/\s+/g, '') === bestOp.itemName,
       );
       if (targetItem) {
@@ -88,20 +88,20 @@ export async function selectGoalForBot(bot: TradingBot): Promise<{
 
     // For VALUE_HUNTER: Find undervalued items to acquire
     if (bot.strategy === 'VALUE_HUNTER' || bot.strategy === 'TREND_FOLLOWER') {
-      for (const pair of tradePairs) {
+      for (const pair of techNetworks) {
         const itemName = pair.baseItem.name.toLowerCase().replace(/\s+/g, '');
         const fairValue = getFairValue(itemName);
         if (!fairValue) continue;
 
         const lastPrice = pair.lastPrice ? Number(pair.lastPrice) : 0;
-        const quoteAsset = pair.quoteAsset === 'USD' ? fairValue.usdValue : fairValue.goldValue;
+        const quoteAsset = pair.quoteAsset === 'P1X' ? fairValue.usdValue : fairValue.goldValue;
 
         // If item is significantly undervalued AND we have funds
-        if (lastPrice < quoteAsset * 0.85 && usdBalance > lastPrice * 2) {
+        if (lastPrice < quoteAsset * 0.85 && p1xBalance > lastPrice * 2) {
           return {
             targetItemId: pair.baseItemId,
             targetAction: 'ACQUIRE',
-            targetQuantity: Math.min(3, Math.floor(usdBalance / lastPrice / 2)),
+            targetQuantity: Math.min(3, Math.floor(p1xBalance / lastPrice / 2)),
           };
         }
       }
@@ -115,7 +115,7 @@ export async function selectGoalForBot(bot: TradingBot): Promise<{
       const fairValue = getFairValue(itemName);
       if (!fairValue) continue;
 
-      const pair = tradePairs.find(p => p.baseItemId === userItem.itemId && p.quoteAsset === 'USD');
+      const pair = techNetworks.find(p => p.baseItemId === userItem.itemId && p.quoteAsset === 'P1X');
       if (!pair) continue;
 
       const lastPrice = pair.lastPrice ? Number(pair.lastPrice) : 0;
@@ -131,7 +131,7 @@ export async function selectGoalForBot(bot: TradingBot): Promise<{
     }
 
     // Default: Random item acquisition if we have funds
-    if (usdBalance > 100 && tradeableItemIds.length > 0) {
+    if (p1xBalance > 100 && tradeableItemIds.length > 0) {
       const randomItemId = tradeableItemIds[Math.floor(Math.random() * tradeableItemIds.length)];
       return {
         targetItemId: randomItemId,
@@ -160,10 +160,10 @@ export async function generatePlan(
     const steps: ExecutionStep[] = [];
 
     // Get all relevant pairs for this item
-    const pairs = await prisma.tradePair.findMany({
+    const pairs = await prisma.techNetwork.findMany({
       where: {
         baseItemId: targetItemId,
-        status: TradePairStatus.ACTIVE,
+        status: TechNetworkStatus.ACTIVE,
       },
       include: { baseItem: true, quoteItem: true },
     });
@@ -174,12 +174,12 @@ export async function generatePlan(
     }
 
     // Get bot resources
-    const wallet = await prisma.wallet.findUnique({
+    const memoryCore = await prisma.memoryCore.findUnique({
       where: { userId: bot.userId },
       include: { poolBalances: true },
     });
-    const usdBalance = wallet
-      ? wallet.poolBalances.reduce((sum, pb) => sum + Number(pb.usdBalance), 0)
+    const p1xBalance = memoryCore
+      ? memoryCore.poolBalances.reduce((sum, pb) => sum + Number(pb.p1xBalance), 0)
       : 0;
 
     const goldItem = await prisma.item.findFirst({
@@ -195,21 +195,21 @@ export async function generatePlan(
 
     if (targetAction === 'ACQUIRE') {
       // Find best pair to buy from
-      const usdPair = pairs.find(p => p.quoteAsset === 'USD');
+      const usdPair = pairs.find(p => p.quoteAsset === 'P1X');
       const goldPair = pairs.find(
         p => p.quoteAsset === 'ITEM' && p.quoteItem?.name.toLowerCase() === 'gold',
       );
 
       // Prefer USD if available
-      if (usdPair && usdBalance > 0) {
+      if (usdPair && p1xBalance > 0) {
         const price = usdPair.lastPrice ? Number(usdPair.lastPrice) : 100;
         steps.push({
           action: 'BUY',
-          tradePairId: usdPair.id,
+          techNetworkId: usdPair.id,
           pairName: `${usdPair.baseItem.name}/USD`,
           quantity: targetQuantity,
           maxPrice: Math.round(price * 1.05),
-          quoteAsset: 'USD',
+          quoteAsset: 'P1X',
         });
       } else if (goldPair && goldBalance > 0) {
         // If no USD, check if we need to get Gold first
@@ -218,29 +218,29 @@ export async function generatePlan(
 
         if (goldBalance < goldNeeded && goldItem) {
           // Need to buy Gold first
-          const goldUsdPair = await prisma.tradePair.findFirst({
+          const goldUsdPair = await prisma.techNetwork.findFirst({
             where: {
               baseItemId: goldItem.id,
-              quoteAsset: 'USD',
-              status: TradePairStatus.ACTIVE,
+              quoteAsset: 'P1X',
+              status: TechNetworkStatus.ACTIVE,
             },
           });
 
           if (goldUsdPair) {
             steps.push({
               action: 'BUY',
-              tradePairId: goldUsdPair.id,
+              techNetworkId: goldUsdPair.id,
               pairName: 'Gold/USD',
               quantity: Math.ceil(goldNeeded - goldBalance),
               maxPrice: 11000, // Fair value + buffer
-              quoteAsset: 'USD',
+              quoteAsset: 'P1X',
             });
           }
         }
 
         steps.push({
           action: 'BUY',
-          tradePairId: goldPair.id,
+          techNetworkId: goldPair.id,
           pairName: `${goldPair.baseItem.name}/Gold`,
           quantity: targetQuantity,
           maxPrice: Math.round((goldPair.lastPrice ? Number(goldPair.lastPrice) : 1) * 1.05),
@@ -249,16 +249,16 @@ export async function generatePlan(
       }
     } else {
       // LIQUIDATE - sell item
-      const usdPair = pairs.find(p => p.quoteAsset === 'USD');
+      const usdPair = pairs.find(p => p.quoteAsset === 'P1X');
       if (usdPair) {
         const price = usdPair.lastPrice ? Number(usdPair.lastPrice) : 100;
         steps.push({
           action: 'SELL',
-          tradePairId: usdPair.id,
+          techNetworkId: usdPair.id,
           pairName: `${usdPair.baseItem.name}/USD`,
           quantity: targetQuantity,
           minPrice: Math.round(price * 0.95),
-          quoteAsset: 'USD',
+          quoteAsset: 'P1X',
         });
       }
     }

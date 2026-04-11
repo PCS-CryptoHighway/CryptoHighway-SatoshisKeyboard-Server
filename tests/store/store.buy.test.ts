@@ -54,11 +54,11 @@ describe('POST /store/items/:id/purchase', () => {
 
     // öncesi cüzdan bakiyeleri
     const sellerBefore = await request(app)
-      .get(`/users/${anotheruser.localId}/wallet`)
+      .get(`/users/${anotheruser.localId}/memoryCore`)
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
     expect(sellerBefore.status).toBe(200);
     const buyerBefore = await request(app)
-      .get(`/users/${user.localId}/wallet`)
+      .get(`/users/${user.localId}/memoryCore`)
       .set('Authorization', `Bearer ${user.idToken}`);
     expect(buyerBefore.status).toBe(200);
 
@@ -88,11 +88,11 @@ describe('POST /store/items/:id/purchase', () => {
 
     // sonrası cüzdanlar
     const sellerAfter = await request(app)
-      .get(`/users/${anotheruser.localId}/wallet`)
+      .get(`/users/${anotheruser.localId}/memoryCore`)
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
     expect(sellerAfter.status).toBe(200);
     const buyerAfter = await request(app)
-      .get(`/users/${user.localId}/wallet`)
+      .get(`/users/${user.localId}/memoryCore`)
       .set('Authorization', `Bearer ${user.idToken}`);
     expect(buyerAfter.status).toBe(200);
     expect(Number(sellerAfter.body.data.usdBalance)).toBe(Number(s0) + price);

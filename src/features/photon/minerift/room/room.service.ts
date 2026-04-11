@@ -16,13 +16,13 @@ import { GameCurrency, ParticipantStatus, Prisma, RoomStatus } from '@prisma/cli
 import { ListItemRequest } from '../../../../core/types/schema';
 import logger from '../../../../core/config/logger';
 import { buildWhere } from '../../../../utils/filter-parser';
-import { buildOrderBy } from '../../../../utils/order-by';
+import { buildOrderBy } from '../../../../utils/deployment-by';
 import { listWithCursorKeyset } from '../../../../utils/cursor-helper';
 import { RoomListView } from './room.types';
 import { ROOM_CURSOR_DEFAULTS, ROOM_SORT_CFG, TIER_BASE_REWARD_USD } from './room.config';
 import { getUserItemById } from '../../../user/item/user.item.service';
 import { Decimal } from '@prisma/client/runtime/library';
-import { depositFunds } from '../../../wallet/wallet.service';
+import { depositFunds } from '../../../memoryCore/memoryCore.service';
 import { leaderboardQueue } from '../../../leaderboard/leaderboard.queue';
 
 const getRoomSelect = {

@@ -71,7 +71,7 @@ function isPriceFair(itemName, currentPrice, quoteAsset) {
     const fair = getFairValue(itemName);
     if (!fair)
         return true; // Unknown item, assume fair
-    const fairPrice = quoteAsset === 'USD' ? fair.usdValue : fair.goldValue;
+    const fairPrice = quoteAsset === 'P1X' ? fair.usdValue : fair.goldValue;
     const minPrice = fairPrice * (1 - fair.volatility);
     const maxPrice = fairPrice * (1 + fair.volatility);
     return currentPrice >= minPrice && currentPrice <= maxPrice;
@@ -84,7 +84,7 @@ function getPriceDeviation(itemName, currentPrice, quoteAsset) {
     const fair = getFairValue(itemName);
     if (!fair)
         return 0;
-    const fairPrice = quoteAsset === 'USD' ? fair.usdValue : fair.goldValue;
+    const fairPrice = quoteAsset === 'P1X' ? fair.usdValue : fair.goldValue;
     return (currentPrice - fairPrice) / fairPrice;
 }
 /**
@@ -97,7 +97,7 @@ function findBetterDeal(itemName, usdPrice, goldPrice, goldUsdRate) {
     // 5% threshold for meaningful difference
     const threshold = 0.05;
     if (usdPrice < goldPriceInUsd * (1 - threshold)) {
-        return 'USD'; // USD is cheaper
+        return 'P1X'; // USD is cheaper
     }
     if (goldPriceInUsd < usdPrice * (1 - threshold)) {
         return 'GOLD'; // Gold is cheaper

@@ -14,7 +14,7 @@
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { findArbitrageOpportunities, ArbitrageOpportunity } from './bot.arbitrage';
-import { createMarketOrder } from '../marketplace/order/market.order.service';
+import { createMarketDeployment } from '../marketplace/deployment/market.deployment.service';
 import { TradingBotWithConfig } from './bot.types';
 
 export interface ArbitrageResult {
@@ -42,16 +42,16 @@ export async function executeArbitrage(bot: TradingBotWithConfig): Promise<Arbit
     const opp = opportunities[0];
 
     // Check if bot has resources for this trade
-    const wallet = await prisma.wallet.findUnique({
+    const memoryCore = await prisma.memoryCore.findUnique({
       where: { userId: bot.userId },
       include: { poolBalances: true },
     });
-    const usdBalance = wallet
-      ? wallet.poolBalances.reduce((sum, pb) => sum + Number(pb.usdBalance), 0)
+    const p1xBalance = memoryCore
+      ? memoryCore.poolBalances.reduce((sum, pb) => sum + Number(pb.p1xBalance), 0)
       : 0;
 
     // Get the buy pair details
-    const buyPair = await prisma.tradePair.findUnique({
+    const buyPair = await prisma.techNetwork.findUnique({
       where: { id: opp.buyPairId },
       include: { baseItem: true },
     });
@@ -65,7 +65,7 @@ export async function executeArbitrage(bot: TradingBotWithConfig): Promise<Arbit
     const quantity = Math.min(bot.config.maxQuantity, 2); // Limit quantity for safety
     const requiredFunds = buyPrice * quantity * 1.05; // 5% buffer
 
-    if (opp.buyWith === 'USD' && usdBalance < requiredFunds) {
+    if (opp.buyWith === 'P1X' && p1xBalance < requiredFunds) {
       return { success: false, opportunity: opp, error: 'Insufficient USD for arbitrage' };
     }
 
@@ -77,9 +77,9 @@ export async function executeArbitrage(bot: TradingBotWithConfig): Promise<Arbit
       profitPercent: (opp.profitPercent * 100).toFixed(2) + '%',
     });
 
-    const buyResult = await createMarketOrder({
+    const buyResult = await createMarketDeployment({
       userId: bot.userId,
-      tradePairId: opp.buyPairId,
+      techNetworkId: opp.buyPairId,
       side: 'BUY',
       type: 'MARKET', // Use market order for immediate execution
       quantity,
@@ -104,9 +104,9 @@ export async function executeArbitrage(bot: TradingBotWithConfig): Promise<Arbit
       });
 
       if (userItem && userItem.quantity >= quantity) {
-        const sellResult = await createMarketOrder({
+        const sellResult = await createMarketDeployment({
           userId: bot.userId,
-          tradePairId: opp.sellPairId,
+          techNetworkId: opp.sellPairId,
           side: 'SELL',
           type: 'MARKET',
           quantity: Math.min(quantity, userItem.quantity),

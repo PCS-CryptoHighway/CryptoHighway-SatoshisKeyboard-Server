@@ -8,7 +8,7 @@ import {
   createNotificationTemplateCommandSchema,
   createNotificationTemplateVariantCommandSchema,
 } from './template.schema';
-import { buildOrderBy } from '../../../utils/order-by';
+import { buildOrderBy } from '../../../utils/deployment-by';
 import {
   NOTIFICATION_TEMPLATE_SORT_CFG,
   NOTIFICATION_TEMPLATE_CURSOR_DEFAULTS,

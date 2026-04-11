@@ -9,9 +9,9 @@ import { ListItemRequest } from '../../core/types/schema';
 import { NotificationTopic, Prisma } from '@prisma/client';
 import { ensurePermission, hasRole } from '../../core/services/permission.service';
 import { assignRole } from '../role/role.service';
-import { createWallet, getWalletByUserId } from '../wallet/wallet.service';
+import { createMemoryCore, getMemoryCoreByUserId } from '../memoryCore/memoryCore.service';
 import { buildWhere } from '../../utils/filter-parser';
-import { buildOrderBy } from '../../utils/order-by';
+import { buildOrderBy } from '../../utils/deployment-by';
 import { USER_CURSOR_DEFAULTS, USER_SORT_CFG } from './user.config';
 import { listWithCursorKeyset } from '../../utils/cursor-helper';
 import { createOrUpdateUserNotificationPreference } from '../notification/preference/preference.service';
@@ -31,7 +31,7 @@ export async function createUser(data: CreateUserCommand) {
       });
       logger.info('user.created', { user });
       await assignRole({ userId: user.id, roleName: 'USER', assignedBy: user.id }, tx);
-      await createWallet(user.id, tx);
+      await createMemoryCore(user.id, tx);
 
       logger.info('user.create.end');
       return { data: user };
@@ -199,25 +199,25 @@ export async function listUsers(req: ListItemRequest) {
   }
 }
 
-export async function getUserWallet(id: string) {
+export async function getUserMemoryCore(id: string) {
   try {
-    logger.debug('user.wallet.get.start', { id });
+    logger.debug('user.memoryCore.get.start', { id });
     const isAdmin = hasRole('ADMIN');
     if (!isAdmin && id !== getSecureContext()?.userId) {
       throw new HttpError(403, 'Forbidden', { reason: 'NOT_ALLOWED' });
     }
 
-    let wallet = await prisma.wallet.findUnique({
+    let memoryCore = await prisma.memoryCore.findUnique({
       where: { userId: id },
     });
 
-    if (!wallet) {
-      await createWallet(id);
+    if (!memoryCore) {
+      await createMemoryCore(id);
     }
-    const walletWithBtc = await getWalletByUserId(id);
-    logger.info('user.wallet.get.success', { id, found: Boolean(walletWithBtc) });
+    const memoryCoreWithBtc = await getMemoryCoreByUserId(id);
+    logger.info('user.memoryCore.get.success', { id, found: Boolean(memoryCoreWithBtc) });
 
-    return { data: walletWithBtc };
+    return { data: memoryCoreWithBtc };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'User');

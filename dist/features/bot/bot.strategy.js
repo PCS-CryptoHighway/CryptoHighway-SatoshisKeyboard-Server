@@ -74,7 +74,7 @@ function marketMakerStrategy(pair, config, hasItems, hasUsd) {
     const canBuy = hasUsd;
     const canSell = hasItems;
     if (!canBuy && !canSell) {
-        return { action: 'SKIP', type: 'LIMIT', quantity: 0, tradePairId: pair.id };
+        return { action: 'SKIP', type: 'LIMIT', quantity: 0, techNetworkId: pair.id };
     }
     // Intelligent side selection:
     // If spread is wide, try to place ON BOTH SIDES alternately (50/50).
@@ -101,7 +101,7 @@ function marketMakerStrategy(pair, config, hasItems, hasUsd) {
         type: 'LIMIT',
         quantity,
         price: String(Math.max(1, Math.round(price))),
-        tradePairId: pair.id,
+        techNetworkId: pair.id,
     };
 }
 /**
@@ -122,7 +122,7 @@ function randomTraderStrategy(pair, config, hasItems, hasUsd) {
     const canLimitBuy = hasUsd;
     const canLimitSell = hasItems;
     if (!canLimitBuy && !canLimitSell) {
-        return { action: 'SKIP', type: 'MARKET', quantity: 0, tradePairId: pair.id };
+        return { action: 'SKIP', type: 'MARKET', quantity: 0, techNetworkId: pair.id };
     }
     // Decide if we want to try a market order
     const wantsMarket = randomBool(config.marketOrderProbability);
@@ -133,7 +133,7 @@ function randomTraderStrategy(pair, config, hasItems, hasUsd) {
             ? Math.min(config.maxQuantity, snapshot?.availableForSale ?? config.maxQuantity)
             : Math.min(config.maxQuantity, snapshot?.availableForBuy ?? config.maxQuantity);
         const quantity = randomInt(config.minQuantity, Math.max(config.minQuantity, maxQty));
-        return { action, type: 'MARKET', quantity, tradePairId: pair.id };
+        return { action, type: 'MARKET', quantity, techNetworkId: pair.id };
     }
     // Limit order path - creates liquidity, no counter-orders needed
     const action = canLimitBuy && (!canLimitSell || randomBool(0.5)) ? 'BUY' : 'SELL';
@@ -147,7 +147,7 @@ function randomTraderStrategy(pair, config, hasItems, hasUsd) {
         type: 'LIMIT',
         quantity,
         price: String(Math.max(1, Math.round(price))),
-        tradePairId: pair.id,
+        techNetworkId: pair.id,
     };
 }
 /**
@@ -166,7 +166,7 @@ function trendFollowerStrategy(pair, config, hasItems, hasUsd) {
     const canLimitBuy = hasUsd;
     const canLimitSell = hasItems;
     if (!canLimitBuy && !canLimitSell) {
-        return { action: 'SKIP', type: 'MARKET', quantity: 0, tradePairId: pair.id };
+        return { action: 'SKIP', type: 'MARKET', quantity: 0, techNetworkId: pair.id };
     }
     // Follow the trend for direction decision
     let action;
@@ -187,7 +187,7 @@ function trendFollowerStrategy(pair, config, hasItems, hasUsd) {
     const wantsMarket = randomBool(config.marketOrderProbability);
     const canMarket = (action === 'BUY' && hasCounterSellOrders) || (action === 'SELL' && hasCounterBuyOrders);
     if (wantsMarket && canMarket) {
-        return { action, type: 'MARKET', quantity, tradePairId: pair.id };
+        return { action, type: 'MARKET', quantity, techNetworkId: pair.id };
     }
     // Limit order - creates liquidity
     const deviation = config.priceDeviation;
@@ -199,7 +199,7 @@ function trendFollowerStrategy(pair, config, hasItems, hasUsd) {
         type: 'LIMIT',
         quantity,
         price: String(Math.max(1, Math.round(price))),
-        tradePairId: pair.id,
+        techNetworkId: pair.id,
     };
 }
 /**
@@ -211,12 +211,12 @@ function valueHunterStrategy(pair, config, hasItems, hasUsd) {
     const lastPrice = parseFloat(pair.lastPrice ?? '0');
     const itemName = pair.baseItemName.toLowerCase().replace(/\s+/g, '');
     // Determine quote asset type
-    const quoteType = pair.quoteAsset === 'USD' ? 'USD' : 'GOLD';
+    const quoteType = pair.quoteAsset === 'P1X' ? 'P1X' : 'GOLD';
     // Check valuation
     const valuation = (0, bot_arbitrage_1.getItemValuation)(itemName, lastPrice, quoteType);
     // Skip if no resources
     if (!hasUsd && !hasItems) {
-        return { action: 'SKIP', type: 'LIMIT', quantity: 0, tradePairId: pair.id };
+        return { action: 'SKIP', type: 'LIMIT', quantity: 0, techNetworkId: pair.id };
     }
     // Undervalued: BUY if we have funds
     if (valuation === 'UNDERVALUED' && hasUsd) {
@@ -228,7 +228,7 @@ function valueHunterStrategy(pair, config, hasItems, hasUsd) {
             type: 'LIMIT',
             quantity,
             price: String(Math.max(1, Math.round(price))),
-            tradePairId: pair.id,
+            techNetworkId: pair.id,
         };
     }
     // Overvalued: SELL if we have items
@@ -241,7 +241,7 @@ function valueHunterStrategy(pair, config, hasItems, hasUsd) {
             type: 'LIMIT',
             quantity,
             price: String(Math.max(1, Math.round(price))),
-            tradePairId: pair.id,
+            techNetworkId: pair.id,
         };
     }
     // Price is fair - skip or make small random trade
@@ -249,7 +249,7 @@ function valueHunterStrategy(pair, config, hasItems, hasUsd) {
         // 30% chance to make a random trade anyway
         return randomTraderStrategy(pair, config, hasItems, hasUsd);
     }
-    return { action: 'SKIP', type: 'LIMIT', quantity: 0, tradePairId: pair.id };
+    return { action: 'SKIP', type: 'LIMIT', quantity: 0, techNetworkId: pair.id };
 }
 /**
  * Make trading decision based on bot strategy

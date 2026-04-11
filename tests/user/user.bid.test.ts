@@ -66,13 +66,13 @@ const getStoreItemBidByStoreItemId = async (user: User, storeItemId: string) => 
   return response.body.data[0];
 };
 
-const getUserWallet = async (user: User) => {
+const getUserMemoryCore = async (user: User) => {
   const response = await request(app)
-    .get(`/users/${user.localId}/wallet`)
+    .get(`/users/${user.localId}/memoryCore`)
     .set('Authorization', `Bearer ${user.idToken}`);
   expect(response.status).toBe(200);
   expect(response.body.data).toBeDefined();
-  console.log('User Wallet', { user: user.localId, wallet: response.body.data });
+  console.log('User MemoryCore', { user: user.localId, memoryCore: response.body.data });
   return response.body.data;
 };
 
@@ -155,8 +155,8 @@ describe('POST bid actions (negative)', () => {
     const bid = await getStoreItemBidByStoreItemId(seller, 'will-be-accepted-store-item-1');
     expect(bid.status).toBe('PLACED');
 
-    const bidderWalletBefore = await getUserWallet(bidder);
-    const sellerWalletBefore = await getUserWallet(seller);
+    const bidderMemoryCoreBefore = await getUserMemoryCore(bidder);
+    const sellerMemoryCoreBefore = await getUserMemoryCore(seller);
 
     // bidder -> ACCEPT (403)
     const resAccept = await postBidActionRaw(bidder, bid.id, 'accept');
@@ -175,13 +175,13 @@ describe('POST bid actions (negative)', () => {
     expect(bidAfter.status).toBe('PLACED');
 
     // cüzdanlar değişmedi
-    const bidderWalletAfter = await getUserWallet(bidder);
-    const sellerWalletAfter = await getUserWallet(seller);
-    expect(bidderWalletAfter.usdBalance).toBe(bidderWalletBefore.usdBalance);
-    expect(String(bidderWalletAfter.usdReserved)).toBe(String(bidderWalletBefore.usdReserved));
-    expect(sellerWalletAfter.usdBalance).toBe(sellerWalletBefore.usdBalance);
-    expect(String(sellerWalletAfter.usdReserved ?? '0')).toBe(
-      String(sellerWalletBefore.usdReserved ?? '0'),
+    const bidderMemoryCoreAfter = await getUserMemoryCore(bidder);
+    const sellerMemoryCoreAfter = await getUserMemoryCore(seller);
+    expect(bidderMemoryCoreAfter.usdBalance).toBe(bidderMemoryCoreBefore.usdBalance);
+    expect(String(bidderMemoryCoreAfter.usdReserved)).toBe(String(bidderMemoryCoreBefore.usdReserved));
+    expect(sellerMemoryCoreAfter.usdBalance).toBe(sellerMemoryCoreBefore.usdBalance);
+    expect(String(sellerMemoryCoreAfter.usdReserved ?? '0')).toBe(
+      String(sellerMemoryCoreBefore.usdReserved ?? '0'),
     );
   });
 
@@ -193,8 +193,8 @@ describe('POST bid actions (negative)', () => {
     const bid = await getStoreItemBidByStoreItemId(seller, 'will-be-cancelled-store-item-1');
     expect(bid.status).toBe('PLACED');
 
-    const bidderWalletBefore = await getUserWallet(bidder);
-    const sellerWalletBefore = await getUserWallet(seller);
+    const bidderMemoryCoreBefore = await getUserMemoryCore(bidder);
+    const sellerMemoryCoreBefore = await getUserMemoryCore(seller);
 
     // seller cancel denemesi -> 403
     const res = await cancelBidRaw(seller, bid.id);
@@ -205,13 +205,13 @@ describe('POST bid actions (negative)', () => {
     expect(bidAfter.status).toBe('PLACED');
 
     // cüzdanlar aynı
-    const bidderWalletAfter = await getUserWallet(bidder);
-    const sellerWalletAfter = await getUserWallet(seller);
-    expect(bidderWalletAfter.usdBalance).toBe(bidderWalletBefore.usdBalance);
-    expect(String(bidderWalletAfter.usdReserved)).toBe(String(bidderWalletBefore.usdReserved));
-    expect(sellerWalletAfter.usdBalance).toBe(sellerWalletBefore.usdBalance);
-    expect(String(sellerWalletAfter.usdReserved ?? '0')).toBe(
-      String(sellerWalletBefore.usdReserved ?? '0'),
+    const bidderMemoryCoreAfter = await getUserMemoryCore(bidder);
+    const sellerMemoryCoreAfter = await getUserMemoryCore(seller);
+    expect(bidderMemoryCoreAfter.usdBalance).toBe(bidderMemoryCoreBefore.usdBalance);
+    expect(String(bidderMemoryCoreAfter.usdReserved)).toBe(String(bidderMemoryCoreBefore.usdReserved));
+    expect(sellerMemoryCoreAfter.usdBalance).toBe(sellerMemoryCoreBefore.usdBalance);
+    expect(String(sellerMemoryCoreAfter.usdReserved ?? '0')).toBe(
+      String(sellerMemoryCoreBefore.usdReserved ?? '0'),
     );
   });
 
@@ -246,8 +246,8 @@ describe('POST bid actions', () => {
     const seller = getuser;
 
     // BEFORE
-    const bidderWalletBefore = await getUserWallet(bidder);
-    const sellerWalletBefore = await getUserWallet(seller);
+    const bidderMemoryCoreBefore = await getUserMemoryCore(bidder);
+    const sellerMemoryCoreBefore = await getUserMemoryCore(seller);
 
     const bidderItemBefore = await getUserItemsByItemId(bidder, 'will-be-accepted-item-1');
     const bidderQtyBefore = bidderItemBefore?.quantity ?? 0;
@@ -265,7 +265,7 @@ describe('POST bid actions', () => {
     expect(bid.status).toBe('PLACED');
     expect(bid.currency).toBe('USD');
     // bidder reserved'ın en az bid kadar olması beklenir (eşitlik çoğu akışta doğru)
-    expect(D(bidderWalletBefore.usdReserved).gte(D(bid.bid))).toBe(true);
+    expect(D(bidderMemoryCoreBefore.usdReserved).gte(D(bid.bid))).toBe(true);
 
     // ACT
     const acceptRes = await changeStoreItemBidStatus(seller, bid.id, 'accept');
@@ -283,23 +283,23 @@ describe('POST bid actions', () => {
     // reservation finalize olduğu için available == quantity varsayımı (başka aktif rezerv yoksa)
     expect(sellerItemAfter.availableQuantity).toBe(sellerItemAfter.quantity);
 
-    // AFTER: WALLETS (string Decimal aritmetiği)
-    const bidderWalletAfter = await getUserWallet(bidder);
+    // AFTER: MEMORY_CORES (string Decimal aritmetiği)
+    const bidderMemoryCoreAfter = await getUserMemoryCore(bidder);
     // bidder balance değişmeyebilir (0→0 gibi); reserved düşmeli
     expect(
-      D(bidderWalletAfter.usdReserved).eq(D(bidderWalletBefore.usdReserved).minus(bid.bid)),
+      D(bidderMemoryCoreAfter.usdReserved).eq(D(bidderMemoryCoreBefore.usdReserved).minus(bid.bid)),
     ).toBe(true);
     // balance değişmediğini eşitlik ile doğrula (string)
-    expect(bidderWalletAfter.usdBalance).toBe(bidderWalletBefore.usdBalance);
+    expect(bidderMemoryCoreAfter.usdBalance).toBe(bidderMemoryCoreBefore.usdBalance);
 
-    const sellerWalletAfter = await getUserWallet(seller);
+    const sellerMemoryCoreAfter = await getUserMemoryCore(seller);
     // seller balance: + bid
-    expect(D(sellerWalletAfter.usdBalance).eq(D(sellerWalletBefore.usdBalance).plus(bid.bid))).toBe(
+    expect(D(sellerMemoryCoreAfter.usdBalance).eq(D(sellerMemoryCoreBefore.usdBalance).plus(bid.bid))).toBe(
       true,
     );
     // seller reserved değişmemeli
-    expect(String(sellerWalletAfter.usdReserved ?? '0')).toBe(
-      String(sellerWalletBefore.usdReserved ?? '0'),
+    expect(String(sellerMemoryCoreAfter.usdReserved ?? '0')).toBe(
+      String(sellerMemoryCoreBefore.usdReserved ?? '0'),
     );
 
     // AFTER: BID
@@ -333,8 +333,8 @@ describe('POST bid actions', () => {
     const seller = getuser;
 
     // BEFORE
-    const bidderWalletBefore = await getUserWallet(bidder);
-    const sellerWalletBefore = await getUserWallet(seller);
+    const bidderMemoryCoreBefore = await getUserMemoryCore(bidder);
+    const sellerMemoryCoreBefore = await getUserMemoryCore(seller);
 
     const bidderItemBefore = await getUserItemsByItemId(bidder, 'will-be-rejected-item-1');
     const bidderQtyBefore = bidderItemBefore?.quantity ?? 0;
@@ -349,7 +349,7 @@ describe('POST bid actions', () => {
     const bid = await getStoreItemBidByStoreItemId(seller, 'will-be-rejected-store-item-1');
     expect(bid.status).toBe('PLACED');
     expect(bid.currency).toBe('USD');
-    expect(D(bidderWalletBefore.usdReserved).gte(D(bid.bid))).toBe(true);
+    expect(D(bidderMemoryCoreBefore.usdReserved).gte(D(bid.bid))).toBe(true);
 
     // ACT
     const rejectRes = await changeStoreItemBidStatus(seller, bid.id, 'reject');
@@ -362,21 +362,21 @@ describe('POST bid actions', () => {
     expect(sellerItemAfter.quantity).toBe(sellerItemBefore.quantity);
     expect(sellerItemAfter.availableQuantity).toBe(sellerItemBefore.availableQuantity);
 
-    // AFTER: WALLETS
-    const bidderWalletAfter = await getUserWallet(bidder);
+    // AFTER: MEMORY_CORES
+    const bidderMemoryCoreAfter = await getUserMemoryCore(bidder);
     // reserved -> balance'a release olur
-    expect(D(bidderWalletAfter.usdBalance).eq(D(bidderWalletBefore.usdBalance).plus(bid.bid))).toBe(
+    expect(D(bidderMemoryCoreAfter.usdBalance).eq(D(bidderMemoryCoreBefore.usdBalance).plus(bid.bid))).toBe(
       true,
     );
     expect(
-      D(bidderWalletAfter.usdReserved).eq(D(bidderWalletBefore.usdReserved).minus(bid.bid)),
+      D(bidderMemoryCoreAfter.usdReserved).eq(D(bidderMemoryCoreBefore.usdReserved).minus(bid.bid)),
     ).toBe(true);
 
-    const sellerWalletAfter = await getUserWallet(seller);
+    const sellerMemoryCoreAfter = await getUserMemoryCore(seller);
     // seller değişmez
-    expect(sellerWalletAfter.usdBalance).toBe(sellerWalletBefore.usdBalance);
-    expect(String(sellerWalletAfter.usdReserved ?? '0')).toBe(
-      String(sellerWalletBefore.usdReserved ?? '0'),
+    expect(sellerMemoryCoreAfter.usdBalance).toBe(sellerMemoryCoreBefore.usdBalance);
+    expect(String(sellerMemoryCoreAfter.usdReserved ?? '0')).toBe(
+      String(sellerMemoryCoreBefore.usdReserved ?? '0'),
     );
 
     // AFTER: BID
@@ -402,9 +402,9 @@ describe('POST bid actions', () => {
     const bidder = user;
     const seller = getuser;
 
-    // BEFORE: WALLET
-    const bidderWalletBefore = await getUserWallet(bidder);
-    const sellerWalletBefore = await getUserWallet(seller);
+    // BEFORE: MEMORY_CORE
+    const bidderMemoryCoreBefore = await getUserMemoryCore(bidder);
+    const sellerMemoryCoreBefore = await getUserMemoryCore(seller);
 
     // BEFORE: ITEMS
     const bidderItemBefore = await getUserItemsByItemId(bidder, 'will-be-pending-item-1');
@@ -416,7 +416,7 @@ describe('POST bid actions', () => {
     const bid = await getStoreItemBidByStoreItemId(seller, 'will-be-pending-store-item-1');
     expect(bid.status).toBe('PLACED'); // pending'e geçmeden önce tipik durum
     expect(bid.currency).toBe('USD');
-    expect(D(bidderWalletBefore.usdReserved).gte(D(bid.bid))).toBe(true);
+    expect(D(bidderMemoryCoreBefore.usdReserved).gte(D(bid.bid))).toBe(true);
 
     // ACT
     const res = await changeStoreItemBidStatus(seller, bid.id, 'pending');
@@ -436,15 +436,15 @@ describe('POST bid actions', () => {
     expect(sellerItemAfter.quantity).toBe(sellerItemBefore.quantity);
     expect(sellerItemAfter.availableQuantity).toBe(sellerItemBefore.availableQuantity);
 
-    // AFTER: WALLETS (tamamen aynı kalmalı)
-    const bidderWalletAfter = await getUserWallet(bidder);
-    expect(D(bidderWalletAfter.usdBalance).eq(D(bidderWalletBefore.usdBalance))).toBe(true);
-    expect(D(bidderWalletAfter.usdReserved).eq(D(bidderWalletBefore.usdReserved))).toBe(true);
+    // AFTER: MEMORY_CORES (tamamen aynı kalmalı)
+    const bidderMemoryCoreAfter = await getUserMemoryCore(bidder);
+    expect(D(bidderMemoryCoreAfter.usdBalance).eq(D(bidderMemoryCoreBefore.usdBalance))).toBe(true);
+    expect(D(bidderMemoryCoreAfter.usdReserved).eq(D(bidderMemoryCoreBefore.usdReserved))).toBe(true);
 
-    const sellerWalletAfter = await getUserWallet(seller);
-    expect(D(sellerWalletAfter.usdBalance).eq(D(sellerWalletBefore.usdBalance))).toBe(true);
-    expect(String(sellerWalletAfter.usdReserved ?? '0')).toBe(
-      String(sellerWalletBefore.usdReserved ?? '0'),
+    const sellerMemoryCoreAfter = await getUserMemoryCore(seller);
+    expect(D(sellerMemoryCoreAfter.usdBalance).eq(D(sellerMemoryCoreBefore.usdBalance))).toBe(true);
+    expect(String(sellerMemoryCoreAfter.usdReserved ?? '0')).toBe(
+      String(sellerMemoryCoreBefore.usdReserved ?? '0'),
     );
 
     // AFTER: BID (sadece status değişir)
@@ -471,9 +471,9 @@ describe('POST bid actions', () => {
     const bidder = user; // iptali yapan (bid sahibi)
     const seller = getuser; // ilan sahibi
 
-    // BEFORE: WALLETS
-    const bidderWalletBefore = await getUserWallet(bidder);
-    const sellerWalletBefore = await getUserWallet(seller);
+    // BEFORE: MEMORY_CORES
+    const bidderMemoryCoreBefore = await getUserMemoryCore(bidder);
+    const sellerMemoryCoreBefore = await getUserMemoryCore(seller);
 
     // BEFORE: ITEMS
     const bidderItemBefore = await getUserItemsByItemId(bidder, 'will-be-cancelled-item-1');
@@ -504,21 +504,21 @@ describe('POST bid actions', () => {
     expect(sellerItemAfter.quantity).toBe(sellerItemBefore.quantity);
     expect(sellerItemAfter.availableQuantity).toBe(sellerItemBefore.availableQuantity);
 
-    // AFTER: WALLETS
-    const bidderWalletAfter = await getUserWallet(bidder);
+    // AFTER: MEMORY_CORES
+    const bidderMemoryCoreAfter = await getUserMemoryCore(bidder);
     // reserved -> balance'a release (0'a sabitleme YOK; sadece bid kadar azalma)
-    expect(D(bidderWalletAfter.usdBalance).eq(D(bidderWalletBefore.usdBalance).plus(bid.bid))).toBe(
+    expect(D(bidderMemoryCoreAfter.usdBalance).eq(D(bidderMemoryCoreBefore.usdBalance).plus(bid.bid))).toBe(
       true,
     );
     expect(
-      D(bidderWalletAfter.usdReserved).eq(D(bidderWalletBefore.usdReserved).minus(bid.bid)),
+      D(bidderMemoryCoreAfter.usdReserved).eq(D(bidderMemoryCoreBefore.usdReserved).minus(bid.bid)),
     ).toBe(true);
 
-    const sellerWalletAfter = await getUserWallet(seller);
+    const sellerMemoryCoreAfter = await getUserMemoryCore(seller);
     // seller değişmez
-    expect(sellerWalletAfter.usdBalance).toBe(sellerWalletBefore.usdBalance);
-    expect(String(sellerWalletAfter.usdReserved ?? '0')).toBe(
-      String(sellerWalletBefore.usdReserved ?? '0'),
+    expect(sellerMemoryCoreAfter.usdBalance).toBe(sellerMemoryCoreBefore.usdBalance);
+    expect(String(sellerMemoryCoreAfter.usdReserved ?? '0')).toBe(
+      String(sellerMemoryCoreBefore.usdReserved ?? '0'),
     );
 
     // AFTER: BID

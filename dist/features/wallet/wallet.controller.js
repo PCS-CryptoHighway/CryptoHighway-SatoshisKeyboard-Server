@@ -3,40 +3,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.poolTransferHandler = exports.setDistributionHandler = exports.setWalletModeHandler = exports.linkSolanaWalletHandler = exports.createSolanaChallengeHandler = void 0;
+exports.setStrategyModeHandler = exports.poolTransferHandler = exports.setDistributionHandler = exports.setWalletModeHandler = void 0;
 const wallet_service_1 = require("./wallet.service");
 const db_1 = __importDefault(require("../../core/config/db"));
-const createSolanaChallengeHandler = async (req, res, next) => {
-    try {
-        const { publicKey } = req.body;
-        const challenge = await (0, wallet_service_1.createSolanaChallenge)({
-            userId: req.user.uid,
-            publicKey,
-        });
-        res.status(201).json({ data: challenge });
-    }
-    catch (error) {
-        next(error);
-    }
-};
-exports.createSolanaChallengeHandler = createSolanaChallengeHandler;
-const linkSolanaWalletHandler = async (req, res, next) => {
-    try {
-        const { publicKey, signature, challengeId, provider } = req.body;
-        const result = await (0, wallet_service_1.linkSolanaWallet)({
-            userId: req.user.uid,
-            publicKey,
-            signature,
-            challengeId,
-            provider,
-        });
-        res.status(200).json({ data: result });
-    }
-    catch (error) {
-        next(error);
-    }
-};
-exports.linkSolanaWalletHandler = linkSolanaWalletHandler;
 const setWalletModeHandler = async (req, res, next) => {
     try {
         const { mode, distributionType } = req.body;
@@ -77,4 +46,20 @@ const poolTransferHandler = async (req, res, next) => {
     }
 };
 exports.poolTransferHandler = poolTransferHandler;
+/**
+ * Sets the wallet strategy mode (Barbell Toggle).
+ * BARBELL = manual trading enabled with 10% risk cap.
+ * MISSION_FOLLOW = manual trading disabled, signals only.
+ */
+const setStrategyModeHandler = async (req, res, next) => {
+    try {
+        const { mode } = req.body;
+        const result = await (0, wallet_service_1.setStrategyMode)(req.user.uid, mode);
+        res.status(200).json({ data: result });
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.setStrategyModeHandler = setStrategyModeHandler;
 //# sourceMappingURL=wallet.controller.js.map

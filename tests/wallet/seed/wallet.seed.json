@@ -1,6 +1,6 @@
 [
   {
-    "id": "wallet-user1",
+    "id": "memoryCore-user1",
     "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
     "usdBalance": 1000,
     "usdReserved": 0,
@@ -8,7 +8,7 @@
     "distributionType": "MANUAL"
   },
   {
-    "id": "wallet-user2",
+    "id": "memoryCore-user2",
     "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "usdBalance": 1000,
     "usdReserved": 0,

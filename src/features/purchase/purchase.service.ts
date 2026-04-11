@@ -7,7 +7,7 @@ import storeProviderService from '../store-provider';
 import prisma from '../../core/config/db';
 import { PaymentProvider, PurchaseStatus, PurchaseType } from '@prisma/client';
 import { addItemToUser, addItemToUserWithQuantity } from '../item/item.service';
-import { depositFunds } from '../wallet/wallet.service';
+import { depositFunds } from '../memoryCore/memoryCore.service';
 import { getTopUp } from '../caravan/topup/caravan.topup.service';
 import { getCaravanItem } from '../caravan/item/caravan.item.service';
 import { SubscriptionStatus } from '@prisma/client';
@@ -16,7 +16,7 @@ import { PurchaseCommand } from './purchase.schema';
 import { Decimal } from '@prisma/client/runtime/library';
 import { ensurePermission, hasRole } from '../../core/services/permission.service';
 import { ListItemRequest } from '../../core/types/schema';
-import { buildOrderBy } from '../../utils/order-by';
+import { buildOrderBy } from '../../utils/deployment-by';
 import { buildWhere } from '../../utils/filter-parser';
 import { PURCHASE_CURSOR_DEFAULTS, PURCHASE_SORT_CFG } from './purchase.config';
 import { listWithCursorKeyset } from '../../utils/cursor-helper';
@@ -137,7 +137,7 @@ const _processPurchaseTransaction = async (
       if (payload.type === PurchaseType.ITEM) {
         await addItemToUser(tx, data.userId, payload.itemId);
       } else if (payload.type === PurchaseType.TOPUP) {
-        // GOLD currency ise UserItem olarak ekle, değilse wallet'a deposit et
+        // GOLD currency ise UserItem olarak ekle, değilse memoryCore'a deposit et
         if (payload.currency === 'GOLD' && payload.itemId) {
           await addItemToUserWithQuantity(
             tx,

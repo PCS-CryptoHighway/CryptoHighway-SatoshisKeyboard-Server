@@ -5,7 +5,7 @@ export interface RewardItemPayload {
 }
 
 export interface RewardCurrencyPayload {
-  type: 'USD' | 'PCS' | 'GOLD';
+  type: 'P1X' | 'GOLD' | 'GOLD';
   amount: string; // Decimal string
 }
 

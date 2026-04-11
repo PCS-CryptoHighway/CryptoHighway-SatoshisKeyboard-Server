@@ -44,6 +44,7 @@ const getUserNotificationPreference = async (userId) => {
                     client_1.NotificationTopic.TRADE,
                     client_1.NotificationTopic.MARKETING,
                     client_1.NotificationTopic.SOCIAL,
+                    client_1.NotificationTopic.SIGNAL,
                 ],
             });
         return result;
@@ -60,6 +61,9 @@ const checkUserNotificationPreference = async (userId, preference) => {
         const result = await db_1.default.userNotificationPreference.findUnique({
             where: { userId },
         });
+        // SIGNAL topic can never be disabled
+        if (preference === client_1.NotificationTopic.SIGNAL)
+            return true;
         if (!result) {
             await (0, exports.createOrUpdateUserNotificationPreference)({
                 userId: userId,
@@ -72,6 +76,7 @@ const checkUserNotificationPreference = async (userId, preference) => {
                     client_1.NotificationTopic.TRADE,
                     client_1.NotificationTopic.MARKETING,
                     client_1.NotificationTopic.SOCIAL,
+                    client_1.NotificationTopic.SIGNAL,
                 ],
             });
             return true;

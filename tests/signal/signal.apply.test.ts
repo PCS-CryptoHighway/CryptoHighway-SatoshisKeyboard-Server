@@ -34,7 +34,7 @@ import { seed } from '../seed/seed.start';
 import { resetDatabase } from '../utils/resetDatabase';
 import { bearerToken, signInAs, TestAuthSession } from '../helpers/auth';
 import { getCurrentPrice } from '../../src/features/leverage/binance/binance.service';
-import { reserveFunds } from '../../src/features/wallet/wallet.service';
+import { reserveFunds } from '../../src/features/memoryCore/memoryCore.service';
 
 const USER_ID = 'LYoOFYZey8YU7c7rIoGTCw5QpJU2';
 
@@ -62,16 +62,16 @@ async function getSignalClosedPositionsCount() {
 }
 
 async function increaseMainBalance(userId: string, amount: number) {
-  const wallet = await prisma.wallet.findUnique({
+  const memoryCore = await prisma.memoryCore.findUnique({
     where: { userId },
     include: { poolBalances: true },
   });
-  if (!wallet) throw new Error('wallet not found');
-  const main = wallet.poolBalances.find(pb => pb.pool === 'MAIN');
+  if (!memoryCore) throw new Error('memoryCore not found');
+  const main = memoryCore.poolBalances.find(pb => pb.pool === 'MAIN');
   if (!main) throw new Error('main pool not found');
 
-  await prisma.walletPoolBalance.update({
-    where: { walletId_pool: { walletId: wallet.id, pool: 'MAIN' } },
+  await prisma.memoryCorePoolBalance.update({
+    where: { memoryCoreId_pool: { memoryCoreId: memoryCore.id, pool: 'MAIN' } },
     data: {
       usdBalance: main.usdBalance.plus(amount),
     },
@@ -79,16 +79,16 @@ async function increaseMainBalance(userId: string, amount: number) {
 }
 
 async function increasePoolBalance(userId: string, pool: 'MAIN' | 'ACTIVITY', amount: number) {
-  const wallet = await prisma.wallet.findUnique({
+  const memoryCore = await prisma.memoryCore.findUnique({
     where: { userId },
     include: { poolBalances: true },
   });
-  if (!wallet) throw new Error('wallet not found');
-  const target = wallet.poolBalances.find(pb => pb.pool === pool);
+  if (!memoryCore) throw new Error('memoryCore not found');
+  const target = memoryCore.poolBalances.find(pb => pb.pool === pool);
   if (!target) throw new Error(`${pool.toLowerCase()} pool not found`);
 
-  await prisma.walletPoolBalance.update({
-    where: { walletId_pool: { walletId: wallet.id, pool } },
+  await prisma.memoryCorePoolBalance.update({
+    where: { memoryCoreId_pool: { memoryCoreId: memoryCore.id, pool } },
     data: {
       usdBalance: target.usdBalance.plus(amount),
     },
@@ -115,37 +115,37 @@ async function createSignalAsAdmin(idToken: string, assets: Array<{ symbol: stri
 
 const ALL_POOLS = ['MAIN', 'ACTIVITY', 'TERMINAL', 'MARKET'] as const;
 
-async function ensureWalletPoolState(wallet: { id: string; usdBalance?: number; usdReserved?: number }) {
-  const mainBalance = wallet.usdBalance ?? 0;
-  const mainReserved = wallet.usdReserved ?? 0;
+async function ensureMemoryCorePoolState(memoryCore: { id: string; usdBalance?: number; usdReserved?: number }) {
+  const mainBalance = memoryCore.usdBalance ?? 0;
+  const mainReserved = memoryCore.usdReserved ?? 0;
 
   for (const pool of ALL_POOLS) {
-    await prisma.walletPoolBalance.upsert({
+    await prisma.memoryCorePoolBalance.upsert({
       where: {
-        walletId_pool: {
-          walletId: wallet.id,
+        memoryCoreId_pool: {
+          memoryCoreId: memoryCore.id,
           pool,
         },
       },
       update: {},
       create: {
-        walletId: wallet.id,
+        memoryCoreId: memoryCore.id,
         pool,
         usdBalance: pool === 'MAIN' ? mainBalance : 0,
         usdReserved: pool === 'MAIN' ? mainReserved : 0,
       },
     });
 
-    await prisma.walletDistribution.upsert({
+    await prisma.memoryCoreDistribution.upsert({
       where: {
-        walletId_pool: {
-          walletId: wallet.id,
+        memoryCoreId_pool: {
+          memoryCoreId: memoryCore.id,
           pool,
         },
       },
       update: {},
       create: {
-        walletId: wallet.id,
+        memoryCoreId: memoryCore.id,
         pool,
         percentage: pool === 'MAIN' ? 100 : 0,
       },
@@ -153,41 +153,41 @@ async function ensureWalletPoolState(wallet: { id: string; usdBalance?: number; 
   }
 }
 
-async function seedWalletForUser(userId: string) {
-  const wallet = await prisma.wallet.upsert({
+async function seedMemoryCoreForUser(userId: string) {
+  const memoryCore = await prisma.memoryCore.upsert({
     where: { userId },
     update: {},
     create: {
-      id: `wallet-${userId}`,
+      id: `memoryCore-${userId}`,
       userId,
       mode: 'CROSS',
       distributionType: 'MANUAL',
     },
   });
 
-  await ensureWalletPoolState({
-    id: wallet.id,
+  await ensureMemoryCorePoolState({
+    id: memoryCore.id,
     usdBalance: 1000,
     usdReserved: 0,
   });
 }
 
 async function setIsolatedActivityOnlyBalance(userId: string, activityBalance: number) {
-  const wallet = await prisma.wallet.findUnique({
+  const memoryCore = await prisma.memoryCore.findUnique({
     where: { userId },
     include: { poolBalances: true },
   });
-  if (!wallet) throw new Error('wallet not found');
+  if (!memoryCore) throw new Error('memoryCore not found');
 
-  await prisma.wallet.update({
-    where: { id: wallet.id },
+  await prisma.memoryCore.update({
+    where: { id: memoryCore.id },
     data: { mode: 'ISOLATED' },
   });
 
-  for (const pb of wallet.poolBalances) {
+  for (const pb of memoryCore.poolBalances) {
     const nextBalance = pb.pool === 'ACTIVITY' ? activityBalance : 0;
-    await prisma.walletPoolBalance.update({
-      where: { walletId_pool: { walletId: wallet.id, pool: pb.pool } },
+    await prisma.memoryCorePoolBalance.update({
+      where: { memoryCoreId_pool: { memoryCoreId: memoryCore.id, pool: pb.pool } },
       data: { usdBalance: nextBalance, usdReserved: 0 },
     });
   }
@@ -213,7 +213,7 @@ describe('Signal Apply Flow API', () => {
 
     await resetDatabase();
     await seed();
-    await seedWalletForUser(USER_ID);
+    await seedMemoryCoreForUser(USER_ID);
 
     user = await signInAs('user@cryptohighway.com');
     admin = await signInAs('adminuser@cryptohighway.com');
@@ -273,7 +273,7 @@ describe('Signal Apply Flow API', () => {
     expect(afterTotalMargin).toBeGreaterThan(beforeTotalMargin);
   });
 
-  it('should use MAIN (cross shared pool) when wallet mode is CROSS even if signal sends ACTIVITY pool', async () => {
+  it('should use MAIN (cross shared pool) when memoryCore mode is CROSS even if signal sends ACTIVITY pool', async () => {
     await request(app).post('/signals/apply').set('Authorization', bearerToken(user.idToken)).expect(200);
 
     const beforePositions = await getSignalOpenPositions();
@@ -356,15 +356,15 @@ describe('Signal Apply Flow API', () => {
     expect(closeRes.body.warning).toBe('Sinyallerin dışında hareket ediyorsunuz. Bu oyun deneyimi size aittir.');
   });
 
-  it('should use ACTIVITY pool when wallet mode is ISOLATED', async () => {
+  it('should use ACTIVITY pool when memoryCore mode is ISOLATED', async () => {
     await setIsolatedActivityOnlyBalance(USER_ID, 1000);
 
-    const walletBefore = await prisma.wallet.findUnique({
+    const memoryCoreBefore = await prisma.memoryCore.findUnique({
       where: { userId: USER_ID },
       include: { poolBalances: true },
     });
-    const mainBefore = walletBefore!.poolBalances.find(pb => pb.pool === 'MAIN')!;
-    const activityBefore = walletBefore!.poolBalances.find(pb => pb.pool === 'ACTIVITY')!;
+    const mainBefore = memoryCoreBefore!.poolBalances.find(pb => pb.pool === 'MAIN')!;
+    const activityBefore = memoryCoreBefore!.poolBalances.find(pb => pb.pool === 'ACTIVITY')!;
 
     const applyRes = await request(app)
       .post('/signals/apply')
@@ -373,12 +373,12 @@ describe('Signal Apply Flow API', () => {
     expect(applyRes.status).toBe(200);
     expect(applyRes.body.data.applied).toBe(true);
 
-    const walletAfter = await prisma.wallet.findUnique({
+    const memoryCoreAfter = await prisma.memoryCore.findUnique({
       where: { userId: USER_ID },
       include: { poolBalances: true },
     });
-    const mainAfter = walletAfter!.poolBalances.find(pb => pb.pool === 'MAIN')!;
-    const activityAfter = walletAfter!.poolBalances.find(pb => pb.pool === 'ACTIVITY')!;
+    const mainAfter = memoryCoreAfter!.poolBalances.find(pb => pb.pool === 'MAIN')!;
+    const activityAfter = memoryCoreAfter!.poolBalances.find(pb => pb.pool === 'ACTIVITY')!;
 
     expect(Number(mainAfter.usdBalance)).toBe(Number(mainBefore.usdBalance));
     expect(Number(activityAfter.usdBalance)).toBeLessThan(Number(activityBefore.usdBalance));

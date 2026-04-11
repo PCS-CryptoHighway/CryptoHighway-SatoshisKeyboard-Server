@@ -75,9 +75,9 @@ async function main() {
       consumable: false,
     },
     {
-      itemCode: 'MUGETSU_MASTER',
-      name: 'Mugetsu Master',
-      description: 'Focus your energy for the ultimate strike. Grants a massive multiplier during the Mugetsu window.',
+      itemCode: 'ONEGETSU_MASTER',
+      name: 'Onegetsu Master',
+      description: 'Focus your energy for the ultimate strike. Grants a massive multiplier during the Onegetsu window.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433060.png',
       status: 'ACTIVE',
       consumable: false,

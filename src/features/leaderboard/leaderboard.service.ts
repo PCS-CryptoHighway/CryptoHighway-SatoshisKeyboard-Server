@@ -4,7 +4,7 @@ import { prismaProblems } from '../../utils/problems';
 import logger from '../../core/config/logger';
 import { LeaderboardPeriodType } from '@prisma/client';
 import { buildWhere } from '../../utils/filter-parser';
-import { buildOrderBy } from '../../utils/order-by';
+import { buildOrderBy } from '../../utils/deployment-by';
 import {
   MINERIFT_LEADERBOARD_CURSOR_DEFAULTS,
   MINERIFT_LEADERBOARD_SORT_CFG,
@@ -23,7 +23,7 @@ import { LeaderboardListView } from './leaderboard.types';
 import prisma from '../../core/config/db';
 import { hasRole } from '../../core/services/permission.service';
 import { resolveCurrentPeriod } from '../../utils/time';
-import { getUsdWalletLeaderboard } from '../wallet/wallet.service';
+import { getUsdMemoryCoreLeaderboard } from '../memoryCore/memoryCore.service';
 
 export const getLeaderboard = async (title: string, req: ListItemRequest) => {
   try {
@@ -36,8 +36,8 @@ export const getLeaderboard = async (title: string, req: ListItemRequest) => {
         return getMergefallLeaderboard(req);
       case 'market':
         return getMarketLeaderboard(req);
-      case 'wallet':
-        return getWalletLeaderboard(req);
+      case 'memoryCore':
+        return getMemoryCoreLeaderboard(req);
       case 'lfa':
         return getLfaLeaderboard(req);
       default:
@@ -277,12 +277,12 @@ const getMarketLeaderboard = async (req: ListItemRequest) => {
   }
 };
 
-const getWalletLeaderboard = async (req: ListItemRequest) => {
+const getMemoryCoreLeaderboard = async (req: ListItemRequest) => {
   try {
     const { cursor, limit, query } = req.query;
-    logger.debug('walletLeaderboard.get.start', { cursor, limit, query });
-    const result = await getUsdWalletLeaderboard({ cursor, limit });
-    logger.info('walletLeaderboard.get.success', { count: result.data.length });
+    logger.debug('memoryCoreLeaderboard.get.start', { cursor, limit, query });
+    const result = await getUsdMemoryCoreLeaderboard({ cursor, limit });
+    logger.info('memoryCoreLeaderboard.get.success', { count: result.data.length });
     return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;

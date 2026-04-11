@@ -13,7 +13,7 @@ import { HttpError } from '../../../core/types/error';
 import { GameCurrency, MergefallStatus } from '@prisma/client';
 import { MERGEFALL_TIER_SCORES } from './mergefall.config';
 import { getGameBySlug } from '../../game/game.service';
-import { depositFunds } from '../../wallet/wallet.service';
+import { depositFunds } from '../../memoryCore/memoryCore.service';
 import { leaderboardQueue } from '../../leaderboard/leaderboard.queue';
 export const createMergefall = async (cmd: CreateMergefallCommand) => {
   try {

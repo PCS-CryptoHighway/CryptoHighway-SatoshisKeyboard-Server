@@ -63,17 +63,17 @@ export async function refinementTestSeed() {
     });
   }
 
-  // 4. Wallet for user
-  const wallet = await prisma.wallet.upsert({
+  // 4. MemoryCore for user
+  const memoryCore = await prisma.memoryCore.upsert({
     where: { userId: USER_1_ID },
     update: {},
     create: { userId: USER_1_ID },
   });
 
-  await prisma.walletPoolBalance.upsert({
-    where: { walletId_pool: { walletId: wallet.id, pool: 'MAIN' } },
+  await prisma.memoryCorePoolBalance.upsert({
+    where: { memoryCoreId_pool: { memoryCoreId: memoryCore.id, pool: 'MAIN' } },
     update: { usdBalance: 1000000 },
-    create: { walletId: wallet.id, pool: 'MAIN', usdBalance: 1000000 },
+    create: { memoryCoreId: memoryCore.id, pool: 'MAIN', usdBalance: 1000000 },
   });
 
   // 5. UserItems for tests

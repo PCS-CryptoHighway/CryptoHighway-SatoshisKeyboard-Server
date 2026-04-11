@@ -49,47 +49,47 @@ function setPrice(symbol: string, price: string) {
   priceMap[symbol] = price;
 }
 
-async function getWallet(userId: string) {
-  const wallet = await prisma.wallet.findUnique({
+async function getMemoryCore(userId: string) {
+  const memoryCore = await prisma.memoryCore.findUnique({
     where: { userId },
     include: { poolBalances: true },
   });
-  if (!wallet) throw new Error(`wallet not found for user ${userId}`);
-  const mainPool = wallet.poolBalances.find(p => p.pool === 'MAIN');
-  if (!mainPool) throw new Error(`MAIN pool not found for wallet ${wallet.id}`);
+  if (!memoryCore) throw new Error(`memoryCore not found for user ${userId}`);
+  const mainPool = memoryCore.poolBalances.find(p => p.pool === 'MAIN');
+  if (!mainPool) throw new Error(`MAIN pool not found for memoryCore ${memoryCore.id}`);
   return {
-    ...wallet,
+    ...memoryCore,
     usdBalance: mainPool.usdBalance,
     usdReserved: mainPool.usdReserved,
   };
 }
 
 async function getPoolState(userId: string, pool: 'MAIN' | 'ACTIVITY' | 'TERMINAL' | 'MARKET') {
-  const wallet = await prisma.wallet.findUnique({
+  const memoryCore = await prisma.memoryCore.findUnique({
     where: { userId },
     include: { poolBalances: true },
   });
-  if (!wallet) throw new Error(`wallet not found for user ${userId}`);
-  const poolBalance = wallet.poolBalances.find(p => p.pool === pool);
-  if (!poolBalance) throw new Error(`${pool} pool not found for wallet ${wallet.id}`);
+  if (!memoryCore) throw new Error(`memoryCore not found for user ${userId}`);
+  const poolBalance = memoryCore.poolBalances.find(p => p.pool === pool);
+  if (!poolBalance) throw new Error(`${pool} pool not found for memoryCore ${memoryCore.id}`);
   return poolBalance;
 }
 
 async function setIsolatedMarketOnlyBalance(userId: string, marketBalance: number) {
-  const wallet = await prisma.wallet.findUnique({
+  const memoryCore = await prisma.memoryCore.findUnique({
     where: { userId },
     include: { poolBalances: true },
   });
-  if (!wallet) throw new Error(`wallet not found for user ${userId}`);
+  if (!memoryCore) throw new Error(`memoryCore not found for user ${userId}`);
 
-  await prisma.wallet.update({
-    where: { id: wallet.id },
+  await prisma.memoryCore.update({
+    where: { id: memoryCore.id },
     data: { mode: 'ISOLATED' },
   });
 
-  for (const pb of wallet.poolBalances) {
-    await prisma.walletPoolBalance.update({
-      where: { walletId_pool: { walletId: wallet.id, pool: pb.pool } },
+  for (const pb of memoryCore.poolBalances) {
+    await prisma.memoryCorePoolBalance.update({
+      where: { memoryCoreId_pool: { memoryCoreId: memoryCore.id, pool: pb.pool } },
       data: {
         usdBalance: pb.pool === 'MARKET' ? marketBalance : 0,
         usdReserved: 0,
@@ -146,41 +146,41 @@ async function seedGoldForUser(userId: string, quantity: number) {
 
 const ALL_POOLS = ['MAIN', 'ACTIVITY', 'TERMINAL', 'MARKET'] as const;
 
-async function ensureWalletPoolState(wallet: {
+async function ensureMemoryCorePoolState(memoryCore: {
   id: string;
   usdBalance?: string | number;
   usdReserved?: string | number;
 }) {
-  const mainBalance = wallet.usdBalance ?? 0;
-  const mainReserved = wallet.usdReserved ?? 0;
+  const mainBalance = memoryCore.usdBalance ?? 0;
+  const mainReserved = memoryCore.usdReserved ?? 0;
 
   for (const pool of ALL_POOLS) {
-    await prisma.walletPoolBalance.upsert({
+    await prisma.memoryCorePoolBalance.upsert({
       where: {
-        walletId_pool: {
-          walletId: wallet.id,
+        memoryCoreId_pool: {
+          memoryCoreId: memoryCore.id,
           pool,
         },
       },
       update: {},
       create: {
-        walletId: wallet.id,
+        memoryCoreId: memoryCore.id,
         pool,
         usdBalance: pool === 'MAIN' ? mainBalance : 0,
         usdReserved: pool === 'MAIN' ? mainReserved : 0,
       },
     });
 
-    await prisma.walletDistribution.upsert({
+    await prisma.memoryCoreDistribution.upsert({
       where: {
-        walletId_pool: {
-          walletId: wallet.id,
+        memoryCoreId_pool: {
+          memoryCoreId: memoryCore.id,
           pool,
         },
       },
       update: {},
       create: {
-        walletId: wallet.id,
+        memoryCoreId: memoryCore.id,
         pool,
         percentage: pool === 'MAIN' ? 100 : 0,
       },
@@ -188,26 +188,26 @@ async function ensureWalletPoolState(wallet: {
   }
 }
 
-async function seedWalletForUser(userId: string) {
-  const wallet = await prisma.wallet.upsert({
+async function seedMemoryCoreForUser(userId: string) {
+  const memoryCore = await prisma.memoryCore.upsert({
     where: { userId },
     update: {},
     create: {
-      id: `wallet-${userId}`,
+      id: `memoryCore-${userId}`,
       userId,
       mode: 'CROSS',
       distributionType: 'MANUAL',
     },
   });
 
-  await ensureWalletPoolState({
-    id: wallet.id,
+  await ensureMemoryCorePoolState({
+    id: memoryCore.id,
     usdBalance: 1000,
     usdReserved: 0,
   });
 }
 
-describe('Leverage Wallet Flow API', () => {
+describe('Leverage MemoryCore Flow API', () => {
   let user: TestAuthSession;
 
   beforeEach(async () => {
@@ -219,7 +219,7 @@ describe('Leverage Wallet Flow API', () => {
 
     await resetDatabase();
     await seed();
-    await seedWalletForUser(USER_1_ID);
+    await seedMemoryCoreForUser(USER_1_ID);
     await seedGoldForUser(USER_1_ID, 1000);
     user = await signInAs('user@cryptohighway.com');
 
@@ -228,7 +228,7 @@ describe('Leverage Wallet Flow API', () => {
   }, 60000);
 
   it('LIMIT (<100x) should reserve/release USD and not consume GOLD', async () => {
-    const beforeWallet = await getWallet(USER_1_ID);
+    const beforeMemoryCore = await getMemoryCore(USER_1_ID);
     const beforeGold = await getGoldQty(USER_1_ID);
 
     const createRes = await request(app)
@@ -247,9 +247,9 @@ describe('Leverage Wallet Flow API', () => {
     expect(createRes.status).toBe(201);
     expect(createRes.body.data.status).toBe('PENDING');
 
-    const midWallet = await getWallet(USER_1_ID);
-    expect(Number(midWallet.usdBalance)).toBe(Number(beforeWallet.usdBalance) - 100);
-    expect(Number(midWallet.usdReserved)).toBe(Number(beforeWallet.usdReserved) + 100);
+    const midMemoryCore = await getMemoryCore(USER_1_ID);
+    expect(Number(midMemoryCore.usdBalance)).toBe(Number(beforeMemoryCore.usdBalance) - 100);
+    expect(Number(midMemoryCore.usdReserved)).toBe(Number(beforeMemoryCore.usdReserved) + 100);
     expect(await getGoldQty(USER_1_ID)).toBe(beforeGold);
 
     const closeRes = await request(app)
@@ -259,14 +259,14 @@ describe('Leverage Wallet Flow API', () => {
     expect(closeRes.status).toBe(200);
     expect(closeRes.body.data.status).toBe('CANCELED');
 
-    const afterWallet = await getWallet(USER_1_ID);
-    expect(Number(afterWallet.usdBalance)).toBe(Number(beforeWallet.usdBalance));
-    expect(Number(afterWallet.usdReserved)).toBe(Number(beforeWallet.usdReserved));
+    const afterMemoryCore = await getMemoryCore(USER_1_ID);
+    expect(Number(afterMemoryCore.usdBalance)).toBe(Number(beforeMemoryCore.usdBalance));
+    expect(Number(afterMemoryCore.usdReserved)).toBe(Number(beforeMemoryCore.usdReserved));
     expect(await getGoldQty(USER_1_ID)).toBe(beforeGold);
   });
 
   it('LIMIT (>=100x) should consume fee, and cancel should refund fee + release reserve', async () => {
-    const beforeWallet = await getWallet(USER_1_ID);
+    const beforeMemoryCore = await getMemoryCore(USER_1_ID);
     const beforeGold = await getGoldQty(USER_1_ID);
 
     const createRes = await request(app)
@@ -285,9 +285,9 @@ describe('Leverage Wallet Flow API', () => {
     expect(createRes.status).toBe(201);
     expect(createRes.body.data.status).toBe('PENDING');
 
-    const midWallet = await getWallet(USER_1_ID);
-    expect(Number(midWallet.usdBalance)).toBe(Number(beforeWallet.usdBalance) - 150);
-    expect(Number(midWallet.usdReserved)).toBe(Number(beforeWallet.usdReserved) + 150);
+    const midMemoryCore = await getMemoryCore(USER_1_ID);
+    expect(Number(midMemoryCore.usdBalance)).toBe(Number(beforeMemoryCore.usdBalance) - 150);
+    expect(Number(midMemoryCore.usdReserved)).toBe(Number(beforeMemoryCore.usdReserved) + 150);
     expect(await getGoldQty(USER_1_ID)).toBe(beforeGold - 1);
 
     const closeRes = await request(app)
@@ -296,14 +296,14 @@ describe('Leverage Wallet Flow API', () => {
 
     expect(closeRes.status).toBe(200);
 
-    const afterWallet = await getWallet(USER_1_ID);
-    expect(Number(afterWallet.usdBalance)).toBe(Number(beforeWallet.usdBalance));
-    expect(Number(afterWallet.usdReserved)).toBe(Number(beforeWallet.usdReserved));
+    const afterMemoryCore = await getMemoryCore(USER_1_ID);
+    expect(Number(afterMemoryCore.usdBalance)).toBe(Number(beforeMemoryCore.usdBalance));
+    expect(Number(afterMemoryCore.usdReserved)).toBe(Number(beforeMemoryCore.usdReserved));
     expect(await getGoldQty(USER_1_ID)).toBe(beforeGold);
   });
 
   it('LIMIT should return clear INSUFFICIENT_USD when USD is not enough', async () => {
-    const beforeWallet = await getWallet(USER_1_ID);
+    const beforeMemoryCore = await getMemoryCore(USER_1_ID);
     const beforeGold = await getGoldQty(USER_1_ID);
 
     const res = await request(app)
@@ -322,15 +322,15 @@ describe('Leverage Wallet Flow API', () => {
     expect(res.status).toBe(409);
     expect(res.body.code).toBe('INSUFFICIENT_USD');
 
-    const afterWallet = await getWallet(USER_1_ID);
-    expect(Number(afterWallet.usdBalance)).toBe(Number(beforeWallet.usdBalance));
-    expect(Number(afterWallet.usdReserved)).toBe(Number(beforeWallet.usdReserved));
+    const afterMemoryCore = await getMemoryCore(USER_1_ID);
+    expect(Number(afterMemoryCore.usdBalance)).toBe(Number(beforeMemoryCore.usdBalance));
+    expect(Number(afterMemoryCore.usdReserved)).toBe(Number(beforeMemoryCore.usdReserved));
     expect(await getGoldQty(USER_1_ID)).toBe(beforeGold);
   });
 
   it('LIMIT should return clear INSUFFICIENT_GOLD when fee item is not enough', async () => {
     await seedGoldForUser(USER_1_ID, 0);
-    const beforeWallet = await getWallet(USER_1_ID);
+    const beforeMemoryCore = await getMemoryCore(USER_1_ID);
 
     const res = await request(app)
       .post('/orders')
@@ -348,13 +348,13 @@ describe('Leverage Wallet Flow API', () => {
     expect(res.status).toBe(400);
     expect(res.body.code).toBe('INSUFFICIENT_GOLD');
 
-    const afterWallet = await getWallet(USER_1_ID);
-    expect(Number(afterWallet.usdBalance)).toBe(Number(beforeWallet.usdBalance));
-    expect(Number(afterWallet.usdReserved)).toBe(Number(beforeWallet.usdReserved));
+    const afterMemoryCore = await getMemoryCore(USER_1_ID);
+    expect(Number(afterMemoryCore.usdBalance)).toBe(Number(beforeMemoryCore.usdBalance));
+    expect(Number(afterMemoryCore.usdReserved)).toBe(Number(beforeMemoryCore.usdReserved));
   });
 
   it('MARKET should open position and reduce balance (reserved drained), then close with profit', async () => {
-    const beforeWallet = await getWallet(USER_1_ID);
+    const beforeMemoryCore = await getMemoryCore(USER_1_ID);
     const beforeGold = await getGoldQty(USER_1_ID);
 
     setPrice('BTCUSDT', '100');
@@ -373,9 +373,9 @@ describe('Leverage Wallet Flow API', () => {
     expect(createRes.status).toBe(201);
     expect(createRes.body.data.status).toBe('FILLED');
 
-    const openedWallet = await getWallet(USER_1_ID);
-    expect(Number(openedWallet.usdBalance)).toBe(Number(beforeWallet.usdBalance) - 200);
-    expect(Number(openedWallet.usdReserved)).toBe(0);
+    const openedMemoryCore = await getMemoryCore(USER_1_ID);
+    expect(Number(openedMemoryCore.usdBalance)).toBe(Number(beforeMemoryCore.usdBalance) - 200);
+    expect(Number(openedMemoryCore.usdReserved)).toBe(0);
     expect(await getGoldQty(USER_1_ID)).toBe(beforeGold - 1);
 
     const position = await prisma.position.findUnique({
@@ -391,9 +391,9 @@ describe('Leverage Wallet Flow API', () => {
     expect(closeRes.status).toBe(200);
     expect(closeRes.body.data.status).toBe('CLOSED');
 
-    const afterWallet = await getWallet(USER_1_ID);
-    expect(Number(afterWallet.usdReserved)).toBe(0);
-    expect(Number(afterWallet.usdBalance)).toBe(5000);
+    const afterMemoryCore = await getMemoryCore(USER_1_ID);
+    expect(Number(afterMemoryCore.usdReserved)).toBe(0);
+    expect(Number(afterMemoryCore.usdBalance)).toBe(5000);
   });
 
   it('MARKET should close with loss and keep only post-open balance when refund becomes zero', async () => {
@@ -424,13 +424,13 @@ describe('Leverage Wallet Flow API', () => {
 
     expect(closeRes.status).toBe(200);
 
-    const afterWallet = await getWallet(USER_1_ID);
-    expect(Number(afterWallet.usdBalance)).toBe(800);
-    expect(Number(afterWallet.usdReserved)).toBe(0);
+    const afterMemoryCore = await getMemoryCore(USER_1_ID);
+    expect(Number(afterMemoryCore.usdBalance)).toBe(800);
+    expect(Number(afterMemoryCore.usdReserved)).toBe(0);
   });
 
   it('MARKET should return INSUFFICIENT_USD when margin cannot be reserved', async () => {
-    const beforeWallet = await getWallet(USER_1_ID);
+    const beforeMemoryCore = await getMemoryCore(USER_1_ID);
     const beforeGold = await getGoldQty(USER_1_ID);
 
     const res = await request(app)
@@ -448,15 +448,15 @@ describe('Leverage Wallet Flow API', () => {
     expect(res.status).toBe(409);
     expect(res.body.code).toBe('INSUFFICIENT_USD');
 
-    const afterWallet = await getWallet(USER_1_ID);
-    expect(Number(afterWallet.usdBalance)).toBe(Number(beforeWallet.usdBalance));
-    expect(Number(afterWallet.usdReserved)).toBe(Number(beforeWallet.usdReserved));
+    const afterMemoryCore = await getMemoryCore(USER_1_ID);
+    expect(Number(afterMemoryCore.usdBalance)).toBe(Number(beforeMemoryCore.usdBalance));
+    expect(Number(afterMemoryCore.usdReserved)).toBe(Number(beforeMemoryCore.usdReserved));
     expect(await getGoldQty(USER_1_ID)).toBe(beforeGold);
   });
 
   it('MARKET should return INSUFFICIENT_GOLD when fee item is missing', async () => {
     await seedGoldForUser(USER_1_ID, 0);
-    const beforeWallet = await getWallet(USER_1_ID);
+    const beforeMemoryCore = await getMemoryCore(USER_1_ID);
 
     const res = await request(app)
       .post('/orders')
@@ -473,9 +473,9 @@ describe('Leverage Wallet Flow API', () => {
     expect(res.status).toBe(400);
     expect(res.body.code).toBe('INSUFFICIENT_GOLD');
 
-    const afterWallet = await getWallet(USER_1_ID);
-    expect(Number(afterWallet.usdBalance)).toBe(Number(beforeWallet.usdBalance));
-    expect(Number(afterWallet.usdReserved)).toBe(Number(beforeWallet.usdReserved));
+    const afterMemoryCore = await getMemoryCore(USER_1_ID);
+    expect(Number(afterMemoryCore.usdBalance)).toBe(Number(beforeMemoryCore.usdBalance));
+    expect(Number(afterMemoryCore.usdReserved)).toBe(Number(beforeMemoryCore.usdReserved));
   });
 
   it('1000x leverage should apply fee rule (10 GOLD) for LIMIT and MARKET', async () => {
@@ -587,7 +587,7 @@ describe('Leverage Wallet Flow API', () => {
     expect(sourceFiltered.body.data.every((p: any) => p.source === 'MARKETPLACE')).toBe(true);
   });
 
-  it('close-all should support all, LONG(bull) and SHORT(bear) flows with wallet side effects', async () => {
+  it('close-all should support all, LONG(bull) and SHORT(bear) flows with memoryCore side effects', async () => {
     const create = async (symbol: string, side: PositionSide, marginUsd: string) =>
       request(app).post('/orders').set('Authorization', bearerToken(user.idToken)).send({
         symbol,
@@ -603,9 +603,9 @@ describe('Leverage Wallet Flow API', () => {
     expect(r1.status).toBe(201);
     expect(r2.status).toBe(201);
 
-    const walletAfterOpen = await getWallet(USER_1_ID);
-    expect(Number(walletAfterOpen.usdBalance)).toBe(800);
-    expect(Number(walletAfterOpen.usdReserved)).toBe(0);
+    const memoryCoreAfterOpen = await getMemoryCore(USER_1_ID);
+    expect(Number(memoryCoreAfterOpen.usdBalance)).toBe(800);
+    expect(Number(memoryCoreAfterOpen.usdReserved)).toBe(0);
 
     const closeLongRes = await request(app)
       .delete('/positions/close-all?side=LONG')
@@ -623,8 +623,8 @@ describe('Leverage Wallet Flow API', () => {
       PositionStatus.OPEN,
     );
 
-    const walletAfterLongClose = await getWallet(USER_1_ID);
-    expect(Number(walletAfterLongClose.usdBalance)).toBe(900);
+    const memoryCoreAfterLongClose = await getMemoryCore(USER_1_ID);
+    expect(Number(memoryCoreAfterLongClose.usdBalance)).toBe(900);
 
     const closeShortRes = await request(app)
       .delete('/positions/close-all?side=SHORT')
@@ -634,9 +634,9 @@ describe('Leverage Wallet Flow API', () => {
     const finalPositions = await prisma.position.findMany({ where: { userId: USER_1_ID } });
     expect(finalPositions.every(p => p.status === PositionStatus.CLOSED)).toBe(true);
 
-    const walletAfterAllClose = await getWallet(USER_1_ID);
-    expect(Number(walletAfterAllClose.usdBalance)).toBe(1000);
-    expect(Number(walletAfterAllClose.usdReserved)).toBe(0);
+    const memoryCoreAfterAllClose = await getMemoryCore(USER_1_ID);
+    expect(Number(memoryCoreAfterAllClose.usdBalance)).toBe(1000);
+    expect(Number(memoryCoreAfterAllClose.usdReserved)).toBe(0);
   });
 
   it('should use MARKET pool for leverage flow in ISOLATED mode', async () => {

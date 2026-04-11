@@ -9,7 +9,7 @@ const permission_1 = require("../../../core/middlewares/permission");
 const createTradePairSchema = zod_1.z.object({
     body: zod_1.z.object({
         baseItemId: zod_1.z.string().uuid('baseItemId must be a valid UUID'),
-        quoteAsset: zod_1.z.enum(['USD', 'ITEM']),
+        quoteAsset: zod_1.z.enum(['P1X', 'ITEM']),
         quoteItemId: zod_1.z.string().uuid('quoteItemId must be a valid UUID').optional(),
         minQuantity: zod_1.z.number().int().min(1).optional(),
         pricePrecision: zod_1.z.number().int().min(0).max(8).optional(),

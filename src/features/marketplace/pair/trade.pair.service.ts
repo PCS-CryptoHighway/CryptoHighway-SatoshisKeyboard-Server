@@ -1,9 +1,9 @@
-import { Prisma, TradePairStatus } from '@prisma/client';
+import { Prisma, TechNetworkStatus } from '@prisma/client';
 import prisma from '../../../core/config/db';
 import logger from '../../../core/config/logger';
 import { HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
-import { TradePairView } from '../order/market.order.types';
+import { TradePairView } from '../deployment/market.deployment.types';
 
 /**
  * Aktif trade pair'leri listeler
@@ -12,8 +12,8 @@ export async function listTradePairs(): Promise<{ data: TradePairView[] }> {
   try {
     logger.debug('tradePair.list.start');
 
-    const pairs = await prisma.tradePair.findMany({
-      where: { status: TradePairStatus.ACTIVE },
+    const pairs = await prisma.techNetwork.findMany({
+      where: { status: TechNetworkStatus.ACTIVE },
       include: {
         baseItem: { select: { id: true, name: true, imageUrl: true } },
         quoteItem: { select: { id: true, name: true, imageUrl: true } },
@@ -39,10 +39,10 @@ export async function listPairsForItem(baseItemId: string): Promise<{ data: Trad
   try {
     logger.debug('tradePair.listForItem.start', { baseItemId });
 
-    const pairs = await prisma.tradePair.findMany({
+    const pairs = await prisma.techNetwork.findMany({
       where: {
         baseItemId,
-        status: TradePairStatus.ACTIVE,
+        status: TechNetworkStatus.ACTIVE,
       },
       include: {
         baseItem: { select: { id: true, name: true, imageUrl: true } },
@@ -71,8 +71,8 @@ export async function listTradeableItems(): Promise<{
   try {
     logger.debug('tradePair.listTradeableItems.start');
 
-    const pairs = await prisma.tradePair.findMany({
-      where: { status: TradePairStatus.ACTIVE },
+    const pairs = await prisma.techNetwork.findMany({
+      where: { status: TechNetworkStatus.ACTIVE },
       select: {
         baseItem: { select: { id: true, name: true, imageUrl: true } },
       },
@@ -96,7 +96,7 @@ export async function getTradePair(id: string): Promise<TradePairView> {
   try {
     logger.debug('tradePair.get.start', { id });
 
-    const pair = await prisma.tradePair.findUnique({
+    const pair = await prisma.techNetwork.findUnique({
       where: { id },
       include: {
         baseItem: { select: { id: true, name: true, imageUrl: true } },
@@ -120,7 +120,7 @@ export async function getTradePair(id: string): Promise<TradePairView> {
  */
 export async function createTradePair(cmd: {
   baseItemId: string;
-  quoteAsset: 'USD' | 'ITEM';
+  quoteAsset: 'P1X' | 'ITEM';
   quoteItemId?: string;
   minQuantity?: number;
   pricePrecision?: number;
@@ -153,20 +153,20 @@ export async function createTradePair(cmd: {
       }
     }
 
-    const pair = await prisma.tradePair.create({
+    const pair = await prisma.techNetwork.create({
       data: {
         baseItemId: cmd.baseItemId,
         quoteAsset: cmd.quoteAsset,
         quoteItemId: cmd.quoteItemId ?? null,
         minQuantity: cmd.minQuantity ?? 1,
         pricePrecision: cmd.pricePrecision ?? 2,
-        status: TradePairStatus.ACTIVE,
+        status: TechNetworkStatus.ACTIVE,
       },
     });
 
     logger.info('tradePair.create.success', { id: pair.id });
 
-    const isUSD = pair.quoteAsset === 'USD';
+    const isUSD = pair.quoteAsset === 'P1X';
     const usdImageUrl =
       'https://firebasestorage.googleapis.com/v0/b/cyriptohighway.firebasestorage.app/o/items%2Fdollar.png?alt=media';
 
@@ -177,7 +177,7 @@ export async function createTradePair(cmd: {
       baseItemImageUrl: baseItem.imageUrl,
       quoteAsset: pair.quoteAsset,
       quoteItemId: pair.quoteItemId,
-      quoteItemName: isUSD ? 'USD' : (quoteItem?.name ?? null),
+      quoteItemName: isUSD ? 'P1X' : (quoteItem?.name ?? null),
       quoteItemImageUrl: isUSD ? usdImageUrl : (quoteItem?.imageUrl ?? null),
       status: pair.status,
       minQuantity: pair.minQuantity,
@@ -210,8 +210,8 @@ export async function update24hStats(): Promise<void> {
     const now = new Date();
     const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
 
-    const pairs = await prisma.tradePair.findMany({
-      where: { status: TradePairStatus.ACTIVE },
+    const pairs = await prisma.techNetwork.findMany({
+      where: { status: TechNetworkStatus.ACTIVE },
       select: { id: true, lastPrice: true },
     });
 
@@ -219,9 +219,9 @@ export async function update24hStats(): Promise<void> {
 
     for (const pair of pairs) {
       // Get trades in last 24h
-      const trades = await prisma.marketTrade.findMany({
+      const trades = await prisma.marketExchange.findMany({
         where: {
-          tradePairId: pair.id,
+          techNetworkId: pair.id,
           executedAt: { gte: yesterday },
         },
         orderBy: { executedAt: 'asc' },
@@ -233,7 +233,7 @@ export async function update24hStats(): Promise<void> {
 
       // Trade yoksa sadece volume ve change'i sıfırla, high/low'u koru
       if (trades.length === 0) {
-        await prisma.tradePair.update({
+        await prisma.techNetwork.update({
           where: { id: pair.id },
           data: {
             volume24h: new Prisma.Decimal(0),
@@ -268,7 +268,7 @@ export async function update24hStats(): Promise<void> {
         }
       }
 
-      await prisma.tradePair.update({
+      await prisma.techNetwork.update({
         where: { id: pair.id },
         data: {
           volume24h,
@@ -293,7 +293,7 @@ export async function update24hStats(): Promise<void> {
 }
 
 function mapToTradePairView(pair: any): TradePairView {
-  const isUSD = pair.quoteAsset === 'USD';
+  const isUSD = pair.quoteAsset === 'P1X';
   const usdImageUrl =
     'https://firebasestorage.googleapis.com/v0/b/cyriptohighway.firebasestorage.app/o/items%2Fdollar.png?alt=media';
 
@@ -304,7 +304,7 @@ function mapToTradePairView(pair: any): TradePairView {
     baseItemImageUrl: pair.baseItem.imageUrl,
     quoteAsset: pair.quoteAsset,
     quoteItemId: pair.quoteItemId,
-    quoteItemName: isUSD ? 'USD' : (pair.quoteItem?.name ?? null),
+    quoteItemName: isUSD ? 'P1X' : (pair.quoteItem?.name ?? null),
     quoteItemImageUrl: isUSD ? usdImageUrl : (pair.quoteItem?.imageUrl ?? null),
     status: pair.status,
     minQuantity: pair.minQuantity,

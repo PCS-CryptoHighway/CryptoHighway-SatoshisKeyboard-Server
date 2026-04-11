@@ -30,9 +30,9 @@ const ANOTHER_USER_ID = 'SAOjxilOfISjZa0peWdKGMsJVVf2';
 const GOLD_ITEM_ID = '11111111-1111-4111-8111-111111111111';
 const GOLD_USD_PAIR_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 
-const getWalletState = async (session: TestAuthSession, userId: string) => {
+const getMemoryCoreState = async (session: TestAuthSession, userId: string) => {
   const res = await request(app)
-    .get(`/users/${userId}/wallet`)
+    .get(`/users/${userId}/memoryCore`)
     .set('Authorization', bearerToken(session.idToken));
   expect(res.status).toBe(200);
   return res.body.data as { usdBalance: string | number; usdReserved: string | number };
@@ -69,8 +69,8 @@ describe('market.order expiration job integration', () => {
     user = await signInAs('user@cryptohighway.com');
     anotherUser = await signInAs('anotheruser@cryptohighway.com');
 
-    await getWalletState(user, USER_ID);
-    await getWalletState(anotherUser, ANOTHER_USER_ID);
+    await getMemoryCoreState(user, USER_ID);
+    await getMemoryCoreState(anotherUser, ANOTHER_USER_ID);
 
     await prisma.item.create({
       data: {
@@ -112,7 +112,7 @@ describe('market.order expiration job integration', () => {
       data: { expiresAt: new Date(Date.now() - 60_000) },
     });
 
-    const before = await getWalletState(anotherUser, ANOTHER_USER_ID);
+    const before = await getMemoryCoreState(anotherUser, ANOTHER_USER_ID);
     expect(Number(before.usdBalance)).toBe(2950);
     expect(Number(before.usdReserved)).toBe(50);
 
@@ -120,7 +120,7 @@ describe('market.order expiration job integration', () => {
     expect(result.cancelled).toBe(1);
     expect(result.notified).toBe(1);
 
-    const after = await getWalletState(anotherUser, ANOTHER_USER_ID);
+    const after = await getMemoryCoreState(anotherUser, ANOTHER_USER_ID);
     const orderAfter = await getMyOrderById(anotherUser, created.data.id);
 
     expect(Number(after.usdBalance)).toBe(3000);
@@ -168,7 +168,7 @@ describe('market.order expiration job integration', () => {
       data: { expiresAt: new Date(Date.now() - 60_000) },
     });
 
-    const before = await getWalletState(anotherUser, ANOTHER_USER_ID);
+    const before = await getMemoryCoreState(anotherUser, ANOTHER_USER_ID);
     expect(Number(before.usdBalance)).toBe(2900);
     expect(Number(before.usdReserved)).toBe(60);
 
@@ -176,8 +176,8 @@ describe('market.order expiration job integration', () => {
     expect(result.cancelled).toBe(1);
     expect(result.notified).toBe(1);
 
-    const buyerAfter = await getWalletState(anotherUser, ANOTHER_USER_ID);
-    const sellerAfter = await getWalletState(user, USER_ID);
+    const buyerAfter = await getMemoryCoreState(anotherUser, ANOTHER_USER_ID);
+    const sellerAfter = await getMemoryCoreState(user, USER_ID);
     const buyerGold = await getUserItemState(anotherUser, ANOTHER_USER_ID, GOLD_ITEM_ID);
     const buyOrderAfter = await getMyOrderById(anotherUser, buy.data.id);
 

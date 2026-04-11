@@ -1,44 +1,20 @@
 [
   {
     "id": "topup-001",
-    "currency": "USD",
-    "amount": 100,
+    "currency": "GOLD",
+    "amount": 1000,
     "storeProductId": "store-product-001"
   },
   {
     "id": "topup-002",
-    "currency": "USD",
-    "amount": 200,
+    "currency": "GOLD",
+    "amount": 5000,
     "storeProductId": "store-product-002"
   },
   {
     "id": "topup-003",
-    "currency": "USD",
-    "amount": 300,
+    "currency": "GOLD",
+    "amount": 25000,
     "storeProductId": "store-product-003"
-  },
-  {
-    "id": "topup-004",
-    "currency": "PCS",
-    "amount": 400,
-    "storeProductId": "store-product-004"
-  },
-  {
-    "id": "topup-005",
-    "currency": "PCS",
-    "amount": 500,
-    "storeProductId": "store-product-005"
-  },
-  {
-    "id": "topup-006",
-    "currency": "PCS",
-    "amount": 600,
-    "storeProductId": "store-product-006"
-  },
-  {
-    "id": "topup-007",
-    "currency": "USD",
-    "amount": 700,
-    "storeProductId": "store-product-007"
   }
 ]

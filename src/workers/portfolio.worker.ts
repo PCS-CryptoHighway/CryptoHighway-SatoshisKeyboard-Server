@@ -3,39 +3,39 @@
  * Runs periodically to snapshot user Net Worth.
  */
 import prisma from '../core/config/db';
-import { calculateCurrentNetWorth } from '../features/pnl/pnl.service';
+import { calculateCurrentNetWorth } from '../features/p1xelScore/p1xelScore.service';
 
 export const runPortfolioSnapshot = async () => {
   console.log('Starting Portfolio Snapshot...');
 
-  // Fetch all users with wallets
+  // Fetch all users with memoryCores
   // In production with millions of users, this should be batched or queue-based.
-  const wallets = await prisma.wallet.findMany({
+  const memoryCores = await prisma.memoryCore.findMany({
     select: { id: true, userId: true },
   });
 
-  console.log(`Processing ${wallets.length} wallets...`);
+  console.log(`Processing ${memoryCores.length} memoryCores...`);
 
   let count = 0;
-  for (const wallet of wallets) {
+  for (const memoryCore of memoryCores) {
     try {
-      const netWorth = await calculateCurrentNetWorth(wallet.userId);
+      const netWorth = await calculateCurrentNetWorth(memoryCore.userId);
 
-      await prisma.walletSnapshot.create({
+      await prisma.memoryCoreSnapshot.create({
         data: {
-          walletId: wallet.id,
-          usdBalance: netWorth.usdBalance,
-          inventoryUsdValue: netWorth.inventoryValue,
-          totalNetWorthUsd: netWorth.total,
+          memoryCoreId: memoryCore.id,
+          p1xBalance: netWorth.p1xBalance,
+          inventoryP1xValue: netWorth.inventoryValue,
+          totalNetWorthP1x: netWorth.total,
         },
       });
       count++;
     } catch (error) {
-      console.error(`Failed to snapshot wallet ${wallet.id}:`, error);
+      console.error(`Failed to snapshot memoryCore ${memoryCore.id}:`, error);
     }
   }
 
-  console.log(`Portfolio Snapshot completed. Processed ${count}/${wallets.length}.`);
+  console.log(`Portfolio Snapshot completed. Processed ${count}/${memoryCores.length}.`);
 };
 
 // If run directly

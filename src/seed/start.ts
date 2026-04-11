@@ -1,4 +1,4 @@
-import { Prisma, PrismaClient, WalletPool } from '@prisma/client';
+import { Prisma, PrismaClient, MemoryCorePool } from '@prisma/client';
 import * as fs from 'fs';
 import * as path from 'path';
 import { seedRefinementConfig } from './refinement-config.seed';
@@ -347,6 +347,37 @@ async function seedItems() {
   }
 }
 
+async function seedMasterItems() {
+  const lfaGame = await prisma.game.findFirst({ where: { gameCode: 'LFA' } });
+  const masterItems = [
+    {
+      itemCode: 'CPS_MASTER',
+      name: 'CPS Master',
+      description: 'Manipulates time and speed. Increases the max limit of your combo based on your CPS.',
+      imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433055.png',
+    },
+    {
+      itemCode: 'ONEGETSU_MASTER',
+      name: 'Onegetsu Master',
+      description: 'Focus your energy for the ultimate strike. Grants a massive multiplier during the Onegetsu window.',
+      imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433060.png',
+    },
+    {
+      itemCode: 'ITM_104',
+      name: 'Fire',
+      description: 'Increases CPS with every N clicks. The more you tap, the faster you get.',
+      imageUrl: 'https://cdn-icons-png.flaticon.com/512/785/785116.png',
+    },
+  ];
+  for (const item of masterItems) {
+    await prisma.item.upsert({
+      where: { itemCode: item.itemCode },
+      update: {},
+      create: { ...item, status: 'ACTIVE', consumable: false, gameId: lfaGame?.id ?? null },
+    });
+  }
+}
+
 async function seedUserItems() {
   const userItems = readSeed<
     Array<{
@@ -406,7 +437,7 @@ async function seedStoreItems() {
       id: string;
       userItemId: string;
       sellerId: string;
-      currency: 'USD' | 'PCS';
+      currency: 'P1X' | 'GOLD';
       price: string | number;
       itemId: string;
       name: string;
@@ -555,7 +586,7 @@ async function seedStoreProducts() {
         status: storeProduct.status ?? 'ACTIVE',
         priceTier: storeProduct.priceTier,
         defaultPrice: storeProduct.defaultPrice ?? 0,
-        defaultPriceCurrency: storeProduct.defaultPriceCurrency ?? 'USD',
+        defaultPriceCurrency: storeProduct.defaultPriceCurrency ?? 'P1X',
       },
     });
     storeProductIdMap.set(storeProduct.id, created.id);
@@ -592,11 +623,11 @@ async function seedTopUps() {
 async function seedConfigurations() {
   const configurations = [
     {
-      key: 'market.order.expiration.defaultMinutes',
+      key: 'market.deployment.expiration.defaultMinutes',
       data: { value: 60, source: 'seed', description: 'Default market order expiry (minutes)' },
     },
     {
-      key: 'wallet.autoDistribution.enabled',
+      key: 'memoryCore.autoDistribution.enabled',
       data: { value: false, source: 'seed', description: 'Enable automatic pool distribution' },
     },
     {
@@ -667,13 +698,13 @@ async function seedLeaderboardRewards() {
 
 async function seedSignals() {
   const signalId = 'seed-signal-1';
-  const existingSignal = await prisma.signal.findUnique({ where: { id: signalId } });
+  const existingSignal = await prisma.mission.findUnique({ where: { id: signalId } });
 
   if (!existingSignal) {
-    await prisma.signal.create({
+    await prisma.mission.create({
       data: {
         id: signalId,
-        truePositionLabel: 'LONG',
+        truePositionLabel: 'ATTACK',
         currentMarket: 'BULLISH',
         marketTrend: 'UPTREND',
         trendValue: 0.72,
@@ -687,23 +718,23 @@ async function seedSignals() {
   }
 
   const assets = [
-    { symbol: 'BTCUSDT', percentage: 55 },
-    { symbol: 'ETHUSDT', percentage: 30 },
-    { symbol: 'SOLUSDT', percentage: 15 },
+    { symbol: 'BTCUSD', percentage: 55 },
+    { symbol: 'ETHUSD', percentage: 30 },
+    { symbol: 'SOLUSD', percentage: 15 },
   ];
 
   for (const asset of assets) {
-    const existingAsset = await prisma.signalAsset.findFirst({
+    const existingAsset = await prisma.missionAsset.findFirst({
       where: {
-        signalId,
+        missionId: signalId,
         symbol: asset.symbol,
       },
     });
 
     if (!existingAsset) {
-      await prisma.signalAsset.create({
+      await prisma.missionAsset.create({
         data: {
-          signalId,
+          missionId: signalId,
           symbol: asset.symbol,
           percentage: asset.percentage,
         },
@@ -717,7 +748,7 @@ async function seedTradePairs() {
     {
       id: 'tradepair-gold-usd',
       baseItemSeedId: 'item-gold',
-      quoteAsset: 'USD' as const,
+      quoteAsset: 'P1X' as const,
       quoteItemSeedId: null,
       minQuantity: 1,
       pricePrecision: 2,
@@ -725,7 +756,7 @@ async function seedTradePairs() {
     {
       id: 'tradepair-item1-usd',
       baseItemSeedId: 'item-1',
-      quoteAsset: 'USD' as const,
+      quoteAsset: 'P1X' as const,
       quoteItemSeedId: null,
       minQuantity: 1,
       pricePrecision: 2,
@@ -739,10 +770,10 @@ async function seedTradePairs() {
     const baseItemExists = await prisma.item.findUnique({ where: { id: baseItemId } });
     if (!baseItemExists) continue;
 
-    const existingById = await prisma.tradePair.findUnique({ where: { id: pair.id } });
+    const existingById = await prisma.techNetwork.findUnique({ where: { id: pair.id } });
     if (existingById) continue;
 
-    const existingByComposite = await prisma.tradePair.findFirst({
+    const existingByComposite = await prisma.techNetwork.findFirst({
       where: {
         baseItemId,
         quoteAsset: pair.quoteAsset,
@@ -751,7 +782,7 @@ async function seedTradePairs() {
     });
     if (existingByComposite) continue;
 
-    await prisma.tradePair.create({
+    await prisma.techNetwork.create({
       data: {
         id: pair.id,
         baseItemId,
@@ -887,7 +918,7 @@ async function seedRewardCampaigns() {
     durationDays: 7,
     totalPotentialRewardUsd: 70,
     description: 'Daily onboarding reward campaign for development environment.',
-    rewards: [{ currency: 'USD', amount: 10 }],
+    rewards: [{ currency: 'P1X', amount: 10 }],
   };
 
   const existingById = await prisma.rewardCampaign.findUnique({ where: { id: campaignSeed.id } });
@@ -980,31 +1011,31 @@ async function seedAppInfo() {
   }
 }
 
-async function ensureWalletPoolState(walletId: string) {
-  const defaultDistributions: Record<WalletPool, number> = {
+async function ensureMemoryCorePoolState(memoryCoreId: string) {
+  const defaultDistributions: Record<MemoryCorePool, number> = {
     MAIN: 100,
     ACTIVITY: 0,
     TERMINAL: 0,
     MARKET: 0,
   };
 
-  for (const pool of Object.values(WalletPool)) {
-    await prisma.walletPoolBalance.upsert({
-      where: { walletId_pool: { walletId, pool } },
+  for (const pool of Object.values(MemoryCorePool)) {
+    await prisma.memoryCorePoolBalance.upsert({
+      where: { memoryCoreId_pool: { memoryCoreId, pool } },
       update: {},
       create: {
-        walletId,
+        memoryCoreId,
         pool,
-        usdBalance: 0,
-        usdReserved: 0,
+        p1xBalance: 0,
+        p1xReserved: 0,
       },
     });
 
-    await prisma.walletDistribution.upsert({
-      where: { walletId_pool: { walletId, pool } },
+    await prisma.memoryCoreDistribution.upsert({
+      where: { memoryCoreId_pool: { memoryCoreId, pool } },
       update: {},
       create: {
-        walletId,
+        memoryCoreId,
         pool,
         percentage: defaultDistributions[pool],
       },
@@ -1012,45 +1043,45 @@ async function ensureWalletPoolState(walletId: string) {
   }
 }
 
-async function seedWallets() {
-  const wallets = readSeed<
+async function seedMemoryCores() {
+  const memoryCores = readSeed<
     Array<{
       id: string;
       userId: string;
-      usdBalance?: string | number;
-      usdReserved?: string | number;
+      p1xBalance?: string | number;
+      p1xReserved?: string | number;
       mode?: 'CROSS' | 'ISOLATED';
       distributionType?: 'MANUAL' | 'AUTOMATIC';
     }>[number]
-  >('wallet.seed.json');
+  >('memoryCore.seed.json');
 
-  for (const wallet of wallets) {
-    const userId = mappedId(userIdMap, wallet.userId);
+  for (const memoryCore of memoryCores) {
+    const userId = mappedId(userIdMap, memoryCore.userId);
     const userExists = await prisma.user.findUnique({ where: { id: userId } });
     if (!userExists) continue;
 
-    const existingById = await prisma.wallet.findUnique({ where: { id: wallet.id } });
+    const existingById = await prisma.memoryCore.findUnique({ where: { id: memoryCore.id } });
     if (existingById) {
-      await ensureWalletPoolState(existingById.id);
+      await ensureMemoryCorePoolState(existingById.id);
       continue;
     }
 
-    const existingByUser = await prisma.wallet.findUnique({ where: { userId } });
+    const existingByUser = await prisma.memoryCore.findUnique({ where: { userId } });
     if (existingByUser) {
-      await ensureWalletPoolState(existingByUser.id);
+      await ensureMemoryCorePoolState(existingByUser.id);
       continue;
     }
 
-    const created = await prisma.wallet.create({
+    const created = await prisma.memoryCore.create({
       data: {
-        id: wallet.id,
+        id: memoryCore.id,
         userId,
-        mode: wallet.mode ?? 'CROSS',
-        distributionType: wallet.distributionType ?? 'MANUAL',
+        mode: memoryCore.mode ?? 'CROSS',
+        distributionType: memoryCore.distributionType ?? 'MANUAL',
       },
     });
 
-    await ensureWalletPoolState(created.id);
+    await ensureMemoryCorePoolState(created.id);
   }
 }
 
@@ -1073,6 +1104,7 @@ export async function startSeed() {
   await seedGames();
   await seedCategories();
   await seedItems();
+  await seedMasterItems();
   await seedTradePairs();
 
   await seedStoreProducts();
@@ -1083,7 +1115,7 @@ export async function startSeed() {
   await seedStoreItems();
   await seedUserItemReservations();
 
-  await seedWallets();
+  await seedMemoryCores();
   await seedSignals();
   await seedNotificationTemplates(prisma);
   await seedRewardCampaigns();

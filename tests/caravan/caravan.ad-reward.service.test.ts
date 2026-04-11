@@ -10,7 +10,7 @@ jest.mock('../../src/core/config/db', () => ({
   default: {},
 }));
 
-jest.mock('../../src/features/wallet/wallet.service', () => ({
+jest.mock('../../src/features/memoryCore/memoryCore.service', () => ({
   depositFunds: jest.fn(),
 }));
 

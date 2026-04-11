@@ -70,7 +70,7 @@ const processRefund = async (cmd) => {
                 if (!wallet) {
                     throw new error_1.HttpError(404, 'User wallet not found');
                 }
-                const currentBalance = wallet.poolBalances.reduce((sum, pb) => sum.plus(pb.usdBalance), new library_1.Decimal(0));
+                const currentBalance = wallet.poolBalances.reduce((sum, pb) => sum.plus(pb.p1xBalance), new library_1.Decimal(0));
                 const newBalance = currentBalance.minus(amount);
                 balanceAfterRefund = newBalance;
                 await (0, wallet_service_1.forceWithDrawFunds)(tx, {

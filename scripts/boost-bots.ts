@@ -16,12 +16,12 @@ const USD_MULTIPLIER = 10; // 10x current balance
 async function main() {
   console.log('=== Boost Bot Resources (10x USD + Gold) ===\n');
 
-  // Get all bots with wallets
+  // Get all bots with memoryCores
   const bots = await prisma.tradingBot.findMany({
     where: { isActive: true },
     include: {
       user: {
-        include: { wallet: true },
+        include: { memoryCore: true },
       },
     },
   });
@@ -44,17 +44,17 @@ async function main() {
   let totalGoldAdded = 0;
 
   for (const bot of bots) {
-    const wallet = bot.user.wallet;
-    if (!wallet) continue;
+    const memoryCore = bot.user.memoryCore;
+    if (!memoryCore) continue;
 
-    const currentUsd = Number(wallet.usdBalance);
+    const currentUsd = Number(memoryCore.usdBalance);
 
     // Calculate boost amounts
     const usdToAdd = currentUsd * (USD_MULTIPLIER - 1); // Add 9x more (total 10x)
     const goldToGive = Math.max(1, Math.floor((currentUsd * USD_MULTIPLIER) / GOLD_USD_PRICE));
 
     // Update USD
-    await prisma.wallet.update({
+    await prisma.memoryCore.update({
       where: { userId: bot.userId },
       data: {
         usdBalance: { increment: new Prisma.Decimal(usdToAdd) },

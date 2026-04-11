@@ -15,6 +15,16 @@ export const lfaClaimCommandSchema = z
   })
   .strict();
 
+export const lfaStartOnegetsuSchema = z.object({
+  body: z.object({}).strict(),
+});
+
+export const lfaStartOnegetsuCommandSchema = z
+  .object({
+    userId: z.string().min(1, 'User ID is required'),
+  })
+  .strict();
+
 export const lfaSubmitScoreSchema = z.object({
   body: z
     .object({

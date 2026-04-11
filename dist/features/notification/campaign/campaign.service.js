@@ -10,7 +10,7 @@ const campaign_schema_1 = require("./campaign.schema");
 const db_1 = __importDefault(require("../../../core/config/db"));
 const error_1 = require("../../../core/types/error");
 const logger_1 = __importDefault(require("../../../core/config/logger"));
-const order_by_1 = require("../../../utils/order-by");
+const deployment_by_1 = require("../../../utils/deployment-by");
 const cursor_helper_1 = require("../../../utils/cursor-helper");
 const filter_parser_1 = require("../../../utils/filter-parser");
 const campaign_config_1 = require("./campaign.config");
@@ -59,7 +59,7 @@ const getNotificationCampaigns = async (req) => {
             query,
             searchFields: ['name'],
         });
-        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, campaign_config_1.NOTIFICATION_CAMPAIGN_SORT_CFG, campaign_config_1.NOTIFICATION_CAMPAIGN_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, campaign_config_1.NOTIFICATION_CAMPAIGN_SORT_CFG, campaign_config_1.NOTIFICATION_CAMPAIGN_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: db_1.default.notificationCampaign.findMany,
@@ -282,7 +282,7 @@ const getNotificationCampaignRuns = async (req) => {
             query,
             searchFields: ['name'],
         });
-        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, campaign_config_1.NOTIFICATION_CAMPAIGN_RUN_SORT_CFG, campaign_config_1.NOTIFICATION_CAMPAIGN_RUN_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, campaign_config_1.NOTIFICATION_CAMPAIGN_RUN_SORT_CFG, campaign_config_1.NOTIFICATION_CAMPAIGN_RUN_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: db_1.default.campaignRun.findMany,

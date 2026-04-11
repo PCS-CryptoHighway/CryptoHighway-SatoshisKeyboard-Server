@@ -14,7 +14,7 @@ const client_1 = require("@prisma/client");
 const logger_1 = __importDefault(require("../../core/config/logger"));
 const cursor_helper_1 = require("../../utils/cursor-helper");
 const friend_config_1 = require("./friend.config");
-const order_by_1 = require("../../utils/order-by");
+const deployment_by_1 = require("../../utils/deployment-by");
 const filter_parser_1 = require("../../utils/filter-parser");
 const notification_queue_1 = require("../notification/notification.queue");
 const createFriendRequest = async (cmd) => {
@@ -209,7 +209,7 @@ const listFriends = async (ownerId, req) => {
             ...baseWhere,
             ownerId,
         };
-        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, friend_config_1.FRIEND_SORT_CFG, friend_config_1.FRIEND_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, friend_config_1.FRIEND_SORT_CFG, friend_config_1.FRIEND_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: args => db_1.default.friend.findMany({
@@ -253,7 +253,7 @@ const listFriendRequests = async (addresseeId, req) => {
             ...baseWhere,
             addresseeId,
         };
-        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, friend_config_1.FRIEND_SORT_CFG, friend_config_1.FRIEND_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, friend_config_1.FRIEND_SORT_CFG, friend_config_1.FRIEND_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: args => db_1.default.friendRequest.findMany({

@@ -20,7 +20,7 @@ exports.isWorthExecuting = isWorthExecuting;
 const db_1 = __importDefault(require("../../core/config/db"));
 const logger_1 = __importDefault(require("../../core/config/logger"));
 const bot_arbitrage_1 = require("./bot.arbitrage");
-const market_order_service_1 = require("../marketplace/order/market.order.service");
+const market_deployment_service_1 = require("../marketplace/deployment/market.deployment.service");
 /**
  * Execute arbitrage opportunity for a bot
  */
@@ -38,11 +38,11 @@ async function executeArbitrage(bot) {
             where: { userId: bot.userId },
             include: { poolBalances: true },
         });
-        const usdBalance = wallet
-            ? wallet.poolBalances.reduce((sum, pb) => sum + Number(pb.usdBalance), 0)
+        const p1xBalance = wallet
+            ? wallet.poolBalances.reduce((sum, pb) => sum + Number(pb.p1xBalance), 0)
             : 0;
         // Get the buy pair details
-        const buyPair = await db_1.default.tradePair.findUnique({
+        const buyPair = await db_1.default.techNetwork.findUnique({
             where: { id: opp.buyPairId },
             include: { baseItem: true },
         });
@@ -53,7 +53,7 @@ async function executeArbitrage(bot) {
         const buyPrice = opp.buyPrice;
         const quantity = Math.min(bot.config.maxQuantity, 2); // Limit quantity for safety
         const requiredFunds = buyPrice * quantity * 1.05; // 5% buffer
-        if (opp.buyWith === 'USD' && usdBalance < requiredFunds) {
+        if (opp.buyWith === 'P1X' && p1xBalance < requiredFunds) {
             return { success: false, opportunity: opp, error: 'Insufficient USD for arbitrage' };
         }
         // Execute the BUY side
@@ -63,9 +63,9 @@ async function executeArbitrage(bot) {
             buyWith: opp.buyWith,
             profitPercent: (opp.profitPercent * 100).toFixed(2) + '%',
         });
-        const buyResult = await (0, market_order_service_1.createMarketOrder)({
+        const buyResult = await (0, market_deployment_service_1.createMarketDeployment)({
             userId: bot.userId,
-            tradePairId: opp.buyPairId,
+            techNetworkId: opp.buyPairId,
             side: 'BUY',
             type: 'MARKET', // Use market order for immediate execution
             quantity,
@@ -86,9 +86,9 @@ async function executeArbitrage(bot) {
                 },
             });
             if (userItem && userItem.quantity >= quantity) {
-                const sellResult = await (0, market_order_service_1.createMarketOrder)({
+                const sellResult = await (0, market_deployment_service_1.createMarketDeployment)({
                     userId: bot.userId,
-                    tradePairId: opp.sellPairId,
+                    techNetworkId: opp.sellPairId,
                     side: 'SELL',
                     type: 'MARKET',
                     quantity: Math.min(quantity, userItem.quantity),

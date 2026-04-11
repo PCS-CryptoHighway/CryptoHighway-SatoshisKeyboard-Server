@@ -10,10 +10,10 @@ const logger_1 = __importDefault(require("../core/config/logger"));
 const url_1 = require("url");
 const firebase_1 = __importDefault(require("../core/config/firebase"));
 const redis_1 = require("../core/config/redis");
-const position_service_1 = require("../features/leverage/position/position.service");
+const activeMission_service_1 = require("../features/leverage/activeMission/activeMission.service");
 const notification_event_worker_1 = require("../workers/notification-event.worker");
-const POSITION_CHANGE_CHANNEL = 'positions:change';
-const PNL_UPDATE_CHANNEL = 'pnl:update';
+const POSITION_CHANGE_CHANNEL = 'activeMissions:change';
+const PCS_UPDATE_CHANNEL = 'pcs:update';
 const EQUITY_UPDATE_CHANNEL = 'equity:update';
 const clients = new Map();
 const dirtyDebounceTimers = new Map();
@@ -95,7 +95,7 @@ function initWebSocketServer(wss) {
             }
             catch { }
             try {
-                await redis_1.publisher.sRem('ws:subs:pnl', userId);
+                await redis_1.publisher.sRem('ws:subs:pcs', userId);
             }
             catch { }
             broadcastOnlineCount();
@@ -112,19 +112,19 @@ async function handleClientMessage(ws, userId, messageString) {
             case 'subscribe': {
                 const topics = Array.isArray(message.payload?.topics) ? message.payload.topics : [];
                 for (const t of topics) {
-                    if (t === 'presence' || t === 'pnl' || t === 'positions' || t === 'notifications') {
+                    if (t === 'presence' || t === 'pcs' || t === 'activeMissions' || t === 'notifications') {
                         ws.subscriptions.add(t);
                     }
                 }
-                if (topics.includes('pnl')) {
-                    await redis_1.publisher.sAdd('ws:subs:pnl', userId);
-                    const subCheck = await redis_1.publisher.sIsMember('ws:subs:pnl', userId);
-                    logger_1.default.debug(`[WS] pnl sub add: user=${userId} -> now=${subCheck}`);
+                if (topics.includes('pcs')) {
+                    await redis_1.publisher.sAdd('ws:subs:pcs', userId);
+                    const subCheck = await redis_1.publisher.sIsMember('ws:subs:pcs', userId);
+                    logger_1.default.debug(`[WS] pcs sub add: user=${userId} -> now=${subCheck}`);
                 }
                 const positionIds = Array.isArray(message.payload?.positionIds)
                     ? message.payload.positionIds
                     : [];
-                if (ws.subscriptions.has('pnl')) {
+                if (ws.subscriptions.has('pcs')) {
                     ws.watchPositions = new Set(positionIds);
                     const key = `${REDIS_WATCH_PREFIX}${userId}`;
                     try {
@@ -138,7 +138,7 @@ async function handleClientMessage(ws, userId, messageString) {
                 if (ws.subscriptions.has('presence')) {
                     sendToClient(userId, { type: 'onlineCount', payload: { count: clients.size } });
                 }
-                if (ws.subscriptions.has('positions')) {
+                if (ws.subscriptions.has('activeMissions')) {
                     sendToClient(userId, { type: 'positionsReady' });
                 }
                 logger_1.default.debug(`WS subscribe ${userId}: topics=${Array.from(ws.subscriptions).join(',')} watch=${ws.watchPositions?.size ?? 0}`);
@@ -167,17 +167,17 @@ async function handleClientMessage(ws, userId, messageString) {
             case 'unsubscribe': {
                 const topics = Array.isArray(message.payload?.topics) ? message.payload.topics : [];
                 for (const t of topics) {
-                    if (t === 'presence' || t === 'pnl' || t === 'positions' || t === 'notifications') {
+                    if (t === 'presence' || t === 'pcs' || t === 'activeMissions' || t === 'notifications') {
                         ws.subscriptions.delete(t);
                     }
                 }
-                if (topics.includes('pnl')) {
+                if (topics.includes('pcs')) {
                     try {
-                        await redis_1.publisher.sRem('ws:subs:pnl', userId);
+                        await redis_1.publisher.sRem('ws:subs:pcs', userId);
                     }
                     catch { }
                 }
-                if (!ws.subscriptions.has('pnl')) {
+                if (!ws.subscriptions.has('pcs')) {
                     ws.watchPositions = new Set();
                     try {
                         await redis_1.publisher.del(`${REDIS_WATCH_PREFIX}${userId}`);
@@ -199,7 +199,7 @@ async function handleClientMessage(ws, userId, messageString) {
                     break;
                 }
                 try {
-                    const result = await (0, position_service_1.closePosition)({
+                    const result = await (0, activeMission_service_1.closeActiveMission)({
                         positionId: id,
                         userId,
                         closeReason: 'MANUAL',
@@ -260,7 +260,7 @@ async function initializeRedisSubscriptionsForWs(wss) {
     logger_1.default.info('WS: subscribing Redis channels...');
     try {
         await redis_1.subscriber.subscribe(POSITION_CHANGE_CHANNEL, message => {
-            //logger.debug('Redis positions:change msg');
+            //logger.debug('Redis activeMissions:change msg');
             try {
                 const evt = JSON.parse(message);
                 if (!evt?.payload?.userId)
@@ -271,7 +271,7 @@ async function initializeRedisSubscriptionsForWs(wss) {
                 const { ws } = ci;
                 if (ws.readyState !== ws_1.WebSocket.OPEN)
                     return;
-                if (!ws.subscriptions?.has('positions'))
+                if (!ws.subscriptions?.has('activeMissions'))
                     return;
                 if (evt.type === 'CREATED' || evt.payload.status === 'CLOSED') {
                     const uid = evt.payload.userId;
@@ -291,11 +291,11 @@ async function initializeRedisSubscriptionsForWs(wss) {
                 }
             }
             catch (e) {
-                logger_1.default.error(`Redis positions:change parse error: ${String(e)}`);
+                logger_1.default.error(`Redis activeMissions:change parse error: ${String(e)}`);
             }
         });
         logger_1.default.info(`WS: subscribed ${POSITION_CHANGE_CHANNEL}`);
-        await redis_1.subscriber.subscribe(PNL_UPDATE_CHANNEL, message => {
+        await redis_1.subscriber.subscribe(PCS_UPDATE_CHANNEL, message => {
             try {
                 const evt = JSON.parse(message);
                 if (!evt?.payload?.userId)
@@ -306,7 +306,7 @@ async function initializeRedisSubscriptionsForWs(wss) {
                 const { ws } = clientInfo;
                 if (ws.readyState !== ws_1.WebSocket.OPEN)
                     return;
-                if (!ws.subscriptions?.has('pnl'))
+                if (!ws.subscriptions?.has('pcs'))
                     return;
                 if (ws.watchPositions &&
                     ws.watchPositions.size > 0 &&
@@ -315,10 +315,10 @@ async function initializeRedisSubscriptionsForWs(wss) {
                 sendToClient(evt.payload.userId, { type: 'pnlUpdate', payload: evt.payload });
             }
             catch (e) {
-                logger_1.default.error(`Redis pnl:update parse error: ${String(e)}`);
+                logger_1.default.error(`Redis pcs:update parse error: ${String(e)}`);
             }
         });
-        logger_1.default.info(`WS: subscribed ${PNL_UPDATE_CHANNEL}`);
+        logger_1.default.info(`WS: subscribed ${PCS_UPDATE_CHANNEL}`);
         await redis_1.subscriber.subscribe(EQUITY_UPDATE_CHANNEL, message => {
             try {
                 const evt = JSON.parse(message);
@@ -330,7 +330,7 @@ async function initializeRedisSubscriptionsForWs(wss) {
                 const { ws } = clientInfo;
                 if (ws.readyState !== ws_1.WebSocket.OPEN)
                     return;
-                if (!ws.subscriptions?.has('pnl'))
+                if (!ws.subscriptions?.has('pcs'))
                     return; // aynı topic altında gönderiyoruz
                 sendToClient(evt.payload.userId, { type: 'equityUpdate', payload: evt.payload });
             }

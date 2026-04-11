@@ -1,7 +1,7 @@
-import { MarketOrder, Prisma } from '@prisma/client';
+import { MarketDeployment, Prisma } from '@prisma/client';
 import prisma from '../../core/config/db';
-import { MarketSnapshotView } from '../marketplace/order/market.order.types';
-import { getMarketSnapshot } from '../marketplace/order/market.order.service';
+import { MarketSnapshotView } from '../marketplace/deployment/market.deployment.types';
+import { getMarketSnapshot } from '../marketplace/deployment/market.deployment.service';
 
 /**
  * Bot Pricer
@@ -16,7 +16,7 @@ export class BotPricer {
    */
   static async getImpliedUsdPrice(itemId: string): Promise<number | null> {
     // 1. Find Item/Gold pair
-    const goldPair = await prisma.tradePair.findFirst({
+    const goldPair = await prisma.techNetwork.findFirst({
       where: {
         baseItemId: itemId,
         quoteAsset: 'ITEM',
@@ -36,10 +36,10 @@ export class BotPricer {
     const goldItem = await prisma.item.findUnique({ where: { itemCode: 'GOLD' } });
     if (!goldItem) return null;
 
-    const goldUsdPair = await prisma.tradePair.findFirst({
+    const goldUsdPair = await prisma.techNetwork.findFirst({
       where: {
         baseItemId: goldItem.id,
-        quoteAsset: 'USD',
+        quoteAsset: 'P1X',
         status: 'ACTIVE',
       },
     });

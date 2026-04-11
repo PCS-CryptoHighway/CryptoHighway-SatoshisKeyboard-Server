@@ -11,8 +11,8 @@ export const listMarketTradesHandler = async (
 ) => {
   try {
     const query = listItemRequestSchema.parse({ query: req.query });
-    const tradePairId = req.query.tradePairId as string | undefined;
-    const result = await listMarketTrades(query, tradePairId);
+    const techNetworkId = req.query.techNetworkId as string | undefined;
+    const result = await listMarketTrades(query, techNetworkId);
     res.status(200).json(result);
   } catch (error) {
     next(error);

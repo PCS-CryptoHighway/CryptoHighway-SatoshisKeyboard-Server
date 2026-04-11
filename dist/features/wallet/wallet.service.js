@@ -1,28 +1,55 @@
 "use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getUsdWalletLeaderboard = exports.createSolanaChallenge = exports.setDistribution = exports.setWalletMode = exports.transferBetweenPools = exports.releaseFunds = exports.reserveFunds = exports.transferOneToOneFunds = exports.getWalletByUserId = exports.getWallet = exports.deleteWallet = exports.createWallet = void 0;
+exports.setStrategyMode = exports.getUsdWalletLeaderboard = exports.setDistribution = exports.setWalletMode = exports.transferBetweenPools = exports.releaseFunds = exports.reserveFunds = exports.transferOneToOneFunds = exports.getWalletByUserId = exports.getWallet = exports.deleteWallet = exports.createWallet = void 0;
 exports.withDrawFunds = withDrawFunds;
 exports.depositFunds = depositFunds;
 exports.forceWithDrawFunds = forceWithDrawFunds;
 exports.distributePoolBalances = distributePoolBalances;
-exports.linkSolanaWallet = linkSolanaWallet;
 const logger_1 = __importDefault(require("../../core/config/logger"));
 const wallet_schema_1 = require("./wallet.schema");
 const error_1 = require("../../core/types/error");
 const problems_1 = require("../../utils/problems");
 const client_1 = require("@prisma/client");
 const db_1 = __importDefault(require("../../core/config/db"));
-const permission_service_1 = require("../../core/services/permission.service");
 const wallet_utils_1 = require("./wallet.utils");
 const rules_service_1 = require("../../core/services/rules.service");
 require("./wallet.rule");
-const crypto_1 = __importDefault(require("crypto"));
-const time_1 = require("../../utils/time");
-const bs58_1 = __importDefault(require("bs58"));
-const tweetnacl_1 = __importDefault(require("tweetnacl"));
 const library_1 = require("@prisma/client/runtime/library");
 const keyset_helpers_1 = require("../../utils/keyset-helpers");
 const BASE_BALANCE = '3000';
@@ -50,15 +77,15 @@ function getOperationalPool(wallet, pool) {
 }
 async function sumWalletPools(db, walletId) {
     const poolBalances = await db.walletPoolBalance.findMany({ where: { walletId } });
-    const usdBalance = poolBalances.reduce((sum, pb) => sum.plus(pb.usdBalance), new library_1.Decimal(0));
-    const usdReserved = poolBalances.reduce((sum, pb) => sum.plus(pb.usdReserved), new library_1.Decimal(0));
-    return { usdBalance, usdReserved };
+    const p1xBalance = poolBalances.reduce((sum, pb) => sum.plus(pb.p1xBalance), new library_1.Decimal(0));
+    const p1xReserved = poolBalances.reduce((sum, pb) => sum.plus(pb.p1xReserved), new library_1.Decimal(0));
+    return { p1xBalance, p1xReserved };
 }
 async function logTransaction(db, walletId, amount, balanceBefore, balanceAfter, meta, pool) {
     await db.walletTransaction.create({
         data: {
             walletId,
-            currency: 'USD',
+            currency: 'P1X',
             amount: new library_1.Decimal(amount),
             balanceBefore,
             balanceAfter,
@@ -96,8 +123,8 @@ const createWallet = async (userId, db = db_1.default) => {
             data: wallet_utils_1.ALL_POOLS.map(pool => ({
                 walletId: result.id,
                 pool,
-                usdBalance: pool === 'MAIN' ? BASE_BALANCE : 0,
-                usdReserved: 0,
+                p1xBalance: pool === 'MAIN' ? BASE_BALANCE : 0,
+                p1xReserved: 0,
             })),
         });
         // Varsayılan dağıtım: MAIN %100, diğerleri %0
@@ -163,12 +190,12 @@ const getWalletByUserId = async (userId) => {
         });
         if (!wallet)
             throw new error_1.HttpError(404, `Wallet for user: ${userId} is not found`);
-        const usdBalance = wallet.poolBalances.reduce((sum, pb) => sum.plus(pb.usdBalance), new library_1.Decimal(0));
-        const usdReserved = wallet.poolBalances.reduce((sum, pb) => sum.plus(pb.usdReserved), new library_1.Decimal(0));
+        const p1xBalance = wallet.poolBalances.reduce((sum, pb) => sum.plus(pb.p1xBalance), new library_1.Decimal(0));
+        const p1xReserved = wallet.poolBalances.reduce((sum, pb) => sum.plus(pb.p1xReserved), new library_1.Decimal(0));
         return {
             ...wallet,
-            usdBalance,
-            usdReserved,
+            p1xBalance,
+            p1xReserved,
         };
     }
     catch (error) {
@@ -183,7 +210,7 @@ exports.getWalletByUserId = getWalletByUserId;
 // ────────────────────────────────────────────────────────────────
 /**
  * Para çekme.
- * CROSS modda: Wallet.usdBalance üzerinden çalışır (pool yok sayılır).
+ * CROSS modda: Wallet.p1xBalance üzerinden çalışır (pool yok sayılır).
  * ISOLATED modda: Belirtilen pool'un WalletPoolBalance satırından çeker.
  */
 async function withDrawFunds(db, cmd, meta) {
@@ -202,7 +229,7 @@ async function withDrawFunds(db, cmd, meta) {
 }
 async function withdrawFromPool(db, wallet, pool, source, amount, meta) {
     const pb = await lockPoolBalance(db, wallet.id, pool);
-    const field = source === 'BALANCE' ? 'usdBalance' : 'usdReserved';
+    const field = source === 'BALANCE' ? 'p1xBalance' : 'p1xReserved';
     let actualPool = pool;
     let currentBalance = pb[field];
     if (source === 'RESERVED' && currentBalance.lt(amount) && pool !== 'MAIN') {
@@ -213,9 +240,9 @@ async function withdrawFromPool(db, wallet, pool, source, amount, meta) {
             poolReserved: currentBalance.toString(),
         });
         const mainPb = await lockPoolBalance(db, wallet.id, 'MAIN');
-        if (mainPb.usdReserved.gte(amount)) {
+        if (mainPb.p1xReserved.gte(amount)) {
             actualPool = 'MAIN';
-            currentBalance = mainPb.usdReserved;
+            currentBalance = mainPb.p1xReserved;
         }
     }
     const [ok, ruleErr] = await rules_service_1.rulesService.runRules('wallet.withdraw', {
@@ -228,6 +255,11 @@ async function withdrawFromPool(db, wallet, pool, source, amount, meta) {
     await db.walletPoolBalance.update({
         where: { walletId_pool: { walletId: wallet.id, pool: actualPool } },
         data: { [field]: newBalance },
+    });
+    // Dual-write: keep Wallet.p1xBalance/p1xReserved in sync
+    await db.wallet.update({
+        where: { id: wallet.id },
+        data: { [field]: { decrement: amount } },
     });
     if (meta) {
         await logTransaction(db, wallet.id, amount, currentBalance, newBalance, meta, actualPool);
@@ -262,12 +294,17 @@ async function depositFunds(db, cmd, meta) {
 }
 async function depositToPool(db, wallet, pool, source, amount, meta) {
     const pb = await lockPoolBalance(db, wallet.id, pool);
-    const field = source === 'BALANCE' ? 'usdBalance' : 'usdReserved';
+    const field = source === 'BALANCE' ? 'p1xBalance' : 'p1xReserved';
     const currentBalance = pb[field];
     const newBalance = currentBalance.plus(amount);
     await db.walletPoolBalance.update({
         where: { walletId_pool: { walletId: wallet.id, pool } },
         data: { [field]: newBalance },
+    });
+    // Dual-write: keep Wallet.p1xBalance/p1xReserved in sync
+    await db.wallet.update({
+        where: { id: wallet.id },
+        data: { [field]: { increment: amount } },
     });
     if (meta) {
         await logTransaction(db, wallet.id, amount, currentBalance, newBalance, meta, pool);
@@ -342,8 +379,8 @@ const reserveFunds = async (db, cmd, meta) => {
 exports.reserveFunds = reserveFunds;
 async function reserveFromPool(db, wallet, pool, amount, meta) {
     const pb = await lockPoolBalance(db, wallet.id, pool);
-    const currentBalance = pb.usdBalance;
-    const currentReserved = pb.usdReserved;
+    const currentBalance = pb.p1xBalance;
+    const currentReserved = pb.p1xReserved;
     if (currentBalance.lt(amount)) {
         throw new error_1.HttpError(409, 'Insufficient funds', undefined, 'INSUFFICIENT_USD');
     }
@@ -352,8 +389,8 @@ async function reserveFromPool(db, wallet, pool, amount, meta) {
     await db.walletPoolBalance.update({
         where: { walletId_pool: { walletId: wallet.id, pool } },
         data: {
-            usdBalance: newBalance,
-            usdReserved: newReserved,
+            p1xBalance: newBalance,
+            p1xReserved: newReserved,
         },
     });
     if (meta) {
@@ -385,23 +422,23 @@ const releaseFunds = async (db, cmd, meta) => {
 exports.releaseFunds = releaseFunds;
 async function releaseToPool(db, wallet, pool, amount, meta) {
     const pb = await lockPoolBalance(db, wallet.id, pool);
-    if (pb.usdReserved.lt(amount) && pool !== 'MAIN') {
+    if (pb.p1xReserved.lt(amount) && pool !== 'MAIN') {
         logger_1.default.warn('wallet.release.pool_fallback', {
             userId: wallet.userId,
             requestedPool: pool,
             amount: amount.toString(),
-            poolReserved: pb.usdReserved.toString(),
+            poolReserved: pb.p1xReserved.toString(),
         });
         const mainPb = await lockPoolBalance(db, wallet.id, 'MAIN');
-        if (mainPb.usdReserved.gte(amount)) {
-            const newBalance = mainPb.usdBalance.plus(amount);
-            const newReserved = mainPb.usdReserved.minus(amount);
+        if (mainPb.p1xReserved.gte(amount)) {
+            const newBalance = mainPb.p1xBalance.plus(amount);
+            const newReserved = mainPb.p1xReserved.minus(amount);
             await db.walletPoolBalance.update({
                 where: { walletId_pool: { walletId: wallet.id, pool: 'MAIN' } },
-                data: { usdBalance: newBalance, usdReserved: newReserved },
+                data: { p1xBalance: newBalance, p1xReserved: newReserved },
             });
             if (meta) {
-                await logTransaction(db, wallet.id, amount, mainPb.usdBalance, newBalance, meta, 'MAIN');
+                await logTransaction(db, wallet.id, amount, mainPb.p1xBalance, newBalance, meta, 'MAIN');
             }
             if (wallet.mode === client_1.WalletMode.ISOLATED && wallet.distributionType === client_1.WalletDistributionType.AUTOMATIC) {
                 await distributePoolBalances(db, wallet.id);
@@ -410,20 +447,20 @@ async function releaseToPool(db, wallet, pool, amount, meta) {
         }
         throw new error_1.HttpError(400, 'INVALID_RELEASE');
     }
-    if (pb.usdReserved.lt(amount)) {
+    if (pb.p1xReserved.lt(amount)) {
         throw new error_1.HttpError(400, 'INVALID_RELEASE');
     }
-    const newBalance = pb.usdBalance.plus(amount);
-    const newReserved = pb.usdReserved.minus(amount);
+    const newBalance = pb.p1xBalance.plus(amount);
+    const newReserved = pb.p1xReserved.minus(amount);
     await db.walletPoolBalance.update({
         where: { walletId_pool: { walletId: wallet.id, pool } },
         data: {
-            usdBalance: newBalance,
-            usdReserved: newReserved,
+            p1xBalance: newBalance,
+            p1xReserved: newReserved,
         },
     });
     if (meta) {
-        await logTransaction(db, wallet.id, amount, pb.usdBalance, newBalance, meta, pool);
+        await logTransaction(db, wallet.id, amount, pb.p1xBalance, newBalance, meta, pool);
     }
     if (wallet.mode === client_1.WalletMode.ISOLATED && wallet.distributionType === client_1.WalletDistributionType.AUTOMATIC) {
         await distributePoolBalances(db, wallet.id);
@@ -444,7 +481,7 @@ async function forceWithDrawFunds(db, cmd, meta) {
     const wallet = await lockWalletByUserId(db, cmd.userId);
     const operationalPool = getOperationalPool(wallet, pool);
     const pb = await lockPoolBalance(db, wallet.id, operationalPool);
-    const field = source === 'BALANCE' ? 'usdBalance' : 'usdReserved';
+    const field = source === 'BALANCE' ? 'p1xBalance' : 'p1xReserved';
     const currentBalance = pb[field];
     const newBalance = currentBalance.minus(amount);
     await db.walletPoolBalance.update({
@@ -487,20 +524,20 @@ const transferBetweenPools = async (db, cmd) => {
         }
         // Kaynak havuzdan çek
         const sourcePb = await lockPoolBalance(db, wallet.id, fromPool);
-        const sourceBalance = sourcePb.usdBalance;
+        const sourceBalance = sourcePb.p1xBalance;
         if (sourceBalance.lt(amount)) {
             throw new error_1.HttpError(409, 'Insufficient pool balance', undefined, 'INSUFFICIENT_USD');
         }
         await db.walletPoolBalance.update({
             where: { walletId_pool: { walletId: wallet.id, pool: fromPool } },
-            data: { usdBalance: sourceBalance.minus(amount) },
+            data: { p1xBalance: sourceBalance.minus(amount) },
         });
         // Hedef havuza ekle
         const targetPb = await lockPoolBalance(db, wallet.id, toPool);
-        const targetBalance = targetPb.usdBalance;
+        const targetBalance = targetPb.p1xBalance;
         await db.walletPoolBalance.update({
             where: { walletId_pool: { walletId: wallet.id, pool: toPool } },
-            data: { usdBalance: targetBalance.plus(amount) },
+            data: { p1xBalance: targetBalance.plus(amount) },
         });
         // Transaction log
         await logTransaction(db, wallet.id, amount, sourceBalance, sourceBalance.minus(amount), {
@@ -529,7 +566,7 @@ exports.transferBetweenPools = transferBetweenPools;
 /**
  * Tüm havuzların toplam serbest USD bakiyesini yüzdelere göre yeniden dağıtır.
  * Sadece ISOLATED + AUTOMATIC modda anlamlıdır.
- * Reserved bakiyelere dokunmaz, sadece usdBalance'ları yeniden bölüştürür.
+ * Reserved bakiyelere dokunmaz, sadece p1xBalance'ları yeniden bölüştürür.
  */
 async function distributePoolBalances(db, walletId) {
     const distributions = await db.walletDistribution.findMany({
@@ -540,14 +577,14 @@ async function distributePoolBalances(db, walletId) {
     const poolBalances = await db.walletPoolBalance.findMany({
         where: { walletId },
     });
-    // Toplam serbest bakiyeyi hesapla (tüm havuzların usdBalance toplamı)
-    const totalFreeBalance = poolBalances.reduce((sum, pb) => sum.plus(pb.usdBalance), new library_1.Decimal(0));
+    // Toplam serbest bakiyeyi hesapla (tüm havuzların p1xBalance toplamı)
+    const totalFreeBalance = poolBalances.reduce((sum, pb) => sum.plus(pb.p1xBalance), new library_1.Decimal(0));
     // Her havuza hedef bakiyeyi hesapla
     for (const dist of distributions) {
         const targetBalance = totalFreeBalance.mul(dist.percentage).div(100).floor();
         await db.walletPoolBalance.update({
             where: { walletId_pool: { walletId, pool: dist.pool } },
-            data: { usdBalance: targetBalance },
+            data: { p1xBalance: targetBalance },
         });
     }
     logger_1.default.debug('wallet.distribute.success', {
@@ -575,23 +612,23 @@ const setWalletMode = async (userId, mode, distributionType) => {
                 return wallet;
             }
             const totals = await sumWalletPools(tx, wallet.id);
-            if (wallet.mode === client_1.WalletMode.CROSS && mode === client_1.WalletMode.ISOLATED && totals.usdReserved.gt(0)) {
+            if (wallet.mode === client_1.WalletMode.CROSS && mode === client_1.WalletMode.ISOLATED && totals.p1xReserved.gt(0)) {
                 logger_1.default.warn('wallet.setMode.active_reserves', {
                     userId,
-                    totalReserved: totals.usdReserved.toString(),
+                    totalReserved: totals.p1xReserved.toString(),
                 });
             }
             await tx.walletPoolBalance.update({
                 where: { walletId_pool: { walletId: wallet.id, pool: 'MAIN' } },
                 data: {
-                    usdBalance: totals.usdBalance,
-                    usdReserved: totals.usdReserved,
+                    p1xBalance: totals.p1xBalance,
+                    p1xReserved: totals.p1xReserved,
                 },
             });
             for (const pool of ['ACTIVITY', 'TERMINAL', 'MARKET']) {
                 await tx.walletPoolBalance.update({
                     where: { walletId_pool: { walletId: wallet.id, pool } },
-                    data: { usdBalance: 0, usdReserved: 0 },
+                    data: { p1xBalance: 0, p1xReserved: 0 },
                 });
             }
             const updated = await tx.wallet.update({
@@ -653,140 +690,12 @@ const setDistribution = async (userId, distributions) => {
 };
 exports.setDistribution = setDistribution;
 // ────────────────────────────────────────────────────────────────
-// Solana Wallet Linking
-// ────────────────────────────────────────────────────────────────
-const CHALLENGE_TTL_MIN = 5;
-const createSolanaChallenge = async (cmd) => {
-    try {
-        const { userId, publicKey } = wallet_schema_1.createSolanaChallengeCommandSchema.parse(cmd);
-        (0, permission_service_1.ensurePermission)('wallet/OWN_CREATE_SOLANA_CHALLENGE', {
-            ownerId: userId,
-            allowRoles: ['USER'],
-        });
-        const appName = 'CryptoHighway';
-        const issuedAt = new Date();
-        const expiresAt = (0, time_1.nowPlusMinutes)(CHALLENGE_TTL_MIN);
-        const nonce = crypto_1.default.randomBytes(12).toString('hex');
-        const message = (0, wallet_utils_1.buildChallengeMessage)({
-            appName,
-            userId,
-            publicKey,
-            nonce,
-            issuedAt,
-            expiresAt,
-        });
-        const created = await db_1.default.$transaction(async (tx) => {
-            await tx.walletLinkChallenge.updateMany({
-                where: {
-                    userId,
-                    publicKey,
-                    usedAt: null,
-                    expiresAt: { gt: issuedAt },
-                },
-                data: { usedAt: issuedAt },
-            });
-            return tx.walletLinkChallenge.create({
-                data: { userId, publicKey, message, nonce, expiresAt },
-                select: { id: true, expiresAt: true, message: true },
-            });
-        });
-        return {
-            challengeId: created.id,
-            expiresAt: created.expiresAt.toISOString(),
-            message: created.message,
-        };
-    }
-    catch (error) {
-        if (error instanceof error_1.HttpError)
-            throw error;
-        throw (0, problems_1.prismaProblems)(error, 'Wallet');
-    }
-};
-exports.createSolanaChallenge = createSolanaChallenge;
-async function linkSolanaWallet(cmd) {
-    try {
-        const { userId, challengeId, publicKey, signature, provider } = wallet_schema_1.linkSolanaWalletCommandSchema.parse(cmd);
-        (0, permission_service_1.ensurePermission)('wallet/OWN_LINK_SOLANA_WALLET', { ownerId: userId, allowRoles: ['USER'] });
-        const challenge = await db_1.default.walletLinkChallenge.findFirst({
-            where: {
-                id: challengeId,
-                userId,
-                usedAt: null,
-                expiresAt: { gt: new Date() },
-            },
-            select: {
-                id: true,
-                userId: true,
-                publicKey: true,
-                message: true,
-                expiresAt: true,
-            },
-        });
-        if (!challenge) {
-            throw new error_1.HttpError(410, 'challenge_expired_or_not_found');
-        }
-        if (challenge.publicKey !== publicKey) {
-            throw new error_1.HttpError(400, 'public_key_mismatch');
-        }
-        const msgBytes = new TextEncoder().encode(challenge.message);
-        let ok = false;
-        try {
-            const sigBytes = Buffer.from(signature, 'base64');
-            const pubBytes = bs58_1.default.decode(publicKey);
-            ok = tweetnacl_1.default.sign.detached.verify(msgBytes, sigBytes, pubBytes);
-        }
-        catch {
-            ok = false;
-        }
-        if (!ok) {
-            throw new error_1.HttpError(400, 'invalid_signature');
-        }
-        const now = new Date();
-        const result = await db_1.default.$transaction(async (tx) => {
-            const wallet = await tx.wallet.update({
-                where: { userId },
-                data: {
-                    solanaPublicKey: publicKey,
-                    solanaProvider: provider ?? undefined,
-                    solanaLinkStatus: 'VERIFIED',
-                    solanaLinkedAt: now,
-                },
-                select: {
-                    solanaPublicKey: true,
-                    solanaProvider: true,
-                    solanaLinkStatus: true,
-                    solanaLinkedAt: true,
-                },
-            });
-            await tx.walletLinkChallenge.update({
-                where: { id: challenge.id },
-                data: { usedAt: now, wallet: { connect: { userId } } },
-            });
-            return wallet;
-        });
-        return {
-            linked: true,
-            wallet: {
-                solanaPublicKey: result.solanaPublicKey,
-                solanaProvider: result.solanaProvider ?? null,
-                solanaLinkStatus: result.solanaLinkStatus,
-                solanaLinkedAt: result.solanaLinkedAt ? result.solanaLinkedAt.toISOString() : null,
-            },
-        };
-    }
-    catch (error) {
-        if (error instanceof error_1.HttpError)
-            throw error;
-        throw (0, problems_1.prismaProblems)(error, 'Wallet');
-    }
-}
-// ────────────────────────────────────────────────────────────────
 // Leaderboard
 // ────────────────────────────────────────────────────────────────
 const getUsdWalletLeaderboard = async (opts) => {
     const { cursor, limit } = opts;
     try {
-        logger_1.default.debug('wallet.usdLeaderboard.get.start', { cursor, limit });
+        logger_1.default.debug('wallet.p1xLeaderboard.get.start', { cursor, limit });
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const decoded = (0, keyset_helpers_1.decodeCursor)(cursor);
         let cursorWhere = client_1.Prisma.empty;
@@ -796,9 +705,9 @@ const getUsdWalletLeaderboard = async (opts) => {
             if (!Number.isNaN(createdAt.getTime())) {
                 cursorWhere = client_1.Prisma.sql `
           AND (
-            pb.total_usd_balance < ${score}
+            pb.total_p1x_balance < ${score}
             OR (
-              pb.total_usd_balance = ${score}
+              pb.total_p1x_balance = ${score}
               AND (
                 w."createdAt" < ${createdAt}
                 OR (w."createdAt" = ${createdAt} AND w.id < ${decoded.id})
@@ -812,7 +721,7 @@ const getUsdWalletLeaderboard = async (opts) => {
       WITH pb AS (
         SELECT
           "walletId",
-          COALESCE(SUM("usdBalance"), 0)::numeric AS total_usd_balance
+          COALESCE(SUM("p1xBalance"), 0)::numeric AS total_p1x_balance
         FROM "WalletPoolBalance"
         GROUP BY "walletId"
       )
@@ -822,7 +731,7 @@ const getUsdWalletLeaderboard = async (opts) => {
         u.username,
         u.name,
         u."avatarUrl" AS "avatarUrl",
-        COALESCE(pb.total_usd_balance, 0)::numeric AS score
+        COALESCE(pb.total_p1x_balance, 0)::numeric AS score
       FROM "Wallet" w
       JOIN "User" u ON u.id = w."userId"
       LEFT JOIN pb ON pb."walletId" = w.id
@@ -847,17 +756,72 @@ const getUsdWalletLeaderboard = async (opts) => {
             })
             : undefined;
         const result = { data, cursor: nextCursor, limit: take };
-        logger_1.default.info('wallet.usdLeaderboard.get.success', { count: result.data.length });
+        logger_1.default.info('wallet.p1xLeaderboard.get.success', { count: result.data.length });
         return result;
     }
     catch (error) {
         if (error instanceof error_1.HttpError)
             throw error;
-        throw (0, problems_1.prismaProblems)(error, 'Wallet.usdLeaderboard');
+        throw (0, problems_1.prismaProblems)(error, 'Wallet.p1xLeaderboard');
     }
 };
 exports.getUsdWalletLeaderboard = getUsdWalletLeaderboard;
 // ────────────────────────────────────────────────────────────────
 // PnL Hesaplamaları
 // ────────────────────────────────────────────────────────────────
+// ────────────────────────────────────────────────────────────────
+// Strategy Mode (Barbell Toggle)
+// ────────────────────────────────────────────────────────────────
+/**
+ * Sets the wallet strategy mode (BARBELL or MISSION_FOLLOW).
+ *
+ * BARBELL (toggle ON): Manual market trading allowed within 10% risk cap.
+ * MISSION_FOLLOW (toggle OFF): Manual trading blocked — all non-signal positions auto-closed.
+ *
+ * @param userId - User ID
+ * @param mode - Target strategy mode
+ */
+const setStrategyMode = async (userId, mode) => {
+    try {
+        logger_1.default.info('wallet.setStrategyMode.start', { userId, mode });
+        const wallet = await db_1.default.wallet.findUnique({ where: { userId } });
+        if (!wallet)
+            throw new error_1.HttpError(404, `Wallet for user: ${userId} is not found`);
+        if (wallet.strategyMode === mode) {
+            logger_1.default.info('wallet.setStrategyMode.noop', { userId, mode });
+            return wallet;
+        }
+        // When switching to MISSION_FOLLOW, close all non-signal open positions
+        if (mode === 'MISSION_FOLLOW') {
+            const { closeAllActiveMissions } = await Promise.resolve().then(() => __importStar(require('../leverage/activeMission/activeMission.service')));
+            // Close positions that are NOT from signal (e.g., MARKETPLACE source)
+            const openNonSignalPositions = await db_1.default.activeMission.findMany({
+                where: {
+                    userId,
+                    status: 'OPEN',
+                    source: { not: 'MISSION' },
+                },
+            });
+            if (openNonSignalPositions.length > 0) {
+                await closeAllActiveMissions(userId);
+                logger_1.default.info('wallet.setStrategyMode.closedMarketPositions', {
+                    userId,
+                    closed: openNonSignalPositions.length,
+                });
+            }
+        }
+        const updated = await db_1.default.wallet.update({
+            where: { userId },
+            data: { strategyMode: mode },
+        });
+        logger_1.default.info('wallet.setStrategyMode.success', { userId, mode });
+        return updated;
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'Wallet.setStrategyMode');
+    }
+};
+exports.setStrategyMode = setStrategyMode;
 //# sourceMappingURL=wallet.service.js.map

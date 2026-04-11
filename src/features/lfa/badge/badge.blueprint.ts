@@ -32,7 +32,7 @@ export interface BadgeDefinition {
 export const BADGE_SETS: BadgeSetDefinition[] = [
   {
     setId: 'LFA_CORE_SET',
-    requiredItemCodes: ['ITM_104', 'CPS_MASTER', 'MUGETSU_MASTER'],
+    requiredItemCodes: ['ITM_104', 'CPS_MASTER', 'ONEGETSU_MASTER'],
     badge: {
       itemCode: 'ULTIMATE_MASTER',
       paragonLevel: 1000,

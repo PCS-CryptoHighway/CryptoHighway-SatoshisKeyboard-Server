@@ -1,23 +1,39 @@
+export type ItemTier = 'STANDARD' | 'PARAGON' | 'ANCIENT' | 'PRIMAL_ANCIENT';
+
+export interface TierInfo {
+  tier: ItemTier;
+  displayLevel: number;
+}
+
 export interface RefinementResult {
   success: boolean;
   newLevel: number;
+  tier: ItemTier;
+  displayLevel: number;
   consumedMaterials: string[];
   costPaid: {
-    usdAmount: number;
+    p1xAmount: number;
     goldAmount: number;
   };
   message: string;
-  isParagon: boolean;
   boostItemsUsed: number;
   effectiveChance: number;
+  equalLevelBonus: boolean;
 }
 
 export interface RefinementPreview {
   currentLevel: number;
   nextLevel: number;
+  currentTier: ItemTier;
+  nextTier: ItemTier;
+  currentDisplayLevel: number;
+  nextDisplayLevel: number;
   baseChance: number;
-  usdCost: number;
+  p1xCost: number;
   goldCost: number;
-  requiresMaterial: boolean;
-  isParagon: boolean;
+  requiresSacrifice: boolean;
+  copyScrollAllowed: boolean;
+  refineFireRequired: number;
+  minSacrificeLevel: number;
+  minSacrificeTier: ItemTier;
 }

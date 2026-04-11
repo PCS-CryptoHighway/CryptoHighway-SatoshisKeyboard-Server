@@ -17,7 +17,7 @@ const wallet_service_1 = require("../wallet/wallet.service");
 const caravan_topup_service_1 = require("../caravan/topup/caravan.topup.service");
 const caravan_item_service_1 = require("../caravan/item/caravan.item.service");
 const permission_service_1 = require("../../core/services/permission.service");
-const order_by_1 = require("../../utils/order-by");
+const deployment_by_1 = require("../../utils/deployment-by");
 const filter_parser_1 = require("../../utils/filter-parser");
 const purchase_config_1 = require("./purchase.config");
 const cursor_helper_1 = require("../../utils/cursor-helper");
@@ -145,7 +145,7 @@ const getAllPurchases = async (req) => {
         const where = {
             ...(isAdmin ? (0, filter_parser_1.buildWhere)({ query }) : { userId: (0, context_1.getSecureContext)()?.userId }),
         };
-        const orderBy = (0, order_by_1.buildOrderBy)(sort, purchase_config_1.PURCHASE_SORT_CFG, purchase_config_1.PURCHASE_CURSOR_DEFAULTS);
+        const orderBy = (0, deployment_by_1.buildOrderBy)(sort, purchase_config_1.PURCHASE_SORT_CFG, purchase_config_1.PURCHASE_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: db_1.default.purchase.findMany,

@@ -6,12 +6,12 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
-const market_order_route_1 = __importDefault(require("./order/market.order.route"));
+const market_deployment_route_1 = __importDefault(require("./deployment/market.deployment.route"));
 const market_trade_route_1 = __importDefault(require("./trade/market.trade.route"));
 const trade_pair_route_1 = __importDefault(require("./pair/trade.pair.route"));
 const router = (0, express_1.Router)();
 // Mount sub-routes
-router.use('/', market_order_route_1.default); // /marketplace/orders, /marketplace/market/*, /marketplace/snapshot/*
+router.use('/', market_deployment_route_1.default); // /marketplace/deployments, /marketplace/market/*, /marketplace/snapshot/*
 router.use('/trades', market_trade_route_1.default); // /marketplace/trades, /marketplace/trades/me, /marketplace/trades/ohlc/:pairId
 router.use('/pairs', trade_pair_route_1.default); // /marketplace/pairs
 exports.default = router;

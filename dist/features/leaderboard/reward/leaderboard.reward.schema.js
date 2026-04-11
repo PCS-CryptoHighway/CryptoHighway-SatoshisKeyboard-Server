@@ -4,7 +4,7 @@ exports.manualDistributionSchema = exports.listDistributionsSchema = exports.upd
 const zod_1 = require("zod");
 const client_1 = require("@prisma/client");
 exports.rewardItemSchema = zod_1.z.object({
-    type: zod_1.z.enum(['USD', 'PCS', 'ITEM', 'GOLD']),
+    type: zod_1.z.enum(['P1X', 'GOLD', 'ITEM', 'GOLD']),
     amount: zod_1.z.number().min(0),
     itemCode: zod_1.z.string().optional(), // Required if type is ITEM
 });

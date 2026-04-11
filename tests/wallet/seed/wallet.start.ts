@@ -4,33 +4,33 @@ import * as path from 'path';
 
 const prisma = new PrismaClient();
 
-export async function walletSeed() {
-  const wallets = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'wallet.seed.json'), 'utf-8'));
+export async function memoryCoreSeed() {
+  const memoryCores = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'memoryCore.seed.json'), 'utf-8'));
   const poolBalances = JSON.parse(
-    fs.readFileSync(path.resolve(__dirname, 'wallet-pool-balance.seed.json'), 'utf-8'),
+    fs.readFileSync(path.resolve(__dirname, 'memoryCore-pool-balance.seed.json'), 'utf-8'),
   );
   const distributions = JSON.parse(
-    fs.readFileSync(path.resolve(__dirname, 'wallet-distribution.seed.json'), 'utf-8'),
+    fs.readFileSync(path.resolve(__dirname, 'memoryCore-distribution.seed.json'), 'utf-8'),
   );
 
-  for (const wallet of wallets) {
-    await prisma.wallet.upsert({
-      where: { id: wallet.id },
+  for (const memoryCore of memoryCores) {
+    await prisma.memoryCore.upsert({
+      where: { id: memoryCore.id },
       update: {},
       create: {
-        id: wallet.id,
-        userId: wallet.userId,
-        mode: wallet.mode ?? 'CROSS',
-        distributionType: wallet.distributionType ?? 'MANUAL',
+        id: memoryCore.id,
+        userId: memoryCore.userId,
+        mode: memoryCore.mode ?? 'CROSS',
+        distributionType: memoryCore.distributionType ?? 'MANUAL',
       },
     });
   }
 
   for (const balance of poolBalances) {
-    await prisma.walletPoolBalance.upsert({
+    await prisma.memoryCorePoolBalance.upsert({
       where: {
-        walletId_pool: {
-          walletId: balance.walletId,
+        memoryCoreId_pool: {
+          memoryCoreId: balance.memoryCoreId,
           pool: balance.pool,
         },
       },
@@ -40,10 +40,10 @@ export async function walletSeed() {
   }
 
   for (const distribution of distributions) {
-    await prisma.walletDistribution.upsert({
+    await prisma.memoryCoreDistribution.upsert({
       where: {
-        walletId_pool: {
-          walletId: distribution.walletId,
+        memoryCoreId_pool: {
+          memoryCoreId: distribution.memoryCoreId,
           pool: distribution.pool,
         },
       },

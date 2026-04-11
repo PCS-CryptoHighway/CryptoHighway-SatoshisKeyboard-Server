@@ -10,7 +10,7 @@ const error_1 = require("../../../core/types/error");
 const problems_1 = require("../../../utils/problems");
 const validate_1 = require("../../../utils/validate");
 const template_schema_1 = require("./template.schema");
-const order_by_1 = require("../../../utils/order-by");
+const deployment_by_1 = require("../../../utils/deployment-by");
 const template_config_1 = require("./template.config");
 const cursor_helper_1 = require("../../../utils/cursor-helper");
 const filter_parser_1 = require("../../../utils/filter-parser");
@@ -54,7 +54,7 @@ const getNotificationTemplates = async (request) => {
             query,
             searchFields: ['key', 'title', 'body'],
         });
-        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, template_config_1.NOTIFICATION_TEMPLATE_SORT_CFG, template_config_1.NOTIFICATION_TEMPLATE_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, template_config_1.NOTIFICATION_TEMPLATE_SORT_CFG, template_config_1.NOTIFICATION_TEMPLATE_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: db_1.default.notificationTemplate.findMany,
@@ -84,7 +84,7 @@ const getNotificationVariantTemplates = async (request, templateId) => {
             query,
             searchFields: ['locale', 'title', 'body'],
         });
-        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, template_config_1.NOTIFICATION_VARIANT_TEMPLATE_SORT_CFG, template_config_1.NOTIFICATION_VARIANT_TEMPLATE_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, template_config_1.NOTIFICATION_VARIANT_TEMPLATE_SORT_CFG, template_config_1.NOTIFICATION_VARIANT_TEMPLATE_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: db_1.default.templateVariant.findMany,

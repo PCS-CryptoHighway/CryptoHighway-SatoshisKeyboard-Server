@@ -10,7 +10,7 @@ const error_1 = require("../../core/types/error");
 const validate_1 = require("../../utils/validate");
 const ui_log_schema_1 = require("./ui-log.schema");
 const logger_1 = __importDefault(require("../../core/config/logger"));
-const order_by_1 = require("../../utils/order-by");
+const deployment_by_1 = require("../../utils/deployment-by");
 const filter_parser_1 = require("../../utils/filter-parser");
 const cursor_helper_1 = require("../../utils/cursor-helper");
 const createUiLog = async (data, requestUserId) => {
@@ -44,7 +44,7 @@ const listUiLogs = async (req) => {
         logger_1.default.info('uiErrorLog.list.start', { req });
         const { cursor, limit, query, sort } = req.query;
         const where = (0, filter_parser_1.buildWhere)({ query });
-        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, []);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, []);
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: db_1.default.uiErrorLog.findMany,
             sortCfg: [],

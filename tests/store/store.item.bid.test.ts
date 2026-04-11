@@ -56,11 +56,11 @@ describe('POST /store/items/:id/bid', () => {
     expect(response.status).toBe(201);
     const storeItem = response.body.data;
 
-    const getWalletResponseBefore = await request(app)
-      .get(`/users/${user.localId}/wallet`)
+    const getMemoryCoreResponseBefore = await request(app)
+      .get(`/users/${user.localId}/memoryCore`)
       .set('Authorization', `Bearer ${user.idToken}`);
-    expect(getWalletResponseBefore.status).toBe(200);
-    const usdBalanceBefore = getWalletResponseBefore.body.data.usdBalance;
+    expect(getMemoryCoreResponseBefore.status).toBe(200);
+    const usdBalanceBefore = getMemoryCoreResponseBefore.body.data.usdBalance;
 
     const bidResponse = await request(app)
       .post(`/store/items/${storeItem.id}/bid`)
@@ -81,11 +81,11 @@ describe('POST /store/items/:id/bid', () => {
     expect(data[0].currency).toBe('USD');
     expect(data[0].status).toBe('PLACED');
 
-    const getWalletResponse = await request(app)
-      .get(`/users/${user.localId}/wallet`)
+    const getMemoryCoreResponse = await request(app)
+      .get(`/users/${user.localId}/memoryCore`)
       .set('Authorization', `Bearer ${user.idToken}`);
-    expect(getWalletResponse.status).toBe(200);
-    const usdBalanceAfter = getWalletResponse.body.data.usdBalance;
+    expect(getMemoryCoreResponse.status).toBe(200);
+    const usdBalanceAfter = getMemoryCoreResponse.body.data.usdBalance;
     expect(Number(usdBalanceAfter)).toBe(Number(usdBalanceBefore) - 100);
   });
 
@@ -146,13 +146,13 @@ describe('POST /store/items/:id/bid', () => {
 
   it('should cancel all open bids for an item and release reservations when the item is sold', async () => {
     // 0) Satın almadan önce cüzdan snapshot
-    const beforeWalletResAdmin = await request(app)
-      .get(`/users/${adminUser.localId}/wallet`)
+    const beforeMemoryCoreResAdmin = await request(app)
+      .get(`/users/${adminUser.localId}/memoryCore`)
       .set('Authorization', `Bearer ${adminUser.idToken}`);
-    expect(beforeWalletResAdmin.status).toBe(200);
+    expect(beforeMemoryCoreResAdmin.status).toBe(200);
 
-    const usdBalanceBefore = Number(beforeWalletResAdmin.body.data.usdBalance);
-    const usdReservedBefore = Number(beforeWalletResAdmin.body.data.usdReserved);
+    const usdBalanceBefore = Number(beforeMemoryCoreResAdmin.body.data.usdBalance);
+    const usdReservedBefore = Number(beforeMemoryCoreResAdmin.body.data.usdReserved);
 
     const bidResponse = await request(app)
       .post(`/store/items/purchase-1/bid`)
@@ -166,13 +166,13 @@ describe('POST /store/items/:id/bid', () => {
 
     expect(purchaseRes.status).toBe(204);
 
-    const afterWalletResAdmin = await request(app)
-      .get(`/users/${adminUser.localId}/wallet`)
+    const afterMemoryCoreResAdmin = await request(app)
+      .get(`/users/${adminUser.localId}/memoryCore`)
       .set('Authorization', `Bearer ${adminUser.idToken}`);
-    expect(afterWalletResAdmin.status).toBe(200);
+    expect(afterMemoryCoreResAdmin.status).toBe(200);
 
-    const usdBalanceAfter = Number(afterWalletResAdmin.body.data.usdBalance);
-    const usdReservedAfter = Number(afterWalletResAdmin.body.data.usdReserved);
+    const usdBalanceAfter = Number(afterMemoryCoreResAdmin.body.data.usdBalance);
+    const usdReservedAfter = Number(afterMemoryCoreResAdmin.body.data.usdReserved);
 
     expect(usdReservedAfter).toBe(usdReservedBefore);
 

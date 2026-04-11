@@ -2,7 +2,7 @@ import { decodeCursor, OrderSpec, SortFieldConfig } from './keyset-helpers';
 import { pickCursorFromRow } from './keyset-where';
 import { encodeCursor } from './keyset-helpers';
 import { buildKeysetWhereGeneric, normalizeCursorPayload } from './keyset-where';
-import { toCursorOrderSpec } from './order-by';
+import { toCursorOrderSpec } from './deployment-by';
 import { Prisma } from '@prisma/client';
 
 type Dir = 'asc' | 'desc';

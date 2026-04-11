@@ -13,7 +13,7 @@ const wallet_service_1 = require("../../wallet/wallet.service");
 const client_1 = require("@prisma/client");
 const error_1 = require("../../../core/types/error");
 const problems_1 = require("../../../utils/problems");
-const order_by_1 = require("../../../utils/order-by");
+const deployment_by_1 = require("../../../utils/deployment-by");
 const filter_parser_1 = require("../../../utils/filter-parser");
 const cursor_helper_1 = require("../../../utils/cursor-helper");
 const permission_service_1 = require("../../../core/services/permission.service");
@@ -34,7 +34,7 @@ const createP2POffer = async (command) => {
                 data: {
                     ...cmd,
                     remainingQty: cmd.totalQty,
-                    flow: cmd.quoteAsset === 'USDT' ? 'ONCHAIN_IN' : 'OFFCHAIN',
+                    flow: cmd.quoteAsset === 'PCS' ? 'ONCHAIN_IN' : 'OFFCHAIN',
                 },
             });
             return offer;
@@ -131,7 +131,7 @@ const listP2POffers = async (req) => {
             ...baseWhere,
             ...(isAdmin ? {} : { status: 'OPEN' }),
         };
-        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, offer_config_1.P2POFFER_SORT_CFG, offer_config_1.P2POFFER_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, offer_config_1.P2POFFER_SORT_CFG, offer_config_1.P2POFFER_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const offers = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: db_1.default.p2POffer.findMany,

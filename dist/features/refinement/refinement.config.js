@@ -24,11 +24,11 @@ exports.REFINEMENT_CONFIG = {
     COPY_ITEM_MAX_LEVEL_USAGE: 9,
     /** Refinement Rules per Level (Target Level = going from level-1 -> level) */
     LEVELS: {
-        1: { chance: 100, cost: { currency: 'USD', amount: 10_000 } },
-        2: { chance: 90, cost: { currency: 'USD', amount: 20_000 } },
-        3: { chance: 80, cost: { currency: 'USD', amount: 40_000 } },
-        4: { chance: 55, cost: { currency: 'USD', amount: 80_000 } },
-        5: { chance: 37, cost: { currency: 'USD', amount: 160_000 } },
+        1: { chance: 100, cost: { currency: 'P1X', amount: 10_000 } },
+        2: { chance: 90, cost: { currency: 'P1X', amount: 20_000 } },
+        3: { chance: 80, cost: { currency: 'P1X', amount: 40_000 } },
+        4: { chance: 55, cost: { currency: 'P1X', amount: 80_000 } },
+        5: { chance: 37, cost: { currency: 'P1X', amount: 160_000 } },
         6: { chance: 28, cost: { currency: 'GOLD', amount: 20 } },
         7: { chance: 19, cost: { currency: 'GOLD', amount: 40 } },
         8: { chance: 10, cost: { currency: 'GOLD', amount: 80 } },

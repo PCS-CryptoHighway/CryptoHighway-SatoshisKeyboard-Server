@@ -14,7 +14,7 @@ export const handleCreateOrderStrategy: RewardTaskHandler = async (userId, paylo
   const startOfDay = new Date();
   startOfDay.setUTCHours(0, 0, 0, 0);
 
-  const orderCount = await prisma.order.count({
+  const orderCount = await prisma.deployment.count({
     where: {
       userId: userId,
       createdAt: { gte: startOfDay },

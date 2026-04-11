@@ -5,7 +5,7 @@ import { prismaProblems } from '../../utils/problems';
 import { PaymentProvider, PurchaseStatus, PurchaseType, RefundReason } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import { ensurePermission } from '../../core/services/permission.service';
-import { forceWithDrawFunds } from '../wallet/wallet.service';
+import { forceWithDrawFunds } from '../memoryCore/memoryCore.service';
 
 export interface ProcessRefundCommand {
   purchaseId: string;
@@ -78,22 +78,22 @@ export const processRefund = async (cmd: ProcessRefundCommand): Promise<RefundRe
       let refundItemId: string | undefined;
 
       if (purchase.type === PurchaseType.TOPUP && purchase.topup) {
-        // TOPUP Refund: Decrement wallet balance
+        // TOPUP Refund: Decrement memoryCore balance
         const { amount, currency } = purchase.topup;
         refundAmount = amount;
         refundCurrency = currency;
 
-        const wallet = await tx.wallet.findUnique({
+        const memoryCore = await tx.memoryCore.findUnique({
           where: { userId: purchase.userId },
           include: { poolBalances: true },
         });
 
-        if (!wallet) {
-          throw new HttpError(404, 'User wallet not found');
+        if (!memoryCore) {
+          throw new HttpError(404, 'User memoryCore not found');
         }
 
-        const currentBalance = wallet.poolBalances.reduce(
-          (sum, pb) => sum.plus(pb.usdBalance),
+        const currentBalance = memoryCore.poolBalances.reduce(
+          (sum, pb) => sum.plus(pb.p1xBalance),
           new Decimal(0),
         );
         const newBalance = currentBalance.minus(amount);

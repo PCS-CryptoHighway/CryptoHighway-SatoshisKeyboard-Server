@@ -3,7 +3,7 @@ import prisma from '../../../core/config/db';
 import logger from '../../../core/config/logger';
 import { HttpError } from '../../../core/types/error';
 import { ListItemRequest } from '../../../core/types/schema';
-import { buildOrderBy, toCursorOrderSpec } from '../../../utils/order-by';
+import { buildOrderBy, toCursorOrderSpec } from '../../../utils/deployment-by';
 import { pickCursorFromRow } from '../../../utils/keyset-where';
 import { prismaProblems } from '../../../utils/problems';
 import { createStoreSaleCommandSchema } from './store.sale.schema';

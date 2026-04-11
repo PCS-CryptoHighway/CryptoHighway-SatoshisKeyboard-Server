@@ -10,7 +10,7 @@ const error_1 = require("../../../core/types/error");
 const problems_1 = require("../../../utils/problems");
 const caravan_topup_schema_1 = require("./caravan.topup.schema");
 const permission_service_1 = require("../../../core/services/permission.service");
-const order_by_1 = require("../../../utils/order-by");
+const deployment_by_1 = require("../../../utils/deployment-by");
 const caravan_topup_config_1 = require("./caravan.topup.config");
 const validate_1 = require("../../../utils/validate");
 const cursor_helper_1 = require("../../../utils/cursor-helper");
@@ -115,7 +115,7 @@ const listTopUp = async (req) => {
         const baseWhere = (0, filter_parser_1.buildWhere)({
             query,
         });
-        const orderByRaw = (0, order_by_1.buildOrderBy)(undefined, caravan_topup_config_1.CARAVAN_TOPUP_SORT_CFG, caravan_topup_config_1.CARAVAN_TOPUP_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(undefined, caravan_topup_config_1.CARAVAN_TOPUP_SORT_CFG, caravan_topup_config_1.CARAVAN_TOPUP_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: args => db_1.default.topUp.findMany({

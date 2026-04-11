@@ -14,7 +14,7 @@ const logger_1 = __importDefault(require("../../core/config/logger"));
 const pre_registration_mailer_1 = require("./pre-registration.mailer");
 const permission_service_1 = require("../../core/services/permission.service");
 const filter_parser_1 = require("../../utils/filter-parser");
-const order_by_1 = require("../../utils/order-by");
+const deployment_by_1 = require("../../utils/deployment-by");
 const cursor_helper_1 = require("../../utils/cursor-helper");
 const pre_registration_config_1 = require("./pre-registration.config");
 const pre_registration_config_2 = require("./pre-registration.config");
@@ -101,7 +101,7 @@ const getPreRegistrations = async (req) => {
             query,
             searchFields: [],
         });
-        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, pre_registration_config_1.PRE_REGISTRATION_SORT_CFG, pre_registration_config_2.PRE_REGISTRATION_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, pre_registration_config_1.PRE_REGISTRATION_SORT_CFG, pre_registration_config_2.PRE_REGISTRATION_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: db_1.default.preRegistration.findMany,

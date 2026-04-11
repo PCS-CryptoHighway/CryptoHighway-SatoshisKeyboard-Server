@@ -5,7 +5,7 @@ import {
   getUser,
   updateUser,
   deleteUser,
-  getUserWallet,
+  getUserMemoryCore,
   listUsers,
 } from './user.service';
 import { listItemRequestSchema } from '../../core/types/schema';
@@ -78,11 +78,11 @@ export async function getUserHandler(req: AuthRequest, res: Response, next: Next
 }
 
 /** Kullanıcının cüzdanını getirir. */
-export async function getUserWalletHandler(req: AuthRequest, res: Response, next: NextFunction) {
+export async function getUserMemoryCoreHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const { id: userId } = req.params;
-    const wallet = await getUserWallet(userId);
-    res.status(200).json(wallet);
+    const memoryCore = await getUserMemoryCore(userId);
+    res.status(200).json(memoryCore);
   } catch (error) {
     next(error);
   }

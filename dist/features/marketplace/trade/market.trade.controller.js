@@ -7,8 +7,8 @@ const schema_1 = require("../../../core/types/schema");
 const listMarketTradesHandler = async (req, res, next) => {
     try {
         const query = schema_1.listItemRequestSchema.parse({ query: req.query });
-        const tradePairId = req.query.tradePairId;
-        const result = await (0, market_trade_service_1.listMarketTrades)(query, tradePairId);
+        const techNetworkId = req.query.techNetworkId;
+        const result = await (0, market_trade_service_1.listMarketTrades)(query, techNetworkId);
         res.status(200).json(result);
     }
     catch (error) {

@@ -14,7 +14,8 @@ const notification_queue_1 = require("../notification/notification.queue");
 const client_1 = require("@prisma/client");
 const user_item_service_1 = require("../user/item/user.item.service");
 const EARLY_USER_TOTAL_SLOTS = 10_000;
-const EARLY_USER_REWARD_GOLD = new library_1.Decimal('1000000');
+const EARLY_USER_REWARD_GOLD = new library_1.Decimal('3000');
+const EARLY_USER_REWARD_ITEMS = ['CPS_MASTER', 'MUGETSU_MASTER', 'ITM_104'];
 const tryGrantEarlyUserReward = async (userId) => {
     try {
         logger_1.default.debug('earlyUserReward.check.start', { userId });
@@ -85,6 +86,9 @@ const tryGrantEarlyUserReward = async (userId) => {
                 return;
             }
             await (0, user_item_service_1.addUserItemByCode)(tx, user.id, 'GOLD', EARLY_USER_REWARD_GOLD.toNumber());
+            for (const itemCode of EARLY_USER_REWARD_ITEMS) {
+                await (0, user_item_service_1.addUserItemByCode)(tx, user.id, itemCode, 1);
+            }
             await tx.earlyUserReward.create({
                 data: {
                     userId: user.id,
@@ -96,12 +100,14 @@ const tryGrantEarlyUserReward = async (userId) => {
                 segment,
                 amount: EARLY_USER_REWARD_GOLD.toString(),
             });
+            const playerNumber = preRegGrantedCount + generalGrantedCount + 1;
             await (0, notification_queue_1.sendNotificationEvent)({
                 userId: user.id,
                 topic: client_1.NotificationTopic.SYSTEM,
                 templateKey: 'early_user_reward',
                 data: {
                     amountGold: EARLY_USER_REWARD_GOLD.toString(),
+                    playerNumber: playerNumber.toString(),
                 },
             });
         });

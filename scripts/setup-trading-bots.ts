@@ -1,7 +1,7 @@
 /**
  * Trading Bot Setup Script
  *
- * Creates bot users with wallets and items for marketplace trading simulation.
+ * Creates bot users with memoryCores and items for marketplace trading simulation.
  *
  * Usage: npx ts-node scripts/setup-trading-bots.ts [count] [minUsd] [maxUsd]
  *
@@ -54,7 +54,7 @@ async function createBotUser(index: number, usdBalance: number): Promise<string>
     },
   });
 
-  await prisma.wallet.create({
+  await prisma.memoryCore.create({
     data: {
       userId: user.id,
       usdBalance: new Prisma.Decimal(usdBalance),

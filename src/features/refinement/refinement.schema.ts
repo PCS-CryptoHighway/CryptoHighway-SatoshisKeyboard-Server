@@ -3,22 +3,16 @@ import { z } from 'zod';
 export const RefineItemBodySchema = z
   .object({
     userItemId: z.string().uuid(),
-    useCopyItem: z.boolean().optional().default(false),
-    copyItemUserItemId: z.string().uuid().optional(),
-    /** Number of Refinement Boost Scrolls to use (0-5, adds +5% chance each) */
+    /** ID of the sacrifice item (same item, same level required) */
+    sacrificeUserItemId: z.string().uuid().optional(),
+    /** Use Copy Scroll instead of sacrifice item (+0 to +9 only, NOT +10 or Paragon) */
+    useCopyScroll: z.boolean().optional().default(false),
+    /** Number of Boost Scrolls (0-5, +5% chance each) */
     boostItemCount: z.number().int().min(0).max(5).optional().default(0),
   })
   .refine(
-    data => {
-      if (data.useCopyItem && !data.copyItemUserItemId) {
-        return false;
-      }
-      return true;
-    },
-    {
-      message: 'copyItemUserItemId is required when useCopyItem is true',
-      path: ['copyItemUserItemId'],
-    },
+    data => data.sacrificeUserItemId || data.useCopyScroll,
+    { message: 'Either sacrificeUserItemId or useCopyScroll must be provided', path: ['sacrificeUserItemId'] },
   );
 
 export const RefineItemRequestSchema = z.object({

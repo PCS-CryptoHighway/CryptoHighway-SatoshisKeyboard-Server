@@ -2,10 +2,12 @@ import cron from 'node-cron';
 import logger from '../core/config/logger';
 import { processCaravanStatusUpdates } from './caravan.job';
 import { processDailyRewardReminders } from './reward.job';
-import { processDailyWalletSnapshots } from './wallet.job';
+import { processDailyMemoryCoreSnapshots } from './memoryCore.job';
 import { ACTIVE_LEADERBOARDS } from '../features/leaderboard/leaderboard.config';
 import { distributeLeaderboardRewards } from '../features/leaderboard/reward/leaderboard.reward.service';
-import { processExpiredMarketOrders } from './market.order.expiration.job';
+import { processExpiredMarketOrders } from './market.deployment.expiration.job';
+import { processCoinGeckoProxy } from './coingecko.proxy.job';
+import { executeLeaderboardCycleReset } from '../workers/lfa-cycle.worker';
 
 export const initializeJobs = () => {
   logger.info('Scheduler service initializing...');
@@ -49,15 +51,15 @@ export const initializeJobs = () => {
     },
   );
 
-  // Hourly Wallet Snapshot (Rolling PnL destegi icin)
+  // Hourly MemoryCore Snapshot (Rolling PnL destegi icin)
   cron.schedule(
     '0 * * * *',
     async () => {
-      logger.info('cron:wallet.snapshot.triggered', {
+      logger.info('cron:memoryCore.snapshot.triggered', {
         time: new Date().toISOString(),
       });
-      await processDailyWalletSnapshots();
-      logger.info('cron:wallet.snapshot.completed', {
+      await processDailyMemoryCoreSnapshots();
+      logger.info('cron:memoryCore.snapshot.completed', {
         time: new Date().toISOString(),
       });
     },
@@ -142,6 +144,10 @@ export const initializeJobs = () => {
           await distributeLeaderboardRewards(board, 'MONTHLY', 1);
         }
       }
+      
+      // Execute the LFA Infinite Lexicographical Cycle Reset (Daily Reset)
+      await executeLeaderboardCycleReset();
+
       logger.info('cron:leaderboard.rewards.completed', {
         time: new Date().toISOString(),
       });
@@ -151,5 +157,16 @@ export const initializeJobs = () => {
     },
   );
 
-  logger.info('Scheduler service initialized. [7] jobs running.');
+  // CoinGecko Redis Proxy Cache Job - Her 30 saniyede bir (Dakikada 2 İstek - Free Tier Güvenli)
+  cron.schedule(
+    '*/30 * * * * *',
+    async () => {
+      await processCoinGeckoProxy();
+    },
+    {
+      timezone: 'UTC',
+    },
+  );
+
+  logger.info('Scheduler service initialized. [9] jobs running.');
 };

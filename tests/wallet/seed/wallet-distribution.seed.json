@@ -1,41 +1,41 @@
 [
   {
-    "walletId": "wallet-user1",
+    "memoryCoreId": "memoryCore-user1",
     "pool": "MAIN",
     "percentage": 100
   },
   {
-    "walletId": "wallet-user1",
+    "memoryCoreId": "memoryCore-user1",
     "pool": "ACTIVITY",
     "percentage": 0
   },
   {
-    "walletId": "wallet-user1",
+    "memoryCoreId": "memoryCore-user1",
     "pool": "TERMINAL",
     "percentage": 0
   },
   {
-    "walletId": "wallet-user1",
+    "memoryCoreId": "memoryCore-user1",
     "pool": "MARKET",
     "percentage": 0
   },
   {
-    "walletId": "wallet-user2",
+    "memoryCoreId": "memoryCore-user2",
     "pool": "MAIN",
     "percentage": 60
   },
   {
-    "walletId": "wallet-user2",
+    "memoryCoreId": "memoryCore-user2",
     "pool": "ACTIVITY",
     "percentage": 20
   },
   {
-    "walletId": "wallet-user2",
+    "memoryCoreId": "memoryCore-user2",
     "pool": "TERMINAL",
     "percentage": 10
   },
   {
-    "walletId": "wallet-user2",
+    "memoryCoreId": "memoryCore-user2",
     "pool": "MARKET",
     "percentage": 10
   }

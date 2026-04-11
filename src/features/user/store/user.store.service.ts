@@ -5,7 +5,7 @@ import { prismaProblems } from '../../../utils/problems';
 import prisma, { Tx } from '../../../core/config/db';
 import { StoreIncomingBidView, StoreUserBidView } from './user.store.types';
 import { NotificationTopic, Prisma, StoreItemStatus } from '@prisma/client';
-import { buildOrderBy } from '../../../utils/order-by';
+import { buildOrderBy } from '../../../utils/deployment-by';
 import { buildWhere } from '../../../utils/filter-parser';
 import {
   BID_SORT_CFG,
@@ -19,7 +19,7 @@ import logger from '../../../core/config/logger';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { StoreSaleView } from '../../store/sale/store.sale.types';
 import { soldoutUserItemReservation, transferUserItem } from '../item/user.item.service';
-import { releaseFunds, transferOneToOneFunds } from '../../wallet/wallet.service';
+import { releaseFunds, transferOneToOneFunds } from '../../memoryCore/memoryCore.service';
 import { emitPurchaseCompleted } from '../../store/item/store.item.event';
 import { sendNotificationEvent } from '../../notification/notification.queue';
 

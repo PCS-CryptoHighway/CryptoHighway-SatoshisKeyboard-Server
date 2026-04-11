@@ -48,7 +48,7 @@ async function main() {
   const bots = await prisma.tradingBot.findMany({
     where: { isActive: true },
     orderBy: { createdAt: 'asc' },
-    include: { user: { include: { wallet: true } } },
+    include: { user: { include: { memoryCore: true } } },
   });
 
   console.log(`Found ${bots.length} active bots\n`);
@@ -84,7 +84,7 @@ async function main() {
 
     // Add USD
     const usdToAdd = randomInt(config.usd[0], config.usd[1]);
-    await prisma.wallet.update({
+    await prisma.memoryCore.update({
       where: { userId: bot.userId },
       data: {
         usdBalance: { increment: new Prisma.Decimal(usdToAdd) },

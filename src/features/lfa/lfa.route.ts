@@ -1,13 +1,14 @@
 import { Router } from 'express';
 import {
   claimLfaHandler,
+  startLfaOnegetsuHandler,
   submitLfaScoreHandler,
   getUserLfaStatsHandler,
   getBadgeStatusHandler,
   getLfaDebugHandler,
 } from './lfa.controller';
 import { validator } from '../../core/middlewares/validator';
-import { lfaClaimSchema, lfaSubmitScoreSchema } from './lfa.schema';
+import { lfaClaimSchema, lfaStartOnegetsuSchema, lfaSubmitScoreSchema } from './lfa.schema';
 
 const router = Router();
 
@@ -67,6 +68,29 @@ router.post('/score', validator(lfaSubmitScoreSchema), submitLfaScoreHandler);
 
 /**
  * @openapi
+ * /lfa/onegetsu/start:
+ *   post:
+ *     summary: Onegetsu oturumunu başlatır (Zincir Katlayıcı)
+ *     tags: [LFA]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *     responses:
+ *       200:
+ *         description: Oturum başladı
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
+router.post('/onegetsu/start', validator(lfaStartOnegetsuSchema), startLfaOnegetsuHandler);
+
+
+/**
+ * @openapi
  * /lfa/stats:
  *   get:
  *     summary: Kullanıcının LFA istatistikleri
@@ -101,7 +125,7 @@ router.get('/badge', getBadgeStatusHandler);
  * @openapi
  * /lfa/debug:
  *   get:
- *     summary: Debug — Tüm kullanıcı LFA verileri (wallet, items, badge, stats)
+ *     summary: Debug — Tüm kullanıcı LFA verileri (memoryCore, items, badge, stats)
  *     tags: [LFA]
  *     responses:
  *       200:

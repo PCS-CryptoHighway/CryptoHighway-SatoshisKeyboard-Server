@@ -16,7 +16,7 @@ exports.equipUserItem = equipUserItem;
 exports.unequipUserItem = unequipUserItem;
 const logger_1 = __importDefault(require("../../../core/config/logger"));
 const filter_parser_1 = require("../../../utils/filter-parser");
-const order_by_1 = require("../../../utils/order-by");
+const deployment_by_1 = require("../../../utils/deployment-by");
 const cursor_helper_1 = require("../../../utils/cursor-helper");
 const client_1 = require("@prisma/client");
 const user_item_config_1 = require("./user.item.config");
@@ -39,7 +39,7 @@ async function getUserItems(req, userId) {
             userId,
             quantity: { gt: 0 },
         };
-        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, user_item_config_1.USER_ITEM_SORT_CFG, user_item_config_1.USER_ITEM_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, user_item_config_1.USER_ITEM_SORT_CFG, user_item_config_1.USER_ITEM_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         // 1) sayfa verisini çek
         const page = await (0, cursor_helper_1.listWithCursorKeyset)({
@@ -422,6 +422,10 @@ async function getUserGameItems(userId, game) {
                     where: { status: client_1.MarketItemReservationStatus.ACTIVE },
                     select: { quantity: true, consumedQuantity: true },
                 },
+                userItemEquipments: {
+                    where: { gameSlug: game },
+                    select: { id: true },
+                },
             },
         });
         const processedItems = items.map(userItem => {
@@ -445,6 +449,7 @@ async function getUserGameItems(userId, game) {
             itemCode: item.item.itemCode,
             categoryId: item.item.categoryId,
             availableQuantity: item.availableQuantity,
+            equippedCount: item.userItemEquipments.length,
         }));
     }
     catch (error) {
@@ -595,9 +600,10 @@ async function equipUserItem(userId, userItemId, gameSlug, slot) {
             const updated = await db_1.default.userItemEquipment.update({
                 where: { id: existingEquip.id },
                 data: { slot },
+                include: { userItem: { include: { item: true } } },
             });
             logger_1.default.info('user.item.equip.slot.updated', { userId, userItemId, gameSlug, slot });
-            return updated;
+            return { ...updated, name: updated.userItem.item.name, itemCode: updated.userItem.item.itemCode, imageUrl: updated.userItem.item.imageUrl, availableQuantity: updated.userItem.quantity, equippedCount: 1 };
         }
         // Aynı slot'ta başka item var mı? Varsa kaldır (swap)
         await db_1.default.userItemEquipment.deleteMany({
@@ -611,9 +617,10 @@ async function equipUserItem(userId, userItemId, gameSlug, slot) {
                 gameSlug,
                 slot,
             },
+            include: { userItem: { include: { item: true } } },
         });
-        logger_1.default.info('user.item.equip.success', { userId, userItemId, gameSlug, slot });
-        return equipment;
+        logger_1.default.info('user.item.equip.success', { userId, userItemId, gameSlug, slot, equippedCount: 1 });
+        return { ...equipment, name: equipment.userItem.item.name, itemCode: equipment.userItem.item.itemCode, imageUrl: equipment.userItem.item.imageUrl, availableQuantity: equipment.userItem.quantity, equippedCount: 1 };
     }
     catch (error) {
         if (error instanceof error_1.HttpError)
@@ -632,10 +639,10 @@ async function unequipUserItem(userId, gameSlug, slot) {
         });
         if (deleted.count === 0) {
             logger_1.default.info('user.item.unequip.skip', { userId, gameSlug, slot, reason: 'no_equipment' });
-            return { unequipped: false };
+            return { unequipped: false, equippedCount: 0 };
         }
         logger_1.default.info('user.item.unequip.success', { userId, gameSlug, slot });
-        return { unequipped: true };
+        return { unequipped: true, equippedCount: 0 };
     }
     catch (error) {
         if (error instanceof error_1.HttpError)

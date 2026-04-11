@@ -12,7 +12,7 @@ export const claimLfa3Handler = async (req: AuthRequest, res: Response, next: Ne
       combo: req.body.combo,
     };
     await claimLfa3(command);
-    res.status(204).send();
+    res.status(200).json({ data: { success: true } });
   } catch (error) {
     next(error);
   }
@@ -31,7 +31,7 @@ export const submitLfa3ScoreHandler = async (
       combo,
     };
     await submitLfa3Score(command);
-    res.status(204).send();
+    res.status(200).json({ data: { success: true } });
   } catch (error) {
     next(error);
   }

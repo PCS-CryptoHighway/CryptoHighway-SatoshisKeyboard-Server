@@ -1,0 +1,252 @@
+import prisma from '../../core/config/db';
+import { HttpError } from '../../core/types/error';
+import { calculateItemStats, ITEM_BLUEPRINTS } from '../items/item.blueprint';
+import logger from '../../core/config/logger';
+
+// ============================================================
+// SLOT → MODULE MAPPING
+// ============================================================
+
+export const SLOT_GAME_MAP: Record<number, string> = {
+  1: 'lfa',
+  2: 'prompt',
+  3: 'crypto',
+};
+
+/** gameSlug → slot ters eşleşme */
+const GAME_SLOT_MAP: Record<string, number> = Object.fromEntries(
+  Object.entries(SLOT_GAME_MAP).map(([k, v]) => [v, Number(k)]),
+);
+
+const BADGE_BASE_PARAGON = 1000;
+const REQUIRED_ITEMS = 3;
+
+// ============================================================
+// FRAME LEVEL (LoL-tarzı çerçeve evrimleşmesi)
+// ============================================================
+
+const getFrameLevel = (paragon: number): number => {
+  if (paragon >= 4000) return 5; // Efsanevi
+  if (paragon >= 3000) return 4; // Epik
+  if (paragon >= 2000) return 3; // Nadir
+  if (paragon >= 1100) return 2; // Gelişmiş
+  if (paragon >= 1000) return 1; // Temel
+  return 0;
+};
+
+// ============================================================
+// TYPES
+// ============================================================
+
+export interface BadgeSlotView {
+  slot: number;
+  gameSlug: string;
+  setComplete: boolean;
+  paragon: number;
+  frameLevel: number;
+  equippedItems: EquippedBadgeItem[];
+  availablePassives: string[];
+  selectedPassive: string | null;
+  passives: Record<string, number> | null;
+}
+
+interface EquippedBadgeItem {
+  itemCode: string;
+  level: number;
+  name: string;
+  imageUrl: string | null;
+}
+
+// ============================================================
+// GET BADGE SLOT
+// ============================================================
+
+/**
+ * Bir slot'taki badge durumunu hesaplar.
+ * Equipped item'lardan paragon hesaplar, selectedPassive ile pasif stat döndürür.
+ * Item'lar SİLİNMEZ — equip/unequip ile badge otomatik aktif/deaktif olur.
+ */
+export const getBadgeSlot = async (userId: string, slot: number): Promise<BadgeSlotView> => {
+  const gameSlug = SLOT_GAME_MAP[slot];
+  if (!gameSlug) throw new HttpError(400, 'invalid_slot');
+
+  // O modüle ait equipped item'ları çek
+  const equipped = await prisma.userItemEquipment.findMany({
+    where: { userId, gameSlug },
+    include: {
+      userItem: {
+        include: { item: { select: { itemCode: true, name: true, imageUrl: true } } },
+      },
+    },
+  });
+
+  const equippedItems: EquippedBadgeItem[] = equipped.map(e => ({
+    itemCode: e.userItem.item.itemCode,
+    level: e.userItem.level ?? 0,
+    name: e.userItem.item.name,
+    imageUrl: e.userItem.item.imageUrl ?? null,
+  }));
+
+  const setComplete = equippedItems.length >= REQUIRED_ITEMS;
+
+  // Paragon = 1000 + toplam level
+  const totalLevel = equippedItems.reduce((sum, i) => sum + i.level, 0);
+  const paragon = setComplete ? BADGE_BASE_PARAGON + totalLevel : 0;
+  const frameLevel = setComplete ? getFrameLevel(paragon) : 0;
+
+  // O modüle ait TÜM item kodları (pasif seçimi için havuz)
+  const allModuleItems = await prisma.item.findMany({
+    where: { game: { slug: gameSlug } },
+    select: { itemCode: true },
+  });
+  const availablePassives = allModuleItems
+    .map(i => i.itemCode)
+    .filter(code => code in ITEM_BLUEPRINTS);
+
+  // selectedPassive ve passives
+  let selectedPassive: string | null = null;
+  let passives: Record<string, number> | null = null;
+
+  if (setComplete) {
+    const badge = await prisma.userBadge.findUnique({
+      where: { userId_slot: { userId, slot } },
+    });
+
+    selectedPassive = badge?.selectedPassive ?? null;
+
+    if (selectedPassive) {
+      passives = calculateItemStats(selectedPassive, paragon);
+    }
+  }
+
+  return {
+    slot,
+    gameSlug,
+    setComplete,
+    paragon,
+    frameLevel,
+    equippedItems,
+    availablePassives,
+    selectedPassive,
+    passives,
+  };
+};
+
+// ============================================================
+// GET ALL BADGE SLOTS
+// ============================================================
+
+export const getAllBadgeSlots = async (userId: string): Promise<BadgeSlotView[]> => {
+  const slots = Object.keys(SLOT_GAME_MAP).map(Number);
+  return Promise.all(slots.map(slot => getBadgeSlot(userId, slot)));
+};
+
+// ============================================================
+// SELECT BADGE PASSIVE
+// ============================================================
+
+/**
+ * Kullanıcı bir slot için hangi pasifi aktif edeceğini seçer.
+ * Seçilen itemCode, o MODÜLÜN ITEM HAVUZUNDA olmalı (sadece equipped 3'ten değil).
+ * Doküman: "sistem sana sadece o modüle ait (tüm LFA eşyaları arasından) hangi gücü sorar"
+ */
+export const selectBadgePassive = async (
+  userId: string,
+  slot: number,
+  itemCode: string,
+): Promise<BadgeSlotView> => {
+  const gameSlug = SLOT_GAME_MAP[slot];
+  if (!gameSlug) throw new HttpError(400, 'invalid_slot');
+
+  // 3 item equipped mi?
+  const equipped = await prisma.userItemEquipment.findMany({
+    where: { userId, gameSlug },
+    include: {
+      userItem: {
+        include: { item: { select: { itemCode: true } } },
+      },
+    },
+  });
+
+  if (equipped.length < REQUIRED_ITEMS) {
+    throw new HttpError(400, 'set_incomplete');
+  }
+
+  // Seçilen itemCode bu modülün item havuzunda mı? (tüm modül item'ları)
+  const moduleItem = await prisma.item.findFirst({
+    where: { itemCode, game: { slug: gameSlug } },
+  });
+  if (!moduleItem) {
+    throw new HttpError(400, 'item_not_in_module_pool');
+  }
+
+  // itemCode'un blueprint'i var mı?
+  if (!(itemCode in ITEM_BLUEPRINTS)) {
+    throw new HttpError(400, 'item_has_no_passive_stats');
+  }
+
+  // Paragon hesapla
+  const totalLevel = equipped.reduce((sum, e) => sum + (e.userItem.level ?? 0), 0);
+  const paragon = BADGE_BASE_PARAGON + totalLevel;
+
+  // Upsert badge
+  await prisma.userBadge.upsert({
+    where: { userId_slot: { userId, slot } },
+    create: { userId, slot, paragon, selectedPassive: itemCode },
+    update: { paragon, selectedPassive: itemCode },
+  });
+
+  logger.info('[Badge] passive selected', { userId, slot, itemCode, paragon });
+
+  return getBadgeSlot(userId, slot);
+};
+
+// ============================================================
+// SYNC BADGE ON EQUIP/UNEQUIP
+// ============================================================
+
+/**
+ * Equip veya unequip olduğunda badge otomatik güncellenir.
+ * - 3 item equipped ise: paragon yeniden hesaplanır, UserBadge güncellenir
+ * - 3'ten az ise: UserBadge silinir (badge deaktif)
+ *
+ * Bu fonksiyon equipUserItem ve unequipUserItem sonrası çağrılmalı.
+ */
+export const syncBadgeOnEquipChange = async (userId: string, gameSlug: string): Promise<void> => {
+  const slot = GAME_SLOT_MAP[gameSlug];
+  if (slot === undefined) return; // Bu gameSlug'ın badge slot'u yok
+
+  const equipped = await prisma.userItemEquipment.findMany({
+    where: { userId, gameSlug },
+    include: {
+      userItem: { select: { level: true } },
+    },
+  });
+
+  if (equipped.length >= REQUIRED_ITEMS) {
+    // Set complete — paragon güncelle
+    const totalLevel = equipped.reduce((sum, e) => sum + (e.userItem.level ?? 0), 0);
+    const paragon = BADGE_BASE_PARAGON + totalLevel;
+
+    const existing = await prisma.userBadge.findUnique({
+      where: { userId_slot: { userId, slot } },
+    });
+
+    if (existing) {
+      await prisma.userBadge.update({
+        where: { id: existing.id },
+        data: { paragon },
+      });
+    }
+    // Badge yoksa ve henüz pasif seçilmediyse: badge oluşturma — kullanıcı pasif seçince oluşur
+
+    logger.debug('[Badge] synced paragon', { userId, slot, paragon });
+  } else {
+    // Set incomplete — badge deaktif et
+    await prisma.userBadge.deleteMany({
+      where: { userId, slot },
+    });
+
+    logger.debug('[Badge] deactivated (set incomplete)', { userId, slot });
+  }
+};

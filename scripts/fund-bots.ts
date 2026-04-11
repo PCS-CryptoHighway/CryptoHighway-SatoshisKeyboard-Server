@@ -105,7 +105,7 @@ async function createBotUser(index: number, strategy: BotStrategy): Promise<stri
       },
     });
 
-    await tx.wallet.create({
+    await tx.memoryCore.create({
       data: {
         userId: botId,
         usdBalance: new Prisma.Decimal(0), // Will be funded later
@@ -164,13 +164,13 @@ async function fundBots(botUserIds: string[]) {
 
     // Fund USD
     const targetUsd = randomInt(tierConfig.usdMin, tierConfig.usdMax);
-    const wallet = await prisma.wallet.findUnique({ where: { userId } });
+    const memoryCore = await prisma.memoryCore.findUnique({ where: { userId } });
 
-    if (wallet) {
-      const currentUsd = Number(wallet.usdBalance);
+    if (memoryCore) {
+      const currentUsd = Number(memoryCore.usdBalance);
       if (currentUsd < targetUsd) {
         const topUp = targetUsd - currentUsd;
-        await prisma.wallet.update({
+        await prisma.memoryCore.update({
           where: { userId },
           data: { usdBalance: { increment: topUp } },
         });

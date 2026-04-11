@@ -34,11 +34,11 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
         : {}; // MARKET order için tüm fiyatlar
     const now = new Date();
     // Karşı emirleri bul (en iyi fiyattan başlayarak)
-    const oppositeOrders = await tx.marketOrder.findMany({
+    const oppositeOrders = await tx.marketDeployment.findMany({
         where: {
-            tradePairId: order.tradePairId,
+            techNetworkId: order.techNetworkId,
             side: oppositeSide,
-            status: { in: [client_1.MarketOrderStatus.OPEN, client_1.MarketOrderStatus.PARTIAL] },
+            status: { in: [client_1.MarketDeploymentStatus.OPEN, client_1.MarketDeploymentStatus.PARTIAL] },
             remainingQty: { gt: 0 },
             OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
             ...priceFilter,
@@ -71,7 +71,7 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
         const oppositeUpdateData = {
             filledQuantity: opposite.filledQuantity + matchQty,
             remainingQty: opposite.remainingQty - matchQty,
-            status: oppositeIsFilled ? client_1.MarketOrderStatus.FILLED : client_1.MarketOrderStatus.PARTIAL,
+            status: oppositeIsFilled ? client_1.MarketDeploymentStatus.FILLED : client_1.MarketDeploymentStatus.PARTIAL,
             filledAt: oppositeIsFilled ? new Date() : undefined,
         };
         // If Opposite is BUYER (and paying USD/Item), decrement their reservation logic
@@ -86,11 +86,11 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
                 oppositeUpdateData.reservedAmount = { decrement: totalDetails };
             }
         }
-        const updated = await tx.marketOrder.updateMany({
+        const updated = await tx.marketDeployment.updateMany({
             where: {
                 id: opposite.id,
                 filledQuantity: opposite.filledQuantity, // Versiyon kontrolü
-                status: { in: [client_1.MarketOrderStatus.OPEN, client_1.MarketOrderStatus.PARTIAL] },
+                status: { in: [client_1.MarketDeploymentStatus.OPEN, client_1.MarketDeploymentStatus.PARTIAL] },
             },
             data: oppositeUpdateData,
         });
@@ -102,9 +102,9 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
         // ⚔️ TRADE EXECUTION (Missing Logic Implemented)
         // ---------------------------------------------------------
         // 1. Create Trade Record
-        const trade = await tx.marketTrade.create({
+        const trade = await tx.marketExchange.create({
             data: {
-                tradePairId: tradePair.id,
+                techNetworkId: tradePair.id,
                 buyerId: order.side === 'BUY' ? order.userId : opposite.userId,
                 sellerId: order.side === 'SELL' ? order.userId : opposite.userId,
                 buyOrderId: order.side === 'BUY' ? order.id : opposite.id,
@@ -118,7 +118,7 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
         const buyerId = trade.buyerId;
         const sellerId = trade.sellerId;
         // 2.1 Transfer Quote Asset (Buyer -> Seller)
-        if (tradePair.quoteAsset === 'USD') {
+        if (tradePair.quoteAsset === 'P1X') {
             // Buyer's USD is already RESERVED.
             // We need to "Spend" the reservation and "Add" to Seller.
             // Decrease Buyer's Reserved Balance (Spent)
@@ -219,7 +219,7 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
             },
         });
         // 3. Update Trade Pair Stats
-        await tx.tradePair.update({
+        await tx.techNetwork.update({
             where: { id: tradePair.id },
             data: {
                 lastPrice: tradePrice,
@@ -239,7 +239,7 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
         const updateData = {
             filledQuantity: totalFilledQuantity,
             remainingQty: remainingQty,
-            status: isFilled ? client_1.MarketOrderStatus.FILLED : client_1.MarketOrderStatus.PARTIAL,
+            status: isFilled ? client_1.MarketDeploymentStatus.FILLED : client_1.MarketDeploymentStatus.PARTIAL,
             filledAt: isFilled ? new Date() : undefined,
         };
         // Handle Reservation Update for the Main Order
@@ -251,7 +251,7 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
                 const leftover = order.reservedAmount.minus(spentForOrder);
                 if (leftover.gt(0)) {
                     // Release the leftover funds from Wallet
-                    if (tradePair.quoteAsset === 'USD') {
+                    if (tradePair.quoteAsset === 'P1X') {
                         await (0, wallet_service_1.releaseFunds)(tx, {
                             userId: order.userId,
                             amount: leftover,
@@ -281,7 +281,7 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
                 }
             }
         }
-        await tx.marketOrder.update({
+        await tx.marketDeployment.update({
             where: { id: order.id },
             data: updateData,
         });
@@ -299,14 +299,14 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
  * Quote hesaplar - DB'ye yazmadan maliyet tahmini
  * Order book'u tarar, sanal toplama yapar
  */
-async function calculateQuote(tx, tradePairId, side, quantity) {
+async function calculateQuote(tx, techNetworkId, side, quantity) {
     const oppositeSide = side === 'BUY' ? 'SELL' : 'BUY';
     const now = new Date();
-    const oppositeOrders = await tx.marketOrder.findMany({
+    const oppositeOrders = await tx.marketDeployment.findMany({
         where: {
-            tradePairId,
+            techNetworkId,
             side: oppositeSide,
-            status: { in: [client_1.MarketOrderStatus.OPEN, client_1.MarketOrderStatus.PARTIAL] },
+            status: { in: [client_1.MarketDeploymentStatus.OPEN, client_1.MarketDeploymentStatus.PARTIAL] },
             remainingQty: { gt: 0 },
             OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
         },

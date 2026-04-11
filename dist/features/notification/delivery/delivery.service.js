@@ -11,7 +11,7 @@ const db_1 = __importDefault(require("../../../core/config/db"));
 const delivery_schema_1 = require("./delivery.schema");
 const logger_1 = __importDefault(require("../../../core/config/logger"));
 const filter_parser_1 = require("../../../utils/filter-parser");
-const order_by_1 = require("../../../utils/order-by");
+const deployment_by_1 = require("../../../utils/deployment-by");
 const delivery_config_1 = require("./delivery.config");
 const cursor_helper_1 = require("../../../utils/cursor-helper");
 const permission_service_1 = require("../../../core/services/permission.service");
@@ -63,7 +63,7 @@ const getNotificationsDeliveryList = async (req) => {
                 userId: userId,
                 status: client_1.DeliveryStatus.SENT,
             };
-        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, delivery_config_1.NOTIFICATION_DELIVERY_SORT_CFG, delivery_config_1.NOTIFICATION_DELIVERY_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, delivery_config_1.NOTIFICATION_DELIVERY_SORT_CFG, delivery_config_1.NOTIFICATION_DELIVERY_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const select = isAdmin
             ? undefined

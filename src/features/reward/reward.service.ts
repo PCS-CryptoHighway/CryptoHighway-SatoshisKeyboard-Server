@@ -5,7 +5,7 @@ import { prismaProblems } from '../../utils/problems';
 import { HttpError } from '../../core/types/error';
 import { RewardEventPayload } from './reward.types';
 import { createUserRewardCampaignForUser } from './campaign/reward.campaign.service';
-import { depositFunds } from '../wallet/wallet.service';
+import { depositFunds } from '../memoryCore/memoryCore.service';
 import { REWARD_TASK_STRATEGIES } from './reward.strategy.map';
 import { sendNotificationEvent } from '../notification/notification.queue';
 import { tryGrantEarlyUserReward } from './early-user-reward.service'; // Deprecated but kept for ref reference if needed, or remove.
@@ -22,13 +22,13 @@ export const grantReward = async (tx: Prisma.TransactionClient, userId: string, 
   const rewardList = Array.isArray(rewards) ? rewards : [rewards];
 
   for (const reward of rewardList) {
-    if (reward.type === 'USD') {
+    if (reward.type === 'P1X') {
       await depositFunds(tx, {
         userId,
         amount: new Prisma.Decimal(reward.amount),
         source: 'BALANCE',
       });
-    } else if (reward.type === 'GOLD' || reward.type === 'PCS' || reward.type === 'ITEM') {
+    } else if (reward.type === 'GOLD' || reward.type === 'GOLD' || reward.type === 'ITEM') {
       const code = reward.type === 'ITEM' ? reward.itemCode : reward.type;
       await addUserItemByCode(tx, userId, code, reward.quantity ?? reward.amount ?? 1);
     }
@@ -266,6 +266,8 @@ const handleUserCreated = async (userId: string) => {
   await createUserRewardCampaignForUser(userId);
 
   await checkAndGrantFirstNUsersReward(userId);
+
+  await tryGrantEarlyUserReward(userId);
 
   await sendNotificationEvent({
     userId,

@@ -14,7 +14,7 @@ const rules_service_1 = require("../../../core/services/rules.service");
 const client_1 = require("@prisma/client");
 const permission_service_1 = require("../../../core/services/permission.service");
 const caravan_item_config_1 = require("./caravan.item.config");
-const order_by_1 = require("../../../utils/order-by");
+const deployment_by_1 = require("../../../utils/deployment-by");
 const cursor_helper_1 = require("../../../utils/cursor-helper");
 const filter_parser_1 = require("../../../utils/filter-parser");
 const caravan_item_status_1 = require("./caravan.item.status");
@@ -203,7 +203,7 @@ const getActiveCaravanItems = async (req) => {
         const { cursor, limit, sort } = req.query;
         const now = new Date();
         logger_1.default.debug('caravan.item.getActive.start');
-        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, caravan_item_config_1.CARAVAN_ITEM_SORT_CFG, caravan_item_config_1.CARAVAN_ITEM_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, caravan_item_config_1.CARAVAN_ITEM_SORT_CFG, caravan_item_config_1.CARAVAN_ITEM_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: args => db_1.default.caravanItem.findMany({
@@ -260,7 +260,7 @@ const getAllCaravanItems = async (req) => {
         const where = {
             ...baseWhere,
         };
-        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, caravan_item_config_1.CARAVAN_ITEM_SORT_CFG, caravan_item_config_1.CARAVAN_ITEM_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, caravan_item_config_1.CARAVAN_ITEM_SORT_CFG, caravan_item_config_1.CARAVAN_ITEM_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: args => db_1.default.caravanItem.findMany({

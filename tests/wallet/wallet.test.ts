@@ -7,7 +7,7 @@ import app from '../../src/app';
 import prisma from '../../src/core/config/db';
 import { signInTestUser } from '../../src/utils/firebaseRestApi';
 import { seed } from '../seed/seed.start';
-import { walletSeed } from './seed/wallet.start';
+import { memoryCoreSeed } from './seed/memoryCore.start';
 import { resetDatabase } from '../utils/resetDatabase';
 
 type TestUser = {
@@ -29,20 +29,20 @@ let user2: TestUser;
 
 const auth = (user: TestUser) => `Bearer ${user.idToken}`;
 
-async function getWalletAndPoolsByUserId(userId: string) {
-  const wallet = await prisma.wallet.findUnique({ where: { userId } });
-  if (!wallet) throw new Error(`wallet not found for user ${userId}`);
+async function getMemoryCoreAndPoolsByUserId(userId: string) {
+  const memoryCore = await prisma.memoryCore.findUnique({ where: { userId } });
+  if (!memoryCore) throw new Error(`memoryCore not found for user ${userId}`);
 
-  const pools = await prisma.walletPoolBalance.findMany({
-    where: { walletId: wallet.id },
+  const pools = await prisma.memoryCorePoolBalance.findMany({
+    where: { memoryCoreId: memoryCore.id },
   });
 
-  return { wallet, pools };
+  return { memoryCore, pools };
 }
 
 async function createChallenge(user: TestUser, publicKey: string): Promise<ChallengeResponse> {
   const res = await request(app)
-    .post('/wallets/solana/challenge')
+    .post('/memoryCores/solana/challenge')
     .set('Authorization', auth(user))
     .send({ publicKey });
 
@@ -53,23 +53,23 @@ async function createChallenge(user: TestUser, publicKey: string): Promise<Chall
 beforeAll(async () => {
   await resetDatabase();
   await seed();
-  await walletSeed();
+  await memoryCoreSeed();
 
   user1 = await signInTestUser('user@cryptohighway.com', 'Test1234!');
   user2 = await signInTestUser('anotheruser@cryptohighway.com', 'Test1234!');
 }, 60000);
 
-describe('PATCH /wallets/mode', () => {
+describe('PATCH /memoryCores/mode', () => {
   it('user1 CROSS -> ISOLATED should move usdBalance to MAIN pool', async () => {
     const response = await request(app)
-      .patch('/wallets/mode')
+      .patch('/memoryCores/mode')
       .set('Authorization', auth(user1))
       .send({ mode: 'ISOLATED' });
 
     expect(response.status).toBe(200);
     expect(response.body.data.mode).toBe('ISOLATED');
 
-    const { pools } = await getWalletAndPoolsByUserId(USER_1_ID);
+    const { pools } = await getMemoryCoreAndPoolsByUserId(USER_1_ID);
     const main = pools.find(p => p.pool === 'MAIN');
     const activity = pools.find(p => p.pool === 'ACTIVITY');
     const terminal = pools.find(p => p.pool === 'TERMINAL');
@@ -83,26 +83,26 @@ describe('PATCH /wallets/mode', () => {
 
   it('user1 ISOLATED -> CROSS should consolidate pools', async () => {
     await request(app)
-      .patch('/wallets/mode')
+      .patch('/memoryCores/mode')
       .set('Authorization', auth(user1))
       .send({ mode: 'ISOLATED' })
       .expect(200);
 
     await request(app)
-      .post('/wallets/pool-transfer')
+      .post('/memoryCores/pool-transfer')
       .set('Authorization', auth(user1))
       .send({ fromPool: 'MAIN', toPool: 'ACTIVITY', amount: 200 })
       .expect(200);
 
     const response = await request(app)
-      .patch('/wallets/mode')
+      .patch('/memoryCores/mode')
       .set('Authorization', auth(user1))
       .send({ mode: 'CROSS' });
 
     expect(response.status).toBe(200);
     expect(response.body.data.mode).toBe('CROSS');
 
-    const { pools } = await getWalletAndPoolsByUserId(USER_1_ID);
+    const { pools } = await getMemoryCoreAndPoolsByUserId(USER_1_ID);
     const main = pools.find(p => p.pool === 'MAIN');
     const activity = pools.find(p => p.pool === 'ACTIVITY');
     const terminal = pools.find(p => p.pool === 'TERMINAL');
@@ -120,7 +120,7 @@ describe('PATCH /wallets/mode', () => {
 
   it('should return 400 for invalid mode body', async () => {
     const response = await request(app)
-      .patch('/wallets/mode')
+      .patch('/memoryCores/mode')
       .set('Authorization', auth(user1))
       .send({ mode: 'INVALID_MODE' });
 
@@ -128,12 +128,12 @@ describe('PATCH /wallets/mode', () => {
   });
 
   it('should return 401 without auth', async () => {
-    const response = await request(app).patch('/wallets/mode').send({ mode: 'ISOLATED' });
+    const response = await request(app).patch('/memoryCores/mode').send({ mode: 'ISOLATED' });
     expect(response.status).toBe(401);
   });
 });
 
-describe('PUT /wallets/distribution', () => {
+describe('PUT /memoryCores/distribution', () => {
   it('should set valid distribution percentages and return 200', async () => {
     const distributions = [
       { pool: 'MAIN', percentage: 40 },
@@ -143,20 +143,20 @@ describe('PUT /wallets/distribution', () => {
     ];
 
     const response = await request(app)
-      .put('/wallets/distribution')
+      .put('/memoryCores/distribution')
       .set('Authorization', auth(user2))
       .send({ distributions });
 
     expect(response.status).toBe(200);
     expect(response.body.data.distributions).toEqual(distributions);
 
-    const wallet = await prisma.wallet.findUnique({
+    const memoryCore = await prisma.memoryCore.findUnique({
       where: { userId: USER_2_ID },
       include: { distributions: true },
     });
-    expect(wallet).toBeTruthy();
+    expect(memoryCore).toBeTruthy();
 
-    const saved = wallet!.distributions.reduce<Record<string, number>>((acc, d) => {
+    const saved = memoryCore!.distributions.reduce<Record<string, number>>((acc, d) => {
       acc[d.pool] = d.percentage;
       return acc;
     }, {});
@@ -166,7 +166,7 @@ describe('PUT /wallets/distribution', () => {
     expect(saved.TERMINAL).toBe(20);
     expect(saved.MARKET).toBe(10);
 
-    const { pools } = await getWalletAndPoolsByUserId(USER_2_ID);
+    const { pools } = await getMemoryCoreAndPoolsByUserId(USER_2_ID);
     const main = pools.find(p => p.pool === 'MAIN');
     const activity = pools.find(p => p.pool === 'ACTIVITY');
     const terminal = pools.find(p => p.pool === 'TERMINAL');
@@ -180,7 +180,7 @@ describe('PUT /wallets/distribution', () => {
 
   it("should return 400 when percentages don't sum to 100", async () => {
     const response = await request(app)
-      .put('/wallets/distribution')
+      .put('/memoryCores/distribution')
       .set('Authorization', auth(user2))
       .send({
         distributions: [
@@ -194,7 +194,7 @@ describe('PUT /wallets/distribution', () => {
   });
 
   it('should return 401 without auth', async () => {
-    const response = await request(app).put('/wallets/distribution').send({
+    const response = await request(app).put('/memoryCores/distribution').send({
       distributions: [
         { pool: 'MAIN', percentage: 100 },
         { pool: 'ACTIVITY', percentage: 0 },
@@ -207,14 +207,14 @@ describe('PUT /wallets/distribution', () => {
   });
 });
 
-describe('POST /wallets/pool-transfer', () => {
+describe('POST /memoryCores/pool-transfer', () => {
   it('user2 (ISOLATED) MAIN->ACTIVITY transfer 100 should return 200', async () => {
-    const before = await getWalletAndPoolsByUserId(USER_2_ID);
+    const before = await getMemoryCoreAndPoolsByUserId(USER_2_ID);
     const beforeMain = Number(before.pools.find(p => p.pool === 'MAIN')?.usdBalance ?? 0);
     const beforeActivity = Number(before.pools.find(p => p.pool === 'ACTIVITY')?.usdBalance ?? 0);
 
     const response = await request(app)
-      .post('/wallets/pool-transfer')
+      .post('/memoryCores/pool-transfer')
       .set('Authorization', auth(user2))
       .send({ fromPool: 'MAIN', toPool: 'ACTIVITY', amount: 100 });
 
@@ -223,7 +223,7 @@ describe('POST /wallets/pool-transfer', () => {
     expect(response.body.data.toPool).toBe('ACTIVITY');
     expect(response.body.data.amount).toBe('100');
 
-    const { pools } = await getWalletAndPoolsByUserId(USER_2_ID);
+    const { pools } = await getMemoryCoreAndPoolsByUserId(USER_2_ID);
     const main = pools.find(p => p.pool === 'MAIN');
     const activity = pools.find(p => p.pool === 'ACTIVITY');
 
@@ -233,13 +233,13 @@ describe('POST /wallets/pool-transfer', () => {
 
   it('user1 (CROSS) pool transfer should return 400 NOT_ISOLATED', async () => {
     await request(app)
-      .patch('/wallets/mode')
+      .patch('/memoryCores/mode')
       .set('Authorization', auth(user1))
       .send({ mode: 'CROSS' })
       .expect(200);
 
     const response = await request(app)
-      .post('/wallets/pool-transfer')
+      .post('/memoryCores/pool-transfer')
       .set('Authorization', auth(user1))
       .send({ fromPool: 'MAIN', toPool: 'ACTIVITY', amount: 100 });
 
@@ -249,7 +249,7 @@ describe('POST /wallets/pool-transfer', () => {
 
   it('same fromPool/toPool should return 400 SAME_POOL', async () => {
     const response = await request(app)
-      .post('/wallets/pool-transfer')
+      .post('/memoryCores/pool-transfer')
       .set('Authorization', auth(user2))
       .send({ fromPool: 'MAIN', toPool: 'MAIN', amount: 100 });
 
@@ -259,7 +259,7 @@ describe('POST /wallets/pool-transfer', () => {
 
   it('insufficient pool balance should return 409', async () => {
     const response = await request(app)
-      .post('/wallets/pool-transfer')
+      .post('/memoryCores/pool-transfer')
       .set('Authorization', auth(user2))
       .send({ fromPool: 'TERMINAL', toPool: 'MARKET', amount: 99999 });
 
@@ -269,20 +269,20 @@ describe('POST /wallets/pool-transfer', () => {
 
   it('should return 401 without auth', async () => {
     const response = await request(app)
-      .post('/wallets/pool-transfer')
+      .post('/memoryCores/pool-transfer')
       .send({ fromPool: 'MAIN', toPool: 'ACTIVITY', amount: 100 });
 
     expect(response.status).toBe(401);
   });
 });
 
-describe('POST /wallets/solana/challenge', () => {
+describe('POST /memoryCores/solana/challenge', () => {
   it('should create challenge and return 201', async () => {
     const keypair = nacl.sign.keyPair();
     const publicKey = bs58.encode(keypair.publicKey);
 
     const response = await request(app)
-      .post('/wallets/solana/challenge')
+      .post('/memoryCores/solana/challenge')
       .set('Authorization', auth(user1))
       .send({ publicKey });
 
@@ -294,7 +294,7 @@ describe('POST /wallets/solana/challenge', () => {
 
   it('should return 400 when publicKey is missing', async () => {
     const response = await request(app)
-      .post('/wallets/solana/challenge')
+      .post('/memoryCores/solana/challenge')
       .set('Authorization', auth(user1))
       .send({});
 
@@ -302,15 +302,15 @@ describe('POST /wallets/solana/challenge', () => {
   });
 
   it('should return 401 without auth', async () => {
-    const response = await request(app).post('/wallets/solana/challenge').send({
+    const response = await request(app).post('/memoryCores/solana/challenge').send({
       publicKey: '5fN3hV2BVY7qg7F6j9E8Qz1r2Z7H5k9tV3j2F8u1w4mP',
     });
     expect(response.status).toBe(401);
   });
 });
 
-describe('POST /wallets/solana/link', () => {
-  it('should verify signature, link wallet and return 200', async () => {
+describe('POST /memoryCores/solana/link', () => {
+  it('should verify signature, link memoryCore and return 200', async () => {
     const keypair = nacl.sign.keyPair();
     const publicKey = bs58.encode(keypair.publicKey);
 
@@ -321,7 +321,7 @@ describe('POST /wallets/solana/link', () => {
     );
 
     const response = await request(app)
-      .post('/wallets/solana/link')
+      .post('/memoryCores/solana/link')
       .set('Authorization', auth(user1))
       .send({
         challengeId: challenge.challengeId,
@@ -332,16 +332,16 @@ describe('POST /wallets/solana/link', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.data.linked).toBe(true);
-    expect(response.body.data.wallet.solanaPublicKey).toBe(publicKey);
-    expect(response.body.data.wallet.solanaProvider).toBe('PHANTOM');
-    expect(response.body.data.wallet.solanaLinkStatus).toBe('VERIFIED');
-    expect(response.body.data.wallet.solanaLinkedAt).toBeDefined();
+    expect(response.body.data.memoryCore.solanaPublicKey).toBe(publicKey);
+    expect(response.body.data.memoryCore.solanaProvider).toBe('PHANTOM');
+    expect(response.body.data.memoryCore.solanaLinkStatus).toBe('VERIFIED');
+    expect(response.body.data.memoryCore.solanaLinkedAt).toBeDefined();
 
-    const wallet = await prisma.wallet.findUnique({ where: { userId: USER_1_ID } });
-    expect(wallet?.solanaPublicKey).toBe(publicKey);
-    expect(wallet?.solanaLinkStatus).toBe('VERIFIED');
+    const memoryCore = await prisma.memoryCore.findUnique({ where: { userId: USER_1_ID } });
+    expect(memoryCore?.solanaPublicKey).toBe(publicKey);
+    expect(memoryCore?.solanaLinkStatus).toBe('VERIFIED');
 
-    const usedChallenge = await prisma.walletLinkChallenge.findUnique({
+    const usedChallenge = await prisma.memoryCoreLinkChallenge.findUnique({
       where: { id: challenge.challengeId },
     });
     expect(usedChallenge?.usedAt).not.toBeNull();
@@ -352,7 +352,7 @@ describe('POST /wallets/solana/link', () => {
     const publicKey = bs58.encode(keypair.publicKey);
     const challenge = await createChallenge(user1, publicKey);
 
-    await prisma.walletLinkChallenge.update({
+    await prisma.memoryCoreLinkChallenge.update({
       where: { id: challenge.challengeId },
       data: { expiresAt: new Date(Date.now() - 1000) },
     });
@@ -363,7 +363,7 @@ describe('POST /wallets/solana/link', () => {
     );
 
     const response = await request(app)
-      .post('/wallets/solana/link')
+      .post('/memoryCores/solana/link')
       .set('Authorization', auth(user1))
       .send({
         challengeId: challenge.challengeId,
@@ -380,7 +380,7 @@ describe('POST /wallets/solana/link', () => {
     const publicKey = bs58.encode(keypair.publicKey);
 
     const response = await request(app)
-      .post('/wallets/solana/link')
+      .post('/memoryCores/solana/link')
       .set('Authorization', auth(user1))
       .send({
         challengeId: crypto.randomUUID(),
@@ -401,7 +401,7 @@ describe('POST /wallets/solana/link', () => {
     const challenge = await createChallenge(user1, publicKeyA);
 
     const response = await request(app)
-      .post('/wallets/solana/link')
+      .post('/memoryCores/solana/link')
       .set('Authorization', auth(user1))
       .send({
         challengeId: challenge.challengeId,
@@ -419,7 +419,7 @@ describe('POST /wallets/solana/link', () => {
     const challenge = await createChallenge(user1, publicKey);
 
     const response = await request(app)
-      .post('/wallets/solana/link')
+      .post('/memoryCores/solana/link')
       .set('Authorization', auth(user1))
       .send({
         challengeId: challenge.challengeId,
@@ -435,7 +435,7 @@ describe('POST /wallets/solana/link', () => {
     const keypair = nacl.sign.keyPair();
     const publicKey = bs58.encode(keypair.publicKey);
 
-    const response = await request(app).post('/wallets/solana/link').send({
+    const response = await request(app).post('/memoryCores/solana/link').send({
       challengeId: crypto.randomUUID(),
       publicKey,
       signature: Buffer.from('z'.repeat(64)).toString('base64'),

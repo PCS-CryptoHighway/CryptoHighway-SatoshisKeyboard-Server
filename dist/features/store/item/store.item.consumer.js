@@ -53,7 +53,7 @@ async function cancelAllOpenBidsForItem(storeItemId) {
                 id: true,
                 bidderId: true,
                 bid: true, // Decimal
-                currency: true, // örn: 'USD' | 'PCS'
+                currency: true, // örn: 'P1X' | 'GOLD'
             },
         });
         if (bids.length === 0) {

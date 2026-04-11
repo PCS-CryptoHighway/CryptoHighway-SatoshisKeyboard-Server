@@ -5,41 +5,41 @@ import * as path from 'path';
 const prisma = new PrismaClient();
 const ALL_POOLS = ['MAIN', 'ACTIVITY', 'TERMINAL', 'MARKET'] as const;
 
-async function ensureWalletPoolState(wallet: {
+async function ensureMemoryCorePoolState(memoryCore: {
   id: string;
   usdBalance?: string | number;
   usdReserved?: string | number;
 }) {
-  const mainBalance = wallet.usdBalance ?? 0;
-  const mainReserved = wallet.usdReserved ?? 0;
+  const mainBalance = memoryCore.usdBalance ?? 0;
+  const mainReserved = memoryCore.usdReserved ?? 0;
 
   for (const pool of ALL_POOLS) {
-    await prisma.walletPoolBalance.upsert({
+    await prisma.memoryCorePoolBalance.upsert({
       where: {
-        walletId_pool: {
-          walletId: wallet.id,
+        memoryCoreId_pool: {
+          memoryCoreId: memoryCore.id,
           pool,
         },
       },
       update: {},
       create: {
-        walletId: wallet.id,
+        memoryCoreId: memoryCore.id,
         pool,
         usdBalance: pool === 'MAIN' ? mainBalance : 0,
         usdReserved: pool === 'MAIN' ? mainReserved : 0,
       },
     });
 
-    await prisma.walletDistribution.upsert({
+    await prisma.memoryCoreDistribution.upsert({
       where: {
-        walletId_pool: {
-          walletId: wallet.id,
+        memoryCoreId_pool: {
+          memoryCoreId: memoryCore.id,
           pool,
         },
       },
       update: {},
       create: {
-        walletId: wallet.id,
+        memoryCoreId: memoryCore.id,
         pool,
         percentage: pool === 'MAIN' ? 100 : 0,
       },
@@ -63,7 +63,7 @@ export async function photonSeed() {
   const userItems = JSON.parse(
     fs.readFileSync(path.resolve(__dirname, 'user-item.seed.json'), 'utf-8'),
   );
-  const wallets = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'wallet.seed.json'), 'utf-8'));
+  const memoryCores = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'memoryCore.seed.json'), 'utf-8'));
   const roles = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'role.seed.json'), 'utf-8'));
   const userRoles = JSON.parse(
     fs.readFileSync(path.resolve(__dirname, 'user-role.seed.json'), 'utf-8'),
@@ -152,17 +152,17 @@ export async function photonSeed() {
       },
     });
   }
-  for (const wallet of wallets) {
-    await prisma.wallet.upsert({
-      where: { id: wallet.id },
+  for (const memoryCore of memoryCores) {
+    await prisma.memoryCore.upsert({
+      where: { id: memoryCore.id },
       update: {},
       create: {
-        id: wallet.id,
-        userId: wallet.userId,
-        mode: wallet.mode ?? 'CROSS',
-        distributionType: wallet.distributionType ?? 'MANUAL',
+        id: memoryCore.id,
+        userId: memoryCore.userId,
+        mode: memoryCore.mode ?? 'CROSS',
+        distributionType: memoryCore.distributionType ?? 'MANUAL',
       },
     });
-    await ensureWalletPoolState(wallet);
+    await ensureMemoryCorePoolState(memoryCore);
   }
 }

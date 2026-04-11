@@ -138,7 +138,7 @@ router.put('/:id', (0, validator_1.validator)(user_schema_1.updateUserSchema), (
 router.delete('/:id', (0, permission_1.requirePermission)('user/DELETE', ['USER']), user_controller_1.deleteUserHandler);
 /**
  * @openapi
- * /users/{id}/wallet:
+ * /users/{id}/memory-core:
  *   get:
  *     summary: Kullanıcı cüzdanı getir
  *     tags: [User]
@@ -156,7 +156,7 @@ router.delete('/:id', (0, permission_1.requirePermission)('user/DELETE', ['USER'
  *             schema:
  *               $ref: '#/components/schemas/DataResponse'
  */
-router.get('/:id/wallet', (0, permission_1.requirePermission)('user/READ', ['USER']), user_controller_1.getUserWalletHandler);
+router.get('/:id/memory-core', (0, permission_1.requirePermission)('user/READ', ['USER']), user_controller_1.getUserWalletHandler);
 /**
  * @openapi
  * /users/{id}/subscriptions/active:

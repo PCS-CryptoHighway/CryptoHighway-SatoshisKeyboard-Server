@@ -10,7 +10,7 @@ const game_schema_1 = require("./game.schema");
 const error_1 = require("../../core/types/error");
 const problems_1 = require("../../utils/problems");
 const logger_1 = __importDefault(require("../../core/config/logger"));
-const order_by_1 = require("../../utils/order-by");
+const deployment_by_1 = require("../../utils/deployment-by");
 const game_config_1 = require("./game.config");
 const keyset_where_1 = require("../../utils/keyset-where");
 const keyset_helpers_1 = require("../../utils/keyset-helpers");
@@ -124,7 +124,7 @@ const listGame = async (req) => {
         const where = {
             ...baseWhere,
         };
-        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, game_config_1.GAME_SORT_CFG, game_config_1.GAME_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, game_config_1.GAME_SORT_CFG, game_config_1.GAME_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await listWithCursorKeyset({
             where,
@@ -148,7 +148,7 @@ const listGame = async (req) => {
 exports.listGame = listGame;
 async function listWithCursorKeyset(args) {
     // 1) Page-based sort → cursor-friendly spec
-    const orderSpec = (0, order_by_1.toCursorOrderSpec)(args.orderByRaw, game_config_1.GAME_SORT_CFG, game_config_1.GAME_CURSOR_DEFAULTS);
+    const orderSpec = (0, deployment_by_1.toCursorOrderSpec)(args.orderByRaw, game_config_1.GAME_SORT_CFG, game_config_1.GAME_CURSOR_DEFAULTS);
     // 2) Cursor’ı decode et ve tiplerine çevir
     const rawPayload = (0, keyset_helpers_2.decodeCursor)(args.cursor);
     const after = (0, keyset_where_1.normalizeCursorPayload)(rawPayload, game_config_1.GAME_SORT_CFG);

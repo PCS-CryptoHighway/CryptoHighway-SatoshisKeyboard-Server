@@ -1,5 +1,5 @@
 import prisma from '../../core/config/db';
-import { depositFunds } from '../wallet/wallet.service';
+import { depositFunds } from '../memoryCore/memoryCore.service';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 

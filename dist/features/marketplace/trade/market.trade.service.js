@@ -10,23 +10,23 @@ const db_1 = __importDefault(require("../../../core/config/db"));
 const logger_1 = __importDefault(require("../../../core/config/logger"));
 const error_1 = require("../../../core/types/error");
 const problems_1 = require("../../../utils/problems");
-const order_by_1 = require("../../../utils/order-by");
+const deployment_by_1 = require("../../../utils/deployment-by");
 const cursor_helper_1 = require("../../../utils/cursor-helper");
 const market_trade_config_1 = require("./market.trade.config");
 /**
  * Trade history listeler (chart data için)
  */
-async function listMarketTrades(req, tradePairId) {
+async function listMarketTrades(req, techNetworkId) {
     const { sort, cursor, limit } = req.query;
     try {
-        logger_1.default.debug('marketTrade.list.start', { tradePairId, cursor, limit, sort });
-        const where = tradePairId ? { tradePairId } : {};
-        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, market_trade_config_1.MARKET_TRADE_SORT_CFG, market_trade_config_1.MARKET_TRADE_CURSOR_DEFAULTS);
+        logger_1.default.debug('marketTrade.list.start', { techNetworkId, cursor, limit, sort });
+        const where = techNetworkId ? { techNetworkId } : {};
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, market_trade_config_1.MARKET_TRADE_SORT_CFG, market_trade_config_1.MARKET_TRADE_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 50), 200));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
-            prismaFindMany: args => db_1.default.marketTrade.findMany({
+            prismaFindMany: args => db_1.default.marketExchange.findMany({
                 ...args,
-                include: { tradePair: { include: { baseItem: true } } },
+                include: { techNetwork: { include: { baseItem: true } } },
             }),
             sortCfg: market_trade_config_1.MARKET_TRADE_SORT_CFG,
             cursorDefaults: market_trade_config_1.MARKET_TRADE_CURSOR_DEFAULTS,
@@ -36,15 +36,15 @@ async function listMarketTrades(req, tradePairId) {
             limit: take,
             mapRow: trade => ({
                 id: trade.id,
-                tradePairId: trade.tradePairId,
+                techNetworkId: trade.techNetworkId,
                 buyerId: trade.buyerId,
                 sellerId: trade.sellerId,
                 price: trade.price.toString(),
                 quantity: trade.quantity,
                 totalAmount: trade.totalAmount.toString(),
                 executedAt: trade.executedAt,
-                baseItemName: trade.tradePair.baseItem.name,
-                baseItemImageUrl: trade.tradePair.baseItem.imageUrl,
+                baseItemName: trade.techNetwork.baseItem.name,
+                baseItemImageUrl: trade.techNetwork.baseItem.imageUrl,
             }),
         });
         logger_1.default.info('marketTrade.list.success', { count: result.data.length });
@@ -66,12 +66,12 @@ async function listUserTrades(req, userId) {
         const where = {
             OR: [{ buyerId: userId }, { sellerId: userId }],
         };
-        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, market_trade_config_1.MARKET_TRADE_SORT_CFG, market_trade_config_1.MARKET_TRADE_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, market_trade_config_1.MARKET_TRADE_SORT_CFG, market_trade_config_1.MARKET_TRADE_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 50), 200));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
-            prismaFindMany: args => db_1.default.marketTrade.findMany({
+            prismaFindMany: args => db_1.default.marketExchange.findMany({
                 ...args,
-                include: { tradePair: { include: { baseItem: true, quoteItem: true } } },
+                include: { techNetwork: { include: { baseItem: true, quoteItem: true } } },
             }),
             sortCfg: market_trade_config_1.MARKET_TRADE_SORT_CFG,
             cursorDefaults: market_trade_config_1.MARKET_TRADE_CURSOR_DEFAULTS,
@@ -85,10 +85,10 @@ async function listUserTrades(req, userId) {
                 quantity: trade.quantity,
                 totalAmount: trade.totalAmount.toString(),
                 executedAt: trade.executedAt,
-                baseItemName: trade.tradePair.baseItem.name,
-                baseItemImageUrl: trade.tradePair.baseItem.imageUrl,
-                quoteItemName: trade.tradePair.quoteItem?.name ?? 'USD',
-                quoteItemImageUrl: trade.tradePair.quoteItem?.imageUrl ??
+                baseItemName: trade.techNetwork.baseItem.name,
+                baseItemImageUrl: trade.techNetwork.baseItem.imageUrl,
+                quoteItemName: trade.techNetwork.quoteItem?.name ?? 'P1X',
+                quoteItemImageUrl: trade.techNetwork.quoteItem?.imageUrl ??
                     'https://firebasestorage.googleapis.com/v0/b/cyriptohighway.firebasestorage.app/o/items%2Fdollar.png?alt=media',
                 role: trade.buyerId === userId ? 'buyer' : 'seller',
             }),
@@ -105,9 +105,9 @@ async function listUserTrades(req, userId) {
 /**
  * OHLC data for charts (TradingView format)
  */
-async function getOHLCData(tradePairId, interval = '1h', limit = 100) {
+async function getOHLCData(techNetworkId, interval = '1h', limit = 100) {
     try {
-        logger_1.default.debug('marketTrade.ohlc.start', { tradePairId, interval, limit });
+        logger_1.default.debug('marketTrade.ohlc.start', { techNetworkId, interval, limit });
         // Interval to milliseconds
         const intervalMs = {
             '1m': 60 * 1000,
@@ -119,9 +119,9 @@ async function getOHLCData(tradePairId, interval = '1h', limit = 100) {
         };
         const ms = intervalMs[interval] ?? intervalMs['1h'];
         const since = new Date(Date.now() - ms * limit);
-        const trades = await db_1.default.marketTrade.findMany({
+        const trades = await db_1.default.marketExchange.findMany({
             where: {
-                tradePairId,
+                techNetworkId,
                 executedAt: { gte: since },
             },
             orderBy: { executedAt: 'asc' },
@@ -164,7 +164,7 @@ async function getOHLCData(tradePairId, interval = '1h', limit = 100) {
             close: candle.close.toString(),
             volume: candle.volume,
         }));
-        logger_1.default.info('marketTrade.ohlc.success', { tradePairId, candleCount: data.length });
+        logger_1.default.info('marketTrade.ohlc.success', { techNetworkId, candleCount: data.length });
         return { data };
     }
     catch (error) {

@@ -1,6 +1,6 @@
 import { BotStrategy } from '@prisma/client';
 import { TradeDecision, BotConfig, DEFAULT_BOT_CONFIG } from './bot.types';
-import { TradePairView, MarketSnapshotView } from '../marketplace/order/market.order.types';
+import { TradePairView, MarketSnapshotView } from '../marketplace/deployment/market.deployment.types';
 import { getFairValue, getPriceDeviation } from './bot.fair-values';
 import { getItemValuation } from './bot.arbitrage';
 
@@ -91,7 +91,7 @@ function marketMakerStrategy(
   const canSell = hasItems;
 
   if (!canBuy && !canSell) {
-    return { action: 'SKIP', type: 'LIMIT', quantity: 0, tradePairId: pair.id };
+    return { action: 'SKIP', type: 'LIMIT', quantity: 0, techNetworkId: pair.id };
   }
 
   // Intelligent side selection:
@@ -122,7 +122,7 @@ function marketMakerStrategy(
     type: 'LIMIT',
     quantity,
     price: String(Math.max(1, Math.round(price))),
-    tradePairId: pair.id,
+    techNetworkId: pair.id,
   };
 }
 
@@ -152,7 +152,7 @@ function randomTraderStrategy(
   const canLimitSell = hasItems;
 
   if (!canLimitBuy && !canLimitSell) {
-    return { action: 'SKIP', type: 'MARKET', quantity: 0, tradePairId: pair.id };
+    return { action: 'SKIP', type: 'MARKET', quantity: 0, techNetworkId: pair.id };
   }
 
   // Decide if we want to try a market order
@@ -167,7 +167,7 @@ function randomTraderStrategy(
         : Math.min(config.maxQuantity, snapshot?.availableForBuy ?? config.maxQuantity);
     const quantity = randomInt(config.minQuantity, Math.max(config.minQuantity, maxQty));
 
-    return { action, type: 'MARKET', quantity, tradePairId: pair.id };
+    return { action, type: 'MARKET', quantity, techNetworkId: pair.id };
   }
 
   // Limit order path - creates liquidity, no counter-orders needed
@@ -184,7 +184,7 @@ function randomTraderStrategy(
     type: 'LIMIT',
     quantity,
     price: String(Math.max(1, Math.round(price))),
-    tradePairId: pair.id,
+    techNetworkId: pair.id,
   };
 }
 
@@ -212,7 +212,7 @@ function trendFollowerStrategy(
   const canLimitSell = hasItems;
 
   if (!canLimitBuy && !canLimitSell) {
-    return { action: 'SKIP', type: 'MARKET', quantity: 0, tradePairId: pair.id };
+    return { action: 'SKIP', type: 'MARKET', quantity: 0, techNetworkId: pair.id };
   }
 
   // Follow the trend for direction decision
@@ -235,7 +235,7 @@ function trendFollowerStrategy(
     (action === 'BUY' && hasCounterSellOrders) || (action === 'SELL' && hasCounterBuyOrders);
 
   if (wantsMarket && canMarket) {
-    return { action, type: 'MARKET', quantity, tradePairId: pair.id };
+    return { action, type: 'MARKET', quantity, techNetworkId: pair.id };
   }
 
   // Limit order - creates liquidity
@@ -250,7 +250,7 @@ function trendFollowerStrategy(
     type: 'LIMIT',
     quantity,
     price: String(Math.max(1, Math.round(price))),
-    tradePairId: pair.id,
+    techNetworkId: pair.id,
   };
 }
 
@@ -269,14 +269,14 @@ function valueHunterStrategy(
   const itemName = pair.baseItemName.toLowerCase().replace(/\s+/g, '');
 
   // Determine quote asset type
-  const quoteType = pair.quoteAsset === 'USD' ? 'USD' : 'GOLD';
+  const quoteType = pair.quoteAsset === 'P1X' ? 'P1X' : 'GOLD';
 
   // Check valuation
   const valuation = getItemValuation(itemName, lastPrice, quoteType);
 
   // Skip if no resources
   if (!hasUsd && !hasItems) {
-    return { action: 'SKIP', type: 'LIMIT', quantity: 0, tradePairId: pair.id };
+    return { action: 'SKIP', type: 'LIMIT', quantity: 0, techNetworkId: pair.id };
   }
 
   // Undervalued: BUY if we have funds
@@ -289,7 +289,7 @@ function valueHunterStrategy(
       type: 'LIMIT',
       quantity,
       price: String(Math.max(1, Math.round(price))),
-      tradePairId: pair.id,
+      techNetworkId: pair.id,
     };
   }
 
@@ -303,7 +303,7 @@ function valueHunterStrategy(
       type: 'LIMIT',
       quantity,
       price: String(Math.max(1, Math.round(price))),
-      tradePairId: pair.id,
+      techNetworkId: pair.id,
     };
   }
 
@@ -313,7 +313,7 @@ function valueHunterStrategy(
     return randomTraderStrategy(pair, config, hasItems, hasUsd);
   }
 
-  return { action: 'SKIP', type: 'LIMIT', quantity: 0, tradePairId: pair.id };
+  return { action: 'SKIP', type: 'LIMIT', quantity: 0, techNetworkId: pair.id };
 }
 
 /**

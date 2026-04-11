@@ -1,44 +1,58 @@
 [
   {
     "id": "store-product-001",
-    "googleProductId": "googleproductid-001",
-    "appleProductId": "appleproductid-001",
+    "googleProductId": "com.cryptohighway.gold_tier_1",
+    "appleProductId": "com.cryptohighway.gold_tier_1",
+    "productType": "CONSUMABLE",
+    "managementName": "Gold Tier 1",
     "priceTier": "tier_1"
   },
   {
     "id": "store-product-002",
-    "googleProductId": "googleproductid-002",
-    "appleProductId": "appleproductid-002",
+    "googleProductId": "com.cryptohighway.gold_tier2",
+    "appleProductId": "com.cryptohighway.gold_tier2",
+    "productType": "CONSUMABLE",
+    "managementName": "Gold Tier 2",
     "priceTier": "tier_2"
   },
   {
     "id": "store-product-003",
-    "googleProductId": "googleproductid-003",
-    "appleProductId": "appleproductid-003",
+    "googleProductId": "com.cryptohighway.gold_tier3",
+    "appleProductId": "com.cryptohighway.gold_tier3",
+    "productType": "CONSUMABLE",
+    "managementName": "Gold Tier 3",
     "priceTier": "tier_3"
   },
   {
     "id": "store-product-004",
-    "googleProductId": "googleproductid-004",
-    "appleProductId": "appleproductid-004",
-    "priceTier": "tier_3"
+    "googleProductId": "com.cryptohighway.sub_premium",
+    "appleProductId": "com.cryptohighway.sub_premium",
+    "productType": "SUBSCRIPTION",
+    "managementName": "Premium Subscription",
+    "priceTier": "tier_1"
   },
   {
     "id": "store-product-005",
-    "googleProductId": "googleproductid-005",
-    "appleProductId": "appleproductid-005",
-    "priceTier": "tier_3"
+    "googleProductId": "com.cryptohighway.sub_pro",
+    "appleProductId": "com.cryptohighway.sub_pro",
+    "productType": "SUBSCRIPTION",
+    "managementName": "Pro Subscription",
+    "priceTier": "tier_2"
   },
   {
     "id": "store-product-006",
-    "googleProductId": "googleproductid-006",
-    "appleProductId": "appleproductid-006",
+    "googleProductId": "com.cryptohighway.sub_ultimate",
+    "appleProductId": "com.cryptohighway.sub_ultimate",
+    "productType": "SUBSCRIPTION",
+    "managementName": "Ultimate Subscription",
     "priceTier": "tier_3"
   },
   {
     "id": "store-product-007",
-    "googleProductId": "googleproductid-007",
-    "appleProductId": "appleproductid-007",
-    "priceTier": "tier_3"
+    "googleProductId": "com.cryptohighway.starter_pack",
+    "appleProductId": "com.cryptohighway.starter_pack",
+    "productType": "NON_CONSUMABLE",
+    "managementName": "Starter Pack",
+    "priceTier": "tier_2"
   }
 ]

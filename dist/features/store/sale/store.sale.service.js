@@ -7,7 +7,7 @@ exports.listStoreSale = exports.createStoreSale = void 0;
 const db_1 = __importDefault(require("../../../core/config/db"));
 const logger_1 = __importDefault(require("../../../core/config/logger"));
 const error_1 = require("../../../core/types/error");
-const order_by_1 = require("../../../utils/order-by");
+const deployment_by_1 = require("../../../utils/deployment-by");
 const keyset_where_1 = require("../../../utils/keyset-where");
 const problems_1 = require("../../../utils/problems");
 const store_sale_schema_1 = require("./store.sale.schema");
@@ -64,7 +64,7 @@ const createStoreSale = async (cmd) => {
 exports.createStoreSale = createStoreSale;
 async function listWithCursorKeyset(args) {
     // 1) Page-based sort → cursor-friendly spec
-    const orderSpec = (0, order_by_1.toCursorOrderSpec)(args.orderByRaw, store_sale_config_1.STORE_SALE_SORT_CFG, store_sale_config_1.STORE_SALE_CURSOR_DEFAULTS);
+    const orderSpec = (0, deployment_by_1.toCursorOrderSpec)(args.orderByRaw, store_sale_config_1.STORE_SALE_SORT_CFG, store_sale_config_1.STORE_SALE_CURSOR_DEFAULTS);
     // 2) Cursor’ı decode et ve tiplerine çevir
     const rawPayload = (0, keyset_helpers_1.decodeCursor)(args.cursor);
     const after = (0, keyset_where_2.normalizeCursorPayload)(rawPayload, store_sale_config_1.STORE_SALE_SORT_CFG);
@@ -122,7 +122,7 @@ const listStoreSale = async (req) => {
             query,
             searchFields: [],
         });
-        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, store_sale_config_1.STORE_SALE_SORT_CFG, store_sale_config_1.STORE_SALE_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, store_sale_config_1.STORE_SALE_SORT_CFG, store_sale_config_1.STORE_SALE_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await listWithCursorKeyset({
             where: baseWhere,

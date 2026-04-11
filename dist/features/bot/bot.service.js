@@ -59,7 +59,7 @@ function pickStrategy(distribution) {
 /**
  * Create a single bot user with wallet and role
  */
-async function createBotUser(index, usdBalance) {
+async function createBotUser(index, p1xBalance) {
     const botId = `bot_${(0, uuid_1.v4)()}`;
     const result = await db_1.default.$transaction(async (tx) => {
         // Create user
@@ -82,8 +82,8 @@ async function createBotUser(index, usdBalance) {
         });
         if (!wallet)
             throw new error_1.HttpError(404, 'Wallet not found after create');
-        const currentBalance = wallet.poolBalances.reduce((sum, pb) => sum.plus(pb.usdBalance), new client_1.Prisma.Decimal(0));
-        const targetBalance = new client_1.Prisma.Decimal(usdBalance);
+        const currentBalance = wallet.poolBalances.reduce((sum, pb) => sum.plus(pb.p1xBalance), new client_1.Prisma.Decimal(0));
+        const targetBalance = new client_1.Prisma.Decimal(p1xBalance);
         if (targetBalance.gt(currentBalance)) {
             await (0, wallet_service_1.depositFunds)(tx, {
                 userId: user.id,
@@ -127,8 +127,8 @@ async function setupTradingBots(options) {
         }
         const createdBots = [];
         for (let i = 1; i <= options.count; i++) {
-            const usdBalance = randomInt(options.usdBalanceRange[0], options.usdBalanceRange[1]);
-            const userId = await createBotUser(i, usdBalance);
+            const p1xBalance = randomInt(options.p1xBalanceRange[0], options.p1xBalanceRange[1]);
+            const userId = await createBotUser(i, p1xBalance);
             const strategy = pickStrategy(options.strategyDistribution);
             await db_1.default.tradingBot.create({
                 data: {

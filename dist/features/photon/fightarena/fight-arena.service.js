@@ -13,7 +13,7 @@ const client_1 = require("@prisma/client");
 const fight_arena_config_1 = require("./fight-arena.config");
 const wallet_service_1 = require("../../wallet/wallet.service");
 const filter_parser_1 = require("../../../utils/filter-parser");
-const order_by_1 = require("../../../utils/order-by");
+const deployment_by_1 = require("../../../utils/deployment-by");
 const cursor_helper_1 = require("../../../utils/cursor-helper");
 const fight_arena_config_2 = require("./fight-arena.config");
 const game_service_1 = require("../../game/game.service");
@@ -290,7 +290,7 @@ const listFightArenas = async (req) => {
         const where = {
             ...baseWhere,
         };
-        const orderByRaw = (0, order_by_1.buildOrderBy)(sort, fight_arena_config_2.FIGHT_ARENA_SORT_CFG, fight_arena_config_2.FIGHT_ARENA_CURSOR_DEFAULTS);
+        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, fight_arena_config_2.FIGHT_ARENA_SORT_CFG, fight_arena_config_2.FIGHT_ARENA_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
         const result = await (0, cursor_helper_1.listWithCursorKeyset)({
             prismaFindMany: args => db_1.default.fightArena.findMany({ ...args }),

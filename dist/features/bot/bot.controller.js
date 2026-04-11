@@ -19,7 +19,7 @@ async function setupBotsHandler(req, res, next) {
         const { count = 50, minUsd = 5000, maxUsd = 50000 } = req.body;
         const result = await (0, bot_service_1.setupTradingBots)({
             count,
-            usdBalanceRange: [minUsd, maxUsd],
+            p1xBalanceRange: [minUsd, maxUsd],
             strategyDistribution: {
                 MARKET_MAKER: 30,
                 RANDOM_TRADER: 50,

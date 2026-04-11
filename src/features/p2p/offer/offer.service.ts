@@ -2,13 +2,13 @@ import logger from '../../../core/config/logger';
 import { validate } from '../../../utils/validate';
 import { createP2POfferCommandSchema } from './offer.schema';
 import prisma from '../../../core/config/db';
-import { reserveFunds } from '../../wallet/wallet.service';
+import { reserveFunds } from '../../memoryCore/memoryCore.service';
 import { Prisma } from '@prisma/client';
 import { HttpError } from '../../../core/types/error';
 import { TxOnly } from '../../../core/config/db';
 import { prismaProblems } from '../../../utils/problems';
 import { ListItemRequest } from '../../../core/types/schema';
-import { buildOrderBy } from '../../../utils/order-by';
+import { buildOrderBy } from '../../../utils/deployment-by';
 import { buildWhere } from '../../../utils/filter-parser';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { hasRole } from '../../../core/services/permission.service';
@@ -30,7 +30,7 @@ export const createP2POffer = async (command: unknown) => {
         data: {
           ...cmd,
           remainingQty: cmd.totalQty,
-          flow: cmd.quoteAsset === 'USDT' ? 'ONCHAIN_IN' : 'OFFCHAIN',
+          flow: cmd.quoteAsset === 'PCS' ? 'ONCHAIN_IN' : 'OFFCHAIN',
         },
       });
       return offer;

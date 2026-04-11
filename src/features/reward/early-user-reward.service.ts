@@ -12,7 +12,8 @@ import { NotificationTopic } from '@prisma/client';
 import { addUserItemByCode } from '../user/item/user.item.service';
 
 const EARLY_USER_TOTAL_SLOTS = 10_000;
-const EARLY_USER_REWARD_GOLD = new Decimal('1000000');
+const EARLY_USER_REWARD_GOLD = new Decimal('3000');
+const EARLY_USER_REWARD_ITEMS = ['CPS_MASTER', 'ONEGETSU_MASTER', 'ITM_104'];
 
 export const tryGrantEarlyUserReward = async (userId: string) => {
   try {
@@ -82,6 +83,9 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
         return;
       }
       await addUserItemByCode(tx, user.id, 'GOLD', EARLY_USER_REWARD_GOLD.toNumber());
+      for (const itemCode of EARLY_USER_REWARD_ITEMS) {
+        await addUserItemByCode(tx, user.id, itemCode, 1);
+      }
       await tx.earlyUserReward.create({
         data: {
           userId: user.id,
@@ -93,12 +97,14 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
         segment,
         amount: EARLY_USER_REWARD_GOLD.toString(),
       });
+      const playerNumber = preRegGrantedCount + generalGrantedCount + 1;
       await sendNotificationEvent({
         userId: user.id,
         topic: NotificationTopic.SYSTEM,
         templateKey: 'early_user_reward',
         data: {
           amountGold: EARLY_USER_REWARD_GOLD.toString(),
+          playerNumber: playerNumber.toString(),
         },
       });
     });
