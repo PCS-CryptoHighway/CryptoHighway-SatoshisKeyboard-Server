@@ -53,8 +53,8 @@ model RefinementLevelConfig {
   refinementConfigId String
   targetLevel        Int
   chance             Float
-  p1xAmount          Int
-  goldAmount         Int
+  p1xAmount          Int      @default(0)
+  goldAmount         Int      @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
