@@ -7,6 +7,8 @@ import { ActiveMission, ActiveMissionCloseReason } from '@prisma/client';
 import { closeActiveMission } from '../features/leverage/activeMission/activeMission.service';
 import { NOTIFICATION_CHANNEL } from '../workers/notification-event.worker';
 import { handleLFAAction } from '../features/lfa/lfa.socket';
+import { formatHugeNumber } from '../features/lfa/lfa.service';
+import { getLFAState, initLFAState } from '../features/lfa/lfa.redis';
 
 const POSITION_CHANGE_CHANNEL = 'activeMissions:change';
 const PCS_UPDATE_CHANNEL = 'pcs:update';
@@ -83,6 +85,9 @@ export function initWebSocketServer(wss: WebSocketServer) {
     clients.set(userId, { ws, userId });
 
     broadcastOnlineCount();
+
+    // Push current LFA state on connect — so client sees real combo immediately
+    pushCurrentLFAState(userId);
 
     ws.on('message', buf => {
       logger.debug(`WS msg from ${userId}: ${buf}B`);
@@ -398,8 +403,72 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
       }
     });
     logger.info(`WS: subscribed ${NOTIFICATION_CHANNEL}`);
+
+    // Subscribe to LFA Decay updates — push combo drops to clients in real-time
+    await subscriber.subscribe('lfa:decay_update', (msg: string) => {
+      try {
+        const evt = JSON.parse(msg) as { userId: string; combo: string; score?: string };
+        if (!evt?.userId) return;
+        const rawCombo = evt.combo;
+        const rawScore = evt.score ?? "0";
+        sendToClient(evt.userId, {
+          type: 'lfa:state_update',
+          payload: {
+            rawCombo,
+            displayCombo: rawCombo,
+            rawScore,
+            displayScore: formatHugeNumber(rawScore),
+            isOmegatsuActive: false,
+            isOmegatsuTriggered: false,
+            p1xEarned: "0",
+            fireStacks: 0,
+          },
+        });
+      } catch (e) {
+        logger.error(`Redis lfa:decay_update parse error: ${String(e)}`);
+      }
+    });
+    logger.info('WS: subscribed lfa:decay_update');
   } catch (err) {
     logger.error(`WS: Redis subscribe fail: ${String(err)}`);
+  }
+}
+
+async function pushCurrentLFAState(userId: string) {
+  try {
+    await initLFAState(userId);
+    const state = await getLFAState(userId);
+    if (!state) return;
+
+    const now = Date.now();
+    const omegatsuEndTs = parseInt(state.omegatsu_end_ts ?? "0", 10);
+    const isOmegatsuActive = omegatsuEndTs > 0 && now <= omegatsuEndTs;
+
+    // Fire expiry check — 100s geçtiyse stack'ler sönmüş
+    let fireStacks = parseInt(state.fire_stacks ?? "0", 10);
+    const fireLastStackTs = parseInt(state.fire_last_stack_ts ?? "0", 10);
+    if (fireStacks > 0 && fireLastStackTs > 0 && (now - fireLastStackTs) >= 100_000) {
+      fireStacks = 0;
+      // Redis'te de sıfırla
+      const key = `lfa:state:${userId}`;
+      publisher.hSet(key, { fire_stacks: "0", fire_aps_accumulator: "0" }).catch(() => {});
+    }
+
+    sendToClient(userId, {
+      type: 'lfa:state_update',
+      payload: {
+        rawCombo: state.combo,
+        displayCombo: state.combo,
+        rawScore: state.score,
+        displayScore: formatHugeNumber(state.score),
+        isOmegatsuActive,
+        isOmegatsuTriggered: false,
+        p1xEarned: "0",
+        fireStacks,
+      },
+    });
+  } catch (err) {
+    logger.error(`Failed to push initial LFA state for ${userId}`, err);
   }
 }
 

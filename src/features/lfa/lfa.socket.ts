@@ -3,12 +3,14 @@ import { LFActionPayloadSchema } from './lfa.types';
 import { getLFAState } from './lfa.redis';
 import { LFAWaterfallService } from './lfa.waterfall';
 import { LFALeaderboardService } from './lfa.leaderboard';
+import { resolveDrop } from './lfa.drop';
 import { LFA_CONFIG } from './lfa.config';
+import { leaderboardQueue } from '../leaderboard/leaderboard.queue';
 import logger from '../../core/config/logger';
 
 /**
- * Validates and processes real-time LFA biological inputs
- * Invoked directly from the high-frequency WS loop
+ * Validates and processes real-time LFA biological inputs.
+ * Invoked directly from the high-frequency WS loop.
  */
 export const handleLFAAction = async (
     userId: string, 
@@ -18,50 +20,84 @@ export const handleLFAAction = async (
     try {
         // 1. Validate payload schema strictly
         const parsedAction = LFActionPayloadSchema.parse(payload);
-        
-        // 2. Delegate to the naked LFA Core Service Modulator
+
+        // 2. Timestamp validation — reject stale/future actions (replay attack protection)
+        const serverNow = Date.now();
+        const clientTs = parsedAction.timestamp;
+        if (Math.abs(serverNow - clientTs) > 30000) {
+            logger.warn(`LFA timestamp rejected: ${userId} diff=${serverNow - clientTs}ms`);
+            return;
+        }
+
+        // 3. Delegate to the LFA Core Service Modulator
         const response = await LFAService.handleAction(userId, parsedAction);
         
-        // 3. Immediately flush the display string back to the user's specific socket connection
-        if (response) {
+        if (!response) return;
+
+        // 3. Handle action rejection (e.g. insufficient P1X for Onegetsu)
+        if (response.actionRejected) {
             sendToClient(userId, {
-                type: 'lfa:state_update',
-                payload: response
+                type: 'lfa:action_rejected',
+                payload: {
+                    reason: response.rejectionReason,
+                }
             });
+            return;
+        }
 
-            // 4. If Omegatsu was triggered, schedule the Drop Waterfall result delivery
-            if (response.isOmegatsuTriggered) {
-                setTimeout(async () => {
-                    try {
-                        const finalState = await getLFAState(userId);
-                        if (!finalState) return;
+        // 4. Flush the display state back to the user's socket
+        sendToClient(userId, {
+            type: 'lfa:state_update',
+            payload: response
+        });
 
-                        const dropTier = LFAWaterfallService.calculateDrop(finalState.consumed_combo ?? "0");
+        // 5. If Omegatsu was triggered, schedule the Drop Waterfall result delivery
+        if (response.isOmegatsuTriggered) {
+            setTimeout(async () => {
+                try {
+                    const finalState = await getLFAState(userId);
+                    if (!finalState) return;
 
-                        logger.info(`🔥 LFA Boss Slain for ${userId}! \nPeak APS: ${finalState.peak_aps} \nBiological Score: ${finalState.score} \nDROP ROLLED: ${dropTier}`);
+                    const dropTier = LFAWaterfallService.calculateDrop(finalState.consumed_combo ?? "0");
 
-                        // Push biological purity performance to the Leaderboard
-                        await LFALeaderboardService.updateRank(userId, finalState.score, finalState.peak_aps);
+                    logger.info(`🔥 LFA Boss Slain for ${userId}! \nPeak APS: ${finalState.peak_aps} \nBiological Score: ${finalState.score} \nDROP ROLLED: ${dropTier}`);
 
-                        // Deliver the result to the client
-                        sendToClient(userId, {
-                            type: 'lfa:omegatsu_result',
-                            payload: {
-                                score: finalState.score,
-                                displayScore: formatHugeNumber(finalState.score),
-                                peakAPS: finalState.peak_aps,
-                                dropTier,
-                                drop: null // TODO: resolve actual item from inventory when drop system is wired
-                            }
-                        });
-                    } catch (err) {
-                        logger.error(`Omegatsu Drop Waterfall calculation failed for ${userId}`, err);
-                    }
-                }, LFA_CONFIG.OMEGATSU_PHASE_MS);
-            }
+                    // Push biological purity performance to the Redis Leaderboard
+                    await LFALeaderboardService.updateRank(userId, finalState.score, finalState.peak_aps);
+
+                    // Also push to PostgreSQL leaderboard via BullMQ queue (iOS reads from here)
+                    const scoreNum = parseInt(finalState.score, 10) || 0;
+                    const mrNum = parseFloat(finalState.peak_aps) || 0;
+                    await leaderboardQueue.add('lfa-score', {
+                        kind: 'LFA' as const,
+                        userId,
+                        score: scoreNum,
+                        mr: mrNum,
+                        scoredAt: new Date().toISOString(),
+                    });
+
+                    // Resolve the drop tier into an actual item and grant it
+                    const dropResult = await resolveDrop(userId, dropTier);
+
+                    // Deliver the result to the client
+                    sendToClient(userId, {
+                        type: 'lfa:omegatsu_result',
+                        payload: {
+                            score: finalState.score,
+                            displayScore: formatHugeNumber(finalState.score),
+                            peakAPS: finalState.peak_aps,
+                            dropTier,
+                            drop: dropResult,
+                        }
+                    });
+                } catch (err) {
+                    logger.error(`Omegatsu Drop Waterfall calculation failed for ${userId}`, err);
+                }
+            }, LFA_CONFIG.OMEGATSU_PHASE_MS);
         }
     } catch (error: any) {
         // Malformed clicks or rapid race aborts drop payload safely
         logger.warn(`LFA Action Dropped / Invalid payload for user ${userId}: ${error.message}`);
     }
 }
+

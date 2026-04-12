@@ -15,9 +15,11 @@ import { processPushBatch } from '../features/notification/push/push.service';
 import { NotificationEventWorker } from './notification-event.worker';
 import { LeaderboardWorker } from './leaderboard.worker';
 import { RewardWorker } from './reward.worker';
-import { TradingBotWorker } from './bot.worker';
+
 import { MarketDeploymentWorker } from './market.deployment.worker';
 import { startLFADecayWorker } from './lfa-decay.worker';
+import { startLFAFireWorker } from './lfa-fire.worker';
+import { startLFALeaderboardRewardWorker } from './lfa-leaderboard-reward.worker';
 
 (async () => {
   logger.info('[WorkerRunner] bootstrap');
@@ -47,7 +49,7 @@ import { startLFADecayWorker } from './lfa-decay.worker';
   const notificationEventWorker = new NotificationEventWorker();
   const leaderboardWorker = new LeaderboardWorker();
   const rewardWorker = new RewardWorker();
-  const tradingBotWorker = new TradingBotWorker();
+
 
   await activeMissionWorker.start();
   await deploymentWorker.start();
@@ -57,9 +59,11 @@ import { startLFADecayWorker } from './lfa-decay.worker';
   await notificationEventWorker.start();
   await leaderboardWorker.start();
   await rewardWorker.start();
-  await tradingBotWorker.start();
+
   initializeJobs();
   
   // Start LFA Background Engine
   startLFADecayWorker();
+  startLFAFireWorker();
+  startLFALeaderboardRewardWorker();
 })();

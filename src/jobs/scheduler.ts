@@ -7,7 +7,7 @@ import { ACTIVE_LEADERBOARDS } from '../features/leaderboard/leaderboard.config'
 import { distributeLeaderboardRewards } from '../features/leaderboard/reward/leaderboard.reward.service';
 import { processExpiredMarketOrders } from './market.deployment.expiration.job';
 import { processCoinGeckoProxy } from './coingecko.proxy.job';
-import { executeLeaderboardCycleReset } from '../workers/lfa-cycle.worker';
+// LFA cycle reset is now handled by lfa-leaderboard-reward.worker.ts cron jobs
 
 export const initializeJobs = () => {
   logger.info('Scheduler service initializing...');
@@ -68,23 +68,6 @@ export const initializeJobs = () => {
     },
   );
 
-  // Trading bot execution - Her 5 dakikada bir botlari calistir
-  cron.schedule(
-    '*/5 * * * *',
-    async () => {
-      logger.info('cron:bot.trading.triggered', {
-        time: new Date().toISOString(),
-      });
-      const { enqueueBotExecution } = await import('../features/bot/bot.queue');
-      await enqueueBotExecution({ type: 'RUN_ALL_BOTS' });
-      logger.info('cron:bot.trading.queued', {
-        time: new Date().toISOString(),
-      });
-    },
-    {
-      timezone: 'UTC',
-    },
-  );
 
   // Marketplace 24h stats guncelleme - Her 5 dakikada bir
   cron.schedule(
@@ -144,9 +127,7 @@ export const initializeJobs = () => {
           await distributeLeaderboardRewards(board, 'MONTHLY', 1);
         }
       }
-      
-      // Execute the LFA Infinite Lexicographical Cycle Reset (Daily Reset)
-      await executeLeaderboardCycleReset();
+      // Note: LFA leaderboard cycle reset and rewards are handled by lfa-leaderboard-reward.worker.ts
 
       logger.info('cron:leaderboard.rewards.completed', {
         time: new Date().toISOString(),

@@ -103,7 +103,7 @@ export async function getUser(id: string) {
     // Remove the raw relation from the response
     const { userRoles, userSubscriptions, ...userWithoutRelations } = formattedUser;
 
-    return { data: { ...userWithoutRelations, roles: formattedUser.roles, subscriptions: formattedUser.subscriptions } };
+    return { data: { ...userWithoutRelations, subscriptions: formattedUser.subscriptions } };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'User');

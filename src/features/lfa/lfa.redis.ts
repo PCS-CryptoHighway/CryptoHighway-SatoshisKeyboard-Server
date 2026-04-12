@@ -25,116 +25,171 @@ export const initLFAState = async (userId: string): Promise<void> => {
             aps_history: "[]",
             consumed_combo: "0",
             flatline_streak: "0",
-            last_aps: "0"
+            last_aps: "0",
+            fire_stacks: "0",
+            fire_last_stack_ts: "0",
+            fire_aps_accumulator: "0",
         });
     }
 }
 
 /**
- * Atomically processes a biological input using bignumber.js for infinite scaling
- * Uses Redis WATCH to prevent race conditions during extreme (15+ APS) inputs.
+ * Atomically processes a biological input using BigInt for infinite scaling.
+ * Uses a duplicated Redis client with WATCH/MULTI for optimistic locking,
+ * since node-redis v5 createClient() does not support executeIsolated().
  */
 export const processBiologicalInput = async (
   userId: string,
   addedCombo: string,
   addedAps: string,
   isOmegatsuActive: boolean,
+  hasFireItem: boolean,
   actionType: string
 ): Promise<LFARedisState> => {
   const key = getKey(userId);
   const maxRetries = 20; 
   
   for (let attempt = 0; attempt < maxRetries; attempt++) {
+    const isolatedClient = redisClient.duplicate();
     try {
-      await redisClient.executeIsolated(async (isolatedClient: any) => {
-        await isolatedClient.watch(key);
-        const data = await isolatedClient.hGetAll(key);
-        
-        if (!data || Object.keys(data).length === 0) {
-            await isolatedClient.unwatch();
-            await initLFAState(userId);
-            throw new Error("RETRY"); 
-        }
+      await isolatedClient.connect();
+      
+      await isolatedClient.watch(key);
+      const data = await isolatedClient.hGetAll(key);
+      
+      if (!data || Object.keys(data).length === 0) {
+          await isolatedClient.unwatch();
+          await initLFAState(userId);
+          throw new Error("RETRY"); 
+      }
 
-        let modifiedComboBN = BigInt(data.combo) + BigInt(addedCombo);
-        let scoreBN = BigInt(data.score ?? "0");
-        let consumedComboTracker = BigInt(data.consumed_combo ?? "0");
-        let omegatsuEndTs = data.omegatsu_end_ts ?? "0";
-        let newDashStreak = actionType === "Dash" ? parseInt(data.dash_streak ?? "0", 10) + 1 : 0;
-        
-        // 24/7 APS Tracking (Anti-Cheat & Peak APS)
-        const nowMs = Date.now();
-        let apsHistory: number[] = JSON.parse(data.aps_history ?? "[]");
-        apsHistory = apsHistory.filter(ts => ts > nowMs - 1000); // Only keep last 1000ms
-        apsHistory.push(nowMs);
-        const currentAps = apsHistory.length;
-        
-        let peakAps = parseInt(data.peak_aps ?? "0", 10);
-        if (isOmegatsuActive && currentAps > peakAps) {
-            peakAps = currentAps;
-        }
+      // Omegatsu Phase: 10x Combo Multiplier (Normal +1→+10, Dash +3→+30)
+      const comboMultiplier = isOmegatsuActive && actionType !== "Ultimate" && actionType !== "Omegatsu" ? 10n : 1n;
+      let modifiedComboBN = BigInt(data.combo) + (BigInt(addedCombo) * comboMultiplier);
+      let scoreBN = BigInt(data.score ?? "0");
+      let consumedComboTracker = BigInt(data.consumed_combo ?? "0");
+      let omegatsuEndTs = data.omegatsu_end_ts ?? "0";
+      let newDashStreak = actionType === "Dash" ? parseInt(data.dash_streak ?? "0", 10) + 1 : 0;
+      
+      // 24/7 APS Tracking (Anti-Cheat & Peak APS)
+      const nowMs = Date.now();
+      let apsHistory: number[] = JSON.parse(data.aps_history ?? "[]");
+      apsHistory = apsHistory.filter(ts => ts > nowMs - 1000); // Only keep last 1000ms
+      apsHistory.push(nowMs);
+      const currentAps = apsHistory.length;
+      
+      let peakAps = parseInt(data.peak_aps ?? "0", 10);
+      if (isOmegatsuActive && currentAps > peakAps) {
+          peakAps = currentAps;
+      }
 
-        // Anti-Cheat: Macro Variance & Biological Limit Evaluation
-        let flatlineStreak = parseInt(data.flatline_streak ?? "0", 10);
-        let lastAps = parseInt(data.last_aps ?? "0", 10);
-        
-        // If current input rate remains suspiciously constant across inputs (Makro Script)
-        // Ignoring low natural inputs < 5
-        if (currentAps > 5 && currentAps === lastAps) {
-            flatlineStreak += 1;
-        } else if (currentAps !== lastAps) {
-            flatlineStreak = 0;
-            lastAps = currentAps;
-        }
-        
-        // Push blatant inhuman limits or constant bot cycles to the Flagged Tribunal
-        if (currentAps > 35 || flatlineStreak > 200) {
-            isolatedClient.sAdd("lfa:flagged_users", userId).catch(() => {});
-        }
+      // ── ANTI-CHEAT: Macro Variance & Biological Limit ──
+      let flatlineStreak = parseInt(data.flatline_streak ?? "0", 10);
+      let lastAps = parseInt(data.last_aps ?? "0", 10);
 
-        // Mechanics Routing
-        if (actionType === "Ultimate") {
-            // Burn combo, turn into bonus
-            consumedComboTracker = BigInt(data.combo);
-            modifiedComboBN = 2n; // Leaves exactly 2 combo behind based on config
-        } else if (actionType === "Omegatsu") {
-            // Boss Spawned
-            omegatsuEndTs = (nowMs + 3700).toString();
-            scoreBN = 0n; // Reset score for the new phase
-            peakAps = 0; // Reset peak APS for new trace
-        } else if (actionType === "Passive" || newDashStreak === 3) {
-            modifiedComboBN += 1n;
-            addedAps = (BigInt(addedAps) + 1n).toString();
-            newDashStreak = 0; 
-        }
+      if (currentAps > 5 && currentAps === lastAps) {
+          flatlineStreak += 1;
+      } else if (currentAps !== lastAps) {
+          flatlineStreak = 0;
+          lastAps = currentAps;
+      }
 
-        if (modifiedComboBN < 0n) modifiedComboBN = 0n;
+      // APS >35 = insan sınırı aşıldı → action REDDET
+      if (currentAps > 35) {
+          redisClient.sAdd("lfa:flagged_users", userId).catch(() => {});
+          // Anti-cheat counter'ları kaydet ama action'ı işleme
+          const blockMulti = isolatedClient.multi();
+          blockMulti.hSet(key, "flatline_streak", flatlineStreak.toString());
+          blockMulti.hSet(key, "last_aps", lastAps.toString());
+          blockMulti.hSet(key, "aps_history", JSON.stringify(apsHistory));
+          await blockMulti.exec();
+          return data as unknown as LFARedisState;
+      }
 
-        if (isOmegatsuActive && actionType !== "Ultimate" && actionType !== "Omegatsu") {
-            // Only add purely biological APS to the score
-            scoreBN += BigInt(addedAps); 
-        }
-        
-        const multi = isolatedClient.multi();
-        multi.hSet(key, "combo", modifiedComboBN.toString());
-        multi.hSet(key, "score", scoreBN.toString());
-        multi.hSet(key, "last_damage_ts", nowMs.toString());
-        multi.hSet(key, "dash_streak", newDashStreak.toString());
-        multi.hSet(key, "aps_history", JSON.stringify(apsHistory));
-        multi.hSet(key, "peak_aps", peakAps.toString());
-        multi.hSet(key, "omegatsu_end_ts", omegatsuEndTs);
-        multi.hSet(key, "consumed_combo", consumedComboTracker.toString());
-        multi.hSet(key, "flatline_streak", flatlineStreak.toString());
-        multi.hSet(key, "last_aps", lastAps.toString());
-        
-        // 4. Execute Transaction
-        const results = await multi.exec();
-        
-        if (results === null) {
-             // Transaction aborted due to concurrent biological click, retry the operation
-             throw new Error("RETRY");
-        }
-      });
+      // Flatline >100 = makro şüphesi → işaretle (reddetme, analiz için)
+      if (flatlineStreak > 100) {
+          redisClient.sAdd("lfa:flagged_users", userId).catch(() => {});
+      }
+
+      // Mechanics Routing
+      if (actionType === "Ultimate") {
+          // Burn combo, turn into bonus
+          consumedComboTracker = BigInt(data.combo);
+          modifiedComboBN = 2n; // Leaves exactly 2 combo behind based on config
+      } else if (actionType === "Omegatsu") {
+          // Boss Spawned
+          omegatsuEndTs = (nowMs + 3700).toString();
+          scoreBN = 0n; // Reset score for the new phase
+          peakAps = 0; // Reset peak APS for new trace
+      } else if (actionType === "Passive" || newDashStreak === 3) {
+          modifiedComboBN += 1n;
+          addedAps = (BigInt(addedAps) + 1n).toString();
+          newDashStreak = 0; 
+      }
+
+      if (modifiedComboBN < 0n) modifiedComboBN = 0n;
+
+      if (isOmegatsuActive && actionType !== "Ultimate" && actionType !== "Omegatsu") {
+          // Only add purely biological APS to the score
+          scoreBN += BigInt(addedAps);
+      }
+
+      // ── FIRE ITEM: Stack accumulation (SADECE FireMaster equipped/badge ise) ──
+      let fireStacks = parseInt(data.fire_stacks ?? "0", 10);
+      let fireLastStackTs = parseInt(data.fire_last_stack_ts ?? "0", 10);
+      let fireApsAccumulator = parseInt(data.fire_aps_accumulator ?? "0", 10);
+
+      if (hasFireItem) {
+          // 100s expiry check
+          if (fireStacks > 0 && fireLastStackTs > 0 && (nowMs - fireLastStackTs) >= 100000) {
+              fireStacks = 0;
+              fireApsAccumulator = 0;
+          }
+
+          // Her action'da APS accumulator artır
+          const apsValue = parseInt(addedAps, 10) || 0;
+          fireApsAccumulator += apsValue;
+
+          // 10 APS birikince 1 stack ekle
+          while (fireApsAccumulator >= 10) {
+              fireStacks += 1;
+              fireApsAccumulator -= 10;
+              fireLastStackTs = nowMs;
+          }
+
+          // Fire stack aktif → active set'e ekle (worker tarar)
+          if (fireStacks > 0) {
+              redisClient.sAdd("lfa:fire_active_users", userId).catch(() => {});
+          }
+      } else if (fireStacks > 0) {
+          // FireMaster equipped değilse mevcut stack'leri sıfırla
+          fireStacks = 0;
+          fireApsAccumulator = 0;
+          redisClient.sRem("lfa:fire_active_users", userId).catch(() => {});
+      }
+
+      const multi = isolatedClient.multi();
+      multi.hSet(key, "combo", modifiedComboBN.toString());
+      multi.hSet(key, "score", scoreBN.toString());
+      multi.hSet(key, "last_damage_ts", nowMs.toString());
+      multi.hSet(key, "dash_streak", newDashStreak.toString());
+      multi.hSet(key, "aps_history", JSON.stringify(apsHistory));
+      multi.hSet(key, "peak_aps", peakAps.toString());
+      multi.hSet(key, "omegatsu_end_ts", omegatsuEndTs);
+      multi.hSet(key, "consumed_combo", consumedComboTracker.toString());
+      multi.hSet(key, "flatline_streak", flatlineStreak.toString());
+      multi.hSet(key, "last_aps", lastAps.toString());
+      multi.hSet(key, "fire_stacks", fireStacks.toString());
+      multi.hSet(key, "fire_last_stack_ts", fireLastStackTs.toString());
+      multi.hSet(key, "fire_aps_accumulator", fireApsAccumulator.toString());
+      
+      // Execute Transaction
+      const results = await multi.exec();
+      
+      if (results === null) {
+           // Transaction aborted due to concurrent biological click, retry the operation
+           throw new Error("RETRY");
+      }
 
       // Fetch the correctly written state to return
       return await getLFAState(userId) as LFARedisState;
@@ -145,6 +200,9 @@ export const processBiologicalInput = async (
       }
       logger.error(`LFA Race Condition Tx Error for ${userId}:`, e);
       throw e;
+    } finally {
+      // Always disconnect the duplicated client to prevent connection leaks
+      try { await isolatedClient.disconnect(); } catch {}
     }
   }
   

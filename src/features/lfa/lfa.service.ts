@@ -3,26 +3,27 @@ import { LFARedisState, LFAActionType, LFActionPayload } from "./lfa.types";
 import { processBiologicalInput, getLFAState } from "./lfa.redis";
 import { LFAWaterfallService } from "./lfa.waterfall";
 import { LFALeaderboardService } from "./lfa.leaderboard";
+import { calculateItemStats } from "../items/item.blueprint";
+import { depositFunds, withDrawFunds } from "../memoryCore/memoryCore.service";
+import prisma from "../../core/config/db";
 import logger from "../../core/config/logger";
+import { Decimal } from "@prisma/client/runtime/library";
+
+/** Onegetsu costs 1,000,000 P1X per activation */
+const ONEGETSU_P1X_COST = 1_000_000;
 
 /**
  * Transforms string BigInt representations into the LFA Formatting UI abbreviation scale natively.
  * Uses string length mapping to determine suffixes seamlessly up to 33+ digits (Dc).
  */
 export const formatHugeNumber = (rawStringNumber: string): string => {
-    // Determine number of zeros associated with abbreviations in the config
-    // "1e3" -> 3 zeros (K), "1e33" -> 33 zeros (Dc)
     if (rawStringNumber.length <= 3) {
-        return rawStringNumber; // e.g. "999"
+        return rawStringNumber;
     }
 
     for (const abv of LFA_CONFIG.ABBREVIATIONS) {
         const magnitude = parseInt(abv.value.split("e")[1], 10);
-        // Ex: 10^3 means string length of 4 (e.g. 1000)
-        // If string length is strictly greater than magnitude, it fits.
         if (rawStringNumber.length > magnitude) {
-            // "14500" (len 5). magnitude 3 (K).
-            // Value is 14.5K
             const integerPartLength = rawStringNumber.length - magnitude;
             const integerPart = rawStringNumber.slice(0, integerPartLength);
             const decimalPart = rawStringNumber.slice(integerPartLength, integerPartLength + 1);
@@ -46,13 +47,88 @@ export interface LFAPendingStateResponse {
     displayScore: string;
     isOmegatsuActive: boolean;
     isOmegatsuTriggered: boolean;
+    p1xEarned: string;
+    fireStacks: number;
+    actionRejected?: boolean;
+    rejectionReason?: string;
+}
+
+/**
+ * Item efekt sistemi — equipped item'lardan tüm bonusları hesaplar.
+ */
+interface EquippedItemEffects {
+    comboDamageBonus: number;
+    cpsMasterLimit: number;
+    mugetsuMultiplier: number;
+    hasFireItem: boolean;
+}
+
+async function getEquippedItemEffects(userId: string): Promise<EquippedItemEffects> {
+    const effects: EquippedItemEffects = {
+        comboDamageBonus: 0,
+        cpsMasterLimit: 0,
+        mugetsuMultiplier: 0,
+        hasFireItem: false,
+    };
+
+    try {
+        // 1. Equipped item'lardan efektleri topla
+        const equipped = await prisma.userItemEquipment.findMany({
+            where: { userId, gameSlug: 'lfa' },
+            include: { userItem: { include: { item: true } } },
+        });
+
+        for (const eq of equipped) {
+            applyItemEffect(effects, eq.userItem.item.itemCode, eq.userItem.level ?? 0);
+        }
+
+        // 2. Badge passive — equipped olmasa bile rozet olarak aktifse efekt uygula
+        const badge = await prisma.userBadge.findUnique({
+            where: { userId_slot: { userId, slot: 1 } }, // Slot 1 = LFA
+        });
+
+        if (badge?.selectedPassive) {
+            const isAlreadyEquipped = equipped.some(
+                eq => eq.userItem.item.itemCode === badge.selectedPassive
+            );
+            // Equipped değilse badge passive olarak uygula (paragon seviyesinde)
+            if (!isAlreadyEquipped) {
+                applyItemEffect(effects, badge.selectedPassive, badge.paragon);
+            }
+        }
+    } catch (err) {
+        logger.error(`Failed to fetch equipped item effects for ${userId}`, err);
+    }
+
+    return effects;
+}
+
+/** Tek bir item'ın efektini effects struct'ına uygular */
+function applyItemEffect(effects: EquippedItemEffects, itemCode: string, level: number) {
+    const stats = calculateItemStats(itemCode, level);
+
+    if (itemCode === 'ATACK_MASTER' && stats?.comboDamageBonus) {
+        effects.comboDamageBonus += stats.comboDamageBonus;
+    }
+
+    if (itemCode === 'APS_MASTER') {
+        effects.cpsMasterLimit = Math.max(effects.cpsMasterLimit, level);
+    }
+
+    if (itemCode === 'OMEGATSU_MASTER') {
+        effects.mugetsuMultiplier = Math.max(effects.mugetsuMultiplier, level);
+    }
+
+    if (itemCode === 'FIRE_MASTER') {
+        effects.hasFireItem = true;
+    }
 }
 
 export class LFAService {
     
     /**
      * Executes the Core Modulator Pipeline / Middleware path.
-     * Takes biological input, applies necessary naked adjustments, and commutes it securely to Redis.
+     * Takes biological input, applies item modifiers, handles P1X economy, and commutes to Redis.
      */
     static async handleAction(userId: string, payload: LFActionPayload): Promise<LFAPendingStateResponse | null> {
         // 1. Base Stat Extraction (The Naked Truth)
@@ -62,10 +138,33 @@ export class LFAService {
             return null;
         }
 
-        let appliedCombo = baseStats.combo.toString();
+        // 2. Onegetsu P1X Cost Gate — must pay 1M P1X upfront
+        if (payload.action === "Onegetsu") {
+            try {
+                await prisma.$transaction(async tx => {
+                    await withDrawFunds(tx, 
+                        { userId, amount: new Decimal(ONEGETSU_P1X_COST), source: 'BALANCE', pool: 'ACTIVITY' },
+                        {
+                            type: 'WITHDRAW',
+                            description: `LFA Onegetsu Activation Cost: ${ONEGETSU_P1X_COST.toLocaleString()} P1X`,
+                            referenceType: 'LFA_ONEGETSU',
+                        }
+                    );
+                });
+            } catch (err) {
+                logger.warn(`LFA Onegetsu rejected for ${userId}: insufficient P1X`);
+                return {
+                    rawCombo: "0", displayCombo: "0", rawScore: "0", displayScore: "0",
+                    isOmegatsuActive: false, isOmegatsuTriggered: false, p1xEarned: "0", fireStacks: 0,
+                    actionRejected: true, rejectionReason: "INSUFFICIENT_P1X_FOR_ONEGETSU",
+                };
+            }
+        }
+
+        let appliedCombo = baseStats.combo;
         let appliedAps = baseStats.aps.toString();
 
-        // 2. Fetch Active State to check Boss Window (Omegatsu)
+        // 3. Fetch Active State to check Boss Window (Omegatsu)
         const currentState = await getLFAState(userId);
         const now = Date.now();
         let isOmegatsuActive = false;
@@ -77,27 +176,75 @@ export class LFAService {
             }
         }
 
-        // 3. Modifier Pipeline (Future Items Hook here, but for naked core we skip)
-        // e.g., appliedCombo = itemModifiers.apply(userId, appliedCombo);
+        // 4. Modifier Pipeline — All Item Equipped Effects
+        const effects = await getEquippedItemEffects(userId);
+
+        // ITM_014: +comboDamageBonus per action
+        if (effects.comboDamageBonus > 0 && appliedCombo > 0) {
+            appliedCombo += effects.comboDamageBonus;
+        }
+
+        // CPS_MASTER: +min(currentAPS, itemLevel) bonus damage per action
+        if (effects.cpsMasterLimit > 0 && currentState) {
+            const apsHistory: number[] = JSON.parse(currentState.aps_history ?? "[]");
+            const recentAps = apsHistory.filter(ts => ts > now - 1000).length;
+            const cpsMasterBonus = Math.min(recentAps, effects.cpsMasterLimit);
+            if (cpsMasterBonus > 0 && appliedCombo > 0) {
+                appliedCombo += cpsMasterBonus;
+            }
+        }
+
+        // MUGETSU_MASTER: Omegatsu çarpanı (çarpım: Omegatsu 10x × mugetsu level)
+        // Bu, lfa.redis.ts'teki comboMultiplier'ı etkiler — ama orası sabit 10x.
+        // Mugetsu efektini burada appliedCombo'ya çarpan olarak uyguluyoruz.
+        if (effects.mugetsuMultiplier > 0 && isOmegatsuActive && appliedCombo > 0) {
+            // Omegatsu zaten 10x yapıyor (redis'te). Mugetsu ek çarpan.
+            appliedCombo = appliedCombo * effects.mugetsuMultiplier;
+        }
 
         try {
             const updatedState = await processBiologicalInput(
                 userId,
-                appliedCombo,
+                appliedCombo.toString(),
                 appliedAps,
                 isOmegatsuActive,
+                effects.hasFireItem,
                 payload.action
             );
 
-            // 5. Build presentation packet for the Client
-            // Omegatsu result delivery is handled by lfa.socket.ts (has access to sendToClient)
+            // 5. Ultimate P1X Reward — deposit consumed_combo x 1 P1X instantly
+            let p1xEarned = "0";
+            if (payload.action === "Ultimate" && updatedState.consumed_combo && updatedState.consumed_combo !== "0") {
+                const earnedAmount = updatedState.consumed_combo;
+                try {
+                    await prisma.$transaction(async tx => {
+                        await depositFunds(tx,
+                            { userId, amount: new Decimal(earnedAmount), source: 'BALANCE', pool: 'ACTIVITY' },
+                            {
+                                type: 'REWARD',
+                                description: `LFA Ultimate Reward: ${formatHugeNumber(earnedAmount)} P1X (${earnedAmount} combo consumed)`,
+                                referenceType: 'LFA_ULTIMATE',
+                            }
+                        );
+                    });
+                    p1xEarned = earnedAmount;
+                    logger.info(`💰 LFA Ultimate P1X Reward: ${earnedAmount} P1X for ${userId}`);
+                } catch (err) {
+                    logger.error(`Failed to deposit Ultimate P1X reward for ${userId}`, err);
+                }
+            }
+
+            // 6. Build presentation packet for the Client
+            const fireStacks = parseInt(updatedState.fire_stacks ?? "0", 10);
             return {
                 rawCombo: updatedState.combo,
-                displayCombo: `${formatHugeNumber(updatedState.combo)}`,
+                displayCombo: updatedState.combo,
                 rawScore: updatedState.score,
                 displayScore: `${formatHugeNumber(updatedState.score)}`,
                 isOmegatsuActive,
-                isOmegatsuTriggered: payload.action === "Omegatsu"
+                isOmegatsuTriggered: payload.action === "Omegatsu",
+                p1xEarned,
+                fireStacks,
             };
         } catch (error) {
             logger.error(`Error processing LFA action for ${userId}:`, error);
@@ -105,11 +252,3 @@ export class LFAService {
         }
     }
 }
-
-// ==========================================
-// LEGACY STUBS FOR BACKWARD COMPATIBILITY
-// ==========================================
-export const claimLfa = async (command: any) => ({ error: "Deprecated in favor of WS LFA Core" });
-export const startLfaOnegetsu = async (command: any) => ({ error: "Deprecated in favor of WS LFA Core" });
-export const submitLfaScore = async (command: any) => ({ error: "Deprecated in favor of WS LFA Core" });
-export const getUserLfaStats = async (userId: string, periodType: any) => ({ error: "Deprecated in favor of WS LFA Core" });

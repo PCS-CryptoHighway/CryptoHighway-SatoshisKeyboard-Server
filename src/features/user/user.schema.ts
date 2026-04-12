@@ -41,6 +41,7 @@ export const createUserCommandSchema = z.object({
   status: z.enum(['ACTIVE', 'INACTIVE']),
   isVerified: z.boolean(),
   name: z.string().optional(),
+  birthDate: z.date(),
 });
 
 /** Kullanıcı güncelleme isteği/komutu şemaları. */

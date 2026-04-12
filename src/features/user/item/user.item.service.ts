@@ -691,6 +691,11 @@ export async function equipUserItem(
   try {
     logger.debug('user.item.equip.start', { userId, userItemId, gameSlug, slot });
 
+    // Only slots 1, 2, 3 are valid — slot 0 does not exist
+    if (slot < 1 || slot > 3) {
+      throw new HttpError(400, `Invalid slot: ${slot}. Valid slots are 1, 2, 3.`);
+    }
+
     // UserItem'ın bu kullanıcıya ait olduğunu ve ilgili oyuna ait olduğunu kontrol et
     const userItem = await prisma.userItem.findFirst({
       where: {

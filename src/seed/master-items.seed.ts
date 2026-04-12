@@ -82,6 +82,15 @@ async function main() {
       status: 'ACTIVE',
       consumable: false,
     },
+    {
+      itemCode: 'ITM_014',
+      name: 'Multiplier',
+      description: 'The Controller. Amplifies all combo damage by its enhancement level. Primal-tier warriors deal devastating blows.',
+      imageUrl: 'https://cdn-icons-png.flaticon.com/512/6941/6941697.png',
+      status: 'ACTIVE',
+      consumable: false,
+      metadata: { type: 'Controller', stat: 'comboDamageBonus' },
+    },
   ];
 
   for (const item of masterItems) {

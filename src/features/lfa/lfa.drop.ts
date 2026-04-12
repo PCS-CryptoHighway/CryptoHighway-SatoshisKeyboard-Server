@@ -1,0 +1,132 @@
+import prisma from "../../core/config/db";
+import logger from "../../core/config/logger";
+
+/**
+ * Tier → Internal Level mapping for item grants.
+ * Primal +0 = 11010, Ancient +0 = 1010, Paragon +0 = 10, Normal +0 = 0
+ */
+const TIER_LEVEL_MAP: Record<string, number> = {
+    Primal: 11010,
+    Ancient: 1010,
+    Paragon: 10,
+    Normal: 0,
+    Basic: 0,
+};
+
+/** Basic tier consumable item codes (Gold & Scrolls) */
+const BASIC_CONSUMABLE_CODES = ['GOLD', 'REFINEMENT_BOOST_SCROLL', 'REFINEMENT_COPY_SCROLL'];
+
+export interface DropResult {
+    itemName: string;
+    itemCode: string;
+    imageUrl: string;
+    level: number;
+    tierDisplay: string;
+}
+
+/**
+ * Resolves a drop tier into an actual item and grants it to the user.
+ * - Primal/Ancient/Paragon/Normal: Random item from ALL game items (non-consumable), at tier level.
+ * - Basic: Random consumable from Gold/Boost Scroll/Copy Scroll, quantity 1, level 0.
+ * 
+ * @param userId The user who earned the drop
+ * @param dropTier The tier rolled by the Waterfall RNG
+ * @returns The resolved drop result with item details, or null if resolution fails
+ */
+export async function resolveDrop(userId: string, dropTier: string): Promise<DropResult | null> {
+    try {
+        if (dropTier === "None") return null;
+
+        const level = TIER_LEVEL_MAP[dropTier] ?? 0;
+
+        if (dropTier === "Basic") {
+            return await resolveBasicDrop(userId);
+        }
+
+        return await resolveTieredDrop(userId, dropTier, level);
+    } catch (err) {
+        logger.error(`Failed to resolve drop for ${userId} (tier: ${dropTier})`, err);
+        return null;
+    }
+}
+
+/**
+ * Basic drop: Random consumable from Gold, Boost Scroll, Copy Scroll.
+ * Grants quantity 1 at level 0.
+ */
+async function resolveBasicDrop(userId: string): Promise<DropResult | null> {
+    const items = await prisma.item.findMany({
+        where: { itemCode: { in: BASIC_CONSUMABLE_CODES }, status: 'ACTIVE' },
+    });
+
+    if (items.length === 0) {
+        logger.warn(`No basic consumable items found in DB for drop resolution`);
+        return null;
+    }
+
+    const chosen = items[Math.floor(Math.random() * items.length)];
+
+    // Grant to user
+    await prisma.userItem.upsert({
+        where: { user_item_unique_user_item: { userId, itemId: chosen.id, level: 0 } },
+        update: { quantity: { increment: 1 } },
+        create: { userId, itemId: chosen.id, level: 0, quantity: 1 },
+    });
+
+    logger.info(`🎁 Basic Drop: ${chosen.name} granted to ${userId}`);
+
+    return {
+        itemName: chosen.name,
+        itemCode: chosen.itemCode,
+        imageUrl: chosen.imageUrl,
+        level: 0,
+        tierDisplay: "Basic",
+    };
+}
+
+/**
+ * Tiered drop (Primal/Ancient/Paragon/Normal):
+ * Random non-consumable item from ALL game items, granted at the tier's base level.
+ */
+async function resolveTieredDrop(userId: string, dropTier: string, level: number): Promise<DropResult | null> {
+    // Get all non-consumable, active items from the entire game
+    const items = await prisma.item.findMany({
+        where: { 
+            status: 'ACTIVE', 
+            consumable: false,
+            itemCode: { notIn: BASIC_CONSUMABLE_CODES },
+        },
+    });
+
+    if (items.length === 0) {
+        logger.warn(`No items found for tiered drop resolution (tier: ${dropTier})`);
+        return null;
+    }
+
+    const chosen = items[Math.floor(Math.random() * items.length)];
+
+    // Grant to user at the tier's base level
+    await prisma.userItem.upsert({
+        where: { user_item_unique_user_item: { userId, itemId: chosen.id, level } },
+        update: { quantity: { increment: 1 } },
+        create: { userId, itemId: chosen.id, level, quantity: 1 },
+    });
+
+    // Build tier display string
+    const tierDisplayMap: Record<string, string> = {
+        Primal: `Primal +0`,
+        Ancient: `Ancient +0`,
+        Paragon: `Paragon +0`,
+        Normal: `+0`,
+    };
+
+    logger.info(`🎁 ${dropTier} Drop: ${chosen.name} (${tierDisplayMap[dropTier]}) granted to ${userId}`);
+
+    return {
+        itemName: chosen.name,
+        itemCode: chosen.itemCode,
+        imageUrl: chosen.imageUrl,
+        level,
+        tierDisplay: tierDisplayMap[dropTier] ?? `+${level}`,
+    };
+}

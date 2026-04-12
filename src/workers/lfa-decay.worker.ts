@@ -24,15 +24,19 @@ export const startLFADecayWorker = () => {
             
             for (const userId of onlineUsers) {
                 const key = `lfa:state:${userId}`;
-                
+
+                // Combo decay check
                 const needsDecay = await redisClient.eval(CHECK_DECAY_LUA, {
                    keys: [key],
                    arguments: [nowMs.toString()]
                 });
-                
+
                 if (needsDecay === 1) {
                     await processDecayFallback(userId, nowMs);
                 }
+
+                // Fire stack expiry check — 100s geçtiyse stack'ler söner
+                await checkFireExpiry(key, nowMs);
             }
         } catch (err) {
             logger.error(`LFA Decay Worker critical slip:`, err);
@@ -40,45 +44,82 @@ export const startLFADecayWorker = () => {
     }, 500); 
 };
 
+/**
+ * Processes combo decay using a duplicated Redis client for WATCH/MULTI isolation.
+ * node-redis v5 createClient() does not support executeIsolated() —
+ * we use duplicate() + manual connect/disconnect instead.
+ */
 const processDecayFallback = async (userId: string, nowMs: number) => {
     const key = `lfa:state:${userId}`;
     const maxRetries = 10;
     
     for (let i = 0; i < maxRetries; i++) {
+        const isolatedClient = redisClient.duplicate();
         try {
-            await redisClient.executeIsolated(async (isolatedClient: any) => {
-               await isolatedClient.watch(key);
-               const data = await isolatedClient.hGetAll(key);
-               
-               if (!data || data.combo === "0") {
-                   await isolatedClient.unwatch();
-                   return; // Safe bounds
-               }
-               
-               const lastTs = parseInt(data.last_damage_ts ?? "0", 10);
-               if (nowMs - lastTs < 1900) {
-                   await isolatedClient.unwatch();
-                   return; // Biological input saved them
-               }
-               
-               // Arbitrary precision -1
-               let combo = BigInt(data.combo);
-               combo -= 1n; 
-               if (combo < 0n) combo = 0n;
-               
-               const multi = isolatedClient.multi();
-               multi.hSet(key, "combo", combo.toString());
-               
-               // Advance tracker by exactly 1900s to maintain ruthless unyielding physics cadence
-               const newTs = lastTs + 1900;
-               multi.hSet(key, "last_damage_ts", newTs.toString());
-               
-               const result = await multi.exec();
-               if (!result) throw new Error("RETRY");
-            });
+            await isolatedClient.connect();
+            
+            await isolatedClient.watch(key);
+            const data = await isolatedClient.hGetAll(key);
+            
+            if (!data || data.combo === "0") {
+                await isolatedClient.unwatch();
+                return; // Safe bounds
+            }
+            
+            const lastTs = parseInt(data.last_damage_ts ?? "0", 10);
+            if (nowMs - lastTs < 1900) {
+                await isolatedClient.unwatch();
+                return; // Biological input saved them
+            }
+            
+            // Arbitrary precision -1
+            let combo = BigInt(data.combo);
+            combo -= 1n; 
+            if (combo < 0n) combo = 0n;
+            
+            const multi = isolatedClient.multi();
+            multi.hSet(key, "combo", combo.toString());
+            
+            // Advance tracker by exactly 1900ms to maintain ruthless unyielding physics cadence
+            const newTs = lastTs + 1900;
+            multi.hSet(key, "last_damage_ts", newTs.toString());
+            
+            const result = await multi.exec();
+            if (!result) throw new Error("RETRY");
+            
+            // Publish decay event to WebSocket layer for real-time client push
+            const score = data.score ?? "0";
+            redisClient.publish('lfa:decay_update', JSON.stringify({
+                userId,
+                combo: combo.toString(),
+                score,
+            })).catch(() => {});
+            
             break; // Success
         } catch (e: any) {
             if (e.message !== "RETRY") throw e;
+        } finally {
+            try { await isolatedClient.disconnect(); } catch {}
         }
+    }
+}
+
+/**
+ * Fire stack expiry — 100s boyunca yeni stack eklenmezse tüm stack'ler söner.
+ */
+async function checkFireExpiry(key: string, nowMs: number) {
+    try {
+        const data = await redisClient.hmGet(key, ['fire_stacks', 'fire_last_stack_ts']);
+        const stacks = parseInt(data[0] ?? "0", 10);
+        const lastTs = parseInt(data[1] ?? "0", 10);
+
+        if (stacks > 0 && lastTs > 0 && (nowMs - lastTs) >= 100_000) {
+            await redisClient.hSet(key, {
+                fire_stacks: "0",
+                fire_aps_accumulator: "0",
+            });
+        }
+    } catch {
+        // Silent
     }
 }

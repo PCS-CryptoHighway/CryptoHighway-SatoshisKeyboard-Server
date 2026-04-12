@@ -43,13 +43,12 @@ import statsPublicRouter from './features/statistics/statistics.public.route';
 import { appInfoPublicRouter, appInfoProtectedRouter } from './features/app/app.route';
 import { refundRouter } from './features/refund';
 import marketplaceRouter from './features/marketplace/marketplace.route';
-import botRouter from './features/bot/bot.route';
-import adminRouter from './features/admin/admin.route';
+
 import refinementRouter from './features/refinement/refinement.route';
 import showcaseRouter from './features/showcase/showcase.route';
 import pcsRouter from './features/p1xelScore/p1xelScore.route';
 import { bigIntInterceptor } from './core/middlewares/bigint-interceptor';
-import citadelRouter from './features/citadel/citadel.route';
+
 import v3AppleRouter from './features/v3-apple/apple.route';
 import v3TycoonRouter from './features/v3-tycoon/tycoon.route';
 import v3BadgeRouter from './features/v3-badge/badge.route';
@@ -131,8 +130,7 @@ app.use('/rewards', rewardRouter);
 app.use('/lfa', lfaRouter);
 app.use('/statistics', statisticsRouter);
 app.use('/app-info', appInfoProtectedRouter);
-app.use('/admin', adminRouter); // Main Admin module
-app.use('/admin/bots', botRouter); // Admin bot management
+
 app.use('/refinement', refinementRouter);
 app.use('/showcase', showcaseRouter);
 app.use('/pcs', pcsRouter);
@@ -143,7 +141,7 @@ app.use('/v3/tycoon', v3TycoonRouter);
 app.use('/v3/badges', v3BadgeRouter);
 app.use('/v3/exchange', v3ExchangeRouter);
 app.use('/v3/prompts', v3PromptRouter);
-app.use('/citadel', citadelRouter);
+
 
 app.use(errorMiddleware);
 

@@ -13,7 +13,7 @@ export type LFAActionType = z.infer<typeof LFActionEnum>;
 
 export const LFActionPayloadSchema = z.object({
   action: LFActionEnum,
-  timestamp: z.number().int().positive(), // Millisecond timestamp of biological input
+  timestamp: z.number().positive().transform(v => Math.floor(v)), // Millisecond timestamp — accept float, floor to int
   // signature field will be added later for anti-cheat verification
 });
 
@@ -30,4 +30,7 @@ export interface LFARedisState {
   consumed_combo: string; // Exact payload from Ultimate for Drop Math
   flatline_streak: string; // Anti-Cheat: Measures continuous identical APS values
   last_aps: string; // Anti-Cheat: The previous APS recorded
+  fire_stacks: string; // Fire item: current active burn stacks
+  fire_last_stack_ts: string; // Fire item: last time a stack was added (100s expiry)
+  fire_aps_accumulator: string; // Fire item: accumulated APS count toward next stack (10 APS = 1 stack)
 }

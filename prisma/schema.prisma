@@ -83,6 +83,7 @@ model User {
   isSuspended Boolean   @default(false)
   suspendedAt DateTime?
   isBot       Boolean   @default(false)
+  birthDate   DateTime?
 
   items                   UserItem[]
   storeItems              StoreItem[]

@@ -4,49 +4,62 @@ import logger from "../../core/config/logger";
 type DropTier = "Primal" | "Ancient" | "Paragon" | "Normal" | "Basic" | "None";
 
 export class LFAWaterfallService {
-    
+
     /**
-     * Executes the Drop Waterfall algorithm using the BigInt combo scalar
-     * @param consumedCombo The exact amount of combo spent during Ultimate
+     * Drop Waterfall — combo başına +%0.0001 bonus drop rate (ÇARPAN).
+     *
+     * Base rates (yüzde cinsinden, roll 0-100):
+     *   Primal  = 0.00009  → %0.00009
+     *   Ancient = 0.0009   → %0.0009
+     *   Paragon = 0.0099   → %0.0099
+     *   Normal  = 0.0999   → %0.0999
+     *   Basic   = 1.00     → %1
+     *
+     * 25M combo örneği:
+     *   bonusMultiplier = 25,000,000 × 0.0001 = 2500
+     *   Primal  = 0.00009 × 2500 = 0.225   → %0.225
+     *   Ancient = 0.0009  × 2500 = 2.25    → %2.25
+     *   Paragon = 0.0099  × 2500 = 24.75   → %24.75
+     *   Normal  = 0.0999  × 2500 = 249.75  → %100 (cap)
+     *   Basic   = 1.00    × 2500 = 2500    → %100 (cap)
+     *
+     * Waterfall yukarıdan aşağı: ilk geçen tier kazanır.
+     * Combo biriktirerek Basic şansını %100'e çıkarsan dahi Primal'i ENGELLEMEZ!
      */
     static calculateDrop(consumedCombo: string): DropTier {
         const comboBI = BigInt(consumedCombo);
-        
-        // Base Drop Rates
-        let dPrimal = LFA_CONFIG.BASE_DROP_RATES.Primal;
-        let dAncient = LFA_CONFIG.BASE_DROP_RATES.Ancient;
-        let dParagon = LFA_CONFIG.BASE_DROP_RATES.Paragon;
-        let dNormal = LFA_CONFIG.BASE_DROP_RATES.Normal;
-        
-        // Formula: 0.0001% bonus per combo
-        // For simplicity in JS Float constraints (since drop % is below 1.0), 
-        // we can cast reasonable combos to Number for percentage bonuses.
-        // Wait, if combo is 33 digits long (Decillion), Number() will result in Infinity.
-        // If combo is Decillion, drop chance is basically 100% for everything instantly.
-        let bonusScalar = 0;
-        
-        // Safe cast check - if combo > 1 billion, drop rate is maxed out anyway.
+
+        // Her combo başına +%0.0001 bonus → çarpan olarak
+        let bonusMultiplier: number;
+
         if (comboBI > 1000000000n) {
-            bonusScalar = 1000000; // Overwhelming bonus
+            // 1B+ combo → tüm tier'lar maxlanır
+            bonusMultiplier = 1000000;
+        } else if (comboBI === 0n) {
+            bonusMultiplier = 1;
         } else {
-            bonusScalar = Number(comboBI) * parseFloat(LFA_CONFIG.DROP_BONUS_SCALAR);
+            // bonusMultiplier = combo × 0.0001
+            bonusMultiplier = Number(comboBI) * 0.0001;
+            if (bonusMultiplier < 1) bonusMultiplier = 1;
         }
 
-        // Apply bonus
-        dPrimal += bonusScalar;
-        dAncient += bonusScalar;
-        dParagon += bonusScalar;
-        dNormal += bonusScalar;
+        // Her tier'ın son şansı = base × bonusMultiplier (cap 100)
+        const dPrimal  = Math.min(LFA_CONFIG.BASE_DROP_RATES.Primal  * bonusMultiplier, 100);
+        const dAncient = Math.min(LFA_CONFIG.BASE_DROP_RATES.Ancient * bonusMultiplier, 100);
+        const dParagon = Math.min(LFA_CONFIG.BASE_DROP_RATES.Paragon * bonusMultiplier, 100);
+        const dNormal  = Math.min(LFA_CONFIG.BASE_DROP_RATES.Normal  * bonusMultiplier, 100);
+        const dBasic   = Math.min(LFA_CONFIG.BASE_DROP_RATES.Basic   * bonusMultiplier, 100);
 
         // Roll the RNG (0.0 to 100.0)
         const roll = Math.random() * 100;
 
-        // Waterfall evaluation (highest to lowest)
-        if (roll <= dPrimal) return "Primal";
-        if (roll <= dAncient) return "Ancient";
-        if (roll <= dParagon) return "Paragon";
-        if (roll <= dNormal) return "Normal";
-        
-        return "Basic"; // Basic is capped as fallback
+        // Waterfall: en yüksekten başla, ilk geçen kazanır
+        if (roll < dPrimal)  return "Primal";
+        if (roll < dAncient) return "Ancient";
+        if (roll < dParagon) return "Paragon";
+        if (roll < dNormal)  return "Normal";
+        if (roll < dBasic)   return "Basic";
+
+        return "None";
     }
 }
