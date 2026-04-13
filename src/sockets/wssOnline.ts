@@ -82,6 +82,11 @@ export function initWebSocketServer(wss: WebSocketServer) {
       logger.debug(`[WS] online set add: user=${userId} -> now=${onlineCheck}`);
     } catch {}
 
+    // Eski bağlantıyı kapat — aynı user'dan yeni bağlantı geldi
+    const existing = clients.get(userId);
+    if (existing && existing.ws !== ws) {
+      try { existing.ws.close(4000, 'Replaced by new connection'); } catch {}
+    }
     logger.info(`WS connected: ${userId}`);
     clients.set(userId, { ws, userId });
 
@@ -100,8 +105,14 @@ export function initWebSocketServer(wss: WebSocketServer) {
         clearTimeout(dirtyDebounceTimers.get(userId));
         dirtyDebounceTimers.delete(userId);
       }
-      clients.delete(userId);
-      logger.info(`WS disconnected: ${userId}`);
+      // Sadece kendi bağlantısıysa sil — yeni bağlantı override etmiş olabilir
+      const current = clients.get(userId);
+      if (current && current.ws === ws) {
+        clients.delete(userId);
+        logger.info(`WS disconnected: ${userId}`);
+      } else {
+        logger.info(`WS old connection closed: ${userId} (replaced)`);
+      }
       try {
         await publisher.sRem(REDIS_ONLINE_SET, userId);
       } catch {}
