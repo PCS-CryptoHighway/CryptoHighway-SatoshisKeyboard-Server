@@ -15,7 +15,20 @@ export const getPricesHandler = async (_req: Request, res: Response, next: NextF
 export const getChartHandler = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const symbol = (req.query.symbol as string) || 'BTC';
-    const interval = (req.query.interval as string) || '1D';
+
+    // Geriye uyumluluk: eski iOS "days" gönderiyor, yeni iOS "interval" gönderiyor
+    let interval = (req.query.interval as string) || '';
+    if (!interval && req.query.days) {
+      const days = parseInt(req.query.days as string) || 1;
+      if (days <= 1) interval = '1D';
+      else if (days <= 7) interval = '7D';
+      else if (days <= 30) interval = '1M';
+      else if (days <= 90) interval = '3M';
+      else if (days <= 365) interval = '1Y';
+      else interval = 'ALL';
+    }
+    if (!interval) interval = '1D';
+
     const chart = await getChart(symbol, interval);
     res.json({ data: chart });
   } catch (error) {

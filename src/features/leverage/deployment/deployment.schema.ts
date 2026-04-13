@@ -10,7 +10,12 @@ export const createOrderRequestSchema = z
           .string()
           .min(1, 'Symbol is required')
           .transform(s => s.toUpperCase().trim()),
-        side: z.nativeEnum(DeploymentSide),
+        side: z.string().transform(s => {
+          const upper = s.toUpperCase();
+          if (upper === 'LONG') return 'ATTACK' as DeploymentSide;
+          if (upper === 'SHORT') return 'REINFORCE' as DeploymentSide;
+          return upper as DeploymentSide;
+        }).pipe(z.nativeEnum(DeploymentSide)),
         type: z.nativeEnum(DeploymentType),
 
         // Not: optional, ama boş string gelirse invalid olsun
