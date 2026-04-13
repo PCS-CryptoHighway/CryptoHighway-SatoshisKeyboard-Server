@@ -72,6 +72,13 @@ export async function getUser(id: string) {
       throw new HttpError(403, 'Forbidden', { reason: 'NOT_ALLOWED' });
     }
     const lastLoginAt = new Date();
+
+    // Kullanıcı var mı kontrol et — yoksa 404
+    const exists = await prisma.user.findUnique({ where: { id }, select: { id: true } });
+    if (!exists) {
+      throw new HttpError(404, 'User not found');
+    }
+
     const user = await prisma.user.update({
       where: { id },
       data: { lastLoginAt },
