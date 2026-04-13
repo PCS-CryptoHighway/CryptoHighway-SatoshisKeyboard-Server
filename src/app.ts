@@ -23,6 +23,7 @@ import preRegistrationRouter from './features/pre-registration/pre-registration.
 import { initEventConsumers } from './core/config/eventBus';
 import memoryCoreRouter from './features/memoryCore/memoryCore.route';
 import photonRouter from './features/photon/photon.route';
+import marketRouter from './features/market/market.route';
 import friendRouter from './features/friend/friend.route';
 import activeMissionRouter from './features/leverage/activeMission/activeMission.route';
 import deploymentRouter from './features/leverage/deployment/deployment.route';
@@ -87,6 +88,7 @@ setupSwagger(app);
 app.use(rateLimit({ windowMs: 1 * 60 * 1000, max: process.env.NODE_ENV === 'test' ? 10000 : 300 }));
 
 app.use('/health', healthRouter);
+app.use('/market', marketRouter);
 app.use('/auth', authRouter);
 app.use('/pre-registrations', preRegistrationRouter);
 app.use('/avatars', avatarRouter);

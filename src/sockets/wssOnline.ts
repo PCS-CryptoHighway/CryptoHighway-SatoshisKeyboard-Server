@@ -48,6 +48,7 @@ function setAuthExpiryTimer(ws: AuthedSocket) {
 
 export function initWebSocketServer(wss: WebSocketServer) {
   logger.info('WS init: starting Online/Positions server');
+  startMarketPricePush();
 
   wss.on('connection', async (ws: AuthedSocket, req) => {
     const { query } = parse(req.url!, true);
@@ -470,6 +471,34 @@ async function pushCurrentLFAState(userId: string) {
   } catch (err) {
     logger.error(`Failed to push initial LFA state for ${userId}`, err);
   }
+}
+
+// Market price push — her 5 saniyede tüm client'lara fiyat gönder
+function startMarketPricePush() {
+  setInterval(async () => {
+    if (clients.size === 0) return;
+    try {
+      const coins = ['bitcoin', 'ethereum', 'binancecoin', 'solana'];
+      const symbolMap: Record<string, string> = {
+        bitcoin: 'BTC', ethereum: 'ETH', binancecoin: 'BNB', solana: 'SOL',
+      };
+      const prices: Record<string, number> = {};
+
+      for (const coin of coins) {
+        const cached = await publisher.get(`proxy:price:${coin}`);
+        if (cached) prices[symbolMap[coin]] = parseFloat(cached);
+      }
+
+      if (Object.keys(prices).length === 0) return;
+
+      const payload = JSON.stringify({ type: 'market:price_update', payload: { prices } });
+      clients.forEach(({ ws }) => {
+        if (ws.readyState === WebSocket.OPEN) {
+          try { ws.send(payload); } catch {}
+        }
+      });
+    } catch {}
+  }, 5000);
 }
 
 function sendToClient(userId: string, message: object) {
