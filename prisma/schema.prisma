@@ -1131,12 +1131,6 @@ model P2PTrade {
   dedupeKey          String?
   debitEntryId       String?
   creditEntryId      String?
-  escrowExpectedMemo String?
-  escrowFromAddress  String?
-  escrowTxId         String?
-  escrowConfirmedAt  DateTime?
-  payoutTxId         String?
-  refundTxId         String?
 
   expiresAt    DateTime?
   cancelReason String?
