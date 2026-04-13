@@ -18,7 +18,6 @@ export const handleLFAAction = async (
     sendToClient: (userId: string, message: object) => void
 ) => {
     try {
-        logger.info(`LFA action received: ${userId} payload=${JSON.stringify(payload)}`);
         // 1. Validate payload schema strictly
         const parsedAction = LFActionPayloadSchema.parse(payload);
 

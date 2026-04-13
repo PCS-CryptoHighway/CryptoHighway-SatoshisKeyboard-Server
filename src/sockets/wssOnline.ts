@@ -134,8 +134,6 @@ export function initWebSocketServer(wss: WebSocketServer) {
 async function handleClientMessage(ws: AuthedSocket, userId: string, messageString: string) {
   try {
     const message = JSON.parse(messageString);
-    logger.info(`WS msg (${userId}): type=${message.type}`);
-
     switch (message.type) {
       case 'subscribe': {
         const topics = Array.isArray(message.payload?.topics) ? message.payload.topics : [];
