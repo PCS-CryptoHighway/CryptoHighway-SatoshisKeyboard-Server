@@ -20,6 +20,14 @@ const COINGECKO_TO_SYMBOL: Record<string, string> = {
   solana: 'SOL',
 };
 
+// Kısa interval'ler için tick resolution mapping
+const TICK_INTERVALS = ['1s', '1m', '1h'] as const;
+type TickInterval = typeof TICK_INTERVALS[number];
+
+function isTickInterval(interval: string): interval is TickInterval {
+  return TICK_INTERVALS.includes(interval as TickInterval);
+}
+
 /**
  * Tüm coinlerin anlık fiyatları — Redis cache'ten
  */
@@ -37,31 +45,74 @@ export async function getPrices(): Promise<Record<string, number>> {
 }
 
 /**
- * Fiyat grafiği — CoinGecko market_chart proxy
- * days: 1, 7, 30, 90, 365
+ * Fiyat grafiği — interval'e göre:
+ *   1s, 1m, 1h → Redis tick history'den
+ *   1D, 7D, 1M, 3M, 1Y, ALL → CoinGecko market_chart'tan
  */
-export async function getChart(symbol: string, days: number = 1): Promise<number[][]> {
-  const coinId = SYMBOL_TO_COINGECKO[symbol.toUpperCase()];
+export async function getChart(symbol: string, interval: string = '1D'): Promise<number[][]> {
+  const sym = symbol.toUpperCase();
+
+  // Kısa interval: Redis tick history
+  if (isTickInterval(interval)) {
+    return getTickHistory(sym, interval);
+  }
+
+  // Uzun interval: CoinGecko
+  const days = intervalToDays(interval);
+  return getCoinGeckoChart(sym, days);
+}
+
+/**
+ * Redis tick history'den fiyat çek
+ */
+async function getTickHistory(symbol: string, interval: TickInterval): Promise<number[][]> {
+  const key = `market:ticks:${symbol}:${interval}`;
+  const ticks = await redisClient.zRangeWithScores(key, 0, -1);
+
+  return ticks.map(({ value }) => {
+    const [tsStr, priceStr] = value.split(':');
+    return [parseFloat(tsStr), parseFloat(priceStr)];
+  });
+}
+
+/**
+ * CoinGecko market_chart proxy (uzun periyotlar)
+ */
+async function getCoinGeckoChart(symbol: string, days: number): Promise<number[][]> {
+  const coinId = SYMBOL_TO_COINGECKO[symbol];
   if (!coinId) return [];
 
-  const cacheKey = `market:chart:${coinId}:${days}`;
+  const cgDays = days > 365 ? 'max' : days;
+  const cacheKey = `market:chart:${coinId}:${cgDays}`;
   const cached = await redisClient.get(cacheKey);
   if (cached) return JSON.parse(cached);
 
   try {
     const { data } = await axios.get(`${COINGECKO_BASE}/coins/${coinId}/market_chart`, {
-      params: { vs_currency: 'usd', days },
+      params: { vs_currency: 'usd', days: cgDays },
       headers: { 'User-Agent': 'CryptoHighway-Server/Proxy' },
       timeout: 10000,
     });
 
-    // data.prices = [[timestamp, price], [timestamp, price], ...]
     const prices = data.prices || [];
-    await redisClient.setEx(cacheKey, days <= 1 ? 60 : 300, JSON.stringify(prices));
+    const ttl = days <= 1 ? 60 : days > 365 ? 3600 : 300;
+    await redisClient.setEx(cacheKey, ttl, JSON.stringify(prices));
     return prices;
   } catch (err: any) {
     logger.warn('Market chart fetch failed', { symbol, days, error: err.message });
     return [];
+  }
+}
+
+function intervalToDays(interval: string): number {
+  switch (interval) {
+    case '1D': return 1;
+    case '7D': return 7;
+    case '1M': return 30;
+    case '3M': return 90;
+    case '1Y': return 365;
+    case 'ALL': return 1825;
+    default: return 1;
   }
 }
 

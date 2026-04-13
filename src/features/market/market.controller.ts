@@ -11,12 +11,12 @@ export const getPricesHandler = async (_req: Request, res: Response, next: NextF
   }
 };
 
-/** GET /market/chart?symbol=BTC&days=1 — fiyat grafiği */
+/** GET /market/chart?symbol=BTC&interval=1D — fiyat grafiği */
 export const getChartHandler = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const symbol = (req.query.symbol as string) || 'BTC';
-    const days = parseInt(req.query.days as string) || 1;
-    const chart = await getChart(symbol, days);
+    const interval = (req.query.interval as string) || '1D';
+    const chart = await getChart(symbol, interval);
     res.json({ data: chart });
   } catch (error) {
     next(error);
