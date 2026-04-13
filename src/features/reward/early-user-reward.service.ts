@@ -13,7 +13,7 @@ import { addUserItemByCode } from '../user/item/user.item.service';
 
 const EARLY_USER_TOTAL_SLOTS = 10_000;
 const EARLY_USER_REWARD_GOLD = new Decimal('3000');
-const EARLY_USER_REWARD_ITEMS = ['CPS_MASTER', 'ONEGETSU_MASTER', 'ITM_104'];
+const EARLY_USER_REWARD_ITEMS = ['APS_MASTER', 'OMEGATSU_MASTER', 'FIRE_MASTER'];
 
 export const tryGrantEarlyUserReward = async (userId: string) => {
   try {

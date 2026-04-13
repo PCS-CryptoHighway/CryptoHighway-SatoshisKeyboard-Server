@@ -135,8 +135,8 @@
     "categoryId": "item-category-3",
     "name": "Çoklayıcı",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
-    "itemCode": "ITM_014",
-    "description": "Çokluyor milleti",
+    "itemCode": "ATACK_MASTER",
+    "description": "Amplifies all combo damage by its enhancement level.",
     "status": "ACTIVE"
   },
   {

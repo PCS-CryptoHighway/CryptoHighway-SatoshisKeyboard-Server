@@ -179,12 +179,12 @@ export class LFAService {
         // 4. Modifier Pipeline — All Item Equipped Effects
         const effects = await getEquippedItemEffects(userId);
 
-        // ITM_014: +comboDamageBonus per action
+        // ATACK_MASTER: +comboDamageBonus per action
         if (effects.comboDamageBonus > 0 && appliedCombo > 0) {
             appliedCombo += effects.comboDamageBonus;
         }
 
-        // CPS_MASTER: +min(currentAPS, itemLevel) bonus damage per action
+        // APS_MASTER: +min(currentAPS, itemLevel) bonus damage per action
         if (effects.cpsMasterLimit > 0 && currentState) {
             const apsHistory: number[] = JSON.parse(currentState.aps_history ?? "[]");
             const recentAps = apsHistory.filter(ts => ts > now - 1000).length;
@@ -194,7 +194,7 @@ export class LFAService {
             }
         }
 
-        // MUGETSU_MASTER: Omegatsu çarpanı (çarpım: Omegatsu 10x × mugetsu level)
+        // OMEGATSU_MASTER: Omegatsu çarpanı (çarpım: Omegatsu 10x × omegatsu level)
         // Bu, lfa.redis.ts'teki comboMultiplier'ı etkiler — ama orası sabit 10x.
         // Mugetsu efektini burada appliedCombo'ya çarpan olarak uyguluyoruz.
         if (effects.mugetsuMultiplier > 0 && isOmegatsuActive && appliedCombo > 0) {

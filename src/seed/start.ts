@@ -351,21 +351,21 @@ async function seedMasterItems() {
   const lfaGame = await prisma.game.findFirst({ where: { gameCode: 'LFA' } });
   const masterItems = [
     {
-      itemCode: 'CPS_MASTER',
-      name: 'CPS Master',
-      description: 'Manipulates time and speed. Increases the max limit of your combo based on your CPS.',
+      itemCode: 'APS_MASTER',
+      name: 'APSMaster',
+      description: 'Amplifies damage based on your current APS. Limit equals item level.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433055.png',
     },
     {
-      itemCode: 'ONEGETSU_MASTER',
-      name: 'Onegetsu Master',
-      description: 'Focus your energy for the ultimate strike. Grants a massive multiplier during the Onegetsu window.',
+      itemCode: 'OMEGATSU_MASTER',
+      name: 'OmegatsuMaster',
+      description: 'Multiplies damage during Omegatsu boss phase. Level determines multiplier.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433060.png',
     },
     {
-      itemCode: 'ITM_104',
-      name: 'Fire',
-      description: 'Increases CPS with every N clicks. The more you tap, the faster you get.',
+      itemCode: 'FIRE_MASTER',
+      name: 'FireMaster',
+      description: 'Every 10 APS drops a fire charge. Each charge deals auto-combo damage every 0.1s. 100s lifetime.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/785/785116.png',
     },
   ];

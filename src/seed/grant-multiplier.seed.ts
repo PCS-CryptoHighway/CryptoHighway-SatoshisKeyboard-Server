@@ -3,7 +3,7 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 /**
- * Grants ITM_014 (Multiplier) at Primal +0 (internal level: 11010) 
+ * Grants ATACK_MASTER (AtackMaster) at Primal +0 (internal level: 11010) 
  * to user 'decision' and equips it for LFA.
  */
 async function main() {
@@ -40,8 +40,8 @@ async function main() {
     console.log(`  - ${r.role.name} (${r.role.status})`);
   }
   
-  // 1. Ensure ITM_014 exists in Item table (seed it if missing)
-  console.log('\n🌱 Ensuring ITM_014 exists...');
+  // 1. Ensure ATACK_MASTER exists in Item table (seed it if missing)
+  console.log('\n🌱 Ensuring ATACK_MASTER exists...');
   const lfaGame = await prisma.game.findUnique({ where: { gameCode: 'LFA' } });
   if (!lfaGame) {
     console.error('❌ LFA Game not found! Run master-items seed first.');
@@ -49,11 +49,11 @@ async function main() {
   }
   
   const item = await prisma.item.upsert({
-    where: { itemCode: 'ITM_014' },
+    where: { itemCode: 'ATACK_MASTER' },
     update: {},
     create: {
-      name: 'Multiplier',
-      itemCode: 'ITM_014',
+      name: 'AtackMaster',
+      itemCode: 'ATACK_MASTER',
       description: 'The Controller. Amplifies all combo damage by its enhancement level.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/6941/6941697.png',
       status: 'ACTIVE',
@@ -62,11 +62,11 @@ async function main() {
       gameId: lfaGame.id,
     },
   });
-  console.log(`✅ ITM_014 ready (${item.id})`);
+  console.log(`✅ ATACK_MASTER ready (${item.id})`);
   
   // 2. Grant Primal +0 (internal level: 11010) to user
   const PRIMAL_LEVEL = 11010; // Primal +0
-  console.log(`\n🎁 Granting ITM_014 at Primal +0 (level ${PRIMAL_LEVEL})...`);
+  console.log(`\n🎁 Granting ATACK_MASTER at Primal +0 (level ${PRIMAL_LEVEL})...`);
   
   const userItem = await prisma.userItem.upsert({
     where: {
@@ -107,7 +107,7 @@ async function main() {
   
   // Summary
   console.log('\n' + '='.repeat(50));
-  console.log(`🏆 DONE: ${user.username} now has ITM_014 | Multiplier | Primal +0`);
+  console.log(`🏆 DONE: ${user.username} now has ATACK_MASTER | AtackMaster | Primal +0`);
   console.log(`   Internal Level: ${PRIMAL_LEVEL}`);
   console.log(`   comboDamageBonus: ${PRIMAL_LEVEL} (every tap = +${PRIMAL_LEVEL} extra combo)`);
   console.log('='.repeat(50));
