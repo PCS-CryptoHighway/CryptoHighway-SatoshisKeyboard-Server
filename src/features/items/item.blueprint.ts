@@ -39,13 +39,29 @@ export const ITEM_BLUEPRINTS: Record<string, ItemStatBlueprint> = {
     paragonScaling: 1.0,
     translationKey: 'item_stats.fire_stacks',
   },
-  // AtackMaster: Her tap'e +level kadar bonus combo ekler
+  // AttackMaster: Her tap'e +level kadar bonus combo ekler
   ATACK_MASTER: {
     itemCode: 'ATACK_MASTER',
     baseStats: { comboDamageBonus: 0 },
     standardScaling: 1.0,
     paragonScaling: 1.0,
     translationKey: 'item_stats.combo_damage',
+  },
+  // RefineMaster: Refinement level cap — bu item olmadan o seviyeye basılamaz
+  REFINE_MASTER: {
+    itemCode: 'REFINE_MASTER',
+    baseStats: { refineCap: 0 },
+    standardScaling: 1.0,
+    paragonScaling: 1.0,
+    translationKey: 'item_stats.refine_cap',
+  },
+  // KeyboardMaster: Crypto leverage key — level + 1 = multiplier (max 1000x)
+  KEYBOARD: {
+    itemCode: 'KEYBOARD',
+    baseStats: { leverageMultiplier: 1 },
+    standardScaling: 1.0,
+    paragonScaling: 1.0,
+    translationKey: 'item_stats.leverage_multiplier',
   },
 };
 

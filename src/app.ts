@@ -42,6 +42,7 @@ import lfaRouter from './features/lfa/lfa.route';
 import statisticsRouter from './features/statistics/statistics.route';
 import statsPublicRouter from './features/statistics/statistics.public.route';
 import { appInfoPublicRouter, appInfoProtectedRouter } from './features/app/app.route';
+import disclaimerRouter from './features/app/disclaimer.route';
 import { refundRouter } from './features/refund';
 import marketplaceRouter from './features/marketplace/marketplace.route';
 
@@ -94,6 +95,7 @@ app.use('/pre-registrations', preRegistrationRouter);
 app.use('/avatars', avatarRouter);
 app.use('/logs', uiLogRouter);
 app.use('/app-info', appInfoPublicRouter);
+app.use('/app-disclaimer', disclaimerRouter);
 
 // Refund webhook - public (Google Pub/Sub)
 app.use('/refund', refundRouter);

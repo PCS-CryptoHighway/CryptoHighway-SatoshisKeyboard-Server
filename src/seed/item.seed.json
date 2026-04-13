@@ -113,10 +113,10 @@
     "id": "item-12",
     "gameId": "game-1",
     "categoryId": "item-category-3",
-    "name": "Ufuk Yırtan",
+    "name": "RefineMaster",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
-    "itemCode": "ITM_012",
-    "description": "Ufuk yırtıyormuş. Yani ben öyle duydum",
+    "itemCode": "REFINE_MASTER",
+    "description": "Refinement level kilidini açar. Bu item olmadan hedef seviyeye basılamaz. Kendisi kilitten muaftır.",
     "status": "ACTIVE"
   },
   {
@@ -133,7 +133,7 @@
     "id": "item-14",
     "gameId": "game-1",
     "categoryId": "item-category-3",
-    "name": "Çoklayıcı",
+    "name": "AttackMaster",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
     "itemCode": "ATACK_MASTER",
     "description": "Amplifies all combo damage by its enhancement level.",
@@ -219,6 +219,22 @@
           "multiplier": 10
         }
       ]
+    }
+  },
+  {
+    "id": "item-keyboard",
+    "gameId": "game-4",
+    "name": "Keyboard",
+    "imageUrl": "https://placehold.co/200x200?text=Keyboard",
+    "itemCode": "KEYBOARD",
+    "description": "Equip in slot 3 to unlock trading. Enhancement level determines your leverage multiplier: +0 = 1x, +1 = 2x, ..., +999 = 1000x.",
+    "status": "ACTIVE",
+    "consumable": false,
+    "metadata": {
+      "slot": 3,
+      "maxLevel": 999,
+      "color": "#00FF88",
+      "type": "leverage_key"
     }
   }
 ]

@@ -696,6 +696,16 @@ export async function equipUserItem(
       throw new HttpError(400, `Invalid slot: ${slot}. Valid slots are 1, 2, 3.`);
     }
 
+    // Slot 1 is exclusively reserved for LFA items
+    if (slot === 1 && gameSlug !== 'lfa') {
+      throw new HttpError(
+        403,
+        'Slot 1 is reserved for LFA items only.',
+        undefined,
+        'SLOT_1_LFA_ONLY',
+      );
+    }
+
     // UserItem'ın bu kullanıcıya ait olduğunu ve ilgili oyuna ait olduğunu kontrol et
     const userItem = await prisma.userItem.findFirst({
       where: {

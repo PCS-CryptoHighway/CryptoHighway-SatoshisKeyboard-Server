@@ -3,11 +3,19 @@ import { Decimal } from '@prisma/client/runtime/library';
 import redisClient from '../../../core/config/redis';
 
 // Symbol → CoinGecko ID mapping (internal, never sent to client)
+// Accepts multiple suffix formats: USD, USDT, P1X
 const SYMBOL_MAP: Record<string, string> = {
+  // USD pairs (primary)
   BTCUSD: 'bitcoin',
   ETHUSD: 'ethereum',
   BNBUSD: 'binancecoin',
   SOLUSD: 'solana',
+  // USDT pairs (Binance format — iOS compatibility)
+  BTCUSDT: 'bitcoin',
+  ETHUSDT: 'ethereum',
+  BNBUSDT: 'binancecoin',
+  SOLUSDT: 'solana',
+  // P1X pairs (legacy game-mode)
   BTCP1X: 'bitcoin',
   ETHP1X: 'ethereum',
   BNBP1X: 'binancecoin',

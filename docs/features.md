@@ -312,6 +312,35 @@ Konum: `src/features/signal`
 
 ---
 
+## App Disclaimer & Currency Config
+
+Konum: `src/features/app`
+
+- Amaç: App Store uyumluluğu için simülasyon disclaimer metinleri ve para birimi (`$`) konfigürasyonunu sunar.
+- Temel Endpointler:
+  - GET `/app-disclaimer` (Public, auth gereksiz)
+- Dosyalar:
+  - `disclaimer.config.ts`: Statik fallback disclaimer metinleri ve `DisclaimerPayload` arayüzü.
+  - `disclaimer.controller.ts`: DB override → statik fallback öncelik sırasıyla disclaimer döner.
+  - `disclaimer.route.ts`: Public endpoint tanımı ve OpenAPI dökümantasyonu.
+- Detay: `docs/feature_disclaimer.md`
+
+---
+
+## Keyboard-Sealed Leverage
+
+Konum: `src/features/leverage/deployment`
+
+- Amaç: Kripto pozisyon açmayı Keyboard item'ına bağlar. Klavye equip edilmeden trade yapılamaz; klavyenin seviyesi kaldıracı belirler (+0 = 1x, +999 = 1000x).
+- Etkilenen Endpointler:
+  - POST `/processing-queue` → Keyboard gerekli, yoksa `403 KEYBOARD_REQUIRED`
+- Slot Kuralları:
+  - Slot 1: Sadece LFA items (`403 SLOT_1_LFA_ONLY`)
+  - Slot 3: Keyboard equip noktası
+- Detay: `docs/feature_keyboard_leverage.md`
+
+---
+
 - Validasyon: Controller girişinde `validator` ile Zod şemaları uygulanır; servis içinde de komut şemaları ile ikinci bariyer sağlanır.
 - İzinler: Route seviyesinde `requirePermission(resource/ACTION, allowRoles)` kullanılır. `SUPER_ADMIN` her zaman geçer.
 - Dahili Bağlam: `SecurityContext` (core/context) ile istek akışı boyunca kullanıcı, roller ve izinler tutulur.

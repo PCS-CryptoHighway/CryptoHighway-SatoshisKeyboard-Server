@@ -42,15 +42,53 @@ const calculateLiquidationPrice = (
   }
 };
 
-const BADGE_SLOT_CRYPTO = 3;
-const BADGE_BASE_PARAGON = 1000;
+/** Keyboard item code — must be equipped in the crypto activity slot to trade. */
+const KEYBOARD_ITEM_CODE = 'KEYBOARD';
+/** Game slug for the crypto module (activity slot 3). */
+const CRYPTO_GAME_SLUG = 'crypto';
 
-const resolvePowerMultiplier = async (userId: string): Promise<number> => {
-  const badge = await prisma.userBadge.findUnique({
-    where: { userId_slot: { userId, slot: BADGE_SLOT_CRYPTO } },
+/**
+ * Resolves powerMultiplier from the equipped Keyboard item.
+ *
+ * The Keyboard can be in any of the 3 item sub-slots within the
+ * crypto activity slot. Its enhancement level sets the multiplier:
+ *
+ * - No keyboard equipped → 403 KEYBOARD_REQUIRED
+ * - Keyboard level 0 (+0) → 1x
+ * - Keyboard level 1 (+1) → 2x
+ * - …
+ * - Keyboard level 999 (+999) → 1000x
+ *
+ * The user CANNOT manually select leverage; it is entirely
+ * determined by the enhancement level of the equipped Keyboard.
+ */
+const resolveKeyboardMultiplier = async (userId: string): Promise<number> => {
+  // Find the keyboard in any sub-slot of the crypto activity slot
+  const equipped = await prisma.userItemEquipment.findFirst({
+    where: {
+      userId,
+      gameSlug: CRYPTO_GAME_SLUG,
+      userItem: { item: { itemCode: KEYBOARD_ITEM_CODE } },
+    },
+    include: {
+      userItem: {
+        include: { item: { select: { itemCode: true } } },
+      },
+    },
   });
-  if (!badge) return 1;
-  return Math.max(1, badge.paragon - BADGE_BASE_PARAGON + 1);
+
+  if (!equipped) {
+    throw new HttpError(
+      403,
+      'A Keyboard must be equipped in the Crypto slot to open a position.',
+      undefined,
+      'KEYBOARD_REQUIRED',
+    );
+  }
+
+  const MAX_KEYBOARD_LEVEL = 999;
+  const level = Math.min(equipped.userItem.level ?? 0, MAX_KEYBOARD_LEVEL);
+  return level + 1; // +0 → 1x, +999 → 1000x (hard cap)
 };
 
 export const createOrder = async (data: unknown) => {
@@ -60,7 +98,7 @@ export const createOrder = async (data: unknown) => {
     if (rawData.powerMultiplier != null) {
       powerMultiplier = rawData.powerMultiplier as number;
     } else {
-      powerMultiplier = await resolvePowerMultiplier(rawData.userId as string);
+      powerMultiplier = await resolveKeyboardMultiplier(rawData.userId as string);
     }
     const cmd = validate(createOrderCommandSchema, { ...rawData, powerMultiplier });
     const orderPool = getPoolByDeploymentSource(cmd.source ?? DeploymentSource.MARKETPLACE);

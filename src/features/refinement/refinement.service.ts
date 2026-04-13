@@ -11,7 +11,7 @@ const PARAGON_MAX = 1010;      // 10-1009 = Paragon, 1010 = Ancient +0
 const ANCIENT_MAX = 11010;     // 1010-11009 = Ancient, 11010 = Primal +0
 
 // ─── Constants ───────────────────────────────────────────────────────────────
-const REFINE_FIRE_ITEM_CODE = 'ITM_012';
+const REFINE_FIRE_ITEM_CODE = 'REFINE_MASTER';
 const COPY_SCROLL_ITEM_CODE = 'REFINEMENT_COPY_SCROLL';
 const BOOST_SCROLL_ITEM_CODE = 'REFINEMENT_BOOST_SCROLL';
 const BOOST_CHANCE_PER_SCROLL = 5;
@@ -30,7 +30,7 @@ function getTierInfo(level: number): TierInfo {
   if (level < STANDARD_MAX) return { tier: 'STANDARD', displayLevel: level };
   if (level < PARAGON_MAX) return { tier: 'PARAGON', displayLevel: level - STANDARD_MAX };
   if (level < ANCIENT_MAX) return { tier: 'ANCIENT', displayLevel: level - PARAGON_MAX };
-  return { tier: 'PRIMAL_ANCIENT', displayLevel: level - ANCIENT_MAX };
+  return { tier: 'PRIMAL_ANCIENT', displayLevel: 0 }; // Primal Ancient = MAX, no sub-levels
 }
 
 function getTierFloor(level: number): number {
@@ -49,17 +49,31 @@ function getMinSacrificeLevel(level: number): number {
   return ANCIENT_MAX;                             // Primal +0
 }
 
-// ─── Cost Formula ────────────────────────────────────────────────────────────
-const calcP1xCost = (targetLevel: number): number => 10_000 * Math.pow(2, targetLevel - 1);
-const calcGoldCost = (targetLevel: number): number => Math.pow(2, targetLevel - 1);
+// ─── Cost Formula (Linear: targetLevel × 1B $ + targetLevel GOLD) ────────────
+/**
+ * Cost = targetLevel × 1,000,000,000 $  +  targetLevel GOLD
+ *
+ * Examples:
+ *   +1  → $1,000,000,000     + 1 GOLD
+ *   +10 → $10,000,000,000    + 10 GOLD      (Paragon +0)
+ *   +1010 → $1,010,000,000,000 + 1010 GOLD  (Ancient +0)
+ *   +11010 → $11,010,000,000,000 + 11010 GOLD (Primal Ancient)
+ */
+const calcP1xCost = (targetLevel: number): number => targetLevel * 1_000_000_000;
+const calcGoldCost = (targetLevel: number): number => targetLevel;
 
-// ─── Chance Formula (same for every tier beyond Standard) ────────────────────
+// ─── Chance Formula (tier-independent, continuous from level 10 onward) ──────
+/**
+ * Standard (0-9):     100% — always succeeds
+ * Level 10+:          99% at level 10, decreasing by 0.0748% per level
+ *                     Floors at 25% around level ~1000
+ * Level 1000+:        Fixed 25% (including Primal Ancient at 11010)
+ */
 function calcBaseChance(level: number): number {
-  const tier = getTier(level);
-  if (tier === 'STANDARD') return 100;
-  const { displayLevel } = getTierInfo(level);
-  if (displayLevel <= 0) return 99;
-  const chance = 99 - (displayLevel - 1) * 0.0748;
+  if (level < STANDARD_MAX) return 100;
+  const distFromParagon = level - STANDARD_MAX; // 0 = first non-standard level
+  if (distFromParagon <= 0) return 99;
+  const chance = 99 - (distFromParagon - 1) * 0.0748;
   return Math.max(chance, 25);
 }
 
@@ -101,6 +115,17 @@ export const refineItem = async (
     }
 
     const currentLevel = targetItem.level;
+
+    // Primal Ancient (11010) = absolute MAX — cannot refine further
+    if (currentLevel >= ANCIENT_MAX) {
+      throw new HttpError(
+        400,
+        'Item is already at maximum level (Primal Ancient).',
+        undefined,
+        'ALREADY_MAX_LEVEL',
+      );
+    }
+
     const nextLevel = currentLevel + 1;
     const currentTier = getTier(currentLevel);
     const nextTierInfo = getTierInfo(nextLevel);
@@ -112,7 +137,9 @@ export const refineItem = async (
       where: { userId, item: { itemCode: REFINE_FIRE_ITEM_CODE } },
       orderBy: { level: 'desc' },
     });
-    if (!refineFireItem || refineFireItem.level < currentLevel) {
+    // RefineMaster is exempt from its own gate check (can self-refine freely)
+    if (targetItem.item.itemCode !== REFINE_FIRE_ITEM_CODE &&
+        (!refineFireItem || refineFireItem.level < currentLevel)) {
       const rfInfo = getTierInfo(currentLevel);
       throw new HttpError(
         400,
@@ -130,7 +157,7 @@ export const refineItem = async (
     if (payload.useCopyScroll) {
       // Copy Scroll: ONLY Standard +0→+8 (not +9→+10, not Paragon/Ancient/Primal)
       if (isTransitionToParagon || !isStandard) {
-        throw new HttpError(400, 'Copy Scroll only works for Standard +0 to +9 refinement');
+        throw new HttpError(400, 'Copy Scroll only works for Standard refinement (up to +9). Paragon transition requires a real sacrifice.');
       }
       const scrollDef = await tx.item.findUnique({ where: { itemCode: COPY_SCROLL_ITEM_CODE } });
       if (!scrollDef) throw new HttpError(500, 'Copy Scroll definition missing');
