@@ -19,7 +19,7 @@ async function main() {
     if (!existing) {
       // Find LFA game for category
       const game = await prisma.game.findFirst({ where: { slug: 'lfa-core' } });
-      const category = await prisma.itemCategory.findFirst();
+      const category = await prisma.category.findFirst();
       if (game && category) {
         await prisma.item.create({
           data: {
