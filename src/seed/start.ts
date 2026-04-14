@@ -235,12 +235,21 @@ async function seedGames() {
   for (const game of games) {
     const existingById = await prisma.game.findUnique({ where: { id: game.id } });
     if (existingById) {
+      // Sync name/slug if seed changed
+      await prisma.game.update({
+        where: { id: existingById.id },
+        data: { name: game.name, slug: game.slug, description: game.description },
+      });
       gameIdMap.set(game.id, existingById.id);
       continue;
     }
 
     const existingByCode = await prisma.game.findUnique({ where: { gameCode: game.gameCode } });
     if (existingByCode) {
+      await prisma.game.update({
+        where: { id: existingByCode.id },
+        data: { name: game.name, slug: game.slug, description: game.description },
+      });
       gameIdMap.set(game.id, existingByCode.id);
       continue;
     }
@@ -318,12 +327,21 @@ async function seedItems() {
 
     const existingById = await prisma.item.findUnique({ where: { id: item.id } });
     if (existingById) {
+      // Sync name/desc/itemCode if seed changed
+      await prisma.item.update({
+        where: { id: existingById.id },
+        data: { name: item.name, description: item.description, itemCode: item.itemCode },
+      });
       itemIdMap.set(item.id, existingById.id);
       continue;
     }
 
     const existingByCode = await prisma.item.findUnique({ where: { itemCode: item.itemCode } });
     if (existingByCode) {
+      await prisma.item.update({
+        where: { id: existingByCode.id },
+        data: { name: item.name, description: item.description },
+      });
       itemIdMap.set(item.id, existingByCode.id);
       continue;
     }

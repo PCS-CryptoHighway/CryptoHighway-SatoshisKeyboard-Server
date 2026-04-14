@@ -51,6 +51,13 @@ const MASTER_ITEMS = [
 async function main() {
   console.log('🔧 FULL PRODUCTION SYNC — Starting\n');
 
+  // Step 0: Rename game slug market → crypto if needed
+  const marketGame = await prisma.game.findFirst({ where: { slug: 'market' } });
+  if (marketGame) {
+    await prisma.game.update({ where: { id: marketGame.id }, data: { slug: 'crypto' } });
+    console.log('🎮 Renamed game slug: market → crypto');
+  }
+
   // Resolve game slugs to IDs
   const games = await prisma.game.findMany();
   const gameMap: Record<string, string> = {};
