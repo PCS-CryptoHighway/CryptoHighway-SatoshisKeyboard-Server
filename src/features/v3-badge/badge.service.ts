@@ -99,9 +99,10 @@ export const getBadgeSlot = async (userId: string, slot: number): Promise<BadgeS
     where: { game: { slug: gameSlug } },
     select: { itemCode: true },
   });
+  const equippedCodes = new Set(equippedItems.map(i => i.itemCode));
   const availablePassives = allModuleItems
     .map(i => i.itemCode)
-    .filter(code => code in ITEM_BLUEPRINTS);
+    .filter(code => code in ITEM_BLUEPRINTS && !equippedCodes.has(code));
 
   // selectedPassive ve passives
   let selectedPassive: string | null = null;
@@ -178,6 +179,12 @@ export const selectBadgePassive = async (
   });
   if (!moduleItem) {
     throw new HttpError(400, 'item_not_in_module_pool');
+  }
+
+  // Seçilen itemCode zaten equipped mi? Equipped item rozet pasifi olamaz.
+  const equippedCodes = equipped.map(e => e.userItem.item.itemCode);
+  if (equippedCodes.includes(itemCode)) {
+    throw new HttpError(400, 'Equipped item cannot be selected as badge passive', undefined, 'ITEM_ALREADY_EQUIPPED');
   }
 
   // itemCode'un blueprint'i var mı?
