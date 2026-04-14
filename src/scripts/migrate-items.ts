@@ -54,7 +54,7 @@ async function main() {
   // Resolve game slugs to IDs
   const games = await prisma.game.findMany();
   const gameMap: Record<string, string> = {};
-  games.forEach(g => { gameMap[g.slug] = g.id; });
+  games.forEach(g => { if (g.slug) gameMap[g.slug] = g.id; });
   console.log('🎮 Games:', Object.keys(gameMap).join(', '));
 
   const category = await prisma.category.findFirst();
