@@ -3,10 +3,11 @@
  * Runs periodically to snapshot user Net Worth.
  */
 import prisma from '../core/config/db';
+import logger from '../core/config/logger';
 import { calculateCurrentNetWorth } from '../features/p1xelScore/p1xelScore.service';
 
 export const runPortfolioSnapshot = async () => {
-  console.log('Starting Portfolio Snapshot...');
+  logger.info('Starting Portfolio Snapshot...');
 
   // Fetch all users with memoryCores
   // In production with millions of users, this should be batched or queue-based.
@@ -14,7 +15,7 @@ export const runPortfolioSnapshot = async () => {
     select: { id: true, userId: true },
   });
 
-  console.log(`Processing ${memoryCores.length} memoryCores...`);
+  logger.info(`Processing ${memoryCores.length} memoryCores...`);
 
   let count = 0;
   for (const memoryCore of memoryCores) {
@@ -31,11 +32,11 @@ export const runPortfolioSnapshot = async () => {
       });
       count++;
     } catch (error) {
-      console.error(`Failed to snapshot memoryCore ${memoryCore.id}:`, error);
+      logger.error(`Failed to snapshot memoryCore ${memoryCore.id}`, { error });
     }
   }
 
-  console.log(`Portfolio Snapshot completed. Processed ${count}/${memoryCores.length}.`);
+  logger.info(`Portfolio Snapshot completed. Processed ${count}/${memoryCores.length}.`);
 };
 
 // If run directly
@@ -43,7 +44,7 @@ if (require.main === module) {
   runPortfolioSnapshot()
     .then(() => process.exit(0))
     .catch(e => {
-      console.error(e);
+      logger.error('Portfolio worker failed', { error: e });
       process.exit(1);
     });
 }

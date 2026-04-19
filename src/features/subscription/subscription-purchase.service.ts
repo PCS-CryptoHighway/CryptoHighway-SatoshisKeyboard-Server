@@ -29,13 +29,28 @@ export const purchaseSubscription = async (data: {
 
     logger.debug('subscription.purchase.start', { userId, storeProductId, provider });
 
-    // StoreProduct'ı kontrol et
-    const storeProduct = await prisma.storeProduct.findUnique({
+    // StoreProduct'ı kontrol et (ID veya Apple/Google product ID ile arama)
+    let storeProduct = await prisma.storeProduct.findUnique({
       where: { id: storeProductId },
       include: {
         subscriptionPlans: true,
       },
     });
+
+    // UUID ile bulunamadıysa Apple/Google product ID ile dene
+    if (!storeProduct) {
+      storeProduct = await prisma.storeProduct.findFirst({
+        where: {
+          OR: [
+            { appleProductId: storeProductId },
+            { googleProductId: storeProductId },
+          ],
+        },
+        include: {
+          subscriptionPlans: true,
+        },
+      });
+    }
 
     if (!storeProduct) {
       throw new HttpError(404, 'Store product not found');

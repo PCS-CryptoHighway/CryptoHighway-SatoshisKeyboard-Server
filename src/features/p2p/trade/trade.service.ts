@@ -103,16 +103,19 @@ const offchainTrade = async (tx: TxOnly, cmd: CreateP2PTradeCommand, offer: P2PO
   }
 };
 
-// FIXME: Buraya daha sonra tekrar geleceğim şu anki çalışma durumunu düzeltmem lazım.
 /**
- * @deprecated Bu özellik geçici olarak devre dışı bırakılmıştır. Lütfen kullanmayınız.
+ * @deprecated On-chain P2P trading has been removed. Only off-chain (game network) trades are supported.
  */
-const onchainTrade = async (tx: TxOnly, cmd: CreateP2PTradeCommand, offer: P2POffer) => {
-  try {
-    // P2P on-chain trading removed — game network only
-    throw new HttpError(503, 'SERVICE_UNAVAILABLE');
-  } catch (error) {
-    if (error instanceof HttpError) throw error;
-    throw prismaProblems(error, 'P2PTrade');
-  }
+const onchainTrade = async (_tx: TxOnly, cmd: CreateP2PTradeCommand, offer: P2POffer) => {
+  logger.warn('onchainTrade attempted on deprecated flow', {
+    offerId: offer.id,
+    buyerId: cmd.buyerId,
+    flow: offer.flow,
+  });
+  throw new HttpError(
+    503,
+    'On-chain P2P trading is no longer supported. Please use off-chain trades.',
+    undefined,
+    'ONCHAIN_TRADE_UNAVAILABLE',
+  );
 };

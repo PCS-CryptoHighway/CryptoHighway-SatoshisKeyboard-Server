@@ -1,4 +1,5 @@
 import prisma from '../../core/config/db';
+import logger from '../../core/config/logger';
 import { NetWorthBreakdown, PnLResponse, PnlPeriod, UnifiedPnlStatsResponse } from './p1xelScore.types';
 import { getMemoryCoreByUserId } from '../memoryCore/memoryCore.service';
 import { getActiveMissionsWithPnl } from '../leverage/activeMission/activeMission.service';
@@ -167,9 +168,8 @@ export const getPnlStats = async (userId: string): Promise<PnLResponse> => {
   const snapshot7d = await getBaseSnapshot(7 * 24 * 60 * 60 * 1000);
   */
 
-  // Debug Logging
   const snapshot24h = await getBaseSnapshot(24 * 60 * 60 * 1000);
-  console.log('PnL Debug [24h]:', {
+  logger.debug('PnL Debug [24h]', {
     userId,
     current: current.total,
     foundSnapshotId: snapshot24h?.id,
@@ -179,7 +179,7 @@ export const getPnlStats = async (userId: string): Promise<PnLResponse> => {
   });
 
   const snapshot7d = await getBaseSnapshot(7 * 24 * 60 * 60 * 1000);
-  console.log('PnL Debug [7d]:', {
+  logger.debug('PnL Debug [7d]', {
     userId,
     foundSnapshotId: snapshot7d?.id,
     foundSnapshotDate: snapshot7d?.snapshotDate,
@@ -239,7 +239,7 @@ export const getUnifiedPnlStats = async (
       goldValue = balanceValue / goldPrice;
     }
   } catch (error) {
-    console.error('getUnifiedPnlStats: Error fetching memoryCore balance or gold price', error);
+    logger.error('getUnifiedPnlStats: Error fetching memoryCore balance or gold price', { error });
   }
 
   // Determine lookback date based on period
@@ -324,7 +324,7 @@ export const getUnifiedPnlStats = async (
       unrealizedEnergy += Number(pos.baseEnergy || 0);
     }
   } catch (error) {
-    console.error('getUnifiedPnlStats: Error fetching positions', error);
+    logger.error('getUnifiedPnlStats: Error fetching positions', { error });
   }
 
   const getTrend = (val: number): 'positive' | 'negative' | 'neutral' => {

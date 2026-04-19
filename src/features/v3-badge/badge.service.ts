@@ -223,37 +223,39 @@ export const syncBadgeOnEquipChange = async (userId: string, gameSlug: string): 
   const slot = GAME_SLOT_MAP[gameSlug];
   if (slot === undefined) return; // Bu gameSlug'ın badge slot'u yok
 
-  const equipped = await prisma.userItemEquipment.findMany({
-    where: { userId, gameSlug },
-    include: {
-      userItem: { select: { level: true } },
-    },
-  });
-
-  if (equipped.length >= REQUIRED_ITEMS) {
-    // Set complete — paragon güncelle
-    const totalLevel = equipped.reduce((sum, e) => sum + (e.userItem.level ?? 0), 0);
-    const paragon = BADGE_BASE_PARAGON + totalLevel;
-
-    const existing = await prisma.userBadge.findUnique({
-      where: { userId_slot: { userId, slot } },
+  await prisma.$transaction(async (tx) => {
+    const equipped = await tx.userItemEquipment.findMany({
+      where: { userId, gameSlug },
+      include: {
+        userItem: { select: { level: true } },
+      },
     });
 
-    if (existing) {
-      await prisma.userBadge.update({
-        where: { id: existing.id },
-        data: { paragon },
+    if (equipped.length >= REQUIRED_ITEMS) {
+      // Set complete — paragon güncelle
+      const totalLevel = equipped.reduce((sum, e) => sum + (e.userItem.level ?? 0), 0);
+      const paragon = BADGE_BASE_PARAGON + totalLevel;
+
+      const existing = await tx.userBadge.findUnique({
+        where: { userId_slot: { userId, slot } },
       });
+
+      if (existing) {
+        await tx.userBadge.update({
+          where: { id: existing.id },
+          data: { paragon },
+        });
+      }
+      // Badge yoksa ve henüz pasif seçilmediyse: badge oluşturma — kullanıcı pasif seçince oluşur
+
+      logger.debug('[Badge] synced paragon', { userId, slot, paragon });
+    } else {
+      // Set incomplete — badge deaktif et
+      await tx.userBadge.deleteMany({
+        where: { userId, slot },
+      });
+
+      logger.debug('[Badge] deactivated (set incomplete)', { userId, slot });
     }
-    // Badge yoksa ve henüz pasif seçilmediyse: badge oluşturma — kullanıcı pasif seçince oluşur
-
-    logger.debug('[Badge] synced paragon', { userId, slot, paragon });
-  } else {
-    // Set incomplete — badge deaktif et
-    await prisma.userBadge.deleteMany({
-      where: { userId, slot },
-    });
-
-    logger.debug('[Badge] deactivated (set incomplete)', { userId, slot });
-  }
+  });
 };

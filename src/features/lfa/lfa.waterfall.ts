@@ -53,12 +53,13 @@ export class LFAWaterfallService {
         // Roll the RNG (0.0 to 100.0)
         const roll = Math.random() * 100;
 
-        // Waterfall: en yüksekten başla, ilk geçen kazanır
-        if (roll < dPrimal)  return "Primal";
-        if (roll < dAncient) return "Ancient";
-        if (roll < dParagon) return "Paragon";
-        if (roll < dNormal)  return "Normal";
-        if (roll < dBasic)   return "Basic";
+        // Waterfall: kümülatif eşikler — yukarıdan aşağı, ilk geçen kazanır
+        let threshold = 0;
+        threshold += dPrimal;  if (roll < threshold) return "Primal";
+        threshold += dAncient; if (roll < threshold) return "Ancient";
+        threshold += dParagon; if (roll < threshold) return "Paragon";
+        threshold += dNormal;  if (roll < threshold) return "Normal";
+        threshold += dBasic;   if (roll < threshold) return "Basic";
 
         return "None";
     }

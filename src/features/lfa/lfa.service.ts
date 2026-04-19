@@ -184,7 +184,7 @@ export class LFAService {
             appliedCombo += effects.comboDamageBonus;
         }
 
-        // APS_MASTER: +min(currentAPS, itemLevel) bonus damage per action
+        // APS_MASTER: +min(currentAPS, itemLevel) bonus damage per action AND score during Omegatsu
         if (effects.cpsMasterLimit > 0 && currentState) {
             const apsHistory: number[] = JSON.parse(currentState.aps_history ?? "[]");
             const recentAps = apsHistory.filter(ts => ts > now - 1000).length;
@@ -192,15 +192,14 @@ export class LFAService {
             if (cpsMasterBonus > 0 && appliedCombo > 0) {
                 appliedCombo += cpsMasterBonus;
             }
+            // Include APS_MASTER bonus in appliedAps so it adds to score during Omegatsu
+            if (cpsMasterBonus > 0) {
+                appliedAps = (BigInt(appliedAps) + BigInt(cpsMasterBonus)).toString();
+            }
         }
 
-        // OMEGATSU_MASTER: Omegatsu çarpanı (çarpım: Omegatsu 10x × omegatsu level)
-        // Bu, lfa.redis.ts'teki comboMultiplier'ı etkiler — ama orası sabit 10x.
-        // Mugetsu efektini burada appliedCombo'ya çarpan olarak uyguluyoruz.
-        if (effects.mugetsuMultiplier > 0 && isOmegatsuActive && appliedCombo > 0) {
-            // Omegatsu zaten 10x yapıyor (redis'te). Mugetsu ek çarpan.
-            appliedCombo = appliedCombo * effects.mugetsuMultiplier;
-        }
+        // OMEGATSU_MASTER çarpanı Redis'teki comboMultiplier'da uygulanıyor.
+        // Burada tekrar çarpmıyoruz — çift çarpım olur.
 
         try {
             const updatedState = await processBiologicalInput(

@@ -6,7 +6,7 @@ import { publisher, PubSubEvent, subscriber } from '../core/config/redis';
 import { ActiveMission, ActiveMissionCloseReason } from '@prisma/client';
 import { closeActiveMission } from '../features/leverage/activeMission/activeMission.service';
 import { NOTIFICATION_CHANNEL } from '../workers/notification-event.worker';
-import { handleLFAAction } from '../features/lfa/lfa.socket';
+import { handleLFAAction, resendPendingDrop } from '../features/lfa/lfa.socket';
 import { formatHugeNumber } from '../features/lfa/lfa.service';
 import { getLFAState, initLFAState } from '../features/lfa/lfa.redis';
 
@@ -478,6 +478,9 @@ async function pushCurrentLFAState(userId: string) {
         fireStacks,
       },
     });
+
+    // Check for pending Omegatsu drops that failed to deliver before disconnect
+    await resendPendingDrop(userId, sendToClient);
   } catch (err) {
     logger.error(`Failed to push initial LFA state for ${userId}`, err);
   }

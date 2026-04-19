@@ -59,9 +59,10 @@ async function processFireTick(userId: string, nowMs: number) {
         let comboBN = BigInt(combo);
         comboBN += BigInt(fireStacks);
 
+        // Only update combo — do NOT touch last_damage_ts.
+        // Only biological input should prevent decay; fire is passive auto-combo.
         await redisClient.hSet(key, {
             combo: comboBN.toString(),
-            last_damage_ts: nowMs.toString(), // Fire da hasar = decay engellemesi
         });
 
         // Client'a güncel combo push et

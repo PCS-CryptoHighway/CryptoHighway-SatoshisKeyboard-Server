@@ -50,7 +50,38 @@ export const purchase = async (data: unknown) => {
     let transactionPayload: ItemTransactionPayload | TopupTransactionPayload;
 
     if (command.type === PurchaseType.ITEM) {
-      const item = await getCaravanItem(command.caravanItemId);
+      let item;
+      try {
+        item = await getCaravanItem(command.caravanItemId);
+      } catch {
+        // caravanItemId UUID ile bulunamadıysa Apple/Google product ID ile dene
+        const caravanItemByProductId = await prisma.caravanItem.findFirst({
+          where: {
+            storeProduct: {
+              OR: [
+                { appleProductId: command.caravanItemId },
+                { googleProductId: command.caravanItemId },
+              ],
+            },
+            status: 'ACTIVE',
+            startsAt: { lte: new Date() },
+            endsAt: { gt: new Date() },
+          },
+          include: {
+            storeProduct: true,
+            item: true,
+          },
+        });
+        if (!caravanItemByProductId) {
+          throw new HttpError(404, 'Caravan item not found');
+        }
+        item = {
+          ...caravanItemByProductId,
+          itemId: caravanItemByProductId.item.id,
+          appleProductId: caravanItemByProductId.storeProduct.appleProductId,
+          googleProductId: caravanItemByProductId.storeProduct.googleProductId,
+        };
+      }
       providerProductId =
         command.provider === PaymentProvider.APPLE ? item.appleProductId : item.googleProductId;
       transactionPayload = { type: PurchaseType.ITEM, itemId: item.itemId };

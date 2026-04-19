@@ -28,23 +28,26 @@ export class LFALeaderboardService {
             const invertedTs = (999999999999999n - nowBn).toString().padStart(16, '0');
             
             const lexicographicalKey = `${padScore}:${padAps}:${invertedTs}:${userId}`;
-            
-            // Lua atomik süzgeç: Lex score her zaman 0'dır, asıl yarış "Member" stringindedir.
-            // Eski skorunu bulup siler, ardından yeni (belki daha güçlü olan) rekoru ZADD'e ekler.
+
+            // O(1) update: lookup old key from a hash, ZREM it, ZADD new key, store new key in hash.
             const script = `
-               local existing = redis.call('ZRANGEBYLEX', KEYS[1], '-', '+')
-               for _, match in ipairs(existing) do
-                   if string.find(match, ':' .. ARGV[1] .. '$') then
-                       redis.call('ZREM', KEYS[1], match)
-                   end
+               local hashKey = KEYS[2]
+               local oldKey = redis.call('HGET', hashKey, ARGV[1])
+               if oldKey then
+                   redis.call('ZREM', KEYS[1], oldKey)
                end
                redis.call('ZADD', KEYS[1], 0, ARGV[2])
+               redis.call('HSET', hashKey, ARGV[1], ARGV[2])
             `;
-            
-            const keys = [DAILY_LEADERBOARD_KEY, WEEKLY_LEADERBOARD_KEY, MONTHLY_LEADERBOARD_KEY];
-            for (const key of keys) {
+
+            const periods = [
+                { zset: DAILY_LEADERBOARD_KEY,   hash: "lfa:leaderboard_keys:daily" },
+                { zset: WEEKLY_LEADERBOARD_KEY,  hash: "lfa:leaderboard_keys:weekly" },
+                { zset: MONTHLY_LEADERBOARD_KEY, hash: "lfa:leaderboard_keys:monthly" },
+            ];
+            for (const { zset, hash } of periods) {
                 await redisClient.eval(script, {
-                    keys: [key],
+                    keys: [zset, hash],
                     arguments: [userId, lexicographicalKey]
                 });
             }

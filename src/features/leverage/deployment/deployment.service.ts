@@ -104,7 +104,7 @@ export const createOrder = async (data: unknown) => {
     const orderPool = getPoolByDeploymentSource(cmd.source ?? DeploymentSource.MARKETPLACE);
     logger.debug('createOrder.start', { data, resolvedPowerMultiplier: powerMultiplier });
 
-    // ── Strategy Mode Enforcement ──
+    // ── Strategy Mode Enforcement (non-BARBELL checks before tx) ──
     const isManualOrder = (cmd.source ?? DeploymentSource.MARKETPLACE) !== DeploymentSource.MISSION;
     if (isManualOrder) {
       const memoryCore = await prisma.memoryCore.findUnique({ where: { userId: cmd.userId } });
@@ -121,24 +121,26 @@ export const createOrder = async (data: unknown) => {
           'MISSION_FOLLOW_NO_MANUAL',
         );
       }
-
-      // BARBELL mode: enforce 10% max risk
-      if (memoryCore.strategyMode === 'BARBELL') {
-        const { getAvailableMarketMargin } = await import('../../memoryCore/memoryCore.strategy');
-        const available = await getAvailableMarketMargin(cmd.userId);
-
-        if (new Decimal(cmd.baseEnergy).gt(available)) {
-          throw new HttpError(
-            409,
-            `Risk limit exceeded. Barbell Strategy limits market risk to 10%. Available: $${available.toFixed(0)}`,
-            undefined,
-            'BARBELL_RISK_EXCEEDED',
-          );
-        }
-      }
     }
 
     const { order, position } = await prisma.$transaction(async tx => {
+      // BARBELL mode: enforce 10% max risk INSIDE transaction to prevent race condition
+      if (isManualOrder) {
+        const memoryCoreInTx = await tx.memoryCore.findUnique({ where: { userId: cmd.userId } });
+        if (memoryCoreInTx?.strategyMode === 'BARBELL') {
+          const { getAvailableMarketMargin } = await import('../../memoryCore/memoryCore.strategy');
+          const available = await getAvailableMarketMargin(cmd.userId);
+
+          if (new Decimal(cmd.baseEnergy).gt(available)) {
+            throw new HttpError(
+              409,
+              `Risk limit exceeded. Barbell Strategy limits market risk to 10%. Available: $${available.toFixed(0)}`,
+              undefined,
+              'BARBELL_RISK_EXCEEDED',
+            );
+          }
+        }
+      }
       const fee = calculateFee(cmd.powerMultiplier);
       const feeCurrency = feeCurrencyForMode(cmd.mode);
       await reserveFunds(tx, {
@@ -361,6 +363,7 @@ export const editOrder = async (orderId: string, userId: string, data: unknown) 
         logger.error('CRITICAL: Failed to publish order updated event', { error });
       });
     logger.info('editOrder.success', { orderId });
+    return order;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Order');

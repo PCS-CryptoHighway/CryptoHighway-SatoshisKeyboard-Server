@@ -102,6 +102,9 @@ const increaseMissionEnergy = async (params: {
   sessionId: string;
 }) => {
   const marketPrice = await getPriceSafe(params.position.symbol);
+  if (marketPrice.lte(0)) {
+    throw new HttpError(503, 'Market price unavailable', undefined, 'PRICE_FETCH_FAILED');
+  }
 
   await prisma.$transaction(async tx => {
     const current = await tx.activeMission.findFirst({
@@ -181,6 +184,13 @@ const reconcileSignalPositions = async (params: {
           baseEnergy: targetEnergy,
           sessionId: params.sessionId,
         });
+        // Set missionLocked atomically at creation time to prevent race condition
+        if (opened.position) {
+          await prisma.activeMission.update({
+            where: { id: opened.position.id },
+            data: { missionLocked: true },
+          });
+        }
         addedEnergy = addedEnergy.plus(targetEnergy);
         results.push({
           symbol,
@@ -194,6 +204,11 @@ const reconcileSignalPositions = async (params: {
 
       if (!existing.missionSessionId || existing.missionSessionId !== params.sessionId) {
         await linkMissionToSession(existing.id, params.sessionId);
+        // Lock linked positions immediately
+        await prisma.activeMission.update({
+          where: { id: existing.id },
+          data: { missionLocked: true },
+        });
         results.push({
           symbol,
           status: 'LINKED',
@@ -210,6 +225,13 @@ const reconcileSignalPositions = async (params: {
           addEnergy: delta,
           sessionId: params.sessionId,
         });
+        // Lock scaled positions immediately
+        if (!existing.missionLocked) {
+          await prisma.activeMission.update({
+            where: { id: existing.id },
+            data: { missionLocked: true },
+          });
+        }
         addedEnergy = addedEnergy.plus(delta);
         results.push({
           symbol,
@@ -712,16 +734,7 @@ export const executeSignal = async (userId: string) => {
       targetEnergys: computed.targetMargins,
     });
 
-    // 6. Set missionLocked on opened/scaled positions
-    const positionIdsToLock = results
-      .filter(r => r.positionId && (r.status === 'OPENED' || r.status === 'SCALED' || r.status === 'LINKED'))
-      .map(r => r.positionId!);
-    if (positionIdsToLock.length > 0) {
-      await prisma.activeMission.updateMany({
-        where: { id: { in: positionIdsToLock } },
-        data: { missionLocked: true },
-      });
-    }
+    // 6. missionLocked is now set atomically inside reconcileSignalPositions
 
     const actionHappened = results.some(result => result.status === 'OPENED' || result.status === 'SCALED');
 

@@ -87,12 +87,12 @@ export const processBiologicalInput = async (
       let flatlineStreak = parseInt(data.flatline_streak ?? "0", 10);
       let lastAps = parseInt(data.last_aps ?? "0", 10);
 
-      if (currentAps > 5 && currentAps === lastAps) {
+      if (currentAps === lastAps) {
           flatlineStreak += 1;
-      } else if (currentAps !== lastAps) {
+      } else {
           flatlineStreak = 0;
-          lastAps = currentAps;
       }
+      lastAps = currentAps;
 
       // APS >35 = insan sınırı aşıldı → action REDDET
       if (currentAps > 35) {
@@ -154,7 +154,10 @@ export const processBiologicalInput = async (
           while (fireApsAccumulator >= 10) {
               fireStacks += 1;
               fireApsAccumulator -= 10;
-              fireLastStackTs = nowMs;
+              // Only set timestamp on the FIRST stack so the 100s timer is consistent
+              if (fireLastStackTs === 0) {
+                  fireLastStackTs = nowMs;
+              }
           }
 
           // Fire stack aktif → active set'e ekle (worker tarar)
@@ -191,8 +194,22 @@ export const processBiologicalInput = async (
            throw new Error("RETRY");
       }
 
-      // Fetch the correctly written state to return
-      return await getLFAState(userId) as LFARedisState;
+      // Transaction başarılı — yazılan değerleri direkt dön (race-free)
+      return {
+        combo: modifiedComboBN.toString(),
+        score: scoreBN.toString(),
+        last_damage_ts: nowMs.toString(),
+        dash_streak: newDashStreak.toString(),
+        aps_history: JSON.stringify(apsHistory),
+        peak_aps: peakAps.toString(),
+        omegatsu_end_ts: omegatsuEndTs,
+        consumed_combo: consumedComboTracker.toString(),
+        flatline_streak: flatlineStreak.toString(),
+        last_aps: lastAps.toString(),
+        fire_stacks: fireStacks.toString(),
+        fire_last_stack_ts: fireLastStackTs.toString(),
+        fire_aps_accumulator: fireApsAccumulator.toString(),
+      } as LFARedisState;
       
     } catch (e: any) {
       if (e.message === "RETRY") {

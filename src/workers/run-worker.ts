@@ -20,6 +20,12 @@ import { MarketDeploymentWorker } from './market.deployment.worker';
 import { startLFADecayWorker } from './lfa-decay.worker';
 import { startLFAFireWorker } from './lfa-fire.worker';
 import { startLFALeaderboardRewardWorker } from './lfa-leaderboard-reward.worker';
+import {
+  executeDailyCycleReset,
+  executeWeeklyCycleReset,
+  executeMonthlyCycleReset,
+} from './lfa-cycle.worker';
+import cron from 'node-cron';
 
 (async () => {
   logger.info('[WorkerRunner] bootstrap');
@@ -66,4 +72,22 @@ import { startLFALeaderboardRewardWorker } from './lfa-leaderboard-reward.worker
   startLFADecayWorker();
   startLFAFireWorker();
   startLFALeaderboardRewardWorker();
+
+  // LFA Cycle Reset Crons (leaderboard wipe + drop distribution)
+  cron.schedule('0 0 * * *', async () => {
+    logger.info('[LFA Cycle] Daily reset triggered');
+    await executeDailyCycleReset();
+  }, { timezone: 'UTC' });
+
+  cron.schedule('0 0 * * 1', async () => {
+    logger.info('[LFA Cycle] Weekly reset triggered');
+    await executeWeeklyCycleReset();
+  }, { timezone: 'UTC' });
+
+  cron.schedule('0 0 1 * *', async () => {
+    logger.info('[LFA Cycle] Monthly reset triggered');
+    await executeMonthlyCycleReset();
+  }, { timezone: 'UTC' });
+
+  logger.info('[WorkerRunner] LFA Cycle crons scheduled (daily/weekly/monthly)');
 })();

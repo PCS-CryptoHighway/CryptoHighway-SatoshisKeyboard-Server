@@ -6,7 +6,10 @@ import { LFALeaderboardService } from './lfa.leaderboard';
 import { resolveDrop } from './lfa.drop';
 import { LFA_CONFIG } from './lfa.config';
 import { leaderboardQueue } from '../leaderboard/leaderboard.queue';
+import redisClient from '../../core/config/redis';
 import logger from '../../core/config/logger';
+
+const PENDING_DROP_KEY = (userId: string) => `lfa:pending_drop:${userId}`;
 
 /**
  * Validates and processes real-time LFA biological inputs.
@@ -79,17 +82,29 @@ export const handleLFAAction = async (
                     // Resolve the drop tier into an actual item and grant it
                     const dropResult = await resolveDrop(userId, dropTier);
 
+                    const omegatsuPayload = {
+                        score: finalState.score,
+                        displayScore: formatHugeNumber(finalState.score),
+                        peakAPS: finalState.peak_aps,
+                        dropTier,
+                        drop: dropResult,
+                    };
+
+                    // Store pending drop in Redis before sending (survives disconnects)
+                    await redisClient.set(
+                        PENDING_DROP_KEY(userId),
+                        JSON.stringify(omegatsuPayload),
+                        { EX: 300 } // 5 minute TTL
+                    );
+
                     // Deliver the result to the client
                     sendToClient(userId, {
                         type: 'lfa:omegatsu_result',
-                        payload: {
-                            score: finalState.score,
-                            displayScore: formatHugeNumber(finalState.score),
-                            peakAPS: finalState.peak_aps,
-                            dropTier,
-                            drop: dropResult,
-                        }
+                        payload: omegatsuPayload,
                     });
+
+                    // Drop delivered successfully — remove pending key
+                    await redisClient.del(PENDING_DROP_KEY(userId));
                 } catch (err) {
                     logger.error(`Omegatsu Drop Waterfall calculation failed for ${userId}`, err);
                 }
@@ -100,4 +115,30 @@ export const handleLFAAction = async (
         logger.warn(`LFA Action Dropped / Invalid payload for user ${userId}: ${error.message}`);
     }
 }
+
+/**
+ * Check for pending Omegatsu drops on reconnect and re-deliver them.
+ * Called from wssOnline.ts pushCurrentLFAState.
+ */
+export const resendPendingDrop = async (
+    userId: string,
+    sendToClient: (userId: string, message: object) => void
+) => {
+    try {
+        const pending = await redisClient.get(PENDING_DROP_KEY(userId));
+        if (!pending) return;
+
+        const payload = JSON.parse(pending);
+        sendToClient(userId, {
+            type: 'lfa:omegatsu_result',
+            payload,
+        });
+
+        // Successfully re-delivered — remove pending key
+        await redisClient.del(PENDING_DROP_KEY(userId));
+        logger.info(`[LFA] Resent pending Omegatsu drop to ${userId} on reconnect`);
+    } catch (err) {
+        logger.error(`[LFA] Failed to resend pending drop for ${userId}`, err);
+    }
+};
 

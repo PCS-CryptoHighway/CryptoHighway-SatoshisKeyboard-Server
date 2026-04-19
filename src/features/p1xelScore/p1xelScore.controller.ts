@@ -1,5 +1,6 @@
 import { NextFunction, Response } from 'express';
 import { AuthRequest } from '../../core/types/request';
+import logger from '../../core/config/logger';
 import { getPnlStats, getUnifiedPnlStats } from './p1xelScore.service';
 import { processDailyMemoryCoreSnapshots } from '../../jobs/memoryCore.job';
 import { PnlPeriod } from './p1xelScore.types';
@@ -42,12 +43,12 @@ export const triggerPortfolioSnapshotHandler = async (
   try {
     const userId = req.user!.uid;
 
-    console.log(`Manual Portfolio Snapshot triggered by Admin (${userId})`);
+    logger.info(`Manual Portfolio Snapshot triggered by Admin`, { userId });
 
     // Trigger the job logic
     // Running in background to avoid timeout if many users
     processDailyMemoryCoreSnapshots().catch(err => {
-      console.error('Manual Snapshot Job Failed:', err);
+      logger.error('Manual Snapshot Job Failed', { error: err });
     });
 
     res.json({

@@ -47,7 +47,11 @@ export const recordActivity = async (
 
   const progress = await getOrCreateProgress(userId);
 
-  const lastActive = progress.lastActiveDate;
+  const rawLastActive = progress.lastActiveDate;
+  // Normalize lastActive to UTC midnight to ensure consistent date comparison
+  const lastActive = rawLastActive
+    ? new Date(Date.UTC(rawLastActive.getUTCFullYear(), rawLastActive.getUTCMonth(), rawLastActive.getUTCDate()))
+    : null;
   const yesterday = new Date(today);
   yesterday.setUTCDate(yesterday.getUTCDate() - 1);
 
