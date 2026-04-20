@@ -7,7 +7,7 @@ exports.createUserHandler = createUserHandler;
 exports.updateUserHandler = updateUserHandler;
 exports.deleteUserHandler = deleteUserHandler;
 exports.getUserHandler = getUserHandler;
-exports.getUserWalletHandler = getUserWalletHandler;
+exports.getUserMemoryCoreHandler = getUserMemoryCoreHandler;
 exports.listUsersHandler = listUsersHandler;
 exports.getUserActiveSubscriptionHandler = getUserActiveSubscriptionHandler;
 exports.getUserSubscriptionsHandler = getUserSubscriptionsHandler;
@@ -79,11 +79,11 @@ async function getUserHandler(req, res, next) {
     }
 }
 /** Kullanıcının cüzdanını getirir. */
-async function getUserWalletHandler(req, res, next) {
+async function getUserMemoryCoreHandler(req, res, next) {
     try {
         const { id: userId } = req.params;
-        const wallet = await (0, user_service_1.getUserWallet)(userId);
-        res.status(200).json(wallet);
+        const memoryCore = await (0, user_service_1.getUserMemoryCore)(userId);
+        res.status(200).json(memoryCore);
     }
     catch (error) {
         next(error);

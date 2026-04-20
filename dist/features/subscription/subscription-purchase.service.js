@@ -27,13 +27,27 @@ const purchaseSubscription = async (data) => {
         const userId = ctx.userId;
         const { storeProductId, receipt, provider } = data;
         logger_1.default.debug('subscription.purchase.start', { userId, storeProductId, provider });
-        // StoreProduct'ı kontrol et
-        const storeProduct = await db_1.default.storeProduct.findUnique({
+        // StoreProduct'ı kontrol et (ID veya Apple/Google product ID ile arama)
+        let storeProduct = await db_1.default.storeProduct.findUnique({
             where: { id: storeProductId },
             include: {
                 subscriptionPlans: true,
             },
         });
+        // UUID ile bulunamadıysa Apple/Google product ID ile dene
+        if (!storeProduct) {
+            storeProduct = await db_1.default.storeProduct.findFirst({
+                where: {
+                    OR: [
+                        { appleProductId: storeProductId },
+                        { googleProductId: storeProductId },
+                    ],
+                },
+                include: {
+                    subscriptionPlans: true,
+                },
+            });
+        }
         if (!storeProduct) {
             throw new error_1.HttpError(404, 'Store product not found');
         }

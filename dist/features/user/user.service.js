@@ -8,7 +8,7 @@ exports.getUser = getUser;
 exports.updateUser = updateUser;
 exports.deleteUser = deleteUser;
 exports.listUsers = listUsers;
-exports.getUserWallet = getUserWallet;
+exports.getUserMemoryCore = getUserMemoryCore;
 exports.getUserByUsername = getUserByUsername;
 exports.existsByUsername = existsByUsername;
 exports.existsByEmail = existsByEmail;
@@ -22,7 +22,7 @@ const problems_1 = require("../../utils/problems");
 const client_1 = require("@prisma/client");
 const permission_service_1 = require("../../core/services/permission.service");
 const role_service_1 = require("../role/role.service");
-const wallet_service_1 = require("../wallet/wallet.service");
+const memoryCore_service_1 = require("../memoryCore/memoryCore.service");
 const filter_parser_1 = require("../../utils/filter-parser");
 const deployment_by_1 = require("../../utils/deployment-by");
 const user_config_1 = require("./user.config");
@@ -43,7 +43,7 @@ async function createUser(data) {
             });
             logger_1.default.info('user.created', { user });
             await (0, role_service_1.assignRole)({ userId: user.id, roleName: 'USER', assignedBy: user.id }, tx);
-            await (0, wallet_service_1.createWallet)(user.id, tx);
+            await (0, memoryCore_service_1.createMemoryCore)(user.id, tx);
             logger_1.default.info('user.create.end');
             return { data: user };
         });
@@ -82,6 +82,11 @@ async function getUser(id) {
             throw new error_1.HttpError(403, 'Forbidden', { reason: 'NOT_ALLOWED' });
         }
         const lastLoginAt = new Date();
+        // Kullanıcı var mı kontrol et — yoksa 404
+        const exists = await db_1.default.user.findUnique({ where: { id }, select: { id: true } });
+        if (!exists) {
+            throw new error_1.HttpError(404, 'User not found');
+        }
         const user = await db_1.default.user.update({
             where: { id },
             data: { lastLoginAt },
@@ -110,7 +115,7 @@ async function getUser(id) {
         };
         // Remove the raw relation from the response
         const { userRoles, userSubscriptions, ...userWithoutRelations } = formattedUser;
-        return { data: { ...userWithoutRelations, roles: formattedUser.roles, subscriptions: formattedUser.subscriptions } };
+        return { data: { ...userWithoutRelations, subscriptions: formattedUser.subscriptions } };
     }
     catch (error) {
         if (error instanceof error_1.HttpError)
@@ -210,22 +215,22 @@ async function listUsers(req) {
         throw (0, problems_1.prismaProblems)(error, 'User');
     }
 }
-async function getUserWallet(id) {
+async function getUserMemoryCore(id) {
     try {
-        logger_1.default.debug('user.wallet.get.start', { id });
+        logger_1.default.debug('user.memoryCore.get.start', { id });
         const isAdmin = (0, permission_service_1.hasRole)('ADMIN');
         if (!isAdmin && id !== (0, context_1.getSecureContext)()?.userId) {
             throw new error_1.HttpError(403, 'Forbidden', { reason: 'NOT_ALLOWED' });
         }
-        let wallet = await db_1.default.wallet.findUnique({
+        let memoryCore = await db_1.default.memoryCore.findUnique({
             where: { userId: id },
         });
-        if (!wallet) {
-            await (0, wallet_service_1.createWallet)(id);
+        if (!memoryCore) {
+            await (0, memoryCore_service_1.createMemoryCore)(id);
         }
-        const walletWithBtc = await (0, wallet_service_1.getWalletByUserId)(id);
-        logger_1.default.info('user.wallet.get.success', { id, found: Boolean(walletWithBtc) });
-        return { data: walletWithBtc };
+        const memoryCoreWithBtc = await (0, memoryCore_service_1.getMemoryCoreByUserId)(id);
+        logger_1.default.info('user.memoryCore.get.success', { id, found: Boolean(memoryCoreWithBtc) });
+        return { data: memoryCoreWithBtc };
     }
     catch (error) {
         if (error instanceof error_1.HttpError)

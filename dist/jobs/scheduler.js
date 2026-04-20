@@ -41,11 +41,12 @@ const node_cron_1 = __importDefault(require("node-cron"));
 const logger_1 = __importDefault(require("../core/config/logger"));
 const caravan_job_1 = require("./caravan.job");
 const reward_job_1 = require("./reward.job");
-const wallet_job_1 = require("./wallet.job");
+const memoryCore_job_1 = require("./memoryCore.job");
 const leaderboard_config_1 = require("../features/leaderboard/leaderboard.config");
 const leaderboard_reward_service_1 = require("../features/leaderboard/reward/leaderboard.reward.service");
 const market_deployment_expiration_job_1 = require("./market.deployment.expiration.job");
 const coingecko_proxy_job_1 = require("./coingecko.proxy.job");
+// LFA cycle reset is now handled by lfa-leaderboard-reward.worker.ts cron jobs
 const initializeJobs = () => {
     logger_1.default.info('Scheduler service initializing...');
     /**
@@ -77,26 +78,13 @@ const initializeJobs = () => {
     }, {
         timezone: 'UTC',
     });
-    // Hourly Wallet Snapshot (Rolling PnL destegi icin)
+    // Hourly MemoryCore Snapshot (Rolling PnL destegi icin)
     node_cron_1.default.schedule('0 * * * *', async () => {
-        logger_1.default.info('cron:wallet.snapshot.triggered', {
+        logger_1.default.info('cron:memoryCore.snapshot.triggered', {
             time: new Date().toISOString(),
         });
-        await (0, wallet_job_1.processDailyWalletSnapshots)();
-        logger_1.default.info('cron:wallet.snapshot.completed', {
-            time: new Date().toISOString(),
-        });
-    }, {
-        timezone: 'UTC',
-    });
-    // Trading bot execution - Her 5 dakikada bir botlari calistir
-    node_cron_1.default.schedule('*/5 * * * *', async () => {
-        logger_1.default.info('cron:bot.trading.triggered', {
-            time: new Date().toISOString(),
-        });
-        const { enqueueBotExecution } = await Promise.resolve().then(() => __importStar(require('../features/bot/bot.queue')));
-        await enqueueBotExecution({ type: 'RUN_ALL_BOTS' });
-        logger_1.default.info('cron:bot.trading.queued', {
+        await (0, memoryCore_job_1.processDailyMemoryCoreSnapshots)();
+        logger_1.default.info('cron:memoryCore.snapshot.completed', {
             time: new Date().toISOString(),
         });
     }, {
@@ -145,19 +133,20 @@ const initializeJobs = () => {
                 await (0, leaderboard_reward_service_1.distributeLeaderboardRewards)(board, 'MONTHLY', 1);
             }
         }
+        // Note: LFA leaderboard cycle reset and rewards are handled by lfa-leaderboard-reward.worker.ts
         logger_1.default.info('cron:leaderboard.rewards.completed', {
             time: new Date().toISOString(),
         });
     }, {
         timezone: 'UTC',
     });
-    // CoinGecko Redis Proxy Cache Job - Her 15 saniyede bir
-    node_cron_1.default.schedule('*/15 * * * * *', async () => {
+    // CoinGecko Redis Proxy Cache Job - Her 30 saniyede bir
+    node_cron_1.default.schedule('*/30 * * * * *', async () => {
         await (0, coingecko_proxy_job_1.processCoinGeckoProxy)();
     }, {
         timezone: 'UTC',
     });
-    logger_1.default.info('Scheduler service initialized. [8] jobs running.');
+    logger_1.default.info('Scheduler service initialized. [9] jobs running.');
 };
 exports.initializeJobs = initializeJobs;
 //# sourceMappingURL=scheduler.js.map

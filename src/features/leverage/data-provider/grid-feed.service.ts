@@ -8,17 +8,14 @@ const SYMBOL_MAP: Record<string, string> = {
   // USD pairs (primary)
   BTCUSD: 'bitcoin',
   ETHUSD: 'ethereum',
-  BNBUSD: 'binancecoin',
   SOLUSD: 'solana',
-  // USDT pairs (Binance format — iOS compatibility)
+  // USDT pairs (iOS compatibility)
   BTCUSDT: 'bitcoin',
   ETHUSDT: 'ethereum',
-  BNBUSDT: 'binancecoin',
   SOLUSDT: 'solana',
   // P1X pairs (legacy game-mode)
   BTCP1X: 'bitcoin',
   ETHP1X: 'ethereum',
-  BNBP1X: 'binancecoin',
   SOLP1X: 'solana',
 };
 
@@ -26,7 +23,6 @@ const SYMBOL_MAP: Record<string, string> = {
 const FALLBACK_PRICES: Record<string, number> = {
   bitcoin: 50000,
   ethereum: 3000,
-  binancecoin: 600,
   solana: 140,
 };
 

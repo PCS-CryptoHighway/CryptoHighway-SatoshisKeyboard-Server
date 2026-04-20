@@ -12,6 +12,9 @@ const firebase_1 = __importDefault(require("../core/config/firebase"));
 const redis_1 = require("../core/config/redis");
 const activeMission_service_1 = require("../features/leverage/activeMission/activeMission.service");
 const notification_event_worker_1 = require("../workers/notification-event.worker");
+const lfa_socket_1 = require("../features/lfa/lfa.socket");
+const lfa_service_1 = require("../features/lfa/lfa.service");
+const lfa_redis_1 = require("../features/lfa/lfa.redis");
 const POSITION_CHANGE_CHANNEL = 'activeMissions:change';
 const PCS_UPDATE_CHANNEL = 'pcs:update';
 const EQUITY_UPDATE_CHANNEL = 'equity:update';
@@ -38,6 +41,7 @@ function setAuthExpiryTimer(ws) {
 }
 function initWebSocketServer(wss) {
     logger_1.default.info('WS init: starting Online/Positions server');
+    startMarketPricePush();
     wss.on('connection', async (ws, req) => {
         const { query } = (0, url_1.parse)(req.url, true);
         const token = query.token;
@@ -55,7 +59,7 @@ function initWebSocketServer(wss) {
             ws.uid = userId;
             ws.tokenExp = decoded.exp * 1000;
             setAuthExpiryTimer(ws);
-            ws.subscriptions = new Set();
+            ws.subscriptions = new Set(['pcs', 'activeMissions', 'presence']);
             ws.watchPositions = new Set();
         }
         catch (err) {
@@ -72,9 +76,19 @@ function initWebSocketServer(wss) {
             logger_1.default.debug(`[WS] online set add: user=${userId} -> now=${onlineCheck}`);
         }
         catch { }
+        // Eski bağlantıyı kapat — aynı user'dan yeni bağlantı geldi
+        const existing = clients.get(userId);
+        if (existing && existing.ws !== ws) {
+            try {
+                existing.ws.close(4000, 'Replaced by new connection');
+            }
+            catch { }
+        }
         logger_1.default.info(`WS connected: ${userId}`);
         clients.set(userId, { ws, userId });
         broadcastOnlineCount();
+        // Push current LFA state on connect — so client sees real combo immediately
+        pushCurrentLFAState(userId);
         ws.on('message', buf => {
             logger_1.default.debug(`WS msg from ${userId}: ${buf}B`);
             handleClientMessage(ws, userId, buf.toString());
@@ -84,8 +98,15 @@ function initWebSocketServer(wss) {
                 clearTimeout(dirtyDebounceTimers.get(userId));
                 dirtyDebounceTimers.delete(userId);
             }
-            clients.delete(userId);
-            logger_1.default.info(`WS disconnected: ${userId}`);
+            // Sadece kendi bağlantısıysa sil — yeni bağlantı override etmiş olabilir
+            const current = clients.get(userId);
+            if (current && current.ws === ws) {
+                clients.delete(userId);
+                logger_1.default.info(`WS disconnected: ${userId}`);
+            }
+            else {
+                logger_1.default.info(`WS old connection closed: ${userId} (replaced)`);
+            }
             try {
                 await redis_1.publisher.sRem(REDIS_ONLINE_SET, userId);
             }
@@ -108,9 +129,11 @@ function initWebSocketServer(wss) {
 async function handleClientMessage(ws, userId, messageString) {
     try {
         const message = JSON.parse(messageString);
+        logger_1.default.info(`WS message from ${userId}: type=${message.type}`);
         switch (message.type) {
             case 'subscribe': {
                 const topics = Array.isArray(message.payload?.topics) ? message.payload.topics : [];
+                logger_1.default.info(`WS subscribe from ${userId}: topics=${JSON.stringify(topics)}`);
                 for (const t of topics) {
                     if (t === 'presence' || t === 'pcs' || t === 'activeMissions' || t === 'notifications') {
                         ws.subscriptions.add(t);
@@ -239,6 +262,10 @@ async function handleClientMessage(ws, userId, messageString) {
                 }
                 break;
             }
+            case 'lfa:action': {
+                await (0, lfa_socket_1.handleLFAAction)(userId, message.payload, sendToClient);
+                break;
+            }
             default: {
                 logger_1.default.warn(`WS unknown msg type (${userId}): ${message.type}`);
                 sendToClient(userId, {
@@ -297,21 +324,31 @@ async function initializeRedisSubscriptionsForWs(wss) {
         logger_1.default.info(`WS: subscribed ${POSITION_CHANGE_CHANNEL}`);
         await redis_1.subscriber.subscribe(PCS_UPDATE_CHANNEL, message => {
             try {
+                logger_1.default.info(`WS Redis pcs:update received, clients=${clients.size}`);
                 const evt = JSON.parse(message);
                 if (!evt?.payload?.userId)
                     return;
                 const clientInfo = clients.get(evt.payload.userId);
-                if (!clientInfo)
+                if (!clientInfo) {
+                    logger_1.default.info(`WS pcs:update - no client for ${evt.payload.userId}`);
                     return;
+                }
                 const { ws } = clientInfo;
-                if (ws.readyState !== ws_1.WebSocket.OPEN)
+                if (ws.readyState !== ws_1.WebSocket.OPEN) {
+                    logger_1.default.info(`WS pcs:update - ws not open for ${evt.payload.userId}`);
                     return;
-                if (!ws.subscriptions?.has('pcs'))
+                }
+                if (!ws.subscriptions?.has('pcs')) {
+                    logger_1.default.info(`WS pcs:update - no pcs sub for ${evt.payload.userId}, subs=${JSON.stringify([...(ws.subscriptions ?? [])])}`);
                     return;
+                }
                 if (ws.watchPositions &&
                     ws.watchPositions.size > 0 &&
-                    !ws.watchPositions.has(evt.payload.positionId))
+                    !ws.watchPositions.has(evt.payload.positionId)) {
+                    logger_1.default.info(`WS pcs:update - position ${evt.payload.positionId} not watched`);
                     return;
+                }
+                logger_1.default.info(`WS sending pnlUpdate to ${evt.payload.userId}`);
                 sendToClient(evt.payload.userId, { type: 'pnlUpdate', payload: evt.payload });
             }
             catch (e) {
@@ -332,6 +369,7 @@ async function initializeRedisSubscriptionsForWs(wss) {
                     return;
                 if (!ws.subscriptions?.has('pcs'))
                     return; // aynı topic altında gönderiyoruz
+                logger_1.default.info(`WS sending equityUpdate to ${evt.payload.userId}`);
                 sendToClient(evt.payload.userId, { type: 'equityUpdate', payload: evt.payload });
             }
             catch (e) {
@@ -365,10 +403,106 @@ async function initializeRedisSubscriptionsForWs(wss) {
             }
         });
         logger_1.default.info(`WS: subscribed ${notification_event_worker_1.NOTIFICATION_CHANNEL}`);
+        // Subscribe to LFA Decay updates — push combo drops to clients in real-time
+        await redis_1.subscriber.subscribe('lfa:decay_update', (msg) => {
+            try {
+                const evt = JSON.parse(msg);
+                if (!evt?.userId)
+                    return;
+                const rawCombo = evt.combo;
+                const rawScore = evt.score ?? "0";
+                sendToClient(evt.userId, {
+                    type: 'lfa:state_update',
+                    payload: {
+                        rawCombo,
+                        displayCombo: rawCombo,
+                        rawScore,
+                        displayScore: (0, lfa_service_1.formatHugeNumber)(rawScore),
+                        isOmegatsuActive: false,
+                        isOmegatsuTriggered: false,
+                        p1xEarned: "0",
+                        fireStacks: 0,
+                    },
+                });
+            }
+            catch (e) {
+                logger_1.default.error(`Redis lfa:decay_update parse error: ${String(e)}`);
+            }
+        });
+        logger_1.default.info('WS: subscribed lfa:decay_update');
     }
     catch (err) {
         logger_1.default.error(`WS: Redis subscribe fail: ${String(err)}`);
     }
+}
+async function pushCurrentLFAState(userId) {
+    try {
+        await (0, lfa_redis_1.initLFAState)(userId);
+        const state = await (0, lfa_redis_1.getLFAState)(userId);
+        if (!state)
+            return;
+        const now = Date.now();
+        const omegatsuEndTs = parseInt(state.omegatsu_end_ts ?? "0", 10);
+        const isOmegatsuActive = omegatsuEndTs > 0 && now <= omegatsuEndTs;
+        // Fire expiry check — 100s geçtiyse stack'ler sönmüş
+        let fireStacks = parseInt(state.fire_stacks ?? "0", 10);
+        const fireLastStackTs = parseInt(state.fire_last_stack_ts ?? "0", 10);
+        if (fireStacks > 0 && fireLastStackTs > 0 && (now - fireLastStackTs) >= 100_000) {
+            fireStacks = 0;
+            // Redis'te de sıfırla
+            const key = `lfa:state:${userId}`;
+            redis_1.publisher.hSet(key, { fire_stacks: "0", fire_aps_accumulator: "0" }).catch(() => { });
+        }
+        sendToClient(userId, {
+            type: 'lfa:state_update',
+            payload: {
+                rawCombo: state.combo,
+                displayCombo: state.combo,
+                rawScore: state.score,
+                displayScore: (0, lfa_service_1.formatHugeNumber)(state.score),
+                isOmegatsuActive,
+                isOmegatsuTriggered: false,
+                p1xEarned: "0",
+                fireStacks,
+            },
+        });
+        // Check for pending Omegatsu drops that failed to deliver before disconnect
+        await (0, lfa_socket_1.resendPendingDrop)(userId, sendToClient);
+    }
+    catch (err) {
+        logger_1.default.error(`Failed to push initial LFA state for ${userId}`, err);
+    }
+}
+// Market price push — her 3 saniyede tüm client'lara fiyat gönder
+function startMarketPricePush() {
+    setInterval(async () => {
+        if (clients.size === 0)
+            return;
+        try {
+            const coins = ['bitcoin', 'ethereum', 'solana'];
+            const symbolMap = {
+                bitcoin: 'BTC', ethereum: 'ETH', solana: 'SOL',
+            };
+            const prices = {};
+            for (const coin of coins) {
+                const cached = await redis_1.publisher.get(`proxy:price:${coin}`);
+                if (cached)
+                    prices[symbolMap[coin]] = parseFloat(cached);
+            }
+            if (Object.keys(prices).length === 0)
+                return;
+            const payload = JSON.stringify({ type: 'market:price_update', payload: { prices } });
+            clients.forEach(({ ws }) => {
+                if (ws.readyState === ws_1.WebSocket.OPEN) {
+                    try {
+                        ws.send(payload);
+                    }
+                    catch { }
+                }
+            });
+        }
+        catch { }
+    }, 3000);
 }
 function sendToClient(userId, message) {
     const clientInfo = clients.get(userId);

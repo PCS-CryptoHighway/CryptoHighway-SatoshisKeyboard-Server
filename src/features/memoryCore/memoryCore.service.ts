@@ -944,23 +944,22 @@ export const setStrategyMode = async (
       return memoryCore;
     }
 
-    // When switching to MISSION_FOLLOW, close all non-signal open positions
+    // When switching to MISSION_FOLLOW (Barbell OFF), close ALL open positions
+    // Barbell OFF = crypto market completely disabled, no positions allowed
     if (mode === 'MISSION_FOLLOW') {
       const { closeAllActiveMissions } = await import('../leverage/activeMission/activeMission.service');
-      // Close positions that are NOT from signal (e.g., MARKETPLACE source)
-      const openNonSignalPositions = await prisma.activeMission.findMany({
-        where: {
-          userId,
-          status: 'OPEN',
-          source: { not: 'MISSION' },
-        },
+      const allOpenPositions = await prisma.activeMission.findMany({
+        where: { userId, status: 'OPEN' },
       });
 
-      if (openNonSignalPositions.length > 0) {
+      if (allOpenPositions.length > 0) {
+        // Close manual positions (missionLocked: false)
         await closeAllActiveMissions(userId);
-        logger.info('memoryCore.setStrategyMode.closedMarketPositions', {
+        // Close signal positions (missionLocked: true) — pass MISSION source to bypass lock filter
+        await closeAllActiveMissions(userId, undefined, 'MISSION' as any);
+        logger.info('memoryCore.setStrategyMode.closedAllPositions', {
           userId,
-          closed: openNonSignalPositions.length,
+          closed: allOpenPositions.length,
         });
       }
     }

@@ -3,9 +3,9 @@ import logger from '../core/config/logger';
 import redisClient from '../core/config/redis';
 
 // CoinGecko IDs to track
-const AIMED_TECHNOLOGIES = ['bitcoin', 'ethereum', 'binancecoin', 'solana'];
+const AIMED_TECHNOLOGIES = ['bitcoin', 'ethereum', 'solana'];
 const COINGECKO_TO_SYMBOL: Record<string, string> = {
-  bitcoin: 'BTC', ethereum: 'ETH', binancecoin: 'BNB', solana: 'SOL',
+  bitcoin: 'BTC', ethereum: 'ETH', solana: 'SOL',
 };
 const API_URL = 'https://api.coingecko.com/api/v3/simple/price';
 

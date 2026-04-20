@@ -66,7 +66,7 @@ export function initWebSocketServer(wss: WebSocketServer) {
       ws.uid = userId;
       ws.tokenExp = decoded.exp! * 1000;
       setAuthExpiryTimer(ws);
-      ws.subscriptions = new Set();
+      ws.subscriptions = new Set(['pcs', 'activeMissions', 'presence']);
       ws.watchPositions = new Set();
     } catch (err) {
       logger.warn('WS auth failed');
@@ -134,9 +134,11 @@ export function initWebSocketServer(wss: WebSocketServer) {
 async function handleClientMessage(ws: AuthedSocket, userId: string, messageString: string) {
   try {
     const message = JSON.parse(messageString);
+    logger.info(`WS message from ${userId}: type=${message.type}`);
     switch (message.type) {
       case 'subscribe': {
         const topics = Array.isArray(message.payload?.topics) ? message.payload.topics : [];
+        logger.info(`WS subscribe from ${userId}: topics=${JSON.stringify(topics)}`);
         for (const t of topics) {
           if (t === 'presence' || t === 'pcs' || t === 'activeMissions' || t === 'notifications') {
             ws.subscriptions!.add(t);
@@ -335,6 +337,7 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
 
     await subscriber.subscribe(PCS_UPDATE_CHANNEL, message => {
       try {
+        logger.info(`WS Redis pcs:update received, clients=${clients.size}`);
         const evt = JSON.parse(message) as PubSubEvent<{
           positionId: string;
           userId: string;
@@ -343,18 +346,30 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
         if (!evt?.payload?.userId) return;
 
         const clientInfo = clients.get(evt.payload.userId);
-        if (!clientInfo) return;
+        if (!clientInfo) {
+          logger.info(`WS pcs:update - no client for ${evt.payload.userId}`);
+          return;
+        }
 
         const { ws } = clientInfo;
-        if (ws.readyState !== WebSocket.OPEN) return;
-        if (!ws.subscriptions?.has('pcs')) return;
+        if (ws.readyState !== WebSocket.OPEN) {
+          logger.info(`WS pcs:update - ws not open for ${evt.payload.userId}`);
+          return;
+        }
+        if (!ws.subscriptions?.has('pcs')) {
+          logger.info(`WS pcs:update - no pcs sub for ${evt.payload.userId}, subs=${JSON.stringify([...(ws.subscriptions ?? [])])}`);
+          return;
+        }
         if (
           ws.watchPositions &&
           ws.watchPositions.size > 0 &&
           !ws.watchPositions.has(evt.payload.positionId)
-        )
+        ) {
+          logger.info(`WS pcs:update - position ${evt.payload.positionId} not watched`);
           return;
+        }
 
+        logger.info(`WS sending pnlUpdate to ${evt.payload.userId}`);
         sendToClient(evt.payload.userId, { type: 'pnlUpdate', payload: evt.payload });
       } catch (e) {
         logger.error(`Redis pcs:update parse error: ${String(e)}`);
@@ -381,6 +396,7 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
         if (ws.readyState !== WebSocket.OPEN) return;
         if (!ws.subscriptions?.has('pcs')) return; // aynı topic altında gönderiyoruz
 
+        logger.info(`WS sending equityUpdate to ${evt.payload.userId}`);
         sendToClient(evt.payload.userId, { type: 'equityUpdate', payload: evt.payload });
       } catch (e) {
         logger.error(`Redis equity:update parse error: ${String(e)}`);
@@ -491,9 +507,9 @@ function startMarketPricePush() {
   setInterval(async () => {
     if (clients.size === 0) return;
     try {
-      const coins = ['bitcoin', 'ethereum', 'binancecoin', 'solana'];
+      const coins = ['bitcoin', 'ethereum', 'solana'];
       const symbolMap: Record<string, string> = {
-        bitcoin: 'BTC', ethereum: 'ETH', binancecoin: 'BNB', solana: 'SOL',
+        bitcoin: 'BTC', ethereum: 'ETH', solana: 'SOL',
       };
       const prices: Record<string, number> = {};
 

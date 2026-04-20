@@ -156,7 +156,7 @@ router.delete('/:id', (0, permission_1.requirePermission)('user/DELETE', ['USER'
  *             schema:
  *               $ref: '#/components/schemas/DataResponse'
  */
-router.get('/:id/memory-core', (0, permission_1.requirePermission)('user/READ', ['USER']), user_controller_1.getUserWalletHandler);
+router.get('/:id/memory-core', (0, permission_1.requirePermission)('user/READ', ['USER']), user_controller_1.getUserMemoryCoreHandler);
 /**
  * @openapi
  * /users/{id}/subscriptions/active:

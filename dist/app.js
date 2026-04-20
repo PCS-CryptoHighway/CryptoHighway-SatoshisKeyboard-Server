@@ -26,8 +26,9 @@ const trade_route_1 = __importDefault(require("./features/p2p/trade/trade.route"
 const swagger_1 = require("./core/config/swagger");
 const pre_registration_route_1 = __importDefault(require("./features/pre-registration/pre-registration.route"));
 const eventBus_1 = require("./core/config/eventBus");
-const wallet_route_1 = __importDefault(require("./features/wallet/wallet.route"));
+const memoryCore_route_1 = __importDefault(require("./features/memoryCore/memoryCore.route"));
 const photon_route_1 = __importDefault(require("./features/photon/photon.route"));
+const market_route_1 = __importDefault(require("./features/market/market.route"));
 const friend_route_1 = __importDefault(require("./features/friend/friend.route"));
 const activeMission_route_1 = __importDefault(require("./features/leverage/activeMission/activeMission.route"));
 const deployment_route_1 = __importDefault(require("./features/leverage/deployment/deployment.route"));
@@ -46,15 +47,13 @@ const lfa_route_1 = __importDefault(require("./features/lfa/lfa.route"));
 const statistics_route_1 = __importDefault(require("./features/statistics/statistics.route"));
 const statistics_public_route_1 = __importDefault(require("./features/statistics/statistics.public.route"));
 const app_route_1 = require("./features/app/app.route");
+const disclaimer_route_1 = __importDefault(require("./features/app/disclaimer.route"));
 const refund_1 = require("./features/refund");
 const marketplace_route_1 = __importDefault(require("./features/marketplace/marketplace.route"));
-const bot_route_1 = __importDefault(require("./features/bot/bot.route"));
-const admin_route_1 = __importDefault(require("./features/admin/admin.route"));
 const refinement_route_1 = __importDefault(require("./features/refinement/refinement.route"));
 const showcase_route_1 = __importDefault(require("./features/showcase/showcase.route"));
 const p1xelScore_route_1 = __importDefault(require("./features/p1xelScore/p1xelScore.route"));
 const bigint_interceptor_1 = require("./core/middlewares/bigint-interceptor");
-const citadel_route_1 = __importDefault(require("./features/citadel/citadel.route"));
 const apple_route_1 = __importDefault(require("./features/v3-apple/apple.route"));
 const tycoon_route_1 = __importDefault(require("./features/v3-tycoon/tycoon.route"));
 const badge_route_1 = __importDefault(require("./features/v3-badge/badge.route"));
@@ -85,11 +84,13 @@ app.use((0, cors_1.default)({
 (0, swagger_1.setupSwagger)(app);
 app.use((0, express_rate_limit_1.default)({ windowMs: 1 * 60 * 1000, max: process.env.NODE_ENV === 'test' ? 10000 : 300 }));
 app.use('/health', health_routes_1.default);
+app.use('/market', market_route_1.default);
 app.use('/auth', auth_route_1.default);
 app.use('/pre-registrations', pre_registration_route_1.default);
 app.use('/avatars', avatar_route_1.default);
 app.use('/logs', ui_log_route_1.default);
 app.use('/app-info', app_route_1.appInfoPublicRouter);
+app.use('/app-disclaimer', disclaimer_route_1.default);
 // Refund webhook - public (Google Pub/Sub)
 app.use('/refund', refund_1.refundRouter);
 // Public stats endpoint - no auth required (early bird counter)
@@ -99,7 +100,7 @@ app.use('/caravan', caravan_public_route_1.default);
 app.use(auth_1.authenticator);
 app.use('/logs', ui_log_private_route_1.default);
 app.use('/users', user_route_1.default);
-app.use('/memory-cores', wallet_route_1.default);
+app.use('/memory-cores', memoryCore_route_1.default);
 app.use('/categories', category_route_1.default);
 app.use('/games', game_route_1.default);
 app.use('/items', item_route_1.default);
@@ -124,18 +125,16 @@ app.use('/rewards', reward_route_1.default);
 app.use('/lfa', lfa_route_1.default);
 app.use('/statistics', statistics_route_1.default);
 app.use('/app-info', app_route_1.appInfoProtectedRouter);
-app.use('/admin', admin_route_1.default); // Main Admin module
-app.use('/admin/bots', bot_route_1.default); // Admin bot management
 app.use('/refinement', refinement_route_1.default);
 app.use('/showcase', showcase_route_1.default);
 app.use('/pcs', p1xelScore_route_1.default);
+app.use('/pnl', p1xelScore_route_1.default); // iOS compatibility alias
 // V3 modules
 app.use('/v3/apple', apple_route_1.default);
 app.use('/v3/tycoon', tycoon_route_1.default);
 app.use('/v3/badges', badge_route_1.default);
 app.use('/v3/exchange', exchange_route_1.default);
 app.use('/v3/prompts', prompt_route_1.default);
-app.use('/citadel', citadel_route_1.default);
 app.use(error_1.default);
 exports.default = app;
 //# sourceMappingURL=app.js.map

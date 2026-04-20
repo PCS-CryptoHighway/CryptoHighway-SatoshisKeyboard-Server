@@ -18,7 +18,7 @@ const cursor_helper_1 = require("../../../../utils/cursor-helper");
 const room_config_1 = require("./room.config");
 const user_item_service_1 = require("../../../user/item/user.item.service");
 const library_1 = require("@prisma/client/runtime/library");
-const wallet_service_1 = require("../../../wallet/wallet.service");
+const memoryCore_service_1 = require("../../../memoryCore/memoryCore.service");
 const leaderboard_queue_1 = require("../../../leaderboard/leaderboard.queue");
 const getRoomSelect = {
     id: true,
@@ -611,7 +611,7 @@ const mine = async (cmd) => {
                 .mul(activePlayerCount)
                 .mul(usdMultiplier)
                 .mul(dimensionMultiplier);
-            await Promise.all(room.players.map(player => (0, wallet_service_1.depositFunds)(tx, {
+            await Promise.all(room.players.map(player => (0, memoryCore_service_1.depositFunds)(tx, {
                 userId: player.userId,
                 amount: rewardPerPlayer,
             })));

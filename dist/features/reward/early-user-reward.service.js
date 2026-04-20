@@ -15,7 +15,7 @@ const client_1 = require("@prisma/client");
 const user_item_service_1 = require("../user/item/user.item.service");
 const EARLY_USER_TOTAL_SLOTS = 10_000;
 const EARLY_USER_REWARD_GOLD = new library_1.Decimal('3000');
-const EARLY_USER_REWARD_ITEMS = ['CPS_MASTER', 'MUGETSU_MASTER', 'ITM_104'];
+const EARLY_USER_REWARD_ITEMS = ['APS_MASTER', 'OMEGATSU_MASTER', 'FIRE_MASTER'];
 const tryGrantEarlyUserReward = async (userId) => {
     try {
         logger_1.default.debug('earlyUserReward.check.start', { userId });

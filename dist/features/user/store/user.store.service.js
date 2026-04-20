@@ -16,7 +16,7 @@ const user_store_config_2 = require("./user.store.config");
 const logger_1 = __importDefault(require("../../../core/config/logger"));
 const cursor_helper_1 = require("../../../utils/cursor-helper");
 const user_item_service_1 = require("../item/user.item.service");
-const wallet_service_1 = require("../../wallet/wallet.service");
+const memoryCore_service_1 = require("../../memoryCore/memoryCore.service");
 const store_item_event_1 = require("../../store/item/store.item.event");
 const notification_queue_1 = require("../../notification/notification.queue");
 const listUserStoreBids = async (userId, req) => {
@@ -359,7 +359,7 @@ const acceptStoreItemBid = async (storeItemBidId) => {
                 itemId: updatedStoreItem.itemId,
                 quantity: updatedStoreItem.quantity,
             });
-            await (0, wallet_service_1.transferOneToOneFunds)(tx, {
+            await (0, memoryCore_service_1.transferOneToOneFunds)(tx, {
                 fromUserId: updatedBid.bidderId,
                 toUserId: updatedStoreItem.sellerId,
                 amount: updatedBid.bid,
@@ -429,7 +429,7 @@ const rejectStoreItemBid = async (storeItemBidId) => {
                 allowRoles: ['USER'],
                 ownerId: updatedBid.storeItem.sellerId,
             });
-            await (0, wallet_service_1.releaseFunds)(tx, {
+            await (0, memoryCore_service_1.releaseFunds)(tx, {
                 userId: updatedBid.bidderId,
                 amount: updatedBid.bid,
             });
@@ -531,7 +531,7 @@ const cancelStoreItemBid = async (storeItemBidId) => {
                 allowRoles: ['USER'],
                 ownerId: updatedBid.bidderId,
             });
-            await (0, wallet_service_1.releaseFunds)(tx, {
+            await (0, memoryCore_service_1.releaseFunds)(tx, {
                 userId: updatedBid.bidderId,
                 amount: updatedBid.bid,
             });

@@ -19,15 +19,24 @@ const INTERNAL_FIELDS = [
   'filledPrice',
 ] as const;
 
-const sanitizeMission = <T extends Record<string, unknown>>(mission: T): Omit<T, (typeof INTERNAL_FIELDS)[number]> => {
-  const result = { ...mission };
+const sanitizeMission = <T extends Record<string, unknown>>(mission: T) => {
+  const result = { ...mission } as Record<string, unknown>;
+  // Map backend fields to iOS-expected field names
+  result.entryPrice = String(result.deploymentIndex ?? '0');
+  result.marginUsd = String(result.baseEnergy ?? '0');
+  result.sizeUsd = String(result.energyP1x ?? result.baseEnergy ?? '0');
+  result.pnlUsd = String(result.craftedP1x ?? '0');
+  result.liquidationPrice = null;
+  result.leverage = result.powerMultiplier;
+  result.signalLocked = result.missionLocked;
+  // Strip internal fields
   for (const field of INTERNAL_FIELDS) {
     delete result[field];
   }
   return result;
 };
 
-const sanitizeMissions = <T extends Record<string, unknown>>(missions: T[]): Omit<T, (typeof INTERNAL_FIELDS)[number]>[] =>
+const sanitizeMissions = <T extends Record<string, unknown>>(missions: T[]) =>
   missions.map(sanitizeMission);
 
 export const closePositionHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {

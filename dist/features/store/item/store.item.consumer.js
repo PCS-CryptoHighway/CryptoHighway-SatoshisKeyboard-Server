@@ -9,7 +9,7 @@ const client_1 = require("@prisma/client");
 const logger_1 = __importDefault(require("../../../core/config/logger"));
 const db_1 = __importDefault(require("../../../core/config/db"));
 const store_item_event_1 = require("../item/store.item.event");
-const wallet_service_1 = require("../../wallet/wallet.service");
+const memoryCore_service_1 = require("../../memoryCore/memoryCore.service");
 const library_1 = require("@prisma/client/runtime/library");
 const sleep = (ms) => new Promise(res => setTimeout(res, ms));
 function isPrismaUniqueErr(e) {
@@ -79,7 +79,7 @@ async function cancelAllOpenBidsForItem(storeItemId) {
             }
         }
         for (const g of grouped.values()) {
-            await (0, wallet_service_1.releaseFunds)(tx, {
+            await (0, memoryCore_service_1.releaseFunds)(tx, {
                 userId: g.userId,
                 amount: g.amount,
             });

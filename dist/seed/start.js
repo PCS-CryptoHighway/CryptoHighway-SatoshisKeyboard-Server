@@ -212,11 +212,20 @@ async function seedGames() {
     for (const game of games) {
         const existingById = await prisma.game.findUnique({ where: { id: game.id } });
         if (existingById) {
+            // Sync name/slug if seed changed
+            await prisma.game.update({
+                where: { id: existingById.id },
+                data: { name: game.name, slug: game.slug, description: game.description },
+            });
             gameIdMap.set(game.id, existingById.id);
             continue;
         }
         const existingByCode = await prisma.game.findUnique({ where: { gameCode: game.gameCode } });
         if (existingByCode) {
+            await prisma.game.update({
+                where: { id: existingByCode.id },
+                data: { name: game.name, slug: game.slug, description: game.description },
+            });
             gameIdMap.set(game.id, existingByCode.id);
             continue;
         }
@@ -268,11 +277,20 @@ async function seedItems() {
         const parentId = item.parentId ? mappedId(itemIdMap, item.parentId) : null;
         const existingById = await prisma.item.findUnique({ where: { id: item.id } });
         if (existingById) {
+            // Sync name/desc/itemCode if seed changed
+            await prisma.item.update({
+                where: { id: existingById.id },
+                data: { name: item.name, description: item.description, itemCode: item.itemCode },
+            });
             itemIdMap.set(item.id, existingById.id);
             continue;
         }
         const existingByCode = await prisma.item.findUnique({ where: { itemCode: item.itemCode } });
         if (existingByCode) {
+            await prisma.item.update({
+                where: { id: existingByCode.id },
+                data: { name: item.name, description: item.description },
+            });
             itemIdMap.set(item.id, existingByCode.id);
             continue;
         }
@@ -298,21 +316,21 @@ async function seedMasterItems() {
     const lfaGame = await prisma.game.findFirst({ where: { gameCode: 'LFA' } });
     const masterItems = [
         {
-            itemCode: 'CPS_MASTER',
-            name: 'CPS Master',
-            description: 'Manipulates time and speed. Increases the max limit of your combo based on your CPS.',
+            itemCode: 'APS_MASTER',
+            name: 'APSMaster',
+            description: 'Amplifies damage based on your current APS. Limit equals item level.',
             imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433055.png',
         },
         {
-            itemCode: 'MUGETSU_MASTER',
-            name: 'Mugetsu Master',
-            description: 'Focus your energy for the ultimate strike. Grants a massive multiplier during the Mugetsu window.',
+            itemCode: 'OMEGATSU_MASTER',
+            name: 'OmegatsuMaster',
+            description: 'Multiplies damage during Omegatsu boss phase. Level determines multiplier.',
             imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433060.png',
         },
         {
-            itemCode: 'ITM_104',
-            name: 'Fire',
-            description: 'Increases CPS with every N clicks. The more you tap, the faster you get.',
+            itemCode: 'FIRE_MASTER',
+            name: 'FireMaster',
+            description: 'Every 10 APS drops a fire charge. Each charge deals auto-combo damage every 0.1s. 100s lifetime.',
             imageUrl: 'https://cdn-icons-png.flaticon.com/512/785/785116.png',
         },
     ];
@@ -504,7 +522,7 @@ async function seedConfigurations() {
             data: { value: 60, source: 'seed', description: 'Default market order expiry (minutes)' },
         },
         {
-            key: 'wallet.autoDistribution.enabled',
+            key: 'memoryCore.autoDistribution.enabled',
             data: { value: false, source: 'seed', description: 'Enable automatic pool distribution' },
         },
         {
@@ -846,61 +864,61 @@ async function seedAppInfo() {
         }
     }
 }
-async function ensureWalletPoolState(walletId) {
+async function ensureMemoryCorePoolState(memoryCoreId) {
     const defaultDistributions = {
         MAIN: 100,
         ACTIVITY: 0,
         TERMINAL: 0,
         MARKET: 0,
     };
-    for (const pool of Object.values(client_1.WalletPool)) {
-        await prisma.walletPoolBalance.upsert({
-            where: { walletId_pool: { walletId, pool } },
+    for (const pool of Object.values(client_1.MemoryCorePool)) {
+        await prisma.memoryCorePoolBalance.upsert({
+            where: { memoryCoreId_pool: { memoryCoreId, pool } },
             update: {},
             create: {
-                walletId,
+                memoryCoreId,
                 pool,
                 p1xBalance: 0,
                 p1xReserved: 0,
             },
         });
-        await prisma.walletDistribution.upsert({
-            where: { walletId_pool: { walletId, pool } },
+        await prisma.memoryCoreDistribution.upsert({
+            where: { memoryCoreId_pool: { memoryCoreId, pool } },
             update: {},
             create: {
-                walletId,
+                memoryCoreId,
                 pool,
                 percentage: defaultDistributions[pool],
             },
         });
     }
 }
-async function seedWallets() {
-    const wallets = readSeed('wallet.seed.json');
-    for (const wallet of wallets) {
-        const userId = mappedId(userIdMap, wallet.userId);
+async function seedMemoryCores() {
+    const memoryCores = readSeed('memoryCore.seed.json');
+    for (const memoryCore of memoryCores) {
+        const userId = mappedId(userIdMap, memoryCore.userId);
         const userExists = await prisma.user.findUnique({ where: { id: userId } });
         if (!userExists)
             continue;
-        const existingById = await prisma.wallet.findUnique({ where: { id: wallet.id } });
+        const existingById = await prisma.memoryCore.findUnique({ where: { id: memoryCore.id } });
         if (existingById) {
-            await ensureWalletPoolState(existingById.id);
+            await ensureMemoryCorePoolState(existingById.id);
             continue;
         }
-        const existingByUser = await prisma.wallet.findUnique({ where: { userId } });
+        const existingByUser = await prisma.memoryCore.findUnique({ where: { userId } });
         if (existingByUser) {
-            await ensureWalletPoolState(existingByUser.id);
+            await ensureMemoryCorePoolState(existingByUser.id);
             continue;
         }
-        const created = await prisma.wallet.create({
+        const created = await prisma.memoryCore.create({
             data: {
-                id: wallet.id,
+                id: memoryCore.id,
                 userId,
-                mode: wallet.mode ?? 'CROSS',
-                distributionType: wallet.distributionType ?? 'MANUAL',
+                mode: memoryCore.mode ?? 'CROSS',
+                distributionType: memoryCore.distributionType ?? 'MANUAL',
             },
         });
-        await ensureWalletPoolState(created.id);
+        await ensureMemoryCorePoolState(created.id);
     }
 }
 async function startSeed() {
@@ -927,7 +945,7 @@ async function startSeed() {
     await seedUserItems();
     await seedStoreItems();
     await seedUserItemReservations();
-    await seedWallets();
+    await seedMemoryCores();
     await seedSignals();
     await (0, notification_template_seed_1.seedNotificationTemplates)(prisma);
     await seedRewardCampaigns();

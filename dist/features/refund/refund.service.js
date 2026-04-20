@@ -11,7 +11,7 @@ const problems_1 = require("../../utils/problems");
 const client_1 = require("@prisma/client");
 const library_1 = require("@prisma/client/runtime/library");
 const permission_service_1 = require("../../core/services/permission.service");
-const wallet_service_1 = require("../wallet/wallet.service");
+const memoryCore_service_1 = require("../memoryCore/memoryCore.service");
 /**
  * Zero Tolerance Refund System
  *
@@ -59,21 +59,21 @@ const processRefund = async (cmd) => {
             let refundCurrency;
             let refundItemId;
             if (purchase.type === client_1.PurchaseType.TOPUP && purchase.topup) {
-                // TOPUP Refund: Decrement wallet balance
+                // TOPUP Refund: Decrement memoryCore balance
                 const { amount, currency } = purchase.topup;
                 refundAmount = amount;
                 refundCurrency = currency;
-                const wallet = await tx.wallet.findUnique({
+                const memoryCore = await tx.memoryCore.findUnique({
                     where: { userId: purchase.userId },
                     include: { poolBalances: true },
                 });
-                if (!wallet) {
-                    throw new error_1.HttpError(404, 'User wallet not found');
+                if (!memoryCore) {
+                    throw new error_1.HttpError(404, 'User memoryCore not found');
                 }
-                const currentBalance = wallet.poolBalances.reduce((sum, pb) => sum.plus(pb.p1xBalance), new library_1.Decimal(0));
+                const currentBalance = memoryCore.poolBalances.reduce((sum, pb) => sum.plus(pb.p1xBalance), new library_1.Decimal(0));
                 const newBalance = currentBalance.minus(amount);
                 balanceAfterRefund = newBalance;
-                await (0, wallet_service_1.forceWithDrawFunds)(tx, {
+                await (0, memoryCore_service_1.forceWithDrawFunds)(tx, {
                     userId: purchase.userId,
                     amount,
                     source: 'BALANCE',

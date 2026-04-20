@@ -7,7 +7,7 @@ exports.matchOrder = matchOrder;
 exports.calculateQuote = calculateQuote;
 const client_1 = require("@prisma/client");
 const logger_1 = __importDefault(require("../../../core/config/logger"));
-const wallet_service_1 = require("../../wallet/wallet.service");
+const memoryCore_service_1 = require("../../memoryCore/memoryCore.service");
 /**
  * Order Book'tan karşı emirleri bulur ve eşleştirir.
  * Optimistic Concurrency Control ile çakışma önlenir.
@@ -81,7 +81,7 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
             // Note: For Limit Orders, this leaves "change" if price is better.
             // We handle simple decrement here. Cleanup of 'change' for opposite orders
             // needs a dedicated cleanup job or specific check.
-            // For now, we ensure we don't 'leak' reservation in the Order record vs Wallet.
+            // For now, we ensure we don't 'leak' reservation in the Order record vs MemoryCore.
             if (opposite.reservedAmount && opposite.reservedAmount.gt(0)) {
                 oppositeUpdateData.reservedAmount = { decrement: totalDetails };
             }
@@ -122,24 +122,24 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
             // Buyer's USD is already RESERVED.
             // We need to "Spend" the reservation and "Add" to Seller.
             // Decrease Buyer's Reserved Balance (Spent)
-            await (0, wallet_service_1.withDrawFunds)(tx, {
+            await (0, memoryCore_service_1.withDrawFunds)(tx, {
                 userId: buyerId,
                 amount: totalDetails,
                 source: 'RESERVED',
                 pool: 'TERMINAL',
             }, {
-                type: client_1.WalletTransactionType.TRADE_BUY,
+                type: client_1.MemoryCoreTransactionType.TRADE_BUY,
                 referenceId: trade.id,
                 referenceType: 'MARKET_TRADE',
                 description: `Market Buy Pair:${tradePair.id}`,
             });
             // Increase Seller's Balance (Available)
-            await (0, wallet_service_1.depositFunds)(tx, {
+            await (0, memoryCore_service_1.depositFunds)(tx, {
                 userId: sellerId,
                 amount: totalDetails,
                 pool: 'TERMINAL',
             }, {
-                type: client_1.WalletTransactionType.TRADE_SELL,
+                type: client_1.MemoryCoreTransactionType.TRADE_SELL,
                 referenceId: trade.id,
                 referenceType: 'MARKET_TRADE',
                 description: `Market Sell Pair:${tradePair.id}`,
@@ -250,14 +250,14 @@ async function matchOrder(tx, order, tradePair, limit = 50) {
             if (isFilled && order.side === 'BUY') {
                 const leftover = order.reservedAmount.minus(spentForOrder);
                 if (leftover.gt(0)) {
-                    // Release the leftover funds from Wallet
+                    // Release the leftover funds from MemoryCore
                     if (tradePair.quoteAsset === 'P1X') {
-                        await (0, wallet_service_1.releaseFunds)(tx, {
+                        await (0, memoryCore_service_1.releaseFunds)(tx, {
                             userId: order.userId,
                             amount: leftover,
                             pool: 'TERMINAL',
                         }, {
-                            type: client_1.WalletTransactionType.RELEASE,
+                            type: client_1.MemoryCoreTransactionType.RELEASE,
                             referenceId: order.id,
                             referenceType: 'MARKET_ORDER',
                             description: 'Unused reservation return',

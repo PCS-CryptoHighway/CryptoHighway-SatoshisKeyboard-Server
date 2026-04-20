@@ -133,11 +133,14 @@ export class ActiveMissionWorker {
   private async pollPrices() {
     if (!this.started) return;
     const symbols = Array.from(this.openMissions.keys());
-    if (!symbols.length) return;
+    if (!symbols.length) {
+      return;
+    }
 
     for (const symbol of symbols) {
       try {
         const mid = await getCurrentPrice(symbol);
+        this.logger.info(`[ActiveMissionWorker] poll ${symbol} price=${mid.toFixed(2)}`);
         this.handlePriceUpdate(symbol, mid);
       } catch (e) {
         this.logger.error('[ActiveMissionWorker] pollPrices error', { symbol, err: String(e) });
@@ -171,7 +174,7 @@ export class ActiveMissionWorker {
   }
 
   // --- Price handler ---
-  private handlePriceUpdate(symbol: string, mid: Decimal) {
+  private async handlePriceUpdate(symbol: string, mid: Decimal) {
     try {
       this.lastPriceBySymbol.set(symbol, mid);
 
@@ -182,8 +185,10 @@ export class ActiveMissionWorker {
 
       for (const pos of positions) {
         const pnl = this.calculatePnL(pos, mid);
+        const changed = this.pnlChanged(pos.id, pnl);
+        this.logger.info(`[ActiveMissionWorker] pnl calc: pos=${pos.id.slice(0,8)} pnl=${pnl.toFixed(2)} changed=${changed}`);
 
-        if (this.pnlChanged(pos.id, pnl)) {
+        if (changed) {
           const payload = {
             positionId: pos.id,
             userId: pos.userId,
@@ -198,12 +203,14 @@ export class ActiveMissionWorker {
             meta: { ts: new Date().toISOString(), source: 'position-worker' },
           };
 
-          this.pub.publish(this.PNL_UPDATE_CHANNEL, JSON.stringify(evt)).catch((err: any) =>
-            this.logger.error('pnl.update.publish_failed', {
-              positionId: pos.id,
-              err: String(err),
-            }),
-          );
+          const msg = JSON.stringify(evt);
+          this.logger.info(`[ActiveMissionWorker] publishing to ${this.PNL_UPDATE_CHANNEL}, pub.isOpen=${this.pub.isOpen}, pub.isReady=${this.pub.isReady}`);
+          try {
+            const receivers = await this.pub.publish(this.PNL_UPDATE_CHANNEL, msg);
+            this.logger.info(`[ActiveMissionWorker] pnl published to ${receivers} subscribers`);
+          } catch (err: any) {
+            this.logger.error('pnl.update.publish_failed', { positionId: pos.id, err: String(err) });
+          }
         }
 
         if (pnl.isNegative() && pnl.abs().gte(new Decimal(pos.baseEnergy))) {

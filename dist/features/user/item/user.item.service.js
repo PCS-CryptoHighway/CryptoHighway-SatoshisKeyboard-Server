@@ -24,6 +24,7 @@ const problems_1 = require("../../../utils/problems");
 const error_1 = require("../../../core/types/error");
 const db_1 = __importDefault(require("../../../core/config/db"));
 const user_item_schema_1 = require("./user.item.schema");
+const badge_service_1 = require("../../v3-badge/badge.service");
 /** Kullanıcının item'larını listeler (paged/list) — availableQuantity her zaman hesaplanır. */
 async function getUserItems(req, userId) {
     try {
@@ -578,6 +579,14 @@ async function getEquippedGameItems(userId, gameSlug) {
 async function equipUserItem(userId, userItemId, gameSlug, slot) {
     try {
         logger_1.default.debug('user.item.equip.start', { userId, userItemId, gameSlug, slot });
+        // Only slots 1, 2, 3 are valid — slot 0 does not exist
+        if (slot < 1 || slot > 3) {
+            throw new error_1.HttpError(400, `Invalid slot: ${slot}. Valid slots are 1, 2, 3.`);
+        }
+        // Slot 1 is exclusively reserved for LFA items
+        if (slot === 1 && gameSlug !== 'lfa') {
+            throw new error_1.HttpError(403, 'Slot 1 is reserved for LFA items only.', undefined, 'SLOT_1_LFA_ONLY');
+        }
         // UserItem'ın bu kullanıcıya ait olduğunu ve ilgili oyuna ait olduğunu kontrol et
         const userItem = await db_1.default.userItem.findFirst({
             where: {
@@ -620,6 +629,8 @@ async function equipUserItem(userId, userItemId, gameSlug, slot) {
             include: { userItem: { include: { item: true } } },
         });
         logger_1.default.info('user.item.equip.success', { userId, userItemId, gameSlug, slot, equippedCount: 1 });
+        // Badge paragon otomatik senkronizasyonu
+        (0, badge_service_1.syncBadgeOnEquipChange)(userId, gameSlug).catch(e => logger_1.default.warn('[Badge] sync failed after equip', e));
         return { ...equipment, name: equipment.userItem.item.name, itemCode: equipment.userItem.item.itemCode, imageUrl: equipment.userItem.item.imageUrl, availableQuantity: equipment.userItem.quantity, equippedCount: 1 };
     }
     catch (error) {
@@ -642,6 +653,8 @@ async function unequipUserItem(userId, gameSlug, slot) {
             return { unequipped: false, equippedCount: 0 };
         }
         logger_1.default.info('user.item.unequip.success', { userId, gameSlug, slot });
+        // Badge paragon otomatik senkronizasyonu — set kırıldıysa badge deaktif
+        (0, badge_service_1.syncBadgeOnEquipChange)(userId, gameSlug).catch(e => logger_1.default.warn('[Badge] sync failed after unequip', e));
         return { unequipped: true, equippedCount: 0 };
     }
     catch (error) {

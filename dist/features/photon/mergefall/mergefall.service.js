@@ -12,7 +12,7 @@ const error_1 = require("../../../core/types/error");
 const client_1 = require("@prisma/client");
 const mergefall_config_1 = require("./mergefall.config");
 const game_service_1 = require("../../game/game.service");
-const wallet_service_1 = require("../../wallet/wallet.service");
+const memoryCore_service_1 = require("../../memoryCore/memoryCore.service");
 const leaderboard_queue_1 = require("../../leaderboard/leaderboard.queue");
 const createMergefall = async (cmd) => {
     try {
@@ -102,7 +102,7 @@ const finishMergefall = async (cmd) => {
                     score: mergefall.scoreSnapshot,
                 },
             });
-            await (0, wallet_service_1.depositFunds)(tx, {
+            await (0, memoryCore_service_1.depositFunds)(tx, {
                 userId: userId,
                 amount: updated.score,
             });

@@ -14,7 +14,7 @@ const cursor_helper_1 = require("../../utils/cursor-helper");
 const db_1 = __importDefault(require("../../core/config/db"));
 const permission_service_1 = require("../../core/services/permission.service");
 const time_1 = require("../../utils/time");
-const wallet_service_1 = require("../wallet/wallet.service");
+const memoryCore_service_1 = require("../memoryCore/memoryCore.service");
 const getLeaderboard = async (title, req) => {
     try {
         switch (title) {
@@ -26,8 +26,8 @@ const getLeaderboard = async (title, req) => {
                 return getMergefallLeaderboard(req);
             case 'market':
                 return getMarketLeaderboard(req);
-            case 'wallet':
-                return getWalletLeaderboard(req);
+            case 'memoryCore':
+                return getMemoryCoreLeaderboard(req);
             case 'lfa':
                 return getLfaLeaderboard(req);
             default:
@@ -211,12 +211,12 @@ const getMarketLeaderboard = async (req) => {
         throw (0, problems_1.prismaProblems)(error, 'Leaderboard');
     }
 };
-const getWalletLeaderboard = async (req) => {
+const getMemoryCoreLeaderboard = async (req) => {
     try {
         const { cursor, limit, query } = req.query;
-        logger_1.default.debug('walletLeaderboard.get.start', { cursor, limit, query });
-        const result = await (0, wallet_service_1.getUsdWalletLeaderboard)({ cursor, limit });
-        logger_1.default.info('walletLeaderboard.get.success', { count: result.data.length });
+        logger_1.default.debug('memoryCoreLeaderboard.get.start', { cursor, limit, query });
+        const result = await (0, memoryCore_service_1.getUsdMemoryCoreLeaderboard)({ cursor, limit });
+        logger_1.default.info('memoryCoreLeaderboard.get.success', { count: result.data.length });
         return result;
     }
     catch (error) {

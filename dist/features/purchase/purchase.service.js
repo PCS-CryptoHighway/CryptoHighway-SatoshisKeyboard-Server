@@ -13,7 +13,7 @@ const store_provider_1 = __importDefault(require("../store-provider"));
 const db_1 = __importDefault(require("../../core/config/db"));
 const client_1 = require("@prisma/client");
 const item_service_1 = require("../item/item.service");
-const wallet_service_1 = require("../wallet/wallet.service");
+const memoryCore_service_1 = require("../memoryCore/memoryCore.service");
 const caravan_topup_service_1 = require("../caravan/topup/caravan.topup.service");
 const caravan_item_service_1 = require("../caravan/item/caravan.item.service");
 const permission_service_1 = require("../../core/services/permission.service");
@@ -30,7 +30,39 @@ const purchase = async (data) => {
         let providerProductId;
         let transactionPayload;
         if (command.type === client_1.PurchaseType.ITEM) {
-            const item = await (0, caravan_item_service_1.getCaravanItem)(command.caravanItemId);
+            let item;
+            try {
+                item = await (0, caravan_item_service_1.getCaravanItem)(command.caravanItemId);
+            }
+            catch {
+                // caravanItemId UUID ile bulunamadıysa Apple/Google product ID ile dene
+                const caravanItemByProductId = await db_1.default.caravanItem.findFirst({
+                    where: {
+                        storeProduct: {
+                            OR: [
+                                { appleProductId: command.caravanItemId },
+                                { googleProductId: command.caravanItemId },
+                            ],
+                        },
+                        status: 'ACTIVE',
+                        startsAt: { lte: new Date() },
+                        endsAt: { gt: new Date() },
+                    },
+                    include: {
+                        storeProduct: true,
+                        item: true,
+                    },
+                });
+                if (!caravanItemByProductId) {
+                    throw new error_1.HttpError(404, 'Caravan item not found');
+                }
+                item = {
+                    ...caravanItemByProductId,
+                    itemId: caravanItemByProductId.item.id,
+                    appleProductId: caravanItemByProductId.storeProduct.appleProductId,
+                    googleProductId: caravanItemByProductId.storeProduct.googleProductId,
+                };
+            }
             providerProductId =
                 command.provider === client_1.PaymentProvider.APPLE ? item.appleProductId : item.googleProductId;
             transactionPayload = { type: client_1.PurchaseType.ITEM, itemId: item.itemId };
@@ -110,7 +142,7 @@ const _processPurchaseTransaction = async (data, payload) => {
                 await (0, item_service_1.addItemToUser)(tx, data.userId, payload.itemId);
             }
             else if (payload.type === client_1.PurchaseType.TOPUP) {
-                // GOLD currency ise UserItem olarak ekle, değilse wallet'a deposit et
+                // GOLD currency ise UserItem olarak ekle, değilse memoryCore'a deposit et
                 if (payload.currency === 'GOLD' && payload.itemId) {
                     await (0, item_service_1.addItemToUserWithQuantity)(tx, data.userId, payload.itemId, payload.amount.toNumber());
                     logger_1.default.info('purchase.gold.added', {
@@ -119,7 +151,7 @@ const _processPurchaseTransaction = async (data, payload) => {
                     });
                 }
                 else {
-                    await (0, wallet_service_1.depositFunds)(tx, {
+                    await (0, memoryCore_service_1.depositFunds)(tx, {
                         amount: payload.amount,
                         userId: data.userId,
                     });

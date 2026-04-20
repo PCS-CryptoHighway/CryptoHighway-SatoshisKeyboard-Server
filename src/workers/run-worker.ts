@@ -66,7 +66,8 @@ import cron from 'node-cron';
   await leaderboardWorker.start();
   await rewardWorker.start();
 
-  initializeJobs();
+  // initializeJobs() runs only in the API process (server.ts) — not in worker
+  // to avoid duplicate CoinGecko requests and rate limiting
   
   // Start LFA Background Engine
   startLFADecayWorker();

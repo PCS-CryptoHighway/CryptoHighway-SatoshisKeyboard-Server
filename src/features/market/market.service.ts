@@ -9,14 +9,12 @@ const CACHE_TTL = 30; // 30 saniye cache
 const SYMBOL_TO_COINGECKO: Record<string, string> = {
   BTC: 'bitcoin',
   ETH: 'ethereum',
-  BNB: 'binancecoin',
   SOL: 'solana',
 };
 
 const COINGECKO_TO_SYMBOL: Record<string, string> = {
   bitcoin: 'BTC',
   ethereum: 'ETH',
-  binancecoin: 'BNB',
   solana: 'SOL',
 };
 

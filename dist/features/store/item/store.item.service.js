@@ -15,7 +15,7 @@ const store_item_schema_1 = require("./store.item.schema");
 const store_item_config_1 = require("./store.item.config");
 const deployment_by_1 = require("../../../utils/deployment-by");
 const filter_parser_1 = require("../../../utils/filter-parser");
-const wallet_service_1 = require("../../wallet/wallet.service");
+const memoryCore_service_1 = require("../../memoryCore/memoryCore.service");
 const store_item_event_1 = require("./store.item.event");
 const user_item_service_1 = require("../../user/item/user.item.service");
 const user_item_service_2 = require("../../user/item/user.item.service");
@@ -188,7 +188,7 @@ const purchaseStoreItem = async (storeItemId, buyerId) => {
                 itemId: updated.itemId,
                 quantity: updated.quantity,
             });
-            await (0, wallet_service_1.transferOneToOneFunds)(tx, {
+            await (0, memoryCore_service_1.transferOneToOneFunds)(tx, {
                 fromUserId: buyerId,
                 toUserId: updated.sellerId,
                 amount: updated.price,
@@ -345,7 +345,7 @@ const bidStoreItem = async (command) => {
                 // Hâlâ aktif bir bid’i var (PLACED / ACCEPTED vs.)
                 throw new error_1.HttpError(409, 'You already have an active bid for this item.', undefined, error_1.ErrorCode.CONFLICT);
             }
-            await (0, wallet_service_1.reserveFunds)(tx, {
+            await (0, memoryCore_service_1.reserveFunds)(tx, {
                 userId: data.bidderId,
                 amount: data.bid,
             });

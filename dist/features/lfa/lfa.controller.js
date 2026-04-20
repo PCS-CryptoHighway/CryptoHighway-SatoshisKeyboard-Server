@@ -3,62 +3,14 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getLfaDebugHandler = exports.getBadgeStatusHandler = exports.getUserLfaStatsHandler = exports.submitLfaScoreHandler = exports.claimLfaHandler = void 0;
-const lfa_service_1 = require("./lfa.service");
+exports.getLfaDebugHandler = exports.getBadgeStatusHandler = void 0;
 const badge_service_1 = require("./badge/badge.service");
 const error_1 = require("../../core/types/error");
 const user_item_service_1 = require("../user/item/user.item.service");
-const wallet_service_1 = require("../wallet/wallet.service");
+const memoryCore_service_1 = require("../memoryCore/memoryCore.service");
 const user_item_service_2 = require("../user/item/user.item.service");
 const item_blueprint_1 = require("../items/item.blueprint");
 const db_1 = __importDefault(require("../../core/config/db"));
-const claimLfaHandler = async (req, res, next) => {
-    try {
-        const userId = req.user?.uid;
-        const command = {
-            userId,
-            combo: req.body.combo,
-        };
-        const result = await (0, lfa_service_1.claimLfa)(command);
-        res.status(200).json({ data: result });
-    }
-    catch (error) {
-        next(error);
-    }
-};
-exports.claimLfaHandler = claimLfaHandler;
-const submitLfaScoreHandler = async (req, res, next) => {
-    try {
-        const userId = req.user?.uid;
-        const { score, mr } = req.body;
-        const command = {
-            userId,
-            score,
-            mr,
-        };
-        await (0, lfa_service_1.submitLfaScore)(command);
-        res.status(204).send();
-    }
-    catch (error) {
-        next(error);
-    }
-};
-exports.submitLfaScoreHandler = submitLfaScoreHandler;
-const getUserLfaStatsHandler = async (req, res, next) => {
-    try {
-        const userId = req.user?.uid;
-        if (!userId) {
-            throw new error_1.HttpError(401, 'Unauthorized');
-        }
-        const { periodType } = req.query;
-        const stats = await (0, lfa_service_1.getUserLfaStats)(userId, periodType);
-        res.json({ data: stats });
-    }
-    catch (error) {
-        next(error);
-    }
-};
-exports.getUserLfaStatsHandler = getUserLfaStatsHandler;
 /**
  * Badge durumunu döndürür: set tamamlandı mı, pasifler neler.
  */
@@ -94,12 +46,11 @@ const getLfaDebugHandler = async (req, res, next) => {
             throw new error_1.HttpError(401, 'Unauthorized');
         }
         // Tüm verileri paralel çek
-        const [wallet, equippedItems, gameItems, badgeStatus, lfaStats] = await Promise.all([
-            (0, wallet_service_1.getWalletByUserId)(userId).catch(() => null),
+        const [memoryCore, equippedItems, gameItems, badgeStatus] = await Promise.all([
+            (0, memoryCore_service_1.getMemoryCoreByUserId)(userId).catch(() => null),
             (0, user_item_service_1.getEquippedGameItems)(userId, 'lfa').catch(() => []),
             (0, user_item_service_2.getUserGameItems)(userId, 'lfa').catch(() => []),
             (0, badge_service_1.getBadgeStatus)(userId),
-            (0, lfa_service_1.getUserLfaStats)(userId, 'DAILY'),
         ]);
         // Her equipped item'in stat'larını hesapla
         const equippedWithStats = await Promise.all(equippedItems.map(async (item) => {
@@ -125,16 +76,15 @@ const getLfaDebugHandler = async (req, res, next) => {
         res.json({
             data: {
                 userId,
-                wallet: wallet ? {
-                    id: wallet.id,
-                    p1xBalance: wallet.p1xBalance?.toString(),
-                    p1xReserved: wallet.p1xReserved?.toString(),
+                memoryCore: memoryCore ? {
+                    id: memoryCore.id,
+                    p1xBalance: memoryCore.p1xBalance?.toString(),
+                    p1xReserved: memoryCore.p1xReserved?.toString(),
                 } : null,
                 lfa: {
                     equippedItems: equippedWithStats,
                     availableGameItems: gameItems,
                     badge: badgeStatus,
-                    stats: lfaStats,
                 },
                 blueprints: allBlueprints,
             },

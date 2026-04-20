@@ -10,7 +10,7 @@ const logger_1 = __importDefault(require("../../core/config/logger"));
 const problems_1 = require("../../utils/problems");
 const error_1 = require("../../core/types/error");
 const reward_campaign_service_1 = require("./campaign/reward.campaign.service");
-const wallet_service_1 = require("../wallet/wallet.service");
+const memoryCore_service_1 = require("../memoryCore/memoryCore.service");
 const reward_strategy_map_1 = require("./reward.strategy.map");
 const notification_queue_1 = require("../notification/notification.queue");
 const early_user_reward_service_1 = require("./early-user-reward.service"); // Deprecated but kept for ref reference if needed, or remove.
@@ -26,7 +26,7 @@ const grantReward = async (tx, userId, rewards) => {
     const rewardList = Array.isArray(rewards) ? rewards : [rewards];
     for (const reward of rewardList) {
         if (reward.type === 'P1X') {
-            await (0, wallet_service_1.depositFunds)(tx, {
+            await (0, memoryCore_service_1.depositFunds)(tx, {
                 userId,
                 amount: new client_1.Prisma.Decimal(reward.amount),
                 source: 'BALANCE',
@@ -329,7 +329,7 @@ const processRewardTask = async (userId, requiredTaskType, payload) => {
                 claimedAmountUsd: rewardAmount,
             },
         });
-        await (0, wallet_service_1.depositFunds)(tx, {
+        await (0, memoryCore_service_1.depositFunds)(tx, {
             userId,
             amount: rewardAmount,
         });

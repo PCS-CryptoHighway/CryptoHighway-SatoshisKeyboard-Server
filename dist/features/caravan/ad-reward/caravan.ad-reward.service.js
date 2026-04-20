@@ -12,7 +12,7 @@ const library_1 = require("@prisma/client/runtime/library");
 const crypto_1 = require("crypto");
 const axios_1 = __importDefault(require("axios"));
 const db_1 = __importDefault(require("../../../core/config/db"));
-const wallet_service_1 = require("../../wallet/wallet.service");
+const memoryCore_service_1 = require("../../memoryCore/memoryCore.service");
 const logger_1 = __importDefault(require("../../../core/config/logger"));
 const error_1 = require("../../../core/types/error");
 exports.AD_REWARD_USD = new library_1.Decimal('1000');
@@ -76,7 +76,7 @@ async function processAdReward(query) {
     if (!userId) {
         throw new error_1.HttpError(400, 'Missing user id in custom_data', undefined, error_1.ErrorCode.VALIDATION_ERROR);
     }
-    const existing = await db_1.default.walletTransaction.findFirst({
+    const existing = await db_1.default.memoryCoreTransaction.findFirst({
         where: {
             referenceId: transaction_id,
             referenceType: 'AD_REWARD',
@@ -88,8 +88,8 @@ async function processAdReward(query) {
     }
     const amount = reward_amount ? new library_1.Decimal(reward_amount) : exports.AD_REWARD_USD;
     await db_1.default.$transaction(async (tx) => {
-        await (0, wallet_service_1.depositFunds)(tx, { userId, amount, source: 'BALANCE' }, {
-            type: client_1.WalletTransactionType.REWARD,
+        await (0, memoryCore_service_1.depositFunds)(tx, { userId, amount, source: 'BALANCE' }, {
+            type: client_1.MemoryCoreTransactionType.REWARD,
             referenceId: transaction_id,
             referenceType: 'AD_REWARD',
             description: `Rewarded ad: ${transaction_id}`,

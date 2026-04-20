@@ -112,13 +112,13 @@ export const createOrder = async (data: unknown) => {
         throw new HttpError(404, 'MemoryCore not found');
       }
 
-      // MISSION_FOLLOW mode: manual trading completely blocked
+      // Barbell OFF: all trading blocked
       if (memoryCore.strategyMode === 'MISSION_FOLLOW') {
         throw new HttpError(
           403,
-          'Manual trading is disabled in Signal Follow mode. Enable Barbell Strategy to trade manually.',
+          'Crypto Market is disabled. Enable Barbell Strategy to open positions.',
           undefined,
-          'MISSION_FOLLOW_NO_MANUAL',
+          'BARBELL_OFF',
         );
       }
     }

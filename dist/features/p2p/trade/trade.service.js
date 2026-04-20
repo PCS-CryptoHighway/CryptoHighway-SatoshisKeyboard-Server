@@ -11,7 +11,7 @@ const validate_1 = require("../../../utils/validate");
 const offer_service_1 = require("../offer/offer.service");
 const trade_schema_1 = require("./trade.schema");
 const client_1 = require("@prisma/client");
-const wallet_service_1 = require("../../wallet/wallet.service");
+const memoryCore_service_1 = require("../../memoryCore/memoryCore.service");
 const problems_1 = require("../../../utils/problems");
 const cursor_helper_1 = require("../../../utils/cursor-helper");
 const deployment_by_1 = require("../../../utils/deployment-by");
@@ -80,12 +80,12 @@ const createP2PTrade = async (command) => {
 exports.createP2PTrade = createP2PTrade;
 const offchainTrade = async (tx, cmd, offer) => {
     try {
-        await (0, wallet_service_1.transferOneToOneFunds)(tx, {
+        await (0, memoryCore_service_1.transferOneToOneFunds)(tx, {
             fromUserId: cmd.buyerId,
             toUserId: offer.ownerId,
             amount: offer.unitPrice.mul(cmd.qty),
         });
-        await (0, wallet_service_1.transferOneToOneFunds)(tx, {
+        await (0, memoryCore_service_1.transferOneToOneFunds)(tx, {
             fromUserId: offer.ownerId,
             toUserId: cmd.buyerId,
             amount: new client_1.Prisma.Decimal(cmd.qty),
@@ -113,19 +113,15 @@ const offchainTrade = async (tx, cmd, offer) => {
         throw (0, problems_1.prismaProblems)(error, 'P2PTrade');
     }
 };
-// FIXME: Buraya daha sonra tekrar geleceğim şu anki çalışma durumunu düzeltmem lazım.
 /**
- * @deprecated Bu özellik geçici olarak devre dışı bırakılmıştır. Lütfen kullanmayınız.
+ * @deprecated On-chain P2P trading has been removed. Only off-chain (game network) trades are supported.
  */
-const onchainTrade = async (tx, cmd, offer) => {
-    try {
-        // P2P on-chain trading removed — game network only
-        throw new error_1.HttpError(503, 'SERVICE_UNAVAILABLE');
-    }
-    catch (error) {
-        if (error instanceof error_1.HttpError)
-            throw error;
-        throw (0, problems_1.prismaProblems)(error, 'P2PTrade');
-    }
+const onchainTrade = async (_tx, cmd, offer) => {
+    logger_1.default.warn('onchainTrade attempted on deprecated flow', {
+        offerId: offer.id,
+        buyerId: cmd.buyerId,
+        flow: offer.flow,
+    });
+    throw new error_1.HttpError(503, 'On-chain P2P trading is no longer supported. Please use off-chain trades.', undefined, 'ONCHAIN_TRADE_UNAVAILABLE');
 };
 //# sourceMappingURL=trade.service.js.map

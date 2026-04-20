@@ -138,6 +138,7 @@ app.use('/app-info', appInfoProtectedRouter);
 app.use('/refinement', refinementRouter);
 app.use('/showcase', showcaseRouter);
 app.use('/pcs', pcsRouter);
+app.use('/pnl', pcsRouter); // iOS compatibility alias
 
 // V3 modules
 app.use('/v3/apple', v3AppleRouter);

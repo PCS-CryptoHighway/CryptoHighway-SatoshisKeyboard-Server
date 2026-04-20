@@ -11,7 +11,7 @@ const problems_1 = require("../../../utils/problems");
 const db_1 = __importDefault(require("../../../core/config/db"));
 const client_1 = require("@prisma/client");
 const fight_arena_config_1 = require("./fight-arena.config");
-const wallet_service_1 = require("../../wallet/wallet.service");
+const memoryCore_service_1 = require("../../memoryCore/memoryCore.service");
 const filter_parser_1 = require("../../../utils/filter-parser");
 const deployment_by_1 = require("../../../utils/deployment-by");
 const cursor_helper_1 = require("../../../utils/cursor-helper");
@@ -245,7 +245,7 @@ const completeFightArena = async (cmd) => {
                 where: { id: fightArenaId },
                 data: { status: client_1.FightArenaStatus.COMPLETED, winnerId, completedAt: new Date() },
             });
-            await (0, wallet_service_1.depositFunds)(tx, {
+            await (0, memoryCore_service_1.depositFunds)(tx, {
                 userId: winnerId,
                 amount: fight_arena_config_1.FIGHT_ARENA_USD_REWARD,
             });

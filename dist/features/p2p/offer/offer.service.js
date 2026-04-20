@@ -9,7 +9,7 @@ const logger_1 = __importDefault(require("../../../core/config/logger"));
 const validate_1 = require("../../../utils/validate");
 const offer_schema_1 = require("./offer.schema");
 const db_1 = __importDefault(require("../../../core/config/db"));
-const wallet_service_1 = require("../../wallet/wallet.service");
+const memoryCore_service_1 = require("../../memoryCore/memoryCore.service");
 const client_1 = require("@prisma/client");
 const error_1 = require("../../../core/types/error");
 const problems_1 = require("../../../utils/problems");
@@ -26,7 +26,7 @@ const createP2POffer = async (command) => {
             throw new error_1.HttpError(400, 'BASE_AND_QUOTE_ASSETS_CANNOT_BE_THE_SAME');
         }
         const result = await db_1.default.$transaction(async (tx) => {
-            await (0, wallet_service_1.reserveFunds)(tx, {
+            await (0, memoryCore_service_1.reserveFunds)(tx, {
                 userId: cmd.ownerId,
                 amount: new client_1.Prisma.Decimal(cmd.totalQty),
             });

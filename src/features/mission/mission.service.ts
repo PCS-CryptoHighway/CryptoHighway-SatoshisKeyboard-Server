@@ -650,6 +650,12 @@ export const executeSignal = async (userId: string) => {
 
     const signal = await getCurrentSignal();
 
+    // 0. Barbell check — if OFF, no positions allowed at all
+    const memoryCore = await prisma.memoryCore.findUnique({ where: { userId } });
+    if (memoryCore?.strategyMode === 'MISSION_FOLLOW') {
+      throw new HttpError(403, 'Enable Barbell Strategy to execute signals.', undefined, 'BARBELL_OFF');
+    }
+
     // 1. Execute Gate
     const gate = await checkExecuteGate(userId, signal);
     if (gate.blocked) {

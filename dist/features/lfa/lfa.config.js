@@ -1,32 +1,42 @@
 "use strict";
-/**
- * LFA Game Configuration
- * Combo to USD conversion rate ve diğer oyun ayarları
- */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.OVERLOAD_DURATION_MS = exports.MIN_CLAIM_COMBO = exports.COMBO_PER_USD = void 0;
-exports.comboToUsd = comboToUsd;
-exports.comboToUsdNumber = comboToUsdNumber;
-// Combo -> USD dönüşüm oranı
-// Örnek: 1000 combo = 1 USD demek için COMBO_PER_USD = 1000
-exports.COMBO_PER_USD = 1000;
-// Minimum claim edilebilir combo sayısı
-exports.MIN_CLAIM_COMBO = 100;
-// Overload süresi (milisaniye) - şu an validation için kullanılmıyor ama ileride
-exports.OVERLOAD_DURATION_MS = 10000;
-/**
- * Combo sayısını USD'ye çevirir.
- * @param combo - Toplam combo sayısı
- * @returns USD miktarı (Decimal uyumlu string)
- */
-function comboToUsd(combo) {
-    const usd = combo / exports.COMBO_PER_USD;
-    return usd.toFixed(2);
-}
-/**
- * Combo sayısını USD number olarak döner.
- */
-function comboToUsdNumber(combo) {
-    return combo / exports.COMBO_PER_USD;
-}
+exports.LFA_CONFIG = void 0;
+exports.LFA_CONFIG = {
+    DECAY_WINDOW_MS: 1900, // 1.9s penalty window
+    OMEGATSU_PHASE_MS: 3700, // 3.7s boss phase window
+    // Naked LFA Core Mathematical Values (No Items)
+    ACTIONS: {
+        Normal: { aps: 1, damage: 1, combo: 1 },
+        Dash: { aps: 3, damage: 3, combo: 3 },
+        Onegetsu: { aps: 1, damage: 10, combo: 10 },
+        Ultimate: { aps: 1, damage: 2, combo: 2 }, // Yields 2 combo upon processing
+        Omegatsu: { aps: 1, damage: 0, combo: 0 },
+        Passive: { aps: 1, damage: 1, combo: 1 }, // Simulates a Normal attack under the hood
+    },
+    // Waterfall Base Drop Percentages
+    BASE_DROP_RATES: {
+        Primal: 0.00009,
+        Ancient: 0.0009,
+        Paragon: 0.0099,
+        Normal: 0.0999,
+        Basic: 1.00 // 100%
+    },
+    // Drop Bonus per Combo Point: +0.0001%
+    // Stored as string scalar: 0.0001% = 0.000001
+    DROP_BONUS_SCALAR: "0.000001",
+    // Visual Display Scale limits for Frontend
+    ABBREVIATIONS: [
+        { value: "1e33", symbol: "Dc" },
+        { value: "1e30", symbol: "No" },
+        { value: "1e27", symbol: "Oc" },
+        { value: "1e24", symbol: "Sp" },
+        { value: "1e21", symbol: "Sx" },
+        { value: "1e18", symbol: "Qi" },
+        { value: "1e15", symbol: "Qa" },
+        { value: "1e12", symbol: "T" },
+        { value: "1e9", symbol: "B" },
+        { value: "1e6", symbol: "M" },
+        { value: "1e3", symbol: "K" }
+    ]
+};
 //# sourceMappingURL=lfa.config.js.map

@@ -36,6 +36,7 @@ exports.createUserCommandSchema = zod_1.z.object({
     status: zod_1.z.enum(['ACTIVE', 'INACTIVE']),
     isVerified: zod_1.z.boolean(),
     name: zod_1.z.string().optional(),
+    birthDate: zod_1.z.date(),
 });
 /** Kullanıcı güncelleme isteği/komutu şemaları. */
 exports.updateUserSchema = zod_1.z.object({

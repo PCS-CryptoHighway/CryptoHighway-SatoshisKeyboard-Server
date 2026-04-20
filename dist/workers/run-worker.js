@@ -9,7 +9,6 @@ const logger_1 = __importDefault(require("../core/config/logger"));
 const redis_1 = require("../core/config/redis");
 const deployment_worker_1 = require("./deployment.worker");
 const activeMission_service_1 = require("../features/leverage/activeMission/activeMission.service");
-const scheduler_1 = require("../jobs/scheduler");
 const campaign_worker_1 = require("./campaign.worker");
 const campaign_service_1 = require("../features/notification/campaign/campaign.service");
 const push_worker_1 = require("./push.worker");
@@ -17,8 +16,12 @@ const push_service_1 = require("../features/notification/push/push.service");
 const notification_event_worker_1 = require("./notification-event.worker");
 const leaderboard_worker_1 = require("./leaderboard.worker");
 const reward_worker_1 = require("./reward.worker");
-const bot_worker_1 = require("./bot.worker");
 const market_deployment_worker_1 = require("./market.deployment.worker");
+const lfa_decay_worker_1 = require("./lfa-decay.worker");
+const lfa_fire_worker_1 = require("./lfa-fire.worker");
+const lfa_leaderboard_reward_worker_1 = require("./lfa-leaderboard-reward.worker");
+const lfa_cycle_worker_1 = require("./lfa-cycle.worker");
+const node_cron_1 = __importDefault(require("node-cron"));
 (async () => {
     logger_1.default.info('[WorkerRunner] bootstrap');
     await (0, redis_1.initRedis)();
@@ -44,7 +47,6 @@ const market_deployment_worker_1 = require("./market.deployment.worker");
     const notificationEventWorker = new notification_event_worker_1.NotificationEventWorker();
     const leaderboardWorker = new leaderboard_worker_1.LeaderboardWorker();
     const rewardWorker = new reward_worker_1.RewardWorker();
-    const tradingBotWorker = new bot_worker_1.TradingBotWorker();
     await activeMissionWorker.start();
     await deploymentWorker.start();
     await marketDeploymentWorker.start();
@@ -53,7 +55,25 @@ const market_deployment_worker_1 = require("./market.deployment.worker");
     await notificationEventWorker.start();
     await leaderboardWorker.start();
     await rewardWorker.start();
-    await tradingBotWorker.start();
-    (0, scheduler_1.initializeJobs)();
+    // initializeJobs() runs only in the API process (server.ts) — not in worker
+    // to avoid duplicate CoinGecko requests and rate limiting
+    // Start LFA Background Engine
+    (0, lfa_decay_worker_1.startLFADecayWorker)();
+    (0, lfa_fire_worker_1.startLFAFireWorker)();
+    (0, lfa_leaderboard_reward_worker_1.startLFALeaderboardRewardWorker)();
+    // LFA Cycle Reset Crons (leaderboard wipe + drop distribution)
+    node_cron_1.default.schedule('0 0 * * *', async () => {
+        logger_1.default.info('[LFA Cycle] Daily reset triggered');
+        await (0, lfa_cycle_worker_1.executeDailyCycleReset)();
+    }, { timezone: 'UTC' });
+    node_cron_1.default.schedule('0 0 * * 1', async () => {
+        logger_1.default.info('[LFA Cycle] Weekly reset triggered');
+        await (0, lfa_cycle_worker_1.executeWeeklyCycleReset)();
+    }, { timezone: 'UTC' });
+    node_cron_1.default.schedule('0 0 1 * *', async () => {
+        logger_1.default.info('[LFA Cycle] Monthly reset triggered');
+        await (0, lfa_cycle_worker_1.executeMonthlyCycleReset)();
+    }, { timezone: 'UTC' });
+    logger_1.default.info('[WorkerRunner] LFA Cycle crons scheduled (daily/weekly/monthly)');
 })();
 //# sourceMappingURL=run-worker.js.map

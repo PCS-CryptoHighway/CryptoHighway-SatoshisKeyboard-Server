@@ -10,6 +10,7 @@ const ws_1 = require("ws");
 const http_1 = __importDefault(require("http"));
 const redis_1 = require("./core/config/redis");
 const wssOnline_1 = require("./sockets/wssOnline");
+const scheduler_1 = require("./jobs/scheduler");
 const PORT = 3000;
 const HOST = process.env.HOST || '127.0.0.1'; // Lokal için 127.0.0.1 iyi
 async function bootstrap() {
@@ -33,6 +34,8 @@ async function bootstrap() {
     else {
         logger_1.default.error('❌ Redis not ready, skipping Redis subscriptions for WebSocket.');
     }
+    // Start scheduled jobs (CoinGecko proxy, caravan, rewards, etc.)
+    (0, scheduler_1.initializeJobs)();
     server.listen(PORT, HOST, () => {
         logger_1.default.info(`🚀 Server is running on http://${HOST}:${PORT}`);
         if (!redisReady) {
