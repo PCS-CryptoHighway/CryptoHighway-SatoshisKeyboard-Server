@@ -27,21 +27,33 @@ import {
 } from './lfa-cycle.worker';
 import cron from 'node-cron';
 
+// LFA-only launch: trading worker'ları (activeMission/deployment/marketDeployment) başlatılmaz.
+// Post-launch re-enable için env LFA_ONLY_LAUNCH=false (veya unset).
+const LFA_ONLY_LAUNCH = process.env.LFA_ONLY_LAUNCH === 'true';
+
 (async () => {
-  logger.info('[WorkerRunner] bootstrap');
+  logger.info('[WorkerRunner] bootstrap', { LFA_ONLY_LAUNCH });
   await initRedis();
 
-  const activeMissionWorker = new ActiveMissionWorker({ prisma, logger, publisher, subscriber });
+  if (!LFA_ONLY_LAUNCH) {
+    const activeMissionWorker = new ActiveMissionWorker({ prisma, logger, publisher, subscriber });
+    const marketDeploymentWorker = new MarketDeploymentWorker();
+    const deploymentWorker = new DeploymentWorker({
+      prisma,
+      logger,
+      publisher,
+      subscriber,
+      createActiveMissionWithEvent,
+    });
 
-  const marketDeploymentWorker = new MarketDeploymentWorker();
+    await activeMissionWorker.start();
+    await deploymentWorker.start();
+    await marketDeploymentWorker.start();
+    logger.info('[WorkerRunner] trading workers started (activeMission/deployment/marketDeployment)');
+  } else {
+    logger.info('[WorkerRunner] trading workers disabled (LFA_ONLY_LAUNCH=true)');
+  }
 
-  const deploymentWorker = new DeploymentWorker({
-    prisma,
-    logger,
-    publisher,
-    subscriber,
-    createActiveMissionWithEvent,
-  });
   const campaignWorker = new CampaignWorker({
     prisma,
     logger,
@@ -56,10 +68,6 @@ import cron from 'node-cron';
   const leaderboardWorker = new LeaderboardWorker();
   const rewardWorker = new RewardWorker();
 
-
-  await activeMissionWorker.start();
-  await deploymentWorker.start();
-  await marketDeploymentWorker.start();
   await campaignWorker.start();
   await pushWorker.start();
   await notificationEventWorker.start();

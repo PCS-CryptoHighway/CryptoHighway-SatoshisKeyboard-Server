@@ -869,20 +869,52 @@ async function seedCaravanItems() {
 }
 
 async function seedSubscriptionPlans() {
+  // LFA launch: 4 tier subscription + 1 VIP lifetime. Her tier, ASC'deki
+  // karşı productId'ye bağlı storeProduct'a link'lenir. purchaseSubscription
+  // servisi storeProduct → subscriptionPlan relation'ı üzerinden plan'ı bulur.
+  // Link eksikse 400 "Store product has no subscription plan" atar → Apple
+  // para alır, backend reddeder = gerçek revenue leak. Bu yüzden storeProductId
+  // set edilmeden plan create edilmiyor.
   const plans = [
     {
-      id: 'subscription-basic-monthly',
+      id: 'subscription-basic',
       name: 'Basic Monthly',
       duration: 'MONTHLY' as const,
       roleSeedId: 'role-user',
+      storeProductSeedId: 'store-product-004', // com.cryptohighway.sub.basic
       tierLevel: 1,
+    },
+    {
+      id: 'subscription-premium',
+      name: 'Premium Monthly',
+      duration: 'MONTHLY' as const,
+      roleSeedId: 'role-user',
+      storeProductSeedId: 'store-product-005', // com.cryptohighway.sub.premium
+      tierLevel: 2,
+    },
+    {
+      id: 'subscription-pro',
+      name: 'Pro Monthly',
+      duration: 'MONTHLY' as const,
+      roleSeedId: 'role-user',
+      storeProductSeedId: 'store-product-006', // com.cryptohighway.sub.pro
+      tierLevel: 3,
+    },
+    {
+      id: 'subscription-ultimate',
+      name: 'Ultimate Monthly',
+      duration: 'MONTHLY' as const,
+      roleSeedId: 'role-user',
+      storeProductSeedId: 'store-product-007', // com.cryptohighway.sub.ultimate
+      tierLevel: 4,
     },
     {
       id: 'subscription-vip-lifetime',
       name: 'VIP Lifetime',
       duration: 'LIFETIME' as const,
       roleSeedId: 'role-super-admin',
-      tierLevel: 2,
+      storeProductSeedId: null,
+      tierLevel: 99,
     },
   ];
 
@@ -891,11 +923,43 @@ async function seedSubscriptionPlans() {
     const roleExists = await prisma.role.findUnique({ where: { id: roleToAssignId } });
     if (!roleExists) continue;
 
+    // Linked storeProduct zorunlu (VIP lifetime hariç) — aksi halde purchase akışı kırılır.
+    let storeProductId: string | null = null;
+    if (plan.storeProductSeedId) {
+      const mappedStoreProductId = storeProductIdMap.get(plan.storeProductSeedId);
+      if (!mappedStoreProductId) {
+        // StoreProduct seed'i çalışmamış; sessiz skip etmek revenue leak yaratır.
+        console.warn(
+          `[seed] subscriptionPlan ${plan.id} skipped: storeProduct ${plan.storeProductSeedId} not found. ` +
+            `Run seedStoreProducts first.`,
+        );
+        continue;
+      }
+      storeProductId = mappedStoreProductId;
+    }
+
     const existingById = await prisma.subscriptionPlan.findUnique({ where: { id: plan.id } });
-    if (existingById) continue;
+    if (existingById) {
+      // Mevcut plan'ın storeProductId'si boşsa yama at — eski seed'den kalan kayıtları düzeltir.
+      if (storeProductId && !existingById.storeProductId) {
+        await prisma.subscriptionPlan.update({
+          where: { id: plan.id },
+          data: { storeProductId },
+        });
+      }
+      continue;
+    }
 
     const existingByName = await prisma.subscriptionPlan.findFirst({ where: { name: plan.name } });
-    if (existingByName) continue;
+    if (existingByName) {
+      if (storeProductId && !existingByName.storeProductId) {
+        await prisma.subscriptionPlan.update({
+          where: { id: existingByName.id },
+          data: { storeProductId },
+        });
+      }
+      continue;
+    }
 
     await prisma.subscriptionPlan.create({
       data: {
@@ -903,6 +967,7 @@ async function seedSubscriptionPlans() {
         name: plan.name,
         duration: plan.duration,
         roleToAssignId,
+        storeProductId,
         tierLevel: plan.tierLevel,
       },
     });

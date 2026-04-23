@@ -129,9 +129,16 @@ export const processBiologicalInput = async (
 
       if (modifiedComboBN < 0n) modifiedComboBN = 0n;
 
-      if (isOmegatsuActive && actionType !== "Ultimate" && actionType !== "Omegatsu") {
-          // Only add purely biological APS to the score
-          scoreBN += BigInt(addedAps);
+      // Leaderboard skoru = Omegatsu fazında (3.7s) kullanıcının parmakla yaptığı RAW tap sayısı.
+      // Combo/damage çarpanı YOK: Dash bir tap (combo +3 ama skor +1), Onegetsu bir tap.
+      // Excluded: Ultimate (Omegatsu öncesi), Omegatsu (faz tetikleyici), Passive (otomatik).
+      if (
+          isOmegatsuActive
+          && actionType !== "Ultimate"
+          && actionType !== "Omegatsu"
+          && actionType !== "Passive"
+      ) {
+          scoreBN += 1n;
       }
 
       // ── FIRE ITEM: Stack accumulation (SADECE FireMaster equipped/badge ise) ──

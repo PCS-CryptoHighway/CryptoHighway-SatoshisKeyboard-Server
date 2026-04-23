@@ -37,7 +37,8 @@
     "prisma:generate:test": "dotenv -e .env.test -- npx prisma generate",
     "prisma:migrate:test": "dotenv -e .env.test -- npx prisma migrate deploy",
     "prisma:db:pull:test": "dotenv -e .env.test -- npx prisma db pull",
-    "seed:single": "npx ts-node src/seed/start.ts"
+    "seed:single": "npx ts-node src/seed/start.ts",
+    "reviewer:setup": "npx ts-node src/scripts/reviewer-setup.ts"
   },
   "prisma": {
     "seed": "ts-node src/seed/start.ts"
@@ -47,6 +48,7 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@apple/app-store-server-library": "^3.0.0",
     "@prisma/client": "^6.11.0",
     "axios": "^1.12.2",
     "bullmq": "^5.63.0",

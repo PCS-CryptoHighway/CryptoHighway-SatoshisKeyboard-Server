@@ -59,6 +59,15 @@ import v3PromptRouter from './features/v3-prompt/prompt.route';
 
 const app = express();
 app.set('trust proxy', 1);
+
+// LFA-only launch: trading endpoint'leri (deployment/activeMission/P&L/marketplace/exchange) mount edilmez.
+// Post-launch re-enable için env LFA_ONLY_LAUNCH=false (veya unset).
+const LFA_ONLY_LAUNCH = process.env.LFA_ONLY_LAUNCH === 'true';
+if (LFA_ONLY_LAUNCH) {
+  // eslint-disable-next-line no-console
+  console.info('[boot] LFA_ONLY_LAUNCH=true — trading endpoints disabled');
+}
+
 initEventConsumers();
 app.use(loggerMiddleware);
 app.use(express.json());
@@ -115,15 +124,21 @@ app.use('/games', gameRouter);
 app.use('/items', itemRouter);
 app.use('/configurations', configurationRouter);
 app.use('/caravan', caravanRouter);
-app.use('/offers', offerRouter);
-app.use('/trades', tradeRouter);
+// P2P currency exchange (PCS/USD/USDT + ONCHAIN_IN) — LFA-only launch'ta gate.
+// Kod latent kalır; post-launch Gold Auction House'a dönüştürülür (plan §16.1).
+if (!LFA_ONLY_LAUNCH) {
+  app.use('/offers', offerRouter);
+  app.use('/trades', tradeRouter);
+}
 app.use('/store', storeRouter);
-app.use('/marketplace', marketplaceRouter);
 app.use('/photon', photonRouter);
 app.use('/friends', friendRouter);
-app.use('/processing-queue', deploymentRouter);
-app.use('/active-intel', activeMissionRouter);
-app.use('/favorites', favoriteRouter);
+if (!LFA_ONLY_LAUNCH) {
+  app.use('/marketplace', marketplaceRouter);
+  app.use('/processing-queue', deploymentRouter);
+  app.use('/active-intel', activeMissionRouter);
+  app.use('/favorites', favoriteRouter);
+}
 app.use('/leaderboards', leaderboardRouter);
 app.use('/intel', missionRouter);
 app.use('/store-products', storeProductRouter);
@@ -137,14 +152,18 @@ app.use('/app-info', appInfoProtectedRouter);
 
 app.use('/refinement', refinementRouter);
 app.use('/showcase', showcaseRouter);
-app.use('/pcs', pcsRouter);
-app.use('/pnl', pcsRouter); // iOS compatibility alias
+if (!LFA_ONLY_LAUNCH) {
+  app.use('/pcs', pcsRouter);
+  app.use('/pnl', pcsRouter); // iOS compatibility alias
+}
 
 // V3 modules
 app.use('/v3/apple', v3AppleRouter);
 app.use('/v3/tycoon', v3TycoonRouter);
 app.use('/v3/badges', v3BadgeRouter);
-app.use('/v3/exchange', v3ExchangeRouter);
+if (!LFA_ONLY_LAUNCH) {
+  app.use('/v3/exchange', v3ExchangeRouter);
+}
 app.use('/v3/prompts', v3PromptRouter);
 
 

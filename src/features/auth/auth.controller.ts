@@ -157,7 +157,7 @@ export async function resetPasswordHandler(req: Request, res: Response, next: Ne
   try {
     const { email, password, resetToken } = resetPasswordSchema.parse(req).body;
     const cacheVal = await getCache<string>(getResetTokenKey(email));
-    logger.info('auth.reset-password.start', { email, password, resetToken });
+    logger.info('auth.reset-password.start', { email });
     if (!cacheVal) {
       throw new HttpError(404, 'Reset token not found or expired');
     }

@@ -192,10 +192,6 @@ export class LFAService {
             if (cpsMasterBonus > 0 && appliedCombo > 0) {
                 appliedCombo += cpsMasterBonus;
             }
-            // Include APS_MASTER bonus in appliedAps so it adds to score during Omegatsu
-            if (cpsMasterBonus > 0) {
-                appliedAps = (BigInt(appliedAps) + BigInt(cpsMasterBonus)).toString();
-            }
         }
 
         // OMEGATSU_MASTER çarpanı Redis'teki comboMultiplier'da uygulanıyor.

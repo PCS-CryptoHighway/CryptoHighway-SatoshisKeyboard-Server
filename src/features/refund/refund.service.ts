@@ -25,15 +25,22 @@ export interface RefundResult {
 }
 
 /**
- * Zero Tolerance Refund System
+ * 7-gün grace periyotlu refund sistemi.
  *
- * Logic:
- * 1. Bakiye/item kontrolü YAPMA
- * 2. Direkt decrement et
- * 3. Sonuç negatif ise → isSuspended = true
+ * Akış:
+ * 1. Bakiye/item kontrolü YAPMA — direkt decrement et (Apple/Google kuralı).
+ * 2. Decrement sonucu negatif ise: Refund kaydında `resultedInSuspension=true` işaretle,
+ *    log kaydı düşür. Kullanıcı HEMEN suspend edilmez — 7 gün grace tanınır.
+ * 3. Grace süresi bitmiş ve hâlâ negatifse `scanExpiredGracePeriodsAndSuspend`
+ *    (scheduler günde bir kez çağırır) o zaman suspend eder.
  *
- * NO MERCY, NO WARNINGS
+ * Why: Tek bir refund anında hesabı kilitlemek legit kullanıcıya ölçüsüz zarar verir.
+ * Grace süresi, kullanıcının durumu fark edip top-up yapması veya oyun içinde kazanç
+ * yoluyla bakiyeyi toparlaması için alan verir.
  */
+export const REFUND_GRACE_PERIOD_DAYS = 7;
+const REFUND_GRACE_PERIOD_MS = REFUND_GRACE_PERIOD_DAYS * 24 * 60 * 60 * 1000;
+
 export const processRefund = async (cmd: ProcessRefundCommand): Promise<RefundResult> => {
   try {
     ensurePermission('refund/PROCESS', { allowRoles: ['ADMIN', 'SERVICE'] });
@@ -125,21 +132,14 @@ export const processRefund = async (cmd: ProcessRefundCommand): Promise<RefundRe
           newBalance: newBalance.toString(),
         });
 
-        // Negatif bakiye → SUSPEND
+        // Negatif bakiye → grace dönemi başlar (hemen suspend edilmez)
         if (newBalance.lt(0)) {
-          resultedInSuspension = true;
-          await tx.user.update({
-            where: { id: purchase.userId },
-            data: {
-              isSuspended: true,
-              suspendedAt: new Date(),
-            },
-          });
-
-          logger.warn('refund.user.suspended', {
+          resultedInSuspension = true; // "this refund put user into grace" flag'i
+          const graceEndsAt = new Date(Date.now() + REFUND_GRACE_PERIOD_MS);
+          logger.info('refund.balance.negative.graceStarted', {
             userId: purchase.userId,
-            reason: 'NEGATIVE_BALANCE',
             balance: newBalance.toString(),
+            graceEndsAt: graceEndsAt.toISOString(),
           });
         }
       } else if (purchase.type === PurchaseType.ITEM && purchase.caravanItem) {
@@ -194,22 +194,15 @@ export const processRefund = async (cmd: ProcessRefundCommand): Promise<RefundRe
           });
         }
 
-        // Negatif quantity → SUSPEND
+        // Negatif quantity → grace dönemi başlar (hemen suspend edilmez)
         if (newQuantity < 0) {
-          resultedInSuspension = true;
-          await tx.user.update({
-            where: { id: purchase.userId },
-            data: {
-              isSuspended: true,
-              suspendedAt: new Date(),
-            },
-          });
-
-          logger.warn('refund.user.suspended', {
+          resultedInSuspension = true; // "this refund put user into grace" flag'i
+          const graceEndsAt = new Date(Date.now() + REFUND_GRACE_PERIOD_MS);
+          logger.info('refund.itemQuantity.negative.graceStarted', {
             userId: purchase.userId,
-            reason: 'NEGATIVE_ITEM_QUANTITY',
             itemId: refundItemId,
             quantity: newQuantity,
+            graceEndsAt: graceEndsAt.toISOString(),
           });
         }
       }
@@ -354,4 +347,99 @@ export const getRefund = async (id: string) => {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Refund');
   }
+};
+
+// ---- Grace period scan ----
+
+/**
+ * Refund sonrası kullanıcının hâlâ negatif durumda olup olmadığını döndürür.
+ * - TOPUP refund: memoryCore toplam p1xBalance < 0 mı?
+ * - ITEM refund: ilgili item quantity < 0 olan userItem var mı?
+ */
+async function isUserStillNegative(
+  userId: string,
+  refund: { type: PurchaseType; itemId: string | null },
+): Promise<boolean> {
+  if (refund.type === PurchaseType.TOPUP) {
+    const memoryCore = await prisma.memoryCore.findUnique({
+      where: { userId },
+      include: { poolBalances: true },
+    });
+    if (!memoryCore) return false;
+    const total = memoryCore.poolBalances.reduce(
+      (sum, pb) => sum.plus(pb.p1xBalance),
+      new Decimal(0),
+    );
+    return total.lt(0);
+  }
+  if (refund.type === PurchaseType.ITEM && refund.itemId) {
+    const negativeItem = await prisma.userItem.findFirst({
+      where: { userId, itemId: refund.itemId, quantity: { lt: 0 } },
+    });
+    return negativeItem != null;
+  }
+  return false;
+}
+
+/**
+ * Grace süresi dolmuş ve hâlâ negatif durumda olan kullanıcıları tarar,
+ * durumları düzeltilmemişse suspend eder.
+ *
+ * Scheduler tarafından günde bir çağrılır (refund.grace.scan cron).
+ * Returns: ele alınan refund sayısı + sonuç kırılımı.
+ */
+export const scanExpiredGracePeriodsAndSuspend = async (): Promise<{
+  scanned: number;
+  suspended: number;
+  recovered: number;
+}> => {
+  const cutoff = new Date(Date.now() - REFUND_GRACE_PERIOD_MS);
+
+  const expiredRefunds = await prisma.refund.findMany({
+    where: {
+      resultedInSuspension: true,
+      createdAt: { lt: cutoff },
+    },
+    include: {
+      user: { select: { id: true, isSuspended: true } },
+    },
+  });
+
+  let suspended = 0;
+  let recovered = 0;
+
+  for (const refund of expiredRefunds) {
+    if (refund.user.isSuspended) {
+      continue; // Başka bir yolla zaten suspend olmuş, atla
+    }
+
+    const stillNegative = await isUserStillNegative(refund.userId, {
+      type: refund.type,
+      itemId: refund.itemId,
+    });
+
+    if (stillNegative) {
+      await prisma.user.update({
+        where: { id: refund.userId },
+        data: {
+          isSuspended: true,
+          suspendedAt: new Date(),
+        },
+      });
+      logger.warn('refund.grace.expired.suspended', {
+        userId: refund.userId,
+        refundId: refund.id,
+        refundCreatedAt: refund.createdAt.toISOString(),
+      });
+      suspended += 1;
+    } else {
+      logger.info('refund.grace.expired.recovered', {
+        userId: refund.userId,
+        refundId: refund.id,
+      });
+      recovered += 1;
+    }
+  }
+
+  return { scanned: expiredRefunds.length, suspended, recovered };
 };

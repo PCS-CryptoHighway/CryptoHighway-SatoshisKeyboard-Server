@@ -3,9 +3,10 @@ import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import logger from '../../core/config/logger';
 import storeProviderService from '../store-provider';
-import { PaymentProvider, SubscriptionStatus } from '@prisma/client';
+import { PaymentProvider, SubscriptionGrantReason, SubscriptionStatus } from '@prisma/client';
 import { getSecureContext } from '../../core/config/context';
 import { ensurePermission } from '../../core/services/permission.service';
+import { grantTierRewards, TierLevel } from './grant/subscription-grant.service';
 
 /**
  * Kullanıcı abonelik satın alır (İlk satın alma)
@@ -156,6 +157,28 @@ export const purchaseSubscription = async (data: {
         userId,
         originalTransactionId,
       });
+
+      // Tier grant — first-purchase content (plan §10.5).
+      // İçerik `TIER_GRANTS[tierLevel].firstGrant` config'inden gelir.
+      // Idempotency: (subscriptionId, FIRST_PURCHASE, monthIndex=0) unique.
+      const tierLevel = subscriptionPlan.tierLevel as TierLevel;
+      if (tierLevel >= 1 && tierLevel <= 4) {
+        await grantTierRewards(
+          userId,
+          tierLevel,
+          {
+            reason: SubscriptionGrantReason.FIRST_PURCHASE,
+            subscriptionId: newSubscription.id,
+            monthIndex: 0,
+          },
+          tx,
+        );
+      } else {
+        logger.warn('subscription.purchase.unknownTierLevel', {
+          subscriptionId: newSubscription.id,
+          tierLevel,
+        });
+      }
 
       return newSubscription;
     });

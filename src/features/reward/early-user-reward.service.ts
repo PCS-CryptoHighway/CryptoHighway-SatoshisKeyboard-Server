@@ -8,12 +8,33 @@ import {
   isPreRegisteredEmail,
 } from '../pre-registration/pre-registration.service';
 import { sendNotificationEvent } from '../notification/notification.queue';
-import { NotificationTopic } from '@prisma/client';
+import { NotificationTopic, PaymentProvider, SubscriptionGrantReason, SubscriptionStatus } from '@prisma/client';
 import { addUserItemByCode } from '../user/item/user.item.service';
+import { grantTierRewards } from '../subscription/grant/subscription-grant.service';
+
+/**
+ * Early User Reward — İlk 10.000 kullanıcıya **Basic subscription ömür boyu hediye**
+ * + mevcut welcome content (3.000 GOLD + APS/OMEGATSU/FIRE master item'ları).
+ *
+ * Prensip: "Dönüştür, silme" (plan §16 + feedback_transform_dont_delete).
+ *   Eski davranış (3.000 GOLD + 3 master grant) SAKLANIR.
+ *   Üstüne Basic UserSubscription (lifetime, originalTransactionId=null marker) EKLENİR.
+ *   Final tier spec (§10.5 / §19.7) geldiğinde bu welcome content Basic first-grant
+ *   içeriği olarak sayılır; ek/değişiklik oradan yönetilir.
+ *
+ * Spec (2026-04-23):
+ *   Kullanıcı "ilk 10.000 üyeye Basic subscription hediye" kararı aldı. Mevcut
+ *   item/gold hediyesi Basic'in welcome seti olarak korunur.
+ *   Premium/Pro/Ultimate dört tier de herkes için ücretli IAP.
+ *
+ * İdempotency: ikinci çağrı → `earlyUserReward.findUnique(userId)` hit → noop return.
+ * Slot yönetimi: PREREG + GENERAL segment split korunur.
+ */
 
 const EARLY_USER_TOTAL_SLOTS = 10_000;
 const EARLY_USER_REWARD_GOLD = new Decimal('3000');
 const EARLY_USER_REWARD_ITEMS = ['APS_MASTER', 'OMEGATSU_MASTER', 'FIRE_MASTER'];
+const BASIC_APPLE_PRODUCT_ID = 'com.cryptohighway.sub.basic';
 
 export const tryGrantEarlyUserReward = async (userId: string) => {
   try {
@@ -29,6 +50,8 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
         return;
       }
       const email = user.email.trim().toLowerCase();
+
+      // 1. Idempotency anchor.
       const existing = await tx.earlyUserReward.findUnique({
         where: { userId: user.id },
       });
@@ -39,6 +62,8 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
         });
         return;
       }
+
+      // 2. Slot eligibility — PREREG / GENERAL.
       const isPreReg = await isPreRegisteredEmail(email);
       const preRegTotal = await getPreRegistrationCount();
       const reservedPreRegSlots = Math.min(preRegTotal, EARLY_USER_TOTAL_SLOTS);
@@ -47,6 +72,7 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
         tx.earlyUserReward.count({ where: { segment: 'PREREG' } }),
         tx.earlyUserReward.count({ where: { segment: 'GENERAL' } }),
       ]);
+
       let segment: 'PREREG' | 'GENERAL' | null = null;
       if (isPreReg) {
         if (preRegGrantedCount < reservedPreRegSlots) {
@@ -70,6 +96,7 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
           });
         }
       }
+
       if (!segment) {
         logger.info('earlyUserReward.not_eligible', {
           userId: user.id,
@@ -82,21 +109,98 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
         });
         return;
       }
+
+      // 3. Welcome content (korunan davranış): 3.000 GOLD + 3 master item.
+      //    Bu içerik, spec §19.7 Basic first-grant satırı doldurulana kadar
+      //    minimum viable grant olarak durur.
       await addUserItemByCode(tx, user.id, 'GOLD', EARLY_USER_REWARD_GOLD.toNumber());
       for (const itemCode of EARLY_USER_REWARD_ITEMS) {
         await addUserItemByCode(tx, user.id, itemCode, 1);
       }
+
+      // 4. Basic subscription grant (yeni davranış — additive).
+      //    UserSubscription row → "ACTIVE — Early Supporter" rozet mümkün olur.
+      const basicPlan = await tx.subscriptionPlan.findFirst({
+        where: { storeProduct: { appleProductId: BASIC_APPLE_PRODUCT_ID } },
+      });
+
+      if (basicPlan) {
+        const newSub = await tx.userSubscription.create({
+          data: {
+            userId: user.id,
+            subscriptionPlanId: basicPlan.id,
+            storeProductId: basicPlan.storeProductId,
+            // Real Apple/Google purchase değil — grant marker.
+            platform: PaymentProvider.APPLE,
+            status: SubscriptionStatus.ACTIVE,
+            startsAt: new Date(),
+            expiresAt: null, // Lifetime
+            isAutoRenewing: false,
+          },
+        });
+
+        // Plan'ın rol ataması (idempotent upsert).
+        if (basicPlan.roleToAssignId) {
+          await tx.userRole.upsert({
+            where: {
+              userId_roleId: {
+                userId: user.id,
+                roleId: basicPlan.roleToAssignId,
+              },
+            },
+            update: {},
+            create: {
+              userId: user.id,
+              roleId: basicPlan.roleToAssignId,
+            },
+          });
+        }
+
+        // Tier grant — EARLY_ADOPTER reason. Legacy welcome content'e ek olarak
+        // Basic tier first-grant (plan §10.5 / §19.7) uygulanır. Aylık tick
+        // `lfa-subscription-monthly-grant` cron'u tarafından sürdürülecek.
+        await grantTierRewards(
+          user.id,
+          1, // Basic
+          {
+            reason: SubscriptionGrantReason.EARLY_ADOPTER,
+            subscriptionId: newSub.id,
+            monthIndex: 0,
+          },
+          tx,
+        );
+
+        logger.info('earlyUserReward.basicSubGranted', {
+          userId: user.id,
+          subscriptionId: newSub.id,
+          subscriptionPlanId: basicPlan.id,
+        });
+      } else {
+        // Seed tamamlanmamış — welcome content yine de grant edilir, subscription sonra gelir.
+        logger.warn('earlyUserReward.basicPlanMissing', {
+          userId: user.id,
+          productId: BASIC_APPLE_PRODUCT_ID,
+          hint: 'Run seedStoreProducts + seedSubscriptionPlans.',
+        });
+      }
+
+      // 5. Idempotency anchor row.
       await tx.earlyUserReward.create({
         data: {
           userId: user.id,
           segment,
         },
       });
+
       logger.info('earlyUserReward.granted', {
         userId: user.id,
         segment,
-        amount: EARLY_USER_REWARD_GOLD.toString(),
+        welcomeGold: EARLY_USER_REWARD_GOLD.toString(),
+        welcomeItems: EARLY_USER_REWARD_ITEMS,
+        basicSubGranted: !!basicPlan,
       });
+
+      // 6. Bildirim.
       const playerNumber = preRegGrantedCount + generalGrantedCount + 1;
       await sendNotificationEvent({
         userId: user.id,
@@ -105,6 +209,8 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
         data: {
           amountGold: EARLY_USER_REWARD_GOLD.toString(),
           playerNumber: playerNumber.toString(),
+          cap: EARLY_USER_TOTAL_SLOTS.toString(),
+          tier: 'Basic',
         },
       });
     });

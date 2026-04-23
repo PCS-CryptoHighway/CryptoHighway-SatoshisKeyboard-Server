@@ -1,0 +1,459 @@
+# ASC In-App Purchase Metadata — Copy/Paste Ready
+
+> **Hedef:** App Store Connect → Monetization → In-App Purchases (veya Subscriptions) sekmesine 5 ürün ekle, aşağıdaki alanları kopyala-yapıştır.
+>
+> **Karakter sınırları (Apple):**
+> - Display Name: 30 char
+> - Subtitle: 45 char (auto-renewable subscription için opsiyonel)
+> - Description: 4000 char
+>
+> **Zorunlu compliance notu (her description içinde):** Virtual content + no real-world value + auto-renewal disclosure (sub'lar).
+
+---
+
+## 1. `com.cryptohighway.sub.basic` — Auto-Renewable Subscription
+
+- **Reference Name:** Basic Monthly Sub
+- **Product ID:** `com.cryptohighway.sub.basic`
+- **Subscription Group:** LFA Tiers (yeni group; 4 tier burada)
+- **Duration:** 1 Month
+- **Price Tier:** Tier 1 (~$0.99)
+- **Free Trial:** (opsiyonel) 7 Days
+
+### English (en-US)
+
+**Display Name:** `LFA Basic`
+
+**Subtitle:** `Monthly starter bundle for focus training`
+
+**Description:**
+```
+Begin your Laser Focus Again (LFA) journey with the Basic tier.
+
+Every month you receive:
+• 1,000 Gold (virtual in-game currency)
+• 3 Refinement Boost Scrolls (+5% forge success chance each)
+• 3 Copy Scrolls (sacrifice replacements)
+• Your first equipment item, ready to forge
+
+All items are virtual and stay inside the game. They have no real-world value and cannot be exchanged for money, cryptocurrency, or any real asset.
+
+Your subscription auto-renews monthly at the price shown unless cancelled at least 24 hours before the end of the current period. Manage or cancel anytime in Settings → Apple ID → Subscriptions.
+```
+
+### Türkçe (tr)
+
+**Display Name:** `LFA Basic`
+
+**Subtitle:** `Odak antrenmanı için aylık başlangıç paketi`
+
+**Description:**
+```
+Laser Focus Again (LFA) yolculuğuna Basic paketi ile başla.
+
+Her ay şunları alırsın:
+• 1.000 Gold (oyun içi sanal para birimi)
+• 3 Refinement Boost Scroll (her biri forge başarı şansını +%5 artırır)
+• 3 Copy Scroll (kurban yerine kullanılır)
+• Forge'a hazır ilk ekipman eşyan
+
+Tüm içerikler sanaldır, oyun içinde kalır. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
+
+Aboneliğin her ay otomatik yenilenir, mevcut dönem bitiminden en az 24 saat önce iptal etmezsen görünen ücretle yenileme yapılır. İstediğin zaman Ayarlar → Apple Kimliği → Abonelikler üzerinden yönet veya iptal et.
+```
+
+---
+
+## 2. `com.cryptohighway.sub.premium` — Auto-Renewable Subscription
+
+- **Reference Name:** Premium Monthly Sub
+- **Product ID:** `com.cryptohighway.sub.premium`
+- **Subscription Group:** LFA Tiers
+- **Duration:** 1 Month
+- **Price Tier:** Tier 2 (~$1.99)
+- **Free Trial:** (opsiyonel) 7 Days
+
+### English (en-US)
+
+**Display Name:** `LFA Premium`
+
+**Subtitle:** `Full equipment set + monthly Gold package`
+
+**Description:**
+```
+Commander's Legacy — the Premium tier delivers the full LFA equipment set every month.
+
+Each monthly cycle includes:
+• 5,000 P1X + 10,000 Gold (virtual in-game currencies)
+• 10 Refinement Boost Scrolls + 5 Copy Scrolls
+• One copy of every base equipment item
+• One APS Master item at Standard level
+
+All content is virtual and exists only inside the game. It has no real-world monetary value and cannot be exchanged for real money, cryptocurrency, or any real asset.
+
+Your subscription auto-renews monthly at the price shown unless cancelled at least 24 hours before the end of the current period. Manage or cancel anytime in Settings → Apple ID → Subscriptions.
+```
+
+### Türkçe (tr)
+
+**Display Name:** `LFA Premium`
+
+**Subtitle:** `Tüm ekipman seti + aylık Gold paketi`
+
+**Description:**
+```
+Commander's Legacy — Premium paketi LFA'nın eksiksiz ekipman setini her ay teslim eder.
+
+Her aylık döngüde:
+• 5.000 P1X + 10.000 Gold (oyun içi sanal para birimleri)
+• 10 Refinement Boost Scroll + 5 Copy Scroll
+• Her temel ekipman eşyasından 1 adet
+• Standard seviyesinde 1 APS Master eşyası
+
+Tüm içerikler sanaldır ve yalnızca oyun içinde var olur. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
+
+Aboneliğin her ay otomatik yenilenir, mevcut dönem bitiminden en az 24 saat önce iptal etmezsen görünen ücretle yenileme yapılır. İstediğin zaman Ayarlar → Apple Kimliği → Abonelikler üzerinden yönet veya iptal et.
+```
+
+---
+
+## 3. `com.cryptohighway.sub.pro` — Auto-Renewable Subscription
+
+- **Reference Name:** Pro Monthly Sub
+- **Product ID:** `com.cryptohighway.sub.pro`
+- **Subscription Group:** LFA Tiers
+- **Duration:** 1 Month
+- **Price Tier:** Tier 3 (~$8.99)
+- **Free Trial:** (opsiyonel) 7 Days
+
+### English (en-US)
+
+**Display Name:** `LFA Pro`
+
+**Subtitle:** `Paragon equipment + 2 Master items monthly`
+
+**Description:**
+```
+Market Founder — the Pro tier unlocks Paragon-level content for serious operators.
+
+On first purchase and every month thereafter:
+• 50,000 P1X + 100,000 Gold (virtual in-game currencies)
+• 15 Refinement Boost Scrolls + 8 Copy Scrolls
+• Every base and function equipment item at Paragon +0
+• APS Master + Omegatsu Master items at Paragon level
+
+All items, currencies, and levels are virtual and stay inside Laser Focus Again. They have no real-world monetary value and cannot be exchanged for real money, cryptocurrency, or any real asset.
+
+Your subscription auto-renews monthly at the price shown unless cancelled at least 24 hours before the end of the current period. Manage or cancel anytime in Settings → Apple ID → Subscriptions.
+```
+
+### Türkçe (tr)
+
+**Display Name:** `LFA Pro`
+
+**Subtitle:** `Paragon ekipman + 2 Master eşya aylık`
+
+**Description:**
+```
+Market Founder — Pro paketi ciddi oyuncular için Paragon seviyesi içeriklerin kilidini açar.
+
+İlk satın alımda ve sonraki her ay:
+• 50.000 P1X + 100.000 Gold (oyun içi sanal para birimleri)
+• 15 Refinement Boost Scroll + 8 Copy Scroll
+• Her temel ve fonksiyonel ekipman eşyası Paragon +0 seviyesinde
+• Paragon seviyesinde APS Master + Omegatsu Master eşyaları
+
+Tüm içerikler, para birimleri ve seviyeler sanaldır ve yalnızca Laser Focus Again içinde kalır. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
+
+Aboneliğin her ay otomatik yenilenir, mevcut dönem bitiminden en az 24 saat önce iptal etmezsen görünen ücretle yenileme yapılır. İstediğin zaman Ayarlar → Apple Kimliği → Abonelikler üzerinden yönet veya iptal et.
+```
+
+---
+
+## 4. `com.cryptohighway.sub.ultimate` — Auto-Renewable Subscription
+
+- **Reference Name:** Ultimate Monthly Sub
+- **Product ID:** `com.cryptohighway.sub.ultimate`
+- **Subscription Group:** LFA Tiers
+- **Duration:** 1 Month
+- **Price Tier:** Tier 4 (~$44.99)
+- **Free Trial:** (opsiyonel) 7 Days
+
+### English (en-US)
+
+**Display Name:** `LFA Ultimate`
+
+**Subtitle:** `Endgame — all Master items, top inventory`
+
+**Description:**
+```
+Satoshi's Sword — the Ultimate tier is the endgame experience.
+
+On first purchase and every month thereafter:
+• 1,000,000,000 P1X + 10,000,000 Gold (virtual in-game currencies)
+• 20 Refinement Boost Scrolls + 10 Copy Scrolls
+• Every base and function equipment item at Paragon +0
+• APS Master + Fire Master + Omegatsu Master + Ultimate Master items at Paragon level
+
+Designed for players who want the complete arsenal on day one. Nothing in this bundle has real-world monetary value. All items and currencies are virtual and remain inside Laser Focus Again — they cannot be exchanged for real money, cryptocurrency, or any real asset.
+
+Your subscription auto-renews monthly at the price shown unless cancelled at least 24 hours before the end of the current period. Manage or cancel anytime in Settings → Apple ID → Subscriptions.
+```
+
+### Türkçe (tr)
+
+**Display Name:** `LFA Ultimate`
+
+**Subtitle:** `Endgame — tüm Master eşyalar, en yüksek envanter`
+
+**Description:**
+```
+Satoshi's Sword — Ultimate paketi endgame deneyimidir.
+
+İlk satın alımda ve sonraki her ay:
+• 1.000.000.000 P1X + 10.000.000 Gold (oyun içi sanal para birimleri)
+• 20 Refinement Boost Scroll + 10 Copy Scroll
+• Her temel ve fonksiyonel ekipman Paragon +0 seviyesinde
+• Paragon seviyesinde APS Master + Fire Master + Omegatsu Master + Ultimate Master eşyaları
+
+İlk günden itibaren tam cephaneliği isteyen oyuncular için tasarlandı. Bu pakette hiçbir şey dünya varlık değeri taşımaz. Tüm içerikler ve para birimleri sanaldır ve yalnızca Laser Focus Again içinde kalır — gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
+
+Aboneliğin her ay otomatik yenilenir, mevcut dönem bitiminden en az 24 saat önce iptal etmezsen görünen ücretle yenileme yapılır. İstediğin zaman Ayarlar → Apple Kimliği → Abonelikler üzerinden yönet veya iptal et.
+```
+
+---
+
+## 5. `com.cryptohighway.gold_tier_1` — Consumable (Gold Pack)
+
+- **Reference Name:** Gold Tier 1 (1,000)
+- **Product ID:** `com.cryptohighway.gold_tier_1`
+- **Type:** Consumable (one-time, stackable, restore-able değil — tüketilir)
+- **Price Tier:** Tier 1 (~$0.99)
+
+### English (en-US)
+
+**Display Name:** `1,000 Gold`
+
+**Subtitle:** `Starter Gold pack for Quantum Forge`
+
+**Description:**
+```
+Add 1,000 Gold to your inventory.
+
+Gold is a virtual in-game currency used for:
+• Quantum Forge upgrade cost (combined with P1X)
+• Peer-to-peer marketplace trading
+
+With equal-level sacrifice + 5 Boost Scrolls, you reach a guaranteed 100% upgrade success rate at every tier. The app shows the exact success probability before each upgrade attempt, so you always make an informed decision.
+
+Gold is virtual and remains inside the game. It has no real-world monetary value and cannot be exchanged for real money, cryptocurrency, or any real asset.
+
+This is a consumable pack — each purchase adds Gold to your balance.
+```
+
+### Türkçe (tr)
+
+**Display Name:** `1.000 Gold`
+
+**Subtitle:** `Quantum Forge için başlangıç Gold paketi`
+
+**Description:**
+```
+Envanterine 1.000 Gold ekle.
+
+Gold, oyun içi sanal para birimidir; şunlar için kullanılır:
+• Quantum Forge upgrade maliyeti (P1X ile birlikte)
+• Peer-to-peer marketplace ticareti
+
+Eşit seviye sacrifice + 5 Boost Scroll ile her tier'da %100 garanti upgrade başarısına ulaşırsın. Uygulama, her upgrade denemesi öncesi tam başarı olasılığını gösterir — böylece her zaman bilinçli karar verirsin.
+
+Gold sanaldır ve oyun içinde kalır. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
+
+Bu tek seferlik tüketilebilir bir pakettir — her satın alım bakiyene Gold ekler.
+```
+
+---
+
+## 6. `com.cryptohighway.gold_tier2` — Consumable (Gold Pack)
+
+- **Reference Name:** Gold Tier 2 (5,000)
+- **Product ID:** `com.cryptohighway.gold_tier2`
+- **Type:** Consumable
+- **Price Tier:** Tier 5 (~$4.99)
+
+### English (en-US)
+
+**Display Name:** `5,000 Gold`
+
+**Subtitle:** `Popular Gold pack — better value`
+
+**Description:**
+```
+Add 5,000 Gold to your inventory.
+
+Gold is a virtual in-game currency used for:
+• Quantum Forge upgrade cost (combined with P1X)
+• Peer-to-peer marketplace trading
+
+With equal-level sacrifice + 5 Boost Scrolls, you reach a guaranteed 100% upgrade success rate at every tier. The app shows the exact success probability before each upgrade attempt, so you always make an informed decision.
+
+Gold is virtual and remains inside the game. It has no real-world monetary value and cannot be exchanged for real money, cryptocurrency, or any real asset.
+
+This is a consumable pack — each purchase adds Gold to your balance.
+```
+
+### Türkçe (tr)
+
+**Display Name:** `5.000 Gold`
+
+**Subtitle:** `Popüler Gold paketi — daha iyi değer`
+
+**Description:**
+```
+Envanterine 5.000 Gold ekle.
+
+Gold, oyun içi sanal para birimidir; şunlar için kullanılır:
+• Quantum Forge upgrade maliyeti (P1X ile birlikte)
+• Peer-to-peer marketplace ticareti
+
+Eşit seviye sacrifice + 5 Boost Scroll ile her tier'da %100 garanti upgrade başarısına ulaşırsın. Uygulama, her upgrade denemesi öncesi tam başarı olasılığını gösterir — böylece her zaman bilinçli karar verirsin.
+
+Gold sanaldır ve oyun içinde kalır. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
+
+Bu tek seferlik tüketilebilir bir pakettir — her satın alım bakiyene Gold ekler.
+```
+
+---
+
+## 7. `com.cryptohighway.gold_tier3` — Consumable (Gold Pack)
+
+- **Reference Name:** Gold Tier 3 (25,000)
+- **Product ID:** `com.cryptohighway.gold_tier3`
+- **Type:** Consumable
+- **Price Tier:** Tier 10 (~$9.99)
+
+### English (en-US)
+
+**Display Name:** `25,000 Gold`
+
+**Subtitle:** `Best value — 5× bonus per dollar`
+
+**Description:**
+```
+Add 25,000 Gold to your inventory — our best-value pack.
+
+Gold is a virtual in-game currency used for:
+• Quantum Forge upgrade cost (combined with P1X)
+• Peer-to-peer marketplace trading
+
+With equal-level sacrifice + 5 Boost Scrolls, you reach a guaranteed 100% upgrade success rate at every tier. The app shows the exact success probability before each upgrade attempt, so you always make an informed decision.
+
+Gold is virtual and remains inside the game. It has no real-world monetary value and cannot be exchanged for real money, cryptocurrency, or any real asset.
+
+This is a consumable pack — each purchase adds Gold to your balance.
+```
+
+### Türkçe (tr)
+
+**Display Name:** `25.000 Gold`
+
+**Subtitle:** `En iyi değer — dolar başına 5× bonus`
+
+**Description:**
+```
+Envanterine 25.000 Gold ekle — en iyi değer paketimiz.
+
+Gold, oyun içi sanal para birimidir; şunlar için kullanılır:
+• Quantum Forge upgrade maliyeti (P1X ile birlikte)
+• Peer-to-peer marketplace ticareti
+
+Eşit seviye sacrifice + 5 Boost Scroll ile her tier'da %100 garanti upgrade başarısına ulaşırsın. Uygulama, her upgrade denemesi öncesi tam başarı olasılığını gösterir — böylece her zaman bilinçli karar verirsin.
+
+Gold sanaldır ve oyun içinde kalır. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
+
+Bu tek seferlik tüketilebilir bir pakettir — her satın alım bakiyene Gold ekler.
+```
+
+---
+
+## 8. `com.cryptohighway.pack.starter` — Non-Consumable
+
+- **Reference Name:** Starter Pack
+- **Product ID:** `com.cryptohighway.pack.starter`
+- **Type:** Non-Consumable (one-time, restore-able)
+- **Price Tier:** Tier 2 (~$4.99)
+
+### English (en-US)
+
+**Display Name:** `Starter Pack`
+
+**Subtitle:** `One-time head start for new operators`
+
+**Description:**
+```
+A one-time boost to kickstart your Laser Focus Again journey.
+
+Included:
+• 100 Gold (virtual in-game currency)
+• 3 Refinement Boost Scrolls
+• 3 Copy Scrolls
+• One Chaos Blade equipment item, ready to forge
+
+This is a one-time purchase. You can restore it on any device where you are signed in with the same Apple ID.
+
+All content is virtual and remains inside the game. It has no real-world monetary value and cannot be exchanged for real money, cryptocurrency, or any real asset.
+```
+
+### Türkçe (tr)
+
+**Display Name:** `Başlangıç Paketi`
+
+**Subtitle:** `Yeni operatörler için tek seferlik ön adım`
+
+**Description:**
+```
+Laser Focus Again yolculuğuna hızlı başlangıç yapman için tek seferlik boost.
+
+İçerik:
+• 100 Gold (oyun içi sanal para birimi)
+• 3 Refinement Boost Scroll
+• 3 Copy Scroll
+• Forge'a hazır bir Chaos Blade ekipman eşyası
+
+Bu tek seferlik bir satın almadır. Aynı Apple Kimliği ile giriş yaptığın her cihazda geri yükleyebilirsin.
+
+Tüm içerikler sanaldır ve oyun içinde kalır. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
+```
+
+---
+
+## ASC Kurulum Adımları
+
+1. ASC → Monetization → **Subscriptions**'a gir
+2. "+ Subscription Group" → adı: **LFA Tiers**
+3. Grup içine sırayla 4 subscription ekle (Basic, Premium, Pro, Ultimate):
+   - Reference Name, Product ID, Duration, Price Tier
+   - Localization → English (U.S.) → display name + description (yukarıdan kopyala)
+   - Localization → Turkish → tr metinleri
+   - Review Information → screenshot (herhangi bir PurchaseScreen screenshot'ı) + review note: "Virtual game content, no real-world value. See app-level Review Notes for demo flow."
+4. Monetization → **In-App Purchases** → Consumable ekle (3 Gold tier):
+   - `com.cryptohighway.gold_tier_1` ($0.99 — Tier 1)
+   - `com.cryptohighway.gold_tier2` ($4.99 — Tier 5)
+   - `com.cryptohighway.gold_tier3` ($9.99 — Tier 10)
+5. Monetization → **In-App Purchases** → Non-Consumable ekle: Starter Pack (`com.cryptohighway.pack.starter`)
+6. Hepsi için "Ready to Submit" → app binary ile birlikte gönderilecek (toplam **8 ürün**)
+
+## Compliance Doğrulama
+
+Her description satırı şu 3 zorunlu notu içermeli (Apple review scanner için):
+
+1. **Virtual-only** — "virtual in-game currency" / "virtual items" / "no real-world monetary value"
+2. **No exchange** — "cannot be exchanged for real money, cryptocurrency, or any real asset"
+3. **Auto-renewal (subs only)** — "auto-renews monthly at the price shown unless cancelled..." + cancel path
+
+Grep ile doğrula:
+```bash
+grep -c "virtual" docs/asc-product-metadata.md      # >= 10 beklenir
+grep -c "auto-renew" docs/asc-product-metadata.md   # >= 4 beklenir (4 sub için)
+grep -c "real money\|cryptocurrency\|real asset" docs/asc-product-metadata.md   # >= 10
+```

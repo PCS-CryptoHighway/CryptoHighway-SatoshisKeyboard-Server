@@ -10,7 +10,7 @@ async function main() {
     where: { gameCode: 'LFA' },
     update: {},
     create: {
-      name: 'LFA (Little Fast Action)',
+      name: 'Laser Focus Again',
       slug: 'lfa',
       gameCode: 'LFA',
       description: 'The fast-paced clicking challenge!',

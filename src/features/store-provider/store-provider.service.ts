@@ -53,7 +53,7 @@ export class StoreProviderService {
     return adapter.getSubscription(token, productId);
   }
 
-  // Apple Helper (decodeJWS kullanımı için)
+  // Apple Store Adapter erişimi (signed payload doğrulaması apple.jws-verifier.ts'de)
   getAppleAdapter(): AppleStoreAdapter | undefined {
     const adapter = this.adapters.get(PaymentProvider.APPLE);
     return adapter instanceof AppleStoreAdapter ? adapter : undefined;

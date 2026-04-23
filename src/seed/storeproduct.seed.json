@@ -25,32 +25,40 @@
   },
   {
     "id": "store-product-004",
-    "googleProductId": "com.cryptohighway.sub_premium",
-    "appleProductId": "com.cryptohighway.sub_premium",
+    "googleProductId": "com.cryptohighway.sub.basic",
+    "appleProductId": "com.cryptohighway.sub.basic",
     "productType": "SUBSCRIPTION",
-    "managementName": "Premium Subscription",
+    "managementName": "Basic Subscription",
     "priceTier": "tier_1"
   },
   {
     "id": "store-product-005",
-    "googleProductId": "com.cryptohighway.sub_pro",
-    "appleProductId": "com.cryptohighway.sub_pro",
+    "googleProductId": "com.cryptohighway.sub.premium",
+    "appleProductId": "com.cryptohighway.sub.premium",
     "productType": "SUBSCRIPTION",
-    "managementName": "Pro Subscription",
+    "managementName": "Premium Subscription",
     "priceTier": "tier_2"
   },
   {
     "id": "store-product-006",
-    "googleProductId": "com.cryptohighway.sub_ultimate",
-    "appleProductId": "com.cryptohighway.sub_ultimate",
+    "googleProductId": "com.cryptohighway.sub.pro",
+    "appleProductId": "com.cryptohighway.sub.pro",
     "productType": "SUBSCRIPTION",
-    "managementName": "Ultimate Subscription",
+    "managementName": "Pro Subscription",
     "priceTier": "tier_3"
   },
   {
     "id": "store-product-007",
-    "googleProductId": "com.cryptohighway.starter_pack",
-    "appleProductId": "com.cryptohighway.starter_pack",
+    "googleProductId": "com.cryptohighway.sub.ultimate",
+    "appleProductId": "com.cryptohighway.sub.ultimate",
+    "productType": "SUBSCRIPTION",
+    "managementName": "Ultimate Subscription",
+    "priceTier": "tier_4"
+  },
+  {
+    "id": "store-product-008",
+    "googleProductId": "com.cryptohighway.pack.starter",
+    "appleProductId": "com.cryptohighway.pack.starter",
     "productType": "NON_CONSUMABLE",
     "managementName": "Starter Pack",
     "priceTier": "tier_2"

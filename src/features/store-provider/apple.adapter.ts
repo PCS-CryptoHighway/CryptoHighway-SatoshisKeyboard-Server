@@ -2,6 +2,7 @@ import axios, { AxiosInstance } from 'axios';
 import jwt from 'jsonwebtoken';
 import fs from 'fs';
 import path from 'path';
+import { Environment } from '@apple/app-store-server-library';
 import logger from '../../core/config/logger';
 import {
   IStoreAdapter,
@@ -9,20 +10,7 @@ import {
   ISubscriptionDetails,
   IValidationResult,
 } from './store-provider.interfaces';
-
-interface AppleTransactionInfo {
-  transactionId: string;
-  originalTransactionId: string;
-  productId: string;
-  type:
-    | 'Auto-Renewable Subscription'
-    | 'Non-Consumable'
-    | 'Consumable'
-    | 'Non-Renewing Subscription';
-  purchaseDate: number;
-  quantity: number;
-  environment: 'Sandbox' | 'Production';
-}
+import { verifyAndDecodeTransaction, VerificationException } from './apple.jws-verifier';
 
 export class AppleStoreAdapter implements IStoreAdapter {
   private readonly issuerId: string;
@@ -104,17 +92,33 @@ export class AppleStoreAdapter implements IStoreAdapter {
 
       const signedTransactionInfo = response.data.signedTransactionInfo;
 
-      const transactionInfo = this.decodeJWS<AppleTransactionInfo>(signedTransactionInfo);
+      // Apple'ın signed payload'u cert chain + signature ile doğrulanıp decode ediliyor.
+      const transactionInfo = await verifyAndDecodeTransaction(signedTransactionInfo);
 
       return {
         success: true,
         isValid: true,
-        transactionId: transactionInfo.transactionId,
-        productId: transactionInfo.productId,
+        transactionId: transactionInfo.transactionId ?? transactionId,
+        productId: transactionInfo.productId ?? '',
         originalTransactionId: transactionInfo.originalTransactionId,
-        isTest: transactionInfo.environment === 'Sandbox',
+        isTest: transactionInfo.environment === Environment.SANDBOX,
       };
     } catch (error: any) {
+      if (error instanceof VerificationException) {
+        logger.error('[apple-adapter] signed transaction doğrulaması başarısız', {
+          transactionId,
+          status: error.status,
+          message: error.message,
+        });
+        return {
+          success: false,
+          isValid: false,
+          transactionId,
+          productId: '',
+          error: `Apple signed payload doğrulaması başarısız (status=${error.status})`,
+        };
+      }
+
       logger.error('Error validating Apple purchase', {
         transactionId,
         error: error.response?.data || error.message,
@@ -178,13 +182,4 @@ export class AppleStoreAdapter implements IStoreAdapter {
     return token;
   }
 
-  private decodeJWS<T>(jws: string): T {
-    const payload = jws.split('.')[1];
-    if (!payload) {
-      throw new Error('Invalid JWS token');
-    }
-
-    const decodedPayload = Buffer.from(payload, 'base64').toString('utf8');
-    return JSON.parse(decodedPayload) as T;
-  }
 }

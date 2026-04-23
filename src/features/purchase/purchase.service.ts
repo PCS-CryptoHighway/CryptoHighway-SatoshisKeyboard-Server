@@ -1,7 +1,7 @@
 import { createPurhaseCommandSchema } from './purchase.schema';
 import { validate } from '../../utils/validate';
 import logger from '../../core/config/logger';
-import { HttpError } from '../../core/types/error';
+import { ErrorCode, HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import storeProviderService from '../store-provider';
 import prisma from '../../core/config/db';
@@ -115,25 +115,113 @@ export const purchase = async (data: unknown) => {
       token: command.receipt,
       productId: providerProductId,
     });
-    if (!validationResult.success || !validationResult.isValid)
+    if (!validationResult.success || !validationResult.isValid) {
+      // Server-side full detay log, client'a sadece kısa mesaj.
+      logger.warn('purchase.validation.failed', {
+        provider: command.provider,
+        transactionId: validationResult.transactionId,
+        validationError: validationResult.error,
+      });
       throw new HttpError(
         400,
         'Purchase validation failed',
         {
           provider: command.provider,
-          validationError: validationResult.error,
           transactionId: validationResult.transactionId,
-          debugInfo: validationResult,
         },
         'PURCHASE_VALIDATION_ERROR',
       );
+    }
+
+    // ---- Idempotency + integrity check ----
+    // (provider, transactionId) Purchase tablosunda @@unique — aynı transaction iki kez credit olmasın.
+    // Schema constraint DB seviyesinde koruma, bu katman hatasız UX + consume retry sağlıyor.
+    const existingPurchase = await prisma.purchase.findUnique({
+      where: {
+        provider_transactionId: {
+          provider: command.provider,
+          transactionId: validationResult.transactionId,
+        },
+      },
+    });
+
+    if (existingPurchase) {
+      if (existingPurchase.userId !== command.userId) {
+        // Aynı Apple/Google transactionId başka bir kullanıcı hesabı altında zaten işlenmiş.
+        // Hak sahipliği çakışması — integrity hatası, 409.
+        logger.error('purchase.integrity.userMismatch', {
+          transactionId: validationResult.transactionId,
+          existingUserId: existingPurchase.userId,
+          attemptedUserId: command.userId,
+        });
+        throw new HttpError(
+          409,
+          'This transaction has already been processed under a different account',
+          {
+            provider: command.provider,
+            transactionId: validationResult.transactionId,
+          },
+          'TRANSACTION_ALREADY_CLAIMED',
+        );
+      }
+
+      logger.info('purchase.idempotent.hit', {
+        transactionId: validationResult.transactionId,
+        existingPurchaseId: existingPurchase.id,
+        userId: existingPurchase.userId,
+      });
+
+      // Önceki seansta consume başarısız olmuş olabilir — tekrar dener (provider'lar idempotent).
+      try {
+        await storeProviderService.consume(command.provider, command.receipt, providerProductId);
+        logger.info('purchase.consume.retry.success', {
+          transactionId: validationResult.transactionId,
+        });
+      } catch (consumeError) {
+        logger.error('purchase.consume.retry.failed', {
+          error: consumeError,
+          transactionId: validationResult.transactionId,
+        });
+      }
+
+      return existingPurchase;
+    }
+
     const fullPurchaseData = {
       ...command,
       transactionId: validationResult.transactionId,
       originalTransactionId: validationResult.originalTransactionId ?? '',
     };
 
-    const purchase = await _processPurchaseTransaction(fullPurchaseData, transactionPayload);
+    let purchase;
+    try {
+      purchase = await _processPurchaseTransaction(fullPurchaseData, transactionPayload);
+    } catch (createError) {
+      // Race condition: pre-check'ten sonra paralel bir istek aynı transaction için kayıt oluşturdu.
+      // @@unique([provider, transactionId]) sayesinde P2002 geldi, prismaProblems 409'a çevirdi.
+      const isAlreadyExists =
+        createError instanceof HttpError && createError.code === ErrorCode.ENTITY_ALREADY_EXISTS;
+
+      if (isAlreadyExists) {
+        const winner = await prisma.purchase.findUnique({
+          where: {
+            provider_transactionId: {
+              provider: command.provider,
+              transactionId: validationResult.transactionId,
+            },
+          },
+        });
+        if (winner && winner.userId === command.userId) {
+          logger.info('purchase.idempotent.race', {
+            transactionId: validationResult.transactionId,
+            winnerPurchaseId: winner.id,
+          });
+          return winner;
+        }
+      }
+      throw createError;
+    }
+
     try {
       await storeProviderService.consume(command.provider, command.receipt, providerProductId);
       logger.info('purchase.consume.success', { transactionId: validationResult.transactionId });

@@ -120,6 +120,7 @@ model User {
   userRewardCampaigns     UserRewardCampaign[]
   userRewardProgresses    UserRewardProgress[]
   earlyUserReward         EarlyUserReward?
+  subscriptionGrantLogs   SubscriptionGrantLog[]
   lfaScoreEntries         LFAScoreEntry[]
   userMissionSessions      UserMissionSession[]
   refunds                 Refund[]
@@ -1183,9 +1184,38 @@ model UserSubscription {
   storeProduct     StoreProduct?    @relation(fields: [storeProductId], references: [id], onDelete: SetNull)
   subscriptionPlan SubscriptionPlan @relation(fields: [subscriptionPlanId], references: [id], onDelete: Cascade)
 
+  grantLogs SubscriptionGrantLog[]
+
   @@index([userId, status])
   @@index([expiresAt])
   @@index([subscriptionPlanId])
+}
+
+/// Subscription tier grant'larının idempotency anchor'ı.
+/// Aynı (subscriptionId, reason, monthIndex) üçlüsü bir kez çalışabilir; Apple webhook
+/// replay'i veya cron tekrarları ikinci kez grant atamaz. Plan §10 spec'i bu tablo üstünde.
+model SubscriptionGrantLog {
+  id             String   @id @default(uuid())
+  userId         String
+  subscriptionId String
+  reason         SubscriptionGrantReason
+  monthIndex     Int      // 0 = first-grant, 1+ = monthly tick N
+  tierLevel      Int
+  grantedAt      DateTime @default(now())
+
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscription UserSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@unique([subscriptionId, reason, monthIndex], name: "grant_idempotency")
+  @@index([userId])
+  @@index([grantedAt])
+}
+
+enum SubscriptionGrantReason {
+  EARLY_ADOPTER
+  FIRST_PURCHASE
+  MONTHLY_RENEWAL
+  RESTORE
 }
 
 model FightArena {

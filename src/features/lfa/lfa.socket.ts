@@ -6,6 +6,7 @@ import { LFALeaderboardService } from './lfa.leaderboard';
 import { resolveDrop } from './lfa.drop';
 import { LFA_CONFIG } from './lfa.config';
 import { leaderboardQueue } from '../leaderboard/leaderboard.queue';
+import { recordActivity } from '../mission/mission.progress.service';
 import redisClient from '../../core/config/redis';
 import logger from '../../core/config/logger';
 
@@ -65,19 +66,40 @@ export const handleLFAAction = async (
 
                     logger.info(`🔥 LFA Boss Slain for ${userId}! \nPeak APS: ${finalState.peak_aps} \nBiological Score: ${finalState.score} \nDROP ROLLED: ${dropTier}`);
 
-                    // Push biological purity performance to the Redis Leaderboard
-                    await LFALeaderboardService.updateRank(userId, finalState.score, finalState.peak_aps);
+                    // Biyolojik doğrulama: APS>35 veya sürekli flatline tespitiyle anti-cheat
+                    // flagladıysa (lfa.redis.ts), sıralamaya skor eklenmez + streak ilerlemez.
+                    // Drop ve gameplay sonucu devam eder — oyuncu ödülünü alır,
+                    // sadece ranking/streak kesilir.
+                    const isFlagged = await redisClient.sIsMember('lfa:flagged_users', userId);
 
-                    // Also push to PostgreSQL leaderboard via BullMQ queue (iOS reads from here)
-                    const scoreNum = parseInt(finalState.score, 10) || 0;
-                    const mrNum = parseFloat(finalState.peak_aps) || 0;
-                    await leaderboardQueue.add('lfa-score', {
-                        kind: 'LFA' as const,
-                        userId,
-                        score: scoreNum,
-                        mr: mrNum,
-                        scoredAt: new Date().toISOString(),
-                    });
+                    if (isFlagged) {
+                        logger.warn('lfa.leaderboard.skipped.nonBiological', {
+                            userId,
+                            score: finalState.score,
+                            peakAps: finalState.peak_aps,
+                        });
+                    } else {
+                        // Push biological performance to the Redis Leaderboard
+                        await LFALeaderboardService.updateRank(userId, finalState.score, finalState.peak_aps);
+
+                        // Also push to PostgreSQL leaderboard via BullMQ queue (iOS reads from here)
+                        const scoreNum = parseInt(finalState.score, 10) || 0;
+                        const mrNum = parseFloat(finalState.peak_aps) || 0;
+                        await leaderboardQueue.add('lfa-score', {
+                            kind: 'LFA' as const,
+                            userId,
+                            score: scoreNum,
+                            mr: mrNum,
+                            scoredAt: new Date().toISOString(),
+                        });
+
+                        // Streak tetikleyicisi: günde en az 1 kez biyolojik LFA leaderboard katkısı
+                        // = 1 streak. recordActivity idempotent (aynı gün tekrar çağırılırsa noop),
+                        // ardışık gün +1, atlanan günde 1'e reset.
+                        recordActivity(userId, 'EXECUTE').catch(err =>
+                            logger.error('streak.recordActivity.failed', { userId, err }),
+                        );
+                    }
 
                     // Resolve the drop tier into an actual item and grant it
                     const dropResult = await resolveDrop(userId, dropTier);

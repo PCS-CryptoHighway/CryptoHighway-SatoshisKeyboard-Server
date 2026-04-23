@@ -38,7 +38,8 @@ import {
   closeCycle,
   normalizeSignalAssets,
 } from './mission.cycle.service';
-import { recordActivity, getProgress } from './mission.progress.service';
+import { getProgress } from './mission.progress.service';
+// Streak increment (recordActivity) artık LFA Omegatsu complete'ten tetiklenir (lfa.socket.ts).
 
 const CASH_SYMBOLS = new Set(['P1X', 'CASH']);
 
@@ -698,7 +699,7 @@ export const executeSignal = async (userId: string) => {
         where: { id: signal.id },
         data: { executeCount: { increment: 1 } },
       });
-      await recordActivity(userId, 'EXECUTE');
+      // Streak artık LFA-based — mission execute streak tetiklemiyor.
 
       logger.info('signal.execute.sell', { userId });
       return {
@@ -758,12 +759,11 @@ export const executeSignal = async (userId: string) => {
       },
     });
 
-    // 7. Streak, XP, counters
+    // 7. Mission execute counter (streak artık LFA-based — recordActivity lfa.socket.ts'de)
     await prisma.mission.update({
       where: { id: signal.id },
       data: { executeCount: { increment: 1 } },
     });
-    await recordActivity(userId, 'EXECUTE');
 
     if (actionHappened) {
       sendRewardEvent({ type: 'SIGNAL_APPLIED', userId }).catch(error => {
@@ -865,10 +865,7 @@ export const reactToSignal = async (userId: string, signalId: string, emoji: str
       return upserted;
     });
 
-    // If execute is not allowed, reaction preserves streak
-    if (!signal.executeAllowed) {
-      await recordActivity(userId, 'REACTION');
-    }
+    // Streak artık LFA-based — reaction-only akışta streak tetiklenmiyor.
 
     return reaction;
   } catch (error) {
