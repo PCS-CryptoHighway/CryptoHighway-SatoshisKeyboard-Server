@@ -72,9 +72,14 @@ export interface RecordActivityResult {
   isFirstChainOfDay: boolean;
 }
 
+/**
+ * @param peakAps Bu Omegatsu'nun peak APS'i. `bestPeakAps` ile karşılaştırılır,
+ *   daha yüksekse güncellenir. Effort metriği — Streak page'de gösterilir.
+ */
 export const recordActivity = async (
   userId: string,
   type: 'EXECUTE' | 'REACTION',
+  peakAps: number = 0,
 ): Promise<RecordActivityResult> => {
   const today = getToday();
   const xpGain = type === 'EXECUTE' ? XP_EXECUTE : XP_REACTION;
@@ -124,6 +129,8 @@ export const recordActivity = async (
   const newXp = progress.signalXp + xpGain;
   const newLongest = Math.max(progress.longestStreak, newStreak);
   const newLevel = computeLevel({ currentStreak: newStreak, paidTier: progress.paidTier });
+  // Effort metriği: bu Omegatsu'nun peak APS'i mevcut bestPeakAps'i geçtiyse güncelle.
+  const newBestPeakAps = peakAps > 0 ? Math.max(progress.bestPeakAps, peakAps) : progress.bestPeakAps;
 
   const updated = await prisma.userMissionProgress.update({
     where: { userId },
@@ -135,6 +142,7 @@ export const recordActivity = async (
       signalLevel: newLevel,
       currentChainCount: newChainCount,
       longestChainCount: newLongestChain,
+      bestPeakAps: newBestPeakAps,
       ...(type === 'EXECUTE' ? { totalExecutions: { increment: 1 } } : {}),
     },
   });
@@ -216,5 +224,7 @@ export const getProgress = async (userId: string) => {
     // OmegatsuMaster-style: streak günü = Omegatsu fazı combo çarpanı (max(1, streak)).
     // UI'da "×N" rozet olarak gösterilir; lfa.redis.ts per-tap apply eder.
     omegatsuComboMultiplier: computeStreakOmegatsuMultiplier(progress.currentStreak),
+    // Effort metriği: tüm zamanların en yüksek peak APS değeri (Streak page "EFFORT" tile).
+    bestPeakAps: progress.bestPeakAps,
   };
 };

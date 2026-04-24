@@ -111,8 +111,10 @@ export const handleLFAAction = async (
                         // = 1 streak. recordActivity idempotent (aynı gün tekrar çağırılırsa noop),
                         // ardışık gün +1, atlanan günde 1'e reset.
                         // İlk chain'de günlük P1X bonusu da grant eder (streak × 1000).
+                        // peakAps geçilir → effort metric (bestPeakAps) güncellenir.
                         try {
-                            const activityResult = await recordActivity(userId, 'EXECUTE');
+                            const peakApsValue = parseFloat(finalState.peak_aps ?? "0") || 0;
+                            const activityResult = await recordActivity(userId, 'EXECUTE', peakApsValue);
                             recordActivityOutcome = {
                                 currentStreak: activityResult.progress.currentStreak,
                                 currentChainCount: activityResult.progress.currentChainCount,

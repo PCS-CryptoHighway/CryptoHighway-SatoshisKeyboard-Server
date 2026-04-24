@@ -894,6 +894,10 @@ model UserMissionProgress {
   currentChainCount Int     @default(0)
   /// Kullanıcının tüm zamanların en yüksek chain serisi (bozulmadan önceki peak).
   longestChainCount Int     @default(0)
+  /// Effort metriği — kullanıcının tüm zamanların en yüksek peak APS değeri.
+  /// Her Omegatsu sonunda finalState.peak_aps ile karşılaştırılır, daha yüksekse güncellenir.
+  /// Streak page'de "EFFORT" tile'ı bu değeri gösterir.
+  bestPeakAps     Float     @default(0)
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
