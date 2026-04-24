@@ -62,7 +62,13 @@ export const handleLFAAction = async (
                     const finalState = await getLFAState(userId);
                     if (!finalState) return;
 
-                    const dropTier = LFAWaterfallService.calculateDrop(finalState.consumed_combo ?? "0");
+                    // Drop tier sadece consumed_combo'ya göre hesaplanır.
+                    // Streak'in etkisi: Omegatsu fazı sırasında combo çarpanı zaten
+                    // streakDays ile çarpılmıştı (lfa.redis.ts), yani consumed_combo'ya
+                    // streak amplification yansımış halde. Burada ek streak parametresi yok.
+                    const dropTier = LFAWaterfallService.calculateDrop(
+                        finalState.consumed_combo ?? "0",
+                    );
 
                     logger.info(`🔥 LFA Boss Slain for ${userId}! \nPeak APS: ${finalState.peak_aps} \nBiological Score: ${finalState.score} \nDROP ROLLED: ${dropTier}`);
 
@@ -71,6 +77,14 @@ export const handleLFAAction = async (
                     // Drop ve gameplay sonucu devam eder — oyuncu ödülünü alır,
                     // sadece ranking/streak kesilir.
                     const isFlagged = await redisClient.sIsMember('lfa:flagged_users', userId);
+
+                    // Streak/chain outcome — recordActivity sonrası set edilir, flagged kullanıcılar için undefined kalır.
+                    let recordActivityOutcome: {
+                        currentStreak: number;
+                        currentChainCount: number;
+                        dailyP1xReward: string;
+                        isFirstChainOfDay: boolean;
+                    } | undefined;
 
                     if (isFlagged) {
                         logger.warn('lfa.leaderboard.skipped.nonBiological', {
@@ -96,9 +110,18 @@ export const handleLFAAction = async (
                         // Streak tetikleyicisi: günde en az 1 kez biyolojik LFA leaderboard katkısı
                         // = 1 streak. recordActivity idempotent (aynı gün tekrar çağırılırsa noop),
                         // ardışık gün +1, atlanan günde 1'e reset.
-                        recordActivity(userId, 'EXECUTE').catch(err =>
-                            logger.error('streak.recordActivity.failed', { userId, err }),
-                        );
+                        // İlk chain'de günlük P1X bonusu da grant eder (streak × 1000).
+                        try {
+                            const activityResult = await recordActivity(userId, 'EXECUTE');
+                            recordActivityOutcome = {
+                                currentStreak: activityResult.progress.currentStreak,
+                                currentChainCount: activityResult.progress.currentChainCount,
+                                dailyP1xReward: activityResult.dailyP1xReward,
+                                isFirstChainOfDay: activityResult.isFirstChainOfDay,
+                            };
+                        } catch (err) {
+                            logger.error('streak.recordActivity.failed', { userId, err });
+                        }
                     }
 
                     // Resolve the drop tier into an actual item and grant it
@@ -110,6 +133,11 @@ export const handleLFAAction = async (
                         peakAPS: finalState.peak_aps,
                         dropTier,
                         drop: dropResult,
+                        // Streak/chain context (flagged user'lar için undefined kalır)
+                        currentStreak: recordActivityOutcome?.currentStreak,
+                        currentChainCount: recordActivityOutcome?.currentChainCount,
+                        dailyP1xReward: recordActivityOutcome?.dailyP1xReward ?? '0',
+                        isFirstChainOfDay: recordActivityOutcome?.isFirstChainOfDay ?? false,
                     };
 
                     // Store pending drop in Redis before sending (survives disconnects)

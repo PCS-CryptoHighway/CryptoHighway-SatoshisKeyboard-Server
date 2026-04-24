@@ -197,6 +197,21 @@ export class LFAService {
         // OMEGATSU_MASTER çarpanı Redis'teki comboMultiplier'da uygulanıyor.
         // Burada tekrar çarpmıyoruz — çift çarpım olur.
 
+        // Omegatsu trigger anında streak günü fetch edilip Redis'e cache'lenir.
+        // Per-tap during phase: Redis'ten okunur, DB hit yok.
+        let streakDaysAtOmegatsu = 0;
+        if (payload.action === "Omegatsu") {
+            try {
+                const progress = await prisma.userMissionProgress.findUnique({
+                    where: { userId },
+                    select: { currentStreak: true },
+                });
+                streakDaysAtOmegatsu = progress?.currentStreak ?? 0;
+            } catch (err) {
+                logger.warn(`Failed to fetch streak for Omegatsu trigger: ${userId}`, err);
+            }
+        }
+
         try {
             const updatedState = await processBiologicalInput(
                 userId,
@@ -204,7 +219,8 @@ export class LFAService {
                 appliedAps,
                 isOmegatsuActive,
                 effects.hasFireItem,
-                payload.action
+                payload.action,
+                streakDaysAtOmegatsu,
             );
 
             // 5. Ultimate P1X Reward — deposit consumed_combo x 1 P1X instantly

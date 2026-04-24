@@ -29,6 +29,7 @@ export const initLFAState = async (userId: string): Promise<void> => {
             fire_stacks: "0",
             fire_last_stack_ts: "0",
             fire_aps_accumulator: "0",
+            omegatsu_streak_mul: "1", // default = baseline (no streak amplification)
         });
     }
 }
@@ -44,7 +45,10 @@ export const processBiologicalInput = async (
   addedAps: string,
   isOmegatsuActive: boolean,
   hasFireItem: boolean,
-  actionType: string
+  actionType: string,
+  /// Omegatsu trigger anında caller tarafından fetch edilip pasle edilir (per-tap DB hit yok).
+  /// Sadece actionType === "Omegatsu" iken kullanılır; phase boyunca Redis'ten okunur.
+  streakDaysAtOmegatsuTrigger: number = 0,
 ): Promise<LFARedisState> => {
   const key = getKey(userId);
   const maxRetries = 20; 
@@ -63,8 +67,18 @@ export const processBiologicalInput = async (
           throw new Error("RETRY"); 
       }
 
-      // Omegatsu Phase: 10x Combo Multiplier (Normal +1→+10, Dash +3→+30)
-      const comboMultiplier = isOmegatsuActive && actionType !== "Ultimate" && actionType !== "Omegatsu" ? 10n : 1n;
+      // Omegatsu Phase: 10x Combo Multiplier × OmegatsuMaster-style streak multiplier.
+      // Streak günü = Redis'te phase başında cache'lenmiş omegatsu_streak_mul (max(1, streakDays)).
+      // Per-tap: comboMultiplier = 10 × streakMul (Normal +1 → +10×N, Dash +3 → +30×N).
+      let omegatsuStreakMul = 1n;
+      if (isOmegatsuActive && actionType !== "Ultimate" && actionType !== "Omegatsu") {
+          const cachedMul = data.omegatsu_streak_mul ?? "1";
+          const parsed = BigInt(cachedMul);
+          omegatsuStreakMul = parsed > 0n ? parsed : 1n;
+      }
+      const comboMultiplier = isOmegatsuActive && actionType !== "Ultimate" && actionType !== "Omegatsu"
+          ? 10n * omegatsuStreakMul
+          : 1n;
       let modifiedComboBN = BigInt(data.combo) + (BigInt(addedCombo) * comboMultiplier);
       let scoreBN = BigInt(data.score ?? "0");
       let consumedComboTracker = BigInt(data.consumed_combo ?? "0");
@@ -117,7 +131,8 @@ export const processBiologicalInput = async (
           consumedComboTracker = BigInt(data.combo);
           modifiedComboBN = 2n; // Leaves exactly 2 combo behind based on config
       } else if (actionType === "Omegatsu") {
-          // Boss Spawned
+          // Boss Spawned — phase başında streak günü Redis'e cache'lenir.
+          // OmegatsuMaster-style multiplier: comboMultiplier = 10 × max(1, streakDays).
           omegatsuEndTs = (nowMs + 3700).toString();
           scoreBN = 0n; // Reset score for the new phase
           peakAps = 0; // Reset peak APS for new trace
@@ -178,6 +193,13 @@ export const processBiologicalInput = async (
           redisClient.sRem("lfa:fire_active_users", userId).catch(() => {});
       }
 
+      // Omegatsu trigger anında streak günü Redis'e cache'lenir → phase boyunca per-tap okunur.
+      // Phase dışı action'larda mevcut değer korunur (hSet yapılmaz).
+      let nextOmegatsuStreakMul = data.omegatsu_streak_mul ?? "1";
+      if (actionType === "Omegatsu") {
+          nextOmegatsuStreakMul = Math.max(1, streakDaysAtOmegatsuTrigger).toString();
+      }
+
       const multi = isolatedClient.multi();
       multi.hSet(key, "combo", modifiedComboBN.toString());
       multi.hSet(key, "score", scoreBN.toString());
@@ -192,7 +214,8 @@ export const processBiologicalInput = async (
       multi.hSet(key, "fire_stacks", fireStacks.toString());
       multi.hSet(key, "fire_last_stack_ts", fireLastStackTs.toString());
       multi.hSet(key, "fire_aps_accumulator", fireApsAccumulator.toString());
-      
+      multi.hSet(key, "omegatsu_streak_mul", nextOmegatsuStreakMul);
+
       // Execute Transaction
       const results = await multi.exec();
       
@@ -216,6 +239,7 @@ export const processBiologicalInput = async (
         fire_stacks: fireStacks.toString(),
         fire_last_stack_ts: fireLastStackTs.toString(),
         fire_aps_accumulator: fireApsAccumulator.toString(),
+        omegatsu_streak_mul: nextOmegatsuStreakMul,
       } as LFARedisState;
       
     } catch (e: any) {

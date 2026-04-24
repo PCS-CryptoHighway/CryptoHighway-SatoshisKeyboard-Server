@@ -8,6 +8,12 @@ export class LFAWaterfallService {
     /**
      * Drop Waterfall — combo başına +%0.0001 bonus drop rate (ÇARPAN).
      *
+     * Streak günü drop rate'e DOĞRUDAN etki etmez. OmegatsuMaster pasifi gibi:
+     * Omegatsu fazı sırasında her tap'in combo çarpanını streakDays ile çarpar
+     * (lfa.redis.ts processBiologicalInput). Yüksek streak → fazda daha çok combo
+     * birikir → consumedCombo daha yüksek → buradaki comboMultiplier büyür → tier
+     * şansı artar. Yani streak indirekt yoldan drop rate'i yükseltir.
+     *
      * Base rates (yüzde cinsinden, roll 0-100):
      *   Primal  = 0.00009  → %0.00009
      *   Ancient = 0.0009   → %0.0009
@@ -15,40 +21,37 @@ export class LFAWaterfallService {
      *   Normal  = 0.0999   → %0.0999
      *   Basic   = 1.00     → %1
      *
-     * 25M combo örneği:
-     *   bonusMultiplier = 25,000,000 × 0.0001 = 2500
-     *   Primal  = 0.00009 × 2500 = 0.225   → %0.225
-     *   Ancient = 0.0009  × 2500 = 2.25    → %2.25
-     *   Paragon = 0.0099  × 2500 = 24.75   → %24.75
-     *   Normal  = 0.0999  × 2500 = 249.75  → %100 (cap)
-     *   Basic   = 1.00    × 2500 = 2500    → %100 (cap)
-     *
+     * Cap: %1.000.000 (yüksek combo'da Primal kolayca aşar).
      * Waterfall yukarıdan aşağı: ilk geçen tier kazanır.
-     * Combo biriktirerek Basic şansını %100'e çıkarsan dahi Primal'i ENGELLEMEZ!
+     *
+     * @param consumedCombo Omegatsu sırasında harcanan combo string (BigInt-safe).
+     *                       Streak amplification zaten bu sayıya yansımış olarak gelir.
      */
     static calculateDrop(consumedCombo: string): DropTier {
         const comboBI = BigInt(consumedCombo);
 
         // Her combo başına +%0.0001 bonus → çarpan olarak
-        let bonusMultiplier: number;
+        let comboMultiplier: number;
 
         if (comboBI > 1000000000n) {
             // 1B+ combo → tüm tier'lar maxlanır
-            bonusMultiplier = 1000000;
+            comboMultiplier = 1000000;
         } else if (comboBI === 0n) {
-            bonusMultiplier = 1;
+            comboMultiplier = 1;
         } else {
-            // bonusMultiplier = combo × 0.0001
-            bonusMultiplier = Number(comboBI) * 0.0001;
-            if (bonusMultiplier < 1) bonusMultiplier = 1;
+            // comboMultiplier = combo × 0.0001
+            comboMultiplier = Number(comboBI) * 0.0001;
+            if (comboMultiplier < 1) comboMultiplier = 1;
         }
 
-        // Her tier'ın son şansı = base × bonusMultiplier (cap 100)
-        const dPrimal  = Math.min(LFA_CONFIG.BASE_DROP_RATES.Primal  * bonusMultiplier, 100);
-        const dAncient = Math.min(LFA_CONFIG.BASE_DROP_RATES.Ancient * bonusMultiplier, 100);
-        const dParagon = Math.min(LFA_CONFIG.BASE_DROP_RATES.Paragon * bonusMultiplier, 100);
-        const dNormal  = Math.min(LFA_CONFIG.BASE_DROP_RATES.Normal  * bonusMultiplier, 100);
-        const dBasic   = Math.min(LFA_CONFIG.BASE_DROP_RATES.Basic   * bonusMultiplier, 100);
+        const bonusMultiplier = comboMultiplier;
+
+        // Her tier'ın son şansı = base × bonusMultiplier (cap 1.000.000 — uzun vadede streak+combo katlanır)
+        const dPrimal  = Math.min(LFA_CONFIG.BASE_DROP_RATES.Primal  * bonusMultiplier, 1_000_000);
+        const dAncient = Math.min(LFA_CONFIG.BASE_DROP_RATES.Ancient * bonusMultiplier, 1_000_000);
+        const dParagon = Math.min(LFA_CONFIG.BASE_DROP_RATES.Paragon * bonusMultiplier, 1_000_000);
+        const dNormal  = Math.min(LFA_CONFIG.BASE_DROP_RATES.Normal  * bonusMultiplier, 1_000_000);
+        const dBasic   = Math.min(LFA_CONFIG.BASE_DROP_RATES.Basic   * bonusMultiplier, 1_000_000);
 
         // Roll the RNG (0.0 to 100.0)
         const roll = Math.random() * 100;
