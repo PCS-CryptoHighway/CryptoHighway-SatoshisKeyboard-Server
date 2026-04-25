@@ -18,8 +18,8 @@ with no real cryptocurrency transactions.
 
 | Setting | Value | Notes |
 |---------|-------|-------|
-| `currencySymbol` | `$` | Shown in prices & balances. Never "USD" or "USDT". |
-| `currencyName` | `Dollars` | Human-readable label for the in-game currency |
+| `currencySymbol` | `P1X` | Shown in prices & balances. Never "USD" or "$". |
+| `currencyName` | `P1X` | Human-readable label for the primary in-game currency |
 
 ## Endpoints
 
@@ -33,15 +33,16 @@ with no real cryptocurrency transactions.
 {
   "data": {
     "firstLaunch": {
-      "title": "Simulation Notice",
-      "body": "CryptoHighway is a simulation game that does not use real cryptocurrency. All assets are virtual and have no real-world value. No real trading, deposits, or withdrawals take place."
+      "title": "Welcome to Laser Focus Again",
+      "body": "Laser Focus Again (LFA) is a simulated sci-fi focus-training game. ... (full body in disclaimer.config.ts DEFAULT_DISCLAIMERS — covers P1X gameplay-only, Gold virtual-content, no-real-trading, Quantum Forge deterministic 100% path, auto-renewal, no-financial-advice).",
+      "acceptLabel": "I Understand"
     },
     "tradingFooter": {
-      "text": "Simulation — No real transactions are being executed"
+      "text": "Simulated prices for gameplay only. No real transactions are executed."
     },
     "priceTag": "Simulated",
-    "currencySymbol": "$",
-    "currencyName": "Dollars"
+    "currencySymbol": "P1X",
+    "currencyName": "P1X"
   }
 }
 ```
