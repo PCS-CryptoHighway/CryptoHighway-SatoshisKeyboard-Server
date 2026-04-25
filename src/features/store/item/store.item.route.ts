@@ -6,6 +6,7 @@ import {
   getStoreItemRequestSchema,
   purchaseStoreItemRequestSchema,
   bidStoreItemRequestSchema,
+  marketBuyRequestSchema,
 } from './store.item.schema';
 import {
   createStoreItemHandler,
@@ -14,6 +15,7 @@ import {
   listStoreItemsHandler,
   purchaseStoreItemHandler,
   bidStoreItemHandler,
+  marketBuyHandler,
 } from './store.item.controller';
 import './store.item.rule';
 import { listItemRequestSchema } from '../../../core/types/schema';
@@ -138,6 +140,41 @@ router.post(
   validator(purchaseStoreItemRequestSchema),
   purchaseStoreItemHandler,
 );
+
+/**
+ * @openapi
+ * /store/items/market-buy:
+ *   post:
+ *     summary: Cascading market-buy — en ucuz active order'lardan başlayarak istenen miktarı doldur
+ *     description: |
+ *       Kullanıcı specific bir order ID seçmez. itemCode + level + quantity verir,
+ *       backend price ASC + createdAt ASC FIFO sırasıyla active StoreItem'ları doldurur.
+ *       Yeterli active order/gold yoksa partial=true ile döner.
+ *       Buyer'ın kendi sattığı order'lar otomatik filtrelenir.
+ *     tags: [Store]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [itemCode, quantity]
+ *             properties:
+ *               itemCode:
+ *                 type: string
+ *                 example: REFINEMENT_BOOST_SCROLL
+ *               level:
+ *                 type: integer
+ *                 default: 0
+ *                 description: Equipment seviyesi; consumable için 0
+ *               quantity:
+ *                 type: integer
+ *                 example: 15
+ *     responses:
+ *       200:
+ *         description: Market-buy result (filledQuantity, totalGoldSpent, orderCount, avgPrice, partial)
+ */
+router.post('/items/market-buy', validator(marketBuyRequestSchema), marketBuyHandler);
 
 /**
  * @openapi

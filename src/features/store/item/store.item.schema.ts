@@ -29,6 +29,27 @@ export const getStoreItemRequestSchema = idParamSchema;
 
 export const purchaseStoreItemRequestSchema = idParamSchema;
 
+/**
+ * Market-buy: cascading fill (en ucuz ACTIVE order'lardan başla).
+ *
+ * İki giriş yolu:
+ *   A) Direct: itemCode + level (örn. dedicated "Buy Boost Scrolls" entry'si)
+ *   B) Reference: referenceStoreItemId (per-order tap UX — backend itemCode+level'i resolve eder)
+ *
+ * En az birinin verilmesi zorunlu. İkisi birden verilirse referenceStoreItemId öncelikli.
+ */
+export const marketBuyRequestSchema = z.object({
+  body: z.object({
+    itemCode: z.string().min(1).optional(),
+    level: z.number().int().min(0).optional(),
+    referenceStoreItemId: z.string().min(1).optional(),
+    quantity: z.number().int().min(1, 'quantity must be a positive integer'),
+  }).refine(
+    data => data.itemCode !== undefined || data.referenceStoreItemId !== undefined,
+    { message: 'Either itemCode or referenceStoreItemId is required' },
+  ),
+});
+
 export const bidStoreItemRequestSchema = idParamSchema.extend({
   body: z.object({
     bid: z.string().refine(val => !isNaN(Number(val)) && Number(val) > 0, {

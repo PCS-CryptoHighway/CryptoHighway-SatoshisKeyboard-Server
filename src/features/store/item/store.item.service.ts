@@ -151,6 +151,171 @@ export const deleteStoreItem = async (id: string): Promise<void> => {
   }
 };
 
+/**
+ * Market-Buy: kullanıcı specific bir order'a tıklamadan, sadece itemCode + quantity verir.
+ * Sistem en ucuz active StoreItem'lardan başlayarak (price ASC, createdAt ASC FIFO) sırayla
+ * fill eder. Buyer'ın gold'u yetmezse veya yeterli aktif order kalmadıysa partial=true döner.
+ *
+ * UX prensibi (§28): yeni kullanıcı specific order seçemez — sadece "X adet al" ile market'e girer,
+ * en ucuzunu otomatik alır. Bu sayede satmayı öğrenen kullanıcı fiyatlama ile rekabet eder.
+ *
+ * @param buyerId Alıcı user ID
+ * @param itemCode Hedef item code (örn. "REFINEMENT_BOOST_SCROLL", "ITM_001")
+ * @param level Equipment için seviye (default 0 — Standard / consumables için)
+ * @param requestedQuantity İstenen toplam adet
+ */
+export interface MarketBuyResult {
+  filledQuantity: number;
+  totalGoldSpent: string;       // Decimal string (BigNumber-safe)
+  orderCount: number;
+  avgPrice: string;             // Decimal string
+  partial: boolean;
+}
+
+export const marketBuyItem = async (
+  buyerId: string,
+  itemCode: string,
+  level: number,
+  requestedQuantity: number,
+): Promise<MarketBuyResult> => {
+  try {
+    if (requestedQuantity <= 0) {
+      throw new HttpError(400, 'Quantity must be > 0');
+    }
+    ensurePermission('storeItem/PURCHASE', { allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'] });
+
+    logger.debug('storeItem.marketBuy.start', { buyerId, itemCode, level, requestedQuantity });
+
+    return await prisma.$transaction(async tx => {
+      // 1. Item tanımını bul
+      const item = await tx.item.findUnique({
+        where: { itemCode },
+        select: { id: true, status: true },
+      });
+      if (!item || item.status !== 'ACTIVE') {
+        throw new HttpError(404, `Item '${itemCode}' not found or inactive`);
+      }
+
+      // 2. En ucuz ACTIVE StoreItem'ları sırala (FIFO tiebreaker: price ASC, createdAt ASC).
+      //    Kullanıcının kendi sattığı orderları HARİÇ tut (seller cannot buy own).
+      const candidates = await tx.storeItem.findMany({
+        where: {
+          status: StoreItemStatus.ACTIVE,
+          itemId: item.id,
+          sellerId: { not: buyerId },
+          userItem: { level },
+        },
+        select: {
+          id: true,
+          sellerId: true,
+          userItemId: true,
+          itemId: true,
+          quantity: true,
+          price: true,
+        },
+        orderBy: [{ price: 'asc' }, { createdAt: 'asc' }],
+      });
+
+      if (candidates.length === 0) {
+        return {
+          filledQuantity: 0,
+          totalGoldSpent: '0',
+          orderCount: 0,
+          avgPrice: '0',
+          partial: requestedQuantity > 0,
+        };
+      }
+
+      // 3. Cascading fill — quantity dolana kadar
+      let filled = 0;
+      let goldSpentDec = new Prisma.Decimal(0);
+      let consumedOrderCount = 0;
+
+      for (const candidate of candidates) {
+        if (filled >= requestedQuantity) break;
+
+        const remaining = requestedQuantity - filled;
+        const takeQty = Math.min(candidate.quantity, remaining);
+        const orderCost = candidate.price.mul(takeQty);
+
+        // 4. Race-safe SOLD/decrement update — atomic check that order is still ACTIVE + has enough qty
+        if (candidate.quantity === takeQty) {
+          // Tam dolum → SOLD'a çevir
+          const { count } = await tx.storeItem.updateMany({
+            where: {
+              id: candidate.id,
+              status: StoreItemStatus.ACTIVE,
+              quantity: takeQty, // double-check qty (race guard)
+            },
+            data: {
+              status: StoreItemStatus.SOLD,
+              soldAt: new Date(),
+              soldPrice: candidate.price,
+            },
+          });
+          if (count !== 1) continue; // başka bir buyer aldı, skip
+          await soldoutUserItemReservation(tx, candidate.id);
+        } else {
+          // Partial fill → quantity decrement (StoreItem ACTIVE kalır)
+          const { count } = await tx.storeItem.updateMany({
+            where: {
+              id: candidate.id,
+              status: StoreItemStatus.ACTIVE,
+              quantity: { gte: takeQty },
+            },
+            data: { quantity: { decrement: takeQty } },
+          });
+          if (count !== 1) continue; // race, skip
+        }
+
+        // 5. Item transfer (seller → buyer)
+        await transferUserItem(tx, {
+          fromUserItemId: candidate.userItemId,
+          toUserId: buyerId,
+          itemId: candidate.itemId,
+          quantity: takeQty,
+        });
+
+        // 6. Gold transfer (buyer → seller). transferOneToOneFunds insufficient gold'da throw eder.
+        await transferOneToOneFunds(tx, {
+          fromUserId: buyerId,
+          toUserId: candidate.sellerId,
+          amount: orderCost,
+        });
+
+        // 7. Sayaç + notification
+        filled += takeQty;
+        goldSpentDec = goldSpentDec.add(orderCost);
+        consumedOrderCount += 1;
+
+        emitPurchaseCompleted({
+          storeItemId: candidate.id,
+          buyerId,
+          sellerId: candidate.sellerId,
+        });
+      }
+
+      const avgPriceDec = filled > 0
+        ? goldSpentDec.div(filled)
+        : new Prisma.Decimal(0);
+
+      const result: MarketBuyResult = {
+        filledQuantity: filled,
+        totalGoldSpent: goldSpentDec.toString(),
+        orderCount: consumedOrderCount,
+        avgPrice: avgPriceDec.toFixed(2),
+        partial: filled < requestedQuantity,
+      };
+
+      logger.info('storeItem.marketBuy.success', { buyerId, itemCode, level, ...result });
+      return result;
+    });
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'StoreItem');
+  }
+};
+
 export const purchaseStoreItem = async (storeItemId: string, buyerId: string) => {
   try {
     logger.debug('storeItem.purchase.start', { storeItemId, buyerId });

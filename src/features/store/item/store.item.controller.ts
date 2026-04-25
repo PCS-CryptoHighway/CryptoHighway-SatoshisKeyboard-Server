@@ -1,5 +1,6 @@
 import { NextFunction, Response } from 'express';
 import { AuthRequest } from '../../../core/types/request';
+import prisma from '../../../core/config/db';
 import {
   createStoreItem,
   deleteStoreItem,
@@ -7,6 +8,7 @@ import {
   listStoreItem,
   purchaseStoreItem,
   bidStoreItem,
+  marketBuyItem,
 } from './store.item.service';
 import { CreateStoreItemCommand } from './store.item.types';
 import { HttpError } from '../../../core/types/error';
@@ -84,6 +86,49 @@ export const purchaseStoreItemHandler = async (
     if (!user) throw new HttpError(401, 'unauthorized request');
     await purchaseStoreItem(id, user);
     res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const marketBuyHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const user = req.user?.uid;
+    if (!user) throw new HttpError(401, 'unauthorized request');
+    const { itemCode, level, referenceStoreItemId, quantity } = req.body as {
+      itemCode?: string;
+      level?: number;
+      referenceStoreItemId?: string;
+      quantity: number;
+    };
+
+    let resolvedItemCode = itemCode;
+    let resolvedLevel = level ?? 0;
+
+    // Reference path: per-order tap UX — server itemCode+level'i resolve eder.
+    if (referenceStoreItemId) {
+      const ref = await prisma.storeItem.findUnique({
+        where: { id: referenceStoreItemId },
+        select: {
+          item: { select: { itemCode: true } },
+          userItem: { select: { level: true } },
+        },
+      });
+      if (!ref?.item) throw new HttpError(404, 'Reference order not found');
+      resolvedItemCode = ref.item.itemCode;
+      resolvedLevel = ref.userItem?.level ?? 0;
+    }
+
+    if (!resolvedItemCode) {
+      throw new HttpError(400, 'itemCode or referenceStoreItemId is required');
+    }
+
+    const result = await marketBuyItem(user, resolvedItemCode, resolvedLevel, quantity);
+    res.status(200).json({ data: result });
   } catch (error) {
     next(error);
   }
