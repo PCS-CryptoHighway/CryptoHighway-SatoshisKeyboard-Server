@@ -36,4 +36,12 @@ export interface RefinementPreview {
   refineFireRequired: number;
   minSacrificeLevel: number;
   minSacrificeTier: ItemTier;
+  // Plan §35 — Apple gambling defense: deterministic-path preview.
+  // Reflects the requested boostCount + equalSacrifice scenario so the
+  // client can show the player the exact success rate BEFORE committing
+  // resources. `isGuaranteed` becomes true when `effectiveChance >= 100`.
+  equalBonus: number;       // 0 or EQUAL_LEVEL_BONUS (50)
+  boostBonus: number;       // boostCount × 5 (capped at MAX_BOOST_SCROLLS × 5)
+  effectiveChance: number;  // min(baseChance + equalBonus + boostBonus, 100)
+  isGuaranteed: boolean;    // effectiveChance >= 100
 }

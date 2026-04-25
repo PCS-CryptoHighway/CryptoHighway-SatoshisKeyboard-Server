@@ -312,6 +312,7 @@ export const refineItem = async (
 export const getRefinementPreview = async (
   userId: string,
   userItemId: string,
+  scenario: { boostCount?: number; equalSacrifice?: boolean } = {},
 ): Promise<RefinementPreview> => {
   const userItem = await prisma.userItem.findFirst({
     where: { id: userItemId, userId },
@@ -331,6 +332,14 @@ export const getRefinementPreview = async (
   const minSacLevel = getMinSacrificeLevel(currentLevel);
   const minSacInfo = getTierInfo(minSacLevel);
 
+  const baseChance = calcBaseChance(currentLevel);
+  // Clamp scenario knobs to legal ranges so preview can't be coaxed into
+  // showing >100 figures via crafted query params.
+  const boostCount = Math.max(0, Math.min(scenario.boostCount ?? 0, MAX_BOOST_SCROLLS));
+  const boostBonus = boostCount * BOOST_CHANCE_PER_SCROLL;
+  const equalBonus = scenario.equalSacrifice ? EQUAL_LEVEL_BONUS : 0;
+  const effectiveChance = Math.min(baseChance + equalBonus + boostBonus, 100);
+
   return {
     currentLevel,
     nextLevel,
@@ -338,7 +347,7 @@ export const getRefinementPreview = async (
     nextTier: nextInfo.tier,
     currentDisplayLevel: currentInfo.displayLevel,
     nextDisplayLevel: nextInfo.displayLevel,
-    baseChance: calcBaseChance(currentLevel),
+    baseChance,
     p1xCost: calcP1xCost(nextLevel),
     goldCost: calcGoldCost(nextLevel),
     requiresSacrifice: true,
@@ -346,6 +355,10 @@ export const getRefinementPreview = async (
     refineFireRequired: currentLevel,
     minSacrificeLevel: minSacLevel,
     minSacrificeTier: minSacInfo.tier,
+    equalBonus,
+    boostBonus,
+    effectiveChance,
+    isGuaranteed: effectiveChance >= 100,
   };
 };
 
