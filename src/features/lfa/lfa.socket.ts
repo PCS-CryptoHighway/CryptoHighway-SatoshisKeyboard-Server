@@ -13,12 +13,41 @@ import logger from '../../core/config/logger';
 const PENDING_DROP_KEY = (userId: string) => `lfa:pending_drop:${userId}`;
 
 /**
- * Validates and processes real-time LFA biological inputs.
- * Invoked directly from the high-frequency WS loop.
+ * Per-userId serialization queue. Aynı user'ın tap'leri strict serial işlenir;
+ * processBiologicalInput'taki WATCH/MULTI artık kendiyle yarışmaz → retry
+ * stampede + sessiz drop kaybolur. Kuyruk boşalınca map'ten temizlenir.
+ */
+const userQueues = new Map<string, Promise<unknown>>();
+
+/**
+ * Per-user queue wrapper. WS'ten gelen her tap buradan geçer.
  */
 export const handleLFAAction = async (
-    userId: string, 
-    payload: any, 
+    userId: string,
+    payload: any,
+    sendToClient: (userId: string, message: object) => void
+) => {
+    const prev = userQueues.get(userId) ?? Promise.resolve();
+    const next = prev
+        .catch(() => {})
+        .then(() => processLFAAction(userId, payload, sendToClient));
+    userQueues.set(userId, next);
+    try {
+        await next;
+    } finally {
+        if (userQueues.get(userId) === next) {
+            userQueues.delete(userId);
+        }
+    }
+};
+
+/**
+ * Validates and processes real-time LFA biological inputs.
+ * Invoked directly from the high-frequency WS loop (via per-user queue).
+ */
+const processLFAAction = async (
+    userId: string,
+    payload: any,
     sendToClient: (userId: string, message: object) => void
 ) => {
     try {

@@ -84,10 +84,12 @@ Aboneliğin her ay otomatik yenilenir, mevcut dönem bitiminden en az 24 saat ö
 Commander's Legacy — the Premium tier delivers the full LFA equipment set every month.
 
 Each monthly cycle includes:
-• 5,000 P1X + 10,000 Gold (virtual in-game currencies)
+• 10,000 Gold (virtual in-game currency)
 • 10 Refinement Boost Scrolls + 5 Copy Scrolls
 • One copy of every base equipment item
 • One APS Master item at Standard level
+
+P1X (the primary in-game currency) is NOT included in any subscription and cannot be purchased — it is earned exclusively through gameplay (Laser Focus Again combos).
 
 All content is virtual and exists only inside the game. It has no real-world monetary value and cannot be exchanged for real money, cryptocurrency, or any real asset.
 
@@ -105,10 +107,12 @@ Your subscription auto-renews monthly at the price shown unless cancelled at lea
 Commander's Legacy — Premium paketi LFA'nın eksiksiz ekipman setini her ay teslim eder.
 
 Her aylık döngüde:
-• 5.000 P1X + 10.000 Gold (oyun içi sanal para birimleri)
+• 10.000 Gold (oyun içi sanal para birimi)
 • 10 Refinement Boost Scroll + 5 Copy Scroll
 • Her temel ekipman eşyasından 1 adet
 • Standard seviyesinde 1 APS Master eşyası
+
+P1X (oyunun ana para birimi) hiçbir abonelikte yer almaz ve satın alınamaz — yalnızca oynanış (Laser Focus Again combo'ları) ile kazanılır.
 
 Tüm içerikler sanaldır ve yalnızca oyun içinde var olur. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
 
@@ -137,10 +141,12 @@ Aboneliğin her ay otomatik yenilenir, mevcut dönem bitiminden en az 24 saat ö
 Market Founder — the Pro tier unlocks Paragon-level content for serious operators.
 
 On first purchase and every month thereafter:
-• 50,000 P1X + 100,000 Gold (virtual in-game currencies)
+• 100,000 Gold (virtual in-game currency)
 • 15 Refinement Boost Scrolls + 8 Copy Scrolls
 • Every base and function equipment item at Paragon +0
 • APS Master + Omegatsu Master items at Paragon level
+
+P1X (the primary in-game currency) is NOT included in any subscription and cannot be purchased — it is earned exclusively through gameplay (Laser Focus Again combos).
 
 All items, currencies, and levels are virtual and stay inside Laser Focus Again. They have no real-world monetary value and cannot be exchanged for real money, cryptocurrency, or any real asset.
 
@@ -158,10 +164,12 @@ Your subscription auto-renews monthly at the price shown unless cancelled at lea
 Market Founder — Pro paketi ciddi oyuncular için Paragon seviyesi içeriklerin kilidini açar.
 
 İlk satın alımda ve sonraki her ay:
-• 50.000 P1X + 100.000 Gold (oyun içi sanal para birimleri)
+• 100.000 Gold (oyun içi sanal para birimi)
 • 15 Refinement Boost Scroll + 8 Copy Scroll
 • Her temel ve fonksiyonel ekipman eşyası Paragon +0 seviyesinde
 • Paragon seviyesinde APS Master + Omegatsu Master eşyaları
+
+P1X (oyunun ana para birimi) hiçbir abonelikte yer almaz ve satın alınamaz — yalnızca oynanış (Laser Focus Again combo'ları) ile kazanılır.
 
 Tüm içerikler, para birimleri ve seviyeler sanaldır ve yalnızca Laser Focus Again içinde kalır. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
 
@@ -190,10 +198,12 @@ Aboneliğin her ay otomatik yenilenir, mevcut dönem bitiminden en az 24 saat ö
 Satoshi's Sword — the Ultimate tier is the endgame experience.
 
 On first purchase and every month thereafter:
-• 1,000,000,000 P1X + 10,000,000 Gold (virtual in-game currencies)
+• 10,000,000 Gold (virtual in-game currency)
 • 20 Refinement Boost Scrolls + 10 Copy Scrolls
 • Every base and function equipment item at Paragon +0
 • APS Master + Fire Master + Omegatsu Master + Ultimate Master items at Paragon level
+
+P1X (the primary in-game currency) is NOT included in any subscription and cannot be purchased — it is earned exclusively through gameplay (Laser Focus Again combos).
 
 Designed for players who want the complete arsenal on day one. Nothing in this bundle has real-world monetary value. All items and currencies are virtual and remain inside Laser Focus Again — they cannot be exchanged for real money, cryptocurrency, or any real asset.
 
@@ -211,10 +221,12 @@ Your subscription auto-renews monthly at the price shown unless cancelled at lea
 Satoshi's Sword — Ultimate paketi endgame deneyimidir.
 
 İlk satın alımda ve sonraki her ay:
-• 1.000.000.000 P1X + 10.000.000 Gold (oyun içi sanal para birimleri)
+• 10.000.000 Gold (oyun içi sanal para birimi)
 • 20 Refinement Boost Scroll + 10 Copy Scroll
 • Her temel ve fonksiyonel ekipman Paragon +0 seviyesinde
 • Paragon seviyesinde APS Master + Fire Master + Omegatsu Master + Ultimate Master eşyaları
+
+P1X (oyunun ana para birimi) hiçbir abonelikte yer almaz ve satın alınamaz — yalnızca oynanış (Laser Focus Again combo'ları) ile kazanılır.
 
 İlk günden itibaren tam cephaneliği isteyen oyuncular için tasarlandı. Bu pakette hiçbir şey dünya varlık değeri taşımaz. Tüm içerikler ve para birimleri sanaldır ve yalnızca Laser Focus Again içinde kalır — gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
 

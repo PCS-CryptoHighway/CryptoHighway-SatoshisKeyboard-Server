@@ -48,9 +48,9 @@ async function processFireTick(userId: string, nowMs: number) {
             await redisClient.hSet(key, { fire_stacks: "0", fire_aps_accumulator: "0" });
             await redisClient.sRem(FIRE_ACTIVE_SET, userId);
 
-            // Sönme bilgisini client'a push et
+            // Sönme bilgisini client'a push et — stacks=0
             redisClient.publish('lfa:decay_update', JSON.stringify({
-                userId, combo, score,
+                userId, combo, score, fireStacks: 0,
             })).catch(() => {});
             return;
         }
@@ -65,11 +65,14 @@ async function processFireTick(userId: string, nowMs: number) {
             combo: comboBN.toString(),
         });
 
-        // Client'a güncel combo push et
+        // Client'a güncel combo + güncel fire stack sayısı push et.
+        // Bu olmazsa wssOnline forwarder fireStacks=0 hardcoded gönderiyordu →
+        // her 100ms'de iOS'taki fire stack rozeti 0'a düşüyordu (FireMaster "calismiyor" bug'ı).
         redisClient.publish('lfa:decay_update', JSON.stringify({
             userId,
             combo: comboBN.toString(),
             score,
+            fireStacks,
         })).catch(() => {});
 
     } catch {

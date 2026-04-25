@@ -431,10 +431,12 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
     });
     logger.info(`WS: subscribed ${NOTIFICATION_CHANNEL}`);
 
-    // Subscribe to LFA Decay updates — push combo drops to clients in real-time
+    // Subscribe to LFA Decay updates — push combo drops to clients in real-time.
+    // fireStacks worker payload'ında geliyor; eskiden hardcoded 0 idi → her tick
+    // iOS rozeti sıfırlıyordu ("FireMaster calismiyor" bug'ı). Artık doğru değer.
     await subscriber.subscribe('lfa:decay_update', (msg: string) => {
       try {
-        const evt = JSON.parse(msg) as { userId: string; combo: string; score?: string };
+        const evt = JSON.parse(msg) as { userId: string; combo: string; score?: string; fireStacks?: number };
         if (!evt?.userId) return;
         const rawCombo = evt.combo;
         const rawScore = evt.score ?? "0";
@@ -448,7 +450,7 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
             isOmegatsuActive: false,
             isOmegatsuTriggered: false,
             p1xEarned: "0",
-            fireStacks: 0,
+            fireStacks: evt.fireStacks ?? 0,
           },
         });
       } catch (e) {

@@ -95,11 +95,18 @@ function bundle(codes: readonly string[], level: number, quantity: number): Gran
  * Ultimate first-grant örnek satırları baseline; diğer 7 satır linear/geometric
  * extrapolation + free-market oyun ekonomisi mantığı. Revize: bu config dosyası.
  *
+ * P1X compliance kuralı (2026-04-25 user kararı):
+ *   P1X PARAYLA SATIN ALINAMAZ. Sadece LFA biological click/Omegatsu ile kazanılır.
+ *   Tüm subscription grant satırları ve Starter Pack p1x='0'. Apple compliance:
+ *   "P1X is earned exclusively through gameplay (LFA combo loops). It cannot be
+ *   purchased with real money." (PurchaseScreen.swift mevcut copy birebir).
+ *   Subs/Gold/Items/Scrolls satılır; P1X ASLA.
+ *
  * Ekonomi özeti:
  *   - Basic     → entry-level: forge scroll + Standard equipment
  *   - Premium   → orta seviye: tüm Standard equipment + monthly forge tempo
  *   - Pro       → ciddi oyuncu: Paragon equipment + 2 master
- *   - Ultimate  → endgame: Paragon tüm envanter + tüm master'lar + 1B P1X
+ *   - Ultimate  → endgame: Paragon tüm envanter + tüm master'lar (Gold + Items)
  *   - Starter   → IAP bir kerelik boost; Basic first'ün minik versiyonu
  */
 export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
@@ -126,7 +133,7 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
   // Tier 2 — Premium Monthly ($1.99)
   2: {
     firstGrant: {
-      p1x: '5000',
+      p1x: '0', // Compliance: P1X paraya satın alınamaz, sadece gameplay
       gold: 10_000,
       boostScrolls: 10,
       copyScrolls: 5,
@@ -134,7 +141,7 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
       masters: [{ itemCode: 'APS_MASTER', level: 0, quantity: 1 }],
     },
     monthly: {
-      p1x: '2000',
+      p1x: '0',
       gold: 2_000,
       boostScrolls: 5,
       copyScrolls: 3,
@@ -146,7 +153,7 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
   // Tier 3 — Pro Monthly ($8.99)
   3: {
     firstGrant: {
-      p1x: '50000',
+      p1x: '0',
       gold: 100_000,
       boostScrolls: 15,
       copyScrolls: 8,
@@ -160,7 +167,7 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
       ],
     },
     monthly: {
-      p1x: '10000',
+      p1x: '0',
       gold: 10_000,
       boostScrolls: 8,
       copyScrolls: 5,
@@ -172,7 +179,7 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
   // Tier 4 — Ultimate Monthly ($44.99)
   4: {
     firstGrant: {
-      p1x: '1000000000', // 1B
+      p1x: '0',
       gold: 10_000_000,
       boostScrolls: 20,
       copyScrolls: 10,
@@ -188,7 +195,7 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
       ],
     },
     monthly: {
-      p1x: '100000000', // 100M
+      p1x: '0',
       gold: 1_000_000,
       boostScrolls: 15,
       copyScrolls: 10,

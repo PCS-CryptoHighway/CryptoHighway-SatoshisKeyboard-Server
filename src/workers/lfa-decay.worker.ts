@@ -87,12 +87,15 @@ const processDecayFallback = async (userId: string, nowMs: number) => {
             const result = await multi.exec();
             if (!result) throw new Error("RETRY");
             
-            // Publish decay event to WebSocket layer for real-time client push
+            // Publish decay event to WebSocket layer for real-time client push.
+            // fireStacks paylaşılır — wssOnline forwarder hardcoded 0 yerine gerçek değeri gönderir.
             const score = data.score ?? "0";
+            const fireStacks = parseInt(data.fire_stacks ?? "0", 10);
             redisClient.publish('lfa:decay_update', JSON.stringify({
                 userId,
                 combo: combo.toString(),
                 score,
+                fireStacks,
             })).catch(() => {});
             
             break; // Success

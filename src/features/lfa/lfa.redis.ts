@@ -108,16 +108,11 @@ export const processBiologicalInput = async (
       }
       lastAps = currentAps;
 
-      // APS >35 = insan sınırı aşıldı → action REDDET
+      // APS >35 = biyolojik sınır şüphesi → flag only.
+      // Action geçer (combo/score/drop devam eder); leaderboard/streak gate
+      // lfa.socket.ts'te flagged user'ı zaten dışlıyor.
       if (currentAps > 35) {
           redisClient.sAdd("lfa:flagged_users", userId).catch(() => {});
-          // Anti-cheat counter'ları kaydet ama action'ı işleme
-          const blockMulti = isolatedClient.multi();
-          blockMulti.hSet(key, "flatline_streak", flatlineStreak.toString());
-          blockMulti.hSet(key, "last_aps", lastAps.toString());
-          blockMulti.hSet(key, "aps_history", JSON.stringify(apsHistory));
-          await blockMulti.exec();
-          return data as unknown as LFARedisState;
       }
 
       // Flatline >100 = makro şüphesi → işaretle (reddetme, analiz için)
