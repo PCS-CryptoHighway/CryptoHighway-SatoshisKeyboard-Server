@@ -39,7 +39,9 @@
     "prisma:db:pull:test": "dotenv -e .env.test -- npx prisma db pull",
     "seed:single": "npx ts-node src/seed/start.ts",
     "reviewer:setup": "npx ts-node src/scripts/reviewer-setup.ts",
-    "unflag": "npx ts-node src/scripts/unflag-lfa-user.ts"
+    "unflag": "npx ts-node src/scripts/unflag-lfa-user.ts",
+    "cascade:audit": "npx ts-node src/scripts/check-user-cascade.ts audit",
+    "cascade:sandbox": "npx ts-node src/scripts/check-user-cascade.ts sandbox"
   },
   "prisma": {
     "seed": "ts-node src/seed/start.ts"
