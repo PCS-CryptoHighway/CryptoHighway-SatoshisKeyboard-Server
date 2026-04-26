@@ -198,3 +198,18 @@ Your rights under UK GDPR mirror those in Section 9. Complaints may be submitted
 
 ### A.3 Simulated Content Reminder
 All market data (e.g. BTC, ETH prices) displayed in the App is sourced from CoinGecko for simulation purposes. The App does not facilitate real trading, transfer, custody, or mining of any cryptocurrency or financial instrument. Virtual currencies (P1X, Gold) and items cannot be exchanged for real-world money or assets.
+
+### A.4 Simulated Gambling and the Quantum Forge
+The App is rated 17+ on the App Store and carries Apple's "Frequent/Intense Simulated Gambling" flag because the Omegatsu boss-phase reward roll uses a randomized item-tier drop table. No real money is wagered or received at any point.
+
+For its in-game upgrade system ("Quantum Forge"), the App **always** displays the exact success probability before the player commits any resources, and provides a deterministic 100%-guaranteed upgrade path: committing maximum resources (an equal-level sacrifice item plus 5 Boost Scrolls) always succeeds. There is therefore an explicit, non-random progression route that does not depend on chance.
+
+P1X — the App's primary in-game reward currency — is earned exclusively through gameplay (Laser Focus Again combos and Omegatsu rewards). P1X is never sold, never traded, and is not included in any subscription or in-app purchase.
+
+### A.5 Currency-Specific Disclosure
+| Currency | Earned in-game? | Purchasable as IAP? | Real-world value? |
+|---|---|---|---|
+| **P1X** | Yes (gameplay only) | **No** — never sold | None |
+| **Gold** | Yes (LFA drops, marketplace earnings) | Yes (Gold packs, virtual content) | None |
+
+Items, equipment levels, and forge upgrades are virtual content tied to your account and have no real-world value. They cannot be cashed out, transferred outside the App, or exchanged for cryptocurrency.
