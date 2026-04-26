@@ -80,7 +80,9 @@ function calcBaseChance(level: number): number {
 // ─── Helper: consume item stack ─────────────────────────────────────────────
 const burnItem = async (tx: any, itemId: string, qty = 1) => {
   const item = await tx.userItem.findUnique({ where: { id: itemId } });
-  if (!item || item.quantity < qty) throw new HttpError(400, 'Insufficient item quantity');
+  if (!item || item.quantity < qty) {
+    throw new HttpError(400, 'Insufficient item quantity', undefined, 'INSUFFICIENT_ITEM');
+  }
   if (item.quantity > qty) {
     await tx.userItem.update({ where: { id: itemId }, data: { quantity: { decrement: qty } } });
   } else {
@@ -109,9 +111,16 @@ export const refineItem = async (
       where: { id: payload.userItemId, userId },
       include: { item: true },
     });
-    if (!targetItem) throw new HttpError(404, 'Item not found');
+    if (!targetItem) {
+      throw new HttpError(404, 'Item not found', undefined, 'TARGET_ITEM_NOT_FOUND');
+    }
     if (!ITEM_BLUEPRINTS[targetItem.item.itemCode]) {
-      throw new HttpError(400, `${targetItem.item.itemCode} is not refineable`);
+      throw new HttpError(
+        400,
+        `${targetItem.item.itemCode} is not refineable`,
+        undefined,
+        'NOT_REFINEABLE',
+      );
     }
 
     const currentLevel = targetItem.level;
@@ -147,6 +156,12 @@ export const refineItem = async (
           (refineFireItem
             ? `Yours is ${tierLabel(getTierInfo(refineFireItem.level).tier)} +${getTierInfo(refineFireItem.level).displayLevel}`
             : "You don't have one"),
+        {
+          requiredLevel: currentLevel,
+          currentRefineMasterLevel: refineFireItem?.level ?? null,
+          hasRefineMaster: refineFireItem !== null,
+        },
+        'REFINE_MASTER_INSUFFICIENT',
       );
     }
 
@@ -157,38 +172,85 @@ export const refineItem = async (
     if (payload.useCopyScroll) {
       // Copy Scroll: ONLY Standard +0→+8 (not +9→+10, not Paragon/Ancient/Primal)
       if (isTransitionToParagon || !isStandard) {
-        throw new HttpError(400, 'Copy Scroll only works for Standard refinement (up to +9). Paragon transition requires a real sacrifice.');
+        throw new HttpError(
+          400,
+          'Copy Scroll only works for Standard refinement (up to +9). Paragon transition requires a real sacrifice.',
+          undefined,
+          'COPY_SCROLL_NOT_ALLOWED',
+        );
       }
       const scrollDef = await tx.item.findUnique({ where: { itemCode: COPY_SCROLL_ITEM_CODE } });
-      if (!scrollDef) throw new HttpError(500, 'Copy Scroll definition missing');
+      if (!scrollDef) {
+        throw new HttpError(
+          500,
+          'Copy Scroll definition missing',
+          undefined,
+          'COPY_SCROLL_DEF_MISSING',
+        );
+      }
       const userScroll = await tx.userItem.findFirst({
         where: { userId, itemId: scrollDef.id, level: 0 },
       });
       if (!userScroll || userScroll.quantity < 1) {
-        throw new HttpError(400, 'Insufficient Copy Scrolls');
+        throw new HttpError(
+          400,
+          'Insufficient Copy Scrolls',
+          undefined,
+          'COPY_SCROLL_INSUFFICIENT',
+        );
       }
       await burnItem(tx, userScroll.id, 1);
       sacrificeBurnId = userScroll.id;
     } else {
       if (!payload.sacrificeUserItemId) {
-        throw new HttpError(400, 'Sacrifice item required');
+        throw new HttpError(
+          400,
+          'Sacrifice item required',
+          undefined,
+          'SACRIFICE_REQUIRED',
+        );
       }
       const sacrificeItem = await tx.userItem.findFirst({
         where: { id: payload.sacrificeUserItemId, userId },
         include: { item: true },
       });
-      if (!sacrificeItem) throw new HttpError(404, 'Sacrifice item not found');
-      if (sacrificeItem.itemId !== targetItem.itemId) {
-        throw new HttpError(400, 'Sacrifice must be the same item type');
+      if (!sacrificeItem) {
+        throw new HttpError(
+          404,
+          'Sacrifice item not found',
+          undefined,
+          'SACRIFICE_NOT_FOUND',
+        );
       }
-      if (sacrificeItem.id === targetItem.id) {
-        throw new HttpError(400, 'Cannot sacrifice the same item stack');
+      if (sacrificeItem.itemId !== targetItem.itemId) {
+        throw new HttpError(
+          400,
+          'Sacrifice must be the same item type',
+          undefined,
+          'SACRIFICE_TYPE_MISMATCH',
+        );
+      }
+      // Same-stack sacrifice is allowed ONLY when the stack has 2+ copies
+      // (one to burn as material, one to keep as target). Single-copy
+      // same-stack would burn the target itself before the forge roll.
+      if (sacrificeItem.id === targetItem.id && targetItem.quantity < 2) {
+        throw new HttpError(
+          400,
+          'Cannot sacrifice the same single-copy item — need a second copy',
+          { targetQuantity: targetItem.quantity },
+          'SACRIFICE_SAME_STACK',
+        );
       }
 
       if (isStandard) {
         // Standard: exact same level
         if (sacrificeItem.level !== currentLevel) {
-          throw new HttpError(400, `Sacrifice must be +${currentLevel} (got +${sacrificeItem.level})`);
+          throw new HttpError(
+            400,
+            `Sacrifice must be +${currentLevel} (got +${sacrificeItem.level})`,
+            { requiredLevel: currentLevel, providedLevel: sacrificeItem.level },
+            'SACRIFICE_LEVEL_INVALID',
+          );
         }
       } else {
         // Paragon/Ancient/Primal: accept tier floor (+0) or same level
@@ -200,6 +262,13 @@ export const refineItem = async (
             400,
             `Requires ${tierLabel(minInfo.tier)} +${minInfo.displayLevel} or ` +
               `${tierLabel(curInfo.tier)} +${curInfo.displayLevel} sacrifice`,
+            {
+              minTier: minInfo.tier,
+              minDisplayLevel: minInfo.displayLevel,
+              currentTier: curInfo.tier,
+              currentDisplayLevel: curInfo.displayLevel,
+            },
+            'SACRIFICE_LEVEL_INVALID',
           );
         }
         if (sacrificeItem.level === currentLevel) {
@@ -218,12 +287,24 @@ export const refineItem = async (
 
     if (boostCount > 0) {
       const boostDef = await tx.item.findUnique({ where: { itemCode: BOOST_SCROLL_ITEM_CODE } });
-      if (!boostDef) throw new HttpError(500, 'Boost Scroll definition missing');
+      if (!boostDef) {
+        throw new HttpError(
+          500,
+          'Boost Scroll definition missing',
+          undefined,
+          'BOOST_SCROLL_DEF_MISSING',
+        );
+      }
       const userBoost = await tx.userItem.findFirst({
         where: { userId, itemId: boostDef.id, level: 0 },
       });
       if (!userBoost || userBoost.quantity < boostCount) {
-        throw new HttpError(400, 'Insufficient Boost Scrolls');
+        throw new HttpError(
+          400,
+          'Insufficient Boost Scrolls',
+          { requestedCount: boostCount, availableCount: userBoost?.quantity ?? 0 },
+          'BOOST_SCROLL_INSUFFICIENT',
+        );
       }
       totalBoostChance = boostCount * BOOST_CHANCE_PER_SCROLL;
       await burnItem(tx, userBoost.id, boostCount);
@@ -250,10 +331,17 @@ export const refineItem = async (
 
     // 7. Deduct GOLD
     const goldDef = await tx.item.findUnique({ where: { itemCode: 'GOLD' } });
-    if (!goldDef) throw new HttpError(500, 'Gold definition missing');
+    if (!goldDef) {
+      throw new HttpError(500, 'Gold definition missing', undefined, 'GOLD_DEF_MISSING');
+    }
     const userGold = await tx.userItem.findFirst({ where: { userId, itemId: goldDef.id, level: 0 } });
     if (!userGold || userGold.quantity < goldCost) {
-      throw new HttpError(400, 'Insufficient Gold');
+      throw new HttpError(
+        400,
+        'Insufficient Gold',
+        { requiredAmount: goldCost, availableAmount: userGold?.quantity ?? 0 },
+        'INSUFFICIENT_GOLD',
+      );
     }
     await burnItem(tx, userGold.id, goldCost);
 
@@ -318,9 +406,16 @@ export const getRefinementPreview = async (
     where: { id: userItemId, userId },
     include: { item: true },
   });
-  if (!userItem) throw new HttpError(404, 'User item not found');
+  if (!userItem) {
+    throw new HttpError(404, 'User item not found', undefined, 'TARGET_ITEM_NOT_FOUND');
+  }
   if (!ITEM_BLUEPRINTS[userItem.item.itemCode]) {
-    throw new HttpError(400, `${userItem.item.itemCode} is not refineable`);
+    throw new HttpError(
+      400,
+      `${userItem.item.itemCode} is not refineable`,
+      undefined,
+      'NOT_REFINEABLE',
+    );
   }
 
   const currentLevel = userItem.level;
@@ -384,10 +479,17 @@ export const getRefinableInventory = async (userId: string) => {
 
 // ═════════════════════════════════════════════════════════════════════════════
 // SACRIFICE CANDIDATES — items eligible to burn for the given target.
-//   Standard target: same itemId, exactly same level, different stack.
+//   Standard target: same itemId, EXACT same level.
 //   Paragon/Ancient/Primal: same itemId, level == currentLevel (equal-bonus)
 //                           OR level == tier-floor (minimum sacrifice).
-//   Excludes the target stack itself.
+//
+// Same-stack rule (matches DECISION/ original behavior):
+//   When the user owns 2+ copies of the SAME stack as the target (same
+//   itemId AND same level), one of those copies can be burned as sacrifice
+//   while the other remains the target being forged. Without this rule,
+//   a player with `Ancient +0 Keyboard ×2` would see "No sacrifice
+//   candidates" because the only matching stack IS the target — clearly
+//   broken UX. Original game allowed `materialStack || targetItem` fallback.
 // ═════════════════════════════════════════════════════════════════════════════
 export const getSacrificeCandidates = async (
   userId: string,
@@ -397,7 +499,9 @@ export const getSacrificeCandidates = async (
     where: { id: targetUserItemId, userId },
     include: { item: true },
   });
-  if (!target) throw new HttpError(404, 'Target item not found');
+  if (!target) {
+    throw new HttpError(404, 'Target item not found', undefined, 'TARGET_ITEM_NOT_FOUND');
+  }
 
   const currentLevel = target.level;
   const tier = getTier(currentLevel);
@@ -412,14 +516,15 @@ export const getSacrificeCandidates = async (
     where: {
       userId,
       itemId: target.itemId,
-      id: { not: targetUserItemId },
       quantity: { gt: 0 },
       level: { in: acceptableLevels },
     },
     include: { item: true },
     orderBy: { level: 'desc' },
   });
-  return candidates;
+  // Same-stack only valid when quantity >= 2 (one to burn, one to forge).
+  // Other stacks always valid.
+  return candidates.filter(c => c.id !== targetUserItemId || c.quantity >= 2);
 };
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -455,7 +560,9 @@ export const checkRefineMaster = async (userId: string, targetUserItemId: string
     where: { id: targetUserItemId, userId },
     include: { item: true },
   });
-  if (!target) throw new HttpError(404, 'Target item not found');
+  if (!target) {
+    throw new HttpError(404, 'Target item not found', undefined, 'TARGET_ITEM_NOT_FOUND');
+  }
 
   // RefineMaster is exempt from its own gate (refineItem step 2).
   if (target.item.itemCode === REFINE_FIRE_ITEM_CODE) {
