@@ -18,6 +18,7 @@
 
 import prisma from '../core/config/db';
 import { Decimal } from '@prisma/client/runtime/library';
+import { depositFunds } from '../features/memoryCore/memoryCore.service';
 
 const STANDARD = 0;
 const PARAGON = 10;
@@ -27,6 +28,13 @@ const ANCIENT = 1010;
 const GOLD_GRANT = 100_000;
 const SCROLL_GRANT = 1_000;
 const EQUIPMENT_QTY_PER_TIER = 10;
+
+// Reviewer needs to be able to test all forge tiers including Primal Ancient
+// (cost = 11010 × 1B P1X = $11.01T). Grant 100T P1X to ACTIVITY pool — large
+// enough for ~9 Primal forges, ~99 Ancient forges, or unlimited Standard/
+// Paragon practice. NOT a production grant (P1X is gameplay-only per
+// §19.7 Apple compliance); this is testing scaffolding only.
+const P1X_GRANT_TO_ACTIVITY = new Decimal('100000000000000'); // 100T P1X
 
 async function main() {
   const userId = process.argv[2];
@@ -76,6 +84,34 @@ async function main() {
     process.exit(1);
   }
   console.log(`✅ MemoryCore bulundu: p1xBalance=${mc.p1xBalance.toString()}`);
+
+  // 3.5 P1X grant — ACTIVITY pool (Quantum Forge withdraw target)
+  // Reviewer needs enough P1X to test all forge tiers including Primal
+  // Ancient (cost = 11010 × 1B P1X = $11.01T). Grant 100T P1X to ACTIVITY
+  // pool — large enough for ~9 Primal forges, ~99 Ancient forges, or
+  // unlimited Standard/Paragon practice. NOT a production grant (P1X is
+  // gameplay-only per §19.7 Apple compliance); this is reviewer/test
+  // scaffolding only — the script is never called for normal users.
+  await prisma.$transaction(async tx => {
+    await depositFunds(
+      tx,
+      {
+        userId,
+        amount: P1X_GRANT_TO_ACTIVITY,
+        source: 'BALANCE',
+        pool: 'ACTIVITY',
+      },
+      {
+        type: 'ADJUSTMENT',
+        description: 'Reviewer demo setup — P1X grant for forge testing (script)',
+        referenceType: 'REVIEWER_SETUP',
+      },
+    );
+  });
+  const updatedMc = await prisma.memoryCore.findUnique({ where: { userId } });
+  console.log(
+    `💎 P1X +${P1X_GRANT_TO_ACTIVITY.toFixed(0)} → ACTIVITY pool (new total: ${updatedMc?.p1xBalance.toString() ?? '?'})`,
+  );
 
   // 4. GOLD grant
   const gold = await prisma.item.findUnique({ where: { itemCode: 'GOLD' } });
@@ -133,7 +169,7 @@ async function main() {
   console.log(`  userId:              ${userId}`);
   console.log(`  email:               ${user.email ?? '(no email)'}`);
   console.log(`  active subscription: ${activeSubs.length > 0 ? activeSubs[0].subscriptionPlan.name + ' (' + (activeSubs[0].originalTransactionId ? 'PAID' : 'EARLY_ADOPTER') + ')' : 'NONE'}`);
-  console.log(`  P1X balance:         ${mc.p1xBalance.toString()}`);
+  console.log(`  P1X balance:         ${(updatedMc ?? mc).p1xBalance.toString()} (ACTIVITY pool granted +100T)`);
   console.log(`  GOLD quantity:       ${GOLD_GRANT.toLocaleString()} (incremented)`);
   console.log(`  BOOST scrolls:       ${SCROLL_GRANT.toLocaleString()}`);
   console.log(`  COPY scrolls:        ${SCROLL_GRANT.toLocaleString()}`);
