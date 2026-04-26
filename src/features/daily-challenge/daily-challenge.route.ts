@@ -1,5 +1,9 @@
 import { Router } from 'express';
-import { getTodayChallengeHandler } from './daily-challenge.controller';
+import {
+  getTodayChallengeHandler,
+  getUserChallengeStatusHandler,
+  claimDailyRewardHandler,
+} from './daily-challenge.controller';
 
 const router = Router();
 
@@ -33,5 +37,23 @@ const router = Router();
  *                     serverTime: { type: string, format: date-time }
  */
 router.get('/today', getTodayChallengeHandler);
+
+/**
+ * @openapi
+ * /daily-challenge/status:
+ *   get:
+ *     summary: User'ın bugünkü ilerlemesi + claim eligibility
+ *     tags: [DailyChallenge]
+ */
+router.get('/status', getUserChallengeStatusHandler);
+
+/**
+ * @openapi
+ * /daily-challenge/claim:
+ *   post:
+ *     summary: Daily challenge ödülünü iste — threshold sunucuda doğrulanır
+ *     tags: [DailyChallenge]
+ */
+router.post('/claim', claimDailyRewardHandler);
 
 export default router;

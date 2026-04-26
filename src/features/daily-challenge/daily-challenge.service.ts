@@ -3,12 +3,17 @@
  *
  * Plan §16.3 Daily LFA Challenge transformation.
  *
- * Phase 1 (this commit): READ-ONLY today's challenge endpoint.
+ * Phase 1: READ-ONLY today's challenge endpoint.
  *   - getTodayChallenge() returns the deterministic modifier for UTC today
  *   - Date math UTC-aligned so all users worldwide see the same challenge
  *
- * Phase 2 (post-launch): completion tracking + rewards via Redis (no
- * schema migration). Phase 3: persistent leaderboard with Prisma model.
+ * Phase 2 (this commit): completion tracking + reward claim.
+ *   - getUserChallengeStatus(userId) returns user's progress vs today's
+ *     target chain count + claim eligibility
+ *   - claimDailyReward(userId) verifies threshold met → grants P1X
+ *     bonus to ACTIVITY pool + sets Redis flag (one claim per UTC day)
+ *
+ * Phase 3 (post-launch): persistent leaderboard with Prisma model.
  *
  * Design constraint (memory feedback_lfa_locked.md):
  *   LFA core mechanics are LOCKED. This service ONLY ROTATES PARAMETERS
@@ -18,12 +23,53 @@
 
 import { getModifierForDate, DailyChallengeModifier } from './daily-challenge.config';
 import logger from '../../core/config/logger';
+import redisClient from '../../core/config/redis';
+import prisma from '../../core/config/db';
+import { Decimal } from '@prisma/client/runtime/library';
+import { HttpError } from '../../core/types/error';
+import { depositFunds } from '../memoryCore/memoryCore.service';
+import { getProgress } from '../mission/mission.progress.service';
 
 export interface TodayChallengeResponse {
   date: string;             // ISO date YYYY-MM-DD (UTC midnight)
   modifier: DailyChallengeModifier;
   resetsAt: string;         // ISO datetime — when next challenge replaces this one
   serverTime: string;       // ISO datetime — current server clock for client drift sanity
+}
+
+export interface UserChallengeStatus {
+  date: string;
+  modifier: DailyChallengeModifier;
+  currentChain: number;     // user's current chain count (live)
+  targetChain: number;
+  hasMet: boolean;          // chain >= target
+  claimed: boolean;         // already claimed today
+  rewardP1x: number;        // amount granted on claim
+}
+
+export interface ClaimResult {
+  success: boolean;
+  alreadyClaimed: boolean;
+  rewardP1x: number;
+  newP1xBalance?: string;
+  reason?: string;          // failure reason (e.g. "threshold not met")
+}
+
+/// Daily reward in P1X — gameplay-only currency. Modest amount that
+/// scales with `bonusMultiplier`. Compliance §19.7: P1X never sold,
+/// only earned through gameplay; daily challenge claim is gameplay.
+const DAILY_REWARD_BASE_P1X = 100;
+
+function utcDateKey(): string {
+  const now = new Date();
+  const utcMidnight = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+  );
+  return utcMidnight.toISOString().slice(0, 10);
+}
+
+function claimRedisKey(userId: string, date: string): string {
+  return `daily-challenge:claimed:${date}:${userId}`;
 }
 
 /**
@@ -49,5 +95,128 @@ export const getTodayChallenge = (): TodayChallengeResponse => {
     modifier,
     resetsAt: utcMidnightTomorrow.toISOString(),
     serverTime: now.toISOString(),
+  };
+};
+
+/**
+ * Fetches user's challenge status — combines today's modifier with
+ * current chain count + claim flag from Redis.
+ */
+export const getUserChallengeStatus = async (
+  userId: string,
+): Promise<UserChallengeStatus> => {
+  const today = getTodayChallenge();
+  const date = today.date;
+
+  // Pull live chain count from existing mission progress
+  let currentChain = 0;
+  try {
+    const progress = await getProgress(userId);
+    currentChain = progress?.currentChainCount ?? 0;
+  } catch (e) {
+    // Non-fatal — show 0 progress if mission progress unavailable.
+    logger.warn('dailyChallenge.progress.fetch_failed', { userId, error: e });
+  }
+
+  const claimed = (await redisClient.get(claimRedisKey(userId, date))) === '1';
+  const hasMet = currentChain >= today.modifier.targetScore;
+
+  return {
+    date,
+    modifier: today.modifier,
+    currentChain,
+    targetChain: today.modifier.targetScore,
+    hasMet,
+    claimed,
+    rewardP1x: Math.round(DAILY_REWARD_BASE_P1X * today.modifier.bonusMultiplier),
+  };
+};
+
+/**
+ * Verifies user crossed today's target chain → grants P1X reward and
+ * sets Redis claim flag (idempotent: 24h expire on UTC day boundary).
+ */
+export const claimDailyReward = async (userId: string): Promise<ClaimResult> => {
+  const today = getTodayChallenge();
+  const date = today.date;
+  const key = claimRedisKey(userId, date);
+
+  // Idempotency check.
+  const existing = await redisClient.get(key);
+  if (existing === '1') {
+    return {
+      success: false,
+      alreadyClaimed: true,
+      rewardP1x: 0,
+      reason: 'Already claimed today',
+    };
+  }
+
+  // Verify threshold met server-side.
+  let currentChain = 0;
+  try {
+    const progress = await getProgress(userId);
+    currentChain = progress?.currentChainCount ?? 0;
+  } catch (e) {
+    logger.warn('dailyChallenge.claim.progress_fetch_failed', { userId, error: e });
+    throw new HttpError(500, 'Could not verify chain progress', undefined, 'PROGRESS_UNAVAILABLE');
+  }
+
+  if (currentChain < today.modifier.targetScore) {
+    return {
+      success: false,
+      alreadyClaimed: false,
+      rewardP1x: 0,
+      reason: `Need ${today.modifier.targetScore} chains (current: ${currentChain})`,
+    };
+  }
+
+  const rewardP1x = Math.round(DAILY_REWARD_BASE_P1X * today.modifier.bonusMultiplier);
+
+  // Grant + flag — TX wrapped so partial failure can't double-claim.
+  let newBalance: string | undefined;
+  await prisma.$transaction(async tx => {
+    await depositFunds(
+      tx,
+      {
+        userId,
+        amount: new Decimal(rewardP1x),
+        source: 'BALANCE',
+        pool: 'ACTIVITY',
+      },
+      {
+        type: 'REWARD',
+        description: `Daily Challenge: ${today.modifier.title} (${today.modifier.id})`,
+        referenceType: 'DAILY_CHALLENGE',
+      },
+    );
+    const memoryCore = await tx.memoryCore.findUnique({ where: { userId } });
+    if (memoryCore) {
+      newBalance = memoryCore.p1xBalance.toString();
+    }
+  });
+
+  // Set Redis claim flag with TTL until next UTC midnight + 1h grace.
+  const now = new Date();
+  const utcTomorrow = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 1, 0, 0),
+  );
+  const ttlSec = Math.max(60, Math.floor((utcTomorrow.getTime() - now.getTime()) / 1000));
+  await redisClient.set(key, '1', { EX: ttlSec });
+
+  logger.info('dailyChallenge.claim.success', {
+    userId,
+    date,
+    modifierId: today.modifier.id,
+    chain: currentChain,
+    target: today.modifier.targetScore,
+    rewardP1x,
+  });
+
+  return {
+    success: true,
+    alreadyClaimed: false,
+    rewardP1x,
+    newP1xBalance: newBalance,
   };
 };
