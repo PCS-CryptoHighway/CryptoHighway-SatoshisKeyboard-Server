@@ -363,6 +363,125 @@ export const getRefinementPreview = async (
 };
 
 // ═════════════════════════════════════════════════════════════════════════════
+// REFINABLE INVENTORY (Plan §35 — iOS Reforge page used to fall back to
+// "all user items" when this endpoint was missing; Forge then accepted
+// non-refineable picks and rejected at submit. Backend is the source of
+// truth for which itemCodes are refineable — ITEM_BLUEPRINTS keys.)
+// ═════════════════════════════════════════════════════════════════════════════
+export const getRefinableInventory = async (userId: string) => {
+  const refineableCodes = Object.keys(ITEM_BLUEPRINTS);
+  const items = await prisma.userItem.findMany({
+    where: {
+      userId,
+      quantity: { gt: 0 },
+      item: { itemCode: { in: refineableCodes } },
+    },
+    include: { item: true },
+    orderBy: [{ level: 'desc' }, { itemId: 'asc' }],
+  });
+  return items;
+};
+
+// ═════════════════════════════════════════════════════════════════════════════
+// SACRIFICE CANDIDATES — items eligible to burn for the given target.
+//   Standard target: same itemId, exactly same level, different stack.
+//   Paragon/Ancient/Primal: same itemId, level == currentLevel (equal-bonus)
+//                           OR level == tier-floor (minimum sacrifice).
+//   Excludes the target stack itself.
+// ═════════════════════════════════════════════════════════════════════════════
+export const getSacrificeCandidates = async (
+  userId: string,
+  targetUserItemId: string,
+) => {
+  const target = await prisma.userItem.findFirst({
+    where: { id: targetUserItemId, userId },
+    include: { item: true },
+  });
+  if (!target) throw new HttpError(404, 'Target item not found');
+
+  const currentLevel = target.level;
+  const tier = getTier(currentLevel);
+  const minSacLevel = getMinSacrificeLevel(currentLevel);
+
+  const acceptableLevels: number[] = [currentLevel];
+  if (tier !== 'STANDARD' && minSacLevel !== currentLevel) {
+    acceptableLevels.push(minSacLevel);
+  }
+
+  const candidates = await prisma.userItem.findMany({
+    where: {
+      userId,
+      itemId: target.itemId,
+      id: { not: targetUserItemId },
+      quantity: { gt: 0 },
+      level: { in: acceptableLevels },
+    },
+    include: { item: true },
+    orderBy: { level: 'desc' },
+  });
+  return candidates;
+};
+
+// ═════════════════════════════════════════════════════════════════════════════
+// SCROLL INVENTORY — copy + boost scroll counts for the user. Used by the
+// iOS Reforge page so the +/- boost stepper can be clamped to actual stock
+// and the Copy Scroll toggle can show the remaining count.
+// ═════════════════════════════════════════════════════════════════════════════
+export const getScrollInventory = async (userId: string) => {
+  const copyDef = await prisma.item.findUnique({ where: { itemCode: COPY_SCROLL_ITEM_CODE } });
+  const boostDef = await prisma.item.findUnique({ where: { itemCode: BOOST_SCROLL_ITEM_CODE } });
+
+  const copyItem = copyDef
+    ? await prisma.userItem.findFirst({ where: { userId, itemId: copyDef.id, level: 0 } })
+    : null;
+  const boostItem = boostDef
+    ? await prisma.userItem.findFirst({ where: { userId, itemId: boostDef.id, level: 0 } })
+    : null;
+
+  return {
+    copyScrolls: copyItem?.quantity ?? 0,
+    boostScrolls: boostItem?.quantity ?? 0,
+  };
+};
+
+// ═════════════════════════════════════════════════════════════════════════════
+// REFINE MASTER CHECK — does the user have a RefineMaster at high enough
+// level to refine the given target? Backend-side gate (§35 + refineItem
+// step 2) is what actually enforces this; the endpoint exists so the iOS
+// Forge button can disable + show "RefineMaster +N required" pre-submit.
+// ═════════════════════════════════════════════════════════════════════════════
+export const checkRefineMaster = async (userId: string, targetUserItemId: string) => {
+  const target = await prisma.userItem.findFirst({
+    where: { id: targetUserItemId, userId },
+    include: { item: true },
+  });
+  if (!target) throw new HttpError(404, 'Target item not found');
+
+  // RefineMaster is exempt from its own gate (refineItem step 2).
+  if (target.item.itemCode === REFINE_FIRE_ITEM_CODE) {
+    return {
+      hasRefineMaster: true,
+      refineMasterLevel: target.level,
+      requiredLevel: 0,
+      sufficient: true,
+    };
+  }
+
+  const requiredLevel = target.level;
+  const refineMasterItem = await prisma.userItem.findFirst({
+    where: { userId, item: { itemCode: REFINE_FIRE_ITEM_CODE } },
+    orderBy: { level: 'desc' },
+  });
+
+  return {
+    hasRefineMaster: refineMasterItem !== null,
+    refineMasterLevel: refineMasterItem?.level ?? 0,
+    requiredLevel,
+    sufficient: refineMasterItem !== null && refineMasterItem.level >= requiredLevel,
+  };
+};
+
+// ═════════════════════════════════════════════════════════════════════════════
 // BLUEPRINTS
 // ═════════════════════════════════════════════════════════════════════════════
 export const getRefinementBlueprints = () => ITEM_BLUEPRINTS;

@@ -1,5 +1,13 @@
 import { Router } from 'express';
-import { refineItemHandler, getPreviewHandler, getBlueprintsHandler } from './refinement.controller';
+import {
+  refineItemHandler,
+  getPreviewHandler,
+  getBlueprintsHandler,
+  getRefinableInventoryHandler,
+  getSacrificeCandidatesHandler,
+  getScrollInventoryHandler,
+  refineMasterCheckHandler,
+} from './refinement.controller';
 import { validator } from '../../core/middlewares/validator';
 import { RefineItemRequestSchema } from './refinement.schema';
 
@@ -95,5 +103,51 @@ router.get('/preview/:userItemId', getPreviewHandler);
  */
 // Attempt to refine item
 router.post('/refine', validator(RefineItemRequestSchema), refineItemHandler);
+
+/**
+ * @openapi
+ * /refinement/refinable-items:
+ *   get:
+ *     summary: User'ın refine edilebilir itemleri (ITEM_BLUEPRINTS'te olan)
+ *     tags: [Refinement]
+ */
+router.get('/refinable-items', getRefinableInventoryHandler);
+
+/**
+ * @openapi
+ * /refinement/sacrifice-candidates/{userItemId}:
+ *   get:
+ *     summary: Verilen target için sacrifice adayları
+ *     tags: [Refinement]
+ *     parameters:
+ *       - in: path
+ *         name: userItemId
+ *         required: true
+ *         schema: { type: string }
+ */
+router.get('/sacrifice-candidates/:userItemId', getSacrificeCandidatesHandler);
+
+/**
+ * @openapi
+ * /refinement/scrolls:
+ *   get:
+ *     summary: Copy + Boost scroll inventory
+ *     tags: [Refinement]
+ */
+router.get('/scrolls', getScrollInventoryHandler);
+
+/**
+ * @openapi
+ * /refinement/refine-master-check/{userItemId}:
+ *   get:
+ *     summary: RefineMaster level pre-submit kontrol
+ *     tags: [Refinement]
+ *     parameters:
+ *       - in: path
+ *         name: userItemId
+ *         required: true
+ *         schema: { type: string }
+ */
+router.get('/refine-master-check/:userItemId', refineMasterCheckHandler);
 
 export default router;

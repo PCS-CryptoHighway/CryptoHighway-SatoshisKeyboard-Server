@@ -1,5 +1,13 @@
 import { NextFunction, Response } from 'express';
-import { refineItem, getRefinementPreview, getRefinementBlueprints } from './refinement.service';
+import {
+  refineItem,
+  getRefinementPreview,
+  getRefinementBlueprints,
+  getRefinableInventory,
+  getSacrificeCandidates,
+  getScrollInventory,
+  checkRefineMaster,
+} from './refinement.service';
 import { RefineItemDto } from './refinement.schema';
 import { HttpError } from '../../core/types/error';
 import { AuthRequest } from '../../core/types/request';
@@ -62,6 +70,85 @@ export const getBlueprintsHandler = async (req: AuthRequest, res: Response, next
   try {
     const result = getRefinementBlueprints();
 
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * GET /refinement/refinable-items
+ * User'ın itemCode'u ITEM_BLUEPRINTS'te olan ve quantity > 0 olan
+ * UserItem'ları döner. iOS Reforge page item picker source-of-truth.
+ */
+export const getRefinableInventoryHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = req.user?.uid;
+    if (!userId) throw new HttpError(401, 'Unauthorized');
+    const result = await getRefinableInventory(userId);
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * GET /refinement/sacrifice-candidates/:userItemId
+ * Verilen target için backend kurallarına uyan sacrifice adayları.
+ */
+export const getSacrificeCandidatesHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = req.user?.uid;
+    if (!userId) throw new HttpError(401, 'Unauthorized');
+    const { userItemId } = req.params;
+    const result = await getSacrificeCandidates(userId, userItemId);
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * GET /refinement/scrolls
+ * { copyScrolls, boostScrolls } — clamp + display için.
+ */
+export const getScrollInventoryHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = req.user?.uid;
+    if (!userId) throw new HttpError(401, 'Unauthorized');
+    const result = await getScrollInventory(userId);
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * GET /refinement/refine-master-check/:userItemId
+ * Pre-submit gate check — RefineMaster level >= target level mi?
+ */
+export const refineMasterCheckHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = req.user?.uid;
+    if (!userId) throw new HttpError(401, 'Unauthorized');
+    const { userItemId } = req.params;
+    const result = await checkRefineMaster(userId, userItemId);
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);
