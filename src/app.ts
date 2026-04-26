@@ -56,6 +56,7 @@ import v3TycoonRouter from './features/v3-tycoon/tycoon.route';
 import v3BadgeRouter from './features/v3-badge/badge.route';
 import v3ExchangeRouter from './features/v3-exchange/exchange.route';
 import v3PromptRouter from './features/v3-prompt/prompt.route';
+import dailyChallengeRouter from './features/daily-challenge/daily-challenge.route';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -133,8 +134,14 @@ if (!LFA_ONLY_LAUNCH) {
 app.use('/store', storeRouter);
 app.use('/photon', photonRouter);
 app.use('/friends', friendRouter);
+// Marketplace — pair-based item trading (BUY/SELL, Apple-compliant terminology
+// per Plan §7.2 separation; ATTACK/REINFORCE leak is in `features/leverage`,
+// NOT here). Mounted ALWAYS-ON because Item Terminal tab depends on
+// /marketplace/pairs to let users list/buy/sell their virtual items —
+// gating it makes the entire Terminal item flow dead. User explicit ask:
+// "terminalde item satisa koymak istiyorum".
+app.use('/marketplace', marketplaceRouter);
 if (!LFA_ONLY_LAUNCH) {
-  app.use('/marketplace', marketplaceRouter);
   app.use('/processing-queue', deploymentRouter);
   app.use('/active-intel', activeMissionRouter);
   app.use('/favorites', favoriteRouter);
@@ -165,6 +172,10 @@ if (!LFA_ONLY_LAUNCH) {
   app.use('/v3/exchange', v3ExchangeRouter);
 }
 app.use('/v3/prompts', v3PromptRouter);
+
+// Daily LFA Challenge — Plan §16.3. Always-on (LFA-only launch'ta da
+// aktif çünkü read-only modifier endpoint'i, gameplay-additive).
+app.use('/daily-challenge', dailyChallengeRouter);
 
 
 app.use(errorMiddleware);
