@@ -14,18 +14,25 @@
 //   3. NODE_OPTIONS heap   — V8 heap limit'i container limit'inden ÖNCE
 //                           OOM tetikleyip PM2 daha temiz reload yapsın.
 //
-// Process isimleri server'daki canlı isimlerle aligned (`cryptohighway`,
-// `cryptohighway-worker`) — `pm2 reload ecosystem.config.js` mevcut
-// process'leri graceful update eder, yeni process oluşturmaz.
+// Process spec'i sunucudaki canlı state'le aligned (`pm2 describe`
+// çıktısı 26 Apr 23:50):
+//   - name:  cryptohighway          | cryptohighway-worker
+//   - cwd:   /home/ubuntu/CryptoHighwayServer
+//   - script: dist/server.js        | dist/workers/run-worker.js
+//   - exec_mode: fork
+//
+// Mevcut process'ler MANUAL `pm2 start node dist/server.js --name cryptohighway`
+// ile spawn edilmiş, sonra `pm2 save` ile dump edilmiş. Bu config dosyası
+// ile `pm2 reload ecosystem.config.js` çalıştırınca PM2 name match yapıp
+// mevcut process'leri bu spec'le graceful update eder (zero-downtime'a yakın).
 //
 module.exports = {
   apps: [
     {
       // 1. API Sunucusu
       name: 'cryptohighway',
-      cwd: '/home/ubuntu/crypto-highway',
-      script: 'npm',
-      args: 'run start:api',
+      cwd: '/home/ubuntu/CryptoHighwayServer',
+      script: 'dist/server.js',
       watch: false,
       instances: 1,
       exec_mode: 'fork',
@@ -47,9 +54,8 @@ module.exports = {
     {
       // 2. Worker
       name: 'cryptohighway-worker',
-      cwd: '/home/ubuntu/crypto-highway',
-      script: 'npm',
-      args: 'run start:worker',
+      cwd: '/home/ubuntu/CryptoHighwayServer',
+      script: 'dist/workers/run-worker.js',
       watch: false,
 
       // *** ÇOK ÖNEMLİ ***
