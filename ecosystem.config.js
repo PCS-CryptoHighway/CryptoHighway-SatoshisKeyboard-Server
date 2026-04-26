@@ -1,25 +1,55 @@
 // ecosystem.config.js
+//
+// Plan §40 — Backend resilience hardening (2026-04-26).
+//
+// 26 Apr akşamı backend tamamen yarı-ölü oldu: SSH banner exchange bile
+// timeout veriyordu. Tanı: Node.js heap 911 MB t3.micro/small RAM'inde
+// şişti → swap'a indi → I/O bandwidth doydu → kernel donmuş gibi davrandı.
+// Stop+Start ile recovery yaptık ama AYNI sorun trafikte tekrar yaşanır.
+//
+// Bu config 3 koruma ekler:
+//   1. max_memory_restart  — process 350MB'ı geçince PM2 graceful reload
+//                           (911 MB total: 2 proc × 350 = 700MB, 200MB OS).
+//   2. max_restarts + min_uptime — crash loop'a 10 hızlı restart sonra dur.
+//   3. NODE_OPTIONS heap   — V8 heap limit'i container limit'inden ÖNCE
+//                           OOM tetikleyip PM2 daha temiz reload yapsın.
+//
+// Process isimleri server'daki canlı isimlerle aligned (`cryptohighway`,
+// `cryptohighway-worker`) — `pm2 reload ecosystem.config.js` mevcut
+// process'leri graceful update eder, yeni process oluşturmaz.
+//
 module.exports = {
   apps: [
     {
       // 1. API Sunucusu
-      name: 'api',
+      name: 'cryptohighway',
       cwd: '/home/ubuntu/crypto-highway',
-      script: 'npm', // PM2'ye 'npm' komutunu çalıştırmasını söylüyoruz
-      args: 'run start:api', // 'npm' komutuna 'run start:api' argümanını veriyoruz
-      watch: false, // Prod'da dosya izlemeyi kapatıyoruz, build sonrası reload yapacağız
-      instances: 1, // API'n cluster modunu destekliyorsa bunu 'max' yapabilirsin
+      script: 'npm',
+      args: 'run start:api',
+      watch: false,
+      instances: 1,
       exec_mode: 'fork',
+
+      // Resilience guards
+      max_memory_restart: '350M', // heap 350MB → graceful reload
+      min_uptime: '10s',          // 10s'den önce çöken = unstable
+      max_restarts: 10,           // 10 ardışık fail → durur, infinite loop önle
+      restart_delay: 5000,        // restart'lar arası 5sn
+      kill_timeout: 5000,         // SIGTERM → SIGKILL arası 5sn graceful shutdown
+
       env: {
         NODE_ENV: 'production',
+        // V8 heap limit'i container limit'inin altında — Node OOM crash'i
+        // PM2 OOM kill'inden ÖNCE tetiklensin (PM2 daha temiz toplar).
+        NODE_OPTIONS: '--max-old-space-size=320',
       },
     },
     {
       // 2. Worker
-      name: 'worker',
+      name: 'cryptohighway-worker',
       cwd: '/home/ubuntu/crypto-highway',
-      script: 'npm', // Bu da 'npm' komutunu çalıştıracak
-      args: 'run start:worker', // 'npm run start:worker' script'ini tetikleyecek
+      script: 'npm',
+      args: 'run start:worker',
       watch: false,
 
       // *** ÇOK ÖNEMLİ ***
@@ -28,9 +58,17 @@ module.exports = {
       instances: 1,
       exec_mode: 'fork',
 
-      restart_delay: 5000, // Worker herhangi bir nedenle çökerse, 5sn sonra yeniden başlatsın
+      // Resilience guards (worker daha az aggressive memory limit, çünkü
+      // openPositions Map runtime'da büyür; 250MB makul tavan)
+      max_memory_restart: '250M',
+      min_uptime: '15s',
+      max_restarts: 10,
+      restart_delay: 5000,
+      kill_timeout: 8000,         // worker shutdown'da BullMQ job temizliği için daha uzun
+
       env: {
         NODE_ENV: 'production',
+        NODE_OPTIONS: '--max-old-space-size=220',
       },
     },
   ],
