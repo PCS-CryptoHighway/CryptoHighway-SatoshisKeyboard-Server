@@ -52,14 +52,39 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
       const email = user.email.trim().toLowerCase();
 
       // 1. Idempotency anchor.
+      // Eski versiyonda welcome content (3K GOLD + 3 master) yazılmış ama
+      // Basic subscription grant'ı YOKTU (BASIC_APPLE_PRODUCT_ID seed'de
+      // henüz tanımlanmamıştı, branch warn'a giderdi). Bu user'lar için
+      // earlyUserReward row var ama UserSubscription yok — Early Adopter
+      // Basic hediyesinden mahrum kalıyorlar. Self-heal: row varsa AMA
+      // Basic sub yoksa, sadece Basic sub'ı grant et.
       const existing = await tx.earlyUserReward.findUnique({
         where: { userId: user.id },
       });
       if (existing) {
-        logger.info('earlyUserReward.already_granted', {
+        const hasBasicSub = await tx.userSubscription.findFirst({
+          where: {
+            userId: user.id,
+            subscriptionPlan: {
+              storeProduct: { appleProductId: BASIC_APPLE_PRODUCT_ID },
+            },
+            status: SubscriptionStatus.ACTIVE,
+          },
+        });
+        if (hasBasicSub) {
+          logger.info('earlyUserReward.already_granted', {
+            userId: user.id,
+            segment: existing.segment,
+          });
+          return;
+        }
+        // Self-heal path — existing welcome content + idempotency row kalır,
+        // sadece eksik Basic sub'ı grant edip return ederiz.
+        logger.info('earlyUserReward.backfill.basicSubMissing', {
           userId: user.id,
           segment: existing.segment,
         });
+        await grantBasicSubscriptionOnly(tx, user.id);
         return;
       }
 
@@ -219,3 +244,56 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
     throw prismaProblems(error, 'EarlyUserReward');
   }
 };
+
+/**
+ * Backfill helper — eski earlyUserReward row'u olan user'lar için yalnız
+ * Basic subscription grant'ı uygular. Welcome content + idempotency row
+ * zaten yazıldığı için DUPLICATE etmez. Plan seed güncel olmalı.
+ */
+async function grantBasicSubscriptionOnly(tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0], userId: string) {
+  const basicPlan = await tx.subscriptionPlan.findFirst({
+    where: { storeProduct: { appleProductId: BASIC_APPLE_PRODUCT_ID } },
+  });
+  if (!basicPlan) {
+    logger.warn('earlyUserReward.backfill.basicPlanMissing', {
+      userId,
+      productId: BASIC_APPLE_PRODUCT_ID,
+      hint: 'Run seedStoreProducts + seedSubscriptionPlans.',
+    });
+    return;
+  }
+  const newSub = await tx.userSubscription.create({
+    data: {
+      userId,
+      subscriptionPlanId: basicPlan.id,
+      storeProductId: basicPlan.storeProductId,
+      platform: PaymentProvider.APPLE,
+      status: SubscriptionStatus.ACTIVE,
+      startsAt: new Date(),
+      expiresAt: null,
+      isAutoRenewing: false,
+    },
+  });
+  if (basicPlan.roleToAssignId) {
+    await tx.userRole.upsert({
+      where: { userId_roleId: { userId, roleId: basicPlan.roleToAssignId } },
+      update: {},
+      create: { userId, roleId: basicPlan.roleToAssignId },
+    });
+  }
+  await grantTierRewards(
+    userId,
+    1,
+    {
+      reason: SubscriptionGrantReason.EARLY_ADOPTER,
+      subscriptionId: newSub.id,
+      monthIndex: 0,
+    },
+    tx,
+  );
+  logger.info('earlyUserReward.backfill.basicSubGranted', {
+    userId,
+    subscriptionId: newSub.id,
+    subscriptionPlanId: basicPlan.id,
+  });
+}

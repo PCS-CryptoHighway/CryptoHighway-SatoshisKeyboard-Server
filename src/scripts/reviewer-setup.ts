@@ -19,6 +19,7 @@
 import prisma from '../core/config/db';
 import { Decimal } from '@prisma/client/runtime/library';
 import { depositFunds } from '../features/memoryCore/memoryCore.service';
+import { tryGrantEarlyUserReward } from '../features/reward/early-user-reward.service';
 
 const STANDARD = 0;
 const PARAGON = 10;
@@ -64,11 +65,26 @@ async function main() {
   console.log(`   Roles: ${user.userRoles.map(ur => ur.role.name).join(', ') || 'none'}`);
 
   // 2. Subscription durumu (early adopter Basic grant şimdiye çalışmış olmalı)
-  const activeSubs = user.userSubscriptions.filter(s => s.status === 'ACTIVE');
+  let activeSubs = user.userSubscriptions.filter(s => s.status === 'ACTIVE');
   if (activeSubs.length === 0) {
-    console.warn(`⚠️  Aktif subscription yok. Early adopter penceresi (ilk 10k) açık mı?`);
-    console.warn(`   Kontrol: SELECT count(*) FROM "User"  → ${await prisma.user.count()}`);
-  } else {
+    console.warn(`⚠️  Aktif subscription yok — early adopter backfill deneniyor...`);
+    // Eski versiyonda earlyUserReward row var ama Basic sub yoktu (seed
+    // gap). Self-heal: tryGrantEarlyUserReward yeniden çağrılır →
+    // backfill branch Basic sub'ı grant eder.
+    await tryGrantEarlyUserReward(userId);
+    const refreshed = await prisma.user.findUnique({
+      where: { id: userId },
+      include: { userSubscriptions: { include: { subscriptionPlan: true } } },
+    });
+    activeSubs = (refreshed?.userSubscriptions ?? []).filter(s => s.status === 'ACTIVE');
+    if (activeSubs.length > 0) {
+      console.log(`✅ Backfill başarılı: ${activeSubs[0].subscriptionPlan.name} grant edildi.`);
+    } else {
+      console.warn(`⚠️  Backfill başarısız — early adopter penceresi (ilk 10k) açık mı? `);
+      console.warn(`   Kontrol: SELECT count(*) FROM "User"  → ${await prisma.user.count()}`);
+    }
+  }
+  if (activeSubs.length > 0) {
     for (const sub of activeSubs) {
       const kind = sub.originalTransactionId ? 'PAID' : 'EARLY_ADOPTER';
       console.log(
