@@ -9,8 +9,15 @@ import prisma from "../../core/config/db";
 import logger from "../../core/config/logger";
 import { Decimal } from "@prisma/client/runtime/library";
 
-/** Onegetsu costs 1,000,000 P1X per activation */
-const ONEGETSU_P1X_COST = 1_000_000;
+/**
+ * Onegetsu cost — free skill (instant +10 combo).
+ * Plan §60 PASS 17 (2026-04-28) — User report: "LFACore Onegetsu skili calismiyor".
+ * Tutorial (LFATutorialView Plan §43) "Tap right button anytime — instant +10
+ * combo" — cost hiç bahsedilmiyor. New user 0 P1X → 1M cost reject → broken UX.
+ * Free yaparak tutorial promise'i ile align ediliyor; balance: skill kullanım
+ * spam'ı combo'ya katkı az (sadece +10), Omegatsu phase'ine bağlı değil.
+ */
+const ONEGETSU_P1X_COST = 0;
 
 /**
  * Transforms string BigInt representations into the LFA Formatting UI abbreviation scale natively.
