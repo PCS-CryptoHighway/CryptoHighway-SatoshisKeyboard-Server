@@ -145,11 +145,13 @@ export class LFAService {
             return null;
         }
 
-        // 2. Onegetsu P1X Cost Gate — must pay 1M P1X upfront
-        if (payload.action === "Onegetsu") {
+        // 2. Onegetsu P1X Cost Gate — Plan §60 PASS 17: cost 0, skip withdrawal
+        // entirely (zero-amount withdrawal hits internal validation rule
+        // "amount > 0" or "balance > 0" → false-positive INSUFFICIENT_P1X).
+        if (payload.action === "Onegetsu" && ONEGETSU_P1X_COST > 0) {
             try {
                 await prisma.$transaction(async tx => {
-                    await withDrawFunds(tx, 
+                    await withDrawFunds(tx,
                         { userId, amount: new Decimal(ONEGETSU_P1X_COST), source: 'BALANCE', pool: 'ACTIVITY' },
                         {
                             type: 'WITHDRAW',
