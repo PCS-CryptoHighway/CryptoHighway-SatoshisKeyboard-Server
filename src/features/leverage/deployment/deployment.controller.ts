@@ -16,10 +16,16 @@ const INTERNAL_FIELDS = [
 ] as const;
 
 const sanitizeDeployment = <T extends Record<string, unknown>>(order: T) => {
-  const result = { ...order };
+  const result = { ...order } as Record<string, unknown>;
   for (const field of INTERNAL_FIELDS) {
     delete result[field];
   }
+  // Plan §57 — Apple-safe terminology remap (Plan §16.5 + §23.2). DB
+  // DeploymentSide enum (ATTACK/REINFORCE) korunur (migration scope büyük);
+  // API response boundary'sinde standart trading dil'ine (LONG/SHORT)
+  // translate edilir. Cryptomania/Lebit precedent — Apple 3.1.5(a) safe.
+  if (result.side === 'ATTACK') result.side = 'LONG';
+  else if (result.side === 'REINFORCE') result.side = 'SHORT';
   return result;
 };
 

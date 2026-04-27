@@ -10,7 +10,13 @@ export const createOrderRequestSchema = z
           .string()
           .min(1, 'Symbol is required')
           .transform(s => s.toUpperCase().trim()),
-        side: z.nativeEnum(DeploymentSide),
+        // Plan §57 — Apple-safe input accept. iOS LONG/SHORT gönderir;
+        // backward-compat ATTACK/REINFORCE legacy değerleri de hâlâ
+        // kabul edilir. Preprocess normalize ATTACK/REINFORCE → DB enum.
+        side: z.preprocess(
+          (v) => v === 'LONG' ? 'ATTACK' : v === 'SHORT' ? 'REINFORCE' : v,
+          z.nativeEnum(DeploymentSide),
+        ),
         type: z.nativeEnum(DeploymentType),
 
         // Not: optional, ama boş string gelirse invalid olsun

@@ -29,6 +29,10 @@ const sanitizeMission = <T extends Record<string, unknown>>(mission: T) => {
   result.liquidationPrice = null;
   result.leverage = result.powerMultiplier;
   result.signalLocked = result.missionLocked;
+  // Plan §57 — Apple-safe terminology remap (Plan §16.5 + §23.2). DB
+  // enum ATTACK/REINFORCE → API LONG/SHORT.
+  if (result.side === 'ATTACK') result.side = 'LONG';
+  else if (result.side === 'REINFORCE') result.side = 'SHORT';
   // Strip internal fields
   for (const field of INTERNAL_FIELDS) {
     delete result[field];

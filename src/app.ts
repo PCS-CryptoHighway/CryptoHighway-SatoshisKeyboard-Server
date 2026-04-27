@@ -141,11 +141,16 @@ app.use('/friends', friendRouter);
 // gating it makes the entire Terminal item flow dead. User explicit ask:
 // "terminalde item satisa koymak istiyorum".
 app.use('/marketplace', marketplaceRouter);
-if (!LFA_ONLY_LAUNCH) {
-  app.use('/processing-queue', deploymentRouter);
-  app.use('/active-intel', activeMissionRouter);
-  app.use('/favorites', favoriteRouter);
-}
+// Plan §60 PASS 15 (2026-04-27) — Pro tab AKTİF (iOS showProTab=true PASS 5).
+// Trading route'ları her zaman mount: iOS Pro tab user pozisyon açtığında
+// `/processing-queue` POST atar; eski `LFA_ONLY_LAUNCH` gate 404 üretiyordu
+// ("🔴 createOrder FAILED: server status 404 Cannot POST /processing-queue").
+// Plan §57 PASS 1 sanitize + z.preprocess Apple-safe terminology zaten landed,
+// Plan §60.4 SideFormatter UI display tarafında unified — backend her form'u
+// (ATTACK/REINFORCE legacy + LONG/SHORT yeni) accept eder.
+app.use('/processing-queue', deploymentRouter);
+app.use('/active-intel', activeMissionRouter);
+app.use('/favorites', favoriteRouter);
 app.use('/leaderboards', leaderboardRouter);
 app.use('/intel', missionRouter);
 app.use('/store-products', storeProductRouter);
@@ -159,10 +164,9 @@ app.use('/app-info', appInfoProtectedRouter);
 
 app.use('/refinement', refinementRouter);
 app.use('/showcase', showcaseRouter);
-if (!LFA_ONLY_LAUNCH) {
-  app.use('/pcs', pcsRouter);
-  app.use('/pnl', pcsRouter); // iOS compatibility alias
-}
+// Plan §60 PASS 15 — Pro tab AKTİF. PnL stats endpoint always-on.
+app.use('/pcs', pcsRouter);
+app.use('/pnl', pcsRouter); // iOS compatibility alias
 
 // V3 modules
 app.use('/v3/apple', v3AppleRouter);

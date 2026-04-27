@@ -11,11 +11,10 @@ import { scanExpiredGracePeriodsAndSuspend } from '../features/refund/refund.ser
 import { processMonthlySubscriptionGrants } from './subscription-monthly-grant.job';
 // LFA cycle reset is now handled by lfa-leaderboard-reward.worker.ts cron jobs
 
-// LFA-only launch: marketplace cron'ları (24h stats / expired orders) çalıştırılmaz.
-const LFA_ONLY_LAUNCH = process.env.LFA_ONLY_LAUNCH === 'true';
-
+// Plan §60 PASS 15 — Pro tab AKTİF; marketplace cron'ları (24h stats /
+// expired orders) her zaman çalışır.
 export const initializeJobs = () => {
-  logger.info('Scheduler service initializing...', { LFA_ONLY_LAUNCH });
+  logger.info('Scheduler service initializing...');
 
   /**
    * Caravan status drift correction
@@ -95,43 +94,42 @@ export const initializeJobs = () => {
   );
 
 
-  if (!LFA_ONLY_LAUNCH) {
-    // Marketplace 24h stats guncelleme - Her 5 dakikada bir
-    cron.schedule(
-      '*/5 * * * *',
-      async () => {
-        logger.info('cron:marketplace.24hStats.triggered', {
-          time: new Date().toISOString(),
-        });
-        const { update24hStats } = await import('../features/marketplace/pair/trade.pair.service');
-        await update24hStats();
-        logger.info('cron:marketplace.24hStats.completed', {
-          time: new Date().toISOString(),
-        });
-      },
-      {
-        timezone: 'UTC',
-      },
-    );
+  // Plan §60 PASS 15 — Pro tab AKTİF; marketplace cron'ları her zaman çalışır.
+  // Marketplace 24h stats guncelleme - Her 5 dakikada bir
+  cron.schedule(
+    '*/5 * * * *',
+    async () => {
+      logger.info('cron:marketplace.24hStats.triggered', {
+        time: new Date().toISOString(),
+      });
+      const { update24hStats } = await import('../features/marketplace/pair/trade.pair.service');
+      await update24hStats();
+      logger.info('cron:marketplace.24hStats.completed', {
+        time: new Date().toISOString(),
+      });
+    },
+    {
+      timezone: 'UTC',
+    },
+  );
 
-    // Expire old marketplace LIMIT orders - Her dakika
-    cron.schedule(
-      '* * * * *',
-      async () => {
-        logger.info('cron:marketplace.expiredOrders.triggered', {
-          time: new Date().toISOString(),
-        });
-        const result = await processExpiredMarketOrders();
-        logger.info('cron:marketplace.expiredOrders.completed', {
-          time: new Date().toISOString(),
-          ...result,
-        });
-      },
-      {
-        timezone: 'UTC',
-      },
-    );
-  }
+  // Expire old marketplace LIMIT orders - Her dakika
+  cron.schedule(
+    '* * * * *',
+    async () => {
+      logger.info('cron:marketplace.expiredOrders.triggered', {
+        time: new Date().toISOString(),
+      });
+      const result = await processExpiredMarketOrders();
+      logger.info('cron:marketplace.expiredOrders.completed', {
+        time: new Date().toISOString(),
+        ...result,
+      });
+    },
+    {
+      timezone: 'UTC',
+    },
+  );
 
   // Leaderboard Rewards - Daily 00:05 UTC
   cron.schedule(
@@ -200,6 +198,5 @@ export const initializeJobs = () => {
     },
   );
 
-  const jobCount = LFA_ONLY_LAUNCH ? 8 : 10;
-  logger.info(`Scheduler service initialized. [${jobCount}] jobs running.`);
+  logger.info('Scheduler service initialized. [10] jobs running.');
 };

@@ -4,7 +4,8 @@
       "Bash(npx tsc:*)",
       "Bash(npx prisma:*)",
       "Bash(ls -d /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/prisma/migrations/*/)",
-      "Bash(xargs -I {} basename {})"
+      "Bash(xargs -I {} basename {})",
+      "Bash(grep -v \"@param\\\\|//\\\\|description: \\\\\"\\\\$\\\\|description: position\\\\|description: order\\\\|description: nil\")"
     ]
   }
 }

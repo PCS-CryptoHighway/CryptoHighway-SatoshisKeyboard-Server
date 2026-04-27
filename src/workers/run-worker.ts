@@ -27,32 +27,28 @@ import {
 } from './lfa-cycle.worker';
 import cron from 'node-cron';
 
-// LFA-only launch: trading worker'ları (activeMission/deployment/marketDeployment) başlatılmaz.
-// Post-launch re-enable için env LFA_ONLY_LAUNCH=false (veya unset).
-const LFA_ONLY_LAUNCH = process.env.LFA_ONLY_LAUNCH === 'true';
-
+// Plan §60 PASS 15 (2026-04-27) — Pro tab AKTİF (iOS PASS 5).
+// Trading worker'ları her zaman başlatılır; Pro tab user'ı `/processing-queue`
+// POST atıyor → deployment.worker job execute eder → pozisyon DB'ye yazılır.
+// Eski `LFA_ONLY_LAUNCH` env-gate kaldırıldı (Plan §57 PASS 1 sanitize landed).
 (async () => {
-  logger.info('[WorkerRunner] bootstrap', { LFA_ONLY_LAUNCH });
+  logger.info('[WorkerRunner] bootstrap');
   await initRedis();
 
-  if (!LFA_ONLY_LAUNCH) {
-    const activeMissionWorker = new ActiveMissionWorker({ prisma, logger, publisher, subscriber });
-    const marketDeploymentWorker = new MarketDeploymentWorker();
-    const deploymentWorker = new DeploymentWorker({
-      prisma,
-      logger,
-      publisher,
-      subscriber,
-      createActiveMissionWithEvent,
-    });
+  const activeMissionWorker = new ActiveMissionWorker({ prisma, logger, publisher, subscriber });
+  const marketDeploymentWorker = new MarketDeploymentWorker();
+  const deploymentWorker = new DeploymentWorker({
+    prisma,
+    logger,
+    publisher,
+    subscriber,
+    createActiveMissionWithEvent,
+  });
 
-    await activeMissionWorker.start();
-    await deploymentWorker.start();
-    await marketDeploymentWorker.start();
-    logger.info('[WorkerRunner] trading workers started (activeMission/deployment/marketDeployment)');
-  } else {
-    logger.info('[WorkerRunner] trading workers disabled (LFA_ONLY_LAUNCH=true)');
-  }
+  await activeMissionWorker.start();
+  await deploymentWorker.start();
+  await marketDeploymentWorker.start();
+  logger.info('[WorkerRunner] trading workers started (activeMission/deployment/marketDeployment)');
 
   const campaignWorker = new CampaignWorker({
     prisma,

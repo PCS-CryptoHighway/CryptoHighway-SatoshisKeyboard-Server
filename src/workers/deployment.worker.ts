@@ -220,13 +220,21 @@ export class DeploymentWorker {
         },
       });
 
+      // Plan §57 — Apple-safe terminology remap before pub/sub publish.
+      // DB ATTACK/REINFORCE → API LONG/SHORT (Plan §16.5 + §23.2).
+      const sanitizedSide = (updated as { side?: string }).side === 'ATTACK'
+        ? 'LONG'
+        : (updated as { side?: string }).side === 'REINFORCE'
+          ? 'SHORT'
+          : (updated as { side?: string }).side;
+
       void this.pub
         .publish(
           this.ORD_CHANGE_CHANNEL,
           JSON.stringify({
             version: 'v1',
             type: 'UPDATED',
-            payload: { ...updated, status: 'FILLED' },
+            payload: { ...updated, side: sanitizedSide, status: 'FILLED' },
             meta: { ts: new Date().toISOString(), source: 'order-worker' },
           }),
         )

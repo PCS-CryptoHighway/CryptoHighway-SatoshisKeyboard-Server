@@ -75,6 +75,15 @@ export interface RecordActivityResult {
 /**
  * @param peakAps Bu Omegatsu'nun peak APS'i. `bestPeakAps` ile karşılaştırılır,
  *   daha yüksekse güncellenir. Effort metriği — Streak page'de gösterilir.
+ *
+ * Plan §40.5 — Race-safe via Serializable transaction + retry loop.
+ * Eski 4 sequential DB call (upsert + update + memoryCore.findUnique +
+ * memoryCore.update + pool.upsert) atomik değildi: iki concurrent EXECUTE
+ * (WS re-trigger / network duplicate) double daily P1X grant verebiliyordu.
+ *
+ * Şimdi tüm akış tek $transaction içinde, isolationLevel: Serializable.
+ * PostgreSQL iki concurrent T1+T2'yi serialize eder: biri commit, diğeri
+ * 40001 serialization_failure → retry. Single-user normal akış zero-cost.
  */
 export const recordActivity = async (
   userId: string,
@@ -84,116 +93,171 @@ export const recordActivity = async (
   const today = getToday();
   const xpGain = type === 'EXECUTE' ? XP_EXECUTE : XP_REACTION;
 
-  const progress = await getOrCreateProgress(userId);
+  const MAX_ATTEMPTS = 3;
+  let lastError: unknown;
 
-  const rawLastActive = progress.lastActiveDate;
-  // Normalize lastActive to UTC midnight to ensure consistent date comparison
-  const lastActive = rawLastActive
-    ? new Date(Date.UTC(rawLastActive.getUTCFullYear(), rawLastActive.getUTCMonth(), rawLastActive.getUTCDate()))
-    : null;
-  const yesterday = new Date(today);
-  yesterday.setUTCDate(yesterday.getUTCDate() - 1);
-
-  let newStreak: number;
-  let streakBroken = false;
-  let isFirstChainOfDay = false;
-  if (lastActive && lastActive.getTime() === today.getTime()) {
-    // Already recorded today — no streak change, NOT first chain of day
-    newStreak = progress.currentStreak;
-  } else if (lastActive && lastActive.getTime() === yesterday.getTime()) {
-    // Consecutive day — increment, FIRST chain of day
-    newStreak = progress.currentStreak + 1;
-    isFirstChainOfDay = type === 'EXECUTE';
-  } else {
-    // Streak broken or first activity — start at 1, FIRST chain of day
-    newStreak = 1;
-    streakBroken = lastActive !== null; // first-time değil, gerçek kırılma
-    isFirstChainOfDay = type === 'EXECUTE';
-  }
-
-  // Chain count: EXECUTE başına +1 (her Omegatsu = 1 chain).
-  // Streak kırılırsa chain 1'e reset (yeni streak'in ilk chain'i bu).
-  // Aynı günün birden fazla chain'i de sayılır.
-  let newChainCount: number;
-  if (type === 'EXECUTE') {
-    if (streakBroken) {
-      newChainCount = 1; // chain zinciri yeniden başlıyor
-    } else {
-      newChainCount = progress.currentChainCount + 1;
-    }
-  } else {
-    newChainCount = progress.currentChainCount;
-  }
-  const newLongestChain = Math.max(progress.longestChainCount, newChainCount);
-
-  const newXp = progress.signalXp + xpGain;
-  const newLongest = Math.max(progress.longestStreak, newStreak);
-  const newLevel = computeLevel({ currentStreak: newStreak, paidTier: progress.paidTier });
-  // Effort metriği: bu Omegatsu'nun peak APS'i mevcut bestPeakAps'i geçtiyse güncelle.
-  const newBestPeakAps = peakAps > 0 ? Math.max(progress.bestPeakAps, peakAps) : progress.bestPeakAps;
-
-  const updated = await prisma.userMissionProgress.update({
-    where: { userId },
-    data: {
-      currentStreak: newStreak,
-      longestStreak: newLongest,
-      lastActiveDate: today,
-      signalXp: newXp,
-      signalLevel: newLevel,
-      currentChainCount: newChainCount,
-      longestChainCount: newLongestChain,
-      bestPeakAps: newBestPeakAps,
-      ...(type === 'EXECUTE' ? { totalExecutions: { increment: 1 } } : {}),
-    },
-  });
-
-  // Daily streak P1X reward — sadece o günün ilk chain'inde grant.
-  // Formül: newStreak × 1000 P1X. MemoryCore.p1xBalance + Pool(MAIN) ikisi de increment.
-  let dailyP1xReward = '0';
-  if (isFirstChainOfDay) {
-    dailyP1xReward = computeDailyStreakP1xReward(newStreak);
-    if (dailyP1xReward !== '0') {
-      try {
-        const rewardDecimal = new Prisma.Decimal(dailyP1xReward);
-        const mc = await prisma.memoryCore.findUnique({ where: { userId } });
-        if (mc) {
-          await prisma.memoryCore.update({
-            where: { id: mc.id },
-            data: { p1xBalance: { increment: rewardDecimal } },
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    try {
+      const result = await prisma.$transaction(
+        async tx => {
+          // Read progress inside transaction — Serializable seeing consistent
+          // snapshot. Concurrent transaction'ın update'i bu read'e yansımaz.
+          const progress = await tx.userMissionProgress.upsert({
+            where: { userId },
+            create: { userId },
+            update: {},
           });
-          await prisma.memoryCorePoolBalance.upsert({
-            where: { memoryCoreId_pool: { memoryCoreId: mc.id, pool: 'MAIN' } },
-            update: { p1xBalance: { increment: rewardDecimal } },
-            create: { memoryCoreId: mc.id, pool: 'MAIN', p1xBalance: rewardDecimal },
+
+          const rawLastActive = progress.lastActiveDate;
+          const lastActive = rawLastActive
+            ? new Date(
+                Date.UTC(
+                  rawLastActive.getUTCFullYear(),
+                  rawLastActive.getUTCMonth(),
+                  rawLastActive.getUTCDate(),
+                ),
+              )
+            : null;
+          const yesterday = new Date(today);
+          yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+
+          let newStreak: number;
+          let streakBroken = false;
+          let isFirstChainOfDay = false;
+          if (lastActive && lastActive.getTime() === today.getTime()) {
+            newStreak = progress.currentStreak;
+          } else if (lastActive && lastActive.getTime() === yesterday.getTime()) {
+            newStreak = progress.currentStreak + 1;
+            isFirstChainOfDay = type === 'EXECUTE';
+          } else {
+            newStreak = 1;
+            streakBroken = lastActive !== null;
+            isFirstChainOfDay = type === 'EXECUTE';
+          }
+
+          let newChainCount: number;
+          if (type === 'EXECUTE') {
+            if (streakBroken) {
+              newChainCount = 1;
+            } else {
+              newChainCount = progress.currentChainCount + 1;
+            }
+          } else {
+            newChainCount = progress.currentChainCount;
+          }
+          const newLongestChain = Math.max(progress.longestChainCount, newChainCount);
+
+          const newXp = progress.signalXp + xpGain;
+          const newLongest = Math.max(progress.longestStreak, newStreak);
+          const newLevel = computeLevel({
+            currentStreak: newStreak,
+            paidTier: progress.paidTier,
           });
-          logger.info('streak.dailyReward.granted', {
-            userId,
-            streak: newStreak,
-            p1xReward: dailyP1xReward,
+          const newBestPeakAps =
+            peakAps > 0 ? Math.max(progress.bestPeakAps, peakAps) : progress.bestPeakAps;
+
+          const updated = await tx.userMissionProgress.update({
+            where: { userId },
+            data: {
+              currentStreak: newStreak,
+              longestStreak: newLongest,
+              lastActiveDate: today,
+              signalXp: newXp,
+              signalLevel: newLevel,
+              currentChainCount: newChainCount,
+              longestChainCount: newLongestChain,
+              bestPeakAps: newBestPeakAps,
+              ...(type === 'EXECUTE' ? { totalExecutions: { increment: 1 } } : {}),
+            },
           });
-        } else {
-          logger.warn('streak.dailyReward.memoryCoreMissing', { userId });
-          dailyP1xReward = '0';
-        }
-      } catch (err) {
-        logger.error('streak.dailyReward.grantFailed', { userId, err });
-        dailyP1xReward = '0';
+
+          // Daily streak P1X reward — atomic with progress update.
+          let dailyP1xReward = '0';
+          if (isFirstChainOfDay) {
+            dailyP1xReward = computeDailyStreakP1xReward(newStreak);
+            if (dailyP1xReward !== '0') {
+              const rewardDecimal = new Prisma.Decimal(dailyP1xReward);
+              const mc = await tx.memoryCore.findUnique({ where: { userId } });
+              if (mc) {
+                await tx.memoryCore.update({
+                  where: { id: mc.id },
+                  data: { p1xBalance: { increment: rewardDecimal } },
+                });
+                await tx.memoryCorePoolBalance.upsert({
+                  where: {
+                    memoryCoreId_pool: { memoryCoreId: mc.id, pool: 'MAIN' },
+                  },
+                  update: { p1xBalance: { increment: rewardDecimal } },
+                  create: {
+                    memoryCoreId: mc.id,
+                    pool: 'MAIN',
+                    p1xBalance: rewardDecimal,
+                  },
+                });
+              } else {
+                logger.warn('streak.dailyReward.memoryCoreMissing', { userId });
+                dailyP1xReward = '0';
+              }
+            }
+          }
+
+          return { updated, dailyP1xReward, isFirstChainOfDay, newStreak, newChainCount, newXp, newLevel };
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      );
+
+      if (result.dailyP1xReward !== '0') {
+        logger.info('streak.dailyReward.granted', {
+          userId,
+          streak: result.newStreak,
+          p1xReward: result.dailyP1xReward,
+        });
       }
+
+      logger.debug('signal.progress.recorded', {
+        userId,
+        type,
+        streak: result.newStreak,
+        chain: result.newChainCount,
+        xp: result.newXp,
+        level: result.newLevel,
+        isFirstChainOfDay: result.isFirstChainOfDay,
+        dailyP1xReward: result.dailyP1xReward,
+        attempt,
+      });
+
+      return {
+        progress: result.updated,
+        dailyP1xReward: result.dailyP1xReward,
+        isFirstChainOfDay: result.isFirstChainOfDay,
+      };
+    } catch (err: unknown) {
+      lastError = err;
+      // PostgreSQL 40001 serialization_failure → Prisma error code P2034.
+      // Concurrent transaction race — retry with exponential backoff.
+      const isSerializationConflict =
+        err instanceof Prisma.PrismaClientKnownRequestError &&
+        (err.code === 'P2034' || err.message?.includes('serialization'));
+
+      if (isSerializationConflict && attempt < MAX_ATTEMPTS) {
+        const delayMs = 30 * attempt; // 30ms, 60ms (2 retries max)
+        logger.warn('recordActivity.serializationRetry', {
+          userId,
+          attempt,
+          delayMs,
+        });
+        await new Promise(r => setTimeout(r, delayMs));
+        continue;
+      }
+
+      // Non-retriable or max attempts exhausted
+      logger.error('recordActivity.failed', { userId, attempt, err });
+      throw err;
     }
   }
 
-  logger.debug('signal.progress.recorded', {
-    userId,
-    type,
-    streak: newStreak,
-    chain: newChainCount,
-    xp: newXp,
-    level: newLevel,
-    isFirstChainOfDay,
-    dailyP1xReward,
-  });
-
-  return { progress: updated, dailyP1xReward, isFirstChainOfDay };
+  // Should be unreachable; throw to satisfy TS control flow.
+  throw lastError ?? new Error('recordActivity: max retries exhausted');
 };
 
 export const resetStreak = async (userId: string) => {
