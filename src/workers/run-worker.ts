@@ -20,12 +20,14 @@ import { MarketDeploymentWorker } from './market.deployment.worker';
 import { startLFADecayWorker } from './lfa-decay.worker';
 import { startLFAFireWorker } from './lfa-fire.worker';
 import { startLFALeaderboardRewardWorker } from './lfa-leaderboard-reward.worker';
-import {
-  executeDailyCycleReset,
-  executeWeeklyCycleReset,
-  executeMonthlyCycleReset,
-} from './lfa-cycle.worker';
-import cron from 'node-cron';
+// Plan §60 PASS 20 — `lfa-cycle.worker.ts` cron'ları kaldırıldı.
+// startLFALeaderboardRewardWorker (line 79) ZATEN aynı 3 cron'u kurar
+// (daily 0 0 * * * / weekly 0 0 * * 1 / monthly 0 0 1 * * UTC). Eski
+// duplicate schedule'lar her iki worker'ı aynı leaderboard key'ine 00:00 UTC'de
+// çalıştırıyordu → race window'da top 100 oyuncu 2 reward alabilir + del/grant
+// sıralaması belirsiz → reward kaybı. Tek source of truth:
+// startLFALeaderboardRewardWorker. lfa-cycle.worker.ts dosyası transform-not-delete
+// prensibi ile korundu (manual invoke veya rescue path için import edilebilir).
 
 // Plan §60 PASS 15 (2026-04-27) — Pro tab AKTİF (iOS PASS 5).
 // Trading worker'ları her zaman başlatılır; Pro tab user'ı `/processing-queue`
@@ -77,22 +79,9 @@ import cron from 'node-cron';
   startLFADecayWorker();
   startLFAFireWorker();
   startLFALeaderboardRewardWorker();
+  // Plan §60 PASS 20 — `lfa-cycle.worker.ts` cron schedule'ları kaldırıldı.
+  // startLFALeaderboardRewardWorker zaten aynı 3 cron'u (daily/weekly/monthly)
+  // kuruyor; duplicate schedule reward distribution race riski yaratıyordu.
 
-  // LFA Cycle Reset Crons (leaderboard wipe + drop distribution)
-  cron.schedule('0 0 * * *', async () => {
-    logger.info('[LFA Cycle] Daily reset triggered');
-    await executeDailyCycleReset();
-  }, { timezone: 'UTC' });
-
-  cron.schedule('0 0 * * 1', async () => {
-    logger.info('[LFA Cycle] Weekly reset triggered');
-    await executeWeeklyCycleReset();
-  }, { timezone: 'UTC' });
-
-  cron.schedule('0 0 1 * *', async () => {
-    logger.info('[LFA Cycle] Monthly reset triggered');
-    await executeMonthlyCycleReset();
-  }, { timezone: 'UTC' });
-
-  logger.info('[WorkerRunner] LFA Cycle crons scheduled (daily/weekly/monthly)');
+  logger.info('[WorkerRunner] LFA reward crons live via startLFALeaderboardRewardWorker (Plan §60 PASS 20)');
 })();
