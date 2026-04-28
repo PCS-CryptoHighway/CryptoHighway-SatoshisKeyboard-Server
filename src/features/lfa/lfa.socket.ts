@@ -54,6 +54,16 @@ const processLFAAction = async (
         // 1. Validate payload schema strictly
         const parsedAction = LFActionPayloadSchema.parse(payload);
 
+        // Plan §60 PASS 21 — action type telemetry. Test'te 4 tap server'a ulaştı
+        // ama hiçbiri "Onegetsu" telemetry log'unu tetiklemedi. UI overlay'in
+        // tap'leri Normal action olarak yakaladığı hipotezini doğrulamak için
+        // her action'ın type'ı log'lanır. Bug netleşince kaldırılır.
+        logger.info('lfa.action.received', {
+            userId,
+            action: parsedAction.action,
+            ts: parsedAction.timestamp,
+        });
+
         // 2. Timestamp validation — reject stale/future actions (replay attack protection)
         const serverNow = Date.now();
         const clientTs = parsedAction.timestamp;
