@@ -10,14 +10,17 @@ import logger from "../../core/config/logger";
 import { Decimal } from "@prisma/client/runtime/library";
 
 /**
- * Onegetsu cost — free skill (instant +10 combo).
- * Plan §60 PASS 17 (2026-04-28) — User report: "LFACore Onegetsu skili calismiyor".
- * Tutorial (LFATutorialView Plan §43) "Tap right button anytime — instant +10
- * combo" — cost hiç bahsedilmiyor. New user 0 P1X → 1M cost reject → broken UX.
- * Free yaparak tutorial promise'i ile align ediliyor; balance: skill kullanım
- * spam'ı combo'ya katkı az (sadece +10), Omegatsu phase'ine bağlı değil.
+ * Onegetsu cost — Plan §60 PASS 22 REVERT (2026-04-28).
+ * User'ın LFACore Core Mechanics spec'i (markdown table) Onegetsu Cost = `1M P1X`
+ * sabit gerektiriyor — Plan §60 PASS 17'de cost 1M→0 yaptığım yanlış bir
+ * varsayımdı (new user 0 P1X reject'i bug sandım, aslında Onegetsu = "burst
+ * skill costs P1X" core economy gereği). Tutorial copy'sinde "anytime" yanıltıcı
+ * idi → LFATutorialView'da "outside boss phase, costs 1M P1X" olarak güncellendi.
+ *
+ * Spec referansı:
+ *   | 🟣 Onegetsu | Right Tap + 1M P1X | +1 APS | 10 Damage | +10 Combo |
  */
-const ONEGETSU_P1X_COST = 0;
+const ONEGETSU_P1X_COST = 1_000_000;
 
 /**
  * Transforms string BigInt representations into the LFA Formatting UI abbreviation scale natively.
