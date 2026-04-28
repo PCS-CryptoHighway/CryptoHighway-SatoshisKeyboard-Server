@@ -153,9 +153,14 @@ export const processBiologicalInput = async (
           scoreBN = 0n; // Reset score for the new phase
           peakAps = 0; // Reset peak APS for new trace
       } else if (actionType === "Passive" || newDashStreak === 3) {
-          modifiedComboBN += 1n;
+          // Plan §60 PASS 23 — Pasif skill phase'de 10x.
+          // Spec: 🟤 Pasif Skill | Income `+1 combo (10x in omegatsu)`.
+          // Phase'de pasif tetiklenirse +10 combo (sabit, streakMul'dan bağımsız —
+          // bu pasif bonus, ana action'ın multiplier'ı zaten ana formula'da).
+          const passiveBonus = isOmegatsuActive ? 10n : 1n;
+          modifiedComboBN += passiveBonus;
           addedAps = (BigInt(addedAps) + 1n).toString();
-          newDashStreak = 0; 
+          newDashStreak = 0;
       }
 
       if (modifiedComboBN < 0n) modifiedComboBN = 0n;

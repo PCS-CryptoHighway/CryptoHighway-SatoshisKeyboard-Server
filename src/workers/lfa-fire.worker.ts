@@ -110,9 +110,13 @@ async function processFireTick(userId: string, nowMs: number) {
                 comboBN += BigInt(currentStacks);
 
                 const multi = isolatedClient.multi();
-                // Only update combo — do NOT touch last_damage_ts.
-                // Only biological input should prevent decay; fire is passive auto-combo.
                 multi.hSet(key, "combo", comboBN.toString());
+                // Plan §60 PASS 24 — Damage decay reset.
+                // Spec: "Damage vermek combo biriktirir... 1.9 saniye içerisinde
+                // tekrar Damage vermelidir... Damage vermenin tek yolu biyolojik
+                // actionlar değildir." Fire damage da DAMAGE → decay'i resetler.
+                // Önceki tasarım yanlıştı (only biological prevents decay).
+                multi.hSet(key, "last_damage_ts", nowMs.toString());
                 const result = await multi.exec();
 
                 if (!result) {
