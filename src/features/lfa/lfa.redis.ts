@@ -51,13 +51,23 @@ export const processBiologicalInput = async (
   streakDaysAtOmegatsuTrigger: number = 0,
 ): Promise<LFARedisState> => {
   const key = getKey(userId);
-  const maxRetries = 20; 
-  
+  const maxRetries = 20;
+
+  // Open a single isolated connection per tap invocation.
+  // Previously a new TCP connection was opened on EVERY retry attempt (up to 20×),
+  // causing concurrent taps to constantly invalidate each other's WATCH keys
+  // → most retries failed → inputs silently dropped ("4 taps → 1 registered" bug).
+  const isolatedClient = redisClient.duplicate();
+  try {
+    await isolatedClient.connect();
+  } catch (connErr) {
+    logger.error(`LFA Redis isolated connect failed for ${userId}:`, connErr);
+    throw connErr;
+  }
+
+  try {
   for (let attempt = 0; attempt < maxRetries; attempt++) {
-    const isolatedClient = redisClient.duplicate();
     try {
-      await isolatedClient.connect();
-      
       await isolatedClient.watch(key);
       const data = await isolatedClient.hGetAll(key);
       
@@ -243,11 +253,14 @@ export const processBiologicalInput = async (
       }
       logger.error(`LFA Race Condition Tx Error for ${userId}:`, e);
       throw e;
-    } finally {
-      // Always disconnect the duplicated client to prevent connection leaks
-      try { await isolatedClient.disconnect(); } catch {}
     }
   }
-  
+
   throw new Error("LFA Input processing failed due to sustained biological concurrency. Dropped packet.");
+  } finally {
+    // Disconnect isolated client once — after all retries succeed or exhaust.
+    // Previously this was inside the retry loop, disconnecting after the first
+    // attempt and leaving subsequent retries without a connection.
+    try { await isolatedClient.disconnect(); } catch {}
+  }
 };

@@ -82,9 +82,15 @@ export function initWebSocketServer(wss: WebSocketServer) {
       logger.debug(`[WS] online set add: user=${userId} -> now=${onlineCheck}`);
     } catch {}
 
-    // Eski bağlantıyı kapat — aynı user'dan yeni bağlantı geldi
+    // Eski bağlantıyı kapat — aynı user'dan yeni bağlantı geldi.
+    // iOS tarafında "sessionReplaced" mesajı alındığında reconnect tetiklenmemeli
+    // (normal bir tab/session değişimi). close(4000) tek başına geldiğinde
+    // iOS bunu network hatası sanıp reconnect loop'a giriyordu (C332→C334→C335...).
     const existing = clients.get(userId);
     if (existing && existing.ws !== ws) {
+      try {
+        existing.ws.send(JSON.stringify({ type: 'sessionReplaced' }));
+      } catch {}
       try { existing.ws.close(4000, 'Replaced by new connection'); } catch {}
     }
     logger.info(`WS connected: ${userId}`);
