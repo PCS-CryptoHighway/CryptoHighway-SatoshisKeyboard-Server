@@ -48,62 +48,81 @@ export const startLFADecayWorker = () => {
  * Processes combo decay using a duplicated Redis client for WATCH/MULTI isolation.
  * node-redis v5 createClient() does not support executeIsolated() —
  * we use duplicate() + manual connect/disconnect instead.
+ *
+ * Plan §60 PASS 19 — connection-scope düzeltmesi.
+ * Eski sürüm her retry attempt'inde yeni TCP connection açıyordu (max 10×).
+ * Concurrent online user decay'lerinde WATCH key invalidation race → silent
+ * retry exhaustion → decay miss → combo "yapışık" kalma riski. Fix:
+ * processBiologicalInput pattern'i ile connect-once-outside, retry içinde reuse.
  */
 const processDecayFallback = async (userId: string, nowMs: number) => {
     const key = `lfa:state:${userId}`;
     const maxRetries = 10;
-    
-    for (let i = 0; i < maxRetries; i++) {
-        const isolatedClient = redisClient.duplicate();
-        try {
-            await isolatedClient.connect();
-            
-            await isolatedClient.watch(key);
-            const data = await isolatedClient.hGetAll(key);
-            
-            if (!data || data.combo === "0") {
-                await isolatedClient.unwatch();
-                return; // Safe bounds
+
+    const isolatedClient = redisClient.duplicate();
+    try {
+        await isolatedClient.connect();
+    } catch (connErr) {
+        logger.error(`LFA Decay isolated connect failed for ${userId}:`, connErr);
+        return;
+    }
+
+    try {
+        for (let i = 0; i < maxRetries; i++) {
+            try {
+                await isolatedClient.watch(key);
+                const data = await isolatedClient.hGetAll(key);
+
+                if (!data || data.combo === "0") {
+                    await isolatedClient.unwatch();
+                    return; // Safe bounds
+                }
+
+                const lastTs = parseInt(data.last_damage_ts ?? "0", 10);
+                if (nowMs - lastTs < 1900) {
+                    await isolatedClient.unwatch();
+                    return; // Biological input saved them
+                }
+
+                // Arbitrary precision -1
+                let combo = BigInt(data.combo);
+                combo -= 1n;
+                if (combo < 0n) combo = 0n;
+
+                const multi = isolatedClient.multi();
+                multi.hSet(key, "combo", combo.toString());
+
+                // Advance tracker by exactly 1900ms to maintain ruthless unyielding physics cadence
+                const newTs = lastTs + 1900;
+                multi.hSet(key, "last_damage_ts", newTs.toString());
+
+                const result = await multi.exec();
+                if (!result) throw new Error("RETRY");
+
+                // Publish decay event to WebSocket layer for real-time client push.
+                // fireStacks paylaşılır — wssOnline forwarder hardcoded 0 yerine gerçek değeri gönderir.
+                const score = data.score ?? "0";
+                const fireStacks = parseInt(data.fire_stacks ?? "0", 10);
+                redisClient.publish('lfa:decay_update', JSON.stringify({
+                    userId,
+                    combo: combo.toString(),
+                    score,
+                    fireStacks,
+                })).catch(() => {});
+
+                return; // Success
+            } catch (e: any) {
+                if (e.message !== "RETRY") {
+                    logger.error(`LFA Decay tx error for ${userId}:`, e);
+                    return;
+                }
+                // RETRY: continue inner loop, reuse same isolated connection
             }
-            
-            const lastTs = parseInt(data.last_damage_ts ?? "0", 10);
-            if (nowMs - lastTs < 1900) {
-                await isolatedClient.unwatch();
-                return; // Biological input saved them
-            }
-            
-            // Arbitrary precision -1
-            let combo = BigInt(data.combo);
-            combo -= 1n; 
-            if (combo < 0n) combo = 0n;
-            
-            const multi = isolatedClient.multi();
-            multi.hSet(key, "combo", combo.toString());
-            
-            // Advance tracker by exactly 1900ms to maintain ruthless unyielding physics cadence
-            const newTs = lastTs + 1900;
-            multi.hSet(key, "last_damage_ts", newTs.toString());
-            
-            const result = await multi.exec();
-            if (!result) throw new Error("RETRY");
-            
-            // Publish decay event to WebSocket layer for real-time client push.
-            // fireStacks paylaşılır — wssOnline forwarder hardcoded 0 yerine gerçek değeri gönderir.
-            const score = data.score ?? "0";
-            const fireStacks = parseInt(data.fire_stacks ?? "0", 10);
-            redisClient.publish('lfa:decay_update', JSON.stringify({
-                userId,
-                combo: combo.toString(),
-                score,
-                fireStacks,
-            })).catch(() => {});
-            
-            break; // Success
-        } catch (e: any) {
-            if (e.message !== "RETRY") throw e;
-        } finally {
-            try { await isolatedClient.disconnect(); } catch {}
         }
+        logger.warn(`LFA Decay exhausted ${maxRetries} retries for ${userId}`);
+    } finally {
+        // Single disconnect after all retries succeed/exhaust (Plan §60 PASS 19).
+        try { await isolatedClient.disconnect(); } catch {}
     }
 }
 

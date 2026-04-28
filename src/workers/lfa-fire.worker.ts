@@ -30,52 +30,114 @@ export const startLFAFireWorker = () => {
     }, FIRE_TICK_MS);
 };
 
+/**
+ * Plan §60 PASS 19 — atomic combo += fireStacks via WATCH/MULTI.
+ *
+ * KÖK BUG: Eski sürüm read-then-write non-atomic'ti:
+ *   const data = await hmGet(...)        // [1] snapshot combo=X
+ *   comboBN = BigInt(data.combo) + N     // [2] math on snapshot
+ *   await hSet(combo: comboBN)           // [3] write — concurrent biological
+ *                                        //     tap arasındaysa user'ın +100'ü
+ *                                        //     EZİLİR, sadece +N kalır.
+ *
+ * User raporu: "Omegatsu fazında Onegetsu +100 yerine 40-60 görünüyor."
+ * Hipotez: 100ms tick race'inde Onegetsu'nun yazımı fire worker write'ı
+ * tarafından overwrite ediliyor → delta = fireStacks (4-60 range).
+ *
+ * FIX: WATCH/MULTI optimistic locking. Concurrent biological tap olursa
+ * multi.exec() null döner → bu tick'i atla (100ms sonra retry tick gelir).
+ */
 async function processFireTick(userId: string, nowMs: number) {
     const key = `lfa:state:${userId}`;
+    const maxRetries = 5;
 
+    // Pre-check expiry/empty stacks WITHOUT holding a watch — eğer söndüyse
+    // expiry path atomik gerekmez (combo'yu değiştirmiyoruz).
+    let snapshotStacks: number;
+    let snapshotLastTs: number;
     try {
-        const data = await redisClient.hmGet(key, [
-            'fire_stacks', 'fire_last_stack_ts', 'combo', 'score', 'last_damage_ts'
-        ]);
+        const snapshot = await redisClient.hmGet(key, ['fire_stacks', 'fire_last_stack_ts']);
+        snapshotStacks = parseInt(snapshot[0] ?? "0", 10);
+        snapshotLastTs = parseInt(snapshot[1] ?? "0", 10);
+    } catch {
+        return;
+    }
 
-        const fireStacks = parseInt(data[0] ?? "0", 10);
-        const fireLastTs = parseInt(data[1] ?? "0", 10);
-        const combo = data[2] ?? "0";
-        const score = data[3] ?? "0";
-
-        // Stack yok veya süresi dolmuş → set'ten çıkar
-        if (fireStacks <= 0 || (fireLastTs > 0 && (nowMs - fireLastTs) >= FIRE_EXPIRY_MS)) {
+    // Stack yok veya süresi dolmuş → set'ten çıkar (combo'ya dokunmuyoruz)
+    if (snapshotStacks <= 0 || (snapshotLastTs > 0 && (nowMs - snapshotLastTs) >= FIRE_EXPIRY_MS)) {
+        try {
             await redisClient.hSet(key, { fire_stacks: "0", fire_aps_accumulator: "0" });
             await redisClient.sRem(FIRE_ACTIVE_SET, userId);
 
-            // Sönme bilgisini client'a push et — stacks=0
+            // Stale combo/score okuma kabul — yalnız "söndü" sinyali için
+            const stale = await redisClient.hmGet(key, ['combo', 'score']);
             redisClient.publish('lfa:decay_update', JSON.stringify({
-                userId, combo, score, fireStacks: 0,
+                userId,
+                combo: stale[0] ?? "0",
+                score: stale[1] ?? "0",
+                fireStacks: 0,
             })).catch(() => {});
-            return;
+        } catch {
+            // Silent
         }
+        return;
+    }
 
-        // Combo += fireStacks (otokombo)
-        let comboBN = BigInt(combo);
-        comboBN += BigInt(fireStacks);
+    // Atomic combo += fireStacks via WATCH/MULTI. Concurrent biological tap
+    // arasındaysa retry — bu tick'i kaybetmektense doğru veriyle yaz.
+    const isolatedClient = redisClient.duplicate();
+    try {
+        await isolatedClient.connect();
+    } catch (connErr) {
+        logger.error(`LFA Fire isolated connect failed for ${userId}:`, connErr);
+        return;
+    }
 
-        // Only update combo — do NOT touch last_damage_ts.
-        // Only biological input should prevent decay; fire is passive auto-combo.
-        await redisClient.hSet(key, {
-            combo: comboBN.toString(),
-        });
+    try {
+        for (let i = 0; i < maxRetries; i++) {
+            try {
+                await isolatedClient.watch(key);
+                const data = await isolatedClient.hGetAll(key);
 
-        // Client'a güncel combo + güncel fire stack sayısı push et.
-        // Bu olmazsa wssOnline forwarder fireStacks=0 hardcoded gönderiyordu →
-        // her 100ms'de iOS'taki fire stack rozeti 0'a düşüyordu (FireMaster "calismiyor" bug'ı).
-        redisClient.publish('lfa:decay_update', JSON.stringify({
-            userId,
-            combo: comboBN.toString(),
-            score,
-            fireStacks,
-        })).catch(() => {});
+                const currentStacks = parseInt(data.fire_stacks ?? "0", 10);
+                if (currentStacks <= 0) {
+                    // Sönmüş — bu tick'te bir şey yapma
+                    await isolatedClient.unwatch();
+                    return;
+                }
 
-    } catch {
-        // Silent
+                let comboBN = BigInt(data.combo ?? "0");
+                comboBN += BigInt(currentStacks);
+
+                const multi = isolatedClient.multi();
+                // Only update combo — do NOT touch last_damage_ts.
+                // Only biological input should prevent decay; fire is passive auto-combo.
+                multi.hSet(key, "combo", comboBN.toString());
+                const result = await multi.exec();
+
+                if (!result) {
+                    // Concurrent biological tap aborted tx — retry inner loop
+                    continue;
+                }
+
+                // Client'a güncel combo + güncel fire stack sayısı push et.
+                redisClient.publish('lfa:decay_update', JSON.stringify({
+                    userId,
+                    combo: comboBN.toString(),
+                    score: data.score ?? "0",
+                    fireStacks: currentStacks,
+                })).catch(() => {});
+
+                return; // Success
+            } catch (e: any) {
+                // Beklenmeyen hata — abort, bir sonraki tick (100ms) yeniden dener
+                logger.warn(`LFA Fire tx error for ${userId}:`, e?.message ?? e);
+                return;
+            }
+        }
+        // Retry exhausted — bir sonraki tick (100ms) tekrar dener
+        logger.debug(`LFA Fire exhausted ${maxRetries} retries for ${userId}`);
+    } finally {
+        try { await isolatedClient.disconnect(); } catch {}
     }
 }
