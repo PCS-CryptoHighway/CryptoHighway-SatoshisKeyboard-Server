@@ -229,6 +229,21 @@ export const processBiologicalInput = async (
            throw new Error("RETRY");
       }
 
+      // Plan §60 PASS 18 — temporary Onegetsu Omegatsu math telemetry.
+      // User raporu (40-60 anomalisi) için multiplier + delta doğrulama.
+      // Bug netleşince log kaldırılır.
+      if (actionType === "Onegetsu" && isOmegatsuActive) {
+          logger.info('lfa.onegetsu.omegatsu.redis', {
+              userId,
+              addedCombo,
+              comboMultiplier: comboMultiplier.toString(),
+              omegatsuStreakMul: omegatsuStreakMul.toString(),
+              comboBefore: data.combo,
+              comboAfter: modifiedComboBN.toString(),
+              delta: (modifiedComboBN - BigInt(data.combo)).toString(),
+          });
+      }
+
       // Transaction başarılı — yazılan değerleri direkt dön (race-free)
       return {
         combo: modifiedComboBN.toString(),
