@@ -6,25 +6,36 @@ type DropTier = "Primal" | "Ancient" | "Paragon" | "Normal" | "Basic" | "None";
 export class LFAWaterfallService {
 
     /**
-     * Drop Waterfall — Plan §60 PASS 25 spec compliance fix.
+     * Drop Waterfall — Plan §60 PASS 26 (PASS 25 REVERT).
      *
-     * User'ın LFACore Drop Mechanics spec'i:
-     *   - Bonus Drop Rate: `+0.0001% bonus drop rate per combo` (ADDITIVE, çarpan değil)
-     *   - "Combo biriktirerek Basic şansını %100'e çıkarsan dahi bu senin Primal
-     *      drop bulmani ENGELLEMEZ!" → waterfall yukarıdan başlar (Primal first scan)
+     * PASS 25'te additive yorum (`base + combo × 0.0001`) yapmıştım — spec'in
+     * literal okunuşundan geliyordu ama 1M combo'da Primal %100 sonucu veriyordu.
+     * User feedback: "1 milyon combo hiçbir zaman %100 şans vermiyor — sallıyorsun".
+     * → additive yorum YANLIŞ, eski multiplicative formula restore.
      *
-     * Eski sürüm hata: bonusMultiplier = combo × 0.0001 → base × multiplier (multiplicative).
-     *   Combo 1M → Primal effective = 0.00009% × 100 = 0.009% (spec'te 100% olmalı)
-     *   100× ila 10000× az drop rate veriyordu → "biriktir+amplify" ekonomisi bozuk.
+     * Multiplicative formül (eski kod):
+     *   bonusMultiplier = max(1, combo × 0.0001), cap 1_000_000
+     *   effective = base × bonusMultiplier
      *
-     * Yeni sürüm: effective = base + (combo × 0.0001) % (additive, cap 100%).
-     *   Combo 1.000     → Primal effective = 0.00009 + 0.1 = 0.10009%
-     *   Combo 10.000    → Primal effective = 0.00009 + 1 = 1.00009%
-     *   Combo 100.000   → Primal effective = 0.00009 + 10 = 10.00009%
-     *   Combo 1.000.000 → Primal effective = 0.00009 + 100 = ~100%
+     * 1M combo → multiplier=100 → Primal = 0.00009 × 100 = 0.009%
+     * 1B combo → multiplier=100000 → Primal = 0.00009 × 100000 = 9%
+     * 10B+ combo → multiplier=1M (cap) → Primal = 0.00009 × 1M = 90%
      *
-     * Waterfall sıralama: Primal → Ancient → Paragon → Normal → Basic.
-     * Yüksek combo'da Basic %100 olsa bile Primal pencere ilk taranır → spec compliance.
+     * Streak günü drop rate'e DOĞRUDAN etki etmez. OmegatsuMaster pasifi gibi:
+     * Omegatsu fazı sırasında her tap'in combo çarpanını streakDays ile çarpar.
+     * Yüksek streak → fazda daha çok combo → consumedCombo daha yüksek →
+     * comboMultiplier büyür → tier şansı artar (dolaylı yoldan).
+     *
+     * Base rates (yüzde, roll 0-100):
+     *   Primal  = 0.00009  → %0.00009
+     *   Ancient = 0.0009   → %0.0009
+     *   Paragon = 0.0099   → %0.0099
+     *   Normal  = 0.0999   → %0.0999
+     *   Basic   = 1.00     → %1
+     *
+     * Waterfall: kümülatif eşikler — yukarıdan aşağı, ilk geçen tier kazanır.
+     * Spec: "Combo Basic %100 olsa bile Primal ENGEL DEĞİL" → kümülatif başında
+     * Primal pencere her zaman ilk taranır.
      *
      * @param consumedCombo Omegatsu sırasında harcanan combo string (BigInt-safe).
      *                       Streak amplification zaten bu sayıya yansımış olarak gelir.
@@ -32,28 +43,39 @@ export class LFAWaterfallService {
     static calculateDrop(consumedCombo: string): DropTier {
         const comboBI = BigInt(consumedCombo);
 
-        // Spec: bonus drop rate = +0.0001% per combo (ADDITIVE).
-        // Cap combo at 1B (Number-safe, beyond cap rate already maxed).
-        const cappedCombo = comboBI > 1_000_000_000n ? 1_000_000_000 : Number(comboBI);
-        const bonusRate = cappedCombo * 0.0001; // % cinsinden
+        // Her combo başına +%0.0001 bonus → çarpan olarak (multiplicative).
+        let comboMultiplier: number;
 
-        // Effective rate = base + bonus, cap %100.
-        const dPrimal  = Math.min(LFA_CONFIG.BASE_DROP_RATES.Primal  + bonusRate, 100);
-        const dAncient = Math.min(LFA_CONFIG.BASE_DROP_RATES.Ancient + bonusRate, 100);
-        const dParagon = Math.min(LFA_CONFIG.BASE_DROP_RATES.Paragon + bonusRate, 100);
-        const dNormal  = Math.min(LFA_CONFIG.BASE_DROP_RATES.Normal  + bonusRate, 100);
-        const dBasic   = Math.min(LFA_CONFIG.BASE_DROP_RATES.Basic   + bonusRate, 100);
+        if (comboBI > 1000000000n) {
+            // 1B+ combo → tüm tier'lar maxlanır
+            comboMultiplier = 1000000;
+        } else if (comboBI === 0n) {
+            comboMultiplier = 1;
+        } else {
+            // comboMultiplier = combo × 0.0001 (combo 10K'da multiplier=1, base etkisi yok)
+            comboMultiplier = Number(comboBI) * 0.0001;
+            if (comboMultiplier < 1) comboMultiplier = 1;
+        }
+
+        const bonusMultiplier = comboMultiplier;
+
+        // Her tier'ın son şansı = base × bonusMultiplier (cap 1.000.000)
+        const dPrimal  = Math.min(LFA_CONFIG.BASE_DROP_RATES.Primal  * bonusMultiplier, 1_000_000);
+        const dAncient = Math.min(LFA_CONFIG.BASE_DROP_RATES.Ancient * bonusMultiplier, 1_000_000);
+        const dParagon = Math.min(LFA_CONFIG.BASE_DROP_RATES.Paragon * bonusMultiplier, 1_000_000);
+        const dNormal  = Math.min(LFA_CONFIG.BASE_DROP_RATES.Normal  * bonusMultiplier, 1_000_000);
+        const dBasic   = Math.min(LFA_CONFIG.BASE_DROP_RATES.Basic   * bonusMultiplier, 1_000_000);
 
         // Roll the RNG (0.0 to 100.0)
         const roll = Math.random() * 100;
 
-        // Waterfall: ilk geçen tier kazanır. Primal en üst → "Basic %100 olsa bile
-        // Primal engel değil" spec garantisi: Primal pencere her zaman ilk taranır.
-        if (roll < dPrimal)  return "Primal";
-        if (roll < dAncient) return "Ancient";
-        if (roll < dParagon) return "Paragon";
-        if (roll < dNormal)  return "Normal";
-        if (roll < dBasic)   return "Basic";
+        // Waterfall: kümülatif eşikler — yukarıdan aşağı, ilk geçen kazanır.
+        let threshold = 0;
+        threshold += dPrimal;  if (roll < threshold) return "Primal";
+        threshold += dAncient; if (roll < threshold) return "Ancient";
+        threshold += dParagon; if (roll < threshold) return "Paragon";
+        threshold += dNormal;  if (roll < threshold) return "Normal";
+        threshold += dBasic;   if (roll < threshold) return "Basic";
 
         return "None";
     }
