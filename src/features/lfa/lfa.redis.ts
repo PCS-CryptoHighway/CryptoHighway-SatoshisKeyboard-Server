@@ -51,7 +51,10 @@ export const processBiologicalInput = async (
   streakDaysAtOmegatsuTrigger: number = 0,
 ): Promise<LFARedisState> => {
   const key = getKey(userId);
-  const maxRetries = 20;
+  // Plan §60 PASS 31 — retry max 20 → 50 defensive. Rapid tap (35+ APS)
+  // race exhaustion'da "Dropped packet" exception tetiklenmesin. Per-userId
+  // queue zaten serialize ediyor ama spike'larda ek tampon.
+  const maxRetries = 50;
 
   // Open a single isolated connection per tap invocation.
   // Previously a new TCP connection was opened on EVERY retry attempt (up to 20×),
