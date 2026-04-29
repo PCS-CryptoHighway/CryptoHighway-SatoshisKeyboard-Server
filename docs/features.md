@@ -116,6 +116,17 @@ Konum: `src/features/marketplace`
   - `market.order.worker.ts`: (Worker dizininde) Async eşleştirme motoru.
   - `matching.engine.ts`: Eşleşme ve trade yürütme mantığı.
 
+## Market (Price Feed) ⚡
+
+Konum: `src/features/market`
+
+- Amaç: Binance WebSocket üzerinden gerçek zamanlı, milisaniyelik kripto fiyatlarını Redis'e pompalamak.
+- Temel Özellikler:
+  - CoinGecko yerine Binance Stream (`btcusdt@trade`, vb.) kullanır.
+  - PnL motorunun saniyesinde güncellenmesini sağlar.
+- Detay: `docs/feature_market.md`
+
+
 ## Permission
 
 Konum: `src/features/permission`

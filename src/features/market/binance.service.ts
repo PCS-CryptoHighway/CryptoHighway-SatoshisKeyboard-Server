@@ -1,0 +1,100 @@
+import WebSocket from 'ws';
+import logger from '../../core/config/logger';
+import redisClient from '../../core/config/redis';
+
+const BINANCE_WS_URL = 'wss://stream.binance.com:9443/ws/btcusdt@trade/ethusdt@trade/solusdt@trade';
+
+const TICK_RETENTION = {
+  '1s': 10 * 60,       // 10 dakika
+  '1m': 2 * 60 * 60,   // 2 saat
+  '1h': 7 * 24 * 3600, // 7 gün
+};
+
+const SYMBOL_MAP: Record<string, { coin: string; symbol: string }> = {
+  BTCUSDT: { coin: 'bitcoin', symbol: 'BTC' },
+  ETHUSDT: { coin: 'ethereum', symbol: 'ETH' },
+  SOLUSDT: { coin: 'solana', symbol: 'SOL' },
+};
+
+let ws: WebSocket | null = null;
+const priceBuffer = new Map<string, number>();
+let flushInterval: NodeJS.Timeout | null = null;
+
+export function startBinancePriceStream() {
+  if (ws) return;
+  
+  logger.info('Starting Binance WebSocket stream for real-time prices...');
+  ws = new WebSocket(BINANCE_WS_URL);
+
+  ws.on('open', () => {
+    logger.info('✅ Binance WebSocket connected.');
+    // Flush buffer to Redis every 500ms for high-frequency updates without overloading Redis
+    flushInterval = setInterval(flushPricesToRedis, 500);
+  });
+
+  ws.on('message', (data: WebSocket.RawData) => {
+    try {
+      const parsed = JSON.parse(data.toString());
+      if (parsed.e === 'trade' && parsed.s && parsed.p) {
+        const symbol = parsed.s.toUpperCase(); // e.g. BTCUSDT
+        const price = parseFloat(parsed.p);
+        priceBuffer.set(symbol, price);
+      }
+    } catch (err) {
+      logger.error('Error parsing Binance message', { error: String(err) });
+    }
+  });
+
+  ws.on('close', () => {
+    logger.warn('Binance WebSocket closed. Reconnecting in 5s...');
+    cleanup();
+    setTimeout(startBinancePriceStream, 5000);
+  });
+
+  ws.on('error', (err) => {
+    logger.error('Binance WebSocket error', { error: String(err) });
+    ws?.close();
+  });
+}
+
+function cleanup() {
+  if (flushInterval) clearInterval(flushInterval);
+  flushInterval = null;
+  ws = null;
+}
+
+async function flushPricesToRedis() {
+  if (priceBuffer.size === 0) return;
+  
+  try {
+    const pipeline = redisClient.multi();
+    const now = Date.now();
+
+    for (const [binanceSymbol, price] of priceBuffer.entries()) {
+      const mapping = SYMBOL_MAP[binanceSymbol];
+      if (!mapping) continue;
+
+      const { coin, symbol } = mapping;
+      const tickValue = `${now}:${price}`;
+
+      // 1. Update proxy current price (Zero Latency Grid Feed will read this)
+      pipeline.setEx(`proxy:price:${coin}`, 60, price.toString());
+
+      // 2. Update ticks (For charts/history)
+      pipeline.zAdd(`market:ticks:${symbol}:1s`, { score: now, value: tickValue });
+      pipeline.zRemRangeByScore(`market:ticks:${symbol}:1s`, 0, now - TICK_RETENTION['1s'] * 1000);
+
+      pipeline.zAdd(`market:ticks:${symbol}:1m`, { score: now, value: tickValue });
+      pipeline.zRemRangeByScore(`market:ticks:${symbol}:1m`, 0, now - TICK_RETENTION['1m'] * 1000);
+
+      pipeline.zAdd(`market:ticks:${symbol}:1h`, { score: now, value: tickValue });
+      pipeline.zRemRangeByScore(`market:ticks:${symbol}:1h`, 0, now - TICK_RETENTION['1h'] * 1000);
+    }
+
+    await pipeline.exec();
+    // Clear buffer after successful flush
+    priceBuffer.clear();
+  } catch (err) {
+    logger.error('Failed to flush Binance prices to Redis', { error: String(err) });
+  }
+}

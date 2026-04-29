@@ -165,15 +165,19 @@ export const initializeJobs = () => {
   );
 
   // CoinGecko Redis Proxy Cache Job - Her 30 saniyede bir (Dakikada 2 İstek - Free Tier Güvenli)
-  cron.schedule(
-    '*/30 * * * * *',
-    async () => {
-      await processCoinGeckoProxy();
-    },
-    {
-      timezone: 'UTC',
-    },
-  );
+  if (process.env.BINANCE_WS_ENABLED !== 'true') {
+    cron.schedule(
+      '*/30 * * * * *',
+      async () => {
+        await processCoinGeckoProxy();
+      },
+      {
+        timezone: 'UTC',
+      },
+    );
+  } else {
+    logger.info('CoinGecko Proxy disabled because Binance WS is enabled.');
+  }
 
   // Refund grace period scan — günde bir, 03:15 UTC
   // 7 günden eski refund'larda kullanıcı hâlâ negatif bakiyedeyse suspend eder.
