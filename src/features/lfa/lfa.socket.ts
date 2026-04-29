@@ -94,6 +94,19 @@ const processLFAAction = async (
             payload: response
         });
 
+        // Plan §60 PASS 30 — state_update push counter. Tap loss diagnostic:
+        // action.received sayısı vs state.pushed sayısı eşit mi? Eşitse backend
+        // her tap'i işleyip push ediyor (iOS-side problem). Eşit değilse backend
+        // WATCH/MULTI exhaust veya queue timeout — state_update gönderilmemiş.
+        // Bug netleşince log kaldırılır.
+        logger.info('lfa.state.pushed', {
+            userId,
+            action: parsedAction.action,
+            combo: response.rawCombo,
+            score: response.rawScore,
+            isOmegatsuActive: response.isOmegatsuActive,
+        });
+
         // 5. If Omegatsu was triggered, schedule the Drop Waterfall result delivery
         if (response.isOmegatsuTriggered) {
             setTimeout(async () => {
