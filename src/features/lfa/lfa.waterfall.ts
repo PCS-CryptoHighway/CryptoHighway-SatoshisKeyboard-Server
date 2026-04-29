@@ -33,17 +33,21 @@ export class LFAWaterfallService {
     static calculateDrop(consumedCombo: string): DropTier {
         const comboBI = BigInt(consumedCombo);
 
-        // bonusMultiplier = 1 + (combo × 0.0001) — user formula spec compliance.
-        // Number-safe cap: combo > 1T (10^12) → multiplier saturates near 100% cap.
+        // Number-safe cap: combo > 1T (10^12) → effective rate saturates near 100% cap.
         const cappedCombo = comboBI > 1_000_000_000_000n ? 1_000_000_000_000 : Number(comboBI);
-        const bonusMultiplier = 1 + cappedCombo * 0.0001;
 
-        // Effective rate = base × bonusMultiplier, cap %100.
-        const dPrimal  = Math.min(LFA_CONFIG.BASE_DROP_RATES.Primal  * bonusMultiplier, 100);
-        const dAncient = Math.min(LFA_CONFIG.BASE_DROP_RATES.Ancient * bonusMultiplier, 100);
-        const dParagon = Math.min(LFA_CONFIG.BASE_DROP_RATES.Paragon * bonusMultiplier, 100);
-        const dNormal  = Math.min(LFA_CONFIG.BASE_DROP_RATES.Normal  * bonusMultiplier, 100);
-        const dBasic   = Math.min(LFA_CONFIG.BASE_DROP_RATES.Basic   * bonusMultiplier, 100);
+        // User spec formula (Plan §60 PASS 29 — literal yazım):
+        //   drop rate = mevcut drop rate × combo × 0.0001 + mevcut drop rate
+        //
+        // Yani her tier'ın yeni rate'i = base × combo × 0.0001 + base. Cap %100.
+        const applyComboBonus = (base: number): number =>
+            Math.min(base * cappedCombo * 0.0001 + base, 100);
+
+        const dPrimal  = applyComboBonus(LFA_CONFIG.BASE_DROP_RATES.Primal);
+        const dAncient = applyComboBonus(LFA_CONFIG.BASE_DROP_RATES.Ancient);
+        const dParagon = applyComboBonus(LFA_CONFIG.BASE_DROP_RATES.Paragon);
+        const dNormal  = applyComboBonus(LFA_CONFIG.BASE_DROP_RATES.Normal);
+        const dBasic   = applyComboBonus(LFA_CONFIG.BASE_DROP_RATES.Basic);
 
         // Roll the RNG (0.0 to 100.0)
         const roll = Math.random() * 100;
