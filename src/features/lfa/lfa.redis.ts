@@ -81,23 +81,18 @@ export const processBiologicalInput = async (
       // Streak günü = Redis'te phase başında cache'lenmiş omegatsu_streak_mul (max(1, streakDays)).
       // Per-tap: comboMultiplier = 10 × streakMul (Normal +1 → +10×N, Dash +3 → +30×N).
       //
-      // Plan §60 PASS 22 — Onegetsu HARİÇ. Spec: Onegetsu Income `+10 Combo` SABİT.
-      // Normal/Dash'te `(10x in Omega)` notu var, Onegetsu'da YOK. Phase'de Onegetsu
-      // gelirse multiplier uygulanmaz, +10 sabit kalır. (Defensive — spec der ki
-      // phase'de sadece Normal/Dash atılabilir, ama UI'dan kaçak gelirse koruma.)
+      // Plan §60 PASS 27 — PASS 22 guard REVERT. User: "Omegatsu sırasında 10× buf
+      // aktif ve Onegetsu atarsa direkt 100× vurmuş olacak". Phase'de Onegetsu DA
+      // 10× alır → base 10 × multiplier 10 = +100 combo. PASS 22'de Onegetsu'yu
+      // hariç tutmuştum, yanlış yorumdu. UI overlay zaten phase'de Onegetsu'yu
+      // bloklar (recordOmegatsuTap → Normal); kaçak gelirse multiplier doğru.
       let omegatsuStreakMul = 1n;
-      if (isOmegatsuActive
-          && actionType !== "Ultimate"
-          && actionType !== "Omegatsu"
-          && actionType !== "Onegetsu") {
+      if (isOmegatsuActive && actionType !== "Ultimate" && actionType !== "Omegatsu") {
           const cachedMul = data.omegatsu_streak_mul ?? "1";
           const parsed = BigInt(cachedMul);
           omegatsuStreakMul = parsed > 0n ? parsed : 1n;
       }
-      const comboMultiplier = isOmegatsuActive
-          && actionType !== "Ultimate"
-          && actionType !== "Omegatsu"
-          && actionType !== "Onegetsu"
+      const comboMultiplier = isOmegatsuActive && actionType !== "Ultimate" && actionType !== "Omegatsu"
           ? 10n * omegatsuStreakMul
           : 1n;
       let modifiedComboBN = BigInt(data.combo) + (BigInt(addedCombo) * comboMultiplier);
