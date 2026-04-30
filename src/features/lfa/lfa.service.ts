@@ -245,13 +245,14 @@ export class LFAService {
             appliedCombo += effects.comboDamageBonus;
         }
 
-        // APS_MASTER: +min(currentAPS, itemLevel) bonus damage per action AND score during Omegatsu
+        // APS_MASTER: Amplifies %100 bonus damage per APS, limited by item level
         if (effects.cpsMasterLimit > 0 && currentState) {
             const apsHistory: number[] = JSON.parse(currentState.aps_history ?? "[]");
             const recentAps = apsHistory.filter(ts => ts > now - 1000).length;
             const cpsMasterBonus = Math.min(recentAps, effects.cpsMasterLimit);
             if (cpsMasterBonus > 0 && appliedCombo > 0) {
-                appliedCombo += cpsMasterBonus;
+                // Her 1 APS için %100 bonus hasar eklenir (örneğin 25 APS = 2500% = 25 kat bonus hasar)
+                appliedCombo += (appliedCombo * cpsMasterBonus);
             }
         }
 
