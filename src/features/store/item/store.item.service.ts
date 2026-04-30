@@ -71,7 +71,7 @@ export const createStoreItem = async (command: unknown) => {
       techNetworkId: tradePair.id,
       side: 'SELL',
       type: 'LIMIT',
-      price: new Prisma.Decimal(data.price),
+      price: data.price,
       quantity: data.quantity,
       reservedItemId: data.userItemId
     });
