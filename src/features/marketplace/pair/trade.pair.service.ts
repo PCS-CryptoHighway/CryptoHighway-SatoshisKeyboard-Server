@@ -12,6 +12,35 @@ export async function listTradePairs(): Promise<{ data: TradePairView[] }> {
   try {
     logger.debug('tradePair.list.start');
 
+    // Auto-seed missing pairs with GOLD
+    const allItems = await prisma.item.findMany({ where: { status: 'ACTIVE' } });
+    const goldItem = allItems.find(i => i.itemCode === 'GOLD');
+    if (goldItem) {
+      const existingPairs = await prisma.techNetwork.findMany({ where: { quoteAsset: 'ITEM', quoteItemId: goldItem.id } });
+      const existingBaseIds = new Set(existingPairs.map(p => p.baseItemId));
+      
+      const newPairsData = [];
+      for (const item of allItems) {
+        if (item.id !== goldItem.id && !existingBaseIds.has(item.id)) {
+          newPairsData.push({
+            baseItemId: item.id,
+            quoteAsset: 'ITEM' as const,
+            quoteItemId: goldItem.id,
+            status: TechNetworkStatus.ACTIVE,
+            minQuantity: 1,
+            pricePrecision: 2,
+            volume24h: new Prisma.Decimal(0),
+            priceChange24h: new Prisma.Decimal(0)
+          });
+        }
+      }
+      
+      if (newPairsData.length > 0) {
+        await prisma.techNetwork.createMany({ data: newPairsData, skipDuplicates: true });
+        logger.info('tradePair.autoSeed', { count: newPairsData.length });
+      }
+    }
+
     const pairs = await prisma.techNetwork.findMany({
       where: { status: TechNetworkStatus.ACTIVE },
       include: {

@@ -14,6 +14,8 @@ import { prismaProblems } from '../../../utils/problems';
 import { StoreItemBidCtx, StoreItemCancelCtx, StoreItemCreateCtx } from './store.item.rule';
 import { bidStoreItemCommandSchema, createStoreItemCommandSchema } from './store.item.schema';
 import { ListItemRequest } from '../../../core/types/schema';
+import { createMarketDeployment, cancelMarketDeployment } from '../../marketplace/deployment/market.deployment.service';
+import { MarketDeploymentStatus, TechNetworkStatus } from '@prisma/client';
 import { STORE_ITEM_CURSOR_DEFAULTS, STORE_ITEM_SORT_CFG } from './store.item.config';
 import { buildOrderBy } from '../../../utils/deployment-by';
 import { buildWhere } from '../../../utils/filter-parser';
@@ -33,49 +35,52 @@ import { sendNotificationEvent } from '../../notification/notification.queue';
 export const createStoreItem = async (command: unknown) => {
   try {
     const data = createStoreItemCommandSchema.parse(command);
-    logger.debug('storeItem.create.start', data);
-    const result = await prisma.$transaction(async tx => {
-      const userItem = await getUserItemById(tx, data.userItemId);
-      ensurePermission('storeItem/OWN_CREATE', { allowRoles: ['USER'], ownerId: userItem.userId });
-      const [ok, ruleErr] = await rulesService.runRules<StoreItemCreateCtx>('storeItem.create', {
-        cmd: { quantity: data.quantity },
-        userItem,
-      });
-      if (!ok) throw ruleErr;
-
-      const created = await tx.storeItem.create({
+    logger.debug('storeItem.create.start.proxy', data);
+    
+    const userItem = await prisma.userItem.findUnique({ where: { id: data.userItemId }, include: { item: true } });
+    if (!userItem) throw new HttpError(404, 'UserItem not found');
+    
+    ensurePermission('storeItem/OWN_CREATE', { allowRoles: ['USER'], ownerId: userItem.userId });
+    
+    let tradePair = await prisma.techNetwork.findFirst({
+      where: { baseItemId: userItem.itemId, quoteAsset: 'ITEM' }
+    });
+    
+    // Auto-create pair if it doesn't exist
+    if (!tradePair) {
+      const goldItem = await prisma.item.findFirst({ where: { itemCode: 'GOLD' } });
+      if (!goldItem) throw new HttpError(500, 'GOLD item not found in database');
+      
+      tradePair = await prisma.techNetwork.create({
         data: {
-          userItemId: data.userItemId,
-          sellerId: data.sellerId,
-          currency: GameCurrency.GOLD,
-          price: new Prisma.Decimal(data.price),
-          quantity: data.quantity,
-          note: data.note,
-          itemId: userItem.itemId,
-          name: userItem.name,
-          description: userItem.description,
-          imageUrl: userItem.imageUrl,
-        },
+          baseItemId: userItem.itemId,
+          quoteAsset: 'ITEM',
+          quoteItemId: goldItem.id,
+          status: TechNetworkStatus.ACTIVE,
+          minQuantity: 1,
+          pricePrecision: 2,
+          volume24h: 0,
+          priceChange24h: 0
+        }
       });
-
-      await reserveUserItemReservation(tx, {
-        userItemId: data.userItemId,
-        storeItemId: created.id,
-        quantity: data.quantity,
-      });
-      return created;
+      logger.info('storeItem.auto_pair.created', { tradePairId: tradePair.id });
+    }
+    
+    const result = await createMarketDeployment({
+      userId: data.sellerId,
+      techNetworkId: tradePair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: new Prisma.Decimal(data.price),
+      quantity: data.quantity,
+      reservedItemId: data.userItemId
     });
-
-    logger.info('storeItem.create.success', {
-      storeItemId: result.id,
-      userItemId: result.userItemId,
-      sellerId: result.sellerId,
-    });
-
-    return { data: result };
+    
+    logger.info('storeItem.create.success.proxy', { orderId: result.data.id });
+    return { data: { id: result.data.id } };
   } catch (error) {
     if (error instanceof HttpError) throw error;
-    throw prismaProblems(error, 'StoreItem');
+    throw prismaProblems(error, 'StoreItemProxy');
   }
 };
 
@@ -115,39 +120,20 @@ export const getStoreItem = async (id: string) => {
 
 export const deleteStoreItem = async (id: string): Promise<void> => {
   try {
-    const existing = await prisma.storeItem.findUnique({ where: { id } });
-    if (!existing) throw new HttpError(404, 'StoreItem not found');
-
+    logger.debug('storeItem.delete.start.proxy', { id });
+    const deployment = await prisma.marketDeployment.findUnique({ where: { id } });
+    if (!deployment) throw new HttpError(404, 'Listing not found');
+    
     ensurePermission('storeItem/OWN_DELETE', {
       allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'],
-      ownerId: existing.sellerId,
+      ownerId: deployment.userId,
     });
-
-    const [ok, err] = await rulesService.runRules<StoreItemCancelCtx>('storeItem.cancel', {
-      storeItem: { id: existing.id, status: existing.status },
-    });
-    if (!ok) throw err;
-
-    await prisma.$transaction(async tx => {
-      // 1) UserItem geri OWNED
-      await releaseUserItemReservation(tx, existing.id);
-
-      // 2) Hard delete yerine soft delete
-      const { count } = await tx.storeItem.updateMany({
-        where: { id, status: StoreItemStatus.ACTIVE },
-        data: { status: StoreItemStatus.CANCELLED },
-      });
-      if (count !== 1) throw new HttpError(409, 'StoreItem is no longer ACTIVE');
-    });
-
-    logger.info('storeItem.delete.success', {
-      storeItemId: id,
-      userItemId: existing.userItemId,
-      sellerId: existing.sellerId,
-    });
+    
+    await cancelMarketDeployment({ orderId: id, userId: deployment.userId });
+    logger.info('storeItem.delete.success.proxy', { id });
   } catch (error) {
     if (error instanceof HttpError) throw error;
-    throw prismaProblems(error, 'StoreItem');
+    throw prismaProblems(error, 'StoreItemProxy');
   }
 };
 
@@ -393,61 +379,54 @@ export const purchaseStoreItem = async (storeItemId: string, buyerId: string) =>
 };
 
 export const listStoreItem = async (req: ListItemRequest) => {
-  const { search, query, sort, cursor, limit } = req.query;
+  const { search, limit } = req.query;
   try {
-    logger.debug('storeItem.list.start', { search, query, sort, cursor, limit });
-    // temel izin: herkes listeleyebilir (kendi auth sistemine göre)
+    logger.debug('storeItem.list.start.proxy', { limit, search });
     ensurePermission('storeItem/QUERY', { allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'] });
-    // kullanıcı SUPER_ADMIN mi?
-    let isSuperAdmin = false;
-    try {
-      ensurePermission('storeItem/QUERY_STATUS', { allowRoles: ['SUPER_ADMIN'] });
-      isSuperAdmin = true;
-    } catch {
-      isSuperAdmin = false;
-    }
-    // Kullanıcı SUPER_ADMIN değilse status filtrelerini tamamen YOK SAY
-    const rawQuery = Array.isArray(query) ? query : query ? [query] : [];
-    const STATUS_RE = /^(status)(==|=cont=|>=|<=|>|<)/i;
-    const sanitizedQuery = isSuperAdmin ? rawQuery : rawQuery.filter(q => !STATUS_RE.test(q));
-    const hasStatusFilter = rawQuery.some(q => STATUS_RE.test(q));
-    // where’i kur
-    const baseWhere = buildWhere({
-      search,
-      query: sanitizedQuery,
-      searchFields: ['name', 'description'],
-    });
-
-    // Default kural: herkes için ACTIVE.
-    // SUPER_ADMIN olsa bile, özel status filtresi göndermediği sürece ACTIVE veririz.
-    const enforcedStatus =
-      !isSuperAdmin || !hasStatusFilter ? { status: StoreItemStatus.ACTIVE } : {};
-
-    const where: Prisma.StoreItemWhereInput = {
-      AND: [baseWhere, enforcedStatus],
-    };
-
-    const orderByRaw = buildOrderBy(sort, STORE_ITEM_SORT_CFG, STORE_ITEM_CURSOR_DEFAULTS);
-
+    
     const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
-    const result = await listWithCursorKeyset({
-      prismaFindMany: prisma.storeItem.findMany,
-      sortCfg: STORE_ITEM_SORT_CFG,
-      cursorDefaults: STORE_ITEM_CURSOR_DEFAULTS,
-      where,
-      orderByRaw,
-      cursor: cursor ? String(cursor) : undefined,
-      limit: take,
+    
+    const deployments = await prisma.marketDeployment.findMany({
+      where: {
+        side: 'SELL',
+        status: MarketDeploymentStatus.OPEN,
+        remainingQty: { gt: 0 }
+      },
+      include: {
+        user: true,
+        techNetwork: { include: { baseItem: true } }
+      },
+      take: take,
+      orderBy: { createdAt: 'desc' }
     });
-    logger.info('storeItem.list.success.cursor', {
-      count: result.data.length,
-      nextCursor: result.cursor,
-      sort,
-    });
-    return result;
+    
+    const mappedData = deployments.map(d => ({
+      id: d.id,
+      userItemId: d.reservedItemId ?? '',
+      sellerId: d.userId,
+      currency: 'GOLD',
+      price: d.price ?? new Prisma.Decimal(0),
+      quantity: d.remainingQty,
+      itemId: d.techNetwork.baseItemId,
+      name: d.techNetwork.baseItem.name,
+      description: d.techNetwork.baseItem.description,
+      imageUrl: d.techNetwork.baseItem.imageUrl,
+      createdAt: d.createdAt,
+      status: 'ACTIVE',
+      seller: {
+        id: d.user.id,
+        username: d.user.username,
+        avatarUrl: d.user.avatarUrl
+      }
+    }));
+    
+    const filteredData = search ? mappedData.filter(m => m.name.toLowerCase().includes(String(search).toLowerCase())) : mappedData;
+    
+    logger.info('storeItem.list.success.proxy', { count: filteredData.length });
+    return { data: filteredData, cursor: null };
   } catch (error) {
     if (error instanceof HttpError) throw error;
-    throw prismaProblems(error, 'StoreItem');
+    throw prismaProblems(error, 'StoreItemProxy');
   }
 };
 
