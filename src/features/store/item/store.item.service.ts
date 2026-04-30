@@ -39,6 +39,12 @@ export const createStoreItem = async (command: unknown) => {
     
     const userItem = await prisma.userItem.findUnique({ where: { id: data.userItemId }, include: { item: true } });
     if (!userItem) throw new HttpError(404, 'UserItem not found');
+    if (userItem.userId !== data.sellerId) throw new HttpError(403, 'Permission denied');
+    
+    // Apple Compliance & Logic: GOLD cannot be sold for GOLD.
+    if (userItem.item?.itemCode === 'GOLD') {
+      throw new HttpError(400, 'GOLD cannot be listed on the market');
+    }
     
     ensurePermission('storeItem/OWN_CREATE', { allowRoles: ['USER'], ownerId: userItem.userId });
     
