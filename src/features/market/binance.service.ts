@@ -63,9 +63,23 @@ function cleanup() {
   ws = null;
 }
 
+/**
+ * Redis Pub/Sub channel — `market:price_update`. Her flush'ta o ankı taze
+ * fiyatları yayınlar; `wssOnline.ts` subscriber'ı dinler ve tüm bağlı
+ * client'lara fanout eder. iOS RealTimeService.swift line 755-760 zaten
+ * `market:price_update` topic'i parse etmek üzere abone.
+ *
+ * Eski `startMarketPricePush()` 5sn snapshot broadcast yerine, her flush'ta
+ * (500ms cadence + sadece yeni trade geldiyse) saliesine push.
+ */
+const MARKET_PRICE_UPDATE_CHANNEL = 'market:price_update';
+
 async function flushPricesToRedis() {
   if (priceBuffer.size === 0) return;
-  
+
+  // Capture flush snapshot — buffer.clear() öncesinde fanout için saklanır.
+  const snapshot: Record<string, number> = {};
+
   try {
     const pipeline = redisClient.multi();
     const now = Date.now();
@@ -76,6 +90,9 @@ async function flushPricesToRedis() {
 
       const { coin, symbol } = mapping;
       const tickValue = `${now}:${price}`;
+
+      // Snapshot: iOS payload format (`{ BTC: 78500.5, ETH: 3200.1, SOL: 190.2 }`).
+      snapshot[symbol] = price;
 
       // 1. Update proxy current price (Zero Latency Grid Feed will read this)
       pipeline.setEx(`proxy:price:${coin}`, 60, price.toString());
@@ -94,6 +111,18 @@ async function flushPricesToRedis() {
     await pipeline.exec();
     // Clear buffer after successful flush
     priceBuffer.clear();
+
+    // Saliesine fanout — Redis Pub/Sub kanalına publish et. wssOnline.ts
+    // subscriber'ı dinler ve tüm client'lara WS frame olarak iletir.
+    if (Object.keys(snapshot).length > 0) {
+      const event = JSON.stringify({
+        version: 'v1',
+        type: 'MARKET_PRICE_UPDATE',
+        payload: { prices: snapshot },
+        meta: { ts: new Date(now).toISOString(), source: 'binance-stream' },
+      });
+      await redisClient.publish(MARKET_PRICE_UPDATE_CHANNEL, event);
+    }
   } catch (err) {
     logger.error('Failed to flush Binance prices to Redis', { error: String(err) });
   }

@@ -13,6 +13,7 @@ import { getLFAState, initLFAState } from '../features/lfa/lfa.redis';
 const POSITION_CHANGE_CHANNEL = 'activeMissions:change';
 const PCS_UPDATE_CHANNEL = 'pcs:update';
 const EQUITY_UPDATE_CHANNEL = 'equity:update';
+const MARKET_PRICE_UPDATE_CHANNEL = 'market:price_update';
 
 interface ClientInfo {
   ws: AuthedSocket;
@@ -48,7 +49,11 @@ function setAuthExpiryTimer(ws: AuthedSocket) {
 
 export function initWebSocketServer(wss: WebSocketServer) {
   logger.info('WS init: starting Online/Positions server');
-  startMarketPricePush();
+  // 2026-05-02 — Eski 5sn snapshot broadcast `startMarketPricePush()`
+  // kaldırıldı. Saliesine fanout `MARKET_PRICE_UPDATE_CHANNEL` Redis Pub/Sub
+  // subscriber'ı ile yapılıyor (initializeRedisSubscriptionsForWs).
+  // binance.service.ts her flush'ta (~500ms) prices yayınlar; client
+  // sıfır gecikme ile alır.
 
   wss.on('connection', async (ws: AuthedSocket, req) => {
     const { query } = parse(req.url!, true);
@@ -464,6 +469,31 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
       }
     });
     logger.info('WS: subscribed lfa:decay_update');
+
+    // Saliesine market price fanout — binance.service.ts flushPricesToRedis
+    // her 500ms (Binance trade frequency'e bağlı) bu kanala publish eder.
+    // Burada subscriber tüm bağlı client'lara WS frame olarak iletir; iOS
+    // RealTimeService.swift `market:price_update` topic'i parse etmek üzere
+    // zaten abone (line 755-760). Per-client filter yok — fiyatlar global.
+    await subscriber.subscribe(MARKET_PRICE_UPDATE_CHANNEL, message => {
+      if (clients.size === 0) return;
+      try {
+        const evt = JSON.parse(message) as PubSubEvent<{ prices: Record<string, number> }>;
+        if (!evt?.payload?.prices) return;
+        const frame = JSON.stringify({
+          type: 'market:price_update',
+          payload: { prices: evt.payload.prices },
+        });
+        clients.forEach(({ ws }) => {
+          if (ws.readyState === WebSocket.OPEN) {
+            try { ws.send(frame); } catch {}
+          }
+        });
+      } catch (e) {
+        logger.error(`Redis market:price_update parse error: ${String(e)}`);
+      }
+    });
+    logger.info(`WS: subscribed ${MARKET_PRICE_UPDATE_CHANNEL}`);
   } catch (err) {
     logger.error(`WS: Redis subscribe fail: ${String(err)}`);
   }
@@ -510,33 +540,10 @@ async function pushCurrentLFAState(userId: string) {
   }
 }
 
-// Market price push — her 5 saniyede tüm client'lara fiyat gönder
-function startMarketPricePush() {
-  setInterval(async () => {
-    if (clients.size === 0) return;
-    try {
-      const coins = ['bitcoin', 'ethereum', 'solana'];
-      const symbolMap: Record<string, string> = {
-        bitcoin: 'BTC', ethereum: 'ETH', solana: 'SOL',
-      };
-      const prices: Record<string, number> = {};
-
-      for (const coin of coins) {
-        const cached = await publisher.get(`proxy:price:${coin}`);
-        if (cached) prices[symbolMap[coin]] = parseFloat(cached);
-      }
-
-      if (Object.keys(prices).length === 0) return;
-
-      const payload = JSON.stringify({ type: 'market:price_update', payload: { prices } });
-      clients.forEach(({ ws }) => {
-        if (ws.readyState === WebSocket.OPEN) {
-          try { ws.send(payload); } catch {}
-        }
-      });
-    } catch {}
-  }, 5000);
-}
+// 2026-05-02 — Eski `startMarketPricePush` (5sn snapshot polling +
+// broadcast) silindi. Saliesine fanout `MARKET_PRICE_UPDATE_CHANNEL`
+// Redis Pub/Sub subscriber'ında — binance.service.ts her flush'ta
+// (~500ms) publish eder, sıfır gecikmeyle client'a iletilir.
 
 function sendToClient(userId: string, message: object) {
   const clientInfo = clients.get(userId);
