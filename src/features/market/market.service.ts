@@ -80,7 +80,11 @@ async function getCoinGeckoChart(symbol: string, days: number): Promise<number[]
   const coinId = SYMBOL_TO_COINGECKO[symbol];
   if (!coinId) return [];
 
-  const cgDays = days > 365 ? 'max' : days;
+  // 2026-05-03 — CoinGecko free tier `days=max` çoğu zaman 401/403 dönüyor
+  // (Pro endpoint). 365'e cap'liyoruz ki ALL sekmesi boş gelmesin. Free
+  // tier 365 day'e kadar interval=daily veriyor — kullanıcıya yıllık
+  // history yeterli, "max" Pro tier upgrade ile gelecek.
+  const cgDays = Math.min(days, 365);
   const cacheKey = `market:chart:${coinId}:${cgDays}`;
   const cached = await redisClient.get(cacheKey);
   if (cached) return JSON.parse(cached);
@@ -93,7 +97,7 @@ async function getCoinGeckoChart(symbol: string, days: number): Promise<number[]
     });
 
     const prices = data.prices || [];
-    const ttl = days <= 1 ? 60 : days > 365 ? 3600 : 300;
+    const ttl = cgDays <= 1 ? 60 : cgDays >= 365 ? 3600 : 300;
     await redisClient.setEx(cacheKey, ttl, JSON.stringify(prices));
     return prices;
   } catch (err: any) {

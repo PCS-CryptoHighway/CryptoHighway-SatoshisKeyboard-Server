@@ -30,6 +30,19 @@ export const processCoinGeckoProxy = async () => {
     const now = Date.now();
     const pipeline = redisClient.multi();
 
+    // 2026-05-03 — Resolution boundary check.
+    // Eski: cron her 30s'de 3 key'e (1s/1m/1h) AYNI tick'i yazıyordu, sadece
+    // retention farklıydı → 1s ve 1m kullanıcıya aynı görünüyordu.
+    // Yeni: 1m sadece dakika başında, 1h sadece saat başında yazılır →
+    // gerçek resolution farkı (1s=her 30s, 1m=her dakika, 1h=her saat).
+    const PREV_RUN_INTERVAL_MS = 30 * 1000;
+    const minuteSlotNow = Math.floor(now / 60_000);
+    const minuteSlotPrev = Math.floor((now - PREV_RUN_INTERVAL_MS) / 60_000);
+    const hourSlotNow = Math.floor(now / 3_600_000);
+    const hourSlotPrev = Math.floor((now - PREV_RUN_INTERVAL_MS) / 3_600_000);
+    const isMinuteBoundary = minuteSlotNow !== minuteSlotPrev;
+    const isHourBoundary = hourSlotNow !== hourSlotPrev;
+
     for (const coin of AIMED_TECHNOLOGIES) {
       if (!data[coin]?.usd) continue;
       const price = data[coin].usd;
@@ -41,17 +54,21 @@ export const processCoinGeckoProxy = async () => {
       // Tick history — sorted set (score = timestamp ms, value = "timestamp:price")
       const tickValue = `${now}:${price}`;
 
-      // 1s resolution (her 30s'de bir tick)
+      // 1s resolution: her cron run (30s) — son 10 dakika
       pipeline.zAdd(`market:ticks:${symbol}:1s`, { score: now, value: tickValue });
       pipeline.zRemRangeByScore(`market:ticks:${symbol}:1s`, 0, now - TICK_RETENTION['1s'] * 1000);
 
-      // 1m resolution (her 30s'de bir tick, 2 saat tutulur)
-      pipeline.zAdd(`market:ticks:${symbol}:1m`, { score: now, value: tickValue });
-      pipeline.zRemRangeByScore(`market:ticks:${symbol}:1m`, 0, now - TICK_RETENTION['1m'] * 1000);
+      // 1m resolution: sadece dakika boundary (her dakika 1 tick) — son 2 saat
+      if (isMinuteBoundary) {
+        pipeline.zAdd(`market:ticks:${symbol}:1m`, { score: now, value: tickValue });
+        pipeline.zRemRangeByScore(`market:ticks:${symbol}:1m`, 0, now - TICK_RETENTION['1m'] * 1000);
+      }
 
-      // 1h resolution (her 30s'de bir tick, 7 gün tutulur)
-      pipeline.zAdd(`market:ticks:${symbol}:1h`, { score: now, value: tickValue });
-      pipeline.zRemRangeByScore(`market:ticks:${symbol}:1h`, 0, now - TICK_RETENTION['1h'] * 1000);
+      // 1h resolution: sadece saat boundary (her saat 1 tick) — son 7 gün
+      if (isHourBoundary) {
+        pipeline.zAdd(`market:ticks:${symbol}:1h`, { score: now, value: tickValue });
+        pipeline.zRemRangeByScore(`market:ticks:${symbol}:1h`, 0, now - TICK_RETENTION['1h'] * 1000);
+      }
     }
 
     await pipeline.exec();

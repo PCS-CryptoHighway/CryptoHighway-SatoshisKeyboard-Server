@@ -84,6 +84,16 @@ async function flushPricesToRedis() {
     const pipeline = redisClient.multi();
     const now = Date.now();
 
+    // 2026-05-03 — Resolution boundary check (binance flush 500ms cadence).
+    // 1s key her flush'ta yazılır (high-frequency); 1m sadece dakika
+    // boundary'sinde, 1h sadece saat boundary'sinde — gerçek resolution
+    // farkı sağlanır (1s saniyelik granularity, 1m dakikalık, 1h saatlik).
+    const FLUSH_INTERVAL_MS = 500;
+    const isMinuteBoundary =
+      Math.floor(now / 60_000) !== Math.floor((now - FLUSH_INTERVAL_MS) / 60_000);
+    const isHourBoundary =
+      Math.floor(now / 3_600_000) !== Math.floor((now - FLUSH_INTERVAL_MS) / 3_600_000);
+
     for (const [binanceSymbol, price] of priceBuffer.entries()) {
       const mapping = SYMBOL_MAP[binanceSymbol];
       if (!mapping) continue;
@@ -98,14 +108,21 @@ async function flushPricesToRedis() {
       pipeline.setEx(`proxy:price:${coin}`, 60, price.toString());
 
       // 2. Update ticks (For charts/history)
+      // 1s: her flush — son 10 dakika
       pipeline.zAdd(`market:ticks:${symbol}:1s`, { score: now, value: tickValue });
       pipeline.zRemRangeByScore(`market:ticks:${symbol}:1s`, 0, now - TICK_RETENTION['1s'] * 1000);
 
-      pipeline.zAdd(`market:ticks:${symbol}:1m`, { score: now, value: tickValue });
-      pipeline.zRemRangeByScore(`market:ticks:${symbol}:1m`, 0, now - TICK_RETENTION['1m'] * 1000);
+      // 1m: sadece dakika boundary — son 2 saat
+      if (isMinuteBoundary) {
+        pipeline.zAdd(`market:ticks:${symbol}:1m`, { score: now, value: tickValue });
+        pipeline.zRemRangeByScore(`market:ticks:${symbol}:1m`, 0, now - TICK_RETENTION['1m'] * 1000);
+      }
 
-      pipeline.zAdd(`market:ticks:${symbol}:1h`, { score: now, value: tickValue });
-      pipeline.zRemRangeByScore(`market:ticks:${symbol}:1h`, 0, now - TICK_RETENTION['1h'] * 1000);
+      // 1h: sadece saat boundary — son 7 gün
+      if (isHourBoundary) {
+        pipeline.zAdd(`market:ticks:${symbol}:1h`, { score: now, value: tickValue });
+        pipeline.zRemRangeByScore(`market:ticks:${symbol}:1h`, 0, now - TICK_RETENTION['1h'] * 1000);
+      }
     }
 
     await pipeline.exec();
