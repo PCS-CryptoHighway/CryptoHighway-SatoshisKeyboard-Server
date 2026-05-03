@@ -81,18 +81,28 @@ async function flushPricesToRedis() {
   const snapshot: Record<string, number> = {};
 
   try {
-    const pipeline = redisClient.multi();
     const now = Date.now();
+    const currentMinuteSlot = Math.floor(now / 60_000);
+    const currentHourSlot = Math.floor(now / 3_600_000);
 
-    // 2026-05-03 — Resolution boundary check (binance flush 500ms cadence).
-    // 1s key her flush'ta yazılır (high-frequency); 1m sadece dakika
-    // boundary'sinde, 1h sadece saat boundary'sinde — gerçek resolution
-    // farkı sağlanır (1s saniyelik granularity, 1m dakikalık, 1h saatlik).
-    const FLUSH_INTERVAL_MS = 500;
-    const isMinuteBoundary =
-      Math.floor(now / 60_000) !== Math.floor((now - FLUSH_INTERVAL_MS) / 60_000);
-    const isHourBoundary =
-      Math.floor(now / 3_600_000) !== Math.floor((now - FLUSH_INTERVAL_MS) / 3_600_000);
+    // 2026-05-03 — Live last-point update (canlı son nokta + boundary'de yeni).
+    // 500ms flush cadence ile her cycle'da 1m & 1h key'lerinin son tick
+    // slot'una bakılır:
+    //   • Aynı dakika/saat slot ise → son tick'i zRem + zAdd (replace, fiyat
+    //     değişimi son nokta'da görünür → chart canlı hareket eder)
+    //   • Yeni dakika/saat slot ise → yeni tick append (yeni nokta açılır)
+    // Pre-pipeline read: aktif buffer'daki coin'lerin son 1m/1h tick'leri.
+    const lastTicksBySymbol: Record<string, { last1m?: string; last1h?: string }> = {};
+    for (const [binanceSymbol] of priceBuffer.entries()) {
+      const mapping = SYMBOL_MAP[binanceSymbol];
+      if (!mapping) continue;
+      const { symbol } = mapping;
+      const [last1m] = await redisClient.zRange(`market:ticks:${symbol}:1m`, -1, -1);
+      const [last1h] = await redisClient.zRange(`market:ticks:${symbol}:1h`, -1, -1);
+      lastTicksBySymbol[symbol] = { last1m, last1h };
+    }
+
+    const pipeline = redisClient.multi();
 
     for (const [binanceSymbol, price] of priceBuffer.entries()) {
       const mapping = SYMBOL_MAP[binanceSymbol];
@@ -107,22 +117,28 @@ async function flushPricesToRedis() {
       // 1. Update proxy current price (Zero Latency Grid Feed will read this)
       pipeline.setEx(`proxy:price:${coin}`, 60, price.toString());
 
-      // 2. Update ticks (For charts/history)
-      // 1s: her flush — son 10 dakika
+      // 2. Tick history — sorted set (score = timestamp ms, value = "timestamp:price")
+      // 1s: her flush (500ms) — son 10 dakika, raw stream
       pipeline.zAdd(`market:ticks:${symbol}:1s`, { score: now, value: tickValue });
       pipeline.zRemRangeByScore(`market:ticks:${symbol}:1s`, 0, now - TICK_RETENTION['1s'] * 1000);
 
-      // 1m: sadece dakika boundary — son 2 saat
-      if (isMinuteBoundary) {
-        pipeline.zAdd(`market:ticks:${symbol}:1m`, { score: now, value: tickValue });
-        pipeline.zRemRangeByScore(`market:ticks:${symbol}:1m`, 0, now - TICK_RETENTION['1m'] * 1000);
+      // 1m: aynı dakika ise son tick'i replace, yeni dakika ise append
+      const last1m = lastTicksBySymbol[symbol]?.last1m;
+      const last1mSlot = last1m ? Math.floor(parseInt(last1m.split(':')[0]) / 60_000) : -1;
+      if (last1mSlot === currentMinuteSlot && last1m) {
+        pipeline.zRem(`market:ticks:${symbol}:1m`, last1m);
       }
+      pipeline.zAdd(`market:ticks:${symbol}:1m`, { score: now, value: tickValue });
+      pipeline.zRemRangeByScore(`market:ticks:${symbol}:1m`, 0, now - TICK_RETENTION['1m'] * 1000);
 
-      // 1h: sadece saat boundary — son 7 gün
-      if (isHourBoundary) {
-        pipeline.zAdd(`market:ticks:${symbol}:1h`, { score: now, value: tickValue });
-        pipeline.zRemRangeByScore(`market:ticks:${symbol}:1h`, 0, now - TICK_RETENTION['1h'] * 1000);
+      // 1h: aynı saat ise replace, yeni saat ise append
+      const last1h = lastTicksBySymbol[symbol]?.last1h;
+      const last1hSlot = last1h ? Math.floor(parseInt(last1h.split(':')[0]) / 3_600_000) : -1;
+      if (last1hSlot === currentHourSlot && last1h) {
+        pipeline.zRem(`market:ticks:${symbol}:1h`, last1h);
       }
+      pipeline.zAdd(`market:ticks:${symbol}:1h`, { score: now, value: tickValue });
+      pipeline.zRemRangeByScore(`market:ticks:${symbol}:1h`, 0, now - TICK_RETENTION['1h'] * 1000);
     }
 
     await pipeline.exec();
