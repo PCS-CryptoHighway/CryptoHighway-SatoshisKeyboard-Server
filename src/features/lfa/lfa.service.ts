@@ -296,22 +296,6 @@ export class LFAService {
             }
         }
 
-        // Plan §60 PASS 18 — temporary Onegetsu Omegatsu math telemetry.
-        // User raporu: phase'de Onegetsu +100 yerine 40-60 görünüyor. SSH:
-        //   pm2 logs cryptohighway --lines 200 | grep onegetsu
-        // ile delta + multiplier doğrulanır. Bug netleşince log kaldırılır.
-        if (payload.action === "Onegetsu" && isOmegatsuActive) {
-            logger.info('lfa.onegetsu.omegatsu.modulator', {
-                userId,
-                baseCombo: baseStats.combo,
-                comboDamageBonus: effects.comboDamageBonus,
-                cpsMasterLimit: effects.cpsMasterLimit,
-                appliedCombo,
-                comboBefore: currentState?.combo ?? '0',
-                omegatsuEndTs: currentState?.omegatsu_end_ts,
-            });
-        }
-
         try {
             const updatedState = await processBiologicalInput(
                 userId,

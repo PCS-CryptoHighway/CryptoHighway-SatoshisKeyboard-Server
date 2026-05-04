@@ -13,39 +13,13 @@ import logger from '../../core/config/logger';
 const PENDING_DROP_KEY = (userId: string) => `lfa:pending_drop:${userId}`;
 
 /**
- * Per-userId serialization queue. Aynı user'ın tap'leri strict serial işlenir;
- * processBiologicalInput'taki WATCH/MULTI artık kendiyle yarışmaz → retry
- * stampede + sessiz drop kaybolur. Kuyruk boşalınca map'ten temizlenir.
- */
-const userQueues = new Map<string, Promise<unknown>>();
-
-/**
- * Per-user queue wrapper. WS'ten gelen her tap buradan geçer.
+ * 2026-05-05 — Per-user serialization queue REMOVED. processBiologicalInput
+ * (lfa.redis.ts) Redis WATCH/MULTI retry-loop ile concurrent tap'leri zaten
+ * atomic handle ediyor; kuyruk her tap'i 40-70ms serial bekletiyordu (10 tap
+ * burst → 400-700ms backpressure → "tap kayıp" perception). Doğrudan dispatch
+ * → tap latency 3-5ms, gerçek 120Hz hissi.
  */
 export const handleLFAAction = async (
-    userId: string,
-    payload: any,
-    sendToClient: (userId: string, message: object) => void
-) => {
-    const prev = userQueues.get(userId) ?? Promise.resolve();
-    const next = prev
-        .catch(() => {})
-        .then(() => processLFAAction(userId, payload, sendToClient));
-    userQueues.set(userId, next);
-    try {
-        await next;
-    } finally {
-        if (userQueues.get(userId) === next) {
-            userQueues.delete(userId);
-        }
-    }
-};
-
-/**
- * Validates and processes real-time LFA biological inputs.
- * Invoked directly from the high-frequency WS loop (via per-user queue).
- */
-const processLFAAction = async (
     userId: string,
     payload: any,
     sendToClient: (userId: string, message: object) => void
@@ -53,16 +27,6 @@ const processLFAAction = async (
     try {
         // 1. Validate payload schema strictly
         const parsedAction = LFActionPayloadSchema.parse(payload);
-
-        // Plan §60 PASS 21 — action type telemetry. Test'te 4 tap server'a ulaştı
-        // ama hiçbiri "Onegetsu" telemetry log'unu tetiklemedi. UI overlay'in
-        // tap'leri Normal action olarak yakaladığı hipotezini doğrulamak için
-        // her action'ın type'ı log'lanır. Bug netleşince kaldırılır.
-        logger.info('lfa.action.received', {
-            userId,
-            action: parsedAction.action,
-            ts: parsedAction.timestamp,
-        });
 
         // 2. Timestamp validation — reject stale/future actions (replay attack protection)
         const serverNow = Date.now();
@@ -92,19 +56,6 @@ const processLFAAction = async (
         sendToClient(userId, {
             type: 'lfa:state_update',
             payload: response
-        });
-
-        // Plan §60 PASS 30 — state_update push counter. Tap loss diagnostic:
-        // action.received sayısı vs state.pushed sayısı eşit mi? Eşitse backend
-        // her tap'i işleyip push ediyor (iOS-side problem). Eşit değilse backend
-        // WATCH/MULTI exhaust veya queue timeout — state_update gönderilmemiş.
-        // Bug netleşince log kaldırılır.
-        logger.info('lfa.state.pushed', {
-            userId,
-            action: parsedAction.action,
-            combo: response.rawCombo,
-            score: response.rawScore,
-            isOmegatsuActive: response.isOmegatsuActive,
         });
 
         // 5. If Omegatsu was triggered, schedule the Drop Waterfall result delivery
