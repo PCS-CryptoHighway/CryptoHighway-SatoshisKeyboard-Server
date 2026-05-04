@@ -240,6 +240,28 @@ export class LFAService {
             }
         }
 
+        // 2026-05-05 — Spec audit fix: Onegetsu phase'de YASAK.
+        // Spec NOTE: "Omegatsu'da 3.7 saniye boyunca sadece Normal veya
+        // Dash ile action alınabilir." Frontend rightButton already gates
+        // on isOmegatsuActive, but backend defensive: race-anında server
+        // tarafında da reject. ÖNEMLİ: P1X cost gate'inden ÖNCE çalışır →
+        // 1M P1X yanlış withdraw edilmez.
+        if (payload.action === "Onegetsu" && isOmegatsuActive) {
+            logger.info('lfa.onegetsu.rejected.duringPhase', { userId });
+            return {
+                rawCombo: currentState?.combo ?? "0",
+                displayCombo: formatHugeNumber(currentState?.combo ?? "0"),
+                rawScore: currentState?.score ?? "0",
+                displayScore: formatHugeNumber(currentState?.score ?? "0"),
+                isOmegatsuActive: true,
+                isOmegatsuTriggered: false,
+                p1xEarned: "0",
+                fireStacks: parseInt(currentState?.fire_stacks ?? "0", 10),
+                actionRejected: true,
+                rejectionReason: "ONEGETSU_FORBIDDEN_DURING_PHASE",
+            };
+        }
+
         // ATACK_MASTER: +comboDamageBonus per action
         if (effects.comboDamageBonus > 0 && appliedCombo > 0) {
             appliedCombo += effects.comboDamageBonus;

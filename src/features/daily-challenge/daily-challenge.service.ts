@@ -21,7 +21,12 @@
  *   omegatsu duration). Modifier is metadata; client interprets.
  */
 
-import { getModifierForDate, DailyChallengeModifier } from './daily-challenge.config';
+import {
+  getModifierForDate,
+  getMarketOfferForDate,
+  DailyChallengeModifier,
+  MarketOffer,
+} from './daily-challenge.config';
 import logger from '../../core/config/logger';
 import redisClient from '../../core/config/redis';
 import prisma from '../../core/config/db';
@@ -35,6 +40,11 @@ export interface TodayChallengeResponse {
   modifier: DailyChallengeModifier;
   resetsAt: string;         // ISO datetime — when next challenge replaces this one
   serverTime: string;       // ISO datetime — current server clock for client drift sanity
+  /// 2026-05-05 — Daily server-issued market position offer. Her gün present
+  /// (admin panel post-launch DB-driven olunca DB'den okunacak; şimdilik
+  /// `getMarketOfferForDate` deterministik default üretir). iOS bu alanla
+  /// "Take Today's Position" CTA'sını sayfada gösterir.
+  marketOffer?: MarketOffer;
 }
 
 export interface UserChallengeStatus {
@@ -84,10 +94,15 @@ export const getTodayChallenge = (): TodayChallengeResponse => {
   const utcMidnightTomorrow = new Date(utcMidnightToday.getTime() + 24 * 60 * 60 * 1000);
 
   const modifier = getModifierForDate(utcMidnightToday);
+  // 2026-05-05 — marketOffer her gün servis ediliyor. Modifier rotation
+  // kendi LFA challenge metadata'sını koruyor; marketOffer paralel paket.
+  // Admin panel post-launch DB-driven olunca DB'den okunacak.
+  const marketOffer = getMarketOfferForDate(utcMidnightToday);
 
   logger.debug('dailyChallenge.today.served', {
     modifierId: modifier.id,
     date: utcMidnightToday.toISOString(),
+    marketOffer: `${marketOffer.coin}/${marketOffer.side}`,
   });
 
   return {
@@ -95,6 +110,7 @@ export const getTodayChallenge = (): TodayChallengeResponse => {
     modifier,
     resetsAt: utcMidnightTomorrow.toISOString(),
     serverTime: now.toISOString(),
+    marketOffer,
   };
 };
 

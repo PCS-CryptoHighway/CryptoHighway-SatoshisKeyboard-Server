@@ -25,6 +25,46 @@ export type DailyChallengeModifier = {
   targetScore: number;     // chain count threshold
 };
 
+/**
+ * 2026-05-05 — Daily MARKET position offer.
+ *
+ * User spec: "buradaki tus CryptoMarket te secili o gun admin panelinden
+ * sunucudan gelen hazir girili market pozisyonu vericek tek coinden ama
+ * oyuncu onu o an isterse attacktan reinforce a bile cevirebilir pozisyon
+ * alacak."
+ *
+ * Admin panel (post-launch DB-driven) hazır olunca DB'den okunur. Şimdilik
+ * `getMarketOfferForDate` deterministik default üretir — coin + side her gün
+ * rotates. Modifier rotation'a ek olarak yan yana servis edilir; bağımsız.
+ */
+export type MarketOffer = {
+  coin: 'BTC' | 'ETH' | 'SOL';
+  side: 'ATTACK' | 'REINFORCE';
+  sizeP1x: number;
+  leverage: number;
+  note?: string;
+};
+
+/**
+ * Deterministic daily market offer. Coin BTC→ETH→SOL döner, side
+ * ATTACK↔REINFORCE alternat, baseline 10 000 P1X 5×.
+ */
+export function getMarketOfferForDate(date: Date): MarketOffer {
+  const dayKey = Math.floor(date.getTime() / (24 * 60 * 60 * 1000));
+  const coins: MarketOffer['coin'][] = ['BTC', 'ETH', 'SOL'];
+  const coin = coins[dayKey % coins.length] ?? 'BTC';
+  const side: MarketOffer['side'] = (dayKey % 2 === 0) ? 'REINFORCE' : 'ATTACK';
+  return {
+    coin,
+    side,
+    sizeP1x: 10_000,
+    leverage: 5,
+    note: side === 'REINFORCE'
+      ? `Daily brief: ${coin} momentum bias long.`
+      : `Daily brief: ${coin} momentum bias short.`,
+  };
+}
+
 export const DAILY_CHALLENGE_MODIFIERS: DailyChallengeModifier[] = [
   {
     id: 'FIRE_ONLY',
