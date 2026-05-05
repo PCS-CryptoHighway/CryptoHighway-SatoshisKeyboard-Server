@@ -77,7 +77,7 @@ async function main() {
     {
       itemCode: 'OMEGATSU_MASTER',
       name: 'OmegatsuMaster',
-      description: 'Multiplies damage during Omegatsu boss phase. Level determines multiplier.',
+      description: 'Set-completion item for the Omegatsu badge tier. Wearing it counts toward your active LFA equipment set; phase damage amplification currently scales with consecutive streak days, not item level.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433060.png',
       status: 'ACTIVE',
       consumable: false,
