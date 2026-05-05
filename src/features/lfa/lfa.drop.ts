@@ -16,6 +16,48 @@ const TIER_LEVEL_MAP: Record<string, number> = {
 /** Basic tier consumable item codes (Gold & Scrolls) */
 const BASIC_CONSUMABLE_CODES = ['GOLD', 'REFINEMENT_BOOST_SCROLL', 'REFINEMENT_COPY_SCROLL'];
 
+/**
+ * Drop awarded → ensure a TradePair (TechNetwork) exists with GOLD as quote.
+ * The terminal's "Owned" filter joins userItems × tradePairs by baseItemId;
+ * without this pair, drops never appear in the sell list. Pattern matches
+ * the on-demand lazy creation in store.item.service.ts (single source of
+ * shape), but pulled forward to drop time so the user can sell immediately
+ * without first attempting a list-for-sale flow.
+ *
+ * GOLD itself is the quote currency — never paired against itself.
+ * Idempotent via the @@unique([baseItemId, quoteAsset, quoteItemId])
+ * constraint on TechNetwork; concurrent drops of the same item resolve
+ * cleanly through Prisma's upsert.
+ */
+async function ensureTradePairForItem(itemId: string, itemCode: string): Promise<void> {
+    if (itemCode === 'GOLD') return;
+
+    const goldItem = await prisma.item.findFirst({ where: { itemCode: 'GOLD' } });
+    if (!goldItem) {
+        logger.warn(`ensureTradePairForItem: GOLD item missing from DB — pair not created for ${itemCode} (${itemId})`);
+        return;
+    }
+
+    await prisma.techNetwork.upsert({
+        where: {
+            baseItemId_quoteAsset_quoteItemId: {
+                baseItemId: itemId,
+                quoteAsset: 'ITEM',
+                quoteItemId: goldItem.id,
+            },
+        },
+        update: {},
+        create: {
+            baseItemId: itemId,
+            quoteAsset: 'ITEM',
+            quoteItemId: goldItem.id,
+            status: 'ACTIVE',
+            minQuantity: 1,
+            pricePrecision: 2,
+        },
+    });
+}
+
 export interface DropResult {
     itemName: string;
     itemCode: string;
@@ -73,6 +115,8 @@ async function resolveBasicDrop(userId: string): Promise<DropResult | null> {
         create: { userId, itemId: chosen.id, level: 0, quantity: 1 },
     });
 
+    await ensureTradePairForItem(chosen.id, chosen.itemCode);
+
     logger.info(`🎁 Basic Drop: ${chosen.name} granted to ${userId}`);
 
     return {
@@ -111,6 +155,8 @@ async function resolveTieredDrop(userId: string, dropTier: string, level: number
         update: { quantity: { increment: 1 } },
         create: { userId, itemId: chosen.id, level, quantity: 1 },
     });
+
+    await ensureTradePairForItem(chosen.id, chosen.itemCode);
 
     // Build tier display string
     const tierDisplayMap: Record<string, string> = {

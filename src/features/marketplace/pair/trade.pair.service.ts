@@ -296,6 +296,64 @@ export async function update24hStats(): Promise<void> {
   }
 }
 
+/**
+ * One-shot idempotent backfill — for every distinct itemId currently owned
+ * by any user, ensure a TradePair against GOLD exists. Closes the gap for
+ * pre-existing drops awarded before lfa.drop.ts started auto-creating
+ * pairs at award time. Designed to run on every boot: idempotent via the
+ * @@unique([baseItemId, quoteAsset, quoteItemId]) constraint, so repeat
+ * boots are noop-cheap once the catalog is filled.
+ */
+export async function backfillTradePairsForOwnedItems(): Promise<void> {
+  try {
+    const goldItem = await prisma.item.findFirst({ where: { itemCode: 'GOLD' } });
+    if (!goldItem) {
+      logger.warn('tradePair.backfill.skip — GOLD item missing from DB');
+      return;
+    }
+
+    const distinctItems = await prisma.userItem.findMany({
+      select: {
+        itemId: true,
+        item: { select: { itemCode: true } },
+      },
+      distinct: ['itemId'],
+    });
+
+    let upsertedCount = 0;
+    for (const ui of distinctItems) {
+      if (ui.item.itemCode === 'GOLD') continue;
+
+      await prisma.techNetwork.upsert({
+        where: {
+          baseItemId_quoteAsset_quoteItemId: {
+            baseItemId: ui.itemId,
+            quoteAsset: 'ITEM',
+            quoteItemId: goldItem.id,
+          },
+        },
+        update: {},
+        create: {
+          baseItemId: ui.itemId,
+          quoteAsset: 'ITEM',
+          quoteItemId: goldItem.id,
+          status: TechNetworkStatus.ACTIVE,
+          minQuantity: 1,
+          pricePrecision: 2,
+        },
+      });
+      upsertedCount++;
+    }
+
+    logger.info('tradePair.backfill.success', {
+      distinctOwnedItems: distinctItems.length,
+      upsertedCount,
+    });
+  } catch (error) {
+    logger.error('tradePair.backfill.error', { error });
+  }
+}
+
 function mapToTradePairView(pair: any): TradePairView {
   const isUSD = pair.quoteAsset === 'P1X';
   const usdImageUrl =

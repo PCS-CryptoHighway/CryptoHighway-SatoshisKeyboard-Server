@@ -7,6 +7,7 @@ import { initRedis } from './core/config/redis';
 import { initializeRedisSubscriptionsForWs, initWebSocketServer } from './sockets/wssOnline';
 import { initializeJobs } from './jobs/scheduler';
 import { startBinancePriceStream } from './features/market/binance.service';
+import { backfillTradePairsForOwnedItems } from './features/marketplace/pair/trade.pair.service';
 
 const PORT = 3000;
 const HOST = process.env.HOST || '127.0.0.1'; // Lokal için 127.0.0.1 iyi
@@ -47,6 +48,11 @@ async function bootstrap() {
     if (!redisReady) {
       logger.warn('🚨 Redis not connected! Real-time updates via WebSocket WILL NOT WORK!');
     }
+    // Drop'lardan önce alınmış item'ler için pair garantile (idempotent,
+    // fire-and-forget). Auto-pair-on-drop fix yalnızca yeni drop'ları
+    // kapsıyor; pre-existing inventory'nin terminal'de Owned olarak
+    // görünmesi için bu backfill gerekli.
+    void backfillTradePairsForOwnedItems();
   });
 }
 
