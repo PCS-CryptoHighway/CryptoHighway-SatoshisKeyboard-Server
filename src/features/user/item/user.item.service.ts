@@ -17,6 +17,7 @@ import prisma from '../../../core/config/db';
 import { reserveItemCommandSchema, transferItemCommandSchema } from './user.item.schema';
 import { TxOnly, Tx } from '../../../core/config/db';
 import { syncBadgeOnEquipChange } from '../../v3-badge/badge.service';
+import { invalidateEquippedEffectsCache } from '../../lfa/lfa.service';
 
 /** Kullanıcının item'larını listeler (paged/list) — availableQuantity her zaman hesaplanır. */
 export async function getUserItems(req: ListItemRequest, userId: string) {
@@ -753,6 +754,13 @@ export async function equipUserItem(
     // Badge paragon otomatik senkronizasyonu
     syncBadgeOnEquipChange(userId, gameSlug).catch(e => logger.warn('[Badge] sync failed after equip', e));
 
+    // 2026-05-05 — Faz 2.1: LFA equipment effects cache 30s TTL ile çalışıyordu;
+    // user item taktığında 0-30s bonus invisible kalıyordu. Equip sonrası cache
+    // invalidate → bonus anında devreye girer.
+    if (gameSlug === 'lfa') {
+      invalidateEquippedEffectsCache(userId);
+    }
+
     return { ...equipment, name: equipment.userItem.item.name, itemCode: equipment.userItem.item.itemCode, imageUrl: equipment.userItem.item.imageUrl, availableQuantity: equipment.userItem.quantity, equippedCount: 1 };
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -780,6 +788,12 @@ export async function unequipUserItem(userId: string, gameSlug: string, slot: nu
 
     // Badge paragon otomatik senkronizasyonu — set kırıldıysa badge deaktif
     syncBadgeOnEquipChange(userId, gameSlug).catch(e => logger.warn('[Badge] sync failed after unequip', e));
+
+    // 2026-05-05 — Faz 2.1: equip ile aynı mantık, çıkarınca da cache temizle
+    // ki kalan slot effects taze hesaplansın.
+    if (gameSlug === 'lfa') {
+      invalidateEquippedEffectsCache(userId);
+    }
 
     return { unequipped: true, equippedCount: 0 };
   } catch (error) {

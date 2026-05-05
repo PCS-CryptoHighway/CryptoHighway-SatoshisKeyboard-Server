@@ -2,6 +2,7 @@ import prisma from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
 import { calculateItemStats, ITEM_BLUEPRINTS } from '../items/item.blueprint';
 import logger from '../../core/config/logger';
+import { invalidateEquippedEffectsCache } from '../lfa/lfa.service';
 
 // ============================================================
 // SLOT → MODULE MAPPING
@@ -205,6 +206,13 @@ export const selectBadgePassive = async (
 
   logger.info('[Badge] passive selected', { userId, slot, itemCode, paragon });
 
+  // 2026-05-05 — Faz 2.1: badge passive değişimi LFA equipped effects
+  // hesabını etkiliyor (lfa.service.ts'te `userBadge.selectedPassive`
+  // fallback effect olarak applyItemEffect ile uygulanıyor). Cache temizle.
+  if (gameSlug === 'lfa') {
+    invalidateEquippedEffectsCache(userId);
+  }
+
   return getBadgeSlot(userId, slot);
 };
 
@@ -258,4 +266,10 @@ export const syncBadgeOnEquipChange = async (userId: string, gameSlug: string): 
       logger.debug('[Badge] deactivated (set incomplete)', { userId, slot });
     }
   });
+
+  // 2026-05-05 — Faz 2.1: equip/unequip sonrası bu fonksiyon çağrılır;
+  // badge paragon ya da varlığı değişti → LFA effects cache temizle.
+  if (gameSlug === 'lfa') {
+    invalidateEquippedEffectsCache(userId);
+  }
 };
