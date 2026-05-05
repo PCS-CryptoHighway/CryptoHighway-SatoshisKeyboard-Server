@@ -260,6 +260,46 @@ export const recordActivity = async (
   throw lastError ?? new Error('recordActivity: max retries exhausted');
 };
 
+/**
+ * 2026-05-05 — Daily streak gateway. User spec: "tier1 için 1280 day streak;
+ * lfa or cryptomarket or daily challenge or terminal — daily ANY action
+ * streaks accumulate 1 per day."
+ *
+ * Gerçekleme: auth middleware (REST) + WS connection accept'ten çağrılır.
+ * In-memory cache (userId → utcDateKey) sayesinde 1 DB hit/kullanıcı/gün.
+ * Cache miss → recordActivity (idempotent, gün içinde tekrar çağrı no-op).
+ * Cache hit → instant return, network/DB cost 0.
+ *
+ * recordActivity SADECE gün geçişinde streak +1 yapar; aynı gün ikinci çağrı
+ * DB seviyesinde de no-op. In-memory cache sadece ekstra round-trip elimine
+ * eder. Server restart'ta cache sıfırlanır → bir defa DB'ye dokunup tekrar
+ * cache dolar (zarar yok).
+ */
+const dailyStreakFiredCache = new Map<string, string>();
+
+function utcDateKeyToday(): string {
+  const now = new Date();
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+  )
+    .toISOString()
+    .slice(0, 10);
+}
+
+export const ensureDailyStreak = async (userId: string): Promise<void> => {
+  const today = utcDateKeyToday();
+  if (dailyStreakFiredCache.get(userId) === today) return;
+
+  try {
+    await recordActivity(userId, 'EXECUTE', 0);
+    dailyStreakFiredCache.set(userId, today);
+  } catch (err) {
+    // Streak gateway non-fatal: hata olsa bile request akışı bozulmaz.
+    // Bir sonraki request retry yapar (cache set edilmedi).
+    logger.warn('dailyStreak.ensure.failed', { userId, err });
+  }
+};
+
 export const resetStreak = async (userId: string) => {
   const progress = await getOrCreateProgress(userId);
   const newLevel = computeLevel({ currentStreak: 0, paidTier: progress.paidTier });

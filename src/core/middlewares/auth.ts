@@ -5,6 +5,7 @@ import { HttpError } from '../types/error';
 import logger from '../config/logger';
 import prisma from '../config/db';
 import { SecurityContext, setSecureContext } from '../config/context';
+import { ensureDailyStreak } from '../../features/mission/mission.progress.service';
 
 /**
  * Verilen kullanıcı için roller ve izinlerden oluşan `SecurityContext` üretir.
@@ -77,6 +78,12 @@ export async function authenticator(req: AuthRequest, _res: Response, next: Next
     }
 
     req.user = decodedToken;
+
+    // 2026-05-05 — Daily streak gateway. User spec: günde herhangi bir action
+    // = +1 streak. ensureDailyStreak in-memory cache + idempotent recordActivity
+    // ile günde bir kez DB'ye dokunur. Fire-and-forget — auth path bloklanmaz.
+    void ensureDailyStreak(decodedToken.uid);
+
     const ctx = await getSecurityContext(decodedToken.uid);
     setSecureContext(ctx, async () => next());
   } catch (error) {
