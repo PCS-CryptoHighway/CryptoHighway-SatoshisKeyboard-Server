@@ -191,7 +191,16 @@ export const processBiologicalInput = async (
       let fireLastStackTs = parseInt(data.fire_last_stack_ts ?? "0", 10);
       let fireApsAccumulator = parseInt(data.fire_aps_accumulator ?? "0", 10);
 
-      if (hasFireItem) {
+      // 2026-05-05 — Ultimate hem combo hem ateş yüklerini consume eder.
+      // User direktifi: "ultimate patlatınca hem combo hem yükler tüketilmeli."
+      // Combo zaten yukarıda Ultimate path'inde 2'ye düşürülüyor; fire stacks
+      // burada zeroed. fire_active_users set'inden de çıkarılır.
+      if (actionType === "Ultimate") {
+          fireStacks = 0;
+          fireApsAccumulator = 0;
+          fireLastStackTs = 0;
+          redisClient.sRem("lfa:fire_active_users", userId).catch(() => {});
+      } else if (hasFireItem) {
           // 100s expiry check
           if (fireStacks > 0 && fireLastStackTs > 0 && (nowMs - fireLastStackTs) >= 100000) {
               fireStacks = 0;
