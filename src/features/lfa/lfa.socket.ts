@@ -65,13 +65,27 @@ export const handleLFAAction = async (
                     const finalState = await getLFAState(userId);
                     if (!finalState) return;
 
+                    // 2026-05-05 — Faz 3.1: consumed_combo defensive guard.
+                    // Redis snapshot loss durumu (server crash + persistence
+                    // gecikme) consumed_combo "0" döndürebilir → user "boss
+                    // yendim drop yok" görür. response.rawCombo (Omegatsu
+                    // tetikleyen state'teki combo) fallback olarak kullanılır;
+                    // pending drop key zaten 5dk TTL recovery için var.
+                    let consumedCombo = finalState.consumed_combo ?? "0";
+                    if (consumedCombo === "0" || !consumedCombo) {
+                        consumedCombo = response.rawCombo ?? "0";
+                        logger.warn('lfa.consumed_combo.fallback', {
+                            userId,
+                            redisValue: finalState.consumed_combo,
+                            fallbackTo: consumedCombo,
+                        });
+                    }
+
                     // Drop tier sadece consumed_combo'ya göre hesaplanır.
                     // Streak'in etkisi: Omegatsu fazı sırasında combo çarpanı zaten
                     // streakDays ile çarpılmıştı (lfa.redis.ts), yani consumed_combo'ya
                     // streak amplification yansımış halde. Burada ek streak parametresi yok.
-                    const dropTier = LFAWaterfallService.calculateDrop(
-                        finalState.consumed_combo ?? "0",
-                    );
+                    const dropTier = LFAWaterfallService.calculateDrop(consumedCombo);
 
                     logger.info(`🔥 LFA Boss Slain for ${userId}! \nPeak APS: ${finalState.peak_aps} \nBiological Score: ${finalState.score} \nDROP ROLLED: ${dropTier}`);
 
