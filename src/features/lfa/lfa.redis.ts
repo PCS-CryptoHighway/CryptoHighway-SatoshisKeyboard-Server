@@ -53,6 +53,10 @@ export const processBiologicalInput = async (
   /// 10 üzerine eklenir (10 + N × streakMul). User direktifi: literal her +1
   /// level = +1 multiplier, NO cap. L11010 PRISM_REFRACTOR → +11010 → 11020×.
   phaseMultiplierBonus: number = 0,
+  /// 2026-05-05 — FIRE_MASTER stack cap. Item level (ya da badge passive
+  /// paragon) = max stack count. Eski kod cap'i ignore ediyordu (unbounded).
+  /// 0 ise FIRE_MASTER yok demek; hasFireItem zaten false döner.
+  fireStackLimit: number = 0,
 ): Promise<LFARedisState> => {
   const key = getKey(userId);
   // Plan §60 PASS 31 — retry max 20 → 50 defensive. Rapid tap (35+ APS)
@@ -198,14 +202,20 @@ export const processBiologicalInput = async (
           const apsValue = parseInt(addedAps, 10) || 0;
           fireApsAccumulator += apsValue;
 
-          // 10 APS birikince 1 stack ekle
-          while (fireApsAccumulator >= 10) {
+          // 2026-05-05 — fireStackLimit cap enforcement. Önceden cap yoktu;
+          // şimdi item level = max stack. Cap'e ulaşınca accumulator artmaya
+          // devam etmez (overflow drop).
+          while (fireApsAccumulator >= 10 && fireStacks < fireStackLimit) {
               fireStacks += 1;
               fireApsAccumulator -= 10;
               // Only set timestamp on the FIRST stack so the 100s timer is consistent
               if (fireLastStackTs === 0) {
                   fireLastStackTs = nowMs;
               }
+          }
+          // Cap'e ulaştıysa accumulator'ı daha fazla biriktirme (sızıntı önle).
+          if (fireStacks >= fireStackLimit) {
+              fireApsAccumulator = 0;
           }
 
           // Fire stack aktif → active set'e ekle (worker tarar)

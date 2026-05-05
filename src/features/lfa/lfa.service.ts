@@ -71,6 +71,11 @@ interface EquippedItemEffects {
     cpsMasterLimit: number;
     mugetsuMultiplier: number;
     hasFireItem: boolean;
+    /// 2026-05-05 — FIRE_MASTER stack cap. Blueprint stat'ı `fireStackLimit`
+    /// kodda hiçbir yerde okunmuyordu → user paragon 34030 selectedPassive
+    /// olsa bile cap'siz davranıyordu (random benefit). Şimdi item level =
+    /// max stack count (APS_MASTER pattern'i ile aynı).
+    fireStackLimit: number;
     /// 2026-05-05 — PRISM_REFRACTOR. Equipped item level'ı literal olarak
     /// Omegatsu phase multiplier'a eklenir (base 10 → 10+N). Stack'ler
     /// (multi-slot) defensive olarak += ile toplanır.
@@ -83,6 +88,7 @@ async function getEquippedItemEffects(userId: string): Promise<EquippedItemEffec
         cpsMasterLimit: 0,
         mugetsuMultiplier: 0,
         hasFireItem: false,
+        fireStackLimit: 0,
         phaseMultiplierBonus: 0,
     };
 
@@ -178,6 +184,10 @@ function applyItemEffect(effects: EquippedItemEffects, itemCode: string, level: 
 
     if (itemCode === 'FIRE_MASTER') {
         effects.hasFireItem = true;
+        // 2026-05-05 — Item level = max stack cap (APS_MASTER pattern). Badge
+        // passive olarak da çalışır (paragon level olarak gelir). Eski kod
+        // sadece boolean true ediyor, level/paragon görmezden geliniyordu.
+        effects.fireStackLimit = Math.max(effects.fireStackLimit, level);
     }
 
     // 2026-05-05 — PRISM_REFRACTOR. User direktifi: her +1 level = +1 multiplier
@@ -317,6 +327,7 @@ export class LFAService {
                 payload.action,
                 streakDaysAtOmegatsu,
                 effects.phaseMultiplierBonus,
+                effects.fireStackLimit,
             );
 
             // 5. Ultimate P1X Reward — deposit consumed_combo x 1 P1X instantly
