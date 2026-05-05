@@ -26,12 +26,11 @@ export const getTodayChallengeHandler = async (
 };
 
 /**
- * POST /admin/daily-market-offer
- * Admin-only: create new sticky daily market offer.
- * Body: { coin, side, sizeP1x, leverage, note? }
- *
- * 2026-05-05 — Apple compliance: bu endpoint sadece web admin paneli
- * tarafından çağrılır. iOS app erişmez. Auth + role check route layer'ında.
+ * POST /daily-challenge/admin/market-offer
+ * Apple compliance: bu endpoint sadece WEB admin paneli tarafından çağrılır.
+ * iOS app erişmez. App user-auth'undan TAMAMEN ayrı: Firebase ID token
+ * KULLANMAZ; bunun yerine `ADMIN_API_SECRET` env var ile X-Admin-Secret
+ * header üzerinden doğrulanır. Hiçbir uygulama hesabı admin olamaz.
  */
 export const setDailyMarketOfferHandler = async (
   req: AuthRequest,
@@ -39,8 +38,14 @@ export const setDailyMarketOfferHandler = async (
   next: NextFunction,
 ) => {
   try {
-    const userId = req.user?.uid;
-    if (!userId) throw new HttpError(401, 'Unauthorized');
+    const expectedSecret = process.env.ADMIN_API_SECRET;
+    if (!expectedSecret) {
+      throw new HttpError(500, 'ADMIN_API_SECRET not configured');
+    }
+    const provided = req.header('X-Admin-Secret');
+    if (!provided || provided !== expectedSecret) {
+      throw new HttpError(401, 'Invalid admin secret');
+    }
 
     const { coin, side, sizeP1x, leverage, note } = req.body ?? {};
     if (!coin || typeof coin !== 'string') {
@@ -64,7 +69,7 @@ export const setDailyMarketOfferHandler = async (
       sizeP1x: numSize,
       leverage: numLev,
       note: note != null ? String(note) : undefined,
-      createdBy: userId,
+      createdBy: 'web-admin',
     });
     res.status(201).json({ data: result });
   } catch (error) {

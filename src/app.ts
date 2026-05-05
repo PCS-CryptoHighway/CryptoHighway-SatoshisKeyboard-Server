@@ -57,6 +57,7 @@ import v3BadgeRouter from './features/v3-badge/badge.route';
 import v3ExchangeRouter from './features/v3-exchange/exchange.route';
 import v3PromptRouter from './features/v3-prompt/prompt.route';
 import dailyChallengeRouter from './features/daily-challenge/daily-challenge.route';
+import dailyChallengeAdminRouter from './features/daily-challenge/daily-challenge.admin.route';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -115,6 +116,11 @@ app.use('/stats', statsPublicRouter);
 
 // Public routes (no auth) — AdMob SSV callback
 app.use('/caravan', caravanPublicRouter);
+
+// 2026-05-05 — Daily challenge admin (web only, header secret auth).
+// authenticator'dan ÖNCE mount edilir: Firebase user-auth İSTEMEZ; sadece
+// X-Admin-Secret header. iOS app bu route'lara erişmez.
+app.use('/admin', dailyChallengeAdminRouter);
 
 app.use(authenticator);
 app.use('/logs', uiLogPrivateRouter);
