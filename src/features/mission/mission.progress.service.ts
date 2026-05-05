@@ -53,6 +53,11 @@ export const computeLevel = (progress: {
 }): number => {
   const { currentStreak, paidTier } = progress;
 
+  // 2026-05-05 — Ultimate (tier 4) instant max level. Sub'ın "max tier"
+  // duruşu — recovery streak gerekmez (Ultimate satın alınmıştır,
+  // disiplin streak'i ayrı kavram olarak tier badge T1-T7'de surface'lanır).
+  if (paidTier === 4) return 4;
+
   // Paid tier with recovery streak
   if (paidTier === 3 && currentStreak >= PAID_TIER_RECOVERY_STREAK) return 3;
   if (paidTier === 2 && currentStreak >= PAID_TIER_RECOVERY_STREAK) return 2;
@@ -292,11 +297,95 @@ export const ensureDailyStreak = async (userId: string): Promise<void> => {
 
   try {
     await recordActivity(userId, 'EXECUTE', 0);
+    // 2026-05-05 — paidTier sync streak gateway ile birlikte. Sub purchase /
+    // restore / cancel hiçbiri paidTier'a yazmıyordu → Ultimate ACTIVE olsa
+    // bile backend "sub yokmuş gibi" davranıyordu. Şimdi günde 1 kez auth'ta
+    // userSubscription state'ine göre paidTier hizalanır + signalLevel
+    // recompute edilir.
+    await syncPaidTier(userId);
     dailyStreakFiredCache.set(userId, today);
   } catch (err) {
     // Streak gateway non-fatal: hata olsa bile request akışı bozulmaz.
     // Bir sonraki request retry yapar (cache set edilmedi).
     logger.warn('dailyStreak.ensure.failed', { userId, err });
+  }
+};
+
+/**
+ * 2026-05-05 — paidTier subscription-driven sync. User'ın aktif (ACTIVE
+ * status, expiresAt > now) subscription'ı varsa userMissionProgress.paidTier
+ * onun tierLevel'ına eşitlenir; aktif sub yoksa 0'a indirilir. signalLevel
+ * recompute edilir.
+ *
+ * Streak ≠ tier prensibi: paidTier sub'tan gelir (Ultimate Lv.4 buff layer);
+ * currentStreak organik (ne kadar disiplin) — ikisi ortogonal. Tier badge
+ * T1-T7 (frontend) sadece currentStreak'e bakar, paidTier'a değil.
+ *
+ * Çağrı yerleri: ensureDailyStreak (her gün auth), subscription-purchase /
+ * restore endpoint'leri (gelecek), cancel/expire webhook'ları (gelecek).
+ */
+export const syncPaidTier = async (userId: string): Promise<void> => {
+  try {
+    const now = new Date();
+    const activeSub = await prisma.userSubscription.findFirst({
+      where: {
+        userId,
+        status: 'ACTIVE',
+        expiresAt: { gt: now },
+      },
+      orderBy: { expiresAt: 'desc' },
+      include: { subscriptionPlan: { select: { tierLevel: true } } },
+    });
+
+    const desiredPaidTier = activeSub?.subscriptionPlan?.tierLevel ?? 0;
+
+    const progress = await prisma.userMissionProgress.upsert({
+      where: { userId },
+      create: { userId, paidTier: desiredPaidTier },
+      update: {},
+    });
+
+    if (progress.paidTier !== desiredPaidTier) {
+      const newLevel = computeLevel({
+        currentStreak: progress.currentStreak,
+        paidTier: desiredPaidTier,
+      });
+      await prisma.userMissionProgress.update({
+        where: { userId },
+        data: {
+          paidTier: desiredPaidTier,
+          signalLevel: newLevel,
+        },
+      });
+      logger.info('paidTier.synced', {
+        userId,
+        old: progress.paidTier,
+        new: desiredPaidTier,
+        signalLevel: newLevel,
+      });
+    } else {
+      // paidTier zaten doğru; signalLevel'in tutarlılığı için recompute
+      // (eski hatalı kayıtları toparlar — örn. paidTier=4 ama signalLevel=1
+      // kalmış kayıtlar bu sync'te düzelir).
+      const newLevel = computeLevel({
+        currentStreak: progress.currentStreak,
+        paidTier: progress.paidTier,
+      });
+      if (newLevel !== progress.signalLevel) {
+        await prisma.userMissionProgress.update({
+          where: { userId },
+          data: { signalLevel: newLevel },
+        });
+        logger.info('signalLevel.recomputed', {
+          userId,
+          paidTier: progress.paidTier,
+          old: progress.signalLevel,
+          new: newLevel,
+        });
+      }
+    }
+  } catch (err) {
+    logger.warn('paidTier.sync.failed', { userId, err });
   }
 };
 
