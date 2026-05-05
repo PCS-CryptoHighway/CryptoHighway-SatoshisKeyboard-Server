@@ -328,6 +328,7 @@ export class LFAService {
                 streakDaysAtOmegatsu,
                 effects.phaseMultiplierBonus,
                 effects.fireStackLimit,
+                effects.mugetsuMultiplier,
             );
 
             // 5. Ultimate P1X Reward — deposit consumed_combo x 1 P1X instantly

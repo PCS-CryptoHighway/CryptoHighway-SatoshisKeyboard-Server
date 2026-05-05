@@ -77,7 +77,7 @@ async function main() {
     {
       itemCode: 'OMEGATSU_MASTER',
       name: 'OmegatsuMaster',
-      description: 'Set-completion item for the Omegatsu badge tier. Wearing it counts toward your active LFA equipment set; phase damage amplification currently scales with consecutive streak days, not item level.',
+      description: 'Multiplies all Omegatsu phase damage by your item level. Stacks multiplicatively with PRISM_REFRACTOR base bonus and your daily streak multiplier — final phase damage = (10 + PRISM level) × streak days × OMEGATSU_MASTER level.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433060.png',
       status: 'ACTIVE',
       consumable: false,

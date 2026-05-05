@@ -57,6 +57,11 @@ export const processBiologicalInput = async (
   /// paragon) = max stack count. Eski kod cap'i ignore ediyordu (unbounded).
   /// 0 ise FIRE_MASTER yok demek; hasFireItem zaten false döner.
   fireStackLimit: number = 0,
+  /// 2026-05-05 — OMEGATSU_MASTER multiplicative item çarpanı.
+  /// Blueprint intent: "Omegatsu'da level kadar çarpan (10x × level)."
+  /// Phase'de comboMultiplier = phaseBaseMul × streakMul × max(1, omegatsuItemMul).
+  /// 0 ise no-op (1× çarpıştır), >0 ise level kadar amplify eder.
+  omegatsuItemMul: number = 0,
 ): Promise<LFARedisState> => {
   const key = getKey(userId);
   // Plan §60 PASS 31 — retry max 20 → 50 defensive. Rapid tap (35+ APS)
@@ -103,11 +108,20 @@ export const processBiologicalInput = async (
           const parsed = BigInt(cachedMul);
           omegatsuStreakMul = parsed > 0n ? parsed : 1n;
       }
-      // 2026-05-05 — PRISM_REFRACTOR wiring. phaseMultiplierBonus item level'dan
-      // gelir (literal her +1 = +1, no cap). Base 10 + bonus = effective phase mul.
+      // 2026-05-05 — Phase multiplier formula:
+      //   comboMul = phaseBaseMul × streakMul × omegatsuItemMul
+      //
+      //   phaseBaseMul   = 10 + PRISM_REFRACTOR level    (additive, no cap)
+      //   streakMul      = max(1, currentStreakDays)     (cached at trigger)
+      //   omegatsuItemMul = max(1, OMEGATSU_MASTER level) (multiplicative)
+      //
+      // OMEGATSU_MASTER blueprint intent: "Omegatsu'da level kadar çarpan
+      // (10x × level)". Multiplicative — PRISM ile çarpışmaz, ayrı boyutta
+      // amplify eder. 0 (no item) → 1× no-op.
       const phaseBaseMul = 10n + BigInt(Math.max(0, phaseMultiplierBonus));
+      const omegatsuItemMulBN = BigInt(Math.max(1, omegatsuItemMul));
       const comboMultiplier = isOmegatsuActive && actionType !== "Ultimate" && actionType !== "Omegatsu"
-          ? phaseBaseMul * omegatsuStreakMul
+          ? phaseBaseMul * omegatsuStreakMul * omegatsuItemMulBN
           : 1n;
       let modifiedComboBN = BigInt(data.combo) + (BigInt(addedCombo) * comboMultiplier);
       let scoreBN = BigInt(data.score ?? "0");
