@@ -49,6 +49,10 @@ export const processBiologicalInput = async (
   /// Omegatsu trigger anında caller tarafından fetch edilip pasle edilir (per-tap DB hit yok).
   /// Sadece actionType === "Omegatsu" iken kullanılır; phase boyunca Redis'ten okunur.
   streakDaysAtOmegatsuTrigger: number = 0,
+  /// 2026-05-05 — PRISM_REFRACTOR equipped item bonus. Phase multiplier base
+  /// 10 üzerine eklenir (10 + N × streakMul). User direktifi: literal her +1
+  /// level = +1 multiplier, NO cap. L11010 PRISM_REFRACTOR → +11010 → 11020×.
+  phaseMultiplierBonus: number = 0,
 ): Promise<LFARedisState> => {
   const key = getKey(userId);
   // Plan §60 PASS 31 — retry max 20 → 50 defensive. Rapid tap (35+ APS)
@@ -95,8 +99,11 @@ export const processBiologicalInput = async (
           const parsed = BigInt(cachedMul);
           omegatsuStreakMul = parsed > 0n ? parsed : 1n;
       }
+      // 2026-05-05 — PRISM_REFRACTOR wiring. phaseMultiplierBonus item level'dan
+      // gelir (literal her +1 = +1, no cap). Base 10 + bonus = effective phase mul.
+      const phaseBaseMul = 10n + BigInt(Math.max(0, phaseMultiplierBonus));
       const comboMultiplier = isOmegatsuActive && actionType !== "Ultimate" && actionType !== "Omegatsu"
-          ? 10n * omegatsuStreakMul
+          ? phaseBaseMul * omegatsuStreakMul
           : 1n;
       let modifiedComboBN = BigInt(data.combo) + (BigInt(addedCombo) * comboMultiplier);
       let scoreBN = BigInt(data.score ?? "0");

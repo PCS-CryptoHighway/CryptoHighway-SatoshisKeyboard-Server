@@ -71,6 +71,10 @@ interface EquippedItemEffects {
     cpsMasterLimit: number;
     mugetsuMultiplier: number;
     hasFireItem: boolean;
+    /// 2026-05-05 — PRISM_REFRACTOR. Equipped item level'ı literal olarak
+    /// Omegatsu phase multiplier'a eklenir (base 10 → 10+N). Stack'ler
+    /// (multi-slot) defensive olarak += ile toplanır.
+    phaseMultiplierBonus: number;
 }
 
 async function getEquippedItemEffects(userId: string): Promise<EquippedItemEffects> {
@@ -79,6 +83,7 @@ async function getEquippedItemEffects(userId: string): Promise<EquippedItemEffec
         cpsMasterLimit: 0,
         mugetsuMultiplier: 0,
         hasFireItem: false,
+        phaseMultiplierBonus: 0,
     };
 
     try {
@@ -173,6 +178,12 @@ function applyItemEffect(effects: EquippedItemEffects, itemCode: string, level: 
 
     if (itemCode === 'FIRE_MASTER') {
         effects.hasFireItem = true;
+    }
+
+    // 2026-05-05 — PRISM_REFRACTOR. User direktifi: her +1 level = +1 multiplier
+    // (literal, NO cap). Multi-slot equipped olamaz ama defensive += kullanılır.
+    if (itemCode === 'PRISM_REFRACTOR') {
+        effects.phaseMultiplierBonus += level;
     }
 }
 
@@ -305,6 +316,7 @@ export class LFAService {
                 effects.hasFireItem,
                 payload.action,
                 streakDaysAtOmegatsu,
+                effects.phaseMultiplierBonus,
             );
 
             // 5. Ultimate P1X Reward — deposit consumed_combo x 1 P1X instantly

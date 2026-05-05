@@ -63,6 +63,16 @@ export const ITEM_BLUEPRINTS: Record<string, ItemStatBlueprint> = {
     paragonScaling: 1.0,
     translationKey: 'item_stats.leverage_multiplier',
   },
+  // PrismRefractor: Omegatsu phase damage multiplier bonus.
+  // Literal scaling — her +1 level = +1 multiplier, NO cap (user direktifi).
+  // Phase damage = (10 + bonus) × streakMul. L11010 → 11020× phase.
+  PRISM_REFRACTOR: {
+    itemCode: 'PRISM_REFRACTOR',
+    baseStats: { phaseMultiplierBonus: 0 },
+    standardScaling: 1.0,
+    paragonScaling: 1.0,
+    translationKey: 'item_stats.phase_multiplier_bonus',
+  },
 };
 
 /**
