@@ -2201,3 +2201,22 @@ model ActivePrompt {
 
   @@index([userId, status])
 }
+
+/// Admin-managed daily market position offer. Sticky pattern: en son insert
+/// edilen satır "current offer" — yeni offer gelene kadar önceki kalır.
+/// /daily-challenge/today response'una marketOffer field'ı olarak gider.
+/// iOS dumb client; sadece okur+render eder. Apple compliance: admin write
+/// path web tarafında, iOS sadece read.
+model DailyMarketOffer {
+  id        String   @id @default(cuid())
+  coin      String   // "BTC" | "ETH" | "SOL" (admin picks; backend doesn't validate enum)
+  side      String   // "ATTACK" | "REINFORCE"
+  sizeP1x   Decimal  @db.Decimal(36, 6)
+  leverage  Int
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  createdBy String?  // admin userId (audit)
+
+  @@index([createdAt])
+}

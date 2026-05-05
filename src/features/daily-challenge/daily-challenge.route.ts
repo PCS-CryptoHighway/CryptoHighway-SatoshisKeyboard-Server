@@ -1,8 +1,10 @@
 import { Router } from 'express';
+import { requirePermission } from '../../core/middlewares/permission';
 import {
   getTodayChallengeHandler,
   getUserChallengeStatusHandler,
   claimDailyRewardHandler,
+  setDailyMarketOfferHandler,
 } from './daily-challenge.controller';
 
 const router = Router();
@@ -55,5 +57,37 @@ router.get('/status', getUserChallengeStatusHandler);
  *     tags: [DailyChallenge]
  */
 router.post('/claim', claimDailyRewardHandler);
+
+/**
+ * @openapi
+ * /daily-challenge/admin/market-offer:
+ *   post:
+ *     summary: Admin set new sticky daily market offer (Apple-compliant — web only)
+ *     tags: [DailyChallenge]
+ *     description: |
+ *       Sets a new sticky daily market offer. The latest insert becomes the
+ *       current offer served via /daily-challenge/today. Previous offer stays
+ *       until next admin set (no automatic daily rotation).
+ *
+ *       Auth: requires ADMIN role.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [coin, side, sizeP1x, leverage]
+ *             properties:
+ *               coin: { type: string, example: 'BTC' }
+ *               side: { type: string, example: 'REINFORCE' }
+ *               sizeP1x: { type: number, example: 10000 }
+ *               leverage: { type: integer, example: 5 }
+ *               note: { type: string, nullable: true }
+ */
+router.post(
+  '/admin/market-offer',
+  requirePermission('daily-challenge/MANAGE', ['ADMIN']),
+  setDailyMarketOfferHandler,
+);
 
 export default router;

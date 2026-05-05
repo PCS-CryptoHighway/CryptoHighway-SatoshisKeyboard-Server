@@ -23,7 +23,6 @@
 
 import {
   getModifierForDate,
-  getMarketOfferForDate,
   DailyChallengeModifier,
   MarketOffer,
 } from './daily-challenge.config';
@@ -83,10 +82,50 @@ function claimRedisKey(userId: string, date: string): string {
 }
 
 /**
+ * 2026-05-05 — Admin-managed sticky market offer. En son insert edilen satır
+ * "current" — yeni offer admin tarafından eklenmedikçe önceki kalır.
+ * DB hiç boşsa null döner; iOS "Play LFA Challenge" CTA'sına fallback eder.
+ *
+ * Cache: 30s in-memory cache. Admin set edince cache invalidate edilir
+ * (`invalidateMarketOfferCache`); aksi halde 30s'de bir DB hit, kullanıcı
+ * başına maliyet ~0.
+ */
+let marketOfferCache: { offer: MarketOffer | null; expiresAt: number } | null = null;
+const MARKET_OFFER_CACHE_TTL_MS = 30_000;
+
+export const invalidateMarketOfferCache = (): void => {
+  marketOfferCache = null;
+};
+
+const getCurrentMarketOffer = async (): Promise<MarketOffer | null> => {
+  const now = Date.now();
+  if (marketOfferCache && marketOfferCache.expiresAt > now) {
+    return marketOfferCache.offer;
+  }
+
+  const row = await prisma.dailyMarketOffer.findFirst({
+    orderBy: { createdAt: 'desc' },
+  });
+
+  const offer: MarketOffer | null = row
+    ? {
+        coin: row.coin,
+        side: row.side,
+        sizeP1x: Number(row.sizeP1x),
+        leverage: row.leverage,
+        note: row.note ?? undefined,
+      }
+    : null;
+
+  marketOfferCache = { offer, expiresAt: now + MARKET_OFFER_CACHE_TTL_MS };
+  return offer;
+};
+
+/**
  * Returns today's challenge keyed on UTC date. Same response across all
  * users for the same UTC day.
  */
-export const getTodayChallenge = (): TodayChallengeResponse => {
+export const getTodayChallenge = async (): Promise<TodayChallengeResponse> => {
   const now = new Date();
   const utcMidnightToday = new Date(
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
@@ -94,15 +133,13 @@ export const getTodayChallenge = (): TodayChallengeResponse => {
   const utcMidnightTomorrow = new Date(utcMidnightToday.getTime() + 24 * 60 * 60 * 1000);
 
   const modifier = getModifierForDate(utcMidnightToday);
-  // 2026-05-05 — marketOffer her gün servis ediliyor. Modifier rotation
-  // kendi LFA challenge metadata'sını koruyor; marketOffer paralel paket.
-  // Admin panel post-launch DB-driven olunca DB'den okunacak.
-  const marketOffer = getMarketOfferForDate(utcMidnightToday);
+  // Admin-managed offer (sticky). DB boşsa null → iOS fallback CTA.
+  const marketOffer = await getCurrentMarketOffer();
 
   logger.debug('dailyChallenge.today.served', {
     modifierId: modifier.id,
     date: utcMidnightToday.toISOString(),
-    marketOffer: `${marketOffer.coin}/${marketOffer.side}`,
+    marketOffer: marketOffer ? `${marketOffer.coin}/${marketOffer.side}` : 'null',
   });
 
   return {
@@ -110,7 +147,50 @@ export const getTodayChallenge = (): TodayChallengeResponse => {
     modifier,
     resetsAt: utcMidnightTomorrow.toISOString(),
     serverTime: now.toISOString(),
-    marketOffer,
+    marketOffer: marketOffer ?? undefined,
+  };
+};
+
+/**
+ * Admin write: yeni daily market offer ekler. Eski satır silinmez (audit
+ * + history). En son insert "current" — sticky pattern.
+ *
+ * Web admin endpoint'i bu fonksiyonu çağırır (auth + role check route'ta).
+ */
+export const setDailyMarketOffer = async (input: {
+  coin: string;
+  side: string;
+  sizeP1x: number;
+  leverage: number;
+  note?: string;
+  createdBy?: string;
+}): Promise<MarketOffer> => {
+  const created = await prisma.dailyMarketOffer.create({
+    data: {
+      coin: input.coin,
+      side: input.side,
+      sizeP1x: new Decimal(input.sizeP1x),
+      leverage: input.leverage,
+      note: input.note,
+      createdBy: input.createdBy,
+    },
+  });
+
+  invalidateMarketOfferCache();
+
+  logger.info('dailyChallenge.marketOffer.set', {
+    id: created.id,
+    coin: created.coin,
+    side: created.side,
+    createdBy: input.createdBy,
+  });
+
+  return {
+    coin: created.coin,
+    side: created.side,
+    sizeP1x: Number(created.sizeP1x),
+    leverage: created.leverage,
+    note: created.note ?? undefined,
   };
 };
 
@@ -121,7 +201,7 @@ export const getTodayChallenge = (): TodayChallengeResponse => {
 export const getUserChallengeStatus = async (
   userId: string,
 ): Promise<UserChallengeStatus> => {
-  const today = getTodayChallenge();
+  const today = await getTodayChallenge();
   const date = today.date;
 
   // Pull live chain count from existing mission progress
@@ -153,7 +233,7 @@ export const getUserChallengeStatus = async (
  * sets Redis claim flag (idempotent: 24h expire on UTC day boundary).
  */
 export const claimDailyReward = async (userId: string): Promise<ClaimResult> => {
-  const today = getTodayChallenge();
+  const today = await getTodayChallenge();
   const date = today.date;
   const key = claimRedisKey(userId, date);
 

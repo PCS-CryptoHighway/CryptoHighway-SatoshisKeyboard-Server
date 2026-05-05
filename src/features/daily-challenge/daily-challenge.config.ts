@@ -28,42 +28,24 @@ export type DailyChallengeModifier = {
 /**
  * 2026-05-05 — Daily MARKET position offer.
  *
- * User spec: "buradaki tus CryptoMarket te secili o gun admin panelinden
- * sunucudan gelen hazir girili market pozisyonu vericek tek coinden ama
- * oyuncu onu o an isterse attacktan reinforce a bile cevirebilir pozisyon
- * alacak."
+ * User spec: admin web → backend → mobile. Sticky pattern — yeni offer
+ * gelmedikçe bir önceki kalır. Deterministic fallback YOK; DB boşsa
+ * marketOffer null döner ve iOS "Play LFA Challenge" CTA'sına fallback eder.
  *
- * Admin panel (post-launch DB-driven) hazır olunca DB'den okunur. Şimdilik
- * `getMarketOfferForDate` deterministik default üretir — coin + side her gün
- * rotates. Modifier rotation'a ek olarak yan yana servis edilir; bağımsız.
+ * iOS dumb client: descriptor'ı render eder, hiçbir karar veremez.
+ * Apple compliance: iOS app admin endpoint'lerine erişmez; admin write
+ * path web tarafında.
+ *
+ * coin/side artık enum değil string — admin paneli yeni coin eklemek
+ * istediğinde backend deploy gerekmesin.
  */
 export type MarketOffer = {
-  coin: 'BTC' | 'ETH' | 'SOL';
-  side: 'ATTACK' | 'REINFORCE';
+  coin: string;       // "BTC" | "ETH" | "SOL" | future
+  side: string;       // "ATTACK" | "REINFORCE"
   sizeP1x: number;
   leverage: number;
   note?: string;
 };
-
-/**
- * Deterministic daily market offer. Coin BTC→ETH→SOL döner, side
- * ATTACK↔REINFORCE alternat, baseline 10 000 P1X 5×.
- */
-export function getMarketOfferForDate(date: Date): MarketOffer {
-  const dayKey = Math.floor(date.getTime() / (24 * 60 * 60 * 1000));
-  const coins: MarketOffer['coin'][] = ['BTC', 'ETH', 'SOL'];
-  const coin = coins[dayKey % coins.length] ?? 'BTC';
-  const side: MarketOffer['side'] = (dayKey % 2 === 0) ? 'REINFORCE' : 'ATTACK';
-  return {
-    coin,
-    side,
-    sizeP1x: 10_000,
-    leverage: 5,
-    note: side === 'REINFORCE'
-      ? `Daily brief: ${coin} momentum bias long.`
-      : `Daily brief: ${coin} momentum bias short.`,
-  };
-}
 
 export const DAILY_CHALLENGE_MODIFIERS: DailyChallengeModifier[] = [
   {
