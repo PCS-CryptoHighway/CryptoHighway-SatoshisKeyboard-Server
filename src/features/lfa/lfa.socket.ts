@@ -28,6 +28,11 @@ export const handleLFAAction = async (
         // 1. Validate payload schema strictly
         const parsedAction = LFActionPayloadSchema.parse(payload);
 
+        // 2026-05-05 — TEMP diagnostic: tap drop perception ölçümü için.
+        // User raporu: "5+ tap atıyorum 5 görüyor". Receive vs push delta'sı
+        // log'lardan hesaplanır. Bug netleşince kaldırılacak.
+        logger.info('lfa.tap.in', { userId, action: parsedAction.action, ts: parsedAction.timestamp });
+
         // 2. Timestamp validation — reject stale/future actions (replay attack protection)
         const serverNow = Date.now();
         const clientTs = parsedAction.timestamp;
@@ -38,8 +43,11 @@ export const handleLFAAction = async (
 
         // 3. Delegate to the LFA Core Service Modulator
         const response = await LFAService.handleAction(userId, parsedAction);
-        
-        if (!response) return;
+
+        if (!response) {
+            logger.warn('lfa.tap.noResponse', { userId, action: parsedAction.action });
+            return;
+        }
 
         // 3. Handle action rejection (e.g. insufficient P1X for Onegetsu)
         if (response.actionRejected) {
@@ -56,6 +64,12 @@ export const handleLFAAction = async (
         sendToClient(userId, {
             type: 'lfa:state_update',
             payload: response
+        });
+        logger.info('lfa.tap.out', {
+            userId,
+            action: parsedAction.action,
+            combo: response.rawCombo,
+            isOmegatsuActive: response.isOmegatsuActive,
         });
 
         // 5. If Omegatsu was triggered, schedule the Drop Waterfall result delivery
