@@ -69,8 +69,20 @@ async function bootstrap() {
     // Drop'lardan önce alınmış item'ler için pair garantile (idempotent,
     // fire-and-forget). Auto-pair-on-drop fix yalnızca yeni drop'ları
     // kapsıyor; pre-existing inventory'nin terminal'de Owned olarak
-    // görünmesi için bu backfill gerekli.
-    void backfillTradePairsForOwnedItems();
+    // görünmesi için bu backfill gerekli. Boot-critical değil — namespace
+    // resolution prod'da bir kez "is not a function" attı (commit 23d7e2e
+    // sonrası rebuild) ve listen callback throw etti, API 502'ye düştü.
+    // Try/catch ile sarmalı: backfill başarısız olsa bile API ayakta kalır.
+    try {
+      const result = backfillTradePairsForOwnedItems();
+      if (result && typeof (result as Promise<void>).catch === 'function') {
+        (result as Promise<void>).catch(err =>
+          logger.error('TradePair backfill failed (non-fatal)', { err: String(err) }),
+        );
+      }
+    } catch (err) {
+      logger.error('TradePair backfill not invokable (non-fatal)', { err: String(err) });
+    }
   });
 }
 
