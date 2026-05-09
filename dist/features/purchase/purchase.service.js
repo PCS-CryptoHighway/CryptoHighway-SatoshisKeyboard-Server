@@ -95,19 +95,95 @@ const purchase = async (data) => {
             token: command.receipt,
             productId: providerProductId,
         });
-        if (!validationResult.success || !validationResult.isValid)
+        if (!validationResult.success || !validationResult.isValid) {
+            // Server-side full detay log, client'a sadece kısa mesaj.
+            logger_1.default.warn('purchase.validation.failed', {
+                provider: command.provider,
+                transactionId: validationResult.transactionId,
+                validationError: validationResult.error,
+            });
             throw new error_1.HttpError(400, 'Purchase validation failed', {
                 provider: command.provider,
-                validationError: validationResult.error,
                 transactionId: validationResult.transactionId,
-                debugInfo: validationResult,
             }, 'PURCHASE_VALIDATION_ERROR');
+        }
+        // ---- Idempotency + integrity check ----
+        // (provider, transactionId) Purchase tablosunda @@unique — aynı transaction iki kez credit olmasın.
+        // Schema constraint DB seviyesinde koruma, bu katman hatasız UX + consume retry sağlıyor.
+        const existingPurchase = await db_1.default.purchase.findUnique({
+            where: {
+                provider_transactionId: {
+                    provider: command.provider,
+                    transactionId: validationResult.transactionId,
+                },
+            },
+        });
+        if (existingPurchase) {
+            if (existingPurchase.userId !== command.userId) {
+                // Aynı Apple/Google transactionId başka bir kullanıcı hesabı altında zaten işlenmiş.
+                // Hak sahipliği çakışması — integrity hatası, 409.
+                logger_1.default.error('purchase.integrity.userMismatch', {
+                    transactionId: validationResult.transactionId,
+                    existingUserId: existingPurchase.userId,
+                    attemptedUserId: command.userId,
+                });
+                throw new error_1.HttpError(409, 'This transaction has already been processed under a different account', {
+                    provider: command.provider,
+                    transactionId: validationResult.transactionId,
+                }, 'TRANSACTION_ALREADY_CLAIMED');
+            }
+            logger_1.default.info('purchase.idempotent.hit', {
+                transactionId: validationResult.transactionId,
+                existingPurchaseId: existingPurchase.id,
+                userId: existingPurchase.userId,
+            });
+            // Önceki seansta consume başarısız olmuş olabilir — tekrar dener (provider'lar idempotent).
+            try {
+                await store_provider_1.default.consume(command.provider, command.receipt, providerProductId);
+                logger_1.default.info('purchase.consume.retry.success', {
+                    transactionId: validationResult.transactionId,
+                });
+            }
+            catch (consumeError) {
+                logger_1.default.error('purchase.consume.retry.failed', {
+                    error: consumeError,
+                    transactionId: validationResult.transactionId,
+                });
+            }
+            return existingPurchase;
+        }
         const fullPurchaseData = {
             ...command,
             transactionId: validationResult.transactionId,
             originalTransactionId: validationResult.originalTransactionId ?? '',
         };
-        const purchase = await _processPurchaseTransaction(fullPurchaseData, transactionPayload);
+        let purchase;
+        try {
+            purchase = await _processPurchaseTransaction(fullPurchaseData, transactionPayload);
+        }
+        catch (createError) {
+            // Race condition: pre-check'ten sonra paralel bir istek aynı transaction için kayıt oluşturdu.
+            // @@unique([provider, transactionId]) sayesinde P2002 geldi, prismaProblems 409'a çevirdi.
+            const isAlreadyExists = createError instanceof error_1.HttpError && createError.code === error_1.ErrorCode.ENTITY_ALREADY_EXISTS;
+            if (isAlreadyExists) {
+                const winner = await db_1.default.purchase.findUnique({
+                    where: {
+                        provider_transactionId: {
+                            provider: command.provider,
+                            transactionId: validationResult.transactionId,
+                        },
+                    },
+                });
+                if (winner && winner.userId === command.userId) {
+                    logger_1.default.info('purchase.idempotent.race', {
+                        transactionId: validationResult.transactionId,
+                        winnerPurchaseId: winner.id,
+                    });
+                    return winner;
+                }
+            }
+            throw createError;
+        }
         try {
             await store_provider_1.default.consume(command.provider, command.receipt, providerProductId);
             logger_1.default.info('purchase.consume.success', { transactionId: validationResult.transactionId });

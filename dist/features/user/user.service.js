@@ -44,6 +44,10 @@ async function createUser(data) {
             logger_1.default.info('user.created', { user });
             await (0, role_service_1.assignRole)({ userId: user.id, roleName: 'USER', assignedBy: user.id }, tx);
             await (0, memoryCore_service_1.createMemoryCore)(user.id, tx);
+            // Not: Early adopter Basic subscription grant'ı `handleUserCreated` → `tryGrantEarlyUserReward`
+            // üzerinden çalışır (features/reward/early-user-reward.service.ts). Burada ayrı grant yolu YOK.
+            // EarlyUserReward tablosu unique(userId) ile idempotency sağlar; tx.user.count() kullanmıyoruz
+            // (race-safe değildi, duplicate yol yaratıyordu).
             logger_1.default.info('user.create.end');
             return { data: user };
         });

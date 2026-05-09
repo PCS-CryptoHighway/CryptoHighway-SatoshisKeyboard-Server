@@ -9,7 +9,7 @@ async function main() {
         where: { gameCode: 'LFA' },
         update: {},
         create: {
-            name: 'LFA (Little Fast Action)',
+            name: 'Laser Focus Again',
             slug: 'lfa',
             gameCode: 'LFA',
             description: 'The fast-paced clicking challenge!',
@@ -65,7 +65,7 @@ async function main() {
         {
             itemCode: 'APS_MASTER',
             name: 'APSMaster',
-            description: 'Amplifies damage based on your current APS. Limit equals item level.',
+            description: 'Multiplies combo damage by your live APS (taps in last second). Effective at 5+ APS — slow tapping shows minimal effect; rapid bursts compound. Item level caps the bonus.',
             imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433055.png',
             status: 'ACTIVE',
             consumable: false,
@@ -73,7 +73,7 @@ async function main() {
         {
             itemCode: 'OMEGATSU_MASTER',
             name: 'OmegatsuMaster',
-            description: 'Multiplies damage during Omegatsu boss phase. Level determines multiplier.',
+            description: 'Multiplies all Omegatsu phase damage by your item level. Stacks multiplicatively with PRISM_REFRACTOR base bonus and your daily streak multiplier — final phase damage = (10 + PRISM level) × streak days × OMEGATSU_MASTER level.',
             imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433060.png',
             status: 'ACTIVE',
             consumable: false,

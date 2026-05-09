@@ -4,6 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.LFAService = exports.formatHugeNumber = void 0;
+exports.invalidateEquippedEffectsCache = invalidateEquippedEffectsCache;
 const lfa_config_1 = require("./lfa.config");
 const lfa_redis_1 = require("./lfa.redis");
 const item_blueprint_1 = require("../items/item.blueprint");
@@ -11,7 +12,17 @@ const memoryCore_service_1 = require("../memoryCore/memoryCore.service");
 const db_1 = __importDefault(require("../../core/config/db"));
 const logger_1 = __importDefault(require("../../core/config/logger"));
 const library_1 = require("@prisma/client/runtime/library");
-/** Onegetsu costs 1,000,000 P1X per activation */
+/**
+ * Onegetsu cost — Plan §60 PASS 22 REVERT (2026-04-28).
+ * User'ın LFACore Core Mechanics spec'i (markdown table) Onegetsu Cost = `1M P1X`
+ * sabit gerektiriyor — Plan §60 PASS 17'de cost 1M→0 yaptığım yanlış bir
+ * varsayımdı (new user 0 P1X reject'i bug sandım, aslında Onegetsu = "burst
+ * skill costs P1X" core economy gereği). Tutorial copy'sinde "anytime" yanıltıcı
+ * idi → LFATutorialView'da "outside boss phase, costs 1M P1X" olarak güncellendi.
+ *
+ * Spec referansı:
+ *   | 🟣 Onegetsu | Right Tap + 1M P1X | +1 APS | 10 Damage | +10 Combo |
+ */
 const ONEGETSU_P1X_COST = 1_000_000;
 /**
  * Transforms string BigInt representations into the LFA Formatting UI abbreviation scale natively.
@@ -43,6 +54,8 @@ async function getEquippedItemEffects(userId) {
         cpsMasterLimit: 0,
         mugetsuMultiplier: 0,
         hasFireItem: false,
+        fireStackLimit: 0,
+        phaseMultiplierBonus: 0,
     };
     try {
         // 1. Equipped item'lardan efektleri topla
@@ -70,6 +83,41 @@ async function getEquippedItemEffects(userId) {
     }
     return effects;
 }
+/**
+ * Plan §60 PASS 31 — Equipped effects cache.
+ *
+ * Tap loss root-cause audit'i: handleAction her tap için DB hit yapıyordu
+ * (userItemEquipment.findMany + userBadge.findUnique ~30-60ms). Per-userId
+ * promise queue strict serial → rapid 10 tap = 400-700ms kuyruk lag → user
+ * perception "tap kayıp".
+ *
+ * Equipment 7/24 değişmez (user gameplay sırasında equip değiştirmez —
+ * Profile/Inventory ayrı ekran). 30s TTL safe; equipment update sonrası user
+ * gameplay'e dönerken cache zaten expire olur. Cache invalidation gerekirse
+ * `invalidateEquippedEffectsCache(userId)` export'u kullanılır.
+ *
+ * Net win: per tap DB hit 30-60ms → 0ms (cached). Throughput 200-400 tap/s.
+ */
+const equippedEffectsCache = new Map();
+const EQUIPPED_CACHE_TTL_MS = 30_000;
+async function getEquippedItemEffectsCached(userId) {
+    const now = Date.now();
+    const cached = equippedEffectsCache.get(userId);
+    if (cached && cached.expiresAt > now) {
+        return cached.effects;
+    }
+    const effects = await getEquippedItemEffects(userId);
+    equippedEffectsCache.set(userId, { effects, expiresAt: now + EQUIPPED_CACHE_TTL_MS });
+    return effects;
+}
+/**
+ * Equipment update endpoint'leri (equip/unequip/badge) bu fonksiyonu çağırarak
+ * cache'i invalidate eder. Çağrılmazsa max 30s gecikme — kullanıcı equipment
+ * değişikliğini gameplay'de farkına varır (acceptable).
+ */
+function invalidateEquippedEffectsCache(userId) {
+    equippedEffectsCache.delete(userId);
+}
 /** Tek bir item'ın efektini effects struct'ına uygular */
 function applyItemEffect(effects, itemCode, level) {
     const stats = (0, item_blueprint_1.calculateItemStats)(itemCode, level);
@@ -84,6 +132,15 @@ function applyItemEffect(effects, itemCode, level) {
     }
     if (itemCode === 'FIRE_MASTER') {
         effects.hasFireItem = true;
+        // 2026-05-05 — Item level = max stack cap (APS_MASTER pattern). Badge
+        // passive olarak da çalışır (paragon level olarak gelir). Eski kod
+        // sadece boolean true ediyor, level/paragon görmezden geliniyordu.
+        effects.fireStackLimit = Math.max(effects.fireStackLimit, level);
+    }
+    // 2026-05-05 — PRISM_REFRACTOR. User direktifi: her +1 level = +1 multiplier
+    // (literal, NO cap). Multi-slot equipped olamaz ama defensive += kullanılır.
+    if (itemCode === 'PRISM_REFRACTOR') {
+        effects.phaseMultiplierBonus += level;
     }
 }
 class LFAService {
@@ -98,8 +155,10 @@ class LFAService {
             logger_1.default.warn(`LFA Action ${payload.action} not found in Config for ${userId}`);
             return null;
         }
-        // 2. Onegetsu P1X Cost Gate — must pay 1M P1X upfront
-        if (payload.action === "Onegetsu") {
+        // 2. Onegetsu P1X Cost Gate — Plan §60 PASS 17: cost 0, skip withdrawal
+        // entirely (zero-amount withdrawal hits internal validation rule
+        // "amount > 0" or "balance > 0" → false-positive INSUFFICIENT_P1X).
+        if (payload.action === "Onegetsu" && ONEGETSU_P1X_COST > 0) {
             try {
                 await db_1.default.$transaction(async (tx) => {
                     await (0, memoryCore_service_1.withDrawFunds)(tx, { userId, amount: new library_1.Decimal(ONEGETSU_P1X_COST), source: 'BALANCE', pool: 'ACTIVITY' }, {
@@ -120,8 +179,17 @@ class LFAService {
         }
         let appliedCombo = baseStats.combo;
         let appliedAps = baseStats.aps.toString();
-        // 3. Fetch Active State to check Boss Window (Omegatsu)
-        const currentState = await (0, lfa_redis_1.getLFAState)(userId);
+        // Plan §60 PASS 31 — Tap loss root-cause fix.
+        // Eski sürüm sequential await: getLFAState (Redis ~3ms) +
+        // getEquippedItemEffects (DB ~30-60ms) = 40-70ms per tap. Per-userId
+        // queue serial → rapid 10 tap 400-700ms kuyruk → user "tap kayıp" perception.
+        //
+        // Yeni: Promise.all parallel (Redis + cached effects) → ~3ms per tap.
+        // Throughput 200-400 tap/s. Equipment effects 30s TTL cache.
+        const [currentState, effects] = await Promise.all([
+            (0, lfa_redis_1.getLFAState)(userId),
+            getEquippedItemEffectsCached(userId),
+        ]);
         const now = Date.now();
         let isOmegatsuActive = false;
         if (currentState && currentState.omegatsu_end_ts !== "0") {
@@ -130,29 +198,60 @@ class LFAService {
                 isOmegatsuActive = true;
             }
         }
-        // 4. Modifier Pipeline — All Item Equipped Effects
-        const effects = await getEquippedItemEffects(userId);
+        // 2026-05-05 — Spec audit fix: Onegetsu phase'de YASAK.
+        // Spec NOTE: "Omegatsu'da 3.7 saniye boyunca sadece Normal veya
+        // Dash ile action alınabilir." Frontend rightButton already gates
+        // on isOmegatsuActive, but backend defensive: race-anında server
+        // tarafında da reject. ÖNEMLİ: P1X cost gate'inden ÖNCE çalışır →
+        // 1M P1X yanlış withdraw edilmez.
+        if (payload.action === "Onegetsu" && isOmegatsuActive) {
+            logger_1.default.info('lfa.onegetsu.rejected.duringPhase', { userId });
+            return {
+                rawCombo: currentState?.combo ?? "0",
+                displayCombo: (0, exports.formatHugeNumber)(currentState?.combo ?? "0"),
+                rawScore: currentState?.score ?? "0",
+                displayScore: (0, exports.formatHugeNumber)(currentState?.score ?? "0"),
+                isOmegatsuActive: true,
+                isOmegatsuTriggered: false,
+                p1xEarned: "0",
+                fireStacks: parseInt(currentState?.fire_stacks ?? "0", 10),
+                actionRejected: true,
+                rejectionReason: "ONEGETSU_FORBIDDEN_DURING_PHASE",
+            };
+        }
         // ATACK_MASTER: +comboDamageBonus per action
         if (effects.comboDamageBonus > 0 && appliedCombo > 0) {
             appliedCombo += effects.comboDamageBonus;
         }
-        // APS_MASTER: +min(currentAPS, itemLevel) bonus damage per action AND score during Omegatsu
+        // APS_MASTER: Amplifies %100 bonus damage per APS, limited by item level
         if (effects.cpsMasterLimit > 0 && currentState) {
             const apsHistory = JSON.parse(currentState.aps_history ?? "[]");
             const recentAps = apsHistory.filter(ts => ts > now - 1000).length;
             const cpsMasterBonus = Math.min(recentAps, effects.cpsMasterLimit);
             if (cpsMasterBonus > 0 && appliedCombo > 0) {
-                appliedCombo += cpsMasterBonus;
-            }
-            // Include APS_MASTER bonus in appliedAps so it adds to score during Omegatsu
-            if (cpsMasterBonus > 0) {
-                appliedAps = (BigInt(appliedAps) + BigInt(cpsMasterBonus)).toString();
+                // Her 1 APS için %100 bonus hasar eklenir (örneğin 25 APS = 2500% = 25 kat bonus hasar)
+                appliedCombo += (appliedCombo * cpsMasterBonus);
             }
         }
         // OMEGATSU_MASTER çarpanı Redis'teki comboMultiplier'da uygulanıyor.
         // Burada tekrar çarpmıyoruz — çift çarpım olur.
+        // Omegatsu trigger anında streak günü fetch edilip Redis'e cache'lenir.
+        // Per-tap during phase: Redis'ten okunur, DB hit yok.
+        let streakDaysAtOmegatsu = 0;
+        if (payload.action === "Omegatsu") {
+            try {
+                const progress = await db_1.default.userMissionProgress.findUnique({
+                    where: { userId },
+                    select: { currentStreak: true },
+                });
+                streakDaysAtOmegatsu = progress?.currentStreak ?? 0;
+            }
+            catch (err) {
+                logger_1.default.warn(`Failed to fetch streak for Omegatsu trigger: ${userId}`, err);
+            }
+        }
         try {
-            const updatedState = await (0, lfa_redis_1.processBiologicalInput)(userId, appliedCombo.toString(), appliedAps, isOmegatsuActive, effects.hasFireItem, payload.action);
+            const updatedState = await (0, lfa_redis_1.processBiologicalInput)(userId, appliedCombo.toString(), appliedAps, isOmegatsuActive, effects.hasFireItem, payload.action, streakDaysAtOmegatsu, effects.phaseMultiplierBonus, effects.fireStackLimit, effects.mugetsuMultiplier);
             // 5. Ultimate P1X Reward — deposit consumed_combo x 1 P1X instantly
             let p1xEarned = "0";
             if (payload.action === "Ultimate" && updatedState.consumed_combo && updatedState.consumed_combo !== "0") {

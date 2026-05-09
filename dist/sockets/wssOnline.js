@@ -15,9 +15,11 @@ const notification_event_worker_1 = require("../workers/notification-event.worke
 const lfa_socket_1 = require("../features/lfa/lfa.socket");
 const lfa_service_1 = require("../features/lfa/lfa.service");
 const lfa_redis_1 = require("../features/lfa/lfa.redis");
+const mission_progress_service_1 = require("../features/mission/mission.progress.service");
 const POSITION_CHANGE_CHANNEL = 'activeMissions:change';
 const PCS_UPDATE_CHANNEL = 'pcs:update';
 const EQUITY_UPDATE_CHANNEL = 'equity:update';
+const MARKET_PRICE_UPDATE_CHANNEL = 'market:price_update';
 const clients = new Map();
 const dirtyDebounceTimers = new Map();
 const REDIS_ONLINE_SET = 'ws:online_users';
@@ -41,7 +43,11 @@ function setAuthExpiryTimer(ws) {
 }
 function initWebSocketServer(wss) {
     logger_1.default.info('WS init: starting Online/Positions server');
-    startMarketPricePush();
+    // 2026-05-02 — Eski 5sn snapshot broadcast `startMarketPricePush()`
+    // kaldırıldı. Saliesine fanout `MARKET_PRICE_UPDATE_CHANNEL` Redis Pub/Sub
+    // subscriber'ı ile yapılıyor (initializeRedisSubscriptionsForWs).
+    // binance.service.ts her flush'ta (~500ms) prices yayınlar; client
+    // sıfır gecikme ile alır.
     wss.on('connection', async (ws, req) => {
         const { query } = (0, url_1.parse)(req.url, true);
         const token = query.token;
@@ -76,9 +82,16 @@ function initWebSocketServer(wss) {
             logger_1.default.debug(`[WS] online set add: user=${userId} -> now=${onlineCheck}`);
         }
         catch { }
-        // Eski bağlantıyı kapat — aynı user'dan yeni bağlantı geldi
+        // Eski bağlantıyı kapat — aynı user'dan yeni bağlantı geldi.
+        // iOS tarafında "sessionReplaced" mesajı alındığında reconnect tetiklenmemeli
+        // (normal bir tab/session değişimi). close(4000) tek başına geldiğinde
+        // iOS bunu network hatası sanıp reconnect loop'a giriyordu (C332→C334→C335...).
         const existing = clients.get(userId);
         if (existing && existing.ws !== ws) {
+            try {
+                existing.ws.send(JSON.stringify({ type: 'sessionReplaced' }));
+            }
+            catch { }
             try {
                 existing.ws.close(4000, 'Replaced by new connection');
             }
@@ -86,6 +99,10 @@ function initWebSocketServer(wss) {
         }
         logger_1.default.info(`WS connected: ${userId}`);
         clients.set(userId, { ws, userId });
+        // 2026-05-05 — Daily streak gateway. WS connection accept = "user is here
+        // today" sinyali. ensureDailyStreak günde 1 kez DB'ye dokunur (in-memory
+        // cache + idempotent recordActivity). Fire-and-forget, connect path bloklanmaz.
+        void (0, mission_progress_service_1.ensureDailyStreak)(userId);
         broadcastOnlineCount();
         // Push current LFA state on connect — so client sees real combo immediately
         pushCurrentLFAState(userId);
@@ -403,7 +420,9 @@ async function initializeRedisSubscriptionsForWs(wss) {
             }
         });
         logger_1.default.info(`WS: subscribed ${notification_event_worker_1.NOTIFICATION_CHANNEL}`);
-        // Subscribe to LFA Decay updates — push combo drops to clients in real-time
+        // Subscribe to LFA Decay updates — push combo drops to clients in real-time.
+        // fireStacks worker payload'ında geliyor; eskiden hardcoded 0 idi → her tick
+        // iOS rozeti sıfırlıyordu ("FireMaster calismiyor" bug'ı). Artık doğru değer.
         await redis_1.subscriber.subscribe('lfa:decay_update', (msg) => {
             try {
                 const evt = JSON.parse(msg);
@@ -421,7 +440,7 @@ async function initializeRedisSubscriptionsForWs(wss) {
                         isOmegatsuActive: false,
                         isOmegatsuTriggered: false,
                         p1xEarned: "0",
-                        fireStacks: 0,
+                        fireStacks: evt.fireStacks ?? 0,
                     },
                 });
             }
@@ -430,6 +449,36 @@ async function initializeRedisSubscriptionsForWs(wss) {
             }
         });
         logger_1.default.info('WS: subscribed lfa:decay_update');
+        // Saliesine market price fanout — binance.service.ts flushPricesToRedis
+        // her 500ms (Binance trade frequency'e bağlı) bu kanala publish eder.
+        // Burada subscriber tüm bağlı client'lara WS frame olarak iletir; iOS
+        // RealTimeService.swift `market:price_update` topic'i parse etmek üzere
+        // zaten abone (line 755-760). Per-client filter yok — fiyatlar global.
+        await redis_1.subscriber.subscribe(MARKET_PRICE_UPDATE_CHANNEL, message => {
+            if (clients.size === 0)
+                return;
+            try {
+                const evt = JSON.parse(message);
+                if (!evt?.payload?.prices)
+                    return;
+                const frame = JSON.stringify({
+                    type: 'market:price_update',
+                    payload: { prices: evt.payload.prices },
+                });
+                clients.forEach(({ ws }) => {
+                    if (ws.readyState === ws_1.WebSocket.OPEN) {
+                        try {
+                            ws.send(frame);
+                        }
+                        catch { }
+                    }
+                });
+            }
+            catch (e) {
+                logger_1.default.error(`Redis market:price_update parse error: ${String(e)}`);
+            }
+        });
+        logger_1.default.info(`WS: subscribed ${MARKET_PRICE_UPDATE_CHANNEL}`);
     }
     catch (err) {
         logger_1.default.error(`WS: Redis subscribe fail: ${String(err)}`);
@@ -473,37 +522,10 @@ async function pushCurrentLFAState(userId) {
         logger_1.default.error(`Failed to push initial LFA state for ${userId}`, err);
     }
 }
-// Market price push — her 3 saniyede tüm client'lara fiyat gönder
-function startMarketPricePush() {
-    setInterval(async () => {
-        if (clients.size === 0)
-            return;
-        try {
-            const coins = ['bitcoin', 'ethereum', 'solana'];
-            const symbolMap = {
-                bitcoin: 'BTC', ethereum: 'ETH', solana: 'SOL',
-            };
-            const prices = {};
-            for (const coin of coins) {
-                const cached = await redis_1.publisher.get(`proxy:price:${coin}`);
-                if (cached)
-                    prices[symbolMap[coin]] = parseFloat(cached);
-            }
-            if (Object.keys(prices).length === 0)
-                return;
-            const payload = JSON.stringify({ type: 'market:price_update', payload: { prices } });
-            clients.forEach(({ ws }) => {
-                if (ws.readyState === ws_1.WebSocket.OPEN) {
-                    try {
-                        ws.send(payload);
-                    }
-                    catch { }
-                }
-            });
-        }
-        catch { }
-    }, 3000);
-}
+// 2026-05-02 — Eski `startMarketPricePush` (5sn snapshot polling +
+// broadcast) silindi. Saliesine fanout `MARKET_PRICE_UPDATE_CHANNEL`
+// Redis Pub/Sub subscriber'ında — binance.service.ts her flush'ta
+// (~500ms) publish eder, sıfır gecikmeyle client'a iletilir.
 function sendToClient(userId, message) {
     const clientInfo = clients.get(userId);
     if (!clientInfo || clientInfo.ws.readyState !== ws_1.WebSocket.OPEN)

@@ -9,6 +9,7 @@ exports.listTradeableItems = listTradeableItems;
 exports.getTradePair = getTradePair;
 exports.createTradePair = createTradePair;
 exports.update24hStats = update24hStats;
+exports.backfillTradePairsForOwnedItems = backfillTradePairsForOwnedItems;
 const client_1 = require("@prisma/client");
 const db_1 = __importDefault(require("../../../core/config/db"));
 const logger_1 = __importDefault(require("../../../core/config/logger"));
@@ -20,6 +21,9 @@ const problems_1 = require("../../../utils/problems");
 async function listTradePairs() {
     try {
         logger_1.default.debug('tradePair.list.start');
+        // Note: Auto-seeding is now handled efficiently on-demand in store.item.service.ts 
+        // when a user actually lists an item for sale. We no longer auto-seed all items here 
+        // to prevent test items and unused items from cluttering the pair list.
         const pairs = await db_1.default.techNetwork.findMany({
             where: { status: client_1.TechNetworkStatus.ACTIVE },
             include: {
@@ -264,6 +268,61 @@ async function update24hStats() {
     catch (error) {
         logger_1.default.error('tradePair.update24hStats.error', { error });
         throw (0, problems_1.prismaProblems)(error, 'TradePair');
+    }
+}
+/**
+ * One-shot idempotent backfill — for every distinct itemId currently owned
+ * by any user, ensure a TradePair against GOLD exists. Closes the gap for
+ * pre-existing drops awarded before lfa.drop.ts started auto-creating
+ * pairs at award time. Designed to run on every boot: idempotent via the
+ * @@unique([baseItemId, quoteAsset, quoteItemId]) constraint, so repeat
+ * boots are noop-cheap once the catalog is filled.
+ */
+async function backfillTradePairsForOwnedItems() {
+    try {
+        const goldItem = await db_1.default.item.findFirst({ where: { itemCode: 'GOLD' } });
+        if (!goldItem) {
+            logger_1.default.warn('tradePair.backfill.skip — GOLD item missing from DB');
+            return;
+        }
+        const distinctItems = await db_1.default.userItem.findMany({
+            select: {
+                itemId: true,
+                item: { select: { itemCode: true } },
+            },
+            distinct: ['itemId'],
+        });
+        let upsertedCount = 0;
+        for (const ui of distinctItems) {
+            if (ui.item.itemCode === 'GOLD')
+                continue;
+            await db_1.default.techNetwork.upsert({
+                where: {
+                    baseItemId_quoteAsset_quoteItemId: {
+                        baseItemId: ui.itemId,
+                        quoteAsset: 'ITEM',
+                        quoteItemId: goldItem.id,
+                    },
+                },
+                update: {},
+                create: {
+                    baseItemId: ui.itemId,
+                    quoteAsset: 'ITEM',
+                    quoteItemId: goldItem.id,
+                    status: client_1.TechNetworkStatus.ACTIVE,
+                    minQuantity: 1,
+                    pricePrecision: 2,
+                },
+            });
+            upsertedCount++;
+        }
+        logger_1.default.info('tradePair.backfill.success', {
+            distinctOwnedItems: distinctItems.length,
+            upsertedCount,
+        });
+    }
+    catch (error) {
+        logger_1.default.error('tradePair.backfill.error', { error });
     }
 }
 function mapToTradePairView(pair) {

@@ -59,8 +59,17 @@ const tycoon_route_1 = __importDefault(require("./features/v3-tycoon/tycoon.rout
 const badge_route_1 = __importDefault(require("./features/v3-badge/badge.route"));
 const exchange_route_1 = __importDefault(require("./features/v3-exchange/exchange.route"));
 const prompt_route_1 = __importDefault(require("./features/v3-prompt/prompt.route"));
+const daily_challenge_route_1 = __importDefault(require("./features/daily-challenge/daily-challenge.route"));
+const daily_challenge_admin_route_1 = __importDefault(require("./features/daily-challenge/daily-challenge.admin.route"));
 const app = (0, express_1.default)();
 app.set('trust proxy', 1);
+// LFA-only launch: trading endpoint'leri (deployment/activeMission/P&L/marketplace/exchange) mount edilmez.
+// Post-launch re-enable için env LFA_ONLY_LAUNCH=false (veya unset).
+const LFA_ONLY_LAUNCH = process.env.LFA_ONLY_LAUNCH === 'true';
+if (LFA_ONLY_LAUNCH) {
+    // eslint-disable-next-line no-console
+    console.info('[boot] LFA_ONLY_LAUNCH=true — trading endpoints disabled');
+}
 (0, eventBus_1.initEventConsumers)();
 app.use(logger_1.default);
 app.use(express_1.default.json());
@@ -97,6 +106,10 @@ app.use('/refund', refund_1.refundRouter);
 app.use('/stats', statistics_public_route_1.default);
 // Public routes (no auth) — AdMob SSV callback
 app.use('/caravan', caravan_public_route_1.default);
+// 2026-05-05 — Daily challenge admin (web only, header secret auth).
+// authenticator'dan ÖNCE mount edilir: Firebase user-auth İSTEMEZ; sadece
+// X-Admin-Secret header. iOS app bu route'lara erişmez.
+app.use('/admin', daily_challenge_admin_route_1.default);
 app.use(auth_1.authenticator);
 app.use('/logs', ui_log_private_route_1.default);
 app.use('/users', user_route_1.default);
@@ -106,12 +119,29 @@ app.use('/games', game_route_1.default);
 app.use('/items', item_route_1.default);
 app.use('/configurations', configuration_route_1.default);
 app.use('/caravan', caravan_route_1.default);
-app.use('/offers', offer_route_1.default);
-app.use('/trades', trade_route_1.default);
+// P2P currency exchange (PCS/USD/USDT + ONCHAIN_IN) — LFA-only launch'ta gate.
+// Kod latent kalır; post-launch Gold Auction House'a dönüştürülür (plan §16.1).
+if (!LFA_ONLY_LAUNCH) {
+    app.use('/offers', offer_route_1.default);
+    app.use('/trades', trade_route_1.default);
+}
 app.use('/store', store_item_route_1.default);
-app.use('/marketplace', marketplace_route_1.default);
 app.use('/photon', photon_route_1.default);
 app.use('/friends', friend_route_1.default);
+// Marketplace — pair-based item trading (BUY/SELL, Apple-compliant terminology
+// per Plan §7.2 separation; ATTACK/REINFORCE leak is in `features/leverage`,
+// NOT here). Mounted ALWAYS-ON because Item Terminal tab depends on
+// /marketplace/pairs to let users list/buy/sell their virtual items —
+// gating it makes the entire Terminal item flow dead. User explicit ask:
+// "terminalde item satisa koymak istiyorum".
+app.use('/marketplace', marketplace_route_1.default);
+// Plan §60 PASS 15 (2026-04-27) — Pro tab AKTİF (iOS showProTab=true PASS 5).
+// Trading route'ları her zaman mount: iOS Pro tab user pozisyon açtığında
+// `/processing-queue` POST atar; eski `LFA_ONLY_LAUNCH` gate 404 üretiyordu
+// ("🔴 createOrder FAILED: server status 404 Cannot POST /processing-queue").
+// Plan §57 PASS 1 sanitize + z.preprocess Apple-safe terminology zaten landed,
+// Plan §60.4 SideFormatter UI display tarafında unified — backend her form'u
+// (ATTACK/REINFORCE legacy + LONG/SHORT yeni) accept eder.
 app.use('/processing-queue', deployment_route_1.default);
 app.use('/active-intel', activeMission_route_1.default);
 app.use('/favorites', favorite_route_1.default);
@@ -127,14 +157,20 @@ app.use('/statistics', statistics_route_1.default);
 app.use('/app-info', app_route_1.appInfoProtectedRouter);
 app.use('/refinement', refinement_route_1.default);
 app.use('/showcase', showcase_route_1.default);
+// Plan §60 PASS 15 — Pro tab AKTİF. PnL stats endpoint always-on.
 app.use('/pcs', p1xelScore_route_1.default);
 app.use('/pnl', p1xelScore_route_1.default); // iOS compatibility alias
 // V3 modules
 app.use('/v3/apple', apple_route_1.default);
 app.use('/v3/tycoon', tycoon_route_1.default);
 app.use('/v3/badges', badge_route_1.default);
-app.use('/v3/exchange', exchange_route_1.default);
+if (!LFA_ONLY_LAUNCH) {
+    app.use('/v3/exchange', exchange_route_1.default);
+}
 app.use('/v3/prompts', prompt_route_1.default);
+// Daily LFA Challenge — Plan §16.3. Always-on (LFA-only launch'ta da
+// aktif çünkü read-only modifier endpoint'i, gameplay-additive).
+app.use('/daily-challenge', daily_challenge_route_1.default);
 app.use(error_1.default);
 exports.default = app;
 //# sourceMappingURL=app.js.map

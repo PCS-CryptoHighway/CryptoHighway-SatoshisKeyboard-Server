@@ -183,7 +183,7 @@ async function resetPasswordHandler(req, res, next) {
     try {
         const { email, password, resetToken } = auth_schema_1.resetPasswordSchema.parse(req).body;
         const cacheVal = await (0, redis_service_1.getCache)((0, redisKey_1.getResetTokenKey)(email));
-        logger_1.default.info('auth.reset-password.start', { email, password, resetToken });
+        logger_1.default.info('auth.reset-password.start', { email });
         if (!cacheVal) {
             throw new error_1.HttpError(404, 'Reset token not found or expired');
         }

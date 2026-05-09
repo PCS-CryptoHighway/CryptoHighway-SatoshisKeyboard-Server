@@ -25,6 +25,7 @@ const error_1 = require("../../../core/types/error");
 const db_1 = __importDefault(require("../../../core/config/db"));
 const user_item_schema_1 = require("./user.item.schema");
 const badge_service_1 = require("../../v3-badge/badge.service");
+const lfa_service_1 = require("../../lfa/lfa.service");
 /** Kullanıcının item'larını listeler (paged/list) — availableQuantity her zaman hesaplanır. */
 async function getUserItems(req, userId) {
     try {
@@ -583,10 +584,6 @@ async function equipUserItem(userId, userItemId, gameSlug, slot) {
         if (slot < 1 || slot > 3) {
             throw new error_1.HttpError(400, `Invalid slot: ${slot}. Valid slots are 1, 2, 3.`);
         }
-        // Slot 1 is exclusively reserved for LFA items
-        if (slot === 1 && gameSlug !== 'lfa') {
-            throw new error_1.HttpError(403, 'Slot 1 is reserved for LFA items only.', undefined, 'SLOT_1_LFA_ONLY');
-        }
         // UserItem'ın bu kullanıcıya ait olduğunu ve ilgili oyuna ait olduğunu kontrol et
         const userItem = await db_1.default.userItem.findFirst({
             where: {
@@ -631,6 +628,12 @@ async function equipUserItem(userId, userItemId, gameSlug, slot) {
         logger_1.default.info('user.item.equip.success', { userId, userItemId, gameSlug, slot, equippedCount: 1 });
         // Badge paragon otomatik senkronizasyonu
         (0, badge_service_1.syncBadgeOnEquipChange)(userId, gameSlug).catch(e => logger_1.default.warn('[Badge] sync failed after equip', e));
+        // 2026-05-05 — Faz 2.1: LFA equipment effects cache 30s TTL ile çalışıyordu;
+        // user item taktığında 0-30s bonus invisible kalıyordu. Equip sonrası cache
+        // invalidate → bonus anında devreye girer.
+        if (gameSlug === 'lfa') {
+            (0, lfa_service_1.invalidateEquippedEffectsCache)(userId);
+        }
         return { ...equipment, name: equipment.userItem.item.name, itemCode: equipment.userItem.item.itemCode, imageUrl: equipment.userItem.item.imageUrl, availableQuantity: equipment.userItem.quantity, equippedCount: 1 };
     }
     catch (error) {
@@ -655,6 +658,11 @@ async function unequipUserItem(userId, gameSlug, slot) {
         logger_1.default.info('user.item.unequip.success', { userId, gameSlug, slot });
         // Badge paragon otomatik senkronizasyonu — set kırıldıysa badge deaktif
         (0, badge_service_1.syncBadgeOnEquipChange)(userId, gameSlug).catch(e => logger_1.default.warn('[Badge] sync failed after unequip', e));
+        // 2026-05-05 — Faz 2.1: equip ile aynı mantık, çıkarınca da cache temizle
+        // ki kalan slot effects taze hesaplansın.
+        if (gameSlug === 'lfa') {
+            (0, lfa_service_1.invalidateEquippedEffectsCache)(userId);
+        }
         return { unequipped: true, equippedCount: 0 };
     }
     catch (error) {

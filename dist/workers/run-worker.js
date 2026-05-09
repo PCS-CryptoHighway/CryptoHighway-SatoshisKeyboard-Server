@@ -20,8 +20,18 @@ const market_deployment_worker_1 = require("./market.deployment.worker");
 const lfa_decay_worker_1 = require("./lfa-decay.worker");
 const lfa_fire_worker_1 = require("./lfa-fire.worker");
 const lfa_leaderboard_reward_worker_1 = require("./lfa-leaderboard-reward.worker");
-const lfa_cycle_worker_1 = require("./lfa-cycle.worker");
-const node_cron_1 = __importDefault(require("node-cron"));
+// Plan §60 PASS 20 — `lfa-cycle.worker.ts` cron'ları kaldırıldı.
+// startLFALeaderboardRewardWorker (line 79) ZATEN aynı 3 cron'u kurar
+// (daily 0 0 * * * / weekly 0 0 * * 1 / monthly 0 0 1 * * UTC). Eski
+// duplicate schedule'lar her iki worker'ı aynı leaderboard key'ine 00:00 UTC'de
+// çalıştırıyordu → race window'da top 100 oyuncu 2 reward alabilir + del/grant
+// sıralaması belirsiz → reward kaybı. Tek source of truth:
+// startLFALeaderboardRewardWorker. lfa-cycle.worker.ts dosyası transform-not-delete
+// prensibi ile korundu (manual invoke veya rescue path için import edilebilir).
+// Plan §60 PASS 15 (2026-04-27) — Pro tab AKTİF (iOS PASS 5).
+// Trading worker'ları her zaman başlatılır; Pro tab user'ı `/processing-queue`
+// POST atıyor → deployment.worker job execute eder → pozisyon DB'ye yazılır.
+// Eski `LFA_ONLY_LAUNCH` env-gate kaldırıldı (Plan §57 PASS 1 sanitize landed).
 (async () => {
     logger_1.default.info('[WorkerRunner] bootstrap');
     await (0, redis_1.initRedis)();
@@ -34,6 +44,10 @@ const node_cron_1 = __importDefault(require("node-cron"));
         subscriber: redis_1.subscriber,
         createActiveMissionWithEvent: activeMission_service_1.createActiveMissionWithEvent,
     });
+    await activeMissionWorker.start();
+    await deploymentWorker.start();
+    await marketDeploymentWorker.start();
+    logger_1.default.info('[WorkerRunner] trading workers started (activeMission/deployment/marketDeployment)');
     const campaignWorker = new campaign_worker_1.CampaignWorker({
         prisma: db_1.default,
         logger: logger_1.default,
@@ -47,9 +61,6 @@ const node_cron_1 = __importDefault(require("node-cron"));
     const notificationEventWorker = new notification_event_worker_1.NotificationEventWorker();
     const leaderboardWorker = new leaderboard_worker_1.LeaderboardWorker();
     const rewardWorker = new reward_worker_1.RewardWorker();
-    await activeMissionWorker.start();
-    await deploymentWorker.start();
-    await marketDeploymentWorker.start();
     await campaignWorker.start();
     await pushWorker.start();
     await notificationEventWorker.start();
@@ -61,19 +72,9 @@ const node_cron_1 = __importDefault(require("node-cron"));
     (0, lfa_decay_worker_1.startLFADecayWorker)();
     (0, lfa_fire_worker_1.startLFAFireWorker)();
     (0, lfa_leaderboard_reward_worker_1.startLFALeaderboardRewardWorker)();
-    // LFA Cycle Reset Crons (leaderboard wipe + drop distribution)
-    node_cron_1.default.schedule('0 0 * * *', async () => {
-        logger_1.default.info('[LFA Cycle] Daily reset triggered');
-        await (0, lfa_cycle_worker_1.executeDailyCycleReset)();
-    }, { timezone: 'UTC' });
-    node_cron_1.default.schedule('0 0 * * 1', async () => {
-        logger_1.default.info('[LFA Cycle] Weekly reset triggered');
-        await (0, lfa_cycle_worker_1.executeWeeklyCycleReset)();
-    }, { timezone: 'UTC' });
-    node_cron_1.default.schedule('0 0 1 * *', async () => {
-        logger_1.default.info('[LFA Cycle] Monthly reset triggered');
-        await (0, lfa_cycle_worker_1.executeMonthlyCycleReset)();
-    }, { timezone: 'UTC' });
-    logger_1.default.info('[WorkerRunner] LFA Cycle crons scheduled (daily/weekly/monthly)');
+    // Plan §60 PASS 20 — `lfa-cycle.worker.ts` cron schedule'ları kaldırıldı.
+    // startLFALeaderboardRewardWorker zaten aynı 3 cron'u (daily/weekly/monthly)
+    // kuruyor; duplicate schedule reward distribution race riski yaratıyordu.
+    logger_1.default.info('[WorkerRunner] LFA reward crons live via startLFALeaderboardRewardWorker (Plan §60 PASS 20)');
 })();
 //# sourceMappingURL=run-worker.js.map

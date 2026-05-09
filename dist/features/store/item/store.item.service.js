@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.bidStoreItem = exports.listStoreItem = exports.purchaseStoreItem = exports.deleteStoreItem = exports.getStoreItem = exports.createStoreItem = void 0;
+exports.bidStoreItem = exports.listStoreItem = exports.purchaseStoreItem = exports.marketBuyItem = exports.deleteStoreItem = exports.getStoreItem = exports.createStoreItem = void 0;
 const client_1 = require("@prisma/client");
 const db_1 = __importDefault(require("../../../core/config/db"));
 const logger_1 = __importDefault(require("../../../core/config/logger"));
@@ -12,60 +12,64 @@ const rules_service_1 = require("../../../core/services/rules.service");
 const error_1 = require("../../../core/types/error");
 const problems_1 = require("../../../utils/problems");
 const store_item_schema_1 = require("./store.item.schema");
-const store_item_config_1 = require("./store.item.config");
-const deployment_by_1 = require("../../../utils/deployment-by");
-const filter_parser_1 = require("../../../utils/filter-parser");
+const market_deployment_service_1 = require("../../marketplace/deployment/market.deployment.service");
+const client_2 = require("@prisma/client");
 const memoryCore_service_1 = require("../../memoryCore/memoryCore.service");
 const store_item_event_1 = require("./store.item.event");
 const user_item_service_1 = require("../../user/item/user.item.service");
-const user_item_service_2 = require("../../user/item/user.item.service");
-const cursor_helper_1 = require("../../../utils/cursor-helper");
 const notification_queue_1 = require("../../notification/notification.queue");
 const createStoreItem = async (command) => {
     try {
         const data = store_item_schema_1.createStoreItemCommandSchema.parse(command);
-        logger_1.default.debug('storeItem.create.start', data);
-        const result = await db_1.default.$transaction(async (tx) => {
-            const userItem = await (0, user_item_service_2.getUserItemById)(tx, data.userItemId);
-            (0, permission_service_1.ensurePermission)('storeItem/OWN_CREATE', { allowRoles: ['USER'], ownerId: userItem.userId });
-            const [ok, ruleErr] = await rules_service_1.rulesService.runRules('storeItem.create', {
-                cmd: { quantity: data.quantity },
-                userItem,
-            });
-            if (!ok)
-                throw ruleErr;
-            const created = await tx.storeItem.create({
+        logger_1.default.debug('storeItem.create.start.proxy', data);
+        const userItem = await db_1.default.userItem.findUnique({ where: { id: data.userItemId }, include: { item: true } });
+        if (!userItem)
+            throw new error_1.HttpError(404, 'UserItem not found');
+        if (userItem.userId !== data.sellerId)
+            throw new error_1.HttpError(403, 'Permission denied');
+        // Apple Compliance & Logic: GOLD cannot be sold for GOLD.
+        if (userItem.item?.itemCode === 'GOLD') {
+            throw new error_1.HttpError(400, 'GOLD cannot be listed on the market');
+        }
+        (0, permission_service_1.ensurePermission)('storeItem/OWN_CREATE', { allowRoles: ['USER'], ownerId: userItem.userId });
+        let tradePair = await db_1.default.techNetwork.findFirst({
+            where: { baseItemId: userItem.itemId, quoteAsset: 'ITEM' }
+        });
+        // Auto-create pair if it doesn't exist
+        if (!tradePair) {
+            const goldItem = await db_1.default.item.findFirst({ where: { itemCode: 'GOLD' } });
+            if (!goldItem)
+                throw new error_1.HttpError(500, 'GOLD item not found in database');
+            tradePair = await db_1.default.techNetwork.create({
                 data: {
-                    userItemId: data.userItemId,
-                    sellerId: data.sellerId,
-                    currency: client_1.GameCurrency.GOLD,
-                    price: new client_1.Prisma.Decimal(data.price),
-                    quantity: data.quantity,
-                    note: data.note,
-                    itemId: userItem.itemId,
-                    name: userItem.name,
-                    description: userItem.description,
-                    imageUrl: userItem.imageUrl,
-                },
+                    baseItemId: userItem.itemId,
+                    quoteAsset: 'ITEM',
+                    quoteItemId: goldItem.id,
+                    status: client_2.TechNetworkStatus.ACTIVE,
+                    minQuantity: 1,
+                    pricePrecision: 2,
+                    volume24h: 0,
+                    priceChange24h: 0
+                }
             });
-            await (0, user_item_service_1.reserveUserItemReservation)(tx, {
-                userItemId: data.userItemId,
-                storeItemId: created.id,
-                quantity: data.quantity,
-            });
-            return created;
+            logger_1.default.info('storeItem.auto_pair.created', { tradePairId: tradePair.id });
+        }
+        const result = await (0, market_deployment_service_1.createMarketDeployment)({
+            userId: data.sellerId,
+            techNetworkId: tradePair.id,
+            side: 'SELL',
+            type: 'LIMIT',
+            price: data.price,
+            quantity: data.quantity,
+            reservedItemId: data.userItemId
         });
-        logger_1.default.info('storeItem.create.success', {
-            storeItemId: result.id,
-            userItemId: result.userItemId,
-            sellerId: result.sellerId,
-        });
-        return { data: result };
+        logger_1.default.info('storeItem.create.success.proxy', { orderId: result.data.id });
+        return { data: { id: result.data.id } };
     }
     catch (error) {
         if (error instanceof error_1.HttpError)
             throw error;
-        throw (0, problems_1.prismaProblems)(error, 'StoreItem');
+        throw (0, problems_1.prismaProblems)(error, 'StoreItemProxy');
     }
 };
 exports.createStoreItem = createStoreItem;
@@ -106,33 +110,145 @@ const getStoreItem = async (id) => {
 exports.getStoreItem = getStoreItem;
 const deleteStoreItem = async (id) => {
     try {
-        const existing = await db_1.default.storeItem.findUnique({ where: { id } });
-        if (!existing)
-            throw new error_1.HttpError(404, 'StoreItem not found');
+        logger_1.default.debug('storeItem.delete.start.proxy', { id });
+        const deployment = await db_1.default.marketDeployment.findUnique({ where: { id } });
+        if (!deployment)
+            throw new error_1.HttpError(404, 'Listing not found');
         (0, permission_service_1.ensurePermission)('storeItem/OWN_DELETE', {
             allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'],
-            ownerId: existing.sellerId,
+            ownerId: deployment.userId,
         });
-        const [ok, err] = await rules_service_1.rulesService.runRules('storeItem.cancel', {
-            storeItem: { id: existing.id, status: existing.status },
-        });
-        if (!ok)
-            throw err;
-        await db_1.default.$transaction(async (tx) => {
-            // 1) UserItem geri OWNED
-            await (0, user_item_service_1.releaseUserItemReservation)(tx, existing.id);
-            // 2) Hard delete yerine soft delete
-            const { count } = await tx.storeItem.updateMany({
-                where: { id, status: client_1.StoreItemStatus.ACTIVE },
-                data: { status: client_1.StoreItemStatus.CANCELLED },
+        await (0, market_deployment_service_1.cancelMarketDeployment)({ orderId: id, userId: deployment.userId });
+        logger_1.default.info('storeItem.delete.success.proxy', { id });
+    }
+    catch (error) {
+        if (error instanceof error_1.HttpError)
+            throw error;
+        throw (0, problems_1.prismaProblems)(error, 'StoreItemProxy');
+    }
+};
+exports.deleteStoreItem = deleteStoreItem;
+const marketBuyItem = async (buyerId, itemCode, level, requestedQuantity) => {
+    try {
+        if (requestedQuantity <= 0) {
+            throw new error_1.HttpError(400, 'Quantity must be > 0');
+        }
+        (0, permission_service_1.ensurePermission)('storeItem/PURCHASE', { allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'] });
+        logger_1.default.debug('storeItem.marketBuy.start', { buyerId, itemCode, level, requestedQuantity });
+        return await db_1.default.$transaction(async (tx) => {
+            // 1. Item tanımını bul
+            const item = await tx.item.findUnique({
+                where: { itemCode },
+                select: { id: true, status: true },
             });
-            if (count !== 1)
-                throw new error_1.HttpError(409, 'StoreItem is no longer ACTIVE');
-        });
-        logger_1.default.info('storeItem.delete.success', {
-            storeItemId: id,
-            userItemId: existing.userItemId,
-            sellerId: existing.sellerId,
+            if (!item || item.status !== 'ACTIVE') {
+                throw new error_1.HttpError(404, `Item '${itemCode}' not found or inactive`);
+            }
+            // 2. En ucuz ACTIVE StoreItem'ları sırala (FIFO tiebreaker: price ASC, createdAt ASC).
+            //    Kullanıcının kendi sattığı orderları HARİÇ tut (seller cannot buy own).
+            const candidates = await tx.storeItem.findMany({
+                where: {
+                    status: client_1.StoreItemStatus.ACTIVE,
+                    itemId: item.id,
+                    sellerId: { not: buyerId },
+                    userItem: { level },
+                },
+                select: {
+                    id: true,
+                    sellerId: true,
+                    userItemId: true,
+                    itemId: true,
+                    quantity: true,
+                    price: true,
+                },
+                orderBy: [{ price: 'asc' }, { createdAt: 'asc' }],
+            });
+            if (candidates.length === 0) {
+                return {
+                    filledQuantity: 0,
+                    totalGoldSpent: '0',
+                    orderCount: 0,
+                    avgPrice: '0',
+                    partial: requestedQuantity > 0,
+                };
+            }
+            // 3. Cascading fill — quantity dolana kadar
+            let filled = 0;
+            let goldSpentDec = new client_1.Prisma.Decimal(0);
+            let consumedOrderCount = 0;
+            for (const candidate of candidates) {
+                if (filled >= requestedQuantity)
+                    break;
+                const remaining = requestedQuantity - filled;
+                const takeQty = Math.min(candidate.quantity, remaining);
+                const orderCost = candidate.price.mul(takeQty);
+                // 4. Race-safe SOLD/decrement update — atomic check that order is still ACTIVE + has enough qty
+                if (candidate.quantity === takeQty) {
+                    // Tam dolum → SOLD'a çevir
+                    const { count } = await tx.storeItem.updateMany({
+                        where: {
+                            id: candidate.id,
+                            status: client_1.StoreItemStatus.ACTIVE,
+                            quantity: takeQty, // double-check qty (race guard)
+                        },
+                        data: {
+                            status: client_1.StoreItemStatus.SOLD,
+                            soldAt: new Date(),
+                            soldPrice: candidate.price,
+                        },
+                    });
+                    if (count !== 1)
+                        continue; // başka bir buyer aldı, skip
+                    await (0, user_item_service_1.soldoutUserItemReservation)(tx, candidate.id);
+                }
+                else {
+                    // Partial fill → quantity decrement (StoreItem ACTIVE kalır)
+                    const { count } = await tx.storeItem.updateMany({
+                        where: {
+                            id: candidate.id,
+                            status: client_1.StoreItemStatus.ACTIVE,
+                            quantity: { gte: takeQty },
+                        },
+                        data: { quantity: { decrement: takeQty } },
+                    });
+                    if (count !== 1)
+                        continue; // race, skip
+                }
+                // 5. Item transfer (seller → buyer)
+                await (0, user_item_service_1.transferUserItem)(tx, {
+                    fromUserItemId: candidate.userItemId,
+                    toUserId: buyerId,
+                    itemId: candidate.itemId,
+                    quantity: takeQty,
+                });
+                // 6. Gold transfer (buyer → seller). transferOneToOneFunds insufficient gold'da throw eder.
+                await (0, memoryCore_service_1.transferOneToOneFunds)(tx, {
+                    fromUserId: buyerId,
+                    toUserId: candidate.sellerId,
+                    amount: orderCost,
+                });
+                // 7. Sayaç + notification
+                filled += takeQty;
+                goldSpentDec = goldSpentDec.add(orderCost);
+                consumedOrderCount += 1;
+                (0, store_item_event_1.emitPurchaseCompleted)({
+                    storeItemId: candidate.id,
+                    buyerId,
+                    sellerId: candidate.sellerId,
+                });
+            }
+            const avgPriceDec = filled > 0
+                ? goldSpentDec.div(filled)
+                : new client_1.Prisma.Decimal(0);
+            const result = {
+                filledQuantity: filled,
+                totalGoldSpent: goldSpentDec.toString(),
+                orderCount: consumedOrderCount,
+                avgPrice: avgPriceDec.toFixed(2),
+                partial: filled < requestedQuantity,
+            };
+            logger_1.default.info('storeItem.marketBuy.success', { buyerId, itemCode, level, ...result });
+            return result;
         });
     }
     catch (error) {
@@ -141,7 +257,7 @@ const deleteStoreItem = async (id) => {
         throw (0, problems_1.prismaProblems)(error, 'StoreItem');
     }
 };
-exports.deleteStoreItem = deleteStoreItem;
+exports.marketBuyItem = marketBuyItem;
 const purchaseStoreItem = async (storeItemId, buyerId) => {
     try {
         logger_1.default.debug('storeItem.purchase.start', { storeItemId, buyerId });
@@ -221,59 +337,51 @@ const purchaseStoreItem = async (storeItemId, buyerId) => {
 };
 exports.purchaseStoreItem = purchaseStoreItem;
 const listStoreItem = async (req) => {
-    const { search, query, sort, cursor, limit } = req.query;
+    const { search, limit } = req.query;
     try {
-        logger_1.default.debug('storeItem.list.start', { search, query, sort, cursor, limit });
-        // temel izin: herkes listeleyebilir (kendi auth sistemine göre)
+        logger_1.default.debug('storeItem.list.start.proxy', { limit, search });
         (0, permission_service_1.ensurePermission)('storeItem/QUERY', { allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'] });
-        // kullanıcı SUPER_ADMIN mi?
-        let isSuperAdmin = false;
-        try {
-            (0, permission_service_1.ensurePermission)('storeItem/QUERY_STATUS', { allowRoles: ['SUPER_ADMIN'] });
-            isSuperAdmin = true;
-        }
-        catch {
-            isSuperAdmin = false;
-        }
-        // Kullanıcı SUPER_ADMIN değilse status filtrelerini tamamen YOK SAY
-        const rawQuery = Array.isArray(query) ? query : query ? [query] : [];
-        const STATUS_RE = /^(status)(==|=cont=|>=|<=|>|<)/i;
-        const sanitizedQuery = isSuperAdmin ? rawQuery : rawQuery.filter(q => !STATUS_RE.test(q));
-        const hasStatusFilter = rawQuery.some(q => STATUS_RE.test(q));
-        // where’i kur
-        const baseWhere = (0, filter_parser_1.buildWhere)({
-            search,
-            query: sanitizedQuery,
-            searchFields: ['name', 'description'],
-        });
-        // Default kural: herkes için ACTIVE.
-        // SUPER_ADMIN olsa bile, özel status filtresi göndermediği sürece ACTIVE veririz.
-        const enforcedStatus = !isSuperAdmin || !hasStatusFilter ? { status: client_1.StoreItemStatus.ACTIVE } : {};
-        const where = {
-            AND: [baseWhere, enforcedStatus],
-        };
-        const orderByRaw = (0, deployment_by_1.buildOrderBy)(sort, store_item_config_1.STORE_ITEM_SORT_CFG, store_item_config_1.STORE_ITEM_CURSOR_DEFAULTS);
         const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
-        const result = await (0, cursor_helper_1.listWithCursorKeyset)({
-            prismaFindMany: db_1.default.storeItem.findMany,
-            sortCfg: store_item_config_1.STORE_ITEM_SORT_CFG,
-            cursorDefaults: store_item_config_1.STORE_ITEM_CURSOR_DEFAULTS,
-            where,
-            orderByRaw,
-            cursor: cursor ? String(cursor) : undefined,
-            limit: take,
+        const deployments = await db_1.default.marketDeployment.findMany({
+            where: {
+                side: 'SELL',
+                status: client_2.MarketDeploymentStatus.OPEN,
+                remainingQty: { gt: 0 }
+            },
+            include: {
+                user: true,
+                techNetwork: { include: { baseItem: true } }
+            },
+            take: take,
+            orderBy: { createdAt: 'desc' }
         });
-        logger_1.default.info('storeItem.list.success.cursor', {
-            count: result.data.length,
-            nextCursor: result.cursor,
-            sort,
-        });
-        return result;
+        const mappedData = deployments.map(d => ({
+            id: d.id,
+            userItemId: d.reservedItemId ?? '',
+            sellerId: d.userId,
+            currency: 'GOLD',
+            price: d.price ?? new client_1.Prisma.Decimal(0),
+            quantity: d.remainingQty,
+            itemId: d.techNetwork.baseItemId,
+            name: d.techNetwork.baseItem.name,
+            description: d.techNetwork.baseItem.description,
+            imageUrl: d.techNetwork.baseItem.imageUrl,
+            createdAt: d.createdAt,
+            status: 'ACTIVE',
+            seller: {
+                id: d.user.id,
+                username: d.user.username,
+                avatarUrl: d.user.avatarUrl
+            }
+        }));
+        const filteredData = search ? mappedData.filter(m => m.name.toLowerCase().includes(String(search).toLowerCase())) : mappedData;
+        logger_1.default.info('storeItem.list.success.proxy', { count: filteredData.length });
+        return { data: filteredData, cursor: null };
     }
     catch (error) {
         if (error instanceof error_1.HttpError)
             throw error;
-        throw (0, problems_1.prismaProblems)(error, 'StoreItem');
+        throw (0, problems_1.prismaProblems)(error, 'StoreItemProxy');
     }
 };
 exports.listStoreItem = listStoreItem;

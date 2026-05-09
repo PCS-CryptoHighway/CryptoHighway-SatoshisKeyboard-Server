@@ -8,48 +8,154 @@ exports.getUserActiveSubscription = getUserActiveSubscription;
 exports.hasActiveSubscription = hasActiveSubscription;
 exports.getUserSubscriptions = getUserSubscriptions;
 const client_1 = require("@prisma/client");
+const app_store_server_library_1 = require("@apple/app-store-server-library");
 const error_1 = require("../../core/types/error");
 const problems_1 = require("../../utils/problems");
 const db_1 = __importDefault(require("../../core/config/db"));
 const store_provider_1 = __importDefault(require("../store-provider"));
+const apple_jws_verifier_1 = require("../store-provider/apple.jws-verifier");
 const logger_1 = __importDefault(require("../../core/config/logger"));
-function parseAppleJwt(token) {
-    const parts = token.split('.');
-    if (parts.length < 2)
-        throw new Error('Invalid JWT');
-    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-    const jsonPayload = Buffer.from(base64, 'base64').toString('utf8');
-    return JSON.parse(jsonPayload);
+const subscription_grant_service_1 = require("./grant/subscription-grant.service");
+/**
+ * monthIndex = startsAt'tan bu yana tam takvim ayı sayısı.
+ * DID_RENEW için deterministic → Apple webhook replay edilirse aynı değer döner,
+ * SubscriptionGrantLog(subscriptionId, MONTHLY_RENEWAL, monthIndex) idempotency hit.
+ */
+function computeMonthIndex(startsAt, now) {
+    const months = (now.getFullYear() - startsAt.getFullYear()) * 12 + (now.getMonth() - startsAt.getMonth());
+    return Math.max(1, months);
+}
+/**
+ * DID_RENEW / SUBSCRIBED sonrası monthly tier grant'ı uygular. Idempotent.
+ */
+async function applyMonthlyGrantForOriginalTx(originalTransactionId, at = new Date()) {
+    const sub = await db_1.default.userSubscription.findUnique({
+        where: { originalTransactionId },
+        include: { subscriptionPlan: true },
+    });
+    if (!sub || !sub.subscriptionPlan) {
+        logger_1.default.warn('[apple-webhook] monthly grant skipped — subscription not found', {
+            originalTransactionId,
+        });
+        return;
+    }
+    const tierLevel = sub.subscriptionPlan.tierLevel;
+    if (tierLevel < 1 || tierLevel > 4) {
+        logger_1.default.warn('[apple-webhook] monthly grant skipped — unknown tier', {
+            originalTransactionId,
+            tierLevel,
+        });
+        return;
+    }
+    const monthIndex = computeMonthIndex(sub.startsAt, at);
+    await db_1.default.$transaction(async (tx) => {
+        await (0, subscription_grant_service_1.grantTierRewards)(sub.userId, tierLevel, {
+            reason: client_1.SubscriptionGrantReason.MONTHLY_RENEWAL,
+            subscriptionId: sub.id,
+            monthIndex,
+        }, tx);
+    });
 }
 // ---------- APPLE WEBHOOK ----------
 const processAppleWebhook = async (body) => {
     try {
-        const decodedPayload = parseAppleJwt(body.signedPayload);
-        const transactionInfo = parseAppleJwt(decodedPayload.data.signedTransactionInfo);
-        const { originalTransactionId, expiresDate } = transactionInfo;
-        const newExpiresAt = expiresDate ? new Date(Number(expiresDate)) : new Date();
+        // Notification payload — Apple Root CA chain + ES256 imza doğrulaması ile decode.
+        const decodedPayload = await (0, apple_jws_verifier_1.verifyAndDecodeNotification)(body.signedPayload);
+        const signedTransactionInfo = decodedPayload.data?.signedTransactionInfo;
+        if (!signedTransactionInfo) {
+            logger_1.default.warn('[apple-webhook] data.signedTransactionInfo yok', {
+                notificationType: decodedPayload.notificationType,
+            });
+            return { success: false, reason: 'missing_signedTransactionInfo' };
+        }
+        const transactionInfo = await (0, apple_jws_verifier_1.verifyAndDecodeTransaction)(signedTransactionInfo);
+        const originalTransactionId = transactionInfo.originalTransactionId;
+        if (!originalTransactionId) {
+            logger_1.default.warn('[apple-webhook] transactionInfo.originalTransactionId yok');
+            return { success: false, reason: 'missing_originalTransactionId' };
+        }
+        const newExpiresAt = transactionInfo.expiresDate
+            ? new Date(Number(transactionInfo.expiresDate))
+            : new Date();
         switch (decodedPayload.notificationType) {
-            case 'DID_RENEW':
-            case 'SUBSCRIBED':
+            // ---- Aktif / yenilenen abonelik ----
+            case app_store_server_library_1.NotificationTypeV2.DID_RENEW:
+            case app_store_server_library_1.NotificationTypeV2.SUBSCRIBED:
+            case app_store_server_library_1.NotificationTypeV2.RENEWAL_EXTENDED:
                 await updateSubscriptionStatus(originalTransactionId, client_1.SubscriptionStatus.ACTIVE, newExpiresAt);
+                // DID_RENEW → tier monthly grant (MONTHLY_RENEWAL). İdempotent.
+                // SUBSCRIBED / RENEWAL_EXTENDED de aynı yolu kullanır; FIRST_PURCHASE
+                // ilk satın alımda purchaseSubscription tarafından çağrıldı, burası monthly tick.
+                if (decodedPayload.notificationType === app_store_server_library_1.NotificationTypeV2.DID_RENEW) {
+                    await applyMonthlyGrantForOriginalTx(originalTransactionId, newExpiresAt);
+                }
                 break;
-            case 'DID_CHANGE_RENEWAL_STATUS': {
-                const renewalInfo = parseAppleJwt(decodedPayload.data.signedRenewalInfo);
-                const isAutoRenewOn = renewalInfo.autoRenewStatus === 1;
+            // ---- Auto-renew toggle ----
+            case app_store_server_library_1.NotificationTypeV2.DID_CHANGE_RENEWAL_STATUS:
+            case app_store_server_library_1.NotificationTypeV2.DID_CHANGE_RENEWAL_PREF: {
+                const signedRenewalInfo = decodedPayload.data?.signedRenewalInfo;
+                if (!signedRenewalInfo) {
+                    logger_1.default.warn('[apple-webhook] renewal info yok', {
+                        notificationType: decodedPayload.notificationType,
+                    });
+                    break;
+                }
+                const renewalInfo = await (0, apple_jws_verifier_1.verifyAndDecodeRenewalInfo)(signedRenewalInfo);
+                const isAutoRenewOn = renewalInfo.autoRenewStatus === app_store_server_library_1.AutoRenewStatus.ON;
                 await updateAutoRenewStatus(originalTransactionId, isAutoRenewOn);
                 break;
             }
-            case 'EXPIRED':
-            case 'DID_FAIL_TO_RENEW':
+            // ---- Pasif duruma geçiş ----
+            case app_store_server_library_1.NotificationTypeV2.EXPIRED:
+            case app_store_server_library_1.NotificationTypeV2.DID_FAIL_TO_RENEW:
+            case app_store_server_library_1.NotificationTypeV2.GRACE_PERIOD_EXPIRED:
                 await updateSubscriptionStatus(originalTransactionId, client_1.SubscriptionStatus.EXPIRED, newExpiresAt);
                 break;
-            case 'REVOKE':
+            // ---- İptal / iade ----
+            case app_store_server_library_1.NotificationTypeV2.REVOKE:
+            case app_store_server_library_1.NotificationTypeV2.REFUND:
                 await updateSubscriptionStatus(originalTransactionId, client_1.SubscriptionStatus.CANCELED, new Date());
+                break;
+            // ---- İade geri alındı → abonelik yeniden aktif ----
+            case app_store_server_library_1.NotificationTypeV2.REFUND_REVERSED:
+                await updateSubscriptionStatus(originalTransactionId, client_1.SubscriptionStatus.ACTIVE, newExpiresAt);
+                logger_1.default.info('[apple-webhook] refund reversed — subscription reactivated', {
+                    originalTransactionId,
+                });
+                break;
+            // ---- State değişikliği yok, log yeterli ----
+            case app_store_server_library_1.NotificationTypeV2.REFUND_DECLINED:
+            case app_store_server_library_1.NotificationTypeV2.PRICE_INCREASE:
+            case app_store_server_library_1.NotificationTypeV2.OFFER_REDEEMED:
+            case app_store_server_library_1.NotificationTypeV2.ONE_TIME_CHARGE:
+            case app_store_server_library_1.NotificationTypeV2.CONSUMPTION_REQUEST:
+            case app_store_server_library_1.NotificationTypeV2.EXTERNAL_PURCHASE_TOKEN:
+            case app_store_server_library_1.NotificationTypeV2.TEST:
+                logger_1.default.info('[apple-webhook] notification received (no state change)', {
+                    notificationType: decodedPayload.notificationType,
+                    subtype: decodedPayload.subtype,
+                    originalTransactionId,
+                });
+                break;
+            default:
+                logger_1.default.warn('[apple-webhook] unknown notificationType', {
+                    notificationType: decodedPayload.notificationType,
+                    subtype: decodedPayload.subtype,
+                });
                 break;
         }
         return { success: true };
     }
     catch (error) {
+        if (error instanceof apple_jws_verifier_1.VerificationException) {
+            // Signed payload Apple'ın beklediği cert chain / imzaya uymuyor.
+            // State değişikliği yok, controller tarafı Apple'a 200 döner (retry olmasın, log yeterli).
+            logger_1.default.error('[apple-webhook] signedPayload doğrulaması başarısız', {
+                status: error.status,
+                message: error.message,
+            });
+            return { success: false, reason: 'verification_failed', status: error.status };
+        }
         if (error instanceof error_1.HttpError)
             throw error;
         throw (0, problems_1.prismaProblems)(error, 'WebhookApple');

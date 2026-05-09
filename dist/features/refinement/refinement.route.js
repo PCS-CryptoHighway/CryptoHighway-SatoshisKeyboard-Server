@@ -92,5 +92,47 @@ router.get('/preview/:userItemId', refinement_controller_1.getPreviewHandler);
  */
 // Attempt to refine item
 router.post('/refine', (0, validator_1.validator)(refinement_schema_1.RefineItemRequestSchema), refinement_controller_1.refineItemHandler);
+/**
+ * @openapi
+ * /refinement/refinable-items:
+ *   get:
+ *     summary: User'ın refine edilebilir itemleri (ITEM_BLUEPRINTS'te olan)
+ *     tags: [Refinement]
+ */
+router.get('/refinable-items', refinement_controller_1.getRefinableInventoryHandler);
+/**
+ * @openapi
+ * /refinement/sacrifice-candidates/{userItemId}:
+ *   get:
+ *     summary: Verilen target için sacrifice adayları
+ *     tags: [Refinement]
+ *     parameters:
+ *       - in: path
+ *         name: userItemId
+ *         required: true
+ *         schema: { type: string }
+ */
+router.get('/sacrifice-candidates/:userItemId', refinement_controller_1.getSacrificeCandidatesHandler);
+/**
+ * @openapi
+ * /refinement/scrolls:
+ *   get:
+ *     summary: Copy + Boost scroll inventory
+ *     tags: [Refinement]
+ */
+router.get('/scrolls', refinement_controller_1.getScrollInventoryHandler);
+/**
+ * @openapi
+ * /refinement/refine-master-check/{userItemId}:
+ *   get:
+ *     summary: RefineMaster level pre-submit kontrol
+ *     tags: [Refinement]
+ *     parameters:
+ *       - in: path
+ *         name: userItemId
+ *         required: true
+ *         schema: { type: string }
+ */
+router.get('/refine-master-check/:userItemId', refinement_controller_1.refineMasterCheckHandler);
 exports.default = router;
 //# sourceMappingURL=refinement.route.js.map

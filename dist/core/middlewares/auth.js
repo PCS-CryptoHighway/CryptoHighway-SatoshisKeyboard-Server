@@ -9,6 +9,7 @@ const error_1 = require("../types/error");
 const logger_1 = __importDefault(require("../config/logger"));
 const db_1 = __importDefault(require("../config/db"));
 const context_1 = require("../config/context");
+const mission_progress_service_1 = require("../../features/mission/mission.progress.service");
 /**
  * Verilen kullanıcı için roller ve izinlerden oluşan `SecurityContext` üretir.
  *
@@ -61,6 +62,10 @@ async function authenticator(req, _res, next) {
             return next(new error_1.HttpError(403, 'Account suspended due to refund debt. Contact support.', { userId: decodedToken.uid }, 'ACCOUNT_SUSPENDED'));
         }
         req.user = decodedToken;
+        // 2026-05-05 — Daily streak gateway. User spec: günde herhangi bir action
+        // = +1 streak. ensureDailyStreak in-memory cache + idempotent recordActivity
+        // ile günde bir kez DB'ye dokunur. Fire-and-forget — auth path bloklanmaz.
+        void (0, mission_progress_service_1.ensureDailyStreak)(decodedToken.uid);
         const ctx = await getSecurityContext(decodedToken.uid);
         (0, context_1.setSecureContext)(ctx, async () => next());
     }

@@ -46,7 +46,11 @@ const leaderboard_config_1 = require("../features/leaderboard/leaderboard.config
 const leaderboard_reward_service_1 = require("../features/leaderboard/reward/leaderboard.reward.service");
 const market_deployment_expiration_job_1 = require("./market.deployment.expiration.job");
 const coingecko_proxy_job_1 = require("./coingecko.proxy.job");
+const refund_service_1 = require("../features/refund/refund.service");
+const subscription_monthly_grant_job_1 = require("./subscription-monthly-grant.job");
 // LFA cycle reset is now handled by lfa-leaderboard-reward.worker.ts cron jobs
+// Plan §60 PASS 15 — Pro tab AKTİF; marketplace cron'ları (24h stats /
+// expired orders) her zaman çalışır.
 const initializeJobs = () => {
     logger_1.default.info('Scheduler service initializing...');
     /**
@@ -90,6 +94,23 @@ const initializeJobs = () => {
     }, {
         timezone: 'UTC',
     });
+    // Subscription Monthly Grant — daily UTC 03:00.
+    // Lifetime early adopter subscription'lara Apple DID_RENEW gelmez; bu cron
+    // takvim ayı başı eksiği tamamlar. Gerçek IAP sub'ları için güvenlik ağı
+    // (webhook kaçarsa yakalar). SubscriptionGrantLog idempotency ile çift grant yok.
+    node_cron_1.default.schedule('0 3 * * *', async () => {
+        logger_1.default.info('cron:subscription.monthlyGrant.triggered', {
+            time: new Date().toISOString(),
+        });
+        const result = await (0, subscription_monthly_grant_job_1.processMonthlySubscriptionGrants)();
+        logger_1.default.info('cron:subscription.monthlyGrant.completed', {
+            time: new Date().toISOString(),
+            ...result,
+        });
+    }, {
+        timezone: 'UTC',
+    });
+    // Plan §60 PASS 15 — Pro tab AKTİF; marketplace cron'ları her zaman çalışır.
     // Marketplace 24h stats guncelleme - Her 5 dakikada bir
     node_cron_1.default.schedule('*/5 * * * *', async () => {
         logger_1.default.info('cron:marketplace.24hStats.triggered', {
@@ -140,13 +161,37 @@ const initializeJobs = () => {
     }, {
         timezone: 'UTC',
     });
-    // CoinGecko Redis Proxy Cache Job - Her 30 saniyede bir
-    node_cron_1.default.schedule('*/30 * * * * *', async () => {
-        await (0, coingecko_proxy_job_1.processCoinGeckoProxy)();
+    // CoinGecko Redis Proxy Cache Job - Her 30 saniyede bir (Dakikada 2 İstek - Free Tier Güvenli)
+    if (process.env.BINANCE_WS_ENABLED !== 'true') {
+        node_cron_1.default.schedule('*/30 * * * * *', async () => {
+            await (0, coingecko_proxy_job_1.processCoinGeckoProxy)();
+        }, {
+            timezone: 'UTC',
+        });
+    }
+    else {
+        logger_1.default.info('CoinGecko Proxy disabled because Binance WS is enabled.');
+    }
+    // Refund grace period scan — günde bir, 03:15 UTC
+    // 7 günden eski refund'larda kullanıcı hâlâ negatif bakiyedeyse suspend eder.
+    node_cron_1.default.schedule('15 3 * * *', async () => {
+        logger_1.default.info('cron:refund.grace.scan.triggered', {
+            time: new Date().toISOString(),
+        });
+        try {
+            const result = await (0, refund_service_1.scanExpiredGracePeriodsAndSuspend)();
+            logger_1.default.info('cron:refund.grace.scan.completed', {
+                time: new Date().toISOString(),
+                ...result,
+            });
+        }
+        catch (err) {
+            logger_1.default.error('cron:refund.grace.scan.failed', { error: err });
+        }
     }, {
         timezone: 'UTC',
     });
-    logger_1.default.info('Scheduler service initialized. [9] jobs running.');
+    logger_1.default.info('Scheduler service initialized. [10] jobs running.');
 };
 exports.initializeJobs = initializeJobs;
 //# sourceMappingURL=scheduler.js.map

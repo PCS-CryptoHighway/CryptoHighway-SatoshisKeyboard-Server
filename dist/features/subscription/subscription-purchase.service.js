@@ -12,6 +12,7 @@ const store_provider_1 = __importDefault(require("../store-provider"));
 const client_1 = require("@prisma/client");
 const context_1 = require("../../core/config/context");
 const permission_service_1 = require("../../core/services/permission.service");
+const subscription_grant_service_1 = require("./grant/subscription-grant.service");
 /**
  * Kullanıcı abonelik satın alır (İlk satın alma)
  * Bu endpoint frontend'den çağrılır, satın alma doğrulanır ve UserSubscription oluşturulur
@@ -133,6 +134,23 @@ const purchaseSubscription = async (data) => {
                 userId,
                 originalTransactionId,
             });
+            // Tier grant — first-purchase content (plan §10.5).
+            // İçerik `TIER_GRANTS[tierLevel].firstGrant` config'inden gelir.
+            // Idempotency: (subscriptionId, FIRST_PURCHASE, monthIndex=0) unique.
+            const tierLevel = subscriptionPlan.tierLevel;
+            if (tierLevel >= 1 && tierLevel <= 4) {
+                await (0, subscription_grant_service_1.grantTierRewards)(userId, tierLevel, {
+                    reason: client_1.SubscriptionGrantReason.FIRST_PURCHASE,
+                    subscriptionId: newSubscription.id,
+                    monthIndex: 0,
+                }, tx);
+            }
+            else {
+                logger_1.default.warn('subscription.purchase.unknownTierLevel', {
+                    subscriptionId: newSubscription.id,
+                    tierLevel,
+                });
+            }
             return newSubscription;
         });
         return subscription;

@@ -1,6 +1,10 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.bidStoreItemHandler = exports.purchaseStoreItemHandler = exports.listStoreItemsHandler = exports.getStoreItemHandler = exports.deleteStoreItemHandler = exports.createStoreItemHandler = void 0;
+exports.bidStoreItemHandler = exports.marketBuyHandler = exports.purchaseStoreItemHandler = exports.listStoreItemsHandler = exports.getStoreItemHandler = exports.deleteStoreItemHandler = exports.createStoreItemHandler = void 0;
+const db_1 = __importDefault(require("../../../core/config/db"));
 const store_item_service_1 = require("./store.item.service");
 const error_1 = require("../../../core/types/error");
 const schema_1 = require("../../../core/types/schema");
@@ -73,6 +77,39 @@ const purchaseStoreItemHandler = async (req, res, next) => {
     }
 };
 exports.purchaseStoreItemHandler = purchaseStoreItemHandler;
+const marketBuyHandler = async (req, res, next) => {
+    try {
+        const user = req.user?.uid;
+        if (!user)
+            throw new error_1.HttpError(401, 'unauthorized request');
+        const { itemCode, level, referenceStoreItemId, quantity } = req.body;
+        let resolvedItemCode = itemCode;
+        let resolvedLevel = level ?? 0;
+        // Reference path: per-order tap UX — server itemCode+level'i resolve eder.
+        if (referenceStoreItemId) {
+            const ref = await db_1.default.storeItem.findUnique({
+                where: { id: referenceStoreItemId },
+                select: {
+                    item: { select: { itemCode: true } },
+                    userItem: { select: { level: true } },
+                },
+            });
+            if (!ref?.item)
+                throw new error_1.HttpError(404, 'Reference order not found');
+            resolvedItemCode = ref.item.itemCode;
+            resolvedLevel = ref.userItem?.level ?? 0;
+        }
+        if (!resolvedItemCode) {
+            throw new error_1.HttpError(400, 'itemCode or referenceStoreItemId is required');
+        }
+        const result = await (0, store_item_service_1.marketBuyItem)(user, resolvedItemCode, resolvedLevel, quantity);
+        res.status(200).json({ data: result });
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.marketBuyHandler = marketBuyHandler;
 const bidStoreItemHandler = async (req, res, next) => {
     try {
         const { id } = req.params;

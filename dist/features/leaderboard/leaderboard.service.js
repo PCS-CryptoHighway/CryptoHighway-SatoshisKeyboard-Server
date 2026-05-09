@@ -30,6 +30,16 @@ const getLeaderboard = async (title, req) => {
                 return getMemoryCoreLeaderboard(req);
             case 'lfa':
                 return getLfaLeaderboard(req);
+            // 2026-05-04 — Apple Guideline 2.1 + UI completeness: 4 yeni modül
+            // (streak / dailychallenge / achievements / wallet) iOS dropdown'da
+            // görünür. Backend infra (Prisma model + handler + queue + score logic)
+            // post-launch eklenecek. Şimdilik boş leaderboard döndür (empty state
+            // "No rankings yet" tetiklenir, 400 hatası YOK).
+            case 'streak':
+            case 'dailychallenge':
+            case 'achievements':
+            case 'wallet':
+                return getEmptyLeaderboard(req);
             default:
                 throw new error_1.HttpError(400, 'Invalid leaderboard title');
         }
@@ -297,4 +307,17 @@ function extractPeriodFromQuery(queryParam) {
     }
     return { periodType, periodQueryRest };
 }
+// 2026-05-04 — Stub: backend infra eklenmemiş leaderboard'lar için boş
+// response. Apple Guideline 2.1 — UI'da görünür modülün 400 dönmesi
+// reject sebebi; boş liste OK (empty state "No rankings yet"). Prisma
+// model + handler + queue eklendiğinde her case kendi gerçek service
+// fonksiyonuna geçirilir.
+const getEmptyLeaderboard = async (req) => {
+    const limit = Math.max(1, Math.min(Number(req.query.limit ?? 20), 100));
+    return {
+        data: [],
+        cursor: null,
+        limit,
+    };
+};
 //# sourceMappingURL=leaderboard.service.js.map
