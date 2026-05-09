@@ -8,7 +8,12 @@ import { initializeRedisSubscriptionsForWs, initWebSocketServer } from './socket
 import { initializeJobs } from './jobs/scheduler';
 import { startBinancePriceStream } from './features/market/binance.service';
 import { backfillTradePairsForOwnedItems } from './features/marketplace/pair/trade.pair.service';
-import { startLiquidationWatcher } from './features/leverage/activeMission/liquidation.watcher';
+// LiquidationWatcher is dynamically imported during boot to avoid pulling its
+// transitive dependency graph (activeMission.service → leaderboard/notification/
+// memoryCore/etc.) into server.ts module-init time. An eager named import here
+// caused a circular dependency where `backfillTradePairsForOwnedItems` was read
+// as `undefined` from the trade_pair_service namespace before initialization
+// completed (commit 23d7e2e crashed boot with "is not a function").
 
 const PORT = 3000;
 const HOST = process.env.HOST || '127.0.0.1'; // Lokal için 127.0.0.1 iyi
@@ -46,10 +51,12 @@ async function bootstrap() {
 
   // Defense-in-depth: API process also runs liquidation checks against the
   // `market:price_update` stream so margin-exhausted positions auto-close
-  // even if `run-worker` (ActiveMissionWorker) is down. See
-  // src/features/leverage/activeMission/liquidation.watcher.ts.
+  // even if `run-worker` (ActiveMissionWorker) is down. Dynamic import keeps
+  // the watcher's heavy dependency graph out of server.ts init phase.
   if (redisReady) {
-    void startLiquidationWatcher();
+    void import('./features/leverage/activeMission/liquidation.watcher')
+      .then(m => m.startLiquidationWatcher())
+      .catch(err => logger.error('❌ Failed to start LiquidationWatcher', { err }));
   } else {
     logger.error('❌ Redis not ready, skipping LiquidationWatcher.');
   }
