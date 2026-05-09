@@ -200,7 +200,7 @@ export const createOrder = async (data: unknown) => {
     if (position) {
       publisher
         .publish(
-          'positions:change',
+          'activeMissions:change',
           JSON.stringify({
             version: 'v1',
             type: 'CREATED',

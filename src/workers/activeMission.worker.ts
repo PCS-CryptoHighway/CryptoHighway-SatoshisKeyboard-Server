@@ -17,6 +17,10 @@ type Deps = {
 const GRID_STREAM_ENABLED = process.env.GRID_STREAM_ENABLED !== 'false';
 const POLL_INTERVAL_MS = Number(process.env.GRID_POLL_INTERVAL_MS || 5000);
 
+export const ACTIVE_MISSION_WORKER_HEARTBEAT_KEY =
+  'health:heartbeat:activeMissionWorker';
+const HEARTBEAT_TTL_SEC = 10;
+
 export class ActiveMissionWorker {
   private prisma;
   private logger;
@@ -132,6 +136,21 @@ export class ActiveMissionWorker {
 
   private async pollPrices() {
     if (!this.started) return;
+
+    // Liveness heartbeat — refreshed every poll cycle (TTL 10s). `/health`
+    // reads this key to detect a dead worker process.
+    this.pub
+      .setEx(
+        ACTIVE_MISSION_WORKER_HEARTBEAT_KEY,
+        HEARTBEAT_TTL_SEC,
+        Date.now().toString(),
+      )
+      .catch((err: unknown) =>
+        this.logger.error('[ActiveMissionWorker] heartbeat failed', {
+          err: String(err),
+        }),
+      );
+
     const symbols = Array.from(this.openMissions.keys());
     if (!symbols.length) {
       return;

@@ -8,6 +8,7 @@ import { initializeRedisSubscriptionsForWs, initWebSocketServer } from './socket
 import { initializeJobs } from './jobs/scheduler';
 import { startBinancePriceStream } from './features/market/binance.service';
 import { backfillTradePairsForOwnedItems } from './features/marketplace/pair/trade.pair.service';
+import { startLiquidationWatcher } from './features/leverage/activeMission/liquidation.watcher';
 
 const PORT = 3000;
 const HOST = process.env.HOST || '127.0.0.1'; // Lokal için 127.0.0.1 iyi
@@ -41,6 +42,16 @@ async function bootstrap() {
 
   if (process.env.BINANCE_WS_ENABLED === 'true') {
     startBinancePriceStream();
+  }
+
+  // Defense-in-depth: API process also runs liquidation checks against the
+  // `market:price_update` stream so margin-exhausted positions auto-close
+  // even if `run-worker` (ActiveMissionWorker) is down. See
+  // src/features/leverage/activeMission/liquidation.watcher.ts.
+  if (redisReady) {
+    void startLiquidationWatcher();
+  } else {
+    logger.error('❌ Redis not ready, skipping LiquidationWatcher.');
   }
 
   server.listen(PORT, HOST, () => {
