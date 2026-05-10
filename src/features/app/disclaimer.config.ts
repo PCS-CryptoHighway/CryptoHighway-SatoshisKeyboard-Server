@@ -31,7 +31,7 @@ export const DEFAULT_DISCLAIMERS: DisclaimerPayload = {
       '• All in-game currencies (P1X, Gold, virtual USD used in simulated trade pairs) and items are entirely virtual. They have no real-world monetary value, cannot be exchanged for real money, cryptocurrency, or any real-world asset, and cannot be transferred outside this app.',
       '• P1X is the primary in-game reward currency and is earned ONLY through gameplay (LFA combo loops, Omegatsu rewards). P1X is NEVER sold and is NOT included in any subscription or in-app purchase.',
       '• Gold is a secondary in-game currency that can be earned through gameplay or purchased as virtual content. It is used inside the game for the Quantum Forge upgrade system and the player marketplace.',
-      '• Cryptocurrency names and price data (such as BTC, ETH) are sourced from public APIs and shown only as aesthetic context for simulated gameplay. No real trading, transfer, custody, or mining takes place in this app.',
+      '• Cryptocurrency names and price data (such as BTC, ETH, SOL) are sourced from the Binance public WebSocket API and shown only as aesthetic context for simulated gameplay. Price data is "Powered by Binance" — no real trading, transfer, custody, or mining takes place in this app.',
       '• The Quantum Forge upgrade system shows the exact success probability before every attempt. Committing maximum resources (equal-level sacrifice + 5 Boost Scrolls) yields a deterministic 100% guaranteed upgrade — there is always a non-random path forward.',
       '• Subscriptions unlock in-game items that carry cosmetic passive effects. Subscriptions auto-renew at the price and interval shown in the App Store unless cancelled at least 24 hours before the end of the current period. You can cancel anytime in Settings → Apple ID → Subscriptions.',
       '• This app is intended for entertainment and focus-training purposes only. Nothing shown here constitutes financial advice, an investment recommendation, or a guarantee of real-world trading performance.',
@@ -41,7 +41,7 @@ export const DEFAULT_DISCLAIMERS: DisclaimerPayload = {
   },
 
   tradingFooter: {
-    text: 'Simulated prices for gameplay only. No real transactions are executed.',
+    text: 'Simulated prices for gameplay only. No real transactions are executed. Price data powered by Binance.',
   },
 
   priceTag: 'Simulated',
