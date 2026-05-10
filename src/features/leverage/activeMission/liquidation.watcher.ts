@@ -133,7 +133,14 @@ class LiquidationWatcher {
           continue;
         }
         if (!pnl.isNegative()) continue;
-        if (pnl.abs().lt(new Decimal(pos.baseEnergy))) continue;
+        // RDL §liquidation epsilon (2026-05-10) — Mevcut threshold pos.baseEnergy
+        // ile tam eşit olduğunda tetikliyordu; -99.5% gibi sınır-ı bir tick
+        // önce window'da liquidate ETMEDIĞI durumlar (off-by-one) gözlemlendi.
+        // %0.5 buffer (margin call davranışı): -99.5%'ten itibaren liquidate.
+        // Buffer çok küçük (gerçek user impact'i minimal), ama deterministic
+        // window kapanması garantili.
+        const liquidationThreshold = new Decimal(pos.baseEnergy).mul(0.995);
+        if (pnl.abs().lt(liquidationThreshold)) continue;
 
         this.closing.add(pos.id);
         void this.safeClose(pos, price);
