@@ -44,3 +44,4 @@ prisma/migrations/*/README.md
 
 /src/generated/prisma
 .claude/settings.local.json
+dist/
