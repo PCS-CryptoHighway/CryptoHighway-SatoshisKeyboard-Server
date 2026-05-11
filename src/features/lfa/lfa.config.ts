@@ -6,7 +6,12 @@ export const LFA_CONFIG = {
   ACTIONS: {
     Normal: { aps: 1, damage: 1, combo: 1 },
     Dash: { aps: 3, damage: 3, combo: 3 },
-    Onegetsu: { aps: 1, damage: 10, combo: 10 },
+    // 2026-05-11 — User spec direktifi: 1M P1X cost karşılığı dramatik income.
+    // Eski 10/10 değerleri "laser beam" görsel kimliğine orantısızdı.
+    // Streak/item bufflar phase'de mevcut formula üzerinden eklenir
+    // (LFACore base + buff modeli, ek bonus). Phase içi Onegetsu yasak
+    // invariant'ı korunur (UI overlay Right Tap → Normal'a dönüş).
+    Onegetsu: { aps: 1, damage: 1000, combo: 1000 },
     Ultimate: { aps: 1, damage: 2, combo: 2 }, // Yields 2 combo upon processing
     Omegatsu: { aps: 1, damage: 0, combo: 0 },
     Passive: { aps: 1, damage: 1, combo: 1 }, // Simulates a Normal attack under the hood
