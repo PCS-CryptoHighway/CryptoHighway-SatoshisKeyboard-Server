@@ -332,6 +332,26 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
 
         if (evt.type === 'CREATED' || evt.payload.status === 'CLOSED') {
           const uid = evt.payload.userId;
+
+          // 2026-05-11 — CLOSED için anlık detayli event yay (iOS animation).
+          // positionsDirty cache invalidation 5s throttle'lı; user "Mission
+          // Failed delayli, $X.XX animasyonu çıkmıyor" şikayet etti. Detail
+          // event throttle'sız, instant tetikleyecek PnLCelebrationOverlay.
+          // Backward compat: eski iOS clientlar bu type'ı default'ta ignore.
+          if (evt.payload.status === 'CLOSED' && evt.payload.craftedP1x != null) {
+            sendToClient(uid, {
+              type: 'positionClosedDetail',
+              payload: {
+                positionId: evt.payload.id,
+                closeReason: evt.payload.closeReason,
+                pnl: evt.payload.craftedP1x.toString(),
+                baseEnergy: evt.payload.baseEnergy.toString(),
+                symbol: evt.payload.symbol,
+                side: evt.payload.side,
+              },
+            });
+          }
+
           if (dirtyDebounceTimers.has(uid)) {
             clearTimeout(dirtyDebounceTimers.get(uid));
           }
