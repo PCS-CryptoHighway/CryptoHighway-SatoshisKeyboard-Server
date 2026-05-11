@@ -705,6 +705,12 @@ model ActiveMission {
   symbol           String
   side             DeploymentSide
   powerMultiplier  Int                  @default(1)
+  /// Pozisyon açıldığı andaki keyboard item'ın internal level'ı. Cap'lenmemiş
+  /// gerçek değer; tier sistemi (Standard/Paragon/Ancient/Primal Ancient)
+  /// burdan derive edilir. Display'da keyboard adı/tier göstermek için snapshot.
+  /// Cap'li leverage'tan reverse-derive yapmamak için (yanlış tier üretiyordu).
+  /// Eski pozisyonlarda null (legacy) → UI fallback "Nx Long/Short".
+  keyboardLevel    Int?
   fee              Int                  @default(0)
   deploymentIndex  Decimal              @db.Decimal(36, 6)
   energyP1x        Decimal              @db.Decimal(36, 6)

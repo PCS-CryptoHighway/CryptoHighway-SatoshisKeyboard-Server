@@ -62,7 +62,9 @@ const CRYPTO_GAME_SLUG = 'crypto';
  * The user CANNOT manually select leverage; it is entirely
  * determined by the enhancement level of the equipped Keyboard.
  */
-const resolveKeyboardMultiplier = async (userId: string): Promise<number> => {
+const resolveKeyboardMultiplier = async (
+  userId: string,
+): Promise<{ leverage: number; keyboardLevel: number }> => {
   // Find the keyboard in any sub-slot of the crypto activity slot
   const equipped = await prisma.userItemEquipment.findFirst({
     where: {
@@ -94,19 +96,27 @@ const resolveKeyboardMultiplier = async (userId: string): Promise<number> => {
   //   Primal Ancient = 11010 (single) → leverage 11011x
   // User Ancient +3 keyboard (internal level 1013) leverage 1014x bekliyordu
   // ama backend 1000x atıyordu. MAX 11010'a yükseltildi (Primal Ancient dahil).
+  //
+  // Return shape: { leverage (capped for math/PnL), keyboardLevel (raw,
+  // uncapped for snapshot/display). Position record stores keyboardLevel
+  // separately to avoid fabricating tier from cap-clamped leverage.
   const MAX_KEYBOARD_LEVEL = 11010;
-  const level = Math.min(equipped.userItem.level ?? 0, MAX_KEYBOARD_LEVEL);
-  return level + 1; // +0 → 1x, Ancient +3 (1013) → 1014x, Primal Ancient → 11011x
+  const rawLevel = equipped.userItem.level ?? 0;
+  const cappedLevel = Math.min(rawLevel, MAX_KEYBOARD_LEVEL);
+  return { leverage: cappedLevel + 1, keyboardLevel: rawLevel };
 };
 
 export const createOrder = async (data: unknown) => {
   try {
     const rawData = data as Record<string, unknown>;
     let powerMultiplier: number;
+    let keyboardLevelSnapshot: number | null = null;
     if (rawData.powerMultiplier != null) {
       powerMultiplier = rawData.powerMultiplier as number;
     } else {
-      powerMultiplier = await resolveKeyboardMultiplier(rawData.userId as string);
+      const resolved = await resolveKeyboardMultiplier(rawData.userId as string);
+      powerMultiplier = resolved.leverage;
+      keyboardLevelSnapshot = resolved.keyboardLevel;
     }
     const cmd = validate(createOrderCommandSchema, { ...rawData, powerMultiplier });
     const orderPool = getPoolByDeploymentSource(cmd.source ?? DeploymentSource.MARKETPLACE);
@@ -176,6 +186,10 @@ export const createOrder = async (data: unknown) => {
           symbol: cmd.symbol,
           side: cmd.side,
           powerMultiplier: cmd.powerMultiplier,
+          // 2026-05-11 — Keyboard snapshot: cap'lenmemiş gerçek level.
+          // Display tier/level'i bu snapshot'tan derive eder, leverage'tan
+          // reverse-derive yapmaz (yanlış tier üretiyordu).
+          keyboardLevel: keyboardLevelSnapshot,
           mode: cmd.mode,
           baseEnergy: cmd.baseEnergy.toString(),
           // fee,

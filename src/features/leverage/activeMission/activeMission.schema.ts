@@ -18,6 +18,9 @@ export const createPositionCommandSchema = z
     // 2026-05-11 — Cap 1000 → 11011 (Primal Ancient keyboard leverage).
     // Tier sistemiyle lock-step: max keyboard level 11010 → leverage 11011x.
     powerMultiplier: z.number().int().min(1).max(11011),
+    // 2026-05-11 — Keyboard snapshot. Cap'lenmemiş gerçek level; display
+    // tier/level'i buradan derive eder. Legacy pozisyonlarda null kalır.
+    keyboardLevel: z.number().int().min(0).nullable().optional(),
     mode: z.literal(MissionMode.MARKET),
     baseEnergy: z
       .string()
