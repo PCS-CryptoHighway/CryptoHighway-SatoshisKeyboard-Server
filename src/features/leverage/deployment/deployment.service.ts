@@ -86,9 +86,17 @@ const resolveKeyboardMultiplier = async (userId: string): Promise<number> => {
     );
   }
 
-  const MAX_KEYBOARD_LEVEL = 999;
+  // 2026-05-11 BUG FIX (TestFlight): Eski cap 999 → leverage 1000x ile cap'liydi,
+  // tier sistemiyle uyumsuzdu. iOS TierConstants:
+  //   standardMax = 10  → leverage 1x–10x
+  //   paragonMax  = 1010 → leverage 11x–1010x
+  //   ancientMax  = 11010 → leverage 1011x–11010x
+  //   Primal Ancient = 11010 (single) → leverage 11011x
+  // User Ancient +3 keyboard (internal level 1013) leverage 1014x bekliyordu
+  // ama backend 1000x atıyordu. MAX 11010'a yükseltildi (Primal Ancient dahil).
+  const MAX_KEYBOARD_LEVEL = 11010;
   const level = Math.min(equipped.userItem.level ?? 0, MAX_KEYBOARD_LEVEL);
-  return level + 1; // +0 → 1x, +999 → 1000x (hard cap)
+  return level + 1; // +0 → 1x, Ancient +3 (1013) → 1014x, Primal Ancient → 11011x
 };
 
 export const createOrder = async (data: unknown) => {

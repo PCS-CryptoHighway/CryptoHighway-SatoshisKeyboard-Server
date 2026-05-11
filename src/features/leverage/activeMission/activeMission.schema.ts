@@ -15,7 +15,9 @@ export const createPositionCommandSchema = z
       .min(1, 'Symbol is required')
       .transform(s => s.toUpperCase().trim()),
     side: z.nativeEnum(DeploymentSide),
-    powerMultiplier: z.number().int().min(1).max(1000),
+    // 2026-05-11 — Cap 1000 → 11011 (Primal Ancient keyboard leverage).
+    // Tier sistemiyle lock-step: max keyboard level 11010 → leverage 11011x.
+    powerMultiplier: z.number().int().min(1).max(11011),
     mode: z.literal(MissionMode.MARKET),
     baseEnergy: z
       .string()
