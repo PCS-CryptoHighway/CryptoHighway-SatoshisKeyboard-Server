@@ -16,6 +16,15 @@
  * Plan referansı: §15.3
  */
 
+// 2026-06-12 — ts-node ile çalıştırıldığında .env auto-load yapılmıyordu;
+// DATABASE_URL undefined kalıyor, Prisma init silent fail ediyor, script
+// hiçbir output vermeden exit ediyordu. dotenv'i ilk satırlarda explicit
+// yüklüyoruz — repo root'undaki .env (production server'da
+// /home/ubuntu/CryptoHighwayServer/.env).
+import * as dotenv from 'dotenv';
+import * as path from 'path';
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+
 import prisma from '../core/config/db';
 import { Decimal } from '@prisma/client/runtime/library';
 import { depositFunds } from '../features/memoryCore/memoryCore.service';
