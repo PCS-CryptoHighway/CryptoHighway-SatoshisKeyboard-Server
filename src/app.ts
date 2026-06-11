@@ -44,6 +44,7 @@ import statisticsRouter from './features/statistics/statistics.route';
 import statsPublicRouter from './features/statistics/statistics.public.route';
 import { appInfoPublicRouter, appInfoProtectedRouter } from './features/app/app.route';
 import disclaimerRouter from './features/app/disclaimer.route';
+import legalRouter from './features/app/legal.route';
 import { refundRouter } from './features/refund';
 import marketplaceRouter from './features/marketplace/marketplace.route';
 
@@ -117,6 +118,13 @@ app.use('/avatars', avatarRouter);
 app.use('/logs', uiLogRouter);
 app.use('/app-info', appInfoPublicRouter);
 app.use('/app-disclaimer', disclaimerRouter);
+// Public legal pages — Apple App Store Connect form'una verilecek URL'ler.
+// Auth gerektirmez (Apple Review reviewer'lar token olmadan erişebilmeli).
+//   https://api.cryptohighway.app/privacy        → EN
+//   https://api.cryptohighway.app/privacy?lang=tr → TR
+//   https://api.cryptohighway.app/terms          → EN
+//   https://api.cryptohighway.app/terms?lang=tr  → TR
+app.use('/', legalRouter);
 
 // Refund webhook - public (Google Pub/Sub)
 app.use('/refund', refundRouter);
