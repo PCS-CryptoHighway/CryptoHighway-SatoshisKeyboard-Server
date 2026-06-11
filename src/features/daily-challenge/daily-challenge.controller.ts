@@ -38,13 +38,18 @@ export const setDailyMarketOfferHandler = async (
   next: NextFunction,
 ) => {
   try {
+    // 2026-06-11 — Internal config detail expose etme. Env var unset ise
+    // generic 401 ile yanıt; saldırgan endpoint'in admin secret beklediğini
+    // anlamasın. Logger'a internal warning bırak. Audit BLOCKER.
     const expectedSecret = process.env.ADMIN_API_SECRET;
     if (!expectedSecret) {
-      throw new HttpError(500, 'ADMIN_API_SECRET not configured');
+      // eslint-disable-next-line no-console
+      console.warn('[admin] ADMIN_API_SECRET env var unset — admin endpoints disabled');
+      throw new HttpError(401, 'Unauthorized');
     }
     const provided = req.header('X-Admin-Secret');
     if (!provided || provided !== expectedSecret) {
-      throw new HttpError(401, 'Invalid admin secret');
+      throw new HttpError(401, 'Unauthorized');
     }
 
     const { coin, side, sizeP1x, leverage, note } = req.body ?? {};

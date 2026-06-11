@@ -105,8 +105,13 @@ const options = {
 
 const swaggerSpec = swaggerJsdoc(options);
 
+// 2026-06-11 — Production'da SWAGGER_PASSWORD env var ZORUNLU. Default
+// 'changeme' yalnızca development'ta tolere edilir; prod'da boot fail eder
+// → /api-docs herkese açık değil. Audit BLOCKER.
 const SWAGGER_USER = process.env.SWAGGER_USER || 'admin';
-const SWAGGER_PASSWORD = process.env.SWAGGER_PASSWORD || 'changeme';
+const SWAGGER_PASSWORD = process.env.SWAGGER_PASSWORD || (process.env.NODE_ENV === 'production'
+  ? (() => { throw new Error('SWAGGER_PASSWORD env var is required in production'); })()
+  : 'changeme');
 
 function swaggerBasicAuth(req: Request, res: Response, next: NextFunction) {
   const header = req.headers.authorization || '';

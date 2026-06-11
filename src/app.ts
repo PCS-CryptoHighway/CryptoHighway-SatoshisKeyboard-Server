@@ -2,6 +2,7 @@
 import './core/config/json';
 import express from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
 import loggerMiddleware from './core/middlewares/logger';
 import errorMiddleware from './core/middlewares/error';
 import rateLimit from 'express-rate-limit';
@@ -71,6 +72,15 @@ if (LFA_ONLY_LAUNCH) {
 }
 
 initEventConsumers();
+// 2026-06-11 — Helmet security headers (X-Frame-Options, X-Content-Type-Options,
+// Strict-Transport-Security, vb.). Disable X-Powered-By, contentSecurityPolicy
+// off (Swagger UI inline script kullanır; ayrı CSP gerekirse policy bazlı aç).
+// Audit BLOCKER fix.
+app.disable('x-powered-by');
+app.use(helmet({
+  contentSecurityPolicy: false,
+  crossOriginEmbedderPolicy: false,
+}));
 app.use(loggerMiddleware);
 app.use(express.json());
 app.use(bigIntInterceptor);
