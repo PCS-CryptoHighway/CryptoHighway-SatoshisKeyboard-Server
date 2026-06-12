@@ -1,29 +1,16 @@
 /**
  * Production data fix — StoreProduct + SubscriptionPlan ↔ iOS StoreKit hizalama.
  *
- * Diagnostic bulgu (2026-06-12, `diag-subscription-plans` çıktısı):
- *   Backend'de subscription StoreProduct appleProductId'leri YANLIŞ:
- *     - sub_premium / sub_pro / sub_ultimate (underscore)
- *     - sub.basic HİÇ YOK
- *   iOS StoreKit kanonik (nokta):
- *     - com.cryptohighway.sub.basic / .premium / .pro / .ultimate
- *   SubscriptionPlan ↔ StoreProduct bağlamaları da yanlış:
- *     - Basic plan → sub_premium ❌
- *     - Premium plan → sub_pro ❌
- *     - Pro plan → sub_ultimate ❌
- *     - Ultimate plan → starter_pack ❌
+ * V2 (2026-06-12): UNIQUE constraint (SubscriptionPlan.storeProductId bire-bir)
+ * sorununu aşmak için CLEAN-SLATE re-link stratejisi: tüm sub plan'larının
+ * storeProductId'sini önce NULL'a set et, sonra doğru target'a bağla. Postgres
+ * default NULL allows multiple → conflict yok.
  *
  * Kullanım:
- *   # Önce DRY RUN (sadece logla, DB değişmez)
- *   npx ts-node --transpile-only src/scripts/fix-storeproduct-alignment.ts
+ *   npx ts-node --transpile-only src/scripts/fix-storeproduct-alignment.ts          # DRY-RUN
+ *   npx ts-node --transpile-only src/scripts/fix-storeproduct-alignment.ts --apply  # APPLY
  *
- *   # Onayladıktan sonra
- *   npx ts-node --transpile-only src/scripts/fix-storeproduct-alignment.ts --apply
- *
- * Idempotent: --apply ikinci kez çalıştırıldığında zaten doğru olanı atlar.
- *
- * Safety: UPDATE/DELETE öncesi userSubscription referansları kontrol edilir;
- * varsa ABORT — gerçek user satın alımı tutuluyor demektir, manuel müdahale.
+ * Idempotent: kısmi state'ten devam edebilir.
  */
 
 import './_bootstrap';
@@ -47,59 +34,49 @@ const OLD = {
 const tag = (s: string) => s.padEnd(48);
 
 async function main() {
-  console.log(`\n=== StoreProduct + SubscriptionPlan Fix (${APPLY ? 'APPLY' : 'DRY-RUN'}) ===\n`);
+  console.log(`\n=== StoreProduct + SubscriptionPlan Fix V2 (${APPLY ? 'APPLY' : 'DRY-RUN'}) ===\n`);
 
-  // ─── 0. userSubscription kontrol — detay dump, rename safe ────
-  // StoreProduct.appleProductId rename'i ID'yi değiştirmez, yani
-  // userSubscription.storeProductId referansı kopmaz. Plan re-link'te
-  // subscriptionPlan.storeProductId güncellenir; userSubscription.storeProductId
-  // da paralel hizalanmalı. Abort etmek yerine inline detay göster + APPLY'da
-  // userSubscription.storeProductId'yi de doğru hedefe yamala.
-  const subCount = await prisma.userSubscription.count();
-  console.log(`userSubscription row count: ${subCount}`);
-  if (subCount > 0) {
-    const subs = await prisma.userSubscription.findMany({
-      include: { subscriptionPlan: true, storeProduct: true, user: true },
-    });
-    for (const s of subs) {
-      console.log(
-        `  ${s.id} user=${s.user.email ?? s.userId} plan=${s.subscriptionPlan?.name ?? '?'} ` +
-          `storeProduct=${s.storeProduct?.appleProductId ?? '?'} status=${s.status}`,
-      );
-    }
+  // ─── 0. userSubscription detay ──────────────────────────
+  const userSubs = await prisma.userSubscription.findMany({
+    include: { subscriptionPlan: true, storeProduct: true, user: true },
+  });
+  console.log(`userSubscription row count: ${userSubs.length}`);
+  for (const s of userSubs) {
+    console.log(
+      `  ${s.id} user=${s.user.email ?? s.userId} plan=${s.subscriptionPlan?.name ?? '?'} ` +
+        `(${s.subscriptionPlanId}) sp=${s.storeProduct?.appleProductId ?? '?'} status=${s.status}`,
+    );
   }
   console.log('');
 
-  // ─── 1. sub.basic CREATE (yoksa) ─────────────────────────
+  // ─── 1. sub.basic CREATE (idempotent) ────────────────────
   console.log('1) sub.basic StoreProduct ensure:');
   const existingBasic = await prisma.storeProduct.findUnique({
     where: { appleProductId: CANONICAL.basic },
   });
   if (existingBasic) {
-    console.log(`   ${tag('skip — zaten var')} (id=${existingBasic.id})`);
+    console.log(`   skip — zaten var id=${existingBasic.id}`);
+  } else if (APPLY) {
+    const created = await prisma.storeProduct.create({
+      data: {
+        id: 'store-product-basic',
+        googleProductId: CANONICAL.basic,
+        appleProductId: CANONICAL.basic,
+        productType: 'SUBSCRIPTION',
+        managementName: 'Basic Subscription',
+        status: 'ACTIVE',
+        priceTier: 'tier_1',
+        defaultPrice: 0,
+        defaultPriceCurrency: 'P1X',
+      },
+    });
+    console.log(`   ✅ created id=${created.id}`);
   } else {
-    if (APPLY) {
-      const created = await prisma.storeProduct.create({
-        data: {
-          id: 'store-product-basic',
-          googleProductId: CANONICAL.basic,
-          appleProductId: CANONICAL.basic,
-          productType: 'SUBSCRIPTION',
-          managementName: 'Basic Subscription',
-          status: 'ACTIVE',
-          priceTier: 'tier_1',
-          defaultPrice: 0,
-          defaultPriceCurrency: 'P1X',
-        },
-      });
-      console.log(`   ✅ created id=${created.id}`);
-    } else {
-      console.log(`   [dry-run] CREATE storeProduct appleProductId=${CANONICAL.basic}`);
-    }
+    console.log(`   [dry-run] CREATE`);
   }
 
-  // ─── 2. underscore → nokta rename ────────────────────────
-  console.log('\n2) Underscore → nokta rename (Premium / Pro):');
+  // ─── 2. Underscore → nokta rename (idempotent) ───────────
+  console.log('\n2) Underscore → nokta rename:');
   for (const [oldId, newId] of [
     [OLD.premiumUnderscore, CANONICAL.premium],
     [OLD.proUnderscore, CANONICAL.pro],
@@ -107,11 +84,6 @@ async function main() {
     const old = await prisma.storeProduct.findUnique({ where: { appleProductId: oldId } });
     if (!old) {
       console.log(`   ${tag(`skip ${oldId}`)} (yok)`);
-      continue;
-    }
-    const conflict = await prisma.storeProduct.findUnique({ where: { appleProductId: newId } });
-    if (conflict && conflict.id !== old.id) {
-      console.log(`   ${tag(`skip ${oldId}`)} (target ${newId} zaten var id=${conflict.id})`);
       continue;
     }
     if (APPLY) {
@@ -125,95 +97,130 @@ async function main() {
     }
   }
 
-  // ─── 3. Duplicate sub_ultimate DELETE ────────────────────
-  console.log('\n3) Duplicate sub_ultimate (underscore) DELETE:');
-  const dupUlt = await prisma.storeProduct.findUnique({
-    where: { appleProductId: OLD.ultimateUnderscore },
-  });
-  const correctUlt = await prisma.storeProduct.findUnique({
-    where: { appleProductId: CANONICAL.ultimate },
-  });
-  if (!dupUlt) {
-    console.log('   skip (sub_ultimate zaten yok)');
-  } else if (!correctUlt) {
-    console.log(`   ❌ ABORT — ${CANONICAL.ultimate} yok, ${OLD.ultimateUnderscore}'ı silersek ultimate kaybolur. Önce rename'le.`);
+  // ─── 3. CLEAN-SLATE: tüm sub plan storeProductId = null ──
+  // UNIQUE constraint bypass: önce hepsini boşalt, sonra doğru hedefe bağla.
+  console.log('\n3) CLEAN SLATE — tüm SubscriptionPlan.storeProductId = NULL:');
+  const allPlans = await prisma.subscriptionPlan.findMany();
+  if (APPLY) {
+    const cleared = await prisma.subscriptionPlan.updateMany({
+      where: { storeProductId: { not: null } },
+      data: { storeProductId: null },
+    });
+    console.log(`   ✅ cleared ${cleared.count} plan(s) (${allPlans.length} total)`);
   } else {
-    // Önce duplicate'ı referans alan SubscriptionPlan'ları doğru ultimate'a redirect et (sonraki step bunu zaten yapacak ama burada da safe)
-    const refs = await prisma.subscriptionPlan.count({ where: { storeProductId: dupUlt.id } });
-    console.log(`   sub_ultimate'a bağlı plan sayısı: ${refs}`);
+    console.log(`   [dry-run] CLEAR ${allPlans.length} plan(s) storeProductId → NULL`);
+  }
+
+  // ─── 4. Plan re-link (canonical mapping) ─────────────────
+  console.log('\n4) Re-link plans → canonical StoreProduct:');
+  type Target = { contains: string; tierLevel: number; appleProductId: string; label: string };
+  const targets: Target[] = [
+    { contains: 'Basic', tierLevel: 1, appleProductId: CANONICAL.basic, label: 'Basic' },
+    { contains: 'Premium', tierLevel: 2, appleProductId: CANONICAL.premium, label: 'Premium' },
+    { contains: 'Pro', tierLevel: 3, appleProductId: CANONICAL.pro, label: 'Pro' },
+    // Ultimate: aktif plan `subscription-ultimate` (Ultimate Monthly).
+    // subscription-ultimate-monthly duplicate, adım 5'te migrate edilecek.
+    { contains: 'Ultimate', tierLevel: 4, appleProductId: CANONICAL.ultimate, label: 'Ultimate' },
+  ];
+
+  for (const t of targets) {
+    const targetSp = await prisma.storeProduct.findUnique({ where: { appleProductId: t.appleProductId } });
+    if (!targetSp) {
+      console.log(`   ❌ target ${t.appleProductId} yok, ${t.label} atlandı`);
+      continue;
+    }
+    // Tier-based unique selection — duplicate'lar arasında 'monthly' suffix'siz
+    // canonical id'yi tercih et (subscription-basic-monthly, subscription-premium,
+    // subscription-pro, subscription-ultimate).
+    const candidates = await prisma.subscriptionPlan.findMany({
+      where: { name: { contains: t.contains }, tierLevel: t.tierLevel },
+    });
+    // canonical = subscription-{label.toLowerCase()} veya -basic-monthly
+    const canonicalId =
+      t.label === 'Basic'
+        ? 'subscription-basic-monthly'
+        : `subscription-${t.label.toLowerCase()}`;
+    const canonical = candidates.find(c => c.id === canonicalId) ?? candidates[0];
+    if (!canonical) {
+      console.log(`   ⚠️  ${t.label}: hiç plan bulunamadı (name contains "${t.contains}", tier=${t.tierLevel})`);
+      continue;
+    }
     if (APPLY) {
-      // Redirect first
-      await prisma.subscriptionPlan.updateMany({
-        where: { storeProductId: dupUlt.id },
-        data: { storeProductId: correctUlt.id },
+      await prisma.subscriptionPlan.update({
+        where: { id: canonical.id },
+        data: { storeProductId: targetSp.id },
       });
-      console.log(`   🔗 ${refs} plan(s) redirected to correct ultimate id=${correctUlt.id}`);
-      await prisma.storeProduct.delete({ where: { id: dupUlt.id } });
-      console.log(`   ✅ deleted duplicate id=${dupUlt.id} (${OLD.ultimateUnderscore})`);
+      console.log(`   🔗 ${canonical.id} (${canonical.name}) → ${t.appleProductId}`);
     } else {
-      console.log(`   [dry-run] REDIRECT ${refs} plan(s) + DELETE ${dupUlt.id}`);
+      console.log(`   [dry-run] LINK ${canonical.id} (${canonical.name}) → ${t.appleProductId}`);
     }
   }
 
-  // ─── 4. SubscriptionPlan ↔ StoreProduct bağlama düzelt ───
-  console.log('\n4) SubscriptionPlan name-match → doğru StoreProduct:');
-  const link = async (planNameContains: string, planTierLevel: number | null, appleProductId: string) => {
-    const targetSp = await prisma.storeProduct.findUnique({ where: { appleProductId } });
-    if (!targetSp) {
-      console.log(`   ❌ ${tag(`target ${appleProductId}`)} yok, atla.`);
-      return;
-    }
-    const where = planTierLevel != null
-      ? { name: { contains: planNameContains }, tierLevel: planTierLevel }
-      : { name: { contains: planNameContains } };
-    const plans = await prisma.subscriptionPlan.findMany({ where });
-    for (const p of plans) {
-      if (p.storeProductId === targetSp.id) {
-        console.log(`   ${tag(`skip ${p.id} (${p.name})`)} (zaten ${appleProductId})`);
-        continue;
-      }
-      if (APPLY) {
-        await prisma.subscriptionPlan.update({
-          where: { id: p.id },
-          data: { storeProductId: targetSp.id },
-        });
-        // userSubscription'ları da hizala — plan'a bağlı ama eski storeProduct'a
-        // referans veriyorsa düzelt (revenue flow'unda doğru product görünür).
-        const fixedUserSubs = await prisma.userSubscription.updateMany({
-          where: { subscriptionPlanId: p.id, storeProductId: { not: targetSp.id } },
-          data: { storeProductId: targetSp.id },
-        });
-        console.log(`   🔗 ${p.id} (${p.name}) → ${appleProductId} (userSubs fixed: ${fixedUserSubs.count})`);
-      } else {
-        console.log(`   [dry-run] ${p.id} (${p.name}) → ${appleProductId}`);
-      }
-    }
-  };
-  await link('Basic', 1, CANONICAL.basic);
-  await link('Premium', 2, CANONICAL.premium);
-  await link('Pro', 3, CANONICAL.pro);
-  await link('Ultimate', 4, CANONICAL.ultimate);
-
-  // ─── 5. Duplicate subscription-ultimate-monthly cleanup ──
-  console.log('\n5) Duplicate Ultimate plan cleanup (subscription-ultimate-monthly):');
+  // ─── 5. Duplicate Ultimate plan: userSubscription migrate + DELETE ──
+  console.log('\n5) Duplicate subscription-ultimate-monthly cleanup:');
   const dupPlan = await prisma.subscriptionPlan.findUnique({
     where: { id: 'subscription-ultimate-monthly' },
   });
+  const targetPlan = await prisma.subscriptionPlan.findUnique({
+    where: { id: 'subscription-ultimate' },
+  });
   if (!dupPlan) {
-    console.log('   skip (yok)');
+    console.log('   skip — subscription-ultimate-monthly zaten yok');
+  } else if (!targetPlan) {
+    console.log('   ⚠️  subscription-ultimate plan'i yok, migrate atlandı.');
   } else {
     const refs = await prisma.userSubscription.count({ where: { subscriptionPlanId: dupPlan.id } });
-    if (refs > 0) {
-      console.log(`   ⚠️  ${refs} userSubscription buna bağlı, manuel migrate gerek. Şimdilik DELETE atlanıyor.`);
-    } else if (APPLY) {
+    if (APPLY) {
+      // Migrate userSubscription'ı subscription-ultimate'a (aynı tier 4, ekonomik denk)
+      if (refs > 0) {
+        const migrated = await prisma.userSubscription.updateMany({
+          where: { subscriptionPlanId: dupPlan.id },
+          data: { subscriptionPlanId: targetPlan.id },
+        });
+        console.log(`   🔄 ${migrated.count} userSubscription migrated subscription-ultimate-monthly → subscription-ultimate`);
+      }
       await prisma.subscriptionPlan.delete({ where: { id: dupPlan.id } });
-      console.log(`   ✅ deleted ${dupPlan.id} (duplicate Ultimate)`);
+      console.log(`   ✅ deleted subscription-ultimate-monthly`);
     } else {
-      console.log(`   [dry-run] DELETE ${dupPlan.id}`);
+      console.log(`   [dry-run] MIGRATE ${refs} userSub + DELETE subscription-ultimate-monthly`);
     }
   }
 
-  // ─── 6. Son durum dump ───────────────────────────────────
+  // ─── 6. Eski sub_ultimate (store-product-006) DELETE ─────
+  console.log('\n6) Eski sub_ultimate (underscore) StoreProduct DELETE:');
+  const dupSp = await prisma.storeProduct.findUnique({ where: { appleProductId: OLD.ultimateUnderscore } });
+  if (!dupSp) {
+    console.log('   skip — yok');
+  } else {
+    const refs = await prisma.subscriptionPlan.count({ where: { storeProductId: dupSp.id } });
+    if (refs > 0) {
+      console.log(`   ⚠️  hâlâ ${refs} plan bağlı, DELETE atlandı (inceleme gerek)`);
+    } else if (APPLY) {
+      await prisma.storeProduct.delete({ where: { id: dupSp.id } });
+      console.log(`   ✅ deleted ${dupSp.id} (${OLD.ultimateUnderscore})`);
+    } else {
+      console.log(`   [dry-run] DELETE ${dupSp.id}`);
+    }
+  }
+
+  // ─── 7. userSubscription.storeProductId hizala ───────────
+  console.log('\n7) userSubscription.storeProductId hizala (plan üzerinden):');
+  if (APPLY) {
+    const subs = await prisma.userSubscription.findMany({ include: { subscriptionPlan: true } });
+    for (const s of subs) {
+      const planSpId = s.subscriptionPlan?.storeProductId;
+      if (planSpId && s.storeProductId !== planSpId) {
+        await prisma.userSubscription.update({ where: { id: s.id }, data: { storeProductId: planSpId } });
+        console.log(`   🔗 ${s.id} → storeProductId=${planSpId}`);
+      } else {
+        console.log(`   skip ${s.id} (zaten doğru)`);
+      }
+    }
+  } else {
+    console.log('   [dry-run] check + align');
+  }
+
+  // ─── 8. Son durum dump + backfill lookup test ────────────
   console.log('\n=== Final durum ===');
   const sps = await prisma.storeProduct.findMany({ where: { productType: 'SUBSCRIPTION' } });
   console.log('StoreProduct (SUBSCRIPTION):');
@@ -226,8 +233,6 @@ async function main() {
     const a = p.storeProduct?.appleProductId ?? 'NULL';
     console.log(`  ${tag(`${p.id} (${p.name}, tier=${p.tierLevel})`)} → ${a}`);
   }
-
-  // ─── 7. Backfill lookup test ─────────────────────────────
   const basicPlanLookup = await prisma.subscriptionPlan.findFirst({
     where: { storeProduct: { appleProductId: CANONICAL.basic } },
   });
