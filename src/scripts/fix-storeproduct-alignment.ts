@@ -167,7 +167,7 @@ async function main() {
   if (!dupPlan) {
     console.log('   skip — subscription-ultimate-monthly zaten yok');
   } else if (!targetPlan) {
-    console.log('   ⚠️  subscription-ultimate plan'i yok, migrate atlandı.');
+    console.log('   ⚠️  subscription-ultimate plani yok, migrate atlandi.');
   } else {
     const refs = await prisma.userSubscription.count({ where: { subscriptionPlanId: dupPlan.id } });
     if (APPLY) {
