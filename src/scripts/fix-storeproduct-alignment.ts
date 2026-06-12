@@ -49,23 +49,26 @@ const tag = (s: string) => s.padEnd(48);
 async function main() {
   console.log(`\n=== StoreProduct + SubscriptionPlan Fix (${APPLY ? 'APPLY' : 'DRY-RUN'}) ===\n`);
 
-  // ─── 0. userSubscription kontrol — varsa abort ────────────
+  // ─── 0. userSubscription kontrol — detay dump, rename safe ────
+  // StoreProduct.appleProductId rename'i ID'yi değiştirmez, yani
+  // userSubscription.storeProductId referansı kopmaz. Plan re-link'te
+  // subscriptionPlan.storeProductId güncellenir; userSubscription.storeProductId
+  // da paralel hizalanmalı. Abort etmek yerine inline detay göster + APPLY'da
+  // userSubscription.storeProductId'yi de doğru hedefe yamala.
   const subCount = await prisma.userSubscription.count();
   console.log(`userSubscription row count: ${subCount}`);
-  if (subCount > 0 && APPLY) {
-    console.log('❌ ABORT — userSubscription row(s) mevcut. Manuel inceleme gerek.');
-    console.log('   Liste:');
+  if (subCount > 0) {
     const subs = await prisma.userSubscription.findMany({
-      include: { subscriptionPlan: true, storeProduct: true },
+      include: { subscriptionPlan: true, storeProduct: true, user: true },
     });
     for (const s of subs) {
-      console.log(`     ${s.id} → planId=${s.subscriptionPlanId} status=${s.status}`);
+      console.log(
+        `  ${s.id} user=${s.user.email ?? s.userId} plan=${s.subscriptionPlan?.name ?? '?'} ` +
+          `storeProduct=${s.storeProduct?.appleProductId ?? '?'} status=${s.status}`,
+      );
     }
-    process.exit(1);
   }
-  if (subCount === 0) {
-    console.log('  ✓ user subscription kaydı yok, fix güvenli.\n');
-  }
+  console.log('');
 
   // ─── 1. sub.basic CREATE (yoksa) ─────────────────────────
   console.log('1) sub.basic StoreProduct ensure:');
@@ -174,7 +177,13 @@ async function main() {
           where: { id: p.id },
           data: { storeProductId: targetSp.id },
         });
-        console.log(`   🔗 ${p.id} (${p.name}) → ${appleProductId}`);
+        // userSubscription'ları da hizala — plan'a bağlı ama eski storeProduct'a
+        // referans veriyorsa düzelt (revenue flow'unda doğru product görünür).
+        const fixedUserSubs = await prisma.userSubscription.updateMany({
+          where: { subscriptionPlanId: p.id, storeProductId: { not: targetSp.id } },
+          data: { storeProductId: targetSp.id },
+        });
+        console.log(`   🔗 ${p.id} (${p.name}) → ${appleProductId} (userSubs fixed: ${fixedUserSubs.count})`);
       } else {
         console.log(`   [dry-run] ${p.id} (${p.name}) → ${appleProductId}`);
       }
