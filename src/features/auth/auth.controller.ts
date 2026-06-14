@@ -31,8 +31,13 @@ export async function sendVerificationCodeHandler(req: Request, res: Response, n
     const { email } = req.body;
 
     const code = randomInt(1000, 9999).toString();
-    logger.debug('auth.verification.code.cached', { code });
-    await setCache(getVerificationKey(email), code, 60 * 1000);
+    logger.debug('auth.verification.code.cached');
+    // TTL fix: önceki değer `60 * 1000` = 60000 SANIYE (~16.7 saat) idi —
+    // setCache saniye alıyor (setEx). 4 haneli kodun 16.7 saat yaşaması
+    // brute-force penceresini devasa açıyordu. Standart 5 dk OTP TTL.
+    await setCache(getVerificationKey(email), code, 5 * 60);
+    // Yeni kod → eski başarısız-deneme sayacını sıfırla.
+    await delCache(`${getVerificationKey(email)}:attempts`);
     const transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,
       port: 465,
@@ -72,14 +77,26 @@ const RESET_TOKEN_TTL_SECONDS = 15 * 60;
 export async function confirmVerificationHandler(req: Request, res: Response, next: NextFunction) {
   try {
     const { email, code, type } = confirmVerificationSchema.parse(req).body;
+    const attemptsKey = `${getVerificationKey(email)}:attempts`;
     const redisCode = await getCache<string>(getVerificationKey(email));
     logger.debug('auth.confirm.verification.start', {
       email,
       type,
-      code,
-      redisCode,
+      hasCode: !!redisCode,
     });
     if (!redisCode || redisCode !== code) {
+      // Brute-force guard: 4 haneli kod (9000 kombinasyon). Başarısız deneme
+      // sayacı tutulur; MAX'a ulaşınca kod geçersiz kılınır → yeni kod istemeye
+      // zorlar. Global rate-limit tek başına yetmiyordu.
+      const attempts = (await getCache<number>(attemptsKey)) ?? 0;
+      const nextAttempts = attempts + 1;
+      const MAX_VERIFY_ATTEMPTS = 5;
+      if (nextAttempts >= MAX_VERIFY_ATTEMPTS) {
+        await delCache(getVerificationKey(email));
+        await delCache(attemptsKey);
+        throw new HttpError(429, 'Too many attempts. Please request a new code.');
+      }
+      await setCache(attemptsKey, nextAttempts, 5 * 60);
       throw new HttpError(
         400,
         'Invalid or expired verification code',
@@ -87,6 +104,8 @@ export async function confirmVerificationHandler(req: Request, res: Response, ne
         ErrorCode.EXPIRED_TOKEN,
       );
     }
+    // Kod doğru → başarısız-deneme sayacını temizle.
+    await delCache(attemptsKey);
     if (type === 'pre-verify') {
       await delCache(getVerificationKey(email));
       await setCache(`pre-verified:${email}`, 'true', 1800);
