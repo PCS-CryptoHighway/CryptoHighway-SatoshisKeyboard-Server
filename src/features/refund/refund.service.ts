@@ -85,62 +85,117 @@ export const processRefund = async (cmd: ProcessRefundCommand): Promise<RefundRe
       let refundItemId: string | undefined;
 
       if (purchase.type === PurchaseType.TOPUP && purchase.topup) {
-        // TOPUP Refund: Decrement memoryCore balance
+        // TOPUP Refund: GOLD topup'lar UserItem (GOLD item) quantity'sine grant
+        // edilir (memoryCore değil); bu yüzden currency'ye göre DOĞRU yerden düş.
+        // Eskiden tüm topup'lar memoryCore'dan düşülüyordu → GOLD refund'unda
+        // kullanıcı GOLD'u koruyup memoryCore yanlış eksiliyordu.
         const { amount, currency } = purchase.topup;
         refundAmount = amount;
         refundCurrency = currency;
 
-        const memoryCore = await tx.memoryCore.findUnique({
-          where: { userId: purchase.userId },
-          include: { poolBalances: true },
-        });
-
-        if (!memoryCore) {
-          throw new HttpError(404, 'User memoryCore not found');
-        }
-
-        const currentBalance = memoryCore.poolBalances.reduce(
-          (sum, pb) => sum.plus(pb.p1xBalance),
-          new Decimal(0),
-        );
-        const newBalance = currentBalance.minus(amount);
-
-        balanceAfterRefund = newBalance;
-
-        await forceWithDrawFunds(
-          tx,
-          {
-            userId: purchase.userId,
-            amount,
-            source: 'BALANCE',
-            pool: 'MAIN',
-          },
-          {
-            type: 'ADJUSTMENT',
-            referenceId: purchase.id,
-            referenceType: 'PURCHASE',
-            description: `Refund TOPUP (${cmd.reason})`,
-            meta: { reason: cmd.reason, provider: purchase.provider },
-          },
-        );
-
-        logger.info('refund.topup.decremented', {
-          userId: purchase.userId,
-          currency,
-          amount: amount.toString(),
-          previousBalance: currentBalance.toString(),
-          newBalance: newBalance.toString(),
-        });
-
-        // Negatif bakiye → grace dönemi başlar (hemen suspend edilmez)
-        if (newBalance.lt(0)) {
-          resultedInSuspension = true; // "this refund put user into grace" flag'i
-          const graceEndsAt = new Date(Date.now() + REFUND_GRACE_PERIOD_MS);
-          logger.info('refund.balance.negative.graceStarted', {
-            userId: purchase.userId,
-            balance: newBalance.toString(),
-            graceEndsAt: graceEndsAt.toISOString(),
+        if (currency === 'GOLD') {
+          const goldItem = await tx.item.findUnique({
+            where: { itemCode: 'GOLD' },
+            select: { id: true },
           });
+          if (!goldItem) {
+            throw new HttpError(500, 'GOLD item not found in database');
+          }
+          refundItemId = goldItem.id;
+          const decBy = amount.toNumber();
+          const goldUserItem = await tx.userItem.findUnique({
+            where: {
+              user_item_unique_user_item: {
+                userId: purchase.userId,
+                itemId: goldItem.id,
+                level: 0,
+              },
+            },
+          });
+          const newGoldQty = (goldUserItem?.quantity ?? 0) - decBy;
+          quantityAfterRefund = newGoldQty;
+          if (goldUserItem) {
+            await tx.userItem.update({
+              where: { id: goldUserItem.id },
+              data: { quantity: newGoldQty },
+            });
+          } else {
+            await tx.userItem.create({
+              data: {
+                userId: purchase.userId,
+                itemId: goldItem.id,
+                level: 0,
+                quantity: newGoldQty,
+              },
+            });
+          }
+          logger.info('refund.topup.gold.decremented', {
+            userId: purchase.userId,
+            amount: decBy,
+            newQuantity: newGoldQty,
+          });
+          if (newGoldQty < 0) {
+            resultedInSuspension = true;
+            const graceEndsAt = new Date(Date.now() + REFUND_GRACE_PERIOD_MS);
+            logger.info('refund.gold.negative.graceStarted', {
+              userId: purchase.userId,
+              quantity: newGoldQty,
+              graceEndsAt: graceEndsAt.toISOString(),
+            });
+          }
+        } else {
+          const memoryCore = await tx.memoryCore.findUnique({
+            where: { userId: purchase.userId },
+            include: { poolBalances: true },
+          });
+
+          if (!memoryCore) {
+            throw new HttpError(404, 'User memoryCore not found');
+          }
+
+          const currentBalance = memoryCore.poolBalances.reduce(
+            (sum, pb) => sum.plus(pb.p1xBalance),
+            new Decimal(0),
+          );
+          const newBalance = currentBalance.minus(amount);
+
+          balanceAfterRefund = newBalance;
+
+          await forceWithDrawFunds(
+            tx,
+            {
+              userId: purchase.userId,
+              amount,
+              source: 'BALANCE',
+              pool: 'MAIN',
+            },
+            {
+              type: 'ADJUSTMENT',
+              referenceId: purchase.id,
+              referenceType: 'PURCHASE',
+              description: `Refund TOPUP (${cmd.reason})`,
+              meta: { reason: cmd.reason, provider: purchase.provider },
+            },
+          );
+
+          logger.info('refund.topup.decremented', {
+            userId: purchase.userId,
+            currency,
+            amount: amount.toString(),
+            previousBalance: currentBalance.toString(),
+            newBalance: newBalance.toString(),
+          });
+
+          // Negatif bakiye → grace dönemi başlar (hemen suspend edilmez)
+          if (newBalance.lt(0)) {
+            resultedInSuspension = true; // "this refund put user into grace" flag'i
+            const graceEndsAt = new Date(Date.now() + REFUND_GRACE_PERIOD_MS);
+            logger.info('refund.balance.negative.graceStarted', {
+              userId: purchase.userId,
+              balance: newBalance.toString(),
+              graceEndsAt: graceEndsAt.toISOString(),
+            });
+          }
         }
       } else if (purchase.type === PurchaseType.ITEM && purchase.caravanItem) {
         // ITEM Refund: Decrement UserItem quantity
