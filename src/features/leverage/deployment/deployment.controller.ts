@@ -85,7 +85,7 @@ export const closeOrderHandler = async (req: AuthRequest, res: Response, next: N
     }
     const { id: orderId } = req.params;
     const result = await closeOrder(orderId, userId);
-    res.status(200).json({ data: result });
+    res.status(200).json({ data: sanitizeDeployment(result) });
   } catch (error) {
     next(error);
   }
@@ -100,7 +100,7 @@ export const editOrderHandler = async (req: AuthRequest, res: Response, next: Ne
     const { id: orderId } = req.params;
     const result = await editOrder(orderId, userId, {
     });
-    res.status(200).json({ data: result });
+    res.status(200).json({ data: sanitizeDeployment(result) });
   } catch (error) {
     next(error);
   }

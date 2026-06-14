@@ -32,6 +32,7 @@ import { sendNotificationEvent, sendNotificationEventBulk } from '../../notifica
 import { consumeUserItemByCode } from '../../user/item/user.item.service';
 import { BulkJobOptions } from 'bullmq';
 import { getPoolByDeploymentSource } from '../../memoryCore/memoryCore.pool-map';
+import { remapSideForClient } from '../sanitize-side';
 
 const feeCurrencyForMode = (_mode: MissionMode) => 'GOLD' as const;
 const calculateFee = (powerMultiplier: number) => 0;
@@ -88,7 +89,7 @@ export const createActiveMissionWithEvent = async (data: unknown) => {
         JSON.stringify({
           version: 'v1',
           type: 'CREATED',
-          payload: position,
+          payload: remapSideForClient(position),
           meta: {
             ts: new Date().toISOString(),
             source: 'service',
@@ -320,7 +321,7 @@ export const closeActiveMission = async (data: unknown) => {
           JSON.stringify({
             version: 'v1',
             type: 'CLOSED',
-            payload: position,
+            payload: remapSideForClient(position),
             meta: {
               ts: new Date().toISOString(),
               source: 'service',
@@ -392,7 +393,7 @@ export const addOrder = async (positionId: string, userId: string, data: unknown
         JSON.stringify({
           version: 'v1',
           type: 'UPDATED',
-          payload: position,
+          payload: remapSideForClient(position),
           meta: {
             ts: new Date().toISOString(),
             source: 'service',
@@ -598,7 +599,7 @@ const processBulkClose = async (userId: string, positions: ActiveMission[], reas
     const redisPayload = JSON.stringify({
       version: 'v1',
       type: 'CLOSED',
-      payload: finalPosition,
+      payload: remapSideForClient(finalPosition),
       meta: {
         ts: nowIso,
         source: 'service',

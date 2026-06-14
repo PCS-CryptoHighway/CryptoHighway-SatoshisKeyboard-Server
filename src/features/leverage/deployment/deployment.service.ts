@@ -18,6 +18,7 @@ import { sendNotificationEvent } from '../../notification/notification.queue';
 import { Decimal } from '@prisma/client/runtime/library';
 import { addUserItemByCode, consumeUserItemByCode } from '../../user/item/user.item.service';
 import { getPoolByDeploymentSource } from '../../memoryCore/memoryCore.pool-map';
+import { remapSideForClient } from '../sanitize-side';
 
 // const getFee = (powerMultiplier: number) => {
 //   return Math.floor(powerMultiplier / 100);
@@ -209,7 +210,7 @@ export const createOrder = async (data: unknown) => {
         JSON.stringify({
           version: 'v1',
           type: 'CREATED',
-          payload: order,
+          payload: remapSideForClient(order),
           meta: {
             ts: Date.now().toString(),
             source: 'service',
@@ -226,7 +227,7 @@ export const createOrder = async (data: unknown) => {
           JSON.stringify({
             version: 'v1',
             type: 'CREATED',
-            payload: position,
+            payload: remapSideForClient(position),
             meta: {
               ts: Date.now().toString(),
               source: 'service',
@@ -242,7 +243,7 @@ export const createOrder = async (data: unknown) => {
         templateKey: 'trade_position_opened',
         data: {
           symbol: position.symbol,
-          side: position.side,
+          side: remapSideForClient(position).side as string,
           powerMultiplier: String(position.powerMultiplier),
         },
       });
@@ -324,7 +325,7 @@ export const closeOrder = async (orderId: string, userId: string) => {
         JSON.stringify({
           version: 'v1',
           type: 'CANCELED',
-          payload: updated,
+          payload: remapSideForClient(updated),
           meta: {
             ts: Date.now().toString(),
             source: 'service',
@@ -374,7 +375,7 @@ export const editOrder = async (orderId: string, userId: string, data: unknown) 
         JSON.stringify({
           version: 'v1',
           type: 'UPDATED',
-          payload: order,
+          payload: remapSideForClient(order),
           meta: {
             ts: Date.now().toString(),
             source: 'service',
