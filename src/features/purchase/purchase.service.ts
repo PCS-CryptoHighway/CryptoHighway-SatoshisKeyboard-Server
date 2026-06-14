@@ -133,6 +133,28 @@ export const purchase = async (data: unknown) => {
       );
     }
 
+    // ---- Integrity: doğrulanmış productId, iddia edilen ürünle eşleşmeli ----
+    // Apple/Google'ın imzalı transaction'ından dönen gerçek productId, client'ın
+    // satın aldığını iddia ettiği ürünle (providerProductId) AYNI olmalı. Yoksa
+    // ucuz bir gerçek makbuzla pahalı ürün talep edilebilir (fraud grant).
+    // productId boşsa (adapter sağlayamadıysa) atlanır — Apple imzalı payload'da hep dolu.
+    if (validationResult.productId && validationResult.productId !== providerProductId) {
+      logger.error('purchase.integrity.productMismatch', {
+        expected: providerProductId,
+        received: validationResult.productId,
+        transactionId: validationResult.transactionId,
+      });
+      throw new HttpError(
+        400,
+        'Purchase validation failed',
+        {
+          provider: command.provider,
+          transactionId: validationResult.transactionId,
+        },
+        'PURCHASE_VALIDATION_ERROR',
+      );
+    }
+
     // ---- Idempotency + integrity check ----
     // (provider, transactionId) Purchase tablosunda @@unique — aynı transaction iki kez credit olmasın.
     // Schema constraint DB seviyesinde koruma, bu katman hatasız UX + consume retry sağlıyor.

@@ -87,6 +87,22 @@ export const purchaseSubscription = async (data: {
       );
     }
 
+    // Integrity: imzalı transaction'ın gerçek productId'si, iddia edilen tier ile
+    // eşleşmeli — yoksa ucuz bir makbuzla pahalı abonelik tier'ı talep edilebilir.
+    if (validationResult.productId && validationResult.productId !== providerProductId) {
+      logger.error('subscription.integrity.productMismatch', {
+        expected: providerProductId,
+        received: validationResult.productId,
+        transactionId: validationResult.transactionId,
+      });
+      throw new HttpError(
+        400,
+        'Subscription purchase validation failed',
+        { provider, transactionId: validationResult.transactionId },
+        'SUBSCRIPTION_PURCHASE_VALIDATION_ERROR',
+      );
+    }
+
     const originalTransactionId =
       validationResult.originalTransactionId || validationResult.transactionId;
 
