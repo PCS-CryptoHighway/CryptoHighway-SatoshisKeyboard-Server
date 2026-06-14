@@ -2168,8 +2168,8 @@ model ExchangeOrder {
   listedAt   DateTime  @default(now())
   soldAt     DateTime?
 
-  seller User  @relation("ExchangeSeller", fields: [sellerId], references: [id])
-  buyer  User? @relation("ExchangeBuyer", fields: [buyerId], references: [id])
+  seller User  @relation("ExchangeSeller", fields: [sellerId], references: [id], onDelete: Cascade)
+  buyer  User? @relation("ExchangeBuyer", fields: [buyerId], references: [id], onDelete: SetNull)
   item   Item  @relation(fields: [itemId], references: [id])
 
   @@index([status])

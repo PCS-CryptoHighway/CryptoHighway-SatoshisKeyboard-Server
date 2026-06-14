@@ -137,16 +137,27 @@ export const getSignalPositionsHandler = async (
   try {
     if (!req.user) throw new HttpError(401, 'Unauthorized');
     const result = await getSignalPositions(req.user.uid);
-    const mapped = (result as Record<string, unknown>[]).map(pos => ({
-      ...pos,
-      entryPrice: String(pos.deploymentIndex ?? '0'),
-      marginUsd: String(pos.baseEnergy ?? '0'),
-      sizeUsd: String(pos.energyP1x ?? pos.baseEnergy ?? '0'),
-      pnlUsd: String(pos.craftedP1x ?? '0'),
-      liquidationPrice: null,
-      leverage: pos.powerMultiplier,
-      signalLocked: pos.missionLocked,
-    }));
+    const mapped = (result as Record<string, unknown>[]).map(pos => {
+      // Apple-safe boundary — strip internal fields + ATTACK/REINFORCE -> LONG/SHORT
+      // (mirrors activeMission.controller sanitizeMission; signal positions
+      // were leaking raw side + internal fields).
+      const out: Record<string, unknown> = { ...pos };
+      for (const f of ['powerMultiplier', 'deploymentIndex', 'failureThreshold', 'closePrice', 'filledPrice']) {
+        delete out[f];
+      }
+      if (out.side === 'ATTACK') out.side = 'LONG';
+      else if (out.side === 'REINFORCE') out.side = 'SHORT';
+      return {
+        ...out,
+        entryPrice: String(pos.deploymentIndex ?? '0'),
+        marginUsd: String(pos.baseEnergy ?? '0'),
+        sizeUsd: String(pos.energyP1x ?? pos.baseEnergy ?? '0'),
+        pnlUsd: String(pos.craftedP1x ?? '0'),
+        liquidationPrice: null,
+        leverage: pos.powerMultiplier,
+        signalLocked: pos.missionLocked,
+      };
+    });
     res.status(200).json({ data: mapped });
   } catch (error) {
     next(error);
