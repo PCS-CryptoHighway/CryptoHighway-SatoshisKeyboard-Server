@@ -269,36 +269,52 @@ export const claimDailyReward = async (userId: string): Promise<ClaimResult> => 
 
   const rewardP1x = Math.round(DAILY_REWARD_BASE_P1X * today.modifier.bonusMultiplier);
 
-  // Grant + flag — TX wrapped so partial failure can't double-claim.
-  let newBalance: string | undefined;
-  await prisma.$transaction(async tx => {
-    await depositFunds(
-      tx,
-      {
-        userId,
-        amount: new Decimal(rewardP1x),
-        source: 'BALANCE',
-        pool: 'ACTIVITY',
-      },
-      {
-        type: 'REWARD',
-        description: `Daily Challenge: ${today.modifier.title} (${today.modifier.id})`,
-        referenceType: 'DAILY_CHALLENGE',
-      },
-    );
-    const memoryCore = await tx.memoryCore.findUnique({ where: { userId } });
-    if (memoryCore) {
-      newBalance = memoryCore.p1xBalance.toString();
-    }
-  });
-
-  // Set Redis claim flag with TTL until next UTC midnight + 1h grace.
+  // ATOMIK claim — grant'tan ÖNCE. Eski sıra (get → grant → set) iki eşzamanlı
+  // istekte ikisinin de get'i geçip 2x P1X grant almasına izin veriyordu (race;
+  // DB seviyesinde günlük idempotency yok). Redis SET NX = atomic claim-if-absent:
+  // null dönerse zaten alınmış demektir.
   const now = new Date();
   const utcTomorrow = new Date(
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 1, 0, 0),
   );
   const ttlSec = Math.max(60, Math.floor((utcTomorrow.getTime() - now.getTime()) / 1000));
-  await redisClient.set(key, '1', { EX: ttlSec });
+  const claim = await redisClient.set(key, '1', { NX: true, EX: ttlSec });
+  if (claim === null) {
+    return {
+      success: false,
+      alreadyClaimed: true,
+      rewardP1x: 0,
+      reason: 'Already claimed today',
+    };
+  }
+
+  // Grant — başarısız olursa claim flag'ini serbest bırak ki kullanıcı tekrar denesin.
+  let newBalance: string | undefined;
+  try {
+    await prisma.$transaction(async tx => {
+      await depositFunds(
+        tx,
+        {
+          userId,
+          amount: new Decimal(rewardP1x),
+          source: 'BALANCE',
+          pool: 'ACTIVITY',
+        },
+        {
+          type: 'REWARD',
+          description: `Daily Challenge: ${today.modifier.title} (${today.modifier.id})`,
+          referenceType: 'DAILY_CHALLENGE',
+        },
+      );
+      const memoryCore = await tx.memoryCore.findUnique({ where: { userId } });
+      if (memoryCore) {
+        newBalance = memoryCore.p1xBalance.toString();
+      }
+    });
+  } catch (err) {
+    await redisClient.del(key);
+    throw err;
+  }
 
   logger.info('dailyChallenge.claim.success', {
     userId,
