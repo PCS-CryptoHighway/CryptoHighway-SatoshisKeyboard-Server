@@ -165,7 +165,14 @@ if (!LFA_ONLY_LAUNCH) {
   app.use('/trades', tradeRouter);
 }
 app.use('/store', storeRouter);
-app.use('/photon', photonRouter);
+// Photon mini-oyunlar (minerift/fightarena/mergefall) — client React Native; native
+// iOS launch app /photon'u ÇAĞIRMIYOR. minerift reward endpoint'i client-trusted:
+// usdMultiplier üst-sınırsız → sınırsız P1X mint + ApiKey rate-limit enforce edilmiyor
+// (audit CRITICAL). LFA-only launch'ta gate edilir; post-launch server-authoritative
+// scoring + bounds + rate-limit hardening sonrası re-enable (env LFA_ONLY_LAUNCH=false).
+if (!LFA_ONLY_LAUNCH) {
+  app.use('/photon', photonRouter);
+}
 app.use('/friends', friendRouter);
 // Marketplace — pair-based item trading (BUY/SELL, Apple-compliant terminology
 // per Plan §7.2 separation; ATTACK/REINFORCE leak is in `features/leverage`,

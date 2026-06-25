@@ -153,6 +153,9 @@ model MemoryCore {
   // Unified balance
   p1xBalance       Decimal                @default(3000) @db.Decimal(36, 0)
   p1xReserved      Decimal                @default(0)    @db.Decimal(36, 0)
+  // Tycoon pasif hasat baseline'ı — claim'de now()'a set edilir; aynı offline
+  // periyodun tekrar tekrar claim edilip sınırsız P1X mint'ini engeller (audit CRITICAL).
+  lastTycoonClaimAt  DateTime?
   createdAt          DateTime              @default(now())
   updatedAt          DateTime              @updatedAt
   memoryCoreSnapshots    MemoryCoreSnapshot[]
