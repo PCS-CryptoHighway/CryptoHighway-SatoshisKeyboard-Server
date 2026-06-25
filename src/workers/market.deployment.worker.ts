@@ -2,12 +2,18 @@ import { Worker, Job } from 'bullmq';
 import { redisOptions } from '../core/config/redis';
 import logger from '../core/config/logger';
 import prisma from '../core/config/db';
-import { NotificationTopic } from '@prisma/client';
+import {
+  NotificationTopic,
+  Prisma,
+  MemoryCoreTransactionType,
+  MarketDeploymentStatus,
+} from '@prisma/client';
 import {
   MARKET_ORDER_QUEUE_NAME,
   MarketOrderJobData,
 } from '../features/marketplace/deployment/market.deployment.queue';
 import { matchOrder } from '../features/marketplace/engine/matching.engine';
+import { releaseFunds } from '../features/memoryCore/memoryCore.service';
 import { sendNotificationEvent } from '../features/notification/notification.queue';
 
 export class MarketDeploymentWorker {
@@ -103,6 +109,12 @@ export class MarketDeploymentWorker {
         }
       }
 
+      // MARKET emirleri order book'ta beklemez. Eşleştirme döngüsü FILLED olmadan
+      // bittiyse (likidite yetersiz), kalan rezervi iade et + emri terminal yap. Aksi
+      // halde kısmi/sıfır dolan MARKET BUY'ın fazla rezerve P1X'i kalıcı kilitlenirdi
+      // (audit CRITICAL: fon kaçağı).
+      await this.finalizeMarketOrder(orderId, techNetworkId);
+
       logger.info('[MarketDeploymentWorker] Order processing complete', { orderId, loopCount });
     } catch (error) {
       logger.error('[MarketDeploymentWorker] Error processing order', { orderId, error });
@@ -112,6 +124,77 @@ export class MarketDeploymentWorker {
 
   public async close() {
     await this.worker.close();
+  }
+
+  /**
+   * MARKET emirleri order book'ta beklemez. Eşleştirme döngüsü FILLED olmadan bittiyse
+   * (likidite yetersiz), emrin kalan rezervini (P1X veya ITEM) kullanıcıya iade eder ve
+   * emri terminal duruma çeker. matching.engine'in TAM-dolumda yaptığı leftover-release
+   * mantığının kısmi/sıfır-dolum karşılığı (audit CRITICAL: fon kaçağı).
+   * ⚠️ Deploy öncesi marketplace e2e test edilmeli (BUY/SELL rezerv muhasebesi).
+   */
+  private async finalizeMarketOrder(orderId: string, techNetworkId: string) {
+    try {
+      await prisma.$transaction(async tx => {
+        const order = await tx.marketDeployment.findUnique({ where: { id: orderId } });
+        if (!order || order.type !== 'MARKET') return;
+        if (
+          order.status === MarketDeploymentStatus.FILLED ||
+          order.status === MarketDeploymentStatus.CANCELLED
+        ) {
+          return;
+        }
+
+        const tradePair = await tx.techNetwork.findUnique({ where: { id: techNetworkId } });
+        const leftover = order.reservedAmount ?? new Prisma.Decimal(0);
+
+        if (leftover.gt(0) && tradePair) {
+          if (order.side === 'BUY' && tradePair.quoteAsset === 'P1X') {
+            // Alıcı P1X rezervinin kullanılmayan kısmını iade et (matching.engine ile aynı).
+            await releaseFunds(
+              tx,
+              { userId: order.userId, amount: leftover, pool: 'TERMINAL' },
+              {
+                type: MemoryCoreTransactionType.RELEASE,
+                referenceId: order.id,
+                referenceType: 'MARKET_ORDER',
+                description: 'MARKET order finalize: unused reservation return',
+              },
+            );
+          } else if (order.reservedItemId) {
+            // BUY(quote=ITEM) veya SELL(base ITEM): rezerve edilen kullanılmayan item'ı iade et.
+            await tx.userItem.update({
+              where: { id: order.reservedItemId },
+              data: { quantity: { increment: leftover.toNumber() } },
+            });
+            await tx.marketItemReservation.updateMany({
+              where: { marketOrderId: order.id },
+              data: { quantity: { decrement: leftover.toNumber() } },
+            });
+          }
+        }
+
+        await tx.marketDeployment.update({
+          where: { id: order.id },
+          data: {
+            reservedAmount: new Prisma.Decimal(0),
+            status:
+              order.filledQuantity > 0
+                ? MarketDeploymentStatus.FILLED
+                : MarketDeploymentStatus.CANCELLED,
+            filledAt: new Date(),
+          },
+        });
+
+        logger.info('[MarketDeploymentWorker] MARKET order finalized', {
+          orderId,
+          releasedReservation: leftover.toString(),
+          finalStatus: order.filledQuantity > 0 ? 'FILLED' : 'CANCELLED',
+        });
+      });
+    } catch (error) {
+      logger.error('[MarketDeploymentWorker] finalizeMarketOrder error', { orderId, error });
+    }
   }
 
   private async notifyFilledOrders(orderIds: string[]) {
