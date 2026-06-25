@@ -139,6 +139,11 @@ export const initializeJobs = () => {
         time: new Date().toISOString(),
       });
       for (const board of ACTIVE_LEADERBOARDS) {
+        // LFA ödülleri YALNIZCA lfa-leaderboard-reward.worker.ts'te dağıtılır (00:00).
+        // 'lfa' burada (00:05) da dağıtılırsa ÇİFT ödül olur — audit CRITICAL fix.
+        // (Aşağıdaki satır 156 yorumu zaten bu niyeti belirtiyordu ama döngü 'lfa'yı
+        // atlamıyordu.)
+        if (board === 'lfa') continue;
         await distributeLeaderboardRewards(board, 'DAILY', 1);
 
         const today = new Date();
