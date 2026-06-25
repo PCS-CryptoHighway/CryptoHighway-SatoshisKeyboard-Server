@@ -132,11 +132,20 @@ export async function updateUser(data: UpdateUserCommand) {
     const { roles, ...updateFields } = data;
     logger.debug('user.update.start', { id: data.id });
     validate(updateUserCommandSchema, data);
+    // Güvenlik: `roles` yalnızca admin tarafından uygulanabilir. Aksi halde
+    // self-ownership geçen herhangi bir kullanıcı kendi kaydında
+    // roles:['SUPER_ADMIN'] gönderip yetki yükseltebilirdi (audit CRITICAL).
+    if (roles && !isAdmin) {
+      logger.warn('user.update.roles_change_denied_non_admin', {
+        id: data.id,
+        attemptedRoles: roles,
+      });
+    }
     const result = await prisma.user.update({
       where: { id: data.id },
       data: {
         ...updateFields, // Use updateFields here
-        ...(roles
+        ...(roles && isAdmin
           ? {
               userRoles: {
                 deleteMany: {},

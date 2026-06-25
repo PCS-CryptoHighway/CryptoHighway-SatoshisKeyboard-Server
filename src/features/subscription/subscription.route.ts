@@ -2,10 +2,7 @@ import { Router } from 'express';
 import subscriptionPlanRouter from './plan/subscription.plan.route';
 import userSubscriptionRouter from './user-subscription/user-subscription.route';
 import { validator } from '../../core/middlewares/validator';
-import { appleWebhookSchema, googleWebhookSchema } from './subscription.schema';
 import {
-  handleAppleWebhookHandler,
-  handleGoogleWebhookHandler,
   getActiveSubscriptionHandler,
   getUserSubscriptionsHandler,
 } from './subscription.controller';
@@ -112,48 +109,8 @@ router.post('/purchase', validator(purchaseSubscriptionRequestSchema), purchaseS
  */
 router.post('/restore', validator(restoreSubscriptionRequestSchema), restoreSubscriptionHandler);
 
-// Webhook'lar (Apple/Google'dan)
-/**
- * @openapi
- * /subscriptions/apple:
- *   post:
- *     summary: Apple App Store webhook
- *     tags: [Subscription]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required: [signedPayload]
- *             properties:
- *               signedPayload:
- *                 type: string
- *     responses:
- *       200:
- *         description: Webhook işlendi
- */
-router.post('/apple', validator(appleWebhookSchema), handleAppleWebhookHandler);
-
-/**
- * @openapi
- * /subscriptions/google:
- *   post:
- *     summary: Google Play webhook
- *     tags: [Subscription]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               message:
- *                 type: object
- *     responses:
- *       200:
- *         description: Webhook işlendi
- */
-router.post('/google', validator(googleWebhookSchema), handleGoogleWebhookHandler);
+// Webhook'lar (Apple/Google) artık `subscription.webhook.route.ts`'te ve app.ts'te
+// `authenticator`'dan ÖNCE (public) mount edilir: S2S çağrılar Firebase token
+// taşımaz, auth arkasında 401 alıp ölü kalıyorlardı (audit CRITICAL fix).
 
 export default router;

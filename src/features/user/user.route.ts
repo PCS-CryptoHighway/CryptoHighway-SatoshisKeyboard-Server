@@ -15,6 +15,7 @@ import storeRouter from './store/user.store.route';
 import itemRouter from './item/user.item.route';
 import notificationRouter from './notification/user.notification.route';
 import { requirePermission } from '../../core/middlewares/permission';
+import { requireSelfOrAdmin } from '../../core/middlewares/self-or-admin';
 
 const router = Router();
 
@@ -168,7 +169,12 @@ router.delete('/:id', requirePermission('user/DELETE', ['USER']), deleteUserHand
  *             schema:
  *               $ref: '#/components/schemas/DataResponse'
  */
-router.get('/:id/memory-core', requirePermission('user/READ', ['USER']), getUserMemoryCoreHandler);
+router.get(
+  '/:id/memory-core',
+  requirePermission('user/READ', ['USER']),
+  requireSelfOrAdmin,
+  getUserMemoryCoreHandler,
+);
 
 /**
  * @openapi
@@ -193,6 +199,7 @@ router.get('/:id/memory-core', requirePermission('user/READ', ['USER']), getUser
 router.get(
   '/:id/subscriptions/active',
   requirePermission('user/READ', ['USER']),
+  requireSelfOrAdmin,
   getUserActiveSubscriptionHandler,
 );
 
@@ -219,12 +226,18 @@ router.get(
 router.get(
   '/:id/subscriptions',
   requirePermission('user/READ', ['USER']),
+  requireSelfOrAdmin,
   getUserSubscriptionsHandler,
 );
 router.get('/', requirePermission('user/READ'), listUsersHandler);
-router.use('/:id/store', requirePermission('user/READ', ['USER']), storeRouter);
-router.use('/:id/items', requirePermission('user/READ', ['USER']), itemRouter);
-router.use('/:id/notifications', requirePermission('user/READ', ['USER']), notificationRouter);
+router.use('/:id/store', requirePermission('user/READ', ['USER']), requireSelfOrAdmin, storeRouter);
+router.use('/:id/items', requirePermission('user/READ', ['USER']), requireSelfOrAdmin, itemRouter);
+router.use(
+  '/:id/notifications',
+  requirePermission('user/READ', ['USER']),
+  requireSelfOrAdmin,
+  notificationRouter,
+);
 
 //TODO: change-email, change-password için endpointler
 

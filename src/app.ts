@@ -36,6 +36,7 @@ import purchaseRouter from './features/purchase/purchase.route';
 import notificationRouter from './features/notification/notification.route';
 import rewardRouter from './features/reward/reward.route';
 import subscriptionRouter from './features/subscription/subscription.route';
+import subscriptionWebhookRouter from './features/subscription/subscription.webhook.route';
 import uiLogRouter from './features/ui-log/ui-log.route';
 import uiLogPrivateRouter from './features/ui-log/ui-log.private.route';
 import avatarRouter from './features/avatar/avatar.route';
@@ -129,6 +130,14 @@ app.use('/', legalRouter);
 // Refund webhook - public (Google Pub/Sub)
 app.use('/refund', refundRouter);
 
+// Subscription + Apple S2S webhook'ları — PUBLIC (authenticator'dan ÖNCE).
+// Apple App Store Server Notifications V2 / Google Play RTDN / StoreKit2 S2S
+// Firebase Bearer token TAŞIMAZ; auth arkasında 401 alıp ölü kalıyorlardı
+// (yenileme/iptal/iade/expire hiç işlenmiyordu — audit CRITICAL fix).
+// İçsel doğrulama: Apple JWS imza + Google Pub/Sub.
+app.use('/subscriptions', subscriptionWebhookRouter);
+app.use('/v3/apple', v3AppleRouter);
+
 // Public stats endpoint - no auth required (early bird counter)
 app.use('/stats', statsPublicRouter);
 
@@ -193,7 +202,7 @@ app.use('/pcs', pcsRouter);
 app.use('/pnl', pcsRouter); // iOS compatibility alias
 
 // V3 modules
-app.use('/v3/apple', v3AppleRouter);
+// NOT: /v3/apple webhook'u PUBLIC olarak yukarıda (authenticator'dan önce) mount edildi.
 app.use('/v3/tycoon', v3TycoonRouter);
 app.use('/v3/badges', v3BadgeRouter);
 if (!LFA_ONLY_LAUNCH) {
