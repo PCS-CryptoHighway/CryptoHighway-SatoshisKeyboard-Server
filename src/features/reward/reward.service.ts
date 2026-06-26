@@ -28,7 +28,7 @@ export const grantReward = async (tx: Prisma.TransactionClient, userId: string, 
         amount: new Prisma.Decimal(reward.amount),
         source: 'BALANCE',
       });
-    } else if (reward.type === 'GOLD' || reward.type === 'GOLD' || reward.type === 'ITEM') {
+    } else if (reward.type === 'GOLD' || reward.type === 'ITEM') {
       const code = reward.type === 'ITEM' ? reward.itemCode : reward.type;
       await addUserItemByCode(tx, userId, code, reward.quantity ?? reward.amount ?? 1);
     }

@@ -556,6 +556,13 @@ export async function forceWithDrawFunds(
     where: { memoryCoreId_pool: { memoryCoreId: memoryCore.id, pool: operationalPool } },
     data: { [field]: newBalance },
   });
+  // Dual-write: MemoryCore.p1xBalance/p1xReserved senkron tut (audit HIGH: forceWithDraw
+  // YALNIZCA pool balance'ı düşürüyordu → MemoryCore aggregate bakiyesi ile desync.
+  // withdrawFromPool ile aynı dual-write pattern'i.
+  await db.memoryCore.update({
+    where: { id: memoryCore.id },
+    data: { [field]: { decrement: amount } },
+  });
 
   if (meta) {
     await logTransaction(db, memoryCore.id, amount, currentBalance, newBalance, meta, operationalPool);

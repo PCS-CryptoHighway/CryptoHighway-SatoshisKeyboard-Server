@@ -1,11 +1,14 @@
 export interface RewardItemPayload {
   type: 'ITEM';
-  itemId: string;
+  // FIX (audit HIGH): grant addUserItemByCode KULLANIR (item KODU). Eski alan adı 'itemId'
+  // idi ama reward.service `reward.itemCode` okuyordu → ITEM ödülü undefined kod ile
+  // kırılıyordu (FIRST_N item ödülü çalışmıyordu). itemCode'a hizalandı.
+  itemCode: string;
   quantity: number;
 }
 
 export interface RewardCurrencyPayload {
-  type: 'P1X' | 'GOLD' | 'GOLD';
+  type: 'P1X' | 'GOLD'; // (eski 'GOLD' | 'GOLD' duplicate typo idi)
   amount: string; // Decimal string
 }
 
