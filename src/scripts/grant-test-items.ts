@@ -1,6 +1,16 @@
 import prisma from '../core/config/db';
 import { Decimal } from '@prisma/client/runtime/library';
 
+// FIX (audit LOW): prod-guard — bu script test item'larını HARDCODED bir user'a grant eder;
+// prod'a karşı kazara çalıştırılırsa o kullanıcının ekonomisini bozar. Bilinçli override için
+// ALLOW_PROD_SCRIPT=1 gerekir. (migrate-items.ts kasıtlı prod-sync olduğundan guard'lanmadı.)
+if (process.env.NODE_ENV === 'production' && process.env.ALLOW_PROD_SCRIPT !== '1') {
+  console.error(
+    '[grant-test-items] Refusing to run in production. Set ALLOW_PROD_SCRIPT=1 to override.',
+  );
+  process.exit(1);
+}
+
 const USER_ID = 'UgNBrIcUmjP1TizoNiqbJE7alHz1';
 const STANDARD = 0;
 const PARAGON = 10;

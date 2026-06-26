@@ -692,9 +692,18 @@ export async function distributePoolBalances(db: TxOnly, memoryCoreId: string) {
     new Decimal(0),
   );
 
-  // Her havuza hedef bakiyeyi hesapla
-  for (const dist of distributions) {
-    const targetBalance = totalFreeBalance.mul(dist.percentage).div(100).floor();
+  // Her havuza hedef bakiyeyi hesapla.
+  // FIX (audit LOW/money): floor() her havuzda küsuratı atıyordu → havuzların toplamı <
+  // totalFreeBalance, tekrarlı dağıtımda P1X sızıntısı (toplam korunmuyordu). Son havuz
+  // kalanı (total - allocated) alır → toplam tam korunur, integer kalır.
+  let allocated = new Decimal(0);
+  for (let i = 0; i < distributions.length; i++) {
+    const dist = distributions[i];
+    const isLast = i === distributions.length - 1;
+    const targetBalance = isLast
+      ? Decimal.max(new Decimal(0), totalFreeBalance.minus(allocated))
+      : totalFreeBalance.mul(dist.percentage).div(100).floor();
+    allocated = allocated.plus(targetBalance);
     await db.memoryCorePoolBalance.update({
       where: { memoryCoreId_pool: { memoryCoreId, pool: dist.pool } },
       data: { p1xBalance: targetBalance },

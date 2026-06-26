@@ -16,8 +16,17 @@ type StorageFileLike = {
 export const getDefaultAvatar =
   'https://firebasestorage.googleapis.com/v0/b/cyriptohighway.firebasestorage.app/o/avatars%2Fhuman%2Fhuman_2.png?alt=media';
 
+const ALLOWED_AVATAR_KINDS: AvatarKind[] = ['ai', 'animal', 'human'];
+
 export const getAvatars = async (kind: AvatarKind): Promise<AvatarResponse[]> => {
   try {
+    // FIX (audit LOW/güvenlik): kind runtime'da allowlist'e karşı doğrulanır. TS tipi
+    // erased; controller'dan gelen ham string doğrudan prefix'e (avatars/${kind}/)
+    // gömülüyordu → beklenmedik prefix listelemesini önlemek için defense-in-depth.
+    if (!ALLOWED_AVATAR_KINDS.includes(kind)) {
+      logger.warn('avatar.service.getAvatars.invalid_kind', { kind });
+      return [];
+    }
     logger.debug('avatar.service.getAvatars.start', { kind });
     const bucket = admin.storage().bucket();
     const prefix = `avatars/${kind}/`;

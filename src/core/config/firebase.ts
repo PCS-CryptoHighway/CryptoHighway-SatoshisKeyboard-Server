@@ -25,7 +25,11 @@ if (isFirebaseAuthMockEnabled()) {
       logger.info('Firebase Admin initialized successfully.');
     }
   } catch (error) {
+    // FIX (audit LOW): init hatası yutuluyordu → bozuk credential ile sunucu yine de ayağa
+    // kalkıp auth/FCM/storage runtime'da sessizce çöküyordu. Fail-fast: yeniden fırlat ki
+    // pm2 ESKİ process'i çalışır tutsun (bozuk deploy boot-smoke / /health'te yakalanır).
     logger.error('Firebase Admin initialization failed!', { error });
+    throw error;
   }
   admin = firebaseAdmin;
 }
