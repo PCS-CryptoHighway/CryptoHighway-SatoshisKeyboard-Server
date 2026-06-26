@@ -224,7 +224,10 @@ export const listFriends = async (ownerId: string, req: ListItemRequest) => {
         username: row.friend.username,
         name: row.friend.name,
         avatarUrl: row.friend.avatarUrl,
-        createdAt: row.friend.createdAt.toISOString(),
+        // FIX (audit MEDIUM): keyset cursor Friend.createdAt (arkadaşlık tarihi) ile sıralıyor;
+        // response row.friend.createdAt (arkadaşın HESAP tarihi) döndürüyordu → cursor uyumsuz,
+        // pagination kırılıyordu. Sıralama alanıyla aynı: row.createdAt.
+        createdAt: row.createdAt.toISOString(),
       }),
     });
     logger.info('friend.list.success', { ownerId, result });

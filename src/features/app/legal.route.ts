@@ -166,7 +166,7 @@ The app uses two virtual units: "Gold" and "P1X". Users can earn these units thr
 All "P1X", "Gold" and wallet balances inside the app are entirely fictional, in-game virtual values. These units have NO monetary equivalent or validity in the real world.
 
 B. Crypto Market Data Display
-Some sections of the app may display market data for Bitcoin (BTC) or other cryptocurrencies fetched from public APIs (e.g. CoinGecko). This data is for simulation and visual purposes only. The user acknowledges that this display does not give them ownership of any real Bitcoin or cryptocurrency, that the Company holds no real cryptocurrency on the user's behalf, and that no real trading occurs inside the app.
+Some sections of the app may display market data for Bitcoin (BTC) or other cryptocurrencies fetched from public APIs (e.g. Binance). This data is for simulation and visual purposes only. The user acknowledges that this display does not give them ownership of any real Bitcoin or cryptocurrency, that the Company holds no real cryptocurrency on the user's behalf, and that no real trading occurs inside the app.
 
 C. No Cash-Out
 None of the Virtual Currency or Virtual Items earned or purchased inside the app can be converted into real money, real cryptocurrency, or any security. They cannot be transferred outside the app, refunded, or sold.

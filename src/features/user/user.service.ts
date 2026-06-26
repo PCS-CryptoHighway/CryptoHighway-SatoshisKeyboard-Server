@@ -76,7 +76,10 @@ export async function getUser(id: string) {
     if (!isAdmin && id !== getSecureContext()?.userId) {
       throw new HttpError(403, 'Forbidden', { reason: 'NOT_ALLOWED' });
     }
-    const lastLoginAt = new Date();
+    // FIX (audit MEDIUM): lastLoginAt yalnızca kullanıcı KENDİ kaydını çekerken güncellenir.
+    // Önceden her GET'te güncelleniyordu → admin başka kullanıcıyı görüntülediğinde o
+    // kullanıcının lastLoginAt'i bozuluyordu (salt-okuma üzerinde yan-etki).
+    const isSelf = id === getSecureContext()?.userId;
 
     // Kullanıcı var mı kontrol et — yoksa 404
     const exists = await prisma.user.findUnique({ where: { id }, select: { id: true } });
@@ -84,19 +87,21 @@ export async function getUser(id: string) {
       throw new HttpError(404, 'User not found');
     }
 
-    const user = await prisma.user.update({
-      where: { id },
-      data: { lastLoginAt },
-      include: {
-        userRoles: { include: { role: true } },
-        userSubscriptions: {
-          include: {
-            subscriptionPlan: true,
-          },
-        },
-      },
-    });
-    logger.info('user.get.success', { id: user.id, lastLoginAt });
+    const includeRels = {
+      userRoles: { include: { role: true } },
+      userSubscriptions: { include: { subscriptionPlan: true } },
+    };
+    const user = isSelf
+      ? await prisma.user.update({
+          where: { id },
+          data: { lastLoginAt: new Date() },
+          include: includeRels,
+        })
+      : await prisma.user.findUnique({ where: { id }, include: includeRels });
+    if (!user) {
+      throw new HttpError(404, 'User not found');
+    }
+    logger.info('user.get.success', { id: user.id });
 
     const formattedUser = {
       ...user,
