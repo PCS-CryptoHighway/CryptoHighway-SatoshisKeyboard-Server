@@ -33,10 +33,13 @@ export const updateTopUp = async (data: unknown) => {
   try {
     ensurePermission('topup/UPDATE', { allowRoles: ['ADMIN'] });
     const parsed = validate(updateTopUpCommandSchema, data);
-    logger.debug('topup.update.start', { id: parsed.id });
+    // FIX (audit MEDIUM): 'parsed' id'yi içeriyordu; data:parsed ile id prisma update
+    // data'sına sızıyordu. id'yi where'e ayır, kalanı data yap.
+    const { id, ...updateData } = parsed;
+    logger.debug('topup.update.start', { id });
     const topUp = await prisma.topUp.update({
-      where: { id: parsed.id },
-      data: parsed,
+      where: { id },
+      data: updateData,
     });
     logger.info('topup.update.success', { id: topUp.id });
     return topUp;
