@@ -133,15 +133,18 @@ const updateDeliveryResults = async (
         errorCode === 'messaging/invalid-registration-token' ||
         errorCode === 'messaging/invalid-argument';
 
-      // 1. Bildirimi SENT yap (Kullanıcı App içinde görsün)
+      // 1. Bildirimi SENT yap — push başarısız olsa da in-app inbox teslimatı geçerli
+      //    (NotificationDelivery çift amaçlı: push + uygulama içi bildirim). Bu kasıtlı.
+      //    FIX (audit MEDIUM): hata bilgisi providerMsgId hack'i ('PUSH_FAIL:..') yerine
+      //    dedicated errorCode/errorMessage kolonlarına yazılıyor.
       promises.push(
         prisma.notificationDelivery.update({
           where: { id: delivery.id },
           data: {
-            status: DeliveryStatus.SENT, // FAILED yerine SENT
+            status: DeliveryStatus.SENT,
             sentAt: new Date(),
-            // Hata sebebini ID alanına not düşüyoruz ki debug yaparken anlayalım
-            providerMsgId: `PUSH_FAIL:${errorCode}`,
+            errorCode,
+            errorMessage: result.error?.message ?? null,
           },
         }),
       );

@@ -159,7 +159,8 @@ export class ActiveMissionWorker {
     for (const symbol of symbols) {
       try {
         const mid = await getCurrentPrice(symbol);
-        this.logger.info(`[ActiveMissionWorker] poll ${symbol} price=${mid.toFixed(2)}`);
+        // FIX (audit MEDIUM): tick-başına INFO spam → debug seviyesine indirildi.
+        this.logger.debug(`[ActiveMissionWorker] poll ${symbol} price=${mid.toFixed(2)}`);
         this.handlePriceUpdate(symbol, mid);
       } catch (e) {
         this.logger.error('[ActiveMissionWorker] pollPrices error', { symbol, err: String(e) });
@@ -205,7 +206,8 @@ export class ActiveMissionWorker {
       for (const pos of positions) {
         const pnl = this.calculatePnL(pos, mid);
         const changed = this.pnlChanged(pos.id, pnl);
-        this.logger.info(`[ActiveMissionWorker] pnl calc: pos=${pos.id.slice(0,8)} pnl=${pnl.toFixed(2)} changed=${changed}`);
+        // FIX (audit MEDIUM): pozisyon-başına-tick INFO spam → debug.
+        this.logger.debug(`[ActiveMissionWorker] pnl calc: pos=${pos.id.slice(0,8)} pnl=${pnl.toFixed(2)} changed=${changed}`);
 
         if (changed) {
           const payload = {
@@ -223,10 +225,11 @@ export class ActiveMissionWorker {
           };
 
           const msg = JSON.stringify(evt);
-          this.logger.info(`[ActiveMissionWorker] publishing to ${this.PNL_UPDATE_CHANNEL}, pub.isOpen=${this.pub.isOpen}, pub.isReady=${this.pub.isReady}`);
+          // FIX (audit MEDIUM): channel-mismatch debugging'inden kalan pub.isOpen/isReady
+          // INFO log'u kaldırıldı (likidasyon fix landed); publish sayacı debug'a indirildi.
           try {
             const receivers = await this.pub.publish(this.PNL_UPDATE_CHANNEL, msg);
-            this.logger.info(`[ActiveMissionWorker] pnl published to ${receivers} subscribers`);
+            this.logger.debug(`[ActiveMissionWorker] pnl published to ${receivers} subscribers`);
           } catch (err: any) {
             this.logger.error('pnl.update.publish_failed', { positionId: pos.id, err: String(err) });
           }

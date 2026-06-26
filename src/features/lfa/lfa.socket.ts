@@ -28,10 +28,8 @@ export const handleLFAAction = async (
         // 1. Validate payload schema strictly
         const parsedAction = LFActionPayloadSchema.parse(payload);
 
-        // 2026-05-05 — TEMP diagnostic: tap drop perception ölçümü için.
-        // User raporu: "5+ tap atıyorum 5 görüyor". Receive vs push delta'sı
-        // log'lardan hesaplanır. Bug netleşince kaldırılacak.
-        logger.info('lfa.tap.in', { userId, action: parsedAction.action, ts: parsedAction.timestamp });
+        // FIX (audit MEDIUM): her tap'te tetiklenen TEMP tap-drop diagnostic log'u
+        // (lfa.tap.in) kaldırıldı — prod log spam + no-defer kuralı (TEMP bırakılmaz).
 
         // 2. Timestamp validation — reject stale/future actions (replay attack protection)
         const serverNow = Date.now();

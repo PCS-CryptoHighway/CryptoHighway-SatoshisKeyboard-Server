@@ -73,13 +73,13 @@ export const calculateCurrentNetWorth = async (userId: string): Promise<NetWorth
   // const pcsBalance = Number(memoryCore.pcsBalance); // Not directly used in Net Worth calculation for now
   // const goldBalance = 0; // MemoryCore model does not have goldBalance, assuming it's an Item or not tracked here.
 
-  // Total Net Worth logic:
-  // - USD Balance: Liquid funds
-  // - USD Reserved: Funds in open orders/positions (still owned by user)
-  // - Inventory Value: Items owned (Quantity * Market Price)
+  // Total Net Worth logic (FIX audit MEDIUM — birim P1X: sanal oyun-içi bakiye, gerçek para DEĞİL):
+  // - P1X Balance: Likit oyun-içi fon
+  // - P1X Reserved: Açık emir/pozisyonlardaki fon (hâlâ kullanıcıya ait)
+  // - Inventory Value: Sahip olunan item'lar (Adet * Market Fiyatı)
   //
-  // Spending USD to buy items or enter positions moves funds from Balance to Inventory or Reserved.
-  // Therefore, Net Worth remains constant, and PnL does not drop.
+  // Item alımı / pozisyon açma, fonu Balance'tan Inventory/Reserved'a taşır.
+  // Bu yüzden Net Worth sabit kalır, PnL düşmez.
 
   const total = p1xBalance + p1xReserved + inventoryValue;
 
@@ -92,32 +92,17 @@ export const calculateCurrentNetWorth = async (userId: string): Promise<NetWorth
 };
 
 /**
- * Gets PnL statistics for 24h and 7d periods.
+ * Gets PnL statistics for 24h and 7d periods (FIX audit MEDIUM — birim P1X: sanal oyun-içi
+ * bakiye; gerçek-para cashout/withdrawal YOKTUR. Ayrıca birebir kopya JSDoc bloğu tekildi.).
  * Formula: PnL = Current Net Worth - Start Net Worth.
  *
  * Logic:
- * - Deposit (TopUp): Increases Current Net Worth -> PnL INCREASES (Gamified Hype).
- * - Buying Items/Positions: Moves Balance -> Inventory/Reserved. Net Worth stays same -> PnL stays same.
- * - Selling Items (Profit): Increases Net Worth -> PnL Increases.
- * - Trading Loss / Bad Refinement: Decreases Net Worth -> PnL Decreases.
+ * - TopUp (oyun-içi P1X kazanımı): Net Worth artar -> PnL artar (gamified).
+ * - Item/Pozisyon alımı: Balance -> Inventory/Reserved taşınır. Net Worth sabit -> PnL sabit.
+ * - Item satışı (kâr): Net Worth artar -> PnL artar.
+ * - Trade zararı / kötü refinement: Net Worth azalır -> PnL azalır.
  *
- * "Withdrawal" in this context refers to internal spending (buying assets), which is safe.
- * External withdrawals (Cashout) would naturally decrease PnL with this formula,
- * but since that feature is not active/defined, we assume PnL drops are valid "losses" or "cashouts".
- */
-/**
- * Gets PnL statistics for 24h and 7d periods.
- * Formula: PnL = Current Net Worth - Start Net Worth.
- *
- * Logic:
- * - Deposit (TopUp): Increases Current Net Worth -> PnL INCREASES (Gamified Hype).
- * - Buying Items/Positions: Moves Balance -> Inventory/Reserved. Net Worth stays same -> PnL stays same.
- * - Selling Items (Profit): Increases Net Worth -> PnL Increases.
- * - Trading Loss / Bad Refinement: Decreases Net Worth -> PnL Decreases.
- *
- * "Withdrawal" in this context refers to internal spending (buying assets), which is safe.
- * External withdrawals (Cashout) would naturally decrease PnL with this formula,
- * but since that feature is not active/defined, we assume PnL drops are valid "losses" or "cashouts".
+ * NOT: Tüm bakiyeler sanal oyun-içi P1X. Net Worth düşüşleri oyun-içi kayıpları yansıtır.
  */
 export const getPnlStats = async (userId: string): Promise<PnLResponse> => {
   const current = await calculateCurrentNetWorth(userId);

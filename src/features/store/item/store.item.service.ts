@@ -1,10 +1,7 @@
-import {
-  GameCurrency,
-  NotificationTopic,
-  Prisma,
-  StoreItemBidStatus,
-  StoreItemStatus,
-} from '@prisma/client';
+// FIX (audit MEDIUM): marketplace convergence sonrası ölü kalan import'lar temizlendi
+// (NotificationTopic, StoreItemBidStatus, buildOrderBy/buildWhere, reserveFunds/
+// transferOneToOneFunds, StoreIncomingBidView, user-item reservation/transfer, getUserItemById).
+import { GameCurrency, Prisma, StoreItemStatus } from '@prisma/client';
 import prisma from '../../../core/config/db';
 import logger from '../../../core/config/logger';
 import { ensurePermission } from '../../../core/services/permission.service';
@@ -22,18 +19,7 @@ import {
 } from '../../marketplace/deployment/market.deployment.service';
 import { MarketDeploymentStatus, TechNetworkStatus } from '@prisma/client';
 import { STORE_ITEM_CURSOR_DEFAULTS, STORE_ITEM_SORT_CFG } from './store.item.config';
-import { buildOrderBy } from '../../../utils/deployment-by';
-import { buildWhere } from '../../../utils/filter-parser';
-import { reserveFunds, transferOneToOneFunds } from '../../memoryCore/memoryCore.service';
 import { emitPurchaseCompleted } from './store.item.event';
-import { StoreIncomingBidView } from '../../user/store/user.store.types';
-import {
-  releaseUserItemReservation,
-  reserveUserItemReservation,
-  soldoutUserItemReservation,
-  transferUserItem,
-} from '../../user/item/user.item.service';
-import { getUserItemById } from '../../user/item/user.item.service';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { sendNotificationEvent } from '../../notification/notification.queue';
 
