@@ -65,9 +65,12 @@ import dailyChallengeAdminRouter from './features/daily-challenge/daily-challeng
 const app = express();
 app.set('trust proxy', 1);
 
-// LFA-only launch: trading endpoint'leri (deployment/activeMission/P&L/marketplace/exchange) mount edilmez.
-// Post-launch re-enable için env LFA_ONLY_LAUNCH=false (veya unset).
-const LFA_ONLY_LAUNCH = process.env.LFA_ONLY_LAUNCH === 'true';
+// LFA-only launch: çekirdek-dışı/gated trading endpoint'leri (p2p/exchange/photon) mount edilmez.
+// GÜVENLİ DEFAULT (audit HIGH): gate VARSAYILAN OLARAK AÇIK — yalnızca env AÇIKÇA
+// 'false' ise kapanır. Böylece env tanımsız/yanlış değerdeyse P2P (gerçek-kripto
+// ONCHAIN_IN) yanlışlıkla canlıya çıkmaz (ban riski). Post-launch re-enable için
+// explicit LFA_ONLY_LAUNCH=false.
+const LFA_ONLY_LAUNCH = process.env.LFA_ONLY_LAUNCH !== 'false';
 if (LFA_ONLY_LAUNCH) {
   // eslint-disable-next-line no-console
   console.info('[boot] LFA_ONLY_LAUNCH=true — trading endpoints disabled');
@@ -215,7 +218,12 @@ app.use('/v3/badges', v3BadgeRouter);
 if (!LFA_ONLY_LAUNCH) {
   app.use('/v3/exchange', v3ExchangeRouter);
 }
-app.use('/v3/prompts', v3PromptRouter);
+// /v3/prompts: tamamen stub/mock (getRadarIntel sabit {directive:'ATTACK'} döner,
+// executePrompt TODO). LLM/AI çağrısı izlenimi verir ('no LLM' kuralı) + aggressive
+// 'ATTACK' terminolojisi. Gerçek implementasyon + sanitize gelene kadar gate (audit HIGH).
+if (!LFA_ONLY_LAUNCH) {
+  app.use('/v3/prompts', v3PromptRouter);
+}
 
 // Daily LFA Challenge — Plan §16.3. Always-on (LFA-only launch'ta da
 // aktif çünkü read-only modifier endpoint'i, gameplay-additive).
