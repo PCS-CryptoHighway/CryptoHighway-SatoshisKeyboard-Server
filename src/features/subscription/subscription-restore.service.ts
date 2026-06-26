@@ -94,6 +94,19 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
       },
     });
 
+    // GÜVENLİK (audit HIGH): bu originalTransactionId BAŞKA bir hesaba aitse, çağıran
+    // onun aboneliğini/rolünü güncelleyemez. Restore yalnız KENDİ satın almanı geri yükler.
+    // Önceden existingSubscription.userId üzerinden işlem yapılıyor, ctx.userId ile
+    // karşılaştırılmıyordu → başkasının aboneliğini manipülasyon riski.
+    if (existingSubscription && existingSubscription.userId !== userId) {
+      throw new HttpError(
+        409,
+        'This purchase is associated with a different account',
+        undefined,
+        'RESTORE_OWNERSHIP_MISMATCH',
+      );
+    }
+
     if (existingSubscription) {
       // Update existing subscription
       const updatedSubscription = await prisma.$transaction(async tx => {

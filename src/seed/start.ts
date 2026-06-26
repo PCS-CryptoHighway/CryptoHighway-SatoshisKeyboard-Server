@@ -910,9 +910,13 @@ async function seedSubscriptionPlans() {
     },
     {
       id: 'subscription-vip-lifetime',
+      // GÜVENLİK (audit HIGH): subscription planı ASLA SUPER_ADMIN atamamalı — satın
+      // alma/grant ile yetki yükseltme riski (refund/expiry sonrası admin kalma, veya
+      // bir store product'a yanlışlıkla linklenirse satın alınabilir admin). Tier-99
+      // faydaları tierLevel'dan gelir, role'den DEĞİL → role-user.
       name: 'VIP Lifetime',
       duration: 'LIFETIME' as const,
-      roleSeedId: 'role-super-admin',
+      roleSeedId: 'role-user',
       storeProductSeedId: null,
       tierLevel: 99,
     },

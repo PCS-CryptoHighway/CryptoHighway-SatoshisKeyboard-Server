@@ -120,7 +120,15 @@ export async function processAdReward(query: SsvQuery): Promise<void> {
     return;
   }
 
-  const amount = reward_amount ? new Decimal(reward_amount) : AD_REWARD_USD;
+  // GÜVENLİK (audit HIGH): reward_amount client/SSV-callback'ten gelir ve cap'siz idi →
+  // (özellikle ALLOW_INSECURE_ADMOB_SSV modunda) sınırsız P1X mint açığı. Sunucu-tanımlı
+  // AD_REWARD_USD ile tavanla + pozitiflik guard.
+  const requestedReward = reward_amount ? new Decimal(reward_amount) : AD_REWARD_USD;
+  const amount = requestedReward.gt(AD_REWARD_USD) ? AD_REWARD_USD : requestedReward;
+  if (amount.lte(0)) {
+    logger.warn('caravan.ad-reward.nonpositive', { transaction_id, userId, reward_amount });
+    return;
+  }
 
   await prisma.$transaction(async tx => {
     await depositFunds(

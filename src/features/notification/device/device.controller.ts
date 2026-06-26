@@ -46,7 +46,12 @@ export const revokeDeviceTokenHandler = async (
 ) => {
   try {
     const { id: tokenId } = req.params;
-    const result = await revokeDeviceToken(tokenId);
+    const userId = req.user?.uid;
+    if (!userId) {
+      res.status(401).json({ error: 'Unauthorized' });
+      return;
+    }
+    const result = await revokeDeviceToken(tokenId, userId);
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);

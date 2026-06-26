@@ -17,6 +17,9 @@ export const createUiLogHandler = async (req: AuthRequest, res: Response, next: 
 
 export const listUiLogsHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
+    // GÜVENLİK (audit HIGH): tüm kullanıcıların hata logları = hassas (info disclosure).
+    // ensurePermission import edilmiş ama çağrılmıyordu → herkes okuyabiliyordu. Admin-only.
+    ensurePermission('ui-log/READ', { allowRoles: ['ADMIN'] });
     const query = listItemRequestSchema.parse({ query: req.query });
     const result = await listUiLogs(query);
     res.status(200).json(result);

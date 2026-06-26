@@ -78,13 +78,19 @@ export const getActiveDeviceTokensByUserId = async (userId: string) => {
   }
 };
 
-export const revokeDeviceToken = async (tokenId: string, reason?: string) => {
+export const revokeDeviceToken = async (tokenId: string, userId: string, reason?: string) => {
   try {
-    const res = await prisma.deviceToken.update({
-      where: { id: tokenId },
+    // GÜVENLİK (audit HIGH IDOR): yalnız token'ın SAHİBİ iptal edebilir. userId scope'u
+    // olmadan herhangi bir kullanıcı başkasının cihaz token'ını revoke edip onu
+    // push'tan/oturumdan düşürebiliyordu. updateMany + ownership + count guard.
+    const res = await prisma.deviceToken.updateMany({
+      where: { id: tokenId, userId },
       data: { enabled: false, revokedAt: new Date() },
     });
-    logger.info('device.revoke', { tokenId, reason });
+    if (res.count === 0) {
+      throw new HttpError(404, 'Device token not found');
+    }
+    logger.info('device.revoke', { tokenId, userId, reason });
     return res;
   } catch (error) {
     if (error instanceof HttpError) throw error;

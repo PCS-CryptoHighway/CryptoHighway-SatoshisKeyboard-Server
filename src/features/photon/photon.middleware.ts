@@ -15,7 +15,9 @@ export const validateApiKey = (requiredScopes: string[], apiKeyName: string) => 
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
       const rawKey = req.headers[`x-api-key-${apiKeyName}`] as string;
-      logger.debug('validateApiKey.start', { rawKey, requiredScopes });
+      // GÜVENLİK (audit HIGH): ham API anahtarı (rawKey) loglanmaz — log erişimi olan biri
+      // anahtarı ele geçirebilirdi. Sadece scope'lar loglanır.
+      logger.debug('validateApiKey.start', { requiredScopes });
       if (!rawKey) {
         throw new HttpError(401, 'Unauthorized Request', undefined, ErrorCode.UNAUTHORIZED_REQUEST);
       }
@@ -87,7 +89,8 @@ export const validateApiKey = (requiredScopes: string[], apiKeyName: string) => 
       // Doğrulama başarılı. İsteğe bağlı olarak sonraki adımlarda kullanmak üzere
       // `req` objesine kullanıcı/anahtar bilgilerini ekleyebiliriz.
       // Örneğin: (req as any).apiKeyOwner = apiKey.owner;
-      logger.info('validateApiKey.end', { apiKey, hasAllScopes });
+      // GÜVENLİK (audit HIGH): tüm apiKey kaydı (salt/keyHash dahil) loglanmaz — sadece id.
+      logger.info('validateApiKey.end', { apiKeyId: apiKey.id, hasAllScopes });
       next();
     } catch (error) {
       next(error);

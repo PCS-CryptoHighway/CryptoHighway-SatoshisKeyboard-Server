@@ -77,7 +77,15 @@ const router = Router();
  *             schema:
  *               $ref: '#/components/schemas/ListResponse'
  */
-router.post('/', validator(createItemRequestSchema), createItemHandler);
+// GÜVENLİK (audit HIGH): item KATALOĞU (global Item tanımları) mutasyonları yetki
+// gerektirir — yetki middleware'i import edilmiş ama eklenmemişti → herhangi bir
+// kullanıcı item oluşturup/güncelleyip/silebiliyordu (game.route ile tutarsız). ADMIN-only.
+router.post(
+  '/',
+  validator(createItemRequestSchema),
+  requirePermission('item/CREATE', ['ADMIN']),
+  createItemHandler,
+);
 
 /**
  * @openapi
@@ -142,8 +150,18 @@ router.post('/', validator(createItemRequestSchema), createItemHandler);
  *             schema:
  *               $ref: '#/components/schemas/DataResponse'
  */
-router.put('/:id', validator(updateItemRequestSchema), updateItemHandler);
-router.delete('/:id', validator(deleteItemRequestSchema), deleteItemHandler);
+router.put(
+  '/:id',
+  validator(updateItemRequestSchema),
+  requirePermission('item/UPDATE', ['ADMIN']),
+  updateItemHandler,
+);
+router.delete(
+  '/:id',
+  validator(deleteItemRequestSchema),
+  requirePermission('item/DELETE', ['ADMIN']),
+  deleteItemHandler,
+);
 router.get('/:id', validator(getItemRequestSchema), getItemHandler);
 router.get('/', validator(listItemRequestSchema), listItemHandler);
 

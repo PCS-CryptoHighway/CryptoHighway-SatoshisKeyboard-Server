@@ -45,6 +45,12 @@ export const getLfaDebugHandler = async (
   next: NextFunction,
 ) => {
   try {
+    // GÜVENLİK (audit HIGH): docstring 'sadece development modda çalışır' diyordu ama
+    // gate YOKTU → prod'da iç LFA state'i (memoryCore/badge/internal) ifşa oluyordu.
+    // Docstring'i gerçeğe çevir: prod'da kapalı.
+    if (process.env.NODE_ENV === 'production') {
+      throw new HttpError(404, 'Not found');
+    }
     const userId = req.user?.uid;
     if (!userId) {
       throw new HttpError(401, 'Unauthorized');
