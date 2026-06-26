@@ -2,7 +2,7 @@ import prisma from '../../core/config/db';
 import { prismaProblems } from '../../utils/problems';
 import { HttpError } from '../../core/types/error';
 import { validate } from '../../utils/validate';
-import { createUiLogRequestSchema, listUiLogQuerySchema } from './ui-log.schema';
+import { createUiLogRequestSchema } from './ui-log.schema';
 import logger from '../../core/config/logger';
 import { ListItemRequest } from '../../core/types/schema';
 import { buildOrderBy } from '../../utils/deployment-by';

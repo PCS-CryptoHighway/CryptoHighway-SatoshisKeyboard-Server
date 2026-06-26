@@ -16,7 +16,9 @@ export function validateConfigValue(req: Request, _res: Response, next: NextFunc
       const issues = error.errors.map(i => `${i.path.join('.')}: ${i.message}`).join('; ');
       return next(new HttpError(400, issues, { errors: error.errors }, ErrorCode.VALIDATION_ERROR));
     }
-    req.body.value = parsedData;
+    // FIX (audit MEDIUM): controller req.body.data okuyor; doğrulanmış değer .value'ya
+    // yazılınca atılıyordu. Parse edilmiş (coerce/strip dahil) değeri .data'ya geri yaz.
+    req.body.data = parsedData;
     next();
   } catch (error) {
     if (error instanceof ZodError) {

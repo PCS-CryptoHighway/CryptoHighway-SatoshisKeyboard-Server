@@ -1,4 +1,4 @@
-import { getSecureContext, SecurityContext, setSecureContext } from '../config/context';
+import { getSecureContext } from '../config/context';
 import { HttpError } from '../types/error';
 
 type PermissionOptions = {
@@ -98,26 +98,9 @@ export function ensurePermission(permission: string, opts: PermissionOptions = {
   throw new HttpError(403, 'Forbidden', details);
 }
 
-export async function runAs<T>(fn: () => Promise<T>, role: string = 'SUPER_ADMIN'): Promise<T> {
-  const current = getSecureContext();
-  if (!current) {
-    throw new HttpError(401, 'Unauthorized', { reason: 'NO_CONTEXT' });
-  }
-
-  // Rolü bir kere ekle (duplicate olmasın)
-  const elevatedRoles = current.roles.includes(role) ? current.roles : [...current.roles, role];
-
-  const elevatedCtx: SecurityContext = {
-    ...current,
-    roles: elevatedRoles,
-  };
-
-  // setSecureContext(ALS.run) yeni bir asenkron kapsam açar.
-  // try/finally'e gerek yok; kapsam bittiğinde otomatik eski bağlama döner.
-  return setSecureContext(elevatedCtx, async () => {
-    return await fn();
-  });
-}
+// FIX (audit MEDIUM): kullanılmayan 'runAs' (mevcut bağlamı SUPER_ADMIN'e yükselten
+// asenkron-kapsam helper'ı) kaldırıldı — hiçbir yerden çağrılmıyordu, gereksiz yetki-
+// yükseltme saldırı yüzeyiydi. Gerektiğinde setSecureContext doğrudan kullanılır.
 
 /**
  * Mevcut güvenlik bağlamındaki (context) kullanıcının belirli bir role (veya SUPER_ADMIN)

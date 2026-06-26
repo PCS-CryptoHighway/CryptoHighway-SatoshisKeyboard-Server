@@ -123,13 +123,15 @@ export async function getUser(id: string) {
 }
 
 export async function updateUser(data: UpdateUserCommand) {
-  const { id, ...updateFields } = data;
+  // FIX (audit MEDIUM): 'updateFields' iki kez destructure ediliyordu (126 → 132 ile shadow)
+  // ve 132'deki updateFields 'id'yi de içeriyordu → prisma update data'sına id sızıyordu.
+  // Tek destructure: id + roles ayrı tutulur, updateFields ikisini de hariç bırakır.
+  const { id, roles, ...updateFields } = data;
   try {
     const isAdmin = hasRole('ADMIN');
     if (!isAdmin && id !== getSecureContext()?.userId) {
       throw new HttpError(403, 'Forbidden', { reason: 'NOT_ALLOWED' });
     }
-    const { roles, ...updateFields } = data;
     logger.debug('user.update.start', { id: data.id });
     validate(updateUserCommandSchema, data);
     // Güvenlik: `roles` yalnızca admin tarafından uygulanabilir. Aksi halde

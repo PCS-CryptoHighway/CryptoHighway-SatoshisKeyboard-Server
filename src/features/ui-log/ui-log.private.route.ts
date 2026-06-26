@@ -1,6 +1,4 @@
 import { Router } from 'express';
-import { validator } from '../../core/middlewares/validator';
-import { listUiLogQuerySchema } from './ui-log.schema';
 import { listUiLogsHandler } from './ui-log.controller';
 
 const router = Router();
@@ -29,7 +27,10 @@ const router = Router();
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.get('/error', validator(listUiLogQuerySchema), listUiLogsHandler);
+// FIX (audit MEDIUM): route validator yanlış şemayı (listUiLogQuerySchema: from/to/limit)
+// doğruluyordu; handler authoritative listItemRequestSchema (cursor/limit/query/sort) ile
+// parse ediyor → ölü/tutarsız doğrulama kaldırıldı, tek doğrulama yolu handler'da.
+router.get('/error', listUiLogsHandler);
 
 export default router;
 
