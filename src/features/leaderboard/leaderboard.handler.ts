@@ -186,7 +186,7 @@ async function handleMergefallLeaderboard(job: MergefallLeaderboardJob) {
             userId: job.userId,
             periodType,
             periodStart,
-            bestScore: job.score,
+            bestScore: Math.min(Math.max(0, job.score), 2147483647), // Int4 overflow guard (audit HIGH)
             bestRunId: job.runId,
             bestFinishedAt: finishedAt,
             playCount: 1,
@@ -201,7 +201,7 @@ async function handleMergefallLeaderboard(job: MergefallLeaderboardJob) {
         where: { id: existing.id },
         data: isBetter
           ? {
-              bestScore: job.score,
+              bestScore: Math.min(Math.max(0, job.score), 2147483647), // Int4 overflow guard (audit HIGH)
               bestRunId: job.runId,
               bestFinishedAt: finishedAt,
               playCount: existing.playCount + 1,
@@ -297,7 +297,7 @@ async function handleLfaLeaderboard(job: LfaLeaderboardJob) {
             userId: job.userId,
             periodType,
             periodStart,
-            bestScore: job.score,
+            bestScore: Math.min(Math.max(0, job.score), 2147483647), // Int4 overflow guard (audit HIGH)
             mr: job.mr,
             bestScoredAt: scoredAt,
             playCount: 1,
@@ -314,7 +314,7 @@ async function handleLfaLeaderboard(job: LfaLeaderboardJob) {
         where: { id: existing.id },
         data: isBetter
           ? {
-              bestScore: job.score,
+              bestScore: Math.min(Math.max(0, job.score), 2147483647), // Int4 overflow guard (audit HIGH)
               mr: job.mr,
               bestScoredAt: scoredAt,
               playCount: existing.playCount + 1,

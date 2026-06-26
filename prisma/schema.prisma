@@ -1176,7 +1176,11 @@ model SubscriptionPlan {
   tierLevel      Int                  @default(1)
 
   roleToAssign      Role               @relation(fields: [roleToAssignId], references: [id])
-  storeProduct      StoreProduct?      @relation(fields: [storeProductId], references: [id], onDelete: Cascade)
+  // VERİ KAYBI FIX (audit HIGH): Cascade idi → StoreProduct silince SubscriptionPlan ve
+  // (UserSubscription→SubscriptionPlan Cascade üzerinden) TÜM kullanıcı abonelikleri
+  // silinirdi. storeProductId nullable → SetNull: plan + abonelikler korunur, sadece
+  // product link'i kopar.
+  storeProduct      StoreProduct?      @relation(fields: [storeProductId], references: [id], onDelete: SetNull)
   userSubscriptions UserSubscription[]
 }
 
