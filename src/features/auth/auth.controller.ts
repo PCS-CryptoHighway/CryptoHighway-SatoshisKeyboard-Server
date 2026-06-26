@@ -124,6 +124,9 @@ export async function confirmVerificationHandler(req: Request, res: Response, ne
         res.status(200).json({
           message: 'verification is successfull',
         });
+        // FIX (audit HIGH): return YOKTU → kod akışı reset-password bloğuna düşüp İKİNCİ
+        // res.json çağırıyordu (ERR_HTTP_HEADERS_SENT / crash).
+        return;
       } catch (err) {
         throw err;
       }
@@ -220,7 +223,10 @@ export async function checkEmailHandler(req: Request, res: Response, next: NextF
     res.status(200).json({ data: { exists: true } });
   } catch (error: any) {
     if (error?.code === 'auth/user-not-found') {
+      // FIX (audit HIGH): return YOKTU → 200 response sonrası koşulsuz next(error) ile
+      // çift response/crash. user-not-found bu endpoint için NORMAL sonuç (exists:false).
       res.status(200).json({ data: { exists: false } });
+      return;
     }
     next(error);
   }

@@ -63,6 +63,16 @@ export const getRefund = async (req: Request, res: Response, next: NextFunction)
  */
 export const handleGoogleWebhook = async (req: Request, res: Response, next: NextFunction) => {
   try {
+    // GÜVENLİK (audit HIGH): Pub/Sub push kaynak doğrulaması YOKTU → endpoint'i bilen biri
+    // sahte RTDN gövdesiyle iade tetikleyebilirdi. Shared-secret ile gate (Pub/Sub push
+    // URL'sine ?token=<GOOGLE_PUBSUB_SECRET> eklenir). FAIL-CLOSED: secret yoksa/eşleşmezse
+    // işlenmez (200 ack ile retry önlenir). iOS-only launch'ta Android yoksa zaten no-op.
+    const expectedToken = process.env.GOOGLE_PUBSUB_SECRET;
+    const providedToken = (req.query.token as string) || req.get('x-pubsub-token') || '';
+    if (!expectedToken || providedToken !== expectedToken) {
+      logger.warn('refund.webhook.unauthorized', { hasSecret: !!expectedToken });
+      return res.status(200).send('OK');
+    }
     // Pub/Sub message format
     const message = req.body?.message;
 

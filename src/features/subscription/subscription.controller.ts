@@ -64,6 +64,15 @@ export const handleGoogleWebhookHandler = async (
   next: NextFunction,
 ) => {
   try {
+    // GÜVENLİK (audit HIGH): Pub/Sub push kaynak doğrulaması YOKTU → sahte gövdeyle abonelik
+    // state manipülasyonu mümkündü. Shared-secret gate (FAIL-CLOSED: secret yoksa/eşleşmezse
+    // işlenmez, 200 ack ile retry önlenir). Pub/Sub push URL'sine ?token=<GOOGLE_PUBSUB_SECRET>.
+    const expectedToken = process.env.GOOGLE_PUBSUB_SECRET;
+    const providedToken = (req.query.token as string) || req.get('x-pubsub-token') || '';
+    if (!expectedToken || providedToken !== expectedToken) {
+      res.status(200).json({ ok: true });
+      return;
+    }
     const result = await processGoogleWebhook(req.body);
     res.status(200).json(result);
   } catch (error) {
