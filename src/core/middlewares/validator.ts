@@ -16,6 +16,9 @@ export function validator(schema: ZodTypeAny) {
         const issues = e.errors.map(i => `${i.path.join('.')}: ${i.message}`).join('; ');
         return next(new HttpError(400, issues, { errors: e.errors }));
       }
+      // FIX (audit MEDIUM): ZodError olmayan hata yutuluyordu → next() çağrılmadığı için
+      // istek sonsuza dek asılı kalıyordu. Global error handler'a forward et.
+      return next(e);
     }
   };
 }

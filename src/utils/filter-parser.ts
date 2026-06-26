@@ -4,7 +4,9 @@ import { setDeepCond, escapeRegex, coerceToType } from './keyset-helpers';
 
 const OPERATORS = [
   { op: '==', prisma: 'equals' as const },
-  { op: '!=', prisma: 'isNot' as const },
+  // FIX (audit MEDIUM): skalar alanlarda Prisma 'not' kullanır; 'isNot' yalnız RELATION
+  // filtreleri içindir → skalar '!=' sorgusu Prisma'da geçersizdi (hata fırlatırdı).
+  { op: '!=', prisma: 'not' as const },
   { op: '=cont=', prisma: 'contains' as const },
   { op: '>=', prisma: 'gte' as const },
   { op: '<=', prisma: 'lte' as const },

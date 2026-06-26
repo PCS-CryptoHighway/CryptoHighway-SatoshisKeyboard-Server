@@ -1,7 +1,36 @@
 import { Request, Response, NextFunction } from 'express';
 import logger from '../config/logger';
 import { ErrorCode, HttpError } from '../types/error';
-import { http } from 'winston';
+
+// FIX (audit MEDIUM): hata loglarında ham req.body/query sızıyordu (şifre/token/secret).
+// Bilinen hassas anahtarları maskeleyerek logla.
+const SENSITIVE_KEYS = new Set([
+  'password',
+  'confirmpassword',
+  'newpassword',
+  'oldpassword',
+  'token',
+  'idtoken',
+  'accesstoken',
+  'refreshtoken',
+  'resettoken',
+  'authorization',
+  'secret',
+  'apikey',
+  'jws',
+  'signedpayload',
+  'code',
+]);
+
+function redactSensitive(value: unknown, depth = 0): unknown {
+  if (depth > 4 || value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map(v => redactSensitive(v, depth + 1));
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    out[k] = SENSITIVE_KEYS.has(k.toLowerCase()) ? '[REDACTED]' : redactSensitive(v, depth + 1);
+  }
+  return out;
+}
 
 /**
  * Global hata yakalama middleware'i.
@@ -29,8 +58,8 @@ export default function errorMiddleware(
       url: req.originalUrl,
       statusCode: httpError.statusCode,
       ip: req.ip,
-      body: req.body,
-      query: req.query,
+      body: redactSensitive(req.body),
+      query: redactSensitive(req.query),
       params: req.params,
       stack: httpError.stack,
       // Eğer detay varsa logla
@@ -46,8 +75,8 @@ export default function errorMiddleware(
       url: req.originalUrl,
       statusCode: httpError.statusCode,
       ip: req.ip,
-      body: req.body,
-      query: req.query,
+      body: redactSensitive(req.body),
+      query: redactSensitive(req.query),
       params: req.params,
       stack: httpError.stack,
       ...(httpError.details ? { details: httpError.details } : {}),
