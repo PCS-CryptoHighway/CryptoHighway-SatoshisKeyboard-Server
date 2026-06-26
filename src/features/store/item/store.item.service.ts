@@ -14,7 +14,12 @@ import { prismaProblems } from '../../../utils/problems';
 import { StoreItemBidCtx, StoreItemCancelCtx, StoreItemCreateCtx } from './store.item.rule';
 import { bidStoreItemCommandSchema, createStoreItemCommandSchema } from './store.item.schema';
 import { ListItemRequest } from '../../../core/types/schema';
-import { createMarketDeployment, cancelMarketDeployment } from '../../marketplace/deployment/market.deployment.service';
+import {
+  createMarketDeployment,
+  cancelMarketDeployment,
+  marketBuy,
+  getMarketQuote,
+} from '../../marketplace/deployment/market.deployment.service';
 import { MarketDeploymentStatus, TechNetworkStatus } from '@prisma/client';
 import { STORE_ITEM_CURSOR_DEFAULTS, STORE_ITEM_SORT_CFG } from './store.item.config';
 import { buildOrderBy } from '../../../utils/deployment-by';
@@ -92,32 +97,53 @@ export const createStoreItem = async (command: unknown) => {
 
 export const getStoreItem = async (id: string) => {
   try {
-    // temel okuma izni (auth zorunlu)
     ensurePermission('storeItem/READ', { allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'] });
 
-    const si = await prisma.storeItem.findUnique({ where: { id } });
-    if (!si) throw new HttpError(404, 'StoreItem not found');
+    // Split-brain fix (#6/#7): create/list/delete zaten MarketDeployment kullanıyor;
+    // get de MarketDeployment'tan okur (eski StoreItem tablosu artık yazılmıyor).
+    const d = await prisma.marketDeployment.findUnique({
+      where: { id },
+      include: { user: true, techNetwork: { include: { baseItem: true } } },
+    });
+    if (!d || d.side !== 'SELL') throw new HttpError(404, 'StoreItem not found');
 
-    // ACTIVE DEĞİLSE: yalnızca owner veya SUPER_ADMIN görebilsin, aksi halde 404 ile gizle
-    if (si.status !== StoreItemStatus.ACTIVE) {
+    const isActive =
+      (d.status === MarketDeploymentStatus.OPEN || d.status === MarketDeploymentStatus.PARTIAL) &&
+      d.remainingQty > 0;
+
+    if (!isActive) {
       let permitted = false;
       try {
-        // owner (sellerId eşleşirse) **veya** SUPER_ADMIN ise geçsin
         ensurePermission('storeItem/OWN_READ_NON_ACTIVE', {
-          ownerId: si.sellerId,
+          ownerId: d.userId,
           allowRoles: ['USER'],
         });
         permitted = true;
       } catch {
         // ignore: yetkin yoksa permitted=false kalır
       }
-      if (!permitted) {
-        // 403 yerine 404: varlığın sızmasını engelle
-        throw new HttpError(404, 'StoreItem not found');
-      }
+      if (!permitted) throw new HttpError(404, 'StoreItem not found');
     }
 
-    return si;
+    // StoreItem-uyumlu shape (eski caller'lar + bidStoreItem için)
+    return {
+      id: d.id,
+      userItemId: d.reservedItemId ?? '',
+      sellerId: d.userId,
+      itemId: d.techNetwork.baseItemId,
+      techNetworkId: d.techNetworkId,
+      currency: GameCurrency.GOLD,
+      price: d.price ?? new Prisma.Decimal(0),
+      quantity: d.remainingQty,
+      status: isActive ? StoreItemStatus.ACTIVE : StoreItemStatus.SOLD,
+      createdAt: d.createdAt,
+      item: {
+        name: d.techNetwork.baseItem.name,
+        imageUrl: d.techNetwork.baseItem.imageUrl,
+        description: d.techNetwork.baseItem.description,
+      },
+      seller: { id: d.user.id, username: d.user.username, avatarUrl: d.user.avatarUrl },
+    };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'StoreItem');
@@ -175,133 +201,49 @@ export const marketBuyItem = async (
       throw new HttpError(400, 'Quantity must be > 0');
     }
     ensurePermission('storeItem/PURCHASE', { allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'] });
+    logger.debug('storeItem.marketBuy.start.proxy', { buyerId, itemCode, level, requestedQuantity });
 
-    logger.debug('storeItem.marketBuy.start', { buyerId, itemCode, level, requestedQuantity });
+    const EMPTY: MarketBuyResult = {
+      filledQuantity: 0,
+      totalGoldSpent: '0',
+      orderCount: 0,
+      avgPrice: '0',
+      partial: true,
+    };
 
-    return await prisma.$transaction(async tx => {
-      // 1. Item tanımını bul
-      const item = await tx.item.findUnique({
-        where: { itemCode },
-        select: { id: true, status: true },
-      });
-      if (!item || item.status !== 'ACTIVE') {
-        throw new HttpError(404, `Item '${itemCode}' not found or inactive`);
-      }
+    // Split-brain fix (#6): eski StoreItem tablosu yerine marketplace order-book'a delege.
+    // Marketplace yalnızca level 0 item trade eder.
+    if (level !== 0) return EMPTY;
 
-      // 2. En ucuz ACTIVE StoreItem'ları sırala (FIFO tiebreaker: price ASC, createdAt ASC).
-      //    Kullanıcının kendi sattığı orderları HARİÇ tut (seller cannot buy own).
-      const candidates = await tx.storeItem.findMany({
-        where: {
-          status: StoreItemStatus.ACTIVE,
-          itemId: item.id,
-          sellerId: { not: buyerId },
-          userItem: { level },
-        },
-        select: {
-          id: true,
-          sellerId: true,
-          userItemId: true,
-          itemId: true,
-          quantity: true,
-          price: true,
-        },
-        orderBy: [{ price: 'asc' }, { createdAt: 'asc' }],
-      });
-
-      if (candidates.length === 0) {
-        return {
-          filledQuantity: 0,
-          totalGoldSpent: '0',
-          orderCount: 0,
-          avgPrice: '0',
-          partial: requestedQuantity > 0,
-        };
-      }
-
-      // 3. Cascading fill — quantity dolana kadar
-      let filled = 0;
-      let goldSpentDec = new Prisma.Decimal(0);
-      let consumedOrderCount = 0;
-
-      for (const candidate of candidates) {
-        if (filled >= requestedQuantity) break;
-
-        const remaining = requestedQuantity - filled;
-        const takeQty = Math.min(candidate.quantity, remaining);
-        const orderCost = candidate.price.mul(takeQty);
-
-        // 4. Race-safe SOLD/decrement update — atomic check that order is still ACTIVE + has enough qty
-        if (candidate.quantity === takeQty) {
-          // Tam dolum → SOLD'a çevir
-          const { count } = await tx.storeItem.updateMany({
-            where: {
-              id: candidate.id,
-              status: StoreItemStatus.ACTIVE,
-              quantity: takeQty, // double-check qty (race guard)
-            },
-            data: {
-              status: StoreItemStatus.SOLD,
-              soldAt: new Date(),
-              soldPrice: candidate.price,
-            },
-          });
-          if (count !== 1) continue; // başka bir buyer aldı, skip
-          await soldoutUserItemReservation(tx, candidate.id);
-        } else {
-          // Partial fill → quantity decrement (StoreItem ACTIVE kalır)
-          const { count } = await tx.storeItem.updateMany({
-            where: {
-              id: candidate.id,
-              status: StoreItemStatus.ACTIVE,
-              quantity: { gte: takeQty },
-            },
-            data: { quantity: { decrement: takeQty } },
-          });
-          if (count !== 1) continue; // race, skip
-        }
-
-        // 5. Item transfer (seller → buyer)
-        await transferUserItem(tx, {
-          fromUserItemId: candidate.userItemId,
-          toUserId: buyerId,
-          itemId: candidate.itemId,
-          quantity: takeQty,
-        });
-
-        // 6. Gold transfer (buyer → seller). transferOneToOneFunds insufficient gold'da throw eder.
-        await transferOneToOneFunds(tx, {
-          fromUserId: buyerId,
-          toUserId: candidate.sellerId,
-          amount: orderCost,
-        });
-
-        // 7. Sayaç + notification
-        filled += takeQty;
-        goldSpentDec = goldSpentDec.add(orderCost);
-        consumedOrderCount += 1;
-
-        emitPurchaseCompleted({
-          storeItemId: candidate.id,
-          buyerId,
-          sellerId: candidate.sellerId,
-        });
-      }
-
-      const avgPriceDec = filled > 0
-        ? goldSpentDec.div(filled)
-        : new Prisma.Decimal(0);
-
-      const result: MarketBuyResult = {
-        filledQuantity: filled,
-        totalGoldSpent: goldSpentDec.toString(),
-        orderCount: consumedOrderCount,
-        avgPrice: avgPriceDec.toFixed(2),
-        partial: filled < requestedQuantity,
-      };
-
-      logger.info('storeItem.marketBuy.success', { buyerId, itemCode, level, ...result });
-      return result;
+    const item = await prisma.item.findUnique({
+      where: { itemCode },
+      select: { id: true, status: true },
     });
+    if (!item || item.status !== 'ACTIVE') {
+      throw new HttpError(404, `Item '${itemCode}' not found or inactive`);
+    }
+    const tradePair = await prisma.techNetwork.findFirst({
+      where: { baseItemId: item.id, quoteAsset: 'ITEM', status: TechNetworkStatus.ACTIVE },
+      select: { id: true },
+    });
+    if (!tradePair) return EMPTY;
+
+    // Anlık tahmin (quote) — eski sync UX için yaklaşık sonuç. Gerçek dolum async
+    // worker'da settle olur (marketplace_order_filled bildirimi gönderilir).
+    const quote = await getMarketQuote(tradePair.id, 'BUY', requestedQuantity);
+    // MARKET BUY order'ı yerleştir (queue → worker fill).
+    await marketBuy({ userId: buyerId, techNetworkId: tradePair.id, quantity: requestedQuantity });
+
+    const filled = Math.min(quote.availableQuantity, requestedQuantity);
+    const result: MarketBuyResult = {
+      filledQuantity: filled,
+      totalGoldSpent: quote.estimatedTotal,
+      orderCount: quote.fills.length,
+      avgPrice: filled > 0 ? quote.estimatedPrice : '0',
+      partial: filled < requestedQuantity,
+    };
+    logger.info('storeItem.marketBuy.success.proxy', { buyerId, itemCode, ...result });
+    return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'StoreItem');
@@ -310,73 +252,23 @@ export const marketBuyItem = async (
 
 export const purchaseStoreItem = async (storeItemId: string, buyerId: string) => {
   try {
-    logger.debug('storeItem.purchase.start', { storeItemId, buyerId });
+    logger.debug('storeItem.purchase.start.proxy', { storeItemId, buyerId });
     ensurePermission('storeItem/PURCHASE', { allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'] });
 
-    const result = await prisma.$transaction(async tx => {
-      const item = await tx.storeItem.findUnique({
-        where: { id: storeItemId },
-        select: { price: true },
-      });
-      if (!item) throw new HttpError(404, 'Item not found');
-
-      const data = await tx.storeItem.updateManyAndReturn({
-        where: { id: storeItemId, status: StoreItemStatus.ACTIVE },
-        data: {
-          status: StoreItemStatus.SOLD,
-          soldAt: new Date(),
-          soldPrice: item.price,
-        },
-        select: {
-          id: true,
-          sellerId: true,
-          userItemId: true,
-          itemId: true,
-          item: {
-            select: {
-              name: true,
-              imageUrl: true,
-            },
-          },
-          quantity: true,
-          price: true,
-          currency: true,
-        },
-      });
-
-      if (data.length !== 1) throw new HttpError(409, 'Item is no longer available');
-      const updated = data[0];
-      if (updated.sellerId === buyerId) throw new HttpError(400, 'Seller cannot purchase own item');
-      await soldoutUserItemReservation(tx, updated.id);
-      await transferUserItem(tx, {
-        fromUserItemId: updated.userItemId,
-        toUserId: buyerId,
-        itemId: updated.itemId,
-        quantity: updated.quantity,
-      });
-      await transferOneToOneFunds(tx, {
-        fromUserId: buyerId,
-        toUserId: updated.sellerId,
-        amount: updated.price,
-      });
-      return updated;
+    // Split-brain fix (#6): storeItemId artık bir MarketDeployment (SELL listing) id'si
+    // (create/list MarketDeployment kullanıyor). Order-book'a o item için MARKET BUY
+    // yerleştir; item/gold transfer + bildirim async worker'da settle olur.
+    const listing = await prisma.marketDeployment.findUnique({
+      where: { id: storeItemId },
+      select: { side: true, techNetworkId: true, remainingQty: true, userId: true },
     });
-    logger.info('storeItem.purchase.success', { storeItemId, buyerId });
-    emitPurchaseCompleted({ storeItemId, buyerId, sellerId: result.sellerId });
-    void sendNotificationEvent({
-      userId: result.sellerId,
-      topic: NotificationTopic.MARKETPLACE,
-      templateKey: 'store_item_purchased',
-      data: {
-        price: result.price.toString(),
-        name: result.item.name,
-        id: result.itemId,
-        currency: result.currency,
-        quantity: result.quantity.toString(),
-        imageUrl: result.item.imageUrl,
-        path: 'sales',
-      },
-    });
+    if (!listing || listing.side !== 'SELL') throw new HttpError(404, 'Item not found');
+    if (listing.userId === buyerId) throw new HttpError(400, 'Seller cannot purchase own item');
+
+    const qty = Math.max(1, Math.floor(listing.remainingQty));
+    await marketBuy({ userId: buyerId, techNetworkId: listing.techNetworkId, quantity: qty });
+
+    logger.info('storeItem.purchase.success.proxy', { storeItemId, buyerId, qty });
     return;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -439,122 +331,36 @@ export const listStoreItem = async (req: ListItemRequest) => {
 export const bidStoreItem = async (command: unknown) => {
   try {
     const data = bidStoreItemCommandSchema.parse(command);
-    logger.debug('storeItem.bid.start', { ...data });
-    const existing = await getStoreItem(data.storeItemId);
-    const [ok, err] = await rulesService.runRules<StoreItemBidCtx>('storeItem.bid', {
-      storeItem: {
-        id: existing.id,
-        status: existing.status,
-        price: existing.price,
-        sellerId: existing.sellerId,
-      },
-      bidderId: data.bidderId,
-      bid: data.bid,
+    logger.debug('storeItem.bid.start.proxy', { ...data });
+    ensurePermission('storeItem/PURCHASE', { allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'] });
+
+    // Split-brain fix (#6/#7): "bid" = order-book BUY LIMIT order. storeItemId artık bir
+    // MarketDeployment SELL listing id'si; bidder'ın fiyatından aynı item için BUY LIMIT
+    // order yerleştirilir (order book otomatik eşleştirir). Eski StoreItemBid offer/accept
+    // modeli order-book ile uyumsuzdu (StoreItemBid.storeItemId FK'sı StoreItem'a bağlı,
+    // create artık MarketDeployment id ile FK-violation verirdi) — order-book BUY order'a
+    // dönüştürüldü; reservation createMarketDeployment içinde yapılır.
+    const listing = await prisma.marketDeployment.findUnique({
+      where: { id: data.storeItemId },
+      select: { side: true, techNetworkId: true, remainingQty: true, userId: true },
     });
-    if (!ok) throw err;
-    const result = await prisma.$transaction(async tx => {
-      // Aynı kullanıcı + item için var mı diye bak
-      const existingBid = await tx.storeItemBid.findFirst({
-        where: {
-          storeItemId: data.storeItemId,
-          bidderId: data.bidderId,
-        },
-        include: {
-          storeItem: true,
-          bidder: true,
-        },
-      });
+    if (!listing || listing.side !== 'SELL') throw new HttpError(404, 'Listing not found');
+    if (listing.userId === data.bidderId) {
+      throw new HttpError(400, 'Seller cannot bid on own listing');
+    }
 
-      let createdOrUpdated;
-
-      if (!existingBid) {
-        // İlk defa bid veriyor
-        createdOrUpdated = await tx.storeItemBid.create({
-          data: {
-            storeItemId: data.storeItemId,
-            bidderId: data.bidderId,
-            bid: data.bid,
-            currency: existing.currency,
-            status: StoreItemBidStatus.PLACED,
-          },
-          include: {
-            storeItem: true,
-            bidder: true,
-          },
-        });
-      } else if (
-        existingBid.status === StoreItemBidStatus.REJECTED ||
-        existingBid.status === StoreItemBidStatus.CANCELLED
-      ) {
-        // Daha önce reject/cancel olmuş, tekrar bid verebilsin
-        createdOrUpdated = await tx.storeItemBid.update({
-          where: { id: existingBid.id },
-          data: {
-            bid: data.bid,
-            currency: existing.currency,
-            status: StoreItemBidStatus.PLACED,
-            // istersen createdAt'i de yenileyebilirsin:
-            createdAt: new Date(),
-          },
-          include: {
-            storeItem: true,
-            bidder: true,
-          },
-        });
-      } else {
-        // Hâlâ aktif bir bid’i var (PLACED / ACCEPTED vs.)
-        throw new HttpError(409, 'You already have an active bid for this item.', undefined, ErrorCode.CONFLICT);
-      }
-
-      await reserveFunds(tx, {
-        userId: data.bidderId,
-        amount: data.bid,
-      });
-
-      const created = createdOrUpdated;
-
-      const bidView: StoreIncomingBidView = {
-        id: created.id,
-        storeItemId: created.storeItem.id,
-        bidderId: created.bidderId,
-        bidderUsername: created.bidder.username,
-        bidderAvatarUrl: created.bidder.avatarUrl ?? '',
-        storeItemName: created.storeItem.name,
-        storeItemDescription: created.storeItem.description,
-        storeItemImageUrl: created.storeItem.imageUrl,
-        storeItemPrice: created.storeItem.price.toString(),
-        storeItemCurrency: created.storeItem.currency,
-        storeItemQuantity: created.storeItem.quantity,
-        bid: created.bid.toString(),
-        currency: created.currency,
-        createdAt: created.createdAt,
-        status: created.status,
-      };
-
-      return bidView;
+    const qty = Math.max(1, Math.floor(listing.remainingQty));
+    const order = await createMarketDeployment({
+      userId: data.bidderId,
+      techNetworkId: listing.techNetworkId,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: String(data.bid),
+      quantity: qty,
     });
 
-    logger.info('storeItem.bid.success', {
-      storeItemId: data.storeItemId,
-      bidderId: data.bidderId,
-      bid: data.bid,
-    });
-
-    void sendNotificationEvent({
-      userId: existing.sellerId,
-      topic: NotificationTopic.MARKETPLACE,
-      templateKey: 'store_item_bidded',
-      data: {
-        price: result.bid.toString(),
-        id: result.storeItemId,
-        name: result.storeItemName,
-        imageUrl: result.storeItemImageUrl,
-        currency: result.storeItemCurrency,
-        path: 'store-item-bid',
-      },
-    });
-
-    return { data: result };
+    logger.info('storeItem.bid.success.proxy', { orderId: order.data.id, bidderId: data.bidderId });
+    return { data: order.data };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'StoreItemBid');
