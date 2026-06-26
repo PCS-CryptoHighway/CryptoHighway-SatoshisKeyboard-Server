@@ -2,7 +2,7 @@ import logger from '../../../core/config/logger';
 import { validate } from '../../../utils/validate';
 import { createP2POfferCommandSchema } from './offer.schema';
 import prisma from '../../../core/config/db';
-import { reserveFunds } from '../../memoryCore/memoryCore.service';
+import { reserveFunds, releaseFunds } from '../../memoryCore/memoryCore.service';
 import { Prisma } from '@prisma/client';
 import { HttpError } from '../../../core/types/error';
 import { TxOnly } from '../../../core/config/db';
@@ -94,16 +94,31 @@ export const fillP2POffer = async (tx: TxOnly, id: string, qty: string) => {
 export const cancelP2POffer = async (id: string, userId: string) => {
   try {
     logger.debug('cancelP2POffer.start', { offerId: id });
-    const offer = await prisma.p2POffer.findUnique({ where: { id } });
-    if (!offer || offer.status !== 'OPEN') {
-      throw new HttpError(404, 'OFFER_NOT_FOUND');
-    }
-    if (offer.ownerId !== userId) {
-      throw new HttpError(403, 'FORBIDDEN');
-    }
-    return prisma.p2POffer.update({
-      where: { id },
-      data: { status: 'CANCELLED' },
+    return await prisma.$transaction(async tx => {
+      const offer = await tx.p2POffer.findUnique({ where: { id } });
+      if (!offer || offer.status !== 'OPEN') {
+        throw new HttpError(404, 'OFFER_NOT_FOUND');
+      }
+      if (offer.ownerId !== userId) {
+        throw new HttpError(403, 'FORBIDDEN');
+      }
+      // Tüketilmemiş rezervi sahibe İADE et. createP2POffer totalQty'yi reserve eder;
+      // her offchain trade owner'ın RESERVED'ından qty düşürür (transferOneToOneFunds
+      // source=RESERVED). Cancel'da kalan (remainingQty + pendingQty) reserved hâlâ
+      // kilitli kalıyordu → release edilmezse kalıcı fon kaçağı (audit CRITICAL).
+      // Önceden yalnızca status=CANCELLED yapılıyordu, hiç release yoktu.
+      const toRelease = offer.remainingQty.add(offer.pendingQty);
+      if (toRelease.gt(0)) {
+        await releaseFunds(tx, { userId: offer.ownerId, amount: toRelease });
+      }
+      return tx.p2POffer.update({
+        where: { id },
+        data: {
+          status: 'CANCELLED',
+          remainingQty: new Prisma.Decimal(0),
+          pendingQty: new Prisma.Decimal(0),
+        },
+      });
     });
   } catch (error) {
     if (error instanceof HttpError) throw error;
