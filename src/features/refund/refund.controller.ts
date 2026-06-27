@@ -140,12 +140,24 @@ export const handleGoogleWebhook = async (req: Request, res: Response, next: Nex
         refundType,
       });
 
-      await refundService.processGoogleRefund(
-        purchaseToken,
-        '', // productId not available in this format
-        orderId,
-        0, // notificationType not applicable
-      );
+      // FIX (audit): refundType filtresizdi → her void FULL-revoke ediliyordu. Google
+      // refundType 2 = REFUND_TYPE_QUANTITY_BASED_PARTIAL_REFUND; processRefund yalnız tam
+      // grant-revoke yapar, partial'ı doğru ele alamaz → partial'da over-revoke olurdu. Tam
+      // iade (1) + bilinmeyen işlenir; partial (2) atlanır (over-revoke önlenir, full iade kaçmaz).
+      if (refundType === 2) {
+        logger.warn('refund.webhook.voided_partial_skipped', {
+          purchaseToken,
+          orderId,
+          refundType,
+        });
+      } else {
+        await refundService.processGoogleRefund(
+          purchaseToken,
+          '', // productId not available in this format
+          orderId,
+          0, // notificationType not applicable
+        );
+      }
     }
 
     // Always return 200 to acknowledge receipt

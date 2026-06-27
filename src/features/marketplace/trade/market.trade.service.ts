@@ -11,8 +11,8 @@ import { MARKET_TRADE_CURSOR_DEFAULTS, MARKET_TRADE_SORT_CFG } from './market.tr
 export type MarketTradeView = {
   id: string;
   techNetworkId: string;
-  buyerId: string;
-  sellerId: string;
+  // FIX (audit): buyerId/sellerId public trade-tape'ten kaldırıldı (PII — herkese karşı-taraf
+  // kimliği ifşası). Kullanıcının KENDİ trade'leri ayrı endpoint'te 'role' ile döner.
   price: string;
   quantity: number;
   totalAmount: string;
@@ -67,8 +67,6 @@ export async function listMarketTrades(req: ListItemRequest, techNetworkId?: str
       mapRow: trade => ({
         id: trade.id,
         techNetworkId: trade.techNetworkId,
-        buyerId: trade.buyerId,
-        sellerId: trade.sellerId,
         price: trade.price.toString(),
         quantity: trade.quantity,
         totalAmount: trade.totalAmount.toString(),
