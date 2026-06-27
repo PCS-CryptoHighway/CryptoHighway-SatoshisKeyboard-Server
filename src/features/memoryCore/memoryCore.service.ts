@@ -18,12 +18,10 @@ import {
   MemoryCorePoolBalance,
 } from '@prisma/client';
 import prisma, { Tx, TxOnly } from '../../core/config/db';
-import { ensurePermission } from '../../core/services/permission.service';
 import { ALL_POOLS } from './memoryCore.utils';
 import { MemoryCoreOperationCtx } from './memoryCore.rule';
 import { rulesService } from '../../core/services/rules.service';
 import './memoryCore.rule';
-import crypto from 'crypto';
 import { LeaderboardListView } from '../leaderboard/leaderboard.types';
 import { Decimal } from '@prisma/client/runtime/library';
 import {
@@ -159,34 +157,11 @@ export const createMemoryCore = async (userId: string, db: Tx = prisma) => {
   }
 };
 
-/** Cüzdan silme. */
-export const deleteMemoryCore = async (id: string) => {
-  try {
-    logger.debug('memoryCore.delete.start', { id });
-    const result = await prisma.memoryCore.delete({ where: { id } });
-    logger.info('memoryCore.delete.success', { memoryCoreId: result.id });
-  } catch (error) {
-    if (error instanceof HttpError) throw error;
-    throw prismaProblems(error, 'MemoryCore');
-  }
-};
-
 // ────────────────────────────────────────────────────────────────
 // Cüzdan Sorgulama
 // ────────────────────────────────────────────────────────────────
-
-/** Tekil cüzdan sorgusu (id ile). */
-export const getMemoryCore = async (id: string) => {
-  try {
-    logger.debug('memoryCore.get.start', { id });
-    const result = await prisma.memoryCore.findUnique({ where: { id } });
-    if (!result) throw new HttpError(404, `MemoryCore with id: ${id} is not found`);
-    return result;
-  } catch (error) {
-    if (error instanceof HttpError) throw error;
-    throw prismaProblems(error, 'MemoryCore');
-  }
-};
+// FIX (audit LOW): kullanılmayan deleteMemoryCore + getMemoryCore(id) export'ları kaldırıldı
+// (sıfır referans). Aktif sorgu: getMemoryCoreByUserId.
 
 /** Kullanıcı ID'si ile cüzdan sorgusu (havuz bakiyeleri + dağıtımlar dahil). */
 export const getMemoryCoreByUserId = async (userId: string) => {
