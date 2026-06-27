@@ -55,6 +55,13 @@ export const cancelMarketOrderHandler = async (
   }
 };
 
+// NOTE (audit #14): maxPrice/minPrice (slippage koruması) şu an UÇTAN UCA ZORLANMIYOR.
+// Sebep zinciri: (1) createMarketOrderCommandSchema bu alanları içermiyor → createMarketDeployment
+// validate'inde strip ediliyor; (2) marketBuy/Sell maxPrice'ı Decimal'e çevirip yeniden string-
+// bekleyen schema'ya veriyor (double-validation çakışması); (3) MARKET eşleşmesi async worker'da
+// (matchOrder inline comment'li) → creation-time check drift'li olurdu. Doğru çözüm: MarketDeployment'a
+// maxPrice/minPrice kolonu (migration) + async matching worker'da fill-başına enforcement (money-
+// matching, e2e test). Bilinçli olarak partial/kör fix yapılmadı.
 export const marketBuyHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const user = req.user?.uid;
