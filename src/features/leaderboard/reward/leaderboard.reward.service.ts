@@ -276,6 +276,11 @@ export const distributeLeaderboardRewards = async (
 
     // 5. Distribute
     let distributedCount = 0;
+    // FIX (audit): başarısız kullanıcı grant'leri yalnız loglanıyor + dağıtım HER ZAMAN
+    // COMPLETED işaretleniyordu (partial dağıtım görünmüyordu). Başarısızları say + meta'ya
+    // yaz + status'a yansıt (audit/retry için). Per-user ayrı tx tasarımı korunur (bir
+    // kullanıcının hatası diğerlerini geri almaz).
+    const failedUserIds: string[] = [];
 
     for (const entry of results) {
       const rank = entry.rank;
@@ -297,6 +302,7 @@ export const distributeLeaderboardRewards = async (
             bodyOverride: `Congratulations! You placed rank ${rank} on the ${leaderboardId} ${periodType} leaderboard and received a reward!`,
           });
         } catch (e) {
+          failedUserIds.push(entry.userId);
           logger.error('leaderboard.reward.distribute.user_fail', {
             userId: entry.userId,
             error: e,
@@ -311,8 +317,13 @@ export const distributeLeaderboardRewards = async (
         leaderboardId,
         periodType,
         periodStart,
-        status: 'COMPLETED',
-        meta: { distributedCount, totalUsers: results.length },
+        status: failedUserIds.length > 0 ? 'COMPLETED_WITH_ERRORS' : 'COMPLETED',
+        meta: {
+          distributedCount,
+          totalUsers: results.length,
+          failedCount: failedUserIds.length,
+          failedUserIds,
+        },
       },
     });
 
@@ -341,37 +352,43 @@ async function fetchLeaderboardRankings(
 
   let items;
 
+  // FIX (audit): reward sıralaması yalnız PRIMARY alanı kullanıyordu; live leaderboard
+  // tie-breaker'larla (secondary/tertiary) sıralıyor → eşit-skorlu kullanıcılarda rank farkı
+  // = tier sınırında yanlış ödül. orderBy'lar canonical *_LEADERBOARD_SORT_CFG ile birebir
+  // hizalandı (deterministik tie-break → reward rank live leaderboard ile aynı).
   switch (leaderboardId) {
     case 'minerift':
       items = await prisma.mineriftLeaderboard.findMany({
         where: { periodType, periodStart },
-        orderBy: { bestScoreMs: 'asc' }, // Lower is better for time? check config.
-        // Checking config: MINERIFT_LEADERBOARD_SORT_CFG usually.
-        // Assuming bestScoreMs (time) -> ASC.
+        orderBy: [{ bestScoreMs: 'asc' }, { bestScoredAt: 'asc' }, { bestRankInRoom: 'asc' }],
       });
       break;
     case 'fightarena':
       items = await prisma.fightArenaLeaderboard.findMany({
         where: { periodType, periodStart },
-        orderBy: { winRate: 'desc' }, // Higher better
+        orderBy: [{ winRate: 'desc' }, { matches: 'desc' }, { lastMatchAt: 'asc' }],
       });
       break;
     case 'mergefall':
       items = await prisma.mergefallLeaderboard.findMany({
         where: { periodType, periodStart },
-        orderBy: { bestScore: 'desc' },
+        orderBy: [{ bestScore: 'desc' }, { bestFinishedAt: 'asc' }],
       });
       break;
     case 'market':
       items = await prisma.marketLeaderboard.findMany({
         where: { periodType, periodStart },
-        orderBy: { avgPnlPercent: 'desc' },
+        orderBy: [
+          { avgPnlPercent: 'desc' },
+          { positionsCount: 'desc' },
+          { lastPositionClosedAt: 'asc' },
+        ],
       });
       break;
     case 'lfa':
       items = await prisma.lfaLeaderboard.findMany({
         where: { periodType, periodStart },
-        orderBy: { bestScore: 'desc' },
+        orderBy: [{ bestScore: 'desc' }, { mr: 'desc' }, { bestScoredAt: 'asc' }],
       });
       break;
     default:
