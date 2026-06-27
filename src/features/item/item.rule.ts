@@ -1,4 +1,4 @@
-// src/modules/item/useritem.remove.rule.ts
+// src/features/item/item.rule.ts
 import { UserItem } from '@prisma/client';
 
 export type UserItemRemoveCtx = {

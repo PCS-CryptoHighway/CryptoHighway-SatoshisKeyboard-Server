@@ -53,7 +53,7 @@ const router = Router();
  *                 format: uuid
  *               quoteAsset:
  *                 type: string
- *                 enum: [USD, ITEM]
+ *                 enum: [P1X, ITEM]
  *               quoteItemId:
  *                 type: string
  *                 format: uuid

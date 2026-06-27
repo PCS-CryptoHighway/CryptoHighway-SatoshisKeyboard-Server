@@ -99,7 +99,7 @@ router.post('/items', validator(createStoreItemRequestSchema), createStoreItemHa
  *         schema:
  *           type: string
  *     responses:
- *       200:
+ *       204:
  *         description: Item kaldırıldı
  */
 router.get('/items/:id', validator(getStoreItemRequestSchema), getStoreItemHandler);
@@ -118,15 +118,6 @@ router.get('/items', validator(listItemRequestSchema), listStoreItemsHandler);
  *         required: true
  *         schema:
  *           type: string
- *     requestBody:
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               quantity:
- *                 type: integer
- *                 default: 1
  *     responses:
  *       200:
  *         description: Satın alma başarılı
@@ -194,9 +185,9 @@ router.post('/items/market-buy', validator(marketBuyRequestSchema), marketBuyHan
  *         application/json:
  *           schema:
  *             type: object
- *             required: [amount]
+ *             required: [bid]
  *             properties:
- *               amount:
+ *               bid:
  *                 type: number
  *     responses:
  *       200:

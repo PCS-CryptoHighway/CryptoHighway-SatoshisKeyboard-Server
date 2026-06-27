@@ -39,7 +39,7 @@ export async function sendPreRegistrationSuccessEmail(email: string) {
     // unsubscribeUrl: 'https://cryptohighway.app/unsubscribe?...', // varsa
   });
 
-  const info = transporter.sendMail({
+  const info = await transporter.sendMail({
     to: email,
     subject,
     html,

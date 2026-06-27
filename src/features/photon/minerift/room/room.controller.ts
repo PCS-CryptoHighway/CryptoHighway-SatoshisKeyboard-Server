@@ -18,10 +18,9 @@ import { listItemRequestSchema } from '../../../../core/types/schema';
 
 export const createRoomHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const { gameId, photonRoomId, items, actorNumber } = req.body;
+    const { photonRoomId, items, actorNumber } = req.body;
     const command = {
       hostId: req.user?.uid,
-      gameId,
       photonRoomId,
       items,
       actorNumber,

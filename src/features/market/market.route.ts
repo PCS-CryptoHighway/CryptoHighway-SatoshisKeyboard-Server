@@ -11,7 +11,7 @@ const router = Router();
 // GET /market/prices — anlık fiyatlar
 router.get('/prices', getPricesHandler);
 
-// GET /market/chart?symbol=BTC&days=1 — fiyat grafiği
+// GET /market/chart?symbol=BTC&interval=1D — fiyat grafiği
 router.get('/chart', getChartHandler);
 
 // GET /market/tickers — 24h stats

@@ -12,7 +12,7 @@ import {
   startGameCommandSchema,
   mineCommandSchema,
 } from './room.schema';
-import { GameCurrency, ParticipantStatus, Prisma, RoomStatus } from '@prisma/client';
+import { ParticipantStatus, Prisma, RoomStatus } from '@prisma/client';
 import { ListItemRequest } from '../../../../core/types/schema';
 import logger from '../../../../core/config/logger';
 import { buildWhere } from '../../../../utils/filter-parser';

@@ -5,6 +5,16 @@ import { prismaProblems } from '../../../utils/problems';
 import prisma from '../../../core/config/db';
 import { NotificationTopic, Prisma } from '@prisma/client';
 
+// Default topics opted into when a user has no stored preference yet.
+const DEFAULT_ALLOWED_TOPICS: NotificationTopic[] = [
+  NotificationTopic.SYSTEM,
+  NotificationTopic.MARKETPLACE,
+  NotificationTopic.TRADE,
+  NotificationTopic.MARKETING,
+  NotificationTopic.SOCIAL,
+  NotificationTopic.SIGNAL,
+];
+
 export const createOrUpdateUserNotificationPreference = async (data: unknown) => {
   try {
     const parsed = validate(createUserNotificationPreferenceCommandSchema, data);
@@ -31,14 +41,7 @@ export const getUserNotificationPreference = async (userId: string) => {
         pushEnabled: true,
         locale: 'tr-TR',
         timezone: 'Europe/Istanbul',
-        allowedTopics: [
-          NotificationTopic.SYSTEM,
-          NotificationTopic.MARKETPLACE,
-          NotificationTopic.TRADE,
-          NotificationTopic.MARKETING,
-          NotificationTopic.SOCIAL,
-          NotificationTopic.SIGNAL,
-        ],
+        allowedTopics: DEFAULT_ALLOWED_TOPICS,
       });
     return result;
   } catch (error) {
@@ -64,14 +67,7 @@ export const checkUserNotificationPreference = async (
         pushEnabled: true,
         locale: 'tr-TR',
         timezone: 'Europe/Istanbul',
-        allowedTopics: [
-          NotificationTopic.SYSTEM,
-          NotificationTopic.MARKETPLACE,
-          NotificationTopic.TRADE,
-          NotificationTopic.MARKETING,
-          NotificationTopic.SOCIAL,
-          NotificationTopic.SIGNAL,
-        ],
+        allowedTopics: DEFAULT_ALLOWED_TOPICS,
       });
       return true;
     }

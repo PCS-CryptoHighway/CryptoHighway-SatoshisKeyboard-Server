@@ -30,16 +30,13 @@ router.use(authenticator);
  *         application/json:
  *           schema:
  *             type: object
+ *             required: [itemIds]
  *             properties:
- *               items:
+ *               itemIds:
  *                 type: array
+ *                 description: Ordered list of userItem IDs (max 3) to display in the showcase
  *                 items:
- *                   type: object
- *                   properties:
- *                     userItemId:
- *                       type: string
- *                     slot:
- *                       type: integer
+ *                   type: string
  *     responses:
  *       200:
  *         description: Vitrin güncellendi

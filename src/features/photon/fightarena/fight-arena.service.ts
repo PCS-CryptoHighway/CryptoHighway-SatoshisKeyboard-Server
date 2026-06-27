@@ -153,10 +153,6 @@ export const quitFightArena = async (cmd: unknown) => {
             data: { hostId: newHost.userId },
           });
         }
-        await tx.fightArena.findUnique({
-          where: { id: fightArenaId },
-          include: { participants: true },
-        });
 
         return updated;
       } else {

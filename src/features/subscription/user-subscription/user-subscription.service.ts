@@ -129,10 +129,7 @@ export const updateUserSubscription = async (data: unknown) => {
         cancelledAt: cmd.cancelledAt,
       },
       include: {
-        subscriptionPlan: {
-          include: {
-          },
-        },
+        subscriptionPlan: true,
       },
     });
 

@@ -8,7 +8,7 @@ import { createUserRewardCampaignForUser } from './campaign/reward.campaign.serv
 import { depositFunds } from '../memoryCore/memoryCore.service';
 import { REWARD_TASK_STRATEGIES } from './reward.strategy.map';
 import { sendNotificationEvent } from '../notification/notification.queue';
-import { tryGrantEarlyUserReward } from './early-user-reward.service'; // Deprecated but kept for ref reference if needed, or remove.
+import { tryGrantEarlyUserReward } from './early-user-reward.service'; // Active: invoked from handleUserCreated below (first-10k Basic gift path).
 import { addUserItemByCode } from '../user/item/user.item.service';
 
 const EVENT_TO_TASK_TYPE: Record<string, RewardTaskType> = {
@@ -83,14 +83,9 @@ export const checkAndGrantFirstNUsersReward = async (userId: string) => {
         });
 
         if (existing) {
-          // Should ideally rollback the increment if we don't give the reward,
-          // BUT "First 10k users" usually implies the first 10k REGISTRATIONS/ATTEMPTS.
-          // If a user re-registers, they take up a NEW slot or the SAME slot?
-          // The prompt says: "diyelelim kullanıcı kayıt oldu... sonra hesabını sildi aynı mail ile tekrar hesap açtı... 10bin sayısı dolmadıysa tekrar alabilir"
-          // This implies they take a FRESH slot if the old one is gone.
-          // If `existing` is found here, it means they have the reward record.
-          // If they are a new user (USER_CREATED), they shouldn't have an existing record, unless something is weird.
-          // If they do, we just ignore.
+          // User already has a reward record for this campaign → skip granting again
+          // (idempotency guard). The slot increment above is intentionally NOT rolled
+          // back: each registration attempt consumes one of the first-N slots.
           return;
         }
 

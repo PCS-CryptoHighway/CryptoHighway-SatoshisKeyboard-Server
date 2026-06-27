@@ -85,7 +85,7 @@ export async function equipUserItemHandler(req: AuthRequest, res: Response, next
   try {
     const { id: userId } = req.params;
     const { userItemId, gameSlug, slot } = req.body;
-    const result = await equipUserItem(userId, userItemId, gameSlug, slot);
+    const result = await equipUserItem(userId, userItemId, gameSlug, Number(slot));
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);

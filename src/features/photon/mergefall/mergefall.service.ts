@@ -10,7 +10,7 @@ import {
 import { validate } from '../../../utils/validate';
 import { prismaProblems } from '../../../utils/problems';
 import { HttpError } from '../../../core/types/error';
-import { GameCurrency, MergefallStatus } from '@prisma/client';
+import { MergefallStatus } from '@prisma/client';
 import { MERGEFALL_TIER_SCORES } from './mergefall.config';
 import { getGameBySlug } from '../../game/game.service';
 import { depositFunds } from '../../memoryCore/memoryCore.service';

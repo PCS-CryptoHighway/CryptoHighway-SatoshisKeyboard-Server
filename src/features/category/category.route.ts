@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import { requirePermission } from '../../core/middlewares/permission';
 import { validator } from '../../core/middlewares/validator';
 import {
   createCategoryHandler,

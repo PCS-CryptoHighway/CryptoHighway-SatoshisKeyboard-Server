@@ -119,7 +119,9 @@ router.get('/equipped/:gameSlug', getEquippedGameItemsHandler);
  *               gameSlug:
  *                 type: string
  *               slot:
- *                 type: string
+ *                 type: integer
+ *                 minimum: 1
+ *                 maximum: 3
  *     responses:
  *       200:
  *         description: Item donatıldı

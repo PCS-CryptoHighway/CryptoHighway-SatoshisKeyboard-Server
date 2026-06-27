@@ -114,14 +114,17 @@ router.post('/', validator(createUserSchema), createUserHandler);
  *           schema:
  *             type: object
  *             properties:
- *               username:
+ *               avatarUrl:
  *                 type: string
- *               avatarId:
+ *                 format: uri
+ *               name:
  *                 type: string
- *               bio:
- *                 type: string
+ *               roles:
+ *                 type: array
+ *                 items:
+ *                   type: string
  *     responses:
- *       200:
+ *       201:
  *         description: Güncellendi
  *         content:
  *           application/json:
@@ -137,7 +140,7 @@ router.post('/', validator(createUserSchema), createUserHandler);
  *         schema:
  *           type: string
  *     responses:
- *       200:
+ *       204:
  *         description: Silindi
  */
 router.get('/:id', requirePermission('user/READ', ['USER']), getUserHandler);

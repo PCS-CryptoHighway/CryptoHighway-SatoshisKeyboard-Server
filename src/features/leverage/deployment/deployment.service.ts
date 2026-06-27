@@ -13,7 +13,7 @@ import { buildOrderBy } from '../../../utils/deployment-by';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { ListItemRequest } from '../../../core/types/schema';
 import { ORDER_CURSOR_DEFAULTS, ORDER_SORT_CFG } from './deployment.config';
-import { NotificationTopic, DeploymentSource, DeploymentStatus, MissionMode, DeploymentSide } from '@prisma/client';
+import { NotificationTopic, DeploymentSource, DeploymentStatus, MissionMode } from '@prisma/client';
 import { sendNotificationEvent } from '../../notification/notification.queue';
 import { Decimal } from '@prisma/client/runtime/library';
 import { addUserItemByCode, consumeUserItemByCode } from '../../user/item/user.item.service';
@@ -26,22 +26,6 @@ import { remapSideForClient } from '../sanitize-side';
 
 const calculateFee = (powerMultiplier: number) => 0;
 const feeCurrencyForMode = (_mode: MissionMode) => 'GOLD' as const;
-
-const calculateLiquidationPrice = (
-  price: Decimal,
-  powerMultiplier: number,
-  side: DeploymentSide,
-): Decimal => {
-  const lev = new Decimal(powerMultiplier);
-  const one = new Decimal(1);
-  if (side === 'ATTACK') {
-    // ATTACK = SHORT: fiyat yükselirse likidasyon
-    return price.mul(one.add(one.div(lev)));
-  } else {
-    // REINFORCE = LONG: fiyat düşerse likidasyon
-    return price.mul(one.sub(one.div(lev)));
-  }
-};
 
 /** Keyboard item code — must be equipped in the crypto activity slot to trade. */
 const KEYBOARD_ITEM_CODE = 'KEYBOARD';

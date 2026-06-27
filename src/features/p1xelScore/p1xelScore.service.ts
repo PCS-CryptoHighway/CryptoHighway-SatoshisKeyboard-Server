@@ -148,11 +148,6 @@ export const getPnlStats = async (userId: string): Promise<PnLResponse> => {
     return oldestSnapshot;
   };
 
-  /*
-  const snapshot24h = await getBaseSnapshot(24 * 60 * 60 * 1000);
-  const snapshot7d = await getBaseSnapshot(7 * 24 * 60 * 60 * 1000);
-  */
-
   const snapshot24h = await getBaseSnapshot(24 * 60 * 60 * 1000);
   logger.debug('PnL Debug [24h]', {
     userId,

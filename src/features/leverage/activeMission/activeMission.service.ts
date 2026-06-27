@@ -37,24 +37,6 @@ import { remapSideForClient } from '../sanitize-side';
 const feeCurrencyForMode = (_mode: MissionMode) => 'GOLD' as const;
 const calculateFee = (powerMultiplier: number) => 0;
 
-const calculateLiquidationPrice = (
-  deploymentIndex: Decimal | string | number,
-  powerMultiplier: number,
-  side: 'ATTACK' | 'REINFORCE',
-): Decimal => {
-  const ep = new Decimal(deploymentIndex);
-  const lev = new Decimal(powerMultiplier);
-  const one = new Decimal(1);
-
-  if (side === 'ATTACK') {
-    // ATTACK = SHORT: fiyat yükselirse likidasyon
-    return ep.mul(one.add(one.div(lev)));
-  } else {
-    // REINFORCE = LONG: fiyat düşerse likidasyon
-    return ep.mul(one.sub(one.div(lev)));
-  }
-};
-
 export const createPosition = async (data: unknown, tx: TxOnly) => {
   try {
     const parsed = validate(createPositionCommandSchema, data);

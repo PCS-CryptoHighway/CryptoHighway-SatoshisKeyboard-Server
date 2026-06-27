@@ -1,6 +1,5 @@
 import { Router } from 'express';
 import { validator } from '../../core/middlewares/validator';
-import { requirePermission } from '../../core/middlewares/permission';
 import {
   createPermissionRequestSchema,
   updatePermissionRequestSchema,

@@ -29,25 +29,28 @@ const router = Router();
  *                       properties:
  *                         title:
  *                           type: string
- *                           example: Simulation Notice
+ *                           example: Welcome to Laser Focus Again
  *                         body:
  *                           type: string
- *                           example: CryptoHighway is a simulation game...
+ *                           example: Laser Focus Again (LFA) is a simulated sci-fi focus-training game...
+ *                         acceptLabel:
+ *                           type: string
+ *                           example: I Understand
  *                     tradingFooter:
  *                       type: object
  *                       properties:
  *                         text:
  *                           type: string
- *                           example: Simulation — No real transactions are being executed
+ *                           example: Simulated prices for gameplay only. No real transactions are executed. Price data powered by Binance.
  *                     priceTag:
  *                       type: string
  *                       example: Simulated
  *                     currencySymbol:
  *                       type: string
- *                       example: $
+ *                       example: P1X
  *                     currencyName:
  *                       type: string
- *                       example: Dollars
+ *                       example: P1X
  */
 router.get('/', getDisclaimerHandler);
 

@@ -11,7 +11,6 @@ import {
   checkUsernameSchema,
   confirmVerificationSchema,
   resetPasswordSchema,
-  verifyRequestSchema,
   checkEmailSchema,
 } from './auth.schema';
 import { loginSchema } from './auth.schema';

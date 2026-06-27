@@ -7,6 +7,9 @@ import { depositFunds } from '../../memoryCore/memoryCore.service';
 import logger from '../../../core/config/logger';
 import { HttpError, ErrorCode } from '../../../core/types/error';
 
+// NOTE: Despite the `_USD` suffix, this is an IN-GAME currency amount (virtual
+// P1X / balance units credited via depositFunds), NOT real-world US dollars.
+// No real money is ever paid out. The name is kept for backward compatibility.
 export const AD_REWARD_USD = new Decimal('1000');
 
 // Cache Google public keys for 1 hour.
