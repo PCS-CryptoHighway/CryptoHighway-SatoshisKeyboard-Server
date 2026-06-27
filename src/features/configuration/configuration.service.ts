@@ -108,7 +108,10 @@ export const listConfiguration = async (req: ListItemRequest) => {
       searchFields: ['key'],
     }) as Prisma.ConfigurationWhereInput;
 
-    const orderBy =
+    // FIX (audit): kullanıcı 'sort' girdisi doğrudan Prisma orderBy key'ine geçiyordu
+    // (allowlist yok → orderBy key injection). Yalnız bilinen alanlara izin ver.
+    const ALLOWED_SORT_KEYS = new Set(['key', 'createdAt', 'updatedAt', 'id']);
+    const parsedOrderBy =
       typeof sort === 'string' && sort.length > 0
         ? sort
             .split(',')
@@ -116,9 +119,12 @@ export const listConfiguration = async (req: ListItemRequest) => {
             .filter(Boolean)
             .map(part => {
               const [key, dir] = part.split(':');
-              return { [key]: (dir?.toLowerCase() === 'asc' ? 'asc' : 'desc') as 'asc' | 'desc' };
+              return { key, dir: (dir?.toLowerCase() === 'asc' ? 'asc' : 'desc') as 'asc' | 'desc' };
             })
-        : undefined;
+            .filter(o => ALLOWED_SORT_KEYS.has(o.key))
+            .map(o => ({ [o.key]: o.dir }))
+        : [];
+    const orderBy = parsedOrderBy.length > 0 ? parsedOrderBy : undefined;
 
     const isPaged = page !== undefined && size !== undefined;
     const [items, totalItems] = await Promise.all([
