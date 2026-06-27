@@ -10,8 +10,10 @@ export const createTopUpRequestSchema = z.object({
     amount: z
       .string({ required_error: 'amount is required' })
       .min(1, 'amount cannot be empty')
-      .refine(val => !isNaN(Number(val)) && Number(val) > 0, {
-        message: 'amount must be a string representing a positive number',
+      // FIX (audit): TopUp.amount kolonu Decimal(20,0) (tam sayı). Ondalık girilirse sessizce
+      // truncate/round ediliyordu → tam sayı zorunlu (sessiz veri kaybını önler).
+      .refine(val => !isNaN(Number(val)) && Number(val) > 0 && Number.isInteger(Number(val)), {
+        message: 'amount must be a positive whole number (no decimals)',
       }),
   }),
 });
@@ -28,8 +30,8 @@ export const updateTopUpRequestSchema = z.object({
     amount: z
       .string()
       .min(1)
-      .refine(val => !isNaN(Number(val)) && Number(val) > 0, {
-        message: 'amount must be a string representing a positive number',
+      .refine(val => !isNaN(Number(val)) && Number(val) > 0 && Number.isInteger(Number(val)), {
+        message: 'amount must be a positive whole number (no decimals)',
       })
       .optional(),
   }),
