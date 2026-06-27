@@ -45,13 +45,21 @@ export async function matchOrder(
     remainingQty: order.remainingQty,
   });
 
-  // Price filter: BUY için ucuz olanları al, SELL için pahalı olanları sat
-  const priceFilter: Prisma.MarketDeploymentWhereInput =
-    order.type === 'LIMIT' && order.price
-      ? order.side === 'BUY'
-        ? { price: { lte: order.price } } // Alıcı: Emir fiyatından düşük veya eşit
-        : { price: { gte: order.price } } // Satıcı: Emir fiyatından yüksek veya eşit
-      : {}; // MARKET order için tüm fiyatlar
+  // Price filter: BUY için ucuz olanları al, SELL için pahalı olanları sat.
+  // LIMIT: emir fiyatı sınırdır. MARKET: slippage sınırı (maxPrice/minPrice) varsa uygulanır
+  // (FIX audit #14 — conservative: yalnız sınırı aşan karşı emirleri eler, over-spend YAPAMAZ;
+  // sınır yoksa tüm fiyatlar = mevcut davranış, backward-compatible).
+  let priceFilter: Prisma.MarketDeploymentWhereInput = {};
+  if (order.type === 'LIMIT' && order.price) {
+    priceFilter =
+      order.side === 'BUY' ? { price: { lte: order.price } } : { price: { gte: order.price } };
+  } else if (order.type === 'MARKET') {
+    if (order.side === 'BUY' && order.maxPrice) {
+      priceFilter = { price: { lte: order.maxPrice } }; // taker max ödeme sınırı
+    } else if (order.side === 'SELL' && order.minPrice) {
+      priceFilter = { price: { gte: order.minPrice } }; // taker min alış sınırı
+    }
+  }
   const now = new Date();
 
   // Karşı emirleri bul (en iyi fiyattan başlayarak)

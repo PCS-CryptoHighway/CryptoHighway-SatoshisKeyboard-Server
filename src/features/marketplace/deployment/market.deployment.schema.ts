@@ -77,6 +77,10 @@ export const createMarketOrderCommandSchema = z.object({
     .transform(val => new Prisma.Decimal(val))
     .optional(),
   quantity: z.number().int().min(1, 'quantity must be at least 1'),
+  // FIX (audit #14): MARKET slippage sınırları. marketBuy/marketSell bunları string→Decimal
+  // transform edip geçirir → burada zaten-Decimal kabul edilir (LIMIT createOrder'da undefined).
+  maxPrice: z.instanceof(Prisma.Decimal).optional(),
+  minPrice: z.instanceof(Prisma.Decimal).optional(),
   expiresAt: marketOrderExpiryInputSchema
     .optional()
     .transform(val => (val && val !== 'never' ? new Date(val) : null)),

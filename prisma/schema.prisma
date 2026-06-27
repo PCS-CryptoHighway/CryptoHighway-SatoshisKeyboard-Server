@@ -1960,6 +1960,12 @@ model MarketDeployment {
   reservedItemId String? // SELL için UserItem reservation ID
   reservedAmount Decimal? @db.Decimal(36, 2) // BUY için USD rezervasyonu
 
+  // FIX (audit #14): MARKET order slippage koruması. Taker fill'i bu birim-fiyat sınırını
+  // aşan karşı emirlerle EŞLEŞMEZ (matcher priceFilter'da uygulanır — conservative: sadece
+  // kısıtlar, over-spend yapamaz). null => sınırsız (mevcut davranış, backward-compatible).
+  maxPrice Decimal? @db.Decimal(36, 6) // MARKET BUY: birim başına ödenecek MAX fiyat
+  minPrice Decimal? @db.Decimal(36, 6) // MARKET SELL: birim başına alınacak MIN fiyat
+
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   filledAt    DateTime?

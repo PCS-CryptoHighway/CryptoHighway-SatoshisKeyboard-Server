@@ -249,6 +249,9 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
           expiresAt: orderExpiresAt,
           reservedItemId: reservedItemId ?? null,
           reservedAmount: reservedAmount ?? null,
+          // FIX (audit #14): MARKET slippage sınırlarını persist et (async worker matcher okur).
+          maxPrice: data.maxPrice ?? null,
+          minPrice: data.minPrice ?? null,
         },
       });
 
