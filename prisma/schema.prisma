@@ -950,7 +950,10 @@ model DeviceToken {
   createdAt  DateTime     @default(now())
   updatedAt  DateTime     @updatedAt
 
-  user       User?                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // FIX (audit #32): userId zorunlu (non-null) + FK Cascade var; relation 'User?' (optional)
+  // tip tutarsızdı → 'User'. DB DEĞİŞMEZ (userId zaten NOT NULL, FK mevcut), sadece Prisma
+  // tipi gerçeğe hizalanır (migration üretmez).
+  user       User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
   deliveries NotificationDelivery[]
 
   @@index([userId])
