@@ -101,14 +101,15 @@ export async function matchOrder(
       filledAt: oppositeIsFilled ? new Date() : undefined,
     };
 
-    // If Opposite is BUYER (and paying USD/Item), decrement their reservation logic
+    // If Opposite is BUYER (maker), decrement their reservation.
     if (order.side === 'SELL') {
-      // We are selling, Opposite is Buying.
-      // If Opposite has reservation (USD or Quote Item), we must decrement it.
-      // Note: For Limit Orders, this leaves "change" if price is better.
-      // We handle simple decrement here. Cleanup of 'change' for opposite orders
-      // needs a dedicated cleanup job or specific check.
-      // For now, we ensure we don't 'leak' reservation in the Order record vs MemoryCore.
+      // We are selling, Opposite (maker BUY) is Buying.
+      // FIX (audit doğrulama — #2 false-positive): trade MAKER fiyatından eşleşir
+      // (tradePrice = opposite.price, satır 86) → maker'ın reservedAmount'u (makerPrice × qty)
+      // TAM tüketilir; fully-filled'da decrement sonrası 0'a iner → MAKER LEFTOVER YOK.
+      // "change" yalnız TAKER'da oluşur, o da post-loop isFilled+BUY release'inde (satır ~308-326,
+      // P1X+ITEM) ya da partial-MARKET'te finalizeMarketOrder'da iade edilir. Eski "dedicated
+      // cleanup gerekir" notu yanıltıcıydı; rezervasyon yaşam-döngüsü eksiksiz.
       if (opposite.reservedAmount && opposite.reservedAmount.gt(0)) {
         oppositeUpdateData.reservedAmount = { decrement: totalDetails };
       }
