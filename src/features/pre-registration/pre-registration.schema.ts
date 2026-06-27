@@ -17,7 +17,4 @@ export const preRegistrationVerifySchema = z.object({
   }),
 });
 
-export const preRegistrationVerifyCommandSchema = z.object({
-  email: z.string().email(),
-  token: z.string(),
-});
+// FIX (audit LOW): kullanılmayan preRegistrationVerifyCommandSchema kaldırıldı (sıfır referans).
