@@ -446,6 +446,11 @@ async function cancelMarketDeploymentTx(
         });
       }
     } else {
+      // NOT (audit doğrulama): ITEM rezervasyonu SOFT-lock'tur — oluştururken userItem.quantity
+      // DÜŞÜRÜLMEZ, sadece marketItemReservation ile takip edilir (available = quantity − aktif
+      // rezervasyon). İptalde CANCELLED yapmak item'ı tekrar available kılar (geri-ekleme
+      // GEREKMEZ). P1X ise hard-lock (balance'ta reserve) → releaseFunds ile geri verilir. İki
+      // farklı mekanizma, ikisi de doğru ('iptalde sadece P1X doğru' audit'i false-positive).
       await tx.marketItemReservation.updateMany({
         where: {
           marketOrderId: order.id,

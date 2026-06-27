@@ -187,6 +187,9 @@ export async function matchOrder(
       );
     } else if (tradePair.quoteAsset === 'ITEM' && tradePair.quoteItemId) {
       // Transfer Quote Item from Buyer -> Seller
+      // NOT (audit doğrulama): quoteQty HEM buyer-debit HEM seller-credit'te aynı kullanılır
+      // (aşağıda) → değer KORUNUR, leak YOK. Math.ceil yalnız item integer yuvarlamasıdır
+      // (item-quote total fractional ise seller lehine; integer fiyat/qty'de no-op).
       const quoteQty = Math.ceil(totalDetails.toNumber());
 
       if (order.side === 'BUY') {
