@@ -96,6 +96,23 @@ export const createUserSubscription = async (data: unknown) => {
         },
       });
 
+      // FIX (audit): admin manuel abonelik rol ATAMIYORDU (webhook yolu atıyor). ACTIVE +
+      // roleToAssignId ise rolü ata (subscription.service role-lifecycle'ı ile aynı). NOT:
+      // tier-grant (P1X/item ödülü) bilinçli olarak verilmez — comp/manuel abonelik için
+      // ödül dağıtımı ürün kararı + idempotency gerektirir (webhook/monthly-grant job birincil yol).
+      if (plan.roleToAssignId && subscription.status === SubscriptionStatus.ACTIVE) {
+        await tx.userRole.upsert({
+          where: { userId_roleId: { userId: cmd.userId, roleId: plan.roleToAssignId } },
+          update: {},
+          create: { userId: cmd.userId, roleId: plan.roleToAssignId },
+        });
+        logger.info('userSubscription.role.assigned', {
+          userId: cmd.userId,
+          roleId: plan.roleToAssignId,
+          reason: 'admin_create',
+        });
+      }
+
       logger.info('userSubscription.create.success', {
         subscriptionId: subscription.id,
         userId: cmd.userId,
@@ -120,17 +137,39 @@ export const updateUserSubscription = async (data: unknown) => {
     const cmd = validate(updateUserSubscriptionCommandSchema, data);
     logger.debug('userSubscription.update.start', { data: cmd });
 
-    const subscription = await prisma.userSubscription.update({
-      where: { id: cmd.id },
-      data: {
-        status: cmd.status,
-        expiresAt: cmd.expiresAt,
-        isAutoRenewing: cmd.isAutoRenewing,
-        cancelledAt: cmd.cancelledAt,
-      },
-      include: {
-        subscriptionPlan: true,
-      },
+    const subscription = await prisma.$transaction(async tx => {
+      const updated = await tx.userSubscription.update({
+        where: { id: cmd.id },
+        data: {
+          status: cmd.status,
+          expiresAt: cmd.expiresAt,
+          isAutoRenewing: cmd.isAutoRenewing,
+          cancelledAt: cmd.cancelledAt,
+        },
+        include: {
+          subscriptionPlan: true,
+        },
+      });
+
+      // FIX (audit): status değişiminde rol YÖNETİLMİYORDU. Webhook lifecycle'ı ile aynı:
+      // ACTIVE → rolü ata, EXPIRED/CANCELED → kaldır. (status verilmediyse dokunma.)
+      const roleId = updated.subscriptionPlan?.roleToAssignId;
+      if (roleId && cmd.status) {
+        if (cmd.status === SubscriptionStatus.ACTIVE) {
+          await tx.userRole.upsert({
+            where: { userId_roleId: { userId: updated.userId, roleId } },
+            update: {},
+            create: { userId: updated.userId, roleId },
+          });
+        } else if (
+          cmd.status === SubscriptionStatus.EXPIRED ||
+          cmd.status === SubscriptionStatus.CANCELED
+        ) {
+          await tx.userRole.deleteMany({ where: { userId: updated.userId, roleId } });
+        }
+      }
+
+      return updated;
     });
 
     logger.info('userSubscription.update.success', { subscriptionId: cmd.id });
@@ -169,6 +208,19 @@ export const cancelUserSubscription = async (subscriptionId: string) => {
           isAutoRenewing: false,
         },
       });
+
+      // FIX (audit): iptalde rol KALDIRILMIYORDU → kullanıcı perk/role'ü koruyordu. Webhook
+      // CANCELED lifecycle'ı ile aynı: roleToAssignId varsa rolü kaldır.
+      if (sub.subscriptionPlan?.roleToAssignId) {
+        await tx.userRole.deleteMany({
+          where: { userId: sub.userId, roleId: sub.subscriptionPlan.roleToAssignId },
+        });
+        logger.info('userSubscription.role.removed', {
+          userId: sub.userId,
+          roleId: sub.subscriptionPlan.roleToAssignId,
+          reason: 'admin_cancel',
+        });
+      }
 
       logger.info('userSubscription.cancel.success', { subscriptionId });
       return updated;
