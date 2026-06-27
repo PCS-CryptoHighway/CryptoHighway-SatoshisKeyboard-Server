@@ -55,6 +55,14 @@ export async function getChart(symbol: string, interval: string = '1D'): Promise
     return getTickHistory(sym, interval);
   }
 
+  // FIX (audit #35): bilinmeyen interval sessizce 1 güne default oluyordu → uyar (görünür).
+  // NOT: interval case-sensitive KALMALI — '1m' (dakika, tick) ile '1M' (ay) ayrımı CASE ile
+  // yapılır; blanket upper/lowercase normalize bunları çakıştırıp tick yolunu bozar.
+  const KNOWN_LONG_INTERVALS = ['1D', '7D', '1M', '3M', '1Y', 'ALL'];
+  if (!KNOWN_LONG_INTERVALS.includes(interval)) {
+    logger.warn('market.getChart.unknown_interval', { interval, symbol: sym });
+  }
+
   // Uzun interval: CoinGecko
   const days = intervalToDays(interval);
   return getCoinGeckoChart(sym, days);
