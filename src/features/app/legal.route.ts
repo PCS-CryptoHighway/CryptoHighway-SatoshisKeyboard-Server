@@ -1,15 +1,17 @@
 // src/features/app/legal.route.ts
 //
 // Apple App Store Connect form'una verilen public Privacy Policy + Terms URL'leri.
-// Metinler iOS app içindeki PrivacyPolicySheet.swift + TermsOfUseSheet.swift'in
-// kanonik kopyasıdır. Default English (Apple primary storefront language);
+// Bu sayfalar submission'ın KANONİK public yasal metinleridir (Apple Review reviewer
+// token olmadan erişir). iOS app içindeki PrivacyPolicySheet.swift +
+// TermsOfUseSheet.swift bunların özet/uygulama-içi karşılığıdır ve bu metinlerle
+// tutarlı tutulmalıdır. Default English (Apple primary storefront language);
 // ?lang=tr query parametresi Türkçe sürümü döner.
 //
 // Mount:
-//   GET /privacy       → English HTML
+//   GET /privacy        → English HTML
 //   GET /privacy?lang=tr → Turkish HTML
-//   GET /terms         → English HTML
-//   GET /terms?lang=tr → Turkish HTML
+//   GET /terms          → English HTML
+//   GET /terms?lang=tr  → Turkish HTML
 //
 // Auth gerektirmez (Apple Review reviewer'lar token olmadan erişebilmeli).
 
@@ -17,11 +19,14 @@ import { Router, Request, Response } from 'express';
 
 const router = Router();
 
+// NOT: Şirketin Ticaret Sicil'deki tam tescilli adı kullanıcı tarafından teyit
+// edilecek; teyit gelince yalnızca bu sabit güncellenir.
 const COMPANY_LEGAL_NAME = 'PCS YAZILIM ORGANIZASYON LİMİTED ŞİRKETİ';
-const COMPANY_DISPLAY_NAME = 'PCS Yazılım ve Organizasyon LTD. ŞTİ.';
+const COMPANY_DISPLAY_NAME = 'PCS Yazılım Organizasyon Limited Şirketi';
 const SUPPORT_EMAIL = 'support@cryptohighway.app';
 const COMPANY_ADDRESS = 'HALKALI MERKEZ MAH. HALKALI CAD. NO:281/24 İÇ KAPI NO: 53 KÜÇÜKÇEKMECE / İSTANBUL';
-const LAST_UPDATED = '2026-01-23';
+const APPLE_EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+const LAST_UPDATED = '2026-06-28';
 
 interface Section {
   number: string;
@@ -30,52 +35,112 @@ interface Section {
 }
 
 // ─────────────────────────────────────────────────────────────
-// Privacy Policy — English (mirrors PrivacyPolicySheet.enSections)
+// Privacy Policy — English
 // ─────────────────────────────────────────────────────────────
 const PRIVACY_EN: Section[] = [
   {
     number: '1.',
     title: 'INTRODUCTION',
-    content: `This Privacy Policy describes how ${COMPANY_DISPLAY_NAME} ("Company") collects and uses data within the CryptoHighway mobile app.`,
+    content: `CryptoHighway is a crypto-trading-THEMED mobile game — not a real exchange and not a real-money service. All trading inside the app is simulated using virtual in-game currency only. There is no real money, no real cryptocurrency, no cash-out, and no real-money trading between users. Real coin tickers (such as BTC, ETH, SOL) and live prices may be displayed for an authentic feel, but every transaction in the game is virtual. Nothing in the app is financial advice.
+
+This Privacy Policy explains how ${COMPANY_DISPLAY_NAME} ("Company", "we", "us") collects, uses, shares, and protects information when you use the CryptoHighway mobile app (bundle id com.pcs.cryptohighway, the "App"). By using the App you agree to the practices described here.`,
   },
   {
     number: '2.',
-    title: 'DATA COLLECTED',
-    content: `In line with our Data Safety declaration we collect:
+    title: 'DATA WE COLLECT',
+    content: `We collect only the data needed to operate the game, save your progress, and process in-app purchases.
 
-A. Personal Information
-• Name and Email Address: collected for Account Management and App Functionality.
-• User Identifiers: unique identifiers tied to your account.
-• Other Information: details you provide in your profile.
+A. Account identity
+• Email address and a unique user identifier (UID) used to create and manage your account and sign you in.
+• Profile details you choose to provide, such as a display name.
 
-B. Device or Other Identifiers
-• Device IDs: collected for App Functionality, security, and push notification delivery.`,
+B. Gameplay data
+• Your in-game progress, including LFA (Laser Focus Again) scores, combos, drops, tiers, streaks, and leaderboard standing.
+• Your simulated trading activity and virtual in-game currency balance. These figures represent virtual game state only and have no real-world monetary value.
+• In-app settings and preferences.
+
+C. Purchase records
+• Records of in-app purchases, such as which product was bought and the corresponding virtual benefit granted. In-app purchases are processed by Apple through StoreKit; we never receive or store your full payment-card details.
+
+D. Device and push token
+• A device push notification token and related device identifiers, used to deliver push notifications and support app functionality and security.
+
+We do not collect precise location, contacts, photos, or health data, and we do not use third-party advertising or tracking SDKs.`,
   },
   {
     number: '3.',
-    title: 'PURPOSE OF DATA USE',
-    content: `Collected data is processed for these primary purposes:
-• App Functionality: providing core features, saving your progress, running the simulation.
-• Account Management: verifying your identity, creating your account, managing preferences.
-• Security: preventing fraud and cheating.`,
+    title: 'HOW WE USE YOUR DATA',
+    content: `• App functionality: providing core game features, running the simulation, and saving your progress across sessions and devices.
+• Account management: creating your account, authenticating you, and managing preferences.
+• Purchases: validating in-app purchases and granting the corresponding in-game virtual benefits and subscription entitlements.
+• Notifications: sending push notifications related to gameplay and your account.
+• Security and integrity: protecting the game, preventing cheating and abuse, and keeping leaderboards fair.
+• Support: responding to your requests and important service messages.
+
+We do not sell your personal data.`,
   },
   {
     number: '4.',
-    title: 'DATA SHARING',
-    content: `Your personal data is never sold to third parties. Data may be shared only with technical infrastructure providers (e.g. Firebase, Cloud Servers) required for App Functionality.`,
+    title: 'THIRD PARTIES AND DATA SHARING',
+    content: `We share data only with the technical service providers required to run the App:
+• Google Firebase — account authentication and push notification delivery (https://policies.google.com/privacy).
+• Apple — processes all in-app purchases and subscriptions through StoreKit and the App Store (https://www.apple.com/legal/privacy/).
+• Hosting / database infrastructure — our backend (including a PostgreSQL database) stores your account and gameplay data so the game can function.
+
+These providers process data on our behalf to deliver the service. We may also disclose data if required by law or to protect our rights, users, or the integrity of the App. We do not sell personal data and we do not share it with advertising networks.`,
   },
   {
     number: '5.',
-    title: 'DATA RETENTION AND DELETION',
-    content: `Your data is stored for as long as you use the app. From the Settings menu, the "Delete Account" option lets you request deletion of your account and associated data. Upon request your data is permanently removed from our servers.`,
+    title: 'DATA RETENTION',
+    content: `We retain your account and gameplay data for as long as your account remains active and as needed to provide the App. When you delete your account, your personal data is permanently removed from our servers, except where we are required to retain certain limited records to comply with legal, tax, or accounting obligations (for example, summary records of purchases processed by Apple), or to resolve disputes and enforce our agreements.`,
   },
   {
     number: '6.',
-    title: 'SECURITY',
-    content: `Industry-standard security measures (HTTPS/SSL encryption) are used to protect your data.`,
+    title: 'ACCOUNT DELETION',
+    content: `You can delete your account at any time directly inside the App:
+• Open Profile → Account Info → "Sign out / Delete account", then choose "Delete Account", confirm, and re-authenticate.
+• Confirming this permanently removes your account and the associated personal and gameplay data from our servers (a full data cascade).
+
+If you cannot access the App, you can also request deletion by emailing ${SUPPORT_EMAIL} from the email address linked to your account.
+
+Note: in-app subscriptions are managed through your Apple ID. Deleting your account does not automatically cancel an active subscription — please manage or cancel subscriptions in your device's App Store settings.`,
   },
   {
     number: '7.',
+    title: 'CHILDREN AND AGE RATING',
+    content: `CryptoHighway is rated 17+ because of its simulated-trading / gambling-style theme. The App is not directed to children under 13, and we do not knowingly collect personal data from children under 13. If you believe a child under 13 has provided us with personal data, please contact us at ${SUPPORT_EMAIL} and we will delete it.`,
+  },
+  {
+    number: '8.',
+    title: 'INTERNATIONAL DATA TRANSFERS',
+    content: `We are based in Türkiye, and our service providers (including Google Firebase and Apple) may process and store data on servers located in other countries. As a result, your data may be transferred to, stored in, and processed in countries whose data-protection laws may differ from those in your country. Where required, we rely on appropriate safeguards for such transfers.`,
+  },
+  {
+    number: '9.',
+    title: 'SECURITY',
+    content: `We use industry-standard security measures, including encrypted transport (HTTPS/TLS) for data in transit, together with access controls and authentication safeguards for data stored on our servers. However, no method of transmission or storage is completely secure, and we cannot guarantee absolute security. Please keep your account credentials confidential.`,
+  },
+  {
+    number: '10.',
+    title: 'YOUR PRIVACY RIGHTS',
+    content: `Depending on where you live, you may have the right to:
+• Access the personal data we hold about you and request a copy;
+• Correct inaccurate or incomplete data;
+• Delete your data (see Account Deletion above);
+• Object to or restrict certain processing;
+• Request portability of the data you provided to us;
+• Withdraw consent where processing is based on consent; and
+• Lodge a complaint with your local data-protection authority (in Türkiye, the Personal Data Protection Authority, KVKK Kurumu).
+
+To exercise any of these rights, contact us at ${SUPPORT_EMAIL}. We will respond within the timeframe required by applicable law.`,
+  },
+  {
+    number: '11.',
+    title: 'CHANGES TO THIS POLICY',
+    content: `We may update this Privacy Policy from time to time. When we make material changes, we will update the "Last Updated" date at the top of this page and, where appropriate, notify you within the App. Your continued use of the App after an update means you accept the revised policy.`,
+  },
+  {
+    number: '12.',
     title: 'CONTACT',
     content: `For privacy-related questions:
 
@@ -86,52 +151,112 @@ Address: ${COMPANY_ADDRESS}`,
 ];
 
 // ─────────────────────────────────────────────────────────────
-// Privacy Policy — Turkish (mirrors PrivacyPolicySheet.trSections)
+// Privacy Policy — Turkish
 // ─────────────────────────────────────────────────────────────
 const PRIVACY_TR: Section[] = [
   {
     number: '1.',
     title: 'GİRİŞ',
-    content: `Bu Gizlilik Politikası, ${COMPANY_DISPLAY_NAME} ("Şirket") tarafından geliştirilen CryptoHighway mobil uygulamasında verilerin nasıl toplandığını ve kullanıldığını açıklar.`,
+    content: `CryptoHighway, kripto-ticaret TEMALI bir mobil oyundur — gerçek bir borsa değildir ve gerçek para içermez. Uygulama içindeki tüm işlemler yalnızca sanal oyun-içi para birimiyle simüle edilir. Gerçek para, gerçek kripto para, nakite çevirme ve kullanıcılar arası gerçek para ile işlem YOKTUR. Gerçek coin sembolleri (BTC, ETH, SOL gibi) ve canlı fiyatlar otantik bir his için gösterilebilir; ancak oyundaki her işlem sanaldır. Uygulamadaki hiçbir şey finansal tavsiye değildir.
+
+Bu Gizlilik Politikası, ${COMPANY_DISPLAY_NAME} ("Şirket") tarafından geliştirilen CryptoHighway mobil uygulamasında (paket kimliği com.pcs.cryptohighway, "Uygulama") verilerin nasıl toplandığını, kullanıldığını, paylaşıldığını ve korunduğunu açıklar. Uygulamayı kullanarak burada açıklanan uygulamaları kabul edersiniz.`,
   },
   {
     number: '2.',
     title: 'TOPLANAN VERİLER',
-    content: `Veri Güvenliği beyanımıza uygun olarak aşağıdaki veri türlerini toplamaktayız:
+    content: `Yalnızca oyunu çalıştırmak, ilerlemenizi kaydetmek ve uygulama-içi satın almaları işlemek için gereken verileri toplarız.
 
-A. Kişisel Bilgiler
-• Ad ve E-posta Adresi: Hesap Yönetimi ve Uygulama İşlevselliği için toplanır.
-• Kullanıcı Kimlikleri: Hesabınızla ilişkilendirilen benzersiz tanımlayıcılar.
-• Diğer Bilgiler: Profiliniz için sağladığınız ek bilgiler.
+A. Hesap Kimliği
+• E-posta adresi ve hesabınızı oluşturup yönetmek ve giriş yapmanız için kullanılan benzersiz kullanıcı kimliği (UID).
+• Profiliniz için sağladığınız görünen ad gibi bilgiler.
 
-B. Cihaz veya Diğer Kimlikler
-• Cihaz Kimlikleri: Uygulama İşlevselliği, güvenlik ve bildirim gönderimi için toplanır.`,
+B. Oynanış Verileri
+• LFA (Laser Focus Again) skorları, combolar, drop'lar, tier'lar, seriler ve lider tablosu sıralaması dahil oyun-içi ilerlemeniz.
+• Simüle ticaret aktiviteniz ve sanal oyun-içi para bakiyeniz. Bu değerler yalnızca sanal oyun durumunu temsil eder ve gerçek dünyada parasal değeri yoktur.
+• Uygulama-içi ayarlar ve tercihler.
+
+C. Satın Alma Kayıtları
+• Hangi ürünün alındığı ve karşılığında verilen sanal fayda gibi uygulama-içi satın alma kayıtları. Satın almalar Apple tarafından StoreKit üzerinden işlenir; tam ödeme-kart bilgilerinizi asla almaz veya saklamayız.
+
+D. Cihaz ve Push Token
+• Bildirim göndermek ve uygulama işlevselliği ile güvenliği desteklemek için kullanılan cihaz push bildirim token'ı ve ilgili cihaz tanımlayıcıları.
+
+Kesin konum, rehber, fotoğraf veya sağlık verisi toplamayız ve üçüncü taraf reklam/izleme SDK'ları kullanmayız.`,
   },
   {
     number: '3.',
     title: 'VERİLERİN KULLANIM AMACI',
-    content: `Toplanan veriler şu temel amaçlarla işlenmektedir:
-• Uygulama İşlevselliği: Oyunun temel özelliklerini sunmak, ilerlemenizi kaydetmek ve simülasyonu çalıştırmak.
-• Hesap Yönetimi: Kimliğinizi doğrulamak, hesabınızı oluşturmak ve tercihlerinizi yönetmek.
-• Güvenlik: Hile ve dolandırıcılığı önlemek.`,
+    content: `• Uygulama İşlevselliği: temel oyun özelliklerini sunmak, simülasyonu çalıştırmak ve ilerlemenizi oturumlar/cihazlar arasında kaydetmek.
+• Hesap Yönetimi: hesabınızı oluşturmak, kimliğinizi doğrulamak ve tercihlerinizi yönetmek.
+• Satın Almalar: uygulama-içi satın almaları doğrulamak ve ilgili sanal fayda ile abonelik haklarını vermek.
+• Bildirimler: oynanış ve hesabınızla ilgili push bildirimleri göndermek.
+• Güvenlik ve Bütünlük: oyunu korumak, hile ve istismarı önlemek, lider tablolarını adil tutmak.
+• Destek: taleplerinize ve önemli servis mesajlarına yanıt vermek.
+
+Kişisel verilerinizi satmıyoruz.`,
   },
   {
     number: '4.',
-    title: 'VERİLERİN PAYLAŞIMI',
-    content: `Kişisel verileriniz kesinlikle üçüncü taraflara satılmaz. Veriler, yalnızca Uygulama İşlevselliği için gerekli olan teknik altyapı sağlayıcıları (örn. Firebase, Bulut Sunucular) ile paylaşılabilir.`,
+    title: 'ÜÇÜNCÜ TARAFLAR VE VERİ PAYLAŞIMI',
+    content: `Verileri yalnızca Uygulamayı çalıştırmak için gerekli teknik hizmet sağlayıcılarla paylaşırız:
+• Google Firebase — hesap kimlik doğrulama ve push bildirim teslimi (https://policies.google.com/privacy).
+• Apple — tüm uygulama-içi satın almaları ve abonelikleri StoreKit ve App Store üzerinden işler (https://www.apple.com/legal/privacy/).
+• Barındırma / veritabanı altyapısı — backend'imiz (PostgreSQL veritabanı dahil) oyunun çalışması için hesap ve oynanış verilerinizi saklar.
+
+Bu sağlayıcılar hizmeti sunmak için verileri bizim adımıza işler. Ayrıca yasa gerektirdiğinde veya haklarımızı, kullanıcıları ya da Uygulamanın bütünlüğünü korumak için veri açıklayabiliriz. Kişisel veriyi satmaz ve reklam ağlarıyla paylaşmayız.`,
   },
   {
     number: '5.',
-    title: 'VERİ SAKLAMA VE SİLME',
-    content: `Verileriniz, uygulamayı kullandığınız süre boyunca saklanır. Ayarlar menüsündeki "Hesabı Sil" seçeneği ile hesabınızın ve ilişkili verilerin silinmesini talep edebilirsiniz. Talep üzerine verileriniz sunucularımızdan kalıcı olarak silinir.`,
+    title: 'VERİ SAKLAMA',
+    content: `Hesap ve oynanış verilerinizi, hesabınız aktif kaldığı sürece ve Uygulamayı sunmak için gerektiği kadar saklarız. Hesabınızı sildiğinizde, kişisel verileriniz sunucularımızdan kalıcı olarak silinir; yasal, vergisel veya muhasebe yükümlülüklerine uymak için tutmamız gereken sınırlı kayıtlar (örn. Apple tarafından işlenen satın alma özetleri) ile anlaşmazlıkların çözümü ve sözleşmelerin uygulanması için gerekenler hariç.`,
   },
   {
     number: '6.',
-    title: 'GÜVENLİK',
-    content: `Verilerinizi korumak için endüstri standardı güvenlik önlemleri (HTTPS/SSL şifreleme) kullanılmaktadır.`,
+    title: 'HESAP SİLME',
+    content: `Hesabınızı istediğiniz zaman doğrudan Uygulama içinden silebilirsiniz:
+• Profil → Hesap Bilgisi → "Çıkış yap / Hesabı sil" yolunu açın, ardından "Hesabı Sil"i seçin, onaylayın ve yeniden kimlik doğrulayın.
+• Bunu onaylamak, hesabınızı ve ilişkili kişisel/oynanış verilerini sunucularımızdan kalıcı olarak siler (tam veri cascade).
+
+Uygulamaya erişemiyorsanız, hesabınıza bağlı e-posta adresinden ${SUPPORT_EMAIL} adresine yazarak da silme talep edebilirsiniz.
+
+Not: uygulama-içi abonelikler Apple Kimliğiniz üzerinden yönetilir. Hesabınızı silmek aktif bir aboneliği otomatik iptal etmez — abonelikleri cihazınızın App Store ayarlarından yönetin veya iptal edin.`,
   },
   {
     number: '7.',
+    title: 'ÇOCUKLAR VE YAŞ SINIRI',
+    content: `CryptoHighway, simüle-ticaret / kumar-benzeri teması nedeniyle 17+ olarak derecelendirilmiştir. Uygulama 13 yaş altındaki çocuklara yönelik değildir ve 13 yaş altı çocuklardan bilerek kişisel veri toplamayız. 13 yaş altı bir çocuğun bize kişisel veri sağladığını düşünüyorsanız ${SUPPORT_EMAIL} adresinden bize ulaşın, sileceğiz.`,
+  },
+  {
+    number: '8.',
+    title: 'ULUSLARARASI VERİ AKTARIMLARI',
+    content: `Türkiye merkezliyiz ve hizmet sağlayıcılarımız (Google Firebase ve Apple dahil) verileri başka ülkelerdeki sunucularda işleyip saklayabilir. Bunun sonucunda verileriniz, veri-koruma yasaları kendi ülkenizinkinden farklı olabilecek ülkelere aktarılabilir, oralarda saklanıp işlenebilir. Gerektiğinde bu tür aktarımlar için uygun güvenceler uygularız.`,
+  },
+  {
+    number: '9.',
+    title: 'GÜVENLİK',
+    content: `Verilerinizi korumak için, aktarım sırasında şifreli iletim (HTTPS/TLS) ile birlikte sunucularımızda saklanan veriler için erişim kontrolleri ve kimlik doğrulama önlemleri dahil endüstri standardı güvenlik önlemleri kullanırız. Ancak hiçbir iletim veya saklama yöntemi tamamen güvenli değildir ve mutlak güvenliği garanti edemeyiz. Lütfen hesap bilgilerinizi gizli tutun.`,
+  },
+  {
+    number: '10.',
+    title: 'GİZLİLİK HAKLARINIZ',
+    content: `Yaşadığınız yere bağlı olarak şu haklara sahip olabilirsiniz:
+• Hakkınızda tuttuğumuz kişisel verilere erişmek ve bir kopyasını istemek;
+• Yanlış veya eksik verileri düzeltmek;
+• Verilerinizi silmek (yukarıdaki Hesap Silme'ye bakın);
+• Belirli işlemelere itiraz etmek veya kısıtlamak;
+• Bize sağladığınız verilerin taşınabilirliğini istemek;
+• İşleme rızaya dayalıysa rızanızı geri çekmek; ve
+• Yerel veri-koruma otoritenize şikayette bulunmak (Türkiye'de Kişisel Verileri Koruma Kurumu, KVKK Kurumu).
+
+Bu haklardan herhangi birini kullanmak için ${SUPPORT_EMAIL} adresinden bize ulaşın. İlgili mevzuatın gerektirdiği süre içinde yanıt veririz.`,
+  },
+  {
+    number: '11.',
+    title: 'POLİTİKA DEĞİŞİKLİKLERİ',
+    content: `Bu Gizlilik Politikasını zaman zaman güncelleyebiliriz. Önemli değişiklikler yaptığımızda, bu sayfanın üstündeki "Son Güncelleme" tarihini güncelleriz ve uygun olduğunda Uygulama içinde sizi bilgilendiririz. Güncelleme sonrası Uygulamayı kullanmaya devam etmeniz, revize edilmiş politikayı kabul ettiğiniz anlamına gelir.`,
+  },
+  {
+    number: '12.',
     title: 'İLETİŞİM',
     content: `Gizlilik ile ilgili sorularınız için:
 
@@ -142,163 +267,239 @@ Adres: ${COMPANY_ADDRESS}`,
 ];
 
 // ─────────────────────────────────────────────────────────────
-// Terms of Use — English (mirrors TermsOfUseSheet.enSections)
+// Terms of Use — English
 // ─────────────────────────────────────────────────────────────
 const TERMS_EN: Section[] = [
   {
     number: '1.',
-    title: 'INTRODUCTION AND PARTIES',
-    content: `These Terms of Use ("Terms") govern the use of the CryptoHighway mobile app ("App" or "Service") developed and operated by ${COMPANY_LEGAL_NAME} ("Company").
+    title: 'ACCEPTANCE AND PARTIES',
+    content: `These Terms of Use (the "Terms") form a binding agreement between you and ${COMPANY_LEGAL_NAME} (the "Company", "we", "us"), the developer and operator of the CryptoHighway mobile app (the "App" or "Service"). By downloading, installing, creating an account, or otherwise using the App, you confirm that you have read, understood, and agreed to these Terms and our Privacy Policy.
 
-By downloading the App, creating an account, or using it, you confirm that you have read, understood, and accepted these Terms and our Privacy Policy.`,
+On first launch, the App also presents a mandatory in-app disclaimer (in English and Turkish) which you must accept before playing. These Terms incorporate and are consistent with that disclaimer. If you do not agree, do not use the App.`,
   },
   {
     number: '2.',
-    title: 'SERVICE DESCRIPTION AND GAME STRUCTURE',
-    content: `CryptoHighway is a mobile strategy game with various mini-games and activities. Players progress by making strategic decisions in a virtual environment.
-
-The app uses two virtual units: "Gold" and "P1X". Users can earn these units through in-game activities or acquire them via in-app purchases. These units are used for in-game mechanics and to spend on in-game items.`,
+    title: 'ELIGIBILITY (17+)',
+    content: `The App is rated 17+ because of its simulated trading and gambling-themed content. You must be at least 17 years old to use the App. By using the App you represent that you are 17 or older and legally permitted to enter into these Terms. If you use the App in a jurisdiction where such use is restricted, you are responsible for compliance with applicable local laws.`,
   },
   {
     number: '3.',
-    title: 'VIRTUAL ASSETS, VIRTUAL CURRENCY AND OWNERSHIP',
-    content: `A. No Real-World Monetary Value
-All "P1X", "Gold" and wallet balances inside the app are entirely fictional, in-game virtual values. These units have NO monetary equivalent or validity in the real world.
+    title: 'SERVICE DESCRIPTION (SIMULATED GAME)',
+    content: `CryptoHighway is a mobile strategy and focus game. Its heart is "LFA" (Laser Focus Again), a focus, patience, and skill tapping game with combos, drops, tiers, and a leaderboard. The crypto-trading theme is a wrapper around this gameplay.
 
-B. Crypto Market Data Display
-Some sections of the app may display market data for Bitcoin (BTC) or other cryptocurrencies fetched from public APIs (e.g. Binance). This data is for simulation and visual purposes only. The user acknowledges that this display does not give them ownership of any real Bitcoin or cryptocurrency, that the Company holds no real cryptocurrency on the user's behalf, and that no real trading occurs inside the app.
-
-C. No Cash-Out
-None of the Virtual Currency or Virtual Items earned or purchased inside the app can be converted into real money, real cryptocurrency, or any security. They cannot be transferred outside the app, refunded, or sold.
-
-D. License Right
-In-app purchases made by the user with real money grant the user only a limited, revocable, non-transferable license to use the relevant virtual content within the App. Ownership rights remain with the Company at all times.`,
+• Everything is simulated. All trading mechanics inside the App are virtual. There is no real money, no real cryptocurrency, no real trades, and no deposits or withdrawals.
+• Virtual currencies and items. The App uses in-game units such as "P1X" and "Gold," together with virtual items. P1X is the primary reward currency, earned only through gameplay; it is never sold and is not included in any purchase or subscription. Gold is a secondary currency that can be earned through gameplay or acquired as virtual content via in-app purchase.
+• No real-world value. All virtual currencies, balances, and items are entirely fictional in-game values. They have no monetary equivalent in the real world, cannot be exchanged for real money, real cryptocurrency, or any real-world asset, and cannot be transferred outside the App.
+• Market data is for context only. Real cryptocurrency names and live price data (such as BTC, ETH, SOL) are sourced from public market data feeds (e.g. Binance) and shown only as authentic-feeling context for simulated gameplay. Displaying this data gives you no ownership of any real cryptocurrency, and the Company holds no real cryptocurrency on your behalf.
+• Marketplace. Any in-game player marketplace is disabled at launch. No feature of the App permits real-money trading of virtual items between users.`,
   },
   {
     number: '4.',
-    title: 'GAME MECHANICS AND VIRTUAL ECONOMY',
-    content: `This app is a fully virtual gameplay experience. In-game currencies (P1X, Gold) and items hold no real-world value. In-game buy-and-sell mechanics are entirely part of the gameplay experience and are unrelated to real financial transactions.`,
+    title: 'VIRTUAL GOODS AND IN-APP PURCHASES',
+    content: `The App offers optional in-app purchases processed by Apple through the App Store using StoreKit. All purchases grant in-game virtual benefits only. They never grant real money, real cryptocurrency, securities, or any real-world asset. Virtual goods have no real-world monetary value, are non-transferable, cannot be cashed out, and cannot be sold or exchanged outside the App.
+
+Types of purchases:
+• Consumable virtual Gold — one-time purchases of in-game Gold (offered in several tiers) spent on in-game mechanics and items.
+• Starter Pack — a one-time, non-consumable bundle of virtual in-game content.
+• Auto-renewable subscriptions — Basic, Premium, Pro, and Ultimate tiers (see Section 5).
+
+An in-app purchase grants only a limited, revocable, non-transferable license to access the relevant virtual content within the App. All rights in the App and its virtual content remain with the Company. We may modify, manage, or discontinue virtual items and the in-game economy as part of normal game operation, to the extent permitted by law.`,
   },
   {
     number: '5.',
-    title: 'USER ACCOUNT AND PROHIBITED ACTIVITIES',
-    content: `A. Account Security
-The user is solely responsible for the security of their account information and for all transactions made through their account.
+    title: 'AUTO-RENEWABLE SUBSCRIPTIONS',
+    content: `The App offers auto-renewable subscriptions (Basic, Premium, Pro, Ultimate) that grant in-game virtual content such as Gold, equipment, and items, together with ongoing passive in-game bonuses that remain active for as long as the subscription is in effect. All such content is virtual and has no real-world monetary value. The following disclosure applies:
 
-B. Prohibited Actions
-Detection of the following actions may result in permanent account closure:
-• Using app exploits, cheats, bots, or automation to gain unfair advantages.
-• Attempting to sell in-app virtual units (Gold/P1X) to third parties for real money (Real World Trading).
-• Manipulating the system to alter simulation data.`,
+• Payment is charged to your Apple Account at confirmation of purchase.
+• The subscription automatically renews at the price and interval shown on the App Store unless auto-renew is turned off at least 24 hours before the end of the current period.
+• Your Apple Account is charged for renewal within 24 hours prior to the end of the current period, at the then-current subscription price.
+• You can manage or cancel your subscription, and turn off auto-renewal, at any time in your device's Settings → Apple Account → Subscriptions. Cancellation takes effect at the end of the current billing period.
+• Subscription benefits are virtual in-game content only and have no real-world monetary value. P1X is never included in any subscription.`,
   },
   {
     number: '6.',
-    title: 'WARRANTY DISCLAIMER AND LIABILITY LIMIT',
-    content: `The app is provided "as-is". The Company does not warrant flawlessness regarding technical errors, server outages, or data losses (including virtual balance errors). To the extent permitted by law, the Company is not liable for any damages arising from the loss of in-game virtual assets.`,
+    title: 'LICENSE AND APPLE STANDARD EULA',
+    content: `Subject to these Terms, the Company grants you a limited, personal, non-exclusive, non-transferable, revocable license to download and use the App on Apple-branded devices you own or control, solely for your own personal, non-commercial entertainment. You may not copy, modify, reverse-engineer, distribute, or create derivative works of the App except as permitted by applicable law.
+
+This App is licensed, not sold, to you. In addition to these Terms, your use of the App is governed by Apple's Licensed Application End User License Agreement (Standard EULA), available at ${APPLE_EULA_URL}. Where these Terms and the Apple Standard EULA both apply, these Terms supplement the Apple Standard EULA; in case of conflict regarding the items addressed by the Apple Standard EULA, the Apple Standard EULA governs. You acknowledge that Apple is not a party to these Terms and is not responsible for the App or its content, and that Apple is a third-party beneficiary of these Terms entitled to enforce them.`,
   },
   {
     number: '7.',
-    title: 'IN-APP PURCHASES AND REFUNDS',
-    content: `In-app purchases are made through Apple App Store and Google Play Store payment systems. Refund requests are subject to the refund policy of the relevant store. The Company does not issue direct cash refunds at its own initiative.`,
+    title: 'REFUNDS',
+    content: `All in-app purchases and subscriptions are processed by Apple. Refunds are handled solely by Apple in accordance with Apple's App Store refund policy. The Company does not directly process payments and does not issue separate cash refunds on its own initiative. To request a refund, use Apple's "Report a Problem" page at https://reportaproblem.apple.com or contact Apple Support.`,
   },
   {
     number: '8.',
-    title: 'CHANGES AND TERMINATION',
-    content: `The Company reserves the right to update these Terms at any time. If the user violates these Terms, the Company has the right to suspend or delete the user's account and seize their virtual assets without prior notice.`,
+    title: 'ACCEPTABLE USE',
+    content: `You agree to use the App only for its intended entertainment and focus-training purposes, and you are responsible for the security of your account credentials and for activity through your account. You agree that you will not:
+• Use exploits, cheats, bots, scripts, or automation to gain an unfair advantage or interfere with normal gameplay;
+• Manipulate, tamper with, or attempt to alter simulation data, balances, or the in-game economy;
+• Attempt to buy, sell, or exchange in-game virtual currency or items (such as Gold or P1X) for real money or real-world value with any third party (Real World Trading);
+• Reverse-engineer, decompile, or attempt to extract source code from the App, except as permitted by law;
+• Access the App through unauthorized means, disrupt our servers, or attempt to gain unauthorized access to other accounts or systems;
+• Use the App for any unlawful purpose or in violation of these Terms or applicable law.`,
   },
   {
     number: '9.',
-    title: 'GOVERNING JURISDICTION',
-    content: `In the resolution of any disputes arising from these Terms, the laws of the Republic of Türkiye apply, and the courts and execution offices of Istanbul are competent.`,
+    title: 'ACCOUNT SUSPENSION AND TERMINATION',
+    content: `To protect the integrity of the game and its community, we may suspend, restrict, or terminate your access to the App or specific features if we reasonably determine that you have violated these Terms or engaged in conduct that harms other players or the Service. Where a violation is detected, we may suspend the account and remove or revoke access to affected in-game items.
+
+Because all in-game items are virtual, licensed (not owned), and carry no real-world monetary value, any such suspension or removal does not entitle you to compensation. You may also stop using and delete your account at any time (see Section 10). Provisions that by their nature should survive termination — including disclaimers, limitation of liability, and governing law — will survive.`,
   },
   {
     number: '10.',
+    title: 'ACCOUNT DELETION',
+    content: `You can permanently delete your account from within the App at any time, via Profile → Account Info → "Sign out / Delete account" → "Delete Account". Account deletion triggers a full data cascade that removes your associated account and gameplay data from our active systems, subject to limited records we are required to retain for legal, accounting, security, or fraud-prevention purposes, and to backups cleared on a routine cycle. Deleting your account ends your access to the App and to any virtual currency or items associated with it, which (as virtual content with no real-world value) are not refundable or recoverable.`,
+  },
+  {
+    number: '11.',
+    title: 'DISCLAIMERS',
+    content: `Not financial advice; not a real exchange. CryptoHighway is a game intended for entertainment and focus-training purposes only. It is not a real cryptocurrency exchange, broker, wallet, or financial service. Nothing in the App constitutes financial, investment, trading, tax, or legal advice, an offer, a solicitation, or a recommendation, and nothing in the App guarantees any real-world trading or investment outcome. Real price data shown in the App is provided "as is" for simulated, aesthetic context and may be delayed, inaccurate, or interrupted.
+
+"As is." To the maximum extent permitted by law, the App is provided on an "as is" and "as available" basis without warranties of any kind, whether express or implied, including implied warranties of merchantability, fitness for a particular purpose, and non-infringement. We do not warrant that the App will be uninterrupted, error-free, or secure, or that virtual balances and data will always be preserved without error.`,
+  },
+  {
+    number: '12.',
+    title: 'LIMITATION OF LIABILITY',
+    content: `To the maximum extent permitted by applicable law, the Company and its officers, employees, and affiliates will not be liable for any indirect, incidental, special, consequential, exemplary, or punitive damages, or for any loss of data, loss of virtual currency or virtual items, loss of profits, or loss of goodwill, arising out of or relating to your use of (or inability to use) the App. Because virtual currencies and items have no real-world monetary value, you acknowledge that any loss, removal, or corruption of virtual content has no monetary value. Nothing in these Terms excludes or limits liability that cannot be excluded or limited under applicable law.`,
+  },
+  {
+    number: '13.',
+    title: 'GOVERNING LAW',
+    content: `These Terms are governed by and construed in accordance with the laws of the Republic of Türkiye. For the resolution of disputes arising out of or relating to these Terms or the App, the courts and execution offices of Istanbul, Türkiye shall have jurisdiction, without prejudice to any mandatory consumer-protection rights you may have under the laws of your country of residence.`,
+  },
+  {
+    number: '14.',
+    title: 'CHANGES TO THESE TERMS',
+    content: `We may update these Terms from time to time to reflect changes to the App, our practices, or legal requirements. When we make material changes, we will update the "Last Updated" date above and, where appropriate, provide notice within the App. Your continued use of the App after changes take effect constitutes acceptance of the revised Terms. If you do not agree to the changes, please stop using the App and delete your account.`,
+  },
+  {
+    number: '15.',
     title: 'CONTACT',
-    content: `For app-related support, suggestions, and complaints:
+    content: `For support, questions, or complaints regarding the App or these Terms:
 
 Company: ${COMPANY_LEGAL_NAME}
 Email: ${SUPPORT_EMAIL}
+Website: https://cryptohighway.app
 Address: ${COMPANY_ADDRESS}`,
   },
 ];
 
 // ─────────────────────────────────────────────────────────────
-// Terms of Use — Turkish (mirrors TermsOfUseSheet.trSections)
+// Terms of Use — Turkish
 // ─────────────────────────────────────────────────────────────
 const TERMS_TR: Section[] = [
   {
     number: '1.',
-    title: 'GİRİŞ VE TARAFLAR',
-    content: `Bu Kullanım Şartları ve Koşulları ("Şartlar"), ${COMPANY_LEGAL_NAME} ("Şirket") tarafından geliştirilen ve işletilen CryptoHighway mobil uygulamasının ("Uygulama" veya "Hizmet") kullanımını düzenler.
+    title: 'KABUL VE TARAFLAR',
+    content: `Bu Kullanım Şartları ("Şartlar"), sizinle ${COMPANY_LEGAL_NAME} ("Şirket") arasında, CryptoHighway mobil uygulamasının ("Uygulama" veya "Hizmet") geliştiricisi ve işletmecisi olarak bağlayıcı bir anlaşma oluşturur. Uygulamayı indirerek, kurarak, hesap oluşturarak veya başka şekilde kullanarak; bu Şartları ve Gizlilik Politikamızı okuduğunuzu, anladığınızı ve kabul ettiğinizi beyan edersiniz.
 
-Uygulamayı indirerek, hesap oluşturarak veya kullanarak; bu Şartları ve Gizlilik Politikamızı okuduğunuzu, anladığınızı ve kabul ettiğinizi beyan edersiniz.`,
+İlk açılışta Uygulama ayrıca, oynamadan önce kabul etmeniz gereken zorunlu bir uygulama-içi bildirim (İngilizce ve Türkçe) sunar. Bu Şartlar o bildirimi kapsar ve onunla tutarlıdır. Kabul etmiyorsanız Uygulamayı kullanmayın.`,
   },
   {
     number: '2.',
-    title: 'HİZMETİN TANIMI VE OYUN YAPISI',
-    content: `CryptoHighway, çeşitli mini oyunlar ve aktiviteler içeren bir mobil strateji oyunudur. Oyuncular sanal bir ortamda stratejik kararlar alarak ilerler.
-
-Uygulama içerisinde iki temel sanal birim bulunmaktadır: "Gold" ve "P1X". Kullanıcılar bu birimleri oyun içi aktivitelerle kazanabilir veya uygulama içi satın alma yoluyla edinebilirler. Bu birimler, oyun içi mekaniklerde kullanılır ve oyun içi öğeler (Itemler) satın almak için harcanır.`,
+    title: 'UYGUNLUK (17+)',
+    content: `Uygulama, simüle ticaret ve kumar-temalı içeriği nedeniyle 17+ olarak derecelendirilmiştir. Uygulamayı kullanmak için en az 17 yaşında olmalısınız. Uygulamayı kullanarak 17 yaş veya üzeri olduğunuzu ve bu Şartlara girmeye yasal olarak yetkili olduğunuzu beyan edersiniz. Uygulamayı bu tür kullanımın kısıtlandığı bir yargı bölgesinde kullanıyorsanız, geçerli yerel yasalara uymaktan siz sorumlusunuz.`,
   },
   {
     number: '3.',
-    title: 'SANAL VARLIKLAR, SANAL PARA VE MÜLKİYET',
-    content: `A. Gerçek Parasal Değeri Yoktur
-Uygulama içindeki "P1X", "Gold" ve cüzdan bakiyesinde gösterilen tüm birimler tamamen kurgusal, oyun içi sanal değerlerdir. Bu birimlerin gerçek dünyada bir nakdi karşılığı veya herhangi bir geçerliliği YOKTUR.
+    title: 'HİZMETİN TANIMI (SİMÜLE OYUN)',
+    content: `CryptoHighway bir mobil strateji ve odak oyunudur. Kalbi "LFA"dır (Laser Focus Again); combolar, drop'lar, tier'lar ve lider tablosu olan bir odak, sabır ve beceri oyunu. Kripto-ticaret teması bu oynanışın etrafındaki bir sarmaldır.
 
-B. Kripto Piyasa Verisi Gösterimi
-Uygulamanın bazı bölümlerinde Bitcoin (BTC) veya diğer kripto para birimlerine ait kamuya açık API'lerden alınan piyasa verileri (CoinGecko gibi) gösterilebilir. Bu veriler yalnızca simülasyon ve görsel amaçlıdır. Kullanıcı, bu gösterimin kendisine gerçek bir Bitcoin veya kripto para mülkiyeti kazandırmadığını, Şirket'in kullanıcı adına herhangi bir gerçek kripto para saklamadığını ve Uygulama içinde gerçek bir trade işlemi yapılmadığını kabul eder.
-
-C. Nakde Çevrilemez (No Cash-Out)
-Uygulama içerisinde kazanılan veya satın alınan hiçbir Sanal Para veya Sanal Eşya; gerçek paraya, gerçek kripto paraya veya herhangi bir menkul kıymete dönüştürülemez. Uygulama dışına transfer edilemez, iade edilemez ve satılamaz.
-
-D. Lisans Hakkı
-Kullanıcının gerçek parayla yaptığı uygulama içi satın alımlar, kullanıcıya yalnızca ilgili sanal içerikleri Uygulama dahilinde kullanması için sınırlı, geri alınabilir ve devredilemez bir lisans hakkı sağlar. Mülkiyet hakları daima Şirket'e aittir.`,
+• Her şey simülasyondur. Uygulama içindeki tüm ticaret mekanikleri sanaldır. Gerçek para, gerçek kripto para, gerçek işlem, para yatırma veya çekme YOKTUR.
+• Sanal para birimleri ve eşyalar. Uygulama "P1X" ve "Gold" gibi oyun-içi birimlerle birlikte sanal eşyalar kullanır. P1X birincil ödül para birimidir, yalnızca oynayarak kazanılır; asla satılmaz ve hiçbir satın alma veya aboneliğe dahil değildir. Gold ise oyun-içi kazanılabilen veya uygulama-içi satın alma ile sanal içerik olarak edinilebilen ikincil para birimidir.
+• Gerçek dünya değeri yoktur. Tüm sanal para birimleri, bakiyeler ve eşyalar tamamen kurgusal oyun-içi değerlerdir. Gerçek dünyada parasal karşılığı yoktur, gerçek paraya, gerçek kripto paraya veya herhangi bir gerçek varlığa çevrilemez ve Uygulama dışına aktarılamaz.
+• Piyasa verisi yalnızca bağlam içindir. Gerçek kripto para isimleri ve canlı fiyat verileri (BTC, ETH, SOL gibi) kamuya açık piyasa veri kaynaklarından (örn. Binance) alınır ve yalnızca simüle oynanış için otantik his veren bir bağlam olarak gösterilir. Bu verinin gösterilmesi size gerçek bir kripto para mülkiyeti kazandırmaz ve Şirket sizin adınıza gerçek kripto para tutmaz.
+• Pazar yeri. Oyun-içi oyuncu pazar yeri lansmanda devre dışıdır. Uygulamanın hiçbir özelliği kullanıcılar arasında sanal eşyaların gerçek para ile ticaretine izin vermez.`,
   },
   {
     number: '4.',
-    title: 'OYUN MEKANİKLERİ VE SANAL EKONOMİ',
-    content: `Bu uygulama tamamen sanal bir oyun deneyimidir. Oyun içi para birimleri (P1X, Gold) ve item'lar gerçek dünyada herhangi bir değer taşımaz. Oyun içi alım-satım mekanikleri tamamen oyun deneyiminin bir parçasıdır ve gerçek finansal işlemlerle ilişkisi yoktur.`,
+    title: 'SANAL ÜRÜNLER VE UYGULAMA-İÇİ SATIN ALMALAR',
+    content: `Uygulama, Apple tarafından App Store üzerinden StoreKit ile işlenen isteğe bağlı uygulama-içi satın almalar sunar. Tüm satın almalar yalnızca oyun-içi sanal fayda sağlar. Asla gerçek para, gerçek kripto para, menkul kıymet veya herhangi bir gerçek varlık vermez. Sanal ürünlerin gerçek dünya parasal değeri yoktur, devredilemez, nakite çevrilemez ve Uygulama dışında satılamaz veya takas edilemez.
+
+Satın alma türleri:
+• Tüketilebilir sanal Gold — oyun-içi mekanikler ve eşyalar için harcanan tek seferlik oyun-içi Gold satın almaları (çeşitli kademelerde).
+• Başlangıç Paketi — tek seferlik, tüketilmeyen bir sanal oyun-içi içerik paketi.
+• Auto-renewable abonelikler — Basic, Premium, Pro ve Ultimate kademeleri (bkz. Bölüm 5).
+
+Bir uygulama-içi satın alma, yalnızca ilgili sanal içeriğe Uygulama dahilinde erişmek için sınırlı, geri alınabilir ve devredilemez bir lisans sağlar. Uygulamadaki ve sanal içeriğindeki tüm haklar Şirket'e aittir. Normal oyun işletimi kapsamında, yasanın izin verdiği ölçüde sanal eşyaları ve oyun-içi ekonomiyi değiştirebilir, yönetebilir veya sonlandırabiliriz.`,
   },
   {
     number: '5.',
-    title: 'KULLANICI HESABI VE YASAKLI FAALİYETLER',
-    content: `A. Hesap Güvenliği
-Kullanıcı, hesap bilgilerinin güvenliğinden ve hesabı üzerinden gerçekleşen tüm işlemlerden bizzat sorumludur.
+    title: 'AUTO-RENEWABLE (OTOMATİK YENİLENEN) ABONELİKLER',
+    content: `Uygulama; oyun-içi Gold, ekipman ve eşya gibi sanal içerik ile birlikte abonelik geçerli olduğu sürece aktif kalan sürekli pasif oyun-içi bonuslar sağlayan otomatik yenilenen abonelikler (Basic, Premium, Pro, Ultimate) sunar. Bu içeriğin tamamı sanaldır ve gerçek dünya parasal değeri yoktur. Aşağıdaki açıklama geçerlidir:
 
-B. Yasaklı Eylemler
-Aşağıdaki eylemlerin tespiti halinde hesap kalıcı olarak kapatılabilir:
-• Uygulama açıkları, hile (cheat), bot veya otomasyon yazılımları kullanarak haksız kazanç sağlamak.
-• Uygulama içi sanal birimleri (Gold/P1X) gerçek para karşılığında üçüncü şahıslara satmaya çalışmak (Real World Trading).
-• Sistemi manipüle ederek simülasyon verilerini değiştirmeye çalışmak.`,
+• Ödeme, satın alma onayında Apple Hesabınıza tahsil edilir.
+• Abonelik, mevcut dönemin bitiminden en az 24 saat önce otomatik yenileme kapatılmadıkça, App Store'da gösterilen fiyat ve dönemde otomatik yenilenir.
+• Apple Hesabınız, mevcut dönemin bitiminden önceki 24 saat içinde, o anki abonelik fiyatından yenileme için tahsil edilir.
+• Aboneliğinizi ve otomatik yenilemeyi istediğiniz zaman cihazınızın Ayarlar → Apple Hesabı → Abonelikler bölümünden yönetebilir veya iptal edebilirsiniz. İptal, mevcut faturalandırma döneminin sonunda yürürlüğe girer.
+• Abonelik faydaları yalnızca sanal oyun-içi içeriktir ve gerçek dünya parasal değeri yoktur. P1X hiçbir aboneliğe dahil değildir.`,
   },
   {
     number: '6.',
-    title: 'GARANTİDEN FERAGAT VE SORUMLULUK SINIRI',
-    content: `Uygulama "olduğu gibi" sunulmaktadır. Şirket; teknik hatalar, sunucu kesintileri veya veri kayıpları (sanal bakiye hataları dahil) konusunda kusursuzluk garantisi vermez. Hukukun izin verdiği ölçüde Şirket, oyun içi sanal varlıkların kaybından doğabilecek hiçbir zarardan sorumlu tutulamaz.`,
+    title: 'LİSANS VE APPLE STANDART EULA',
+    content: `Bu Şartlara tabi olarak Şirket; size, sahip olduğunuz veya kontrol ettiğiniz Apple markalı cihazlarda, yalnızca kişisel, ticari olmayan eğlence amacıyla Uygulamayı indirip kullanmanız için sınırlı, kişisel, münhasır olmayan, devredilemez ve geri alınabilir bir lisans verir. Yasanın izin verdiği haller dışında Uygulamayı kopyalayamaz, değiştiremez, tersine mühendislik yapamaz, dağıtamaz veya türev çalışmalar oluşturamazsınız.
+
+Bu Uygulama size satılmaz, lisanslanır. Bu Şartlara ek olarak, Uygulamayı kullanımınız Apple'ın Lisanslı Uygulama Son Kullanıcı Lisans Sözleşmesi'ne (Standart EULA) tabidir: ${APPLE_EULA_URL}. Bu Şartlar ile Apple Standart EULA'nın birlikte geçerli olduğu durumlarda bu Şartlar Apple Standart EULA'yı tamamlar; Apple Standart EULA'nın ele aldığı konularda çelişki olursa Apple Standart EULA geçerlidir. Apple'ın bu Şartların tarafı olmadığını, Uygulamadan veya içeriğinden sorumlu olmadığını ve Apple'ın bu Şartları uygulama hakkına sahip üçüncü taraf lehdarı olduğunu kabul edersiniz.`,
   },
   {
     number: '7.',
-    title: 'UYGULAMA İÇİ SATIN ALIMLAR VE İADELER',
-    content: `Uygulama içi satın alımlar, Apple App Store ve Google Play Store ödeme sistemleri üzerinden gerçekleştirilir. İade talepleri, ilgili mağazanın (Store) iade politikalarına tabidir. Şirket, kendi inisiyatifiyle doğrudan nakit iadesi yapmaz.`,
+    title: 'İADELER',
+    content: `Tüm uygulama-içi satın almalar ve abonelikler Apple tarafından işlenir. İadeler yalnızca Apple tarafından, Apple'ın App Store iade politikasına göre yürütülür. Şirket ödemeleri doğrudan işlemez ve kendi inisiyatifiyle ayrı nakit iadesi yapmaz. İade talep etmek için Apple'ın "Report a Problem" sayfasını (https://reportaproblem.apple.com) kullanın veya Apple Destek'e başvurun.`,
   },
   {
     number: '8.',
-    title: 'DEĞİŞİKLİKLER VE FESİH',
-    content: `Şirket, bu şartları dilediği zaman güncelleme hakkını saklı tutar. Kullanıcının bu Şartları ihlal etmesi durumunda, Şirket önceden bildirimde bulunmaksızın kullanıcının hesabını askıya alma, silme ve sanal varlıklarına el koyma hakkına sahiptir.`,
+    title: 'KABUL EDİLEBİLİR KULLANIM',
+    content: `Uygulamayı yalnızca amaçlanan eğlence ve odak-antrenman amaçlarıyla kullanmayı kabul edersiniz; hesap bilgilerinizin güvenliğinden ve hesabınız üzerinden yapılan işlemlerden siz sorumlusunuz. Şunları yapmayacağınızı kabul edersiniz:
+• Haksız avantaj sağlamak veya normal oynanışı bozmak için açık, hile, bot, script veya otomasyon kullanmak;
+• Simülasyon verilerini, bakiyeleri veya oyun-içi ekonomiyi manipüle etmek, kurcalamak veya değiştirmeye çalışmak;
+• Oyun-içi sanal para veya eşyaları (Gold veya P1X gibi) üçüncü şahıslara gerçek para veya gerçek değer karşılığı almaya, satmaya veya takas etmeye çalışmak (Real World Trading);
+• Yasanın izin verdiği haller dışında Uygulamayı tersine mühendislemek, kaynak kodunu çıkarmaya çalışmak;
+• Uygulamaya yetkisiz yollarla erişmek, sunucularımızı aksatmak veya başka hesap/sistemlere yetkisiz erişmeye çalışmak;
+• Uygulamayı herhangi bir yasa dışı amaçla veya bu Şartlara ya da geçerli yasaya aykırı kullanmak.`,
   },
   {
     number: '9.',
-    title: 'YETKİLİ MAHKEME',
-    content: `Bu Şartlardan doğabilecek her türlü ihtilafın çözümünde, Türkiye Cumhuriyeti Kanunları geçerli olup, İstanbul Mahkemeleri ve İcra Daireleri yetkilidir.`,
+    title: 'HESABIN ASKIYA ALINMASI VE FESİH',
+    content: `Oyunun ve topluluğunun bütünlüğünü korumak için; bu Şartları ihlal ettiğinizi veya diğer oyunculara ya da Hizmete zarar veren bir davranışta bulunduğunuzu makul şekilde tespit edersek, Uygulamaya veya belirli özelliklere erişiminizi askıya alabilir, kısıtlayabilir veya sonlandırabiliriz. Bir ihlal tespit edildiğinde, hesabı askıya alabilir ve etkilenen oyun-içi eşyalara erişimi kaldırabilir veya iptal edebiliriz.
+
+Tüm oyun-içi eşyalar sanal, lisanslı (mülkiyet değil) ve gerçek dünya parasal değeri taşımadığından, bu tür bir askıya alma veya kaldırma size tazminat hakkı vermez. Ayrıca istediğiniz zaman Uygulamayı kullanmayı bırakıp hesabınızı silebilirsiniz (bkz. Bölüm 10). Nitelikleri gereği fesihten sonra geçerli kalması gereken hükümler — feragatler, sorumluluk sınırı ve uygulanacak hukuk dahil — geçerliliğini sürdürür.`,
   },
   {
     number: '10.',
+    title: 'HESAP SİLME',
+    content: `Hesabınızı istediğiniz zaman Uygulama içinden, Profil → Hesap Bilgisi → "Çıkış yap / Hesabı sil" → "Hesabı Sil" yoluyla kalıcı olarak silebilirsiniz. Hesap silme; yasal, muhasebe, güvenlik veya dolandırıcılık-önleme amaçlarıyla tutmamız gereken sınırlı kayıtlar ile rutin döngüde temizlenen yedekler hariç, ilişkili hesap ve oynanış verilerinizi aktif sistemlerimizden kaldıran tam bir veri cascade'i tetikler. Hesabınızı silmek, Uygulamaya ve onunla ilişkili sanal para veya eşyalara erişiminizi sonlandırır; bunlar (gerçek dünya değeri olmayan sanal içerik olarak) iade veya kurtarma kapsamında değildir.`,
+  },
+  {
+    number: '11.',
+    title: 'FERAGATLER',
+    content: `Finansal tavsiye değildir; gerçek borsa değildir. CryptoHighway yalnızca eğlence ve odak-antrenman amaçlı bir oyundur. Gerçek bir kripto para borsası, aracı, cüzdan veya finansal hizmet değildir. Uygulamadaki hiçbir şey finansal, yatırım, ticaret, vergi veya hukuki tavsiye, teklif, davet veya öneri teşkil etmez ve hiçbir şey gerçek dünya ticaret veya yatırım sonucu garanti etmez. Uygulamada gösterilen gerçek fiyat verisi, simüle ve estetik bağlam için "olduğu gibi" sağlanır; gecikmeli, hatalı veya kesintili olabilir.
+
+"Olduğu gibi." Yasanın izin verdiği azami ölçüde Uygulama, satılabilirlik, belirli bir amaca uygunluk ve ihlal-etmeme zımni garantileri dahil olmak üzere açık ya da zımni hiçbir garanti olmaksızın "olduğu gibi" ve "mevcut olduğu şekilde" sunulur. Uygulamanın kesintisiz, hatasız veya güvenli olacağını ya da sanal bakiye ve verilerin her zaman hatasız korunacağını garanti etmeyiz.`,
+  },
+  {
+    number: '12.',
+    title: 'SORUMLULUĞUN SINIRLANDIRILMASI',
+    content: `Geçerli yasanın izin verdiği azami ölçüde Şirket ile yöneticileri, çalışanları ve bağlı kuruluşları; Uygulamayı kullanmanızdan (veya kullanamamanızdan) doğan ya da bununla ilgili dolaylı, arızi, özel, sonuçsal, cezai veya örnek nitelikte zararlardan ya da veri kaybı, sanal para veya sanal eşya kaybı, kâr kaybı veya itibar kaybından sorumlu olmayacaktır. Sanal para birimleri ve eşyalar gerçek dünya parasal değeri taşımadığından, sanal içeriğin kaybı, kaldırılması veya bozulmasının parasal değeri olmadığını kabul edersiniz. Bu Şartlardaki hiçbir hüküm, geçerli yasa uyarınca hariç tutulamayan veya sınırlandırılamayan sorumluluğu hariç tutmaz veya sınırlamaz.`,
+  },
+  {
+    number: '13.',
+    title: 'UYGULANACAK HUKUK',
+    content: `Bu Şartlar, Türkiye Cumhuriyeti yasalarına tabidir ve bunlara göre yorumlanır. Bu Şartlardan veya Uygulamadan doğan ya da bunlarla ilgili anlaşmazlıkların çözümünde, ikamet ettiğiniz ülkenin yasaları uyarınca sahip olabileceğiniz zorunlu tüketici-koruma haklarına halel gelmeksizin, Türkiye'nin İstanbul Mahkemeleri ve İcra Daireleri yetkilidir.`,
+  },
+  {
+    number: '14.',
+    title: 'ŞARTLARDAKİ DEĞİŞİKLİKLER',
+    content: `Uygulamadaki değişiklikleri, uygulamalarımızı veya yasal gereklilikleri yansıtmak için bu Şartları zaman zaman güncelleyebiliriz. Önemli değişiklikler yaptığımızda yukarıdaki "Son Güncelleme" tarihini güncelleriz ve uygun olduğunda Uygulama içinde bildirim sağlarız. Değişiklikler yürürlüğe girdikten sonra Uygulamayı kullanmaya devam etmeniz, revize edilmiş Şartları kabul ettiğiniz anlamına gelir. Değişiklikleri kabul etmiyorsanız lütfen Uygulamayı kullanmayı bırakın ve hesabınızı silin.`,
+  },
+  {
+    number: '15.',
     title: 'İLETİŞİM',
-    content: `Uygulama ile ilgili destek, öneri ve şikayetleriniz için:
+    content: `Uygulama veya bu Şartlarla ilgili destek, soru ve şikayetleriniz için:
 
 Şirket Ünvanı: ${COMPANY_LEGAL_NAME}
 E-posta: ${SUPPORT_EMAIL}
+Web sitesi: https://cryptohighway.app
 Adres: ${COMPANY_ADDRESS}`,
   },
 ];
