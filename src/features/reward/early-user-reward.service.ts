@@ -33,7 +33,12 @@ import { grantTierRewards } from '../subscription/grant/subscription-grant.servi
 
 const EARLY_USER_TOTAL_SLOTS = 10_000;
 const EARLY_USER_REWARD_GOLD = new Decimal('3000');
-const EARLY_USER_REWARD_ITEMS = ['APS_MASTER', 'OMEGATSU_MASTER', 'FIRE_MASTER'];
+// 2026-07-05 spec: ilk 10k kullanıcı Pro/leverage'da anında 1x işlem açabilsin.
+// KEYBOARD şart (deployment.service resolveKeyboardMultiplier → yoksa 403
+// KEYBOARD_REQUIRED; leverage = level + 1, level 0 = 1x). APS/OMEGATSU çıktı —
+// daha önce grant edilenlerde kalır, oyun içinden hâlâ edinilebilirler
+// (badge.blueprint.ts eski üçlüyü istemeye devam eder; bilinçli ürün kararı).
+const EARLY_USER_REWARD_ITEMS = ['FIRE_MASTER', 'KEYBOARD', 'REFINE_MASTER'];
 const BASIC_APPLE_PRODUCT_ID = 'com.cryptohighway.sub.basic';
 
 export const tryGrantEarlyUserReward = async (userId: string) => {
@@ -139,8 +144,31 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
       //    Bu içerik, spec §19.7 Basic first-grant satırı doldurulana kadar
       //    minimum viable grant olarak durur.
       await addUserItemByCode(tx, user.id, 'GOLD', EARLY_USER_REWARD_GOLD.toNumber());
+      let keyboardUserItemId: string | null = null;
       for (const itemCode of EARLY_USER_REWARD_ITEMS) {
-        await addUserItemByCode(tx, user.id, itemCode, 1);
+        const granted = await addUserItemByCode(tx, user.id, itemCode, 1);
+        if (itemCode === 'KEYBOARD') keyboardUserItemId = granted.id;
+      }
+
+      // 3.5 Keyboard auto-equip (2026-07-05 spec): ilk 10k, klavye TAKILI başlar →
+      // Pro'da anında 1x işlem. resolveKeyboardMultiplier crypto slot'larında (1-3)
+      // slot filtrelemeden arar; slot 1'e koymak yeterli. equipUserItem helper'ı
+      // tx dışı prisma + swap/badge yan etkileri taşıdığından burada KULLANILMAZ;
+      // satır doğrudan tx ile yazılır. Akış earlyUserReward anchor'ı ile idempotent,
+      // yine de unique çakışmalarına karşı upsert (userItemId+gameSlug).
+      if (keyboardUserItemId) {
+        await tx.userItemEquipment.upsert({
+          where: {
+            userItemId_gameSlug: { userItemId: keyboardUserItemId, gameSlug: 'crypto' },
+          },
+          update: {},
+          create: {
+            userId: user.id,
+            userItemId: keyboardUserItemId,
+            gameSlug: 'crypto',
+            slot: 1,
+          },
+        });
       }
 
       // 4. Basic subscription grant (yeni davranış — additive).
