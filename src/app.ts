@@ -64,6 +64,12 @@ import dailyChallengeAdminRouter from './features/daily-challenge/daily-challeng
 
 const app = express();
 app.set('trust proxy', 1);
+// 2026-07-07 — iOS APIClient yalnız 2xx kabul eder (APIClient.swift:189);
+// Express'in otomatik ETag'i eşleşmede 304 + BOŞ gövde döndürüyordu → client
+// response'u decode edemiyor, pair listesi hiç dolmuyordu ("Select Pair boş"
+// bug'ının kök nedeni; nginx log: GET /marketplace/pairs 304 + count:26).
+// ETag kapalı → her istek 200 + tam gövde. Payload'lar küçük, trafik düşük.
+app.set('etag', false);
 
 // LFA-only launch: çekirdek-dışı/gated trading endpoint'leri (p2p/exchange/photon) mount edilmez.
 // GÜVENLİ DEFAULT (audit HIGH): gate VARSAYILAN OLARAK AÇIK — yalnızca env AÇIKÇA
