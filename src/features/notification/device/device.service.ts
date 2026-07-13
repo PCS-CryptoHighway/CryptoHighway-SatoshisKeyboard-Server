@@ -19,12 +19,19 @@ export const createOrRefreshDeviceToken = async (data: unknown) => {
     });
 
     if (existing && existing.userId && existing.userId !== parsed.userId) {
-      throw new HttpError(
-        409,
-        'Device token belongs to another user',
-        undefined,
-        ErrorCode.CONFLICT,
-      );
+      // 2026-07-14 — Cihaz el değiştirmiş (aynı cihazda HESAP DEĞİŞİMİ).
+      // FCM/APNs token cihazı temsil eder; doğru semantik 409 değil sahipliği
+      // DEVRETMEK (endüstri standardı). Eski davranış ikinci hesabın login'ini
+      // kırıyordu: iOS akışı register hatasını fatal sayıyor → "Giriş Başarısız"
+      // (canlı repro: simülatörde uzayzihin → intentionalreader geçişi).
+      // Güvenlik: userId controller'da req.user.uid'den gelir (auth'lu) —
+      // client spoof edemez; token'a fiilen sahip olan cihazın aktif kullanıcısı
+      // yeni sahiptir. Aşağıdaki upsert userId'yi devreder.
+      logger.info('device.create.ownership_transfer', {
+        token: mask(parsed.token),
+        fromUser: existing.userId,
+        toUser: parsed.userId,
+      });
     }
 
     // Transaction: ya hepsi başarılı ya hiçbiri
