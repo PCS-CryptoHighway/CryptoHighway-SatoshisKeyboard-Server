@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { validator } from '../../../core/middlewares/validator';
 import {
+  listStoreItemsRequestSchema,
   createStoreItemRequestSchema,
   deleteStoreItemRequestSchema,
   getStoreItemRequestSchema,
@@ -104,7 +105,8 @@ router.post('/items', validator(createStoreItemRequestSchema), createStoreItemHa
  */
 router.get('/items/:id', validator(getStoreItemRequestSchema), getStoreItemHandler);
 router.delete('/items/:id', validator(deleteStoreItemRequestSchema), deleteStoreItemHandler);
-router.get('/items', validator(listItemRequestSchema), listStoreItemsHandler);
+// Tolerant şema: iOS sort=asc|desc + gameId (çekirdek şema 400'e düşürüyordu).
+router.get('/items', validator(listStoreItemsRequestSchema), listStoreItemsHandler);
 
 /**
  * @openapi
