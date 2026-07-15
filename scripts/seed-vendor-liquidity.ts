@@ -121,6 +121,7 @@ async function main() {
         provider: 'SYSTEM',
         platform: 'SERVER',
         identities: {},
+        status: 'ACTIVE',
         isBot: true,
       },
     });
