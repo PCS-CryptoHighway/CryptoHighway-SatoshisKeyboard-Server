@@ -309,10 +309,11 @@ export const listStoreItem = async (req: ListItemRequest) => {
     }
 
     // Fiyat sıralaması: asc default (en ucuz önce — vitrin standardı);
-    // desc = en pahalı önce. Aggregation fiyat-asc çekildiği için asc'de
-    // ekstra iş yok; desc'te best-ask'e göre tersine çevrilir.
+    // desc = en pahalı önce. iOS 'price:desc' formatında gönderir (çekirdek
+    // şema mirası), curl/yeni istemciler düz 'desc' — İKİSİ DE kabul.
+    const sortDir = String(sort ?? '').toLowerCase().endsWith('desc') ? 'desc' : 'asc';
     const aggregated = Array.from(byItem.values());
-    if (String(sort) === 'desc') {
+    if (sortDir === 'desc') {
       aggregated.sort((x, y) => Number(y.price ?? 0) - Number(x.price ?? 0));
     }
 
