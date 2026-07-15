@@ -266,13 +266,17 @@ export const listStoreItem = async (req: ListItemRequest) => {
   // 2026-07-16 — sort (asc|desc, fiyat) ve gameId parametreleri proxy
   // yeniden-yazımında (split-brain fix) sessizce düşmüştü: iOS'un fiyat
   // sıralama okları ve oyun sekmeleri çalışmıyordu.
-  const { search, limit, sort } = req.query;
+  const { search, sort } = req.query;
   const gameId = (req.query as { gameId?: string }).gameId;
   try {
     logger.debug('storeItem.list.start.proxy', { limit, search });
     ensurePermission('storeItem/QUERY', { allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'] });
     
-    const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+    // Aggregated vitrin: katalog küçük (≤100 item) ve proxy cursor
+    // pagination desteklemiyor (cursor:null) — istemcinin limit=10'u
+    // listeyi sessizce 10 item'a kırpıyordu ("neden full liste gelmiyor").
+    // Tam set döner; 100 güvenlik tavanı.
+    const take = 100;
 
     // 2026-07-16 — Vitrin AGGREGATE: aynı item'ın kademeli emirleri (örn.
     // vendor 3 fiyat seviyesi) ayrı satırlar olarak listeyi dolduruyordu.
