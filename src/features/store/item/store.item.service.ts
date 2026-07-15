@@ -269,29 +269,48 @@ export const listStoreItem = async (req: ListItemRequest) => {
     ensurePermission('storeItem/QUERY', { allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'] });
     
     const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
-    
+
+    // 2026-07-16 — Vitrin AGGREGATE: aynı item'ın kademeli emirleri (örn.
+    // vendor 3 fiyat seviyesi) ayrı satırlar olarak listeyi dolduruyordu.
+    // Item başına TEK satır: en iyi (en ucuz) ask + toplam adet. id = en ucuz
+    // emrin id'si (bid/detail eski akışları çalışmaya devam eder). PARTIAL
+    // dahil (remainingQty>0 olan kısmi dolmuş emir hâlâ satılıktır). Fiyat
+    // sıralı çekildiği için grupta ilk görülen emir = en ucuz olan.
     const deployments = await prisma.marketDeployment.findMany({
       where: {
         side: 'SELL',
-        status: MarketDeploymentStatus.OPEN,
+        status: { in: [MarketDeploymentStatus.OPEN, MarketDeploymentStatus.PARTIAL] },
         remainingQty: { gt: 0 }
       },
       include: {
         user: true,
         techNetwork: { include: { baseItem: true } }
       },
-      take: take,
-      orderBy: { createdAt: 'desc' }
+      orderBy: [{ price: 'asc' }, { createdAt: 'asc' }]
     });
-    
-    const mappedData = deployments.map(d => ({
+
+    const byItem = new Map<string, (typeof deployments)[number] & { totalQty: number }>();
+    for (const d of deployments) {
+      const key = d.techNetwork.baseItemId;
+      const existing = byItem.get(key);
+      if (existing) {
+        existing.totalQty += d.remainingQty;
+      } else {
+        byItem.set(key, Object.assign(d, { totalQty: d.remainingQty }));
+      }
+    }
+
+    const mappedData = Array.from(byItem.values()).slice(0, take).map(d => ({
       id: d.id,
       userItemId: d.reservedItemId ?? '',
       sellerId: d.userId,
       currency: 'GOLD',
       price: d.price ?? new Prisma.Decimal(0),
-      quantity: d.remainingQty,
+      quantity: d.totalQty,
       itemId: d.techNetwork.baseItemId,
+      // iOS ItemIcon yerel pixel-art eşlemesi için (placeholder URL'lere
+      // düşmemek adına) itemCode da döner.
+      itemCode: d.techNetwork.baseItem.itemCode,
       name: d.techNetwork.baseItem.name,
       description: d.techNetwork.baseItem.description,
       imageUrl: d.techNetwork.baseItem.imageUrl,
