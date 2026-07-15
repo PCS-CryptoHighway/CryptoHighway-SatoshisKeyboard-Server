@@ -263,7 +263,10 @@ export const purchaseStoreItem = async (storeItemId: string, buyerId: string) =>
 };
 
 export const listStoreItem = async (req: ListItemRequest) => {
-  const { search, limit } = req.query;
+  // 2026-07-16 — sort (asc|desc, fiyat) ve gameId parametreleri proxy
+  // yeniden-yazımında (split-brain fix) sessizce düşmüştü: iOS'un fiyat
+  // sıralama okları ve oyun sekmeleri çalışmıyordu.
+  const { search, limit, sort, gameId } = req.query;
   try {
     logger.debug('storeItem.list.start.proxy', { limit, search });
     ensurePermission('storeItem/QUERY', { allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'] });
@@ -289,8 +292,12 @@ export const listStoreItem = async (req: ListItemRequest) => {
       orderBy: [{ price: 'asc' }, { createdAt: 'asc' }]
     });
 
+    const gameFiltered = gameId
+      ? deployments.filter(d => d.techNetwork.baseItem.gameId === String(gameId))
+      : deployments;
+
     const byItem = new Map<string, (typeof deployments)[number] & { totalQty: number }>();
-    for (const d of deployments) {
+    for (const d of gameFiltered) {
       const key = d.techNetwork.baseItemId;
       const existing = byItem.get(key);
       if (existing) {
@@ -300,7 +307,15 @@ export const listStoreItem = async (req: ListItemRequest) => {
       }
     }
 
-    const mappedData = Array.from(byItem.values()).slice(0, take).map(d => ({
+    // Fiyat sıralaması: asc default (en ucuz önce — vitrin standardı);
+    // desc = en pahalı önce. Aggregation fiyat-asc çekildiği için asc'de
+    // ekstra iş yok; desc'te best-ask'e göre tersine çevrilir.
+    const aggregated = Array.from(byItem.values());
+    if (String(sort) === 'desc') {
+      aggregated.sort((x, y) => Number(y.price ?? 0) - Number(x.price ?? 0));
+    }
+
+    const mappedData = aggregated.slice(0, take).map(d => ({
       id: d.id,
       userItemId: d.reservedItemId ?? '',
       sellerId: d.userId,
