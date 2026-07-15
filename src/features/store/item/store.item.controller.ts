@@ -13,6 +13,7 @@ import {
 import { CreateStoreItemCommand } from './store.item.types';
 import { HttpError } from '../../../core/types/error';
 import { listItemRequestSchema } from '../../../core/types/schema';
+import { listStoreItemsRequestSchema } from './store.item.schema';
 export const createStoreItemHandler = async (
   req: AuthRequest,
   res: Response,
@@ -66,7 +67,7 @@ export const listStoreItemsHandler = async (
   res: Response,
   next: NextFunction,
 ) => {
-  const query = listItemRequestSchema.parse({ query: req.query });
+  const query = listStoreItemsRequestSchema.parse({ query: req.query });
   try {
     const result = await listStoreItem(query);
     res.status(200).json(result);

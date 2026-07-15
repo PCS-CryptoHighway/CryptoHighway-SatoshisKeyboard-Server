@@ -266,7 +266,8 @@ export const listStoreItem = async (req: ListItemRequest) => {
   // 2026-07-16 — sort (asc|desc, fiyat) ve gameId parametreleri proxy
   // yeniden-yazımında (split-brain fix) sessizce düşmüştü: iOS'un fiyat
   // sıralama okları ve oyun sekmeleri çalışmıyordu.
-  const { search, limit, sort, gameId } = req.query;
+  const { search, limit, sort } = req.query;
+  const gameId = (req.query as { gameId?: string }).gameId;
   try {
     logger.debug('storeItem.list.start.proxy', { limit, search });
     ensurePermission('storeItem/QUERY', { allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'] });

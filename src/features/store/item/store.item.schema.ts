@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client';
+import { listItemRequestSchema } from '../../../core/types/schema';
 import { z } from 'zod';
 import { idParamSchema } from '../../../core/types/schema';
 
@@ -69,4 +70,15 @@ export const bidStoreItemCommandSchema = z.object({
     })
     .transform(val => new Prisma.Decimal(val)),
   note: z.string().optional(),
+});
+
+// 2026-07-16 — Merchant Zone listesi için tolerant şema. Çekirdek şemanın
+// sort'u 'alan:asc' formatı dayatıyor; iOS fiyat okları düz 'asc'/'desc'
+// gönderir (ok'a basmak 400'e düşüyordu). gameId da çekirdekte olmadığından
+// zod tarafından siliniyordu (oyun sekmeleri filtresiz kalıyordu).
+export const listStoreItemsRequestSchema = listItemRequestSchema.extend({
+  query: listItemRequestSchema.shape.query.extend({
+    sort: z.string().optional(),
+    gameId: z.string().optional(),
+  }),
 });
