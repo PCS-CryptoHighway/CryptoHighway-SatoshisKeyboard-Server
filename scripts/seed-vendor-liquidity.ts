@@ -165,8 +165,14 @@ async function main() {
 }
 
 main()
-  .catch(e => {
-    console.error('HATA:', e);
-    process.exit(1);
+  .then(async () => {
+    await prisma.$disconnect();
+    // Deployment servisi import'u BullMQ/Redis bağlantısı açar ve süreci
+    // canlı tutar — iş bitince açık çıkış şart.
+    process.exit(0);
   })
-  .finally(() => prisma.$disconnect());
+  .catch(async e => {
+    console.error('HATA:', e);
+    await prisma.$disconnect();
+    process.exit(1);
+  });
