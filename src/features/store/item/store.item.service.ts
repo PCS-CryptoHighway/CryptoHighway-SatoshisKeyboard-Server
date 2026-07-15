@@ -269,7 +269,7 @@ export const listStoreItem = async (req: ListItemRequest) => {
   const { search, sort } = req.query;
   const gameId = (req.query as { gameId?: string }).gameId;
   try {
-    logger.debug('storeItem.list.start.proxy', { limit, search });
+    logger.debug('storeItem.list.start.proxy', { search, sort });
     ensurePermission('storeItem/QUERY', { allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'] });
     
     // Aggregated vitrin: katalog küçük (≤100 item) ve proxy cursor
