@@ -43,10 +43,13 @@ export type TradePairView = {
   baseItemId: string;
   baseItemName: string;
   baseItemImageUrl: string | null;
+  /// iOS ItemIcon yerel pixel-art eşlemesi (2026-07-16)
+  baseItemCode: string | null;
   quoteAsset: NetworkQuoteAsset;
   quoteItemId: string | null;
   quoteItemName: string | null;
   quoteItemImageUrl: string | null;
+  quoteItemCode: string | null;
   status: string;
   minQuantity: number;
   lastPrice: string | null;

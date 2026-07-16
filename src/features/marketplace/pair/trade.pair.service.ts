@@ -19,8 +19,8 @@ export async function listTradePairs(): Promise<{ data: TradePairView[] }> {
     const pairs = await prisma.techNetwork.findMany({
       where: { status: TechNetworkStatus.ACTIVE },
       include: {
-        baseItem: { select: { id: true, name: true, imageUrl: true } },
-        quoteItem: { select: { id: true, name: true, imageUrl: true } },
+        baseItem: { select: { id: true, name: true, imageUrl: true, itemCode: true } },
+        quoteItem: { select: { id: true, name: true, imageUrl: true, itemCode: true } },
       },
       orderBy: { volume24h: 'desc' },
     });
@@ -49,8 +49,8 @@ export async function listPairsForItem(baseItemId: string): Promise<{ data: Trad
         status: TechNetworkStatus.ACTIVE,
       },
       include: {
-        baseItem: { select: { id: true, name: true, imageUrl: true } },
-        quoteItem: { select: { id: true, name: true, imageUrl: true } },
+        baseItem: { select: { id: true, name: true, imageUrl: true, itemCode: true } },
+        quoteItem: { select: { id: true, name: true, imageUrl: true, itemCode: true } },
       },
       orderBy: { volume24h: 'desc' },
     });
@@ -78,7 +78,7 @@ export async function listTradeableItems(): Promise<{
     const pairs = await prisma.techNetwork.findMany({
       where: { status: TechNetworkStatus.ACTIVE },
       select: {
-        baseItem: { select: { id: true, name: true, imageUrl: true } },
+        baseItem: { select: { id: true, name: true, imageUrl: true, itemCode: true } },
       },
       distinct: ['baseItemId'],
     });
@@ -103,8 +103,8 @@ export async function getTradePair(id: string): Promise<TradePairView> {
     const pair = await prisma.techNetwork.findUnique({
       where: { id },
       include: {
-        baseItem: { select: { id: true, name: true, imageUrl: true } },
-        quoteItem: { select: { id: true, name: true, imageUrl: true } },
+        baseItem: { select: { id: true, name: true, imageUrl: true, itemCode: true } },
+        quoteItem: { select: { id: true, name: true, imageUrl: true, itemCode: true } },
       },
     });
 
@@ -135,7 +135,7 @@ export async function createTradePair(cmd: {
     // Validate base item exists
     const baseItem = await prisma.item.findUnique({
       where: { id: cmd.baseItemId },
-      select: { id: true, name: true, imageUrl: true },
+      select: { id: true, name: true, imageUrl: true, itemCode: true },
     });
 
     if (!baseItem) {
@@ -150,7 +150,7 @@ export async function createTradePair(cmd: {
       }
       quoteItem = await prisma.item.findUnique({
         where: { id: cmd.quoteItemId },
-        select: { id: true, name: true, imageUrl: true },
+        select: { id: true, name: true, imageUrl: true, itemCode: true },
       });
       if (!quoteItem) {
         throw new HttpError(404, 'Quote item not found');
@@ -179,10 +179,13 @@ export async function createTradePair(cmd: {
       baseItemId: pair.baseItemId,
       baseItemName: baseItem.name,
       baseItemImageUrl: baseItem.imageUrl,
+      // iOS ItemIcon yerel pixel-art eşlemesi için (2026-07-16)
+      baseItemCode: baseItem.itemCode,
       quoteAsset: pair.quoteAsset,
       quoteItemId: pair.quoteItemId,
       quoteItemName: isUSD ? 'P1X' : (quoteItem?.name ?? null),
       quoteItemImageUrl: isUSD ? usdImageUrl : (quoteItem?.imageUrl ?? null),
+      quoteItemCode: isUSD ? null : (quoteItem?.itemCode ?? null),
       status: pair.status,
       minQuantity: pair.minQuantity,
       lastPrice: null,
@@ -364,10 +367,13 @@ function mapToTradePairView(pair: any): TradePairView {
     baseItemId: pair.baseItemId,
     baseItemName: pair.baseItem.name,
     baseItemImageUrl: pair.baseItem.imageUrl,
+    // iOS ItemIcon yerel pixel-art eşlemesi için (2026-07-16)
+    baseItemCode: pair.baseItem.itemCode,
     quoteAsset: pair.quoteAsset,
     quoteItemId: pair.quoteItemId,
     quoteItemName: isUSD ? 'P1X' : (pair.quoteItem?.name ?? null),
     quoteItemImageUrl: isUSD ? usdImageUrl : (pair.quoteItem?.imageUrl ?? null),
+    quoteItemCode: isUSD ? null : (pair.quoteItem?.itemCode ?? null),
     status: pair.status,
     minQuantity: pair.minQuantity,
     lastPrice: pair.lastPrice?.toString() ?? null,
