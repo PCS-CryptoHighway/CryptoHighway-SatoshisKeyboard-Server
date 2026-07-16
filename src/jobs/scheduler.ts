@@ -8,6 +8,7 @@ import { distributeLeaderboardRewards } from '../features/leaderboard/reward/lea
 import { processExpiredMarketOrders } from './market.deployment.expiration.job';
 import { processCoinGeckoProxy } from './coingecko.proxy.job';
 import { scanExpiredGracePeriodsAndSuspend } from '../features/refund/refund.service';
+import { rollupUserSegments, rollupDailyKpi } from '../features/analytics/segment.service';
 import { processMonthlySubscriptionGrants } from './subscription-monthly-grant.job';
 // LFA cycle reset is now handled by lfa-leaderboard-reward.worker.ts cron jobs
 
@@ -207,5 +208,21 @@ export const initializeJobs = () => {
     },
   );
 
-  logger.info('Scheduler service initialized. [10] jobs running.');
+  // FAZ-0 — UserSegment + günlük KPI rollup, 04:00 UTC
+  cron.schedule(
+    '0 4 * * *',
+    async () => {
+      logger.info('cron:faz0.rollup.triggered');
+      try {
+        const seg = await rollupUserSegments();
+        const kpi = await rollupDailyKpi();
+        logger.info('cron:faz0.rollup.completed', { segments: seg.updated, dau: kpi.dau });
+      } catch (err) {
+        logger.error('cron:faz0.rollup.failed', { error: err });
+      }
+    },
+    { timezone: 'UTC' },
+  );
+
+  logger.info('Scheduler service initialized. [11] jobs running.');
 };

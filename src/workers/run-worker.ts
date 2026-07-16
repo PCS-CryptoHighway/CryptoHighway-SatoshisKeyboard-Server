@@ -15,6 +15,7 @@ import { processPushBatch } from '../features/notification/push/push.service';
 import { NotificationEventWorker } from './notification-event.worker';
 import { LeaderboardWorker } from './leaderboard.worker';
 import { RewardWorker } from './reward.worker';
+import { AnalyticsWorker } from './analytics.worker';
 
 import { MarketDeploymentWorker } from './market.deployment.worker';
 import { startLFADecayWorker } from './lfa-decay.worker';
@@ -65,12 +66,14 @@ import { startLFALeaderboardRewardWorker } from './lfa-leaderboard-reward.worker
   const notificationEventWorker = new NotificationEventWorker();
   const leaderboardWorker = new LeaderboardWorker();
   const rewardWorker = new RewardWorker();
+  const analyticsWorker = new AnalyticsWorker(); // FAZ-0
 
   await campaignWorker.start();
   await pushWorker.start();
   await notificationEventWorker.start();
   await leaderboardWorker.start();
   await rewardWorker.start();
+  await analyticsWorker.start();
 
   // initializeJobs() runs only in the API process (server.ts) — not in worker
   // to avoid duplicate CoinGecko requests and rate limiting

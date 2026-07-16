@@ -1,0 +1,148 @@
+/**
+ * FeatureFlag servisi — FAZ-0 dark-launch altyapısı.
+ *
+ * Master plan kuralı: her yeni özellik kendi `*_ENABLED` flag'iyle kapalı
+ * doğar; review'dan geçmiş özelliği sonradan açmak App Store 2.3.1 ihlali
+ * değildir. Rollout deterministik: hash(userId + key) % 100 < rolloutPercent
+ * → aynı kullanıcı her zaman aynı sonucu görür (flap yok).
+ *
+ * Cache: Redis 60s (tüm flag seti tek anahtar) — flag okuma sıcak yolda
+ * (her istemci açılışı) DB'ye inmez. Redis yoksa/patlarsa DB fallback.
+ */
+
+import { createHash } from 'crypto';
+import prisma from '../../core/config/db';
+import redisClient from '../../core/config/redis';
+import logger from '../../core/config/logger';
+import { HttpError } from '../../core/types/error';
+import { ensurePermission } from '../../core/services/permission.service';
+
+const CACHE_KEY = 'feature-flags:all';
+const CACHE_TTL_SECONDS = 60;
+
+export interface FlagRow {
+  key: string;
+  enabled: boolean;
+  rolloutPercent: number;
+  payload: unknown;
+}
+
+/** FAZ-1..5 flag'leri — migrate sonrası seed (hepsi kapalı doğar). */
+export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }> = [
+  { key: 'OFFERS_ENABLED', description: 'FAZ-1 Onboarding & Caravan 2.0 offers rail' },
+  { key: 'DAILY_ENABLED', description: 'FAZ-2 Daily return (login track + quests)' },
+  { key: 'ADS_ENABLED', description: 'FAZ-2 Rewarded ads placements' },
+  { key: 'SEASON_ENABLED', description: 'FAZ-3 Highway Pass season' },
+  { key: 'EVENTS_ENABLED', description: 'FAZ-4 LiveOps events & tournaments' },
+  { key: 'VIP_ENABLED', description: 'FAZ-5 VIP depth' },
+];
+
+async function loadAllFlags(): Promise<FlagRow[]> {
+  // Redis cache dene — hatada sessizce DB'ye düş (cache asla hard-dependency değil).
+  try {
+    const cached = await redisClient.get(CACHE_KEY);
+    if (cached) return JSON.parse(cached) as FlagRow[];
+  } catch (err) {
+    logger.warn('featureFlag.cache.read_failed', { err: String(err) });
+  }
+
+  const rows = await prisma.featureFlag.findMany({
+    select: { key: true, enabled: true, rolloutPercent: true, payload: true },
+  });
+
+  try {
+    await redisClient.set(CACHE_KEY, JSON.stringify(rows), { EX: CACHE_TTL_SECONDS });
+  } catch (err) {
+    logger.warn('featureFlag.cache.write_failed', { err: String(err) });
+  }
+  return rows;
+}
+
+async function invalidateCache(): Promise<void> {
+  try {
+    await redisClient.del(CACHE_KEY);
+  } catch (err) {
+    logger.warn('featureFlag.cache.invalidate_failed', { err: String(err) });
+  }
+}
+
+/** Deterministik yüzde-dilim: hash(userId+key) % 100. */
+export function rolloutBucket(userId: string, key: string): number {
+  const digest = createHash('sha256').update(`${userId}:${key}`).digest();
+  return digest.readUInt32BE(0) % 100;
+}
+
+/** Kullanıcı için evaluate edilmiş flag seti (istemcinin tek okuma ucu). */
+export async function evaluateFlagsForUser(
+  userId: string,
+): Promise<Record<string, { enabled: boolean; payload?: unknown }>> {
+  const rows = await loadAllFlags();
+  const out: Record<string, { enabled: boolean; payload?: unknown }> = {};
+  for (const row of rows) {
+    const on =
+      row.enabled && (row.rolloutPercent >= 100 || rolloutBucket(userId, row.key) < row.rolloutPercent);
+    out[row.key] = { enabled: on, payload: on ? (row.payload ?? undefined) : undefined };
+  }
+  return out;
+}
+
+// ── Admin CRUD ──────────────────────────────────────────────────────────────
+
+export async function upsertFlag(cmd: {
+  key: string;
+  enabled?: boolean;
+  rolloutPercent?: number;
+  payload?: unknown;
+  description?: string;
+}) {
+  ensurePermission('featureFlag/WRITE', { allowRoles: ['ADMIN'] });
+  if (
+    cmd.rolloutPercent !== undefined &&
+    (cmd.rolloutPercent < 0 || cmd.rolloutPercent > 100)
+  ) {
+    throw new HttpError(400, 'rolloutPercent must be within 0-100');
+  }
+  const flag = await prisma.featureFlag.upsert({
+    where: { key: cmd.key },
+    update: {
+      enabled: cmd.enabled,
+      rolloutPercent: cmd.rolloutPercent,
+      payload: cmd.payload as never,
+      description: cmd.description,
+    },
+    create: {
+      key: cmd.key,
+      enabled: cmd.enabled ?? false,
+      rolloutPercent: cmd.rolloutPercent ?? 100,
+      payload: cmd.payload as never,
+      description: cmd.description,
+    },
+  });
+  await invalidateCache();
+  logger.info('featureFlag.upserted', {
+    key: flag.key,
+    enabled: flag.enabled,
+    rolloutPercent: flag.rolloutPercent,
+  });
+  return flag;
+}
+
+export async function listFlags() {
+  ensurePermission('featureFlag/READ', { allowRoles: ['ADMIN'] });
+  return prisma.featureFlag.findMany({ orderBy: { key: 'asc' } });
+}
+
+/** Idempotent faz-flag seed'i (deploy sonrası bir kez çağrılır). */
+export async function seedPhaseFlags(): Promise<number> {
+  let created = 0;
+  for (const seed of PHASE_FLAG_SEED) {
+    const existing = await prisma.featureFlag.findUnique({ where: { key: seed.key } });
+    if (existing) continue;
+    await prisma.featureFlag.create({
+      data: { key: seed.key, enabled: false, rolloutPercent: 100, description: seed.description },
+    });
+    created++;
+  }
+  if (created > 0) await invalidateCache();
+  return created;
+}

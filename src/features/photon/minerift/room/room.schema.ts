@@ -87,7 +87,8 @@ export const submitScoreCommandSchema = z.object({
 export const mineRequestSchema = z.object({
   body: z.object({
     tier: z.enum(['TIER_1', 'TIER_2', 'TIER_3']),
-    usdMultiplier: z.number().positive().default(1),
+    // FAZ-0: unbounded P1X mint kapatıldı (audit: sınırsız usdMultiplier)
+    usdMultiplier: z.number().positive().max(10).default(1),
     dimension: z.union([z.literal(1), z.literal(2)]).default(1),
   }),
 });
@@ -96,6 +97,7 @@ export const mineCommandSchema = z.object({
   photonRoomId: z.string().min(1, 'Photon Room ID is required'),
   tier: z.enum(['TIER_1', 'TIER_2', 'TIER_3']),
   userId: z.string().min(1, 'User ID is required'),
-  usdMultiplier: z.number().positive().default(1),
+  // FAZ-0: unbounded P1X mint kapatıldı (audit: sınırsız usdMultiplier)
+    usdMultiplier: z.number().positive().max(10).default(1),
   dimension: z.union([z.literal(1), z.literal(2)]).default(1),
 });

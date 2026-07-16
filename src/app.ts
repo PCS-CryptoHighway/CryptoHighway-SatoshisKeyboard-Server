@@ -14,6 +14,9 @@ import categoryRouter from './features/category/category.route';
 import gameRouter from './features/game/game.route';
 import itemRouter from './features/item/item.route';
 import configurationRouter from './features/configuration/configuration.route';
+import featureFlagRouter from './features/configuration/feature-flag.route';
+import analyticsRouter from './features/analytics/analytics.route';
+import experimentRouter from './features/experiment/experiment.route';
 import caravanRouter from './features/caravan/caravan.route';
 import caravanPublicRouter from './features/caravan/caravan.public.route';
 import storeRouter from './features/store/item/store.item.route';
@@ -166,6 +169,10 @@ app.use('/categories', categoryRouter);
 app.use('/games', gameRouter);
 app.use('/items', itemRouter);
 app.use('/configurations', configurationRouter);
+// FAZ-0 — dark-launch altyapısı (remote-config / ilk-parti analytics / A-B)
+app.use('/config', featureFlagRouter);
+app.use('/analytics', analyticsRouter);
+app.use('/experiments', experimentRouter);
 app.use('/caravan', caravanRouter);
 // P2P currency exchange (PCS/USD/USDT + ONCHAIN_IN) — LFA-only launch'ta gate.
 // Kod latent kalır; post-launch Gold Auction House'a dönüştürülür (plan §16.1).
