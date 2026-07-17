@@ -1703,6 +1703,7 @@ enum Platform {
 enum PurchaseType {
   TOPUP
   ITEM
+  PACK
 }
 
 enum PurchaseStatus {
@@ -2352,4 +2353,25 @@ model EconomyMutation {
 
   @@index([userId, createdAt])
   @@index([source, createdAt])
+}
+
+/// FAZ-1 — çok-içerikli satın alma paketi (Genesis Founder, Starter v2...).
+/// İçerik data-driven: gold + itemsJson [{itemCode, quantity, level}].
+/// Grant, EconomyService.applyMutation fasadından geçer (idempotent,
+/// P1X-satılmaz invariantı otomatik uygulanır — pack ASLA P1X veremez).
+model PackDefinition {
+  id                 String   @id @default(uuid())
+  key                String   @unique
+  appleProductId     String   @unique
+  googleProductId    String   @unique
+  name               String
+  description        String?
+  gold               Int      @default(0)
+  itemsJson          Json?
+  priceUsd           Float    @default(0)
+  active             Boolean  @default(false)
+  /// null = süresiz; N = kullanıcının createdAt'inden itibaren N saatlik pencere (Founder 72)
+  founderWindowHours Int?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 }

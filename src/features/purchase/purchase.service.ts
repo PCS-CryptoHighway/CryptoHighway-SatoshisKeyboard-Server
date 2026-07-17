@@ -7,6 +7,7 @@ import storeProviderService from '../store-provider';
 import prisma from '../../core/config/db';
 import { PaymentProvider, PurchaseStatus, PurchaseType } from '@prisma/client';
 import { addItemToUser, addItemToUserWithQuantity } from '../item/item.service';
+import { applyMutationTx } from '../memoryCore/economy.service';
 import { depositFunds } from '../memoryCore/memoryCore.service';
 import { getTopUp } from '../caravan/topup/caravan.topup.service';
 import { getCaravanItem } from '../caravan/item/caravan.item.service';
@@ -39,7 +40,18 @@ type TopupTransactionPayload = {
   itemId?: string; // GOLD currency için item ID
 };
 
-export type TransactionPayload = ItemTransactionPayload | TopupTransactionPayload;
+type PackTransactionPayload = {
+  type: 'PACK';
+  packId: string;
+  packKey: string;
+  gold: number;
+  items: Array<{ itemCode: string; quantity: number; level?: number }>;
+};
+
+export type TransactionPayload =
+  | ItemTransactionPayload
+  | TopupTransactionPayload
+  | PackTransactionPayload;
 
 export const purchase = async (data: unknown) => {
   try {
@@ -47,7 +59,7 @@ export const purchase = async (data: unknown) => {
     const command = validate(createPurhaseCommandSchema, data);
     logger.debug('purchase.start', { command });
     let providerProductId: string;
-    let transactionPayload: ItemTransactionPayload | TopupTransactionPayload;
+    let transactionPayload: TransactionPayload;
 
     if (command.type === PurchaseType.ITEM) {
       let item;
@@ -85,6 +97,27 @@ export const purchase = async (data: unknown) => {
       providerProductId =
         command.provider === PaymentProvider.APPLE ? item.appleProductId : item.googleProductId;
       transactionPayload = { type: PurchaseType.ITEM, itemId: item.itemId };
+    } else if (command.type === PurchaseType.PACK) {
+      // FAZ-1 — paket tanımı product id ile bulunur (aktif olmalı).
+      const pack = await prisma.packDefinition.findFirst({
+        where: {
+          active: true,
+          OR: [
+            { appleProductId: command.packProductId },
+            { googleProductId: command.packProductId },
+          ],
+        },
+      });
+      if (!pack) throw new HttpError(404, 'Pack not found or inactive');
+      providerProductId =
+        command.provider === PaymentProvider.APPLE ? pack.appleProductId : pack.googleProductId;
+      transactionPayload = {
+        type: PurchaseType.PACK,
+        packId: pack.id,
+        packKey: pack.key,
+        gold: pack.gold,
+        items: (pack.itemsJson as PackTransactionPayload['items'] | null) ?? [],
+      };
     } else {
       const topup = await getTopUp(command.topupId);
       providerProductId =
@@ -262,7 +295,7 @@ export const purchase = async (data: unknown) => {
 
 const _processPurchaseTransaction = async (
   data: FullPurchaseData,
-  payload: ItemTransactionPayload | TopupTransactionPayload,
+  payload: TransactionPayload,
 ) => {
   try {
     const result = await prisma.$transaction(async tx => {
@@ -277,6 +310,25 @@ const _processPurchaseTransaction = async (
 
       if (payload.type === PurchaseType.ITEM) {
         await addItemToUser(tx, data.userId, payload.itemId);
+      } else if (payload.type === PurchaseType.PACK) {
+        // FAZ-1 — çok-içerik grant tek kapıdan: EconomyService fasadı
+        // (EconomyMutation idempotency + audit; kind/source KPI kırılımı).
+        await applyMutationTx(tx, {
+          userId: data.userId,
+          kind: 'IAP_GRANT',
+          source: 'IAP',
+          deltaGold: payload.gold,
+          items: payload.items,
+          idempotencyKey: `iap:${data.provider}:${data.transactionId}`,
+          refId: purchase.id,
+          description: `Pack grant: ${payload.packKey}`,
+        });
+        logger.info('purchase.pack.granted', {
+          userId: data.userId,
+          packKey: payload.packKey,
+          gold: payload.gold,
+          items: payload.items.length,
+        });
       } else if (payload.type === PurchaseType.TOPUP) {
         // GOLD currency ise UserItem olarak ekle, değilse memoryCore'a deposit et
         if (payload.currency === 'GOLD' && payload.itemId) {

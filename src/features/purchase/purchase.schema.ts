@@ -39,9 +39,17 @@ export const topupPurchaseCommandSchema = baseCommandSchema.extend({
   topupId: z.string(),
 });
 
+/// FAZ-1 — çok-içerikli paket satın alma (Genesis Founder vb.).
+/// packProductId = Apple/Google product id (istemci StoreKit'ten bilir).
+export const packPurchaseCommandSchema = baseCommandSchema.extend({
+  type: z.literal(PurchaseType.PACK),
+  packProductId: z.string(),
+});
+
 export const createPurhaseCommandSchema = z.discriminatedUnion('type', [
   itemPurchaseCommandSchema,
   topupPurchaseCommandSchema,
+  packPurchaseCommandSchema,
 ]);
 
 export type PurchaseCommand = z.infer<typeof createPurhaseCommandSchema>;
