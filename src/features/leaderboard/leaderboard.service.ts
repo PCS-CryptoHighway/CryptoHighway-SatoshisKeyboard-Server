@@ -347,8 +347,44 @@ const getLfaLeaderboard = async (req: ListItemRequest) => {
         avatarUrl: row.user.avatarUrl ?? '',
         score: row.bestScore.toString(),
         mr: row.mr.toString(),
+        _userId: row.userId,
       }),
     });
+
+    // Sergi sahnesi (Ryu Etkisi B5) — sayfadaki kullanıcıların sahip olduğu
+    // kimlik hatları rozet olarak eklenir. SATIR KOZMETİĞİ: sıralama/skor
+    // sorgusuna sıfır etki (ayrı, sayfa-boyutlu tek indexli sorgu).
+    const pageUserIds = (result.data as Array<{ _userId?: string }>)
+      .map(r => r._userId)
+      .filter((v): v is string => Boolean(v));
+    if (pageUserIds.length > 0) {
+      const identityItems = await prisma.userItem.findMany({
+        where: {
+          userId: { in: pageUserIds },
+          quantity: { gt: 0 },
+          item: {
+            OR: [
+              { itemCode: { startsWith: 'BUSHIDO_' } },
+              { itemCode: { startsWith: 'TEMPEST_' } },
+            ],
+          },
+        },
+        select: { userId: true, item: { select: { itemCode: true } } },
+      });
+      const badgesByUser = new Map<string, Set<string>>();
+      for (const ui of identityItems) {
+        const line = ui.item.itemCode.startsWith('BUSHIDO_') ? 'bushido' : 'tempest';
+        if (!badgesByUser.has(ui.userId)) badgesByUser.set(ui.userId, new Set());
+        badgesByUser.get(ui.userId)!.add(line);
+      }
+      for (const r of result.data as Array<{ _userId?: string; identityBadges?: string[] }>) {
+        if (r._userId) {
+          const badges = badgesByUser.get(r._userId);
+          if (badges?.size) r.identityBadges = [...badges].sort();
+        }
+        delete r._userId; // iç alan cevaba sızmasın
+      }
+    }
 
     logger.info('lfaLeaderboard.get.success', { count: result.data.length });
     return result;
