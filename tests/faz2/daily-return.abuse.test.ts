@@ -227,6 +227,16 @@ describe('Daily Return — savunma invariantları', () => {
         statusCode: 403,
         code: 'NOT_AVAILABLE',
       });
+
+      // SIZINTI KORUMASI: allowUserIds istemciye giden payload'da ASLA yer almaz
+      // (denetim bulgusu — /config/flags cevabında UID listesi sızıyordu).
+      const { evaluateFlagsForUser } = await import(
+        '../../src/features/configuration/feature-flag.service'
+      );
+      const flags = await evaluateFlagsForUser(allowUser);
+      expect(flags.DAILY_ENABLED.enabled).toBe(true);
+      expect(JSON.stringify(flags)).not.toContain('allowUserIds');
+      expect(JSON.stringify(flags)).not.toContain(allowUser);
     } finally {
       await prisma.featureFlag.update({
         where: { key: 'DAILY_ENABLED' },

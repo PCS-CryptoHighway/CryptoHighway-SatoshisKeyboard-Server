@@ -20,6 +20,7 @@
 
 import { Prisma } from '@prisma/client';
 import prisma from '../../core/config/db';
+import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
 import { toUtcMidnight, DAY_MS } from '../../utils/time';
 import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
@@ -134,6 +135,13 @@ export async function claimDaily(
 
   try {
     return await prisma.$transaction(async tx => {
+      // Kullanıcı-başına seri kilit (denetim bulgusu #8): [userId, dayKeyUtc]
+      // unique'i FARKLI dayKey'lere düşen iki isteği serileştiremez —
+      // 23:59:59.99 + 00:00:00.01 çifti aynı cycleDay slotunu iki kez grant
+      // edebilirdi. Advisory xact lock tx sonunda otomatik bırakılır.
+      // ::text cast'i şart — fonksiyon void döner, Prisma deserialize edemez.
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}))::text`;
+
       const prev = await tx.dailyReturnClaim.findFirst({
         where: { userId },
         orderBy: { dayKeyUtc: 'desc' },
@@ -163,7 +171,7 @@ export async function claimDaily(
       });
 
       // deltaP1x HİÇ geçilmez — Daily Return P1X'e şema seviyesinde kapalı.
-      const { mutationId } = await applyMutationTx(tx, {
+      const { mutationId, replayed } = await applyMutationTx(tx, {
         userId,
         kind: 'DAILY_RETURN_REWARD',
         source: 'SYSTEM',
@@ -173,6 +181,20 @@ export async function claimDaily(
         refId: claimRow.id,
         description: `Daily Return day ${cycleDay} (streak ${streak})`,
       });
+
+      // Replay anomalisi (denetim bulgusu #9): idempotencyKey önceden
+      // varsa fasad HİÇBİR şey grant etmeden eski mutationId'yi döndürür —
+      // claim satırı yine yazılır (aynı gün, kullanıcıya görünür durum
+      // tutarlı) ama fiilen yeni grant İNMEMİŞTİR. Normal akışta imkânsız;
+      // olursa audit görünürlüğü için yüksek sesle logla.
+      if (replayed) {
+        logger.warn('daily-return.grant.replayed_anomaly', {
+          userId,
+          dayKey,
+          cycleDay,
+          mutationId,
+        });
+      }
 
       await tx.dailyReturnClaim.update({
         where: { id: claimRow.id },

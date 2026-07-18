@@ -83,6 +83,16 @@ function isAllowlisted(userId: string, payload: unknown): boolean {
   return Array.isArray(ids) && ids.includes(userId);
 }
 
+/**
+ * allowUserIds SUNUCU SIRRIDIR — istemciye giden payload'dan çıkarılır
+ * (denetim bulgusu: /config/flags cevabında Firebase UID listesi sızıyordu).
+ */
+function sanitizePayload(payload: unknown): unknown {
+  if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) return payload;
+  const { allowUserIds: _allowUserIds, ...rest } = payload as Record<string, unknown>;
+  return Object.keys(rest).length > 0 ? rest : undefined;
+}
+
 /** Kullanıcı için evaluate edilmiş flag seti (istemcinin tek okuma ucu). */
 export async function evaluateFlagsForUser(
   userId: string,
@@ -94,7 +104,7 @@ export async function evaluateFlagsForUser(
       (row.enabled &&
         (row.rolloutPercent >= 100 || rolloutBucket(userId, row.key) < row.rolloutPercent)) ||
       isAllowlisted(userId, row.payload);
-    out[row.key] = { enabled: on, payload: on ? (row.payload ?? undefined) : undefined };
+    out[row.key] = { enabled: on, payload: on ? sanitizePayload(row.payload) : undefined };
   }
   return out;
 }
