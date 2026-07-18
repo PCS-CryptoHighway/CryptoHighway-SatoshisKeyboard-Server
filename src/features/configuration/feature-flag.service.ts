@@ -72,6 +72,17 @@ export function rolloutBucket(userId: string, key: string): number {
   return digest.readUInt32BE(0) % 100;
 }
 
+/**
+ * payload.allowUserIds — dark-launch canlı-test allowlist'i: flag DÜNYA
+ * için kapalıyken (enabled:false) listedeki hesaplar feature'ı görür.
+ * Rollout yüzdesinden bağımsız, deterministik, kişiye-özel.
+ */
+function isAllowlisted(userId: string, payload: unknown): boolean {
+  if (typeof payload !== 'object' || payload === null) return false;
+  const ids = (payload as { allowUserIds?: unknown }).allowUserIds;
+  return Array.isArray(ids) && ids.includes(userId);
+}
+
 /** Kullanıcı için evaluate edilmiş flag seti (istemcinin tek okuma ucu). */
 export async function evaluateFlagsForUser(
   userId: string,
@@ -80,7 +91,9 @@ export async function evaluateFlagsForUser(
   const out: Record<string, { enabled: boolean; payload?: unknown }> = {};
   for (const row of rows) {
     const on =
-      row.enabled && (row.rolloutPercent >= 100 || rolloutBucket(userId, row.key) < row.rolloutPercent);
+      (row.enabled &&
+        (row.rolloutPercent >= 100 || rolloutBucket(userId, row.key) < row.rolloutPercent)) ||
+      isAllowlisted(userId, row.payload);
     out[row.key] = { enabled: on, payload: on ? (row.payload ?? undefined) : undefined };
   }
   return out;

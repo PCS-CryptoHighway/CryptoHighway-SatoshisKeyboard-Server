@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import prisma from '../../src/core/config/db';
 import redisClient from '../../src/core/config/redis';
 import { createMemoryCore } from '../../src/features/memoryCore/memoryCore.service';
@@ -201,6 +202,37 @@ describe('Daily Return — savunma invariantları', () => {
       expect(await prisma.dailyReturnClaim.count({ where: { userId: USER_ROLLOUT } })).toBe(0);
     } finally {
       await setDailyFlag(true, 100);
+    }
+  });
+
+  it('#18 allowlist: flag dünyaya kapalıyken listedeki hesap feature görür', async () => {
+    const allowUser = 'faz2AbuseUserAllow001';
+    const outsider = 'faz2AbuseUserOut00001';
+    await createUser(allowUser);
+    await createUser(outsider);
+
+    await prisma.featureFlag.update({
+      where: { key: 'DAILY_ENABLED' },
+      data: { enabled: false, payload: { allowUserIds: [allowUser] } },
+    });
+    await redisClient.del('feature-flags:all').catch(() => undefined);
+
+    try {
+      // Allowlist'teki hesap claim edebilir...
+      const res = await claimDaily(allowUser, D('2026-07-18T10:00:00Z'));
+      expect(res.claimed).toBe(true);
+
+      // ...dünya (listede olmayan) flag-kapalı görür.
+      await expect(claimDaily(outsider, D('2026-07-18T10:00:00Z'))).rejects.toMatchObject({
+        statusCode: 403,
+        code: 'NOT_AVAILABLE',
+      });
+    } finally {
+      await prisma.featureFlag.update({
+        where: { key: 'DAILY_ENABLED' },
+        data: { enabled: true, rolloutPercent: 100, payload: Prisma.DbNull },
+      });
+      await redisClient.del('feature-flags:all').catch(() => undefined);
     }
   });
 
