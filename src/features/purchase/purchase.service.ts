@@ -23,9 +23,17 @@ import { PURCHASE_CURSOR_DEFAULTS, PURCHASE_SORT_CFG } from './purchase.config';
 import { listWithCursorKeyset } from '../../utils/cursor-helper';
 import { getSecureContext } from '../../core/config/context';
 
-export type FullPurchaseData = PurchaseCommand & {
+/** Union üyelerini tek tek Omit'ler (düz Omit union'ı ortak anahtarlara indirger). */
+type DistributiveOmit<T, K extends keyof never> = T extends unknown ? Omit<T, K> : never;
+
+/**
+ * Prisma create'ine spread edilen veri — packProductId KOLON DEĞİLDİR,
+ * burada tipten de düşürülür (PACK'te yerine packId köprüsü girer).
+ */
+export type FullPurchaseData = DistributiveOmit<PurchaseCommand, 'packProductId'> & {
   transactionId: string;
   originalTransactionId: string;
+  packId?: string;
 };
 
 type ItemTransactionPayload = {
@@ -242,8 +250,20 @@ export const purchase = async (data: unknown) => {
       return existingPurchase;
     }
 
+    // KRİTİK FIX (denetim 2026-07-19): PACK komutundaki `packProductId`
+    // Purchase modelinde kolon DEĞİL — spread ile Prisma create'ine sızınca
+    // PrismaClientValidationError fırlıyor ve founder/pack satın alması
+    // uçtan uca KIRILIYORDU (faz1 testi yalnız fasadı test ediyordu).
+    // packProductId düşürülür; yerine PackDefinition köprüsü packId yazılır
+    // (velocity hesabı + pack-spesifik non-consumable kontrolü de buna dayanır).
+    const { packProductId: _packProductId, ...commandForCreate } = command as PurchaseCommand & {
+      packProductId?: string;
+    };
     const fullPurchaseData = {
-      ...command,
+      ...commandForCreate,
+      ...(transactionPayload.type === PurchaseType.PACK
+        ? { packId: transactionPayload.packId }
+        : {}),
       transactionId: validationResult.transactionId,
       originalTransactionId: validationResult.originalTransactionId ?? '',
     };

@@ -429,20 +429,25 @@ model Purchase {
   type                  PurchaseType
   caravanItemId         String?
   topupId               String?
+  /// FAZ-1+ PACK alımları — PackDefinition köprüsü (velocity hesabı +
+  /// pack-spesifik non-consumable kontrolü için; NULL = pack değil/legacy).
+  packId                String?
   createdAt             DateTime        @default(now())
   updatedAt             DateTime        @updatedAt
   validatedAt           DateTime?
   processedAt           DateTime?
 
-  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  caravanItem CaravanItem? @relation(fields: [caravanItemId], references: [id], onDelete: Cascade)
-  topup       TopUp?       @relation(fields: [topupId], references: [id], onDelete: Cascade)
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  caravanItem CaravanItem?    @relation(fields: [caravanItemId], references: [id], onDelete: Cascade)
+  topup       TopUp?          @relation(fields: [topupId], references: [id], onDelete: Cascade)
+  pack        PackDefinition? @relation(fields: [packId], references: [id], onDelete: SetNull)
   refund      Refund?
 
   @@unique([provider, transactionId])
   @@index([userId])
   @@index([caravanItemId])
   @@index([topupId])
+  @@index([packId])
   @@index([status])
 }
 
@@ -2375,6 +2380,8 @@ model PackDefinition {
   founderWindowHours Int?
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
+
+  purchases Purchase[]
 }
 
 /// FAZ-2 — Daily Return claim ledger'ı. Satır = o UTC günü claim edildi.

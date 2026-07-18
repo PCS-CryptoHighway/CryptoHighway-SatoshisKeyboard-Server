@@ -18,30 +18,67 @@ const SPEND_VELOCITY_USD = 100; // 7 günlük pencerede eşik
 export async function rollupUserSegments(): Promise<{ updated: number }> {
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
-  // Purchase'ta fiyat alanı yok — USD, StoreProduct.defaultPrice'tan gelir
-  // (topup ya da caravanItem ilişkisi üzerinden). Erken evrede hacim küçük:
-  // JS'te per-user toplamak yeterli; ölçek gelince SQL view'a taşınır.
-  const purchases = await prisma.purchase.findMany({
-    where: { status: 'COMPLETED' },
-    select: {
-      userId: true,
-      createdAt: true,
-      topup: { select: { storeProduct: { select: { defaultPrice: true } } } },
-      caravanItem: { select: { storeProduct: { select: { defaultPrice: true } } } },
-    },
-  });
+  // USD kaynakları (2026-07-19 rework — önceden yalnız topup/caravan
+  // defaultPrice'ı vardı ve fiyatlar seed'siz olduğundan bayrak süs kalıyordu):
+  //  1) TOPUP/ITEM  → StoreProduct.defaultPrice (backfill-store-prices.ts doldurur)
+  //  2) PACK        → Purchase.packId → PackDefinition.priceUsd
+  //  3) SUBSCRIPTION→ SubscriptionGrantLog (FIRST_PURCHASE + MONTHLY_RENEWAL;
+  //     lifetime/early-adopter originalTransactionId=null HARİÇ — ödeme değildir)
+  // Erken evrede hacim küçük: JS'te per-user toplama yeterli; ölçek gelince SQL view.
+  const [purchases, packPrices, subGrants] = await Promise.all([
+    prisma.purchase.findMany({
+      where: { status: 'COMPLETED' },
+      select: {
+        userId: true,
+        createdAt: true,
+        packId: true,
+        topup: { select: { storeProduct: { select: { defaultPrice: true } } } },
+        caravanItem: { select: { storeProduct: { select: { defaultPrice: true } } } },
+      },
+    }),
+    prisma.packDefinition.findMany({ select: { id: true, priceUsd: true } }),
+    prisma.subscriptionGrantLog.findMany({
+      where: {
+        reason: { in: ['FIRST_PURCHASE', 'MONTHLY_RENEWAL'] },
+        subscription: { originalTransactionId: { not: null } },
+      },
+      select: {
+        userId: true,
+        grantedAt: true,
+        subscription: {
+          select: {
+            storeProduct: { select: { defaultPrice: true, defaultPriceCurrency: true } },
+          },
+        },
+      },
+    }),
+  ]);
+
+  const packUsdById = new Map(packPrices.map(p => [p.id, p.priceUsd]));
 
   const lifetimeByUser = new Map<string, number>();
   const recentByUser = new Map<string, number>();
+  const add = (userId: string, usd: number, at: Date) => {
+    if (usd <= 0) return;
+    lifetimeByUser.set(userId, (lifetimeByUser.get(userId) ?? 0) + usd);
+    if (at >= sevenDaysAgo) {
+      recentByUser.set(userId, (recentByUser.get(userId) ?? 0) + usd);
+    }
+  };
+
   for (const pu of purchases) {
     const usd =
       pu.topup?.storeProduct.defaultPrice ??
       pu.caravanItem?.storeProduct.defaultPrice ??
-      0;
-    lifetimeByUser.set(pu.userId, (lifetimeByUser.get(pu.userId) ?? 0) + usd);
-    if (pu.createdAt >= sevenDaysAgo) {
-      recentByUser.set(pu.userId, (recentByUser.get(pu.userId) ?? 0) + usd);
-    }
+      (pu.packId ? (packUsdById.get(pu.packId) ?? 0) : 0);
+    add(pu.userId, usd, pu.createdAt);
+  }
+
+  for (const grant of subGrants) {
+    const sp = grant.subscription?.storeProduct;
+    // Yalnız USD'li gerçek fiyatlar (para birimi karışıklığı toplamı bozmasın).
+    if (!sp || sp.defaultPriceCurrency !== 'USD') continue;
+    add(grant.userId, sp.defaultPrice, grant.grantedAt);
   }
 
   let updated = 0;
