@@ -65,12 +65,18 @@ C. Purchase records
 D. Device and push token
 • A device push notification token and related device identifiers, used to deliver push notifications and support app functionality and security.
 
+E. Usage analytics (first-party only)
+• In-app usage events — such as which screens you view, which game features you use, session identifiers, app version, and platform — linked to your user identifier.
+• These events are sent only to our own servers and are used to understand how the game is played, balance the in-game economy, improve features, and fix problems.
+• We use no third-party analytics, advertising, or tracking SDKs. Your usage data is never sold, shared with data brokers, or used to track you across other companies' apps or websites.
+
 We do not collect precise location, contacts, photos, or health data, and we do not use third-party advertising or tracking SDKs.`,
   },
   {
     number: '3.',
     title: 'HOW WE USE YOUR DATA',
-    content: `• App functionality: providing core game features, running the simulation, and saving your progress across sessions and devices.
+    content: `• First-party analytics: understanding how features are used, balancing the in-game economy, and improving stability — processed only on our own servers.
+• App functionality: providing core game features, running the simulation, and saving your progress across sessions and devices.
 • Account management: creating your account, authenticating you, and managing preferences.
 • Purchases: validating in-app purchases and granting the corresponding in-game virtual benefits and subscription entitlements.
 • Notifications: sending push notifications related to gameplay and your account.
@@ -181,12 +187,18 @@ C. Satın Alma Kayıtları
 D. Cihaz ve Push Token
 • Bildirim göndermek ve uygulama işlevselliği ile güvenliği desteklemek için kullanılan cihaz push bildirim token'ı ve ilgili cihaz tanımlayıcıları.
 
+E. Kullanım Analitiği (yalnızca birinci-parti)
+• Hangi ekranları görüntülediğiniz, hangi oyun özelliklerini kullandığınız, oturum tanımlayıcıları, uygulama sürümü ve platform gibi uygulama-içi kullanım olayları — kullanıcı kimliğinizle bağlantılı olarak.
+• Bu olaylar yalnızca kendi sunucularımıza gönderilir; oyunun nasıl oynandığını anlamak, oyun-içi ekonomiyi dengelemek, özellikleri geliştirmek ve sorunları düzeltmek için kullanılır.
+• Üçüncü taraf analitik, reklam veya izleme SDK'sı kullanmayız. Kullanım verileriniz asla satılmaz, veri simsarlarıyla paylaşılmaz ve sizi başka şirketlerin uygulamaları veya siteleri üzerinden izlemek için kullanılmaz.
+
 Kesin konum, rehber, fotoğraf veya sağlık verisi toplamayız ve üçüncü taraf reklam/izleme SDK'ları kullanmayız.`,
   },
   {
     number: '3.',
     title: 'VERİLERİN KULLANIM AMACI',
-    content: `• Uygulama İşlevselliği: temel oyun özelliklerini sunmak, simülasyonu çalıştırmak ve ilerlemenizi oturumlar/cihazlar arasında kaydetmek.
+    content: `• Birinci-Parti Analitik: özelliklerin nasıl kullanıldığını anlamak, oyun-içi ekonomiyi dengelemek ve kararlılığı artırmak — yalnızca kendi sunucularımızda işlenir.
+• Uygulama İşlevselliği: temel oyun özelliklerini sunmak, simülasyonu çalıştırmak ve ilerlemenizi oturumlar/cihazlar arasında kaydetmek.
 • Hesap Yönetimi: hesabınızı oluşturmak, kimliğinizi doğrulamak ve tercihlerinizi yönetmek.
 • Satın Almalar: uygulama-içi satın almaları doğrulamak ve ilgili sanal fayda ile abonelik haklarını vermek.
 • Bildirimler: oynanış ve hesabınızla ilgili push bildirimleri göndermek.
