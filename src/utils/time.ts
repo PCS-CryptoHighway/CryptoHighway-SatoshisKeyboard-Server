@@ -11,7 +11,7 @@ export function getStartsOfAllTime() {
   return new Date('1970-01-01T00:00:00Z');
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+export const DAY_MS = 24 * 60 * 60 * 1000;
 export const toUtcMidnight = (d: unknown): Date => {
   const date = typeof d === 'string' || d instanceof Date ? new Date(d) : new Date(NaN);
   if (isNaN(date.getTime())) return date;

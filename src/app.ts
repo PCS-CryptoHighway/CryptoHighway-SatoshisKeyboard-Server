@@ -18,6 +18,7 @@ import featureFlagRouter from './features/configuration/feature-flag.route';
 import analyticsRouter from './features/analytics/analytics.route';
 import experimentRouter from './features/experiment/experiment.route';
 import storeOfferRouter from './features/store-offer/store-offer.route';
+import dailyReturnRouter from './features/daily-return/daily-return.route';
 import caravanRouter from './features/caravan/caravan.route';
 import caravanPublicRouter from './features/caravan/caravan.public.route';
 import storeRouter from './features/store/item/store.item.route';
@@ -175,6 +176,7 @@ app.use('/config', featureFlagRouter);
 app.use('/analytics', analyticsRouter);
 app.use('/experiments', experimentRouter);
 app.use('/store-offers', storeOfferRouter); // FAZ-1 (OFFERS_ENABLED arkasında)
+app.use('/daily-return', dailyReturnRouter); // FAZ-2 (DAILY_ENABLED arkasında)
 app.use('/caravan', caravanRouter);
 // P2P currency exchange (PCS/USD/USDT + ONCHAIN_IN) — LFA-only launch'ta gate.
 // Kod latent kalır; post-launch Gold Auction House'a dönüştürülür (plan §16.1).

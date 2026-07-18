@@ -136,6 +136,7 @@ model User {
   exchangeOrdersBuying    ExchangeOrder[]             @relation("ExchangeBuyer")
   prompts                 Prompt[]
   activePrompts           ActivePrompt[]
+  dailyReturnClaims       DailyReturnClaim[]
 }
 
 model MemoryCore {
@@ -2374,4 +2375,42 @@ model PackDefinition {
   founderWindowHours Int?
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
+}
+
+/// FAZ-2 — Daily Return claim ledger'ı. Satır = o UTC günü claim edildi.
+/// State AYRI TABLODA TUTULMAZ: current streak en son satırdan, longest
+/// MAX(streak) aggregate'inden türetilir (iki-tablo senkron riski yok).
+/// Çifte-claim, [userId, dayKeyUtc] unique'i ile DB seviyesinde imkânsız.
+model DailyReturnClaim {
+  id         String   @id @default(uuid())
+  userId     String
+  /// toUtcMidnight(serverNow) — gün sınırı YALNIZ server UTC (tz-shopping imkânsız).
+  dayKeyUtc  DateTime
+  /// 1..28 — claim edilen takvim slotu (28'de sarar, kaçırılan günde SIFIRLANMAZ).
+  cycleDay   Int
+  /// Bu claim anındaki ardışık-UTC-gün serisi (dün claim varsa prev+1, yoksa 1).
+  streak     Int
+  gold       Int      @default(0)
+  itemsJson  Json?
+  /// EconomyMutation.id — audit köprüsü.
+  mutationId String?
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dayKeyUtc])
+  @@index([userId, dayKeyUtc(sort: Desc)])
+}
+
+/// FAZ-2 — 28 günlük deterministik ödül takvimi (istemciye TAM görünür;
+/// loot box yok). P1X alanı YOK — şema seviyesinde P1X grant temsil EDİLEMEZ.
+model DailyReturnSlot {
+  id        String   @id @default(uuid())
+  day       Int      @unique
+  gold      Int      @default(0)
+  /// [{itemCode, quantity, level}] — EconomyItemGrant şekli.
+  itemsJson Json?
+  milestone Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
