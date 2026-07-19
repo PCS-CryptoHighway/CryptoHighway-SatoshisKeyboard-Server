@@ -13,6 +13,9 @@ export interface UserItemListView {
   description: string;
   imageUrl: string;
   metadata: JsonValue;
+  /// Veteran yaldızlama (kozmetik — kullanımla kazanılır, satılamaz).
+  masteryCount?: number;
+  gildedAt?: string | null;
 }
 
 export interface UserItemDetailView extends UserItemListView {

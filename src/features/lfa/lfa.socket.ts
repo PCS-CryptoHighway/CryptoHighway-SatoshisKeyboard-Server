@@ -9,6 +9,7 @@ import { leaderboardQueue } from '../leaderboard/leaderboard.queue';
 import { recordActivity } from '../mission/mission.progress.service';
 import redisClient from '../../core/config/redis';
 import logger from '../../core/config/logger';
+import { registerIdentityMasteryTick } from '../user/item/identity-mastery.service';
 
 const PENDING_DROP_KEY = (userId: string) => `lfa:pending_drop:${userId}`;
 
@@ -186,6 +187,11 @@ export const handleLFAAction = async (
 
                     // Drop delivered successfully — remove pending key
                     await redisClient.del(PENDING_DROP_KEY(userId));
+
+                    // Veteran yaldızlama sayacı — kozmetik, fire-and-forget;
+                    // drop yolu TAMAMLANDIKTAN sonra, hatası asla taşmaz
+                    // (LFA mekaniğine sıfır temas).
+                    void registerIdentityMasteryTick(userId);
                 } catch (err) {
                     logger.error(`Omegatsu Drop Waterfall calculation failed for ${userId}`, err);
                 }

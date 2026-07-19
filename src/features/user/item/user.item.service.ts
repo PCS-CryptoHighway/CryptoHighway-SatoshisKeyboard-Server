@@ -72,6 +72,9 @@ export async function getUserItems(req: ListItemRequest, userId: string) {
         imageUrl: userItem.item.imageUrl,
         createdAt: userItem.createdAt,
         metadata: userItem.item.metadata,
+        // Veteran yaldızlama (kozmetik — kullanımla kazanılır, satılamaz).
+        masteryCount: userItem.masteryCount,
+        gildedAt: userItem.gildedAt ? userItem.gildedAt.toISOString() : null,
       }),
     });
 
