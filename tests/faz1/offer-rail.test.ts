@@ -1,0 +1,178 @@
+import prisma from '../../src/core/config/db';
+import redisClient from '../../src/core/config/redis';
+import {
+  getOfferRail,
+  recordOfferEvent,
+} from '../../src/features/offer-engine/offer-engine.service';
+import { resetDatabase } from '../utils/resetDatabase';
+
+/**
+ * Dalga 9 (FAZ-1 offer-engine v1) — teklif rayı servis testleri:
+ *  - dark-launch (flag kapalı → boş ray; template'ler active:false → boş)
+ *  - spendVelocityFlag SUPPRESS (guardrail #6)
+ *  - requiresNoPurchase segment kuralı
+ *  - kişisel pencere DÜRÜST: endsAt bir kez yazılır, geçince teklif düşer
+ *  - purchase event'i teklifi kalıcı gizler
+ */
+
+const USER_A = 'offerRailUserA000001';
+const USER_VELOCITY = 'offerRailUserV000001';
+const USER_BUYER = 'offerRailUserB000001';
+
+async function setOffersFlag(enabled: boolean) {
+  await prisma.featureFlag.upsert({
+    where: { key: 'OFFERS_ENABLED' },
+    update: { enabled, rolloutPercent: 100 },
+    create: { key: 'OFFERS_ENABLED', enabled, rolloutPercent: 100 },
+  });
+  await redisClient.del('feature-flags:all').catch(() => undefined);
+}
+
+async function createUser(id: string) {
+  await prisma.user.create({
+    data: {
+      id,
+      username: id.toLowerCase(),
+      email: `${id.toLowerCase()}@cryptohighway.com`,
+      name: id,
+      identities: { email: [`${id.toLowerCase()}@cryptohighway.com`] },
+      provider: 'password',
+      platform: 'IOS',
+      isVerified: true,
+      status: 'ACTIVE',
+    },
+  });
+}
+
+async function createTemplate(
+  code: string,
+  overrides: Record<string, unknown> = {},
+) {
+  return prisma.offerTemplate.create({
+    data: {
+      code,
+      kind: 'GOLD',
+      title: code.toUpperCase(),
+      priority: 100,
+      active: true,
+      ...overrides,
+    },
+  });
+}
+
+beforeAll(async () => {
+  await resetDatabase();
+  await createUser(USER_A);
+  await createUser(USER_VELOCITY);
+  await createUser(USER_BUYER);
+  await prisma.userSegment.create({
+    data: { userId: USER_VELOCITY, spendVelocityFlag: true },
+  });
+});
+
+afterAll(async () => {
+  await prisma.$disconnect();
+  await redisClient.quit().catch(() => undefined);
+});
+
+beforeEach(async () => {
+  await prisma.offerEvent.deleteMany();
+  await prisma.userOfferState.deleteMany();
+  await prisma.offerTemplate.deleteMany();
+  await setOffersFlag(true);
+});
+
+describe('offer rail — dark launch', () => {
+  it('flag kapalıyken ray boş', async () => {
+    await createTemplate('t_flag_off');
+    await setOffersFlag(false);
+    const rail = await getOfferRail(USER_A);
+    expect(rail.offers).toHaveLength(0);
+  });
+
+  it('template active:false iken ray boş (çifte karanlık)', async () => {
+    await createTemplate('t_inactive', { active: false });
+    const rail = await getOfferRail(USER_A);
+    expect(rail.offers).toHaveLength(0);
+  });
+});
+
+describe('offer rail — guardrail #6 suppress', () => {
+  it('spendVelocityFlag kullanıcıda ray tamamen boş', async () => {
+    await createTemplate('t_suppress');
+    const rail = await getOfferRail(USER_VELOCITY);
+    expect(rail.offers).toHaveLength(0);
+  });
+});
+
+describe('offer rail — segment + pencere + purchase', () => {
+  it('aktif template döner ve öncelik sırasına dizilir', async () => {
+    await createTemplate('t_low', { priority: 50 });
+    await createTemplate('t_high', { priority: 5 });
+    const rail = await getOfferRail(USER_A);
+    expect(rail.offers.map(o => o.code)).toEqual(['t_high', 't_low']);
+  });
+
+  it('requiresNoPurchase: satın alması olan kullanıcıda teklif düşer', async () => {
+    await createTemplate('t_fresh_only', {
+      segmentJson: { requiresNoPurchase: true },
+    });
+    await prisma.purchase.create({
+      data: {
+        userId: USER_BUYER,
+        provider: 'APPLE',
+        transactionId: 'tx-offer-rail-1',
+        status: 'COMPLETED',
+        type: 'TOPUP',
+      },
+    });
+    const railBuyer = await getOfferRail(USER_BUYER);
+    expect(railBuyer.offers).toHaveLength(0);
+
+    const railFresh = await getOfferRail(USER_A);
+    expect(railFresh.offers.map(o => o.code)).toContain('t_fresh_only');
+  });
+
+  it('kişisel pencere: endsAt ilk görüşte yazılır ve geçince teklif düşer', async () => {
+    await createTemplate('t_window', { windowHours: 1 });
+    const t0 = new Date('2026-07-20T10:00:00Z');
+
+    const first = await getOfferRail(USER_A, t0);
+    expect(first.offers).toHaveLength(1);
+    const endsAt = first.offers[0].endsAt;
+    expect(endsAt).toBe('2026-07-20T11:00:00.000Z');
+
+    // Pencere içinde tekrar görüş — endsAt UZAMAZ.
+    const mid = await getOfferRail(USER_A, new Date('2026-07-20T10:30:00Z'));
+    expect(mid.offers[0].endsAt).toBe(endsAt);
+
+    // Pencere geçti — teklif dürüstçe düşer.
+    const late = await getOfferRail(USER_A, new Date('2026-07-20T11:00:01Z'));
+    expect(late.offers).toHaveLength(0);
+  });
+
+  it('purchase event teklifi kalıcı gizler', async () => {
+    await createTemplate('t_buyable');
+    const before = await getOfferRail(USER_A);
+    expect(before.offers.map(o => o.code)).toContain('t_buyable');
+
+    await recordOfferEvent(USER_A, 't_buyable', 'purchase');
+
+    const after = await getOfferRail(USER_A);
+    expect(after.offers.map(o => o.code)).not.toContain('t_buyable');
+
+    const events = await prisma.offerEvent.findMany({
+      where: { userId: USER_A, templateCode: 't_buyable' },
+    });
+    expect(events).toHaveLength(1);
+  });
+
+  it('bilinmeyen event tipi sessizce yok sayılır', async () => {
+    await createTemplate('t_evt');
+    await recordOfferEvent(USER_A, 't_evt', 'hack');
+    const events = await prisma.offerEvent.findMany({
+      where: { templateCode: 't_evt' },
+    });
+    expect(events).toHaveLength(0);
+  });
+});

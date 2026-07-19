@@ -2426,3 +2426,58 @@ model DailyReturnSlot {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+/// Dalga 9 (FAZ-1 offer-engine v1) — sunucu-taraflı teklif rayı şablonu.
+/// Guardrail: P1X teklifi ŞEMA seviyesinde temsil edilmez; pencere
+/// (windowHours) kişisel ve UZATILMAZ (dürüst kıtlık — sahte değil).
+/// active:false doğar + OFFERS_ENABLED flag'i → çifte karanlık.
+model OfferTemplate {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  /// PACK | GOLD | SUB — vitrin türü (P1X ASLA).
+  kind        String
+  title       String
+  line        String?
+  /// { packKey?, appleProductId?, purchaseTab? } — istemci yönlendirmesi.
+  payloadJson Json?
+  priority    Int      @default(100)
+  active      Boolean  @default(false)
+  /// null = süresiz; N = kullanıcının İLK görüşünden itibaren N saat.
+  windowHours Int?
+  /// { requiresNoPurchase?: boolean } — v1 segment kuralları.
+  segmentJson Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  userStates UserOfferState[]
+}
+
+/// Kullanıcı-başına teklif durumu: kişisel pencere + gösterim sayacı +
+/// satın alma kalıcı gizlemesi. endsAt bir kez yazılır, asla uzatılmaz.
+model UserOfferState {
+  id           String    @id @default(uuid())
+  userId       String
+  templateId   String
+  firstShownAt DateTime  @default(now())
+  lastShownAt  DateTime  @default(now())
+  impressions  Int       @default(1)
+  endsAt       DateTime?
+  purchasedAt  DateTime?
+
+  template OfferTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, templateId])
+  @@index([userId])
+}
+
+/// Teklif hunisi telemetrisi (view/tap/purchase/dismiss) — funnel raporu.
+model OfferEvent {
+  id           String   @id @default(uuid())
+  userId       String
+  templateCode String
+  type         String
+  createdAt    DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([templateCode, type])
+}
