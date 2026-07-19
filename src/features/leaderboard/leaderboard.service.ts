@@ -18,6 +18,39 @@ import {
   LFA_LEADERBOARD_SORT_CFG,
 } from './leaderboard.config';
 import { listWithCursorKeyset } from '../../utils/cursor-helper';
+
+/**
+ * Dalga 5 — kimlik hattı set tanımları (iOS IdentitySet aynası; seed
+ * script'leriyle aynı kod listeleri). Unvan KAZANILIR, satılamaz;
+ * sıralama/skora sıfır etki — yalnız satır kozmetiği. Kanonik öncelik:
+ * bushido > tempest > tetsu.
+ */
+const IDENTITY_SETS: ReadonlyArray<{ title: string; codes: string[] }> = [
+  {
+    title: 'STILL HAND',
+    codes: [
+      'BUSHIDO_ZANSHIN_BLADE',
+      'BUSHIDO_ENSO_BRUSH',
+      'BUSHIDO_MUSHIN_KEYS',
+      'BUSHIDO_FUDO_EMBER',
+      'BUSHIDO_IKKEN_TAIKO',
+    ],
+  },
+  {
+    title: 'STORMBORN',
+    codes: [
+      'TEMPEST_RAIKO_FANG',
+      'TEMPEST_ARASHI_KEYS',
+      'TEMPEST_KAMINARI_DRUM',
+      'TEMPEST_DENKO_COIL',
+      'TEMPEST_SUSANOO_BANNER',
+    ],
+  },
+  {
+    title: 'UNBROKEN',
+    codes: ['TETSU_ANVIL', 'TETSU_HAMMER', 'TETSU_CHAIN', 'TETSU_BRAND', 'TETSU_CORE'],
+  },
+];
 import { Prisma } from '@prisma/client';
 import { LeaderboardListView } from './leaderboard.types';
 import prisma from '../../core/config/db';
@@ -373,6 +406,7 @@ const getLfaLeaderboard = async (req: ListItemRequest) => {
         select: { userId: true, item: { select: { itemCode: true } } },
       });
       const badgesByUser = new Map<string, Set<string>>();
+      const codesByUser = new Map<string, Set<string>>();
       for (const ui of identityItems) {
         const line = ui.item.itemCode.startsWith('BUSHIDO_')
           ? 'bushido'
@@ -381,11 +415,28 @@ const getLfaLeaderboard = async (req: ListItemRequest) => {
             : 'tetsu';
         if (!badgesByUser.has(ui.userId)) badgesByUser.set(ui.userId, new Set());
         badgesByUser.get(ui.userId)!.add(line);
+        if (!codesByUser.has(ui.userId)) codesByUser.set(ui.userId, new Set());
+        codesByUser.get(ui.userId)!.add(ui.item.itemCode);
       }
-      for (const r of result.data as Array<{ _userId?: string; identityBadges?: string[] }>) {
+      for (const r of result.data as Array<{
+        _userId?: string;
+        identityBadges?: string[];
+        identityTitle?: string;
+      }>) {
         if (r._userId) {
           const badges = badgesByUser.get(r._userId);
           if (badges?.size) r.identityBadges = [...badges].sort();
+          // Dalga 5 — kazanılmış set unvanı (iOS IdentitySet.isComplete
+          // aynası): 5 parçanın TAMAMI varsa unvan döner. Kanonik sıra.
+          const owned = codesByUser.get(r._userId);
+          if (owned) {
+            for (const set of IDENTITY_SETS) {
+              if (set.codes.every(c => owned.has(c))) {
+                r.identityTitle = set.title;
+                break;
+              }
+            }
+          }
         }
         delete r._userId; // iç alan cevaba sızmasın
       }
