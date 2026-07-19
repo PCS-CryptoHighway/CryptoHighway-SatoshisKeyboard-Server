@@ -2481,3 +2481,48 @@ model OfferEvent {
   @@index([userId, createdAt])
   @@index([templateCode, type])
 }
+
+/// Dalga 11 (FAZ-2 quest-engine v1) — günlük görev tanımı. Ödül YALNIZ
+/// Gold + item (P1X şema seviyesinde temsil EDİLEMEZ — oyunla kazanılır).
+/// active:false doğar + QUESTS_ENABLED flag'i → çifte karanlık.
+model QuestDefinition {
+  id              String  @id @default(uuid())
+  code            String  @unique
+  title           String
+  line            String?
+  /// OMEGATSU_COMPLETE | LFA_DROP | TRADE_COMPLETE
+  metric          String
+  target          Int
+  rewardGold      Int     @default(0)
+  /// [{itemCode, quantity, level}] — EconomyItemGrant şekli.
+  rewardItemsJson Json?
+  /// v1 yalnız DAILY.
+  cadence         String  @default("DAILY")
+  active          Boolean @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  assignments UserQuestAssignment[]
+}
+
+/// Günlük atama + ilerleme + idempotent claim. Gün sınırı YALNIZ server
+/// UTC (dayKeyUtc — tz-shopping imkânsız); çifte-claim birincil savunması
+/// claimedAt-null koşullu update + economy idempotencyKey.
+model UserQuestAssignment {
+  id          String    @id @default(uuid())
+  userId      String
+  questId     String
+  dayKeyUtc   DateTime
+  progress    Int       @default(0)
+  target      Int
+  completedAt DateTime?
+  claimedAt   DateTime?
+  /// EconomyMutation.id — audit köprüsü.
+  mutationId  String?
+  createdAt   DateTime  @default(now())
+
+  quest QuestDefinition @relation(fields: [questId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questId, dayKeyUtc])
+  @@index([userId, dayKeyUtc])
+}

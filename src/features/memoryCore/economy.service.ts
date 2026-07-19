@@ -28,6 +28,7 @@ import { addUserItemByCode } from '../user/item/user.item.service';
 export type EconomyMutationKind =
   | 'DAILY_CHALLENGE_REWARD'
   | 'DAILY_RETURN_REWARD'
+  | 'QUEST_REWARD'
   | 'GENERIC_REWARD'
   | 'IAP_GRANT'
   | 'LFA_HARVEST'

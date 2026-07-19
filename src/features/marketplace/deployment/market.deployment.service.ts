@@ -11,6 +11,7 @@ import {
 } from '@prisma/client';
 import prisma from '../../../core/config/db';
 import logger from '../../../core/config/logger';
+import { tickQuest } from '../../quest/quest.service';
 import { HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
 import {
@@ -309,6 +310,13 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
     });
 
     logger.info('marketOrder.create.success', { orderId: result.id });
+
+    // Dalga 11 (FAZ-2 quest) — MARKET emri anında dolan trade'dir: quest
+    // tick'i fire-and-forget (flag kapalıyken servis içinde no-op; hata
+    // asla trade yoluna taşmaz). LIMIT emirleri fill anında sayılmaz (v1).
+    if (result.type === 'MARKET') {
+      void tickQuest(result.userId, 'TRADE_COMPLETE');
+    }
 
     if (result.type === 'LIMIT') {
       void sendNotificationEvent({

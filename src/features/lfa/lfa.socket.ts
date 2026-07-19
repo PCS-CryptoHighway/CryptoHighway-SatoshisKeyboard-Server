@@ -10,6 +10,7 @@ import { recordActivity } from '../mission/mission.progress.service';
 import redisClient from '../../core/config/redis';
 import logger from '../../core/config/logger';
 import { registerIdentityMasteryTick } from '../user/item/identity-mastery.service';
+import { tickQuest } from '../quest/quest.service';
 
 const PENDING_DROP_KEY = (userId: string) => `lfa:pending_drop:${userId}`;
 
@@ -192,6 +193,14 @@ export const handleLFAAction = async (
                     // drop yolu TAMAMLANDIKTAN sonra, hatası asla taşmaz
                     // (LFA mekaniğine sıfır temas).
                     void registerIdentityMasteryTick(userId);
+
+                    // Dalga 11 (FAZ-2 quest) — aynı fire-and-forget desen:
+                    // Omegatsu tamamlama + (varsa) drop tick'leri. Flag
+                    // kapalıyken servis içinde no-op.
+                    void tickQuest(userId, 'OMEGATSU_COMPLETE');
+                    if (omegatsuPayload?.drop) {
+                        void tickQuest(userId, 'LFA_DROP');
+                    }
                 } catch (err) {
                     logger.error(`Omegatsu Drop Waterfall calculation failed for ${userId}`, err);
                 }
