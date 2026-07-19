@@ -13,7 +13,7 @@
 import prisma from '../../../core/config/db';
 import logger from '../../../core/config/logger';
 
-const IDENTITY_PREFIXES = ['BUSHIDO_', 'TEMPEST_'] as const;
+const IDENTITY_PREFIXES = ['BUSHIDO_', 'TEMPEST_', 'TETSU_'] as const;
 
 /** Yaldız eşiği — takılıyken 25 tamamlanmış Omegatsu chain'i. */
 export const GILD_THRESHOLD = 25;

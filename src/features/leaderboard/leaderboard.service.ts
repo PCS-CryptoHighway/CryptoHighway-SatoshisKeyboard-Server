@@ -366,6 +366,7 @@ const getLfaLeaderboard = async (req: ListItemRequest) => {
             OR: [
               { itemCode: { startsWith: 'BUSHIDO_' } },
               { itemCode: { startsWith: 'TEMPEST_' } },
+              { itemCode: { startsWith: 'TETSU_' } },
             ],
           },
         },
@@ -373,7 +374,11 @@ const getLfaLeaderboard = async (req: ListItemRequest) => {
       });
       const badgesByUser = new Map<string, Set<string>>();
       for (const ui of identityItems) {
-        const line = ui.item.itemCode.startsWith('BUSHIDO_') ? 'bushido' : 'tempest';
+        const line = ui.item.itemCode.startsWith('BUSHIDO_')
+          ? 'bushido'
+          : ui.item.itemCode.startsWith('TEMPEST_')
+            ? 'tempest'
+            : 'tetsu';
         if (!badgesByUser.has(ui.userId)) badgesByUser.set(ui.userId, new Set());
         badgesByUser.get(ui.userId)!.add(line);
       }
