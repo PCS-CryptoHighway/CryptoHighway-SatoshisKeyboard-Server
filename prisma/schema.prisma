@@ -411,9 +411,13 @@ model CaravanItem {
   startsAt       DateTime
   endsAt         DateTime
   status         CaravanItemStatus @default(SCHEDULED)
+  /// FAZ-4 — bir canlı etkinliğe ETİKET (opsiyonel). Etiketliyse event detayında
+  /// "EVENT PACK" olarak yüzeye çıkar. null → normal caravan item (etkilenmez).
+  liveEventId    String?
 
   storeProduct StoreProduct @relation(fields: [storeProductId], references: [id], onDelete: Cascade)
   item         Item         @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  liveEvent    LiveEvent?   @relation(fields: [liveEventId], references: [id], onDelete: SetNull)
   purchases    Purchase[]
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
@@ -421,6 +425,7 @@ model CaravanItem {
   @@unique([itemId, startsAt, endsAt])
   @@index([storeProductId, startsAt])
   @@index([startsAt, endsAt])
+  @@index([liveEventId])
 }
 
 model Purchase {
@@ -2717,7 +2722,8 @@ model LiveEvent {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
-  entries UserLiveEventEntry[]
+  entries      UserLiveEventEntry[]
+  caravanItems CaravanItem[]
 
   @@index([status, active])
   @@index([startsAt])

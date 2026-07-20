@@ -130,11 +130,32 @@ export async function getEventDetail(userId: string, code: string, now: Date = n
     rank = higher + 1;
   }
 
+  // Event-tagged Caravan packs — bu event'e etiketli, ŞU AN pencerede olanlar
+  // (dinamik pencere; sahte kıtlık yok — gerçek startsAt/endsAt). Satın alım
+  // mevcut ITEM IAP yolundan (appleProductId).
+  const packRows = await prisma.caravanItem.findMany({
+    where: { liveEventId: event.id, startsAt: { lte: now }, endsAt: { gt: now } },
+    select: {
+      id: true,
+      storeProduct: { select: { appleProductId: true, defaultPrice: true, defaultPriceCurrency: true } },
+      item: { select: { name: true, imageUrl: true } },
+    },
+  });
+  const packs = packRows.map(p => ({
+    caravanItemId: p.id,
+    name: p.item.name,
+    imageUrl: p.item.imageUrl,
+    appleProductId: p.storeProduct.appleProductId,
+    priceUsd: p.storeProduct.defaultPrice != null ? p.storeProduct.defaultPrice.toString() : null,
+    priceCurrency: p.storeProduct.defaultPriceCurrency ?? null,
+  }));
+
   return {
     ...toSummary(event, entry ?? undefined),
     goalTarget: event.goalTarget,
     rewardConfig: (event.rewardConfigJson as RewardTierConfig[] | null) ?? [],
     rank,
+    packs,
   };
 }
 

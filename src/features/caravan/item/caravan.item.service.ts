@@ -46,7 +46,7 @@ export const createCaravanItem = async (data: unknown) => {
     });
 
     const [ok, err] = await rulesService.runRules<
-      Omit<CaravanItem, 'id' | 'createdAt' | 'updatedAt'>
+      Omit<CaravanItem, 'id' | 'createdAt' | 'updatedAt' | 'liveEventId'>
     >('caravan.item.create', command);
     if (!ok) throw err;
 
