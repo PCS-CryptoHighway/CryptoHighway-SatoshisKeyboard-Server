@@ -11,6 +11,7 @@ import redisClient from '../../core/config/redis';
 import logger from '../../core/config/logger';
 import { registerIdentityMasteryTick } from '../user/item/identity-mastery.service';
 import { tickQuest } from '../quest/quest.service';
+import { tickSeasonXp } from '../season/season.service';
 
 const PENDING_DROP_KEY = (userId: string) => `lfa:pending_drop:${userId}`;
 
@@ -200,6 +201,13 @@ export const handleLFAAction = async (
                     void tickQuest(userId, 'OMEGATSU_COMPLETE');
                     if (omegatsuPayload?.drop) {
                         void tickQuest(userId, 'LFA_DROP');
+                    }
+
+                    // FAZ-3 (Highway Pass) — aynı fire-and-forget desen: HXP
+                    // birikimi (flag kapalıyken no-op; hata asla taşmaz).
+                    void tickSeasonXp(userId, 'OMEGATSU_COMPLETE');
+                    if (omegatsuPayload?.drop) {
+                        void tickSeasonXp(userId, 'LFA_DROP');
                     }
                 } catch (err) {
                     logger.error(`Omegatsu Drop Waterfall calculation failed for ${userId}`, err);

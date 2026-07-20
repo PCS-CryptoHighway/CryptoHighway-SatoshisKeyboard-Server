@@ -1,0 +1,350 @@
+/**
+ * FAZ-3 — Highway Pass (Season / Battle Pass) servisi.
+ *
+ * Kurallar (master plan §108-118 + guardrail'ler):
+ *  - SEASON_ENABLED kapalıyken HERKESE available:false; SeasonDefinition ayrıca
+ *    active:false doğar — çifte karanlık.
+ *  - HXP bakiye DEĞİL: SeasonXpEvent defteri + UserSeasonProgress.xp; sezon
+ *    sonu sıfırlanır (enflasyon-immün); yalnız server-authoritative gerçek
+ *    oyun eyleminden. İstemci asla XP hesaplamaz.
+ *  - Çift-tüketim savunması: SeasonXpEvent.dedupeKey @unique + günlük cap.
+ *  - Ödül YALNIZ Gold + item; economy fasadı üzerinden idempotent
+ *    (idempotencyKey `season:<userId>:<seasonId>:<tier>:<track>`). Premium şerit
+ *    P1X ASLA vermez — invariant zaten economy fasadında (source GAMEPLAY).
+ *  - Claim idempotent: UserSeasonRewardClaim @@unique birincil savunma.
+ *  - Premium yalnız DOĞRULANMIŞ IAP ile açılır (purchase.service köprüsü);
+ *    retro-unlock = premium açılınca kazanılmış premium tier'lar claimable olur.
+ *  - tickSeasonXp FIRE-AND-FORGET: oyun yollarına sıfır etki — hata asla taşmaz.
+ */
+
+import { Prisma } from '@prisma/client';
+import prisma from '../../core/config/db';
+import logger from '../../core/config/logger';
+import { HttpError } from '../../core/types/error';
+import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
+import { applyMutationTx, EconomyItemGrant } from '../memoryCore/economy.service';
+import { toUtcMidnight } from '../../utils/time';
+
+const TRACK_FREE = 'FREE';
+const TRACK_PREMIUM = 'PREMIUM';
+
+/**
+ * HXP kazanım tablosu — metric → (event başına XP, GÜNLÜK cap sayısı). Cap,
+ * tek metric'i günde kaç KEZ sayacağımızı sınırlar (grind-baskısı yok, sağlıklı
+ * tavan). Quest ile aynı gerçek-oyun event'lerini paylaşır; SeasonXpEvent tek
+ * pipeline olduğu için çift-tüketim yoktur.
+ */
+const XP_CONFIG: Record<string, { xp: number; dailyCap: number }> = {
+  LOGIN: { xp: 100, dailyCap: 1 },
+  OMEGATSU_COMPLETE: { xp: 20, dailyCap: 50 },
+  LFA_DROP: { xp: 30, dailyCap: 30 },
+  TRADE_COMPLETE: { xp: 40, dailyCap: 25 },
+  FIGHTARENA_BOUT: { xp: 25, dailyCap: 10 },
+};
+
+async function seasonEnabled(userId: string): Promise<boolean> {
+  const flags = await evaluateFlagsForUser(userId);
+  return flags.SEASON_ENABLED?.enabled === true;
+}
+
+/** Aktif sezon satırı (ACTIVE + active + pencere içinde). Yoksa null. */
+async function getActiveSeason(now: Date) {
+  return prisma.seasonDefinition.findFirst({
+    where: {
+      status: 'ACTIVE',
+      active: true,
+      startsAt: { lte: now },
+      endsAt: { gt: now },
+    },
+  });
+}
+
+function tierFromXp(xp: number, xpPerTier: number, maxTier: number): number {
+  if (xpPerTier <= 0) return 0;
+  return Math.min(maxTier, Math.floor(xp / xpPerTier));
+}
+
+/** Progress satırını garanti eder (idempotent upsert). */
+async function ensureProgress(
+  userId: string,
+  seasonId: string,
+  tx: Prisma.TransactionClient = prisma,
+) {
+  return tx.userSeasonProgress.upsert({
+    where: { userId_seasonId: { userId, seasonId } },
+    update: {},
+    create: { userId, seasonId },
+  });
+}
+
+// ── HOME ────────────────────────────────────────────────────────────────────
+
+export interface SeasonHome {
+  available: boolean;
+  season?: {
+    code: string;
+    title: string;
+    endsAt: string;
+    maxTier: number;
+    xpPerTier: number;
+    hasPremium: boolean;
+  };
+  progress?: {
+    xp: number;
+    tier: number;
+    premium: boolean;
+    xpIntoTier: number;
+    xpForNextTier: number;
+  };
+  tiers?: Array<{
+    tier: number;
+    track: string;
+    deltaGold: number;
+    items: EconomyItemGrant[];
+    label: string | null;
+    claimed: boolean;
+    claimable: boolean;
+  }>;
+}
+
+export async function getSeasonHome(userId: string, now: Date = new Date()): Promise<SeasonHome> {
+  if (!(await seasonEnabled(userId))) return { available: false };
+  const season = await getActiveSeason(now);
+  if (!season) return { available: false };
+
+  const progress = await ensureProgress(userId, season.id);
+  const tier = tierFromXp(progress.xp, season.xpPerTier, season.maxTier);
+
+  const [rewardTiers, claims] = await Promise.all([
+    prisma.seasonRewardTier.findMany({
+      where: { seasonId: season.id },
+      orderBy: [{ tier: 'asc' }, { track: 'asc' }],
+    }),
+    prisma.userSeasonRewardClaim.findMany({
+      where: { userId, seasonId: season.id },
+      select: { tier: true, track: true },
+    }),
+  ]);
+  const claimedSet = new Set(claims.map(c => `${c.tier}:${c.track}`));
+
+  const tiers = rewardTiers.map(rt => {
+    const claimed = claimedSet.has(`${rt.tier}:${rt.track}`);
+    const earned = rt.tier <= tier;
+    const trackOpen = rt.track === TRACK_FREE || progress.premium;
+    return {
+      tier: rt.tier,
+      track: rt.track,
+      deltaGold: rt.deltaGold,
+      items: (rt.itemsJson as EconomyItemGrant[] | null) ?? [],
+      label: rt.label,
+      claimed,
+      claimable: earned && trackOpen && !claimed,
+    };
+  });
+
+  const xpIntoTier = progress.xp - tier * season.xpPerTier;
+  const xpForNextTier = tier >= season.maxTier ? 0 : season.xpPerTier;
+
+  return {
+    available: true,
+    season: {
+      code: season.code,
+      title: season.title,
+      endsAt: season.endsAt.toISOString(),
+      maxTier: season.maxTier,
+      xpPerTier: season.xpPerTier,
+      hasPremium: season.premiumPackKey != null,
+    },
+    progress: {
+      xp: progress.xp,
+      tier,
+      premium: progress.premium,
+      xpIntoTier: Math.max(0, xpIntoTier),
+      xpForNextTier,
+    },
+    tiers,
+  };
+}
+
+// ── XP ACCRUAL (fire-and-forget) ─────────────────────────────────────────────
+
+export async function tickSeasonXp(
+  userId: string,
+  metric: string,
+  amount = 1,
+  now: Date = new Date(),
+): Promise<void> {
+  try {
+    if (!(await seasonEnabled(userId))) return;
+    const cfg = XP_CONFIG[metric];
+    if (!cfg) return;
+
+    const season = await getActiveSeason(now);
+    if (!season) return;
+
+    await ensureProgress(userId, season.id);
+
+    const dayKey = toUtcMidnight(now);
+    // amount her zaman 1 sayılır (event başına); günlük cap KEZ sınırıdır.
+    const used = await prisma.seasonXpEvent.count({
+      where: { userId, seasonId: season.id, metric, dayKeyUtc: dayKey },
+    });
+    if (used >= cfg.dailyCap) return;
+
+    const dedupeKey = `season:${userId}:${season.id}:${metric}:${dayKey.toISOString()}:${used}`;
+    await prisma.$transaction(async tx => {
+      // dedupeKey @unique → yarış durumunda ikinci create atar → catch yutar.
+      await tx.seasonXpEvent.create({
+        data: { userId, seasonId: season.id, metric, xp: cfg.xp, dayKeyUtc: dayKey, dedupeKey },
+      });
+      await tx.userSeasonProgress.update({
+        where: { userId_seasonId: { userId, seasonId: season.id } },
+        data: { xp: { increment: cfg.xp } },
+      });
+    });
+  } catch (err) {
+    logger.warn('season.tick_failed', { userId, metric, err: String(err) });
+  }
+}
+
+// ── CLAIM ────────────────────────────────────────────────────────────────────
+
+export interface SeasonClaimResult {
+  claimed: boolean;
+  alreadyClaimed?: boolean;
+  tier?: number;
+  track?: string;
+  reward?: { deltaGold: number; items: EconomyItemGrant[] };
+}
+
+export async function claimReward(
+  userId: string,
+  tier: number,
+  track: string,
+  now: Date = new Date(),
+): Promise<SeasonClaimResult> {
+  if (!(await seasonEnabled(userId))) throw new HttpError(404, 'Season not available');
+  if (track !== TRACK_FREE && track !== TRACK_PREMIUM) {
+    throw new HttpError(400, 'Invalid track');
+  }
+
+  const season = await getActiveSeason(now);
+  if (!season) throw new HttpError(404, 'No active season');
+
+  const rewardTier = await prisma.seasonRewardTier.findUnique({
+    where: { seasonId_tier_track: { seasonId: season.id, tier, track } },
+  });
+  if (!rewardTier) throw new HttpError(404, 'Reward tier not found');
+
+  const progress = await ensureProgress(userId, season.id);
+  const currentTier = tierFromXp(progress.xp, season.xpPerTier, season.maxTier);
+
+  // Kazanılmamış tier → claim edilemez (server-authoritative XP).
+  if (tier > currentTier) throw new HttpError(409, 'Tier not reached');
+  // Premium şerit yalnız premium açıksa.
+  if (track === TRACK_PREMIUM && !progress.premium) {
+    throw new HttpError(403, 'Premium pass required');
+  }
+
+  const items = (rewardTier.itemsJson as EconomyItemGrant[] | null) ?? [];
+
+  return prisma.$transaction(async tx => {
+    const existing = await tx.userSeasonRewardClaim.findUnique({
+      where: {
+        userId_seasonId_tier_track: { userId, seasonId: season.id, tier, track },
+      },
+      select: { id: true },
+    });
+    if (existing) {
+      return { claimed: false, alreadyClaimed: true, tier, track };
+    }
+
+    const res = await applyMutationTx(tx, {
+      userId,
+      kind: 'SEASON_REWARD',
+      source: 'GAMEPLAY',
+      deltaGold: rewardTier.deltaGold,
+      items,
+      idempotencyKey: `season:${userId}:${season.id}:${tier}:${track}`,
+      refId: season.id,
+      description: `Season ${season.code} ${track} tier ${tier}`,
+    });
+
+    await tx.userSeasonRewardClaim.create({
+      data: { userId, seasonId: season.id, tier, track, mutationId: res.mutationId },
+    });
+
+    return {
+      claimed: true,
+      tier,
+      track,
+      reward: { deltaGold: rewardTier.deltaGold, items },
+    };
+  });
+}
+
+/**
+ * Şu an claim edilebilir TÜM tier'ları sırayla claim eder — retro-unlock
+ * kaskadı (premium satın alınca kazanılmış premium node'lar dahil). Sıralı
+ * liste döner ki iOS node'ları sırayla parlatabilsin. Her claim kendi tx'inde
+ * idempotent (kısmi başarı güvenli).
+ */
+export async function claimAll(
+  userId: string,
+  now: Date = new Date(),
+): Promise<{ granted: SeasonClaimResult[] }> {
+  const home = await getSeasonHome(userId, now);
+  if (!home.available || !home.tiers) return { granted: [] };
+
+  const claimable = home.tiers
+    .filter(t => t.claimable)
+    .sort((a, b) => a.tier - b.tier || (a.track === TRACK_FREE ? -1 : 1));
+
+  const granted: SeasonClaimResult[] = [];
+  for (const t of claimable) {
+    try {
+      const r = await claimReward(userId, t.tier, t.track, now);
+      if (r.claimed) granted.push(r);
+    } catch (err) {
+      logger.warn('season.claimAll_item_failed', { userId, tier: t.tier, track: t.track, err: String(err) });
+    }
+  }
+  return { granted };
+}
+
+// ── PREMIUM PASS GRANT (purchase.service köprüsü) ────────────────────────────
+
+/**
+ * Doğrulanmış IAP → premium şerit aç (idempotent). purchase.service PACK grant
+ * dalından çağrılır; paket anahtarı `<seasonCode>__premium_pass` biçiminde bir
+ * sezonun premiumPackKey'iyle eşleşirse premium=true yazılır. Season pack
+ * DEĞİLSE sessiz no-op (normal paketleri etkilemez). P1X vermez (yalnız erişim
+ * kilidi açar; ödüller ayrıca claim edilir).
+ */
+export async function grantSeasonPremiumByPackKey(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  packKey: string | undefined,
+  transactionId: string,
+): Promise<void> {
+  if (!packKey) return;
+  const season = await tx.seasonDefinition.findFirst({
+    where: { premiumPackKey: packKey },
+    select: { id: true, code: true },
+  });
+  if (!season) return; // sezon paketi değil — normal PACK
+
+  const progress = await tx.userSeasonProgress.upsert({
+    where: { userId_seasonId: { userId, seasonId: season.id } },
+    update: {},
+    create: { userId, seasonId: season.id },
+    select: { premium: true },
+  });
+  if (progress.premium) return; // zaten açık — idempotent
+
+  await tx.userSeasonProgress.update({
+    where: { userId_seasonId: { userId, seasonId: season.id } },
+    data: { premium: true, premiumTxId: transactionId },
+  });
+  logger.info('season.premium.granted', { userId, seasonCode: season.code, transactionId });
+}

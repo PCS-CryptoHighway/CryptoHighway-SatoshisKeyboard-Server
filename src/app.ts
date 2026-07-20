@@ -21,6 +21,7 @@ import storeOfferRouter from './features/store-offer/store-offer.route';
 import questRouter from './features/quest/quest.route';
 import fightArenaRouter from './features/fightarena/fightarena.route';
 import dailyReturnRouter from './features/daily-return/daily-return.route';
+import seasonRouter from './features/season/season.route';
 import caravanRouter from './features/caravan/caravan.route';
 import caravanPublicRouter from './features/caravan/caravan.public.route';
 import storeRouter from './features/store/item/store.item.route';
@@ -181,6 +182,7 @@ app.use('/store-offers', storeOfferRouter); // FAZ-1 (OFFERS_ENABLED arkasında)
 app.use('/quests', questRouter); // Dalga 11 FAZ-2 (QUESTS_ENABLED arkasında)
 app.use('/fight-arena', fightArenaRouter); // Faz A "DŌJŌ" (FIGHTARENA_ENABLED arkasında)
 app.use('/daily-return', dailyReturnRouter); // FAZ-2 (DAILY_ENABLED arkasında)
+app.use('/season', seasonRouter); // FAZ-3 Highway Pass (SEASON_ENABLED arkasında)
 app.use('/caravan', caravanRouter);
 // P2P currency exchange (PCS/USD/USDT + ONCHAIN_IN) — LFA-only launch'ta gate.
 // Kod latent kalır; post-launch Gold Auction House'a dönüştürülür (plan §16.1).

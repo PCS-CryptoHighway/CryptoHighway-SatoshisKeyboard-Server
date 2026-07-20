@@ -34,6 +34,8 @@ export type EconomyMutationKind =
   | 'LFA_HARVEST'
   | 'AD_REWARD'
   | 'MINIGAME_REWARD'
+  | 'SEASON_REWARD'
+  | 'SEASON_PASS_GRANT'
   | 'TRADE_SETTLEMENT'
   | 'MARKET_FILL'
   | 'SUBSCRIPTION_STIPEND'

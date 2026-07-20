@@ -1,0 +1,273 @@
+import prisma from '../../src/core/config/db';
+import redisClient from '../../src/core/config/redis';
+import { createMemoryCore } from '../../src/features/memoryCore/memoryCore.service';
+import {
+  getSeasonHome,
+  tickSeasonXp,
+  claimReward,
+  claimAll,
+  grantSeasonPremiumByPackKey,
+} from '../../src/features/season/season.service';
+import { processSeasonRollover } from '../../src/jobs/season-rollover.job';
+import { resetDatabase } from '../utils/resetDatabase';
+
+/**
+ * FAZ-3 Highway Pass (Season) — servis + rollover testleri:
+ *  - dark-launch (SEASON_ENABLED kapalı → available:false; claim 404)
+ *  - HXP accrual: server-authoritative; günlük cap; dedupe
+ *  - tier = floor(xp/xpPerTier), capped
+ *  - claim: kazanılmamış tier 409; premium şerit gate 403; idempotent (Gold bir kez)
+ *  - premium grant (IAP köprüsü) → premium claim açılır (retro-unlock)
+ *  - claimAll retro-unlock kaskadı
+ *  - rollover: SCHEDULED→ACTIVE, süresi geçen ACTIVE→ENDED
+ */
+
+const USER = 'faz3SeasonUser000001';
+const SEASON_CODE = 'faz3_test_season';
+const XP_PER_TIER = 100;
+const MAX_TIER = 5;
+const NOW = new Date('2026-07-21T12:00:00Z');
+
+let seasonId: string;
+let goldItemId: string;
+
+async function setSeasonFlag(enabled: boolean) {
+  await prisma.featureFlag.upsert({
+    where: { key: 'SEASON_ENABLED' },
+    update: { enabled, rolloutPercent: 100 },
+    create: { key: 'SEASON_ENABLED', enabled, rolloutPercent: 100 },
+  });
+  await redisClient.del('feature-flags:all').catch(() => undefined);
+}
+
+async function goldBalance(): Promise<number> {
+  const ui = await prisma.userItem.findFirst({
+    where: { userId: USER, itemId: goldItemId },
+    select: { quantity: true },
+  });
+  return ui?.quantity ?? 0;
+}
+
+async function setXp(xp: number) {
+  await prisma.userSeasonProgress.upsert({
+    where: { userId_seasonId: { userId: USER, seasonId } },
+    update: { xp },
+    create: { userId: USER, seasonId, xp },
+  });
+}
+
+beforeAll(async () => {
+  await resetDatabase();
+
+  const gold = await prisma.item.upsert({
+    where: { itemCode: 'GOLD' },
+    update: {},
+    create: {
+      id: 'faz3-item-gold',
+      itemCode: 'GOLD',
+      name: 'Gold',
+      imageUrl: '',
+      description: 'Gold (test)',
+      status: 'ACTIVE',
+      consumable: true,
+    },
+  });
+  goldItemId = gold.id;
+
+  await prisma.user.create({
+    data: {
+      id: USER,
+      username: USER.toLowerCase(),
+      email: `${USER.toLowerCase()}@cryptohighway.com`,
+      name: USER,
+      identities: { email: [`${USER.toLowerCase()}@cryptohighway.com`] },
+      provider: 'password',
+      platform: 'IOS',
+      isVerified: true,
+      status: 'ACTIVE',
+    },
+  });
+  await createMemoryCore(USER);
+
+  const season = await prisma.seasonDefinition.create({
+    data: {
+      code: SEASON_CODE,
+      title: 'Test Season',
+      status: 'ACTIVE',
+      active: true,
+      startsAt: new Date('2026-07-01T00:00:00Z'),
+      endsAt: new Date('2026-08-01T00:00:00Z'),
+      xpPerTier: XP_PER_TIER,
+      maxTier: MAX_TIER,
+      premiumPackKey: `${SEASON_CODE}__premium_pass`,
+    },
+  });
+  seasonId = season.id;
+
+  for (let tier = 1; tier <= MAX_TIER; tier++) {
+    for (const track of ['FREE', 'PREMIUM'] as const) {
+      await prisma.seasonRewardTier.create({
+        data: {
+          seasonId,
+          tier,
+          track,
+          deltaGold: track === 'FREE' ? 100 : 250,
+          itemsJson: [],
+          label: `${track} ${tier}`,
+        },
+      });
+    }
+  }
+}, 60000);
+
+afterAll(async () => {
+  await prisma.$disconnect();
+  await redisClient.quit().catch(() => undefined);
+});
+
+beforeEach(async () => {
+  await setSeasonFlag(true);
+});
+
+describe('season — dark launch', () => {
+  it('SEASON_ENABLED kapalıyken home available:false ve claim 404', async () => {
+    await setSeasonFlag(false);
+    const home = await getSeasonHome(USER, NOW);
+    expect(home.available).toBe(false);
+    await expect(claimReward(USER, 1, 'FREE', NOW)).rejects.toMatchObject({ statusCode: 404 });
+  });
+});
+
+describe('season — HXP accrual (server-authoritative)', () => {
+  it('LOGIN günlük cap=1 → ikinci tick no-op', async () => {
+    await setXp(0);
+    await tickSeasonXp(USER, 'LOGIN', 1, NOW);
+    let p = await prisma.userSeasonProgress.findUnique({
+      where: { userId_seasonId: { userId: USER, seasonId } },
+    });
+    expect(p?.xp).toBe(100);
+    await tickSeasonXp(USER, 'LOGIN', 1, NOW); // aynı gün → cap dolu
+    p = await prisma.userSeasonProgress.findUnique({
+      where: { userId_seasonId: { userId: USER, seasonId } },
+    });
+    expect(p?.xp).toBe(100);
+  });
+
+  it('bilinmeyen metric → no-op', async () => {
+    await setXp(0);
+    await tickSeasonXp(USER, 'NONEXISTENT', 1, NOW);
+    const p = await prisma.userSeasonProgress.findUnique({
+      where: { userId_seasonId: { userId: USER, seasonId } },
+    });
+    expect(p?.xp).toBe(0);
+  });
+});
+
+describe('season — home + tier', () => {
+  it('tier = floor(xp/xpPerTier), claimable earned+track', async () => {
+    await setXp(300); // tier 3
+    const home = await getSeasonHome(USER, NOW);
+    expect(home.available).toBe(true);
+    expect(home.progress?.tier).toBe(3);
+    expect(home.progress?.premium).toBe(false);
+    // FREE tier<=3 claimable; PREMIUM claimable değil (premium yok)
+    const free2 = home.tiers?.find(t => t.tier === 2 && t.track === 'FREE');
+    const prem2 = home.tiers?.find(t => t.tier === 2 && t.track === 'PREMIUM');
+    const free4 = home.tiers?.find(t => t.tier === 4 && t.track === 'FREE');
+    expect(free2?.claimable).toBe(true);
+    expect(prem2?.claimable).toBe(false); // premium kapalı
+    expect(free4?.claimable).toBe(false); // kazanılmamış
+  });
+});
+
+describe('season — claim', () => {
+  it('kazanılmamış tier → 409', async () => {
+    await setXp(300); // tier 3
+    await expect(claimReward(USER, 4, 'FREE', NOW)).rejects.toMatchObject({ statusCode: 409 });
+  });
+
+  it('premium şerit premium olmadan → 403', async () => {
+    await setXp(300);
+    await expect(claimReward(USER, 2, 'PREMIUM', NOW)).rejects.toMatchObject({ statusCode: 403 });
+  });
+
+  it('FREE claim Gold verir + idempotent (ikinci alreadyClaimed, Gold bir kez)', async () => {
+    await setXp(300);
+    const before = await goldBalance();
+    const r1 = await claimReward(USER, 1, 'FREE', NOW);
+    expect(r1.claimed).toBe(true);
+    expect(await goldBalance()).toBe(before + 100);
+    const r2 = await claimReward(USER, 1, 'FREE', NOW);
+    expect(r2.alreadyClaimed).toBe(true);
+    expect(await goldBalance()).toBe(before + 100); // double YOK
+  });
+});
+
+describe('season — premium grant + retro-unlock', () => {
+  it('grantSeasonPremiumByPackKey premium açar; sonra PREMIUM claim edilir', async () => {
+    await setXp(300);
+    await prisma.$transaction(tx =>
+      grantSeasonPremiumByPackKey(tx, USER, `${SEASON_CODE}__premium_pass`, 'tx-prem-1'),
+    );
+    const p = await prisma.userSeasonProgress.findUnique({
+      where: { userId_seasonId: { userId: USER, seasonId } },
+    });
+    expect(p?.premium).toBe(true);
+    const r = await claimReward(USER, 2, 'PREMIUM', NOW);
+    expect(r.claimed).toBe(true);
+  });
+
+  it('premium pack DEĞİLSE grant no-op (normal paket etkilenmez)', async () => {
+    await prisma.$transaction(tx =>
+      grantSeasonPremiumByPackKey(tx, USER, 'starter_pack', 'tx-normal-1'),
+    );
+    // premium zaten önceki testte true; bu no-op sadece hata atmamalı
+    expect(true).toBe(true);
+  });
+
+  it('claimAll kalan claimable tierlari toplar (retro-unlock kaskadi)', async () => {
+    // xp 300 + premium; tier 1 FREE ve tier 2 PREMIUM önceki testlerde claim edildi.
+    await setXp(300);
+    const res = await claimAll(USER, NOW);
+    const keys = res.granted.map(g => `${g.tier}:${g.track}`);
+    // Kalan earned: FREE 2,3 + PREMIUM 1,3 (1 FREE ve 2 PREMIUM zaten claimed)
+    expect(keys).toEqual(expect.arrayContaining(['2:FREE', '3:FREE', '1:PREMIUM', '3:PREMIUM']));
+    expect(keys).not.toContain('1:FREE'); // zaten claimed
+    expect(keys).not.toContain('2:PREMIUM'); // zaten claimed
+    // Hepsi idempotent — tekrar claimAll boş
+    const again = await claimAll(USER, NOW);
+    expect(again.granted).toHaveLength(0);
+  });
+});
+
+describe('season — rollover', () => {
+  it('SCHEDULED→ACTIVE (pencere içinde), süresi geçen ACTIVE→ENDED', async () => {
+    const scheduled = await prisma.seasonDefinition.create({
+      data: {
+        code: 'faz3_rollover_sched',
+        title: 'Sched',
+        status: 'SCHEDULED',
+        active: false,
+        startsAt: new Date('2026-07-20T00:00:00Z'),
+        endsAt: new Date('2026-09-01T00:00:00Z'),
+      },
+    });
+    const expired = await prisma.seasonDefinition.create({
+      data: {
+        code: 'faz3_rollover_exp',
+        title: 'Exp',
+        status: 'ACTIVE',
+        active: true,
+        startsAt: new Date('2026-06-01T00:00:00Z'),
+        endsAt: new Date('2026-07-01T00:00:00Z'),
+      },
+    });
+
+    await processSeasonRollover(NOW);
+
+    const s = await prisma.seasonDefinition.findUnique({ where: { id: scheduled.id } });
+    const e = await prisma.seasonDefinition.findUnique({ where: { id: expired.id } });
+    expect(s?.status).toBe('ACTIVE');
+    expect(e?.status).toBe('ENDED');
+  });
+});

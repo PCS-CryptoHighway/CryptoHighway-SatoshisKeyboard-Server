@@ -6,6 +6,7 @@ import logger from '../config/logger';
 import prisma from '../config/db';
 import { SecurityContext, setSecureContext } from '../config/context';
 import { ensureDailyStreak } from '../../features/mission/mission.progress.service';
+import { tickSeasonXp } from '../../features/season/season.service';
 
 /**
  * Verilen kullanıcı için roller ve izinlerden oluşan `SecurityContext` üretir.
@@ -83,6 +84,9 @@ export async function authenticator(req: AuthRequest, _res: Response, next: Next
     // = +1 streak. ensureDailyStreak in-memory cache + idempotent recordActivity
     // ile günde bir kez DB'ye dokunur. Fire-and-forget — auth path bloklanmaz.
     void ensureDailyStreak(decodedToken.uid);
+    // FAZ-3 (Highway Pass) — günlük giriş HXP'si (flag kapalıyken no-op;
+    // fire-and-forget, auth path'i bloklamaz).
+    void tickSeasonXp(decodedToken.uid, 'LOGIN');
 
     const ctx = await getSecurityContext(decodedToken.uid);
     setSecureContext(ctx, async () => next());

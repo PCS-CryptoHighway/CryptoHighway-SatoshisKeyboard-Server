@@ -9,6 +9,7 @@ import { PaymentProvider, PurchaseStatus, PurchaseType } from '@prisma/client';
 import { addItemToUser, addItemToUserWithQuantity } from '../item/item.service';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import { depositFunds } from '../memoryCore/memoryCore.service';
+import { grantSeasonPremiumByPackKey } from '../season/season.service';
 import { getTopUp } from '../caravan/topup/caravan.topup.service';
 import { getCaravanItem } from '../caravan/item/caravan.item.service';
 import { SubscriptionStatus } from '@prisma/client';
@@ -349,6 +350,10 @@ const _processPurchaseTransaction = async (
           gold: payload.gold,
           items: payload.items.length,
         });
+        // FAZ-3 köprüsü: paket bir sezon premium-pass'i ise premium şeridi aç
+        // (idempotent; sezon paketi değilse sessiz no-op — normal paketler
+        // etkilenmez). P1X vermez; yalnız premium erişimini açar.
+        await grantSeasonPremiumByPackKey(tx, data.userId, payload.packKey, data.transactionId);
       } else if (payload.type === PurchaseType.TOPUP) {
         // GOLD currency ise UserItem olarak ekle, değilse memoryCore'a deposit et
         if (payload.currency === 'GOLD' && payload.itemId) {

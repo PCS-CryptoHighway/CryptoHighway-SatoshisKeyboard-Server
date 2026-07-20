@@ -2576,3 +2576,110 @@ model FightKataProgress {
   @@unique([userId, kataId])
   @@index([userId])
 }
+
+// ─────────────────────────────────────────────────────────────────────────
+// FAZ-3 — Highway Pass (Season / Battle Pass). Tekrar-satın-alma derinliği.
+// GUARDRAIL: HXP bakiye DEĞİL (sezon sonu sıfırlanır → enflasyon-immün);
+// premium şerit P1X ASLA vermez (yalnız Gold/kozmetik/item — invariant
+// economy fasadında zorlanır); XP yalnız server-authoritative gerçek oyun
+// eyleminden; her tier tam görünür (sürpriz/loot-box yok). Çift karanlık:
+// SeasonDefinition.active + SEASON_ENABLED flag.
+// ─────────────────────────────────────────────────────────────────────────
+
+/// Bir sezon. SCHEDULED → ACTIVE → ENDED (rollover cron). Karanlık: active:false.
+model SeasonDefinition {
+  id               String   @id @default(uuid())
+  code             String   @unique
+  title            String
+  /// SCHEDULED | ACTIVE | ENDED
+  status           String   @default("SCHEDULED")
+  active           Boolean  @default(false)
+  startsAt         DateTime
+  endsAt           DateTime
+  /// Tier başına gereken HXP (lineer eşik).
+  xpPerTier        Int      @default(1000)
+  maxTier          Int      @default(50)
+  /// Premium şerit consumable IAP pack anahtarı (`<code>__premium_pass`).
+  premiumPackKey   String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  tiers SeasonRewardTier[]
+
+  @@index([status, active])
+}
+
+/// 50×2 ödül tablosu (FREE + PREMIUM şerit). Tam görünür; itemsJson data-driven.
+model SeasonRewardTier {
+  id        String   @id @default(uuid())
+  seasonId  String
+  tier      Int
+  /// FREE | PREMIUM
+  track     String
+  deltaGold Int      @default(0)
+  /// [{itemCode, quantity, level}] — EconomyItemGrant şekli.
+  itemsJson Json?
+  label     String?
+  createdAt DateTime @default(now())
+
+  season SeasonDefinition @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+
+  @@unique([seasonId, tier, track])
+  @@index([seasonId])
+}
+
+/// Kullanıcının sezon ilerlemesi. xp server-authoritative; premium yalnız
+/// doğrulanmış IAP ile açılır (premiumTxId idempotent işaret).
+model UserSeasonProgress {
+  id          String   @id @default(uuid())
+  userId      String
+  seasonId    String
+  xp          Int      @default(0)
+  premium     Boolean  @default(false)
+  /// Premium'u açan doğrulanmış transaction (çift-grant koruması).
+  premiumTxId String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  claims UserSeasonRewardClaim[]
+
+  @@unique([userId, seasonId])
+  @@index([seasonId])
+}
+
+/// İdempotent tier claim (tier+track başına bir kez). Çift-claim birincil
+/// savunması @@unique + economy idempotencyKey.
+model UserSeasonRewardClaim {
+  id         String   @id @default(uuid())
+  userId     String
+  seasonId   String
+  tier       Int
+  /// FREE | PREMIUM
+  track      String
+  /// EconomyMutation.id — audit köprüsü.
+  mutationId String?
+  claimedAt  DateTime @default(now())
+
+  progress UserSeasonProgress @relation(fields: [userId, seasonId], references: [userId, seasonId], onDelete: Cascade)
+
+  @@unique([userId, seasonId, tier, track])
+  @@index([userId, seasonId])
+}
+
+/// HXP birikim defteri — dedupeKey (çift-tüketim) + dayKeyUtc (günlük cap).
+/// Quest ile aynı gerçek-oyun event'lerini paylaşır; tek pipeline mükerrer
+/// tüketimi engeller (dedupeKey @unique).
+model SeasonXpEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  seasonId  String
+  /// LOGIN | OMEGATSU_COMPLETE | LFA_DROP | TRADE_COMPLETE | FIGHTARENA_BOUT
+  metric    String
+  xp        Int
+  dayKeyUtc DateTime
+  dedupeKey String   @unique
+  createdAt DateTime @default(now())
+
+  @@index([userId, seasonId, dayKeyUtc])
+  @@index([userId, dayKeyUtc, metric])
+}

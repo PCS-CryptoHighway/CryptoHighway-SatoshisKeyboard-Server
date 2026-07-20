@@ -10,6 +10,7 @@ import { processCoinGeckoProxy } from './coingecko.proxy.job';
 import { scanExpiredGracePeriodsAndSuspend } from '../features/refund/refund.service';
 import { rollupUserSegments, rollupDailyKpi } from '../features/analytics/segment.service';
 import { processMonthlySubscriptionGrants } from './subscription-monthly-grant.job';
+import { processSeasonRollover } from './season-rollover.job';
 // LFA cycle reset is now handled by lfa-leaderboard-reward.worker.ts cron jobs
 
 // Plan §60 PASS 15 — Pro tab AKTİF; marketplace cron'ları (24h stats /
@@ -224,5 +225,19 @@ export const initializeJobs = () => {
     { timezone: 'UTC' },
   );
 
-  logger.info('Scheduler service initialized. [11] jobs running.');
+  // FAZ-3 — Highway Pass season rollover (SCHEDULED→ACTIVE→ENDED), saat başı.
+  // status-only + idempotent; dark-launch `active` bayrağına dokunmaz.
+  cron.schedule(
+    '0 * * * *',
+    async () => {
+      try {
+        await processSeasonRollover();
+      } catch (err) {
+        logger.error('cron:season.rollover.failed', { error: err });
+      }
+    },
+    { timezone: 'UTC' },
+  );
+
+  logger.info('Scheduler service initialized. [12] jobs running.');
 };
