@@ -15,6 +15,7 @@ const POSITION_CHANGE_CHANNEL = 'activeMissions:change';
 const PCS_UPDATE_CHANNEL = 'pcs:update';
 const EQUITY_UPDATE_CHANNEL = 'equity:update';
 const MARKET_PRICE_UPDATE_CHANNEL = 'market:price_update';
+const LIVE_EVENT_LEADERBOARD_CHANNEL = 'liveEvent:leaderboard'; // FAZ-4 canlı fanout
 
 interface ClientInfo {
   ws: AuthedSocket;
@@ -29,7 +30,7 @@ const REDIS_WATCH_PREFIX = 'ws:watch:';
 interface AuthedSocket extends WebSocket {
   uid?: string;
   tokenExp?: number;
-  subscriptions?: Set<'presence' | 'pcs' | 'activeMissions' | 'notifications'>;
+  subscriptions?: Set<'presence' | 'pcs' | 'activeMissions' | 'notifications' | 'liveEvents'>;
   watchPositions?: Set<string>;
 }
 
@@ -157,7 +158,13 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
         const topics = Array.isArray(message.payload?.topics) ? message.payload.topics : [];
         logger.info(`WS subscribe from ${userId}: topics=${JSON.stringify(topics)}`);
         for (const t of topics) {
-          if (t === 'presence' || t === 'pcs' || t === 'activeMissions' || t === 'notifications') {
+          if (
+            t === 'presence' ||
+            t === 'pcs' ||
+            t === 'activeMissions' ||
+            t === 'notifications' ||
+            t === 'liveEvents'
+          ) {
             ws.subscriptions!.add(t);
           }
         }
@@ -520,6 +527,29 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
       }
     });
     logger.info(`WS: subscribed ${MARKET_PRICE_UPDATE_CHANNEL}`);
+
+    // FAZ-4 — Live Event leaderboard canlı fanout. `liveEvents` topic'ine
+    // abone client'lara top-N snapshot yayımlanır. Yalnız kozmetik/gösterim:
+    // sıralama/skor SUNUCUDA hesaplanır, client yalnız render eder.
+    await subscriber.subscribe(LIVE_EVENT_LEADERBOARD_CHANNEL, message => {
+      if (clients.size === 0) return;
+      try {
+        const evt = JSON.parse(message) as PubSubEvent<{ code: string; entries: unknown[] }>;
+        if (!evt?.payload?.code || !Array.isArray(evt.payload.entries)) return;
+        const frame = JSON.stringify({
+          type: 'liveEvent:leaderboard',
+          payload: { code: evt.payload.code, entries: evt.payload.entries },
+        });
+        clients.forEach(({ ws }) => {
+          if (ws.readyState === WebSocket.OPEN && ws.subscriptions?.has('liveEvents')) {
+            try { ws.send(frame); } catch {}
+          }
+        });
+      } catch (e) {
+        logger.error(`Redis liveEvent:leaderboard parse error: ${String(e)}`);
+      }
+    });
+    logger.info(`WS: subscribed ${LIVE_EVENT_LEADERBOARD_CHANNEL}`);
   } catch (err) {
     logger.error(`WS: Redis subscribe fail: ${String(err)}`);
   }

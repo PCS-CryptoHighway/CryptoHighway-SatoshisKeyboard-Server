@@ -16,9 +16,12 @@
 
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
+import { publisher } from '../../core/config/redis';
 import { HttpError } from '../../core/types/error';
 import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 import { applyMutation, EconomyItemGrant } from '../memoryCore/economy.service';
+
+const LIVE_EVENT_LEADERBOARD_CHANNEL = 'liveEvent:leaderboard';
 
 interface RewardTierConfig {
   rankStart: number;
@@ -163,14 +166,18 @@ export async function tickEventScore(
     if (!(await eventsEnabled(userId))) return;
     const events = await prisma.liveEvent.findMany({
       where: { status: 'ACTIVE', active: true, scoreMetric: metric },
-      select: { id: true },
+      select: { id: true, code: true },
     });
     if (events.length === 0) return;
     // Yalnız ENROLL edilmiş kullanıcıya skor işlenir (entry varsa updateMany).
-    await prisma.userLiveEventEntry.updateMany({
+    const res = await prisma.userLiveEventEntry.updateMany({
       where: { userId, eventId: { in: events.map(e => e.id) } },
       data: { score: { increment: amount } },
     });
+    // Skor değiştiyse canlı leaderboard fanout'u (throttled, fire-and-forget).
+    if (res.count > 0) {
+      for (const e of events) void publishEventLeaderboard(e.id, e.code);
+    }
   } catch (err) {
     logger.warn('events.tick_failed', { userId, metric, err: String(err) });
   }
@@ -178,17 +185,23 @@ export async function tickEventScore(
 
 // ── LEADERBOARD ──────────────────────────────────────────────────────────────
 
-export async function getEventLeaderboard(userId: string, code: string, limit = 50) {
-  if (!(await eventsEnabled(userId))) throw new HttpError(404, 'Events not available');
-  const event = await prisma.liveEvent.findUnique({ where: { code }, select: { id: true } });
-  if (!event) throw new HttpError(404, 'Event not found');
+interface LeaderboardEntry {
+  rank: number;
+  userId: string;
+  name: string;
+  avatarUrl: string | null;
+  score: number;
+}
 
+/** Top-N leaderboard (viewer-agnostik). getEventLeaderboard + fanout paylaşır. */
+async function fetchLeaderboardEntries(eventId: string, limit: number): Promise<LeaderboardEntry[]> {
   const top = await prisma.userLiveEventEntry.findMany({
-    where: { eventId: event.id },
+    where: { eventId },
     orderBy: [{ score: 'desc' }, { enrolledAt: 'asc' }],
     take: Math.min(limit, 100),
     select: { userId: true, score: true },
   });
+  if (top.length === 0) return [];
 
   const users = await prisma.user.findMany({
     where: { id: { in: top.map(t => t.userId) } },
@@ -196,7 +209,7 @@ export async function getEventLeaderboard(userId: string, code: string, limit = 
   });
   const userMap = new Map(users.map(u => [u.id, u]));
 
-  const entries = top.map((t, i) => {
+  return top.map((t, i) => {
     const u = userMap.get(t.userId);
     return {
       rank: i + 1,
@@ -204,9 +217,17 @@ export async function getEventLeaderboard(userId: string, code: string, limit = 
       name: u?.name ?? u?.username ?? 'Racer',
       avatarUrl: u?.avatarUrl ?? null,
       score: t.score,
-      isMe: t.userId === userId,
     };
   });
+}
+
+export async function getEventLeaderboard(userId: string, code: string, limit = 50) {
+  if (!(await eventsEnabled(userId))) throw new HttpError(404, 'Events not available');
+  const event = await prisma.liveEvent.findUnique({ where: { code }, select: { id: true } });
+  if (!event) throw new HttpError(404, 'Event not found');
+
+  const base = await fetchLeaderboardEntries(event.id, limit);
+  const entries = base.map(e => ({ ...e, isMe: e.userId === userId }));
 
   const mine = await prisma.userLiveEventEntry.findUnique({
     where: { userId_eventId: { userId, eventId: event.id } },
@@ -221,6 +242,27 @@ export async function getEventLeaderboard(userId: string, code: string, limit = 
   }
 
   return { entries, me };
+}
+
+/**
+ * WS canlı fanout — event leaderboard top-N snapshot'unu `liveEvents` topic'ine
+ * yayımlar. LEADING-EDGE THROTTLE: en fazla 2 sn'de bir yayım (SET NX EX) →
+ * skor patlamalarında coalesce; DB/WS yükü sınırlı. Fire-and-forget; hata skor
+ * yoluna taşmaz. Sıralama SUNUCUDA hesaplanır — client yalnız render (pay-to-win
+ * yok; skor server-authoritative).
+ */
+async function publishEventLeaderboard(eventId: string, code: string): Promise<void> {
+  try {
+    const ok = await publisher.set(`liveEvent:lb:pub:${eventId}`, '1', { NX: true, EX: 2 });
+    if (!ok) return; // throttle penceresi açık — atla
+    const entries = await fetchLeaderboardEntries(eventId, 20);
+    await publisher.publish(
+      LIVE_EVENT_LEADERBOARD_CHANNEL,
+      JSON.stringify({ payload: { code, entries } }),
+    );
+  } catch (err) {
+    logger.warn('events.publish_failed', { eventId, err: String(err) });
+  }
 }
 
 // ── SETTLEMENT (deterministik rank-based, idempotent) ────────────────────────
