@@ -36,6 +36,7 @@ export type EconomyMutationKind =
   | 'MINIGAME_REWARD'
   | 'SEASON_REWARD'
   | 'SEASON_PASS_GRANT'
+  | 'EVENT_REWARD'
   | 'TRADE_SETTLEMENT'
   | 'MARKET_FILL'
   | 'SUBSCRIPTION_STIPEND'

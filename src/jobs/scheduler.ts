@@ -11,6 +11,7 @@ import { scanExpiredGracePeriodsAndSuspend } from '../features/refund/refund.ser
 import { rollupUserSegments, rollupDailyKpi } from '../features/analytics/segment.service';
 import { processMonthlySubscriptionGrants } from './subscription-monthly-grant.job';
 import { processSeasonRollover } from './season-rollover.job';
+import { reconcileEvents } from '../features/events/events.service';
 // LFA cycle reset is now handled by lfa-leaderboard-reward.worker.ts cron jobs
 
 // Plan §60 PASS 15 — Pro tab AKTİF; marketplace cron'ları (24h stats /
@@ -239,5 +240,19 @@ export const initializeJobs = () => {
     { timezone: 'UTC' },
   );
 
-  logger.info('Scheduler service initialized. [12] jobs running.');
+  // FAZ-4 — Live Events reconciler (SCHEDULED→ACTIVE→SETTLING→ENDED + settle),
+  // 5 dakikada bir. Idempotent; dark-launch `active` bayrağına dokunmaz.
+  cron.schedule(
+    '*/5 * * * *',
+    async () => {
+      try {
+        await reconcileEvents();
+      } catch (err) {
+        logger.error('cron:events.reconcile.failed', { error: err });
+      }
+    },
+    { timezone: 'UTC' },
+  );
+
+  logger.info('Scheduler service initialized. [13] jobs running.');
 };

@@ -13,6 +13,7 @@ import prisma from '../../../core/config/db';
 import logger from '../../../core/config/logger';
 import { tickQuest } from '../../quest/quest.service';
 import { tickSeasonXp } from '../../season/season.service';
+import { tickEventScore } from '../../events/events.service';
 import { HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
 import {
@@ -318,6 +319,7 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
     if (result.type === 'MARKET') {
       void tickQuest(result.userId, 'TRADE_COMPLETE');
       void tickSeasonXp(result.userId, 'TRADE_COMPLETE'); // FAZ-3 HXP (no-op if off)
+      void tickEventScore(result.userId, 'TRADE_COMPLETE'); // FAZ-4 tournament (no-op if off)
     }
 
     if (result.type === 'LIMIT') {

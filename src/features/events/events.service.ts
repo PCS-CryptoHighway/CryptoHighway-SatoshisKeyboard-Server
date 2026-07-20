@@ -1,0 +1,303 @@
+/**
+ * FAZ-4 — LiveOps Etkinlik & Turnuva servisi.
+ *
+ * Kurallar (master plan §120-128 + guardrail'ler):
+ *  - EVENTS_ENABLED kapalıyken available:false; LiveEvent ayrıca active:false
+ *    doğar — çifte karanlık.
+ *  - Skor SERVER-AUTHORITATIVE: yalnız enroll edilmiş kullanıcıya, gerçek oyun
+ *    eyleminden (tickEventScore fire-and-forget) işlenir. İstemci skor yazmaz.
+ *  - Settlement DETERMİNİSTİK rank-based (score desc, tie-break enrolledAt asc)
+ *    + idempotent (EconomyMutation idempotencyKey `event:<eventId>:<userId>`).
+ *  - Ödül YALNIZ Gold + item; economy fasadı (kind EVENT_REWARD, source
+ *    GAMEPLAY → P1X-satılmaz invariant otomatik).
+ *  - LFA mekaniğine SIFIR temas — skor sadece mevcut event'leri OKUR.
+ *  - State machine: SCHEDULED → ACTIVE → SETTLING → ENDED (reconciler cron).
+ */
+
+import prisma from '../../core/config/db';
+import logger from '../../core/config/logger';
+import { HttpError } from '../../core/types/error';
+import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
+import { applyMutation, EconomyItemGrant } from '../memoryCore/economy.service';
+
+interface RewardTierConfig {
+  rankStart: number;
+  rankEnd: number;
+  gold?: number;
+  items?: EconomyItemGrant[];
+}
+
+async function eventsEnabled(userId: string): Promise<boolean> {
+  const flags = await evaluateFlagsForUser(userId);
+  return flags.EVENTS_ENABLED?.enabled === true;
+}
+
+// ── CALENDAR ─────────────────────────────────────────────────────────────────
+
+export interface EventSummary {
+  code: string;
+  title: string;
+  theme: string | null;
+  type: string;
+  status: string;
+  startsAt: string;
+  endsAt: string;
+  hasScore: boolean;
+  enrolled: boolean;
+  score: number;
+}
+
+export interface EventCalendar {
+  available: boolean;
+  now?: EventSummary[];
+  soon?: EventSummary[];
+  past?: EventSummary[];
+}
+
+function toSummary(
+  e: { code: string; title: string; theme: string | null; type: string; status: string; startsAt: Date; endsAt: Date; scoreMetric: string | null },
+  entry?: { score: number },
+): EventSummary {
+  return {
+    code: e.code,
+    title: e.title,
+    theme: e.theme,
+    type: e.type,
+    status: e.status,
+    startsAt: e.startsAt.toISOString(),
+    endsAt: e.endsAt.toISOString(),
+    hasScore: e.scoreMetric != null,
+    enrolled: entry != null,
+    score: entry?.score ?? 0,
+  };
+}
+
+export async function getEventCalendar(userId: string, now: Date = new Date()): Promise<EventCalendar> {
+  if (!(await eventsEnabled(userId))) return { available: false };
+
+  const pastCutoff = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
+  const events = await prisma.liveEvent.findMany({
+    where: {
+      active: true,
+      OR: [
+        { status: 'ACTIVE' },
+        { status: 'SCHEDULED' },
+        { status: 'ENDED', endsAt: { gte: pastCutoff } },
+      ],
+    },
+    orderBy: { startsAt: 'asc' },
+  });
+  if (events.length === 0) return { available: true, now: [], soon: [], past: [] };
+
+  const entries = await prisma.userLiveEventEntry.findMany({
+    where: { userId, eventId: { in: events.map(e => e.id) } },
+    select: { eventId: true, score: true },
+  });
+  const byEvent = new Map(entries.map(e => [e.eventId, e]));
+
+  const nowList: EventSummary[] = [];
+  const soonList: EventSummary[] = [];
+  const pastList: EventSummary[] = [];
+  for (const e of events) {
+    const s = toSummary(e, byEvent.get(e.id));
+    if (e.status === 'ACTIVE') nowList.push(s);
+    else if (e.status === 'SCHEDULED') soonList.push(s);
+    else pastList.push(s);
+  }
+  return { available: true, now: nowList, soon: soonList, past: pastList };
+}
+
+// ── DETAIL ───────────────────────────────────────────────────────────────────
+
+export async function getEventDetail(userId: string, code: string, now: Date = new Date()) {
+  if (!(await eventsEnabled(userId))) throw new HttpError(404, 'Events not available');
+  const event = await prisma.liveEvent.findUnique({ where: { code } });
+  if (!event || !event.active) throw new HttpError(404, 'Event not found');
+
+  const entry = await prisma.userLiveEventEntry.findUnique({
+    where: { userId_eventId: { userId, eventId: event.id } },
+    select: { score: true },
+  });
+
+  let rank: number | null = null;
+  if (entry) {
+    const higher = await prisma.userLiveEventEntry.count({
+      where: { eventId: event.id, score: { gt: entry.score } },
+    });
+    rank = higher + 1;
+  }
+
+  return {
+    ...toSummary(event, entry ?? undefined),
+    goalTarget: event.goalTarget,
+    rewardConfig: (event.rewardConfigJson as RewardTierConfig[] | null) ?? [],
+    rank,
+  };
+}
+
+// ── ENROLL ───────────────────────────────────────────────────────────────────
+
+export async function enrollEvent(userId: string, code: string, now: Date = new Date()) {
+  if (!(await eventsEnabled(userId))) throw new HttpError(404, 'Events not available');
+  const event = await prisma.liveEvent.findUnique({ where: { code } });
+  if (!event || !event.active) throw new HttpError(404, 'Event not found');
+  if (event.status !== 'ACTIVE') throw new HttpError(409, 'Event is not open for entry');
+
+  await prisma.userLiveEventEntry.upsert({
+    where: { userId_eventId: { userId, eventId: event.id } },
+    update: {},
+    create: { userId, eventId: event.id },
+  });
+  return { enrolled: true };
+}
+
+// ── SCORE (fire-and-forget) ──────────────────────────────────────────────────
+
+export async function tickEventScore(
+  userId: string,
+  metric: string,
+  amount = 1,
+  now: Date = new Date(),
+): Promise<void> {
+  try {
+    if (!(await eventsEnabled(userId))) return;
+    const events = await prisma.liveEvent.findMany({
+      where: { status: 'ACTIVE', active: true, scoreMetric: metric },
+      select: { id: true },
+    });
+    if (events.length === 0) return;
+    // Yalnız ENROLL edilmiş kullanıcıya skor işlenir (entry varsa updateMany).
+    await prisma.userLiveEventEntry.updateMany({
+      where: { userId, eventId: { in: events.map(e => e.id) } },
+      data: { score: { increment: amount } },
+    });
+  } catch (err) {
+    logger.warn('events.tick_failed', { userId, metric, err: String(err) });
+  }
+}
+
+// ── LEADERBOARD ──────────────────────────────────────────────────────────────
+
+export async function getEventLeaderboard(userId: string, code: string, limit = 50) {
+  if (!(await eventsEnabled(userId))) throw new HttpError(404, 'Events not available');
+  const event = await prisma.liveEvent.findUnique({ where: { code }, select: { id: true } });
+  if (!event) throw new HttpError(404, 'Event not found');
+
+  const top = await prisma.userLiveEventEntry.findMany({
+    where: { eventId: event.id },
+    orderBy: [{ score: 'desc' }, { enrolledAt: 'asc' }],
+    take: Math.min(limit, 100),
+    select: { userId: true, score: true },
+  });
+
+  const users = await prisma.user.findMany({
+    where: { id: { in: top.map(t => t.userId) } },
+    select: { id: true, username: true, name: true, avatarUrl: true },
+  });
+  const userMap = new Map(users.map(u => [u.id, u]));
+
+  const entries = top.map((t, i) => {
+    const u = userMap.get(t.userId);
+    return {
+      rank: i + 1,
+      userId: t.userId,
+      name: u?.name ?? u?.username ?? 'Racer',
+      avatarUrl: u?.avatarUrl ?? null,
+      score: t.score,
+      isMe: t.userId === userId,
+    };
+  });
+
+  const mine = await prisma.userLiveEventEntry.findUnique({
+    where: { userId_eventId: { userId, eventId: event.id } },
+    select: { score: true },
+  });
+  let me: { rank: number; score: number } | null = null;
+  if (mine) {
+    const higher = await prisma.userLiveEventEntry.count({
+      where: { eventId: event.id, score: { gt: mine.score } },
+    });
+    me = { rank: higher + 1, score: mine.score };
+  }
+
+  return { entries, me };
+}
+
+// ── SETTLEMENT (deterministik rank-based, idempotent) ────────────────────────
+
+export async function settleEvent(eventId: string, now: Date = new Date()): Promise<number> {
+  const event = await prisma.liveEvent.findUnique({ where: { id: eventId } });
+  if (!event || event.status !== 'SETTLING') return 0;
+
+  const tiers = (event.rewardConfigJson as RewardTierConfig[] | null) ?? [];
+  const maxRank = tiers.reduce((m, t) => Math.max(m, t.rankEnd), 0);
+
+  let rewarded = 0;
+  if (maxRank > 0) {
+    const ranked = await prisma.userLiveEventEntry.findMany({
+      where: { eventId, score: { gt: 0 } },
+      orderBy: [{ score: 'desc' }, { enrolledAt: 'asc' }],
+      take: maxRank,
+      select: { id: true, userId: true },
+    });
+
+    for (let i = 0; i < ranked.length; i++) {
+      const rank = i + 1;
+      const tier = tiers.find(t => rank >= t.rankStart && rank <= t.rankEnd);
+      if (!tier) continue;
+      try {
+        const res = await applyMutation({
+          userId: ranked[i].userId,
+          kind: 'EVENT_REWARD',
+          source: 'GAMEPLAY',
+          deltaGold: tier.gold ?? 0,
+          items: tier.items ?? [],
+          idempotencyKey: `event:${eventId}:${ranked[i].userId}`,
+          refId: eventId,
+          description: `Live event ${event.code} rank ${rank}`,
+        });
+        await prisma.userLiveEventEntry.update({
+          where: { id: ranked[i].id },
+          data: { settledRank: rank, mutationId: res.mutationId },
+        });
+        rewarded++;
+      } catch (err) {
+        logger.warn('events.settle_grant_failed', { eventId, userId: ranked[i].userId, rank, err: String(err) });
+      }
+    }
+  }
+
+  await prisma.liveEvent.update({
+    where: { id: eventId },
+    data: { status: 'ENDED', settledAt: now },
+  });
+  logger.info('events.settled', { eventId, code: event.code, rewarded });
+  return rewarded;
+}
+
+// ── RECONCILER (state machine) ───────────────────────────────────────────────
+
+export async function reconcileEvents(now: Date = new Date()): Promise<void> {
+  try {
+    // SCHEDULED → ACTIVE (pencere içinde)
+    await prisma.liveEvent.updateMany({
+      where: { status: 'SCHEDULED', active: true, startsAt: { lte: now }, endsAt: { gt: now } },
+      data: { status: 'ACTIVE' },
+    });
+    // ACTIVE → SETTLING (süre doldu)
+    await prisma.liveEvent.updateMany({
+      where: { status: 'ACTIVE', endsAt: { lte: now } },
+      data: { status: 'SETTLING' },
+    });
+    // SETTLING → settle → ENDED
+    const settling = await prisma.liveEvent.findMany({
+      where: { status: 'SETTLING' },
+      select: { id: true },
+    });
+    for (const e of settling) {
+      await settleEvent(e.id, now);
+    }
+  } catch (err) {
+    logger.error('events.reconcile_failed', { err: String(err) });
+  }
+}

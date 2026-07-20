@@ -25,6 +25,7 @@ import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import { tickQuest } from '../quest/quest.service';
 import { tickSeasonXp } from '../season/season.service';
+import { tickEventScore } from '../events/events.service';
 import { toUtcMidnight } from '../../utils/time';
 import { KATA_CATALOG, kataById, KataDefinition } from './kata.catalog';
 import { simulateBout, validateTape, TapeInput, FightBand } from './kata.sim';
@@ -412,6 +413,7 @@ export async function finishFightArenaRun(
     if (result.scored && !result.defeated) {
       void tickQuest(userId, 'FIGHTARENA_BOUT', 1, now);
       void tickSeasonXp(userId, 'FIGHTARENA_BOUT', 1, now); // FAZ-3 HXP (no-op if off)
+      void tickEventScore(userId, 'FIGHTARENA_BOUT', 1, now); // FAZ-4 tournament (no-op if off)
     }
     return result;
   });

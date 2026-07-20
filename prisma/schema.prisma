@@ -2683,3 +2683,62 @@ model SeasonXpEvent {
   @@index([userId, seasonId, dayKeyUtc])
   @@index([userId, dayKeyUtc, metric])
 }
+
+// ─────────────────────────────────────────────────────────────────────────
+// FAZ-4 — LiveOps Etkinlik & Turnuva (Live Events). Oturum-sıklığı zirvesi.
+// GUARDRAIL: skor SERVER-AUTHORITATIVE (enroll edilen kullanıcı, gerçek oyun
+// eyleminden akan skor — istemci skor yazmaz); settlement DETERMİNİSTİK
+// rank-based + idempotent (EconomyMutation); ödül yalnız Gold/item (P1X ASLA —
+// economy invariant); LFA mekaniğine SIFIR temas (skor sadece OKUR). Çift
+// karanlık: LiveEvent.active + EVENTS_ENABLED flag.
+// ─────────────────────────────────────────────────────────────────────────
+
+/// Bir canlı etkinlik. SCHEDULED → ACTIVE → SETTLING → ENDED (reconciler cron).
+model LiveEvent {
+  id     String @id @default(uuid())
+  code   String @unique
+  title  String
+  theme  String?
+  /// DOUBLE_YIELD | LFA_TOURNAMENT | TRADING_COMPETITION | SIGNAL_EVENT | COMMUNITY_GOAL
+  type   String
+  /// Skoru besleyen gerçek-oyun eylemi (null = skorsuz/temalı, örn DOUBLE_YIELD).
+  /// OMEGATSU_COMPLETE | LFA_DROP | TRADE_COMPLETE | FIGHTARENA_BOUT
+  scoreMetric String?
+  /// SCHEDULED | ACTIVE | SETTLING | ENDED
+  status String  @default("SCHEDULED")
+  active Boolean @default(false)
+  startsAt DateTime
+  endsAt   DateTime
+  /// Rank-based ödül tablosu: [{rankStart, rankEnd, gold, items:[{itemCode,quantity,level}]}]
+  rewardConfigJson Json?
+  /// COMMUNITY_GOAL toplam hedefi (opsiyonel).
+  goalTarget Int?
+  settledAt  DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  entries UserLiveEventEntry[]
+
+  @@index([status, active])
+  @@index([startsAt])
+}
+
+/// Kullanıcının etkinlik kaydı + skoru. Kayıt (enroll) opt-in; skor yalnız
+/// enroll edilmiş kullanıcıya işlenir. @@unique çift-kayıt savunması;
+/// [eventId, score] index leaderboard sıralaması. settledRank/mutationId
+/// settlement audit köprüsü.
+model UserLiveEventEntry {
+  id          String   @id @default(uuid())
+  userId      String
+  eventId     String
+  score       Int      @default(0)
+  enrolledAt  DateTime @default(now())
+  settledRank Int?
+  mutationId  String?
+  updatedAt   DateTime @updatedAt
+
+  event LiveEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventId])
+  @@index([eventId, score])
+}
