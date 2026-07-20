@@ -4,6 +4,7 @@ import { createVerify } from 'crypto';
 import axios from 'axios';
 import prisma from '../../../core/config/db';
 import { depositFunds } from '../../memoryCore/memoryCore.service';
+import { applyMutation } from '../../memoryCore/economy.service';
 import logger from '../../../core/config/logger';
 import { HttpError, ErrorCode } from '../../../core/types/error';
 
@@ -11,6 +12,55 @@ import { HttpError, ErrorCode } from '../../../core/types/error';
 // P1X / balance units credited via depositFunds), NOT real-world US dollars.
 // No real money is ever paid out. The name is kept for backward compatibility.
 export const AD_REWARD_USD = new Decimal('1000');
+
+/**
+ * FAZ-2 rewarded-ads — placement sistemi (master plan §97-106). Her placement:
+ * server-tanımlı Gold ödülü + GÜNLÜK CAP + abone-suppress. custom_data
+ * `userId:placement` biçiminde gelir (placement yoksa geriye-uyumlu generic
+ * P1X yolu korunur). Ödül economy fasadından (applyMutation) → idempotent +
+ * P1X-satılmaz invariant otomatik. Guardrail: yalnız rewarded, opt-in;
+ * currency placement'lar Gold verir (P1X ASLA satılmaz).
+ *
+ * Gameplay-etkili placement'lar (lfa_revive/forge_boost/energy_refill) burada
+ * currency VERMEZ (rewardGold: 0) — SSV yalnız idempotency+cap kaydı tutar;
+ * oyun-içi etki client SDK reward callback'inde (ayrı, server-grant değil).
+ */
+export interface AdPlacement {
+  code: string;
+  /** Server-tanımlı Gold ödülü (0 = gameplay-only, currency grant yok). */
+  rewardGold: number;
+  /** Günlük izleme cap'i (placement başına, UTC gün). */
+  dailyCap: number;
+  /** Abone bu placement'tan currency ödül almaz (suppress). */
+  subscriberSuppressed: boolean;
+}
+
+export const AD_PLACEMENTS: Record<string, AdPlacement> = {
+  daily_wheel: { code: 'daily_wheel', rewardGold: 200, dailyCap: 1, subscriberSuppressed: false },
+  reward_double: { code: 'reward_double', rewardGold: 100, dailyCap: 5, subscriberSuppressed: true },
+  forge_boost: { code: 'forge_boost', rewardGold: 0, dailyCap: 3, subscriberSuppressed: false },
+  lfa_revive: { code: 'lfa_revive', rewardGold: 0, dailyCap: 5, subscriberSuppressed: false },
+  energy_refill: { code: 'energy_refill', rewardGold: 0, dailyCap: 3, subscriberSuppressed: false },
+};
+
+/**
+ * custom_data → { userId, placementCode?, placement? }.
+ *  - kolon YOK  → eski format (sadece userId) → generic P1X yolu.
+ *  - kolon VAR  → yeni placement formatı; `placementCode` daima set olur,
+ *    `placement` yalnız KODU tanınıyorsa. Tanınmayan kod → placement undefined
+ *    AMA generic'e DÜŞMEZ (mint vektörü kapalı — processAdReward no-op yapar).
+ */
+function parseCustomData(customData: string): {
+  userId: string;
+  placementCode?: string;
+  placement?: AdPlacement;
+} {
+  const sep = customData.indexOf(':');
+  if (sep < 0) return { userId: customData };
+  const userId = customData.slice(0, sep);
+  const code = customData.slice(sep + 1);
+  return { userId, placementCode: code, placement: AD_PLACEMENTS[code] };
+}
 
 // Cache Google public keys for 1 hour.
 let keyCache: { keys: Record<string, string>; fetchedAt: number } | null = null;
@@ -94,23 +144,112 @@ export async function verifySsvSignature(
   }
 }
 
-export async function processAdReward(query: SsvQuery): Promise<void> {
-  const { transaction_id, custom_data, reward_amount } = query;
+/** Abone bugün itibarıyla ACTIVE mi (currency suppress için). */
+async function hasActiveSubscription(userId: string, now: Date): Promise<boolean> {
+  const sub = await prisma.userSubscription.findFirst({
+    where: {
+      userId,
+      status: 'ACTIVE',
+      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+    },
+    select: { id: true },
+  });
+  return sub != null;
+}
+
+export async function processAdReward(query: SsvQuery, now: Date = new Date()): Promise<void> {
+  const { transaction_id, custom_data } = query;
 
   if (!transaction_id) {
     throw new HttpError(400, 'Missing transaction_id', undefined, ErrorCode.VALIDATION_ERROR);
   }
-
-  const userId = custom_data;
-  if (!userId) {
-    throw new HttpError(
-      400,
-      'Missing user id in custom_data',
-      undefined,
-      ErrorCode.VALIDATION_ERROR,
-    );
+  if (!custom_data) {
+    throw new HttpError(400, 'Missing user id in custom_data', undefined, ErrorCode.VALIDATION_ERROR);
   }
 
+  const { userId, placementCode, placement } = parseCustomData(custom_data);
+
+  // FAZ-2 placement yolu — günlük cap + abone-suppress + economy fasadı.
+  if (placement) {
+    return processPlacementAdReward(userId, placement, transaction_id, now);
+  }
+
+  // Placement sözdizimi var AMA kod tanınmıyor → generic'e DÜŞME (mint vektörü).
+  if (placementCode !== undefined) {
+    logger.warn('caravan.ad-reward.placement.unknown', { transaction_id, userId, placementCode });
+    return;
+  }
+
+  // GERİYE-UYUM: eski custom_data=userId formatı → generic P1X yolu (mevcut).
+  return processGenericAdReward(userId, transaction_id, query.reward_amount);
+}
+
+/**
+ * FAZ-2 placement ödülü — günlük cap (EconomyMutation source AD_SSV sayımı) +
+ * abone-suppress (currency placement'lar) + idempotent grant (applyMutation).
+ * Gameplay placement'ları (rewardGold: 0) currency vermez; yalnız cap/idempotency
+ * kaydı tutar (oyun-içi etki client SDK reward callback'inde).
+ */
+async function processPlacementAdReward(
+  userId: string,
+  placement: AdPlacement,
+  transactionId: string,
+  now: Date,
+): Promise<void> {
+  const idempotencyKey = `ad:${transactionId}`;
+  const existing = await prisma.economyMutation.findUnique({
+    where: { idempotencyKey },
+    select: { id: true },
+  });
+  if (existing) {
+    logger.warn('caravan.ad-reward.placement.duplicate', { transactionId, userId, placement: placement.code });
+    return;
+  }
+
+  // Günlük cap — UTC gün içi bu placement'ın grant sayısı.
+  const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const todayCount = await prisma.economyMutation.count({
+    where: { userId, source: 'AD_SSV', refId: placement.code, createdAt: { gte: dayStart } },
+  });
+  if (todayCount >= placement.dailyCap) {
+    logger.info('caravan.ad-reward.placement.cap-reached', {
+      userId, placement: placement.code, cap: placement.dailyCap,
+    });
+    return;
+  }
+
+  // Abone-suppress — currency ödüllü placement'lar aboneye verilmez.
+  if (placement.subscriberSuppressed && placement.rewardGold > 0) {
+    if (await hasActiveSubscription(userId, now)) {
+      logger.info('caravan.ad-reward.placement.subscriber-suppressed', {
+        userId, placement: placement.code,
+      });
+      return;
+    }
+  }
+
+  // Gold grant (0 ise gameplay-only — kayıt yine bırakılır: cap+idempotency).
+  await applyMutation({
+    userId,
+    kind: 'AD_REWARD',
+    source: 'AD_SSV',
+    deltaGold: placement.rewardGold,
+    idempotencyKey,
+    refId: placement.code,
+    description: `Rewarded ad: ${placement.code}`,
+  });
+
+  logger.info('caravan.ad-reward.placement.success', {
+    userId, placement: placement.code, rewardGold: placement.rewardGold,
+  });
+}
+
+/** Eski generic yol — P1X reward (audit'ten geçmiş cap'li mint, korunur). */
+async function processGenericAdReward(
+  userId: string,
+  transaction_id: string,
+  reward_amount?: string,
+): Promise<void> {
   const existing = await prisma.memoryCoreTransaction.findFirst({
     where: {
       referenceId: transaction_id,
