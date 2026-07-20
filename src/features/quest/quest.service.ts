@@ -21,7 +21,11 @@ import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 import { applyMutationTx, EconomyItemGrant } from '../memoryCore/economy.service';
 import { toUtcMidnight, DAY_MS } from '../../utils/time';
 
-export type QuestMetric = 'OMEGATSU_COMPLETE' | 'LFA_DROP' | 'TRADE_COMPLETE';
+export type QuestMetric =
+  | 'OMEGATSU_COMPLETE'
+  | 'LFA_DROP'
+  | 'TRADE_COMPLETE'
+  | 'FIGHTARENA_BOUT';
 
 const DAILY_SET_SIZE = 3;
 

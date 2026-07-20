@@ -19,6 +19,7 @@ import analyticsRouter from './features/analytics/analytics.route';
 import experimentRouter from './features/experiment/experiment.route';
 import storeOfferRouter from './features/store-offer/store-offer.route';
 import questRouter from './features/quest/quest.route';
+import fightArenaRouter from './features/fightarena/fightarena.route';
 import dailyReturnRouter from './features/daily-return/daily-return.route';
 import caravanRouter from './features/caravan/caravan.route';
 import caravanPublicRouter from './features/caravan/caravan.public.route';
@@ -178,6 +179,7 @@ app.use('/analytics', analyticsRouter);
 app.use('/experiments', experimentRouter);
 app.use('/store-offers', storeOfferRouter); // FAZ-1 (OFFERS_ENABLED arkasında)
 app.use('/quests', questRouter); // Dalga 11 FAZ-2 (QUESTS_ENABLED arkasında)
+app.use('/fight-arena', fightArenaRouter); // Faz A "DŌJŌ" (FIGHTARENA_ENABLED arkasında)
 app.use('/daily-return', dailyReturnRouter); // FAZ-2 (DAILY_ENABLED arkasında)
 app.use('/caravan', caravanRouter);
 // P2P currency exchange (PCS/USD/USDT + ONCHAIN_IN) — LFA-only launch'ta gate.

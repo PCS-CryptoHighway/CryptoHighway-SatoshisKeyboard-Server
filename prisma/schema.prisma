@@ -2526,3 +2526,53 @@ model UserQuestAssignment {
   @@unique([userId, questId, dayKeyUtc])
   @@index([userId, dayKeyUtc])
 }
+
+/// Faz A (FightArena v2 "DŌJŌ") — tek bout kaydı. Skor SERVER-AUTHORITATIVE:
+/// istemci yalnız input-tape gönderir, sunucu kata chart'ına karşı
+/// deterministik re-sim yapar (client-trusted mint sınıfı kapalı).
+/// Ödül yalnız Gold — economy fasadı idempotencyKey `fightarena:<uid>:<runId>`.
+model FightArenaRun {
+  id           String    @id @default(cuid())
+  userId       String
+  kataId       String
+  chartVersion Int
+  /// UTC gün anahtarı — finish anında yazılır (slot sayımı bu güne işler).
+  dayKeyUtc    DateTime
+  status       String    @default("PENDING") // PENDING | SCORED
+  tapeJson     Json?
+  score        Int       @default(0)
+  scorePercent Int       @default(0)
+  band         String? // S | A | B | C | D (D = yenilgi, slot yakmaz)
+  perfects     Int       @default(0)
+  hits         Int       @default(0)
+  misses       Int       @default(0)
+  rewardGold   Int       @default(0)
+  /// Günün kaçıncı ödüllü boutu (1-3 tam, 4-6 yarım, 7+ sıfır). D'de null.
+  rewardSlot   Int?
+  /// EconomyMutation.id — audit köprüsü.
+  mutationId   String?
+  createdAt    DateTime  @default(now())
+  finishedAt   DateTime?
+
+  @@index([userId, dayKeyUtc])
+  @@index([userId, kataId])
+}
+
+/// Faz A — kata başına kalıcı ilerleme (Belt Road v2'nin temeli).
+/// bestTapeJson = self-ghost kaynağı (kendi en iyi koşusunun tape'i).
+model FightKataProgress {
+  id           String    @id @default(cuid())
+  userId       String
+  kataId       String
+  bestScore    Int       @default(0)
+  bestBand     String?
+  bestTapeJson Json?
+  clears       Int       @default(0)
+  firstClearAt DateTime?
+  playCount    Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([userId, kataId])
+  @@index([userId])
+}
