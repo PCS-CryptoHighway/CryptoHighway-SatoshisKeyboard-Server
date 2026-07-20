@@ -108,6 +108,9 @@ export interface VipStatus {
   /** Aktif abonelik var mı — Active Perk'ler (stipend/kozmetik) yalnız o zaman. */
   activePerksEnabled?: boolean;
   nextTier?: { tier: number; name: string; pointsNeeded: number } | null;
+  /** Mevcut tier bandında ilerleme (ladder bar) — season xpIntoTier deseni. */
+  pointsIntoTier?: number;
+  pointsForNextTier?: number;
 }
 
 export async function getVipStatus(userId: string, now: Date = new Date()): Promise<VipStatus> {
@@ -141,6 +144,8 @@ export async function getVipStatus(userId: string, now: Date = new Date()): Prom
     nextTier: next
       ? { tier: next.tier, name: next.name, pointsNeeded: Math.max(0, next.minPoints - status.lifetimePoints) }
       : null,
+    pointsIntoTier: Math.max(0, status.lifetimePoints - (current?.minPoints ?? 0)),
+    pointsForNextTier: next ? Math.max(0, next.minPoints - (current?.minPoints ?? 0)) : 0,
   };
 }
 
