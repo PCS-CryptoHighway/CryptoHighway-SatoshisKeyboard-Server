@@ -37,6 +37,7 @@ export type EconomyMutationKind =
   | 'SEASON_REWARD'
   | 'SEASON_PASS_GRANT'
   | 'EVENT_REWARD'
+  | 'VIP_STIPEND'
   | 'TRADE_SETTLEMENT'
   | 'MARKET_FILL'
   | 'SUBSCRIPTION_STIPEND'

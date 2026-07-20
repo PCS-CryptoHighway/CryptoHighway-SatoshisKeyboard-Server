@@ -2742,3 +2742,74 @@ model UserLiveEventEntry {
   @@unique([userId, eventId])
   @@index([eventId, score])
 }
+
+// ─────────────────────────────────────────────────────────────────────────
+// FAZ-5 — VIP / Abonelik Derinliği (ARPPU — PAY-TO-WIN DEĞİL). GUARDRAIL:
+// Lifetime VIP Rank (asla düşmez) vs Active Perks (sub'a bağlı KONFOR). Her
+// perk COSMETIC|CONVENIENCE|STIPEND — POWER YASAK (şemada power alanı YOK →
+// yapısal olarak imkânsız + otomatik test). LEADERBOARD PUANI VIP'ten
+// ETKİLENMEZ (kozmetik yalnız frame/renk). VipPoints bakiye DEĞİL (prestij,
+// sink yok, enflasyon-immün, harcanamaz/satılamaz). Çift karanlık:
+// VipTierConfig.active + VIP_ENABLED flag.
+// ─────────────────────────────────────────────────────────────────────────
+
+/// VIP tier merdiveni (data-driven). minPoints eşiği; kozmetik frame/renk +
+/// aylık Gold stipend (yalnız aktif sub'da ödenir — CONVENIENCE/STIPEND).
+model VipTierConfig {
+  id                 String   @id @default(uuid())
+  tier               Int      @unique
+  name               String
+  minPoints          Int
+  /// TierFrameView motif (kozmetik) — SATIN ALINAN GÜÇ DEĞİL.
+  frameMotif         String?
+  /// Leaderboard satır rengi (hex, kozmetik).
+  color              String?
+  /// Aylık Gold stipend (STIPEND perk; yalnız aktif sub → Active Perk).
+  monthlyStipendGold Int      @default(0)
+  active             Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+/// Kullanıcının VIP durumu. lifetimePoints ASLA DÜŞMEZ (lifetime rank kaynağı);
+/// tier lifetimePoints'ten türetilir ve yalnız yükselir. Active perk'ler ayrıca
+/// aktif abonelik gerektirir (UserSubscription — burada tutulmaz).
+model UserVipStatus {
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  lifetimePoints Int      @default(0)
+  tier           Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([tier])
+}
+
+/// VipPoints birikim defteri — idempotent (@@unique[source,refId]). points ≈
+/// harcama (Gold proxy); prestij, harcanamaz.
+model VipPointsLedger {
+  id        String   @id @default(cuid())
+  userId    String
+  points    Int
+  source    String
+  refId     String
+  createdAt DateTime @default(now())
+
+  @@unique([source, refId])
+  @@index([userId, createdAt])
+}
+
+/// STIPEND perk grant defteri — aylık çift-grant koruması
+/// (@@unique[userId,perkType,periodKey]). mutationId economy audit köprüsü.
+model VipPerkGrantLog {
+  id         String   @id @default(uuid())
+  userId     String
+  perkType   String
+  periodKey  String
+  gold       Int      @default(0)
+  mutationId String?
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, perkType, periodKey])
+  @@index([userId])
+}

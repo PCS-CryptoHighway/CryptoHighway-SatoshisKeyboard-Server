@@ -12,6 +12,7 @@ import { rollupUserSegments, rollupDailyKpi } from '../features/analytics/segmen
 import { processMonthlySubscriptionGrants } from './subscription-monthly-grant.job';
 import { processSeasonRollover } from './season-rollover.job';
 import { reconcileEvents } from '../features/events/events.service';
+import { grantMonthlyStipend } from '../features/vip/vip.service';
 // LFA cycle reset is now handled by lfa-leaderboard-reward.worker.ts cron jobs
 
 // Plan §60 PASS 15 — Pro tab AKTİF; marketplace cron'ları (24h stats /
@@ -254,5 +255,21 @@ export const initializeJobs = () => {
     { timezone: 'UTC' },
   );
 
-  logger.info('Scheduler service initialized. [13] jobs running.');
+  // FAZ-5 — VIP aylık Gold stipend (Active Perk), günlük 03:30 UTC. Aylık
+  // periodKey + VipPerkGrantLog @@unique → çift-grant korumalı; yalnız aktif
+  // abonelikli VIP'lere.
+  cron.schedule(
+    '30 3 * * *',
+    async () => {
+      try {
+        const granted = await grantMonthlyStipend();
+        if (granted > 0) logger.info('cron:vip.stipend.granted', { granted });
+      } catch (err) {
+        logger.error('cron:vip.stipend.failed', { error: err });
+      }
+    },
+    { timezone: 'UTC' },
+  );
+
+  logger.info('Scheduler service initialized. [14] jobs running.');
 };

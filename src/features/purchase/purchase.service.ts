@@ -10,6 +10,7 @@ import { addItemToUser, addItemToUserWithQuantity } from '../item/item.service';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import { depositFunds } from '../memoryCore/memoryCore.service';
 import { grantSeasonPremiumByPackKey } from '../season/season.service';
+import { accrueVipPoints } from '../vip/vip.service';
 import { getTopUp } from '../caravan/topup/caravan.topup.service';
 import { getCaravanItem } from '../caravan/item/caravan.item.service';
 import { SubscriptionStatus } from '@prisma/client';
@@ -378,6 +379,23 @@ const _processPurchaseTransaction = async (
       return purchase;
     });
     logger.info('processPurchase.success', { data });
+
+    // FAZ-5 (VIP) — VipPoints birikimi: TX DIŞI fire-and-forget (purchase
+    // atomikliğine sıfır risk; idempotent VipPointsLedger[source,refId]).
+    // points ≈ harcama (Gold proxy). VipPoints prestij — harcanamaz.
+    let vipPoints = 0;
+    let vipSource = '';
+    if (payload.type === PurchaseType.PACK) {
+      vipPoints = payload.gold;
+      vipSource = 'PACK';
+    } else if (payload.type === PurchaseType.TOPUP && payload.currency === 'GOLD') {
+      vipPoints = payload.amount.toNumber();
+      vipSource = 'TOPUP';
+    }
+    if (vipPoints > 0) {
+      void accrueVipPoints(data.userId, vipPoints, vipSource, `${data.provider}:${data.transactionId}`);
+    }
+
     return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;
