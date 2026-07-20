@@ -418,10 +418,43 @@ const getLfaLeaderboard = async (req: ListItemRequest) => {
         if (!codesByUser.has(ui.userId)) codesByUser.set(ui.userId, new Set());
         codesByUser.get(ui.userId)!.add(ui.item.itemCode);
       }
+      // FAZ-5 VIP satır kozmetiği — AYNI sayfa-boyutlu desen (kimlik rozetleriyle
+      // aynı). GLOBAL VIP_ENABLED gate (rollout değil — kozmetik herkese aynı
+      // görünür). SKORA/SIRALAMAYA SIFIR ETKİ (ayrı sorgu). tier 0 → kozmetik yok.
+      const vipByUser = new Map<string, { tier: number; frameMotif: string | null; color: string | null }>();
+      const vipFlag = await prisma.featureFlag.findUnique({
+        where: { key: 'VIP_ENABLED' },
+        select: { enabled: true },
+      });
+      if (vipFlag?.enabled) {
+        const vipStatuses = await prisma.userVipStatus.findMany({
+          where: { userId: { in: pageUserIds }, tier: { gt: 0 } },
+          select: { userId: true, tier: true },
+        });
+        if (vipStatuses.length > 0) {
+          const cfgs = await prisma.vipTierConfig.findMany({
+            where: { tier: { in: vipStatuses.map(s => s.tier) } },
+            select: { tier: true, frameMotif: true, color: true },
+          });
+          const cfgByTier = new Map(cfgs.map(c => [c.tier, c]));
+          for (const s of vipStatuses) {
+            const cfg = cfgByTier.get(s.tier);
+            vipByUser.set(s.userId, {
+              tier: s.tier,
+              frameMotif: cfg?.frameMotif ?? null,
+              color: cfg?.color ?? null,
+            });
+          }
+        }
+      }
+
       for (const r of result.data as Array<{
         _userId?: string;
         identityBadges?: string[];
         identityTitle?: string;
+        vipTier?: number;
+        vipFrameMotif?: string | null;
+        vipColor?: string | null;
       }>) {
         if (r._userId) {
           const badges = badgesByUser.get(r._userId);
@@ -436,6 +469,12 @@ const getLfaLeaderboard = async (req: ListItemRequest) => {
                 break;
               }
             }
+          }
+          const vip = vipByUser.get(r._userId);
+          if (vip) {
+            r.vipTier = vip.tier;
+            r.vipFrameMotif = vip.frameMotif;
+            r.vipColor = vip.color;
           }
         }
         delete r._userId; // iç alan cevaba sızmasın

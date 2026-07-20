@@ -12,6 +12,11 @@ export interface LeaderboardListView {
   /// hattın 5 parçasının TAMAMINA sahip kullanıcıda döner; birden fazla
   /// tam set varsa kanonik sıra (bushido > tempest > tetsu). Kozmetik.
   identityTitle?: string;
+  /// FAZ-5 VIP satır kozmetiği — frame/renk. SKORA/SIRALAMAYA ASLA ETKİ ETMEZ
+  /// (guardrail: pay-to-win yok; ayrı sayfa-boyutlu sorgu, VIP_ENABLED global).
+  vipTier?: number;
+  vipFrameMotif?: string | null;
+  vipColor?: string | null;
 }
 
 export interface LeaderboardEntry {
