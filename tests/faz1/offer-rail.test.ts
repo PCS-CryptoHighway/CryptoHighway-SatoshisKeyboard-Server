@@ -176,3 +176,75 @@ describe('offer rail — segment + pencere + purchase', () => {
     expect(events).toHaveLength(0);
   });
 });
+
+describe('offer rail — segment derinliği (FAZ-1 tam sürüm)', () => {
+  it('requiresPurchase: payer cross-sell — yalnız satın alması olan görür', async () => {
+    await createTemplate('t_payer', { segmentJson: { requiresPurchase: true } });
+    await prisma.purchase
+      .create({
+        data: {
+          userId: USER_BUYER,
+          provider: 'APPLE',
+          transactionId: 'tx-payer-cross',
+          status: 'COMPLETED',
+          type: 'TOPUP',
+        },
+      })
+      .catch(() => undefined); // önceki testten kalıcı olabilir; payer olması yeterli
+    const railBuyer = await getOfferRail(USER_BUYER);
+    expect(railBuyer.offers.map(o => o.code)).toContain('t_payer');
+    const railFresh = await getOfferRail(USER_A);
+    expect(railFresh.offers.map(o => o.code)).not.toContain('t_payer');
+  });
+
+  it('minLifetimeSpendUsd: yalnız spend tier eşiğini aşan payer görür', async () => {
+    await createTemplate('t_whale', { segmentJson: { minLifetimeSpendUsd: 50 } });
+    await prisma.userSegment.upsert({
+      where: { userId: USER_BUYER },
+      update: { lifetimeSpendUsd: 75, spendVelocityFlag: false },
+      create: { userId: USER_BUYER, lifetimeSpendUsd: 75 },
+    });
+    const railWhale = await getOfferRail(USER_BUYER);
+    expect(railWhale.offers.map(o => o.code)).toContain('t_whale');
+    // USER_A segment yok → lifetimeSpend 0 → eşik altı → görmez.
+    const railLow = await getOfferRail(USER_A);
+    expect(railLow.offers.map(o => o.code)).not.toContain('t_whale');
+  });
+
+  it('minAccountAgeDays: yeni hesap olgunluk gate — erken görmez, olgunlaşınca görür', async () => {
+    await createTemplate('t_mature', { segmentJson: { minAccountAgeDays: 3 } });
+    // USER_A createdAt ~şimdi; T0 = hesap+1gün → gate altı.
+    const created = (await prisma.user.findUnique({
+      where: { id: USER_A },
+      select: { createdAt: true },
+    }))!.createdAt;
+    const day1 = new Date(created.getTime() + 1 * 24 * 60 * 60 * 1000);
+    const early = await getOfferRail(USER_A, day1);
+    expect(early.offers.map(o => o.code)).not.toContain('t_mature');
+    const day4 = new Date(created.getTime() + 4 * 24 * 60 * 60 * 1000);
+    const mature = await getOfferRail(USER_A, day4);
+    expect(mature.offers.map(o => o.code)).toContain('t_mature');
+  });
+
+  it('spendVelocity suppress, segment kurallarını EZER (savunmasız asla hedeflenmez)', async () => {
+    await createTemplate('t_whale2', { segmentJson: { minLifetimeSpendUsd: 10 } });
+    await prisma.userSegment.upsert({
+      where: { userId: USER_VELOCITY },
+      update: { lifetimeSpendUsd: 500, spendVelocityFlag: true },
+      create: { userId: USER_VELOCITY, lifetimeSpendUsd: 500, spendVelocityFlag: true },
+    });
+    // Yüksek spender AMA spendVelocityFlag → ray tamamen boş (guardrail üstünde).
+    const rail = await getOfferRail(USER_VELOCITY);
+    expect(rail.offers).toHaveLength(0);
+  });
+
+  it('anchor-pricing payload rail cevabında birebir taşınır', async () => {
+    await createTemplate('t_anchor', {
+      payloadJson: { purchaseTab: 'packs', anchorGold: 12000, anchorLabel: 'Content value' },
+    });
+    const rail = await getOfferRail(USER_A);
+    const offer = rail.offers.find(o => o.code === 't_anchor');
+    expect(offer?.payload.anchorGold).toBe(12000);
+    expect(offer?.payload.anchorLabel).toBe('Content value');
+  });
+});

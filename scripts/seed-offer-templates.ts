@@ -8,6 +8,10 @@
 
 import prisma from '../src/core/config/db';
 
+// NOT (anchor-pricing / Omnibus): payloadJson.anchorGold değerleri TEMSİLİ —
+// paketin gerçek à-la-carte SKU toplamına (ve AB Omnibus 30-gün en-düşük
+// fiyatına) göre AÇILIŞTAN ÖNCE elle doğrulanmalı. Sahte değer = aldatıcı
+// pazarlama (§1.5). Karanlık doğdukları için açılış kararına kadar zararsız.
 const TEMPLATES = [
   {
     code: 'starter_pack',
@@ -19,6 +23,8 @@ const TEMPLATES = [
     payloadJson: {
       appleProductId: 'com.cryptohighway.pack.starter',
       purchaseTab: 'packs',
+      anchorGold: 12000, // TEMSİLİ — à-la-carte içerik toplamıyla doğrula
+      anchorLabel: 'À-la-carte value',
     },
     segmentJson: { requiresNoPurchase: false },
   },
@@ -43,8 +49,27 @@ const TEMPLATES = [
       packKey: 'starter_099',
       appleProductId: 'com.cryptohighway.pack.starter099',
       purchaseTab: 'packs',
+      anchorGold: 900, // TEMSİLİ — 500 Gold + Boost Scroll à-la-carte değeri
+      anchorLabel: 'Content value',
     },
-    segmentJson: { requiresNoPurchase: true },
+    segmentJson: { requiresNoPurchase: true }, // first-purchase hunisi
+  },
+  {
+    // FAZ-1 derinlik — PAYER CROSS-SELL: yalnız en az bir satın alması olan
+    // oyuncuya (loyalty). Savunmasız değil (spendVelocityFlag suppress üstte);
+    // whale ladder değil, sadık oyuncuya değerli tekrar-teklif.
+    code: 'gold_loyalty',
+    kind: 'GOLD',
+    title: 'LOYALTY GOLD',
+    line: 'Extra value for returning founders',
+    priority: 25,
+    windowHours: null as number | null,
+    payloadJson: {
+      purchaseTab: 'gold',
+      anchorGold: 8000, // TEMSİLİ — en-yüksek gold paketi değeriyle doğrula
+      anchorLabel: 'Best rate',
+    },
+    segmentJson: { requiresPurchase: true, minAccountAgeDays: 3 },
   },
 ];
 

@@ -34,11 +34,45 @@ export interface OfferRailResult {
   offers: RailOffer[];
 }
 
+/**
+ * Segment hedefleme kuralları (OfferTemplate.segmentJson). Hepsi opsiyonel;
+ * tanımlı olanların HEPSİ sağlanmalı (AND). Kişiselleştirme derinliği
+ * (FAZ-1 tam sürüm) — teklif kime/ne zaman görünür server kararı.
+ *
+ * GUARDRAIL: spendVelocityFlag yüksek kullanıcı zaten en üstte tamamen
+ * suppress edilir (bu kurallar değerlendirilmeden); savunmasız kullanıcı
+ * hiçbir kuralla HEDEFLENMEZ. lifetimeSpend hedeflemesi = payer cross-sell
+ * (whale ladder, master plan §5), savunmasızlık sinyali DEĞİL.
+ */
 interface SegmentRules {
+  /** First-purchase hunisi — yalnız hiç COMPLETED satın alması olmayan. */
   requiresNoPurchase?: boolean;
+  /** Payer cross-sell — yalnız en az bir COMPLETED satın alması olan. */
+  requiresPurchase?: boolean;
+  /** Spend-tier hedefleme — lifetimeSpendUsd bu eşiği aşan payer'lar. */
+  minLifetimeSpendUsd?: number;
+  /** Yeni-oyuncu olgunluk gate — hesap en az N günlük (erken baskı yok). */
+  minAccountAgeDays?: number;
 }
 
 const EVENT_TYPES = new Set(['view', 'tap', 'purchase', 'dismiss']);
+
+/** Segment kurallarını değerlendirir — hepsi AND. Sinyaller rail başında
+ *  tek sorguyla toplanır (per-template fetch yok). */
+function passesSegment(
+  rules: SegmentRules,
+  ctx: { hasPurchase: boolean; lifetimeSpendUsd: number; accountAgeDays: number },
+): boolean {
+  if (rules.requiresNoPurchase && ctx.hasPurchase) return false;
+  if (rules.requiresPurchase && !ctx.hasPurchase) return false;
+  if (rules.minLifetimeSpendUsd != null && ctx.lifetimeSpendUsd < rules.minLifetimeSpendUsd) {
+    return false;
+  }
+  if (rules.minAccountAgeDays != null && ctx.accountAgeDays < rules.minAccountAgeDays) {
+    return false;
+  }
+  return true;
+}
 
 export async function getOfferRail(
   userId: string,
@@ -53,7 +87,7 @@ export async function getOfferRail(
   // GUARDRAIL #6 — savunmasız kullanıcıda ray tamamen boş.
   const segment = await prisma.userSegment.findUnique({
     where: { userId },
-    select: { spendVelocityFlag: true },
+    select: { spendVelocityFlag: true, lifetimeSpendUsd: true },
   });
   if (segment?.spendVelocityFlag) return empty;
 
@@ -68,18 +102,28 @@ export async function getOfferRail(
   });
   const stateByTemplate = new Map(states.map(s => [s.templateId, s]));
 
-  // Segment kuralı için tek sorgu: kullanıcının herhangi bir COMPLETED
-  // satın alması var mı (requiresNoPurchase şablonları için).
-  const anyPurchase = await prisma.purchase.findFirst({
-    where: { userId, status: 'COMPLETED' },
-    select: { id: true },
-  });
+  // Segment sinyalleri — rail başında TEK toplama (per-template fetch yok):
+  // satın alma geçmişi + spend tier + hesap yaşı.
+  const [anyPurchase, user] = await Promise.all([
+    prisma.purchase.findFirst({
+      where: { userId, status: 'COMPLETED' },
+      select: { id: true },
+    }),
+    prisma.user.findUnique({ where: { id: userId }, select: { createdAt: true } }),
+  ]);
+  const segmentCtx = {
+    hasPurchase: anyPurchase != null,
+    lifetimeSpendUsd: Number(segment?.lifetimeSpendUsd ?? 0),
+    accountAgeDays: user?.createdAt
+      ? (now.getTime() - user.createdAt.getTime()) / (24 * 60 * 60 * 1000)
+      : 0,
+  };
 
   const offers: RailOffer[] = [];
 
   for (const t of templates) {
     const rules = (t.segmentJson ?? {}) as SegmentRules;
-    if (rules.requiresNoPurchase && anyPurchase) continue;
+    if (!passesSegment(rules, segmentCtx)) continue;
 
     const payload = (t.payloadJson ?? {}) as Record<string, unknown>;
 
