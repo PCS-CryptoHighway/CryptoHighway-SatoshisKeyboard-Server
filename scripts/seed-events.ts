@@ -41,11 +41,14 @@ const EVENTS = [
     durationHours: 48,
   },
   {
+    // DOUBLE_YIELD güvenli hedefi = Season HXP (Highway Pass ilerlemesi) 2×.
+    // Başlık DÜRÜST: doğrulanan şey HXP (Gold değil) — 2× Gold çağrışımı yok.
+    // Yalnız SEASON aktifken anlamlı (season-synergy event'i).
     code: 'double_yield_weekend',
-    title: 'DOUBLE YIELD WEEKEND',
+    title: '2X HIGHWAY PASS XP',
     theme: 'aurora',
     type: 'DOUBLE_YIELD',
-    scoreMetric: null as string | null, // skorsuz temalı etkinlik
+    scoreMetric: null as string | null, // skorsuz temalı etkinlik (HXP çarpanı)
     goalTarget: null as number | null,
     rewardConfig: [] as Array<{ rankStart: number; rankEnd: number; gold?: number }>,
     durationHours: 60,

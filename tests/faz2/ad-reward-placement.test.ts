@@ -120,6 +120,14 @@ describe('FAZ-2 rewarded-ads placement SSV', () => {
   });
 
   it('cap ertesi gün sıfırlanır → yeni UTC günde tekrar grant', async () => {
+    // EconomyMutation.createdAt DB-now'dır (mock `now` değil). Testi gerçek
+    // takvim gününden BAĞIMSIZ kılmak için önceki daily_wheel grant'lerini
+    // DAY tarihine geri-tarihle → NEXT_DAY penceresi (UTC gün) onları HARİÇ
+    // tutar, cap sıfırlanır. (Prod'da now==gerçek-zaman olduğu için sorun yok.)
+    await prisma.economyMutation.updateMany({
+      where: { userId: USER, source: 'AD_SSV', refId: 'daily_wheel' },
+      data: { createdAt: DAY },
+    });
     const before = await goldBalance(USER);
     await processAdReward({ transaction_id: 'tx-wheel-3', custom_data: `${USER}:daily_wheel` } as never, NEXT_DAY);
     expect(await goldBalance(USER)).toBe(before + 200);

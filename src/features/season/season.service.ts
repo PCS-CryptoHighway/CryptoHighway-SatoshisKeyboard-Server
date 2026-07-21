@@ -47,6 +47,40 @@ async function seasonEnabled(userId: string): Promise<boolean> {
   return flags.SEASON_ENABLED?.enabled === true;
 }
 
+// ── DOUBLE_YIELD güvenli hedefi: Season HXP ──────────────────────────────────
+// DOUBLE_YIELD event'i AKTİFken HXP kazanımı 2×. GÜVENLİ çünkü: (1) LFA'ya
+// temas YOK (season pipeline ayrı); (2) P1X YOK; (3) ENFLASYON YOK — toplam
+// sezon ödül havuzu SABİT + idempotent (50 tier, her biri bir kez): 2× yalnız
+// ilerlemeyi HIZLANDIRIR, toplam Gold ödemesini ARTIRMAZ. HXP zaten sezon-sonu
+// sıfırlanır (bakiye değil). Hafif wall-clock cache (30sn) — her tick'te sorgu
+// atmadan; reconciler status'u zaten dakikalarda çevirir.
+let doubleYieldCache: { active: boolean; at: number } | null = null;
+const DOUBLE_YIELD_CACHE_MS = 30_000;
+
+/** Test yardımcısı — cache'i sıfırla (deterministik faz testleri). */
+export function __resetDoubleYieldCache(): void {
+  doubleYieldCache = null;
+}
+
+async function isDoubleYieldActive(now: Date): Promise<boolean> {
+  const wall = Date.now();
+  if (doubleYieldCache && wall - doubleYieldCache.at < DOUBLE_YIELD_CACHE_MS) {
+    return doubleYieldCache.active;
+  }
+  const ev = await prisma.liveEvent.findFirst({
+    where: {
+      type: 'DOUBLE_YIELD',
+      status: 'ACTIVE',
+      active: true,
+      startsAt: { lte: now },
+      endsAt: { gt: now },
+    },
+    select: { id: true },
+  });
+  doubleYieldCache = { active: ev != null, at: wall };
+  return doubleYieldCache.active;
+}
+
 /** Aktif sezon satırı (ACTIVE + active + pencere içinde). Yoksa null. */
 async function getActiveSeason(now: Date) {
   return prisma.seasonDefinition.findFirst({
@@ -191,15 +225,19 @@ export async function tickSeasonXp(
     });
     if (used >= cfg.dailyCap) return;
 
+    // DOUBLE_YIELD güvenli hedefi — HXP 2× (toplam ödül SABİT; yalnız hızlanır).
+    // Günlük cap KEZ sınırı olduğu için maks HXP/gün = dailyCap × xp × 2 (bounded).
+    const grantedXp = (await isDoubleYieldActive(now)) ? cfg.xp * 2 : cfg.xp;
+
     const dedupeKey = `season:${userId}:${season.id}:${metric}:${dayKey.toISOString()}:${used}`;
     await prisma.$transaction(async tx => {
       // dedupeKey @unique → yarış durumunda ikinci create atar → catch yutar.
       await tx.seasonXpEvent.create({
-        data: { userId, seasonId: season.id, metric, xp: cfg.xp, dayKeyUtc: dayKey, dedupeKey },
+        data: { userId, seasonId: season.id, metric, xp: grantedXp, dayKeyUtc: dayKey, dedupeKey },
       });
       await tx.userSeasonProgress.update({
         where: { userId_seasonId: { userId, seasonId: season.id } },
-        data: { xp: { increment: cfg.xp } },
+        data: { xp: { increment: grantedXp } },
       });
     });
   } catch (err) {

@@ -7,6 +7,7 @@ import {
   claimReward,
   claimAll,
   grantSeasonPremiumByPackKey,
+  __resetDoubleYieldCache,
 } from '../../src/features/season/season.service';
 import { processSeasonRollover } from '../../src/jobs/season-rollover.job';
 import { resetDatabase } from '../utils/resetDatabase';
@@ -237,6 +238,43 @@ describe('season — premium grant + retro-unlock', () => {
     // Hepsi idempotent — tekrar claimAll boş
     const again = await claimAll(USER, NOW);
     expect(again.granted).toHaveLength(0);
+  });
+});
+
+describe('season — DOUBLE_YIELD güvenli hedefi (HXP 2×)', () => {
+  afterEach(async () => {
+    await prisma.liveEvent.deleteMany({ where: { type: 'DOUBLE_YIELD' } });
+    __resetDoubleYieldCache();
+  });
+
+  it('DOUBLE_YIELD AKTİFken HXP 2×; kapalıyken 1× (toplam ödül SABİT — sadece hızlanır)', async () => {
+    __resetDoubleYieldCache();
+    await setXp(0);
+    // Event yok → 1× (OMEGATSU_COMPLETE = 20)
+    await tickSeasonXp(USER, 'OMEGATSU_COMPLETE', 1, NOW);
+    let p = await prisma.userSeasonProgress.findUnique({
+      where: { userId_seasonId: { userId: USER, seasonId } },
+    });
+    expect(p?.xp).toBe(20);
+
+    // DOUBLE_YIELD event ACTIVE + cache reset → sonraki tick 2× (40)
+    await prisma.liveEvent.create({
+      data: {
+        code: 'faz3_dy',
+        title: '2X',
+        type: 'DOUBLE_YIELD',
+        status: 'ACTIVE',
+        active: true,
+        startsAt: new Date('2026-07-20T00:00:00Z'),
+        endsAt: new Date('2026-07-25T00:00:00Z'),
+      },
+    });
+    __resetDoubleYieldCache();
+    await tickSeasonXp(USER, 'OMEGATSU_COMPLETE', 1, NOW);
+    p = await prisma.userSeasonProgress.findUnique({
+      where: { userId_seasonId: { userId: USER, seasonId } },
+    });
+    expect(p?.xp).toBe(60); // 20 (1×) + 40 (2×)
   });
 });
 
