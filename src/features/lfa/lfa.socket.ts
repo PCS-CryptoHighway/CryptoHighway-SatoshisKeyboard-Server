@@ -13,7 +13,7 @@ import { registerIdentityMasteryTick } from '../user/item/identity-mastery.servi
 import { tickQuest } from '../quest/quest.service';
 import { tickSeasonXp } from '../season/season.service';
 import { tickEventScore } from '../events/events.service';
-import { tickOrderContribution } from '../orders/orders.service';
+import { tickOrderContribution, recordOrderFeedEvent } from '../orders/orders.service';
 
 const PENDING_DROP_KEY = (userId: string) => `lfa:pending_drop:${userId}`;
 
@@ -224,6 +224,18 @@ export const handleLFAAction = async (
                     void tickOrderContribution(userId, 'OMEGATSU_COMPLETE');
                     if (omegatsuPayload?.drop) {
                         void tickOrderContribution(userId, 'LFA_DROP');
+                    }
+
+                    // Order Feed (Faz 2) — rezonanslı anlar (LFA-freeze'e temas
+                    // YOK; yalnız zaten elde olan payload OKUNUR). Büyük chain +
+                    // nadir drop → "yalnız değilsin" sosyal-kanıtı.
+                    const feedChain = omegatsuPayload.currentChainCount;
+                    if (typeof feedChain === 'number' && feedChain >= 100) {
+                        void recordOrderFeedEvent(userId, 'CHAIN', `${feedChain}-chain`);
+                    }
+                    const feedTier = omegatsuPayload.dropTier;
+                    if (feedTier === 'Primal' || feedTier === 'Ancient') {
+                        void recordOrderFeedEvent(userId, 'DROP', `${feedTier} drop`);
                     }
                 } catch (err) {
                     logger.error(`Omegatsu Drop Waterfall calculation failed for ${userId}`, err);

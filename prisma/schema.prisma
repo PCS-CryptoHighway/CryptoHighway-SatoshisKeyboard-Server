@@ -2846,3 +2846,21 @@ model OrderContribution {
   @@index([order, weekKey])
   @@index([weekKey, userId])
 }
+
+/// Order Feed (Faz 2) — sosyal-kanıt akışı. Order üyelerinin rezonanslı anları
+/// (büyük chain, nadir drop). SUNUCU-ÜRETİMLİ (kullanıcı metni YOK → moderasyon-
+/// free, ban-proof). username yazım anında denormalize (join'siz feed). Kısa
+/// retention (getOrderFeed son 3 gün + limit).
+model OrderFeedEvent {
+  id        String   @id @default(cuid())
+  /// BUSHIDO | TEMPEST | TETSU
+  order     String
+  userId    String
+  username  String
+  /// CHAIN | DROP
+  kind      String
+  label     String
+  createdAt DateTime @default(now())
+
+  @@index([order, createdAt])
+}

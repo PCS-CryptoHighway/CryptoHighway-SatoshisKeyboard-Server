@@ -2,6 +2,7 @@ import prisma from '../../src/core/config/db';
 import redisClient from '../../src/core/config/redis';
 import {
   tickOrderContribution,
+  recordOrderFeedEvent,
   getOrderStandings,
   utcWeekKey,
   __resetOrderCache,
@@ -150,5 +151,22 @@ describe('orders — standings (per-capita normalize)', () => {
     expect(st.orders![0].order).toBe('BUSHIDO');
     // me = USER_T1 (TEMPEST, 80 puan, rank 1 kendi order'ında)
     expect(st.me).toMatchObject({ order: 'TEMPEST', points: 80, rank: 1 });
+  });
+});
+
+describe('orders — feed + vanguard (Faz 2)', () => {
+  it('feed rezonanslı anları döner; vanguard top katkıcı (isMe)', async () => {
+    await prisma.orderFeedEvent.deleteMany({});
+    await prisma.orderContribution.deleteMany({});
+    await prisma.orderContribution.create({
+      data: { order: 'BUSHIDO', weekKey: utcWeekKey(NOW), userId: USER_B, points: 200 },
+    });
+    await recordOrderFeedEvent(USER_B, 'CHAIN', '500-chain', NOW);
+    await recordOrderFeedEvent(USER_B, 'DROP', 'Ancient drop', NOW);
+
+    const st = await getOrderStandings(USER_B, NOW); // USER_B = BUSHIDO
+    expect(st.feed?.length).toBe(2);
+    expect(st.feed?.map(f => f.label)).toEqual(expect.arrayContaining(['500-chain', 'Ancient drop']));
+    expect(st.vanguard?.[0]).toMatchObject({ rank: 1, points: 200, isMe: true });
   });
 });

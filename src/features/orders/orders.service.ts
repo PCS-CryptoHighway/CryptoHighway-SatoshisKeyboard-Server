@@ -112,6 +112,34 @@ export async function tickOrderContribution(
   }
 }
 
+// ── Order Feed (Faz 2 — sosyal-kanıt) ────────────────────────────────────────
+
+/**
+ * Rezonanslı bir Order anını feed'e yazar (büyük chain, nadir drop). SUNUCU-
+ * ÜRETİMLİ (kullanıcı metni yok → moderasyon-free). Fire-and-forget; flag
+ * kapalıyken / Order yoksa no-op.
+ */
+export async function recordOrderFeedEvent(
+  userId: string,
+  kind: string,
+  label: string,
+  now: Date = new Date(),
+): Promise<void> {
+  try {
+    if (!(await ordersEnabled(userId))) return;
+    const order = await resolveUserOrder(userId);
+    if (!order) return;
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { username: true, name: true },
+    });
+    const username = user?.name ?? user?.username ?? 'A member';
+    await prisma.orderFeedEvent.create({ data: { order, userId, username, kind, label } });
+  } catch (err) {
+    logger.warn('orders.feed_failed', { userId, kind, err: String(err) });
+  }
+}
+
 // ── Standings (haftalık Convergence) ─────────────────────────────────────────
 
 export interface OrderStanding {
@@ -121,11 +149,29 @@ export interface OrderStanding {
   perCapita: number;
 }
 
+export interface OrderFeedItem {
+  username: string;
+  kind: string;
+  label: string;
+  at: string;
+}
+
+export interface OrderVanguardItem {
+  rank: number;
+  name: string;
+  points: number;
+  isMe: boolean;
+}
+
 export interface OrderStandings {
   available: boolean;
   weekKey?: string;
   orders?: OrderStanding[];
   me?: { order: OrderKey; points: number; rank: number | null } | null;
+  /** Senin Order'ının son rezonanslı anları (sosyal-kanıt — "yalnız değilsin"). */
+  feed?: OrderFeedItem[];
+  /** Senin Order'ının bu haftaki top-3 katkıcısı (Vanguard — grup içi tanınma). */
+  vanguard?: OrderVanguardItem[];
 }
 
 export async function getOrderStandings(userId: string, now: Date = new Date()): Promise<OrderStandings> {
@@ -148,6 +194,9 @@ export async function getOrderStandings(userId: string, now: Date = new Date()):
 
   const myOrder = await resolveUserOrder(userId);
   let me: OrderStandings['me'] = null;
+  let feed: OrderFeedItem[] | undefined;
+  let vanguard: OrderVanguardItem[] | undefined;
+
   if (myOrder) {
     const mine = await prisma.orderContribution.findUnique({
       where: { order_weekKey_userId: { order: myOrder, weekKey, userId } },
@@ -158,7 +207,36 @@ export async function getOrderStandings(userId: string, now: Date = new Date()):
       where: { order: myOrder, weekKey, points: { gt: myPoints } },
     });
     me = { order: myOrder, points: myPoints, rank: myPoints > 0 ? higher + 1 : null };
+
+    // Feed (son 3 gün) + Vanguard (bu hafta top-3) — Order'ının canlılığı.
+    const [recent, top] = await Promise.all([
+      prisma.orderFeedEvent.findMany({
+        where: { order: myOrder, createdAt: { gte: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000) } },
+        orderBy: { createdAt: 'desc' },
+        take: 25,
+        select: { username: true, kind: true, label: true, createdAt: true },
+      }),
+      prisma.orderContribution.findMany({
+        where: { order: myOrder, weekKey },
+        orderBy: { points: 'desc' },
+        take: 3,
+        select: { userId: true, points: true },
+      }),
+    ]);
+    feed = recent.map(f => ({ username: f.username, kind: f.kind, label: f.label, at: f.createdAt.toISOString() }));
+
+    if (top.length > 0) {
+      const vusers = await prisma.user.findMany({
+        where: { id: { in: top.map(t => t.userId) } },
+        select: { id: true, username: true, name: true },
+      });
+      const vmap = new Map(vusers.map(u => [u.id, u]));
+      vanguard = top.map((t, i) => {
+        const u = vmap.get(t.userId);
+        return { rank: i + 1, name: u?.name ?? u?.username ?? 'Member', points: t.points, isMe: t.userId === userId };
+      });
+    }
   }
 
-  return { available: true, weekKey, orders, me };
+  return { available: true, weekKey, orders, me, feed, vanguard };
 }
