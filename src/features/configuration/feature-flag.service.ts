@@ -35,6 +35,7 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
   { key: 'SEASON_ENABLED', description: 'FAZ-3 Highway Pass season' },
   { key: 'EVENTS_ENABLED', description: 'FAZ-4 LiveOps events & tournaments' },
   { key: 'VIP_ENABLED', description: 'FAZ-5 VIP depth' },
+  { key: 'ORDERS_ENABLED', description: 'Community — Doctrine Orders (belonging + weekly Convergence)' },
 ];
 
 async function loadAllFlags(): Promise<FlagRow[]> {

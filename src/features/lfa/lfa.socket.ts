@@ -13,6 +13,7 @@ import { registerIdentityMasteryTick } from '../user/item/identity-mastery.servi
 import { tickQuest } from '../quest/quest.service';
 import { tickSeasonXp } from '../season/season.service';
 import { tickEventScore } from '../events/events.service';
+import { tickOrderContribution } from '../orders/orders.service';
 
 const PENDING_DROP_KEY = (userId: string) => `lfa:pending_drop:${userId}`;
 
@@ -216,6 +217,13 @@ export const handleLFAAction = async (
                     void tickEventScore(userId, 'OMEGATSU_COMPLETE');
                     if (omegatsuPayload?.drop) {
                         void tickEventScore(userId, 'LFA_DROP');
+                    }
+
+                    // COMMUNITY (Doctrine Orders) — kolektif haftalık katkı
+                    // (Order sahip olunan hattan; flag kapalıyken no-op).
+                    void tickOrderContribution(userId, 'OMEGATSU_COMPLETE');
+                    if (omegatsuPayload?.drop) {
+                        void tickOrderContribution(userId, 'LFA_DROP');
                     }
                 } catch (err) {
                     logger.error(`Omegatsu Drop Waterfall calculation failed for ${userId}`, err);

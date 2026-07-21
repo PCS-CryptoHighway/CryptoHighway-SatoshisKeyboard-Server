@@ -24,6 +24,7 @@ import dailyReturnRouter from './features/daily-return/daily-return.route';
 import seasonRouter from './features/season/season.route';
 import eventsRouter from './features/events/events.route';
 import vipRouter from './features/vip/vip.route';
+import ordersRouter from './features/orders/orders.route';
 import caravanRouter from './features/caravan/caravan.route';
 import caravanPublicRouter from './features/caravan/caravan.public.route';
 import storeRouter from './features/store/item/store.item.route';
@@ -187,6 +188,7 @@ app.use('/daily-return', dailyReturnRouter); // FAZ-2 (DAILY_ENABLED arkasında)
 app.use('/season', seasonRouter); // FAZ-3 Highway Pass (SEASON_ENABLED arkasında)
 app.use('/events', eventsRouter); // FAZ-4 Live Events (EVENTS_ENABLED arkasında)
 app.use('/vip', vipRouter); // FAZ-5 VIP depth (VIP_ENABLED arkasında)
+app.use('/orders', ordersRouter); // Community Doctrine Orders (ORDERS_ENABLED arkasında)
 app.use('/caravan', caravanRouter);
 // P2P currency exchange (PCS/USD/USDT + ONCHAIN_IN) — LFA-only launch'ta gate.
 // Kod latent kalır; post-launch Gold Auction House'a dönüştürülür (plan §16.1).

@@ -2819,3 +2819,30 @@ model VipPerkGrantLog {
   @@unique([userId, perkType, periodKey])
   @@index([userId])
 }
+
+// ─────────────────────────────────────────────────────────────────────────
+// COMMUNITY — Doctrine Orders (aidiyet). Kuşanılan doktrin = ait olunan Order
+// (BUSHIDO/TEMPEST/TETSU). Order SERVER-AUTHORITATIVE türetilir (sahip olunan
+// kimlik item'larından — client-trusted değil). Her gerçek oyun eylemi haftalık
+// Order katkısına akar; haftalık "Convergence" 3 Order'ı yarıştırır (per-capita
+// normalize → azınlık doktrin cezalanmaz). Katkı yalnız GAMEPLAY (para değil →
+// pay-to-win yok); chat/UGC yok (moderasyon-free). Karanlık: ORDERS_ENABLED flag.
+// ─────────────────────────────────────────────────────────────────────────
+
+/// Per-kullanıcı per-hafta Order katkısı. Order haftalık toplamı = (order,weekKey)
+/// satırlarının points toplamı; üye sayısı = distinct userId; bireysel rank/katkı
+/// buradan. weekKey = haftanın Pazartesi-UTC tarihi (ISO date).
+model OrderContribution {
+  id        String   @id @default(cuid())
+  /// BUSHIDO | TEMPEST | TETSU
+  order     String
+  weekKey   String
+  userId    String
+  points    Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([order, weekKey, userId])
+  @@index([order, weekKey])
+  @@index([weekKey, userId])
+}
