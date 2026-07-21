@@ -20,6 +20,7 @@ import { publisher } from '../../core/config/redis';
 import { HttpError } from '../../core/types/error';
 import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 import { applyMutation, EconomyItemGrant } from '../memoryCore/economy.service';
+import { utcWeekKey } from '../orders/orders.service';
 
 const LIVE_EVENT_LEADERBOARD_CHANNEL = 'liveEvent:leaderboard';
 
@@ -75,8 +76,34 @@ function toSummary(
   };
 }
 
+/**
+ * Sentetik "THE CONVERGENCE" takvim girişi — Doctrine Orders haftalık yarışını
+ * Live Events takviminde ACTIVE COMMUNITY_GOAL olarak gösterir (hafta-sonu geri
+ * sayımı). LiveEvent satırı yönetmez; endsAt = haftanın Pazartesi-UTC + 7 gün.
+ * code 'convergence' → client tap'i Order Hub'a yönlendirir (event detay değil).
+ */
+function buildConvergenceEntry(now: Date): EventSummary {
+  const monday = new Date(`${utcWeekKey(now)}T00:00:00.000Z`);
+  const nextMonday = new Date(monday.getTime() + 7 * 24 * 60 * 60 * 1000);
+  return {
+    code: 'convergence',
+    title: 'THE CONVERGENCE',
+    theme: 'orders',
+    type: 'COMMUNITY_GOAL',
+    status: 'ACTIVE',
+    startsAt: monday.toISOString(),
+    endsAt: nextMonday.toISOString(),
+    hasScore: false,
+    enrolled: false,
+    score: 0,
+  };
+}
+
 export async function getEventCalendar(userId: string, now: Date = new Date()): Promise<EventCalendar> {
-  if (!(await eventsEnabled(userId))) return { available: false };
+  const flags = await evaluateFlagsForUser(userId);
+  if (flags.EVENTS_ENABLED?.enabled !== true) return { available: false };
+  // Orders + Events birlikte açıksa Convergence takvimde görünür (cross-promo).
+  const convergence = flags.ORDERS_ENABLED?.enabled === true ? buildConvergenceEntry(now) : null;
 
   const pastCutoff = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
   const events = await prisma.liveEvent.findMany({
@@ -90,7 +117,9 @@ export async function getEventCalendar(userId: string, now: Date = new Date()): 
     },
     orderBy: { startsAt: 'asc' },
   });
-  if (events.length === 0) return { available: true, now: [], soon: [], past: [] };
+  if (events.length === 0) {
+    return { available: true, now: convergence ? [convergence] : [], soon: [], past: [] };
+  }
 
   const entries = await prisma.userLiveEventEntry.findMany({
     where: { userId, eventId: { in: events.map(e => e.id) } },
@@ -98,7 +127,7 @@ export async function getEventCalendar(userId: string, now: Date = new Date()): 
   });
   const byEvent = new Map(entries.map(e => [e.eventId, e]));
 
-  const nowList: EventSummary[] = [];
+  const nowList: EventSummary[] = convergence ? [convergence] : [];
   const soonList: EventSummary[] = [];
   const pastList: EventSummary[] = [];
   for (const e of events) {
