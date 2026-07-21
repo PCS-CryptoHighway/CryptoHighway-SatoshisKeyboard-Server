@@ -448,6 +448,23 @@ const getLfaLeaderboard = async (req: ListItemRequest) => {
         }
       }
 
+      // Order Crest sosyal-kanıtı — GLOBAL ORDERS_ENABLED gate (kozmetik;
+      // SKORA/SIRALAMAYA SIFIR ETKİ; kazanılan onur, satılmaz). Sayfa-boyutlu
+      // tek batch (identity/VIP ile aynı çizgi).
+      const crestsByUser = new Map<string, number>();
+      const ordersFlag = await prisma.featureFlag.findUnique({
+        where: { key: 'ORDERS_ENABLED' },
+        select: { enabled: true },
+      });
+      if (ordersFlag?.enabled) {
+        const crestGroups = await prisma.userOrderCrest.groupBy({
+          by: ['userId'],
+          where: { userId: { in: pageUserIds } },
+          _count: { weekKey: true },
+        });
+        for (const g of crestGroups) crestsByUser.set(g.userId, g._count.weekKey);
+      }
+
       for (const r of result.data as Array<{
         _userId?: string;
         identityBadges?: string[];
@@ -455,6 +472,7 @@ const getLfaLeaderboard = async (req: ListItemRequest) => {
         vipTier?: number;
         vipFrameMotif?: string | null;
         vipColor?: string | null;
+        orderCrests?: number;
       }>) {
         if (r._userId) {
           const badges = badgesByUser.get(r._userId);
@@ -476,6 +494,8 @@ const getLfaLeaderboard = async (req: ListItemRequest) => {
             r.vipFrameMotif = vip.frameMotif;
             r.vipColor = vip.color;
           }
+          const crests = crestsByUser.get(r._userId);
+          if (crests) r.orderCrests = crests;
         }
         delete r._userId; // iç alan cevaba sızmasın
       }

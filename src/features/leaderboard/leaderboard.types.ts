@@ -17,6 +17,9 @@ export interface LeaderboardListView {
   vipTier?: number;
   vipFrameMotif?: string | null;
   vipColor?: string | null;
+  /// Community Order Crest sayısı (kazanılan zafer onuru). Satır kozmetiği;
+  /// skora/sıralamaya asla etki etmez (ORDERS_ENABLED global).
+  orderCrests?: number;
 }
 
 export interface LeaderboardEntry {
