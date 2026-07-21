@@ -2879,3 +2879,17 @@ model OrderConvergenceResult {
   settledAt        DateTime @default(now())
   createdAt        DateTime @default(now())
 }
+
+/// Order Crest (Faz 3+) — kazanılan haftalık zafer onuru (satılmaz; brandGold-
+/// kazanılan kuralı). Order'ı Convergence kazanan VE katkı yapan üyeye settlement
+/// anında verilir. Prestij: crest sayısı = "kaç kez kolektifi zafere taşıdım."
+model UserOrderCrest {
+  id        String   @id @default(uuid())
+  userId    String
+  weekKey   String
+  order     String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, weekKey])
+  @@index([userId])
+}

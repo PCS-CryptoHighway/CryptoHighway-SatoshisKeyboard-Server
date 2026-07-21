@@ -175,6 +175,8 @@ export interface OrderStandings {
   vanguard?: OrderVanguardItem[];
   /** Senin Order'ının EN SON kazandığı Convergence (varsa) — zafer seremonisi tetiği. */
   lastWin?: { weekKey: string; order: OrderKey } | null;
+  /** Kazanılan Crest sayısı — "kaç kez kolektifi zafere taşıdım" prestiji. */
+  crests?: number;
 }
 
 /** Bir haftanın per-order toplamları (per-capita sıralı). Standings + settlement paylaşır. */
@@ -245,18 +247,23 @@ export async function getOrderStandings(userId: string, now: Date = new Date()):
     }
   }
 
-  // En son Convergence zaferi (senin Order'ın kazandıysa) — client seremoni tetiği.
+  // En son Convergence zaferi (senin Order'ın kazandıysa) + Crest prestiji.
   let lastWin: OrderStandings['lastWin'] = null;
+  let crests: number | undefined;
   if (myOrder) {
-    const win = await prisma.orderConvergenceResult.findFirst({
-      where: { winningOrder: myOrder },
-      orderBy: { weekKey: 'desc' },
-      select: { weekKey: true },
-    });
+    const [win, crestCount] = await Promise.all([
+      prisma.orderConvergenceResult.findFirst({
+        where: { winningOrder: myOrder },
+        orderBy: { weekKey: 'desc' },
+        select: { weekKey: true },
+      }),
+      prisma.userOrderCrest.count({ where: { userId } }),
+    ]);
     if (win) lastWin = { weekKey: win.weekKey, order: myOrder };
+    crests = crestCount;
   }
 
-  return { available: true, weekKey, orders, me, feed, vanguard, lastWin };
+  return { available: true, weekKey, orders, me, feed, vanguard, lastWin, crests };
 }
 
 // ── Convergence settlement (Faz 3) ───────────────────────────────────────────
@@ -304,6 +311,12 @@ export async function settleConvergence(weekKey: string, now: Date = new Date())
         idempotencyKey: `order:settle:${weekKey}:${m.userId}`,
         refId: weekKey,
         description: `Order Convergence win ${weekKey} (${winner.order})`,
+      });
+      // Kazanılan Crest onuru (satılmaz; idempotent — unique userId+weekKey).
+      await prisma.userOrderCrest.upsert({
+        where: { userId_weekKey: { userId: m.userId, weekKey } },
+        update: {},
+        create: { userId: m.userId, weekKey, order: winner.order },
       });
       rewarded++;
     } catch (err) {

@@ -211,8 +211,18 @@ describe('orders — Convergence settlement (Faz 3)', () => {
     expect(again).toBe(0);
     expect(await goldBalance(USER_B)).toBe(before + 250);
 
-    // lastWin — USER_B (BUSHIDO) standings'te
+    // Crest kazanıldı (satılmaz onur) — kazanan üye
+    const crest = await prisma.userOrderCrest.findUnique({
+      where: { userId_weekKey: { userId: USER_B, weekKey: PAST_WEEK } },
+    });
+    expect(crest?.order).toBe('BUSHIDO');
+    // TEMPEST üyesine crest YOK (kaybetti)
+    const loserCrest = await prisma.userOrderCrest.count({ where: { userId: USER_T1 } });
+    expect(loserCrest).toBe(0);
+
+    // lastWin + crests — USER_B (BUSHIDO) standings'te
     const st = await getOrderStandings(USER_B, NOW);
     expect(st.lastWin).toMatchObject({ order: 'BUSHIDO', weekKey: PAST_WEEK });
+    expect(st.crests).toBe(1);
   });
 });
