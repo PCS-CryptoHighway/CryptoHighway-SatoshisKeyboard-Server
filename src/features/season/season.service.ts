@@ -161,7 +161,14 @@ export async function getSeasonHome(userId: string, now: Date = new Date()): Pro
   ]);
   const claimedSet = new Set(claims.map(c => `${c.tier}:${c.track}`));
 
-  const tiers = rewardTiers.map(rt => {
+  // Premium henüz kurulmadıysa (premiumPackKey yok → satın alınamaz) PREMIUM
+  // şeridini GİZLE → dead-end CTA yok, orphan premium tier yok (Free-first
+  // launch). Premium ASC ürünü hazır olunca premiumPackKey geri gelir → görünür.
+  const visibleTiers = season.premiumPackKey
+    ? rewardTiers
+    : rewardTiers.filter(rt => rt.track === TRACK_FREE);
+
+  const tiers = visibleTiers.map(rt => {
     const claimed = claimedSet.has(`${rt.tier}:${rt.track}`);
     const earned = rt.tier <= tier;
     const trackOpen = rt.track === TRACK_FREE || progress.premium;

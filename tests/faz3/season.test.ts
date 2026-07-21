@@ -278,6 +278,22 @@ describe('season — DOUBLE_YIELD güvenli hedefi (HXP 2×)', () => {
   });
 });
 
+describe('season — Free-first (premiumPackKey yok → premium gizli)', () => {
+  it('premiumPackKey null iken yalnız FREE tier + hasPremium false', async () => {
+    await prisma.seasonDefinition.update({ where: { id: seasonId }, data: { premiumPackKey: null } });
+    await setXp(300);
+    const home = await getSeasonHome(USER, NOW);
+    expect(home.season?.hasPremium).toBe(false);
+    expect(home.tiers?.length).toBeGreaterThan(0);
+    expect(home.tiers?.every(t => t.track === 'FREE')).toBe(true);
+    // restore
+    await prisma.seasonDefinition.update({
+      where: { id: seasonId },
+      data: { premiumPackKey: `${SEASON_CODE}__premium_pass` },
+    });
+  });
+});
+
 describe('season — rollover', () => {
   it('SCHEDULED→ACTIVE (pencere içinde), süresi geçen ACTIVE→ENDED', async () => {
     const scheduled = await prisma.seasonDefinition.create({
