@@ -13,6 +13,7 @@ import { processMonthlySubscriptionGrants } from './subscription-monthly-grant.j
 import { processSeasonRollover } from './season-rollover.job';
 import { reconcileEvents } from '../features/events/events.service';
 import { grantMonthlyStipend } from '../features/vip/vip.service';
+import { settleDueConvergences } from '../features/orders/orders.service';
 // LFA cycle reset is now handled by lfa-leaderboard-reward.worker.ts cron jobs
 
 // Plan §60 PASS 15 — Pro tab AKTİF; marketplace cron'ları (24h stats /
@@ -271,5 +272,19 @@ export const initializeJobs = () => {
     { timezone: 'UTC' },
   );
 
-  logger.info('Scheduler service initialized. [14] jobs running.');
+  // Community — Order Convergence settlement (haftalık kazanan + capped ödül),
+  // günlük 02:15 UTC. Idempotent (weekKey @unique); tamamlanmış haftaları settle.
+  cron.schedule(
+    '15 2 * * *',
+    async () => {
+      try {
+        await settleDueConvergences();
+      } catch (err) {
+        logger.error('cron:orders.settle.failed', { error: err });
+      }
+    },
+    { timezone: 'UTC' },
+  );
+
+  logger.info('Scheduler service initialized. [15] jobs running.');
 };

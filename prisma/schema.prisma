@@ -2864,3 +2864,18 @@ model OrderFeedEvent {
 
   @@index([order, createdAt])
 }
+
+/// Order Convergence settlement (Faz 3) — haftalık kazanan kaydı. weekKey @unique
+/// → hafta bir kez settle edilir (idempotent event seviyesi). Kazanan =
+/// PER-CAPITA lideri (azınlık doktrin de kazanır). Katkı yapan üyelere capped
+/// Gold (applyMutation idempotencyKey `order:settle:<weekKey>:<userId>`).
+model OrderConvergenceResult {
+  id               String   @id @default(uuid())
+  weekKey          String   @unique
+  winningOrder     String
+  winningPerCapita Int      @default(0)
+  memberCount      Int      @default(0)
+  rewardedCount    Int      @default(0)
+  settledAt        DateTime @default(now())
+  createdAt        DateTime @default(now())
+}

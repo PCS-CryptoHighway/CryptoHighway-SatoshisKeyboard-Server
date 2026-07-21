@@ -15,6 +15,7 @@
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
+import { applyMutation } from '../memoryCore/economy.service';
 
 export type OrderKey = 'BUSHIDO' | 'TEMPEST' | 'TETSU';
 const ORDER_KEYS: OrderKey[] = ['BUSHIDO', 'TEMPEST', 'TETSU']; // kanonik tiebreak sırası
@@ -172,25 +173,31 @@ export interface OrderStandings {
   feed?: OrderFeedItem[];
   /** Senin Order'ının bu haftaki top-3 katkıcısı (Vanguard — grup içi tanınma). */
   vanguard?: OrderVanguardItem[];
+  /** Senin Order'ının EN SON kazandığı Convergence (varsa) — zafer seremonisi tetiği. */
+  lastWin?: { weekKey: string; order: OrderKey } | null;
 }
 
-export async function getOrderStandings(userId: string, now: Date = new Date()): Promise<OrderStandings> {
-  if (!(await ordersEnabled(userId))) return { available: false };
-  const weekKey = utcWeekKey(now);
-
+/** Bir haftanın per-order toplamları (per-capita sıralı). Standings + settlement paylaşır. */
+async function computeOrderTotals(weekKey: string): Promise<OrderStanding[]> {
   const grouped = await prisma.orderContribution.groupBy({
     by: ['order'],
     where: { weekKey },
     _sum: { points: true },
     _count: { userId: true },
   });
-
-  const orders: OrderStanding[] = ORDER_KEYS.map(o => {
+  return ORDER_KEYS.map(o => {
     const g = grouped.find(x => x.order === o);
     const points = g?._sum.points ?? 0;
     const members = g?._count.userId ?? 0;
     return { order: o, points, members, perCapita: members > 0 ? Math.round(points / members) : 0 };
   }).sort((a, b) => b.perCapita - a.perCapita || b.points - a.points); // Convergence lideri: per-capita
+}
+
+export async function getOrderStandings(userId: string, now: Date = new Date()): Promise<OrderStandings> {
+  if (!(await ordersEnabled(userId))) return { available: false };
+  const weekKey = utcWeekKey(now);
+
+  const orders = await computeOrderTotals(weekKey);
 
   const myOrder = await resolveUserOrder(userId);
   let me: OrderStandings['me'] = null;
@@ -238,5 +245,91 @@ export async function getOrderStandings(userId: string, now: Date = new Date()):
     }
   }
 
-  return { available: true, weekKey, orders, me, feed, vanguard };
+  // En son Convergence zaferi (senin Order'ın kazandıysa) — client seremoni tetiği.
+  let lastWin: OrderStandings['lastWin'] = null;
+  if (myOrder) {
+    const win = await prisma.orderConvergenceResult.findFirst({
+      where: { winningOrder: myOrder },
+      orderBy: { weekKey: 'desc' },
+      select: { weekKey: true },
+    });
+    if (win) lastWin = { weekKey: win.weekKey, order: myOrder };
+  }
+
+  return { available: true, weekKey, orders, me, feed, vanguard, lastWin };
+}
+
+// ── Convergence settlement (Faz 3) ───────────────────────────────────────────
+
+/** Kazanan Order üyelerine capped "biz kazandık" token'ı (prestij asıl ödül). */
+const WINNING_MEMBER_GOLD = 250;
+
+/**
+ * Bir haftanın Convergence'ını settle eder — idempotent (weekKey @unique
+ * rezervasyonu). Kazanan = PER-CAPITA lideri (azınlık doktrin de kazanır).
+ * Katkı yapan üyelere capped Gold (applyMutation idempotent). Katkı yoksa NONE.
+ */
+export async function settleConvergence(weekKey: string, now: Date = new Date()): Promise<number> {
+  const totals = await computeOrderTotals(weekKey);
+  const winner = totals.find(t => t.members > 0);
+
+  // weekKey'i atomik rezerve et (unique) — çift settle yok.
+  try {
+    await prisma.orderConvergenceResult.create({
+      data: {
+        weekKey,
+        winningOrder: winner?.order ?? 'NONE',
+        winningPerCapita: winner?.perCapita ?? 0,
+        memberCount: winner?.members ?? 0,
+        rewardedCount: 0,
+      },
+    });
+  } catch {
+    return 0; // zaten settle edilmiş
+  }
+  if (!winner) return 0;
+
+  const members = await prisma.orderContribution.findMany({
+    where: { order: winner.order, weekKey, points: { gt: 0 } },
+    select: { userId: true },
+  });
+  let rewarded = 0;
+  for (const m of members) {
+    try {
+      await applyMutation({
+        userId: m.userId,
+        kind: 'ORDER_REWARD',
+        source: 'GAMEPLAY',
+        deltaGold: WINNING_MEMBER_GOLD,
+        idempotencyKey: `order:settle:${weekKey}:${m.userId}`,
+        refId: weekKey,
+        description: `Order Convergence win ${weekKey} (${winner.order})`,
+      });
+      rewarded++;
+    } catch (err) {
+      logger.warn('orders.settle_grant_failed', { weekKey, userId: m.userId, err: String(err) });
+    }
+  }
+  await prisma.orderConvergenceResult.update({ where: { weekKey }, data: { rewardedCount: rewarded } });
+  logger.info('orders.convergence.settled', { weekKey, winner: winner.order, rewarded });
+  return rewarded;
+}
+
+/** Tamamlanmış + settle edilmemiş haftaları settle eder (cron). */
+export async function settleDueConvergences(now: Date = new Date()): Promise<void> {
+  try {
+    const current = utcWeekKey(now);
+    const weeks = await prisma.orderContribution.findMany({
+      where: { weekKey: { lt: current } },
+      distinct: ['weekKey'],
+      select: { weekKey: true },
+      orderBy: { weekKey: 'desc' },
+      take: 4,
+    });
+    for (const w of weeks) {
+      await settleConvergence(w.weekKey, now);
+    }
+  } catch (err) {
+    logger.error('orders.settle_due_failed', { err: String(err) });
+  }
 }

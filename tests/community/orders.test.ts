@@ -4,6 +4,7 @@ import {
   tickOrderContribution,
   recordOrderFeedEvent,
   getOrderStandings,
+  settleConvergence,
   utcWeekKey,
   __resetOrderCache,
 } from '../../src/features/orders/orders.service';
@@ -31,6 +32,14 @@ async function setOrdersFlag(enabled: boolean) {
     create: { key: 'ORDERS_ENABLED', enabled, rolloutPercent: 100 },
   });
   await redisClient.del('feature-flags:all').catch(() => undefined);
+}
+
+async function goldBalance(userId: string): Promise<number> {
+  const ui = await prisma.userItem.findFirst({
+    where: { userId, item: { itemCode: 'GOLD' } },
+    select: { quantity: true },
+  });
+  return ui?.quantity ?? 0;
 }
 
 async function createUser(id: string) {
@@ -168,5 +177,42 @@ describe('orders — feed + vanguard (Faz 2)', () => {
     expect(st.feed?.length).toBe(2);
     expect(st.feed?.map(f => f.label)).toEqual(expect.arrayContaining(['500-chain', 'Ancient drop']));
     expect(st.vanguard?.[0]).toMatchObject({ rank: 1, points: 200, isMe: true });
+  });
+});
+
+describe('orders — Convergence settlement (Faz 3)', () => {
+  const PAST_WEEK = '2026-07-06';
+  beforeAll(async () => {
+    await prisma.item.upsert({
+      where: { itemCode: 'GOLD' },
+      update: {},
+      create: {
+        id: 'ord-gold', itemCode: 'GOLD', name: 'Gold', imageUrl: '',
+        description: 'g', status: 'ACTIVE', consumable: true,
+      },
+    });
+  });
+
+  it('per-capita kazanan üyeleri capped Gold alır; idempotent; lastWin', async () => {
+    // BUSHIDO: USER_B 100 (1 üye) → per-capita 100 (KAZANIR)
+    await prisma.orderContribution.create({ data: { order: 'BUSHIDO', weekKey: PAST_WEEK, userId: USER_B, points: 100 } });
+    // TEMPEST: 2 üye toplam 120 → per-capita 60
+    await prisma.orderContribution.create({ data: { order: 'TEMPEST', weekKey: PAST_WEEK, userId: USER_T1, points: 80 } });
+    await prisma.orderContribution.create({ data: { order: 'TEMPEST', weekKey: PAST_WEEK, userId: USER_T2, points: 40 } });
+
+    const before = await goldBalance(USER_B);
+    const rewarded = await settleConvergence(PAST_WEEK, NOW);
+    expect(rewarded).toBe(1); // BUSHIDO kazandı (per-capita 100 > 60), 1 üye
+    expect(await goldBalance(USER_B)).toBe(before + 250);
+    expect(await goldBalance(USER_T1)).toBe(0); // TEMPEST kaybetti → yok
+
+    // idempotent — ikinci settle no-op, double yok
+    const again = await settleConvergence(PAST_WEEK, NOW);
+    expect(again).toBe(0);
+    expect(await goldBalance(USER_B)).toBe(before + 250);
+
+    // lastWin — USER_B (BUSHIDO) standings'te
+    const st = await getOrderStandings(USER_B, NOW);
+    expect(st.lastWin).toMatchObject({ order: 'BUSHIDO', weekKey: PAST_WEEK });
   });
 });
