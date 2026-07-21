@@ -180,6 +180,26 @@ describe('orders — feed + vanguard (Faz 2)', () => {
   });
 });
 
+describe('orders — joined feed (yeni üye karşılama)', () => {
+  const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+  it('ilk katkıda membership + JOIN feed; ikinci katkıda yeni JOIN yok', async () => {
+    __resetOrderCache();
+    await prisma.orderMembership.deleteMany({});
+    await prisma.orderFeedEvent.deleteMany({});
+
+    await tickOrderContribution(USER_B, 'OMEGATSU_COMPLETE', NOW); // ilk → join
+    await wait(60); // recordOrderFeedEvent fire-and-forget settle
+    const mem = await prisma.orderMembership.findUnique({ where: { userId: USER_B } });
+    expect(mem?.order).toBe('BUSHIDO');
+    expect(await prisma.orderFeedEvent.count({ where: { kind: 'JOIN' } })).toBe(1);
+
+    __resetOrderCache(); // cache temizle ama membership DB'de kalıcı
+    await tickOrderContribution(USER_B, 'OMEGATSU_COMPLETE', NOW); // ikinci → join YOK
+    await wait(60);
+    expect(await prisma.orderFeedEvent.count({ where: { kind: 'JOIN' } })).toBe(1);
+  });
+});
+
 describe('orders — Convergence settlement (Faz 3)', () => {
   const PAST_WEEK = '2026-07-06';
   beforeAll(async () => {

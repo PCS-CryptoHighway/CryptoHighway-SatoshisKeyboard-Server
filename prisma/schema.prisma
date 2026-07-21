@@ -2893,3 +2893,12 @@ model UserOrderCrest {
   @@unique([userId, weekKey])
   @@index([userId])
 }
+
+/// Order üyeliği — ilk katılım işareti (@unique userId). İlk katkıda oluşturulur;
+/// "joined the Order" feed event'ini bir kez tetikler (spam yok; switch farm yok).
+model OrderMembership {
+  id       String   @id @default(uuid())
+  userId   String   @unique
+  order    String
+  joinedAt DateTime @default(now())
+}

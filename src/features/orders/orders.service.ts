@@ -43,7 +43,16 @@ export function utcWeekKey(now: Date): string {
 
 // ── Order türetme (server-authoritative, hafif cache) ────────────────────────
 
-const orderCache = new Map<string, { order: OrderKey | null; at: number }>();
+/** Order → halk adı (feed "joined the Stormborn" vb). */
+function orderPeople(order: OrderKey): string {
+  switch (order) {
+    case 'BUSHIDO': return 'the Still Hand';
+    case 'TEMPEST': return 'the Stormborn';
+    case 'TETSU': return 'the Unbroken';
+  }
+}
+
+const orderCache = new Map<string, { order: OrderKey | null; joined: boolean; at: number }>();
 const ORDER_CACHE_MS = 5 * 60 * 1000; // 5 dk — Order nadiren değişir (item kazanımı)
 
 /** Test yardımcısı — cache temizle. */
@@ -51,9 +60,10 @@ export function __resetOrderCache(): void {
   orderCache.clear();
 }
 
-async function resolveUserOrder(userId: string): Promise<OrderKey | null> {
+/** Order + ilk-katılım durumu (cache'li; membership sorgusu cache-miss'te bir kez). */
+async function resolveUserOrderState(userId: string): Promise<{ order: OrderKey | null; joined: boolean }> {
   const cached = orderCache.get(userId);
-  if (cached && Date.now() - cached.at < ORDER_CACHE_MS) return cached.order;
+  if (cached && Date.now() - cached.at < ORDER_CACHE_MS) return { order: cached.order, joined: cached.joined };
 
   const items = await prisma.userItem.findMany({
     where: {
@@ -84,8 +94,17 @@ async function resolveUserOrder(userId: string): Promise<OrderKey | null> {
   );
   const order = counts[dominant] > 0 ? dominant : null;
 
-  orderCache.set(userId, { order, at: Date.now() });
-  return order;
+  const membership = order
+    ? await prisma.orderMembership.findUnique({ where: { userId }, select: { id: true } })
+    : null;
+  const joined = membership != null;
+
+  orderCache.set(userId, { order, joined, at: Date.now() });
+  return { order, joined };
+}
+
+async function resolveUserOrder(userId: string): Promise<OrderKey | null> {
+  return (await resolveUserOrderState(userId)).order;
 }
 
 // ── Katkı (fire-and-forget) ──────────────────────────────────────────────────
@@ -99,8 +118,21 @@ export async function tickOrderContribution(
     if (!(await ordersEnabled(userId))) return;
     const points = ORDER_POINTS[metric];
     if (!points) return;
-    const order = await resolveUserOrder(userId);
+    const state = await resolveUserOrderState(userId);
+    const order = state.order;
     if (!order) return; // henüz bir hat kuşanmamış → Order yok (aidiyet KAZANILIR)
+
+    // İlk katılım → sıcak karşılama feed'i (bir kez; membership @unique + cache).
+    if (!state.joined) {
+      try {
+        await prisma.orderMembership.create({ data: { userId, order } });
+        void recordOrderFeedEvent(userId, 'JOIN', `joined ${orderPeople(order)}`, now);
+      } catch {
+        /* yarış: zaten üye */
+      }
+      const c = orderCache.get(userId);
+      if (c) c.joined = true;
+    }
 
     const weekKey = utcWeekKey(now);
     await prisma.orderContribution.upsert({
