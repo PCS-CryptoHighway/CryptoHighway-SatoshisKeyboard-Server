@@ -121,8 +121,108 @@ export const purchaseSubscription = async (data: {
       });
 
       if (existing) {
-        logger.warn('subscription.purchase.alreadyExists', { originalTransactionId, userId });
-        throw new HttpError(409, 'Subscription already exists');
+        // Denetim fix (CRITICAL, 2026-07-25) — eski davranış HER durumda 409
+        // atıyordu; oysa 4 abonelik AYNI StoreKit grubunda: her tier-UPGRADE
+        // Apple'da anında ücretlendirilir, YENİ transactionId + AYNI
+        // originalTransactionId ile gelir → 409 = kullanıcı ÖDEDİ ama grant YOK
+        // (iOS 409'u finish'liyordu → kalıcı paid-not-delivered). Üç yol:
+
+        // 1) SAHİPLİK — orijinal abonelik başka oyun hesabında (aynı Apple ID,
+        //    farklı hesap). Distinct kod: iOS bu 409'u FINISH ETMEMELİ.
+        if (existing.userId !== userId) {
+          logger.warn('subscription.purchase.ownedByOther', {
+            originalTransactionId,
+            ownerId: existing.userId,
+            claimantId: userId,
+          });
+          throw new HttpError(
+            409,
+            'Subscription belongs to another account',
+            { originalTransactionId },
+            'SUBSCRIPTION_OWNED_BY_OTHER_ACCOUNT',
+          );
+        }
+
+        // 2) REPLAY — aynı transaction tekrar bildirildi (retry/restore yarışı).
+        //    İdempotent 200: mevcut abonelik döner, grant çifti yok (unique log).
+        if (existing.latestTransactionId === validationResult.transactionId) {
+          logger.info('subscription.purchase.replay', {
+            subscriptionId: existing.id,
+            transactionId: validationResult.transactionId,
+          });
+          return await tx.userSubscription.findUniqueOrThrow({
+            where: { id: existing.id },
+            include: { subscriptionPlan: true },
+          });
+        }
+
+        // 3) UPGRADE / CROSSGRADE / erken-yenileme — aynı kullanıcı, YENİ
+        //    transaction: satır güncellenir (plan/tx/expiry/ACTIVE), plan
+        //    değiştiyse rol değişimi + yeni tier'ın first-grant'i UPGRADE
+        //    reason'ıyla (idempotency: (subscriptionId, UPGRADE, monthIndex=
+        //    yeniTierLevel) — pro→ultimate ikinci upgrade de kendi grant'ini alır).
+        const planChanged = existing.subscriptionPlanId !== subscriptionPlan.id;
+        const oldPlan = planChanged
+          ? await tx.subscriptionPlan.findUnique({
+              where: { id: existing.subscriptionPlanId },
+            })
+          : null;
+
+        const updated = await tx.userSubscription.update({
+          where: { id: existing.id },
+          data: {
+            subscriptionPlanId: subscriptionPlan.id,
+            storeProductId,
+            latestTransactionId: validationResult.transactionId,
+            platform: provider,
+            status: SubscriptionStatus.ACTIVE,
+            expiresAt,
+            isAutoRenewing: true,
+          },
+          include: { subscriptionPlan: true },
+        });
+
+        if (planChanged) {
+          // Eski tier rolünü kaldır (farklıysa), yenisini ata.
+          const newRoleId = subscriptionPlan.roleToAssignId;
+          const oldRoleId = oldPlan?.roleToAssignId;
+          if (oldRoleId && oldRoleId !== newRoleId) {
+            await tx.userRole.deleteMany({
+              where: { userId, roleId: oldRoleId },
+            });
+          }
+          if (newRoleId) {
+            await tx.userRole.upsert({
+              where: { userId_roleId: { userId, roleId: newRoleId } },
+              update: {},
+              create: { userId, roleId: newRoleId },
+            });
+          }
+
+          const newTierLevel = subscriptionPlan.tierLevel as TierLevel;
+          if (newTierLevel >= 1 && newTierLevel <= 4) {
+            await grantTierRewards(
+              userId,
+              newTierLevel,
+              {
+                reason: SubscriptionGrantReason.UPGRADE,
+                subscriptionId: updated.id,
+                monthIndex: newTierLevel,
+              },
+              tx,
+            );
+          }
+        }
+
+        logger.info('subscription.purchase.upgraded', {
+          subscriptionId: updated.id,
+          userId,
+          fromPlanId: existing.subscriptionPlanId,
+          toPlanId: subscriptionPlan.id,
+          planChanged,
+          transactionId: validationResult.transactionId,
+        });
+        return updated;
       }
 
       // Yeni abonelik oluştur

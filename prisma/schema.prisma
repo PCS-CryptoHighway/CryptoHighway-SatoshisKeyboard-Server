@@ -1258,6 +1258,7 @@ enum SubscriptionGrantReason {
   FIRST_PURCHASE
   MONTHLY_RENEWAL
   RESTORE
+  UPGRADE
 }
 
 model FightArena {
