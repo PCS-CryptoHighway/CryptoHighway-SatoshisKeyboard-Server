@@ -4,6 +4,7 @@ import { RefineItemDto } from './refinement.schema';
 import { ItemTier, RefinementPreview, RefinementResult, TierInfo } from './refinement.types';
 import { withDrawFunds } from '../memoryCore/memoryCore.service';
 import { ITEM_BLUEPRINTS } from '../items/item.blueprint';
+import { getActiveReforgeTrial, consumeReforgeTrialUseTx } from '../trial/trial.service';
 
 // ─── Tier Boundaries ─────────────────────────────────────────────────────────
 const STANDARD_MAX = 10;       // 0-9 = Standard, 10 = Paragon +0
@@ -146,9 +147,20 @@ export const refineItem = async (
       where: { userId, item: { itemCode: REFINE_FIRE_ITEM_CODE } },
       orderBy: { level: 'desc' },
     });
+    // REFORGE TRIAL — effectiveLevel = max(gerçek RefineMaster, trial tier).
+    // Trial gate'i taşıyorsa kullanım düşümü AŞAĞIDA aynı tx içinde yapılır.
+    const reforgeTrial =
+      targetItem.item.itemCode !== REFINE_FIRE_ITEM_CODE
+        ? await getActiveReforgeTrial(userId)
+        : null;
+    const realRefineMasterLevel = refineFireItem?.level ?? -1;
+    const effectiveRefineMasterLevel = Math.max(
+      realRefineMasterLevel,
+      reforgeTrial?.tierLevel ?? -1,
+    );
     // RefineMaster is exempt from its own gate check (can self-refine freely)
     if (targetItem.item.itemCode !== REFINE_FIRE_ITEM_CODE &&
-        (!refineFireItem || refineFireItem.level < currentLevel)) {
+        effectiveRefineMasterLevel < currentLevel) {
       const rfInfo = getTierInfo(currentLevel);
       throw new HttpError(
         400,
@@ -163,6 +175,10 @@ export const refineItem = async (
         },
         'REFINE_MASTER_INSUFFICIENT',
       );
+    }
+    // Trial gate'i FİİLEN taşıdıysa (gerçek RefineMaster yetmiyordu) hakkı düş.
+    if (reforgeTrial && realRefineMasterLevel < currentLevel) {
+      await consumeReforgeTrialUseTx(tx, userId);
     }
 
     // 3. Sacrifice logic
@@ -580,11 +596,21 @@ export const checkRefineMaster = async (userId: string, targetUserItemId: string
     orderBy: { level: 'desc' },
   });
 
+  // REFORGE TRIAL — pre-submit ucu da aynı override'dan beslenir: iOS Forge
+  // butonu trial aktifken otomatik doğru görünür (ek istemci mantığı yok).
+  const reforgeTrial = await getActiveReforgeTrial(userId);
+  const effectiveLevel = Math.max(refineMasterItem?.level ?? -1, reforgeTrial?.tierLevel ?? -1);
+
   return {
-    hasRefineMaster: refineMasterItem !== null,
-    refineMasterLevel: refineMasterItem?.level ?? 0,
+    hasRefineMaster: refineMasterItem !== null || reforgeTrial !== null,
+    refineMasterLevel: Math.max(refineMasterItem?.level ?? 0, reforgeTrial?.tierLevel ?? 0),
     requiredLevel,
-    sufficient: refineMasterItem !== null && refineMasterItem.level >= requiredLevel,
+    sufficient: effectiveLevel >= requiredLevel,
+    // Additive alan — trial'ın gate'i taşıdığı an (iOS amber "TRIAL" işareti için).
+    trialApplied:
+      reforgeTrial !== null &&
+      (refineMasterItem?.level ?? -1) < requiredLevel &&
+      reforgeTrial.tierLevel >= requiredLevel,
   };
 };
 

@@ -25,7 +25,8 @@ export type QuestMetric =
   | 'OMEGATSU_COMPLETE'
   | 'LFA_DROP'
   | 'TRADE_COMPLETE'
-  | 'FIGHTARENA_BOUT';
+  | 'FIGHTARENA_BOUT'
+  | 'REFORGE_TRIAL_USE';
 
 const DAILY_SET_SIZE = 3;
 

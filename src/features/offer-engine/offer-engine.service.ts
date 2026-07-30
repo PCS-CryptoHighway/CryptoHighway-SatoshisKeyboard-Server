@@ -18,6 +18,7 @@
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
+import { TRIAL_KIND_REFORGE } from '../trial/trial.service';
 
 export interface RailOffer {
   code: string;
@@ -53,6 +54,10 @@ interface SegmentRules {
   minLifetimeSpendUsd?: number;
   /** Yeni-oyuncu olgunluk gate — hesap en az N günlük (erken baskı yok). */
   minAccountAgeDays?: number;
+  /** REFORGE TRIAL sonrası hedefleme — trial'ını TAMAMLAMIŞ (tüm hakları
+   *  kullanmış) kullanıcı. Dürüst çerçeve: tadılan güce SAHİPLİK yolu;
+   *  spendVelocityFlag rail-boş suppress'i bu kuraldan ÖNCE işler. */
+  requiresReforgeTrialCompleted?: boolean;
 }
 
 const EVENT_TYPES = new Set(['view', 'tap', 'purchase', 'dismiss']);
@@ -61,7 +66,12 @@ const EVENT_TYPES = new Set(['view', 'tap', 'purchase', 'dismiss']);
  *  tek sorguyla toplanır (per-template fetch yok). */
 function passesSegment(
   rules: SegmentRules,
-  ctx: { hasPurchase: boolean; lifetimeSpendUsd: number; accountAgeDays: number },
+  ctx: {
+    hasPurchase: boolean;
+    lifetimeSpendUsd: number;
+    accountAgeDays: number;
+    reforgeTrialCompleted: boolean;
+  },
 ): boolean {
   if (rules.requiresNoPurchase && ctx.hasPurchase) return false;
   if (rules.requiresPurchase && !ctx.hasPurchase) return false;
@@ -71,6 +81,7 @@ function passesSegment(
   if (rules.minAccountAgeDays != null && ctx.accountAgeDays < rules.minAccountAgeDays) {
     return false;
   }
+  if (rules.requiresReforgeTrialCompleted && !ctx.reforgeTrialCompleted) return false;
   return true;
 }
 
@@ -104,12 +115,17 @@ export async function getOfferRail(
 
   // Segment sinyalleri — rail başında TEK toplama (per-template fetch yok):
   // satın alma geçmişi + spend tier + hesap yaşı.
-  const [anyPurchase, user] = await Promise.all([
+  const [anyPurchase, user, completedTrial] = await Promise.all([
     prisma.purchase.findFirst({
       where: { userId, status: 'COMPLETED' },
       select: { id: true },
     }),
     prisma.user.findUnique({ where: { id: userId }, select: { createdAt: true } }),
+    // REFORGE TRIAL segment sinyali — tek sorgu (rail başı toplama deseni).
+    prisma.userTrialGrant.findFirst({
+      where: { userId, kind: TRIAL_KIND_REFORGE, completedAt: { not: null } },
+      select: { id: true },
+    }),
   ]);
   const segmentCtx = {
     hasPurchase: anyPurchase != null,
@@ -117,6 +133,7 @@ export async function getOfferRail(
     accountAgeDays: user?.createdAt
       ? (now.getTime() - user.createdAt.getTime()) / (24 * 60 * 60 * 1000)
       : 0,
+    reforgeTrialCompleted: completedTrial != null,
   };
 
   const offers: RailOffer[] = [];

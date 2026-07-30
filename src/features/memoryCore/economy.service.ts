@@ -42,7 +42,9 @@ export type EconomyMutationKind =
   | 'TRADE_SETTLEMENT'
   | 'MARKET_FILL'
   | 'SUBSCRIPTION_STIPEND'
-  | 'ADMIN_ADJUSTMENT';
+  | 'ADMIN_ADJUSTMENT'
+  /** REFORGE TRIAL başlangıç kaydı — currency YOK (audit + idempotency + KPI). */
+  | 'TRIAL_GRANT';
 
 /** Paranın GİRİŞ kapısı — P1X-satılmaz invariantının anahtarı. */
 export type EconomyMutationSource =

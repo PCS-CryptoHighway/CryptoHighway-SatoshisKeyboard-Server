@@ -36,6 +36,7 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
   { key: 'EVENTS_ENABLED', description: 'FAZ-4 LiveOps events & tournaments' },
   { key: 'VIP_ENABLED', description: 'FAZ-5 VIP depth' },
   { key: 'ORDERS_ENABLED', description: 'Community — Doctrine Orders (belonging + weekly Convergence)' },
+  { key: 'REFORGE_TRIAL_ENABLED', description: 'Reforge Trial — geçici yüksek-tier Keyboard/RefineMaster tadı (payload: tierLevel/usesTotal/windowHours)' },
 ];
 
 async function loadAllFlags(): Promise<FlagRow[]> {

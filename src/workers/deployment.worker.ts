@@ -4,6 +4,11 @@ import { NotificationTopic, Deployment } from '@prisma/client';
 import { PubSubEvent } from '../core/config/redis';
 import { sendNotificationEvent } from '../features/notification/notification.queue';
 import { getCurrentPrice } from '../features/leverage/data-provider/grid-feed.service';
+import {
+  getReforgeTrialGrantForFill,
+  consumeReforgeTrialUseTx,
+} from '../features/trial/trial.service';
+import { tickQuest } from '../features/quest/quest.service';
 
 type Deps = {
   prisma: any;
@@ -187,12 +192,66 @@ export class DeploymentWorker {
     this.fillingSet.add(ord.id);
 
     try {
+      // REFORGE TRIAL — doğrulayıcı fix'i: LIMIT order'ın trial hakkı CREATE'te
+      // değil FILL anında düşer (iptal, hakkı sessizce yakmaz — dürüst pencere).
+      // Flag kapalıysa getReforgeTrialGrantForFill null döner → sıfır iz.
+      let trialCarried = false;
+      let trialConsumed = false;
+      let realLeverage = ord.powerMultiplier;
+      try {
+        const trialGrant = await getReforgeTrialGrantForFill(ord.userId);
+        if (trialGrant) {
+          const equipped = await this.prisma.userItemEquipment.findFirst({
+            where: {
+              userId: ord.userId,
+              gameSlug: 'crypto',
+              userItem: { item: { itemCode: 'KEYBOARD' } },
+            },
+            select: { userItem: { select: { level: true } } },
+          });
+          // deployment.resolveKeyboardMultiplier ile hizalı (MAX 11010 → ≤11011x);
+          // klavye takılı değilse 1x taban (fill reddedilmez — mevcut davranış).
+          realLeverage =
+            equipped?.userItem?.level != null
+              ? Math.min(equipped.userItem.level, 11010) + 1
+              : 1;
+          // Order gerçek klavyenin üstünde güç taşıyorsa bunu yalnız trial
+          // meşrulaştırır → fill anında koşullu consume (ya da güce düşüş).
+          trialCarried = ord.powerMultiplier > realLeverage;
+        }
+      } catch (e) {
+        this.logger.warn('[DeploymentWorker] trial fill check failed', {
+          orderId: ord.id,
+          err: String(e),
+        });
+      }
+
       const updated = await this.prisma.$transaction(async (tx: any) => {
         const res = await tx.deployment.updateManyAndReturn({
           where: { id: ord.id, userId: ord.userId, status: 'PENDING' },
           data: { status: 'FILLED', filledPrice: filled.toString(), triggeredAt: new Date() },
         });
-        return res.length ? res[0] : null;
+        if (!res.length) return null;
+        let row = res[0];
+        // REFORGE TRIAL — koşullu consume AYNI tx'te (yarış-güvenli, koşullu
+        // updateMany). Hak kalmadıysa (409 TRIAL_EXHAUSTED) order gerçek
+        // klavye leverage'ına düşerek dolar — fill asla reddedilmez.
+        if (trialCarried) {
+          try {
+            await consumeReforgeTrialUseTx(tx, ord.userId);
+            trialConsumed = true;
+          } catch (err) {
+            if ((err as { code?: string })?.code === 'TRIAL_EXHAUSTED') {
+              row = await tx.deployment.update({
+                where: { id: ord.id },
+                data: { powerMultiplier: realLeverage },
+              });
+            } else {
+              throw err;
+            }
+          }
+        }
+        return row;
       });
       if (!updated) return;
 
@@ -200,13 +259,20 @@ export class DeploymentWorker {
         orderId: ord.id,
         symbol: ord.symbol,
         side: ord.side,
-        powerMultiplier: ord.powerMultiplier,
+        // REFORGE TRIAL — trial hakkı fill'de tükenmişse updated satırı gerçek
+        // klavye gücüne düşürülmüştür; pozisyon her zaman updated'ı izler.
+        powerMultiplier: updated.powerMultiplier,
         mode: ord.mode,
         baseEnergy: ord.baseEnergy.toString(),
         fee: ord.fee,
         deploymentIndex: filled.toString(),
         userId: ord.userId,
       });
+
+      if (trialConsumed) {
+        // Quest köprüsü — fire-and-forget (tanımlı quest yoksa/flag kapalıysa no-op).
+        void tickQuest(ord.userId, 'REFORGE_TRIAL_USE');
+      }
 
       void sendNotificationEvent({
         userId: ord.userId,

@@ -19,6 +19,8 @@ import { Decimal } from '@prisma/client/runtime/library';
 import { addUserItemByCode, consumeUserItemByCode } from '../../user/item/user.item.service';
 import { getPoolByDeploymentSource } from '../../memoryCore/memoryCore.pool-map';
 import { remapSideForClient } from '../sanitize-side';
+import { getActiveReforgeTrial, consumeReforgeTrialUseTx } from '../../trial/trial.service';
+import { tickQuest } from '../../quest/quest.service';
 
 // const getFee = (powerMultiplier: number) => {
 //   return Math.floor(powerMultiplier / 100);
@@ -96,12 +98,25 @@ export const createOrder = async (data: unknown) => {
     const rawData = data as Record<string, unknown>;
     let powerMultiplier: number;
     let keyboardLevelSnapshot: number | null = null;
+    // REFORGE TRIAL — geçici yüksek-tier tat (MLBB trial DNA'sı).
+    // Yalnız resolve yolunda (manuel order) devreye girer; internal
+    // powerMultiplier yolu (limit-fill worker / MISSION) DOKUNULMAZ.
+    let trialApplied = false;
     if (rawData.powerMultiplier != null) {
       powerMultiplier = rawData.powerMultiplier as number;
     } else {
       const resolved = await resolveKeyboardMultiplier(rawData.userId as string);
       powerMultiplier = resolved.leverage;
       keyboardLevelSnapshot = resolved.keyboardLevel;
+      // effectiveLevel = max(gerçek klavye, trial tier). KEYBOARD_REQUIRED
+      // 403 KORUNUR (resolve throw ettiyse buraya gelinmez — signup-kritik
+      // equip akışı bozulmaz). Snapshot RAW kalır: pozisyon tier'ı gerçek
+      // klavyeden türer, powerMultiplier trial gücünü taşır (audit izi net).
+      const trial = await getActiveReforgeTrial(rawData.userId as string);
+      if (trial && trial.tierLevel > resolved.keyboardLevel) {
+        powerMultiplier = trial.tierLevel + 1; // servis ceiling'i ≤11010 → ≤11011 şema tavanı
+        trialApplied = true;
+      }
     }
     const cmd = validate(createOrderCommandSchema, { ...rawData, powerMultiplier });
     const orderPool = getPoolByDeploymentSource(cmd.source ?? DeploymentSource.MARKETPLACE);
@@ -143,6 +158,14 @@ export const createOrder = async (data: unknown) => {
             );
           }
         }
+      }
+      // REFORGE TRIAL — kullanım düşümü AYNI tx içinde, koşullu updateMany
+      // (yarış-güvenli; sayaç biterse 409 TRIAL_EXHAUSTED → order açılmaz).
+      // Doğrulayıcı fix'i: yalnız MARKET create anında düşer. LIMIT order'da
+      // hak CREATE'te DÜŞMEZ (iptal edilirse sessizce yanardı — dürüst-pencere
+      // ihlali); LIMIT düşümü deployment.worker fill tx'inde yapılır.
+      if (trialApplied && cmd.type === 'MARKET') {
+        await consumeReforgeTrialUseTx(tx, cmd.userId);
       }
       const fee = calculateFee(cmd.powerMultiplier);
       const feeCurrency = feeCurrencyForMode(cmd.mode);
@@ -231,6 +254,11 @@ export const createOrder = async (data: unknown) => {
           powerMultiplier: String(position.powerMultiplier),
         },
       });
+    }
+    if (trialApplied && cmd.type === 'MARKET') {
+      // Quest köprüsü — fire-and-forget, tanımlı quest yoksa/flag kapalıysa no-op.
+      // LIMIT için köprü fill anında (deployment.worker) atılır — hak orada düşer.
+      void tickQuest(cmd.userId, 'REFORGE_TRIAL_USE');
     }
     logger.info('createOrder.success', { orderId: order.id });
     return order;

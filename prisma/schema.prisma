@@ -2372,6 +2372,33 @@ model EconomyMutation {
   @@index([source, createdAt])
 }
 
+/// REFORGE TRIAL — geçici yüksek-tier "tat" hakkı (MLBB trial DNA'sı).
+/// ITEM VERMEZ (UserItem'de expiry yok, revoke sorunu doğmaz); etki iki
+/// karar noktasında override: deployment.resolveKeyboardMultiplier +
+/// refinement REFINE_MASTER gate. usesRemaining server-authoritative;
+/// endsAt start'ta BİR KEZ yazılır, ASLA uzatılmaz (dürüst pencere).
+model UserTrialGrant {
+  id            String    @id @default(uuid())
+  userId        String
+  /// Trial türü — şimdilik tek: 'REFORGE'.
+  kind          String
+  /// Internal level-encoding (tier-grant ile aynı): 10=Paragon+0, 1010=Ancient+0, 11010=Primal.
+  tierLevel     Int
+  usesTotal     Int
+  usesRemaining Int
+  startedAt     DateTime  @default(now())
+  /// null = yalnız kullanım-sayaçlı (zaman baskısı yok).
+  endsAt        DateTime?
+  /// Son hak tükendiğinde damgalanır — offer-engine segment sinyali.
+  completedAt   DateTime?
+  /// EconomyMutation.id — audit köprüsü (UserQuestAssignment.mutationId deseni).
+  mutationId    String?
+  createdAt     DateTime  @default(now())
+
+  @@unique([userId, kind], name: "user_trial_unique_user_kind")
+  @@index([userId, completedAt])
+}
+
 /// FAZ-1 — çok-içerikli satın alma paketi (Genesis Founder, Starter v2...).
 /// İçerik data-driven: gold + itemsJson [{itemCode, quantity, level}].
 /// Grant, EconomyService.applyMutation fasadından geçer (idempotent,
