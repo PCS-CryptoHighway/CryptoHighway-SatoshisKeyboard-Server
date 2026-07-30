@@ -147,6 +147,52 @@ describe('POST /purchases', () => {
     expect(afterUsdBalance).toBe(usdBalance);
   });
 
+  it('idempotent replay: aynı transactionId İKİNCİ kez grant ETMEZ', async () => {
+    // Revenue-yolu güvencesi: gerçek Apple aynı receipt için aynı transactionId
+    // döner; @@unique(provider, transactionId) + service pre-check aynı işlemi
+    // ikinci kez credit etmemeli (çift grant = ekonomi ihlali).
+    const before = await getUserItems(user, 'item-001');
+    const q0 = before.quantity;
+
+    const body: PurchaseBody = {
+      type: 'ITEM',
+      caravanItemId: 'caravan-item-001',
+      receipt: 'tx:replay-001',
+      provider: 'APPLE',
+    };
+    const first = await purchase(user, body);
+    expect(first.status).toBe(200);
+    const mid = await getUserItems(user, 'item-001');
+    expect(mid.quantity).toBe(q0 + 1);
+
+    // REPLAY — aynı receipt (→ aynı transactionId): 200 idempotent, grant YOK.
+    const replay = await purchase(user, body);
+    expect(replay.status).toBe(200);
+    if (first.body?.data?.id && replay.body?.data?.id) {
+      expect(replay.body.data.id).toBe(first.body.data.id);
+    }
+    const after = await getUserItems(user, 'item-001');
+    expect(after.quantity).toBe(q0 + 1); // ÇİFT GRANT YOK
+  });
+
+  it('cross-account claim: başka hesabın transactionId denemesi 409', async () => {
+    // Aynı Apple işlemi başka bir kullanıcı hesabı altında tekrar sunulursa
+    // hak-sahipliği çakışması → 409 TRANSACTION_ALREADY_CLAIMED (grant yok).
+    const other = await signInTestUser('anotheruser@cryptohighway.com', 'Test1234!');
+    const res = await purchase(other, {
+      type: 'ITEM',
+      caravanItemId: 'caravan-item-001',
+      receipt: 'tx:replay-001',
+      provider: 'APPLE',
+    });
+    expect(res.status).toBe(409);
+    const otherItem = await getUserItems(
+      { idToken: other.idToken, localId: other.localId },
+      'item-001',
+    );
+    expect(otherItem).toBeNull(); // sızıntı grant yok
+  });
+
   it('POST /purchases failed path for invalid body', async () => {
     const memoryCore = await getUserMemoryCore(user);
     const usdBalance = Number(memoryCore.usdBalance);

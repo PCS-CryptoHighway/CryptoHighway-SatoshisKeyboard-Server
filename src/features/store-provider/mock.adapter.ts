@@ -60,12 +60,19 @@ export class MockStoreAdapter implements IStoreAdapter {
 
     const finalProductId = productId || receiptToken || 'mock_topup_10';
 
+    // İdempotency testleri için DETERMİNİSTİK yol: receipt "tx:" önekiyle
+    // gelirse transactionId sabit türetilir (gerçek Apple aynı receipt için
+    // aynı transactionId döner — replay senaryosu ancak böyle sürülebilir).
+    // Diğer tüm receipt'lerde eski Date.now davranışı AYNEN (sıfır regresyon).
+    const deterministic = receiptToken.startsWith('tx:');
+    const txBase = deterministic ? `mock_${receiptToken}` : `mock_tx_${new Date().getTime()}`;
+
     return {
       success: true,
       isValid: true,
-      transactionId: `mock_tx_${new Date().getTime()}`,
+      transactionId: txBase,
       productId: finalProductId,
-      originalTransactionId: `mock_orig_tx_${new Date().getTime()}`,
+      originalTransactionId: deterministic ? `orig_${txBase}` : `mock_orig_tx_${new Date().getTime()}`,
       isTest: true,
     };
   }
