@@ -1,0 +1,169 @@
+# CryptoHighway — Açılış Flag'leri Runbook'u (Para-Kazanma FAZ-1→5)
+
+**Durum (2026-07-21, prod doğrulandı):** 6 faz flag'inin hepsi `enabled=false`,
+tüm içerik `active:false`. Yani her monetizasyon fazı **çift karanlık** ve
+kullanıcıya SIFIR iz gösteriyor. Bu runbook, her fazı **güvenli, geri-alınabilir**
+biçimde nasıl açacağını tarif eder. **Hiçbir flag Claude tarafından açılmadı —
+açılış bilinçli, gelir/compliance sonuçlu bir karar (senin el-kararın).**
+
+---
+
+## 0. Flip mekanizması (iki yol)
+
+Her fazın açılışı **iki bağımsız anahtar** gerektirir (çift karanlık):
+**(A) feature flag** `enabled=true` + **(B) içerik** `active=true`.
+
+### (A) Feature flag açma
+
+**Yol 1 — Admin API (tercih; cache otomatik temizlenir):**
+```
+PUT /config/flags/admin
+Authorization: Bearer <ADMIN-rollü Firebase ID token>
+Body: { "key": "OFFERS_ENABLED", "enabled": true, "rolloutPercent": 10 }
+```
+`upsertFlag` içeride `invalidateCache()` çağırır → redis `feature-flags:all` otomatik
+düşer. (Endpoint `authenticator` + `ensurePermission('featureFlag/WRITE', ADMIN)`
+arkasında — ADMIN rollü bir kullanıcı gerekir.)
+
+**Yol 2 — DB-direct + manuel cache-del (SSH):**
+```sql
+UPDATE "FeatureFlag" SET enabled = true, "rolloutPercent" = 10 WHERE key = 'OFFERS_ENABLED';
+```
+sonra **mutlaka**: `redis-cli del feature-flags:all` (yoksa 60 sn'ye kadar eski set
+servis edilir).
+
+> **Not:** `QUESTS_ENABLED` ve `FIGHTARENA_ENABLED` flag satırları henüz DB'de YOK
+> (PHASE_FLAG_SEED'de değiller). `upsertFlag` upsert olduğu için açarken satırı
+> oluşturur — sadece `PUT .../admin { key:'QUESTS_ENABLED', enabled:true }` yeter.
+
+### (B) İçerik aktifleştirme (faz başına farklı, aşağıda)
+
+### Kademeli açılış (canary → ramp)
+`rolloutPercent` deterministiktir: `hash(userId+key) % 100 < rolloutPercent`. Bir
+kullanıcı ramp boyunca **tutarlı** biçimde içeride/dışarıda kalır. Önerilen eğri:
+**10% → (24-48h guardrail izle) → 25% → 50% → 100%**. Geri-alma anında: flag
+`enabled=false` (cache invalidate → tüm kullanıcılar için kapanır).
+
+---
+
+## 1. Faz-faz açılış adımları
+
+### FAZ-1 — Offers Rail (`OFFERS_ENABLED`) · KONVERSİYON
+**Ön-koşullar (senin governance adımın):**
+- ASC ürünleri **canlı**: `com.cryptohighway.pack.starter`, `com.cryptohighway.pack.starter099`
+  + Gold top-up SKU'ları; StoreKit config eşleşiyor.
+- **Anchor/Omnibus doğrulaması (ZORUNLU):** `seed-offer-templates.ts`'teki
+  `anchorGold` değerleri (12000 / 900 / 8000) TEMSİLİ — paketin gerçek à-la-carte
+  içerik toplamına **ve** AB Omnibus 30-gün en-düşük fiyatına göre elle doğrula.
+  Sahte değer = §1.5 aldatıcı pazarlama.
+**İçerik (B):** göstermek istediğin `OfferTemplate.active=true` (starter_pack /
+starter_099 / gold_best_rate / gold_loyalty). SQL:
+`UPDATE "OfferTemplate" SET active=true WHERE code IN ('starter_pack','gold_best_rate');`
+**Aç:** `OFFERS_ENABLED enabled=true rolloutPercent=10`.
+**Doğrula:** iOS Caravan'da rail görünür; `offers_rail_view/tap/purchase` funnel akıyor;
+`spendVelocityFlag`'li kullanıcıda rail boş.
+
+### FAZ-2a — Daily + Quests (`DAILY_ENABLED`, `QUESTS_ENABLED`) · RETENTION
+**Ön-koşullar:** yok (IAP yok). Quest/daily içeriği seed'li (active).
+**Aç:** `DAILY_ENABLED enabled=true` + `QUESTS_ENABLED enabled=true` (satırı upsert
+oluşturur). Düşük risk → doğrudan daha yüksek rollout'la başlanabilir.
+**Doğrula:** Activity'de günlük dönüş + quest kartları; claim → Gold + BalanceDelta toast.
+
+### FAZ-2b — Rewarded Ads (`ADS_ENABLED`) · EN AĞIR ÖN-KOŞUL → EN SON
+**Ön-koşullar (SDK + hesap — flag TEK BAŞINA HİÇBİR ŞEY YAPMAZ):**
+- AdMob hesabı + ad unit ID'leri + **SSV callback URL** kaydı (backend `/caravan`
+  public SSV endpoint'i zaten canlı).
+- iOS'a **GoogleMobileAds SPM** paketi + gerçek `GADRewardedAdLoader` yaz →
+  `RewardedAdManager.shared.loader`'a tak; **ATT/UMP consent** akışı.
+**İçerik (B):** yok (placement config kod-sabit — `AD_PLACEMENTS`).
+**Aç:** `ADS_ENABLED enabled=true` (SDK bağlıyken). custom_data `userId:placement`
+otomatik gider.
+**Doğrula:** rewarded kart görünür; izleme → SSV → Gold; günlük cap + abone-suppress.
+
+### FAZ-3 — Highway Pass (`SEASON_ENABLED`) · SEZON DERİNLİĞİ
+**Ön-koşullar:**
+- Premium pack ASC ürünü + `PackDefinition` (key `season_launch_1__premium_pass`,
+  ~$4.99–9.99) + StoreKit.
+- Tier ödül eğrisi (Gold) ekonomi-dengesiyle doğrula (seed Gold-only; kozmetik
+  item'lar `SeasonRewardTier.itemsJson`'a eklenebilir).
+**İçerik (B):** `UPDATE "SeasonDefinition" SET active=true WHERE code='season_launch_1';`
+(reconciler cron `status` SCHEDULED→ACTIVE'e çevirir — `startsAt` geçmiş; ya da elle
+`status='ACTIVE'` yaz). `getActiveSeason` hem `status=ACTIVE` HEM `active=true` ister.
+**Aç:** `SEASON_ENABLED enabled=true rolloutPercent=10`.
+**Doğrula:** otoban render; HXP gerçek oyundan akar; claim idempotent; premium satın
+alım retro-unlock.
+
+### FAZ-4 — Live Events (`EVENTS_ENABLED`) · SIKLIK
+**Ön-koşullar:** rank ödül değerlerini doğrula (`seed-events.ts` rewardConfig).
+**İçerik (B):** açmak istediğin event `active=true`:
+`UPDATE "LiveEvent" SET active=true WHERE code='lfa_tournament_launch';` — reconciler
+(5dk) `status`'u SCHEDULED→ACTIVE yapar; süre bitince SETTLING→settle→ENDED.
+**Aç:** `EVENTS_ENABLED enabled=true`.
+**Doğrula:** takvim LIVE NOW; enroll → skor gerçek oyundan; leaderboard; süre sonunda
+rank-based settlement (Gold).
+
+### FAZ-5 — VIP (`VIP_ENABLED`) · ARPPU (pay-to-win DEĞİL)
+**Ön-koşullar:** tier eşik/stipend değerlerini doğrula (`seed-vip-tiers.ts`). YENİ
+ürün gerekmez — mevcut abonelik + harcama üstüne biner.
+**Önemli avantaj:** `accrueVipPoints` flag'den BAĞIMSIZ (purchase-hook, hep çalışır)
+→ FAZ-5 deploy'undan (ebedc4d) beri VipPoints **karanlıkta birikiyor**. Açılışta
+mevcut harcayanlar **retroaktif** tier'larını görür.
+**İçerik (B):** `UPDATE "VipTierConfig" SET active=true;` (tüm tier'lar).
+**Aç:** `VIP_ENABLED enabled=true`.
+**Doğrula:** VIP Hub tier + lifetime ladder; aktif abonelikte stipend/kozmetik;
+sub-expire sonrası lifetime rank korunur; leaderboard puanı VIP'ten ETKİLENMEZ.
+
+---
+
+## 2. Önerilen açılış SIRASI (risk-artan, MONEY IN)
+
+Bağımlılık: master plan sırası (Faz-2 Daily, Faz-3 Season'dan önce → XP
+pipeline'ları koordine; Faz-5 VIP en son → vitrinler dolu olsun). Her fazın kendi
+flag'i olduğu için **bağımsız** açılabilir; önerilen pragmatik dizi:
+
+| # | Faz | Neden bu sıra | Ana ön-koşul |
+|---|-----|---------------|--------------|
+| 1 | **DAILY + QUESTS** | En güvenli (IAP yok), retention motoru; hemen | — |
+| 2 | **OFFERS** | Doğrudan konversiyon; en olgun IAP | Anchor/Omnibus + ASC packs |
+| 3 | **VIP** | Yeni ürün yok; retroaktif puan; sub değerini artırır | Değer doğrulama |
+| 4 | **SEASON** | Tekrar-satın-alma; premium pass gerekir | Premium pass ASC + değer |
+| 5 | **EVENTS** | En yüksek sıklık; en çok altyapı | Ödül değer doğrulama |
+| 6 | **ADS** | En ağır dış bağımlılık (SDK+hesap); flag tek başına ölü | AdMob SDK + hesap + consent |
+
+Her fazı **canary %10 → guardrail → ramp** ile aç. İki fazı aynı anda ramp'lama;
+bir seferde bir değişken izle.
+
+---
+
+## 3. Her flip'te izlenecek GUARDRAIL'ler
+
+- **Ekonomi:** Gold faucet/sink dengesi; P1X-satılmaz invariant CI **yeşil**;
+  `applyMutation` idempotency (çift-grant yok); günlük enflasyon alarmı.
+- **Savunmasız koruma:** `spendVelocityFlag` suppress çalışıyor (offer rail boş);
+  reşit-olmayan contextual-only.
+- **Sağlık:** refund/chargeback oranı, D1/D7 retention, churn, oturum sıklığı.
+- **Faz KPI:** offer funnel conversion / daily-return rate / VIP attach / season
+  premium attach / event enroll-DAU / ad completion.
+- **Compliance:** anchor değerleri gerçek (Omnibus); "SIMULATED" çerçeve bozulmadı;
+  pay-to-win yok (VIP kozmetik/konfor; leaderboard puanı değişmez).
+
+**Geri-alma (rollback):** ilgili flag `enabled=false` (API → anında cache-invalidate).
+İçerik `active=false`'a da çekilebilir. Grant'ler idempotent olduğu için tekrar
+açılışta çift-ödül olmaz.
+
+---
+
+## 4. Kullanıcı governance checklist'i (kod-dışı, açılış ön-koşulu)
+
+- [ ] ASC ürünleri canlı: starter packs, gold top-ups, **season premium pass**,
+      abonelik tier'ları.
+- [ ] Anchor değerleri à-la-carte + **AB Omnibus 30-gün** ile doğrulandı (offers + season).
+- [ ] AdMob: hesap + ad units + SSV callback URL + iOS GoogleMobileAds SDK + ATT/UMP.
+- [ ] Season/Event/VIP ödül & eşik değerleri ekonomi-dengesiyle doğrulandı.
+- [ ] ADMIN-rollü bir hesap (flag flip API'si için) VEYA SSH DB erişimi hazır.
+- [ ] Guardrail dashboard'ları (refund/retention/inflation) izleniyor.
+
+---
+
+*Not: Bu runbook backend flag durumuna karşı doğrulandı (2026-07-21). Değerler ve
+ürün ID'leri açılıştan önce ASC/StoreKit ile son kez teyit edilmeli.*
