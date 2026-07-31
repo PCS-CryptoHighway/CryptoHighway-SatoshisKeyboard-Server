@@ -1,0 +1,1135 @@
+/**
+ * TRUE MIND (TME) — FAZ 1a-i servisi (şema + servis + testler; KABLO YOK).
+ *
+ * Tasarım kaynağı: `CryptoHighwayIOS/Doctrine/TME_STREAK_DESIGN_V3.md`.
+ * Bu dosya HİÇBİR çağrı noktasına bağlı değildir: `tickTme` henüz hiçbir
+ * yerden çağrılmaz, route mount edilmez, cron kayıtlı değildir (FAZ 1a-ii).
+ * Canlı davranış değişimi: SIFIR.
+ *
+ * DEĞİŞMEZLER (belge §0.3 — hiçbiri sulandırılmadı):
+ *  - Taban 1: streakDays / willDays / mindScore / league / peakLeague asla 0.
+ *  - `sessionTarget` ve `extraTarget` TAVANSIZ +1 merdivenleri, asla azalmaz.
+ *  - Borç YALNIZ hareketle ödenir. Para/reklam/VIP/Pass ASLA dokunmaz. Faiz yok,
+ *    bileşik ceza yok, borç tavanı yok (telafi borcuna da yok).
+ *  - TME hiçbir Gold/P1X/HXP/item vermez; mühürler claim'siz.
+ *  - Freeze / repair / revive YOKTUR (kalıcı yasak).
+ *  - Lig düşüşü roll başına EN FAZLA 1 kademe — agrega telafide bile.
+ *  - `TME_ENABLED` kapalıyken hiçbir satır yaratılmaz (retroaktif borç imkânsız).
+ *
+ * ── UYGULAMADA BELGEDEN SAPAN ÜÇ NOKTA (sorgucu turunda pinlenen düzeltmeler) ─
+ *
+ * (Y1 / YENİ-1) CUMA SAYIMI. Belge §10'un kapalı formu
+ * `floor((n + ((5 − w) mod 7)) / 7)` ARİTMETİK OLARAK YANLIŞTIR (7 başlangıç
+ * gününün 6'sında). Doğrusu — ilk Cuma'nın 0-tabanlı indeksi `d = (5 − w) mod 7`
+ * iken `i ∈ [0, n−1], i ≡ d (mod 7)` sayısı:
+ *      fridays = floor( (n + 6 − d) / 7 )
+ * `countFridayWindows` bu hâliyle yazıldı ve testte üç karşı-örnekle pinlendi.
+ *
+ * (Y2 / YENİ-2) OTURUŞ SAYACI İKİYE AYRILDI. H1 (bölme kapısı) ve H2 (nitelikli
+ * oturuşun ≥750 sn süre tabanı) BİRLEŞTİĞİNDE, belgenin kendi kalıcı yasağını
+ * (§12 madde 18: "minimum süre şartı YOK") çiğneyen bir zincir-kıran asgari
+ * süre doğuyordu ve `sessionTarget = 1` olan yeni oyuncuda bölme yolu fiilen
+ * ULAŞILAMAZ oluyordu (üstelik "oturuşu 750 sn'ye taşımak için bekle" teşviki).
+ * Uygulama, iki sorgucunun da önerdiği sadık bileşimi alır:
+ *   - `sittingsReached`   → hedefe ULAŞMIŞ oturuş (SÜRE ŞARTSIZ) → planMet KAPISI
+ *   - `sittingsQualified` → hedefe ulaşmış VE ≥750 sn sürmüş → YALNIZ mühürler
+ *     (`tme.twice`, `tme.nine`)
+ * Böylece H2'nin gerçek hedefi (farmlanabilir mühür) korunur, madde 18 ayakta
+ * kalır, monotonluk bozulmaz.
+ *
+ * (Y3 / YENİ-3) `tme.nine` predicate'i `== 9` DEĞİL `>= 9`. `== 9`, on nitelikli
+ * oturuş yapan oyuncudan mührü geri alırdı — belgenin kendi monotonluk yasasının
+ * ihlali. Ayrıca `grantSeals`'in çağrı noktası burada pinlendi: `tickTme`'nin
+ * transaction'ı COMMIT olduktan SONRA, aynı fire-and-forget try içinde.
+ */
+
+import { Prisma } from '@prisma/client';
+import prisma from '../../core/config/db';
+import logger from '../../core/config/logger';
+import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
+import { DAY_MS } from '../../utils/time';
+
+// ── Sabitler ─────────────────────────────────────────────────────────────────
+
+/** Oturuş (sitting) boşluğu: gap ≤ 750 sn aynı oturuş, > 750 sn yeni oturuş. */
+export const SITTING_GAP_SECONDS = 750;
+export const SITTING_GAP_MS = SITTING_GAP_SECONDS * 1000;
+
+/** UTC hafta günü 5 = Cuma. YAKLAŞIMDIR (H5) — yerel cuma gecesi garanti değil. */
+export const FRIDAY_WEEKDAY_UTC = 5;
+
+/** Çapa: ilk MOVEMENT saati + 12 sa. Bir kez yazılır, DEĞİŞMEZ (FIX-4). */
+export const ANCHOR_OFFSET_HOURS = 12;
+
+/** Oturuş açıkken roll ertelemesinin sert tavanı: pencere sonu + 4 sa. */
+export const ROLL_DEFER_HARD_CAP_MS = 4 * 60 * 60 * 1000;
+export const ROLL_DEFER_STEP_MS = 15 * 60 * 1000;
+
+/** Agrega telafi eşiği: missed <= 3 sıralı roll, > 3 tek yazımlık agrega. */
+export const CATCHUP_SEQUENTIAL_LIMIT = 3;
+
+/** mindScore momentum tavanı (gün). */
+export const MOMENTUM_DAY_CAP = 365;
+
+/** Cron advisory lock anahtarı. */
+export const TME_ROLL_ADVISORY_LOCK_KEY = 872_310_041;
+
+export interface MindLeague {
+  index: number;
+  name: string;
+  floor: number;
+  /** İSPATLANMIŞ minimum kesintisiz gün (azami skor = 20 × gün). */
+  minDays: number;
+}
+
+/** 9 kademe. Tepe lig kasıtlı olarak THE READER DEĞİLDİR. */
+export const MIND_LEAGUES: ReadonlyArray<MindLeague> = [
+  { index: 1, name: 'THE WANTING', floor: 1, minDays: 1 },
+  { index: 2, name: 'THE MOVING', floor: 50, minDays: 3 },
+  { index: 3, name: 'THE DIVIDING', floor: 150, minDays: 8 },
+  { index: 4, name: 'THE TRACKING', floor: 350, minDays: 18 },
+  { index: 5, name: 'THE UNYIELDING', floor: 700, minDays: 35 },
+  { index: 6, name: 'THE GATHERING', floor: 1200, minDays: 60 },
+  { index: 7, name: 'THE RELENTLESS', floor: 2000, minDays: 100 },
+  { index: 8, name: 'THE ILLUMINATOR', floor: 3500, minDays: 175 },
+  { index: 9, name: 'ETERNITY WITNESS', floor: 6000, minDays: 300 },
+];
+
+/**
+ * MOVEMENT birimi — "zinciri tamamlayan, oyuncu-kararlı aksiyon" (§2.1).
+ * Liste KESİNDİR; genişletilmesi S4'e (kod-bloklayıcı soru) bağlıdır.
+ */
+export const TME_MOVEMENT_METRICS = [
+  'OMEGATSU_COMPLETE',
+  'TRADE_COMPLETE',
+  'POSITION_CLOSE',
+] as const;
+export type TmeMetric = (typeof TME_MOVEMENT_METRICS)[number];
+
+/**
+ * Pozisyon kapanışında rep guard'ı `source` üzerinden DEĞİL, ÜRETİLEN
+ * `closeReason` üzerinden kurulur (DÜŞÜK-11). `MANUAL` sayılır; `SIGNAL_CLOSE`
+ * / `LIQUIDATION` / `TAKE_PROFIT` / `STOP_LOSS` sayılmaz. FAZ 1a-ii bu
+ * predicate'i çağrı noktalarında kullanır; burada test edilebilir hâlde durur.
+ */
+export function isMovementCloseReason(closeReason: string | null | undefined): boolean {
+  return closeReason === 'MANUAL';
+}
+
+/** 12 mühür — claim YOK, para YOK. */
+export const TME_SEAL_CODES = [
+  'tme.want',
+  'tme.first_plan',
+  'tme.twice',
+  'tme.friday',
+  'tme.extra_seven',
+  'tme.week_unbroken',
+  'tme.nine',
+  'tme.gathering',
+  'tme.debt_cleared',
+  'tme.hundred',
+  'tme.return',
+  'tme.eternity',
+] as const;
+export type TmeSealCode = (typeof TME_SEAL_CODES)[number];
+
+// ── Saf yardımcılar (yeni; utils/time.ts'e DOKUNULMADI — YENİ-6c) ────────────
+
+/** UTC hafta günü: 0 = Pazar … 5 = Cuma … 6 = Cumartesi. */
+export function weekdayUtc(d: Date): number {
+  return d.getUTCDay();
+}
+
+/** "Cuma 3×" — YAKLAŞIM (H5), garanti değil. */
+export function sessionsForDayKey(dayKeyUtc: Date): number {
+  return weekdayUtc(dayKeyUtc) === FRIDAY_WEEKDAY_UTC ? 3 : 2;
+}
+
+/** `now`'u içeren pencerenin AÇILIŞ instant'ı (çapa saatine hizalı). */
+export function windowStartFor(now: Date, anchorHourUtc: number): Date {
+  const candidate = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), anchorHourUtc, 0, 0, 0),
+  );
+  if (candidate.getTime() > now.getTime()) {
+    return new Date(candidate.getTime() - DAY_MS);
+  }
+  return candidate;
+}
+
+/** İlk MOVEMENT'ten türetilen kalıcı çapa saati. Ayarlanamaz (tz-shopping yok). */
+export function anchorHourFromFirstMovement(now: Date): number {
+  return (now.getUTCHours() + ANCHOR_OFFSET_HOURS) % 24;
+}
+
+/**
+ * `firstAbsentDayKeyUtc`'ten başlayan `n` ardışık pencerenin kaçının çapası UTC
+ * Cuma'ya düştüğü — O(1), döngüsüz, TAM.
+ *
+ * d = (5 − weekday(first)) mod 7 → ilk Cuma'nın 0-tabanlı indeksi.
+ * i ∈ [0, n−1] ve i ≡ d (mod 7) olan i sayısı = floor((n + 6 − d) / 7).
+ *
+ * (Belge §10'un `floor((n + d)/7)` formülü YANLIŞTI — bkz. dosya başlığı Y1.)
+ */
+export function countFridayWindows(firstAbsentDayKeyUtc: Date, n: number): number {
+  if (n <= 0) return 0;
+  const d = (FRIDAY_WEEKDAY_UTC - weekdayUtc(firstAbsentDayKeyUtc) + 7) % 7;
+  return Math.floor((n + 6 - d) / 7);
+}
+
+export interface MindInput {
+  streakDays: number;
+  crestRun: number;
+  debt: number;
+  planVolume: number;
+}
+
+/**
+ * MIND SCORE (§2.7, H3) — hız momentumu ÇARPAR, yerine geçmez.
+ *
+ *   momentum   = min(streakDays, 365) × 8                    // TAVANLI (max 2920)
+ *   gatherNum  = min(crestRun, planVolume)                    // plana göreli clamp
+ *   speedBoost = floor(momentum × 3 × gatherNum / (2 × planVolume))
+ *   mindScore  = max(1, momentum + speedBoost − debt × 6)     // ceza TAVANSIZ
+ *
+ * NOT (Y7a — KASITLI birim karışımı): payda HACİM (`planVolume`), pay KARAR
+ * (`crestRun`, crestSteps cinsinden). Bu bir hata DEĞİLDİR: R18'i (tek-tıklık
+ * toplu kapanış) sınırlayan şey tam da budur — `volume=N, crestSteps=1` yazan
+ * toplu kapanış hacmi doldurur ama `speedBoost ≈ 0` verir. `crestVolumeRun`'a
+ * çevrilirse H7'nin koruması ÇÖKER.
+ */
+export function computeMind(input: MindInput): number {
+  const planVolume = Math.max(1, input.planVolume);
+  const momentum = Math.min(Math.max(1, input.streakDays), MOMENTUM_DAY_CAP) * 8;
+  const gatherNum = Math.min(Math.max(0, input.crestRun), planVolume);
+  const speedBoost = Math.floor((momentum * 3 * gatherNum) / (2 * planVolume));
+  const positive = momentum + speedBoost;
+  const debtPenalty = Math.max(0, input.debt) * 6;
+  return Math.max(1, positive - debtPenalty);
+}
+
+/** Skordan lig indeksi (1..9). Taban 1 — "unranked" / 0 YOKTUR. */
+export function resolveLeague(score: number): number {
+  let index = 1;
+  for (const lg of MIND_LEAGUES) {
+    if (score >= lg.floor) index = lg.index;
+  }
+  return index;
+}
+
+export function leagueByIndex(index: number): MindLeague {
+  return MIND_LEAGUES[Math.min(MIND_LEAGUES.length, Math.max(1, index)) - 1];
+}
+
+/** Ligin tavanı (son ligde null). */
+export function leagueCeil(index: number): number | null {
+  const next = MIND_LEAGUES.find(l => l.index === index + 1);
+  return next ? next.floor - 1 : null;
+}
+
+// ── İç tipler ────────────────────────────────────────────────────────────────
+
+type StateRow = {
+  userId: string;
+  streakDays: number;
+  willDays: number;
+  sessionTarget: number;
+  extraTarget: number;
+  crestRun: number;
+  crestLifetime: number;
+  debt: number;
+  mindScore: number;
+  league: number;
+  peakLeague: number;
+  leagueSlipping: boolean;
+  dayAnchorHourUtc: number | null;
+  currentDayKeyUtc: Date | null;
+  nextRollAt: Date | null;
+  lastRollDayUtc: Date | null;
+};
+
+/**
+ * Ham SQL'de zaman parametresi. ZORUNLU: Prisma bir `Date`'i `timestamptz`
+ * olarak bağlar; kolonlar `timestamp(3)` (tz'siz) olduğu için karşılaştırma
+ * OTURUM SAAT DİLİMİNE göre kayar (yerelde Europe/Istanbul → 3 sa sapma, hiçbir
+ * satır eşleşmez, hata da vermez). ISO metnini `::timestamp`'e cast etmek
+ * UTC duvar-saatini birebir verir ve saat diliminden BAĞIMSIZDIR.
+ */
+function ts(d: Date) {
+  return Prisma.sql`${d.toISOString()}::timestamp`;
+}
+
+async function tmeEnabled(userId: string): Promise<boolean> {
+  const flags = await evaluateFlagsForUser(userId);
+  return flags.TME_ENABLED?.enabled === true;
+}
+
+function planVolumeFor(dayKeyUtc: Date, sessionTarget: number): number {
+  return sessionsForDayKey(dayKeyUtc) * Math.max(1, sessionTarget);
+}
+
+/**
+ * Lig yürüyüşü — roll başına EN FAZLA 1 kademe, asla sürpriz değil.
+ *  - normal roll: skor tabanın altına ilk düştüğünde YALNIZ `leagueSlipping`
+ *    yazılır; hâlâ altındaysa BİR SONRAKİ roll'da tam bir kademe iner.
+ *  - agrega telafi (`immediate`): tek yazımda EN FAZLA bir kademe iner
+ *    (kalan mesafe sonraki roll'larda yürünür — toplu düşüş YOKTUR).
+ * Terfi burada ASLA olmaz (yalnız `tickTme`'nin 5. ifadesinde, anında).
+ */
+function applyLeagueWalk(s: StateRow, score: number, immediate: boolean): void {
+  s.mindScore = score;
+  const target = resolveLeague(score);
+  if (target >= s.league) {
+    s.leagueSlipping = false;
+    return;
+  }
+  if (immediate || s.leagueSlipping) {
+    s.league = Math.max(1, s.league - 1);
+    s.leagueSlipping = resolveLeague(score) < s.league;
+    return;
+  }
+  s.leagueSlipping = true;
+}
+
+// ── State / Day garantileri ──────────────────────────────────────────────────
+
+/**
+ * İlk MOVEMENT'te TmeState'i doğurur (çapa burada donar). Flag kapalıyken
+ * ASLA çağrılmaz → retroaktif borç imkânsız (T20).
+ */
+async function ensureTmeState(userId: string, now: Date): Promise<StateRow> {
+  const existing = await prisma.tmeState.findUnique({ where: { userId } });
+  if (existing) return existing as StateRow;
+
+  const anchor = anchorHourFromFirstMovement(now);
+  const dayKey = windowStartFor(now, anchor);
+  const created = await prisma.tmeState.upsert({
+    where: { userId },
+    update: {},
+    create: {
+      userId,
+      dayAnchorHourUtc: anchor,
+      currentDayKeyUtc: dayKey,
+      nextRollAt: new Date(dayKey.getTime() + DAY_MS),
+    },
+  });
+  return created as StateRow;
+}
+
+/**
+ * Açık pencerenin TmeDay satırını garanti eder. Plan pencere açılışında DONAR.
+ *
+ * DÜŞÜK-12: geriye dönük `planVolume` düzeltmesi YALNIZ `movements == 0` iken
+ * yapılır. Hareket başladıysa pencere İLAN EDİLEN sayıyla kapanır — ilan
+ * edilmiş bir sayının gün ortasında yükselmesi karanlık desendir.
+ */
+async function ensureTmeDay(userId: string, state: StateRow, _now: Date) {
+  const dayKey = state.currentDayKeyUtc;
+  if (!dayKey) throw new Error('tme.ensureTmeDay: currentDayKeyUtc missing');
+
+  const sessionsToday = sessionsForDayKey(dayKey);
+  const planVolume = sessionsToday * state.sessionTarget;
+
+  await prisma.tmeDay.createMany({
+    data: [
+      {
+        userId,
+        dayKeyUtc: dayKey,
+        planVolume,
+        sessionsToday,
+        sessionTargetSnap: state.sessionTarget,
+        extraTargetSnap: state.extraTarget,
+      },
+    ],
+    skipDuplicates: true,
+  });
+
+  await prisma.tmeDay.updateMany({
+    where: { userId, dayKeyUtc: dayKey, movements: 0, closedAt: null },
+    data: {
+      planVolume,
+      sessionsToday,
+      sessionTargetSnap: state.sessionTarget,
+      extraTargetSnap: state.extraTarget,
+    },
+  });
+
+  const row = await prisma.tmeDay.findUnique({
+    where: { userId_dayKeyUtc: { userId, dayKeyUtc: dayKey } },
+  });
+  if (!row) throw new Error('tme.ensureTmeDay: row missing after create');
+  return row;
+}
+
+// ── ROLL — gün kapanışı + iki dallı telafi (BLOKE-3) ─────────────────────────
+
+type ClosableDay = {
+  planVolume: number;
+  sessionsToday: number;
+  movements: number;
+  extras: number;
+  extraTargetSnap: number;
+  sittingsReached: number;
+  gathered: boolean;
+} | null;
+
+/** Bir pencerenin kapanış muhasebesi (state'i YERİNDE günceller). */
+function closeWindowInto(
+  s: StateRow,
+  dayKeyUtc: Date,
+  day: ClosableDay,
+): { planMet: boolean; debtWritten: number } {
+  const sessionsToday = day?.sessionsToday ?? sessionsForDayKey(dayKeyUtc);
+  const planVolume = day?.planVolume ?? sessionsToday * s.sessionTarget;
+  const movements = day?.movements ?? 0;
+  const reached = day?.sittingsReached ?? 0;
+  const gathered = day?.gathered ?? false;
+
+  // H1 KAPISI — hacim VE şekil. Şekil kapısı SÜRE ŞARTSIZ `sittingsReached`
+  // üzerinden kurulur (bkz. dosya başlığı Y2); tek istisna `gathered`.
+  const planMet = movements >= planVolume && (reached >= sessionsToday || gathered);
+
+  if (planMet) {
+    s.streakDays += 1;
+    s.sessionTarget += 1;
+    if (day && day.extras >= day.extraTargetSnap) s.extraTarget += 1;
+    s.willDays += 1;
+    return { planMet: true, debtWritten: 0 };
+  }
+
+  // Şekil-kırığı gün BORÇ YAZMAZ (hacim tamsa yapılmamış iş yoktur); zincir
+  // yine de kırılır. İki defter ayrıdır (§2.3).
+  const debtWritten = Math.max(0, planVolume - movements);
+  s.debt += debtWritten;
+  s.streakDays = 1;
+  s.crestRun = 0;
+  if (movements >= 1) s.willDays += 1;
+  return { planMet: false, debtWritten };
+}
+
+export interface RollOutcome {
+  rolled: number;
+  deferred: boolean;
+  aggregate: boolean;
+  debtAdded: number;
+}
+
+/**
+ * `rollUserIfDue` — HER giriş noktasında `ensureTmeDay`'den ÖNCE (FIX-3).
+ *
+ *  - `missed <= 3` → SIRALI ROLL (TmeDay satırları materyalize edilir).
+ *  - `missed >  3` → AGREGA TELAFİ: tek transaction, tek yazım, ARA SATIR YOK,
+ *    Cuma sayımı O(1). Sıcak yolda `n`'e bağlı hiçbir döngü yoktur.
+ *
+ * Oturuş açıkken (son hareket ≤ 750 sn önce) roll ERTELENİR (+15 dk), sert
+ * tavan pencere sonu + 4 sa. Erteleme bir dayKey'i ATLAYAMAZ: pencere anahtarı
+ * her zaman ÇAPADAN türetilir, saatten değil.
+ */
+export async function rollUserIfDue(userId: string, now: Date = new Date()): Promise<RollOutcome> {
+  const none: RollOutcome = { rolled: 0, deferred: false, aggregate: false, debtAdded: 0 };
+
+  const state = (await prisma.tmeState.findUnique({ where: { userId } })) as StateRow | null;
+  if (!state) return none;
+  const anchor = state.dayAnchorHourUtc;
+  if (anchor == null || !state.currentDayKeyUtc || !state.nextRollAt) return none;
+  if (now.getTime() < state.nextRollAt.getTime()) return none;
+
+  const newDayKey = windowStartFor(now, anchor);
+  const missed = Math.round((newDayKey.getTime() - state.currentDayKeyUtc.getTime()) / DAY_MS);
+  if (missed <= 0) return none;
+
+  // Oturuş açıkken erteleme (FIX-4). Yalnız missed === 1'de tetiklenebilir.
+  const hardCap = state.currentDayKeyUtc.getTime() + DAY_MS + ROLL_DEFER_HARD_CAP_MS;
+  if (now.getTime() < hardCap) {
+    const openDay = await prisma.tmeDay.findUnique({
+      where: { userId_dayKeyUtc: { userId, dayKeyUtc: state.currentDayKeyUtc } },
+      select: { lastMovementAt: true, closedAt: true },
+    });
+    const last = openDay?.lastMovementAt;
+    if (openDay && !openDay.closedAt && last && now.getTime() - last.getTime() <= SITTING_GAP_MS) {
+      const deferTo = Math.min(now.getTime() + ROLL_DEFER_STEP_MS, hardCap);
+      await prisma.tmeState.update({
+        where: { userId },
+        data: { nextRollAt: new Date(deferTo) },
+      });
+      return { ...none, deferred: true };
+    }
+  }
+
+  const aggregate = missed > CATCHUP_SEQUENTIAL_LIMIT;
+  const s: StateRow = { ...state };
+  let debtAdded = 0;
+
+  await prisma.$transaction(async tx => {
+    // Kilit sırası HER ZAMAN TmeState → TmeDay (deadlock imkânsız).
+    await tx.$queryRaw`SELECT 1 FROM "TmeState" WHERE "userId" = ${userId} FOR UPDATE`;
+
+    const windows = aggregate ? 1 : missed;
+    let lastClosedKey = state.currentDayKeyUtc as Date;
+
+    for (let i = 0; i < windows; i++) {
+      const dayKey = new Date((state.currentDayKeyUtc as Date).getTime() + i * DAY_MS);
+      lastClosedKey = dayKey;
+
+      const day = await tx.tmeDay.findUnique({
+        where: { userId_dayKeyUtc: { userId, dayKeyUtc: dayKey } },
+      });
+      if (day?.closedAt) continue; // idempotency: kapanmış pencere no-op
+
+      const res = closeWindowInto(s, dayKey, day);
+      if (day) {
+        await tx.tmeDay.updateMany({
+          where: { userId, dayKeyUtc: dayKey, closedAt: null },
+          data: { closedAt: now, planMet: res.planMet, debtWritten: res.debtWritten },
+        });
+      }
+
+      if (!aggregate) {
+        const nextKey = new Date(dayKey.getTime() + DAY_MS);
+        const score = computeMind({
+          streakDays: s.streakDays,
+          crestRun: s.crestRun,
+          debt: s.debt,
+          planVolume: planVolumeFor(nextKey, s.sessionTarget),
+        });
+        applyLeagueWalk(s, score, false);
+      }
+    }
+
+    if (aggregate) {
+      // Kalan n pencere HİÇ materyalize edilmez — borçları O(1) hesaplanır.
+      const n = missed - 1;
+      const firstAbsent = new Date((state.currentDayKeyUtc as Date).getTime() + DAY_MS);
+      const fridays = countFridayWindows(firstAbsent, n);
+      debtAdded = s.sessionTarget * (2 * n + fridays);
+
+      s.debt += debtAdded;
+      s.streakDays = 1;
+      s.crestRun = 0;
+      lastClosedKey = new Date(newDayKey.getTime() - DAY_MS);
+
+      const score = computeMind({
+        streakDays: s.streakDays,
+        crestRun: s.crestRun,
+        debt: s.debt,
+        planVolume: planVolumeFor(newDayKey, s.sessionTarget),
+      });
+      // Agrega telafi: TEK kademe iner, kalan mesafe sonraki roll'larda yürünür.
+      applyLeagueWalk(s, score, true);
+      s.leagueSlipping = true;
+    }
+
+    s.peakLeague = Math.max(s.peakLeague, s.league);
+
+    await tx.tmeState.update({
+      where: { userId },
+      data: {
+        streakDays: s.streakDays,
+        willDays: s.willDays,
+        sessionTarget: s.sessionTarget,
+        extraTarget: s.extraTarget,
+        crestRun: s.crestRun,
+        debt: s.debt,
+        mindScore: s.mindScore,
+        league: s.league,
+        peakLeague: s.peakLeague,
+        leagueSlipping: s.leagueSlipping,
+        currentDayKeyUtc: newDayKey,
+        nextRollAt: new Date(newDayKey.getTime() + DAY_MS),
+        lastRollDayUtc: lastClosedKey,
+      },
+    });
+  });
+
+  return { rolled: aggregate ? missed : missed, deferred: false, aggregate, debtAdded };
+}
+
+// ── TICK — hareket (fire-and-forget, oyun yoluna sıfır etki) ─────────────────
+
+export interface TickTmeOptions {
+  /** Yapılan İŞ (plan/borç/ekstra muhasebesi). */
+  volume?: number;
+  /** Verilen KARAR (oturuş karar sayacı ve crest). Toplu kapanış = 1. */
+  crestSteps?: number;
+}
+
+type MovementReturn = {
+  movements: number;
+  crestDay: number;
+  crestVolumeDay: number;
+  sittingsReached: number;
+  sittingsQualified: number;
+  sessionsToday: number;
+  gathered: boolean;
+  gatheredHeld: boolean;
+  planVolume: number;
+  planMet: boolean;
+  debtPaid: number;
+  extras: number;
+};
+
+/**
+ * `tickTme` — MOVEMENT tick'i. `tickQuest` kardeşi: `void`, hata YUTULUR,
+ * oyun yoluna sıfır etki. Şu an HİÇBİR yerden çağrılmaz (FAZ 1a-ii kablo).
+ *
+ * Beş ifadeli TEK transaction, sabit kilit sırası TmeState → TmeDay:
+ *  (1) TmeState FOR UPDATE      — eşzamanlı tick'ler serileşir
+ *  (2) hareket + oturuş + crest — TEK atomik UPDATE … RETURNING (yarışsız)
+ *  (3) borç/ekstra settle       — MUTLAK hedef + `debtPaid <= $target` guard
+ *  (4) planMet damgası          — idempotent, H1 kapısını içerir
+ *  (5) TmeState                 — crest/mindScore/lig TERFİSİ (düşüş asla burada)
+ */
+export async function tickTme(
+  userId: string,
+  metric: TmeMetric,
+  opts: TickTmeOptions = {},
+  now: Date = new Date(),
+): Promise<void> {
+  try {
+    if (!TME_MOVEMENT_METRICS.includes(metric)) return;
+    if (!(await tmeEnabled(userId))) return;
+
+    const volume = Math.max(1, Math.floor(opts.volume ?? 1));
+    const steps = Math.max(1, Math.floor(opts.crestSteps ?? 1));
+
+    await ensureTmeState(userId, now);
+    await rollUserIfDue(userId, now);
+    const state = (await prisma.tmeState.findUnique({ where: { userId } })) as StateRow | null;
+    if (!state || !state.currentDayKeyUtc) return;
+
+    const dayKey = state.currentDayKeyUtc;
+    await ensureTmeDay(userId, state, now);
+
+    const gapCut = new Date(now.getTime() - SITTING_GAP_MS);
+
+    // ⟨NEW⟩ / ⟨VOL⟩ / ⟨STP⟩ / ⟨HELD⟩ makroları — her geçtiği yere BİREBİR
+    // aynı ifadeyle genişler. CTE / self-JOIN alias KULLANILMAZ (kilitsiz
+    // ikinci okuma yarış açar). Postgres'te SET sağ tarafı ESKİ satırdır.
+    const NEW_SIT = Prisma.sql`("lastMovementAt" IS NULL OR "lastMovementAt" < ${ts(gapCut)})`;
+    const VOL = Prisma.sql`(CASE WHEN ${NEW_SIT} THEN ${volume}::int ELSE "sittingVolume" + ${volume}::int END)`;
+    const STP = Prisma.sql`(CASE WHEN ${NEW_SIT} THEN ${steps}::int ELSE "sittingSteps" + ${steps}::int END)`;
+    const HELD = Prisma.sql`((NOT ${NEW_SIT}) AND "sittingStartedAt" IS NOT NULL AND "sittingStartedAt" <= ${ts(gapCut)})`;
+
+    await prisma.$transaction(async tx => {
+      // (1) — kilit; sonraki türetimler yarışsız.
+      const locked = await tx.$queryRaw<Array<{ debt: number; streakDays: number; crestRun: number }>>`
+        SELECT "debt", "streakDays", "crestRun"
+        FROM "TmeState" WHERE "userId" = ${userId} FOR UPDATE`;
+      if (!locked.length) return;
+      const st = locked[0];
+
+      // (2) — hareket + oturuş + crest, TEK İFADE.
+      const rows = await tx.$queryRaw<MovementReturn[]>`
+        UPDATE "TmeDay" SET
+          "movements"        = "movements" + ${volume}::int,
+          "sittingStartedAt" = CASE WHEN ${NEW_SIT} THEN ${ts(now)} ELSE "sittingStartedAt" END,
+          "sittingVolume"    = ${VOL},
+          "sittingSteps"     = ${STP},
+          "crestVolumeDay"   = GREATEST("crestVolumeDay", ${VOL}),
+          "crestDay"         = GREATEST("crestDay", ${STP}),
+
+          -- ŞEKİL KAPISI sayacı (SÜRE ŞARTSIZ) — planMet buradan geçer.
+          "sittingReached"   = CASE
+              WHEN ${NEW_SIT} THEN (${VOL} >= "sessionTargetSnap")
+              ELSE ("sittingReached" OR ${VOL} >= "sessionTargetSnap")
+            END,
+          "sittingsReached"  = "sittingsReached" + CASE
+              WHEN ${NEW_SIT} THEN (CASE WHEN ${VOL} >= "sessionTargetSnap" THEN 1 ELSE 0 END)
+              ELSE (CASE WHEN (NOT "sittingReached") AND ${VOL} >= "sessionTargetSnap" THEN 1 ELSE 0 END)
+            END,
+
+          -- NİTELİKLİ oturuş (hedef + >= 750 sn) — YALNIZ mühürler için.
+          -- Yeni oturuşun İLK hareketinde ⟨HELD⟩ daima FALSE → boşta-bekleme
+          -- ile nitelik kazanılamaz.
+          "sittingQualified" = CASE
+              WHEN ${NEW_SIT} THEN false
+              ELSE "sittingQualified" OR (${VOL} >= "sessionTargetSnap" AND ${HELD})
+            END,
+          "sittingsQualified" = "sittingsQualified" + CASE
+              WHEN (NOT "sittingQualified") AND (${VOL} >= "sessionTargetSnap") AND ${HELD}
+              THEN 1 ELSE 0 END,
+
+          "gathered"     = "gathered" OR (${VOL} >= "planVolume"),
+          "gatheredHeld" = "gatheredHeld" OR (${VOL} >= "planVolume" AND ${HELD}),
+
+          "lastMovementAt" = ${ts(now)}
+        WHERE "userId" = ${userId} AND "dayKeyUtc" = ${ts(dayKey)} AND "closedAt" IS NULL
+        RETURNING "movements", "crestDay", "crestVolumeDay", "sittingsReached",
+                  "sittingsQualified", "sessionsToday", "gathered", "gatheredHeld",
+                  "planVolume", "planMet", "debtPaid", "extras"`;
+      if (!rows.length) return; // pencere kapanmış → no-op
+      const d = rows[0];
+
+      // (3) — settle. Sıra PLAN → DEBT → EXTRA. `targetDebtPaid` MUTLAK hedef
+      // (artımsal değil) → çift ödeme imkânsız; guard geri sarmayı engeller.
+      const overflowTotal = Math.max(0, d.movements - d.planVolume);
+      const targetDebtPaid = Math.min(st.debt + d.debtPaid, overflowTotal);
+      const deltaDebt = Math.max(0, targetDebtPaid - d.debtPaid);
+      const targetExtras = overflowTotal - targetDebtPaid;
+
+      await tx.$executeRaw`
+        UPDATE "TmeDay" SET "debtPaid" = ${targetDebtPaid}, "extras" = ${targetExtras}
+        WHERE "userId" = ${userId} AND "dayKeyUtc" = ${ts(dayKey)}
+          AND "debtPaid" <= ${targetDebtPaid}`;
+
+      // (4) — planMet damgası, idempotent. H1 KAPISI burada.
+      await tx.$executeRaw`
+        UPDATE "TmeDay" SET "planMet" = true
+        WHERE "userId" = ${userId} AND "dayKeyUtc" = ${ts(dayKey)} AND "planMet" = false
+          AND "movements" >= "planVolume"
+          AND ("sittingsReached" >= "sessionsToday" OR "gathered" = true)`;
+
+      // (5) — TmeState. Lig burada YALNIZ YÜKSELİR (GREATEST).
+      const newCrestRun = Math.max(st.crestRun, d.crestDay);
+      const newDebt = Math.max(0, st.debt - deltaDebt);
+      const score = computeMind({
+        streakDays: st.streakDays,
+        crestRun: newCrestRun,
+        debt: newDebt,
+        planVolume: d.planVolume,
+      });
+      const lg = resolveLeague(score);
+      await tx.$executeRaw`
+        UPDATE "TmeState" SET
+          "debt"          = GREATEST(0, "debt" - ${deltaDebt}::int),
+          "crestRun"      = GREATEST("crestRun", ${d.crestDay}::int),
+          "crestLifetime" = GREATEST("crestLifetime", ${d.crestDay}::int),
+          "mindScore"     = ${score}::int,
+          "league"        = GREATEST("league", ${lg}::int),
+          "peakLeague"    = GREATEST("peakLeague", ${lg}::int),
+          "updatedAt"     = ${ts(now)}
+        WHERE "userId" = ${userId}`;
+    });
+
+    // Mühürler — COMMIT SONRASI, aynı fire-and-forget try içinde (YENİ-3).
+    await grantSeals(userId, now);
+  } catch (err) {
+    logger.warn('tme.tick_failed', { userId, metric, err: String(err) });
+  }
+}
+
+// ── MÜHÜRLER ─────────────────────────────────────────────────────────────────
+
+type SealAgg = {
+  met_days: bigint;
+  extra_days: bigint;
+  twice_days: bigint;
+  nine_days: bigint;
+  gather_days: bigint;
+  friday_days: bigint;
+  full_debt_days: bigint;
+  broken_days: bigint;
+};
+
+/**
+ * Mühür değerlendirmesi. Otomatik basılır, CLAIM YOKTUR, hiçbir para/ödül
+ * vermez. Tek savunma `TmeSealGrant @@unique([userId, sealCode])`.
+ * Yeni basılan kodları döner (kutlama yüzeyi FAZ 1b'de bunu kullanır).
+ */
+export async function grantSeals(userId: string, now: Date = new Date()): Promise<string[]> {
+  const state = (await prisma.tmeState.findUnique({ where: { userId } })) as StateRow | null;
+  if (!state) return [];
+
+  const aggRows = await prisma.$queryRaw<SealAgg[]>`
+    SELECT
+      COUNT(*) FILTER (WHERE "planMet")                                        AS met_days,
+      COUNT(*) FILTER (WHERE "extras" >= 1)                                    AS extra_days,
+      COUNT(*) FILTER (WHERE "sittingsQualified" >= 2)                         AS twice_days,
+      COUNT(*) FILTER (WHERE "sittingsQualified" >= 9 AND "planMet")           AS nine_days,
+      COUNT(*) FILTER (WHERE "gatheredHeld")                                   AS gather_days,
+      COUNT(*) FILTER (WHERE "planMet" AND EXTRACT(DOW FROM "dayKeyUtc") = 5)  AS friday_days,
+      COUNT(*) FILTER (WHERE "debtWritten" >= "planVolume")                    AS full_debt_days,
+      COUNT(*) FILTER (WHERE "closedAt" IS NOT NULL AND NOT "planMet")         AS broken_days
+    FROM "TmeDay" WHERE "userId" = ${userId}`;
+  const agg = aggRows[0];
+  const n = (v: bigint | number | null | undefined) => Number(v ?? 0);
+
+  const lastClosed = await prisma.tmeDay.findMany({
+    where: { userId, closedAt: { not: null } },
+    orderBy: { dayKeyUtc: 'desc' },
+    take: 7,
+    select: { planMet: true, extras: true, extraTargetSnap: true },
+  });
+  const weekUnbroken =
+    lastClosed.length === 7 && lastClosed.every(d => d.planMet && d.extras >= d.extraTargetSnap);
+
+  const earned: string[] = [];
+  const add = (code: TmeSealCode, cond: boolean) => {
+    if (cond) earned.push(code);
+  };
+
+  add('tme.want', state.willDays >= 1);
+  add('tme.first_plan', n(agg?.met_days) >= 1);
+  add('tme.twice', n(agg?.twice_days) >= 1);
+  add('tme.friday', n(agg?.friday_days) >= 1);
+  add('tme.extra_seven', n(agg?.extra_days) >= 7);
+  add('tme.week_unbroken', weekUnbroken);
+  // Y3: `>= 9` — on nitelikli oturuş mührü GERİ ALMAZ (monotonluk yasası).
+  add('tme.nine', n(agg?.nine_days) >= 1);
+  add('tme.gathering', n(agg?.gather_days) >= 1);
+  // "≥1 tam plan iken 0'a döndü": tam bir günün planı kadar borç yazılmış VE
+  // borç şu an sıfır.
+  add('tme.debt_cleared', state.debt === 0 && n(agg?.full_debt_days) >= 1);
+  add('tme.hundred', state.crestLifetime >= 100);
+  // Kırılmadan SONRA 7 ardışık planMet: kırılma günü streakDays'i 1'e indirir,
+  // 7 met gün onu 8 yapar.
+  add('tme.return', state.streakDays >= 8 && n(agg?.broken_days) >= 1);
+  add('tme.eternity', state.league >= 9);
+
+  if (!earned.length) return [];
+
+  const already = await prisma.tmeSealGrant.findMany({
+    where: { userId, sealCode: { in: earned } },
+    select: { sealCode: true },
+  });
+  const have = new Set(already.map(r => r.sealCode));
+  const fresh = earned.filter(c => !have.has(c));
+  if (!fresh.length) return [];
+
+  const dayKey = state.currentDayKeyUtc ?? now;
+  await prisma.tmeSealGrant.createMany({
+    data: fresh.map(sealCode => ({ userId, sealCode, dayKeyUtc: dayKey })),
+    skipDuplicates: true,
+  });
+  return fresh;
+}
+
+// ── HOME kompozisyonu ────────────────────────────────────────────────────────
+
+export type TmeAskLineKind = 'slipping' | 'debt' | 'plan' | 'shape' | 'extra' | 'crest';
+
+export interface TmeHome {
+  available: boolean;
+  serverNow: Date;
+  dayKey: Date | null;
+  dayClosesAt: Date | null;
+  state: {
+    streakDays: number;
+    willDays: number;
+    sessionTarget: number;
+    extraTarget: number;
+    crestRun: number;
+    crestLifetime: number;
+    mindScore: number;
+    peakLeague: number;
+  };
+  today: {
+    movements: number;
+    planVolume: number;
+    remaining: number;
+    sittingsReached: number;
+    sittingsQualified: number;
+    sessionsToday: number;
+    gathered: boolean;
+    extras: number;
+    extraTarget: number;
+    planMet: boolean;
+  };
+  league: {
+    index: number;
+    name: string;
+    floor: number;
+    ceil: number | null;
+    minDays: number;
+    slipping: boolean;
+    holdNeeded: number;
+  };
+  debt: { amount: number; tier: 'CLEAR' | 'PRESSED' | 'THRESHOLD'; daysToClearAtPace: number | null };
+  forecast: { days: number; score: number; league: number; delta: number };
+  askLine: string;
+  askKind: TmeAskLineKind;
+  namingLine: string | null;
+  evidence: { presenceDays: number; vigilDays: number; seasonTier: number };
+  seals: string[];
+}
+
+const ASK_LINES: Record<TmeAskLineKind, (ctx: { debt: number; remaining: number }) => string> = {
+  slipping: () => 'HOW DO YOU HOLD THE LINE?',
+  debt: c => `HOW DO YOU PAY ${c.debt}?`,
+  plan: c => `HOW DO YOU FINISH ${c.remaining} MORE?`,
+  shape: () => 'HOW DO YOU SIT WITH IT AGAIN?',
+  extra: () => 'HOW DO YOU GIVE ONE MORE?',
+  crest: () => 'HOW DO YOU GATHER IT IN ONE?',
+};
+
+function debtTier(debt: number, planVolume: number): 'CLEAR' | 'PRESSED' | 'THRESHOLD' {
+  if (debt <= 0) return 'CLEAR';
+  if (debt >= 9 * planVolume) return 'THRESHOLD';
+  if (debt >= 3 * planVolume) return 'PRESSED';
+  return 'CLEAR';
+}
+
+/**
+ * "IF NOTHING MOVES: N DAYS → skor · lig" — hesaplanmış gelecek. Uyku
+ * MEKANİZE EDİLMEZ; önsezi talebi bu satırla karşılanır. Hiçbir kayıp sürpriz
+ * olmasın diye lig düşüşü de aynı yürüyüş kuralıyla simüle edilir.
+ */
+function forecastFrom(
+  s: StateRow,
+  fromDayKey: Date,
+  days: number,
+): { days: number; score: number; league: number; delta: number } {
+  const sim: StateRow = { ...s };
+  for (let i = 0; i < days; i++) {
+    const key = new Date(fromDayKey.getTime() + i * DAY_MS);
+    const plan = planVolumeFor(key, sim.sessionTarget);
+    sim.debt += plan;
+    sim.streakDays = 1;
+    sim.crestRun = 0;
+    const nextKey = new Date(key.getTime() + DAY_MS);
+    const score = computeMind({
+      streakDays: sim.streakDays,
+      crestRun: sim.crestRun,
+      debt: sim.debt,
+      planVolume: planVolumeFor(nextKey, sim.sessionTarget),
+    });
+    applyLeagueWalk(sim, score, false);
+  }
+  return { days, score: sim.mindScore, league: sim.league, delta: sim.league - s.league };
+}
+
+async function readEvidence(userId: string) {
+  const out = { presenceDays: 0, vigilDays: 0, seasonTier: 0 };
+  try {
+    const mp = await prisma.userMissionProgress.findUnique({
+      where: { userId },
+      select: { currentStreak: true },
+    });
+    out.presenceDays = mp?.currentStreak ?? 0;
+  } catch {
+    // kanıt çipleri best-effort — TME yüzeyi asla bunlara bağlı değildir
+  }
+  try {
+    const claim = await prisma.dailyReturnClaim.findFirst({
+      where: { userId },
+      orderBy: { dayKeyUtc: 'desc' },
+      select: { streak: true },
+    });
+    out.vigilDays = claim?.streak ?? 0;
+  } catch {
+    // yok sayılır
+  }
+  return out;
+}
+
+function emptyHome(now: Date): TmeHome {
+  return {
+    available: false,
+    serverNow: now,
+    dayKey: null,
+    dayClosesAt: null,
+    state: {
+      streakDays: 1,
+      willDays: 1,
+      sessionTarget: 1,
+      extraTarget: 1,
+      crestRun: 0,
+      crestLifetime: 0,
+      mindScore: 1,
+      peakLeague: 1,
+    },
+    today: {
+      movements: 0,
+      planVolume: 0,
+      remaining: 0,
+      sittingsReached: 0,
+      sittingsQualified: 0,
+      sessionsToday: 0,
+      gathered: false,
+      extras: 0,
+      extraTarget: 1,
+      planMet: false,
+    },
+    league: {
+      index: 1,
+      name: MIND_LEAGUES[0].name,
+      floor: 1,
+      ceil: leagueCeil(1),
+      minDays: 1,
+      slipping: false,
+      holdNeeded: 0,
+    },
+    debt: { amount: 0, tier: 'CLEAR', daysToClearAtPace: null },
+    forecast: { days: 7, score: 1, league: 1, delta: 0 },
+    askLine: ASK_LINES.plan({ debt: 0, remaining: 0 }),
+    askKind: 'plan',
+    namingLine: null,
+    evidence: { presenceDays: 0, vigilDays: 0, seasonTier: 0 },
+    seals: [],
+  };
+}
+
+/**
+ * `GET /tme/home` gövdesi (route FAZ 1a-ii'de mount edilir).
+ *
+ * Flag kapalıyken `available:false` döner ve HİÇBİR SATIR YARATMAZ.
+ * State yoksa (oyuncu hiç hareket etmemiş) yine satır yaratılmaz — çapa
+ * YALNIZ ilk MOVEMENT'te donar; "THE PLAN BEGINS TODAY."
+ */
+export async function getTmeHome(userId: string, now: Date = new Date()): Promise<TmeHome> {
+  if (!(await tmeEnabled(userId))) return emptyHome(now);
+
+  const existing = (await prisma.tmeState.findUnique({ where: { userId } })) as StateRow | null;
+  if (!existing) {
+    const home = emptyHome(now);
+    home.available = true;
+    const key = windowStartFor(now, anchorHourFromFirstMovement(now));
+    home.today.sessionsToday = sessionsForDayKey(key);
+    home.today.planVolume = home.today.sessionsToday;
+    home.today.remaining = home.today.planVolume;
+    home.askLine = ASK_LINES.plan({ debt: 0, remaining: home.today.remaining });
+    return home;
+  }
+
+  // Lazy-roll güvenlik ağı — cron bir doğruluk bağımlılığı değil, optimizasyon.
+  await rollUserIfDue(userId, now);
+  const s = (await prisma.tmeState.findUnique({ where: { userId } })) as StateRow;
+  const day = await ensureTmeDay(userId, s, now);
+  const dayKey = s.currentDayKeyUtc as Date;
+
+  const remaining = Math.max(0, day.planVolume - day.movements);
+  const shapeMissing = day.movements >= day.planVolume && !day.planMet;
+
+  let askKind: TmeAskLineKind;
+  if (s.leagueSlipping) askKind = 'slipping';
+  else if (s.debt > 0) askKind = 'debt';
+  else if (remaining > 0) askKind = 'plan';
+  else if (shapeMissing) askKind = 'shape';
+  else if (day.extras < day.extraTargetSnap) askKind = 'extra';
+  else askKind = 'crest';
+
+  const lg = leagueByIndex(s.league);
+  const holdNeeded = Math.max(0, lg.floor - s.mindScore);
+
+  const seals = await prisma.tmeSealGrant.findMany({
+    where: { userId },
+    orderBy: { createdAt: 'asc' },
+    select: { sealCode: true },
+  });
+
+  const pace = await recentPace(userId, dayKey);
+  const evidence = await readEvidence(userId);
+
+  let namingLine: string | null = null;
+  if (shapeMissing) namingLine = 'The work was done. The day was not.';
+  else if (day.gatheredHeld) namingLine = 'You divided it into nine. Now you gather it in one.';
+  else if (day.sittingsQualified >= 9) namingLine = 'Nine sittings. The gaps taught you to recover.';
+  else if (s.debt > 0) namingLine = 'A debt is a debt.';
+  else if (s.streakDays === 1 && s.willDays > 1) namingLine = 'Momentum resets. Wanting does not.';
+
+  return {
+    available: true,
+    serverNow: now,
+    dayKey,
+    dayClosesAt: new Date(dayKey.getTime() + DAY_MS),
+    state: {
+      streakDays: s.streakDays,
+      willDays: s.willDays,
+      sessionTarget: s.sessionTarget,
+      extraTarget: s.extraTarget,
+      crestRun: s.crestRun,
+      crestLifetime: s.crestLifetime,
+      mindScore: s.mindScore,
+      peakLeague: s.peakLeague,
+    },
+    today: {
+      movements: day.movements,
+      planVolume: day.planVolume,
+      remaining,
+      sittingsReached: day.sittingsReached,
+      sittingsQualified: day.sittingsQualified,
+      sessionsToday: day.sessionsToday,
+      gathered: day.gathered,
+      extras: day.extras,
+      extraTarget: day.extraTargetSnap,
+      planMet: day.planMet,
+    },
+    league: {
+      index: s.league,
+      name: lg.name,
+      floor: lg.floor,
+      ceil: leagueCeil(s.league),
+      minDays: lg.minDays,
+      slipping: s.leagueSlipping,
+      holdNeeded,
+    },
+    debt: {
+      amount: s.debt,
+      tier: debtTier(s.debt, day.planVolume),
+      daysToClearAtPace: s.debt > 0 && pace > 0 ? Math.ceil(s.debt / pace) : null,
+    },
+    forecast: forecastFrom(s, new Date(dayKey.getTime() + DAY_MS), 7),
+    askLine: ASK_LINES[askKind]({ debt: s.debt, remaining }),
+    askKind,
+    namingLine,
+    evidence,
+    seals: seals.map(r => r.sealCode),
+  };
+}
+
+/** Son 7 kapanmış pencerenin günlük ortalama hareketi (AT YOUR PACE). */
+async function recentPace(userId: string, dayKey: Date): Promise<number> {
+  const rows = await prisma.tmeDay.findMany({
+    where: { userId, closedAt: { not: null }, dayKeyUtc: { lt: dayKey } },
+    orderBy: { dayKeyUtc: 'desc' },
+    take: 7,
+    select: { movements: true },
+  });
+  if (!rows.length) return 0;
+  const total = rows.reduce((a, r) => a + r.movements, 0);
+  return total / rows.length;
+}
+
+// ── CRON gövdesi (scheduler kaydı FAZ 1a-ii) ─────────────────────────────────
+
+export interface RollBatchResult {
+  processed: number;
+  skipped: boolean;
+}
+
+/**
+ * `rollTmeDays` — cron gövdesi. `WHERE "nextRollAt" <= now()` + indeks →
+ * çapa-agnostik, chunk'lanabilir. Advisory lock ile tek koşucu.
+ * Doğruluk bağımlılığı DEĞİLDİR: `tickTme` / `getTmeHome` kendi kullanıcısı
+ * için aynı guard'larla lazy-roll dener.
+ */
+export async function rollTmeDays(
+  now: Date = new Date(),
+  chunkSize = 500,
+  maxChunks = 50,
+): Promise<RollBatchResult> {
+  const lock = await prisma.$queryRaw<Array<{ locked: boolean }>>`
+    SELECT pg_try_advisory_lock(${TME_ROLL_ADVISORY_LOCK_KEY}::bigint) AS locked`;
+  if (!lock[0]?.locked) return { processed: 0, skipped: true };
+
+  let processed = 0;
+  try {
+    let cursor: string | undefined;
+    for (let chunk = 0; chunk < maxChunks; chunk++) {
+      const rows: Array<{ userId: string }> = await prisma.tmeState.findMany({
+        where: { nextRollAt: { lte: now } },
+        orderBy: { userId: 'asc' },
+        take: chunkSize,
+        ...(cursor ? { cursor: { userId: cursor }, skip: 1 } : {}),
+        select: { userId: true },
+      });
+      if (!rows.length) break;
+      for (const row of rows) {
+        try {
+          await rollUserIfDue(row.userId, now);
+          processed += 1;
+        } catch (err) {
+          logger.warn('tme.roll_user_failed', { userId: row.userId, err: String(err) });
+        }
+      }
+      cursor = rows[rows.length - 1].userId;
+      if (rows.length < chunkSize) break;
+    }
+  } finally {
+    await prisma
+      .$queryRaw`SELECT pg_advisory_unlock(${TME_ROLL_ADVISORY_LOCK_KEY}::bigint)`.catch(
+        () => undefined,
+      );
+  }
+
+  return { processed, skipped: false };
+}

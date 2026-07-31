@@ -137,6 +137,9 @@ model User {
   prompts                 Prompt[]
   activePrompts           ActivePrompt[]
   dailyReturnClaims       DailyReturnClaim[]
+  tmeState                TmeState?
+  tmeDays                 TmeDay[]
+  tmeSealGrants           TmeSealGrant[]
 }
 
 model MemoryCore {
@@ -2929,4 +2932,95 @@ model OrderMembership {
   userId   String   @unique
   order    String
   joinedAt DateTime @default(now())
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TRUE MIND (TME) — FAZ 1a-i · şema
+//
+// Doktrin zinciri: MOVEMENT → CHAIN → momentum → CREST → MIND SCORE →
+// SEAL + LEAGUE. Server-authoritative, idempotent; TME_ENABLED ile KARANLIK
+// doğar. TME hiçbir Gold/P1X/HXP/item vermez; borç YALNIZ hareketle ödenir.
+// PRESENCE (`UserMissionProgress.currentStreak`) bu modellere HİÇ dokunmaz.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Kullanıcının kalıcı TRUE MIND durumu. Taban 1 (0 glifi yasak): streakDays,
+/// willDays, mindScore, league, peakLeague hiçbir zaman 0 olmaz. sessionTarget
+/// ve extraTarget TAVANSIZ +1 merdivenleridir ve ASLA azalmaz.
+model TmeState {
+  id               String    @id @default(uuid())
+  userId           String    @unique
+  streakDays       Int       @default(1)
+  willDays         Int       @default(1)
+  sessionTarget    Int       @default(1)
+  extraTarget      Int       @default(1)
+  crestRun         Int       @default(0)
+  crestLifetime    Int       @default(0)
+  debt             Int       @default(0)
+  mindScore        Int       @default(1)
+  league           Int       @default(1)
+  peakLeague       Int       @default(1)
+  leagueSlipping   Boolean   @default(false)
+  dayAnchorHourUtc Int?
+  currentDayKeyUtc DateTime?
+  nextRollAt       DateTime?
+  lastRollDayUtc   DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([mindScore, userId])
+  @@index([league, mindScore])
+  @@index([nextRollAt])
+}
+
+/// Bir gün penceresi ([dayKeyUtc, dayKeyUtc + 24 sa)). Plan pencere açılışında
+/// donar (planVolume / sessionsToday / sessionTargetSnap / extraTargetSnap).
+///
+/// İKİ OTURUŞ SAYACI (kasıtlı — bkz. tme.service.ts başlığı, Y2/YENİ-2):
+///  - sittingsReached   : hedefe ULAŞMIŞ oturuş (SÜRE ŞARTSIZ) → planMet kapısı
+///  - sittingsQualified : hedefe ulaşmış VE >= 750 sn sürmüş → YALNIZ mühürler
+model TmeDay {
+  id                String    @id @default(uuid())
+  userId            String
+  dayKeyUtc         DateTime
+  planVolume        Int
+  sessionsToday     Int
+  sessionTargetSnap Int
+  extraTargetSnap   Int
+  movements         Int       @default(0)
+  extras            Int       @default(0)
+  sittingStartedAt  DateTime?
+  sittingVolume     Int       @default(0)
+  sittingSteps      Int       @default(0)
+  sittingReached    Boolean   @default(false)
+  sittingQualified  Boolean   @default(false)
+  sittingsReached   Int       @default(0)
+  sittingsQualified Int       @default(0)
+  crestDay          Int       @default(0)
+  crestVolumeDay    Int       @default(0)
+  gathered          Boolean   @default(false)
+  gatheredHeld      Boolean   @default(false)
+  planMet           Boolean   @default(false)
+  debtWritten       Int       @default(0)
+  debtPaid          Int       @default(0)
+  lastMovementAt    DateTime?
+  closedAt          DateTime?
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dayKeyUtc])
+  @@index([userId, dayKeyUtc(sort: Desc)])
+}
+
+/// Mühür kaydı — claim YOKTUR, para YOKTUR. @@unique([userId, sealCode]) tek
+/// savunmadır: bir mühür kullanıcı başına tam bir kez basılır.
+model TmeSealGrant {
+  id        String   @id @default(uuid())
+  userId    String
+  sealCode  String
+  dayKeyUtc DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, sealCode])
+  @@index([userId, createdAt])
 }
