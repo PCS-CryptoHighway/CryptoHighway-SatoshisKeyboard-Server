@@ -209,7 +209,7 @@ class LiquidationWatcher {
           continue;
         }
 
-        if (false as boolean) {
+        if (decision === 'LIQUIDATE') {
           this.closing.add(pos.id);
           void this.safeClose(pos, price, ActiveMissionCloseReason.LIQUIDATION);
           continue;
