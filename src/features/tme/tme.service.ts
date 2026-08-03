@@ -1105,11 +1105,20 @@ export async function rollTmeDays(
   try {
     let cursor: string | undefined;
     for (let chunk = 0; chunk < maxChunks; chunk++) {
+      // (Y4) DÜZ KEYSET — Prisma `cursor` + `skip: 1` BURADA KULLANILAMAZ:
+      // işlenen her satır `nextRollAt` ilerlediği için WHERE'den DÜŞER, yani
+      // imleç satırı bir sonraki sorgunun kümesinde artık yoktur; `skip: 1` o
+      // zaman meşru bir satırı atlar (chunk sınırı başına 1 oyuncu kaybı —
+      // testte 5 kullanıcı / chunk 2 ile 4 işleniyordu). `userId > cursor`
+      // karşılaştırması kümeden bağımsızdır: ne atlar ne tekrarlar. Devrilemeyen
+      // satır (ör. ertelenen oturuş) bu turda pas geçilir — sonsuz döngü yok.
       const rows: Array<{ userId: string }> = await prisma.tmeState.findMany({
-        where: { nextRollAt: { lte: now } },
+        where: {
+          nextRollAt: { lte: now },
+          ...(cursor ? { userId: { gt: cursor } } : {}),
+        },
         orderBy: { userId: 'asc' },
         take: chunkSize,
-        ...(cursor ? { cursor: { userId: cursor }, skip: 1 } : {}),
         select: { userId: true },
       });
       if (!rows.length) break;

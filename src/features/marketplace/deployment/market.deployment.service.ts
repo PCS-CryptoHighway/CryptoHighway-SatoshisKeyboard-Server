@@ -15,6 +15,7 @@ import { tickQuest } from '../../quest/quest.service';
 import { tickSeasonXp } from '../../season/season.service';
 import { tickEventScore } from '../../events/events.service';
 import { tickOrderContribution } from '../../orders/orders.service';
+import { tickTme } from '../../tme/tme.service';
 import { HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
 import {
@@ -322,6 +323,10 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
       void tickSeasonXp(result.userId, 'TRADE_COMPLETE'); // FAZ-3 HXP (no-op if off)
       void tickEventScore(result.userId, 'TRADE_COMPLETE'); // FAZ-4 tournament (no-op if off)
       void tickOrderContribution(result.userId, 'TRADE_COMPLETE'); // Orders katkı (no-op if off)
+      // TRUE MIND (TME) — MOVEMENT: Terminal al-sat TAMAMLANIŞI. LIMIT emrinin
+      // DOLMASI MOVEMENT değildir (belge §12 madde 8) — bu yüzden yalnız
+      // MARKET dalında. Fire-and-forget, transaction DIŞINDA (post-commit).
+      void tickTme(result.userId, 'TRADE_COMPLETE');
     }
 
     if (result.type === 'LIMIT') {

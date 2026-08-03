@@ -26,6 +26,7 @@ import eventsRouter from './features/events/events.route';
 import vipRouter from './features/vip/vip.route';
 import ordersRouter from './features/orders/orders.route';
 import trialRouter from './features/trial/trial.route';
+import tmeRouter from './features/tme/tme.route';
 import caravanRouter from './features/caravan/caravan.route';
 import caravanPublicRouter from './features/caravan/caravan.public.route';
 import storeRouter from './features/store/item/store.item.route';
@@ -191,6 +192,7 @@ app.use('/events', eventsRouter); // FAZ-4 Live Events (EVENTS_ENABLED arkasınd
 app.use('/vip', vipRouter); // FAZ-5 VIP depth (VIP_ENABLED arkasında)
 app.use('/orders', ordersRouter); // Community Doctrine Orders (ORDERS_ENABLED arkasında)
 app.use('/trial', trialRouter); // REFORGE TRIAL (REFORGE_TRIAL_ENABLED arkasında)
+app.use('/tme', tmeRouter); // TRUE MIND FAZ 1a-ii (TME_ENABLED arkasında; salt-okunur)
 app.use('/caravan', caravanRouter);
 // P2P currency exchange (PCS/USD/USDT + ONCHAIN_IN) — LFA-only launch'ta gate.
 // Kod latent kalır; post-launch Gold Auction House'a dönüştürülür (plan §16.1).

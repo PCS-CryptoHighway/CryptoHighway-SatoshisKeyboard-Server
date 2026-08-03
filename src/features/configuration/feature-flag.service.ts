@@ -37,6 +37,7 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
   { key: 'VIP_ENABLED', description: 'FAZ-5 VIP depth' },
   { key: 'ORDERS_ENABLED', description: 'Community — Doctrine Orders (belonging + weekly Convergence)' },
   { key: 'REFORGE_TRIAL_ENABLED', description: 'Reforge Trial — geçici yüksek-tier Keyboard/RefineMaster tadı (payload: tierLevel/usesTotal/windowHours)' },
+  { key: 'TME_ENABLED', description: 'TRUE MIND (TME) — plan/borç/mind league; hiçbir para birimi vermez' },
 ];
 
 async function loadAllFlags(): Promise<FlagRow[]> {

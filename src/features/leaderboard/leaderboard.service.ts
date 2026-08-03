@@ -16,6 +16,8 @@ import {
   MARKET_LEADERBOARD_SORT_CFG,
   LFA_LEADERBOARD_CURSOR_DEFAULTS,
   LFA_LEADERBOARD_SORT_CFG,
+  TME_LEADERBOARD_CURSOR_DEFAULTS,
+  TME_LEADERBOARD_SORT_CFG,
 } from './leaderboard.config';
 import { listWithCursorKeyset } from '../../utils/cursor-helper';
 
@@ -73,12 +75,15 @@ export const getLeaderboard = async (title: string, req: ListItemRequest) => {
         return getMemoryCoreLeaderboard(req);
       case 'lfa':
         return getLfaLeaderboard(req);
-      // 2026-05-04 — Apple Guideline 2.1 + UI completeness: 4 yeni modül
-      // (streak / dailychallenge / achievements / wallet) iOS dropdown'da
-      // görünür. Backend infra (Prisma model + handler + queue + score logic)
-      // post-launch eklenecek. Şimdilik boş leaderboard döndür (empty state
-      // "No rankings yet" tetiklenir, 400 hatası YOK).
+      // TRUE MIND — 'streak' board'u artık MIND LEAGUE'dir (FAZ 1a-ii).
+      // Salt-okunur, polled, ÖDÜLSÜZ. TME_ENABLED kapalıyken hiç TmeState
+      // satırı doğmaz → liste kendiliğinden boştur (empty state korunur).
       case 'streak':
+        return getTmeLeaderboard(req);
+      // 2026-05-04 — Apple Guideline 2.1 + UI completeness: kalan üç modül
+      // (dailychallenge / achievements / wallet) iOS dropdown'da görünür.
+      // Backend infra post-launch eklenecek. Şimdilik boş leaderboard döndür
+      // (empty state "No rankings yet" tetiklenir, 400 hatası YOK).
       case 'dailychallenge':
       case 'achievements':
       case 'wallet':
@@ -502,6 +507,75 @@ const getLfaLeaderboard = async (req: ListItemRequest) => {
     }
 
     logger.info('lfaLeaderboard.get.success', { count: result.data.length });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Leaderboard');
+  }
+};
+
+/**
+ * MIND LEAGUE (TRUE MIND) — `GET /leaderboards?title=streak`.
+ *
+ * Kaynak `TmeState.mindScore`'dur: sunucu-otoriter, yalnız HAREKETLE yükselir,
+ * tabanı 1'dir ve satın alınamaz. Sıralama `mindScore DESC, userId ASC`;
+ * ikinci kademe benzersiz (@unique) olduğu için keyset sayfalaması satır
+ * atlamaz/tekrarlamaz.
+ *
+ * DÖNEM BARI TME'DE ANLAMSIZDIR: tek ve ALL-TIME bir defter vardır.
+ * `extractPeriodFromQuery` yine de ÇAĞRILIR — `periodType==` token'ı generic
+ * filtreye düşerse Prisma "Unknown argument" hatası verirdi; ayıklanır ve
+ * sonuç ATILIR. Üç `periodType` de aynı listeyi döner.
+ *
+ * SALT-OKUNUR ve ÖDÜLSÜZ: bu board `ACTIVE_LEADERBOARDS`'a girmez (ödül cron'u
+ * ona bakar) — TME hiçbir para birimi vermez. Duruş ve ark buraya HİÇ girmez.
+ */
+const getTmeLeaderboard = async (req: ListItemRequest) => {
+  try {
+    const { cursor, limit, query } = req.query;
+    logger.debug('tmeLeaderboard.get.start', { cursor, limit, query });
+
+    const { periodQueryRest } = extractPeriodFromQuery(query);
+
+    const isAdmin = hasRole('ADMIN');
+    const whereFilters = isAdmin ? buildWhere({ query: periodQueryRest }) : {};
+
+    const baseWhere: Prisma.TmeStateWhereInput = { ...whereFilters };
+
+    const orderByRaw = buildOrderBy(
+      undefined,
+      TME_LEADERBOARD_SORT_CFG,
+      TME_LEADERBOARD_CURSOR_DEFAULTS,
+    );
+
+    const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+
+    const result = await listWithCursorKeyset<
+      Prisma.TmeStateWhereInput,
+      Prisma.TmeStateGetPayload<{ include: { user: true } }>,
+      LeaderboardListView
+    >({
+      prismaFindMany: args =>
+        prisma.tmeState.findMany({
+          ...(args as Prisma.TmeStateFindManyArgs),
+          include: { user: true },
+        }),
+      sortCfg: TME_LEADERBOARD_SORT_CFG,
+      cursorDefaults: TME_LEADERBOARD_CURSOR_DEFAULTS,
+      where: baseWhere,
+      orderByRaw,
+      cursor,
+      limit: take,
+      mapRow: row => ({
+        id: row.id,
+        name: row.user.name ?? null,
+        username: row.user.username,
+        avatarUrl: row.user.avatarUrl ?? '',
+        score: row.mindScore.toString(),
+      }),
+    });
+
+    logger.info('tmeLeaderboard.get.success', { count: result.data.length });
     return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;

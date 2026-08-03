@@ -63,3 +63,24 @@ export const LFA_LEADERBOARD_CURSOR_DEFAULTS: OrderSpec[] = [
   { key: 'mr', dir: 'desc' },
   { key: 'bestScoredAt', dir: 'asc' },
 ];
+
+/**
+ * MIND LEAGUE (TME) → mindScore DESC, userId ASC.
+ *
+ * İkinci kademe BENZERSİZ bir alandır (`TmeState.userId` @unique) — keyset
+ * sayfalaması bu yüzden satır atlayamaz/tekrarlayamaz. Sıralama TEK ve
+ * ALL-TIME'dır: TME'de dönem (period) kavramı yoktur, `periodType` token'ı
+ * ayıklanıp ATILIR.
+ *
+ * `ACTIVE_LEADERBOARDS`'a KASITLI OLARAK EKLENMEZ: o liste ödül dağıtım
+ * cron'unu besler ve TME hiçbir Gold/P1X/HXP/item vermez (kalıcı yasak).
+ */
+export const TME_LEADERBOARD_SORT_CFG: SortFieldConfig[] = [
+  { key: 'mindScore', type: 'number', allowCursor: true, defaultDir: 'desc' },
+  { key: 'userId', type: 'string', allowCursor: true, defaultDir: 'asc' },
+];
+
+export const TME_LEADERBOARD_CURSOR_DEFAULTS: OrderSpec[] = [
+  { key: 'mindScore', dir: 'desc' },
+  { key: 'userId', dir: 'asc' },
+];

@@ -33,6 +33,7 @@ import { consumeUserItemByCode } from '../../user/item/user.item.service';
 import { BulkJobOptions } from 'bullmq';
 import { getPoolByDeploymentSource } from '../../memoryCore/memoryCore.pool-map';
 import { remapSideForClient } from '../sanitize-side';
+import { isMovementCloseReason, tickTme } from '../../tme/tme.service';
 
 const feeCurrencyForMode = (_mode: MissionMode) => 'GOLD' as const;
 const calculateFee = (powerMultiplier: number) => 0;
@@ -335,6 +336,16 @@ export const closeActiveMission = async (data: unknown) => {
           },
         });
       }
+
+      // TRUE MIND (TME) — MOVEMENT: pozisyon kapanışı. POST-COMMIT (transaction
+      // KAPANDIKTAN sonra; tick asla bir transaction'ın içinden çağrılmaz).
+      // Guard `source` üzerinden DEĞİL, ÜRETİLEN `closeReason` üzerinden:
+      // yalnız MANUAL. LIQUIDATION / SIGNAL_CLOSE / TAKE_PROFIT / STOP_LOSS
+      // dışarıdadır — rep yalnız oyuncunun o an verdiği karardan doğar.
+      // Fire-and-forget; flag kapalıyken no-op, hata asla pozisyon yoluna taşmaz.
+      if (isMovementCloseReason(position.closeReason)) {
+        void tickTme(position.userId, 'POSITION_CLOSE');
+      }
     }
     return position;
   } catch (error) {
@@ -629,6 +640,18 @@ const processBulkClose = async (userId: string, positions: ActiveMission[], reas
     count: calculatedPositions.length,
     reason: reasonCode,
   });
+
+  // TRUE MIND (TME) — toplu kapanış TEK oyuncu kararıdır: N pozisyon kapanırsa
+  // HACİM N, CREST adımı 1 (belge §2.4). Transaction SONRASI, TEK agrege çağrı
+  // (pozisyon başına tick YOK — aksi hâlde tek tıkla N karar yazılırdı).
+  // Yalnız MANUAL kapanışlar sayılır: source === MISSION ise üretilen
+  // closeReason SIGNAL_CLOSE'dur ve hiç tick yoktur.
+  const movementCount = calculatedPositions.filter(item =>
+    isMovementCloseReason(item.updates.closeReason),
+  ).length;
+  if (movementCount > 0) {
+    void tickTme(userId, 'POSITION_CLOSE', { volume: movementCount, crestSteps: 1 });
+  }
 
   return calculatedPositions.map(c => ({ ...c.original, ...c.updates }));
 };

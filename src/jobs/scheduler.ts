@@ -14,6 +14,7 @@ import { processSeasonRollover } from './season-rollover.job';
 import { reconcileEvents } from '../features/events/events.service';
 import { grantMonthlyStipend } from '../features/vip/vip.service';
 import { settleDueConvergences } from '../features/orders/orders.service';
+import { processTmeRoll } from './tme-roll.job';
 // LFA cycle reset is now handled by lfa-leaderboard-reward.worker.ts cron jobs
 
 // Plan §60 PASS 15 — Pro tab AKTİF; marketplace cron'ları (24h stats /
@@ -286,5 +287,17 @@ export const initializeJobs = () => {
     { timezone: 'UTC' },
   );
 
-  logger.info('Scheduler service initialized. [15] jobs running.');
+  // TRUE MIND (TME) — günlük pencere devri, 15 dakikada bir. Her oyuncunun
+  // çapası farklı saattedir; bu yüzden sabit bir saat değil, `nextRollAt <= now`
+  // dar WHERE'i taranır (advisory lock + 500'lük chunk, job gövdesinde).
+  // TME_ENABLED kapalıyken hiç TmeState satırı yoktur → parti boş döner.
+  cron.schedule(
+    '*/15 * * * *',
+    async () => {
+      await processTmeRoll();
+    },
+    { timezone: 'UTC' },
+  );
+
+  logger.info('Scheduler service initialized. [16] jobs running.');
 };

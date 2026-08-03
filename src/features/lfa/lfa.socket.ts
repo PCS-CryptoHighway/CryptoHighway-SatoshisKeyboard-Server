@@ -14,6 +14,7 @@ import { tickQuest } from '../quest/quest.service';
 import { tickSeasonXp } from '../season/season.service';
 import { tickEventScore } from '../events/events.service';
 import { tickOrderContribution, recordOrderFeedEvent } from '../orders/orders.service';
+import { tickTme } from '../tme/tme.service';
 
 const PENDING_DROP_KEY = (userId: string) => `lfa:pending_drop:${userId}`;
 
@@ -158,6 +159,15 @@ export const handleLFAAction = async (
                         } catch (err) {
                             logger.error('streak.recordActivity.failed', { userId, err });
                         }
+
+                        // TRUE MIND (TME) — MOVEMENT. Kasıtlı olarak BİYOLOJİK
+                        // dalın İÇİNDE: anti-cheat flag'li koşu LFA board'una
+                        // giremediği gibi Mind League'e de giremez (aynı kapı,
+                        // tek gerçek kaynak). Kardeş tick'lerden farklı yerde
+                        // durmasının sebebi budur. Fire-and-forget; flag
+                        // kapalıyken servis içinde no-op, hata asla taşmaz.
+                        // LFA sayısal mekaniğine SIFIR temas.
+                        void tickTme(userId, 'OMEGATSU_COMPLETE');
                     }
 
                     // Resolve the drop tier into an actual item and grant it
