@@ -74,3 +74,53 @@ export const getCurrentPrice = async (symbol: string): Promise<Decimal> => {
   const price = await gridFeed.getMidPrice(symbol);
   return new Decimal(price);
 };
+
+/* ══════════════════════════════════════════════════════════════════════════ *
+ * KÜNYELİ FİYAT — "bu sayı gerçek mi, yoksa yer tutucu mu?"
+ *
+ * `getMidPrice` Redis boşsa `FALLBACK_PRICES` döner (BTC = 50.000). O sayı bir
+ * FİYAT DEĞİL, bir yer tutucudur; ama çağıranların hiçbiri ayırt edemiyordu ve
+ * onunla PARA HAREKETİ yapılıyordu:
+ *   • `activeMission.worker` uydurma fiyattan LİKİDE EDİYORDU,
+ *   • `harvestOpenProfits` uydurma fiyattan KÂR ÖDÜYORDU (ATTACK pozisyonunda
+ *     50.000 devasa sahte kâr üretir ve harvest deliği yüzünden geri alınmaz),
+ *   • `getActiveMissionsWithPnl` ekrana uydurma uPNL basıyordu.
+ * `liquidation-price-source.ts` bu durumu zaten "karar için ölümcül" diye
+ * yazıya geçirmişti.
+ *
+ * ADDITIVE: `getMidPrice` / `getCurrentPrice` DEĞİŞMEDİ (dokunmak, fiyat
+ * okuyan her yolu tek seferde değiştirmek olurdu). Para hareketi yapan
+ * çağıranlar bu fonksiyona geçer ve `source === 'FALLBACK'` gördüğünde
+ * İŞLEM YAPMAZ.
+ *
+ * Sözlük çakışması notu: `liquidation-price-source.ts` içindeki
+ * `PriceSource = 'LIVE_STREAM' | 'PROXY_CACHE'` KAYNAK KANALINI adlandırır;
+ * buradaki `'PROXY' | 'FALLBACK'` ise GERÇEKLİK künyesidir ("ölçüldü" vs
+ * "yer tutucu"). İki ayrı soru, iki ayrı alan — `side` sözlüğünün bedelini bir
+ * kez ödedik, aynı tuzağa isim benzerliğiyle düşülmesin diye yazılıdır.
+ * ══════════════════════════════════════════════════════════════════════════ */
+export type QuotedPriceSource = 'PROXY' | 'FALLBACK';
+
+export type QuotedPrice = {
+  price: Decimal;
+  source: QuotedPriceSource;
+};
+
+export const getQuotedPrice = async (symbol: string): Promise<QuotedPrice> => {
+  const sym = symbol.toUpperCase();
+  const coinId = SYMBOL_MAP[sym];
+  if (!coinId) throw new Error(`Unknown symbol: ${sym}`);
+
+  const cached = await redisClient.get(`proxy:price:${coinId}`);
+  if (cached) {
+    const parsed = parseFloat(cached);
+    if (!isNaN(parsed) && parsed > 0) {
+      return { price: new Decimal(parsed), source: 'PROXY' };
+    }
+  }
+
+  const fallback = FALLBACK_PRICES[coinId];
+  if (fallback) return { price: new Decimal(fallback), source: 'FALLBACK' };
+
+  throw new Error(`Failed to fetch price for ${sym}: No proxy or fallback data.`);
+};

@@ -19,7 +19,10 @@ const router = Router();
  * @openapi
  * /active-intel/{id}:
  *   put:
- *     summary: Active mission'a deployment ekle
+ *     summary: Pozisyonun TP/SL tetik seviyelerini kur/değiştir/temizle (TAM DEĞİŞTİRME)
+ *     description: >
+ *       Gövdede olmayan alan null yazılır (temizlenir); boş gövde `{}` ikisini
+ *       birden kaldırır. `X-TpSl-Semantics: 2` başlığı ZORUNLUDUR.
  *     tags: [Leverage]
  *     parameters:
  *       - in: path
@@ -27,26 +30,37 @@ const router = Router();
  *         required: true
  *         schema:
  *           type: string
+ *       - in: header
+ *         name: X-TpSl-Semantics
+ *         required: true
+ *         schema:
+ *           type: string
+ *           enum: ['2']
  *     requestBody:
- *       required: true
+ *       required: false
  *       content:
  *         application/json:
  *           schema:
  *             type: object
- *             required: [amount]
  *             properties:
- *               amount:
- *                 type: number
- *               powerMultiplier:
- *                 type: integer
+ *               takeProfitPrice:
+ *                 type: string
+ *                 nullable: true
+ *               stopLossPrice:
+ *                 type: string
+ *                 nullable: true
  *     responses:
  *       200:
- *         description: Deployment eklendi
+ *         description: TP/SL yazıldı (band + willTriggerImmediately ile)
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/DataResponse'
  */
+// Gövde doğrulaması BİLEREK handler'ın içinde (`parseUpdateTpSlBody`):
+// buradaki genel `validator()` `code`'suz `HttpError(400, …)` üretir ve
+// `errorMiddleware` onu `UNKNOWN_ERROR`'a düşürür ⇒ sözleşmede yazan
+// `TP_SL_INVALID_LEVEL` hiç çıkamazdı. Kod taşıyan tek parse noktası şemadadır.
 router.put('/:id', addOrderHandler);
 
 /**

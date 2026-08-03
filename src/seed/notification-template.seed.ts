@@ -172,6 +172,47 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     ]
   },
 
+  // 7b. Pozisyon kapanışları (Trade)
+  //
+  // `trade_position_closed` YALNIZ MANUAL kapanışta gönderilir. TP/SL
+  // kapanışları oyuncunun O AN verdiği karar değildir: uygulamayı açtığında
+  // pozisyonun kaybolmuş olması haber DEĞİLDİR, bir stop'un çalıştığı
+  // SÖYLENİR. Şablon satırı yoksa `sendNotification` sessizce `logger.error`
+  // basıp döner — yani bildirim ölü doğar; bu yüzden şablonlar kodla AYNI
+  // dalgada tanımlanır.
+  {
+    key: 'trade_tp_hit',
+    deepLink: '/terminal',
+    variants: [
+      {
+        locale: 'tr-TR',
+        title: 'Kar al seviyesi calisti',
+        body: '{{symbol}} pozisyonun {{level}} seviyesinde kapandi (dolum {{price}}). Simulasyon.',
+      },
+      {
+        locale: 'en-US',
+        title: 'Take profit hit',
+        body: 'Your {{symbol}} position closed at your {{level}} level (filled at {{price}}). Simulated.',
+      },
+    ],
+  },
+  {
+    key: 'trade_sl_hit',
+    deepLink: '/terminal',
+    variants: [
+      {
+        locale: 'tr-TR',
+        title: 'Zarar durdur calisti',
+        body: '{{symbol}} pozisyonun {{level}} seviyesinde kapandi (dolum {{price}}). Simulasyon.',
+      },
+      {
+        locale: 'en-US',
+        title: 'Stop loss hit',
+        body: 'Your {{symbol}} position closed at your {{level}} level (filled at {{price}}). Simulated.',
+      },
+    ],
+  },
+
   // 8. Intel (Missions)
   {
     key: 'mission_created',

@@ -1,415 +1,568 @@
+/**
+ * WORKER OTOMASYONU — LIMIT dolumu + otomatik kapanış (TP / SL / LIKİDASYON).
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * BU DOSYA NEDEN YENİDEN YAZILDI (silinmedi)
+ *
+ * Önceki hâli 114 gündür ölüydü: `a30a24c` `src/workers/order.worker` →
+ * `deployment.worker`, `src/workers/position.worker` → `activeMission.worker`,
+ * `leverage/position/position.service` → `activeMission/activeMission.service`
+ * yeniden adlandırmasını yaptı ama test import'larını güncellemedi. 4 test HİÇ
+ * çalışmadı ⇒ TP/SL/LİKİDASYON otomasyonunun TEK davranışsal testi yoktu.
+ * Özellik duruyor, yalnız adı ve iç akışı değişti ⇒ karar: (c) YENİDEN YAZ.
+ *
+ * ESKİ TESTİN VARSAYIMI ARTIK GEÇERSİZ: worker'lar Binance ws mesajı
+ * (`handlePriceMessage({s,b,a})`) tüketmiyor; Grid Feed'i POLL ediyorlar
+ * (`getCurrentPrice` / `getQuotedPrice`). Bu yüzden sürüş noktası değişti,
+ * ölçülen davranış değişmedi.
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * KAPATILAN SOMUT DELİK — LIMIT DOLUM YÖNÜ
+ *
+ * `deployment.worker.ts:206-209` `shouldFillLimitOrder`'a `dictionary:
+ * orderDictionary(ord)` geçer ve `:156` select'inde `sideSemantics: true`
+ * vardır. Bugüne kadar bu ÇAĞRI YERİNİ hiçbir test kapsamıyordu:
+ * `tests/side/side.limit-fill.test.ts` SAF fonksiyonu ölçüyor, worker'ı hiç
+ * kurmuyor. Yani `dictionary` argümanı `'V1'` diye sabitlense ya da select'ten
+ * `sideSemantics` silinse HİÇBİR test kırmızıya dönmezdi — V2 istemcisinin
+ * limitleri ters yönde dolardı ve ağ sessiz kalırdı. Aşağıdaki V1/V2 çifti
+ * tam olarak bu iki mutasyonu yakalar.
+ */
+
+// `start()` polling kurmadan erken dönsün (timer sızıntısı yok, davranış aynı).
+process.env.GRID_STREAM_ENABLED = 'false';
+// Gözlem penceresi KAPALI ⇒ likidasyon dalı doğrudan değerlendirilir.
+// (Pencerenin kendisi `tests/side/side.liquidation-two-paths.test.ts`'te pinli.)
+process.env.LIQUIDATION_OBSERVE_ONLY_MS = '0';
+
 jest.mock('bullmq', () => ({
   Queue: class {
     add = jest.fn().mockResolvedValue(undefined);
     addBulk = jest.fn().mockResolvedValue(undefined);
+    close = jest.fn().mockResolvedValue(undefined);
   },
-  Worker: class {},
+  Worker: class {
+    on() {
+      return this;
+    }
+    close = jest.fn().mockResolvedValue(undefined);
+  },
 }));
 
 jest.mock('../../src/core/config/redis', () => ({
-  publisher: {
-    publish: jest.fn().mockResolvedValue(1),
-  },
-  subscriber: {
-    subscribe: jest.fn().mockResolvedValue(undefined),
-    unsubscribe: jest.fn().mockResolvedValue(undefined),
-  },
+  __esModule: true,
+  default: { get: jest.fn(), set: jest.fn(), del: jest.fn(), isOpen: false },
+  redisOptions: { url: 'redis://localhost:6379' },
+  publisher: { publish: jest.fn().mockResolvedValue(1), setEx: jest.fn().mockResolvedValue('OK') },
+  subscriber: { subscribe: jest.fn(), unsubscribe: jest.fn(), isOpen: false },
 }));
 
 jest.mock('../../src/features/notification/notification.queue', () => ({
+  NOTIFICATION_QUEUE_NAME: 'notification-event-queue',
+  notificationQueue: { add: jest.fn().mockResolvedValue(undefined) },
   sendNotificationEvent: jest.fn().mockResolvedValue(undefined),
+  sendNotificationEventBulk: jest.fn().mockResolvedValue(undefined),
 }));
 
 jest.mock('../../src/features/leaderboard/leaderboard.queue', () => ({
   LEADERBOARD_QUEUE_NAME: 'leaderboard_entry',
-  leaderboardQueue: {
-    add: jest.fn().mockResolvedValue(undefined),
-    addBulk: jest.fn().mockResolvedValue(undefined),
-  },
+  leaderboardQueue: { add: jest.fn().mockResolvedValue(undefined), addBulk: jest.fn() },
 }));
 
-import request from 'supertest';
-import { PositionCloseReason, PositionStatus } from '@prisma/client';
+jest.mock('../../src/features/leverage/data-provider/grid-feed.service', () => ({
+  getCurrentPrice: jest.fn(),
+  getQuotedPrice: jest.fn(),
+}));
 
-import app from '../../src/app';
+jest.mock('../../src/features/quest/quest.service', () => ({
+  tickQuest: jest.fn().mockResolvedValue(undefined),
+}));
+jest.mock('../../src/features/season/season.service', () => ({
+  tickSeasonXp: jest.fn().mockResolvedValue(undefined),
+}));
+jest.mock('../../src/features/events/events.service', () => ({
+  tickEventScore: jest.fn().mockResolvedValue(undefined),
+}));
+jest.mock('../../src/features/orders/orders.service', () => ({
+  tickOrderContribution: jest.fn().mockResolvedValue(undefined),
+  recordOrderFeedEvent: jest.fn().mockResolvedValue(undefined),
+}));
+jest.mock('../../src/features/tme/tme.service', () => ({
+  tickTme: jest.fn().mockResolvedValue(undefined),
+  isMovementCloseReason: (r: unknown) => r === 'MANUAL',
+}));
+
+import { Decimal } from '@prisma/client/runtime/library';
 import prisma from '../../src/core/config/db';
-import { seed } from '../seed/seed.start';
 import { resetDatabase } from '../utils/resetDatabase';
-import { signInAs, bearerToken, TestAuthSession } from '../helpers/auth';
-import { OrderWorker } from '../../src/workers/order.worker';
-import { PositionWorker } from '../../src/workers/position.worker';
-import { createPositionWithEvent } from '../../src/features/leverage/position/position.service';
+import { DeploymentWorker } from '../../src/workers/deployment.worker';
+import { ActiveMissionWorker } from '../../src/workers/activeMission.worker';
+import { createActiveMissionWithEvent } from '../../src/features/leverage/activeMission/activeMission.service';
+import { createOrder } from '../../src/features/leverage/deployment/deployment.service';
+import {
+  getCurrentPrice,
+  getQuotedPrice,
+} from '../../src/features/leverage/data-provider/grid-feed.service';
+import { __resetObserveWindowForTests } from '../../src/features/leverage/activeMission/liquidation.safety';
+import { sendNotificationEvent } from '../../src/features/notification/notification.queue';
 
-const USER_1_ID = 'LYoOFYZey8YU7c7rIoGTCw5QpJU2';
-const GOLD_ITEM_ID = 'leverage-worker-gold-item';
+const mockedPrice = getCurrentPrice as jest.Mock;
+const mockedQuoted = getQuotedPrice as jest.Mock;
+const mockedNotify = sendNotificationEvent as jest.Mock;
 
-const logger = {
-  info: jest.fn(),
-  warn: jest.fn(),
-  error: jest.fn(),
-  debug: jest.fn(),
-};
-
-const pub = {
-  publish: jest.fn().mockResolvedValue(1),
-};
-
+const logger = { info: jest.fn(), warn: jest.fn(), error: jest.fn(), debug: jest.fn() };
+const pub = { publish: jest.fn().mockResolvedValue(1), setEx: jest.fn().mockResolvedValue('OK') };
 const sub = {
   subscribe: jest.fn().mockResolvedValue(undefined),
   unsubscribe: jest.fn().mockResolvedValue(undefined),
 };
 
-async function getMemoryCore(userId: string) {
-  const memoryCore = await prisma.memoryCore.findUnique({
-    where: { userId },
-    include: { poolBalances: true },
-  });
-  if (!memoryCore) throw new Error(`memoryCore not found for user ${userId}`);
-  const mainPool = memoryCore.poolBalances.find(p => p.pool === 'MAIN');
-  if (!mainPool) throw new Error(`MAIN pool not found for memoryCore ${memoryCore.id}`);
-  return {
-    ...memoryCore,
-    usdBalance: mainPool.usdBalance,
-    usdReserved: mainPool.usdReserved,
-  };
-}
+let seq = 0;
+const uid = (tag: string) => `lvwk${String(++seq).padStart(3, '0')}${tag}`.slice(0, 40);
 
-async function waitFor<T>(fn: () => Promise<T>, check: (v: T) => boolean, maxTry = 20, ms = 100) {
-  for (let i = 0; i < maxTry; i++) {
-    const val = await fn();
-    if (check(val)) return val;
-    await new Promise(res => setTimeout(res, ms));
-  }
-  return fn();
-}
+/**
+ * HER TESTE AYRI SEMBOL.
+ *
+ * Worker'lar `loadOpenMissions` / `loadPendingLimitOrders` ile TÜM tabloyu
+ * yükler — ortak sembolde önceki testlerden kalan açık satırlar sonraki testin
+ * tick'inde de değerlendirilir ve fire-and-forget kapanışları test sınırını
+ * aşar (gözlenen: sızıntı). Satır SİLMEK yerine sembol ayrıştırılır: hem
+ * izolasyon sağlanır hem de gerçek üretim yolu (sembol bazlı cache) sürülür.
+ */
+let SYMBOL = 'BTCUSDT';
+const nextSymbol = () => `T${String(++seq).padStart(4, '0')}USDT`;
 
-async function seedGoldForUser(userId: string, quantity: number) {
-  await prisma.item.upsert({
-    where: { id: GOLD_ITEM_ID },
-    update: {},
-    create: {
-      id: GOLD_ITEM_ID,
-      name: 'Gold Fee Item',
-      imageUrl: 'https://example.com/gold.png',
-      itemCode: 'GOLD',
-      consumable: false,
-      description: 'Fee item for worker leverage tests',
+async function mkUser(tag: string): Promise<string> {
+  const id = uid(tag);
+  await prisma.user.create({
+    data: {
+      id,
+      username: id.toLowerCase(),
+      email: `${id.toLowerCase()}@cryptohighway.com`,
+      name: id,
+      identities: { email: [`${id.toLowerCase()}@cryptohighway.com`] },
+      provider: 'password',
+      platform: 'IOS',
+      isVerified: true,
       status: 'ACTIVE',
     },
   });
+  return id;
+}
 
-  await prisma.userItem.upsert({
-    where: {
-      user_item_unique_user_item: {
-        userId,
-        itemId: GOLD_ITEM_ID,
-        level: 0,
-      },
-    },
-    update: { quantity },
-    create: {
-      userId,
-      itemId: GOLD_ITEM_ID,
-      quantity,
-      level: 0,
-    },
+async function mkCore(userId: string, balance = 10_000) {
+  const core = await prisma.memoryCore.create({
+    data: { userId, p1xBalance: balance, strategyMode: 'BARBELL' },
   });
+  await prisma.memoryCorePoolBalance.create({
+    data: { memoryCoreId: core.id, pool: 'MAIN', p1xBalance: balance, p1xReserved: 0 },
+  });
+  return core;
 }
 
-const ALL_POOLS = ['MAIN', 'ACTIVITY', 'TERMINAL', 'MARKET'] as const;
-
-async function ensureMemoryCorePoolState(memoryCore: {
-  id: string;
-  usdBalance?: string | number;
-  usdReserved?: string | number;
-}) {
-  const mainBalance = memoryCore.usdBalance ?? 0;
-  const mainReserved = memoryCore.usdReserved ?? 0;
-
-  for (const pool of ALL_POOLS) {
-    await prisma.memoryCorePoolBalance.upsert({
-      where: {
-        memoryCoreId_pool: {
-          memoryCoreId: memoryCore.id,
-          pool,
-        },
-      },
-      update: {},
-      create: {
-        memoryCoreId: memoryCore.id,
-        pool,
-        usdBalance: pool === 'MAIN' ? mainBalance : 0,
-        usdReserved: pool === 'MAIN' ? mainReserved : 0,
-      },
-    });
-
-    await prisma.memoryCoreDistribution.upsert({
-      where: {
-        memoryCoreId_pool: {
-          memoryCoreId: memoryCore.id,
-          pool,
-        },
-      },
-      update: {},
-      create: {
-        memoryCoreId: memoryCore.id,
-        pool,
-        percentage: pool === 'MAIN' ? 100 : 0,
-      },
-    });
-  }
-}
-
-async function seedMemoryCoreForUser(userId: string) {
-  const memoryCore = await prisma.memoryCore.upsert({
+async function pool(userId: string) {
+  const core = await prisma.memoryCore.findUniqueOrThrow({
     where: { userId },
-    update: {},
-    create: {
-      id: `memoryCore-${userId}`,
-      userId,
-      mode: 'CROSS',
-      distributionType: 'MANUAL',
-    },
+    include: { poolBalances: true },
   });
+  const main = core.poolBalances.find(p => p.pool === 'MAIN')!;
+  return { balance: Number(main.p1xBalance), reserved: Number(main.p1xReserved) };
+}
 
-  await ensureMemoryCorePoolState({
-    id: memoryCore.id,
-    usdBalance: 1000,
-    usdReserved: 0,
+/** LIMIT emri — `sideSemantics` işareti opsiyonel (NULL ⇒ V1). */
+async function mkLimitOrder(
+  userId: string,
+  patch: {
+    side?: 'ATTACK' | 'REINFORCE';
+    price?: string;
+    sideSemantics?: 'V1' | 'V2';
+    baseEnergy?: string;
+    powerMultiplier?: number;
+  } = {},
+) {
+  return createOrder({
+    userId,
+    symbol: SYMBOL,
+    side: patch.side ?? 'REINFORCE',
+    type: 'LIMIT',
+    mode: 'MARKET',
+    price: patch.price ?? '100',
+    baseEnergy: patch.baseEnergy ?? '100',
+    powerMultiplier: patch.powerMultiplier ?? 10,
+    source: 'MARKETPLACE',
+    ...(patch.sideSemantics ? { sideSemantics: patch.sideSemantics } : {}),
   });
 }
 
-describe('Leverage Worker MemoryCore Flow', () => {
-  let user: TestAuthSession;
+/** Açık pozisyon — TP/SL alanları doğrudan yazılabilir. */
+async function mkPosition(
+  userId: string,
+  patch: {
+    side?: 'ATTACK' | 'REINFORCE';
+    entry?: number;
+    margin?: number;
+    leverage?: number;
+    takeProfit?: string | null;
+    stopLoss?: string | null;
+  } = {},
+) {
+  const margin = patch.margin ?? 100;
+  const leverage = patch.leverage ?? 10;
+  return prisma.activeMission.create({
+    data: {
+      userId,
+      symbol: SYMBOL,
+      side: patch.side ?? 'REINFORCE',
+      powerMultiplier: leverage,
+      deploymentIndex: new Decimal(patch.entry ?? 100),
+      energyP1x: new Decimal(margin * leverage),
+      baseEnergy: new Decimal(margin),
+      status: 'OPEN',
+      mode: 'MARKET',
+      source: 'MARKETPLACE',
+      takeProfit: patch.takeProfit ? new Decimal(patch.takeProfit) : null,
+      stopLoss: patch.stopLoss ? new Decimal(patch.stopLoss) : null,
+    },
+  });
+}
 
-  beforeEach(async () => {
-    jest.clearAllMocks();
-    await resetDatabase();
-    await seed();
-    await seedMemoryCoreForUser(USER_1_ID);
-    await seedGoldForUser(USER_1_ID, 1000);
-    user = await signInAs('user@cryptohighway.com');
-  }, 60000);
+/** Emir worker'ı — GERÇEK prisma + GERÇEK pozisyon açma servisi. */
+async function bootDeploymentWorker() {
+  const worker = new DeploymentWorker({
+    prisma,
+    logger,
+    publisher: pub,
+    subscriber: sub,
+    createActiveMissionWithEvent,
+  });
+  await worker.start(); // GRID_STREAM_ENABLED=false ⇒ polling kurulmaz
+  return worker;
+}
 
-  it('LIMIT order should be auto-filled by OrderWorker and move reserved -> position', async () => {
-    const memoryCoreBefore = await getMemoryCore(USER_1_ID);
+/** Pozisyon worker'ı — `closeActiveMission` MOCK'LANMAZ, para gerçekten hareket eder. */
+async function bootMissionWorker() {
+  __resetObserveWindowForTests();
+  const worker = new ActiveMissionWorker({ prisma, logger, publisher: pub, subscriber: sub });
+  await worker.start();
+  await call(worker, 'loadOpenMissions');
+  return worker;
+}
 
-    const createRes = await request(app)
-      .post('/orders')
-      .set('Authorization', bearerToken(user.idToken))
-      .send({
-        symbol: 'BTCUSDT',
-        side: 'LONG',
-        type: 'LIMIT',
-        mode: 'MARKET',
-        price: '100',
-        marginUsd: '100',
-        leverage: 50,
-      });
-    expect(createRes.status).toBe(201);
-    const orderId = createRes.body.data.id;
+/**
+ * `safeClose` fire-and-forget (`void`) ve GERÇEK DB yazıyor — mikro-görev
+ * kuyruğunu boşaltmak YETMEZ, satırın durulmasını beklemek gerekir.
+ */
+/** Pozisyon CLOSED olana kadar bekler; olmazsa son hâli döner (test assert eder). */
+const waitClosed = async (id: string, tries = 60) => {
+  for (let i = 0; i < tries; i++) {
+    const row = await prisma.activeMission.findUniqueOrThrow({ where: { id } });
+    if (row.status === 'CLOSED') return row;
+    await new Promise(r => setTimeout(r, 25));
+  }
+  return prisma.activeMission.findUniqueOrThrow({ where: { id } });
+};
 
-    const memoryCoreAfterCreate = await getMemoryCore(USER_1_ID);
-    expect(Number(memoryCoreAfterCreate.usdBalance)).toBe(Number(memoryCoreBefore.usdBalance) - 100);
-    expect(Number(memoryCoreAfterCreate.usdReserved)).toBe(Number(memoryCoreBefore.usdReserved) + 100);
+/** Pozisyonun AÇIK KALDIĞINI kanıtla — sessiz bir pencere boyunca bekle. */
+const waitStillOpen = async (id: string, windowMs = 400) => {
+  await new Promise(r => setTimeout(r, windowMs));
+  return prisma.activeMission.findUniqueOrThrow({ where: { id } });
+};
 
-    const orderWorker = new OrderWorker({
-      prisma,
-      logger,
-      publisher: pub,
-      subscriber: sub,
-      createPositionWithEvent,
-    });
+/** Private metodu `this` bağını KORUYARAK çağırır (detach edilirse `this` kaybolur). */
+const call = (o: unknown, k: string, ...args: unknown[]): Promise<unknown> =>
+  (o as Record<string, (...a: unknown[]) => Promise<unknown>>)[k](...args);
 
-    await (orderWorker as any).loadPendingLimitOrders();
-    await (orderWorker as any).handlePriceMessage({
-      s: 'BTCUSDT',
-      b: '99',
-      a: '99',
-    });
+beforeAll(async () => {
+  await resetDatabase();
+}, 120000);
 
-    const order = await waitFor(
-      () => prisma.order.findUnique({ where: { id: orderId } }),
-      o => !!o && o.status === 'FILLED',
-    );
-    expect(order?.status).toBe('FILLED');
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockedPrice.mockResolvedValue(new Decimal(100));
+  mockedQuoted.mockResolvedValue({ price: new Decimal(100), source: 'PROXY' });
+  __resetObserveWindowForTests();
+  SYMBOL = nextSymbol();
+});
 
-    const position = await prisma.position.findUnique({ where: { orderId } });
-    expect(position).toBeTruthy();
-    expect(position?.status).toBe('OPEN');
+afterAll(async () => {
+  delete process.env.GRID_STREAM_ENABLED;
+  delete process.env.LIQUIDATION_OBSERVE_ONLY_MS;
+  await prisma.$disconnect();
+});
 
-    const memoryCoreAfterFill = await getMemoryCore(USER_1_ID);
-    expect(Number(memoryCoreAfterFill.usdBalance)).toBe(900);
-    expect(Number(memoryCoreAfterFill.usdReserved)).toBe(0);
+// ═════════════════════════════════════════════════════════════════════════════
+// A. DeploymentWorker — LIMIT dolumu
+// ═════════════════════════════════════════════════════════════════════════════
+describe('DeploymentWorker — LIMIT emri otomatik dolumu', () => {
+  it('lehte fiyatta emir DOLAR: rezerv → pozisyon, emir FILLED', async () => {
+    const u = await mkUser('fill');
+    await mkCore(u);
+    const order = await mkLimitOrder(u); // V1 REINFORCE, limit 100
+    expect(await pool(u)).toEqual({ balance: 9900, reserved: 100 });
+
+    const worker = await bootDeploymentWorker();
+    mockedPrice.mockResolvedValue(new Decimal(105)); // V1 REINFORCE ⇒ mid ≥ limit
+    await call(worker, 'pollPrices');
+
+    const after = await prisma.deployment.findUniqueOrThrow({ where: { id: order.id } });
+    expect(after.status).toBe('FILLED');
+    expect(Number(after.filledPrice)).toBe(105);
+    expect(after.triggeredAt).not.toBeNull();
+
+    const pos = await prisma.activeMission.findFirstOrThrow({ where: { orderId: order.id } });
+    expect(pos.status).toBe('OPEN');
+    expect(Number(pos.deploymentIndex)).toBe(105); // dolum TICK fiyatından
+    // Teminat rezervden ÇEKİLDİ.
+    expect(await pool(u)).toEqual({ balance: 9900, reserved: 0 });
   });
 
-  it('PositionWorker should auto-close on TAKE_PROFIT and increase memoryCore', async () => {
-    const createRes = await request(app)
-      .post('/orders')
-      .set('Authorization', bearerToken(user.idToken))
-      .send({
-        symbol: 'BTCUSDT',
-        side: 'LONG',
-        type: 'LIMIT',
-        mode: 'MARKET',
-        price: '100',
-        marginUsd: '100',
-        leverage: 100,
-      });
-    expect(createRes.status).toBe(201);
-    const orderId = createRes.body.data.id;
+  it('aleyhte fiyatta emir DOLMAZ: PENDING kalır, rezerv durur', async () => {
+    const u = await mkUser('nofill');
+    await mkCore(u);
+    const order = await mkLimitOrder(u); // V1 REINFORCE, limit 100
 
-    const orderWorker = new OrderWorker({
-      prisma,
-      logger,
-      publisher: pub,
-      subscriber: sub,
-      createPositionWithEvent,
-    });
-    await (orderWorker as any).loadPendingLimitOrders();
-    await (orderWorker as any).handlePriceMessage({ s: 'BTCUSDT', b: '100', a: '100' });
+    const worker = await bootDeploymentWorker();
+    mockedPrice.mockResolvedValue(new Decimal(95)); // mid < limit ⇒ dolmaz
+    await call(worker, 'pollPrices');
 
-    const position = await waitFor(
-      () => prisma.position.findUnique({ where: { orderId } }),
-      p => !!p && p.status === 'OPEN',
+    expect((await prisma.deployment.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(
+      'PENDING',
     );
-    expect(position).toBeTruthy();
-
-    const addTpRes = await request(app)
-      .put(`/positions/${position!.id}`)
-      .set('Authorization', bearerToken(user.idToken))
-      .send({ takeProfitPrice: '110' });
-    expect(addTpRes.status).toBe(200);
-
-    const positionWorker = new PositionWorker({
-      prisma,
-      logger,
-      publisher: pub,
-      subscriber: sub,
-    });
-    await (positionWorker as any).loadOpenPositions();
-    (positionWorker as any).handlePriceMessage({ s: 'BTCUSDT', b: '110', a: '110' });
-
-    const closed = await waitFor(
-      () => prisma.position.findUnique({ where: { id: position!.id } }),
-      p => !!p && p.status === PositionStatus.CLOSED,
-    );
-
-    expect(closed?.status).toBe(PositionStatus.CLOSED);
-    expect(closed?.closeReason).toBe(PositionCloseReason.TAKE_PROFIT);
-
-    const memoryCore = await getMemoryCore(USER_1_ID);
-    expect(Number(memoryCore.usdReserved)).toBe(0);
-    expect(Number(memoryCore.usdBalance)).toBeGreaterThan(900);
+    expect(await prisma.activeMission.count({ where: { orderId: order.id } })).toBe(0);
+    expect(await pool(u)).toEqual({ balance: 9900, reserved: 100 });
   });
 
-  it('PositionWorker should auto-close on STOP_LOSS and memoryCore should reflect loss', async () => {
-    const createRes = await request(app)
-      .post('/orders')
-      .set('Authorization', bearerToken(user.idToken))
-      .send({
-        symbol: 'BTCUSDT',
-        side: 'LONG',
-        type: 'LIMIT',
-        mode: 'MARKET',
-        price: '100',
-        marginUsd: '100',
-        leverage: 100,
-      });
-    expect(createRes.status).toBe(201);
-    const orderId = createRes.body.data.id;
+  it('dolum bildirimi gider (trade_order_filled)', async () => {
+    const u = await mkUser('notif');
+    await mkCore(u);
+    await mkLimitOrder(u);
+    const worker = await bootDeploymentWorker();
+    mockedPrice.mockResolvedValue(new Decimal(105));
+    await call(worker, 'pollPrices');
 
-    const orderWorker = new OrderWorker({
-      prisma,
-      logger,
-      publisher: pub,
-      subscriber: sub,
-      createPositionWithEvent,
-    });
-    await (orderWorker as any).loadPendingLimitOrders();
-    await (orderWorker as any).handlePriceMessage({ s: 'BTCUSDT', b: '100', a: '100' });
-
-    const position = await waitFor(
-      () => prisma.position.findUnique({ where: { orderId } }),
-      p => !!p && p.status === 'OPEN',
+    expect(mockedNotify).toHaveBeenCalledWith(
+      expect.objectContaining({ templateKey: 'trade_order_filled', userId: u }),
     );
-    expect(position).toBeTruthy();
-
-    const addSlRes = await request(app)
-      .put(`/positions/${position!.id}`)
-      .set('Authorization', bearerToken(user.idToken))
-      .send({ stopLossPrice: '99.5' });
-    expect(addSlRes.status).toBe(200);
-
-    const positionWorker = new PositionWorker({
-      prisma,
-      logger,
-      publisher: pub,
-      subscriber: sub,
-    });
-    await (positionWorker as any).loadOpenPositions();
-    (positionWorker as any).handlePriceMessage({ s: 'BTCUSDT', b: '99.5', a: '99.5' });
-
-    const closed = await waitFor(
-      () => prisma.position.findUnique({ where: { id: position!.id } }),
-      p => !!p && p.status === PositionStatus.CLOSED,
-    );
-
-    expect(closed?.status).toBe(PositionStatus.CLOSED);
-    expect(closed?.closeReason).toBe(PositionCloseReason.STOP_LOSS);
-
-    const memoryCore = await getMemoryCore(USER_1_ID);
-    expect(Number(memoryCore.usdReserved)).toBe(0);
-    expect(Number(memoryCore.usdBalance)).toBe(950);
   });
 
-  it('PositionWorker should auto-close on LIQUIDATION', async () => {
-    const createRes = await request(app)
-      .post('/orders')
-      .set('Authorization', bearerToken(user.idToken))
-      .send({
-        symbol: 'BTCUSDT',
-        side: 'LONG',
-        type: 'LIMIT',
-        mode: 'MARKET',
-        price: '100',
-        marginUsd: '100',
-        leverage: 100,
-      });
-    expect(createRes.status).toBe(201);
-    const orderId = createRes.body.data.id;
+  /* ── SÖZLÜK KAPISI — `orderDictionary(ord)` çağrı yerinin TEK testi ────── */
+  describe('dolum YÖNÜ emrin KALICI sözlük işaretinden okunur', () => {
+    it('mid > limit: V1 REINFORCE DOLAR, V2 REINFORCE DOLMAZ', async () => {
+      const u = await mkUser('dictup');
+      await mkCore(u, 100_000);
+      const v1 = await mkLimitOrder(u, { sideSemantics: 'V1' });
+      const v2 = await mkLimitOrder(u, { sideSemantics: 'V2' });
 
-    const orderWorker = new OrderWorker({
-      prisma,
-      logger,
-      publisher: pub,
-      subscriber: sub,
-      createPositionWithEvent,
+      const worker = await bootDeploymentWorker();
+      mockedPrice.mockResolvedValue(new Decimal(105));
+      await call(worker, 'pollPrices');
+
+      expect((await prisma.deployment.findUniqueOrThrow({ where: { id: v1.id } })).status).toBe(
+        'FILLED',
+      );
+      expect((await prisma.deployment.findUniqueOrThrow({ where: { id: v2.id } })).status).toBe(
+        'PENDING',
+      );
     });
-    await (orderWorker as any).loadPendingLimitOrders();
-    await (orderWorker as any).handlePriceMessage({ s: 'BTCUSDT', b: '100', a: '100' });
 
-    const position = await waitFor(
-      () => prisma.position.findUnique({ where: { orderId } }),
-      p => !!p && p.status === 'OPEN',
-    );
-    expect(position).toBeTruthy();
+    it('mid < limit: V2 REINFORCE DOLAR, V1 REINFORCE DOLMAZ (ayna)', async () => {
+      const u = await mkUser('dictdn');
+      await mkCore(u, 100_000);
+      const v1 = await mkLimitOrder(u, { sideSemantics: 'V1' });
+      const v2 = await mkLimitOrder(u, { sideSemantics: 'V2' });
 
-    const positionWorker = new PositionWorker({
-      prisma,
-      logger,
-      publisher: pub,
-      subscriber: sub,
+      const worker = await bootDeploymentWorker();
+      mockedPrice.mockResolvedValue(new Decimal(95));
+      await call(worker, 'pollPrices');
+
+      expect((await prisma.deployment.findUniqueOrThrow({ where: { id: v1.id } })).status).toBe(
+        'PENDING',
+      );
+      expect((await prisma.deployment.findUniqueOrThrow({ where: { id: v2.id } })).status).toBe(
+        'FILLED',
+      );
     });
-    await (positionWorker as any).loadOpenPositions();
-    (positionWorker as any).handlePriceMessage({ s: 'BTCUSDT', b: '99', a: '99' });
 
-    const closed = await waitFor(
-      () => prisma.position.findUnique({ where: { id: position!.id } }),
-      p => !!p && p.status === PositionStatus.CLOSED,
+    it('ATTACK aynı sözlükte TERS taraftadır (V1: mid ≤ limit)', async () => {
+      const u = await mkUser('dictatk');
+      await mkCore(u, 100_000);
+      const atk = await mkLimitOrder(u, { side: 'ATTACK', sideSemantics: 'V1' });
+      const rein = await mkLimitOrder(u, { side: 'REINFORCE', sideSemantics: 'V1' });
+
+      const worker = await bootDeploymentWorker();
+      mockedPrice.mockResolvedValue(new Decimal(95));
+      await call(worker, 'pollPrices');
+
+      expect((await prisma.deployment.findUniqueOrThrow({ where: { id: atk.id } })).status).toBe(
+        'FILLED',
+      );
+      expect((await prisma.deployment.findUniqueOrThrow({ where: { id: rein.id } })).status).toBe(
+        'PENDING',
+      );
+    });
+
+    it('işaretsiz (NULL) emir V1 sayılır — bugünkü davranış birebir korunur', async () => {
+      const u = await mkUser('dictnull');
+      await mkCore(u);
+      const order = await mkLimitOrder(u); // sideSemantics gönderilmedi
+      const row = await prisma.deployment.findUniqueOrThrow({ where: { id: order.id } });
+      expect(row.sideSemantics).toBeNull();
+
+      const worker = await bootDeploymentWorker();
+      mockedPrice.mockResolvedValue(new Decimal(105));
+      await call(worker, 'pollPrices');
+
+      expect((await prisma.deployment.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(
+        'FILLED',
+      );
+    });
+  });
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+// B. ActiveMissionWorker — otomatik kapanış
+// ═════════════════════════════════════════════════════════════════════════════
+describe('ActiveMissionWorker — TAKE_PROFIT / STOP_LOSS otomatik kapanışı', () => {
+  it('TAKE_PROFIT tetiklenir; pozisyon kapanır ve memoryCore ARTAR', async () => {
+    const u = await mkUser('tp');
+    await mkCore(u, 9_900); // teminat zaten pozisyonda
+    const pos = await mkPosition(u, { takeProfit: '110' });
+
+    const worker = await bootMissionWorker();
+    await call(worker, 'handlePriceUpdate', SYMBOL, new Decimal(110));
+
+    const closed = await waitClosed(pos.id);
+    expect(closed.status).toBe('CLOSED');
+    expect(closed.closeReason).toBe('TAKE_PROFIT');
+    // pnl = (110-100)*10 = +100 ⇒ iade = 200
+    expect(await pool(u)).toEqual({ balance: 10_100, reserved: 0 });
+  });
+
+  it('STOP_LOSS tetiklenir; zarar memoryCore\'a yansır', async () => {
+    const u = await mkUser('sl');
+    await mkCore(u, 9_900);
+    const pos = await mkPosition(u, { stopLoss: '95' });
+
+    const worker = await bootMissionWorker();
+    await call(worker, 'handlePriceUpdate', SYMBOL, new Decimal(95));
+
+    const closed = await waitClosed(pos.id);
+    expect(closed.status).toBe('CLOSED');
+    expect(closed.closeReason).toBe('STOP_LOSS');
+    // pnl = (95-100)*10 = -50 ⇒ iade = 50
+    expect(await pool(u)).toEqual({ balance: 9_950, reserved: 0 });
+  });
+
+  it('TP/SL seviyeye ULAŞILMADIKÇA tetiklenmez', async () => {
+    const u = await mkUser('notrig');
+    await mkCore(u, 9_900);
+    const pos = await mkPosition(u, { takeProfit: '110', stopLoss: '95' });
+
+    const worker = await bootMissionWorker();
+    await call(worker, 'handlePriceUpdate', SYMBOL, new Decimal(104));
+
+    expect((await waitStillOpen(pos.id)).status).toBe('OPEN');
+    expect(await pool(u)).toEqual({ balance: 9_900, reserved: 0 });
+  });
+
+  it('ATTACK pozisyonunda TP/SL yönü TERSTİR (TP fiyatın ALTINDA)', async () => {
+    const u = await mkUser('tpatk');
+    await mkCore(u, 9_900);
+    const pos = await mkPosition(u, { side: 'ATTACK', takeProfit: '90', stopLoss: '105' });
+
+    const worker = await bootMissionWorker();
+    // 105 ⇒ ATTACK için STOP_LOSS (fiyat yükseldi = zarar)
+    await call(worker, 'handlePriceUpdate', SYMBOL, new Decimal(105));
+
+    const closed = await waitClosed(pos.id);
+    expect(closed.status).toBe('CLOSED');
+    expect(closed.closeReason).toBe('STOP_LOSS');
+    // ATTACK pnl = (100-105)*10 = -50
+    expect(await pool(u)).toEqual({ balance: 9_950, reserved: 0 });
+  });
+
+  it('TP/SL seviyesi YOKSA hiçbir şey tetiklenmez', async () => {
+    const u = await mkUser('nolevel');
+    await mkCore(u, 9_900);
+    const pos = await mkPosition(u);
+
+    const worker = await bootMissionWorker();
+    await call(worker, 'handlePriceUpdate', SYMBOL, new Decimal(109));
+
+    expect((await waitStillOpen(pos.id)).status).toBe('OPEN');
+  });
+});
+
+describe('ActiveMissionWorker — LİKİDASYON', () => {
+  it('teminat tamamen yandığında pozisyon LIQUIDATION ile kapanır', async () => {
+    const u = await mkUser('wliq');
+    await mkCore(u, 9_900);
+    const pos = await mkPosition(u); // 10x, giriş 100 ⇒ likidasyon 90
+
+    const worker = await bootMissionWorker();
+    await call(worker, 'handlePriceUpdate', SYMBOL, new Decimal(90));
+
+    const closed = await waitClosed(pos.id);
+    expect(closed.status).toBe('CLOSED');
+    expect(closed.closeReason).toBe('LIQUIDATION');
+    expect(Number(closed.craftedP1x)).toBe(-100); // teminatla tavanlı
+    expect(await pool(u)).toEqual({ balance: 9_900, reserved: 0 }); // iade 0
+    expect(mockedNotify).toHaveBeenCalledWith(
+      expect.objectContaining({ templateKey: 'mission_failed', userId: u }),
     );
+  });
 
-    expect(closed?.status).toBe(PositionStatus.CLOSED);
-    expect(closed?.closeReason).toBe(PositionCloseReason.LIQUIDATION);
+  it('likidasyon eşiği STOP_LOSS\'tan ÖNCE gelir (tavansız negatif kayıt yazılmaz)', async () => {
+    const u = await mkUser('liqfirst');
+    await mkCore(u, 9_900);
+    // SL 80'de: likidasyon (90) çoktan geçilmiş olur.
+    const pos = await mkPosition(u, { stopLoss: '80' });
+
+    const worker = await bootMissionWorker();
+    await call(worker, 'handlePriceUpdate', SYMBOL, new Decimal(80));
+
+    const closed = await waitClosed(pos.id);
+    expect(closed.closeReason).toBe('LIQUIDATION');
+    expect(Number(closed.craftedP1x)).toBe(-100); // -200 DEĞİL
+  });
+
+  it('eşiğin BERİSİNDE likidasyon YOK', async () => {
+    const u = await mkUser('healthy');
+    await mkCore(u, 9_900);
+    const pos = await mkPosition(u);
+
+    const worker = await bootMissionWorker();
+    await call(worker, 'handlePriceUpdate', SYMBOL, new Decimal('90.01'));
+
+    expect((await waitStillOpen(pos.id)).status).toBe('OPEN');
+  });
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+// C. Fiyat künyesi kapısı — UYDURMA FİYATLA KARAR YOK
+// ═════════════════════════════════════════════════════════════════════════════
+describe('ActiveMissionWorker.pollPrices — FALLBACK künyeli fiyatla karar verilmez', () => {
+  it('künye FALLBACK ise tick ATLANIR: likidasyon yok, TP/SL yok', async () => {
+    const u = await mkUser('fbskip');
+    await mkCore(u, 9_900);
+    const pos = await mkPosition(u, { takeProfit: '110' });
+
+    const worker = await bootMissionWorker();
+    mockedQuoted.mockResolvedValue({ price: new Decimal(50_000), source: 'FALLBACK' });
+    await call(worker, 'pollPrices');
+
+    expect((await waitStillOpen(pos.id)).status).toBe('OPEN');
+  });
+
+  it('künye PROXY ise aynı fiyat kararı ÇALIŞTIRIR (kapı gerçekten künyeye bakıyor)', async () => {
+    const u = await mkUser('fbok');
+    await mkCore(u, 9_900);
+    const pos = await mkPosition(u, { takeProfit: '110' });
+
+    const worker = await bootMissionWorker();
+    mockedQuoted.mockResolvedValue({ price: new Decimal(50_000), source: 'PROXY' });
+    await call(worker, 'pollPrices');
+
+    expect((await waitClosed(pos.id)).status).toBe('CLOSED');
   });
 });

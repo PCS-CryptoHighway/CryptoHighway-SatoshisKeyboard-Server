@@ -232,7 +232,19 @@ export const hydratePubSubMission = <T extends Record<string, unknown>>(payload:
   const side = dbSideFromPubSub(out.side);
   if (side) out.side = side;
 
-  for (const field of ['deploymentIndex', 'baseEnergy', 'energyP1x', 'craftedP1x'] as const) {
+  // `takeProfit`/`stopLoss`/`settledP1x` ZORUNLU olarak bu listededir: pub/sub
+  // payload'ı JSON'dur, alanlar STRING iner ve `decideTpSl` içindeki `.gte()`
+  // `TypeError` fırlatır — bu dosyanın kapattığı hata sınıfının aynısı. Satır
+  // atlanırsa TP/SL, worker yeniden başlayana kadar SESSİZCE ÖLÜ kalır.
+  for (const field of [
+    'deploymentIndex',
+    'baseEnergy',
+    'energyP1x',
+    'craftedP1x',
+    'takeProfit',
+    'stopLoss',
+    'settledP1x',
+  ] as const) {
     if (out[field] == null) continue;
     const dec = toDecimal(out[field]);
     if (dec) out[field] = dec;

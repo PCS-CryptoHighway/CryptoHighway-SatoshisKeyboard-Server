@@ -747,6 +747,22 @@ model ActiveMission {
   craftedP1x       Decimal                   @default(0) @db.Decimal(36, 6)
   status           ActiveMissionStatus       @default(OPEN)
   failureThreshold Decimal?                  @db.Decimal(36, 6)
+  /// TAKE PROFIT tetik seviyesi. Bir FİYAT SEVİYESİDİR, dolum fiyatı DEĞİLDİR:
+  /// tetiklendiğinde kapanış, seviyeyi geçen TICK fiyatından olur.
+  /// null = hedef yok. Yön semantiği `directionOf(side)`'dan türetilir
+  /// (REINFORCE/LONG ⇒ entry'nin ÜSTÜ, ATTACK/SHORT ⇒ ALTI).
+  takeProfit       Decimal?                  @db.Decimal(36, 6)
+  /// STOP LOSS tetik seviyesi. Aynı kurallar. Ek kısıt: likidasyon fiyatının
+  /// İÇİNDE olmak zorunda — dışarıdaki bir stop asla tetiklenemez, çünkü
+  /// likidasyon ondan ÖNCE ve `finalPnl = max(pnl, -baseEnergy)` tavanıyla
+  /// devreye girer. Saklanabilir ama uygulanamaz bir seviye = yalan.
+  stopLoss         Decimal?                  @db.Decimal(36, 6)
+  /// OPEN pozisyondan `harvestOpenProfits` ile ÖNCEDEN ödenmiş kâr.
+  /// Kapanışta `calculatePnL`'den DÜŞÜLÜR — yoksa aynı kâr iki kez ödenir.
+  /// Geçmiş satırlar 0 kalır (harvest anındaki fiyat kayıtlı değil, geri
+  /// hesaplanamaz; uydurma backfill yerine büyüklüğü bilerek yaşıyoruz —
+  /// `scripts/audit-harvested-open-positions.ts` sayımı RAKAMLA basar).
+  settledP1x       Decimal                   @default(0) @db.Decimal(36, 6)
   closePrice       Decimal?                  @db.Decimal(36, 6)
   closeReason      ActiveMissionCloseReason?
   openedAt         DateTime                  @default(now())

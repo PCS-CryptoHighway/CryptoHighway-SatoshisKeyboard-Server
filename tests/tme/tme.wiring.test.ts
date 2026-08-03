@@ -56,6 +56,10 @@ jest.mock('../../src/features/marketplace/deployment/market.deployment.queue', (
 
 jest.mock('../../src/features/leverage/data-provider/grid-feed.service', () => ({
   getCurrentPrice: jest.fn(),
+  // Para hareketi yapan yollar artık KÜNYELİ fiyat okur (`PROXY` = ölçüldü,
+  // `FALLBACK` = yer tutucu ⇒ işlem yapma). Mock'a eklenmezse harvest/close-all
+  // yolları fiyatı hiç göremez.
+  getQuotedPrice: jest.fn(),
 }));
 
 // Kardeş tick'ler — TME testinde yalnız gürültüdür (her biri kendi faz
@@ -117,13 +121,17 @@ import {
   closeActiveMission,
   closeAllActiveMissions,
 } from '../../src/features/leverage/activeMission/activeMission.service';
-import { getCurrentPrice } from '../../src/features/leverage/data-provider/grid-feed.service';
+import {
+  getCurrentPrice,
+  getQuotedPrice,
+} from '../../src/features/leverage/data-provider/grid-feed.service';
 import { resetDatabase } from '../utils/resetDatabase';
 
 const mockedHandleAction = LFAService.handleAction as jest.Mock;
 const mockedGetLFAState = getLFAState as jest.Mock;
 const mockedResolveDrop = resolveDrop as jest.Mock;
 const mockedGetCurrentPrice = getCurrentPrice as jest.Mock;
+const mockedGetQuotedPrice = getQuotedPrice as jest.Mock;
 const mockedSIsMember = (redisClient as unknown as { sIsMember: jest.Mock }).sIsMember;
 
 // ── Casus: gerçek `tickTme` de çalışır (davranış + imza birlikte pinlenir) ───
@@ -260,6 +268,8 @@ beforeEach(() => {
   mockedSIsMember.mockResolvedValue(false);
   mockedResolveDrop.mockResolvedValue(null);
   mockedGetCurrentPrice.mockResolvedValue(new Decimal(100));
+  // Künye PROXY = ÖLÇÜLMÜŞ fiyat ⇒ para hareketi yapan yollar çalışır.
+  mockedGetQuotedPrice.mockResolvedValue({ price: new Decimal(100), source: 'PROXY' });
   mockedHandleAction.mockResolvedValue({
     isOmegatsuTriggered: true,
     isOmegatsuActive: false,

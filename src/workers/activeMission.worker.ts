@@ -5,12 +5,14 @@ import { closeActiveMission } from '../features/leverage/activeMission/activeMis
 import { PubSubEvent } from '../core/config/redis';
 import { calculatePnL as calcPnL } from '../utils/p1xelScore';
 import { sendNotificationEvent } from '../features/notification/notification.queue';
-import { getCurrentPrice } from '../features/leverage/data-provider/grid-feed.service';
+import { getQuotedPrice } from '../features/leverage/data-provider/grid-feed.service';
 import { hydratePubSubMission } from '../features/leverage/sanitize-side';
 import {
   beginObserveWindow,
   decideLiquidation,
 } from '../features/leverage/activeMission/liquidation.safety';
+import { decideTpSl } from '../features/leverage/activeMission/tp-sl.decision';
+import { HttpError } from '../core/types/error';
 
 type Deps = {
   prisma: any;
@@ -40,6 +42,8 @@ export class ActiveMissionWorker {
   private lastProjectedByUser = new Map<string, string>();
   private lastPriceBySymbol = new Map<string, Decimal>();
   private closingSet = new Set<string>();
+  /** Fiyat künyesi FALLBACK olan semboller — sembol başına tek `warn`. */
+  private staleWarned = new Set<string>();
 
   /* ── GÜVENLİK PENCERESİ (bkz. liquidation.safety.ts) ──────────────────────
    * DENETİM BULGUSU (2026-08-03): bu worker İKİNCİ ve KAPISIZ likidasyon
@@ -215,7 +219,31 @@ export class ActiveMissionWorker {
 
     for (const symbol of symbols) {
       try {
-        const mid = await getCurrentPrice(symbol);
+        /* UYDURMA FİYATLA KARAR YOK.
+         *
+         * `getCurrentPrice` Redis boşsa `FALLBACK_PRICES` döner (BTC 50.000)
+         * ve bu worker bugüne kadar O SAYIYLA POZİSYON LİKİDE ETTİ —
+         * `liquidation-price-source.ts` bunu zaten "likidasyon kararı için
+         * ölümcül" diye yazıya geçirmişti. Bir stop-loss'u 50.000'den
+         * tetiklemek aynı yalanın daha kötü sürümü olurdu.
+         *
+         * Künye `FALLBACK` ise o sembol için tick TAMAMEN atlanır: TP/SL yok,
+         * likidasyon yok, `pcs:update` PnL yayını yok. Bu, likidasyon
+         * davranışını da değiştirir ve BİLEREKtir — kimse uydurma fiyattan
+         * likide olmaz (oyuncu lehine). Sembol başına bir kez `warn`. */
+        const quoted = await getQuotedPrice(symbol);
+        if (quoted.source === 'FALLBACK') {
+          if (!this.staleWarned.has(symbol)) {
+            this.staleWarned.add(symbol);
+            this.logger.warn('[ActiveMissionWorker] price placeholder — tick skipped', {
+              symbol,
+              note: 'no liquidation, no TP/SL, no pcs:update while the feed is dark',
+            });
+          }
+          continue;
+        }
+        this.staleWarned.delete(symbol);
+        const mid = quoted.price;
         // FIX (audit MEDIUM): tick-başına INFO spam → debug seviyesine indirildi.
         this.logger.debug(`[ActiveMissionWorker] poll ${symbol} price=${mid.toFixed(2)}`);
         this.handlePriceUpdate(symbol, mid);
@@ -268,7 +296,12 @@ export class ActiveMissionWorker {
 
       for (const pos of positions) {
         const pnl = this.calculatePnL(pos, mid);
-        const changed = this.pnlChanged(pos.id, pnl);
+        // GÖSTERİM PnL'i = kapanışta ÖDENECEK tutar (harvest ile önceden
+        // ödenmiş kâr düşülür). KARAR PnL'i (`pnl`) BRÜT kalır: likidasyon
+        // eşiği teminatın giriş fiyatından kaybıyla ilgilidir; `settledP1x`
+        // düşülseydi harvest edilmiş pozisyonlar ERKEN likide olurdu.
+        const displayPnl = this.payable(pos, pnl);
+        const changed = this.pnlChanged(pos.id, displayPnl);
         // FIX (audit MEDIUM): pozisyon-başına-tick INFO spam → debug.
         this.logger.debug(`[ActiveMissionWorker] pnl calc: pos=${pos.id.slice(0,8)} pnl=${pnl.toFixed(2)} changed=${changed}`);
 
@@ -276,7 +309,7 @@ export class ActiveMissionWorker {
           const payload = {
             positionId: pos.id,
             userId: pos.userId,
-            pcs: pnl.toFixed(2),
+            pcs: displayPnl.toFixed(2),
           };
           affectedUsers.add(pos.userId);
 
@@ -334,7 +367,24 @@ export class ActiveMissionWorker {
           continue;
         }
 
-        // SL/TP removed — only liquidation remains
+        /* TP/SL — YALNIZ 'HEALTHY' dalında, TEK karar noktasından
+         * (`decideTpSl`). Ham karşılaştırma YASAK; öncelik gerekçesi
+         * `tp-sl.decision.ts` başlığında. Watcher ile İKİSİ DE tetikleyebilir:
+         * kazanan `closeActiveMission`'ın koşullu `updateMany`'si ile
+         * belirlenir, kaybedenin transaction'ı geri alınır. İkisinin de
+         * yaşaması kasıtlı — watcher canlı akışı, worker proxy çevrimini
+         * görür; biri sessizleşirse stop yine uygulanır. */
+        const tpsl = decideTpSl({
+          side: pos.side,
+          takeProfit: (pos as { takeProfit?: Decimal | null }).takeProfit ?? null,
+          stopLoss: (pos as { stopLoss?: Decimal | null }).stopLoss ?? null,
+          tickPrice: mid,
+          pnlAtTick: pnl,
+          positionId: pos.id,
+        });
+        if (tpsl.fire) {
+          void this.safeClose(pos, mid, tpsl.closeReason);
+        }
       }
 
       // aggregate projected balance for affected users
@@ -378,10 +428,27 @@ export class ActiveMissionWorker {
         });
       }
     } catch (e) {
-      this.logger.error(`[ActiveMissionWorker] closeActiveMission failed ${pos.id}`, e);
+      // Yarışı kaybetmek BEKLENEN sonuçtur (watcher aynı pozisyonu kapattı);
+      // `error` seviyesine basmak gerçek hataları gürültüde boğar.
+      if (e instanceof HttpError && e.code === 'POSITION_STATE_CHANGED') {
+        this.logger.info('tpsl.close.lost_race', { positionId: pos.id, reason, worker: true });
+      } else {
+        this.logger.error(`[ActiveMissionWorker] closeActiveMission failed ${pos.id}`, e);
+      }
     } finally {
       const timer = setTimeout(() => this.closingSet.delete(pos.id), 5000);
       timer.unref?.();
+    }
+  }
+
+  /** Harvest ile önceden ödenmiş kâr düşülmüş PnL — yalnız GÖSTERİM içindir. */
+  private payable(pos: ActiveMission, grossPnl: Decimal): Decimal {
+    const settled = (pos as { settledP1x?: Decimal | string | null }).settledP1x;
+    if (settled == null) return grossPnl;
+    try {
+      return grossPnl.minus(new Decimal(settled as string));
+    } catch {
+      return grossPnl;
     }
   }
 
@@ -419,7 +486,7 @@ export class ActiveMissionWorker {
     for (const pos of userPositions) {
       const price = this.lastPriceBySymbol.get(pos.symbol.toUpperCase());
       if (!price) continue;
-      const pnl = this.calculatePnL(pos, price);
+      const pnl = this.payable(pos, this.calculatePnL(pos, price));
       unrealized = unrealized.plus(pnl);
       totalMargin = totalMargin.plus(new Decimal(pos.baseEnergy));
     }

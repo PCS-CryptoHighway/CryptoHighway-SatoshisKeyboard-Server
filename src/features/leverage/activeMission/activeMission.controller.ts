@@ -1,7 +1,13 @@
 import { NextFunction, Response } from 'express';
 import { addOrder, closeAllActiveMissions, closeActiveMission } from './activeMission.service';
 import { AuthRequest } from '../../../core/types/request';
-import { closeAllActiveMissionsSchema } from './activeMission.schema';
+import {
+  closeAllActiveMissionsSchema,
+  parseUpdateTpSlBody,
+  TP_SL_SEMANTICS_HEADER,
+  tpSlSemanticsFromHeader,
+} from './activeMission.schema';
+import { computeTpSlBand, toWireBand } from './tp-sl.band';
 import { listItemRequestSchema } from '../../../core/types/schema';
 import { ErrorCode, HttpError } from '../../../core/types/error';
 import { getPositions } from './activeMission.service';
@@ -11,13 +17,25 @@ import { DeploymentSource } from '@prisma/client';
 import { harvestOpenProfits, previewHarvestOpenProfits } from './activeMission.service';
 import { withSideFields } from '../sanitize-side';
 
-// Strip internal fields from ActiveMission responses
+// Strip internal fields from ActiveMission responses.
+//
+// `closePrice` BU LİSTEDEN ÇIKARILDI. Bu uçların HEPSİ kullanıcı-kapsamlıdır
+// (kendi satırı); oyuncunun KENDİ dolum fiyatını ondan saklamak sessiz
+// problemin ta kendisiydi: iOS'ta `TradesCard` "Entry / Close" satırı ve
+// ENGRAVE panosu alanı okuyor ama alan hiç gelmediği için her kapanmış trade
+// launch'tan beri yalnız "Entry Price" gösteriyordu. TP/SL dolum dürüstlüğü
+// (§f "Filled at … — your level was …") tam olarak bu alana dayanır.
+//
+// `filledPrice` ÖLÜ bir addır (şemada böyle bir kolon yok) — zararsız,
+// listede kalması ileride eklenirse sızmasını engeller.
 const INTERNAL_FIELDS = [
   'powerMultiplier',
   'deploymentIndex',
   'failureThreshold',
-  'closePrice',
   'filledPrice',
+  // Ham kolon adları dışarı çıkmaz; telde `takeProfitPrice`/`stopLossPrice`.
+  'takeProfit',
+  'stopLoss',
 ] as const;
 
 const sanitizeMission = <T extends Record<string, unknown>>(mission: T) => {
@@ -28,9 +46,34 @@ const sanitizeMission = <T extends Record<string, unknown>>(mission: T) => {
   result.marginUsd = String(result.baseEnergy ?? '0');
   result.sizeUsd = String(result.energyP1x ?? result.baseEnergy ?? '0');
   result.pnlUsd = String(result.craftedP1x ?? '0');
-  result.liquidationPrice = null;
   result.leverage = result.powerMultiplier;
   result.signalLocked = result.missionLocked;
+
+  /* TP/SL — saklanan seviyeler + GEÇERLİ BANT.
+   *
+   * Bant her pozisyonla birlikte iner (yeni uç yok, ekstra istek yok): oyuncu
+   * bir şey YAZMADAN ÖNCE sınırları görür, böylece 400 almak istisna olur.
+   * `liquidationPrice` bugüne kadar SABİT `null`'dı — iOS alanı okuyordu, hiç
+   * dolmuyordu; bant hesabı zaten likidasyon fiyatını ürettiği için aynı
+   * hamlede kapanır. Bant fonksiyonları `tp-sl.band.ts`'te durur ve kabul
+   * kuralı DA onları çağırır ⇒ gösterilen sınır ile kabul edilen sınır
+   * ayrışamaz. */
+  result.takeProfitPrice = result.takeProfit == null ? null : String(result.takeProfit);
+  result.stopLossPrice = result.stopLoss == null ? null : String(result.stopLoss);
+  const band = computeTpSlBand({
+    side: mission.side,
+    deploymentIndex: (mission.deploymentIndex ?? 0) as never,
+    powerMultiplier: (mission.powerMultiplier ?? 1) as never,
+  });
+  if (band) {
+    const wire = toWireBand(band);
+    result.tpSlBand = wire;
+    result.liquidationPrice = wire.liquidationPrice;
+  } else {
+    result.tpSlBand = null;
+    result.liquidationPrice = null;
+  }
+
   // Strip internal fields
   for (const field of INTERNAL_FIELDS) {
     delete result[field];
@@ -73,8 +116,25 @@ export const addOrderHandler = async (req: AuthRequest, res: Response, next: Nex
       throw new HttpError(403, 'Unauthorized request', undefined, ErrorCode.INVALID_CREDENTIAL);
     }
     const { id: positionId } = req.params;
-    const result = await addOrder(positionId, userId, {
-    });
+
+    /* SÖZLEŞME İŞARETİ KAPISI — bkz. `TP_SL_SEMANTICS_HEADER` başlığı.
+     * Bugün sahadaki binary, sheet'i yuvarlanmış + binlik ayırıcılı metinle
+     * doldurup `.current` locale ile parse ediyor: tr_TR'de parse başarısız
+     * olur, alan gövdeye hiç girmez ve TAM DEĞİŞTİRME semantiğiyle sunucu
+     * NULL yazar — oyuncunun stop'u SESSİZCE SİLİNİR. Round-trip
+     * yapamayacağı bir değeri o istemci adına yazmaktansa isteği reddedip
+     * "uygulamayı güncelle" demek dürüst olan taraftır. */
+    if (!tpSlSemanticsFromHeader(req.headers[TP_SL_SEMANTICS_HEADER])) {
+      throw new HttpError(
+        400,
+        'Please update the app to set take profit / stop loss — this version can lose the level you typed.',
+        undefined,
+        'TP_SL_CLIENT_OUTDATED',
+      );
+    }
+
+    const body = parseUpdateTpSlBody(req.body);
+    const result = await addOrder(positionId, userId, body);
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);

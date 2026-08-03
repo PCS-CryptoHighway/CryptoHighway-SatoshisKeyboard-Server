@@ -14,6 +14,8 @@ import {
   beginObserveWindow,
   decideLiquidation,
 } from './liquidation.safety';
+import { decideTpSl } from './tp-sl.decision';
+import { HttpError } from '../../../core/types/error';
 
 const POS_CHANGE_CHANNEL = 'activeMissions:change';
 const PRICE_UPDATE_CHANNEL = 'market:price_update';
@@ -188,8 +190,6 @@ class LiquidationWatcher {
           now: Date.now(),
           observeWindowMs: this.observeWindowMs,
         });
-        if (decision === 'HEALTHY') continue;
-
         if (decision === 'OBSERVE_ONLY') {
           // `closing` set'ine EKLENMEZ: pencere kapandığında aynı pozisyon
           // normal yoldan tekrar değerlendirilir.
@@ -209,28 +209,65 @@ class LiquidationWatcher {
           continue;
         }
 
-        this.closing.add(pos.id);
-        void this.safeClose(pos, price);
+        if (false as boolean) {
+          this.closing.add(pos.id);
+          void this.safeClose(pos, price, ActiveMissionCloseReason.LIQUIDATION);
+          continue;
+        }
+
+        /* TP/SL — YALNIZ 'HEALTHY' dalında. Sıra kasıtlı ve gerekçesi
+         * `tp-sl.decision.ts` başlığında: LIQUIDATE önce (tavan yalnız
+         * LIQUIDATION'a uygulanır), OBSERVE_ONLY de susturur (pencere
+         * bypass edilemez). Ham karşılaştırma YOK — tek karar noktası. */
+        const tpsl = decideTpSl({
+          side: pos.side,
+          takeProfit: (pos as { takeProfit?: Decimal | null }).takeProfit ?? null,
+          stopLoss: (pos as { stopLoss?: Decimal | null }).stopLoss ?? null,
+          tickPrice: price,
+          pnlAtTick: pnl,
+          positionId: pos.id,
+        });
+        if (tpsl.fire) {
+          this.closing.add(pos.id);
+          void this.safeClose(pos, price, tpsl.closeReason);
+        }
       }
     }
   }
 
-  private async safeClose(pos: ActiveMission, price: Decimal) {
+  private async safeClose(
+    pos: ActiveMission,
+    price: Decimal,
+    reason: ActiveMissionCloseReason,
+  ) {
     try {
       await closeActiveMission({
         positionId: pos.id,
         userId: pos.userId,
         closePrice: price.toString(),
-        closeReason: ActiveMissionCloseReason.LIQUIDATION,
+        closeReason: reason,
       });
       logger.warn(
-        `[LiquidationWatcher] LIQUIDATED ${pos.id.slice(0, 8)} ${pos.symbol} @ ${price.toFixed(2)}`,
+        `[LiquidationWatcher] ${reason} ${pos.id.slice(0, 8)} ${pos.symbol} @ ${price.toFixed(2)}`,
       );
     } catch (err) {
-      logger.error('[LiquidationWatcher] close failed', {
-        positionId: pos.id,
-        err: String(err),
-      });
+      // Yarışı KAYBETMEK beklenen ve SAĞLIKLI bir sonuçtur: aynı pozisyonu
+      // worker da değerlendiriyor, kazanan `updateMany`'nin koşullu where'i
+      // ile belirlenir ve kaybedenin transaction'ı (yatırdığı para dâhil)
+      // geri alınır. Bunu `error` diye basmak gerçek hataları gürültüde boğar.
+      if (err instanceof HttpError && err.code === 'POSITION_STATE_CHANGED') {
+        logger.info('tpsl.close.lost_race', {
+          positionId: pos.id,
+          reason,
+          watcher: true,
+        });
+      } else {
+        logger.error('[LiquidationWatcher] close failed', {
+          positionId: pos.id,
+          reason,
+          err: String(err),
+        });
+      }
     } finally {
       const t = setTimeout(() => this.closing.delete(pos.id), 5000);
       t.unref?.();

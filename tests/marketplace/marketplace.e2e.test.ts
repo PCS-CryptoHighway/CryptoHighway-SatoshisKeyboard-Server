@@ -1,709 +1,609 @@
-jest.mock('../../src/features/marketplace/order/market.order.queue', () => ({
-  MARKET_ORDER_QUEUE_NAME: 'market-order-queue',
-  marketOrderQueue: {
-    add: jest.fn().mockResolvedValue(undefined),
+/**
+ * MARKETPLACE — emir defteri, rezervasyon ve eşleşme muhasebesi.
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * BU DOSYA NEDEN YENİDEN YAZILDI (silinmedi)
+ *
+ * 114 gündür ölüydü: `a30a24c` `src/features/marketplace/order/*` ağacını
+ * `.../deployment/*`'a taşıdı, testin `jest.mock` yolu güncellenmedi ⇒ 15 test
+ * HİÇ çalışmadı. Özellik duruyor, adları değişti ⇒ karar: (c) YENİDEN YAZ.
+ *
+ *   market.order.queue     → market.deployment.queue
+ *   market.order.service   → market.deployment.service
+ *   createMarketOrder      → createMarketDeployment
+ *   cancelMarketOrder      → cancelMarketDeployment
+ *   prisma.marketOrder     → prisma.marketDeployment
+ *   prisma.tradePair       → prisma.techNetwork  (tradePairId → techNetworkId)
+ *   quoteAsset 'USD'       → 'P1X'
+ *
+ * ÖNCEKİNDEN FARK: rota/auth katmanı yerine SERVİS seviyesi. Sebep ölçüm:
+ * `market.deployment.service`'in 8 export'undan yalnız 1'ine (o da TME yan
+ * etkisi için) dokunuluyordu; rezervasyon ve bakiye doğruluğu ölçülmüyordu.
+ */
+
+jest.mock('bullmq', () => ({
+  Queue: class {
+    add = jest.fn().mockResolvedValue(undefined);
+    addBulk = jest.fn().mockResolvedValue(undefined);
+    close = jest.fn().mockResolvedValue(undefined);
   },
+  Worker: class {
+    on() {
+      return this;
+    }
+    close = jest.fn().mockResolvedValue(undefined);
+  },
+}));
+
+jest.mock('../../src/features/marketplace/deployment/market.deployment.queue', () => ({
+  MARKET_ORDER_QUEUE_NAME: 'market-order-queue',
+  marketOrderQueue: { add: jest.fn().mockResolvedValue(undefined) },
+}));
+
+jest.mock('../../src/core/config/redis', () => ({
+  __esModule: true,
+  default: { get: jest.fn(), set: jest.fn(), del: jest.fn(), isOpen: false },
+  redisOptions: { url: 'redis://localhost:6379' },
+  publisher: { publish: jest.fn().mockResolvedValue(1), setEx: jest.fn().mockResolvedValue('OK') },
+  subscriber: { subscribe: jest.fn(), unsubscribe: jest.fn(), isOpen: false },
 }));
 
 jest.mock('../../src/features/notification/notification.queue', () => ({
   NOTIFICATION_QUEUE_NAME: 'notification-event-queue',
-  notificationQueue: {
-    add: jest.fn().mockResolvedValue(undefined),
-  },
+  notificationQueue: { add: jest.fn().mockResolvedValue(undefined) },
   sendNotificationEvent: jest.fn().mockResolvedValue(undefined),
+  sendNotificationEventBulk: jest.fn().mockResolvedValue(undefined),
 }));
 
-import request from 'supertest';
+jest.mock('../../src/features/leaderboard/leaderboard.queue', () => ({
+  LEADERBOARD_QUEUE_NAME: 'leaderboard_entry',
+  leaderboardQueue: { add: jest.fn().mockResolvedValue(undefined), addBulk: jest.fn() },
+}));
+
+jest.mock('../../src/features/quest/quest.service', () => ({
+  tickQuest: jest.fn().mockResolvedValue(undefined),
+}));
+jest.mock('../../src/features/season/season.service', () => ({
+  tickSeasonXp: jest.fn().mockResolvedValue(undefined),
+}));
+jest.mock('../../src/features/events/events.service', () => ({
+  tickEventScore: jest.fn().mockResolvedValue(undefined),
+}));
+jest.mock('../../src/features/orders/orders.service', () => ({
+  tickOrderContribution: jest.fn().mockResolvedValue(undefined),
+  recordOrderFeedEvent: jest.fn().mockResolvedValue(undefined),
+}));
+jest.mock('../../src/features/tme/tme.service', () => ({
+  tickTme: jest.fn().mockResolvedValue(undefined),
+  isMovementCloseReason: (r: unknown) => r === 'MANUAL',
+}));
+
 import prisma from '../../src/core/config/db';
-import app from '../helpers/app';
-import { bearerToken, signInAs, TestAuthSession } from '../helpers/auth';
 import { resetDatabase } from '../utils/resetDatabase';
-import { seed } from '../seed/seed.start';
+import {
+  createMarketDeployment,
+  cancelMarketDeployment,
+  getMarketQuote,
+  getMarketSnapshot,
+  listUserOrders,
+} from '../../src/features/marketplace/deployment/market.deployment.service';
+import { marketOrderQueue } from '../../src/features/marketplace/deployment/market.deployment.queue';
+import { sendNotificationEvent } from '../../src/features/notification/notification.queue';
 
-const GOLD_ITEM_ID = '11111111-1111-4111-8111-111111111111';
-const SILVER_ITEM_ID = '22222222-2222-4222-8222-222222222222';
-const COPPER_ITEM_ID = '33333333-3333-4333-8333-333333333333';
+const mockedQueueAdd = marketOrderQueue.add as jest.Mock;
+const mockedNotify = sendNotificationEvent as jest.Mock;
 
-const GOLD_USD_PAIR_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
-const GOLD_SILVER_PAIR_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+let seq = 0;
+const uid = (tag: string) => `mkt${String(++seq).padStart(3, '0')}${tag}`.slice(0, 40);
 
-const getMemoryCoreState = async (session: TestAuthSession, userId: string) => {
-  const res = await request(app)
-    .get(`/users/${userId}/memoryCore`)
-    .set('Authorization', bearerToken(session.idToken));
-  expect(res.status).toBe(200);
-  return res.body.data as {
-    usdBalance: string | number;
-    usdReserved: string | number;
-  };
-};
+async function mkUser(tag: string): Promise<string> {
+  const id = uid(tag);
+  await prisma.user.create({
+    data: {
+      id,
+      username: id.toLowerCase(),
+      email: `${id.toLowerCase()}@cryptohighway.com`,
+      name: id,
+      identities: { email: [`${id.toLowerCase()}@cryptohighway.com`] },
+      provider: 'password',
+      platform: 'IOS',
+      isVerified: true,
+      status: 'ACTIVE',
+    },
+  });
+  return id;
+}
 
-const getPoolState = async (
-  userId: string,
-  pool: 'MAIN' | 'ACTIVITY' | 'TERMINAL' | 'MARKET',
-) => {
-  const memoryCore = await prisma.memoryCore.findUnique({
+async function mkCore(userId: string, balance = 10_000) {
+  const core = await prisma.memoryCore.create({ data: { userId, p1xBalance: balance } });
+  await prisma.memoryCorePoolBalance.create({
+    data: { memoryCoreId: core.id, pool: 'MAIN', p1xBalance: balance, p1xReserved: 0 },
+  });
+  return core;
+}
+
+async function pool(userId: string) {
+  const core = await prisma.memoryCore.findUniqueOrThrow({
     where: { userId },
     include: { poolBalances: true },
   });
-  if (!memoryCore) throw new Error(`memoryCore not found for user ${userId}`);
-  const poolBalance = memoryCore.poolBalances.find(p => p.pool === pool);
-  if (!poolBalance) throw new Error(`${pool} pool not found for memoryCore ${memoryCore.id}`);
-  return poolBalance;
-};
+  const main = core.poolBalances.find(p => p.pool === 'MAIN')!;
+  return { balance: Number(main.p1xBalance), reserved: Number(main.p1xReserved) };
+}
 
-const setIsolatedTerminalOnlyBalance = async (userId: string, terminalBalance: number) => {
-  const memoryCore = await prisma.memoryCore.findUnique({
-    where: { userId },
-    include: { poolBalances: true },
+async function mkItem(tag: string) {
+  return prisma.item.create({
+    data: {
+      name: `MKT ${tag} ${seq}`,
+      imageUrl: 'https://example.com/i.png',
+      itemCode: `MKT_${tag}_${++seq}`,
+      consumable: false,
+      description: 'marketplace fixture',
+      status: 'ACTIVE',
+    },
   });
-  if (!memoryCore) throw new Error(`memoryCore not found for user ${userId}`);
+}
 
-  await prisma.memoryCore.update({
-    where: { id: memoryCore.id },
-    data: { mode: 'ISOLATED' },
+/** P1X-quote çift. */
+async function mkP1xPair(tag: string) {
+  const base = await mkItem(tag);
+  const pair = await prisma.techNetwork.create({
+    data: { baseItemId: base.id, quoteAsset: 'P1X', status: 'ACTIVE', minQuantity: 1 },
   });
+  return { base, pair };
+}
 
-  for (const pb of memoryCore.poolBalances) {
-    await prisma.memoryCorePoolBalance.update({
-      where: { memoryCoreId_pool: { memoryCoreId: memoryCore.id, pool: pb.pool } },
-      data: {
-        usdBalance: pb.pool === 'TERMINAL' ? terminalBalance : 0,
-        usdReserved: 0,
-      },
-    });
-  }
-};
-
-const getUserItemState = async (session: TestAuthSession, userId: string, itemId: string) => {
-  const res = await request(app)
-    .get(`/users/${userId}/items/${itemId}`)
-    .set('Authorization', bearerToken(session.idToken));
-  if (res.status === 404) return null;
-  expect(res.status).toBe(200);
-  return res.body.data as {
-    id: string;
-    quantity: number;
-    availableQuantity: number;
-  };
-};
-
-const getMyOrderById = async (session: TestAuthSession, orderId: string) => {
-  const res = await request(app)
-    .get('/marketplace/orders')
-    .set('Authorization', bearerToken(session.idToken));
-  expect(res.status).toBe(200);
-  return (res.body.data as Array<{ id: string; status: string }>).find(o => o.id === orderId);
-};
-
-const createBaseItems = async () => {
-  await prisma.item.createMany({
-    data: [
-      {
-        id: GOLD_ITEM_ID,
-        name: 'Gold',
-        imageUrl: 'https://example.com/gold.png',
-        itemCode: 'E2E_GOLD',
-        consumable: false,
-        description: 'Gold test item',
-        status: 'ACTIVE',
-      },
-      {
-        id: SILVER_ITEM_ID,
-        name: 'Silver',
-        imageUrl: 'https://example.com/silver.png',
-        itemCode: 'E2E_SILVER',
-        consumable: false,
-        description: 'Silver test item',
-        status: 'ACTIVE',
-      },
-      {
-        id: COPPER_ITEM_ID,
-        name: 'Copper',
-        imageUrl: 'https://example.com/copper.png',
-        itemCode: 'E2E_COPPER',
-        consumable: false,
-        description: 'Copper test item',
-        status: 'ACTIVE',
-      },
-    ],
+/** ITEM-quote (takas) çifti. */
+async function mkItemPair(tag: string) {
+  const base = await mkItem(`${tag}B`);
+  const quote = await mkItem(`${tag}Q`);
+  const pair = await prisma.techNetwork.create({
+    data: {
+      baseItemId: base.id,
+      quoteAsset: 'ITEM',
+      quoteItemId: quote.id,
+      status: 'ACTIVE',
+      minQuantity: 1,
+    },
   });
-};
+  return { base, quote, pair };
+}
 
-const createBasePairs = async () => {
-  await prisma.tradePair.createMany({
-    data: [
-      {
-        id: GOLD_USD_PAIR_ID,
-        baseItemId: GOLD_ITEM_ID,
-        quoteAsset: 'USD',
-        status: 'ACTIVE',
-        minQuantity: 1,
-        pricePrecision: 2,
-      },
-      {
-        id: GOLD_SILVER_PAIR_ID,
-        baseItemId: GOLD_ITEM_ID,
-        quoteAsset: 'ITEM',
-        quoteItemId: SILVER_ITEM_ID,
-        status: 'ACTIVE',
-        minQuantity: 1,
-        pricePrecision: 2,
-      },
-    ],
-  });
-};
+const giveItem = (userId: string, itemId: string, quantity: number) =>
+  prisma.userItem.create({ data: { userId, itemId, level: 0, quantity } });
 
-describe('Marketplace API e2e', () => {
-  let user: TestAuthSession;
-  let anotherUser: TestAuthSession;
-  let adminUser: TestAuthSession;
+const activeReservations = (orderId: string) =>
+  prisma.marketItemReservation.findMany({ where: { marketOrderId: orderId } });
 
-  beforeEach(async () => {
-    await resetDatabase();
-    await seed();
+beforeAll(async () => {
+  await resetDatabase();
+}, 120000);
 
-    user = await signInAs('user@cryptohighway.com');
-    anotherUser = await signInAs('anotheruser@cryptohighway.com');
-    adminUser = await signInAs('adminuser@cryptohighway.com');
+beforeEach(() => {
+  jest.clearAllMocks();
+});
 
-    await getMemoryCoreState(user, user.localId);
-    await getMemoryCoreState(anotherUser, anotherUser.localId);
-    await getMemoryCoreState(adminUser, adminUser.localId);
+afterAll(async () => {
+  await prisma.$disconnect();
+});
 
-    await createBaseItems();
-    await createBasePairs();
+// ─────────────────────────────────────────────────────────────────────────────
+describe('LIMIT SELL — base item rezervasyonu (SOFT lock)', () => {
+  it('rezervasyon satırı açılır; item MİKTARI düşmez (available üzerinden kilit)', async () => {
+    const u = await mkUser('sell');
+    await mkCore(u);
+    const { base, pair } = await mkP1xPair('sell');
+    await giveItem(u, base.id, 10);
 
-    await prisma.userItem.createMany({
-      data: [
-        { userId: user.localId, itemId: GOLD_ITEM_ID, quantity: 100, level: 0 },
-        { userId: anotherUser.localId, itemId: SILVER_ITEM_ID, quantity: 500, level: 0 },
-      ],
-    });
-  });
-
-  it('lists/gets trade pairs and item-based pair endpoints', async () => {
-    const listRes = await request(app)
-      .get('/marketplace/pairs')
-      .set('Authorization', bearerToken(user.idToken));
-    expect(listRes.status).toBe(200);
-    expect(Array.isArray(listRes.body.data)).toBe(true);
-    expect(listRes.body.data.map((p: { id: string }) => p.id)).toEqual(
-      expect.arrayContaining([GOLD_USD_PAIR_ID, GOLD_SILVER_PAIR_ID]),
-    );
-
-    const getRes = await request(app)
-      .get(`/marketplace/pairs/${GOLD_USD_PAIR_ID}`)
-      .set('Authorization', bearerToken(user.idToken));
-    expect(getRes.status).toBe(200);
-    expect(getRes.body.data.id).toBe(GOLD_USD_PAIR_ID);
-    expect(getRes.body.data.quoteAsset).toBe('USD');
-
-    const tradeableRes = await request(app)
-      .get('/marketplace/pairs/items/tradeable')
-      .set('Authorization', bearerToken(user.idToken));
-    expect(tradeableRes.status).toBe(200);
-    expect(tradeableRes.body.data).toEqual(
-      expect.arrayContaining([expect.objectContaining({ id: GOLD_ITEM_ID })]),
-    );
-
-    const forItemRes = await request(app)
-      .get(`/marketplace/pairs/for-item/${GOLD_ITEM_ID}`)
-      .set('Authorization', bearerToken(user.idToken));
-    expect(forItemRes.status).toBe(200);
-    expect(forItemRes.body.data).toHaveLength(2);
-  });
-
-  it('allows SUPER_ADMIN to create trade pair and blocks normal user', async () => {
-    const TIN_ID = '44444444-4444-4444-8444-444444444444';
-    const PLATINUM_ID = '55555555-5555-4555-8555-555555555555';
-
-    await prisma.item.createMany({
-      data: [
-        {
-          id: TIN_ID,
-          name: 'Tin',
-          imageUrl: 'https://example.com/tin.png',
-          itemCode: 'E2E_TIN',
-          consumable: false,
-          description: 'Tin test item',
-          status: 'ACTIVE',
-        },
-        {
-          id: PLATINUM_ID,
-          name: 'Platinum',
-          imageUrl: 'https://example.com/platinum.png',
-          itemCode: 'E2E_PLATINUM',
-          consumable: false,
-          description: 'Platinum test item',
-          status: 'ACTIVE',
-        },
-      ],
+    const { data } = await createMarketDeployment({
+      userId: u,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '5',
+      quantity: 4,
     });
 
-    const forbiddenRes = await request(app)
-      .post('/marketplace/pairs')
-      .set('Authorization', bearerToken(user.idToken))
-      .send({
-        baseItemId: TIN_ID,
-        quoteAsset: 'ITEM',
-        quoteItemId: PLATINUM_ID,
-        minQuantity: 2,
-        pricePrecision: 3,
-      });
-    expect(forbiddenRes.status).toBe(403);
+    expect(data.status).toBe('OPEN');
+    expect(data.remainingQty).toBe(4);
 
-    const createRes = await request(app)
-      .post('/marketplace/pairs')
-      .set('Authorization', bearerToken(adminUser.idToken))
-      .send({
-        baseItemId: TIN_ID,
-        quoteAsset: 'ITEM',
-        quoteItemId: PLATINUM_ID,
-        minQuantity: 2,
-        pricePrecision: 3,
-      });
-    expect(createRes.status).toBe(201);
-    expect(createRes.body.data.baseItemId).toBe(TIN_ID);
-    expect(createRes.body.data.quoteItemId).toBe(PLATINUM_ID);
+    const rows = await activeReservations(data.id);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ quantity: 4, consumedQuantity: 0, status: 'ACTIVE' });
+
+    // SOFT lock: sahip olunan miktar DEĞİŞMEZ.
+    const ui = await prisma.userItem.findFirstOrThrow({ where: { userId: u, itemId: base.id } });
+    expect(ui.quantity).toBe(10);
+
+    expect(mockedQueueAdd).toHaveBeenCalledTimes(1);
   });
 
-  it('creates SELL limit order and reserves item via market reservation', async () => {
-    const memoryCoreBefore = await getMemoryCoreState(user, user.localId);
-    const sellerItemBefore = await getUserItemState(user, user.localId, GOLD_ITEM_ID);
-    expect(sellerItemBefore).toBeTruthy();
+  it('rezerve edilmiş miktarın ÜSTÜNE ikinci SELL reddedilir', async () => {
+    const u = await mkUser('sell2');
+    await mkCore(u);
+    const { base, pair } = await mkP1xPair('sell2');
+    await giveItem(u, base.id, 5);
 
-    const res = await request(app)
-      .post('/marketplace/orders')
-      .set('Authorization', bearerToken(user.idToken))
-      .send({
-        tradePairId: GOLD_USD_PAIR_ID,
+    await createMarketDeployment({
+      userId: u,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '5',
+      quantity: 4,
+    });
+
+    await expect(
+      createMarketDeployment({
+        userId: u,
+        techNetworkId: pair.id,
         side: 'SELL',
         type: 'LIMIT',
-        price: '12',
-        quantity: 5,
-      });
-
-    expect(res.status).toBe(201);
-    const sellerItemAfter = await getUserItemState(user, user.localId, GOLD_ITEM_ID);
-    const memoryCoreAfter = await getMemoryCoreState(user, user.localId);
-
-    expect(sellerItemAfter?.quantity).toBe(sellerItemBefore?.quantity);
-    expect(sellerItemAfter?.availableQuantity).toBe((sellerItemBefore?.availableQuantity ?? 0) - 5);
-    expect(Number(memoryCoreAfter.usdBalance)).toBe(Number(memoryCoreBefore.usdBalance));
-    expect(Number(memoryCoreAfter.usdReserved)).toBe(Number(memoryCoreBefore.usdReserved));
-  });
-
-  it('reserves USD on BUY limit and releases it on cancel', async () => {
-    const createRes = await request(app)
-      .post('/marketplace/orders')
-      .set('Authorization', bearerToken(anotherUser.idToken))
-      .send({
-        tradePairId: GOLD_USD_PAIR_ID,
-        side: 'BUY',
-        type: 'LIMIT',
-        price: '10',
-        quantity: 5,
-      });
-
-    expect(createRes.status).toBe(201);
-    const orderId = createRes.body.data.id as string;
-
-    const memoryCoreAfterCreate = await getMemoryCoreState(anotherUser, anotherUser.localId);
-    const createdOrder = await getMyOrderById(anotherUser, orderId);
-
-    expect(Number(memoryCoreAfterCreate.usdBalance)).toBe(2950);
-    expect(Number(memoryCoreAfterCreate.usdReserved)).toBe(50);
-    expect(createdOrder?.status).toBe('OPEN');
-
-    const cancelRes = await request(app)
-      .delete(`/marketplace/orders/${orderId}`)
-      .set('Authorization', bearerToken(anotherUser.idToken));
-    expect(cancelRes.status).toBe(204);
-
-    const memoryCoreAfterCancel = await getMemoryCoreState(anotherUser, anotherUser.localId);
-    const orderAfterCancel = await getMyOrderById(anotherUser, orderId);
-
-    expect(Number(memoryCoreAfterCancel.usdBalance)).toBe(3000);
-    expect(Number(memoryCoreAfterCancel.usdReserved)).toBe(0);
-    expect(orderAfterCancel?.status).toBe('CANCELLED');
-  });
-
-  it('creates ITEM-quote reservation on BUY limit and cancels reservation correctly', async () => {
-    const createRes = await request(app)
-      .post('/marketplace/orders')
-      .set('Authorization', bearerToken(anotherUser.idToken))
-      .send({
-        tradePairId: GOLD_SILVER_PAIR_ID,
-        side: 'BUY',
-        type: 'LIMIT',
-        price: '2',
-        quantity: 10,
-      });
-
-    expect(createRes.status).toBe(201);
-    const orderId = createRes.body.data.id as string;
-
-    const quoteItemAfterCreate = await getUserItemState(anotherUser, anotherUser.localId, SILVER_ITEM_ID);
-    expect(quoteItemAfterCreate?.quantity).toBe(500);
-    expect(quoteItemAfterCreate?.availableQuantity).toBe(480);
-
-    const cancelRes = await request(app)
-      .delete(`/marketplace/orders/${orderId}`)
-      .set('Authorization', bearerToken(anotherUser.idToken));
-    expect(cancelRes.status).toBe(204);
-
-    const quoteItemAfterCancel = await getUserItemState(anotherUser, anotherUser.localId, SILVER_ITEM_ID);
-    const orderAfterCancel = await getMyOrderById(anotherUser, orderId);
-
-    expect(orderAfterCancel?.status).toBe('CANCELLED');
-    expect(quoteItemAfterCancel?.quantity).toBe(500);
-    expect(quoteItemAfterCancel?.availableQuantity).toBe(500);
-  });
-
-  it('returns quote, snapshot, and user order list for open order book', async () => {
-    await request(app)
-      .post('/marketplace/orders')
-      .set('Authorization', bearerToken(user.idToken))
-      .send({
-        tradePairId: GOLD_USD_PAIR_ID,
-        side: 'SELL',
-        type: 'LIMIT',
-        price: '10',
-        quantity: 3,
-      });
-
-    await request(app)
-      .post('/marketplace/orders')
-      .set('Authorization', bearerToken(user.idToken))
-      .send({
-        tradePairId: GOLD_USD_PAIR_ID,
-        side: 'SELL',
-        type: 'LIMIT',
-        price: '11',
+        price: '5',
         quantity: 2,
-      });
+      }),
+    ).rejects.toMatchObject({ code: 'INSUFFICIENT_AVAILABLE_ITEMS' });
 
-    await request(app)
-      .post('/marketplace/orders')
-      .set('Authorization', bearerToken(adminUser.idToken))
-      .send({
-        tradePairId: GOLD_USD_PAIR_ID,
-        side: 'BUY',
-        type: 'LIMIT',
-        price: '9',
-        quantity: 4,
-      });
-
-    const quoteRes = await request(app)
-      .get('/marketplace/market/quote')
-      .set('Authorization', bearerToken(anotherUser.idToken))
-      .query({
-        tradePairId: GOLD_USD_PAIR_ID,
-        side: 'BUY',
-        quantity: 4,
-      });
-
-    expect(quoteRes.status).toBe(200);
-    expect(quoteRes.body.data.availableQuantity).toBe(4);
-    expect(quoteRes.body.data.estimatedTotal).toBe('41');
-
-    const snapshotRes = await request(app)
-      .get(`/marketplace/snapshot/${GOLD_USD_PAIR_ID}`)
-      .set('Authorization', bearerToken(anotherUser.idToken));
-
-    expect(snapshotRes.status).toBe(200);
-    expect(snapshotRes.body.data.bestAsk).toBe('10');
-    expect(snapshotRes.body.data.bestBid).toBe('9');
-    expect(snapshotRes.body.data.availableForSale).toBe(5);
-    expect(snapshotRes.body.data.availableForBuy).toBe(4);
-
-    const listOrdersRes = await request(app)
-      .get('/marketplace/orders')
-      .set('Authorization', bearerToken(user.idToken));
-
-    expect(listOrdersRes.status).toBe(200);
-    expect(listOrdersRes.body.data.length).toBe(2);
-    expect(listOrdersRes.body.data[0].userId).toBe(user.localId);
+    expect(await prisma.marketDeployment.count({ where: { userId: u } })).toBe(1);
   });
 
-  it('creates MARKET buy and MARKET sell orders through route', async () => {
-    await request(app)
-      .post('/marketplace/orders')
-      .set('Authorization', bearerToken(user.idToken))
-      .send({
-        tradePairId: GOLD_USD_PAIR_ID,
+  it('hiç item yoksa INSUFFICIENT_ITEMS ve emir yazılmaz', async () => {
+    const u = await mkUser('sell3');
+    await mkCore(u);
+    const { pair } = await mkP1xPair('sell3');
+
+    await expect(
+      createMarketDeployment({
+        userId: u,
+        techNetworkId: pair.id,
         side: 'SELL',
         type: 'LIMIT',
-        price: '12',
-        quantity: 5,
-      });
-
-    const marketBuyRes = await request(app)
-      .post('/marketplace/market/buy')
-      .set('Authorization', bearerToken(anotherUser.idToken))
-      .send({
-        tradePairId: GOLD_USD_PAIR_ID,
-        quantity: 2,
-      });
-
-    expect(marketBuyRes.status).toBe(201);
-    expect(marketBuyRes.body.data.type).toBe('MARKET');
-    expect(marketBuyRes.body.data.side).toBe('BUY');
-
-    const memoryCoreAfterBuy = await getMemoryCoreState(anotherUser, anotherUser.localId);
-    expect(Number(memoryCoreAfterBuy.usdBalance)).toBe(2976);
-    expect(Number(memoryCoreAfterBuy.usdReserved)).toBe(24);
-
-    const marketSellRes = await request(app)
-      .post('/marketplace/market/sell')
-      .set('Authorization', bearerToken(user.idToken))
-      .send({
-        tradePairId: GOLD_USD_PAIR_ID,
-        quantity: 2,
-      });
-
-    expect(marketSellRes.status).toBe(201);
-    expect(marketSellRes.body.data.type).toBe('MARKET');
-    expect(marketSellRes.body.data.side).toBe('SELL');
-
-    const sellerItemAfter = await getUserItemState(user, user.localId, GOLD_ITEM_ID);
-    expect(sellerItemAfter?.quantity).toBe(100);
-    expect(sellerItemAfter?.availableQuantity).toBe(93);
-  });
-
-  it('lists trades, user trades, and OHLC data', async () => {
-    const buyOrder = await prisma.marketOrder.create({
-      data: {
-        userId: anotherUser.localId,
-        tradePairId: GOLD_USD_PAIR_ID,
-        side: 'BUY',
-        type: 'LIMIT',
-        status: 'FILLED',
-        price: '10',
-        quantity: 4,
-        filledQuantity: 4,
-        remainingQty: 0,
-        filledAt: new Date(),
-      },
-    });
-    const sellOrder = await prisma.marketOrder.create({
-      data: {
-        userId: user.localId,
-        tradePairId: GOLD_USD_PAIR_ID,
-        side: 'SELL',
-        type: 'LIMIT',
-        status: 'FILLED',
-        price: '10',
-        quantity: 4,
-        filledQuantity: 4,
-        remainingQty: 0,
-        filledAt: new Date(),
-      },
-    });
-
-    await prisma.marketTrade.create({
-      data: {
-        tradePairId: GOLD_USD_PAIR_ID,
-        buyOrderId: buyOrder.id,
-        sellOrderId: sellOrder.id,
-        buyerId: anotherUser.localId,
-        sellerId: user.localId,
-        price: '10',
-        quantity: 4,
-        totalAmount: '40',
-        executedAt: new Date(),
-      },
-    });
-
-    const listRes = await request(app)
-      .get('/marketplace/trades')
-      .set('Authorization', bearerToken(user.idToken))
-      .query({ tradePairId: GOLD_USD_PAIR_ID });
-    expect(listRes.status).toBe(200);
-    expect(listRes.body.data[0].tradePairId).toBe(GOLD_USD_PAIR_ID);
-
-    const myTradesRes = await request(app)
-      .get('/marketplace/trades/me')
-      .set('Authorization', bearerToken(anotherUser.idToken));
-    expect(myTradesRes.status).toBe(200);
-    expect(myTradesRes.body.data[0].role).toBe('buyer');
-
-    const ohlcRes = await request(app)
-      .get(`/marketplace/trades/ohlc/${GOLD_USD_PAIR_ID}`)
-      .set('Authorization', bearerToken(user.idToken))
-      .query({ interval: '1h', limit: 10 });
-    expect(ohlcRes.status).toBe(200);
-    expect(ohlcRes.body.data.length).toBeGreaterThan(0);
-    expect(ohlcRes.body.data[0].open).toBe('10');
-    expect(ohlcRes.body.data[0].close).toBe('10');
-  });
-
-  it('rejects SELL limit when user has insufficient base item quantity', async () => {
-    const beforeItem = await getUserItemState(anotherUser, anotherUser.localId, GOLD_ITEM_ID);
-
-    const res = await request(app)
-      .post('/marketplace/orders')
-      .set('Authorization', bearerToken(anotherUser.idToken))
-      .send({
-        tradePairId: GOLD_USD_PAIR_ID,
-        side: 'SELL',
-        type: 'LIMIT',
-        price: '10',
+        price: '5',
         quantity: 1,
-      });
-
-    expect(res.status).toBe(409);
-    expect(String(res.body.message)).toMatch(/Insufficient item quantity/i);
-
-    const afterItem = await getUserItemState(anotherUser, anotherUser.localId, GOLD_ITEM_ID);
-    expect(afterItem).toBeNull();
-    expect(beforeItem).toBeNull();
+      }),
+    ).rejects.toMatchObject({ code: 'INSUFFICIENT_ITEMS' });
+    expect(await prisma.marketDeployment.count({ where: { userId: u } })).toBe(0);
   });
 
-  it('locks available quantity with reservation and rejects second SELL beyond available', async () => {
-    const firstOrder = await request(app)
-      .post('/marketplace/orders')
-      .set('Authorization', bearerToken(user.idToken))
-      .send({
-        tradePairId: GOLD_USD_PAIR_ID,
+  it('minQuantity altındaki emir 400 ile reddedilir', async () => {
+    const u = await mkUser('minq');
+    await mkCore(u);
+    const { base } = await mkP1xPair('minqBase');
+    const pair = await prisma.techNetwork.create({
+      data: { baseItemId: base.id, quoteAsset: 'ITEM', quoteItemId: base.id, status: 'ACTIVE', minQuantity: 5 },
+    });
+    await giveItem(u, base.id, 10);
+
+    await expect(
+      createMarketDeployment({
+        userId: u,
+        techNetworkId: pair.id,
         side: 'SELL',
         type: 'LIMIT',
-        price: '10',
-        quantity: 80,
-      });
-    expect(firstOrder.status).toBe(201);
+        price: '5',
+        quantity: 2,
+      }),
+    ).rejects.toMatchObject({ statusCode: 400 });
+  });
+});
 
-    const userItem = await getUserItemState(user, user.localId, GOLD_ITEM_ID);
-    expect(userItem?.quantity).toBe(100);
-    expect(userItem?.availableQuantity).toBe(20);
+// ─────────────────────────────────────────────────────────────────────────────
+describe('LIMIT BUY — P1X rezervasyonu (HARD lock)', () => {
+  it('fiyat × miktar kadar P1X rezerve edilir (bakiyeden düşer)', async () => {
+    const u = await mkUser('buy');
+    await mkCore(u);
+    const { pair } = await mkP1xPair('buy');
 
-    const secondOrder = await request(app)
-      .post('/marketplace/orders')
-      .set('Authorization', bearerToken(user.idToken))
-      .send({
-        tradePairId: GOLD_USD_PAIR_ID,
-        side: 'SELL',
-        type: 'LIMIT',
-        price: '10',
-        quantity: 25,
-      });
-    expect(secondOrder.status).toBe(409);
-    expect(String(secondOrder.body.message)).toMatch(/Insufficient available quantity/i);
+    const { data } = await createMarketDeployment({
+      userId: u,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '10',
+      quantity: 5,
+    });
+
+    expect(data.status).toBe('OPEN');
+    expect(await pool(u)).toEqual({ balance: 9_950, reserved: 50 });
   });
 
-  it('rejects BUY limit when memoryCore balance is insufficient and keeps memoryCore unchanged', async () => {
-    const memoryCoreBefore = await getMemoryCoreState(anotherUser, anotherUser.localId);
+  it('iptal rezervi TAM iade eder', async () => {
+    const u = await mkUser('buycxl');
+    await mkCore(u);
+    const { pair } = await mkP1xPair('buycxl');
 
-    const res = await request(app)
-      .post('/marketplace/orders')
-      .set('Authorization', bearerToken(anotherUser.idToken))
-      .send({
-        tradePairId: GOLD_USD_PAIR_ID,
-        side: 'BUY',
-        type: 'LIMIT',
-        price: '2000',
-        quantity: 3,
-      });
+    const { data } = await createMarketDeployment({
+      userId: u,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '10',
+      quantity: 5,
+    });
+    expect(await pool(u)).toEqual({ balance: 9_950, reserved: 50 });
 
-    expect(res.status).toBe(409);
-    expect(String(res.body.message)).toMatch(/Insufficient funds/i);
+    await cancelMarketDeployment({ orderId: data.id, userId: u });
 
-    const memoryCoreAfter = await getMemoryCoreState(anotherUser, anotherUser.localId);
-    expect(Number(memoryCoreAfter.usdBalance)).toBe(Number(memoryCoreBefore.usdBalance));
-    expect(Number(memoryCoreAfter.usdReserved)).toBe(Number(memoryCoreBefore.usdReserved));
+    expect(await pool(u)).toEqual({ balance: 10_000, reserved: 0 });
+    expect(
+      (await prisma.marketDeployment.findUniqueOrThrow({ where: { id: data.id } })).status,
+    ).toBe('CANCELLED');
   });
 
-  it('rejects BUY ITEM quote when quote item quantity is insufficient', async () => {
-    const res = await request(app)
-      .post('/marketplace/orders')
-      .set('Authorization', bearerToken(user.idToken))
-      .send({
-        tradePairId: GOLD_SILVER_PAIR_ID,
-        side: 'BUY',
-        type: 'LIMIT',
-        price: '2',
-        quantity: 1,
-      });
+  it('bakiye yetmezse rezervasyon reddedilir ve emir yazılmaz', async () => {
+    const u = await mkUser('buypoor');
+    await mkCore(u, 10);
+    const { pair } = await mkP1xPair('buypoor');
 
-    expect(res.status).toBe(409);
-    expect(String(res.body.message)).toMatch(/Insufficient Silver quantity|Insufficient .* quantity/i);
-  });
-
-  it('rejects BUY ITEM quote when quote item is already reserved (available insufficient)', async () => {
-    const firstOrder = await request(app)
-      .post('/marketplace/orders')
-      .set('Authorization', bearerToken(anotherUser.idToken))
-      .send({
-        tradePairId: GOLD_SILVER_PAIR_ID,
-        side: 'BUY',
-        type: 'LIMIT',
-        price: '2',
-        quantity: 200,
-      });
-    expect(firstOrder.status).toBe(201);
-
-    const secondOrder = await request(app)
-      .post('/marketplace/orders')
-      .set('Authorization', bearerToken(anotherUser.idToken))
-      .send({
-        tradePairId: GOLD_SILVER_PAIR_ID,
-        side: 'BUY',
-        type: 'LIMIT',
-        price: '2',
-        quantity: 60,
-      });
-
-    expect(secondOrder.status).toBe(409);
-    expect(String(secondOrder.body.message)).toMatch(/Insufficient available Silver quantity/i);
-  });
-
-  it('rejects cancelling another user order', async () => {
-    const createRes = await request(app)
-      .post('/marketplace/orders')
-      .set('Authorization', bearerToken(user.idToken))
-      .send({
-        tradePairId: GOLD_USD_PAIR_ID,
-        side: 'SELL',
-        type: 'LIMIT',
-        price: '10',
-        quantity: 3,
-      });
-    expect(createRes.status).toBe(201);
-
-    const cancelRes = await request(app)
-      .delete(`/marketplace/orders/${createRes.body.data.id}`)
-      .set('Authorization', bearerToken(anotherUser.idToken));
-
-    expect(cancelRes.status).toBe(403);
-    expect(String(cancelRes.body.message)).toMatch(/only cancel your own orders/i);
-  });
-
-  it('should use TERMINAL pool for marketplace USD reservation in ISOLATED mode', async () => {
-    await setIsolatedTerminalOnlyBalance(anotherUser.localId, 1000);
-
-    const terminalBefore = await getPoolState(anotherUser.localId, 'TERMINAL');
-    const mainBefore = await getPoolState(anotherUser.localId, 'MAIN');
-
-    const createRes = await request(app)
-      .post('/marketplace/orders')
-      .set('Authorization', bearerToken(anotherUser.idToken))
-      .send({
-        tradePairId: GOLD_USD_PAIR_ID,
+    await expect(
+      createMarketDeployment({
+        userId: u,
+        techNetworkId: pair.id,
         side: 'BUY',
         type: 'LIMIT',
         price: '10',
         quantity: 5,
-      });
+      }),
+    ).rejects.toMatchObject({ code: 'INSUFFICIENT_USD' });
 
-    expect(createRes.status).toBe(201);
+    expect(await pool(u)).toEqual({ balance: 10, reserved: 0 });
+    expect(await prisma.marketDeployment.count({ where: { userId: u } })).toBe(0);
+  });
+});
 
-    const terminalAfter = await getPoolState(anotherUser.localId, 'TERMINAL');
-    const mainAfter = await getPoolState(anotherUser.localId, 'MAIN');
+// ─────────────────────────────────────────────────────────────────────────────
+describe('ITEM-quote (takas) çifti', () => {
+  it('BUY quote item rezervasyonu açar (ceil(price × qty))', async () => {
+    const u = await mkUser('swap');
+    await mkCore(u);
+    const { quote, pair } = await mkItemPair('swap');
+    await giveItem(u, quote.id, 100);
 
-    expect(Number(terminalAfter.usdBalance)).toBe(Number(terminalBefore.usdBalance) - 50);
-    expect(Number(terminalAfter.usdReserved)).toBe(Number(terminalBefore.usdReserved) + 50);
-    expect(Number(mainAfter.usdBalance)).toBe(Number(mainBefore.usdBalance));
-    expect(Number(mainAfter.usdReserved)).toBe(Number(mainBefore.usdReserved));
+    const { data } = await createMarketDeployment({
+      userId: u,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '2.5',
+      quantity: 3,
+    });
+
+    const rows = await activeReservations(data.id);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].quantity).toBe(8); // ceil(2.5 * 3) = 8
+    expect(rows[0].itemId).toBe(quote.id);
+  });
+
+  it('quote item yetmezse INSUFFICIENT_QUOTE_ITEMS', async () => {
+    const u = await mkUser('swappoor');
+    await mkCore(u);
+    const { quote, pair } = await mkItemPair('swappoor');
+    await giveItem(u, quote.id, 2);
+
+    await expect(
+      createMarketDeployment({
+        userId: u,
+        techNetworkId: pair.id,
+        side: 'BUY',
+        type: 'LIMIT',
+        price: '2.5',
+        quantity: 3,
+      }),
+    ).rejects.toMatchObject({ code: 'INSUFFICIENT_QUOTE_ITEMS' });
+  });
+
+  it('iptal ITEM rezervasyonunu CANCELLED yapar (miktar geri EKLENMEZ — soft lock)', async () => {
+    const u = await mkUser('swapcxl');
+    await mkCore(u);
+    const { quote, pair } = await mkItemPair('swapcxl');
+    await giveItem(u, quote.id, 100);
+
+    const { data } = await createMarketDeployment({
+      userId: u,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '2',
+      quantity: 3,
+    });
+    await cancelMarketDeployment({ orderId: data.id, userId: u });
+
+    const rows = await activeReservations(data.id);
+    expect(rows[0].status).toBe('CANCELLED');
+    const ui = await prisma.userItem.findFirstOrThrow({ where: { userId: u, itemId: quote.id } });
+    expect(ui.quantity).toBe(100); // hiç düşmemişti, geri de eklenmez
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+describe('iptal yetkisi ve durum kapıları', () => {
+  it('BAŞKASININ emri iptal edilemez (403) ve rezerv oynamaz', async () => {
+    const owner = await mkUser('own');
+    const other = await mkUser('oth');
+    await mkCore(owner);
+    await mkCore(other);
+    const { pair } = await mkP1xPair('own');
+
+    const { data } = await createMarketDeployment({
+      userId: owner,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '10',
+      quantity: 5,
+    });
+
+    await expect(
+      cancelMarketDeployment({ orderId: data.id, userId: other }),
+    ).rejects.toMatchObject({ statusCode: 403 });
+
+    expect(await pool(owner)).toEqual({ balance: 9_950, reserved: 50 });
+  });
+
+  it('iptal edilmiş emir TEKRAR iptal edilemez (409) — rezerv iki kez iade edilmez', async () => {
+    const u = await mkUser('dblcxl');
+    await mkCore(u);
+    const { pair } = await mkP1xPair('dblcxl');
+
+    const { data } = await createMarketDeployment({
+      userId: u,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '10',
+      quantity: 5,
+    });
+    await cancelMarketDeployment({ orderId: data.id, userId: u });
+
+    await expect(cancelMarketDeployment({ orderId: data.id, userId: u })).rejects.toMatchObject({
+      statusCode: 409,
+    });
+    expect(await pool(u)).toEqual({ balance: 10_000, reserved: 0 });
+  });
+
+  it('olmayan emir 404', async () => {
+    const u = await mkUser('nf');
+    await expect(
+      cancelMarketDeployment({ orderId: '00000000-0000-4000-8000-000000000000', userId: u }),
+    ).rejects.toMatchObject({ statusCode: 404 });
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+describe('quote / snapshot / liste', () => {
+  it('quote emir defterinden doldurur; likidite yoksa availableQuantity 0', async () => {
+    const seller = await mkUser('qs');
+    const buyer = await mkUser('qb');
+    await mkCore(seller);
+    await mkCore(buyer);
+    const { base, pair } = await mkP1xPair('quote');
+    await giveItem(seller, base.id, 10);
+
+    const empty = await getMarketQuote(pair.id, 'BUY', 3);
+    expect(empty.availableQuantity).toBe(0);
+
+    await createMarketDeployment({
+      userId: seller,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '7',
+      quantity: 10,
+    });
+
+    const quote = await getMarketQuote(pair.id, 'BUY', 3);
+    expect(quote.availableQuantity).toBeGreaterThanOrEqual(3);
+    expect(Number(quote.estimatedTotal)).toBe(21);
+  });
+
+  it('snapshot bid/ask seviyelerini toplar', async () => {
+    const seller = await mkUser('ss');
+    const buyer = await mkUser('sb');
+    await mkCore(seller);
+    await mkCore(buyer);
+    const { base, pair } = await mkP1xPair('snap');
+    await giveItem(seller, base.id, 10);
+
+    await createMarketDeployment({
+      userId: seller,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '9',
+      quantity: 4,
+    });
+    await createMarketDeployment({
+      userId: buyer,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '3',
+      quantity: 2,
+    });
+
+    const snap = await getMarketSnapshot(pair.id);
+    expect(snap.asks.some(a => Number(a.price) === 9)).toBe(true);
+    expect(snap.bids.some(b => Number(b.price) === 3)).toBe(true);
+  });
+
+  it('olmayan çift için snapshot 404', async () => {
+    await expect(getMarketSnapshot('00000000-0000-4000-8000-000000000000')).rejects.toMatchObject({
+      statusCode: 404,
+    });
+  });
+
+  it('listUserOrders yalnız çağıranın emirlerini döner', async () => {
+    const a = await mkUser('la');
+    const b = await mkUser('lb');
+    await mkCore(a);
+    await mkCore(b);
+    const { pair } = await mkP1xPair('list');
+
+    await createMarketDeployment({
+      userId: a,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '1',
+      quantity: 1,
+    });
+    await createMarketDeployment({
+      userId: b,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '1',
+      quantity: 1,
+    });
+
+    const res = await listUserOrders({ query: {} } as never, a);
+    expect(res.data).toHaveLength(1);
+    expect(res.data[0].userId).toBe(a);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+describe('çift durumu', () => {
+  it('PAUSED çiftte emir açılamaz (404)', async () => {
+    const u = await mkUser('paused');
+    await mkCore(u);
+    const { base, pair } = await mkP1xPair('paused');
+    await giveItem(u, base.id, 5);
+    await prisma.techNetwork.update({ where: { id: pair.id }, data: { status: 'PAUSED' } });
+
+    await expect(
+      createMarketDeployment({
+        userId: u,
+        techNetworkId: pair.id,
+        side: 'SELL',
+        type: 'LIMIT',
+        price: '5',
+        quantity: 1,
+      }),
+    ).rejects.toMatchObject({ statusCode: 404 });
+  });
+
+  it('LIMIT emri oluşunca bildirim gider ve kuyruğa iş atılır', async () => {
+    const u = await mkUser('notif');
+    await mkCore(u);
+    const { base, pair } = await mkP1xPair('notif');
+    await giveItem(u, base.id, 5);
+
+    const { data } = await createMarketDeployment({
+      userId: u,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '5',
+      quantity: 1,
+    });
+
+    expect(mockedQueueAdd).toHaveBeenCalledWith('match-order', {
+      orderId: data.id,
+      techNetworkId: pair.id,
+    });
+    expect(mockedNotify).toHaveBeenCalledWith(
+      expect.objectContaining({ templateKey: 'marketplace_order_created' }),
+    );
   });
 });

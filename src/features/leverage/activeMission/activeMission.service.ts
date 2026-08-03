@@ -4,6 +4,7 @@ import { prismaProblems } from '../../../utils/problems';
 import {
   closePositionCommandSchema,
   createPositionCommandSchema,
+  UpdateTpSlBody,
 } from './activeMission.schema';
 import prisma, { TxOnly } from '../../../core/config/db';
 import { validate } from '../../../utils/validate';
@@ -27,7 +28,18 @@ import {
   MemoryCorePool,
 } from '@prisma/client';
 import { calculatePnL } from '../../../utils/p1xelScore';
-import { getCurrentPrice } from '../data-provider/grid-feed.service';
+import { getQuotedPrice } from '../data-provider/grid-feed.service';
+import {
+  computeTpSlBand,
+  isWithinStopLossBand,
+  isWithinTakeProfitBand,
+  stopLossOutOfBandMessage,
+  stopLossUnavailableMessage,
+  takeProfitOutOfBandMessage,
+  toWireBand,
+  TP_SL_SCALE,
+} from './tp-sl.band';
+import { decideTpSl } from './tp-sl.decision';
 import { sendNotificationEvent, sendNotificationEventBulk } from '../../notification/notification.queue';
 import { consumeUserItemByCode } from '../../user/item/user.item.service';
 import { BulkJobOptions } from 'bullmq';
@@ -37,6 +49,48 @@ import { isMovementCloseReason, tickTme } from '../../tme/tme.service';
 
 const feeCurrencyForMode = (_mode: MissionMode) => 'GOLD' as const;
 const calculateFee = (powerMultiplier: number) => 0;
+
+/**
+ * PARA HAREKETİ İÇİN FİYAT — yalnız ÖLÇÜLMÜŞ fiyat.
+ *
+ * `getMidPrice` Redis boşken `FALLBACK_PRICES` (BTC 50.000) döndürür ve
+ * çağıranlar bunu gerçek fiyat sanıyordu. ATTACK (short) bir pozisyonda
+ * `pnl = (entry − 50000) × size` devasa bir SAHTE KÂR üretir; harvest onu
+ * anında bakiyeye yatırır ve harvest deliği yüzünden geri alınmaz. Bu yüzden
+ * fiyat künyesi `FALLBACK` olan sembol haritaya HİÇ girmez ⇒ o pozisyon o tur
+ * işlenmez (mevcut "fiyat alınamadı ⇒ atla" davranışının aynısı, sessiz
+ * uydurma yerine).
+ */
+const measuredPriceMap = async (symbols: string[], scope: string) => {
+  const priceMap = new Map<string, Decimal>();
+  await Promise.all(
+    symbols.map(async symbol => {
+      try {
+        const quoted = await getQuotedPrice(symbol);
+        if (quoted.source === 'FALLBACK') {
+          logger.warn(`${scope}.price_placeholder_skipped`, { symbol });
+          return;
+        }
+        priceMap.set(symbol, quoted.price);
+      } catch (error) {
+        logger.error(`${scope}.price_fetch_failed`, { symbol, error });
+      }
+    }),
+  );
+  return priceMap;
+};
+
+/**
+ * Kapanışta ÖDENECEK PnL.
+ *
+ * `settledP1x` = harvest ile ÖNCEDEN ödenmiş kâr; düşülmezse aynı kâr iki kez
+ * ödenir. Çıkarma, LIQUIDATION tavanından ÖNCE yapılır — sonra yapılsaydı
+ * harvest edilmiş bir pozisyon teminatından FAZLASINI kaybedebilirdi.
+ */
+const payablePnl = (
+  pos: { settledP1x?: Decimal | null },
+  grossPnl: Decimal,
+): Decimal => grossPnl.minus(pos.settledP1x ?? new Decimal(0));
 
 export const createPosition = async (data: unknown, tx: TxOnly) => {
   try {
@@ -104,18 +158,7 @@ export const harvestOpenProfits = async (userId: string) => {
     if (!candidates.length) return { harvested: 0, totalUsd: new Decimal(0) };
 
     const symbols = Array.from(new Set(candidates.map(p => p.symbol)));
-    const priceMap = new Map<string, Decimal>();
-
-    await Promise.all(
-      symbols.map(async symbol => {
-        try {
-          const price = await getCurrentPrice(symbol);
-          priceMap.set(symbol, price);
-        } catch (error) {
-          logger.error('harvestOpenProfits.price_fetch_failed', { symbol, error });
-        }
-      }),
-    );
+    const priceMap = await measuredPriceMap(symbols, 'harvestOpenProfits');
 
     const profitable = candidates
       .map(p => {
@@ -147,9 +190,14 @@ export const harvestOpenProfits = async (userId: string) => {
           source: 'BALANCE',
         });
 
+        // ÇİFT ÖDEME KAPANI — ödenen tutar SATIRA yazılır. Yoksa pozisyon
+        // sonradan kapandığında `closeActiveMission` AYNI `deploymentIndex`ten
+        // AYNI kârı yeniden hesaplar ve TEKRAR öder (giriş 100, teminat 100,
+        // kaldıraç 10, fiyat 110 ⇒ harvest +100, kapanış +200, toplam 300;
+        // doğrusu 200 — 100 yoktan basılmış olurdu).
         await tx.activeMission.update({
           where: { id: p.id },
-          data: { actioned: true },
+          data: { actioned: true, settledP1x: { increment: pnl } },
         });
       }
     });
@@ -191,18 +239,7 @@ export const previewHarvestOpenProfits = async (userId: string) => {
     }
 
     const symbols = Array.from(new Set(candidates.map(p => p.symbol)));
-    const priceMap = new Map<string, Decimal>();
-
-    await Promise.all(
-      symbols.map(async symbol => {
-        try {
-          const price = await getCurrentPrice(symbol);
-          priceMap.set(symbol, price);
-        } catch (error) {
-          logger.error('harvestOpenProfits.preview.price_fetch_failed', { symbol, error });
-        }
-      }),
-    );
+    const priceMap = await measuredPriceMap(symbols, 'harvestOpenProfits.preview');
 
     let totalCraftedP1x = new Decimal(0);
     const fee: Record<'GOLD', number> = { GOLD: 0 };
@@ -258,11 +295,28 @@ export const closeActiveMission = async (data: unknown) => {
       }
 
       if (!currentPrice) {
-        currentPrice = await getCurrentPrice(currentPos.symbol);
+        // Fiyat KÜNYELİ okunur: `FALLBACK` bir fiyat değil yer tutucudur
+        // (BTC 50.000). Onunla kapanış = uydurma fiyattan para ödemek;
+        // ATTACK pozisyonunda devasa sahte kâr, REINFORCE'ta devasa sahte
+        // zarar. Kapanışı reddetmek dürüst olan taraftır: pozisyon AÇIK ve
+        // dokunulmamış kalır.
+        const quoted = await getQuotedPrice(currentPos.symbol);
+        if (quoted.source === 'FALLBACK') {
+          throw new HttpError(
+            503,
+            'Price feed is unavailable right now — your position is untouched. Try again in a moment.',
+            { symbol: currentPos.symbol },
+            'PRICE_FEED_UNAVAILABLE',
+          );
+        }
+        currentPrice = quoted.price;
         logger.debug('closePosition.info.current_price_fetched', { positionId, currentPrice });
       }
 
-      let finalPnl = calculatePnL(currentPos, currentPrice!);
+      // Harvest ile ÖNCEDEN ödenmiş kâr düşülür (çift ödeme kapanı); çıkarma
+      // LIQUIDATION tavanından ÖNCE yapılır ki harvest edilmiş bir pozisyon
+      // teminatından fazlasını kaybetmesin.
+      let finalPnl = payablePnl(currentPos, calculatePnL(currentPos, currentPrice!));
       if (closeReason === ActiveMissionCloseReason.LIQUIDATION) {
         finalPnl = Decimal.max(finalPnl, currentPos.baseEnergy.negated());
       }
@@ -337,6 +391,29 @@ export const closeActiveMission = async (data: unknown) => {
         });
       }
 
+      // TP/SL kapanışı oyuncunun O AN verdiği bir karar DEĞİLDİR: uygulamayı
+      // açtığında pozisyonun kaybolmuş olması yeterli bir haber değil. Bir
+      // stop'un çalıştığı SÖYLENİR. Şablonlar `src/seed/notification-template.seed.ts`
+      // içinde tanımlıdır — şablon yoksa `sendNotification` sessizce
+      // `logger.error` basıp döner, yani bildirim ölü doğar.
+      if (
+        closeReason === ActiveMissionCloseReason.TAKE_PROFIT ||
+        closeReason === ActiveMissionCloseReason.STOP_LOSS
+      ) {
+        const isTp = closeReason === ActiveMissionCloseReason.TAKE_PROFIT;
+        const level = isTp ? position.takeProfit : position.stopLoss;
+        void sendNotificationEvent({
+          userId: position.userId,
+          topic: NotificationTopic.TRADE,
+          templateKey: isTp ? 'trade_tp_hit' : 'trade_sl_hit',
+          data: {
+            symbol: position.symbol,
+            price: currentPrice!.toFixed(2),
+            level: level ? new Decimal(level).toFixed(2) : currentPrice!.toFixed(2),
+          },
+        });
+      }
+
       // TRUE MIND (TME) — MOVEMENT: pozisyon kapanışı. POST-COMMIT (transaction
       // KAPANDIKTAN sonra; tick asla bir transaction'ın içinden çağrılmaz).
       // Guard `source` üzerinden DEĞİL, ÜRETİLEN `closeReason` üzerinden:
@@ -354,20 +431,90 @@ export const closeActiveMission = async (data: unknown) => {
   }
 };
 
-export const addOrder = async (positionId: string, userId: string, data: unknown) => {
+/**
+ * TP/SL KUR / DEĞİŞTİR / TEMİZLE — server-authoritative.
+ *
+ * ÖNCESİ: `data`'yı `updateManyAndReturn` içine YAYIYORDU ve controller
+ * `{}` gönderiyordu ⇒ oyuncu zarar durdur koyuyor, 200 alıyor, HİÇBİR ALAN
+ * yazılmıyordu. Gövde artık okunduğu için `...data` yayılımı KALDIRILDI:
+ * duruyor olsaydı gövdeden gelen herhangi bir anahtar (`status`, `actioned`,
+ * `craftedP1x`, `baseEnergy`…) doğrudan kolona yazılabilirdi.
+ *
+ * SEMANTİK: TAM DEĞİŞTİRME — gövdede olmayan alan `null` yazılır (bkz.
+ * `updateTpSlBodySchema` başlığı). `{}` ⇒ ikisi de temizlenir, meşru işlem.
+ */
+export const addOrder = async (positionId: string, userId: string, data: UpdateTpSlBody) => {
   try {
-    logger.debug('addOrder.start', { data });
-    const position = await prisma.$transaction(async tx => {
+    logger.debug('addOrder.start', { positionId, data });
+    const { position, band } = await prisma.$transaction(async tx => {
       const current = await tx.activeMission.findFirst({
         where: { id: positionId, userId, status: ActiveMissionStatus.OPEN },
       });
       if (!current) {
         throw new HttpError(404, 'Position not found', undefined, 'POSITION_NOT_FOUND');
       }
+
+      // Sinyal pozisyonu kilidi — `closeActiveMission` MANUAL kapanışı
+      // engelliyor. TP/SL bu kilidin ARKA KAPISI olurdu: oyuncu kapatamadığı
+      // pozisyona girişin bir tık üstüne TP koyup onu ilk tick'te kapattırırdı.
+      // Aynı kilit, aynı yerde.
+      if (current.missionLocked) {
+        throw new HttpError(
+          403,
+          'Signal positions cannot be closed manually.',
+          undefined,
+          'SIGNAL_POSITION_LOCKED',
+        );
+      }
+
+      // Yön `directionOf`'tan; çözülemezse veri bozuktur ve TAHMİN EDİLMEZ.
+      const currentBand = computeTpSlBand(current);
+      if (!currentBand) {
+        logger.error('addOrder.unresolved_direction', { positionId, side: String(current.side) });
+        throw new HttpError(500, 'Position direction could not be resolved', undefined, 'INTERNAL_ERROR');
+      }
+
+      if (data.stopLossPrice) {
+        if (!currentBand.stopLossAvailable) {
+          throw new HttpError(
+            400,
+            stopLossUnavailableMessage(currentBand),
+            { leverage: currentBand.leverage, roomPct: currentBand.stopLossRoomPct.toString() },
+            'STOP_LOSS_UNAVAILABLE',
+          );
+        }
+        if (!isWithinStopLossBand(currentBand, data.stopLossPrice)) {
+          throw new HttpError(
+            400,
+            stopLossOutOfBandMessage(currentBand),
+            {
+              min: currentBand.stopLossMin?.toString(),
+              max: currentBand.stopLossMax?.toString(),
+              got: data.stopLossPrice.toString(),
+            },
+            'STOP_LOSS_OUT_OF_BAND',
+          );
+        }
+      }
+
+      if (data.takeProfitPrice && !isWithinTakeProfitBand(currentBand, data.takeProfitPrice)) {
+        throw new HttpError(
+          400,
+          takeProfitOutOfBandMessage(currentBand),
+          {
+            min: currentBand.takeProfitMin.toString(),
+            max: currentBand.takeProfitMax?.toString() ?? null,
+            got: data.takeProfitPrice.toString(),
+          },
+          'TAKE_PROFIT_OUT_OF_BAND',
+        );
+      }
+
       const updated = await tx.activeMission.updateManyAndReturn({
         where: { id: positionId, userId, status: ActiveMissionStatus.OPEN },
         data: {
-          ...data as Record<string, unknown>,
+          takeProfit: data.takeProfitPrice,
+          stopLoss: data.stopLossPrice,
         },
       });
       if (updated.length === 0) {
@@ -378,7 +525,7 @@ export const addOrder = async (positionId: string, userId: string, data: unknown
           'POSITION_STATE_CHANGED',
         );
       }
-      return updated[0];
+      return { position: updated[0], band: currentBand };
     });
     publisher
       .publish(
@@ -397,8 +544,34 @@ export const addOrder = async (positionId: string, userId: string, data: unknown
         logger.error('CRITICAL: Failed to publish position updated event', { error });
       });
     logger.info('addOrder.success', { positionId: position.id });
+
+    /* ZATEN GEÇİLMİŞ SEVİYE — reddedilmez ("buradaysa çıkar" meşru bir
+     * niyettir), ama SÖYLENİR. Yalnız fiyat künyesi `PROXY` iken hesaplanır:
+     * uydurma bir fiyata dayanan uyarı yeni bir yalan olurdu. `FALLBACK` veya
+     * hata ⇒ alan HİÇ gönderilmez (bilinmiyor ≠ false). */
+    let willTriggerImmediately: boolean | undefined;
+    try {
+      const quoted = await getQuotedPrice(position.symbol);
+      if (quoted.source === 'PROXY') {
+        willTriggerImmediately = decideTpSl({
+          side: position.side,
+          takeProfit: position.takeProfit,
+          stopLoss: position.stopLoss,
+          tickPrice: quoted.price,
+          pnlAtTick: calculatePnL(position, quoted.price),
+          positionId: position.id,
+        }).fire;
+      }
+    } catch (error) {
+      logger.warn('addOrder.will_trigger_check_failed', { positionId: position.id, error });
+    }
+
     return {
       positionId: position.id,
+      takeProfitPrice: position.takeProfit ? new Decimal(position.takeProfit).toFixed(TP_SL_SCALE) : null,
+      stopLossPrice: position.stopLoss ? new Decimal(position.stopLoss).toFixed(TP_SL_SCALE) : null,
+      band: toWireBand(band),
+      ...(willTriggerImmediately === undefined ? {} : { willTriggerImmediately }),
     };
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -461,18 +634,10 @@ export async function getActiveMissionsWithPnl(positions: ActiveMission[]): Prom
 
   const openPositions = positions.filter(p => p.status === ActiveMissionStatus.OPEN);
   const symbols = Array.from(new Set(openPositions.map(p => p.symbol)));
-  const priceMap = new Map<string, Decimal>();
-
-  await Promise.all(
-    symbols.map(async symbol => {
-      try {
-        const price = await getCurrentPrice(symbol);
-        priceMap.set(symbol, price);
-      } catch {
-        priceMap.set(symbol, new Decimal(0));
-      }
-    }),
-  );
+  // ÖNCESİ: fiyat alınamayınca `Decimal(0)` yazılıyordu ⇒ ekranda REINFORCE
+  // için −%100 uPNL, ATTACK için devasa sahte KÂR. Sıfır bir fiyat değildir.
+  // Artık ölçülmemiş fiyatta satır OLDUĞU GİBİ döner (son bilinen değer).
+  const priceMap = await measuredPriceMap(symbols, 'getActiveMissionsWithPnl');
 
   return positions.map(p => {
     if (p.status !== ActiveMissionStatus.OPEN) return p;
@@ -480,7 +645,9 @@ export async function getActiveMissionsWithPnl(positions: ActiveMission[]): Prom
     const currentPrice = priceMap.get(p.symbol);
     if (!currentPrice) return p;
 
-    const pnl = calculatePnL(p, currentPrice).toDP(2);
+    // Gösterilen uPNL = KAPANIŞTA ÖDENECEK tutar. Harvest ile önceden
+    // ödenmiş kâr düşülür; aksi hâlde kart "+100" derken kapanış 0 öderdi.
+    const pnl = payablePnl(p, calculatePnL(p, currentPrice)).toDP(2);
     return { ...p, craftedP1x: pnl } as ActiveMission;
   });
 }
@@ -516,25 +683,16 @@ export const closeAllActiveMissions = async (
 
 const processBulkClose = async (userId: string, positions: ActiveMission[], reasonCode: string, source?: DeploymentSource) => {
   const symbols = Array.from(new Set(positions.map(p => p.symbol)));
-  const priceMap = new Map<string, Decimal>();
-
-  await Promise.all(
-    symbols.map(async symbol => {
-      try {
-        const price = await getCurrentPrice(symbol);
-        priceMap.set(symbol, price);
-      } catch (error) {
-        logger.error(`Bulk close price fetch failed for ${symbol}`, { error });
-      }
-    }),
-  );
+  const priceMap = await measuredPriceMap(symbols, 'bulkClose');
 
   const calculatedPositions = positions
     .map(p => {
       const currentPrice = priceMap.get(p.symbol);
       if (!currentPrice) return null;
 
-      const finalPnl = calculatePnL(p, currentPrice);
+      // close-all yolu `closeActiveMission` ile BİREBİR aynı çift ödeme
+      // deliğini taşıyordu; aynı çıkarma burada da yapılır.
+      const finalPnl = payablePnl(p, calculatePnL(p, currentPrice));
       const refund = Decimal.max(new Decimal(0), p.baseEnergy.plus(finalPnl));
 
       return {
