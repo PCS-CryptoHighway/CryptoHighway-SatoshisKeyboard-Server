@@ -5,6 +5,11 @@ import { createOrderRequestSchema } from './deployment.schema';
 import { DeploymentSource } from '@prisma/client';
 import { createOrder, getOrders, closeOrder, editOrder } from './deployment.service';
 import { listItemRequestSchema } from '../../../core/types/schema';
+import {
+  SIDE_SEMANTICS_HEADER,
+  sideSemanticsFromHeader,
+  withSideFields,
+} from '../sanitize-side';
 
 const INTERNAL_FIELDS = [
   'powerMultiplier',
@@ -13,19 +18,20 @@ const INTERNAL_FIELDS = [
   'closePrice',
   'filledPrice',
   'price',
+  // Sunucu-içi dolum kapısı; istemcinin işi değil. Yanıtta görünmesi eski
+  // istemciye YENİ bir alan göstermek olurdu — kabul kriteri (1) gereği
+  // sınırda kesilir. (Redis payload'ında KALIR: worker'ın ihtiyacı var.)
+  'sideSemantics',
 ] as const;
 
 const sanitizeDeployment = <T extends Record<string, unknown>>(order: T) => {
-  const result = { ...order } as Record<string, unknown>;
+  // ÇIKIŞ SINIRI 1/7 — `side` bugünkü (donuk) kelimeyi taşımaya devam eder,
+  // yanına additive `direction` eklenir. Sözlük TEK yerde: `sanitize-side.ts`.
+  // Inline kopya YASAK — 10 ayrı kopya bu hatayı 3,5 ay yaşattı.
+  const result = withSideFields(order);
   for (const field of INTERNAL_FIELDS) {
     delete result[field];
   }
-  // Plan §57 — Apple-safe terminology remap (Plan §16.5 + §23.2). DB
-  // DeploymentSide enum (ATTACK/REINFORCE) korunur (migration scope büyük);
-  // API response boundary'sinde standart trading dil'ine (LONG/SHORT)
-  // translate edilir. Cryptomania/Lebit precedent — Apple 3.1.5(a) safe.
-  if (result.side === 'ATTACK') result.side = 'LONG';
-  else if (result.side === 'REINFORCE') result.side = 'SHORT';
   return result;
 };
 
@@ -43,6 +49,10 @@ export const createOrderHandler = async (req: AuthRequest, res: Response, next: 
         body: req.body,
       },
     ).body;
+    // SÖZLÜK İŞARETİ — YALNIZ emir oluşturmada okunur (başka uç nokta bu
+    // başlığa bakmaz). Başlık yoksa `undefined` ⇒ kolon NULL ⇒ V1 ⇒ eski
+    // istemcinin davranışı bit-birebir korunur. Bkz. sanitize-side.ts.
+    const sideSemantics = sideSemanticsFromHeader(req.headers[SIDE_SEMANTICS_HEADER]);
     const command = {
       symbol,
       side,
@@ -52,6 +62,7 @@ export const createOrderHandler = async (req: AuthRequest, res: Response, next: 
       baseEnergy,
       userId,
       source: DeploymentSource.MARKETPLACE,
+      sideSemantics,
     };
     const result = await createOrder(command);
     res.status(201).json({ data: sanitizeDeployment(result) });

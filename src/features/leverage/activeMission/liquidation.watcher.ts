@@ -9,6 +9,11 @@ import logger from '../../../core/config/logger';
 import { publisher, PubSubEvent, subscriber } from '../../../core/config/redis';
 import { calculatePnL } from '../../../utils/p1xelScore';
 import { closeActiveMission } from './activeMission.service';
+import { hydratePubSubMission } from '../sanitize-side';
+import {
+  beginObserveWindow,
+  decideLiquidation,
+} from './liquidation.safety';
 
 const POS_CHANGE_CHANNEL = 'activeMissions:change';
 const PRICE_UPDATE_CHANNEL = 'market:price_update';
@@ -32,9 +37,25 @@ class LiquidationWatcher {
   private byBase = new Map<string, ActiveMission[]>();
   private closing = new Set<string>();
 
+  /* ── GÜVENLİK PENCERESİ (bkz. liquidation.safety.ts) ─────────────────────
+   * `hydratePubSubMission` düzeltmesi, pub/sub yolundan gelip bugüne kadar
+   * HİÇ likidasyon kontrolü görmemiş pozisyonları ilk tick'te topluca
+   * likide ederdi. Boot'tan sonraki ilk pencerede eşiği aşanlar yalnız
+   * LOGLANIR. Kural ve gerekçe tek dosyada: `liquidation.safety.ts`. */
+  private startedAt = 0;
+  private observeWindowMs = 0;
+  private observedIds = new Set<string>();
+  private observeSummaryTimer: NodeJS.Timeout | null = null;
+
   async start() {
     if (this.started) return;
     this.started = true;
+    // Süreçteki TEK pencere (bkz. liquidation.safety.beginObserveWindow).
+    // `activeMission.worker` da aynı fonksiyonu çağırır — aynı süreçte aynı
+    // pencere, ayrı süreçte aynı kural ve aynı süre.
+    const win = beginObserveWindow();
+    this.startedAt = win.startedAt;
+    this.observeWindowMs = win.windowMs;
 
     await this.loadOpenMissions();
 
@@ -48,6 +69,21 @@ class LiquidationWatcher {
     logger.info(
       `[LiquidationWatcher] started — tracking ${this.totalCount()} open positions across ${this.byBase.size} base symbols`,
     );
+
+    if (this.observeWindowMs > 0) {
+      logger.warn(
+        `[LiquidationWatcher] SAFETY WINDOW ACTIVE — ilk ${this.observeWindowMs}ms boyunca eşiği aşan pozisyonlar KAPATILMAZ, yalnız WOULD_LIQUIDATE olarak loglanır. Kapatmak için LIQUIDATION_OBSERVE_ONLY_MS=0. Deploy öncesi sayım: scripts/audit-underwater-positions.ts`,
+      );
+      this.observeSummaryTimer = setTimeout(() => {
+        logger.warn(
+          `[LiquidationWatcher] SAFETY WINDOW CLOSED — pencerede ${this.observedIds.size} benzersiz pozisyon eşiği aştı; normal likidasyon başlıyor.`,
+        );
+        this.observedIds.clear();
+      }, this.observeWindowMs);
+      this.observeSummaryTimer.unref?.();
+    } else {
+      logger.info('[LiquidationWatcher] safety window disabled (LIQUIDATION_OBSERVE_ONLY_MS=0)');
+    }
   }
 
   private async loadOpenMissions() {
@@ -72,7 +108,16 @@ class LiquidationWatcher {
       return;
     }
     if (!evt?.type || !evt?.payload) return;
-    const pos = evt.payload;
+    // CANLI HATA DÜZELTMESİ — `activeMission.worker` ile aynı kök: HAM payload
+    // doğrudan `byBase`'e giriyordu, aşağıdaki `calculatePnL(pos, price)`
+    // `baseEnergy.times is not a function` fırlatıyor, catch `continue`
+    // ediyordu ⇒ pub/sub yolundan gelen pozisyonlar HİÇ likidasyon kontrolü
+    // görmüyordu. `side` de istemci kelimesine çevrilmiş geliyordu (bkz.
+    // hydratePubSubMission) — Decimal'i tek başına düzeltmek likidasyonu ters
+    // matematikle çalıştırırdı.
+    const pos = hydratePubSubMission(
+      evt.payload as unknown as Record<string, unknown>,
+    ) as unknown as ActiveMission;
     const base = baseOf(pos.symbol);
     if (!base) return;
 
@@ -132,15 +177,37 @@ class LiquidationWatcher {
           });
           continue;
         }
-        if (!pnl.isNegative()) continue;
-        // RDL §liquidation epsilon (2026-05-10) — Mevcut threshold pos.baseEnergy
-        // ile tam eşit olduğunda tetikliyordu; -99.5% gibi sınır-ı bir tick
-        // önce window'da liquidate ETMEDIĞI durumlar (off-by-one) gözlemlendi.
-        // %0.5 buffer (margin call davranışı): -99.5%'ten itibaren liquidate.
-        // Buffer çok küçük (gerçek user impact'i minimal), ama deterministic
-        // window kapanması garantili.
-        const liquidationThreshold = new Decimal(pos.baseEnergy).mul(0.995);
-        if (pnl.abs().lt(liquidationThreshold)) continue;
+        // Eşik kuralı (BİRLEŞTİRİLMİŞ tek eşik = teminatın tamamı; gerekçe
+        // liquidation.safety.ts başlığında) + boot güvenlik penceresi TEK
+        // karar noktasında. Ham karşılaştırma YASAK — `activeMission.worker`
+        // yıllarca kendi ham eşiğini taşıdığı için iki farklı eşik oluştu.
+        const decision = decideLiquidation({
+          pnl,
+          baseEnergy: new Decimal(pos.baseEnergy),
+          observerStartedAt: this.startedAt,
+          now: Date.now(),
+          observeWindowMs: this.observeWindowMs,
+        });
+        if (decision === 'HEALTHY') continue;
+
+        if (decision === 'OBSERVE_ONLY') {
+          // `closing` set'ine EKLENMEZ: pencere kapandığında aynı pozisyon
+          // normal yoldan tekrar değerlendirilir.
+          if (!this.observedIds.has(pos.id)) {
+            this.observedIds.add(pos.id);
+            logger.warn('[LiquidationWatcher] WOULD_LIQUIDATE (safety window)', {
+              positionId: pos.id,
+              symbol: pos.symbol,
+              side: pos.side,
+              entry: String(pos.deploymentIndex),
+              price: price.toString(),
+              margin: String(pos.baseEnergy),
+              pnl: pnl.toFixed(2),
+              observedSoFar: this.observedIds.size,
+            });
+          }
+          continue;
+        }
 
         this.closing.add(pos.id);
         void this.safeClose(pos, price);

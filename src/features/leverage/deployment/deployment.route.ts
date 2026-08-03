@@ -18,6 +18,21 @@ const router = Router();
  *   post:
  *     summary: Deployment oluştur
  *     tags: [Leverage]
+ *     parameters:
+ *       - in: header
+ *         name: X-Side-Semantics
+ *         required: false
+ *         schema:
+ *           type: string
+ *           enum: ['2']
+ *         description: >-
+ *           Emri açan istemcinin `side` sözlüğü. `2` gönderilirse emir
+ *           "V2" olarak işaretlenir: "Long" = REINFORCE kabul edilir ve
+ *           LIMIT emri piyasanın ALTINDA bekler. Başlık gönderilmezse emir
+ *           legacy (V1) sayılır — "Long" = ATTACK — ve bugünkü dolum kuralı
+ *           birebir uygulanır. Eski sunucu sürümleri bu başlığı sessizce yok
+ *           sayar; bu yüzden gövde alanı değil BAŞLIK kullanılır (gövde
+ *           şeması `.strict()`, bilinmeyen gövde alanı 400 üretir).
  *     requestBody:
  *       required: true
  *       content:
@@ -31,7 +46,16 @@ const router = Router();
  *                 example: BTC
  *               side:
  *                 type: string
- *                 enum: [ATTACK, REINFORCE]
+ *                 description: >-
+ *                   Ham enum (ATTACK = düşüşten kazanır, REINFORCE =
+ *                   yükselişten kazanır) TERCİH EDİLEN gönderim biçimidir —
+ *                   anlamı sabittir ve her backend sürümünde aynı satırı
+ *                   üretir. Kolaylık olsun diye LONG (= REINFORCE) ve SHORT
+ *                   (= ATTACK) da kabul edilir.
+ *                   NOT: yanıttaki `side` alanı tarihsel nedenle bunun TERSİ
+ *                   kelimeyi taşır (donuk); doğru yön için yanıttaki
+ *                   `direction` alanını okuyun.
+ *                 enum: [ATTACK, REINFORCE, LONG, SHORT]
  *               powerMultiplier:
  *                 type: integer
  *                 minimum: 1

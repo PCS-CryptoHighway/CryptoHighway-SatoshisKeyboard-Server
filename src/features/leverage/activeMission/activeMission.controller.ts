@@ -9,6 +9,7 @@ import { ActiveMissionCloseReason } from '@prisma/client';
 import { validate } from '../../../utils/validate';
 import { DeploymentSource } from '@prisma/client';
 import { harvestOpenProfits, previewHarvestOpenProfits } from './activeMission.service';
+import { withSideFields } from '../sanitize-side';
 
 // Strip internal fields from ActiveMission responses
 const INTERNAL_FIELDS = [
@@ -20,7 +21,8 @@ const INTERNAL_FIELDS = [
 ] as const;
 
 const sanitizeMission = <T extends Record<string, unknown>>(mission: T) => {
-  const result = { ...mission } as Record<string, unknown>;
+  // ÇIKIŞ SINIRI 2/7 — `side` donuk legacy kelime + additive `direction`.
+  const result = withSideFields(mission);
   // Map backend fields to iOS-expected field names
   result.entryPrice = String(result.deploymentIndex ?? '0');
   result.marginUsd = String(result.baseEnergy ?? '0');
@@ -29,10 +31,6 @@ const sanitizeMission = <T extends Record<string, unknown>>(mission: T) => {
   result.liquidationPrice = null;
   result.leverage = result.powerMultiplier;
   result.signalLocked = result.missionLocked;
-  // Plan §57 — Apple-safe terminology remap (Plan §16.5 + §23.2). DB
-  // enum ATTACK/REINFORCE → API LONG/SHORT.
-  if (result.side === 'ATTACK') result.side = 'LONG';
-  else if (result.side === 'REINFORCE') result.side = 'SHORT';
   // Strip internal fields
   for (const field of INTERNAL_FIELDS) {
     delete result[field];

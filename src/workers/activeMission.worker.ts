@@ -6,6 +6,11 @@ import { PubSubEvent } from '../core/config/redis';
 import { calculatePnL as calcPnL } from '../utils/p1xelScore';
 import { sendNotificationEvent } from '../features/notification/notification.queue';
 import { getCurrentPrice } from '../features/leverage/data-provider/grid-feed.service';
+import { hydratePubSubMission } from '../features/leverage/sanitize-side';
+import {
+  beginObserveWindow,
+  decideLiquidation,
+} from '../features/leverage/activeMission/liquidation.safety';
 
 type Deps = {
   prisma: any;
@@ -36,6 +41,18 @@ export class ActiveMissionWorker {
   private lastPriceBySymbol = new Map<string, Decimal>();
   private closingSet = new Set<string>();
 
+  /* ── GÜVENLİK PENCERESİ (bkz. liquidation.safety.ts) ──────────────────────
+   * DENETİM BULGUSU (2026-08-03): bu worker İKİNCİ ve KAPISIZ likidasyon
+   * yoluydu — `handlePriceUpdate` ham `pnl.abs().gte(baseEnergy)` ile doğrudan
+   * kapatıyordu. Gözlem penceresi yalnız `liquidation.watcher`'a takılıydı,
+   * yani mekanizma önlemiyor, BYPASS EDİLİYORDU: pencere açıkken watcher
+   * gözlemde beklerken bu worker aynı pozisyonu kapatıyordu.
+   * Artık bu yol da `decideLiquidation`'dan geçer ve pencereyi paylaşır. */
+  private liqStartedAt = 0;
+  private liqObserveWindowMs = 0;
+  private liqObservedIds = new Set<string>();
+  private liqObserveSummaryTimer: ReturnType<typeof setTimeout> | null = null;
+
   private readonly PNL_UPDATE_CHANNEL = 'pcs:update';
   private readonly POS_CHANGE_CHANNEL = 'activeMissions:change';
   private readonly EQUITY_UPDATE_CHANNEL = 'equity:update';
@@ -51,6 +68,29 @@ export class ActiveMissionWorker {
     if (this.started) return;
     this.started = true;
     this.logger.info('[ActiveMissionWorker] starting...');
+
+    // Pencere, ilk fiyat tick'inden ÖNCE ve GRID_STREAM_ENABLED erken
+    // dönüşünden ÖNCE açılır — likidasyon dalı `handlePriceUpdate` içinde
+    // olduğu için pencere kaydı asla eksik kalmamalı.
+    const win = beginObserveWindow();
+    this.liqStartedAt = win.startedAt;
+    this.liqObserveWindowMs = win.windowMs;
+    if (this.liqObserveWindowMs > 0) {
+      this.logger.warn(
+        `[ActiveMissionWorker] SAFETY WINDOW ACTIVE — ilk ${this.liqObserveWindowMs}ms boyunca eşiği aşan pozisyonlar KAPATILMAZ, yalnız WOULD_LIQUIDATE olarak loglanır. Kapatmak için LIQUIDATION_OBSERVE_ONLY_MS=0. Deploy öncesi sayım: scripts/audit-underwater-positions.ts`,
+      );
+      this.liqObserveSummaryTimer = setTimeout(() => {
+        this.logger.warn(
+          `[ActiveMissionWorker] SAFETY WINDOW CLOSED — pencerede ${this.liqObservedIds.size} benzersiz pozisyon eşiği aştı; normal likidasyon başlıyor.`,
+        );
+        this.liqObservedIds.clear();
+      }, this.liqObserveWindowMs);
+      this.liqObserveSummaryTimer.unref?.();
+    } else {
+      this.logger.info(
+        '[ActiveMissionWorker] safety window disabled (LIQUIDATION_OBSERVE_ONLY_MS=0)',
+      );
+    }
 
     await this.subscribeMissionChanges();
     await this.loadOpenMissions();
@@ -80,9 +120,15 @@ export class ActiveMissionWorker {
       this.pollTimer = null;
     }
 
+    if (this.liqObserveSummaryTimer) {
+      clearTimeout(this.liqObserveSummaryTimer);
+      this.liqObserveSummaryTimer = null;
+    }
+
     this.openMissions.clear();
     this.lastPnlByMission.clear();
     this.closingSet.clear();
+    this.liqObservedIds.clear();
 
     this.logger.info('[ActiveMissionWorker] stopped.');
   }
@@ -97,7 +143,18 @@ export class ActiveMissionWorker {
         return;
       }
       if (!evt?.type || !evt?.payload) return;
-      const pos = this.normalize(evt.payload);
+      // CANLI HATA DÜZELTMESİ — payload HAM JSON'du:
+      //  (a) `deploymentIndex`/`baseEnergy` string geliyordu. Bu katman
+      //      `upsertInCache` içindeki `decimalize()` sayesinde kısmen
+      //      örtülüydü; `liquidation.watcher`'da hiç örtülü değildi ve orada
+      //      `calculatePnL` `baseEnergy.times is not a function` fırlatıyordu.
+      //  (b) `side` publish sınırında İSTEMCİ kelimesine çevrilmiş oluyor
+      //      ("LONG"/"SHORT") ⇒ `side === 'ATTACK'` hiç tutmaz ⇒ pub/sub
+      //      yolundan gelen HER pozisyon long matematiğiyle hesaplanıyordu:
+      //      ATTACK pozisyonlarının canlı PnL'i ve LİKİDASYONU ters işaretli.
+      //      (Boot'ta DB'den yüklenenler doğruydu — hata yalnız bu yolda.)
+      // İkisi tek yerde kapanır: features/leverage/sanitize-side.ts
+      const pos = hydratePubSubMission(evt.payload) as unknown as ActiveMission;
 
       if (evt.type === 'CREATED' || evt.type === 'UPDATED') {
         this.upsertInCache(pos);
@@ -170,7 +227,13 @@ export class ActiveMissionWorker {
 
   // --- Cache ops ---
   private upsertInCache(pos: ActiveMission) {
-    const position = this.decimalize(pos);
+    // `hydratePubSubMission` idempotenttir (Decimal olan alanı bozmaz, DB
+    // enum'unu olduğu gibi bırakır) → ikinci kez çağırmak güvenli, ama
+    // savunma katmanı olarak duruyor: bu metoda ileride DB dışı başka bir
+    // yoldan payload girerse sözlük/Decimal yine normalize olur.
+    const position = hydratePubSubMission(
+      pos as unknown as Record<string, unknown>,
+    ) as unknown as ActiveMission;
     const sym = position.symbol.toUpperCase();
     const list = (this.openMissions.get(sym) ?? []).filter(p => p.id !== position.id);
     if (position.status === 'OPEN') list.push(position as any);
@@ -235,7 +298,38 @@ export class ActiveMissionWorker {
           }
         }
 
-        if (pnl.isNegative() && pnl.abs().gte(new Decimal(pos.baseEnergy))) {
+        // TEK karar noktası — eşik (birleştirilmiş) + gözlem penceresi.
+        // ÖNCESİ: `pnl.isNegative() && pnl.abs().gte(new Decimal(pos.baseEnergy))`
+        // ham karşılaştırmasıydı: (a) watcher'ın 0,995 eşiğinden farklı bir
+        // eşik, (b) gözlem penceresinden GEÇMEYEN ikinci bir kapatma yolu.
+        const decision = decideLiquidation({
+          pnl,
+          baseEnergy: new Decimal(pos.baseEnergy),
+          observerStartedAt: this.liqStartedAt,
+          now: Date.now(),
+          observeWindowMs: this.liqObserveWindowMs,
+        });
+
+        if (decision === 'OBSERVE_ONLY') {
+          // `closingSet`'e EKLENMEZ: pencere kapanınca aynı pozisyon normal
+          // yoldan tekrar değerlendirilir.
+          if (!this.liqObservedIds.has(pos.id)) {
+            this.liqObservedIds.add(pos.id);
+            this.logger.warn('[ActiveMissionWorker] WOULD_LIQUIDATE (safety window)', {
+              positionId: pos.id,
+              symbol: pos.symbol,
+              side: pos.side,
+              entry: String(pos.deploymentIndex),
+              price: mid.toString(),
+              margin: String(pos.baseEnergy),
+              pnl: pnl.toFixed(2),
+              observedSoFar: this.liqObservedIds.size,
+            });
+          }
+          continue;
+        }
+
+        if (decision === 'LIQUIDATE') {
           void this.safeClose(pos, mid, 'LIQUIDATION');
           continue;
         }
@@ -300,18 +394,9 @@ export class ActiveMissionWorker {
     }
   }
 
-  private decimalize(p: any) {
-    return {
-      ...p,
-      symbol: String(p.symbol).toUpperCase(),
-      deploymentIndex: new Decimal(p.deploymentIndex),
-      baseEnergy: new Decimal(p.baseEnergy),
-    };
-  }
-
-  private normalize(p: any) {
-    return { ...p, symbol: String(p.symbol).toUpperCase() } as ActiveMission;
-  }
+  // `decimalize`/`normalize` kaldırıldı: ikisi de yarım işti (biri hiç
+  // çağrılmıyordu, çağrılan diğeri Decimal'i ve side sözlüğünü atlıyordu).
+  // Tek doğru dönüşüm: `hydratePubSubMission` (sanitize-side.ts).
 
   private async publishProjected(userId: string) {
     // collect all open positions for this user

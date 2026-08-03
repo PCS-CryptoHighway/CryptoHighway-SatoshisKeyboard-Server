@@ -16,6 +16,7 @@ import {
 } from './mission.service';
 import { getStreakLeaderboard, getExecutionLeaderboard } from './mission.leaderboard.service';
 import { HttpError } from '../../core/types/error';
+import { withSideFields } from '../leverage/sanitize-side';
 
 export const createSignalHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
@@ -138,15 +139,14 @@ export const getSignalPositionsHandler = async (
     if (!req.user) throw new HttpError(401, 'Unauthorized');
     const result = await getSignalPositions(req.user.uid);
     const mapped = (result as Record<string, unknown>[]).map(pos => {
-      // Apple-safe boundary — strip internal fields + ATTACK/REINFORCE -> LONG/SHORT
-      // (mirrors activeMission.controller sanitizeMission; signal positions
-      // were leaking raw side + internal fields).
-      const out: Record<string, unknown> = { ...pos };
+      // ÇIKIŞ SINIRI 3/7 — strip internal fields + donuk legacy `side` +
+      // additive `direction` (mirrors activeMission.controller sanitizeMission;
+      // signal positions were leaking raw side + internal fields).
+      // Sözlük tek kaynak: `features/leverage/sanitize-side.ts`.
+      const out: Record<string, unknown> = withSideFields(pos);
       for (const f of ['powerMultiplier', 'deploymentIndex', 'failureThreshold', 'closePrice', 'filledPrice']) {
         delete out[f];
       }
-      if (out.side === 'ATTACK') out.side = 'LONG';
-      else if (out.side === 'REINFORCE') out.side = 'SHORT';
       return {
         ...out,
         entryPrice: String(pos.deploymentIndex ?? '0'),

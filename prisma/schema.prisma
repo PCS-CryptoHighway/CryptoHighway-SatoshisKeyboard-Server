@@ -711,6 +711,13 @@ model Deployment {
   mode             MissionMode      @default(MARKET)
   source           DeploymentSource @default(MARKETPLACE)
   failureThreshold Decimal          @default(0) @db.Decimal(36, 6)
+  /// Emri OLUŞTURAN istemcinin side sözlüğü. NULL/'V1' = legacy istemci
+  /// ("Long" butonu ATTACK yazar), 'V2' = düzeltilmiş istemci ("Long" butonu
+  /// REINFORCE yazar). Yalnız LIMIT dolum YÖNÜNÜ belirler; PnL matematiği
+  /// (`calculatePnL`) bu alandan tamamen bağımsızdır ve DeploymentSide
+  /// enum'undan türer. Backfill YOK: bugünkü her satır NULL ⇒ V1 ⇒ bugünkü
+  /// dolum kuralı birebir korunur. Bkz. `src/features/leverage/sanitize-side.ts`.
+  sideSemantics    String?
 
   position ActiveMission?
   user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)

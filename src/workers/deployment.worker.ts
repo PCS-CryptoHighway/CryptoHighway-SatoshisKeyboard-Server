@@ -9,6 +9,13 @@ import {
   consumeReforgeTrialUseTx,
 } from '../features/trial/trial.service';
 import { tickQuest } from '../features/quest/quest.service';
+import {
+  hydratePubSubOrder,
+  legacyWireSideTitle,
+  orderDictionary,
+  shouldFillLimitOrder,
+  withSideFields,
+} from '../features/leverage/sanitize-side';
 
 type Deps = {
   prisma: any;
@@ -95,7 +102,14 @@ export class DeploymentWorker {
       }
       if (!evt?.payload) return;
 
-      const ord = evt.payload;
+      // Payload yayın sınırında İSTEMCİ sözlüğüne çevrilmiş geliyor
+      // (`withSideFields` → `side` = "LONG"/"SHORT"). Ham hâliyle cache'e
+      // konursa dolum kuralı `side === 'ATTACK'` ile HİÇ tutmaz ve taze limit
+      // emirleri ters yönde/anında dolar; dolduğunda da pozisyon açan çağrı
+      // `nativeEnum` reddiyle patlar. DB'den yüklenen hâle eşitle:
+      const ord = hydratePubSubOrder(
+        evt.payload as unknown as Record<string, unknown>,
+      ) as unknown as Deployment;
       const sym = String(ord.symbol).toUpperCase();
       const cur = this.pendingBySymbol.get(sym) ?? [];
       const filtered = cur.filter(o => o.id !== ord.id);
@@ -136,6 +150,10 @@ export class DeploymentWorker {
         baseEnergy: true,
         fee: true,
         status: true,
+        // SÖZLÜK İŞARETİ — dolum yönü buna bağlı. Seçilmezse `orderDictionary`
+        // her emre 'V1' der ve V2 istemcisinin Long limiti (piyasanın altında)
+        // ANINDA dolar. Kaçış kapısını CANLI tutan satır budur.
+        sideSemantics: true,
       },
     });
 
@@ -174,10 +192,25 @@ export class DeploymentWorker {
           if (ord.type !== 'LIMIT' || ord.status !== 'PENDING' || !ord.price) continue;
 
           const limit = new Decimal(ord.price);
-          const isAttack = ord.side === 'ATTACK';
 
-          const shouldFill = (isAttack && mid.lte(limit)) || (!isAttack && mid.gte(limit));
-          if (!shouldFill) continue;
+          // Dolum yönü emrin DB enum'una değil, o emri AÇAN İSTEMCİNİN
+          // sözlüğüne bağlı (aynı enum iki istemcide zıt niyet demek). Bu
+          // yüzden kural emrin kalıcı işaretinden okunur, zamandan DEĞİL:
+          // eski istemci kesim anından sonra da emir açar, zaman kapısı o
+          // emirleri ters yönde doldururdu.
+          //
+          // `sideSemantics` kolonu henüz yok (pending migration) → bugün her
+          // emir 'V1' döner ⇒ bu satır bugünkü davranışın BİREBİR aynısı.
+          // Kural tek yerde: features/leverage/sanitize-side.ts.
+          if (
+            !shouldFillLimitOrder({
+              side: ord.side,
+              dictionary: orderDictionary(ord),
+              mid,
+              limit,
+            })
+          )
+            continue;
 
           await this.fillOrderAndOpenPosition(ord, mid);
         }
@@ -280,19 +313,20 @@ export class DeploymentWorker {
         templateKey: 'trade_order_filled',
         data: {
           symbol: ord.symbol,
-          side: ord.side === 'ATTACK' ? 'Long' : 'Short',
+          // ÇIKIŞ SINIRI 6/7 — bildirim metni. LEGACY tabloya bağlı (ATTACK →
+          // "Long") çünkü sahadaki uygulamanın kartında yazan kelime bu; tek
+          // başına düzeltilirse bildirim ile kart birbirini yalanlar. Kelime
+          // `side` alanıyla AYNI dalgada değişir. Tek kaynak: sanitize-side.ts
+          side: legacyWireSideTitle(ord.side),
           price: filled.toFixed(2),
           path: 'market',
         },
       });
 
-      // Plan §57 — Apple-safe terminology remap before pub/sub publish.
-      // DB ATTACK/REINFORCE → API LONG/SHORT (Plan §16.5 + §23.2).
-      const sanitizedSide = (updated as { side?: string }).side === 'ATTACK'
-        ? 'LONG'
-        : (updated as { side?: string }).side === 'REINFORCE'
-          ? 'SHORT'
-          : (updated as { side?: string }).side;
+      // ÇIKIŞ SINIRI 5/7 — pub/sub öncesi sunum sözlüğü (tek kaynak):
+      // `side` donuk legacy kelime (ATTACK → 'LONG'), yanına additive
+      // `direction` (ATTACK → 'SHORT'). Eski istemci fazla alanı yok sayar.
+      const wireOrder = withSideFields(updated as Record<string, unknown>);
 
       void this.pub
         .publish(
@@ -300,7 +334,7 @@ export class DeploymentWorker {
           JSON.stringify({
             version: 'v1',
             type: 'UPDATED',
-            payload: { ...updated, side: sanitizedSide, status: 'FILLED' },
+            payload: { ...wireOrder, status: 'FILLED' },
             meta: { ts: new Date().toISOString(), source: 'order-worker' },
           }),
         )

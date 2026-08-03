@@ -266,6 +266,15 @@ npm run prisma:generate:prod
 pm2 restart all
 ```
 
+> **SIRA BAĞLAYICIDIR: `build` → `migrate deploy` → `prisma generate` → `pm2 restart`.**
+> 5. adım (`prisma:generate:prod`) **atlanamaz**. `prisma generate` normalde
+> `postinstall` ile `npm install` sırasında koşar; ancak `package.json`/lockfile
+> değişmeyen bir deploy'da `npm install` no-op olur ve postinstall **koşmaz**.
+> O durumda `node_modules/.prisma/client` eski şemayla kalır: migration ile
+> eklenen kolon DB'de vardır ama client onu bilmez ⇒ o alana dokunan her sorgu
+> `Unknown arg` ile patlar. `generate` **migrate'ten sonra, restart'tan önce**
+> çalışmalıdır (aksi hâlde client, henüz var olmayan kolonla üretilir).
+
 ---
 
 ## Proje Yapısı

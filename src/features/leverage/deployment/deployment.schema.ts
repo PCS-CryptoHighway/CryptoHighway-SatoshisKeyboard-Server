@@ -1,6 +1,7 @@
 import { DeploymentSource, DeploymentType, MissionMode, DeploymentSide } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import z from 'zod';
+import { normalizeInboundSide } from '../sanitize-side';
 
 export const createOrderRequestSchema = z
   .object({
@@ -10,13 +11,18 @@ export const createOrderRequestSchema = z
           .string()
           .min(1, 'Symbol is required')
           .transform(s => s.toUpperCase().trim()),
-        // Plan §57 — Apple-safe input accept. iOS LONG/SHORT gönderir;
-        // backward-compat ATTACK/REINFORCE legacy değerleri de hâlâ
-        // kabul edilir. Preprocess normalize ATTACK/REINFORCE → DB enum.
-        side: z.preprocess(
-          (v) => v === 'LONG' ? 'ATTACK' : v === 'SHORT' ? 'REINFORCE' : v,
-          z.nativeEnum(DeploymentSide),
-        ),
+        // GİRİŞ SINIRI — sözlük TEK kaynaktan (`../sanitize-side.ts`):
+        //   'LONG'  → REINFORCE (= current−entry, yükselişten kazanır)
+        //   'SHORT' → ATTACK    (= entry−current, düşüşten kazanır)
+        //   ham enum ATTACK/REINFORCE → passthrough (bugün sahadaki iOS,
+        //   admin script ve mission servisi DB değerini kasten gönderir).
+        //
+        // Bugün sahadaki hiçbir istemci 'LONG'/'SHORT' GÖNDERMİYOR (gövde
+        // `.strict()`, iOS ham enum yolluyor) → bu satır tek başına deploy
+        // edilse bugünkü davranış BİT-BİREBİR aynı kalır. Yeni istemci de
+        // ham enum gönderir: aynı gövde eski ve yeni backend'de aynı satırı
+        // üretir (App Review penceresi kapalı).
+        side: z.preprocess(normalizeInboundSide, z.nativeEnum(DeploymentSide)),
         type: z.nativeEnum(DeploymentType),
 
         // Not: optional, ama boş string gelirse invalid olsun
@@ -79,6 +85,16 @@ export const createOrderCommandSchema = z
 
     userId: z.string().min(1),
     source: z.nativeEnum(DeploymentSource),
+
+    // SÖZLÜK İŞARETİ — emri açan istemcinin side dağarcığı. GÖVDEDEN gelmez;
+    // controller `X-Side-Semantics` BAŞLIĞINDAN türetip komuta koyar
+    // (`sideSemanticsFromHeader`). Buradan doğrudan `Deployment.sideSemantics`
+    // kolonuna yazılır ve LIMIT dolum yönünü belirler.
+    //
+    // Belirtilmezse `undefined` → Prisma alanı hiç yazmaz → kolon NULL → V1.
+    // Sunucu-içi çağıranlar (mission.service) bunu hiç göndermez ⇒ davranışları
+    // bit-birebir korunur.
+    sideSemantics: z.enum(['V1', 'V2']).optional(),
   })
   .superRefine((cmd, ctx) => {
     if (cmd.type === 'LIMIT' && !cmd.price) {

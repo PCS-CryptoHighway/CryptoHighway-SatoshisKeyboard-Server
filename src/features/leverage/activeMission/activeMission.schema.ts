@@ -6,6 +6,7 @@ import {
 } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import z from 'zod';
+import { normalizeInboundSide } from '../sanitize-side';
 
 export const createPositionCommandSchema = z
   .object({
@@ -58,5 +59,11 @@ export const closePositionCommandSchema = z.object({
 });
 
 export const closeAllActiveMissionsSchema = z.object({
-  side: z.nativeEnum(DeploymentSide).optional(),
+  // GİRİŞ SINIRI — close-all da her iki dağarcığı kabul eder:
+  // 'LONG'/'SHORT' → doğru semantiğe normalize, ham enum passthrough.
+  // Önceden çıplak `nativeEnum` idi → 'LONG'/'SHORT' gönderen istemci 400
+  // alıyordu; App Review'un çalıştıracağı "yeni iOS + eski backend"
+  // penceresini kıran şey buydu. Bugün sahadaki istemci ham enum gönderdiği
+  // için passthrough dalı davranışı DEĞİŞTİRMEZ.
+  side: z.preprocess(normalizeInboundSide, z.nativeEnum(DeploymentSide).optional()),
 });

@@ -33,6 +33,39 @@ import { Decimal } from '@prisma/client/runtime/library';
 import { HttpError } from '../../core/types/error';
 import { depositFunds } from '../memoryCore/memoryCore.service';
 import { getProgress } from '../mission/mission.progress.service';
+import { directionOf } from '../leverage/sanitize-side';
+
+/**
+ * ÇIKIŞ SINIRI 7/7 — daily market offer.
+ *
+ * Denetim bulgusu (MISS #3): `side` DB'den HAM dönüyordu, kanonik modüle
+ * bağlı değildi. Artık bağlı — ama `side` kelimesi BİLEREK ham bırakıldı:
+ * sahadaki iOS bu alanı katı bir enum ile decode ediyor (`case attack =
+ * "ATTACK"`), başka bir kelime TÜM `DailyChallengeData` decode'unu düşürür ve
+ * ekran boş kalır. Diğer 6 sınırda `side` nasıl donuksa burada da öyle donuk;
+ * doğru yön additive `direction` alanıyla iner.
+ *
+ * Saf fonksiyon — DB gerektirmez, testten doğrudan çağrılır.
+ */
+export const toClientMarketOffer = (row: {
+  coin: string;
+  side: string;
+  sizeP1x: unknown;
+  leverage: number;
+  note?: string | null;
+}): MarketOffer => {
+  // Admin ham enum yazar; yine de savunmacı davranıp normalize ediyoruz —
+  // `directionOf` yalnız ATTACK/REINFORCE'u tanır, tanımazsa alan basılmaz.
+  const direction = directionOf(String(row.side).toUpperCase());
+  return {
+    coin: row.coin,
+    side: row.side,
+    ...(direction ? { direction } : {}),
+    sizeP1x: Number(row.sizeP1x),
+    leverage: row.leverage,
+    note: row.note ?? undefined,
+  };
+};
 
 export interface TodayChallengeResponse {
   date: string;             // ISO date YYYY-MM-DD (UTC midnight)
@@ -107,15 +140,7 @@ const getCurrentMarketOffer = async (): Promise<MarketOffer | null> => {
     orderBy: { createdAt: 'desc' },
   });
 
-  const offer: MarketOffer | null = row
-    ? {
-        coin: row.coin,
-        side: row.side,
-        sizeP1x: Number(row.sizeP1x),
-        leverage: row.leverage,
-        note: row.note ?? undefined,
-      }
-    : null;
+  const offer: MarketOffer | null = row ? toClientMarketOffer(row) : null;
 
   marketOfferCache = { offer, expiresAt: now + MARKET_OFFER_CACHE_TTL_MS };
   return offer;
@@ -185,13 +210,7 @@ export const setDailyMarketOffer = async (input: {
     createdBy: input.createdBy,
   });
 
-  return {
-    coin: created.coin,
-    side: created.side,
-    sizeP1x: Number(created.sizeP1x),
-    leverage: created.leverage,
-    note: created.note ?? undefined,
-  };
+  return toClientMarketOffer(created);
 };
 
 /**

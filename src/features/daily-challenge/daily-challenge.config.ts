@@ -41,7 +41,19 @@ export type DailyChallengeModifier = {
  */
 export type MarketOffer = {
   coin: string;       // "BTC" | "ETH" | "SOL" | future
-  side: string;       // "ATTACK" | "REINFORCE"
+  /**
+   * Admin'in DB'ye yazdığı HAM kelime ("ATTACK" | "REINFORCE"). **DONUK.**
+   * Sahadaki iOS bu alanı katı bir enum ile decode ediyor (yalnız ATTACK /
+   * REINFORCE); başka bir kelime yazmak TÜM daily-challenge yanıtının decode
+   * edilmesini engeller (ekran boş kalır). Doğru yön için `direction`.
+   */
+  side: string;
+  /**
+   * ADDITIVE — doğru yön ("LONG" | "SHORT"), `sanitize-side.ts` sözlüğünden
+   * türetilir. Yalnız yeni istemci okur; eski istemci bilmediği alanı yok
+   * sayar. Ham kelime çözülemezse alan hiç basılmaz.
+   */
+  direction?: 'LONG' | 'SHORT';
   sizeP1x: number;
   leverage: number;
   note?: string;

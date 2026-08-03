@@ -1,0 +1,58 @@
+-- ═══════════════════════════════════════════════════════════════════════════
+-- SIDE SEMANTICS MARKER — additive, nullable, DEFAULT yok, backfill yok.
+-- ═══════════════════════════════════════════════════════════════════════════
+--
+-- AMAÇ: LIMIT emrinin HANGİ SÖZLÜKLE oluşturulduğunu emrin kendisinde kalıcı
+-- olarak işaretlemek.
+--
+-- Neden zaman kapısı (`SIDE_SEMANTICS_V2_AT`) yetmiyor:
+--   Dolum yönü emrin DB enum'una değil, o emri AÇAN İSTEMCİNİN niyetine bağlı.
+--   V1 istemcisi "Long" için ATTACK yazar, V2 istemcisi REINFORCE yazar; ikisi
+--   de limitini piyasanın altına koyar. Eski istemci kesim anından SONRA da
+--   emir açmaya devam eder (kullanıcılar aynı gün güncellemez), dolayısıyla
+--   `createdAt` tabanlı bir kapı o emirleri V2 sayar ve limitlerini TERS yönde
+--   doldurur — gerçek kilitli teminatla. Kapı emrin kendisinde olmalı.
+--
+-- NULL = V1 (bugün sahadaki HER emir). Backfill YOK, DEFAULT YOK.
+--
+-- ───────────────────────────────────────────────────────────────────────────
+-- K5 İTİRAZI ("kolonu schema.prisma'ya koyarsan main deploy edilemez olur")
+-- — bu sırayla ÇÖZÜLÜR:
+--
+--   ZORUNLU DEPLOY SIRASI (4 adım — `prisma generate` ATLANAMAZ):
+--
+--       1) rm -rf dist && npm run build      # tsc; DB'ye dokunmaz
+--       2) npm run prisma:migrate:prod       # prisma migrate deploy → kolon eklenir
+--       3) npm run prisma:generate:prod      # prisma generate → CLIENT kolonu öğrenir
+--       4) pm2 restart all                   # yeni kod + yeni client canlanır
+--
+--   NEDEN 3. ADIM ZORUNLU (bu başlıkta EKSİKTİ, 2026-08-03 denetimi):
+--     `prisma generate` normalde `postinstall` hook'uyla `npm install` sırasında
+--     koşar. Ama bu deploy'da `package.json`/lockfile DEĞİŞMİYOR ⇒ `npm install`
+--     no-op olur ⇒ postinstall KOŞMAZ ⇒ `node_modules/.prisma/client` ESKİ
+--     şemayla kalır. O hâlde kolon DB'de VAR ama Prisma client onu bilmez:
+--     `select`/`create` içinde `sideSemantics` geçen her çağrı
+--     `Unknown arg 'sideSemantics'` ile patlar — yani migration uygulanmış
+--     olmasına rağmen özellik ölü doğar. `generate` migrate'ten SONRA
+--     ve restart'tan ÖNCE koşmalıdır.
+--
+--   Yani KOLON, onu SELECT eden yeni kod ayağa kalkmadan ÖNCE var olur.
+--   `build` adımı DB'ye dokunmaz (tsc), `migrate deploy` kolonu ekler,
+--   `generate` client'ı kolondan haberdar eder, kod ancak `pm2 restart` ile
+--   canlanır. Ters sıralı bir pencere oluşmaz.
+--
+--   Kolon nullable + DEFAULT'suz olduğu için PostgreSQL bunu katalog-only
+--   ADD COLUMN olarak uygular: tablo taraması yok, satır yeniden yazımı yok,
+--   kilit penceresi milisaniyeler. Mevcut satırlar okunmaz bile.
+--
+--   Kolonu schema'ya KOYMAMAK ise gerçek arızadır: Prisma client alanı hiç
+--   seçmez → `orderDictionary()` her emre 'V1' der → YENİ istemcinin LIMIT
+--   emirleri TERS yönde dolar (V2 "Long" = REINFORCE, limiti piyasanın
+--   ALTINA konur; V1 kuralında REINFORCE `mid ≥ limit` ile ANINDA dolar).
+--   Atıl kaçış kapısı, kapının hiç olmamasından kötüdür.
+-- ───────────────────────────────────────────────────────────────────────────
+
+ALTER TABLE "Deployment" ADD COLUMN "sideSemantics" TEXT;
+
+COMMENT ON COLUMN "Deployment"."sideSemantics" IS
+  'Emri oluşturan istemcinin side sözlüğü: NULL/''V1'' = legacy (ATTACK=Long butonu), ''V2'' = düzeltilmiş (REINFORCE=Long butonu). Yalnız LIMIT dolum yönünü belirler; PnL matematiğini ETKİLEMEZ.';
