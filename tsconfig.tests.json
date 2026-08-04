@@ -1,0 +1,10 @@
+{
+  "//": "TEST KODU İÇİN TİP KAPISI. `tsconfig.json` `tests/**` klasörünü exclude eder (doğru: build çıktısına test girmemeli), bu yüzden `npm run build` ve `npm run check:types` test kodunu HİÇ görmez. Bu dosya o boşluğu kapatır: `npm run check:types:tests`.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "incremental": false
+  },
+  "include": ["src", "tests", "__mocks__"],
+  "exclude": ["dist", "node_modules"]
+}

@@ -85,6 +85,7 @@ import {
 } from '../../src/features/leverage/activeMission/liquidation.watcher';
 import { __resetObserveWindowForTests } from '../../src/features/leverage/activeMission/liquidation.safety';
 import { remapSideForClient } from '../../src/features/leverage/sanitize-side';
+import * as activeMissionService from '../../src/features/leverage/activeMission/activeMission.service';
 
 const mockedSetEx = publisher.setEx as unknown as jest.Mock;
 const mockedSubscribe = subscriber.subscribe as unknown as jest.Mock;
@@ -208,6 +209,28 @@ const waitStillOpen = async (id: string, windowMs = 350) => {
 /** Watcher'ın izlediği pozisyonları DB'den TAZELER (private, `this` korunur). */
 const reload = () =>
   (liquidationWatcher as unknown as { loadOpenMissions: () => Promise<void> }).loadOpenMissions();
+
+/**
+ * `closeActiveMission` ÇAĞRI SAYACI — `closing` set'ini PİNLEMENİN tek yolu.
+ *
+ * Neden bakiye/craftedP1x yetmiyor: `closeActiveMission` içinde koşullu
+ * `updateMany` var; ikinci kapanış denemesi DB katmanında zaten reddedilir ve
+ * `safeClose` bunu `POSITION_STATE_CHANGED` diye yutar. Yani `closing` kilidi
+ * TAMAMEN kaldırılsa bile ekonomik sonuç (tek ödeme) DEĞİŞMEZ — ölçüm
+ * DB katmanının savunmasını görür, watcher'ınkini değil.
+ *
+ * Bu sayaç, ikinci/üçüncü tick'in kapanış servisine HİÇ ULAŞMADIĞINI ölçer;
+ * `if (this.closing.has(pos.id)) continue;` satırı bozulduğunda kırmızıya döner.
+ * Spy orijinal uygulamayı SARAR (kapanış gerçekten olur), yerine geçmez.
+ */
+const spyOnClose = () =>
+  jest.spyOn(activeMissionService, 'closeActiveMission');
+
+/** Spy'a giden çağrılardan yalnız verilen pozisyona ait olanları sayar. */
+const closeCallsFor = (spy: jest.SpyInstance, positionId: string) =>
+  spy.mock.calls.filter(
+    call => (call[0] as { positionId?: string } | undefined)?.positionId === positionId,
+  ).length;
 
 beforeAll(async () => {
   await resetDatabase();
@@ -423,8 +446,52 @@ describe('canlılık ve idempotency', () => {
     );
   });
 
-  it('aynı pozisyon ARDIŞIK tick\'lerde iki kez kapatılmaz (tek kapanış, tek ödeme)', async () => {
+  /**
+   * `closing` KİLİDİ — watcher katmanının tek-kapanış invaryantı.
+   *
+   * ESKİ HÂLİ TOTOLOJİKTİ: yalnız bakiye/craftedP1x ölçüyordu ve
+   * `if (this.closing.has(pos.id)) continue;` satırı `if (false)` yapıldığında
+   * DAHİ yeşil kalıyordu — çünkü ikinci kapanışı DB'deki koşullu `updateMany`
+   * reddediyor, `safeClose` de bunu sessizce yutuyordu. Yani watcher'ın kendi
+   * savunması ölçülmüyordu, altındaki katmanınki ölçülüyordu.
+   *
+   * Artık İKİ katman AYRI AYRI pinlenir: (1) servise giden çağrı sayısı,
+   * (2) ekonomik sonuç.
+   */
+  it('aynı pozisyon ARDIŞIK tick\'lerde kapanış servisine YALNIZ BİR KEZ gider', async () => {
     const u = await mkUser('once');
+    const pos = await mkPosition(u, 'BTCUSDT');
+    await reload();
+
+    const spy = spyOnClose();
+    try {
+      const h = handlerFor(PRICE_CHANNEL);
+      await h(priceEvent({ BTC: 85 })); // likide eder → `closing`'e girer
+      await h(priceEvent({ BTC: 84 })); // kilit tutarsa hiç denemez
+      await h(priceEvent({ BTC: 83 })); // kilit tutarsa hiç denemez
+
+      await waitClosed(pos.id);
+      await new Promise(r => setTimeout(r, 200));
+
+      // KİLİT: üç tick, TEK çağrı. `closing` bozulursa burası 3 olur.
+      expect(closeCallsFor(spy, pos.id)).toBe(1);
+
+      const call = spy.mock.calls.find(
+        c => (c[0] as { positionId?: string } | undefined)?.positionId === pos.id,
+      );
+      expect(call?.[0]).toMatchObject({
+        positionId: pos.id,
+        userId: u,
+        closeReason: 'LIQUIDATION',
+        closePrice: '85', // İLK tick'in fiyatı — sonraki tick'ler yeniden fiyatlamaz.
+      });
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('üç tick sonunda teminat TEK KEZ yanar (tek ödeme)', async () => {
+    const u = await mkUser('pay1');
     const pos = await mkPosition(u, 'BTCUSDT');
     await reload();
 
@@ -440,5 +507,38 @@ describe('canlılık ve idempotency', () => {
     expect(await pool(u)).toEqual({ balance: 1_000, reserved: 0 });
     const closed = await prisma.activeMission.findUniqueOrThrow({ where: { id: pos.id } });
     expect(Number(closed.craftedP1x)).toBe(-100);
+  });
+
+  /**
+   * Kilit POZİSYON BAZLI olmalı. Genel (`this.closing.size > 0`) bir kilit de
+   * "iki kez kapatma" testini geçerdi ama AYNI TICK'teki İKİNCİ pozisyonu
+   * sonsuza kadar açık bırakırdı — sessiz likidasyon kaybı.
+   */
+  it('`closing` kilidi pozisyon BAZINDADIR — aynı tick\'teki diğer pozisyon da kapanır', async () => {
+    const u1 = await mkUser('mul1');
+    const u2 = await mkUser('mul2');
+    const p1 = await mkPosition(u1, 'XRPUSDT');
+    const p2 = await mkPosition(u2, 'XRPUSDT');
+    await reload();
+
+    const spy = spyOnClose();
+    try {
+      await handlerFor(PRICE_CHANNEL)(priceEvent({ XRP: 85 }));
+
+      await waitClosed(p1.id);
+      await waitClosed(p2.id);
+
+      expect(closeCallsFor(spy, p1.id)).toBe(1);
+      expect(closeCallsFor(spy, p2.id)).toBe(1);
+    } finally {
+      spy.mockRestore();
+    }
+
+    const [r1, r2] = await Promise.all([
+      prisma.activeMission.findUniqueOrThrow({ where: { id: p1.id } }),
+      prisma.activeMission.findUniqueOrThrow({ where: { id: p2.id } }),
+    ]);
+    expect([r1.status, r2.status]).toEqual(['CLOSED', 'CLOSED']);
+    expect([r1.closeReason, r2.closeReason]).toEqual(['LIQUIDATION', 'LIQUIDATION']);
   });
 });

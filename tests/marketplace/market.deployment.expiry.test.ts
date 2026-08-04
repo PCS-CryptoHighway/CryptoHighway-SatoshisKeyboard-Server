@@ -149,7 +149,11 @@ describe('Marketplace `expiresAt` sözleşmesi', () => {
     const future = new Date(Date.now() + 15 * 60 * 1000);
     const { data } = await sell({ price: '13', expiresAt: future.toISOString() });
 
-    expect(new Date(data.expiresAt as string).toISOString()).toBe(future.toISOString());
+    // `createMarketDeployment` DOĞRUDAN çağrılır (HTTP değil): `expiresAt`
+    // gerçek bir `Date`tir. Eski `as string` cast'i tip yalanıydı ve
+    // `diagnostics:false` sayesinde sessizce geçiyordu.
+    expect(data.expiresAt).toBeInstanceOf(Date);
+    expect(data.expiresAt?.toISOString()).toBe(future.toISOString());
     const row = await prisma.marketDeployment.findUniqueOrThrow({ where: { id: data.id } });
     expect(row.expiresAt?.toISOString()).toBe(future.toISOString());
   });

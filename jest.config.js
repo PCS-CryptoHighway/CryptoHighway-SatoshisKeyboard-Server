@@ -10,16 +10,42 @@ module.exports = {
   moduleFileExtensions: ['ts', 'js'],
   maxWorkers: 1,
   clearMocks: true,
-  testTimeout: 60000,
+  /* GERÇEKÇİ TIMEOUT — 60_000'den 15_000'e.
+   * Ölçüm: suite'teki EN YAVAŞ tek test 431 ms; 5 sn üstünde tek test YOK.
+   * 60 sn'lik tavan, asılı kalan bir testi 60 sn boyunca "çalışıyor" gösterip
+   * teşhisi geciktiriyordu — ~35x güvenlik payı hâlâ fazlasıyla yeterli.
+   * Ağır seed yapan hook'lar kendi `}, 60000)` / `}, 120000)` değerini
+   * zaten AYRICA veriyor; onlar etkilenmez. */
+  testTimeout: 15000,
   coverageDirectory: 'coverage',
   collectCoverageFrom: ['src/**/*.ts', '!src/**/*.test.ts'],
+  /* KAPSAM TABANI (cırcır/ratchet) — ÖLÇÜLEN değerin hemen ALTINA sabitlendi.
+   * Ölçüm (bu commit, `npm run test:coverage`):
+   *   statements 44.30% · branches 27.99% · functions 32.95% · lines 43.73%
+   * Eşik YOKKEN kapsam sessizce erozyona uğrayabiliyordu. Bu taban bir HEDEF
+   * değil, GERİ GİDİŞ ALARMI: kapsam düşerse `test:coverage` KIRILIR.
+   * Yükseldikçe bu sayılar da yükseltilmelidir. */
+  coverageThreshold: {
+    global: {
+      statements: 43,
+      branches: 27,
+      functions: 32,
+      lines: 42,
+    },
+  },
+  /* TİP KONTROLÜ AÇIK — `diagnostics: false` KALDIRILDI.
+   *
+   * Neden: `tsconfig.json` zaten `tests/**` klasörünü `exclude` ediyor, yani
+   * `npm run build` ve `npm run check:types` test kodunu HİÇ görmüyordu.
+   * ts-jest'te de `diagnostics: false` olunca test kodu ÜÇ yerde birden tip
+   * denetimsizdi: yanlış cast, silinmiş Prisma alanı, yanlış imza — hepsi
+   * sessizce "yeşil" geçiyordu. (Denetimde bu ayarın 9 gerçek tip hatasını
+   * sakladığı ölçüldü; 8'i `usdBalance`/`usdAmount` gibi ŞEMADAN KALKMIŞ
+   * alanlara yazan seed dosyalarındaydı.)
+   *
+   * Artık tip hatası testi KIRAR. Bu kasıtlı olarak zorlaştırıcıdır. */
   transform: {
-    '^.+\\.tsx?$': [
-      'ts-jest',
-      {
-        diagnostics: false,
-      },
-    ],
+    '^.+\\.tsx?$': ['ts-jest', {}],
   },
   moduleNameMapper: {
     '^nodemailer$': '<rootDir>/__mocks__/nodemailer.ts',

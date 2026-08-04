@@ -20,18 +20,46 @@ const closeIfOpenRedisClient = async (client: any) => {
   }
 };
 
+/**
+ * KUYRUK KAPATMA — "sessizce yut" KALDIRILDI.
+ *
+ * Eski hâlde TEK bir `catch {}` her şeyi yutuyordu; `require.resolve` bir
+ * YENİDEN ADLANDIRMA yüzünden patlasa bile kimse duymuyordu. Denetimde bu
+ * listede İKİ ÖLÜ YOL bulundu:
+ *   • `marketplace/order/market.order.queue`  → gerçek yol
+ *     `marketplace/deployment/market.deployment.queue`
+ *   • `bot/bot.queue`                         → `src/features/bot/` KLASÖRÜ YOK
+ * Yani BullMQ kuyruğu test sonunda HİÇ kapanmıyordu.
+ *
+ * Artık iki durum AYRIŞTIRILIR:
+ *   • modül çözülemedi (yol bayat)  → GÜRÜLTÜLÜ uyarı; sessizce geçmez
+ *   • modül çözüldü ama bu koşumda yüklenmedi → normal, sessiz
+ */
 const closeQueueIfLoaded = async (modulePath: string, exportName: string) => {
+  let resolved: string;
   try {
-    const resolved = require.resolve(modulePath);
-    if (!require.cache[resolved]) return;
+    resolved = require.resolve(modulePath);
+  } catch {
+    // eslint-disable-next-line no-console
+    console.warn(
+      `[test-teardown] BAYAT KUYRUK YOLU: '${modulePath}' çözülemedi — ` +
+        'modül taşınmış/silinmiş olabilir. Kuyruk KAPATILAMIYOR; jest süreci ' +
+        'açık handle yüzünden çıkmayabilir. Yolu güncelleyin veya satırı silin.',
+    );
+    return;
+  }
 
+  if (!require.cache[resolved]) return;
+
+  try {
     const mod = require(modulePath);
     const queue = mod?.[exportName];
     if (queue && typeof queue.close === 'function') {
       await queue.close();
     }
-  } catch {
-    // best-effort cleanup
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.warn(`[test-teardown] '${modulePath}' kapatılamadı: ${String(err)}`);
   }
 };
 
@@ -56,24 +84,26 @@ afterAll(async () => {
     // best-effort cleanup
   }
 
-  // Close BullMQ queues only if they were already loaded in the current test runtime.
+  /* Close BullMQ queues only if they were already loaded in the current runtime.
+   *
+   * BU LİSTE TAM OLMALI. `src/app` import edildiği anda her kuyruk modülü
+   * module-scope'ta `new Queue(...)` çalıştırır ve BİR ioredis soketi açar;
+   * kapatılmayan her soket jest sürecini sonsuza dek ayakta tutar.
+   * Doğrulama komutu (beş modül → beş soket):
+   *   grep -rn "new Queue(" src --include='*.ts'
+   */
   await closeQueueIfLoaded('../../src/features/leaderboard/leaderboard.queue', 'leaderboardQueue');
   await closeQueueIfLoaded('../../src/features/notification/notification.queue', 'notificationQueue');
   await closeQueueIfLoaded('../../src/features/reward/reward.queue', 'rewardQueue');
-  await closeQueueIfLoaded('../../src/features/marketplace/order/market.order.queue', 'marketOrderQueue');
+  // DÜZELTİLDİ: eski yol `marketplace/order/market.order.queue` idi; yeniden
+  // adlandırma sonrası ÇÖZÜLMÜYORDU ve `catch {}` bunu yutuyordu.
+  await closeQueueIfLoaded(
+    '../../src/features/marketplace/deployment/market.deployment.queue',
+    'marketOrderQueue',
+  );
+  // EKLENDİ: listede HİÇ YOKTU — soketi hiç kapanmıyordu.
+  await closeQueueIfLoaded('../../src/features/analytics/analytics.queue', 'analyticsQueue');
 
-  try {
-    const resolved = require.resolve('../../src/features/bot/bot.queue');
-    if (require.cache[resolved]) {
-      const mod = require('../../src/features/bot/bot.queue');
-      if (typeof mod.getBotQueue === 'function') {
-        const queue = mod.getBotQueue();
-        if (queue && typeof queue.close === 'function') {
-          await queue.close();
-        }
-      }
-    }
-  } catch {
-    // best-effort cleanup
-  }
+  // KALDIRILDI: `src/features/bot/` klasörü artık YOK. Bloğun tamamı ölü koddu
+  // ve `catch {}` bunu gizliyordu.
 });
