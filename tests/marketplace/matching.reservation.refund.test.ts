@@ -1,0 +1,957 @@
+/**
+ * MARKETPLACE REZERVASYON MUHASEBESİ — OYUNCUNUN PARASININ GERİ DÖNÜŞÜ.
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * NEDEN BU DOSYA
+ *
+ * Rezervasyon hep FAZLA kilitler (LIMIT'te limit×miktar, MARKET'te quote).
+ * Gerçek dolum daha ucuza olabilir. Aradaki FARKIN oyuncuya geri dönmesi iki
+ * ayrı yerde yaşıyordu ve İKİSİ DE PİNSİZDİ:
+ *
+ *   INV-3 · TAM DOLUMDA "PARA ÜSTÜ" (matching.engine.ts:317-352)
+ *     LIMIT BUY tamamen dolduğunda kilitli kalan fark `releaseFunds` ile iade
+ *     edilir ve emrin `reservedAmount`'u 0'lanır. Bu çağrı SİLİNDİĞİNDE 803
+ *     testin HİÇBİRİ kırılmıyordu → oyuncunun parası sessizce kilitli kalırdı.
+ *
+ *   INV-4 · KISMİ/SIFIR DOLUMDA ARTAN REZERV (market.deployment.worker.ts:136)
+ *     MARKET emri order book'ta beklemez; döngü FILLED olmadan biterse
+ *     `finalizeMarketOrder` artanı iade eder. Bu private metot HİÇBİR testte
+ *     çalışmıyordu.
+ *
+ *   INV-5 · ITEM-quote (takas) yolu
+ *     Fiyat filtresi + `Math.ceil` yuvarlaması + soft-lock rezervasyonun
+ *     etkileşimi uçtan uca hiç ölçülmemişti.
+ *
+ *   INV-6 · ITEM-quote "para üstü" iadesi ARZI BOZMAZ (matching.engine.ts:317-352)
+ *     ITEM rezervasyonu SOFT'tur (emir açılırken `userItem.quantity` düşmez).
+ *     Kullanılmayan kısmı `userItem.quantity`'ye geri EKLEMEK, hiç düşülmemiş
+ *     miktara hard credit yapıp ITEM BASIYORDU (limit yükseldikçe basılan
+ *     miktar artıyordu). Serbest bırakma yalnız rezervasyon kaydında yapılır.
+ *
+ * Ölçüm biçimi: gerçek DB, gerçek emir defteri, gerçek rezervasyon
+ * (`createMarketDeployment` / `marketBuy`), gerçek eşleştirme. Sonra PARA
+ * SAYILIR — bakiye, rezerv, MemoryCore işlem kaydı, envanter.
+ *
+ * Ayrıca dosyanın sonunda "BUGÜNKÜ DAVRANIŞ PİNİ" bölümü var: orada ölçülen
+ * şeyler DOĞRU OLDUĞU İÇİN DEĞİL, sessizce değişmesinler diye pinlenmiştir.
+ */
+
+const mockWorkerProcessors: Array<(job: unknown) => Promise<unknown>> = [];
+
+jest.mock('bullmq', () => ({
+  Queue: class {
+    add = jest.fn().mockResolvedValue(undefined);
+    addBulk = jest.fn().mockResolvedValue(undefined);
+    close = jest.fn().mockResolvedValue(undefined);
+  },
+  Worker: class {
+    constructor(_name: string, processor: (job: unknown) => Promise<unknown>) {
+      mockWorkerProcessors.push(processor);
+    }
+    on() {
+      return this;
+    }
+    close = jest.fn().mockResolvedValue(undefined);
+  },
+}));
+
+jest.mock('../../src/features/marketplace/deployment/market.deployment.queue', () => ({
+  MARKET_ORDER_QUEUE_NAME: 'market-order-queue',
+  marketOrderQueue: { add: jest.fn().mockResolvedValue(undefined) },
+}));
+
+jest.mock('../../src/core/config/redis', () => ({
+  __esModule: true,
+  default: { get: jest.fn(), set: jest.fn(), del: jest.fn(), isOpen: false },
+  redisOptions: { url: 'redis://localhost:6379' },
+  publisher: { publish: jest.fn().mockResolvedValue(1), setEx: jest.fn().mockResolvedValue('OK') },
+  subscriber: { subscribe: jest.fn(), unsubscribe: jest.fn(), isOpen: false },
+}));
+
+jest.mock('../../src/features/notification/notification.queue', () => ({
+  NOTIFICATION_QUEUE_NAME: 'notification-event-queue',
+  notificationQueue: { add: jest.fn().mockResolvedValue(undefined) },
+  sendNotificationEvent: jest.fn().mockResolvedValue(undefined),
+  sendNotificationEventBulk: jest.fn().mockResolvedValue(undefined),
+}));
+
+jest.mock('../../src/features/quest/quest.service', () => ({
+  tickQuest: jest.fn().mockResolvedValue(undefined),
+}));
+jest.mock('../../src/features/season/season.service', () => ({
+  tickSeasonXp: jest.fn().mockResolvedValue(undefined),
+}));
+jest.mock('../../src/features/events/events.service', () => ({
+  tickEventScore: jest.fn().mockResolvedValue(undefined),
+}));
+jest.mock('../../src/features/orders/orders.service', () => ({
+  tickOrderContribution: jest.fn().mockResolvedValue(undefined),
+  recordOrderFeedEvent: jest.fn().mockResolvedValue(undefined),
+}));
+jest.mock('../../src/features/tme/tme.service', () => ({
+  tickTme: jest.fn().mockResolvedValue(undefined),
+  isMovementCloseReason: () => false,
+}));
+
+import prisma from '../../src/core/config/db';
+import { resetDatabase } from '../utils/resetDatabase';
+import {
+  cancelMarketDeployment,
+  createMarketDeployment,
+  getMarketQuote,
+  marketBuy,
+} from '../../src/features/marketplace/deployment/market.deployment.service';
+import { matchOrder } from '../../src/features/marketplace/engine/matching.engine';
+import { MarketDeploymentWorker } from '../../src/workers/market.deployment.worker';
+
+let seq = 0;
+const uid = (tag: string) => `rf${String(++seq).padStart(3, '0')}${tag}`.slice(0, 40);
+
+const START_BALANCE = 10_000;
+
+async function mkUser(tag: string): Promise<string> {
+  const id = uid(tag);
+  await prisma.user.create({
+    data: {
+      id,
+      username: id.toLowerCase(),
+      email: `${id.toLowerCase()}@cryptohighway.com`,
+      name: id,
+      identities: { email: [`${id.toLowerCase()}@cryptohighway.com`] },
+      provider: 'password',
+      platform: 'IOS',
+      isVerified: true,
+      status: 'ACTIVE',
+    },
+  });
+  const core = await prisma.memoryCore.create({ data: { userId: id, p1xBalance: START_BALANCE } });
+  await prisma.memoryCorePoolBalance.create({
+    data: { memoryCoreId: core.id, pool: 'MAIN', p1xBalance: START_BALANCE, p1xReserved: 0 },
+  });
+  return id;
+}
+
+/** MemoryCore CROSS modda: TERMINAL havuzu MAIN'e düşer (getOperationalPool). */
+async function pool(userId: string) {
+  const core = await prisma.memoryCore.findUniqueOrThrow({
+    where: { userId },
+    include: { poolBalances: true },
+  });
+  const main = core.poolBalances.find(p => p.pool === 'MAIN')!;
+  const balance = Number(main.p1xBalance);
+  const reserved = Number(main.p1xReserved);
+  return { balance, reserved, total: balance + reserved };
+}
+
+/** Bir kullanıcının belirli tipteki MemoryCore işlem kayıtları (para izinin kanıtı). */
+async function ledger(userId: string, type: 'RESERVE' | 'RELEASE' | 'TRADE_BUY' | 'TRADE_SELL') {
+  const core = await prisma.memoryCore.findUniqueOrThrow({ where: { userId } });
+  const rows = await prisma.memoryCoreTransaction.findMany({
+    where: { memoryCoreId: core.id, type },
+    orderBy: { createdAt: 'asc' },
+  });
+  return rows.map(r => ({
+    amount: Number(r.amount),
+    referenceId: r.referenceId,
+    referenceType: r.referenceType,
+    description: r.description,
+  }));
+}
+
+async function mkItem(tag: string) {
+  return prisma.item.create({
+    data: {
+      name: `Refund ${tag} ${seq}`,
+      imageUrl: 'https://example.com/i.png',
+      itemCode: `REFUND_${tag}_${++seq}`,
+      consumable: false,
+      description: 'reservation refund fixture',
+      status: 'ACTIVE',
+    },
+  });
+}
+
+/** P1X-quote çift. */
+async function mkP1xPair(tag: string) {
+  const base = await mkItem(tag);
+  const pair = await prisma.techNetwork.create({
+    data: { baseItemId: base.id, quoteAsset: 'P1X', status: 'ACTIVE', minQuantity: 1 },
+  });
+  return { base, pair };
+}
+
+/** ITEM-quote (takas) çifti: base item, quote item ile ödenir. */
+async function mkItemPair(tag: string) {
+  const base = await mkItem(`${tag}B`);
+  const quote = await mkItem(`${tag}Q`);
+  const pair = await prisma.techNetwork.create({
+    data: {
+      baseItemId: base.id,
+      quoteAsset: 'ITEM',
+      quoteItemId: quote.id,
+      status: 'ACTIVE',
+      minQuantity: 1,
+    },
+  });
+  return { base, quote, pair };
+}
+
+const giveItem = (userId: string, itemId: string, quantity: number) =>
+  prisma.userItem.create({ data: { userId, itemId, level: 0, quantity } });
+
+const itemQty = async (userId: string, itemId: string) =>
+  (await prisma.userItem.findFirst({ where: { userId, itemId, level: 0 } }))?.quantity ?? 0;
+
+const orderRow = (id: string) => prisma.marketDeployment.findUniqueOrThrow({ where: { id } });
+
+const reservationRow = (orderId: string) =>
+  prisma.marketItemReservation.findFirstOrThrow({ where: { marketOrderId: orderId } });
+
+/** Emrin GERÇEKTEN oluşan dolumları (trade kayıtları). */
+async function fills(orderId: string) {
+  const rows = await prisma.marketExchange.findMany({
+    where: { OR: [{ buyOrderId: orderId }, { sellOrderId: orderId }] },
+  });
+  return rows
+    .map(r => ({ price: Number(r.price), quantity: r.quantity }))
+    .sort((a, b) => a.price - b.price);
+}
+
+/** Worker'ın (market.deployment.worker.ts:92) yaptığı TEK batch eşleştirme. */
+async function runMatch(orderId: string, techNetworkId: string) {
+  return prisma.$transaction(async tx => {
+    const order = await tx.marketDeployment.findUniqueOrThrow({ where: { id: orderId } });
+    const net = await tx.techNetwork.findUniqueOrThrow({ where: { id: techNetworkId } });
+    return matchOrder(tx, order, net, 50);
+  });
+}
+
+/**
+ * GERÇEK worker job'ı: `MarketDeploymentWorker` kurulur, BullMQ `Worker`
+ * mock'u constructor'a verilen işleyiciyi yakalar, işleyici elle çağrılır.
+ * Böylece prod akışının tamamı koşar: eşleştirme döngüsü → notifyFilledOrders
+ * → finalizeMarketOrder. (private metotlara elle dokunulmaz.)
+ */
+async function runWorkerJob(orderId: string, techNetworkId: string) {
+  mockWorkerProcessors.length = 0;
+  const worker = new MarketDeploymentWorker();
+  expect(mockWorkerProcessors).toHaveLength(1);
+  await mockWorkerProcessors[0]({ id: 'test-job', data: { orderId, techNetworkId } });
+  await worker.close();
+}
+
+beforeAll(async () => {
+  await resetDatabase();
+}, 120000);
+
+beforeEach(() => {
+  jest.clearAllMocks();
+});
+
+afterAll(async () => {
+  await prisma.$disconnect();
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+describe('INV-3 — TAM DOLUMDA TAKER "PARA ÜSTÜ" İADESİ (LIMIT BUY · P1X)', () => {
+  it('limit ÜSTÜNDE kilitlenip DAHA UCUZA dolan emirde fark oyuncuya GERİ DÖNER', async () => {
+    const maker = await mkUser('m1');
+    const buyer = await mkUser('b1');
+    const { base, pair } = await mkP1xPair('r1');
+    await giveItem(maker, base.id, 3);
+
+    // Defter: 3 adet @ 5.
+    const ask = await createMarketDeployment({
+      userId: maker,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '5',
+      quantity: 3,
+    });
+
+    // Taker limit 10 → 10 × 3 = 30 KİLİTLENİR (gerçek maliyet 15 olacak).
+    const buy = await createMarketDeployment({
+      userId: buyer,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '10',
+      quantity: 3,
+    });
+    expect(await pool(buyer)).toEqual({ balance: 9_970, reserved: 30, total: 10_000 });
+    expect(Number((await orderRow(buy.data.id)).reservedAmount)).toBe(30);
+
+    await runMatch(buy.data.id, pair.id);
+
+    // (a) Emir TAM doldu, maker fiyatından.
+    expect(await fills(buy.data.id)).toEqual([{ price: 5, quantity: 3 }]);
+    expect(await orderRow(buy.data.id)).toMatchObject({
+      status: 'FILLED',
+      filledQuantity: 3,
+      remainingQty: 0,
+    });
+
+    // (b) ⚠️ ASIL ÖLÇÜM — para üstü SERBEST. Kilitli hiçbir kuruş kalmadı.
+    //     15 harcandı; 30 − 15 = 15 iade edildi.
+    expect(await pool(buyer)).toEqual({ balance: 9_985, reserved: 0, total: 9_985 });
+
+    // (c) Emrin rezerv alanı da sıfırlandı (yoksa iptal yolu ikinci kez iade eder).
+    expect(Number((await orderRow(buy.data.id)).reservedAmount)).toBe(0);
+
+    // (d) İade MemoryCore defterine YAZILDI — izlenebilir para izi.
+    expect(await ledger(buyer, 'RELEASE')).toEqual([
+      {
+        amount: 15,
+        referenceId: buy.data.id,
+        referenceType: 'MARKET_ORDER',
+        description: 'Unused reservation return',
+      },
+    ]);
+    expect(await ledger(buyer, 'TRADE_BUY')).toMatchObject([{ amount: 15 }]);
+
+    // (e) Karşı taraf tam ödendi, mal el değiştirdi.
+    expect(await pool(maker)).toEqual({ balance: 10_015, reserved: 0, total: 10_015 });
+    expect(await itemQty(buyer, base.id)).toBe(3);
+    expect(await itemQty(maker, base.id)).toBe(0);
+    expect(await orderRow(ask.data.id)).toMatchObject({ status: 'FILLED', remainingQty: 0 });
+  });
+
+  it('birden çok kademeden dolan emirde iade TAM olarak kullanılmayan kadardır (fazla iade YOK)', async () => {
+    const m1 = await mkUser('m2');
+    const m2 = await mkUser('m3');
+    const buyer = await mkUser('b2');
+    const { base, pair } = await mkP1xPair('r2');
+    await giveItem(m1, base.id, 2);
+    await giveItem(m2, base.id, 2);
+
+    await createMarketDeployment({
+      userId: m1,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '3',
+      quantity: 2,
+    });
+    await createMarketDeployment({
+      userId: m2,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '7',
+      quantity: 2,
+    });
+
+    // Limit 9 × 4 = 36 kilitlenir; gerçek maliyet 2×3 + 2×7 = 20.
+    const buy = await createMarketDeployment({
+      userId: buyer,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '9',
+      quantity: 4,
+    });
+    expect(await pool(buyer)).toEqual({ balance: 9_964, reserved: 36, total: 10_000 });
+
+    await runMatch(buy.data.id, pair.id);
+
+    expect(await fills(buy.data.id)).toEqual([
+      { price: 3, quantity: 2 },
+      { price: 7, quantity: 2 },
+    ]);
+    // İade = 36 − 20 = 16, ne bir eksik ne bir fazla.
+    expect(await pool(buyer)).toEqual({ balance: 9_980, reserved: 0, total: 9_980 });
+    expect(await ledger(buyer, 'RELEASE')).toEqual([
+      {
+        amount: 16,
+        referenceId: buy.data.id,
+        referenceType: 'MARKET_ORDER',
+        description: 'Unused reservation return',
+      },
+    ]);
+    expect(Number((await orderRow(buy.data.id)).reservedAmount)).toBe(0);
+    expect(await itemQty(buyer, base.id)).toBe(4);
+  });
+
+  it('TAM FİYATINDAN dolan emirde iade YAPILMAZ (rezerv birebir tüketilir)', async () => {
+    const maker = await mkUser('m4');
+    const buyer = await mkUser('b3');
+    const { base, pair } = await mkP1xPair('r3');
+    await giveItem(maker, base.id, 4);
+
+    await createMarketDeployment({
+      userId: maker,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '6',
+      quantity: 4,
+    });
+    const buy = await createMarketDeployment({
+      userId: buyer,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '6',
+      quantity: 4,
+    });
+    expect(await pool(buyer)).toEqual({ balance: 9_976, reserved: 24, total: 10_000 });
+
+    await runMatch(buy.data.id, pair.id);
+
+    // Para üstü YOK → RELEASE kaydı da YOK (uydurma iade oyuncuya para basardı).
+    expect(await pool(buyer)).toEqual({ balance: 9_976, reserved: 0, total: 9_976 });
+    expect(await ledger(buyer, 'RELEASE')).toEqual([]);
+    expect(Number((await orderRow(buy.data.id)).reservedAmount)).toBe(0);
+    expect(await pool(maker)).toEqual({ balance: 10_024, reserved: 0, total: 10_024 });
+  });
+
+  it('KISMİ dolumda iade YOK; kalan rezerv emirde bekler ve iptalde geri döner', async () => {
+    const maker = await mkUser('m5');
+    const buyer = await mkUser('b4');
+    const { base, pair } = await mkP1xPair('r4');
+    await giveItem(maker, base.id, 1);
+
+    await createMarketDeployment({
+      userId: maker,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '4',
+      quantity: 1,
+    });
+    // 8 × 3 = 24 kilit; defterde 1 adet var.
+    const buy = await createMarketDeployment({
+      userId: buyer,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '8',
+      quantity: 3,
+    });
+
+    await runMatch(buy.data.id, pair.id);
+
+    // LIMIT emri defterde beklemeye devam eder: 24 − 4 = 20 hâlâ kilitli.
+    expect(await orderRow(buy.data.id)).toMatchObject({ status: 'PARTIAL', remainingQty: 2 });
+    expect(await pool(buyer)).toEqual({ balance: 9_976, reserved: 20, total: 9_996 });
+    expect(Number((await orderRow(buy.data.id)).reservedAmount)).toBe(20);
+    expect(await ledger(buyer, 'RELEASE')).toEqual([]);
+
+    // İptal edildiğinde kalan 20 eksiksiz geri döner (toplam 9_996 = 10_000 − 4).
+    await cancelMarketDeployment({ orderId: buy.data.id, userId: buyer });
+    expect(await pool(buyer)).toEqual({ balance: 9_996, reserved: 0, total: 9_996 });
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+describe('INV-4 — MARKET emrinde ARTAN REZERVİN worker tarafından iadesi', () => {
+  it('kısmi dolum: kilitlenip harcanmayan P1X worker job sonunda GERİ DÖNER', async () => {
+    const cheap = await mkUser('c1');
+    const rich = await mkUser('x1');
+    const buyer = await mkUser('b5');
+    const { base, pair } = await mkP1xPair('r5');
+    await giveItem(cheap, base.id, 2);
+    await giveItem(rich, base.id, 4);
+
+    await createMarketDeployment({
+      userId: cheap,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '4',
+      quantity: 2,
+    });
+    await createMarketDeployment({
+      userId: rich,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '100',
+      quantity: 4,
+    });
+
+    // Rezervasyon maxPrice'ı GÖRMEZ (bkz. dosya sonundaki P2 pini): 2×4 + 4×100 = 408.
+    const buy = await marketBuy({
+      userId: buyer,
+      techNetworkId: pair.id,
+      quantity: 6,
+      maxPrice: '10',
+    });
+    expect(await pool(buyer)).toEqual({ balance: 9_592, reserved: 408, total: 10_000 });
+
+    await runWorkerJob(buy.data.id, pair.id);
+
+    // (a) Sadece sınır içi dolum gerçekleşti: 2 × 4 = 8 harcandı.
+    expect(await fills(buy.data.id)).toEqual([{ price: 4, quantity: 2 }]);
+    expect(await itemQty(buyer, base.id)).toBe(2);
+
+    // (b) ⚠️ ASIL ÖLÇÜM — 400 P1X kilitli KALMADI, oyuncuya döndü.
+    expect(await pool(buyer)).toEqual({ balance: 9_992, reserved: 0, total: 9_992 });
+    expect(await ledger(buyer, 'RELEASE')).toEqual([
+      {
+        amount: 400,
+        referenceId: buy.data.id,
+        referenceType: 'MARKET_ORDER',
+        description: 'MARKET order finalize: unused reservation return',
+      },
+    ]);
+
+    // (c) MARKET emri defterde beklemez: terminal duruma çekildi, rezerv alanı 0.
+    const row = await orderRow(buy.data.id);
+    expect(row).toMatchObject({ status: 'FILLED', filledQuantity: 2, remainingQty: 4 });
+    expect(Number(row.reservedAmount)).toBe(0);
+    expect(row.filledAt).not.toBeNull();
+  });
+
+  it('sıfır dolum (likidite kayboldu): rezervin TAMAMI döner, emir CANCELLED olur', async () => {
+    const maker = await mkUser('m6');
+    const buyer = await mkUser('b6');
+    const { base, pair } = await mkP1xPair('r6');
+    await giveItem(maker, base.id, 3);
+
+    const ask = await createMarketDeployment({
+      userId: maker,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '5',
+      quantity: 3,
+    });
+    const buy = await marketBuy({ userId: buyer, techNetworkId: pair.id, quantity: 3 });
+    expect(await pool(buyer)).toEqual({ balance: 9_985, reserved: 15, total: 10_000 });
+
+    // Worker job'ı koşmadan ÖNCE maker emrini çeker (yarış: likidite buharlaşır).
+    await cancelMarketDeployment({ orderId: ask.data.id, userId: maker });
+
+    await runWorkerJob(buy.data.id, pair.id);
+
+    // Hiç dolum yok → tek kuruş harcanmadı, kilit tamamen çözüldü.
+    expect(await fills(buy.data.id)).toEqual([]);
+    expect(await pool(buyer)).toEqual({ balance: 10_000, reserved: 0, total: 10_000 });
+    expect(await ledger(buyer, 'RELEASE')).toEqual([
+      {
+        amount: 15,
+        referenceId: buy.data.id,
+        referenceType: 'MARKET_ORDER',
+        description: 'MARKET order finalize: unused reservation return',
+      },
+    ]);
+    const row = await orderRow(buy.data.id);
+    expect(row).toMatchObject({ status: 'CANCELLED', filledQuantity: 0 });
+    expect(Number(row.reservedAmount)).toBe(0);
+  });
+
+  it('MARKET emri TAM dolunca finalize İKİNCİ kez iade YAPMAZ (çift iade koruması)', async () => {
+    const maker = await mkUser('m7');
+    const buyer = await mkUser('b7');
+    const { base, pair } = await mkP1xPair('r7');
+    await giveItem(maker, base.id, 3);
+
+    await createMarketDeployment({
+      userId: maker,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '5',
+      quantity: 3,
+    });
+    const buy = await marketBuy({ userId: buyer, techNetworkId: pair.id, quantity: 3 });
+    expect(await pool(buyer)).toEqual({ balance: 9_985, reserved: 15, total: 10_000 });
+
+    await runWorkerJob(buy.data.id, pair.id);
+
+    // Rezerv birebir tüketildi; artan olmadığı için RELEASE kaydı hiç yok.
+    expect(await pool(buyer)).toEqual({ balance: 9_985, reserved: 0, total: 9_985 });
+    expect(await ledger(buyer, 'RELEASE')).toEqual([]);
+    expect(await orderRow(buy.data.id)).toMatchObject({ status: 'FILLED', remainingQty: 0 });
+
+    // Job yeniden çalışsa (BullMQ retry) para YİNE oynamamalı.
+    await runWorkerJob(buy.data.id, pair.id);
+    expect(await pool(buyer)).toEqual({ balance: 9_985, reserved: 0, total: 9_985 });
+    expect(await ledger(buyer, 'RELEASE')).toEqual([]);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+describe('INV-5 — ITEM-quote (takas) yolu: fiyat filtresi + ceil + rezervasyon', () => {
+  it('uçtan uca takas: limit üstü ask elenir, quote item birebir el değiştirir', async () => {
+    const seller = await mkUser('s1');
+    const trap = await mkUser('t1');
+    const buyer = await mkUser('b8');
+    const { base, quote, pair } = await mkItemPair('sw1');
+    await giveItem(seller, base.id, 3);
+    await giveItem(trap, base.id, 5);
+    await giveItem(buyer, quote.id, 30);
+
+    // Defter: 3 adet @ 2 quote-item (uygun) + 5 adet @ 9 (limit üstü tuzak).
+    const goodAsk = await createMarketDeployment({
+      userId: seller,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '2',
+      quantity: 3,
+    });
+    const trapAsk = await createMarketDeployment({
+      userId: trap,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '9',
+      quantity: 5,
+    });
+
+    // Alıcı limit 2 → rezervasyon ceil(2 × 3) = 6 quote item (SOFT lock: miktar düşmez).
+    const buy = await createMarketDeployment({
+      userId: buyer,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '2',
+      quantity: 3,
+    });
+    expect(await itemQty(buyer, quote.id)).toBe(30); // soft lock — henüz düşmedi
+    expect(await reservationRow(buy.data.id)).toMatchObject({
+      quantity: 6,
+      consumedQuantity: 0,
+      itemId: quote.id,
+      status: 'ACTIVE',
+    });
+
+    await runMatch(buy.data.id, pair.id);
+
+    // (a) Fiyat filtresi ITEM yolunda da geçerli: yalnız 2'lik ask doldu.
+    expect(await fills(buy.data.id)).toEqual([{ price: 2, quantity: 3 }]);
+    expect(await orderRow(trapAsk.data.id)).toMatchObject({ status: 'OPEN', filledQuantity: 0 });
+    expect(await itemQty(trap, base.id)).toBe(5);
+
+    // (b) Ödeme: alıcıdan 6 quote item ÇIKTI, satıcıya 6 quote item GİRDİ (değer korunur).
+    expect(await itemQty(buyer, quote.id)).toBe(24);
+    expect(await itemQty(seller, quote.id)).toBe(6);
+
+    // (c) Mal: satıcıdan 3 base çıktı, alıcıya 3 base girdi.
+    expect(await itemQty(seller, base.id)).toBe(0);
+    expect(await itemQty(buyer, base.id)).toBe(3);
+
+    // (d) Rezervasyon tüketildi, emrin rezerv alanı sıfırlandı.
+    expect(await reservationRow(buy.data.id)).toMatchObject({
+      quantity: 6,
+      consumedQuantity: 6,
+    });
+    expect(Number((await orderRow(buy.data.id)).reservedAmount)).toBe(0);
+    expect(await orderRow(goodAsk.data.id)).toMatchObject({ status: 'FILLED', remainingQty: 0 });
+
+    // (e) ITEM çiftinde P1X'e HİÇ dokunulmaz.
+    expect(await pool(buyer)).toEqual({ balance: 10_000, reserved: 0, total: 10_000 });
+    expect(await pool(seller)).toEqual({ balance: 10_000, reserved: 0, total: 10_000 });
+  });
+
+  it('Math.ceil: kesirli toplam YUKARI yuvarlanır; alıcının ödediği = satıcının aldığı', async () => {
+    const seller = await mkUser('s2');
+    const buyer = await mkUser('b9');
+    const { base, quote, pair } = await mkItemPair('sw2');
+    await giveItem(seller, base.id, 3);
+    await giveItem(buyer, quote.id, 30);
+
+    await createMarketDeployment({
+      userId: seller,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '1.5',
+      quantity: 3,
+    });
+
+    // Alıcı 4 adet ister, defterde 3 var → KISMİ dolum (leftover dalı çalışmaz).
+    // Rezervasyon: ceil(1.5 × 4) = 6.
+    const buy = await createMarketDeployment({
+      userId: buyer,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '1.5',
+      quantity: 4,
+    });
+    expect((await reservationRow(buy.data.id)).quantity).toBe(6);
+
+    await runMatch(buy.data.id, pair.id);
+
+    // Ham toplam 1.5 × 3 = 4.5 → item tamsayı olduğu için ceil ⇒ 5.
+    // Hem borç hem alacak AYNI 5'i kullanır: sistemde item yaratılmaz/yok olmaz.
+    expect(await itemQty(buyer, quote.id)).toBe(25);
+    expect(await itemQty(seller, quote.id)).toBe(5);
+    expect((await reservationRow(buy.data.id)).consumedQuantity).toBe(5);
+
+    expect(await itemQty(buyer, base.id)).toBe(3);
+    expect(await orderRow(buy.data.id)).toMatchObject({ status: 'PARTIAL', remainingQty: 1 });
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+describe('INV-6 — ITEM-quote tam dolumda "para üstü" iadesi item ÜRETMEZ (arz korunur)', () => {
+  it('soft-lock rezervasyon: alıcının bakiyesi TAM harcadığı kadar düşer, toplam arz DEĞİŞMEZ', async () => {
+    const seller = await mkUser('s3');
+    const buyer = await mkUser('b12');
+    const { base, quote, pair } = await mkItemPair('sw3');
+    await giveItem(seller, base.id, 3);
+    await giveItem(buyer, quote.id, 30);
+
+    const BASLANGIC_ARZ = 30; // sistemdeki TÜM quote item (yalnız alıcıda)
+
+    await createMarketDeployment({
+      userId: seller,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '2',
+      quantity: 3,
+    });
+
+    // Alıcı limit 3 → rezervasyon ceil(3 × 3) = 9 quote item. Rezervasyon SOFT'tur:
+    // `userItem.quantity` düşürülmez, yalnız MarketItemReservation satırı açılır
+    // (market.deployment.service.ts:196-296); "available" = quantity − aktif rezervasyon.
+    const buy = await createMarketDeployment({
+      userId: buyer,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '3',
+      quantity: 3,
+    });
+    expect((await reservationRow(buy.data.id)).quantity).toBe(9);
+    expect(await itemQty(buyer, quote.id)).toBe(30); // soft lock — henüz düşmedi
+
+    await runMatch(buy.data.id, pair.id);
+
+    // (a) ⚠️ ASIL ÖLÇÜM — ödeme maker fiyatından 3 × 2 = 6 item.
+    //     Alıcının bakiyesi TAM olarak harcadığı kadar düşer: 30 − 6 = 24.
+    //     Kilitlenip harcanmayan 3 item için `userItem.quantity`'ye GERİ EKLEME
+    //     YAPILMAZ — hiç düşülmemiş miktara hard credit item BASARDI (soft-lock'ta
+    //     iade gerekmez; iptal yolu da bu yüzden item'a dokunmaz).
+    expect(await itemQty(buyer, quote.id)).toBe(24);
+    expect(await itemQty(seller, quote.id)).toBe(6);
+
+    // (b) Sistemdeki TOPLAM quote item arzı DEĞİŞMEDİ: sadece el değiştirdi.
+    expect((await itemQty(buyer, quote.id)) + (await itemQty(seller, quote.id))).toBe(
+      BASLANGIC_ARZ,
+    );
+
+    // (c) Rezervasyon muhasebesi: kullanılmayan 3 birim rezervasyon kaydından
+    //     düşüldü → hold (quantity − consumedQuantity) sıfırlandı.
+    const rez = await reservationRow(buy.data.id);
+    expect(rez).toMatchObject({ quantity: 6, consumedQuantity: 6 });
+    expect(rez.quantity - rez.consumedQuantity).toBe(0);
+    expect(await orderRow(buy.data.id)).toMatchObject({ status: 'FILLED', remainingQty: 0 });
+    expect(Number((await orderRow(buy.data.id)).reservedAmount)).toBe(0);
+
+    // (d) Serbest bırakma GERÇEK: kalan 24 item'ın TAMAMI yeniden harcanabilir
+    //     (hayalet kilit kalmadı) — ama 24'ten fazlası harcanamaz (item basılmadı).
+    const tekrar = await createMarketDeployment({
+      userId: buyer,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '3',
+      quantity: 8, // ceil(3 × 8) = 24 → tam sınırda geçer
+    });
+    expect((await reservationRow(tekrar.data.id)).quantity).toBe(24);
+    await cancelMarketDeployment({ orderId: tekrar.data.id, userId: buyer });
+
+    await expect(
+      createMarketDeployment({
+        userId: buyer,
+        techNetworkId: pair.id,
+        side: 'BUY',
+        type: 'LIMIT',
+        price: '3',
+        quantity: 9, // ceil(3 × 9) = 27 > 24 → reddedilmeli
+      }),
+    ).rejects.toMatchObject({ code: 'INSUFFICIENT_QUOTE_ITEMS' });
+
+    // (e) İptal item'a dokunmaz (soft-lock) — arz hâlâ sabit.
+    expect(await itemQty(buyer, quote.id)).toBe(24);
+    expect((await itemQty(buyer, quote.id)) + (await itemQty(seller, quote.id))).toBe(
+      BASLANGIC_ARZ,
+    );
+  });
+
+  it('MARKET · kısmi dolum: worker finalize de item BASMAZ (aynı kural, ikinci yol)', async () => {
+    const s1 = await mkUser('s4');
+    const s2 = await mkUser('s5');
+    const buyer = await mkUser('b13');
+    const { base, quote, pair } = await mkItemPair('sw4');
+    await giveItem(s1, base.id, 2);
+    await giveItem(s2, base.id, 1);
+    await giveItem(buyer, quote.id, 30);
+
+    const BASLANGIC_ARZ = 30;
+
+    await createMarketDeployment({
+      userId: s1,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '2',
+      quantity: 2,
+    });
+    const kaybolanAsk = await createMarketDeployment({
+      userId: s2,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '2',
+      quantity: 1,
+    });
+
+    // MARKET BUY 3 adet: quote = 3 × 2 = 6 quote item rezerve edilir (SOFT).
+    const buy = await marketBuy({ userId: buyer, techNetworkId: pair.id, quantity: 3 });
+    expect(Number((await orderRow(buy.data.id)).reservedAmount)).toBe(6);
+    expect((await reservationRow(buy.data.id)).quantity).toBe(6);
+    expect(await itemQty(buyer, quote.id)).toBe(30);
+
+    // Yarış: worker koşmadan önce 1 adetlik ask çekilir → yalnız 2 adet dolabilir.
+    await cancelMarketDeployment({ orderId: kaybolanAsk.data.id, userId: s2 });
+
+    await runWorkerJob(buy.data.id, pair.id);
+
+    // Dolum 2 × 2 = 4 item; kullanılmayan 2 birim rezervasyon finalize'da serbest
+    // bırakılır — ama `userItem.quantity`'ye GERİ EKLENMEZ (soft lock).
+    expect(await fills(buy.data.id)).toEqual([{ price: 2, quantity: 2 }]);
+    expect(await itemQty(buyer, quote.id)).toBe(26); // 30 − 4, ne bir eksik ne bir fazla
+    expect(await itemQty(s1, quote.id)).toBe(4);
+    expect(await itemQty(buyer, base.id)).toBe(2);
+
+    // ⚠️ ASIL ÖLÇÜM — toplam arz DEĞİŞMEDİ.
+    expect((await itemQty(buyer, quote.id)) + (await itemQty(s1, quote.id))).toBe(BASLANGIC_ARZ);
+
+    // Rezervasyon serbest: hold = quantity − consumedQuantity = 0.
+    const rez = await reservationRow(buy.data.id);
+    expect(rez).toMatchObject({ quantity: 4, consumedQuantity: 4 });
+    expect(rez.quantity - rez.consumedQuantity).toBe(0);
+
+    const row = await orderRow(buy.data.id);
+    expect(row).toMatchObject({ status: 'FILLED', filledQuantity: 2, remainingQty: 1 });
+    expect(Number(row.reservedAmount)).toBe(0);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BUGÜNKÜ DAVRANIŞ PİNLERİ
+//
+// Aşağıdakiler DOĞRU OLDUKLARI İÇİN DEĞİL, SESSİZCE DEĞİŞMESİNLER diye
+// yazılmıştır. Her biri kodun BUGÜN ne yaptığını ölçer; doğrusunun ne olduğu
+// tartışmalıdır ve kararı kullanıcıya bırakılmıştır. Davranış düzeltilirse bu
+// testler KIRILIR — beklenen budur; kırıldıklarında beklenti güncellenmelidir.
+// ─────────────────────────────────────────────────────────────────────────────
+describe('BUGÜNKÜ DAVRANIŞ PİNİ — MARKET BUY rezervasyonu maxPrice sınırını YOK SAYAR', () => {
+  it('bugün böyle: azami harcama 60 iken 408 P1X kilitleniyor (tartışmalı — düzeltme önerisi raporda)', async () => {
+    const cheap = await mkUser('c2');
+    const rich = await mkUser('x2');
+    const buyer = await mkUser('b10');
+    const { base, pair } = await mkP1xPair('r8');
+    await giveItem(cheap, base.id, 2);
+    await giveItem(rich, base.id, 4);
+
+    await createMarketDeployment({
+      userId: cheap,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '4',
+      quantity: 2,
+    });
+    await createMarketDeployment({
+      userId: rich,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '100',
+      quantity: 4,
+    });
+
+    const buy = await marketBuy({
+      userId: buyer,
+      techNetworkId: pair.id,
+      quantity: 6,
+      maxPrice: '10',
+    });
+
+    // Emir maxPrice=10 taşır; eşleştirme bunu UYGULAR (matching.engine.ts:57-58),
+    // ama rezervasyon (market.deployment.service.ts:156-173) filtresiz
+    // `calculateQuote` kullanır: 2×4 + 4×100 = 408.
+    expect(Number((await orderRow(buy.data.id)).maxPrice)).toBe(10);
+    expect(Number((await orderRow(buy.data.id)).reservedAmount)).toBe(408);
+
+    // Oyuncunun sınır dahilinde harcayabileceği AZAMİ tutar 6 × 10 = 60'tır.
+    // Yani bugün gereğinden 348 P1X fazlası kilitleniyor; bu para eşleştirme
+    // bitene kadar kullanılamaz (worker finalize'ı iade eder — INV-4).
+    const MAKS_MEŞRU_HARCAMA = 6 * 10;
+    expect(await pool(buyer)).toEqual({ balance: 9_592, reserved: 408, total: 10_000 });
+    expect(408).toBeGreaterThan(MAKS_MEŞRU_HARCAMA);
+
+    // Yan etki: bakiyesi 60'ı karşılayan ama 408'i karşılamayan oyuncu, sınır
+    // içinde tamamen ödeyebileceği bir emri AÇAMAZ.
+    const poorBuyer = await mkUser('p1');
+    await prisma.memoryCorePoolBalance.updateMany({
+      where: { memoryCore: { userId: poorBuyer }, pool: 'MAIN' },
+      data: { p1xBalance: 100 },
+    });
+    await expect(
+      marketBuy({ userId: poorBuyer, techNetworkId: pair.id, quantity: 6, maxPrice: '10' }),
+    ).rejects.toMatchObject({ code: 'INSUFFICIENT_USD' });
+  });
+});
+
+describe('BUGÜNKÜ DAVRANIŞ PİNİ — getMarketQuote fiyat sınırı ALMAZ', () => {
+  it('bugün böyle: tahmin defterin TAMAMINI tarar, gerçekleşecek dolumdan sapabilir (tartışmalı)', async () => {
+    const cheap = await mkUser('c3');
+    const rich = await mkUser('x3');
+    const buyer = await mkUser('b11');
+    const { base, pair } = await mkP1xPair('r9');
+    await giveItem(cheap, base.id, 2);
+    await giveItem(rich, base.id, 4);
+
+    await createMarketDeployment({
+      userId: cheap,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '4',
+      quantity: 2,
+    });
+    await createMarketDeployment({
+      userId: rich,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '100',
+      quantity: 4,
+    });
+
+    // `calculateQuote` imzasında fiyat sınırı parametresi YOK
+    // (matching.engine.ts:374-384) → tahmin 100'lük ask'i de sayar.
+    const quote = await getMarketQuote(pair.id, 'BUY', 6);
+    expect(Number(quote.estimatedTotal)).toBe(408);
+    expect(Number(quote.estimatedPrice)).toBe(68);
+    expect(quote.availableQuantity).toBe(6);
+    expect(quote.fills.map(f => ({ price: Number(f.price), quantity: f.quantity }))).toEqual([
+      { price: 4, quantity: 2 },
+      { price: 100, quantity: 4 },
+    ]);
+
+    // GERÇEKLEŞEN: aynı defterde maxPrice=10 ile MARKET BUY sadece 2 adet
+    // ve 8 P1X'le kapanır. Tahmin (6 adet / 408) ile sonuç (2 adet / 8) ayrışır.
+    const buy = await marketBuy({
+      userId: buyer,
+      techNetworkId: pair.id,
+      quantity: 6,
+      maxPrice: '10',
+    });
+    await runWorkerJob(buy.data.id, pair.id);
+
+    expect(await fills(buy.data.id)).toEqual([{ price: 4, quantity: 2 }]);
+    expect(await pool(buyer)).toEqual({ balance: 9_992, reserved: 0, total: 9_992 });
+    expect(quote.availableQuantity).not.toBe((await orderRow(buy.data.id)).filledQuantity);
+  });
+});

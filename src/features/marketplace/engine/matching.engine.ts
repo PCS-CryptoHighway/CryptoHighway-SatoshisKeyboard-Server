@@ -334,13 +334,22 @@ export async function matchOrder(
               },
             );
           } else if (tradePair.quoteAsset === 'ITEM' && order.reservedItemId) {
-            // Release leftover Item Reservation
-            await tx.userItem.update({
-              where: { id: order.reservedItemId },
-              data: { quantity: { increment: leftover.toNumber() } },
-            });
-            // Update Reservation Record to reflect reduced quantity?
-            // Optional but good for consistency.
+            // Release leftover Item Reservation — YALNIZ rezervasyon kaydı.
+            //
+            // ⚠️ ITEM rezervasyonu SOFT-lock'tur: emir açılırken `userItem.quantity`
+            // DÜŞÜRÜLMEZ (market.deployment.service.ts:196-296 — sadece
+            // MarketItemReservation satırı açılır, "available" = quantity − aktif
+            // rezervasyon). Kullanılmayan kısmı `userItem.quantity`'ye GERİ EKLEMEK,
+            // hiç düşülmemiş miktara HARD CREDIT yapar ve item BASAR
+            // (limit 3 × 3 adet ⇒ rezervasyon 9, gerçek maliyet 6 ⇒ +3 item yaratılırdı;
+            // limit yükseldikçe basılan miktar artar). İptal yolu da tam bu yüzden
+            // item'a dokunmaz (market.deployment.service.ts:470-485) — dolum yolu artık
+            // onunla tutarlı.
+            //
+            // Serbest bırakma için rezervasyon quantity decrement'i YETERLİDİR:
+            // hold = quantity − consumedQuantity 0'a iner, item yeniden harcanabilir.
+            // (P1X dalı FARKLIDIR: orada kilit HARD'dır — bakiye gerçekten
+            // rezerveye taşınır — bu yüzden `releaseFunds` ŞARTTIR.)
             await tx.marketItemReservation.updateMany({
               where: { marketOrderId: order.id },
               data: { quantity: { decrement: leftover.toNumber() } },

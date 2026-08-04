@@ -162,11 +162,14 @@ export class MarketDeploymentWorker {
               },
             );
           } else if (order.reservedItemId) {
-            // BUY(quote=ITEM) veya SELL(base ITEM): rezerve edilen kullanılmayan item'ı iade et.
-            await tx.userItem.update({
-              where: { id: order.reservedItemId },
-              data: { quantity: { increment: leftover.toNumber() } },
-            });
+            // BUY(quote=ITEM): kullanılmayan rezervasyonu serbest bırak — YALNIZ
+            // rezervasyon kaydı. ⚠️ ITEM rezervasyonu SOFT-lock'tur: emir açılırken
+            // `userItem.quantity` DÜŞÜRÜLMEDİ, bu yüzden iade için GERİ EKLENMEZ —
+            // eklenirse hiç düşülmemiş miktara hard credit olur ve item BASAR.
+            // Serbest bırakma = rezervasyon quantity'sini düşürmek
+            // (hold = quantity − consumedQuantity). matching.engine.ts'teki tam-dolum
+            // leftover dalıyla aynı kural. (P1X dalı yukarıda: kilit HARD olduğu için
+            // orada `releaseFunds` şarttır.)
             await tx.marketItemReservation.updateMany({
               where: { marketOrderId: order.id },
               data: { quantity: { decrement: leftover.toNumber() } },
