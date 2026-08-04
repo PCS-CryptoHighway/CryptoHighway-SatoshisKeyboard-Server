@@ -379,12 +379,20 @@ export async function matchOrder(
 /**
  * Quote hesaplar - DB'ye yazmadan maliyet tahmini
  * Order book'u tarar, sanal toplama yapar
+ *
+ * @param priceCap FIX (P3): MARKET kayma (slippage) sınırı — BUY'da tavan
+ *   (maxPrice), SELL'de taban (minPrice). Verilirse tahmin YALNIZ sınır içi
+ *   karşı emirleri sayar; bu, `matchOrder`'ın gerçekten uyguladığı filtrenin
+ *   (bu dosya, satır 56-62) AYNISIDIR → tahmin ile gerçekleşen dolum ayrışmaz.
+ *   OPSİYONELDİR: geçilmediğinde defterin tamamı taranır (eski davranış,
+ *   sınırsız çağrılar birebir korunur).
  */
 export async function calculateQuote(
   tx: TxOnly,
   techNetworkId: string,
   side: MarketDeploymentSide,
   quantity: number,
+  priceCap?: Prisma.Decimal | null,
 ): Promise<{
   estimatedPrice: Prisma.Decimal;
   estimatedTotal: Prisma.Decimal;
@@ -394,6 +402,11 @@ export async function calculateQuote(
   const oppositeSide: MarketDeploymentSide = side === 'BUY' ? 'SELL' : 'BUY';
   const now = new Date();
 
+  // FIX (P3): kayma sınırı tahmine de uygulanır — matchOrder ile AYNI koşul.
+  const priceFilter: Prisma.MarketDeploymentWhereInput = priceCap
+    ? { price: side === 'BUY' ? { lte: priceCap } : { gte: priceCap } }
+    : {};
+
   const oppositeOrders = await tx.marketDeployment.findMany({
     where: {
       techNetworkId,
@@ -401,6 +414,7 @@ export async function calculateQuote(
       status: { in: [MarketDeploymentStatus.OPEN, MarketDeploymentStatus.PARTIAL] },
       remainingQty: { gt: 0 },
       OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+      ...priceFilter,
     },
     orderBy: [{ price: side === 'BUY' ? 'asc' : 'desc' }, { createdAt: 'asc' }],
     select: {

@@ -153,13 +153,29 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
           }
           // MARKET order için quote hesaplayıp rezerve edeceğiz
           if (data.type === 'MARKET') {
-            const quote = await calculateQuote(tx, data.techNetworkId, data.side, data.quantity);
+            // FIX (P3): tahmin, eşleştirmenin GERÇEKTEN uygulayacağı kayma sınırını
+            // yansıtır (matching.engine.ts:56-62) → sınır üstü ask'ler sayılmaz.
+            const priceCap = data.maxPrice ?? null;
+            const quote = await calculateQuote(
+              tx,
+              data.techNetworkId,
+              data.side,
+              data.quantity,
+              priceCap,
+            );
+            // FIX (P2): rezerv, sınır içinde harcanabilecek AZAMİ tutarı AŞAMAZ.
+            // Sınırlı tarama zaten bunu garanti eder; clamp ikinci bir emniyet
+            // kemeridir (tarama sınırı bir gün kaybolsa bile kilit maxPrice×qty'yi
+            // geçemez). Sınır yoksa davranış birebir eskisi gibi kalır.
+            const capTotal = priceCap ? priceCap.mul(data.quantity) : null;
+            const reserveAmount =
+              capTotal && quote.estimatedTotal.gt(capTotal) ? capTotal : quote.estimatedTotal;
             // Market buy için tahmini tutar rezerve edilir
             await reserveFunds(
               tx,
               {
                 userId: data.userId,
-                amount: quote.estimatedTotal,
+                amount: reserveAmount,
                 pool: 'TERMINAL',
               },
               {
@@ -170,7 +186,7 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
                 }`,
               },
             );
-            reservedAmount = quote.estimatedTotal;
+            reservedAmount = reserveAmount;
           }
         } else {
           // ITEM ile ödeme (örn: GOLD ile SILVER almak)
@@ -184,8 +200,15 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
             // price = kaç quote item per base item
             quoteItemQuantity = Math.ceil(data.price.mul(data.quantity).toNumber());
           } else {
-            // MARKET order için quote hesapla
-            const quote = await calculateQuote(tx, data.techNetworkId, 'BUY', data.quantity);
+            // MARKET order için quote hesapla — FIX (P3): kayma sınırı burada da
+            // geçerlidir (ITEM-quote takasında da eşleştirme sınırı uygular).
+            const quote = await calculateQuote(
+              tx,
+              data.techNetworkId,
+              'BUY',
+              data.quantity,
+              data.maxPrice ?? null,
+            );
             if (quote.availableQuantity < data.quantity) {
               throw new HttpError(409, 'Not enough sell orders in market');
             }
@@ -532,9 +555,21 @@ export async function getMarketQuote(
   techNetworkId: string,
   side: MarketDeploymentSide,
   quantity: number,
+  /**
+   * FIX (P3): oyuncunun kayma sınırı (BUY→maxPrice, SELL→minPrice). Verilirse
+   * tahmin yalnız sınır içi defteri sayar → oyuncuya gösterilen sayı, emri
+   * verdiğinde GERÇEKLEŞECEK dolumla aynı olur. Opsiyonel: sınırsız çağrılar
+   * (ör. store.item.service proxy'si) birebir eski sonucu alır.
+   */
+  priceCap?: Prisma.Decimal | string | null,
 ): Promise<MarketQuoteResult> {
   try {
-    logger.debug('marketOrder.quote.start', { techNetworkId, side, quantity });
+    logger.debug('marketOrder.quote.start', { techNetworkId, side, quantity, priceCap });
+
+    const cap =
+      priceCap === undefined || priceCap === null || priceCap === ''
+        ? null
+        : new Prisma.Decimal(priceCap);
 
     const quote = await prisma.$transaction(async tx => {
       const tradePair = await tx.techNetwork.findUnique({ where: { id: techNetworkId } });
@@ -542,7 +577,7 @@ export async function getMarketQuote(
         throw new HttpError(404, 'Trade pair not found or inactive');
       }
 
-      return calculateQuote(tx, techNetworkId, side, quantity);
+      return calculateQuote(tx, techNetworkId, side, quantity, cap);
     });
 
     return {

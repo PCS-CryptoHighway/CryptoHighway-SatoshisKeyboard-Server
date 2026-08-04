@@ -33,6 +33,21 @@ export const getMarketQuoteRequestSchema = z.object({
     techNetworkId: z.string().min(1, 'techNetworkId is required'),
     side: z.enum(['BUY', 'SELL']),
     quantity: z.coerce.number().int().min(1, 'quantity must be at least 1'),
+    // FIX (P3): kayma sınırı — verilirse tahmin sınır içi defteri sayar
+    // (BUY→maxPrice tavanı, SELL→minPrice tabanı). İkisi de OPSİYONEL:
+    // göndermeyen eski istemciler eski (sınırsız) tahmini alır.
+    maxPrice: z
+      .string()
+      .refine(val => !isNaN(Number(val)) && Number(val) > 0, {
+        message: 'maxPrice must be a positive number',
+      })
+      .optional(),
+    minPrice: z
+      .string()
+      .refine(val => !isNaN(Number(val)) && Number(val) > 0, {
+        message: 'minPrice must be a positive number',
+      })
+      .optional(),
   }),
 });
 

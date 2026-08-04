@@ -32,8 +32,15 @@
  * (`createMarketDeployment` / `marketBuy`), gerçek eşleştirme. Sonra PARA
  * SAYILIR — bakiye, rezerv, MemoryCore işlem kaydı, envanter.
  *
- * Ayrıca dosyanın sonunda "BUGÜNKÜ DAVRANIŞ PİNİ" bölümü var: orada ölçülen
- * şeyler DOĞRU OLDUĞU İÇİN DEĞİL, sessizce değişmesinler diye pinlenmiştir.
+ *   INV-7 · MARKET rezervasyonu KAYMA SINIRINI uygular (P2 düzeltmesi)
+ *     Rezervasyon eskiden `maxPrice`'ı yok sayıp defterin tamamını kilitliyordu
+ *     (azami meşru harcama 60 iken 408 P1X). Artık kilit, sınır içinde
+ *     harcanabilecek azami tutarı aşamaz.
+ *
+ *   INV-8 · TAHMİN = GERÇEKLEŞECEK DOLUM (P3 düzeltmesi)
+ *     `calculateQuote` kayma sınırını almıyordu → oyuncuya 6 adet/408 tahmini
+ *     dönüp gerçekte 2 adet/8 ile kapanıyordu. Artık sınır tahmine de uygulanır;
+ *     sınır geçilmeyen çağrılar eski (sınırsız) sonucu aynen alır.
  */
 
 const mockWorkerProcessors: Array<(job: unknown) => Promise<unknown>> = [];
@@ -103,6 +110,10 @@ import {
 } from '../../src/features/marketplace/deployment/market.deployment.service';
 import { matchOrder } from '../../src/features/marketplace/engine/matching.engine';
 import { MarketDeploymentWorker } from '../../src/workers/market.deployment.worker';
+import { getMarketQuoteHandler } from '../../src/features/marketplace/deployment/market.deployment.controller';
+import type { MarketQuoteResult } from '../../src/features/marketplace/deployment/market.deployment.types';
+import type { AuthRequest } from '../../src/core/types/request';
+import type { NextFunction, Response } from 'express';
 
 let seq = 0;
 const uid = (tag: string) => `rf${String(++seq).padStart(3, '0')}${tag}`.slice(0, 40);
@@ -451,8 +462,8 @@ describe('INV-4 — MARKET emrinde ARTAN REZERVİN worker tarafından iadesi', (
     const rich = await mkUser('x1');
     const buyer = await mkUser('b5');
     const { base, pair } = await mkP1xPair('r5');
-    await giveItem(cheap, base.id, 2);
-    await giveItem(rich, base.id, 4);
+    await giveItem(cheap, base.id, 3);
+    await giveItem(rich, base.id, 2);
 
     await createMarketDeployment({
       userId: cheap,
@@ -460,37 +471,41 @@ describe('INV-4 — MARKET emrinde ARTAN REZERVİN worker tarafından iadesi', (
       side: 'SELL',
       type: 'LIMIT',
       price: '4',
-      quantity: 2,
+      quantity: 3,
     });
-    await createMarketDeployment({
+    const kaybolanAsk = await createMarketDeployment({
       userId: rich,
       techNetworkId: pair.id,
       side: 'SELL',
       type: 'LIMIT',
-      price: '100',
-      quantity: 4,
+      price: '6',
+      quantity: 2,
     });
 
-    // Rezervasyon maxPrice'ı GÖRMEZ (bkz. dosya sonundaki P2 pini): 2×4 + 4×100 = 408.
+    // İki ask de kayma sınırının (10) İÇİNDE: quote 3×4 + 2×6 = 24 kilitlenir
+    // (azami meşru harcama 5 × 10 = 50; kilit onun altında — INV-7).
     const buy = await marketBuy({
       userId: buyer,
       techNetworkId: pair.id,
-      quantity: 6,
+      quantity: 5,
       maxPrice: '10',
     });
-    expect(await pool(buyer)).toEqual({ balance: 9_592, reserved: 408, total: 10_000 });
+    expect(await pool(buyer)).toEqual({ balance: 9_976, reserved: 24, total: 10_000 });
+
+    // Yarış: worker koşmadan önce 6'lık ask çekilir → yalnız 3 adet dolabilir.
+    await cancelMarketDeployment({ orderId: kaybolanAsk.data.id, userId: rich });
 
     await runWorkerJob(buy.data.id, pair.id);
 
-    // (a) Sadece sınır içi dolum gerçekleşti: 2 × 4 = 8 harcandı.
-    expect(await fills(buy.data.id)).toEqual([{ price: 4, quantity: 2 }]);
-    expect(await itemQty(buyer, base.id)).toBe(2);
+    // (a) Kalan likiditeden dolum: 3 × 4 = 12 harcandı.
+    expect(await fills(buy.data.id)).toEqual([{ price: 4, quantity: 3 }]);
+    expect(await itemQty(buyer, base.id)).toBe(3);
 
-    // (b) ⚠️ ASIL ÖLÇÜM — 400 P1X kilitli KALMADI, oyuncuya döndü.
-    expect(await pool(buyer)).toEqual({ balance: 9_992, reserved: 0, total: 9_992 });
+    // (b) ⚠️ ASIL ÖLÇÜM — 12 P1X kilitli KALMADI, oyuncuya döndü.
+    expect(await pool(buyer)).toEqual({ balance: 9_988, reserved: 0, total: 9_988 });
     expect(await ledger(buyer, 'RELEASE')).toEqual([
       {
-        amount: 400,
+        amount: 12,
         referenceId: buy.data.id,
         referenceType: 'MARKET_ORDER',
         description: 'MARKET order finalize: unused reservation return',
@@ -499,7 +514,7 @@ describe('INV-4 — MARKET emrinde ARTAN REZERVİN worker tarafından iadesi', (
 
     // (c) MARKET emri defterde beklemez: terminal duruma çekildi, rezerv alanı 0.
     const row = await orderRow(buy.data.id);
-    expect(row).toMatchObject({ status: 'FILLED', filledQuantity: 2, remainingQty: 4 });
+    expect(row).toMatchObject({ status: 'FILLED', filledQuantity: 3, remainingQty: 2 });
     expect(Number(row.reservedAmount)).toBe(0);
     expect(row.filledAt).not.toBeNull();
   });
@@ -837,15 +852,16 @@ describe('INV-6 — ITEM-quote tam dolumda "para üstü" iadesi item ÜRETMEZ (a
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// BUGÜNKÜ DAVRANIŞ PİNLERİ
+// INV-7 / INV-8 — KAYMA SINIRI (maxPrice/minPrice) İLE REZERVASYON VE TAHMİN
 //
-// Aşağıdakiler DOĞRU OLDUKLARI İÇİN DEĞİL, SESSİZCE DEĞİŞMESİNLER diye
-// yazılmıştır. Her biri kodun BUGÜN ne yaptığını ölçer; doğrusunun ne olduğu
-// tartışmalıdır ve kararı kullanıcıya bırakılmıştır. Davranış düzeltilirse bu
-// testler KIRILIR — beklenen budur; kırıldıklarında beklenti güncellenmelidir.
+// Bu iki blok daha önce "bugünkü (yanlış) davranışı" pinliyordu: rezervasyon
+// sınırı yok sayıp defterin tamamını kilitliyor, tahmin de sınır dışı emirleri
+// sayıyordu. Davranış DÜZELTİLDİ; artık burada ölçülenler GERÇEK invariant'tır:
+//   • kilitlenen para sınır içinde harcanabilecek azami tutarı aşamaz,
+//   • oyuncuya gösterilen tahmin, gerçekleşecek dolumun aynısıdır.
 // ─────────────────────────────────────────────────────────────────────────────
-describe('BUGÜNKÜ DAVRANIŞ PİNİ — MARKET BUY rezervasyonu maxPrice sınırını YOK SAYAR', () => {
-  it('bugün böyle: azami harcama 60 iken 408 P1X kilitleniyor (tartışmalı — düzeltme önerisi raporda)', async () => {
+describe('INV-7 — MARKET BUY rezervasyonu maxPrice sınırını UYGULAR', () => {
+  it('sınır dışı ask kilitlenmez: 408 yerine yalnız sınır içi 8 P1X rezerve edilir', async () => {
     const cheap = await mkUser('c2');
     const rich = await mkUser('x2');
     const buyer = await mkUser('b10');
@@ -877,34 +893,70 @@ describe('BUGÜNKÜ DAVRANIŞ PİNİ — MARKET BUY rezervasyonu maxPrice sını
       maxPrice: '10',
     });
 
-    // Emir maxPrice=10 taşır; eşleştirme bunu UYGULAR (matching.engine.ts:57-58),
-    // ama rezervasyon (market.deployment.service.ts:156-173) filtresiz
-    // `calculateQuote` kullanır: 2×4 + 4×100 = 408.
+    // Emir maxPrice=10 taşır; eşleştirme bunu uygular (matching.engine.ts:57-58)
+    // ve rezervasyon ARTIK AYNI sınırı kullanır: sınır içi defter yalnız 2 adet
+    // @ 4 ⇒ 8 P1X kilitlenir (eskiden 100'lük ask de sayılıp 408 kilitleniyordu).
     expect(Number((await orderRow(buy.data.id)).maxPrice)).toBe(10);
-    expect(Number((await orderRow(buy.data.id)).reservedAmount)).toBe(408);
+    expect(Number((await orderRow(buy.data.id)).reservedAmount)).toBe(8);
 
-    // Oyuncunun sınır dahilinde harcayabileceği AZAMİ tutar 6 × 10 = 60'tır.
-    // Yani bugün gereğinden 348 P1X fazlası kilitleniyor; bu para eşleştirme
-    // bitene kadar kullanılamaz (worker finalize'ı iade eder — INV-4).
+    // ⚠️ ASIL ÖLÇÜM — kilit, sınır içinde harcanabilecek AZAMİ tutarı (6 × 10 = 60)
+    // AŞAMAZ. Oyuncunun kalan 9_992'si emir beklerken kullanılabilir durumda.
     const MAKS_MEŞRU_HARCAMA = 6 * 10;
-    expect(await pool(buyer)).toEqual({ balance: 9_592, reserved: 408, total: 10_000 });
-    expect(408).toBeGreaterThan(MAKS_MEŞRU_HARCAMA);
+    expect(await pool(buyer)).toEqual({ balance: 9_992, reserved: 8, total: 10_000 });
+    expect(8).toBeLessThanOrEqual(MAKS_MEŞRU_HARCAMA);
 
-    // Yan etki: bakiyesi 60'ı karşılayan ama 408'i karşılamayan oyuncu, sınır
-    // içinde tamamen ödeyebileceği bir emri AÇAMAZ.
+    // Sınır içinde tamamen ödeyebilecek oyuncu emri AÇABİLİR: bakiyesi 100 olan
+    // (60'ı karşılıyor ama 408'i karşılamıyor) alıcı artık reddedilmez.
     const poorBuyer = await mkUser('p1');
     await prisma.memoryCorePoolBalance.updateMany({
       where: { memoryCore: { userId: poorBuyer }, pool: 'MAIN' },
       data: { p1xBalance: 100 },
     });
-    await expect(
-      marketBuy({ userId: poorBuyer, techNetworkId: pair.id, quantity: 6, maxPrice: '10' }),
-    ).rejects.toMatchObject({ code: 'INSUFFICIENT_USD' });
+    const poorBuy = await marketBuy({
+      userId: poorBuyer,
+      techNetworkId: pair.id,
+      quantity: 6,
+      maxPrice: '10',
+    });
+    expect(Number((await orderRow(poorBuy.data.id)).reservedAmount)).toBe(8);
+    expect(await pool(poorBuyer)).toEqual({ balance: 92, reserved: 8, total: 100 });
+  });
+
+  it('sınır YOKSA davranış değişmez: defterin tamamı kilitlenir (geri uyumluluk)', async () => {
+    const cheap = await mkUser('c4');
+    const rich = await mkUser('x4');
+    const buyer = await mkUser('b14');
+    const { base, pair } = await mkP1xPair('r10');
+    await giveItem(cheap, base.id, 2);
+    await giveItem(rich, base.id, 4);
+
+    await createMarketDeployment({
+      userId: cheap,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '4',
+      quantity: 2,
+    });
+    await createMarketDeployment({
+      userId: rich,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '100',
+      quantity: 4,
+    });
+
+    // maxPrice geçilmedi → sınır yok → 2×4 + 4×100 = 408 (eski davranış birebir).
+    const buy = await marketBuy({ userId: buyer, techNetworkId: pair.id, quantity: 6 });
+    expect((await orderRow(buy.data.id)).maxPrice).toBeNull();
+    expect(Number((await orderRow(buy.data.id)).reservedAmount)).toBe(408);
+    expect(await pool(buyer)).toEqual({ balance: 9_592, reserved: 408, total: 10_000 });
   });
 });
 
-describe('BUGÜNKÜ DAVRANIŞ PİNİ — getMarketQuote fiyat sınırı ALMAZ', () => {
-  it('bugün böyle: tahmin defterin TAMAMINI tarar, gerçekleşecek dolumdan sapabilir (tartışmalı)', async () => {
+describe('INV-8 — getMarketQuote kayma sınırını YANSITIR (tahmin = gerçekleşecek dolum)', () => {
+  it('sınırlı tahmin gerçekleşenle BİREBİR aynıdır; sınırsız tahmin eski gibi tüm defteri tarar', async () => {
     const cheap = await mkUser('c3');
     const rich = await mkUser('x3');
     const buyer = await mkUser('b11');
@@ -929,19 +981,27 @@ describe('BUGÜNKÜ DAVRANIŞ PİNİ — getMarketQuote fiyat sınırı ALMAZ', 
       quantity: 4,
     });
 
-    // `calculateQuote` imzasında fiyat sınırı parametresi YOK
-    // (matching.engine.ts:374-384) → tahmin 100'lük ask'i de sayar.
-    const quote = await getMarketQuote(pair.id, 'BUY', 6);
-    expect(Number(quote.estimatedTotal)).toBe(408);
-    expect(Number(quote.estimatedPrice)).toBe(68);
-    expect(quote.availableQuantity).toBe(6);
-    expect(quote.fills.map(f => ({ price: Number(f.price), quantity: f.quantity }))).toEqual([
+    // (a) Sınırsız tahmin (eski çağrı biçimi) — defterin tamamını sayar.
+    const sinirsiz = await getMarketQuote(pair.id, 'BUY', 6);
+    expect(Number(sinirsiz.estimatedTotal)).toBe(408);
+    expect(Number(sinirsiz.estimatedPrice)).toBe(68);
+    expect(sinirsiz.availableQuantity).toBe(6);
+    expect(sinirsiz.fills.map(f => ({ price: Number(f.price), quantity: f.quantity }))).toEqual([
       { price: 4, quantity: 2 },
       { price: 100, quantity: 4 },
     ]);
 
-    // GERÇEKLEŞEN: aynı defterde maxPrice=10 ile MARKET BUY sadece 2 adet
-    // ve 8 P1X'le kapanır. Tahmin (6 adet / 408) ile sonuç (2 adet / 8) ayrışır.
+    // (b) ⚠️ ASIL ÖLÇÜM — oyuncunun tavanı (10) verildiğinde tahmin sınır dışı
+    //     ask'i SAYMAZ: 2 adet / 8 P1X.
+    const quote = await getMarketQuote(pair.id, 'BUY', 6, '10');
+    expect(Number(quote.estimatedTotal)).toBe(8);
+    expect(Number(quote.estimatedPrice)).toBe(4);
+    expect(quote.availableQuantity).toBe(2);
+    expect(quote.fills.map(f => ({ price: Number(f.price), quantity: f.quantity }))).toEqual([
+      { price: 4, quantity: 2 },
+    ]);
+
+    // (c) GERÇEKLEŞEN dolum, sınırlı tahminin AYNISI: 2 adet, 8 P1X.
     const buy = await marketBuy({
       userId: buyer,
       techNetworkId: pair.id,
@@ -950,8 +1010,144 @@ describe('BUGÜNKÜ DAVRANIŞ PİNİ — getMarketQuote fiyat sınırı ALMAZ', 
     });
     await runWorkerJob(buy.data.id, pair.id);
 
+    const row = await orderRow(buy.data.id);
     expect(await fills(buy.data.id)).toEqual([{ price: 4, quantity: 2 }]);
     expect(await pool(buyer)).toEqual({ balance: 9_992, reserved: 0, total: 9_992 });
-    expect(quote.availableQuantity).not.toBe((await orderRow(buy.data.id)).filledQuantity);
+    expect(quote.availableQuantity).toBe(row.filledQuantity);
+    expect(Number(quote.estimatedTotal)).toBe(10_000 - (await pool(buyer)).total);
+
+    // (d) SELL tarafında sınır TABANDIR: minPrice altı bid'ler tahmine girmez.
+    const highBidder = await mkUser('hb1');
+    const lowBidder = await mkUser('lb1');
+    await createMarketDeployment({
+      userId: highBidder,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '20',
+      quantity: 2,
+    });
+    await createMarketDeployment({
+      userId: lowBidder,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '1',
+      quantity: 5,
+    });
+    const sellQuote = await getMarketQuote(pair.id, 'SELL', 7, '10');
+    expect(sellQuote.availableQuantity).toBe(2);
+    expect(Number(sellQuote.estimatedTotal)).toBe(40);
+    const sellSinirsiz = await getMarketQuote(pair.id, 'SELL', 7);
+    expect(sellSinirsiz.availableQuantity).toBe(7);
+    expect(Number(sellSinirsiz.estimatedTotal)).toBe(45);
+  });
+
+  /**
+   * Servis doğru olsa bile, HTTP ucu sınırı YANLIŞ alana bağlarsa oyuncu yine
+   * yanlış tahmin görür (BUY'a taban, SELL'e tavan uygulamak defteri ters
+   * süzer). Bu yüzden `getMarketQuoteHandler`'ın side→alan eşlemesi ayrıca
+   * ölçülür: BUY yalnız `maxPrice`'ı, SELL yalnız `minPrice`'ı dinler.
+   */
+  it('HTTP ucu sınırı doğru alandan okur: BUY→maxPrice, SELL→minPrice (ters alan YOK SAYILIR)', async () => {
+    const cheap = await mkUser('c5');
+    const rich = await mkUser('x5');
+    const highBidder = await mkUser('hb2');
+    const lowBidder = await mkUser('lb2');
+    const { base, pair } = await mkP1xPair('r11');
+    await giveItem(cheap, base.id, 2);
+    await giveItem(rich, base.id, 4);
+
+    // Asks: 2 @ 4 (sınır içi) + 4 @ 100 (sınır dışı)
+    await createMarketDeployment({
+      userId: cheap,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '4',
+      quantity: 2,
+    });
+    await createMarketDeployment({
+      userId: rich,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '100',
+      quantity: 4,
+    });
+    // Bids: 2 @ 20 (sınır içi) + 5 @ 1 (sınır dışı)
+    await createMarketDeployment({
+      userId: highBidder,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '20',
+      quantity: 2,
+    });
+    await createMarketDeployment({
+      userId: lowBidder,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '1',
+      quantity: 5,
+    });
+
+    /** Route'un çağırdığı handler'ı gerçek imzasıyla koşturur. */
+    async function callHandler(query: Record<string, string>) {
+      const req = { user: { uid: cheap }, query } as unknown as AuthRequest;
+      let payload: { data: MarketQuoteResult } | undefined;
+      const res = {
+        status() {
+          return this;
+        },
+        json(body: { data: MarketQuoteResult }) {
+          payload = body;
+          return this;
+        },
+      } as unknown as Response;
+      const next = jest.fn();
+      await getMarketQuoteHandler(req, res, next as unknown as NextFunction);
+      expect(next).not.toHaveBeenCalled();
+      return payload!.data;
+    }
+
+    const base3 = { techNetworkId: pair.id, quantity: '6' };
+
+    // (a) BUY + maxPrice → tavan UYGULANIR: yalnız 2 @ 4.
+    const buyCapped = await callHandler({ ...base3, side: 'BUY', maxPrice: '10' });
+    expect(buyCapped.availableQuantity).toBe(2);
+    expect(Number(buyCapped.estimatedTotal)).toBe(8);
+
+    // (b) ⚠️ BUY + minPrice → BUY tabanı DİNLEMEZ: sınırsız tahmin (408).
+    //     Eşleme ters bağlanırsa bu 400'e düşer ve test kırılır.
+    const buyWrongField = await callHandler({ ...base3, side: 'BUY', minPrice: '10' });
+    expect(buyWrongField.availableQuantity).toBe(6);
+    expect(Number(buyWrongField.estimatedTotal)).toBe(408);
+
+    // (c) SELL + minPrice → taban UYGULANIR: yalnız 2 @ 20.
+    const sellFloored = await callHandler({
+      techNetworkId: pair.id,
+      quantity: '7',
+      side: 'SELL',
+      minPrice: '10',
+    });
+    expect(sellFloored.availableQuantity).toBe(2);
+    expect(Number(sellFloored.estimatedTotal)).toBe(40);
+
+    // (d) ⚠️ SELL + maxPrice → SELL tavanı DİNLEMEZ: sınırsız tahmin (45).
+    const sellWrongField = await callHandler({
+      techNetworkId: pair.id,
+      quantity: '7',
+      side: 'SELL',
+      maxPrice: '10',
+    });
+    expect(sellWrongField.availableQuantity).toBe(7);
+    expect(Number(sellWrongField.estimatedTotal)).toBe(45);
+
+    // (e) Sınır hiç verilmezse eski (sınırsız) davranış birebir korunur.
+    const buyNoCap = await callHandler({ ...base3, side: 'BUY' });
+    expect(buyNoCap.availableQuantity).toBe(6);
+    expect(Number(buyNoCap.estimatedTotal)).toBe(408);
   });
 });

@@ -105,11 +105,14 @@ export const getMarketQuoteHandler = async (
     const user = req.user?.uid;
     if (!user) throw new HttpError(401, 'unauthorized request');
 
-    const { techNetworkId, side, quantity } = req.query;
+    const { techNetworkId, side, quantity, maxPrice, minPrice } = req.query;
+    // FIX (P3): BUY tavanı / SELL tabanı tahmine taşınır (yoksa sınırsız tahmin).
+    const priceCap = (side as MarketDeploymentSide) === 'SELL' ? minPrice : maxPrice;
     const result = await getMarketQuote(
       techNetworkId as string,
       side as MarketDeploymentSide,
       Number(quantity),
+      priceCap ? String(priceCap) : null,
     );
     res.status(200).json({ data: result });
   } catch (error) {

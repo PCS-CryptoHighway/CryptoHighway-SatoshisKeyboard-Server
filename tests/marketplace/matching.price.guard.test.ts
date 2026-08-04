@@ -348,9 +348,9 @@ describe('INV-2 — MARKET kayma (slippage) sınırı', () => {
     });
 
     // MARKET BUY 6 adet, kayma tavanı 10.
-    // NOT: rezervasyon `calculateQuote` ile yapılır ve sınırı DİKKATE ALMAZ
-    // (2×4 + 4×100 = 408 kilitlenir). Kullanılmayan kısmı worker'ın
-    // finalizeMarketOrder'ı iade eder. Buradaki ölçüm HARCANAN paradır.
+    // NOT (P2 düzeltmesi): rezervasyon `calculateQuote`'u AYNI sınırla çağırır →
+    // yalnız sınır içi defter kilitlenir (2 × 4 = 8). Sınır dışı 100'lük ask ne
+    // kilide ne dolumla girer. Buradaki ölçüm HARCANAN paradır.
     const buy = await marketBuy({
       userId: buyer,
       techNetworkId: pair.id,
@@ -358,7 +358,7 @@ describe('INV-2 — MARKET kayma (slippage) sınırı', () => {
       maxPrice: '10',
     });
     const afterReserve = await pool(buyer);
-    expect(afterReserve).toEqual({ balance: 9_592, reserved: 408, total: 10_000 });
+    expect(afterReserve).toEqual({ balance: 9_992, reserved: 8, total: 10_000 });
     expect(Number((await orderRow(buy.data.id)).maxPrice)).toBe(10);
 
     await runMatch(buy.data.id, pair.id);
@@ -368,10 +368,10 @@ describe('INV-2 — MARKET kayma (slippage) sınırı', () => {
     expect(done).toEqual([{ price: 4, quantity: 2 }]);
     expect(done.every(f => f.price <= 10)).toBe(true);
 
-    // (b) GERÇEKTEN harcanan para = 8 (rezervin geri kalanı hâlâ kilitli, iade edilecek).
+    // (b) GERÇEKTEN harcanan para = 8; rezerv birebir tüketildi, kilitli kuruş kalmadı.
     const after = await pool(buyer);
     expect(afterReserve.total - after.total).toBe(8);
-    expect(after).toEqual({ balance: 9_592, reserved: 400, total: 9_992 });
+    expect(after).toEqual({ balance: 9_992, reserved: 0, total: 9_992 });
     expect(await pool(cheap)).toEqual({ balance: 10_008, reserved: 0, total: 10_008 });
 
     // (c) Sınır dışı maker dokunulmadı.
