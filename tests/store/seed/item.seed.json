@@ -58,5 +58,15 @@
     "itemCode": "ITM_007",
     "description": "This is item 6.",
     "status": "ACTIVE"
+  },
+  {
+    "id": "item-gold",
+    "gameId": "game-1",
+    "categoryId": "item-category-1",
+    "name": "Gold",
+    "imageUrl": "https://placehold.co/200x200?text=GOLD",
+    "itemCode": "GOLD",
+    "description": "Quote asset for auto-created TechNetwork pairs.",
+    "status": "ACTIVE"
   }
 ]

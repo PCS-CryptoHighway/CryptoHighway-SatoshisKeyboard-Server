@@ -34,5 +34,23 @@
     "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
     "itemId": "cursor-item",
     "quantity": 100
+  },
+  {
+    "id": "useritem-gold-1",
+    "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
+    "itemId": "item-gold",
+    "quantity": 10000000
+  },
+  {
+    "id": "useritem-gold-2",
+    "userId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
+    "itemId": "item-gold",
+    "quantity": 10000000
+  },
+  {
+    "id": "useritem-gold-3",
+    "userId": "KFlCr4bv35P6YJYcRwbe2yc2Onl2",
+    "itemId": "item-gold",
+    "quantity": 10000000
   }
 ]

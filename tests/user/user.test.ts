@@ -12,11 +12,16 @@ type TestUser = {
 
 const users: Record<string, TestUser> = {};
 
+// 17+ yaş kapısı (App Store uyumu) — user.mapper.toCreateCommand birthDate
+// olmadan 400 'Birth date is required' döner.
+const ADULT_BIRTH_DATE = '1990-01-01';
+
 const createdUser = {
   platform: 'IOS',
   avatarUrl: 'https://example.com/avatar.png',
   username: 'createuser_' + Math.floor(Math.random() * 10000),
   name: 'createuser',
+  birthDate: ADULT_BIRTH_DATE,
 };
 
 const createInvalidUser = {
@@ -129,6 +134,34 @@ describe('POST /users', () => {
     console.log(res.body);
     expect(res.status).toBe(409);
     expect(res.body.message).toMatch(/already exists/i);
+  });
+
+  // App Store uyum kapısı — birthDate ZORUNLU ve 17+ olmalı.
+  it('birthDate yoksa 400', async () => {
+    const user = users['createuser2@cryptohighway.com'];
+    const { birthDate: _omit, ...withoutBirthDate } = createdUser;
+    const res = await request(app)
+      .post('/users')
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .send({ ...withoutBirthDate, username: 'nobirth_' + Math.floor(Math.random() * 10000) });
+    expect(res.status).toBe(400);
+    expect(res.body.message).toMatch(/birth date is required/i);
+  });
+
+  it('17 yaşından küçükse 403', async () => {
+    const user = users['createuser2@cryptohighway.com'];
+    const minor = new Date();
+    minor.setUTCFullYear(minor.getUTCFullYear() - 10);
+    const res = await request(app)
+      .post('/users')
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .send({
+        ...createdUser,
+        username: 'minor_' + Math.floor(Math.random() * 10000),
+        birthDate: minor.toISOString().slice(0, 10),
+      });
+    expect(res.status).toBe(403);
+    expect(res.body.message).toMatch(/17 years old/i);
   });
 });
 
@@ -263,12 +296,12 @@ describe('GET /users/:id/items', () => {
   });
 });
 
-describe('GET /users/:id/memoryCore', () => {
+describe('GET /users/:id/memory-core', () => {
   it('shoult get user memoryCore and return 200', async () => {
     const user = users['getuser@cryptohighway.com'];
 
     const res = await request(app)
-      .get(`/users/${user.localId}/memoryCore`)
+      .get(`/users/${user.localId}/memory-core`)
       .set('Authorization', `Bearer ${user.idToken}`);
     console.log(res.body);
     expect(res.status).toBe(200);

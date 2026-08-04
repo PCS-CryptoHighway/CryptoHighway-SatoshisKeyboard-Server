@@ -7,11 +7,11 @@ const ALL_POOLS = ['MAIN', 'ACTIVITY', 'TERMINAL', 'MARKET'] as const;
 
 async function ensureMemoryCorePoolState(memoryCore: {
   id: string;
-  usdBalance?: string | number;
-  usdReserved?: string | number;
+  p1xBalance?: string | number;
+  p1xReserved?: string | number;
 }) {
-  const mainBalance = memoryCore.usdBalance ?? 0;
-  const mainReserved = memoryCore.usdReserved ?? 0;
+  const mainBalance = memoryCore.p1xBalance ?? 0;
+  const mainReserved = memoryCore.p1xReserved ?? 0;
 
   for (const pool of ALL_POOLS) {
     await prisma.memoryCorePoolBalance.upsert({
@@ -25,8 +25,8 @@ async function ensureMemoryCorePoolState(memoryCore: {
       create: {
         memoryCoreId: memoryCore.id,
         pool,
-        usdBalance: pool === 'MAIN' ? mainBalance : 0,
-        usdReserved: pool === 'MAIN' ? mainReserved : 0,
+        p1xBalance: pool === 'MAIN' ? mainBalance : 0,
+        p1xReserved: pool === 'MAIN' ? mainReserved : 0,
       },
     });
 

@@ -1,22 +1,71 @@
 import request from 'supertest';
 import { resetDatabase } from '../utils/resetDatabase';
 
+// NOT: health.controller artık 5 probe çağırıyor — core (db/firebase/redis)
+// + likidasyon canlılığı (activeMission worker VEYA liquidation watcher
+// heartbeat'i). Mock factory eksik export bırakırsa controller `undefined()`
+// çağırır → 500. Bu yüzden BEŞİ de mock'lanır.
 jest.mock('../../src/features/health/health.servise', () => ({
   checkDb: jest.fn().mockResolvedValue({ ok: true, status: 'ok' }),
   checkFirebaseAdmin: jest.fn().mockResolvedValue({ ok: true, status: 'ok' }),
   checkRedis: jest.fn().mockResolvedValue({ ok: true, status: 'ok' }),
+  checkActiveMissionWorker: jest.fn().mockResolvedValue({ ok: true, status: 'alive' }),
+  checkLiquidationWatcher: jest.fn().mockResolvedValue({ ok: true, status: 'alive' }),
 }));
 
 import app from '../../src/app';
+import * as healthService from '../../src/features/health/health.servise';
+
+const mocked = healthService as jest.Mocked<typeof healthService>;
+
+const OK = { ok: true, status: 'ok' };
+const REDIS_OK = { ok: true, status: true };
+const ALIVE = { ok: true, status: 'alive' as const, ageMs: 100 };
+const STALE = { ok: false, status: 'stale' as const, ageMs: 999_999 };
 
 beforeAll(async () => {
   await resetDatabase();
 }, 60000);
+
+beforeEach(() => {
+  mocked.checkDb.mockResolvedValue(OK);
+  mocked.checkFirebaseAdmin.mockResolvedValue(OK);
+  mocked.checkRedis.mockResolvedValue(REDIS_OK);
+  mocked.checkActiveMissionWorker.mockResolvedValue(ALIVE);
+  mocked.checkLiquidationWatcher.mockResolvedValue(ALIVE);
+});
 
 describe('/health endpoint', () => {
   it('should return status 200 and status: ok when everything is fine', async () => {
     const res = await request(app).get('/health');
     expect(res.status).toBe(200);
     expect(res.body.status).toBe('ok');
+  });
+
+  it('tek likidasyon yolu canlıysa hâlâ ok/200 (worker VEYA watcher yeter)', async () => {
+    mocked.checkActiveMissionWorker.mockResolvedValue(STALE);
+
+    const res = await request(app).get('/health');
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('ok');
+    expect(res.body.workers.activeMission).toBe('stale');
+    expect(res.body.workers.liquidationWatcher).toBe('alive');
+  });
+
+  it('HER İKİ likidasyon yolu da ölüyse degraded/503 — pozisyonlar auto-close olmaz', async () => {
+    mocked.checkActiveMissionWorker.mockResolvedValue(STALE);
+    mocked.checkLiquidationWatcher.mockResolvedValue(STALE);
+
+    const res = await request(app).get('/health');
+    expect(res.status).toBe(503);
+    expect(res.body.status).toBe('degraded');
+  });
+
+  it('core bağımlılık düşerse error/503', async () => {
+    mocked.checkRedis.mockResolvedValue({ ok: false, status: "error", error: new Error("redis down") });
+
+    const res = await request(app).get('/health');
+    expect(res.status).toBe(503);
+    expect(res.body.status).toBe('error');
   });
 });

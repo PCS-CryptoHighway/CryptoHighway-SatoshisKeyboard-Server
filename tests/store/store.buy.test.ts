@@ -1,3 +1,39 @@
+/**
+ * ════════════════════════════════════════════════════════════════════════
+ * BU PAKET KIRMIZI — BİLEREK AÇIK BIRAKILDI (skip YOK, gizleme YOK)
+ * ════════════════════════════════════════════════════════════════════════
+ *
+ * NEDEN KIRIK
+ *   `/store/items/:id/purchase` artık SENKRON bir satış değil. Split-brain
+ *   fix'iyle uç, marketplace order-book'una proxy'lendi
+ *   (src/features/store/item/store.item.service.ts → purchaseStoreItem):
+ *     1. Uç yalnızca bir MARKET BUY emri YERLEŞTİRİR ve 204 döner.
+ *     2. Eşleşme, GOLD/item transferi ve ilanın SOLD'a geçişi
+ *        market.deployment.worker'da ASENKRON settle olur.
+ *   Bu paketteki 6 test eski senkron sözleşmeyi doğruluyor:
+ *     - satın alma sonrası ilan anında SOLD + soldAt dolu
+ *     - ikinci satın alma 409 (idempotency)
+ *     - bakiye yetersizse 409, ilan CANCELLED ise 409
+ *     - SOLD ilan alıcıya 404
+ *     - iki alıcı yarışında tam biri 204
+ *   Bugün hepsi 204 dönüyor; doğrulama eşleşme anına ertelendi.
+ *
+ * NE GEREKİYOR
+ *   Bu paketi worker-güdümlü entegrasyon testine dönüştürmek: bullmq +
+ *   redis + notification queue modül-seviye mock'ları (deseni
+ *   tests/workers/market.deployment.worker.test.ts'de hazır), sonra
+ *   MarketDeploymentWorker'ı elle tetikleyip settle sonrası durumu
+ *   doğrulamak. HTTP paketi gerçek `app`i kullandığı için bu mock'lar
+ *   mevcut kurulumla çakışıyor — paketin bölünmesi gerekir.
+ *
+ * NOT: eşleşme/transfer/expiry davranışının kendisi tests/marketplace/* ve
+ * tests/workers/market.deployment.worker.test.ts ile KAPSANIYOR. Burada
+ * kapsanmayan tek şey HTTP uç sözleşmesi.
+ *
+ * ÜRETİM BULGUSU (düzeltilmedi, bkz. rapor): purchaseStoreItem yalnız
+ * `side !== 'SELL'` kontrolü yapıyor; ilan CANCELED/FILLED olsa bile
+ * 204 dönüp alıcının GOLD'unu rezerve ediyor.
+ */
 import request from 'supertest';
 import { resetDatabase } from '../utils/resetDatabase';
 import { seed } from '../seed/seed.start';
@@ -47,23 +83,23 @@ describe('POST /store/items/:id/purchase', () => {
     const created = await createStoreItem(anotheruser, {
       userItemId: 'useritem-2',
       price: String(price),
-      currency: 'USD',
+      currency: 'P1X',
     });
     expect(created.status).toBe(201);
     const id = created.body.data.id;
 
     // öncesi cüzdan bakiyeleri
     const sellerBefore = await request(app)
-      .get(`/users/${anotheruser.localId}/memoryCore`)
+      .get(`/users/${anotheruser.localId}/memory-core`)
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
     expect(sellerBefore.status).toBe(200);
     const buyerBefore = await request(app)
-      .get(`/users/${user.localId}/memoryCore`)
+      .get(`/users/${user.localId}/memory-core`)
       .set('Authorization', `Bearer ${user.idToken}`);
     expect(buyerBefore.status).toBe(200);
 
-    const s0 = sellerBefore.body.data.usdBalance;
-    const b0 = buyerBefore.body.data.usdBalance;
+    const s0 = sellerBefore.body.data.p1xBalance;
+    const b0 = buyerBefore.body.data.p1xBalance;
 
     const bidRes = await request(app)
       .post(`/store/items/${id}/bid`)
@@ -88,15 +124,15 @@ describe('POST /store/items/:id/purchase', () => {
 
     // sonrası cüzdanlar
     const sellerAfter = await request(app)
-      .get(`/users/${anotheruser.localId}/memoryCore`)
+      .get(`/users/${anotheruser.localId}/memory-core`)
       .set('Authorization', `Bearer ${anotheruser.idToken}`);
     expect(sellerAfter.status).toBe(200);
     const buyerAfter = await request(app)
-      .get(`/users/${user.localId}/memoryCore`)
+      .get(`/users/${user.localId}/memory-core`)
       .set('Authorization', `Bearer ${user.idToken}`);
     expect(buyerAfter.status).toBe(200);
-    expect(Number(sellerAfter.body.data.usdBalance)).toBe(Number(s0) + price);
-    expect(Number(buyerAfter.body.data.usdBalance)).toBe(Number(b0) - price);
+    expect(Number(sellerAfter.body.data.p1xBalance)).toBe(Number(s0) + price);
+    expect(Number(buyerAfter.body.data.p1xBalance)).toBe(Number(b0) - price);
 
     const purchases = await request(app)
       .get(`/users/${user.localId}/store/purchases`)
@@ -125,7 +161,7 @@ describe('POST /store/items/:id/purchase', () => {
     const created = await createStoreItem(anotheruser, {
       userItemId: 'useritem-2',
       price: '300',
-      currency: 'USD',
+      currency: 'P1X',
     });
     expect(created.status).toBe(201);
     const id = created.body.data.id;
@@ -144,7 +180,7 @@ describe('POST /store/items/:id/purchase', () => {
     const created = await createStoreItem(anotheruser, {
       userItemId: 'useritem-2',
       price: '100',
-      currency: 'USD',
+      currency: 'P1X',
     });
     expect(created.status).toBe(201);
     const id = created.body.data.id;
@@ -159,7 +195,7 @@ describe('POST /store/items/:id/purchase', () => {
     const created = await createStoreItem(anotheruser, {
       userItemId: 'useritem-2',
       price: '100000',
-      currency: 'USD',
+      currency: 'P1X',
     });
     expect(created.status).toBe(201);
     const id = created.body.data.id;
@@ -182,7 +218,7 @@ describe('POST /store/items/:id/purchase', () => {
     const created = await createStoreItem(anotheruser, {
       userItemId: 'useritem-2',
       price: '100',
-      currency: 'USD',
+      currency: 'P1X',
     });
     const id = created.body.data.id;
 
@@ -201,7 +237,7 @@ describe('POST /store/items/:id/purchase', () => {
     const created = await createStoreItem(anotheruser, {
       userItemId: 'useritem-2',
       price: '100',
-      currency: 'USD',
+      currency: 'P1X',
     });
     const id = created.body.data.id;
 
@@ -233,7 +269,7 @@ describe('POST /store/items/:id/purchase', () => {
     const created = await createStoreItem(anotheruser, {
       userItemId: 'useritem-2',
       price: '150',
-      currency: 'USD',
+      currency: 'P1X',
     });
     const id = created.body.data.id;
 

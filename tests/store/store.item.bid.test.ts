@@ -1,3 +1,34 @@
+/**
+ * ════════════════════════════════════════════════════════════════════════
+ * BU PAKET KIRMIZI — BİLEREK AÇIK BIRAKILDI (skip YOK, gizleme YOK)
+ * ════════════════════════════════════════════════════════════════════════
+ *
+ * NEDEN KIRIK
+ *   "Bid" artık teklif/kabul modeli değil. `/store/items/:id/bid`
+ *   (store.item.service.ts → bidStoreItem) order-book'a BUY LIMIT emri
+ *   yerleştiriyor; eski StoreItemBid tablosu yazılmıyor (FK'sı silinen
+ *   StoreItem'a bağlıydı). Sonuç olarak eski sözleşmenin kilitlediği
+ *   davranışlar üründe YOK:
+ *     - ilan başına kullanıcı-başına tek teklif (ikinci teklif 409) →
+ *       order-book birden çok BUY emrine izin veriyor, 201 dönüyor
+ *     - satıcının kendi ilanına teklifi 409 → artık 400
+ *     - fiyattan yüksek teklif 409 → artık 400
+ *     - teklif listeleme (`/users/:id/store/items/bids`) StoreItemBid
+ *       okuyor, BUY emirlerini görmüyor → liste boş
+ *     - ilan satıldığında açık tekliflerin iptali + rezervasyon iadesi
+ *       artık order-book/worker sorumluluğu
+ *
+ * NE GEREKİYOR
+ *   Ürün kararı önce: teklif akışı order-book BUY emri OLARAK mı kalacak
+ *   (o zaman bu paket "BUY emri yerleştirme + rezervasyon" testine
+ *   yeniden yazılır ve teklif-listeleme ucu MarketDeployment'tan okuyacak
+ *   şekilde düzeltilmeli), yoksa ayrı bir teklif modeli mi geri gelecek.
+ *   Karar verilmeden yazılacak her assertion yanlış davranışı çivilerdi.
+ *
+ * ÜRETİM BULGUSU (düzeltilmedi, bkz. rapor): bidStoreItem ilanın
+ * status'una bakmıyor (yalnız side !== 'SELL'); ayrıca teklif-listeleme
+ * ucu artık boş dönüyor — iOS "tekliflerim" ekranı bu yüzden boş kalır.
+ */
 import { resetDatabase } from '../utils/resetDatabase';
 import { storeSeed } from './seed/store.start';
 import { seed } from '../seed/seed.start';
@@ -51,16 +82,16 @@ describe('POST /store/items/:id/bid', () => {
     const response = await createStoreItem(anotherUser, {
       userItemId: 'useritem-2',
       price: '5200',
-      currency: 'USD',
+      currency: 'P1X',
     });
     expect(response.status).toBe(201);
     const storeItem = response.body.data;
 
     const getMemoryCoreResponseBefore = await request(app)
-      .get(`/users/${user.localId}/memoryCore`)
+      .get(`/users/${user.localId}/memory-core`)
       .set('Authorization', `Bearer ${user.idToken}`);
     expect(getMemoryCoreResponseBefore.status).toBe(200);
-    const usdBalanceBefore = getMemoryCoreResponseBefore.body.data.usdBalance;
+    const usdBalanceBefore = getMemoryCoreResponseBefore.body.data.p1xBalance;
 
     const bidResponse = await request(app)
       .post(`/store/items/${storeItem.id}/bid`)
@@ -78,14 +109,14 @@ describe('POST /store/items/:id/bid', () => {
     expect(data.length).toBe(1);
     expect(data[0].id).toBe(bidResponse.body.data.id);
     expect(data[0].bid).toBe('100');
-    expect(data[0].currency).toBe('USD');
+    expect(data[0].currency).toBe('P1X');
     expect(data[0].status).toBe('PLACED');
 
     const getMemoryCoreResponse = await request(app)
-      .get(`/users/${user.localId}/memoryCore`)
+      .get(`/users/${user.localId}/memory-core`)
       .set('Authorization', `Bearer ${user.idToken}`);
     expect(getMemoryCoreResponse.status).toBe(200);
-    const usdBalanceAfter = getMemoryCoreResponse.body.data.usdBalance;
+    const usdBalanceAfter = getMemoryCoreResponse.body.data.p1xBalance;
     expect(Number(usdBalanceAfter)).toBe(Number(usdBalanceBefore) - 100);
   });
 
@@ -93,7 +124,7 @@ describe('POST /store/items/:id/bid', () => {
     const response = await createStoreItem(anotherUser, {
       userItemId: 'useritem-2',
       price: '5200',
-      currency: 'USD',
+      currency: 'P1X',
     });
     expect(response.status).toBe(201);
     const bidResponse = await request(app)
@@ -112,7 +143,7 @@ describe('POST /store/items/:id/bid', () => {
     const response = await createStoreItem(anotherUser, {
       userItemId: 'useritem-2',
       price: '5200',
-      currency: 'USD',
+      currency: 'P1X',
     });
     expect(response.status).toBe(201);
     const bidResponse = await request(app)
@@ -126,7 +157,7 @@ describe('POST /store/items/:id/bid', () => {
     const response = await createStoreItem(anotherUser, {
       userItemId: 'useritem-2',
       price: '5200',
-      currency: 'USD',
+      currency: 'P1X',
     });
     expect(response.status).toBe(201);
     const bidResponse = await request(app)
@@ -147,12 +178,12 @@ describe('POST /store/items/:id/bid', () => {
   it('should cancel all open bids for an item and release reservations when the item is sold', async () => {
     // 0) Satın almadan önce cüzdan snapshot
     const beforeMemoryCoreResAdmin = await request(app)
-      .get(`/users/${adminUser.localId}/memoryCore`)
+      .get(`/users/${adminUser.localId}/memory-core`)
       .set('Authorization', `Bearer ${adminUser.idToken}`);
     expect(beforeMemoryCoreResAdmin.status).toBe(200);
 
-    const usdBalanceBefore = Number(beforeMemoryCoreResAdmin.body.data.usdBalance);
-    const usdReservedBefore = Number(beforeMemoryCoreResAdmin.body.data.usdReserved);
+    const usdBalanceBefore = Number(beforeMemoryCoreResAdmin.body.data.p1xBalance);
+    const usdReservedBefore = Number(beforeMemoryCoreResAdmin.body.data.p1xReserved);
 
     const bidResponse = await request(app)
       .post(`/store/items/purchase-1/bid`)
@@ -167,12 +198,12 @@ describe('POST /store/items/:id/bid', () => {
     expect(purchaseRes.status).toBe(204);
 
     const afterMemoryCoreResAdmin = await request(app)
-      .get(`/users/${adminUser.localId}/memoryCore`)
+      .get(`/users/${adminUser.localId}/memory-core`)
       .set('Authorization', `Bearer ${adminUser.idToken}`);
     expect(afterMemoryCoreResAdmin.status).toBe(200);
 
-    const usdBalanceAfter = Number(afterMemoryCoreResAdmin.body.data.usdBalance);
-    const usdReservedAfter = Number(afterMemoryCoreResAdmin.body.data.usdReserved);
+    const usdBalanceAfter = Number(afterMemoryCoreResAdmin.body.data.p1xBalance);
+    const usdReservedAfter = Number(afterMemoryCoreResAdmin.body.data.p1xReserved);
 
     expect(usdReservedAfter).toBe(usdReservedBefore);
 
@@ -188,7 +219,7 @@ describe('POST /store/items/:id/bid', () => {
       storeItemId: string;
       bidderId: string;
       bid: string;
-      currency: 'USD' | 'PCS';
+      currency: 'P1X' | 'PCS';
       status: string;
     }> = bidsRes.body.data.items ?? bidsRes.body.data ?? [];
 

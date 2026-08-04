@@ -1,9 +1,30 @@
+/**
+ * PHOTON / MINERIFT — ÜRETİMDE KARANLIK YÜZEY
+ *
+ * src/app.ts, `/photon` router'ını LFA_ONLY_LAUNCH arkasında mount ETMİYOR
+ * (gate varsayılan AÇIK; yalnız LFA_ONLY_LAUNCH=false ile kapanır). Sebep
+ * app.ts'de yazılı: minerift reward ucu client-trusted — usdMultiplier
+ * üst-sınırsız (sınırsız P1X mint) ve ApiKey rate-limit'i enforce edilmiyor
+ * (audit CRITICAL). Launch'ta kapalı, post-launch server-authoritative
+ * scoring + bounds + rate-limit sonrası açılacak.
+ *
+ * Bu paket, latent kodun ÇÜRÜMEMESİ için gate'i YALNIZCA bu jest modül
+ * kaydında kapatır (process.env + lazy require). Üretim davranışı
+ * değişmez. Paket YEŞİL olması, /photon'un güvenli olduğu anlamına
+ * GELMEZ — yalnızca oda yaşam döngüsü sözleşmesinin korunduğunu gösterir.
+ */
+process.env.LFA_ONLY_LAUNCH = 'false';
+
 import request from 'supertest';
 import { signInTestUser } from '../../src/utils/firebaseRestApi';
 import { seed } from '../seed/seed.start';
 import { resetDatabase } from '../utils/resetDatabase';
 import { photonSeed } from './seed/photon.start';
-import app from '../../src/app';
+
+// Statik import hoisting'i app.ts'yi env atamasından ÖNCE değerlendirirdi;
+// gate boot anında okunduğu için lazy require zorunlu.
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const app = require('../../src/app').default;
 
 type User = {
   idToken: string;

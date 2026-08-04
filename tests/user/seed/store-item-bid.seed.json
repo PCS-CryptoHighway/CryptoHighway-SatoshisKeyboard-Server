@@ -4,7 +4,7 @@
     "storeItemId": "get-store-item-1",
     "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "bid": "100",
-    "currency": "USD",
+    "currency": "P1X",
     "status": "PLACED",
     "note": "test note"
   },
@@ -13,7 +13,7 @@
     "storeItemId": "get-store-item-2",
     "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "bid": "200",
-    "currency": "USD",
+    "currency": "P1X",
     "status": "PLACED",
     "note": "test note"
   },
@@ -22,7 +22,7 @@
     "storeItemId": "sold-store-item-1",
     "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "bid": "300",
-    "currency": "USD",
+    "currency": "P1X",
     "status": "ACCEPTED",
     "note": "test note"
   },
@@ -31,7 +31,7 @@
     "storeItemId": "sold-store-item-2",
     "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "bid": "400",
-    "currency": "USD",
+    "currency": "P1X",
     "status": "ACCEPTED",
     "note": "test note"
   },
@@ -40,7 +40,7 @@
     "storeItemId": "cancelled-store-item-1",
     "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "bid": "500",
-    "currency": "USD",
+    "currency": "P1X",
     "status": "REJECTED",
     "note": "test note"
   },
@@ -49,7 +49,7 @@
     "storeItemId": "cancelled-store-item-2",
     "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "bid": "600",
-    "currency": "USD",
+    "currency": "P1X",
     "status": "REJECTED",
     "note": "test note"
   },
@@ -58,7 +58,7 @@
     "storeItemId": "get-store-item-1",
     "bidderId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
     "bid": "700",
-    "currency": "USD",
+    "currency": "P1X",
     "status": "PLACED",
     "note": "test note"
   },
@@ -67,7 +67,7 @@
     "storeItemId": "will-be-accepted-store-item-1",
     "bidderId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
     "bid": "800",
-    "currency": "USD",
+    "currency": "P1X",
     "status": "PLACED",
     "note": "test note"
   },
@@ -76,7 +76,7 @@
     "storeItemId": "will-be-rejected-store-item-1",
     "bidderId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
     "bid": "800",
-    "currency": "USD",
+    "currency": "P1X",
     "status": "PLACED",
     "note": "test note"
   },
@@ -85,7 +85,7 @@
     "storeItemId": "will-be-pending-store-item-1",
     "bidderId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
     "bid": "800",
-    "currency": "USD",
+    "currency": "P1X",
     "status": "PLACED",
     "note": "test note"
   },
@@ -94,7 +94,7 @@
     "storeItemId": "will-be-cancelled-store-item-1",
     "bidderId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
     "bid": "800",
-    "currency": "USD",
+    "currency": "P1X",
     "status": "PLACED",
     "note": "test note"
   }

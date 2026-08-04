@@ -50,7 +50,7 @@ const getUserItems = async (
 
 const getUserMemoryCore = async (user: { idToken: string; localId: string }) => {
   const response = await request(app)
-    .get(`/users/${user.localId}/memoryCore`)
+    .get(`/users/${user.localId}/memory-core`)
     .set('Authorization', `Bearer ${user.idToken}`);
   expect(response.status).toBe(200);
   expect(response.body.data).toBeDefined();
@@ -76,7 +76,7 @@ describe('POST /purchases', () => {
 
   it('POST /purchases happy path for topup', async () => {
     const memoryCore = await getUserMemoryCore(user);
-    const usdBalance = Number(memoryCore.usdBalance);
+    const p1xBalance = Number(memoryCore.p1xBalance);
     const res = await purchase(user, {
       type: 'TOPUP',
       topupId: 'topup-001',
@@ -85,8 +85,8 @@ describe('POST /purchases', () => {
     });
     expect(res.status).toBe(200);
     const afterMemoryCore = await getUserMemoryCore(user);
-    const afterUsdBalance = Number(afterMemoryCore.usdBalance);
-    expect(afterUsdBalance).toBe(usdBalance + 100);
+    const afterP1xBalance = Number(afterMemoryCore.p1xBalance);
+    expect(afterP1xBalance).toBe(p1xBalance + 100);
   });
 
   it('POST /purchases failed path for invalid receipt', async () => {
@@ -107,7 +107,7 @@ describe('POST /purchases', () => {
 
   it('POST /purchases failed path for invalid topup', async () => {
     const memoryCore = await getUserMemoryCore(user);
-    const usdBalance = Number(memoryCore.usdBalance);
+    const p1xBalance = Number(memoryCore.p1xBalance);
     const res = await purchase(user, {
       type: 'TOPUP',
       topupId: 'topup-001',
@@ -116,8 +116,8 @@ describe('POST /purchases', () => {
     });
     expect(res.status).toBe(400);
     const afterMemoryCore = await getUserMemoryCore(user);
-    const afterUsdBalance = Number(afterMemoryCore.usdBalance);
-    expect(afterUsdBalance).toBe(usdBalance);
+    const afterP1xBalance = Number(afterMemoryCore.p1xBalance);
+    expect(afterP1xBalance).toBe(p1xBalance);
   });
 
   it('POST /purchases failed path for invalid caravan item', async () => {
@@ -134,7 +134,7 @@ describe('POST /purchases', () => {
 
   it('POST /purchases failed path for invalid topup', async () => {
     const memoryCore = await getUserMemoryCore(user);
-    const usdBalance = Number(memoryCore.usdBalance);
+    const p1xBalance = Number(memoryCore.p1xBalance);
     const res = await purchase(user, {
       type: 'TOPUP',
       topupId: 'invalid-topup-id',
@@ -143,8 +143,8 @@ describe('POST /purchases', () => {
     });
     expect(res.status).toBe(404);
     const afterMemoryCore = await getUserMemoryCore(user);
-    const afterUsdBalance = Number(afterMemoryCore.usdBalance);
-    expect(afterUsdBalance).toBe(usdBalance);
+    const afterP1xBalance = Number(afterMemoryCore.p1xBalance);
+    expect(afterP1xBalance).toBe(p1xBalance);
   });
 
   it('idempotent replay: aynı transactionId İKİNCİ kez grant ETMEZ', async () => {
@@ -195,7 +195,7 @@ describe('POST /purchases', () => {
 
   it('POST /purchases failed path for invalid body', async () => {
     const memoryCore = await getUserMemoryCore(user);
-    const usdBalance = Number(memoryCore.usdBalance);
+    const p1xBalance = Number(memoryCore.p1xBalance);
     const res = await purchase(user, {
       type: 'INVALID' as 'ITEM' | 'TOPUP',
       topupId: 'invalid-topup-id',
@@ -204,7 +204,7 @@ describe('POST /purchases', () => {
     });
     expect(res.status).toBe(400);
     const afterMemoryCore = await getUserMemoryCore(user);
-    const afterUsdBalance = Number(afterMemoryCore.usdBalance);
-    expect(afterUsdBalance).toBe(usdBalance);
+    const afterP1xBalance = Number(afterMemoryCore.p1xBalance);
+    expect(afterP1xBalance).toBe(p1xBalance);
   });
 });

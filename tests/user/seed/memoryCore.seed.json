@@ -2,22 +2,22 @@
   {
     "id": "memoryCore-01",
     "userId": "HXYTiG2pwtWyJvOq2IflHZZzSJi2",
-    "usdBalance": 150.75
+    "p1xBalance": 150.75
   },
   {
     "id": "memoryCore-02",
     "userId": "7NmqJR1MFOebWlRGro91fRoll062",
-    "usdBalance": 99.5
+    "p1xBalance": 99.5
   },
   {
     "id": "memoryCore-03",
     "userId": "65jwlyP3bdbOZLCD66U3nLeTdsu1",
-    "usdBalance": 0.0
+    "p1xBalance": 0.0
   },
   {
     "id": "memoryCore-04",
     "userId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
-    "usdBalance": 0,
-    "usdReserved": 3200
+    "p1xBalance": 0,
+    "p1xReserved": 3200
   }
 ]

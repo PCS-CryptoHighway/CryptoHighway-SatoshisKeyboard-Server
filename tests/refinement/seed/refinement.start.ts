@@ -23,14 +23,21 @@ export async function refinementTestSeed() {
   });
 
   // 2. Refinement Config
+  //
+  // DİKKAT: refinement.service ARTIK bu tabloyu OKUMUYOR. Maliyet/şans kod
+  // sabitlerinden geliyor (calcP1xCost = targetLevel × 1e9, calcGoldCost =
+  // targetLevel, calcBaseChance). RefinementConfig yalnızca
+  // src/seed/refinement-config.seed.ts tarafından YAZILIYOR, hiçbir yerde
+  // okunmuyor. Satır burada sadece tablonun yazılabilir kaldığını doğrular;
+  // testlerin beklentileri kod sabitlerine göre yazılmalıdır.
   await prisma.refinementConfig.deleteMany();
-  const config = await prisma.refinementConfig.create({
+  await prisma.refinementConfig.create({
     data: {
       isActive: true,
       maxStandardLevel: 10,
       copyItemMaxLevelUsage: 9,
       paragonBaseChance: 25.0,
-      paragonUsdAmount: 10000,
+      paragonP1xAmount: 10000,
       paragonGoldAmount: 1,
       paragonCanDrop: true,
       paragonMinLevel: 10,
@@ -39,8 +46,8 @@ export async function refinementTestSeed() {
       copyScrollItemCode: 'REFINEMENT_COPY_SCROLL',
       levels: {
         create: [
-          { targetLevel: 1, chance: 100.0, usdAmount: 1000, goldAmount: 1 },
-          { targetLevel: 10, chance: 100.0, usdAmount: 5000, goldAmount: 5 },
+          { targetLevel: 1, chance: 100.0, p1xAmount: 1000, goldAmount: 1 },
+          { targetLevel: 10, chance: 100.0, p1xAmount: 5000, goldAmount: 5 },
         ],
       },
     },
@@ -53,6 +60,9 @@ export async function refinementTestSeed() {
     { itemCode: 'NOT_REFINEABLE', name: 'Not Refineable', description: 'Not Refineable', imageUrl: 'img', status: 'ACTIVE' },
     { itemCode: 'REFINEMENT_BOOST_SCROLL', name: 'Boost Scroll', description: 'Boost Scroll', imageUrl: 'img', status: 'ACTIVE', metadata: { boostChance: 10.0 } },
     { itemCode: 'REFINEMENT_COPY_SCROLL', name: 'Copy Scroll', description: 'Copy Scroll', imageUrl: 'img', status: 'ACTIVE' },
+    // Refine Fire kapısı: hedefin currentLevel'ından düşük REFINE_MASTER
+    // varsa refine 400 döner (REFINE_MASTER_INSUFFICIENT).
+    { itemCode: 'REFINE_MASTER', name: 'Refine Master', description: 'Refine Fire', imageUrl: 'img', status: 'ACTIVE' },
   ];
 
   for (const item of items) {
@@ -70,10 +80,17 @@ export async function refinementTestSeed() {
     create: { userId: USER_1_ID },
   });
 
+  // Forge maliyeti targetLevel × 1e9 P1X — +1 için 1e9, +12 için 1.2e10.
+  // Bakiye birkaç denemeyi karşılayacak kadar geniş tutulur.
+  const SEED_P1X = '1000000000000'; // 1e12
   await prisma.memoryCorePoolBalance.upsert({
     where: { memoryCoreId_pool: { memoryCoreId: memoryCore.id, pool: 'MAIN' } },
-    update: { usdBalance: 1000000 },
-    create: { memoryCoreId: memoryCore.id, pool: 'MAIN', usdBalance: 1000000 },
+    update: { p1xBalance: SEED_P1X },
+    create: { memoryCoreId: memoryCore.id, pool: 'MAIN', p1xBalance: SEED_P1X },
+  });
+  await prisma.memoryCore.update({
+    where: { id: memoryCore.id },
+    data: { p1xBalance: SEED_P1X },
   });
 
   // 5. UserItems for tests
@@ -84,15 +101,19 @@ export async function refinementTestSeed() {
   const boostItem = await prisma.item.findUnique({ where: { itemCode: 'REFINEMENT_BOOST_SCROLL' } });
   const copyItem = await prisma.item.findUnique({ where: { itemCode: 'REFINEMENT_COPY_SCROLL' } });
   const notRefineableItem = await prisma.item.findUnique({ where: { itemCode: 'NOT_REFINEABLE' } });
+  const refineFireItem = await prisma.item.findUnique({ where: { itemCode: 'REFINE_MASTER' } });
 
-  // User has: 1000 Gold, 2 Ultimate (1 at +0, 1 at +10), 10 Boost, 2 Copy, 1 NotRefineable
+  // User has: 1000 Gold, 3 Ultimate (1 at +0, 2 at +10), 10 Boost, 2 Copy,
+  // 1 NotRefineable, 1 Refine Fire @+50 (gate'i tüm test seviyeleri için açar)
   const userItems = [
     { itemId: goldItem!.id, userId: USER_1_ID, level: 0, quantity: 1000 },
     { itemId: ultimateItem!.id, userId: USER_1_ID, level: 0, quantity: 1 },
-    { itemId: ultimateItem!.id, userId: USER_1_ID, level: 10, quantity: 1 },
+    // +10 stack'te 2 kopya: biri kurban, biri hedef (SACRIFICE_SAME_STACK).
+    { itemId: ultimateItem!.id, userId: USER_1_ID, level: 10, quantity: 2 },
     { itemId: boostItem!.id, userId: USER_1_ID, level: 0, quantity: 10 },
     { itemId: copyItem!.id, userId: USER_1_ID, level: 0, quantity: 2 },
     { itemId: notRefineableItem!.id, userId: USER_1_ID, level: 0, quantity: 1 },
+    { itemId: refineFireItem!.id, userId: USER_1_ID, level: 50, quantity: 1 },
   ];
 
   for (const ui of userItems) {

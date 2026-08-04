@@ -1,6 +1,5 @@
 import app from '../../../src/app';
 import { signInTestUser } from '../../../src/utils/firebaseRestApi';
-import { toUtcMidnight } from '../../../src/utils/time';
 import { seed } from '../../seed/seed.start';
 import { resetDatabase } from '../../utils/resetDatabase';
 import { itemSeed } from './seed/caravan.item.start';
@@ -76,8 +75,10 @@ describe('POST /caravan/items', () => {
     expect(res.status).toBe(201);
     expect(res.body.data.storeProductId).toBe('create-caravan-item-store-product-001');
     expect(res.body.data.status).toBe('SCHEDULED');
-    expect(res.body.data.startsAt).toBe('2026-11-02T00:00:00.000Z');
-    expect(res.body.data.endsAt).toBe('2026-11-03T00:00:00.000Z');
+    // 8b5b874 sonrası: startsAt/endsAt UTC-gece-yarısına YUVARLANMAZ, verilen
+    // damga aynen saklanır (toUtcMidnight transform kaldırıldı).
+    expect(res.body.data.startsAt).toBe('2026-11-02T00:05:00.000Z');
+    expect(res.body.data.endsAt).toBe('2026-11-03T00:06:00.000Z');
 
     const resCreate = await createCaravanItem(adminUser, {
       itemId: 'item-001',
@@ -88,7 +89,7 @@ describe('POST /caravan/items', () => {
     expect(resCreate.status).toBe(201);
     expect(resCreate.body.data.storeProductId).toBe('create-caravan-item-store-product-001');
     expect(resCreate.body.data.status).toBe('SCHEDULED');
-    expect(resCreate.body.data.startsAt).toBe('2026-11-04T00:00:00.000Z');
+    expect(resCreate.body.data.startsAt).toBe('2026-11-04T00:05:00.000Z');
   });
 
   it('should not create a caravan item if store product is not found', async () => {
@@ -101,14 +102,18 @@ describe('POST /caravan/items', () => {
     expect(res.status).toBe(404);
   });
 
-  it('should not create a caravan item if startsAt is in the past', async () => {
+  // 8b5b874: "startsAt only future dates can be entered" doğrulaması KALDIRILDI.
+  // Yerine status TARİHTEN TÜRETİLİYOR (resolveCaravanItemStatus). Geçmiş
+  // pencere artık 400 değil, ENDED olarak kabul edilir.
+  it('geçmiş pencere reddedilmez — status ENDED olarak türetilir', async () => {
     const res = await createCaravanItem(adminUser, {
       itemId: 'item-001',
       storeProductId: 'create-caravan-item-store-product-001',
       startsAt: '2025-10-31T00:05:00.000Z',
       endsAt: '2025-11-02T00:06:00.000Z',
     });
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(201);
+    expect(res.body.data.status).toBe('ENDED');
   });
 
   it('should not create a caravan item if endsAt is less than startsAt', async () => {
@@ -152,24 +157,31 @@ describe('PUT /caravan/items', () => {
     });
     expect(res.status).toBe(200);
     expect(res.body.data.status).toBe('SCHEDULED');
-    expect(res.body.data.startsAt).toBe('2027-01-01T00:00:00.000Z');
-    expect(res.body.data.endsAt).toBe('2027-12-31T00:00:00.000Z');
+    expect(res.body.data.startsAt).toBe('2027-01-01T00:05:00.000Z');
+    expect(res.body.data.endsAt).toBe('2027-12-31T00:06:00.000Z');
   });
 
   it('should update a caravan item with status ACTIVE with startsAt and endsAt', async () => {
+    // Pencere şimdiye göre kurulur: geçmiş start + gelecek end → ACTIVE.
+    // (Sabit yıl yazılırsa test o tarih geçince kendiliğinden kırmızıya döner.)
+    const startsAt = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+    const endsAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+
     const res = await updateCaravanItem(adminUser, {
       id: 'update-caravan-item-1',
       status: 'ACTIVE',
-      startsAt: '2025-01-01T00:05:00.000Z',
-      endsAt: '2026-12-31T00:06:00.000Z',
+      startsAt,
+      endsAt,
     });
     expect(res.status).toBe(200);
     expect(res.body.data.status).toBe('ACTIVE');
-    expect(res.body.data.startsAt).toBe('2025-01-01T00:00:00.000Z');
-    expect(res.body.data.endsAt).toBe('2026-12-31T00:00:00.000Z');
+    expect(res.body.data.startsAt).toBe(startsAt);
+    expect(res.body.data.endsAt).toBe(endsAt);
   });
 
-  it('should update a caravan item with status ENDED and set endsAt to current date with ACTIVE status', async () => {
+  // 8b5b874: ENDED'e geçerken endsAt artık "bugün UTC 00:00"a ÇEKİLMİYOR.
+  // Gönderilen endsAt aynen yazılır; status ondan türetilir (geçmiş → ENDED).
+  it('geçmiş endsAt ile güncelleme ENDED türetir ve damgayı aynen saklar', async () => {
     const res = await updateCaravanItem(adminUser, {
       id: 'active-caravan-item-1',
       status: 'ENDED',
@@ -177,24 +189,30 @@ describe('PUT /caravan/items', () => {
     });
     expect(res.status).toBe(200);
     expect(res.body.data.status).toBe('ENDED');
-    expect(res.body.data.endsAt).toBe(toUtcMidnight(new Date()).toISOString());
+    expect(res.body.data.endsAt).toBe('2026-01-01T00:06:00.000Z');
   });
 
-  it('should not update a caravan with status SCHEDULED if startsAt is in the past', async () => {
+  // 8b5b874: "SCHEDULED iken startsAt geçmişte olamaz" kuralı KALDIRILDI —
+  // gönderilen status yok sayılır, gerçek status pencereden türetilir.
+  it('SCHEDULED istense de geçmiş startsAt + gelecek endsAt → ACTIVE türetilir', async () => {
     const res = await updateCaravanItem(adminUser, {
       id: 'update-caravan-item-1',
       status: 'SCHEDULED',
-      startsAt: '2025-01-01T00:05:00.000Z',
+      startsAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
     });
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(200);
+    expect(res.body.data.status).toBe('ACTIVE');
   });
 
-  it('should not update a caravan item with status ENDED if startsAt is in the future', async () => {
+  // 8b5b874: "ENDED'e geçmek için startsAt geçmişte olmalı" kuralı KALDIRILDI.
+  // forcedStatus yalnızca CANCELED için onurlandırılır; ENDED yok sayılır.
+  it('gelecekteki pencerede ENDED istense de SCHEDULED kalır', async () => {
     const res = await updateCaravanItem(adminUser, {
       id: 'scheduled-caravan-item-1',
       status: 'ENDED',
     });
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(200);
+    expect(res.body.data.status).toBe('SCHEDULED');
   });
 
   it('should not update a caravan item if status is invalid', async () => {

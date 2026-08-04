@@ -58,10 +58,12 @@ const getTopUp = async (user: { idToken: string }, id: string) => {
 describe('POST /caravan/topups', () => {
   test('should create topup and return 201', async () => {
     const u = adminUser;
+    // TopUp.amount kolonu Decimal(20,0) — schema tam sayı zorunlu kılıyor
+    // (audit fix: ondalık sessizce truncate ediliyordu).
     const payload: CreateTopUp = {
       storeProductId: 'store-product-001',
       currency: 'USD',
-      amount: '10.50',
+      amount: '10',
     };
     const res = await createTopUp(u, payload);
 
@@ -69,6 +71,15 @@ describe('POST /caravan/topups', () => {
     expect(res.body.storeProductId).toBe(payload.storeProductId);
     expect(res.body.currency).toBe('USD');
     expect(typeof res.body.amount).toBe('string');
+  });
+
+  test('ondalıklı amount 400 — sessiz truncate yok', async () => {
+    const res = await createTopUp(adminUser, {
+      storeProductId: 'store-product-006',
+      currency: 'USD',
+      amount: '10.50',
+    });
+    expect(res.status).toBe(400);
   });
 
   test('should return 400 for invalid payload (amount must be positive number string)', async () => {
@@ -129,11 +140,15 @@ describe('PUT /caravan/topups/:id', () => {
     expect(c.status).toBe(201);
 
     const id = c.body.id as string;
-    const res = await updateTopUp(u, id, { amount: '3.75', currency: 'PCS' });
+    const res = await updateTopUp(u, id, { amount: '3', currency: 'PCS' });
 
     expect(res.status).toBe(200);
     expect(res.body.currency).toBe('PCS');
     expect(typeof res.body.amount).toBe('string');
+
+    // PUT de aynı tam-sayı kuralına tabi.
+    const decimal = await updateTopUp(u, id, { amount: '3.75', currency: 'PCS' });
+    expect(decimal.status).toBe(400);
   });
 
   test('should return 404 when topup not found', async () => {
