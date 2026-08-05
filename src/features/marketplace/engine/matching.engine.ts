@@ -9,6 +9,7 @@ import {
 import logger from '../../../core/config/logger';
 import { TxOnly } from '../../../core/config/db';
 import { withDrawFunds, depositFunds, releaseFunds } from '../../memoryCore/memoryCore.service';
+import { getBotUserIds, isBotUser } from '../../bots/bot.identity';
 
 type MatchResult = {
   matchedOrders: Array<{
@@ -62,6 +63,24 @@ export async function matchOrder(
   }
   const now = new Date();
 
+  // KENDİ EMRİNLE EŞLEŞME YASAĞI + BOT HİJYENİ (2026-08-05)
+  //
+  // Bugüne dek karşı emir seçiminde `userId` üzerinde HİÇBİR kısıt yoktu:
+  //   • Bir kullanıcı kendi alışını kendi satışıyla eşleştirebiliyordu
+  //     (wash trade; 24 saatlik hacim/fiyat istatistiklerini kirletir).
+  //   • Bir bot başka bir botla eşleşip TAMAMEN SAHTE hacim üretebilirdi.
+  // İkisi de defterin anlattığı hikâyeyi yalan yapar. Kapatıldı.
+  //
+  // Botun İNSANLA eşleşmesi serbest kalır — likidite zaten bunun için var:
+  // botun insanın satışını alması ya da insana satması oyuncunun İSTEDİĞİ
+  // şeydir. Yasaklanan, botun kendi kendine oynaması.
+  const initiatorIsBot = await isBotUser(order.userId);
+  const botIds = await getBotUserIds();
+  const excludedUserIds = new Set<string>([order.userId]);
+  if (initiatorIsBot && botIds) {
+    for (const id of botIds) excludedUserIds.add(id);
+  }
+
   // Karşı emirleri bul (en iyi fiyattan başlayarak)
   const oppositeOrders = await tx.marketDeployment.findMany({
     where: {
@@ -70,12 +89,18 @@ export async function matchOrder(
       status: { in: [MarketDeploymentStatus.OPEN, MarketDeploymentStatus.PARTIAL] },
       remainingQty: { gt: 0 },
       OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+      userId: { notIn: Array.from(excludedUserIds) },
       ...priceFilter,
     },
     orderBy: [
       // BUY için: En düşük fiyattan başla (best ask)
       // SELL için: En yüksek fiyattan başla (best bid)
       { price: order.side === 'BUY' ? 'asc' : 'desc' },
+      // AYNI FİYATTA İNSAN ÖNCE DOLAR. Saf FIFO'da, botun emri insanınkinden
+      // birkaç saniye önce girdiği için insanın emri asılı kalıyordu — yani
+      // bot, oyuncunun sırasını kesiyordu. Fiyat önceliği bozulmaz; yalnız
+      // eşit fiyattaki beraberlik insanın lehine çözülür.
+      { user: { isBot: 'asc' } },
       { createdAt: 'asc' }, // Aynı fiyatta önce gelen önce eşleşir (FIFO)
     ],
     take: limit, // Batch limiti

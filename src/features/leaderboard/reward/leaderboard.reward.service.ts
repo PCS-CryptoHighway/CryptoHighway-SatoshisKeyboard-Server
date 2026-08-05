@@ -6,6 +6,7 @@ import { prismaProblems } from '../../../utils/problems';
 import { grantReward } from '../../reward/reward.service';
 import { resolvePeriodDates } from '../../../utils/time';
 import { sendNotificationEvent } from '../../notification/notification.queue';
+import { getBotUserIds, withoutBots } from '../../bots/bot.identity';
 
 /**
  * Creates a new Reward Config with validation to prevent duplicates.
@@ -267,7 +268,24 @@ export const distributeLeaderboardRewards = async (
     // FIX: We need to patch `leaderboard.service.ts` or implement direct DB access here.
     // Direct DB access is safer/cleaner here since we know exactly what we want.
 
-    const results = await fetchLeaderboardRankings(leaderboardId, periodType, periodStart);
+    const rawResults = await fetchLeaderboardRankings(leaderboardId, periodType, periodStart);
+
+    // BOT AYRIMI — botlar sıralamada GÖRÜNÜR, ödül dağıtımında YOKTUR.
+    // Düşürüp YENİDEN sıralıyoruz (`rank` yeniden yazılır): bir bot 1. sıradaysa
+    // 2. sıradaki insan 1. sıranın ödülünü alır. Bot sıra da işgal etmemeli —
+    // yoksa insandan gerçek değer çalınmış olur.
+    const botIds = await getBotUserIds();
+    if (!botIds) {
+      logger.warn('leaderboard.reward.bot_identity_unavailable', { leaderboardId });
+    }
+    const results = withoutBots(rawResults, botIds, r => r.userId).map((r, i) => ({
+      ...r,
+      rank: i + 1,
+    }));
+    const skippedBots = rawResults.length - results.length;
+    if (skippedBots > 0) {
+      logger.info('leaderboard.reward.bots_excluded', { leaderboardId, skippedBots });
+    }
 
     if (results.length === 0) {
       logger.info('leaderboard.reward.distribute.skip_no_data', { leaderboardId, periodStart });

@@ -38,6 +38,9 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
   { key: 'ORDERS_ENABLED', description: 'Community — Doctrine Orders (belonging + weekly Convergence)' },
   { key: 'REFORGE_TRIAL_ENABLED', description: 'Reforge Trial — geçici yüksek-tier Keyboard/RefineMaster tadı (payload: tierLevel/usesTotal/windowHours)' },
   { key: 'TME_ENABLED', description: 'TRUE MIND (TME) — plan/borç/mind league; hiçbir para birimi vermez' },
+  // Bot oyuncular. Bu bayrak KULLANICI-BAZLI değil GLOBAL okunur
+  // (`bot.runner.botsEnabled`) — döngünün sahibi bir kullanıcı değil sistemdir.
+  { key: 'BOTS_ENABLED', description: 'Bot oyuncular — dünyayı canlı gösterir; ödül dağıtımlarında elenir' },
 ];
 
 async function loadAllFlags(): Promise<FlagRow[]> {

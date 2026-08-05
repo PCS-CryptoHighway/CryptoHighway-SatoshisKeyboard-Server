@@ -21,6 +21,7 @@ import { HttpError } from '../../core/types/error';
 import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 import { applyMutation, EconomyItemGrant } from '../memoryCore/economy.service';
 import { utcWeekKey } from '../orders/orders.service';
+import { getBotUserIds } from '../bots/bot.identity';
 
 const LIVE_EVENT_LEADERBOARD_CHANNEL = 'liveEvent:leaderboard';
 
@@ -326,12 +327,24 @@ export async function settleEvent(eventId: string, now: Date = new Date()): Prom
 
   let rewarded = 0;
   if (maxRank > 0) {
-    const ranked = await prisma.userLiveEventEntry.findMany({
-      where: { eventId, score: { gt: 0 } },
+    // BOT AYRIMI — bot event sıralamasında görünebilir ama ödül sırasını
+    // İŞGAL EDEMEZ. `UserLiveEventEntry`'de `user` ilişkisi tanımlı olmadığı
+    // için filtre kimlik kümesiyle yapılır. `take` botlar elendikten SONRA
+    // uygulanır — yoksa listenin başındaki botlar gerçek oyuncuları kırpardı.
+    const botIds = await getBotUserIds();
+    const rankedRaw = await prisma.userLiveEventEntry.findMany({
+      where: {
+        eventId,
+        score: { gt: 0 },
+        ...(botIds && botIds.size > 0
+          ? { userId: { notIn: Array.from(botIds) } }
+          : {}),
+      },
       orderBy: [{ score: 'desc' }, { enrolledAt: 'asc' }],
       take: maxRank,
       select: { id: true, userId: true },
     });
+    const ranked = rankedRaw;
 
     for (let i = 0; i < ranked.length; i++) {
       const rank = i + 1;

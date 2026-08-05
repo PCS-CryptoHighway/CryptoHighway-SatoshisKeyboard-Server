@@ -2,6 +2,7 @@ import redisClient from "../core/config/redis";
 import prisma from "../core/config/db";
 import logger from "../core/config/logger";
 import cron from "node-cron";
+import { getBotUserIds, withoutBots } from "../features/bots/bot.identity";
 
 /**
  * LFA Leaderboard Reward Worker
@@ -101,11 +102,28 @@ async function processLeaderboardRewards(leaderboardKey: string, period: string)
     try {
         logger.info(`[LFA Reward] Processing ${period} leaderboard rewards...`);
         
-        const rankedUserIds = await getLeaderboardRanking(leaderboardKey);
-        
-        if (rankedUserIds.length === 0) {
+        const rawRankedUserIds = await getLeaderboardRanking(leaderboardKey);
+
+        if (rawRankedUserIds.length === 0) {
             logger.info(`[LFA Reward] ${period} leaderboard is empty, skipping.`);
             return;
+        }
+
+        // BOT AYRIMI — botlar sıralamada GÖRÜNÜR ama ödül dağıtımında YOKTUR.
+        // Düşürüp YENİDEN sıralıyoruz: bir bot 1. sıradaysa 2. sıradaki insan
+        // 1. sıranın ödülünü alır. "Bot ödül almasın" yeterli değil; bot sıra
+        // da işgal etmemeli — yoksa insandan gerçek değer çalınır. Buradaki
+        // ödüller oyunun en pahalı nesneleri (rank 1 = Primal 11010).
+        const botIds = await getBotUserIds();
+        if (!botIds) {
+            logger.warn('[LFA Reward] bot kimlikleri okunamadı — filtre uygulanmadan devam ediliyor', {
+                period,
+            });
+        }
+        const rankedUserIds = withoutBots(rawRankedUserIds, botIds, id => id);
+        const skippedBots = rawRankedUserIds.length - rankedUserIds.length;
+        if (skippedBots > 0) {
+            logger.info('[LFA Reward] bot elendi, sıralar kaydırıldı', { period, skippedBots });
         }
 
         let rewarded = 0;
