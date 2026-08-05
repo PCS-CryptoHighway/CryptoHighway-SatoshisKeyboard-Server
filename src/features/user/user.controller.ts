@@ -23,16 +23,25 @@ import logger from '../../core/config/logger';
 export async function createUserHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const email = req.user!.email;
+    // İşaret VARSA bu e-postanın sahibi, kod onayında posta kutusunu kanıtladı.
+    // Kanıtın kendisi budur; jetondaki `email_verified` iddiası değildir.
+    let emailProvenByPreVerify = false;
+    // İşaret ANCAK Firebase tarafı da yazıldıysa tüketilir. Yazılamadıysa
+    // işaret yerinde kalır: `POST /users` artık idempotent olduğu için (tekrar
+    // denemede 200 + mevcut kayıt) bir sonraki deneme aynı kanıtı yeniden
+    // uygular. Kanıtı yakıp kullanıcıyı doğrulanmamış bırakmaktan iyidir.
+    let preVerifiedKey: string | null = null;
     if (email) {
       try {
         // Anahtar TEK yerden üretilir: burada Firebase jetonundan gelen
         // e-posta, yazan tarafta ise istek gövdesindeki e-posta kullanılıyor.
         // Yazım farkı sessizce emailVerified atlanmasına yol açardı.
-        const preVerifiedKey = getPreVerifiedKey(email);
-        const preVerified = await getCache<string>(preVerifiedKey);
+        const key = getPreVerifiedKey(email);
+        const preVerified = await getCache<string>(key);
         if (preVerified) {
+          emailProvenByPreVerify = true;
           await admin.auth().updateUser(req.user!.uid, { emailVerified: true });
-          await delCache(preVerifiedKey);
+          preVerifiedKey = key;
         }
       } catch (error) {
         logger.warn('user.create.preverify.cache.unavailable', {
@@ -42,8 +51,42 @@ export async function createUserHandler(req: AuthRequest, res: Response, next: N
       }
     }
     const command = toCreateCommand(req);
-    const user = await createUser(command);
-    res.status(201).json(user);
+    // KAYITTAKİ `isVerified` ARTIK GERÇEĞİ SÖYLER.
+    //
+    // Jetondaki `email_verified` iddiası bu noktada KAÇINILMAZ OLARAK eskidir:
+    // jeton, hesap açılırken (yani `emailVerified` yazılmadan önce) üretilir ve
+    // bu istek boyunca tazelenmez. Sonuç: doğrulamayı tamamlamış kullanıcının
+    // satırı bile `isVerified=false` doğuyordu. Elimizde tüketilmemiş bir
+    // pre-verify işareti varken doğru cevap bellidir — kayıt yalanla doğmasın.
+    if (emailProvenByPreVerify) {
+      command.isVerified = true;
+    }
+    // `created` YALNIZCA durum kodunu seçmek içindir; gövde şekli değişmez
+    // (`{ data }`). 201 = kayıt bu istekte doğdu, 200 = kayıt zaten vardı ve
+    // bu bir TEKRAR denemedir. İstemci her iki durumu da başarı sayar
+    // (APIClient 200..<300 kabul eder), böylece düşen bir ilk istek kullanıcıyı
+    // kapıda bırakmaz.
+    const { data, created } = await createUser(command);
+    // İŞARET ANCAK KAYIT DOĞDUKTAN SONRA TÜKETİLİR.
+    //
+    // Eskiden işaret, `toCreateCommand` ve `createUser` çalışmadan ÖNCE
+    // siliniyordu; oysa ikisi de reddedebilir (doğum tarihi eksik, yaş kapısı,
+    // kullanıcı adı çakışması, DB hatası). Kullanıcı hatasını düzeltip tekrar
+    // denediğinde kanıtı çoktan yakılmış oluyor ve doğrulanmamış olarak
+    // doğuyordu. Kanıt, işini bitirene kadar durur.
+    if (emailProvenByPreVerify && preVerifiedKey) {
+      try {
+        await delCache(preVerifiedKey);
+      } catch (error) {
+        // Silinemezse zararı yok: işaret kendi TTL'iyle ölür ve tekrar
+        // kullanılsa bile aynı sonucu üretir (idempotent).
+        logger.warn('user.create.preverify.cleanup_failed', {
+          email,
+          error: String((error as Error)?.message ?? error),
+        });
+      }
+    }
+    res.status(created ? 201 : 200).json({ data });
   } catch (error) {
     next(error);
   }

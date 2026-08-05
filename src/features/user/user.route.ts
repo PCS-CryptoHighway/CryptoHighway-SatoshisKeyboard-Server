@@ -25,22 +25,35 @@ const router = Router();
  *   post:
  *     summary: Kullanıcı oluştur
  *     tags: [User]
+ *     description: >-
+ *       Kimlik (e-posta/uid) Firebase jetonundan okunur, gövdeden DEĞİL.
+ *       Gövde sözleşmesi `createUserSchema` ile birebir aynıdır; dokümanı
+ *       takip eden istemci 400 almamalıdır.
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
  *             type: object
- *             required: [email, username]
+ *             required: [username, platform, birthDate]
  *             properties:
- *               email:
- *                 type: string
- *                 format: email
  *               username:
  *                 type: string
- *               password:
+ *                 minLength: 3
+ *                 maxLength: 30
+ *                 pattern: '^[a-zA-Z][a-zA-Z0-9_.]*$'
+ *               platform:
  *                 type: string
- *               avatarId:
+ *                 enum: [IOS, ANDROID, WEB]
+ *               birthDate:
+ *                 type: string
+ *                 format: date
+ *                 example: '1990-01-01'
+ *                 description: 17+ yaş kapısı bu alana dayanır (ZORUNLU).
+ *               avatarUrl:
+ *                 type: string
+ *                 format: uri
+ *               name:
  *                 type: string
  *     responses:
  *       201:
@@ -49,8 +62,26 @@ const router = Router();
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/DataResponse'
+ *       200:
+ *         description: >
+ *           Kullanıcı ZATEN VARDI ve istek aynı jetonun sahibinden geldi —
+ *           idempotent tekrar deneme. Mevcut kayıt 201 ile aynı gövde şeklinde
+ *           döner. Düşen/zaman aşımına uğrayan ilk istekten sonra kayıt akışının
+ *           tamamlanabilmesi için gereklidir.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
  *       400:
  *         description: Validation hatası
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       403:
+ *         description: >-
+ *           Yaş kapısı — gövdede `code: AGE_REQUIREMENT_NOT_MET` döner.
+ *           İstemci bunu "yetkiniz yok" değil, yaş şartı olarak anlatmalıdır.
  *         content:
  *           application/json:
  *             schema:

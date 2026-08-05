@@ -90,4 +90,14 @@ import { startBotPlayerWorker } from './bot-player.worker';
   // kuruyor; duplicate schedule reward distribution race riski yaratıyordu.
 
   logger.info('[WorkerRunner] LFA reward crons live via startLFALeaderboardRewardWorker (Plan §60 PASS 20)');
-})();
+})().catch(error => {
+  // FAIL-FAST BURADA KALIR (2026-08-05): `initRedis` artık süreci kendisi
+  // öldürmüyor, çünkü orası paylaşılan altyapı — kararı çağıran verir. API
+  // Redis'siz kısmen iş görebilir (DB okumaları, /health), ama BU süreç
+  // göremez: kuyruklar, pub/sub ve likidasyon akışının tamamı Redis üstünde
+  // durur. Sessizce yarı ölü bir worker, hiç çalışmayan worker'dan tehlikelidir
+  // (pozisyonlar kapanmaz, ödüller dağıtılmaz), o yüzden çıkıp PM2'ye
+  // yeniden başlatma şansı veriyoruz.
+  logger.error('[WorkerRunner] bootstrap failed', { error });
+  process.exit(1);
+});

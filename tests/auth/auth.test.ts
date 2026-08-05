@@ -4,11 +4,24 @@ import { getPreVerifiedKey, getResetTokenKey, getVerificationKey } from '../../s
 import app from '../../src/app';
 import { resetDatabase } from '../utils/resetDatabase';
 import { getCache } from '../../src/core/services/redis.service';
+// Modülün TAMAMI ayrıca içe aktarılır: `jest.spyOn` ile tek bir yazma çağrısını
+// patlatıp "önce hangisi yazılıyor" sorusunu ölçebilmek için (sıra testi).
+import * as redisService from '../../src/core/services/redis.service';
 import { authSeed } from './seed/auth.start';
 import { signInTestUser } from '../../src/utils/firebaseRestApi';
 
 const TEST_EMAIL = 'emailverifyuser@cryptohighway.com';
 const TEST_USERNAME = 'emailverifyuser';
+
+// SMTP sahtesine DOĞRUDAN DOSYA YOLUNDAN eriş: gönderimi yavaşlatıp/patlatıp
+// huninin ne yaptığını gerçekten ölçebilmek için.
+//
+// NEDEN `jest.requireMock('nodemailer')` DEĞİL: `moduleNameMapper` zaten
+// 'nodemailer' adını bu dosyaya çeviriyor; requireMock bunun ÜSTÜNE bir de
+// otomatik sahte üretiyor ve elimize uygulamanın kullandığından FARKLI,
+// boş bir `sendMail` geçiyordu. O hayalet üzerinde yapılan `mockImplementationOnce`
+// hiçbir şeyi değiştirmiyor, testler de sessizce "yeşil" görünüyordu.
+import nodemailerMock, { sendMail as sendMailMock } from '../../__mocks__/nodemailer';
 
 describe('Auth Flow test', () => {
   beforeAll(async () => {
@@ -48,6 +61,114 @@ describe('Auth Flow test', () => {
     it('negative path: should return 400 when email is missing', async () => {
       const response = await request(app).post('/auth/verifications').send({});
       expect(response.status).toBe(400);
+    });
+  });
+
+  // ─── SMTP KAYIT HUNİSİNİ KİLİTLEMEMELİ (2026-08-05) ─────────────────────────
+  //
+  // Eski hâlde her istek YENİ bir transport kuruyor ve gönderimi koşulsuz
+  // `await` ediyordu. Nodemailer varsayılanları (connect 120 sn, greeting 30 sn,
+  // socket 600 sn) istemcinin 15 sn'lik sınırının ÇOK üstünde. SMTP yavaşladığı
+  // anda kod Redis'e yazılmış ve mektup çoğu zaman gitmiş oluyor, ama istemci
+  // isteği başarısız sayıyordu: kullanıcı ELİNDE GEÇERLİ KOD VARKEN kayıt
+  // ekranından atılıyordu. Aşağıdaki testler o üç davranışı da kilitler.
+  describe('SMTP yavaşlığı kayıt hunisini kilitlememeli', () => {
+    const SLOW_EMAIL = 'slowsmtp@cryptohighway.com';
+    const FAIL_EMAIL = 'failsmtp@cryptohighway.com';
+    const REJECT_EMAIL = 'rejectsmtp@cryptohighway.com';
+
+    // iOS APIClient.timeout = 15 sn. Yanıt bunun altında kalmazsa kullanıcı
+    // için istek "başarısız"dır — kod doğru olsa bile.
+    const CLIENT_TIMEOUT_MS = 15000;
+
+    // Yavaş ama SONUNDA teslim edilen gönderim. İstemci sınırının KASITLI
+    // olarak üstünde: yanıt gönderimin bitmesini beklerse test, tam da canlıda
+    // yaşanan başarısızlığı ölçer.
+    const SLOW_SMTP_MS = 20000;
+
+    it('yavaş gönderim yanıtı geciktirmemeli: istemci sınırından önce 200 + kod Redis’te', async () => {
+      sendMailMock.mockImplementationOnce(
+        ({ to }: { to: string }) =>
+          new Promise(resolve => {
+            // `unref`: bu zamanlayıcı testin bitmesini engellemesin — yanıt
+            // çoktan verilmiş olacak, gönderim arka planda sürüyor.
+            const timer = setTimeout(
+              () => resolve({ accepted: [to], rejected: [], messageId: '<slow-msg>' }),
+              SLOW_SMTP_MS,
+            );
+            timer.unref();
+          }),
+      );
+
+      const startedAt = Date.now();
+      const response = await request(app).post('/auth/verifications').send({ email: SLOW_EMAIL });
+      const elapsed = Date.now() - startedAt;
+
+      expect(response.status).toBe(200);
+      expect(elapsed).toBeLessThan(CLIENT_TIMEOUT_MS);
+
+      // Asıl mesele: kullanıcının kodu GERÇEKTEN elinde olmalı.
+      const code = await getCache<string>(getVerificationKey(SLOW_EMAIL));
+      expect(code).toHaveLength(4);
+    }, 30000);
+
+    it('kesin SMTP hatası 500 dönmeli: asla gelmeyecek kod beklettirilmez', async () => {
+      sendMailMock.mockImplementationOnce(() => Promise.reject(new Error('ECONNREFUSED')));
+
+      const response = await request(app).post('/auth/verifications').send({ email: FAIL_EMAIL });
+      expect(response.status).toBe(500);
+    });
+
+    it('SMTP alıcıyı reddederse 500 dönmeli', async () => {
+      sendMailMock.mockImplementationOnce(({ to }: { to: string }) =>
+        Promise.resolve({ accepted: [], rejected: [to], messageId: '<test-msg>' }),
+      );
+
+      const response = await request(app).post('/auth/verifications').send({ email: REJECT_EMAIL });
+      expect(response.status).toBe(500);
+    });
+
+    it('istek başına yeni transport kurulmamalı: paylaşılan havuz kullanılır', async () => {
+      // `clearMocks` her testten önce çağrı kaydını sıfırlar; modül yükleme
+      // anındaki tek kurulum bu sayede sayıma girmez. Burada sayılan YALNIZCA
+      // istek sırasında kurulan transport'lardır — beklenen: sıfır.
+      await request(app).post('/auth/verifications').send({ email: TEST_EMAIL });
+      await request(app).post('/auth/verifications').send({ email: TEST_EMAIL });
+
+      expect(nodemailerMock.createTransport).not.toHaveBeenCalled();
+    });
+
+    it('paylaşılan transporter havuzlu ve istemci sınırının altında timeout ile kurulmalı', () => {
+      // Modülü İZOLE bir kayıt defterinde yeniden yükleyip kurulum
+      // seçeneklerini okuyoruz; ana defterdeki kurulum test başlamadan önce
+      // gerçekleştiği için çağrı kaydı `clearMocks` ile silinmiş olurdu.
+      let options: Record<string, unknown> | undefined;
+      jest.isolateModules(() => {
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        require('../../src/core/config/transporter');
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        const isolated = require('../../__mocks__/nodemailer') as {
+          default: { createTransport: jest.Mock };
+        };
+        const calls = isolated.default.createTransport.mock.calls;
+        options = calls[calls.length - 1]?.[0];
+      });
+
+      expect(options).toBeDefined();
+      expect(options!.pool).toBe(true);
+      // BAĞLANTI KURULAMAMA sinyali istemcinin 15 sn'lik sınırından ÇOK önce
+      // gelmeli; aksi hâlde sunucu hâlâ beklerken istemci çoktan pes eder.
+      expect(options!.connectionTimeout as number).toBeLessThanOrEqual(5000);
+      expect(options!.greetingTimeout as number).toBeLessThanOrEqual(5000);
+      // `socketTimeout` BİR GÖNDERİM SON TARİHİ DEĞİL, ATIL SÜREDİR
+      // (nodemailer: "Time of inactivity until the connection is closed").
+      // Bu testin ilk hâli onu yanıt sınırı sanıp <=5 sn çiviliyordu; o değer
+      // havuzu işlevsiz bırakıyordu (her bağlantı 5 sn sonra ölüp yeniden
+      // kuruluyor, üstelik ERROR loglanıyordu). Doğru sözleşme: havuzun
+      // yeniden kullanımına izin verecek kadar UZUN, nodemailer
+      // varsayılanından (1 saat) belirgin KISA.
+      expect(options!.socketTimeout as number).toBeGreaterThanOrEqual(30_000);
+      expect(options!.socketTimeout as number).toBeLessThanOrEqual(120_000);
     });
   });
 
@@ -315,6 +436,161 @@ describe('Auth Flow test', () => {
         resetToken: confirmRes.body.resetToken,
       });
       expect(res.status).toBe(400);
+    });
+  });
+
+  // ─── PRE-VERIFY: SIRA ve ÖMÜR (2026-08-05 huni denetimi) ────────────────────
+  //
+  // Bu iki test, kaydın "doğru kodu girdim ama olmadı" diye öldüğü iki sessiz
+  // yolu kapatır: (1) işaret yazılmadan kodun silinmesi, (2) işaretin huni
+  // bitmeden ölmesi.
+  describe('pre-verify: kanıt önce yazılır, sonra kod silinir', () => {
+    const FUNNEL_IP = '198.51.100.11';
+
+    it('işaret yazılamazsa kod SİLİNMEMELİ — kullanıcı elindeki kodla tekrar deneyebilmeli', async () => {
+      await request(app)
+        .post('/auth/verifications')
+        .set('X-Forwarded-For', FUNNEL_IP)
+        .send({ email: TEST_EMAIL });
+      const code = await getCache<string>(getVerificationKey(TEST_EMAIL));
+      expect(code).toHaveLength(4);
+
+      // Redis'in "pre-verified" yazımını reddettiği anı taklit et. Diğer
+      // anahtarlar normal çalışsın ki test yalnızca SIRAYI ölçsün.
+      const realSetCache = redisService.setCache;
+      const spy = jest.spyOn(redisService, 'setCache').mockImplementation((async (
+        key: string,
+        value: unknown,
+        ttlSeconds?: number,
+      ) => {
+        if (key.startsWith('pre-verified:')) {
+          throw new Error('redis pre-verified yazamadı (test)');
+        }
+        await realSetCache(key, value, ttlSeconds);
+      }) as typeof redisService.setCache);
+
+      try {
+        const res = await request(app)
+          .post('/auth/verifications/confirm')
+          .set('X-Forwarded-For', FUNNEL_IP)
+          .send({ email: TEST_EMAIL, code, type: 'pre-verify' });
+        expect(res.status).toBeGreaterThanOrEqual(500);
+      } finally {
+        spy.mockRestore();
+      }
+
+      // KANIT: kod hâlâ yerinde. Ters sırada (önce sil, sonra yaz) burada
+      // null olurdu ve kullanıcı doğru kodla 400 yerdi.
+      expect(await getCache<string>(getVerificationKey(TEST_EMAIL))).toBe(code);
+
+      const retry = await request(app)
+        .post('/auth/verifications/confirm')
+        .set('X-Forwarded-For', FUNNEL_IP)
+        .send({ email: TEST_EMAIL, code, type: 'pre-verify' });
+      expect(retry.status).toBe(200);
+    });
+
+    it('işaret, kayıt hunisini bekleyecek kadar yaşamalı (30 dk yetmiyordu)', async () => {
+      await request(app)
+        .post('/auth/verifications')
+        .set('X-Forwarded-For', FUNNEL_IP)
+        .send({ email: TEST_EMAIL });
+      const code = await getCache<string>(getVerificationKey(TEST_EMAIL));
+
+      const res = await request(app)
+        .post('/auth/verifications/confirm')
+        .set('X-Forwarded-For', FUNNEL_IP)
+        .send({ email: TEST_EMAIL, code, type: 'pre-verify' });
+      expect(res.status).toBe(200);
+
+      // Kod onayı ile POST /users arasında isim/kullanıcı adı/şifre/avatar
+      // ekranları var; bu aralık saatlerle ölçülebilir. Bir saatin altındaki
+      // her ömür kullanıcıyı doğrulama kapısında kilitler.
+      const ttl = await redisClient.ttl(getPreVerifiedKey(TEST_EMAIL));
+      expect(ttl).toBeGreaterThan(60 * 60);
+    });
+  });
+
+  // ─── YANLIŞ KOD CEZASI KİMİ BAĞLAR (2026-08-05 huni denetimi) ───────────────
+  //
+  // Sayaç yalnızca e-postaya bağlıyken, birinin e-postasını bilen herkes 5
+  // yanlış istekle o kişinin geçerli kodunu sildirebiliyordu.
+  describe('yanlış kod cezası, denemeyi yapan kaynağı bağlar', () => {
+    const VICTIM_IP = '198.51.100.21';
+    const STRANGER_IP = '203.0.113.21';
+    const LOCKED_IP = '203.0.113.31';
+
+    it('yabancı kaynağın yanlış denemeleri kurbanın kodunu ÖLDÜRMEMELİ', async () => {
+      await request(app)
+        .post('/auth/verifications')
+        .set('X-Forwarded-For', VICTIM_IP)
+        .send({ email: TEST_EMAIL });
+      const code = await getCache<string>(getVerificationKey(TEST_EMAIL));
+      expect(code).toHaveLength(4);
+
+      // Yabancı kaynak tavanı aşacak kadar dener (kod 1000-9999 aralığında
+      // üretildiği için '0000' kesinlikle yanlıştır).
+      for (let i = 0; i < 6; i++) {
+        await request(app)
+          .post('/auth/verifications/confirm')
+          .set('X-Forwarded-For', STRANGER_IP)
+          .send({ email: TEST_EMAIL, code: '0000', type: 'pre-verify' });
+      }
+
+      // KANIT 1: kurbanın kodu duruyor.
+      expect(await getCache<string>(getVerificationKey(TEST_EMAIL))).toBe(code);
+
+      // KANIT 2: kurban kendi kaynağından hâlâ geçebiliyor.
+      const victim = await request(app)
+        .post('/auth/verifications/confirm')
+        .set('X-Forwarded-For', VICTIM_IP)
+        .send({ email: TEST_EMAIL, code, type: 'pre-verify' });
+      expect(victim.status).toBe(200);
+    });
+
+    it('aynı kaynak 5. yanlış denemede kilitlenmeli ve DOĞRU kodla bile geçememeli', async () => {
+      await request(app)
+        .post('/auth/verifications')
+        .set('X-Forwarded-For', LOCKED_IP)
+        .send({ email: TEST_EMAIL });
+      const code = await getCache<string>(getVerificationKey(TEST_EMAIL));
+
+      for (let i = 1; i <= 4; i++) {
+        const res = await request(app)
+          .post('/auth/verifications/confirm')
+          .set('X-Forwarded-For', LOCKED_IP)
+          .send({ email: TEST_EMAIL, code: '0000', type: 'pre-verify' });
+        expect(res.status).toBe(400);
+      }
+
+      const fifth = await request(app)
+        .post('/auth/verifications/confirm')
+        .set('X-Forwarded-For', LOCKED_IP)
+        .send({ email: TEST_EMAIL, code: '0000', type: 'pre-verify' });
+      expect(fifth.status).toBe(429);
+
+      // Kilit gerçek: doğru kod bile pencere dolmadan geçmez.
+      const withRealCode = await request(app)
+        .post('/auth/verifications/confirm')
+        .set('X-Forwarded-For', LOCKED_IP)
+        .send({ email: TEST_EMAIL, code, type: 'pre-verify' });
+      expect(withRealCode.status).toBe(429);
+    });
+
+    it('yeni kod istemek, o kaynağın kilidini açmalı (huninin çıkış kapısı)', async () => {
+      // Bir önceki test LOCKED_IP'yi kilitli bıraktı; kullanıcı "Tekrar
+      // gönder"e basıyor.
+      await request(app)
+        .post('/auth/verifications')
+        .set('X-Forwarded-For', LOCKED_IP)
+        .send({ email: TEST_EMAIL });
+      const freshCode = await getCache<string>(getVerificationKey(TEST_EMAIL));
+
+      const res = await request(app)
+        .post('/auth/verifications/confirm')
+        .set('X-Forwarded-For', LOCKED_IP)
+        .send({ email: TEST_EMAIL, code: freshCode, type: 'pre-verify' });
+      expect(res.status).toBe(200);
     });
   });
 });

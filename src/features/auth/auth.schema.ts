@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { usernameSchema } from '../user/user.schema';
 
 /**
  * Doğrulama kodu gönderme isteği şeması.
@@ -26,9 +27,17 @@ export const checkEmailSchema = z.object({
   }),
 });
 
+/**
+ * "Bu kullanıcı adı müsait mi?" ucu.
+ *
+ * Kural `POST /users` ile BİREBİR AYNI kaynaktan gelir (`usernameSchema`).
+ * Eskiden burada gevşek bir kopya vardı (min 3 / max 32, desen yok) ve uç,
+ * hesap açılışında reddedilecek bir isme "müsait" diyordu — kullanıcı huninin
+ * son adımında kilitleniyordu. Buradaki cevap, oradaki cevabın TAAHHÜDÜDÜR.
+ */
 export const checkUsernameSchema = z.object({
   body: z.object({
-    username: z.string().min(3).max(32),
+    username: usernameSchema,
   }),
 });
 

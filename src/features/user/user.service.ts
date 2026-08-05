@@ -7,6 +7,9 @@ import { validate } from '../../utils/validate';
 import { prismaProblems } from '../../utils/problems';
 import { ListItemRequest } from '../../core/types/schema';
 import { NotificationTopic, Prisma } from '@prisma/client';
+// `prismaProblems` ile AYNI sınıf kimliği kullanılır; iki farklı modül
+// kopyasından gelen iki ayrı sınıf `instanceof` kontrolünü sessizce bozardı.
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library.js';
 import { ensurePermission, hasRole } from '../../core/services/permission.service';
 import { assignRole } from '../role/role.service';
 import { createMemoryCore, getMemoryCoreByUserId } from '../memoryCore/memoryCore.service';
@@ -39,7 +42,7 @@ export async function createUser(data: CreateUserCommand) {
       // (race-safe değildi, duplicate yol yaratıyordu).
 
       logger.info('user.create.end');
-      return { data: user };
+      return { data: user, created: true };
     });
     createOrUpdateUserNotificationPreference({
       userId: result.data.id,
@@ -65,6 +68,29 @@ export async function createUser(data: CreateUserCommand) {
     return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;
+
+    // İDEMPOTENT CREATE — NEDEN: İlk istek sunucuda BAŞARIYLA tamamlanmış ama
+    // yanıt istemciye ulaşmamış olabilir (iOS 15 sn'de düşer, ağ kopabilir).
+    // İstemci aynı Firebase jetonuyla tekrar denediğinde `tx.user.create`
+    // benzersizlik ihlaliyle (P2002) patlıyor ve 409 dönüyordu. Sonuç:
+    // Firebase hesabı VAR, DB kaydı VAR, ama istemci kaydı tamamlanmış
+    // saymıyor → kullanıcı KALICI olarak kapıda kalıyordu.
+    //
+    // Ayrım noktası ihlal edilen alan değil, KAYDIN SAHİBİDİR: jetondan gelen
+    // uid (`data.id`) ile zaten bir satır varsa bu bir TEKRAR denemedir ve
+    // mevcut kayıt döner. Satır yoksa çakışma başkasının kullanıcı adı/e-posta
+    // kaydıyladır ve 409 GERÇEK bir çakışmadır — olduğu gibi kalır.
+    if (error instanceof PrismaClientKnownRequestError && error.code === 'P2002') {
+      const existing = await prisma.user.findUnique({ where: { id: data.id } });
+      if (existing) {
+        logger.info('user.create.idempotent_replay', {
+          id: existing.id,
+          target: error.meta?.target,
+        });
+        return { data: existing, created: false };
+      }
+    }
+
     throw prismaProblems(error, 'User');
   }
 }

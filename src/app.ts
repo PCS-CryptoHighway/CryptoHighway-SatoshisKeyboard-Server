@@ -5,7 +5,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import loggerMiddleware from './core/middlewares/logger';
 import errorMiddleware from './core/middlewares/error';
-import rateLimit from 'express-rate-limit';
+import { networkShieldLimiter, authenticatedUserLimiter } from './core/middlewares/rate-limit';
 import { authenticator } from './core/middlewares/auth';
 import userRouter from './features/user/user.route';
 import healthRouter from './features/health/health.routes';
@@ -131,7 +131,13 @@ app.use(
 
 setupSwagger(app);
 
-app.use(rateLimit({ windowMs: 1 * 60 * 1000, max: process.env.NODE_ENV === 'test' ? 10000 : 300 }));
+// 1. KATMAN — ağ (IP) kalkanı. Eskiden BURADAKİ tek sınır (60 sn / 300, IP
+// anahtarlı) her şeydi: aynı NAT arkasındaki birkaç kişi kotayı doldurunca o
+// ağdan kayıt olmaya çalışan yeni kullanıcı 429 + düz metin alıyordu. Kalkan
+// kaldı ama artık tek başına politika değil; gerçek kullanıcı payı
+// `authenticatedUserLimiter`'da, kayıt yolu ise kendi e-posta anahtarlı
+// sınırlarında ölçülüyor. Ayrıntı: core/middlewares/rate-limit.ts
+app.use(networkShieldLimiter);
 
 app.use('/health', healthRouter);
 app.use('/market', marketRouter);
@@ -172,6 +178,10 @@ app.use('/caravan', caravanPublicRouter);
 app.use('/admin', dailyChallengeAdminRouter);
 
 app.use(authenticator);
+// 2. KATMAN — buradan sonrası kimliği doğrulanmış trafiktir; sınır artık IP'ye
+// değil KULLANICIYA yazılır. Aynı evden oynayan iki kişi birbirinin kotasını
+// yiyemez. Kullanıcı başına tavan eski global tavanla birebir aynıdır.
+app.use(authenticatedUserLimiter);
 app.use('/logs', uiLogPrivateRouter);
 app.use('/users', userRouter);
 app.use('/memory-cores', memoryCoreRouter);

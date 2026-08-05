@@ -44,4 +44,17 @@ export enum ErrorCode {
   LIMIT_REACHED = 'LIMIT_REACHED',
   UNAUTHORIZED_REQUEST = 'UNAUTHORIZED_REQUEST',
   FORBIDDEN_REQUEST = 'FORBIDDEN_REQUEST',
+  /**
+   * 17+ yaş kapısı. 403'ün varsayılan kodu INVALID_CREDENTIAL'dı; istemci
+   * "yetkiniz yok" diyordu. Ayrı kod olmadan doğru cümle kurulamıyor.
+   */
+  AGE_REQUIREMENT_NOT_MET = 'AGE_REQUIREMENT_NOT_MET',
+  /** 429'un varsayılanı: hız sınırı (ayrıntısı olmayan hâl). */
+  RATE_LIMITED = 'RATE_LIMITED',
+  /** Aynı ağdan (NAT/ev/ofis/okul Wi-Fi) gelen toplam trafik sınırı. */
+  RATE_LIMITED_NETWORK = 'RATE_LIMITED_NETWORK',
+  /** Tek bir oturum açmış kullanıcının kendi trafiği sınırı. */
+  RATE_LIMITED_USER = 'RATE_LIMITED_USER',
+  /** Tek bir e-posta kimliği üzerinden kayıt/giriş denemesi sınırı. */
+  RATE_LIMITED_SIGNUP = 'RATE_LIMITED_SIGNUP',
 }

@@ -101,6 +101,11 @@ const getCodeFromHttpStatus = (status: number) => {
       return ErrorCode.INVALID_CREDENTIAL;
     case 404:
       return ErrorCode.ENTITY_NOT_FOUND;
+    // 429 daha önce UNKNOWN_ERROR'a düşüyordu; istemci "bir şeyler ters gitti"
+    // demek zorunda kalıyordu. Hız sınırı bekleyip tekrar denenebilir bir
+    // durumdur ve kullanıcıya öyle anlatılabilmesi için ayrı kod ister.
+    case 429:
+      return ErrorCode.RATE_LIMITED;
     case 500:
       return ErrorCode.INTERNAL_ERROR;
     default:

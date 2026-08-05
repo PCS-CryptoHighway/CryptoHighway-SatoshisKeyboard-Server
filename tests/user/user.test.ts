@@ -4,6 +4,14 @@ import { seed } from '../seed/seed.start';
 import { userSeed } from './seed/user.start';
 import { createTestUser, signInTestUser } from '../../src/utils/firebaseRestApi';
 import { resetDatabase } from '../utils/resetDatabase';
+// İdempotent kaydın "ikinci satır YARATMADIĞINI" HTTP üzerinden değil, doğrudan
+// veritabanından doğrulamak için.
+import prisma from '../../src/core/config/db';
+// Kayıt öncesi e-posta kanıtı Redis'te durur; kaydın onu gerçekten taşıdığını
+// ölçmek için işareti testin kendisi kurar ve sonucunu okur.
+import redisClient from '../../src/core/config/redis';
+import { delCache, getCache, setCache } from '../../src/core/services/redis.service';
+import { getPreVerifiedKey } from '../../src/utils/redisKey';
 
 type TestUser = {
   idToken: string;
@@ -114,15 +122,64 @@ describe('POST /users', () => {
     expect(res.body.message).toMatch(/Invalid url/i);
   });
 
-  it('should fail on duplicate user', async () => {
+  // ─── İDEMPOTENT KAYIT (2026-08-05 canlı kayıt kilidi) ──────────────────────
+  //
+  // İlk istek sunucuda BAŞARIYLA tamamlanıp yanıtı istemciye ulaşmayabilir
+  // (iOS 15 sn'de düşer, ağ kopar, uygulama arka plana atılır). Eskiden aynı
+  // jetonla yapılan ikinci deneme P2002 → 409 "User already exists" alıyordu:
+  // Firebase hesabı VAR, DB kaydı VAR, ama istemci kaydı tamamlanmış saymıyor.
+  // Kullanıcı KALICI olarak kapıda kalıyordu — ve kayıt olamayan kullanıcı
+  // hiçbir zaman ödeme yapamaz.
+  it('aynı jetonla tekrar POST /users → 200 ve MEVCUT kayıt (idempotent)', async () => {
     const user = users['createuser@cryptohighway.com'];
     const res = await request(app)
       .post('/users')
       .set('Authorization', `Bearer ${user.idToken}`)
       .send(createdUser);
-    console.log(res.body);
-    expect(res.status).toBe(409);
-    expect(res.body.message).toMatch(/already exists/i);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toBeDefined();
+    expect(res.body.data.id).toBe(user.localId);
+    expect(res.body.data.username).toBe(createdUser.username);
+    // Gövde şekli 201 ile BİREBİR aynı olmalı; istemci iki yolu ayırt etmek
+    // zorunda kalmasın.
+    expect(res.body.data.email).toBe('createuser@cryptohighway.com');
+  });
+
+  it('idempotent tekrar yeni kayıt DOĞURMAZ: sayı ve doğum anı aynı kalır', async () => {
+    const user = users['createuser@cryptohighway.com'];
+    const before = await prisma.user.findUniqueOrThrow({ where: { id: user.localId } });
+    const totalBefore = await prisma.user.count();
+
+    const res = await request(app)
+      .post('/users')
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .send(createdUser);
+
+    expect(res.status).toBe(200);
+    const totalAfter = await prisma.user.count();
+    expect(totalAfter).toBe(totalBefore);
+
+    // `createdAt` DEĞİŞMEMELİ: değişseydi kayıt yeniden yaratılmış (ya da
+    // üzerine yazılmış) olurdu — idempotent DÖNÜŞ değil, sessiz bir tazeleme.
+    const after = await prisma.user.findUniqueOrThrow({ where: { id: user.localId } });
+    expect(after.createdAt.toISOString()).toBe(before.createdAt.toISOString());
+  });
+
+  it('tekrar denemede kullanıcı adı değişse bile MEVCUT kayıt döner', async () => {
+    // Ayrım noktası gövdedeki alanlar değil, KAYDIN SAHİBİDİR: jetondaki uid
+    // ile zaten bir satır varsa bu bir tekrar denemedir. Kullanıcı ikinci
+    // denemede farklı bir isim yazmış olsa bile hesabı zaten doğmuştur.
+    const user = users['createuser@cryptohighway.com'];
+    const res = await request(app)
+      .post('/users')
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .send({ ...createdUser, username: 'retryname_' + Math.floor(Math.random() * 10000) });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.id).toBe(user.localId);
+    // Kayıt İLK istekteki adıyla kalır; ikinci gövde onu EZMEZ.
+    expect(res.body.data.username).toBe(createdUser.username);
   });
 
   it('should fail on duplicate username', async () => {
@@ -162,6 +219,71 @@ describe('POST /users', () => {
       });
     expect(res.status).toBe(403);
     expect(res.body.message).toMatch(/17 years old/i);
+  });
+
+  // ─── E-POSTA DOĞRULAMASI KAYITTA KAYBOLMAMALI (2026-08-05 huni denetimi) ────
+  //
+  // Kod onayında yazılan "pre-verified" işareti, kaydın doğduğu an tüketilir.
+  // İki sessiz kayıp buradaydı:
+  //   1. Jetondaki `email_verified` iddiası bu noktada KAÇINILMAZ olarak eskidir
+  //      (jeton, `emailVerified` yazılmadan önce üretilir), bu yüzden satır
+  //      `isVerified=false` doğuyordu.
+  //   2. İşaret, kayıt daha doğmadan siliniyordu; kayıt reddedilirse (yaş kapısı,
+  //      kullanıcı adı çakışması, DB hatası) kanıt yanmış oluyordu.
+  describe('pre-verified işareti kayda taşınır', () => {
+    const PROVEN_EMAIL = 'preverified@cryptohighway.com';
+
+    beforeAll(async () => {
+      if (!redisClient.isOpen) await redisClient.connect();
+      await createTestUser(PROVEN_EMAIL, 'Test1234!');
+      users[PROVEN_EMAIL] = await signInTestUser(PROVEN_EMAIL, 'Test1234!');
+    }, 30000);
+
+    it('kanıt varken kayıt DOĞRULANMIŞ doğar ve işaret tüketilir', async () => {
+      const user = users[PROVEN_EMAIL];
+      const key = getPreVerifiedKey(PROVEN_EMAIL);
+      await setCache(key, 'true', 300);
+
+      const res = await request(app)
+        .post('/users')
+        .set('Authorization', `Bearer ${user.idToken}`)
+        .send({
+          ...createdUser,
+          username: 'proven_' + Math.floor(Math.random() * 10000),
+        });
+
+      expect(res.status).toBe(201);
+      // ASIL KANIT: jetonda `email_verified` YOK; doğruyu söyleyen tek şey işaret.
+      expect(res.body.data.isVerified).toBe(true);
+      // Tek kullanımlık: kayıt doğduğuna göre işaret artık yaşamamalı.
+      expect(await getCache<string>(key)).toBeNull();
+    });
+
+    it('kayıt REDDEDİLİRSE kanıt yanmaz — düzeltip tekrar denenebilir', async () => {
+      const user = users['createuser2@cryptohighway.com'];
+      const email = 'createuser2@cryptohighway.com';
+      const key = getPreVerifiedKey(email);
+      await setCache(key, 'true', 300);
+
+      // Yaş kapısı reddi: kullanıcı doğum tarihini yanlış girdi.
+      const minor = new Date();
+      minor.setUTCFullYear(minor.getUTCFullYear() - 10);
+      const rejected = await request(app)
+        .post('/users')
+        .set('Authorization', `Bearer ${user.idToken}`)
+        .send({
+          ...createdUser,
+          username: 'proofkeep_' + Math.floor(Math.random() * 10000),
+          birthDate: minor.toISOString().slice(0, 10),
+        });
+      expect(rejected.status).toBe(403);
+
+      // KANIT: işaret duruyor. Eski sırada silinmişti ve kullanıcı doğum
+      // tarihini düzeltip tekrar denediğinde doğrulanmamış olarak doğuyordu.
+      expect(await getCache<string>(key)).toBe('true');
+
+      await delCache(key);
+    });
   });
 });
 

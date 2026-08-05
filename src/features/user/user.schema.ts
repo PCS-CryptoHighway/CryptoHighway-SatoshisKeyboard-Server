@@ -1,20 +1,68 @@
 import { z } from 'zod';
 
+/**
+ * KULLANICI ADI SÖZLEŞMESİ — TEK KAYNAK.
+ *
+ * NEDEN VAR (2026-08-05, canlı kayıt kilidi): iki ayrı yerde İKİ FARKLI kural
+ * vardı. `POST /users` (hesabın gerçekten açıldığı yer) min 3 / max 30 + "harfle
+ * başla" deseni isterken, `POST /auth/check-username` (kullanıcıya "bu isim
+ * müsait" diyen yer) yalnızca min 3 / max 32 bakıyordu. Yani "1player" ya da
+ * 31 karakterlik bir isim önce MÜSAİT deniyor, kullanıcı avatarını seçip son
+ * adıma geldiğinde 400 ile geri çevriliyordu — hem de artık geri dönemeyeceği
+ * bir noktada. Kayıt olamayan kullanıcı hiçbir zaman ödeme yapamaz.
+ *
+ * İstemcinin giriş alanı da düzeltildi, ama esas savunma BURASI: kuralı kim
+ * sorarsa sorsun aynı cevabı almalı. Bu sabit hem kontrol ucunda hem oluşturma
+ * ucunda hem de komut şemasında kullanılır; ikinci bir kopya AÇILMAMALIDIR.
+ *
+ * Kural KASITLI olarak eski `POST /users` kuralının BİREBİR aynısıdır: mevcut
+ * hiçbir kayıt yolu daralmaz, yalnızca kontrol ucu gerçeği söylemeye başlar.
+ */
+export const usernameSchema = z
+  .string()
+  .min(3, 'Username must be at least 3 characters')
+  .max(30, 'Username must be at most 30 characters')
+  .regex(
+    /^[a-zA-Z][a-zA-Z0-9_.]*$/,
+    'Username must start with a letter and can only contain letters, numbers, underscores, and dots',
+  );
+
+// Metin KASITLI olarak eski üretim mesajının ilk cümlesini korur ("Birth date
+// is required"): mesaja bakan hiçbir istemci bozulmasın. Alan adı ve örnek
+// eklendi, çünkü hatayı gören kişinin ne göndereceğini bilmesi gerekir.
+const BIRTH_DATE_MESSAGE =
+  'Birth date is required and must be a valid date (birthDate, e.g. 1990-01-01)';
+
+/**
+ * DOĞUM TARİHİ SÖZLEŞMESİ — TEK KAYNAK.
+ *
+ * NEDEN VAR (2026-08-05): alan ZORUNLU'ydu ama şemada HİÇ YOKTU; yalnızca
+ * `user.mapper` içinde elle kontrol ediliyordu. Yani hem Swagger dokümanı hem de
+ * şemaya bakan her istemci alanı görmüyor, göndermiyor ve son adımda 400 yiyordu.
+ *
+ * `null`/`true` gibi değerler ÖZELLİKLE ELENİR: `new Date(null)` 1970 verir ve
+ * 1970 doğumlu biri yaş kapısından rahatça geçerdi — yani "alan yok" hâli sessizce
+ * "56 yaşında" anlamına gelirdi. Ön işleme, tarihe çevrilebilir gerçek tipleri
+ * (metin/sayı/Date) dışarıda bırakmadan bu kaçağı kapatır.
+ */
+export const birthDateSchema = z.preprocess(
+  value =>
+    typeof value === 'string' || typeof value === 'number' || value instanceof Date
+      ? value
+      : undefined,
+  z.coerce.date({ errorMap: () => ({ message: BIRTH_DATE_MESSAGE }) }),
+);
+
 /** Kullanıcı oluşturma isteği/komutu şemaları. */
 export const createUserSchema = z.object({
   body: z.object({
-    username: z
-      .string()
-      .min(3, 'Username must be at least 3 characters')
-      .max(30, 'Username must be at most 30 characters')
-      .regex(
-        /^[a-zA-Z][a-zA-Z0-9_.]*$/,
-        'Username must start with a letter and can only contain letters, numbers, underscores, and dots',
-      ),
+    username: usernameSchema,
     platform: z.enum(['IOS', 'ANDROID', 'WEB'], {
       required_error: 'platform is required',
       invalid_type_error: 'Invalid platform value',
     }),
+    // 17+ yaş kapısı bu alana dayanır; sözleşmenin görünür yeri burasıdır.
+    birthDate: birthDateSchema,
     avatarUrl: z.string().url().optional(),
     name: z.string().optional(),
   }),
@@ -29,14 +77,7 @@ export const createUserCommandSchema = z.object({
     required_error: 'platform is required',
     invalid_type_error: 'Invalid platform value',
   }),
-  username: z
-    .string()
-    .min(3, 'Username must be at least 3 characters')
-    .max(30, 'Username must be at most 30 characters')
-    .regex(
-      /^[a-zA-Z][a-zA-Z0-9_.]*$/,
-      'Username must start with a letter and can only contain letters, numbers, underscores, and dots',
-    ),
+  username: usernameSchema,
   avatarUrl: z.string().url().optional(),
   status: z.enum(['ACTIVE', 'INACTIVE']),
   isVerified: z.boolean(),

@@ -6,7 +6,7 @@ import { ErrorCode, HttpError } from '../../core/types/error';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { delCache, getCache, setCache } from '../../core/services/redis.service';
-import nodemailer from 'nodemailer';
+import transporter from '../../core/config/transporter';
 import {
   checkUsernameSchema,
   confirmVerificationSchema,
@@ -17,6 +17,113 @@ import { loginSchema } from './auth.schema';
 import admin from '../../core/config/firebase';
 import { existsByUsername, existsByEmail } from '../user/user.service';
 import { signInTestUser } from '../../utils/firebaseRestApi';
+
+/**
+ * E-posta gönderiminin YANIT SON TARİHİ (ms).
+ *
+ * NEDEN VAR: Kod, SMTP'ye hiç dokunmadan ÖNCE Redis'e yazılır. Yani istemcinin
+ * kod ekranına geçebilmesi için mektubun tamamlanmasını beklemek şart değildir.
+ * Eski davranışta gönderim koşulsuz `await` ediliyordu; SMTP yavaşladığında
+ * yanıt iOS'un 15 sn'lik sınırını aşıyor ve kullanıcı ELİNDE GEÇERLİ KOD
+ * VARKEN "Sign-Up Failed" görüyordu — kayıt tam da burada ölüyordu.
+ *
+ * NEDEN SIFIR DEĞİL (neden hemen dönmüyoruz): Kesin başarısızlıklar (bağlantı
+ * reddi, kimlik hatası, alıcının SMTP tarafından reddedilmesi) bu pencerenin
+ * içinde ortaya çıkar. Onları 500 ile bildirmek, kullanıcıyı asla gelmeyecek
+ * bir kodu bekleyen ekranda bırakmaktan iyidir. İyimser sayılan tek durum
+ * YAVAŞLIKTIR; orada da kod ekranındaki "Resend" düğmesi kullanıcıyı
+ * kilitlenmekten korur.
+ *
+ * NEDEN 5000: İstemci sınırının (15 sn) çok altında, ama sağlıklı bir SMTP
+ * turunun (havuz ısındıktan sonra tipik olarak < 1 sn) kat kat üstünde.
+ */
+const MAIL_SEND_DEADLINE_MS = 5000;
+
+/**
+ * Gönderim sonucunun VERİYE çevrilmiş hâli.
+ *
+ * NEDEN sözü reject ettirmiyoruz: Son tarih dolup yanıt gönderildikten SONRA
+ * gelen bir SMTP hatasının sahibi kalmazsa Node (v15+) süreci "unhandled
+ * rejection" ile düşürür. Hatayı değere çevirmek bu riski kökten kaldırır.
+ */
+type MailOutcome =
+  | { kind: 'sent'; rejected: string[] }
+  | { kind: 'failed'; error: unknown }
+  | { kind: 'slow' };
+
+/**
+ * Gönderim sonucunu son tarihe kadar bekler; süre dolarsa `slow` döner.
+ *
+ * NEDEN clearTimeout: Yarışı kaybeden dalın zamanlayıcısı temizlenmezse olay
+ * döngüsünde saniyelerce yaşayan bir timer kalır (testlerde açık handle,
+ * üretimde gereksiz timer trafiği).
+ */
+async function awaitMailWithin(outcome: Promise<MailOutcome>, ms: number): Promise<MailOutcome> {
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    return await Promise.race<MailOutcome>([
+      outcome,
+      new Promise<MailOutcome>(resolve => {
+        timer = setTimeout(() => resolve({ kind: 'slow' }), ms);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+/**
+ * "E-posta kayıt öncesi doğrulandı" işaretinin ömrü (saniye).
+ *
+ * NEDEN 30 DAKİKA DEĞİL (2026-08-05, kayıt hunisi denetimi): bu işaret kod
+ * onayında yazılır, `POST /users` çağrısında tüketilir. İkisinin ARASINDA
+ * kullanıcı isim, kullanıcı adı, şifre ve avatar ekranlarından geçer. Bu
+ * aralık dakikalarla ölçülmez: telefon çalar, uygulama arka plana atılır,
+ * kullanıcı e-postasını okumak için başka uygulamaya geçer, şifre üretmek
+ * için parola yöneticisine gider, ertesi sabah kaldığı yerden devam eder.
+ * 30 dk dolduğunda işaret sessizce kaybolur; `emailVerified` HİÇ yazılmaz;
+ * kullanıcı o oturumda oyuna girer ama SONRAKİ açılışta doğrulama kapısına
+ * çarpar ve orada KİLİTLENİR — para ödeyemeyen kullanıcı böyle doğar.
+ *
+ * NEDEN SONSUZ DEĞİL: işaret bir kimlik bilgisi değil, "bu posta kutusu
+ * yakın geçmişte bir kodun sahibi olduğunu kanıtladı" kaydıdır. 24 saat,
+ * kanıtı AYNI GÜNE bağlar (aylar önce yarım kalmış bir akış bugün gelip
+ * e-posta doğrulatamaz) ve gerçekçi her huni kesintisini kapsar. İşaret
+ * ayrıca TEK KULLANIMLIKTIR: kayıt doğduğu anda tüketilir.
+ */
+export const PRE_VERIFIED_TTL_SECONDS = 24 * 60 * 60;
+
+/**
+ * Bir kaynağın (e-posta + istek sahibi) art arda kaç yanlış kod denemesine
+ * hakkı olduğu. 4 haneli kod = 9000 kombinasyon; sayaç olmadan kaba kuvvet
+ * ucuzdur.
+ */
+const MAX_VERIFY_ATTEMPTS = 5;
+
+/**
+ * Sayacın (ve dolayısıyla kilidin) ömrü. Kodun kendi ömrüyle aynı tutulur:
+ * kod öldükten sonra o koda ait deneme geçmişini taşımanın anlamı yok.
+ */
+const VERIFY_ATTEMPT_WINDOW_SECONDS = 5 * 60;
+
+/**
+ * Yanlış deneme sayacının anahtarı: e-posta + İSTEĞİN GELDİĞİ KAYNAK.
+ *
+ * NEDEN KAYNAK BİLEŞENİ ŞART (2026-08-05 denetimi): sayaç yalnızca e-postaya
+ * göre tutuluyordu ve tavana vurunca KURBANIN KODUNU siliyordu. Yani bir
+ * kişinin e-postasını bilen herhangi biri, 5 yanlış kod göndererek o kişinin
+ * elindeki geçerli kodu geçersiz kılabiliyordu; hedef alınan kullanıcı her
+ * denemesinde "Invalid or expired" görüyor ve kayıt olamıyordu. Sayaç kaynağa
+ * bağlanınca yanlış denemelerin bedelini yalnızca DENEYEN öder.
+ *
+ * NEDEN IP HAM DEĞİL, ÖZETLENMİŞ: Redis'te kişisel veri biriktirmemek için.
+ * Özet yalnızca "aynı kaynak mı" sorusunu cevaplamaya yeter; kimliği taşımaz.
+ */
+function getVerifyAttemptsKey(email: string, req: Request): string {
+  const source = req.ip ?? req.socket?.remoteAddress ?? 'unknown';
+  const sourceHash = crypto.createHash('sha256').update(source).digest('hex').slice(0, 16);
+  return `${getVerificationKey(email)}:attempts:${sourceHash}`;
+}
 
 /**
  * Kullanıcıya doğrulama kodu gönderir.
@@ -35,31 +142,64 @@ export async function sendVerificationCodeHandler(req: Request, res: Response, n
     // setCache saniye alıyor (setEx). 4 haneli kodun 16.7 saat yaşaması
     // brute-force penceresini devasa açıyordu. Standart 5 dk OTP TTL.
     await setCache(getVerificationKey(email), code, 5 * 60);
-    // Yeni kod → eski başarısız-deneme sayacını sıfırla.
-    await delCache(`${getVerificationKey(email)}:attempts`);
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: 465,
-      secure: true,
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-      },
-    });
+    // Yeni kod → BU KAYNAĞIN eski başarısız-deneme sayacını sıfırla.
+    // Kilidin çıkış kapısı burasıdır: 5 kez yanlış yazıp kilitlenen kullanıcı
+    // "Tekrar gönder"e bastığında kendi sayacını temizler ve akışa döner.
+    // Başka bir kaynağın sayacına dokunmaz; kilit kişiye değil, KAYNAĞA aittir.
+    await delCache(getVerifyAttemptsKey(email, req));
     const subject = 'CryptoHighway Doğrulama Kodu';
     const text = `Doğrulama kodunuz: ${code}`;
-    const info = await transporter.sendMail({
-      from: 'CryptoHighway <noreply@cryptohighway.app>',
-      to: email,
-      subject,
-      text,
-      html: getHtmlTemplate(code),
-    });
-    if (info.rejected?.length) {
-      logger.warn('Mail rejected by SMTP server', { rejected: info.rejected });
+    // Havuzlu, kısa timeout'lu PAYLAŞILAN transporter (core/config/transporter).
+    // İstek başına transport kurmak her seferinde TLS + kimlik doğrulama
+    // maliyeti ödetiyordu.
+    const mailOutcome: Promise<MailOutcome> = transporter
+      .sendMail({
+        from: 'CryptoHighway <noreply@cryptohighway.app>',
+        to: email,
+        subject,
+        text,
+        html: getHtmlTemplate(code),
+      })
+      .then<MailOutcome>(info => ({ kind: 'sent', rejected: info.rejected ?? [] }))
+      .catch<MailOutcome>(error => ({ kind: 'failed', error }));
+
+    const outcome = await awaitMailWithin(mailOutcome, MAIL_SEND_DEADLINE_MS);
+
+    if (outcome.kind === 'failed') {
+      // Kesin başarısızlık: mektup GİTMEDİ. Kullanıcıyı boş bir kod ekranında
+      // bırakmak yerine hatayı bildiriyoruz.
+      logger.error('auth.verification.mail.failed', {
+        email,
+        error: String((outcome.error as Error)?.message ?? outcome.error),
+      });
       throw new HttpError(500, 'Failed to deliver email', undefined, ErrorCode.INTERNAL_ERROR);
     }
-    logger.info('Verification code is sended', { email, info });
+
+    if (outcome.kind === 'sent') {
+      if (outcome.rejected.length) {
+        logger.warn('Mail rejected by SMTP server', { rejected: outcome.rejected });
+        throw new HttpError(500, 'Failed to deliver email', undefined, ErrorCode.INTERNAL_ERROR);
+      }
+      logger.info('Verification code is sended', { email });
+    } else {
+      // YAVAŞ dal: kod Redis'te duruyor ve gönderim sürüyor. Kullanıcıyı kod
+      // ekranına alıyoruz; gerçek sonucu arkadan öğrenip loglarız. Mektup
+      // hiç gitmezse kullanıcı "Resend" ile aynı akışı tekrar başlatabilir.
+      logger.warn('auth.verification.mail.slow', { email, deadlineMs: MAIL_SEND_DEADLINE_MS });
+      void mailOutcome.then(final => {
+        if (final.kind === 'failed') {
+          logger.error('auth.verification.mail.late.failed', {
+            email,
+            error: String((final.error as Error)?.message ?? final.error),
+          });
+        } else if (final.kind === 'sent' && final.rejected.length) {
+          logger.warn('auth.verification.mail.late.rejected', { email, rejected: final.rejected });
+        } else {
+          logger.info('auth.verification.mail.late.sent', { email });
+        }
+      });
+    }
+
     res.status(200).json({ message: 'Verification code is sended to ' + email });
   } catch (error) {
     next(error);
@@ -76,7 +216,23 @@ const RESET_TOKEN_TTL_SECONDS = 15 * 60;
 export async function confirmVerificationHandler(req: Request, res: Response, next: NextFunction) {
   try {
     const { email, code, type } = confirmVerificationSchema.parse(req).body;
-    const attemptsKey = `${getVerificationKey(email)}:attempts`;
+    const attemptsKey = getVerifyAttemptsKey(email, req);
+
+    // Brute-force guard: 4 haneli kod (9000 kombinasyon). Kilit KAYNAK
+    // bazındadır ve kod karşılaştırmasından ÖNCE bakılır — kilitli bir kaynak,
+    // doğru kodu bulsa bile pencere dolmadan geçemesin diye.
+    //
+    // NEDEN KURBANIN KODUNA DOKUNULMUYOR: eski hâlde tavana vurulduğunda
+    // `verification:<e-posta>` siliniyordu. Sayaç e-posta bazlı olduğu için
+    // bunu tetiklemek yabancı birinin elindeydi: 5 yanlış istek, kurbanın
+    // posta kutusundaki geçerli kodu öldürüyordu. Artık ceza yalnızca denemeyi
+    // yapan kaynağı bağlar; kurbanın kodu yerinde kalır.
+    const attempts = (await getCache<number>(attemptsKey)) ?? 0;
+    if (attempts >= MAX_VERIFY_ATTEMPTS) {
+      logger.warn('auth.confirm.verification.locked', { email, type });
+      throw new HttpError(429, 'Too many attempts. Please request a new code.');
+    }
+
     const redisCode = await getCache<string>(getVerificationKey(email));
     logger.debug('auth.confirm.verification.start', {
       email,
@@ -84,18 +240,12 @@ export async function confirmVerificationHandler(req: Request, res: Response, ne
       hasCode: !!redisCode,
     });
     if (!redisCode || redisCode !== code) {
-      // Brute-force guard: 4 haneli kod (9000 kombinasyon). Başarısız deneme
-      // sayacı tutulur; MAX'a ulaşınca kod geçersiz kılınır → yeni kod istemeye
-      // zorlar. Global rate-limit tek başına yetmiyordu.
-      const attempts = (await getCache<number>(attemptsKey)) ?? 0;
       const nextAttempts = attempts + 1;
-      const MAX_VERIFY_ATTEMPTS = 5;
+      // Sayaç ÖNCE yazılır: yanıt yolda kaybolsa bile deneme sayılmış olur.
+      await setCache(attemptsKey, nextAttempts, VERIFY_ATTEMPT_WINDOW_SECONDS);
       if (nextAttempts >= MAX_VERIFY_ATTEMPTS) {
-        await delCache(getVerificationKey(email));
-        await delCache(attemptsKey);
         throw new HttpError(429, 'Too many attempts. Please request a new code.');
       }
-      await setCache(attemptsKey, nextAttempts, 5 * 60);
       throw new HttpError(
         400,
         'Invalid or expired verification code',
@@ -103,11 +253,32 @@ export async function confirmVerificationHandler(req: Request, res: Response, ne
         ErrorCode.EXPIRED_TOKEN,
       );
     }
-    // Kod doğru → başarısız-deneme sayacını temizle.
+    // Kod doğru → BU KAYNAĞIN başarısız-deneme sayacını temizle.
     await delCache(attemptsKey);
     if (type === 'pre-verify') {
-      await delCache(getVerificationKey(email));
-      await setCache(getPreVerifiedKey(email), 'true', 1800);
+      // SIRA HAYATİDİR: önce işaret yazılır, SONRA kod silinir.
+      //
+      // Tersi (eski hâl) şu tuzağı kuruyordu: kod siliniyor, ardından işaret
+      // yazılamıyor (Redis anlık hata verdi, süreç yeniden başladı, ne olursa).
+      // Kullanıcının elinde DOĞRU kod var ama Redis'te karşılığı yok; tekrar
+      // denediğinde 400 "Invalid or expired" alıyor, üstüne başarısız deneme
+      // sayacı işliyor ve 5'te bir de 429 yiyor. Yani kaydı ölen kullanıcı,
+      // hatasız davrandığı hâlde suçlu muamelesi görüyordu.
+      //
+      // Bu sırada işaret yazılamazsa kod YERİNDE kalır → kullanıcı elindeki
+      // kodla tekrar dener ve geçer. Kaybedilen tek şey bir istektir.
+      await setCache(getPreVerifiedKey(email), 'true', PRE_VERIFIED_TTL_SECONDS);
+      // Kodun silinmesi artık kritik değil; işaret yazıldıysa kayıt yolu
+      // açıktır. Silme hatası yüzünden 500 dönüp kullanıcıyı düşürmeyiz —
+      // kod zaten kendi TTL'iyle (5 dk) ölür.
+      try {
+        await delCache(getVerificationKey(email));
+      } catch (error) {
+        logger.warn('auth.verify.pre-verify.code_cleanup_failed', {
+          email,
+          error: String((error as Error)?.message ?? error),
+        });
+      }
       logger.info('auth.verify.pre-verify.success', { email });
       res.status(200).json({ message: 'Email pre-verified' });
       return;

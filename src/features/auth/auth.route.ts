@@ -1,6 +1,11 @@
 import { Router } from 'express';
 import { validator } from '../../core/middlewares/validator';
 import {
+  loginLimiter,
+  registrationLimiter,
+  verificationCodeLimiter,
+} from '../../core/middlewares/rate-limit';
+import {
   checkEmailSchema,
   confirmVerificationSchema,
   resetPasswordSchema,
@@ -54,7 +59,16 @@ const router = Router();
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.post('/verifications', validator(verifyRequestSchema), sendVerificationCodeHandler);
+// KAYIT UCU — E-POSTA ANAHTARLI SINIR. Bu uç gerçek e-posta gönderir; kotası
+// artık aynı ağdaki başka kullanıcıların trafiğine değil, kendi e-postasına
+// yazılır. NAT arkasındaki yeni kullanıcı başkasının kotası yüzünden kayıt
+// olamıyordu.
+router.post(
+  '/verifications',
+  verificationCodeLimiter,
+  validator(verifyRequestSchema),
+  sendVerificationCodeHandler,
+);
 
 /**
  * @openapi
@@ -103,6 +117,7 @@ router.post('/verifications', validator(verifyRequestSchema), sendVerificationCo
  */
 router.post(
   '/verifications/confirm',
+  registrationLimiter,
   validator(confirmVerificationSchema),
   confirmVerificationHandler,
 );
@@ -141,7 +156,12 @@ router.post(
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.post('/reset-password', validator(resetPasswordSchema), resetPasswordHandler);
+router.post(
+  '/reset-password',
+  registrationLimiter,
+  validator(resetPasswordSchema),
+  resetPasswordHandler,
+);
 
 /**
  * @openapi
@@ -175,7 +195,7 @@ router.post('/reset-password', validator(resetPasswordSchema), resetPasswordHand
  *                     exists:
  *                       type: boolean
  */
-router.post('/check-email', validator(checkEmailSchema), checkEmailHandler);
+router.post('/check-email', registrationLimiter, validator(checkEmailSchema), checkEmailHandler);
 
 /**
  * @openapi
@@ -195,7 +215,11 @@ router.post('/check-email', validator(checkEmailSchema), checkEmailHandler);
  *               username:
  *                 type: string
  *                 minLength: 3
- *                 maxLength: 32
+ *                 maxLength: 30
+ *                 pattern: '^[a-zA-Z][a-zA-Z0-9_.]*$'
+ *                 description: >-
+ *                   Kural POST /users ile aynıdır; burada "müsait" denen isim
+ *                   orada da kabul edilir.
  *     responses:
  *       200:
  *         description: Kontrol sonucu
@@ -210,6 +234,9 @@ router.post('/check-email', validator(checkEmailSchema), checkEmailHandler);
  *                     exists:
  *                       type: boolean
  */
+// NOT: bu uçta gövdede e-posta YOKTUR, yani e-posta anahtarlı sınır burada
+// kimliği ayırt edemez; IP'ye düşerdi ve düzeltmek istediğimiz NAT kilidini
+// kayıt hunisine geri koyardı. Ağ kalkanı (app.ts) bu ucu zaten kapsıyor.
 router.post('/check-username', validator(checkUsernameSchema), checkUsernameHandler);
 
 /**
@@ -244,7 +271,12 @@ router.post('/check-username', validator(checkUsernameSchema), checkUsernameHand
  *                     exists:
  *                       type: boolean
  */
-router.post('/check-user-existence', validator(checkEmailSchema), checkUserExistenceHandler);
+router.post(
+  '/check-user-existence',
+  registrationLimiter,
+  validator(checkEmailSchema),
+  checkUserExistenceHandler,
+);
 
 /**
  * @openapi
@@ -289,6 +321,8 @@ router.post('/check-user-existence', validator(checkEmailSchema), checkUserExist
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.post('/login', validator(loginSchema), loginHandler);
+// Giriş kendi kovasındadır: yanlış şifre denemeleri kurtarma yolunu (kod
+// isteme / şifre sıfırlama) kapatmamalı.
+router.post('/login', loginLimiter, validator(loginSchema), loginHandler);
 
 export default router;

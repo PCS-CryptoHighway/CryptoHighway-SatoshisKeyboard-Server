@@ -25,6 +25,13 @@ async function bootstrap() {
     logger.info('✅ Redis initialized.');
     redisReady = true;
   } catch (err) {
+    // BU YOL ARTIK GERÇEKTEN ÇALIŞIYOR (2026-08-05). Önceden `initRedis`
+    // hatayı dışarı vermeden `process.exit(1)` çağırdığı için buradaki
+    // yakalayıcı ve aşağıdaki üç `redisReady` dalı ölü koddu: Redis kısa süre
+    // düşse API hiç ayağa kalkmıyordu. Şimdi süreç ayakta kalır, DB'ye dayanan
+    // uçlar çalışmaya devam eder ve durum SESSİZ DEĞİLDİR — `/health` Redis'i
+    // `error` olarak bildirip 503 döner. (Mesajdaki "FATAL" sözcüğü, log
+    // tabanlı uyarıları bozmamak için olduğu gibi bırakıldı.)
     logger.error('❌ FATAL: Redis could not be initialized! Real-time updates will fail.', {
       error: err,
     });

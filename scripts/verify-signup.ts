@@ -210,9 +210,19 @@ async function main() {
     }
     await attempt('redis kod', () => redisClient.del(expectedVerificationKey(email)));
     await attempt('redis pre-verified', () => redisClient.del(expectedPreVerifiedKey(email)));
-    await attempt('redis deneme sayacı', () =>
-      redisClient.del(`${expectedVerificationKey(email)}:attempts`),
-    );
+    // Deneme sayacı, kodun anahtarının ALTINDA yaşar ve isteğin geldiği kaynağa
+    // göre dallanır (`…:attempts:<kaynak özeti>`) — çünkü yanlış denemenin
+    // bedelini kurban değil, denemeyi yapan öder. Burada TEK bir isim varsaymak
+    // temizliği sessizce boşa düşürürdü; sözleşme "kod anahtarının altındaki her
+    // sayaç" olduğu için önek taranır. `KEYS` yerine `SCAN`: bu script üretimde
+    // de koşar, Redis'i tek komutla bloklamak kabul edilemez.
+    await attempt('redis deneme sayaçları', async () => {
+      const pattern = `${expectedVerificationKey(email)}:attempts*`;
+      for await (const batch of redisClient.scanIterator({ MATCH: pattern, COUNT: 100 })) {
+        const keys = Array.isArray(batch) ? batch : [batch];
+        if (keys.length) await redisClient.del(keys);
+      }
+    });
 
     if (leftovers.length) {
       console.error('\n[UYARI] temizlik EKSİK — elle silinmeli:');
