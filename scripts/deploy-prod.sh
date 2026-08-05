@@ -43,7 +43,13 @@ BRANCH="${DEPLOY_BRANCH:-main}"
 PREFLIGHT=0
 [[ "${1:-}" == "--preflight" ]] && PREFLIGHT=1
 
-ssh_run() { ssh -i "$PEM" -o ConnectTimeout=15 "${USER_NAME}@${HOST}" "$@"; }
+# ServerAliveInterval: derleme sırasında makine ağır takasa girince oturum
+# sessizleşiyor ve bağlantı düşüyordu (2026-08-06'da yaşandı). Canlı tutma
+# paketleri bunu önler.
+ssh_run() {
+  ssh -i "$PEM" -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=40 \
+    "${USER_NAME}@${HOST}" "$@"
+}
 
 say() { printf '\n\033[1m%s\033[0m\n' "$1"; }
 
@@ -102,9 +108,26 @@ ssh_run "cd $APP_DIR && git checkout -- . && git clean -fd prisma/migrations && 
 say "5/8  BAĞIMLILIKLAR"
 ssh_run "cd $APP_DIR && npm ci 2>&1 | tail -3"
 
-# ── 6. Derleme (dist SİLİNEREK, heap ayarlı) ────────────────────────────────
-say "6/8  DERLEME"
-ssh_run "cd $APP_DIR && rm -rf dist && npm run build 2>&1 | tail -5 && test -f dist/server.js && echo '  ✓ dist/server.js üretildi'"
+# ── 6. Derleme ──────────────────────────────────────────────────────────────
+#
+# `rm -rf dist` YOK — YERİNE TAŞI.
+#
+# Eski sıra "önce sil, sonra derle" idi ve gerçek bir tuzağı vardı: makine
+# 911MB RAM ile derleme sırasında ağır takasa giriyor; 2026-08-06'da SSH tam bu
+# aralıkta düştü. Bağlantı düşerken derleme de tamamlanmasaydı ÜRETİM DIST'SİZ
+# KALACAKTI ve ilk yeniden başlatma uygulamayı öldürecekti.
+#
+# Şimdi çalışan sürüm `dist.prev` olarak yaşamaya devam ediyor: derleme
+# başarısızsa geri alınır, başarılıysa atılır. Bayat dosya sorunu da çözülür,
+# çünkü `dist` yine sıfırdan doğar.
+say "6/8  DERLEME (çalışan sürüm dist.prev olarak korunur)"
+ssh_run "cd $APP_DIR && rm -rf dist.prev && { [ -d dist ] && mv dist dist.prev || true; } && \
+  if npm run build 2>&1 | tail -5 && test -f dist/server.js; then \
+    rm -rf dist.prev; echo '  ✓ dist/server.js üretildi'; \
+  else \
+    echo '  ✗ DERLEME BAŞARISIZ — çalışan sürüm geri alınıyor'; \
+    rm -rf dist; mv dist.prev dist; exit 1; \
+  fi"
 
 # ── 7. Veritabanı: migrate SONRA generate (generate ATLANAMAZ) ──────────────
 say "7/8  VERİTABANI"
