@@ -1,6 +1,6 @@
 import redisClient from '../../src/core/config/redis';
 import request from 'supertest';
-import { getResetTokenKey, getVerificationKey } from '../../src/utils/redisKey';
+import { getPreVerifiedKey, getResetTokenKey, getVerificationKey } from '../../src/utils/redisKey';
 import app from '../../src/app';
 import { resetDatabase } from '../utils/resetDatabase';
 import { getCache } from '../../src/core/services/redis.service';
@@ -181,8 +181,65 @@ describe('Auth Flow test', () => {
       const verificationCode = await getCache<string>(redisKey);
       expect(verificationCode).toBeNull();
 
-      const preVerified = await getCache<string>(`pre-verified:${TEST_EMAIL}`);
+      const preVerified = await getCache<string>(getPreVerifiedKey(TEST_EMAIL));
       expect(preVerified).toBe('true');
+    });
+  });
+
+  // ─── E-POSTA YAZIMI (2026-08-05 canlı kayıt kilidi) ─────────────────────────
+  //
+  // Kod GÖNDERİLİRKEN kullanıcının yazdığı hâl, ONAYLANIRKEN küçük harfli hâl
+  // geliyordu. Anahtar e-postadan birebir kurulduğu için kod ASLA bulunamıyor
+  // ve e-postasında tek bir büyük harf olan hiç kimse kayıt olamıyordu.
+  // Aşağıdaki üç test tam da o yazım farkını taklit eder.
+  describe('e-posta yazımı huniyi kırmamalı', () => {
+    const MIXED_CASE = 'EmailVerifyUser@CryptoHighway.com';
+    const LOWER = MIXED_CASE.toLowerCase();
+
+    it('büyük harfle istenen kod, küçük harfle onaylanabilmeli', async () => {
+      await request(app).post('/auth/verifications').send({ email: MIXED_CASE });
+
+      // Kod, YAZIMDAN BAĞIMSIZ tek bir anahtar altında durmalı.
+      const code = await getCache<string>(getVerificationKey(LOWER));
+      expect(code).toHaveLength(4);
+
+      const response = await request(app)
+        .post('/auth/verifications/confirm')
+        .send({ email: LOWER, code, type: 'pre-verify' });
+
+      expect(response.status).toBe(200);
+    });
+
+    it('pre-verified işareti yazımdan bağımsız okunmalı', async () => {
+      await request(app).post('/auth/verifications').send({ email: LOWER });
+      const code = await getCache<string>(getVerificationKey(LOWER));
+
+      // Karışık yazımla onayla…
+      const response = await request(app)
+        .post('/auth/verifications/confirm')
+        .send({ email: MIXED_CASE, code, type: 'pre-verify' });
+      expect(response.status).toBe(200);
+
+      // …küçük harfli anahtardan okunabilmeli (POST /users Firebase jetonundaki
+      // e-postayı kullanır ve Firebase her zaman küçük harf döner).
+      const preVerified = await getCache<string>(getPreVerifiedKey(LOWER));
+      expect(preVerified).toBe('true');
+    });
+
+    it('reset token anahtarı da yazımdan bağımsız olmalı', async () => {
+      await request(app).post('/auth/verifications').send({ email: MIXED_CASE });
+      const code = await getCache<string>(getVerificationKey(LOWER));
+
+      const confirmRes = await request(app)
+        .post('/auth/verifications/confirm')
+        .send({ email: LOWER, code, type: 'reset-password' });
+
+      expect(confirmRes.status).toBe(200);
+      expect(confirmRes.body.resetToken).toBeDefined();
+
+      const storedByMixedCase = await getCache<string>(getResetTokenKey(MIXED_CASE));
+      expect(storedByMixedCase).toBeDefined();
+      expect(storedByMixedCase).not.toBeNull();
     });
   });
 

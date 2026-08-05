@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import crypto, { randomInt } from 'crypto';
 import { getHtmlTemplate } from '../../utils/getVerificationHtml';
-import { getResetTokenKey, getVerificationKey } from '../../utils/redisKey';
+import { getPreVerifiedKey, getResetTokenKey, getVerificationKey } from '../../utils/redisKey';
 import { ErrorCode, HttpError } from '../../core/types/error';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
@@ -107,7 +107,7 @@ export async function confirmVerificationHandler(req: Request, res: Response, ne
     await delCache(attemptsKey);
     if (type === 'pre-verify') {
       await delCache(getVerificationKey(email));
-      await setCache(`pre-verified:${email}`, 'true', 1800);
+      await setCache(getPreVerifiedKey(email), 'true', 1800);
       logger.info('auth.verify.pre-verify.success', { email });
       res.status(200).json({ message: 'Email pre-verified' });
       return;

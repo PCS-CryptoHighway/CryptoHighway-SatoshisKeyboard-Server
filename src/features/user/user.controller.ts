@@ -15,6 +15,7 @@ import {
   getUserSubscriptions,
 } from '../subscription/subscription.service';
 import { delCache, getCache } from '../../core/services/redis.service';
+import { getPreVerifiedKey } from '../../utils/redisKey';
 import admin from '../../core/config/firebase';
 import logger from '../../core/config/logger';
 
@@ -24,10 +25,14 @@ export async function createUserHandler(req: AuthRequest, res: Response, next: N
     const email = req.user!.email;
     if (email) {
       try {
-        const preVerified = await getCache<string>(`pre-verified:${email}`);
+        // Anahtar TEK yerden üretilir: burada Firebase jetonundan gelen
+        // e-posta, yazan tarafta ise istek gövdesindeki e-posta kullanılıyor.
+        // Yazım farkı sessizce emailVerified atlanmasına yol açardı.
+        const preVerifiedKey = getPreVerifiedKey(email);
+        const preVerified = await getCache<string>(preVerifiedKey);
         if (preVerified) {
           await admin.auth().updateUser(req.user!.uid, { emailVerified: true });
-          await delCache(`pre-verified:${email}`);
+          await delCache(preVerifiedKey);
         }
       } catch (error) {
         logger.warn('user.create.preverify.cache.unavailable', {
