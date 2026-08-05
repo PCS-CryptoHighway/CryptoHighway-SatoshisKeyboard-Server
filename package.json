@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
+    "//--- SAĞLIK KANITI ---//": "",
+    "verify:signup": "tsx scripts/verify-signup.ts",
     "//--- ANA BAŞLATMA ---//": "",
     "dev": "concurrently \"npm:dev:api\" \"npm:dev:worker\"",
     "start": "concurrently \"npm:start:api\" \"npm:start:worker\"",
