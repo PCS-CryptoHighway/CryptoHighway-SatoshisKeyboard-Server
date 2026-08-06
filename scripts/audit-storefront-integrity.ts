@@ -117,11 +117,24 @@ async function main() {
   });
   for (const pl of plans) {
     if (!pl.storeProduct) {
+      // YANLIŞ ALARM DEĞİL, KASITLI TASARIM (2026-08-07 düzeltmesi).
+      //
+      // Ürüne bağlı OLMAYAN plan her zaman ölü buton değildir: LIFETIME planlar
+      // SATILMAZ, erken-kullanıcı ödülü olarak VERİLİR. `src/seed/start.ts`
+      // "VIP Lifetime" için `storeProductSeedId: null` yazarken gerekçesini de
+      // yazmış: bir plan yanlışlıkla bir ürüne linklenirse SATIN ALINABİLİR
+      // yüksek-tier hesap doğar.
+      //
+      // Bu satır bilerek burada: kurt masalı anlatan bir kalkan görmezden
+      // gelinir, ve daha kötüsü — birisi bu "ihlali" ürün bağlayarak
+      // "düzeltmeye" kalkar. Verilen planlar denetimin DIŞINDADIR.
+      if (pl.duration === 'LIFETIME') continue;
+
       violations.push({
         kind: 'ÖLÜ_BUTON',
         surface: 'subscriptionPlan',
         id: pl.name,
-        detail: 'ürüne bağlı değil',
+        detail: 'satılık plan ürüne bağlı değil',
       });
     } else if (pl.storeProduct.productType !== 'SUBSCRIPTION') {
       violations.push({
