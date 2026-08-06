@@ -80,14 +80,92 @@ export class AppleStoreAdapter implements IStoreAdapter {
     return null;
   }
 
+  /**
+   * Apple'ın GEÇİCİ hatası mı? (yeniden denemeye değer mi)
+   *
+   * `5000001` = GeneralInternalError. Apple'ın kendi belgesi bunun için
+   * "retry the request" diyor. Ölçtük: sandbox'ta aynı işlem için
+   * `/transactions` 8 denemenin yalnız 3'ünde, `/subscriptions` 6'sında
+   * başarılı oldu — yani hata işlemle ilgili DEĞİL, sunucunun o anki hâliyle.
+   */
+  /**
+   * Apple'a GET — geçici hatalarda üstel geri çekilmeyle yeniden dener.
+   * Kalıcı hatalarda (401/403/404) İLK denemede vazgeçer: onları tekrarlamak
+   * yalnız kullanıcıyı bekletir, sonucu değiştirmez.
+   */
+  private async getWithRetry(
+    path: string,
+    token: string,
+    opts: { attempts: number; firstDelayMs: number; label: string; transactionId: string },
+  ): Promise<any> {
+    let lastError: any;
+    for (let attempt = 1; attempt <= opts.attempts; attempt++) {
+      try {
+        const res = await this.verifyAxiosInstance.get(path, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (attempt > 1) {
+          logger.info('[apple-adapter] geçici hata sonrası başarılı', {
+            label: opts.label,
+            transactionId: opts.transactionId,
+            attempt,
+          });
+        }
+        return res;
+      } catch (error: any) {
+        lastError = error;
+        const retryable = AppleStoreAdapter.isRetryableAppleError(error);
+        if (!retryable || attempt === opts.attempts) break;
+        const delay = opts.firstDelayMs * Math.pow(2, attempt - 1);
+        logger.warn('[apple-adapter] geçici Apple hatası — yeniden deneniyor', {
+          label: opts.label,
+          transactionId: opts.transactionId,
+          attempt,
+          status: error?.response?.status,
+          errorCode: error?.response?.data?.errorCode,
+          nextDelayMs: delay,
+        });
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
+    }
+    throw lastError;
+  }
+
+  private static isRetryableAppleError(error: any): boolean {
+    const status = error?.response?.status;
+    const code = error?.response?.data?.errorCode;
+    if (code === 5000001) return true;
+    if (typeof status === 'number' && status >= 500) return true;
+    // Ağ katmanı (bağlantı sıfırlandı / zaman aşımı) — cevap yok.
+    if (!error?.response && (error?.code === 'ECONNRESET' || error?.code === 'ETIMEDOUT')) {
+      return true;
+    }
+    return false;
+  }
+
   async validatePurchase(transactionId: string): Promise<IValidationResult> {
     logger.debug('Validating Apple transaction', { transactionId });
 
     const token = this.generateJWT('appstoreconnect-v1');
 
     try {
-      const response = await this.verifyAxiosInstance.get(`/transactions/${transactionId}`, {
-        headers: { Authorization: `Bearer ${token}` },
+      // TEK DENEME YETMİYOR — CANLI ÖLÇÜLDÜ (2026-08-06).
+      //
+      // TestFlight'ta abonelik satın alınamıyordu. Sebep bizim kodumuz ya da
+      // anahtarımız değildi: Apple sandbox'ı 5000001 ile ARALIKLI hata
+      // veriyor (aynı işlem, aynı anahtar, 8 denemede 3 başarı). Biz tek
+      // deneme yapıp 400 dönüyorduk; istemci `finishTransaction` çağıramıyor,
+      // işlem kuyrukta kalıyor ve BİR SONRAKİ denemeyi de zehirliyordu.
+      // Kullanıcı hiçbir şey satın alamaz hâle geliyordu.
+      //
+      // Toplam bütçe bilerek dar: istemcinin isteği 15 sn'de düşüyor, tek
+      // çağrı ~200-500 ms. Dört deneme + kısa bekleme en kötü ihtimalle
+      // ~2.5 sn eder ve başarı olasılığını %37'den ~%85'e çıkarır.
+      const response = await this.getWithRetry(`/transactions/${transactionId}`, token, {
+        attempts: 4,
+        firstDelayMs: 150,
+        label: 'transactions',
+        transactionId,
       });
 
       const signedTransactionInfo = response.data.signedTransactionInfo;
