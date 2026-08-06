@@ -1,0 +1,128 @@
+import request from 'supertest';
+import prisma from '../../src/core/config/db';
+import app from '../../src/app';
+import { seed } from '../seed/seed.start';
+import { resetDatabase } from '../utils/resetDatabase';
+import { purchaseSeed } from './seed/purchase.start';
+import { signInTestUser } from '../../src/utils/firebaseRestApi';
+
+/**
+ * PAKET SATIN ALMA — HTTP KAPISI.
+ *
+ * NEDEN VAR (2026-08-07 canlı hatası): Starter Pack satın alınamıyordu ve
+ * kullanıcı şunu görüyordu:
+ *   "body.type: Invalid discriminator value. Expected 'ITEM' | 'TOPUP'"
+ *
+ * Özellik EKSİK DEĞİLDİ — komut şemasında, serviste (PackDefinition köprüsü
+ * dahil) ve istemcide baştan sona yazılmıştı. Eksik olan tek şey, HTTP istek
+ * şemasındaki union'a PACK'in eklenmemiş olmasıydı: her paket isteği servise
+ * VARMADAN doğrulayıcıda ölüyordu.
+ *
+ * Bu testler kapının açık kaldığını çivilerler. Sözleşme:
+ *   1. `type: 'PACK'` gövdesi doğrulayıcıyı GEÇER (400 discriminator YOK),
+ *   2. tanımlı bir paket gerçekten grant edilir,
+ *   3. aynı işlem iki kez grant ETMEZ,
+ *   4. tanımsız paket sessizce grant edilmez.
+ */
+
+const PACK_APPLE_ID = 'com.cryptohighway.test.pack.starter';
+
+let user: { idToken: string; localId: string };
+
+let txCounter = 0;
+const nextTx = () => `test_tx_pack_${Date.now()}_${++txCounter}`;
+
+const buyPack = async (body: Record<string, unknown>) =>
+  request(app)
+    .post('/purchases')
+    .set('Authorization', `Bearer ${user.idToken}`)
+    .send({ type: 'PACK', provider: 'APPLE', ...body });
+
+beforeAll(async () => {
+  await resetDatabase();
+  await seed();
+  await purchaseSeed();
+  user = await signInTestUser('user@cryptohighway.com', 'Test1234!');
+
+  const game = await prisma.game.findFirstOrThrow();
+  const category = await prisma.category.findFirstOrThrow();
+  await prisma.item.upsert({
+    where: { itemCode: 'GOLD' },
+    update: {},
+    create: {
+      name: 'Gold',
+      itemCode: 'GOLD',
+      imageUrl: 'https://placehold.co/200x200?text=GOLD',
+      description: 'In-game currency (test)',
+      status: 'ACTIVE',
+      consumable: true,
+      gameId: game.id,
+      categoryId: category.id,
+    },
+  });
+
+  // Paket tanımı: içeriği bilerek SADE (yalnız Gold) — sınanan şey paketin
+  // içeriği değil, HTTP kapısının açık olması ve grant'in koşması.
+  await prisma.packDefinition.upsert({
+    where: { key: 'test_starter' },
+    update: { active: true, appleProductId: PACK_APPLE_ID },
+    create: {
+      key: 'test_starter',
+      name: 'Test Starter Pack',
+      appleProductId: PACK_APPLE_ID,
+      googleProductId: `${PACK_APPLE_ID}.google`,
+      active: true,
+      gold: 100,
+      itemsJson: [],
+      priceUsd: 4.99,
+    },
+  });
+}, 90000);
+
+describe('POST /purchases — type: PACK', () => {
+  it('PACK gövdesi doğrulayıcıyı GEÇER (canlı discriminator hatası)', async () => {
+    const res = await buyPack({ packProductId: PACK_APPLE_ID, receipt: nextTx() });
+
+    // ASIL İDDİA: artık 400 "Invalid discriminator value" ALINMIYOR.
+    expect(res.status).not.toBe(400);
+    expect(JSON.stringify(res.body)).not.toContain('Invalid discriminator');
+  }, 30000);
+
+  it('tanımlı paket gerçekten grant edilir', async () => {
+    const res = await buyPack({ packProductId: PACK_APPLE_ID, receipt: nextTx() });
+    expect(res.status).toBe(200);
+
+    const purchases = await prisma.purchase.findMany({
+      where: { userId: user.localId, type: 'PACK' },
+    });
+    expect(purchases.length).toBeGreaterThan(0);
+  }, 30000);
+
+  it('aynı işlem İKİNCİ kez grant ETMEZ (idempotency)', async () => {
+    // Mock sağlayıcı yalnız `tx:` önekli makbuzda DETERMİNİSTİK bir
+    // transactionId üretir (mock.adapter: "gerçek Apple aynı receipt için aynı
+    // transactionId döner — replay senaryosu ancak böyle sürülebilir").
+    // Öneksiz makbuzla her çağrı yeni kimlik alır ve replay hiç sınanmaz.
+    const receipt = `tx:pack-replay-${Date.now()}`;
+    await buyPack({ packProductId: PACK_APPLE_ID, receipt });
+    const before = await prisma.purchase.count({ where: { userId: user.localId, type: 'PACK' } });
+
+    await buyPack({ packProductId: PACK_APPLE_ID, receipt });
+    const after = await prisma.purchase.count({ where: { userId: user.localId, type: 'PACK' } });
+
+    expect(after).toBe(before);
+  }, 30000);
+
+  it('packProductId eksikse 400 — sessizce geçmez', async () => {
+    const res = await buyPack({ receipt: nextTx() });
+    expect(res.status).toBe(400);
+  }, 30000);
+
+  it('tanımsız paket grant EDİLMEZ', async () => {
+    const res = await buyPack({
+      packProductId: 'com.cryptohighway.yok.boyle.paket',
+      receipt: nextTx(),
+    });
+    expect(res.status).toBeGreaterThanOrEqual(400);
+  }, 30000);
+});

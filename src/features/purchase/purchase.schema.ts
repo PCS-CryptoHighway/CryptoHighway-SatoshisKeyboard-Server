@@ -18,8 +18,34 @@ const topupRequestSchema = baseRequestSchema.extend({
   caravanItemId: z.undefined().optional(), // TOPUP ise caravanItemId olmamalı
 });
 
+/**
+ * PACK isteği — çok-içerikli paket (Starter Pack, Genesis Founder…).
+ *
+ * KAPI KAPALIYDI (canlı hata, 2026-08-07): Aşağıdaki union'da yalnız ITEM ve
+ * TOPUP vardı. Oysa PACK, komut şemasında (`packPurchaseCommandSchema`),
+ * serviste (`purchase.service.ts` PACK dalı, PackDefinition köprüsü dahil) ve
+ * istemcide (`PurchaseService.purchasePack`, `type: "PACK"`) BAŞTAN SONA
+ * yazılmıştı. Eksik olan tek şey HTTP kapısıydı: her paket isteği servise
+ * varmadan doğrulayıcıda ölüyor ve kullanıcı
+ * "body.type: Invalid discriminator value. Expected 'ITEM' | 'TOPUP'"
+ * görüyordu. Yani özellik tamamdı, kapısı açılmamıştı.
+ *
+ * Kardeşleriyle aynı desen: diğer iki kimlik alanı BULUNMAMALI — yanlış
+ * alanla gelen istek sessizce başka bir yola sapmasın.
+ */
+const packRequestSchema = baseRequestSchema.extend({
+  type: z.literal(PurchaseType.PACK),
+  packProductId: z.string().min(1, 'Invalid Pack Product ID'),
+  caravanItemId: z.undefined().optional(),
+  topupId: z.undefined().optional(),
+});
+
 export const createPurchaseRequestSchema = z.object({
-  body: z.discriminatedUnion('type', [itemRequestSchema, topupRequestSchema]),
+  body: z.discriminatedUnion('type', [
+    itemRequestSchema,
+    topupRequestSchema,
+    packRequestSchema,
+  ]),
 });
 
 // --- COMMAND ŞEMASI (Servis Katmanı için) ---
