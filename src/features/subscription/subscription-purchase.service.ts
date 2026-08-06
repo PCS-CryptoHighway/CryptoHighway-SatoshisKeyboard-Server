@@ -172,7 +172,14 @@ export const purchaseSubscription = async (data: {
           where: { id: existing.id },
           data: {
             subscriptionPlanId: subscriptionPlan.id,
-            storeProductId,
+            // FK, StoreProduct.id (UUID) bekler. Buraya ham istek
+            // parametresi yazılıyordu; istemci Apple ürün DİZESİNİ
+            // gönderdiği için (com.cryptohighway.sub.ultimate) yabancı
+            // anahtar ihlali (P2003) oluyordu — Apple doğrulaması
+            // geçtikten SONRA, yani para alınmış hâlde. Yukarıdaki arama
+            // zaten satırı iki yoldan da çözüyor; yazılacak olan onun
+            // KİMLİĞİ.
+            storeProductId: storeProduct.id,
             latestTransactionId: validationResult.transactionId,
             platform: provider,
             status: SubscriptionStatus.ACTIVE,
@@ -230,7 +237,9 @@ export const purchaseSubscription = async (data: {
         data: {
           userId,
           subscriptionPlanId: subscriptionPlan.id,
-          storeProductId,
+          // Aynı hata (bkz. yukarıdaki not): FK UUID ister,
+          // istemci Apple ürün dizesi gönderir.
+          storeProductId: storeProduct.id,
           originalTransactionId,
           latestTransactionId: validationResult.transactionId,
           platform: provider,
