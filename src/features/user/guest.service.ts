@@ -35,6 +35,7 @@ import { handleGuestLinked } from '../reward/reward.service';
 import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 import { getCache, delCache } from '../../core/services/redis.service';
 import { getPreVerifiedKey } from '../../utils/redisKey';
+import admin from '../../core/config/firebase';
 import { existsByEmail } from './user.service';
 import { generateGuestCodename } from './guest-codename';
 
@@ -187,6 +188,22 @@ export async function linkGuestAccount(input: GuestLinkInput) {
   });
 
   if (res.count === 1) {
+    // S7 GÜVENLİ SIRA GEREĞİ: istemci OTP+işareti LINK'TEN ÖNCE alır (aksi
+    // sıra T0-8d yetim onarımının, yeni bağlanmış misafir hesabını 'orphan'
+    // sanıp SİLMESİNE yol açardı). Bu yüzden linkWithCredential anında
+    // Firebase emailVerified=false kalır ve SessionManager'ın e-posta kapısı
+    // bağlanmış oyuncuyu içeri almaz. Kanıt burada elimizde (B2 kapısı
+    // geçildi) — bayrağı SUNUCU çevirir. Hata NON-FATAL: satır yazıldı;
+    // bayrak çevrilemezse oyuncu VerifyEmail yolundan (type 'signup'
+    // confirm) aynı bayrağı sonradan çevirebilir.
+    try {
+      await admin.auth().updateUser(input.uid, { emailVerified: true });
+    } catch (error) {
+      logger.warn('guest.link.firebase_flag_flip_failed', {
+        userId: input.uid,
+        error: String((error as Error)?.message ?? error),
+      });
+    }
     // Yaratılışta atlanan kontenjan + kampanya yolları TAM BURADA açılır.
     await handleGuestLinked(input.uid);
     logger.info('guest.linked', { userId: input.uid });
