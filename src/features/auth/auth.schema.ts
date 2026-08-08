@@ -3,10 +3,19 @@ import { usernameSchema } from '../user/user.schema';
 
 /**
  * Doğrulama kodu gönderme isteği şeması.
+ *
+ * `intent` OPSİYONELDİR ve tek değeri vardır: 'signup'. Bu alan kapı
+ * anahtarıdır (T0-8): kayıt niyetiyle gelen istek, e-posta ZATEN kayıtlıysa
+ * kod almaz — çakışmayı huninin SONUNDA (5 ekran + kod doğrulama sonrası)
+ * değil, İLK adımda öğrenir. Alanın opsiyonel olması bilinçli: aynı uç
+ * şifre-sıfırlama ve yeniden-doğrulama akışlarının da kapısıdır; onlar
+ * kayıtlı e-postaya kod GÖNDERMEK ZORUNDADIR ve eski istemciler bu alanı
+ * hiç göndermez. intent'siz istek = bugünkü davranış, değişmez.
  */
 export const verifyRequestSchema = z.object({
   body: z.object({
     email: z.string().email(),
+    intent: z.enum(['signup']).optional(),
   }),
 });
 

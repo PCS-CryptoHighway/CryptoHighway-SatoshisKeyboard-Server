@@ -126,15 +126,78 @@ function getVerifyAttemptsKey(email: string, req: Request): string {
 }
 
 /**
+ * Bir e-postanın kimlik durumu — kayıt kapısının tek gerçeği (T0-8).
+ *
+ * ÜÇ DURUM VARDIR, İKİ DEĞİL. İki ayrı kontrol ucu (`/check-email` Firebase'e,
+ * `/check-user-existence` DB'ye bakar) yıllarca yan yana durdu ve İKİSİNİ DE
+ * hiçbir istemci çağırmadı; üstelik yarım-doğmuş hesapta (Firebase var, DB yok)
+ * birbirine ZIT cevap verirler. Bu fonksiyon iki kaynağı TEK cevapta birleştirir:
+ *
+ *   'registered' — DB satırı var. Hesap gerçektir; doğru kapı Login'dir.
+ *                  (Firebase'e bakılmaz bile: DB satırı Firebase UID'siyle
+ *                  doğar; DB varsa hesap vardır.)
+ *   'orphan'     — DB yok ama Firebase var. Yarım doğum: önceki bir kayıt
+ *                  denemesi Firebase hesabını yaratmış, POST /users'a
+ *                  ulaşamamış. Bu e-posta ne kayıt olabilir (Firebase
+ *                  email-already-in-use) ne giriş yapabilir (backend 404) —
+ *                  onarılmazsa KALICI kilitli.
+ *   'available'  — ikisi de yok; kayıt yolu açık.
+ */
+export type EmailIdentityState = 'registered' | 'orphan' | 'available';
+
+export async function getEmailIdentityState(email: string): Promise<EmailIdentityState> {
+  if (await existsByEmail(email)) return 'registered';
+  try {
+    await admin.auth().getUserByEmail(email);
+    return 'orphan';
+  } catch (error: unknown) {
+    if ((error as { code?: string })?.code === 'auth/user-not-found') return 'available';
+    // Firebase'e ulaşılamadıysa karar VERİLMEZ; hata yukarı akar ve istek
+    // 500 döner. "Emin değilken available say" kapıyı deler, "registered
+    // say" gerçek yeni kullanıcıyı kapıda çevirir — ikisi de yalandır.
+    throw error;
+  }
+}
+
+/**
  * Kullanıcıya doğrulama kodu gönderir.
  * - 4 haneli kod üretir ve kısa süreliğine Redis'te saklar.
  * - SMTP üzerinden e-posta ile gönderir.
+ * - `intent: 'signup'` ile gelen istekte e-posta ZATEN kayıtlıysa kod
+ *   GÖNDERİLMEZ; 200 + `status: 'registered'` döner (T0-8 kapısı).
  */
 export async function sendVerificationCodeHandler(req: Request, res: Response, next: NextFunction) {
   try {
     logger.info('auth.verification.code.start');
 
-    const { email } = req.body;
+    const { email, intent } = req.body;
+
+    // ── T0-8 KAYIT KAPISI ─────────────────────────────────────────────────
+    // Canlı vaka (2026-08-08): kayıtlı bir e-posta kayıt hunisine girdi,
+    // kod ALDI, kodu doğruladı, 5 ekran doldurdu ve EN SON adımda Firebase
+    // "email-already-in-use" ile çıkmaza düştü. Sistem doğruyu söylüyordu
+    // ama yanlış yerde ve çıkışsız. Kural: çakışma İLK adımda söylenir.
+    //
+    // Neden 200 ve neden hata değil: bu bir hata değil, CEVAPTIR — "bu
+    // e-postanın hesabı var, kapın Login". İstemci bu cevapla köprü çizer
+    // (Giriş yap + Şifremi unuttum). Signup bağlamında varlık bilgisi
+    // vermek endüstri standardıdır ve uç zaten verificationCodeLimiter
+    // ile e-posta-anahtarlı sınırlıdır.
+    //
+    // 'orphan' burada BİLEREK koddan geçirilir: posta kutusu sahipliği
+    // kanıtlanmadan yetim hesap hakkında hiçbir şey söylenmez ve hiçbir
+    // şey silinmez; onarım, kanıtın doğduğu yerde — kod onayında — yapılır.
+    if (intent === 'signup') {
+      const state = await getEmailIdentityState(email);
+      if (state === 'registered') {
+        logger.info('auth.signup.blocked_registered', { email });
+        res.status(200).json({
+          message: 'This email already has an account',
+          status: 'registered',
+        });
+        return;
+      }
+    }
 
     const code = randomInt(1000, 9999).toString();
     logger.debug('auth.verification.code.cached');
@@ -200,7 +263,7 @@ export async function sendVerificationCodeHandler(req: Request, res: Response, n
       });
     }
 
-    res.status(200).json({ message: 'Verification code is sended to ' + email });
+    res.status(200).json({ message: 'Verification code is sended to ' + email, status: 'sent' });
   } catch (error) {
     next(error);
   }
@@ -280,6 +343,37 @@ export async function confirmVerificationHandler(req: Request, res: Response, ne
         });
       }
       logger.info('auth.verify.pre-verify.success', { email });
+
+      // ── T0-8d YETİM HESAP ONARIMI ────────────────────────────────────────
+      // Bu noktada posta kutusu sahipliği KANITLANDI (kod doğru girildi).
+      // E-posta 'orphan' ise (Firebase hesabı var, DB satırı yok — yarım
+      // doğum), o Firebase hesabı SAHİBİNİN önünde duran bir enkazdır:
+      // kayıt "email-already-in-use" ile, giriş backend-404 ile ölür.
+      // Kanıt eldeyken enkaz kaldırılır; StartView'daki Firebase signUp
+      // temiz zeminde açılır.
+      //
+      // İKİ KORKULUK:
+      //   1. DB satırı VARSA asla silinmez — o gerçek bir hesaptır; Firebase
+      //      hesabını silmek gerçek kullanıcının girişini yok ederdi.
+      //      (getEmailIdentityState 'registered' döner, dal hiç girilmez.)
+      //   2. Onarım hatası confirm'i DÜŞÜRMEZ: işaret yazıldı, kullanıcı
+      //      akışa devam eder; en kötü ihtimalle eski çıkmaza StartView
+      //      köprüsü (Giriş yap) yakalar. Onarım bir iyileştirmedir,
+      //      kapı değil.
+      try {
+        const state = await getEmailIdentityState(email);
+        if (state === 'orphan') {
+          const fbUser = await admin.auth().getUserByEmail(email);
+          await admin.auth().deleteUser(fbUser.uid);
+          logger.info('auth.signup.orphan_recovered', { email, uid: fbUser.uid });
+        }
+      } catch (error) {
+        logger.warn('auth.signup.orphan_recovery_failed', {
+          email,
+          error: String((error as Error)?.message ?? error),
+        });
+      }
+
       res.status(200).json({ message: 'Email pre-verified' });
       return;
     }

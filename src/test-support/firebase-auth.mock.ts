@@ -230,6 +230,24 @@ export async function updateMockUser(
   return updatedUser;
 }
 
+/**
+ * Silme çağrılarının KAYDI. Mock'un DB-fallback'i yüzünden "kullanıcı hâlâ
+ * var mı" sorusu korkuluğu sınamaya yetmez (DB'li kullanıcı silinse bile
+ * bir sonraki arama onu DB'den diriltir). Testin sınadığı şey ÇAĞRININ
+ * kendisidir: yetimde deleteUser ÇAĞRILDI mı, DB'li hesapta ÇAĞRILMADI mı.
+ */
+export const deletedMockUids: string[] = [];
+
+export async function deleteMockUser(uid: string) {
+  const existingUser = await getExistingMockUserByUid(uid);
+  if (!existingUser) {
+    throw new FirebaseMockError('auth/user-not-found', 'User not found');
+  }
+  usersByUid.delete(existingUser.uid);
+  uidByEmail.delete(existingUser.email);
+  deletedMockUids.push(existingUser.uid);
+}
+
 export const firebaseAdminMock = {
   apps: [{ name: 'firebase-auth-mock' }],
   credential: {
@@ -258,6 +276,12 @@ export const firebaseAdminMock = {
       };
     },
     revokeRefreshTokens: async (_uid: string) => undefined,
+    // T0-8d yetim onarımı bu çağrıya dayanır. DİKKAT: mock'un DB-fallback'i
+    // (loadUserFromDatabaseByUid) yüzünden DB satırı olan bir kullanıcıyı
+    // "silmek" yalnız bellek kaydını düşürür; bir sonraki arama DB'den yeniden
+    // yükler. Bu, üretimdeki korkuluğun (DB'li hesap asla silinmez) mock'taki
+    // doğal karşılığıdır — test bunu ayrıca sınar.
+    deleteUser: async (uid: string) => deleteMockUser(uid),
   }),
 };
 

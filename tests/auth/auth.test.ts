@@ -22,6 +22,9 @@ const TEST_USERNAME = 'emailverifyuser';
 // boş bir `sendMail` geçiyordu. O hayalet üzerinde yapılan `mockImplementationOnce`
 // hiçbir şeyi değiştirmiyor, testler de sessizce "yeşil" görünüyordu.
 import nodemailerMock, { sendMail as sendMailMock } from '../../__mocks__/nodemailer';
+// T0-8 testleri Firebase-mock'un iç kayıtlarına bakar: yetim sahnesi kurmak
+// (ensureMockUserByEmail) ve silme çağrısını kanıtlamak (deletedMockUids) için.
+import * as firebaseMock from '../../src/test-support/firebase-auth.mock';
 
 describe('Auth Flow test', () => {
   beforeAll(async () => {
@@ -591,6 +594,116 @@ describe('Auth Flow test', () => {
         .set('X-Forwarded-For', LOCKED_IP)
         .send({ email: TEST_EMAIL, code: freshCode, type: 'pre-verify' });
       expect(res.status).toBe(200);
+    });
+  });
+
+  // ─── T0-8 KAYIT KAPISI (2026-08-08 canlı vakası) ─────────────────────────────
+  //
+  // Yaşanan: kayıtlı bir e-posta kayıt hunisine girdi, kod ALDI, doğruladı,
+  // 5 ekran doldurdu ve EN SON adımda "email-already-in-use" çıkmazına düştü.
+  // Kural: çakışma İLK adımda söylenir; yetim hesap (Firebase var / DB yok)
+  // kod kanıtıyla onarılır. Bu blok her iki kuralı da kilitler.
+
+  describe('T0-8: POST /auth/verifications (intent: signup) — kayıt kapısı', () => {
+    it('kayıtlı e-posta signup kodu ALAMAZ: 200 + status registered, kod yazılmaz, mektup gitmez', async () => {
+      // Önceki testler TEST_EMAIL'e kod bırakmış olabilir — sahne temizlenir;
+      // bu test "kod YAZILMADI" iddiasını ancak temiz zeminde kanıtlar.
+      await redisService.delCache(getVerificationKey(TEST_EMAIL));
+      const mailCallsBefore = sendMailMock.mock.calls.length;
+
+      const res = await request(app)
+        .post('/auth/verifications')
+        .send({ email: TEST_EMAIL, intent: 'signup' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.status).toBe('registered');
+      expect(await getCache<string>(getVerificationKey(TEST_EMAIL))).toBeNull();
+      expect(sendMailMock.mock.calls.length).toBe(mailCallsBefore);
+    });
+
+    it('müsait e-posta signup ile normal akar: kod yazılır + status sent', async () => {
+      const FRESH = 'freshsignup@cryptohighway.com';
+      const res = await request(app)
+        .post('/auth/verifications')
+        .send({ email: FRESH, intent: 'signup' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.status).toBe('sent');
+      const code = await getCache<string>(getVerificationKey(FRESH));
+      expect(code).toHaveLength(4);
+    });
+
+    it("intent'siz istek kayıtlı e-postaya da kod gönderir (şifre-sıfırlama yolu regresyonsuz)", async () => {
+      // Aynı ucu Forgot Password da kullanır; kapı YALNIZ signup niyetine
+      // bakar. intent göndermeyen eski istemci ve reset akışı değişmemeli.
+      await redisService.delCache(getVerificationKey(TEST_EMAIL));
+
+      const res = await request(app).post('/auth/verifications').send({ email: TEST_EMAIL });
+
+      expect(res.status).toBe(200);
+      expect(await getCache<string>(getVerificationKey(TEST_EMAIL))).toHaveLength(4);
+    });
+  });
+
+  describe('T0-8d: yetim hesap onarımı — pre-verify kanıtıyla', () => {
+    it('yetim Firebase hesabı, kod kanıtıyla temizlenir (deleteUser çağrılır)', async () => {
+      const ORPHAN = 'orphanrepair@cryptohighway.com';
+      // Yarım doğum sahnesi: Firebase-mock'ta hesap VAR, DB'de satır YOK.
+      const orphanUser = await firebaseMock.ensureMockUserByEmail(ORPHAN);
+
+      const sendRes = await request(app)
+        .post('/auth/verifications')
+        .send({ email: ORPHAN, intent: 'signup' });
+      // Yetim kapıdan GEÇER: sahiplik kanıtlanmadan ne bilgi verilir ne silinir.
+      expect(sendRes.body.status).toBe('sent');
+
+      const code = await getCache<string>(getVerificationKey(ORPHAN));
+      const confirmRes = await request(app)
+        .post('/auth/verifications/confirm')
+        .send({ email: ORPHAN, code, type: 'pre-verify' });
+
+      expect(confirmRes.status).toBe(200);
+      expect(await getCache<string>(getPreVerifiedKey(ORPHAN))).toBe('true');
+      expect(firebaseMock.deletedMockUids).toContain(orphanUser.uid);
+      // Enkaz gerçekten kalkmış: Firebase-mock artık bu e-postayı tanımıyor.
+      await expect(firebaseMock.getMockUserByEmail(ORPHAN)).rejects.toMatchObject({
+        code: 'auth/user-not-found',
+      });
+    });
+
+    it('kanıt yoksa dokunulmaz: yanlış kod yetimi SİLMEZ', async () => {
+      const ORPHAN = 'orphanuntouched@cryptohighway.com';
+      const orphanUser = await firebaseMock.ensureMockUserByEmail(ORPHAN);
+
+      await request(app).post('/auth/verifications').send({ email: ORPHAN, intent: 'signup' });
+      const realCode = await getCache<string>(getVerificationKey(ORPHAN));
+      const wrongCode = realCode === '9999' ? '1111' : '9999';
+
+      const confirmRes = await request(app)
+        .post('/auth/verifications/confirm')
+        .send({ email: ORPHAN, code: wrongCode, type: 'pre-verify' });
+
+      expect(confirmRes.status).toBe(400);
+      expect(firebaseMock.deletedMockUids).not.toContain(orphanUser.uid);
+      await expect(firebaseMock.getMockUserByEmail(ORPHAN)).resolves.toMatchObject({
+        uid: orphanUser.uid,
+      });
+    });
+
+    it("DB'li hesap ASLA silinmez: kayıtlı e-posta pre-verify geçse bile deleteUser çağrılmaz", async () => {
+      // TEST_EMAIL seed'de DB satırıyla var = 'registered'. Onarım dalı
+      // yalnız 'orphan' durumunda girilir; DB'li hesabın Firebase kaydını
+      // silmek gerçek kullanıcının girişini yok ederdi.
+      await request(app).post('/auth/verifications').send({ email: TEST_EMAIL });
+      const code = await getCache<string>(getVerificationKey(TEST_EMAIL));
+
+      const dbUser = await firebaseMock.getMockUserByEmail(TEST_EMAIL);
+      const confirmRes = await request(app)
+        .post('/auth/verifications/confirm')
+        .send({ email: TEST_EMAIL, code, type: 'pre-verify' });
+
+      expect(confirmRes.status).toBe(200);
+      expect(firebaseMock.deletedMockUids).not.toContain(dbUser.uid);
     });
   });
 });

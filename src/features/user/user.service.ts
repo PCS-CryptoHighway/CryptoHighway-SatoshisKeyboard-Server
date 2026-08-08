@@ -293,8 +293,15 @@ export async function existsByUsername(username: string) {
 }
 
 export async function existsByEmail(email: string) {
-  const user = await prisma.user.findUnique({
-    where: { email },
+  // YAZIMDAN BAĞIMSIZ (2026-08-08, T0-8 korkuluk testinin yakaladığı açık):
+  // e-posta kimliği büyük/küçük harf taşımaz ama DB araması birebir yapılırsa
+  // taşır. Firebase kendi tarafında normalize eder; burası ham yazımla
+  // ararsa ikisi AYNI hesaba zıt cevap verir ve "DB'de yok + Firebase'de
+  // var" sahte-yetim doğar — yetim onarımı da GERÇEK kullanıcının Firebase
+  // kaydını silerdi. 2026-08-05 "büyük harfli e-posta kayıt katiliydi"
+  // sınıfının sunucu tarafındaki son ayağı budur.
+  const user = await prisma.user.findFirst({
+    where: { email: { equals: email.trim(), mode: 'insensitive' } },
     select: { id: true },
   });
   return Boolean(user);
