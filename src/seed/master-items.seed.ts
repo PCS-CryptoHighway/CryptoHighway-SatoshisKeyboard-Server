@@ -1,3 +1,18 @@
+/**
+ * ⚠️ MÜHÜRLÜ DOSYA — KARAR NOTU (T0-7, 2026-08-08)
+ *
+ * Bu dosya HİÇBİR npm script'ine bağlı değildi ve hiçbir hattan çağrılmıyordu.
+ * İçindeki ULTIMATE_MASTER + refinement scroll tanımları bu yüzden yeni
+ * ortamlarda DOĞMUYORDU — canlıda elle onarılan "ULTIMATE_MASTER not found"
+ * grant hatasının kök nedeni buydu.
+ *
+ * İçerik `src/seed/start.ts#seedMasterItems`e (kanonik hat, `seed:single`)
+ * TAŞINDI; sözleşme `tests/seed/grant-catalog.test.ts` ile kilitli. Bu dosya
+ * BİLGİ olarak korunur (transform-don't-delete): buradaki genişletilmiş
+ * açıklama metinleri (APS/OMEGATSU formül detayları) ileride item detay
+ * copy'sine kaynaklık edebilir. YENİ item buraya EKLENMEZ — kanonik hat
+ * start.ts'tir; buraya eklenen her şey yine doğmaz.
+ */
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();

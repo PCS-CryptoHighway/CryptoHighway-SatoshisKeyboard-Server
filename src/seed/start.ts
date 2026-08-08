@@ -219,7 +219,7 @@ async function seedUserRoles() {
   }
 }
 
-async function seedGames() {
+export async function seedGames() {
   const games = readSeed<
     Array<{
       id: string;
@@ -272,7 +272,7 @@ async function seedGames() {
   }
 }
 
-async function seedCategories() {
+export async function seedCategories() {
   const categories = readSeed<Array<{ id: string; gameId?: string | null; name: string }>[number]>(
     'category.seed.json',
   );
@@ -303,7 +303,7 @@ async function seedCategories() {
   }
 }
 
-async function seedItems() {
+export async function seedItems() {
   const items = readSeed<
     Array<{
       id: string;
@@ -365,33 +365,67 @@ async function seedItems() {
   }
 }
 
-async function seedMasterItems() {
+export async function seedMasterItems() {
   const lfaGame = await prisma.game.findFirst({ where: { gameCode: 'LFA' } });
+  // T0-7 (2026-08-08): ULTIMATE_MASTER ve iki refinement scroll'u buraya
+  // taşındı. Eskiden yalnız `master-items.seed.ts` dosyasındaydılar ve o
+  // dosya HİÇBİR npm script'ine bağlı değildi — yeni ortam kurulduğunda
+  // Ultimate abonelik grant'i "ULTIMATE_MASTER not found" ile ölüyordu
+  // (canlıda elle onarılan üretim eksiğinin kök nedeni buydu) ve starter
+  // pack + daily-return scroll'suz kalıyordu. Kanonik seed artık grant
+  // kataloğunun İSTEDİĞİ her kodu üretir; `tests/seed/grant-catalog.test.ts`
+  // bu sözleşmeyi config'lerden TÜRETEREK kilitler (elle liste yok).
   const masterItems = [
     {
       itemCode: 'APS_MASTER',
       name: 'APSMaster',
       description: 'Amplifies damage based on your current APS. Limit equals item level.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433055.png',
+      consumable: false,
     },
     {
       itemCode: 'OMEGATSU_MASTER',
       name: 'OmegatsuMaster',
       description: 'Multiplies damage during Omegatsu boss phase. Level determines multiplier.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433060.png',
+      consumable: false,
     },
     {
       itemCode: 'FIRE_MASTER',
       name: 'FireMaster',
       description: 'Every 10 APS drops a fire charge. Each charge deals auto-combo damage every 0.1s. 100s lifetime.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/785/785116.png',
+      consumable: false,
+    },
+    {
+      itemCode: 'ULTIMATE_MASTER',
+      name: 'Ultimate Master',
+      description: 'The supreme artifact for LFA. Massive USD multiplier on every claim.',
+      imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433048.png',
+      consumable: false,
+    },
+    {
+      itemCode: 'REFINEMENT_BOOST_SCROLL',
+      name: 'Refinement Boost Scroll',
+      description:
+        'Increases the success chance of your next refinement attempt. Use up to 5 per try.',
+      imageUrl: 'https://cdn-icons-png.flaticon.com/512/3306/3306631.png',
+      consumable: true,
+    },
+    {
+      itemCode: 'REFINEMENT_COPY_SCROLL',
+      name: 'Refinement Copy Scroll',
+      description:
+        'A special scroll that acts as a duplicate of the item you are refining. Required for Paragon levels.',
+      imageUrl: 'https://cdn-icons-png.flaticon.com/512/3306/3306640.png',
+      consumable: true,
     },
   ];
   for (const item of masterItems) {
     await prisma.item.upsert({
       where: { itemCode: item.itemCode },
       update: {},
-      create: { ...item, status: 'ACTIVE', consumable: false, gameId: lfaGame?.id ?? null },
+      create: { ...item, status: 'ACTIVE', gameId: lfaGame?.id ?? null },
     });
   }
 }
@@ -1247,6 +1281,10 @@ async function main() {
     await startSeed();
   }
 }
+// T0-7 — bu dosya artık HEM script HEM modüldür: grant-katalog testi
+// (tests/seed/grant-catalog.test.ts) kanonik seed fonksiyonlarını import
+// eder. Guard olmadan import ANINDA tüm seed'i çalıştırırdı.
+if (require.main === module) {
 main()
   .catch((error) => {
     console.error('Seed islemi sirasinda hata olustu:', error);
@@ -1255,3 +1293,4 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
+}

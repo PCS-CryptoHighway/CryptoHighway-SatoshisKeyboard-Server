@@ -38,7 +38,9 @@ const EARLY_USER_REWARD_GOLD = new Decimal('3000');
 // KEYBOARD_REQUIRED; leverage = level + 1, level 0 = 1x). APS/OMEGATSU çıktı —
 // daha önce grant edilenlerde kalır, oyun içinden hâlâ edinilebilirler
 // (badge.blueprint.ts eski üçlüyü istemeye devam eder; bilinçli ürün kararı).
-const EARLY_USER_REWARD_ITEMS = ['FIRE_MASTER', 'KEYBOARD', 'REFINE_MASTER'];
+// T0-7: export — grant-katalog testi (tests/seed/grant-catalog.test.ts) bu
+// listeyi kanonik seed'e karşı sınar; elle kopyalanmış liste drift üretir.
+export const EARLY_USER_REWARD_ITEMS = ['FIRE_MASTER', 'KEYBOARD', 'REFINE_MASTER'];
 const BASIC_APPLE_PRODUCT_ID = 'com.cryptohighway.sub.basic';
 
 export const tryGrantEarlyUserReward = async (userId: string) => {
