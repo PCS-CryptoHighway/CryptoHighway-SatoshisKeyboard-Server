@@ -42,6 +42,8 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
   // (`bot.runner.botsEnabled`) — döngünün sahibi bir kullanıcı değil sistemdir.
   // MİSAFİR S3 — kayıtsız giriş; kapalı doğar (kapılar S2'de zaten canlı).
   { key: 'GUEST_ENABLED', description: 'Misafir girişi — anonim oturum + sunucu kod adı; para/ödül S2 kapılarıyla kilitli' },
+  // MİSAFİR S4 — isim töreni; kapalı doğar. Kill-switch sırası: önce GUEST, sonra bu.
+  { key: 'IDENTITY_CLAIM_ENABLED', description: 'İsim töreni — ilk isim kazanılmış+bedava (Omegatsu/manuel kapanış tanığı), sonrakiler Gold bedelli' },
   { key: 'BOTS_ENABLED', description: 'Bot oyuncular — dünyayı canlı gösterir; ödül dağıtımlarında elenir' },
 ];
 

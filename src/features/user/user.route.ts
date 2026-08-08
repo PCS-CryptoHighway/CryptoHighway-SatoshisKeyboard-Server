@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import {
   createGuestUserHandler,
   linkGuestAccountHandler,
@@ -10,7 +11,10 @@ import {
   getUserSubscriptionsHandler,
   listUsersHandler,
   updateUserHandler,
+  getIdentityClaimHandler,
+  claimIdentityHandler,
 } from './user.controller';
+import { AuthRequest } from '../../core/types/request';
 import { validator } from '../../core/middlewares/validator';
 import { createUserSchema, createGuestUserSchema, updateUserSchema } from './user.schema';
 import storeRouter from './store/user.store.route';
@@ -111,6 +115,18 @@ router.post('/', validator(createUserSchema), createUserHandler);
 // requirePermission YOK: mevcut POST / de taşımıyor; authenticator arkasında.
 router.post('/guest', validator(createGuestUserSchema), createGuestUserHandler);
 router.post('/me/link', linkGuestAccountHandler);
+
+// MİSAFİR S4 — isim töreni. POST uid-anahtarlı limitlidir (tasarım §2.3
+// madde 8): global 300/dk limiti tek kullanıcının kullanıcı-adı uzayını
+// taramasını durdurmaz. "İlk bedava isim" tekliği limit'le değil
+// identityNamedAt ile kilitlidir — limit yalnız tarama gürültüsünü keser.
+const identityClaimLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: process.env.NODE_ENV === 'test' ? 10000 : 10,
+  keyGenerator: req => (req as AuthRequest).user?.uid ?? req.ip ?? 'anon',
+});
+router.get('/me/identity-claim', getIdentityClaimHandler);
+router.post('/me/identity-claim', identityClaimLimiter, claimIdentityHandler);
 /**
  * @openapi
  * /users/{id}:

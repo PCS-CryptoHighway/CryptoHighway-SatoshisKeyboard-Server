@@ -44,7 +44,14 @@ export type EconomyMutationKind =
   | 'SUBSCRIPTION_STIPEND'
   | 'ADMIN_ADJUSTMENT'
   /** REFORGE TRIAL başlangıç kaydı — currency YOK (audit + idempotency + KPI). */
-  | 'TRIAL_GRANT';
+  | 'TRIAL_GRANT'
+  /**
+   * MİSAFİR S4 — bedelli isim değişikliği audit satırı. Gold düşümü
+   * `consumeUserItemByCode` ile aynı transaction'da yapılır (trade-fee
+   * deseni; applyMutation negatif Gold'u reddettiği için buradan geçmez);
+   * bu kayıt bedelin İZİ + replay korumasıdır.
+   */
+  | 'IDENTITY_RENAME';
 
 /** Paranın GİRİŞ kapısı — P1X-satılmaz invariantının anahtarı. */
 export type EconomyMutationSource =

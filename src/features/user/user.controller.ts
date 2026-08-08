@@ -19,6 +19,7 @@ import { getPreVerifiedKey } from '../../utils/redisKey';
 import admin from '../../core/config/firebase';
 import { HttpError } from '../../core/types/error';
 import { createGuestUser, linkGuestAccount } from './guest.service';
+import { getIdentityClaim, claimIdentity } from './identity-claim.service';
 import logger from '../../core/config/logger';
 
 /** Kimliği doğrulanmış kullanıcıyı oluşturur. */
@@ -134,6 +135,36 @@ export async function linkGuestAccountHandler(req: AuthRequest, res: Response, n
       identities: (tokenUser.firebase?.identities as Record<string, string[]> | undefined) ?? null,
     });
     res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * MİSAFİR S4 (§2.3) — isim töreni durumu. Flag kapalıyken { enabled:false }
+ * dışında hiçbir bilgi sızmaz (daily-return deseni).
+ */
+export async function getIdentityClaimHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const tokenUser = req.user;
+    if (!tokenUser) throw new HttpError(401, 'Unauthorized');
+    const data = await getIdentityClaim(tokenUser.uid);
+    res.status(200).json({ data });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * MİSAFİR S4 (§2.3) — isim töreni talebi: ilk isim tanıkla bedava,
+ * sonrakiler Gold bedelli. Doğrulama serviste (ortak usernameSchema).
+ */
+export async function claimIdentityHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const tokenUser = req.user;
+    if (!tokenUser) throw new HttpError(401, 'Unauthorized');
+    const data = await claimIdentity(tokenUser.uid, req.body?.username);
+    res.status(200).json({ data });
   } catch (error) {
     next(error);
   }
