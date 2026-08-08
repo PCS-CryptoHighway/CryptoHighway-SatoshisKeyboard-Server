@@ -59,7 +59,9 @@ const loadUserFromDatabaseByEmail = async (email: string): Promise<MockAuthUser 
     },
   });
 
-  if (!dbUser) return null;
+  // MİSAFİR S1 — email artık nullable: e-postasız satır (misafir) parola
+  // kimliği TAŞIMAZ; mock da onu e-posta dünyasına yüklemez.
+  if (!dbUser?.email) return null;
 
   return cacheUser({
     uid: dbUser.id,
@@ -79,7 +81,7 @@ const loadUserFromDatabaseByUid = async (uid: string): Promise<MockAuthUser | nu
     },
   });
 
-  if (!dbUser) return null;
+  if (!dbUser?.email) return null;
 
   return cacheUser({
     uid: dbUser.id,
