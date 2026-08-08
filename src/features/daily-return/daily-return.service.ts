@@ -19,6 +19,7 @@
  */
 
 import { Prisma } from '@prisma/client';
+import { assertLinkedAccount } from '../user/account-link.guard';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
@@ -128,6 +129,8 @@ export async function claimDaily(
   if (!(await isDailyEnabled(userId))) {
     throw new HttpError(403, 'Daily return is not available', undefined, 'NOT_AVAILABLE');
   }
+  // MİSAFİR S2 — ÇEKEN ödül kapısı (bugün no-op).
+  await assertLinkedAccount(userId);
 
   const todayKey = toUtcMidnight(now);
   const yesterdayKey = new Date(todayKey.getTime() - DAY_MS);

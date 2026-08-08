@@ -14,6 +14,7 @@
  */
 
 import { Prisma } from '@prisma/client';
+import { assertLinkedAccount } from '../user/account-link.guard';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
@@ -176,6 +177,8 @@ export async function claimQuest(
 ): Promise<QuestClaimResult> {
   const flags = await evaluateFlagsForUser(userId);
   if (!flags.QUESTS_ENABLED?.enabled) throw new HttpError(404, 'Quests not available');
+  // MİSAFİR S2 — ÇEKEN ödül kapısı (bugün no-op).
+  await assertLinkedAccount(userId);
 
   const def = await prisma.questDefinition.findUnique({ where: { code: questCode } });
   if (!def || !def.active) throw new HttpError(404, 'Quest not found');

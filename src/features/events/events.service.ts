@@ -21,7 +21,7 @@ import { HttpError } from '../../core/types/error';
 import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 import { applyMutation, EconomyItemGrant } from '../memoryCore/economy.service';
 import { utcWeekKey } from '../orders/orders.service';
-import { getBotUserIds } from '../bots/bot.identity';
+import { getExcludedRewardUserIds } from '../user/account-link.guard';
 
 const LIVE_EVENT_LEADERBOARD_CHANNEL = 'liveEvent:leaderboard';
 
@@ -331,7 +331,8 @@ export async function settleEvent(eventId: string, now: Date = new Date()): Prom
     // İŞGAL EDEMEZ. `UserLiveEventEntry`'de `user` ilişkisi tanımlı olmadığı
     // için filtre kimlik kümesiyle yapılır. `take` botlar elendikten SONRA
     // uygulanır — yoksa listenin başındaki botlar gerçek oyuncuları kırpardı.
-    const botIds = await getBotUserIds();
+    // MİSAFİR S2 — dışlama kümesi artık bot ∪ misafir (aynı null semantiği).
+    const botIds = await getExcludedRewardUserIds();
     const rankedRaw = await prisma.userLiveEventEntry.findMany({
       where: {
         eventId,

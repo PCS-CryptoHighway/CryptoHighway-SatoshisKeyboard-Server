@@ -6,7 +6,8 @@ import { prismaProblems } from '../../../utils/problems';
 import { grantReward } from '../../reward/reward.service';
 import { resolvePeriodDates } from '../../../utils/time';
 import { sendNotificationEvent } from '../../notification/notification.queue';
-import { getBotUserIds, withoutBots } from '../../bots/bot.identity';
+import { withoutBots } from '../../bots/bot.identity';
+import { getExcludedRewardUserIds } from '../../user/account-link.guard';
 
 /**
  * Creates a new Reward Config with validation to prevent duplicates.
@@ -274,7 +275,8 @@ export const distributeLeaderboardRewards = async (
     // Düşürüp YENİDEN sıralıyoruz (`rank` yeniden yazılır): bir bot 1. sıradaysa
     // 2. sıradaki insan 1. sıranın ödülünü alır. Bot sıra da işgal etmemeli —
     // yoksa insandan gerçek değer çalınmış olur.
-    const botIds = await getBotUserIds();
+    // MİSAFİR S2 — dışlama kümesi artık bot ∪ misafir (aynı null semantiği).
+    const botIds = await getExcludedRewardUserIds();
     if (!botIds) {
       logger.warn('leaderboard.reward.bot_identity_unavailable', { leaderboardId });
     }

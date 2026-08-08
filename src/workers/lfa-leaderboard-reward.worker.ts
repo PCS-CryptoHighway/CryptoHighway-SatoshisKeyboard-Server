@@ -2,7 +2,8 @@ import redisClient from "../core/config/redis";
 import prisma from "../core/config/db";
 import logger from "../core/config/logger";
 import cron from "node-cron";
-import { getBotUserIds, withoutBots } from "../features/bots/bot.identity";
+import { withoutBots } from "../features/bots/bot.identity";
+import { getExcludedRewardUserIds } from "../features/user/account-link.guard";
 
 /**
  * LFA Leaderboard Reward Worker
@@ -114,7 +115,8 @@ async function processLeaderboardRewards(leaderboardKey: string, period: string)
         // 1. sıranın ödülünü alır. "Bot ödül almasın" yeterli değil; bot sıra
         // da işgal etmemeli — yoksa insandan gerçek değer çalınır. Buradaki
         // ödüller oyunun en pahalı nesneleri (rank 1 = Primal 11010).
-        const botIds = await getBotUserIds();
+        // MİSAFİR S2 — dışlama kümesi artık bot ∪ misafir (aynı null semantiği).
+        const botIds = await getExcludedRewardUserIds();
         if (!botIds) {
             logger.warn('[LFA Reward] bot kimlikleri okunamadı — filtre uygulanmadan devam ediliyor', {
                 period,

@@ -4,6 +4,7 @@ import logger from '../../core/config/logger';
 import { ErrorCode, HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import storeProviderService from '../store-provider';
+import { assertLinkedAccount } from '../user/account-link.guard';
 import prisma from '../../core/config/db';
 import { PaymentProvider, PurchaseStatus, PurchaseType } from '@prisma/client';
 import { addItemToUser, addItemToUserWithQuantity } from '../item/item.service';
@@ -67,6 +68,8 @@ export const purchase = async (data: unknown) => {
   try {
     ensurePermission('purchase/CREATE', { allowRoles: ['USER'] });
     const command = validate(createPurhaseCommandSchema, data);
+    // MİSAFİR S2 kapısı — bağlanmamış hesap parayla temas edemez (bugün no-op).
+    await assertLinkedAccount(command.userId);
     logger.debug('purchase.start', { command });
     let providerProductId: string;
     let transactionPayload: TransactionPayload;

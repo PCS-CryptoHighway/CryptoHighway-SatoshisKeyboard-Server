@@ -18,6 +18,7 @@
  */
 
 import { Prisma } from '@prisma/client';
+import { assertLinkedAccount } from '../user/account-link.guard';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
@@ -268,6 +269,8 @@ export async function claimReward(
   track: string,
   now: Date = new Date(),
 ): Promise<SeasonClaimResult> {
+  // MİSAFİR S2 — ÇEKEN ödül kapısı (bugün no-op).
+  await assertLinkedAccount(userId);
   if (!(await seasonEnabled(userId))) throw new HttpError(404, 'Season not available');
   if (track !== TRACK_FREE && track !== TRACK_PREMIUM) {
     throw new HttpError(400, 'Invalid track');
@@ -338,6 +341,8 @@ export async function claimAll(
   userId: string,
   now: Date = new Date(),
 ): Promise<{ granted: SeasonClaimResult[] }> {
+  // MİSAFİR S2 — ÇEKEN ödül kapısı (bugün no-op).
+  await assertLinkedAccount(userId);
   const home = await getSeasonHome(userId, now);
   if (!home.available || !home.tiers) return { granted: [] };
 

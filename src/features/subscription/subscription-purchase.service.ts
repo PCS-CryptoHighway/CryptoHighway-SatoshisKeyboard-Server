@@ -1,3 +1,4 @@
+import { assertLinkedAccount } from '../user/account-link.guard';
 import prisma from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
@@ -26,6 +27,8 @@ export const purchaseSubscription = async (data: {
     }
 
     const userId = ctx.userId;
+    // MİSAFİR S2 kapısı — bağlanmamış hesap abonelik satın alamaz (bugün no-op).
+    await assertLinkedAccount(userId);
     const { storeProductId, receipt, provider } = data;
 
     logger.debug('subscription.purchase.start', { userId, storeProductId, provider });
