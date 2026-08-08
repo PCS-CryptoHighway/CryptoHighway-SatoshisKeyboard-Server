@@ -258,17 +258,48 @@ export const handleRewardEvent = async (payload: RewardEventPayload) => {
 };
 
 const handleUserCreated = async (userId: string) => {
+  // Kampanya HERKESE açılır — per-user satır, ortak kontenjan tüketmez
+  // (R2 doğrulaması: findActiveNewUserRewardCampaign + per-user upsert).
   await createUserRewardCampaignForUser(userId);
 
-  await checkAndGrantFirstNUsersReward(userId);
+  // MİSAFİR S3 kapısı — iki KONTENJAN yolu misafirde ATLANIR:
+  //  - checkAndGrantFirstNUsersReward: e-postaya hiç bakmaz, slotu atomik
+  //    tüketir ve GERİ ALMAZ → misafir açılışı 10.000'lik kontenjanı yakardı.
+  //  - tryGrantEarlyUserReward: email null olduğu için zaten kendi kapısında
+  //    dönerdi; açık atlama NİYETİ belgeler.
+  // İkisi de ancak kalıcı kimliğe bağlanınca açılır (handleGuestLinked).
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { isGuest: true },
+  });
+  if (user?.isGuest === true) {
+    // Yalnız KONTENJAN yolları atlanır — kampanya açıldı, aşağıdaki
+    // karşılama bildirimi de misafire AYNEN gider (tam oyuncu muamelesi).
+    logger.info('reward.userCreated.guest_quota_paths_skipped', { userId });
+  } else {
+    await checkAndGrantFirstNUsersReward(userId);
 
-  await tryGrantEarlyUserReward(userId);
+    await tryGrantEarlyUserReward(userId);
+  }
 
   await sendNotificationEvent({
     userId,
     topic: NotificationTopic.SYSTEM,
     templateKey: 'daily_reward_welcome',
   });
+};
+
+/**
+ * MİSAFİR S3 (§2.2 adım 3) — kalıcı kimliğe bağlanma anı: yaratılışta
+ * atlanan iki kontenjan yolu TAM BURADA açılır. Çağıran (linkGuestAccount)
+ * updateMany count===1 garantisiyle çağırır → çift ödül yapısal imkânsız;
+ * yine de her iki fonksiyon kendi idempotency'sini taşır (early-user
+ * self-heal + firstN unique).
+ */
+export const handleGuestLinked = async (userId: string) => {
+  await checkAndGrantFirstNUsersReward(userId);
+
+  await tryGrantEarlyUserReward(userId);
 };
 
 const processRewardTask = async (

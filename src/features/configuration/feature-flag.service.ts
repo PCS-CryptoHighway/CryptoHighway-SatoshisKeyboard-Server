@@ -40,6 +40,8 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
   { key: 'TME_ENABLED', description: 'TRUE MIND (TME) — plan/borç/mind league; hiçbir para birimi vermez' },
   // Bot oyuncular. Bu bayrak KULLANICI-BAZLI değil GLOBAL okunur
   // (`bot.runner.botsEnabled`) — döngünün sahibi bir kullanıcı değil sistemdir.
+  // MİSAFİR S3 — kayıtsız giriş; kapalı doğar (kapılar S2'de zaten canlı).
+  { key: 'GUEST_ENABLED', description: 'Misafir girişi — anonim oturum + sunucu kod adı; para/ödül S2 kapılarıyla kilitli' },
   { key: 'BOTS_ENABLED', description: 'Bot oyuncular — dünyayı canlı gösterir; ödül dağıtımlarında elenir' },
 ];
 

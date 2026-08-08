@@ -9,7 +9,7 @@ import {
   listUsers,
 } from './user.service';
 import { listItemRequestSchema } from '../../core/types/schema';
-import { toCreateCommand, toUpdateCommand } from './user.mapper';
+import { toCreateCommand, toUpdateCommand, assertAdult } from './user.mapper';
 import {
   getUserActiveSubscription,
   getUserSubscriptions,
@@ -17,6 +17,8 @@ import {
 import { delCache, getCache } from '../../core/services/redis.service';
 import { getPreVerifiedKey } from '../../utils/redisKey';
 import admin from '../../core/config/firebase';
+import { HttpError } from '../../core/types/error';
+import { createGuestUser, linkGuestAccount } from './guest.service';
 import logger from '../../core/config/logger';
 
 /** Kimliği doğrulanmış kullanıcıyı oluşturur. */
@@ -87,6 +89,51 @@ export async function createUserHandler(req: AuthRequest, res: Response, next: N
       }
     }
     res.status(created ? 201 : 200).json({ data });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * MİSAFİR S3 (§2.1) — anonim oturumdan misafir oyuncu yaratır. Kod adı
+ * sunucudan; flag kapalıyken 403 GUEST_DISABLED (karanlık doğar).
+ */
+export async function createGuestUserHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const tokenUser = req.user;
+    if (!tokenUser) throw new HttpError(401, 'Unauthorized');
+    const { platform, birthDate } = req.body;
+    const parsedBirthDate = assertAdult(birthDate);
+    const { data, created } = await createGuestUser({
+      uid: tokenUser.uid,
+      tokenEmail: tokenUser.email ?? null,
+      provider: tokenUser.firebase?.sign_in_provider ?? 'anonymous',
+      platform,
+      birthDate: parsedBirthDate,
+    });
+    // POST /users sözleşmesiyle aynı: 201 = doğdu, 200 = idempotent tekrar.
+    res.status(created ? 201 : 200).json({ data });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * MİSAFİR S3 (§2.2) — misafiri kalıcı kimliğe bağlar. Gövdesiz: her şey
+ * TOKEN'dan okunur; atomik updateMany tek-geçiş garantisi verir.
+ */
+export async function linkGuestAccountHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const tokenUser = req.user;
+    if (!tokenUser) throw new HttpError(401, 'Unauthorized');
+    const result = await linkGuestAccount({
+      uid: tokenUser.uid,
+      tokenEmail: tokenUser.email ?? null,
+      emailVerified: tokenUser.email_verified === true,
+      provider: tokenUser.firebase?.sign_in_provider ?? 'password',
+      identities: (tokenUser.firebase?.identities as Record<string, string[]> | undefined) ?? null,
+    });
+    res.status(200).json({ data: result });
   } catch (error) {
     next(error);
   }

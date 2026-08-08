@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import {
+  createGuestUserHandler,
+  linkGuestAccountHandler,
   createUserHandler,
   deleteUserHandler,
   getUserHandler,
@@ -10,7 +12,7 @@ import {
   updateUserHandler,
 } from './user.controller';
 import { validator } from '../../core/middlewares/validator';
-import { createUserSchema, updateUserSchema } from './user.schema';
+import { createUserSchema, createGuestUserSchema, updateUserSchema } from './user.schema';
 import storeRouter from './store/user.store.route';
 import itemRouter from './item/user.item.route';
 import notificationRouter from './notification/user.notification.route';
@@ -105,6 +107,10 @@ const router = Router();
  *               $ref: '#/components/schemas/ListResponse'
  */
 router.post('/', validator(createUserSchema), createUserHandler);
+// MİSAFİR S3 (§2.1/§2.2) — /:id kalıplarından ÖNCE mount (yol yakalanmasın).
+// requirePermission YOK: mevcut POST / de taşımıyor; authenticator arkasında.
+router.post('/guest', validator(createGuestUserSchema), createGuestUserHandler);
+router.post('/me/link', linkGuestAccountHandler);
 /**
  * @openapi
  * /users/{id}:

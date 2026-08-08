@@ -68,6 +68,21 @@ export const createUserSchema = z.object({
   }),
 });
 
+/**
+ * MİSAFİR S3 (§2.1) — misafir yaratılış isteği. createUserSchema'ya
+ * DOKUNULMAZ (K3: ayrı uç = mevcut kayıt hunisinde sıfır değişiklik).
+ * username YOK — kod adını sunucu üretir (K4). Yaş kapısı assertAdult'ta.
+ */
+export const createGuestUserSchema = z.object({
+  body: z.object({
+    platform: z.enum(['IOS', 'ANDROID', 'WEB'], {
+      required_error: 'platform is required',
+      invalid_type_error: 'Invalid platform value',
+    }),
+    birthDate: birthDateSchema,
+  }),
+});
+
 export const createUserCommandSchema = z.object({
   id: z.string().min(1),
   email: z.string().email(),

@@ -34,6 +34,39 @@ export function calendarAgeInYears(birthDate: Date, now: Date): number {
   return age;
 }
 
+/**
+ * TEK 17+ EŞİĞİ (MİSAFİR S3, tasarım §Adım 2): ham doğum tarihini şemayla
+ * doğrular + takvim yaşı MIN_SIGNUP_AGE altındaysa 403 AGE_REQUIREMENT_NOT_MET
+ * fırlatır. Kayıt hunisi (toCreateCommand) ve misafir ucu (createGuestUser)
+ * AYNI fonksiyonu çağırır — kopyala-yapıştır YASAK: iki ayrı eşik sessiz
+ * uyum hatasıdır.
+ */
+export function assertAdult(rawBirthDate: unknown, now: Date = new Date()): Date {
+  // `validator` yalnızca doğrular, sonucu req.body'ye geri yazmaz — değer
+  // hâlâ ham metindir; tek kaynak birthDateSchema ile yeniden okunur.
+  const parsed = birthDateSchema.safeParse(rawBirthDate);
+  if (!parsed.success) {
+    throw new HttpError(
+      400,
+      parsed.error.errors[0]?.message ?? 'Invalid birth date',
+      undefined,
+      ErrorCode.VALIDATION_ERROR,
+    );
+  }
+  const age = calendarAgeInYears(parsed.data, now);
+  if (age < MIN_SIGNUP_AGE) {
+    // AYIRT EDİCİ KOD: 403'ün varsayılan kodu "INVALID_CREDENTİAL" idi, yani
+    // istemci yaşı sebebiyle geri çevrilen kullanıcıya "yetkiniz yok" diyordu.
+    throw new HttpError(
+      403,
+      `You must be at least ${MIN_SIGNUP_AGE} years old to use this app`,
+      undefined,
+      ErrorCode.AGE_REQUIREMENT_NOT_MET,
+    );
+  }
+  return parsed.data;
+}
+
 /** İstekten CreateUserCommand üretir. */
 export function toCreateCommand(req: AuthRequest): CreateUserCommand {
   const user = req.user;
@@ -50,34 +83,10 @@ export function toCreateCommand(req: AuthRequest): CreateUserCommand {
       ? identitiesFromToken
       : { email: [email] };
 
-  // Doğum tarihi artık şemanın (`createUserSchema`) görünür bir parçası; burada
-  // AYNI şemayla yeniden okunur. Sebep: `validator` yalnızca doğrular, sonucu
-  // `req.body`'ye geri yazmaz — gövdedeki değer hâlâ ham metindir. Elle
-  // `new Date(...)` yazmak yerine tek kaynağı kullanmak iki katmanın sonsuza
-  // dek aynı şeyi kabul etmesini garanti eder.
-  const parsedBirthDate = birthDateSchema.safeParse(birthDate);
-  if (!parsedBirthDate.success) {
-    throw new HttpError(
-      400,
-      parsedBirthDate.error.errors[0]?.message ?? 'Invalid birth date',
-      undefined,
-      ErrorCode.VALIDATION_ERROR,
-    );
-  }
-
-  // 17+ yaş doğrulaması
-  const age = calendarAgeInYears(parsedBirthDate.data, new Date());
-  if (age < MIN_SIGNUP_AGE) {
-    // AYIRT EDİCİ KOD: 403'ün varsayılan kodu "INVALID_CREDENTİAL" idi, yani
-    // istemci yaşı sebebiyle geri çevrilen kullanıcıya "yetkiniz yok" diyordu.
-    // Kod ayrı olmadan doğru cümleyi kurmak imkânsızdı.
-    throw new HttpError(
-      403,
-      `You must be at least ${MIN_SIGNUP_AGE} years old to use this app`,
-      undefined,
-      ErrorCode.AGE_REQUIREMENT_NOT_MET,
-    );
-  }
+  // MİSAFİR S3 refactor — yaş kapısı paylaşılan assertAdult'a çıkarıldı:
+  // kayıt VE misafir uçları AYNI eşiği çağırır (iki ayrı 17 eşiği sessiz
+  // uyum hatasıdır — tasarım kuralı). Davranış birebir.
+  const parsedBirthDate = assertAdult(birthDate);
 
   const command: CreateUserCommand = {
     id,
@@ -90,7 +99,7 @@ export function toCreateCommand(req: AuthRequest): CreateUserCommand {
     avatarUrl: avatarUrl,
     isVerified: user.email_verified ?? false,
     name,
-    birthDate: parsedBirthDate.data,
+    birthDate: parsedBirthDate,
   };
   return command;
 }

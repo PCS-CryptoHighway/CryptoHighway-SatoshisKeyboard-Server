@@ -139,6 +139,15 @@ async function getExistingMockUserByUid(uid: string): Promise<MockAuthUser | nul
   return loadUserFromDatabaseByUid(uid);
 }
 
+/**
+ * MİSAFİR S3 — anonim oturum token'ı (e-postasız). Gerçek Firebase anonim
+ * girişinin mock karşılığı; verify sign_in_provider:'anonymous' döner.
+ */
+export function createMockAnonToken(uid: string): string {
+  const payload = Buffer.from(JSON.stringify({ uid, anon: true })).toString('base64url');
+  return `${MOCK_TOKEN_PREFIX}${payload}`;
+}
+
 export function createMockIdToken(uid: string, email: string): string {
   const payload = Buffer.from(
     JSON.stringify({
@@ -171,31 +180,34 @@ export async function verifyMockIdToken(token: string) {
   }
 
   const encodedPayload = token.slice(MOCK_TOKEN_PREFIX.length);
-  let payload: { uid: string; email: string };
+  let payload: { uid: string; email?: string; anon?: boolean };
   try {
     payload = JSON.parse(Buffer.from(encodedPayload, 'base64url').toString('utf-8')) as {
       uid: string;
-      email: string;
+      email?: string;
+      anon?: boolean;
     };
   } catch {
     throw new FirebaseMockError('auth/invalid-id-token', 'Invalid token payload');
   }
 
-  if (!payload?.uid || !payload?.email) {
+  // MİSAFİR S3 — anonim token: uid var, email YOK (gerçek Firebase anonim
+  // oturumunun birebir şekli). E-postalı yol için email hâlâ zorunlu.
+  if (!payload?.uid || (!payload?.email && payload?.anon !== true)) {
     throw new FirebaseMockError('auth/invalid-id-token', 'Invalid token payload');
   }
 
   const nowSeconds = Math.floor(Date.now() / 1000);
   return {
     uid: payload.uid,
-    email: normalizeEmail(payload.email),
+    email: payload.email ? normalizeEmail(payload.email) : undefined,
     iat: nowSeconds,
     exp: nowSeconds + 3600,
     auth_time: nowSeconds,
     aud: 'firebase-auth-mock',
     iss: 'https://firebase-auth-mock.local',
     firebase: {
-      sign_in_provider: 'password',
+      sign_in_provider: payload.anon === true ? 'anonymous' : 'password',
     },
   };
 }
