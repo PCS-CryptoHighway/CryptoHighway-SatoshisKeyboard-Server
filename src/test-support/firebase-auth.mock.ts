@@ -148,11 +148,15 @@ export function createMockAnonToken(uid: string): string {
   return `${MOCK_TOKEN_PREFIX}${payload}`;
 }
 
-export function createMockIdToken(uid: string, email: string): string {
+export function createMockIdToken(uid: string, email: string, emailVerified = false): string {
+  // emailVerified default FALSE: bugüne kadar alan hiç taşınmıyordu ve
+  // okuyanlar `email_verified ?? false` diyordu — davranış birebir korunur.
+  // B2 testleri (link kanıtı) true'yu AÇIKÇA geçirir.
   const payload = Buffer.from(
     JSON.stringify({
       uid,
       email: normalizeEmail(email),
+      ev: emailVerified === true ? true : undefined,
     }),
   ).toString('base64url');
   return `${MOCK_TOKEN_PREFIX}${payload}`;
@@ -180,12 +184,13 @@ export async function verifyMockIdToken(token: string) {
   }
 
   const encodedPayload = token.slice(MOCK_TOKEN_PREFIX.length);
-  let payload: { uid: string; email?: string; anon?: boolean };
+  let payload: { uid: string; email?: string; anon?: boolean; ev?: boolean };
   try {
     payload = JSON.parse(Buffer.from(encodedPayload, 'base64url').toString('utf-8')) as {
       uid: string;
       email?: string;
       anon?: boolean;
+      ev?: boolean;
     };
   } catch {
     throw new FirebaseMockError('auth/invalid-id-token', 'Invalid token payload');
@@ -201,6 +206,7 @@ export async function verifyMockIdToken(token: string) {
   return {
     uid: payload.uid,
     email: payload.email ? normalizeEmail(payload.email) : undefined,
+    email_verified: payload.email ? payload.ev === true : undefined,
     iat: nowSeconds,
     exp: nowSeconds + 3600,
     auth_time: nowSeconds,

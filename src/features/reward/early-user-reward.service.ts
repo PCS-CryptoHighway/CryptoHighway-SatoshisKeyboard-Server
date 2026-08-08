@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { prismaProblems } from '../../utils/problems';
@@ -43,6 +44,15 @@ const EARLY_USER_REWARD_GOLD = new Decimal('3000');
 export const EARLY_USER_REWARD_ITEMS = ['FIRE_MASTER', 'KEYBOARD', 'REFINE_MASTER'];
 const BASIC_APPLE_PRODUCT_ID = 'com.cryptohighway.sub.basic';
 
+/**
+ * MİSAFİR B3 — kimlik çapası anahtarı: normalize e-postanın sha256 hex'i.
+ * Düz metin saklanmaz; aynı normalizasyon (trim+lowercase) grant yolundaki
+ * `email` değişkeniyle BİREBİR aynıdır — fark, çapayı deler.
+ */
+export function hashEmailForAnchor(email: string): string {
+  return crypto.createHash('sha256').update(email.trim().toLowerCase()).digest('hex');
+}
+
 export const tryGrantEarlyUserReward = async (userId: string) => {
   try {
     logger.debug('earlyUserReward.check.start', { userId });
@@ -57,6 +67,16 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
         return;
       }
       const email = user.email.trim().toLowerCase();
+      const emailHash = hashEmailForAnchor(email);
+
+      // 0. KİMLİK çapası (B3). Hesap çapası (aşağıdaki earlyUserReward
+      // satırı) userId'ye Cascade'li: hesabını silen kullanıcı e-postasını
+      // serbest bırakıp AYNI kimlikle yeniden kayıt olunca hediyeyi (3000
+      // GOLD + 3 master + ömürlük Basic + kontenjan slotu) İKİNCİ kez
+      // alabiliyordu. Bu çapa silinmeden sağ çıkar: kimlik başına BİR kez.
+      const identityAnchor = await tx.earlyUserGrantAnchor.findUnique({
+        where: { emailHash },
+      });
 
       // 1. Idempotency anchor.
       // Eski versiyonda welcome content (3K GOLD + 3 master) yazılmış ama
@@ -69,6 +89,14 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
         where: { userId: user.id },
       });
       if (existing) {
+        // B3 tembel geri-doldurma: eski grant'lerin kimlik çapası yoktu;
+        // satırı görülen her hesap için çapa sessizce tamamlanır (backfill
+        // script'i kaçırdıysa bile sistem kendini onarır).
+        if (!identityAnchor) {
+          await tx.earlyUserGrantAnchor.create({
+            data: { emailHash, segment: existing.segment },
+          });
+        }
         const hasBasicSub = await tx.userSubscription.findFirst({
           where: {
             userId: user.id,
@@ -92,6 +120,17 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
           segment: existing.segment,
         });
         await grantBasicSubscriptionOnly(tx, user.id);
+        return;
+      }
+
+      // 1.5 KİMLİK çapası hükmü (B3): hesap satırı YOK ama kimlik çapası
+      // VAR → bu e-posta hediyesini daha önce tüketti (hesap silinip
+      // yeniden doğmuş). Ödül kimlik başına bir kezdir — grant YOK.
+      if (identityAnchor) {
+        logger.info('earlyUserReward.identity_already_consumed', {
+          userId: user.id,
+          segment: identityAnchor.segment,
+        });
         return;
       }
 
@@ -239,12 +278,16 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
         });
       }
 
-      // 5. Idempotency anchor row.
+      // 5. Idempotency anchor row + kimlik çapası (B3) — aynı transaction:
+      // grant, hesap çapası ve kimlik çapası birlikte doğar ya da doğmaz.
       await tx.earlyUserReward.create({
         data: {
           userId: user.id,
           segment,
         },
+      });
+      await tx.earlyUserGrantAnchor.create({
+        data: { emailHash, segment },
       });
 
       logger.info('earlyUserReward.granted', {

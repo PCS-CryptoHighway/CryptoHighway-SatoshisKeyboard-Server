@@ -1,4 +1,3 @@
-import { assertLinkedAccount } from '../user/account-link.guard';
 import prisma from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
@@ -22,8 +21,8 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
     }
 
     const userId = ctx.userId;
-    // MİSAFİR S2 kapısı — restore yolu da parayla temas eder (bugün no-op).
-    await assertLinkedAccount(userId);
+    // MİSAFİR B1: restore TESLİM yoludur — parası alınmış ürün kimin adına
+    // geldiyse ona teslim edilir; burada kapı ASLA olmaz (para kaybı sınıfı).
     const { purchaseToken, productId } = data;
 
     logger.debug('subscription.restore.start', { userId, productId });

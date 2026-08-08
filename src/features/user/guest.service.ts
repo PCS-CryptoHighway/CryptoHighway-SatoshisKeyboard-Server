@@ -33,6 +33,8 @@ import { getDefaultAvatar } from '../avatar/avatar.service';
 import { sendRewardEvent } from '../reward/reward.queue';
 import { handleGuestLinked } from '../reward/reward.service';
 import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
+import { getCache, delCache } from '../../core/services/redis.service';
+import { getPreVerifiedKey } from '../../utils/redisKey';
 import { existsByEmail } from './user.service';
 import { generateGuestCodename } from './guest-codename';
 
@@ -127,6 +129,32 @@ export async function linkGuestAccount(input: GuestLinkInput) {
   }
   const email = input.tokenEmail.trim().toLowerCase();
 
+  // B2 — KANIT ŞARTI: bağlama posta kutusuna ERİŞİM kanıtı ister. Firebase
+  // linkWithCredential email_verified=false token üretir; yalnız "token'da
+  // e-posta var" demek, uydurma bir dizeyle kontenjan yollarını açmak olurdu.
+  // İki geçerli kanıt: (a) token email_verified=true (Apple/Google OAuth),
+  // (b) bizim pre-verified işaretimiz (OTP kodu oyunda onaylandı — kayıt
+  // hunisiyle AYNI mekanizma). İkisi de yoksa 403; istemci OTP akışına döner.
+  let emailProven = input.emailVerified === true;
+  if (!emailProven) {
+    try {
+      emailProven = Boolean(await getCache<string>(getPreVerifiedKey(email)));
+    } catch (error) {
+      logger.warn('guest.link.preverify.cache_unavailable', {
+        userId: input.uid,
+        error: String((error as Error)?.message ?? error),
+      });
+    }
+  }
+  if (!emailProven) {
+    throw new HttpError(
+      403,
+      'E-mail ownership must be verified before linking',
+      undefined,
+      'EMAIL_PROOF_REQUIRED',
+    );
+  }
+
   // Erken ve anlaşılır 409: e-posta başka satırdaysa misafir ilerlemesi o
   // hesaba BİRLEŞTİRİLMEZ (merge Faz 1'de yok — ekonomi ledger'ı ayrı iş).
   if (await existsByEmail(email)) {
@@ -150,16 +178,23 @@ export async function linkGuestAccount(input: GuestLinkInput) {
         ? input.identities
         : { email: [email] }) as Prisma.InputJsonValue,
       provider: input.provider ?? 'password',
-      isVerified: input.emailVerified === true,
+      // Kanıt yukarıda kuruldu (token claim YA DA pre-verify işareti) —
+      // satır gerçeği söyler: bağlanan hesap doğrulanmış hesaptır.
+      isVerified: true,
       isGuest: false,
       linkedAt: new Date(),
     },
   });
 
   if (res.count === 1) {
-    // Yaratılışta atlanan iki kontenjan yolu TAM BURADA açılır.
+    // Yaratılışta atlanan kontenjan + kampanya yolları TAM BURADA açılır.
     await handleGuestLinked(input.uid);
     logger.info('guest.linked', { userId: input.uid });
+    // İşaret ancak iş bittikten sonra tüketilir (signup'la aynı disiplin);
+    // silinemezse TTL'iyle ölür — idempotent, zararsız.
+    try {
+      await delCache(getPreVerifiedKey(email));
+    } catch { /* cache soft-dep */ }
     return { linked: true, alreadyLinked: false };
   }
 

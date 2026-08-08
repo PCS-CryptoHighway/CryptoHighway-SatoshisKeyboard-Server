@@ -4,7 +4,6 @@ import logger from '../../core/config/logger';
 import { ErrorCode, HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import storeProviderService from '../store-provider';
-import { assertLinkedAccount } from '../user/account-link.guard';
 import prisma from '../../core/config/db';
 import { PaymentProvider, PurchaseStatus, PurchaseType } from '@prisma/client';
 import { addItemToUser, addItemToUserWithQuantity } from '../item/item.service';
@@ -68,8 +67,10 @@ export const purchase = async (data: unknown) => {
   try {
     ensurePermission('purchase/CREATE', { allowRoles: ['USER'] });
     const command = validate(createPurhaseCommandSchema, data);
-    // MİSAFİR S2 kapısı — bağlanmamış hesap parayla temas edemez (bugün no-op).
-    await assertLinkedAccount(command.userId);
+    // MİSAFİR B1: burada KAPI YOK — bu fonksiyon aynı zamanda TESLİM yoludur
+    // (IAPManager.handleIncoming → notifyBackend → bu uç; para ÇOKTAN alınmış).
+    // Satın alma kapısı İSTEMCİDE, StoreKit akışı başlamadan durur (S7);
+    // geçerli bir Apple işlemi burada asla 403 yemez.
     logger.debug('purchase.start', { command });
     let providerProductId: string;
     let transactionPayload: TransactionPayload;

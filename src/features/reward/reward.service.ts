@@ -258,11 +258,12 @@ export const handleRewardEvent = async (payload: RewardEventPayload) => {
 };
 
 const handleUserCreated = async (userId: string) => {
-  // Kampanya HERKESE açılır — per-user satır, ortak kontenjan tüketmez
-  // (R2 doğrulaması: findActiveNewUserRewardCampaign + per-user upsert).
-  await createUserRewardCampaignForUser(userId);
-
-  // MİSAFİR S3 kapısı — iki KONTENJAN yolu misafirde ATLANIR:
+  // MİSAFİR S3 kapısı + B5 — misafirde ÜÇ musluk birden atlanır:
+  //  - createUserRewardCampaignForUser (B5): kampanya ilerlemesi
+  //    processRewardTask ile kullanıcı TALEBİ OLMADAN P1X basar; her yeni
+  //    anonim kimlik bu musluğu yeniden açardı. (R2 "ortak kontenjan
+  //    tüketmez" doğrulaması doğruydu ama soruyu daraltıyordu — B5 kararı
+  //    bağlayıcı: kampanya bağlama anında açılır.)
   //  - checkAndGrantFirstNUsersReward: e-postaya hiç bakmaz, slotu atomik
   //    tüketir ve GERİ ALMAZ → misafir açılışı 10.000'lik kontenjanı yakardı.
   //  - tryGrantEarlyUserReward: email null olduğu için zaten kendi kapısında
@@ -273,10 +274,12 @@ const handleUserCreated = async (userId: string) => {
     select: { isGuest: true },
   });
   if (user?.isGuest === true) {
-    // Yalnız KONTENJAN yolları atlanır — kampanya açıldı, aşağıdaki
-    // karşılama bildirimi de misafire AYNEN gider (tam oyuncu muamelesi).
+    // Karşılama bildirimi misafire AYNEN gider (tam oyuncu muamelesi);
+    // parasal musluklar bağlanma anını bekler (handleGuestLinked).
     logger.info('reward.userCreated.guest_quota_paths_skipped', { userId });
   } else {
+    await createUserRewardCampaignForUser(userId);
+
     await checkAndGrantFirstNUsersReward(userId);
 
     await tryGrantEarlyUserReward(userId);
@@ -297,6 +300,9 @@ const handleUserCreated = async (userId: string) => {
  * self-heal + firstN unique).
  */
 export const handleGuestLinked = async (userId: string) => {
+  // B5: kampanya da bağlanma anında açılır — misafirken atlanmıştı.
+  await createUserRewardCampaignForUser(userId);
+
   await checkAndGrantFirstNUsersReward(userId);
 
   await tryGrantEarlyUserReward(userId);

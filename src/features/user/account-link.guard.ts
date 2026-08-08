@@ -1,17 +1,27 @@
 /**
- * MİSAFİR S2 — KAPILAR (MISAFIR_GIRIS_TASARIM §2.4 + §2.5, 2026-08-08).
+ * MİSAFİR S2 — KAPILAR (MISAFIR_GIRIS_TASARIM §2.5 + REVİZYON B1/B2/B4).
  *
  * DEMİR SIRA KURALI: bu kapılar misafir YARATILIŞINDAN ÖNCE canlıya çıkar.
  * Bugün hiçbir satırda `isGuest=true` yok → her kapı TAM NO-OP; davranış
  * değişmez. Ters sıra (önce misafir, sonra kapı) kapısız bir pencere
- * bırakırdı: parası olan misafir satın alır, ödül kontenjanı yanardı.
+ * bırakırdı: ödül kontenjanı misafirlerce yanardı.
  *
- * İKİ AYRI KAPI SINIFI:
- *  - assertLinkedAccount: ÇEKEN yollar (satın alma, ödül claim'i) — misafir
- *    403 ACCOUNT_LINK_REQUIRED alır; istemci bunu "önce hesabını bağla"
- *    köprüsüne çevirir. Rol tabanlı KURULAMAZ (misafir de USER rolü alır);
- *    route'a KONMAZ (iş mantığı serviste); Apple S2S/webhook yollarına
- *    KONMAZ (parası alınmış ürünün teslimi engellenemez).
+ * B1 SINIRI — PARA UÇLARINA KONMAZ: purchase/subscription-purchase/restore
+ * uçları aynı zamanda TESLİM yoludur (IAPManager.handleIncoming →
+ * notifyBackend → aynı uçlar; para ÇOKTAN alınmış). Satın alma kapısı
+ * İSTEMCİDE, StoreKit akışı başlamadan durur (S7). Geçerli bir Apple
+ * işlemi sunucuda ASLA 403 yemez.
+ *
+ * KAPI SINIFLARI:
+ *  - assertLinkedAccount: ÇEKEN ödül yolları (daily/season/quest claim) +
+ *    marketplace emri (B4: misafir emir açamaz → karşı taraf da OLAMAZ,
+ *    çünkü eşleşme yalnız emirler arasında olur). Misafir 403
+ *    ACCOUNT_LINK_REQUIRED alır; istemci "önce hesabını bağla" köprüsüne
+ *    çevirir. Rol tabanlı KURULAMAZ (misafir de USER rolü alır); route'a
+ *    KONMAZ (iş mantığı serviste).
+ *    B2 sertleştirmesi: misafirlikten bağlanmış ama doğrulanmamış hesap da
+ *    kapıyı açamaz — link ucu kanıt istediği için bu durum yapısal olarak
+ *    imkânsızdır; kapı yine de gerçeği söyler (savunma katmanı).
  *  - getExcludedRewardUserIds: İTEN yollar (leaderboard/etkinlik dağıtımı) —
  *    bot kümesi ∪ misafir kümesi. Üç dağıtım noktası da bunu kullanır;
  *    biri unutulursa misafir ödül alır ve GERÇEK oyuncunun rank'ini iter.
@@ -29,9 +39,12 @@ import { getBotUserIds } from '../bots/bot.identity';
 export async function assertLinkedAccount(userId: string): Promise<void> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { isGuest: true },
+    select: { isGuest: true, linkedAt: true, isVerified: true },
   });
-  if (user?.isGuest === true) {
+  // B2 savunma katmanı: misafirlikten gelmiş (linkedAt yazılmış) ama
+  // doğrulanmamış hesap misafir hükmündedir. Eski (linkedAt=null)
+  // kullanıcılar bu daldan ETKİLENMEZ — regresyon yok.
+  if (user?.isGuest === true || (user?.linkedAt != null && user.isVerified !== true)) {
     throw new HttpError(
       403,
       'Link your account to continue',

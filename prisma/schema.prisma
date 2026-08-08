@@ -1597,6 +1597,19 @@ model EarlyUserReward {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
+/// MİSAFİR B3 — kullanıcı silinmesinden SAĞ ÇIKAN idempotency çapası.
+/// EarlyUserReward userId'ye Cascade'li: hesap silinince çapa da siliniyor,
+/// e-posta serbest kalıyor ve 10.000'lik hediye AYNI kimliğe yeniden
+/// verilebiliyordu. Bu tablo bilinçli olarak İLİŞKİSİZDİR (FK yok, Cascade
+/// yok); anahtar normalize e-postanın sha256 hex'i — düz metin saklanmaz.
+/// Ödül hesap başına değil KİMLİK başına bir kezdir.
+model EarlyUserGrantAnchor {
+  id        String           @id @default(uuid())
+  emailHash String           @unique
+  segment   EarlyUserSegment
+  createdAt DateTime         @default(now())
+}
+
 enum LeaderboardPeriodType {
   DAILY
   WEEKLY

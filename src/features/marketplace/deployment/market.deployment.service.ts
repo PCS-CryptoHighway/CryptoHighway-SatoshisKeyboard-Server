@@ -10,6 +10,7 @@ import {
   MemoryCoreTransactionType,
 } from '@prisma/client';
 import prisma from '../../../core/config/db';
+import { assertLinkedAccount } from '../../user/account-link.guard';
 import logger from '../../../core/config/logger';
 import { tickQuest } from '../../quest/quest.service';
 import { tickSeasonXp } from '../../season/season.service';
@@ -59,6 +60,12 @@ const buildUnexpiredOpenOrderWhere = (now: Date): Prisma.MarketDeploymentWhereIn
 export async function createMarketDeployment(cmd: unknown): Promise<{ data: MarketDeploymentView }> {
   try {
     const data = validate(createMarketOrderCommandSchema, cmd);
+    // MİSAFİR B4 — misafir marketplace emri AÇAMAZ; eşleşme yalnız emirler
+    // arasında olduğu için karşı taraf da OLAMAZ. Anonim kimlik e-postasız,
+    // OTP'siz ve scriptlenebilir: bu kapı "çiftlik hesap → item → ana hesap"
+    // hattının tek yapısal kesiği. LIMIT + MARKET (buy/sell) tek boğazdan
+    // geçer — kapı yalnız burada. Bugün no-op (misafir yok).
+    await assertLinkedAccount(data.userId);
     logger.debug('marketOrder.create.start', data);
     const result = await prisma.$transaction(async tx => {
       // 1) TradePair kontrolü

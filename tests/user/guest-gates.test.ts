@@ -4,6 +4,7 @@ import {
   assertLinkedAccount,
   getExcludedRewardUserIds,
 } from '../../src/features/user/account-link.guard';
+import { createMarketDeployment } from '../../src/features/marketplace/deployment/market.deployment.service';
 
 /**
  * MİSAFİR S2 — KAPI ÇEKİRDEĞİ (2026-08-08).
@@ -73,6 +74,56 @@ describe('assertLinkedAccount — ÇEKEN kapı', () => {
 
   it('var olmayan kullanıcıda SUSAR — eksik-kullanıcı hatası bu kapının işi değil', async () => {
     await expect(assertLinkedAccount('no_such_user_id_000000000000')).resolves.toBeUndefined();
+  });
+
+  it('B2 sertleştirme: misafirlikten bağlanmış ama DOĞRULANMAMIŞ hesap misafir hükmündedir', async () => {
+    // Link ucu kanıt istediği için bu durum yapısal olarak imkânsız — kapı
+    // yine de gerçeği söyler (savunma katmanı). linkedAt=null eskiler MUAF.
+    const HALF_ID = 'halflinked_test_00000000001';
+    await prisma.user.create({
+      data: {
+        id: HALF_ID,
+        username: 'half_linked_1',
+        email: 'half_linked_1@cryptohighway.com',
+        isGuest: false,
+        linkedAt: new Date(),
+        isVerified: false,
+        identities: {},
+        provider: 'password',
+        platform: 'IOS',
+        status: 'ACTIVE',
+      },
+    });
+    await expect(assertLinkedAccount(HALF_ID)).rejects.toMatchObject({
+      statusCode: 403,
+      code: 'ACCOUNT_LINK_REQUIRED',
+    });
+  });
+});
+
+describe('B4 — marketplace emir kapısı', () => {
+  it('misafir emir açamaz: 403 ACCOUNT_LINK_REQUIRED (pair aramasından ÖNCE)', async () => {
+    await expect(
+      createMarketDeployment({
+        userId: GUEST_ID,
+        techNetworkId: 'no_such_pair_but_gate_first',
+        side: 'BUY',
+        type: 'MARKET',
+        quantity: 1,
+      }),
+    ).rejects.toMatchObject({ statusCode: 403, code: 'ACCOUNT_LINK_REQUIRED' });
+  });
+
+  it('bağlı hesap kapıdan geçer — aynı komut pair 404 üne düşer (kapı sırası kanıtı)', async () => {
+    await expect(
+      createMarketDeployment({
+        userId: LINKED_ID,
+        techNetworkId: 'no_such_pair_but_gate_first',
+        side: 'BUY',
+        type: 'MARKET',
+        quantity: 1,
+      }),
+    ).rejects.toMatchObject({ statusCode: 404 });
   });
 });
 

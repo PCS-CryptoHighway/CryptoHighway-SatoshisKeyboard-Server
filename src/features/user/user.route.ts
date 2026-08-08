@@ -113,7 +113,15 @@ const router = Router();
 router.post('/', validator(createUserSchema), createUserHandler);
 // MİSAFİR S3 (§2.1/§2.2) — /:id kalıplarından ÖNCE mount (yol yakalanmasın).
 // requirePermission YOK: mevcut POST / de taşımıyor; authenticator arkasında.
-router.post('/guest', validator(createGuestUserSchema), createGuestUserHandler);
+// MİSAFİR B4 — IP başına doğum limiti: anonim kimlik scriptlenebilir;
+// global 300/dk tek IP'nin misafir çiftliği kurmasını durdurmaz. Uç auth'lu
+// olduğu için uid var ama uid her doğumda YENİ — anahtar IP olmak zorunda.
+const guestBirthLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: process.env.NODE_ENV === 'test' ? 10000 : 30,
+  keyGenerator: req => req.ip ?? 'anon',
+});
+router.post('/guest', guestBirthLimiter, validator(createGuestUserSchema), createGuestUserHandler);
 router.post('/me/link', linkGuestAccountHandler);
 
 // MİSAFİR S4 — isim töreni. POST uid-anahtarlı limitlidir (tasarım §2.3
