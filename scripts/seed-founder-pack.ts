@@ -14,8 +14,8 @@ prisma.packDefinition
       key: 'genesis_founder',
       appleProductId: 'com.cryptohighway.pack.founder',
       googleProductId: 'com.cryptohighway.pack.founder',
-      name: 'Genesis Founder Pack',
-      description: 'One-time founder bundle for the first travelers of the Highway.',
+      name: 'Genesis Pack',
+      description: 'One-time genesis bundle for the first travelers of the Highway.',
       gold: 5000,
       itemsJson: [
         { itemCode: 'FIRE_MASTER', quantity: 1, level: 0 },
