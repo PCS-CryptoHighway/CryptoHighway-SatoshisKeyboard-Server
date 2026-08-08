@@ -35,10 +35,11 @@
  */
 
 import prisma from '../core/config/db';
+import { FKLESS_USER_TABLES } from '../features/user/guest-prune.service';
 
 interface RelationProbe {
   table: string;
-  expected: 'cascade' | 'setNull';
+  expected: 'cascade' | 'setNull' | 'manual';
   /** Returns row count where the relation still references the user. */
   count: (userId: string) => Promise<number>;
 }
@@ -86,11 +87,22 @@ const RELATIONS: RelationProbe[] = [
   { table: 'StoreSale (buyer)',         expected: 'setNull', count: u => prisma.storeSale.count({ where: { buyerId: u } }) },
   { table: 'FriendRequest (actedBy)',   expected: 'setNull', count: u => prisma.friendRequest.count({ where: { actedId: u } }) },
   { table: 'NotificationDelivery',      expected: 'setNull', count: u => prisma.notificationDelivery.count({ where: { userId: u } }) },
+
+  // === Manual (MİSAFİR S10 — tasarım §2.8 tuzak 2) ===
+  // 22 model userId taşır ama FK/Cascade TAŞIMAZ: prisma.user.delete onları
+  // TEMİZLEMEZ. Eski "✅ Cascade clean" raporu bu tabloları hiç bilmediği
+  // için kendi kör noktasını onaylıyordu. Liste guest-prune.service'ten
+  // gelir (TEK kaynak) — budama/DELETE sonrası bunlarda kalıntı = kırmızı.
+  ...FKLESS_USER_TABLES.map((t): RelationProbe => ({
+    table: `${t.name} (FK'sız)`,
+    expected: 'manual',
+    count: t.count,
+  })),
 ];
 
 interface AuditRow {
   table: string;
-  expected: 'cascade' | 'setNull';
+  expected: 'cascade' | 'setNull' | 'manual';
   before?: number;
   after?: number;
 }
@@ -113,7 +125,9 @@ function printAudit(rows: AuditRow[], title: string) {
   console.log('─'.repeat(60));
   for (const r of rows) {
     const count = r.after ?? r.before ?? 0;
-    const flag = count > 0 ? (r.expected === 'cascade' ? '🔴' : '⚠️ ') : '✓ ';
+    // manual = FK'sız tablo: silme sonrası kalıntı, cascade kadar KIRMIZI
+    // (kalıcı yetim satır — kendiliğinden asla temizlenmez).
+    const flag = count > 0 ? (r.expected === 'setNull' ? '⚠️ ' : '🔴') : '✓ ';
     console.log(`${flag} ${r.table.padEnd(38)} ${r.expected.padEnd(10)} ${count}`);
   }
 }

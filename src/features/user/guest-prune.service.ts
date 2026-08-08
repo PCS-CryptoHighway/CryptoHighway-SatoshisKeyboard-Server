@@ -1,0 +1,190 @@
+/**
+ * MİSAFİR S10 — BUDAMA ARACI ÇEKİRDEĞİ (MISAFIR_GIRIS_TASARIM §2.8).
+ *
+ * FAZ 1'DE KOŞTURULMAZ — yalnız araç. Çalıştırma kapıları scripts/
+ * prune-guests.ts'te (ALLOW_PRUNE=1 + --execute).
+ *
+ * Tasarımın üç tuzağına karşı üç yapısal cevap:
+ *  1. lastLoginAt tek başına YALAN söyler (yalnız GET /users/:id + isSelf
+ *     yazıyor) → kriter gerçek aktivite tablolarına da bakar: cutoff'tan
+ *     yeni ActiveMission / EconomyMutation / LfaLeaderboard izi olan
+ *     misafir SESSİZ SAYILMAZ; user.updatedAt de yaşam belirtisidir.
+ *  2. 22 model userId taşıyıp FK TAŞIMIYOR → prisma.user.delete onları
+ *     temizlemez. FKLESS_USER_TABLES tek kaynaktır: budama silmeden önce
+ *     bu tabloları AÇIKÇA temizler; check-user-cascade da AYNI listeden
+ *     denetler (liste ikinci kez kopyalanmaz — kopya kör nokta üretir).
+ *  3. DB satırı silmek Firebase hesabını SİLMEZ; hayalet UID /users/guest
+ *     ile hesabı yeniden açar → admin.auth().deleteUser eşlenir. LFA
+ *     leaderboard Redis ZSET+hash'lerinden de üye düşülür.
+ */
+import prisma from '../../core/config/db';
+import logger from '../../core/config/logger';
+import admin from '../../core/config/firebase';
+import redisClient from '../../core/config/redis';
+import { Prisma } from '@prisma/client';
+
+type Tx = Prisma.TransactionClient;
+
+export interface FklessTable {
+  name: string;
+  count: (userId: string) => Promise<number>;
+  deleteMany: (tx: Tx, userId: string) => Promise<unknown>;
+}
+
+/**
+ * userId taşıyıp FK/Cascade TAŞIMAYAN tabloların TEK kaynağı (tasarım
+ * §2.8 tuzak 2 — 22 tablo, şemaya karşı 2026-08-09 doğrulandı).
+ * Yeni FK'sız tablo eklenirse BURAYA da eklenmek zorunda; check-user-cascade
+ * bu listeden beslendiği için unutulan tablo denetimde kırmızı görünür.
+ */
+export const FKLESS_USER_TABLES: readonly FklessTable[] = [
+  { name: 'EconomyMutation',       count: u => prisma.economyMutation.count({ where: { userId: u } }),       deleteMany: (tx, u) => tx.economyMutation.deleteMany({ where: { userId: u } }) },
+  { name: 'UserSeasonProgress',    count: u => prisma.userSeasonProgress.count({ where: { userId: u } }),    deleteMany: (tx, u) => tx.userSeasonProgress.deleteMany({ where: { userId: u } }) },
+  { name: 'UserLiveEventEntry',    count: u => prisma.userLiveEventEntry.count({ where: { userId: u } }),    deleteMany: (tx, u) => tx.userLiveEventEntry.deleteMany({ where: { userId: u } }) },
+  { name: 'VipPointsLedger',       count: u => prisma.vipPointsLedger.count({ where: { userId: u } }),       deleteMany: (tx, u) => tx.vipPointsLedger.deleteMany({ where: { userId: u } }) },
+  { name: 'UiErrorLog',            count: u => prisma.uiErrorLog.count({ where: { userId: u } }),            deleteMany: (tx, u) => tx.uiErrorLog.deleteMany({ where: { userId: u } }) },
+  { name: 'AnalyticsEvent',        count: u => prisma.analyticsEvent.count({ where: { userId: u } }),        deleteMany: (tx, u) => tx.analyticsEvent.deleteMany({ where: { userId: u } }) },
+  { name: 'UserExperiment',        count: u => prisma.userExperiment.count({ where: { userId: u } }),        deleteMany: (tx, u) => tx.userExperiment.deleteMany({ where: { userId: u } }) },
+  { name: 'UserSegment',           count: u => prisma.userSegment.count({ where: { userId: u } }),           deleteMany: (tx, u) => tx.userSegment.deleteMany({ where: { userId: u } }) },
+  { name: 'UserTrialGrant',        count: u => prisma.userTrialGrant.count({ where: { userId: u } }),        deleteMany: (tx, u) => tx.userTrialGrant.deleteMany({ where: { userId: u } }) },
+  { name: 'UserOfferState',        count: u => prisma.userOfferState.count({ where: { userId: u } }),        deleteMany: (tx, u) => tx.userOfferState.deleteMany({ where: { userId: u } }) },
+  { name: 'OfferEvent',            count: u => prisma.offerEvent.count({ where: { userId: u } }),            deleteMany: (tx, u) => tx.offerEvent.deleteMany({ where: { userId: u } }) },
+  { name: 'UserQuestAssignment',   count: u => prisma.userQuestAssignment.count({ where: { userId: u } }),   deleteMany: (tx, u) => tx.userQuestAssignment.deleteMany({ where: { userId: u } }) },
+  { name: 'FightArenaRun',         count: u => prisma.fightArenaRun.count({ where: { userId: u } }),         deleteMany: (tx, u) => tx.fightArenaRun.deleteMany({ where: { userId: u } }) },
+  { name: 'FightKataProgress',     count: u => prisma.fightKataProgress.count({ where: { userId: u } }),     deleteMany: (tx, u) => tx.fightKataProgress.deleteMany({ where: { userId: u } }) },
+  { name: 'UserSeasonRewardClaim', count: u => prisma.userSeasonRewardClaim.count({ where: { userId: u } }), deleteMany: (tx, u) => tx.userSeasonRewardClaim.deleteMany({ where: { userId: u } }) },
+  { name: 'SeasonXpEvent',         count: u => prisma.seasonXpEvent.count({ where: { userId: u } }),         deleteMany: (tx, u) => tx.seasonXpEvent.deleteMany({ where: { userId: u } }) },
+  { name: 'UserVipStatus',         count: u => prisma.userVipStatus.count({ where: { userId: u } }),         deleteMany: (tx, u) => tx.userVipStatus.deleteMany({ where: { userId: u } }) },
+  { name: 'VipPerkGrantLog',       count: u => prisma.vipPerkGrantLog.count({ where: { userId: u } }),       deleteMany: (tx, u) => tx.vipPerkGrantLog.deleteMany({ where: { userId: u } }) },
+  { name: 'OrderContribution',     count: u => prisma.orderContribution.count({ where: { userId: u } }),     deleteMany: (tx, u) => tx.orderContribution.deleteMany({ where: { userId: u } }) },
+  { name: 'OrderFeedEvent',        count: u => prisma.orderFeedEvent.count({ where: { userId: u } }),        deleteMany: (tx, u) => tx.orderFeedEvent.deleteMany({ where: { userId: u } }) },
+  { name: 'UserOrderCrest',        count: u => prisma.userOrderCrest.count({ where: { userId: u } }),        deleteMany: (tx, u) => tx.userOrderCrest.deleteMany({ where: { userId: u } }) },
+  { name: 'OrderMembership',       count: u => prisma.orderMembership.count({ where: { userId: u } }),       deleteMany: (tx, u) => tx.orderMembership.deleteMany({ where: { userId: u } }) },
+];
+
+export interface PrunableGuest {
+  id: string;
+  username: string;
+  createdAt: Date;
+  lastLoginAt: Date | null;
+}
+
+/**
+ * Budama adayları — tasarım kriteri BİREBİR + tuzak-1 telafisi:
+ *  isGuest VE (lastLoginAt < cutoff YA DA hiç yok + createdAt < cutoff)
+ *  VE updatedAt < cutoff (her satır dokunuşu yaşam belirtisidir)
+ *  VE Purchase yok VE UserSubscription yok VE EarlyUserReward yok
+ *  VE cutoff'tan yeni gerçek aktivite yok (ActiveMission / EconomyMutation
+ *  / LfaLeaderboard).
+ * Salt-okur: hiçbir şey silmez.
+ */
+export async function findPrunableGuests(idleDays: number, now: Date = new Date()): Promise<PrunableGuest[]> {
+  const cutoff = new Date(now.getTime() - idleDays * 24 * 60 * 60 * 1000);
+
+  const candidates = await prisma.user.findMany({
+    where: {
+      isGuest: true,
+      updatedAt: { lt: cutoff },
+      // lastLoginAt NOT NULL (@default(now())) — doğumda now yazılır; "hiç
+      // giriş yok" dalı gereksiz. createdAt da eşiğin altında olmalı: taze
+      // doğmuş satır asla aday değildir.
+      lastLoginAt: { lt: cutoff },
+      createdAt: { lt: cutoff },
+      purchases: { none: {} },
+      userSubscriptions: { none: {} },
+      earlyUserReward: null,
+    },
+    select: { id: true, username: true, createdAt: true, lastLoginAt: true },
+    orderBy: { createdAt: 'asc' },
+  });
+
+  // Tuzak 1 — FK'sız aktivite tabloları relation filtresine giremez;
+  // aday başına açık sorgu (budama nadir koşar, N küçük).
+  const alive: PrunableGuest[] = [];
+  for (const c of candidates) {
+    const [recentMission, recentMutation, recentLb] = await Promise.all([
+      prisma.activeMission.count({ where: { userId: c.id, openedAt: { gte: cutoff } } }),
+      prisma.economyMutation.count({ where: { userId: c.id, createdAt: { gte: cutoff } } }),
+      prisma.lfaLeaderboard.count({ where: { userId: c.id, updatedAt: { gte: cutoff } } }),
+    ]);
+    if (recentMission === 0 && recentMutation === 0 && recentLb === 0) {
+      alive.push(c);
+    }
+  }
+  return alive;
+}
+
+/**
+ * Tek misafiri KALICI siler — üç katman, sırayla:
+ *  1. Tek transaction: 22 FK'sız tablo AÇIKÇA + user satırı (Cascade
+ *     gerisini süpürür). Birlikte yaşar ya da birlikte ölür.
+ *  2. Firebase hesabı: admin.deleteUser — hayalet UID /users/guest'ten
+ *     hesabı yeniden açamasın. user-not-found TOLERE edilir (zaten yok).
+ *  3. LFA Redis leaderboard'ları: hash'ten üye anahtarı bulunur, ZSET'ten
+ *     düşülür, hash girdisi silinir (DB silme orayı temizlemez).
+ *
+ * GÜVENLİK: yalnız isGuest=true satırı siler — yarışta bağlanmış (artık
+ * kalıcı) bir hesabı silmek yapısal imkânsız (deleteMany where isGuest).
+ */
+export async function pruneGuestUser(userId: string): Promise<{ deleted: boolean }> {
+  const result = await prisma.$transaction(async tx => {
+    for (const t of FKLESS_USER_TABLES) {
+      await t.deleteMany(tx, userId);
+    }
+    // Yarış korkuluğu: son bakışta hâlâ misafir mi? (link transition'ı
+    // isGuest=false yazar; count 0 ise HİÇBİR ŞEY silinmemiş sayılır —
+    // FK'sız silmeler de geri sarılır çünkü aynı tx içindeyiz.)
+    const del = await tx.user.deleteMany({ where: { id: userId, isGuest: true } });
+    if (del.count !== 1) {
+      throw new Error('PRUNE_ABORT_NOT_GUEST');
+    }
+    return true;
+  }).catch((error: unknown) => {
+    if (error instanceof Error && error.message === 'PRUNE_ABORT_NOT_GUEST') {
+      logger.info('guestPrune.skipped_not_guest', { userId });
+      return false;
+    }
+    throw error;
+  });
+
+  if (!result) return { deleted: false };
+
+  // 2. Firebase — DB dışı; tx'e giremez. Hata non-fatal AMA loglanır:
+  // hayalet UID kalırsa /users/guest idempotent ucu 200 ile yeni satır
+  // AÇMAZ (satır yok → yeni misafir olarak yeniden doğar — kabul: budanan
+  // zaten terk edilmiş hesaptı).
+  try {
+    await admin.auth().deleteUser(userId);
+  } catch (error) {
+    logger.warn('guestPrune.firebase_delete_failed', {
+      userId,
+      error: String((error as Error)?.message ?? error),
+    });
+  }
+
+  // 3. Redis LFA leaderboard temizliği (lfa.leaderboard.ts yapısı:
+  // zset üyesi hash'te userId → lexKey olarak duruyor).
+  const periods = [
+    { zset: 'lfa:leaderboard:daily', hash: 'lfa:leaderboard_keys:daily' },
+    { zset: 'lfa:leaderboard:weekly', hash: 'lfa:leaderboard_keys:weekly' },
+    { zset: 'lfa:leaderboard:monthly', hash: 'lfa:leaderboard_keys:monthly' },
+  ];
+  for (const { zset, hash } of periods) {
+    try {
+      const lexKey = await redisClient.hGet(hash, userId);
+      if (lexKey) {
+        await redisClient.zRem(zset, lexKey);
+        await redisClient.hDel(hash, userId);
+      }
+    } catch (error) {
+      logger.warn('guestPrune.redis_cleanup_failed', {
+        userId,
+        zset,
+        error: String((error as Error)?.message ?? error),
+      });
+    }
+  }
+
+  logger.info('guestPrune.deleted', { userId });
+  return { deleted: true };
+}

@@ -259,13 +259,18 @@ export async function updateMockUser(
 export const deletedMockUids: string[] = [];
 
 export async function deleteMockUser(uid: string) {
+  // KAYIT ÇAĞRI ANINDA (S10): bu defterin sözleşmesi "deleteUser ÇAĞRILDI
+  // mı"dır (üstteki yorum) — e-postasız misafir mock dünyasında hiç
+  // yaşamadığı için başarı-sonrası kayıt, gerçek çağrıyı görünmez kılıyordu.
+  // Bilinmeyen uid için Firebase paritesi (user-not-found fırlatma) KORUNUR;
+  // çağrılmayan uid deftere asla girmez — NOT-called assert'leri etkilenmez.
+  deletedMockUids.push(uid);
   const existingUser = await getExistingMockUserByUid(uid);
   if (!existingUser) {
     throw new FirebaseMockError('auth/user-not-found', 'User not found');
   }
   usersByUid.delete(existingUser.uid);
   uidByEmail.delete(existingUser.email);
-  deletedMockUids.push(existingUser.uid);
 }
 
 export const firebaseAdminMock = {
