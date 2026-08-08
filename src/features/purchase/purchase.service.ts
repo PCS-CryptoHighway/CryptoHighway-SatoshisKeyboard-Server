@@ -71,6 +71,14 @@ export const purchase = async (data: unknown) => {
     let providerProductId: string;
     let transactionPayload: TransactionPayload;
 
+    // T0-5 (2026-08-08): ITEM yolunda istemci `caravanItemId` alanında Apple/
+    // Google ÜRÜN DİZESİ de gönderebiliyor (aşağıdaki fallback tam bunun için
+    // var). Doğrulama o diziyle gerçek CaravanItem'ı bulur ama Purchase yazımı
+    // komuttaki HAM değeri spread'liyordu: `Purchase.caravanItemId` UUID FK →
+    // Apple parayı KABUL ETTİKTEN SONRA P2003 patlar (abonelikte kapatılan
+    // H3'ün item yolundaki ikizi). Çözülen kaydın UUID'si burada yakalanır ve
+    // yazımda ham değeri EZER.
+    let resolvedCaravanItemId: string | undefined;
     if (command.type === PurchaseType.ITEM) {
       let item;
       try {
@@ -107,6 +115,9 @@ export const purchase = async (data: unknown) => {
       providerProductId =
         command.provider === PaymentProvider.APPLE ? item.appleProductId : item.googleProductId;
       transactionPayload = { type: PurchaseType.ITEM, itemId: item.itemId };
+      // Her iki çözüm yolunda da `item.id` = CaravanItem'ın GERÇEK UUID'si
+      // (doğrudan yol UUID ile buldu; fallback yolu kaydın kendisini döndürdü).
+      resolvedCaravanItemId = item.id;
     } else if (command.type === PurchaseType.PACK) {
       // FAZ-1 — paket tanımı product id ile bulunur (aktif olmalı).
       const pack = await prisma.packDefinition.findFirst({
@@ -265,6 +276,13 @@ export const purchase = async (data: unknown) => {
       ...commandForCreate,
       ...(transactionPayload.type === PurchaseType.PACK
         ? { packId: transactionPayload.packId }
+        : {}),
+      // T0-5 — ITEM yolunda FK'ya HAM istek değeri değil, doğrulamanın
+      // ÇÖZDÜĞÜ CaravanItem UUID'si yazılır. İstemci Apple ürün dizesi
+      // gönderdiyse (fallback yolu) ham değer FK'yı P2003 ile patlatır —
+      // hem de ödeme kabul edildikten sonra. Gerçeği istek değil, çözüm söyler.
+      ...(transactionPayload.type === PurchaseType.ITEM && resolvedCaravanItemId
+        ? { caravanItemId: resolvedCaravanItemId }
         : {}),
       transactionId: validationResult.transactionId,
       originalTransactionId: validationResult.originalTransactionId ?? '',

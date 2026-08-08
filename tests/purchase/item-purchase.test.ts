@@ -1,0 +1,115 @@
+import request from 'supertest';
+import prisma from '../../src/core/config/db';
+import app from '../../src/app';
+import { seed } from '../seed/seed.start';
+import { resetDatabase } from '../utils/resetDatabase';
+import { purchaseSeed } from './seed/purchase.start';
+import { signInTestUser } from '../../src/utils/firebaseRestApi';
+
+/**
+ * ITEM SATIN ALMA — FK GERÇEĞİ (T0-5, 2026-08-08).
+ *
+ * İstemci `caravanItemId` alanında iki şey gönderebilir: gerçek CaravanItem
+ * UUID'si YA DA Apple/Google ürün dizesi (servisin fallback'i tam bunun için
+ * var). Doğrulama diziyle gerçek kaydı bulur; ama Purchase yazımı komuttaki
+ * HAM değeri spread'liyordu. `Purchase.caravanItemId` UUID FK'dır → ürün
+ * dizesi FK'yı P2003 ile patlatır — hem de Apple ödemeyi KABUL ETTİKTEN
+ * sonra. Abonelikte kapatılan H3'ün (storeProductId'ye ham istek değeri)
+ * item yolundaki ikizi buydu.
+ *
+ * Sözleşme: Purchase satırındaki caravanItemId HER ZAMAN çözümün bulduğu
+ * UUID'dir; istemcinin hangi kimlikle geldiği yazıma sızmaz.
+ */
+
+const ITEM_APPLE_ID = 'com.cryptohighway.test.item.blade';
+
+let user: { idToken: string; localId: string };
+let caravanItemUuid: string;
+
+let txCounter = 0;
+const nextTx = () => `test_tx_item_${Date.now()}_${++txCounter}`;
+
+const buyItem = async (body: Record<string, unknown>) =>
+  request(app)
+    .post('/purchases')
+    .set('Authorization', `Bearer ${user.idToken}`)
+    .send({ type: 'ITEM', provider: 'APPLE', ...body });
+
+beforeAll(async () => {
+  await resetDatabase();
+  await seed();
+  await purchaseSeed();
+  user = await signInTestUser('user@cryptohighway.com', 'Test1234!');
+
+  const game = await prisma.game.findFirstOrThrow();
+  const category = await prisma.category.findFirstOrThrow();
+
+  const item = await prisma.item.upsert({
+    where: { itemCode: 'TEST_BLADE' },
+    update: {},
+    create: {
+      name: 'Test Blade',
+      itemCode: 'TEST_BLADE',
+      imageUrl: 'https://placehold.co/200x200?text=BLADE',
+      description: 'Caravan test item',
+      status: 'ACTIVE',
+      consumable: false,
+      gameId: game.id,
+      categoryId: category.id,
+    },
+  });
+
+  const storeProduct = await prisma.storeProduct.upsert({
+    where: { appleProductId: ITEM_APPLE_ID },
+    update: {},
+    create: {
+      appleProductId: ITEM_APPLE_ID,
+      googleProductId: `${ITEM_APPLE_ID}.google`,
+      productType: 'CONSUMABLE',
+      status: 'ACTIVE',
+      priceTier: 'tier1',
+      defaultPrice: 0.99,
+    },
+  });
+
+  const now = Date.now();
+  const caravanItem = await prisma.caravanItem.create({
+    data: {
+      itemId: item.id,
+      storeProductId: storeProduct.id,
+      status: 'ACTIVE',
+      startsAt: new Date(now - 60 * 60 * 1000),
+      endsAt: new Date(now + 60 * 60 * 1000),
+    },
+  });
+  caravanItemUuid = caravanItem.id;
+}, 90000);
+
+describe('POST /purchases — type: ITEM (FK gerçeği)', () => {
+  it('Apple ÜRÜN DİZESİYLE gelen istek: satın alma yazılır ve FK, çözülmüş UUID olur', async () => {
+    const res = await buyItem({ caravanItemId: ITEM_APPLE_ID, receipt: nextTx() });
+    expect(res.status).toBe(200);
+
+    const purchase = await prisma.purchase.findFirst({
+      where: { userId: user.localId, type: 'ITEM' },
+      orderBy: { createdAt: 'desc' },
+    });
+    expect(purchase).not.toBeNull();
+    // ASIL İDDİA: FK'da istemcinin gönderdiği dize DEĞİL, çözümün bulduğu
+    // gerçek CaravanItem UUID'si durur. (Mutasyon kanıtı: yazımdaki override
+    // kaldırılırsa bu istek P2003 ile 500'e düşer — test kırmızı.)
+    expect(purchase!.caravanItemId).toBe(caravanItemUuid);
+    expect(purchase!.caravanItemId).not.toBe(ITEM_APPLE_ID);
+  }, 30000);
+
+  it('UUID ile gelen istek de aynı gerçeğe yazılır (doğrudan yol regresyonsuz)', async () => {
+    const res = await buyItem({ caravanItemId: caravanItemUuid, receipt: nextTx() });
+    expect(res.status).toBe(200);
+
+    const purchase = await prisma.purchase.findFirst({
+      where: { userId: user.localId, type: 'ITEM' },
+      orderBy: { createdAt: 'desc' },
+    });
+    expect(purchase!.caravanItemId).toBe(caravanItemUuid);
+  }, 30000);
+});
