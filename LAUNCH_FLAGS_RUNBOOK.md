@@ -168,12 +168,13 @@ açılışta çift-ödül olmaz.
 *Not: Bu runbook backend flag durumuna karşı doğrulandı (2026-07-21). Değerler ve
 ürün ID'leri açılıştan önce ASC/StoreKit ile son kez teyit edilmeli.*
 
-## REFORGE_TRIAL_ENABLED — AÇILIŞ BLOKERİ (2026-08-08, as-built hüküm #5)
+## REFORGE_TRIAL_ENABLED — BLOKER KAPANDI (2026-08-09, iOS bef79f8)
 
-Bu flag AÇILMADAN ÖNCE iOS tarafında üç kopuk bağlantı tamamlanmalı, yoksa
-deneme hakkı düşen oyuncu sinyali HİÇ görmez (kırık vaat):
-1. `SideMenuView.swift` Try-Train akordiyonuna pulse parametreleri geçilmiyor
-2. `PulseLedger.refresh()` ReforgeTrialViewModel'i tazelemiyor
-3. `PulseLedger.activate()` MergeMany'sinde trial VM'in objectWillChange'i yok
-Ayrıca `PulseLedger.showTrialPulse` compile-flag'i false — trial pulse'ının
-upsell hunisi sayılıp sayılmayacağı The Reader'ın kararı (ekonomi korkuluğu).
+Üç kopuk bağlantı tamamlandı: Try-Train akordiyon pulse parametreleri +
+PulseLedger.refresh() trial tazelemesi + MergeMany aboneliği. Açılış artık
+İKİ karara bakıyor (ikisi de The Reader'ın):
+1. `PulseLedger.showTrialPulse` compile-flag'i (false) — trial pulse'ının
+   upsell hunisi sayılıp sayılmayacağı (ekonomi korkuluğu #5). true yapılan
+   build cihaza gitmeden flag açılırsa sinyal yine görünmez.
+2. `REFORGE_TRIAL_ENABLED` flag flip'i (upsertFlag + cache invalidate).
+Sıra: önce compile-flag kararı + build, sonra flag.
