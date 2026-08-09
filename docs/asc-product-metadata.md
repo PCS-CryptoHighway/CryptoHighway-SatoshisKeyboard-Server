@@ -439,6 +439,98 @@ Tüm içerikler sanaldır ve oyun içinde kalır. Gerçek para, kripto para veya
 
 ---
 
+## 9. `com.cryptohighway.pack.starter099` — Non-Consumable (T0-2)
+
+- **Reference Name:** First Step Pack
+- **Product ID:** `com.cryptohighway.pack.starter099`
+- **Type:** Non-Consumable (one-time, restore-able)
+- **Price Tier:** Tier 1 (~$0.99)
+- Backend gerçeği (PackDefinition `starter_099`, prod'da hazır/inactive): **500 Gold + 1 Refinement Boost Scroll**
+
+### English (en-US)
+
+**Display Name:** `First Step Pack`
+
+**Subtitle:** `Your first step on the highway`
+
+**Description:**
+```
+Your first step on the highway — a small boost to begin the climb.
+
+Included:
+• 500 Gold (virtual in-game currency)
+• 1 Refinement Boost Scroll
+
+This is a one-time purchase. You can restore it on any device where you are signed in with the same Apple ID.
+
+All content is virtual and remains inside the game. It has no real-world monetary value and cannot be exchanged for real money, cryptocurrency, or any real asset.
+```
+
+### Türkçe (tr)
+
+**Display Name:** `İlk Adım Paketi`
+
+**Subtitle:** `Otoyoldaki ilk adımın`
+
+**Description:**
+```
+Otoyoldaki ilk adımın — tırmanışa başlamak için küçük bir destek.
+
+İçerik:
+• 500 Gold (oyun içi sanal para birimi)
+• 1 Rafine Güçlendirme Parşömeni
+
+Tek seferlik satın almadır. Aynı Apple ID ile giriş yaptığın her cihazda geri yükleyebilirsin.
+
+Tüm içerik sanaldır ve oyunun içinde kalır. Gerçek dünyada parasal değeri yoktur; gerçek paraya, kripto paraya veya herhangi bir gerçek varlığa dönüştürülemez.
+```
+
+---
+
+## 10. `com.cryptohighway.pack.season1_premium_pass` — Non-Consumable (T0-1)
+
+- **Reference Name:** Highway Pass Premium S1
+- **Product ID:** `com.cryptohighway.pack.season1_premium_pass`
+- **Type:** Non-Consumable (one-time per season, restore-able)
+- **Price Tier:** Tier 2 (~$4.99)
+- Backend gerçeği (PackDefinition `season_launch_1__premium_pass`, prod'da hazır/inactive): premium ödül şeridinin kilidini açar (`grantSeasonPremiumByPackKey` köprüsü idempotent; P1X vermez — ödüller oyunda claim edilir)
+
+### English (en-US)
+
+**Display Name:** `Highway Pass — Premium (Season 1)`
+
+**Subtitle:** `Unlock the premium reward track`
+
+**Description:**
+```
+Unlocks the premium reward track for Season 1.
+
+Season rewards are earned by playing: your Highway XP progress stays the same — the premium track adds a second row of rewards to claim as you climb.
+
+This is a one-time purchase for Season 1. You can restore it on any device where you are signed in with the same Apple ID.
+
+All rewards are virtual items and in-game currency. They have no real-world monetary value and cannot be exchanged for real money, cryptocurrency, or any real asset.
+```
+
+### Türkçe (tr)
+
+**Display Name:** `Highway Pass — Premium (Sezon 1)`
+
+**Subtitle:** `Premium ödül şeridinin kilidini aç`
+
+**Description:**
+```
+Sezon 1 premium ödül şeridinin kilidini açar.
+
+Sezon ödülleri oynayarak kazanılır: Highway XP ilerleyişin aynı kalır — premium şerit, tırmandıkça claim edeceğin ikinci bir ödül sırası ekler.
+
+Sezon 1 için tek seferlik satın almadır. Aynı Apple ID ile giriş yaptığın her cihazda geri yükleyebilirsin.
+
+Tüm ödüller sanal item ve oyun içi para birimidir. Gerçek dünyada parasal değerleri yoktur; gerçek paraya, kripto paraya veya herhangi bir gerçek varlığa dönüştürülemez.
+```
+
+---
+
 ## ASC Kurulum Adımları
 
 1. ASC → Monetization → **Subscriptions**'a gir
@@ -453,7 +545,10 @@ Tüm içerikler sanaldır ve oyun içinde kalır. Gerçek para, kripto para veya
    - `com.cryptohighway.gold_tier2` ($4.99 — Tier 5)
    - `com.cryptohighway.gold_tier3` ($9.99 — Tier 10)
 5. Monetization → **In-App Purchases** → Non-Consumable ekle: Starter Pack (`com.cryptohighway.pack.starter`)
-6. Hepsi için "Ready to Submit" → app binary ile birlikte gönderilecek (toplam **8 ürün**)
+6. **T0-2**: Non-Consumable ekle: First Step Pack (`com.cryptohighway.pack.starter099`, Tier 1) — §9'dan kopyala
+7. **T0-1**: Non-Consumable ekle: Highway Pass Premium S1 (`com.cryptohighway.pack.season1_premium_pass`, Tier 2) — §10'dan kopyala
+8. Hepsi için "Ready to Submit" → app binary ile birlikte gönderilecek (toplam **10 ürün**)
+9. T0-1/2 ürünleri ASC'de göründüğü an haber ver: StoreProduct satırları + PackDefinition.active=true aktivasyonu + kalkan 0-ihlal doğrulaması Claude'un adımı
 
 ## Compliance Doğrulama
 
