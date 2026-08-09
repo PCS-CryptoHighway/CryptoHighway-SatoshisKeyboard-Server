@@ -75,7 +75,7 @@ async function main() {
   if (execute) {
     const audit = await runStorefrontAudit();
     console.log(`\n== VİTRİN DENETİMİ: ${audit.violations.length} ihlal ==`);
-    for (const v of audit.violations) console.log('  ', v.message ?? JSON.stringify(v));
+    for (const v of audit.violations) console.log(`   [${v.kind}] ${v.surface}/${v.id}: ${v.detail}`);
     if (audit.violations.length === 0) {
       console.log('HEDEF TAMAM — /health birkaç saniye içinde "ok" dönmeli.');
     }
