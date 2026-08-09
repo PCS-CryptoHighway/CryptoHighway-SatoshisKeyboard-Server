@@ -25,4 +25,20 @@ const storeProviderService = new StoreProviderService(googleAdapter, appleAdapte
 
 export default storeProviderService;
 
+/**
+ * KALKAN §6-6 — consumption cevabı Apple'a ÖZGÜ (arayüz-jenerik değil):
+ * prod'da gerçek adapter'ın metodu, mock modunda no-op (dev'de Apple'a
+ * istek atılmaz; sahte başarı da İDDİA edilmez → false).
+ */
+export const sendAppleConsumptionInfo = async (
+  transactionId: string,
+  body: Record<string, unknown>,
+): Promise<boolean> => {
+  if (appleAdapter instanceof AppleStoreAdapter) {
+    return appleAdapter.sendConsumptionInfo(transactionId, body);
+  }
+  logger.info('apple.consumption.skipped_mock_adapter', { transactionId });
+  return false;
+};
+
 export * from './store-provider.interfaces';

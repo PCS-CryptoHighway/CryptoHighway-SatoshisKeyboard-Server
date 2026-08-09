@@ -237,6 +237,33 @@ export class AppleStoreAdapter implements IStoreAdapter {
     return null;
   }
 
+  /**
+   * KALKAN §6-6 (2026-08-09) — CONSUMPTION_REQUEST cevabı: Apple "teslim
+   * ettin mi, söyle" diye sorar (iade kararına girdi olur; 12 saat pencere).
+   * PUT /inApps/v1/transactions/consumption/{transactionId}. Başarı 202.
+   * Non-fatal: false döner, webhook akışını asla düşürmez.
+   */
+  async sendConsumptionInfo(
+    transactionId: string,
+    body: Record<string, unknown>,
+  ): Promise<boolean> {
+    const token = this.generateJWT('appstoreconnect-v1');
+    try {
+      await this.verifyAxiosInstance.put(`/transactions/consumption/${transactionId}`, body, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      logger.info('apple.consumption.sent', { transactionId });
+      return true;
+    } catch (error: any) {
+      logger.warn('apple.consumption.failed', {
+        transactionId,
+        status: error?.response?.status,
+        data: error?.response?.data,
+      });
+      return false;
+    }
+  }
+
   private generateJWT(audience: 'appstoreconnect-v1'): string {
     const privateKey = fs.readFileSync(this.keyPath, 'utf8');
     const token = jwt.sign(

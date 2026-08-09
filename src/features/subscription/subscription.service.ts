@@ -13,6 +13,7 @@ import {
 import logger from '../../core/config/logger';
 import { grantTierRewards, TierLevel } from './grant/subscription-grant.service';
 import { processAppleRefund } from '../refund/refund.service';
+import { respondToConsumptionRequest } from './consumption.service';
 
 /**
  * monthIndex = startsAt'tan bu yana tam takvim ayı sayısı.
@@ -171,12 +172,33 @@ export const processAppleWebhook = async (body: { signedPayload: string }) => {
         });
         break;
 
+      // ---- KALKAN §6-6: Apple "teslim ettin mi" diye soruyor — CEVAPLA ----
+      // (İade savunmasının ikinci yarısı: köprü sonucu işler, bu cevap
+      // kararı bilgilendirir. Rıza kapısı responder'ın içinde; hata
+      // non-fatal — webhook 200 dönmeli.)
+      case NotificationTypeV2.CONSUMPTION_REQUEST:
+        try {
+          const outcome = await respondToConsumptionRequest(
+            originalTransactionId,
+            transactionInfo.transactionId,
+          );
+          logger.info('[apple-webhook] consumption request handled', {
+            originalTransactionId,
+            outcome,
+          });
+        } catch (error) {
+          logger.error('[apple-webhook] consumption responder failed', {
+            originalTransactionId,
+            error: String((error as Error)?.message ?? error),
+          });
+        }
+        break;
+
       // ---- State değişikliği yok, log yeterli ----
       case NotificationTypeV2.REFUND_DECLINED:
       case NotificationTypeV2.PRICE_INCREASE:
       case NotificationTypeV2.OFFER_REDEEMED:
       case NotificationTypeV2.ONE_TIME_CHARGE:
-      case NotificationTypeV2.CONSUMPTION_REQUEST:
       case NotificationTypeV2.EXTERNAL_PURCHASE_TOKEN:
       case NotificationTypeV2.TEST:
         logger.info('[apple-webhook] notification received (no state change)', {
