@@ -12,6 +12,7 @@ import {
 } from '../store-provider/apple.jws-verifier';
 import logger from '../../core/config/logger';
 import { grantTierRewards, TierLevel } from './grant/subscription-grant.service';
+import { processAppleRefund } from '../refund/refund.service';
 
 /**
  * monthIndex = startsAt'tan bu yana tam takvim ayı sayısı.
@@ -141,6 +142,21 @@ export const processAppleWebhook = async (body: { signedPayload: string }) => {
           SubscriptionStatus.CANCELED,
           new Date(),
         );
+        // BUG-AVI 1 (2026-08-09) — CONSUMABLE İADE KÖPRÜSÜ: bu bildirim bir
+        // TOPUP/ITEM/PACK iadesiyse yukarıdaki satır no-op'tu (abonelik
+        // satırı yok) ve para iade edilip Gold/item CEPTE kalıyordu; grace/
+        // suspend iade-borcu makinesi hiç ateşlenmiyordu. Google RTDN ile
+        // aynı boğaz (processRefund) — Purchase yoksa köprü sessiz null
+        // (bildirim aboneliğe aittir, üst satır işledi). Hata non-fatal:
+        // webhook 200 dönmeli ki Apple sağlıklı retry etsin.
+        try {
+          await processAppleRefund(originalTransactionId, transactionInfo.transactionId);
+        } catch (error) {
+          logger.error('[apple-webhook] consumable refund bridge failed', {
+            originalTransactionId,
+            error: String((error as Error)?.message ?? error),
+          });
+        }
         break;
 
       // ---- İade geri alındı → abonelik yeniden aktif ----

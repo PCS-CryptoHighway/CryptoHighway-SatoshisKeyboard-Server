@@ -3,6 +3,7 @@ import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import { PaymentProvider, PurchaseStatus, PurchaseType, RefundReason } from '@prisma/client';
+import { setSecureContext } from '../../core/config/context';
 import { Decimal } from '@prisma/client/runtime/library';
 import { ensurePermission } from '../../core/services/permission.service';
 import { forceWithDrawFunds } from '../memoryCore/memoryCore.service';
@@ -55,6 +56,7 @@ export const processRefund = async (cmd: ProcessRefundCommand): Promise<RefundRe
         caravanItem: {
           include: { item: true },
         },
+        pack: true,
         refund: true,
       },
     });
@@ -260,6 +262,88 @@ export const processRefund = async (cmd: ProcessRefundCommand): Promise<RefundRe
             graceEndsAt: graceEndsAt.toISOString(),
           });
         }
+      } else if (purchase.type === PurchaseType.PACK) {
+        // BUG-AVI 1 (2026-08-09) — PACK GERİ ALMA DALI: bu dal yokken PACK
+        // iadesi sessizce yalnız REFUNDED yazardı — "para iade edildi, mal
+        // kaldı"nın ta kendisi. İçerik (gold + itemsJson) tersine grant edilir;
+        // TOPUP-GOLD/ITEM dallarıyla aynı zero-tolerance + grace deseni.
+        // Tanım silinmişse (packId SetNull) geri alma HESAPLANAMAZ → açık
+        // hata (409): sessiz REFUNDED yazmak yasak, elle karar ister.
+        if (!purchase.pack) {
+          throw new HttpError(409, 'Pack definition missing — manual refund required', {
+            purchaseId: purchase.id,
+          });
+        }
+        refundCurrency = 'GOLD';
+        refundAmount = new Decimal(purchase.pack.gold);
+
+        const packItems: Array<{ itemCode: string; quantity?: number; level?: number }> =
+          Array.isArray(purchase.pack.itemsJson)
+            ? (purchase.pack.itemsJson as Array<{ itemCode: string; quantity?: number; level?: number }>)
+            : [];
+
+        // Gold + item'lar tek desenle düşülür: satır varsa azalt, yoksa
+        // negatif oluştur; herhangi biri negatife düşerse grace başlar.
+        const decrements: Array<{ itemCode: string; qty: number; level: number }> = [];
+        if (purchase.pack.gold > 0) {
+          decrements.push({ itemCode: 'GOLD', qty: purchase.pack.gold, level: 0 });
+        }
+        for (const it of packItems) {
+          decrements.push({ itemCode: it.itemCode, qty: it.quantity ?? 1, level: it.level ?? 0 });
+        }
+
+        for (const dec of decrements) {
+          const item = await tx.item.findUnique({
+            where: { itemCode: dec.itemCode },
+            select: { id: true },
+          });
+          if (!item) {
+            // İçerik item'ı üretimde yok — grant hiç teslim edilmemiş
+            // olabilir (H4 sınıfı); düşülecek şey de yok. Kayda geç, devam.
+            logger.warn('refund.pack.item_code_missing', {
+              purchaseId: purchase.id,
+              itemCode: dec.itemCode,
+            });
+            continue;
+          }
+          const userItem = await tx.userItem.findUnique({
+            where: {
+              user_item_unique_user_item: {
+                userId: purchase.userId,
+                itemId: item.id,
+                level: dec.level,
+              },
+            },
+          });
+          const newQty = (userItem?.quantity ?? 0) - dec.qty;
+          quantityAfterRefund = newQty;
+          if (userItem) {
+            await tx.userItem.update({ where: { id: userItem.id }, data: { quantity: newQty } });
+          } else {
+            await tx.userItem.create({
+              data: {
+                userId: purchase.userId,
+                itemId: item.id,
+                level: dec.level,
+                quantity: newQty,
+              },
+            });
+          }
+          if (newQty < 0) {
+            resultedInSuspension = true;
+            logger.info('refund.pack.negative.graceStarted', {
+              userId: purchase.userId,
+              itemCode: dec.itemCode,
+              quantity: newQty,
+            });
+          }
+        }
+        logger.info('refund.pack.reversed', {
+          purchaseId: purchase.id,
+          packKey: purchase.pack.key,
+          gold: purchase.pack.gold,
+          items: packItems.length,
+        });
       }
 
       // 3. Refund kaydı oluştur
@@ -308,6 +392,67 @@ export const processRefund = async (cmd: ProcessRefundCommand): Promise<RefundRe
 };
 
 /**
+ * Webhook bağlamı için SERVICE kimliğiyle koşturucu — BUG-AVI 1 yan bulgusu:
+ * webhook rotaları authenticator ÖNÜNDE mount'lu, SecureContext YOK →
+ * processRefund'un ensurePermission'ı 401 fırlatıyordu (Google RTDN yolu
+ * Android kapalı olduğu için uyuyan kırıktı). Webhook kaynak doğrulaması
+ * kendi katmanında (Apple JWS imzası / Pub/Sub shared-secret) — burada
+ * yalnız iç yetki bağlamı kurulur.
+ */
+const processRefundAsService = (cmd: ProcessRefundCommand): Promise<RefundResult> =>
+  setSecureContext(
+    { userId: 'service:store-webhook', roles: ['SERVICE'], permissions: [] },
+    () => processRefund(cmd),
+  ) as Promise<RefundResult>;
+
+/**
+ * BUG-AVI 1 (2026-08-09) — APPLE İADE KÖPRÜSÜ. iOS-only launch'ta gerçek
+ * iadelerin %100'ü Apple'dan gelir; REFUND/REVOKE webhook'u bugüne dek
+ * yalnız abonelik satırını CANCELED yapıyordu — consumable (TOPUP/ITEM/
+ * PACK) iadesi HİÇBİR ŞEYİ geri almıyordu: para iade, Gold/item cepte,
+ * iade-borcu (grace/suspend) makinesi hiç ateşlenmiyordu. Bu köprü Google
+ * RTDN ile AYNI boğaza (processRefund) bağlar.
+ * Purchase bulunamazsa null: bildirim büyük olasılıkla bir aboneliğe ait
+ * (onu yukarıdaki CANCELED yolu zaten işledi) — hata değil.
+ */
+export const processAppleRefund = async (
+  originalTransactionId: string,
+  transactionId?: string,
+): Promise<RefundResult | null> => {
+  try {
+    const purchase = await prisma.purchase.findFirst({
+      where: {
+        provider: PaymentProvider.APPLE,
+        OR: [
+          { transactionId: transactionId ?? originalTransactionId },
+          { transactionId: originalTransactionId },
+          { originalTransactionId },
+        ],
+      },
+      select: { id: true, status: true },
+    });
+    if (!purchase) {
+      logger.info('refund.apple.no_consumable_purchase', {
+        originalTransactionId,
+        transactionId,
+      });
+      return null;
+    }
+    if (purchase.status === PurchaseStatus.REFUNDED) {
+      logger.info('refund.apple.already_refunded', { purchaseId: purchase.id });
+      return null;
+    }
+    return await processRefundAsService({
+      purchaseId: purchase.id,
+      reason: RefundReason.APPLE_REFUND,
+    });
+  } catch (error) {
+    logger.error('refund.apple.error', { error, originalTransactionId, transactionId });
+    throw error;
+  }
+};
+
+/**
  * Google Play RTDN'den gelen purchaseToken ile refund işlemi
  */
 export const processGoogleRefund = async (
@@ -336,7 +481,9 @@ export const processGoogleRefund = async (
       return null;
     }
 
-    return processRefund({
+    // Uyuyan 401 kırığı: webhook bağlamında processRefund SERVICE
+    // kimliğiyle koşar (üstteki sarmalayıcı gerekçesi).
+    return processRefundAsService({
       purchaseId: purchase.id,
       reason: RefundReason.GOOGLE_VOIDED,
       googleOrderId: orderId,

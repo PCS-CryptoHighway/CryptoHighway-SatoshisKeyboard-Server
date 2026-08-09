@@ -145,3 +145,70 @@ describe('D1 — ödeme öncesi teslim edilebilirlik kapısı (PARA YOLU KALKANI
     expect(res.status).toBe(200);
   }, 30000);
 });
+
+
+describe('TOPUP KURTARMASI — reinstall sonrası ITEM-tipli istek (BUG-AVI 1)', () => {
+  const TOPUP_APPLE_ID = 'com.cryptohighway.test.topup.gold500';
+  let topupId: string;
+
+  beforeAll(async () => {
+    // Bu suite kanonik item seed'ini koşmuyor — GOLD burada garanti edilir
+    // (kurtarma yolu + grant her ikisi de GOLD item satırına muhtaç).
+    const game = await prisma.game.findFirstOrThrow();
+    const category = await prisma.category.findFirstOrThrow();
+    await prisma.item.upsert({
+      where: { itemCode: 'GOLD' },
+      update: {},
+      create: {
+        name: 'Gold',
+        itemCode: 'GOLD',
+        imageUrl: 'https://placehold.co/200x200?text=GOLD',
+        description: 'Currency item',
+        status: 'ACTIVE',
+        consumable: true,
+        gameId: game.id,
+        categoryId: category.id,
+      },
+    });
+    const product = await prisma.storeProduct.create({
+      data: {
+        appleProductId: TOPUP_APPLE_ID,
+        googleProductId: 'test.topup.gold500.google',
+        priceTier: 'tier1',
+        productType: 'CONSUMABLE',
+        status: 'ACTIVE',
+      },
+    });
+    const topup = await prisma.topUp.create({
+      data: { storeProductId: product.id, currency: 'GOLD', amount: 500 },
+    });
+    topupId = topup.id;
+  }, 30000);
+
+  it('ITEM tipi + TOPUP ürün dizesi → ürünün GERÇEĞİYLE TOPUP işlenir; 404 döngüsü ölür', async () => {
+    // iOS reinstall kurtarması birebir: route haritası silinmiş, fallback
+    // isteği type:ITEM + caravanItemId:<Apple ürün dizesi> gönderir.
+    const goldItem = await prisma.item.findUnique({ where: { itemCode: 'GOLD' }, select: { id: true } });
+    const before = await prisma.userItem.findUnique({
+      where: { user_item_unique_user_item: { userId: user.localId, itemId: goldItem!.id, level: 0 } },
+    });
+
+    const res = await buyItem({ caravanItemId: TOPUP_APPLE_ID, receipt: nextTx() });
+    expect(res.status).toBe(200);
+
+    const purchase = await prisma.purchase.findFirst({
+      where: { userId: user.localId },
+      orderBy: { createdAt: 'desc' },
+    });
+    // Satır GERÇEĞİ söyler: TOPUP + topupId UUID; ham dize FK'ya sızmadı.
+    expect(purchase!.type).toBe('TOPUP');
+    expect(purchase!.topupId).toBe(topupId);
+    expect(purchase!.caravanItemId).toBeNull();
+
+    // Gold GERÇEKTEN teslim edildi (paid-not-delivered döngüsü ölmüş olmalı).
+    const after = await prisma.userItem.findUnique({
+      where: { user_item_unique_user_item: { userId: user.localId, itemId: goldItem!.id, level: 0 } },
+    });
+    expect((after?.quantity ?? 0) - (before?.quantity ?? 0)).toBe(500);
+  }, 30000);
+});

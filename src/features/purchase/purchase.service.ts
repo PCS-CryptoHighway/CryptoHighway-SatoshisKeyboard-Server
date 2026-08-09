@@ -73,8 +73,10 @@ export const purchase = async (data: unknown) => {
     // Satın alma kapısı İSTEMCİDE, StoreKit akışı başlamadan durur (S7);
     // geçerli bir Apple işlemi burada asla 403 yemez.
     logger.debug('purchase.start', { command });
-    let providerProductId: string;
-    let transactionPayload: TransactionPayload;
+    // Kesin-atama iddiası: her dal ya atar ya throw eder (TOPUP kurtarma
+    // dalı eklenince TS akış kanıtını izleyemez oldu).
+    let providerProductId!: string;
+    let transactionPayload!: TransactionPayload;
 
     // T0-5 (2026-08-08): ITEM yolunda istemci `caravanItemId` alanında Apple/
     // Google ÜRÜN DİZESİ de gönderebiliyor (aşağıdaki fallback tam bunun için
@@ -84,6 +86,13 @@ export const purchase = async (data: unknown) => {
     // H3'ün item yolundaki ikizi). Çözülen kaydın UUID'si burada yakalanır ve
     // yazımda ham değeri EZER.
     let resolvedCaravanItemId: string | undefined;
+    // BUG-AVI 1 (2026-08-09) — TOPUP KURTARMASI: reinstall'da iOS route
+    // haritası (UserDefaults) silinir; Transaction.unfinished kurtarması
+    // TOPUP'ı ITEM tipi + Apple ürün diziyle gönderir. ITEM fallback'i
+    // TopUp ürününü çözemeyince 404 atıyordu → istemci finish etmez, her
+    // açılış aynı 404: paid-not-delivered KALICI döngü. Tip iddiasına değil
+    // ürünün GERÇEĞİNE bakılır; bu dize bir TopUp ise istek TOPUP işlenir.
+    let recoveredTopupId: string | undefined;
     if (command.type === PurchaseType.ITEM) {
       let item;
       try {
@@ -108,21 +117,68 @@ export const purchase = async (data: unknown) => {
           },
         });
         if (!caravanItemByProductId) {
-          throw new HttpError(404, 'Caravan item not found');
+          // Ürün gerçeği: aynı dize bir TOPUP ürünü mü? (kurtarma yolu)
+          const topupRecovery = await prisma.topUp.findFirst({
+            where: {
+              storeProduct: {
+                OR: [
+                  { appleProductId: command.caravanItemId },
+                  { googleProductId: command.caravanItemId },
+                ],
+              },
+            },
+            include: {
+              storeProduct: { select: { appleProductId: true, googleProductId: true } },
+            },
+          });
+          if (!topupRecovery) {
+            throw new HttpError(404, 'Caravan item not found');
+          }
+          providerProductId =
+            command.provider === PaymentProvider.APPLE
+              ? topupRecovery.storeProduct.appleProductId
+              : topupRecovery.storeProduct.googleProductId;
+          let goldItemId: string | undefined;
+          if (topupRecovery.currency === 'GOLD') {
+            const goldItem = await prisma.item.findUnique({
+              where: { itemCode: 'GOLD' },
+              select: { id: true },
+            });
+            if (!goldItem) {
+              throw new HttpError(500, 'GOLD item not found in database');
+            }
+            goldItemId = goldItem.id;
+          }
+          transactionPayload = {
+            type: PurchaseType.TOPUP,
+            amount: topupRecovery.amount,
+            currency: topupRecovery.currency,
+            itemId: goldItemId,
+          };
+          recoveredTopupId = topupRecovery.id;
+          logger.info('purchase.item_to_topup_recovery', {
+            productId: command.caravanItemId,
+            topupId: topupRecovery.id,
+          });
+        } else {
+          item = {
+            ...caravanItemByProductId,
+            itemId: caravanItemByProductId.item.id,
+            appleProductId: caravanItemByProductId.storeProduct.appleProductId,
+            googleProductId: caravanItemByProductId.storeProduct.googleProductId,
+          };
         }
-        item = {
-          ...caravanItemByProductId,
-          itemId: caravanItemByProductId.item.id,
-          appleProductId: caravanItemByProductId.storeProduct.appleProductId,
-          googleProductId: caravanItemByProductId.storeProduct.googleProductId,
-        };
       }
-      providerProductId =
-        command.provider === PaymentProvider.APPLE ? item.appleProductId : item.googleProductId;
-      transactionPayload = { type: PurchaseType.ITEM, itemId: item.itemId };
-      // Her iki çözüm yolunda da `item.id` = CaravanItem'ın GERÇEK UUID'si
-      // (doğrudan yol UUID ile buldu; fallback yolu kaydın kendisini döndürdü).
-      resolvedCaravanItemId = item.id;
+      if (!recoveredTopupId) {
+        // Akış kanıtı: kurtarma yoksa item'i ya doğrudan yol ya fallback
+        // else'i kurdu (aksi hâlde 404 fırladı) — TS akışı izleyemiyor.
+        providerProductId =
+          command.provider === PaymentProvider.APPLE ? item!.appleProductId : item!.googleProductId;
+        transactionPayload = { type: PurchaseType.ITEM, itemId: item!.itemId };
+        // Her iki çözüm yolunda da `item.id` = CaravanItem'ın GERÇEK UUID'si
+        // (doğrudan yol UUID ile buldu; fallback yolu kaydın kendisini döndürdü).
+        resolvedCaravanItemId = item!.id;
+      }
     } else if (command.type === PurchaseType.PACK) {
       // FAZ-1 — paket tanımı product id ile bulunur (aktif olmalı).
       const pack = await prisma.packDefinition.findFirst({
@@ -303,13 +359,29 @@ export const purchase = async (data: unknown) => {
       ...(transactionPayload.type === PurchaseType.ITEM && resolvedCaravanItemId
         ? { caravanItemId: resolvedCaravanItemId }
         : {}),
+
       transactionId: validationResult.transactionId,
       originalTransactionId: validationResult.originalTransactionId ?? '',
     };
 
+    // TOPUP kurtarması: satır GERÇEĞİ söyler — type TOPUP + topupId UUID;
+    // ham Apple dizesi (caravanItemId alanında geldi) FK'ya SIZMAZ (alan hiç
+    // kurulmaz; T0-5 ile aynı ilke). Union'ı bozmamak için AÇIK kurulum.
+    const purchaseData = recoveredTopupId
+      ? {
+          userId: command.userId,
+          provider: command.provider,
+          receipt: command.receipt,
+          type: 'TOPUP' as const,
+          topupId: recoveredTopupId,
+          transactionId: validationResult.transactionId,
+          originalTransactionId: validationResult.originalTransactionId ?? '',
+        }
+      : fullPurchaseData;
+
     let purchase;
     try {
-      purchase = await _processPurchaseTransaction(fullPurchaseData, transactionPayload);
+      purchase = await _processPurchaseTransaction(purchaseData, transactionPayload);
     } catch (createError) {
       // Race condition: pre-check'ten sonra paralel bir istek aynı transaction için kayıt oluşturdu.
       // @@unique([provider, transactionId]) sayesinde P2002 geldi, prismaProblems 409'a çevirdi.
