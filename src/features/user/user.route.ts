@@ -121,7 +121,67 @@ const guestBirthLimiter = rateLimit({
   max: process.env.NODE_ENV === 'test' ? 10000 : 30,
   keyGenerator: req => req.ip ?? 'anon',
 });
+/**
+ * @openapi
+ * /users/guest:
+ *   post:
+ *     summary: Misafir kullanıcı doğumu (GUEST_ENABLED flag'i arkasında; idempotent)
+ *     description: >
+ *       Anonim Firebase oturumuna sahip istemci için misafir hesap yaratır.
+ *       Aynı uid ile ikinci çağrı mevcut misafiri döner (idempotent — B7).
+ *       Yetişkinlik kapısı birthDate ile doğrulanır. IP başına 30/saat limitli.
+ *     tags: [User]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [birthDate]
+ *             properties:
+ *               birthDate:
+ *                 type: string
+ *                 format: date
+ *     responses:
+ *       201:
+ *         description: Misafir doğdu (ya da idempotent tekrar — mevcut misafir)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ *       403:
+ *         description: GUEST_ENABLED kapalı ya da yaş kapısı
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
 router.post('/guest', guestBirthLimiter, validator(createGuestUserSchema), createGuestUserHandler);
+/**
+ * @openapi
+ * /users/me/link:
+ *   post:
+ *     summary: Misafir hesabı kalıcı kimliğe bağla (e-posta kanıtı ŞART — B2)
+ *     description: >
+ *       Misafirin Firebase hesabı e-posta kimliğiyle birleştikten sonra çağrılır.
+ *       Sunucu kanıt ister: token'da email_verified ya da redis pre-verify
+ *       işareti; yoksa EMAIL_PROOF_REQUIRED döner. Başarıda isVerified=true
+ *       ve Firebase emailVerified sunucu tarafından işlenir (S7 güvenli sıra).
+ *     tags: [User]
+ *     responses:
+ *       200:
+ *         description: Bağlandı — hesap artık kalıcı
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ *       409:
+ *         description: EMAIL_PROOF_REQUIRED — posta kutusu kanıtı yok
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
 router.post('/me/link', linkGuestAccountHandler);
 
 // MİSAFİR S4 — isim töreni. POST uid-anahtarlı limitlidir (tasarım §2.3
@@ -133,6 +193,56 @@ const identityClaimLimiter = rateLimit({
   max: process.env.NODE_ENV === 'test' ? 10000 : 10,
   keyGenerator: req => (req as AuthRequest).user?.uid ?? req.ip ?? 'anon',
 });
+/**
+ * @openapi
+ * /users/me/identity-claim:
+ *   get:
+ *     summary: İsim töreni durumu (tanıklar + rename merdiveni)
+ *     description: >
+ *       Misafirin isim töreni bağlamını döner: tören açık mı
+ *       (IDENTITY_CLAIM_ENABLED), tanıklar (OMEGATSU/POSITION), ilk isim
+ *       hakkı kullanıldı mı (identityNamedAt), sıradaki rename bedeli
+ *       (100→250→500→1000 Gold merdiveni).
+ *     tags: [User]
+ *     responses:
+ *       200:
+ *         description: Tören bağlamı
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ *   post:
+ *     summary: İsim töreni — kod-adı bırakılır, isim kuşanılır
+ *     description: >
+ *       İlk isim ücretsizdir ve identityNamedAt ile TEK seferliktir; sonrası
+ *       Gold merdiveniyle ücretlidir (IDENTITY_RENAME audit kaydıyla aynı
+ *       transaksiyonda). uid başına 10/saat limitli (isim-uzayı taraması
+ *       kesilir).
+ *     tags: [User]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [username]
+ *             properties:
+ *               username:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: İsim kuşanıldı
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ *       409:
+ *         description: İsim alınmış ya da bedel karşılanamıyor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
 router.get('/me/identity-claim', getIdentityClaimHandler);
 router.post('/me/identity-claim', identityClaimLimiter, claimIdentityHandler);
 /**
