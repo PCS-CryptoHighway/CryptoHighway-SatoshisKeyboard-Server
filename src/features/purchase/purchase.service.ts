@@ -12,6 +12,7 @@ import { depositFunds } from '../memoryCore/memoryCore.service';
 import { grantSeasonPremiumByPackKey } from '../season/season.service';
 import { accrueVipPoints } from '../vip/vip.service';
 import { getTopUp } from '../caravan/topup/caravan.topup.service';
+import { isProductBlocked } from './storefront-guard';
 import { getCaravanItem } from '../caravan/item/caravan.item.service';
 import { SubscriptionStatus } from '@prisma/client';
 import { assignRole } from '../role/role.service';
@@ -167,6 +168,20 @@ export const purchase = async (data: unknown) => {
         currency: topup.currency,
         itemId: goldItemId,
       };
+    }
+    // D1 — ÖDEME ÖNCESİ TESLİM EDİLEBİLİRLİK KAPISI (PARA_YOLU_KALKANI §3d):
+    // ihlal kümesindeki ürün için Apple/Google doğrulaması HİÇ ÇAĞRILMAZ.
+    // H4 senaryosu "para alındı, sonra 404" değil "hiç teklif edilmedi" olur.
+    // 410 BİLEREK (409 DEĞİL): istemci 409'u "zaten işlendi" sayıp
+    // transaction'ı finish ediyor — 410'da işlem kuyrukta YAŞAR, katalog
+    // düzelince aynı kuyruk teslimi tamamlar (parası alınmış ürün kaybolmaz).
+    if (providerProductId && isProductBlocked(providerProductId)) {
+      throw new HttpError(
+        410,
+        'Product is not deliverable right now',
+        undefined,
+        'PRODUCT_NOT_DELIVERABLE',
+      );
     }
     const validationResult = await storeProviderService.validate({
       provider: command.provider,

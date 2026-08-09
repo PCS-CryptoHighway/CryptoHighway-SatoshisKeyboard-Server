@@ -6,6 +6,7 @@ import {
   checkLiquidationWatcher,
   checkRedis,
 } from './health.servise';
+import { getStorefrontAudit } from '../purchase/storefront-guard';
 
 export async function health(_req: Request, res: Response) {
   const [db, firebase, redis, activeMissionWorker, liquidationWatcher] =
@@ -23,7 +24,13 @@ export async function health(_req: Request, res: Response) {
   const coreOk = db.ok && firebase.ok && redis.ok;
   const liquidationOk = activeMissionWorker.ok || liquidationWatcher.ok;
   const allOk = coreOk && liquidationOk;
-  const status = allOk ? 'ok' : coreOk ? 'degraded' : 'error';
+  // PARA YOLU KALKANI (T0-4): vitrin ihlali durumu 'degraded'e düşürür ama
+  // HTTP 200 KALIR — bozuk bir paket API'yi "down" gösteremez (deploy health
+  // kapısı ve LB probe'ları 200'e bakar); ihlal ayrıntısı gövdededir.
+  const storefrontViolations = getStorefrontAudit()?.violations.length ?? 0;
+  const status = allOk
+    ? (storefrontViolations > 0 ? 'degraded' : 'ok')
+    : coreOk ? 'degraded' : 'error';
 
   res.status(allOk ? 200 : 503).json({
     status,
@@ -34,6 +41,9 @@ export async function health(_req: Request, res: Response) {
       activeMission: activeMissionWorker.status,
       liquidationWatcher: liquidationWatcher.status,
     },
+    storefront: storefrontViolations > 0
+      ? { status: 'violations', count: storefrontViolations }
+      : { status: 'clean' },
     timestamp: new Date().toISOString(),
   });
 }

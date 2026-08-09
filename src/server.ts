@@ -52,6 +52,13 @@ async function bootstrap() {
   // Start scheduled jobs (CoinGecko proxy, caravan, rewards, etc.)
   initializeJobs();
 
+  // PARA YOLU KALKANI (T0-4) — vitrin bütünlüğü boot invariantı + 15dk cron.
+  // DURDURMAZ, YAZMAZ: ihlaller belleğe alınır; /health 'degraded' bildirir
+  // (HTTP 200 kalır), D1 kapıları ödeme ÖNCESİ satışı susturur.
+  void import('./features/purchase/storefront-guard')
+    .then(m => m.startStorefrontGuard())
+    .catch(err => logger.error('❌ Failed to start StorefrontGuard', { err }));
+
   if (process.env.BINANCE_WS_ENABLED === 'true') {
     startBinancePriceStream();
   }

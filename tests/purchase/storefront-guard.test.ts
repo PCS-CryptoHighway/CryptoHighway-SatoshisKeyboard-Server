@@ -1,0 +1,168 @@
+import prisma from '../../src/core/config/db';
+import { resetDatabase } from '../utils/resetDatabase';
+import { seed } from '../seed/seed.start';
+import { seedGames, seedCategories, seedItems, seedMasterItems } from '../../src/seed/start';
+import {
+  runStorefrontAudit,
+  __setStorefrontAuditForTest,
+  isProductBlocked,
+  isPackBlocked,
+} from '../../src/features/purchase/storefront-guard';
+
+/**
+ * PARA YOLU KALKANI (T0-4) — C1/C2 denetimi + D1 kümeleri.
+ *
+ * Kilitlenen invariantlar:
+ *  1. YANLIŞ SATIŞ: abonelik ürününe bağlı görünür caravanItem yakalanır.
+ *  2. TESLİM EDİLEMEZ: aktif paketin içinde üretimde olmayan itemCode →
+ *     paket + ürünü D1 kümesine girer ("tam ödeme, sıfır teslimat" sınıfı).
+ *  3. RET DÜZELTMESİ: SKU'suz offer şablonu NAVİGASYON karosudur — asla
+ *     ihlal sayılmaz (kalkanın yanlış alarmı, kalkanı öldürür).
+ *  4. SKU'lu ölü şablon yakalanır (satılamayan ürüne işaret eden kart).
+ *  5. LIFETIME plan (verilen, satılmayan) denetim DIŞI — kasıtlı tasarım.
+ *  6. Temiz vitrinde ihlal sıfır (mevcut kanonik seed'e karşı).
+ */
+
+beforeAll(async () => {
+  await resetDatabase();
+  await seed();
+  await seedGames();
+  await seedCategories();
+  await seedItems();
+  await seedMasterItems();
+}, 120000);
+
+afterEach(() => {
+  __setStorefrontAuditForTest(null);
+});
+
+describe('runStorefrontAudit — C1/C2', () => {
+  it('temiz vitrin: kanonik seed ihlalsiz', async () => {
+    const res = await runStorefrontAudit();
+    expect(res.violations.map(v => `${v.surface}/${v.id}: ${v.detail}`)).toEqual([]);
+  }, 30000);
+
+  it('RET DÜZELTMESİ: SKU\'suz şablon = navigasyon karosu, İHLAL DEĞİL', async () => {
+    await prisma.offerTemplate.create({
+      data: {
+        code: 'nav_tile_test',
+        kind: 'GOLD',
+        title: 'Best Gold Rates',
+        active: true,
+        // payloadJson'da SKU YOK — yalnız sekme yönlendirmesi.
+        payloadJson: { purchaseTab: 'gold' },
+      },
+    });
+    const res = await runStorefrontAudit();
+    expect(res.violations.filter(v => v.surface === 'offerTemplate')).toEqual([]);
+  }, 30000);
+
+  it('SKU\'lu ÖLÜ şablon yakalanır: satılamayan ürüne işaret eden kart', async () => {
+    await prisma.offerTemplate.create({
+      data: {
+        code: 'dead_sku_test',
+        kind: 'PACK',
+        title: 'Ghost Pack',
+        active: true,
+        payloadJson: { appleProductId: 'com.cryptohighway.pack.ghost_test' },
+      },
+    });
+    const res = await runStorefrontAudit();
+    const hit = res.violations.find(v => v.surface === 'offerTemplate' && v.id === 'dead_sku_test');
+    expect(hit).toBeTruthy();
+    expect(res.blockedProductIds.has('com.cryptohighway.pack.ghost_test')).toBe(true);
+    await prisma.offerTemplate.delete({ where: { code: 'dead_sku_test' } });
+  }, 30000);
+
+  it('TESLİM EDİLEMEZ paket: yok-item içeren aktif paket D1 kümesine girer', async () => {
+    // Paketin ürünü GERÇEK (test yaratır — kanonik seed StoreProduct
+    // içermiyor) ama içeriğinde üretimde olmayan itemCode var → ödeme
+    // sonrası grant tx patlardı.
+    const APPLE_ID = 'com.cryptohighway.pack.ghost_content_test';
+    await prisma.storeProduct.create({
+      data: {
+        appleProductId: APPLE_ID,
+        googleProductId: 'ghost.content.google.test',
+        priceTier: 'tier1',
+        productType: 'CONSUMABLE',
+        status: 'ACTIVE',
+      },
+    });
+    await prisma.packDefinition.create({
+      data: {
+        key: 'ghost_content_pack_test',
+        appleProductId: APPLE_ID,
+        googleProductId: 'ghost.google.test',
+        name: 'Ghost Content Pack',
+        gold: 0,
+        active: true,
+        itemsJson: [{ itemCode: 'NO_SUCH_ITEM_CODE_TEST', quantity: 1 }],
+      },
+    });
+    const res = await runStorefrontAudit();
+    const hit = res.violations.find(
+      v => v.kind === 'TESLİM_EDİLEMEZ' && v.id === 'ghost_content_pack_test',
+    );
+    expect(hit).toBeTruthy();
+    expect(res.blockedPackKeys.has('ghost_content_pack_test')).toBe(true);
+    expect(res.blockedProductIds.has(APPLE_ID)).toBe(true);
+    await prisma.packDefinition.delete({ where: { key: 'ghost_content_pack_test' } });
+    await prisma.storeProduct.delete({ where: { appleProductId: APPLE_ID } });
+  }, 30000);
+
+  it('YANLIŞ SATIŞ: abonelik ürününe bağlı görünür caravanItem yakalanır', async () => {
+    const subProduct = await prisma.storeProduct.create({
+      data: {
+        appleProductId: 'com.cryptohighway.sub.ghost_test',
+        googleProductId: 'ghost.sub.google.test',
+        priceTier: 'tier1',
+        productType: 'SUBSCRIPTION',
+        status: 'ACTIVE',
+      },
+      select: { id: true, appleProductId: true },
+    });
+    const anyItem = await prisma.item.findFirst({
+      where: { status: 'ACTIVE' },
+      select: { id: true },
+    });
+    const ci = await prisma.caravanItem.create({
+      data: {
+        itemId: anyItem!.id,
+        storeProductId: subProduct.id,
+        status: 'ACTIVE',
+        startsAt: new Date(Date.now() - 1000),
+        endsAt: new Date(Date.now() + 60 * 60 * 1000),
+      },
+    });
+    const res = await runStorefrontAudit();
+    const hit = res.violations.find(v => v.kind === 'YANLIŞ_SATIŞ' && v.id === ci.id);
+    expect(hit).toBeTruthy();
+    expect(res.blockedCaravanItemIds.has(ci.id)).toBe(true);
+    await prisma.caravanItem.delete({ where: { id: ci.id } });
+    await prisma.storeProduct.delete({ where: { id: subProduct.id } });
+  }, 30000);
+});
+
+describe('D1 bellek kümeleri', () => {
+  it('küme yokken kapılar AÇIK (kalkan arızası satışı durduramaz)', () => {
+    __setStorefrontAuditForTest(null);
+    expect(isProductBlocked('com.cryptohighway.anything')).toBe(false);
+    expect(isPackBlocked('any_pack')).toBe(false);
+  });
+
+  it('kümedeki ürün/paket kapıda bloklu görünür', () => {
+    __setStorefrontAuditForTest({
+      violations: [
+        { kind: 'ÖLÜ_BUTON', surface: 'packDefinition', id: 'p1', detail: 'test' },
+      ],
+      ranAt: new Date(),
+      blockedPackKeys: new Set(['p1']),
+      blockedProductIds: new Set(['com.cryptohighway.pack.p1']),
+      blockedCaravanItemIds: new Set(),
+      blockedTopupIds: new Set(),
+    });
+    expect(isPackBlocked('p1')).toBe(true);
+    expect(isProductBlocked('com.cryptohighway.pack.p1')).toBe(true);
+    expect(isProductBlocked('com.cryptohighway.other')).toBe(false);
+  });
+});

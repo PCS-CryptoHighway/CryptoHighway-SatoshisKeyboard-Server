@@ -5,6 +5,7 @@ import { seed } from '../seed/seed.start';
 import { resetDatabase } from '../utils/resetDatabase';
 import { purchaseSeed } from './seed/purchase.start';
 import { signInTestUser } from '../../src/utils/firebaseRestApi';
+import { __setStorefrontAuditForTest } from '../../src/features/purchase/storefront-guard';
 
 /**
  * ITEM SATIN ALMA — FK GERÇEĞİ (T0-5, 2026-08-08).
@@ -111,5 +112,36 @@ describe('POST /purchases — type: ITEM (FK gerçeği)', () => {
       orderBy: { createdAt: 'desc' },
     });
     expect(purchase!.caravanItemId).toBe(caravanItemUuid);
+  }, 30000);
+});
+
+
+describe('D1 — ödeme öncesi teslim edilebilirlik kapısı (PARA YOLU KALKANI)', () => {
+  afterEach(() => {
+    __setStorefrontAuditForTest(null);
+  });
+
+  it('ihlal kümesindeki ürün 410 PRODUCT_NOT_DELIVERABLE yer — Apple doğrulaması HİÇ çağrılmaz', async () => {
+    __setStorefrontAuditForTest({
+      violations: [
+        { kind: 'TESLİM_EDİLEMEZ', surface: 'caravanItem', id: 'x', detail: 'test' },
+      ],
+      ranAt: new Date(),
+      blockedPackKeys: new Set(),
+      blockedProductIds: new Set([ITEM_APPLE_ID]),
+      blockedCaravanItemIds: new Set(),
+      blockedTopupIds: new Set(),
+    });
+    // 410 BİLEREK (409 DEĞİL): istemci 409'u "zaten işlendi" sayıp
+    // transaction'ı finish ediyor — 410'da işlem kuyrukta YAŞAR ve katalog
+    // düzelince teslim tamamlanır.
+    const res = await buyItem({ caravanItemId: ITEM_APPLE_ID, receipt: nextTx() });
+    expect(res.status).toBe(410);
+    expect(JSON.stringify(res.body)).toContain('PRODUCT_NOT_DELIVERABLE');
+  }, 30000);
+
+  it('küme temizlenince aynı ürün yeniden satın alınabilir (kapı kalıcı iz bırakmaz)', async () => {
+    const res = await buyItem({ caravanItemId: ITEM_APPLE_ID, receipt: nextTx() });
+    expect(res.status).toBe(200);
   }, 30000);
 });

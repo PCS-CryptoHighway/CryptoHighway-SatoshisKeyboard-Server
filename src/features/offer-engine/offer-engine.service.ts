@@ -16,6 +16,7 @@
  */
 
 import prisma from '../../core/config/db';
+import { isPackBlocked, isProductBlocked } from '../purchase/storefront-guard';
 import logger from '../../core/config/logger';
 import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 import { TRIAL_KIND_REFORGE } from '../trial/trial.service';
@@ -143,6 +144,17 @@ export async function getOfferRail(
     if (!passesSegment(rules, segmentCtx)) continue;
 
     const payload = (t.payloadJson ?? {}) as Record<string, unknown>;
+
+    // D1 (PARA YOLU KALKANI) — ihlal kümesindeki SATIŞ kartı raya HİÇ
+    // girmez: düğme görünmez, "VIEW → satmayan sekme" ölü ucu doğmaz.
+    // SKU'suz navigasyon karoları (packKey+appleProductId yok) kapsam DIŞI
+    // (denetçi RET düzeltmesi: navigasyon satış değildir).
+    if (typeof payload.appleProductId === 'string' && isProductBlocked(payload.appleProductId)) {
+      continue;
+    }
+    if (typeof payload.packKey === 'string' && isPackBlocked(payload.packKey)) {
+      continue;
+    }
 
     // PACK teklifi: o pack satın alınmışsa kalıcı gizle.
     if (t.kind === 'PACK' && typeof payload.packKey === 'string') {

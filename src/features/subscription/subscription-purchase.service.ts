@@ -1,4 +1,5 @@
 import prisma from '../../core/config/db';
+import { isProductBlocked } from '../purchase/storefront-guard';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import logger from '../../core/config/logger';
@@ -69,6 +70,16 @@ export const purchaseSubscription = async (data: {
         ? storeProduct.appleProductId
         : storeProduct.googleProductId;
 
+    // D1 — ödeme öncesi teslim edilebilirlik kapısı (410; 409 DEĞİL —
+    // istemci 409'u finish ediyor, 410'da işlem kuyrukta yaşar).
+    if (providerProductId && isProductBlocked(providerProductId)) {
+      throw new HttpError(
+        410,
+        'Product is not deliverable right now',
+        undefined,
+        'PRODUCT_NOT_DELIVERABLE',
+      );
+    }
     // Satın alma doğrulama
     const validationResult = await storeProviderService.validate({
       provider,

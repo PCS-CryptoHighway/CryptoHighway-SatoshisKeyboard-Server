@@ -1,0 +1,376 @@
+/**
+ * PARA YOLU KALKANI — C1/C2 boot invariantları + D1 bellek kümesi
+ * (PARA_YOLU_KALKANI.md §3c/§3d; T0-4).
+ *
+ * TEK CÜMLE: iki tarafın hiç karşılaştırılmamasından doğan altı hatanın
+ * sınıfını, ÜRETİM VERİSİNE bakarak, ilk kullanıcıdan önce yakalar.
+ *
+ * DAVRANIŞ SÖZLEŞMESİ (tasarımın üç gerekçesi):
+ *  - SUNUCUYU DURDURMAZ (process.exit YOK): tek bozuk paket için tüm oyunu
+ *    düşürmek orantısız zarardır. Satış susturulur, oyun yaşar.
+ *  - VERİTABANINA YAZMAZ: otomatik active:false canlı veri yazımıdır ve o
+ *    KULLANICININ kararıdır (script'in --apply'ı elde kalır; burası yalnız okur).
+ *  - YALNIZ LOG DEĞİL: çıktı bellekteki İHLAL KÜMESİDİR — /health onu
+ *    'degraded' olarak bildirir (HTTP 200 KALIR), D1 onu ödeme ÖNCESİ kapı
+ *    olarak kullanır. Boot tespit eder, çalışma zamanı engeller.
+ *
+ * RET DÜZELTMESİ (denetçi, T0-4 kapısı): OfferTemplate denetimi yalnız
+ * SKU TAŞIYAN şablonlara bakar. payloadJson'ında appleProductId/packKey
+ * olmayan şablon (gold_best_rate / gold_loyalty gibi) SATIŞ değil
+ * NAVİGASYON karosudur — kullanıcıyı bir sekmeye götürür, para istemez.
+ * Onu "ölü buton" diye susturmak kalkanın kendi yanlış alarmı olurdu.
+ */
+import cron from 'node-cron';
+import prisma from '../../core/config/db';
+import logger from '../../core/config/logger';
+import { TIER_GRANTS } from '../subscription/grant/tier-grant.config';
+
+export interface StorefrontViolation {
+  kind: 'ÖLÜ_BUTON' | 'YANLIŞ_SATIŞ' | 'TESLİM_EDİLEMEZ';
+  surface:
+    | 'caravanItem'
+    | 'packDefinition'
+    | 'subscriptionPlan'
+    | 'offerTemplate'
+    | 'seasonPremium'
+    | 'topUp'
+    | 'tierGrant';
+  id: string;
+  detail: string;
+}
+
+export interface StorefrontAuditResult {
+  violations: StorefrontViolation[];
+  ranAt: Date;
+  /** D1 kapılarının baktığı türetilmiş kümeler. */
+  blockedPackKeys: Set<string>;
+  blockedProductIds: Set<string>;
+  blockedCaravanItemIds: Set<string>;
+  blockedTopupIds: Set<string>;
+}
+
+/** Grant bundle'larından itemCode toplayıcı — şekil değişse de dayanır. */
+function collectItemCodes(value: unknown, into: Set<string>): void {
+  if (Array.isArray(value)) {
+    for (const v of value) collectItemCodes(v, into);
+    return;
+  }
+  if (value && typeof value === 'object') {
+    const rec = value as Record<string, unknown>;
+    if (typeof rec.itemCode === 'string') into.add(rec.itemCode);
+    for (const v of Object.values(rec)) {
+      if (v && typeof v === 'object') collectItemCodes(v, into);
+    }
+  }
+}
+
+/**
+ * SAF DENETİM — okur, karşılaştırır, döner. YAZMAZ, DURDURMAZ.
+ * scripts/audit-storefront-integrity.ts'in üç yüzeyi + tasarımın eklediği
+ * üç yüzey (offer rayı / sezon premium / topup) + C2 teslim edilebilirlik.
+ */
+export async function runStorefrontAudit(now: Date = new Date()): Promise<StorefrontAuditResult> {
+  const violations: StorefrontViolation[] = [];
+  const blockedPackKeys = new Set<string>();
+  const blockedProductIds = new Set<string>();
+  const blockedCaravanItemIds = new Set<string>();
+  const blockedTopupIds = new Set<string>();
+
+  const products = await prisma.storeProduct.findMany({
+    select: { id: true, appleProductId: true, productType: true, status: true },
+  });
+  const productByAppleId = new Map(products.map(p => [p.appleProductId, p]));
+  const itemCodes = new Set(
+    (await prisma.item.findMany({ select: { itemCode: true } })).map(i => i.itemCode),
+  );
+
+  // ── C1.1 caravanItem — YANLIŞ SATIŞ (abonelik ürününe bağlı tek-seferlik)
+  const caravan = await prisma.caravanItem.findMany({
+    include: {
+      storeProduct: { select: { appleProductId: true, productType: true, status: true } },
+      item: { select: { itemCode: true, status: true } },
+    },
+  });
+  for (const c of caravan) {
+    const visible = (!c.startsAt || c.startsAt <= now) && (!c.endsAt || c.endsAt > now);
+    if (!visible) continue;
+    if (c.storeProduct?.productType === 'SUBSCRIPTION') {
+      violations.push({
+        kind: 'YANLIŞ_SATIŞ',
+        surface: 'caravanItem',
+        id: c.id,
+        detail: `${c.item?.itemCode ?? '?'} → ${c.storeProduct.appleProductId} (ABONELİK ürünü tek-seferlik satışta)`,
+      });
+      blockedCaravanItemIds.add(c.id);
+    } else if (!c.storeProduct || c.storeProduct.status !== 'ACTIVE') {
+      violations.push({
+        kind: 'ÖLÜ_BUTON',
+        surface: 'caravanItem',
+        id: c.id,
+        detail: `${c.item?.itemCode ?? '?'} → satılabilir ürünü yok`,
+      });
+      blockedCaravanItemIds.add(c.id);
+    } else if (!c.item || c.item.status !== 'ACTIVE') {
+      violations.push({
+        kind: 'ÖLÜ_BUTON',
+        surface: 'caravanItem',
+        id: c.id,
+        detail: `${c.storeProduct.appleProductId} → teslim edilecek item aktif değil`,
+      });
+      blockedCaravanItemIds.add(c.id);
+    }
+  }
+
+  // ── C1.2 packDefinition — ürünü VE içeriği bulunmalı (C2 ile birleşik)
+  const packs = await prisma.packDefinition.findMany({ where: { active: true } });
+  for (const k of packs) {
+    if (!productByAppleId.has(k.appleProductId)) {
+      violations.push({
+        kind: 'ÖLÜ_BUTON',
+        surface: 'packDefinition',
+        id: k.key,
+        detail: `${k.appleProductId} → satılabilir ürünü yok`,
+      });
+      blockedPackKeys.add(k.key);
+      blockedProductIds.add(k.appleProductId);
+      continue;
+    }
+    const packCodes = new Set<string>();
+    collectItemCodes(k.itemsJson, packCodes);
+    for (const code of packCodes) {
+      if (!itemCodes.has(code)) {
+        violations.push({
+          kind: 'TESLİM_EDİLEMEZ',
+          surface: 'packDefinition',
+          id: k.key,
+          // En sinsi sınıf: Apple parayı ALDIKTAN sonra grant tx'i patlar —
+          // "tam ödeme, sıfır teslimat". Satıştan çekmek her koşulda ucuz.
+          detail: `içerik item'ı üretimde YOK: ${code} (ödeme sonrası patlar)`,
+        });
+        blockedPackKeys.add(k.key);
+        blockedProductIds.add(k.appleProductId);
+      }
+    }
+  }
+
+  // ── C1.3 subscriptionPlan — LIFETIME (verilen plan) BİLEREK denetim dışı
+  const plans = await prisma.subscriptionPlan.findMany({
+    include: { storeProduct: { select: { appleProductId: true, productType: true, status: true } } },
+  });
+  for (const pl of plans) {
+    if (!pl.storeProduct) {
+      if (pl.duration === 'LIFETIME') continue; // verilen plan — satılmaz
+      violations.push({
+        kind: 'ÖLÜ_BUTON',
+        surface: 'subscriptionPlan',
+        id: pl.name,
+        detail: 'satılık plan ürüne bağlı değil',
+      });
+    } else if (pl.storeProduct.productType !== 'SUBSCRIPTION') {
+      violations.push({
+        kind: 'YANLIŞ_SATIŞ',
+        surface: 'subscriptionPlan',
+        id: pl.name,
+        detail: `${pl.storeProduct.appleProductId} ABONELİK ürünü DEĞİL (${pl.storeProduct.productType})`,
+      });
+      blockedProductIds.add(pl.storeProduct.appleProductId);
+    }
+  }
+
+  // ── C1.4 offerTemplate (YENİ yüzey) — RET DÜZELTMESİYLE:
+  // SKU'suz şablon = NAVİGASYON karosu → denetim DIŞI (yanlış alarm yasağı).
+  const templates = await prisma.offerTemplate.findMany({ where: { active: true } });
+  for (const t of templates) {
+    const payload = (t.payloadJson ?? {}) as { appleProductId?: string; packKey?: string };
+    const sku = payload.appleProductId;
+    const packKey = payload.packKey;
+    if (!sku && !packKey) continue; // navigasyon karosu — para istemez
+
+    if (sku) {
+      const product = productByAppleId.get(sku);
+      if (!product || product.status !== 'ACTIVE') {
+        violations.push({
+          kind: 'ÖLÜ_BUTON',
+          surface: 'offerTemplate',
+          id: t.code,
+          detail: `${sku} → satılabilir ürünü yok (kart VIEW'a düşer, sekme ürünü satmaz)`,
+        });
+        blockedProductIds.add(sku);
+      }
+    }
+    if (packKey) {
+      const pack = packs.find(p => p.key === packKey);
+      if (!pack) {
+        violations.push({
+          kind: 'ÖLÜ_BUTON',
+          surface: 'offerTemplate',
+          id: t.code,
+          detail: `packKey ${packKey} → aktif PackDefinition yok`,
+        });
+      } else if (blockedPackKeys.has(packKey)) {
+        violations.push({
+          kind: 'ÖLÜ_BUTON',
+          surface: 'offerTemplate',
+          id: t.code,
+          detail: `packKey ${packKey} → paket ihlal kümesinde (yukarıya bak)`,
+        });
+      }
+    }
+  }
+
+  // ── C1.5 seasonPremium (YENİ yüzey) — H6'nın ters yönü
+  const seasons = await prisma.seasonDefinition.findMany({
+    where: { active: true, status: 'ACTIVE' },
+    select: { code: true, premiumPackKey: true },
+  });
+  for (const sdef of seasons) {
+    if (!sdef.premiumPackKey) continue;
+    const pack = await prisma.packDefinition.findUnique({ where: { key: sdef.premiumPackKey } });
+    if (!pack || !pack.active) {
+      violations.push({
+        kind: 'ÖLÜ_BUTON',
+        surface: 'seasonPremium',
+        id: sdef.code,
+        detail: `premiumPackKey ${sdef.premiumPackKey} → aktif paket yok`,
+      });
+    } else if (!productByAppleId.has(pack.appleProductId)) {
+      violations.push({
+        kind: 'ÖLÜ_BUTON',
+        surface: 'seasonPremium',
+        id: sdef.code,
+        detail: `${pack.appleProductId} → satılabilir ürünü yok`,
+      });
+      blockedPackKeys.add(pack.key);
+      blockedProductIds.add(pack.appleProductId);
+    }
+  }
+
+  // ── C1.6 topUp (YENİ yüzey — bugüne dek hiç kapsanmıyordu)
+  const topups = await prisma.topUp.findMany({
+    include: { storeProduct: { select: { appleProductId: true, productType: true, status: true } } },
+  });
+  for (const tu of topups) {
+    if (tu.storeProduct.productType === 'SUBSCRIPTION') {
+      violations.push({
+        kind: 'YANLIŞ_SATIŞ',
+        surface: 'topUp',
+        id: tu.id,
+        detail: `${tu.storeProduct.appleProductId} ABONELİK ürünü — topup tek-seferliktir`,
+      });
+      blockedTopupIds.add(tu.id);
+    } else if (tu.storeProduct.status !== 'ACTIVE') {
+      violations.push({
+        kind: 'ÖLÜ_BUTON',
+        surface: 'topUp',
+        id: tu.id,
+        detail: `${tu.storeProduct.appleProductId} → ürün aktif değil`,
+      });
+      blockedTopupIds.add(tu.id);
+    }
+  }
+
+  // ── C2 tierGrant — abonelik grant'ı bu veritabanında teslim edilebilir mi
+  const seasonTiers = await prisma.seasonRewardTier.findMany({
+    where: { season: { active: true, status: 'ACTIVE' } },
+    select: { id: true, tier: true, track: true, itemsJson: true },
+  });
+  for (const st of seasonTiers) {
+    const codes = new Set<string>();
+    collectItemCodes(st.itemsJson, codes);
+    for (const code of codes) {
+      if (!itemCodes.has(code)) {
+        violations.push({
+          kind: 'TESLİM_EDİLEMEZ',
+          surface: 'tierGrant',
+          id: `season-tier-${st.tier}-${st.track}`,
+          detail: `sezon tier item'ı üretimde YOK: ${code}`,
+        });
+      }
+    }
+  }
+  for (const [tier, bundle] of Object.entries(TIER_GRANTS)) {
+    const codes = new Set<string>();
+    collectItemCodes(bundle, codes);
+    for (const code of codes) {
+      if (!itemCodes.has(code)) {
+        violations.push({
+          kind: 'TESLİM_EDİLEMEZ',
+          surface: 'tierGrant',
+          id: `subscription-tier-${tier}`,
+          detail: `TIER_GRANTS item'ı üretimde YOK: ${code} (grant tx'i ödeme sonrası patlar)`,
+        });
+        // İlgili SATILIK planın ürünü de kapıya girer: parası alınıp hiçbir
+        // şey teslim edilmeyecek bir abonelik hiç teklif edilmemelidir.
+        const plan = plans.find(
+          p => p.tierLevel === Number(tier) && p.storeProduct && p.duration !== 'LIFETIME',
+        );
+        if (plan?.storeProduct) blockedProductIds.add(plan.storeProduct.appleProductId);
+      }
+    }
+  }
+
+  return { violations, ranAt: now, blockedPackKeys, blockedProductIds, blockedCaravanItemIds, blockedTopupIds };
+}
+
+// ── Bellek durumu (boot tespit eder, çalışma zamanı okur) ────────────────
+
+let current: StorefrontAuditResult | null = null;
+
+export function getStorefrontAudit(): StorefrontAuditResult | null {
+  return current;
+}
+
+export function isStorefrontDegraded(): boolean {
+  return (current?.violations.length ?? 0) > 0;
+}
+
+/** D1 — ödeme öncesi kapıların soruları (küme yoksa AÇIK: kalkan arıza
+ * yaptığında satışı durdurmayız — kalkanın kendisi tek hata noktası olamaz). */
+export function isPackBlocked(packKey: string): boolean {
+  return current?.blockedPackKeys.has(packKey) ?? false;
+}
+export function isProductBlocked(appleProductId: string): boolean {
+  return current?.blockedProductIds.has(appleProductId) ?? false;
+}
+export function isCaravanItemBlocked(id: string): boolean {
+  return current?.blockedCaravanItemIds.has(id) ?? false;
+}
+export function isTopupBlocked(id: string): boolean {
+  return current?.blockedTopupIds.has(id) ?? false;
+}
+
+export async function refreshStorefrontGuard(reason: string): Promise<void> {
+  try {
+    const result = await runStorefrontAudit();
+    current = result;
+    if (result.violations.length > 0) {
+      logger.warn('storefrontGuard.violations', {
+        reason,
+        count: result.violations.length,
+        violations: result.violations.map(v => `[${v.kind}] ${v.surface}/${v.id}: ${v.detail}`),
+      });
+    } else {
+      logger.info('storefrontGuard.clean', { reason });
+    }
+  } catch (error) {
+    // Kalkan arızası satışı DURDURMAZ (küme eski hâlinde kalır) ama sessiz
+    // de değildir.
+    logger.error('storefrontGuard.audit_failed', {
+      reason,
+      error: String((error as Error)?.message ?? error),
+    });
+  }
+}
+
+/** Boot bağlantısı: ilk koşu + 15dk cron. process.exit ASLA. */
+export function startStorefrontGuard(): void {
+  void refreshStorefrontGuard('boot');
+  cron.schedule('*/15 * * * *', () => {
+    void refreshStorefrontGuard('cron');
+  });
+}
+
+/** Testler bellek durumunu deterministik kurabilsin (yalnız test). */
+export function __setStorefrontAuditForTest(result: StorefrontAuditResult | null): void {
+  current = result;
+}
