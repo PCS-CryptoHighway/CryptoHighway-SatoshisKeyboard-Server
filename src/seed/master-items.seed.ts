@@ -92,7 +92,7 @@ async function main() {
     {
       itemCode: 'OMEGATSU_MASTER',
       name: 'OmegatsuMaster',
-      description: 'Multiplies all Omegatsu phase damage by your item level. Stacks multiplicatively with PRISM_REFRACTOR base bonus and your daily streak multiplier — final phase damage = (10 + PRISM level) × streak days × OMEGATSU_MASTER level.',
+      description: 'Multiplies all Omegatsu phase damage by your item level. Stacks multiplicatively with the Prism Refractor base bonus and your daily streak multiplier — final phase damage = (10 + Prism level) × streak days × Omegatsu Master level.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433060.png',
       status: 'ACTIVE',
       consumable: false,
