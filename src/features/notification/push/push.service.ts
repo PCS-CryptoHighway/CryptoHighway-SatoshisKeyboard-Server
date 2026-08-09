@@ -30,7 +30,14 @@ export const processPushBatch = async (): Promise<number> => {
         token: d.token,
         title: d.title,
         body: d.body,
-        data: (d.dataJson as { [key: string]: string }) ?? undefined,
+        // HÜKÜM SÜPÜRMESİ (2026-08-09): deepLink FCM data'ya HİÇ konmuyordu —
+        // şablonların vaat ettiği varış (terminal/pro/store) cihaza ulaşmıyor,
+        // her push tap'i app köküne düşüyordu. iOS tarafı PushDeepLinkRouter
+        // ile userInfo["deepLink"]'i işler.
+        data: {
+          ...((d.dataJson as { [key: string]: string }) ?? {}),
+          ...(d.deepLink ? { deepLink: d.deepLink } : {}),
+        },
       }));
 
       fcmResults = await sendPushNotificationBatch(messages);
