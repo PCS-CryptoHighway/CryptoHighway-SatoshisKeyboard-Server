@@ -306,16 +306,18 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     key: 'trade_position_opened',
     deepLink: '/pro',
     variants: [
-      { locale: 'tr-TR', title: 'Pozisyon açıldı', body: '{{symbol}} {{side}} pozisyonun açıldı.' },
-      { locale: 'en-US', title: 'Position opened', body: 'Your {{symbol}} {{side}} position is open.' }
+      { locale: 'tr-TR', title: 'Pozisyon açıldı', body: '{{symbol}} {{side}} pozisyonun açıldı. Simülasyon.' },
+      { locale: 'en-US', title: 'Position opened', body: 'Your {{symbol}} {{side}} position is open. Simulated.' }
     ]
   },
   {
     key: 'trade_position_closed',
     deepLink: '/pro',
     variants: [
-      { locale: 'tr-TR', title: 'Pozisyon kapandı', body: '{{symbol}} pozisyonun {{price}} fiyattan kapandı.' },
-      { locale: 'en-US', title: 'Position closed', body: 'Your {{symbol}} position closed at {{price}}.' }
+      // SUBMISSION DENETİMİ (2026-08-09): fiyat taşıyan tek işaretsiz şablondu —
+      // kilit ekranında gerçek işlem bildirimi gibi okunuyordu (5.3.1 riski).
+      { locale: 'tr-TR', title: 'Pozisyon kapandı', body: '{{symbol}} pozisyonun {{price}} fiyattan kapandı. Simülasyon.' },
+      { locale: 'en-US', title: 'Position closed', body: 'Your {{symbol}} position closed at {{price}}. Simulated.' }
     ]
   },
   {
