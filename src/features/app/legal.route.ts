@@ -28,7 +28,10 @@ const COMPANY_ADDRESS = 'HALKALI MERKEZ MAH. HALKALI CAD. NO:281/24 İÇ KAPI NO
 const APPLE_EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 // 2026-08-06 — anonim tanı + ilk-oturum ölçümü + oturum bütünlüğü bölümü
 // eklendi (iOS FunnelTelemetry.swift). Metin değişince bu tarih de değişir.
-const LAST_UPDATED = '2026-08-06';
+// 2026-08-09 — iade-tüketim beyanı bölümü (§4): Apple CONSUMPTION_REQUEST
+// cevaplayıcısının rıza zemini. APPLE_CONSUMPTION_CONSENT=1 flip'i bu metnin
+// yayında olmasına bağlıdır (consumption.service.ts DÜRÜSTLÜK KAPISI).
+const LAST_UPDATED = '2026-08-09';
 
 interface Section {
   number: string;
@@ -103,7 +106,9 @@ We do not sell your personal data.`,
 • Apple — processes all in-app purchases and subscriptions through StoreKit and the App Store (https://www.apple.com/legal/privacy/).
 • Hosting / database infrastructure — our backend (including a PostgreSQL database) stores your account and gameplay data so the game can function.
 
-These providers process data on our behalf to deliver the service. We may also disclose data if required by law or to protect our rights, users, or the integrity of the App. We do not sell personal data and we do not share it with advertising networks.`,
+These providers process data on our behalf to deliver the service. We may also disclose data if required by law or to protect our rights, users, or the integrity of the App. We do not sell personal data and we do not share it with advertising networks.
+
+Refund requests: when you request a refund for an in-app purchase, Apple may ask us whether the purchased content was delivered. In that case we share limited purchase-related information with Apple — delivery status of the purchased item, the approximate age bracket of your account, and account standing — to help Apple decide the refund request. We never share your gameplay content, messages, or any payment card details (we never have those), and we do not misrepresent this information. The refund decision is always made by Apple, not by us.`,
   },
   {
     number: '5.',
@@ -233,7 +238,9 @@ Kişisel verilerinizi satmıyoruz.`,
 • Apple — tüm uygulama-içi satın almaları ve abonelikleri StoreKit ve App Store üzerinden işler (https://www.apple.com/legal/privacy/).
 • Barındırma / veritabanı altyapısı — backend'imiz (PostgreSQL veritabanı dahil) oyunun çalışması için hesap ve oynanış verilerinizi saklar.
 
-Bu sağlayıcılar hizmeti sunmak için verileri bizim adımıza işler. Ayrıca yasa gerektirdiğinde veya haklarımızı, kullanıcıları ya da Uygulamanın bütünlüğünü korumak için veri açıklayabiliriz. Kişisel veriyi satmaz ve reklam ağlarıyla paylaşmayız.`,
+Bu sağlayıcılar hizmeti sunmak için verileri bizim adımıza işler. Ayrıca yasa gerektirdiğinde veya haklarımızı, kullanıcıları ya da Uygulamanın bütünlüğünü korumak için veri açıklayabiliriz. Kişisel veriyi satmaz ve reklam ağlarıyla paylaşmayız.
+
+İade talepleri: bir uygulama-içi satın alma için iade talep ettiğinizde, Apple bize satın alınan içeriğin teslim edilip edilmediğini sorabilir. Bu durumda, iade kararına yardımcı olması için Apple ile sınırlı satın-alma bilgisi paylaşırız — satın alınan öğenin teslim durumu, hesabınızın yaklaşık yaş aralığı ve hesap durumu. Oynanış içeriğinizi, mesajlarınızı veya herhangi bir ödeme kartı bilgisini (bunlar hiçbir zaman elimizde olmaz) asla paylaşmayız ve bu bilgiyi çarpıtmayız. İade kararını her zaman Apple verir, biz değil.`,
   },
   {
     number: '5.',
