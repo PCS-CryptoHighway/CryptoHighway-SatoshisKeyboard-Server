@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import prisma from '../../../core/config/db';
 import { HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
@@ -77,13 +78,58 @@ export const createUserSubscription = async (data: unknown) => {
         throw new HttpError(404, 'User not found');
       }
 
+      // BUG-AVI 1 (2026-08-09) — H3'ün ADMIN-YOLU İKİZİ kapatıldı:
+      // storeProductId HAM yazılıyordu (Apple ürün dizesi → P2003 → 500;
+      // yanlış UUID → sessiz plan/ürün çapraz bağlanması). Çözümleme,
+      // subscription-purchase ile aynı: önce id, sonra apple/google ürün
+      // kimliği; yazılan HER ZAMAN kaydın UUID'si. Ürün, seçilen planın
+      // bağlı olduğu ürünle de tutarlı olmalı.
+      let resolvedStoreProductId: string | undefined;
+      if (cmd.storeProductId) {
+        const product =
+          (await tx.storeProduct.findUnique({ where: { id: cmd.storeProductId } })) ??
+          (await tx.storeProduct.findFirst({
+            where: {
+              OR: [
+                { appleProductId: cmd.storeProductId },
+                { googleProductId: cmd.storeProductId },
+              ],
+            },
+          }));
+        if (!product) {
+          throw new HttpError(404, 'Store product not found', {
+            storeProductId: cmd.storeProductId,
+          });
+        }
+        if (plan.storeProductId && plan.storeProductId !== product.id) {
+          throw new HttpError(
+            400,
+            'Store product does not belong to the selected subscription plan',
+          );
+        }
+        resolvedStoreProductId = product.id;
+      }
+
+      // originalTransactionId İSTEMCİDEN ALINMAZ: kolon @unique ve hem
+      // webhook'lar hem purchaseSubscription satırı bu anahtarla bulur —
+      // gerçek bir Apple otx girilirse GERÇEK ödeyen kullanıcı 409
+      // SUBSCRIPTION_OWNED_BY_OTHER_ACCOUNT yer (para alınmış hâlde) ve
+      // webhook güncellemeleri yanlış satıra akar. Manuel kayıt DAİMA
+      // 'manual-' uzayında yaşar (uuid — Date.now() aynı ms'de P2002'ydi);
+      // verilen değer varsa da öneke zorlanır.
+      const manualOtx = cmd.originalTransactionId
+        ? (cmd.originalTransactionId.startsWith('manual-')
+            ? cmd.originalTransactionId
+            : `manual-${cmd.originalTransactionId}`)
+        : `manual-${randomUUID()}`;
+
       // Abonelik oluştur
       const subscription = await tx.userSubscription.create({
         data: {
           userId: cmd.userId,
           subscriptionPlanId: cmd.subscriptionPlanId,
-          storeProductId: cmd.storeProductId,
-          originalTransactionId: cmd.originalTransactionId || `manual-${Date.now()}`,
+          storeProductId: resolvedStoreProductId,
+          originalTransactionId: manualOtx,
           latestTransactionId: cmd.latestTransactionId,
           platform: cmd.platform || PaymentProvider.APPLE, // Default
           status: SubscriptionStatus.ACTIVE,

@@ -288,6 +288,29 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
       }
     }
   }
+  // BUG-AVI 1 (2026-08-09) — canlı/planlı ETKİNLİK ödül konfigleri de
+  // teslim edilebilirlik taramasına girer: rewardConfig'te üretimde olmayan
+  // itemCode, settlement anında grant'i düşürür (artık SETTLING'de kalır
+  // ama kök neden BURADA, açılıştan görünmeli).
+  const liveEvents = await prisma.liveEvent.findMany({
+    where: { active: true, status: { in: ['SCHEDULED', 'ACTIVE', 'SETTLING'] } },
+    select: { code: true, rewardConfigJson: true },
+  });
+  for (const ev of liveEvents) {
+    const codes = new Set<string>();
+    collectItemCodes(ev.rewardConfigJson, codes);
+    for (const code of codes) {
+      if (!itemCodes.has(code)) {
+        violations.push({
+          kind: 'TESLİM_EDİLEMEZ',
+          surface: 'tierGrant',
+          id: `live-event-${ev.code}`,
+          detail: `etkinlik ödül item'ı üretimde YOK: ${code} (settlement'ta grant düşer)`,
+        });
+      }
+    }
+  }
+
   for (const [tier, bundle] of Object.entries(TIER_GRANTS)) {
     const codes = new Set<string>();
     collectItemCodes(bundle, codes);

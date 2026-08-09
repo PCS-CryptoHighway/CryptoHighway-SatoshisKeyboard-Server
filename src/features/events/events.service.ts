@@ -326,6 +326,7 @@ export async function settleEvent(eventId: string, now: Date = new Date()): Prom
   const maxRank = tiers.reduce((m, t) => Math.max(m, t.rankEnd), 0);
 
   let rewarded = 0;
+  let grantFailures = 0;
   if (maxRank > 0) {
     // BOT AYRIMI — bot event sıralamasında görünebilir ama ödül sırasını
     // İŞGAL EDEMEZ. `UserLiveEventEntry`'de `user` ilişkisi tanımlı olmadığı
@@ -368,9 +369,26 @@ export async function settleEvent(eventId: string, now: Date = new Date()): Prom
         });
         rewarded++;
       } catch (err) {
+        grantFailures++;
         logger.warn('events.settle_grant_failed', { eventId, userId: ranked[i].userId, rank, err: String(err) });
       }
     }
+  }
+
+  // BUG-AVI 1 (2026-08-09) — YARIM SETTLEMENT ENDED'E MÜHÜRLENMEZ: herhangi
+  // bir grant düştüyse (ör. rewardConfig'te üretimde olmayan itemCode — H4
+  // sınıfı) event SETTLING'de KALIR ve reconciler cron'u yeniden dener;
+  // applyMutation idempotencyKey'i başarılı grant'leri çift vermez. Eski
+  // davranış yarım dağıtımı ENDED ile kilitliyordu: kaybeden oyuncular
+  // ödülünü SONSUZA DEK alamıyordu ve kimse görmüyordu.
+  if (grantFailures > 0) {
+    logger.error('events.settle_incomplete_left_settling', {
+      eventId,
+      code: event.code,
+      rewarded,
+      grantFailures,
+    });
+    return rewarded;
   }
 
   await prisma.liveEvent.update({

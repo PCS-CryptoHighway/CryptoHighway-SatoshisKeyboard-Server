@@ -214,6 +214,78 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
   },
 
   // 8. Intel (Missions)
+  // BUG-AVI 1 — 'CUSTOM' fallback: sendNotification şablonu KOŞULSUZ arar;
+  // titleOverride/bodyOverride taşıyan CUSTOM çağrıları da şablon yokken
+  // sessizce düşüyordu (leaderboard ödül bildirimi hiç gitmedi). Override
+  // varsa bu içerik ezilir; bu satır yalnız aramayı hayatta tutar.
+  {
+    key: 'CUSTOM',
+    variants: [
+      { locale: 'tr-TR', title: 'CryptoHighway', body: 'Yeni bir gelismen var.' },
+      { locale: 'en-US', title: 'CryptoHighway', body: 'You have a new update.' }
+    ]
+  },
+  // BUG-AVI 1 (2026-08-09) — RUNTIME'IN GERÇEKTEN GÖNDERDİĞİ 7 key şablon
+  // tablosunda YOKTU: notification.service "Template not found" loglayıp
+  // SESSİZCE düşüyordu — marketplace emri, sinyal ve pozisyon bildirimleri
+  // oyuncuya HİÇ ulaşmıyordu. Eski marketplace_deployment_*/mission_* satırları
+  // BİLEREK duruyor (dönüştür-silme): tarihsel kayıtların şablonu kalsın.
+  {
+    key: 'marketplace_order_created',
+    deepLink: '/market/deployments',
+    variants: [
+      { locale: 'tr-TR', title: 'Emir olusturuldu', body: '{{side}} yonunde {{quantity}} adetlik emrin aktif.' },
+      { locale: 'en-US', title: 'Order created', body: 'Your {{side}} order for {{quantity}} units is now active.' }
+    ]
+  },
+  {
+    key: 'marketplace_order_cancelled',
+    deepLink: '/market/deployments',
+    variants: [
+      { locale: 'tr-TR', title: 'Emir iptal edildi', body: '{{side}} yonundeki {{quantity}} adetlik emrin iptal edildi.' },
+      { locale: 'en-US', title: 'Order cancelled', body: 'Your {{side}} order for {{quantity}} units has been cancelled.' }
+    ]
+  },
+  {
+    key: 'signal_created',
+    deepLink: '/signals',
+    variants: [
+      { locale: 'tr-TR', title: 'Yeni sinyal', body: 'Yeni bir sinyal yayinlandi. Piyasa egilimi: {{marketTrend}}.' },
+      { locale: 'en-US', title: 'New signal', body: 'A new signal is live. Market trend: {{marketTrend}}.' }
+    ]
+  },
+  {
+    key: 'signal_updated',
+    deepLink: '/signals',
+    variants: [
+      { locale: 'tr-TR', title: 'Sinyal guncellendi', body: 'Takip ettigin sinyal guncellendi. Egilim: {{marketTrend}}.' },
+      { locale: 'en-US', title: 'Signal updated', body: 'A signal you follow was updated. Trend: {{marketTrend}}.' }
+    ]
+  },
+  {
+    key: 'signal_executed',
+    deepLink: '/signals',
+    variants: [
+      { locale: 'tr-TR', title: 'Sinyal calisti', body: 'Sinyal hedefine ulasti. Egilim: {{marketTrend}}.' },
+      { locale: 'en-US', title: 'Signal executed', body: 'The signal hit its target. Trend: {{marketTrend}}.' }
+    ]
+  },
+  {
+    key: 'trade_position_opened',
+    deepLink: '/pro',
+    variants: [
+      { locale: 'tr-TR', title: 'Pozisyon acildi', body: '{{symbol}} {{side}} pozisyonun acildi.' },
+      { locale: 'en-US', title: 'Position opened', body: 'Your {{symbol}} {{side}} position is open.' }
+    ]
+  },
+  {
+    key: 'trade_position_closed',
+    deepLink: '/pro',
+    variants: [
+      { locale: 'tr-TR', title: 'Pozisyon kapandi', body: '{{symbol}} pozisyonun {{price}} fiyattan kapandi.' },
+      { locale: 'en-US', title: 'Position closed', body: 'Your {{symbol}} position closed at {{price}}.' }
+    ]
+  },
   {
     key: 'mission_created',
     variants: [
