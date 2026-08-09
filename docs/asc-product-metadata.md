@@ -1,11 +1,15 @@
 # ASC In-App Purchase Metadata — Copy/Paste Ready
 
-> **Hedef:** App Store Connect → Monetization → In-App Purchases (veya Subscriptions) sekmesine 5 ürün ekle, aşağıdaki alanları kopyala-yapıştır.
+> **Hedef:** App Store Connect → Monetization → In-App Purchases (veya Subscriptions) sekmesine **11 ürün** ekle, aşağıdaki alanları kopyala-yapıştır.
 >
 > **Karakter sınırları (Apple):**
 > - Display Name: 30 char
 > - Subtitle: 45 char (auto-renewable subscription için opsiyonel)
 > - Description: 4000 char
+>
+> **Price Tier ↔ USD (Apple klasik tier tablosu — tek gerçek hedef USD'dir):**
+> Tier 1 = $0.99 · Tier 2 = $1.99 · Tier 5 = $4.99 · Tier 9 = $8.99 · Tier 10 = $9.99 · Tier 45 = $44.99.
+> ASC girişinde ürünün fiyatını bu dosyadaki USD değeriyle karşılaştırarak doğrula.
 >
 > **Zorunlu compliance notu (her description içinde):** Virtual content + no real-world value + auto-renewal disclosure (sub'lar).
 
@@ -127,7 +131,7 @@ Aboneliğin her ay otomatik yenilenir, mevcut dönem bitiminden en az 24 saat ö
 - **Product ID:** `com.cryptohighway.sub.pro`
 - **Subscription Group:** LFA Tiers
 - **Duration:** 1 Month
-- **Price Tier:** Tier 3 (~$8.99)
+- **Price Tier:** Tier 9 (~$8.99)
 - **Free Trial:** (opsiyonel) 7 Days
 
 ### English (en-US)
@@ -184,7 +188,7 @@ Aboneliğin her ay otomatik yenilenir, mevcut dönem bitiminden en az 24 saat ö
 - **Product ID:** `com.cryptohighway.sub.ultimate`
 - **Subscription Group:** LFA Tiers
 - **Duration:** 1 Month
-- **Price Tier:** Tier 4 (~$44.99)
+- **Price Tier:** Tier 45 (~$44.99)
 - **Free Trial:** (opsiyonel) 7 Days
 
 ### English (en-US)
@@ -393,7 +397,8 @@ Bu tek seferlik tüketilebilir bir pakettir — her satın alım bakiyene Gold e
 - **Reference Name:** Starter Pack
 - **Product ID:** `com.cryptohighway.pack.starter`
 - **Type:** Non-Consumable (one-time, restore-able)
-- **Price Tier:** Tier 2 (~$4.99)
+- **Price Tier:** Tier 5 (~$4.99)
+- Backend gerçeği (PackDefinition `starter_499`, prod — kaynak `scripts/seed-starter-pack-499.ts`): **Gold 0** + Chaos Blade (`ITM_001`) ×1 + Refinement Boost Scroll ×3 + Copy Scroll ×3. Gold YOK — description Gold vaat edemez (eski `tier-grant.config.ts` STARTER_PACK grant'ı söküldü; ekranda yazan verilir, yazmayan verilmez).
 
 ### English (en-US)
 
@@ -406,10 +411,9 @@ Bu tek seferlik tüketilebilir bir pakettir — her satın alım bakiyene Gold e
 A one-time boost to kickstart your Laser Focus Again journey.
 
 Included:
-• 100 Gold (virtual in-game currency)
-• 3 Refinement Boost Scrolls
-• 3 Copy Scrolls
 • One Chaos Blade equipment item, ready to forge
+• 3 Refinement Boost Scrolls (+5% forge success chance each)
+• 3 Copy Scrolls (sacrifice replacements)
 
 This is a one-time purchase. You can restore it on any device where you are signed in with the same Apple ID.
 
@@ -427,10 +431,9 @@ All content is virtual and remains inside the game. It has no real-world monetar
 Laser Focus Again yolculuğuna hızlı başlangıç yapman için tek seferlik boost.
 
 İçerik:
-• 100 Gold (oyun içi sanal para birimi)
-• 3 Refinement Boost Scroll
-• 3 Copy Scroll
 • Forge'a hazır bir Chaos Blade ekipman eşyası
+• 3 Refinement Boost Scroll (her biri forge başarı şansını +%5 artırır)
+• 3 Copy Scroll (kurban yerine kullanılır)
 
 Bu tek seferlik bir satın almadır. Aynı Apple Kimliği ile giriş yaptığın her cihazda geri yükleyebilirsin.
 
@@ -492,7 +495,7 @@ Tüm içerik sanaldır ve oyunun içinde kalır. Gerçek dünyada parasal değer
 - **Reference Name:** Highway Pass Premium S1
 - **Product ID:** `com.cryptohighway.pack.season1_premium_pass`
 - **Type:** Non-Consumable (one-time per season, restore-able)
-- **Price Tier:** Tier 2 (~$4.99)
+- **Price Tier:** Tier 5 (~$4.99)
 - Backend gerçeği (PackDefinition `season_launch_1__premium_pass`, prod'da hazır/inactive): premium ödül şeridinin kilidini açar (`grantSeasonPremiumByPackKey` köprüsü idempotent; P1X vermez — ödüller oyunda claim edilir)
 
 ### English (en-US)
@@ -531,6 +534,56 @@ Tüm ödüller sanal item ve oyun içi para birimidir. Gerçek dünyada parasal 
 
 ---
 
+## 11. `com.cryptohighway.pack.founder` — Non-Consumable (Genesis Founder)
+
+- **Reference Name:** Genesis Founder Pack
+- **Product ID:** `com.cryptohighway.pack.founder`
+- **Type:** Non-Consumable (one-time, restore-able)
+- **Price Tier:** Tier 5 (~$4.99)
+- Backend gerçeği (PackDefinition `genesis_founder`, prod'da hazır/inactive — kaynak `scripts/seed-founder-pack.ts`): **5.000 Gold + Fire Master ×1 + Refinement Boost Scroll ×5**; `founderWindowHours: 72` — teklif yalnız hesabın oluşturulmasından sonraki ilk 72 saat penceresinde sunulur (`store-offer.service.ts`: `user.createdAt + founderWindowHours`, server saati). Çift karanlık: `pack.active=false` + OFFERS_ENABLED bağımlılığı; ürün ASC'de "Approved/Ready" olmadan `active=true` YAPMA (iOS kartı ölü buton üretir).
+
+### English (en-US)
+
+**Display Name:** `Genesis Founder Pack`
+
+**Subtitle:** `One-time genesis bundle, first 72 hours`
+
+**Description:**
+```
+A one-time genesis bundle for the first travelers of the Highway. It is offered only during the first 72 hours after your account is created.
+
+Included:
+• 5,000 Gold (virtual in-game currency)
+• One Fire Master equipment item
+• 5 Refinement Boost Scrolls (+5% forge success chance each)
+
+This is a one-time purchase. You can restore it on any device where you are signed in with the same Apple ID.
+
+All content is virtual and remains inside the game. It has no real-world monetary value and cannot be exchanged for real money, cryptocurrency, or any real asset.
+```
+
+### Türkçe (tr)
+
+**Display Name:** `Genesis Kurucu Paketi`
+
+**Subtitle:** `Tek seferlik genesis paketi, ilk 72 saat`
+
+**Description:**
+```
+Otoyolun ilk yolcuları için tek seferlik genesis paketi. Yalnızca hesabın oluşturulmasından sonraki ilk 72 saat boyunca sunulur.
+
+İçerik:
+• 5.000 Gold (oyun içi sanal para birimi)
+• 1 Fire Master ekipman eşyası
+• 5 Refinement Boost Scroll (her biri forge başarı şansını +%5 artırır)
+
+Tek seferlik satın almadır. Aynı Apple ID ile giriş yaptığın her cihazda geri yükleyebilirsin.
+
+Tüm içerik sanaldır ve oyunun içinde kalır. Gerçek dünyada parasal değeri yoktur; gerçek paraya, kripto paraya veya herhangi bir gerçek varlığa dönüştürülemez.
+```
+
+---
+
 ## ASC Kurulum Adımları
 
 1. ASC → Monetization → **Subscriptions**'a gir
@@ -546,9 +599,10 @@ Tüm ödüller sanal item ve oyun içi para birimidir. Gerçek dünyada parasal 
    - `com.cryptohighway.gold_tier3` ($9.99 — Tier 10)
 5. Monetization → **In-App Purchases** → Non-Consumable ekle: Starter Pack (`com.cryptohighway.pack.starter`)
 6. **T0-2**: Non-Consumable ekle: First Step Pack (`com.cryptohighway.pack.starter099`, Tier 1) — §9'dan kopyala
-7. **T0-1**: Non-Consumable ekle: Highway Pass Premium S1 (`com.cryptohighway.pack.season1_premium_pass`, Tier 2) — §10'dan kopyala
-8. Hepsi için "Ready to Submit" → app binary ile birlikte gönderilecek (toplam **10 ürün**)
-9. T0-1/2 ürünleri ASC'de göründüğü an haber ver: StoreProduct satırları + PackDefinition.active=true aktivasyonu + kalkan 0-ihlal doğrulaması Claude'un adımı
+7. **T0-1**: Non-Consumable ekle: Highway Pass Premium S1 (`com.cryptohighway.pack.season1_premium_pass`, Tier 5) — §10'dan kopyala
+8. **FAZ-1**: Non-Consumable ekle: Genesis Founder Pack (`com.cryptohighway.pack.founder`, Tier 5) — §11'den kopyala
+9. Hepsi için "Ready to Submit" → app binary ile birlikte gönderilecek (toplam **11 ürün**)
+10. T0-1/2 ve founder ürünleri ASC'de göründüğü an haber ver: StoreProduct satırları + PackDefinition.active=true aktivasyonu + kalkan 0-ihlal doğrulaması Claude'un adımı (founder için ayrıca `.storekit` test config'lerine ekleme gerekir — iki config'de de bugün yok)
 
 ## Compliance Doğrulama
 

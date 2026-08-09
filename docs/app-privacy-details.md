@@ -1,5 +1,17 @@
 # App Privacy Details — ASC Nutrition Label Form Guide
 
+> **⚠️ BAYAT UYARISI (2026-08-09):** Bu rehber, 2026-08-06 tarihli
+> `PrivacyInfo.xcprivacy` manifest genişlemesinden ÖNCE yazıldı ve artık
+> binary gerçeğinin gerisinde. ASC App Privacy form cevapları manifest ile
+> eşitlenecek — güncel hedef cevaplar:
+>
+> - **Email Address / Name / User ID / Purchase History / Product Interaction / Device ID** → Collected, **Linked to user**, tracking = **No**
+> - **Other Diagnostic Data** → Collected, **NOT linked** to user, tracking = **No**
+> - **"Data Used to Track You"** → boş (tracking = **No**)
+>
+> Aşağıdaki eski içerik referans için korunuyor; çelişkide manifest kazanır
+> (`CryptoHighwayIOS/CryptoHighway/PrivacyInfo.xcprivacy`).
+
 > **Hedef:** ASC → My Apps → CryptoHighway → **App Privacy** sekmesi.
 > Bu doküman Apple'ın "App Privacy Details" formunu nasıl dolduracağının
 > step-by-step rehberidir. Her data type için: collected? linked to
