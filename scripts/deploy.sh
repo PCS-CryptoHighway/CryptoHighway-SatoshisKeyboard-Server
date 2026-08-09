@@ -32,6 +32,16 @@ echo "== 3/7 prisma migrate deploy =="
 npx prisma migrate deploy 2>&1 | tail -2
 
 echo "== 4/7 build (rollback'li: eski dist build doğrulanana kadar yaşar) =="
+# 2026-08-09 kazası: makine 911MB RAM, build 6GB heap istiyor (swap taşıyor).
+# SSH kopunca yetim kalan tsc + yeniden başlatılan deploy = İKİ tsc üst üste
+# → OOM sarmalı, makine ~2 saat ağ seviyesinde kilitli kaldı. KURAL: başka
+# bir build koşarken deploy BAŞLAMAZ. Kaçış yolu (makine build kaldırmıyorsa):
+# Mac'te `npm run build` + dist'i rsync'le + burada dist takası (dist saf JS).
+if pgrep -f "typescript/bin/tsc" >/dev/null 2>&1; then
+  echo "!! BAŞKA BİR BUILD KOŞUYOR (tsc canlı) — bitmesini bekle ya da öldür:"
+  pgrep -af "typescript/bin/tsc"
+  exit 1
+fi
 rm -rf dist.prev
 [ -d dist ] && mv dist dist.prev
 if ! npm run build > /tmp/build.log 2>&1; then
