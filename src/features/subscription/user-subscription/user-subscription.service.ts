@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import prisma from '../../../core/config/db';
+import { removeSubscriptionRoleSafely } from '../subscription-role.guard';
 import { HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
 import { validate } from '../../../utils/validate';
@@ -211,7 +212,12 @@ export const updateUserSubscription = async (data: unknown) => {
           cmd.status === SubscriptionStatus.EXPIRED ||
           cmd.status === SubscriptionStatus.CANCELED
         ) {
-          await tx.userRole.deleteMany({ where: { userId: updated.userId, roleId } });
+          // §6-10 — güvenli söküm: temel USER rolü sökülmez, başka canlı
+          // abonelik aynı rolü veriyorsa da sökülmez.
+          await removeSubscriptionRoleSafely(tx, updated.userId, roleId, {
+            excludeSubscriptionId: updated.id,
+            reason: `admin_update_${cmd.status.toLowerCase()}`,
+          });
         }
       }
 
@@ -255,15 +261,12 @@ export const cancelUserSubscription = async (subscriptionId: string) => {
         },
       });
 
-      // FIX (audit): iptalde rol KALDIRILMIYORDU → kullanıcı perk/role'ü koruyordu. Webhook
-      // CANCELED lifecycle'ı ile aynı: roleToAssignId varsa rolü kaldır.
+      // FIX (audit) + §6-10 revizyonu: iptalde rol sökümü artık GÜVENLİ —
+      // temel USER rolü (kayıtta verilir, aboneliğin malı değildir) sökülmez;
+      // başka canlı abonelik aynı rolü veriyorsa da sökülmez.
       if (sub.subscriptionPlan?.roleToAssignId) {
-        await tx.userRole.deleteMany({
-          where: { userId: sub.userId, roleId: sub.subscriptionPlan.roleToAssignId },
-        });
-        logger.info('userSubscription.role.removed', {
-          userId: sub.userId,
-          roleId: sub.subscriptionPlan.roleToAssignId,
+        await removeSubscriptionRoleSafely(tx, sub.userId, sub.subscriptionPlan.roleToAssignId, {
+          excludeSubscriptionId: sub.id,
           reason: 'admin_cancel',
         });
       }

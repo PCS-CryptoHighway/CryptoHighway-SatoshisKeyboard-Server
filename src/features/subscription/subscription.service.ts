@@ -14,6 +14,7 @@ import logger from '../../core/config/logger';
 import { grantTierRewards, TierLevel } from './grant/subscription-grant.service';
 import { processAppleRefund } from '../refund/refund.service';
 import { respondToConsumptionRequest } from './consumption.service';
+import { removeSubscriptionRoleSafely } from './subscription-role.guard';
 
 /**
  * monthIndex = startsAt'tan bu yana tam takvim ayı sayısı.
@@ -452,17 +453,10 @@ async function updateSubscriptionStatus(
           reason: 'webhook_active',
         });
       } else if (status === SubscriptionStatus.EXPIRED || status === SubscriptionStatus.CANCELED) {
-        // Expired veya Canceled - rolü kaldır
-        await tx.userRole.deleteMany({
-          where: {
-            userId,
-            roleId: roleToAssignId,
-          },
-        });
-
-        logger.info('subscription.role.removed', {
-          userId,
-          roleId: roleToAssignId,
+        // Expired veya Canceled — GÜVENLİ söküm (§6-10: temel USER rolü
+        // aboneliğin malı değildir; başka canlı abonelik veriyorsa da kalır).
+        await removeSubscriptionRoleSafely(tx, userId, roleToAssignId, {
+          excludeSubscriptionId: subscription.id,
           reason: `webhook_${status.toLowerCase()}`,
         });
       }
