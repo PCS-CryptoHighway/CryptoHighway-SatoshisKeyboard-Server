@@ -211,15 +211,6 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
   },
 };
 
-/**
- * Starter Pack (non-consumable IAP, com.cryptohighway.pack.starter).
- * One-time purchase — ayrı bir ürün, subscription tier'larıyla çakışmaz.
- */
-export const STARTER_PACK_GRANT: TierGrantContent = {
-  p1x: '0', // Default 3.000 üzerine ek yok
-  gold: 100,
-  boostScrolls: 3,
-  copyScrolls: 3,
-  equipment: [{ itemCode: 'ITM_001', level: 0, quantity: 1 }],
-  masters: [],
-};
+// KALKAN §6-9 (2026-08-09) — STARTER_PACK_GRANT SÖKÜLDÜ: kullanılmayan bir
+// "ikinci gerçek"ti (gold:100 derken canlı paket tanımı farklı diyordu).
+// Paket içeriğinin TEK kaynağı PackDefinition satırıdır.

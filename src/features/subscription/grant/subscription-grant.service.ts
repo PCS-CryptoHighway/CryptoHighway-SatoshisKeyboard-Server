@@ -19,7 +19,7 @@
 import { Prisma, SubscriptionGrantReason } from '@prisma/client';
 import logger from '../../../core/config/logger';
 import { addUserItemByCode } from '../../user/item/user.item.service';
-import { TIER_GRANTS, STARTER_PACK_GRANT, TierGrantContent } from './tier-grant.config';
+import { TIER_GRANTS, TierGrantContent } from './tier-grant.config';
 
 export type TierLevel = 1 | 2 | 3 | 4;
 
@@ -89,25 +89,11 @@ export async function grantTierRewards(
   });
 }
 
-/**
- * Starter Pack (non-consumable IAP, com.cryptohighway.pack.starter) — bir kerelik grant.
- * Subscription'sız; kendi anchor'unu kullanır (ör. purchaseId).
- */
-export async function grantStarterPack(
-  userId: string,
-  purchaseAnchorId: string,
-  tx: Prisma.TransactionClient,
-): Promise<void> {
-  // Starter pack'in idempotency anchor'ı SubscriptionGrantLog değil — Apple transaction
-  // bazlı idempotency purchase.service.ts (provider, transactionId) unique index'inde zaten var.
-  // Burada tekrarı engellemek için ekstra check yapmaya gerek yok; çağıran bir kez aranır.
-  await applyGrantContent(userId, STARTER_PACK_GRANT, tx);
-
-  logger.info('subscription.grant.starterPackApplied', {
-    userId,
-    purchaseAnchorId,
-  });
-}
+// KALKAN §6-9 (2026-08-09) — grantStarterPack SÖKÜLDÜ: çağıranı yoktu ve
+// STARTER_PACK_GRANT (gold:100) ile canlı starter paketinin PackDefinition
+// içeriği İKİ FARKLI GERÇEKTİ (iç tutarlılık ihlalinin kod düzeyi — H6'nın
+// uyuyan sınıfı). Tek gerçek: PackDefinition; paket teslimi purchase PACK
+// yolundan akar.
 
 /**
  * TierGrantContent'i kullanıcıya uygular. Her alan 0/boş ise no-op.

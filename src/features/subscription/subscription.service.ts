@@ -303,99 +303,12 @@ export const processGoogleWebhook = async (body: GooglePubSubBody) => {
   }
 };
 
-/**
- * Webhook'lardan yeni abonelik oluşturur veya mevcut aboneliği günceller
- */
-async function createOrUpdateSubscription(
-  userId: string,
-  storeProductId: string,
-  originalTransactionId: string,
-  status: SubscriptionStatus,
-  expiresAt: Date,
-  platform: PaymentProvider,
-  isAutoRenewing: boolean,
-) {
-  // Store product'tan subscription plan'ı bul
-  const storeProduct = await prisma.storeProduct.findUnique({
-    where: { id: storeProductId },
-    include: {
-      subscriptionPlans: true,
-    },
-  });
-
-  if (!storeProduct || storeProduct.subscriptionPlans.length === 0) {
-    logger.warn('subscription.createOrUpdate.noPlan', { storeProductId, userId });
-    return null;
-  }
-
-  const subscriptionPlan = storeProduct.subscriptionPlans[0]; // İlk plan'ı kullan
-
-  // Mevcut aboneliği kontrol et
-  const existing = await prisma.userSubscription.findUnique({
-    where: { originalTransactionId },
-    include: {
-      subscriptionPlan: true,
-    },
-  });
-
-  if (existing) {
-    // Mevcut aboneliği güncelle
-    return await updateSubscriptionStatus(originalTransactionId, status, expiresAt);
-  }
-
-  // Yeni abonelik oluştur
-  return await prisma.$transaction(async tx => {
-    const subscription = await tx.userSubscription.create({
-      data: {
-        userId,
-        subscriptionPlanId: subscriptionPlan.id,
-        storeProductId,
-        originalTransactionId,
-        latestTransactionId: originalTransactionId,
-        platform,
-        status,
-        startsAt: new Date(),
-        expiresAt,
-        isAutoRenewing,
-      },
-      include: {
-        subscriptionPlan: true,
-      },
-    });
-
-    // Rol ataması (sadece ACTIVE durumda)
-    const roleToAssignId = subscriptionPlan.roleToAssignId;
-    if (roleToAssignId && status === SubscriptionStatus.ACTIVE) {
-      await tx.userRole.upsert({
-        where: {
-          userId_roleId: {
-            userId,
-            roleId: roleToAssignId,
-          },
-        },
-        update: {},
-        create: {
-          userId,
-          roleId: roleToAssignId,
-        },
-      });
-
-      logger.info('subscription.role.assigned', {
-        userId,
-        roleId: roleToAssignId,
-        reason: 'webhook_new_subscription',
-      });
-    }
-
-    logger.info('subscription.created.fromWebhook', {
-      subscriptionId: subscription.id,
-      userId,
-      originalTransactionId,
-    });
-
-    return subscription;
-  });
-}
+// BUG-AVI / KALKAN §6-8 (2026-08-09) — createOrUpdateSubscription SÖKÜLDÜ:
+// çağıranı yoktu ve `storeProductId: string`'i doğrudan create'e yazıyordu —
+// bugün P2003'e sebep olan alanın ta kendisi (H3'ün uyuyan kopyası). Uyuyan
+// tehlikeli kod, korunan bilgi değildir; ihtiyaç doğarsa doğru desen
+// subscription-purchase.service'in ÇÖZÜMLEMELİ yazımıdır (id→apple/google
+// → kaydın UUID'si).
 
 async function updateSubscriptionStatus(
   originalTransactionId: string,

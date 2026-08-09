@@ -8,7 +8,6 @@ import {
 } from '../../src/seed/start';
 import {
   TIER_GRANTS,
-  STARTER_PACK_GRANT,
   ALL_BASE_EQUIPMENT_CODES,
   ALL_FUNCTION_EQUIPMENT_CODES,
   ALL_MASTER_CODES,
@@ -54,7 +53,8 @@ function allRequiredCodes(): string[] {
   }
 
   // 2. Starter pack grant'i
-  for (const code of codesFromGrantContent(STARTER_PACK_GRANT)) codes.add(code);
+  // KALKAN §6-9: STARTER_PACK_GRANT söküldü — paket içeriğinin tek gerçeği
+  // PackDefinition; onun çözülebilirliğini storefront-guard C2 tarar.
 
   // 3. Config'in kendi kanonik kod listeleri
   for (const code of ALL_BASE_EQUIPMENT_CODES) codes.add(code);
