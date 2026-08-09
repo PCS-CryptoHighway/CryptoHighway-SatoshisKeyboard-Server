@@ -15,7 +15,10 @@ import { NOTIFICATION_TEMPLATES } from '../../src/seed/notification-template.see
  * zorunda. Yeni bir bildirim ekleyen, şablonunu da eklemeden yeşil göremez.
  */
 
-const SRC_DIR = path.join(__dirname, '../../src/features');
+// HÜKÜM SÜPÜRMESİ (2026-08-09): yalnız src/features taranıyordu — workers/ ve
+// jobs/ içindeki 3 gönderim (trade_order_filled + marketplace_order_filled/
+// expired) sözleşmenin körlüğünde şablonsuz kalmıştı. Tarama artık src/ TAMAMI.
+const SRC_DIR = path.join(__dirname, '../../src');
 
 function collectRuntimeTemplateKeys(dir: string, into: Set<string>): void {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

@@ -30,7 +30,7 @@ const QUESTS = [
   },
   {
     code: 'daily_omegatsu_5',
-    title: 'IT HURTS MORE',
+    title: 'IT WILL HURT MORE.', // kanonik kısa form (üçüncü varyant yasak)
     line: 'Complete 5 Omegatsu — attack again',
     metric: 'OMEGATSU_COMPLETE',
     target: 5,

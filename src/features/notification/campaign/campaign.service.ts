@@ -150,11 +150,26 @@ export const executeNotificationCampaign = async (id: string) => {
           }
         });
       } else {
-        const defaultLocale = 'tr-TR';
-        const content = contentMap.get(defaultLocale);
-        const title = campaign.titleOverride ?? content?.title;
-        const body = campaign.bodyOverride ?? content?.body;
+        // HÜKÜM SÜPÜRMESİ (2026-08-09): cihazsız fallback tr-TR'ye sabitliydi —
+        // global hedefte EN kullanıcıya Türkçe pazarlama iner (seed politikası
+        // 'İngilizce master' iken çelişki); tr-TR içerik yoksa teslimat SESSİZCE
+        // atlanırdı. Fallback: en-US master → yoksa eldeki İLK içerik; atlanan
+        // teslimat artık loglanır.
+        const fallback =
+          contentMap.get('en-US') ?? contentMap.get('tr-TR') ?? [...contentMap.values()][0];
+        const fallbackLocale = fallback
+          ? ([...contentMap.entries()].find(([, v]) => v === fallback)?.[0] ?? 'en-US')
+          : 'en-US';
+        const title = campaign.titleOverride ?? fallback?.title;
+        const body = campaign.bodyOverride ?? fallback?.body;
 
+        if (!title || !body) {
+          logger.warn('campaign.delivery.skipped_no_content', {
+            campaignId: campaign.id,
+            userId,
+            locales: [...contentMap.keys()],
+          });
+        }
         if (title && body) {
           deliveriesToCreate.push({
             campaignId: campaign.id,
@@ -162,14 +177,14 @@ export const executeNotificationCampaign = async (id: string) => {
             userId: userId,
             deviceTokenId: null,
             topic: NotificationTopic.MARKETING,
-            locale: defaultLocale,
+            locale: fallbackLocale,
             timezone: 'Europe/Istanbul',
             title: title,
             body: body,
-            dataJson: campaign.data ?? content?.dataJson,
-            deepLink: campaign.deepLink ?? content?.deepLink,
-            imageUrl: campaign.imageUrl ?? content?.imageUrl,
-            sound: campaign.sound ?? content?.sound,
+            dataJson: campaign.data ?? fallback?.dataJson,
+            deepLink: campaign.deepLink ?? fallback?.deepLink,
+            imageUrl: campaign.imageUrl ?? fallback?.imageUrl,
+            sound: campaign.sound ?? fallback?.sound,
             status: DeliveryStatus.QUEUED,
           });
         }

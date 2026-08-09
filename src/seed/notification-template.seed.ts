@@ -16,7 +16,7 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     key: 'marketplace_deployment_created',
     deepLink: '/market/deployments',
     variants: [
-      { locale: 'tr-TR', title: 'Grid konuslandirmasi olusturuldu', body: '{{side}} yonunde {{quantity}} adet grid konuslandirman aktif.' },
+      { locale: 'tr-TR', title: 'Grid konuşlandırması oluşturuldu', body: '{{side}} yönünde {{quantity}} adet grid konuşlandırman aktif.' },
       { locale: 'en-US', title: 'Grid deployment created', body: 'Your {{side}} grid deployment for {{quantity}} units is now active.' }
     ]
   },
@@ -109,10 +109,14 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     ]
   },
   {
+    // HÜKÜM SÜPÜRMESİ (2026-08-09): iOS bu hediyeye 'FOUNDER' diyor, bildirim
+    // 'Erken erişim ödülü' diyordu (çift-yazım) ve servis playerNumber/cap/
+    // amountGold gönderdiği hâlde şablon hiçbirini kullanmıyordu — gerçek
+    // 10.000 kişilik kıtlık (dürüst FOMO) israf ediliyordu.
     key: 'early_user_reward',
     variants: [
-      { locale: 'tr-TR', title: 'Erken erişim ödülü', body: 'Sistemimize erken kayıt olduğun için sana özel bir miktar ödül gönderdik.' },
-      { locale: 'en-US', title: 'Early access reward', body: 'As an early user, we have sent a special reward to your account.' }
+      { locale: 'tr-TR', title: 'FOUNDER ödülün hesabında', body: '{{cap}} kişilik Founder listesinde #{{playerNumber}} numarasın. {{amountGold}} Gold + Founder ekipmanı teslim edildi — erken geldiğin için kazandın.' },
+      { locale: 'en-US', title: 'FOUNDER reward secured', body: 'You are Founder #{{playerNumber}} of {{cap}}. {{amountGold}} Gold + Founder gear delivered — earned by arriving early.' }
     ]
   },
   {
@@ -151,7 +155,7 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     key: 'mission_deployed',
     deepLink: '/terminal',
     variants: [
-      { locale: 'tr-TR', title: 'Operasyon Baslatildi', body: 'P1XEL {{symbol}} agina konuslandirildi.' },
+      { locale: 'tr-TR', title: 'Operasyon Başlatıldı', body: 'P1XEL {{symbol}} ağına konuşlandırıldı.' },
       { locale: 'en-US', title: 'Mission Deployed', body: 'P1XEL deployed to {{symbol}} network.' }
     ]
   },
@@ -186,8 +190,8 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     variants: [
       {
         locale: 'tr-TR',
-        title: 'Kar al seviyesi calisti',
-        body: '{{symbol}} pozisyonun {{level}} seviyesinde kapandi (dolum {{price}}). Simulasyon.',
+        title: 'Kâr al seviyesi çalıştı',
+        body: '{{symbol}} pozisyonun {{level}} seviyesinde kapandı (dolum {{price}}). Simülasyon.',
       },
       {
         locale: 'en-US',
@@ -234,15 +238,43 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     key: 'marketplace_order_created',
     deepLink: '/market/deployments',
     variants: [
-      { locale: 'tr-TR', title: 'Emir olusturuldu', body: '{{side}} yonunde {{quantity}} adetlik emrin aktif.' },
+      { locale: 'tr-TR', title: 'Emir oluşturuldu', body: '{{side}} yönünde {{quantity}} adetlik emrin aktif.' },
       { locale: 'en-US', title: 'Order created', body: 'Your {{side}} order for {{quantity}} units is now active.' }
+    ]
+  },
+  {
+    // HÜKÜM SÜPÜRMESİ (2026-08-09) — runtime'ın gönderdiği 3 key HÂLÂ şablonsuzdu
+    // (BUG-AVI 1 yalnız 7'sini eklemişti): emir-DOLDU bildirimi trade döngüsünün
+    // geri-çağırma tetikleyicisidir ve sessiz ölüyordu. Kontrat testi artık
+    // src/ TAMAMINI tarıyor (workers/jobs dahil) — bu sınıf yapısal kapandı.
+    key: 'trade_order_filled',
+    deepLink: '/terminal',
+    variants: [
+      { locale: 'tr-TR', title: 'Emir doldu', body: '{{symbol}} {{side}} emrin {{price}} fiyattan doldu. Simülasyon.' },
+      { locale: 'en-US', title: 'Order filled', body: 'Your {{symbol}} {{side}} order filled at {{price}}. Simulated.' }
+    ]
+  },
+  {
+    key: 'marketplace_order_filled',
+    deepLink: '/market/deployments',
+    variants: [
+      { locale: 'tr-TR', title: 'Emrin doldu', body: '{{side}} emrin doldu ({{filledQuantity}}/{{quantity}}).' },
+      { locale: 'en-US', title: 'Order filled', body: 'Your {{side}} order filled ({{filledQuantity}}/{{quantity}}).' }
+    ]
+  },
+  {
+    key: 'marketplace_order_expired',
+    deepLink: '/market/deployments',
+    variants: [
+      { locale: 'tr-TR', title: 'Emrin süresi doldu', body: '{{pair}} çiftindeki {{quantity}} adetlik {{side}} emrinin süresi doldu.' },
+      { locale: 'en-US', title: 'Order expired', body: 'Your {{side}} order for {{quantity}} units on {{pair}} expired.' }
     ]
   },
   {
     key: 'marketplace_order_cancelled',
     deepLink: '/market/deployments',
     variants: [
-      { locale: 'tr-TR', title: 'Emir iptal edildi', body: '{{side}} yonundeki {{quantity}} adetlik emrin iptal edildi.' },
+      { locale: 'tr-TR', title: 'Emir iptal edildi', body: '{{side}} yönündeki {{quantity}} adetlik emrin iptal edildi.' },
       { locale: 'en-US', title: 'Order cancelled', body: 'Your {{side}} order for {{quantity}} units has been cancelled.' }
     ]
   },
@@ -250,7 +282,7 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     key: 'signal_created',
     deepLink: '/signals',
     variants: [
-      { locale: 'tr-TR', title: 'Yeni sinyal', body: 'Yeni bir sinyal yayinlandi. Piyasa egilimi: {{marketTrend}}.' },
+      { locale: 'tr-TR', title: 'Yeni sinyal', body: 'Yeni bir sinyal yayınlandı. Piyasa eğilimi: {{marketTrend}}.' },
       { locale: 'en-US', title: 'New signal', body: 'A new signal is live. Market trend: {{marketTrend}}.' }
     ]
   },
@@ -258,7 +290,7 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     key: 'signal_updated',
     deepLink: '/signals',
     variants: [
-      { locale: 'tr-TR', title: 'Sinyal guncellendi', body: 'Takip ettigin sinyal guncellendi. Egilim: {{marketTrend}}.' },
+      { locale: 'tr-TR', title: 'Sinyal güncellendi', body: 'Takip ettiğin sinyal güncellendi. Eğilim: {{marketTrend}}.' },
       { locale: 'en-US', title: 'Signal updated', body: 'A signal you follow was updated. Trend: {{marketTrend}}.' }
     ]
   },
@@ -274,7 +306,7 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     key: 'trade_position_opened',
     deepLink: '/pro',
     variants: [
-      { locale: 'tr-TR', title: 'Pozisyon acildi', body: '{{symbol}} {{side}} pozisyonun acildi.' },
+      { locale: 'tr-TR', title: 'Pozisyon açıldı', body: '{{symbol}} {{side}} pozisyonun açıldı.' },
       { locale: 'en-US', title: 'Position opened', body: 'Your {{symbol}} {{side}} position is open.' }
     ]
   },
@@ -282,14 +314,14 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     key: 'trade_position_closed',
     deepLink: '/pro',
     variants: [
-      { locale: 'tr-TR', title: 'Pozisyon kapandi', body: '{{symbol}} pozisyonun {{price}} fiyattan kapandi.' },
+      { locale: 'tr-TR', title: 'Pozisyon kapandı', body: '{{symbol}} pozisyonun {{price}} fiyattan kapandı.' },
       { locale: 'en-US', title: 'Position closed', body: 'Your {{symbol}} position closed at {{price}}.' }
     ]
   },
   {
     key: 'mission_created',
     variants: [
-      { locale: 'tr-TR', title: 'Yeni Gorev Geldi!', body: 'Yeni bir gorev yayinlandi. Radarini kontrol et!' },
+      { locale: 'tr-TR', title: 'Yeni Görev Geldi!', body: 'Yeni bir görev yayınlandı. Radarını kontrol et!' },
       { locale: 'en-US', title: 'New Mission Available!', body: 'A new mission has been published. Check your radar!' }
     ]
   },

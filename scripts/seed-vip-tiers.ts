@@ -16,7 +16,7 @@ const TIERS = [
   { tier: 1, name: 'VIP Bronze', minPoints: 5000, frameMotif: 'paragon', color: 'CD7F32', monthlyStipendGold: 200 },
   { tier: 2, name: 'VIP Silver', minPoints: 20000, frameMotif: 'paragon', color: 'C0C0C0', monthlyStipendGold: 500 },
   { tier: 3, name: 'VIP Gold', minPoints: 60000, frameMotif: 'ancient', color: 'FFD700', monthlyStipendGold: 1200 },
-  { tier: 4, name: 'Quantum VIP', minPoints: 150000, frameMotif: 'primal', color: '8B5CF6', monthlyStipendGold: 3000 },
+  { tier: 4, name: 'Primal VIP', minPoints: 150000, frameMotif: 'primal', color: '8B5CF6', monthlyStipendGold: 3000 }, // 'Quantum' LFA özelliğinin adı — çift-yazım yasak
 ];
 
 async function main() {

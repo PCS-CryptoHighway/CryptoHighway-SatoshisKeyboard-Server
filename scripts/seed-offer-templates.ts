@@ -24,6 +24,10 @@ const TEMPLATES = [
     windowHours: null as number | null,
     payloadJson: {
       appleProductId: 'com.cryptohighway.pack.starter',
+      // HÜKÜM SÜPÜRMESİ (2026-08-09): packKey YOKTU — offer-engine'in
+      // "satın alınmış PACK kalıcı gizlenir" koruması yalnız packKey'le
+      // çalışır; sahip olunan paket raydan satılmaya devam ediyordu.
+      packKey: 'starter_499',
       purchaseTab: 'packs',
     },
     segmentJson: { requiresNoPurchase: false },
@@ -59,7 +63,7 @@ const TEMPLATES = [
     code: 'gold_loyalty',
     kind: 'GOLD',
     title: 'LOYALTY GOLD',
-    line: 'Extra value for returning founders',
+    line: 'Extra value for returning travelers', // FOUNDER yalnız ücretsiz hediyenin adı (hüküm 2)
     priority: 25,
     windowHours: null as number | null,
     payloadJson: {
