@@ -1,67 +1,99 @@
 #!/usr/bin/env bash
 #
-# KANONİK PROD DEPLOY — sunucuda repo kökünden: bash scripts/deploy.sh
+# KANONİK PROD DEPLOY — İKİ PARÇA:
 #
-# Bu script 2026-08-08 kırığından yeniden üretildi. O gün üç ayrı hata sınıfı
-# üst üste geldi:
-#  1. Mac'ten `ssh ... | grep -vE ...` — pipeline'ın çıkış kodu grep'indi;
-#     KIRIK build "exit 0" olarak raporlandı. KURAL: deploy çıktısı asla
-#     dışarıdan pipe'lanmaz; bu script kendi özetini basar.
-#  2. Şema değişmişti ama `npx prisma generate` çalışmamıştı — sunucudaki
-#     Prisma client eski kaldı, tsc yeni modeli bulamadı. KURAL: generate
-#     her deploy'da koşulsuz koşar (değişiklik yoksa saniyeler sürer).
-#  3. `rm -rf dist` build'den ÖNCE koşmuştu; build kırılınca prod DİSKSİZ
-#     kaldı (pm2 bellekteki kodla yaşıyordu — restart/reboot = ölüm).
-#     KURAL: eski dist, yeni build DOĞRULANANA kadar dist.prev'de yaşar;
-#     kırıkta otomatik geri konur.
+#   MAC'TE (build makinesi):   bash scripts/deploy.sh          # build + rsync + sunucu adımları
+#   SUNUCUDA (yalnız aktivasyon): bash scripts/deploy.sh --server
 #
-# Ek kurallar (feedback_deploy_discipline):
-#  - `npm run build` asla yarıda kesilmez.
+# 2026-08-09 OLAYI — SUNUCUDA BUILD DEVRİ İKİNCİ KEZ VE SON KEZ KAPANDI:
+# Bu script'in ilk sürümü (2026-08-08) `npm run build`i sunucuya geri koydu;
+# oysa memory kuralı (2026-07-25 prod-down olayı) "sunucuda ASLA tsc" diyordu.
+# Sonuç: SSH koptu → yetim tsc + yeniden başlatılan build = 911MB makinede
+# İKİ tsc (6GB heap ister) → OOM sarmalı → ~2 saat ağ-seviyesi kilit, oyun
+# offline. Bu sınıfın ÜÇÜNCÜ tekrarıydı (2026-07-20, 2026-07-25, 2026-08-09).
+#
+# YAPISAL KURAL: dist saf JS'tir, platform bağımsızdır — build DAİMA Mac'te,
+# sunucuya yalnız rsync ile gider. Sunucu tarafı yalnız: pull + prisma
+# generate (hafif) + migrate + dist takası + pm2 + health.
+#
+# Korunan eski kurallar (2026-08-08 kırığından):
+#  1. Deploy çıktısı dışarıdan pipe'lanmaz; script kendi özetini basar.
+#  2. `npx prisma generate` her deploy'da koşulsuz koşar.
+#  3. Eski dist, yeni dist DOĞRULANANA kadar yaşar (takas deseni, rm önce değil).
 #  - `git add -A` yasak (bu script git'e yazmaz, yalnız çeker).
 #
 set -euo pipefail
+
+SERVER=ubuntu@api.cryptohighway.app
+PEM="$HOME/.ssh/cryptohighway-server.pem"
+REMOTE_DIR=/home/ubuntu/CryptoHighwayServer
+
+if [ "${1:-}" != "--server" ]; then
+  # ---------- MAC PARÇASI ----------
+  cd "$(dirname "$0")/.."
+
+  echo "== 1/6 push kontrolü =="
+  if [ -n "$(git status --porcelain -- src prisma package.json)" ]; then
+    echo "!! Commit'lenmemiş src/prisma değişikliği var — önce commit+push."
+    exit 1
+  fi
+  git push origin main 2>&1 | tail -1
+
+  echo "== 2/6 lokal build (Mac, 6GB heap burada güvenli) =="
+  rm -rf dist
+  npm run build > /tmp/build.log 2>&1 || { echo "!! BUILD KIRIK:"; tail -30 /tmp/build.log; exit 1; }
+  test -f dist/app.js
+
+  echo "== 3/6 dist.new rsync =="
+  rsync -az --delete -e "ssh -i $PEM -o ConnectTimeout=20" dist/ "$SERVER:$REMOTE_DIR/dist.new/"
+
+  echo "== 4-6/6 sunucu aktivasyonu =="
+  ssh -i "$PEM" -o ConnectTimeout=20 -o ServerAliveInterval=15 "$SERVER" \
+    "cd $REMOTE_DIR && bash scripts/deploy.sh --server"
+  exit 0
+fi
+
+# ---------- SUNUCU PARÇASI (yalnız aktivasyon — build YOK, tsc YASAK) ----------
 cd "$(dirname "$0")/.."
 
-echo "== 1/7 git pull (ff-only) =="
-git pull --ff-only
+echo "== S1 git pull (ff-only) =="
+git pull --ff-only 2>&1 | tail -1
 
-echo "== 2/7 prisma generate (koşulsuz — client/şema uyumu) =="
-npx prisma generate 2>&1 | tail -1
+echo "== S2 prisma generate (hafif, koşulsuz — client/şema uyumu) =="
+NODE_OPTIONS=--max-old-space-size=512 nice -n 19 npx prisma generate 2>&1 | tail -1
 
-echo "== 3/7 prisma migrate deploy =="
+echo "== S3 prisma migrate deploy =="
 npx prisma migrate deploy 2>&1 | tail -2
 
-echo "== 4/7 build (rollback'li: eski dist build doğrulanana kadar yaşar) =="
-# 2026-08-09 kazası: makine 911MB RAM, build 6GB heap istiyor (swap taşıyor).
-# SSH kopunca yetim kalan tsc + yeniden başlatılan deploy = İKİ tsc üst üste
-# → OOM sarmalı, makine ~2 saat ağ seviyesinde kilitli kaldı. KURAL: başka
-# bir build koşarken deploy BAŞLAMAZ. Kaçış yolu (makine build kaldırmıyorsa):
-# Mac'te `npm run build` + dist'i rsync'le + burada dist takası (dist saf JS).
-if pgrep -f "typescript/bin/tsc" >/dev/null 2>&1; then
-  echo "!! BAŞKA BİR BUILD KOŞUYOR (tsc canlı) — bitmesini bekle ya da öldür:"
-  pgrep -af "typescript/bin/tsc"
+echo "== S4 dist takası (rollback'li) =="
+if [ ! -d dist.new ] || [ ! -f dist.new/app.js ]; then
+  echo "!! dist.new YOK — build Mac'te yapılır: bash scripts/deploy.sh (argümansız)."
+  echo "!! Sunucuda tsc ÇALIŞTIRILMAZ (2026-07-25 + 2026-08-09 olayları)."
   exit 1
 fi
-rm -rf dist.prev
-[ -d dist ] && mv dist dist.prev
-if ! npm run build > /tmp/build.log 2>&1; then
-  echo "!! BUILD KIRIK — son 30 satır:"
-  tail -30 /tmp/build.log
-  if [ -d dist.prev ]; then
-    mv dist.prev dist
-    echo "!! Eski dist geri kondu — prod diskte çalışır kodla kaldı."
+rm -rf dist.old
+[ -d dist ] && mv dist dist.old
+mv dist.new dist
+
+echo "== S5 pm2 restart =="
+pm2 restart all --update-env > /dev/null
+
+echo "== S6 health (başarısızsa eski dist geri konur) =="
+sleep 4
+if ! curl -sf -m 10 http://localhost:3000/health; then
+  echo ""
+  echo "!! HEALTH KIRMIZI — eski dist geri konuyor"
+  if [ -d dist.old ]; then
+    rm -rf dist && mv dist.old dist
+    pm2 restart all --update-env > /dev/null
+    sleep 4
+    curl -sf -m 10 http://localhost:3000/health || true
+    echo ""
+    echo "!! Rollback yapıldı — prod eski kodla ayakta, yeni dist incelenmeli."
   fi
   exit 1
 fi
-test -f dist/app.js
-rm -rf dist.prev
-
-echo "== 5/7 pm2 restart =="
-pm2 restart all --update-env > /dev/null
-
-echo "== 6/7 health (başarısızsa script KIRMIZI biter) =="
-sleep 3
-curl -sf http://localhost:3000/health
 echo ""
+rm -rf dist.old
 
-echo "== 7/7 DEPLOY OK =="
+echo "== DEPLOY OK =="
