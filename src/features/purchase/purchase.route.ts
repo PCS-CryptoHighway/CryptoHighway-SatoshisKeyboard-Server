@@ -1,7 +1,11 @@
 import { Router } from 'express';
 import { createPurchaseRequestSchema } from './purchase.schema';
 import { validator } from '../../core/middlewares/validator';
-import { getAllPurchasesHandler, purchaseHandler } from './purchase.controller';
+import {
+  getAllPurchasesHandler,
+  purchaseHandler,
+  getPackCatalogHandler,
+} from './purchase.controller';
 import { listItemRequestSchema } from '../../core/types/schema';
 const router = Router();
 
@@ -47,6 +51,10 @@ const router = Router();
  *             schema:
  *               $ref: '#/components/schemas/ListResponse'
  */
+// SUBMISSION BLOCKER kapanışı (2026-08-10): starter_099 + season premium
+// için iOS'ta satın alma yüzeyi yoktu — katalog ucu PacksContent'i besler.
+// Kalkan-farkındalı: D1 bloklu pack'ler listeye HİÇ girmez (ölü buton doğmaz).
+router.get('/packs/catalog', getPackCatalogHandler);
 router.post('/', validator(createPurchaseRequestSchema), purchaseHandler);
 router.get('/', validator(listItemRequestSchema), getAllPurchasesHandler);
 

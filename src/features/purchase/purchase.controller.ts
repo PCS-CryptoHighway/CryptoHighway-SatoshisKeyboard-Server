@@ -1,6 +1,8 @@
 import { AuthRequest } from '../../core/types/request';
-import { Response, NextFunction } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import { getAllPurchases, purchase } from './purchase.service';
+import prisma from '../../core/config/db';
+import { isPackBlocked } from './storefront-guard';
 import { HttpError } from '../../core/types/error';
 import { listItemRequestSchema } from '../../core/types/schema';
 
@@ -29,6 +31,28 @@ export const getAllPurchasesHandler = async (
     const parsed = listItemRequestSchema.parse({ query: req.query });
     const result = await getAllPurchases(parsed);
     res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Aktif PackDefinition kataloğu — vitrin kalkanının bloklamadıkları.
+export const getPackCatalogHandler = async (
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const packs = await prisma.packDefinition.findMany({
+      where: { active: true },
+      select: {
+        key: true, appleProductId: true, name: true, description: true,
+        gold: true, itemsJson: true, founderWindowHours: true,
+      },
+      orderBy: { priceUsd: 'asc' },
+    });
+    const visible = packs.filter(p => !isPackBlocked(p.key));
+    res.status(200).json({ data: visible });
   } catch (error) {
     next(error);
   }
