@@ -48,8 +48,12 @@ if [ "${1:-}" != "--server" ]; then
   rsync -az --delete -e "ssh -i $PEM -o ConnectTimeout=20" dist/ "$SERVER:$REMOTE_DIR/dist.new/"
 
   echo "== 4-6/6 sunucu aktivasyonu =="
+  # Pull AKTİVASYONDAN ÖNCE ve AYRI: bash script'i satır satır okur — pull
+  # script'in İÇİNDE olursa sunucu güncellenene kadar ESKİ sürüm koşar
+  # (2026-08-09'daki ikinci tsc tam böyle doğdu: eski script --server'ı
+  # tanımayıp build'e girdi).
   ssh -i "$PEM" -o ConnectTimeout=20 -o ServerAliveInterval=15 "$SERVER" \
-    "cd $REMOTE_DIR && bash scripts/deploy.sh --server"
+    "cd $REMOTE_DIR && git pull --ff-only 2>&1 | tail -1 && bash scripts/deploy.sh --server"
   exit 0
 fi
 
