@@ -25,9 +25,9 @@ export const DISCLAIMER_CONFIG_KEY = 'app_disclaimer' as const;
  */
 export const DEFAULT_DISCLAIMERS: DisclaimerPayload = {
   firstLaunch: {
-    title: 'Welcome to Laser Focus Again',
+    title: 'Welcome to CryptoHighway',
     body: [
-      'Laser Focus Again (LFA) is a simulated sci-fi focus-training game. Before you continue, please review these important notices:',
+      'CryptoHighway is a simulated sci-fi world. Its heart is Laser Focus Again (LFA), a focus-training game. Before you continue, please review these important notices:',
       '• All in-game currencies (P1X, Gold, virtual USD used in simulated trade pairs) and items are entirely virtual. They have no real-world monetary value, cannot be exchanged for real money, cryptocurrency, or any real-world asset, and cannot be transferred outside this app.',
       '• P1X is the primary in-game reward currency and is earned ONLY through gameplay (LFA combo loops, Omegatsu rewards). P1X is NEVER sold and is NOT included in any subscription or in-app purchase.',
       '• Gold is a secondary in-game currency that can be earned through gameplay or purchased as virtual content. It is used inside the game for the Quantum Forge upgrade system.',
