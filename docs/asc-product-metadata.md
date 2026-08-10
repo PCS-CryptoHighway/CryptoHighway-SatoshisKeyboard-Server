@@ -494,7 +494,7 @@ Tüm içerik sanaldır ve oyunun içinde kalır. Gerçek dünyada parasal değer
 
 - **Reference Name:** Highway Pass Premium S1
 - **Product ID:** `com.cryptohighway.pack.season1_premium_pass`
-- **Type:** Non-Consumable (one-time per season, restore-able)
+- **Type:** **Non-Consumable — ZORUNLU, DEĞİŞTİRİLEMEZ KARAR.** Gerekçe (2026-08-10, yanlış bir ASC taslağı yüzünden bir kez sapıldı, geri alındı): Consumable yapılırsa App Store aynı pass'i İKİNCİ KEZ satmaya izin verir; sunucu grant'i idempotenttir (`grantSeasonPremiumByPackKey` premium zaten açıksa no-op) → oyuncu ikinci kez ÖDER, hiçbir şey almaz = iade/şikâyet sınıfı. Non-Consumable'da App Store "already purchased" der ve ikinci tahsilat imkânsızdır; ayrıca restore hakkı doğar. ASC'de yanlışlıkla Consumable yaratıldıysa o taslak SİLİNİR ve Non-Consumable olarak yeniden yaratılır.
 - **Price Tier:** Tier 5 (~$4.99)
 - Backend gerçeği (PackDefinition `season_launch_1__premium_pass`, prod'da hazır/inactive): premium ödül şeridinin kilidini açar (`grantSeasonPremiumByPackKey` köprüsü idempotent; P1X vermez — ödüller oyunda claim edilir)
 
