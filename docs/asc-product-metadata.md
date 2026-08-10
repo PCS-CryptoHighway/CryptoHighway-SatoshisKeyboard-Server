@@ -490,10 +490,11 @@ Tüm içerik sanaldır ve oyunun içinde kalır. Gerçek dünyada parasal değer
 
 ---
 
-## 10. `com.cryptohighway.pack.season1_premium_pass` — Non-Consumable (T0-1)
+## 10. `com.cryptohighway.pack.hpremium.s1` — Non-Consumable (T0-1)
 
 - **Reference Name:** Highway Pass Premium S1
-- **Product ID:** `com.cryptohighway.pack.season1_premium_pass`
+- **ID DEĞİŞTİ (2026-08-10):** eski `com.cryptohighway.pack.season1_premium_pass` ASC'de yanlış tiple (Consumable) yaratıldı; taslak silindi ama **Apple bir Product ID'yi asla geri vermez** — bu yüzden kanonik ID artık `com.cryptohighway.pack.hpremium.s1`. Eski ID hiçbir yerde KULLANILMAZ.
+- **Product ID:** `com.cryptohighway.pack.hpremium.s1`
 - **Type:** **Non-Consumable — ZORUNLU, DEĞİŞTİRİLEMEZ KARAR.** Gerekçe (2026-08-10, yanlış bir ASC taslağı yüzünden bir kez sapıldı, geri alındı): Consumable yapılırsa App Store aynı pass'i İKİNCİ KEZ satmaya izin verir; sunucu grant'i idempotenttir (`grantSeasonPremiumByPackKey` premium zaten açıksa no-op) → oyuncu ikinci kez ÖDER, hiçbir şey almaz = iade/şikâyet sınıfı. Non-Consumable'da App Store "already purchased" der ve ikinci tahsilat imkânsızdır; ayrıca restore hakkı doğar. ASC'de yanlışlıkla Consumable yaratıldıysa o taslak SİLİNİR ve Non-Consumable olarak yeniden yaratılır.
 - **Price Tier:** Tier 5 (~$4.99)
 - Backend gerçeği (PackDefinition `season_launch_1__premium_pass`, prod'da hazır/inactive): premium ödül şeridinin kilidini açar (`grantSeasonPremiumByPackKey` köprüsü idempotent; P1X vermez — ödüller oyunda claim edilir)
@@ -599,7 +600,7 @@ Tüm içerik sanaldır ve oyunun içinde kalır. Gerçek dünyada parasal değer
    - `com.cryptohighway.gold_tier3` ($9.99 — Tier 10)
 5. Monetization → **In-App Purchases** → Non-Consumable ekle: Starter Pack (`com.cryptohighway.pack.starter`)
 6. **T0-2**: Non-Consumable ekle: First Step Pack (`com.cryptohighway.pack.starter099`, Tier 1) — §9'dan kopyala
-7. **T0-1**: Non-Consumable ekle: Highway Pass Premium S1 (`com.cryptohighway.pack.season1_premium_pass`, Tier 5) — §10'dan kopyala
+7. **T0-1**: Non-Consumable ekle: Highway Pass Premium S1 (`com.cryptohighway.pack.hpremium.s1`, Tier 5) — §10'dan kopyala
 8. **FAZ-1**: Non-Consumable ekle: Genesis Founder Pack (`com.cryptohighway.pack.founder`, Tier 5) — §11'den kopyala
 9. Hepsi için "Ready to Submit" → app binary ile birlikte gönderilecek (toplam **11 ürün**)
 10. T0-1/2 ve founder ürünleri ASC'de göründüğü an haber ver: StoreProduct satırları + PackDefinition.active=true aktivasyonu + kalkan 0-ihlal doğrulaması Claude'un adımı (founder için ayrıca `.storekit` test config'lerine ekleme gerekir — iki config'de de bugün yok)

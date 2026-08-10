@@ -4,7 +4,7 @@
  * Ön-koşul (kullanıcı adımı): App Store Connect'te iki ürün "Ready to
  * Submit"/onaylı olmalı — docs/asc-product-metadata.md §9-10:
  *   - com.cryptohighway.pack.starter099        (Non-Consumable, Tier 1)
- *   - com.cryptohighway.pack.season1_premium_pass (Non-Consumable, Tier 2)
+ *   - com.cryptohighway.pack.hpremium.s1 (Non-Consumable, Tier 2)
  *
  * Ne yapar (idempotent):
  *   1. İki PackDefinition için StoreProduct satırı upsert eder
