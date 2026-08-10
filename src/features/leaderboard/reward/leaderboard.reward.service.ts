@@ -242,6 +242,40 @@ export const distributeLeaderboardRewards = async (
       return { status: 'SKIPPED_ALREADY_PROCESSED' };
     }
 
+    // ÇİFT-GRANT ONARIMI (2026-08-11 skill denetimi).
+    //
+    // Atlama kapısı yalnız 'COMPLETED' arıyordu, oysa :340 kısmi başarısızlıkta
+    // 'COMPLETED_WITH_ERRORS' YAZIYOR. Sonuç zinciri:
+    //   1. tek bir kullanıcının grant'i patlar → satır COMPLETED_WITH_ERRORS
+    //   2. cron tekrar koşar → kapı açık → BAŞARILI OLAN HERKESE ÖDÜL YENİDEN VERİLİR
+    //   3. sonra `create` (leaderboardId, periodType, periodStart) unique'ine çarpıp
+    //      P2002 ile patlar → satır COMPLETED_WITH_ERRORS KALIR
+    //   4. bir sonraki koşuda 2-3 tekrar → KALICI, TEKRARLAYAN çift dağıtım.
+    // Doğru davranış: kısmi dağıtım YENİDEN dağıtmaz, yalnız DAHA ÖNCE BAŞARISIZ
+    // olanları tekrar dener. Aşağıda `retryOnlyUserIds` bunu taşır; kayıt da
+    // `create` yerine `upsert` ile yazılır.
+    let retryOnlyUserIds: Set<string> | null = null;
+    if (existing && existing.status === 'COMPLETED_WITH_ERRORS') {
+      const meta = (existing.meta ?? {}) as { failedUserIds?: unknown };
+      const failed = Array.isArray(meta.failedUserIds)
+        ? meta.failedUserIds.filter((v): v is string => typeof v === 'string')
+        : [];
+      if (failed.length === 0) {
+        // Kim başarısız olduğunu bilmiyoruz → tekrar dağıtmak çift grant demektir.
+        logger.warn('leaderboard.reward.distribute.skip_partial_unknown', {
+          leaderboardId,
+          periodStart,
+        });
+        return { status: 'SKIPPED_ALREADY_PROCESSED' };
+      }
+      retryOnlyUserIds = new Set(failed);
+      logger.info('leaderboard.reward.distribute.retry_failed_only', {
+        leaderboardId,
+        periodStart,
+        retryCount: failed.length,
+      });
+    }
+
     // 4. Fetch Leaderboard Results
     // We need to fetch the leaderboard *as it was* for that period.
     // Our getLeaderboard function usually takes query params.
@@ -303,6 +337,9 @@ export const distributeLeaderboardRewards = async (
     const failedUserIds: string[] = [];
 
     for (const entry of results) {
+      // Kısmi dağıtımın tekrarında YALNIZ daha önce başarısız olanlar denenir;
+      // başarılı olanlara ikinci kez ödül verilmez.
+      if (retryOnlyUserIds && !retryOnlyUserIds.has(entry.userId)) continue;
       const rank = entry.rank;
       // Find matching tier
       const tier = config.tiers.find(t => rank >= t.minRank && rank <= t.maxRank);
@@ -332,18 +369,29 @@ export const distributeLeaderboardRewards = async (
     }
 
     // 6. Record Distribution
-    await prisma.leaderboardRewardDistribution.create({
-      data: {
+    const distributionMeta = {
+      distributedCount,
+      totalUsers: results.length,
+      failedCount: failedUserIds.length,
+      failedUserIds,
+      // Tekrar koşumunda hangi kümenin denendiğini kaydet — denetim izi.
+      ...(retryOnlyUserIds ? { retriedUserIds: Array.from(retryOnlyUserIds) } : {}),
+    };
+    const distributionStatus = failedUserIds.length > 0 ? 'COMPLETED_WITH_ERRORS' : 'COMPLETED';
+    // upsert ZORUNLU: kısmi dağıtımın tekrarında satır ZATEN VAR; `create` burada
+    // P2002 ile patlıyor ve status'u COMPLETED_WITH_ERRORS'ta dondurup döngüyü
+    // kalıcı hâle getiriyordu.
+    await prisma.leaderboardRewardDistribution.upsert({
+      where: {
+        leaderboardId_periodType_periodStart: { leaderboardId, periodType, periodStart },
+      },
+      update: { status: distributionStatus, meta: distributionMeta },
+      create: {
         leaderboardId,
         periodType,
         periodStart,
-        status: failedUserIds.length > 0 ? 'COMPLETED_WITH_ERRORS' : 'COMPLETED',
-        meta: {
-          distributedCount,
-          totalUsers: results.length,
-          failedCount: failedUserIds.length,
-          failedUserIds,
-        },
+        status: distributionStatus,
+        meta: distributionMeta,
       },
     });
 
