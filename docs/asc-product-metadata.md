@@ -34,11 +34,15 @@
 ```
 Begin your Laser Focus Again (LFA) journey with the Basic tier.
 
-Every month you receive:
+First month:
 • 1,000 Gold (virtual in-game currency)
 • 3 Refinement Boost Scrolls (+5% forge success chance each)
 • 3 Copy Scrolls (sacrifice replacements)
 • Your first equipment item, ready to forge
+
+Every month after:
+• 200 Gold
+• 2 Refinement Boost Scrolls + 1 Copy Scroll
 
 All items are virtual and stay inside the game. They have no real-world value and cannot be exchanged for money, cryptocurrency, or any real asset.
 
@@ -55,11 +59,15 @@ Your subscription auto-renews monthly at the price shown unless cancelled at lea
 ```
 Laser Focus Again (LFA) yolculuğuna Basic paketi ile başla.
 
-Her ay şunları alırsın:
+İlk ay:
 • 1.000 Gold (oyun içi sanal para birimi)
 • 3 Refinement Boost Scroll (her biri forge başarı şansını +%5 artırır)
 • 3 Copy Scroll (kurban yerine kullanılır)
 • Forge'a hazır ilk ekipman eşyan
+
+Sonraki her ay:
+• 200 Gold
+• 2 Refinement Boost Scroll + 1 Copy Scroll
 
 Tüm içerikler sanaldır, oyun içinde kalır. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
 
@@ -85,13 +93,18 @@ Aboneliğin her ay otomatik yenilenir, mevcut dönem bitiminden en az 24 saat ö
 
 **Description:**
 ```
-Commander's Legacy — the Premium tier delivers the full LFA equipment set every month.
+Commander's Legacy — the Premium tier delivers the full LFA base equipment set every month.
 
-Each monthly cycle includes:
+First month:
 • 10,000 Gold (virtual in-game currency)
 • 10 Refinement Boost Scrolls + 5 Copy Scrolls
-• One copy of every base equipment item
+• One copy of every base equipment item at Standard level
 • One APS Master item at Standard level
+
+Every month after:
+• 2,000 Gold
+• 5 Refinement Boost Scrolls + 3 Copy Scrolls
+• One copy of every base equipment item at Standard level
 
 P1X (the primary in-game currency) is NOT included in any subscription and cannot be purchased — it is earned exclusively through gameplay (Laser Focus Again combos).
 
@@ -108,13 +121,18 @@ Your subscription auto-renews monthly at the price shown unless cancelled at lea
 
 **Description:**
 ```
-Commander's Legacy — Premium paketi LFA'nın eksiksiz ekipman setini her ay teslim eder.
+Commander's Legacy — Premium paketi LFA'nın eksiksiz temel ekipman setini her ay teslim eder.
 
-Her aylık döngüde:
+İlk ay:
 • 10.000 Gold (oyun içi sanal para birimi)
 • 10 Refinement Boost Scroll + 5 Copy Scroll
-• Her temel ekipman eşyasından 1 adet
+• Her temel ekipman eşyasından 1 adet (Standard seviye)
 • Standard seviyesinde 1 APS Master eşyası
+
+Sonraki her ay:
+• 2.000 Gold
+• 5 Refinement Boost Scroll + 3 Copy Scroll
+• Her temel ekipman eşyasından 1 adet (Standard seviye)
 
 P1X (oyunun ana para birimi) hiçbir abonelikte yer almaz ve satın alınamaz — yalnızca oynanış (Laser Focus Again combo'ları) ile kazanılır.
 
@@ -138,17 +156,23 @@ Aboneliğin her ay otomatik yenilenir, mevcut dönem bitiminden en az 24 saat ö
 
 **Display Name:** `LFA Pro`
 
-**Subtitle:** `Paragon equipment + 2 Master items monthly`
+**Subtitle:** `Paragon set on join, monthly resupply`
 
 **Description:**
 ```
 Market Founder — the Pro tier unlocks Paragon-level content for serious operators.
 
-On first purchase and every month thereafter:
+First month:
 • 100,000 Gold (virtual in-game currency)
 • 15 Refinement Boost Scrolls + 8 Copy Scrolls
 • Every base and function equipment item at Paragon +0
 • APS Master + Omegatsu Master items at Paragon level
+
+Every month after:
+• 10,000 Gold
+• 8 Refinement Boost Scrolls + 5 Copy Scrolls
+• Every base equipment item at Standard level
+• One APS Master item at Standard level
 
 P1X (the primary in-game currency) is NOT included in any subscription and cannot be purchased — it is earned exclusively through gameplay (Laser Focus Again combos).
 
@@ -161,17 +185,23 @@ Your subscription auto-renews monthly at the price shown unless cancelled at lea
 
 **Display Name:** `LFA Pro`
 
-**Subtitle:** `Paragon ekipman + 2 Master eşya aylık`
+**Subtitle:** `Girişte Paragon set, aylık ikmal`
 
 **Description:**
 ```
 Market Founder — Pro paketi ciddi oyuncular için Paragon seviyesi içeriklerin kilidini açar.
 
-İlk satın alımda ve sonraki her ay:
+İlk ay:
 • 100.000 Gold (oyun içi sanal para birimi)
 • 15 Refinement Boost Scroll + 8 Copy Scroll
 • Her temel ve fonksiyonel ekipman eşyası Paragon +0 seviyesinde
 • Paragon seviyesinde APS Master + Omegatsu Master eşyaları
+
+Sonraki her ay:
+• 10.000 Gold
+• 8 Refinement Boost Scroll + 5 Copy Scroll
+• Her temel ekipman eşyası Standard seviyede
+• Standard seviyede 1 APS Master eşyası
 
 P1X (oyunun ana para birimi) hiçbir abonelikte yer almaz ve satın alınamaz — yalnızca oynanış (Laser Focus Again combo'ları) ile kazanılır.
 
@@ -195,17 +225,23 @@ Aboneliğin her ay otomatik yenilenir, mevcut dönem bitiminden en az 24 saat ö
 
 **Display Name:** `LFA Ultimate`
 
-**Subtitle:** `Endgame — all Master items, top inventory`
+**Subtitle:** `Endgame — full arsenal on day one`
 
 **Description:**
 ```
 Satoshi's Sword — the Ultimate tier is the endgame experience.
 
-On first purchase and every month thereafter:
+First month:
 • 10,000,000 Gold (virtual in-game currency)
 • 20 Refinement Boost Scrolls + 10 Copy Scrolls
 • Every base and function equipment item at Paragon +0
 • APS Master + Fire Master + Omegatsu Master + Ultimate Master items at Paragon level
+
+Every month after:
+• 1,000,000 Gold
+• 15 Refinement Boost Scrolls + 10 Copy Scrolls
+• Every base and function equipment item at Paragon +0
+• APS Master + Fire Master items at Paragon level
 
 P1X (the primary in-game currency) is NOT included in any subscription and cannot be purchased — it is earned exclusively through gameplay (Laser Focus Again combos).
 
@@ -218,17 +254,23 @@ Your subscription auto-renews monthly at the price shown unless cancelled at lea
 
 **Display Name:** `LFA Ultimate`
 
-**Subtitle:** `Endgame — tüm Master eşyalar, en yüksek envanter`
+**Subtitle:** `Endgame — ilk günden tam cephanelik`
 
 **Description:**
 ```
 Satoshi's Sword — Ultimate paketi endgame deneyimidir.
 
-İlk satın alımda ve sonraki her ay:
+İlk ay:
 • 10.000.000 Gold (oyun içi sanal para birimi)
 • 20 Refinement Boost Scroll + 10 Copy Scroll
 • Her temel ve fonksiyonel ekipman Paragon +0 seviyesinde
 • Paragon seviyesinde APS Master + Fire Master + Omegatsu Master + Ultimate Master eşyaları
+
+Sonraki her ay:
+• 1.000.000 Gold
+• 15 Refinement Boost Scroll + 10 Copy Scroll
+• Her temel ve fonksiyonel ekipman Paragon +0 seviyesinde
+• Paragon seviyesinde APS Master + Fire Master eşyaları
 
 P1X (oyunun ana para birimi) hiçbir abonelikte yer almaz ve satın alınamaz — yalnızca oynanış (Laser Focus Again combo'ları) ile kazanılır.
 
@@ -301,7 +343,7 @@ Bu tek seferlik tüketilebilir bir pakettir — her satın alım bakiyene Gold e
 
 **Display Name:** `5,000 Gold`
 
-**Subtitle:** `Popular Gold pack — better value`
+**Subtitle:** `5,000 Gold for the Forge`
 
 **Description:**
 ```
@@ -322,7 +364,7 @@ This is a consumable pack — each purchase adds Gold to your balance.
 
 **Display Name:** `5.000 Gold`
 
-**Subtitle:** `Popüler Gold paketi — daha iyi değer`
+**Subtitle:** `Forge için 5.000 Gold`
 
 **Description:**
 ```
@@ -352,7 +394,7 @@ Bu tek seferlik tüketilebilir bir pakettir — her satın alım bakiyene Gold e
 
 **Display Name:** `25,000 Gold`
 
-**Subtitle:** `Best value — 5× bonus per dollar`
+**Subtitle:** `25,000 Gold — best rate of the three`
 
 **Description:**
 ```
@@ -373,7 +415,7 @@ This is a consumable pack — each purchase adds Gold to your balance.
 
 **Display Name:** `25.000 Gold`
 
-**Subtitle:** `En iyi değer — dolar başına 5× bonus`
+**Subtitle:** `25.000 Gold — üç paketin en iyi oranı`
 
 **Description:**
 ```

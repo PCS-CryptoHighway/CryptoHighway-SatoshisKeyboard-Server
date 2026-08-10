@@ -93,6 +93,9 @@ export const purchase = async (data: unknown) => {
     // açılış aynı 404: paid-not-delivered KALICI döngü. Tip iddiasına değil
     // ürünün GERÇEĞİNE bakılır; bu dize bir TopUp ise istek TOPUP işlenir.
     let recoveredTopupId: string | undefined;
+    // PACK satılıktan kalkmışsa: restore (mevcut Purchase) geçer, YENİ satış
+    // geçmez. Karar idempotency kontrolünden sonra verilir — aşağıya bak.
+    let packInactive = false;
     if (command.type === PurchaseType.ITEM) {
       let item;
       try {
@@ -180,17 +183,25 @@ export const purchase = async (data: unknown) => {
         resolvedCaravanItemId = item!.id;
       }
     } else if (command.type === PurchaseType.PACK) {
-      // FAZ-1 — paket tanımı product id ile bulunur (aktif olmalı).
+      // FAZ-1 — paket tanımı product id ile bulunur.
+      //
+      // SIRALAMA DERSİ (2026-08-10 denetimi): burada `active: true` filtresi
+      // vardı ve ÖDEMİŞ kullanıcının restore'unu 404'e düşürüyordu — çözüm
+      // idempotency kontrolünden (aşağıda) ÖNCE geldiği için mevcut Purchase
+      // satırına hiç ulaşılamıyordu. Paket satıştan kalktığında (sezon bitişi,
+      // pencere kapanışı) parasını ödemiş oyuncunun hakkı buharlaşıyordu.
+      // Artık: çözüm aktiflikten bağımsız, satılabilirlik kararı idempotency
+      // SONRASINA taşındı (packInactive).
       const pack = await prisma.packDefinition.findFirst({
         where: {
-          active: true,
           OR: [
             { appleProductId: command.packProductId },
             { googleProductId: command.packProductId },
           ],
         },
       });
-      if (!pack) throw new HttpError(404, 'Pack not found or inactive');
+      if (!pack) throw new HttpError(404, 'Pack not found');
+      packInactive = !pack.active;
       providerProductId =
         command.provider === PaymentProvider.APPLE ? pack.appleProductId : pack.googleProductId;
       transactionPayload = {
@@ -336,6 +347,19 @@ export const purchase = async (data: unknown) => {
       }
 
       return existingPurchase;
+    }
+
+    // Paket satıştan kalkmışsa YENİ satış kabul edilmez. Buraya ancak mevcut
+    // Purchase satırı OLMAYAN bir istek düşer (restore yukarıda döndü).
+    // 410 bilinçli — D1 kapısıyla aynı sözleşme: istemci transaction'ı
+    // finish etmez, katalog düzelirse aynı kuyruk teslimi tamamlar.
+    if (packInactive) {
+      throw new HttpError(
+        410,
+        'Product is not deliverable right now',
+        undefined,
+        'PRODUCT_NOT_DELIVERABLE',
+      );
     }
 
     // KRİTİK FIX (denetim 2026-07-19): PACK komutundaki `packProductId`

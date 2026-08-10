@@ -125,4 +125,40 @@ describe('POST /purchases — type: PACK', () => {
     });
     expect(res.status).toBeGreaterThanOrEqual(400);
   }, 30000);
+
+  /**
+   * SIRALAMA DERSİ (2026-08-10 tip denetimi): PACK çözümü `active: true`
+   * filtresiyle koşuyor ve idempotency kontrolünden ÖNCE geliyordu. Paket
+   * satıştan kalktığında (sezon bitişi, pencere kapanışı) ÖDEMİŞ kullanıcının
+   * restore'u mevcut Purchase satırına hiç ulaşamadan 404 alıyordu.
+   * Sözleşme: satılabilirlik YENİ satışı durdurur, ÖDENMİŞ hakkı asla.
+   */
+  describe('paket satıştan kalktığında', () => {
+    const setActive = (active: boolean) =>
+      prisma.packDefinition.update({ where: { key: 'test_starter' }, data: { active } });
+
+    afterEach(async () => {
+      await setActive(true);
+    });
+
+    it('ÖDEMİŞ kullanıcının restore’u çalışır (eskiden 404)', async () => {
+      const receipt = `tx:pack-inactive-restore-${Date.now()}`;
+      const first = await buyPack({ packProductId: PACK_APPLE_ID, receipt });
+      expect(first.status).toBe(200);
+      const before = await prisma.purchase.count({ where: { userId: user.localId, type: 'PACK' } });
+
+      await setActive(false);
+
+      const restore = await buyPack({ packProductId: PACK_APPLE_ID, receipt });
+      expect(restore.status).toBe(200);
+      const after = await prisma.purchase.count({ where: { userId: user.localId, type: 'PACK' } });
+      expect(after).toBe(before); // çift grant yok
+    }, 30000);
+
+    it('YENİ satış kabul edilmez — 410 (kuyrukta yaşar, para alınmaz)', async () => {
+      await setActive(false);
+      const res = await buyPack({ packProductId: PACK_APPLE_ID, receipt: nextTx() });
+      expect(res.status).toBe(410);
+    }, 30000);
+  });
 });

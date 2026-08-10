@@ -94,6 +94,34 @@ async function getActiveSeason(now: Date) {
   });
 }
 
+/**
+ * SÖZLEŞME ONARIMI (2026-08-10, satış kataloğu K1) — "ALDIĞIN ŞERİT KAPANMAZ."
+ *
+ * Bulunan hata: `claimReward` sezonu YALNIZ `getActiveSeason` ile çözüyordu
+ * (`endsAt: { gt: now }`). Sezon bitişinde ödenmiş premium şeritte KAZANILMIŞ
+ * ama henüz claim edilmemiş her ödül 404'e düşüyor, yani kalıcı olarak
+ * yanıyordu — "para alındı, hak buharlaştı" sınıfı. Sezon 1 19 Ağu'da bitiyor.
+ *
+ * Onarım: HXP sezona bağlı kalır (tickSeasonXp değişmez — bitmiş sezona XP
+ * yazılmaz), ama KAZANILMIŞ ödül süresizdir. Claim, önce aktif sezona, sonra
+ * oyuncunun ilerlemesi olan bitmiş sezonlara (en yeniden eskiye) bakar.
+ */
+async function getClaimCandidateSeasons(userId: string, now: Date) {
+  const active = await getActiveSeason(now);
+  const progressRows = await prisma.userSeasonProgress.findMany({
+    where: { userId },
+    select: { seasonId: true },
+  });
+  const archivedIds = progressRows.map(p => p.seasonId).filter(id => id !== active?.id);
+  const archived = archivedIds.length
+    ? await prisma.seasonDefinition.findMany({
+        where: { id: { in: archivedIds }, endsAt: { lte: now } },
+        orderBy: { endsAt: 'desc' },
+      })
+    : [];
+  return { active, archived, all: [...(active ? [active] : []), ...archived] };
+}
+
 function tierFromXp(xp: number, xpPerTier: number, maxTier: number): number {
   if (xpPerTier <= 0) return 0;
   return Math.min(maxTier, Math.floor(xp / xpPerTier));
@@ -123,6 +151,12 @@ export interface SeasonHome {
     maxTier: number;
     xpPerTier: number;
     hasPremium: boolean;
+    /**
+     * true → sezon BİTTİ, ekran arşiv modunda: HXP artık işlemez, yalnız
+     * kazanılmış ama claim edilmemiş ödüller toplanır ("aldığın şerit
+     * kapanmaz" sözleşmesi). iOS bu bayrakla ilerleme dilini susturur.
+     */
+    archived: boolean;
   };
   progress?: {
     xp: number;
@@ -144,8 +178,13 @@ export interface SeasonHome {
 
 export async function getSeasonHome(userId: string, now: Date = new Date()): Promise<SeasonHome> {
   if (!(await seasonEnabled(userId))) return { available: false };
-  const season = await getActiveSeason(now);
+  const { active, archived } = await getClaimCandidateSeasons(userId, now);
+  // Aktif sezon yoksa: oyuncunun ilerlemesi olan EN SON bitmiş sezon arşiv
+  // modunda açılır — ama YALNIZ toplanacak bir şey varsa (aşağıda kontrol
+  // edilir). Boş bir arşiv kartı göstermek ölü buton olurdu.
+  const season = active ?? archived[0];
   if (!season) return { available: false };
+  const isArchived = season.id !== active?.id;
 
   const progress = await ensureProgress(userId, season.id);
   const tier = tierFromXp(progress.xp, season.xpPerTier, season.maxTier);
@@ -165,9 +204,13 @@ export async function getSeasonHome(userId: string, now: Date = new Date()): Pro
   // Premium henüz kurulmadıysa (premiumPackKey yok → satın alınamaz) PREMIUM
   // şeridini GİZLE → dead-end CTA yok, orphan premium tier yok (Free-first
   // launch). Premium ASC ürünü hazır olunca premiumPackKey geri gelir → görünür.
-  const visibleTiers = season.premiumPackKey
-    ? rewardTiers
-    : rewardTiers.filter(rt => rt.track === TRACK_FREE);
+  // `|| progress.premium`: premium ŞERİDİ SATIN ALMIŞ oyuncu, sezon arşive
+  // düşüp premiumPackKey sökülse bile kendi kazanımını GÖRÜR. Aksi hâlde
+  // ödediği şerit ekrandan kaybolurdu.
+  const visibleTiers =
+    season.premiumPackKey || progress.premium
+      ? rewardTiers
+      : rewardTiers.filter(rt => rt.track === TRACK_FREE);
 
   const tiers = visibleTiers.map(rt => {
     const claimed = claimedSet.has(`${rt.tier}:${rt.track}`);
@@ -184,6 +227,9 @@ export async function getSeasonHome(userId: string, now: Date = new Date()): Pro
     };
   });
 
+  // Arşiv modunda toplanacak hiçbir şey kalmadıysa ekran açılmaz.
+  if (isArchived && !tiers.some(t => t.claimable)) return { available: false };
+
   const xpIntoTier = progress.xp - tier * season.xpPerTier;
   const xpForNextTier = tier >= season.maxTier ? 0 : season.xpPerTier;
 
@@ -195,7 +241,11 @@ export async function getSeasonHome(userId: string, now: Date = new Date()): Pro
       endsAt: season.endsAt.toISOString(),
       maxTier: season.maxTier,
       xpPerTier: season.xpPerTier,
+      // hasPremium = "premium şerit SATILIYOR mu" (satın alma CTA'sı). Sahiplik
+      // ayrı alanda (progress.premium) — sahibi olan kullanıcıya tekrar satış
+      // butonu gösterilmez, ama tier'larını görür (visibleTiers kuralı).
       hasPremium: season.premiumPackKey != null,
+      archived: isArchived,
     },
     progress: {
       xp: progress.xp,
@@ -276,23 +326,38 @@ export async function claimReward(
     throw new HttpError(400, 'Invalid track');
   }
 
-  const season = await getActiveSeason(now);
-  if (!season) throw new HttpError(404, 'No active season');
+  // Aday sezonlar: önce aktif, sonra oyuncunun ilerlemesi olan bitmiş sezonlar
+  // (en yeniden eskiye). İlk GEÇERLİ adayda claim edilir; hiçbiri geçerli
+  // değilse en bilgilendirici hata döner (sessiz 404 yok).
+  const { all: candidates } = await getClaimCandidateSeasons(userId, now);
+  if (candidates.length === 0) throw new HttpError(404, 'No active season');
 
-  const rewardTier = await prisma.seasonRewardTier.findUnique({
-    where: { seasonId_tier_track: { seasonId: season.id, tier, track } },
-  });
-  if (!rewardTier) throw new HttpError(404, 'Reward tier not found');
+  let season: (typeof candidates)[number] | null = null;
+  let rewardTier: Awaited<ReturnType<typeof prisma.seasonRewardTier.findUnique>> = null;
+  let lastError: HttpError = new HttpError(404, 'Reward tier not found');
 
-  const progress = await ensureProgress(userId, season.id);
-  const currentTier = tierFromXp(progress.xp, season.xpPerTier, season.maxTier);
+  for (const candidate of candidates) {
+    const rt = await prisma.seasonRewardTier.findUnique({
+      where: { seasonId_tier_track: { seasonId: candidate.id, tier, track } },
+    });
+    if (!rt) continue;
 
-  // Kazanılmamış tier → claim edilemez (server-authoritative XP).
-  if (tier > currentTier) throw new HttpError(409, 'Tier not reached');
-  // Premium şerit yalnız premium açıksa.
-  if (track === TRACK_PREMIUM && !progress.premium) {
-    throw new HttpError(403, 'Premium pass required');
+    const p = await ensureProgress(userId, candidate.id);
+    const currentTier = tierFromXp(p.xp, candidate.xpPerTier, candidate.maxTier);
+    if (tier > currentTier) {
+      lastError = new HttpError(409, 'Tier not reached');
+      continue;
+    }
+    if (track === TRACK_PREMIUM && !p.premium) {
+      lastError = new HttpError(403, 'Premium pass required');
+      continue;
+    }
+    season = candidate;
+    rewardTier = rt;
+    break;
   }
+
+  if (!season || !rewardTier) throw lastError;
 
   const items = (rewardTier.itemsJson as EconomyItemGrant[] | null) ?? [];
 

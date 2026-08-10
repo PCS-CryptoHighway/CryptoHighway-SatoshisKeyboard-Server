@@ -279,18 +279,84 @@ describe('season — DOUBLE_YIELD güvenli hedefi (HXP 2×)', () => {
 });
 
 describe('season — Free-first (premiumPackKey yok → premium gizli)', () => {
-  it('premiumPackKey null iken yalnız FREE tier + hasPremium false', async () => {
+  it('premiumPackKey null + SAHİP DEĞİL → yalnız FREE tier, hasPremium false (ölü CTA yok)', async () => {
     await prisma.seasonDefinition.update({ where: { id: seasonId }, data: { premiumPackKey: null } });
+    await prisma.userSeasonProgress.update({
+      where: { userId_seasonId: { userId: USER, seasonId } },
+      data: { premium: false },
+    });
     await setXp(300);
     const home = await getSeasonHome(USER, NOW);
     expect(home.season?.hasPremium).toBe(false);
     expect(home.tiers?.length).toBeGreaterThan(0);
     expect(home.tiers?.every(t => t.track === 'FREE')).toBe(true);
+  });
+
+  it('premiumPackKey null ama SAHİP → ödenmiş şerit görünür, satış CTA kapalı', async () => {
+    // Ödenmiş içerik, ürün satıştan kalksa bile ekrandan KAYBOLMAZ. Aynı anda
+    // hasPremium=false olduğu için tekrar satış butonu çıkmaz.
+    await prisma.userSeasonProgress.update({
+      where: { userId_seasonId: { userId: USER, seasonId } },
+      data: { premium: true },
+    });
+    const home = await getSeasonHome(USER, NOW);
+    expect(home.season?.hasPremium).toBe(false); // satılmıyor
+    expect(home.progress?.premium).toBe(true); // ama sahibi
+    expect(home.tiers?.some(t => t.track === 'PREMIUM')).toBe(true);
     // restore
     await prisma.seasonDefinition.update({
       where: { id: seasonId },
       data: { premiumPackKey: `${SEASON_CODE}__premium_pass` },
     });
+  });
+});
+
+/**
+ * SÖZLEŞME: "ALDIĞIN ŞERİT KAPANMAZ" (satış kataloğu K1, 2026-08-10).
+ *
+ * Regresyon kaynağı: claimReward sezonu yalnız `endsAt > now` ile çözüyordu →
+ * sezon bitişinde ÖDENMİŞ premium şeritte kazanılmış ama claim edilmemiş her
+ * ödül 404'e düşüp kalıcı yanıyordu. HXP sezona bağlı KALIR; kazanılmış ödül
+ * süresizdir.
+ */
+describe('season — arşiv claim (şerit kapanmaz)', () => {
+  const AFTER = new Date('2026-08-15T12:00:00Z'); // sezon 2026-08-01'de bitti
+
+  it('bitmiş sezonda KAZANILMAMIŞ tier hâlâ 409 — kapı gevşemedi', async () => {
+    await setXp(300); // tier 3
+    await expect(claimReward(USER, 4, 'FREE', AFTER)).rejects.toMatchObject({ statusCode: 409 });
+  });
+
+  it('sezon bittikten SONRA kazanılmış FREE ödül claim edilir (eskiden 404)', async () => {
+    await setXp(500); // tier 5
+    const before = await goldBalance();
+    const r = await claimReward(USER, 4, 'FREE', AFTER);
+    expect(r.claimed).toBe(true);
+    expect(await goldBalance()).toBe(before + 100);
+  });
+
+  it('ÖDENMİŞ premium şerit sezon bitince de teslim edilir', async () => {
+    await setXp(500);
+    const before = await goldBalance();
+    const r = await claimReward(USER, 4, 'PREMIUM', AFTER);
+    expect(r.claimed).toBe(true);
+    expect(await goldBalance()).toBe(before + 250);
+  });
+
+  it('home arşiv modunda açılır (archived:true) ve toplanacak şey bitince kapanır', async () => {
+    await setXp(500);
+    const home = await getSeasonHome(USER, AFTER);
+    expect(home.available).toBe(true);
+    expect(home.season?.archived).toBe(true);
+    expect(new Date(home.season!.endsAt).getTime()).toBeLessThan(AFTER.getTime());
+    expect(home.tiers?.some(t => t.claimable)).toBe(true);
+
+    const res = await claimAll(USER, AFTER);
+    expect(res.granted.length).toBeGreaterThan(0);
+
+    // Toplanacak bir şey kalmadı → ölü arşiv kartı gösterilmez.
+    const after = await getSeasonHome(USER, AFTER);
+    expect(after.available).toBe(false);
   });
 });
 
