@@ -1262,6 +1262,14 @@ model UserSubscription {
   expiresAt             DateTime?
   cancelledAt           DateTime?
 
+  /// Aylık grant sayacının çapası. NULL ise startsAt kullanılır (varsayılan).
+  /// Yalnız LAPSE SONRASI YENİDEN ABONELİKTE yazılır: abonelik bitip oyuncu
+  /// aynı takvim ayı içinde geri döndüğünde monthIndex eskisiyle çakışıyor,
+  /// SubscriptionGrantLog "zaten verildi" deyip atlıyordu — oyuncu ödüyor,
+  /// hiçbir şey almıyordu. Çapa geri kaydırılarak sayaç monoton devam eder.
+  /// İç alan: oyuncuya gösterilmez, startsAt'ın anlamına dokunmaz.
+  grantAnchorAt         DateTime?
+
   isAutoRenewing Boolean @default(true)
 
   createdAt DateTime @default(now())

@@ -8,6 +8,7 @@ import { PaymentProvider, SubscriptionGrantReason, SubscriptionStatus } from '@p
 import { getSecureContext } from '../../core/config/context';
 import { ensurePermission } from '../../core/services/permission.service';
 import { grantTierRewards, TierLevel } from './grant/subscription-grant.service';
+import { anchorForIndex } from './grant/month-index';
 
 /**
  * Kullanıcı abonelik satın alır (İlk satın alma)
@@ -175,6 +176,16 @@ export const purchaseSubscription = async (data: {
         //    reason'ıyla (idempotency: (subscriptionId, UPGRADE, monthIndex=
         //    yeniTierLevel) — pro→ultimate ikinci upgrade de kendi grant'ini alır).
         const planChanged = existing.subscriptionPlanId !== subscriptionPlan.id;
+
+        // LAPSE TESPİTİ — update'ten ÖNCE okunmalı (update satırı ACTIVE yapıyor).
+        // Abonelik bitmiş/iptal olmuş ve oyuncu AYNI planla geri dönüyorsa:
+        // planChanged=false olduğu için aşağıdaki upgrade dalı grant vermiyor,
+        // webhook SUBSCRIBED grant vermiyor (yalnız DID_RENEW veriyor) ve cron
+        // eski monthIndex'i yeniden üretip "zaten verildi" diye atlıyordu.
+        // Sonuç: ÖDEDİ, HİÇBİR ŞEY ALMADI. Aşağıda kapatılıyor.
+        const lapsed =
+          existing.status !== SubscriptionStatus.ACTIVE ||
+          (existing.expiresAt != null && existing.expiresAt <= new Date());
         const oldPlan = planChanged
           ? await tx.subscriptionPlan.findUnique({
               where: { id: existing.subscriptionPlanId },
@@ -234,12 +245,58 @@ export const purchaseSubscription = async (data: {
           }
         }
 
+        // LAPSE SONRASI AYNI PLANLA DÖNÜŞ — ödediğinin karşılığı burada verilir.
+        // Plan değiştiyse yukarıdaki UPGRADE dalı zaten grant etti; iki kez
+        // vermemek için `!planChanged` şart.
+        if (lapsed && !planChanged) {
+          const tierLevel = subscriptionPlan.tierLevel as TierLevel;
+          if (tierLevel >= 1 && tierLevel <= 4) {
+            // Eski hayatın en yüksek aylık index'inin bir fazlası — çakışma yok.
+            const lastMonthly = await tx.subscriptionGrantLog.findFirst({
+              where: {
+                subscriptionId: existing.id,
+                reason: SubscriptionGrantReason.MONTHLY_RENEWAL,
+              },
+              orderBy: { monthIndex: 'desc' },
+              select: { monthIndex: true },
+            });
+            const monthIndex = (lastMonthly?.monthIndex ?? 0) + 1;
+
+            await grantTierRewards(
+              userId,
+              tierLevel,
+              {
+                reason: SubscriptionGrantReason.MONTHLY_RENEWAL,
+                subscriptionId: existing.id,
+                monthIndex,
+              },
+              tx,
+            );
+
+            // Çapayı geri kaydır: bu an `monthIndex` üretir (az önce verildi →
+            // cron atlar), bir sonraki ay `monthIndex + 1` üretir → sayaç
+            // monoton devam eder ve eski hayatın log'larıyla çakışmaz.
+            await tx.userSubscription.update({
+              where: { id: existing.id },
+              data: { grantAnchorAt: anchorForIndex(new Date(), monthIndex) },
+            });
+
+            logger.info('subscription.purchase.resubscribeGranted', {
+              subscriptionId: existing.id,
+              userId,
+              tierLevel,
+              monthIndex,
+            });
+          }
+        }
+
         logger.info('subscription.purchase.upgraded', {
           subscriptionId: updated.id,
           userId,
           fromPlanId: existing.subscriptionPlanId,
           toPlanId: subscriptionPlan.id,
           planChanged,
+          lapsed,
           transactionId: validationResult.transactionId,
         });
         return updated;

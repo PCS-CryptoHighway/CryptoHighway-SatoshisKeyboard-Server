@@ -15,17 +15,8 @@ import { grantTierRewards, TierLevel } from './grant/subscription-grant.service'
 import { processAppleRefund } from '../refund/refund.service';
 import { respondToConsumptionRequest } from './consumption.service';
 import { removeSubscriptionRoleSafely } from './subscription-role.guard';
+import { computeMonthIndex, grantAnchorOf } from './grant/month-index';
 
-/**
- * monthIndex = startsAt'tan bu yana tam takvim ayı sayısı.
- * DID_RENEW için deterministic → Apple webhook replay edilirse aynı değer döner,
- * SubscriptionGrantLog(subscriptionId, MONTHLY_RENEWAL, monthIndex) idempotency hit.
- */
-function computeMonthIndex(startsAt: Date, now: Date): number {
-  const months =
-    (now.getFullYear() - startsAt.getFullYear()) * 12 + (now.getMonth() - startsAt.getMonth());
-  return Math.max(1, months);
-}
 
 /**
  * DID_RENEW / SUBSCRIBED sonrası monthly tier grant'ı uygular. Idempotent.
@@ -49,7 +40,7 @@ async function applyMonthlyGrantForOriginalTx(originalTransactionId: string, at:
     });
     return;
   }
-  const monthIndex = computeMonthIndex(sub.startsAt, at);
+  const monthIndex = computeMonthIndex(grantAnchorOf(sub), at);
   await prisma.$transaction(async tx => {
     await grantTierRewards(
       sub.userId,

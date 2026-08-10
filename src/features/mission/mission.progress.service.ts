@@ -327,17 +327,24 @@ export const ensureDailyStreak = async (userId: string): Promise<void> => {
 export const syncPaidTier = async (userId: string): Promise<void> => {
   try {
     const now = new Date();
-    const activeSub = await prisma.userSubscription.findFirst({
+    // SEÇİM KURALI (2026-08-10 denetimi): birden fazla aktif abonelik varsa
+    // paidTier EN YÜKSEK tier'dır — "en geç biten" DEĞİL. Eski hâli
+    // `findFirst + orderBy expiresAt desc` idi: daha geç biten UCUZ bir
+    // abonelik, aynı anda aktif olan Ultimate'i eziyor ve $44.99 ödeyen
+    // müşterinin buff katmanı sessizce tier 1'e düşüyordu.
+    const activeSubs = await prisma.userSubscription.findMany({
       where: {
         userId,
         status: 'ACTIVE',
         expiresAt: { gt: now },
       },
-      orderBy: { expiresAt: 'desc' },
-      include: { subscriptionPlan: { select: { tierLevel: true } } },
+      select: { subscriptionPlan: { select: { tierLevel: true } } },
     });
 
-    const desiredPaidTier = activeSub?.subscriptionPlan?.tierLevel ?? 0;
+    const desiredPaidTier = activeSubs.reduce(
+      (max, s) => Math.max(max, s.subscriptionPlan?.tierLevel ?? 0),
+      0,
+    );
 
     const progress = await prisma.userMissionProgress.upsert({
       where: { userId },

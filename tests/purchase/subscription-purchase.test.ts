@@ -11,6 +11,10 @@ import {
   ALL_MASTER_CODES,
 } from '../../src/features/subscription/grant/tier-grant.config';
 import storeProviderService from '../../src/features/store-provider';
+import {
+  computeMonthIndex,
+  grantAnchorOf,
+} from '../../src/features/subscription/grant/month-index';
 
 /**
  * ABONELİK SATIN ALMA — KAPSAMA AÇIĞI KAPANIYOR.
@@ -218,5 +222,110 @@ describe('POST /subscriptions/purchase', () => {
   it('bilinmeyen ürün 404 — sessizce yaratmaz', async () => {
     const res = await purchase({ storeProductId: 'com.cryptohighway.yok.boyle.bir.urun', receipt: nextTx() });
     expect(res.status).toBe(404);
+  }, 30000);
+});
+
+/**
+ * LAPSE SONRASI YENİDEN ABONELİK — "ödedi, hiçbir şey almadı" sınıfı.
+ *
+ * Zincir şöyle kırılıyordu: aynı planla dönüşte planChanged=false olduğu için
+ * upgrade dalı grant vermiyor · webhook yalnız DID_RENEW'de veriyor · cron ise
+ * monthIndex'i startsAt'ten türetip eski hayatın log'una çarpıyor ve
+ * "zaten verildi" diye atlıyordu. Sonuç: para alındı, kalıcı sıfır teslim.
+ */
+describe('POST /subscriptions/purchase — lapse sonrası dönüş', () => {
+  async function goldBalance(): Promise<number> {
+    const gold = await prisma.item.findUniqueOrThrow({ where: { itemCode: 'GOLD' } });
+    const ui = await prisma.userItem.findFirst({
+      where: { userId: user.localId, itemId: gold.id },
+      select: { quantity: true },
+    });
+    return ui?.quantity ?? 0;
+  }
+
+  /** Aynı originalTransactionId, farklı transactionId — Apple yenilemesi böyle görünür. */
+  function pinProvider(original: string, count: number) {
+    const spy = jest.spyOn(storeProviderService, 'validate');
+    for (let i = 0; i < count; i++) {
+      spy.mockResolvedValueOnce({
+        success: true,
+        isValid: true,
+        transactionId: `${original}_tx${i}`,
+        originalTransactionId: original,
+        productId: APPLE_PRODUCT_ID,
+      } as never);
+    }
+  }
+
+  it('lapse sonrası AYNI planla dönüşte grant VERİLİR ve sayaç çakışmaz', async () => {
+    const original = `mock_orig_lapse_${Date.now()}`;
+    pinProvider(original, 2);
+
+    await purchase({ storeProductId: APPLE_PRODUCT_ID, receipt: nextTx() });
+    const sub = await prisma.userSubscription.findFirstOrThrow({
+      where: { userId: user.localId },
+    });
+
+    // Önceki hayatta bir aylık yenileme yaşanmış olsun — çakışmanın kaynağı bu.
+    await prisma.subscriptionGrantLog.create({
+      data: {
+        userId: user.localId,
+        subscriptionId: sub.id,
+        reason: 'MONTHLY_RENEWAL',
+        monthIndex: 1,
+        tierLevel: 3,
+      },
+    });
+    // Abonelik bitti.
+    await prisma.userSubscription.update({
+      where: { id: sub.id },
+      data: { status: 'EXPIRED', expiresAt: new Date(Date.now() - 86_400_000) },
+    });
+
+    const before = await goldBalance();
+    const res = await purchase({ storeProductId: APPLE_PRODUCT_ID, receipt: nextTx() });
+    expect(res.status).toBeLessThan(400);
+
+    // 1) Teslim gerçekten yapıldı.
+    expect(await goldBalance()).toBeGreaterThan(before);
+
+    // 2) Yeni grant, eski hayatın index'iyle ÇAKIŞMAYAN bir index aldı.
+    const monthlies = await prisma.subscriptionGrantLog.findMany({
+      where: { subscriptionId: sub.id, reason: 'MONTHLY_RENEWAL' },
+      orderBy: { monthIndex: 'asc' },
+      select: { monthIndex: true },
+    });
+    expect(monthlies.map(m => m.monthIndex)).toEqual([1, 2]);
+
+    // 3) Çapa kuruldu ve sayaç monoton devam edecek: bugün 2 üretir (az önce
+    //    verildi → cron atlar), gelecek ay 3 üretir (taze).
+    const after = await prisma.userSubscription.findUniqueOrThrow({ where: { id: sub.id } });
+    expect(after.grantAnchorAt).not.toBeNull();
+    const now = new Date();
+    expect(computeMonthIndex(grantAnchorOf(after), now)).toBe(2);
+    const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 15);
+    expect(computeMonthIndex(grantAnchorOf(after), nextMonth)).toBe(3);
+  }, 30000);
+
+  it('lapse YOKSA (abonelik hâlâ aktif) ekstra grant verilmez — çift teslim yok', async () => {
+    const original = `mock_orig_active_${Date.now()}`;
+    pinProvider(original, 2);
+
+    await purchase({ storeProductId: APPLE_PRODUCT_ID, receipt: nextTx() });
+    const sub = await prisma.userSubscription.findFirstOrThrow({
+      where: { userId: user.localId },
+    });
+
+    const before = await goldBalance();
+    const res = await purchase({ storeProductId: APPLE_PRODUCT_ID, receipt: nextTx() });
+    expect(res.status).toBeLessThan(400);
+
+    expect(await goldBalance()).toBe(before);
+    const monthlies = await prisma.subscriptionGrantLog.count({
+      where: { subscriptionId: sub.id, reason: 'MONTHLY_RENEWAL' },
+    });
+    expect(monthlies).toBe(0);
+    const after = await prisma.userSubscription.findUniqueOrThrow({ where: { id: sub.id } });
+    expect(after.grantAnchorAt).toBeNull(); // çapaya dokunulmadı
   }, 30000);
 });

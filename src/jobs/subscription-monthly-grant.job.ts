@@ -19,18 +19,8 @@ import prisma from '../core/config/db';
 import logger from '../core/config/logger';
 import { SubscriptionStatus, SubscriptionGrantReason } from '@prisma/client';
 import { grantTierRewards, TierLevel } from '../features/subscription/grant/subscription-grant.service';
+import { computeMonthIndex, grantAnchorOf } from '../features/subscription/grant/month-index';
 
-/**
- * İki Date arasındaki tam takvim-ayı farkı. subscription.service.ts ile
- * aynı formül — real IAP (DID_RENEW) ve cron bu dosyadaki ile birebir aynı
- * monthIndex hesaplaması yapar → ikisi birden çalışsa bile aynı anchor,
- * çift grant imkansız.
- */
-function computeMonthIndex(startsAt: Date, now: Date): number {
-  const months =
-    (now.getFullYear() - startsAt.getFullYear()) * 12 + (now.getMonth() - startsAt.getMonth());
-  return Math.max(1, months);
-}
 
 export async function processMonthlySubscriptionGrants(now: Date = new Date()): Promise<{
   scanned: number;
@@ -75,7 +65,7 @@ export async function processMonthlySubscriptionGrants(now: Date = new Date()): 
         continue;
       }
 
-      const monthIndex = computeMonthIndex(sub.startsAt, now);
+      const monthIndex = computeMonthIndex(grantAnchorOf(sub), now);
       if (monthIndex < 1) {
         // İlk ay — first-grant zaten purchaseSubscription / tryGrantEarlyUserReward'da atandı.
         skipped++;

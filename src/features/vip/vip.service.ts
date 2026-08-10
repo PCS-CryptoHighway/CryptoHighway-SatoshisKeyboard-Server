@@ -30,13 +30,22 @@ async function vipEnabled(userId: string): Promise<boolean> {
   return flags.VIP_ENABLED?.enabled === true;
 }
 
-/** Aktif abonelik var mı (Active Perk gating). */
+/**
+ * Aktif LFA KADEME aboneliği var mı (Active Perk gating).
+ *
+ * `tierLevel: { gte: 1 }` KASITLI (2026-08-10 katalog denetimi): kapı
+ * "herhangi bir aktif abonelik" değil, "LFA kademe aboneliği" olmalı. Aksi
+ * hâlde ileride açılacak kademe-DIŞI bir abonelik (kozmetik/destekçi) VIP
+ * aktif perklerini — aylık Gold stipend dahil — bedavaya açardı. Bugün tüm
+ * planlar 1-4 olduğu için davranış değişmez; kapı gelecek için kapanır.
+ */
 async function hasActiveSubscription(userId: string, now: Date): Promise<boolean> {
   const sub = await prisma.userSubscription.findFirst({
     where: {
       userId,
       status: 'ACTIVE',
       OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+      subscriptionPlan: { tierLevel: { gte: 1 } },
     },
     select: { id: true },
   });
