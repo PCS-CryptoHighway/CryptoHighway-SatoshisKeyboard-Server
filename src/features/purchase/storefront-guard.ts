@@ -135,6 +135,25 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
       blockedProductIds.add(k.appleProductId);
       continue;
     }
+    // TİP KAPISI (2026-08-10 tip denetimi): paket ürünü NON_CONSUMABLE olmak
+    // ZORUNDA. Paket grant'ı idempotent (`iap:<provider>:<transactionId>`) ve
+    // tek-seferliği App Store'un Non-Consumable kilidi taşıyor. Ürün yanlışlıkla
+    // Consumable/Subscription tanımlanırsa mağaza aynı paketi İKİNCİ KEZ satar,
+    // oyuncu öder ve hiçbir şey almaz. ASC'de bu hata bir kez fiilen yapıldı
+    // (season1_premium_pass Consumable yaratıldı) — kural artık kodda.
+    const packProductType = productByAppleId.get(k.appleProductId)?.productType;
+    if (packProductType !== 'NON_CONSUMABLE') {
+      violations.push({
+        kind: 'YANLIŞ_SATIŞ',
+        surface: 'packDefinition',
+        id: k.key,
+        detail: `${k.appleProductId} → ürün tipi ${packProductType ?? 'YOK'}, NON_CONSUMABLE olmalı (ikinci satın alma parayı alır, teslim etmez)`,
+      });
+      blockedPackKeys.add(k.key);
+      blockedProductIds.add(k.appleProductId);
+      // `continue` YOK: içerik denetimi de koşsun — iki ihlal varsa ikisi de
+      // raporlansın, biri diğerini gizlemesin.
+    }
     const packCodes = new Set<string>();
     collectItemCodes(k.itemsJson, packCodes);
     for (const code of packCodes) {

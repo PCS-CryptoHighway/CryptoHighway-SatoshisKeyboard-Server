@@ -2698,8 +2698,15 @@ model SeasonDefinition {
   /// Tier başına gereken HXP (lineer eşik).
   xpPerTier        Int      @default(1000)
   maxTier          Int      @default(50)
-  /// Premium şerit consumable IAP pack anahtarı (`<code>__premium_pass`).
-  premiumPackKey   String?
+  /// Premium şeridin NON-CONSUMABLE IAP pack anahtarı (`<code>__premium_pass`).
+  /// TİP NOTU (2026-08-10): eskiden "consumable" yazıyordu — yanlıştı ve
+  /// ASC'de bir kez o yüzden yanlış tiple ürün yaratıldı. Non-Consumable
+  /// zorunlu: grant idempotent (`if (progress.premium) return`), yani
+  /// Consumable olsaydı App Store ikinci kez satar, oyuncu öder, hiçbir şey
+  /// almazdı.
+  /// @unique ZORUNLU: grant köprüsü paketi bu anahtarla arar (findFirst);
+  /// iki sezon aynı anahtarı taşırsa premium ŞERİT YANLIŞ SEZONA yazılabilir.
+  premiumPackKey   String?  @unique
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 

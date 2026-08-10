@@ -84,7 +84,9 @@ describe('runStorefrontAudit — C1/C2', () => {
         appleProductId: APPLE_ID,
         googleProductId: 'ghost.content.google.test',
         priceTier: 'tier1',
-        productType: 'CONSUMABLE',
+        // Paket ürünü NON_CONSUMABLE'dır (tip kapısı ayrı testte sınanır);
+        // burada sınanan şey İÇERİK, tip değil.
+        productType: 'NON_CONSUMABLE',
         status: 'ACTIVE',
       },
     });
@@ -107,6 +109,79 @@ describe('runStorefrontAudit — C1/C2', () => {
     expect(res.blockedPackKeys.has('ghost_content_pack_test')).toBe(true);
     expect(res.blockedProductIds.has(APPLE_ID)).toBe(true);
     await prisma.packDefinition.delete({ where: { key: 'ghost_content_pack_test' } });
+    await prisma.storeProduct.delete({ where: { appleProductId: APPLE_ID } });
+  }, 30000);
+
+  /**
+   * ASC'de bu hata bir kez FİİLEN yapıldı: sezon premium pass'i Consumable
+   * yaratıldı. Paket grant'ı idempotent olduğu için tek-seferliği yalnız
+   * App Store'un Non-Consumable kilidi taşıyor — tip yanlışsa mağaza aynı
+   * paketi ikinci kez satar, oyuncu öder, hiçbir şey almaz.
+   */
+  it('YANLIŞ SATIŞ: paket ürünü NON_CONSUMABLE değilse satış susturulur', async () => {
+    const APPLE_ID = 'com.cryptohighway.pack.wrongtype_test';
+    await prisma.storeProduct.create({
+      data: {
+        appleProductId: APPLE_ID,
+        googleProductId: 'wrongtype.google.test',
+        priceTier: 'tier1',
+        productType: 'CONSUMABLE', // ← hata bu
+        status: 'ACTIVE',
+      },
+    });
+    await prisma.packDefinition.create({
+      data: {
+        key: 'wrongtype_pack_test',
+        appleProductId: APPLE_ID,
+        googleProductId: 'wrongtype.google.test',
+        name: 'Wrong Type Pack',
+        gold: 100,
+        active: true,
+        itemsJson: [],
+      },
+    });
+
+    const res = await runStorefrontAudit();
+    const hit = res.violations.find(
+      v => v.kind === 'YANLIŞ_SATIŞ' && v.id === 'wrongtype_pack_test',
+    );
+    expect(hit).toBeTruthy();
+    expect(hit!.detail).toContain('NON_CONSUMABLE');
+    expect(res.blockedPackKeys.has('wrongtype_pack_test')).toBe(true);
+    expect(res.blockedProductIds.has(APPLE_ID)).toBe(true);
+
+    await prisma.packDefinition.delete({ where: { key: 'wrongtype_pack_test' } });
+    await prisma.storeProduct.delete({ where: { appleProductId: APPLE_ID } });
+  }, 30000);
+
+  it('DOĞRU TİP: NON_CONSUMABLE paket susturulmaz (yanlış alarm yok)', async () => {
+    const APPLE_ID = 'com.cryptohighway.pack.righttype_test';
+    await prisma.storeProduct.create({
+      data: {
+        appleProductId: APPLE_ID,
+        googleProductId: 'righttype.google.test',
+        priceTier: 'tier1',
+        productType: 'NON_CONSUMABLE',
+        status: 'ACTIVE',
+      },
+    });
+    await prisma.packDefinition.create({
+      data: {
+        key: 'righttype_pack_test',
+        appleProductId: APPLE_ID,
+        googleProductId: 'righttype.google.test',
+        name: 'Right Type Pack',
+        gold: 100,
+        active: true,
+        itemsJson: [],
+      },
+    });
+
+    const res = await runStorefrontAudit();
+    expect(res.violations.find(v => v.id === 'righttype_pack_test')).toBeUndefined();
+    expect(res.blockedPackKeys.has('righttype_pack_test')).toBe(false);
+
+    await prisma.packDefinition.delete({ where: { key: 'righttype_pack_test' } });
     await prisma.storeProduct.delete({ where: { appleProductId: APPLE_ID } });
   }, 30000);
 
