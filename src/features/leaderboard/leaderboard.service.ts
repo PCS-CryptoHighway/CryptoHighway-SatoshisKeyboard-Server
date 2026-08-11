@@ -2,6 +2,7 @@ import { ListItemRequest } from '../../core/types/schema';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import logger from '../../core/config/logger';
+import { getExcludedRewardUserIds } from '../user/account-link.guard';
 import { LeaderboardPeriodType } from '@prisma/client';
 import { buildWhere } from '../../utils/filter-parser';
 import { buildOrderBy } from '../../utils/deployment-by';
@@ -17,6 +18,8 @@ import {
   LFA_LEADERBOARD_CURSOR_DEFAULTS,
   LFA_LEADERBOARD_SORT_CFG,
   TME_LEADERBOARD_CURSOR_DEFAULTS,
+  STREAK_LEADERBOARD_SORT_CFG,
+  STREAK_LEADERBOARD_CURSOR_DEFAULTS,
   TME_LEADERBOARD_SORT_CFG,
 } from './leaderboard.config';
 import { listWithCursorKeyset } from '../../utils/cursor-helper';
@@ -75,10 +78,15 @@ export const getLeaderboard = async (title: string, req: ListItemRequest) => {
         return getMemoryCoreLeaderboard(req);
       case 'lfa':
         return getLfaLeaderboard(req);
-      // TRUE MIND — 'streak' board'u artık MIND LEAGUE'dir (FAZ 1a-ii).
-      // Salt-okunur, polled, ÖDÜLSÜZ. TME_ENABLED kapalıyken hiç TmeState
-      // satırı doğmaz → liste kendiliğinden boştur (empty state korunur).
+      // 2026-08-11 — İSİM ÇAKIŞMASI ÇÖZÜLDÜ. 'streak' slug'ı MIND LEAGUE'e
+      // gidiyordu; TME_ENABLED kapalı olduğu için oyuncu "Streak" seçtiğinde
+      // BOŞ liste görüyordu. Gerçek streak defteri ise `/intel/leaderboard/streak`
+      // ucunda ayrı yaşıyordu — aynı ad altında iki defter, ana ekran yanlışını
+      // gösteriyor. Artık 'streak' GERÇEK seri tahtasıdır; Mind League kendi
+      // adını aldı ('mindleague') — silinmedi, taşındı.
       case 'streak':
+        return getStreakBoardLeaderboard(req);
+      case 'mindleague':
         return getTmeLeaderboard(req);
       // 2026-05-04 — Apple Guideline 2.1 + UI completeness: kalan üç modül
       // (dailychallenge / achievements / wallet) iOS dropdown'da görünür.
@@ -530,6 +538,77 @@ const getLfaLeaderboard = async (req: ListItemRequest) => {
  * SALT-OKUNUR ve ÖDÜLSÜZ: bu board `ACTIVE_LEADERBOARDS`'a girmez (ödül cron'u
  * ona bakar) — TME hiçbir para birimi vermez. Duruş ve ark buraya HİÇ girmez.
  */
+/**
+ * STREAK TAHTASI — "kim ŞU AN en uzun canlı seride".
+ *
+ * Ölçü `currentStreak`; rekor (`longestStreak`) yalnız eşitlik bozucudur.
+ * Bot ve misafir DIŞLANIR: sıra işgal etmek de değer çalmaktır
+ * (emsal: lfa-leaderboard-reward.worker). Kalkan arızasında (null) filtre
+ * uygulanmaz — oyun durmaz, yalnız koruma düşer.
+ *
+ * ÖDÜLSÜZ: `ACTIVE_LEADERBOARDS`'a girmez. Görünürlük ≠ ödül.
+ */
+const getStreakBoardLeaderboard = async (req: ListItemRequest) => {
+  try {
+    const { cursor, limit, query } = req.query;
+    logger.debug('streakLeaderboard.get.start', { cursor, limit, query });
+
+    const { periodQueryRest } = extractPeriodFromQuery(query);
+
+    const isAdmin = hasRole('ADMIN');
+    const whereFilters = isAdmin ? buildWhere({ query: periodQueryRest }) : {};
+
+    const excluded = await getExcludedRewardUserIds();
+    const baseWhere: Prisma.UserMissionProgressWhereInput = {
+      currentStreak: { gt: 0 },
+      ...(excluded && excluded.size > 0 ? { userId: { notIn: Array.from(excluded) } } : {}),
+      ...whereFilters,
+    };
+
+    const orderByRaw = buildOrderBy(
+      undefined,
+      STREAK_LEADERBOARD_SORT_CFG,
+      STREAK_LEADERBOARD_CURSOR_DEFAULTS,
+    );
+
+    const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
+
+    const result = await listWithCursorKeyset<
+      Prisma.UserMissionProgressWhereInput,
+      Prisma.UserMissionProgressGetPayload<{ include: { user: true } }>,
+      LeaderboardListView
+    >({
+      prismaFindMany: args =>
+        prisma.userMissionProgress.findMany({
+          ...(args as Prisma.UserMissionProgressFindManyArgs),
+          include: { user: true },
+        }),
+      sortCfg: STREAK_LEADERBOARD_SORT_CFG,
+      cursorDefaults: STREAK_LEADERBOARD_CURSOR_DEFAULTS,
+      where: baseWhere,
+      orderByRaw,
+      cursor,
+      limit: take,
+      mapRow: row => ({
+        id: row.id,
+        name: row.user.name ?? null,
+        username: row.user.username,
+        avatarUrl: row.user.avatarUrl ?? '',
+        score: row.currentStreak.toString(),
+        // İkincil sinyal: tüm zamanların rekoru. Sıralamayı belirlemez;
+        // "bu oyuncu daha önce nereye kadar gitmişti" bilgisini taşır.
+        mr: row.longestStreak.toString(),
+      }),
+    });
+
+    logger.info('streakLeaderboard.get.success', { count: result.data.length });
+    return result;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw prismaProblems(error, 'Leaderboard');
+  }
+};
+
 const getTmeLeaderboard = async (req: ListItemRequest) => {
   try {
     const { cursor, limit, query } = req.query;

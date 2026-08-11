@@ -1,8 +1,12 @@
 /**
  * TRUE MIND (TME) FAZ 1a-ii — MIND LEAGUE leaderboard'u.
  *
- * Belge §3: mevcut `leaderboards?title=streak` STUB'ı doldurulur;
- * sıralama `TmeState.mindScore DESC, userId ASC`; dönem barı TME'de anlamsızdır
+ * 2026-08-11 — SLUG TAŞINDI: bu defter artık `leaderboards/mindleague`.
+ * `streak` slug'ı GERÇEK seri tahtasına verildi; ikisi aynı adı paylaşırken
+ * oyuncu "Streak" seçtiğinde (TME kapalı olduğu için) BOŞ liste görüyordu.
+ * Mind League silinmedi, kendi adını aldı.
+ *
+ * Sıralama `TmeState.mindScore DESC, userId ASC`; dönem barı TME'de anlamsızdır
  * (tek ve ALL-TIME defter) — `periodType` token'ı ayıklanır ve ATILIR.
  *
  * Pinlenen değişmezler:
@@ -52,7 +56,7 @@ function req(q: Partial<{ cursor: string; limit: number; query: string | string[
 }
 
 async function board(q?: Parameters<typeof req>[0]) {
-  const res = (await getLeaderboard('streak', req(q))) as {
+  const res = (await getLeaderboard('mindleague', req(q))) as {
     data: LbRow[];
     cursor?: string | null;
     limit: number;
@@ -68,7 +72,7 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-describe('MIND LEAGUE — leaderboards?title=streak', () => {
+describe('MIND LEAGUE — leaderboards/mindleague', () => {
   it('satır yokken boş liste döner (karanlık TME = empty state, 400 YOK)', async () => {
     const res = await board();
     expect(res.data).toEqual([]);
@@ -128,7 +132,9 @@ describe('MIND LEAGUE — leaderboards?title=streak', () => {
     expect(res.data[0].score).toBe('7291');
   });
 
-  it('board ÖDÜLSÜZDÜR: ACTIVE_LEADERBOARDS "streak" içermez', () => {
+  it('board ÖDÜLSÜZDÜR: ACTIVE_LEADERBOARDS ne "mindleague" ne "streak" içerir', () => {
+    expect(ACTIVE_LEADERBOARDS).not.toContain('mindleague');
+    // Seri tahtası da görünür oldu ama ÖDÜLSÜZ kalır — görünürlük ≠ ödül.
     expect(ACTIVE_LEADERBOARDS).not.toContain('streak');
     expect(TME_LEADERBOARD_CURSOR_DEFAULTS).toEqual([
       { key: 'mindScore', dir: 'desc' },

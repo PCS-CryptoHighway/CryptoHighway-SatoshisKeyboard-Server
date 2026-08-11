@@ -75,6 +75,34 @@ export const LFA_LEADERBOARD_CURSOR_DEFAULTS: OrderSpec[] = [
  * `ACTIVE_LEADERBOARDS`'a KASITLI OLARAK EKLENMEZ: o liste ödül dağıtım
  * cron'unu besler ve TME hiçbir Gold/P1X/HXP/item vermez (kalıcı yasak).
  */
+/**
+ * STREAK TAHTASI — `GET /leaderboards/streak`.
+ *
+ * 2026-08-11: bu slug MIND LEAGUE'e (TmeState) gidiyordu ve TME_ENABLED kapalı
+ * olduğu için oyuncu "Streak" seçtiğinde BOŞ bir liste görüyordu. Gerçek streak
+ * defteri `/intel/leaderboard/streak` ucunda ayrı yaşıyordu — yani aynı ad
+ * altında iki defter vardı ve ana ekran yanlış olanı gösteriyordu.
+ *
+ * Ölçü CANLI seridir (`currentStreak`), rekor değil: serisi kırılmış rekortmen,
+ * serisi yaşayan oyuncunun üstünde duramaz. Eşitlik bozucu longestStreak →
+ * userId (deterministik; keyset sayfalama satır atlamaz/tekrarlamaz).
+ *
+ * ÖDÜLSÜZ: `ACTIVE_LEADERBOARDS`'a KASITLI OLARAK EKLENMEZ — o liste ödül
+ * dağıtım cron'unu besler. Streak ödülü ayrı bir karar kalemidir (milestone
+ * tasarımı); tahtanın görünür olması ödül dağıtmak anlamına gelmez.
+ */
+export const STREAK_LEADERBOARD_SORT_CFG: SortFieldConfig[] = [
+  { key: 'currentStreak', type: 'number', allowCursor: true, defaultDir: 'desc' },
+  { key: 'longestStreak', type: 'number', allowCursor: true, defaultDir: 'desc' },
+  { key: 'userId', type: 'string', allowCursor: true, defaultDir: 'asc' },
+];
+
+export const STREAK_LEADERBOARD_CURSOR_DEFAULTS: OrderSpec[] = [
+  { key: 'currentStreak', dir: 'desc' },
+  { key: 'longestStreak', dir: 'desc' },
+  { key: 'userId', dir: 'asc' },
+];
+
 export const TME_LEADERBOARD_SORT_CFG: SortFieldConfig[] = [
   { key: 'mindScore', type: 'number', allowCursor: true, defaultDir: 'desc' },
   { key: 'userId', type: 'string', allowCursor: true, defaultDir: 'asc' },
