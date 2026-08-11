@@ -313,6 +313,7 @@ export async function settleConvergence(weekKey: string, now: Date = new Date())
   const winner = totals.find(t => t.members > 0);
 
   // weekKey'i atomik rezerve et (unique) — çift settle yok.
+  let alreadyReserved = false;
   try {
     await prisma.orderConvergenceResult.create({
       data: {
@@ -324,7 +325,7 @@ export async function settleConvergence(weekKey: string, now: Date = new Date())
       },
     });
   } catch {
-    return 0; // zaten settle edilmiş
+    alreadyReserved = true;
   }
   if (!winner) return 0;
 
@@ -332,6 +333,36 @@ export async function settleConvergence(weekKey: string, now: Date = new Date())
     where: { order: winner.order, weekKey, points: { gt: 0 } },
     select: { userId: true },
   });
+
+  // ═══ N-24 (2026-08-11) — KISMİ DAĞITIM ARTIK KALICI DEĞİL ═══
+  //
+  // Eski hâl rezervasyon çakışmasında koşulsuz `return 0` diyordu. Ama
+  // rezervasyon ödüllerden ÖNCE yazılıyor ve aşağıdaki döngü per-üye
+  // `catch` ile hatayı YUTUYOR (:354 — yani kısmi dağıtım ÖNGÖRÜLEN bir
+  // durum). Süreç 50 üyenin 3'ünü ödüllendirdikten sonra yeniden başlarsa:
+  // satır zaten var → `return 0` → kalan 47 üye ödülünü **HİÇBİR ZAMAN**
+  // alamıyordu. Geri dönüş yolu da yoktu.
+  //
+  // Yeniden girmek GÜVENLİ: her grant `idempotencyKey`
+  // `order:settle:<weekKey>:<userId>` taşıyor ve Crest `upsert`.
+  // Yani tekrar koşmak çift ödeme üretemez; yalnız eksikleri kapatır.
+  //
+  // Karşılaştırma `memberCount` ile YAPILMAZ: o alan `_count.userId`
+  // (puanı 0 olanlar dahil), ödül kümesi ise `points > 0`. İkisi eşit
+  // olmayabilir ve eşitlik beklemek turu sonsuza dek "eksik" gösterirdi.
+  if (alreadyReserved) {
+    const prior = await prisma.orderConvergenceResult.findUnique({
+      where: { weekKey },
+      select: { rewardedCount: true },
+    });
+    if (!prior || prior.rewardedCount >= members.length) return 0;
+    logger.warn('orders.settle.resuming_partial', {
+      weekKey,
+      rewardedBefore: prior.rewardedCount,
+      eligible: members.length,
+    });
+  }
+
   let rewarded = 0;
   for (const m of members) {
     try {
