@@ -34,7 +34,9 @@ export interface StorefrontViolation {
     | 'offerTemplate'
     | 'seasonPremium'
     | 'topUp'
-    | 'tierGrant';
+    | 'tierGrant'
+    // N-27 — ürün kataloğunun KENDİ tutarlılığı (yüzey→ürün değil, ürün→ürün).
+    | 'storeProduct';
   id: string;
   detail: string;
 }
@@ -77,9 +79,66 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
   const blockedTopupIds = new Set<string>();
 
   const products = await prisma.storeProduct.findMany({
-    select: { id: true, appleProductId: true, productType: true, status: true },
+    select: {
+      id: true,
+      appleProductId: true,
+      productType: true,
+      status: true,
+      managementName: true,
+      defaultPrice: true,
+    },
   });
   const productByAppleId = new Map(products.map(p => [p.appleProductId, p]));
+
+  // ── C0 · SKU HİJYENİ (N-27, 2026-08-11) ────────────────────────────────
+  //
+  // F0-B prod sorgusu kalkanın bir KÖR NOKTASINI gösterdi: iki ayrı
+  // `StoreProduct` da ACTIVE, ikisi de NON_CONSUMABLE, ikisinin de adı
+  // "Starter Pack" — ama biri `defaultPrice: 0`. Kalkan bunu yakalamıyordu
+  // çünkü tüm mevcut kurallar bir yüzeyden ürüne DOĞRU bakıyor (bu karo
+  // satılabilir bir ürüne bağlı mı?); ürün kataloğunun KENDİ tutarlılığına
+  // bakan kural yoktu.
+  //
+  // İki bağımsız hata sınıfı:
+  //  (a) AYNI AD, İKİ AKTİF SKU — ASC'de ve destek yazışmasında hangisinin
+  //      satıldığı ayırt edilemez; iade/eşleştirme yanlış ürüne gider.
+  //  (b) AKTİF SKU'da FİYAT 0 — ya eksik yapılandırma ya da bedava satılan
+  //      bir ürün. İkisi de "para alındı/alınmadı" belirsizliğidir.
+  //
+  // Abonelikler (a)'dan MUAF DEĞİL ama pratikte planlar tek isim taşır;
+  // muafiyet gerekirse ürün adı değil `internalId` ayrıştırıcı olmalıdır.
+  const activeProducts = products.filter(p => p.status === 'ACTIVE');
+
+  const byName = new Map<string, typeof activeProducts>();
+  for (const p of activeProducts) {
+    const name = (p.managementName ?? '').trim().toLowerCase();
+    if (!name) continue;
+    const list = byName.get(name) ?? [];
+    list.push(p);
+    byName.set(name, list);
+  }
+  for (const [name, list] of byName) {
+    if (list.length < 2) continue;
+    violations.push({
+      kind: 'YANLIŞ_SATIŞ',
+      surface: 'storeProduct',
+      id: name,
+      detail: `AYNI AD, ${list.length} AKTİF SKU: ${list
+        .map(p => `${p.appleProductId}($${p.defaultPrice})`)
+        .join(' · ')} — hangisinin satıldığı ayırt edilemez`,
+    });
+  }
+
+  for (const p of activeProducts) {
+    if (p.defaultPrice > 0) continue;
+    violations.push({
+      kind: 'YANLIŞ_SATIŞ',
+      surface: 'storeProduct',
+      id: p.appleProductId,
+      detail: `AKTİF ürün fiyatı 0 (${p.managementName ?? '?'}) — eksik yapılandırma ya da bedava satış`,
+    });
+    blockedProductIds.add(p.appleProductId);
+  }
   const itemCodes = new Set(
     (await prisma.item.findMany({ select: { itemCode: true } })).map(i => i.itemCode),
   );
