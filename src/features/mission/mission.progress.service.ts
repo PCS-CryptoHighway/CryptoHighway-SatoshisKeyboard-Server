@@ -366,11 +366,29 @@ export const syncPaidTier = async (userId: string): Promise<void> => {
     // `findFirst + orderBy expiresAt desc` idi: daha geç biten UCUZ bir
     // abonelik, aynı anda aktif olan Ultimate'i eziyor ve $44.99 ödeyen
     // müşterinin buff katmanı sessizce tier 1'e düşüyordu.
+    // N-29 (2026-08-11): `expiresAt: { gt: now }` SÜRESİZ abonelikleri
+    // (`expiresAt === null`) DIŞLIYORDU. Prod ölçümü: **12 aktif aboneliğin
+    // 10'unda `expiresAt` NULL** (erken-destekçi Basic hattı) → o oyuncuların
+    // `paidTier`ı her günlük hizalamada 0'a düşüyordu.
+    //
+    // Bu tam olarak bu fonksiyonun VAR OLMA sebebindeki hatanın ikizidir —
+    // yukarıdaki yorum: *"Ultimate ACTIVE olduğu hâlde backend 'sub yokmuş
+    // gibi' davranıyordu."* Filtre onu süresiz abonelikler için geri getirmiş.
+    //
+    // Kardeş fonksiyon `vip.service.hasActiveSubscription` AYNI soruyu
+    // `OR: [{ expiresAt: null }, { expiresAt: { gt: now } }]` ile doğru
+    // cevaplıyordu. İki fonksiyon "bu abonelik aktif mi" sorusuna farklı
+    // cevap veremez — yüklem hizalandı.
+    //
+    // BUGÜNKÜ ETKİ SINIRLI ve bunu abartmamak gerekir: `paidTier` yalnız
+    // `signalLevel`i besliyor ve `signalLevel`in `src/` içinde OKUYUCUSU YOK
+    // (kozmetik). Kırık, para/mekanik kapısı değil; ama `paidTier`ı "abonesi
+    // var mı" diye okuyacak İLK kod, abonelerin %83'ünü ücretsiz sayardı.
     const activeSubs = await prisma.userSubscription.findMany({
       where: {
         userId,
         status: 'ACTIVE',
-        expiresAt: { gt: now },
+        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
       },
       select: { subscriptionPlan: { select: { tierLevel: true } } },
     });
