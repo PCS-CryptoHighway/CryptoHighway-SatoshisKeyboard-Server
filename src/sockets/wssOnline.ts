@@ -9,7 +9,7 @@ import { NOTIFICATION_CHANNEL } from '../workers/notification-event.worker';
 import { handleLFAAction, resendPendingDrop } from '../features/lfa/lfa.socket';
 import { formatHugeNumber } from '../features/lfa/lfa.service';
 import { getLFAState, initLFAState } from '../features/lfa/lfa.redis';
-import { ensureDailyStreak } from '../features/mission/mission.progress.service';
+import { ensureDailySync } from '../features/mission/mission.progress.service';
 
 const POSITION_CHANGE_CHANNEL = 'activeMissions:change';
 const PCS_UPDATE_CHANNEL = 'pcs:update';
@@ -103,10 +103,10 @@ export function initWebSocketServer(wss: WebSocketServer) {
     logger.info(`WS connected: ${userId}`);
     clients.set(userId, { ws, userId });
 
-    // 2026-05-05 — Daily streak gateway. WS connection accept = "user is here
-    // today" sinyali. ensureDailyStreak günde 1 kez DB'ye dokunur (in-memory
-    // cache + idempotent recordActivity). Fire-and-forget, connect path bloklanmaz.
-    void ensureDailyStreak(userId);
+    // 2026-08-11 — Bağlantı kabulü ARTIK SERİ VERMEZ (bkz. auth.ts). Arka planda
+    // yeniden bağlanmak bir oyun eylemi değildir. Kalan tek iş günlük paidTier
+    // hizalaması. Fire-and-forget, connect path bloklanmaz.
+    void ensureDailySync(userId);
 
     broadcastOnlineCount();
 

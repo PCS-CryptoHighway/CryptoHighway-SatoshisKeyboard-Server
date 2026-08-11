@@ -291,23 +291,42 @@ function utcDateKeyToday(): string {
     .slice(0, 10);
 }
 
-export const ensureDailyStreak = async (userId: string): Promise<void> => {
+/**
+ * GÜNLÜK BAKIM — streak VERMEZ.
+ *
+ * 2026-08-11 — STREAK KAPISI SÖKÜLDÜ. Bu fonksiyon `auth.ts` middleware'inden
+ * HER kimlikli istekte çağrılıyor ve içinde `recordActivity('EXECUTE')` vardı.
+ * Yani token yenileme, arka plan WS reconnect, bir push'a dokunma — hepsi
+ * +1 streak veriyordu. Oyunu AÇMAK seri tutmaya yetiyordu.
+ *
+ * Bu, spec'in kendisiyle çelişiyordu (aynı dosyanın yorumu): *"lfa or
+ * cryptomarket or daily challenge or terminal — daily ANY action"*. "Action"
+ * bir OYUN EYLEMİDİR, bir HTTP isteği değil. Ve doktrinin çekirdeğiyle
+ * çelişiyordu: satın alınamayan tek eksen, bedelsiz de kazanılamamalı.
+ *
+ * Streak artık YALNIZ dört gerçek eylemden gelir:
+ *   1. LFA Omegatsu tamamlama   → lfa.socket.ts
+ *   2. Terminal/CryptoMarket'te MANUEL pozisyon kapatma → activeMission.service.ts
+ *      (TP/SL SAYILMAZ — kodun kendi yorumu: "oyuncunun O AN verdiği bir karar DEĞİLDİR")
+ *   3. Daily Challenge ödülü toplama → daily-challenge.service.ts
+ *   4. (LFA zaten 1'de)
+ *
+ * Burada KALAN tek iş `syncPaidTier`: sub purchase/restore/cancel yollarının
+ * hiçbiri paidTier'a yazmıyor; günde bir kez hizalanması ŞART (Ultimate ACTIVE
+ * olduğu hâlde backend "sub yokmuş gibi" davranıyordu). O yüzden bu çağrı
+ * auth'ta kalır — ama artık seri dağıtmaz.
+ */
+export const ensureDailySync = async (userId: string): Promise<void> => {
   const today = utcDateKeyToday();
   if (dailyStreakFiredCache.get(userId) === today) return;
 
   try {
-    await recordActivity(userId, 'EXECUTE', 0);
-    // 2026-05-05 — paidTier sync streak gateway ile birlikte. Sub purchase /
-    // restore / cancel hiçbiri paidTier'a yazmıyordu → Ultimate ACTIVE olsa
-    // bile backend "sub yokmuş gibi" davranıyordu. Şimdi günde 1 kez auth'ta
-    // userSubscription state'ine göre paidTier hizalanır + signalLevel
-    // recompute edilir.
     await syncPaidTier(userId);
     dailyStreakFiredCache.set(userId, today);
   } catch (err) {
-    // Streak gateway non-fatal: hata olsa bile request akışı bozulmaz.
-    // Bir sonraki request retry yapar (cache set edilmedi).
-    logger.warn('dailyStreak.ensure.failed', { userId, err });
+    // Non-fatal: hata olsa bile request akışı bozulmaz. Bir sonraki request
+    // retry yapar (cache set edilmedi).
+    logger.warn('dailySync.ensure.failed', { userId, err });
   }
 };
 

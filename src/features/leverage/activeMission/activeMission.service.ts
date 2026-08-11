@@ -10,6 +10,7 @@ import prisma, { TxOnly } from '../../../core/config/db';
 import { validate } from '../../../utils/validate';
 import { depositFunds, withDrawFunds } from '../../memoryCore/memoryCore.service';
 import logger from '../../../core/config/logger';
+import { recordActivity } from '../../mission/mission.progress.service';
 import { publisher } from '../../../core/config/redis';
 import { Decimal } from '@prisma/client/runtime/library';
 import { ListItemRequest } from '../../../core/types/schema';
@@ -380,6 +381,23 @@ export const closeActiveMission = async (data: unknown) => {
         });
       }
       if (closeReason === ActiveMissionCloseReason.MANUAL) {
+        // GÜNLÜK SERİ — spec'in dört eyleminden biri: "terminal / cryptomarket".
+        // 2026-08-11'de blanket auth kapısı söküldüğünde (her HTTP isteği seri
+        // veriyordu) bu yol açıkta kaldı. YALNIZ MANUEL: TP/SL oyuncunun O AN
+        // verdiği bir karar değildir — aynı fonksiyonun kendi yorumu bunu
+        // söylüyor. Fire-and-forget; kapatma akışı seri hatasıyla bozulmaz.
+                // TİP 'REACTION', 'EXECUTE' DEĞİL: seri günü işlenir ama ZİNCİR
+        // ödülü işlenmez. 'EXECUTE' aynı zamanda günlük streak P1X bonusunu
+        // yatırıyor (isFirstChainOfDay) — manuel kapatmaya bağlanınca TP ile
+        // MANUEL kapanış arasındaki "bit-birebir aynı para" sözleşmesi
+        // kırılıyordu (tests/tpsl/tpsl.economy.test.ts T23 yakaladı).
+        // Zincir bonusu LFA'nın; terminal yalnız "bugün buradaydım" der.
+        void recordActivity(position.userId, 'REACTION', 0).catch(err =>
+          logger.warn('streak.recordActivity.manualClose.failed', {
+            userId: position.userId,
+            err,
+          }),
+        );
         void sendNotificationEvent({
           userId: position.userId,
           topic: NotificationTopic.TRADE,

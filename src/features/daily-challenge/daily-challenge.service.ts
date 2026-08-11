@@ -32,7 +32,7 @@ import prisma from '../../core/config/db';
 import { Decimal } from '@prisma/client/runtime/library';
 import { HttpError } from '../../core/types/error';
 import { depositFunds } from '../memoryCore/memoryCore.service';
-import { getProgress } from '../mission/mission.progress.service';
+import { getProgress, recordActivity } from '../mission/mission.progress.service';
 import { directionOf } from '../leverage/sanitize-side';
 
 /**
@@ -334,6 +334,20 @@ export const claimDailyReward = async (userId: string): Promise<ClaimResult> => 
     await redisClient.del(key);
     throw err;
   }
+
+  // GÜNLÜK SERİ — spec'in dört eyleminden biri: "daily challenge".
+  // 2026-08-11'de blanket auth kapısı söküldüğünde (her HTTP isteği seri
+  // veriyordu) bu yol açıkta kaldı. Grant BAŞARILI olduktan sonra sayılır:
+  // hedefi tutturup ödülünü almak gerçek bir oyun eylemidir.
+  // Fire-and-forget; claim akışı seri hatasıyla bozulmaz (ödül zaten verildi).
+    // TİP 'REACTION', 'EXECUTE' DEĞİL: seri günü işlenir ama ZİNCİR
+  // ödülü işlenmez. 'EXECUTE' aynı zamanda günlük streak P1X bonusunu
+  // yatırıyor (isFirstChainOfDay) — claim yoluna bağlanınca ödülün üstüne ikinci bir P1X
+  // ödemesi bindiriyordu.
+  // Zincir bonusu LFA'nın; terminal yalnız "bugün buradaydım" der.
+  void recordActivity(userId, 'REACTION', 0).catch(err =>
+    logger.warn('streak.recordActivity.dailyChallenge.failed', { userId, err }),
+  );
 
   logger.info('dailyChallenge.claim.success', {
     userId,

@@ -5,7 +5,7 @@ import { HttpError } from '../types/error';
 import logger from '../config/logger';
 import prisma from '../config/db';
 import { SecurityContext, setSecureContext } from '../config/context';
-import { ensureDailyStreak } from '../../features/mission/mission.progress.service';
+import { ensureDailySync } from '../../features/mission/mission.progress.service';
 import { tickSeasonXp } from '../../features/season/season.service';
 
 /**
@@ -80,10 +80,13 @@ export async function authenticator(req: AuthRequest, _res: Response, next: Next
 
     req.user = decodedToken;
 
-    // 2026-05-05 — Daily streak gateway. User spec: günde herhangi bir action
-    // = +1 streak. ensureDailyStreak in-memory cache + idempotent recordActivity
-    // ile günde bir kez DB'ye dokunur. Fire-and-forget — auth path bloklanmaz.
-    void ensureDailyStreak(decodedToken.uid);
+    // 2026-08-11 — BURASI ARTIK STREAK VERMEZ. Eskiden `ensureDailyStreak`
+    // çağrılıyordu ve içinde `recordActivity('EXECUTE')` vardı: token yenileme,
+    // arka plan reconnect, push'a dokunma — hepsi +1 seri veriyordu. Oyunu
+    // AÇMAK seri tutmaya yetiyordu. Seri artık yalnız gerçek oyun eyleminden
+    // gelir (LFA Omegatsu · manuel pozisyon kapatma · Daily Challenge claim).
+    // Burada kalan tek iş paidTier hizalaması. Fire-and-forget — auth bloklanmaz.
+    void ensureDailySync(decodedToken.uid);
     // FAZ-3 (Highway Pass) — günlük giriş HXP'si (flag kapalıyken no-op;
     // fire-and-forget, auth path'i bloklamaz).
     void tickSeasonXp(decodedToken.uid, 'LOGIN');
