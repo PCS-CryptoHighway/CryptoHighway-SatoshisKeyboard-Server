@@ -177,8 +177,23 @@ export const recordActivity = async (
           });
 
           // Daily streak P1X reward — atomic with progress update.
+          //
+          // MİSAFİR AYRIMI (2026-08-11): seri İLERLER, para ÖDENMEZ.
+          // `assertLinkedAccount`in doktrini "bağlanmamış hesap parayla/ödülle
+          // temas edemez" — ama burada kapıyı çağırmak YANLIŞ olurdu, çünkü o
+          // 403 fırlatır ve misafirin OYNAMASINI engellerdi. Misafirin serisi
+          // gerçek bir ilerlemedir ve hesabını bağladığında onunla gelir;
+          // ödenmeyen tek şey P1X'tir. Kapı fırlatmaz, yalnız ödemeyi keser.
           let dailyP1xReward = '0';
-          if (isFirstChainOfDay) {
+          const claimant = await tx.user.findUnique({
+            where: { id: userId },
+            select: { isGuest: true, linkedAt: true, isVerified: true },
+          });
+          const rewardEligible = !(
+            claimant?.isGuest === true ||
+            (claimant?.linkedAt != null && claimant.isVerified !== true)
+          );
+          if (isFirstChainOfDay && rewardEligible) {
             dailyP1xReward = computeDailyStreakP1xReward(newStreak);
             if (dailyP1xReward !== '0') {
               const rewardDecimal = new Prisma.Decimal(dailyP1xReward);

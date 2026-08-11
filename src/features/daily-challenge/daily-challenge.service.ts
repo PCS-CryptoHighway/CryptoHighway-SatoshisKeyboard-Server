@@ -33,6 +33,7 @@ import { Decimal } from '@prisma/client/runtime/library';
 import { HttpError } from '../../core/types/error';
 import { depositFunds } from '../memoryCore/memoryCore.service';
 import { getProgress, recordActivity } from '../mission/mission.progress.service';
+import { assertLinkedAccount } from '../user/account-link.guard';
 import { directionOf } from '../leverage/sanitize-side';
 
 /**
@@ -252,6 +253,11 @@ export const getUserChallengeStatus = async (
  * sets Redis claim flag (idempotent: 24h expire on UTC day boundary).
  */
 export const claimDailyReward = async (userId: string): Promise<ClaimResult> => {
+  // MİSAFİR KAPISI — quest / daily-return / season claim'lerinde ZATEN var,
+  // burada YOKTU (2026-08-11 denetimi). Kapının doktrini: "kalıcı kimliğe
+  // bağlanmamış hesap parayla/ödülle temas edemez." Daily Challenge P1X ÖDER;
+  // aynı sınıfa girer. Kapı olmadan bağlanmamış hesap günlük P1X musluğu açıyordu.
+  await assertLinkedAccount(userId);
   const today = await getTodayChallenge();
   const date = today.date;
   const key = claimRedisKey(userId, date);
