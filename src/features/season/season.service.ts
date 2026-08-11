@@ -158,6 +158,27 @@ export interface SeasonHome {
      */
     archived: boolean;
   };
+  /**
+   * N-21 (2026-08-11) — ARŞİV, AKTİF SEZONUN YANINDA DA ERİŞİLEBİLİR.
+   *
+   * Eski hâl `active ?? archived[0]` idi: arşiv YALNIZ aktif sezon yokken
+   * açılıyordu. Sezon 2 başladığı AN, Sezon 1'in toplanmamış ödülleri
+   * ekrandan kayboluyordu — `claimReward` onları hâlâ verebiliyor (aday
+   * sezonları geziyor) ama oyuncunun o kademeleri GÖREBİLECEĞİ bir yol
+   * kalmıyordu. Yani "aldığın şerit kapanmaz" sözü, Sezon 2'nin ilk günü
+   * sessizce yalana dönüyordu.
+   *
+   * Bu liste YALNIZ gerçekten toplanacak ödülü olan arşiv sezonlarını taşır
+   * — boş bir arşiv girişi ölü buton olurdu. iOS bunu "geçmiş sezonlarda
+   * seni bekleyen var" girişi olarak sunar.
+   */
+  pendingArchives?: Array<{
+    id: string;
+    code: string;
+    title: string;
+    endsAt: string;
+    claimableCount: number;
+  }>;
   progress?: {
     xp: number;
     tier: number;
@@ -174,6 +195,37 @@ export interface SeasonHome {
     claimed: boolean;
     claimable: boolean;
   }>;
+}
+
+/**
+ * N-21 — bir ARŞİV sezonunda oyuncunun toplayabileceği kaç ödül kaldı?
+ * `getSeasonHome`in tier hesabıyla AYNI kuralları kullanır (kazanılmış +
+ * şerit açık + henüz alınmamış); iki yerin farklı sayması, ekranda "3 ödül
+ * var" deyip claim'de hiçbir şey vermemek demek olurdu.
+ */
+async function countClaimableInSeason(
+  userId: string,
+  season: { id: string; xpPerTier: number; maxTier: number },
+): Promise<number> {
+  const progress = await prisma.userSeasonProgress.findUnique({
+    where: { userId_seasonId: { userId, seasonId: season.id } },
+  });
+  if (!progress) return 0;
+  const tier = tierFromXp(progress.xp, season.xpPerTier, season.maxTier);
+  if (tier <= 0) return 0;
+
+  const [rewardTiers, claims] = await Promise.all([
+    prisma.seasonRewardTier.findMany({ where: { seasonId: season.id } }),
+    prisma.userSeasonRewardClaim.findMany({
+      where: { userId, seasonId: season.id },
+      select: { tier: true, track: true },
+    }),
+  ]);
+  const claimedSet = new Set(claims.map(c => `${c.tier}:${c.track}`));
+  return rewardTiers.filter(rt => {
+    const trackOpen = rt.track === TRACK_FREE || progress.premium;
+    return rt.tier <= tier && trackOpen && !claimedSet.has(`${rt.tier}:${rt.track}`);
+  }).length;
 }
 
 export async function getSeasonHome(userId: string, now: Date = new Date()): Promise<SeasonHome> {
@@ -233,8 +285,27 @@ export async function getSeasonHome(userId: string, now: Date = new Date()): Pro
   const xpIntoTier = progress.xp - tier * season.xpPerTier;
   const xpForNextTier = tier >= season.maxTier ? 0 : season.xpPerTier;
 
+  // N-21 — AKTİF sezon açıkken bile, geçmiş sezonlarda bekleyen ödüller
+  // görünür kalmalı. Yalnız gerçekten toplanacak şey olanlar listelenir.
+  const pendingArchives: NonNullable<SeasonHome['pendingArchives']> = [];
+  if (!isArchived) {
+    for (const a of archived) {
+      const n = await countClaimableInSeason(userId, a);
+      if (n > 0) {
+        pendingArchives.push({
+          id: a.id,
+          code: a.code,
+          title: a.title,
+          endsAt: a.endsAt.toISOString(),
+          claimableCount: n,
+        });
+      }
+    }
+  }
+
   return {
     available: true,
+    ...(pendingArchives.length ? { pendingArchives } : {}),
     season: {
       code: season.code,
       title: season.title,

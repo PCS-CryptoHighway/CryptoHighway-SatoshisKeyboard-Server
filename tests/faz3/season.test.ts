@@ -390,4 +390,71 @@ describe('season — rollover', () => {
     expect(s?.status).toBe('ACTIVE');
     expect(e?.status).toBe('ENDED');
   });
+
+  /**
+   * N-21 (2026-08-11) — ARŞİV, AKTİF SEZONUN YANINDA DA ERİŞİLEBİLİR.
+   *
+   * `getSeasonHome` sezonu `active ?? archived[0]` ile seçiyordu: arşiv
+   * YALNIZ aktif sezon yokken açılıyordu. Sezon 2 başladığı AN, Sezon 1'in
+   * toplanmamış ödülleri ekrandan kayboluyordu — `claimReward` onları hâlâ
+   * verebiliyor (aday sezonları geziyor) ama oyuncunun o kademeleri
+   * GÖREBİLECEĞİ bir yol kalmıyordu. "Aldığın şerit kapanmaz" sözü,
+   * Sezon 2'nin ilk günü sessizce yalana dönüyordu.
+   *
+   * Bu, 19 Ağustos'ta canlıya çıkacak bir kırıktı: Sezon 1 o gece bitiyor.
+   */
+  describe('N-21 — arşiv, aktif sezonun yanında', () => {
+    const OLD_CODE = 'faz3_old_season';
+    let oldSeasonId: string;
+
+    beforeAll(async () => {
+      const old = await prisma.seasonDefinition.create({
+        data: {
+          code: OLD_CODE,
+          title: 'Old Season',
+          status: 'ENDED',
+          active: false,
+          startsAt: new Date('2026-05-01T00:00:00Z'),
+          endsAt: new Date('2026-06-01T00:00:00Z'), // NOW'dan ÖNCE
+          xpPerTier: XP_PER_TIER,
+          maxTier: MAX_TIER,
+        },
+      });
+      oldSeasonId = old.id;
+      for (let tier = 1; tier <= 3; tier++) {
+        await prisma.seasonRewardTier.create({
+          data: { seasonId: oldSeasonId, tier, track: 'FREE', deltaGold: 50, itemsJson: [], label: `OLD ${tier}` },
+        });
+      }
+      // Oyuncu eski sezonda tier 2'ye kadar ilerlemiş, HİÇ claim etmemiş.
+      await prisma.userSeasonProgress.create({
+        data: { userId: USER, seasonId: oldSeasonId, xp: 2 * XP_PER_TIER },
+      });
+    });
+
+    it('AKTİF SEZON AÇIKKEN bekleyen arşiv ödülleri GÖRÜNÜR', async () => {
+      const home = await getSeasonHome(USER, NOW);
+      expect(home.available).toBe(true);
+      // Aktif sezon hâlâ ana ekran.
+      expect(home.season?.code).toBe(SEASON_CODE);
+      expect(home.season?.archived).toBe(false);
+      // Eski hâlde burası undefined olurdu → oyuncu 2 ödülünü göremezdi.
+      const pending = home.pendingArchives ?? [];
+      const old = pending.find(a => a.code === OLD_CODE);
+      expect(old).toBeDefined();
+      expect(old?.claimableCount).toBe(2); // tier 1 ve 2, FREE
+    });
+
+    it('ARŞİVDE TOPLANACAK ŞEY KALMAYINCA giriş KAYBOLUR (ölü buton yok)', async () => {
+      // İkisini de claim edilmiş say.
+      for (const tier of [1, 2]) {
+        await prisma.userSeasonRewardClaim.create({
+          data: { userId: USER, seasonId: oldSeasonId, tier, track: 'FREE' },
+        });
+      }
+      const home = await getSeasonHome(USER, NOW);
+      const pending = home.pendingArchives ?? [];
+      expect(pending.find(a => a.code === OLD_CODE)).toBeUndefined();
+    });
+  });
 });
