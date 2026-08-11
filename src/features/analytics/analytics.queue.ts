@@ -13,6 +13,8 @@ export interface AnalyticsEventJob {
   name: string;
   props?: Record<string, unknown>;
   sessionId?: string;
+  /** N-17 — cihazda kalıcı kurulum kimliği (oran hesabı). */
+  installId?: string;
   platform?: string;
   appVersion?: string;
   /** İstemci zaman damgası (ms epoch) — yoksa worker insert anını kullanır. */

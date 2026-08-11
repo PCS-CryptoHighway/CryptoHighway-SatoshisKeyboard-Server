@@ -45,6 +45,7 @@ export class AnalyticsWorker {
         name: e.name,
         props: (e.props ?? undefined) as never,
         sessionId: e.sessionId,
+        installId: e.installId,
         platform: e.platform,
         appVersion: e.appVersion,
         createdAt: e.clientTs ? new Date(e.clientTs) : undefined,
