@@ -246,12 +246,42 @@ export const purchaseStoreItem = async (storeItemId: string, buyerId: string) =>
     // yerleştir; item/gold transfer + bildirim async worker'da settle olur.
     const listing = await prisma.marketDeployment.findUnique({
       where: { id: storeItemId },
-      select: { side: true, techNetworkId: true, remainingQty: true, userId: true },
+      select: {
+        side: true,
+        status: true,
+        techNetworkId: true,
+        remainingQty: true,
+        userId: true,
+      },
     });
     if (!listing || listing.side !== 'SELL') throw new HttpError(404, 'Item not found');
     if (listing.userId === buyerId) throw new HttpError(400, 'Seller cannot purchase own item');
 
-    const qty = Math.max(1, Math.floor(listing.remainingQty));
+    // ÖLÜ İLANA SATIŞ (2026-08-11 — tests/store/store.buy.test.ts başlığında
+    // "ÜRETİM BULGUSU, düzeltilmedi" diye kayda geçmişti; şimdi kapatıldı).
+    //
+    // Kapı yalnız `side !== 'SELL'` bakıyordu. İlan CANCELLED ya da FILLED olsa
+    // bile uç 204 dönüyor ve `marketBuy` alıcının GOLD'unu REZERVE ediyordu.
+    // Üstelik `Math.max(1, ...)` yüzünden `remainingQty = 0` olan bir ilanda
+    // bile 1 adetlik emir yerleşiyordu — yani satılacak hiçbir şey yokken
+    // oyuncunun parası kilitleniyordu. "Para alındı, ürün yok" sınıfı.
+    //
+    // Artık: yalnız GERÇEKTEN alınabilir ilan (OPEN/PARTIAL + kalan miktar > 0)
+    // emir yerleştirir. Ölü ilan 404 — kaybolmuş ilanla iptal edilmiş ilan
+    // alıcı için aynı şeydir: burada satılık bir şey yok.
+    const purchasable =
+      (listing.status === 'OPEN' || listing.status === 'PARTIAL') && listing.remainingQty > 0;
+    if (!purchasable) {
+      logger.info('storeItem.purchase.deadListing', {
+        storeItemId,
+        buyerId,
+        status: listing.status,
+        remainingQty: listing.remainingQty,
+      });
+      throw new HttpError(404, 'Item not found');
+    }
+
+    const qty = Math.floor(listing.remainingQty);
     await marketBuy({ userId: buyerId, techNetworkId: listing.techNetworkId, quantity: qty });
 
     logger.info('storeItem.purchase.success.proxy', { storeItemId, buyerId, qty });

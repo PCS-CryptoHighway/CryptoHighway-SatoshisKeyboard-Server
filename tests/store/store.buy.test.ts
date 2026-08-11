@@ -30,9 +30,17 @@
  * tests/workers/market.deployment.worker.test.ts ile KAPSANIYOR. Burada
  * kapsanmayan tek şey HTTP uç sözleşmesi.
  *
- * ÜRETİM BULGUSU (düzeltilmedi, bkz. rapor): purchaseStoreItem yalnız
- * `side !== 'SELL'` kontrolü yapıyor; ilan CANCELED/FILLED olsa bile
- * 204 dönüp alıcının GOLD'unu rezerve ediyor.
+ * ÜRETİM BULGUSU — ✅ DÜZELTİLDİ (2026-08-11). Eskiden purchaseStoreItem yalnız
+ * `side !== 'SELL'` kontrolü yapıyordu; ilan CANCELLED/FILLED olsa bile 204
+ * dönüp alıcının GOLD'unu rezerve ediyordu (üstelik `Math.max(1, remainingQty)`
+ * yüzünden kalan miktar 0 iken bile 1 adetlik emir yerleşiyordu). Artık yalnız
+ * OPEN/PARTIAL + kalan miktar > 0 emir yerleştirir; ölü ilan 404 döner ve
+ * HİÇBİR emir yaratılmaz. Çivileyen paket: tests/store/store.dead-listing.test.ts
+ * (4 test, mutasyonla kanıtlı).
+ *
+ * Bu paketin 6 kırmızısı DEVAM EDİYOR ve bilinçlidir — yukarıdaki "NE GEREKİYOR"
+ * maddesi hâlâ geçerli: HTTP paketini worker-güdümlü entegrasyona çevirmek
+ * ayrı bir iş kalemidir. Kırmızı gizlenmez.
  */
 import request from 'supertest';
 import { resetDatabase } from '../utils/resetDatabase';
