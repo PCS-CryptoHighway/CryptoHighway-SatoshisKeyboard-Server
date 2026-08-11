@@ -28,7 +28,12 @@ export const DEFAULT_DISCLAIMERS: DisclaimerPayload = {
     title: 'Welcome to CryptoHighway',
     body: [
       'CryptoHighway is a simulated sci-fi world. Its heart is Laser Focus Again (LFA), a focus-training game. Before you continue, please review these important notices:',
-      '• All in-game currencies (P1X, Gold, virtual USD used in simulated trade pairs) and items are entirely virtual. They have no real-world monetary value, cannot be exchanged for real money, cryptocurrency, or any real-world asset, and cannot be transferred outside this app.',
+      // N-01 (2026-08-11): "virtual USD used in simulated trade pairs" ibaresi
+      // SÖKÜLDÜ. Oyuncunun tuttuğu iki para birimi vardır — P1X ve Gold.
+      // Simüle çiftlerin USD ile fiyatlanması bir PARA BİRİMİ değil, piyasa
+      // verisinin birimidir ve zaten aşağıdaki kripto maddesi kapsıyor.
+      // Üçüncü bir "USD" saymak, uygulamanın dolar tuttuğu izlenimi veriyordu.
+      '• All in-game currencies (P1X and Gold) and items are entirely virtual. They have no real-world monetary value, cannot be exchanged for real money, cryptocurrency, or any real-world asset, and cannot be transferred outside this app.',
       '• P1X is the primary in-game reward currency and is earned ONLY through gameplay (LFA combo loops, Omegatsu rewards). P1X is NEVER sold and is NOT included in any subscription or in-app purchase.',
       '• Gold is a secondary in-game currency that can be earned through gameplay or purchased as virtual content. It is used inside the game for the Quantum Forge upgrade system.',
       '• Cryptocurrency names and price data (such as BTC, ETH, SOL) are sourced from the Binance public WebSocket API and shown only as aesthetic context for simulated gameplay. Price data is provided via public market data feeds (e.g. Binance) — no real trading, transfer, custody, or mining takes place in this app.',
