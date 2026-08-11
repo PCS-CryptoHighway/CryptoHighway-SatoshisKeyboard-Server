@@ -418,8 +418,21 @@ export async function reconcileEvents(now: Date = new Date()): Promise<void> {
       where: { status: 'SETTLING' },
       select: { id: true },
     });
+    // N-26 (2026-08-11) — BAŞ-HATTI TIKANMASI. Döngü tek bir dış `try`in
+    // içindeydi: `settleEvent` ilk etkinlikte fırlarsa `catch` yutuyor ve
+    // KALAN ETKİNLİKLER HİÇ SETTLE EDİLMİYORDU. Bozuk tek bir etkinlik,
+    // arkasındaki bütün kuyruğu süresiz kilitliyordu (tur saatlik, yani
+    // hata kalıcıysa kilit de kalıcı). Emsal: bu repodaki diğer gözetimsiz
+    // işler zaten per-kalem `catch` kullanıyor
+    // (`market.deployment.expiration.job`, `vip.grantMonthlyStipend`,
+    // `orders.settleConvergence`). Aynı disiplin buraya da uygulanır:
+    // bir etkinliğin arızası yalnız KENDİSİNİ durdurur.
     for (const e of settling) {
-      await settleEvent(e.id, now);
+      try {
+        await settleEvent(e.id, now);
+      } catch (err) {
+        logger.error('events.settle_failed', { eventId: e.id, err: String(err) });
+      }
     }
   } catch (err) {
     logger.error('events.reconcile_failed', { err: String(err) });
