@@ -180,15 +180,16 @@ export const getRenderedTemplateMap = async (
     return contentMap;
   }
 
+  // Y-09 (2026-08-12) — VARYANTLARIN TAMAMI YÜKLENİR, `in: locales` DEĞİL.
+  //
+  // Eski sorgu yalnız CİHAZIN gönderdiği kodla birebir eşleşen satırı
+  // çekiyordu. Cihaz `tr-CY` (Kıbrıs) ya da `tr` gönderdiğinde `tr-TR`
+  // varyantı hiç YÜKLENMİYOR, dolayısıyla aşağıdaki eşleme onu bulamıyor
+  // ve oyuncu İngilizce varsayılanı alıyordu — çeviri var, teslim ıskalıyor.
+  // Şablon başına varyant sayısı bir avuç (bugün 2); hepsini çekmek ucuz.
   const template = await prisma.notificationTemplate.findUnique({
     where: { id: templateId },
-    include: {
-      variants: {
-        where: {
-          locale: { in: locales },
-        },
-      },
-    },
+    include: { variants: true },
   });
 
   if (!template) {
@@ -204,10 +205,31 @@ export const getRenderedTemplateMap = async (
     sound: template.sound,
   };
 
-  const variantsMap = new Map(template.variants.map(v => [v.locale, v]));
+  const variantsMap = new Map(template.variants.map(v => [v.locale.toLowerCase(), v]));
+
+  /// Dil çözümleme merdiveni — dururken bir alta iner:
+  ///   1. BİREBİR            `tr-TR` → `tr-TR`
+  ///   2. AYNI DİL, farklı bölge  `tr-CY` / `tr` → `tr-TR`
+  ///   3. İngilizce varyant  bilinmeyen dil → `en-US`
+  ///   4. şablon varsayılanı
+  /// Uydurma eşleme yok: yalnız DİL kodu tutuyorsa bölge farkı yok sayılır.
+  const resolveVariant = (locale: string) => {
+    const key = locale.toLowerCase();
+    const exact = variantsMap.get(key);
+    if (exact) return exact;
+
+    const lang = key.split(/[-_]/)[0];
+    for (const [vKey, v] of variantsMap) {
+      if (vKey.split(/[-_]/)[0] === lang) return v;
+    }
+    for (const [vKey, v] of variantsMap) {
+      if (vKey.split(/[-_]/)[0] === 'en') return v;
+    }
+    return undefined;
+  };
 
   for (const locale of locales) {
-    const variant = variantsMap.get(locale);
+    const variant = resolveVariant(locale);
     if (variant) {
       contentMap.set(locale, {
         title: variant.title,
