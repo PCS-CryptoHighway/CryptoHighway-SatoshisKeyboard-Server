@@ -4,6 +4,10 @@ import * as path from 'path';
 import { seedRefinementConfig } from './refinement-config.seed';
 import { seedNotificationTemplates } from './notification-template.seed';
 import { LeaderboardPeriodType } from '@prisma/client';
+import {
+  catalogUsdPrice,
+  seedStatusFor,
+} from '../features/store-product/catalog-prices.config';
 
 type SeedUser = {
   id: string;
@@ -635,10 +639,22 @@ async function seedStoreProducts() {
         appleProductId: storeProduct.appleProductId,
         productType: storeProduct.productType ?? 'CONSUMABLE',
         managementName: storeProduct.managementName ?? null,
-        status: storeProduct.status ?? 'ACTIVE',
+        // 🔴 2026-08-12 — "FİYATI 0 OLAN AKTİF ÜRÜN" SINIFI BURADA DOĞUYORDU.
+        // Eskiden varsayılanlar `ACTIVE` + `0` + `'P1X'` idi ve seed JSON'ında
+        // bu üç alanın HİÇBİRİ yok — yani her yeni ortam, fiyatı sıfır olan
+        // aktif ürünlerle doğuyordu; fiyat ancak ayrıca backfill script'i
+        // koşulursa geliyordu. Prod'da bunun bir örneği hâlâ duruyor
+        // (`com.cryptohighway.starter_pack`: ACTIVE, $0, P1X, sıfır referans)
+        // ve ömür-boyu harcama hesabını sessizce aşağı çekiyordu.
+        // Artık fiyat kataloğun kendisiyle birlikte doğar ve fiyatsız ürün
+        // AKTİF olamaz (`catalog-prices.config.ts` tek gerçek kaynak).
+        status: storeProduct.status ?? seedStatusFor(storeProduct.appleProductId),
         priceTier: storeProduct.priceTier,
-        defaultPrice: storeProduct.defaultPrice ?? 0,
-        defaultPriceCurrency: storeProduct.defaultPriceCurrency ?? 'P1X',
+        defaultPrice:
+          storeProduct.defaultPrice ?? catalogUsdPrice(storeProduct.appleProductId) ?? 0,
+        defaultPriceCurrency:
+          storeProduct.defaultPriceCurrency ??
+          (catalogUsdPrice(storeProduct.appleProductId) === null ? 'P1X' : 'USD'),
       },
     });
     storeProductIdMap.set(storeProduct.id, created.id);

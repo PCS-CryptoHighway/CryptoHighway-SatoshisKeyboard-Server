@@ -14,17 +14,10 @@
  */
 
 import prisma from '../src/core/config/db';
-
-const USD_BY_APPLE_PRODUCT_ID: Record<string, number> = {
-  'com.cryptohighway.gold_tier_1': 0.99,
-  'com.cryptohighway.gold_tier2': 4.99,
-  'com.cryptohighway.gold_tier3': 9.99,
-  'com.cryptohighway.sub.basic': 0.99,
-  'com.cryptohighway.sub.premium': 1.99,
-  'com.cryptohighway.sub.pro': 8.99,
-  'com.cryptohighway.sub.ultimate': 44.99,
-  'com.cryptohighway.pack.starter': 4.99,
-};
+// 2026-08-12 — harita BURADAN ÇIKARILDI. Seeder de bu script de aynı listeye
+// bakmak zorunda; iki ayrı kopya olduğu sürece ayrışmaları an meselesiydi ve
+// prod'da bir kez ayrıştılar (fiyatı 0 olan aktif SKU). Tek gerçek kaynak:
+import { USD_BY_APPLE_PRODUCT_ID } from '../src/features/store-product/catalog-prices.config';
 
 async function main() {
   let updated = 0;
