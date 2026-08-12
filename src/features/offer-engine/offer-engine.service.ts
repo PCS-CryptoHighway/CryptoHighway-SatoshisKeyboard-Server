@@ -205,7 +205,22 @@ export async function getOfferRail(
   return { serverNow, offers };
 }
 
-/** Huni telemetrisi + purchase'ta kalıcı gizleme. Idempotent-dostu. */
+/**
+ * Huni telemetrisi + purchase'ta kalıcı gizleme.
+ *
+ * İDDİA DÜZELTMESİ (2026-08-12 denetimi): burada "Idempotent-dostu" yazıyordu
+ * ama fonksiyon HER çağrıda bir `OfferEvent` satırı yaratır — istemci retry'ı
+ * huni sayılarını şişirir. Gerçekten idempotent olması için
+ * (userId, templateCode, type) üzerinde unique kısıt + upsert gerekir; bu bir
+ * migration işidir ve bugün YAPILMADI.
+ *
+ * Zararı şu an UYKUDA: `OfferEvent` ve `UserOfferState.impressions` alanlarının
+ * `src/` içinde OKUYUCUSU YOK (denetlendi) — yani şişik sayı hiçbir kararı
+ * bugün etkilemiyor. Bir okuyucu yazılmadan ÖNCE bu kısıt eklenmelidir; aksi
+ * hâlde ilk oran raporu yanlış doğar.
+ *
+ * `purchase` dalındaki gizleme zaten idempotent (`updateMany` + `purchasedAt: null` filtresi).
+ */
 export async function recordOfferEvent(
   userId: string,
   templateCode: string,
