@@ -180,7 +180,20 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
   4: {
     firstGrant: {
       p1x: '0',
-      gold: 250_000,
+      // GERİ ALINDI (2026-08-12): `eb34e8e` bunu 10_000_000 → 250_000 yaptı ve
+      // gerekçe olarak "K1 skil kararı" yazdı. YETKİ HATASIYDI: planın kendi
+      // yetki tablosu (§4.10.A) K1'i açıkça "skilin kapsamı DIŞINDA — F2P
+      // ekonomisi, girdi Reader'ın" diye işaretliyor. Karar alınmadan uygulandı.
+      //
+      // Sonucu somuttu: mağazanın YEDİ yüzeyi (PurchaseScreen ×3,
+      // SubscriptionCompareStrip ×2, PackRevealHost, SubscriptionTutorialView,
+      // iki `.storekit` açıklaması) tasarlanmış teklifi — 10M — söylemeye devam
+      // etti, sunucu 250K verdi. Yani benim değişikliğim, katalogdaki en pahalı
+      // ürünü 40× yanlış beyan eden bir yüzey üretti.
+      //
+      // Doğru olan teklif: 10M first / 1M monthly. İstemci metinleri zaten
+      // strategic-marketing turunda buna göre yazılmıştı.
+      gold: 10_000_000,
       boostScrolls: 20,
       copyScrolls: 10,
       equipment: [
@@ -196,7 +209,8 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
     },
     monthly: {
       p1x: '0',
-      gold: 120_000,
+      // Aynı geri alma — `eb34e8e` 1_000_000 → 120_000 yapmıştı.
+      gold: 1_000_000,
       boostScrolls: 15,
       copyScrolls: 10,
       equipment: [
