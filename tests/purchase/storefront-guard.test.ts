@@ -240,4 +240,83 @@ describe('D1 bellek kümeleri', () => {
     expect(isProductBlocked('com.cryptohighway.pack.p1')).toBe(true);
     expect(isProductBlocked('com.cryptohighway.other')).toBe(false);
   });
+
+  /**
+   * N-27 (2026-08-11) — SKU HİJYENİ: kalkanın kör noktası.
+   *
+   * F0-B prod sorgusu iki ayrı `StoreProduct` gösterdi: ikisi de ACTIVE,
+   * ikisi de NON_CONSUMABLE, ikisinin adı da "Starter Pack" — ama birinin
+   * `defaultPrice` 0. Kalkan bunu YAKALAMIYORDU çünkü tüm mevcut kurallar
+   * bir YÜZEYDEN ürüne bakıyor ("bu karo satılabilir bir ürüne mi bağlı?");
+   * ürün kataloğunun KENDİ tutarlılığına bakan kural yoktu.
+   */
+  it('N-27: AYNI AD taşıyan iki AKTİF SKU yakalanır', async () => {
+    for (const [i, price] of [4.99, 0.99].entries()) {
+      await prisma.storeProduct.create({
+        data: {
+          appleProductId: `com.test.dupe.name.${i}`,
+          googleProductId: `com.test.dupe.name.g${i}`,
+          productType: 'NON_CONSUMABLE',
+          status: 'ACTIVE',
+          priceTier: 'T1',
+          defaultPrice: price,
+          managementName: 'Duplicate Pack',
+        },
+      });
+    }
+    const res = await runStorefrontAudit();
+    const v = res.violations.find(
+      x => x.surface === 'storeProduct' && x.id === 'duplicate pack',
+    );
+    expect(v).toBeDefined();
+    expect(v?.kind).toBe('YANLIŞ_SATIŞ');
+    expect(v?.detail).toMatch(/2 AKTİF SKU/);
+
+    await prisma.storeProduct.deleteMany({
+      where: { appleProductId: { startsWith: 'com.test.dupe.name.' } },
+    });
+  });
+
+  it('N-27: AKTİF ürünün fiyatı 0 ise ihlal + ürün D1 kümesine girer', async () => {
+    await prisma.storeProduct.create({
+      data: {
+        appleProductId: 'com.test.zeroprice',
+        googleProductId: 'com.test.zeroprice.g',
+        productType: 'NON_CONSUMABLE',
+        status: 'ACTIVE',
+        priceTier: 'T0',
+        defaultPrice: 0,
+        managementName: 'Zero Price Pack',
+      },
+    });
+    const res = await runStorefrontAudit();
+    const v = res.violations.find(
+      x => x.surface === 'storeProduct' && x.id === 'com.test.zeroprice',
+    );
+    expect(v).toBeDefined();
+    // Ödeme kapısı da kapanır: parası belirsiz bir ürün satılamaz.
+    expect(res.blockedProductIds.has('com.test.zeroprice')).toBe(true);
+
+    await prisma.storeProduct.deleteMany({ where: { appleProductId: 'com.test.zeroprice' } });
+  });
+
+  it('N-27: PASİF ürünler hijyen kuralına girmez (kasıtlı arşiv)', async () => {
+    await prisma.storeProduct.create({
+      data: {
+        appleProductId: 'com.test.retired',
+        googleProductId: 'com.test.retired.g',
+        productType: 'NON_CONSUMABLE',
+        status: 'INACTIVE',
+        priceTier: 'T0',
+        defaultPrice: 0,
+        managementName: 'Retired Pack',
+      },
+    });
+    const res = await runStorefrontAudit();
+    expect(
+      res.violations.find(x => x.surface === 'storeProduct' && x.id === 'com.test.retired'),
+    ).toBeUndefined();
+
+    await prisma.storeProduct.deleteMany({ where: { appleProductId: 'com.test.retired' } });
+  });
 });

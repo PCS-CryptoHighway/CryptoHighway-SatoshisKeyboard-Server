@@ -223,8 +223,15 @@ export async function update24hStats(): Promise<void> {
     });
 
     let updatedCount = 0;
+    let failedCount = 0;
 
+    // BAŞ-HATTI TIKANMASI KAPATILDI (2026-08-12) — N-26'nın (reconcileEvents)
+    // birebir aynı sınıfı: döngünün TAMAMI tek dış `try` içindeydi, yani
+    // BOZUK TEK ÇİFT arkasındaki bütün çiftleri bayat 24s istatistikleriyle
+    // bırakıyordu (hacim, değişim, high/low ekranda donuyor). Her çift kendi
+    // kapsülünde işlenir; hata sayılır ve turun sonunda RAPORLANIR.
     for (const pair of pairs) {
+      try {
       // Get trades in last 24h
       const trades = await prisma.marketExchange.findMany({
         where: {
@@ -287,11 +294,21 @@ export async function update24hStats(): Promise<void> {
       });
 
       updatedCount++;
+      } catch (pairError) {
+        // Tek çiftin hatası turu düşürmez — sayılır, adıyla loglanır.
+        failedCount++;
+        logger.error('tradePair.update24hStats.pairFailed', {
+          pairId: pair.id,
+          error: pairError instanceof Error ? pairError.message : String(pairError),
+        });
+      }
     }
 
+    // SESSİZ KISMİ TUR YOK: kaç çiftin bayat kaldığı her turda görünür.
     logger.info('tradePair.update24hStats.success', {
       pairCount: pairs.length,
       updatedCount,
+      failedCount,
     });
   } catch (error) {
     logger.error('tradePair.update24hStats.error', { error });

@@ -229,4 +229,44 @@ describe('events — reconciler', () => {
     expect(s?.status).toBe('ACTIVE');
     expect(e?.status).toBe('ENDED'); // ACTIVE→SETTLING→settle→ENDED tek turda
   });
+
+  /**
+   * N-26 (2026-08-11) — BAŞ-HATTI TIKANMASI.
+   *
+   * `reconcileEvents` settle döngüsü tek bir DIŞ `try` içindeydi: ilk
+   * etkinliğin settle'ı fırlarsa `catch` yutuyor ve KALAN etkinlikler hiç
+   * settle edilmiyordu. Tur saatlik olduğu için, kalıcı bir arıza kuyruğu
+   * kalıcı olarak kilitliyordu — bozuk TEK etkinlik, sağlam olanların
+   * ödüllerini süresiz erteliyordu.
+   *
+   * Senaryo: bozuk bir etkinlik (rewardConfigJson geçersiz tipte) ile
+   * sağlam bir etkinlik AYNI turda settle olmayı bekliyor. Bozuk olan
+   * ALFABETİK/oluşturma sırasıyla ÖNDE. Sağlam olan yine de ENDED olmalı.
+   */
+  it('BOZUK ETKİNLİK KUYRUĞU KİLİTLEMEZ — sağlam olan yine settle olur', async () => {
+    const broken = await createEvent('ev_broken_first', {
+      status: 'ACTIVE',
+      startsAt: new Date('2026-07-01T00:00:00Z'),
+      endsAt: new Date('2026-07-10T00:00:00Z'),
+      // Ödül yapılandırması BOZUK: settle sırasında fırlatır.
+      rewardConfigJson: { notAnArray: true },
+    });
+    const healthy = await createEvent('ev_healthy_second', {
+      status: 'ACTIVE',
+      startsAt: new Date('2026-07-01T00:00:00Z'),
+      endsAt: new Date('2026-07-10T00:00:00Z'),
+      rewardConfigJson: [{ rankStart: 1, rankEnd: 1, gold: 300 }],
+    });
+
+    await reconcileEvents(NOW);
+
+    const h = await prisma.liveEvent.findUnique({ where: { id: healthy.id } });
+    // Eski hâlde bozuk olan fırlatınca bu ekran SETTLING'de kalırdı.
+    expect(h?.status).toBe('ENDED');
+
+    // Bozuk olan kendi hâlinde kalır (bir sonraki tur yine dener) — ama
+    // kimseyi bloklamaz.
+    const b = await prisma.liveEvent.findUnique({ where: { id: broken.id } });
+    expect(b?.status).not.toBe('ENDED');
+  });
 });

@@ -20,7 +20,7 @@ import { listWithCursorKeyset } from '../../utils/cursor-helper';
 import { createOrUpdateUserNotificationPreference } from '../notification/preference/preference.service';
 import { sendRewardEvent } from '../reward/reward.queue';
 import { getSecureContext } from '../../core/config/context';
-import { getDefaultAvatar } from '../avatar/avatar.service';
+import { getDefaultAvatar, isAllowedAvatarUrl } from '../avatar/avatar.service';
 
 export async function createUser(data: CreateUserCommand) {
   try {
@@ -29,7 +29,12 @@ export async function createUser(data: CreateUserCommand) {
       const user = await tx.user.create({
         data: {
           ...data,
-          avatarUrl: data.avatarUrl ?? getDefaultAvatar,
+          // N-15: kullanıcıdan gelen URL oyunun KENDİ avatar deposundan
+          // değilse sessizce varsayılana düşülür (kayıt akışı kırılmaz).
+          avatarUrl:
+            data.avatarUrl && isAllowedAvatarUrl(data.avatarUrl)
+              ? data.avatarUrl
+              : getDefaultAvatar,
         },
       });
       logger.info('user.created', { user });
@@ -165,6 +170,18 @@ export async function updateUser(data: UpdateUserCommand) {
     }
     logger.debug('user.update.start', { id: data.id });
     validate(updateUserCommandSchema, data);
+    // N-15 (2026-08-11) — avatar yalnız oyunun KENDİ deposundan olabilir.
+    // Şema `z.string().url()` idi: internetteki her URL kabul ediliyor ve
+    // BAŞKA OYUNCULARA render ediliyordu (bkz. `bidderAvatarUrl`).
+    // Burada `createUser`daki gibi sessizce varsayılana DÜŞÜLMEZ: oyuncu
+    // bilinçli bir seçim gönderdi, reddedildiğini bilmeli (çıkmaz yok —
+    // hata mesajı ne yapacağını söylüyor).
+    if (updateFields.avatarUrl && !isAllowedAvatarUrl(updateFields.avatarUrl)) {
+      logger.warn('user.update.avatar_rejected', { id: data.id, url: updateFields.avatarUrl });
+      throw new HttpError(400, 'Avatar must be one of the in-game avatars', {
+        reason: 'AVATAR_NOT_ALLOWED',
+      });
+    }
     // Güvenlik: `roles` yalnızca admin tarafından uygulanabilir. Aksi halde
     // self-ownership geçen herhangi bir kullanıcı kendi kaydında
     // roles:['SUPER_ADMIN'] gönderip yetki yükseltebilirdi (audit CRITICAL).

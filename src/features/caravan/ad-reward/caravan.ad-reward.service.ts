@@ -157,6 +157,74 @@ async function hasActiveSubscription(userId: string, now: Date): Promise<boolean
   return sub != null;
 }
 
+/**
+ * BLOKER-3 — İSTEMCİ KARTI SAYIYI UYDURMASIN DİYE.
+ *
+ * Bugün cap, kalan hak ve abone-bastırma YALNIZ SSV yolunda, yani ödül
+ * ANINDA değerlendiriliyor ve sonucu kimse istemciye söylemiyordu. Sonuç:
+ * ray "200 Gold izle-kazan" kartını cap dolmuşken de, abone-bastırma
+ * altındayken de çiziyordu — oyuncu reklamı izliyor, hiçbir şey almıyor.
+ * Kesinlik eşiği 0'dı; ölçülen tek şey oyuncunun boşa harcadığı dikkatti.
+ *
+ * Bu fonksiyon grant yolunun KULLANDIĞI kapıların AYNISINI okur (aynı UTC
+ * gün penceresi, aynı `economyMutation` sayımı, aynı abone sorgusu). Ayrı
+ * bir kural yazılmaz — yazılsaydı biri değişince kart yine yalan söylerdi.
+ *
+ * Kart sözleşmesi (istemci): bu uç cevap VERMEZSE kart RENDER EDİLMEZ.
+ * Sayı uydurmak yasak; susmak serbest.
+ */
+export interface AdPlacementStatus {
+  code: string;
+  rewardGold: number;
+  dailyCap: number;
+  /** Bugün bu placement'tan kaç kez ödül alındı (UTC gün). */
+  usedToday: number;
+  /** Kalan hak — cap'e göre, asla negatif değil. */
+  remainingToday: number;
+  /** Abone-bastırma ŞU AN bu oyuncuda etkin mi (currency ödülü kesilir). */
+  suppressed: boolean;
+  /** İzlemenin bir karşılığı var mı — kart yalnız true iken çizilir. */
+  available: boolean;
+}
+
+export async function getAdPlacementStatuses(
+  userId: string,
+  now: Date = new Date(),
+): Promise<AdPlacementStatus[]> {
+  const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+
+  // Abone sorgusu bir kez — placement başına tekrarlanmaz.
+  const subscribed = await hasActiveSubscription(userId, now);
+
+  // Tek sorguda tüm placement'ların bugünkü sayımı (N+1 yok).
+  const counts = await prisma.economyMutation.groupBy({
+    by: ['refId'],
+    where: { userId, source: 'AD_SSV', createdAt: { gte: dayStart } },
+    _count: { _all: true },
+  });
+  const usedByCode = new Map<string, number>(
+    counts.map(c => [c.refId ?? '', c._count._all]),
+  );
+
+  return Object.values(AD_PLACEMENTS).map(p => {
+    const usedToday = usedByCode.get(p.code) ?? 0;
+    const remainingToday = Math.max(0, p.dailyCap - usedToday);
+    // Grant yolundaki kapının BİREBİR aynısı (:221-222).
+    const suppressed = p.subscriberSuppressed && p.rewardGold > 0 && subscribed;
+    return {
+      code: p.code,
+      rewardGold: p.rewardGold,
+      dailyCap: p.dailyCap,
+      usedToday,
+      remainingToday,
+      suppressed,
+      // Gameplay-only placement'lar (rewardGold 0) currency vermez ama
+      // GAMEPLAY karşılığı verir → cap dolmadıkça kullanılabilir.
+      available: remainingToday > 0 && !suppressed,
+    };
+  });
+}
+
 export async function processAdReward(query: SsvQuery, now: Date = new Date()): Promise<void> {
   const { transaction_id, custom_data } = query;
 

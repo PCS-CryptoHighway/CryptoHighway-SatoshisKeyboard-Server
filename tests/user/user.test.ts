@@ -26,7 +26,10 @@ const ADULT_BIRTH_DATE = '1990-01-01';
 
 const createdUser = {
   platform: 'IOS',
-  avatarUrl: 'https://example.com/avatar.png',
+  // N-15 (2026-08-11): avatar artık SUNUCUDA doğrulanıyor — yalnız oyunun
+  // kendi Firebase deposundaki `avatars/<kind>/` dosyaları. Eski fixture
+  // (`https://example.com/avatar.png`) o kapıdan geçmiyor ve geçmemeli.
+  avatarUrl: 'https://firebasestorage.googleapis.com/v0/b/cyriptohighway.firebasestorage.app/o/avatars%2Fhuman%2Fhuman_2.png?alt=media',
   username: 'createuser_' + Math.floor(Math.random() * 10000),
   name: 'createuser',
   birthDate: ADULT_BIRTH_DATE,
@@ -39,7 +42,9 @@ const createInvalidUser = {
   name: 'createuser',
 };
 
-const updatedAvatar = 'https://example.com/new-avatar.png';
+const updatedAvatar = 'https://firebasestorage.googleapis.com/v0/b/cyriptohighway.firebasestorage.app/o/avatars%2Fai%2Fai_1.png?alt=media';
+// N-15 — dış URL artık 400 ile reddedilir; aşağıda ayrı iddia var.
+const foreignAvatar = 'https://evil.example.com/tracker.png';
 
 beforeAll(async () => {
   await resetDatabase();
@@ -333,6 +338,23 @@ describe('PUT /users', () => {
     expect(res.body.data).toBeDefined();
     expect(res.body.data.avatarUrl).toBe(updatedAvatar);
     expect(res.body.data.id).toBe(user.localId);
+  });
+
+  // N-15 (2026-08-11) — DIŞ AVATAR URL'İ REDDEDİLİR.
+  // Eski hâlde `z.string().url()` geçen HER URL kabul ediliyor ve o alan
+  // BAŞKA OYUNCULARA render ediliyordu (`bidderAvatarUrl`). Yani bir avatar
+  // seçicisi gibi görünen alan, denetimsiz bir UGC enjeksiyon noktasıydı:
+  // App Store 1.2 moderasyon riski + her görüntüleyenin IP'sini üçüncü tarafa
+  // sızdıran dış istek.
+  it('N-15: dış host avatarı 400 ile reddedilir (UGC kapısı kapalı)', async () => {
+    const user = users['updateuser@cryptohighway.com'];
+    const res = await request(app)
+      .put(`/users/${user.localId}`)
+      .set('Authorization', `Bearer ${user.idToken}`)
+      .send({ avatarUrl: foreignAvatar });
+    expect(res.status).toBe(400);
+    // Çıkmaz yok: hata ne yapılacağını söylüyor.
+    expect(JSON.stringify(res.body)).toMatch(/avatar/i);
   });
 
   it('should return 400 if updated data is invalid', async () => {

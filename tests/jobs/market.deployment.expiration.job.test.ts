@@ -185,4 +185,58 @@ describe('processExpiredMarketOrders', () => {
       expect.objectContaining({ userId: 'u2' }),
     );
   });
+
+  /**
+   * N-25 (2026-08-11) — SONSUZ DÖNGÜ KAPISI.
+   *
+   * `while (true)` her turda AYNI filtreyi aynı sırayla sorguluyor. Bir emrin
+   * iptali KALICI olarak başarısız olursa o emir filtreden düşmez; dolu bir
+   * partinin tamamı ısrarla başarısız olursa `< BATCH_SIZE` kapısı ASLA
+   * tetiklenmez ve iş sonsuza kadar döner — her 5 dakikada bir, DB'yi döverek.
+   *
+   * Bu test o senaryoyu birebir kurar: `findMany` HER ÇAĞRIDA dolu bir parti
+   * (100) döndürür ve HER iptal reddedilir. Kapı yoksa test zaman aşımına
+   * uğrar; kapı varsa tur tek partide durur.
+   */
+  it('DOLU PARTİ SIFIR İLERLEME ÜRETİRSE TUR DURUR (sonsuz döngü kapısı)', async () => {
+    const fullBatch = Array.from({ length: 100 }, (_, i) => ({
+      id: `stuck-${i}`,
+      userId: `u${i}`,
+      side: 'SELL',
+      quantity: 1,
+      price: { toString: () => '1' },
+      expiresAt: new Date(),
+      techNetwork: { baseItem: { name: 'A' }, quoteAsset: 'P1X', quoteItem: null },
+    }));
+
+    // Filtre HİÇ daralmıyor — sıkışmış emirler her sorguda geri geliyor.
+    mockFindExpiredOrders.mockResolvedValue(fullBatch);
+    // Hiçbiri iptal edilemiyor (kalıcı DB arızası taklidi).
+    mockCancelMarketDeploymentBySystem.mockRejectedValue(new Error('db down'));
+
+    const result = await processExpiredMarketOrders();
+
+    // Tek parti tarandı ve durdu — ikinci tur YOK.
+    expect(result).toEqual({ scanned: 100, cancelled: 0, notified: 0 });
+    expect(mockFindExpiredOrders).toHaveBeenCalledTimes(1);
+  }, 15000);
+
+  it('`didCancel === false` dalı da ilerleme SAYILMAZ', async () => {
+    const fullBatch = Array.from({ length: 100 }, (_, i) => ({
+      id: `noop-${i}`,
+      userId: `u${i}`,
+      side: 'SELL',
+      quantity: 1,
+      price: { toString: () => '1' },
+      expiresAt: new Date(),
+      techNetwork: { baseItem: { name: 'A' }, quoteAsset: 'P1X', quoteItem: null },
+    }));
+    mockFindExpiredOrders.mockResolvedValue(fullBatch);
+    mockCancelMarketDeploymentBySystem.mockResolvedValue(false);
+
+    const result = await processExpiredMarketOrders();
+
+    expect(result).toEqual({ scanned: 100, cancelled: 0, notified: 0 });
+    expect(mockFindExpiredOrders).toHaveBeenCalledTimes(1);
+  }, 15000);
 });

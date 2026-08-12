@@ -2354,12 +2354,19 @@ model AnalyticsEvent {
   name       String
   props      Json?
   sessionId  String?
+  /// N-17 (2026-08-11) — KURULUM kimliği: cihazda KALICI, oturumdan bağımsız.
+  /// `sessionId` süreç ömrüyle sınırlıdır; onunla "N kurulumun M'si oyuna
+  /// ulaştı" gibi bir ORAN hesaplanamaz — dönen oyuncu her açılışta yeni
+  /// görünür. Planın bütün ölçüm turlarının ön koşulu budur.
+  /// PII DEĞİL: rastgele UUID, hesapla ilişkisiz, silinince yenilenir.
+  installId  String?
   platform   String? // "ios" | "rn" | "server"
   appVersion String?
   createdAt  DateTime @default(now())
 
   @@index([name, createdAt])
   @@index([userId, createdAt])
+  @@index([installId, createdAt])
 }
 
 enum ExperimentStatus {

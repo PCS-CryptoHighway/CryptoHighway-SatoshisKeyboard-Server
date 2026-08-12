@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import itemRouter from './item/caravan.item.route';
 import topUpRouter from './topup/caravan.topup.route';
+import { adRewardStatusHandler } from './ad-reward/caravan.ad-reward.controller';
 
 const router = Router();
 
@@ -14,5 +15,12 @@ const router = Router();
  */
 router.use('/items', itemRouter);
 router.use('/topups', topUpRouter);
+
+/**
+ * GET /caravan/ad-reward/status — reklam rayının kart sözleşmesi (BLOKER-3).
+ * Callback'in AKSİNE bu uç AUTHENTICATED: oyuncunun kendi cap'i, kalan hakkı
+ * ve abone-bastırma durumu kişiye özeldir.
+ */
+router.get('/ad-reward/status', adRewardStatusHandler);
 
 export default router;

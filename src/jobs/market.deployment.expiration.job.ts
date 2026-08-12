@@ -46,6 +46,8 @@ export const processExpiredMarketOrders = async () => {
     }
 
     scanned += expiredOrders.length;
+    // N-25: bu turda GERÇEKTEN ilerleme oldu mu? (aşağıdaki sonsuz-döngü kapısı)
+    let progressedThisBatch = 0;
 
     for (const order of expiredOrders) {
       try {
@@ -53,6 +55,7 @@ export const processExpiredMarketOrders = async () => {
         if (!didCancel) continue;
 
         cancelled += 1;
+        progressedThisBatch += 1;
 
         await sendNotificationEvent({
           userId: order.userId,
@@ -74,6 +77,30 @@ export const processExpiredMarketOrders = async () => {
           error,
         });
       }
+    }
+
+    // ═══ N-25 (2026-08-11) — SONSUZ DÖNGÜ KAPISI ═══
+    //
+    // `while (true)` her turda AYNI filtreyi (OPEN/PARTIAL + expiresAt<=now)
+    // aynı `orderBy` ile yeniden sorguluyor. Bir emrin iptali kalıcı olarak
+    // başarısız olursa — `cancelMarketDeploymentBySystem` HttpError dışındaki
+    // her hatayı yeniden fırlatıyor (`:462-465`), üstteki `catch` yutup
+    // `continue` diyor — o emir filtreden DÜŞMÜYOR. Dolu bir partinin
+    // tamamı ısrarla başarısız olursa döngü **hiç bitmez**: `< BATCH_SIZE`
+    // kapısı asla tetiklenmez, iş her 5 dakikada bir DB'yi döver.
+    // (`didCancel === false` dalı da aynı sonucu verir.)
+    //
+    // Kural: dolu bir parti SIFIR ilerleme ürettiyse tur durur ve bunu
+    // GÜRÜLTÜYLE söyler. Sessizce dönmeye devam etmek, arızayı görünmez
+    // kılmanın en pahalı biçimidir.
+    if (progressedThisBatch === 0) {
+      logger.error('marketOrder.expire.job.no_progress', {
+        batchSize: expiredOrders.length,
+        scanned,
+        cancelled,
+        firstOrderId: expiredOrders[0]?.id,
+      });
+      break;
     }
 
     if (expiredOrders.length < EXPIRED_ORDER_BATCH_SIZE) {

@@ -1,5 +1,12 @@
 import { Request, Response, NextFunction } from 'express';
-import { verifySsvSignature, processAdReward, SsvQuery } from './caravan.ad-reward.service';
+import {
+  verifySsvSignature,
+  processAdReward,
+  getAdPlacementStatuses,
+  SsvQuery,
+} from './caravan.ad-reward.service';
+import { getSecureContext } from '../../../core/config/context';
+import { HttpError } from '../../../core/types/error';
 import logger from '../../../core/config/logger';
 
 function shouldSkipSsvVerification(): boolean {
@@ -37,5 +44,26 @@ export const ssvCallbackHandler = async (req: Request, res: Response, next: Next
   } catch (error) {
     logger.error('caravan.ad-reward.ssv.error', error);
     res.status(200).send('OK');
+  }
+};
+
+/**
+ * GET /caravan/ad-reward/status  (authenticated)
+ *
+ * BLOKER-3 — reklam rayının kesinlik eşiği 0'dı: kart cap'i, kalan hakkı ve
+ * abone-bastırmayı BİLMEDEN çiziliyordu. Bu uç, grant yolunun kullandığı
+ * kapıların aynısını okuyup istemciye söyler.
+ *
+ * İstemci sözleşmesi: cevap gelmezse KART RENDER EDİLMEZ. Sayı uydurmak
+ * yasak, susmak serbest.
+ */
+export const adRewardStatusHandler = async (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    const ctx = getSecureContext();
+    if (!ctx) throw new HttpError(401, 'Unauthorized');
+    const data = await getAdPlacementStatuses(ctx.userId);
+    res.status(200).json({ data });
+  } catch (error) {
+    next(error);
   }
 };

@@ -28,6 +28,8 @@ const eventSchema = z.object({
     .regex(/^[a-z][a-z0-9_]*$/, 'event name must be snake_case'),
   props: z.record(z.unknown()).optional(),
   sessionId: z.string().max(64).optional(),
+  // N-17 — kurulum kimliği; oran hesabının ön koşulu (bkz. Prisma yorumu).
+  installId: z.string().max(64).optional(),
   clientTs: z.number().int().positive().optional(),
 });
 
@@ -59,6 +61,7 @@ router.post(
           name: e.name,
           props: e.props,
           sessionId: e.sessionId,
+          installId: e.installId,
           platform: batch.platform ?? 'ios',
           appVersion: batch.appVersion,
           clientTs: e.clientTs,

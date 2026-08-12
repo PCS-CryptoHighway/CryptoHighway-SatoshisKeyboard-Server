@@ -7,7 +7,7 @@ import storeProviderService from '../store-provider';
 import { PaymentProvider, SubscriptionGrantReason, SubscriptionStatus } from '@prisma/client';
 import { getSecureContext } from '../../core/config/context';
 import { ensurePermission } from '../../core/services/permission.service';
-import { grantTierRewards, TierLevel } from './grant/subscription-grant.service';
+import { grantTierRewards, GrantSummary, TierLevel } from './grant/subscription-grant.service';
 import { anchorForIndex } from './grant/month-index';
 
 /**
@@ -116,6 +116,12 @@ export const purchaseSubscription = async (data: {
         'SUBSCRIPTION_PURCHASE_VALIDATION_ERROR',
       );
     }
+
+    // TESLİM TÖRENİNİN GERÇEĞİ (2026-08-12) — istemci ödediğinin karşılığını
+    // ancak sunucu söylerse doğru gösterebilir. Bu tur içinde FİİLEN uygulanan
+    // grant'ın özeti burada toplanır; hiçbir grant uygulanmadıysa (replay /
+    // idempotent atlama) `null` kalır ve istemci tören GÖSTERMEZ.
+    let grantSummary: GrantSummary | null = null;
 
     const originalTransactionId =
       validationResult.originalTransactionId || validationResult.transactionId;
@@ -232,7 +238,7 @@ export const purchaseSubscription = async (data: {
 
           const newTierLevel = subscriptionPlan.tierLevel as TierLevel;
           if (newTierLevel >= 1 && newTierLevel <= 4) {
-            await grantTierRewards(
+            grantSummary = await grantTierRewards(
               userId,
               newTierLevel,
               {
@@ -262,7 +268,7 @@ export const purchaseSubscription = async (data: {
             });
             const monthIndex = (lastMonthly?.monthIndex ?? 0) + 1;
 
-            await grantTierRewards(
+            grantSummary = await grantTierRewards(
               userId,
               tierLevel,
               {
@@ -358,7 +364,7 @@ export const purchaseSubscription = async (data: {
       // Idempotency: (subscriptionId, FIRST_PURCHASE, monthIndex=0) unique.
       const tierLevel = subscriptionPlan.tierLevel as TierLevel;
       if (tierLevel >= 1 && tierLevel <= 4) {
-        await grantTierRewards(
+        grantSummary = await grantTierRewards(
           userId,
           tierLevel,
           {
@@ -378,7 +384,10 @@ export const purchaseSubscription = async (data: {
       return newSubscription;
     });
 
-    return subscription;
+    // Grant özeti abonelik satırının YANINDA döner (ayrı uç değil — teslim
+    // töreni satın alma yanıtının aynı karesinde tetiklenmeli). Bilinmeyen
+    // anahtar iOS Decodable'ı kırmaz; eski istemciler etkilenmez.
+    return { ...subscription, grant: grantSummary };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'SubscriptionPurchase');

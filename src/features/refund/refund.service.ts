@@ -605,6 +605,11 @@ export const scanExpiredGracePeriodsAndSuspend = async (): Promise<{
     include: {
       user: { select: { id: true, isSuspended: true } },
     },
+    // N-23: sınır. Bayrak artık kapandığı için küme kendiliğinden erir; yine
+    // de tek turda sınırsız satır çekmek gözetimsiz bir iş için doğru değil.
+    // Kalanlar bir sonraki günün turunda ele alınır (iş idempotent).
+    take: 500,
+    orderBy: { createdAt: 'asc' },
   });
 
   let suspended = 0;
@@ -635,9 +640,37 @@ export const scanExpiredGracePeriodsAndSuspend = async (): Promise<{
       });
       suspended += 1;
     } else {
+      // ═══ N-23 (2026-08-11) — GECİKMELİ ASKI TUZAĞI KAPATILDI ═══
+      //
+      // Eski hâl burada YALNIZCA log yazıyordu; `resultedInSuspension`
+      // bayrağı açık kalıyordu. Repo genelinde bu bayrağı `false` yapan
+      // TEK satır yoktu (yalnız refund anında `true` yazılıyor).
+      //
+      // Sonuç, ödemiş bir oyuncu için yıkıcıydı:
+      //   gün 0  — iade → bakiye negatif → bayrak açılır, 7 gün süre tanınır
+      //   gün 8  — oyuncu açığı KAPATMIŞ → burası "recovered" yazar, bayrak AÇIK KALIR
+      //   gün 30 — oyuncu oyun içinde normal harcama yapıp tekrar eksiye düşer
+      //   gün 31 — bu tur, gün-0'ın ÇOKTAN TELAFİ EDİLMİŞ iadesini yeniden bulur,
+      //            `isUserStillNegative` (alakasız bir sebeple) true döner
+      //   → HESAP ASKIYA ALINIR.
+      //
+      // Ve askı geri alınamaz: `auth.ts:66` askılı hesabın HER isteğini
+      // kesiyor, kodda `isSuspended: false` yazan hiçbir satır yok. Yani
+      // oyuncu, haftalar önce kapattığı bir açık yüzünden, sıradan bir
+      // oyun hamlesiyle kalıcı olarak kilitleniyordu.
+      //
+      // Doğru semantik: "recovered" bir OLAY değil, bir DURUM DEĞİŞİMİdir —
+      // iade telafi edildiyse o iade artık askı adayı DEĞİLDİR. Bayrak
+      // kapatılır. Yan kazanç: tur idempotent olur (aynı satır her gün
+      // yeniden taranmaz) ve tarama kümesi büyümek yerine erir.
+      await prisma.refund.update({
+        where: { id: refund.id },
+        data: { resultedInSuspension: false },
+      });
       logger.info('refund.grace.expired.recovered', {
         userId: refund.userId,
         refundId: refund.id,
+        cleared: true,
       });
       recovered += 1;
     }

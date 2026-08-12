@@ -81,8 +81,18 @@ export const processCoinGeckoProxy = async () => {
 
     await pipeline.exec();
   } catch (error: any) {
-    logger.warn('CoinGecko Proxy Job Failed to fetch prices', {
+    // SEVİYE YÜKSELTİLDİ: warn → error (2026-08-12).
+    //
+    // Bu tur düşünce `proxy:price:*` 60 sn TTL'iyle boşalır ve fiyat künyesi
+    // FALLBACK'e döner. ARTIK bunun görünür bir bedeli var: para hareketi
+    // yapan yollar FALLBACK'te İŞLEM YAPMIYOR (54c7e7e) — yani oyuncular
+    // MARKET emirlerinde 503 alıyor ve LIMIT emirleri dolmuyor.
+    //
+    // Ticaretin durduğu bir olay `warn` seviyesinde saklanamaz; ERROR tabanlı
+    // takip bunu GÖRMELİ. Hangi kaynağın düştüğü de yazılır.
+    logger.error('cron:coingecko.proxy.failed — fiyat künyesi FALLBACK\'e düşecek', {
       message: error.message,
+      consequence: 'MARKET orders rejected (503), LIMIT fills paused while cache is empty',
     });
   }
 };

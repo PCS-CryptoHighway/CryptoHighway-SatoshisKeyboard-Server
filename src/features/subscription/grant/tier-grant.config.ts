@@ -180,7 +180,7 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
   4: {
     firstGrant: {
       p1x: '0',
-      gold: 10_000_000,
+      gold: 250_000,
       boostScrolls: 20,
       copyScrolls: 10,
       equipment: [
@@ -196,7 +196,7 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
     },
     monthly: {
       p1x: '0',
-      gold: 1_000_000,
+      gold: 120_000,
       boostScrolls: 15,
       copyScrolls: 10,
       equipment: [
