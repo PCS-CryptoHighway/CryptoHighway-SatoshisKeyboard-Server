@@ -104,13 +104,27 @@ describe('POST /purchases — type: PACK', () => {
     // transactionId döner — replay senaryosu ancak böyle sürülebilir").
     // Öneksiz makbuzla her çağrı yeni kimlik alır ve replay hiç sınanmaz.
     const receipt = `tx:pack-replay-${Date.now()}`;
-    await buyPack({ packProductId: PACK_APPLE_ID, receipt });
+    const first = await buyPack({ packProductId: PACK_APPLE_ID, receipt });
     const before = await prisma.purchase.count({ where: { userId: user.localId, type: 'PACK' } });
 
-    await buyPack({ packProductId: PACK_APPLE_ID, receipt });
+    const second = await buyPack({ packProductId: PACK_APPLE_ID, receipt });
     const after = await prisma.purchase.count({ where: { userId: user.localId, type: 'PACK' } });
 
     expect(after).toBe(before);
+
+    // TESLİM BAYRAĞI (2026-08-12) — sayı sabit kalmak YETMEZ.
+    //
+    // Grant'ın tekrarlanmaması sunucu tarafında doğruydu, ama istemci bunu
+    // ÖĞRENEMİYORDU: yanıt iki çağrıda da aynı görünüyordu, bu yüzden
+    // `PurchaseScreen` ikinci kez de koşulsuz "PACK SECURED" töreni oynatıp
+    // içerik listesini yeniden basıyordu. Yani oyuncuya, o an VERİLMEMİŞ olan
+    // içerik verilmiş gibi gösteriliyordu — bu bir yalandır ve abonelik yolu
+    // aynı durumu zaten `nothingGranted` ile dürüstçe modelliyor.
+    //
+    // Çivilenen invaryant: **tören yalnız GERÇEKTEN teslim edilen çağrıda
+    // hak edilir.** Bayrak yanlış tarafa düşerse bu iki satır kırılır.
+    expect(first.body?.data?.delivered).toBe(true);
+    expect(second.body?.data?.delivered).toBe(false);
   }, 30000);
 
   it('packProductId eksikse 400 — sessizce geçmez', async () => {

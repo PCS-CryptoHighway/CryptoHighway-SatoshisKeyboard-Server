@@ -346,7 +346,12 @@ export const purchase = async (data: unknown) => {
         });
       }
 
-      return existingPurchase;
+      // TESLİM BAYRAĞI (2026-08-12): bu dal HİÇBİR ŞEY VERMEZ — grant zaten
+      // uygulanmıştı. İstemci bunu bilmeden koşulsuz "PACK SECURED" töreni
+      // oynatıyor ve içerik listesini yeniden basıyordu; yani oyuncuya
+      // verilmemiş bir şey verilmiş gibi gösteriliyordu. Abonelik yolu bu
+      // ayrımı ZATEN doğru yapıyor (`SubscriptionGrantOutcome.nothingGranted`).
+      return { ...existingPurchase, delivered: false };
     }
 
     // Paket satıştan kalkmışsa YENİ satış kabul edilmez. Buraya ancak mevcut
@@ -426,7 +431,9 @@ export const purchase = async (data: unknown) => {
             transactionId: validationResult.transactionId,
             winnerPurchaseId: winner.id,
           });
-          return winner;
+          // Yarışı KARŞI istek kazandı ve grant'ı O uyguladı — bu istek
+          // hiçbir şey teslim etmedi. İki tören oynamaz.
+          return { ...winner, delivered: false };
         }
       }
       throw createError;
@@ -441,7 +448,8 @@ export const purchase = async (data: unknown) => {
         receipt: command.receipt,
       });
     }
-    return purchase;
+    // Tek GERÇEK teslim dalı — tören yalnız burada hak edilir.
+    return { ...purchase, delivered: true };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Purchase');
