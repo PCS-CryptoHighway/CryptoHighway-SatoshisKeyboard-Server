@@ -32,15 +32,53 @@ export interface GrantContext {
 }
 
 /**
+ * FİİLEN VERİLENİN ÖZETİ — istemcinin teslim töreni bunu gösterir.
+ *
+ * NEDEN VAR (2026-08-12): iOS `PackRevealPayload.forSubscription` grant'ı
+ * İSTEMCİ TARAFINDA temsilî kuruyordu — her item `.standard` tier, adet 1.
+ * Sunucu ise Tier 3'te TÜM teçhizatı **seviye 10**, Tier 4'te ayrıca 4 master
+ * ve 20 boost parşömeni veriyor (`tier-grant.config.ts`). Yani ödeyen oyuncuya
+ * aldığından AZI gösteriliyordu; istemci gerçeği bilemezdi çünkü satın alma
+ * yanıtı yalnız `UserSubscription` satırını döndürüyordu.
+ *
+ * Eksik-iddia da bir yanlış beyandır — fazla-iddia kadar. Tek doğru kaynak
+ * grant'ı uygulayan koddur; özet o koddan doğar, ayrı bir tablodan değil.
+ */
+export interface GrantSummary {
+  p1x: string;
+  gold: number;
+  /** GOLD hariç her satır (parşömen + teçhizat + master), verilen SEVİYESİYLE. */
+  items: Array<{ itemCode: string; quantity: number; level: number }>;
+}
+
+/** İçerikten özet — `applyGrantContent`in AYNI alanlarından okur (drift imkânsız). */
+function summarize(content: TierGrantContent): GrantSummary {
+  const items: GrantSummary['items'] = [];
+  if (content.boostScrolls > 0) {
+    items.push({ itemCode: 'REFINEMENT_BOOST_SCROLL', quantity: content.boostScrolls, level: 0 });
+  }
+  if (content.copyScrolls > 0) {
+    items.push({ itemCode: 'REFINEMENT_COPY_SCROLL', quantity: content.copyScrolls, level: 0 });
+  }
+  for (const line of [...content.equipment, ...content.masters]) {
+    items.push({ itemCode: line.itemCode, quantity: line.quantity, level: line.level });
+  }
+  return { p1x: content.p1x, gold: content.gold, items };
+}
+
+/**
  * Bir kullanıcıya tier seviyesine göre grant uygular. Idempotent.
  * Zaten log'lanmış (subscriptionId, reason, monthIndex) kombinasyonu için noop.
+ *
+ * Dönüş: fiilen uygulanan içeriğin özeti — idempotent atlamada `null`
+ * (hiçbir şey verilmedi, dolayısıyla gösterilecek teslim de yok).
  */
 export async function grantTierRewards(
   userId: string,
   tierLevel: TierLevel,
   ctx: GrantContext,
   tx: Prisma.TransactionClient,
-): Promise<void> {
+): Promise<GrantSummary | null> {
   // 1. Idempotency check.
   const existing = await tx.subscriptionGrantLog.findUnique({
     where: {
@@ -58,7 +96,7 @@ export async function grantTierRewards(
       reason: ctx.reason,
       monthIndex: ctx.monthIndex,
     });
-    return;
+    return null;
   }
 
   // 2. İçeriği seç — monthly tick ise monthly, değilse first-grant.
@@ -87,6 +125,8 @@ export async function grantTierRewards(
     monthIndex: ctx.monthIndex,
     tierLevel,
   });
+
+  return summarize(content);
 }
 
 // KALKAN §6-9 (2026-08-09) — grantStarterPack SÖKÜLDÜ: çağıranı yoktu ve
