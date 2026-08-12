@@ -52,7 +52,7 @@ async function main() {
     where: { itemCode: 'ATACK_MASTER' },
     update: {},
     create: {
-      name: 'AtackMaster',
+      name: 'Attack Master',
       itemCode: 'ATACK_MASTER',
       description: 'The Controller. Amplifies all combo damage by its enhancement level.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/6941/6941697.png',

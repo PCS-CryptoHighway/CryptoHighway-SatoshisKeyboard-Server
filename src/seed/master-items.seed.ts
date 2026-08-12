@@ -98,8 +98,15 @@ async function main() {
       consumable: false,
     },
     {
+      // 2026-08-12 — GÖRÜNEN AD DÜZELTİLDİ: 'AtackMaster' → 'Attack Master'.
+      // Mağaza sayfası çekimi sırasında Terminal karesinde yakalandı; oyuncu
+      // bunu envanterde, Terminal'de ve teklif kartlarında okuyor.
+      // `itemCode` KİMLİKTİR ve DEĞİŞMEDİ — 16 yerde referanslı (grant
+      // config, blueprint, seed hattı); yazım hatasını kimliğe taşımak,
+      // tek karakterlik bir cila için canlı bir grant zincirini kırardı.
+      // Kod yanlış yazılmış olarak KALIR, ad doğru okunur.
       itemCode: 'ATACK_MASTER',
-      name: 'AtackMaster',
+      name: 'Attack Master',
       description: 'Amplifies all combo damage by its enhancement level.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/6941/6941697.png',
       status: 'ACTIVE',
