@@ -2,7 +2,10 @@ import prisma from '../../../core/config/db';
 import logger from '../../../core/config/logger';
 import { validate } from '../../../utils/validate';
 import { createOrderCommandSchema } from './deployment.schema';
-import { getCurrentPrice } from '../data-provider/grid-feed.service';
+// `getCurrentPrice` ARTIK ÇAĞRILMIYOR: para hareketi yapan iki yol da
+// kalkanlı `getQuotedPrice`e geçti (2026-08-12). Korumasız okuyucu bu
+// dosyaya geri dönerse kalkan yeniden delinir.
+import { getQuotedPrice } from '../data-provider/grid-feed.service';
 import { prismaProblems } from '../../../utils/problems';
 import { HttpError } from '../../../core/types/error';
 import { publisher } from '../../../core/config/redis';
@@ -177,7 +180,36 @@ export const createOrder = async (data: unknown) => {
       if (fee > 0) {
         await consumeUserItemByCode(tx, cmd.userId, feeCurrency, fee);
       }
-      const filledPrice = cmd.type === 'MARKET' ? await getCurrentPrice(cmd.symbol) : null;
+      // UYDURMA FİYATTAN PARA HAREKETİ (2026-08-12 — doğrulama turunda
+      // bulundu, planda YOKTU).
+      //
+      // Burası `getCurrentPrice` çağırıyordu: besleme karardığında
+      // (`proxy:price:*` 60 sn TTL'iyle boşalır) o fonksiyon SESSİZCE
+      // `FALLBACK_PRICES` yer tutucusunu döner — BTC için 50.000. Ve bu satır
+      // `reserveFunds` + ücret tüketimiyle AYNI transaction'ın içinde:
+      // yani marj ve ücret GERÇEKTEN düşer, emir UYDURMA bir fiyattan
+      // `FILLED` yazılır. Besleme dönünce pozisyon gerçeğe çarpar.
+      // Üstelik açılan pozisyon, besleme kararlıyken TP/SL/likidasyon da
+      // görmez (`activeMission.worker.ts:234-243` o sembolü atlar) —
+      // korumasız bekler.
+      //
+      // Kalkan (`getQuotedPrice`) ZATEN VARDI ve kendi sözleşmesi
+      // (`grid-feed.service.ts:92-94`) "para hareketi yapan çağıranlar bu
+      // fonksiyona geçer ve FALLBACK görünce İŞLEM YAPMAZ" diyor —
+      // bu çağıran geçirilmemişti. Emsal: `activeMission.service.ts:70-73`.
+      let filledPrice: Decimal | null = null;
+      if (cmd.type === 'MARKET') {
+        const quoted = await getQuotedPrice(cmd.symbol);
+        if (quoted.source === 'FALLBACK') {
+          throw new HttpError(
+            503,
+            'Price feed unavailable',
+            { symbol: cmd.symbol },
+            'PRICE_FEED_UNAVAILABLE',
+          );
+        }
+        filledPrice = quoted.price;
+      }
       const order = await tx.deployment.create({
         data: {
           ...cmd,

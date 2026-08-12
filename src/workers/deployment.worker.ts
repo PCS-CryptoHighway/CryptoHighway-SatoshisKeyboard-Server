@@ -3,7 +3,8 @@ import { Decimal } from '@prisma/client/runtime/library';
 import { NotificationTopic, Deployment } from '@prisma/client';
 import { PubSubEvent } from '../core/config/redis';
 import { sendNotificationEvent } from '../features/notification/notification.queue';
-import { getCurrentPrice } from '../features/leverage/data-provider/grid-feed.service';
+// Bkz. deployment.service.ts — korumasız `getCurrentPrice` bu dosyadan da çıktı.
+import { getQuotedPrice } from '../features/leverage/data-provider/grid-feed.service';
 import {
   getReforgeTrialGrantForFill,
   consumeReforgeTrialUseTx,
@@ -183,7 +184,13 @@ export class DeploymentWorker {
 
     for (const symbol of symbols) {
       try {
-        const mid = await getCurrentPrice(symbol);
+        // Aynı kalkan (bkz. deployment.service.ts): besleme karardığında
+        // LIMIT emirleri UYDURMA fiyata karşı değerlendirilip dolduruluyordu.
+        // FALLBACK'te o sembol ATLANIR — `activeMission.worker.ts:234-243`
+        // ile birebir aynı davranış (kimse yer tutucu fiyattan dolmaz).
+        const quoted = await getQuotedPrice(symbol);
+        if (quoted.source === 'FALLBACK') continue;
+        const mid = quoted.price;
         const list = this.pendingBySymbol.get(symbol);
         if (!list?.length) continue;
 

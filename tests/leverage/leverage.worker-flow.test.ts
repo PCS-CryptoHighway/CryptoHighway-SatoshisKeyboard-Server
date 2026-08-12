@@ -302,6 +302,9 @@ describe('DeploymentWorker — LIMIT emri otomatik dolumu', () => {
 
     const worker = await bootDeploymentWorker();
     mockedPrice.mockResolvedValue(new Decimal(105)); // V1 REINFORCE ⇒ mid ≥ limit
+    // Para yolu artık KÜNYELİ kaynağı okuyor (deployment.worker.ts →
+    // getQuotedPrice, 2026-08-12): fiyatı süren mock da o olmalı.
+    mockedQuoted.mockResolvedValue({ price: new Decimal(105), source: 'PROXY' });
     await call(worker, 'pollPrices');
 
     const after = await prisma.deployment.findUniqueOrThrow({ where: { id: order.id } });
@@ -323,6 +326,9 @@ describe('DeploymentWorker — LIMIT emri otomatik dolumu', () => {
 
     const worker = await bootDeploymentWorker();
     mockedPrice.mockResolvedValue(new Decimal(95)); // mid < limit ⇒ dolmaz
+    // Para yolu artık KÜNYELİ kaynağı okuyor (deployment.worker.ts →
+    // getQuotedPrice, 2026-08-12): fiyatı süren mock da o olmalı.
+    mockedQuoted.mockResolvedValue({ price: new Decimal(95), source: 'PROXY' });
     await call(worker, 'pollPrices');
 
     expect((await prisma.deployment.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(
@@ -338,6 +344,9 @@ describe('DeploymentWorker — LIMIT emri otomatik dolumu', () => {
     await mkLimitOrder(u);
     const worker = await bootDeploymentWorker();
     mockedPrice.mockResolvedValue(new Decimal(105));
+    // Para yolu artık KÜNYELİ kaynağı okuyor (deployment.worker.ts →
+    // getQuotedPrice, 2026-08-12): fiyatı süren mock da o olmalı.
+    mockedQuoted.mockResolvedValue({ price: new Decimal(105), source: 'PROXY' });
     await call(worker, 'pollPrices');
 
     expect(mockedNotify).toHaveBeenCalledWith(
@@ -355,6 +364,9 @@ describe('DeploymentWorker — LIMIT emri otomatik dolumu', () => {
 
       const worker = await bootDeploymentWorker();
       mockedPrice.mockResolvedValue(new Decimal(105));
+      // Para yolu artık KÜNYELİ kaynağı okuyor (deployment.worker.ts →
+      // getQuotedPrice, 2026-08-12): fiyatı süren mock da o olmalı.
+      mockedQuoted.mockResolvedValue({ price: new Decimal(105), source: 'PROXY' });
       await call(worker, 'pollPrices');
 
       expect((await prisma.deployment.findUniqueOrThrow({ where: { id: v1.id } })).status).toBe(
@@ -373,6 +385,9 @@ describe('DeploymentWorker — LIMIT emri otomatik dolumu', () => {
 
       const worker = await bootDeploymentWorker();
       mockedPrice.mockResolvedValue(new Decimal(95));
+      // Para yolu artık KÜNYELİ kaynağı okuyor (deployment.worker.ts →
+      // getQuotedPrice, 2026-08-12): fiyatı süren mock da o olmalı.
+      mockedQuoted.mockResolvedValue({ price: new Decimal(95), source: 'PROXY' });
       await call(worker, 'pollPrices');
 
       expect((await prisma.deployment.findUniqueOrThrow({ where: { id: v1.id } })).status).toBe(
@@ -391,6 +406,9 @@ describe('DeploymentWorker — LIMIT emri otomatik dolumu', () => {
 
       const worker = await bootDeploymentWorker();
       mockedPrice.mockResolvedValue(new Decimal(95));
+      // Para yolu artık KÜNYELİ kaynağı okuyor (deployment.worker.ts →
+      // getQuotedPrice, 2026-08-12): fiyatı süren mock da o olmalı.
+      mockedQuoted.mockResolvedValue({ price: new Decimal(95), source: 'PROXY' });
       await call(worker, 'pollPrices');
 
       expect((await prisma.deployment.findUniqueOrThrow({ where: { id: atk.id } })).status).toBe(
@@ -410,6 +428,9 @@ describe('DeploymentWorker — LIMIT emri otomatik dolumu', () => {
 
       const worker = await bootDeploymentWorker();
       mockedPrice.mockResolvedValue(new Decimal(105));
+      // Para yolu artık KÜNYELİ kaynağı okuyor (deployment.worker.ts →
+      // getQuotedPrice, 2026-08-12): fiyatı süren mock da o olmalı.
+      mockedQuoted.mockResolvedValue({ price: new Decimal(105), source: 'PROXY' });
       await call(worker, 'pollPrices');
 
       expect((await prisma.deployment.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(
