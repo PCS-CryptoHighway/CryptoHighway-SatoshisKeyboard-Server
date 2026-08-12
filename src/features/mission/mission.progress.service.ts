@@ -189,10 +189,11 @@ export const recordActivity = async (
             where: { id: userId },
             select: { isGuest: true, linkedAt: true, isVerified: true },
           });
-          const rewardEligible = !(
-            claimant?.isGuest === true ||
-            (claimant?.linkedAt != null && claimant.isVerified !== true)
-          );
+          const rewardEligible = isDailyStreakRewardEligible({
+            isGuest: claimant?.isGuest ?? null,
+            linkedAt: claimant?.linkedAt ?? null,
+            isVerified: claimant?.isVerified ?? null,
+          });
           if (isFirstChainOfDay && rewardEligible) {
             dailyP1xReward = computeDailyStreakP1xReward(newStreak);
             if (dailyP1xReward !== '0') {
@@ -461,8 +462,36 @@ export const resetStreak = async (userId: string) => {
   });
 };
 
+/**
+ * GÜNLÜK STREAK P1X'İ BU HESABA ÖDENİR Mİ — TEK KAYNAK.
+ *
+ * NEDEN AYRI FONKSİYON (2026-08-12, ADIM 5): kural ödeme hattının içine
+ * gömülüydü ve istemci onu BİLMİYORDU. Sonuç: StreakHub her gün "Yarınki
+ * zincir: +NK P1X" yazıyordu — misafire ve bağlı-ama-doğrulanmamış hesaba,
+ * yani o P1X'i HİÇBİR ZAMAN almayacak oyuncuya. Her gün tekrarlanan bir vaat,
+ * her gün tekrarlanan bir kırılma.
+ *
+ * İstemci bu kararı KENDİ TÜRETEMEZ: `linkedAt` istemci modelinde yok ve
+ * olsaydı bile kural iki yerde yazılmış olur, biri değişince diğeri yalan
+ * söylerdi. Karar sunucunun; istemci yalnız okur.
+ */
+export function isDailyStreakRewardEligible(claimant: {
+  isGuest: boolean | null;
+  linkedAt: Date | null;
+  isVerified: boolean | null;
+}): boolean {
+  return !(
+    claimant.isGuest === true ||
+    (claimant.linkedAt != null && claimant.isVerified !== true)
+  );
+}
+
 export const getProgress = async (userId: string) => {
   const progress = await getOrCreateProgress(userId);
+  const claimant = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { isGuest: true, linkedAt: true, isVerified: true },
+  });
   return {
     currentStreak: progress.currentStreak,
     longestStreak: progress.longestStreak,
@@ -478,5 +507,12 @@ export const getProgress = async (userId: string) => {
     omegatsuComboMultiplier: computeStreakOmegatsuMultiplier(progress.currentStreak),
     // Effort metriği: tüm zamanların en yüksek peak APS değeri (Streak page "EFFORT" tile).
     bestPeakAps: progress.bestPeakAps,
+    // Günlük streak P1X'i bu hesaba ÖDENİR Mİ — vaadin ekranda basılıp
+    // basılmayacağına bu alan karar verir (yukarıdaki tek kaynak).
+    dailyRewardEligible: isDailyStreakRewardEligible({
+      isGuest: claimant?.isGuest ?? null,
+      linkedAt: claimant?.linkedAt ?? null,
+      isVerified: claimant?.isVerified ?? null,
+    }),
   };
 };
