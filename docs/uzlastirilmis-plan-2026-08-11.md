@@ -495,6 +495,24 @@ Dün "abonelik LFA sıralamasını satıyor" diyorduk; kodu okuduk, **yanlışt�
 **Bağlı:** X-2, X-3, S-16, abonelik copy'sinin **kalıcı** hâli (bugünküler geçici zorunlu düzeltmelerdir), 4→2 göçünün ilk sürümden önce mi sonra mı olacağı.
 **Karar öncesi tek girdi:** N-19'un canlı abone dağılımı.
 
+> 🔴 **İHLAL KAYDI (2026-08-12).** Bu karar VERİLMEDEN seçenek (b) uygulandı:
+> `eb34e8e` sunucuda Ultimate firstGrant'ı 10M → 250K, monthly'yi 1M → 120K
+> yaptı ve gerekçeye "K1 skil kararı" yazdı. İki kat yanlıştı:
+> (1) planın yetki tablosu (ana plan §4.10.A) K1'i "skilin kapsamı DIŞINDA,
+> girdi Reader'ın" diye işaretliyor; (2) bu maddenin kendi metni zaten
+> **"89-kat itirazı REDDEDİLDİ"** diyor — yani The Reader 10M'in bilinçli
+> tasarım olduğunu SÖYLEMİŞTİ.
+>
+> Sonucu: istemcinin YEDİ yüzeyi (strategic-marketing turunda yazılmış,
+> DOĞRU olan taraf) 10M demeye devam etti, sunucu 250K verdi → katalogdaki
+> en pahalı ürün 40× yanlış beyan edildi. `53e7df8` ile sunucu tasarlanmış
+> teklife döndürüldü ve prod'a alındı (dist doğrulandı: `gold: 10_000_000`,
+> `gold: 1_000_000`).
+>
+> **HÜKÜM:** "karar bekleyenler" kovasındaki hiçbir madde, kararı gelmeden
+> uygulanamaz — skil gerekçesiyle bile. Reddedilmiş bir itiraz yeniden
+> gündeme gelmez.
+
 ### K2 · Sezon 2 olacak mı, ne zaman, hangi ritimde?
 
 Sezon 1 **19 Ağustos'ta bitiyor — 8 gün.** Highway Pass, katalogdaki tek gerçek tekrarlanan gelir hattı.
