@@ -534,19 +534,51 @@ export async function grantSeasonPremiumByPackKey(
   transactionId: string,
 ): Promise<void> {
   if (!packKey) return;
+  // BELİRLENİMSİZ SEÇİM KAPATILDI (2026-08-12, S-19): `findFirst` sırasız
+  // çağrıldığında AYNI `premiumPackKey`i taşıyan birden çok sezon varsa
+  // hangisinin döneceği garanti DEĞİLDİR. Bu teorik bir risk değil — mağaza
+  // denetimi bu depoda mükerrer SKU'yu FİİLEN buldu (aynı adı taşıyan iki
+  // aktif "Starter Pack", biri $0). Aynı sınıf sezon tarafında oluşursa
+  // oyuncunun parası bir sezona, erişimi başkasına yazılır.
+  // Kural: en YENİ sezon kazanır (oyuncu güncel olanı satın alır).
   const season = await tx.seasonDefinition.findFirst({
     where: { premiumPackKey: packKey },
+    orderBy: { startsAt: 'desc' },
     select: { id: true, code: true },
   });
-  if (!season) return; // sezon paketi değil — normal PACK
+  if (!season) {
+    // SESSİZ KAYIP KAPATILDI: anahtar sezon-premium BİÇİMİNDEYSE ama eşleşen
+    // sezon yoksa bu "normal paket" değildir — seed/ASC uyuşmazlığıdır ve
+    // oyuncunun parası alınmış, erişimi açılmamıştır. Eskiden bu dal
+    // `return` ile tamamen sessizdi.
+    if (packKey.endsWith('__premium_pass')) {
+      logger.error('season.premium.orphanPackKey', { userId, packKey, transactionId });
+    }
+    return; // sezon paketi değil — normal PACK
+  }
 
   const progress = await tx.userSeasonProgress.upsert({
     where: { userId_seasonId: { userId, seasonId: season.id } },
     update: {},
     create: { userId, seasonId: season.id },
-    select: { premium: true },
+    select: { premium: true, premiumTxId: true },
   });
-  if (progress.premium) return; // zaten açık — idempotent
+  if (progress.premium) {
+    // İdempotent kalır — İKİNCİ KEZ GRANT EDİLMEZ. Ama artık SESSİZ değil:
+    // gelen işlem kimliği kayıtlı olandan FARKLIYSA, bu ikinci bir ödeme
+    // demektir ve görünmez kalmamalıdır (Apple non-consumable'da iki kez
+    // tahsil etmez, ama CONSUMABLE'a çevrilir ya da sağlayıcı değişirse
+    // eder — o gün bunu fark edecek tek şey bu satırdır).
+    if (progress.premiumTxId && progress.premiumTxId !== transactionId) {
+      logger.warn('season.premium.repeatPayment', {
+        userId,
+        seasonCode: season.code,
+        storedTxId: progress.premiumTxId,
+        incomingTxId: transactionId,
+      });
+    }
+    return;
+  }
 
   await tx.userSeasonProgress.update({
     where: { userId_seasonId: { userId, seasonId: season.id } },

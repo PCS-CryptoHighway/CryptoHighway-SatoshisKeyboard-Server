@@ -227,6 +227,89 @@ describe('season — premium grant + retro-unlock', () => {
     expect(true).toBe(true);
   });
 
+  /**
+   * S-19 — PARA ALINIR, HİÇBİR ŞEY VERİLMEZ sınıfının üç sessizliği.
+   *
+   * `grantSeasonPremiumByPackKey` üç yerde sessizce dönüyordu ve üçü de
+   * oyuncunun ödemesinin karşılıksız kalabileceği yollardı:
+   *   1. `findFirst` SIRASIZDI — aynı `premiumPackKey`i taşıyan iki sezon
+   *      varsa hangisinin döneceği garanti değildi. Teorik değil: mağaza
+   *      denetimi bu depoda mükerrer SKU'yu FİİLEN buldu (aynı adı taşıyan
+   *      iki aktif "Starter Pack", biri $0).
+   *   2. Anahtar `__premium_pass` biçimindeyken eşleşen sezon YOKSA dal
+   *      tamamen sessizdi — seed/ASC uyuşmazlığı görünmez kalıyordu.
+   *   3. Zaten premium olan oyuncudan İKİNCİ bir ödeme gelirse iz bırakmadan
+   *      dönülüyordu.
+   *
+   * Çivilenen invaryant: **grant hâlâ idempotenttir (asla iki kez verilmez)
+   * ama artık hiçbir dal SESSİZ değildir; ve çok sezonlu eşleşmede seçim
+   * BELİRLENİMLİDİR (en yeni sezon kazanır).**
+   */
+  it('S-19: aynı packKey iki sezonda varsa EN YENİ sezon kazanır (belirlenimli)', async () => {
+    const SHARED_KEY = 'shared__premium_pass';
+    const older = await prisma.seasonDefinition.create({
+      data: {
+        code: 's19-older',
+        title: 'S19 Older',
+        status: 'ENDED',
+        active: false,
+        startsAt: new Date('2026-01-01T00:00:00Z'),
+        endsAt: new Date('2026-01-31T00:00:00Z'),
+        xpPerTier: 1000,
+        maxTier: 10,
+        premiumPackKey: SHARED_KEY,
+      },
+    });
+    const newer = await prisma.seasonDefinition.create({
+      data: {
+        code: 's19-newer',
+        title: 'S19 Newer',
+        status: 'SCHEDULED',
+        active: false,
+        startsAt: new Date('2026-09-01T00:00:00Z'),
+        endsAt: new Date('2026-09-30T00:00:00Z'),
+        xpPerTier: 1000,
+        maxTier: 10,
+        premiumPackKey: SHARED_KEY,
+      },
+    });
+
+    await prisma.$transaction(tx =>
+      grantSeasonPremiumByPackKey(tx, USER, SHARED_KEY, 'tx-s19-1'),
+    );
+
+    const onNewer = await prisma.userSeasonProgress.findUnique({
+      where: { userId_seasonId: { userId: USER, seasonId: newer.id } },
+    });
+    const onOlder = await prisma.userSeasonProgress.findUnique({
+      where: { userId_seasonId: { userId: USER, seasonId: older.id } },
+    });
+
+    // Erişim YENİ sezona yazılmalı — oyuncu güncel olanı satın alır.
+    expect(onNewer?.premium).toBe(true);
+    // ESKİ sezona yazılmamalı: para bir sezona, erişim başkasına gidemez.
+    expect(onOlder?.premium ?? false).toBe(false);
+  }, 30000);
+
+  it('S-19: zaten premium iken İKİNCİ ödeme grant TEKRARLAMAZ (idempotent korunur)', async () => {
+    const KEY = `${SEASON_CODE}__premium_pass`;
+    const before = await prisma.userSeasonProgress.findUnique({
+      where: { userId_seasonId: { userId: USER, seasonId } },
+    });
+    expect(before?.premium).toBe(true); // önceki test açtı
+
+    await prisma.$transaction(tx =>
+      grantSeasonPremiumByPackKey(tx, USER, KEY, 'tx-prem-SECOND'),
+    );
+
+    const after = await prisma.userSeasonProgress.findUnique({
+      where: { userId_seasonId: { userId: USER, seasonId } },
+    });
+    // premium açık KALIR ama işlem kimliği DEĞİŞMEZ — ikinci grant yok.
+    expect(after?.premium).toBe(true);
+    expect(after?.premiumTxId).toBe(before?.premiumTxId);
+  }, 30000);
+
   it('claimAll kalan claimable tierlari toplar (retro-unlock kaskadi)', async () => {
     // xp 300 + premium; tier 1 FREE ve tier 2 PREMIUM önceki testlerde claim edildi.
     await setXp(300);
