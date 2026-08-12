@@ -175,4 +175,89 @@ describe('processAppleRefund — consumable köprüsü', () => {
     const result = await processAppleRefund(OTX, 'tx_refund_pack_1');
     expect(result).toBeNull();
   });
+  /**
+   * TOPUP/GOLD İADESİ — TEST EDİLMEMİŞ PARA YOLU (2026-08-12).
+   *
+   * `refund.service.ts:89-99` kendi yorumunda geçmiş bir kırığı anlatıyor:
+   * *"Eskiden tüm topup'lar memoryCore'dan düşülüyordu → GOLD refund'unda
+   * kullanıcı GOLD'u koruyup memoryCore yanlış eksiliyordu."*
+   * Yani Apple parayı geri veriyor, oyuncu Gold'u KORUYOR ve üstüne P1X'i
+   * haksız yere eksiliyordu — iki taraflı kayıp.
+   *
+   * Düzeltme yapılmış ama HİÇBİR TESTİ YOKTU: iki defter (UserItem GOLD vs
+   * MemoryCore P1X) arasındaki bu ayrım yalnız kod yorumunda yaşıyordu.
+   * Çivilenen invaryant: **GOLD iadesi GOLD defterinden düşer, P1X
+   * defterine DOKUNMAZ.**
+   */
+  it('TOPUP/GOLD iadesi: GOLD defterinden düşer, MemoryCore P1X\'e DOKUNMAZ', async () => {
+    // AYRI originalTransactionId: paylaşılan OTX üzerinden arama yapan
+    // kardeş vakaları kirletmesin (aynı dosyadaki testler DB'yi paylaşır).
+    //
+    // ⚠ İLK SEÇİM YANLIŞTI (2026-08-12): '…888878' "ayrı" sanılmıştı ama
+    // yukarıdaki `tx_refund_pack_2` vakası (:161) TAM OLARAK o değeri
+    // `originalTransactionId` olarak kullanıyor ve o satır REFUNDED oluyor.
+    // `processAppleRefund` OR'lu `findFirst` yaptığı için kardeşin iade
+    // edilmiş satırını buluyor → `already_refunded` → null. Test tek başına
+    // GEÇİYOR, dosya bütün koşunca DÜŞÜYORDU; yani kırık olan servis değil
+    // izolasyondu. Değer artık dosyada tekil.
+    const OTX_GOLD = '2000009999777001';
+    const product = await prisma.storeProduct.create({
+      data: {
+        appleProductId: 'com.cryptohighway.gold.refund_test',
+        googleProductId: 'refund.gold.google.test',
+        priceTier: 'tier1',
+        productType: 'CONSUMABLE',
+        status: 'ACTIVE',
+      },
+    });
+    const topup = await prisma.topUp.create({
+      data: { storeProductId: product.id, currency: 'GOLD', amount: 1000 },
+    });
+
+    // Teslim edilmiş gibi: 1000 GOLD verilmiş, oyuncu HARCAMAMIŞ.
+    // `upsert`: önceki vakadan kalan GOLD satırı olabilir (aynı dosyadaki
+    // testler DB'yi paylaşır) — miktar KESİN 1000'e kurulur.
+    const gold = await prisma.item.findUniqueOrThrow({ where: { itemCode: 'GOLD' } });
+    await prisma.userItem.upsert({
+      where: { user_item_unique_user_item: { userId: UID, itemId: gold.id, level: 0 } },
+      create: { userId: UID, itemId: gold.id, level: 0, quantity: 1000 },
+      update: { quantity: 1000 },
+    });
+
+    // P1X defteri AYRI ve iadeden ETKİLENMEMELİ — kırığın tam kalbi burası.
+    const coreBefore = await prisma.memoryCore.findUnique({ where: { userId: UID } });
+    const p1xBefore = coreBefore ? coreBefore.p1xBalance.toString() : null;
+
+    const purchase = await prisma.purchase.create({
+      data: {
+        userId: UID,
+        provider: 'APPLE',
+        receipt: 'tx_refund_gold_1',
+        type: 'TOPUP',
+        topupId: topup.id,
+        status: 'COMPLETED',
+        transactionId: 'tx_refund_gold_1',
+        originalTransactionId: OTX_GOLD,
+      },
+    });
+
+    const result = await processAppleRefund(OTX_GOLD, 'tx_refund_gold_1');
+    expect(result).not.toBeNull();
+    expect(result!.type).toBe('TOPUP');
+    // Harcanmamıştı → tam geri alınır, grace başlamaz.
+    expect(result!.resultedInSuspension).toBe(false);
+
+    const goldAfter = await prisma.userItem.findUnique({
+      where: { user_item_unique_user_item: { userId: UID, itemId: gold.id, level: 0 } },
+    });
+    expect(goldAfter!.quantity).toBe(0);
+
+    // ASIL ÖLÇÜM: P1X defteri DEĞİŞMEDİ.
+    const coreAfter = await prisma.memoryCore.findUnique({ where: { userId: UID } });
+    expect(coreAfter ? coreAfter.p1xBalance.toString() : null).toBe(p1xBefore);
+
+    const purchaseAfter = await prisma.purchase.findUnique({ where: { id: purchase.id } });
+    expect(purchaseAfter!.status).toBe('REFUNDED');
+  }, 30000);
+
 });
