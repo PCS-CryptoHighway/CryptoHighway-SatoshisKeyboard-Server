@@ -99,6 +99,34 @@ export async function rollupUserSegments(): Promise<{ updated: number }> {
     });
     updated++;
   }
+
+  // ══ BAYRAK BİR DURUMDUR, BİR OLAY DEĞİL (2026-08-12) ═══════════════════
+  //
+  // Döngü yalnız `lifetimeByUser`daki kullanıcıları günceller — yani bu
+  // turda ÖLÇÜLEBİLİR harcaması olanları. Bir oyuncu haritadan düşerse
+  // (`add()` `usd <= 0` olanı ATLAR) mevcut `UserSegment` satırına HİÇ
+  // dokunulmaz ve eski `spendVelocityFlag: true` sonsuza dek kalır.
+  //
+  // Bu teorik değil: prod'da `defaultPrice 0` olan AKTİF bir SKU var
+  // (F0-B sorgusu, mükerrer starter_pack). O ürünü almış bir oyuncunun
+  // harcaması 0 sayılır, kullanıcı haritadan düşer, bayrağı donar.
+  //
+  // Bedeli: GUARDRAIL #6 bayraklı kullanıcıda teklif rayını TAMAMEN boşaltır
+  // (offer-engine.service.ts:9-10). Yani oyuncu, bir daha hiçbir teklif
+  // görmez — sessizce, kalıcı olarak, ve kimse fark etmeden.
+  //
+  // N-23'ün dersi birebir aynıydı: `resultedInSuspension` da temizlenmiyordu
+  // ve telafi eden oyuncu haftalar sonra askıya alınıyordu. Bayrak bir
+  // DURUMDUR: doğru olmadığı her turda geri alınır.
+  const spendersThisRun = [...lifetimeByUser.keys()];
+  const cleared = await prisma.userSegment.updateMany({
+    where: { userId: { notIn: spendersThisRun }, spendVelocityFlag: true },
+    data: { spendVelocityFlag: false, computedAt: new Date() },
+  });
+  if (cleared.count > 0) {
+    logger.info('segment.spendVelocity.cleared', { count: cleared.count });
+  }
+
   return { updated };
 }
 
