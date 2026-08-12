@@ -23,6 +23,7 @@ import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
 import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
+import { isPackBlocked } from '../purchase/storefront-guard';
 import { applyMutationTx, EconomyItemGrant } from '../memoryCore/economy.service';
 import { toUtcMidnight } from '../../utils/time';
 
@@ -151,6 +152,9 @@ export interface SeasonHome {
     maxTier: number;
     xpPerTier: number;
     hasPremium: boolean;
+    /** Premium şerit ŞU AN satın alınabiliyor mu (kalkan kapısı dahil).
+     *  CTA yalnız buna bakar; `hasPremium` kilitli tier çizimine bakar. */
+    premiumPurchasable: boolean;
     /**
      * true → sezon BİTTİ, ekran arşiv modunda: HXP artık işlemez, yalnız
      * kazanılmış ama claim edilmemiş ödüller toplanır ("aldığın şerit
@@ -312,10 +316,26 @@ export async function getSeasonHome(userId: string, now: Date = new Date()): Pro
       endsAt: season.endsAt.toISOString(),
       maxTier: season.maxTier,
       xpPerTier: season.xpPerTier,
-      // hasPremium = "premium şerit SATILIYOR mu" (satın alma CTA'sı). Sahiplik
-      // ayrı alanda (progress.premium) — sahibi olan kullanıcıya tekrar satış
-      // butonu gösterilmez, ama tier'larını görür (visibleTiers kuralı).
+      // hasPremium = "premium şerit VAR mı" — kilitli tier'ların çizilmesi
+      // buna bakar (dürüst: şerit var, sende yok).
       hasPremium: season.premiumPackKey != null,
+      // ══ SATIN ALMA CTA'SI AYRI BİR SORUDUR (2026-08-12) ═════════════════
+      //
+      // Bu satırın yorumu "hasPremium = premium şerit SATILIYOR mu (satın alma
+      // CTA'sı)" diyordu ama uygulaması `premiumPackKey != null` idi: yani
+      // "bir anahtar TANIMLI mı". İkisi aynı şey değil ve fark PARA YÜZEYİNDE
+      // patlıyordu.
+      //
+      // Canlı sonuç: Sezon 1'in premium ürünü ASC'de YOK (T0-1) → kalkan onu
+      // ÖLÜ_BUTON olarak işaretliyor → `HighwayPassView:62` yine de
+      // "Unlock Premium Pass" CTA'sını çiziyor → oyuncu dokunuyor, Packs
+      // sekmesine düşüyor ve KART ORADA YOK (kartlar StoreKit ürünü yoksa
+      // render edilmiyor — doğru davranış). Yani CTA hiçbir yere çıkmıyor.
+      //
+      // İstemci bunu bilemez: `premiumPackKey`in satılabilirliğini yalnız
+      // sunucu (kalkan) bilir. Ayrı alan, ayrı gerçek.
+      premiumPurchasable:
+        season.premiumPackKey != null && !isPackBlocked(season.premiumPackKey),
       archived: isArchived,
     },
     progress: {

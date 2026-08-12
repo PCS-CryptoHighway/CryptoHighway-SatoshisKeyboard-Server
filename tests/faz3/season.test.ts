@@ -10,6 +10,7 @@ import {
   __resetDoubleYieldCache,
 } from '../../src/features/season/season.service';
 import { processSeasonRollover } from '../../src/jobs/season-rollover.job';
+import { __setStorefrontAuditForTest } from '../../src/features/purchase/storefront-guard';
 import { resetDatabase } from '../utils/resetDatabase';
 
 /**
@@ -275,6 +276,75 @@ describe('season — DOUBLE_YIELD güvenli hedefi (HXP 2×)', () => {
       where: { userId_seasonId: { userId: USER, seasonId } },
     });
     expect(p?.xp).toBe(60); // 20 (1×) + 40 (2×)
+  });
+});
+
+describe('season — SATILAMAYAN premium CTA çizilmez (2026-08-12)', () => {
+  /**
+   * `hasPremium` "premium şerit TANIMLI mı" der; kilitli tier'ların çizilmesi
+   * ona bakar. Satın alma CTA'sı ise AYRI bir soruya bakmalı: "şu an
+   * satılıyor mu". Fark para yüzeyinde patlıyordu — Sezon 1'in premium ürünü
+   * ASC'de yokken CTA çiziliyor, oyuncu Packs sekmesine düşüyor ve kart
+   * orada olmuyordu (kartlar StoreKit ürünü yoksa render edilmiyor).
+   * CTA hiçbir yere çıkmıyordu.
+   *
+   * Çivilenen invaryant: **kalkan bir pack'i ÖLÜ_BUTON diye işaretlediyse
+   * o pack'in satış CTA'sı sunucu tarafından KAPATILIR.**
+   */
+  it('premiumPackKey VAR ve kalkan engellemiyor → premiumPurchasable true', async () => {
+    await prisma.seasonDefinition.update({
+      where: { id: seasonId },
+      data: { premiumPackKey: 'season_test__premium_pass' },
+    });
+    const home = await getSeasonHome(USER, NOW);
+    expect(home.season?.hasPremium).toBe(true);
+    // Kalkan test ortamında küme kurmaz → `isPackBlocked` false döner
+    // (storefront-guard.ts:430-431: küme yoksa AÇIK — kalkan tek hata
+    // noktası olamaz).
+    expect(home.season?.premiumPurchasable).toBe(true);
+  });
+
+  it('🔴 KALKAN pack\'i ÖLÜ_BUTON işaretlediyse premiumPurchasable FALSE — canlı vaka', async () => {
+    // BU TESTİN VARLIK SEBEBİ: ilk yazımda kalkan kümesi test ortamında BOŞ
+    // olduğu için mutasyon (kalkan kapısını kaldır) YAKALANMADI — iki sürüm
+    // de aynı davranıyordu. Kalkanı gerçekten yükleyip ölçüyoruz.
+    //
+    // Prod'un BUGÜNKÜ hâli birebir bu: `season_launch_1` premium'u ASC'de
+    // yok → kalkan ÖLÜ_BUTON diyor → CTA kapanmalı.
+    const KEY = 'season_test__premium_pass';
+    await prisma.seasonDefinition.update({
+      where: { id: seasonId },
+      data: { premiumPackKey: KEY },
+    });
+
+    __setStorefrontAuditForTest({
+      violations: [],
+      ranAt: new Date(),
+      blockedPackKeys: new Set([KEY]),
+      blockedProductIds: new Set(),
+      blockedCaravanItemIds: new Set(),
+      blockedTopupIds: new Set(),
+    });
+
+    try {
+      const home = await getSeasonHome(USER, NOW);
+      // Şerit VAR (kilitli tier'lar çizilir)…
+      expect(home.season?.hasPremium).toBe(true);
+      // …ama SATILAMAZ (CTA çizilmez). Eski hâlde burası true idi ve oyuncu
+      // hiçbir yere çıkmayan bir "Unlock Premium Pass" görüyordu.
+      expect(home.season?.premiumPurchasable).toBe(false);
+    } finally {
+      __setStorefrontAuditForTest(null);
+    }
+  });
+
+  it('premiumPackKey YOK → premiumPurchasable false (CTA çizilmez)', async () => {
+    await prisma.seasonDefinition.update({
+      where: { id: seasonId },
+      data: { premiumPackKey: null },
+    });
+    const home = await getSeasonHome(USER, NOW);
+    expect(home.season?.premiumPurchasable).toBe(false);
   });
 });
 
