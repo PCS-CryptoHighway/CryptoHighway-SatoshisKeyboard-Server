@@ -14,7 +14,15 @@
  *
  * KARAR: 5.000 → 7.500 (1.503 Gold/$). Merdiven monoton olur:
  *   1.010 → 1.503 → 2.503  (her adım bir öncekinden İYİ)
- * Fiyata DOKUNULMAZ (ASC'de değişiklik gerekmez); yalnız verilen miktar artar.
+ * Fiyata DOKUNULMAZ; yalnız verilen miktar artar.
+ *
+ * ⚠️ DÜZELTME (2026-08-12) — bu başlıkta bir cümle YANLIŞTI ve zarar verdi.
+ * Eskiden burada *"ASC'de değişiklik gerekmez"* yazıyordu. Fiyat için doğru,
+ * **ÜRÜN ADI için yanlış**: SKU'nun adı miktarı taşıyor ("5,000 Gold").
+ * Sonuç: sunucu 7.500 verirken Apple'ın ödeme onay sayfası "5.000 Gold" dedi;
+ * oyuncu, güvenin en kırılgan olduğu ekranda iki farklı sayı gördü.
+ * Bu script MİKTARI değiştirdiğinde vitrin metni de değişmek ZORUNDA —
+ * aşağıdaki `STOREFRONT_FOLLOWUPS` listesi yazımdan sonra ekrana basılır.
  *
  * GÜVENLİK: bu yazım YALNIZ ARTIRIR. Hiçbir oyuncu bu değişiklikten daha az
  * alamaz; en kötü hâlde eskisi kadar alır. Idempotenttir — ikinci koşuda
@@ -80,6 +88,36 @@ async function main() {
 
   const after = await prisma.topUp.findUniqueOrThrow({ where: { id: target.id } });
   console.log(`DOĞRULAMA: amount = ${after.amount}`);
+
+  printStorefrontFollowups(after.amount);
+}
+
+/**
+ * Miktar değişti → vitrin metni de değişmek ZORUNDA.
+ * Bu liste 2026-08-12'de yaşanmış bir çelişkiden doğdu: DB 7.500 verirken üç
+ * vitrin yüzeyi hâlâ "5.000 Gold" diyordu. Script sessiz kaldığı için kimse
+ * fark etmedi. Artık sessiz kalmıyor.
+ */
+function printStorefrontFollowups(amount: number) {
+  const en = amount.toLocaleString('en-US');
+  const tr = amount.toLocaleString('de-DE');
+  console.log(`
+────────────────────────────────────────────────────────────────
+⚠️  VİTRİN METNİ HENÜZ HİZALANMADI — bu üç yer elle güncellenir:
+
+  1. CryptoHighwayIOS/CryptoHighway/CryptoHighway.storekit
+  2. CryptoHighwayIOS/CryptoHighway/CryptoHighwaySynced.storekit
+       displayName   → "${en} Gold" (en_US) / "${tr} Gold" (tr)
+       referenceName → "Gold ${en}"
+  3. CryptoHighwayServer/docs/asc-product-metadata.md §6
+       Display Name · Subtitle · Description gövdesi · Reference Name
+
+  Ve ASC'de ürün zaten yaratılmışsa: App Store Connect → gold_tier2 →
+  Display Name + Description **aynı turda** güncellenir.
+
+  Neden: fiyat değişmedi ama ÜRÜN ADI miktarı taşıyor. Hizalanmazsa oyuncu
+  uygulamada ${en}, Apple'ın ödeme sayfasında eski sayıyı görür.
+────────────────────────────────────────────────────────────────`);
 }
 
 main()

@@ -66,29 +66,29 @@ model RefinementLevelConfig {
 }
 
 model User {
-  id          String    @id
-  username    String    @unique
+  id              String    @id
+  username        String    @unique
   // MİSAFİR S1 (2026-08-08, MISAFIR_GIRIS_TASARIM K1): NOT NULL → nullable.
   // Postgres unique index birden çok NULL'a izin verir → misafirler çakışmaz.
   // Placeholder e-posta SEÇİLMEDİ: early-user-reward'ın tek koruması
   // `if (!user?.email) return` — placeholder o kapıyı deler ve 10.000
   // kontenjanı misafirlere yakardı.
-  email       String?   @unique
-  name        String?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  lastLoginAt DateTime  @default(now())
-  identities  Json
-  provider    String
-  platform    String
-  avatarUrl   String?
-  showcase    String[]  @default([])
-  status      String
-  isVerified  Boolean   @default(false)
-  isSuspended Boolean   @default(false)
-  suspendedAt DateTime?
-  isBot       Boolean   @default(false)
-  birthDate   DateTime?
+  email           String?   @unique
+  name            String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  lastLoginAt     DateTime  @default(now())
+  identities      Json
+  provider        String
+  platform        String
+  avatarUrl       String?
+  showcase        String[]  @default([])
+  status          String
+  isVerified      Boolean   @default(false)
+  isSuspended     Boolean   @default(false)
+  suspendedAt     DateTime?
+  isBot           Boolean   @default(false)
+  birthDate       DateTime?
   // MİSAFİR S1 — K2: misafir tespitinin TEK okuma noktası (provider'a ve
   // email-null'a dayanılmaz; gerekçeler tasarım belgesinde). default false →
   // mevcut herkes "bağlı" sayılır, kapılar onlara asla kapanmaz.
@@ -339,17 +339,17 @@ model Category {
 }
 
 model UserItem {
-  id        String   @id @default(uuid())
-  userId    String
-  itemId    String
-  quantity  Int      @default(1)
-  level     Int      @default(0)
+  id           String    @id @default(uuid())
+  userId       String
+  itemId       String
+  quantity     Int       @default(1)
+  level        Int       @default(0)
   /// Veteran yaldızlama (Ryu Etkisi) — item TAKILIYKEN tamamlanan Omegatsu
   /// chain sayısı. Kozmetik-only; SATIN ALINAMAZ, yalnız kullanımla birikir.
   masteryCount Int       @default(0)
   /// Eşik aşıldığında yaldız kalıcı olarak açılır (asla geri alınmaz).
   gildedAt     DateTime?
-  createdAt DateTime @default(now())
+  createdAt    DateTime  @default(now())
 
   user                      User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
   item                      Item                       @relation(fields: [itemId], references: [id], onDelete: Cascade)
@@ -464,6 +464,23 @@ model Purchase {
   /// FAZ-1+ PACK alımları — PackDefinition köprüsü (velocity hesabı +
   /// pack-spesifik non-consumable kontrolü için; NULL = pack değil/legacy).
   packId                String?
+  /// 🔴 GELİRİN OTORİTESİ (2026-08-12, Ö-2). Bu üç kolon yoktu ve sonucu şuydu:
+  /// "9 satın alma ne kadar getirdi" sorusu KODDAN CEVAPLANAMIYORDU. Tek yol
+  /// `StoreProduct.defaultPrice` / `PackDefinition.priceUsd` JOIN'iyle TAHMİN
+  /// etmekti (`segment.service.ts`), ve o tahminin dört bilinen kusuru vardı:
+  /// prod'da `defaultPrice = 0` olan aktif bir SKU var (satır sessizce eksik
+  /// sayılıyor), katalog fiyatı oyuncunun ödediği yerelleştirilmiş fiyat değil,
+  /// Apple komisyonu düşülmüyor, iade çıkarılmıyor.
+  ///
+  /// `priceUsd` = satın alma ANINDAKİ katalog USD fiyatı (sonradan fiyat
+  /// değişirse geçmiş bozulmasın diye satın almayla birlikte DONDURULUR).
+  /// `localPrice`/`localCurrency` = StoreKit'in fiilen tahsil ettiği tutar;
+  /// istemciden gelir, bu yüzden **otorite değil çapraz kontroldür**.
+  /// Hepsi NULLABLE — geçmiş satırlar geriye dönük doldurulamaz ve
+  /// doldurulmuş gibi gösterilmez.
+  priceUsd              Decimal?        @db.Decimal(10, 2)
+  localPrice            Decimal?        @db.Decimal(12, 2)
+  localCurrency         String?
   createdAt             DateTime        @default(now())
   updatedAt             DateTime        @updatedAt
   validatedAt           DateTime?
@@ -481,6 +498,8 @@ model Purchase {
   @@index([topupId])
   @@index([packId])
   @@index([status])
+  /// Ö-2 — gelir raporu daima "tamamlanmış + tarih aralığı" üzerinden okunur.
+  @@index([status, createdAt])
 }
 
 model StoreItem {
@@ -1268,7 +1287,7 @@ model UserSubscription {
   /// SubscriptionGrantLog "zaten verildi" deyip atlıyordu — oyuncu ödüyor,
   /// hiçbir şey almıyordu. Çapa geri kaydırılarak sayaç monoton devam eder.
   /// İç alan: oyuncuya gösterilmez, startsAt'ın anlamına dokunmaz.
-  grantAnchorAt         DateTime?
+  grantAnchorAt DateTime?
 
   isAutoRenewing Boolean @default(true)
 
@@ -2592,19 +2611,19 @@ model OfferEvent {
 /// Gold + item (P1X şema seviyesinde temsil EDİLEMEZ — oyunla kazanılır).
 /// active:false doğar + QUESTS_ENABLED flag'i → çifte karanlık.
 model QuestDefinition {
-  id              String  @id @default(uuid())
-  code            String  @unique
+  id              String   @id @default(uuid())
+  code            String   @unique
   title           String
   line            String?
   /// OMEGATSU_COMPLETE | LFA_DROP | TRADE_COMPLETE
   metric          String
   target          Int
-  rewardGold      Int     @default(0)
+  rewardGold      Int      @default(0)
   /// [{itemCode, quantity, level}] — EconomyItemGrant şekli.
   rewardItemsJson Json?
   /// v1 yalnız DAILY.
-  cadence         String  @default("DAILY")
-  active          Boolean @default(false)
+  cadence         String   @default("DAILY")
+  active          Boolean  @default(false)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
@@ -2694,17 +2713,17 @@ model FightKataProgress {
 
 /// Bir sezon. SCHEDULED → ACTIVE → ENDED (rollover cron). Karanlık: active:false.
 model SeasonDefinition {
-  id               String   @id @default(uuid())
-  code             String   @unique
-  title            String
+  id             String   @id @default(uuid())
+  code           String   @unique
+  title          String
   /// SCHEDULED | ACTIVE | ENDED
-  status           String   @default("SCHEDULED")
-  active           Boolean  @default(false)
-  startsAt         DateTime
-  endsAt           DateTime
+  status         String   @default("SCHEDULED")
+  active         Boolean  @default(false)
+  startsAt       DateTime
+  endsAt         DateTime
   /// Tier başına gereken HXP (lineer eşik).
-  xpPerTier        Int      @default(1000)
-  maxTier          Int      @default(50)
+  xpPerTier      Int      @default(1000)
+  maxTier        Int      @default(50)
   /// Premium şeridin NON-CONSUMABLE IAP pack anahtarı (`<code>__premium_pass`).
   /// TİP NOTU (2026-08-10): eskiden "consumable" yazıyordu — yanlıştı ve
   /// ASC'de bir kez o yüzden yanlış tiple ürün yaratıldı. Non-Consumable
@@ -2713,9 +2732,9 @@ model SeasonDefinition {
   /// almazdı.
   /// @unique ZORUNLU: grant köprüsü paketi bu anahtarla arar (findFirst);
   /// iki sezon aynı anahtarı taşırsa premium ŞERİT YANLIŞ SEZONA yazılabilir.
-  premiumPackKey   String?  @unique
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  premiumPackKey String?  @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   tiers SeasonRewardTier[]
 
@@ -2808,27 +2827,27 @@ model SeasonXpEvent {
 
 /// Bir canlı etkinlik. SCHEDULED → ACTIVE → SETTLING → ENDED (reconciler cron).
 model LiveEvent {
-  id     String @id @default(uuid())
-  code   String @unique
-  title  String
-  theme  String?
+  id               String    @id @default(uuid())
+  code             String    @unique
+  title            String
+  theme            String?
   /// DOUBLE_YIELD | LFA_TOURNAMENT | TRADING_COMPETITION | SIGNAL_EVENT | COMMUNITY_GOAL
-  type   String
+  type             String
   /// Skoru besleyen gerçek-oyun eylemi (null = skorsuz/temalı, örn DOUBLE_YIELD).
   /// OMEGATSU_COMPLETE | LFA_DROP | TRADE_COMPLETE | FIGHTARENA_BOUT
-  scoreMetric String?
+  scoreMetric      String?
   /// SCHEDULED | ACTIVE | SETTLING | ENDED
-  status String  @default("SCHEDULED")
-  active Boolean @default(false)
-  startsAt DateTime
-  endsAt   DateTime
+  status           String    @default("SCHEDULED")
+  active           Boolean   @default(false)
+  startsAt         DateTime
+  endsAt           DateTime
   /// Rank-based ödül tablosu: [{rankStart, rankEnd, gold, items:[{itemCode,quantity,level}]}]
   rewardConfigJson Json?
   /// COMMUNITY_GOAL toplam hedefi (opsiyonel).
-  goalTarget Int?
-  settledAt  DateTime?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  goalTarget       Int?
+  settledAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   entries      UserLiveEventEntry[]
   caravanItems CaravanItem[]

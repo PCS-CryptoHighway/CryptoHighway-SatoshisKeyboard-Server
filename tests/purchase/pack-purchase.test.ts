@@ -175,4 +175,57 @@ describe('POST /purchases — type: PACK', () => {
       expect(res.status).toBe(410);
     }, 30000);
   });
+
+  /**
+   * Ö-2 — GELİRİN OTORİTESİ (2026-08-12).
+   *
+   * `Purchase` tablosunda tutar kolonu YOKTU: "N satın alma ne kadar getirdi"
+   * sorusu koddan cevaplanamıyordu. Artık fiyat satın alma ANINDA dondurulur.
+   *
+   * Sözleşmenin İKİ yarısı da sınanır — ikincisi daha önemlisi:
+   *   (1) fiyat çözülebiliyorsa YAZILIR,
+   *   (2) çözülemiyorsa NULL kalır — 0 yazılmaz. Prod'da `defaultPrice = 0`
+   *       olan aktif bir SKU var; onu "0 USD gelir" diye kaydetmek, olmayan
+   *       veriyi varmış gibi göstermek olurdu ve gelir raporunu sessizce
+   *       yanlışlardı. Bilinmeyen fiyat, uydurulmuş fiyattan iyidir.
+   */
+  describe('gelir kaydı (Ö-2)', () => {
+    it('katalog fiyatı satın alma anında DONDURULUR', async () => {
+      const receipt = `tx:pack-price-${Date.now()}`;
+      const res = await buyPack({ packProductId: PACK_APPLE_ID, receipt });
+      expect(res.status).toBe(200);
+
+      const row = await prisma.purchase.findFirstOrThrow({
+        where: { userId: user.localId, type: 'PACK' },
+        orderBy: { createdAt: 'desc' },
+      });
+      // PackDefinition.priceUsd = 4.99 (yukarıdaki seed)
+      expect(row.priceUsd).not.toBeNull();
+      expect(Number(row.priceUsd)).toBeCloseTo(4.99, 2);
+    }, 30000);
+
+    it('fiyat çözülemezse NULL kalır — SIFIR YAZILMAZ', async () => {
+      // Kataloğu prod'daki bozuk SKU'nun aynısına çevir: aktif ama fiyatı 0.
+      await prisma.packDefinition.update({
+        where: { key: 'test_starter' },
+        data: { priceUsd: 0 },
+      });
+      try {
+        const receipt = `tx:pack-price-zero-${Date.now()}`;
+        const res = await buyPack({ packProductId: PACK_APPLE_ID, receipt });
+        expect(res.status).toBe(200); // teslimat fiyattan BAĞIMSIZ sürer
+
+        const row = await prisma.purchase.findFirstOrThrow({
+          where: { userId: user.localId, type: 'PACK' },
+          orderBy: { createdAt: 'desc' },
+        });
+        expect(row.priceUsd).toBeNull();
+      } finally {
+        await prisma.packDefinition.update({
+          where: { key: 'test_starter' },
+          data: { priceUsd: 4.99 },
+        });
+      }
+    }, 30000);
+  });
 });

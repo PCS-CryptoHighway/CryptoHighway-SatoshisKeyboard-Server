@@ -334,20 +334,20 @@ Bu tek seferlik tüketilebilir bir pakettir — her satın alım bakiyene Gold e
 
 ## 6. `com.cryptohighway.gold_tier2` — Consumable (Gold Pack)
 
-- **Reference Name:** Gold Tier 2 (5,000)
+- **Reference Name:** Gold Tier 2 (7,500)
 - **Product ID:** `com.cryptohighway.gold_tier2`
 - **Type:** Consumable
 - **Price Tier:** Tier 5 (~$4.99)
 
 ### English (en-US)
 
-**Display Name:** `5,000 Gold`
+**Display Name:** `7,500 Gold`
 
-**Subtitle:** `5,000 Gold for the Forge`
+**Subtitle:** `7,500 Gold for the Forge`
 
 **Description:**
 ```
-Add 5,000 Gold to your inventory.
+Add 7,500 Gold to your inventory.
 
 Gold is a virtual in-game currency used for:
 • Quantum Forge upgrade cost (combined with P1X)
@@ -362,13 +362,13 @@ This is a consumable pack — each purchase adds Gold to your balance.
 
 ### Türkçe (tr)
 
-**Display Name:** `5.000 Gold`
+**Display Name:** `7.500 Gold`
 
-**Subtitle:** `Forge için 5.000 Gold`
+**Subtitle:** `Forge için 7.500 Gold`
 
 **Description:**
 ```
-Envanterine 5.000 Gold ekle.
+Envanterine 7.500 Gold ekle.
 
 Gold, oyun içi sanal para birimidir; şunlar için kullanılır:
 • Quantum Forge upgrade maliyeti (P1X ile birlikte)

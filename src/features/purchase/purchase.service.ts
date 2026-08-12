@@ -37,6 +37,54 @@ export type FullPurchaseData = DistributiveOmit<PurchaseCommand, 'packProductId'
   transactionId: string;
   originalTransactionId: string;
   packId?: string;
+  /// Ö-2 (2026-08-12) — satın alma anındaki katalog USD fiyatı, DONDURULMUŞ.
+  priceUsd?: Decimal | null;
+};
+
+/**
+ * Ö-2 — SATIN ALMANIN USD FİYATINI ÇÖZ (gelirin otoritesi).
+ *
+ * Neden var: `Purchase` tablosunda tutar kolonu yoktu; "9 satın alma ne kadar
+ * getirdi" sorusu ancak `defaultPrice` JOIN'iyle TAHMİN edilebiliyordu ve o
+ * tahmin prod'da bilinen şekilde eksikti. Artık fiyat satın alma ANINDA
+ * yazılır — sonradan katalog fiyatı değişirse geçmiş bozulmaz.
+ *
+ * Tek giriş noktası `providerProductId`: her satın alma dalı (ITEM · TOPUP ·
+ * PACK · TOPUP-kurtarma) onu zaten çözüyor. Fiyatı dal dal dağıtmak yerine
+ * buradan türetmek, dalların zamanla birbirinden ayrışmasını imkânsız kılar.
+ *
+ * DÜRÜSTLÜK KURALI: bulunamazsa ya da para birimi USD değilse **null döner**.
+ * Tahmin üretmez, sıfır yazmaz — bilinmeyen fiyat, yanlış fiyattan iyidir.
+ * (Prod'da `defaultPrice = 0` olan aktif bir SKU var; onu 0 USD gelir diye
+ * kaydetmek, olmayan bir veriyi varmış gibi göstermek olurdu.)
+ */
+const resolvePurchasePriceUsd = async (providerProductId: string): Promise<Decimal | null> => {
+  if (!providerProductId) return null;
+
+  const sp = await prisma.storeProduct.findFirst({
+    where: {
+      OR: [{ appleProductId: providerProductId }, { googleProductId: providerProductId }],
+    },
+    select: { defaultPrice: true, defaultPriceCurrency: true },
+  });
+  // NOT: kaynak kolonlar `Float` (para için yanlış tip — mevcut şema borcu).
+  // Yeni `Purchase.priceUsd` BİLEREK `Decimal(10,2)`: gelirin otoritesi olacak
+  // kolonun kayan nokta hatası taşıması kabul edilemez. Dönüşüm burada, açıkça.
+  if (sp && sp.defaultPriceCurrency === 'USD' && sp.defaultPrice > 0) {
+    return new Decimal(sp.defaultPrice.toFixed(2));
+  }
+
+  // PACK'ler `StoreProduct`ta yaşamaz — kendi tanımlarında fiyat taşırlar.
+  const pack = await prisma.packDefinition.findFirst({
+    where: {
+      OR: [{ appleProductId: providerProductId }, { googleProductId: providerProductId }],
+    },
+    select: { priceUsd: true },
+  });
+  if (pack && pack.priceUsd > 0) return new Decimal(pack.priceUsd.toFixed(2));
+
+  logger.warn('purchase.priceUsd.unresolved', { providerProductId });
+  return null;
 };
 
 type ItemTransactionPayload = {
@@ -408,9 +456,18 @@ export const purchase = async (data: unknown) => {
         }
       : fullPurchaseData;
 
+    // Ö-2 — fiyat, yazımdan HEMEN ÖNCE ve transaction'ın DIŞINDA çözülür:
+    // gelir kaydı için gerekli ama TESLİMAT için değil. İçeride çözülseydi
+    // katalogda çözülemeyen bir fiyat, parası çoktan alınmış bir teslimatı
+    // geri alabilirdi — fiyat bilinmemesi teslimatı asla engellememeli.
+    const priceUsd = await resolvePurchasePriceUsd(providerProductId);
+
     let purchase;
     try {
-      purchase = await _processPurchaseTransaction(purchaseData, transactionPayload);
+      purchase = await _processPurchaseTransaction(
+        { ...purchaseData, priceUsd },
+        transactionPayload,
+      );
     } catch (createError) {
       // Race condition: pre-check'ten sonra paralel bir istek aynı transaction için kayıt oluşturdu.
       // @@unique([provider, transactionId]) sayesinde P2002 geldi, prismaProblems 409'a çevirdi.

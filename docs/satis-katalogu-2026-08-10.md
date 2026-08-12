@@ -44,6 +44,19 @@ Jüriler "kodu yazılmış, karanlık, tek bir flag'i açılacak" dedi. Gerçek:
 `$0.99 = 1.000` (1.010 Gold/$) · `$4.99 = 5.000` (**1.002** Gold/$) · `$9.99 = 25.000` (2.503 Gold/$).
 **5 × $0.99 = $4.95 karşılığı 5.000 Gold.** Yani orta basamak, beş tek paket almaktan **4 sent pahalı** ve tek kuruş fazla Gold vermiyor. Merdiven monoton değil: 1.010 → 1.002 → 2.503. Bu, "Gold merdiveni tutarlı mı" sorusunun kanıtlı cevabıdır: **hayır, orta basamak ölü.**
 
+> ✅ **KAPANDI — 2026-08-12 (K6 uygulandı, prod doğrulandı).** Orta basamak
+> `5.000 → 7.500` yazıldı (`scripts/apply-gold-ladder-k6.ts`, `ALLOW_WRITE=1`).
+> Canlı merdiven: **1.010 → 1.503 → 2.503 Gold/$** — monoton.
+> Yukarıdaki paragraf **tarihî teşhis** olarak korunur (kararın gerekçe kaydı);
+> güncel rakam için bu notu esas al.
+> **İkinci kırık, aynı gün bulundu ve kapatıldı:** sunucu 7.500 verirken
+> vitrin metinleri hâlâ "5.000 Gold" diyordu — iki `.storekit` dosyası ve
+> `docs/asc-product-metadata.md` §6. Oyuncu uygulama kartında 7.500 görüp
+> **Apple'ın ödeme onay sayfasında 5.000** okuyordu. Üçü de 7.500'e hizalandı.
+> Aynı geçişte doğrulanamayan iki iddia da düştü: `"Popüler"` (hangi paketin
+> çok sattığına dair veri yok) ve `"5x bonus"` (gerçek kur farkı 2,5×) →
+> yerlerine merdivenin kendisinden türeyen ölçülebilir cümleler kondu.
+
 ---
 
 ## §1. KABUL EDİLEN KATALOG
