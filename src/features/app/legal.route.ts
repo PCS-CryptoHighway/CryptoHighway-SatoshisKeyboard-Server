@@ -105,6 +105,7 @@ We do not sell your personal data.`,
 • Google Firebase — account authentication and push notification delivery (https://policies.google.com/privacy).
 • Apple — processes all in-app purchases and subscriptions through StoreKit and the App Store (https://www.apple.com/legal/privacy/).
 • Hosting / database infrastructure — our backend (including a PostgreSQL database) stores your account and gameplay data so the game can function.
+• jsDelivr (content delivery network) — the App loads coin icon images directly from this public CDN. No account data is sent; as with any web request, your device's IP address is visible to the provider (https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net).
 
 These providers process data on our behalf to deliver the service. We may also disclose data if required by law or to protect our rights, users, or the integrity of the App. We do not sell personal data and we do not share it with advertising networks.
 
@@ -237,6 +238,7 @@ Kişisel verilerinizi satmıyoruz.`,
 • Google Firebase — hesap kimlik doğrulama ve push bildirim teslimi (https://policies.google.com/privacy).
 • Apple — tüm uygulama-içi satın almaları ve abonelikleri StoreKit ve App Store üzerinden işler (https://www.apple.com/legal/privacy/).
 • Barındırma / veritabanı altyapısı — backend'imiz (PostgreSQL veritabanı dahil) oyunun çalışması için hesap ve oynanış verilerinizi saklar.
+• jsDelivr (içerik dağıtım ağı) — Uygulama, coin ikon görsellerini doğrudan bu açık CDN'den yükler. Hesap verisi gönderilmez; her web isteğinde olduğu gibi cihazınızın IP adresi sağlayıcıya görünür (https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net).
 
 Bu sağlayıcılar hizmeti sunmak için verileri bizim adımıza işler. Ayrıca yasa gerektirdiğinde veya haklarımızı, kullanıcıları ya da Uygulamanın bütünlüğünü korumak için veri açıklayabiliriz. Kişisel veriyi satmaz ve reklam ağlarıyla paylaşmayız.
 
