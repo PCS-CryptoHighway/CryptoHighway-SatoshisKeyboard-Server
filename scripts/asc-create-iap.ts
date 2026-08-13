@@ -39,10 +39,15 @@
  * ve Apple hepsini TOO_LONG ile reddetti. O cümlelerin yeri uygulama
  * disclaimer'ı ve mağaza açıklamasıdır, IAP satırı değil.
  *
- * NOT: script ürünü **yaratır ve fiyatlandırır**; yerelleştirmeleri de
- * ekler. `Ready to Submit` durumuna geçmek için ASC'de ekran görüntüsü/
- * inceleme notu gerekebilir — script o adımı ZORLAMAZ, çünkü Apple'ın
- * inceleme kuyruğu bizim kararımız değildir.
+ * ⚠ İKİNCİ SESSİZ EKSİK — AVAILABILITY (Sezon 2'de yaşandı): yeni bir IAP
+ * yerelleştirme + fiyat + görsel tamamken bile MISSING_METADATA kalabilir.
+ * Sebep **ülke listesinin hiç olmaması** (404) ve Apple bunu hiçbir yerde
+ * söylemez. Script artık yaratımın hemen ardından var olan bir kardeş
+ * ürünün ülke listesini kopyalar.
+ *
+ * NOT: script ürünü yaratır, ülke listesini kurar ve yerelleştirir. Fiyat
+ * tier'ı ve inceleme görseli AYRI adımlardır
+ * (`asc-upload-iap-screenshots.ts` ve ASC fiyat çizelgesi).
  */
 
 import fs from 'fs';
@@ -225,6 +230,53 @@ async function main() {
     }
     const iapId = created.json.data.id;
     console.log(`   ✅ yaratıldı: ${iapId}`);
+
+    // ═══ AVAILABILITY — YENİ ÜRÜNÜN GÖRÜNMEZ EKSİĞİ ══════════════════
+    // Sezon 2 SKU'su yaratıldıktan sonra yerelleştirme + fiyat + inceleme
+    // görseli tamamdı ama durum inatla MISSING_METADATA kaldı. Fark tek
+    // çağrıda ortaya çıktı: kardeşi S1'in **175 ülkelik availability
+    // kaydı** vardı, yenisinin HİÇ YOKTU (404).
+    //
+    // Apple yeni IAP'yi ülke listesi olmadan satılabilir saymaz ve bunu
+    // hiçbir yerde "eksik olan şu" diye söylemez — yalnız durum takılı
+    // kalır. Bu yüzden kayıt burada, yaratımın hemen ardından kurulur:
+    // referans olarak var olan bir kardeş ürünün listesi kopyalanır
+    // (uydurulmuş bir ülke seti değil, hesabın fiilen sattığı yerler).
+    {
+      const ref = existing.status === 200
+        ? existing.json.data.find((p: any) => p.attributes.state === 'READY_TO_SUBMIT')
+        : null;
+      let territories: Array<{ type: string; id: string }> = [];
+      if (ref) {
+        const refAv = await call(t, 'GET', `/v2/inAppPurchases/${ref.id}/inAppPurchaseAvailability`);
+        if (refAv.status === 200 && refAv.json?.data?.id) {
+          let url: string | null =
+            `/v1/inAppPurchaseAvailabilities/${refAv.json.data.id}/availableTerritories?limit=200`;
+          while (url) {
+            const page: any = await call(t, 'GET', url);
+            territories.push(...page.json.data.map((x: any) => ({ type: 'territories', id: x.id })));
+            url = page.json.links?.next
+              ? page.json.links.next.replace('https://api.appstoreconnect.apple.com', '')
+              : null;
+          }
+        }
+      }
+      if (territories.length === 0) {
+        console.log('   ⚠ availability atlandı — referans alınacak hazır ürün yok');
+      } else {
+        const av = await call(t, 'POST', '/v1/inAppPurchaseAvailabilities', {
+          data: {
+            type: 'inAppPurchaseAvailabilities',
+            attributes: { availableInNewTerritories: true },
+            relationships: {
+              inAppPurchase: { data: { type: 'inAppPurchases', id: iapId } },
+              availableTerritories: { data: territories },
+            },
+          },
+        });
+        console.log(`   ${av.status === 201 ? '✅' : '🔴'} availability ${territories.length} ülke (${av.status})`);
+      }
+    }
 
     for (const loc of spec.localizations) {
       const l = await call(t, 'POST', '/v1/inAppPurchaseLocalizations', {
