@@ -1,0 +1,102 @@
+/**
+ * SEZON 2 PREMIUM PASS'İNİ BAĞLA — kataloğun tekrarlanan gelir hattı.
+ *
+ * ═══ NEDEN VAR (sessiz bir sıfırın anatomisi) ════════════════════════════
+ * Sezon 1 boyunca **0 premium satıldı**. Bu bir talep sinyali DEĞİLDİ:
+ * ürün ASC'de yoktu, `premiumPurchasable` false dönüyordu, CTA hiçbir yere
+ * çıkmıyordu. Kapalı dükkânın önünden geçen sayısını müşteri sanmak olurdu.
+ *
+ * Sezon 2 aynı yola giriyordu: sezon `SCHEDULED` (19 Ağustos'ta başlıyor,
+ * Sezon 1'in bitişine saniyesi saniyesine bağlı) ve `premiumPackKey` alanı
+ * `season_2__premium_pass` diyor — ama o anahtara karşılık gelen
+ * **PackDefinition YOKTU**. Yani 19 Ağustos'ta sezon açılacak, şerit
+ * görünecek, satın alma yolu yine kapalı olacaktı ve o sıfır yine
+ * "kimse istemedi" diye okunacaktı.
+ *
+ * ═══ NEDEN `active: false` DOĞUYOR ═══════════════════════════════════════
+ * Vitrin kalkanı (`storefront-guard`) haklı olarak şunu ister: bir pack
+ * aktifse ASC ürünü SATILABİLİR durumda olmalı. `com.cryptohighway.pack.
+ * hpremium.s2` bu turda YARATILDI (fiyatı kardeşi S1'den kopyalandı,
+ * görseli yüklendi) ama Apple'ın durum makinesi yeni üründe gecikiyor ve
+ * hâlâ MISSING_METADATA gösteriyor.
+ *
+ * Pack'i şimdi aktif etmek ÖLÜ BUTON üretirdi — tam da bu oturumda
+ * kapattığımız sınıf. Bu yüzden kayıt `active: false` doğar ve aktivasyon
+ * `activate-t0-packs.ts`e devredilir: o script kalkanı yeniden koşturur,
+ * yani ASC hazır değilse ihlali GÖRÜR.
+ *
+ * Sıra: ASC READY_TO_SUBMIT → `ALLOW_ACTIVATE=1 activate-t0-packs.ts` → 0 ihlal.
+ *
+ * KULLANIM:
+ *   npx tsx scripts/bind-season-2-premium.ts             # DRY RUN
+ *   ALLOW_WRITE=1 npx tsx scripts/bind-season-2-premium.ts
+ */
+
+import prisma from '../src/core/config/db';
+
+const SEASON_CODE = 'season_2';
+const PACK_KEY = 'season_2__premium_pass';
+const APPLE_ID = 'com.cryptohighway.pack.hpremium.s2';
+
+async function main() {
+  const write = process.env.ALLOW_WRITE === '1';
+  console.log(write ? '== YAZMA ==' : '== DRY RUN (ALLOW_WRITE=1 ile gerçek) ==\n');
+
+  const season = await prisma.seasonDefinition.findUnique({ where: { code: SEASON_CODE } });
+  if (!season) {
+    console.error(`🔴 ${SEASON_CODE} bulunamadı — önce seed-season-2.ts koşmalı.`);
+    process.exit(1);
+  }
+  console.log(`SEZON : ${season.code} · ${season.status} · ${season.startsAt.toISOString()}`);
+  console.log(`        premiumPackKey = ${season.premiumPackKey}`);
+
+  if (season.premiumPackKey !== PACK_KEY) {
+    console.error(
+      `🔴 Sezonun premiumPackKey'i beklenenden farklı (${season.premiumPackKey}). ` +
+        `Elle incelenmeli — yanlış anahtara pack bağlamak sessiz bir teslimat hatası üretir.`,
+    );
+    process.exit(1);
+  }
+
+  const existing = await prisma.packDefinition.findUnique({ where: { key: PACK_KEY } });
+  if (existing) {
+    console.log(`\nPACK  : ZATEN VAR (active=${existing.active}, sku=${existing.appleProductId})`);
+    console.log('Değişiklik yok (idempotent).');
+    return;
+  }
+
+  console.log(`\nPACK  : YOK → yaratılacak`);
+  console.log(`        key=${PACK_KEY} sku=${APPLE_ID} price=$4.99 active=FALSE`);
+  console.log('        (aktivasyon activate-t0-packs.ts\'e bırakılır — kalkan ASC durumunu denetler)');
+
+  if (!write) {
+    console.log('\nDRY RUN bitti. Yazmak için: ALLOW_WRITE=1 npx tsx scripts/bind-season-2-premium.ts');
+    return;
+  }
+
+  const pk = await prisma.packDefinition.create({
+    data: {
+      key: PACK_KEY,
+      appleProductId: APPLE_ID,
+      googleProductId: 'hpremium_s2_android_placeholder',
+      name: 'Highway Pass — Premium (Season 2)',
+      description: 'Unlocks the premium reward track for Season 2',
+      gold: 0,
+      itemsJson: [],
+      priceUsd: 4.99,
+      // 🔴 BİLEREK FALSE — gerekçe başlıkta. Aktif etmek, ASC ürünü hazır
+      // olmadan bir satın alma butonu canlandırmak olurdu.
+      active: false,
+    },
+  });
+  console.log(`\n✅ YARATILDI: ${pk.key} · active=${pk.active} · ${pk.appleProductId}`);
+  console.log('\nSONRAKİ ADIM (ASC ürünü READY_TO_SUBMIT olunca):');
+  console.log('  ALLOW_ACTIVATE=1 npx tsx scripts/activate-t0-packs.ts');
+}
+
+main()
+  .catch(e => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(() => prisma.$disconnect());

@@ -25,8 +25,21 @@
 import prisma from '../src/core/config/db';
 import { runStorefrontAudit } from '../src/features/purchase/storefront-guard';
 
-const TARGET_KEYS = ['starter_099', 'season_launch_1__premium_pass'];
-const PRICE_TIER: Record<string, string> = { starter_099: '1', season_launch_1__premium_pass: '2' };
+// 2026-08-13 — SEZON 2 EKLENDİ. Sebep: Sezon 1'in premium'u "kimse
+// istemedi" diye değil, SATILAMADIĞI için 0 sattı. Sezon 2 aynı yola
+// giriyordu (sezon SCHEDULED, premiumPackKey dolu, PackDefinition YOK).
+// Anahtar burada durursa 19 Ağustos'ta kimsenin hatırlaması gerekmez:
+// tek komut üçünü birden denetler ve kalkan ASC hazır değilse ihlali görür.
+const TARGET_KEYS = [
+  'starter_099',
+  'season_launch_1__premium_pass',
+  'season_2__premium_pass',
+];
+const PRICE_TIER: Record<string, string> = {
+  starter_099: '1',
+  season_launch_1__premium_pass: '2',
+  season_2__premium_pass: '2',
+};
 
 async function main() {
   const execute = process.env.ALLOW_ACTIVATE === '1';
