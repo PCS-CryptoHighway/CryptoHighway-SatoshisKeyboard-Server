@@ -34,6 +34,11 @@
  * (Apple bir Product ID'yi geri VERMEZ — yanlış tiple yaratılan bir ürün
  * o kimliği kalıcı yakar; bu bir kez yaşandı, bkz. hpremium.s1 notu).
  *
+ * ⚠ APPLE SINIRI (409 ile öğrenildi): yerelleştirme `description` EN FAZLA
+ * 45 KARAKTER, `name` 30. İlk yazımda uzun hukuki/pazarlama cümleleri vardı
+ * ve Apple hepsini TOO_LONG ile reddetti. O cümlelerin yeri uygulama
+ * disclaimer'ı ve mağaza açıklamasıdır, IAP satırı değil.
+ *
  * NOT: script ürünü **yaratır ve fiyatlandırır**; yerelleştirmeleri de
  * ekler. `Ready to Submit` durumuna geçmek için ASC'de ekran görüntüsü/
  * inceleme notu gerekebilir — script o adımı ZORLAMAZ, çünkü Apple'ın
@@ -74,13 +79,13 @@ const SPECS: Spec[] = [
         locale: 'en-US',
         name: 'First Step Pack',
         description:
-          'Your first step on the highway — a small boost to begin the climb. Includes 500 Gold (virtual in-game currency) and 1 Refinement Boost Scroll. One-time purchase, restorable on any device signed in with the same Apple ID. All content is virtual and remains inside the game; it has no real-world monetary value and cannot be exchanged for real money, cryptocurrency, or any real asset.',
+          '500 Gold + 1 Boost Scroll. One-time.',
       },
       {
         locale: 'tr',
         name: 'İlk Adım Paketi',
         description:
-          'Otoyoldaki ilk adımın — tırmanışa başlamak için küçük bir destek. İçerik: 500 Gold (oyun içi sanal para birimi) ve 1 Rafine Güçlendirme Parşömeni. Tek seferlik satın almadır; aynı Apple ID ile giriş yaptığın her cihazda geri yükleyebilirsin. Tüm içerik sanaldır ve oyunun içinde kalır; gerçek dünyada parasal değeri yoktur, gerçek paraya veya kripto paraya dönüştürülemez.',
+          '500 Gold + 1 Boost Scroll. Tek seferlik.',
       },
     ],
   },
@@ -98,13 +103,13 @@ const SPECS: Spec[] = [
         locale: 'en-US',
         name: 'Highway Pass — Premium (Season 1)',
         description:
-          'Unlocks the premium reward track for Season 1. Season rewards are earned by playing: your Highway XP progress stays the same — the premium track adds a second row of rewards to claim as you climb. One-time purchase for Season 1, restorable on any device signed in with the same Apple ID. All rewards are virtual items and in-game currency with no real-world monetary value.',
+          'Unlocks the Season 1 premium reward track.',
       },
       {
         locale: 'tr',
         name: 'Highway Pass — Premium (Sezon 1)',
         description:
-          'Sezon 1 premium ödül şeridinin kilidini açar. Sezon ödülleri oynayarak kazanılır: Highway XP ilerleyişin aynı kalır — premium şerit, tırmandıkça claim edeceğin ikinci bir ödül sırası ekler. Sezon 1 için tek seferlik satın almadır. Tüm ödüller sanal item ve oyun içi para birimidir; gerçek dünyada parasal değerleri yoktur.',
+          'Sezon 1 premium ödül şeridini açar.',
       },
     ],
   },
@@ -123,13 +128,13 @@ const SPECS: Spec[] = [
         locale: 'en-US',
         name: 'Highway Pass — Premium (Season 2)',
         description:
-          'Unlocks the premium reward track for Season 2. Season rewards are earned by playing: your Highway XP progress stays the same — the premium track adds a second row of rewards to claim as you climb. One-time purchase for Season 2, restorable on any device signed in with the same Apple ID. All rewards are virtual items and in-game currency with no real-world monetary value.',
+          'Unlocks the Season 2 premium reward track.',
       },
       {
         locale: 'tr',
         name: 'Highway Pass — Premium (Sezon 2)',
         description:
-          'Sezon 2 premium ödül şeridinin kilidini açar. Sezon ödülleri oynayarak kazanılır: Highway XP ilerleyişin aynı kalır — premium şerit, tırmandıkça claim edeceğin ikinci bir ödül sırası ekler. Sezon 2 için tek seferlik satın almadır. Tüm ödüller sanal item ve oyun içi para birimidir; gerçek dünyada parasal değerleri yoktur.',
+          'Sezon 2 premium ödül şeridini açar.',
       },
     ],
   },
