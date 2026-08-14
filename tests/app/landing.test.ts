@@ -37,6 +37,11 @@ describe('landing — kök sayfa', () => {
     expect(res.text).toContain("fetch('/pre-registrations/request'");
   });
 
+  it('verify dönüşü: ?verified=1 onay mesajı sayfada gömülü', async () => {
+    const res = await request(app).get('/');
+    expect(res.text).toContain('your seat is counted');
+  });
+
   it('dürüstlük şeridi: no real money + App Store review durumu', async () => {
     const res = await request(app).get('/');
     expect(res.text).toContain('No real money');

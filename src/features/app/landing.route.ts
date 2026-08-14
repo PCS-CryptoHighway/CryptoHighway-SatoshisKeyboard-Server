@@ -55,6 +55,7 @@ const COPY = {
     cta: 'COUNT MY SEAT',
     sending: 'COUNTING…',
     ok: 'Check your inbox — verify your email to be counted.',
+    verified: 'Verified — your seat is counted.',
     fail: 'That did not go through. Check the address and try again.',
     howHead: 'ONE GAME. THREE ROOMS.',
     how: [
@@ -87,6 +88,7 @@ const COPY = {
     cta: 'KOLTUĞUMU SAY',
     sending: 'SAYILIYOR…',
     ok: 'Gelen kutuna bak — sayılmak için e-postanı doğrula.',
+    verified: 'Doğrulandı — koltuğun sayıldı.',
     fail: 'Gönderilemedi. Adresi kontrol edip yeniden dene.',
     howHead: 'TEK OYUN. ÜÇ ODA.',
     how: [
@@ -201,6 +203,11 @@ function render(lang: 'en' | 'tr'): string {
 <script>
   (function () {
     var form = document.getElementById('prereg');
+    // verify 302 buraya döner (WEB_HOME_URL=/?verified=1) — onay görünür olsun.
+    if (new URLSearchParams(location.search).get('verified') === '1') {
+      var m0 = document.getElementById('msg');
+      m0.className = 'msg ok'; m0.textContent = ${JSON.stringify(COPY[lang].verified)};
+    }
     var btn = document.getElementById('cta');
     var msg = document.getElementById('msg');
     form.addEventListener('submit', function (e) {
