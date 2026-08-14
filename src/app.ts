@@ -75,6 +75,7 @@ import v3PromptRouter from './features/v3-prompt/prompt.route';
 import dailyChallengeRouter from './features/daily-challenge/daily-challenge.route';
 import dailyChallengeAdminRouter from './features/daily-challenge/daily-challenge.admin.route';
 import { resolveLocale } from './middleware/resolveLocale';
+import landingRouter from './features/app/landing.route';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -143,6 +144,10 @@ setupSwagger(app);
 // sınırlarında ölçülüyor. Ayrıntı: core/middlewares/rate-limit.ts
 app.use(networkShieldLimiter);
 
+// cryptohighway.app açılış sayfası — kök domain nginx'ten aynı node'a
+// proxy'lenir; route erken mount edilir ki kökteki 401 üreten katmanlara
+// düşmesin. Yalnız GET / yakalar, diğer route'ları gölgelemez.
+app.use('/', landingRouter);
 app.use('/health', healthRouter);
 app.use('/market', marketRouter);
 app.use('/auth', authRouter);
