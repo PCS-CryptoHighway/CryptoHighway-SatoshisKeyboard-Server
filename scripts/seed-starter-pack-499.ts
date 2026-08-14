@@ -83,7 +83,12 @@ async function main() {
   const data = {
     key: KEY,
     name: 'Starter Pack',
-    description: 'Everything you need to start forging and competing.',
+    // ADIM-6 [47] (2026-08-14) — skill hükmü: "First forge provisions.
+    // One-time." iOS kartıyla (purchase.starter.blurb) AYNI cümle — iki taraf
+    // birlikte değişir. ⚠ Seed yeniden koşmaz: prod'daki mevcut satırın
+    // description'ı ALLOW_WRITE'lı küçük bir script'le ayrıca güncellenmeli
+    // (imleçte kayıtlı).
+    description: 'First forge provisions. One-time.',
     appleProductId: APPLE_PRODUCT_ID,
     googleProductId: GOOGLE_PRODUCT_ID,
     gold: CONTENT.gold,
