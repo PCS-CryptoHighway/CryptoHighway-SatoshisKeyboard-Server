@@ -24,7 +24,7 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     key: 'marketplace_deployment_cancelled',
     deepLink: '/market/deployments',
     variants: [
-      { locale: 'tr-TR', title: 'Konuslandirma iptal edildi', body: '{{side}} yonundeki {{quantity}} adet konuslandirman iptal edildi.' },
+      { locale: 'tr-TR', title: 'Konuşlandırma iptal edildi', body: '{{side}} yönündeki {{quantity}} adet konuşlandırman iptal edildi.' },
       { locale: 'en-US', title: 'Deployment cancelled', body: 'Your {{side}} deployment for {{quantity}} units has been cancelled.' }
     ]
   },
@@ -32,7 +32,7 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     key: 'marketplace_deployment_filled',
     deepLink: '/market/deployments',
     variants: [
-      { locale: 'tr-TR', title: 'Konuslandirma tamamlandi', body: '{{side}} yonundeki konuslandirman tamamlandi ({{filledQuantity}} adet).' },
+      { locale: 'tr-TR', title: 'Konuşlandırma tamamlandı', body: '{{side}} yönündeki konuşlandırman tamamlandı ({{filledQuantity}} adet).' },
       { locale: 'en-US', title: 'Deployment complete', body: 'Your {{side}} deployment has been fully executed ({{filledQuantity}} units).' }
     ]
   },
@@ -40,7 +40,7 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     key: 'marketplace_deployment_expired',
     deepLink: '/market/deployments',
     variants: [
-      { locale: 'tr-TR', title: 'Konuslandirma suresi doldu', body: '{{side}} yonundeki {{quantity}} adet konuslandirmanin suresi doldu.' },
+      { locale: 'tr-TR', title: 'Konuşlandırma süresi doldu', body: '{{side}} yönündeki {{quantity}} adet konuşlandırmanın süresi doldu.' },
       { locale: 'en-US', title: 'Deployment expired', body: 'Your {{side}} deployment for {{quantity}} units expired and was automatically cancelled.' }
     ]
   },
@@ -49,7 +49,7 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     key: 'deployment_filled',
     deepLink: '/terminal',
     variants: [
-      { locale: 'tr-TR', title: 'Konuslandirma tamamlandi', body: '{{symbol}} agindaki konuslandirman {{quantity}} birim olarak tamamlandi.' },
+      { locale: 'tr-TR', title: 'Konuşlandırma tamamlandı', body: '{{symbol}} ağındaki konuşlandırman {{quantity}} birim olarak tamamlandı.' },
       { locale: 'en-US', title: 'Deployment executed', body: 'Your deployment for {{symbol}} has been executed for {{quantity}} units.' }
     ]
   },
@@ -163,7 +163,7 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     key: 'mission_completed',
     deepLink: '/terminal',
     variants: [
-      { locale: 'tr-TR', title: 'Operasyon Tamamlandi', body: '{{symbol}} agindaki operasyonun tamamlandi.' },
+      { locale: 'tr-TR', title: 'Operasyon Tamamlandı', body: '{{symbol}} ağındaki operasyonun tamamlandı.' },
       { locale: 'en-US', title: 'Mission Completed', body: 'Your {{symbol}} mission has been completed.' }
     ]
   },
@@ -171,7 +171,7 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     key: 'mission_failed',
     deepLink: '/terminal',
     variants: [
-      { locale: 'tr-TR', title: 'Operasyon Basarisiz', body: '{{symbol}} agindaki operasyon basarisiz oldu. Enerji Memory Core\'a iade edildi.' },
+      { locale: 'tr-TR', title: 'Operasyon Başarısız', body: '{{symbol}} ağındaki operasyon başarısız oldu. Enerji Memory Core\'a iade edildi.' },
       { locale: 'en-US', title: 'Mission Failed', body: 'Mission failed on {{symbol}} network. Energy returned to Memory Core.' }
     ]
   },
@@ -206,8 +206,8 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     variants: [
       {
         locale: 'tr-TR',
-        title: 'Zarar durdur calisti',
-        body: '{{symbol}} pozisyonun {{level}} seviyesinde kapandi (dolum {{price}}). Simulasyon.',
+        title: 'Zarar durdur çalıştı',
+        body: '{{symbol}} pozisyonun {{level}} seviyesinde kapandı (dolum {{price}}). Simülasyon.',
       },
       {
         locale: 'en-US',
@@ -225,7 +225,7 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
   {
     key: 'CUSTOM',
     variants: [
-      { locale: 'tr-TR', title: 'CryptoHighway', body: 'Yeni bir gelismen var.' },
+      { locale: 'tr-TR', title: 'CryptoHighway', body: 'Yeni bir gelişmen var.' },
       { locale: 'en-US', title: 'CryptoHighway', body: 'You have a new update.' }
     ]
   },
@@ -298,7 +298,7 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     key: 'signal_executed',
     deepLink: '/signals',
     variants: [
-      { locale: 'tr-TR', title: 'Sinyal calisti', body: 'Sinyal hedefine ulasti. Egilim: {{marketTrend}}.' },
+      { locale: 'tr-TR', title: 'Sinyal çalıştı', body: 'Sinyal hedefine ulaştı. Eğilim: {{marketTrend}}.' },
       { locale: 'en-US', title: 'Signal executed', body: 'The signal hit its target. Trend: {{marketTrend}}.' }
     ]
   },
@@ -330,7 +330,7 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
   {
     key: 'mission_updated',
     variants: [
-      { locale: 'tr-TR', title: 'Gorev Guncellendi!', body: 'Aktif gorev guncellendi. Yeni detaylari incele.' },
+      { locale: 'tr-TR', title: 'Görev Güncellendi!', body: 'Aktif görev güncellendi. Yeni detayları incele.' },
       { locale: 'en-US', title: 'Mission Updated!', body: 'Active mission has been updated. Check the latest details.' }
     ]
   }

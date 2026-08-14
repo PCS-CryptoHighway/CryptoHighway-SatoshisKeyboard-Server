@@ -610,8 +610,13 @@ ${sectionsHtml}
 }
 
 function pickLang(req: Request): 'en' | 'tr' {
+  // Y-09 (2026-08-14) — açık ?lang= seçimi HER ZAMAN kazanır (sayfadaki
+  // dil düğmeleri buna dayanır); parametre yoksa uygulamanın beyan ettiği
+  // dil (Accept-Language → resolveLocale) kullanılır. Eskiden başlık hiç
+  // okunmuyordu: TR telefondan açılan sözleşme İngilizce geliyordu.
   const q = (req.query.lang as string | undefined)?.toLowerCase();
-  return q === 'tr' ? 'tr' : 'en';
+  if (q === 'tr' || q === 'en') return q;
+  return req.locale ?? 'en';
 }
 
 // ─────────────────────────────────────────────────────────────

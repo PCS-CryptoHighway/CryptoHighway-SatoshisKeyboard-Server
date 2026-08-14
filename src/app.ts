@@ -74,6 +74,7 @@ import v3ExchangeRouter from './features/v3-exchange/exchange.route';
 import v3PromptRouter from './features/v3-prompt/prompt.route';
 import dailyChallengeRouter from './features/daily-challenge/daily-challenge.route';
 import dailyChallengeAdminRouter from './features/daily-challenge/daily-challenge.admin.route';
+import { resolveLocale } from './middleware/resolveLocale';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -108,6 +109,9 @@ app.use(helmet({
 app.use(loggerMiddleware);
 app.use(express.json());
 app.use(bigIntInterceptor);
+// Y-09 — her istekte Accept-Language → req.locale ('en'|'tr'); içerik dönen
+// uçlar dili buradan okur (ilk tüketici: legal.route privacy/terms).
+app.use(resolveLocale);
 app.use(
   cors({
     origin: (origin, callback) => {
