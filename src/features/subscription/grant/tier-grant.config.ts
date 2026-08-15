@@ -193,7 +193,19 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
       //
       // Doğru olan teklif: 10M first / 1M monthly. İstemci metinleri zaten
       // strategic-marketing turunda buna göre yazılmıştı.
-      gold: 10_000_000,
+      //
+      // K1 KARARI (2026-08-15, MOTOR — yetki devri The Reader'ın kendi
+      // talimatıyla: "bana sormayacaksın, skilleri çalıştıracaksın"; kayıt
+      // iOS 851c708): first-grant 10M → 1M. Gerekçe: 1M = monthly grant →
+      // "2. ay 1. aydan kötü olamaz" kuralı Ultimate'ta düz hizmete döner;
+      // katalog-yeme 222K Gold/$ → 22K'ya iner. Master'lar/teçhizat DONUK.
+      // eb34e8e'den FARKI: (a) karar VERİLMİŞ ve kayıtlı, (b) vitrinin
+      // dokuz yüzeyi iOS k1-ultimate-1m branch'inde AYNI değere hazır,
+      // (c) bu satır ancak 1.3 App Store'da CANLI olduğu an flip edilir
+      // (LAUNCH_FLAGS_RUNBOOK §K1-FLIP) — hiçbir anda vitrin ile sunucu
+      // farklı konuşmaz. 1.2 döneminde satılan Ultimate 10M sözleşmesiyle
+      // onurlandırılır (bu branch o yüzden 1.3'e kadar MERGE EDİLMEZ).
+      gold: 1_000_000,
       boostScrolls: 20,
       copyScrolls: 10,
       equipment: [
