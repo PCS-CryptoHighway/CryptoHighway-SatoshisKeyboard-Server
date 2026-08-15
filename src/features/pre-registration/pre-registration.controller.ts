@@ -19,7 +19,9 @@ export async function preRegistrationRequestHandler(
 ): Promise<void> {
   try {
     const { email } = preRegistrationRequestSchema.parse(req).body;
-    await preRegistrationRequest(email);
+    // Dil zinciri: landing formu sayfanın dilini Accept-Language ile taşır
+    // (resolveLocale → req.locale) → doğrulama maili aynı dilde gider.
+    await preRegistrationRequest(email, req.locale ?? 'en');
     res.status(202).send({ ok: true, message: 'Pre registration request sent' });
   } catch (error) {
     next(error);
@@ -35,14 +37,16 @@ export async function preRegistrationVerifyHandler(
     (req.query as any)?.format === 'json' || req.accepts(['html', 'json']) === 'json';
 
   try {
-    const { email, token } = preRegistrationVerifySchema.parse(req).query;
-    await preRegistrationVerify(email, token);
+    const { email, token, lang } = preRegistrationVerifySchema.parse(req).query;
+    const mailLang = lang ?? 'en';
+    await preRegistrationVerify(email, token, mailLang);
 
     if (wantsJson) {
       res.status(200).send({ ok: true, message: 'Pre registration verified' });
       return;
     }
-    res.redirect(302, process.env.WEB_HOME_URL!);
+    // Landing dönüşü aynı dilde: WEB_HOME_URL '?verified=1' içerir → &lang eklenir.
+    res.redirect(302, `${process.env.WEB_HOME_URL!}&lang=${mailLang}`);
     return;
   } catch (error: any) {
     if (wantsJson) {

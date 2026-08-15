@@ -218,7 +218,10 @@ function render(lang: 'en' | 'tr'): string {
       msg.className = 'msg'; msg.textContent = '';
       fetch('/pre-registrations/request', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        // Sayfanın dili maile taşınır (?lang override'ı dahil) — doğrulama
+        // maili ve dönüş sayfası oyuncunun okuduğu dilde gelir.
+        headers: { 'Content-Type': 'application/json',
+                   'Accept-Language': ${JSON.stringify(lang)} },
         body: JSON.stringify({ email: email })
       }).then(function (r) {
         if (!r.ok) throw new Error(String(r.status));

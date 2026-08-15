@@ -19,7 +19,7 @@ import { PRE_REGISTRATION_CURSOR_DEFAULTS } from './pre-registration.config';
 
 const TOKEN_TTL_MS = 1000 * 60 * 30; // 30 dk
 
-export const preRegistrationRequest = async (email: string) => {
+export const preRegistrationRequest = async (email: string, lang: 'en' | 'tr' = 'en') => {
   try {
     logger.info('preRegistrationRequest.start', { email });
     const normEmail = email.trim().toLowerCase();
@@ -37,7 +37,7 @@ export const preRegistrationRequest = async (email: string) => {
       update: { tokenHash, expiresAt, status: PreRegistrationRequestStatus.PENDING },
     });
     logger.info('preRegistrationRequest.upserted', { email: normEmail });
-    const info = await sendPreRegistrationEmail(normEmail, token);
+    const info = await sendPreRegistrationEmail(normEmail, token, lang);
     logger.info('preRegistrationRequest.success', { email: normEmail, messageId: info.messageId });
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -45,7 +45,7 @@ export const preRegistrationRequest = async (email: string) => {
   }
 };
 
-export const preRegistrationVerify = async (email: string, token: string) => {
+export const preRegistrationVerify = async (email: string, token: string, lang: 'en' | 'tr' = 'en') => {
   try {
     const normEmail = email.trim().toLowerCase();
     const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
@@ -84,7 +84,7 @@ export const preRegistrationVerify = async (email: string, token: string) => {
         update: {},
       });
     });
-    await sendPreRegistrationSuccessEmail(req.email);
+    await sendPreRegistrationSuccessEmail(req.email, lang);
     logger.info('preRegistrationVerify.success', { email: req.email });
   } catch (error) {
     if (error instanceof HttpError) throw error;

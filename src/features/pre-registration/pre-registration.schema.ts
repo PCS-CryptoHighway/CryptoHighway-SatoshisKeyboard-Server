@@ -14,6 +14,7 @@ export const preRegistrationVerifySchema = z.object({
     email: normalizedEmail,
     token: hexToken,
     format: z.enum(['json']).optional(), // ?format=json → JSON döndür
+    lang: z.enum(['en', 'tr']).optional(), // mail dilinden taşınır → success maili + landing dönüşü
   }),
 });
 
