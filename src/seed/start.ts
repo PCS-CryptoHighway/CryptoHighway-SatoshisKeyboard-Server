@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { seedRefinementConfig } from './refinement-config.seed';
 import { seedNotificationTemplates } from './notification-template.seed';
+import { seedContentTranslations } from './content-translation.seed';
 import { LeaderboardPeriodType } from '@prisma/client';
 import {
   catalogUsdPrice,
@@ -1241,6 +1242,9 @@ export async function startSeed() {
   await seedGames();
   await seedCategories();
   await seedItems();
+  // S-07 — içerik çevirileri item/game seed'lerinden SONRA (id'ler
+  // itemCode/gameCode'dan çözülür; yeni ortam TR içerikle doğar).
+  await seedContentTranslations();
   await seedMasterItems();
   await seedTradePairs();
 

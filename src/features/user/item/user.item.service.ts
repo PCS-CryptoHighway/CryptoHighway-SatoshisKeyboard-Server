@@ -18,9 +18,12 @@ import { reserveItemCommandSchema, transferItemCommandSchema } from './user.item
 import { TxOnly, Tx } from '../../../core/config/db';
 import { syncBadgeOnEquipChange } from '../../v3-badge/badge.service';
 import { invalidateEquippedEffectsCache } from '../../lfa/lfa.service';
+import { hydrateRows } from '../../../core/i18n/content-hydrate';
 
-/** Kullanıcının item'larını listeler (paged/list) — availableQuantity her zaman hesaplanır. */
-export async function getUserItems(req: ListItemRequest, userId: string) {
+/** Kullanıcının item'larını listeler (paged/list) — availableQuantity her zaman hesaplanır.
+ *  S-06: `locale` verilirse betimleyici alanlar (description) ContentTranslation'dan
+ *  giydirilir — adlar [K] EN kalır, çevirisiz satır EN fallback. */
+export async function getUserItems(req: ListItemRequest, userId: string, locale?: string) {
   try {
     const { search, query, cursor, limit, sort } = req.query;
     logger.debug('user.items.list.start', { userId, cursor, limit, sort });
@@ -134,6 +137,11 @@ export async function getUserItems(req: ListItemRequest, userId: string) {
       }
     }
 
+    // S-06 — içerik i18n: tek toplu sorgu, EN yolunda sıfır maliyet.
+    await hydrateRows('ITEM', locale, page.data,
+      row => row.itemId,
+      (row, tr) => { if (tr.description) row.description = tr.description; });
+
     logger.info('user.items.list.success.cursor', { count: page.data.length });
     return page;
   } catch (error) {
@@ -145,6 +153,7 @@ export async function getUserItems(req: ListItemRequest, userId: string) {
 export const getUserItemById = async (
   db: Tx = prisma,
   userItemId: string,
+  locale?: string,
 ): Promise<UserItemDetailView> => {
   try {
     logger.debug('userItem.get.start', { userItemId });
@@ -225,6 +234,11 @@ export const getUserItemById = async (
       category: userItem.item.category?.name,
       metadata: userItem.item.metadata,
     };
+
+    // S-06 — içerik i18n (tek satır dizi; EN yolunda sıfır sorgu).
+    await hydrateRows('ITEM', locale, [view],
+      v => v.itemId,
+      (v, tr) => { if (tr.description) v.description = tr.description; });
 
     logger.info('userItem.get.success', { userItemId });
     return view;

@@ -17,7 +17,8 @@ export async function getUserItemsHandler(req: AuthRequest, res: Response, next:
   try {
     const { id: userId } = req.params;
     const query = listItemRequestSchema.parse({ query: req.query });
-    const result = await getUserItems(query, userId);
+    // S-06 — resolveLocale (Y-09) req.locale'i sağlar; içerik TR giydirilir.
+    const result = await getUserItems(query, userId, req.locale);
     res.status(200).json(result);
   } catch (error) {
     next(error);
@@ -27,7 +28,7 @@ export async function getUserItemsHandler(req: AuthRequest, res: Response, next:
 export async function getUserItemByIdHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const { userItemId } = req.params;
-    const result = await getUserItemById(undefined, userItemId);
+    const result = await getUserItemById(undefined, userItemId, req.locale);
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);

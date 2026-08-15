@@ -3123,3 +3123,22 @@ model TmeSealGrant {
   @@unique([userId, sealCode])
   @@index([userId, createdAt])
 }
+
+/// S-06 (2026-08-15) — BACKEND İÇERİK i18n'İN OKUMA TABLOSU.
+/// EN kaynak metin entity tablosunun KENDİSİDİR (Item.description vb.);
+/// bu tablo yalnız çeviri katmanı taşır (ilk dalga: locale 'tr').
+/// [K]/[Ç] yasası: adlar (name) ÇEVRİLMEZ — yalnız betimleyici alanlar
+/// (description) satır alır. Okuyucu: src/core/i18n/content-hydrate.ts;
+/// resolveLocale (Y-09) req.locale'i sağlar.
+model ContentTranslation {
+  id         String   @id @default(uuid())
+  entityType String // ITEM | GAME (sonraki dalga: QUEST/SEASON/LIVE_EVENT/MISSION)
+  entityId   String
+  locale     String // 'tr' — EN tabloya yazılmaz (kaynak entity'de)
+  field      String // description (name [K] — çevrilmez)
+  value      String   @db.Text
+  updatedAt  DateTime @updatedAt
+
+  @@unique([entityType, entityId, locale, field])
+  @@index([entityType, locale])
+}

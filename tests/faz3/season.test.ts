@@ -245,9 +245,18 @@ describe('season — premium grant + retro-unlock', () => {
    * ama artık hiçbir dal SESSİZ değildir; ve çok sezonlu eşleşmede seçim
    * BELİRLENİMLİDİR (en yeni sezon kazanır).**
    */
-  it('S-19: aynı packKey iki sezonda varsa EN YENİ sezon kazanır (belirlenimli)', async () => {
+  it('S-19: aynı packKey İKİNCİ sezona YAZILAMAZ (unique kısıt P2002) — belirlenimsizlik DB katında ölür', async () => {
+    // GÜNCELLEME (2026-08-15): bu test eskiden "iki sezon aynı packKey'i
+    // taşırsa en yenisi kazanır" senaryosunu kuruyordu. O dünya artık
+    // KURULAMAZ: 20260810190000_season_premium_pack_key_unique migration'ı
+    // (prod'da canlı) premiumPackKey'i unique yaptı — belirlenimsiz seçimin
+    // KALICI çözümü servis sırası değil, kısıtın kendisidir. Servisteki
+    // orderBy(startsAt desc) derinlemesine savunma olarak kodda durur;
+    // burada çivilenen şey kısıtın gerçekten yaşadığıdır (test DB şemayla
+    // tam senkronlanınca eski senaryo P2002 ile patladı — bu test o günü
+    // bir daha yaşatmamak için kısıtı DOĞRUDAN sınar).
     const SHARED_KEY = 'shared__premium_pass';
-    const older = await prisma.seasonDefinition.create({
+    await prisma.seasonDefinition.create({
       data: {
         code: 's19-older',
         title: 'S19 Older',
@@ -260,35 +269,34 @@ describe('season — premium grant + retro-unlock', () => {
         premiumPackKey: SHARED_KEY,
       },
     });
-    const newer = await prisma.seasonDefinition.create({
-      data: {
-        code: 's19-newer',
-        title: 'S19 Newer',
-        status: 'SCHEDULED',
-        active: false,
-        startsAt: new Date('2026-09-01T00:00:00Z'),
-        endsAt: new Date('2026-09-30T00:00:00Z'),
-        xpPerTier: 1000,
-        maxTier: 10,
-        premiumPackKey: SHARED_KEY,
-      },
-    });
 
+    await expect(
+      prisma.seasonDefinition.create({
+        data: {
+          code: 's19-newer',
+          title: 'S19 Newer',
+          status: 'SCHEDULED',
+          active: false,
+          startsAt: new Date('2026-09-01T00:00:00Z'),
+          endsAt: new Date('2026-09-30T00:00:00Z'),
+          xpPerTier: 1000,
+          maxTier: 10,
+          premiumPackKey: SHARED_KEY,
+        },
+      }),
+    ).rejects.toMatchObject({ code: 'P2002' });
+
+    // Tek sahip sezona grant hâlâ belirlenimli çalışır.
+    const older = await prisma.seasonDefinition.findUniqueOrThrow({
+      where: { premiumPackKey: SHARED_KEY },
+    });
     await prisma.$transaction(tx =>
       grantSeasonPremiumByPackKey(tx, USER, SHARED_KEY, 'tx-s19-1'),
     );
-
-    const onNewer = await prisma.userSeasonProgress.findUnique({
-      where: { userId_seasonId: { userId: USER, seasonId: newer.id } },
-    });
     const onOlder = await prisma.userSeasonProgress.findUnique({
       where: { userId_seasonId: { userId: USER, seasonId: older.id } },
     });
-
-    // Erişim YENİ sezona yazılmalı — oyuncu güncel olanı satın alır.
-    expect(onNewer?.premium).toBe(true);
-    // ESKİ sezona yazılmamalı: para bir sezona, erişim başkasına gidemez.
-    expect(onOlder?.premium ?? false).toBe(false);
+    expect(onOlder?.premium).toBe(true);
   }, 30000);
 
   it('S-19: zaten premium iken İKİNCİ ödeme grant TEKRARLAMAZ (idempotent korunur)', async () => {
