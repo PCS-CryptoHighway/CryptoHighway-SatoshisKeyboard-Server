@@ -2,7 +2,7 @@
   {
     "id": "game-1",
     "name": "MineRift",
-    "description": "Taş Kırma Oyunu",
+    "description": "Break the stone. Keep the rhythm.",
     "status": "ACTIVE",
     "icon": "https://placehold.co/64x64?text=MineRift",
     "gameCode": "MINERIFT",
@@ -11,7 +11,7 @@
   {
     "id": "game-2",
     "name": "FightArena",
-    "description": "Öylesine kapışıyoruz keyifli",
+    "description": "Stand in the arena. Trade blows.",
     "status": "ACTIVE",
     "icon": "https://placehold.co/64x64?text=FightArena",
     "gameCode": "FIGHTARENA",
@@ -20,7 +20,7 @@
   {
     "id": "game-3",
     "name": "MergeFall",
-    "description": "Bişiler düşüyor sen de birleştiriyon",
+    "description": "Pieces fall. You forge them into one.",
     "status": "ACTIVE",
     "icon": "https://placehold.co/64x64?text=MergeFall",
     "gameCode": "MERGEFALL",
@@ -29,7 +29,7 @@
   {
     "id": "game-4",
     "name": "Market",
-    "description": "Market Simülasyonu",
+    "description": "Simulated market. Real discipline.",
     "status": "ACTIVE",
     "icon": "https://placehold.co/64x64?text=Market",
     "gameCode": "MARKET",
@@ -45,4 +45,3 @@
     "slug": "lfa"
   }
 ]
-

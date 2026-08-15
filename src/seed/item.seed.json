@@ -6,107 +6,107 @@
     "name": "Chaos Blade",
     "imageUrl": "https://placehold.co/200x200?text=Item+1",
     "itemCode": "ITM_001",
-    "description": "Bu bir chaos blade",
+    "description": "A blade that thrives on disorder.",
     "status": "ACTIVE"
   },
   {
     "id": "item-2",
     "gameId": "game-1",
     "categoryId": "item-category-1",
-    "name": "Maymun Kılıcı",
+    "name": "Simian Blade",
     "imageUrl": "https://placehold.co/200x200?text=Item+2",
     "itemCode": "ITM_002",
-    "description": "Maymunlara ait bir kılıç",
+    "description": "A saber carried by the jungle's first traders.",
     "status": "ACTIVE"
   },
   {
     "id": "item-3",
     "gameId": "game-1",
     "categoryId": "item-category-1",
-    "name": "Şiş kebap bıçak",
+    "name": "Skewer Knife",
     "imageUrl": "https://placehold.co/200x200?text=Item+3",
     "itemCode": "ITM_003",
-    "description": "Şiş kebap bıçak işte daha ne olsun",
+    "description": "Street-forged. Simple. Effective.",
     "status": "ACTIVE"
   },
   {
     "id": "item-4",
     "gameId": "game-1",
     "categoryId": "item-category-2",
-    "name": "Buldozer Ezerkan",
+    "name": "Demolition Ram",
     "imageUrl": "https://placehold.co/200x200?text=Item+4",
     "itemCode": "ITM_004",
-    "description": "buldozer eziyor ama kan da var",
+    "description": "Crushes everything in its path.",
     "status": "ACTIVE"
   },
   {
     "id": "item-5",
     "gameId": "game-1",
     "categoryId": "item-category-2",
-    "name": "Para Kaldıran",
+    "name": "Coin Lifter",
     "imageUrl": "https://placehold.co/200x200?text=Item+5",
     "itemCode": "ITM_005",
-    "description": "Parayı kaldırıyor işte fazla kasmaya gerek yok",
+    "description": "Lifts coin straight from the field.",
     "status": "ACTIVE"
   },
   {
     "id": "item-6",
     "gameId": "game-1",
     "categoryId": "item-category-2",
-    "name": "Böcek Temizleyici",
+    "name": "Bug Sweeper",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
     "itemCode": "ITM_006",
-    "description": "Böcek temizliyor",
+    "description": "Sweeps the field clean of pests.",
     "status": "ACTIVE"
   },
   {
     "id": "item-7",
     "gameId": "game-1",
     "categoryId": "item-category-3",
-    "name": "Item Getiren",
+    "name": "Fetcher",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
     "itemCode": "ITM_007",
-    "description": "Item getirmesi gerekiyormuş",
+    "description": "Brings items back from the field.",
     "status": "ACTIVE"
   },
   {
     "id": "item-8",
     "gameId": "game-1",
     "categoryId": "item-category-3",
-    "name": "Kolluk Kuvvetleri",
+    "name": "Enforcer Gauntlet",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
     "itemCode": "ITM_008",
-    "description": "Kol kuvvet ve kolluk",
+    "description": "Force, delivered by the arm.",
     "status": "ACTIVE"
   },
   {
     "id": "item-9",
     "gameId": "game-1",
     "categoryId": "item-category-3",
-    "name": "Item Silici",
+    "name": "Eraser",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
     "itemCode": "ITM_009",
-    "description": "Item siliyor",
+    "description": "Removes items from the board.",
     "status": "ACTIVE"
   },
   {
     "id": "item-10",
     "gameId": "game-1",
     "categoryId": "item-category-3",
-    "name": "Kazıklayıcı",
+    "name": "Spiker",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
     "itemCode": "ITM_010",
-    "description": "The kazıklayan",
+    "description": "Drives the stake in. No refunds.",
     "status": "ACTIVE"
   },
   {
     "id": "item-11",
     "gameId": "game-1",
     "categoryId": "item-category-3",
-    "name": "Şafağın Mızrağı",
+    "name": "Spear of Dawn",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
     "itemCode": "ITM_011",
-    "description": "Mızraktan bir şafak",
+    "description": "A spear that carries the first light.",
     "status": "ACTIVE"
   },
   {
@@ -116,17 +116,17 @@
     "name": "RefineMaster",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
     "itemCode": "REFINE_MASTER",
-    "description": "Refinement level kilidini açar. Bu item olmadan hedef seviyeye basılamaz. Kendisi kilitten muaftır.",
+    "description": "Unlocks the refinement level gate. Without it the target level cannot be forged. Exempt from the gate itself.",
     "status": "ACTIVE"
   },
   {
     "id": "item-13",
     "gameId": "game-1",
     "categoryId": "item-category-3",
-    "name": "Ioslayıcı",
+    "name": "Signal Jammer",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
     "itemCode": "ITM_013",
-    "description": "İnsanları iosluyor",
+    "description": "Scrambles the opposing signal.",
     "status": "ACTIVE"
   },
   {
@@ -143,10 +143,10 @@
     "id": "item-15",
     "gameId": "game-1",
     "categoryId": "item-category-3",
-    "name": "Androidleyici",
+    "name": "Circuit Bender",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
     "itemCode": "ITM_015",
-    "description": "Bunu da açıklim mi",
+    "description": "Bends circuits to its will.",
     "status": "ACTIVE"
   },
   {
@@ -164,7 +164,7 @@
     "name": "Momentum Lens",
     "imageUrl": "https://placehold.co/200x200?text=Momentum",
     "itemCode": "MOMENTUM_LENS",
-    "description": "Her 10 manual combo'da +1 CPS bonus kazanırsın.",
+    "description": "Every 10 manual combos grant a +1 APS bonus.",
     "status": "ACTIVE",
     "consumable": false,
     "metadata": {
@@ -184,7 +184,7 @@
     "name": "Prism Refractor",
     "imageUrl": "https://placehold.co/200x200?text=Prism",
     "itemCode": "PRISM_REFRACTOR",
-    "description": "Laser verimliliğini x1.5 artırır.",
+    "description": "Increases laser efficiency by x1.5.",
     "status": "ACTIVE",
     "consumable": false,
     "metadata": {
@@ -207,7 +207,7 @@
     "name": "Critical Overdrive",
     "imageUrl": "https://placehold.co/200x200?text=Critical",
     "itemCode": "CRITICAL_OVERDRIVE",
-    "description": "%5 ihtimalle x10 critical hit!",
+    "description": "5% chance of a x10 critical hit.",
     "status": "ACTIVE",
     "consumable": false,
     "metadata": {
@@ -238,4 +238,3 @@
     }
   }
 ]
-
