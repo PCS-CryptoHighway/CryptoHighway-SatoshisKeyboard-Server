@@ -40,7 +40,11 @@ jest.mock('../../src/core/config/redis', () => ({
 import prisma from '../../src/core/config/db';
 import { resetDatabase } from '../utils/resetDatabase';
 import { loadTranslations } from '../../src/core/i18n/content-hydrate';
-import { getUserItems, getUserItemById } from '../../src/features/user/item/user.item.service';
+import {
+  getUserItems,
+  getUserItemById,
+  getUserGameItems,
+} from '../../src/features/user/item/user.item.service';
 import { seedContentTranslations } from '../../src/seed/content-translation.seed';
 
 let userId = '';
@@ -66,6 +70,18 @@ beforeAll(async () => {
   });
   userId = user.id;
 
+  // Dalga-2 kanıtı için oyun bağı (getUserGameItems slug ile filtreler).
+  const game = await prisma.game.create({
+    data: {
+      name: 'Laser Focus Again',
+      description: 'test',
+      status: 'ACTIVE',
+      icon: '',
+      gameCode: 'LFA_I18N',
+      slug: 'lfa-i18n',
+    },
+  });
+
   // Seed'in gerçek eşleme yolu (itemCode) test edilsin diye kanonik kod.
   const translated = await prisma.item.create({
     data: {
@@ -74,6 +90,7 @@ beforeAll(async () => {
       imageUrl: '',
       description: 'A spear that carries the first light.',
       status: 'ACTIVE',
+      gameId: game.id,
     },
   });
   translatedItemId = translated.id;
@@ -146,6 +163,18 @@ describe('içerik i18n — envanter uçları', () => {
     expect(tr.description).toBe('İlk ışığı taşıyan mızrak.');
     const en = await getUserItemById(undefined, userItemId, 'en');
     expect(en.description).toBe('A spear that carries the first light.');
+  });
+
+  it('dalga-2: oyun teçhizat listesi (getUserGameItems) de TR konuşur', async () => {
+    const rows = await getUserGameItems(userId, 'lfa-i18n', 'tr');
+    const row = rows.find(r => r.itemCode === 'ITM_011')!;
+    expect(row.description).toBe('İlk ışığı taşıyan mızrak.');
+    expect(row.name).toBe('Spear of Dawn'); // [K] — ad tek dilde
+
+    const enRows = await getUserGameItems(userId, 'lfa-i18n', 'en');
+    expect(enRows.find(r => r.itemCode === 'ITM_011')!.description).toBe(
+      'A spear that carries the first light.',
+    );
   });
 
   it('seed idempotent — ikinci koşu satır çoğaltmaz, değer korunur', async () => {

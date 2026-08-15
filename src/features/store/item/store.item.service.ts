@@ -22,6 +22,7 @@ import { STORE_ITEM_CURSOR_DEFAULTS, STORE_ITEM_SORT_CFG } from './store.item.co
 import { emitPurchaseCompleted } from './store.item.event';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { sendNotificationEvent } from '../../notification/notification.queue';
+import { hydrateRows } from '../../../core/i18n/content-hydrate';
 
 export const createStoreItem = async (command: unknown) => {
   try {
@@ -81,7 +82,7 @@ export const createStoreItem = async (command: unknown) => {
   }
 };
 
-export const getStoreItem = async (id: string) => {
+export const getStoreItem = async (id: string, locale?: string) => {
   try {
     ensurePermission('storeItem/READ', { allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'] });
 
@@ -112,7 +113,7 @@ export const getStoreItem = async (id: string) => {
     }
 
     // StoreItem-uyumlu shape (eski caller'lar + bidStoreItem için)
-    return {
+    const view = {
       id: d.id,
       userItemId: d.reservedItemId ?? '',
       sellerId: d.userId,
@@ -130,6 +131,14 @@ export const getStoreItem = async (id: string) => {
       },
       seller: { id: d.user.id, username: d.user.username, avatarUrl: d.user.avatarUrl },
     };
+
+    // S-06 dalga-2 — vitrin ilanı da envanterle aynı dili konuşur
+    // (yalnız description; ad [K] tek dilde).
+    await hydrateRows('ITEM', locale, [view],
+      v => v.itemId,
+      (v, tr) => { if (tr.description) v.item.description = tr.description; });
+
+    return view;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'StoreItem');
@@ -292,7 +301,7 @@ export const purchaseStoreItem = async (storeItemId: string, buyerId: string) =>
   }
 };
 
-export const listStoreItem = async (req: ListItemRequest) => {
+export const listStoreItem = async (req: ListItemRequest, locale?: string) => {
   // 2026-07-16 — sort (asc|desc, fiyat) ve gameId parametreleri proxy
   // yeniden-yazımında (split-brain fix) sessizce düşmüştü: iOS'un fiyat
   // sıralama okları ve oyun sekmeleri çalışmıyordu.
@@ -375,7 +384,12 @@ export const listStoreItem = async (req: ListItemRequest) => {
     }));
     
     const filteredData = search ? mappedData.filter(m => m.name.toLowerCase().includes(String(search).toLowerCase())) : mappedData;
-    
+
+    // S-06 dalga-2 — Item-Terminal vitrini içerik i18n (tek toplu sorgu).
+    await hydrateRows('ITEM', locale, filteredData,
+      row => row.itemId,
+      (row, tr) => { if (tr.description) row.description = tr.description; });
+
     logger.info('storeItem.list.success.proxy', { count: filteredData.length });
     return { data: filteredData, cursor: null };
   } catch (error) {

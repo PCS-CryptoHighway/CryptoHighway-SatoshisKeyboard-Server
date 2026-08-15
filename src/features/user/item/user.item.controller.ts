@@ -59,7 +59,7 @@ export async function getUserItemByItemIdHandler(
 export async function getUserGameItemsHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const { id: userId, gameSlug } = req.params;
-    const result = await getUserGameItems(userId, gameSlug);
+    const result = await getUserGameItems(userId, gameSlug, req.locale);
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);

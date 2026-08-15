@@ -487,7 +487,11 @@ export async function transferUserItem(tx: TxOnly, cmd: unknown) {
   return { transferred: true, quantity };
 }
 
-export async function getUserGameItems(userId: string, game: string): Promise<UserGameItemView[]> {
+export async function getUserGameItems(
+  userId: string,
+  game: string,
+  locale?: string,
+): Promise<UserGameItemView[]> {
   try {
     logger.debug('user.game.items.get.start', { userId, game });
 
@@ -535,6 +539,12 @@ export async function getUserGameItems(userId: string, game: string): Promise<Us
     const availableItems = processedItems.filter(item => item.availableQuantity > 0);
 
     logger.info('user.game.items.get.success', { userId, game, count: availableItems.length });
+
+    // S-06 dalga-2 — LFA/oyun teçhizat listesi içerik i18n (map öncesi:
+    // view'da item id taşınmıyor, kaynak satırda erişilebilir).
+    await hydrateRows('ITEM', locale, availableItems,
+      it => it.item.id,
+      (it, tr) => { if (tr.description) it.item.description = tr.description; });
 
     return availableItems.map(item => ({
       id: item.id,

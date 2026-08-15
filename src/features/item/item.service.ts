@@ -11,6 +11,7 @@ import { ListResult, PageResult } from '../../core/rest/result';
 import { ensurePermission } from '../../core/services/permission.service';
 import { rulesService } from '../../core/services/rules.service';
 import { UserItemRemoveCtx } from './item.rule';
+import { hydrateRows } from '../../core/i18n/content-hydrate';
 
 /** Item oluşturma use-case'i. */
 export const createItem = async (data: unknown) => {
@@ -63,7 +64,7 @@ export const deleteItem = async (id: string) => {
 };
 
 /** Tekil item sorgusu. */
-export const getItem = async (id: string) => {
+export const getItem = async (id: string, locale?: string) => {
   try {
     ensurePermission('item/READ', { allowRoles: ['ADMIN', 'USER'] });
     logger.debug('item.get.start', { id });
@@ -84,11 +85,18 @@ export const getItem = async (id: string) => {
 
     const { category, game, categoryId, gameId, ...rest } = result;
 
-    return {
+    const view = {
       ...rest,
       category: category?.name ?? null,
       game: game?.name ?? null,
     };
+
+    // S-06 dalga-2 — item detayı (iOS GET /items/:id) içerik i18n.
+    await hydrateRows('ITEM', locale, [view],
+      v => v.id,
+      (v, tr) => { if (tr.description) v.description = tr.description; });
+
+    return view;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Item');
@@ -102,6 +110,7 @@ export const getItem = async (id: string) => {
  */
 export const listItem = async (
   req: ListItemRequest,
+  locale?: string,
 ): Promise<PageResult<Item> | ListResult<Item>> => {
   const { search, query, page, size, sort } = req.query;
   try {
@@ -115,6 +124,11 @@ export const listItem = async (
       }),
       prisma.item.count(),
     ]);
+
+    // S-06 dalga-2 — katalog listesi içerik i18n (EN yolunda sıfır sorgu).
+    await hydrateRows('ITEM', locale, items,
+      it => it.id,
+      (it, tr) => { if (tr.description) it.description = tr.description; });
 
     if (isPaged) {
       const safeSize = Math.max(size!, 1);

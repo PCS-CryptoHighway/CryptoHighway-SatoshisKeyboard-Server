@@ -56,7 +56,7 @@ export const getItemHandler = async (req: AuthRequest, res: Response, next: Next
   const { id } = req.params;
 
   try {
-    const result = await getItem(id);
+    const result = await getItem(id, req.locale);
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);
@@ -67,7 +67,7 @@ export const getItemHandler = async (req: AuthRequest, res: Response, next: Next
 export const listItemHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const query = listItemRequestSchema.parse({ query: req.query });
   try {
-    const result = await listItem(query);
+    const result = await listItem(query, req.locale);
     const model = await builder.toCollectionModel(result, query);
     res.status(200).json(model);
   } catch (error) {

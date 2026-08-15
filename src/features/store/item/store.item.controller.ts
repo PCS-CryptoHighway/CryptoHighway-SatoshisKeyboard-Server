@@ -55,7 +55,8 @@ export const deleteStoreItemHandler = async (
 export const getStoreItemHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
-    const result = await getStoreItem(id);
+    // S-06 — resolveLocale (Y-09) req.locale'i sağlar; ilan içeriği TR giydirilir.
+    const result = await getStoreItem(id, req.locale);
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);
@@ -69,7 +70,7 @@ export const listStoreItemsHandler = async (
 ) => {
   const query = listStoreItemsRequestSchema.parse({ query: req.query });
   try {
-    const result = await listStoreItem(query);
+    const result = await listStoreItem(query, req.locale);
     res.status(200).json(result);
   } catch (error) {
     next(error);
