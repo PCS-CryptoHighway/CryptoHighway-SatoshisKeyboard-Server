@@ -178,3 +178,20 @@ PulseLedger.refresh() trial tazelemesi + MergeMany aboneliği. Açılış artık
    build cihaza gitmeden flag açılırsa sinyal yine görünmez.
 2. `REFORGE_TRIAL_ENABLED` flag flip'i (upsertFlag + cache invalidate).
 Sıra: önce compile-flag kararı + build, sonra flag.
+
+## §K1-FLIP — Ultimate 10M→1M senkron reçetesi (2026-08-15)
+
+Karar kaydı: iOS 851c708 + iki `k1-ultimate-1m` branch'i (iOS f0ef2d4 +
+server). SIRA İHLAL EDİLEMEZ — hiçbir anda vitrin ile sunucu farklı
+konuşmaz (eb34e8e dersi):
+
+1. 1.3 build'i hazırlanırken: iOS `k1-ultimate-1m` çalışma dalına merge
+   → build → TestFlight → submission.
+2. 1.3 App Store'da **CANLI** olduğu an (Release basıldıktan sonra):
+   server `k1-ultimate-1m` main'e merge → `bash scripts/deploy.sh`.
+3. Aynı saat: ASC Ultimate abonelik açıklaması 10M→1M (EN+TR) +
+   `docs/asc-product-metadata.md:235,264` güncelle.
+4. Doğrulama: yeni Ultimate satın alımının grant'ı 1M (prod salt-okur) +
+   vitrin karşılaştırma şeridi 1M.
+1.2 döneminde satılan her Ultimate 10M sözleşmesiyle ONURLANDIRILIR —
+flip yalnız YENİ first-grant'ları etkiler (monthly zaten 1M, değişmiyor).
