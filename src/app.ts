@@ -74,6 +74,7 @@ import v3ExchangeRouter from './features/v3-exchange/exchange.route';
 import v3PromptRouter from './features/v3-prompt/prompt.route';
 import dailyChallengeRouter from './features/daily-challenge/daily-challenge.route';
 import dailyChallengeAdminRouter from './features/daily-challenge/daily-challenge.admin.route';
+import kpiAdminRouter from './features/analytics/kpi.admin.route';
 import { resolveLocale } from './middleware/resolveLocale';
 import landingRouter from './features/app/landing.route';
 
@@ -185,6 +186,7 @@ app.use('/caravan', caravanPublicRouter);
 // authenticator'dan ÖNCE mount edilir: Firebase user-auth İSTEMEZ; sadece
 // X-Admin-Secret header. iOS app bu route'lara erişmez.
 app.use('/admin', dailyChallengeAdminRouter);
+app.use('/admin', kpiAdminRouter); // Ö-5 — X-Admin-Secret kapılı KPI panosu
 
 app.use(authenticator);
 // 2. KATMAN — buradan sonrası kimliği doğrulanmış trafiktir; sınır artık IP'ye

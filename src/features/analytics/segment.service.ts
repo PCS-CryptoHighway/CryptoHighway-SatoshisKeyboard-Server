@@ -151,10 +151,20 @@ export async function rollupDailyKpi(): Promise<Record<string, number>> {
   const kpi: Record<string, number> = { dau: dauRows.length };
   for (const row of eventCounts) kpi[`events.${row.name}`] = row._count;
 
+  // Ö-5 (2026-08-15) — tek satır ÜZERİNE yazılıyordu, tarih serisi
+  // kayboluyordu. Artık günlük anahtar (kpi:daily:YYYY-MM-DD) seriyi
+  // saklar; 'kpi:daily' son günün aynası olarak geriye-uyumlu kalır.
+  const dateKey = prevStart.toISOString().slice(0, 10);
+  const payload = { date: dateKey, ...kpi };
+  await prisma.configuration.upsert({
+    where: { key: `kpi:daily:${dateKey}` },
+    update: { data: payload },
+    create: { key: `kpi:daily:${dateKey}`, data: payload },
+  });
   await prisma.configuration.upsert({
     where: { key: 'kpi:daily' },
-    update: { data: { date: prevStart.toISOString().slice(0, 10), ...kpi } },
-    create: { key: 'kpi:daily', data: { date: prevStart.toISOString().slice(0, 10), ...kpi } },
+    update: { data: payload },
+    create: { key: 'kpi:daily', data: payload },
   });
   logger.info('kpi.daily.rollup', kpi);
   return kpi;
