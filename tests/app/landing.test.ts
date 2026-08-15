@@ -42,6 +42,14 @@ describe('landing — kök sayfa', () => {
     expect(res.text).toContain('your seat is counted');
   });
 
+  it('paylaşım hijyeni: og:image + twitter kartı + favicon', async () => {
+    const res = await request(app).get('/');
+    expect(res.text).toContain('og:image');
+    expect(res.text).toContain('https://cryptohighway.app/og.png');
+    expect(res.text).toContain('summary_large_image');
+    expect(res.text).toContain("rel=\"icon\"");
+  });
+
   it('dürüstlük şeridi: no real money + App Store review durumu', async () => {
     const res = await request(app).get('/');
     expect(res.text).toContain('No real money');

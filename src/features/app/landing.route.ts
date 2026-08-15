@@ -45,6 +45,7 @@ const COPY = {
     title: 'CryptoHighway — Real prices. Fake money. Real discipline.',
     metaDesc:
       'A focus-training game in a simulated crypto world. Live prices, 100% simulated money. First 10,000 founders arrive with 3,000 Gold + full gear.',
+    ogTitle: 'CryptoHighway — It is going to hurt more.',
     rule: 'It is going to hurt more.',
     position: 'Real prices. Fake money. Real discipline.',
     sub: 'CryptoHighway is a focus-training game set in a simulated crypto world. Live BTC, ETH and SOL prices — and not a single real dollar.',
@@ -78,6 +79,7 @@ const COPY = {
     title: 'CryptoHighway — Gerçek fiyatlar. Sahte para. Gerçek disiplin.',
     metaDesc:
       'Simüle bir kripto dünyasında odak antrenmanı oyunu. Canlı fiyatlar, %100 simüle para. İlk 10.000 kurucu 3.000 Gold + tam teçhizatla gelir.',
+    ogTitle: 'CryptoHighway — It is going to hurt more.',
     rule: 'It is going to hurt more.',
     position: 'Gerçek fiyatlar. Sahte para. Gerçek disiplin.',
     sub: 'CryptoHighway, simüle bir kripto dünyasında geçen bir odak antrenmanı oyunu. Canlı BTC, ETH ve SOL fiyatları — ve tek bir gerçek dolar bile yok.',
@@ -131,6 +133,19 @@ function render(lang: 'en' | 'tr'): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${c.title}</title>
 <meta name="description" content="${c.metaDesc}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%232DD4A8' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%232DD4A8'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cryptohighway.app/">
+<meta property="og:site_name" content="CryptoHighway">
+<meta property="og:title" content="${c.ogTitle}">
+<meta property="og:description" content="${c.metaDesc}">
+<meta property="og:image" content="https://cryptohighway.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${c.ogTitle}">
+<meta name="twitter:description" content="${c.metaDesc}">
+<meta name="twitter:image" content="https://cryptohighway.app/og.png">
 <style>
   :root { --bg:#031822; --panel:#0a2230; --line:rgba(45,212,168,.25);
           --cyan:#2DD4A8; --amber:#FFC24B; --text:#dbe7ee; --muted:#7d95a3; }
