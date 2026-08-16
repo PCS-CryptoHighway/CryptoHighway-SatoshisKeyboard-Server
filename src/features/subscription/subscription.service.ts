@@ -468,6 +468,32 @@ async function updateAutoRenewStatus(originalTransactionId: string, isAutoRenewi
 /**
  * Kullanıcının aktif aboneliğini getirir.
  * Aktif abonelik: status = ACTIVE ve (expiresAt null veya expiresAt > now)
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * 🔴 SIRALAMA ÖLÇÜTÜ: "EN YENİ" DEĞİL, "EN YÜKSEK TIER" (T0-3, 2026-08-17)
+ *
+ * Burası ÇOKLU aktif aboneliği tek bir satıra indiriyor ve bu indirgeme
+ * eskiden `createdAt: 'desc'` ile yapılıyordu — yani **en son alınan**
+ * abonelik kazanıyordu, en çok ödenen değil.
+ *
+ * Çoklu aktif abonelik bir kenar durum DEĞİL, tasarımın sonucu: kurucu
+ * hediyesi **ömür boyu Basic** veriyor (`early-user-reward.service.ts`,
+ * 10.000 slot). Yani ücretli bir tier alan HER kurucuda iki aktif abonelik
+ * olur. Prod ölçümü (2026-08-17): 14 aktif abonelik / 13 kullanıcı, biri
+ * çift (Ultimate tier 4 + ömür boyu Basic tier 1) — ve kod DOĞRU cevabı
+ * yalnızca TESADÜFEN veriyordu, çünkü ücretli olan sonra oluşmuştu.
+ *
+ * Tesadüfün bozulduğu gerçek senaryo: downgrade/crossgrade. Ultimate'tan
+ * Basic'e geçen oyuncunun Ultimate'ı dönem sonuna kadar AKTİF kalır; eski
+ * sıralamada uygulama ona "Basic" derdi — ödediğinin altı. Ve
+ * `requireSubscription({ minTierLevel })` bir rotaya bağlandığı gün
+ * (bugün hiçbir rotada kullanılmıyor) o oyuncu ÖDEDİĞİ özellikten
+ * reddedilirdi.
+ *
+ * Kardeş fonksiyon `mission.progress.service.syncPaidTier` aynı soruyu
+ * ZATEN `max(tierLevel)` ile cevaplıyor (N-16). Çivilenen invaryant
+ * `paid-tier-sync.test.ts`teki ile aynıdır: **iki fonksiyon "bu oyuncunun
+ * aboneliği nedir" sorusuna farklı cevap veremez.**
  */
 export async function getUserActiveSubscription(userId: string) {
   try {
@@ -488,9 +514,10 @@ export async function getUserActiveSubscription(userId: string) {
           },
         },
       },
-      orderBy: {
-        createdAt: 'desc', // En yeni aboneliği getir
-      },
+      orderBy: [
+        { subscriptionPlan: { tierLevel: 'desc' } }, // ÖNCE: en çok ödenen kazanır
+        { createdAt: 'desc' }, // eşit tier'da: en yeni
+      ],
     });
 
     return subscription;
