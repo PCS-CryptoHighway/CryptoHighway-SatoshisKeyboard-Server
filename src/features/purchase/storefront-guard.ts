@@ -33,6 +33,8 @@ export interface StorefrontViolation {
     | 'subscriptionPlan'
     | 'offerTemplate'
     | 'seasonPremium'
+    // C1.7 — sezonun KENDİ görünürlüğü (yüzey→ürün değil, TAKVİM→görünürlük).
+    | 'seasonWindow'
     | 'topUp'
     | 'tierGrant'
     // N-27 — ürün kataloğunun KENDİ tutarlılığı (yüzey→ürün değil, ürün→ürün).
@@ -320,6 +322,115 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
       });
       blockedPackKeys.add(pack.key);
       blockedProductIds.add(pack.appleProductId);
+    }
+  }
+
+  // ── C1.7 seasonWindow — SEZON DEVRİ (2026-08-16)
+  //
+  // KÖR NOKTA: yukarıdaki C1.5 yalnız ZATEN GÖRÜNÜR sezonlara bakıyor
+  // (`active:true, status:'ACTIVE'`). Karanlığa devreden sezonu göremez.
+  //
+  // Mekanizma: `season-rollover.job` YALNIZ `status` yönetir — bitmiş sezonu
+  // ENDED, penceresi gelmiş SCHEDULED sezonu ACTIVE yapar. `active` bayrağı
+  // ise admin'in dark-launch kararıdır ve job ona DOKUNMAZ. `getActiveSeason`
+  // dört kapılıdır (status ACTIVE + active true + pencere). Yani `active:false`
+  // bir sezon devir gecesi ACTIVE olur ama oyuncuya GÖRÜNMEZ:
+  // Highway Pass — kataloğun tek TEKRARLAYAN gelir hattı — sessizce kararır.
+  // Sezon 1 tam olarak böyle kapandı: 61 ilerleme, 0 premium satış.
+  //
+  // Bu kural o sessizliği imkânsız kılar. İki hâl:
+  //   A) ÖNGÖRÜLÜ — görünür sezon 7 gün içinde bitiyor ve ardılı `active:false`
+  //      → ihlal BUGÜN yanar, devirden GÜNLER ÖNCE.
+  //   B) GERÇEKLEŞMİŞ — penceresi şu anı kapsayan ACTIVE sezon `active:false`
+  //      → karanlık zaten başlamış.
+  // İkisi de tek bir boolean ile söner; kural düzeltmeyi de söyler.
+  //
+  // Hiç sezon yoksa kural SUSAR (sistem kullanımda değil — yanlış alarm,
+  // kalkanı öldürür; RET düzeltmesinin dersi).
+  const SEZON_DEVIR_UYARI_MS = 7 * 24 * 60 * 60 * 1000;
+  const tumSezonlar = await prisma.seasonDefinition.findMany({
+    // orderBy ZORUNLU: sırasız findMany'de "görünür sezon" seçimi rastgele
+    // olur ve kalkan aynı veriye iki farklı cevap verebilir. Takvim işi,
+    // takvim sırasıyla okunur.
+    orderBy: { startsAt: 'asc' },
+    select: { code: true, status: true, active: true, startsAt: true, endsAt: true },
+  });
+  if (tumSezonlar.length > 0) {
+    const simdi = new Date();
+    const penceredeMi = (s: { startsAt: Date; endsAt: Date }, t: Date) =>
+      s.startsAt <= t && s.endsAt > t;
+
+    // B) karanlık BAŞLAMIŞ
+    for (const s of tumSezonlar) {
+      if (s.status === 'ACTIVE' && !s.active && penceredeMi(s, simdi)) {
+        violations.push({
+          kind: 'ÖLÜ_BUTON',
+          surface: 'seasonWindow',
+          id: s.code,
+          detail:
+            `sezon ACTIVE ve penceresi açık ama active=false → oyuncuya GÖRÜNMÜYOR; ` +
+            `Highway Pass hattı KARANLIK. Düzeltme: SeasonDefinition.active=true`,
+        });
+      }
+    }
+
+    // A) karanlığa GİDİYOR
+    const gorunur = tumSezonlar.find(
+      s => s.status === 'ACTIVE' && s.active && penceredeMi(s, simdi),
+    );
+    if (gorunur) {
+      const kalanMs = gorunur.endsAt.getTime() - simdi.getTime();
+      if (kalanMs <= SEZON_DEVIR_UYARI_MS) {
+        // Ardıl = takvimde SIRADAKİ sezon (tumSezonlar startsAt'e göre sıralı).
+        // `status` BİLEREK bakılmıyor: ardıl bugün SCHEDULED'dır, devir gecesi
+        // job onu ACTIVE yapar. Tek belirsiz bayrak `active`tir.
+        //
+        // ⚠ İLK YAZIMIN HATASI (aynı turda testle yakalandı): ardıl,
+        // "bitiş ANINI KAPSAYAN sezon" diye aranıyordu (startsAt <= endsAt).
+        // Bu, devrin MİLİSANİYE-TAM olmasını şart koşuyordu; seed iki sezonu
+        // ayrı `Date.now()` çağrılarıyla yazdığında ardıl birkaç ms geç
+        // başlıyor ve kalkan "ARDIL SEZON YOK" diye YANLIŞ alarm veriyordu.
+        // Kalkanın yanlış alarmı kalkanı öldürür (RET düzeltmesinin dersi).
+        // Doğru soru "tam mı yapışıyor" değil, "sıradaki sezon NE ve
+        // aralarında BOŞLUK var mı".
+        const DEVIR_TOLERANS_MS = 60_000; // saniyelik zamanlama gürültüsü boşluk değildir
+        const ardil = tumSezonlar.find(
+          s => s.code !== gorunur.code && s.endsAt > gorunur.endsAt,
+        );
+        const kalanGun = (kalanMs / 86_400_000).toFixed(1);
+        if (!ardil) {
+          violations.push({
+            kind: 'ÖLÜ_BUTON',
+            surface: 'seasonWindow',
+            id: gorunur.code,
+            detail:
+              `sezon ${kalanGun} gün sonra bitiyor ve ARDIL SEZON YOK → devir gecesi ` +
+              `Highway Pass hattı kararır. Düzeltme: ardıl sezon seed'lenir (scripts/seed-season-2.ts emsali)`,
+          });
+        } else if (!ardil.active) {
+          violations.push({
+            kind: 'ÖLÜ_BUTON',
+            surface: 'seasonWindow',
+            id: ardil.code,
+            detail:
+              `ardıl sezon ${kalanGun} gün sonra devralacak ama active=false → devir gecesi ` +
+              `status ACTIVE olur, oyuncuya GÖRÜNMEZ. Düzeltme: SeasonDefinition{code:${ardil.code}}.active=true`,
+          });
+        } else {
+          const boslukMs = ardil.startsAt.getTime() - gorunur.endsAt.getTime();
+          if (boslukMs > DEVIR_TOLERANS_MS) {
+            const boslukSaat = (boslukMs / 3_600_000).toFixed(1);
+            violations.push({
+              kind: 'ÖLÜ_BUTON',
+              surface: 'seasonWindow',
+              id: ardil.code,
+              detail:
+                `ardıl sezon hazır ama devirde ${boslukSaat} saatlik BOŞLUK var → o aralıkta ` +
+                `hiçbir sezon görünmez. Düzeltme: ardıl startsAt, ${gorunur.code}.endsAt'e zincirlenir`,
+            });
+          }
+        }
+      }
     }
   }
 

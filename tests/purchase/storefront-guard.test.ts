@@ -319,4 +319,110 @@ describe('D1 bellek kümeleri', () => {
 
     await prisma.storeProduct.deleteMany({ where: { appleProductId: 'com.test.retired' } });
   });
+  // ── C1.7 seasonWindow — SEZON DEVRİ (2026-08-16) ──────────────────────────
+  //
+  // Sezon 1 gerçeği: 61 ilerleme, 0 premium satış. Sebebi kod değildi —
+  // sezon kapandı, yerine görünür bir sezon GELMEDİ ve kimse fark etmedi.
+  // Bu blok o sessizliği kilitler: kalkan devirden GÜNLER ÖNCE bağırmalı.
+  const GUN = 24 * 60 * 60 * 1000;
+  const sezonSil = () =>
+    prisma.seasonDefinition.deleteMany({ where: { code: { startsWith: 'gtest_' } } });
+
+  async function sezonYarat(o: {
+    code: string; status: string; active: boolean; basMs: number; bitMs: number;
+  }) {
+    const simdi = Date.now();
+    return prisma.seasonDefinition.create({
+      data: {
+        code: o.code,
+        title: o.code,
+        status: o.status,
+        active: o.active,
+        startsAt: new Date(simdi + o.basMs),
+        endsAt: new Date(simdi + o.bitMs),
+      },
+    });
+  }
+
+  // Hem ÖNCE hem SONRA: kalıntı bir sezon 'görünür sezon' seçimini kaydırıp
+  // testi kararsız yapıyordu (aynı koşuda farklı test düşüyordu).
+  beforeEach(async () => {
+    await sezonSil();
+  });
+  afterEach(async () => {
+    await sezonSil();
+  });
+
+  it('C1.7-A: ardıl sezon active=false iken devir YAKLAŞIRKEN ihlal yanar', async () => {
+    // Prod'un 2026-08-16 tablosu: görünür sezon 3,8 gün sonra bitiyor,
+    // ardılı seed'li ve zincirli ama KARANLIK.
+    await sezonYarat({ code: 'gtest_s1', status: 'ACTIVE', active: true, basMs: -20 * GUN, bitMs: 3 * GUN });
+    await sezonYarat({ code: 'gtest_s2', status: 'SCHEDULED', active: false, basMs: 3 * GUN, bitMs: 33 * GUN });
+
+    const res = await runStorefrontAudit();
+    const v = res.violations.find(x => x.surface === 'seasonWindow' && x.id === 'gtest_s2');
+    expect(v).toBeDefined();
+    // Kural düzeltmeyi de SÖYLER — "bir şey bozuk" yetmez.
+    expect(v!.detail).toContain('active=true');
+  }, 30000);
+
+  it('C1.7-A: ardıl active=true ise ihlal YOK (tek boolean ihlali söndürür)', async () => {
+    await sezonYarat({ code: 'gtest_s1', status: 'ACTIVE', active: true, basMs: -20 * GUN, bitMs: 3 * GUN });
+    await sezonYarat({ code: 'gtest_s2', status: 'SCHEDULED', active: true, basMs: 3 * GUN, bitMs: 33 * GUN });
+
+    const res = await runStorefrontAudit();
+    expect(res.violations.filter(x => x.surface === 'seasonWindow')).toEqual([]);
+  }, 30000);
+
+  it('C1.7-A: ardıl HİÇ YOKSA da ihlal yanar (seed eksikliği sınıfı)', async () => {
+    await sezonYarat({ code: 'gtest_s1', status: 'ACTIVE', active: true, basMs: -20 * GUN, bitMs: 3 * GUN });
+
+    const res = await runStorefrontAudit();
+    const v = res.violations.find(x => x.surface === 'seasonWindow' && x.id === 'gtest_s1');
+    expect(v).toBeDefined();
+    expect(v!.detail).toContain('ARDIL SEZON YOK');
+  }, 30000);
+
+  it('C1.7-A: devir UZAKSA (7 günden fazla) kural SUSAR — yanlış alarm yok', async () => {
+    await sezonYarat({ code: 'gtest_s1', status: 'ACTIVE', active: true, basMs: -2 * GUN, bitMs: 28 * GUN });
+
+    const res = await runStorefrontAudit();
+    expect(res.violations.filter(x => x.surface === 'seasonWindow')).toEqual([]);
+  }, 30000);
+
+  it('C1.7-B: karanlık BAŞLAMIŞSA yakalanır (ACTIVE + pencere açık + active=false)', async () => {
+    // Devir gecesi rollover status'ü çevirdi, `active` çevrilmedi.
+    await sezonYarat({ code: 'gtest_s2', status: 'ACTIVE', active: false, basMs: -1 * GUN, bitMs: 29 * GUN });
+
+    const res = await runStorefrontAudit();
+    const v = res.violations.find(x => x.surface === 'seasonWindow' && x.id === 'gtest_s2');
+    expect(v).toBeDefined();
+    expect(v!.detail).toContain('GÖRÜNMÜYOR');
+  }, 30000);
+
+  it('C1.7: HİÇ sezon yoksa kural susar (sistem kullanımda değil)', async () => {
+    await sezonSil();
+    const res = await runStorefrontAudit();
+    expect(res.violations.filter(x => x.surface === 'seasonWindow')).toEqual([]);
+  }, 30000);
+  it('C1.7-A: ardıl zincirli ama BOŞLUK varsa boşluk yakalanır', async () => {
+    await sezonYarat({ code: 'gtest_s1', status: 'ACTIVE', active: true, basMs: -20 * GUN, bitMs: 3 * GUN });
+    // 6 saatlik boşluk: ardıl var, aktif, ama devirde kimse görünmüyor.
+    await sezonYarat({ code: 'gtest_s2', status: 'SCHEDULED', active: true, basMs: 3 * GUN + 6 * 60 * 60 * 1000, bitMs: 33 * GUN });
+
+    const res = await runStorefrontAudit();
+    const v = res.violations.find(x => x.surface === 'seasonWindow' && x.id === 'gtest_s2');
+    expect(v).toBeDefined();
+    expect(v!.detail).toContain('BOŞLUK');
+  }, 30000);
+
+  it('C1.7-A: milisaniyelik zamanlama gürültüsü BOŞLUK sayılmaz (yanlış alarm yok)', async () => {
+    // Seed iki sezonu ayrı Date.now() ile yazarsa ardıl birkaç ms geç başlar.
+    // Kalkanın ilk yazımı tam burada yanlış alarm veriyordu.
+    await sezonYarat({ code: 'gtest_s1', status: 'ACTIVE', active: true, basMs: -20 * GUN, bitMs: 3 * GUN });
+    await sezonYarat({ code: 'gtest_s2', status: 'SCHEDULED', active: true, basMs: 3 * GUN + 5, bitMs: 33 * GUN });
+
+    const res = await runStorefrontAudit();
+    expect(res.violations.filter(x => x.surface === 'seasonWindow')).toEqual([]);
+  }, 30000);
 });
