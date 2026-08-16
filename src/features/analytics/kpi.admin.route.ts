@@ -9,6 +9,7 @@
 import { Router } from 'express';
 import prisma from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
+import { computeFunnel } from './funnel.service';
 
 const router = Router();
 
@@ -46,8 +47,16 @@ router.get('/kpi', async (req, res, next) => {
         }),
       ]);
 
+    // KİŞİ BAZLI HUNİ (2026-08-16) — bu uç ham SAYI döndürüyordu ve dört
+    // sayının hiçbirini vermiyordu. `events.store_view = 23` bir kişinin 23
+    // kez bakması olabilir; nitekim öyleydi (3 kişi). Oran KÜMEDEN hesaplanır.
+    const funnel = await computeFunnel(
+      req.query.funnelDays ? Number(req.query.funnelDays) : undefined,
+    );
+
     res.send({
       ok: true,
+      funnel,
       live: {
         dauToday: dauToday.length,
         users: { total: userTotal, verified: userVerified },
