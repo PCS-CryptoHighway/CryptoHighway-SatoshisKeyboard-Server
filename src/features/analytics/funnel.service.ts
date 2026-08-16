@@ -46,6 +46,10 @@ import prisma from '../../core/config/db';
 /** Plan §ÖLÇÜM'ün dört sayısı + huninin kendisi. */
 export interface FunnelReport {
   base: number;
+  /** Simülatör olduğu KANITLI (sim=1) ve dışlanan kurulum sayısı. */
+  excludedSimulators: number;
+  /** `sim` bayrağı TAŞIMAYAN (eski build) kurulum — sınıflandırılamadı. */
+  unclassifiedInstalls: number;
   steps: Array<{ event: string; people: number; pct: number | null }>;
   numbers: {
     activation: Ratio;
@@ -142,6 +146,28 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
     }),
   ]);
 
+  // ── 🔴 SİMÜLATÖR AYRIMI (2026-08-16, CANLI BİR YANLIŞ TEŞHİSTEN SONRA)
+  //
+  // Bu servis ilk yazıldığında simülatörü gerçek cihazdan AYIRT ETMİYORDU.
+  // Sonuç ölçüldü ve ağırdı: `app_launch` 40 görünüyordu, gerçeği 24;
+  // `reached_game` 23 görünüyordu, gerçeği **8**; `store_view` 3 görünüyordu,
+  // gerçeği **1**. Yani paywall'un paydası üç kat şişikti ve "oyuna
+  // ulaşamama" oranı olduğundan HAFİF görünüyordu.
+  //
+  // Daha kötüsü: aynı kirlilik `unclean_shutdown` üzerinden "oturumların
+  // %70'i ölüyor" gibi bir teşhis ürettirdi; ölçüldüğünde çökmelerin
+  // 216/237'si simülatör, kalanı da deploy script'inin zorla sonlandırdığı
+  // geliştirme telefonuydu. Gerçek kullanıcıda çökme SIFIRDI.
+  //
+  // DERS (koda yazılıyor): bir metrik, ölçtüğü şeyi ÜRETEN aletten ayırt
+  // edemiyorsa okunmaz. Ölçüm aletinin kendisi de ölçüme dâhildir.
+  //
+  // Ayrım KANITA dayanır (`sim=1`, iOS'ta `targetEnvironment(simulator)` —
+  // derleme zamanı gerçeği). Bayrak TAŞIMAYAN eski kayıtlar SESSİZCE
+  // dışlanmaz ve sessizce dâhil de edilmez: sayılır ve raporda görünür.
+  const simulatorIds = new Set<string>();
+  const flaggedIds = new Set<string>();
+
   const sets = new Map<string, Set<string>>();
   const add = (event: string, id: string | null | undefined) => {
     if (!id) return;
@@ -159,6 +185,11 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
         : typeof meta.installId === 'string'
           ? meta.installId
           : null;
+    const sim = meta.sim;
+    if (id && (sim === '1' || sim === '0')) {
+      flaggedIds.add(id);
+      if (sim === '1') simulatorIds.add(id);
+    }
     if (event) add(event, id);
   }
   // ⚠ `installId` yoksa `u:<userId>`e düşülür — aynı kişinin İKİ kimlikle
@@ -166,6 +197,16 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
   // sayısı `fallbackIdentities` ile raporlanmaz çünkü N-17'den sonra bu dal
   // yalnız tarihsel kayıtlarda çalışır; yeni olayların hepsi installId taşır.
   for (const row of aeRows) add(row.name, row.installId ?? (row.userId ? `u:${row.userId}` : null));
+
+  // Kanıtlı simülatörler HER adımdan düşülür.
+  for (const s of sets.values()) {
+    for (const id of simulatorIds) s.delete(id);
+  }
+
+  const tumKimlikler = new Set<string>();
+  for (const s of sets.values()) for (const id of s) tumKimlikler.add(id);
+  let siniflanamayan = 0;
+  for (const id of tumKimlikler) if (!flaggedIds.has(id)) siniflanamayan++;
 
   const size = (e: string) => sets.get(e)?.size ?? 0;
   const base = size('app_launch');
@@ -208,6 +249,8 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
 
   return {
     base,
+    excludedSimulators: simulatorIds.size,
+    unclassifiedInstalls: siniflanamayan,
     steps,
     numbers: {
       activation: ratio(

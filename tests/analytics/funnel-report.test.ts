@@ -40,11 +40,11 @@ async function kullanici(id: string) {
   });
 }
 
-async function funnelOlayi(installId: string, event: string, at = gun(1)) {
+async function funnelOlayi(installId: string, event: string, at = gun(1), sim?: '0' | '1') {
   await prisma.uiErrorLog.create({
     data: {
       message: `funnel ${event}`,
-      meta: { event, install_id: installId, platform: 'ios' },
+      meta: { event, install_id: installId, platform: 'ios', ...(sim ? { sim } : {}) },
       createdAt: at,
     },
   });
@@ -164,6 +164,37 @@ describe('computeFunnel — kişi bazlı huni', () => {
     expect(r.numbers.monthTwoRetention.grantOnlySubs).toBe(1);
     expect(r.numbers.monthTwoRetention.readable).toBe(false);
     expect(r.numbers.monthTwoRetention.note).toContain('GRANT');
+  });
+
+  it('SİMÜLATÖRÜ dışlar — kanıtlı sim=1 hiçbir adımda sayılmaz', async () => {
+    // 🔴 CANLI YANLIŞ TEŞHİSİN ÇİVİSİ (2026-08-16): simülatör gerçek
+    // cihazdan ayrılmadığı için `reached_game` 8 yerine 23, `store_view`
+    // 1 yerine 3 görünüyordu — paywall'un paydası ÜÇ KAT şişikti.
+    await funnelOlayi('GERCEK', 'app_launch', gun(1), '0');
+    await funnelOlayi('GERCEK', 'reached_game', gun(1), '0');
+    await funnelOlayi('SIMU', 'app_launch', gun(1), '1');
+    await funnelOlayi('SIMU', 'reached_game', gun(1), '1');
+    await analyticsOlayi('SIMU', 'store_view');
+
+    const r = await computeFunnel();
+
+    expect(r.base).toBe(1); // 2 DEĞİL
+    expect(r.steps.find(s => s.event === 'reached_game')!.people).toBe(1);
+    expect(r.steps.find(s => s.event === 'store_view')!.people).toBe(0);
+    expect(r.excludedSimulators).toBe(1);
+  });
+
+  it('SINIFLANAMAYAN eski kaydı SESSİZCE saklamaz — sayıp raporlar', async () => {
+    // Bayraksız (eski build) kayıt sessizce dışlanmaz ve sessizce dâhil de
+    // edilmez: sayılır ve raporda görünür — "sessiz tavan yasağı".
+    await funnelOlayi('ESKI', 'app_launch');            // bayrak YOK
+    await funnelOlayi('YENI', 'app_launch', gun(1), '0'); // bayraklı
+
+    const r = await computeFunnel();
+
+    expect(r.base).toBe(2);
+    expect(r.unclassifiedInstalls).toBe(1);
+    expect(r.excludedSimulators).toBe(0);
   });
 
   it('sinceDays penceresi dışındaki olayları saymaz', async () => {
