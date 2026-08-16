@@ -48,6 +48,10 @@ export interface FunnelReport {
   base: number;
   /** Simülatör olduğu KANITLI (sim=1) ve dışlanan kurulum sayısı. */
   excludedSimulators: number;
+  /** Debug build olduğu KANITLI (dbg=1) ve dışlanan kurulum — geliştirme
+   *  telefonu. TestFlight/App Store DAİMA Release koşar, yani bu ayrım
+   *  gerçek kullanıcıyı hiçbir zaman düşürmez. */
+  excludedDebugBuilds: number;
   /** `sim` bayrağı TAŞIMAYAN (eski build) kurulum — sınıflandırılamadı. */
   unclassifiedInstalls: number;
   steps: Array<{ event: string; people: number; pct: number | null }>;
@@ -166,6 +170,7 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
   // derleme zamanı gerçeği). Bayrak TAŞIMAYAN eski kayıtlar SESSİZCE
   // dışlanmaz ve sessizce dâhil de edilmez: sayılır ve raporda görünür.
   const simulatorIds = new Set<string>();
+  const debugIds = new Set<string>();
   const flaggedIds = new Set<string>();
 
   const sets = new Map<string, Set<string>>();
@@ -186,10 +191,15 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
           ? meta.installId
           : null;
     const sim = meta.sim;
+    const dbg = meta.dbg;
     if (id && (sim === '1' || sim === '0')) {
       flaggedIds.add(id);
       if (sim === '1') simulatorIds.add(id);
     }
+    // `device-deploy.sh` geliştirme telefonunu HER koşuda ön plandayken zorla
+    // sonlandırır → gerçek çökmeden ayırt edilemeyen `unclean_shutdown`.
+    // Ayrım derleme zamanında: TestFlight/App Store DAİMA Release.
+    if (id && dbg === '1') debugIds.add(id);
     if (event) add(event, id);
   }
   // ⚠ `installId` yoksa `u:<userId>`e düşülür — aynı kişinin İKİ kimlikle
@@ -201,6 +211,7 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
   // Kanıtlı simülatörler HER adımdan düşülür.
   for (const s of sets.values()) {
     for (const id of simulatorIds) s.delete(id);
+    for (const id of debugIds) s.delete(id);
   }
 
   const tumKimlikler = new Set<string>();
@@ -250,6 +261,7 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
   return {
     base,
     excludedSimulators: simulatorIds.size,
+    excludedDebugBuilds: debugIds.size,
     unclassifiedInstalls: siniflanamayan,
     steps,
     numbers: {

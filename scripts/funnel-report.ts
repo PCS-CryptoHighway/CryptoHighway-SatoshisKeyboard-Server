@@ -40,6 +40,7 @@ async function main(): Promise<void> {
   // GİZLENMEZ; sıfıra inene kadar her okumada gözün önünde durur.
   console.log(
     `    🖥  dışlanan simülatör: ${r.excludedSimulators}` +
+      `  ·  🛠 dışlanan geliştirme build'i: ${r.excludedDebugBuilds}` +
       `  ·  ⚠ sınıflanamayan (eski build, bayraksız): ${r.unclassifiedInstalls}` +
       (r.unclassifiedInstalls > 0
         ? `\n    → bu ${r.unclassifiedInstalls} kurulum simülatör OLABİLİR; yeni build yayıldıkça sayı sıfıra iner.`

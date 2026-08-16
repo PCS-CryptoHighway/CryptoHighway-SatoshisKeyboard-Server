@@ -40,11 +40,23 @@ async function kullanici(id: string) {
   });
 }
 
-async function funnelOlayi(installId: string, event: string, at = gun(1), sim?: '0' | '1') {
+async function funnelOlayi(
+  installId: string,
+  event: string,
+  at = gun(1),
+  sim?: '0' | '1',
+  dbg?: '0' | '1',
+) {
   await prisma.uiErrorLog.create({
     data: {
       message: `funnel ${event}`,
-      meta: { event, install_id: installId, platform: 'ios', ...(sim ? { sim } : {}) },
+      meta: {
+        event,
+        install_id: installId,
+        platform: 'ios',
+        ...(sim ? { sim } : {}),
+        ...(dbg ? { dbg } : {}),
+      },
       createdAt: at,
     },
   });
@@ -207,4 +219,21 @@ describe('computeFunnel — kişi bazlı huni', () => {
     expect(hepsi.base).toBe(2);
     expect(sonHafta.base).toBe(1);
   });
+  it('GELİŞTİRME BUILD\'İNİ de dışlar (dbg=1) — deploy gürültüsü sayılmaz', async () => {
+    // `device-deploy.sh` telefonu HER koşuda ön plandayken zorla sonlandırır
+    // → gerçek çökmeden ayırt edilemeyen `unclean_shutdown`. Dün tam bu
+    // yüzden "%70 oturum ölüyor" diye yanlış teşhis kondu. TestFlight ve
+    // App Store DAİMA Release koşar, yani bu ayrım gerçek kullanıcıyı
+    // hiçbir zaman düşürmez.
+    await funnelOlayi('GERCEK2', 'app_launch', gun(1), '0', '0');
+    await funnelOlayi('DEVPHONE', 'app_launch', gun(1), '0', '1');
+    await funnelOlayi('DEVPHONE', 'reached_game', gun(1), '0', '1');
+
+    const r = await computeFunnel();
+
+    expect(r.base).toBe(1);
+    expect(r.steps.find(s => s.event === 'reached_game')!.people).toBe(0);
+    expect(r.excludedDebugBuilds).toBe(1);
+  });
+
 });
