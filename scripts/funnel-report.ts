@@ -32,8 +32,20 @@ async function main(): Promise<void> {
 
   console.log(
     `\n═══ KİŞİ BAZLI HUNİ${days ? ` — son ${days} gün` : ' — tüm zaman'}` +
-      `  ·  taban ${r.base} kurulum (app_launch)\n`,
+      `  ·  taban ${r.base} kurulum (app_launch)`,
   );
+  // ⚠ VERİNİN GÜVENİ ÖNCE YAZILIR (2026-08-16). Bu rapor bir kez
+  // simülatörleri "kurulum" saydı ve `store_view` paydasını ÜÇ KAT şişirdi.
+  // Ayrım artık kanıta dayanıyor ama eski kayıtlarda bayrak YOK — o sayı
+  // GİZLENMEZ; sıfıra inene kadar her okumada gözün önünde durur.
+  console.log(
+    `    🖥  dışlanan simülatör: ${r.excludedSimulators}` +
+      `  ·  ⚠ sınıflanamayan (eski build, bayraksız): ${r.unclassifiedInstalls}` +
+      (r.unclassifiedInstalls > 0
+        ? `\n    → bu ${r.unclassifiedInstalls} kurulum simülatör OLABİLİR; yeni build yayıldıkça sayı sıfıra iner.`
+        : ''),
+  );
+  console.log('');
   let prev: number | null = null;
   for (const s of r.steps) {
     // Adım-adım DÜŞÜŞ de basılır: en büyük sızıntı toplam yüzdeden değil,
