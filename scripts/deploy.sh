@@ -53,7 +53,7 @@ if [ "${1:-}" != "--server" ]; then
   # (2026-08-09'daki ikinci tsc tam böyle doğdu: eski script --server'ı
   # tanımayıp build'e girdi).
   ssh -i "$PEM" -o ConnectTimeout=20 -o ServerAliveInterval=15 "$SERVER" \
-    "cd $REMOTE_DIR && git pull --ff-only 2>&1 | tail -1 && bash scripts/deploy.sh --server"
+    "cd $REMOTE_DIR && git pull --ff-only && bash scripts/deploy.sh --server"
   exit 0
 fi
 
@@ -61,7 +61,16 @@ fi
 cd "$(dirname "$0")/.."
 
 echo "== S1 git pull (ff-only) =="
-git pull --ff-only 2>&1 | tail -1
+# ⚠ `| tail -1` BURADAN SÖKÜLDÜ (2026-08-16, canlı olay). git, "Updating
+# X..Y" satırını stdout'a, "error: … Aborting"ı stderr'e yazar; `2>&1 | tail -1`
+# ikisini karıştırıp SON satır olarak "Updating"i gösterebiliyor — yani
+# BAŞARISIZ bir pull EKRANDA BAŞARILI görünüyordu. Bugün tam bu oldu:
+# sunucuda `scripts/open-season-2.ts` izlenmeyen bir kopya olarak duruyordu
+# (önceki turda elle scp edilmiş, sonra repo'ya girmiş), pull "would be
+# overwritten by merge" diye ABORT etti, script "Updating…" bastı ve deploy
+# sessizce yarım kaldı — üstelik `pipefail` de `tail` yüzünden tetiklenmedi.
+# Kural: KAPININ ÇIKTISI KISALTILMAZ. Hata görünür olmalı.
+git pull --ff-only
 
 echo "== S2 prisma generate (hafif, koşulsuz — client/şema uyumu) =="
 NODE_OPTIONS=--max-old-space-size=512 nice -n 19 npx prisma generate 2>&1 | tail -1
