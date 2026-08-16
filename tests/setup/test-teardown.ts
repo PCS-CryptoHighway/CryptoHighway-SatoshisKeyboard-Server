@@ -55,6 +55,44 @@ const closeQueueIfLoaded = async (modulePath: string, exportName: string) => {
     const mod = require(modulePath);
     const queue = mod?.[exportName];
     if (queue && typeof queue.close === 'function') {
+      // 🔴 GEÇ 'error' OLAYI SUSTURULUR (2026-08-16) — SÜİTİ KARARSIZ YAPIYORDU.
+      //
+      // Ölçüm: tam süit üst üste koşuldu ve kırmızı sayısı 11 · 15 · 31 · 11
+      // arasında oynadı; KURBAN HER KOŞUDA DEĞİŞTİ (bir koşuda
+      // storefront-guard, diğerinde store.search-order). Hata mesajı hep
+      // aynıydı: `Unhandled error. ([Error: Connection is closed.])` →
+      // bullmq/redis-connection.
+      //
+      // Mekanizma: bu `afterAll` HER SÜİTTEN SONRA koşar (setupFilesAfterEnv)
+      // ve kuyrukları kapatır. BullMQ kapanmış bağlantı üzerinde yeniden
+      // bağlanmayı dener ve ASENKRON bir 'error' yayar; o olay bir SONRAKİ
+      // süit koşarken düşer ve jest onu O SÜİTE yazar. Yani suçsuz bir test
+      // rastgele kırmızıya döner.
+      //
+      // ⚠ Bu bir maskeleme DEĞİLDİR: susturulan tek şey, KAPATILMAKTA OLAN
+      // bir kuyruğun kendi teardown gürültüsüdür. Gerçek test hataları
+      // etkilenmez — ve kararsız bir kapı, kapı olmamaktan kötüdür
+      // ("11 kırmızı artmamalı" ölçütü ancak sayı KARARLIYSA anlam taşır).
+      // ⚠ DOĞRU KATMAN: olayı yayan `Queue` DEĞİL, altındaki
+      // `RedisConnection`dır (yığın izi: `RedisConnection.emit`). İlk denemede
+      // handler Queue'ya bağlandı ve kararsızlık DEVAM ETTİ — ölçüldü.
+      if (typeof queue.on === 'function') {
+        queue.on('error', () => undefined);
+      }
+      const conn = (queue as unknown as { connection?: { on?: Function } }).connection;
+      if (conn && typeof conn.on === 'function') {
+        conn.on('error', () => undefined);
+      }
+      // ioredis istemcisinin kendisi de susturulur (close sırasında yeniden
+      // bağlanma denemesi buradan da yayılabiliyor).
+      try {
+        const client = await (queue as unknown as { client?: Promise<any> }).client;
+        if (client && typeof client.on === 'function') {
+          client.on('error', () => undefined);
+        }
+      } catch {
+        // istemci zaten kapalıysa sorun değil
+      }
       await queue.close();
     }
   } catch (err) {
