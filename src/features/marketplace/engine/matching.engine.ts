@@ -22,6 +22,42 @@ type MatchResult = {
 };
 
 /**
+ * REZERVE STOĞUN DÜŞÜMÜ — KOŞULLU. (2026-08-17)
+ *
+ * Bu dosyada üç yerde stok düşülüyordu ve üçü de `update({ where: { id } })`
+ * biçimindeydi: `decrement` atomiktir ama **negatife düşmeyi engellemez.**
+ * Yani stoğun var olduğunun TEK garantisi, emir açılırken yapılan rezervasyon
+ * kontrolüydü — ve o kontrol bugüne dek kilitsizdi
+ * (`market.deployment.service.ts`, aynı turda düzeltildi: aynı 1 birimlik stok
+ * için 25 turun 24'ünde İKİ ilan birden açılabiliyordu).
+ *
+ * İkisi birleşince zarar "iki ilan" değil **tek birimden İKİ TESLİMAT**tı:
+ * satıcının `quantity`si negatife iner, ikinci alıcı sahip olunmayan bir item
+ * alır — envanter enflasyonu. Kök neden kapandı; burası ONUN ARKASINDAKİ ÇİVİ.
+ *
+ * ⚠ Neden `throw` güvenli: eşleştirme kuyruğu **emir başına** job koşuyor
+ * (`market.deployment.worker.ts` → `job.data.orderId`), yani bir emrin
+ * başarısızlığı diğerlerini kilitlemez — N-26'nın "baş-hattı tıkanması"
+ * dersi burada geçerli değil. Transaction geri alınır, emir açık kalır,
+ * ihlal LOGA düşer; sessizce item basmaktan sonsuz kez iyidir.
+ */
+async function dusRezerveStok(
+  tx: TxOnly,
+  userItemId: string,
+  miktar: number,
+  baglam: Record<string, unknown>,
+): Promise<void> {
+  const sonuc = await tx.userItem.updateMany({
+    where: { id: userItemId, quantity: { gte: miktar } },
+    data: { quantity: { decrement: miktar } },
+  });
+  if (sonuc.count === 0) {
+    logger.error('marketplace.fill.stock_invariant_violated', { userItemId, miktar, ...baglam });
+    throw new Error(`STOCK_INVARIANT_VIOLATED userItem=${userItemId} need=${miktar}`);
+  }
+}
+
+/**
  * Order Book'tan karşı emirleri bulur ve eşleştirir.
  * Optimistic Concurrency Control ile çakışma önlenir.
  *
@@ -234,9 +270,9 @@ export async function matchOrder(
             data: { consumedQuantity: { increment: quoteQty } },
           });
 
-          await tx.userItem.update({
-            where: { id: order.reservedItemId },
-            data: { quantity: { decrement: quoteQty } },
+          await dusRezerveStok(tx, order.reservedItemId, quoteQty, {
+            orderId: order.id,
+            rol: 'BUY_QUOTE_current',
           });
         }
       } else {
@@ -247,9 +283,9 @@ export async function matchOrder(
             data: { consumedQuantity: { increment: quoteQty } },
           });
 
-          await tx.userItem.update({
-            where: { id: opposite.reservedItemId },
-            data: { quantity: { decrement: quoteQty } },
+          await dusRezerveStok(tx, opposite.reservedItemId, quoteQty, {
+            orderId: opposite.id,
+            rol: 'BUY_QUOTE_opposite',
           });
         }
       }
@@ -283,9 +319,9 @@ export async function matchOrder(
       });
 
       // Deduct from Seller Inventory
-      await tx.userItem.update({
-        where: { id: sellOrder.reservedItemId },
-        data: { quantity: { decrement: matchQty } },
+      await dusRezerveStok(tx, sellOrder.reservedItemId, matchQty, {
+        orderId: sellOrder.id,
+        rol: 'SELL_base',
       });
     }
 

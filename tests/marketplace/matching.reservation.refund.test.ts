@@ -1151,3 +1151,67 @@ describe('INV-8 — getMarketQuote kayma sınırını YANSITIR (tahmin = gerçek
     expect(Number(buyNoCap.estimatedTotal)).toBe(408);
   });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * INV-9 · DOLUM, SAHİP OLUNMAYAN STOĞU BASAMAZ (2026-08-17)
+ *
+ * Bu nöbetçi bir yarış testinin ARDINDAN doğdu. `createMarketDeployment`ın
+ * rezervasyon kapısı kilitsizdi: aynı 1 birimlik stok için iki eşzamanlı ilan
+ * 25 turun 24'ünde İKİSİ DE açılıyordu (ölçüldü). Kök neden kapandı
+ * (`market.deployment.service.ts`, UserItem satır kilidi).
+ *
+ * Ama zararın BÜYÜDÜĞÜ yer burasıydı: dolum stoğu
+ * `update({ where: { id } , decrement })` ile düşüyordu — `decrement` atomiktir
+ * ama NEGATİFE DÜŞMEYİ ENGELLEMEZ. İki ilan dolunca satıcının `quantity`si
+ * -1'e iner ve alıcıya `upsert + increment` ile **sahip olunmayan bir item
+ * BASILIR**. Yani hata "iki ilan" değil, tek birimden İKİ TESLİMAT'tı.
+ *
+ * Test ihlali KASTEN kurar (rezervasyon var, stok yok) — çünkü doğru kodda bu
+ * durum oluşamaz ve nöbetçi ancak böyle sınanabilir. Beklenen: dolum PATLAR,
+ * transaction geri alınır, alıcıya HİÇBİR ŞEY geçmez, satıcı negatife inmez.
+ */
+describe('INV-9 — dolum sahip olunmayan stoğu BASMAZ', () => {
+  it('rezervasyon var ama stok yoksa eşleşme patlar; item BASILMAZ, bakiye negatife inmez', async () => {
+    const maker = await mkUser('i9m');
+    const buyer = await mkUser('i9b');
+    const { base, pair } = await mkP1xPair('i9');
+    await giveItem(maker, base.id, 1);
+
+    const ask = await createMarketDeployment({
+      userId: maker,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '5',
+      quantity: 1,
+    });
+
+    // İHLALİ KUR: rezervasyon yerinde kalır, stok elden çıkar. Kilitsiz kapının
+    // ürettiği "ikinci ilan" durumunun dolum anındaki birebir karşılığı.
+    await prisma.userItem.updateMany({
+      where: { userId: maker, itemId: base.id, level: 0 },
+      data: { quantity: 0 },
+    });
+
+    const buy = await createMarketDeployment({
+      userId: buyer,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '5',
+      quantity: 1,
+    });
+
+    await expect(runMatch(buy.data.id, pair.id)).rejects.toThrow('STOCK_INVARIANT_VIOLATED');
+
+    // Alıcıya HİÇBİR ŞEY geçmedi (transaction geri alındı).
+    expect(await itemQty(buyer, base.id)).toBe(0);
+    // Satıcı negatife inmedi.
+    expect(await itemQty(maker, base.id)).toBe(0);
+    // Dolum kaydı oluşmadı.
+    expect(await fills(buy.data.id)).toEqual([]);
+    // Emir açık kaldı — worker yeniden deneyebilir.
+    expect((await orderRow(ask.data.id)).status).toBe('OPEN');
+  });
+});
