@@ -228,4 +228,35 @@ describe('POST /purchases — type: PACK', () => {
       }
     }, 30000);
   });
+  it('🔴 UCUZ MAKBUZLA PAHALI ÜRÜN ALINAMAZ (fraud grant kapısı)', async () => {
+    // `purchase.service.ts:329` — Apple'ın imzalı transaction'ından dönen
+    // GERÇEK productId, istemcinin iddia ettiği ürünle aynı olmalı. Yoksa
+    // $0.99'luk gerçek bir makbuzla $44.99'luk ürün talep edilebilir.
+    //
+    // ⚠ BU KAPI BUGÜNE DEK SINANAMIYORDU (2026-08-16 bulgusu): mock adaptör
+    // istenen productId'yi AYNEN geri döndürüyordu, yani uyuşmazlık test
+    // ortamında ateşlenmesi İMKÂNSIZDI. Koruma vardı ama ÇİVİSİ YOKTU — bir
+    // refactor onu silse bütün süit yine yeşil kalırdı. Mock'a `mismatch:`
+    // yolu eklendi (fail/invalid/tx: önekleriyle aynı ev deseni).
+    const before = await prisma.purchase.count({
+      where: { userId: user.localId, type: 'PACK' },
+    });
+
+    // İstemci PACK_APPLE_ID iddia ediyor; sağlayıcı BAŞKA ürün döndürüyor.
+    const res = await buyPack({
+      packProductId: PACK_APPLE_ID,
+      receipt: 'mismatch:com.cryptohighway.test.some.cheap.item',
+    });
+
+    expect(res.status).toBe(400);
+    expect(JSON.stringify(res.body)).toContain('PURCHASE_VALIDATION_ERROR');
+
+    // VE HİÇBİR ŞEY GRANT EDİLMEMELİ — 400 dönüp yine de yazan bir yol,
+    // 200 dönmekten farksızdır.
+    const after = await prisma.purchase.count({
+      where: { userId: user.localId, type: 'PACK' },
+    });
+    expect(after).toBe(before);
+  }, 30000);
+
 });

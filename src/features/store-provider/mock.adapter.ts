@@ -58,6 +58,37 @@ export class MockStoreAdapter implements IStoreAdapter {
 
     logger.info('MOCK ADAPTER: Başarılı satın alım simülasyonu.');
 
+    // 🔴 UYUŞMAZLIK SİMÜLASYONU (2026-08-16) — bir KAPININ ÇİVİSİ İÇİN.
+    //
+    // `purchase.service.ts:329` şu bütünlük kapısını taşıyor: Apple'ın imzalı
+    // transaction'ından dönen GERÇEK productId, istemcinin iddia ettiği ürünle
+    // aynı olmalı. Yoksa ucuz bir GERÇEK makbuzla pahalı ürün talep edilebilir
+    // (fraud grant) — kataloğun en pahalı ürünü $44.99, en ucuzu $0.99.
+    //
+    // Ama bu mock, istenen productId'yi AYNEN geri döndürüyordu: kapı test
+    // ortamında ateşlenmesi İMKÂNSIZDI. Yani koruma vardı ama ÇİVİSİ YOKTU —
+    // bir refactor onu silse bütün süit yine yeşil kalırdı.
+    //
+    // `mismatch:<gerçekÜrün>` öneki, Apple'ın BAŞKA bir ürün döndürdüğü
+    // durumu sürülebilir kılar. Ev deseni korunuyor (`fail`/`invalid`/`tx:`
+    // önekleriyle aynı mantık); diğer receipt'lerde davranış AYNEN.
+    const mismatchPrefix = 'mismatch:';
+    if (receiptToken.startsWith(mismatchPrefix)) {
+      const gercekUrun = receiptToken.slice(mismatchPrefix.length) || 'mock_other_product';
+      logger.warn('MOCK ADAPTER: ÜRÜN UYUŞMAZLIĞI simülasyonu.', {
+        istenen: productId,
+        saglayicininDondurdugu: gercekUrun,
+      });
+      return {
+        success: true,
+        isValid: true,
+        transactionId: `mock_mismatch_${gercekUrun}`,
+        productId: gercekUrun, // ← istenenden FARKLI
+        originalTransactionId: `orig_mock_mismatch_${gercekUrun}`,
+        isTest: true,
+      };
+    }
+
     const finalProductId = productId || receiptToken || 'mock_topup_10';
 
     // İdempotency testleri için DETERMİNİSTİK yol: receipt "tx:" önekiyle
