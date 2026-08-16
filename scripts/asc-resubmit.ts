@@ -1,0 +1,169 @@
+/**
+ * İNCELEMEDEKİ SÜRÜMÜN BUILD'İNİ DEĞİŞTİR — ön kontrol + tek komut.
+ *
+ *   ön kontrol (HİÇBİR ŞEY YAZMAZ):
+ *     npx tsx scripts/asc-resubmit.ts
+ *   gerçek koşum:
+ *     ALLOW_WRITE=1 npx tsx scripts/asc-resubmit.ts
+ *   başka build:
+ *     TARGET_BUILD=246 ALLOW_WRITE=1 npx tsx scripts/asc-resubmit.ts
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * NEDEN VAR (2026-08-16 ölçümü)
+ *
+ * Apple kuyruğundaki gönderim **build 242**'yi taşıyor (yüklendi
+ * 2026-08-14T20:33Z, gönderildi 22:57Z). O tarihten SONRA 39 commit indi ve
+ * bunlardan biri COMPLIANCE sınıfı:
+ *
+ *   70f9bdb — "3.1.5(a) CANLI BOŞLUK: SIMULATED filigranı iki grafik
+ *              yüzeyinde YOKTU" (CoinDetailView + ProView; üçü de canlı
+ *              Binance verisi çiziyor)
+ *
+ * Yani reviewer'ın açacağı build'de, "bu gerçek borsa değil" sinyali iki
+ * grafik ekranında eksik. Fix 28 saat SONRA indi ve 243/244/245'te var.
+ *
+ * ⚠ BEDELİ VAR: incelemeden çıkarmak KUYRUK SIRASINI SIFIRLAR. Gönderim
+ * 32+ saattir bekliyor; Apple medyanı ~24 saat, yani her an incelenebilir.
+ * Bu yüzden script varsayılan olarak HİÇBİR ŞEY YAPMAZ ve karar Reader'ındır.
+ *
+ * SIRA (ASC'nin izin verdiği tek yol):
+ *   1. appStoreVersionSubmission DELETE   → sürüm incelemeden çıkar
+ *   2. appStoreVersions/{id}/relationships/build PATCH → yeni build bağlanır
+ *   3. appStoreVersionSubmissions POST    → yeniden gönderilir
+ */
+
+import fs from 'fs';
+import path from 'path';
+import jwt from 'jsonwebtoken';
+
+const API = 'https://api.appstoreconnect.apple.com';
+const APP_ID = '6758083635';
+
+function token(): string {
+  const keyId = process.env.ASC_KEY_ID;
+  const issuerId = process.env.ASC_ISSUER_ID;
+  if (!keyId || !issuerId) {
+    console.error('🔴 ASC_KEY_ID / ASC_ISSUER_ID yok — auth env dosyasını source et.');
+    process.exit(1);
+  }
+  const keyPath = path.resolve(
+    process.cwd(),
+    process.env.ASC_KEY_PATH ?? `secrets/AuthKey_${keyId}.p8`,
+  );
+  if (!fs.existsSync(keyPath)) {
+    console.error(`🔴 Anahtar dosyası yok: ${keyPath}`);
+    process.exit(1);
+  }
+  return jwt.sign(
+    { iss: issuerId, aud: 'appstoreconnect-v1', exp: Math.floor(Date.now() / 1000) + 900 },
+    fs.readFileSync(keyPath),
+    { algorithm: 'ES256', keyid: keyId },
+  );
+}
+
+async function call(t: string, method: string, url: string, body?: unknown) {
+  const res = await fetch(API + url, {
+    method,
+    headers: { Authorization: `Bearer ${t}`, 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await res.text();
+  return { status: res.status, json: text ? JSON.parse(text) : null };
+}
+
+async function main(): Promise<void> {
+  const write = process.env.ALLOW_WRITE === '1';
+  const hedef = process.env.TARGET_BUILD ?? '245';
+  console.log(
+    write
+      ? '== GERÇEK KOŞUM (ALLOW_WRITE=1) — sürüm incelemeden ÇIKARILACAK =='
+      : '== ÖN KONTROL — hiçbir şey yazılmaz (yazmak için ALLOW_WRITE=1) ==',
+  );
+
+  const t = token();
+
+  const vers = await call(t, 'GET', `/v1/apps/${APP_ID}/appStoreVersions?limit=5`);
+  const ver = (vers.json?.data ?? []).find(
+    (v: any) => v.attributes.appStoreState !== 'READY_FOR_SALE',
+  );
+  if (!ver) {
+    console.error('🔴 Açık sürüm yok.');
+    process.exitCode = 1;
+    return;
+  }
+  console.log(`\n  sürüm ${ver.attributes.versionString}  state=${ver.attributes.appStoreState}`);
+
+  const cur = await call(t, 'GET', `/v1/appStoreVersions/${ver.id}/build?fields[builds]=version`);
+  const curV = cur.json?.data?.attributes?.version;
+  console.log(`  şu an bağlı build : ${curV ?? '(yok)'}`);
+
+  const blist = await call(
+    t,
+    'GET',
+    `/v1/builds?filter[app]=${APP_ID}&limit=20&sort=-uploadedDate&fields[builds]=version,processingState,expired`,
+  );
+  const yeni = (blist.json?.data ?? []).find((b: any) => String(b.attributes.version) === hedef);
+  if (!yeni) {
+    console.error(`🔴 build ${hedef} bulunamadı.`);
+    process.exitCode = 1;
+    return;
+  }
+  const ok = yeni.attributes.processingState === 'VALID' && !yeni.attributes.expired;
+  console.log(`  hedef build       : ${hedef} · ${yeni.attributes.processingState}` +
+              `${yeni.attributes.expired ? ' · SÜRESİ DOLMUŞ' : ''}`);
+  if (!ok) {
+    console.error('🔴 Hedef build VALID değil — takas yapılmaz.');
+    process.exitCode = 1;
+    return;
+  }
+  if (String(curV) === hedef) {
+    console.log('\n== ZATEN HEDEF BUILD BAĞLI — yapılacak bir şey yok. ==');
+    return;
+  }
+
+  if (!write) {
+    console.log(
+      `\n  YAPILACAK: ${curV} → ${hedef}\n` +
+        '    1) sürüm incelemeden ÇIKARILIR (kuyruk sırası SIFIRLANIR)\n' +
+        '    2) yeni build bağlanır\n' +
+        '    3) yeniden gönderilir\n' +
+        `\n== ÖN KONTROL TEMİZ. Uygulamak için:\n` +
+        `   ALLOW_WRITE=1 npx tsx scripts/asc-resubmit.ts`,
+    );
+    return;
+  }
+
+  const d = await call(t, 'DELETE', `/v1/appStoreVersionSubmissions/${ver.id}`);
+  console.log(`  1) incelemeden çıkarma → HTTP ${d.status}`);
+  if (d.status >= 400) { console.error(JSON.stringify(d.json)?.slice(0, 300)); process.exitCode = 1; return; }
+
+  const p = await call(t, 'PATCH', `/v1/appStoreVersions/${ver.id}/relationships/build`, {
+    data: { type: 'builds', id: yeni.id },
+  });
+  console.log(`  2) build ${hedef} bağlama → HTTP ${p.status}`);
+  if (p.status >= 400) { console.error(JSON.stringify(p.json)?.slice(0, 300)); process.exitCode = 1; return; }
+
+  const s = await call(t, 'POST', '/v1/appStoreVersionSubmissions', {
+    data: {
+      type: 'appStoreVersionSubmissions',
+      relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: ver.id } } },
+    },
+  });
+  console.log(`  3) yeniden gönderim → HTTP ${s.status}`);
+  if (s.status >= 400) {
+    console.error(
+      '🔴 GÖNDERİM BAŞARISIZ — sürüm ŞU AN İNCELEMEDE DEĞİL. App Store Connect\n' +
+        '   arayüzünden elle "Add for Review" yapılmalı.\n' +
+        JSON.stringify(s.json)?.slice(0, 400),
+    );
+    process.exitCode = 1;
+    return;
+  }
+  console.log(`\n== TAMAM: sürüm ${ver.attributes.versionString} build ${hedef} ile yeniden gönderildi.`);
+  console.log('   Doğrulama: npx tsx scripts/asc-app-status.ts');
+}
+
+main().catch(e => {
+  console.error('HATA:', e instanceof Error ? e.message : e);
+  process.exitCode = 1;
+});
