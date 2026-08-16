@@ -74,19 +74,40 @@ describe('POST /purchases', () => {
     expect(afterItem.quantity).toBe(1);
   });
 
-  it('POST /purchases happy path for topup', async () => {
+  /**
+   * 🔴 P1X SATIN ALINAMAZ — KANONİK HÜKÜM (2026-08-16).
+   *
+   * Bu test ESKİDEN "happy path for topup" adındaydı ve TAM TERSİNİ
+   * çiviliyordu: `topup-001` seed'i `currency: "USD"` taşıyor ve test
+   * `p1xBalance + 100` bekliyordu — yani "gerçek parayla P1X yatar" yolu
+   * süitin MUTLU YOLU olarak kutsanmıştı.
+   *
+   * Oysa oyunun kanonik hükmü ve App Store disclaimer'ı şudur: *"P1X is
+   * earned exclusively through gameplay — cannot be purchased, traded, or
+   * exchanged."* Ayrıca "virtual USD" kavramı N-01 ile disclaimer'dan
+   * ÇIKARILDI; USD taşıyan TOPUP artık yalnızca YANLIŞ YAPILANDIRMADIR.
+   *
+   * Canlı katalog bugün temiz (3 TOPUP, üçü de GOLD — prod doğrulandı),
+   * yani bu dal fiilen ölüydü; ama tek bir yanlış seed satırı onu
+   * canlandırırdı ve TEST BUNU ONAYLARDI. Sözleşme tersine çevrildi:
+   * GOLD olmayan TOPUP 410 ile REDDEDİLİR ve P1X bakiyesi DEĞİŞMEZ.
+   *
+   * MUTASYON KANITI: purchase.service.ts'teki `throw` kaldırılıp yerine
+   * eski `depositFunds` çağrısı konursa bu test kırılır (200 + artan bakiye).
+   */
+  it('GOLD olmayan TOPUP reddedilir — P1X gerçek parayla ALINAMAZ', async () => {
     const memoryCore = await getUserMemoryCore(user);
     const p1xBalance = Number(memoryCore.p1xBalance);
     const res = await purchase(user, {
       type: 'TOPUP',
-      topupId: 'topup-001',
+      topupId: 'topup-001', // seed: currency USD → teslim edilemez
       receipt: 'valid',
       provider: 'APPLE',
     });
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(410);
     const afterMemoryCore = await getUserMemoryCore(user);
     const afterP1xBalance = Number(afterMemoryCore.p1xBalance);
-    expect(afterP1xBalance).toBe(p1xBalance + 100);
+    expect(afterP1xBalance).toBe(p1xBalance); // tek P1X bile yatmaz
   });
 
   it('POST /purchases failed path for invalid receipt', async () => {

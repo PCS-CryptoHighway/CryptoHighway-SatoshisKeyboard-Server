@@ -567,10 +567,30 @@ const _processPurchaseTransaction = async (
             amount: payload.amount.toString(),
           });
         } else {
-          await depositFunds(tx, {
-            amount: payload.amount,
+          // 🔴 P1X SIZINTI KAPISI (2026-08-16) — bu dal ESKİDEN sessizce
+          // `depositFunds` çağırıyordu: yani GOLD olmayan (ya da itemId'si
+          // eksik, yanlış yapılandırılmış) bir TOPUP, GERÇEK PARAYLA P1X
+          // yatırıyordu. Bu, oyunun kanonik hükmünü ("P1X is earned
+          // exclusively through gameplay — cannot be purchased") ve App
+          // Store disclaimer'ını doğrudan çiğner; satılamaz para birimini
+          // satılabilir yapar.
+          //
+          // Canlı katalog bugün temiz (3 TOPUP, üçü de GOLD — 2026-08-16
+          // prod sorgusuyla doğrulandı), yani bu dal fiilen ölüydü; ama tek
+          // bir yanlış seed satırı onu canlandırırdı ve kimse fark etmezdi.
+          // Sessiz sızıntı yerine GÜRÜLTÜLÜ RET: yanlış yapılandırma
+          // ödemeyi durdurur, para alınmaz, log ile görünür olur.
+          logger.error('purchase.topup.rejected.nonGold', {
             userId: data.userId,
+            currency: payload.currency,
+            hasItemId: Boolean(payload.itemId),
           });
+          throw new HttpError(
+            410,
+            'Product is not deliverable right now',
+            undefined,
+            'PRODUCT_NOT_DELIVERABLE',
+          );
         }
       }
 
