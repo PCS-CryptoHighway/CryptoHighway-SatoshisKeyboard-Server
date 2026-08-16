@@ -323,11 +323,32 @@ export const listStoreItem = async (req: ListItemRequest, locale?: string) => {
     // emrin id'si (bid/detail eski akışları çalışmaya devam eder). PARTIAL
     // dahil (remainingQty>0 olan kısmi dolmuş emir hâlâ satılıktır). Fiyat
     // sıralı çekildiği için grupta ilk görülen emir = en ucuz olan.
+    // 🔴 ARAMA SIRASI DÜZELTİLDİ (2026-08-16) — bu bir DOĞRULUK hatasıydı.
+    //
+    // Eskiden `search` filtresi `slice(0, take)`ten SONRA uygulanıyordu:
+    // arama, sayfaya GİREBİLENLERİN içinde arıyordu. Aranan eşya listede
+    // olsa bile `take` sınırının altında kaldıysa oyuncu SIFIR sonuç
+    // görüyordu — hatasız, sessiz, teşhis edilemez.
+    //
+    // Bugün ısırmıyor (prod: 33 farklı item < take 100) ama 100'ü aştığı
+    // AN devreye girer ve arıza görünmezdir. [[feedback-no-defer]].
+    //
+    // Filtre artık DB'de: hem doğru (tüm katalogda arar) hem UCUZ (eşleşmeyen
+    // satır hiç çekilmez). Karşılaştırma `insensitive` — eski JS filtresi
+    // iki tarafı da `toLowerCase()` yapıyordu, davranış birebir korunur.
+    const aramaTerimi = search ? String(search).trim() : '';
     const deployments = await prisma.marketDeployment.findMany({
       where: {
         side: 'SELL',
         status: { in: [MarketDeploymentStatus.OPEN, MarketDeploymentStatus.PARTIAL] },
-        remainingQty: { gt: 0 }
+        remainingQty: { gt: 0 },
+        ...(aramaTerimi
+          ? {
+              techNetwork: {
+                baseItem: { name: { contains: aramaTerimi, mode: 'insensitive' as const } },
+              },
+            }
+          : {}),
       },
       include: {
         user: true,
@@ -383,13 +404,27 @@ export const listStoreItem = async (req: ListItemRequest, locale?: string) => {
       }
     }));
     
-    const filteredData = search ? mappedData.filter(m => m.name.toLowerCase().includes(String(search).toLowerCase())) : mappedData;
+    // Arama artık DB'de (yukarıya bak) — burada İKİNCİ bir filtre YOK.
+    // İki filtre iki gerçek üretir; biri değişince diğeri sessizce sapardı.
+    const filteredData = mappedData;
 
     // S-06 dalga-2 — Item-Terminal vitrini içerik i18n (tek toplu sorgu).
     await hydrateRows('ITEM', locale, filteredData,
       row => row.itemId,
       (row, tr) => { if (tr.description) row.description = tr.description; });
 
+    // SESSİZ TAVAN YASAĞI: `take` toplama SONRASI uygulanır, yani bu sorgu
+    // TÜM açık emirleri çeker. Bugün 125 satır — sorun değil. Ama sayı
+    // tavana yaklaşırsa bunu ÖNCEDEN bilmek gerekir; sessizce yavaşlayan bir
+    // vitrin, kırılana kadar kimsenin bakmadığı yerdir.
+    if (deployments.length > take * 5) {
+      logger.warn('storeItem.list.unbounded', {
+        fetched: deployments.length,
+        distinctItems: byItem.size,
+        take,
+        note: 'toplama sonrası kırpma — gerçek sayfalama gerekiyor',
+      });
+    }
     logger.info('storeItem.list.success.proxy', { count: filteredData.length });
     return { data: filteredData, cursor: null };
   } catch (error) {
