@@ -112,6 +112,27 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
           throw new HttpError(409, 'Insufficient item quantity', undefined, 'INSUFFICIENT_ITEMS');
         }
 
+        // 🔴 SATIR KİLİDİ — ÖLÇÜLDÜ (2026-08-17). Aşağıdaki "oku-hesapla-yaz"
+        // dizisi bir transaction İÇİNDE olmakla korunmuş DEĞİLDİ: PostgreSQL'in
+        // varsayılan READ COMMITTED izolasyonunda iki eşzamanlı istek de
+        // rezervasyon toplamını 0 okur, ikisi de "yer var" der, ikisi de yazar.
+        // Ölçüm: aynı 1 birimlik stok için iki eşzamanlı ilan → 25 turun 24'ünde
+        // İKİSİ DE 201 ve veritabanında AYNI STOK İÇİN 2 AÇIK İLAN. Yani envanter
+        // iki kez satılığa çıkıyordu; ikinci alıcıya teslim edilecek mal yok.
+        //
+        // ⚠ Bunu yıllarca gizleyen şey Prisma BAĞLANTI HAVUZUYDU: süreçteki İLK
+        // eşzamanlı çift, havuzda tek bağlantı olduğu için sırayla koşar ve doğru
+        // sonucu verir. `tests/store/store.item.test.ts`in yarış testi izole
+        // koşuda tam bu yüzden geçiyor, tam süitte (havuz ısınmışken) kırılıyordu
+        // — "kararsız test" diye taşınan şey, aralıklı olarak DOĞRU bir testti.
+        //
+        // Çözüm depoda ZATEN yazılı: `user.item.service.ts:351` aynı tabloyu aynı
+        // gerekçeyle kilitliyor ("Serialize reservations per user item to prevent
+        // concurrent double-listing") — ama o kilit UserItemReservation yolunda;
+        // vitrinin fiilen kullandığı marketplace yolunda yoktu. İkinci transaction
+        // burada BEKLER, birincisi commit edince rezervasyonu GÖRÜR ve 409 alır.
+        await tx.$queryRaw`SELECT id FROM "UserItem" WHERE id = ${userItem.id} FOR UPDATE`;
+
         // Mevcut market rezervasyonlarını kontrol et
         const existingReservations = await tx.marketItemReservation.aggregate({
           where: {
@@ -240,6 +261,13 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
               'INSUFFICIENT_QUOTE_ITEMS',
             );
           }
+
+          // 🔴 SATIR KİLİDİ — SELL dalındaki yarışın BUY+ITEM ikizi. Aynı
+          // oku-hesapla-yaz dizisi, aynı READ COMMITTED açığı: iki eşzamanlı BUY
+          // emri aynı quote item'ı iki kez rezerve edebilirdi. Gerekçenin tamamı
+          // SELL dalındaki mühürde. ([[feedback-no-defer]] — ikiz kırık aynı
+          // turda kapanır, "sonra bakarız" listesine yazılmaz.)
+          await tx.$queryRaw`SELECT id FROM "UserItem" WHERE id = ${buyerQuoteItem.id} FOR UPDATE`;
 
           // Mevcut rezervasyonları kontrol et
           const existingReservations = await tx.marketItemReservation.aggregate({

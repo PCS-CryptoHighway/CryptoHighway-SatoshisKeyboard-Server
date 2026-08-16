@@ -1,3 +1,4 @@
+import prisma from '../../src/core/config/db';
 import app from '../../src/app';
 import { signInTestUser } from '../../src/utils/firebaseRestApi';
 import { seed } from '../seed/seed.start';
@@ -145,10 +146,38 @@ describe('POST /store/items', () => {
     // useritem-4 stok = 1
     const body = { userItemId: 'useritem-4', price: '123', quantity: 1 };
 
-    const [r1, r2] = await Promise.all([createStoreItem(user, body), createStoreItem(user, body)]);
+    // 🔴 HAVUZ ISITMASI — ÖLÇÜLDÜ (2026-08-17). Bu satır olmadan test YALANCI
+    // bir nöbetçiydi: süreçteki İLK eşzamanlı çift, Prisma bağlantı havuzunda
+    // tek bağlantı olduğu için sırayla koşar ve kod yarışlı olsa BİLE 409 döner.
+    // Sonuç: test izole koşuda geçiyor (3/3), tam süitte kırılıyordu — ve bu
+    // "kararsız test" diye taşındı. Ölçüm: ısıtma varken düzeltmesiz kod 25 turun
+    // 24'ünde [201,201] veriyor, düzeltmeyle 25/25 [201,409].
+    // Isıtmayı YAPAN şey eşzamanlı İSTEK değil, ÖRTÜŞEN transaction'dır:
+    // interaktif transaction süresince havuzdan bir bağlantı tutar. `SELECT 1`
+    // ile ısıtma İŞE YARAMAZ (ölçüldü) — mikrosaniyede biter, ikisi hiç aynı
+    // anda açık olmaz, havuz ikinci bağlantıyı açmaya zorlanmaz. `pg_sleep`
+    // örtüşmeyi garantiler; havuz ≥2 bağlantıyı açar ve açık tutar.
+    // (Salt okur — hiçbir şey yazmaz.)
+    await Promise.all(
+      // ⚠ `pg_sleep(...)` TEK BAŞINA kullanılamaz: `void` döner ve Prisma onu
+      // deserialize edemez (PrismaClientKnownRequestError). `::text` şart.
+      Array.from({ length: 2 }, () =>
+        prisma.$transaction(t => t.$queryRaw`SELECT pg_sleep(0.3)::text AS s`),
+      ),
+    );
 
-    const statuses = [r1.status, r2.status].sort();
-    expect(statuses).toEqual([201, 409]);
+    // BEŞ eşzamanlı istek — İKİ değil. Sebep ölçüldü: iki istekle nöbetçi
+    // ~%67 güvenilirdi (kilit sökülünce 3 turun 2'sinde kırılıyordu), çünkü
+    // ikisinin kritik pencerede GERÇEKTEN örtüşmesi zamanlamaya kalıyordu.
+    // Beş istekle sözleşme hem daha güçlü hem determinist: kod doğruysa TAM
+    // OLARAK bir tanesi 201 alır; yarışlıysa birden fazlası alır.
+    const sonuclar = await Promise.all(
+      Array.from({ length: 5 }, () => createStoreItem(user, body)),
+    );
+    const basarili = sonuclar.filter(r => r.status === 201).length;
+
+    expect(basarili).toBe(1);
+    expect(sonuclar.filter(r => r.status === 409).length).toBe(4);
 
     // stok tükenmiş olmalı: üçüncü deneme de reddedilir
     const r3 = await createStoreItem(user, body);
