@@ -137,17 +137,56 @@ async function main(): Promise<void> {
   console.log(`  1) incelemeden çıkarma → HTTP ${d.status}`);
   if (d.status >= 400) { console.error(JSON.stringify(d.json)?.slice(0, 300)); process.exitCode = 1; return; }
 
-  const p = await call(t, 'PATCH', `/v1/appStoreVersions/${ver.id}/relationships/build`, {
-    data: { type: 'builds', id: yeni.id },
-  });
+  // ⚠ DELETE'ten hemen sonra sürüm DEVELOPER_REJECTED'a GEÇİŞ hâlindedir ve
+  // ilk PATCH 409 döner ("pre-release build could not be added"). Ölçüldü
+  // 2026-08-16: bekleyip yeniden denemek yetti. Tek atışlık PATCH, sürümü
+  // incelemeden ÇIKMIŞ ama build'i ESKİ kalmış hâlde bırakır — yarım durum.
+  let p = { status: 0, json: null as any };
+  for (let deneme = 1; deneme <= 6; deneme++) {
+    p = await call(t, 'PATCH', `/v1/appStoreVersions/${ver.id}/relationships/build`, {
+      data: { type: 'builds', id: yeni.id },
+    });
+    if (p.status < 400) break;
+    console.log(`  2) build bağlama denemesi ${deneme} → HTTP ${p.status} (bekleniyor)`);
+    await new Promise(r => setTimeout(r, 10_000));
+  }
   console.log(`  2) build ${hedef} bağlama → HTTP ${p.status}`);
   if (p.status >= 400) { console.error(JSON.stringify(p.json)?.slice(0, 300)); process.exitCode = 1; return; }
 
-  const s = await call(t, 'POST', '/v1/appStoreVersionSubmissions', {
+  // ⚠ `appStoreVersionSubmissions` POST bu uygulamada 403 döner:
+  // "does not allow CREATE. Allowed operation is: DELETE". Yani ESKİ akış
+  // yalnız ÇIKARMA için var; GÖNDERME yeni `reviewSubmissions` akışıdır.
+  // (Ölçüldü 2026-08-16; ilk yazımda eski akışı denedim ve gönderim
+  // aşamasında kaldım — sürüm incelemeden çıkmış, geri konmamış hâlde.)
+  let subId: string | undefined;
+  const acik = await call(
+    t, 'GET',
+    `/v1/apps/${APP_ID}/reviewSubmissions?filter[state]=READY_FOR_REVIEW,WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES&limit=5`,
+  );
+  subId = (acik.json?.data ?? [])[0]?.id;
+  if (!subId) {
+    const c = await call(t, 'POST', '/v1/reviewSubmissions', {
+      data: {
+        type: 'reviewSubmissions',
+        attributes: { platform: 'IOS' },
+        relationships: { app: { data: { type: 'apps', id: APP_ID } } },
+      },
+    });
+    if (c.status >= 400) { console.error('🔴 reviewSubmission açılamadı:', JSON.stringify(c.json)?.slice(0, 300)); process.exitCode = 1; return; }
+    subId = c.json?.data?.id;
+  }
+  const item = await call(t, 'POST', '/v1/reviewSubmissionItems', {
     data: {
-      type: 'appStoreVersionSubmissions',
-      relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: ver.id } } },
+      type: 'reviewSubmissionItems',
+      relationships: {
+        reviewSubmission: { data: { type: 'reviewSubmissions', id: subId } },
+        appStoreVersion: { data: { type: 'appStoreVersions', id: ver.id } },
+      },
     },
+  });
+  if (item.status >= 400) { console.error('🔴 gönderim kalemi eklenemedi:', JSON.stringify(item.json)?.slice(0, 300)); process.exitCode = 1; return; }
+  const s = await call(t, 'PATCH', `/v1/reviewSubmissions/${subId}`, {
+    data: { type: 'reviewSubmissions', id: subId, attributes: { submitted: true } },
   });
   console.log(`  3) yeniden gönderim → HTTP ${s.status}`);
   if (s.status >= 400) {

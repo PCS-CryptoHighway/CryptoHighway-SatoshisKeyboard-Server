@@ -98,19 +98,29 @@ async function main(): Promise<void> {
     );
   }
 
-  // İncelemeye gönderim var mı — "gönderildi mi" sorusunun tek dürüst cevabı.
-  const subs = await get(
-    t,
-    `/v1/apps/${app.id}/reviewSubmissions?limit=3&fields[reviewSubmissions]=state,submitted,platform,submittedDate`,
-  );
+  // İNCELEMEDEKİ BUILD — asıl soru bu. "Sürüm incelemede" bir DURUM değil,
+  // bir BUILD NUMARASIDIR; 2026-08-16'da tam bu yüzden 242 kuyruktayken
+  // compliance fix'i 245'te duruyordu.
+  const vId = (vers.json?.data ?? [])[0]?.id;
+  if (vId) {
+    const vb = await get(t, `/v1/appStoreVersions/${vId}/build?fields[builds]=version,uploadedDate`);
+    const a = vb.json?.data?.attributes;
+    console.log(
+      `\n═══ 🎯 İNCELEMEDEKİ BUILD: ${a?.version ?? '(bağlı build yok)'}` +
+        (a?.uploadedDate ? ` · yüklendi ${yas(a.uploadedDate)}` : ''),
+    );
+  }
+
+  // ⚠ `fields[reviewSubmissions]=...` GEÇERSİZ alan içerirse Apple sessizce
+  // BOŞ data döner ve "hiç gönderilmemiş" gibi görünür — ilk yazımda tam
+  // bunu yaşadım ve neredeyse yanlış alarm verdim. Alan filtresi YOK.
+  const subs = await get(t, `/v1/apps/${app.id}/reviewSubmissions?limit=3`);
   console.log('\n═══ İNCELEME GÖNDERİMLERİ');
   const list = subs.json?.data ?? [];
   if (!list.length) console.log('  (kayıt yok)');
   for (const s of list) {
     const a = s.attributes;
-    console.log(
-      `  ${String(a.state).padEnd(24)} gönderildi=${a.submitted} ${yas(a.submittedDate)}`,
-    );
+    console.log(`  ${String(a.state).padEnd(24)} ${yas(a.submittedDate)}`);
   }
   console.log('');
 }
