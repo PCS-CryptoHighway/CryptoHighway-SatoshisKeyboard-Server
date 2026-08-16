@@ -247,4 +247,58 @@ describe('offer rail — segment derinliği (FAZ-1 tam sürüm)', () => {
     expect(offer?.payload.anchorGold).toBe(12000);
     expect(offer?.payload.anchorLabel).toBe('Content value');
   });
+  it('🔴 OLAY DEĞİL KİŞİ — aynı teklifi 50 kez görmek TEK satır yazar', async () => {
+    // `offer-engine.service.ts` bu kusuru KENDİ yorumunda taşıyor ve şartını
+    // da koymuştu: "Bir okuyucu yazılmadan ÖNCE bu kısıt eklenmelidir; aksi
+    // hâlde ilk oran raporu YANLIŞ DOĞAR." Okuyucu (kişi bazlı huni raporu)
+    // 2026-08-15'te yazıldı → şart tetiklendi.
+    //
+    // PROD ÖLÇÜMÜ: 605 satır · benzersiz (kişi, teklif, tip) 32 → %95 şişme.
+    // Tek kişinin `gold_best_rate` görüntülemesi 244 SATIRDI; o tablodan
+    // okunacak dönüşüm 19 KAT yanlış çıkardı.
+    await createTemplate('t_dedupe');
+
+    for (let i = 0; i < 50; i++) {
+      await recordOfferEvent(USER_A, 't_dedupe', 'view');
+    }
+
+    const rows = await prisma.offerEvent.findMany({
+      where: { userId: USER_A, templateCode: 't_dedupe', type: 'view' },
+    });
+    expect(rows).toHaveLength(1);
+
+    // AYRI TİP ayrı satırdır — dedupe, huninin adımlarını birbirine karıştırmaz.
+    await recordOfferEvent(USER_A, 't_dedupe', 'tap');
+    const hepsi = await prisma.offerEvent.findMany({
+      where: { userId: USER_A, templateCode: 't_dedupe' },
+    });
+    expect(hepsi).toHaveLength(2);
+
+    // AYRI KİŞİ ayrı satırdır — yoksa payda çöker.
+    await recordOfferEvent(USER_BUYER, 't_dedupe', 'view');
+    const viewler = await prisma.offerEvent.findMany({
+      where: { templateCode: 't_dedupe', type: 'view' },
+    });
+    expect(viewler).toHaveLength(2);
+  });
+
+  it('createdAt İLK görüşü tutar — tekrar görüş onu TAZELEMEZ', async () => {
+    // Huninin sorusu "ne zaman İLK gördü". Upsert `update: {}` ile bunu korur;
+    // tazelenirse "ilk temas" ölçüsü kaybolur.
+    await createTemplate('t_firstseen');
+    await recordOfferEvent(USER_A, 't_firstseen', 'view');
+    const ilk = await prisma.offerEvent.findFirstOrThrow({
+      where: { userId: USER_A, templateCode: 't_firstseen', type: 'view' },
+    });
+
+    await new Promise(r => setTimeout(r, 25));
+    await recordOfferEvent(USER_A, 't_firstseen', 'view');
+    const sonra = await prisma.offerEvent.findFirstOrThrow({
+      where: { userId: USER_A, templateCode: 't_firstseen', type: 'view' },
+    });
+
+    expect(sonra.createdAt.getTime()).toBe(ilk.createdAt.getTime());
+    expect(sonra.id).toBe(ilk.id);
+  });
+
 });

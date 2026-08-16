@@ -208,16 +208,23 @@ export async function getOfferRail(
 /**
  * Huni telemetrisi + purchase'ta kalıcı gizleme.
  *
- * İDDİA DÜZELTMESİ (2026-08-12 denetimi): burada "Idempotent-dostu" yazıyordu
- * ama fonksiyon HER çağrıda bir `OfferEvent` satırı yaratır — istemci retry'ı
- * huni sayılarını şişirir. Gerçekten idempotent olması için
- * (userId, templateCode, type) üzerinde unique kısıt + upsert gerekir; bu bir
- * migration işidir ve bugün YAPILMADI.
+ * ✅ KAPANDI (2026-08-16) — bu yorumun kendi şartı tetiklendi.
  *
- * Zararı şu an UYKUDA: `OfferEvent` ve `UserOfferState.impressions` alanlarının
- * `src/` içinde OKUYUCUSU YOK (denetlendi) — yani şişik sayı hiçbir kararı
- * bugün etkilemiyor. Bir okuyucu yazılmadan ÖNCE bu kısıt eklenmelidir; aksi
- * hâlde ilk oran raporu yanlış doğar.
+ * 2026-08-12 denetimi şunu yazmıştı: fonksiyon HER çağrıda bir `OfferEvent`
+ * satırı yaratır, istemci retry'ı huni sayılarını şişirir; gerçek idempotency
+ * için (userId, templateCode, type) unique kısıt + upsert gerekir. Ve şartını
+ * da koymuştu: **"Bir okuyucu yazılmadan ÖNCE bu kısıt eklenmelidir; aksi
+ * hâlde ilk oran raporu YANLIŞ DOĞAR."**
+ *
+ * Okuyucu 2026-08-15'te yazıldı (kişi bazlı huni raporu) → şart tetiklendi.
+ * PROD ÖLÇÜMÜ: 605 satır, BENZERSİZ (kişi, teklif, tip) **32** → %95 şişme;
+ * tek bir kişinin `gold_best_rate` görüntülemesi **244 satırdı**. Bu tablodan
+ * okunacak bir teklif dönüşümü 19 KAT yanlış çıkardı — dün huni raporunda
+ * kapatılan "olay ≠ kişi" tuzağının ikinci tablodaki hâli.
+ *
+ * ARTIK: bir satır = "bu kişi bu teklifi bir kez gördü/tıkladı/aldı".
+ * `createdAt` İLK kez demektir; upsert onu DEĞİŞTİRMEZ (huninin sorusu
+ * "ne zaman İLK gördü", "en son ne zaman" değil).
  *
  * `purchase` dalındaki gizleme zaten idempotent (`updateMany` + `purchasedAt: null` filtresi).
  */
@@ -228,8 +235,12 @@ export async function recordOfferEvent(
 ): Promise<void> {
   if (!EVENT_TYPES.has(type)) return; // bilinmeyen tip sessizce yok sayılır
 
-  await prisma.offerEvent.create({
-    data: { userId, templateCode, type },
+  // Upsert: aynı (kişi, teklif, tip) için İKİNCİ satır YARATILMAZ.
+  // `update: {}` bilinçli — `createdAt` İLK görüşü tutar ve tazelenmez.
+  await prisma.offerEvent.upsert({
+    where: { userId_templateCode_type: { userId, templateCode, type } },
+    update: {},
+    create: { userId, templateCode, type },
   });
 
   if (type === 'purchase') {

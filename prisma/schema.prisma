@@ -2603,6 +2603,11 @@ model OfferEvent {
   type         String
   createdAt    DateTime @default(now())
 
+  // 🔴 OLAY DEĞİL KİŞİ (2026-08-16). Bir satır = "bu kişi bu teklifi bir kez
+  // gördü/tıkladı/aldı". Öncesinde her çağrı yeni satır yaratıyordu ve prod'da
+  // 605 satırın BENZERSİZİ 32'ydi (%95 şişme; tek kişinin bir teklifi 244 kez).
+  // `createdAt` artık İLK kez demektir — upsert onu değiştirmez.
+  @@unique([userId, templateCode, type])
   @@index([userId, createdAt])
   @@index([templateCode, type])
 }
