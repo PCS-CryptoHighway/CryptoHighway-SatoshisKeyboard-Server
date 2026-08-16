@@ -200,6 +200,67 @@ export async function userSeed() {
     });
   }
 
+  // ─────────────────────────────────────────────────────────────────────────
+  // TEKLİF AYNASI — DEFTER SÜRÜMÜ (2026-08-17)
+  //
+  // Teklif artık `StoreItemBid` satırı değil, `MarketDeployment` BUY emri
+  // (split-brain fix). Prod'da eski tabloya HİÇ yazılmıyor (ölçüldü: 0 satır),
+  // ama bu seed hâlâ onu dolduruyor ve üstüne kurulu testler var.
+  //
+  // Fixture, üretimin GERÇEĞİNE uydurulur — üretim koduna test için ölü dal
+  // EKLENMEZ. Her eski teklif satırı, AYNI `id` ile bir defter BUY emri olarak
+  // da yaratılır: böylece eski okuma yolları da (henüz taşınmadılar; gelen
+  // teklif akışı ÜRÜN KARARI bekliyor) yeni yazma yolları da aynı kimliği
+  // görür ve `cancelStoreItemBid` id'yi bulur.
+  //
+  // Durum eşlemesi teklif sözlüğünden defter sözlüğüne:
+  //   PLACED → OPEN · ACCEPTED → FILLED · REJECTED/CANCELLED → CANCELLED
+  // `reservedAmount` YALNIZ açık emirde doldurulur — kapanmış emrin rezervi
+  // zaten iade edilmiştir; doldurmak iptal testinde sahte para üretirdi.
+  const bidDurumu: Record<string, 'OPEN' | 'FILLED' | 'CANCELLED'> = {
+    PLACED: 'OPEN',
+    PENDING: 'OPEN',
+    ACCEPTED: 'FILLED',
+    SOLDOUT: 'FILLED',
+    REJECTED: 'CANCELLED',
+    CANCELLED: 'CANCELLED',
+  };
+
+  for (const storeItemBid of storeItemBids) {
+    const ilan = storeItems.find((s: { id: string }) => s.id === storeItemBid.storeItemId);
+    if (!ilan) continue;
+
+    let net = await prisma.techNetwork.findFirst({
+      where: { baseItemId: ilan.itemId, quoteAsset: 'P1X' },
+      select: { id: true },
+    });
+    if (!net) {
+      net = await prisma.techNetwork.create({
+        data: { baseItemId: ilan.itemId, quoteAsset: 'P1X', status: 'ACTIVE' },
+        select: { id: true },
+      });
+    }
+
+    const durum = bidDurumu[storeItemBid.status] ?? 'OPEN';
+    await prisma.marketDeployment.upsert({
+      where: { id: storeItemBid.id },
+      update: {},
+      create: {
+        id: storeItemBid.id,
+        userId: storeItemBid.bidderId,
+        techNetworkId: net.id,
+        side: 'BUY',
+        type: 'LIMIT',
+        status: durum,
+        price: storeItemBid.bid,
+        quantity: 1,
+        filledQuantity: durum === 'FILLED' ? 1 : 0,
+        remainingQty: durum === 'OPEN' ? 1 : 0,
+        reservedAmount: durum === 'OPEN' ? storeItemBid.bid : null,
+      },
+    });
+  }
+
   for (const storeSale of storeSales) {
     await prisma.storeSale.upsert({
       where: { id: storeSale.id },

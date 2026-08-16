@@ -1,5 +1,5 @@
 import prisma from '../../src/core/config/db';
-import { purchaseStoreItem } from '../../src/features/store/item/store.item.service';
+import { purchaseStoreItem, bidStoreItem } from '../../src/features/store/item/store.item.service';
 import { setSecureContext } from '../../src/core/config/context';
 import { createMemoryCore } from '../../src/features/memoryCore/memoryCore.service';
 import { resetDatabase } from '../utils/resetDatabase';
@@ -146,5 +146,62 @@ describe('ölü ilana satış', () => {
     const before = await buyOrderCount();
     await asBuyer(() => purchaseStoreItem(listing.id, BUYER));
     expect(await buyOrderCount()).toBe(before + 1);
+  }, 30000);
+});
+
+/**
+ * ÖLÜ İLANA TEKLİF — YUKARIDAKİ HATANIN İKİZİ (2026-08-17)
+ *
+ * Satın alma yolu 2026-08-11'de kapatıldı; TEKLİF yolu dokunulmadan kaldı ve
+ * `tests/store/store.item.bid.test.ts` başlığı bunu *"ÜRETİM BULGUSU
+ * (düzeltilmedi)"* diye kayda geçirmişti. Ölçüldü — hâlâ açıktı ve İKİ YARISI
+ * DA duruyordu: `select`te `status` yok + `Math.max(1, remainingQty)`.
+ *
+ * Bedeli aynı sınıf: `bidStoreItem` → `createMarketDeployment` teklifi
+ * yerleştirirken oyuncunun P1X'ini REZERVE eder. Yani oyuncu artık var olmayan
+ * bir ilana teklif verip parasını kilitliyordu.
+ *
+ * Bu blok kasten AYNI dosyada duruyor: iki yol tek kapının iki yarısıdır ve
+ * biri düzeltilip diğeri unutulduğu için bu hata aylarca yaşadı.
+ */
+describe('ölü ilana TEKLİF (bid ikizi)', () => {
+  const teklif = (listingId: string) =>
+    asBuyer(() => bidStoreItem({ storeItemId: listingId, bidderId: BUYER, bid: '100' }));
+
+  it('CANCELLED ilana teklif → 404, HİÇBİR emir yok (P1X rezerve edilmez)', async () => {
+    const listing = await makeListing('CANCELLED', 1);
+    const before = await buyOrderCount();
+    await expect(teklif(listing.id)).rejects.toMatchObject({ statusCode: 404 });
+    expect(await buyOrderCount()).toBe(before);
+  }, 30000);
+
+  it('FILLED ilana teklif → 404, emir yok', async () => {
+    const listing = await makeListing('FILLED', 0);
+    const before = await buyOrderCount();
+    await expect(teklif(listing.id)).rejects.toMatchObject({ statusCode: 404 });
+    expect(await buyOrderCount()).toBe(before);
+  }, 30000);
+
+  it('OPEN ama kalan miktar 0 → 404 (eski hâl Math.max(1,0) ile 1 adetlik teklif yerleştiriyordu)', async () => {
+    const listing = await makeListing('OPEN', 0);
+    const before = await buyOrderCount();
+    await expect(teklif(listing.id)).rejects.toMatchObject({ statusCode: 404 });
+    expect(await buyOrderCount()).toBe(before);
+  }, 30000);
+
+  it('OPEN ve kalan miktar > 0 → teklif GERÇEKTEN yerleşir (regresyon yok)', async () => {
+    const listing = await makeListing('OPEN', 1);
+    const before = await buyOrderCount();
+    await teklif(listing.id);
+    expect(await buyOrderCount()).toBe(before + 1);
+  }, 30000);
+
+  it('satıcı kendi ilanına teklif veremez (400) — kırmızı pakette ÇİVİSİZ kalan koruma', async () => {
+    const listing = await makeListing('OPEN', 1);
+    const before = await buyOrderCount();
+    await expect(
+      asBuyer(() => bidStoreItem({ storeItemId: listing.id, bidderId: SELLER, bid: '100' })),
+    ).rejects.toMatchObject({ statusCode: 400 });
+    expect(await buyOrderCount()).toBe(before);
   }, 30000);
 });

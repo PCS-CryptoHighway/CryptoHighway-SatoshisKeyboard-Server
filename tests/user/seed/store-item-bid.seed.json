@@ -1,6 +1,6 @@
 [
   {
-    "id": "store-item-bid-1",
+    "id": "b1d00000-0000-4000-8000-000000000001",
     "storeItemId": "get-store-item-1",
     "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "bid": "100",
@@ -9,7 +9,7 @@
     "note": "test note"
   },
   {
-    "id": "store-item-bid-2",
+    "id": "b1d00000-0000-4000-8000-000000000002",
     "storeItemId": "get-store-item-2",
     "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "bid": "200",
@@ -18,7 +18,7 @@
     "note": "test note"
   },
   {
-    "id": "store-item-bid-3",
+    "id": "b1d00000-0000-4000-8000-000000000003",
     "storeItemId": "sold-store-item-1",
     "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "bid": "300",
@@ -27,7 +27,7 @@
     "note": "test note"
   },
   {
-    "id": "store-item-bid-4",
+    "id": "b1d00000-0000-4000-8000-000000000004",
     "storeItemId": "sold-store-item-2",
     "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "bid": "400",
@@ -36,7 +36,7 @@
     "note": "test note"
   },
   {
-    "id": "store-item-bid-5",
+    "id": "b1d00000-0000-4000-8000-000000000005",
     "storeItemId": "cancelled-store-item-1",
     "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "bid": "500",
@@ -45,7 +45,7 @@
     "note": "test note"
   },
   {
-    "id": "store-item-bid-6",
+    "id": "b1d00000-0000-4000-8000-000000000006",
     "storeItemId": "cancelled-store-item-2",
     "bidderId": "SAOjxilOfISjZa0peWdKGMsJVVf2",
     "bid": "600",
@@ -54,7 +54,7 @@
     "note": "test note"
   },
   {
-    "id": "store-item-bid-7",
+    "id": "b1d00000-0000-4000-8000-000000000007",
     "storeItemId": "get-store-item-1",
     "bidderId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
     "bid": "700",
@@ -63,7 +63,7 @@
     "note": "test note"
   },
   {
-    "id": "will-be-accepted-store-item-bid-1",
+    "id": "b1d00000-0000-4000-8000-000000000008",
     "storeItemId": "will-be-accepted-store-item-1",
     "bidderId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
     "bid": "800",
@@ -72,7 +72,7 @@
     "note": "test note"
   },
   {
-    "id": "will-be-rejected-store-item-bid-1",
+    "id": "b1d00000-0000-4000-8000-000000000009",
     "storeItemId": "will-be-rejected-store-item-1",
     "bidderId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
     "bid": "800",
@@ -81,7 +81,7 @@
     "note": "test note"
   },
   {
-    "id": "will-be-pending-store-item-bid-1",
+    "id": "b1d00000-0000-4000-8000-000000000010",
     "storeItemId": "will-be-pending-store-item-1",
     "bidderId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
     "bid": "800",
@@ -90,7 +90,7 @@
     "note": "test note"
   },
   {
-    "id": "will-be-cancelled-store-item-bid-1",
+    "id": "b1d00000-0000-4000-8000-000000000011",
     "storeItemId": "will-be-cancelled-store-item-1",
     "bidderId": "LYoOFYZey8YU7c7rIoGTCw5QpJU2",
     "bid": "800",

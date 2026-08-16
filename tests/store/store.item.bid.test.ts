@@ -25,9 +25,26 @@
  *   şekilde düzeltilmeli), yoksa ayrı bir teklif modeli mi geri gelecek.
  *   Karar verilmeden yazılacak her assertion yanlış davranışı çivilerdi.
  *
- * ÜRETİM BULGUSU (düzeltilmedi, bkz. rapor): bidStoreItem ilanın
- * status'una bakmıyor (yalnız side !== 'SELL'); ayrıca teklif-listeleme
- * ucu artık boş dönüyor — iOS "tekliflerim" ekranı bu yüzden boş kalır.
+ * ÜRETİM BULGULARI — ✅ İKİSİ DE KAPATILDI (2026-08-17):
+ *
+ *   (1) ÖLÜ İLANA TEKLİF — `bidStoreItem` ilanın status'una bakmıyordu
+ *       (yalnız side !== 'SELL') ve `Math.max(1, remainingQty)` yüzünden
+ *       kalan 0 iken bile 1 adetlik emir yerleştiriyordu. Satın alma yolunda
+ *       2026-08-11'de kapatılan hatanın DOKUNULMAMIŞ İKİZİYDİ. Çivi:
+ *       `tests/store/store.dead-listing.test.ts` (+5 test, mutasyon-kanıtlı).
+ *
+ *   (2) "TEKLİFLERİM" BOŞ + TEKLİF İPTAL EDİLEMİYOR — `listUserStoreBids` ve
+ *       `cancelStoreItemBid` hiç yazılmayan `StoreItemBid` tablosunu okuyordu.
+ *       Prod: StoreItemBid **0 satır**, MarketDeployment BUY **91 emir**
+ *       (1'i açık, 10 P1X 4 gündür kilitli, 91/91'inde expiresAt yok). Teklif
+ *       P1X rezerve ediyor ama oyuncu onu ne görebiliyor ne iptal edebiliyordu.
+ *       İkisi de deftere taşındı; çivi: `tests/store/store.bids-orderbook.test.ts`
+ *       (5 test, İKİ ayrı mutasyonla kanıtlı: liste kaynağı + iptalin iadesi).
+ *
+ * ⚠ HÂLÂ AÇIK (ürün kararı): GELEN teklif ucu (`listUserStoreItemBids` +
+ * accept/reject) DOKUNULMADI — order-book'ta "gelen teklifi kabul et" kavramı
+ * yok (eşleşme otomatiktir). Bu paketin kırmızıları o karar verilmeden yeşile
+ * çevrilmez; karar verilmeden yazılacak assertion yanlış davranışı çivilerdi.
  */
 import { resetDatabase } from '../utils/resetDatabase';
 import { storeSeed } from './seed/store.start';

@@ -85,7 +85,11 @@ describe('GET /users/:id/store', () => {
     expect(res.status).toBe(200);
     expect(bids).toBeDefined();
     expect(bids.length).toBe(6);
-    expect(bids[0].note).toBeDefined();
+    // `note` DEFTERDE YOK (2026-08-17): teklif artık MarketDeployment BUY emri
+    // ve o tabloda not kolonu yok. Aynı gerçek create yolunda da yazılı
+    // (`tests/store/store.item.test.ts`: "istek kabul edilir ama saklanmaz").
+    // Bayat assertion gerçeğe hizalandı — gizlenmedi, DEĞİŞTİ.
+    expect(bids[0].note).toBeUndefined();
     expect(res.body.limit).toBe(20);
     expect(res.body.cursor).toBeDefined();
   });

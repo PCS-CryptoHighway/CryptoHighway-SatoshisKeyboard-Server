@@ -160,7 +160,7 @@ export const cancelStoreItemBidHandler = async (
 ) => {
   try {
     const { bidId } = req.params;
-    const result = await cancelStoreItemBid(bidId);
+    const result = await cancelStoreItemBid(bidId, req.user!.uid);
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);

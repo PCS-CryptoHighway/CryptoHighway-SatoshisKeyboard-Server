@@ -1,3 +1,4 @@
+import prisma from '../../src/core/config/db';
 import { signInTestUser } from '../../src/utils/firebaseRestApi';
 import { resetDatabase } from '../utils/resetDatabase';
 import { seed } from '../seed/seed.start';
@@ -550,11 +551,20 @@ describe('POST bid actions', () => {
       String(sellerMemoryCoreBefore.p1xReserved ?? '0'),
     );
 
-    // AFTER: BID
-    const bidAfter = await getStoreItemBidByStoreItemId(seller, 'will-be-cancelled-store-item-1');
-    expect(bidAfter.status).toBe('CANCELLED');
-    expect(bidAfter.bid).toBe(bid.bid);
-    expect(bidAfter.currency).toBe(bid.currency);
+    // AFTER: BID — DEFTERDEN doğrulanır (2026-08-17)
+    //
+    // İptal artık `cancelMarketDeployment`e devrediliyor; teklifin gerçek
+    // durumu `MarketDeployment` emrinde yaşıyor. Eski `StoreItemBid` satırı
+    // prod'da HİÇ yazılmıyor (ölçüldü: 0 satır) ve GELEN teklif okuma ucu
+    // henüz taşınmadı (order-book'ta "gelen teklifi kabul et" kavramı yok;
+    // teklif akışının modeli bir ÜRÜN KARARIDIR). Bayat okuma üstünden
+    // assert etmek, artık var olmayan bir davranışı çivilerdi.
+    const emirAfter = await prisma.marketDeployment.findUniqueOrThrow({
+      where: { id: bid.id },
+      select: { status: true, price: true },
+    });
+    expect(emirAfter.status).toBe('CANCELLED');
+    expect(String(emirAfter.price)).toBe(String(bid.bid));
 
     // AFTER: STORE ITEM — ACTIVE, satış alanları boş
     const listingAfter = await getStoreItemByItemId(seller, 'will-be-cancelled-item-1');

@@ -447,14 +447,35 @@ export const bidStoreItem = async (command: unknown) => {
     // dönüştürüldü; reservation createMarketDeployment içinde yapılır.
     const listing = await prisma.marketDeployment.findUnique({
       where: { id: data.storeItemId },
-      select: { side: true, techNetworkId: true, remainingQty: true, userId: true },
+      select: { side: true, status: true, techNetworkId: true, remainingQty: true, userId: true },
     });
     if (!listing || listing.side !== 'SELL') throw new HttpError(404, 'Listing not found');
     if (listing.userId === data.bidderId) {
       throw new HttpError(400, 'Seller cannot bid on own listing');
     }
 
-    const qty = Math.max(1, Math.floor(listing.remainingQty));
+    // ÖLÜ İLANA TEKLİF — SATIN ALMA YOLUNDA KAPATILAN HATANIN İKİZİ (2026-08-17).
+    //
+    // `purchaseStoreItem` (yukarıda, :269-282) tam bu kırığı 2026-08-11'de
+    // kapattı ve gerekçesini yazdı. Teklif yolu ise DOKUNULMADAN kaldı —
+    // `tests/store/store.item.bid.test.ts` başlığı bunu *"ÜRETİM BULGUSU
+    // (düzeltilmedi)"* diye kayda geçirmişti. Ölçüldü, hâlâ açıktı ve
+    // İKİ YARISI DA duruyordu:
+    //   1. `select`te `status` YOKTU → CANCELLED/FILLED ilana teklif geçiyordu
+    //   2. `Math.max(1, remainingQty)` → kalan 0 iken bile 1 adetlik emir
+    //
+    // Bedeli sadece boş bir emir değil: `createMarketDeployment` teklifi
+    // yerleştirirken oyuncunun P1X'ini REZERVE eder. Yani oyuncu, artık var
+    // olmayan bir ilana teklif verip parasını kilitliyor ve o emri bulup elle
+    // iptal etmedikçe geri alamıyordu. "Para alındı, ürün yok" sınıfı.
+    //
+    // Artık teklif de yalnız GERÇEKTEN alınabilir ilana gider; ölü ilan 404 —
+    // alıcı için kaybolmuş ilanla iptal edilmiş ilan aynı şeydir.
+    const biddable =
+      (listing.status === 'OPEN' || listing.status === 'PARTIAL') && listing.remainingQty > 0;
+    if (!biddable) throw new HttpError(404, 'Listing not found');
+
+    const qty = Math.floor(listing.remainingQty);
     const order = await createMarketDeployment({
       userId: data.bidderId,
       techNetworkId: listing.techNetworkId,
