@@ -3,6 +3,7 @@ import { Decimal } from '@prisma/client/runtime/library';
 import { createVerify } from 'crypto';
 import axios from 'axios';
 import prisma from '../../../core/config/db';
+import { kullanicininAktifAboneligiWhere } from '../../subscription/subscription.predicate';
 import { depositFunds } from '../../memoryCore/memoryCore.service';
 import { applyMutation } from '../../memoryCore/economy.service';
 import logger from '../../../core/config/logger';
@@ -147,11 +148,8 @@ export async function verifySsvSignature(
 /** Abone bugün itibarıyla ACTIVE mi (currency suppress için). */
 async function hasActiveSubscription(userId: string, now: Date): Promise<boolean> {
   const sub = await prisma.userSubscription.findFirst({
-    where: {
-      userId,
-      status: 'ACTIVE',
-      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-    },
+    // TEK YÜKLEM (2026-08-17) — dört kopya tek kaynağa bağlandı.
+    where: kullanicininAktifAboneligiWhere(userId, now),
     select: { id: true },
   });
   return sub != null;

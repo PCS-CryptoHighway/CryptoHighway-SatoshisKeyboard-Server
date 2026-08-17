@@ -1,6 +1,7 @@
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { Prisma } from '@prisma/client';
+import { kullanicininAktifAboneligiWhere } from '../subscription/subscription.predicate';
 
 const XP_EXECUTE = 10;
 const XP_REACTION = 3;
@@ -386,11 +387,9 @@ export const syncPaidTier = async (userId: string): Promise<void> => {
     // (kozmetik). Kırık, para/mekanik kapısı değil; ama `paidTier`ı "abonesi
     // var mı" diye okuyacak İLK kod, abonelerin %83'ünü ücretsiz sayardı.
     const activeSubs = await prisma.userSubscription.findMany({
-      where: {
-        userId,
-        status: 'ACTIVE',
-        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-      },
+      // TEK YÜKLEM (2026-08-17) — N-29'un tekrarını YAPISAL olarak imkânsız
+      // kılar: yüklem artık elle yazılmıyor.
+      where: kullanicininAktifAboneligiWhere(userId, now),
       select: { subscriptionPlan: { select: { tierLevel: true } } },
     });
 

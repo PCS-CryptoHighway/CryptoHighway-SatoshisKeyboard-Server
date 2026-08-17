@@ -17,6 +17,7 @@
 
 import { Prisma } from '@prisma/client';
 import prisma from '../../core/config/db';
+import { kullanicininAktifAboneligiWhere } from '../subscription/subscription.predicate';
 import logger from '../../core/config/logger';
 import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 import { applyMutation } from '../memoryCore/economy.service';
@@ -42,9 +43,8 @@ async function vipEnabled(userId: string): Promise<boolean> {
 async function hasActiveSubscription(userId: string, now: Date): Promise<boolean> {
   const sub = await prisma.userSubscription.findFirst({
     where: {
-      userId,
-      status: 'ACTIVE',
-      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+      // TEK YÜKLEM (2026-08-17) — dört kopya tek kaynağa bağlandı.
+      ...kullanicininAktifAboneligiWhere(userId, now),
       subscriptionPlan: { tierLevel: { gte: 1 } },
     },
     select: { id: true },

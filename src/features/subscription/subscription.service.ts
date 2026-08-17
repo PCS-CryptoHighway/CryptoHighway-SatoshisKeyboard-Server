@@ -1,4 +1,5 @@
 import { SubscriptionStatus, PaymentProvider, SubscriptionGrantReason } from '@prisma/client';
+import { kullanicininAktifAboneligiWhere } from './subscription.predicate';
 import { AutoRenewStatus, NotificationTypeV2 } from '@apple/app-store-server-library';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
@@ -499,14 +500,8 @@ export async function getUserActiveSubscription(userId: string) {
   try {
     const now = new Date();
     const subscription = await prisma.userSubscription.findFirst({
-      where: {
-        userId,
-        status: SubscriptionStatus.ACTIVE,
-        OR: [
-          { expiresAt: null }, // Lifetime subscription
-          { expiresAt: { gt: now } }, // Not expired yet
-        ],
-      },
+      // TEK YÜKLEM (2026-08-17) — dört kopya tek kaynağa bağlandı.
+      where: kullanicininAktifAboneligiWhere(userId, now),
       include: {
         subscriptionPlan: {
           include: {
