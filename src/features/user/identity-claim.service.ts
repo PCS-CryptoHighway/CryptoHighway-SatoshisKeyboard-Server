@@ -38,8 +38,25 @@ import logger from '../../core/config/logger';
 /**
  * Bedel merdiveni (Gold). İlk isim bedava (identityNamedAt null yolu);
  * bedelli değişimler renameCount basamağıyla tırmanır ve tavanda durur.
- * Flag kapalıyken hiçbir oyuncu bu sayıları göremez — açılış öncesi
- * ayarlanabilir tek sabit.
+ *
+ * 🔒 MÜHÜR — DEĞER KARARI VERİLDİ (2026-08-17, ölçüm hükmü).
+ *
+ * Bu blok *"Flag kapalıyken hiçbir oyuncu bu sayıları göremez — açılış öncesi
+ * ayarlanabilir tek sabit"* diyordu. 🔴 **PREMİS BAYAT:** F0-B prod ölçümü
+ * (2026-08-11) `IDENTITY_CLAIM_ENABLED`ı **AÇIK** buldu. Yani merdiven
+ * KARANLIK DEĞİL — oyuncu bu bedelleri görüyor ve ödüyor. "Serbestçe
+ * ayarlanabilir" varsayımı bir sonraki denetimi CANLI FİYATA dokundurur.
+ *
+ * MERDİVEN OLDUĞU GİBİ KALIR. Ölçülmüş gerekçe:
+ *  · monoton (100 → 250 → 500 → 1000) ve tavanda DURUR — sonsuz ceza yok;
+ *  · ilk isim BEDAVA ve KAZANILMIŞ (Omegatsu/kapanış tanığı) — bedel yalnız
+ *    FİKİR DEĞİŞTİRMEYE biner, kimliğe girmeye değil;
+ *  · tavan (1.000 Gold) tam olarak BİR $0,99 Gold paketi eder
+ *    (`gold_tier_1` → 1.000) → oyuncu için okunabilir bir çapa; uydurma değil,
+ *    kataloğun kendi basamağı.
+ *
+ * DEĞİŞTİRİLECEKSE: canlı fiyat değişimidir, ölçüm+kayıt ister — "açılış
+ * öncesi serbest sabit" muamelesi görmez.
  */
 export const RENAME_COST_LADDER: readonly number[] = [100, 250, 500, 1000];
 

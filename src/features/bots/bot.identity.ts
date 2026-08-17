@@ -7,7 +7,39 @@
  * edilemez hâle geliyor ve ödül dağıtımlarında insanların yerini alıyordu.
  *
  * ────────────────────────────────────────────────────────────────────────────
- * KURAL — TEK CÜMLE
+ * 🔒 KİMLİK HÜKMÜ — 2026-08-17 (skill · adlandırma/kimlik yetkisi)
+ *
+ * Bu başlık bir çelişkiyle yaşıyordu ve çelişki ölçülerek bulundu:
+ *   · KOD kuralı  : "Bot SIRALAMADA GÖRÜNÜR" (aşağıda, aynen korunuyor)
+ *   · KÜLLİYAT yasası: "SAHTE kullanıcı kesinlikle YOK"
+ * İkisi aynı anda doğru olamaz. Envanter bunu açık kapı olarak taşıyordu:
+ * *(a) botlar kalır → yasa metni revize edilir, ya da (b) yasa ayakta →
+ * botlar SİSTEM-AKTÖRÜ kimliğine dönüşür (isim/rozet)*.
+ *
+ * **HÜKÜM: (b). YASA AYAKTA.** Gerekçe tercih değil, üç ölçülmüş dayanak:
+ *  1. Ürünün konumlanması *"Gerçek fiyatlar. Sahte para. Gerçek disiplin."* —
+ *     sıralamada insan gibi duran uydurma bir varlık, disclaimer'ın
+ *     ("her sayı kod kaynaklı") ve konumlanmanın TAM KARŞITI.
+ *  2. Çelişkinin yeri en kötü yer: lider tablosu, oyunun *"bu tahta satın
+ *     alınamaz"* diye iddia ettiği TEK yüzey (`lfa.redis.ts` skor = çiğ tap).
+ *     Orada bir bot oturtmak, tahtanın kendi iddiasını çürütür.
+ *  3. Dürüst desenin EMSALİ zaten repoda ve ÇALIŞIYOR: `system_caravan_trader`
+ *     — adı okunur bir sistem aktörü, 63 canlı ilan, kimse onu oyuncu sanmıyor.
+ *     `BOT_ID_PREFIX = 'bot_'` da niyetin baştan bu olduğunu söylüyor
+ *     ("kimlik tek bakışta okunur olsun").
+ *
+ * VE (b) "dünya canlı görünsün" AMACINI KAYBETTİRMEZ: sistem aktörü yine
+ * görünür, yine dünyayı doldurur — yalnız insan olduğu YALANINI söylemez.
+ *
+ * SÖZLEŞME (BOTS_ENABLED açılırsa ÖNCE bu iner, bugün bayrak KAPALI):
+ *   · görünen ad bir SİSTEM ADI olur (emsal: `caravan_trader` grameri) —
+ *     insan-benzeri kullanıcı adı ÜRETİLMEZ;
+ *   · yüzeyde bir ROZET taşır (oyuncu ayrımı tek bakışta okunur);
+ *   · ödül yollarından düşme + yeniden sıralama AYNEN kalır (aşağıdaki kural).
+ * Bir sonraki denetim "bot neden sıralamada" derse cevap burasıdır: görünür
+ * ama SİSTEM AKTÖRÜ olarak, oyuncu kılığında DEĞİL.
+ * ────────────────────────────────────────────────────────────────────────────
+ * KURAL — TEK CÜMLE (ödül tarafı; kimlik tarafı yukarıda)
  *
  *   Bot SIRALAMADA GÖRÜNÜR, ÖDÜL DAĞITIMINDA YOKTUR.
  *
