@@ -51,6 +51,27 @@ export interface GrantSummary {
   items: Array<{ itemCode: string; quantity: number; level: number }>;
 }
 
+/**
+ * ÇALIŞMA-ZAMANI KAPISI — P1X satın alma yoluyla ASLA verilmez.
+ *
+ * Neden AYRI ve ADLI bir fonksiyon: kapı `applyGrantContent`in içinde gömülü
+ * bir `if`ti ve o fonksiyon modül-özel + async + DB'ye bağlı olduğu için
+ * KAPI TEST EDİLEMİYORDU. Mutasyonla ölçüldü: reddi tamamen kaldırdım ve
+ * süit 33/33 YEŞİL kaldı — yani "üç katmanlı koruma" iddiasının ikinci
+ * katmanı bir iddiadan ibaretti. Adlandırılıp dışa açıldı; artık çiviliyor.
+ *
+ * @returns reddedildi mi (true = P1X verilmedi ve hata loglandı)
+ */
+export function refuseP1xGrant(userId: string, p1x: string): boolean {
+  if (p1x === '0') return false;
+  logger.error('subscription.grant.p1xRefused', {
+    userId,
+    attempted: p1x,
+    why: 'P1X satın alma yoluyla ASLA verilmez (compliance + 5 oyuncu yüzeyi)',
+  });
+  return true;
+}
+
 /** İçerikten özet — `applyGrantContent`in AYNI alanlarından okur (drift imkânsız). */
 function summarize(content: TierGrantContent): GrantSummary {
   const items: GrantSummary['items'] = [];
@@ -143,24 +164,21 @@ async function applyGrantContent(
   content: TierGrantContent,
   tx: Prisma.TransactionClient,
 ): Promise<void> {
-  // 3a. P1X — MemoryCore.p1xBalance + MemoryCorePoolBalance(MAIN) ikisi de.
-  if (content.p1x && content.p1x !== '0') {
-    const p1xDecimal = new Prisma.Decimal(content.p1x);
-    const mc = await tx.memoryCore.findUnique({ where: { userId } });
-    if (mc) {
-      await tx.memoryCore.update({
-        where: { id: mc.id },
-        data: { p1xBalance: { increment: p1xDecimal } },
-      });
-      await tx.memoryCorePoolBalance.upsert({
-        where: { memoryCoreId_pool: { memoryCoreId: mc.id, pool: 'MAIN' } },
-        update: { p1xBalance: { increment: p1xDecimal } },
-        create: { memoryCoreId: mc.id, pool: 'MAIN', p1xBalance: p1xDecimal },
-      });
-    } else {
-      logger.warn('subscription.grant.memoryCoreMissing', { userId });
-    }
-  }
+  // ── 3a. P1X — ASLA VERİLMEZ (2026-08-17, ÇALIŞMA-ZAMANI KAPISI)
+  //
+  // Burada eskiden P1X VEREN bir dal vardı ve `TierGrantContent.p1x` bir
+  // `string`di; koruma yalnızca config'teki sekiz satırın `'0'` yazılı
+  // olmasıydı. Yani oyunun en çok tekrarladığı kamu iddiasını (*"P1X is
+  // never sold"*, beş oyuncu yüzeyi + Apple inceleme taahhüdü) bir YORUM
+  // koruyordu. Tip artık `'0'` literali (derleme kapısı) — ama tip daralması
+  // her yolu kapatmaz: veri bir gün başka bir kaynaktan (DB/JSON/`as any`)
+  // gelirse derleyici susar. Bu yüzden REDDİ ÇALIŞMA ZAMANINDA DA yazıyoruz.
+  //
+  // NEDEN "throw" DEĞİL: bu kod aylık grant cron'undan (`03:00`) transaction
+  // içinde koşuyor. Atmak, ÖDEMİŞ bir oyuncunun Gold + item grant'ını da
+  // düşürürdü — yani bir config hatasının bedelini oyuncu öderdi. Doğru
+  // davranış: P1X'i REDDET, kalanı TESLİM ET, ve sessiz kalMA.
+  refuseP1xGrant(userId, content.p1x as string);
 
   // 3b. GOLD — UserItem{itemCode: GOLD, level: 0}.
   if (content.gold > 0) {

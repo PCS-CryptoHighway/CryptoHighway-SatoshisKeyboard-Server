@@ -26,8 +26,29 @@ export interface GrantItemLine {
 }
 
 export interface TierGrantContent {
-  /** MemoryCore.p1xBalance'a eklenecek P1X miktarı (Decimal string). "0" = no-op. */
-  p1x: string;
+  /**
+   * 🔴 TİP-SEVİYESİ KAPI (2026-08-17): `'0'` LİTERAL tipi — `string` DEĞİL.
+   *
+   * NEDEN: *"P1X is never sold"* bu oyunun en çok tekrarladığı kamu iddiası —
+   * en az BEŞ oyuncu yüzeyinde yazılı (`start_description` · `currency.rule.*`
+   * · `currency.p1x.desc` · `carousel.trust.body` · Wallet satırı) VE Apple
+   * inceleme notunda taahhüt: *"P1X is earned exclusively through gameplay
+   * (LFA combo loops). It cannot be purchased."*
+   *
+   * AMA 2026-08-17'de ölçüldü: o iddiayı koruyan hiçbir KAPI yoktu.
+   * `applyGrantContent` (`subscription-grant.service.ts:147-158`) P1X vermeye
+   * TAM YETKİLİ; koruma yalnızca sekiz satırın `'0'` yazılı olmasıydı —
+   * yani bir YORUM ve bir veri disiplini. Hiçbir test de çivilemiyordu.
+   * Bir satır yanlışlıkla `'1000'` olsa oyun sessizce P1X satar ve beş
+   * yüzeydeki cümle AYNI ANDA yalana döner (para yüzeyinde, inceleme
+   * taahhüdüne karşı).
+   *
+   * Bu tip o kuralı DERLEYİCİYE devrediyor: `p1x: '1000'` yazan bir satır
+   * artık `tsc`den GEÇMEZ. Kural artık bir dilek değil, bir kapı.
+   * (İki katman daha: `applyGrantContent`te çalışma-zamanı reddi + testte
+   * satır satır çivi. Üçü birden = savunma derinliği.)
+   */
+  p1x: '0';
   /** "GOLD" itemCode'lu UserItem quantity'sine eklenecek. 0 = no-op. */
   gold: number;
   /** REFINEMENT_BOOST_SCROLL quantity. */
