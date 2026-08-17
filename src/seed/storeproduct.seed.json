@@ -62,5 +62,29 @@
     "productType": "NON_CONSUMABLE",
     "managementName": "Starter Pack",
     "priceTier": "tier_2"
+  },
+  {
+    "id": "store-product-009",
+    "googleProductId": "com.cryptohighway.pack.starter099",
+    "appleProductId": "com.cryptohighway.pack.starter099",
+    "productType": "NON_CONSUMABLE",
+    "managementName": "First Step Pack",
+    "priceTier": "1"
+  },
+  {
+    "id": "store-product-010",
+    "googleProductId": "season1_premium_pass_android_placeholder",
+    "appleProductId": "com.cryptohighway.pack.hpremium.s1",
+    "productType": "NON_CONSUMABLE",
+    "managementName": "Highway Pass — Premium (Season 1)",
+    "priceTier": "2"
+  },
+  {
+    "id": "store-product-011",
+    "googleProductId": "hpremium_s2_android_placeholder",
+    "appleProductId": "com.cryptohighway.pack.hpremium.s2",
+    "productType": "NON_CONSUMABLE",
+    "managementName": "Highway Pass — Premium (Season 2)",
+    "priceTier": "2"
   }
 ]

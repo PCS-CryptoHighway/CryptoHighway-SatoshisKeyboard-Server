@@ -36,6 +36,27 @@ export const USD_BY_APPLE_PRODUCT_ID: Record<string, number> = {
   'com.cryptohighway.sub.pro': 8.99,
   'com.cryptohighway.sub.ultimate': 44.99,
   'com.cryptohighway.pack.starter': 4.99,
+  // ── 🔴 2026-08-17: SINIF SESSİZCE YENİDEN AÇILMIŞTI, prod ölçümüyle bulundu.
+  //
+  // Bu üç ürün prod'da AKTİF ve fiyatları DOĞRU — ama haritada YOKTU. Doğru
+  // olmalarının sebebi bu dosya değil, elle/API yolu (`asc-create-iap.ts` +
+  // `activate-t0-packs.ts`). Yani "TEK GERÇEK KAYNAK" iddiası üç SKU için
+  // GERÇEK DEĞİLDİ ve ikisi **Highway Pass** — kataloğun tek TEKRARLAYAN
+  // gelir hattı; üçüncüsü $0,99'luk giriş paketi (foot-in-the-door).
+  //
+  // Somut zarar: seeder de backfill script'i de YALNIZ bu haritayı geziyor →
+  // bugün kurulacak yeni bir ortam bu üçünü dosyanın öldürmek için yazıldığı
+  // hatayla doğuruyordu (`defaultPrice 0` · `P1X` · `status ACTIVE`), ve
+  // `backfill-store-prices.ts` onları HİÇ düzeltmiyordu.
+  //
+  // Kapsam kuralı (test bunu çiviliyor): haritaya YALNIZ `StoreProduct`
+  // satırı olan SKU'lar girer. `com.cryptohighway.pack.founder` BİLEREK
+  // DIŞARIDA — onun StoreProduct kaydı yok, fiyatı `PackDefinition.priceUsd`
+  // üzerinden çözülür (`resolvePurchasePriceUsd`in ikinci dalı). Onu buraya
+  // eklemek seeder'a olmayan bir ürün satırı yaratma emri verirdi.
+  'com.cryptohighway.pack.starter099': 0.99,
+  'com.cryptohighway.pack.hpremium.s1': 4.99,
+  'com.cryptohighway.pack.hpremium.s2': 4.99,
 };
 
 /**
