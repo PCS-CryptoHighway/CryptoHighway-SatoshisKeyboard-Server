@@ -258,7 +258,21 @@ doğrularım.
 
 ---
 
-## 4d · 🔴 **KARARIN — incelemedeki build TAKAS EDİLSİN Mİ?** (2026-08-17)
+## 4d · ✅ **TAKAS YAPILDI — build 249 incelemede** (2026-08-17)
+
+> The Reader: *"kuyruğun sıfırlanması bir süre hiç önemli bile değil / ilerle."*
+> Uygulandı ve **Apple'dan doğrulandı**: `🎯 İNCELEMEDEKİ BUILD: 249`,
+> `WAITING_FOR_REVIEW`, gönderim 0.0 saat önce. Mekanik: incelemeden çıkarma
+> (204) → build bağlama (ilk deneme 409, ikinci 204 — script kendi retry'ını
+> koştu) → yeniden gönderim (200).
+>
+> **Reviewer'ın göreceği şey artık dört yönden doğru:** ASC ürün açıklamaları
+> P1X'siz · katalog mutabakatı 12/12 · sunucu↔uygulama paritesi 18/18 ·
+> merdiven her iki tarafta aynı (1.500 · 4.000 · 22.500 · 225.000).
+
+*(aşağısı tarihsel kayıt — karar öncesi tablo)*
+
+## 4d-arşiv · KARAR: incelemedeki build TAKAS EDİLSİN Mİ?
 
 **NE:** İncelemede **build 246** var ve içindeki mağaza metni artık **yanlış**
 (10M Gold diyor; yeni merdiven **225.000**). Doğru metni taşıyan **build 249**
