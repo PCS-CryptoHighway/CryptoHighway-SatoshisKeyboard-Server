@@ -88,10 +88,37 @@ class LiquidationWatcher {
     }
   }
 
+  /**
+   * AÇIK POZİSYONLARIN TAMAMINI BELLEĞE ALIR — ve bu BİLEREK sınırsızdır.
+   *
+   * ─────────────────────────────────────────────────────────────────────
+   * KAPASİTE DENETİMİ (2026-08-17, plan §1A "N-kullanıcı maliyeti")
+   *
+   * Yapı SAĞLAM: bu sorgu süreç ömründe **BİR KEZ** koşar (`start()`),
+   * sonrasında harita `POS_CHANGE_CHANNEL` pub/sub'ıyla artımlı güncellenir.
+   * Fiyat tıkında **DB'ye gidilmez** — yalnız bellekteki harita gezilir.
+   * Yani maliyet kullanıcı sayısıyla DOĞRUSAL DEĞİL; tık başına iş yalnız
+   * o sembolün açık pozisyonlarıdır ve fiyat akışı ~30 sn'de bir.
+   *
+   * ⚠ `take` EKLENMEDİ — VE EKLENMEYECEK. Refleks "sayfalama" burada bir
+   * GÜVENLİK DEĞİL, PARA HATASI olurdu: tavanın ötesindeki pozisyon hiç
+   * izlenmez, su altına girdiğinde likide edilmez. Likidasyon izleyicisinde
+   * sessiz tavan = sessiz kayıp ([[feedback-money-in]] · "sessiz tavan
+   * yasağı").
+   *
+   * Doğru önlem sınırlamak değil GÖRÜNÜR KILMAK: yüklenen sayı boot'ta
+   * loglanır ki büyüme operatörün gözünde olsun. Bugünkü ölçüm (prod,
+   * 2026-08-17): **1 açık pozisyon** (toplam 534) — eşiğin çok altında.
+   * Gerçek sınır bellek: satır başına ~0,5 KB kabaca; 100k açık pozisyon
+   * ≈ 50 MB + Prisma yükü. O rakama yaklaşıldığında çözüm sayfalama değil,
+   * izleyicinin sembol bazında BÖLÜNMESİDİR (her süreç bir sembol kümesi).
+   */
   private async loadOpenMissions() {
     const rows = await prisma.activeMission.findMany({
       where: { status: ActiveMissionStatus.OPEN },
     });
+    // Sessiz tavan yasağının kardeşi: sessiz BÜYÜME de yasak. Sayı görünür.
+    logger.info('[LiquidationWatcher] açık pozisyon yüklendi', { count: rows.length });
     this.byBase.clear();
     for (const pos of rows) {
       const base = baseOf(pos.symbol);
