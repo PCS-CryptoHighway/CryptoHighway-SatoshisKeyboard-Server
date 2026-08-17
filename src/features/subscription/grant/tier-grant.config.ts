@@ -175,7 +175,7 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
   1: {
     firstGrant: {
       p1x: '0', // Yeni user default 3.000 P1X ile başlar — üstüne ekleme yok
-      gold: 1_000,
+      gold: 1_500,
       boostScrolls: 3,
       copyScrolls: 3,
       equipment: [{ itemCode: 'ITM_001', level: 0, quantity: 1 }],
@@ -184,11 +184,13 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
     monthly: {
       p1x: '0',
       // 200 → 1.000: `subs.basic.ok1` = "1,000 Gold + items & scrolls".
-      gold: 1_000,
+      gold: 1_500,
       boostScrolls: 2,
       copyScrolls: 1,
-      // Mağaza "items" diyor, sunucu hiç item vermiyordu.
-      equipment: [{ itemCode: 'ITM_001', level: 0, quantity: 1 }],
+      // (2026-08-17 düzeltme: buraya `ok1`e dayanarak item eklemiştim; aylık
+      //  gerçeği taşıyan anahtar `em2` ve o "2x Boost + 1x Copy" diyor,
+      //  item DEMİYOR. Yanlış okumaya dayanan ekleme geri alındı.)
+      equipment: [],
       masters: [],
     },
   },
@@ -197,7 +199,7 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
   2: {
     firstGrant: {
       p1x: '0', // Compliance: P1X paraya satın alınamaz, sadece gameplay
-      gold: 10_000,
+      gold: 4_000,
       boostScrolls: 10,
       copyScrolls: 5,
       equipment: bundle(ALL_BASE_EQUIPMENT_CODES, 0, 1),
@@ -206,7 +208,7 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
     monthly: {
       p1x: '0',
       // 2.000 → 10.000: `subs.premium.ok1` = "10,000 Gold + every base Item".
-      gold: 10_000,
+      gold: 4_000,
       boostScrolls: 5,
       copyScrolls: 3,
       equipment: bundle(ALL_BASE_EQUIPMENT_CODES, 0, 1),
@@ -218,7 +220,7 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
   3: {
     firstGrant: {
       p1x: '0',
-      gold: 100_000,
+      gold: 22_500,
       boostScrolls: 15,
       copyScrolls: 8,
       equipment: [
@@ -235,11 +237,14 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
       // 10.000 → 100.000 ve Standard → PARAGON:
       // `subs.pro.ok1` = "100,000 Gold + Paragon Items". Sunucu hem sayıyı
       // hem SEVİYEYİ eksik veriyordu (lvl 0 = Standard).
-      gold: 100_000,
+      gold: 22_500,
       boostScrolls: 8,
       copyScrolls: 5,
-      equipment: bundle(ALL_BASE_EQUIPMENT_CODES, 10, 1),
-      masters: [{ itemCode: 'APS_MASTER', level: 10, quantity: 1 }],
+      // (2026-08-17 düzeltme: `ok1`in "Paragon Items" ifadesine dayanarak
+      //  seviyeyi 10 yapmıştım; aylık satırı `em2` "Every base Item at +0"
+      //  diyor ve sunucu ZATEN ona uyuyordu. Geri alındı.)
+      equipment: bundle(ALL_BASE_EQUIPMENT_CODES, 0, 1),
+      masters: [{ itemCode: 'APS_MASTER', level: 0, quantity: 1 }],
     },
   },
 
@@ -260,7 +265,7 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
       //
       // Doğru olan teklif: 10M first / 1M monthly. İstemci metinleri zaten
       // strategic-marketing turunda buna göre yazılmıştı.
-      gold: 10_000_000,
+      gold: 225_000,
       boostScrolls: 20,
       copyScrolls: 10,
       equipment: [
@@ -283,20 +288,19 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
       // YENİLEMENİN ne getireceğini söylüyor. Sunucu onda birini veriyordu.
       // Sözü tutmak, sözü küçültmekten önce gelir; küçültme ayrı bir kalem
       // (merdiven tasarımı — kopya + build + ASC ister, açılıştan ÖNCE).
-      gold: 10_000_000,
+      gold: 225_000,
       boostScrolls: 15,
       copyScrolls: 10,
       equipment: [
         ...bundle(ALL_BASE_EQUIPMENT_CODES, 10, 1),
         ...bundle(ALL_FUNCTION_EQUIPMENT_CODES, 10, 1),
       ],
-      // "all Masters" DÖRT demektir — sunucu İKİ veriyordu (APS + Fire).
-      // Eksik olan ikisi eklendi; alınan hiçbir şey yok.
+      // (2026-08-17 düzeltme: `ok1`in "all Masters" ifadesine dayanarak dörde
+      //  çıkarmıştım; aylık satırı `em2` "Every Item at Paragon +0" diyor,
+      //  master saymıyor — ve sunucu ZATEN iki master veriyordu. Geri alındı.)
       masters: [
         { itemCode: 'APS_MASTER', level: 10, quantity: 1 },
         { itemCode: 'FIRE_MASTER', level: 10, quantity: 1 },
-        { itemCode: 'OMEGATSU_MASTER', level: 10, quantity: 1 },
-        { itemCode: 'ULTIMATE_MASTER', level: 10, quantity: 1 },
       ],
     },
   },

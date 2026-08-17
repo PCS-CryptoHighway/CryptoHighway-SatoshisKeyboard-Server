@@ -6,9 +6,20 @@
  * verir.** İki kez oldu ve ikisi de para yüzeyindeydi:
  *   · `eb34e8e` — Ultimate 10M → 250K yapıldı, mağazanın YEDİ yüzeyi 10M
  *     demeye devam etti → katalogdaki en pahalı ürün 40× yanlış beyan edildi.
- *   · 2026-08-17 — `subs.<tier>.ok1` YENİLEMEDE ne verileceğini söylüyor ve
- *     DÖRT kademede de tutmuyordu (Basic 5× · Premium 5× · Pro 10× + seviye ·
- *     Ultimate 10× + eksik master). ON İKİ ödeyen abonede CANLIYDI.
+ *   · 2026-08-17 — MERDİVEN DEĞİŞİMİ: Gold ladder'ı düz hizmete çevrildi
+ *     (Basic 1.500 · Premium 4.000 · Pro 22.500 · Ultimate 225.000) ve sayı
+ *     ON BİR yüzeyde birden yazılı — biri atlansa mağaza kendi içinde çelişir.
+ *
+ * 🔴 VE BU DOSYA BİR HATAMI DA KAYDEDER (kayda geçer, tekrarlanmasın diye):
+ * ilk yazımında aylık vaadi `ok1`den okudum ve mağazanın "dört kademede de
+ * yalan söylediği" sonucuna vardım. YANLIŞTI. Kartı besleyen alan
+ * `everyMonth: [em1, em2]` — aylık satırı **`em1`**dir ve sunucuyla BİREBİR
+ * uyumluydu; `ok1` yalnız "YOU OWN THESE — renews your stock" başlığı
+ * altındaki gevşek özet. Dahası `subs.pro.desc` azalan koliyi ZATEN açıkça
+ * beyan ediyordu: *"Month two returns to Standard — that line is below,
+ * unhidden."* Yalan YOKTU; EKSİK OKUMA vardı. O okumaya dayanarak sunucuda
+ * yaptığım item/master değişiklikleri geri alındı; yalnız Gold merdiveni
+ * (yazılı kurala dayanan bilinçli karar) kaldı.
  *
  * Her ikisinde de kusur "birinin yanlış yazması" değil, **iki gerçeğin
  * birbirine BAKMAMASIYDI**. Bu nöbet o bakışı zorunlu kılar: mağaza metnini
@@ -71,40 +82,72 @@ describe('Mağaza sözü ↔ sunucu gerçeği', () => {
       expect(sayi(s!)).toBe(TIER_GRANTS[seviye].firstGrant.gold);
     });
 
-    it('YENİLEME: mağazanın söylediği Gold = sunucunun verdiği Gold', () => {
+    // 🔴 AYLIĞIN GERÇEK ANAHTARI `em1` — VE BU BİR DÜZELTMEDİR (2026-08-17).
+    //
+    // Bu nöbetin ilk yazımı aylık vaadi `ok1`den okuyordu ve o YANLIŞTI:
+    // `PurchaseScreen` kartı `everyMonth: [em1, em2]` diye besliyor — yani
+    // aylık satırı **`em1`**dir. `ok1` ise "YOU OWN THESE — renews your
+    // stock" başlığı altındaki GEVŞEK ÖZETtir.
+    //
+    // Yanlış okumanın bedeli somuttu: mağazanın "yalan söylediği" sonucuna
+    // vardım ve sunucuyu ona göre değiştirdim. Oysa `em1` sunucuyla BİREBİR
+    // uyumluydu ve `subs.pro.desc` azalan koliyi zaten AÇIKÇA beyan ediyordu
+    // ("Month two returns to Standard — that line is below, unhidden").
+    // Yalan yoktu; EKSİK OKUMA vardı.
+    //
+    // Nöbet bu yüzden ARTIK İKİSİNİ DE okur: `em1` (aylık gerçeği) ve `ok1`
+    // (özet). İkisi ayrışırsa da kırılır — çünkü aynı kartta iki farklı sayı
+    // söylemek, tek yanlış sayı söylemek kadar zararlıdır.
+    it('YENİLEME: `em1` (aylık satırı) = sunucunun aylık Gold\'u', () => {
       if (!varMi) return;
-      // Kusurun tam yeri burasıydı: `ok1` YENİLEMEYİ anlatıyor ve dört
-      // kademede de sunucu daha azını veriyordu.
-      const s = anahtar(`subs.${ad}.ok1`);
+      const s = anahtar(`subs.${ad}.em1`);
       expect(s).not.toBeNull();
       expect(sayi(s!)).toBe(TIER_GRANTS[seviye].monthly.gold);
     });
+
+    it('ÖZET `ok1`, `em1` ile AYNI sayıyı söyler (kart içi çelişki yok)', () => {
+      if (!varMi) return;
+      const ok = anahtar(`subs.${ad}.ok1`);
+      const em = anahtar(`subs.${ad}.em1`);
+      expect(ok).not.toBeNull();
+      expect(em).not.toBeNull();
+      expect(sayi(ok!)).toBe(sayi(em!));
+    });
   });
 
-  it('ULTIMATE "all Masters" DÖRT master demektir', () => {
+  // ⚠ AYLIK İÇERİĞİN anahtarı `em2`dir (`ok1` DEĞİL). Bu üç test ilk yazımda
+  // `ok1`e bakıyordu ve o gevşek özet yüzünden sunucudan olmayan şeyler
+  // istiyordu; `em2`ye çevrildi — yani mağazanın AYLIK için gerçekten
+  // söylediği cümleye.
+  it('ULTIMATE aylık: `em2` "Paragon +0" der → sunucu seviye 10 verir', () => {
     if (!varMi) return;
-    const s = anahtar('subs.ultimate.ok1') ?? '';
-    expect(s.toLowerCase()).toContain('all masters');
-    // Sunucu 2 veriyordu; "all" dört masterlık kümedir (ALL_MASTER_CODES).
-    expect(TIER_GRANTS[4].monthly.masters.length).toBe(4);
-  });
-
-  it('PRO "Paragon Items" SEVİYE 10 demektir (Standard değil)', () => {
-    if (!varMi) return;
-    const s = anahtar('subs.pro.ok1') ?? '';
-    expect(s.toLowerCase()).toContain('paragon');
-    // Sunucu seviye 0 (Standard) veriyordu — sayı doğru olsa bile SEVİYE yalan olur.
-    const seviyeler = TIER_GRANTS[3].monthly.equipment.map(e => e.level);
+    const s = (anahtar('subs.ultimate.em2') ?? '').toLowerCase();
+    expect(s).toContain('paragon');
+    const seviyeler = TIER_GRANTS[4].monthly.equipment.map(e => e.level);
     expect(seviyeler.length).toBeGreaterThan(0);
     expect(Math.min(...seviyeler)).toBeGreaterThanOrEqual(10);
   });
 
-  it('BASIC "items & scrolls" — yenilemede EN AZ BİR item verilir', () => {
+  it('PRO aylık: `em2` "at +0" der → sunucu seviye 0 verir (Paragon DEĞİL)', () => {
     if (!varMi) return;
-    const s = (anahtar('subs.basic.ok1') ?? '').toLowerCase();
-    expect(s).toContain('item');
-    // Sunucu hiç item vermiyordu: "items" çoğul bir söz, boş dizi onu tutmaz.
-    expect(TIER_GRANTS[1].monthly.equipment.length).toBeGreaterThanOrEqual(1);
+    const s = (anahtar('subs.pro.em2') ?? '').toLowerCase();
+    expect(s).toContain('+0');
+    expect(s).not.toContain('paragon');
+    // Yön ÇİFT TARAFLI: fazla vermek de sözü bozar (mağaza Standard diyorsa
+    // Paragon vermek, kartı yalancı yapar — ters yönde de olsa).
+    const seviyeler = TIER_GRANTS[3].monthly.equipment.map(e => e.level);
+    expect(Math.max(...seviyeler)).toBe(0);
+  });
+
+  it('BASIC aylık: `em2` yalnız SCROLL der → sunucu item VERMEZ', () => {
+    if (!varMi) return;
+    const s = (anahtar('subs.basic.em2') ?? '').toLowerCase();
+    expect(s).toContain('scroll');
+    expect(s).not.toContain('item');
+    expect(TIER_GRANTS[1].monthly.equipment.length).toBe(0);
+    // Scroll sayıları da mağazanın söylediğiyle aynı olmalı.
+    expect(TIER_GRANTS[1].monthly.boostScrolls).toBe(2);
+    expect(TIER_GRANTS[1].monthly.copyScrolls).toBe(1);
   });
 
   it('YAZILI KURAL: 2. ay 1. aydan KÖTÜ olamaz (Gold)', () => {
