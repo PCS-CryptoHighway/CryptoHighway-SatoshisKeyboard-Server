@@ -1,6 +1,6 @@
 import { SubscriptionStatus, PaymentProvider, SubscriptionGrantReason } from '@prisma/client';
 import { kullanicininAktifAboneligiWhere } from './subscription.predicate';
-import { AutoRenewStatus, NotificationTypeV2 } from '@apple/app-store-server-library';
+import { AutoRenewStatus, NotificationTypeV2, Subtype } from '@apple/app-store-server-library';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import prisma from '../../core/config/db';
@@ -117,9 +117,48 @@ export const processAppleWebhook = async (body: { signedPayload: string }) => {
         break;
       }
 
+      // ---- 🔴 BILLING GRACE PERIOD — ÖDEYEN ABONE ERKEN DÜŞÜRÜLMEZ ----
+      //
+      // 2026-08-17'de yakalandı: The Reader ASC'de "Turn On Billing Grace
+      // Period" diyaloğunu açtı ve diyaloğun kendi cümlesi şunu şart koşuyor:
+      //   *"As the developer, you'll be required to ... provide paid services
+      //    to subscribers during this grace period."*
+      //
+      // Bu blok `DID_FAIL_TO_RENEW`i `EXPIRED` ile AYNI DALDA tutuyordu ve
+      // `subtype`ı hiç okumuyordu. Grace KAPALIYKEN bu DOĞRUYDU (grace diye
+      // bir şey yoktu). Ama grace AÇILDIĞI AN aynı kod, Apple'ın grace'i
+      // BAŞLATTIĞI bildirimde aboneyi ANINDA düşürürdü:
+      //   · özelliğin tüm faydası sıfırlanır (abone yine erişimini kaybeder),
+      //   · ve Apple'ın yukarıdaki şartı İHLAL edilir.
+      // Yani ASC'de düğmeye basmak, bu düzeltme olmadan işe yaramazdı —
+      // "açtım ama hiçbir şey değişmedi" sınıfının bir örneği daha olurdu.
+      //
+      // APPLE'IN SEMANTİĞİ (kütüphane sabitleriyle, tahminle değil):
+      //   `DID_FAIL_TO_RENEW` + subtype `GRACE_PERIOD` → grace BAŞLADI,
+      //       abone ERİŞİMİNİ KORUR; Apple 16 güne kadar yeniden dener.
+      //   `DID_FAIL_TO_RENEW` (subtype YOK)            → grace yok, biter.
+      //   `GRACE_PERIOD_EXPIRED`                       → grace kurtarmadı, biter.
+      //   `EXPIRED`                                    → biter.
+      case NotificationTypeV2.DID_FAIL_TO_RENEW:
+        if (decodedPayload.subtype === Subtype.GRACE_PERIOD) {
+          // DURUM DEĞİŞMEZ. Abonelik ACTIVE kalır ve `expiresAt`e
+          // DOKUNULMAZ — Apple bu aşamada yeni bir bitiş tarihi vaat etmez;
+          // yazmak, kurtarma olursa yanlış tarihi çivilemek olurdu.
+          logger.info('[apple-webhook] billing grace period BAŞLADI — erişim korunuyor', {
+            originalTransactionId,
+            subtype: decodedPayload.subtype,
+          });
+          break;
+        }
+        await updateSubscriptionStatus(
+          originalTransactionId,
+          SubscriptionStatus.EXPIRED,
+          newExpiresAt,
+        );
+        break;
+
       // ---- Pasif duruma geçiş ----
       case NotificationTypeV2.EXPIRED:
-      case NotificationTypeV2.DID_FAIL_TO_RENEW:
       case NotificationTypeV2.GRACE_PERIOD_EXPIRED:
         await updateSubscriptionStatus(
           originalTransactionId,
