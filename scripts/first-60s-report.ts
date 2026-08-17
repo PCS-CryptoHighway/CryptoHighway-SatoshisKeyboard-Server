@@ -78,6 +78,7 @@ async function main(): Promise<void> {
 
   // install → sid → { olay: en küçük t }
   const kurulum = new Map<string, Map<string, { ilk: Date; olaylar: Map<string, number> }>>();
+  const yolAdimlari = new Map<string, Set<string>>();
 
   for (const r of rows) {
     const m = r.meta ?? {};
@@ -90,6 +91,12 @@ async function main(): Promise<void> {
     if (!install || !sid) continue;
 
     const olay = r.message.replace(/^funnel /, '');
+    // `auth_step` olayının `s` alanı hangi adım olduğunu söyler — yol
+    // ayrımının tek kanıtı budur.
+    if (olay === 'auth_step' && m.step) {
+      if (!yolAdimlari.has(install)) yolAdimlari.set(install, new Set());
+      yolAdimlari.get(install)!.add(m.step);
+    }
     const t = Number(m.t);
     if (!Number.isFinite(t)) continue;
 
@@ -103,11 +110,29 @@ async function main(): Promise<void> {
     if (eski === undefined || t < eski) o.olaylar.set(olay, t);
   }
 
-  // Her kurulumun YALNIZ İLK oturumu
+  // 🔴 YOL AYRIMI (2026-08-17) — bu rapor iki TAMAMEN FARKLI yolu aynı
+  // kovaya atıyordu ve o yüzden en pahalı soruyu cevaplayamıyordu.
+  //
+  // Külliyatın 21-dokunuşluk duvara verdiği KENDİ cevabı misafir girişidir
+  // (AN-0: *"(a)'nın kalıcı çözümü Misafir Giriş"*), prod'da CANLI ve
+  // KULLANILIYOR (36 kullanıcının 7'si `anonymous`, son 12 kaydın 6'sı).
+  // Ama `GuestEntryView`/`GuestSession` içinde TEK BİR telemetri çağrısı
+  // yoktu — yani "misafir gerçekten hızlı mı" sorusu ölçülemiyordu.
+  // `guest_bootstrap` adımı aynı turda eklendi; bu ayrım onu okur.
+  //
+  // ⚠ Ayrım KANITA dayanır: `auth_step` olayının `step` alanı `guest_bootstrap`
+  // ise o oturum MİSAFİR yoludur. Bayrağı olmayan eski kayıtlar "bilinmiyor"
+  // kovasında kalır — sessizce kayıt yoluna sayılmaz.
   const ilkOturumlar: Map<string, number>[] = [];
-  for (const oturumlar of kurulum.values()) {
+  const yol: Array<'misafir' | 'kayit' | 'bilinmiyor'> = [];
+  for (const [install, oturumlar] of kurulum.entries()) {
     const sirali = [...oturumlar.values()].sort((a, b) => a.ilk.getTime() - b.ilk.getTime());
-    if (sirali[0]) ilkOturumlar.push(sirali[0].olaylar);
+    if (!sirali[0]) continue;
+    ilkOturumlar.push(sirali[0].olaylar);
+    const adimlar = yolAdimlari.get(install);
+    if (adimlar?.has('guest_bootstrap')) yol.push('misafir');
+    else if (adimlar && adimlar.size > 0) yol.push('kayit');
+    else yol.push('bilinmiyor');
   }
 
   console.log(
@@ -190,6 +215,35 @@ async function main(): Promise<void> {
     );
   };
   olc('first_core_action', HEDEF_CEKIRDEK_SN, 'İLK GERÇEK DOPAMİN');
+
+  // ── YOL KARŞILAŞTIRMASI — duvarın en pahalı sorusu
+  const yolMedyan = (hedefYol: string) => {
+    const s2: number[] = [];
+    ilkOturumlar.forEach((o, i) => {
+      if (yol[i] !== hedefYol) return;
+      const t = o.get('first_core_action');
+      if (t !== undefined) s2.push(t);
+    });
+    return { n: s2.length, med: medyan(s2), payda: yol.filter(y => y === hedefYol).length };
+  };
+  const mis = yolMedyan('misafir');
+  const kay = yolMedyan('kayit');
+  const bil = yolMedyan('bilinmiyor');
+  console.log('\n  ── YOL KARŞILAŞTIRMASI (çekirdeğe süre)');
+  console.log(`     misafir     ${mis.n}/${mis.payda} ulaştı · medyan ${mis.med ?? '—'} sn`);
+  console.log(`     kayıt       ${kay.n}/${kay.payda} ulaştı · medyan ${kay.med ?? '—'} sn`);
+  console.log(`     bilinmiyor  ${bil.n}/${bil.payda} ulaştı · medyan ${bil.med ?? '—'} sn  (guest_bootstrap öncesi build)`);
+  console.log(
+    '     ⓘ Bu satır duvarın EN PAHALI sorusunu cevaplar: misafir yolu' +
+      '\n       gerçekten hızlı mı? Cevap gelmeden "kaydı kaldıralım mı"' +
+      '\n       tartışması ölçüsüzdür.' +
+      '\n  🔴 SINIR: `guest_bootstrap` 2026-08-17 build\'inde eklendi. ONDAN' +
+      '\n     ÖNCEKİ misafirler bu ayrımda "kayıt" görünür (başka auth_step' +
+      '\n     olayları var ama misafir işareti yok). Prod\'da 7 `anonymous`' +
+      '\n     kullanıcı VAR — yani bugünkü "kayıt" sayısı ŞİŞİK. Yeni build' +
+      '\n     yayıldıkça ayrım gerçekleşir; şimdiki 0 misafir bir ürün' +
+      '\n     sinyali DEĞİL, aletin yaşıdır.',
+  );
   olc('ceremony_shown', HEDEF_TANINMA_SN, '"DÜNYA BENİ TANIDI"');
 
   // ── En büyük gecikme: komşu adımlar arası
