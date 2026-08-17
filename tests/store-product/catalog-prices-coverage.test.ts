@@ -30,11 +30,28 @@
  * Canlı DB kontrolü ayrı ve İKİNCİL bir testtir; boş DB'de atlanır ama
  * ATLADIĞINI SÖYLER (sessiz geçiş yok).
  *
- * ═══ KAPSAM SINIRI (bilerek) ═════════════════════════════════════════════
- * Harita `StoreProduct` fiyat kaynağıdır. `PackDefinition`-only ürünler
- * (bugün `com.cryptohighway.pack.founder`) kapsam DIŞIDIR: fiyatları
- * `resolvePurchasePriceUsd`in ikinci dalından çözülür. Onları haritaya
- * eklemek, seeder'a olmayan bir ürün satırı yaratma emri olurdu.
+ * ═══ 🔴 KAPSAM SINIRI DÜZELTİLDİ (aynı gün, ikinci ölçüm) ════════════════
+ * Bu başlık ilk yazımında şöyle diyordu: *"`PackDefinition`-only ürünler
+ * kapsam DIŞIDIR — fiyatları `resolvePurchasePriceUsd`in ikinci dalından
+ * çözülür."* Gerekçe FİYAT için doğruydu ama SATILABİLİRLİK için YANLIŞTI:
+ *
+ *   `storefront-guard` **C1.2** → `packDefinition.findMany({ active: true })`
+ *   ve her aktif paket için `productByAppleId.has(...)` ŞART KOŞUYOR.
+ *
+ * Yani `genesis_founder` (4,99 $ · 5.000 Gold + FIRE_MASTER + 5 scroll ·
+ * 72 saatlik dürüst pencere) `active=true` yapıldığı ANDA kalkan onu
+ * ÖLÜ_BUTON ilan edip bloklardı — StoreProduct satırı olmadığı için. Paket
+ * "karanlık" değil, **YAPISAL OLARAK AKTİVE EDİLEMEZ** durumdaydı ve bunu
+ * hiçbir kalem ölçmemişti (kayıtlı engeli — ad çarpışması — çözülmüştü).
+ *
+ * DOĞRU SINIR: bir gün satılabilecek her paketin ürün satırı SEED'DE olur;
+ * karanlığı `status` belirler, **altyapı eksiği belirlemez**. Genesis seed'e
+ * `status: INACTIVE` ile girdi ve iki test o sınırı çiviliyor.
+ *
+ * ⚠ Fixture'lar katalog DEĞİLDİR: canlı-DB testi yalnız `com.cryptohighway.*`
+ * bakar. Gerektiği ölçüldü — `spend-velocity-clears` süiti `com.test.sv.*`
+ * adında AKTİF ürünler sızdırıyordu (o sızıntı da aynı turda kaynağında
+ * kapatıldı; bir süitin çöpü başka süiti kırıyordu).
  */
 import fs from 'fs';
 import path from 'path';
@@ -81,22 +98,72 @@ describe('katalog fiyat aynası — kapsam nöbeti (repo tabanlı)', () => {
     expect(hayalet).toEqual([]);
   });
 
-  it('gelir hattının İKİ Highway Pass ürünü de kapsamda (regresyon çivisi)', () => {
-    // Bu satır isim isim çivileniyor çünkü kaybı ÖLÇÜLDÜ: ikisi de seed'de
-    // yoktu ve kataloğun tek tekrarlanan gelir hattı buydu.
+  it('gelir SKU’larının HEPSİ kapsamda (regresyon çivisi, isim isim)', () => {
+    // Bu liste isim isim çivileniyor çünkü kaybı ÖLÇÜLDÜ: dördü de seed'de
+    // yoktu. İkisi kataloğun tek TEKRARLAYAN gelir hattı (Highway Pass),
+    // biri $0,99'luk giriş paketi, biri de 4,99 $'lık Genesis.
     for (const sku of [
       'com.cryptohighway.pack.hpremium.s1',
       'com.cryptohighway.pack.hpremium.s2',
       'com.cryptohighway.pack.starter099',
+      'com.cryptohighway.pack.founder',
     ]) {
       expect(seedUrunler.some(x => x.appleProductId === sku)).toBe(true);
       expect(USD_BY_APPLE_PRODUCT_ID[sku]).toBeGreaterThan(0);
     }
   });
 
+  it('KARANLIK paketin ürün satırı da KARANLIK doğar (Genesis)', () => {
+    // `seedStatusFor` fiyatı olan her ürüne ACTIVE der. Genesis'in paketi bir
+    // AÇILIŞ KARARIYLA karanlık (`PackDefinition.active=false`, 72 saatlik
+    // dürüst pencere) → ürün satırı da karanlık doğmalı, yoksa katalogda
+    // sahipsiz bir AKTİF ürün oluşur. Seed kaydı varsayılanı BİLEREK ezer;
+    // bu test o ezmeyi çiviliyor ki gelecekte biri "tutarsız" diye silmesin.
+    const genesis = seedUrunler.find(
+      x => x.appleProductId === 'com.cryptohighway.pack.founder',
+    );
+    expect(genesis).toBeDefined();
+    expect((genesis as { status?: string }).status).toBe('INACTIVE');
+  });
+
+  it('CANLI DB: SATILABİLİR her paketin ürün satırı seed edilir (C1.2 ön koşulu)', async () => {
+    // 🔴 SINIR DÜZELTİLDİ (2026-08-17, aynı gün). Bu dosyanın ilk hâli tersini
+    // iddia ediyordu: "PackDefinition-only ürünler kapsam DIŞI". O sınır FİYAT
+    // için doğruydu (`resolvePurchasePriceUsd` paketten çözer) ama
+    // SATILABİLİRLİK için yanlıştı ve `genesis_founder`ı yapısal olarak
+    // aktive edilemez tutuyordu: `storefront-guard` C1.2 her AKTİF paket için
+    // StoreProduct satırı ŞART KOŞUYOR → `active=true` yapıldığı an ÖLÜ_BUTON.
+    //
+    // Doğru iddia: bir gün satılabilecek her paketin ürün satırı SEED'DE
+    // olmalı. Karanlığı `status` belirler — ALTYAPI EKSİĞİ belirlemez.
+    const seedKumesi = new Set(seedUrunler.map(x => x.appleProductId));
+    const packler = await prisma.packDefinition.findMany({
+      select: { key: true, appleProductId: true },
+    });
+    if (packler.length === 0) {
+      // SESSİZ GEÇİŞ YOK (bu dosyanın kendi dersi).
+      // eslint-disable-next-line no-console
+      console.warn(
+        '⚠ catalog-prices coverage: paket tarafı ATLANDI — PackDefinition 0. ' +
+          'Repo tabanlı testler asıl iddiayı taşıyor (Genesis çivisi dahil).',
+      );
+      return;
+    }
+    const seedsiz = packler
+      .filter(pk => !seedKumesi.has(pk.appleProductId))
+      .map(pk => `${pk.key} → ${pk.appleProductId} seed'de YOK (aktive EDİLEMEZ)`);
+    expect(seedsiz).toEqual([]);
+  }, 30000);
+
   it('CANLI DB: haritadaki fiyat veritabanıyla AYNI — atlarsa SÖYLER', async () => {
+    // KAPSAM: yalnız GERÇEK katalog (`com.cryptohighway.*`). `com.test.*`
+    // öneki bu depoda fixture konvansiyonudur ve nöbetin iddiası fixture'lar
+    // hakkında DEĞİL. Bu filtre bir gevşetme değil, iddianın doğru sınırı —
+    // ve gerektiği ÖLÇÜLDÜ: `spend-velocity-clears` süiti `com.test.sv.*`
+    // adında AKTİF ürünler bırakıyordu (o sızıntı da aynı turda kapatıldı,
+    // ama fixture'ların katalog sayılmaması KALICI kural).
     const aktif = await prisma.storeProduct.findMany({
-      where: { status: 'ACTIVE' },
+      where: { status: 'ACTIVE', appleProductId: { startsWith: 'com.cryptohighway.' } },
       select: { appleProductId: true, defaultPrice: true, defaultPriceCurrency: true },
     });
     if (aktif.length === 0) {

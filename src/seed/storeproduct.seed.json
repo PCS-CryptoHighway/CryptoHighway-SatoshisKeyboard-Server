@@ -86,5 +86,14 @@
     "productType": "NON_CONSUMABLE",
     "managementName": "Highway Pass — Premium (Season 2)",
     "priceTier": "2"
+  },
+  {
+    "id": "store-product-012",
+    "googleProductId": "com.cryptohighway.pack.founder",
+    "appleProductId": "com.cryptohighway.pack.founder",
+    "productType": "NON_CONSUMABLE",
+    "managementName": "Genesis Pack",
+    "priceTier": "2",
+    "status": "INACTIVE"
   }
 ]

@@ -92,6 +92,23 @@ beforeAll(async () => {
 }, 90000);
 
 afterAll(async () => {
+  // 🔴 FIXTURE SIZINTISI KAPATILDI (2026-08-17). Bu süit her koşuda
+  // `com.test.sv.*` adında AKTİF `StoreProduct` satırları yaratıyor ve
+  // hiçbirini silmiyordu → satırlar paylaşılan test DB'sinde KALICI birikiyor.
+  // Nasıl bulundu: yeni katalog kapsam nöbeti (`catalog-prices-coverage`)
+  // "AKTİF her ürün tek gerçek kaynakta yazılı" diye sorunca bu sızıntı
+  // ihlal olarak çıktı — yani bir süitin çöpü BAŞKA bir süiti kırıyordu
+  // ([[feedback-flaky-test-is-signal]]: kararsızlık ertelenmez, ölçülür).
+  // Sıra ZORUNLU: Purchase → TopUp → StoreProduct (FK zinciri).
+  await prisma.purchase.deleteMany({
+    where: { topup: { storeProduct: { appleProductId: { startsWith: 'com.test.sv.' } } } },
+  });
+  await prisma.topUp.deleteMany({
+    where: { storeProduct: { appleProductId: { startsWith: 'com.test.sv.' } } },
+  });
+  await prisma.storeProduct.deleteMany({
+    where: { appleProductId: { startsWith: 'com.test.sv.' } },
+  });
   await prisma.$disconnect();
 });
 

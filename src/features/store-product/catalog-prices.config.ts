@@ -49,14 +49,29 @@ export const USD_BY_APPLE_PRODUCT_ID: Record<string, number> = {
   // hatayla doğuruyordu (`defaultPrice 0` · `P1X` · `status ACTIVE`), ve
   // `backfill-store-prices.ts` onları HİÇ düzeltmiyordu.
   //
-  // Kapsam kuralı (test bunu çiviliyor): haritaya YALNIZ `StoreProduct`
-  // satırı olan SKU'lar girer. `com.cryptohighway.pack.founder` BİLEREK
-  // DIŞARIDA — onun StoreProduct kaydı yok, fiyatı `PackDefinition.priceUsd`
-  // üzerinden çözülür (`resolvePurchasePriceUsd`in ikinci dalı). Onu buraya
-  // eklemek seeder'a olmayan bir ürün satırı yaratma emri verirdi.
   'com.cryptohighway.pack.starter099': 0.99,
   'com.cryptohighway.pack.hpremium.s1': 4.99,
   'com.cryptohighway.pack.hpremium.s2': 4.99,
+
+  // ── 🔴 KENDİ SINIRIMI DÜZELTİYORUM (2026-08-17, aynı gün).
+  //
+  // Yukarıdaki blok ilk yazımında şöyle diyordu: "`pack.founder` BİLEREK
+  // DIŞARIDA — StoreProduct kaydı yok, fiyatı `PackDefinition.priceUsd`
+  // üzerinden çözülür." Gerekçe FİYAT için doğruydu ama SATILABİLİRLİK için
+  // YANLIŞTI ve ölçümle yakalandı:
+  //
+  //   `storefront-guard` C1.2 → `packDefinition.findMany({ active: true })`
+  //   ve her aktif paket için `productByAppleId.has(...)` ŞART KOŞUYOR.
+  //   Yani `genesis_founder` (4,99 $ · 5.000 Gold + FIRE_MASTER + 5 scroll ·
+  //   72 saatlik dürüst pencere) `active=true` yapıldığı ANDA kalkan onu
+  //   ÖLÜ_BUTON ilan edip bloklardı — çünkü StoreProduct satırı YOK.
+  //
+  // Sonuç: paket "karanlık" değil, YAPISAL OLARAK AKTİVE EDİLEMEZ durumdaydı
+  // ve bunu hiçbir kalem ölçmemişti. Kayıtlı engeli (ad çarpışması) ise
+  // çözülmüş (CTA "CLAIM GENESIS"). Fiyat haritaya girdi; seed satırı
+  // BİLEREK `status: INACTIVE` doğar — karanlığı AÇILIŞ KARARI belirler,
+  // eksik altyapı değil.
+  'com.cryptohighway.pack.founder': 4.99,
 };
 
 /**
