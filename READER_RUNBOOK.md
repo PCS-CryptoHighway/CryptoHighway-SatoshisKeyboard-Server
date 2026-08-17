@@ -304,6 +304,83 @@ ALLOW_WRITE=1 npx tsx scripts/asc-resubmit.ts
 
 ---
 
+## 📋 BENDE OLANLAR — TEK BAKIŞTA (2026-08-17, hepsi ÖLÇÜLDÜ)
+
+> Dördü kaldı. **Yalnız biri tarayıcı işi**, üçü **birer cümle**.
+> Ve üçünde de **"şimdilik yok" geçerli bir cevap** — hiçbiri bugünü bozmuyor.
+
+| # | Kalem | Ne yapacaksın | Süre |
+|---|---|---|---|
+| **A** | **Free Trial** | ASC'de 4 tıklama **veya** `trial yok` | ~5 dk / 1 dk |
+| **B** | **[52] hizmet ürünü** | bir cümle **veya** `[52] yok` | 1 dk |
+| **C** | **[66]/[199] kendi adın** | iki satır | 1 dk |
+| **D** | **[203] derinleştirme** | bir ekran adı | 1 dk |
+
+---
+
+### A · Free Trial — TEK TARAYICI İŞİ
+
+**ÖLÇÜLDÜ (Apple'a soruldu):** dört aboneliğin **dördünde de** introductory
+offer **YOK**. Yani bugün kimse "7 gün ücretsiz" görmüyor.
+
+**Yaparsan, adım adım:**
+1. **appstoreconnect.apple.com** → **CryptoHighway** → sol menü **Subscriptions**
+2. **CryptoHighway Premium** grubuna tıkla → bir abonelik seç (örn. **Basic**)
+3. Sayfada **Subscription Prices** bölümü → **Introductory Offers** → **+**
+4. **Free Trial** → süre **1 week** → ülke **All Countries** → kaydet
+5. Diğer üç abonelik için tekrarla *(ya da yalnız istediklerin için)*
+
+**Bana ne söyle:** `free trial açıldı: hepsi` (ya da hangileri).
+Ben ne yaparım: *"7 gün ücretsiz, sonra $X/ay"* copy'sini yazarım —
+Apple 3.1.1 fiyat + yenileme + iptal yolunu **aynı ekranda** ister, o benim işim.
+
+**Açmazsan:** `trial yok` de. Kalemi kapatırım, kimse bir şey kaybetmez.
+
+---
+
+### B · [52] — hangi "hizmet" ürünleşecek?
+
+**ÖLÇÜLDÜ — soru sandığından küçük:** bir hizmet **zaten satılıyor** —
+**isim değiştirme** (100 → 250 → 500 → 1000 Gold, canlı). Yani soru
+*"ilk hizmeti seç"* değil, ***"ikincisi olsun mu"***.
+
+**Yaparsan:** bana bir cümle yaz. Örnek:
+> `[52] = vitrin slotu +1: 1.000 Gold`
+> `[52] = isim rengi: 500 Gold`
+
+**Yapmazsan:** `[52] yok` de. Bugünkü hâl zaten tutarlı.
+
+---
+
+### C · [66] + [199] — kendi adın
+
+**ÖLÇÜLDÜ — ad ZATEN oyunda** ve en görünür yerlerde:
+`lfa.mantra.base` → *"Stop counting. Just attack. — **The Reader**"* ·
+yükleme ekranı başlığı → *"**The Reader** on The Keyboard"*.
+Yani **[199]** *"görünsün mü"* değil, ***"böyle kalsın mı"***.
+
+**[66]** ayrı ve daha küçük: karakter adları **henüz kodda yok** (tasarım
+aşamasında). İki seçenek: **READER**/RUSHER/HACKER — ya da **KEEPER**/RUSHER/
+BREAKER (yani "READER" bir karakter adı olmaz, **unvan** olarak kalır).
+
+**Yaparsan:** iki satır —
+> `[199] = kalsın` **veya** `[199] = çıkarılsın`
+> `[66] = READER kalsın` **veya** `[66] = KEEPER·RUSHER·BREAKER`
+
+**Yapmazsan:** bugünkü hâl devam eder; kalem açık kalır ama hiçbir şeyi
+bloklamıyor.
+
+---
+
+### D · [203] — hangi sayfa derinleşsin?
+
+**Telefonda build 2940 kurulu.** Gez, **rahatsız eden ekranı** söyle:
+> `[203] = Terminal` · `[203] = Envanter` · `[203] = Forge` …
+
+Tek kelime yeter. Gerisini ölçer ve indiririm.
+
+---
+
 ## 5 · [52] — Hangi "hizmet" ürünleşecek?
 
 **NE:** İsim rozeti, ekstra kapasite, sosyal ayrıcalık gibi **güç vermeyen**
