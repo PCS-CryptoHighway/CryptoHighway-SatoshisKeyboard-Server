@@ -302,3 +302,89 @@ describe('offer rail — segment derinliği (FAZ-1 tam sürüm)', () => {
   });
 
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * PACK TEKLİFİ — İKİ PARA DAVRANIŞI, TEST KAPSAMASI SIFIRDI (2026-08-17)
+ *
+ * `getOfferRail` PACK şablonlarında iki şey yapıyor:
+ *   (1) pack PASİFSE kartı raya HİÇ koymaz
+ *   (2) pack ZATEN SATIN ALINMIŞSA kalıcı gizler
+ *
+ * İkisi de para yüzeyi ve bu dosyada `PACK` kelimesi HİÇ GEÇMİYORDU — yani
+ * bir refactor ikisini de sessizce bozabilirdi. Bu blok önce davranışı
+ * ÇİVİLER; N+1 toplu-çekim refactor'ü ondan SONRA yapıldı.
+ */
+describe('PACK teklifi — pasif ve satın alınmış gizlenir', () => {
+  const USER_PACK = 'offerRailUserP000001';
+
+  beforeAll(async () => {
+    await createUser(USER_PACK);
+  });
+
+  async function createPack(key: string, active: boolean) {
+    return prisma.packDefinition.create({
+      data: {
+        key,
+        appleProductId: `apple.${key}`,
+        googleProductId: `google.${key}`,
+        name: key,
+        active,
+      },
+    });
+  }
+
+  it('PASİF pack → kart raya HİÇ girmez', async () => {
+    await createPack('pk_dead', false);
+    await createTemplate('t_pack_dead', {
+      kind: 'PACK',
+      payloadJson: { packKey: 'pk_dead' },
+    });
+    const rail = await getOfferRail(USER_PACK);
+    expect(rail.offers.map(o => o.code)).not.toContain('t_pack_dead');
+  });
+
+  it('AKTİF pack → kart raya girer (regresyon sınırı)', async () => {
+    await createPack('pk_live', true);
+    await createTemplate('t_pack_live', {
+      kind: 'PACK',
+      payloadJson: { packKey: 'pk_live' },
+    });
+    const rail = await getOfferRail(USER_PACK);
+    expect(rail.offers.map(o => o.code)).toContain('t_pack_live');
+  });
+
+  it('SATIN ALINMIŞ pack → kalıcı gizlenir', async () => {
+    const pack = await createPack('pk_bought', true);
+    await createTemplate('t_pack_bought', {
+      kind: 'PACK',
+      payloadJson: { packKey: 'pk_bought' },
+    });
+    // Önce görünür olduğunu KANITLA — yoksa test "hep gizliydi"yi de geçer.
+    const once = await getOfferRail(USER_PACK);
+    expect(once.offers.map(o => o.code)).toContain('t_pack_bought');
+
+    await prisma.purchase.create({
+      data: {
+        userId: USER_PACK,
+        provider: 'APPLE',
+        transactionId: 'tx-offer-rail-pack-1',
+        status: 'COMPLETED',
+        type: 'PACK',
+        packId: pack.id,
+      },
+    });
+    const sonra = await getOfferRail(USER_PACK);
+    expect(sonra.offers.map(o => o.code)).not.toContain('t_pack_bought');
+  });
+
+  it('packKey karşılığı OLMAYAN şablon → kart raya girmez (yetim payload)', async () => {
+    await createTemplate('t_pack_orphan', {
+      kind: 'PACK',
+      payloadJson: { packKey: 'pk_yok' },
+    });
+    const rail = await getOfferRail(USER_PACK);
+    expect(rail.offers.map(o => o.code)).not.toContain('t_pack_orphan');
+  });
+});
+

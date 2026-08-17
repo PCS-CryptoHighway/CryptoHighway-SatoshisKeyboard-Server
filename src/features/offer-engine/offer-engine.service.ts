@@ -137,6 +137,47 @@ export async function getOfferRail(
     reforgeTrialCompleted: completedTrial != null,
   };
 
+  // ─────────────────────────────────────────────────────────────────────────
+  // PACK TOPLU ÇEKİMİ (2026-08-17) — N+1 KAPANDI.
+  //
+  // Bu dosya kuralını YUKARIDA kendisi yazmış: *"rail başında TEK toplama
+  // (per-template fetch yok)"*. PACK bloğu tam o kuralı ihlal ediyordu:
+  // her PACK şablonu için İKİ ayrı sorgu (`packDefinition.findUnique` +
+  // `purchase.findFirst`). Ray, ölçülen EN YÜKSEK TRAFİKLİ para yüzeyi
+  // (`offers_rail_view` 499 olay) — yani N+1'in en pahalı yeri burasıydı.
+  //
+  // Maliyet: N şablon × 2 sorgu × her ray görüntülemesi → artık 2 sorgu, SABİT.
+  // Davranış BİREBİR korunur ve refactor'den ÖNCE dört testle çivilendi
+  // (pasif pack gizlenir · aktif girer · satın alınmış gizlenir · yetim
+  // payload girmez) — o davranışların test kapsaması SIFIRDI.
+  const packKeys = templates
+    .filter(t => t.kind === 'PACK')
+    .map(t => ((t.payloadJson ?? {}) as Record<string, unknown>).packKey)
+    .filter((k): k is string => typeof k === 'string');
+
+  const packByKey = new Map<string, { id: string; active: boolean }>();
+  const purchasedPackIds = new Set<string>();
+  if (packKeys.length > 0) {
+    const packs = await prisma.packDefinition.findMany({
+      where: { key: { in: packKeys } },
+      select: { id: true, key: true, active: true },
+    });
+    for (const p of packs) packByKey.set(p.key, { id: p.id, active: p.active });
+
+    if (packs.length > 0) {
+      const alinanlar = await prisma.purchase.findMany({
+        where: {
+          userId,
+          status: 'COMPLETED',
+          type: 'PACK',
+          packId: { in: packs.map(p => p.id) },
+        },
+        select: { packId: true },
+      });
+      for (const a of alinanlar) if (a.packId) purchasedPackIds.add(a.packId);
+    }
+  }
+
   const offers: RailOffer[] = [];
 
   for (const t of templates) {
@@ -158,16 +199,10 @@ export async function getOfferRail(
 
     // PACK teklifi: o pack satın alınmışsa kalıcı gizle.
     if (t.kind === 'PACK' && typeof payload.packKey === 'string') {
-      const pack = await prisma.packDefinition.findUnique({
-        where: { key: payload.packKey },
-        select: { id: true, active: true },
-      });
+      // Sorgu YOK — yukarıdaki tek toplama yeter (davranış birebir aynı).
+      const pack = packByKey.get(payload.packKey);
       if (!pack || !pack.active) continue;
-      const purchased = await prisma.purchase.findFirst({
-        where: { userId, status: 'COMPLETED', type: 'PACK', packId: pack.id },
-        select: { id: true },
-      });
-      if (purchased) continue;
+      if (purchasedPackIds.has(pack.id)) continue;
     }
 
     let state = stateByTemplate.get(t.id);
