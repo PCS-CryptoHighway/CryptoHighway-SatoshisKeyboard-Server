@@ -11,7 +11,20 @@
 
 ---
 
-## 1 · `ASC_ISSUER_ID` — App Store Connect API kimliği
+## 1 · `ASC_ISSUER_ID` — ✅ **2026-08-17'de YAPILDI**
+
+> The Reader ASC ekranının karesini gönderdi; anahtar `secrets/asc-auth.env`e
+> yazıldı (izin 600; `secrets/` `.gitignore:4` ile yok sayılıyor — ÖNCE
+> doğrulandı, SONRA yazıldı). **Doğrulama koştu ve Apple cevap verdi:**
+> sürüm `1.2 WAITING_FOR_REVIEW` · incelemedeki build **246** · TestFlight
+> 244-248 hepsi VALID.
+>
+> **NE AÇTI:** `scripts/asc-catalog-reconcile.ts` (salt-okur) yazıldı ve ilk
+> koşusunda **12/12 MUTABAKAT TEMİZ** — kalkanın kayıtlı kör noktası
+> (*"backend hazır ≠ Apple satabilir"*) artık ölçülüyor. Sezon devrine ~50
+> saat kala `pack.hpremium.s2` Apple'da **READY_TO_SUBMIT**.
+>
+> Aşağıdaki tarif ilerisi için duruyor (anahtar yenilenirse).
 
 **NE:** Apple'ın Pcs Yazılım ekibine verdiği bir UUID
 (`69a6de7e-xxxx-xxxx-xxxx-xxxxxxxxxxxx` biçiminde). API anahtarımızın
@@ -143,6 +156,43 @@ zorunda; o benim işim.
 
 ---
 
+## 4b · 🔴 **YENİ (2026-08-17)** — Billing Grace Period ASC'de KAPALI
+
+**NE:** Abonenin kartı geçmediğinde Apple'ın **16 güne kadar** yeniden
+denemesi ve bu sürede oyuncunun **erişimini kaybetmemesi**.
+
+**NASIL BULUNDU:** gönderdiğin ikinci karede *"Set Up Billing Grace Period"*
+düğmesi duruyordu — yani **kurulu değil**. Sonra kodu ölçtüm:
+
+🔴 **Sunucu bu özelliği ZATEN uçtan uca destekliyor:**
+`subscription.service.ts` Apple'ın `GRACE_PERIOD_EXPIRED` bildirimini işliyor
+(→ `EXPIRED`) ve `refund.schema.ts` `SUBSCRIPTION_IN_GRACE_PERIOD` durumunu
+tanıyor. **Yani sunucu, Apple'ın hiç göndermeyeceği bir sinyali bekliyor.**
+
+**BEDELİ (doğrudan gelir):** bugün kartı geçmeyen abone **anında** erişimini
+kaybediyor — ödemeye niyeti olan ama kartı yenilenen bir oyuncuyu **istem
+dışı** kaybediyoruz. Apple'ın kendi verisi bunu "involuntary churn" diye
+sayar ve grace period onun **tek** panzehiri.
+
+**NİYE SENDE:** ASC'de bir düğme; hesabında.
+
+**ADIM ADIM:**
+1. **App Store Connect** → **CryptoHighway** → sol menü **Subscriptions**.
+2. Sayfa ortasındaki **Billing Grace Period** bölümü → **Set Up Billing
+   Grace Period**.
+3. Açılan kutuda **Turn On** / süre seçimi (Apple **16 gün** önerir; aylık
+   abonelikler için varsayılanı bırak).
+4. Kaydet.
+
+**DOĞRULAMA:** aynı bölüm artık "Turned On" göstermeli. Bana söyle, ben
+sunucu tarafının gerçekten devreye girdiğini bir sonraki bildirimde
+doğrularım.
+
+**BANA NE SÖYLE:** *"grace period açıldı"* — ya da açmak istemiyorsan
+*"grace yok"* de, kalemi kapatır ve sunucudaki ölü dalı mühürlerim.
+
+---
+
 ## 5 · [52] — Hangi "hizmet" ürünleşecek?
 
 **NE:** İsim rozeti, ekstra kapasite, sosyal ayrıcalık gibi **güç vermeyen**
@@ -214,8 +264,9 @@ Tek kelime yeter; gerisini ölçer ve indiririm.
 
 | # | Kalem | Senin yapacağın | Süre |
 |---|---|---|---|
-| 1 | `ASC_ISSUER_ID` | ASC'den UUID kopyala + tek komut | ~3 dk |
-| 2 | Telefon | ✅ yapıldı (build 2940) | — |
+| 1 | `ASC_ISSUER_ID` | ✅ **yapıldı** — mutabakat 12/12 temiz | — |
+| 2 | Telefon | ✅ **yapıldı** (build 2940) | — |
+| 4b | 🔴 **Billing Grace Period** | ASC'de tek düğme — sunucu ZATEN hazır | ~2 dk |
 | 3 | **K1 Ultimate** 🔴 | `K1 = (a/b/c)` yaz | 1 dk |
 | 4 | Free Trial | ASC'de aç **veya** "yok" de | ~5 dk / 1 dk |
 | 5 | Hizmet ürünü | bir satır yaz | 1 dk |
