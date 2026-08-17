@@ -425,4 +425,175 @@ describe('D1 bellek kümeleri', () => {
     const res = await runStorefrontAudit();
     expect(res.violations.filter(x => x.surface === 'seasonWindow')).toEqual([]);
   }, 30000);
+
+  // ── C1.8 ARDILIN PREMIUM ZİNCİRİ (2026-08-17) ──────────────────────────────
+  //
+  // C1.7 ardılın GÖRÜNÜRLÜĞÜNÜ kilitledi. Ama premium ŞERİDİ ayrı bir zincir:
+  // premiumPackKey → PackDefinition(active) → StoreProduct(ACTIVE). C1.5 o
+  // zinciri denetliyor ama YALNIZ status:'ACTIVE' sezon için → ardılın kırık
+  // zinciri İKİ KURALIN ARASINDAN geçiyordu ve ancak DEVİR GECESİ görünürdü.
+  //
+  // Kural REGRESYON-TABANLI: "premium yok" değil "premium KAYBOLUYOR" yakalar.
+  // Bu yüzden aşağıdaki her senaryoda görünür sezonun premium'u KURULUDUR;
+  // aksi hâlde (yukarıdaki C1.7 testlerinde olduğu gibi) kural susmalıdır.
+  const packSil = () =>
+    prisma.packDefinition.deleteMany({ where: { key: { startsWith: 'gtest_' } } });
+  const urunSil = () =>
+    prisma.storeProduct.deleteMany({ where: { appleProductId: { startsWith: 'com.test.gtest' } } });
+
+  async function paketYarat(o: { key: string; apple: string; active: boolean; urunAktif?: boolean }) {
+    if (o.urunAktif !== undefined) {
+      await prisma.storeProduct.create({
+        data: {
+          appleProductId: o.apple,
+          googleProductId: o.apple + '.g',
+          productType: 'NON_CONSUMABLE',
+          status: o.urunAktif ? 'ACTIVE' : 'INACTIVE',
+          priceTier: 'T2',
+          defaultPrice: 4.99,
+          managementName: o.key,
+        },
+      });
+    }
+    return prisma.packDefinition.create({
+      data: {
+        key: o.key,
+        appleProductId: o.apple,
+        googleProductId: o.apple + '.g',
+        name: o.key,
+        priceUsd: 4.99,
+        active: o.active,
+      },
+    });
+  }
+
+  /// Görünür sezon + KURULU premium (regresyon tabanının "önce" hâli).
+  async function gorunurPremiumluSezon() {
+    await paketYarat({ key: 'gtest_s1__premium_pass', apple: 'com.test.gtest.s1', active: true, urunAktif: true });
+    return prisma.seasonDefinition.create({
+      data: {
+        code: 'gtest_s1', title: 'gtest_s1', status: 'ACTIVE', active: true,
+        startsAt: new Date(Date.now() - 20 * GUN),
+        endsAt: new Date(Date.now() + 3 * GUN),
+        premiumPackKey: 'gtest_s1__premium_pass',
+      },
+    });
+  }
+
+  afterEach(async () => {
+    await sezonSil();
+    await packSil();
+    await urunSil();
+  });
+
+  // ⚠ Test adında tek tırnak İÇİNDE kesme işareti dosyayı 0 teste düşürür
+  // (arşiv notu, LFA testinde bir kez yaşandı) → "premiumPackKey YOKSA".
+  it('C1.8: ardılda premiumPackKey YOKSA gelir hattı KAYBI yanar', async () => {
+    await gorunurPremiumluSezon();
+    await sezonYarat({ code: 'gtest_s2', status: 'SCHEDULED', active: true, basMs: 3 * GUN, bitMs: 33 * GUN });
+
+    const res = await runStorefrontAudit();
+    const v = res.violations.find(x => x.surface === 'seasonWindow' && x.id === 'gtest_s2');
+    expect(v).toBeDefined();
+    expect(v!.detail).toContain('KAYBOLUR');
+    // Kural düzeltmeyi de SÖYLER (bu dosyanın sözleşmesi).
+    expect(v!.detail).toContain('premiumPackKey');
+  }, 30000);
+
+  it('C1.8: ardılın PAKETİ PASİFSE yanar (ölü buton, devir gecesi)', async () => {
+    await gorunurPremiumluSezon();
+    await paketYarat({ key: 'gtest_s2__premium_pass', apple: 'com.test.gtest.s2', active: false, urunAktif: true });
+    await prisma.seasonDefinition.create({
+      data: {
+        code: 'gtest_s2', title: 'gtest_s2', status: 'SCHEDULED', active: true,
+        startsAt: new Date(Date.now() + 3 * GUN),
+        endsAt: new Date(Date.now() + 33 * GUN),
+        premiumPackKey: 'gtest_s2__premium_pass',
+      },
+    });
+
+    const res = await runStorefrontAudit();
+    const v = res.violations.find(x => x.surface === 'seasonWindow' && x.id === 'gtest_s2');
+    expect(v).toBeDefined();
+    expect(v!.detail).toContain('PASİF');
+  }, 30000);
+
+  it('C1.8: ardılın paketi aktif ama SATILABİLİR ÜRÜNÜ yoksa yanar', async () => {
+    await gorunurPremiumluSezon();
+    // Paket aktif; StoreProduct HİÇ yaratılmadı (urunAktif verilmedi).
+    await paketYarat({ key: 'gtest_s2__premium_pass', apple: 'com.test.gtest.s2', active: true });
+    await prisma.seasonDefinition.create({
+      data: {
+        code: 'gtest_s2', title: 'gtest_s2', status: 'SCHEDULED', active: true,
+        startsAt: new Date(Date.now() + 3 * GUN),
+        endsAt: new Date(Date.now() + 33 * GUN),
+        premiumPackKey: 'gtest_s2__premium_pass',
+      },
+    });
+
+    const res = await runStorefrontAudit();
+    const v = res.violations.find(x => x.surface === 'seasonWindow' && x.id === 'gtest_s2');
+    expect(v).toBeDefined();
+    expect(v!.detail).toContain('SATILABİLİR ÜRÜNÜ YOK');
+
+    // 🔴 İŞ BÖLÜMÜ — bu satır ilk yazımda YANLIŞ iddia taşıyordu ve test onu
+    // ÇÜRÜTTÜ (beklenen false, gelen true). Gerçek şu: paket GERÇEKTEN
+    // bloklanıyor ama C1.8 değil **C1.4** blokluyor — aktif bir PackDefinition
+    // satılabilir ürünü yoksa BUGÜN de ölü butondur (paketi gösteren her
+    // yüzeyde), sezondan bağımsız. C1.8'in işi başka: devir gecesine dair
+    // ÖNGÖRÜLÜ uyarı. İkisi ayrı kural, ayrı yüzey, ayrı gerekçe — ve test
+    // bunu çiviliyor ki gelecekte biri "mükerrer" diye birini silmesin.
+    const packIhlali = res.violations.find(
+      x => x.surface === 'packDefinition' && x.id.includes('gtest_s2'),
+    );
+    expect(packIhlali).toBeDefined();
+    expect(res.blockedPackKeys.has('gtest_s2__premium_pass')).toBe(true);
+  }, 30000);
+
+  it('C1.8: ardılın zinciri TAM ise ihlal YOK (prod 2026-08-17 tablosu)', async () => {
+    // Bugünkü prod gerçeği: season_2 SCHEDULED + active, paket active,
+    // Apple ürünü ACTIVE NON_CONSUMABLE $4.99 → kalkan SUSMALI.
+    await gorunurPremiumluSezon();
+    await paketYarat({ key: 'gtest_s2__premium_pass', apple: 'com.test.gtest.s2', active: true, urunAktif: true });
+    await prisma.seasonDefinition.create({
+      data: {
+        code: 'gtest_s2', title: 'gtest_s2', status: 'SCHEDULED', active: true,
+        startsAt: new Date(Date.now() + 3 * GUN),
+        endsAt: new Date(Date.now() + 33 * GUN),
+        premiumPackKey: 'gtest_s2__premium_pass',
+      },
+    });
+
+    const res = await runStorefrontAudit();
+    expect(res.violations.filter(x => x.surface === 'seasonWindow')).toEqual([]);
+  }, 30000);
+
+  it('C1.8: bugün premium YOKSA ardılda da yoksa kural SUSAR (özellik yokluğu ≠ kayıp)', async () => {
+    // Serbest-şeritli sezon meşrudur (season.service.ts:260). İki sezon da
+    // premium'suz → REGRESYON yok → yanlış alarm YOK.
+    await sezonYarat({ code: 'gtest_s1', status: 'ACTIVE', active: true, basMs: -20 * GUN, bitMs: 3 * GUN });
+    await sezonYarat({ code: 'gtest_s2', status: 'SCHEDULED', active: true, basMs: 3 * GUN, bitMs: 33 * GUN });
+
+    const res = await runStorefrontAudit();
+    expect(res.violations.filter(x => x.surface === 'seasonWindow')).toEqual([]);
+  }, 30000);
+
+  it('C1.8: devir UZAKSA ardıl zinciri kırık olsa bile kural SUSAR', async () => {
+    // 28 gün sonra bitiyor: ardılın SKU'su henüz yaratılmamış olabilir ve bu
+    // MEŞRUDUR ("her sezon YENİ SKU" ritmi). 7 günden önce bağırmak kalıcı
+    // gürültü üretir ve kalkan susturulur.
+    await paketYarat({ key: 'gtest_s1__premium_pass', apple: 'com.test.gtest.s1', active: true, urunAktif: true });
+    await prisma.seasonDefinition.create({
+      data: {
+        code: 'gtest_s1', title: 'gtest_s1', status: 'ACTIVE', active: true,
+        startsAt: new Date(Date.now() - 2 * GUN),
+        endsAt: new Date(Date.now() + 28 * GUN),
+        premiumPackKey: 'gtest_s1__premium_pass',
+      },
+    });
+    await sezonYarat({ code: 'gtest_s2', status: 'SCHEDULED', active: true, basMs: 28 * GUN, bitMs: 58 * GUN });
+
+    const res = await runStorefrontAudit();
+    expect(res.violations.filter(x => x.surface === 'seasonWindow')).toEqual([]);
+  }, 30000);
 });

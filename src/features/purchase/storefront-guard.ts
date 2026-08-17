@@ -34,6 +34,10 @@ export interface StorefrontViolation {
     | 'offerTemplate'
     | 'seasonPremium'
     // C1.7 — sezonun KENDİ görünürlüğü (yüzey→ürün değil, TAKVİM→görünürlük).
+    // C1.8 (2026-08-17) — AYNI yüzey, bir katman derin: ardılın premium
+    // zincirinin devirden ÖNCE satılabilir olduğu. C1.5 yalnız ACTIVE sezona
+    // bakar, C1.7 yalnız görünürlüğe; ikisinin arasındaki boşlukta gelir hattı
+    // devir gecesi sessizce ölebiliyordu.
     | 'seasonWindow'
     | 'topUp'
     | 'tierGrant'
@@ -353,7 +357,16 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
     // olur ve kalkan aynı veriye iki farklı cevap verebilir. Takvim işi,
     // takvim sırasıyla okunur.
     orderBy: { startsAt: 'asc' },
-    select: { code: true, status: true, active: true, startsAt: true, endsAt: true },
+    // C1.8 (2026-08-17) — `premiumPackKey` eklendi: ardılın GÖRÜNÜRLÜĞÜ yetmez,
+    // premium şeridinin SATILABİLİR olması da devirden önce kanıtlanmalı.
+    select: {
+      code: true,
+      status: true,
+      active: true,
+      startsAt: true,
+      endsAt: true,
+      premiumPackKey: true,
+    },
   });
   if (tumSezonlar.length > 0) {
     const simdi = new Date();
@@ -428,6 +441,78 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
                 `ardıl sezon hazır ama devirde ${boslukSaat} saatlik BOŞLUK var → o aralıkta ` +
                 `hiçbir sezon görünmez. Düzeltme: ardıl startsAt, ${gorunur.code}.endsAt'e zincirlenir`,
             });
+          }
+        }
+
+        // ── C1.8 ARDILIN PREMIUM ZİNCİRİ (2026-08-17)
+        //
+        // KALKANIN KÖR NOKTASI, BİR KATMAN DAHA DERİNDE. Yukarıdaki C1.7
+        // ardılın GÖRÜNÜRLÜĞÜNÜ (`active`) ve takvim boşluğunu denetliyor;
+        // C1.5 ise premium paket zincirini denetliyor ama YALNIZ
+        // `status:'ACTIVE'` sezon için. Yani ardılın premium zinciri kırıksa
+        // İKİ KURAL DA SUSAR: `/health` `clean` der ve kusur tam DEVİR
+        // GECESİ — gelir hattının açılması gereken anda — ortaya çıkar.
+        // Sezon 1 zaten bir kez sessiz sıfırla kapandı (61 ilerleme, 0 satış);
+        // kalkan tam bunu tekrarlamasın diye yazıldı. Kapının iddiası
+        // ("devirde gelir hattı yaşar") doğruladığından GÜÇLÜYDÜ.
+        //
+        // 🔴 EŞİK KARARI — NEDEN "null packKey" TEK BAŞINA İHLAL DEĞİL:
+        // `premiumPackKey == null` BİLİNÇLİ bir hâl olabilir; sezon servisi
+        // bunu yazıyor (`season.service.ts:260`: "premium henüz kurulmadıysa
+        // PREMIUM şerit gizlenir"). Serbest-şeritli bir sezonu "bozuk"
+        // ilan etmek kalkanın YANLIŞ ALARMI olur ve yanlış alarm kalkanı
+        // öldürür (RET düzeltmesinin dersi, bu dosyada iki kez yazılı).
+        //
+        // Doğru soru şudur: **gelir hattı KAYBOLUYOR mu?** Yani BUGÜN premium
+        // satılabilirken devirden sonra satılamaz hâle mi geliyor. Kural bu
+        // yüzden REGRESYON-TABANLI: yalnız görünür sezonun premium'u VARSA
+        // ardılın zinciri denetlenir. Özellik yokluğu değil, KAYIP yakalanır.
+        if (gorunur.premiumPackKey && ardil) {
+          if (!ardil.premiumPackKey) {
+            violations.push({
+              kind: 'ÖLÜ_BUTON',
+              surface: 'seasonWindow',
+              id: ardil.code,
+              detail:
+                `bugün premium ŞERİT satılabilir (${gorunur.code}) ama ardılın premiumPackKey'i YOK → ` +
+                `devirden sonra Highway Pass gelir hattı KAYBOLUR. ` +
+                `Düzeltme: SeasonDefinition{code:${ardil.code}}.premiumPackKey = '${ardil.code}__premium_pass'`,
+            });
+          } else {
+            const ardilPack = await prisma.packDefinition.findUnique({
+              where: { key: ardil.premiumPackKey },
+            });
+            if (!ardilPack || !ardilPack.active) {
+              violations.push({
+                kind: 'ÖLÜ_BUTON',
+                surface: 'seasonWindow',
+                id: ardil.code,
+                detail:
+                  `ardılın premiumPackKey ${ardil.premiumPackKey} → ${ardilPack ? 'paket PASİF' : 'PackDefinition YOK'}; ` +
+                  `devir gecesi premium şerit ÖLÜ BUTON olur. ` +
+                  `Düzeltme: paket seed'lenir ve active=true (scripts/activate-t0-packs.ts emsali)`,
+              });
+            } else if (!productByAppleId.has(ardilPack.appleProductId)) {
+              // ⚠ BU KURAL `blockedPackKeys`e EKLEMEZ — ama bu "paket
+              // bloklanmaz" DEMEK DEĞİLDİR ve ilk yorumum orada yanlıştı;
+              // testim onu çürüttü. Gerçek iş bölümü:
+              //   · C1.4 (packDefinition): aktif paket + satılabilir ürün yok
+              //     → BUGÜN de ölü buton (paketi gösteren HER yüzeyde),
+              //     sezondan bağımsız → ihlal YAZAR ve BLOKLAR.
+              //   · C1.8 (burası): devir gecesine dair ÖNGÖRÜLÜ uyarı; blokla-
+              //     mayı tekrarlamaz. Aynı kümeye iki kez yazmak, iki kuraldan
+              //     biri silindiğinde sessizce koruma kaybetmek demektir.
+              // İkisi ayrı kural, ayrı yüzey, ayrı gerekçe — test bunu çiviliyor.
+              violations.push({
+                kind: 'ÖLÜ_BUTON',
+                surface: 'seasonWindow',
+                id: ardil.code,
+                detail:
+                  `ardılın paketi ${ardilPack.appleProductId} → SATILABİLİR ÜRÜNÜ YOK ` +
+                  `(StoreProduct eksik ya da ACTIVE değil); devir gecesi oyuncu ödeyemez. ` +
+                  `Düzeltme: ASC ürünü yaratılır + StoreProduct ACTIVE`,
+              });
+            }
           }
         }
       }
