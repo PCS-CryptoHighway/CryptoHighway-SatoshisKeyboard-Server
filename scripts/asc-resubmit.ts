@@ -73,7 +73,6 @@ async function call(t: string, method: string, url: string, body?: unknown) {
 
 async function main(): Promise<void> {
   const write = process.env.ALLOW_WRITE === '1';
-  const hedef = process.env.TARGET_BUILD ?? '245';
   console.log(
     write
       ? '== GERÇEK KOŞUM (ALLOW_WRITE=1) — sürüm incelemeden ÇIKARILACAK =='
@@ -102,9 +101,23 @@ async function main(): Promise<void> {
     'GET',
     `/v1/builds?filter[app]=${APP_ID}&limit=20&sort=-uploadedDate&fields[builds]=version,processingState,expired`,
   );
+  // 🔴 VARSAYILAN HEDEF SABİT KODLUYDU ('245') — 2026-08-17'de yakalandı.
+  // O gün doğruydu; bugün koşulsa İNCELEMEYE ESKİ BİR BUILD sokardı (247/248/
+  // 249 yüklendikten sonra bile 245'i seçiyordu) ve bunu sessizce yapardı:
+  // 245 VALID olduğu için hiçbir kapı itiraz etmezdi.
+  // Artık varsayılan = EN YENİ VALID build (liste zaten `-uploadedDate` sıralı).
+  // `TARGET_BUILD` ile açıkça başka bir build seçilebilir.
+  const adaylar = (blist.json?.data ?? []).filter(
+    (b: any) => b.attributes.processingState === 'VALID' && !b.attributes.expired,
+  );
+  const hedef =
+    process.env.TARGET_BUILD ?? String(adaylar[0]?.attributes?.version ?? '');
+  if (!process.env.TARGET_BUILD) {
+    console.log(`  (varsayılan hedef: EN YENİ VALID build = ${hedef || '—'})`);
+  }
   const yeni = (blist.json?.data ?? []).find((b: any) => String(b.attributes.version) === hedef);
   if (!yeni) {
-    console.error(`🔴 build ${hedef} bulunamadı.`);
+    console.error(`🔴 build ${hedef || '(bulunamadı)'} bulunamadı.`);
     process.exitCode = 1;
     return;
   }

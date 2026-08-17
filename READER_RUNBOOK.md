@@ -258,6 +258,38 @@ doğrularım.
 
 ---
 
+## 4d · 🔴 **KARARIN — incelemedeki build TAKAS EDİLSİN Mİ?** (2026-08-17)
+
+**NE:** İncelemede **build 246** var ve içindeki mağaza metni artık **yanlış**
+(10M Gold diyor; yeni merdiven **225.000**). Doğru metni taşıyan **build 249**
+yüklendi ve Apple'da **VALID**.
+
+**NİYE SENDE:** takas **geri alınamaz bir bedel** taşıyor — aracın kendi
+uyarısı: *"sürüm incelemeden ÇIKARILIR → **kuyruk sırası SIFIRLANIR**"*.
+37 saattir bekleyen inceleme **başa döner**. Bu bir mühendislik kararı değil,
+**zamanlama** kararı.
+
+**İKİ SEÇENEK:**
+
+| | Karar | Sonuç |
+|---|---|---|
+| **(a)** | **Takas et** | Reviewer doğru metni görür. Bedel: kuyruk sıfırlanır, inceleme yeniden baştan sıraya girer. |
+| **(b)** | **Bekle** | Kuyruk korunur. Bedel: 246 onaylanırsa mağazada bir süre **eski metin** yayında olur; düzeltme 1.3 ile gider. ⚠ Reviewer *uygulama içi* 10M yazısını görüp sunucunun 225.000 verdiğini fark ederse **tutarsızlık** olarak işaretleyebilir. |
+
+**ÖLÇÜLMÜŞ BAĞLAM:** ASC **ürün açıklamaları** bugün zaten düzeltildi (P1X
+iddiası söküldü) ve o **sürüme dokunmadı** — yani 246 onaylansa bile ürün
+sayfaları temiz. Yanlış olan tek şey **uygulama içi** abonelik kartı metni.
+
+**ADIM ADIM:** hiçbir yere tıklaman gerekmiyor. Bana tek satır:
+> `takas et` **veya** `bekle`
+
+`takas et` dersen komut bende (ön kontrol zaten temiz, hedef **249**):
+```bash
+ALLOW_WRITE=1 npx tsx scripts/asc-resubmit.ts
+```
+
+---
+
 ## 5 · [52] — Hangi "hizmet" ürünleşecek?
 
 **NE:** İsim rozeti, ekstra kapasite, sosyal ayrıcalık gibi **güç vermeyen**
