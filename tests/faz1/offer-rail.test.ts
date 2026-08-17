@@ -5,6 +5,10 @@ import {
   recordOfferEvent,
 } from '../../src/features/offer-engine/offer-engine.service';
 import { resetDatabase } from '../utils/resetDatabase';
+import {
+  runStorefrontAudit,
+  refreshStorefrontGuard,
+} from '../../src/features/purchase/storefront-guard';
 
 /**
  * Dalga 9 (FAZ-1 offer-engine v1) — teklif rayı servis testleri:
@@ -388,3 +392,119 @@ describe('PACK teklifi — pasif ve satın alınmış gizlenir', () => {
   });
 });
 
+describe('🔴 KALKAN → RAY KABLOSU — kalkanın bloklandığı SKU raya girmez', () => {
+  /**
+   * NEDEN BU TEST VAR (2026-08-17, ölçüm bulgusu):
+   *
+   * `offer-engine.service.ts:193-198` iki kapı taşıyor — `isProductBlocked` ve
+   * `isPackBlocked` — ve gerekçesi kodda yazılı: "D1 (PARA YOLU KALKANI) —
+   * ihlal kümesindeki SATIŞ kartı raya HİÇ girmez: düğme görünmez,
+   * 'VIEW → satmayan sekme' ölü ucu doğmaz."
+   *
+   * Ama bu dosyadaki 22 testin HİÇBİRİ o kabloya dokunmuyordu (grep:
+   * `blocked|isPackBlocked|storefront` → BOŞ). Yani kalkanın TÜM amacı
+   * — "satılamayan ürün raya girmez" — DOĞRULANMAMIŞ bir iddiaydı. O kablo
+   * sessizce koparsa ray PARA ALAN ÖLÜ BUTON gösterir (ÖLÜ_BUTON sınıfı,
+   * ve tam olarak gelir rayında).
+   *
+   * ZİNCİR (İLK YAZIMIM YANLIŞTI, ÖLÇÜMLE DÜZELTİLDİ): `isPackBlocked`
+   * modül-içi `current`ten okur — ve onu `runStorefrontAudit()` YAZMAZ,
+   * yalnız HESAPLAR. Yayınlayan `refreshStorefrontGuard(reason)`dır
+   * (`current = result`), ve prod zinciri de odur:
+   * `startStorefrontGuard() → refreshStorefrontGuard('boot') → current`.
+   * İlk sürümde `runStorefrontAudit()` çağırdım, `current` null kaldı,
+   * kart raya girdi ve az kalsın "kalkanın kapıları ETKİSİZ" diye YANLIŞ
+   * ALARM verecektim — gelir rayında. Hatayı okumak kurtardı.
+   * Dosyada `__setStorefrontAuditForTest` kancası da var ama BİLEREK
+   * kullanılmıyor: kanca durumu taklit eder, `refreshStorefrontGuard`
+   * GERÇEK yayın yolunu koşturur — daha güçlü kanıt.
+   *
+   * BLOKLAMA NASIL ÜRETİLİR: aktif bir `PackDefinition`ın `StoreProduct`
+   * satırı yoksa kalkan onu `blockedPackKeys`e yazar (C1.2 kuralı, aynı
+   * gün ölçüldü). Yani senaryo uydurma değil, kalkanın kendi kuralı.
+   */
+  const USER_SHIELD = 'offerRailUserS000001';
+
+  beforeAll(async () => {
+    await createUser(USER_SHIELD);
+    await setOffersFlag(true);
+  });
+
+  it('AKTİF pack ama SATILABİLİR ÜRÜNÜ YOK → kalkan bloklar, kart raya GİRMEZ', async () => {
+    await prisma.packDefinition.create({
+      data: {
+        key: 'pk_shield_blocked',
+        appleProductId: 'apple.pk_shield_blocked',   // StoreProduct satırı YOK
+        googleProductId: 'google.pk_shield_blocked',
+        name: 'pk_shield_blocked',
+        active: true,
+      },
+    });
+    await createTemplate('t_pack_shield_blocked', {
+      kind: 'PACK',
+      payloadJson: { packKey: 'pk_shield_blocked' },
+    });
+
+    // GERÇEK yayın yolu koşar → `current` dolar (mock/kanca YOK).
+    await refreshStorefrontGuard('test');
+    const audit = await runStorefrontAudit();
+    expect(audit.blockedPackKeys.has('pk_shield_blocked')).toBe(true);
+
+    const rail = await getOfferRail(USER_SHIELD);
+    expect(rail.offers.map(o => o.code)).not.toContain('t_pack_shield_blocked');
+  }, 30000);
+
+  it('appleProductId kapısı da çalışır (packKey taşımayan SKU kartı)', async () => {
+    // `isProductBlocked` ikizi: payload packKey DEĞİL appleProductId taşıyor.
+    // Aynı blokla susturulmalı — iki kapı ayrı satırlar, ikisi de çivilenir.
+    await createTemplate('t_prod_shield_blocked', {
+      kind: 'GOLD',
+      payloadJson: { appleProductId: 'apple.pk_shield_blocked' },
+    });
+    await refreshStorefrontGuard('test');
+    const audit = await runStorefrontAudit();
+    expect(audit.blockedProductIds.has('apple.pk_shield_blocked')).toBe(true);
+
+    const rail = await getOfferRail(USER_SHIELD);
+    expect(rail.offers.map(o => o.code)).not.toContain('t_prod_shield_blocked');
+  }, 30000);
+
+  it('REGRESYON SINIRI — bloklanmayan aktif pack raya GİRER (kapı fazla susturmaz)', async () => {
+    // Kapının "her şeyi sustur" hâline kaymadığını çivileyen taraf. Bu test
+    // olmadan yukarıdaki ikisi, kapı TÜM kartları susturuyor olsa da yeşil
+    // kalırdı — yani nöbet kendi iddiasını doğrulamazdı.
+    const sp = await prisma.storeProduct.create({
+      data: {
+        appleProductId: 'apple.pk_shield_ok',
+        googleProductId: 'google.pk_shield_ok',
+        productType: 'NON_CONSUMABLE',
+        status: 'ACTIVE',
+        priceTier: 'T2',
+        defaultPrice: 4.99,
+        defaultPriceCurrency: 'USD',
+        managementName: 'pk_shield_ok',
+      },
+    });
+    expect(sp.id).toBeTruthy();
+    await prisma.packDefinition.create({
+      data: {
+        key: 'pk_shield_ok',
+        appleProductId: 'apple.pk_shield_ok',
+        googleProductId: 'google.pk_shield_ok',
+        name: 'pk_shield_ok',
+        active: true,
+      },
+    });
+    await createTemplate('t_pack_shield_ok', {
+      kind: 'PACK',
+      payloadJson: { packKey: 'pk_shield_ok' },
+    });
+
+    await refreshStorefrontGuard('test');
+    const audit = await runStorefrontAudit();
+    expect(audit.blockedPackKeys.has('pk_shield_ok')).toBe(false);
+
+    const rail = await getOfferRail(USER_SHIELD);
+    expect(rail.offers.map(o => o.code)).toContain('t_pack_shield_ok');
+  }, 30000);
+});
