@@ -84,9 +84,12 @@ export function initWebSocketServer(wss: WebSocketServer) {
     }
 
     try {
-      await publisher.sAdd(REDIS_ONLINE_SET, userId);
-      const onlineCheck = await publisher.sIsMember(REDIS_ONLINE_SET, userId);
-      logger.debug(`[WS] online set add: user=${userId} -> now=${onlineCheck}`);
+      // `sAdd` ZATEN eklendi mi bilgisini döndürür (1 yeni · 0 zaten vardı).
+      // Arkasından `sIsMember` çağırmak aynı bilgi için İKİNCİ bir Redis
+      // gidiş-dönüşüydü ve sonucu yalnız debug logunda kullanılıyordu —
+      // 1k eşzamanlı yeniden bağlanmada 1k boşa işlem. (2026-08-17)
+      const eklendi = await publisher.sAdd(REDIS_ONLINE_SET, userId);
+      logger.debug(`[WS] online set add: user=${userId} -> yeni=${eklendi}`);
     } catch {}
 
     // Eski bağlantıyı kapat — aynı user'dan yeni bağlantı geldi.
@@ -611,7 +614,38 @@ function sendToClient(userId: string, message: object) {
   }
 }
 
+/**
+ * 🔴 YENİDEN BAĞLANMA FIRTINASI (2026-08-17, plan §1A)
+ *
+ * Bu fonksiyon HER bağlanma ve HER kopmada çağrılıyor ve içinde TÜM
+ * istemcileri geziyor. N istemci aynı anda yeniden bağlanırsa (ağ değişimi,
+ * sunucu restart'ı, uygulama güncellemesi) maliyet **N yayın × N alıcı =
+ * O(N²) mesaj** olur: 1.000 istemcide ~1.000.000 gönderim.
+ *
+ * Bu, ilk kohortun sunucuyu bulamamasının en olası sebebiydi ve yük testi
+ * gerektirmiyordu — çarpım kodda görünüyor.
+ *
+ * ÇÖZÜM BİRLEŞTİRME (coalesce): patlama ne kadar büyük olursa olsun 250 ms
+ * içinde TEK yayın çıkar. Sayı zamanla YAKINSAR çünkü yayın gövdesi
+ * `clients.size`ı ATEŞLENDİĞİ AN okur — yani her zaman EN GÜNCEL değeri
+ * gönderir, eskimiş bir sayıyı değil.
+ *
+ * ⚠ Gecikme bilinçli ve görünmez: presence sayacı en fazla 250 ms geç
+ * güncellenir (HIG hareket bandı 100-500 ms). Doğruluk kaybı YOK.
+ */
+let presenceYayinTimer: NodeJS.Timeout | null = null;
+const PRESENCE_COALESCE_MS = 250;
+
 function broadcastOnlineCount() {
+  if (presenceYayinTimer) return; // patlama zaten kuyrukta — ikinci yayın yok
+  presenceYayinTimer = setTimeout(() => {
+    presenceYayinTimer = null;
+    presenceYayinYap();
+  }, PRESENCE_COALESCE_MS);
+  presenceYayinTimer.unref?.();
+}
+
+function presenceYayinYap() {
   const payload = JSON.stringify({ type: 'onlineCount', payload: { count: clients.size } });
   clients.forEach(({ ws, userId }) => {
     if (ws.readyState === WebSocket.OPEN && ws.subscriptions?.has('presence')) {
