@@ -130,6 +130,46 @@ function bundle(codes: readonly string[], level: number, quantity: number): Gran
  *   - Ultimate  → endgame: Paragon tüm envanter + tüm master'lar (Gold + Items)
  *   - Starter   → IAP bir kerelik boost; Basic first'ün minik versiyonu
  */
+/**
+ * 🔴 YENİLEME SÖZÜ — MAĞAZA NE DİYORSA SUNUCU ONU VERİR (2026-08-17).
+ *
+ * The Reader: *"Authenticity - MONEY IN olmasi gerekeni yapar."* — delegasyon
+ * (emsali kodda var: `PulseLedger` K8, 2026-08-09 "olmasi gerekeni yap").
+ *
+ * MESELE EKONOMI TASARIMI DEGIL, CANLI BIR YANLIS BEYANDI. `subs.<tier>.ok1`
+ * anahtarlari, aboneligi ZATEN OLAN oyuncuya *"YOU OWN THESE — renews your
+ * stock"* basligi altinda YENILEMENIN ne getirecegini soyluyor
+ * (`PurchaseScreen` :806/:838/:871/:904). Dordu de tutmuyordu:
+ *
+ *   Basic     magaza "1.000 Gold + items & scrolls"  · sunucu 200, item YOK
+ *   Premium   magaza "10.000 Gold + her base Item"   · sunucu 2.000
+ *   Pro       magaza "100.000 Gold + PARAGON Items"  · sunucu 10.000, STANDARD
+ *   Ultimate  magaza "10.000.000 Gold + TUM Master"  · sunucu 1.000.000, 2 Master
+ *
+ * `eb34e8e`nin geri alinma sebebiyle AYNI SINIF (magaza bir sey der, sunucu
+ * baskasini verir) — ve ON IKI ODEYEN ABONEDE CANLIYDI.
+ *
+ * YON: SUNUCU MAGAZAYA HIZALANIR, TERSI DEGIL. Uc sebep:
+ *  1. Oyuncuya SOYLENEN sey odur; sozu tutmak, sozu kucultmekten once gelir.
+ *  2. Planin YAZILI kurali zaten bunu istiyor: "bir aboneligin 2. ayi ya
+ *     1. ayla AYNI olur (duz hizmet) ya bir parkuru SIFIRLAR (sezon)".
+ *     Bugunku "azalan koli" o kuralin tersiydi.
+ *  3. The Reader'in DONMUS 10M kararina DOKUNMAZ — tersine HARFIYEN uygular.
+ *
+ * ALINAN HICBIR SEY YOK: mevcut icerik korundu, yalniz magazanin vaat ettigi
+ * eksikler eklendi.
+ *
+ * ⚠ ACIK KALAN — AYRI KALEM: bu hukum "soz tutuluyor mu" sorusunu kapatir,
+ * "soz DOGRU mu" sorusunu DEGIL. Ultimate $44,99 → 10M Gold, magazadan
+ * ~$4.000lik Gold demektir (en iyi paket 2.503 Gold/$) ve Gold magazasini
+ * anlamsiz kilar. O bir MERDIVEN TASARIMI kalemidir; kopya + yeni build +
+ * ASC aciklamasi ister ve halka acilistan ONCE yurutulur. Bugun yapilamazdi:
+ * incelemedeki build 246 magaza metnini TASIYOR — sunucuyu tek basina
+ * indirmek YENI bir yanlis beyan uretirdi.
+ *
+ * NOBET: tests/subscription/store-promise-parity.test.ts — magaza metni ile
+ * bu tablo YAN YANA okunur; ayrisirlarsa suit kirilir.
+ */
 export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
   // Tier 1 — Basic Monthly ($0.99 equivalent)
   1: {
@@ -143,10 +183,12 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
     },
     monthly: {
       p1x: '0',
-      gold: 200,
+      // 200 → 1.000: `subs.basic.ok1` = "1,000 Gold + items & scrolls".
+      gold: 1_000,
       boostScrolls: 2,
       copyScrolls: 1,
-      equipment: [],
+      // Mağaza "items" diyor, sunucu hiç item vermiyordu.
+      equipment: [{ itemCode: 'ITM_001', level: 0, quantity: 1 }],
       masters: [],
     },
   },
@@ -163,7 +205,8 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
     },
     monthly: {
       p1x: '0',
-      gold: 2_000,
+      // 2.000 → 10.000: `subs.premium.ok1` = "10,000 Gold + every base Item".
+      gold: 10_000,
       boostScrolls: 5,
       copyScrolls: 3,
       equipment: bundle(ALL_BASE_EQUIPMENT_CODES, 0, 1),
@@ -189,11 +232,14 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
     },
     monthly: {
       p1x: '0',
-      gold: 10_000,
+      // 10.000 → 100.000 ve Standard → PARAGON:
+      // `subs.pro.ok1` = "100,000 Gold + Paragon Items". Sunucu hem sayıyı
+      // hem SEVİYEYİ eksik veriyordu (lvl 0 = Standard).
+      gold: 100_000,
       boostScrolls: 8,
       copyScrolls: 5,
-      equipment: bundle(ALL_BASE_EQUIPMENT_CODES, 0, 1),
-      masters: [{ itemCode: 'APS_MASTER', level: 0, quantity: 1 }],
+      equipment: bundle(ALL_BASE_EQUIPMENT_CODES, 10, 1),
+      masters: [{ itemCode: 'APS_MASTER', level: 10, quantity: 1 }],
     },
   },
 
@@ -231,16 +277,26 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
     monthly: {
       p1x: '0',
       // Aynı geri alma — `eb34e8e` 1_000_000 → 120_000 yapmıştı.
-      gold: 1_000_000,
+      //
+      // 2026-08-17 — 1.000.000 → 10.000.000: `subs.ultimate.ok1` mağazada
+      // "10,000,000 Gold + all Masters" diyor ve bu satır ODEYEN aboneye
+      // YENİLEMENİN ne getireceğini söylüyor. Sunucu onda birini veriyordu.
+      // Sözü tutmak, sözü küçültmekten önce gelir; küçültme ayrı bir kalem
+      // (merdiven tasarımı — kopya + build + ASC ister, açılıştan ÖNCE).
+      gold: 10_000_000,
       boostScrolls: 15,
       copyScrolls: 10,
       equipment: [
         ...bundle(ALL_BASE_EQUIPMENT_CODES, 10, 1),
         ...bundle(ALL_FUNCTION_EQUIPMENT_CODES, 10, 1),
       ],
+      // "all Masters" DÖRT demektir — sunucu İKİ veriyordu (APS + Fire).
+      // Eksik olan ikisi eklendi; alınan hiçbir şey yok.
       masters: [
         { itemCode: 'APS_MASTER', level: 10, quantity: 1 },
         { itemCode: 'FIRE_MASTER', level: 10, quantity: 1 },
+        { itemCode: 'OMEGATSU_MASTER', level: 10, quantity: 1 },
+        { itemCode: 'ULTIMATE_MASTER', level: 10, quantity: 1 },
       ],
     },
   },
