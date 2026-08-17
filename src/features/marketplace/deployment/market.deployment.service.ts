@@ -742,17 +742,29 @@ export async function listUserOrders(req: ListItemRequest, userId: string) {
 
     const result = await listWithCursorKeyset<
       Prisma.MarketDeploymentWhereInput,
-      MarketDeployment,
+      Prisma.MarketDeploymentGetPayload<{
+        include: { techNetwork: { include: { baseItem: true } } };
+      }>,
       MarketOrderView
     >({
-      prismaFindMany: args => prisma.marketDeployment.findMany(args as Prisma.MarketDeploymentFindManyArgs),
+      prismaFindMany: args =>
+        prisma.marketDeployment.findMany({
+          ...(args as Prisma.MarketDeploymentFindManyArgs),
+          include: { techNetwork: { include: { baseItem: true } } },
+        }),
       sortCfg: MARKET_ORDER_SORT_CFG,
       cursorDefaults: MARKET_ORDER_CURSOR_DEFAULTS,
       where,
       orderByRaw,
       cursor: cursor ? String(cursor) : undefined,
       limit: take,
-      mapRow: mapOrderToView,
+      // Satır oyuncunun DİLİNDE konuşur: uuid değil item adı.
+      mapRow: o => ({
+        ...mapOrderToView(o),
+        baseItemName: o.techNetwork.baseItem.name,
+        baseItemImageUrl: o.techNetwork.baseItem.imageUrl,
+        baseItemCode: o.techNetwork.baseItem.itemCode,
+      }),
     });
 
     logger.info('marketOrder.list.success', { count: result.data.length });

@@ -36,6 +36,17 @@ export type MarketOrderView = {
   createdAt: Date;
   filledAt: Date | null;
   cancelledAt: Date | null;
+  /**
+   * OYUNCUYA GÖRÜNEN KİMLİK (2026-08-17) — yalnız `listUserOrders` doldurur.
+   *
+   * "EMİRLERİM" yüzeyi bu alanlar olmadan satırda `techNetworkId` uuid'si
+   * göstermek zorunda kalırdı; motorun §3.3 kuralı (ÜRÜN ≠ ÇÖZÜM) sistemin
+   * iç kimliğini oyuncuya dayatmayı yasaklar. Opsiyonel çünkü create/cancel
+   * yanıtları bu bilgiyi taşımaz ve taşımak zorunda değil.
+   */
+  baseItemName?: string;
+  baseItemImageUrl?: string | null;
+  baseItemCode?: string | null;
 };
 
 export type TradePairView = {

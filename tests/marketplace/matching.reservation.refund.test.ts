@@ -1215,3 +1215,40 @@ describe('INV-9 — dolum sahip olunmayan stoğu BASMAZ', () => {
     expect((await orderRow(ask.data.id)).status).toBe('OPEN');
   });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * INV-10 · "EMİRLERİM" SATIRI OYUNCUNUN DİLİNDE KONUŞUR (2026-08-17)
+ *
+ * `listUserOrders` yalnız `techNetworkId` döndürüyordu; oyuncuya açık
+ * emirlerini gösterecek yüzey o satırda bir uuid basmak zorunda kalırdı.
+ * Motorun §3.3 kuralı (ÜRÜN ≠ ÇÖZÜM) sistemin iç kimliğini oyuncuya
+ * dayatmayı yasaklar — satır item ADINI taşır.
+ *
+ * MUTASYON: zenginleştirme kaldırıldı → bu test kırıldı (baseItemName
+ * undefined), diğerleri ayakta.
+ */
+describe('INV-10 — emir listesi item kimliği taşır', () => {
+  it('listUserOrders satırı baseItemName/Code döndürür (uuid değil)', async () => {
+    const maker = await mkUser('i10m');
+    const { base, pair } = await mkP1xPair('i10');
+    await giveItem(maker, base.id, 2);
+
+    await createMarketDeployment({
+      userId: maker,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '7',
+      quantity: 1,
+    });
+
+    const { listUserOrders } = await import(
+      '../../src/features/marketplace/deployment/market.deployment.service'
+    );
+    const liste = await listUserOrders({ query: {} } as never, maker);
+    expect(liste.data.length).toBe(1);
+    expect(liste.data[0].baseItemName).toBe(base.name);
+    expect(liste.data[0].baseItemCode).toBe(base.itemCode);
+  }, 30000);
+});
