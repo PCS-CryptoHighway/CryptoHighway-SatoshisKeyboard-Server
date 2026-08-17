@@ -14,6 +14,13 @@ jest.mock('../../src/features/health/health.servise', () => ({
 }));
 
 import app from '../../src/app';
+// 🔴 2026-08-17 — `/health` artık "clean" ile "HİÇ BAKMADIM"ı AYIRIYOR:
+// kalkan denetimi hiç koşmamışsa `storefront: unknown` + `status: degraded`
+// döner (eskiden sessizce "clean" diyordu — iddiasını doğrulamayan kapı).
+// Bu süitin "her şey yolunda" testleri kalkanı KURMADAN koşuyordu ve o
+// yüzden artık `degraded` alıyorlar. Testler yanlış değildi; EKSİKTİ —
+// vitrin durumunu hiç kurmuyorlardı. Kurulum `beforeEach`e eklendi.
+import { __setStorefrontAuditForTest } from '../../src/features/purchase/storefront-guard';
 import * as healthService from '../../src/features/health/health.servise';
 
 const mocked = healthService as jest.Mocked<typeof healthService>;
@@ -33,7 +40,21 @@ beforeEach(() => {
   mocked.checkRedis.mockResolvedValue(REDIS_OK);
   mocked.checkActiveMissionWorker.mockResolvedValue(ALIVE);
   mocked.checkLiquidationWatcher.mockResolvedValue(ALIVE);
+  // Vitrin denetimi KOŞMUŞ ve TEMİZ — bu süitin konusu vitrin değil, core
+  // probe'ları. Kurulmazsa `/health` artık haklı olarak `degraded` döner
+  // (denetim hiç koşmamış demektir). Üç vitrin hâli ayrıca çivili:
+  // `health-storefront-unknown.test.ts`.
+  __setStorefrontAuditForTest({
+    violations: [],
+    ranAt: new Date('2026-08-17T20:00:00Z'),
+    blockedPackKeys: new Set(),
+    blockedProductIds: new Set(),
+    blockedCaravanItemIds: new Set(),
+    blockedTopupIds: new Set(),
+  });
 });
+
+afterEach(() => __setStorefrontAuditForTest(null));
 
 describe('/health endpoint', () => {
   it('should return status 200 and status: ok when everything is fine', async () => {
