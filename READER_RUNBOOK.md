@@ -1,0 +1,227 @@
+# READER RUNBOOK — "sende bekliyor" denen her şeyin ADIM ADIM nasıl yapılacağı
+
+> **Neden var (2026-08-17, The Reader'ın haklı itirazı):** her turun sonunda
+> *"sende bekleyen şunlar"* diye liste veriyordum ama **nasıl** yapılacağını
+> hiç yazmamıştım. O hâlde o kalemler ne bende ne sende — **ortada** kalıyordu.
+> Bu dosya o boşluğu kapatır. Her kalem beş parça taşır:
+> **NE · NİYE SENDE · ADIM ADIM · DOĞRULAMA · BANA NE SÖYLE.**
+>
+> Kural: burada yazılı hiçbir adım tahmin değil — hepsi koda/araca bakılarak
+> yazıldı. Bir adım tutmazsa **o bir kusurdur**, söyle, düzeltirim.
+
+---
+
+## 1 · `ASC_ISSUER_ID` — App Store Connect API kimliği
+
+**NE:** Apple'ın Pcs Yazılım ekibine verdiği bir UUID
+(`69a6de7e-xxxx-xxxx-xxxx-xxxxxxxxxxxx` biçiminde). API anahtarımızın
+"hangi ekip" sorusunun cevabı.
+
+**NİYE SENDE:** Apple hesabının içinde. Türetilemez, uydurulamaz. Anahtar
+dosyası (`secrets/AuthKey_Y8895D8AN3.p8`) elimizde ve `ASC_KEY_ID` dosya
+adından okunuyor — **tek eksik parça bu UUID.**
+
+**ADIM ADIM:**
+1. Tarayıcıda **https://appstoreconnect.apple.com** → giriş yap.
+2. Üst menüden **Users and Access** (Kullanıcılar ve Erişim).
+3. Sekmelerden **Integrations** (eski arayüzde **Keys**).
+4. Sol taraftan **App Store Connect API** → **Team Keys**.
+5. Tablonun **ÜSTÜNDE** `Issuer ID: 69a6de7e-…` yazan satır var. Yanındaki
+   **Copy** bağlantısına bas.
+6. Terminalde (`!` ile bu oturumda da çalıştırabilirsin):
+   ```bash
+   cd ~/Documents/CryptoH1/CryptoHighwayServer
+   printf 'ASC_KEY_ID=Y8895D8AN3\nASC_ISSUER_ID=BURAYA_YAPIŞTIR\n' > secrets/asc-auth.env
+   chmod 600 secrets/asc-auth.env
+   ```
+
+**DOĞRULAMA** (hiçbir şey yazmaz, yalnız okur):
+```bash
+cd ~/Documents/CryptoH1/CryptoHighwayServer
+set -a && . secrets/asc-auth.env && set +a && npx tsx scripts/asc-app-status.ts
+```
+Uygulamanın ve ürünlerin ASC durumunu basmalı. Hata verirse UUID yanlış
+kopyalanmıştır (başında/sonunda boşluk olabilir).
+
+**BANA NE SÖYLE:** *"issuer id yazıldı"* — gerisini ben yaparım.
+⚠ **UUID'yi sohbete yapıştırma gereği yok**; dosyaya yazman yeter.
+
+**NE AÇILIR:** kalkanın kayıtlı kör noktası — *"backend hazır"* ile *"Apple
+satabilir"* aynı şey değil. Bu anahtarla ASC↔yerel katalog mutabakatını
+**salt-okur** bir script olarak yazabilirim (bugün yerel aynaya güveniyoruz
+ve o ayna **iki kez** kaymıştı).
+
+---
+
+## 2 · Telefona kurulum — ✅ **2026-08-17'de YAPILDI (build 2940)**
+
+**NE:** Debug build'i iPhone Air'e kurmak.
+**NİYE SENDE:** yalnız **fiziksel** kısmı: telefon **uyanık + kilidi açık +
+Mac ile aynı ağda**. Kurulumun kendisi bende.
+
+**ADIM ADIM (bir dahaki sefer):**
+1. Telefonu aç, **kilidini aç**, ekranı açık tut.
+2. Mac ile aynı Wi-Fi'da olduğundan emin ol.
+3. Bana *"telefon hazır"* de. Komut bende:
+   ```bash
+   cd ~/Documents/CryptoHighwayIOS && bash scripts/device-deploy.sh
+   ```
+
+**DOĞRULAMA:** script `== CİHAZ DEPLOY OK ==` basar ve uygulama telefonda
+yeniden başlar.
+
+**TEŞHİS (script'in kendi tablosu):**
+| Hata | Anlamı |
+|---|---|
+| `IXRemoteErrorDomain error 6` | **ekran kilitli** |
+| `Network.NWError error 60` | cihaz ağdan düştü |
+| `CoreDeviceError 3002` | kurulum yarıda kesildi |
+
+**NE AÇAR:** cihaz-kapılı iki kalem ([26] iOS 18 geçişleri, [196] chrome
+repaint) + fps/hitch ölçümleri (bunlar **yalnız cihazda** alınır).
+
+---
+
+## 3 · K1 — Ultimate $44.99'un yapısal kararı 🔴 **submission'ı BLOKLUYOR**
+
+**NE:** Abonelik merdiveninin en üst basamağı ne olacak.
+**NİYE SENDE:** bu bir **F2P ekonomi** kararı; planın kendi yetki tablosu
+(§4.10.A) *"skil YETMEZ"* diyor ve Ultimate'ın içeriği **senin kararınla
+DONMUŞ** (10M Gold). Motorun onu yeniden açması yasak.
+
+**ÖLÇÜLEN DURUM (karar verirken elindeki gerçek):**
+- Canlı abone: **Basic 10 · Premium 0 · Pro 0 · Ultimate 2** → merdivenin
+  **ortası hiç satmıyor**; insanlar ya en azı ya en çoğu alıyor.
+- Ultimate 1. ay **10.000.000 Gold** = **222.272 Gold/$**;
+  `gold_tier3` ise **2.503 Gold/$** → kendi Gold kataloğunu yiyor.
+- 2. ay **1.000.000** (yani 1. ayın onda biri) — plandaki kural:
+  *"2. ay ya 1. ayla AYNI olur ya bir parkuru SIFIRLAR"*.
+- Ultimate'ta **yalnız 2 abone** → göç maliyeti neredeyse sıfır.
+
+**SEÇENEKLER — ve her birinin sonucu:**
+
+| | Karar | Ne olur (somut) |
+|---|---|---|
+| **(a)** | **Satıştan kaldır + grandfather** | ASC'de Ultimate "Remove from Sale"; mevcut 2 abone hakkını AYNEN korur (grandfather). Katalog 4→3 basamak. Ben: mağaza copy'sini ve karşılaştırma şeridini yeniden yazarım. |
+| **(b)** | **Güç içermeyen destekçi kademesi** | Ultimate kalır ama Gold/master **düşer**, yerine kozmetik/aidiyet gelir. Ben: `tier-grant.config.ts` + 7 mağaza yüzeyi + ASC açıklaması. ⚠ Yeni içerik kararı ister. |
+| **(c)** | **Dokunma** | Bugünkü hâl kalır. ⚠ Ama o zaman *"10M grant submission'a gitmez"* hükmü de düşer — yani bunu **açıkça** söylemen gerekir. |
+
+**ADIM ADIM:** hiçbir yere tıklaman gerekmiyor. Bana **tek satır** yaz:
+> `K1 = (a)` · `K1 = (b)` · `K1 = (c)`
+
+(b) dersen ek olarak tek cümle: *"Ultimate'ta ne KALSIN"* (örn. "yalnız
+kozmetik + isim rengi + destekçi rozeti").
+
+**DOĞRULAMA:** kararı aldıktan sonra ben `tier-grant.config.ts`i mutasyon
+kanıtlı testle çiviler, mağazanın **yedi** yüzeyini aynı sayıya hizalarım ve
+sana önce/sonra karesini gösteririm.
+
+---
+
+## 4 · [53] — 7 günlük ücretsiz deneme (Free Trial) açılsın mı?
+
+**NE:** Her aboneliğe App Store'un "7 gün ücretsiz dene" teklifini eklemek.
+Kodda `optional` işaretli, **açık değil**.
+
+**NİYE SENDE:** iki sebep — (1) ASC'de **introductory offer** kurulumu senin
+hesabında; (2) dönüşüm/iade dengesi bir ekonomi kararı ve elimizde D1/D7
+verisi **yok**.
+
+**ADIM ADIM (açılacaksa):**
+1. **App Store Connect** → uygulaman → **Subscriptions** → abonelik grubu.
+2. Bir abonelik seç → **Subscription Prices** altında **Introductory Offers**
+   → **+** → **Free Trial** → süre **1 week** → ülke: **All Countries**.
+3. Dört abonelik için tekrarla (Basic/Premium/Pro/Ultimate) — ya da yalnız
+   seçtiklerin için.
+
+**BANA NE SÖYLE:** *"free trial açıldı: <hangi kademeler>"* → ben istemci
+copy'sini (*"7 gün ücretsiz, sonra $X/ay"*) ve iptal yolunu yazarım.
+⚠ Apple 3.1.1 gereği fiyat + yenileme + iptal yolu **aynı ekranda** yazmak
+zorunda; o benim işim.
+
+**AÇMAMAK DA BİR KARAR:** *"trial yok"* de, kalemi kapatırım.
+
+---
+
+## 5 · [52] — Hangi "hizmet" ürünleşecek?
+
+**NE:** İsim rozeti, ekstra kapasite, sosyal ayrıcalık gibi **güç vermeyen**
+şeyleri satılabilir hâle getirmek.
+
+**NİYE SENDE:** *"hangi hizmet, hangi bedelle"* — bu ürün tanımı; motor
+fiyat/kapsam icat edemez.
+
+**ADIM ADIM:** tıklama yok. Bana **bir satır** yaz, örn:
+> `[52] = isim rengi 500 Gold · vitrin slotu +1 1.000 Gold · rozet YOK`
+
+Ya da: `[52] = şimdilik yok` → kalemi kapatırım.
+
+**DOĞRULAMA:** karar gelince ben SKU'yu, seed'i, kalkan kaydını ve mağaza
+kartını yazarım; sen yalnız ASC'de ürünü yaratırsın (adım 1'deki gibi,
+ekran akışını o zaman yazarım).
+
+---
+
+## 6 · [66] + [199] — Kendi adın oyunda görünsün mü?
+
+**NE:** İki ayrı soru:
+- **[199]** *"The Reader"* kimliği oyun içinde **görünür** olsun mu?
+- **[66]** Karakter adları: bugün **READER / RUSHER / HACKER** öneriliyor;
+  alternatif **KEEPER · RUSHER · BREAKER** (yani "READER" unvan olarak kalır,
+  karakter adı olmaz).
+
+**NİYE SENDE:** **senin adın.** Motorun bir insanın kimliğini ürüne koyup
+koymayacağına karar vermesi olmaz.
+
+**ADIM ADIM:** tıklama yok, iki satır:
+> `[199] = görünsün` **veya** `[199] = görünmesin`
+> `[66] = READER kalsın` **veya** `[66] = KEEPER·RUSHER·BREAKER`
+
+**DOĞRULAMA:** karar gelince `glossary_naming` mührü **aynı turda** yazılır
+ve tüm yüzeyler tek adı konuşur.
+
+---
+
+## 7 · [65] — FAZ 1 numunesi / karakter portreleri onayı
+
+**NE:** Doktrin karakterleri hattının ilk görsel numunesi. Zorunlu sıra:
+`P0 → P1 → R1,R3,R4 → R2 → FAZ 0 → FAZ 1 → [SENİN ONAYIN] → portreler`.
+
+**NİYE SENDE:** portreler **pahalı** ve geri dönüşü zor; numune onaylanmadan
+çizim başlamaz (belgenin kendi kuralı).
+
+**ŞU ANDA YAPMAN GEREKEN: HİÇBİR ŞEY.** Bu kalem **F6'dan sonraya** kilitli
+(karakter hattı = açılıştan sonra, `[67]` hükmü). Sıra gelince ben numuneyi
+üretir, sana **kare** olarak gösteririm; sen yalnız *"evet/hayır"* dersin.
+
+---
+
+## 8 · [203] — Hangi sayfa "ilmek ilmek" derinleşsin?
+
+**NE:** Ryu-kalite görsel derinleştirme — ama **hangi ekranda**.
+
+**NİYE SENDE:** *"her yer"* bir sıra değil. Sıra senin gözünle konur.
+
+**ADIM ADIM:** telefonda gez (build 2940 kurulu), **rahatsız eden ekranı**
+söyle:
+> `[203] = Terminal` · `[203] = Envanter` · `[203] = Forge` …
+
+Tek kelime yeter; gerisini ölçer ve indiririm.
+
+---
+
+## ÖZET — bir bakışta
+
+| # | Kalem | Senin yapacağın | Süre |
+|---|---|---|---|
+| 1 | `ASC_ISSUER_ID` | ASC'den UUID kopyala + tek komut | ~3 dk |
+| 2 | Telefon | ✅ yapıldı (build 2940) | — |
+| 3 | **K1 Ultimate** 🔴 | `K1 = (a/b/c)` yaz | 1 dk |
+| 4 | Free Trial | ASC'de aç **veya** "yok" de | ~5 dk / 1 dk |
+| 5 | Hizmet ürünü | bir satır yaz | 1 dk |
+| 6 | Kendi adın | iki satır yaz | 1 dk |
+| 7 | Portreler | **şimdi hiçbir şey** (F6 sonrası) | — |
+| 8 | Derinleştirme | bir ekran adı söyle | 1 dk |
+
+**Yalnız 1 ve 4 tarayıcı işi. Kalanı birer cümle.**
+🔴 **En acili 3 (K1)** — submission'ı fiilen o blokluyor.
