@@ -18,14 +18,19 @@
  * (a) idempotent olduğu kanıtlanır, (b) başarısızlıkta kısmi dağıtım
  * bırakmadığı mutasyon testiyle çivilenir."* Bu dosya (b)'dir.
  *
- * ⚠ NE ÇİVİLENİYOR — VE NE ÇİVİLENMİYOR:
- * Bu testler işin DAVRANIŞINI (yutma + kısmi durum) belgeliyor. "Yutma
- * DÜZELTİLSİN" ayrı bir karar: `scheduler` çağrıyı `void` ile atıyor ve
- * fırlatmak süreç seviyesinde yakalanmamış bir reddedilme üretebilir —
- * yani düzeltme scheduler tarafını da ilgilendirir ve devre 49 saat kala
- * riskli bir değişikliktir. Bugün ölçülüp yazıldı; düzeltme devirden SONRA.
+ * ✅ VE DÜZELTME AYNI GÜN İNDİ — ERTELEME GEREKÇEM ÇÜRÜDÜ:
+ * İlk yazımda "yutma düzeltilsin" ayrı karara bırakılmıştı; gerekçem
+ * *"scheduler çağrıyı `void` ile atıyor, fırlatmak yakalanmamış reddedilme
+ * üretebilir"* idi. ÖLÇÜM ÇÜRÜTTÜ: `scheduler.ts` çağrıyı ZATEN `await` +
+ * KENDİ `try/catch`i ile sarıyor (`cron:season.rollover.failed`). Süreç
+ * riski YOKTU; üstelik iki catch üst üste olduğu için o log satırı
+ * ULAŞILAMAZDI. Yutma kalktı → dıştaki catch CANLANDI.
+ *
+ * Bu dosyanın testleri de o yüzden yeniden yazıldı: artık "hata yutuluyor"
+ * DEĞİL "hata GÖRÜNÜYOR" çivileniyor.
  */
 import prisma from '../../src/core/config/db';
+import logger from '../../src/core/config/logger';
 import { processSeasonRollover } from '../../src/jobs/season-rollover.job';
 
 const KOD_ESKI = 'rbf_eski_sezon';
@@ -103,20 +108,59 @@ describe('Sezon devri — başarısızlık ve tekrar', () => {
     expect((await oku(KOD_YENI))?.status).toBe('ACTIVE');
   });
 
-  it('🔴 HATA YUTULUYOR — iş fırlatmıyor, sessizce dönüyor (BELGELENMİŞ DAVRANIŞ)', async () => {
+  it('✅ HATA GÖRÜNÜR — iş FIRLATIR, scheduler yakalar ve loglar', async () => {
     const orijinal = prisma.seasonDefinition.updateMany;
     (prisma.seasonDefinition as unknown as { updateMany: unknown }).updateMany = jest
       .fn()
       .mockRejectedValue(new Error('db connection lost'));
 
-    // Fırlatmıyor: `catch` bloğu yutuyor. Cron için "hata yok" gibi görünür.
-    await expect(processSeasonRollover(SIMDI)).resolves.toBeUndefined();
+    // Eskiden `resolves.toBeUndefined()` idi: cron için "hata yok" gibi
+    // görünüyordu ve devir sessizce olmuyordu. Artık fırlatıyor →
+    // `scheduler.ts`in KENDİ catch'i `cron:season.rollover.failed` yazıyor
+    // (o log satırı yazılmıştı ama ULAŞILAMIYORDU — canlandı).
+    await expect(processSeasonRollover(SIMDI)).rejects.toThrow('db connection lost');
 
     (prisma.seasonDefinition as unknown as { updateMany: unknown }).updateMany = orijinal;
 
-    // Ve sonuç: HİÇBİR ŞEY DEĞİŞMEMİŞ — sezon devri OLMAMIŞ ama kimse bilmiyor.
+    // Durum yine değişmemiş — ama artık BUNU BİLİYORUZ.
     expect((await oku(KOD_ESKI))?.status).toBe('ACTIVE');
     expect((await oku(KOD_YENI))?.status).toBe('SCHEDULED');
+  });
+
+  it('🔴 BOŞLUK ALARMI: sezon kapandı ama ardıl AÇILMADIYSA logger.error yazar', async () => {
+    // Bu, HATA OLMADAN da oluşabilen bir durum: ardıl sezon seed'lenmemişse
+    // devir "başarılı" biter ve Highway Pass sessizce kararır. `throw` bunu
+    // yakalamaz — DURUM denetlenmeli. Sezon 1'in sessiz sıfırı tam bu şekildi.
+    await prisma.seasonDefinition.delete({ where: { code: KOD_YENI } });
+    const spy = jest.spyOn(logger, 'error').mockImplementation(() => undefined as never);
+
+    await processSeasonRollover(SIMDI);
+
+    // ⚠ `logger.error` bu repoda TEK argüman alıyor (winston sarmalayıcı:
+    // `(infoObject: object)`); mesaj ilk argümanın İÇİNDE. İlk yazımda iki
+    // argümanlı varsaydım ve süit "Tests: 0" ile HİÇ KOŞMADI — TS hatası
+    // dosyayı komple düşürdü. Sessiz kayıp: yeşil de değil kırmızı da değil.
+    // TÜM argümanlar tek dizeye çevrilir: logger sarmalayıcısının imzası
+    // `(infoObject: object)` ama çağrılar iki argümanlı (mesaj + detay) —
+    // hangisinde olduğunu VARSAYMAK yerine hepsine bakılır.
+    const gap = spy.mock.calls
+      .map(c => c.map(x => (typeof x === 'string' ? x : JSON.stringify(x))).join(' '))
+      .find(x => x.includes('season.rollover.gap'));
+    expect(gap).toBeDefined();
+    expect(gap).toContain('"activated":0');
+    // Ardıl HİÇ YOKSA boşluk SÜRESİZDİR — mesaj bunu ayırt etmeli.
+    expect(gap).toContain('süresiz');
+    spy.mockRestore();
+  });
+
+  it('BOŞLUK YOKSA alarm ÇALMAZ (yanlış alarm kapıyı öldürür)', async () => {
+    const spy = jest.spyOn(logger, 'error').mockImplementation(() => undefined as never);
+    await processSeasonRollover(SIMDI); // eski→ENDED, yeni→ACTIVE
+    const gap = spy.mock.calls
+      .map(c => c.map(x => (typeof x === 'string' ? x : JSON.stringify(x))).join(' '))
+      .find(x => x.includes('season.rollover.gap'));
+    expect(gap).toBeUndefined();
+    spy.mockRestore();
   });
 
   it('🔴 KISMİ DURUM: ilk updateMany geçer, ikincisi düşerse HİÇ SEZON KALMAZ', async () => {
@@ -133,12 +177,13 @@ describe('Sezon devri — başarısızlık ve tekrar', () => {
         );
       });
 
-    await processSeasonRollover(SIMDI);
+    // Artık FIRLATIYOR — kısmi durum sessiz kalmıyor.
+    await expect(processSeasonRollover(SIMDI)).rejects.toThrow('ikinci updateMany düştü');
     (prisma.seasonDefinition as unknown as { updateMany: unknown }).updateMany = orijinal;
 
     // İşte devir gecesinin en pahalı hâli: eski sezon KAPANDI ama yenisi
     // AÇILMADI → `getActiveSeason` hiçbir şey döndürmez, Highway Pass
-    // KARARIR ve kimse fark etmez.
+    // KARARIR. Fark: artık cron log'unda GÖRÜNÜYOR.
     expect((await oku(KOD_ESKI))?.status).toBe('ENDED');
     expect((await oku(KOD_YENI))?.status).toBe('SCHEDULED');
 
