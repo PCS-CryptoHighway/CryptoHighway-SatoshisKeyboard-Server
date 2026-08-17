@@ -292,6 +292,33 @@ export const refineItem = async (
         }
       }
 
+      // ═══ ÜZERİNDEKİNİ YAKAMAZSIN (2026-08-18, [203] veri yarısı) ═══
+      //
+      // `burnItem` son kopyada `userItem.delete()` çağırıyor ve şema
+      // `UserItemEquipment.userItem @relation(onDelete: Cascade)` taşıyor →
+      // kuşanılı bir item feda edilirse oyuncunun SLOTU sessizce boşalıyordu.
+      // Ne mağazada ne oyunda söylenen bir kayıp; `getSacrificeCandidates`
+      // de onu listede sunuyordu (aynı turda düzeltildi).
+      //
+      // KURAL CERRAHİ: yalnız **silinecek** olan (quantity === 1) ve
+      // **kuşanılı** olan reddedilir. Aynı-stack fedası (quantity >= 2)
+      // yalnız decrement yapar, satır yaşar, ekipman bozulmaz → SERBEST
+      // kalır; yoksa iki kopyalı oyuncunun meşru bir yeteneği giderdi.
+      if (sacrificeItem.quantity === 1) {
+        const kusanili = await tx.userItemEquipment.findFirst({
+          where: { userItemId: sacrificeItem.id },
+          select: { gameSlug: true, slot: true },
+        });
+        if (kusanili) {
+          throw new HttpError(
+            400,
+            'Cannot sacrifice an equipped item — unequip it first',
+            { gameSlug: kusanili.gameSlug, slot: kusanili.slot },
+            'SACRIFICE_ITEM_EQUIPPED',
+          );
+        }
+      }
+
       await burnItem(tx, sacrificeItem.id, 1);
       sacrificeBurnId = sacrificeItem.id;
     }
@@ -370,14 +397,52 @@ export const refineItem = async (
     const success = Math.random() * 100 <= effectiveChance;
 
     if (success) {
+      // ═══ SLOT ITEM'LA BİRLİKTE YÜKSELİR (2026-08-18, [203] veri yarısı) ═══
+      //
+      // Hedef seviye atlarken `burnItem(targetItem.id, 1)` son kopyada satırı
+      // SİLİYOR ve yükseltilmiş kopya YENİ bir satır olarak doğuyor. Şema
+      // cascade taşıdığı için ekipman kaydı o silmeyle birlikte gidiyordu:
+      // oyuncu kuşanılı silahını **başarıyla** güçlendirip o an ÇIPLAK
+      // kalıyordu — ve bu Standard seviyelerde (`calcBaseChance < 10 = 100`)
+      // %100 tekrarlanabilirdi, yani kenar durum değil NORMAL akıştı.
+      //
+      // Kayıtlar yakmadan ÖNCE alınır (cascade sonrası okunamazlar) ve
+      // yükseltilmiş stack'e taşınır. Oyuncunun elinden bir şey alınmadı,
+      // tersine güçlendi — slot ONU göstermeli.
+      const tasinacakSlotlar = await tx.userItemEquipment.findMany({
+        where: { userItemId: targetItem.id },
+        select: { userId: true, gameSlug: true, slot: true },
+      });
+
       await burnItem(tx, targetItem.id, 1);
       const destStack = await tx.userItem.findUnique({
         where: { user_item_unique_user_item: { userId, itemId: targetItem.itemId, level: nextLevel } },
       });
+      let hedefStackId: string;
       if (destStack) {
         await tx.userItem.update({ where: { id: destStack.id }, data: { quantity: { increment: 1 } } });
+        hedefStackId = destStack.id;
       } else {
-        await tx.userItem.create({ data: { userId, itemId: targetItem.itemId, level: nextLevel, quantity: 1 } });
+        const yeni = await tx.userItem.create({
+          data: { userId, itemId: targetItem.itemId, level: nextLevel, quantity: 1 },
+        });
+        hedefStackId = yeni.id;
+      }
+
+      // ⚠ Kayıtlar YALNIZ gerçekten kaybolduysa yeniden kurulur: quantity >= 2
+      // ise `burnItem` decrement yaptı, satır yaşıyor ve ekipman ZATEN doğru
+      // (oyuncunun elinde hâlâ eski seviyeden bir kopya var).
+      if (targetItem.quantity === 1 && tasinacakSlotlar.length > 0) {
+        for (const slotKaydi of tasinacakSlotlar) {
+          // `@@unique([userItemId, gameSlug])`: yükseltilmiş stack o oyunda
+          // ZATEN kuşanılıysa (başka bir slotta) ikinci kayıt açılamaz —
+          // o durumda birleşme gerçektir ve slot boş kalır. Sessiz kalmaz:
+          // `createMany` çakışmayı atlar, sayı loglanabilir.
+          await tx.userItemEquipment.createMany({
+            data: [{ ...slotKaydi, userItemId: hedefStackId }],
+            skipDuplicates: true,
+          });
+        }
       }
 
       return {
@@ -540,7 +605,26 @@ export const getSacrificeCandidates = async (
   });
   // Same-stack only valid when quantity >= 2 (one to burn, one to forge).
   // Other stacks always valid.
-  return candidates.filter(c => c.id !== targetUserItemId || c.quantity >= 2);
+  const uygun = candidates.filter(c => c.id !== targetUserItemId || c.quantity >= 2);
+
+  // ═══ ÜZERİNDEKİNİ TEKLİF ETME (2026-08-18, [203] veri yarısı) ═══
+  // Liste ekipman durumuna HİÇ bakmıyordu: oyuncuya kuşandığı item feda
+  // adayı olarak sunuluyor, seçerse cascade slotunu sessizce boşaltıyordu.
+  // `refineItem` de aynı turda bunu 400 ile reddediyor; burası o reddi
+  // OYUNCUYA HİÇ GÖSTERMEMEK için — ölü seçenek sunmak alert sözleşmesinin
+  // ihlalidir (bir kontrol basılabiliyorsa bir işe yaramalıdır).
+  //
+  // Yalnız **silinecek** olan (quantity === 1) elenir; quantity >= 2 stack
+  // yalnız decrement alır, ekipman bozulmaz → listede KALIR.
+  const silinecekler = uygun.filter(c => c.quantity === 1).map(c => c.id);
+  if (silinecekler.length === 0) return uygun;
+
+  const kusanililar = await prisma.userItemEquipment.findMany({
+    where: { userId, userItemId: { in: silinecekler } },
+    select: { userItemId: true },
+  });
+  const kusaniliSet = new Set(kusanililar.map(k => k.userItemId));
+  return uygun.filter(c => !kusaniliSet.has(c.id));
 };
 
 // ═════════════════════════════════════════════════════════════════════════════
