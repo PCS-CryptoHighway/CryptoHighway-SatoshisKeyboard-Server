@@ -79,6 +79,8 @@ async function main(): Promise<void> {
   // install → sid → { olay: en küçük t }
   const kurulum = new Map<string, Map<string, { ilk: Date; olaylar: Map<string, number> }>>();
   const yolAdimlari = new Map<string, Set<string>>();
+  const paneller = new Map<string, Map<number, number>>(); // install → panel ix → en erken t
+  const bitis = new Map<string, { how: string; ix: number }>(); // install → onboarding_done
 
   for (const r of rows) {
     const m = r.meta ?? {};
@@ -93,12 +95,28 @@ async function main(): Promise<void> {
     const olay = r.message.replace(/^funnel /, '');
     // `auth_step` olayının `s` alanı hangi adım olduğunu söyler — yol
     // ayrımının tek kanıtı budur.
+    // Onboarding BİTİŞİ: `how` = skip | finish, `ix` = hangi panelde bırakıldı.
+    if (olay === 'onboarding_done' && m.how && !bitis.has(install)) {
+      bitis.set(install, { how: m.how, ix: Number(m.ix ?? -1) });
+    }
     if (olay === 'auth_step' && m.step) {
       if (!yolAdimlari.has(install)) yolAdimlari.set(install, new Set());
       yolAdimlari.get(install)!.add(m.step);
     }
     const t = Number(m.t);
     if (!Number.isFinite(t)) continue;
+
+    // Onboarding paneli: `ix` alanı hangi panele VARILDIĞINI söyler
+    // (dedupe'lu → geri kaydırma mükerrer üretmez, "en uzağa nereye kadar").
+    if (olay === 'onboarding_page_view' && m.ix !== undefined) {
+      const ix = Number(m.ix);
+      if (Number.isFinite(ix)) {
+        if (!paneller.has(install)) paneller.set(install, new Map());
+        const mevcut = paneller.get(install)!.get(ix);
+        if (mevcut === undefined || t < mevcut) paneller.get(install)!.set(ix, t);
+      }
+    }
+
 
     if (!kurulum.has(install)) kurulum.set(install, new Map());
     const oturumlar = kurulum.get(install)!;
@@ -245,6 +263,73 @@ async function main(): Promise<void> {
       '\n     sinyali DEĞİL, aletin yaşıdır.',
   );
   olc('ceremony_shown', HEDEF_TANINMA_SN, '"DÜNYA BENİ TANIDI"');
+
+  // ── ONBOARDING PANEL PANEL — duvarın İLK yarısı
+  //
+  // İlk okuma şunu göstermişti: `onboarding_page_view → onboarding_done`
+  // **26 sn**, ve bu AUTH SEÇİMİNDEN ÖNCE. Yani 60 saniyelik hedefin ilk
+  // yarısı, oyuncu daha "kayıt mı misafir mi" ekranını GÖRMEDEN gidiyor.
+  // Panel dedupe'lu ölçülüyor (`ix`, geri kaydırma mükerrer üretmez) —
+  // yani okunan şey "en uzağa nereye kadar gitti".
+  const PANEL_ADI = ['welcome', 'lfa', 'streak', 'forge', 'final'];
+  console.log('\n─── ONBOARDING PANEL PANEL (varan kurulum · medyan varış sn)\n');
+  const panelListesi = [...paneller.values()];
+  if (!panelListesi.length) {
+    console.log('  (henüz onboarding_page_view verisi yok)');
+  } else {
+    let oncekiN: number | null = null;
+    for (let ix = 0; ix < PANEL_ADI.length; ix++) {
+      const sureler = panelListesi
+        .map(m2 => m2.get(ix))
+        .filter((x): x is number => x !== undefined);
+      const n = sureler.length;
+      const dusus =
+        oncekiN != null && oncekiN > 0 && n < oncekiN
+          ? `  ↓ %${Math.round(100 - (100 * n) / oncekiN)}`
+          : '';
+      console.log(
+        `  ${ix} ${PANEL_ADI[ix].padEnd(8)} ${String(n).padStart(4)} kurulum` +
+          `  medyan ${medyan(sureler) ?? '—'} sn${dusus}`,
+      );
+      oncekiN = n;
+    }
+    // 🔴 SKIP GERÇEĞİ — panel sayıları tek başına YANILTIYOR: panel 1'e
+    // 4 kurulum varmış ama 22 kurulum onboarding'i BİTİRMİŞ. Çelişki değil:
+    // çoğunluk panelleri hiç gezmeden ATLIYOR. `how` alanı bunu söylüyor
+    // ve bugüne dek OKUNMAMIŞ.
+    const bitisler = [...bitis.values()];
+    const atlayan = bitisler.filter(b => b.how === 'skip').length;
+    const gezen = bitisler.filter(b => b.how === 'finish').length;
+    if (bitisler.length) {
+      console.log(
+        `\n  ATLAYAN ${atlayan}/${bitisler.length}` +
+          ` %${Math.round((100 * atlayan) / bitisler.length)}` +
+          `  ·  SONUNA KADAR GEZEN ${gezen}` +
+          ` %${Math.round((100 * gezen) / bitisler.length)}`,
+      );
+      const nerede = new Map<number, number>();
+      bitisler.filter(b => b.how === 'skip').forEach(b => nerede.set(b.ix, (nerede.get(b.ix) ?? 0) + 1));
+      const sirali = [...nerede.entries()].sort((a, b) => b[1] - a[1]);
+      if (sirali.length) {
+        console.log(
+          '  atlama paneli: ' +
+            sirali.map(([ix, n]) => `${PANEL_ADI[ix] ?? ix}=${n}`).join(' · '),
+        );
+      }
+    }
+
+    const bitiren = ilkOturumlar.filter(o => o.has('onboarding_done')).length;
+    const baslayan = panelListesi.length;
+    console.log(
+      `\n  BİTİREN ${bitiren}/${baslayan}  ` +
+        `${baslayan > 0 ? `%${Math.round((100 * bitiren) / baslayan)}` : '—'}` +
+        '  (onboarding_done)',
+    );
+    console.log(
+      '  ⓘ En büyük düşüşün olduğu panel, duvarın İLK yarısının adresidir —' +
+        '\n    ve orası auth seçiminden ÖNCEDİR.',
+    );
+  }
 
   // ── En büyük gecikme: komşu adımlar arası
   console.log('\n─── EN BÜYÜK GECİKME (komşu adımlar arası medyan fark)\n');
