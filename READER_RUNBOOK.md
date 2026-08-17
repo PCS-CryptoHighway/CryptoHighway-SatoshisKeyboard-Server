@@ -156,7 +156,72 @@ zorunda; o benim işim.
 
 ---
 
-## 4b · 🔴 **YENİ (2026-08-17)** — Billing Grace Period ASC'de KAPALI
+## 4c · 🔴🔴 **EN ACİL (2026-08-17)** — Apple'ın bildirimleri GÖNDERECEK ADRESİ YOK
+
+**NE:** App Store Server Notifications URL'i — Apple'ın abonelik olaylarını
+(yenilendi · bitti · iade · **grace başladı**) sunucumuza POST ettiği adres.
+
+**NASIL BULUNDU:** grace period'ı doğrularken Apple'ın kendi API'sine sordum
+ve **aynı cevapta** şunu gördüm:
+```
+subscriptionStatusUrl:                 null
+subscriptionStatusUrlForSandbox:       null
+subscriptionStatusUrlVersion:          null
+subscriptionStatusUrlVersionForSandbox: null
+```
+**Dördü de boş** — yani Apple'ın bildirim göndereceği bir adres YOK.
+
+**ÖLÇÜLEN KARŞI TARAF:** bizim uç **canlı ve public**:
+`POST https://api.cryptohighway.app/v3/apple/webhook` → HTTP 200 (bozuk JWS'i
+de doğru dalda karşılıyor). Yani **hazırız, Apple bilmiyor.**
+
+🔴 **BEDELİ — bu, az önce açtığın grace'ten DAHA BÜYÜK:**
+- `DID_RENEW` gelmiyor → **yenileme kaydedilmiyor**, `expiresAt` ilerlemiyor.
+  Apple parayı alıyor, bizde abone **süresi dolmuş** görünüyor. *(Deponun
+  kendi testi bu senaryoyu "SESSİZ KAYIP: APPLE PARAYI ALDI, OYUNCU SÜRESİ
+  DOLMUŞ GÖRÜNÜYOR" diye adlandırıyor.)*
+- `EXPIRED` / `REFUND` / `REVOKE` gelmiyor → iptal ve iadeler görünmüyor.
+- **`DID_FAIL_TO_RENEW` + `GRACE_PERIOD` gelmiyor** → yeni açtığın grace
+  period bize hiç ulaşmıyor; bugün indirdiğim düzeltme de **atıl** kalıyor.
+
+**NİYE SENDE:** ASC'de bir alan; Apple hesabında.
+
+**ADIM ADIM:**
+1. **App Store Connect** → **CryptoHighway** → sol menü **App Information**
+   *(General başlığı altında)*.
+2. Sayfada aşağı in → **App Store Server Notifications**.
+3. **Production Server URL** alanına yapıştır:
+   ```
+   https://api.cryptohighway.app/v3/apple/webhook
+   ```
+4. Sürüm seçeneği varsa **Version 2** seç.
+5. **Sandbox Server URL** alanına **aynı adresi** yapıştır (uç ikisini de
+   karşılıyor; sandbox testi de böylece görünür olur).
+6. Kaydet.
+
+**DOĞRULAMA:** bana söyle, Apple'a **tekrar sorarım** — dört alanın dolu
+olduğunu ve sürümün V2 olduğunu aynı salt-okur sorguyla gösteririm.
+
+**BANA NE SÖYLE:** *"notification url yazıldı"*.
+
+⚠ **DÜRÜST SINIR:** prod veritabanına doğrudan erişimim yok (SSH script
+koşumu bu oturumda reddedildi), o yüzden *"bugüne dek kaç yenileme kaçtı"*
+sorusunu **ölçemedim** — yalnız mekanizmayı ölçtüm. URL yazıldıktan sonra
+ilk gerçek bildirimde bunu loglardan doğrularım.
+
+---
+
+## 4b · ✅ **Billing Grace Period — 2026-08-17'de AÇILDI ve DOĞRULANDI**
+
+> Apple'ın kendi cevabı: `optIn: true` (**production**) · `sandboxOptIn: true`
+> · `duration: SIXTEEN_DAYS` · `renewalType: ALL_RENEWALS`. Doğru kutucuk
+> seçilmiş — varsayılan `Only Sandbox` olsaydı gerçek müşteride hiçbir şey
+> değişmezdi.
+> ⚠ **AMA 4c kapanmadan işlemez:** grace'in bildirimi de aynı adrese gelir.
+
+*(aşağısı tarihsel kayıt)*
+
+## 4b-arşiv · Billing Grace Period ASC'de KAPALI
 
 **NE:** Abonenin kartı geçmediğinde Apple'ın **16 güne kadar** yeniden
 denemesi ve bu sürede oyuncunun **erişimini kaybetmemesi**.
@@ -266,7 +331,8 @@ Tek kelime yeter; gerisini ölçer ve indiririm.
 |---|---|---|---|
 | 1 | `ASC_ISSUER_ID` | ✅ **yapıldı** — mutabakat 12/12 temiz | — |
 | 2 | Telefon | ✅ **yapıldı** (build 2940) | — |
-| 4b | 🔴 **Billing Grace Period** | ASC'de tek düğme — sunucu ZATEN hazır | ~2 dk |
+| 4b | Billing Grace Period | ✅ **açıldı ve doğrulandı** (optIn: true) | — |
+| **4c** | 🔴🔴 **Notification URL** | ASC'de bir alan — **Apple'ın adresimiz YOK**; 4b bile bu olmadan işlemez | ~2 dk |
 | 3 | **K1 Ultimate** 🔴 | `K1 = (a/b/c)` yaz | 1 dk |
 | 4 | Free Trial | ASC'de aç **veya** "yok" de | ~5 dk / 1 dk |
 | 5 | Hizmet ürünü | bir satır yaz | 1 dk |
