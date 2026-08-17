@@ -1,0 +1,22 @@
+-- UiErrorLog.message İNDEKSİ (2026-08-17)
+--
+-- NEDEN: bu tablo telemetri hattının deposu ve ÖLÇÜM ALETLERİ onu `message`
+-- ile filtreliyor (first-60s-report · d1d7-report · dojo-return-report):
+--     where: { message: 'funnel dojo_return' }
+--     where: { message: { startsWith: 'funnel ' } }
+-- İndeks yokken bunlar TAM TARAMA idi.
+--
+-- ÖLÇEK GEREKÇESİ (index kararı ölçekle verilir — 271 satırlık tabloda seq
+-- scan NORMALDİR ve bu tuzağa bu oturumda bir kez düşüldü):
+--   bugün ........... 5.083 satır — indeks gerekmez ama zararsız
+--   son 24 saat ..... 554 satır / 31 kullanıcı (telemetri bu oturumda büyüdü)
+--   10k kullanıcıda . kabaca 179.000 satır/GÜN
+-- Yani aletin kendi okuması, ölçtüğü büyümeyle birlikte yavaşlıyor. İndeks
+-- trafikten ÖNCE eklenir; sonra eklemek 65M satırlık tabloda kilit demektir.
+--
+-- CONCURRENTLY KULLANILMADI: Prisma migration'ları transaction içinde koşar
+-- ve CREATE INDEX CONCURRENTLY transaction içinde ÇALIŞMAZ. Bugünkü tablo
+-- 5k satır — kilit süresi milisaniye. (100k+ satırda bu satır elle,
+-- transaction DIŞINDA ve CONCURRENTLY ile koşulmalıdır.)
+CREATE INDEX IF NOT EXISTS "UiErrorLog_message_createdAt_idx"
+  ON "UiErrorLog"("message", "createdAt");

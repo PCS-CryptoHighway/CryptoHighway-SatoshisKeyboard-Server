@@ -2011,6 +2011,16 @@ model UiErrorLog {
 
   @@index([createdAt])
   @@index([userId, createdAt])
+  // 🔴 ÖLÇÜM ALETLERİNİN OKUDUĞU KOLON (2026-08-17). Bu tablo TELEMETRİ
+  // hattının deposu ve raporlar (`first-60s-report` · `d1d7-report` ·
+  // `dojo-return-report`) `message` ile filtreliyor:
+  //   where: { message: 'funnel dojo_return' }
+  //   where: { message: { startsWith: 'funnel ' } }
+  // İndeks yokken bunlar TAM TARAMA. Bugün ucuz (5.083 satır) ama tablo
+  // EN HIZLI BÜYÜYEN: son 24 saatte 554 satır / 31 kullanıcı → 10k
+  // kullanıcıda kabaca **179.000 satır/GÜN**. Aletin kendi okuması,
+  // ölçtüğü büyümeyle birlikte yavaşlar.
+  @@index([message, createdAt])
 }
 
 // ===================== MARKETPLACE V2 =====================
