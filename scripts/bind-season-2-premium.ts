@@ -1,6 +1,18 @@
 /**
  * SEZON 2 PREMIUM PASS'İNİ BAĞLA — kataloğun tekrarlanan gelir hattı.
  *
+ * 🔒 KANONİK KAYNAK ARTIK BU DOSYA DEĞİL (2026-08-17).
+ * Paket katalogunun doğum yeri `src/seed/packdefinition.seed.json` +
+ * `src/seed/start.ts · seedPackDefinitions()` oldu — yani `npm run seed`.
+ * Sebep: bu script (ve üç kardeşi) HİÇBİR npm script'ine bağlı değildi, bu
+ * yüzden taze bir ortamda paket katalogu BOŞ doğuyordu ve boş katalog kalkana
+ * "temiz" görünüyordu. T0-7 sınıfının gelir hattındaki ikizi; Sezon 1'in
+ * sessiz sıfırı da tam bu mekanizmaydı.
+ * SİLİNMEDİ ([[feedback-transform-dont-delete]]): operasyonel tek-atış koşum
+ * için ve GEREKÇESİ İÇİN durur. Değer değiştirilecekse ÖNCE tohum düzeltilir,
+ * yoksa iki doğum noktası ayrışır.
+ * Nöbet: `tests/store-product/packdefinition-seed-coverage.test.ts`
+ *
  * ═══ NEDEN VAR (sessiz bir sıfırın anatomisi) ════════════════════════════
  * Sezon 1 boyunca **0 premium satıldı**. Bu bir talep sinyali DEĞİLDİ:
  * ürün ASC'de yoktu, `premiumPurchasable` false dönüyordu, CTA hiçbir yere

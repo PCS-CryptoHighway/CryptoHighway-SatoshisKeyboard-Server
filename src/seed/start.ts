@@ -662,6 +662,101 @@ async function seedStoreProducts() {
   }
 }
 
+/**
+ * PAKET KATALOĞU — kanonik seeder (2026-08-17).
+ *
+ * ═══ NEDEN VAR: T0-7 SINIFI, GELİR HATTINDA CANLI ════════════════════════
+ * `PackDefinition`, `PurchaseScreen`in SATTIĞI şey. Ama bu tablo bugüne dek
+ * hiçbir seeder tarafından doldurulmuyordu — tek doğum yerleri, hiçbir npm
+ * script'ine bağlı OLMAYAN dört ayrı script'ti:
+ *   scripts/seed-starter-pack.ts · scripts/seed-starter-pack-499.ts ·
+ *   scripts/seed-founder-pack.ts · scripts/bind-season-2-premium.ts
+ * Sonuç: taze bir ortamda (ya da DB geri yüklemesinde) paket katalogu BOŞ
+ * doğuyor. Ve boş katalog kalkana "temiz" görünür — satılamayan ürün yoksa
+ * ihlal de yok. Yedi modül bu tabloyu okuyor (`purchase.service` ·
+ * `storefront-guard` · `offer-engine` · `store-offer` · `segment.service` …).
+ *
+ * Bu, planın kendi T0-7 dersinin birebir tekrarı: *"master-items.seed.ts
+ * HİÇBİR npm script'ine bağlı değil — ULTIMATE_MASTER üretim eksiğinin kök
+ * nedeni buydu; yeni ortam kurulsa aynı hata yeniden doğar."* Aynı sınıf,
+ * bu kez PARA yolunda. Ve sınıf bir kez daha ısırmıştı:
+ * `activate-t0-packs.ts` başlığı Sezon 1'in sessiz sıfırını tam bu şekilde
+ * yazıyor — *"sezon SCHEDULED, premiumPackKey dolu, PackDefinition YOK."*
+ *
+ * ═══ 🔴 CREATE-ONLY — MEVCUT SATIRA ASLA DOKUNULMAZ ══════════════════════
+ * `update: {}` bilinçlidir ve bu fonksiyonun en önemli satırıdır. `active`
+ * alanı bir OPERASYON durumudur (açılış runbook'u çeviriyor). Seeder'ın onu
+ * yazması demek: `npm run seed` koşan biri canlı bir ürünü karartabilir ya
+ * da BİLEREK karanlık bir ürünü (Genesis, sezon premium'ları) satışa
+ * açabilir. Seeder eksik satırı DOĞURUR, var olanı YÖNETMEZ.
+ *
+ * ═══ ÜÇ TEKİL ANAHTAR ════════════════════════════════════════════════════
+ * `key` · `appleProductId` · `googleProductId` üçü de `@unique`. Yalnız
+ * `key`e bakmak yetmez: aynı Apple kimliğini taşıyan bir satır varsa create
+ * unique-constraint ile ÇÖKER. Üçü de denetlenir (`seedStoreProducts`
+ * emsali).
+ *
+ * ═══ DEĞERLERİN KAYNAĞI (uydurma YOK) ════════════════════════════════════
+ *  · starter_099 / starter_499 / genesis_founder / season_2__premium_pass
+ *    → dört script'ten BİREBİR kopyalandı.
+ *  · season_launch_1__premium_pass → repoda YARATICISI YOK (prod satırı repo
+ *    dışında doğmuş). Apple kimliği `activate-t0-packs.ts:35` +
+ *    `catalog-prices.config.ts:53`'te, fiyatı oradan ($4.99), yapısı S2
+ *    kardeşiyle aynı. **Görünen adı S2 kardeşinden TÜRETİLDİ** — özgün metni
+ *    yok. Create-only olduğu için prod'daki gerçek ad bu satırdan ETKİLENMEZ.
+ */
+async function seedPackDefinitions() {
+  const packs = readSeed<
+    Array<{
+      key: string;
+      appleProductId: string;
+      googleProductId: string;
+      name: string;
+      description?: string | null;
+      gold?: number;
+      itemsJson?: unknown;
+      priceUsd?: number;
+      active?: boolean;
+      founderWindowHours?: number | null;
+    }>[number]
+  >('packdefinition.seed.json');
+
+  for (const pack of packs) {
+    const mevcut = await prisma.packDefinition.findFirst({
+      where: {
+        OR: [
+          { key: pack.key },
+          { appleProductId: pack.appleProductId },
+          { googleProductId: pack.googleProductId },
+        ],
+      },
+      select: { key: true, active: true },
+    });
+    if (mevcut) {
+      // Var olan satır KORUNUR — `active` dahil hiçbir alan yazılmaz.
+      console.log(`  pack ${pack.key}: VAR (active=${mevcut.active}) — dokunulmadı`);
+      continue;
+    }
+    const created = await prisma.packDefinition.create({
+      data: {
+        key: pack.key,
+        appleProductId: pack.appleProductId,
+        googleProductId: pack.googleProductId,
+        name: pack.name,
+        description: pack.description ?? null,
+        gold: pack.gold ?? 0,
+        itemsJson: asJson(pack.itemsJson ?? []),
+        priceUsd: pack.priceUsd ?? 0,
+        // Tohumdaki `active` AYNEN uygulanır: karanlık doğması gerekenler
+        // (Genesis, sezon premium'ları) karanlık doğar.
+        active: pack.active ?? false,
+        founderWindowHours: pack.founderWindowHours ?? null,
+      },
+    });
+    console.log(`  pack ${created.key}: YARATILDI (active=${created.active})`);
+  }
+}
+
 async function seedTopUps() {
   const topups = readSeed<
     Array<{ id: string; storeProductId: string; currency: string; amount: string | number }>[number]
@@ -1249,6 +1344,9 @@ export async function startSeed() {
   await seedTradePairs();
 
   await seedStoreProducts();
+  // Paket katalogu — `storeProduct`tan SONRA (fiyat/durum bağlamı orada
+  // kurulur) ve `topUp`tan ÖNCE. Create-only; gerekçe fonksiyon başlığında.
+  await seedPackDefinitions();
   await seedTopUps();
   await seedCaravanItems();
   await seedSubscriptionPlans();

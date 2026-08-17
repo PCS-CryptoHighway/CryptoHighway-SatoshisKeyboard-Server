@@ -1,5 +1,17 @@
 /**
  * Genesis Founder pack tanımı (FAZ-1). İçerik PROVİZYONEL — lansmandan önce
+ *
+ * 🔒 KANONİK KAYNAK ARTIK BU DOSYA DEĞİL (2026-08-17).
+ * Paket katalogunun doğum yeri `src/seed/packdefinition.seed.json` +
+ * `src/seed/start.ts · seedPackDefinitions()` oldu — yani `npm run seed`.
+ * Sebep: bu script (ve üç kardeşi) HİÇBİR npm script'ine bağlı değildi, bu
+ * yüzden taze bir ortamda paket katalogu BOŞ doğuyordu ve boş katalog kalkana
+ * "temiz" görünüyordu. T0-7 sınıfının gelir hattındaki ikizi; Sezon 1'in
+ * sessiz sıfırı da tam bu mekanizmaydı.
+ * SİLİNMEDİ ([[feedback-transform-dont-delete]]): operasyonel tek-atış koşum
+ * için ve GEREKÇESİ İÇİN durur. Değer değiştirilecekse ÖNCE tohum düzeltilir,
+ * yoksa iki doğum noktası ayrışır.
+ * Nöbet: `tests/store-product/packdefinition-seed-coverage.test.ts`
  * ürün kararıyla ayarlanır (data-driven: DB'den güncellenebilir, deploy yok).
  * Çift karanlık: pack.active=false + OFFERS_ENABLED=false.
  *   npx tsx scripts/seed-founder-pack.ts

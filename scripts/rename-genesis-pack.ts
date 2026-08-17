@@ -44,7 +44,9 @@ import prisma from '../src/core/config/db';
 
 const KEY = 'genesis_founder';
 const YENI_AD = 'Genesis Pack';
-const YENI_ACIKLAMA = 'One-time bundle for the first travelers of the Highway.';
+// Metin TOHUMLA BİREBİR (`src/seed/packdefinition.seed.json`) — iki kaynak
+// ayrışırsa script, seed'in doğurduğu satırı yeniden yazar ve tersi.
+const YENI_ACIKLAMA = 'One-time genesis bundle for the first travelers of the Highway.';
 
 async function main() {
   const execute = process.env.ALLOW_RENAME === '1';
