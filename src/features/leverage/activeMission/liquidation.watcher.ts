@@ -117,15 +117,36 @@ class LiquidationWatcher {
     const rows = await prisma.activeMission.findMany({
       where: { status: ActiveMissionStatus.OPEN },
     });
-    // Sessiz tavan yasağının kardeşi: sessiz BÜYÜME de yasak. Sayı görünür.
-    logger.info('[LiquidationWatcher] açık pozisyon yüklendi', { count: rows.length });
     this.byBase.clear();
+    // 🔴 SESSİZ DÜŞÜM NÖBETÇİSİ (2026-08-17). Aşağıdaki `continue`, sembolü
+    // çözülemeyen pozisyonu haritaya HİÇ ALMAZ — yani o pozisyon bir daha
+    // izlenmez ve su altına girse bile LİKİDE EDİLMEZ. Bu sessiz bir para
+    // kaybıdır ve bugüne dek hiçbir yerde sayılmıyordu.
+    //
+    // "started — tracking N" logu ZATEN vardı ama TEK BAŞINA yanıltıcı:
+    // yalnız haritaya GİRENİ sayıyor. Nöbetçi iki sayının FARKIDIR.
+    let atlanan = 0;
     for (const pos of rows) {
       const base = baseOf(pos.symbol);
-      if (!base) continue;
+      if (!base) {
+        atlanan++;
+        continue;
+      }
       const list = this.byBase.get(base) ?? [];
       list.push(pos);
       this.byBase.set(base, list);
+    }
+    // Sessiz tavan yasağının kardeşi: sessiz BÜYÜME de, sessiz DÜŞÜM de yasak.
+    logger.info('[LiquidationWatcher] açık pozisyon yüklendi', {
+      yuklenen: rows.length,
+      izlenen: rows.length - atlanan,
+      atlanan,
+    });
+    if (atlanan > 0) {
+      logger.error(
+        '[LiquidationWatcher] 🔴 SEMBOLÜ ÇÖZÜLEMEYEN POZİSYON İZLENMİYOR — su altına girse LİKİDE EDİLMEZ',
+        { atlanan, ornekSymbol: rows.find(r => !baseOf(r.symbol))?.symbol },
+      );
     }
   }
 
