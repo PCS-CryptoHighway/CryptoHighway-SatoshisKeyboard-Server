@@ -34,6 +34,12 @@
  */
 import { resolveMx, resolveTxt } from 'dns/promises';
 
+/** `smtp.gmail.com` → `gmail.com` · `smtpout.secureserver.net` → `secureserver.net` */
+function kayitliAlan(host: string): string {
+  const p = host.toLowerCase().replace(/\.$/, '').split('.');
+  return p.length <= 2 ? p.join('.') : p.slice(-2).join('.');
+}
+
 /** `"CryptoHighway" <no-reply@cryptohighway.app>` → `cryptohighway.app` */
 function fromDomain(mailFrom: string): string | null {
   const acili = mailFrom.match(/<([^>]+)>/);
@@ -110,6 +116,49 @@ async function main(): Promise<void> {
     });
   } else {
     console.log(`  ✅ SPF: ${spf}`);
+
+    // ═══ SPF'İN VARLIĞI YETMEZ — BİZİ YETKİLENDİRİYOR MU (2026-08-19) ═══
+    //
+    // Bu denetim, kapının KENDİ kusuru yakalandığı için eklendi: GoDaddy
+    // Professional Email kurulunca SPF **anında** doğdu ve nöbet "TESLİM
+    // KAPISI AÇIK" dedi. Ama gelen kayıt `include:secureserver.net -all` —
+    // yani "SADECE secureserver gönderebilir, GERİSİ REDDEDİLSİN". Bizim
+    // gönderenimiz ise Gmail'di. Yani SPF'in doğması sorunu çözmedi,
+    // **keskinleştirdi**: önce yoklukta nötr olan durum, artık AÇIK BİR RET.
+    //
+    // *"İddiasını doğrulamayan kapı yoktur"* — "SPF var" demek "mailimiz
+    // geçer" demek DEĞİLDİR ve kapı ikisini karıştıramaz.
+    const smtpHost = process.env.SMTP_HOST;
+    const sert = /[-~]all\s*$/.test(spf.trim());
+    if (!smtpHost) {
+      // BİLİNMEYEN "GEÇTİ" DEĞİLDİR (aynı ders `/health`te yazılı).
+      console.log(
+        '  ❓ SPF↔gönderen hizası DENETLENEMEDİ: `SMTP_HOST` bu kabukta tanımlı değil.\n' +
+          '      Koşarken ver:  SMTP_HOST=<sunucu> npx tsx scripts/mail-deliverability-check.ts',
+      );
+    } else {
+      const bizim = kayitliAlan(smtpHost);
+      const izinli = [...spf.matchAll(/include:([^\s]+)/gi)].map(m => kayitliAlan(m[1]));
+      const hizali = izinli.includes(bizim) || spf.toLowerCase().includes(bizim);
+      if (!hizali) {
+        bulgular.push({
+          agir: true,
+          baslik: `SPF BİZİ DIŞLIYOR → ${bizim} yetkili değil${sert ? ' (kayıt `-all`/`~all` ile bitiyor)' : ''}`,
+          kanit:
+            `SMTP_HOST=${smtpHost} (${bizim}) · SPF include: ${izinli.join(', ') || '(yok)'}`,
+          duzeltme:
+            `İKİ yoldan biri:\n` +
+            `      (a) GÖNDERİMİ SPF'in izin verdiği yere taşı — tercih edilen:\n` +
+            `          alan adının kendi posta kutusundan gönder (marka da düzelir,\n` +
+            `          kişisel hesaptan da çıkılır). \n` +
+            `      (b) ya da SPF'e mevcut göndericiyi ekle: include:${bizim}\n` +
+            `      (a) tercih edilir: (b) kişisel bir hesabı alan adı adına\n` +
+            `      kalıcı olarak yetkilendirir.`,
+        });
+      } else {
+        console.log(`  ✅ SPF gönderenimizi yetkilendiriyor (${bizim})`);
+      }
+    }
   }
 
   // ── 3. DMARC — politika, dayanağı olmadan uygulanıyor mu ────────────────
@@ -155,8 +204,10 @@ async function main(): Promise<void> {
   // ── HÜKÜM ───────────────────────────────────────────────────────────────
   console.log('');
   if (bulgular.length === 0) {
-    console.log('✅ TESLİM KAPISI AÇIK — MX + SPF var, DMARC dayanaksız değil.');
-    console.log('   (DKIM ve fiili teslim yalnız gerçek posta kutusunda kanıtlanır.)');
+    console.log('✅ TESLİM KAPISI AÇIK — MX var · SPF var VE gönderenimizi kapsıyor ·');
+    console.log('   DMARC dayanaksız değil.');
+    console.log('   ⚠ Kapı DNS katmanını doğrular. DKIM imzası ve FİİLİ teslim yalnız');
+    console.log('     gerçek bir posta kutusundaki başlıkta kanıtlanır (spf=pass/dkim=pass).');
     return;
   }
 

@@ -264,6 +264,48 @@ elimde o panel yok. Kod tarafı hazır ve bekliyor.
 > Gönderim sağlayıcısı değişirse `include:` kısmı onunkiyle değiştirilir —
 > nöbet zaten uyuşmazlığı yakalar.
 
+### ✅ 2026-08-19 — ADIM 1·2·3 YAPILDI (DNS'ten doğrulandı, panelin sözüne değil)
+
+```
+_dmarc  v=DMARC1; p=none; …                    ← ADIM 1 ✅
+MX      0 smtp.secureserver.net · 10 mailstore1  ← ADIM 2 ✅ (Professional Email)
+SPF     v=spf1 include:secureserver.net -all     ← ADIM 3 ✅ (GoDaddy kendisi yazdı)
+```
+
+🔴 **AMA DOĞRU DÜZELTME KESKİN BİR KENAR YARATTI — YENİ ADIM 3b:**
+GoDaddy'nin yazdığı SPF `-all` ile bitiyor: *"SADECE secureserver.net
+gönderebilir, GERİSİ REDDEDİLSİN."* Bizim gönderenimiz ise **Gmail**
+(`SMTP_HOST=smtp.gmail.com`, `SMTP_USER=uzayzihin@gmail.com`).
+SPF **yokken** durum nötrdü; SPF **varken** bizim gönderenimiz için artık
+**açık bir RET** var. Nöbet bunu artık yakalıyor (kapının kendi kusuruydu,
+düzeltildi).
+
+**ADIM 3b — GÖNDERİMİ YENİ POSTA KUTUSUNA TAŞI** *(hem SPF'i çözer, hem
+markayı düzeltir, hem kişisel Gmail'den çıkar — üç kuş)*
+
+`.env` (prod sunucuda) şu üç satır değişir:
+```
+SMTP_HOST=smtpout.secureserver.net
+SMTP_USER=support@cryptohighway.app
+SMTP_PASS=<yeni posta kutusunun şifresi>
+```
+⚠ Şifreyi **ben görmem, girmem, saklamam** — proton.me'ye gelen geçici
+şifreyi önce değiştir, parola yöneticine kaydet, sonra sunucuya sen koy.
+⚠ Port/host değerlerini GoDaddy'nin posta kutusu ekranındaki **SMTP
+ayarları** bölümünden teyit et — yukarıdakiler yaygın değerlerdir, panelin
+gösterdiği **otoritedir**.
+
+**ADIM 3c — ÖNCE ŞUNU TEST ET (30 saniye, kod değişikliği gerekmez):**
+> `https://cryptohighway.app` → e-posta alanına **kendi adresini** yaz →
+> COUNT MY SEAT.
+> · Mail **geldi mi?** (Gelen Kutusu / Spam — ikisine de bak)
+> · **Kimden geldi?** `uzayzihin@gmail.com` mı, `CryptoHighway` mi?
+>
+> Bu tek test üç şeyi birden söyler: (1) zincir çalışıyor mu, (2) Gmail
+> gönderen adresini yeniden yazıyor mu (25 doğrulanmış kullanıcı bunun
+> kanıtı olabilir), (3) yeni **kanal alanı** kaydı tutuyor mu.
+> ⚠ Mail SPAM'e düştüyse ya da HİÇ gelmediyse ADIM 3b **acildir**.
+
 **ADIM 4 — kayıtlar oturunca DMARC geri sıkılır**
 > `_dmarc` TXT değerinde `p=none` → **`p=quarantine`**.
 > ⚠ Bu adım **ADIM 3'ün doğrulanmasından SONRA** yapılır, önce değil.
