@@ -42,6 +42,22 @@ echo "  MAIL_FROM → $YENI_FROM"
 echo "  SMTP_PASS → (birazdan gizli olarak sorulacak)"
 echo
 
+# ── TERMİNAL KAPISI ────────────────────────────────────────────────────────
+# `read -s` (gizli giriş) TTY ister. `ssh host 'bash script'` TTY AYIRMAZ →
+# istem hiç görünmez ve şifre BOŞ okunur. O durumda script "şifre boş" der ve
+# gerçek sebep ("-t eksik") saklı kalırdı — yani hata mesajı YANLIŞ YERİ
+# gösterirdi. Kapı sebebi ADIYLA söyler.
+if [ ! -t 0 ]; then
+  echo "🔴 TERMİNAL YOK — şifre gizli olarak okunamaz."
+  echo
+  echo "   Komutu '-t' ile koş:"
+  echo "     ssh -t -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app \\"
+  echo "       'bash /home/ubuntu/CryptoHighwayServer/scripts/set-smtp.sh'"
+  echo
+  echo "   Hiçbir şey değiştirilmedi."
+  exit 1
+fi
+
 # ── ŞİFRE: GİZLİ OKUMA ─────────────────────────────────────────────────────
 # `-s` yankılamaz. Değişken hiçbir yerde echo edilmez; yalnız uzunluğu
 # doğrulanır ki "yanlışlıkla boş girdim" sessizce geçmesin.
@@ -60,12 +76,25 @@ echo "  ✓ yedek: $YEDEK"
 # Varsa DEĞİŞTİRİR, yoksa EKLER. Değer `sed`e değil python'a verilir:
 # şifrede `/`, `&`, `\` gibi sed'in özel karakterleri olabilir ve sed ile
 # yazmak onları sessizce bozardı (bu sınıf bir kez canlıda ısırdı).
+#
+# 🔴 TIRNAK — İLK YAZIMDA UNUTULDU VE CANLIDA ISIRDI (2026-08-19):
+# `MAIL_FROM=CryptoHighway <support@…>` TIRNAKSIZ yazıldı. Uygulama çalıştı
+# (Node'un dotenv'i farklı ayrıştırır) ama `.env`i **source eden her araç**
+# kırıldı: `<` kabukta yönlendirme operatörüdür. Kusur ancak kendi teşhis
+# script'im patlayınca göründü — yani bir düzeltme, BAŞKA bir aleti sessizce
+# bozdu. Eski değer zaten tırnaklıydı; regresyonu ben ürettim.
+#
+# TEK TIRNAK kullanılır, ÇİFT DEĞİL: çift tırnakta `$` GENİŞLER ve şifrede
+# `$` varsa değer sessizce bozulurdu — teşhisi çok daha zor bir kusur
+# ("şifre yanlış" gibi görünür). İçerideki tek tırnak `'\''` ile kaçırılır.
 yaz() {
   KEY="$1" VAL="$2" F="$ENV" python3 - <<'PY'
 import io, os, re
 k, v, f = os.environ['KEY'], os.environ['VAL'], os.environ['F']
 s = io.open(f, encoding='utf-8').read()
-satir = f'{k}={v}'
+# Değer TEK TIRNAK içinde yazılır (yukarıdaki gerekçe).
+tirnakli = "'" + v.replace("'", "'\\''") + "'"
+satir = f'{k}={tirnakli}'
 if re.search(rf'^{re.escape(k)}=', s, re.M):
     s = re.sub(rf'^{re.escape(k)}=.*$', lambda _: satir, s, count=1, flags=re.M)
 else:
