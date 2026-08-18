@@ -333,6 +333,65 @@ function sayfa(
   };
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// KEŞİF KATMANI — robots.txt + sitemap.xml (2026-08-19)
+//
+// ÖLÇÜLDÜ: ikisi de **401** dönüyordu. Eşleşmeyen her yol auth katmanına
+// düşüyor ve `robots.txt`te 401, 404'ten KÖTÜDÜR: tarayıcı bunu en iyi
+// ihtimalle yok sayar, en kötü ihtimalle "bu siteyi tarama" diye okur.
+// Ve bu, App Store dışındaki TEK organik keşif yüzeyi — üç içerik sayfası
+// yazıp onları taranamaz bırakmak, kovayı kazıp ağzını kapatmak olurdu.
+//
+// Sitemap dört sayfayı İKİ DİLDE birden bildirir; canonical/hreflang ile
+// birlikte TR içerik de indekslenebilir hâle gelir.
+// ═══════════════════════════════════════════════════════════════════════════
+const KOK = 'https://cryptohighway.app';
+const YOLLAR = ['/', '/how', '/honest', '/founders'] as const;
+
+router.get('/robots.txt', (_req: Request, res: Response) => {
+  res
+    .type('text/plain')
+    .send(
+      [
+        'User-agent: *',
+        'Allow: /',
+        // API uçları içerik değil — indekslenmeleri hem anlamsız hem gürültü.
+        'Disallow: /pre-registrations/',
+        'Disallow: /admin/',
+        '',
+        `Sitemap: ${KOK}/sitemap.xml`,
+        '',
+      ].join('\n'),
+    );
+});
+
+router.get('/sitemap.xml', (_req: Request, res: Response) => {
+  const girdiler = YOLLAR.map(yol => {
+    const en = `${KOK}${yol}`;
+    const tr = `${KOK}${withLang(yol, 'tr')}`;
+    // Her dil AYRI <url> girdisi + karşılıklı alternate — arama motoru iki
+    // sürümü ayrı sayfa olarak görür ama aynı içeriğin çevirisi olduğunu bilir.
+    return [en, tr]
+      .map(
+        loc => `  <url>
+    <loc>${loc}</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="${en}"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="${tr}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${en}"/>
+  </url>`,
+      )
+      .join('\n');
+  }).join('\n');
+  res.type('application/xml').send(
+    `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${girdiler}
+</urlset>
+`,
+  );
+});
+
 router.get('/how', sayfa('/how', HOW, howBody));
 router.get('/honest', sayfa('/honest', HONEST, honestBody));
 router.get('/founders', sayfa('/founders', FOUNDERS, foundersBody));

@@ -170,7 +170,24 @@ export function renderPage(g: SayfaGirdi): string {
 
   const f = FOOTER[lang];
   const links = f.links.map(([href, label]) => `<a href="${href}">${label}</a>`).join(' · ');
-  const kanonik = `https://cryptohighway.app${path === '/' ? '/' : path}`;
+
+  // ═══ ÇOK DİLLİ KEŞİF (2026-08-19) — ölçülerek düzeltildi ═══
+  //
+  // İlk yazımda canonical DİLDEN BAĞIMSIZDI: `/how` ve `/how?lang=tr` AYNI
+  // canonical'ı gösteriyordu. Sonucu ölçüldü: arama motoru iki sayfayı tek
+  // sayfa sayar ve **Türkçe içerik hiç indekslenmez** — yani yazdığımız TR
+  // metin keşfedilemez oluyordu. `hreflang` de sıfırdı.
+  //
+  // Doğrusu: her dilin KENDİ canonical'ı + karşılıklı `hreflang` + `x-default`.
+  // EN varsayılan olduğu için `x-default` parametresiz yola gider.
+  const koku = 'https://cryptohighway.app';
+  const temiz = path === '/' ? '/' : path;
+  const kanonik = lang === 'en' ? `${koku}${temiz}` : `${koku}${withLang(temiz, 'tr')}`;
+  const alternatifler = [
+    `<link rel="alternate" hreflang="en" href="${koku}${temiz}">`,
+    `<link rel="alternate" hreflang="tr" href="${koku}${withLang(temiz, 'tr')}">`,
+    `<link rel="alternate" hreflang="x-default" href="${koku}${temiz}">`,
+  ].join('\n');
 
   return `<!doctype html>
 <html lang="${lang}">
@@ -180,6 +197,7 @@ export function renderPage(g: SayfaGirdi): string {
 <title>${g.title}</title>
 <meta name="description" content="${g.metaDesc}">
 <link rel="canonical" href="${kanonik}">
+${alternatifler}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%232DD4A8' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%232DD4A8'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${kanonik}">

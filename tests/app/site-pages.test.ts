@@ -123,6 +123,46 @@ describe('site — derin sayfalar', () => {
     expect(res.text).toContain('/pre-registrations/request');
   });
 
+  it('🔴 robots.txt 200 döner — 401 "siteyi tarama" diye okunabilir', async () => {
+    // Eşleşmeyen her yol auth katmanına düşüyordu → robots.txt 401'di.
+    // 401, 404'ten KÖTÜDÜR: en iyi ihtimalle yok sayılır, en kötü ihtimalle
+    // tüm site taranmaz. Ve bu, App Store dışındaki TEK organik keşif yüzeyi.
+    const res = await request(app).get('/robots.txt');
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('User-agent: *');
+    expect(res.text).toContain('Sitemap: https://cryptohighway.app/sitemap.xml');
+    // API uçları içerik değil.
+    expect(res.text).toContain('Disallow: /pre-registrations/');
+  });
+
+  it('sitemap dört sayfayı İKİ DİLDE bildiriyor', async () => {
+    const res = await request(app).get('/sitemap.xml');
+    expect(res.status).toBe(200);
+    for (const yol of ['/', '/how', '/honest', '/founders']) {
+      const en = `https://cryptohighway.app${yol}`;
+      expect(res.text).toContain(`<loc>${en}</loc>`);
+      expect(res.text).toContain(`<loc>${en}${yol === '/' ? '?' : '?'}lang=tr</loc>`);
+    }
+  });
+
+  it('🔴 canonical DİLE GÖRE değişir — yoksa TR içerik indekslenmez', async () => {
+    // İlk yazımda iki dil AYNI canonical'ı gösteriyordu: arama motoru ikisini
+    // tek sayfa sayar ve Türkçe metin keşfedilemez olurdu.
+    const en = await request(app).get('/how');
+    const tr = await request(app).get('/how?lang=tr');
+    expect(en.text).toContain('<link rel="canonical" href="https://cryptohighway.app/how">');
+    expect(tr.text).toContain('<link rel="canonical" href="https://cryptohighway.app/how?lang=tr">');
+  });
+
+  it('hreflang üçlüsü her sayfada (en · tr · x-default)', async () => {
+    for (const yol of SAYFALAR) {
+      const res = await request(app).get(yol);
+      expect(res.text).toContain('hreflang="en"');
+      expect(res.text).toContain('hreflang="tr"');
+      expect(res.text).toContain('hreflang="x-default"');
+    }
+  });
+
   it('gezinti geçerli sayfayı işaretliyor (aria-current)', async () => {
     const res = await request(app).get('/how');
     expect(res.text).toMatch(/href="\/how"\s+aria-current="page"/);
