@@ -19,7 +19,25 @@ import { PRE_REGISTRATION_CURSOR_DEFAULTS } from './pre-registration.config';
 
 const TOKEN_TTL_MS = 1000 * 60 * 30; // 30 dk
 
-export const preRegistrationRequest = async (email: string, lang: 'en' | 'tr' = 'en') => {
+/**
+ * KANAL NORMALİZASYONU — çözülemeyen değer KAYBOLMAZ, `unknown` olur.
+ *
+ * Neden atmıyoruz: boş bırakmak "bilinmiyor" ile "hiç sorulmadı"yı aynı
+ * gösterir; bu deponun kayıtlı en pahalı hatası tam olarak budur
+ * (`/health` "hiç bakmadım"ı "clean" sanıyordu). `unknown` AÇIK bir cevaptır.
+ */
+const kanal = (raw?: string | null): string => {
+  const t = (raw ?? '').trim().toLowerCase();
+  if (!t) return 'unknown';
+  const temiz = t.replace(/[^a-z0-9_-]/g, '').slice(0, 32);
+  return temiz.length > 0 ? temiz : 'unknown';
+};
+
+export const preRegistrationRequest = async (
+  email: string,
+  lang: 'en' | 'tr' = 'en',
+  source?: string,
+) => {
   try {
     logger.info('preRegistrationRequest.start', { email });
     const normEmail = email.trim().toLowerCase();
@@ -33,8 +51,18 @@ export const preRegistrationRequest = async (email: string, lang: 'en' | 'tr' = 
         tokenHash,
         expiresAt,
         status: PreRegistrationRequestStatus.PENDING,
+        source: kanal(source),
       },
-      update: { tokenHash, expiresAt, status: PreRegistrationRequestStatus.PENDING },
+      // ⚠ Tekrar isteyen kullanıcıda kanal EZİLMEZ: ilk temas hangi kanaldan
+      // geldiyse atıf ONUNDUR. İkinci istek çoğu zaman aynı kişinin maili
+      // bulamayıp geri dönmesidir; onu "direct" saymak ilk kanalın hakkını yer.
+      // Yalnız ilk kayıt `unknown` ise ve şimdi gerçek bir kanal geldiyse dolar.
+      update: {
+        tokenHash,
+        expiresAt,
+        status: PreRegistrationRequestStatus.PENDING,
+        ...(kanal(source) !== 'unknown' ? { source: undefined } : {}),
+      },
     });
     logger.info('preRegistrationRequest.upserted', { email: normEmail });
     const info = await sendPreRegistrationEmail(normEmail, token, lang);
@@ -78,9 +106,12 @@ export const preRegistrationVerify = async (email: string, token: string, lang: 
         where: { id: req.id },
         data: { status: PreRegistrationRequestStatus.COMPLETED },
       });
+      // Kanal doğrulanmış kayda TAŞINIR — rapor bu tabloyu okur. Taşınmazsa
+      // "hangi kanal DOĞRULATTI" sorusu cevapsız kalırdı; oysa ölçülmesi
+      // gereken oran tam olarak odur (istek ≠ doğrulama).
       await tx.preRegistration.upsert({
         where: { email: req.email },
-        create: { email: req.email },
+        create: { email: req.email, source: req.source ?? 'unknown' },
         update: {},
       });
     });

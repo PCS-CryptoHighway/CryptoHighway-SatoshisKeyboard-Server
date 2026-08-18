@@ -18,10 +18,12 @@ export async function preRegistrationRequestHandler(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const { email } = preRegistrationRequestSchema.parse(req).body;
+    const { email, source } = preRegistrationRequestSchema.parse(req).body;
     // Dil zinciri: landing formu sayfanın dilini Accept-Language ile taşır
     // (resolveLocale → req.locale) → doğrulama maili aynı dilde gider.
-    await preRegistrationRequest(email, req.locale ?? 'en');
+    // Kanal zinciri (2026-08-18): landing `?ref=` / referrer host'unu gövdede
+    // taşır → kayda yazılır → doğrulamada `PreRegistration`a geçer.
+    await preRegistrationRequest(email, req.locale ?? 'en', source);
     res.status(202).send({ ok: true, message: 'Pre registration request sent' });
   } catch (error) {
     next(error);

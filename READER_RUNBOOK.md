@@ -211,6 +211,87 @@ ilk gerçek bildirimde bunu loglardan doğrularım.
 
 ---
 
+## 4e · 🔴🔴 **EN ACİL (2026-08-18)** — E-POSTA OMURGASI: kendi DNS'imiz kendi mailimizi karantinaya sokuyor
+
+**NE:** `cryptohighway.app` alan adının posta kayıtları (MX · SPF · DKIM · DMARC).
+Dört ayardan üçü **eksik**, dördüncüsü **eksik olanlara dayanıyor**.
+
+**NASIL BULUNDU:** trafik hattını ölçerken landing page'in **zaten var ve iyi**
+olduğu çıktı (formu da çalışıyor). Kova kazılmış — ama altından akıyor:
+
+```
+MX      YOK          → support@cryptohighway.app MAİL ALAMIYOR
+SPF     YOK
+DKIM    yaygın 9 seçicide yok (kesin değil — seçici adı gizlidir)
+DMARC   VAR ve p=quarantine
+```
+
+🔴 **BEDELİ — üç ayrı yerden:**
+
+1. **`support@cryptohighway.app` ÖLÜ BİR ADRES.** MX olmadan o kutuya mail
+   *girmiyor*. Ve o adres iki kritik yerde yazılı: (a) ön-kayıt maillerinin
+   **içinde** "bize yaz" diye, (b) **App Store inceleme iletişimi**.
+   Bugün reviewer oraya yazarsa **bounce** alır.
+2. **DMARC dayanağı olmadan politika uyguluyor.** `p=quarantine` diyor ama
+   SPF ve DKIM yok → hizalama başarısız → **kendi alanımızdan gönderilen
+   mail karantinaya/spam'e düşürülmesi EMREDİLİYOR.**
+3. **Oyunun KAYIT DOĞRULAMA KODU da aynı borudan geçiyor** (`auth.controller`
+   aynı transporter'ı kullanıyor) ve bugün **kişisel bir Gmail hesabından**
+   gidiyor (`SMTP_USER=uzayzihin@gmail.com`). Hunideki en sıcak adım burada.
+
+**NİYE SENDE:** DNS kayıtları alan adı panelinde (GoDaddy) değişir — benim
+elimde o panel yok. Kod tarafı hazır ve bekliyor.
+
+### ADIM ADIM — riskten sıralı, HİÇBİRİ PARA İSTEMİYOR
+
+**ADIM 1 — DMARC'ı GEÇİCİ olarak gevşet (30 saniye, sıfır risk, en çok kazandıran)**
+> GoDaddy → `cryptohighway.app` → DNS → TXT kaydı `_dmarc`
+> Değerdeki `p=quarantine` → **`p=none`** yapılır. Gerisi aynı kalır.
+> **Niye önce bu:** SPF/DKIM oturana kadar politika bize **zarar veriyor**.
+> Dayanak yokken politika uygulamak, kapıyı kilitleyip anahtarı içeride
+> bırakmaktır. Kayıtlar tamamlanınca ADIM 4'te geri alınacak.
+
+**ADIM 2 — `support@` mail ALABİLSİN (MX)**
+> GoDaddy → aynı DNS ekranı → **Email forwarding / e-posta yönlendirme**
+> özelliğini `support@cryptohighway.app` için aç ve **kendi okuduğun bir
+> adrese** yönlendir. GoDaddy bunu açınca MX kaydını **kendisi** ekler.
+> **Niye:** App Store reviewer'ın yazabileceği tek adres bu.
+
+**ADIM 3 — SPF (gönderim yetkisi)**
+> Aynı ekran → **yeni TXT kaydı**, Ad: `@`, Değer:
+> `v=spf1 include:_spf.google.com ~all`
+> **Niye bu değer:** bugün Gmail üzerinden gönderiyoruz (`SMTP_USER` gmail).
+> Gönderim sağlayıcısı değişirse `include:` kısmı onunkiyle değiştirilir —
+> nöbet zaten uyuşmazlığı yakalar.
+
+**ADIM 4 — kayıtlar oturunca DMARC geri sıkılır**
+> `_dmarc` TXT değerinde `p=none` → **`p=quarantine`**.
+> ⚠ Bu adım **ADIM 3'ün doğrulanmasından SONRA** yapılır, önce değil.
+
+### DOĞRULAMA — tek komut, tahmin yok
+
+```bash
+cd ~/Documents/CryptoH1/CryptoHighwayServer
+npx tsx scripts/mail-deliverability-check.ts
+```
+- **`exit 0` + "TESLİM KAPISI AÇIK"** → DNS tarafı bitti.
+- **`exit 1`** → hangi kaydın eksik olduğunu ve **girilecek değeri** yazar.
+- ⚠ DNS yayılması **birkaç dakika–1 saat** sürebilir; hemen yeşil olmazsa
+  bekleyip tekrar koş.
+
+**Nöbetin dürüst sınırı (yazılı):** DKIM seçicileri DNS'ten
+**numaralandırılamaz**; bulunamaması yokluk kanıtı değildir ve nöbet bu
+yüzden DKIM'de **hard fail vermez**. Fiili teslimin tek kesin kanıtı gerçek
+bir posta kutusundaki başlıkta `spf=pass` + `dkim=pass` okumaktır.
+
+### BANA NE SÖYLE
+> **"dmarc none"** / **"support açıldı"** / **"spf girildi"** / **"dmarc geri"**
+> — hangisini yaptıysan. Her birinde nöbeti koşup **Apple'a değil DNS'e
+> sorarak** doğrularım, sonra gönderim hattını markalarım (D2) ve siteyi
+> derinleştiririm (D5).
+
+---
+
 ## 4b · ✅ **Billing Grace Period — 2026-08-17'de AÇILDI ve DOĞRULANDI**
 
 > Apple'ın kendi cevabı: `optIn: true` (**production**) · `sandboxOptIn: true`

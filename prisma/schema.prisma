@@ -580,6 +580,13 @@ model PreRegistrationRequest {
   status    PreRegistrationRequestStatus @default(PENDING)
   expiresAt DateTime
   createdAt DateTime                     @default(now())
+  /// KANAL — bu kayıt hangi bağlantıdan geldi (2026-08-18).
+  /// Landing sayfası `?ref=` parametresinden ya da `document.referrer`in
+  /// host'undan SESSİZCE doldurur; oyuncuya soru SORULMAZ (sayfanın kendi
+  /// §7 kuralı: "karar yükü 1 — tek eylem"). Yoksa `unknown`.
+  /// ⚠ Bu alan olmadan İLK KOHORTUN kaynağı GERİ GETİRİLEMEZ — kohort bir
+  /// kez gelir. Bu yüzden trafik akmadan ÖNCE indi.
+  source    String?
 
   @@index([email])
   @@index([tokenHash])
@@ -589,6 +596,10 @@ model PreRegistration {
   id        String   @id @default(uuid())
   email     String   @unique
   createdAt DateTime @default(now())
+  /// İstekteki kanal doğrulamada BURAYA TAŞINIR — rapor bu tabloyu okur.
+  /// Taşınmasaydı yalnız "kim doğruladı" bilinir, "hangi kanal doğrulattı"
+  /// bilinmezdi; oysa ölçülmesi gereken oran tam olarak odur.
+  source    String?
 }
 
 enum PreRegistrationRequestStatus {

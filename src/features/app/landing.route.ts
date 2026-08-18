@@ -231,13 +231,35 @@ function render(lang: 'en' | 'tr'): string {
       if (!email) { form.email.focus(); return; }
       btn.disabled = true; btn.textContent = ${JSON.stringify(COPY[lang].sending)};
       msg.className = 'msg'; msg.textContent = '';
+      // ═══ KANAL — SESSİZ YAKALAMA (2026-08-18) ═══
+      // Oyuncuya SORULMAZ. Sayfanın kendi §7 hükmü "karar yükü 1 (tek
+      // eylem)" diyor; bir açılır liste eklemek o hükmü çiğnerdi ve
+      // dönüşümü düşürürdü. Bunun yerine bağlantının kendisi taşır:
+      //   cryptohighway.app/?ref=instagram   → 'instagram'
+      // '?ref=' yoksa referrer HOST'u kullanılır (yalnız host — tam URL
+      // gizlilik açısından gereksiz ve '?ref' kadar da temiz değil).
+      // Hiçbiri yoksa alan HİÇ GÖNDERİLMEZ; sunucu 'unknown' yazar —
+      // "bilinmiyor" ile "hiç sorulmadı" ayrımı sunucuda korunur.
+      var ref = new URLSearchParams(location.search).get('ref');
+      if (!ref && document.referrer) {
+        try { ref = new URL(document.referrer).hostname.replace(/^www\./, ''); }
+        catch (_) { ref = null; }
+      }
+      var govde = { email: email };
+      if (ref) {
+        // Sunucudaki zod biçimi dar (küçük harf + rakam + -_ , <=32).
+        // Uymayan karakter GÖNDERİLMEZ ki istek 400 alıp SESSİZCE düşmesin —
+        // kanal uğruna kaydın kendisini kaybetmek en kötü takas olurdu.
+        var temiz = ref.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32);
+        if (temiz) govde.source = temiz;
+      }
       fetch('/pre-registrations/request', {
         method: 'POST',
         // Sayfanın dili maile taşınır (?lang override'ı dahil) — doğrulama
         // maili ve dönüş sayfası oyuncunun okuduğu dilde gelir.
         headers: { 'Content-Type': 'application/json',
                    'Accept-Language': ${JSON.stringify(lang)} },
-        body: JSON.stringify({ email: email })
+        body: JSON.stringify(govde)
       }).then(function (r) {
         if (!r.ok) throw new Error(String(r.status));
         msg.className = 'msg ok'; msg.textContent = ${JSON.stringify(COPY[lang].ok)};

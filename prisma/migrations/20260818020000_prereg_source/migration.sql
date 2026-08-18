@@ -1,0 +1,22 @@
+-- ÖN-KAYIT KANAL ALANI (2026-08-18)
+--
+-- NEDEN: `PreRegistration` hattı çalışıyor (landing formu → doğrulama maili
+-- → kayıt) ama "bu insan NEREDEN geldi" sorusunun hiçbir yerde cevabı yoktu.
+-- Attribution SDK'sı da SIFIR (AppsFlyer/Adjust/Branch/SKAdNetwork → 0 dosya,
+-- ölçüldü). Yani bir kanal açılsa bile hangisinin işe yaradığı bilinemezdi.
+--
+-- ⚠ ZAMANLAMA BİLİNÇLİ: bu alan TRAFİK AKMADAN ÖNCE iniyor. İlk kohort
+-- BİR KEZ gelir; kaynaksız toplanan bir liste sonradan etiketlenemez.
+--
+-- ── İKİ TABLO, İKİ AYRI SORU ───────────────────────────────────────────────
+--   PreRegistrationRequest.source → hangi kanal İSTEK üretti
+--   PreRegistration.source        → hangi kanal DOĞRULAMAYA kadar götürdü
+-- İkisi ayrı çünkü ölçülmesi gereken oran aralarındaki farktır (mail açılma /
+-- teslim kalitesi de tam burada görünür — bkz. mail-deliverability-check).
+--
+-- NULLABLE: mevcut satırlar korunur (geriye dönük etiketleme YAPILMAZ —
+-- uydurma kaynak, kaynaksızlıktan kötüdür). Yeni kayıtlarda uygulama katmanı
+-- çözemediğinde 'unknown' YAZAR; boş bırakmaz, çünkü "bilinmiyor" ile
+-- "hiç sorulmadı" aynı şey değildir.
+ALTER TABLE "PreRegistrationRequest" ADD COLUMN "source" TEXT;
+ALTER TABLE "PreRegistration"        ADD COLUMN "source" TEXT;
