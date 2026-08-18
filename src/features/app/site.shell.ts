@@ -1,0 +1,208 @@
+/**
+ * cryptohighway.app — PAYLAŞILAN SAYFA KABUĞU (2026-08-19)
+ *
+ * ── NEDEN VAR ──────────────────────────────────────────────────────────────
+ * Site tek sayfaydı (`landing.route.ts`, 264 satır, her şey inline). Üç sayfa
+ * daha eklenince (`/how` · `/honest` · `/founders`) aynı `<head>` + CSS dört
+ * kez kopyalanacaktı — ve dört kopya, kaçınılmaz olarak dört farklı gerçeğe
+ * ayrışır. Bu depoda o sınıf birden çok kez ısırdı (aynı sayının iki yerde
+ * farklı yazılması). Stil ve kabuk BURADA, tek yerde.
+ *
+ * ── NE YAPMAZ ──────────────────────────────────────────────────────────────
+ * İçerik üretmez. Her sayfa kendi gövdesini ve kendi COPY nesnesini getirir;
+ * kabuk yalnız `<head>`, stil, dil anahtarı, gezinti ve footer'ı kurar.
+ *
+ * ── DİL SÖZLEŞMESİ ─────────────────────────────────────────────────────────
+ * `?lang=` her zaman `Accept-Language`i yener (Y-09 `resolveLocale` ile aynı
+ * sözleşme, `legal.route` emsali). Dil bağlantısı GEÇERLİ SAYFAYA döner —
+ * `/how?lang=tr` okuyan biri "English"e basınca `/how?lang=en`e gider, ana
+ * sayfaya DEĞİL. (Dili değiştirmek okuduğun yeri kaybettirmemeli.)
+ *
+ * ── [K] KORUNANLAR ─────────────────────────────────────────────────────────
+ * `LFA · Terminal · Gold · P1X · FOUNDER · dōjō` çevrilmez (F3.1 özel isim
+ * yasası). Betimleyici her şey çevrilir.
+ */
+import { Request } from 'express';
+
+export type Lang = 'en' | 'tr';
+
+export function pickLang(req: Request): Lang {
+  const q = (req.query.lang as string | undefined)?.toLowerCase();
+  if (q === 'tr' || q === 'en') return q;
+  return (req.locale as Lang | undefined) ?? 'en';
+}
+
+/** `/how` + `tr` → `/how?lang=tr` · `/` + `en` → `/?lang=en` */
+export function withLang(path: string, lang: Lang): string {
+  return `${path}${path.includes('?') ? '&' : '?'}lang=${lang}`;
+}
+
+/** Gezinti — sayfa adları iki dilde; ana sayfa etiketi kısa tutulur. */
+const NAV: Record<Lang, Array<[string, string]>> = {
+  en: [
+    ['/', 'HOME'],
+    ['/how', 'HOW IT WORKS'],
+    ['/honest', 'THE HONEST PART'],
+    ['/founders', 'FOUNDERS'],
+  ],
+  tr: [
+    ['/', 'ANA SAYFA'],
+    ['/how', 'NASIL ÇALIŞIR'],
+    ['/honest', 'DÜRÜST KISIM'],
+    ['/founders', 'KURUCULAR'],
+  ],
+};
+
+const FOOTER: Record<Lang, { links: Array<[string, string]>; sig: string }> = {
+  en: {
+    links: [
+      ['/privacy', 'Privacy Policy'],
+      ['/terms', 'Terms of Use'],
+    ],
+    sig: 'CryptoHighway · a Pcs Yazılım game',
+  },
+  tr: {
+    links: [
+      ['/privacy?lang=tr', 'Gizlilik Politikası'],
+      ['/terms?lang=tr', 'Kullanım Şartları'],
+    ],
+    sig: 'CryptoHighway · bir Pcs Yazılım oyunu',
+  },
+};
+
+/**
+ * Sayfanın TÜM stili. `landing.route.ts`ten BİREBİR taşındı (görsel değişiklik
+ * YOK — refactor turunun kapısı buydu), sonra yeni sayfaların ihtiyaç duyduğu
+ * birkaç sınıf EKLENDİ. Mevcut sınıfların hiçbirinin değeri değişmedi.
+ */
+const CSS = `
+  :root { --bg:#031822; --panel:#0a2230; --line:rgba(45,212,168,.25);
+          --cyan:#2DD4A8; --amber:#FFC24B; --text:#dbe7ee; --muted:#7d95a3; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text);
+         font-family:"SF Mono",SFMono-Regular,ui-monospace,Menlo,Consolas,monospace;
+         line-height:1.6; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:680px; margin:0 auto; padding:48px 24px 64px; }
+  .lang { text-align:right; font-size:12px; }
+  .lang a { color:var(--muted); text-decoration:none; letter-spacing:1px; }
+  .rule { margin-top:56px; font-size:clamp(28px,6vw,44px); font-weight:800;
+          letter-spacing:.5px; color:var(--cyan);
+          text-shadow:0 0 24px rgba(45,212,168,.35); }
+  .position { margin-top:16px; font-size:clamp(15px,3vw,18px); font-weight:700;
+              letter-spacing:2px; text-transform:uppercase; }
+  .sub { margin-top:16px; color:var(--muted); font-size:14px; max-width:56ch; }
+  .card { margin-top:44px; border:1px solid var(--line); border-radius:12px;
+          background:var(--panel); padding:24px; }
+  .eyebrow { font-size:11px; letter-spacing:3px; color:var(--amber); font-weight:700; }
+  .founder-line { margin-top:10px; font-size:14px; }
+  form { margin-top:18px; display:flex; gap:10px; flex-wrap:wrap; }
+  input[type=email] { flex:1 1 220px; background:#062330; border:1px solid var(--line);
+          border-radius:8px; padding:12px 14px; color:var(--text); font:inherit; font-size:14px; }
+  input[type=email]:focus { outline:2px solid var(--cyan); outline-offset:1px; }
+  button { background:var(--cyan); color:#03231a; border:0; border-radius:8px;
+           padding:12px 22px; font:inherit; font-weight:800; letter-spacing:1.5px;
+           font-size:13px; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:default; }
+  .msg { margin-top:12px; font-size:13px; min-height:1.4em; }
+  .msg.ok { color:var(--cyan); } .msg.fail { color:#ff7a6b; }
+  h2 { margin-top:52px; font-size:13px; letter-spacing:3px; color:var(--muted); font-weight:700; }
+  .room { margin-top:18px; padding-left:16px; border-left:2px solid var(--line); }
+  .room-key { font-size:12px; letter-spacing:2px; color:var(--cyan); font-weight:800; }
+  .room-body { margin-top:4px; font-size:14px; color:var(--text); }
+  .honest { margin-top:14px; font-size:14px; color:var(--muted); max-width:60ch; }
+  .status { margin-top:44px; font-size:12px; letter-spacing:2px; color:var(--amber); }
+  footer { margin-top:40px; padding-top:18px; border-top:1px solid var(--line);
+           font-size:12px; color:var(--muted); }
+  footer a { color:var(--muted); }
+
+  /* ── Alt sayfalar (2026-08-19) — mevcut sınıflara DOKUNULMADI ─────────── */
+  nav.site { margin-top:22px; display:flex; flex-wrap:wrap; gap:6px 18px;
+             font-size:11px; letter-spacing:2px; }
+  nav.site a { color:var(--muted); text-decoration:none; }
+  nav.site a[aria-current=page] { color:var(--cyan); }
+  h1.page { margin-top:36px; font-size:clamp(22px,5vw,32px); font-weight:800;
+            letter-spacing:.5px; color:var(--cyan); }
+  .lede { margin-top:14px; font-size:15px; max-width:60ch; }
+  .step { margin-top:26px; padding-left:16px; border-left:2px solid var(--line); }
+  .step-key { font-size:11px; letter-spacing:2px; color:var(--amber); font-weight:800; }
+  .step-head { margin-top:4px; font-size:15px; font-weight:700; color:var(--cyan); }
+  .step-body { margin-top:6px; font-size:14px; color:var(--text); max-width:60ch; }
+  .fact { margin-top:16px; padding:14px 16px; border:1px solid var(--line);
+          border-radius:10px; background:var(--panel); font-size:14px; }
+  .fact b { color:var(--cyan); font-weight:800; }
+  .no { margin-top:10px; font-size:14px; padding-left:18px; position:relative; }
+  .no::before { content:"×"; position:absolute; left:0; color:#ff7a6b; font-weight:800; }
+  .yes { margin-top:10px; font-size:14px; padding-left:18px; position:relative; }
+  .yes::before { content:"✓"; position:absolute; left:0; color:var(--cyan); font-weight:800; }
+  .cta-row { margin-top:34px; }
+  .cta-row a { display:inline-block; background:var(--cyan); color:#03231a;
+               text-decoration:none; border-radius:8px; padding:12px 22px;
+               font-weight:800; letter-spacing:1.5px; font-size:13px; }
+`;
+
+export type SayfaGirdi = {
+  lang: Lang;
+  /** Bu sayfanın yolu — dil anahtarı ve `aria-current` bunu kullanır. */
+  path: string;
+  title: string;
+  metaDesc: string;
+  ogTitle: string;
+  /** `<body>` içindeki `.wrap` gövdesi (nav ve footer kabuk tarafından eklenir). */
+  body: string;
+  /** Sayfaya özel `<script>` (yalnız landing'in formu kullanıyor). */
+  script?: string;
+};
+
+export function renderPage(g: SayfaGirdi): string {
+  const { lang, path } = g;
+  const altLang: Lang = lang === 'tr' ? 'en' : 'tr';
+  // Dil anahtarı OKUNAN SAYFAYA döner — dili değiştirmek yeri kaybettirmez.
+  const altHref = withLang(path, altLang);
+  const altLabel = lang === 'tr' ? 'English' : 'Türkçe';
+
+  const nav = NAV[lang]
+    .map(([href, label]) => {
+      const aktif = href === path;
+      const h = lang === 'tr' ? withLang(href, 'tr') : href;
+      return `<a href="${h}"${aktif ? ' aria-current="page"' : ''}>${label}</a>`;
+    })
+    .join('');
+
+  const f = FOOTER[lang];
+  const links = f.links.map(([href, label]) => `<a href="${href}">${label}</a>`).join(' · ');
+  const kanonik = `https://cryptohighway.app${path === '/' ? '/' : path}`;
+
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${g.title}</title>
+<meta name="description" content="${g.metaDesc}">
+<link rel="canonical" href="${kanonik}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%232DD4A8' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%232DD4A8'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${kanonik}">
+<meta property="og:site_name" content="CryptoHighway">
+<meta property="og:title" content="${g.ogTitle}">
+<meta property="og:description" content="${g.metaDesc}">
+<meta property="og:image" content="https://cryptohighway.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${g.ogTitle}">
+<meta name="twitter:description" content="${g.metaDesc}">
+<meta name="twitter:image" content="https://cryptohighway.app/og.png">
+<style>${CSS}</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lang"><a href="${altHref}">${altLabel}</a></div>
+  <nav class="site">${nav}</nav>
+${g.body}
+  <footer>${links}<br>${f.sig}</footer>
+</div>
+${g.script ?? ''}
+</body>
+</html>`;
+}

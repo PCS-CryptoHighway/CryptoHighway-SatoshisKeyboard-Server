@@ -1,0 +1,130 @@
+/**
+ * cryptohighway.app — DERİN SAYFALAR: /how · /honest · /founders (2026-08-19)
+ *
+ * ═══ NEDEN VAR ═══════════════════════════════════════════════════════════
+ * Site tek sayfaydı. Landing kancayı atıyordu ama üç soruyu cevaplayacak yer
+ * yoktu ve üçü FARKLI eşik oynatıyor (skill `referans/24 §5 ADIM 5`):
+ * `/how` → KESİNLİK · `/honest` → GÜVEN · `/founders` → ARZU.
+ *
+ * ═══ ÇİVİLENEN — üçü de kaybolduğunda oyuncunun gördüğü şey değişir ══════
+ * 1. ÜÇ SAYFA DA YAŞIYOR ve İKİ DİLDE — biri TR'de düşerse karışık dil
+ *    yüzeyi doğar (submission risk sınıfı, `TermsOfUseSheet` emsali).
+ * 2. ZİNCİR KAPALI: her sayfa SONRAKİ adımı adıyla tetikliyor
+ *    (`§3.1`: *"sonraki adımı tetikleyen somut öğe ne? Adlandıramıyorsan
+ *    o adım gerçekleşmez"*). Landing → how → honest → founders → form.
+ * 3. UYDURMA SAYI YOK: kontenjan sayacı ucu OLMADIĞI için hiçbir sayfa
+ *    "kalan koltuk" rakamı basmaz. Bir gün canlı sayaç eklenirse bu test
+ *    BİLEREK kırılır ve kararın yeniden verilmesini zorlar.
+ * 4. LANDING BOZULMADI: kabuk göçünden sonra kancası ve formu yerinde.
+ */
+import app from '../../src/app';
+import request from 'supertest';
+
+const SAYFALAR = ['/how', '/honest', '/founders'] as const;
+
+/**
+ * 🔴 GEZİNTİ SÖKÜLÜR — yoksa zincir testi SAHTE olur.
+ *
+ * İlk yazımda zincir testi ham `res.text` üzerinde `href="/founders"` arıyordu
+ * ve GEÇİYORDU — çünkü gezinti menüsü zaten o bağlantıyı taşıyor. MUTASYON
+ * bunu ortaya çıkardı: `/honest`in CTA'sını `/how`a çevirdim, test yine yeşil
+ * kaldı. Yani kapı iddiasını doğrulamıyordu.
+ *
+ * Zincir bir MENÜ değildir: `§3.1` *"sonraki adımı tetikleyen SOMUT ÖĞE"*
+ * diyor — gövdedeki yönlendirici bağlantı. Menü her sayfada aynıdır ve
+ * hiçbir şey kanıtlamaz. Bu yüzden denetim gövde üzerinde yapılır.
+ */
+const govde = (html: string): string => html.replace(/<nav class="site">[\s\S]*?<\/nav>/, '');
+
+/** Sayfanın TR dalını ayırt eden, o sayfaya özgü işaretler. */
+const TR_ISARET: Record<string, string> = {
+  '/how': 'Tek döngü. Dört dönüş.',
+  '/honest': 'Dürüst kısım.',
+  '/founders': 'İlk on bin.',
+};
+const EN_ISARET: Record<string, string> = {
+  '/how': 'One loop. Four turns.',
+  '/honest': 'The honest part.',
+  '/founders': 'The first ten thousand.',
+};
+
+describe('site — derin sayfalar', () => {
+  it.each(SAYFALAR)('%s → 200 ve EN varsayılan', async yol => {
+    const res = await request(app).get(yol);
+    expect(res.status).toBe(200);
+    expect(res.text).toContain(EN_ISARET[yol]);
+  });
+
+  it.each(SAYFALAR)('%s?lang=tr → TR dalı (lock-step)', async yol => {
+    const res = await request(app).get(`${yol}?lang=tr`);
+    expect(res.status).toBe(200);
+    expect(res.text).toContain(TR_ISARET[yol]);
+    // Karışık dil yüzeyi submission risk sınıfı: TR sayfasında EN başlığı olamaz.
+    expect(res.text).not.toContain(EN_ISARET[yol]);
+  });
+
+  it('?lang= başlıktaki dili YENER (legal.route ile aynı sözleşme)', async () => {
+    const res = await request(app).get('/how?lang=en').set('Accept-Language', 'tr-TR');
+    expect(res.text).toContain(EN_ISARET['/how']);
+    expect(res.text).not.toContain(TR_ISARET['/how']);
+  });
+
+  it('🔴 ZİNCİR KAPALI — her sayfa SONRAKİ adımı adıyla tetikliyor', async () => {
+    // §3.1: tetikleyicisi olmayan adım gerçekleşmez. Zincir:
+    // landing → /how → /honest → /founders → landing (form)
+    const landing = govde((await request(app).get('/')).text);
+    expect(landing).toContain('href="/how"');
+    expect(landing).toContain('href="/honest"');
+
+    const how = govde((await request(app).get('/how')).text);
+    expect(how).toContain('href="/honest"');
+
+    const honest = govde((await request(app).get('/honest')).text);
+    expect(honest).toContain('href="/founders"');
+
+    // Zincirin son halkası forma döner — ve o bağlantı GÖVDEDE olmalı.
+    const founders = govde((await request(app).get('/founders')).text);
+    expect(founders).toMatch(/class="cta-row"><a href="\/"/);
+  });
+
+  it('🔴 UYDURMA SAYI YOK — hiçbir sayfa "kalan koltuk" rakamı basmaz', async () => {
+    // Canlı sayaç ucu YOK. Kanıtlayamadığımız sayı basılmaz (landing'in
+    // kendi kuralı). Bir gün sayaç eklenirse bu test BİLEREK kırılır.
+    for (const yol of [...SAYFALAR, '/']) {
+      const res = await request(app).get(yol);
+      expect(res.text).not.toMatch(/\b\d{1,3}(\.\d{3})*\s*(seat|koltuk)\s*(left|kaldı|remaining)/i);
+      expect(res.text).not.toMatch(/(only|sadece|yalnız)\s+\d+\s+(seat|koltuk)/i);
+    }
+  });
+
+  it('/founders ödül içeriğini KOD-KANITLI sayılarla veriyor', async () => {
+    const res = await request(app).get('/founders');
+    // early-user-reward.service: 3.000 Gold · üç master · 10.000 kontenjan
+    expect(res.text).toContain('3,000 Gold');
+    expect(res.text).toContain('FIRE_MASTER');
+    expect(res.text).toContain('REFINE_MASTER');
+    // WIIFM ilk ekranda: değer lede'de geçmeli, yalnız listede değil.
+    const lede = res.text.slice(res.text.indexOf('class="lede"'), res.text.indexOf('</p>', res.text.indexOf('class="lede"')));
+    expect(lede).toMatch(/Gold/);
+  });
+
+  it('/honest üç savunma iddiasını da taşıyor (compliance yüzeyi)', async () => {
+    const res = await request(app).get('/honest');
+    expect(res.text).toMatch(/no deposits/i);
+    expect(res.text).toMatch(/P1X/);
+    expect(res.text).toMatch(/rank/i);
+  });
+
+  it('LANDING BOZULMADI — kabuk göçünden sonra kanca ve form yerinde', async () => {
+    const res = await request(app).get('/');
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('It is going to hurt more.');
+    expect(res.text).toContain('Real prices. Fake money. Real discipline.');
+    expect(res.text).toContain('/pre-registrations/request');
+  });
+
+  it('gezinti geçerli sayfayı işaretliyor (aria-current)', async () => {
+    const res = await request(app).get('/how');
+    expect(res.text).toMatch(/href="\/how"\s+aria-current="page"/);
+  });
+});

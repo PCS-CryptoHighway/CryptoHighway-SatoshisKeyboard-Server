@@ -30,14 +30,9 @@
  * /privacy,/terms linkleri relative = aynı origin, CORS'a hiç girmez.
  */
 import { Router, Request, Response } from 'express';
+import { pickLang, renderPage } from './site.shell';
 
 const router = Router();
-
-function pickLang(req: Request): 'en' | 'tr' {
-  const q = (req.query.lang as string | undefined)?.toLowerCase();
-  if (q === 'tr' || q === 'en') return q;
-  return req.locale ?? 'en';
-}
 
 const COPY = {
   en: {
@@ -64,9 +59,11 @@ const COPY = {
       ['TEST', 'Terminal — trade simulated positions on live BTC / ETH / SOL prices. The mechanics are real; the money never is.'],
       ['FEEL', 'Then you notice the difference the real prices make. That is the whole lesson — and the First Rule above.'],
     ],
+    howMore: 'Read the mechanism, step by step →',
     honestHead: 'THE HONEST PART',
     honest:
       'No real money. No deposits, no withdrawals, no cash-out — nothing to invest and nothing to lose but your excuses. Every chart is live, every balance is simulated.',
+    honestMore: 'The full honest part →',
     status: 'Now in App Store review.',
     links: [
       ['/privacy', 'Privacy Policy'],
@@ -98,9 +95,11 @@ const COPY = {
       ['TEST', 'Terminal — canlı BTC / ETH / SOL fiyatlarında simüle pozisyonlar. Mekanik gerçek; para asla.'],
       ['FARK', 'Sonra gerçek fiyatların yarattığı farkı hissedersin. Dersin tamamı bu — ve yukarıdaki 1. Kural.'],
     ],
+    howMore: 'Mekanizmayı adım adım oku →',
     honestHead: 'DÜRÜST KISIM',
     honest:
       'Gerçek para yok. Yatırma, çekme, nakde çevirme yok — yatıracak bir şey de yok, bahanelerin dışında kaybedecek bir şey de. Her grafik canlı, her bakiye simüle.',
+    honestMore: 'Dürüst kısmın tamamı →',
     status: 'Şu anda App Store incelemesinde.',
     links: [
       ['/privacy?lang=tr', 'Gizlilik Politikası'],
@@ -110,10 +109,19 @@ const COPY = {
   },
 } as const;
 
+/**
+ * Gövde + form script'i BURADA; `<head>`, stil, gezinti ve footer ARTIK
+ * `site.shell` içinde (2026-08-19). Sebep: `/how` · `/honest` · `/founders`
+ * eklenince aynı CSS dört kez kopyalanacaktı ve dört kopya kaçınılmaz olarak
+ * dört farklı gerçeğe ayrışır — bu depoda o sınıf birden çok kez ısırdı.
+ *
+ * ⚠ Bu göç KANITLA yapıldı: göç ÖNCESİ canlı çıktı saklandı, göç SONRASI
+ * yerel render'la satır satır karşılaştırıldı. Kabul edilen tek fark,
+ * BİLEREK eklenenler (gezinti + iki tetikleyici bağlantı + canonical);
+ * SİLİNEN satır SIFIR.
+ */
 function render(lang: 'en' | 'tr'): string {
   const c = COPY[lang];
-  const altHref = lang === 'tr' ? '/?lang=en' : '/?lang=tr';
-  const altLabel = lang === 'tr' ? 'English' : 'Türkçe';
   const how = c.how
     .map(
       ([k, v]) => `
@@ -123,73 +131,13 @@ function render(lang: 'en' | 'tr'): string {
       </div>`
     )
     .join('');
-  const links = c.links
-    .map(([href, label]) => `<a href="${href}">${label}</a>`)
-    .join(' · ');
-  return `<!doctype html>
-<html lang="${c.htmlLang}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${c.title}</title>
-<meta name="description" content="${c.metaDesc}">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%232DD4A8' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%232DD4A8'/%3E%3C/svg%3E">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://cryptohighway.app/">
-<meta property="og:site_name" content="CryptoHighway">
-<meta property="og:title" content="${c.ogTitle}">
-<meta property="og:description" content="${c.metaDesc}">
-<meta property="og:image" content="https://cryptohighway.app/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${c.ogTitle}">
-<meta name="twitter:description" content="${c.metaDesc}">
-<meta name="twitter:image" content="https://cryptohighway.app/og.png">
-<style>
-  :root { --bg:#031822; --panel:#0a2230; --line:rgba(45,212,168,.25);
-          --cyan:#2DD4A8; --amber:#FFC24B; --text:#dbe7ee; --muted:#7d95a3; }
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:var(--bg); color:var(--text);
-         font-family:"SF Mono",SFMono-Regular,ui-monospace,Menlo,Consolas,monospace;
-         line-height:1.6; -webkit-font-smoothing:antialiased; }
-  .wrap { max-width:680px; margin:0 auto; padding:48px 24px 64px; }
-  .lang { text-align:right; font-size:12px; }
-  .lang a { color:var(--muted); text-decoration:none; letter-spacing:1px; }
-  .rule { margin-top:56px; font-size:clamp(28px,6vw,44px); font-weight:800;
-          letter-spacing:.5px; color:var(--cyan);
-          text-shadow:0 0 24px rgba(45,212,168,.35); }
-  .position { margin-top:16px; font-size:clamp(15px,3vw,18px); font-weight:700;
-              letter-spacing:2px; text-transform:uppercase; }
-  .sub { margin-top:16px; color:var(--muted); font-size:14px; max-width:56ch; }
-  .card { margin-top:44px; border:1px solid var(--line); border-radius:12px;
-          background:var(--panel); padding:24px; }
-  .eyebrow { font-size:11px; letter-spacing:3px; color:var(--amber); font-weight:700; }
-  .founder-line { margin-top:10px; font-size:14px; }
-  form { margin-top:18px; display:flex; gap:10px; flex-wrap:wrap; }
-  input[type=email] { flex:1 1 220px; background:#062330; border:1px solid var(--line);
-          border-radius:8px; padding:12px 14px; color:var(--text); font:inherit; font-size:14px; }
-  input[type=email]:focus { outline:2px solid var(--cyan); outline-offset:1px; }
-  button { background:var(--cyan); color:#03231a; border:0; border-radius:8px;
-           padding:12px 22px; font:inherit; font-weight:800; letter-spacing:1.5px;
-           font-size:13px; cursor:pointer; }
-  button:disabled { opacity:.6; cursor:default; }
-  .msg { margin-top:12px; font-size:13px; min-height:1.4em; }
-  .msg.ok { color:var(--cyan); } .msg.fail { color:#ff7a6b; }
-  h2 { margin-top:52px; font-size:13px; letter-spacing:3px; color:var(--muted); font-weight:700; }
-  .room { margin-top:18px; padding-left:16px; border-left:2px solid var(--line); }
-  .room-key { font-size:12px; letter-spacing:2px; color:var(--cyan); font-weight:800; }
-  .room-body { margin-top:4px; font-size:14px; color:var(--text); }
-  .honest { margin-top:14px; font-size:14px; color:var(--muted); max-width:60ch; }
-  .status { margin-top:44px; font-size:12px; letter-spacing:2px; color:var(--amber); }
-  footer { margin-top:40px; padding-top:18px; border-top:1px solid var(--line);
-           font-size:12px; color:var(--muted); }
-  footer a { color:var(--muted); }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="lang"><a href="${altHref}">${altLabel}</a></div>
+  return renderPage({
+    lang,
+    path: '/',
+    title: c.title,
+    metaDesc: c.metaDesc,
+    ogTitle: c.ogTitle,
+    body: `
   <h1 class="rule">${c.rule}</h1>
   <div class="position">${c.position}</div>
   <p class="sub">${c.sub}</p>
@@ -208,14 +156,15 @@ function render(lang: 'en' | 'tr'): string {
   <h2>${c.howHead}</h2>
   ${how}
 
+  <p class="more"><a href="${lang === 'tr' ? '/how?lang=tr' : '/how'}">${c.howMore}</a></p>
+
   <h2>${c.honestHead}</h2>
   <p class="honest">${c.honest}</p>
+  <p class="more"><a href="${lang === 'tr' ? '/honest?lang=tr' : '/honest'}">${c.honestMore}</a></p>
 
   <div class="status">▸ ${c.status}</div>
-
-  <footer>${links}<br>${c.footer}</footer>
-</div>
-<script>
+`,
+    script: `<script>
   (function () {
     var form = document.getElementById('prereg');
     // verify 302 buraya döner (WEB_HOME_URL=/?verified=1) — onay görünür olsun.
@@ -271,9 +220,8 @@ function render(lang: 'en' | 'tr'): string {
       });
     });
   })();
-</script>
-</body>
-</html>`;
+</script>`,
+  });
 }
 
 router.get('/', (req: Request, res: Response) => {

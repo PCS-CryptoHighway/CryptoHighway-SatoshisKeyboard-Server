@@ -34,6 +34,7 @@ import offerRouter from './features/p2p/offer/offer.route';
 import tradeRouter from './features/p2p/trade/trade.route';
 import { setupSwagger } from './core/config/swagger';
 import preRegistrationRouter from './features/pre-registration/pre-registration.route';
+import siteRouter from './features/app/site.route';
 import { initEventConsumers } from './core/config/eventBus';
 import memoryCoreRouter from './features/memoryCore/memoryCore.route';
 import photonRouter from './features/photon/photon.route';
@@ -148,6 +149,9 @@ app.use(networkShieldLimiter);
 // cryptohighway.app açılış sayfası — kök domain nginx'ten aynı node'a
 // proxy'lenir; route erken mount edilir ki kökteki 401 üreten katmanlara
 // düşmesin. Yalnız GET / yakalar, diğer route'ları gölgelemez.
+// Derin site sayfaları (/how · /honest · /founders) — landing '/' kökünü
+// aldığı için ÖNCE mount edilir; Express ilk eşleşeni kullanır.
+app.use('/', siteRouter);
 app.use('/', landingRouter);
 app.use('/health', healthRouter);
 app.use('/market', marketRouter);
