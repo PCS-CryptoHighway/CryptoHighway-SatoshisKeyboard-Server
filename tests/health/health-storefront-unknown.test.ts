@@ -32,6 +32,13 @@ jest.mock('../../src/features/health/health.servise', () => ({
   checkRedis: jest.fn().mockResolvedValue({ ok: true, status: true }),
   checkActiveMissionWorker: jest.fn().mockResolvedValue({ ok: true, status: 'alive' }),
   checkLiquidationWatcher: jest.fn().mockResolvedValue({ ok: true, status: 'alive' }),
+  // 2026-08-19 — ALTINCI probe: posta yolu. Bu satır eksik kalınca
+  // controller `undefined()` çağırıp 500 veriyor ve süit `storefront`
+  // okunamıyor diye çöküyor — dosyanın kendi başlığındaki uyarının
+  // birebir tekrarı ("mock factory eksik export bırakırsa…"). Nöbet
+  // eklendiği turda yakalandı; kendi üç hâli ayrıca çivili:
+  // `health-mail-transport.test.ts`.
+  checkMailTransport: jest.fn().mockResolvedValue({ ok: true, status: 'ok', ranAt: '2026-08-19T00:00:00.000Z' }),
 }));
 
 import app from '../../src/app';

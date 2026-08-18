@@ -4,18 +4,20 @@ import {
   checkDb,
   checkFirebaseAdmin,
   checkLiquidationWatcher,
+  checkMailTransport,
   checkRedis,
 } from './health.servise';
 import { getStorefrontAudit } from '../purchase/storefront-guard';
 
 export async function health(_req: Request, res: Response) {
-  const [db, firebase, redis, activeMissionWorker, liquidationWatcher] =
+  const [db, firebase, redis, activeMissionWorker, liquidationWatcher, mail] =
     await Promise.all([
       checkDb(),
       checkFirebaseAdmin(),
       checkRedis(),
       checkActiveMissionWorker(),
       checkLiquidationWatcher(),
+      checkMailTransport(),
     ]);
 
   // Core dependencies must all be ok. Worker liveness is reported but at
@@ -44,11 +46,23 @@ export async function health(_req: Request, res: Response) {
   // `bot.identity.ts`te de yazılı ("hata durumunda BOŞ KÜME DÖNMEZ ... boş
   // küme 'bot yok' demektir ve ödül yolları botları insan sayar").
   // HTTP 200 KALIR: LB probe'ları ve deploy kapısı 200'e bakar.
+  // ═══ POSTA YOLU (2026-08-19) — HTTP 200 KALIR, ama `status` DÜŞER ═══
+  //
+  // Neden `coreOk`a KATILMIYOR: posta çöktüğünde API'nin kendisi sağlıklıdır
+  // (oyun oynanır, işlem yapılır) ve `deploy.sh` `curl -sf` ile 200'e bakar —
+  // 503 döndürmek her deploy'u rollback'e sokardı. Ama `status: degraded`
+  // OLMAK ZORUNDA: bu yol öldüğünde HİÇ KİMSE OYUNA KAYDOLAMAZ
+  // (`auth.controller` aynı transporter'ı kullanıyor) ve bu 2026-08-19'da
+  // TAM OLARAK YAŞANDI — sessizce, günlerce, hiçbir kapı sormadan.
+  //
+  // `unknown` de `degraded` sayılır: bilinmeyeni temiz saymak bu depoda en
+  // pahalı hata (`storefront` aynı dersle üç hâle ayrılmıştı).
+  const mailOk = mail.status === 'ok';
   const audit = getStorefrontAudit();
   const storefrontViolations = audit?.violations.length ?? 0;
   const storefrontRan = audit !== null;
   const status = allOk
-    ? (storefrontViolations > 0 || !storefrontRan ? 'degraded' : 'ok')
+    ? (storefrontViolations > 0 || !storefrontRan || !mailOk ? 'degraded' : 'ok')
     : coreOk ? 'degraded' : 'error';
 
   res.status(allOk ? 200 : 503).json({
@@ -67,6 +81,13 @@ export async function health(_req: Request, res: Response) {
         // `ranAt` KANITTIR: "clean" diyen bir yanıtın NE ZAMAN ölçüldüğü
         // görünmezse, bayat bir sonuç taze sanılır. Devir gecesi bu fark eder.
         : { status: 'clean', ranAt: audit!.ranAt.toISOString() },
+    // `code` ayrı basılır: EAUTH (kimlik geçersiz) ile ECONNECTION (ağ)
+    // apayrı müdahale ister; "error" demek nöbeti yarım bırakırdı.
+    mail: mail.status === 'ok'
+      ? { status: 'ok', ranAt: mail.ranAt }
+      : mail.status === 'unknown'
+        ? { status: 'unknown', why: 'denetim henüz koşmadı — bir sonraki çağrıda taze olur' }
+        : { status: 'error', code: mail.code, ranAt: mail.ranAt },
     timestamp: new Date().toISOString(),
   });
 }
