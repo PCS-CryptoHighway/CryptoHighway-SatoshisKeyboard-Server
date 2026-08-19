@@ -698,3 +698,107 @@ describe('season — rollover', () => {
     });
   });
 });
+
+/**
+ * 🔴 DEVİR SABAHI — ARŞİV TOPLANABİLİR Mİ (2026-08-19)
+ *
+ * Denetim bulgusu: `claimAll` iş listesini YALNIZ `getSeasonHome().tiers`ten
+ * alıyordu ve o liste TEK sezondan üretiliyor (`active ?? archived[0]`).
+ * Aktif sezon varken liste YENİ sezonun tier'larıdır; devir sabahı yeni
+ * sezonda xp=0 olduğu için hiçbiri claimable değildir.
+ *
+ * Sonuç: Sezon 1'de toplanmamış ödülü olan oyuncunun `claim-all` çağrısı
+ * `{granted: []}` döner — hata yok, log yok, 200. Ve iOS `hasClaimable`
+ * false gördüğü için "Claim All" butonunu ZATEN çizmez: toplu yol hem
+ * sunucuda boş döner hem istemcide görünmez. Ödül `pendingArchives` ile
+ * SAYI olarak gösteriliyordu — gösterilen ama toplanamayan ödül,
+ * gösterilmeyeninden daha kötüdür.
+ *
+ * Bir katman daha derin ikinci kırık: `claimReward` aday döngüsü ilk UYGUN
+ * sezonda `break` ediyor ve "burada zaten alınmış mı" diye SORMUYORDU.
+ * Aktifin tier 1'i alınmışsa, arşivdeki alınmamış tier 1'e API'den de
+ * ulaşılamıyordu — kazanılmış hak, aynı numarayı taşıyan yeni bir tier
+ * tarafından gölgeleniyordu.
+ */
+describe('devir sabahı — arşiv ödülleri', () => {
+  const ARSIV_CODE = 'faz3_rollover_archive';
+  let arsivId: string;
+
+  beforeAll(async () => {
+    const arsiv = await prisma.seasonDefinition.create({
+      data: {
+        code: ARSIV_CODE,
+        title: 'Rollover Archive',
+        status: 'ENDED',
+        active: false,
+        startsAt: new Date('2026-04-01T00:00:00Z'),
+        endsAt: new Date('2026-05-01T00:00:00Z'),
+        xpPerTier: XP_PER_TIER,
+        maxTier: MAX_TIER,
+      },
+    });
+    arsivId = arsiv.id;
+    for (let tier = 1; tier <= 2; tier++) {
+      await prisma.seasonRewardTier.create({
+        data: { seasonId: arsivId, tier, track: 'FREE', deltaGold: 77, itemsJson: [], label: `ARSIV ${tier}` },
+      });
+    }
+    await prisma.userSeasonProgress.create({
+      data: { userId: USER, seasonId: arsivId, xp: 2 * XP_PER_TIER },
+    });
+  });
+
+  it('🔴 claimAll AKTİF SEZON AÇIKKEN arşivi de TOPLAR', async () => {
+    // Devir sabahının birebir modeli: yeni sezonda xp=0 → orada claimable YOK.
+    await setXp(0);
+
+    const home = await getSeasonHome(USER, NOW);
+    expect(home.season?.code).toBe(SEASON_CODE);
+    expect((home.tiers ?? []).filter(t => t.claimable)).toHaveLength(0);
+    // …ama arşivde bekleyen VAR ve sayı olarak görünüyor.
+    const bekleyen = (home.pendingArchives ?? []).find(a => a.code === ARSIV_CODE);
+    expect(bekleyen?.claimableCount).toBe(2);
+
+    const res = await claimAll(USER, NOW);
+
+    // ESKİ HÂLDE BURASI 0 İDİ — sessiz boş dönüş.
+    expect(res.granted.length).toBe(2);
+    expect(res.granted.every(g => g.claimed)).toBe(true);
+    // Ve gerçekten arşiv sezonuna yazıldı.
+    const claims = await prisma.userSeasonRewardClaim.findMany({
+      where: { userId: USER, seasonId: arsivId },
+    });
+    expect(claims).toHaveLength(2);
+  });
+
+  it('🔴 AYNI TIER aktifte alınmışsa arşivdeki kopya GÖLGELENMEZ', async () => {
+    // Aktif sezonda tier 1 FREE'yi kazan ve al.
+    await setXp(1 * XP_PER_TIER);
+    const ilk = await claimReward(USER, 1, 'FREE', NOW);
+    expect(ilk.claimed || ilk.alreadyClaimed).toBe(true);
+
+    // Arşivde AYNI numaralı, HENÜZ ALINMAMIŞ bir tier bırak.
+    await prisma.userSeasonRewardClaim.deleteMany({
+      where: { userId: USER, seasonId: arsivId, tier: 1, track: 'FREE' },
+    });
+
+    // ESKİ HÂLDE: aday döngüsü aktifi seçer, `existing` bulur,
+    // `alreadyClaimed` döner ve ARŞİVE HİÇ BAKMAZ.
+    const r = await claimReward(USER, 1, 'FREE', NOW);
+    expect(r.claimed).toBe(true);
+
+    const arsivClaim = await prisma.userSeasonRewardClaim.findUnique({
+      where: {
+        userId_seasonId_tier_track: { userId: USER, seasonId: arsivId, tier: 1, track: 'FREE' },
+      },
+    });
+    expect(arsivClaim).not.toBeNull();
+  });
+
+  it('hiçbir adayda alınmamış kopya kalmadıysa alreadyClaimed döner (409 DEĞİL)', async () => {
+    // Sözleşme korunuyor: bu bir hata değil, bir DURUM.
+    const r = await claimReward(USER, 1, 'FREE', NOW);
+    expect(r.claimed).toBe(false);
+    expect(r.alreadyClaimed).toBe(true);
+  });
+});

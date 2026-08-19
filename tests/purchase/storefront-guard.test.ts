@@ -685,4 +685,60 @@ describe('D1 bellek kümeleri', () => {
     expect(v).toBeDefined();
     expect(res.blockedPackKeys.has('gtest_s2__premium_pass')).toBe(true);
   }, 30000);
+  // ── C1.6b · BİTMİŞ SEZONUN PASS'İ (2026-08-19) ──────────────────────────
+  it('🔴 sezon ENDED ama premium paketi hâlâ active → YANLIŞ_SATIŞ + blok', async () => {
+    // "Tam ödeme, sıfır teslimat": bitmiş sezonun pass'ini alan oyuncu o
+    // sezonda artık HXP kazanamaz (`getActiveSeason` null), tier 0'da donar,
+    // claim edebileceği premium ödül SIFIRDIR.
+    await paketYarat({ key: 'gtest_s1__premium_pass', apple: 'com.test.gtest.s1', active: true, urunAktif: true });
+    await prisma.seasonDefinition.create({
+      data: {
+        code: 'gtest_s1', title: 'gtest_s1', status: 'ENDED', active: true,
+        startsAt: new Date(Date.now() - 40 * GUN),
+        endsAt: new Date(Date.now() - 1 * GUN),
+        premiumPackKey: 'gtest_s1__premium_pass',
+      },
+    });
+
+    const res = await runStorefrontAudit();
+
+    const v = res.violations.find(x => x.surface === 'seasonPremium' && x.id === 'gtest_s1');
+    expect(v).toBeDefined();
+    expect(v!.kind).toBe('YANLIŞ_SATIŞ');
+    // Blok ŞART: `isProductBlocked` kapısı Apple doğrulamasından ÖNCE duruyor,
+    // yani bu ücretin hiç oluşmamasını sağlıyor.
+    expect(res.blockedPackKeys.has('gtest_s1__premium_pass')).toBe(true);
+    expect(res.blockedProductIds.has('com.test.gtest.s1')).toBe(true);
+  }, 30000);
+
+  it('sezon ENDED ve paketi ZATEN pasifse ihlal YOK — doğru hâl alarm üretmez', async () => {
+    await paketYarat({ key: 'gtest_s1__premium_pass', apple: 'com.test.gtest.s1', active: false, urunAktif: true });
+    await prisma.seasonDefinition.create({
+      data: {
+        code: 'gtest_s1', title: 'gtest_s1', status: 'ENDED', active: true,
+        startsAt: new Date(Date.now() - 40 * GUN),
+        endsAt: new Date(Date.now() - 1 * GUN),
+        premiumPackKey: 'gtest_s1__premium_pass',
+      },
+    });
+
+    const res = await runStorefrontAudit();
+    expect(res.violations.filter(x => x.surface === 'seasonPremium' && x.id === 'gtest_s1')).toEqual([]);
+  }, 30000);
+
+  it('AKTİF sezonun paketi bu kuraldan ETKİLENMEZ (yanlış alarm sınırı)', async () => {
+    await paketYarat({ key: 'gtest_s2__premium_pass', apple: 'com.test.gtest.s2', active: true, urunAktif: true });
+    await prisma.seasonDefinition.create({
+      data: {
+        code: 'gtest_s2', title: 'gtest_s2', status: 'ACTIVE', active: true,
+        startsAt: new Date(Date.now() - 2 * GUN),
+        endsAt: new Date(Date.now() + 28 * GUN),
+        premiumPackKey: 'gtest_s2__premium_pass',
+      },
+    });
+
+    const res = await runStorefrontAudit();
+    expect(res.violations.filter(x => x.surface === 'seasonPremium')).toEqual([]);
+    expect(res.blockedPackKeys.has('gtest_s2__premium_pass')).toBe(false);
+  }, 30000);
 });

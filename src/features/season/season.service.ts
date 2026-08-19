@@ -207,16 +207,16 @@ export interface SeasonHome {
  * şerit açık + henüz alınmamış); iki yerin farklı sayması, ekranda "3 ödül
  * var" deyip claim'de hiçbir şey vermemek demek olurdu.
  */
-async function countClaimableInSeason(
+async function claimableInSeason(
   userId: string,
   season: { id: string; xpPerTier: number; maxTier: number },
-): Promise<number> {
+): Promise<Array<{ tier: number; track: string }>> {
   const progress = await prisma.userSeasonProgress.findUnique({
     where: { userId_seasonId: { userId, seasonId: season.id } },
   });
-  if (!progress) return 0;
+  if (!progress) return [];
   const tier = tierFromXp(progress.xp, season.xpPerTier, season.maxTier);
-  if (tier <= 0) return 0;
+  if (tier <= 0) return [];
 
   const [rewardTiers, claims] = await Promise.all([
     prisma.seasonRewardTier.findMany({ where: { seasonId: season.id } }),
@@ -226,10 +226,25 @@ async function countClaimableInSeason(
     }),
   ]);
   const claimedSet = new Set(claims.map(c => `${c.tier}:${c.track}`));
-  return rewardTiers.filter(rt => {
-    const trackOpen = rt.track === TRACK_FREE || progress.premium;
-    return rt.tier <= tier && trackOpen && !claimedSet.has(`${rt.tier}:${rt.track}`);
-  }).length;
+  return rewardTiers
+    .filter(rt => {
+      const trackOpen = rt.track === TRACK_FREE || progress.premium;
+      return rt.tier <= tier && trackOpen && !claimedSet.has(`${rt.tier}:${rt.track}`);
+    })
+    .map(rt => ({ tier: rt.tier, track: rt.track }))
+    .sort((a, b) => a.tier - b.tier || (a.track === TRACK_FREE ? -1 : 1));
+}
+
+/**
+ * ⚠ SAYI, LİSTENİN UZUNLUĞUDUR — ayrı hesaplanmaz.
+ * Ekranda "3 ödül var" deyip claim'de hiçbir şey vermemek, iki yerin farklı
+ * saymasından doğar. Tek kaynak bu ihtimali yapısal olarak kapatır.
+ */
+async function countClaimableInSeason(
+  userId: string,
+  season: { id: string; xpPerTier: number; maxTier: number },
+): Promise<number> {
+  return (await claimableInSeason(userId, season)).length;
 }
 
 export async function getSeasonHome(userId: string, now: Date = new Date()): Promise<SeasonHome> {
@@ -452,11 +467,34 @@ export async function claimReward(
   let rewardTier: Awaited<ReturnType<typeof prisma.seasonRewardTier.findUnique>> = null;
   let lastError: HttpError = new HttpError(404, 'Reward tier not found');
 
+  // 🔴 ZATEN ALINMIŞ ADAY, SIRAYI TIKAMAZ (2026-08-19).
+  //
+  // Döngü ilk UYGUN adayda `break` ediyordu ve "bu tier bu sezonda zaten
+  // alınmış mı" sorusunu HİÇ sormuyordu — o kontrol aşağıda, sezon SEÇİLDİKTEN
+  // sonra, transaction'ın içinde yapılıyordu. Sonuç:
+  //   aktif sezonun tier 1 FREE'si ALINMIŞ + arşivde tier 1 FREE ALINMAMIŞ
+  //   → claimReward(1, FREE) aktifi seçer, `existing` bulur, `alreadyClaimed`
+  //     döner ve ARŞİVE HİÇ BAKMAZ.
+  // Yani arşivdeki o ödüle API'den de ulaşılamıyordu; oyuncunun kazandığı
+  // hak, aynı numarayı taşıyan yeni bir tier tarafından gölgeleniyordu.
+  // Planın kendi yasası bunu yasaklıyor: *"ALDIĞIN ŞERİT KAPANMAZ."*
+  let zatenAlinmisVardi = false;
   for (const candidate of candidates) {
     const rt = await prisma.seasonRewardTier.findUnique({
       where: { seasonId_tier_track: { seasonId: candidate.id, tier, track } },
     });
     if (!rt) continue;
+
+    const mevcutClaim = await prisma.userSeasonRewardClaim.findUnique({
+      where: { userId_seasonId_tier_track: { userId, seasonId: candidate.id, tier, track } },
+      select: { id: true },
+    });
+    if (mevcutClaim) {
+      // Bu adayda alınmış — SIRADAKİNE bak. Hiçbirinde alınmamış bir kopya
+      // yoksa aşağıda `alreadyClaimed` döneriz (sözleşme korunur).
+      zatenAlinmisVardi = true;
+      continue;
+    }
 
     const p = await ensureProgress(userId, candidate.id);
     const currentTier = tierFromXp(p.xp, candidate.xpPerTier, candidate.maxTier);
@@ -473,7 +511,12 @@ export async function claimReward(
     break;
   }
 
-  if (!season || !rewardTier) throw lastError;
+  // Hiçbir adayda alınmamış kopya kalmadıysa bu bir HATA değil, bir DURUMDUR:
+  // sözleşme korunur (`alreadyClaimed`), çağıran taraf 409 görmez.
+  if (!season || !rewardTier) {
+    if (zatenAlinmisVardi) return { claimed: false, alreadyClaimed: true, tier, track };
+    throw lastError;
+  }
 
   const items = (rewardTier.itemsJson as EconomyItemGrant[] | null) ?? [];
 
@@ -524,12 +567,26 @@ export async function claimAll(
 ): Promise<{ granted: SeasonClaimResult[] }> {
   // MİSAFİR S2 — ÇEKEN ödül kapısı (bugün no-op).
   await assertLinkedAccount(userId);
-  const home = await getSeasonHome(userId, now);
-  if (!home.available || !home.tiers) return { granted: [] };
+  if (!(await seasonEnabled(userId))) return { granted: [] };
 
-  const claimable = home.tiers
-    .filter(t => t.claimable)
-    .sort((a, b) => a.tier - b.tier || (a.track === TRACK_FREE ? -1 : 1));
+  // 🔴 ARŞİV DE TOPLANIR (2026-08-19).
+  //
+  // Eskiden iş listesi YALNIZ `getSeasonHome().tiers` idi ve o liste TEK
+  // sezondan üretiliyor (`const season = active ?? archived[0]`). Aktif sezon
+  // varken liste YENİ sezonun tier'larıdır; devir gecesinin sabahında yeni
+  // sezonda xp=0 olduğu için hiçbiri `claimable` değildir.
+  // Sonuç: Sezon 1'de 12 toplanmamış ödülü olan oyuncunun `claim-all` çağrısı
+  // `{granted: []}` döner. Hata yok, log yok, 200. Ve iOS `hasClaimable`
+  // false gördüğü için "Claim All" butonunu ZATEN çizmez — yani toplu yol
+  // hem sunucuda boş döner hem istemcide görünmez.
+  //
+  // Arşiv ödülleri `pendingArchives` ile SAYI olarak zaten gösteriliyordu;
+  // gösterilen ama toplanamayan ödül, gösterilmeyeninden daha kötüdür.
+  const { all: adaySezonlar } = await getClaimCandidateSeasons(userId, now);
+  const claimable: Array<{ tier: number; track: string }> = [];
+  for (const sezon of adaySezonlar) {
+    claimable.push(...(await claimableInSeason(userId, sezon)));
+  }
 
   const granted: SeasonClaimResult[] = [];
   for (const t of claimable) {

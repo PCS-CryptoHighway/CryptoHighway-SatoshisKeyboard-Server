@@ -366,6 +366,54 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
     }
   }
 
+  // ── C1.6b · BİTMİŞ SEZONUN PASS'İ SATIŞTA KALAMAZ (2026-08-19) ──────────
+  //
+  // 🔴 "TAM ÖDEME, SIFIR TESLİMAT" — kataloğun en pahalı sessizliği.
+  //
+  // Üç kural birden bu vakayı ıskalıyordu:
+  //   · Katalog (`getPackCatalogHandler`) sezon TAKVİMİNE hiç bakmıyor:
+  //     `findMany({ where: { active: true } })`.
+  //   · C1.5 yalnız `status:'ACTIVE'` sezonları geziyor → ENDED sezonun
+  //     `premiumPackKey`i HİÇBİR kuralın görüş alanında değil.
+  //   · `season-rollover.job` yalnız `status` yazar, pakete dokunmaz
+  //     (doğrudur: `active` admin'in dark-launch kararıdır, cron'un değil).
+  //
+  // Sonuç: devir gecesinden sonra Packs sekmesi "Highway Pass — Premium
+  // (Sezon 1)" kartını $4.99 ile listelemeye devam eder. Satın alan oyuncuya
+  // `grantSeasonPremiumByPackKey` BİTMİŞ sezonun premium'unu yazar — ama o
+  // sezonda `tickSeasonXp` artık HXP vermez (`getActiveSeason` null döner),
+  // tier 0'da donar ve claim edilebilecek premium ödül sayısı SIFIRDIR.
+  // Oyuncu öder, hiçbir şey alamaz, ve hiçbir yerde bir hata görünmez.
+  //
+  // ⚠ Blok GÜVENLİ: `isProductBlocked` kapısı `purchase.service`te Apple
+  // doğrulamasından ÖNCE duruyor ("D1 — ÖDEME ÖNCESİ") → ücret hiç oluşmaz.
+  // Sonradan reddetmek "para alındı, mal yok"u ÜRETİRDİ; bu onu ÖNLER.
+  // ⚠ Ve KAZANILMIŞ HAK ETKİLENMEZ: bu yalnız SATIŞI kapatır. Bitmiş sezonun
+  // premium'unu ZATEN almış oyuncu ödüllerini claim etmeye devam eder
+  // (arşiv claim yolu ayrı ve açık — "ALDIĞIN ŞERİT KAPANMAZ").
+  const bitmisSezonlar = await prisma.seasonDefinition.findMany({
+    where: { status: 'ENDED', premiumPackKey: { not: null } },
+    select: { code: true, premiumPackKey: true },
+  });
+  for (const sdef of bitmisSezonlar) {
+    const pack = await prisma.packDefinition.findUnique({
+      where: { key: sdef.premiumPackKey! },
+      select: { key: true, active: true, appleProductId: true },
+    });
+    if (!pack || !pack.active) continue; // zaten satılmıyor — doğru hâl
+    violations.push({
+      kind: 'YANLIŞ_SATIŞ',
+      surface: 'seasonPremium',
+      id: sdef.code,
+      detail:
+        `${pack.key} → sezon BİTTİ (ENDED) ama paket hâlâ active — satın alan oyuncu ` +
+        `o sezonda artık HXP kazanamaz, tier 0'da donar ve HİÇBİR premium ödül claim edemez. ` +
+        `Düzeltme: PackDefinition.active=false (kazanılmış premium'lar etkilenmez).`,
+    });
+    blockedPackKeys.add(pack.key);
+    blockedProductIds.add(pack.appleProductId);
+  }
+
   // ── C1.7 seasonWindow — SEZON DEVRİ (2026-08-16)
   //
   // KÖR NOKTA: yukarıdaki C1.5 yalnız ZATEN GÖRÜNÜR sezonlara bakıyor
