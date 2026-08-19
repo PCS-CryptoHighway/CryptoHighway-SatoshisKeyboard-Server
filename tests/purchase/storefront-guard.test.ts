@@ -596,4 +596,52 @@ describe('D1 bellek kümeleri', () => {
     const res = await runStorefrontAudit();
     expect(res.violations.filter(x => x.surface === 'seasonWindow')).toEqual([]);
   }, 30000);
+  // ── C1.5 seasonPremium — ÜRETİCİ tarafı (2026-08-19) ─────────────────────
+  //
+  // `tests/faz3/season.test.ts` invaryantı yazıyor: *"kalkan bir pack'i
+  // ÖLÜ_BUTON işaretlediyse o pack'in satış CTA'sı sunucu tarafından
+  // KAPATILIR."* Ama o test kümeyi ELLE enjekte ederek yalnız TÜKETİCİYİ
+  // (`season.service`) ölçüyordu. Kümeyi kimin DOLDURDUĞU kapsanmamıştı — ve
+  // C1.5'in iki dalından biri sözleşmeyi tutmuyordu:
+  //   · `!productByAppleId.has(...)` dalı  → blockedPackKeys.add VAR
+  //   · `!pack || !pack.active` dalı       → blockedPackKeys.add YOKTU
+  // Sonuç: kalkan "ÖLÜ BUTON" der, `premiumPurchasable` yine de **true**
+  // döner. Tam da Sezon 1'i sessizce sıfırlayan sınıf.
+  it('🔴 C1.5: premium pack PASİF ise ihlal yazmakla kalmaz, D1 kümesine de GİRER', async () => {
+    await paketYarat({ key: 'gtest_s2__premium_pass', apple: 'com.test.gtest.s2', active: false, urunAktif: true });
+    await prisma.seasonDefinition.create({
+      data: {
+        code: 'gtest_s2', title: 'gtest_s2', status: 'ACTIVE', active: true,
+        startsAt: new Date(Date.now() - 2 * GUN),
+        endsAt: new Date(Date.now() + 28 * GUN),
+        premiumPackKey: 'gtest_s2__premium_pass',
+      },
+    });
+
+    const res = await runStorefrontAudit();
+
+    const v = res.violations.find(x => x.surface === 'seasonPremium' && x.id === 'gtest_s2');
+    expect(v).toBeDefined();
+    expect(v!.kind).toBe('ÖLÜ_BUTON');
+    // 🔴 ASIL ÇİVİ: görmek yetmez, KAPATMAK gerekir.
+    expect(res.blockedPackKeys.has('gtest_s2__premium_pass')).toBe(true);
+  }, 30000);
+
+  it('C1.5: premium pack AKTİF ve ürünü varsa engellenmez — yanlış alarm yok', async () => {
+    // Yanlış alarm veren kalkan susturulur; bu satır onu engelliyor.
+    await paketYarat({ key: 'gtest_s2__premium_pass', apple: 'com.test.gtest.s2', active: true, urunAktif: true });
+    await prisma.seasonDefinition.create({
+      data: {
+        code: 'gtest_s2', title: 'gtest_s2', status: 'ACTIVE', active: true,
+        startsAt: new Date(Date.now() - 2 * GUN),
+        endsAt: new Date(Date.now() + 28 * GUN),
+        premiumPackKey: 'gtest_s2__premium_pass',
+      },
+    });
+
+    const res = await runStorefrontAudit();
+
+    expect(res.violations.filter(x => x.surface === 'seasonPremium')).toEqual([]);
+    expect(res.blockedPackKeys.has('gtest_s2__premium_pass')).toBe(false);
+  }, 30000);
 });

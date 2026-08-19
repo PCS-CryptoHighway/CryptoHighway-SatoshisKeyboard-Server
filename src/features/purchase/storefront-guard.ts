@@ -317,6 +317,22 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
         id: sdef.code,
         detail: `premiumPackKey ${sdef.premiumPackKey} → aktif paket yok`,
       });
+      // 🔴 EKSİK OLAN SATIR (2026-08-19). Bu dal ihlali YAZIYOR ama kümeye
+      // EKLEMİYORDU — yani kalkan "ÖLÜ BUTON" diyor, `season.service` ise
+      // `premiumPurchasable: !isPackBlocked(...)` ile **true** dönüyordu.
+      //
+      // Deponun KENDİ yazılı invaryantı bunu yasaklıyor (`tests/faz3/season.test.ts`):
+      //   *"kalkan bir pack'i ÖLÜ_BUTON işaretlediyse o pack'in satış CTA'sı
+      //     sunucu tarafından KAPATILIR."*
+      // O test invaryantı TÜKETİCİ tarafında (kümeyi elle enjekte ederek)
+      // çiviliyordu; ÜRETİCİ tarafı — kümeyi kimin doldurduğu — kapsanmamıştı.
+      // İki daldan biri sözleşmeyi tutuyor, diğeri tutmuyordu.
+      //
+      // Sonucu, tam da Sezon 1'i sessizce sıfırlayan sınıf: CTA çizilir,
+      // oyuncu dokunur, Packs kataloğu pasif paketi göstermez (`active:true`
+      // filtresi) ve dokunuş hiçbir yere çıkmaz.
+      // ⚠ `pack` null olabilir → anahtar sezondan okunur, pack'ten değil.
+      blockedPackKeys.add(sdef.premiumPackKey);
     } else if (!productByAppleId.has(pack.appleProductId)) {
       violations.push({
         kind: 'ÖLÜ_BUTON',
