@@ -5,6 +5,7 @@ import redisClient from '../../core/config/redis';
 import { ACTIVE_MISSION_WORKER_HEARTBEAT_KEY } from '../../workers/activeMission.worker';
 import { LIQUIDATION_WATCHER_HEARTBEAT_KEY } from '../leverage/activeMission/liquidation.watcher';
 import transporter from '../../core/config/transporter';
+import { seasonChainFindings } from '../season/season-chain.service';
 
 const HEARTBEAT_STALE_MS = 15_000;
 
@@ -113,6 +114,77 @@ export async function checkMailTransport(): Promise<PostaDurum> {
 export function __setMailStatusForTest(v: PostaDurum | null, zaman = Date.now()): void {
   postaSon = v;
   postaTazelemeZamani = zaman;
+}
+
+/**
+ * ═══ SEZON ZİNCİRİ PROBU (2026-08-19) ═══
+ *
+ * NEDEN: Highway Pass kataloğun TEK tekrarlanan gelir hattı ve Sezon 1 bir
+ * kez SESSİZCE 0 premium satışla kapandı. Zincir denetimi yazıldı ama onu
+ * KİMSE KOŞMUYORDU — bir nöbet ancak bir kapı onu çağırıyorsa nöbettir.
+ * Devir gecesi (21:13Z) bir şey ters giderse `/health` ANINDA söyleyecek.
+ *
+ * TASARIM — posta probuyla AYNI sözleşme, aynı gerekçelerle:
+ *  · TTL'li (10 dk): beş DB sorgusu her `/health` çağrısında koşamaz; LB
+ *    probe'ları dakikada onlarca kez vurur.
+ *  · ASENKRON tazeleme: istek yolu sorguları BEKLEMEZ.
+ *  · Sonuç yoksa `unknown` — "ok" DEMEZ. Bilinmeyeni temiz saymak bu
+ *    depoda en pahalı hata (`storefront` aynı dersle üç hâle ayrılmıştı).
+ *  · TTL posta probundan (5 dk) UZUN: sezon durumu dakikalar içinde
+ *    değişmez, ama devir anında 10 dk içinde görünür olur.
+ */
+type SezonDurum = {
+  ok: boolean;
+  status: 'ok' | 'issues' | 'unknown';
+  count?: number;
+  first?: string;
+  ranAt?: string;
+};
+let sezonSon: SezonDurum | null = null;
+let sezonZaman = 0;
+let sezonKosuyor = false;
+const SEZON_TTL_MS = 10 * 60 * 1000;
+
+async function sezonTazele(): Promise<void> {
+  if (sezonKosuyor) return;
+  sezonKosuyor = true;
+  try {
+    const bulgular = await seasonChainFindings(new Date(), true);
+    sezonSon =
+      bulgular.length === 0
+        ? { ok: true, status: 'ok', ranAt: new Date().toISOString() }
+        : {
+            ok: false,
+            status: 'issues',
+            count: bulgular.length,
+            // İLK bulgunun başlığı basılır: "issues: 3" demek müdahale
+            // ettirmez, NE olduğunu söylemek ettirir.
+            first: bulgular[0].baslik,
+            ranAt: new Date().toISOString(),
+          };
+    if (!sezonSon.ok) {
+      logger.error('health.season.issues', { count: bulgular.length, bulgular });
+    }
+  } catch (error: any) {
+    sezonSon = { ok: false, status: 'issues', count: -1, first: `denetim düştü: ${error?.message}`, ranAt: new Date().toISOString() };
+    logger.error('health.season.failed', { message: error?.message });
+  } finally {
+    sezonZaman = Date.now();
+    sezonKosuyor = false;
+  }
+}
+
+export async function checkSeasonChain(): Promise<SezonDurum> {
+  if (Date.now() - sezonZaman > SEZON_TTL_MS) {
+    void sezonTazele();
+  }
+  return sezonSon ?? { ok: true, status: 'unknown' };
+}
+
+/** Test kapısı — üç hâli kurmak için. */
+export function __setSeasonStatusForTest(v: SezonDurum | null, zaman = Date.now()): void {
+  sezonSon = v;
+  sezonZaman = zaman;
 }
 
 export async function checkRedis() {

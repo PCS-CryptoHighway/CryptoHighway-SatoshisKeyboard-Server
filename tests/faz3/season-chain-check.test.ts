@@ -16,7 +16,7 @@
  *   5. Apple ürünü var · ACTIVE · NON_CONSUMABLE mı
  */
 import prisma from '../../src/core/config/db';
-import { seasonChainFindings } from '../../scripts/season-chain-check';
+import { seasonChainFindings } from '../../src/features/season/season-chain.service';
 import { resetDatabase } from '../utils/resetDatabase';
 
 const SIMDI = new Date('2026-08-19T00:00:00Z');

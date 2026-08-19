@@ -35,6 +35,9 @@ jest.mock('../../src/features/health/health.servise', () => {
     // Posta nöbeti GERÇEK gövdesiyle kalır — testin konusu tam olarak o.
     checkMailTransport: gercek.checkMailTransport,
     __setMailStatusForTest: gercek.__setMailStatusForTest,
+    // Sezon probu bu süitin konusu DEĞİL — sabitlenir ki `status` alanı
+    // yalnız postadan etkilensin (tek değişken kuralı).
+    checkSeasonChain: jest.fn().mockResolvedValue({ ok: true, status: 'ok' }),
   };
 });
 

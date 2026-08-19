@@ -39,6 +39,9 @@ jest.mock('../../src/features/health/health.servise', () => ({
   // eklendiği turda yakalandı; kendi üç hâli ayrıca çivili:
   // `health-mail-transport.test.ts`.
   checkMailTransport: jest.fn().mockResolvedValue({ ok: true, status: 'ok', ranAt: '2026-08-19T00:00:00.000Z' }),
+  // 2026-08-19 — YEDİNCİ probe: sezon zinciri. Eksik kalırsa controller
+  // `undefined()` çağırır → 500 (bu tuzağa altıncıda bir kez düşüldü).
+  checkSeasonChain: jest.fn().mockResolvedValue({ ok: true, status: 'ok', ranAt: '2026-08-19T00:00:00.000Z' }),
 }));
 
 import app from '../../src/app';

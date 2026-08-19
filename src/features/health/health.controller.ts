@@ -6,11 +6,12 @@ import {
   checkLiquidationWatcher,
   checkMailTransport,
   checkRedis,
+  checkSeasonChain,
 } from './health.servise';
 import { getStorefrontAudit } from '../purchase/storefront-guard';
 
 export async function health(_req: Request, res: Response) {
-  const [db, firebase, redis, activeMissionWorker, liquidationWatcher, mail] =
+  const [db, firebase, redis, activeMissionWorker, liquidationWatcher, mail, season] =
     await Promise.all([
       checkDb(),
       checkFirebaseAdmin(),
@@ -18,6 +19,7 @@ export async function health(_req: Request, res: Response) {
       checkActiveMissionWorker(),
       checkLiquidationWatcher(),
       checkMailTransport(),
+      checkSeasonChain(),
     ]);
 
   // Core dependencies must all be ok. Worker liveness is reported but at
@@ -58,11 +60,16 @@ export async function health(_req: Request, res: Response) {
   // `unknown` de `degraded` sayılır: bilinmeyeni temiz saymak bu depoda en
   // pahalı hata (`storefront` aynı dersle üç hâle ayrılmıştı).
   const mailOk = mail.status === 'ok';
+  // Sezon zinciri de `mail` ile AYNI sözleşmeye tabi: HTTP 200 kalır (API
+  // sağlıklı, oyun oynanır) ama `status` DÜŞER — çünkü zincir koptuğunda
+  // Highway Pass, kataloğun TEK tekrarlanan gelir hattı, kararır ve bu
+  // 2026-07'de bir kez SESSİZCE yaşandı. `unknown` da degraded sayılır.
+  const seasonOk = season.status === 'ok';
   const audit = getStorefrontAudit();
   const storefrontViolations = audit?.violations.length ?? 0;
   const storefrontRan = audit !== null;
   const status = allOk
-    ? (storefrontViolations > 0 || !storefrontRan || !mailOk ? 'degraded' : 'ok')
+    ? (storefrontViolations > 0 || !storefrontRan || !mailOk || !seasonOk ? 'degraded' : 'ok')
     : coreOk ? 'degraded' : 'error';
 
   res.status(allOk ? 200 : 503).json({
@@ -88,6 +95,13 @@ export async function health(_req: Request, res: Response) {
       : mail.status === 'unknown'
         ? { status: 'unknown', why: 'denetim henüz koşmadı — bir sonraki çağrıda taze olur' }
         : { status: 'error', code: mail.code, ranAt: mail.ranAt },
+    // `first` ayrı basılır: "issues: 3" müdahale ettirmez, NE olduğunu
+    // söylemek ettirir (mail probundaki `code` ile aynı gerekçe).
+    season: season.status === 'ok'
+      ? { status: 'ok', ranAt: season.ranAt }
+      : season.status === 'unknown'
+        ? { status: 'unknown', why: 'denetim henüz koşmadı — bir sonraki çağrıda taze olur' }
+        : { status: 'issues', count: season.count, first: season.first, ranAt: season.ranAt },
     timestamp: new Date().toISOString(),
   });
 }
