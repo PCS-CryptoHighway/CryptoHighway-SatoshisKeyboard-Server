@@ -23,6 +23,13 @@
  * doğrulamayan kapı yoktur."* Her hüküm kendi kanıtını basar; uyuşmazlıkta
  * **exit 1** döner ve DÜZELTME KAYDINI yazar (Reader tahmin etmez).
  *
+ * ✅ SINIRIN KANITI (2026-08-19, kayda geçer): Gmail başlığı
+ *    `DKIM: 'PASS' with domain cryptohighway.app` dedi — yani DKIM VAR ve
+ *    HİZALI. Buna rağmen **24 yaygın seçici** DNS'te tarandı ve HİÇBİRİ
+ *    bulunamadı. Aşağıdaki sınır teorik değil, ÖLÇÜLMÜŞ: bu kapı DKIM'de
+ *    hard fail verseydi, ÇALIŞAN bir kurulumu "bozuk" diye raporlardı ve
+ *    yanlış alarm kapıyı öldürürdü. Seçici avına çıkmayın — cevap orada yok.
+ *
  * ⚠ DÜRÜST SINIR — söylemeyen kapı yalan söyler:
  * DKIM seçicileri DNS üzerinden **numaralandırılamaz** (seçici adı gizli
  * bir etikettir). Yaygın seçiciler denenir; bulunamaması YOKLUK KANITI

@@ -306,7 +306,27 @@ gösterdiği **otoritedir**.
 > kanıtı olabilir), (3) yeni **kanal alanı** kaydı tutuyor mu.
 > ⚠ Mail SPAM'e düştüyse ya da HİÇ gelmediyse ADIM 3b **acildir**.
 
-**ADIM 4 — kayıtlar oturunca DMARC geri sıkılır**
+### ✅ 2026-08-19 — ADIM 3b ve 3c DE YAPILDI, ZİNCİR KANITLI
+
+Gönderim `support@cryptohighway.app` kutusuna taşındı ve **Google'ın kendi
+başlığı** üçünü birden onayladı:
+```
+SPF:   PASS with IP 188.121.53.27
+DKIM:  'PASS' with domain cryptohighway.app
+DMARC: 'PASS'
+```
+Mail **Gmail'in GELEN KUTUSUNA** düştü (spam değil), 14 saniyede teslim.
+
+🔎 **Ve bir şey kayda geçti:** DKIM **VAR ve hizalı**, ama **24 yaygın seçici**
+DNS'te tarandı ve hiçbiri bulunamadı. Yani nöbetin *"DKIM'de hard fail
+vermem"* kararı doğruydu — verseydi ÇALIŞAN bir kurulumu "bozuk" diye
+raporlardı. Seçici avına çıkma; cevap DNS'te yok, **başlıkta**.
+
+**ADIM 4 — kayıtlar oturunca DMARC geri sıkılır** 🟢 **ARTIK GÜVENLİ**
+> Neden şimdi güvenli: DMARC'ın sıkılması ancak kendi mailimiz **geçiyorsa**
+> zararsızdır. Yukarıdaki başlık `DMARC: PASS` diyor — yani `quarantine`
+> bizim mailimize **dokunmayacak**, yalnız alan adımızı **taklit edenleri**
+> karantinaya alacak. Bu bir tahmin değil, Google'ın ölçümü.
 > `_dmarc` TXT değerinde `p=none` → **`p=quarantine`**.
 > ⚠ Bu adım **ADIM 3'ün doğrulanmasından SONRA** yapılır, önce değil.
 
