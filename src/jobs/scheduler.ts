@@ -320,5 +320,15 @@ export const initializeJobs = () => {
     { timezone: 'UTC' },
   );
 
-  logger.info('Scheduler service initialized. [16] jobs running.');
+  // 🔴 SAYI SAYILIR, İDDİA EDİLMEZ (2026-08-19).
+  //
+  // Bu satır `'[16] jobs running.'` diye SABİT bir dize basıyordu. Kaç iş
+  // kayıtlı olduğunu ölçmüyor, iddia ediyordu — bir `cron.schedule` silinse
+  // ya da bir hata yüzünden hiç kaydedilmese log yine "[16]" derdi ve
+  // operasyon o sayıyı okuyup "her şey yerinde" sanardı.
+  //
+  // Bu, tam da bu deponun kayıtlı hata sınıfı: *iddiasını doğrulamayan kapı.*
+  // `node-cron` kayıtlı görevleri kendisi tutuyor — sayı ORADAN okunur.
+  const kayitli = cron.getTasks().size;
+  logger.info(`Scheduler service initialized. [${kayitli}] jobs running.`);
 };
