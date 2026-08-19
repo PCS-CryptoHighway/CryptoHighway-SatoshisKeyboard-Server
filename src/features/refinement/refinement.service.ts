@@ -415,6 +415,32 @@ export const refineItem = async (
       });
 
       await burnItem(tx, targetItem.id, 1);
+      // 🔴 SATIR GERÇEKTEN ÖLDÜ MÜ — ÇIKARIM DEĞİL, ÖLÇÜM (2026-08-19).
+      //
+      // Aşağıdaki kapı `targetItem.quantity === 1` ile yazılmıştı ve BAYAT bir
+      // bellek görüntüsüne bakıyordu: `targetItem` tx'in başında BİR KEZ
+      // okunuyor, bir daha tazelenmiyor. Aynı-stack fedası yolunda satır ARADA
+      // değişiyor ve kapı bunu göremiyordu:
+      //   quantity=2 stack, hedef = feda = aynı satır (meşru, üstte serbest)
+      //   → `burnItem(sacrificeItem.id)` satırı 2 → 1 yapar
+      //   → `burnItem(targetItem.id)` TAZE okur, 1 görür, satırı SİLER
+      //   → cascade `UserItemEquipment`i götürür
+      //   → kapı bellekteki ESKİ 2 ile karşılaştırır → false → GERİ KURMAZ
+      // Sonuç: oyuncu kuşanılı silahını BAŞARIYLA +4'e çıkarır ve o anda
+      // çıplak kalır. Standard'da `calcBaseChance === 100` olduğu için
+      // %100 tekrarlanabilir — kenar durum değil, normal akış.
+      //
+      // Bu, bir tur önce kapattığım kusurun İKİZİ ([[feedback-ikiz-ekran]]:
+      // tek yerde kapatılan kusur ikizinde yaşar). Sebebi de aynı sınıf:
+      // yakma yolu DB'ye taze soruyordu, geri-kurma yolu belleğe güveniyordu.
+      //
+      // Doğru soru "kaç kopya vardı" değil, "SATIR HAYATTA MI": tek kaynak,
+      // bayatlayamaz, ve quantity=3 gibi decrement hâllerini de doğru geçer
+      // (satır yaşar → ekipman zaten yerinde → geri kurma gerekmez).
+      const hedefSatirYasiyor = await tx.userItem.findUnique({
+        where: { id: targetItem.id },
+        select: { id: true },
+      });
       const destStack = await tx.userItem.findUnique({
         where: { user_item_unique_user_item: { userId, itemId: targetItem.itemId, level: nextLevel } },
       });
@@ -429,10 +455,10 @@ export const refineItem = async (
         hedefStackId = yeni.id;
       }
 
-      // ⚠ Kayıtlar YALNIZ gerçekten kaybolduysa yeniden kurulur: quantity >= 2
-      // ise `burnItem` decrement yaptı, satır yaşıyor ve ekipman ZATEN doğru
-      // (oyuncunun elinde hâlâ eski seviyeden bir kopya var).
-      if (targetItem.quantity === 1 && tasinacakSlotlar.length > 0) {
+      // ⚠ Kayıtlar YALNIZ gerçekten kaybolduysa yeniden kurulur: satır hayatta
+      // ise `burnItem` decrement yaptı ve ekipman ZATEN doğru (oyuncunun
+      // elinde hâlâ eski seviyeden bir kopya var).
+      if (!hedefSatirYasiyor && tasinacakSlotlar.length > 0) {
         for (const slotKaydi of tasinacakSlotlar) {
           // `@@unique([userItemId, gameSlug])`: yükseltilmiş stack o oyunda
           // ZATEN kuşanılıysa (başka bir slotta) ikinci kayıt açılamaz —
