@@ -29,6 +29,7 @@
  */
 import { Router, Request, Response } from 'express';
 import { pickLang, renderPage, withLang, Lang } from './site.shell';
+import { recordSiteView } from './site-telemetry';
 
 const router = Router();
 
@@ -320,6 +321,9 @@ function sayfa(
   return (req: Request, res: Response) => {
     const lang = pickLang(req);
     const c = copy[lang];
+    // §0 TABAN METRİK 4 — "kaç kişi görüyor". Fire-and-forget: render
+    // bir DB yazımını BEKLEMEZ (ölçüm, ölçtüğü şeyi yavaşlatmamalı).
+    recordSiteView({ path, lang, ref: req.query.ref, userAgent: req.get('user-agent') });
     res.type('html').send(
       renderPage({
         lang,
