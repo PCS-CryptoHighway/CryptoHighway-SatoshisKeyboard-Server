@@ -363,7 +363,32 @@ export async function tickSeasonXp(
     if (!cfg) return;
 
     const season = await getActiveSeason(now);
-    if (!season) return;
+    if (!season) {
+      // 🔴 SESSİZ KAYBI GÖRÜNÜR KILAR (2026-08-19). Buradaki çıplak `return`
+      // iki APAYRI durumu aynı sessizlikle geçiyordu:
+      //   (a) MEŞRU: sezonlar arası gerçek boşluk / sezon hiç yok → kayıp yok,
+      //       kazanılacak bir şey de yok.
+      //   (b) KUSUR: takvim "sezon içindeyiz" diyor ama `status` etiketi
+      //       henüz yazılmamış (devir cron'u tiklemedi) → oyuncu oynuyor,
+      //       HXP'si ÇÖPE GİDİYOR ve hiçbir yerde iz kalmıyor.
+      // (b) tam olarak devir gecesinin penceresidir: tarife saat başıydı ve
+      // sezon 21:13Z'de bitiyordu — 47 dakika. Tarife dakika başına indi,
+      // ama pencere sıfır değil; sıfır olmadığı sürece ÖLÇÜLEBİLİR olmalı.
+      const takvimeGoreVar = await prisma.seasonDefinition.findFirst({
+        where: { active: true, startsAt: { lte: now }, endsAt: { gt: now } },
+        select: { code: true, status: true },
+      });
+      if (takvimeGoreVar) {
+        logger.warn('season.xp.lost_in_rollover_gap', {
+          userId,
+          metric,
+          seasonCode: takvimeGoreVar.code,
+          status: takvimeGoreVar.status,
+          why: 'takvim sezon içinde diyor ama status ACTIVE değil — devir tiki gecikti, bu HXP kaydedilmedi',
+        });
+      }
+      return;
+    }
 
     await ensureProgress(userId, season.id);
 

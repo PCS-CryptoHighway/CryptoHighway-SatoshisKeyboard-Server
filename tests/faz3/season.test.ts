@@ -1,4 +1,5 @@
 import prisma from '../../src/core/config/db';
+import logger from '../../src/core/config/logger';
 import redisClient from '../../src/core/config/redis';
 import { createMemoryCore } from '../../src/features/memoryCore/memoryCore.service';
 import {
@@ -153,6 +154,84 @@ describe('season — HXP accrual (server-authoritative)', () => {
       where: { userId_seasonId: { userId: USER, seasonId } },
     });
     expect(p?.xp).toBe(100);
+  });
+
+  it('🔴 DEVİR BOŞLUĞUNDA HXP kaybı SESSİZ kalmaz — takvim "sezon içi" derken uyarı yanar', async () => {
+    // BU GECE (2026-08-19T21:13Z) YAŞANACAK OLAN PENCERE:
+    // devir cron'u saat başı koşuyordu, sezon 21:13'te bitiyordu → 47 dakika
+    // boyunca `getActiveSeason` null döner (Sezon 1 penceresi kapandı, Sezon 2
+    // hâlâ SCHEDULED) ve `tickSeasonXp` çıplak `return` ederdi. Oyuncu oynar,
+    // HXP'si çöpe gider, HİÇBİR İZ KALMAZ.
+    //
+    // Tarife dakika başına indi (pencere ≤60 sn) ama SIFIR değil; sıfır
+    // olmadığı sürece kayıp ÖLÇÜLEBİLİR olmalı.
+    await setXp(0);
+    const uyarilar: any[] = [];
+    const orj = (logger as any).warn;
+    (logger as any).warn = (msg: any, meta?: any) => {
+      uyarilar.push({ msg, meta });
+      return orj.call(logger, msg, meta);
+    };
+    try {
+      // Sezonu SCHEDULED'a çeker: takvim penceresi NOW'ı KAPSIYOR ama etiket
+      // yazılmamış — devir tikinin geciktiği anın birebir modeli.
+      await prisma.seasonDefinition.update({
+        where: { id: seasonId },
+        data: { status: 'SCHEDULED' },
+      });
+
+      await tickSeasonXp(USER, 'LOGIN', 1, NOW);
+
+      const p = await prisma.userSeasonProgress.findUnique({
+        where: { userId_seasonId: { userId: USER, seasonId } },
+      });
+      expect(p?.xp).toBe(0); // kayıp GERÇEK — bu test onu onaylamıyor, GÖRÜNÜR kılıyor
+      const hit = uyarilar.find(u => u.msg === 'season.xp.lost_in_rollover_gap');
+      expect(hit).toBeDefined();
+      expect(hit.meta.status).toBe('SCHEDULED');
+    } finally {
+      (logger as any).warn = orj;
+      await prisma.seasonDefinition.update({
+        where: { id: seasonId },
+        data: { status: 'ACTIVE' },
+      });
+    }
+  });
+
+  it('GERÇEK boşlukta (takvimde sezon yok) uyarı YANMAZ — yanlış alarm yok', async () => {
+    await setXp(0);
+    const uyarilar: any[] = [];
+    const orj = (logger as any).warn;
+    (logger as any).warn = (msg: any, meta?: any) => {
+      uyarilar.push({ msg, meta });
+      return orj.call(logger, msg, meta);
+    };
+    try {
+      // Sezonun penceresini NOW'ın TAMAMEN DIŞINA taşır: sezonlar arası
+      // meşru boşluk. Kaybedilen bir şey yok → alarm da yok.
+      await prisma.seasonDefinition.update({
+        where: { id: seasonId },
+        data: {
+          status: 'SCHEDULED',
+          startsAt: new Date(NOW.getTime() + 10 * 24 * 3600 * 1000),
+          endsAt: new Date(NOW.getTime() + 40 * 24 * 3600 * 1000),
+        },
+      });
+
+      await tickSeasonXp(USER, 'LOGIN', 1, NOW);
+
+      expect(uyarilar.find(u => u.msg === 'season.xp.lost_in_rollover_gap')).toBeUndefined();
+    } finally {
+      (logger as any).warn = orj;
+      await prisma.seasonDefinition.update({
+        where: { id: seasonId },
+        data: {
+          status: 'ACTIVE',
+          startsAt: new Date(NOW.getTime() - 24 * 3600 * 1000),
+          endsAt: new Date(NOW.getTime() + 24 * 3600 * 1000),
+        },
+      });
+    }
   });
 
   it('bilinmeyen metric → no-op', async () => {

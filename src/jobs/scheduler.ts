@@ -229,19 +229,40 @@ export const initializeJobs = () => {
     { timezone: 'UTC' },
   );
 
-  // FAZ-3 — Highway Pass season rollover (SCHEDULED→ACTIVE→ENDED), saat başı.
+  // FAZ-3 — Highway Pass season rollover (SCHEDULED→ACTIVE→ENDED).
   // status-only + idempotent; dark-launch `active` bayrağına dokunmaz.
-  cron.schedule(
-    '0 * * * *',
-    async () => {
-      try {
-        await processSeasonRollover();
-      } catch (err) {
-        logger.error('cron:season.rollover.failed', { error: err });
-      }
-    },
-    { timezone: 'UTC' },
-  );
+  //
+  // ═══ 🔴 SAAT BAŞI → DAKİKA BAŞI (2026-08-19) ═════════════════════════════
+  // Tarife `'0 * * * *'` idi ve sezonlar saat başında BİTMİYOR: Sezon 1
+  // **21:13Z**'de bitiyor, cron **22:00Z**'de koşuyordu.
+  //
+  // Aradaki 47 dakikada HİÇBİR SEZON AKTİF DEĞİL — ve bu görünür bir arıza
+  // değil, SESSİZ BİR KAYIP:
+  //   · `getActiveSeason` `endsAt: { gt: now }` arar → Sezon 1 düşer
+  //   · Sezon 2 hâlâ SCHEDULED (etiketi yazacak cron koşmadı) → o da düşmez
+  //   · `tickSeasonXp` → `if (!season) return;`  ← HXP ÇÖPE GİDER, log YOK
+  // Oyuncu oynar, ilerlemesi kaydedilmez, kimse fark etmez. Sezon 1'in
+  // "61 ilerleme, 0 premium satış" sessizliğiyle aynı aile.
+  //
+  // Neden dakika başı GÜVENLİ: iş iki `updateMany`den ibaret, idempotent ve
+  // eşleşme yoksa hiçbir satıra dokunmuyor; `SeasonDefinition` avuç içi kadar
+  // bir tablo. 1440 no-op/gün, saatlik bir devri 47 dakika geciktirmenin
+  // bedelinin yanında hiçbir şey. Boşluk 47 dk → ≤60 sn.
+  const devriKostur = async (neden: string) => {
+    try {
+      await processSeasonRollover();
+    } catch (err) {
+      logger.error('cron:season.rollover.failed', { error: err, neden });
+    }
+  };
+
+  cron.schedule('* * * * *', () => void devriKostur('cron'), { timezone: 'UTC' });
+
+  // AÇILIŞ TELAFİSİ: yeniden başlatma/deploy bir tik'i yutarsa devir bir
+  // sonraki dakikaya değil, HEMEN toparlanır. (Kalkan da aynı dosyada boot
+  // koşusu yapıyor; devrin yapmaması bir gözden kaçmaydı.) Idempotent
+  // olduğu için çift koşum zararsızdır.
+  void devriKostur('boot');
 
   // FAZ-4 — Live Events reconciler (SCHEDULED→ACTIVE→SETTLING→ENDED + settle),
   // 5 dakikada bir. Idempotent; dark-launch `active` bayrağına dokunmaz.

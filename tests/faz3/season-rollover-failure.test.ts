@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 /**
  * SEZON DEVRİ — BAŞARISIZLIK DALI (2026-08-17, devre 49 saat kala).
  *
@@ -191,5 +193,40 @@ describe('Sezon devri — başarısızlık ve tekrar', () => {
     // (Kısmi durum kalıcı olsaydı, gelir hattı elle müdahale gerektirirdi.)
     await processSeasonRollover(SIMDI);
     expect((await oku(KOD_YENI))?.status).toBe('ACTIVE');
+  });
+});
+
+describe('devir TARİFESİ — saat başına geri kayamaz', () => {
+  /**
+   * 🔴 KAYNAK KAPISI (2026-08-19). Bu bir davranış testi değil, bir REGRESYON
+   * KİLİDİ — ve gerekçesi ölçülmüş bir olaydır:
+   *
+   * Tarife `'0 * * * *'` idi; Sezon 1 **21:13Z**'de bitiyordu. Aradaki 47
+   * dakika boyunca hiçbir sezon ACTIVE değildi ve `tickSeasonXp` çıplak
+   * `return` ediyordu → oyuncunun HXP'si sessizce çöpe gidiyordu.
+   *
+   * Cron dizesi bir DAVRANIŞ değil bir KONFİGÜRASYONdur; hiçbir çalışma-zamanı
+   * testi onu yakalayamaz. Yakalayacak tek şey kaynağı okumaktır. Saat-hizalı
+   * bir tarifeye dönülürse burası kırılır ve sebebi yazılıdır.
+   */
+  it('scheduler devri saat-hizalı bir tarifeye bağlamaz', () => {
+    const src = readFileSync(
+      join(__dirname, '../../src/jobs/scheduler.ts'),
+      'utf-8',
+    );
+    const blok = src.slice(src.indexOf('FAZ-3 — Highway Pass season rollover'));
+    const tarife = blok.match(/cron\.schedule\(\s*'([^']+)'/)?.[1];
+    expect(tarife).toBeDefined();
+    // Dakika alanı '0' ise devir yalnız saat başında koşar → boşluk 59 dk'ya
+    // kadar açılır. Sezonlar saat başında BİTMİYOR.
+    expect(tarife!.split(/\s+/)[0]).not.toBe('0');
+  });
+
+  it('açılışta telafi koşusu VAR — deploy bir tik yutarsa devir beklemez', () => {
+    const src = readFileSync(
+      join(__dirname, '../../src/jobs/scheduler.ts'),
+      'utf-8',
+    );
+    expect(src).toContain("devriKostur('boot')");
   });
 });
