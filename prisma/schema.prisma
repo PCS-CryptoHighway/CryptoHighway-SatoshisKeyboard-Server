@@ -1842,6 +1842,12 @@ model Refund {
   itemId       String?
   itemQuantity Int     @default(1)
 
+  /// İade GERİ ALINDIYSA (Apple REFUND_REVERSED) damgalanır. NULL = iade
+  /// yürürlükte. `processRefund`ın 409 kapısı bunu okur: satırın VARLIĞI değil,
+  /// "var ve geri alınmamış" olması engeller — böylece geri alınmış bir iadeden
+  /// sonra yeni bir iade işlenebilir ve TARİH de kaybolmaz.
+  reversedAt DateTime?
+
   // Sonuç durumu
   resultedInSuspension Boolean  @default(false)
   balanceAfterRefund   Decimal? @db.Decimal(36, 0)

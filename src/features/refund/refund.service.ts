@@ -66,7 +66,10 @@ export const processRefund = async (cmd: ProcessRefundCommand): Promise<RefundRe
     }
 
     // Zaten refund edilmiş mi?
-    if (purchase.refund) {
+    // ⚠ Kapı satırın VARLIĞINA değil YÜRÜRLÜKTE olmasına bakar (2026-08-19):
+    // geri alınmış (`reversedAt` damgalı) bir iade yeni bir iadeyi engellemez,
+    // ama tarih de silinmez.
+    if (purchase.refund && !purchase.refund.reversedAt) {
       throw new HttpError(409, 'Purchase already refunded', {
         purchaseId: cmd.purchaseId,
         refundId: purchase.refund.id,
@@ -562,7 +565,44 @@ async function isUserStillNegative(
   userId: string,
   refund: { type: PurchaseType; itemId: string | null },
 ): Promise<boolean> {
+  // ═══ 🔴 DÜŞÜLEN DEFTER İLE SORULAN DEFTER FARKLIYDI (2026-08-19) ═══════
+  //
+  // Eski hâl tipe göre dallanıyordu ve TOPUP dalı `refund.itemId`i HİÇ
+  // kullanmıyordu: memoryCore P1X toplamına bakıyordu. Ama `processRefund`
+  // GOLD topup'ı **UserItem{GOLD}**'dan düşüyor ve bunu kendi yorumunda
+  // gerekçelendiriyor ("GOLD topup'lar UserItem quantity'sine grant edilir,
+  // memoryCore değil"). İki farklı defter.
+  //
+  // Sonucu: canlı kataloğun TAMAMI için makine ölüydü — satılan her topup
+  // GOLD dalından geçiyor (prod: 3 TOPUP, üçü de GOLD), yani iade borcu
+  // taranırken HİÇBİRİ negatif görünmüyor, satır "recovered" sayılıyor ve
+  // askı hiç ateşlenmiyordu. PACK ise hiçbir dala girmiyor, `return false`.
+  //
+  // Kural artık tipe değil KANITA bakıyor: `Refund.itemId` doluysa o item'ın
+  // defterine bakılır (GOLD topup ve ITEM bunu doldurur); yoksa tipe göre
+  // uygun deftere düşülür. Tek soru: *"iade neyi eksiye düşürdüyse ORASI hâlâ
+  // eksi mi?"*
+  if (refund.itemId) {
+    const negativeItem = await prisma.userItem.findFirst({
+      where: { userId, itemId: refund.itemId, quantity: { lt: 0 } },
+    });
+    return negativeItem != null;
+  }
+
+  if (refund.type === PurchaseType.PACK) {
+    // PACK birden fazla item'ı düşürür (gold + itemsJson) ve `Refund` hangi
+    // item'lar olduğunu SAKLAMAZ. Bu yüzden soru geniş sorulur: kullanıcının
+    // HERHANGİ bir item defteri eksideyse borç ödenmemiştir. Bu kod tabanında
+    // negatif `UserItem.quantity` yalnız iade yolundan doğar, yani geniş soru
+    // yanlış alarm üretmez.
+    const negativeAny = await prisma.userItem.findFirst({
+      where: { userId, quantity: { lt: 0 } },
+    });
+    return negativeAny != null;
+  }
+
   if (refund.type === PurchaseType.TOPUP) {
+    // itemId'siz TOPUP = P1X tarafı; ESKİ davranış burada KORUNUR.
     const memoryCore = await prisma.memoryCore.findUnique({
       where: { userId },
       include: { poolBalances: true },
@@ -574,12 +614,7 @@ async function isUserStillNegative(
     );
     return total.lt(0);
   }
-  if (refund.type === PurchaseType.ITEM && refund.itemId) {
-    const negativeItem = await prisma.userItem.findFirst({
-      where: { userId, itemId: refund.itemId, quantity: { lt: 0 } },
-    });
-    return negativeItem != null;
-  }
+
   return false;
 }
 
@@ -677,4 +712,132 @@ export const scanExpiredGracePeriodsAndSuspend = async (): Promise<{
   }
 
   return { scanned: expiredRefunds.length, suspended, recovered };
+};
+
+/**
+ * 🔴 İADE GERİ ALINDI — MALI DA GERİ VER (2026-08-19).
+ *
+ * Apple `REFUND_REVERSED` gönderdiğinde iade İPTAL edilmiştir: para oyuncunun
+ * kartından YİNE tahsil edilmiştir. Eski kod bu bildirimde YALNIZ abonelik
+ * satırını ACTIVE yapıyordu (`updateSubscriptionStatus`) ve consumable/PACK
+ * içeriğine HİÇ dokunmuyordu. Repo genelinde `REFUND_REVERSED` tek yerde
+ * geçiyordu — yani geri alınan iadeyi telafi eden hiçbir kod yoktu.
+ *
+ * Sonuç, "para alındı, mal yok"un aynadaki hâli: `Purchase.status` REFUNDED
+ * kalır, düşülen `UserItem.quantity` geri yüklenmez, `Refund` satırı durduğu
+ * için sonraki gerçek bir iade de 409'a çarpar. **Oyuncu ödemiştir ve hiçbir
+ * şeyi yoktur.**
+ *
+ * Kredi, borcun AYNI KAYNAĞINDAN hesaplanır (Purchase → topup/caravanItem/pack)
+ * — yani düşen ne ise geri konan odur; ayrı bir "ne kadardı" defteri
+ * uydurulmaz. İdempotent: `reversedAt` damgalıysa no-op.
+ */
+export const reverseRefund = async (purchaseId: string): Promise<{ reversed: boolean }> => {
+  const purchase = await prisma.purchase.findUnique({
+    where: { id: purchaseId },
+    include: { topup: true, caravanItem: true, pack: true, refund: true },
+  });
+  if (!purchase || !purchase.refund) return { reversed: false };
+  if (purchase.refund.reversedAt) return { reversed: false }; // zaten geri alınmış
+
+  await prisma.$transaction(async tx => {
+    /** Bir item defterine +qty ekler (yoksa yaratır). */
+    const kredile = async (itemId: string, qty: number, level: number) => {
+      const mevcut = await tx.userItem.findUnique({
+        where: { user_item_unique_user_item: { userId: purchase.userId, itemId, level } },
+      });
+      if (mevcut) {
+        await tx.userItem.update({
+          where: { id: mevcut.id },
+          data: { quantity: mevcut.quantity + qty },
+        });
+      } else {
+        await tx.userItem.create({
+          data: { userId: purchase.userId, itemId, level, quantity: qty },
+        });
+      }
+    };
+
+    if (purchase.type === PurchaseType.TOPUP && purchase.topup) {
+      if (purchase.topup.currency === 'GOLD') {
+        const goldItem = await tx.item.findUnique({ where: { itemCode: 'GOLD' } });
+        if (goldItem) await kredile(goldItem.id, Number(purchase.topup.amount), 0);
+      }
+      // P1X tarafı: `processRefund` memoryCore'a dokunmuyorsa burası da dokunmaz.
+    } else if (purchase.type === PurchaseType.ITEM && purchase.caravanItem) {
+      await kredile(purchase.caravanItem.itemId, purchase.refund!.itemQuantity, 0);
+    } else if (purchase.type === PurchaseType.PACK && purchase.pack) {
+      if (purchase.pack.gold > 0) {
+        const goldItem = await tx.item.findUnique({ where: { itemCode: 'GOLD' } });
+        if (goldItem) await kredile(goldItem.id, purchase.pack.gold, 0);
+      }
+      const icerik = (purchase.pack.itemsJson ?? []) as Array<{
+        itemCode: string;
+        quantity?: number;
+        level?: number;
+      }>;
+      for (const it of icerik) {
+        const item = await tx.item.findUnique({ where: { itemCode: it.itemCode } });
+        if (item) await kredile(item.id, it.quantity ?? 1, it.level ?? 0);
+      }
+    }
+
+    await tx.purchase.update({
+      where: { id: purchase.id },
+      data: { status: PurchaseStatus.COMPLETED },
+    });
+    await tx.refund.update({
+      where: { id: purchase.refund!.id },
+      data: { reversedAt: new Date(), resultedInSuspension: false },
+    });
+  });
+
+  // İade borcu yüzünden askıya alınmış oyuncu artık borçlu değil.
+  const user = await prisma.user.findUnique({
+    where: { id: purchase.userId },
+    select: { isSuspended: true },
+  });
+  if (user?.isSuspended) {
+    const halaBorclu = await prisma.userItem.findFirst({
+      where: { userId: purchase.userId, quantity: { lt: 0 } },
+    });
+    if (!halaBorclu) {
+      await prisma.user.update({
+        where: { id: purchase.userId },
+        data: { isSuspended: false },
+      });
+      logger.info('refund.reversed.unsuspended', { userId: purchase.userId, purchaseId });
+    }
+  }
+
+  logger.info('refund.reversed', { purchaseId, type: purchase.type });
+  return { reversed: true };
+};
+
+/**
+ * Apple köprüsü — `REFUND_REVERSED` bildirimi consumable/PACK satın almasına
+ * aitse onu telafi eder. Purchase bulma sorgusu `processAppleRefund` ile
+ * BİREBİR aynı (aynı üç transactionId eşleşmesi) — iki yolun farklı satır
+ * bulması, telafiyi sessizce yanlış satın almaya uygulamak demek olurdu.
+ */
+export const reverseAppleRefund = async (
+  originalTransactionId: string,
+  transactionId?: string,
+): Promise<{ reversed: boolean }> => {
+  const purchase = await prisma.purchase.findFirst({
+    where: {
+      provider: PaymentProvider.APPLE,
+      OR: [
+        { transactionId: transactionId ?? originalTransactionId },
+        { transactionId: originalTransactionId },
+        { originalTransactionId },
+      ],
+    },
+    select: { id: true },
+  });
+  if (!purchase) {
+    logger.info('refund.reversed.no_consumable_purchase', { originalTransactionId, transactionId });
+    return { reversed: false };
+  }
+  return reverseRefund(purchase.id);
 };

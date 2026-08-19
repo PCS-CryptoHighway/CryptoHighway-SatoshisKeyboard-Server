@@ -13,7 +13,7 @@ import {
 } from '../store-provider/apple.jws-verifier';
 import logger from '../../core/config/logger';
 import { grantTierRewards, TierLevel } from './grant/subscription-grant.service';
-import { processAppleRefund } from '../refund/refund.service';
+import { processAppleRefund, reverseAppleRefund } from '../refund/refund.service';
 import { respondToConsumptionRequest } from './consumption.service';
 import { removeSubscriptionRoleSafely } from './subscription-role.guard';
 import { computeMonthIndex, grantAnchorOf } from './grant/month-index';
@@ -180,15 +180,47 @@ export const processAppleWebhook = async (body: { signedPayload: string }) => {
         // satırı yok) ve para iade edilip Gold/item CEPTE kalıyordu; grace/
         // suspend iade-borcu makinesi hiç ateşlenmiyordu. Google RTDN ile
         // aynı boğaz (processRefund) — Purchase yoksa köprü sessiz null
-        // (bildirim aboneliğe aittir, üst satır işledi). Hata non-fatal:
-        // webhook 200 dönmeli ki Apple sağlıklı retry etsin.
+        // (bildirim aboneliğe aittir, üst satır işledi).
+        //
+        // ═══ 🔴 SÖZLEŞME TERS YAZILMIŞTI (2026-08-19) ════════════════════
+        // Eski yorum: *"Hata non-fatal: webhook 200 dönmeli ki Apple sağlıklı
+        // retry etsin."* — TAM TERSİ. Apple ASSN v2'de **2xx = ONAY**;
+        // bildirim BİR DAHA GÖNDERİLMEZ. Retry, 2xx OLMAYAN yanıtta olur.
+        //
+        // Ve doğrusu AYNI DEPODA zaten yazılı: `v3-apple/apple.controller.ts`
+        //   *"Apple ASSN v2 2xx OLMAYAN yanıtta bildirimi TEKRAR GÖNDERİR.
+        //     5xx dönmek, kalıcı sessiz kaybı otomatik telafiye çevirir."*
+        // Aynı sözleşme bir dosyada doğru, burada tersti.
+        //
+        // Bedeli somut: `processRefund` gerçek hâllerde FIRLATIR — pack
+        // kataloğundan düşmüşse 409 ('Pack definition missing'), memoryCore
+        // yoksa 404. O anda hata yutuluyor, handler `{success:true}` dönüyor,
+        // controller 200 basıyordu → **para oyuncuya iade edilmiş, Gold ve
+        // item'lar oyuncuda kalmış, `Purchase.status` hâlâ COMPLETED.**
+        // Sessiz ve KALICI: Apple bir daha sormaz.
+        //
+        // Artık fırlatıyoruz → `next(error)` → 2xx olmayan yanıt → Apple
+        // otomatik yeniden dener. Geçici hatalar (DB/bağlantı) kendiliğinden
+        // telafi olur.
+        //
+        // ⚠ DÜRÜST SINIR: kalıcı hatada (pack kataloğdan silinmiş) retry'ler
+        // tükenir ve Apple pes eder. O hâlde log ELDE KALAN TEK İZDİR — bu
+        // yüzden ayırt edici bir ad taşıyor ve "elle iade gerekir" diyor.
         try {
           await processAppleRefund(originalTransactionId, transactionInfo.transactionId);
         } catch (error) {
-          logger.error('[apple-webhook] consumable refund bridge failed', {
+          const mesaj = String((error as Error)?.message ?? error);
+          const kalici = mesaj.includes('Pack definition missing');
+          logger.error('[apple-webhook] refund.bridge.failed', {
             originalTransactionId,
-            error: String((error as Error)?.message ?? error),
+            transactionId: transactionInfo.transactionId,
+            error: mesaj,
+            kalici,
+            sonuc: kalici
+              ? 'ELLE İADE GEREKİR — Apple retry bunu çözemez, Purchase COMPLETED kalır'
+              : 'Apple YENİDEN GÖNDERECEK (2xx olmayan yanıt)',
           });
+          throw error;
         }
         break;
 
@@ -199,6 +231,24 @@ export const processAppleWebhook = async (body: { signedPayload: string }) => {
           SubscriptionStatus.ACTIVE,
           newExpiresAt,
         );
+        // 🔴 EKSİK OLAN YARI (2026-08-19). Bu dal YALNIZ abonelik satırını
+        // ACTIVE yapıyordu. Bildirim bir TOPUP/ITEM/PACK satın almasına aitse
+        // üstteki satır no-op'tur ve içerik HİÇ geri verilmiyordu:
+        // `Purchase.status` REFUNDED kalıyor, düşülen `UserItem.quantity` geri
+        // yüklenmiyor, `Refund` satırı durduğu için sonraki gerçek iade de
+        // 409'a çarpıyordu. Ama REFUND_REVERSED "iade İPTAL edildi" demektir —
+        // **para oyuncunun kartından YİNE tahsil edilmiştir.**
+        // Yani oyuncu ödemiş ve hiçbir şeyi yok. REFUND dalının aynadaki hâli.
+        try {
+          await reverseAppleRefund(originalTransactionId, transactionInfo.transactionId);
+        } catch (error) {
+          // Aynı sözleşme: 2xx OLMAYAN yanıt → Apple yeniden gönderir.
+          logger.error('[apple-webhook] refund.reversal.failed', {
+            originalTransactionId,
+            error: String((error as Error)?.message ?? error),
+          });
+          throw error;
+        }
         logger.info('[apple-webhook] refund reversed — subscription reactivated', {
           originalTransactionId,
         });
