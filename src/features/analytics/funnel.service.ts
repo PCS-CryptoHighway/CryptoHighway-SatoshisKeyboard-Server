@@ -43,6 +43,16 @@
 
 import prisma from '../../core/config/db';
 
+/**
+ * `Purchase.priceUsd` kolonunun DOĞDUĞU an —
+ * `prisma/migrations/20260812120000_purchase_price_columns`.
+ *
+ * Bu tarih bir "yaklaşık" değil, bir SINIRDIR: öncesindeki null geri
+ * doldurulamaz bir tarih artığı, sonrasındaki null bir kusurdur. Migration adı
+ * değişirse bu sabit de değişir — ikisi birlikte okunur.
+ */
+export const PRICE_COLUMN_SINCE = new Date('2026-08-12T12:00:00.000Z');
+
 /** Plan §ÖLÇÜM'ün dört sayısı + huninin kendisi. */
 export interface FunnelReport {
   base: number;
@@ -64,6 +74,9 @@ export interface FunnelReport {
       value: number | null;
       purchasesCounted: number;
       purchasesMissingPrice: number;
+      /** 🔴 Fiyatsızların KAÇI kolon geldikten SONRA doğdu — bkz. `PRICE_COLUMN_SINCE`.
+       *  0'dan büyükse bu bir tarih artığı DEĞİL, YAZMA YOLU KIRIK demektir. */
+      unpricedAfterColumn: number;
       readable: boolean;
       note?: string;
     };
@@ -235,7 +248,7 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
   const [purchases, payerRows] = await Promise.all([
     prisma.purchase.findMany({
       where: { status: 'COMPLETED' },
-      select: { priceUsd: true },
+      select: { priceUsd: true, createdAt: true },
     }),
     prisma.purchase.findMany({
       where: { status: 'COMPLETED' },
@@ -244,6 +257,22 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
     }),
   ]);
   const priced = purchases.filter(p => p.priceUsd != null);
+  // 🔴 AYNI "null" İKİ APAYRI ŞEY DEMEK (2026-08-19) — ve ayırmayan not YALAN SÖYLER.
+  //
+  // Kolondan ÖNCE doğan satırda null = TARİH. Geriye dönük doldurulamaz, kusur
+  // değil (ölçüldü: 9 satırın 9'u da 2026-08-08 ve öncesi).
+  // Kolondan SONRA doğan satırda null = `resolvePurchasePriceUsd` çözemedi.
+  // O fonksiyon çözemediğinde `logger.warn('purchase.priceUsd.unresolved')` bırakıp
+  // **null döner ve satın alma başarıyla tamamlanır** — yani oyuncu öder, ürünü
+  // alır, ve GELİR SAYILAMAZ HÂLE GELİR. Kimse bakmaz.
+  //
+  // Tehlike tam olarak sayının SAKİN görünmesinde: 9 tarihsel null zaten varken
+  // 10.'su geldiğinde toplam 9→10 olur ve eski açıklama ("kolon sonradan geldi")
+  // hâlâ makul durur. Bu yüzden iki sebep AYRI SAYILIR — bu sayı, gelir körlüğünün
+  // tek erken uyarısıdır ve ilk gerçek kohort tam da bu kapıdan geçecek.
+  const unpricedAfterColumn = purchases.filter(
+    p => p.priceUsd == null && p.createdAt >= PRICE_COLUMN_SINCE,
+  ).length;
   const revenueUsd = Number(
     priced.reduce((acc, p) => acc + Number(p.priceUsd ?? 0), 0).toFixed(2),
   );
@@ -287,11 +316,21 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
         value: payers > 0 && priced.length > 0 ? Number((revenueUsd / payers).toFixed(2)) : null,
         purchasesCounted: priced.length,
         purchasesMissingPrice: missingPrice,
+        unpricedAfterColumn,
         readable: priced.length > 0,
+        // Not, sebebi UYDURMAZ: kolondan sonra doğmuş fiyatsız varsa önce ONU söyler.
+        // (Eski hâli her null'a "kolon sonradan geldi" diyordu — kırık yazma yolunu
+        //  tarih artığı gibi gösterecek tek cümle buydu.)
         note:
-          missingPrice > 0
-            ? `${missingPrice} satın almada priceUsd NULL (kolon sonradan geldi) — toplama GİRMEDİ, 0 sayılmadı.`
-            : undefined,
+          unpricedAfterColumn > 0
+            ? `🔴 ${unpricedAfterColumn} satın alma priceUsd kolonu GELDİKTEN SONRA fiyatsız kaydedildi — bu tarih artığı DEĞİL, yazma yolu kırık. ` +
+              `purchase.priceUsd.unresolved uyarılarına bakılır.` +
+              (missingPrice > unpricedAfterColumn
+                ? ` (Kalan ${missingPrice - unpricedAfterColumn} satır kolondan öncedir.)`
+                : '')
+            : missingPrice > 0
+              ? `${missingPrice} satın almada priceUsd NULL — hepsi kolondan ÖNCE (${PRICE_COLUMN_SINCE.toISOString().slice(0, 10)}) doğdu; toplama GİRMEDİ, 0 sayılmadı.`
+              : undefined,
       },
       monthTwoRetention: {
         realAppleSubs: realSubs,

@@ -1,6 +1,10 @@
 import prisma from '../../src/core/config/db';
 import { resetDatabase } from '../utils/resetDatabase';
-import { computeFunnel, PAYER_RATE_MIN_INSTALLS } from '../../src/features/analytics/funnel.service';
+import {
+  computeFunnel,
+  PAYER_RATE_MIN_INSTALLS,
+  PRICE_COLUMN_SINCE,
+} from '../../src/features/analytics/funnel.service';
 
 /**
  * KİŞİ BAZLI HUNİ — dört sayının çivisi (2026-08-16).
@@ -126,6 +130,11 @@ describe('computeFunnel — kişi bazlı huni', () => {
         status: 'COMPLETED',
         type: 'TOPUP',
         priceUsd: null,
+        // ⚠ TARİH BİLEREK VERİLİYOR (2026-08-19). Varsayılan `now()` bırakılırsa
+        // bu satır "kolondan SONRA fiyatsız" sınıfına düşer — yani prod'daki
+        // 9 tarihsel satırı değil, bir KUSURU modellemiş olurduk. Testin konusu
+        // tarih artığı; kusur bir sonraki testin konusu.
+        createdAt: new Date(PRICE_COLUMN_SINCE.getTime() - 86_400_000),
       },
     });
 
@@ -137,6 +146,64 @@ describe('computeFunnel — kişi bazlı huni', () => {
     expect(r.numbers.arppu.payers).toBe(1);
     expect(r.numbers.arppu.value).toBe(4.99); // 2.50 DEĞİL
     expect(r.numbers.arppu.note).toContain('NULL');
+    // Tarihsel satır bir kusur DEĞİLDİR — alarm çalmamalı.
+    expect(r.numbers.arppu.unpricedAfterColumn).toBe(0);
+  });
+
+  it('🔴 KOLONDAN SONRAKİ FİYATSIZ ayrı sayılır — tarih artığı sanılmaz', async () => {
+    // Bu, ilk gerçek kohortun geçeceği kapı. `resolvePurchasePriceUsd` çözemezse
+    // `logger.warn` bırakıp null döner ve satın alma BAŞARIYLA tamamlanır:
+    // oyuncu öder, ürününü alır, gelir sayılamaz. Tehlike sayının SAKİN
+    // görünmesinde — 9 tarihsel null zaten varken 10.'su fark edilmez.
+    const user = await kullanici('u-funnel-blind');
+    await prisma.purchase.create({
+      data: {
+        userId: user.id,
+        provider: 'APPLE',
+        transactionId: 'funnel-blind-1',
+        status: 'COMPLETED',
+        type: 'PACK',
+        priceUsd: null,
+        createdAt: new Date(PRICE_COLUMN_SINCE.getTime() + 86_400_000),
+      },
+    });
+
+    const r = await computeFunnel();
+
+    expect(r.numbers.arppu.unpricedAfterColumn).toBe(1);
+    // Ve not SEBEBİ UYDURMAZ: "kolon sonradan geldi" demez.
+    expect(r.numbers.arppu.note).toContain('yazma yolu kırık');
+    expect(r.numbers.arppu.note).not.toContain('hepsi kolondan ÖNCE');
+  });
+
+  it('İKİ SEBEP KARIŞIRSA kusur olan ÖNE geçer', async () => {
+    const user = await kullanici('u-funnel-mix');
+    for (const [tx, at] of [
+      ['mix-old', new Date(PRICE_COLUMN_SINCE.getTime() - 86_400_000)],
+      ['mix-new', new Date(PRICE_COLUMN_SINCE.getTime() + 86_400_000)],
+    ] as const) {
+      await prisma.purchase.create({
+        data: {
+          userId: user.id,
+          provider: 'APPLE',
+          transactionId: tx,
+          status: 'COMPLETED',
+          type: 'TOPUP',
+          priceUsd: null,
+          createdAt: at,
+        },
+      });
+    }
+
+    const r = await computeFunnel();
+
+    expect(r.numbers.arppu.purchasesMissingPrice).toBe(2);
+    expect(r.numbers.arppu.unpricedAfterColumn).toBe(1);
+    // Kusur önce söylenir, tarihsel kalan parantez içinde kalır — sıra
+    // önemlidir: okuyan gözün ilk düştüğü cümle alarmın kendisi olmalı.
+    expect(r.numbers.arppu.note?.indexOf('yazma yolu kırık')).toBeLessThan(
+      r.numbers.arppu.note?.indexOf('Kalan 1 satır') ?? -1,
+    );
   });
 
   it('EŞİĞİ SÖYLER, sayıyı gizlemez — ≥150 kurulum altında readable:false', async () => {

@@ -40,10 +40,19 @@ router.get('/kpi', async (req, res, next) => {
         prisma.user.count({ where: { isVerified: true } }),
         prisma.preRegistrationRequest.count({ where: { status: 'PENDING' } }),
         prisma.preRegistrationRequest.count({ where: { status: 'COMPLETED' } }),
-        prisma.purchase.aggregate({
+        // 🔴 `_sum` YETMEZ (2026-08-19). Eski hâli `_count` + `_sum` alıyordu ve
+        // `live.purchases` şunu basıyordu: **{ completed: 9, revenueUsd: 0 }**.
+        // Dokuz satış, sıfır dolar — okuyan kişi bunu "kimse ödemiyor" diye
+        // okur. Gerçek şuydu: dokuzunun da tutarı BİLİNMİYOR (hepsi priceUsd
+        // kolonundan önce doğdu). SQL `SUM(NULL)`'ı sessizce yutar; yani sayı
+        // yalan söylemiyordu, **eksik söylüyordu** — ve bu deponun en pahalı
+        // kayıtlı hata sınıfı tam olarak bu: bilinmeyeni sıfır göstermek.
+        //
+        // Yanı başındaki `funnel.arppu` doğruyu söylüyordu; ama bu blok ondan
+        // ÖNCE ve daha kısa olduğu için gözün ilk düştüğü yer burasıydı.
+        prisma.purchase.findMany({
           where: { status: 'COMPLETED' },
-          _count: true,
-          _sum: { priceUsd: true },
+          select: { priceUsd: true },
         }),
       ]);
 
@@ -61,10 +70,25 @@ router.get('/kpi', async (req, res, next) => {
         dauToday: dauToday.length,
         users: { total: userTotal, verified: userVerified },
         preRegistrations: { pending: preRegPending, completed: preRegCompleted },
-        purchases: {
-          completed: purchases._count,
-          revenueUsd: Number(purchases._sum.priceUsd ?? 0),
-        },
+        purchases: (() => {
+          const fiyatli = purchases.filter(p => p.priceUsd != null);
+          const bilinmeyen = purchases.length - fiyatli.length;
+          return {
+            completed: purchases.length,
+            /** Tutarı BİLİNEN satırların toplamı. Bilinmeyenler dahil DEĞİL. */
+            revenueUsd: Number(
+              fiyatli.reduce((t, p) => t + Number(p.priceUsd), 0).toFixed(2),
+            ),
+            /** Toplamın kaç satırdan geldiği — `revenueUsd`i tek başına okumak yasak. */
+            revenueFromPurchases: fiyatli.length,
+            /** 🔴 Tutarı bilinmeyen satır. >0 iken `revenueUsd` KISMİ bir sayıdır. */
+            revenueUnknownPurchases: bilinmeyen,
+            revenueNote:
+              bilinmeyen > 0
+                ? `${bilinmeyen}/${purchases.length} satın almanın tutarı BİLİNMİYOR — revenueUsd bu satırları içermez ve gerçek gelirin TAMAMI değildir. Sebep ayrımı için funnel.arppu.unpricedAfterColumn okunur.`
+                : undefined,
+          };
+        })(),
       },
       days: series.map(r => r.data),
     });
