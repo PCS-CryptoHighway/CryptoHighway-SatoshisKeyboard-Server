@@ -26,8 +26,32 @@ import { Request } from 'express';
 
 export type Lang = 'en' | 'tr';
 
+/**
+ * 🔴 `?lang=` TEKRARLANIRSA EXPRESS DİZİ VERİR (2026-08-19) — CANLI 500'DÜ.
+ *
+ * Eski satır şuydu:
+ *     const q = (req.query.lang as string | undefined)?.toLowerCase();
+ * Cast YALAN SÖYLÜYORDU. `?lang=tr&lang=en` geldiğinde Express `['tr','en']`
+ * üretir; dizide `toLowerCase` yoktur → TypeError → **500**. Ölçüldü ve
+ * canlıda doğrulandı: ALTI genel URL de 500 dönüyordu — `/privacy` ve
+ * `/terms` DAHİL, yani ASC formunda Apple'a verilen adresler.
+ *
+ * Tekrarlı parametre uydurma bir vaka değil: paylaşım araçları, reklam
+ * yönlendiricileri ve elle düzenlenen linkler bunu rutin üretir; bir crawler
+ * için de tek istek yeter. Ve hukuki sayfada 500, inceleme açıkken en pahalı
+ * yerdeki hatadır.
+ *
+ * Kural: SON yazılan kazanır (bu deponun `strings_doctor` tekilleştirme
+ * kuralıyla aynı) ve yalnız STRING kabul edilir — tip artık iddia değil,
+ * kontrol edilen bir şey.
+ */
+export function langParam(raw: unknown): string | undefined {
+  const v = Array.isArray(raw) ? raw[raw.length - 1] : raw;
+  return typeof v === 'string' ? v.toLowerCase() : undefined;
+}
+
 export function pickLang(req: Request): Lang {
-  const q = (req.query.lang as string | undefined)?.toLowerCase();
+  const q = langParam(req.query.lang);
   if (q === 'tr' || q === 'en') return q;
   return (req.locale as Lang | undefined) ?? 'en';
 }

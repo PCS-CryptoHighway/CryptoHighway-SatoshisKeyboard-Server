@@ -188,4 +188,29 @@ describe('site — derin sayfalar', () => {
       }
     }
   });
+  // ── TEKRARLI `?lang=` (2026-08-19) — CANLIDA 500'DÜ ─────────────────────
+  //
+  // `?lang=tr&lang=en` geldiğinde Express `['tr','en']` üretir. Kod onu
+  // `(req.query.lang as string)` diye cast edip `.toLowerCase()` çağırıyordu:
+  // dizide o metot yok → TypeError → 500. Prod'da ölçüldü, ALTI genel URL de
+  // 500 döndü — `/privacy` ve `/terms` DAHİL, yani ASC formunda Apple'a
+  // verilen adresler. Cast bir kontrol değil, bir İDDİADIR.
+  //
+  // Tekrarlı parametre uydurma bir vaka değil: paylaşım araçları, reklam
+  // yönlendiricileri ve elle düzenlenen linkler bunu rutin üretir.
+  it('🔴 tekrarlı ?lang= 500 ÜRETMEZ — altı genel URL, iki varyant', async () => {
+    const yollar = ['/', ...SAYFALAR, '/privacy', '/terms'];
+    for (const yol of yollar) {
+      for (const q of ['?lang=tr&lang=en', '?lang=tr&lang=tr']) {
+        const res = await request(app).get(`${yol}${q}`);
+        expect([yol, q, res.status]).toEqual([yol, q, 200]);
+      }
+    }
+  });
+
+  it('tekrarlı ?lang=de SON değer kazanır (strings_doctor tekilleştirme kuralı)', async () => {
+    const res = await request(app).get('/how?lang=en&lang=tr');
+    expect(res.status).toBe(200);
+    expect(res.text).toContain(TR_ISARET['/how']);
+  });
 });

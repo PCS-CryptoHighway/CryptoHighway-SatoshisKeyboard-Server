@@ -16,6 +16,9 @@
 // Auth gerektirmez (Apple Review reviewer'lar token olmadan erişebilmeli).
 
 import { Router, Request, Response } from 'express';
+// TEK KAYNAK: `?lang=` ayrıştırması iki yerde ayrı yazılmıştı ve İKİSİ DE
+// tekrarlı parametrede 500 üretiyordu. Artık tek yerden okunuyor.
+import { langParam } from './site.shell';
 
 const router = Router();
 
@@ -617,7 +620,10 @@ function pickLang(req: Request): 'en' | 'tr' {
   // dil düğmeleri buna dayanır); parametre yoksa uygulamanın beyan ettiği
   // dil (Accept-Language → resolveLocale) kullanılır. Eskiden başlık hiç
   // okunmuyordu: TR telefondan açılan sözleşme İngilizce geliyordu.
-  const q = (req.query.lang as string | undefined)?.toLowerCase();
+  // ⚠ İKİZ: aynı kusur `site.shell.ts`te de vardı ve orada düzeltildi.
+  // Tekrarlı `?lang=` Express'te DİZİ olur; cast onu gizliyordu → 500.
+  // Ayrıştırma tek kaynaktan okunur ki bir daha ayrışmasın.
+  const q = langParam(req.query.lang);
   if (q === 'tr' || q === 'en') return q;
   return req.locale ?? 'en';
 }
