@@ -66,14 +66,34 @@ async function main(): Promise<void> {
     art(kanalBazli, String(p.ref ?? 'unknown'));
   }
 
+  // ═══ ORAN PENCERESİ — İKİ TABAN AYNI OLMALI (2026-08-19) ═══
+  //
+  // İlk yazımda istekler `bas`tan (30 gün) sayılıyordu ama GÖRÜNTÜLEME
+  // ölçümü bugün doğdu. Sonuç: "3 istek = gösterimin %75'i" gibi ANLAMSIZ
+  // bir oran — pay ve payda FARKLI zaman tabanlarından. Bu, bu deponun
+  // kayıtlı hatası: *"pay ve payda iki farklı tabloda, iki farklı kimlikle"*
+  // (huninin ortadan ikiye bölünmesi).
+  //
+  // Doğrusu: oran YALNIZ ölçümün başladığı andan itibaren hesaplanır.
+  // Öncesi "bilinmiyor"dur ve öyle YAZILIR — sıfır sayılmaz.
+  const ilkGorunum = await prisma.analyticsEvent.findFirst({
+    where: { name: SITE_VIEW },
+    orderBy: { createdAt: 'asc' },
+    select: { createdAt: true },
+  });
+  const olcumBasi = ilkGorunum?.createdAt ?? null;
+
   const istekler = await prisma.preRegistrationRequest.findMany({
     where: { createdAt: { gte: bas } },
-    select: { source: true, status: true },
+    select: { source: true, status: true, createdAt: true },
   });
   const kayitlar = await prisma.preRegistration.findMany({
     where: { createdAt: { gte: bas } },
-    select: { source: true },
+    select: { source: true, createdAt: true },
   });
+  // Oranın payı: yalnız ölçüm penceresine düşenler.
+  const istekOlculen = olcumBasi ? istekler.filter(i => i.createdAt >= olcumBasi) : [];
+  const kayitOlculen = olcumBasi ? kayitlar.filter(k => k.createdAt >= olcumBasi) : [];
 
   const istekKanal: Sayim = {};
   for (const i of istekler) art(istekKanal, i.source ?? 'null');
@@ -105,9 +125,25 @@ async function main(): Promise<void> {
 
   console.log('  ── §0/5  GÖREN KAÇ KİŞİ AKSİYONA GEÇİYOR ──────────────');
   const dogrulanan = istekler.filter(i => i.status === 'COMPLETED').length;
-  console.log(`     form isteği      : ${istekler.length}   (gösterimin ${yuzde(istekler.length, insan)}'i)`);
-  console.log(`     doğrulanan       : ${kayitlar.length}   (isteğin ${yuzde(kayitlar.length, istekler.length)}'i)`);
-  console.log(`     ↳ status=COMPLETED: ${dogrulanan}`);
+  console.log(`     form isteği (${GUN}g) : ${istekler.length}`);
+  console.log(`     doğrulanan  (${GUN}g) : ${kayitlar.length}   (isteğin ${yuzde(kayitlar.length, istekler.length)}'i)`);
+  console.log(`     ↳ status=COMPLETED  : ${dogrulanan}`);
+  console.log('');
+  if (!olcumBasi) {
+    console.log('     🔴 DÖNÜŞÜM ORANI HESAPLANAMAZ: hiç görüntüleme ölçümü yok.');
+  } else {
+    console.log(`     ── ORAN — yalnız ölçüm penceresinden (${olcumBasi.toISOString()} sonrası)`);
+    console.log(`        gösterim ${insan} → istek ${istekOlculen.length} (${yuzde(istekOlculen.length, insan)})`);
+    console.log(`        istek ${istekOlculen.length} → kayıt ${kayitOlculen.length} (${yuzde(kayitOlculen.length, istekOlculen.length)})`);
+    if (istekOlculen.length === 0) {
+      console.log('        ⚠ Ölçüm penceresinde HENÜZ İSTEK YOK — oran anlamlı değil,');
+      console.log('          "%0" bir sonuç DEĞİL, veri yokluğudur.');
+    }
+    if (istekler.length > istekOlculen.length) {
+      console.log(`        ℹ ${istekler.length - istekOlculen.length} istek ölçümden ÖNCE geldi;`);
+      console.log('          orana KATILMADI (payda bilinmiyor, sıfır değil).');
+    }
+  }
   console.log('');
   console.log('     ⚠ İSTEK → DOĞRULAMA arasındaki kayıp TESLİM KALİTESİDİR:');
   console.log('       mail gelmezse ya da spam\'e düşerse tam burada kanar.');
