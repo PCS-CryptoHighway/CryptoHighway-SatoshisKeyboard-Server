@@ -644,4 +644,45 @@ describe('D1 bellek kümeleri', () => {
     expect(res.violations.filter(x => x.surface === 'seasonPremium')).toEqual([]);
     expect(res.blockedPackKeys.has('gtest_s2__premium_pass')).toBe(false);
   }, 30000);
+  // ── "SATIR VAR" ≠ "SATILABİLİR" (2026-08-19) ─────────────────────────────
+  //
+  // Kalkanın üç kuralı `productByAppleId.has(...)` ile soruyordu — yani
+  // "StoreProduct satırı var mı". Ürettikleri ihlal metni ise "satılabilir
+  // ürünü yok" diyordu. Emekliye ayrılmış (INACTIVE) bir SKU haritada durur,
+  // `.has()` true döner, kalkan SUSAR ve kart satılamayan ürüne işaret etmeye
+  // devam eder. Kuralın kendi iddiasını doğrulamadığı yer burasıydı.
+  //
+  // Asimetrinin kanıtı dosyanın kendi içindeydi: `offerTemplate` kuralı
+  // `status !== 'ACTIVE'`i ZATEN denetliyordu.
+  it('🔴 paketin ürünü INACTIVE ise ÖLÜ_BUTON — "satır var" yetmez', async () => {
+    await paketYarat({ key: 'gtest_inactive_pack', apple: 'com.test.gtest.inactive', active: true, urunAktif: false });
+
+    const res = await runStorefrontAudit();
+
+    const v = res.violations.find(
+      x => x.surface === 'packDefinition' && x.id === 'gtest_inactive_pack',
+    );
+    expect(v).toBeDefined();
+    expect(v!.kind).toBe('ÖLÜ_BUTON');
+    expect(res.blockedPackKeys.has('gtest_inactive_pack')).toBe(true);
+    expect(res.blockedProductIds.has('com.test.gtest.inactive')).toBe(true);
+  }, 30000);
+
+  it('🔴 sezon premium ürünü INACTIVE ise seasonPremium ÖLÜ_BUTON yanar', async () => {
+    await paketYarat({ key: 'gtest_s2__premium_pass', apple: 'com.test.gtest.s2', active: true, urunAktif: false });
+    await prisma.seasonDefinition.create({
+      data: {
+        code: 'gtest_s2', title: 'gtest_s2', status: 'ACTIVE', active: true,
+        startsAt: new Date(Date.now() - 2 * GUN),
+        endsAt: new Date(Date.now() + 28 * GUN),
+        premiumPackKey: 'gtest_s2__premium_pass',
+      },
+    });
+
+    const res = await runStorefrontAudit();
+
+    const v = res.violations.find(x => x.surface === 'seasonPremium' && x.id === 'gtest_s2');
+    expect(v).toBeDefined();
+    expect(res.blockedPackKeys.has('gtest_s2__premium_pass')).toBe(true);
+  }, 30000);
 });

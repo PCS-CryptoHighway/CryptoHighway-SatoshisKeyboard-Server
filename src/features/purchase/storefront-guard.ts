@@ -96,6 +96,27 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
   });
   const productByAppleId = new Map(products.map(p => [p.appleProductId, p]));
 
+  /**
+   * 🔴 "SATIR VAR" ≠ "SATILABİLİR" (2026-08-19).
+   *
+   * `productByAppleId` TÜM `StoreProduct`'lardan kuruluyor — `INACTIVE`
+   * olanlar dahil. Üç kural bu haritaya `.has()` ile soruyordu ve ürettikleri
+   * ihlal metni **"satılabilir ürünü yok"** diyordu. İkisi aynı soru DEĞİL:
+   * emekliye ayrılmış (INACTIVE) bir SKU haritada durur, `.has()` `true`
+   * döner, kalkan susar — ve kart satılamayan bir ürüne işaret etmeye
+   * devam eder. Kalkanın kendi iddiasını doğrulamadığı yer tam burasıydı.
+   *
+   * Asimetrinin kanıtı dosyanın kendi içindeydi: `offerTemplate` kuralı
+   * `product.status !== 'ACTIVE'`i ZATEN denetliyor. Yani doğru soru biliniyor,
+   * üç yerde sorulmuyordu.
+   *
+   * ⚠ `productByAppleId` KORUNUR — `productType`/`defaultPrice`/`managementName`
+   * okumaları statüsten bağımsızdır ve onları daraltmak başka kuralları
+   * (tip kapısı, C0 hijyeni) sessizce kör ederdi.
+   */
+  const satilabilirUrunVar = (appleProductId: string): boolean =>
+    productByAppleId.get(appleProductId)?.status === 'ACTIVE';
+
   // ── C0 · SKU HİJYENİ (N-27, 2026-08-11) ────────────────────────────────
   //
   // F0-B prod sorgusu kalkanın bir KÖR NOKTASINI gösterdi: iki ayrı
@@ -189,7 +210,7 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
   // ── C1.2 packDefinition — ürünü VE içeriği bulunmalı (C2 ile birleşik)
   const packs = await prisma.packDefinition.findMany({ where: { active: true } });
   for (const k of packs) {
-    if (!productByAppleId.has(k.appleProductId)) {
+    if (!satilabilirUrunVar(k.appleProductId)) {
       violations.push({
         kind: 'ÖLÜ_BUTON',
         surface: 'packDefinition',
@@ -333,7 +354,7 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
       // filtresi) ve dokunuş hiçbir yere çıkmaz.
       // ⚠ `pack` null olabilir → anahtar sezondan okunur, pack'ten değil.
       blockedPackKeys.add(sdef.premiumPackKey);
-    } else if (!productByAppleId.has(pack.appleProductId)) {
+    } else if (!satilabilirUrunVar(pack.appleProductId)) {
       violations.push({
         kind: 'ÖLÜ_BUTON',
         surface: 'seasonPremium',
@@ -508,7 +529,7 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
                   `devir gecesi premium şerit ÖLÜ BUTON olur. ` +
                   `Düzeltme: paket seed'lenir ve active=true (scripts/activate-t0-packs.ts emsali)`,
               });
-            } else if (!productByAppleId.has(ardilPack.appleProductId)) {
+            } else if (!satilabilirUrunVar(ardilPack.appleProductId)) {
               // ⚠ BU KURAL `blockedPackKeys`e EKLEMEZ — ama bu "paket
               // bloklanmaz" DEMEK DEĞİLDİR ve ilk yorumum orada yanlıştı;
               // testim onu çürüttü. Gerçek iş bölümü:
