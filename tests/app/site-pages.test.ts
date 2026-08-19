@@ -167,4 +167,25 @@ describe('site — derin sayfalar', () => {
     const res = await request(app).get('/how');
     expect(res.text).toMatch(/href="\/how"\s+aria-current="page"/);
   });
+  // ── GUIDELINE 1.5 · DESTEK ADRESİ (2026-08-19) ──────────────────────────
+  //
+  // `cryptohighway.app` ASC formunda **Support URL** olarak verildi ama bu
+  // alan adının servis ettiği hiçbir sayfada iletişim bilgisi YOKTU
+  // (üç dosyada `support@|mailto|contact` taraması: 0 isabet). Adres yalnız
+  // /privacy ve /terms GÖVDESİNDE yaşıyordu.
+  //
+  // Apple 1.5: *"Apps must include a support URL with up-to-date contact
+  // information."* Reviewer o linke tıkladığında bir ön-kayıt pazarlama
+  // sayfası buluyordu — destek adresi, form, SSS yok.
+  it('🔴 HER genel sayfa destek adresini TAŞIR (Guideline 1.5) — iki dilde', async () => {
+    for (const yol of ['/', ...SAYFALAR]) {
+      for (const q of ['', '?lang=tr']) {
+        const res = await request(app).get(`${yol}${q}`);
+        expect(res.status).toBe(200);
+        expect(res.text).toContain('support@cryptohighway.app');
+        // Tıklanabilir olmalı — düz metin bir iletişim yolu değildir.
+        expect(res.text).toContain('mailto:support@cryptohighway.app');
+      }
+    }
+  });
 });

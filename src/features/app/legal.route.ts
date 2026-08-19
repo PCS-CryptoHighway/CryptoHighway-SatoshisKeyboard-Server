@@ -31,7 +31,10 @@ const APPLE_EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev
 // 2026-08-09 — iade-tüketim beyanı bölümü (§4): Apple CONSUMPTION_REQUEST
 // cevaplayıcısının rıza zemini. APPLE_CONSUMPTION_CONSENT=1 flip'i bu metnin
 // yayında olmasına bağlıdır (consumption.service.ts DÜRÜSTLÜK KAPISI).
-const LAST_UPDATED = '2026-08-09';
+// ⚠ BELGE DEĞİŞİRSE BU TARİH DE DEĞİŞİR — bayat tarih, bayat sözleşme demektir
+// ve reviewer iki farklı belge görürse hangisinin bağlayıcı olduğunu sormaz,
+// reddeder. (2026-08-19: §3 pazar maddesi gerçeğe getirildi.)
+const LAST_UPDATED = '2026-08-19';
 
 interface Section {
   number: string;
@@ -330,7 +333,7 @@ On first launch, the App also presents a mandatory in-app disclaimer (in English
 • Virtual currencies and items. The App uses in-game units such as "P1X" and "Gold," together with virtual items. P1X is the primary reward currency, earned only through gameplay; it is never sold and is not included in any purchase or subscription. Gold is a secondary currency that can be earned through gameplay or acquired as virtual content via in-app purchase.
 • No real-world value. All virtual currencies, balances, and items are entirely fictional in-game values. They have no monetary equivalent in the real world, cannot be exchanged for real money, real cryptocurrency, or any real-world asset, and cannot be transferred outside the App.
 • Market data is for context only. Real cryptocurrency names and live price data (such as BTC, ETH, SOL) are sourced from public market data feeds (e.g. Binance) and shown only as authentic-feeling context for simulated gameplay. Displaying this data gives you no ownership of any real cryptocurrency, and the Company holds no real cryptocurrency on your behalf.
-• Marketplace. Any in-game player marketplace is disabled at launch. No feature of the App permits real-money trading of virtual items between users.`,
+• Player marketplace. The App includes an in-game marketplace where players may list, buy, and sell virtual items using in-game currency only. Listings, bids, and settlements happen entirely inside the App. No real money is involved on either side of a trade, nothing bought or sold there can leave the App, and no virtual item can be exchanged for real money, real cryptocurrency, or any real-world asset.`,
   },
   {
     number: '4.',
@@ -449,7 +452,7 @@ const TERMS_TR: Section[] = [
 • Sanal para birimleri ve eşyalar. Uygulama "P1X" ve "Gold" gibi oyun-içi birimlerle birlikte sanal eşyalar kullanır. P1X birincil ödül para birimidir, yalnızca oynayarak kazanılır; asla satılmaz ve hiçbir satın alma veya aboneliğe dahil değildir. Gold ise oyun-içi kazanılabilen veya uygulama-içi satın alma ile sanal içerik olarak edinilebilen ikincil para birimidir.
 • Gerçek dünya değeri yoktur. Tüm sanal para birimleri, bakiyeler ve eşyalar tamamen kurgusal oyun-içi değerlerdir. Gerçek dünyada parasal karşılığı yoktur, gerçek paraya, gerçek kripto paraya veya herhangi bir gerçek varlığa çevrilemez ve Uygulama dışına aktarılamaz.
 • Piyasa verisi yalnızca bağlam içindir. Gerçek kripto para isimleri ve canlı fiyat verileri (BTC, ETH, SOL gibi) kamuya açık piyasa veri kaynaklarından (örn. Binance) alınır ve yalnızca simüle oynanış için otantik his veren bir bağlam olarak gösterilir. Bu verinin gösterilmesi size gerçek bir kripto para mülkiyeti kazandırmaz ve Şirket sizin adınıza gerçek kripto para tutmaz.
-• Pazar yeri. Oyun-içi oyuncu pazar yeri lansmanda devre dışıdır. Uygulamanın hiçbir özelliği kullanıcılar arasında sanal eşyaların gerçek para ile ticaretine izin vermez.`,
+• Oyuncu pazar yeri. Uygulama, oyuncuların sanal eşyaları YALNIZCA oyun-içi para birimiyle listeleyip alıp satabildiği bir oyun-içi pazar yeri içerir. Listeleme, teklif ve sonuçlanma tamamen Uygulama içinde gerçekleşir. Bir takasın hiçbir tarafında gerçek para yoktur, orada alınan veya satılan hiçbir şey Uygulamadan çıkamaz ve hiçbir sanal eşya gerçek paraya, gerçek kripto paraya veya herhangi bir gerçek varlığa çevrilemez.`,
   },
   {
     number: '4.',

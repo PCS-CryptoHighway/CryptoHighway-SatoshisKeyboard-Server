@@ -53,13 +53,33 @@ const NAV: Record<Lang, Array<[string, string]>> = {
   ],
 };
 
-const FOOTER: Record<Lang, { links: Array<[string, string]>; sig: string }> = {
+/**
+ * 🔴 DESTEK ADRESİ FOOTER'DA OLMAK ZORUNDA (2026-08-19).
+ *
+ * `cryptohighway.app` ASC formunda **Support URL** olarak verildi. Ama bu
+ * alan adının servis ettiği HİÇBİR sayfada iletişim bilgisi yoktu: üç dosyada
+ * (`landing.route` · `site.route` · `site.shell`) `support@`/`mailto`/`contact`
+ * taraması **0 isabet** verdi. Adres yalnız `/privacy` ve `/terms` GÖVDESİNDE
+ * yaşıyordu — yani destek sayfası olarak verilen sayfada değil.
+ *
+ * Apple Guideline 1.5 bunu doğrudan istiyor: *"Apps must include a support URL
+ * with up-to-date contact information."* Reviewer o linke tıkladığında bir
+ * ön-kayıt pazarlama sayfası buluyordu; destek adresi, form, SSS yok.
+ *
+ * Çözüm sayfa eklemek değil — adres ZATEN var (`legal.route.ts SUPPORT_EMAIL`),
+ * yalnız görünmüyordu. Ortak footer her sayfada olduğu için tek yere yazmak
+ * altı URL'i birden kapatır.
+ */
+const SUPPORT_EMAIL = 'support@cryptohighway.app';
+
+const FOOTER: Record<Lang, { links: Array<[string, string]>; sig: string; contact: string }> = {
   en: {
     links: [
       ['/privacy', 'Privacy Policy'],
       ['/terms', 'Terms of Use'],
     ],
     sig: 'CryptoHighway · a Pcs Yazılım game',
+    contact: `Support: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a> — we read every message.`,
   },
   tr: {
     links: [
@@ -67,6 +87,7 @@ const FOOTER: Record<Lang, { links: Array<[string, string]>; sig: string }> = {
       ['/terms?lang=tr', 'Kullanım Şartları'],
     ],
     sig: 'CryptoHighway · bir Pcs Yazılım oyunu',
+    contact: `Destek: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a> — her mesajı okuyoruz.`,
   },
 };
 
@@ -218,7 +239,7 @@ ${alternatifler}
   <div class="lang"><a href="${altHref}">${altLabel}</a></div>
   <nav class="site">${nav}</nav>
 ${g.body}
-  <footer>${links}<br>${f.sig}</footer>
+  <footer>${links}<br>${f.contact}<br>${f.sig}</footer>
 </div>
 ${g.script ?? ''}
 </body>
