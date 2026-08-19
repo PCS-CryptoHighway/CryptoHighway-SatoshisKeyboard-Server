@@ -4,6 +4,15 @@ import logger from "../core/config/logger";
 import cron from "node-cron";
 import { withoutBots } from "../features/bots/bot.identity";
 import { getExcludedRewardUserIds } from "../features/user/account-link.guard";
+import { resolvePeriodDates } from "../utils/time";
+import type { LeaderboardPeriodType } from "@prisma/client";
+
+/**
+ * Bu worker'ın dağıtım defterindeki kimliği. `LeaderboardRewardDistribution`
+ * modelinde `leaderboardId` bir FK DEĞİL düz `String` — yani LFA bu deftere
+ * migration'sız yazabilir ve DB tabanlı yolun disiplinini paylaşabilir.
+ */
+const LFA_BOARD_ID = 'lfa';
 
 /**
  * LFA Leaderboard Reward Worker
@@ -58,7 +67,7 @@ async function getLeaderboardRanking(leaderboardKey: string): Promise<string[]> 
 /**
  * Grants a random item to the user based on the reward tier.
  */
-async function grantRewardItem(userId: string, tier: RewardTier): Promise<void> {
+async function grantRewardItem(userId: string, tier: RewardTier): Promise<boolean> {
     try {
         let items;
         if (tier.consumableOnly) {
@@ -79,7 +88,7 @@ async function grantRewardItem(userId: string, tier: RewardTier): Promise<void> 
 
         if (items.length === 0) {
             logger.warn(`[LFA Reward] No items available for tier ${tier.tierName}`);
-            return;
+            return false;
         }
 
         const chosen = items[Math.floor(Math.random() * items.length)];
@@ -91,23 +100,100 @@ async function grantRewardItem(userId: string, tier: RewardTier): Promise<void> 
         });
 
         logger.info(`🏆 [LFA Reward] ${tier.tierName} item "${chosen.name}" granted to ${userId} (level: ${tier.level})`);
+        return true;
     } catch (err) {
+        // 🔴 HATA ARTIK YUTULMUYOR (2026-08-19). Eskiden bu fonksiyon
+        // `Promise<void>` dönüyordu ve çağıran BAŞARILI sanıyordu — sayacı
+        // koşulsuz artırıp "dağıtıldı" logu yazıyordu. Log YALAN söylüyordu.
         logger.error(`[LFA Reward] Failed to grant ${tier.tierName} item to ${userId}`, err);
+        return false;
     }
 }
 
 /**
  * Processes a single leaderboard: distributes rewards and resets.
  */
-async function processLeaderboardRewards(leaderboardKey: string, period: string): Promise<void> {
+export interface LfaRewardOutcome {
+    status: 'SKIPPED' | 'EMPTY' | 'COMPLETED' | 'COMPLETED_WITH_ERRORS' | 'FAILED';
+    rewarded: number;
+    failed: number;
+    /** Sıralama anahtarı gerçekten silindi mi (kanıt yok edildi mi). */
+    reset: boolean;
+}
+
+/**
+ * Bir lider tablosunu işler: ödülleri dağıtır, DEFTERE yazar, sonra sıfırlar.
+ *
+ * ═══ ÜÇ KUSUR BİRDEN BURADAYDI (2026-08-19, denetim 3/3 × 2 bulgu) ═══════
+ *
+ * 1. HATA YUTULUYORDU — `grantRewardItem` `void` dönüyordu, `rewarded++`
+ *    KOŞULSUZDU. Tüm dağıtım düşse bile log "80 oyuncuya dağıtıldı" derdi.
+ * 2. KANIT YOK EDİLİYORDU — `redisClient.del(leaderboardKey)` her hâlükârda
+ *    koşuyordu. Kimse ödül almasa bile o günün sıralaması geri dönülemez
+ *    biçimde siliniyordu; kim ne aldı/almadı sorusunun cevabı hiçbir yerde
+ *    yoktu (bu yolda defter kaydı da yazılmıyordu).
+ * 3. İDEMPOTENT DEĞİLDİ — tek "işlendi" işareti `del` çağrısının KENDİSİYDİ
+ *    ve grant'lardan SONRA, korumasız koşuyordu. `del` düşerse (Redis bir
+ *    saniyelik kesinti) zset dünkü üyeleri taşımaya devam eder ve ertesi
+ *    gece AYNI top-100'e İKİNCİ KEZ ödül verilir. `userItem.upsert` +
+ *    `increment: 1` her koşuda bir tane daha ekler; hiçbir idempotency
+ *    çapası (`applyMutationTx`/`idempotencyKey`) kullanılmıyordu.
+ *
+ * ═══ ONARIM: DEPONUN KENDİ DOĞRU DESENİ ═════════════════════════════════
+ * `leaderboard.reward.service.ts` bu işi ZATEN doğru yapıyor —
+ * `leaderboardRewardDistribution` defteri + `failedUserIds` + kısmi durum.
+ * LFA yolu o servisin DIŞINDA bırakılmış (`scheduler.ts`: `if (board === 'lfa') continue;`),
+ * yani bu worker LFA ödüllerinin TEK yolu ve disiplini paylaşmıyordu.
+ * Artık aynı deftere yazıyor (model `leaderboardId`i düz String tutuyor →
+ * migration gerekmez).
+ *
+ * SIRA ÖNEMLİ: defter `del`den ÖNCE yazılır. Tersi olsaydı `del` başarılı,
+ * defter başarısız olduğunda "bu dönem işlendi mi" sorusunun cevabı kalmazdı.
+ *
+ * VE HİÇBİR ŞEY TESLİM EDİLEMEDİYSE SIRALAMA SİLİNMEZ: defter COMPLETED
+ * yazılmaz, anahtar durur, bir sonraki koşu yeniden dener. Kanıtı yok etmek,
+ * kaybı ölçülemez kılmanın en pahalı biçimidir.
+ */
+async function processLeaderboardRewards(
+    leaderboardKey: string,
+    period: string,
+    periodTypeParam: 'DAILY' | 'WEEKLY' | 'MONTHLY',
+    now: Date = new Date(),
+): Promise<LfaRewardOutcome> {
+    // Dönem, KAPANMIŞ olandır: cron 00:00'da koşar ve dünü ödüllendirir.
+    // Bir gün geri gitmek üç periyotta da doğru sonuç verir ve hafta-başı
+    // konvansiyonundan BAĞIMSIZDIR (Pazartesi 00:00 − 1 gün = kapanan haftanın
+    // son günü; `getUtcWeekStart` onu o haftanın başına eşler).
+    const hedefTarih = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const { periodType, periodStart } = resolvePeriodDates(periodTypeParam, hedefTarih);
+
     try {
         logger.info(`[LFA Reward] Processing ${period} leaderboard rewards...`);
-        
+
+        // ── İDEMPOTENCY ÇAPASI: bu dönem zaten kapandıysa DOKUNMA.
+        const defter = await prisma.leaderboardRewardDistribution.findUnique({
+            where: {
+                leaderboardId_periodType_periodStart: {
+                    leaderboardId: LFA_BOARD_ID,
+                    periodType: periodType as LeaderboardPeriodType,
+                    periodStart,
+                },
+            },
+        });
+        if (defter && defter.status !== 'FAILED') {
+            logger.warn('[LFA Reward] bu dönem ZATEN işlenmiş — çift dağıtım engellendi', {
+                period,
+                periodStart: periodStart.toISOString(),
+                onceki: defter.status,
+            });
+            return { status: 'SKIPPED', rewarded: 0, failed: 0, reset: false };
+        }
+
         const rawRankedUserIds = await getLeaderboardRanking(leaderboardKey);
 
         if (rawRankedUserIds.length === 0) {
             logger.info(`[LFA Reward] ${period} leaderboard is empty, skipping.`);
-            return;
+            return { status: 'EMPTY', rewarded: 0, failed: 0, reset: false };
         }
 
         // BOT AYRIMI — botlar sıralamada GÖRÜNÜR ama ödül dağıtımında YOKTUR.
@@ -129,6 +215,7 @@ async function processLeaderboardRewards(leaderboardKey: string, period: string)
         }
 
         let rewarded = 0;
+        const failedUserIds: string[] = [];
         for (let i = 0; i < Math.min(rankedUserIds.length, 100); i++) {
             const rank = i + 1;
             const userId = rankedUserIds[i];
@@ -136,18 +223,90 @@ async function processLeaderboardRewards(leaderboardKey: string, period: string)
             const tier = REWARD_TABLE.find(t => rank >= t.rankStart && rank <= t.rankEnd);
             if (!tier) continue;
 
-            await grantRewardItem(userId, tier);
-            rewarded++;
+            // Sayaç artık GERÇEKLEŞENİ sayıyor.
+            if (await grantRewardItem(userId, tier)) rewarded++;
+            else failedUserIds.push(userId);
         }
 
-        // Reset the leaderboard
-        await redisClient.del(leaderboardKey);
+        // ── HİÇBİR ŞEY TESLİM EDİLEMEDİYSE: defteri COMPLETED yazma, anahtarı SİLME.
+        if (rewarded === 0 && failedUserIds.length > 0) {
+            await yazDefter(periodType, periodStart, 'FAILED', { rewarded, failedUserIds });
+            logger.error('[LFA Reward] TEK BİR ödül bile verilemedi — sıralama KORUNDU, dönem FAILED', {
+                period,
+                denenen: failedUserIds.length,
+            });
+            return { status: 'FAILED', rewarded: 0, failed: failedUserIds.length, reset: false };
+        }
 
-        logger.info(`[LFA Reward] ${period} rewards distributed to ${rewarded} players. Leaderboard reset.`);
+        const durum = failedUserIds.length > 0 ? 'COMPLETED_WITH_ERRORS' : 'COMPLETED';
+        // ⚠ DEFTER `del`DEN ÖNCE — sıra tersine çevrilirse "bu dönem işlendi mi"
+        // sorusunun cevabı kaybolur ve ertesi gün çift dağıtım riski doğar.
+        await yazDefter(periodType, periodStart, durum, { rewarded, failedUserIds });
+
+        // Reset the leaderboard
+        let reset = false;
+        try {
+            await redisClient.del(leaderboardKey);
+            reset = true;
+        } catch (err) {
+            // Defter zaten yazıldı → bu dönem bir daha ödüllendirilmez.
+            // Ama zset dünün üyelerini taşımaya devam eder ve SONRAKİ dönem
+            // onları yeniden sıralamada gösterir. Sessiz kalmaz.
+            logger.error('[LFA Reward] sıralama sıfırlanamadı — SONRAKİ dönem bayat üye taşıyabilir', {
+                period,
+                leaderboardKey,
+                err,
+            });
+            await yazDefter(periodType, periodStart, durum, { rewarded, failedUserIds, resetFailed: true });
+        }
+
+        logger.info(
+            `[LFA Reward] ${period}: ${rewarded} verildi, ${failedUserIds.length} başarısız, reset=${reset}`,
+        );
+        return { status: durum, rewarded, failed: failedUserIds.length, reset };
     } catch (err) {
         logger.error(`[LFA Reward] Critical error processing ${period} leaderboard`, err);
+        return { status: 'FAILED', rewarded: 0, failed: 0, reset: false };
     }
 }
+
+/** Dağıtım defteri — DB tabanlı yolla AYNI tablo, aynı sözleşme. */
+async function yazDefter(
+    periodType: string,
+    periodStart: Date,
+    status: string,
+    meta: Record<string, unknown>,
+): Promise<void> {
+    try {
+        await prisma.leaderboardRewardDistribution.upsert({
+            where: {
+                leaderboardId_periodType_periodStart: {
+                    leaderboardId: LFA_BOARD_ID,
+                    periodType: periodType as LeaderboardPeriodType,
+                    periodStart,
+                },
+            },
+            update: { status, meta: meta as never, processedAt: new Date() },
+            create: {
+                leaderboardId: LFA_BOARD_ID,
+                periodType: periodType as LeaderboardPeriodType,
+                periodStart,
+                status,
+                meta: meta as never,
+            },
+        });
+    } catch (err) {
+        // Defter yazılamazsa idempotency çapası YOK demektir — bu sessiz
+        // kalamaz, çünkü bir sonraki koşu çift dağıtım yapabilir.
+        logger.error('[LFA Reward] DEFTER YAZILAMADI — çift dağıtım koruması bu dönem için YOK', {
+            periodType,
+            periodStart: periodStart.toISOString(),
+            err,
+        });
+    }
+}
+
+export const __processLeaderboardRewardsForTest = processLeaderboardRewards;
 
 /**
  * Starts the LFA Leaderboard Reward cron jobs.
@@ -159,18 +318,18 @@ export const startLFALeaderboardRewardWorker = () => {
     // Daily: Every day at 00:00 UTC
     cron.schedule('0 0 * * *', async () => {
         logger.info('[LFA Reward] Daily reset triggered');
-        await processLeaderboardRewards('lfa:leaderboard:daily', 'Daily');
+        await processLeaderboardRewards('lfa:leaderboard:daily', 'Daily', 'DAILY');
     }, { timezone: 'UTC' });
 
     // Weekly: Every Monday at 00:00 UTC
     cron.schedule('0 0 * * 1', async () => {
         logger.info('[LFA Reward] Weekly reset triggered');
-        await processLeaderboardRewards('lfa:leaderboard:weekly', 'Weekly');
+        await processLeaderboardRewards('lfa:leaderboard:weekly', 'Weekly', 'WEEKLY');
     }, { timezone: 'UTC' });
 
     // Monthly: 1st of each month at 00:00 UTC
     cron.schedule('0 0 1 * *', async () => {
         logger.info('[LFA Reward] Monthly reset triggered');
-        await processLeaderboardRewards('lfa:leaderboard:monthly', 'Monthly');
+        await processLeaderboardRewards('lfa:leaderboard:monthly', 'Monthly', 'MONTHLY');
     }, { timezone: 'UTC' });
 };

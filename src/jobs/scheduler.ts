@@ -144,31 +144,51 @@ export const initializeJobs = () => {
       logger.info('cron:leaderboard.rewards.triggered', {
         time: new Date().toISOString(),
       });
+      const basarisiz: Array<{ board: string; tip: string; status: string }> = [];
+      /** Bugün hangi periyotlar dağıtılmalı — tek yerde, tek kere hesaplanır. */
+      const periyotlar = (): Array<['DAILY' | 'WEEKLY' | 'MONTHLY', boolean]> => {
+        const today = new Date();
+        const yest = new Date(today);
+        yest.setDate(yest.getDate() - 1);
+        return [
+          ['DAILY', true],
+          ['WEEKLY', yest.getUTCDay() === 0],
+          ['MONTHLY', today.getUTCDate() === 1],
+        ];
+      };
       for (const board of ACTIVE_LEADERBOARDS) {
         // LFA ödülleri YALNIZCA lfa-leaderboard-reward.worker.ts'te dağıtılır (00:00).
         // 'lfa' burada (00:05) da dağıtılırsa ÇİFT ödül olur — audit CRITICAL fix.
         // (Aşağıdaki satır 156 yorumu zaten bu niyeti belirtiyordu ama döngü 'lfa'yı
         // atlamıyordu.)
         if (board === 'lfa') continue;
-        await distributeLeaderboardRewards(board, 'DAILY', 1);
-
-        const today = new Date();
-        const yest = new Date(today);
-        yest.setDate(yest.getDate() - 1);
-
-        if (yest.getUTCDay() === 0) {
-          await distributeLeaderboardRewards(board, 'WEEKLY', 1);
-        }
-
-        if (today.getUTCDate() === 1) {
-          await distributeLeaderboardRewards(board, 'MONTHLY', 1);
+        // 🔴 DÖNÜŞ DEĞERİ OKUNUR (2026-08-19). `distributeLeaderboardRewards`
+        // FIRLATMAZ — hatayı `{ status: 'FAILED' }` olarak DÖNDÜRÜR ve o dönüş
+        // atılıyordu. Sonuç: başarısız bir dağıtım koşulsuz "completed" diye
+        // loglanıyor, defter satırı hiç yazılmadığı için de ertesi günkü koşu
+        // FARKLI bir `periodStart` hedefliyordu → kaçırılan gün BİR DAHA
+        // denenmiyordu. Sessiz kaybın tam tanımı.
+        for (const [tip, kosul] of periyotlar()) {
+          if (!kosul) continue;
+          const r = await distributeLeaderboardRewards(board, tip, 1);
+          if (r?.status && r.status !== 'COMPLETED') {
+            basarisiz.push({ board, tip, status: r.status });
+          }
         }
       }
       // Note: LFA leaderboard cycle reset and rewards are handled by lfa-leaderboard-reward.worker.ts
 
-      logger.info('cron:leaderboard.rewards.completed', {
-        time: new Date().toISOString(),
-      });
+      if (basarisiz.length > 0) {
+        // "completed" DEMEZ — çünkü olmadı. Operasyon bu satırı arar.
+        logger.error('cron:leaderboard.rewards.incomplete', {
+          time: new Date().toISOString(),
+          basarisiz,
+        });
+      } else {
+        logger.info('cron:leaderboard.rewards.completed', {
+          time: new Date().toISOString(),
+        });
+      }
     },
     {
       timezone: 'UTC',
