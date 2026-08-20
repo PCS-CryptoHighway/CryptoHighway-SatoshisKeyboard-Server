@@ -21,6 +21,13 @@
  */
 import prisma from '../../core/config/db';
 
+/**
+ * Devir yaklaşma ufku — `storefront-guard.SEZON_DEVIR_UYARI_MS` ile AYNI
+ * değer (7 gün). İki kapı aynı olayı farklı eşikten görürse hangisinin
+ * haklı olduğu tartışılır; aynı eşikten görsünler.
+ */
+const UFUK_MS = 7 * 24 * 60 * 60 * 1000;
+
 export type Bulgu = { agir: boolean; baslik: string; kanit: string; duzeltme?: string };
 
 const saat = (ms: number) => (ms / 3_600_000).toFixed(1);
@@ -114,9 +121,29 @@ export async function seasonChainFindings(
       .sort((a, b) => +a.startsAt - +b.startsAt)[0];
 
     if (!ardil) {
+      // ── ŞİDDET UFKA BAĞLI (2026-08-20) ─────────────────────────────────
+      // Bulgu ASLA gizlenmez; yalnız AĞIRLIĞI devre kalan süreye bağlanır.
+      //
+      // 🔴 SEBEP, AYNI GÜN YAŞANARAK ÖĞRENİLDİ: bu bulgu koşulsuz `agir`di,
+      // yani devre 29 gün varken de canlı bir kesintiyle AYNI şiddetteydi ve
+      // `/health`i bir ay boyunca `degraded` tutuyordu. Aynı turda bitmiş
+      // sezon pass'ini kapatırken yazdığım gerekçe birebir bunu yasaklıyor:
+      // *"kalıcı `degraded` bir sağlık sinyalini gürültüye çevirir; gürültülü
+      // sinyal göz ardı edilir ve BİR SONRAKİ gerçek ihlal onun içinde
+      // kaybolur."* Kendi kuralımı kendi alarmımda çiğniyordum.
+      //
+      // ⚠ ZAYIFLATMA DEĞİL: ufuk İÇİNDE hâlâ `agir` — Sezon 1'i sessizce
+      // kapatan vakayı bu alarm yakalar. Ufuk DIŞINDA da GÖRÜNÜR kalır
+      // (bulgu listesinde, başlığıyla) — yalnız `/health` özetini kırmızıya
+      // boyamaz. Eşik uydurulmadı: `storefront-guard`ın kendi
+      // `SEZON_DEVIR_UYARI_MS`i (7 gün) ile AYNI.
+      const kalanMs = +aktif.endsAt - +now;
+      const ufukIcinde = kalanMs <= UFUK_MS;
       bulgular.push({
-        agir: true,
-        baslik: 'ARDIL SEZON YOK — devir gecesinde gelir hattı SÜRESİZ kararır',
+        agir: ufukIcinde,
+        baslik: ufukIcinde
+          ? 'ARDIL SEZON YOK — devir gecesinde gelir hattı SÜRESİZ kararır'
+          : `ARDIL SEZON YOK (planlama) — devre ${saat(kalanMs)} sa var, ufuk ${UFUK_MS / 3600000} sa`,
         kanit: `${aktif.code} ${aktif.endsAt.toISOString()} tarihinde bitiyor, SCHEDULED ardıl yok`,
         duzeltme: 'Sezon seed edilir; `premiumPackKey` + ASC ürünü ZİNCİRİYLE birlikte.',
       });

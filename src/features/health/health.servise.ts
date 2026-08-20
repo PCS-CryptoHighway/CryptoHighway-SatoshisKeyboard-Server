@@ -135,7 +135,12 @@ export function __setMailStatusForTest(v: PostaDurum | null, zaman = Date.now())
  */
 type SezonDurum = {
   ok: boolean;
-  status: 'ok' | 'issues' | 'unknown';
+  /**
+   * `planned` (2026-08-20): bulgu VAR ama bugünün olayı DEĞİL — devre ufuk
+   * kadar süre var. `ok: true` taşır, yani `/health` özetini degraded YAPMAZ;
+   * bulgu yine de `season` bloğunda başlığıyla GÖRÜNÜR.
+   */
+  status: 'ok' | 'issues' | 'unknown' | 'planned';
   count?: number;
   first?: string;
   ranAt?: string;
@@ -153,17 +158,34 @@ async function sezonTazele(): Promise<void> {
     sezonSon =
       bulgular.length === 0
         ? { ok: true, status: 'ok', ranAt: new Date().toISOString() }
-        : {
-            ok: false,
-            status: 'issues',
-            count: bulgular.length,
-            // İLK bulgunun başlığı basılır: "issues: 3" demek müdahale
-            // ettirmez, NE olduğunu söylemek ettirir.
-            first: bulgular[0].baslik,
-            ranAt: new Date().toISOString(),
-          };
-    if (!sezonSon.ok) {
+        : (() => {
+            // ── AĞIR ↔ PLANLAMA AYRIMI (2026-08-20) ────────────────────
+            // Bulgu ASLA gizlenmez; ama `/health` özetini yalnız AĞIR olan
+            // kırmızıya boyar. Sebep aynı turda yaşandı: ardıl-sezon bulgusu
+            // devre 29 gün varken de canlı kesintiyle aynı şiddetteydi ve
+            // `/health` bir AY boyunca `degraded` kalacaktı — kalıcı degraded
+            // bir sinyali gürültüye çevirir ve bir sonraki GERÇEK ihlal onun
+            // içinde kaybolur.
+            const agirlar = bulgular.filter(b => b.agir);
+            const varsayilan = {
+              count: bulgular.length,
+              // İLK bulgunun başlığı basılır: "issues: 3" demek müdahale
+              // ettirmez, NE olduğunu söylemek ettirir.
+              first: (agirlar[0] ?? bulgular[0]).baslik,
+              ranAt: new Date().toISOString(),
+            };
+            return agirlar.length > 0
+              ? { ok: false, status: 'issues' as const, ...varsayilan }
+              // `planned`: iş VAR ve görünür, ama bugünün olayı DEĞİL.
+              // `ok: true` — çünkü sistem sağlıklı; eksik olan bir SEED.
+              : { ok: true, status: 'planned' as const, ...varsayilan };
+          })();
+    // Log yalnız AĞIR bulguda `error` seviyesinde — `planned` bir uyarıdır,
+    // hata değil; error kanalını doldurursa gerçek hatalar görünmez olur.
+    if (sezonSon && !sezonSon.ok) {
       logger.error('health.season.issues', { count: bulgular.length, bulgular });
+    } else if (sezonSon?.status === 'planned') {
+      logger.warn('health.season.planned', { count: bulgular.length, first: sezonSon.first });
     }
   } catch (error: any) {
     sezonSon = { ok: false, status: 'issues', count: -1, first: `denetim düştü: ${error?.message}`, ranAt: new Date().toISOString() };

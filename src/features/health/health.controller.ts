@@ -64,7 +64,10 @@ export async function health(_req: Request, res: Response) {
   // sağlıklı, oyun oynanır) ama `status` DÜŞER — çünkü zincir koptuğunda
   // Highway Pass, kataloğun TEK tekrarlanan gelir hattı, kararır ve bu
   // 2026-07'de bir kez SESSİZCE yaşandı. `unknown` da degraded sayılır.
-  const seasonOk = season.status === 'ok';
+  // `planned` de SAĞLIKLI sayılır: sistemde bir kusur yok, eksik olan bir
+  // SEED ve devre daha ufuk kadar var. Bulgu `season` bloğunda GÖRÜNÜR
+  // kalır — üst `status`u kırmızıya boyamaz. (2026-08-20)
+  const seasonOk = season.status === 'ok' || season.status === 'planned';
   const audit = getStorefrontAudit();
   const storefrontViolations = audit?.violations.length ?? 0;
   const storefrontRan = audit !== null;
@@ -101,7 +104,9 @@ export async function health(_req: Request, res: Response) {
       ? { status: 'ok', ranAt: season.ranAt }
       : season.status === 'unknown'
         ? { status: 'unknown', why: 'denetim henüz koşmadı — bir sonraki çağrıda taze olur' }
-        : { status: 'issues', count: season.count, first: season.first, ranAt: season.ranAt },
+        // `planned` GÖRÜNÜR kalır — yalnız üst `status`u degraded YAPMAZ.
+        // Gizlemek ile önceliklendirmek farklı şeylerdir.
+        : { status: season.status, count: season.count, first: season.first, ranAt: season.ranAt },
     timestamp: new Date().toISOString(),
   });
 }

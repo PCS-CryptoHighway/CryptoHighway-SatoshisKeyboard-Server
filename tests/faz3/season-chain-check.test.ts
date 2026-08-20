@@ -127,6 +127,42 @@ describe('sezon zinciri nöbeti', () => {
     expect(basliklar(await denetle())).toMatch(/ARDIL SEZON YOK/);
   });
 
+  /**
+   * ═══ ŞİDDET UFKA BAĞLI — ama BULGU ASLA KAYBOLMAZ (2026-08-20) ═════════
+   * Bu alarm koşulsuz `agir`di ve `/health`i devre 29 gün varken bile bir AY
+   * boyunca `degraded` tutacaktı. Kalıcı degraded bir sinyali gürültüye
+   * çevirir. Aşağıdaki İKİ test birlikte okunur: biri alarmın hâlâ ATEŞ
+   * ETTİĞİNİ, diğeri ufuk dışında GÖRÜNÜR KALDIĞINI çiviler. İkisi olmadan
+   * bu değişiklik bir zayıflatma olurdu.
+   */
+  it('🔴 UFUK İÇİNDE (7 günden az) — alarm AĞIR, zayıflamadı', async () => {
+    await prisma.seasonDefinition.deleteMany({ where: { code: 'test_season_2' } });
+    // Devre 21 saat var → ufuk içinde.
+    const b = await seasonChainFindings(SIMDI, true);
+    const ardil = b.find(x => /ARDIL SEZON YOK/.test(x.baslik))!;
+    expect(ardil).toBeDefined();
+    expect(ardil.agir).toBe(true);
+    expect(ardil.baslik).not.toMatch(/planlama/);
+  });
+
+  it('UFUK DIŞINDA (7 günden fazla) — bulgu GÖRÜNÜR ama ağır DEĞİL', async () => {
+    await prisma.seasonDefinition.deleteMany({ where: { code: 'test_season_2' } });
+    // Aktif sezonun bitişini 30 gün ileri al → devre çok var.
+    await prisma.seasonDefinition.updateMany({
+      where: { code: 'test_season_1' },
+      data: { endsAt: new Date(+SIMDI + 30 * 24 * 3_600_000) },
+    });
+    const b = await seasonChainFindings(SIMDI, true);
+    const ardil = b.find(x => /ARDIL SEZON YOK/.test(x.baslik))!;
+    // 🔴 EN ÖNEMLİ SATIR: bulgu HÂLÂ VAR. Gizlemek ile önceliklendirmek
+    // farklı şeylerdir; bu değişiklik yalnız ikincisini yapar.
+    expect(ardil).toBeDefined();
+    expect(ardil.agir).toBe(false);
+    expect(ardil.baslik).toMatch(/planlama/);
+    // Ve kanıt satırı hangi sezonun ne zaman bittiğini SÖYLEMEYE devam eder.
+    expect(ardil.kanit).toMatch(/test_season_1/);
+  });
+
   it('🔴 HALKA 2b — zincirde BOŞLUK varsa yakalar', async () => {
     // Ardıl, aktif bittikten 3 saat SONRA başlıyor → 3 saat sezonsuz.
     await prisma.seasonDefinition.updateMany({
