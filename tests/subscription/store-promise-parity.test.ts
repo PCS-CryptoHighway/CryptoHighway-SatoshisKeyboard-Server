@@ -169,3 +169,138 @@ describe('Mağaza sözü ↔ sunucu gerçeği', () => {
     }
   });
 });
+
+/**
+ * ═══ MASTER + SCROLL EKSENLERİ (2026-08-20 · GEREK-1247 ölçümünden doğdu) ══
+ *
+ * 🔴 İDDİA ÇÜRÜDÜ, AMA ÖLÇÜM DAHA İYİSİNİ BULDU.
+ * Doğrulama turu "aylık grant, ilk-ay grant'ı ile item/master ekseninde
+ * EŞİTLENMEMİŞ" dedi. Ölçüt YANLIŞ: kademe farkı BİLİNÇLİ ve mağaza metni
+ * bunu DOĞRU söylüyor (`ultimate.em3` = "APS + Fire Master", "all Masters"
+ * DEĞİL). Yani ortada kırık bir söz yok — [[feedback-ham-sayi-yaniltir]].
+ *
+ * AMA ölçüm şunu buldu: bu dosyada `masters` kelimesi **HİÇ geçmiyordu**.
+ * Yani `TIER_GRANTS[*].monthly.masters` değiştirilse mağaza eski vaadi
+ * söylemeye devam eder ve **HİÇBİR ŞEY KIRILMAZDI** — `eb34e8e`'nin birebir
+ * sınıfı (yedi yüzey 10M derken sunucu 250K veriyordu, katalogdaki en pahalı
+ * ürün 40× yanlış beyan edildi). İddianın ÖNERDİĞİ düzeltme bu boşluğa
+ * doğrudan düşerdi.
+ *
+ * ⚠ ANAHTAR İNDEKSİNE BAĞLANMAZ: master satırı Pro'da `em3`, Premium'da
+ * HİÇ YOK. Kartın BÜTÜNÜ okunur — çünkü oyuncuya verilen söz kartın
+ * kendisidir, tek bir anahtar değil. İndekse bağlamak, bir satır eklendiği
+ * gün kapıyı sessizce başka bir cümleye bakar hâle getirirdi.
+ */
+
+/** Bir kademenin em1..em6 satırlarını birleştirir — kart = tek söz. */
+function kartMetni(ad: string): string {
+  return [1, 2, 3, 4, 5, 6]
+    .map(i => anahtar(`subs.${ad}.em${i}`))
+    .filter((s): s is string => s !== null)
+    .join(' · ');
+}
+
+/** Mağaza dilindeki master adı → sunucu itemCode'u. */
+const MASTER_SOZLUGU: Array<{ desen: RegExp; kod: string }> = [
+  { desen: /\bAPS\b/i, kod: 'APS_MASTER' },
+  { desen: /\bFire\b/i, kod: 'FIRE_MASTER' },
+  { desen: /\bOmegatsu\b/i, kod: 'OMEGATSU_MASTER' },
+  { desen: /\bUltimate Master\b/i, kod: 'ULTIMATE_MASTER' },
+  { desen: /\bRefine\b/i, kod: 'REFINE_MASTER' },
+  { desen: /\bAtack\b|\bAttack\b/i, kod: 'ATACK_MASTER' },
+];
+
+/** Kartta ADI GEÇEN master'lar — yalnız "Master" kelimesini taşıyan parçadan. */
+function kartinVaatEttigiMasterlar(ad: string): Set<string> {
+  const parcalar = kartMetni(ad)
+    .split('·')
+    .filter(p => /master/i.test(p));
+  const bulunan = new Set<string>();
+  for (const p of parcalar) {
+    for (const { desen, kod } of MASTER_SOZLUGU) if (desen.test(p)) bulunan.add(kod);
+  }
+  return bulunan;
+}
+
+describe('Mağaza sözü ↔ sunucu gerçeği — MASTER ekseni', () => {
+  it('nöbet gerçekten okuyor — vakum koruması', () => {
+    if (!varMi) {
+      console.warn('⚠ ATLANDI: iOS metni yok. Bu bir "0 ihlal" DEĞİLDİR.');
+      return;
+    }
+    // Kartlar boş dönerse aşağıdaki her test anlamsızca yeşil kalırdı.
+    expect(kartMetni('ultimate').length).toBeGreaterThan(20);
+    expect(kartinVaatEttigiMasterlar('ultimate').size).toBeGreaterThan(0);
+    // Sözlük gerçekten eşliyor mu (desen körse eşleşme hep boş çıkar).
+    expect(kartinVaatEttigiMasterlar('pro')).toEqual(new Set(['APS_MASTER']));
+  });
+
+  KADEMELER.forEach(({ seviye, ad }) => {
+    it(`${ad.toUpperCase()} aylık: kartın saydığı master'lar = sunucunun verdikleri`, () => {
+      if (!varMi) return;
+      const vaat = kartinVaatEttigiMasterlar(ad);
+      const verilen = new Set(TIER_GRANTS[seviye].monthly.masters.map(m => m.itemCode));
+      // Yön ÇİFT TARAFLI (bu dosyanın kendi doktrini): eksik vermek sözü
+      // BOZAR; fazla vermek de kademe farkını yalan yapar — üst kademe
+      // "sende bu var" derken alt kademe de veriyorsa kart yalan söylüyordur.
+      expect({ kademe: ad, vaat: [...vaat].sort(), verilen: [...verilen].sort() }).toMatchObject({
+        vaat: [...verilen].sort(),
+      });
+    });
+  });
+
+  it('ULTIMATE master seviyesi: kart "Paragon" diyorsa sunucu ≥10 verir', () => {
+    if (!varMi) return;
+    const parca = kartMetni('ultimate')
+      .split('·')
+      .find(p => /master/i.test(p))!;
+    expect(parca.toLowerCase()).toContain('paragon');
+    const seviyeler = TIER_GRANTS[4].monthly.masters.map(m => m.level);
+    expect(seviyeler.length).toBeGreaterThan(0);
+    expect(Math.min(...seviyeler)).toBeGreaterThanOrEqual(10);
+  });
+
+  it('PRO master seviyesi: kart "+0" der, "Paragon" DEMEZ → sunucu 0 verir', () => {
+    if (!varMi) return;
+    const parca = kartMetni('pro')
+      .split('·')
+      .find(p => /master/i.test(p))!;
+    expect(parca.toLowerCase()).not.toContain('paragon');
+    const seviyeler = TIER_GRANTS[3].monthly.masters.map(m => m.level);
+    expect(Math.max(...seviyeler)).toBe(0);
+  });
+});
+
+describe('Mağaza sözü ↔ sunucu gerçeği — SCROLL ekseni', () => {
+  /** "15x Boost Scroll + 10x Copy Scroll" → {boost:15, copy:10} */
+  function kartinVaatEttigiScrollar(ad: string): { boost: number; copy: number } | null {
+    const parca = kartMetni(ad)
+      .split('·')
+      .find(p => /boost scroll/i.test(p));
+    if (!parca) return null;
+    const b = /(\d+)\s*x?\s*Boost/i.exec(parca);
+    const c = /(\d+)\s*x?\s*Copy/i.exec(parca);
+    return b && c ? { boost: Number(b[1]), copy: Number(c[1]) } : null;
+  }
+
+  it('nöbet gerçekten ayrıştırıyor — vakum koruması', () => {
+    if (!varMi) return;
+    // Dört kademenin DÖRDÜ de bir scroll satırı taşımalı; biri kaybolursa
+    // aşağıdaki döngü onu sessizce atlar ve kapı hiçbir şey ölçmemiş olur.
+    KADEMELER.forEach(({ ad }) => expect(kartinVaatEttigiScrollar(ad)).not.toBeNull());
+    expect(kartinVaatEttigiScrollar('ultimate')).toEqual({ boost: 15, copy: 10 });
+  });
+
+  KADEMELER.forEach(({ seviye, ad }) => {
+    it(`${ad.toUpperCase()} aylık: kartın yazdığı scroll sayıları = sunucunun verdiği`, () => {
+      if (!varMi) return;
+      const vaat = kartinVaatEttigiScrollar(ad);
+      if (!vaat) throw new Error(`${ad}: scroll satırı bulunamadı (üstteki vakum testi de düşmeli)`);
+      expect({
+        kademe: ad,
+        boost: TIER_GRANTS[seviye].monthly.boostScrolls,
+        copy: TIER_GRANTS[seviye].monthly.copyScrolls,
+      }).toMatchObject({ boost: vaat.boost, copy: vaat.copy });
+    });
+  });
+});
