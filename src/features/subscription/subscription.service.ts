@@ -97,7 +97,15 @@ export const processAppleWebhook = async (body: { signedPayload: string }) => {
         // SUBSCRIBED / RENEWAL_EXTENDED de aynı yolu kullanır; FIRST_PURCHASE
         // ilk satın alımda purchaseSubscription tarafından çağrıldı, burası monthly tick.
         if (decodedPayload.notificationType === NotificationTypeV2.DID_RENEW) {
-          await applyMonthlyGrantForOriginalTx(originalTransactionId, newExpiresAt);
+          // 🔴 `newExpiresAt` GEÇİLİYORDU — o GELECEK dönemin BİTİŞİ (2026-08-21).
+          // `applyMonthlyGrantForOriginalTx` parametreyi doğrudan `now` yerine
+          // koyup `computeMonthIndex(çapa, at)` çağırıyor; gelecek bir tarih
+          // vermek her ödemenin index'ini BİR İLERİ talep ettiriyordu.
+          // Doğrusu ödemenin GERÇEKLEŞTİĞİ an: Apple'ın `purchaseDate`i, yoksa şimdi.
+          const odemeAni = transactionInfo.purchaseDate
+            ? new Date(Number(transactionInfo.purchaseDate))
+            : new Date();
+          await applyMonthlyGrantForOriginalTx(originalTransactionId, odemeAni);
         }
         break;
 

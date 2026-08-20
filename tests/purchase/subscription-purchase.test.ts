@@ -298,13 +298,35 @@ describe('POST /subscriptions/purchase — lapse sonrası dönüş', () => {
     expect(monthlies.map(m => m.monthIndex)).toEqual([1, 2]);
 
     // 3) Çapa kuruldu ve sayaç monoton devam edecek: bugün 2 üretir (az önce
-    //    verildi → cron atlar), gelecek ay 3 üretir (taze).
+    //    verildi → cron atlar), gelecek YILDÖNÜMÜNDE 3 üretir (taze).
+    //
+    // ⚠ BU İDDİA 2026-08-21'de DÜZELTİLDİ — eski hâli KUSURU KODLUYORDU:
+    //   const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 15);
+    //   expect(…, nextMonth).toBe(3);
+    // yani "sonraki takvim ayı = index+1, GÜNÜ ne olursa olsun". `computeMonthIndex`
+    // artık YILDÖNÜMÜ sayıyor (takvim sınırı değil), bu yüzden çapa ayın 21'iyse
+    // 15'i henüz index'i artırmaz — doğru cevap 2'dir. Testin NİYETİ (sayaç
+    // monoton devam eder, çakışma yok) korundu; ÖLÇÜSÜ düzeltildi.
+    //
+    // Ayrıca yerel `new Date(y, m, d)` yerine UTC kullanılıyor: fonksiyon UTC
+    // okuyor, test yerel kuruyordu — TZ'ye göre kayan bir iddiaydı.
     const after = await prisma.userSubscription.findUniqueOrThrow({ where: { id: sub.id } });
     expect(after.grantAnchorAt).not.toBeNull();
+    const anchor = grantAnchorOf(after);
     const now = new Date();
-    expect(computeMonthIndex(grantAnchorOf(after), now)).toBe(2);
-    const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 15);
-    expect(computeMonthIndex(grantAnchorOf(after), nextMonth)).toBe(3);
+    expect(computeMonthIndex(anchor, now)).toBe(2);
+
+    // Yıldönümünden BİR GÜN ÖNCE hâlâ 2, yıldönümünde 3.
+    const ayEkle = (d: Date, k: number) => {
+      const y = d.getUTCFullYear();
+      const m = d.getUTCMonth() + k;
+      const sonGun = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+      return new Date(Date.UTC(y, m, Math.min(d.getUTCDate(), sonGun), 12));
+    };
+    const yildonumu = ayEkle(anchor, 3);
+    const oncekiGun = new Date(yildonumu.getTime() - 86400000);
+    expect(computeMonthIndex(anchor, oncekiGun)).toBe(2);
+    expect(computeMonthIndex(anchor, yildonumu)).toBe(3);
   }, 30000);
 
   it('lapse YOKSA (abonelik hâlâ aktif) ekstra grant verilmez — çift teslim yok', async () => {
