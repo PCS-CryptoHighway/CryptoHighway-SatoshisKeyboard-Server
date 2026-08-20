@@ -23,6 +23,24 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
     const userId = ctx.userId;
     // MİSAFİR B1: restore TESLİM yoludur — parası alınmış ürün kimin adına
     // geldiyse ona teslim edilir; burada kapı ASLA olmaz (para kaybı sınıfı).
+    //
+    // ⚠ ÖLÇÜLDÜ VE KAYDA GEÇTİ (2026-08-21) — AÇIK AMA BUGÜN ULAŞILAMAZ:
+    // Bu yol aboneliği ve ROLÜ geri veriyor, ama `grantTierRewards`ı HİÇ
+    // çağırmıyor (import bile edilmiyor). Yani ilk satın alma sunucuya hiç
+    // düşmemişse (istemci çöktü / yeniden kurulum) oyuncu restore eder,
+    // aboneliği ve rolü olur, ama HOŞ GELDİN PAKETİNİ ASLA ALMAZ — yukarıdaki
+    // kuralın kendi ihlali. `SubscriptionGrantReason.RESTORE` enum'u da tüm
+    // kod tabanında 0 çağrıya sahip (ölü).
+    //
+    // NEDEN ŞİMDİ DÜZELTİLMEDİ: bu uç YALNIZ Google (`PaymentProvider.GOOGLE`
+    // sabit, arama `googleProductId` ile) ve iOS istemcisi `/subscriptions/restore`
+    // ADRESİNİ HİÇ ÇAĞIRMIYOR (ölçüm: 0 isabet). Android yapılmıyor → bugün
+    // hiçbir oyuncu bu yoldan geçemez. Ulaşılamayan koda müdahale, kazanç
+    // olmadan risk ekler. **Apple restore hattı yazıldığı gün bu paragraf
+    // ilk okunacak yerdir:** doğru düzeltme `grantTierRewards(..., {
+    // reason: FIRST_PURCHASE, monthIndex: 0 })` çağırmaktır — RESTORE enum'u
+    // DEĞİL, çünkü FIRST_PURCHASE#0 satın alma yoluyla AYNI idempotency
+    // anahtarını paylaşır ve çifte teslimi yapısal olarak imkânsız kılar.
     const { purchaseToken, productId } = data;
 
     logger.debug('subscription.restore.start', { userId, productId });

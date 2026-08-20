@@ -100,6 +100,34 @@ export async function grantTierRewards(
   ctx: GrantContext,
   tx: Prisma.TransactionClient,
 ): Promise<GrantSummary | null> {
+  // ═══ 🔴 YARIŞ KİLİDİ — "önce OKU sonra YAZ" satın almayı düşürüyordu ═══
+  //
+  // Aşağıdaki idempotency kontrolü read-then-write'tır: eşzamanlı iki akış
+  // (03:00 cron + Apple DID_RENEW webhook, ya da lapse dönüşü + cron) ikisi
+  // de `existing`i BOŞ görür, ikisi de içeriği uygular, yazan ikinci taraf
+  // unique ihlali (P2002) alır.
+  //
+  // Cron'da bu yutulur, webhook'ta Apple retry'a düşer — ikisi de kabul
+  // edilebilir. AMA `purchaseSubscription` grant'ı SATIN ALMA
+  // TRANSACTION'ININ İÇİNDE çağırıyor (üç ayrı dal). Orada bir P2002
+  // abonelik satırının yazılmasını da GERİ ALIR: **para alınmış, abonelik
+  // yok.** Bu deponun en pahalı sınıfı.
+  //
+  // ⚠ NEDEN "create + P2002 yakala" DEĞİL (görünürdeki kolay çözüm):
+  // Postgres'te bir transaction içinde constraint ihlali transaction'ı
+  // ABORT eder; hatayı yakalasak da sonraki sorgular "current transaction
+  // is aborted" ile düşer. Yani o desen burada satın almayı yine öldürürdü.
+  // (`daily-return`'ün "yarışta kaybeden P2002 ile düşer" deseni ORADA
+  // doğrudur — kaybeden hiçbir şey yapmamış olur; burada kaybeden ÖDEMEDİR.)
+  //
+  // Desen icat edilmedi — bu deponun kendi ikinci deseni:
+  //   daily-return.service.ts → pg_advisory_xact_lock(hashtext(userId))
+  //   fightarena.service.ts   → pg_advisory_xact_lock(hashtext('fightarena:'+userId))
+  // Kilit transaction sonunda KENDİLİĞİNDEN düşer (xact), elle unlock yok.
+  // Serileşen ikinci akış `existing`i GÖRÜR ve temizce `null` döner.
+  const kilitAnahtari = `grant:${ctx.subscriptionId}:${ctx.reason}:${ctx.monthIndex}`;
+  await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${kilitAnahtari}))::text`;
+
   // 1. Idempotency check.
   const existing = await tx.subscriptionGrantLog.findUnique({
     where: {
