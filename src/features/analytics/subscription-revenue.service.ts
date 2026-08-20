@@ -60,6 +60,21 @@ export interface SubscriptionRevenue {
   mrrUnknownSubscriptions: number;
   /** Kademe kırılımı — merdivenin neresinin sattığı tek bakışta görünür. */
   byTier: Array<{ appleProductId: string; count: number; usdEach: number | null }>;
+  /**
+   * 🔴 `mrrUsd` bir TAHMİNDİR — katalog USD fiyatından hesaplanır.
+   * Oyuncu KENDİ para biriminde öder ve Apple bize gerçek tutarı bildirir;
+   * ama depoda DÖVİZ KURU YOK (ölçüldü: `exchangeRate|fxRate|toUsd` → 0 isabet),
+   * dolayısıyla ₺ bir ödeme USD toplamına ÇEVRİLEMEZ. Uydurma kur kullanmak,
+   * bu servisin engellemek için var olduğu hatanın ta kendisi olurdu.
+   * Bu yüzden ölçülen tutarlar ÇEVRİLMEZ — para birimine göre AYRI raporlanır.
+   */
+  mrrKaynak: 'KATALOG_TAHMINI';
+  /** Ölçülen (Apple'ın bildirdiği) tutarlar — para birimi başına, ÇEVRİLMEDEN. */
+  olculenByCurrency: Array<{ currency: string; count: number; toplamMilliunits: number }>;
+  /** Kaç aboneliğin son ödemesi ÖLÇÜLDÜ (tahmin değil). */
+  olculenAbonelik: number;
+  /** Kaç abonelik hâlâ KATALOG tahminiyle sayılıyor. */
+  tahminiAbonelik: number;
   mrrNote?: string;
 }
 
@@ -69,6 +84,11 @@ export interface AbonelikSatiri {
   /** NULL = süresiz (ömür-boyu hediye). Geçmiş bir tarih = ZOMBİ. */
   expiresAt: Date | null;
   storeProduct: { appleProductId: string } | null;
+  /**
+   * Bu abonelik için Apple'ın bildirdiği EN SON gerçek ödeme (varsa).
+   * `grantLogs`ten türer; yoksa tutar KATALOGDAN tahmin edilir.
+   */
+  sonOdeme?: { priceMilliunits: number; priceCurrency: string } | null;
 }
 
 /**
@@ -124,6 +144,24 @@ export function hesaplaAbonelikGeliri(
     fiyatliSatir += 1;
   }
 
+  // ── ÖLÇÜLEN TUTARLAR — para birimine göre, ÇEVRİLMEDEN ────────────────
+  // Kur olmadığı için toplama girmezler; ama GÖRÜNMEZ de olmazlar.
+  // "0 ölçülen" ile "hiç bakmadım" ayırt edilebilir olmalı.
+  const paraBirimi = new Map<string, { count: number; toplamMilliunits: number }>();
+  let olculen = 0;
+  for (const x of odemeli) {
+    const o = x.sonOdeme;
+    if (o == null || o.priceCurrency == null || o.priceMilliunits == null) continue;
+    olculen += 1;
+    const mevcut = paraBirimi.get(o.priceCurrency) ?? { count: 0, toplamMilliunits: 0 };
+    mevcut.count += 1;
+    mevcut.toplamMilliunits += o.priceMilliunits;
+    paraBirimi.set(o.priceCurrency, mevcut);
+  }
+  const olculenByCurrency = [...paraBirimi.entries()]
+    .map(([currency, v]) => ({ currency, ...v }))
+    .sort((a, b) => b.count - a.count);
+
   const byTier = [...sayac.entries()]
     .map(([appleProductId, count]) => ({
       appleProductId,
@@ -140,6 +178,10 @@ export function hesaplaAbonelikGeliri(
     mrrFromSubscriptions: fiyatliSatir,
     mrrUnknownSubscriptions: bilinmeyen,
     byTier,
+    mrrKaynak: 'KATALOG_TAHMINI' as const,
+    olculenByCurrency,
+    olculenAbonelik: olculen,
+    tahminiAbonelik: odemeli.length - olculen,
     mrrNote:
       bilinmeyen > 0
         ? `${bilinmeyen}/${odemeli.length} ödemeli aboneliğin fiyatı ÇÖZÜLEMEDİ ` +
@@ -160,7 +202,25 @@ export async function computeSubscriptionRevenue(): Promise<SubscriptionRevenue>
       originalTransactionId: true,
       expiresAt: true,
       storeProduct: { select: { appleProductId: true } },
+      // Tutarı ÖLÇÜLMÜŞ en son grant satırı (varsa) — tahmin yerine ölçüm.
+      grantLogs: {
+        where: { priceMilliunits: { not: null }, priceCurrency: { not: null } },
+        orderBy: { grantedAt: 'desc' },
+        take: 1,
+        select: { priceMilliunits: true, priceCurrency: true },
+      },
     },
   });
-  return hesaplaAbonelikGeliri(subs);
+  return hesaplaAbonelikGeliri(
+    subs.map(s => {
+      const g = s.grantLogs[0];
+      return {
+        ...s,
+        sonOdeme:
+          g?.priceMilliunits != null && g.priceCurrency
+            ? { priceMilliunits: g.priceMilliunits, priceCurrency: g.priceCurrency }
+            : null,
+      };
+    }),
+  );
 }

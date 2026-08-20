@@ -39,15 +39,22 @@ const SIMDI = new Date('2026-08-21T00:00:00Z');
 const GELECEK = new Date('2026-12-01T00:00:00Z');
 const GECMIS = new Date('2026-06-04T00:00:00Z');
 
-const odemeli = (appleProductId: string | null, i = 0, expiresAt: Date | null = GELECEK): AbonelikSatiri => ({
+const odemeli = (
+  appleProductId: string | null,
+  i = 0,
+  expiresAt: Date | null = GELECEK,
+  sonOdeme: { priceMilliunits: number; priceCurrency: string } | null = null,
+): AbonelikSatiri => ({
   originalTransactionId: `tx-${i}`,
   expiresAt,
   storeProduct: appleProductId ? { appleProductId } : null,
+  sonOdeme,
 });
 const hediye = (appleProductId: string, expiresAt: Date | null = null): AbonelikSatiri => ({
   originalTransactionId: null,
   expiresAt,
   storeProduct: { appleProductId },
+  sonOdeme: null,
 });
 
 describe('Abonelik geliri — tekrarlayan hat görünür', () => {
@@ -174,5 +181,72 @@ describe('🔴 ZOMBİ ABONELİK — status ACTIVE ama expiresAt GEÇMİŞ', () =
     const r = hesaplaAbonelikGeliri([hediye(BASIC, null), hediye(BASIC, null)], SIMDI);
     expect(r.zombieActive).toBe(0);
     expect(r.giftedActive).toBe(2);
+  });
+});
+
+/**
+ * ═══ ÖLÇÜM ↔ TAHMİN AYRIMI (2026-08-21) ═════════════════════════════════
+ *
+ * Apple ödemeyi oyuncunun PARA BİRİMİNDE bildirir (₺, €…). `mrrUsd` ise USD.
+ * Bu depoda DÖVİZ KURU YOK (ölçüldü: `exchangeRate|fxRate|toUsd` → 0 isabet).
+ * Dolayısıyla ölçülen tutar USD toplamına **ÇEVRİLEMEZ** — uydurma kur
+ * kullanmak, bu servisin engellemek için var olduğu hatanın ta kendisi olurdu.
+ *
+ * Sözleşme: `mrrUsd` bir TAHMİNDİR ve bunu SÖYLER (`mrrKaynak`); ölçülen
+ * tutarlar para birimine göre AYRI raporlanır, hiçbiri toplanmaz; kaç
+ * aboneliğin ölçüldüğü / tahmin edildiği ayrı sayılır.
+ */
+describe('🔴 ÖLÇÜM ↔ TAHMİN — kur yokken çevirmek YASAK', () => {
+  it('mrrUsd KAYNAĞINI SÖYLER — sayı tek başına "gerçek gelir" diye okunamaz', () => {
+    const r = hesaplaAbonelikGeliri([odemeli(ULTIMATE, 1)], SIMDI);
+    expect(r.mrrKaynak).toBe('KATALOG_TAHMINI');
+  });
+
+  it('🔴 ÖLÇÜLEN TUTAR mrrUsd\'ye KARIŞMAZ — ₺ ödeme USD toplamını kıpırdatmaz', () => {
+    const tahmin = hesaplaAbonelikGeliri([odemeli(ULTIMATE, 1)], SIMDI).mrrUsd;
+    const olculu = hesaplaAbonelikGeliri(
+      [odemeli(ULTIMATE, 1, GELECEK, { priceMilliunits: 1_499_000, priceCurrency: 'TRY' })],
+      SIMDI,
+    );
+    // 1.499.000 milliunit ₺ = ₺1.499 — USD toplamına GİRMEZ.
+    expect(olculu.mrrUsd).toBe(tahmin);
+  });
+
+  it('ÖLÇÜLEN TUTARLAR PARA BİRİMİNE GÖRE AYRI raporlanır (toplanmaz)', () => {
+    const r = hesaplaAbonelikGeliri(
+      [
+        odemeli(ULTIMATE, 1, GELECEK, { priceMilliunits: 1_499_000, priceCurrency: 'TRY' }),
+        odemeli(ULTIMATE, 2, GELECEK, { priceMilliunits: 1_299_000, priceCurrency: 'TRY' }),
+        odemeli(BASIC, 3, GELECEK, { priceMilliunits: 990, priceCurrency: 'USD' }),
+      ],
+      SIMDI,
+    );
+    const byCur = Object.fromEntries(r.olculenByCurrency.map(x => [x.currency, x]));
+    expect(byCur.TRY.count).toBe(2);
+    expect(byCur.TRY.toplamMilliunits).toBe(2_798_000);
+    expect(byCur.USD.count).toBe(1);
+    expect(byCur.USD.toplamMilliunits).toBe(990);
+    // 🔴 Hiçbir yerde TRY+USD toplanmış tek bir sayı YOK.
+    expect(r.olculenByCurrency.length).toBe(2);
+  });
+
+  it('ÖLÇÜLEN / TAHMİNİ abonelik sayıları payda olarak MUTABIK', () => {
+    const r = hesaplaAbonelikGeliri(
+      [
+        odemeli(ULTIMATE, 1, GELECEK, { priceMilliunits: 4499, priceCurrency: 'USD' }),
+        odemeli(BASIC, 2), // ölçüm yok
+        odemeli(PRO, 3), // ölçüm yok
+      ],
+      SIMDI,
+    );
+    expect(r.olculenAbonelik).toBe(1);
+    expect(r.tahminiAbonelik).toBe(2);
+    expect(r.olculenAbonelik + r.tahminiAbonelik).toBe(r.paidActive);
+  });
+
+  it('🔴 HEDİYE aboneliğin ölçümü de sayılmaz — ödeme değil', () => {
+    const r = hesaplaAbonelikGeliri([hediye(BASIC), hediye(ULTIMATE)], SIMDI);
+    expect(r.olculenAbonelik).toBe(0);
+    expect(r.olculenByCurrency).toEqual([]);
   });
 });

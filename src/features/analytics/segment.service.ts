@@ -50,6 +50,10 @@ export async function rollupUserSegments(): Promise<{ updated: number }> {
         // 🔴 SATIRIN KENDİ TIER'I — fiyat BURADAN türetilir, aboneliğin
         // GÜNCEL planından değil (aşağıdaki gerekçe).
         tierLevel: true,
+        // ÖLÇÜLEN tutar (Apple bildirdi). Varsa tahmini YENER — ama yalnız
+        // USD ise, çünkü `lifetimeSpendUsd` USD'dir ve kur yok.
+        priceMilliunits: true,
+        priceCurrency: true,
         subscription: { select: { startsAt: true } },
       },
     }),
@@ -127,6 +131,9 @@ export async function rollupUserSegments(): Promise<{ updated: number }> {
   let hayaletSatir = 0;
   let fiyatiBilinmeyenUpgrade = 0;
   let tierFiyatiCozulemeyen = 0;
+  let olculenUsd = 0;
+  let tahminiUsd = 0;
+  let cevrilemeyenParaBirimi = 0;
 
   for (const grant of subGrants) {
     if (grant.reason === 'UPGRADE') {
@@ -141,13 +148,42 @@ export async function rollupUserSegments(): Promise<{ updated: number }> {
         continue;
       }
     }
+    // ═══ ÖLÇÜM, TAHMİNİ YENER — ama YALNIZ AYNI PARA BİRİMİNDE ══════════
+    // `lifetimeSpendUsd` USD'dir. Apple ölçülen tutarı oyuncunun para
+    // biriminde bildirir (₺, €…) ve bu depoda DÖVİZ KURU YOK (ölçüldü:
+    // `exchangeRate|fxRate|toUsd` → 0 isabet). ₺ bir ödemeyi USD toplamına
+    // katmak, uydurma bir kur uydurmaktır — bu satırın engellemek için var
+    // olduğu hatanın ta kendisi. Bu yüzden: USD ölçüm KULLANILIR, USD
+    // olmayan ölçüm KATALOG tahminine düşer ve AYRI SAYILIR.
+    if (grant.priceMilliunits != null && grant.priceCurrency === 'USD') {
+      olculenUsd++;
+      add(grant.userId, grant.priceMilliunits / 1000, grant.grantedAt);
+      continue;
+    }
+    if (grant.priceMilliunits != null && grant.priceCurrency != null) {
+      cevrilemeyenParaBirimi++;
+      // Tahmine düşer (aşağıda) — ama sayılır ki "USD sanılmasın".
+    }
+
     const usd = usdByTier.get(grant.tierLevel);
     if (usd == null) {
       tierFiyatiCozulemeyen++;
       continue;
     }
+    tahminiUsd++;
     add(grant.userId, usd, grant.grantedAt);
   }
+
+  // LTV'nin ne kadarı ÖLÇÜM, ne kadarı TAHMİN — sayı tek başına okunamaz.
+  logger.info('segment.ltv.kaynak', {
+    olculenUsd,
+    tahminiUsd,
+    cevrilemeyenParaBirimi,
+    not:
+      'olculenUsd = Apple\'ın bildirdiği gerçek USD tutar · tahminiUsd = katalog ' +
+      'fiyatından TAHMİN · cevrilemeyenParaBirimi = ölçüm VAR ama USD değil, ' +
+      'kur olmadığı için tahmine düşüldü (uydurma kur YASAK).',
+  });
 
   if (hayaletSatir > 0 || fiyatiBilinmeyenUpgrade > 0 || tierFiyatiCozulemeyen > 0) {
     logger.warn('segment.ltv.kapsam', {

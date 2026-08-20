@@ -337,3 +337,74 @@ describe('LTV kapsamı — bilinmeyen sıfır gibi sayılmaz', () => {
     expect(await ltv(USER_COLD)).toBeCloseTo(44.99, 2);
   });
 });
+
+/**
+ * ═══ LTV: ÖLÇÜM TAHMİNİ YENER — ama YALNIZ AYNI PARA BİRİMİNDE ══════════
+ *
+ * `lifetimeSpendUsd` USD'dir. Apple ölçülen tutarı oyuncunun para biriminde
+ * bildirir ve bu depoda DÖVİZ KURU YOK (ölçüldü: `exchangeRate|fxRate|toUsd`
+ * → 0 isabet). ₺ bir ödemeyi USD toplamına katmak, uydurma bir kur
+ * uydurmaktır — LTV'nin engellemek için düzeltildiği hatanın ta kendisi.
+ *
+ * Sözleşme: USD ölçüm KULLANILIR (katalog tahminini yener) · USD olmayan
+ * ölçüm KATALOG tahminine düşer ve AYRI SAYILIR ("USD sanılmasın").
+ */
+describe('🔴 LTV kaynağı — ölçüm mü tahmin mi', () => {
+  const U_USD = 'segUsdMeasured000001'; // ölçüm VAR ve USD
+  const U_TRY = 'segTryMeasured000001'; // ölçüm VAR ama ₺
+
+  beforeAll(async () => {
+    for (const u of [U_USD, U_TRY]) await createUser(u);
+    const ult = await prisma.subscriptionPlan.findFirstOrThrow({
+      where: { tierLevel: 4 },
+      select: { id: true, storeProductId: true },
+    });
+    const gecmis = new Date(Date.now() - 30 * DAY);
+
+    for (const [uid, mu, cur] of [
+      [U_USD, 12_340, 'USD'],
+      [U_TRY, 1_499_000, 'TRY'],
+    ] as Array<[string, number, string]>) {
+      const sub = await prisma.userSubscription.create({
+        data: {
+          userId: uid,
+          subscriptionPlanId: ult.id,
+          storeProductId: ult.storeProductId!,
+          originalTransactionId: `seg-meas-${uid}`,
+          platform: 'APPLE',
+          startsAt: gecmis,
+        },
+      });
+      await prisma.subscriptionGrantLog.create({
+        data: {
+          userId: uid,
+          subscriptionId: sub.id,
+          reason: 'MONTHLY_RENEWAL',
+          monthIndex: 1,
+          tierLevel: 4, // katalog tahmini $44,99
+          grantedAt: new Date(+gecmis + 20 * DAY),
+          priceMilliunits: mu,
+          priceCurrency: cur,
+        },
+      });
+    }
+    await rollupUserSegments();
+  }, 120000);
+
+  const ltv2 = async (userId: string) =>
+    prisma.userSegment
+      .findUnique({ where: { userId }, select: { lifetimeSpendUsd: true } })
+      .then(r => (r ? Number(r.lifetimeSpendUsd) : null));
+
+  it('🔴 USD ÖLÇÜM tahmini YENER — $12,34 kullanılır, katalog $44,99 DEĞİL', async () => {
+    expect(await ltv2(U_USD)).toBeCloseTo(12.34, 2);
+  });
+
+  it('🔴 ₺ ÖLÇÜM USD TOPLAMINA GİRMEZ — katalog tahminine düşer', async () => {
+    // 1.499.000 milliunit ₺ USD sanılsaydı LTV $1.499 olurdu. Kur yok →
+    // çevrilmez → katalog tahmini ($44,99) kullanılır ve ayrıca SAYILIR.
+    const v = await ltv2(U_TRY);
+    expect(v).toBeCloseTo(44.99, 2);
+    expect(v).not.toBeCloseTo(1499, 0);
+  });
+});
