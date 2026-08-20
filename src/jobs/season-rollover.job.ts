@@ -47,8 +47,61 @@ export async function processSeasonRollover(now: Date = new Date()): Promise<voi
     data: { status: 'ACTIVE' },
   });
 
-  if (ended.count > 0 || activated.count > 0) {
-    logger.info('season.rollover', { ended: ended.count, activated: activated.count });
+  // ── BİTMİŞ SEZONUN PASS'İ EMEKLİYE AYRILIR (2026-08-20) ────────────────
+  //
+  // 🔴 CANLIDA ÖLÇÜLDÜ: devir gerçekleşti (`season_2` ACTIVE) ama Sezon 1'in
+  // premium pack'i `active=true` kaldı → `/health` KALICI `degraded`, kalkan
+  // `storefront.violations = 1`.
+  //
+  // Kalkan (C1.6b) satın almayı ZATEN engelliyor, yani para alınmıyor. Kalan
+  // iki zarar farklı ve sinsi:
+  //   (a) katalog kartı vitrinde ÖLÜ BUTON olarak duruyor
+  //       (`getPackCatalogHandler` sezon takvimine bakmaz),
+  //   (b) ve daha ağırı: kalkan kimsenin KAPATMADIĞI bir şeye bağırıyor.
+  //       Kalıcı `degraded` bir sağlık sinyalini gürültüye çevirir; gürültülü
+  //       sinyal göz ardı edilir ve BİR SONRAKİ gerçek ihlal onun içinde
+  //       kaybolur. Kalkanı sağır etmenin en kolay yolu, onu haklı çıkarıp
+  //       cevapsız bırakmaktır.
+  //
+  // ⚠ BU, DOSYA BAŞLIĞINDAKİ "`active`e DOKUNMA" KURALIYLA ÇELİŞMEZ — ayrım
+  // şudur: **AÇMAK bir karardır (admin'in dark-launch'ı), KAPATMAK bir
+  // OLGUDUR (takvimin kendisi).** Bitmiş sezonun pass'i teslim EDİLEMEZ;
+  // satılabilir kalması bir tercih değil, bir kusurdur. Bu yüzden burada
+  // yalnız `true → false` yönü yazılır; hiçbir pack bu iş tarafından AÇILMAZ.
+  //
+  // ⚠ KAZANILMIŞ HAK ETKİLENMEZ: yalnız SATIŞ kapanır. Bitmiş sezonun
+  // premium'una zaten sahip olan oyuncunun ödülleri arşivden claim edilebilir
+  // olmaya devam eder (`getClaimCandidateSeasons`).
+  const bitmisPassAnahtarlari = (
+    await prisma.seasonDefinition.findMany({
+      where: { status: 'ENDED', premiumPackKey: { not: null } },
+      select: { premiumPackKey: true },
+    })
+  )
+    .map(s => s.premiumPackKey)
+    .filter((k): k is string => k !== null);
+
+  let emekli = { count: 0 };
+  if (bitmisPassAnahtarlari.length > 0) {
+    emekli = await prisma.packDefinition.updateMany({
+      where: { key: { in: bitmisPassAnahtarlari }, active: true },
+      data: { active: false },
+    });
+    if (emekli.count > 0) {
+      logger.info('season.rollover.pass.retired', {
+        count: emekli.count,
+        keys: bitmisPassAnahtarlari,
+        why: 'sezon ENDED — pass teslim edilemez, satış kapatıldı (kazanılmış hak korunur)',
+      });
+    }
+  }
+
+  if (ended.count > 0 || activated.count > 0 || emekli.count > 0) {
+    logger.info('season.rollover', {
+      ended: ended.count,
+      activated: activated.count,
+      retiredPasses: emekli.count,
+    });
   }
 
   // 🔴 KISMİ DEVİR ALARMI — sessiz kalmanın en pahalı hâli.

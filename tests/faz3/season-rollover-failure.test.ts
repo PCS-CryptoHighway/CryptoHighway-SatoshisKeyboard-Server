@@ -230,3 +230,93 @@ describe('devir TARİFESİ — saat başına geri kayamaz', () => {
     expect(src).toContain("devriKostur('boot')");
   });
 });
+
+/**
+ * ═══ BİTMİŞ SEZONUN PASS'İ EMEKLİYE AYRILIR (2026-08-20) ════════════════
+ *
+ * 🔴 CANLIDA ÖLÇÜLDÜ: devir başarıyla oldu (`season_2` ACTIVE) ama Sezon 1'in
+ * premium pack'i `active=true` kaldı → `/health` KALICI `degraded`.
+ *
+ * Kalkan (C1.6b) satın almayı ZATEN engelliyor — para alınmıyor. Kapatılan
+ * zarar başka: (a) katalog kartı vitrinde ÖLÜ BUTON, (b) ve daha ağırı,
+ * kalkan kimsenin kapatmadığı bir şeye bağırıyor. **Kalıcı `degraded` bir
+ * sağlık sinyalini gürültüye çevirir ve bir sonraki gerçek ihlal onun içinde
+ * kaybolur.**
+ *
+ * AYRIM (dosya başlığındaki "`active`e dokunma" kuralıyla çelişmez):
+ * **AÇMAK bir karardır (admin), KAPATMAK bir OLGUDUR (takvim).**
+ * Bu yüzden yalnız `true → false` yönü sınanır — iş hiçbir pack'i AÇMAZ.
+ */
+const PASS_ESKI = 'rbf_eski_sezon__premium_pass';
+const PASS_YENI = 'rbf_yeni_sezon__premium_pass';
+
+async function packTemizle() {
+  await prisma.packDefinition.deleteMany({ where: { key: { in: [PASS_ESKI, PASS_YENI] } } });
+}
+
+async function packKur() {
+  await packTemizle();
+  for (const key of [PASS_ESKI, PASS_YENI]) {
+    await prisma.packDefinition.create({
+      data: {
+        key,
+        name: key,
+        active: true,
+        appleProductId: `test.${key}`,
+        googleProductId: `test.g.${key}`,
+      } as any,
+    });
+  }
+  // Sezonları pass anahtarlarına bağla.
+  await prisma.seasonDefinition.update({
+    where: { code: KOD_ESKI },
+    data: { premiumPackKey: PASS_ESKI },
+  });
+  await prisma.seasonDefinition.update({
+    where: { code: KOD_YENI },
+    data: { premiumPackKey: PASS_YENI },
+  });
+}
+
+const packOku = async (key: string) =>
+  prisma.packDefinition.findUnique({ where: { key }, select: { active: true } });
+
+describe('Sezon devri — bitmiş sezonun pass\'i', () => {
+  beforeEach(packKur);
+  afterAll(packTemizle);
+
+  it('🔴 VAKUM KORUMASI: kurulum gerçekten oldu (iki pass de AÇIK başlıyor)', async () => {
+    // Bu olmadan aşağıdaki "kapandı" testi, pack hiç yaratılmamışken de
+    // yeşil kalabilirdi (`null?.active` !== true).
+    expect((await packOku(PASS_ESKI))?.active).toBe(true);
+    expect((await packOku(PASS_YENI))?.active).toBe(true);
+  });
+
+  it('BİTEN sezonun pass\'i KAPANIR — teslim edilemeyen ürün satışta kalamaz', async () => {
+    await processSeasonRollover(SIMDI);
+    expect((await oku(KOD_ESKI))?.status).toBe('ENDED');
+    expect((await packOku(PASS_ESKI))?.active).toBe(false);
+  });
+
+  it('🔴 AÇILAN sezonun pass\'ine DOKUNULMAZ — yanlış pass kapatmak geliri öldürür', async () => {
+    await processSeasonRollover(SIMDI);
+    expect((await oku(KOD_YENI))?.status).toBe('ACTIVE');
+    expect((await packOku(PASS_YENI))?.active).toBe(true);
+  });
+
+  it('İŞ HİÇBİR PACK\'İ AÇMAZ — yalnız true→false yönü (admin kararı korunur)', async () => {
+    // Yeni sezonun pass'ini admin bilerek KAPALI tutuyor olabilir
+    // (dark-launch). Devir işi onu kendiliğinden AÇAMAZ.
+    await prisma.packDefinition.update({ where: { key: PASS_YENI }, data: { active: false } });
+    await processSeasonRollover(SIMDI);
+    expect((await packOku(PASS_YENI))?.active).toBe(false);
+  });
+
+  it('İDEMPOTENT: ikinci koşu bir şey değiştirmez', async () => {
+    await processSeasonRollover(SIMDI);
+    const ilk = await packOku(PASS_ESKI);
+    await processSeasonRollover(SIMDI);
+    expect((await packOku(PASS_ESKI))?.active).toBe(ilk?.active);
+    expect((await packOku(PASS_ESKI))?.active).toBe(false);
+  });
+});
