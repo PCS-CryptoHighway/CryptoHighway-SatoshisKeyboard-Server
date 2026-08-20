@@ -6,7 +6,7 @@ import { CreateTopUpCommand, TopUpModel, UpdateTopUpCommand } from './caravan.to
 import { ListItemRequest } from '../../../core/types/schema';
 import { createTopUpCommandSchema, updateTopUpCommandSchema } from './caravan.topup.schema';
 import { Prisma } from '@prisma/client';
-import { ensurePermission } from '../../../core/services/permission.service';
+import { ensurePermission , hasRole } from '../../../core/services/permission.service';
 import { buildOrderBy } from '../../../utils/deployment-by';
 import { CARAVAN_TOPUP_SORT_CFG, CARAVAN_TOPUP_CURSOR_DEFAULTS } from './caravan.topup.config';
 import { validate } from '../../../utils/validate';
@@ -108,6 +108,27 @@ export const listTopUp = async (req: ListItemRequest) => {
     const baseWhere = buildWhere({
       query,
     });
+    /**
+     * 🔴 TESLİM EDİLEBİLİRLİK — kalkanın C1.6 kurallarının sorgu karşılığı
+     * (2026-08-20). Kalkan topup'ı iki sebeple `blockedTopupIds`e yazıyor:
+     *   1. `storeProduct.productType === 'SUBSCRIPTION'` → YANLIŞ_SATIŞ
+     *      (abonelik ürünü topup diye satılırsa Product ID KALICI yanar)
+     *   2. `storeProduct.status !== 'ACTIVE'`            → ÖLÜ_BUTON
+     * `isTopupBlocked` kapısı vardı ama TÜM KOD TABANINDA sıfır çağrıya
+     * sahipti; liste de bakmıyordu. Artık ödeme kapısı okuyor (D1) ve liste
+     * de aynı olguyu sorguda süzüyor.
+     *
+     * ⚠ ADMIN KÖRLEŞTİRİLMEZ: bu uç ADMIN'e de açık ve operasyonun bozuk
+     * kalemi GÖREBİLMESİ gerekir — bir kalemi düzeltmek için önce onu
+     * görmek şart. Süzgeç yalnız oyuncu tarafında.
+     */
+    const teslimEdilebilirWhere = hasRole('ADMIN')
+      ? {}
+      : {
+          storeProduct: {
+            is: { status: 'ACTIVE' as const, productType: { not: 'SUBSCRIPTION' as const } },
+          },
+        };
     const orderByRaw = buildOrderBy(
       undefined,
       CARAVAN_TOPUP_SORT_CFG,
@@ -154,6 +175,7 @@ export const listTopUp = async (req: ListItemRequest) => {
       cursorDefaults: CARAVAN_TOPUP_CURSOR_DEFAULTS,
       where: {
         ...baseWhere,
+        ...teslimEdilebilirWhere,
       },
       orderByRaw,
       cursor: cursor ? String(cursor) : undefined,

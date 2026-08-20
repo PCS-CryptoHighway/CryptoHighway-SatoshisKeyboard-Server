@@ -18,10 +18,52 @@ import { CaravanItemModel } from './caravan.item.types';
 import { buildWhere } from '../../../utils/filter-parser';
 import { resolveCaravanItemStatus } from './caravan.item.status';
 
+/** Yalnız TAKVİM — kalem yayında mı. Tekil aramada (satın alma yolu) bu kullanılır. */
 const buildActiveWhere = (now: Date): Prisma.CaravanItemWhereInput => ({
   status: CaravanItemStatus.ACTIVE,
   startsAt: { lte: now },
   endsAt: { gt: now },
+});
+
+/**
+ * LİSTELEME için: takvim + TESLİM EDİLEBİLİRLİK.
+ *
+ * ═══ 🔴 GÖRÜNÜRLÜK ↔ ÖDEME ASİMETRİSİ (2026-08-20) ═══════════════════════
+ * Liste yalnız TAKVİME bakıyordu. Kalkan (`storefront-guard` C1.1) ise caravan
+ * kalemini ÜÇ ayrı sebeple "satılamaz" sayıp `blockedCaravanItemIds`e yazıyor:
+ *   1. `storeProduct.productType === 'SUBSCRIPTION'`  → YANLIŞ_SATIŞ
+ *      (abonelik ürünü tek-seferlik satılırsa Product ID KALICI yanar —
+ *       bu deponun kayıtlı, bir kez yaşanmış hatası)
+ *   2. `storeProduct.status !== 'ACTIVE'`             → ÖLÜ_BUTON
+ *   3. `item.status !== 'ACTIVE'`                     → ÖLÜ_BUTON
+ *      (ürün satılabilir ama TESLİM EDİLECEK ŞEY yok)
+ * Kalkan bunları görüyordu, liste görmüyordu → kalem vitrinde durur, oyuncu
+ * dokunur, ödeme kapısı 410 der. **Ölü buton.**
+ *
+ * ═══ NEDEN `where`, NEDEN SONRADAN FİLTRE DEĞİL ═════════════════════════
+ * Bu uç KEYSET sayfalama kullanıyor. Sonuç dizisini sonradan süzmek sayfa
+ * boyutunu kısaltır ve istemci kısa sayfayı "liste bitti" diye okur — yani
+ * filtre, kataloğu SESSİZCE keserdi. Koşulu sorguya koymak sayfalamayı doğru
+ * tutar ve görünürlüğü kalkanla **yapısal olarak** hizalar.
+ *
+ * ⚠ NEDEN AYRI BİR FONKSİYON — bir regresyon böyle önlendi:
+ * `buildActiveWhere` yalnız listeleme tarafından kullanılmıyor; `getCaravanItem`
+ * (tekil arama) SATIN ALMA yolunda da çağrılıyor
+ * (`purchase.service` → `getCaravanItem(command.caravanItemId)`).
+ * Teslim filtresini oraya koymak, kalem teslim edilemez olduğunda **404**
+ * fırlatırdı — oysa ödeme kapısı bilerek **410** döndürüyor: *"410 BİLEREK
+ * (409 DEĞİL): istemci 409'u 'zaten işlendi' sayıp transaction'ı finish
+ * ediyor — 410'da işlem kuyrukta YAŞAR, katalog düzelince aynı kuyruk teslimi
+ * tamamlar."* 404 o sözleşmeyi bozar ve istemciye işlemi ATTIRIR.
+ *
+ * Yani: **arama permisif kalır, LİSTE süzülür.** Görünürlük kararı burada,
+ * teslim edilebilirlik kararı ödeme kapısında — ikisi aynı olguya bakar
+ * (`storefront-guard` C1.1), ama farklı sözleşmelerle cevap verir.
+ */
+const buildVisibleWhere = (now: Date): Prisma.CaravanItemWhereInput => ({
+  ...buildActiveWhere(now),
+  storeProduct: { is: { status: 'ACTIVE', productType: { not: 'SUBSCRIPTION' } } },
+  item: { is: { status: 'ACTIVE' } },
 });
 
 export const createCaravanItem = async (data: unknown) => {
@@ -219,7 +261,7 @@ export const getActiveCaravanItems = async (req: ListItemRequest) => {
         }),
       sortCfg: CARAVAN_ITEM_SORT_CFG,
       cursorDefaults: CARAVAN_ITEM_CURSOR_DEFAULTS,
-      where: buildActiveWhere(now),
+      where: buildVisibleWhere(now),
       orderByRaw,
       cursor: cursor ? String(cursor) : undefined,
       limit: take,

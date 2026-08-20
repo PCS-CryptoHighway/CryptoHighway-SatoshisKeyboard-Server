@@ -12,7 +12,7 @@ import { depositFunds } from '../memoryCore/memoryCore.service';
 import { grantSeasonPremiumByPackKey } from '../season/season.service';
 import { accrueVipPoints } from '../vip/vip.service';
 import { getTopUp } from '../caravan/topup/caravan.topup.service';
-import { isProductBlocked } from './storefront-guard';
+import { isProductBlocked, isCaravanItemBlocked, isTopupBlocked } from './storefront-guard';
 import { getCaravanItem } from '../caravan/item/caravan.item.service';
 import { SubscriptionStatus } from '@prisma/client';
 import { assignRole } from '../role/role.service';
@@ -141,6 +141,8 @@ export const purchase = async (data: unknown) => {
     // açılış aynı 404: paid-not-delivered KALICI döngü. Tip iddiasına değil
     // ürünün GERÇEĞİNE bakılır; bu dize bir TopUp ise istek TOPUP işlenir.
     let recoveredTopupId: string | undefined;
+    /** TOPUP dalında çözülen TopUp UUID'si — D1 kapısı bunu okur. */
+    let resolvedTopupId: string | undefined;
     // PACK satılıktan kalkmışsa: restore (mevcut Purchase) geçer, YENİ satış
     // geçmez. Karar idempotency kontrolünden sonra verilir — aşağıya bak.
     let packInactive = false;
@@ -261,6 +263,7 @@ export const purchase = async (data: unknown) => {
       };
     } else {
       const topup = await getTopUp(command.topupId);
+      resolvedTopupId = topup.id;
       providerProductId =
         command.provider === PaymentProvider.APPLE ? topup.appleProductId : topup.googleProductId;
 
@@ -290,7 +293,34 @@ export const purchase = async (data: unknown) => {
     // 410 BİLEREK (409 DEĞİL): istemci 409'u "zaten işlendi" sayıp
     // transaction'ı finish ediyor — 410'da işlem kuyrukta YAŞAR, katalog
     // düzelince aynı kuyruk teslimi tamamlar (parası alınmış ürün kaybolmaz).
-    if (providerProductId && isProductBlocked(providerProductId)) {
+    //
+    // 🔴 KAPI ÜRÜNE BAKIYORDU, YÜZEYE BAKMIYORDU (2026-08-20).
+    // Kalkan DÖRT engel kümesi üretiyor ama bu kapı yalnız `blockedProductIds`i
+    // okuyordu; `isCaravanItemBlocked` ve `isTopupBlocked` **tüm kod tabanında
+    // SIFIR çağrıya** sahipti (src + tests). Yani kalkan bir yüzeyi "satılamaz"
+    // diye işaretliyor, dışa bir kapı da açıyor ve o kapıyı kimse çalmıyordu.
+    //
+    // Boşluk teorik değil — kalkanın kendi kurallarından biri tam buraya
+    // düşüyor: caravan item'ın ÜRÜNÜ ACTIVE olabilir ama TESLİM EDİLECEK ITEM
+    // aktif olmayabilir (`c.item.status !== 'ACTIVE'` → ÖLÜ_BUTON). O vaka
+    // `blockedCaravanItemIds`e yazılır, `blockedProductIds`e YAZILMAZ →
+    // `isProductBlocked` false döner → **para alınır, teslim edilecek şey
+    // yoktur.** Kalkanın gördüğü ama durduramadığı vaka tam olarak budur.
+    //
+    // ⚠ Aynı 410 sözleşmesi: işlem kuyrukta YAŞAR (409 değil), katalog
+    // düzelince aynı kuyruk teslimi tamamlar.
+    const bloklananYuzey =
+      (resolvedCaravanItemId && isCaravanItemBlocked(resolvedCaravanItemId) && 'caravanItem') ||
+      (recoveredTopupId && isTopupBlocked(recoveredTopupId) && 'topUp') ||
+      (resolvedTopupId && isTopupBlocked(resolvedTopupId) && 'topUp') ||
+      null;
+    if ((providerProductId && isProductBlocked(providerProductId)) || bloklananYuzey) {
+      logger.warn('purchase.blocked.pre_payment', {
+        providerProductId,
+        surface: bloklananYuzey ?? 'product',
+        caravanItemId: resolvedCaravanItemId,
+        topupId: recoveredTopupId ?? resolvedTopupId,
+      });
       throw new HttpError(
         410,
         'Product is not deliverable right now',
