@@ -9,6 +9,7 @@
 import { Router } from 'express';
 import prisma from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
+import { computeSubscriptionRevenue } from './subscription-revenue.service';
 import { computeFunnel } from './funnel.service';
 
 const router = Router();
@@ -62,6 +63,7 @@ router.get('/kpi', async (req, res, next) => {
     const funnel = await computeFunnel(
       req.query.funnelDays ? Number(req.query.funnelDays) : undefined,
     );
+    const subscriptionRevenue = await computeSubscriptionRevenue();
 
     res.send({
       ok: true,
@@ -70,11 +72,24 @@ router.get('/kpi', async (req, res, next) => {
         dauToday: dauToday.length,
         users: { total: userTotal, verified: userVerified },
         preRegistrations: { pending: preRegPending, completed: preRegCompleted },
+        // 🔴 TEKRARLAYAN GELİR AYRI BİR SATIRDIR (2026-08-20).
+        // `purchases.revenueUsd`e EKLENMEDİ ve bu bilinçli: var olan bir
+        // sayının anlamını sessizce genişletmek, onu okuyan herkesin elindeki
+        // tarihsel karşılaştırmayı bozar ve YENİ bir yanlış anlama üretir.
+        // İki hat ayrı ölçülür, toplamı isteyen `combined`e bakar.
+        subscriptions: subscriptionRevenue,
         purchases: (() => {
           const fiyatli = purchases.filter(p => p.priceUsd != null);
           const bilinmeyen = purchases.length - fiyatli.length;
           return {
             completed: purchases.length,
+            /**
+             * 🔴 KAPSAM: yalnız TEK SEFERLİK satın almalar (TOPUP/ITEM/PACK).
+             * ABONELİK GELİRİ BURADA DEĞİLDİR — `PurchaseType` enum'ında
+             * SUBSCRIPTION yok, yani abonelik `Purchase` tablosunda hiç
+             * doğmaz. Tekrarlayan hat için `live.subscriptions` okunur.
+             */
+            scope: 'ONE_TIME_ONLY',
             /** Tutarı BİLİNEN satırların toplamı. Bilinmeyenler dahil DEĞİL. */
             revenueUsd: Number(
               fiyatli.reduce((t, p) => t + Number(p.priceUsd), 0).toFixed(2),
@@ -89,6 +104,26 @@ router.get('/kpi', async (req, res, next) => {
                 : undefined,
           };
         })(),
+      },
+      /**
+       * İKİ HATTIN TOPLAMI — ama "toplam gelir" DEĞİL, çünkü terimleri
+       * farklı zaman tabanlarına ait: `oneTimeUsd` HER ZAMANKİ birikimdir,
+       * `recurringMonthlyUsd` bir AYLIK ORANDIR (MRR). Toplayıp tek sayı
+       * diye sunmak, elmayla armudu toplamaktır — o yüzden ikisi ayrı
+       * alanda durur ve `note` bunu açıkça söyler.
+       */
+      combined: {
+        oneTimeUsd: Number(
+          purchases
+            .filter(p => p.priceUsd != null)
+            .reduce((t, p) => t + Number(p.priceUsd), 0)
+            .toFixed(2),
+        ),
+        recurringMonthlyUsd: subscriptionRevenue.mrrUsd,
+        note:
+          'oneTimeUsd = TÜM ZAMANLARIN tek seferlik birikimi · ' +
+          'recurringMonthlyUsd = AYLIK oran (MRR). Farklı zaman tabanları — ' +
+          'tek bir "toplam gelir" sayısına indirilemezler.',
       },
       days: series.map(r => r.data),
     });

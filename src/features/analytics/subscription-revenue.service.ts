@@ -1,0 +1,137 @@
+/**
+ * ABONELİK GELİRİ — TEKRARLAYAN HATTIN ÖLÇÜMÜ (2026-08-20).
+ *
+ * ═══ NEDEN VAR ═══════════════════════════════════════════════════════════
+ * 🔴 Bugüne dek HİÇBİR gelir okuması abonelik gelirini görmüyordu ve sebebi
+ * bir unutma değil, YAPISAL:
+ *
+ *   enum PurchaseType { TOPUP · ITEM · PACK }      ← SUBSCRIPTION YOK
+ *
+ * Yani abonelik satırı `Purchase` tablosunda **hiç doğamaz** (tüm kod
+ * tabanında tek `purchase.create` var ve abonelik yolu ona uğramıyor).
+ * `/admin/kpi` ve `funnel.service` gelirlerini `Purchase`tan okuduğu için
+ * tekrarlayan gelirin TAMAMI görünmezdi.
+ *
+ * En keskin hâli: `funnel.service` `userSubscription` tablosunu **aynı
+ * fonksiyonun içinde** okuyor — ama yalnız 2. ay tutması için, parası için
+ * değil. İki gerçek, tek bakış. Bu deponun en pahalı hata sınıfı.
+ *
+ * Ağırlık (ana plan KATMAN 0.5.A): 1. sessiz kayıp · 2. bir iddianın yanlış
+ * olması — `revenueUsd` "gelir" diye okunuyordu ve kataloğun TEK TEKRARLAYAN
+ * hattını içermiyordu.
+ *
+ * ═══ İKİ TUZAK, İKİSİ DE KODDA YAZILI ════════════════════════════════════
+ * (1) HEDİYE ABONELİK GELİR DEĞİLDİR. `funnel.service` kuralı zaten koymuş:
+ *     *"`originalTransactionId` yalnız gerçek Apple aboneliğinde dolar;
+ *     ömür-boyu hediye (early adopter) NULL taşır ve ödeme DEĞİLDİR."*
+ *     İlk-10.000 kurucu hediyesi ömür boyu Basic veriyor — o satırları
+ *     saymak, geliri **kendi pazarlama hediyemizle** şişirmek olurdu.
+ * (2) BİLİNMEYEN, SIFIR GİBİ SUNULMAZ. `storeProductId` nullable; fiyatı
+ *     çözülemeyen ödemeli abonelik toplama girmez ama **ayrı sayılır**.
+ *     `SUM(NULL)`ün sessizce yuttuğu 9 satışın dersi ([[feedback-vakum-basari]]).
+ *
+ * ⚠ KAPSAM: bu servis bir ÖLÇÜMDÜR, ekonomi kararı DEĞİL. Kademe fiyatları,
+ * merdiven tasarımı ve "azalan koli" kararı Reader'ındır (ana plan §4.10.A
+ * K1/K9 — "skil YETMEZ"). Burada tek bir fiyat önerilmez; var olan katalog
+ * fiyatı okunur.
+ */
+import prisma from '../../core/config/db';
+import { catalogUsdPrice } from '../store-product/catalog-prices.config';
+
+/** Ödeme sayılan abonelik durumları — hakkı CANLI olan ve parası akan. */
+const ODEYEN_DURUMLAR = ['ACTIVE', 'GRACE_PERIOD'] as const;
+
+export interface SubscriptionRevenue {
+  /** Gerçek Apple ödemesi taşıyan ve hakkı canlı olan abonelik sayısı. */
+  paidActive: number;
+  /** Ömür-boyu hediye (kurucu ödülü) — GELİR DEĞİLDİR, ayrı sayılır. */
+  giftedActive: number;
+  /** Aylık tekrarlayan gelir (USD) — yalnız fiyatı ÇÖZÜLEBİLEN ödemeliler. */
+  mrrUsd: number;
+  /** Toplamın kaç satırdan geldiği — `mrrUsd`i tek başına okumak yasak. */
+  mrrFromSubscriptions: number;
+  /** 🔴 Ödemeli ama fiyatı çözülemeyen satır. >0 iken `mrrUsd` KISMİdir. */
+  mrrUnknownSubscriptions: number;
+  /** Kademe kırılımı — merdivenin neresinin sattığı tek bakışta görünür. */
+  byTier: Array<{ appleProductId: string; count: number; usdEach: number | null }>;
+  mrrNote?: string;
+}
+
+/** Karar için gereken TEK şekil — veritabanından bağımsız. */
+export interface AbonelikSatiri {
+  originalTransactionId: string | null;
+  storeProduct: { appleProductId: string } | null;
+}
+
+/**
+ * 🔴 KARAR SAF FONKSİYONDA (2026-08-20) — ve bu bir DÜZELTMEDİR.
+ *
+ * İlk yazımda mantık doğrudan DB sorgusunun içindeydi ve nöbeti yazdığımda
+ * "5 passed" gördüm. MUTASYON İKİ KEZ GEÇTİ — kapı KÖRDÜ: test veritabanında
+ * abonelik seed'i yok (0 plan / 0 storeProduct), bu yüzden davranış testleri
+ * ATLANIYORDU. Uyarı basılmıştı, ben okumadım. [[feedback-vakum-basari]]'nin
+ * birebir kendisi, hem de onu mühürlediğim gün.
+ *
+ * Ders koda yazıldı: **karar mantığı DB'ye bağlıysa, kapı DB'nin durumuna
+ * bağlıdır.** Saf fonksiyon her ortamda koşar ve mutasyonla kanıtlanabilir.
+ */
+export function hesaplaAbonelikGeliri(subs: AbonelikSatiri[]): SubscriptionRevenue {
+  // Hediye ≠ gelir. Ayrım tek alanda: gerçek Apple işlemi var mı.
+  const odemeli = subs.filter(s => s.originalTransactionId != null);
+  const hediye = subs.length - odemeli.length;
+
+  const sayac = new Map<string, number>();
+  let bilinmeyen = 0;
+  let toplam = 0;
+  let fiyatliSatir = 0;
+
+  for (const s of odemeli) {
+    const pid = s.storeProduct?.appleProductId;
+    const usd = pid ? catalogUsdPrice(pid) : null;
+    if (pid == null || usd == null) {
+      bilinmeyen += 1;
+      continue;
+    }
+    sayac.set(pid, (sayac.get(pid) ?? 0) + 1);
+    toplam += usd;
+    fiyatliSatir += 1;
+  }
+
+  const byTier = [...sayac.entries()]
+    .map(([appleProductId, count]) => ({
+      appleProductId,
+      count,
+      usdEach: catalogUsdPrice(appleProductId),
+    }))
+    .sort((a, b) => (b.usdEach ?? 0) * b.count - (a.usdEach ?? 0) * a.count);
+
+  return {
+    paidActive: odemeli.length,
+    giftedActive: hediye,
+    mrrUsd: Number(toplam.toFixed(2)),
+    mrrFromSubscriptions: fiyatliSatir,
+    mrrUnknownSubscriptions: bilinmeyen,
+    byTier,
+    mrrNote:
+      bilinmeyen > 0
+        ? `${bilinmeyen}/${odemeli.length} ödemeli aboneliğin fiyatı ÇÖZÜLEMEDİ ` +
+          `(storeProduct bağlantısı yok ya da appleProductId katalogda değil) — ` +
+          `mrrUsd bu satırları İÇERMEZ ve tekrarlayan gelirin TAMAMI değildir.`
+        : undefined,
+  };
+}
+
+/**
+ * DB sarmalayıcısı — İNCE olması bilinçli: sorgu burada, KARAR yukarıda.
+ * Böylece kararın nöbeti veritabanı seed'ine bağlı değildir.
+ */
+export async function computeSubscriptionRevenue(): Promise<SubscriptionRevenue> {
+  const subs = await prisma.userSubscription.findMany({
+    where: { status: { in: [...ODEYEN_DURUMLAR] } },
+    select: {
+      originalTransactionId: true,
+      storeProduct: { select: { appleProductId: true } },
+    },
+  });
+  return hesaplaAbonelikGeliri(subs);
+}

@@ -69,6 +69,15 @@ export interface FunnelReport {
     activation: Ratio;
     payerRate: Ratio;
     arppu: {
+      /**
+       * 🔴 KAPSAM (2026-08-20): yalnız TEK SEFERLİK satın alma. Abonelik
+       * geliri BURADA DEĞİLDİR — `PurchaseType` enum'ında SUBSCRIPTION yok,
+       * abonelik `Purchase` tablosunda hiç doğmaz. Tekrarlayan hat için
+       * `/admin/kpi` → `live.subscriptions` okunur.
+       * Bilerek KARIŞTIRILMADI: ARPPU birikimli bir tutar, MRR ise aylık bir
+       * ORAN — tek bir ortalamada toplamak anlamsız bir sayı üretirdi.
+       */
+      scope: 'ONE_TIME_ONLY';
       revenueUsd: number;
       payers: number;
       value: number | null;
@@ -311,6 +320,7 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
           : `Plan hükmü: ≥${PAYER_RATE_MIN_INSTALLS} kurulum birikmeden OKUNMAZ (bugün ${base}).`,
       ),
       arppu: {
+        scope: 'ONE_TIME_ONLY' as const,
         revenueUsd,
         payers,
         value: payers > 0 && priced.length > 0 ? Number((revenueUsd / payers).toFixed(2)) : null,
