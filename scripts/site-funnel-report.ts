@@ -52,10 +52,16 @@ async function main(): Promise<void> {
   const dilBazli: Sayim = {};
   const kanalBazli: Sayim = {};
   let bot = 0;
+  // ZİYARETÇİ PAYDASI (2026-08-21) — `vd` = ziyaretçi-gün özeti.
+  // Gösterim ≠ kişi; bu küme "kaç ayrı tarayıcı-gün" sorusunu cevaplar.
+  const ziyaretciGun = new Set<string>();
+  let ozetsiz = 0;
   let insan = 0;
 
   for (const g of gorunumler) {
     const p = (g.props ?? {}) as Record<string, unknown>;
+    if (typeof p.vd === 'string' && p.vd) ziyaretciGun.add(p.vd);
+    else ozetsiz++;
     if (p.bot === true) {
       bot++;
       continue; // Bot ETİKETLİ tutulur ama huniye GİRMEZ.
@@ -108,6 +114,15 @@ async function main(): Promise<void> {
   console.log('  ── §0/4  KAÇ KİŞİ GÖRÜYOR ─────────────────────────────');
   console.log(`     gösterim (insan) : ${insan}`);
   console.log(`     gösterim (bot)   : ${bot}   ← huniye girmez, etiketli tutulur`);
+  console.log(`     ziyaretçi-gün    : ${ziyaretciGun.size}   ← ASIL PAYDA (tekil tarayıcı-gün)`);
+  if (ozetsiz > 0) {
+    console.log(`     ↳ özetsiz kayıt  : ${ozetsiz}   ← ölçümden ÖNCE doğdu; paydaya GİRMEZ`);
+    console.log('       (geriye dönük özet UYDURULMADI — bilinmeyen, sıfır değil)');
+  }
+  if (ziyaretciGun.size === 0 && insan > 0) {
+    console.log('     ⚠ GÖSTERİM VAR AMA ZİYARETÇİ SAYILAMIYOR — hepsi ölçümden');
+    console.log('       önceki kayıt. Oran hesaplanamaz; "%0" yazmak YALAN olurdu.');
+  }
   if (insan === 0) {
     console.log('     ⚠ HENÜZ GÖSTERİM YOK. Bu bir kusur değil — kimseye link');
     console.log('       gösterilmedi. Kova hazır, içine su dökülmedi.');
@@ -162,10 +177,13 @@ async function main(): Promise<void> {
   }
 
   console.log('  ── DÜRÜST SINIR ───────────────────────────────────────');
-  console.log('     GÖSTERİM sayılır, TEKİL ZİYARETÇİ SAYILMAZ — çerez yok,');
-  console.log('     parmak izi yok (projenin gizlilik duruşu). Yani yukarıdaki');
-  console.log('     "gösterim" sayısı KİŞİ SAYISI DEĞİLDİR; bir kişi üç sayfa');
-  console.log('     gezerse üç sayılır. Oran yönseldir, mutlak değil.');
+  console.log('     GÖSTERİM ile ZİYARETÇİ AYRI sayılır (2026-08-21\'den beri).');
+  console.log('     `ziyaretçi-gün` = tekil TARAYICI-GÜN; çerez ya da parmak izi');
+  console.log('     KULLANILMAZ — IP+UA yalnız hesapta kullanılıp TUZLU ve GÜNLÜK');
+  console.log('     DÖNEN bir özete indirgenir, hiçbir yere yazılmaz. Aynı kişi');
+  console.log('     YARIN FARKLI sayılır: bu bir KİŞİ sayacı değil, GÜNLÜK tekil');
+  console.log('     sayaçtır — izlenebilir kimlik üretmemek için kasıtlı böyle.');
+  console.log('     Bir kişi üç sayfa gezerse GÖSTERİM üç, ZİYARETÇİ-GÜN birdir.');
   console.log('     `null` kanal = alan eklenmeden ÖNCEKİ kayıt (geriye dönük');
   console.log('     etiket UYDURULMADI).');
 
