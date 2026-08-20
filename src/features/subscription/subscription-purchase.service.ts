@@ -236,18 +236,72 @@ export const purchaseSubscription = async (data: {
             });
           }
 
+          // ═══ 🔴 İKİ KUSUR, TEK İLKEYLE KAPANDI (2026-08-21) ═══════════
+          //
+          // Sözleşme (dün ölçülüp çivilendi — `month-index.test.ts`):
+          //     **paket sayısı = ödeme sayısı.**
+          //
+          // (A) ÖDEYEN OYUNCU HİÇBİR ŞEY ALMIYORDU. İdempotency anahtarı
+          //     `monthIndex: newTierLevel` idi, yani `(sub, UPGRADE, 3)` bir
+          //     abonelikte ÖMÜRDE BİR KEZ yazılabiliyordu. Pro'ya yükselt →
+          //     Basic'e düş (dönem sonunda etkinleşir) → tekrar Pro'ya yükselt:
+          //     Apple bunu ANINDA ücretlendirir, ama satır zaten var →
+          //     `grantTierRewards` `existing` hit → `return null` → **para
+          //     alındı, teslim yok, tören de yok** (`grantSummary` null olduğu
+          //     için istemci hiçbir şey göstermiyor). Sessiz kayıp.
+          //
+          // (B) DÜŞÜRME DE "UPGRADE" SAYILIYORDU. Tek koşul yön bilmiyordu
+          //     (`planChanged` yalnız "plan farklı mı" der). Ultimate → Basic
+          //     geçişinde Basic'in `firstGrant` paketi TAM veriliyordu — oysa
+          //     Apple düşürmeyi DÖNEM SONUNA erteler, yani o anda YENİ BİR
+          //     ÖDEME YOKTUR. Ödemesiz paket, sözleşmenin diğer yönden ihlali.
+          //
+          // ÇÖZÜM AYNI İLKE:
+          //   · yalnız GERÇEK yükseltmede (tier ARTIYOR) grant ver — düşürme
+          //     ve yatay geçiş (aynı tier, farklı plan) paket üretmez;
+          //   · index TIER değil MONOTON SIRA olsun → her yükseltme ÖDEMESİ
+          //     kendi satırını alır. Desen icat edilmedi: hemen aşağıdaki
+          //     lapse dalı bunu zaten yapıyor (`lastMonthly.monthIndex + 1`).
+          //
+          // ⚠ YETKİ SINIRI: bu bir EKONOMİ kararı değil. Kademe içeriği ve
+          // fiyatı DONUK (§4.10.A K1/K9 — Reader'ın). Değişen tek şey,
+          // ALINAN BİR ÖDEMENİN karşılığının verilip verilmediği.
           const newTierLevel = subscriptionPlan.tierLevel as TierLevel;
-          if (newTierLevel >= 1 && newTierLevel <= 4) {
+          const oldTierLevel = oldPlan?.tierLevel ?? 0;
+          const gercekYukseltme = newTierLevel > oldTierLevel;
+
+          if (newTierLevel >= 1 && newTierLevel <= 4 && gercekYukseltme) {
+            // Bu aboneliğin en yüksek UPGRADE index'inin bir fazlası.
+            const sonUpgrade = await tx.subscriptionGrantLog.findFirst({
+              where: {
+                subscriptionId: updated.id,
+                reason: SubscriptionGrantReason.UPGRADE,
+              },
+              orderBy: { monthIndex: 'desc' },
+              select: { monthIndex: true },
+            });
             grantSummary = await grantTierRewards(
               userId,
               newTierLevel,
               {
                 reason: SubscriptionGrantReason.UPGRADE,
                 subscriptionId: updated.id,
-                monthIndex: newTierLevel,
+                monthIndex: (sonUpgrade?.monthIndex ?? 0) + 1,
               },
               tx,
             );
+          } else if (planChanged) {
+            // Sessiz kalmaz: neden paket verilmediği LOGLANIR. "Grant yok"
+            // ile "grant atlandı" ayırt edilebilir olmalı.
+            logger.info('subscription.planChanged.noGrant', {
+              userId,
+              subscriptionId: updated.id,
+              oldTierLevel,
+              newTierLevel,
+              why: gercekYukseltme
+                ? 'tier aralık dışı'
+                : 'yükseltme DEĞİL (düşürme/yatay) — ödeme yok, paket yok',
+            });
           }
         }
 

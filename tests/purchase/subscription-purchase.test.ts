@@ -64,6 +64,8 @@ const GOOGLE_PRODUCT_ID = 'com.cryptohighway.test.sub.pro.google';
 
 let user: { idToken: string; localId: string };
 let storeProductId: string;
+const BASIC_APPLE_ID = 'com.cryptohighway.test.sub.basic';
+let basicStoreProductId: string;
 
 /** Her test kendi işlem kimliğiyle çalışsın — idempotency çakışması olmasın. */
 let txCounter = 0;
@@ -130,6 +132,27 @@ beforeAll(async () => {
       duration: 'MONTHLY',
       roleToAssignId: role.id,
       tierLevel: 3,
+    },
+  });
+
+  // İKİNCİ KADEME — yükseltme/düşürme yönünü sınamak için (2026-08-21).
+  const basicUrun = await prisma.storeProduct.create({
+    data: {
+      appleProductId: BASIC_APPLE_ID,
+      googleProductId: `${BASIC_APPLE_ID}.g`,
+      productType: 'SUBSCRIPTION',
+      priceTier: 'test',
+      defaultPrice: 0.99,
+    },
+  });
+  basicStoreProductId = basicUrun.id;
+  await prisma.subscriptionPlan.create({
+    data: {
+      storeProductId: basicUrun.id,
+      name: 'Test Basic',
+      duration: 'MONTHLY',
+      roleToAssignId: role.id,
+      tierLevel: 1,
     },
   });
 }, 90000);
@@ -350,4 +373,101 @@ describe('POST /subscriptions/purchase — lapse sonrası dönüş', () => {
     const after = await prisma.userSubscription.findUniqueOrThrow({ where: { id: sub.id } });
     expect(after.grantAnchorAt).toBeNull(); // çapaya dokunulmadı
   }, 30000);
+});
+
+/**
+ * ═══ YÖN + ÖDEME BAŞINA PAKET (2026-08-21) ══════════════════════════════
+ *
+ * Sözleşme (dün ölçülüp çivilendi — `tests/subscription/month-index.test.ts`):
+ * **paket sayısı = ödeme sayısı.** Bu süit onu plan DEĞİŞİKLİĞİ yolunda sınar.
+ *
+ * KAPATILAN İKİ KUSUR:
+ * (A) İdempotency anahtarı `monthIndex: newTierLevel` idi → `(sub, UPGRADE, 3)`
+ *     bir abonelikte ÖMÜRDE BİR KEZ yazılabiliyordu. Pro'ya yükselt → Basic'e
+ *     düş → tekrar Pro'ya yükselt: Apple ANINDA ücretlendirir ama satır zaten
+ *     var → `existing` hit → `return null` → **para alındı, teslim yok, tören
+ *     de yok.** Sessiz kayıp.
+ * (B) Yön kontrolü yoktu: düşürme de "UPGRADE" sayılıp düşük kademenin
+ *     `firstGrant` paketi TAM veriliyordu — oysa Apple düşürmeyi dönem sonuna
+ *     erteler, o anda YENİ ÖDEME YOKTUR.
+ */
+describe('POST /subscriptions/purchase — plan değişikliğinde YÖN ve ÖDEME', () => {
+  function pinMulti(original: string, urunler: string[]) {
+    const spy = jest.spyOn(storeProviderService, 'validate');
+    urunler.forEach((pid, i) => {
+      spy.mockResolvedValueOnce({
+        success: true,
+        isValid: true,
+        transactionId: `${original}_tx${i}`,
+        originalTransactionId: original,
+        productId: pid,
+      } as never);
+    });
+  }
+
+  const upgradeLoglari = (subId: string) =>
+    prisma.subscriptionGrantLog.findMany({
+      where: { subscriptionId: subId, reason: 'UPGRADE' },
+      orderBy: { monthIndex: 'asc' },
+      select: { monthIndex: true, tierLevel: true },
+    });
+
+  it('🔴 VAKUM KORUMASI: iki kademe zemini GERÇEKTEN kuruldu', async () => {
+    const planlar = await prisma.subscriptionPlan.findMany({ select: { tierLevel: true } });
+    expect(planlar.map(p => p.tierLevel).sort()).toEqual([1, 3]);
+    expect(basicStoreProductId).toBeTruthy();
+  });
+
+  it('🔴 (A) AYNI KADEMEYE İKİNCİ YÜKSELTME DE PAKET ALIR — ödeme karşılıksız kalmaz', async () => {
+    const original = `mock_orig_dir_${Date.now()}`;
+    // Basic al → Pro'ya yükselt → Basic'e dön → tekrar Pro'ya yükselt
+    pinMulti(original, [BASIC_APPLE_ID, APPLE_PRODUCT_ID, BASIC_APPLE_ID, APPLE_PRODUCT_ID]);
+    await purchase({ storeProductId: BASIC_APPLE_ID, receipt: nextTx() });
+    const sub = await prisma.userSubscription.findFirstOrThrow({
+      where: { userId: user.localId },
+      select: { id: true },
+    });
+
+    await purchase({ storeProductId: APPLE_PRODUCT_ID, receipt: nextTx() }); // ↑ Pro
+    expect((await upgradeLoglari(sub.id)).length).toBe(1);
+
+    await purchase({ storeProductId: BASIC_APPLE_ID, receipt: nextTx() });   // ↓ Basic
+    await purchase({ storeProductId: APPLE_PRODUCT_ID, receipt: nextTx() }); // ↑ Pro TEKRAR
+
+    const loglar = await upgradeLoglari(sub.id);
+    // Eski kod burada 1 bırakıyordu: ikinci Pro ödemesi karşılıksız kalıyordu.
+    expect(loglar.length).toBe(2);
+    expect(loglar.map(l => l.monthIndex)).toEqual([1, 2]); // MONOTON, tier DEĞİL
+    expect(loglar.map(l => l.tierLevel)).toEqual([3, 3]);
+  }, 60000);
+
+  it('🔴 (B) DÜŞÜRME PAKET ÜRETMEZ — ödeme yoksa teslim de yok', async () => {
+    const original = `mock_orig_down_${Date.now()}`;
+    pinMulti(original, [APPLE_PRODUCT_ID, BASIC_APPLE_ID]);
+    await purchase({ storeProductId: APPLE_PRODUCT_ID, receipt: nextTx() }); // Pro ile başla
+    const sub = await prisma.userSubscription.findFirstOrThrow({
+      where: { userId: user.localId },
+      select: { id: true },
+    });
+    const once = await upgradeLoglari(sub.id);
+
+    await purchase({ storeProductId: BASIC_APPLE_ID, receipt: nextTx() });   // ↓ Basic
+    const sonra = await upgradeLoglari(sub.id);
+
+    // Eski kod Basic'in firstGrant paketini TAM veriyordu.
+    expect(sonra.length).toBe(once.length);
+  }, 60000);
+
+  it('DÜŞÜRME yine de PLANI değiştirir — grant yok ≠ işlem yok', async () => {
+    const original = `mock_orig_down2_${Date.now()}`;
+    pinMulti(original, [APPLE_PRODUCT_ID, BASIC_APPLE_ID]);
+    await purchase({ storeProductId: APPLE_PRODUCT_ID, receipt: nextTx() });
+    await purchase({ storeProductId: BASIC_APPLE_ID, receipt: nextTx() });
+    const sub = await prisma.userSubscription.findFirstOrThrow({
+      where: { userId: user.localId },
+      include: { subscriptionPlan: true },
+    });
+    expect(sub.subscriptionPlan.tierLevel).toBe(1);
+    expect(sub.status).toBe('ACTIVE');
+  }, 60000);
 });
