@@ -180,3 +180,160 @@ describe('spendVelocityFlag rollup — gerçek USD üç bacaktan', () => {
     }
   });
 });
+
+/**
+ * ═══ LTV DÜRÜSTLÜĞÜ — ÜÇ KUSUR, VERİ SİLİNMEDEN (2026-08-21) ════════════
+ *
+ * (1) GEÇMİŞ YENİDEN FİYATLANIYORDU: fiyat aboneliğin BUGÜNKÜ planından
+ *     okunuyordu → Basic'ten Ultimate'a çıkan oyuncunun GEÇMİŞ Basic ayları
+ *     $44,99'dan yeniden fiyatlanıyordu. Defter satırı KENDİ `tierLevel`ini
+ *     taşıyor; fiyat oradan türetilmeli.
+ * (2) HAYALET SATIRLAR: `computeMonthIndex` clamp'i yüzünden HER abonelik
+ *     başlangıcının ERTESİ GÜNÜ bir `MONTHLY_RENEWAL idx=1` alıyordu
+ *     (prod: 15 satır). Kod artık üretmiyor; satırlar DURUYOR ve LTV'ye
+ *     birer aylık fiyat ekliyordu. ⚠ Veri SİLİNMEZ — okuyucu dürüstleşir.
+ * (3) UPGRADE ÖDEMESİ görünmüyordu; artık okunuyor ama Apple ORANTILI ücret
+ *     aldığı ve o tutar bizde OLMADIĞI için toplama girmez, AYRI sayılır.
+ */
+describe('LTV kapsamı — bilinmeyen sıfır gibi sayılmaz', () => {
+  const U_TIER = 'segTierUser000000001'; // geçmişi Basic, bugünü Ultimate
+  const U_GHOST = 'segGhostUser00000001'; // hayalet yenileme satırı
+  const U_UP = 'segUpgradeUser000001'; // yalnız UPGRADE satırı
+
+  let basicPlanId = '';
+  let ultimatePlanId = '';
+  let ultimateProductId = '';
+
+  beforeAll(async () => {
+    for (const u of [U_TIER, U_GHOST, U_UP]) await createUser(u);
+
+    const ult = await prisma.subscriptionPlan.findFirstOrThrow({
+      where: { tierLevel: 4 },
+      select: { id: true, storeProductId: true },
+    });
+    ultimatePlanId = ult.id;
+    ultimateProductId = ult.storeProductId!;
+
+    // TIER 1 zemini — $0,99 (geçmişin gerçek fiyatı).
+    const basicProduct = await prisma.storeProduct.create({
+      data: {
+        googleProductId: 'test.sub.099',
+        appleProductId: 'test.sub.099',
+        priceTier: 'tier_x',
+        defaultPrice: 0.99,
+        defaultPriceCurrency: 'USD',
+      },
+    });
+    const role = await prisma.role.findFirstOrThrow({ where: { name: 'seg-test-role' } });
+    const basicPlan = await prisma.subscriptionPlan.create({
+      data: {
+        name: 'Seg Basic Plan',
+        roleToAssignId: role.id,
+        tierLevel: 1,
+        storeProductId: basicProduct.id,
+      },
+    });
+    basicPlanId = basicPlan.id;
+
+    const gecmis = new Date(Date.now() - 30 * DAY);
+
+    // (1) Aboneliği BUGÜN Ultimate; ama defter satırı tier 1 diyor.
+    const tierSub = await prisma.userSubscription.create({
+      data: {
+        userId: U_TIER,
+        subscriptionPlanId: ultimatePlanId,
+        storeProductId: ultimateProductId,
+        originalTransactionId: 'seg-tier-orig',
+        platform: 'APPLE',
+        startsAt: gecmis,
+      },
+    });
+    await prisma.subscriptionGrantLog.create({
+      data: {
+        userId: U_TIER,
+        subscriptionId: tierSub.id,
+        reason: 'MONTHLY_RENEWAL',
+        monthIndex: 1,
+        tierLevel: 1, // ← o ay Basic'ti
+        grantedAt: new Date(+gecmis + 20 * DAY),
+      },
+    });
+
+    // (2) Yenileme, aboneliğin BAŞLADIĞI GÜN — olamaz.
+    const ghostSub = await prisma.userSubscription.create({
+      data: {
+        userId: U_GHOST,
+        subscriptionPlanId: ultimatePlanId,
+        storeProductId: ultimateProductId,
+        originalTransactionId: 'seg-ghost-orig',
+        platform: 'APPLE',
+        startsAt: gecmis,
+      },
+    });
+    await prisma.subscriptionGrantLog.create({
+      data: {
+        userId: U_GHOST,
+        subscriptionId: ghostSub.id,
+        reason: 'MONTHLY_RENEWAL',
+        monthIndex: 1,
+        tierLevel: 4,
+        grantedAt: new Date(+gecmis + 60 * 60 * 1000), // 1 saat sonra
+      },
+    });
+
+    // (3) Yalnız UPGRADE — gerçek ödeme, tutarı bizde YOK.
+    const upSub = await prisma.userSubscription.create({
+      data: {
+        userId: U_UP,
+        subscriptionPlanId: ultimatePlanId,
+        storeProductId: ultimateProductId,
+        originalTransactionId: 'seg-up-orig',
+        platform: 'APPLE',
+        startsAt: gecmis,
+      },
+    });
+    await prisma.subscriptionGrantLog.create({
+      data: {
+        userId: U_UP,
+        subscriptionId: upSub.id,
+        reason: 'UPGRADE',
+        monthIndex: 1,
+        tierLevel: 4,
+        grantedAt: new Date(+gecmis + 10 * DAY),
+      },
+    });
+
+    await rollupUserSegments();
+  }, 120000);
+
+  const ltv = async (userId: string) =>
+    prisma.userSegment
+      .findUnique({ where: { userId }, select: { lifetimeSpendUsd: true } })
+      .then(r => (r ? Number(r.lifetimeSpendUsd) : null));
+
+  it('🔴 VAKUM KORUMASI: zemin kuruldu — iki kademe ve üç kullanıcı var', async () => {
+    const tierler = await prisma.subscriptionPlan.findMany({ select: { tierLevel: true } });
+    expect(tierler.map(t => t.tierLevel).sort()).toEqual(expect.arrayContaining([1, 4]));
+    expect(basicPlanId).toBeTruthy();
+  });
+
+  it('🔴 (1) GEÇMİŞ YENİDEN FİYATLANMAZ — satırın KENDİ tier\'i kullanılır', async () => {
+    // Abonelik bugün Ultimate ($44,99) ama o ay Basic'ti ($0,99).
+    // Eski kod 44.99 sayıyordu.
+    expect(await ltv(U_TIER)).toBeCloseTo(0.99, 2);
+  });
+
+  it('🔴 (2) HAYALET YENİLEME LTV\'ye GİRMEZ — başlangıç günü yenileme olamaz', async () => {
+    // Tek satırı hayalet olduğu için ölçülebilir harcaması YOK.
+    expect(await ltv(U_GHOST)).toBeNull();
+  });
+
+  it('🔴 (3) UPGRADE toplama GİRMEZ — orantılı tutar bizde yok, uydurulmaz', async () => {
+    expect(await ltv(U_UP)).toBeNull();
+  });
+
+  it('MEVCUT SÖZLEŞME BOZULMADI — gerçek yenileme hâlâ sayılıyor', async () => {
+    // USER_COLD: 9 gün önce FIRST_PURCHASE, tier 4 → 44.99
+    expect(await ltv(USER_COLD)).toBeCloseTo(44.99, 2);
+  });
+});

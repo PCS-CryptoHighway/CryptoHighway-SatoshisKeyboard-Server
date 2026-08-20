@@ -25,7 +25,7 @@ export async function rollupUserSegments(): Promise<{ updated: number }> {
   //  3) SUBSCRIPTION→ SubscriptionGrantLog (FIRST_PURCHASE + MONTHLY_RENEWAL;
   //     lifetime/early-adopter originalTransactionId=null HARİÇ — ödeme değildir)
   // Erken evrede hacim küçük: JS'te per-user toplama yeterli; ölçek gelince SQL view.
-  const [purchases, packPrices, subGrants] = await Promise.all([
+  const [purchases, packPrices, subGrants, plans] = await Promise.all([
     prisma.purchase.findMany({
       where: { status: 'COMPLETED' },
       select: {
@@ -39,17 +39,25 @@ export async function rollupUserSegments(): Promise<{ updated: number }> {
     prisma.packDefinition.findMany({ select: { id: true, priceUsd: true } }),
     prisma.subscriptionGrantLog.findMany({
       where: {
-        reason: { in: ['FIRST_PURCHASE', 'MONTHLY_RENEWAL'] },
+        // UPGRADE de OKUNUR — ama toplama GİRMEZ, ayrı SAYILIR (aşağıda).
+        reason: { in: ['FIRST_PURCHASE', 'MONTHLY_RENEWAL', 'UPGRADE'] },
         subscription: { originalTransactionId: { not: null } },
       },
       select: {
         userId: true,
         grantedAt: true,
-        subscription: {
-          select: {
-            storeProduct: { select: { defaultPrice: true, defaultPriceCurrency: true } },
-          },
-        },
+        reason: true,
+        // 🔴 SATIRIN KENDİ TIER'I — fiyat BURADAN türetilir, aboneliğin
+        // GÜNCEL planından değil (aşağıdaki gerekçe).
+        tierLevel: true,
+        subscription: { select: { startsAt: true } },
+      },
+    }),
+    // tier → USD: satırın yazıldığı andaki kademenin fiyatı.
+    prisma.subscriptionPlan.findMany({
+      select: {
+        tierLevel: true,
+        storeProduct: { select: { defaultPrice: true, defaultPriceCurrency: true } },
       },
     }),
   ]);
@@ -74,11 +82,83 @@ export async function rollupUserSegments(): Promise<{ updated: number }> {
     add(pu.userId, usd, pu.createdAt);
   }
 
+  // ═══ 🔴 ÜÇ KUSUR, VERİ SİLİNMEDEN KAPANDI (2026-08-21) ═══════════════
+  //
+  // (1) GEÇMİŞ YENİDEN FİYATLANIYORDU. Fiyat `grant.subscription.storeProduct`
+  //     ten, yani aboneliğin BUGÜNKÜ planından okunuyordu. Oyuncu Basic'ten
+  //     Ultimate'a çıkınca GEÇMİŞTEKİ tüm Basic ayları $44,99'dan yeniden
+  //     fiyatlanıyor, LTV bir plan değişikliğiyle yukarı sıçrıyordu. Oysa
+  //     defter satırı KENDİ `tierLevel`ini taşıyor — fiyat oradan türetilir.
+  //
+  // (2) HAYALET SATIRLAR. `computeMonthIndex`teki `Math.max(1, …)` clamp'i
+  //     yüzünden HER abonelik, başlangıcının ERTESİ GÜNÜ bir
+  //     `MONTHLY_RENEWAL idx=1` satırı alıyordu (prod: 15 satır). Kod artık
+  //     üretmiyor ama satırlar defterde DURUYOR ve her biri LTV'ye bir aylık
+  //     fiyat EKLİYOR. Bir yenileme, aboneliğin başladığı gün olamaz.
+  //     ⚠ VERİ SİLİNMEZ — okuyucu dürüstleşir. Tarihsel kaydın temizlenip
+  //     temizlenmeyeceği READER'IN kararıdır; bu servis onu bekleyemez ama
+  //     yalan da söyleyemez. Ayrıca AYRI SAYILIR: sayının kendisi bulgudur.
+  //
+  // (3) UPGRADE ÖDEMESİ GÖRÜNMÜYORDU. Apple yükseltmeyi ANINDA ücretlendirir
+  //     ama satırlar `reason` filtresinde yoktu → LTV eksik. Şimdi okunuyor;
+  //     ancak Apple ORANTILI (prorated) ücret alır ve o tutar bizde YOK.
+  //     Tam fiyattan saymak LTV'yi ŞİŞİRİRDİ. Bu yüzden toplama GİRMEZ,
+  //     "tutarı bilinmeyen ödeme" olarak SAYILIR — `SUM(NULL)`ün dokuz satışı
+  //     yuttuğu vakanın dersi: bilinmeyen, sıfır gibi sunulmaz.
+  const usdByTier = new Map<number, number>();
+  for (const pl of plans) {
+    const sp = pl.storeProduct;
+    if (!sp || sp.defaultPriceCurrency !== 'USD' || sp.defaultPrice <= 0) continue;
+    // Aynı tier'da birden çok plan varsa en yükseği alınmaz — İLK kazanır ve
+    // çakışma LOGLANIR; sessiz seçim yapılmaz.
+    if (usdByTier.has(pl.tierLevel) && usdByTier.get(pl.tierLevel) !== sp.defaultPrice) {
+      logger.warn('segment.tierPrice.conflict', {
+        tierLevel: pl.tierLevel,
+        mevcut: usdByTier.get(pl.tierLevel),
+        yeni: sp.defaultPrice,
+      });
+      continue;
+    }
+    usdByTier.set(pl.tierLevel, sp.defaultPrice);
+  }
+
+  /** Yenileme, aboneliğin başladığı gün OLAMAZ — clamp kusurunun izi. */
+  const HAYALET_PENCERE_MS = 36 * 60 * 60 * 1000;
+  let hayaletSatir = 0;
+  let fiyatiBilinmeyenUpgrade = 0;
+  let tierFiyatiCozulemeyen = 0;
+
   for (const grant of subGrants) {
-    const sp = grant.subscription?.storeProduct;
-    // Yalnız USD'li gerçek fiyatlar (para birimi karışıklığı toplamı bozmasın).
-    if (!sp || sp.defaultPriceCurrency !== 'USD') continue;
-    add(grant.userId, sp.defaultPrice, grant.grantedAt);
+    if (grant.reason === 'UPGRADE') {
+      // Gerçek bir ödeme ama tutarı ORANTILI ve bizde yok.
+      fiyatiBilinmeyenUpgrade++;
+      continue;
+    }
+    if (grant.reason === 'MONTHLY_RENEWAL') {
+      const basladi = grant.subscription?.startsAt;
+      if (basladi && +grant.grantedAt - +basladi < HAYALET_PENCERE_MS) {
+        hayaletSatir++;
+        continue;
+      }
+    }
+    const usd = usdByTier.get(grant.tierLevel);
+    if (usd == null) {
+      tierFiyatiCozulemeyen++;
+      continue;
+    }
+    add(grant.userId, usd, grant.grantedAt);
+  }
+
+  if (hayaletSatir > 0 || fiyatiBilinmeyenUpgrade > 0 || tierFiyatiCozulemeyen > 0) {
+    logger.warn('segment.ltv.kapsam', {
+      hayaletSatir,
+      fiyatiBilinmeyenUpgrade,
+      tierFiyatiCozulemeyen,
+      not:
+        'LTV bu satırları İÇERMEZ. hayaletSatir = clamp kusurunun tarihsel izi ' +
+        '(temizlik READER kararı) · fiyatiBilinmeyenUpgrade = gerçek ödeme, ' +
+        'orantılı tutar bizde yok · tierFiyatiCozulemeyen = tier→USD eşlenemedi.',
+    });
   }
 
   let updated = 0;
