@@ -229,7 +229,7 @@ router.get('/', (req: Request, res: Response) => {
   const lang = pickLang(req);
   // §0 TABAN METRİK 4 — landing en yüksek trafikli yüzey; formun
   // PAYDASI burası. Ölçülmezse dönüşüm oranı hesaplanamaz.
-  recordSiteView({ path: '/', lang, ref: req.query.ref, userAgent: req.get('user-agent') });
+  recordSiteView({ path: '/', lang, ref: req.query.ref, userAgent: req.get('user-agent'), ip: req.ip });
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=300');
   res.send(render(lang));

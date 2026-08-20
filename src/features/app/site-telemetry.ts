@@ -31,8 +31,88 @@
  * SAKLANMAYANLAR: IP · tam User-Agent · çerez · kullanıcı kimliği.
  * SAKLANANLAR: yol · dil · `?ref` etiketi · bot mu.
  */
+import crypto from 'crypto';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
+
+/**
+ * ═══ ZİYARETÇİ PAYDASI — kimlik saklamadan (2026-08-21) ═════════════════
+ *
+ * 🔴 KAPATTIĞI SORUN: skill §0'ın İLK sorusu *"kaç kişi görüyor"*. Bugüne dek
+ * cevap verilemiyordu — GÖSTERİM sayılıyor, ZİYARETÇİ sayılmıyordu. Canlı
+ * raporda `/` 147 gösterim varken `/how` `/honest` `/founders` 10'ar; bu bir
+ * avuç kişi de olabilir, yüz kişi de. **Paydası bilinmeyen bir oran, oran
+ * değildir** — ve dönüşüm oranı tam olarak o paydaya dayanıyor.
+ *
+ * ⚠ VE BU İŞ ŞİMDİ YAPILIR, TRAFİKTEN SONRA DEĞİL: planın kayıtlı kuralı
+ * *"ilk kohort BİR KEZ gelir; ölçüsüz karşılanan ilk kohort geri
+ * getirilemez."* Bugün trafik ~0 olduğu için maliyeti de sıfır.
+ *
+ * ═══ GİZLİLİK DURUŞU BOZULMADI ═══════════════════════════════════════════
+ * Bu dosyanın kendi kuralı: *"SAKLANMAYANLAR: IP · tam User-Agent · çerez ·
+ * kullanıcı kimliği."* Kural AYNEN geçerli — IP ve UA hâlâ SAKLANMIYOR.
+ * Saklanan tek şey tek-yönlü bir ÖZET ve o özet:
+ *   · TUZLU  → kaba kuvvetle IP'ye geri döndürülemez,
+ *   · GÜNLÜK DÖNER (gün anahtarı girdide) → aynı ziyaretçi yarın FARKLI özet
+ *     üretir, yani günler arası İZLENEMEZ,
+ *   · KISALTILMIŞ (16 hex) → çakışma olasılığı sayımı bozmayacak kadar küçük,
+ *     tersine çevirme için ise fazladan bir engel.
+ * Yani bu bir kimlik değil, YALNIZ "bugün kaç ayrı tarayıcı" sorusunun cevabı.
+ *
+ * TUZ: `SITE_VISITOR_SALT` env'i varsa o; yoksa `Configuration` tablosunda
+ * bir kez üretilip saklanır (elle kurulum adımı GEREKTİRMEZ — unutulan bir
+ * env, ölçümü sessizce kapatırdı). Tuz hiçbir yerde loglanmaz.
+ */
+const TUZ_ANAHTARI = 'site:visitorSalt';
+let tuzCache: string | null = null;
+
+async function tuzAl(): Promise<string | null> {
+  if (tuzCache) return tuzCache;
+  const envTuz = process.env.SITE_VISITOR_SALT;
+  if (envTuz && envTuz.length >= 16) {
+    tuzCache = envTuz;
+    return tuzCache;
+  }
+  try {
+    const mevcut = await prisma.configuration.findUnique({ where: { key: TUZ_ANAHTARI } });
+    const kayitli = (mevcut?.data as { salt?: string } | null)?.salt;
+    if (kayitli) {
+      tuzCache = kayitli;
+      return tuzCache;
+    }
+    const yeni = crypto.randomBytes(32).toString('hex');
+    await prisma.configuration.create({ data: { key: TUZ_ANAHTARI, data: { salt: yeni } } });
+    tuzCache = yeni;
+    return tuzCache;
+  } catch (e: any) {
+    // Tuz alınamadıysa ÖZET YAZILMAZ — uydurma bir tuzla yazmak, günler arası
+    // izlenebilir bir özet üretirdi. Sessiz de kalmaz.
+    logger.warn('site.visitorSalt.failed', { message: e?.message });
+    return null;
+  }
+}
+
+/** UTC gün anahtarı — özetin günlük dönmesini sağlayan bileşen. */
+const gunAnahtari = (d: Date = new Date()): string => d.toISOString().slice(0, 10);
+
+/**
+ * Ziyaretçi-gün özeti. IP ve UA yalnız HESAPTA kullanılır, HİÇBİR YERE
+ * yazılmaz. Girdi eksikse `null` — uydurma bir paydadansa BİLİNMEYEN yeğdir.
+ */
+export async function ziyaretciGunOzeti(
+  ip: string | undefined,
+  userAgent: string | undefined,
+  now: Date = new Date(),
+): Promise<string | null> {
+  if (!ip) return null;
+  const tuz = await tuzAl();
+  if (!tuz) return null;
+  return crypto
+    .createHash('sha256')
+    .update(`${tuz}|${gunAnahtari(now)}|${ip}|${userAgent ?? ''}`)
+    .digest('hex')
+    .slice(0, 16);
+}
 
 /** Site olaylarının kanonik adı — rapor ve indeks bunu kullanır. */
 export const SITE_VIEW = 'site_view';
@@ -75,22 +155,29 @@ export function recordSiteView(args: {
   lang: string;
   ref?: unknown;
   userAgent?: string;
+  /** Yalnız özet HESABINDA kullanılır — saklanmaz. */
+  ip?: string;
 }): void {
   const bot = botMu(args.userAgent);
-  void prisma.analyticsEvent
-    .create({
-      data: {
-        name: SITE_VIEW,
-        userId: null,
-        platform: 'web',
-        props: {
-          path: args.path,
-          lang: args.lang,
-          ref: kanalEtiketi(args.ref),
-          bot,
+  void ziyaretciGunOzeti(args.ip, args.userAgent)
+    .then(vd =>
+      prisma.analyticsEvent.create({
+        data: {
+          name: SITE_VIEW,
+          userId: null,
+          platform: 'web',
+          props: {
+            path: args.path,
+            lang: args.lang,
+            ref: kanalEtiketi(args.ref),
+            bot,
+            // `vd` = ziyaretçi-gün özeti. NULL ise payda o kayıt için
+            // BİLİNMİYOR demektir; rapor onu "sayılamayan" diye ayırır.
+            vd,
+          },
         },
-      },
-    })
+      }),
+    )
     .catch((e: any) => {
       logger.warn('site.view.record_failed', { path: args.path, message: e?.message });
     });

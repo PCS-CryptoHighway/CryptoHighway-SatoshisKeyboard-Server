@@ -90,7 +90,30 @@ describe('site telemetrisi', () => {
     expect(metin).not.toMatch(/Mozilla/);
     expect(metin).not.toMatch(/\d+\.\d+\.\d+\.\d+/); // IP kalıbı
     // Saklananlar YALNIZ bunlar:
-    expect(Object.keys(g[0].props as object).sort()).toEqual(['bot', 'lang', 'path', 'ref']);
+    //
+    // ⚠ `vd` 2026-08-21'de EKLENDİ ve bu izin listesi bilerek genişletildi —
+    // kapı işini yaptı: yeni alan sessizce sızamadı, karar VERİLEREK girdi.
+    // `vd` = ziyaretçi-gün ÖZETİ. Var oluş sebebi skill §0'ın ilk sorusu
+    // (*"kaç KİŞİ görüyor"*): gösterim sayılıyordu, ziyaretçi sayılmıyordu ve
+    // paydası bilinmeyen bir oran, oran değildir.
+    // Gizlilik duruşu BOZULMADI: IP ve UA yalnız HESAPTA kullanılır, hiçbir
+    // yere yazılmaz; özet TUZLU ve GÜNLÜK DÖNER (aynı ziyaretçi yarın farklı
+    // özet üretir → günler arası izlenemez). Ayrıntı ve mutasyon kanıtı:
+    // `tests/app/site-visitor-denominator.test.ts`.
+    expect(Object.keys(g[0].props as object).sort()).toEqual([
+      'bot',
+      'lang',
+      'path',
+      'ref',
+      'vd',
+    ]);
+    // Ve `vd` HAM VERİ DEĞİL, özet olmalı — izin listesini genişletmek
+    // yetmez, GİRENİN NE OLDUĞU da çivilenir.
+    const vd = (g[0].props as { vd?: unknown }).vd;
+    if (vd != null) {
+      expect(typeof vd).toBe('string');
+      expect(vd as string).toMatch(/^[0-9a-f]{16}$/);
+    }
   });
 
   it('kanal normalizasyonu landing formuyla AYNI sözlüğü kullanıyor', () => {

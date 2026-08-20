@@ -323,7 +323,7 @@ function sayfa(
     const c = copy[lang];
     // §0 TABAN METRİK 4 — "kaç kişi görüyor". Fire-and-forget: render
     // bir DB yazımını BEKLEMEZ (ölçüm, ölçtüğü şeyi yavaşlatmamalı).
-    recordSiteView({ path, lang, ref: req.query.ref, userAgent: req.get('user-agent') });
+    recordSiteView({ path, lang, ref: req.query.ref, userAgent: req.get('user-agent'), ip: req.ip });
     res.type('html').send(
       renderPage({
         lang,
