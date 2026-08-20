@@ -46,6 +46,12 @@ export interface SubscriptionRevenue {
   paidActive: number;
   /** Ömür-boyu hediye (kurucu ödülü) — GELİR DEĞİLDİR, ayrı sayılır. */
   giftedActive: number;
+  /**
+   * 🔴 `status` ACTIVE ama `expiresAt` GEÇMİŞ — veri tutarsızlığı.
+   * MRR'ye GİRMEZ ama gizlenmez de: >0 ise abonelik durum makinesi
+   * bir yerde EXPIRED yazmayı kaçırıyor demektir.
+   */
+  zombieActive: number;
   /** Aylık tekrarlayan gelir (USD) — yalnız fiyatı ÇÖZÜLEBİLEN ödemeliler. */
   mrrUsd: number;
   /** Toplamın kaç satırdan geldiği — `mrrUsd`i tek başına okumak yasak. */
@@ -60,6 +66,8 @@ export interface SubscriptionRevenue {
 /** Karar için gereken TEK şekil — veritabanından bağımsız. */
 export interface AbonelikSatiri {
   originalTransactionId: string | null;
+  /** NULL = süresiz (ömür-boyu hediye). Geçmiş bir tarih = ZOMBİ. */
+  expiresAt: Date | null;
   storeProduct: { appleProductId: string } | null;
 }
 
@@ -75,10 +83,29 @@ export interface AbonelikSatiri {
  * Ders koda yazıldı: **karar mantığı DB'ye bağlıysa, kapı DB'nin durumuna
  * bağlıdır.** Saf fonksiyon her ortamda koşar ve mutasyonla kanıtlanabilir.
  */
-export function hesaplaAbonelikGeliri(subs: AbonelikSatiri[]): SubscriptionRevenue {
+export function hesaplaAbonelikGeliri(
+  subs: AbonelikSatiri[],
+  now: Date = new Date(),
+): SubscriptionRevenue {
+  // 🔴 ZOMBİ ELEMESİ (2026-08-21) — prod'da ÖLÇÜLDÜ, bu kod ilk yazımda
+  // KAÇIRIYORDU. Bir abonelikte `status` ACTIVE olup `expiresAt` GEÇMİŞ
+  // olabiliyor (prod'da böyle bir satır var: 2026-05-05 başlangıçlı,
+  // 2026-06-04'te sona ermiş, hâlâ ACTIVE). O satır ödemeli olsaydı MRR'yi
+  // ÖLÜ bir abonelikle şişirirdi — yani "geliri olduğundan büyük göster",
+  // tam da bu servisin engellemek için yazıldığı sınıf.
+  //
+  // Kural uydurulmadı: `subscription-monthly-grant.job` bunu ZATEN uyguluyor
+  // ve gerekçesi kendi yorumunda yazılı — *"expiresAt expired ise skip
+  // (aslında status=EXPIRED olmalı ama güvenlik)"*. Aynı olguya iki kapı
+  // farklı cevap veriyordu; artık aynı cevabı veriyorlar.
+  //
+  // ⚠ `expiresAt === null` ZOMBİ DEĞİLDİR: ömür-boyu hediye böyle taşınır.
+  const canli = subs.filter(s => s.expiresAt == null || s.expiresAt > now);
+  const zombi = subs.length - canli.length;
+
   // Hediye ≠ gelir. Ayrım tek alanda: gerçek Apple işlemi var mı.
-  const odemeli = subs.filter(s => s.originalTransactionId != null);
-  const hediye = subs.length - odemeli.length;
+  const odemeli = canli.filter(s => s.originalTransactionId != null);
+  const hediye = canli.length - odemeli.length;
 
   const sayac = new Map<string, number>();
   let bilinmeyen = 0;
@@ -108,6 +135,7 @@ export function hesaplaAbonelikGeliri(subs: AbonelikSatiri[]): SubscriptionReven
   return {
     paidActive: odemeli.length,
     giftedActive: hediye,
+    zombieActive: zombi,
     mrrUsd: Number(toplam.toFixed(2)),
     mrrFromSubscriptions: fiyatliSatir,
     mrrUnknownSubscriptions: bilinmeyen,
@@ -130,6 +158,7 @@ export async function computeSubscriptionRevenue(): Promise<SubscriptionRevenue>
     where: { status: { in: [...ODEYEN_DURUMLAR] } },
     select: {
       originalTransactionId: true,
+      expiresAt: true,
       storeProduct: { select: { appleProductId: true } },
     },
   });

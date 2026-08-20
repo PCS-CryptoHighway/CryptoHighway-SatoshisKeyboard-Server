@@ -35,12 +35,18 @@ const ULTIMATE = 'com.cryptohighway.sub.ultimate';
 const BASIC = 'com.cryptohighway.sub.basic';
 const PRO = 'com.cryptohighway.sub.pro';
 
-const odemeli = (appleProductId: string | null, i = 0): AbonelikSatiri => ({
+const SIMDI = new Date('2026-08-21T00:00:00Z');
+const GELECEK = new Date('2026-12-01T00:00:00Z');
+const GECMIS = new Date('2026-06-04T00:00:00Z');
+
+const odemeli = (appleProductId: string | null, i = 0, expiresAt: Date | null = GELECEK): AbonelikSatiri => ({
   originalTransactionId: `tx-${i}`,
+  expiresAt,
   storeProduct: appleProductId ? { appleProductId } : null,
 });
-const hediye = (appleProductId: string): AbonelikSatiri => ({
+const hediye = (appleProductId: string, expiresAt: Date | null = null): AbonelikSatiri => ({
   originalTransactionId: null,
+  expiresAt,
   storeProduct: { appleProductId },
 });
 
@@ -54,7 +60,7 @@ describe('Abonelik geliri — tekrarlayan hat görünür', () => {
   });
 
   it("ÖDEMELİ abonelik MRR'ye girer — fiyat KATALOGDAN, uydurmadan", () => {
-    const r = hesaplaAbonelikGeliri([odemeli(ULTIMATE, 1), odemeli(BASIC, 2), odemeli(PRO, 3)]);
+    const r = hesaplaAbonelikGeliri([odemeli(ULTIMATE, 1), odemeli(BASIC, 2), odemeli(PRO, 3)], SIMDI);
     const beklenen = Number(
       (
         USD_BY_APPLE_PRODUCT_ID[ULTIMATE] +
@@ -70,13 +76,13 @@ describe('Abonelik geliri — tekrarlayan hat görünür', () => {
   });
 
   it("🔴 TUZAK 1 — HEDİYE abonelik GELİR DEĞİLDİR: MRR'yi kıpırdatmaz", () => {
-    const yalnizOdemeli = hesaplaAbonelikGeliri([odemeli(ULTIMATE, 1)]);
+    const yalnizOdemeli = hesaplaAbonelikGeliri([odemeli(ULTIMATE, 1)], SIMDI);
     const hediyeliDe = hesaplaAbonelikGeliri([
       odemeli(ULTIMATE, 1),
       hediye(BASIC),
       hediye(BASIC),
       hediye(PRO),
-    ]);
+    ], SIMDI);
     // Üç hediye eklendi: MRR AYNI KALIR.
     expect(hediyeliDe.mrrUsd).toBe(yalnizOdemeli.mrrUsd);
     expect(hediyeliDe.mrrUsd).toBe(USD_BY_APPLE_PRODUCT_ID[ULTIMATE]);
@@ -90,7 +96,7 @@ describe('Abonelik geliri — tekrarlayan hat görünür', () => {
       odemeli(ULTIMATE, 1),
       odemeli(null, 2), // storeProduct bağlantısı yok
       odemeli('com.cryptohighway.sub.OLMAYAN', 3), // katalogda yok
-    ]);
+    ], SIMDI);
     expect(r.paidActive).toBe(3);
     // Bilinmeyenler toplama GİRMEZ.
     expect(r.mrrUsd).toBe(USD_BY_APPLE_PRODUCT_ID[ULTIMATE]);
@@ -102,14 +108,14 @@ describe('Abonelik geliri — tekrarlayan hat görünür', () => {
   });
 
   it('MRR tek başına okunamaz — payda DAİMA mutabık', () => {
-    const r = hesaplaAbonelikGeliri([odemeli(ULTIMATE, 1), odemeli(null, 2), hediye(BASIC)]);
+    const r = hesaplaAbonelikGeliri([odemeli(ULTIMATE, 1), odemeli(null, 2), hediye(BASIC)], SIMDI);
     // `revenueUsd: 0` vakasının dersi: toplamın yanında payda olmalı.
     expect(r.mrrFromSubscriptions + r.mrrUnknownSubscriptions).toBe(r.paidActive);
     expect(r.paidActive + r.giftedActive).toBe(3);
   });
 
   it('byTier kırılımı MRR ile MUTABIK — merdivenin neresi sattığı okunur', () => {
-    const r = hesaplaAbonelikGeliri([odemeli(BASIC, 1), odemeli(BASIC, 2), odemeli(ULTIMATE, 3)]);
+    const r = hesaplaAbonelikGeliri([odemeli(BASIC, 1), odemeli(BASIC, 2), odemeli(ULTIMATE, 3)], SIMDI);
     const toplam = r.byTier.reduce((t, x) => t + (x.usdEach ?? 0) * x.count, 0);
     expect(Number(toplam.toFixed(2))).toBe(r.mrrUsd);
     expect(r.byTier.reduce((t, x) => t + x.count, 0)).toBe(r.mrrFromSubscriptions);
@@ -118,7 +124,7 @@ describe('Abonelik geliri — tekrarlayan hat görünür', () => {
   });
 
   it('BOŞ GİRDİ sıfır döner ama NOT bırakmaz — gürültü üretmez', () => {
-    const r = hesaplaAbonelikGeliri([]);
+    const r = hesaplaAbonelikGeliri([], SIMDI);
     expect(r).toMatchObject({
       paidActive: 0,
       giftedActive: 0,
@@ -128,5 +134,45 @@ describe('Abonelik geliri — tekrarlayan hat görünür', () => {
       byTier: [],
     });
     expect(r.mrrNote).toBeUndefined();
+  });
+});
+
+describe('🔴 ZOMBİ ABONELİK — status ACTIVE ama expiresAt GEÇMİŞ', () => {
+  /**
+   * Prod'da ÖLÇÜLDÜ (2026-08-21): 2026-05-05 başlangıçlı bir abonelik
+   * `status: ACTIVE` taşıyor ama `expiresAt` 2026-06-04'te dolmuş — 2,5 ay
+   * önce. `subscription-monthly-grant.job` bunu ZATEN atlıyor ve gerekçesi
+   * kendi yorumunda yazılı: *"expiresAt expired ise skip (aslında
+   * status=EXPIRED olmalı ama güvenlik)"*.
+   *
+   * Bu servis o kuralı UYGULAMIYORDU: ödemeli bir zombi MRR'ye girer ve
+   * geliri ÖLÜ bir abonelikle şişirirdi — tam da bu dosyanın engellemek için
+   * yazıldığı sınıf. Aynı olguya bakan iki kapı farklı cevap veriyordu.
+   */
+  it('ZOMBİ MRR\'ye GİRMEZ — ölü abonelik geliri şişiremez', () => {
+    const canliMrr = hesaplaAbonelikGeliri([odemeli(ULTIMATE, 1)], SIMDI).mrrUsd;
+    const zombiliDe = hesaplaAbonelikGeliri(
+      [odemeli(ULTIMATE, 1), odemeli(ULTIMATE, 2, GECMIS)],
+      SIMDI,
+    );
+    expect(zombiliDe.mrrUsd).toBe(canliMrr);
+    expect(zombiliDe.paidActive).toBe(1);
+  });
+
+  it('ZOMBİ GİZLENMEZ — ayrı sayılır (durum makinesi kusuru görünür kalsın)', () => {
+    const r = hesaplaAbonelikGeliri(
+      [odemeli(ULTIMATE, 1), odemeli(BASIC, 2, GECMIS), hediye(BASIC, GECMIS)],
+      SIMDI,
+    );
+    expect(r.zombieActive).toBe(2);
+    expect(r.paidActive).toBe(1);
+    expect(r.giftedActive).toBe(0);
+  });
+
+  it('🔴 expiresAt NULL zombi DEĞİLDİR — ömür-boyu hediye böyle taşınır', () => {
+    // Bu ayrım kritik: NULL'u zombi saymak 13 kurucu hediyesini yok ederdi.
+    const r = hesaplaAbonelikGeliri([hediye(BASIC, null), hediye(BASIC, null)], SIMDI);
+    expect(r.zombieActive).toBe(0);
+    expect(r.giftedActive).toBe(2);
   });
 });
