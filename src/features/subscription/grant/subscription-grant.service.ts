@@ -29,6 +29,13 @@ export interface GrantContext {
   subscriptionId: string;
   /** 0 = first-grant, 1+ = N'inci ay monthly tick. MONTHLY_RENEWAL için zorunlu. */
   monthIndex: number;
+  /**
+   * ÖDENEN GERÇEK TUTAR (milliunit) — biliniyorsa defter satırına yazılır.
+   * Verilmezse NULL kalır ve okuyucular onu "tutarı bilinmeyen" diye SAYAR;
+   * katalog fiyatıyla DOLDURULMAZ (tahmin, ölçüm gibi sunulmaz).
+   */
+  priceMilliunits?: number;
+  priceCurrency?: string;
 }
 
 /**
@@ -164,6 +171,11 @@ export async function grantTierRewards(
       reason: ctx.reason,
       monthIndex: ctx.monthIndex,
       tierLevel,
+      // İkisi BİRLİKTE yazılır; para birimi olmadan tutar toplanamaz.
+      priceMilliunits:
+        ctx.priceMilliunits != null && ctx.priceCurrency ? ctx.priceMilliunits : null,
+      priceCurrency:
+        ctx.priceMilliunits != null && ctx.priceCurrency ? ctx.priceCurrency : null,
     },
   });
 

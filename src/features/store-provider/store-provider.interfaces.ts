@@ -15,6 +15,15 @@ export interface IValidationResult {
   isValid: boolean;
   isTest?: boolean;
   error?: string;
+  /**
+   * ÖDENEN GERÇEK TUTAR (milliunit) — Apple `JWSTransactionDecodedPayload`ta
+   * VERİYOR, bu arayüz onu taşımıyordu ve tutar kayboluyordu. Katalog fiyatı
+   * bir TAHMİNDİR: storefront'a göre değişir ve yükseltmede Apple ORANTILI
+   * ücret alır. NULL/undefined = bilinmiyor (sıfır DEĞİL).
+   */
+  priceMilliunits?: number;
+  /** ISO 4217 — `priceMilliunits` ile birlikte anlamlıdır. */
+  priceCurrency?: string;
 }
 
 export interface ISubscriptionDetails {

@@ -22,7 +22,12 @@ import { computeMonthIndex, grantAnchorOf } from './grant/month-index';
 /**
  * DID_RENEW / SUBSCRIBED sonrası monthly tier grant'ı uygular. Idempotent.
  */
-async function applyMonthlyGrantForOriginalTx(originalTransactionId: string, at: Date = new Date()) {
+async function applyMonthlyGrantForOriginalTx(
+  originalTransactionId: string,
+  at: Date = new Date(),
+  /** Apple'ın BU işlem için bildirdiği gerçek tutar — biliniyorsa deftere yazılır. */
+  odeme?: { priceMilliunits?: number; priceCurrency?: string },
+) {
   const sub = await prisma.userSubscription.findUnique({
     where: { originalTransactionId },
     include: { subscriptionPlan: true },
@@ -50,6 +55,8 @@ async function applyMonthlyGrantForOriginalTx(originalTransactionId: string, at:
         reason: SubscriptionGrantReason.MONTHLY_RENEWAL,
         subscriptionId: sub.id,
         monthIndex,
+        priceMilliunits: odeme?.priceMilliunits,
+        priceCurrency: odeme?.priceCurrency,
       },
       tx,
     );
@@ -105,7 +112,12 @@ export const processAppleWebhook = async (body: { signedPayload: string }) => {
           const odemeAni = transactionInfo.purchaseDate
             ? new Date(Number(transactionInfo.purchaseDate))
             : new Date();
-          await applyMonthlyGrantForOriginalTx(originalTransactionId, odemeAni);
+          await applyMonthlyGrantForOriginalTx(originalTransactionId, odemeAni, {
+            // Apple yenileme tutarını BU olayda gönderiyor; katalog tahmini
+            // yerine ÖLÇÜLEN tutar deftere geçer.
+            priceMilliunits: transactionInfo.price,
+            priceCurrency: transactionInfo.currency,
+          });
         }
         break;
 

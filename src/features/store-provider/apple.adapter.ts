@@ -179,6 +179,9 @@ export class AppleStoreAdapter implements IStoreAdapter {
         transactionId: transactionInfo.transactionId ?? transactionId,
         productId: transactionInfo.productId ?? '',
         originalTransactionId: transactionInfo.originalTransactionId,
+        // Apple bunu ZATEN gönderiyor; buraya kadar taşınmıyordu.
+        priceMilliunits: transactionInfo.price,
+        priceCurrency: transactionInfo.currency,
         isTest: transactionInfo.environment === Environment.SANDBOX,
       };
     } catch (error: any) {

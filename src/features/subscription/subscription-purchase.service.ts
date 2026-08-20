@@ -287,6 +287,9 @@ export const purchaseSubscription = async (data: {
                 reason: SubscriptionGrantReason.UPGRADE,
                 subscriptionId: updated.id,
                 monthIndex: (sonUpgrade?.monthIndex ?? 0) + 1,
+                // Yükseltmede Apple ORANTILI ücret alır — tek gerçek kaynak bu.
+                priceMilliunits: validationResult.priceMilliunits,
+                priceCurrency: validationResult.priceCurrency,
               },
               tx,
             );
@@ -329,6 +332,8 @@ export const purchaseSubscription = async (data: {
                 reason: SubscriptionGrantReason.MONTHLY_RENEWAL,
                 subscriptionId: existing.id,
                 monthIndex,
+                priceMilliunits: validationResult.priceMilliunits,
+                priceCurrency: validationResult.priceCurrency,
               },
               tx,
             );
@@ -425,6 +430,8 @@ export const purchaseSubscription = async (data: {
             reason: SubscriptionGrantReason.FIRST_PURCHASE,
             subscriptionId: newSubscription.id,
             monthIndex: 0,
+            priceMilliunits: validationResult.priceMilliunits,
+            priceCurrency: validationResult.priceCurrency,
           },
           tx,
         );

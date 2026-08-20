@@ -1328,6 +1328,16 @@ model SubscriptionGrantLog {
   tierLevel      Int
   grantedAt      DateTime                @default(now())
 
+  /// 🔴 ÖDEMENİN GERÇEK TUTARI (2026-08-21) — Apple işlem başına VERİYOR
+  /// (`JWSTransactionDecodedPayload.price`, milliunit) ve biz onu ATIYORDUK.
+  /// Sonucu: MRR ve LTV katalog fiyatından TAHMİN ediliyordu — storefront/para
+  /// birimi farkını ve yükseltmenin ORANTILI tutarını göremiyorduk.
+  /// NULL = tutar bilinmiyor (cron telafisi, hediye, ya da Apple göndermedi).
+  /// Bilinmeyen SIFIR DEĞİLDİR; okuyucular bunu ayrı sayar.
+  priceMilliunits Int?
+  /// ISO 4217 — `priceMilliunits` ile BİRLİKTE anlamlıdır; tek başına toplanmaz.
+  priceCurrency   String?
+
   user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   subscription UserSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
 
