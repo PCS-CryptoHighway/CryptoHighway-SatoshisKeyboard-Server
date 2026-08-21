@@ -39,6 +39,13 @@ if [ "${1:-}" != "--server" ]; then
   fi
   git push origin main 2>&1 | tail -1
 
+  # ⚠ 2026-08-21'de ÖLÇÜLDÜ: bu adım yıllardır YOKTU. CI yok, precommit kancası
+  # yok, ve deploy testleri hiç koşturmuyordu — yani kırmızı bir süitle prod'a
+  # çıkmak tek komutluk bir işti ve hiçbir şey uyarmazdı. Kapıların kendisi
+  # kapıda değildi. Kırmızı CIRCIRI: taban `tools/test-baseline.json`, artamaz.
+  echo "== 1.5/6 test kapısı (kırmızı cırcırı — taban ARTAMAZ) =="
+  bash scripts/test-gate.sh
+
   echo "== 2/6 lokal build (Mac, 6GB heap burada güvenli) =="
   rm -rf dist
   npm run build > /tmp/build.log 2>&1 || { echo "!! BUILD KIRIK:"; tail -30 /tmp/build.log; exit 1; }

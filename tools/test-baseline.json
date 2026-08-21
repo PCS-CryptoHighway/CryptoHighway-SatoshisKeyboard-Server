@@ -1,0 +1,22 @@
+{
+  "_aciklama": [
+    "KIRMIZI CIRCIR — bilinen ve BELGELİ test borcunun tabanı.",
+    "",
+    "Bu dosya `scripts/test-gate.sh` tarafından okunur ve deploy'un ÖNÜNDE durur.",
+    "Kural C8/C9 dil cırcırlarıyla aynıdır: taban ARTAMAZ. Düşerse aynı commit'te",
+    "buraya işlenir — yoksa cırcır gevşer ve bir sonraki regresyon fark edilmez.",
+    "",
+    "NEDEN SIFIR DEĞİL: `tests/store/` süitleri HTTP sözleşmesi asenkron emir",
+    "defterine taşındığında kırmızıya döndü ve bu BİLİNÇLİ, belgeli bir borçtur",
+    "(dosyaların kendi başlıkları yazıyor). Silinmez, dönüştürülür",
+    "([[feedback-transform-dont-delete]]). Kapının işi bu borcu KAPATMAK değil,",
+    "BÜYÜMESİNİ engellemek."
+  ],
+  "kirmiziTest": 11,
+  "kirmiziSuit": [
+    "tests/store/store.buy.test.ts",
+    "tests/store/store.item.bid.test.ts"
+  ],
+  "enAzGecen": 1400,
+  "guncellendi": "2026-08-21"
+}
