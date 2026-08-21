@@ -8,6 +8,7 @@ import {
   DisclaimerPayload,
   defaultDisclaimersFor,
 } from './disclaimer.config';
+import { POLICY_VERSION, POLICY_LAST_UPDATED } from './legal.route';
 
 /**
  * Override satırından istenen dilin payload'ını seçer.
@@ -88,14 +89,33 @@ export const getDisclaimerHandler = async (
       where: { key: DISCLAIMER_CONFIG_KEY },
     });
 
+    // 🔴 POLİTİKA SÜRÜMÜ BURADAN TAŞINIR (2026-08-21, envanter [94]).
+    //
+    // §11/§14 "material changes … notify you within the App" diyor ama
+    // istemcinin "değişti mi" sorusunu soracak bir alanı YOKTU
+    // (`policyVersion` iki repoda da 0 isabet). Yeni bir uç açmak yerine
+    // istemcinin ZATEN açılışta çektiği bu yanıta bindiriliyor — ek istek
+    // yok, ek yaşam döngüsü yok.
+    //
+    // ⚠ Dinamik override (Configuration satırı) bu alanları EZEMEZ: sürüm
+    // ve tarih METNİN kendisinden gelir, veritabanı satırından değil.
+    // Aksi hâlde biri override yazıp sürümü geride bırakabilir ve bildirim
+    // sessizce ölürdü.
+    const politika = {
+      policyVersion: POLICY_VERSION,
+      policyLastUpdated: POLICY_LAST_UPDATED,
+    };
+
     const override = overrideFor(row?.data, locale);
     if (override) {
       logger.debug('disclaimer.dynamic_hit', { key: DISCLAIMER_CONFIG_KEY, locale });
-      return res.status(200).json({ data: { ...override, locale } });
+      return res.status(200).json({ data: { ...override, locale, ...politika } });
     }
 
     logger.debug('disclaimer.static_fallback', { locale });
-    return res.status(200).json({ data: { ...defaultDisclaimersFor(locale), locale } });
+    return res
+      .status(200)
+      .json({ data: { ...defaultDisclaimersFor(locale), locale, ...politika } });
   } catch (error) {
     next(error);
   }

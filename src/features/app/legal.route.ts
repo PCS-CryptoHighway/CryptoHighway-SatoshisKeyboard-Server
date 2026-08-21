@@ -37,7 +37,44 @@ const APPLE_EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev
 // ⚠ BELGE DEĞİŞİRSE BU TARİH DE DEĞİŞİR — bayat tarih, bayat sözleşme demektir
 // ve reviewer iki farklı belge görürse hangisinin bağlayıcı olduğunu sormaz,
 // reddeder. (2026-08-19: §3 pazar maddesi gerçeğe getirildi.)
-const LAST_UPDATED = '2026-08-19';
+/**
+ * 🔴 POLİTİKA SÜRÜMÜ VE TAZELİĞİ (2026-08-21, envanter [94])
+ *
+ * ═══ NEDEN VAR ═══════════════════════════════════════════════════════════
+ * §11/§14 şunu taahhüt ediyor: *"When we make material changes, we will
+ * update the 'Last Updated' date … and, where appropriate, notify you
+ * within the App."* Ölçüldü (2026-08-21):
+ *   · `POLICY_VERSION` / `policyVersion` → İKİ REPODA DA 0 isabet, yani
+ *     istemci "değişti mi" sorusunu SORAMIYORDU; bildirim kurulamazdı.
+ *   · `LAST_UPDATED` ELLE güncelleniyordu ve UNUTULDU: dosya 2026-08-21'de
+ *     değişti (VERİ SAKLAMA bölümü genişletildi) ama tarih hâlâ 08-19'du.
+ *     Taahhüdün BİRİNCİ yarısı canlı olarak ihlal ediliyordu.
+ *
+ * ═══ MEKANİZMA ═══════════════════════════════════════════════════════════
+ * `POLICY_CONTENT_HASH` dört bölüm dizisinin (PRIVACY_EN/TR + TERMS_EN/TR)
+ * içeriğinden türetilir. Nöbet (`tests/app/politika-surumu.test.ts`) onu
+ * YENİDEN HESAPLAR: metin değişip hash güncellenmediyse süit KIRILIR ve
+ * "sürüm/tarih gözden geçirilsin" der. Böylece unutmak İMKÂNSIZLAŞIR —
+ * elle disipline güvenmek bu oturumda üç kez yetmedi.
+ *
+ * `POLICY_VERSION` otomatik ARTMAZ: "materyal değişiklik mi" bir insan
+ * kararıdır (yazım düzeltmesi ≠ hak değişikliği). Nöbetin işi kararı
+ * vermek değil, karar verilmeden değişikliğin SESSİZCE geçmesini önlemek.
+ */
+const LAST_UPDATED = '2026-08-21';
+
+/**
+ * İstemcinin karşılaştıracağı sürüm. ARTAN tamsayı.
+ * v1 = bu mekanizmanın başlangıcı (2026-08-21). Önceki sürümler
+ * numaralanmamıştı; bu yüzden istemci "bilinmeyen"i ARTIŞ saymaz —
+ * ilk görüşte sessizce kaydeder (bkz. iOS tarafı).
+ */
+export const POLICY_VERSION = 1;
+
+/** Bkz. yukarıdaki blok. Nöbet bu değeri yeniden hesaplayıp karşılaştırır. */
+export const POLICY_CONTENT_HASH = '672c22a18b49fa7c';
+
+export const POLICY_LAST_UPDATED = LAST_UPDATED;
 
 interface Section {
   number: string;
@@ -48,7 +85,7 @@ interface Section {
 // ─────────────────────────────────────────────────────────────
 // Privacy Policy — English
 // ─────────────────────────────────────────────────────────────
-const PRIVACY_EN: Section[] = [
+export const PRIVACY_EN: Section[] = [
   {
     number: '1.',
     title: 'INTRODUCTION',
@@ -190,7 +227,7 @@ Address: ${COMPANY_ADDRESS}`,
 // ─────────────────────────────────────────────────────────────
 // Privacy Policy — Turkish
 // ─────────────────────────────────────────────────────────────
-const PRIVACY_TR: Section[] = [
+export const PRIVACY_TR: Section[] = [
   {
     number: '1.',
     title: 'GİRİŞ',
@@ -332,7 +369,7 @@ Adres: ${COMPANY_ADDRESS}`,
 // ─────────────────────────────────────────────────────────────
 // Terms of Use — English
 // ─────────────────────────────────────────────────────────────
-const TERMS_EN: Section[] = [
+export const TERMS_EN: Section[] = [
   {
     number: '1.',
     title: 'ACCEPTANCE AND PARTIES',
@@ -451,7 +488,7 @@ Address: ${COMPANY_ADDRESS}`,
 // ─────────────────────────────────────────────────────────────
 // Terms of Use — Turkish
 // ─────────────────────────────────────────────────────────────
-const TERMS_TR: Section[] = [
+export const TERMS_TR: Section[] = [
   {
     number: '1.',
     title: 'KABUL VE TARAFLAR',
