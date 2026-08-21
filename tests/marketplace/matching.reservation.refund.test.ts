@@ -101,6 +101,7 @@ jest.mock('../../src/features/tme/tme.service', () => ({
 }));
 
 import prisma from '../../src/core/config/db';
+import { Prisma } from '@prisma/client';
 import { resetDatabase } from '../utils/resetDatabase';
 import {
   cancelMarketDeployment,
@@ -1250,5 +1251,145 @@ describe('INV-10 — emir listesi item kimliği taşır', () => {
     expect(liste.data.length).toBe(1);
     expect(liste.data[0].baseItemName).toBe(base.name);
     expect(liste.data[0].baseItemCode).toBe(base.itemCode);
+  }, 30000);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * INV-9 — KESİRLİ TOPLAM P1X BASIYOR (2026-08-21, envanter [463] Decimal drift)
+ *
+ * Bu dosya ITEM-quote yolunda dersi ZATEN öğrenmişti (INV-5, "Math.ceil"
+ * testi): *"item tamsayı olduğu için ceil ⇒ 5. Hem borç hem alacak AYNI 5'i
+ * kullanır: sistemde item yaratılmaz/yok olmaz."*
+ *
+ * 🔴 P1X İKİZİ O DERSİ HİÇ ALMADI — ve P1X de tamsayı bir para birimi:
+ *     MemoryCore.p1xBalance            numeric(36, 0)
+ *     MemoryCorePoolBalance.p1xBalance numeric(36, 0)  ← paranın yaşadığı yer
+ *     MemoryCorePoolBalance.p1xReserved numeric(36, 0)
+ *   ama fiyat 6 ondalık taşıyor (MarketDeployment.price numeric(36,6)) ve
+ *   rezerv alanı 2 (reservedAmount numeric(36,2)). Beş ayrı ölçek, tek akış.
+ *
+ * Postgres ölçüldü (yerel, `SELECT (100-0.5)::numeric(36,0)`): yarımı SIFIRDAN
+ * UZAĞA yuvarlıyor ve HATA VERMİYOR —
+ *     bakiye − 0.5 → 99.5  → 100  (hiç düşmedi)
+ *     rezerv + 0.5 →  0.5  →   1  (fazla kilitlendi)
+ *     bakiye + 0.5 → 100.5 → 101  (+1 YARATILDI)
+ *
+ * Yani: kesirli toplamlı bir emir aç → iptal et → bakiye ARTAR. Tekrarlanabilir
+ * ve sınırsız. Ve aynı huniden geçen üç canlı yüzey var (marketplace · store
+ * teklifleri · Pro kaldıraç), çünkü hepsi `reserveFunds/releaseFunds` çağırıyor.
+ */
+describe('INV-9 — P1X tamsayı: kesirli fiyat REDDEDİLİR, para basılmaz', () => {
+  it('🔴 kesirli birim fiyat REDDEDİLİR — emir doğmaz, bakiye hiç kıpırdamaz', async () => {
+    const buyer = await mkUser('b90');
+    const { pair } = await mkP1xPair('fr1');
+
+    const once = await pool(buyer);
+    expect(once).toEqual({ balance: START_BALANCE, reserved: 0, total: START_BALANCE });
+
+    await expect(
+      createMarketDeployment({
+        userId: buyer,
+        techNetworkId: pair.id,
+        side: 'BUY',
+        type: 'LIMIT',
+        price: '0.5',
+        quantity: 1,
+      }),
+    ).rejects.toMatchObject({ statusCode: 400, code: 'P1X_PRICE_NOT_INTEGER' });
+
+    // Para HİÇ hareket etmedi ve emir DOĞMADI (tx geri sarıldı).
+    expect(await pool(buyer)).toEqual({ balance: START_BALANCE, reserved: 0, total: START_BALANCE });
+    expect(await prisma.marketDeployment.count({ where: { userId: buyer } })).toBe(0);
+  }, 30000);
+
+  it('🔴 KISMİ DOLUM SIZINTISI: toplam tamsayı olsa bile BİRİM kesirliyse reddedilir', async () => {
+    // 0.5 × 2 = 1 → toplam tamsayı. Ama tek adetlik bir dolum 0,5 harcardı.
+    // Kapı TOPLAMA bakarsa bu emir geçer ve sızıntı kısmi dolumda açılır.
+    const buyer = await mkUser('b91');
+    const { pair } = await mkP1xPair('fr2');
+
+    await expect(
+      createMarketDeployment({
+        userId: buyer,
+        techNetworkId: pair.id,
+        side: 'BUY',
+        type: 'LIMIT',
+        price: '0.5',
+        quantity: 2,
+      }),
+    ).rejects.toMatchObject({ statusCode: 400, code: 'P1X_PRICE_NOT_INTEGER' });
+    expect(await pool(buyer)).toEqual({ balance: START_BALANCE, reserved: 0, total: START_BALANCE });
+  }, 30000);
+
+  it('🔴 İKİNCİ EMNİYET KEMERİ: MemoryCore kesirli tutarı doğrudan da reddeder', async () => {
+    // Fiyat kapısı bir gün gevşerse ya da BAŞKA bir yüzey (store teklifi,
+    // Pro kaldıraç) kesirli tutar gönderirse kolonun sahibi durdurur.
+    const buyer = await mkUser('b93');
+    const { reserveFunds } = await import('../../src/features/memoryCore/memoryCore.service');
+
+    await expect(
+      prisma.$transaction(tx =>
+        reserveFunds(tx, { userId: buyer, amount: new Prisma.Decimal('0.5'), pool: 'TERMINAL' }),
+      ),
+    ).rejects.toMatchObject({ statusCode: 400, code: 'P1X_AMOUNT_NOT_INTEGER' });
+
+    expect(await pool(buyer)).toEqual({ balance: START_BALANCE, reserved: 0, total: START_BALANCE });
+  }, 30000);
+
+  it('🔴 ESKİ VERİ ÇIKMAZ ÜRETMEZ: kapı öncesi kesirli rezerv İPTAL EDİLEBİLİR', async () => {
+    // Kapı YENİ kesirli emri engelliyor. Ama kapıdan ÖNCE açılmış bir emrin
+    // `reservedAmount`'u kesirli olabilir. Uzlaşma bacağı da REDDETSEYDİ
+    // oyuncu emrini iptal edemez ve parası KALICI kilitli kalırdı.
+    // Burada o kaydı elle üretiyoruz (kapıyı atlayarak) ve iptalin ÇALIŞTIĞINI
+    // ölçüyoruz — kusuru kapatırken çıkmaz üretmediğimizin kanıtı.
+    const buyer = await mkUser('b94');
+    const { pair } = await mkP1xPair('fr4');
+
+    const legacy = await createMarketDeployment({
+      userId: buyer,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '5',
+      quantity: 1,
+    });
+    // Kapı öncesi dünyayı taklit et: rezerv alanını kesirli yap.
+    await prisma.marketDeployment.update({
+      where: { id: legacy.data.id },
+      data: { reservedAmount: new Prisma.Decimal('4.5') },
+    });
+
+    // İPTAL ÇALIŞMALI — fırlatmamalı.
+    await expect(
+      cancelMarketDeployment({ orderId: legacy.data.id, userId: buyer }),
+    ).resolves.toBeUndefined();
+
+    // Ve para oyuncuya DÖNMÜŞ olmalı (kilitte kalmamalı).
+    const sonra = await pool(buyer);
+    expect(sonra.reserved).toBe(0);
+    expect(sonra.balance).toBeGreaterThan(START_BALANCE - 5);
+  }, 30000);
+
+  it('TAMSAYI TOPLAM regresyonsuz: 2 × 3 = 6 rezerve edilir ve tam iade edilir', async () => {
+    const buyer = await mkUser('b92');
+    const { pair } = await mkP1xPair('fr3');
+
+    const buy = await createMarketDeployment({
+      userId: buyer,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '2',
+      quantity: 3,
+    });
+    expect(await pool(buyer)).toEqual({
+      balance: START_BALANCE - 6,
+      reserved: 6,
+      total: START_BALANCE,
+    });
+
+    await cancelMarketDeployment({ orderId: buy.data.id, userId: buyer });
+    expect(await pool(buyer)).toEqual({ balance: START_BALANCE, reserved: 0, total: START_BALANCE });
   }, 30000);
 });

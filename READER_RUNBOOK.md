@@ -447,6 +447,62 @@ ALLOW_WRITE=1 npx tsx scripts/asc-resubmit.ts
 
 ---
 
+## 4f · 🔵 **TEK SORGU — kesirli P1X kaydı prod'da var mı?** (2026-08-21, envanter [463])
+
+**NE:** Bir SQL sorgusu koş, çıkan sayıyı bana söyle. Veri **değiştirmez**, salt-okur.
+
+**NİYE SENDE:** Bu turda prod'a sorulamadı (ölçüm reddedildi). *"Bakamadım" ile
+"temiz" aynı değildir* — o yüzden sayıyı boş bırakmak yerine sana devrediyorum.
+
+**NİYE ÖNEMLİ:** P1X bakiyesi tamsayıdır (`numeric(36,0)`) ama fiyat 6 ondalık
+taşıyordu. Kesirli bir tutar ölçek-0 kolona yazılırken Postgres **sessizce
+yuvarlıyor** ve rezerv/iade asimetrisi **para basıyordu** — ölçüldü: 0,5'lik bir
+emri açıp iptal etmek 10.000 bakiyeyi **10.002** yapıyordu, tekrarlanabilir.
+**Kapı kapandı** (bugün indi), yani YENİ kesirli kayıt doğamaz. Kalan tek soru:
+kapıdan ÖNCE kaç tane doğdu.
+
+### ADIM ADIM
+
+1. Sunucuya bağlan:
+   ```
+   ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app
+   ```
+2. Şunu olduğu gibi yapıştır (tek komut):
+   ```
+   cd /home/ubuntu/CryptoHighwayServer && set -a && . ./.env && set +a && \
+   psql "${DATABASE_URL%%\?*}" -At -F'|' -c "
+     SELECT
+       (SELECT COUNT(*) FROM \"MarketDeployment\"
+          WHERE price IS NOT NULL AND price <> trunc(price))                     AS kesirli_fiyat,
+       (SELECT COUNT(*) FROM \"MarketDeployment\"
+          WHERE \"reservedAmount\" IS NOT NULL
+            AND \"reservedAmount\" <> trunc(\"reservedAmount\"))              AS kesirli_rezerv,
+       (SELECT COUNT(*) FROM \"MarketDeployment\"
+          WHERE status IN ('OPEN','PARTIAL')
+            AND \"reservedAmount\" IS NOT NULL
+            AND \"reservedAmount\" <> trunc(\"reservedAmount\"))              AS kesirli_rezerv_ACIK,
+       (SELECT COUNT(*) FROM \"StoreItemBid\" WHERE bid <> trunc(bid))          AS kesirli_teklif,
+       (SELECT COUNT(*) FROM \"Deployment\"
+          WHERE \"baseEnergy\" <> trunc(\"baseEnergy\"))                       AS kesirli_kaldirac,
+       (SELECT COUNT(*) FROM \"MemoryCoreTransaction\"
+          WHERE amount <> trunc(amount))                                          AS kesirli_defter;
+   "
+   ```
+
+### DOĞRULAMA
+Tek satır, altı sayı, `|` ile ayrılmış. Ör: `0|0|0|0|0|0`
+
+### BANA NE SÖYLE
+O satırı **aynen** yapıştır. Yorumlamana gerek yok.
+
+- **Hepsi 0** → sürüklenme hiç ısırmamış; kapı tamamen önleyici. Kalem kapanır.
+- **Herhangi biri > 0** → o kadar kayıt kapıdan önce doğmuş. **Panik yok:**
+  uzlaşma yolu onları yuvarlayarak GEÇİRİYOR (çıkmaz üretmemek için) ve her
+  isabette `logger.error('memoryCore.legacy_fractional')` basıyor. Sayıyı
+  öğrenince telafi gerekip gerekmediğini ölçerim.
+
+---
+
 ## 📋 BENDE OLANLAR — TEK BAKIŞTA (2026-08-17, hepsi ÖLÇÜLDÜ)
 
 > Dördü kaldı. **Yalnız biri tarayıcı işi**, üçü **birer cümle**.

@@ -128,13 +128,17 @@ const sell = (patch: Record<string, unknown>) =>
     side: 'SELL',
     type: 'LIMIT',
     quantity: 2,
-    price: '12.5',
+    // Fiyat bu dosyada TESADÜFİDİR (konu `expiresAt`). Eskiden '12.5' idi;
+    // P1X paritelerinde birim fiyat artık TAMSAYI olmak zorunda — kesirli P1X
+    // ekonomide temsil edilemez ve rezerv/iade asimetrisiyle para BASIYORDU
+    // (market.deployment.service.ts §2b · tests/marketplace INV-9).
+    price: '12',
     ...patch,
   });
 
 describe('Marketplace `expiresAt` sözleşmesi', () => {
   it('expiresAt verilmezse LIMIT emri ASLA sona ermez (null) ve bildirim "never" der', async () => {
-    const { data } = await sell({ price: '12.5' });
+    const { data } = await sell({ price: '12' });
 
     expect(data.expiresAt).toBeNull();
     expect(mockedNotify).toHaveBeenCalledWith(

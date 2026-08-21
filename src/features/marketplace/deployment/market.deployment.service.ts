@@ -83,6 +83,41 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
         throw new HttpError(400, 'Price is required for LIMIT orders');
       }
 
+      // 2b) 🔴 P1X PARİTESİNDE FİYAT TAMSAYIDIR (2026-08-21, envanter [463])
+      //
+      // P1X bakiyesi `numeric(36, 0)` — yani sahip olunabilecek en küçük birim
+      // 1 P1X. 0,5 P1X'lik bir fiyat ekonomide TEMSİL EDİLEMEZ; Postgres onu
+      // sessizce yuvarlar (hata vermez) ve rezerv/iade asimetrisi PARA BASAR:
+      // ölçüldü, 0.5×1 emri açıp iptal etmek bakiyeyi 10.000 → 10.002 yapıyordu.
+      //
+      // Kontrol BİRİM fiyat üzerinde, toplam üzerinde DEĞİL — çünkü kısmi dolum
+      // birim birim olur: 0,5 × 2 = 1 (toplam tamsayı) ama tek adetlik bir dolum
+      // yine 0,5 harcar. Toplamı denetlemek kapıyı kısmi dolumda açık bırakırdı.
+      //
+      // ITEM pariteleri KAPSAM DIŞI: orada ödeme item'la yapılır ve yol zaten
+      // `Math.ceil` ile tamsayıya çekilir (tests/marketplace INV-5) — bu, o
+      // çözümün P1X ikizidir.
+      //
+      // ⚠ `TechNetwork.pricePrecision` bu işi yapıyor SANILABİLİR ama yapmıyor:
+      // alan 12 yerde YAZILIYOR, hiçbir doğrulama yolunda OKUNMUYOR (ölçüldü).
+      // İlan edilmiş ama uygulanmayan bir sözleşmeydi.
+      if (tradePair.quoteAsset === 'P1X') {
+        for (const [alan, deger] of [
+          ['price', data.price],
+          ['maxPrice', data.maxPrice],
+          ['minPrice', data.minPrice],
+        ] as const) {
+          if (deger && !deger.isInteger()) {
+            throw new HttpError(
+              400,
+              `${alan} must be a whole number of P1X on this pair (received ${deger.toString()})`,
+              undefined,
+              'P1X_PRICE_NOT_INTEGER',
+            );
+          }
+        }
+      }
+
       // 3) Minimum miktar kontrolü
       if (data.quantity < tradePair.minQuantity) {
         throw new HttpError(400, `Minimum quantity is ${tradePair.minQuantity}`);

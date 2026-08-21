@@ -46,6 +46,94 @@ export interface TransactionMeta {
 // Ortak Yardımcılar
 // ────────────────────────────────────────────────────────────────
 
+/**
+ * 🔴 P1X TAMSAYIDIR — KOLONUN SÖZLEŞMESİNİ KOLONUN SAHİBİ UYGULAR.
+ * (2026-08-21, envanter [463] "Decimal drift")
+ *
+ * Paranın YAŞADIĞI her kolon ölçek 0'dır:
+ *   MemoryCore.p1xBalance · p1xReserved              numeric(36, 0)
+ *   MemoryCorePoolBalance.p1xBalance · p1xReserved   numeric(36, 0)
+ *   MemoryCoreSnapshot.p1xBalance · MemoryCoreLedger numeric(36, 0)
+ *
+ * Ama bu fonksiyonlara gelen tutarlar BAŞKA ölçeklerden doğuyor:
+ *   MarketDeployment.price      numeric(36, 6)   → price × qty
+ *   MarketDeployment.reservedAmount numeric(36, 2)
+ *   StoreItemBid.bid            numeric(36, 2)
+ *   Deployment.baseEnergy       numeric(36, 2)
+ *   MemoryCoreTransaction.amount numeric(36,18)  ← DEFTER, bakiyeden 18 hane derin
+ *
+ * Postgres kesirli bir değeri ölçek-0 kolona yazarken HATA VERMEZ — SESSİZCE
+ * yuvarlar, hem de sıfırdan UZAĞA (yerel ölçüm, 2026-08-21):
+ *     bakiye − 0.5 → 99.5  → 100   (hiç düşmedi)
+ *     rezerv + 0.5 →  0.5  →   1   (fazla kilitlendi)
+ *     bakiye + 0.5 → 100.5 → 101   (+1 YARATILDI)
+ *
+ * Sonuç ölçüldü (tests/marketplace INV-9): 0.5'lik bir emri açıp iptal etmek
+ * bakiyeyi 10.000 → 10.002 yapıyordu; üç tur 1.5×3 ise +6 P1X basıp rezervde
+ * 3 P1X'i kalıcı kilitliyordu. Tekrarlanabilir ve sınırsız. Aynı huniden
+ * geçen ÜÇ canlı yüzey vardı: marketplace · store teklifleri · Pro kaldıraç.
+ *
+ * ⚠ VE DEFTER YALAN SÖYLÜYORDU: `MemoryCoreTransaction.amount` 18 ondalık
+ * taşıdığı için "0.5 taşındı" diye kaydediyor, bakiye ise 0 oynuyordu —
+ * mutabakat imkânsızdı. Bu kapı ikisini İNŞAAT GEREĞİ aynı hizaya getirir.
+ *
+ * ITEM-quote yolu bu dersi ZATEN almıştı (`Math.ceil` + tamsayı rezerv,
+ * tests/marketplace INV-5). Bu, o dersin P1X ikizidir.
+ *
+ * NEDEN YUVARLAMAK DEĞİL REDDETMEK: yuvarlamak kusuru gizler ve yönü
+ * (yukarı/aşağı) bir tarafa para kaydırır. Kesirli bir P1X tutarı, temsil
+ * edilemeyen bir değerdir — çağıranın hatasıdır ve söylenmelidir.
+ */
+function p1xTamsayiOlmali(amount: Decimal, islem: string): void {
+  if (amount.isInteger()) return;
+  throw new HttpError(
+    400,
+    `P1X amounts must be whole numbers (${islem} received ${amount.toString()})`,
+    undefined,
+    'P1X_AMOUNT_NOT_INTEGER',
+  );
+}
+
+/**
+ * ⚠ UZLAŞMA YOLU YUVARLAR, REDDETMEZ — ÇIKMAZ YASAK.
+ *
+ * TAAHHÜT ↔ UZLAŞMA ayrımı bu dosyanın para sözleşmesidir:
+ *   TAAHHÜT (yeni para bağlanır)  → `p1xTamsayiOlmali` REDDEDER
+ *      reserve · withdraw(BALANCE) · poolTransfer
+ *   UZLAŞMA (açılmış iş kapanır)  → bu fonksiyon YUVARLAR + GÜRÜLTÜLÜ loglar
+ *      release · withdraw(RESERVED) · deposit
+ *
+ * Neden: kapı konmadan ÖNCE açılmış bir emrin `reservedAmount`'u kesirli
+ * olabilir (ör. 4.50). Uzlaşma bacaklarında da REDDETSEYDİK üç çıkmaz
+ * doğardı — oyuncu emrini İPTAL EDEMEZ (parası kilitli kalır), emir
+ * DOLDURULAMAZ (eşleşme o paritede tıkanır), satıcı ALACAĞINI ALAMAZ.
+ * Yani kusuru kapatırken üç yeni kusur üretirdik; bu depoda çıkmaz yasaktır
+ * (alert sözleşmesi · T0-8'in kök nedeni).
+ *
+ * Sömürülemez, çünkü YENİ kesirli tutar artık DOĞAMIYOR (taahhüt kapıları
+ * kapalı) — maruziyet, kapıdan önce açılmış kayıtların sayısıyla SINIRLI ve
+ * sonludur. Ve "sessiz" değildir: her isabet `logger.error` basar.
+ *
+ * Yuvarlama Postgres'in yaptığıyla AYNI olmalı (ROUND_HALF_UP = sıfırdan
+ * uzağa); farklı yuvarlarsak borç ve alacak bacakları bir kez daha ayrışır.
+ *
+ * 🔴 ÖLÇÜLEMEDİ: prod'da kaç kesirli kayıt olduğu bu turda sorulamadı
+ * (ölçüm reddedildi — "bakamadım" ile "temiz" aynı değildir). Bu log satırı
+ * o sayıyı SAYILABİLİR kılar; sıfırsa bu dal hiç çalışmaz. Reader'ın tek
+ * komutluk sorgusu READER_RUNBOOK'ta.
+ */
+function p1xIadeTutari(amount: Decimal, baglam: Record<string, unknown>): Decimal {
+  if (amount.isInteger()) return amount;
+  const yuvarlanan = amount.toDecimalPlaces(0, Decimal.ROUND_HALF_UP);
+  logger.error('memoryCore.legacy_fractional', {
+    ...baglam,
+    ham: amount.toString(),
+    yuvarlanan: yuvarlanan.toString(),
+    not: 'kapı öncesi kayıt — uzlaşma engellenmedi (çıkmaz yasak)',
+  });
+  return yuvarlanan;
+}
+
 async function lockMemoryCoreByUserId(db: TxOnly, userId: string): Promise<MemoryCore> {
   await db.$queryRawUnsafe(`SELECT 1 FROM "MemoryCore" WHERE "userId" = $1 FOR UPDATE`, userId);
   const memoryCore = await db.memoryCore.findUnique({ where: { userId } });
@@ -219,6 +307,14 @@ async function withdrawFromPool(
   amount: Decimal,
   meta?: TransactionMeta,
 ) {
+  // TAAHHÜT/UZLAŞMA AYRIMI: bakiyeden harcamak YENİ bir taahhüttür → reddedilir.
+  // Rezervden harcamak, ZATEN açılmış (belki kapı öncesi, kesirli) bir emrin
+  // uzlaşmasıdır → reddetmek eşleşmeyi tıkar ve emri doldurulamaz kılardı.
+  if (source === 'BALANCE') {
+    p1xTamsayiOlmali(amount, 'withdraw');
+  } else {
+    amount = p1xIadeTutari(amount, { userId: memoryCore.userId, pool, islem: 'withdrawReserved' });
+  }
   const pb = await lockPoolBalance(db, memoryCore.id, pool);
   const field = source === 'BALANCE' ? 'p1xBalance' : 'p1xReserved';
   let actualPool = pool;
@@ -292,6 +388,11 @@ async function depositToPool(
   amount: Decimal,
   meta?: TransactionMeta,
 ) {
+  // Uzlaşmanın KARŞI bacağı (satıcının alacağı, ödül alacağı). Reddetmek
+  // alacaklıyı çıkmazda bırakırdı; yuvarlanır ama GÜRÜLTÜLÜ loglanır — yani
+  // sessiz değil, SAYILABİLİR. (Borç bacağıyla aynı yuvarlama kullanılır ki
+  // iki taraf ayrışmasın.)
+  amount = p1xIadeTutari(amount, { userId: memoryCore.userId, pool, islem: 'deposit' });
   const pb = await lockPoolBalance(db, memoryCore.id, pool);
   const field = source === 'BALANCE' ? 'p1xBalance' : 'p1xReserved';
   const currentBalance = pb[field];
@@ -392,6 +493,7 @@ async function reserveFromPool(
   amount: Decimal,
   meta?: TransactionMeta,
 ) {
+  p1xTamsayiOlmali(amount, 'reserve');
   const pb = await lockPoolBalance(db, memoryCore.id, pool);
   const currentBalance = pb.p1xBalance;
   const currentReserved = pb.p1xReserved;
@@ -445,6 +547,8 @@ async function releaseToPool(
   amount: Decimal,
   meta?: TransactionMeta,
 ) {
+  // ⚠ UZLAŞMA bacağı: reddetmez, yuvarlar — gerekçe `p1xIadeTutari` başlığında.
+  amount = p1xIadeTutari(amount, { userId: memoryCore.userId, pool, islem: 'release' });
   const pb = await lockPoolBalance(db, memoryCore.id, pool);
 
   if (pb.p1xReserved.lt(amount) && pool !== 'MAIN') {
@@ -565,6 +669,7 @@ export async function forceWithDrawFunds(
 export const transferBetweenPools = async (db: TxOnly, cmd: PoolTransferCommand) => {
   try {
     const { userId, amount, fromPool, toPool } = poolTransferCommandSchema.parse(cmd);
+    p1xTamsayiOlmali(amount, 'poolTransfer');
     logger.debug('memoryCore.poolTransfer.start', { userId, amount, fromPool, toPool });
 
     if (fromPool === toPool) {

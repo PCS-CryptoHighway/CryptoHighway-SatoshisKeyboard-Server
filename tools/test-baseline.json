@@ -43,13 +43,18 @@
     "gelen davranış (çoklu teklif meşru, her biri AYRI rezervasyon) hiç",
     "çivilenmemişti → store.bids-orderbook.test.ts'e eklendi (2/2 mutasyon:",
     "eski kısıtı geri koy · ikinci teklifin fiyatını sabitle).",
-    "Kaldırılan davranış da bir sözleşmedir; kaldırıldığı kadar çivilenmelidir."
+    "Kaldırılan davranış da bir sözleşmedir; kaldırıldığı kadar çivilenmelidir.",
+    "",
+    "2026-08-21 · envanter [463] — taban 1539 → 1547. Yeni altı nöbet: P1X'in TAMSAYI",
+    "olduğu (INV-9). Kesirli bir P1X tutarı ölçek-0 kolona sessizce yuvarlanıyor ve",
+    "rezerv/iade asimetrisiyle PARA BASIYORDU (ölçüldü: 0.5'lik emri açıp iptal etmek",
+    "10.000'i 10.002 yapıyordu; üç tur +6 P1X). 5/5 mutasyon kanıtlı."
   ],
   "kirmiziTest": 11,
   "kirmiziSuit": [
     "tests/store/store.buy.test.ts",
     "tests/store/store.item.bid.test.ts"
   ],
-  "enAzGecen": 1539,
+  "enAzGecen": 1547,
   "guncellendi": "2026-08-21"
 }
