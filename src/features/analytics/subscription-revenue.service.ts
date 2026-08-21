@@ -38,14 +38,40 @@
 import prisma from '../../core/config/db';
 import { catalogUsdPrice } from '../store-product/catalog-prices.config';
 
-/** Ödeme sayılan abonelik durumları — hakkı CANLI olan ve parası akan. */
-const ODEYEN_DURUMLAR = ['ACTIVE', 'GRACE_PERIOD'] as const;
+/**
+ * ÖDEMESİ AKAN durum — YALNIZ `ACTIVE`.
+ *
+ * 🔴 DÜZELTME (2026-08-21): burası `['ACTIVE', 'GRACE_PERIOD']` idi ve bu
+ * geliri ŞİŞİRİYORDU. Apple'da GRACE_PERIOD'un anlamı **ödeme BAŞARISIZ,
+ * hak geçici olarak sürüyor**. MRR "bize kim ÖDÜYOR" sorusudur; başarısız
+ * bir ödemeyi saymak, tam da bu servisin engellemek için yazıldığı sınıf.
+ * (Prod'da bugün 0 GRACE_PERIOD var — yani canlı etki YOK, kusur GİZLİYDİ.)
+ *
+ * ⚠ GİZLENMEZ, AYRI SAYILIR: `gracePeriodActive`. Sayının kendisi bir
+ * bulgudur — >0 ise o kadar abonenin ödemesi TAKILMIŞ demektir ve bu,
+ * churn'ün en erken sinyalidir.
+ *
+ * ═══ NEDEN KANONİK YÜKLEM KULLANILMIYOR ═════════════════════════════════
+ * `subscription.predicate.ts` şu kuralı yazıyor: *"İki fonksiyon 'bu abonelik
+ * aktif mi' sorusuna farklı cevap veremez."* Bu dosya o kuralı ÇİĞNEMİYOR
+ * çünkü BAŞKA BİR SORU soruyor:
+ *   · kanonik yüklem → "bu oyuncu HAK ediyor mu?" (GRACE_PERIOD: EVET)
+ *   · buradaki       → "bu abonelikten PARA AKIYOR mu?" (GRACE_PERIOD: HAYIR)
+ * İki soru farklı olduğu için cevapları da farklıdır; ayrım BİLEREKtir ve
+ * burada yazılıdır ki sonraki okuyucu bunu kazara sapma sanmasın.
+ */
+const ODEYEN_DURUMLAR = ['ACTIVE'] as const;
 
 export interface SubscriptionRevenue {
   /** Gerçek Apple ödemesi taşıyan ve hakkı canlı olan abonelik sayısı. */
   paidActive: number;
   /** Ömür-boyu hediye (kurucu ödülü) — GELİR DEĞİLDİR, ayrı sayılır. */
   giftedActive: number;
+  /**
+   * 🔴 Ödemesi TAKILMIŞ abonelik (Apple grace period). MRR'ye GİRMEZ —
+   * ödeme başarısız. Ama gizlenmez: >0 ise churn'ün en erken sinyalidir.
+   */
+  gracePeriodActive: number;
   /**
    * 🔴 `status` ACTIVE ama `expiresAt` GEÇMİŞ — veri tutarsızlığı.
    * MRR'ye GİRMEZ ama gizlenmez de: >0 ise abonelik durum makinesi
@@ -106,6 +132,8 @@ export interface AbonelikSatiri {
 export function hesaplaAbonelikGeliri(
   subs: AbonelikSatiri[],
   now: Date = new Date(),
+  /** Ödemesi takılmış abonelik sayısı — çağıran ayrı sorgular, MRR'ye girmez. */
+  gracePeriodActive = 0,
 ): SubscriptionRevenue {
   // 🔴 ZOMBİ ELEMESİ (2026-08-21) — prod'da ÖLÇÜLDÜ, bu kod ilk yazımda
   // KAÇIRIYORDU. Bir abonelikte `status` ACTIVE olup `expiresAt` GEÇMİŞ
@@ -173,6 +201,7 @@ export function hesaplaAbonelikGeliri(
   return {
     paidActive: odemeli.length,
     giftedActive: hediye,
+    gracePeriodActive,
     zombieActive: zombi,
     mrrUsd: Number(toplam.toFixed(2)),
     mrrFromSubscriptions: fiyatliSatir,
@@ -211,6 +240,10 @@ export async function computeSubscriptionRevenue(): Promise<SubscriptionRevenue>
       },
     },
   });
+  // Grace AYRI sayılır — MRR'ye girmez ama görünür kalır.
+  const graceSayisi = await prisma.userSubscription.count({
+    where: { status: 'GRACE_PERIOD', originalTransactionId: { not: null } },
+  });
   return hesaplaAbonelikGeliri(
     subs.map(s => {
       const g = s.grantLogs[0];
@@ -222,5 +255,7 @@ export async function computeSubscriptionRevenue(): Promise<SubscriptionRevenue>
             : null,
       };
     }),
+    new Date(),
+    graceSayisi,
   );
 }

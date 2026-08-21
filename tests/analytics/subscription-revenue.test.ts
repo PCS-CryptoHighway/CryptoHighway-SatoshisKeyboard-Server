@@ -250,3 +250,56 @@ describe('🔴 ÖLÇÜM ↔ TAHMİN — kur yokken çevirmek YASAK', () => {
     expect(r.olculenByCurrency).toEqual([]);
   });
 });
+
+/**
+ * ═══ GRACE PERIOD — ÖDEME BAŞARISIZ, GELİR DEĞİL (2026-08-21) ═══════════
+ *
+ * 🔴 BU KUSUR BENİM KENDİ KODUMDAYDI, bir günlük: `ODEYEN_DURUMLAR` dizisi
+ * `['ACTIVE', 'GRACE_PERIOD']` idi. Apple'da GRACE_PERIOD'un anlamı **ödeme
+ * BAŞARISIZ, hak geçici olarak sürüyor**. MRR "bize kim ÖDÜYOR" sorusudur;
+ * başarısız ödemeyi saymak geliri ŞİŞİRİR — tam da bu servisin engellemek
+ * için yazıldığı sınıf. (Prod'da 0 GRACE_PERIOD vardı: canlı etki YOK,
+ * kusur GİZLİ. Gizli kusur, görünür kusurdan tehlikelidir.)
+ *
+ * ⚠ KANONİK YÜKLEMLE ÇELİŞMİYOR: `subscription.predicate.ts` "bu oyuncu HAK
+ * ediyor mu" sorar (grace: EVET); burası "PARA AKIYOR mu" sorar (grace: HAYIR).
+ * İki soru farklı olduğu için cevapları da farklıdır ve ayrım koda yazılıdır.
+ */
+describe('🔴 GRACE PERIOD — ödeme takıldı, MRR\'ye girmez', () => {
+  it('grace sayısı RAPORLANIR — gizlenmez (churn\'ün en erken sinyali)', () => {
+    const r = hesaplaAbonelikGeliri([odemeli(ULTIMATE, 1)], SIMDI, 3);
+    expect(r.gracePeriodActive).toBe(3);
+  });
+
+  it('🔴 grace MRR\'yi KIPIRDATMAZ — 0 grace ile 5 grace aynı geliri verir', () => {
+    const a = hesaplaAbonelikGeliri([odemeli(ULTIMATE, 1)], SIMDI, 0);
+    const b = hesaplaAbonelikGeliri([odemeli(ULTIMATE, 1)], SIMDI, 5);
+    expect(b.mrrUsd).toBe(a.mrrUsd);
+    expect(b.paidActive).toBe(a.paidActive);
+  });
+
+  it('🔴 SORGU YALNIZ ACTIVE ÇEKER — `ODEYEN_DURUMLAR` grace İÇERMEZ', () => {
+    // Yapısal çapa: dizinin kendisi. Davranış testi bunu göremez, çünkü
+    // saf fonksiyon zaten süzülmüş satır alıyor — kusur SORGUDAYDI.
+    const fs = require('fs') as typeof import('fs');
+    const path = require('path') as typeof import('path');
+    const ham = fs.readFileSync(
+      path.join(process.cwd(), 'src/features/analytics/subscription-revenue.service.ts'),
+      'utf-8',
+    );
+    const src = ham
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .split('\n')
+      .map(l => {
+        const i = l.indexOf('//');
+        return i < 0 ? l : l.slice(0, i);
+      })
+      .join('\n');
+    // Sökücü kör değil (gerekçe yorumda GRACE_PERIOD geçiyor):
+    expect(ham).toMatch(/GRACE_PERIOD/);
+    const dizi = /const ODEYEN_DURUMLAR\s*=\s*\[([^\]]*)\]/.exec(src);
+    expect(dizi).not.toBeNull(); // vakum koruması
+    expect(dizi![1]).toContain('ACTIVE');
+    expect(dizi![1]).not.toContain('GRACE_PERIOD');
+  });
+});
