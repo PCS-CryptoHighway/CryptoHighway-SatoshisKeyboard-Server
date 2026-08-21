@@ -25,6 +25,40 @@ import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { TIER_GRANTS } from '../subscription/grant/tier-grant.config';
 
+/**
+ * TESLİM YOLUNUN KODA GÖMÜLÜ SABİT `itemCode`'LARI.
+ *
+ * Bunlar veriden GELMEZ; `purchase.service.ts` ve `subscription-grant.service.ts`
+ * içinde string literal olarak yazılıdır. Biri prod'da kaybolursa satın alma
+ * TAMAMLANIR ve teslim 500 ile patlar — yani kusur, paranın alındığı andan
+ * SONRA görünür.
+ *
+ * ⚠ BU LİSTE ELLE YAZILIR AMA ELLE DENETLENMEZ:
+ * `tests/purchase/teslim-sabitleri.test.ts` kaynak dosyaları tarar ve teslim
+ * yolunda geçen her sabit kodun burada olduğunu doğrular. Yeni bir sabit
+ * eklenip buraya yazılmazsa o nöbet kırılır.
+ */
+export const TESLIM_SABIT_ITEM_KODLARI = [
+  // purchase.service.ts → `where: { itemCode: 'GOLD' }` ×2
+  //                       bulamazsa HttpError(500, 'GOLD item not found')
+  'GOLD',
+  // subscription-grant.service.ts → items.push({ itemCode: '…' })
+  // TIER_GRANTS'ta bunlar SKALER (`boostScrolls: 3`), yani `collectItemCodes`
+  // onları GÖREMEZ — kod adı yalnız servis gövdesinde geçer.
+  'REFINEMENT_BOOST_SCROLL',
+  'REFINEMENT_COPY_SCROLL',
+] as const;
+
+// ⚠ MASTER'LAR BU LİSTEDE DEĞİL VE BU DOĞRU — ilk yazımda 7 kod vardı, ölçüm
+// 3'e indirdi ([[feedback-ham-sayi-yaniltir]]). `APS_MASTER` · `OMEGATSU_MASTER`
+// · `FIRE_MASTER` · `ULTIMATE_MASTER` `TIER_GRANTS` içinde VERİ olarak duruyor
+// (`masters: [{ itemCode: 'APS_MASTER', … }]`) ve C2 taraması onları ZATEN
+// yakalıyor ("TIER_GRANTS item'ı üretimde YOK"). Çifte denetim zararsız olurdu
+// ama liste, kapsamadığı şeyi kapsıyormuş gibi göstermemeli — kalkanın
+// listesi, kapattığı boşluğun TAM ÖLÇÜSÜ olmalı.
+// Bunu yakalayan şey `tests/purchase/teslim-sabitleri.test.ts`in "ölü kod yok"
+// kapısıydı: liste kaynağın İLERİSİNDEYDİ.
+
 export interface StorefrontViolation {
   kind: 'ÖLÜ_BUTON' | 'YANLIŞ_SATIŞ' | 'TESLİM_EDİLEMEZ' | 'AYRICALIK_YÜKSELTME';
   surface:
@@ -33,6 +67,10 @@ export interface StorefrontViolation {
     | 'subscriptionPlan'
     | 'offerTemplate'
     | 'seasonPremium'
+    // C1.10 (2026-08-21) — yüzey bir SATIŞ KARTI değil, TESLİM YOLUNUN kendisi:
+    // koda gömülü sabit itemCode'lar. Diğer yüzeyler "bu buton neyi satıyor"
+    // sorusunu sorar; bu yüzey "satılan şey teslim EDİLEBİLİR mi" sorusunu.
+    | 'teslimSabiti'
     // C1.7 — sezonun KENDİ görünürlüğü (yüzey→ürün değil, TAKVİM→görünürlük).
     // C1.8 (2026-08-17) — AYNI yüzey, bir katman derin: ardılın premium
     // zincirinin devirden ÖNCE satılabilir olduğu. C1.5 yalnız ACTIVE sezona
@@ -661,6 +699,64 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
           'Bir storeProduct bağlandığı gün bu bir AYRICALIK_YÜKSELTME ihlali olur.',
       });
     }
+  }
+
+  // ── C1.10 KODA GÖMÜLÜ TESLİM SABİTLERİ (2026-08-21) ────────────────────
+  //
+  // 🔴 KALKANIN EN ESKİ KÖR NOKTASI. `collectItemCodes` yalnız JSON içindeki
+  // `itemCode` alanlarını topluyor — yani VERİDE yazan kodları. Ama teslim
+  // yolunun bir kısmı item'ı KODDA sabit adla arıyor:
+  //
+  //   purchase.service.ts        → where: { itemCode: 'GOLD' }
+  //                                bulamazsa: HttpError(500, 'GOLD item not found')
+  //   subscription-grant.service → addUserItemByCode(tx, userId, 'REFINEMENT_BOOST_SCROLL', …)
+  //
+  // Bu kodlardan biri prod'da silinir ya da pasifleşirse kalkan SESSİZ kalır,
+  // `/health` "clean" der ve kusur ÖDEME ALINDIKTAN SONRA 500 olarak patlar.
+  // Bu, bu deponun en pahalı sınıfının ta kendisi: *para alındı, ürün yok.*
+  //
+  // ⚠ LİSTE ELLE YAZILI AMA ELLE BAKIMLI DEĞİL: `tests/purchase/teslim-sabitleri.test.ts`
+  // kaynağı tarar ve teslim yolunda geçen HER sabit kodun bu listede olduğunu
+  // doğrular. Yeni bir sabit eklenip listeye yazılmazsa o test kırılır —
+  // "kapsamı elle yazma, türet ve SAY" dersinin uygulaması.
+  //
+  // Ölçüm günü (2026-08-21) prod'da 7/7 ACTIVE idi; yani bu kural bir kusuru
+  // KAPATMIYOR, bir KÖR NOKTAYI kapatıyor.
+  const eksikSabitler: string[] = [];
+  const sabitKayitlar = await prisma.item.findMany({
+    where: { itemCode: { in: [...TESLIM_SABIT_ITEM_KODLARI] } },
+    select: { itemCode: true, status: true },
+  });
+  const sabitHarita = new Map(sabitKayitlar.map(i => [i.itemCode, i.status]));
+  for (const kod of TESLIM_SABIT_ITEM_KODLARI) {
+    const durum = sabitHarita.get(kod);
+    if (durum === undefined) {
+      violations.push({
+        kind: 'TESLİM_EDİLEMEZ',
+        surface: 'teslimSabiti',
+        id: kod,
+        detail:
+          `${kod} Item tablosunda YOK — teslim yolu onu KODDA sabit adla arıyor; ` +
+          'satın alma tamamlanır, teslim 500 ile patlar',
+      });
+      eksikSabitler.push(kod);
+    } else if (durum !== 'ACTIVE') {
+      violations.push({
+        kind: 'TESLİM_EDİLEMEZ',
+        surface: 'teslimSabiti',
+        id: kod,
+        detail: `${kod} durumu ${durum} — teslim yolu ACTIVE bekliyor`,
+      });
+      eksikSabitler.push(kod);
+    }
+  }
+  // 🔴 VAKUM KORUMASI: sorgu hiç satır döndürmediyse "hepsi eksik" demek de
+  // "hepsi sağlam" demek kadar yanlıştır — tablo okunamıyor olabilir.
+  if (sabitKayitlar.length === 0 && TESLIM_SABIT_ITEM_KODLARI.length > 0) {
+    logger.warn('storefront.teslimSabitleri.hicSatirYok', {
+      aranan: TESLIM_SABIT_ITEM_KODLARI.length,
+      why: 'Item tablosu okunamamış olabilir — ihlaller güvenilmez.',
+    });
   }
 
   // ── C1.6 topUp (YENİ yüzey — bugüne dek hiç kapsanmıyordu)
