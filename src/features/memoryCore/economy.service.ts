@@ -28,6 +28,8 @@ import { addUserItemByCode } from '../user/item/user.item.service';
 export type EconomyMutationKind =
   | 'DAILY_CHALLENGE_REWARD'
   | 'DAILY_RETURN_REWARD'
+  /** Günlük streak P1X ödülü — 2026-08-21'de fasada alındı (bkz. mission.progress.service). */
+  | 'STREAK_DAILY_REWARD'
   | 'QUEST_REWARD'
   | 'GENERIC_REWARD'
   | 'IAP_GRANT'

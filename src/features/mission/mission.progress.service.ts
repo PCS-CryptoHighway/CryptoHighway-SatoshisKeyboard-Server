@@ -1,5 +1,6 @@
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
+import { applyMutationTx } from '../memoryCore/economy.service';
 import { Prisma } from '@prisma/client';
 import { kullanicininAktifAboneligiWhere } from '../subscription/subscription.predicate';
 
@@ -198,25 +199,43 @@ export const recordActivity = async (
           if (isFirstChainOfDay && rewardEligible) {
             dailyP1xReward = computeDailyStreakP1xReward(newStreak);
             if (dailyP1xReward !== '0') {
-              const rewardDecimal = new Prisma.Decimal(dailyP1xReward);
+              // 🔴 FASADA ALINDI (2026-08-21). Eski hâl `p1xBalance`i DOĞRUDAN
+              // artırıyordu: `EconomyService`in üç garantisinin ÜÇÜ DE atlanıyordu
+              // — idempotency anahtarı yok, `EconomyMutation` audit satırı yok,
+              // P1X-satılmaz invaryantı hiç sorulmuyordu.
+              //
+              // Fasadın kendi başlığı bunu zaten yasaklıyordu: *"TÜM grant/mutasyon
+              // yolları buradan geçer"* ve *"önce grant'ler (para basan yollar) tek
+              // kapıya alınır."* `EconomyMutationKind` listesinde DAILY_RETURN,
+              // DAILY_CHALLENGE, QUEST vardı — STREAK yoktu. Kural yazılmış,
+              // bu yolda uygulanmamıştı.
+              //
+              // Prod ölçümü: `EconomyMutation` 167 satır, STREAK izli **0**.
+              // Yani bu ödül hattı denetim defterinde HİÇ görünmüyordu.
+              //
+              // ⚠ LFA tap'i BİLEREK fasada girmez ve bu tutarsızlık değildir:
+              // saniyede ~15 tap için audit satırı yazmak ölçüm değil yüktür.
+              // Fasad "hasat"ı tanır (`LFA_HARVEST`), her vuruşu değil. Streak
+              // ödülü ise günde BİR kez doğan, oyuncunun HAKKI olan bir grant —
+              // tam da fasadın tanımladığı sınıf.
               const mc = await tx.memoryCore.findUnique({ where: { userId } });
               if (mc) {
-                await tx.memoryCore.update({
-                  where: { id: mc.id },
-                  data: { p1xBalance: { increment: rewardDecimal } },
-                });
-                await tx.memoryCorePoolBalance.upsert({
-                  where: {
-                    memoryCoreId_pool: { memoryCoreId: mc.id, pool: 'MAIN' },
-                  },
-                  update: { p1xBalance: { increment: rewardDecimal } },
-                  create: {
-                    memoryCoreId: mc.id,
-                    pool: 'MAIN',
-                    p1xBalance: rewardDecimal,
-                  },
+                // ⚠ `pool: 'MAIN'` KORUNDU: fasadın varsayılanı ACTIVITY'dir ve
+                // sessizce havuz değiştirmek bakiyeyi başka bir cebe yazardı.
+                await applyMutationTx(tx, {
+                  userId,
+                  kind: 'STREAK_DAILY_REWARD',
+                  source: 'GAMEPLAY',
+                  deltaP1x: new Prisma.Decimal(dailyP1xReward),
+                  pool: 'MAIN',
+                  // Gün başına BİR ödül; aynı gün ikinci çağrı iş yapmaz.
+                  idempotencyKey: `streak-daily:${userId}:${today.toISOString().slice(0, 10)}`,
+                  description: `Daily streak reward (streak ${newStreak})`,
                 });
               } else {
+                // ⚠ BU DAL KORUNDU: MemoryCore yoksa fasad hata atar ve
+                // Serializable transaction'ın TAMAMI düşer — yani streak
+                // ilerlemesi de kaybolurdu. Ödeme kesilir, ilerleme yaşar.
                 logger.warn('streak.dailyReward.memoryCoreMissing', { userId });
                 dailyP1xReward = '0';
               }
