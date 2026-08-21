@@ -53,6 +53,19 @@ import prisma from '../../core/config/db';
  */
 export const PRICE_COLUMN_SINCE = new Date('2026-08-12T12:00:00.000Z');
 
+/**
+ * `sim`/`dbg` bayrağının CANLIYA ÇIKTIĞI an — prod'da ÖLÇÜLDÜ (2026-08-21):
+ * `UiErrorLog` içinde `meta.sim` taşıyan İLK satırın `createdAt`i.
+ *
+ * ⚠ BU TARİH BİR KEZ YANLIŞ ÖLÇÜLDÜ ve düzeltmesi burada kayıtlı: ilk denemede
+ * "bayraklı bir kimliğin İLK İZİ" arandı ve 2026-08-06 çıktı. Yanlıştı — bir
+ * kimlik bayraktan ÖNCE doğup SONRA bayrak taşımaya başlayabilir. O ölçümle
+ * "43 kurulum bayrak sonrası bayraksız → yazma yolu KIRIK" diye yanlış bir
+ * teşhis konmuştu. Doğru soru "kimlik ne zaman doğdu" değil, **"alan ne zaman
+ * doğdu"**dur; doğru ölçümde sayı 43 → 7'ye düştü ve teşhis değişti.
+ */
+export const SIM_FLAG_SINCE = new Date('2026-08-16T18:31:52.216Z');
+
 /** Plan §ÖLÇÜM'ün dört sayısı + huninin kendisi. */
 export interface FunnelReport {
   base: number;
@@ -62,8 +75,39 @@ export interface FunnelReport {
    *  telefonu. TestFlight/App Store DAİMA Release koşar, yani bu ayrım
    *  gerçek kullanıcıyı hiçbir zaman düşürmez. */
   excludedDebugBuilds: number;
-  /** `sim` bayrağı TAŞIMAYAN (eski build) kurulum — sınıflandırılamadı. */
+  /** `sim` bayrağı TAŞIMAYAN kurulum — sınıflandırılamadı. TÜM kimlikler
+   *  üzerinden; aktivasyonun paydasını ilgilendiren alt kümesi için
+   *  `unclassified.baseIcinde` okunur. */
   unclassifiedInstalls: number;
+  /**
+   * 🔴 PAYDA KİRLİLİĞİ (2026-08-21) — `unclassifiedInstalls` tek başına
+   * YANILTIYORDU: tüm kimlikler üzerinden sayıldığı için `base`ten BÜYÜK
+   * çıkabiliyordu (ölçüm günü: base 53, unclassified 60) ve okuyan kişi bu iki
+   * sayıyı yan yana koyup ne yapacağını bilemiyordu.
+   *
+   * Asıl soru şudur: **aktivasyon oranının paydasının ne kadarı, simülatör mü
+   * gerçek cihaz mı bilinmiyor?** Ölçüm günü cevap **%83'tü** — ve rapor buna
+   * rağmen `activation.readable: true` diyordu.
+   *
+   * Ayrım `PRICE_COLUMN_SINCE` deseninin aynısıdır: bayraktan ÖNCE susan bir
+   * kurulum geri doldurulamaz bir tarih artığıdır (masum); bayrak canlıyken
+   * hâlâ bayraksız yazan bir kurulum ise AÇIKLAMA ister.
+   */
+  unclassified: {
+    /** Tüm kimlikler içinde bayraksız olan (tarihsel `unclassifiedInstalls`). */
+    toplam: number;
+    /** 🔴 `base` içinde bayraksız olan — aktivasyon paydasını kirleten sayı. */
+    baseIcinde: number;
+    /** Bunlardan son izi `SIM_FLAG_SINCE`ten ÖNCE olanlar — tarih artığı, masum. */
+    tarihsel: number;
+    /** 🔴 Bayrak canlıyken hâlâ bayraksız yazanlar. En olası açıklama ESKİ
+     *  BUILD'dir (eski sürüm alanı hiç göndermez) — ama bu bir `[HİPOTEZ]`dir:
+     *  `appVersion` yalnız "1.2" taşıyor, BUILD numarası taşımıyor, yani
+     *  hipotez bugünkü veriyle ÇÜRÜTÜLEMEZ. Sayı >0 iken payda "temiz" sayılmaz. */
+    bayrakSonrasiAktif: number;
+    /** `baseIcinde / base` — 0..100. */
+    paydaKirliligiYuzde: number | null;
+  };
   steps: Array<{ event: string; people: number; pct: number | null }>;
   numbers: {
     activation: Ratio;
@@ -137,6 +181,16 @@ export const PAYER_RATE_MIN_INSTALLS = 150;
 /** Aktivasyon için taban okuması daha erken anlamlıdır ama tek haneli
  *  kurulumda gürültüdür; 30 kurulum pratik alt sınır. */
 export const ACTIVATION_MIN_INSTALLS = 30;
+/**
+ * Aktivasyon oranının paydasında sınıflandırılamayan kurulum payının TAVANI (%).
+ *
+ * Ölçüm günü (2026-08-21) gerçek değer **%83'tü** ve rapor buna rağmen
+ * `readable: true` diyordu — yani *"her ikinci kurulum simülatör olabilir"*
+ * ihtimali oranın içinde görünmez şekilde duruyordu. Eşik keyfî değil, bu
+ * dosyanın kendi kuralının uygulanmasıdır: *"eksik veri 0 değildir."*
+ * Paydanın üçte birinden fazlası bilinmiyorsa çıkan sayı bir ORAN değildir.
+ */
+export const PAYDA_KIRLILIK_TAVANI = 33;
 
 function ratio(
   numerator: number,
@@ -165,7 +219,9 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
   const when = since ? { createdAt: { gte: since } } : {};
 
   const [uiRows, aeRows] = await Promise.all([
-    prisma.uiErrorLog.findMany({ where: when, select: { meta: true } }),
+    // `createdAt` BİLEREK seçiliyor: bayrak-öncesi/sonrası ayrımı (payda
+    // kirliliği) satırın tarihine dayanır — kimliğin doğum tarihine değil.
+    prisma.uiErrorLog.findMany({ where: when, select: { meta: true, createdAt: true } }),
     prisma.analyticsEvent.findMany({
       where: when,
       select: { name: true, installId: true, userId: true },
@@ -194,6 +250,8 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
   const simulatorIds = new Set<string>();
   const debugIds = new Set<string>();
   const flaggedIds = new Set<string>();
+  /** `SIM_FLAG_SINCE`ten sonra en az bir satır yazmış kimlikler. */
+  const bayrakSonrasiYazan = new Set<string>();
 
   const sets = new Map<string, Set<string>>();
   const add = (event: string, id: string | null | undefined) => {
@@ -222,6 +280,9 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
     // sonlandırır → gerçek çökmeden ayırt edilemeyen `unclean_shutdown`.
     // Ayrım derleme zamanında: TestFlight/App Store DAİMA Release.
     if (id && dbg === '1') debugIds.add(id);
+    // Bayrak canlıya çıktıktan SONRA bu kimlik yazmaya devam etti mi?
+    // "Tarih artığı" ile "hâlâ bayraksız yazan" ayrımı buna dayanır.
+    if (id && row.createdAt >= SIM_FLAG_SINCE) bayrakSonrasiYazan.add(id);
     if (event) add(event, id);
   }
   // ⚠ `installId` yoksa `u:<userId>`e düşülür — aynı kişinin İKİ kimlikle
@@ -243,6 +304,29 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
 
   const size = (e: string) => sets.get(e)?.size ?? 0;
   const base = size('app_launch');
+
+  // ── PAYDA KİRLİLİĞİ: `base` içinde sınıflandırılamayan kaç kurulum var?
+  // `siniflanamayan` TÜM kimlikleri sayar ve base'ten büyük çıkabilir; oranın
+  // paydasını ilgilendiren sayı budur.
+  const baseKimlikleri = [...(sets.get('app_launch') ?? [])];
+  const baseBayraksiz = baseKimlikleri.filter(id => !flaggedIds.has(id));
+  const baseBayraksizAktif = baseBayraksiz.filter(id => bayrakSonrasiYazan.has(id));
+  const paydaKirliligi =
+    base > 0 ? Number(((100 * baseBayraksiz.length) / base).toFixed(1)) : null;
+
+  /**
+   * Aktivasyon oranı OKUNABİLİR mi — İKİ koşul birden.
+   *
+   * ⚠ BU İFADE BİLEREK AYRI BİR SABİTE ÇIKARILDI. `ratio(...)` çağrısının
+   * içine gömülüyken nöbeti KÖR bırakıyordu: test, koşulu `note` metnindeki
+   * aynı isimlerle karıştırıp mutasyonu kaçırdı (readable'ı yalnız tabana
+   * bağlayan mutasyon YEŞİL geçti). Adlandırılmış bir karar, sınanabilir bir
+   * karardır.
+   */
+  const aktivasyonOkunabilir =
+    base >= ACTIVATION_MIN_INSTALLS &&
+    paydaKirliligi != null &&
+    paydaKirliligi <= PAYDA_KIRLILIK_TAVANI;
 
   const steps = FUNNEL_STEPS.map(event => {
     const people = size(event);
@@ -301,15 +385,31 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
     excludedSimulators: simulatorIds.size,
     excludedDebugBuilds: debugIds.size,
     unclassifiedInstalls: siniflanamayan,
+    unclassified: {
+      toplam: siniflanamayan,
+      baseIcinde: baseBayraksiz.length,
+      tarihsel: baseBayraksiz.length - baseBayraksizAktif.length,
+      bayrakSonrasiAktif: baseBayraksizAktif.length,
+      paydaKirliligiYuzde: paydaKirliligi,
+    },
     steps,
     numbers: {
       activation: ratio(
         size('first_core_action'),
         base,
-        base >= ACTIVATION_MIN_INSTALLS,
-        base >= ACTIVATION_MIN_INSTALLS
-          ? undefined
-          : `Taban ${base} kurulum — ${ACTIVATION_MIN_INSTALLS} altında gürültü.`,
+        // 🔴 OKUNABİLİRLİK ARTIK İKİ KOŞULA BAĞLI (2026-08-21). Eskiden yalnız
+        // taban büyüklüğüne bakıyordu ve ölçüm günü `readable: true` diyordu —
+        // oysa paydanın **%83'ü** simülatör mü gerçek cihaz mı bilinmiyordu.
+        // Sayı SAKLANMAZ (rapor eşik altındayken de basar), ama "okunabilir"
+        // demek başka bir şeydir: kirli paydalı bir oran, oran değildir.
+        aktivasyonOkunabilir,
+        base < ACTIVATION_MIN_INSTALLS
+          ? `Taban ${base} kurulum — ${ACTIVATION_MIN_INSTALLS} altında gürültü.`
+          : paydaKirliligi != null && paydaKirliligi > PAYDA_KIRLILIK_TAVANI
+            ? `Paydanın %${paydaKirliligi}'i sınıflandırılamıyor (${baseBayraksiz.length}/${base}); ` +
+              `${baseBayraksizAktif.length} tanesi bayrak canlıyken hâlâ bayraksız yazıyor. ` +
+              `Tavan %${PAYDA_KIRLILIK_TAVANI}. Sayı gerçektir ama ORAN olarak okunmaz.`
+            : undefined,
       ),
       payerRate: ratio(
         size('purchase_success'),

@@ -38,6 +38,29 @@ if [ ! -f "$TABAN" ]; then
   exit 1
 fi
 
+# ═══ ORTAM KONTROLÜ — kirli ortamda alınan ölçüm, ölçüm değildir ═══
+#
+# 🔴 BU KAPI İLK GERÇEK KULLANIMINDA YANLIŞ ALARM VERDİ (2026-08-21) ve sebep
+# ölçüldü: arka planda 5 eşzamanlı `jest` süreci koşuyordu (paralel ajanlar).
+# Hepsi AYNI test veritabanını paylaşıyor ve `test:prepare` onu `migrate reset`
+# ile sıfırlıyor → benim koşum ortasında zemin kaydı. Sonuç: **153 kırmızı, 15
+# süit** — oysa tek başına koşturulunca hepsi YEŞİL.
+#
+# Bu ayrım kapının hayatta kalması için şart: "REGRESYON VAR" ile "ÖLÇÜM
+# GÜVENİLMEZ" aynı şey değildir. Yanlış alarm veren bir kapıya kimse güvenmez;
+# birkaç turda `ALLOW_RED=1` bir alışkanlığa döner ve kapı fiilen ölür.
+BASKA=$(pgrep -f "jest/bin/jest.js" 2>/dev/null | grep -v "^$$\$" | wc -l | tr -d ' ')
+if [ "${BASKA:-0}" -gt 0 ]; then
+  echo "!! ORTAM PAYLAŞIMLI — $BASKA adet jest süreci ZATEN koşuyor."
+  echo "!! Hepsi aynı test DB'sini kullanır ve \`test:prepare\` onu SIFIRLAR;"
+  echo "!! bu koşunun sonucu bir REGRESYON değil, bir YARIŞ ölçer."
+  echo "!! Onlar bitince tekrar dene:  pgrep -fl jest/bin/jest.js"
+  echo ""
+  echo "   (ortam paylaşımını bilerek görmezden gelmek için: ALLOW_DIRTY_ENV=1)"
+  if [ "${ALLOW_DIRTY_ENV:-}" != "1" ]; then exit 1; fi
+  echo "⚠ ALLOW_DIRTY_ENV=1 — kirli ortamda ölçülüyor, sonuç GÜVENİLMEZ."
+fi
+
 # Jest'in kendi çıkış kodunu KULLANMIYORUZ: belgeli kırmızılar yüzünden daima
 # 1 döner. Karar JSON özetinden verilir. `|| true` bu yüzden BİLEREK burada.
 npm run test:full -- --json --outputFile="$CIKTI" > /tmp/test-gate.log 2>&1 || true
