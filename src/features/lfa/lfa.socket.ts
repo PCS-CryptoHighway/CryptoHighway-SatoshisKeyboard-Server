@@ -184,6 +184,29 @@ export const handleLFAAction = async (
                         currentChainCount: recordActivityOutcome?.currentChainCount,
                         dailyP1xReward: recordActivityOutcome?.dailyP1xReward ?? '0',
                         isFirstChainOfDay: recordActivityOutcome?.isFirstChainOfDay ?? false,
+                        // 🔴 SESSİZ CEZA BİTTİ (2026-08-21).
+                        //
+                        // Flagli oyuncu koşusunu bitiriyor, drop'unu ve
+                        // gameplay ödülünü ALIYOR — ama skoru sıralamaya
+                        // girmiyor ve streak'i ilerlemiyor. Bugüne dek bu
+                        // hiçbir yere yazılmıyordu: `sIsMember` sonucu yalnız
+                        // `logger.warn`a gidiyordu, oyuncuya TEK BİR işaret
+                        // ulaşmıyordu.
+                        //
+                        // PROD ÖLÇÜMÜ: `lfa:flagged_users` üye sayısı **1** —
+                        // yani bu ceza CANLI ve şu an bir oyuncu, koşusunun
+                        // sayılmadığını bilmeden oynuyor.
+                        //
+                        // Turnusol T4 DÜRÜST: oyuncunun YANLIŞ BİLMEKTEN zarar
+                        // göreceği bir durum gizlenemez. "Sıralamada neden
+                        // yokum" sorusunun cevabı ekranda olmalı.
+                        //
+                        // ⚠ ANTI-CHEAT KALDIRILMIYOR, DÜRÜSTLEŞİYOR: flag
+                        // mekanizması aynen çalışır; değişen tek şey oyuncunun
+                        // durumu ÖĞRENEBİLMESİ. Bir cezanın caydırıcı olması
+                        // için görünmesi gerekir; görünmeyen ceza yalnız
+                        // güveni aşındırır.
+                        ranked: !isFlagged,
                     };
 
                     // Store pending drop in Redis before sending (survives disconnects)
