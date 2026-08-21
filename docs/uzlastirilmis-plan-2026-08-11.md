@@ -615,37 +615,56 @@ Bu kalem "abonelik sıralama satıyor" önermesine dayanıyordu ve **o önerme �
 
 ---
 
-## §10 [ARAŞTIRILMADI] KALANLAR
+## §10 [ARAŞTIRILMADI] KALANLAR — 🔴 **2026-08-21'DE KODA KARŞI ÖLÇÜLDÜ** (envanter [212])
 
-### 10.A — Prod verisi olmadan kapanmaz (N-19 kapatır)
-1. Doktrin seed'leri prod'da koştu mu; `system_caravan_trader` ilanları ayakta mı → **G4, Z-07, E-08, E-10, Ultimate kararının bir ayağı**.
-2. Canlı abone dağılımı (status × planId) → **K1, T0-3**.
-3. `OfferTemplate.active` + `OFFERS_ENABLED` → hangi dosya etkili: seed mi `staticFallbackCards` mı.
-4. Season 1 gerçek `endsAt` + kaç oyuncunun claim edilmemiş premium tier'ı var → **K2'nin saati**.
-5. `QUESTS_ENABLED` / `SEASON_ENABLED` prod durumu.
+> **Bu bölüm 2026-08-11'de donmuştu; kod 08-12 → 08-21 dalgalarıyla ilerledi.**
+> 22 kalemin çoğu kapanmış olduğu hâlde "araştırılmadı" diye duruyordu — yani
+> belge her okuyanı **bitmiş işe** gönderiyordu. Bu, planın kendi kayıtlı en
+> pahalı kusuru (*"plan beni sürekli BİTMİŞ işe gönderiyordu"*).
+>
+> Her satır artık bir **hüküm** taşıyor: ✅ kapandı · 🔴 açık · ⚪ premisi düştü ·
+> 👤 Reader'ın. Bulgular **sembolle** çapalı, satır numarasıyla değil
+> ([[feedback-satir-referansi-curur]] — bu bölümün eski satır numaralarının
+> **hepsi** kaymıştı).
+>
+> ⚠ **VE BİR ÖLÇÜM ARIZASI KAYDA GEÇER:** ilk turda `grep --include=*.swift`
+> zsh'te tırnaksız yazıldı, `no matches found` verdi ve **her kalem `0` döndü**.
+> `0`, "temiz" ile "bakamadım"ın aynı şekle sahip olduğu andır
+> ([[feedback-vakum-basari]]). Aşağıdaki sayılar tırnaklı yeniden ölçümdendir;
+> vakum kontrolü: iOS kaynak sayısı **572** (0 olsaydı yol yanlıştı).
+
+### 10.A — Prod verisi olmadan kapanmaz — ✅ **BEŞİ DE KAPANDI (F0-B, 2026-08-11)**
+1. ✅ Doktrin seed'i **15/15 ACTIVE** · `system_caravan_trader` **63 canlı ilan** → G4/Z-07/E-10 metinleri serbest; **E-08'in *"free, for everyone"* metni YANLIŞ çıktı** ve düzeltildi.
+2. ✅ Abone dağılımı ölçüldü — **ve sonradan ÇÜRÜDÜ:** 2026-08-20'de 15 aktif aboneliğin **14'ü HEDİYE**, yalnız 1'i ödemeli. *"Merdivenin ortası satmıyor"* hükmü **dayanaksız**; doğru cümle **"henüz veri yok"**.
+3. ✅ `OfferTemplate` 4 şablon / 2 aktif.
+4. ✅ Sezon 1 `endsAt` okundu; **Sezon 2 SKU'suyla birlikte indi** ve devir nöbeti (C1.8) prod'da canlı.
+5. ✅ Flag'ler okundu — `REFORGE_TRIAL_ENABLED` planın dediğinin **aksine `true`** çıktı.
 
 ### 10.B — Cihazda koşturulmadan kapanmaz
-6. **`v3.mp4` bundle'dan geçici çıkarılıp soğuk açılış** — siyah ekranda kalıyorsa S16 BLOKER'a yükselir. **R1'in D-1'i kabul edildi:** dosya hem repoda hem derlenmiş bundle'da `[KANIT-R1]` → kayıp-kaynak dalı yayın build'inde ulaşılmaz; asıl risk `.failed`/kesilen item + hard-cap yokluğu **ve raporun kaçırdığı ikinci defekt:** `object: player.currentItem` nil iken NotificationCenter **joker gözlemci** kuruyor ve gözlemci hiç kaldırılmıyor.
-7. `grep -rn "pushMaintenance("` + canlı çağrı doğrulaması — çağıran yoksa N-11 ölü-kod temizliğine iner.
-8. iPhone SE (375pt) TR taşma turu: `SwitchAccountSheet` 180→280pt · `DeleteItemSheet` 300→380pt · `GraphicsSettingsView:118-122` mono `specRow` · `LongShortSheet:378` (TR ~%12 uzun).
-9. Soğuk açılışta çevrimdışı + `savedViewController` etkileşimi.
-10. **§7.3'ün dil-değişim testi** — `ProActionPanel` çipi ile bir `ErrorMapper` mesajı aynı karede.
+6. ✅ **KAPANDI** — `SplashVideoView`te `removeObserver` **var (1)**, joker `object: nil` gözlemcisi **0**. Sızıntı kapalı.
+7. ✅ **SORU CEVAPLANDI, ve cevabı bir bulgu:** `pushMaintenance` çağıranı **0** — *rota ölü*. Ama `MaintenanceView` **canlı**: `AppCoordinator` çevrimdışı dalında doğrudan kuruyor ve kendi `onRetry`'sini veriyor. Yani **N-11'in düzeltmesi ulaşılamayan dala indi** (zararsız; GEREK-0065: ulaşılamayan yoldaki kusur canlı ihlal değil). Kalan iş rotayı **mühürlemek**, kovalamak değil.
+8. 🔴 **AÇIK — ve buradaki İDDİA BAYATTI.** Ana plan *"SE turu koşuldu (`karne/se/`)"* diyordu; ölçüm: **`karne/se` dizini YOK** (`karne/` altında 10+ başka dizin var, o yok). Kod tarafı **kısmi**: `GraphicsSettingsView` monospaced/`specRow` **10 isabet**, `LongShortSheet` `minimumScaleFactor`/`lineLimit` **6 isabet** → azaltıcı önlem VAR. Ama `SwitchAccountSheet` **280pt = 0 isabet**, `DeleteItemSheet` **380pt = 0 isabet** → iddia edilen iki yükseklik değişikliği **kodda yok**. **Kalan iş: iki sheet + gerçek 375pt turu.**
+9. 🔴 **AÇIK** — soğuk açılışta çevrimdışı + `savedViewController` etkileşimi; cihaz gerektirir.
+10. 🔴 **AÇIK** — §7.3'ün dil-değişim testi (`ProActionPanel` çipi + bir `ErrorMapper` mesajı aynı karede). Tek karelik test, hâlâ koşulmadı.
 
 ### 10.C — Kod okunmadı / numune yazılmadı
-11. **Misafir ilk-oturumunun uçtan uca numunesi (X-8)** — yazılmadan İ-15 sınıfı hiçbir CTA kalemi inmez. Misafirde: 0 Gold, klavye yok, master yok, Basic yok; `welcomeCarouselPending` auth dalından ÖNCE yazılıyor (`RootView.swift:25`) → misafir de carousel + LFA inişi + tur + dōjō alıyor `[KANIT-R6]`.
-12. §6 bloğu yazılmamış yüzeyler: `StreakHubView` · LFA Rank · `QuantumForgeView` · `TierSystemTutorialView`/`ForgeTutorialView` · `IdentityClaimSheet:29-58` · `RewardedAdsRail` · `PackRevealHost` kaskadı · `PnlInfoCard` grameri.
-13. `PurchaseScreen.swift:580` "LV2/LV3 IN 14 DAYS" rozeti — `ff522a8`/`ca0ede9` sonrası hâlâ duruyor mu `[DOĞRULANMADI]`. `ca0ede9`'un kaydı, denetçinin "kod dayanaksız" iddiasının **yanlış** olduğunu söylüyor (sayılar gerçek: `PAID_TIER_RECOVERY_STREAK=14`, `STREAK_LEVEL_2=316`, `STREAK_LEVEL_3=640`) — sorun sayıların doğruluğu değil, işaret ettikleri şeyin oyunda karşılığı olmaması.
-14. `wf_c5687890-b1e/journal.jsonl` (16 rakip listesi) bu turda **bulunamadı** → rakip emsali `[DOĞRULANMADI]`.
-15. `RelicLore` 41 dizesinin sınıfı — "kazanılan ses" mi, anlatım mı (K3'e bağlı).
-16. `Text(verbatim: <değişken>)` üçlüsünün sınıfı: `SideMenuView:919` (K3'e bağlı) · `HighwayPassView:155` (`MAX`/HXP) · `:240` (lane etiketleri).
-17. Sunucunun `lfa:state_update` frekansı (`lfa.socket.ts`) — 120Hz bütçesinin ölçülmemiş girdisi.
-18. `ScrollView` + non-lazy `ForEach` 12 dosyasının gerçek eleman sayıları (>20 olan `LazyVStack`'e).
-19. `TransparentBlurView` iki canlı sitesi (`CryptoMarketEquipSection:104`, `LFAItemEquipSection:106`) — ayrı hitch ölçümü.
-20. `Text(AttributedString)+strokeWidth` desteği (`#Preview` + piksel diff) — R5'in B seçeneği bu kapanmadan uygulanmaz (İ5: Adım-4 kapısını neredeyse kesin aşar).
+11. 🔴 **AÇIK** — misafir ilk-oturum numunesi (X-8). *(Misafir hattı %100 canlı olduğu için artık gerçek kullanıcıya dokunuyor.)*
+12. 🔴 **AÇIK** — §6 formatında yazılmamış 8 yüzey.
+13. ✅ **KAPANDI** — `"IN 14 DAYS"` isabeti **0**; rozet sökülmüş.
+14. ⚪ **PREMİSİ DÜŞTÜ** — aranan `journal.jsonl` bulunamamıştı; 16 rakip listesi o günden beri **§4.5 ADIM 2'de gövdesiyle** yazılı (16 App Store sayfası, URL'li). Kalem konusuz.
+15. ✅ **KAPANDI** — `RelicLore` 41 dizesi **[K] mührüyle** sınıflanmış (dosyada 3 mühür isabeti); gerekçe F3.1'de yazılı.
+16. ✅ **KARARLA KAPANDI** — K3 indi (`a240201`). Kalan `Text(verbatim:)` kullanımları **kuralın kendisi** (Y-04: veri taşıyan metin `verbatim` OLMALI). ⚠ **Ama ölçüm bir kuyruk bıraktı:** `LeaderBoardListView`'da `Text(verbatim: "RANK"/"USERNAME"/"SCORE")` — bunlar **veri değil literal**; [K] listesinde `Leaderboard` var ama `SCORE`/`RANK`/`USERNAME` **yok**. Ayrı, küçük bir [K]/[Ç] kalemi olarak kayda geçer.
+17. ✅ **ÖLÇÜLDÜ — ve cevabı 120Hz hattının aradığı sayı:** `lfa:state_update` **sabit aralıkla DEĞİL, TAP BAŞINA** gidiyor (`lfa.socket.ts`, hemen ardından `lfa.tap.out` logu; batch/throttle **yok**). Yani frekans = **tap hızı: sn'de ~15, boss fazında ~30 mesaj/kullanıcı**. Her mesaj **15 `@Published`** taşıyan `LFAStore`'u nesne düzeyinde geçersiz kılıyor. İkinci yayıncı `lfa:decay_update` (worker tick'i). **T3 `@Observable` göçünün `LFAStore`'la başlaması bu sayıyla doğrulandı.**
+18. 🔴 **AÇIK, sayı GÜNCEL:** `LazyVStack` **29** dosya · `ScrollView` **85** dosya. Eleman sayıları hâlâ sayılmadı.
+19. 🔴 **AÇIK, sayı DÜZELTİLDİ:** `TransparentBlurView` **2 değil 3** canlı site — `HeaderView` · `CryptoMarketEquipSection` · `LFAItemEquipSection`. (`HeaderView` **ŞERİT** katmanında, yani en pahalısı.)
+20. ⚪ **PREMİSİ ASKIDA** — `strokeWidth` bugün **yalnız 2 yerde** ve ikisi de `CharacterHeroCard`'da `strokeBorder(lineWidth:)`; `Text(AttributedString)+strokeWidth` kullanımı **0**. Soru ancak R5'in B seçeneği yeniden açılırsa anlam taşır.
 
-### 10.D — Oyuncu görüşmesi olmadan kapanmaz
-21. Altı grubun **her ARZU puanı** `[HİPOTEZ]`. Çıkış kriteri: kaynak *"Ben bunu seçerdim"* diyor.
-22. Hedef oyuncu AVATAR'ı — sıfır oyuncu görüşmesi; tek veri noktası kurucunun kendi doktrini.
+### 10.D — Oyuncu görüşmesi olmadan kapanmaz — 👤 **READER'IN**
+21. 👤 Altı grubun her ARZU puanı `[HİPOTEZ]`. Çıkış: kaynak *"Ben bunu seçerdim"* diyor.
+22. 👤 Hedef oyuncu AVATAR'ı — sıfır görüşme; tek veri noktası kurucunun kendi doktrini.
+
+**SAYIM:** 22 kalem → ✅ **10 kapandı** · 🔴 **7 açık** · ⚪ **3 premisi düştü/askıda** · 👤 **2 Reader'ın**.
+Kapananların **hiçbiri** bugüne dek listeden düşülmemişti.
 
 ---
 
