@@ -48,6 +48,38 @@ import { directionOf } from '../leverage/sanitize-side';
  *
  * Saf fonksiyon — DB gerektirmez, testten doğrudan çağrılır.
  */
+
+/**
+ * 🔴 BUGÜNÜN ZİNCİRİ — "bugün" sorusuna BUGÜNÜN sayacıyla cevap (2026-08-22).
+ *
+ * Buradaki eşik `currentChainCount`a soruluyordu. O alan şemada BİLİNÇLİ
+ * olarak çok-günlük: *"Aktif streak boyunca tamamlanan Chain Complete
+ * (Omegatsu) sayisi… Aynı gün birden fazla chain olursa hepsi sayılır"* ve
+ * yalnız seri KIRILINCA (≥2 gün boşluk) 1'e döner.
+ *
+ * Sonuç ölçüldü: hedefler 50–100 ve `recordActivity('EXECUTE')` her Omegatsu'da
+ * çağrılıyor. Yani eşiği ömründe bir kez geçen oyuncu, seri kırılmadığı sürece
+ * HER GÜNÜN meydan okumasını HİÇ OYNAMADAN geçmiş sayılıyor ve claim kilidi
+ * UTC gece yarısı sıfırlandığı için her gün TAZE P1X alıyordu. Ekrandaki
+ * `currentChain / targetChain` çubuğu da "bugün" diye ömür sayacı gösteriyordu.
+ *
+ * Niyet ÜÇ ayrı yerde yazılı ve hepsi "bugün" diyor: bu servisin başlığı
+ * (*"user's progress vs today's target"*), config yorumu, ve oyuncu metni
+ * (*"Show up and finish it."*). Yani bu bir kalibrasyon tercihi değil, yanlış
+ * alanın okunmasıydı.
+ *
+ * ⚠ TARİH KARŞILAŞTIRMASI ŞART: sayının kendisi bayat mı taze mi olduğunu
+ * söyleyemez. Kayıt dünden kalmışsa bugünkü ilerleme 0'dır.
+ */
+function bugunkuZincir(progress: { dailyChainCount: number; dailyChainDate: Date | null } | null): number {
+  if (!progress?.dailyChainDate) return 0;
+  const d = progress.dailyChainDate;
+  const kayitGunu = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  const now = new Date();
+  const bugun = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  return kayitGunu === bugun ? progress.dailyChainCount : 0;
+}
+
 export const toClientMarketOffer = (row: {
   coin: string;
   side: string;
@@ -228,7 +260,7 @@ export const getUserChallengeStatus = async (
   let currentChain = 0;
   try {
     const progress = await getProgress(userId);
-    currentChain = progress?.currentChainCount ?? 0;
+    currentChain = bugunkuZincir(progress);
   } catch (e) {
     // Non-fatal — show 0 progress if mission progress unavailable.
     logger.warn('dailyChallenge.progress.fetch_failed', { userId, error: e });
@@ -277,7 +309,7 @@ export const claimDailyReward = async (userId: string): Promise<ClaimResult> => 
   let currentChain = 0;
   try {
     const progress = await getProgress(userId);
-    currentChain = progress?.currentChainCount ?? 0;
+    currentChain = bugunkuZincir(progress);
   } catch (e) {
     logger.warn('dailyChallenge.claim.progress_fetch_failed', { userId, error: e });
     throw new HttpError(500, 'Could not verify chain progress', undefined, 'PROGRESS_UNAVAILABLE');

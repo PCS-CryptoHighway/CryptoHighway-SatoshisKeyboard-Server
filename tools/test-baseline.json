@@ -79,13 +79,18 @@
     "2026-08-22 (ek2) · sandbox AYRI HÂL — ilk deploy {status:ok, env:sandbox} döndü ve iki",
     "kelime yan yana \"hazır\" gibi okunuyordu. Bugün doğru (TestFlight sandbox) ama yayın",
     "gününde APPLE_IAP çevrilmezse ilk gerçek makbuz doğrulanamaz. Artık status:sandbox +",
-    "uyarı notu; READER_RUNBOOK §4g yayın günü adımını taşıyor."
+    "uyarı notu; READER_RUNBOOK §4g yayın günü adımını taşıyor.",
+    "",
+    "2026-08-22 · Daily Challenge bugünü BUGÜNE sorar — taban 1575 → 1581.",
+    "Eşik currentChainCount'a soruluyordu; o alan şemada BİLİNÇLİ çok-günlük. Eşiği ömründe",
+    "bir kez geçen oyuncu HİÇ OYNAMADAN her gün P1X alıyordu. dailyChainCount+dailyChainDate",
+    "eklendi (migration), okuma/yazım dürüstleşti. 4/4 mutasyon."
   ],
   "kirmiziTest": 11,
   "kirmiziSuit": [
     "tests/store/store.buy.test.ts",
     "tests/store/store.item.bid.test.ts"
   ],
-  "enAzGecen": 1575,
+  "enAzGecen": 1581,
   "guncellendi": "2026-08-21"
 }

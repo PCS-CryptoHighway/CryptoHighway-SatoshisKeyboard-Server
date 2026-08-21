@@ -1113,6 +1113,19 @@ model UserMissionProgress {
   currentChainCount Int       @default(0)
   /// Kullanıcının tüm zamanların en yüksek chain serisi (bozulmadan önceki peak).
   longestChainCount Int       @default(0)
+  /// 🔴 BUGÜNÜN zincir sayısı (2026-08-22).
+  ///
+  /// `currentChainCount` yukarıda BİLİNÇLİ olarak çok-günlüktür ("aynı gün
+  /// birden fazla chain olursa hepsi sayılır", streak boyunca birikir). Ama
+  /// Daily Challenge onu "BUGÜNKÜ ilerleme" diye okuyordu: eşiği bir kez
+  /// geçen oyuncu HİÇ OYNAMADAN her gün ödül alabiliyordu ve ekrandaki
+  /// `currentChain / targetChain` çubuğu yalan söylüyordu.
+  ///
+  /// Okunacak bir günlük sayaç YOKTU — bu alan onu inşa eder. UTC gün
+  /// değişince 1'e döner; `dailyChainDate` hangi güne ait olduğunu tutar
+  /// (tarih olmadan sayı bayat mı taze mi ayırt edilemez).
+  dailyChainCount   Int       @default(0)
+  dailyChainDate    DateTime?
   /// Effort metriği — kullanıcının tüm zamanların en yüksek peak APS değeri.
   /// Her Omegatsu sonunda finalState.peak_aps ile karşılaştırılır, daha yüksekse güncellenir.
   /// Streak page'de "EFFORT" tile'ı bu değeri gösterir.

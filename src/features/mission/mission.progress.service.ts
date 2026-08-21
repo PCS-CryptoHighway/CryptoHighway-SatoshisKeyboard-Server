@@ -154,6 +154,29 @@ export const recordActivity = async (
           }
           const newLongestChain = Math.max(progress.longestChainCount, newChainCount);
 
+          // 🔴 BUGÜNÜN ZİNCİRİ — `currentChainCount`tan AYRI (2026-08-22).
+          //
+          // Yukarıdaki `currentChainCount` şemada BİLİNÇLİ olarak çok-günlük:
+          // "aynı gün birden fazla chain olursa hepsi sayılır", streak boyunca
+          // birikir. Daily Challenge onu "BUGÜNKÜ ilerleme" diye okuyordu →
+          // eşiği bir kez geçen oyuncu HİÇ OYNAMADAN her gün ödül alabiliyordu.
+          //
+          // Bu sayaç UTC gün değişince SIFIRLANIR. Tarih ayrı tutulur çünkü
+          // sayının kendisi bayat mı taze mi olduğunu söyleyemez — okuyan
+          // taraf tarihi karşılaştırmadan sayıya GÜVENEMEZ.
+          const oncekiGun = progress.dailyChainDate
+            ? new Date(
+                Date.UTC(
+                  progress.dailyChainDate.getUTCFullYear(),
+                  progress.dailyChainDate.getUTCMonth(),
+                  progress.dailyChainDate.getUTCDate(),
+                ),
+              )
+            : null;
+          const ayniGun = oncekiGun !== null && oncekiGun.getTime() === today.getTime();
+          const newDailyChain =
+            type === 'EXECUTE' ? (ayniGun ? progress.dailyChainCount + 1 : 1) : ayniGun ? progress.dailyChainCount : 0;
+
           const newXp = progress.signalXp + xpGain;
           const newLongest = Math.max(progress.longestStreak, newStreak);
           const newLevel = computeLevel({
@@ -166,6 +189,8 @@ export const recordActivity = async (
           const updated = await tx.userMissionProgress.update({
             where: { userId },
             data: {
+              dailyChainCount: newDailyChain,
+              dailyChainDate: today,
               currentStreak: newStreak,
               longestStreak: newLongest,
               lastActiveDate: today,
@@ -520,6 +545,11 @@ export const getProgress = async (userId: string) => {
     lastActiveDate: progress.lastActiveDate,
     currentChainCount: progress.currentChainCount,
     longestChainCount: progress.longestChainCount,
+    // BUGÜNÜN zinciri — `currentChainCount` çok-günlüktür ve "bugün ne
+    // yaptın" sorusuna cevap veremez. Tarih AYRICA taşınır: sayı tek başına
+    // bayat mı taze mi olduğunu söyleyemez, okuyan taraf karşılaştırmalı.
+    dailyChainCount: progress.dailyChainCount,
+    dailyChainDate: progress.dailyChainDate,
     // OmegatsuMaster-style: streak günü = Omegatsu fazı combo çarpanı (max(1, streak)).
     // UI'da "×N" rozet olarak gösterilir; lfa.redis.ts per-tap apply eder.
     omegatsuComboMultiplier: computeStreakOmegatsuMultiplier(progress.currentStreak),
