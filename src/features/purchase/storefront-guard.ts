@@ -631,16 +631,36 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
     },
   });
   for (const pl of adminPlanlar) {
-    violations.push({
-      kind: 'AYRICALIK_YÜKSELTME',
-      surface: 'subscriptionPlan',
-      id: pl.name,
-      detail:
-        `${pl.name} (tier ${pl.tierLevel}) → ${pl.roleToAssign?.name} rolü atıyor` +
-        (pl.storeProductId
-          ? ' · 🔴 SATIN ALINABİLİR: bir satın alma SÜPER YÖNETİCİ üretir'
-          : ' · bugün satın alınamaz (storeProduct yok) ama yol açık'),
-    });
+    // ⚠ ULAŞILABİLİRLİK DİSİPLİNİ — bu kural İLK YAZIMDA fazla bağırıyordu
+    // ve kendi kuralımı çiğniyordu: kalkanın DİĞER tüm ihlalleri "bir oyuncu
+    // BUGÜN buna dokunabilir" anlamına gelir. Ulaşılamayan bir yapılandırmayı
+    // aynı kovaya koymak `count`u iki farklı şeyin karışımı yapar ve
+    // `/health`i süresiz kırmızıda tutar — *"kalıcı degraded bir sinyali
+    // gürültüye çevirir ve bir sonraki GERÇEK ihlal onun içinde kaybolur."*
+    //
+    // Ayrım tek soruda: plan SATIN ALINABİLİR Mİ?
+    //   · storeProduct VAR  → bir satın alma süper yönetici üretir → İHLAL
+    //   · storeProduct YOK  → bugün kimse geçemez → GÖRÜNÜR ama kırmızı DEĞİL
+    // Gizlemek ile önceliklendirmek farklı şeylerdir; ikincisi yapılıyor.
+    if (pl.storeProductId) {
+      violations.push({
+        kind: 'AYRICALIK_YÜKSELTME',
+        surface: 'subscriptionPlan',
+        id: pl.name,
+        detail:
+          `${pl.name} (tier ${pl.tierLevel}) → ${pl.roleToAssign?.name} rolü atıyor ` +
+          've SATIN ALINABİLİR: bir satın alma SÜPER YÖNETİCİ üretir',
+      });
+    } else {
+      logger.warn('storefront.privilegeConfig.unreachable', {
+        plan: pl.name,
+        tierLevel: pl.tierLevel,
+        role: pl.roleToAssign?.name,
+        why:
+          'Plan admin rolü atıyor ama storeProduct YOK → bugün satın alınamaz. ' +
+          'Bir storeProduct bağlandığı gün bu bir AYRICALIK_YÜKSELTME ihlali olur.',
+      });
+    }
   }
 
   // ── C1.6 topUp (YENİ yüzey — bugüne dek hiç kapsanmıyordu)
