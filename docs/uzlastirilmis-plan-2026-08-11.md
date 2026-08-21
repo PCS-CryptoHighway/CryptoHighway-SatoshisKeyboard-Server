@@ -667,7 +667,7 @@ Bu kalem "abonelik sıralama satıyor" önermesine dayanıyordu ve **o önerme �
 15. ✅ **KAPANDI** — `RelicLore` 41 dizesi **[K] mührüyle** sınıflanmış (dosyada 3 mühür isabeti); gerekçe F3.1'de yazılı.
 16. ✅ **KARARLA KAPANDI** — K3 indi (`a240201`). Kalan `Text(verbatim:)` kullanımları **kuralın kendisi** (Y-04: veri taşıyan metin `verbatim` OLMALI). ⚠ **Ama ölçüm bir kuyruk bıraktı:** `LeaderBoardListView`'da `Text(verbatim: "RANK"/"USERNAME"/"SCORE")` — bunlar **veri değil literal**; [K] listesinde `Leaderboard` var ama `SCORE`/`RANK`/`USERNAME` **yok**. Ayrı, küçük bir [K]/[Ç] kalemi olarak kayda geçer.
 17. ✅ **ÖLÇÜLDÜ — ve cevabı 120Hz hattının aradığı sayı:** `lfa:state_update` **sabit aralıkla DEĞİL, TAP BAŞINA** gidiyor (`lfa.socket.ts`, hemen ardından `lfa.tap.out` logu; batch/throttle **yok**). Yani frekans = **tap hızı: sn'de ~15, boss fazında ~30 mesaj/kullanıcı**. Her mesaj **15 `@Published`** taşıyan `LFAStore`'u nesne düzeyinde geçersiz kılıyor. İkinci yayıncı `lfa:decay_update` (worker tick'i). **T3 `@Observable` göçünün `LFAStore`'la başlaması bu sayıyla doğrulandı.**
-18. 🔴 **AÇIK, sayı GÜNCEL:** `LazyVStack` **29** dosya · `ScrollView` **85** dosya. Eleman sayıları hâlâ sayılmadı.
+18. ✅ **KAPANDI — ELEMAN SAYILARI ÖLÇÜLDÜ, KRİTERİ AŞAN YOK.** Kalemin ölçütü *">20 elemanlı non-lazy `ForEach` `LazyVStack`e"* idi. Yorumlar sökülerek tarandı: `ScrollView` bloklarında **ForEach var + Lazy yok** → **25 blok**. Hepsinin kaynağı sayıldı ve **hiçbiri 20'yi aşmıyor**: `IdentitySet.allCases` **3** · `CaravanSection` `.prefix(3)` **3** · yasal sheet'ler `sections` **12–15** · `MerchantSearchFilter` `games.count + 1` (avuç dolusu oyun) · kalanlar sabit çip/buton/segment dizileri. ⚠ **Ve bu ölçümde bir VAKUM yakalandı:** yasal bölümleri saymak için kullandığım ilk regex iç içe geçmiş `title:` anahtarlarını da saydı ve **EN/TR asimetrisi (13/12, 13/15)** gösterdi. Başlıklar tek tek listelenince gerçek **12/12** ve **15/15** çıktı — **tam lock-step, kusur YOK**. İddia edilmeden önce yakalandı.
 19. 🔴 **AÇIK, sayı DÜZELTİLDİ:** `TransparentBlurView` **2 değil 3** canlı site — `HeaderView` · `CryptoMarketEquipSection` · `LFAItemEquipSection`. (`HeaderView` **ŞERİT** katmanında, yani en pahalısı.)
 20. ⚪ **PREMİSİ ASKIDA** — `strokeWidth` bugün **yalnız 2 yerde** ve ikisi de `CharacterHeroCard`'da `strokeBorder(lineWidth:)`; `Text(AttributedString)+strokeWidth` kullanımı **0**. Soru ancak R5'in B seçeneği yeniden açılırsa anlam taşır.
 
@@ -675,7 +675,7 @@ Bu kalem "abonelik sıralama satıyor" önermesine dayanıyordu ve **o önerme �
 21. 👤 Altı grubun her ARZU puanı `[HİPOTEZ]`. Çıkış: kaynak *"Ben bunu seçerdim"* diyor.
 22. 👤 Hedef oyuncu AVATAR'ı — sıfır görüşme; tek veri noktası kurucunun kendi doktrini.
 
-**SAYIM:** 22 kalem → ✅ **12 kapandı** · 🔴 **5 açık** · ⚪ **3 premisi düştü/askıda** · 👤 **2 Reader'ın**.
+**SAYIM:** 22 kalem → ✅ **13 kapandı** · 🔴 **4 açık** · ⚪ **3 premisi düştü/askıda** · 👤 **2 Reader'ın**.
 Kapananların **hiçbiri** bugüne dek listeden düşülmemişti.
 
 ---
