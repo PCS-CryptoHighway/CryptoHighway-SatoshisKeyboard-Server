@@ -6,10 +6,14 @@
  * KENDİ İÇİNDE `cron.schedule('0 0 * * *')` çağırıyor — ama dosyayı HİÇBİR
  * yer import etmiyor. Modül hiç yüklenmediği için o kayıt HİÇ KOŞMUYOR.
  *
- * Belirti şuydu ve kimse sormamıştı: `scheduler.ts`te **17** `cron.schedule`
- * çağrısı sayılıyor, ama açılış logu **[15] jobs running** diyor. Fark tam
- * olarak bu ölü modüldü. İki sayı yan yana duruyordu ve kimse ikisinin aynı
- * şeyi söylemediğini fark etmemişti.
+ * ⚠ BU KAPININ İLK YAZIMI YANLIŞ BİR SAYIYLA GEREKÇELENDİRİLDİ — aynı turda
+ * ölçülüp düzeltildi ve burada duruyor ([[feedback-ham-sayi-yaniltir]]):
+ * *"scheduler'da 17 cron var ama log [15] diyor, fark bu ölü modül."*
+ * ÖLÇÜM: scheduler'da **16** kayıt var, sayaç **zaten dinamik**
+ * (`cron.getTasks().size`), ve bu dosya scheduler'da olmadığı için o sayıya
+ * hiç girmiyordu — kurulan bağ aritmetik olarak İMKÂNSIZDI. Kusur kapının
+ * kendisinde değil, ona yapıştırılan hikâyedeydi: kapı sayıyla değil
+ * ULAŞILABİLİRLİKLE çalışır ve o ölçüm doğruydu.
  *
  * Bu, bu oturumda ÜÇÜNCÜ kez görülen sınıf:
  *   · `isCaravanItemBlocked` / `isTopupBlocked` → 0 çağrı (kalkan kapıları)
@@ -35,6 +39,7 @@ import path from 'path';
 
 const JOBS = path.join(process.cwd(), 'src/jobs');
 const SCHEDULER = path.join(JOBS, 'scheduler.ts');
+const SRC = path.join(process.cwd(), 'src');
 
 /** Yorumları söker — bir işin ADI yorumda geçiyorsa "çağrılıyor" sayılmaz. */
 function koduAyikla(src: string): string {
@@ -50,6 +55,9 @@ function koduAyikla(src: string): string {
     .join('\n');
 }
 
+/** Taranan kaynak uzantısı — mutasyon bunu değiştirerek vakumu sınayabilir. */
+const KAYNAK_UZANTI = '.ts';
+
 /** `@mühürlü-iş` işareti — bilerek bağlanmamış işin GEREKÇELİ beyanı. */
 const MUHUR = /@mühürlü-iş/;
 
@@ -57,6 +65,44 @@ const isDosyalari = fs
   .readdirSync(JOBS)
   .filter(f => f.endsWith('.job.ts'))
   .map(f => path.join(JOBS, f));
+
+/** `src/` altındaki tüm .ts dosyaları (scheduler hariç). */
+function tumKaynak(): string[] {
+  const sonuc: string[] = [];
+  const gez = (dizin: string) => {
+    for (const girdi of fs.readdirSync(dizin, { withFileTypes: true })) {
+      const tam = path.join(dizin, girdi.name);
+      if (girdi.isDirectory()) gez(tam);
+      else if (girdi.name.endsWith(KAYNAK_UZANTI) && tam !== SCHEDULER) sonuc.push(tam);
+    }
+  };
+  gez(SRC);
+  return sonuc;
+}
+
+/**
+ * `src/` altında KENDİ `cron.schedule`ünü kuran HER dosya.
+ *
+ * ⚠ KAPI ÖNCE `src/jobs/` İLE SINIRLIYDI ve bu sınır KEYFİYDİ. Ölçüm, cron
+ * kuran dosyaların `src/workers/` ve `src/features/` altında da olduğunu
+ * gösterdi — biri sıralama ödülü DAĞITIYOR (`lfa-leaderboard-reward.worker`,
+ * 3 kayıt), biri vitrin kalkanı (`storefront-guard`, 1 kayıt). Sınıf
+ * ("var ama koşmuyor") klasöre bakmaz; kapı da bakmamalı.
+ * Bugün ikisi de import ediliyor — bu genişletme bir kusur KAPATMIYOR,
+ * bir KÖR NOKTAYI kapatıyor.
+ */
+function cronKuranDosyalar(): string[] {
+  return tumKaynak().filter(f =>
+    /cron\.schedule\s*\(/.test(koduAyikla(fs.readFileSync(f, 'utf-8'))),
+  );
+}
+
+/** `modul` adını KODUNDA (yorumda değil) anan, kendisi dışındaki dosya sayısı. */
+function ananDosyaSayisi(modul: string, kendisi: string): number {
+  return tumKaynak().filter(
+    f => f !== kendisi && koduAyikla(fs.readFileSync(f, 'utf-8')).includes(modul),
+  ).length;
+}
 
 const schedulerKodu = koduAyikla(fs.readFileSync(SCHEDULER, 'utf-8'));
 
@@ -109,32 +155,35 @@ describe('İş dosyaları — ya ZAMANLANMIŞ ya MÜHÜRLÜ, üçüncüsü yok',
     expect({ gerekcesiz }).toMatchObject({ gerekcesiz: [] });
   });
 
-  it('🔴 SAYAÇ DÜRÜSTLÜĞÜ: scheduler\'ın cron sayısı yalnız KENDİ dosyasından', () => {
-    // 17 ↔ [15] farkının kökü: ölü bir modülün İÇİNDEKİ `cron.schedule`
-    // sayıma giriyordu ama hiç koşmuyordu. Sayım artık yalnız scheduler'ın
-    // kendi gövdesine bakar — koşan şey orasıdır.
-    const schedulerCron = [...schedulerKodu.matchAll(/cron\.schedule\s*\(/g)].length;
-    expect(schedulerCron).toBeGreaterThan(10);
+  it('🔴 KENDİ CRON\'UNU KURAN HER DOSYA ULAŞILABİLİR — src GENELİNDE', () => {
+    // Bir dosya kendi içinde `cron.schedule` çağırıyorsa, o kayıt ancak modül
+    // YÜKLENİRSE doğar. Kimse import etmiyorsa kayıt hiç koşmaz — ama dosya
+    // okuyan kişiye "bu iş yapılıyor" der.
+    const cronKuranlar = cronKuranDosyalar();
+    expect(cronKuranlar.length).toBeGreaterThanOrEqual(3); // 🔴 vakum koruması
 
-    // Ve iş dosyalarının İÇİNDE kendi kendini kaydeden cron VARSA, o dosya
-    // scheduler tarafından import EDİLMİŞ olmalı — yoksa kayıt ölüdür.
-    const oluKayit: string[] = [];
-    for (const dosya of isDosyalari) {
+    const ulasilamaz: string[] = [];
+    for (const dosya of cronKuranlar) {
       const ham = fs.readFileSync(dosya, 'utf-8');
-      // MÜHÜRLÜ dosya bu denetimden MUAF DEĞİL — TERSİ doğrulanır (aşağıdaki
-      // test). Mühür "biliyoruz ve bilerek" demektir; muafiyet değil.
-      if (MUHUR.test(ham)) continue;
-      const kod = koduAyikla(ham);
-      if (!/cron\.schedule\s*\(/.test(kod)) continue;
+      if (MUHUR.test(ham)) continue; // mühürlü: sonraki test TERSİNİ doğrular
       const modul = path.basename(dosya).replace(/\.ts$/, '');
-      if (!schedulerKodu.includes(modul)) oluKayit.push(path.basename(dosya));
+      if (ananDosyaSayisi(modul, dosya) === 0) ulasilamaz.push(path.basename(dosya));
     }
     expect({
-      oluKayit,
+      ulasilamaz,
       neden:
-        'Dosya kendi içinde cron kuruyor ama scheduler onu import etmiyor → ' +
-        'modül hiç yüklenmez, kayıt HİÇ KOŞMAZ (update-item-supply vakası).',
-    }).toMatchObject({ oluKayit: [] });
+        'Dosya kendi içinde cron kuruyor ama hiçbir yer import etmiyor → ' +
+        'modül yüklenmez, kayıt HİÇ KOŞMAZ (update-item-supply vakası). ' +
+        'Ya import edilir, ya `@mühürlü-iş` ile gerekçesi yazılıp mühürlenir.',
+    }).toMatchObject({ ulasilamaz: [] });
+  });
+
+  it('SAYAÇ DÜRÜSTLÜĞÜ: açılış logu SABİT dize DEĞİL, gerçek kayıt sayısı', () => {
+    // Bu satır bir zamanlar `'[16] jobs running.'` diye SABİT basıyordu: iş
+    // eklendikçe sayı yerinde donar ve okuyanı yanıltır. Bugün gerçek defter.
+    expect(schedulerKodu).toMatch(/jobs running/); // vakum: satır var
+    expect(schedulerKodu).toMatch(/cron\.getTasks\(\)\.size/);
+    expect(schedulerKodu).not.toMatch(/\[\d+\] jobs running/); // elle yazılmış sayı YOK
   });
 
   it('🔴 MÜHÜR KENDİNİ DOĞRULAR — mühürlü iş scheduler\'da OLMAMALI', () => {

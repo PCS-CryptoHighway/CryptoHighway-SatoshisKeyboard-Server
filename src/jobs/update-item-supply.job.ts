@@ -12,9 +12,15 @@ import logger from '../core/config/logger';
  * ama dosyayı HİÇBİR yer import etmiyor → modül hiç yüklenmiyor → o kayıt
  * HİÇ KOŞMUYOR. Üstteki "Runs nightly" cümlesi yıllardır YANLIŞTI.
  *
- * Belirti kimsenin sormadığı bir yerde duruyordu: `scheduler.ts`te **17**
- * `cron.schedule` sayılıyor, açılış logu **[15] jobs running** diyor. Fark
- * tam olarak bu ölü modül.
+ * ⚠ İLK YAZIMDA BU MÜHÜRE YANLIŞ BİR GEREKÇE EKLEDİM ve aynı turda ölçülüp
+ * düzeltildi — kayda geçer, çünkü sınıfı tanıdık ([[feedback-ham-sayi-yaniltir]]):
+ * *"scheduler'da 17 cron sayılıyor ama log [15] diyor, fark bu ölü modül"*
+ * demiştim. ÖLÇÜM: `scheduler.ts`te **16** kayıt var (17 değil), ve sayaç
+ * **zaten dinamik** (`cron.getTasks().size`) — [15] eski bir SABİT dizeydi ve
+ * çoktan düzeltilmiş. Üstelik bu dosya scheduler'da olmadığı için o sayıya
+ * hiç girmiyordu; kurduğum bağ **aritmetik olarak imkânsızdı.**
+ * Mührün gerekçesi (aşağısı) ayakta — ama gerekçe DEĞİL, süs olan bir sayı
+ * hikâyesi mühre yapıştırılmıştı. Sayı, doğrulanmadan gerekçe olamaz.
  *
  * ═══ NEDEN BAĞLANMADI — ölçüm, tercih değil ═════════════════════════════
  *   · `circulatingSupply` SUNUCUDA hiçbir yerde okunmuyor  (grep: 0 isabet)
