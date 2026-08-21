@@ -450,6 +450,58 @@ model CaravanItem {
   @@index([liveEventId])
 }
 
+/// MALİ KAYIT ARŞİVİ — hesap silindiğinde geriye kalan tek iz (2026-08-21).
+///
+/// 🔴 NEDEN VAR: `Purchase.user` ve `UserSubscription.user` `onDelete: Cascade`
+/// taşıyor, yani hesap silinince satın alma kayıtları da gidiyordu. Gizlilik
+/// politikası §5 tam da bunun istisnasını yazıyor ("yasal, vergisel veya
+/// muhasebe yükümlülükleri için tutmamız gereken sınırlı kayıtlar — örn. Apple
+/// tarafından işlenen satın alma özetleri"), ama kod o istisnayı HİÇ
+/// kullanmıyordu; §6'nın "tam veri cascade" cümlesini uyguluyordu. Belge kendi
+/// içinde çelişiyordu ve kod çelişkinin bir tarafını seçmişti.
+///
+/// OPERASYONEL BEDELİ (prod ölçümü 2026-08-21): 15 aboneliğin 1'i gerçek Apple
+/// işlem kimliği taşıyor. O kullanıcı hesabını silseydi `originalTransactionId`
+/// kaybolacak, sonraki iade/yenileme webhook'u EŞLEŞECEK SATIR BULAMAYACAKTI.
+/// Bugün kimse silmemişti — yani kusur GİZLİYDİ, görünür değil.
+///
+/// ═══ GİZLİLİK DURUŞU — burada KİŞİSEL VERİ YOKTUR ═══════════════════════
+/// `userId` BİLEREK taşınmaz; hash'i de taşınmaz. Tuzlanmış bir hash bile
+/// pseudonim kişisel veridir ve "sildik" diyen bir akışta saklanması, verilen
+/// sözü zayıflatır. Arşiv yalnız Apple'ın KENDİ işlem kimliklerini, tutarı ve
+/// zamanı tutar: bir iade webhook'unu eşleştirmeye ve muhasebe kaydına yeter,
+/// kişiye geri götürmeye YETMEZ. Silme sözü tam olarak korunur.
+model PurchaseArchive {
+  id String @id @default(uuid())
+
+  /// Apple/Google'ın işlem kimlikleri — iade ve yenileme webhook'ları BUNLARLA
+  /// gelir. Arşivin tek işlevsel amacı budur.
+  transactionId         String
+  originalTransactionId String?
+  provider              PaymentProvider
+
+  /// Ne satıldı (ürün kimliği), ne kadara. Tutar alanları `Purchase` ile
+  /// birebir aynı anlamda: `priceUsd` katalog USD (dondurulmuş),
+  /// `localPrice`/`localCurrency` StoreKit'in fiilen tahsil ettiği.
+  productRef    String?
+  type          PurchaseType
+  status        PurchaseStatus
+  priceUsd      Decimal?       @db.Decimal(10, 2)
+  localPrice    Decimal?       @db.Decimal(12, 2)
+  localCurrency String?
+
+  /// Orijinal satın almanın zamanı — muhasebe dönemi bundan okunur.
+  purchasedAt DateTime
+  /// Arşive düştüğü an (= hesabın silindiği an).
+  archivedAt  DateTime @default(now())
+  /// Neden arşivlendi. Bugün tek değer: "account_deleted".
+  reason      String
+
+  @@index([originalTransactionId])
+  @@index([transactionId])
+  @@index([archivedAt])
+}
+
 model Purchase {
   id                    String          @id @default(uuid())
   userId                String

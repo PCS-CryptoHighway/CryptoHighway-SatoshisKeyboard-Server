@@ -127,7 +127,8 @@ Refund requests: when you request a refund for an in-app purchase, Apple may ask
     title: 'ACCOUNT DELETION',
     content: `You can delete your account at any time directly inside the App:
 • Open Profile → Account Info → "Sign out / Delete account", then choose "Delete Account", confirm, and re-authenticate.
-• Confirming this permanently removes your account and the associated personal and gameplay data from our servers (a full data cascade).
+• Confirming this permanently removes your account and the associated personal and gameplay data from our servers.
+• One exception, stated in section 5: a summary of your purchases (transaction identifiers issued by Apple, amount, date) is kept for accounting and refund obligations. It is stripped of any link to you — your account id is not stored with it and cannot be derived from it.
 
 If you cannot access the App, you can also request deletion by emailing ${SUPPORT_EMAIL} from the email address linked to your account.
 
@@ -260,7 +261,8 @@ Bu sağlayıcılar hizmeti sunmak için verileri bizim adımıza işler. Ayrıca
     title: 'HESAP SİLME',
     content: `Hesabınızı istediğiniz zaman doğrudan Uygulama içinden silebilirsiniz:
 • Profil → Hesap Bilgisi → "Çıkış yap / Hesabı sil" yolunu açın, ardından "Hesabı Sil"i seçin, onaylayın ve yeniden kimlik doğrulayın.
-• Bunu onaylamak, hesabınızı ve ilişkili kişisel/oynanış verilerini sunucularımızdan kalıcı olarak siler (tam veri cascade).
+• Bunu onaylamak, hesabınızı ve ilişkili kişisel/oynanış verilerini sunucularımızdan kalıcı olarak siler.
+• 5. bölümde belirtilen tek istisna: satın almalarınızın özeti (Apple tarafından verilen işlem kimlikleri, tutar, tarih) muhasebe ve iade yükümlülükleri için saklanır. Bu kayıt sizinle olan bağından ARINDIRILIR — hesap kimliğiniz onunla birlikte saklanmaz ve ondan türetilemez.
 
 Uygulamaya erişemiyorsanız, hesabınıza bağlı e-posta adresinden ${SUPPORT_EMAIL} adresine yazarak da silme talep edebilirsiniz.
 

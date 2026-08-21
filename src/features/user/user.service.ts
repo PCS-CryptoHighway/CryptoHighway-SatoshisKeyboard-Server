@@ -223,7 +223,74 @@ export async function deleteUser(id: string) {
       throw new HttpError(403, 'Forbidden', { reason: 'NOT_ALLOWED' });
     }
     logger.debug('user.delete.start', { id });
-    await prisma.user.delete({ where: { id: id } });
+
+    // 🔴 MALİ KAYIT ÖNCE ARŞİVLENİR, SONRA SİLİNİR (2026-08-21).
+    //
+    // `Purchase.user` `onDelete: Cascade` taşıyor; eskiden bu satır tek başına
+    // satın alma kayıtlarını da götürüyordu. Gizlilik politikası §5 tam bunun
+    // istisnasını yazıyor ("yasal, vergisel veya muhasebe yükümlülükleri için
+    // tutmamız gereken sınırlı kayıtlar — örn. satın alma özetleri"), ama kod o
+    // istisnayı hiç kullanmıyordu.
+    //
+    // Bedeli prod'da ölçüldü: 15 aboneliğin 1'i gerçek Apple işlem kimliği
+    // taşıyor. O kullanıcı hesabını silseydi `originalTransactionId` kaybolur,
+    // sonraki iade/yenileme webhook'u eşleşecek satır bulamazdı.
+    //
+    // ⚠ ARŞİV KİŞİSEL VERİ TAŞIMAZ — `userId` de, hash'i de yazılmaz. Silme
+    // sözü tam olarak korunur; geriye yalnız Apple'ın kendi işlem kimlikleri,
+    // tutar ve zaman kalır. Bu bir iade webhook'unu eşleştirmeye YETER, kişiye
+    // geri götürmeye YETMEZ.
+    //
+    // Tek transaction: arşiv yazılamazsa silme de olmaz. Yarım hâl —
+    // "kullanıcı gitti, kaydı da gitti" — tam kaçınılmak istenen sonuçtur.
+    await prisma.$transaction(async tx => {
+      const satinAlmalar = await tx.purchase.findMany({
+        where: { userId: id },
+        select: {
+          transactionId: true,
+          originalTransactionId: true,
+          provider: true,
+          caravanItemId: true,
+          topupId: true,
+          packId: true,
+          type: true,
+          status: true,
+          priceUsd: true,
+          localPrice: true,
+          localCurrency: true,
+          createdAt: true,
+        },
+      });
+
+      if (satinAlmalar.length > 0) {
+        await tx.purchaseArchive.createMany({
+          data: satinAlmalar.map(p => ({
+            transactionId: p.transactionId,
+            originalTransactionId: p.originalTransactionId,
+            provider: p.provider,
+            // Ne satıldığının izi — üçünden hangisi doluysa o. Kişiye değil
+            // ÜRÜNE işaret eder.
+            productRef: p.packId ?? p.topupId ?? p.caravanItemId ?? null,
+            type: p.type,
+            status: p.status,
+            priceUsd: p.priceUsd,
+            localPrice: p.localPrice,
+            localCurrency: p.localCurrency,
+            purchasedAt: p.createdAt,
+            reason: 'account_deleted',
+          })),
+        });
+      }
+
+      await tx.user.delete({ where: { id } });
+
+      logger.info('user.delete.archived', {
+        userId: id,
+        arsivlenenSatinAlma: satinAlmalar.length,
+        appleIzliOlan: satinAlmalar.filter(p => p.originalTransactionId).length,
+      });
+    });
+
     logger.info('user.delete.success', { id });
   } catch (error) {
     if (error instanceof HttpError) throw error;
