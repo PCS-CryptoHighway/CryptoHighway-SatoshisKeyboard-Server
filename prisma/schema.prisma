@@ -502,6 +502,60 @@ model PurchaseArchive {
   @@index([archivedAt])
 }
 
+/// SATIN ALMA OLAY KAYDI — "para alındı, ürün yok" ANININ TEK İZİ (2026-08-21).
+///
+/// 🔴 NEDEN VAR: teslim zinciri şöyle işliyor —
+///   1. `storeProviderService.validate()` → Apple doğrular, PARA ALINMIŞTIR
+///   2. `_processPurchaseTransaction` → `$transaction` içinde `purchase.create`
+///      + grant (`applyMutationTx` / `addItemToUser` / sezon şeridi)
+///   3. grant patlarsa transaction GERİ ALINIR → `Purchase` satırı da yazılmaz
+///
+/// Sonuç: Apple parayı aldı ve bizde **hiçbir kalıcı kayıt yok**. Oyuncu 500
+/// alır; destek talebi geldiğinde eşleştirecek satır bulunmaz; iade kararı
+/// verilemez; kaç kişinin başına geldiği SAYILAMAZ.
+///
+/// Bu tablo BİLEREK `$transaction` DIŞINDA yazılır — içinde olsaydı aynı
+/// geri alma onu da silerdi ve kayıt yine olmazdı.
+///
+/// ═══ NEDEN `userId` TAŞIR (PurchaseArchive'ın tersine) ═══════════════════
+/// `PurchaseArchive` BİTMİŞ bir işin arşividir: kullanıcı gitti, borç yok,
+/// bu yüzden orada kimlik taşınmaz. Burada ise ÇÖZÜLMEMİŞ bir borç vardır —
+/// "kimin parası kayboldu" sorusunun cevabı olmadan iade/telafi yapılamaz.
+/// Kimlik, olayın kendisinin bir parçasıdır.
+/// FK YOKTUR: hesap silinse bile mali olay kaydı yaşar (Apple tarafında da
+/// izi vardır); ama eşleşecek kullanıcı kalmadığı için pratikte anonimleşir.
+model PurchaseIncident {
+  id String @id @default(uuid())
+
+  userId   String
+  provider PaymentProvider
+
+  /// Apple/Google işlem kimlikleri — iade ve eşleştirme BUNLARLA yapılır.
+  transactionId         String
+  originalTransactionId String?
+
+  /// Ne satın alınmaya çalışıldı (ürün kimliği / packKey / itemId).
+  productRef String?
+
+  /// Zincirin HANGİ adımında koptu: 'grant_failed' · 'consume_failed' · …
+  stage String
+
+  errorCode    String?
+  errorMessage String? @db.Text
+  /// Ne verilecekti — telafi bu alandan okunur.
+  payloadJson  Json?
+
+  /// Çözüldüğünde damgalanır. NULL = HÂLÂ AÇIK BİR BORÇ.
+  resolvedAt     DateTime?
+  resolutionNote String?
+
+  createdAt DateTime @default(now())
+
+  @@index([transactionId])
+  @@index([userId, createdAt])
+  @@index([resolvedAt])
+}
+
 model Purchase {
   id                    String          @id @default(uuid())
   userId                String

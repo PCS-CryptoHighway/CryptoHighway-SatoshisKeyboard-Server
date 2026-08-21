@@ -5,7 +5,7 @@ import { ErrorCode, HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import storeProviderService from '../store-provider';
 import prisma from '../../core/config/db';
-import { PaymentProvider, PurchaseStatus, PurchaseType } from '@prisma/client';
+import { PaymentProvider, Prisma, PurchaseStatus, PurchaseType } from '@prisma/client';
 import { addItemToUser, addItemToUserWithQuantity } from '../item/item.service';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import { depositFunds } from '../memoryCore/memoryCore.service';
@@ -523,6 +523,53 @@ export const purchase = async (data: unknown) => {
           return { ...winner, delivered: false };
         }
       }
+      // 🔴 "PARA ALINDI, ÜRÜN YOK" ANI — TEK İZ BURADA DOĞAR (2026-08-21).
+      //
+      // Buraya gelindiyse Apple doğrulaması BAŞARILI olmuştur (yukarıda
+      // kontrol edildi), yani PARA ALINMIŞTIR. Ama `$transaction` geri
+      // alındığı için `Purchase` satırı YAZILMADI: destek talebi geldiğinde
+      // eşleştirilecek bir kayıt yok, iade kararı verilemez, kaç kişinin
+      // başına geldiği SAYILAMAZ.
+      //
+      // Kayıt BİLEREK transaction DIŞINDA: içinde olsaydı aynı geri alma onu
+      // da silerdi ve iz yine kalmazdı.
+      //
+      // ⚠ İNCIDENT YAZIMI ASIL HATAYI GÖLGELEMEZ: kendi hatası yutulur ve
+      // ayrıca loglanır. Bir kayıt tutma girişiminin başarısızlığı, oyuncuya
+      // dönecek olan gerçek hatanın yerine geçemez.
+      await prisma.purchaseIncident
+        .create({
+          data: {
+            userId: command.userId,
+            provider: command.provider,
+            transactionId: validationResult.transactionId,
+            originalTransactionId: validationResult.originalTransactionId ?? null,
+            productRef: providerProductId,
+            stage: 'grant_failed',
+            errorCode:
+              createError instanceof HttpError ? String(createError.code ?? '') : null,
+            errorMessage:
+              createError instanceof Error ? createError.message.slice(0, 2000) : String(createError),
+            // Ne verilecekti — telafi bu alandan okunur.
+            payloadJson: transactionPayload as unknown as Prisma.InputJsonValue,
+          },
+        })
+        .catch(incidentError => {
+          logger.error('purchase.incident.write_failed', {
+            transactionId: validationResult.transactionId,
+            userId: command.userId,
+            why: 'Olay kaydı yazılamadı — asıl hata yine de fırlatılıyor.',
+            error: incidentError instanceof Error ? incidentError.message : String(incidentError),
+          });
+        });
+
+      logger.error('purchase.grant.failed_after_payment', {
+        transactionId: validationResult.transactionId,
+        userId: command.userId,
+        productId: providerProductId,
+        stage: 'grant_failed',
+      });
+
       throw createError;
     }
 
