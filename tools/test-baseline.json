@@ -10,13 +10,28 @@
     "defterine taşındığında kırmızıya döndü ve bu BİLİNÇLİ, belgeli bir borçtur",
     "(dosyaların kendi başlıkları yazıyor). Silinmez, dönüştürülür",
     "([[feedback-transform-dont-delete]]). Kapının işi bu borcu KAPATMAK değil,",
-    "BÜYÜMESİNİ engellemek."
+    "BÜYÜMESİNİ engellemek.",
+    "",
+    "🔴 2026-08-21 — 'BELGELİ BORÇ' İDDİASI TEK TEK DOĞRULANDI.",
+    "Taban korunuyor olması, o 11 testin DOĞRU SEBEPLE kırmızı olduğunu",
+    "kanıtlamaz — bu ayrım hiç ölçülmemişti. 11 davranışın her biri kapsayıcı",
+    "süitlere vuruldu:",
+    "  · 9'u gerçekten kapsanıyor ya da ürün kararıyla değişti (iddia DOĞRU)",
+    "  · 2'si DELİKTİ ve kapatıldı:",
+    "      SOLD görünürlüğü → tests/store/store.sold-visibility.test.ts",
+    "                         (5 test, 4/4 mutasyon: kapıyı sök · 404→403 ·",
+    "                          sahipliği kaldır · isActive'i hep true yap)",
+    "      BUY tarafı yarışı → marketplace.e2e.test.ts 'eşzamanlı BUY'",
+    "                         (İKİ kilit birden sökülünce 3/3 kırılıyor;",
+    "                          tek kilit sökmek yetmiyor — üst üste savunma)",
+    "İki dosyanın başlığındaki BAYAT itiraflar da düzeltildi (bid'in",
+    "'liste HER ZAMAN boştu' satırı store.bids-orderbook.test.ts ile kapanmış)."
   ],
   "kirmiziTest": 11,
   "kirmiziSuit": [
     "tests/store/store.buy.test.ts",
     "tests/store/store.item.bid.test.ts"
   ],
-  "enAzGecen": 1513,
+  "enAzGecen": 1519,
   "guncellendi": "2026-08-21"
 }

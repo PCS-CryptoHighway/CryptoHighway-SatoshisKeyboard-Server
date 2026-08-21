@@ -607,3 +607,79 @@ describe('çift durumu', () => {
     );
   });
 });
+
+/**
+ * 🔴 EŞZAMANLI BUY — BAKİYE İKİ KEZ REZERVE EDİLEMEZ (2026-08-21)
+ *
+ * `tests/store/store.buy.test.ts`in kırmızı testlerinden biri
+ * *"race: two different buyers, only one succeeds"* idi ve o paket "kasıtlı
+ * borç" diye taşınıyordu. İDDİA ÖLÇÜLDÜ: yarış davranışının SELL yarısı
+ * `tests/store/store.item.test.ts`te yeşil ("race: stok 1 iken iki eşzamanlı
+ * ilan"), ama BUY yarısı — yani AYNI BAKİYENİN eşzamanlı iki emirde iki kez
+ * rezerve edilmesi — hiçbir nöbette yoktu. `pg_sleep` deseni tüm `tests/`
+ * ağacında TEK dosyada geçiyordu.
+ *
+ * Kod tarafı İKİ KİLİTLE korunuyor ve MUTASYON TURU bunun ÜST ÜSTE bir
+ * savunma olduğunu gösterdi (2026-08-21, ölçüldü):
+ *   `reserveFunds` → `lockMemoryCoreByUserId` (MemoryCore satırı FOR UPDATE)
+ *                  → `reserveFromPool` → `lockPoolBalance` (PoolBalance FOR UPDATE)
+ * Kilitlerden YALNIZ BİRİNİ sökmek bu nöbeti KIRMAZ — 3'er turda ölçüldü,
+ * ikisinde de muhasebe birebir aynı kaldı ({basarili:2, bakiye:20, rezerv:80}),
+ * çünkü kalan kilit tek başına serileştiriyor. İKİSİ BİRDEN sökülünce nöbet
+ * 3/3 kırılıyor. Yani bu iki kilit ölü kod DEĞİL, üst üste; ve "tek kilidi
+ * sökmek yeşil bıraktı" gözlemi nöbetin zayıflığı değil, savunmanın
+ * derinliğidir. (Aynı gölgeleme deseni bu turda marketplace fiyat kapısında
+ * ve fact_balance nöbetinde de çıktı.)
+ *
+ * ⚠ HAVUZ ISITMASI ŞART — ölçülmüş ders (`store.item.test.ts`, 2026-08-17):
+ * ısıtma olmadan süreçteki İLK eşzamanlı çift Prisma bağlantı havuzunda tek
+ * bağlantı üzerinden SIRAYLA koşar ve kod yarışlı olsa bile test GEÇER.
+ * `SELECT 1` ile ısıtma İŞE YARAMAZ (mikrosaniyede biter); `pg_sleep` örtüşen
+ * transaction'ları garantiler ve havuzu ≥2 bağlantı açmaya zorlar.
+ */
+describe('eşzamanlı BUY — aynı bakiye iki kez rezerve edilemez', () => {
+  it('bakiye 2 emre yeterken 5 eşzamanlı BUY: TAM OLARAK 2 geçer, rezerv bakiyeyi AŞMAZ', async () => {
+    const u = await mkUser('racebuy');
+    await mkCore(u, 100); // 100 P1X
+    const { pair } = await mkP1xPair('racebuy');
+
+    // Havuz ısıtması — örtüşen transaction'lar (salt okur).
+    await Promise.all(
+      Array.from({ length: 3 }, () =>
+        prisma.$transaction(t => t.$queryRaw`SELECT pg_sleep(0.3)::text AS s`),
+      ),
+    );
+
+    // Her emir 10 × 4 = 40 P1X rezerve eder → 100 P1X yalnız İKİ emre yeter.
+    const sonuclar = await Promise.allSettled(
+      Array.from({ length: 5 }, () =>
+        createMarketDeployment({
+          userId: u,
+          techNetworkId: pair.id,
+          side: 'BUY',
+          type: 'LIMIT',
+          price: '10',
+          quantity: 4,
+        }),
+      ),
+    );
+
+    const basarili = sonuclar.filter(r => r.status === 'fulfilled').length;
+    const reddedilen = sonuclar.filter(
+      r => r.status === 'rejected' && (r.reason as { code?: string })?.code === 'INSUFFICIENT_USD',
+    ).length;
+
+    expect(basarili).toBe(2);
+    expect(reddedilen).toBe(3);
+
+    // 🔴 ASIL SÖZLEŞME: muhasebe tutmalı. Yarış varsa rezerv 80'i aşar ya da
+    // bakiye negatife düşer — ikisi de para basmak demektir.
+    const p = await pool(u);
+    expect(p.reserved).toBe(80);
+    expect(p.balance).toBe(20);
+    expect(p.balance).toBeGreaterThanOrEqual(0);
+
+    // Ve defterde tam iki emir vardır — reddedilenler HİÇ yazılmaz.
+    expect(await prisma.marketDeployment.count({ where: { userId: u } })).toBe(2);
+  }, 60000);
+});

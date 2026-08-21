@@ -30,6 +30,26 @@
  * tests/workers/market.deployment.worker.test.ts ile KAPSANIYOR. Burada
  * kapsanmayan tek şey HTTP uç sözleşmesi.
  *
+ * ═══ BU İDDİA ÖLÇÜLDÜ (2026-08-21) — BEŞİ DOĞRU, BİRİ DELİKTİ ═══════════
+ * Altı testin her biri tek tek kapsayıcı süitlere vuruldu:
+ *   happy path        ✅ worker: "emirler eşleşir; P1X ve item el değiştirir"
+ *   insufficient 409  ✅ e2e: "bakiye yetmezse rezervasyon reddedilir"
+ *   CANCELLED 409     ✅ store.dead-listing.test.ts (4 test, mutasyon kanıtlı)
+ *   idempotency 409   ⚖ SEMANTİK DEĞİŞTİ — order-book aynı ilana çoklu BUY'a
+ *                       izin verir; çift-harcama koruması rezervasyonda
+ *   race (iki alıcı)  🔴→✅ SELL yarısı store.item.test.ts'te yeşildi, BUY
+ *                       yarısı (aynı bakiyenin iki kez rezervi) HİÇBİR
+ *                       nöbette yoktu → marketplace.e2e.test.ts'e eklendi
+ *                       ("eşzamanlı BUY — aynı bakiye iki kez rezerve
+ *                       edilemez"), iki kilit birden sökülünce 3/3 kırılıyor
+ *   SOLD görünürlüğü  🔴→✅ `SOLD` kelimesi tests/marketplace ve tests/workers
+ *                       içinde SIFIR isabet veriyordu → yeni paket:
+ *                       tests/store/store.sold-visibility.test.ts (5 test,
+ *                       4/4 mutasyon kanıtlı)
+ * Yani "kasıtlı borç" iddiası DOĞRUYDU ama iki delik taşıyordu; ikisi de
+ * kapatıldı. Bu altı kırmızı hâlâ HTTP sözleşmesini bekliyor — davranışın
+ * kendisi artık eksiksiz çivili.
+ *
  * ÜRETİM BULGUSU — ✅ DÜZELTİLDİ (2026-08-11). Eskiden purchaseStoreItem yalnız
  * `side !== 'SELL'` kontrolü yapıyordu; ilan CANCELLED/FILLED olsa bile 204
  * dönüp alıcının GOLD'unu rezerve ediyordu (üstelik `Math.max(1, remainingQty)`

@@ -15,6 +15,11 @@
  *     - fiyattan yüksek teklif 409 → artık 400
  *     - teklif listeleme (`/users/:id/store/items/bids`) StoreItemBid
  *       okuyor, BUY emirlerini görmüyor → liste boş
+ *       ⚠ BU SATIR BAYAT (ölçüldü 2026-08-21): kusur KAPATILMIŞ ve
+ *       `tests/store/store.bids-orderbook.test.ts` onu çiviliyor —
+ *       o paketin ilk testi birebir "verilen teklif LİSTEDE GÖRÜNÜR
+ *       (eski hâlde liste HER ZAMAN boştu)" diyor. Liste artık defterden
+ *       okunuyor; başka kullanıcının teklifi de sızmıyor.
  *     - ilan satıldığında açık tekliflerin iptali + rezervasyon iadesi
  *       artık order-book/worker sorumluluğu
  *
@@ -24,6 +29,20 @@
  *   yeniden yazılır ve teklif-listeleme ucu MarketDeployment'tan okuyacak
  *   şekilde düzeltilmeli), yoksa ayrı bir teklif modeli mi geri gelecek.
  *   Karar verilmeden yazılacak her assertion yanlış davranışı çivilerdi.
+ *
+ * ═══ BEŞ TESTİN HÜKMÜ ÖLÇÜLDÜ (2026-08-21) ══════════════════════════════
+ *   teklif oluşturma        ✅ store.bids-orderbook.test.ts
+ *   satıcı kendi ilanına    ✅ store.dead-listing.test.ts:199 — testin kendi
+ *                              adı "kırmızı pakette ÇİVİSİZ kalan koruma"
+ *                              diyor (kod 409 değil 400 döndürüyor)
+ *   satıldığında iptal+iade ✅ matching.reservation.refund.test.ts (6 test)
+ *   kullanıcı başına tek    ⚖ ÜRÜN KARARI: order-book çoklu BUY emrine izin
+ *                              verir; eski kısıt bilinçli kalktı
+ *   fiyattan yüksek teklif  ⚖ ÜRÜN KARARI: LIMIT fiyatı serbesttir, yüksek
+ *                              teklif defterde meşru olarak bekler
+ * Yani bu beş kırmızının hiçbiri KAPSANMAYAN bir davranış saklamıyor;
+ * bekleyen şey teklif akışının ürün kararı ve HTTP sözleşmesinin yeniden
+ * yazımı.
  *
  * ÜRETİM BULGULARI — ✅ İKİSİ DE KAPATILDI (2026-08-17):
  *
