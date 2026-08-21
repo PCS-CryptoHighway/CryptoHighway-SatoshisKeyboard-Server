@@ -7,6 +7,76 @@ const marketOrderExpiryInputSchema = z.union([
   z.string().datetime('expiresAt must be a valid ISO datetime'),
 ]);
 
+/* ──────────────────────────────────────────────────────────────────────────
+ * FİYAT DOĞRULAMASI — SÜTUNUN GERÇEĞİNE BAĞLI (2026-08-21)
+ *
+ * ═══ KAPATILAN İKİ KUSUR — ikisi de POSTGRES'E SORULARAK ölçüldü ═══
+ * Eski kapı yedi yerde aynıydı: `!isNaN(Number(val)) && Number(val) > 0`.
+ * `Number()` bir FLOAT dönüşümüdür ve `Prisma.Decimal` ile aynı şeyi
+ * söylemez. Ölçüm (`SELECT CAST(… AS numeric(36,6))`, yerel PG):
+ *
+ *   "0.0000001" → refine GEÇER → DB'de **0.000000**   ← SESSİZCE SIFIRLANDI
+ *   "0.0000004" → refine GEÇER → DB'de **0.000000**   ← SESSİZCE SIFIRLANDI
+ *   "1e30"      → refine GEÇER → PG **numeric overflow**  ← yakalanmamış 500
+ *   "Infinity"  → refine GEÇER → PG **numeric overflow**  ← yakalanmamış 500
+ *
+ * 🔴 BİRİNCİSİ BİR EKONOMİ DELİĞİDİR: `price > 0` kapısı sıfır fiyatı
+ *    engellediğini SANIYOR, ama ondalık sütunda 6 basamağa yuvarlanınca
+ *    fiyat 0 oluyor. SELL tarafında fiyat hiçbir bakiye kapısından geçmez
+ *    (rezerve edilen ITEM'dır) → **fiyatı 0 olan satış ilanı** doğar ve
+ *    alıcı item'ı BEDAVA alır. Yani "çiftlik hesap → item → ana hesap"
+ *    hattının P1X maliyeti sıfıra iner — `assertLinkedAccount`ın kesmeye
+ *    çalıştığı şeyin ödeme tarafı buradan sızıyordu.
+ *    *(BUY tarafı bu deliği taşımaz: `reserveFunds` önce bakiye sorar ve
+ *    yetmezse 409 döner — doğru sonuç, ama doğru sebeple değil.)*
+ *
+ * 🔴 İKİNCİSİ, deponun kayıtlı "dış girdide tip daraltılır" dersinin ikizi:
+ *    doğrulanmamış girdi canlıda 500 üretir.
+ *
+ * ═══ KAPI ARTIK SÜTUNU OKUR ══════════════════════════════════════════════
+ * `MarketDeployment.price / maxPrice / minPrice` üçü de `@db.Decimal(36, 6)`.
+ * Sınırlar o tanımdan TÜRETİLİR, elle yazılmaz — şema değişirse kapı da
+ * değişir ve iki gerçek ayrışamaz.
+ * ────────────────────────────────────────────────────────────────────────── */
+const FIYAT_TOPLAM_BASAMAK = 36; // @db.Decimal(36, 6) → precision
+const FIYAT_ONDALIK = 6; //                        → scale
+const EN_KUCUK_FIYAT = new Prisma.Decimal(10).pow(-FIYAT_ONDALIK); // 0.000001
+const FIYAT_TAVANI = new Prisma.Decimal(10).pow(FIYAT_TOPLAM_BASAMAK - FIYAT_ONDALIK); // 1e30
+
+/**
+ * Fiyat dizesi sütuna OLDUĞU GİBİ sığıyor mu? Yuvarlanarak "sığmak" sığmak
+ * değildir — oyuncunun yazdığı fiyat ile deftere giren fiyat aynı olmalı.
+ */
+export const fiyatDizesiGecerli = (ham: string): boolean => {
+  let d: Prisma.Decimal;
+  try {
+    d = new Prisma.Decimal(ham);
+  } catch {
+    return false; // "abc", "  1 ", "" — Decimal'in kendi kapısı
+  }
+  if (!d.isFinite()) return false; // Infinity / NaN → PG overflow
+  if (d.gte(FIYAT_TAVANI)) return false; // sütun taşması (bugün 500)
+  // ⚠ AŞAĞIDAKİ İKİ KAPI DAVRANIŞSAL OLARAK EŞDEĞERDİR — ve bu BİLEREK böyle.
+  // `0 < d < 0.000001` olan her sayının ondalık basamağı zaten 6'yı aşar, yani
+  // ikisi de tek başına aynı kümeyi reddeder. Biri diğerinin YEDEĞİdir: ondalık
+  // kuralı bir gün gevşetilirse alt sınır tutar, alt sınır silinirse ondalık
+  // kuralı tutar. Mutasyon turunda ölçüldü — `EN_KUCUK_FIYAT`i `0`a indirmek
+  // süiti YEŞİL bıraktı, çünkü diğer kapı yakalıyordu. Gölgelenen bir kapı
+  // "ölü kod" gibi görünür; bu ikisi ölü değil, ÜST ÜSTE. Bu yüzden nöbet
+  // ikisinin de KODDA olduğunu ayrıca denetliyor (`fiyat-siniri.test.ts`).
+  if (d.lt(EN_KUCUK_FIYAT)) return false; // 0, negatif, ve 6 basamakta sıfırlananlar
+  if (d.decimalPlaces() > FIYAT_ONDALIK) return false; // sessiz yuvarlama yok
+  return true;
+};
+
+const FIYAT_MESAJI =
+  `price must be a positive number with at most ${FIYAT_ONDALIK} decimal places, ` +
+  `below 1e${FIYAT_TOPLAM_BASAMAK - FIYAT_ONDALIK}`;
+
+/** Tek kaynak — yedi çağrı yeri aynı kapıyı kullanır (ikiz kusur doğmasın). */
+const fiyatDizesi = (alan: string) =>
+  z.string().refine(fiyatDizesiGecerli, { message: FIYAT_MESAJI.replace('price', alan) });
+
 // ===================== REQUEST SCHEMAS =====================
 
 export const createMarketOrderRequestSchema = z.object({
@@ -14,12 +84,7 @@ export const createMarketOrderRequestSchema = z.object({
     techNetworkId: z.string().min(1, 'techNetworkId is required'),
     side: z.enum(['BUY', 'SELL']),
     type: z.enum(['LIMIT', 'MARKET']),
-    price: z
-      .string()
-      .refine(val => !isNaN(Number(val)) && Number(val) > 0, {
-        message: 'price must be a positive number',
-      })
-      .optional(),
+    price: fiyatDizesi('price').optional(),
     quantity: z.number().int().min(1, 'quantity must be at least 1'),
     // Backward-compatible phase: optional for old clients. Missing => never.
     expiresAt: marketOrderExpiryInputSchema.optional(),
@@ -36,18 +101,8 @@ export const getMarketQuoteRequestSchema = z.object({
     // FIX (P3): kayma sınırı — verilirse tahmin sınır içi defteri sayar
     // (BUY→maxPrice tavanı, SELL→minPrice tabanı). İkisi de OPSİYONEL:
     // göndermeyen eski istemciler eski (sınırsız) tahmini alır.
-    maxPrice: z
-      .string()
-      .refine(val => !isNaN(Number(val)) && Number(val) > 0, {
-        message: 'maxPrice must be a positive number',
-      })
-      .optional(),
-    minPrice: z
-      .string()
-      .refine(val => !isNaN(Number(val)) && Number(val) > 0, {
-        message: 'minPrice must be a positive number',
-      })
-      .optional(),
+    maxPrice: fiyatDizesi('maxPrice').optional(),
+    minPrice: fiyatDizesi('minPrice').optional(),
   }),
 });
 
@@ -55,12 +110,7 @@ export const marketBuyRequestSchema = z.object({
   body: z.object({
     techNetworkId: z.string().min(1, 'techNetworkId is required'),
     quantity: z.number().int().min(1, 'quantity must be at least 1'),
-    maxPrice: z
-      .string()
-      .refine(val => !isNaN(Number(val)) && Number(val) > 0, {
-        message: 'maxPrice must be a positive number',
-      })
-      .optional(),
+    maxPrice: fiyatDizesi('maxPrice').optional(),
   }),
 });
 
@@ -68,12 +118,7 @@ export const marketSellRequestSchema = z.object({
   body: z.object({
     techNetworkId: z.string().min(1, 'techNetworkId is required'),
     quantity: z.number().int().min(1, 'quantity must be at least 1'),
-    minPrice: z
-      .string()
-      .refine(val => !isNaN(Number(val)) && Number(val) > 0, {
-        message: 'minPrice must be a positive number',
-      })
-      .optional(),
+    minPrice: fiyatDizesi('minPrice').optional(),
   }),
 });
 
@@ -84,11 +129,7 @@ export const createMarketOrderCommandSchema = z.object({
   techNetworkId: z.string().min(1, 'techNetworkId is required'),
   side: z.enum(['BUY', 'SELL']),
   type: z.enum(['LIMIT', 'MARKET']),
-  price: z
-    .string()
-    .refine(val => !isNaN(Number(val)) && Number(val) > 0, {
-      message: 'price must be a positive number',
-    })
+  price: fiyatDizesi('price')
     .transform(val => new Prisma.Decimal(val))
     .optional(),
   quantity: z.number().int().min(1, 'quantity must be at least 1'),
@@ -118,11 +159,7 @@ export const marketBuyCommandSchema = z.object({
   userId: z.string().min(1, 'userId is required'),
   techNetworkId: z.string().min(1, 'techNetworkId is required'),
   quantity: z.number().int().min(1, 'quantity must be at least 1'),
-  maxPrice: z
-    .string()
-    .refine(val => !isNaN(Number(val)) && Number(val) > 0, {
-      message: 'maxPrice must be a positive number',
-    })
+  maxPrice: fiyatDizesi('maxPrice')
     .transform(val => new Prisma.Decimal(val))
     .optional(),
 });
@@ -131,11 +168,7 @@ export const marketSellCommandSchema = z.object({
   userId: z.string().min(1, 'userId is required'),
   techNetworkId: z.string().min(1, 'techNetworkId is required'),
   quantity: z.number().int().min(1, 'quantity must be at least 1'),
-  minPrice: z
-    .string()
-    .refine(val => !isNaN(Number(val)) && Number(val) > 0, {
-      message: 'minPrice must be a positive number',
-    })
+  minPrice: fiyatDizesi('minPrice')
     .transform(val => new Prisma.Decimal(val))
     .optional(),
 });
