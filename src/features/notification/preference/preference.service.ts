@@ -5,12 +5,26 @@ import { prismaProblems } from '../../../utils/problems';
 import prisma from '../../../core/config/db';
 import { NotificationTopic, Prisma } from '@prisma/client';
 
-// Default topics opted into when a user has no stored preference yet.
+/**
+ * Kullanıcının kayıtlı tercihi yokken VARSAYILAN olarak açık gelen konular.
+ *
+ * 🔴 `MARKETING` BU LİSTEDEN ÇIKARILDI (2026-08-21). Pazarlama iletisi için
+ * KVKK/İYS **açık rıza** ister; varsayılan olarak açmak "opt-out" modelidir ve
+ * Türkiye mevzuatında geçerli bir rıza sayılmaz. Prod'da ölçüldü: **41/41**
+ * kullanıcıda `MARKETING` açıktı ve hiçbiri bunu SEÇMEMİŞTİ — varsayılan
+ * yazmıştı.
+ *
+ * ⚠ MEVCUT SATIRLARA DOKUNULMADI: 41 kullanıcının kaydını toplu değiştirmek
+ * bir PROD VERİ kararıdır ve ayrı raporlanır. Bu değişiklik BUGÜNDEN SONRA
+ * doğan her kullanıcıyı kapsar; geriye dönük temizlik Reader'ın kalemidir.
+ *
+ * Diğer konular ürünün KENDİ işleyişine ait (işlem bildirimi, pazar yeri,
+ * sistem) ve hizmetin sunulması için gereklidir — pazarlama değildir.
+ */
 const DEFAULT_ALLOWED_TOPICS: NotificationTopic[] = [
   NotificationTopic.SYSTEM,
   NotificationTopic.MARKETPLACE,
   NotificationTopic.TRADE,
-  NotificationTopic.MARKETING,
   NotificationTopic.SOCIAL,
   NotificationTopic.SIGNAL,
 ];
@@ -58,21 +72,46 @@ export const checkUserNotificationPreference = async (
     const result = await prisma.userNotificationPreference.findUnique({
       where: { userId },
     });
-    // SIGNAL topic can never be disabled
-    if (preference === NotificationTopic.SIGNAL) return true;
 
     if (!result) {
+      // Kayıt yoksa varsayılanı YAZ ve varsayılan kararı uygula.
+      // ⚠ `locale`/`timezone` ARTIK 'tr-TR'/'Europe/Istanbul' DEĞİL: bu uygulama
+      // GLOBAL hedefliyor ve buradan doğan satır kullanıcının gerçek dilini
+      // bilmiyor. Prod'da 41 satırın 39'u 'tr-TR', 41'i 'Europe/Istanbul' —
+      // hiçbiri ÖLÇÜLMÜŞ değildi, hepsi bu satırdan geliyordu. Uydurulmuş bir
+      // yerel ayar, bildirim SAATİNİ yanlış hesaplatır (Z-13'ün tam konusu).
+      // Nötr varsayılan dürüsttür: bilinmiyorsa bilinmiyor gibi davranılır.
       await createOrUpdateUserNotificationPreference({
         userId: userId,
         pushEnabled: true,
-        locale: 'tr-TR',
-        timezone: 'Europe/Istanbul',
+        locale: 'en-US',
+        timezone: 'Etc/UTC',
         allowedTopics: DEFAULT_ALLOWED_TOPICS,
       });
-      return true;
+      return DEFAULT_ALLOWED_TOPICS.includes(preference);
     }
-    const isAllowed = result.allowedTopics.includes(preference);
-    return isAllowed;
+
+    // 🔴 ANA ANAHTAR ÖNCE — ve SIGNAL'DEN ÖNCE (2026-08-21).
+    //
+    // Eski hâl `pushEnabled`i HİÇ okumuyordu: kullanıcı "Bildirimler" ana
+    // anahtarını kapatsa bile push gidiyordu. Üstelik `SIGNAL` dalı bu
+    // kontrolden ÖNCE ve KOŞULSUZ `true` dönüyordu.
+    //
+    // "SIGNAL asla kapatılamaz" kuralı KONU düzeyinde doğrudur (tek tek konu
+    // listesinden çıkarılamaz), ama ANA ANAHTARI yenemez: ana anahtar
+    // kullanıcının "bana hiç push gönderme" kararıdır ve bir konu istisnası
+    // onu geçersiz kılarsa ayar YALAN söylemiş olur. App Store 4.5.4 ve
+    // kullanıcı güveni aynı yere bakıyor.
+    //
+    // Prod ölçümü: bugün `pushEnabled = false` olan 0 kullanıcı var — yani
+    // kusur GİZLİYDİ. Ama 12 cihaz kayıtlı ve push fiilen gidiyor; ana
+    // anahtarı kapatan İLK kullanıcıda ihlal canlı olurdu.
+    if (!result.pushEnabled) return false;
+
+    // Konu düzeyinde SIGNAL kapatılamaz (ana anahtar açıkken).
+    if (preference === NotificationTopic.SIGNAL) return true;
+
+    return result.allowedTopics.includes(preference);
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'UserNotificationPreference');
