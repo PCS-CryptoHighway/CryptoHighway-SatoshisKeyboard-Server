@@ -59,13 +59,18 @@
     "2026-08-22 · üçüncü kova (store girdileri) — taban 1553 → 1559.",
     "`store.item.schema.ts` `quantity`de `.int()` YOKTU (StoreItem.quantity Int → sessiz",
     "yuvarlama) ve `price`/`bid` yalnız 'pozitif sayı' istiyordu (store parası P1X ve P1X",
-    "bakiyesi numeric(36,0) → 10,5 P1X'lik ilan ya yuvarlanır ya SATILAMAZ = çıkmaz)."
+    "bakiyesi numeric(36,0) → 10,5 P1X'lik ilan ya yuvarlanır ya SATILAMAZ = çıkmaz).",
+    "",
+    "2026-08-22 · kesinlik nöbeti — taban 1559 → 1564. `formatHugeNumber` DİZE tabanlı ve",
+    "hiç `Number()` kullanmıyor: 2^53 üstü skorlar kısalmadan okunuyor. Bu özellik GÖRÜNMEZ",
+    "ve bir 'iyileştirme' onu sessizce öldürebilir → gövde `Number(`/`parseFloat` içermez",
+    "kuralı + girdi sözleşmesi (çağıranlar BigInt türevi dize) çivilendi. 4/4 mutasyon."
   ],
   "kirmiziTest": 11,
   "kirmiziSuit": [
     "tests/store/store.buy.test.ts",
     "tests/store/store.item.bid.test.ts"
   ],
-  "enAzGecen": 1559,
+  "enAzGecen": 1564,
   "guncellendi": "2026-08-21"
 }
