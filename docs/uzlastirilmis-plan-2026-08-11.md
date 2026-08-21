@@ -660,7 +660,7 @@ Bu kalem "abonelik sıralama satıyor" önermesine dayanıyordu ve **o önerme �
 10. ✅ **KAPANDI — PREMİSİ ÖLÇÜMLE ÇÜRÜDÜ.** §7.3 *"`NSLocalizedString` `Bundle.main` tablosunu önbelleğe alır → **135 çağrı** yeniden açılana kadar BAYAT kalır"* diyordu. Ölçüldü (**yorumlar sökülerek**): gerçek `NSLocalizedString(` çağrısı **0** · `Bundle.main.localizedString` **0** · `AppLocale.t(` **1509**. `AppLocale.code` her erişimde `UserDefaults`tan **okunuyor**, bundle önbelleği **dil koduyla anahtarlı** → bayat kalamaz. **Dil değişimi TAM.** Ve *"dil-değişim diyaloğunun metni dürüst olmalı"* kalemi de konusuz: `ChooseLanguageView`de **diyalog yok**, dokunuşta doğrudan `setLanguage`. ⚠ **HAM SAYI BURADA DA YANILTTI:** `NSLocalizedString` grep'i **19** isabet verdi ve **19'unun 19'u YORUMDU** (çoğu *"NSLocalizedString KULLANILMAZ"* diyen kurallar) — deponun kendi kayıtlı dersi: *"`grep -c` yalancıdır; depo yasağı yorumda tekrar yazdığı için sayım şişer."* Nöbet artık **kodu ayıklayarak** sayıyor (5/5 mutasyon, sonuncusu negatif: yorum yanlış alarm ÜRETMİYOR).
 
 ### 10.C — Kod okunmadı / numune yazılmadı
-11. 🔴 **AÇIK** — misafir ilk-oturum numunesi (X-8). *(Misafir hattı %100 canlı olduğu için artık gerçek kullanıcıya dokunuyor.)*
+11. ✅ **KAPANDI — ve numune yazmak yerine İKİ CANLI KUSUR bulundu.** Ölçüldü: bağlama **aynı satırda** `updateMany` ile yapılıyor (`linkWithCredential` uid'i korur) → misafir ilerlemesi **yapı gereği taşınıyor**; `registeredBridge` **ilk adımda** ateşleniyor → oyuncu emek harcamadan öğreniyor (T0-8 sözleşmesi onurlandırılmış); `ACCOUNT_LINK_REQUIRED` köprüsü **var ve ilerletiyor**. 🔴 **AMA:** (a) kayıtlı-e-posta alert'i *"farklı bir e-posta kullan"* deyip **yolunu vermiyordu** — tek `OK`, yani **çıkmaz** (T0-8'in kök nedeni), üstelik dönüşümün **%0** olduğu yolun tam ortasında; (b) sheet sunucunun `409 EMAIL_TAKEN` / `403 EMAIL_PROOF_REQUIRED` kodlarını **tanımıyordu** → dürüst metin yazılıydı ama **ulaşılamıyordu**, oyuncu ham `localizedDescription` görüyordu; (c) `GuestEntryView`in bir alert dalı yerelleştirilmiş, **altındaki dal ham İngilizce** + cümle-anahtar (F3.2 ihlali) — misafir hunisinin **ön kapısında** karışık dil. **Üçü de kapatıldı**; ham `Text("OK")` süpürüldü (6 yer → 0). ⚠ **Ham sayı sınıflandırıldı:** 5 *"yalnız dismissButton"* alertinin **dördü çıkmaz DEĞİL** (arkadaki ekran kullanılabilir, yeniden deneme kontrolü orada); `StartView`inki **yazılı bir kararla bilinçli** — dokunulmadı. Nöbet: `tools/numbers/misafir_koprusu_guard.py` (4/4 mutasyon).
 12. 🔴 **AÇIK** — §6 formatında yazılmamış 8 yüzey.
 13. ✅ **KAPANDI** — `"IN 14 DAYS"` isabeti **0**; rozet sökülmüş.
 14. ⚪ **PREMİSİ DÜŞTÜ** — aranan `journal.jsonl` bulunamamıştı; 16 rakip listesi o günden beri **§4.5 ADIM 2'de gövdesiyle** yazılı (16 App Store sayfası, URL'li). Kalem konusuz.
@@ -675,7 +675,7 @@ Bu kalem "abonelik sıralama satıyor" önermesine dayanıyordu ve **o önerme �
 21. 👤 Altı grubun her ARZU puanı `[HİPOTEZ]`. Çıkış: kaynak *"Ben bunu seçerdim"* diyor.
 22. 👤 Hedef oyuncu AVATAR'ı — sıfır görüşme; tek veri noktası kurucunun kendi doktrini.
 
-**SAYIM:** 22 kalem → ✅ **11 kapandı** · 🔴 **6 açık** · ⚪ **3 premisi düştü/askıda** · 👤 **2 Reader'ın**.
+**SAYIM:** 22 kalem → ✅ **12 kapandı** · 🔴 **5 açık** · ⚪ **3 premisi düştü/askıda** · 👤 **2 Reader'ın**.
 Kapananların **hiçbiri** bugüne dek listeden düşülmemişti.
 
 ---
