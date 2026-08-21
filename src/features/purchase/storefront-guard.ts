@@ -26,7 +26,7 @@ import logger from '../../core/config/logger';
 import { TIER_GRANTS } from '../subscription/grant/tier-grant.config';
 
 export interface StorefrontViolation {
-  kind: 'ÖLÜ_BUTON' | 'YANLIŞ_SATIŞ' | 'TESLİM_EDİLEMEZ';
+  kind: 'ÖLÜ_BUTON' | 'YANLIŞ_SATIŞ' | 'TESLİM_EDİLEMEZ' | 'AYRICALIK_YÜKSELTME';
   surface:
     | 'caravanItem'
     | 'packDefinition'
@@ -602,6 +602,45 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
         }
       }
     }
+  }
+
+  // ── C1.9 ABONELİK PLANI YÖNETİCİ ROLÜ ATAYAMAZ (2026-08-21) ───────────
+  //
+  // 🔴 Prod'da ölçüldü: `VIP Lifetime` planı `SUPER_ADMIN` atıyor.
+  // BUGÜN canlı bir açık DEĞİL — planın `storeProduct`ı yok (satın alınamaz),
+  // onu tutan abonelik 0, SUPER_ADMIN'i olan kullanıcı 0.
+  //
+  // AMA YOL AÇIK: o plana bir `storeProduct` bağlandığı gün, bir SATIN ALMA
+  // bir SÜPER YÖNETİCİ üretir — `purchaseSubscription` planın
+  // `roleToAssignId`ini rolün NE OLDUĞUNA bakmadan `userRole.upsert` ediyor.
+  //
+  // Kural neden BURADA: bu bir VERİ yanlışıdır, kod yanlışı değil — seed'den
+  // ya da elle bir UPDATE'ten gelir. Testler test veritabanına bakar; kalkan
+  // PROD'a bakar. Bir yapılandırma değişmezinin gerçek evi burasıdır.
+  //
+  // ⚠ Kalkan RAPOR EDER, veriyi DEĞİŞTİRMEZ: rol atamasını düzeltmek bir
+  // prod veri kararıdır ve Reader'ındır.
+  const YONETICI_ROLLERI = ['SUPER_ADMIN', 'ADMIN'];
+  const adminPlanlar = await prisma.subscriptionPlan.findMany({
+    where: { roleToAssign: { name: { in: YONETICI_ROLLERI } } },
+    select: {
+      name: true,
+      tierLevel: true,
+      storeProductId: true,
+      roleToAssign: { select: { name: true } },
+    },
+  });
+  for (const pl of adminPlanlar) {
+    violations.push({
+      kind: 'AYRICALIK_YÜKSELTME',
+      surface: 'subscriptionPlan',
+      id: pl.name,
+      detail:
+        `${pl.name} (tier ${pl.tierLevel}) → ${pl.roleToAssign?.name} rolü atıyor` +
+        (pl.storeProductId
+          ? ' · 🔴 SATIN ALINABİLİR: bir satın alma SÜPER YÖNETİCİ üretir'
+          : ' · bugün satın alınamaz (storeProduct yok) ama yol açık'),
+    });
   }
 
   // ── C1.6 topUp (YENİ yüzey — bugüne dek hiç kapsanmıyordu)

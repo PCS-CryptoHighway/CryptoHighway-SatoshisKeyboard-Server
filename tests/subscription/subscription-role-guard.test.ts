@@ -107,3 +107,63 @@ describe('removeSubscriptionRoleSafely', () => {
     expect(await hasRole(userRoleId)).toBe(true);
   });
 });
+
+/**
+ * ═══ 🔴 HİÇBİR PLAN YÖNETİCİ ROLÜ ATAYAMAZ (2026-08-21) ═════════════════
+ *
+ * Ölçüm sırasında bulundu: prod'da `VIP Lifetime` planı `SUPER_ADMIN` rolünü
+ * atıyor. BUGÜN CANLI BİR AÇIK DEĞİL — ölçüldü: planın `storeProduct`ı YOK
+ * (satın alınamaz), onu tutan abonelik 0, SUPER_ADMIN rolü olan kullanıcı 0.
+ *
+ * Ama yol açık: biri o plana bir `storeProduct` bağladığı gün, bir SATIN ALMA
+ * bir SÜPER YÖNETİCİ üretir. `purchaseSubscription` planın `roleToAssignId`ini
+ * sorgusuz `userRole.upsert` ediyor — rolün NE OLDUĞUNA bakmıyor.
+ *
+ * Bu kapı o günü engeller. Mevcut muhafız rol SÖKÜMÜNÜ çiviliyordu; bu, rol
+ * ATAMASINI çiviler — `SUPER_ADMIN` bu dosyada daha önce 0 kez geçiyordu.
+ *
+ * ⚠ Kapı VERİYE bakar, koda değil: yanlış yapılandırma koddan değil seed'den
+ * ya da elle bir UPDATE'ten gelir.
+ */
+describe('🔴 Ayrıcalık yükseltme — abonelik planı admin rolü ATAYAMAZ', () => {
+  const YASAK_ROLLER = ['SUPER_ADMIN', 'ADMIN'];
+
+  it('VAKUM KORUMASI: sorgu gerçekten plan okuyor', async () => {
+    const n = await prisma.subscriptionPlan.count();
+    expect(n).toBeGreaterThan(0);
+  });
+
+  it('🔴 HİÇBİR abonelik planı ADMIN/SUPER_ADMIN atamaz', async () => {
+    const planlar = await prisma.subscriptionPlan.findMany({
+      select: { name: true, tierLevel: true, roleToAssignId: true },
+    });
+    const roller = await prisma.role.findMany({ select: { id: true, name: true } });
+    const adById = new Map(roller.map(r => [r.id, r.name]));
+
+    const ihlaller = planlar
+      .filter(p => p.roleToAssignId && YASAK_ROLLER.includes(adById.get(p.roleToAssignId) ?? ''))
+      .map(p => `${p.name} (tier ${p.tierLevel}) → ${adById.get(p.roleToAssignId!)}`);
+
+    expect({
+      ihlaller,
+      neden:
+        'Bir plana storeProduct bağlandığı gün, satın alma SÜPER YÖNETİCİ üretir. ' +
+        '`purchaseSubscription` rolün NE OLDUĞUNA bakmadan upsert ediyor.',
+    }).toMatchObject({ ihlaller: [] });
+  });
+
+  it('kapı KÖR DEĞİL — yasak rol GERÇEKTEN yakalanıyor', async () => {
+    // Desen körse yukarıdaki test her koşulda yeşil kalırdı.
+    const sa = await prisma.role.upsert({
+      where: { name: 'SUPER_ADMIN' },
+      update: {},
+      create: { name: 'SUPER_ADMIN', status: 'ACTIVE' } as any,
+    });
+    const adById = new Map([[sa.id, sa.name]]);
+    const sahte = [{ name: 'Sahte', tierLevel: 9, roleToAssignId: sa.id }];
+    const yakalanan = sahte.filter(p =>
+      YASAK_ROLLER.includes(adById.get(p.roleToAssignId) ?? ''),
+    );
+    expect(yakalanan).toHaveLength(1);
+  });
+});
