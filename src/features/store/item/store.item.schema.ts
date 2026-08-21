@@ -3,13 +3,48 @@ import { listItemRequestSchema } from '../../../core/types/schema';
 import { z } from 'zod';
 import { idParamSchema } from '../../../core/types/schema';
 
+/**
+ * 🔴 STORE GİRDİLERİ TAMSAYIDIR (2026-08-22, envanter [463] ikiz taraması)
+ *
+ * İki ayrı kusur ölçüldü ve ikisi de SESSİZDİ:
+ *
+ * 1) `quantity: z.number().min(1)` — `.int()` YOKTU. `StoreItem.quantity`
+ *    ise `Int`. Yani oyuncu 1,5 adet ilan verebiliyordu ve Prisma bunu
+ *    REDDETMİYOR, sessizce yuvarlıyordu (gerçek DB'de ölçüldü: `set 10.5`
+ *    → 10, `increment 2.7` → 102). Satıcının ilanı ile sistemin sakladığı
+ *    miktar AYRIŞIYORDU.
+ *
+ * 2) `price`/`bid` yalnız "pozitif sayı" istiyordu. Ama store parası
+ *    P1X'tir (`transferOneToOneFunds(… amount: updatedBid.bid)`) ve P1X
+ *    bakiyesi `numeric(36,0)` — TAMSAYI. 10,5 P1X'lik bir fiyat ekonomide
+ *    TEMSİL EDİLEMEZ: ya sessizce yuvarlanır ya da MemoryCore kapısına
+ *    takılıp ilanı SATILAMAZ hâle getirir. İkisi de kabul edilemez —
+ *    ikincisi bir ÇIKMAZ üretirdi (ilan var, kimse alamıyor).
+ *
+ * Kural marketplace'inkiyle AYNI ve aynı gerekçeye dayanır
+ * (`market.deployment.service.ts` §2b): temsil edilemeyen bir tutar
+ * girdide reddedilir, veritabanında yuvarlanmaz.
+ */
+const P1X_TAMSAYI_MESAJI =
+  'must be a whole number of P1X (P1X balances are integers)';
+
+const p1xTutari = (alan: string) =>
+  z
+    .string()
+    .refine(val => !isNaN(Number(val)) && Number(val) > 0, {
+      message: `${alan} must be a positive number`,
+    })
+    .refine(val => Number.isInteger(Number(val)), {
+      message: `${alan} ${P1X_TAMSAYI_MESAJI}`,
+    });
+
+const adet = () => z.number().int('quantity must be a whole number').min(1, 'quantity must be at least 1');
+
 export const createStoreItemRequestSchema = z.object({
   body: z.object({
     userItemId: z.string().min(1, 'itemId is required'),
-    price: z.string().refine(val => !isNaN(Number(val)) && Number(val) > 0, {
-      message: 'price must be a positive number',
-    }),
-    quantity: z.number().min(1, 'quantity must be a positive number'),
+    price: p1xTutari('price'),
+    quantity: adet(),
     note: z.string().optional(),
   }),
 });
@@ -17,10 +52,8 @@ export const createStoreItemRequestSchema = z.object({
 export const createStoreItemCommandSchema = z.object({
   userItemId: z.string().min(1, 'userItemId is required'),
   sellerId: z.string().min(1, 'sellerId is required'),
-  price: z.string().refine(val => !isNaN(Number(val)) && Number(val) > 0, {
-    message: 'price must be a positive number',
-  }),
-  quantity: z.number().min(1, 'quantity must be a positive number'),
+  price: p1xTutari('price'),
+  quantity: adet(),
   note: z.string().optional(),
 });
 
@@ -53,9 +86,7 @@ export const marketBuyRequestSchema = z.object({
 
 export const bidStoreItemRequestSchema = idParamSchema.extend({
   body: z.object({
-    bid: z.string().refine(val => !isNaN(Number(val)) && Number(val) > 0, {
-      message: 'bid must be a positive number',
-    }),
+    bid: p1xTutari('bid'),
     note: z.string().optional(),
   }),
 });

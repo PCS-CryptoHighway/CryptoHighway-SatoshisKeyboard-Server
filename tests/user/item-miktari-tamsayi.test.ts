@@ -168,3 +168,61 @@ describe('UserItem.quantity — tamsayı sözleşmesi', () => {
     expect(bulunan).toEqual([]);
   });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * STORE GİRDİLERİ — aynı sürüklenmenin üçüncü kovası (2026-08-22)
+ *
+ * İkiz taraması `store.item.schema.ts`te İKİ sessiz kusur buldu:
+ *   · `quantity: z.number().min(1)` — `.int()` YOKTU; `StoreItem.quantity` Int.
+ *     Oyuncu 1,5 adet ilan verebiliyordu ve Prisma sessizce yuvarlıyordu.
+ *   · `price`/`bid` yalnız "pozitif sayı" istiyordu; ama store parası P1X ve
+ *     P1X bakiyesi `numeric(36,0)`. 10,5 P1X'lik bir ilan ya sessizce yuvarlanır
+ *     ya da MemoryCore kapısına takılıp SATILAMAZ hâle gelir — ikincisi ÇIKMAZ.
+ */
+describe('Store girdileri — tamsayı sözleşmesi', () => {
+  const { createStoreItemRequestSchema, bidStoreItemRequestSchema } =
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    require('../../src/features/store/item/store.item.schema');
+
+  const govde = (yama: Record<string, unknown>) => ({
+    body: { userItemId: 'ui1', price: '10', quantity: 1, ...yama },
+  });
+
+  it('🔴 VAKUM KORUMASI: geçerli gövde GERÇEKTEN geçiyor', () => {
+    expect(createStoreItemRequestSchema.safeParse(govde({})).success).toBe(true);
+  });
+
+  it('🔴 KESİRLİ ADET REDDEDİLİR — Int kolona sessizce yuvarlanamaz', () => {
+    const r = createStoreItemRequestSchema.safeParse(govde({ quantity: 1.5 }));
+    expect(r.success).toBe(false);
+    expect(JSON.stringify(r.error?.issues)).toMatch(/whole number/i);
+  });
+
+  it('🔴 KESİRLİ FİYAT REDDEDİLİR — 10,5 P1X temsil edilemez (satılamaz ilan)', () => {
+    const r = createStoreItemRequestSchema.safeParse(govde({ price: '10.5' }));
+    expect(r.success).toBe(false);
+    expect(JSON.stringify(r.error?.issues)).toMatch(/whole number of P1X/i);
+  });
+
+  it('🔴 KESİRLİ TEKLİF REDDEDİLİR', () => {
+    const r = bidStoreItemRequestSchema.safeParse({
+      params: { id: 'abc' },
+      body: { bid: '7.25' },
+    });
+    expect(r.success).toBe(false);
+    expect(JSON.stringify(r.error?.issues)).toMatch(/whole number of P1X/i);
+  });
+
+  it('TAMSAYI GİRDİ REGRESYONSUZ: fiyat 10, adet 3, teklif 7', () => {
+    expect(createStoreItemRequestSchema.safeParse(govde({ price: '10', quantity: 3 })).success).toBe(true);
+    expect(
+      bidStoreItemRequestSchema.safeParse({ params: { id: 'abc' }, body: { bid: '7' } }).success,
+    ).toBe(true);
+  });
+
+  it('POZİTİFLİK KURALI KORUNDU (eski davranış kaybolmadı)', () => {
+    expect(createStoreItemRequestSchema.safeParse(govde({ price: '0' })).success).toBe(false);
+    expect(createStoreItemRequestSchema.safeParse(govde({ quantity: 0 })).success).toBe(false);
+  });
+});

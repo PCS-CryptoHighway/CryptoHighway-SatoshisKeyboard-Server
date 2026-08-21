@@ -54,13 +54,18 @@
     "TypeScript ne Prisma kesirli değeri reddediyordu: ölçüldü, `decrement: 0.5` quantity'yi",
     "100'de BIRAKIYOR (item bedavaya tüketiliyor), `set 10.5` → 10, `increment: 2.7` → 102.",
     "En açık yol `grantReward(… rewards: any)` ve beslediği JSON deploy'suz düzenleniyor.",
-    "Kapı `itemMiktariTamsayiOlmali` (4/4 mutasyon)."
+    "Kapı `itemMiktariTamsayiOlmali` (4/4 mutasyon).",
+    "",
+    "2026-08-22 · üçüncü kova (store girdileri) — taban 1553 → 1559.",
+    "`store.item.schema.ts` `quantity`de `.int()` YOKTU (StoreItem.quantity Int → sessiz",
+    "yuvarlama) ve `price`/`bid` yalnız 'pozitif sayı' istiyordu (store parası P1X ve P1X",
+    "bakiyesi numeric(36,0) → 10,5 P1X'lik ilan ya yuvarlanır ya SATILAMAZ = çıkmaz)."
   ],
   "kirmiziTest": 11,
   "kirmiziSuit": [
     "tests/store/store.buy.test.ts",
     "tests/store/store.item.bid.test.ts"
   ],
-  "enAzGecen": 1553,
+  "enAzGecen": 1559,
   "guncellendi": "2026-08-21"
 }
