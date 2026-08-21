@@ -25,7 +25,7 @@ router.get('/kpi', async (req, res, next) => {
     const todayStart = new Date();
     todayStart.setUTCHours(0, 0, 0, 0);
 
-    const [series, dauToday, userTotal, userVerified, preRegPending, preRegCompleted, purchases] =
+    const [series, dauToday, userTotal, userVerified, preRegPending, preRegCompleted, incidents, purchases] =
       await Promise.all([
         prisma.configuration.findMany({
           where: { key: { startsWith: 'kpi:daily:' } },
@@ -41,6 +41,13 @@ router.get('/kpi', async (req, res, next) => {
         prisma.user.count({ where: { isVerified: true } }),
         prisma.preRegistrationRequest.count({ where: { status: 'PENDING' } }),
         prisma.preRegistrationRequest.count({ where: { status: 'COMPLETED' } }),
+        // 🔴 AÇIK BORÇLAR (2026-08-21). `PurchaseIncident` bir önceki turda
+        // doğdu ve "para alındı, ürün yok" anını kaydediyor — ama KAYIT TUTUP
+        // BAKMAMAK, kayıt tutmamakla aynı şeydir. Bu oturumun kendi eleştirisi
+        // buydu: "veri var, tüketen yok."
+        prisma.purchaseIncident.findMany({
+          select: { resolvedAt: true, createdAt: true, stage: true },
+        }),
         // 🔴 `_sum` YETMEZ (2026-08-19). Eski hâli `_count` + `_sum` alıyordu ve
         // `live.purchases` şunu basıyordu: **{ completed: 9, revenueUsd: 0 }**.
         // Dokuz satış, sıfır dolar — okuyan kişi bunu "kimse ödemiyor" diye
@@ -78,6 +85,45 @@ router.get('/kpi', async (req, res, next) => {
         // tarihsel karşılaştırmayı bozar ve YENİ bir yanlış anlama üretir.
         // İki hat ayrı ölçülür, toplamı isteyen `combined`e bakar.
         subscriptions: subscriptionRevenue,
+        /**
+         * 🔴 AÇIK BORÇLAR — "para alındı, ürün yok" olayları.
+         *
+         * Kayıt `PurchaseIncident`e yazılıyor (grant `$transaction` geri
+         * alındığında `Purchase` satırı da yazılmadığı için TEK iz odur).
+         * Burada GÖRÜNÜR kılınıyor: bir olay doğduğunda kimse bilmiyorsa
+         * kaydın hiçbir değeri yoktur.
+         *
+         * ⚠ OTOMATİK TELAFİ BİLEREK YAZILMADI (2026-08-21). Ölçüm: bugün 0
+         * incident var. Sıfır girdiyle test edilemeyen, prod'a PARA VEREN bir
+         * yol eklemek, bu oturumun üç kez kovaladığı "var ama koşmuyor"
+         * sınıfını dördüncü kez üretirdi. Önce olay doğsun, ölçülsün, sonra
+         * telafi yolu ONA GÖRE yazılır.
+         *
+         * `enEskiAcik` bir YAŞ göstergesidir: açık bir borç ne kadar
+         * bekliyorsa oyuncunun güveni o kadar aşınır.
+         */
+        purchaseIncidents: (() => {
+          const acik = incidents.filter(i => i.resolvedAt == null);
+          const asamaSayaci: Record<string, number> = {};
+          for (const i of acik) asamaSayaci[i.stage] = (asamaSayaci[i.stage] ?? 0) + 1;
+          const enEski = acik.reduce<Date | null>(
+            (en, i) => (en == null || i.createdAt < en ? i.createdAt : en),
+            null,
+          );
+          return {
+            toplam: incidents.length,
+            /** 🔴 Çözülmemiş — her biri bir oyuncunun kayıp parası. */
+            acik: acik.length,
+            cozulmus: incidents.length - acik.length,
+            /** Hangi adımda koptuğunun kırılımı (grant_failed vb.). */
+            asamaSayaci,
+            enEskiAcik: enEski ? enEski.toISOString() : null,
+            not:
+              acik.length === 0
+                ? 'Açık borç yok. Telafi yolu BİLEREK otomatik değil — önce olay doğsun, ölçülsün.'
+                : 'AÇIK BORÇ VAR: her satır bir oyuncunun ödediği ama alamadığı üründür.',
+          };
+        })(),
         purchases: (() => {
           const fiyatli = purchases.filter(p => p.priceUsd != null);
           const bilinmeyen = purchases.length - fiyatli.length;
