@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import prisma from '../../core/config/db';
 import admin from '../../core/config/firebase';
 import logger from '../../core/config/logger';
@@ -216,5 +218,75 @@ export async function checkRedis() {
   } catch (error) {
     logger.error(error);
     return { ok: false, status: 'error', error };
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * 🔴 APPLE DOĞRULAMA HAZIRLIĞI — İLK MÜŞTERİ, İLK KOŞU OLMAMALI (2026-08-22)
+ *
+ * ÖLÇÜLDÜ: prod loglarında `apple-jws` satırı **0**, Apple webhook izi **0**
+ * (9.238 satır tarandı, vakum doğrulandı). Yani makbuz/bildirim doğrulama
+ * yolu bu örnekte HİÇ KOŞMAMIŞ — `getVerifier()` tembel (`if (verifierInstance)
+ * return`), ilk gerçek satın almada kurulacak.
+ *
+ * Sonuç: yapılandırma yanlışsa bunu öğreneceğimiz an, İLK ÖDEYEN MÜŞTERİNİN
+ * olayının düştüğü andır. Ve planın tekrarladığı kural: *"ilk kohort BİR KEZ
+ * gelir."*
+ *
+ * Somut kırılganlık: `APPLE_APP_ID` env değişkeni tüm depoda YALNIZ İKİ yerde
+ * geçiyor — ikisi de `apple.jws-verifier.ts`in kendi içinde. Hiçbir kontrol
+ * listesinde, deploy adımında ya da sağlık ucunda YOK. Yokluğu yalnız bir
+ * `logger.warn` üretiyor; o da kimsenin okumadığı bir satır. Production'da
+ * eksikse App Store Server Notification doğrulaması düşer → abonelik
+ * yenileme/iade/grace olayları İŞLENMEZ (ödeyen oyuncunun hakkı sessizce
+ * güncellenmez).
+ *
+ * Bu kontrol o koşulu ÖNCEDEN görünür kılar. `mail`/`season` ile AYNI
+ * sözleşme: HTTP 200 KALIR (API sağlıklı, oyun oynanır) ama `status` DÜŞER.
+ * Deploy'u kırmaz — çünkü rollback eksik bir env değişkenini ONARMAZ; doğru
+ * davranış GÖRÜNÜR KILMAKTIR (health-verdict'in VERİ/ALTYAPI ayrımı).
+ *
+ * ⚠ Doğrulayıcı BURADA KURULMAZ: kurmak yan etkidir (tembel singleton'ı
+ * ısıtır) ve bir sağlık ucunun işi değildir. Yalnız ÖN KOŞULLAR okunur.
+ */
+type AppleDurum = {
+  ok: boolean;
+  status: 'ok' | 'issues' | 'unknown';
+  env?: 'production' | 'sandbox';
+  eksikler?: string[];
+  ranAt?: string;
+};
+
+const APPLE_ROOT_CA_DIR = path.resolve(__dirname, '../../../secrets/apple-root-ca');
+const APPLE_ROOT_CA_FILES = ['AppleRootCA-G3.cer', 'AppleRootCA-G2.cer'] as const;
+
+export function checkAppleReadiness(): AppleDurum {
+  try {
+    const sandbox = process.env.APPLE_IAP === 'sandbox';
+    const env = sandbox ? ('sandbox' as const) : ('production' as const);
+    const eksikler: string[] = [];
+
+    // 1) Kök sertifika — en az biri olmalı, yoksa doğrulayıcı KURULAMAZ.
+    const certVar = APPLE_ROOT_CA_FILES.some(f =>
+      fs.existsSync(path.join(APPLE_ROOT_CA_DIR, f)),
+    );
+    if (!certVar) eksikler.push('apple-root-ca (AppleRootCA-G3/G2 .cer)');
+
+    // 2) `APPLE_APP_ID` — YALNIZ production'da zorunlu (sandbox'ta Apple
+    //    kütüphanesi istemiyor). Sandbox'ta eksikliği bulgu DEĞİLDİR.
+    if (!sandbox && !process.env.APPLE_APP_ID) eksikler.push('APPLE_APP_ID');
+
+    return {
+      ok: eksikler.length === 0,
+      status: eksikler.length === 0 ? 'ok' : 'issues',
+      env,
+      ...(eksikler.length ? { eksikler } : {}),
+      ranAt: new Date().toISOString(),
+    };
+  } catch (error) {
+    logger.error(error);
+    // "Bakamadım" ile "temiz" AYNI ŞEY DEĞİLDİR — bilinmeyen `ok:false`tur.
+    return { ok: false, status: 'unknown' };
   }
 }

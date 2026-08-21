@@ -64,13 +64,23 @@
     "2026-08-22 · kesinlik nöbeti — taban 1559 → 1564. `formatHugeNumber` DİZE tabanlı ve",
     "hiç `Number()` kullanmıyor: 2^53 üstü skorlar kısalmadan okunuyor. Bu özellik GÖRÜNMEZ",
     "ve bir 'iyileştirme' onu sessizce öldürebilir → gövde `Number(`/`parseFloat` içermez",
-    "kuralı + girdi sözleşmesi (çağıranlar BigInt türevi dize) çivilendi. 4/4 mutasyon."
+    "kuralı + girdi sözleşmesi (çağıranlar BigInt türevi dize) çivilendi. 4/4 mutasyon.",
+    "",
+    "2026-08-22 · Apple hazırlık ayağı — taban 1564 → 1571. Prod loglarında `apple-jws` 0",
+    "satır: makbuz/bildirim doğrulama yolu HİÇ koşmamış (tembel singleton). İlk ödeyen",
+    "müşteri, o kodun prod'daki İLK ÇALIŞMASI olacaktı. `/health`e `apple` ayağı eklendi;",
+    "APPLE_APP_ID eksikliği artık ilk müşteriden ÖNCE görünür. 5/5 mutasyon.",
+    "",
+    "2026-08-22 (ek) · health mock kapsamı — aynı tuzak ÜÇÜNCÜ kez ısırdı (mail · season ·",
+    "apple): mock fabrikasına yeni probe eklenmeyince controller undefined() çağırıp 500",
+    "veriyor. Elle tutulan liste sessizce küçülür → liste artık KODDAN türetiliyor",
+    "(health-mock-kapsami.test.ts, 2/2 mutasyon)."
   ],
   "kirmiziTest": 11,
   "kirmiziSuit": [
     "tests/store/store.buy.test.ts",
     "tests/store/store.item.bid.test.ts"
   ],
-  "enAzGecen": 1564,
+  "enAzGecen": 1573,
   "guncellendi": "2026-08-21"
 }

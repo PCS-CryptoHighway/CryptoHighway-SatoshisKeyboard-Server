@@ -26,6 +26,10 @@ jest.mock('../../src/features/health/health.servise', () => {
     // Sezon probu GERÇEK gövdesiyle kalır: testin konusu tam olarak o.
     checkSeasonChain: gercek.checkSeasonChain,
     __setSeasonStatusForTest: gercek.__setSeasonStatusForTest,
+    // Apple hazırlığı bu süitin konusu DEĞİL — sabitlenir (tek değişken
+    // kuralı). Eksik bırakılsaydı controller `undefined()` çağırıp 500
+    // verirdi; aynı tuzak üçüncü kez (mail · season · apple).
+    checkAppleReadiness: jest.fn().mockReturnValue({ ok: true, status: 'ok', env: 'production' }),
   };
 });
 

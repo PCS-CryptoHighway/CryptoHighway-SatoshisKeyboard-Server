@@ -9,6 +9,7 @@ import {
   checkSeasonChain,
 } from './health.servise';
 import { getStorefrontAudit } from '../purchase/storefront-guard';
+import { checkAppleReadiness } from './health.servise';
 
 export async function health(_req: Request, res: Response) {
   const [db, firebase, redis, activeMissionWorker, liquidationWatcher, mail, season] =
@@ -21,6 +22,9 @@ export async function health(_req: Request, res: Response) {
       checkMailTransport(),
       checkSeasonChain(),
     ]);
+
+  // Apple hazırlığı SENKRON (yalnız dosya/env okur) — Promise.all'a girmez.
+  const apple = checkAppleReadiness();
 
   // Core dependencies must all be ok. Worker liveness is reported but at
   // least ONE liquidation path (worker OR watcher) must be alive — otherwise
@@ -71,8 +75,12 @@ export async function health(_req: Request, res: Response) {
   const audit = getStorefrontAudit();
   const storefrontViolations = audit?.violations.length ?? 0;
   const storefrontRan = audit !== null;
+  // Apple hazırlığı `mail`/`season` ile AYNI sözleşmede: HTTP 200 kalır,
+  // `status` düşer. Rollback bir env değişkenini onarmaz — görünür kılmak
+  // doğru davranıştır (health-verdict'in VERİ/ALTYAPI ayrımı).
+  const appleOk = apple.ok;
   const status = allOk
-    ? (storefrontViolations > 0 || !storefrontRan || !mailOk || !seasonOk ? 'degraded' : 'ok')
+    ? (storefrontViolations > 0 || !storefrontRan || !mailOk || !seasonOk || !appleOk ? 'degraded' : 'ok')
     : coreOk ? 'degraded' : 'error';
 
   res.status(allOk ? 200 : 503).json({
@@ -107,6 +115,14 @@ export async function health(_req: Request, res: Response) {
         // `planned` GÖRÜNÜR kalır — yalnız üst `status`u degraded YAPMAZ.
         // Gizlemek ile önceliklendirmek farklı şeylerdir.
         : { status: season.status, count: season.count, first: season.first, ranAt: season.ranAt },
+    // `eksikler` ADIYLA basılır: "issues" demek müdahale ettirmez, NEYİN
+    // eksik olduğunu söylemek ettirir (mail `code`u ve season `first`i ile
+    // aynı gerekçe). Bu ayak İLK ÖDEYEN MÜŞTERİDEN ÖNCE cevap versin diye var.
+    apple: apple.status === 'ok'
+      ? { status: 'ok', env: apple.env, ranAt: apple.ranAt }
+      : apple.status === 'unknown'
+        ? { status: 'unknown', why: 'hazırlık okunamadı' }
+        : { status: 'issues', env: apple.env, eksikler: apple.eksikler, ranAt: apple.ranAt },
     timestamp: new Date().toISOString(),
   });
 }

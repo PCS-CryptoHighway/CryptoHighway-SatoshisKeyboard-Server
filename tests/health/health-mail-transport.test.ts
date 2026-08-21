@@ -38,6 +38,13 @@ jest.mock('../../src/features/health/health.servise', () => {
     // Sezon probu bu süitin konusu DEĞİL — sabitlenir ki `status` alanı
     // yalnız postadan etkilensin (tek değişken kuralı).
     checkSeasonChain: jest.fn().mockResolvedValue({ ok: true, status: 'ok' }),
+  // 2026-08-22 — SEKİZİNCİ probe: Apple doğrulama hazırlığı. Bu satır
+  // eksik kalırsa controller `undefined()` çağırır → 500. AYNI TUZAK ÜÇÜNCÜ
+  // KEZ ısırdı (mail · season · apple) — bu turda listeyi ELLE tutmayı
+  // bırakıp `health-mock-kapsami.test.ts` nöbetini kurduk: mock fabrikası
+  // controller'ın KULLANDIĞI her export'u taşımak zorunda, ve o liste
+  // KODDAN türetilir.
+  checkAppleReadiness: jest.fn().mockReturnValue({ ok: true, status: 'ok', env: 'production', ranAt: '2026-08-22T00:00:00.000Z' }),
   };
 });
 
