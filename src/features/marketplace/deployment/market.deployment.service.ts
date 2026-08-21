@@ -709,6 +709,8 @@ export async function getMarketSnapshot(techNetworkId: string): Promise<MarketSn
       priceChange24h: tradePair.priceChange24h.toString(),
       high24h: tradePair.high24h?.toString() ?? null,
       low24h: tradePair.low24h?.toString() ?? null,
+      // İKİZ [54]: bkz. `TradePairView.lastPriceStale` — aynı türetme.
+      lastPriceStale: tradePair.lastPrice != null && tradePair.high24h == null,
       bestBid: bidEntries[0]?.price ?? null,
       bestAsk: askEntries[0]?.price ?? null,
       bids: bidEntries,

@@ -193,6 +193,9 @@ export async function createTradePair(cmd: {
       priceChange24h: '0',
       high24h: null,
       low24h: null,
+      // Yeni doğan çiftte fiyat YOK — "bayat" değil, "henüz hiç olmadı".
+      // Bilinmeyeni kötü habere çevirmek de bir yalandır.
+      lastPriceStale: false,
     };
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -245,7 +248,12 @@ export async function update24hStats(): Promise<void> {
         },
       });
 
-      // Trade yoksa sadece volume ve change'i sıfırla, high/low'u koru
+      // ⚠ YORUM DÜZELTİLDİ (2026-08-21): burada "high/low'u koru" yazıyordu
+      // ama kod ikisini de NULL'lıyor — yorum ile kod çelişiyordu. Doğrusu:
+      // 24 saatte işlem yoksa hacim/değişim SIFIRLANIR, high/low NULL'lanır
+      // (çünkü "son 24 saatin en yükseği" diye bir şey yoktur), `lastPrice`
+      // ise KORUNUR — tarihsel bilgi silinmez. Korunan değerin BAYAT olduğu
+      // artık DTO'da `lastPriceStale` ile taşınıyor ([54]).
       if (trades.length === 0) {
         await prisma.techNetwork.update({
           where: { id: pair.id },
@@ -398,5 +406,10 @@ function mapToTradePairView(pair: any): TradePairView {
     priceChange24h: pair.priceChange24h.toString(),
     high24h: pair.high24h?.toString() ?? null,
     low24h: pair.low24h?.toString() ?? null,
+    // [54] — `high24h == null` = "son 24 saatte hiç işlem yok". O durumda
+    // `lastPrice` KORUNUYOR ama artık "son fiyat" değil, ESKİ bir fiyattır.
+    // Prod'da 26 çift bunu 38-626 saatlik yaşlarla taşıyordu ve hiçbir
+    // yüzey söylemiyordu.
+    lastPriceStale: pair.lastPrice != null && pair.high24h == null,
   };
 }

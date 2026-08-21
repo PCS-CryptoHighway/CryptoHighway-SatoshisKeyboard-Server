@@ -68,6 +68,24 @@ export type TradePairView = {
   priceChange24h: string;
   high24h: string | null;
   low24h: string | null;
+  /**
+   * 🔴 `lastPrice` TAZE Mİ? (2026-08-21, envanter [54])
+   *
+   * `update24hStats` 24 saatte işlem görmeyen bir çiftte `volume24h`,
+   * `priceChange24h`, `high24h`, `low24h` alanlarını sıfırlar/nullar ama
+   * `lastPrice`a DOKUNMAZ — eski değer olduğu gibi kalır ve ekranda "son
+   * fiyat" diye görünür.
+   *
+   * PROD ÖLÇÜMÜ (salt-okur): 42 aktif çiftin **40'ı** 24 saatte işlem
+   * görmemiş, **26'sı bayat `lastPrice` taşıyor**. Yaşlar 38 saatten
+   * **626 saate** (26 gün) kadar — örn. `lastPrice=7`, son işlem 26 gün
+   * önce; `lastPrice=40000`, 24 gün önce. Sayı gerçek ama BAĞLAMI yalan.
+   *
+   * Bu alan yeni bir kolon GEREKTİRMEZ: `high24h == null` zaten "son 24
+   * saatte hiç işlem yok" demektir (aynı iş o alanı nullıyor). Türetilmiş
+   * gerçek, ikinci bir yazma yolu açmadan taşınır.
+   */
+  lastPriceStale: boolean;
 };
 
 export type MarketQuoteResult = {
@@ -99,6 +117,9 @@ export type MarketSnapshotView = {
   priceChange24h: string;
   high24h: string | null;
   low24h: string | null;
+  /// Bkz. `TradePairView.lastPriceStale` — aynı gerçek, aynı türetme.
+  /// İKİZ: tek yüzeyde düzeltilen kusur diğerinde yaşar.
+  lastPriceStale: boolean;
   bestBid: string | null;
   bestAsk: string | null;
   bids: OrderBookEntry[];
