@@ -26,7 +26,7 @@ const noOverlapCreate: BusinessRule<Omit<CaravanItem, 'id'>> = async ({
       false,
       new HttpError(
         409,
-        'Bu item + storeProduct için çakýþan tarih aralýðý var',
+        'This item already has an overlapping window for that store product',
         undefined,
         ErrorCode.ENTITY_ALREADY_EXISTS,
       ),
@@ -70,7 +70,7 @@ const noOverlapUpdate: BusinessRule<CaravanItem> = async ({
       false,
       new HttpError(
         409,
-        'Güncelleme mevcut pencereyle çakýþýyor',
+        'The update overlaps an existing window',
         undefined,
         ErrorCode.ENTITY_ALREADY_EXISTS,
       ),
