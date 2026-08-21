@@ -11,6 +11,7 @@ import { scanExpiredGracePeriodsAndSuspend } from '../features/refund/refund.ser
 import { rollupUserSegments, rollupDailyKpi } from '../features/analytics/segment.service';
 import { processMonthlySubscriptionGrants } from './subscription-monthly-grant.job';
 import { processSeasonRollover } from './season-rollover.job';
+import { processSubscriptionExpiry } from './subscription-expiry.job';
 import { reconcileEvents } from '../features/events/events.service';
 import { grantMonthlyStipend } from '../features/vip/vip.service';
 import { settleDueConvergences } from '../features/orders/orders.service';
@@ -82,6 +83,27 @@ export const initializeJobs = () => {
   // Lifetime early adopter subscription'lara Apple DID_RENEW gelmez; bu cron
   // takvim ayı başı eksiği tamamlar. Gerçek IAP sub'ları için güvenlik ağı
   // (webhook kaçarsa yakalar). SubscriptionGrantLog idempotency ile çift grant yok.
+  // SÜRE UZLAŞTIRMASI — grant'tan 15 dk ÖNCE (02:45), bilerek.
+  // Sıra önemli: süresi dolmuş bir abonelik ÖNCE EXPIRED olmalı ki grant
+  // işi onu zaten atladığı hâlde "neden atladı" sorusu veriye bakarak
+  // cevaplanabilsin. Ters sırada `status` bir tur daha yalan söylerdi.
+  cron.schedule(
+    '45 2 * * *',
+    async () => {
+      try {
+        const r = await processSubscriptionExpiry();
+        if (r.bulunan > 0) logger.info('cron:subscription.expiry.completed', r);
+      } catch (err) {
+        // Bu iş bir DÖNGÜ işidir ve içeride per-öğe yakalama var; buraya
+        // düşen hata sorgunun kendisidir. Yutulmaz, LOGLANIR.
+        logger.error('cron:subscription.expiry.failed', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
+    },
+    { timezone: 'UTC' },
+  );
+
   cron.schedule(
     '0 3 * * *',
     async () => {
