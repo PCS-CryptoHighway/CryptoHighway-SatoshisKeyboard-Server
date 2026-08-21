@@ -493,6 +493,15 @@ describe('🔴 KALKAN → RAY KABLOSU — kalkanın bloklandığı SKU raya girm
         googleProductId: 'google.pk_shield_ok',
         name: 'pk_shield_ok',
         active: true,
+        // 🔴 `gold` 2026-08-21'de EKLENDİ ve bu testi ZAYIFLATMAZ, GERÇEKÇİ yapar.
+        // Kalkana C1.11 girdi: "aktif ama içeriği olmayan pack" artık ihlaldir
+        // (gold 0 + item 0 + hiçbir sezonun premium anahtarı değil → para
+        // alınır, hiçbir şey verilmez, hiçbir yerde iz kalmaz).
+        // Bu test verisi `gold`/`itemsJson` HİÇ vermiyordu, yani farkında
+        // olmadan tam da o boş paketi kuruyordu. Testin ASIL iddiası
+        // ("bloklanmayan aktif pack raya GİRER") korunuyor; değişen tek şey,
+        // "sağlam pack"in artık gerçek bir sağlam paketi temsil etmesi.
+        gold: 500,
       },
     });
     await createTemplate('t_pack_shield_ok', {

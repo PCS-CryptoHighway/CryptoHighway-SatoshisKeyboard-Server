@@ -296,6 +296,64 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
     }
   }
 
+  // ── C1.11 BOŞ PACK — satılabilir ama HİÇBİR ŞEY vermeyen paket (2026-08-21)
+  //
+  // C1.2 üç şeyi soruyor: satılabilir ürün var mı · tip doğru mu · içerikteki
+  // itemCode'lar üretimde var mı. Sormadığı bir soru vardı: **bu paketin bir
+  // İÇERİĞİ var mı?**
+  //
+  // Pack teslimi iki yoldan gider (`purchase.service` PACK dalı):
+  //   1. `applyMutationTx` → `gold` + `itemsJson`  (paketin KENDİ verisi)
+  //   2. `grantSeasonPremiumByPackKey` → sezon premium şeridi
+  //      ⚠ eşleşme yoksa SESSİZ no-op — hata atmaz, log da basmaz.
+  //
+  // Yani `gold: 0` + `itemsJson` boş + hiçbir sezonun `premiumPackKey`i DEĞİL
+  // bir paket satılabilir durumdaysa: para alınır, HİÇBİR ŞEY verilmez ve
+  // hiçbir yerde iz kalmaz. "Ödeme sonrası patlar"dan daha sinsi bir hâl —
+  // burada patlama bile olmaz, işlem BAŞARILI görünür.
+  //
+  // ÖLÇÜLDÜ (2026-08-21): 5 paketin 0'ı boş, yani bugün canlı ihlal YOK.
+  // Ama iki paketin (`season_2__premium_pass`, `season_launch_1__premium_pass`)
+  // değeri YALNIZ sezon eşleşmesinden geliyor — `gold=0, item=0`. Bir sezonun
+  // `premiumPackKey`i değişir ya da silinirse o paket bir anda boşalır ve
+  // SATILMAYA DEVAM EDER. Kural bu yüzden bugünü değil YARINI koruyor.
+  const sezonPremiumAnahtarlari = new Set(
+    (
+      await prisma.seasonDefinition.findMany({
+        where: { premiumPackKey: { not: null } },
+        select: { premiumPackKey: true },
+      })
+    )
+      .map(x => x.premiumPackKey)
+      .filter((x): x is string => typeof x === 'string'),
+  );
+
+  for (const k of packs) {
+    // ⚠ PASİF KAPISI BURADA YOK VE OLMAMALI: `packs` sorgusu zaten
+    // `where: { active: true }` ile çekiliyor (C1.2 başında). İlk yazımda
+    // buraya bir `if (!k.active) continue;` koymuştum ve mutasyon turu onu
+    // ÖLÜ KOD olarak yakaladı: satırı sökmek hiçbir testi kırmadı.
+    // Bu oturumun üç kez kovaladığı sınıfın dördüncüsüydü — bu kez kaynağı
+    // benim. Kural, sorgunun kendisinde yaşıyor ve nöbet ORAYA bakıyor.
+    const goldVar = (k.gold ?? 0) > 0;
+    const itemKodlari = new Set<string>();
+    collectItemCodes(k.itemsJson, itemKodlari);
+    const sezonPassi = sezonPremiumAnahtarlari.has(k.key);
+
+    if (!goldVar && itemKodlari.size === 0 && !sezonPassi) {
+      violations.push({
+        kind: 'TESLİM_EDİLEMEZ',
+        surface: 'packDefinition',
+        id: k.key,
+        detail:
+          'AKTİF ama İÇERİĞİ YOK: gold 0 · item 0 · hiçbir sezonun premium ' +
+          'anahtarı değil → satın alma BAŞARILI görünür, oyuncu hiçbir şey almaz',
+      });
+      blockedPackKeys.add(k.key);
+      blockedProductIds.add(k.appleProductId);
+    }
+  }
+
   // ── C1.3 subscriptionPlan — LIFETIME (verilen plan) BİLEREK denetim dışı
   const plans = await prisma.subscriptionPlan.findMany({
     include: { storeProduct: { select: { appleProductId: true, productType: true, status: true } } },
