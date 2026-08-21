@@ -215,3 +215,56 @@ describe('teklif iptali — para GERÇEKTEN geri döner', () => {
     ).rejects.toMatchObject({ statusCode: 404 });
   }, 30000);
 });
+
+/**
+ * 🔴 "KULLANICI BAŞINA TEK TEKLİF" KISITI KALKTI — AMA YERİNE GELEN DAVRANIŞ
+ * ÇİVİLENMEMİŞTİ (2026-08-21)
+ *
+ * `tests/store/store.item.bid.test.ts` kırmızı testlerinden biri
+ * *"should not create a bid if the user has bid"* idi ve o paketin başlığı
+ * bunu "ürün kararıyla değişti" diye kaydediyor: order-book aynı ilana
+ * BİRDEN ÇOK BUY emrine izin verir.
+ *
+ * İDDİA ÖLÇÜLDÜ (2026-08-21): eski kısıtın KALKTIĞI doğru, ama YERİNE GELEN
+ * davranış — *çoklu teklif meşrudur ve her biri AYRI rezervasyon açar* —
+ * hiçbir nöbette yoktu. `tests/` ağacında "ikinci teklif / çoklu teklif"
+ * araması SIFIR isabet veriyordu.
+ *
+ * Boşluğun bedeli: biri eski kısıtı kazara geri koysa (ya da bir regresyon
+ * ikinci teklifi sessizce yutsa) hiçbir test uyarmazdı — ve defterin
+ * likiditesi düşerdi. "Kaldırılan davranış" da bir sözleşmedir; kaldırıldığı
+ * KADAR çivilenmelidir.
+ */
+describe('aynı kullanıcı ÇOKLU teklif verebilir — eski "tek teklif" kısıtı KALKTI', () => {
+  it('iki teklif de yerleşir, İKİ AYRI emir doğar ve rezerv TOPLANIR', async () => {
+    const ilan = await ilanAc(1);
+    const once = await havuz(ALICI);
+
+    // 🔴 VAKUM: alıcının parası gerçekten var mı? Yoksa aşağıdaki "iki teklif
+    // de geçti" iddiası bakiye yüzünden değil, tesadüfen doğru olabilirdi.
+    expect(once.serbest).toBeGreaterThanOrEqual(22);
+
+    // İlan fiyatı 100; teklifler ALTINDA kalır → eşleşmez, defterde beklerler.
+    const t1 = await asUser(ALICI, () =>
+      bidStoreItem({ storeItemId: ilan.id, bidderId: ALICI, bid: '10' }),
+    );
+    const t2 = await asUser(ALICI, () =>
+      bidStoreItem({ storeItemId: ilan.id, bidderId: ALICI, bid: '12' }),
+    );
+
+    // 🔴 İKİNCİ TEKLİF REDDEDİLMEDİ (eski kısıt olsaydı 409/400 fırlardı)
+    expect(t1.data.id).toBeTruthy();
+    expect(t2.data.id).toBeTruthy();
+    expect(t2.data.id).not.toBe(t1.data.id); // iki AYRI emir
+
+    // 🔴 REZERV TOPLANDI — ikinci teklif birincinin parasını kullanmadı.
+    const sonra = await havuz(ALICI);
+    expect(sonra.rezerve - once.rezerve).toBe(22); // 10×1 + 12×1
+    expect(once.serbest - sonra.serbest).toBe(22);
+
+    // Ve ikisi de "tekliflerim"de görünür.
+    const liste = await tekliflerim(ALICI);
+    const idler = (liste.data as Array<{ id: string }>).map(x => x.id);
+    expect(idler).toEqual(expect.arrayContaining([t1.data.id, t2.data.id]));
+  }, 60000);
+});
