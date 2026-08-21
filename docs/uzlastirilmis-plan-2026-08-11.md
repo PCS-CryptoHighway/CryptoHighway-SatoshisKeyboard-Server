@@ -655,7 +655,22 @@ Bu kalem "abonelik sıralama satıyor" önermesine dayanıyordu ve **o önerme �
 ### 10.B — Cihazda koşturulmadan kapanmaz
 6. ✅ **KAPANDI** — `SplashVideoView`te `removeObserver` **var (1)**, joker `object: nil` gözlemcisi **0**. Sızıntı kapalı.
 7. ✅ **SORU CEVAPLANDI, ve cevabı bir bulgu:** `pushMaintenance` çağıranı **0** — *rota ölü*. Ama `MaintenanceView` **canlı**: `AppCoordinator` çevrimdışı dalında doğrudan kuruyor ve kendi `onRetry`'sini veriyor. Yani **N-11'in düzeltmesi ulaşılamayan dala indi** (zararsız; GEREK-0065: ulaşılamayan yoldaki kusur canlı ihlal değil). Kalan iş rotayı **mühürlemek**, kovalamak değil.
-8. 🔴 **AÇIK — ve buradaki İDDİA BAYATTI.** Ana plan *"SE turu koşuldu (`karne/se/`)"* diyordu; ölçüm: **`karne/se` dizini YOK** (`karne/` altında 10+ başka dizin var, o yok). Kod tarafı **kısmi**: `GraphicsSettingsView` monospaced/`specRow` **10 isabet**, `LongShortSheet` `minimumScaleFactor`/`lineLimit` **6 isabet** → azaltıcı önlem VAR. Ama `SwitchAccountSheet` **280pt = 0 isabet**, `DeleteItemSheet` **380pt = 0 isabet** → iddia edilen iki yükseklik değişikliği **kodda yok**. **Kalan iş: iki sheet + gerçek 375pt turu.**
+8. 🔴 **AÇIK — İDDİA BAYAT, ve 2026-08-22'de YAPISAL OLARAK ÖLÇÜLDÜ.**
+   Ana plan *"SE turu koşuldu (`karne/se/`)"* diyordu; **`karne/se` dizini YOK**
+   (`karne/` altında 10+ başka dizin var). Kod tarafı **kısmi**: `GraphicsSettingsView`
+   monospaced/`specRow` **10 isabet**, `LongShortSheet` `minimumScaleFactor`/`lineLimit`
+   **6 isabet** → azaltıcı önlem VAR.
+   **YAPISAL ÖLÇÜM (2026-08-22):** `SwitchAccountSheet` `.presentationDetents([.height(normalizeHeight(180))])`
+   — **SABİT** yükseklik, yani metin uzadığında **büyüyemez**; dil ne olursa olsun bir
+   noktada kırpar. `DeleteItemSheet` ise `.height(normalizeHeight(sheetHeight))` —
+   **parametreli**, yüksekliği ÇAĞIRAN belirliyor, yani kusur sheet'te değil çağrı
+   yerlerinde aranmalı. Ve EN/TR anahtar sayısı **2526/2526** (tam lock-step).
+   🔧 **ALET BORCU — görsel kanıt bu yüzden alınamıyor:** bu iki sheet'e giden bir
+   `-uiProbe` rotası **yok** (18 rota var, ikisi de listede değil) ve sheet'ler
+   gezinmeyle açılıyor. Kalemin önerdiği **280/380** sayıları **kare olmadan tahmindir**;
+   kare alınmadan uygulanırsa *"ölçmeden düzeltme"* olur. **Sıradaki adım sayıyı
+   değiştirmek değil, rotayı açmaktır** — emsal: `-uiProbe streak` eklendiği turda
+   F4.2'nin yedi iddiası ilk kez ölçülebilmişti.
 9. 🔴 **AÇIK** — soğuk açılışta çevrimdışı + `savedViewController` etkileşimi; cihaz gerektirir.
 10. ✅ **KAPANDI — PREMİSİ ÖLÇÜMLE ÇÜRÜDÜ.** §7.3 *"`NSLocalizedString` `Bundle.main` tablosunu önbelleğe alır → **135 çağrı** yeniden açılana kadar BAYAT kalır"* diyordu. Ölçüldü (**yorumlar sökülerek**): gerçek `NSLocalizedString(` çağrısı **0** · `Bundle.main.localizedString` **0** · `AppLocale.t(` **1509**. `AppLocale.code` her erişimde `UserDefaults`tan **okunuyor**, bundle önbelleği **dil koduyla anahtarlı** → bayat kalamaz. **Dil değişimi TAM.** Ve *"dil-değişim diyaloğunun metni dürüst olmalı"* kalemi de konusuz: `ChooseLanguageView`de **diyalog yok**, dokunuşta doğrudan `setLanguage`. ⚠ **HAM SAYI BURADA DA YANILTTI:** `NSLocalizedString` grep'i **19** isabet verdi ve **19'unun 19'u YORUMDU** (çoğu *"NSLocalizedString KULLANILMAZ"* diyen kurallar) — deponun kendi kayıtlı dersi: *"`grep -c` yalancıdır; depo yasağı yorumda tekrar yazdığı için sayım şişer."* Nöbet artık **kodu ayıklayarak** sayıyor (5/5 mutasyon, sonuncusu negatif: yorum yanlış alarm ÜRETMİYOR).
 
