@@ -503,6 +503,56 @@ O satırı **aynen** yapıştır. Yorumlamana gerek yok.
 
 ---
 
+## 4g · 🔴 **YAYIN GÜNÜ TEK ADIM — `APPLE_IAP` production'a çevrilecek** (2026-08-22)
+
+**NE:** App Store'da yayın CANLIYA çıktığı gün sunucuda tek bir env değişkeni
+değişecek. Öncesinde DEĞİL — bugünkü değer **doğru**.
+
+**NİYE SENDE:** Sunucu env dosyasına dokunmak ve `pm2 restart` yapmak senin
+elinde; ayrıca "yayın canlıya çıktı" bilgisi yalnız sende.
+
+**NİYE ÖNEMLİ:** Ölçüldü (2026-08-22, `/health`): prod şu an
+`apple.env = sandbox`. Bu **bugün doğru** — TestFlight satın almaları sandbox
+ortamındadır. Ama App Store'da yayın canlıya çıktığında gerçek makbuzlar
+**production** imzalı gelir; değişken çevrilmezse App Store Server Notification
+doğrulaması düşer ve **abonelik yenileme / iade / grace olayları İŞLENMEZ** —
+yani ödeyen oyuncunun hakkı sessizce güncellenmez. Ve prod loglarında
+`apple-jws` satırı **0**: bu kod yolu bugüne dek hiç koşmadı, yani ilk gerçek
+müşteri onun **ilk çalışması** olacak.
+
+### ADIM ADIM
+
+1. Yayın App Store'da **canlı** olduğunu gördüğün gün (öncesinde değil):
+   ```
+   ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app
+   ```
+2. Env dosyasında `APPLE_IAP` satırını **production** yap (ya da satırı tamamen
+   SİL — kod sandbox dışındaki her değeri production sayar):
+   ```
+   cd /home/ubuntu/CryptoHighwayServer && nano .env
+   ```
+3. Aynı dosyada `APPLE_APP_ID` **dolu olmalı** (App Store Connect'teki sayısal
+   uygulama kimliği). Production'da boşsa doğrulama düşer.
+4. Yeniden başlat:
+   ```
+   pm2 restart all
+   ```
+
+### DOĞRULAMA
+```
+curl -s https://api.cryptohighway.app/health | grep -o '"apple":{[^}]*}'
+```
+Beklenen: `"apple":{"status":"ok","env":"production",...}`
+
+- `"status":"sandbox"` → değişken **hâlâ çevrilmemiş**.
+- `"status":"issues"` → `eksikler` alanı NEYİN eksik olduğunu adıyla söyler
+  (ör. `APPLE_APP_ID`).
+
+### BANA NE SÖYLE
+O tek satırı aynen yapıştır.
+
+---
+
 ## 📋 BENDE OLANLAR — TEK BAKIŞTA (2026-08-17, hepsi ÖLÇÜLDÜ)
 
 > Dördü kaldı. **Yalnız biri tarayıcı işi**, üçü **birer cümle**.

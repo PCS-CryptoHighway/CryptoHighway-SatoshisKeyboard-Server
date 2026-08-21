@@ -74,13 +74,18 @@
     "2026-08-22 (ek) · health mock kapsamı — aynı tuzak ÜÇÜNCÜ kez ısırdı (mail · season ·",
     "apple): mock fabrikasına yeni probe eklenmeyince controller undefined() çağırıp 500",
     "veriyor. Elle tutulan liste sessizce küçülür → liste artık KODDAN türetiliyor",
-    "(health-mock-kapsami.test.ts, 2/2 mutasyon)."
+    "(health-mock-kapsami.test.ts, 2/2 mutasyon).",
+    "",
+    "2026-08-22 (ek2) · sandbox AYRI HÂL — ilk deploy {status:ok, env:sandbox} döndü ve iki",
+    "kelime yan yana \"hazır\" gibi okunuyordu. Bugün doğru (TestFlight sandbox) ama yayın",
+    "gününde APPLE_IAP çevrilmezse ilk gerçek makbuz doğrulanamaz. Artık status:sandbox +",
+    "uyarı notu; READER_RUNBOOK §4g yayın günü adımını taşıyor."
   ],
   "kirmiziTest": 11,
   "kirmiziSuit": [
     "tests/store/store.buy.test.ts",
     "tests/store/store.item.bid.test.ts"
   ],
-  "enAzGecen": 1573,
+  "enAzGecen": 1575,
   "guncellendi": "2026-08-21"
 }

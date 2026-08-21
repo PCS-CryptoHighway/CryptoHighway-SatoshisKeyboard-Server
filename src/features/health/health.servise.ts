@@ -252,8 +252,9 @@ export async function checkRedis() {
  */
 type AppleDurum = {
   ok: boolean;
-  status: 'ok' | 'issues' | 'unknown';
+  status: 'ok' | 'issues' | 'unknown' | 'sandbox';
   env?: 'production' | 'sandbox';
+  not?: string;
   eksikler?: string[];
   ranAt?: string;
 };
@@ -277,10 +278,26 @@ export function checkAppleReadiness(): AppleDurum {
     //    kütüphanesi istemiyor). Sandbox'ta eksikliği bulgu DEĞİLDİR.
     if (!sandbox && !process.env.APPLE_APP_ID) eksikler.push('APPLE_APP_ID');
 
+    // 🔴 SANDBOX "OK" DEĞİLDİR, "HENÜZ CANLI DEĞİL"DİR (2026-08-22).
+    //
+    // İlk deploy'da bu ayak `{status:'ok', env:'sandbox'}` döndü ve o BUGÜN
+    // İÇİN DOĞRU: TestFlight satın almaları sandbox'tır. Ama iki kelime yan
+    // yana okununca "hazır" gibi görünüyor — oysa App Store'a çıkıldığı gün
+    // `APPLE_IAP` production'a çevrilmezse İLK GERÇEK MÜŞTERİNİN makbuzu
+    // doğrulanamaz. Ve o günü hatırlatan hiçbir şey yoktu.
+    //
+    // Bu yüzden sandbox `ok` DEĞİL `sandbox` durumuyla basılır: `/health`
+    // özetini degraded YAPMAZ (bugün bir kusur yok) ama "ok" diye de
+    // OKUNMAZ. Gizlemek ile önceliklendirmek farklı şeylerdir — `season`ın
+    // `planned` hâliyle birebir aynı sözleşme.
+    const durum = eksikler.length ? ('issues' as const) : sandbox ? ('sandbox' as const) : ('ok' as const);
     return {
       ok: eksikler.length === 0,
-      status: eksikler.length === 0 ? 'ok' : 'issues',
+      status: durum,
       env,
+      ...(sandbox
+        ? { not: 'TestFlight yolu — App Store yayınında APPLE_IAP production olmalı' }
+        : {}),
       ...(eksikler.length ? { eksikler } : {}),
       ranAt: new Date().toISOString(),
     };

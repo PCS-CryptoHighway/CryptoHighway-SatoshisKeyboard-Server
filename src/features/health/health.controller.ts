@@ -122,7 +122,12 @@ export async function health(_req: Request, res: Response) {
       ? { status: 'ok', env: apple.env, ranAt: apple.ranAt }
       : apple.status === 'unknown'
         ? { status: 'unknown', why: 'hazırlık okunamadı' }
-        : { status: 'issues', env: apple.env, eksikler: apple.eksikler, ranAt: apple.ranAt },
+        // `sandbox` GÖRÜNÜR kalır — üst `status`u degraded YAPMAZ (bugün
+        // kusur yok) ama "ok" diye de okunmaz. Yayın günü tek bakışta
+        // görülmesi gereken şey budur.
+        : apple.status === 'sandbox'
+          ? { status: 'sandbox', env: apple.env, not: apple.not, ranAt: apple.ranAt }
+          : { status: 'issues', env: apple.env, eksikler: apple.eksikler, ranAt: apple.ranAt },
     timestamp: new Date().toISOString(),
   });
 }

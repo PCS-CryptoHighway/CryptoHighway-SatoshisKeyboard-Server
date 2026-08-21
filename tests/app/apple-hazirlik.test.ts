@@ -43,7 +43,7 @@ afterEach(() => {
 describe('Apple hazırlığı — ilk ödeyen müşteriden ÖNCE cevap verir', () => {
   it('🔴 VAKUM KORUMASI: kontrol gerçekten bir şey okuyor', () => {
     const r = checkAppleReadiness();
-    expect(['ok', 'issues', 'unknown']).toContain(r.status);
+    expect(['ok', 'issues', 'unknown', 'sandbox']).toContain(r.status);
     expect(r.env).toMatch(/^(production|sandbox)$/);
     // Doğrulayıcı dosyası duruyor mu — kontrolün konusu var mı?
     expect(fs.existsSync(VERIFIER)).toBe(true);
@@ -65,6 +65,29 @@ describe('Apple hazırlığı — ilk ödeyen müşteriden ÖNCE cevap verir', (
     const r = checkAppleReadiness();
     expect(r.env).toBe('sandbox');
     expect(r.eksikler ?? []).not.toContain('APPLE_APP_ID');
+  });
+
+  it('🔴 SANDBOX "ok" DİYE OKUNAMAZ — ayrı hâl + uyarı taşır', () => {
+    // İlk deploy `{status:'ok', env:'sandbox'}` döndü ve iki kelime yan yana
+    // "hazır" gibi okunuyordu. Bugün için doğru (TestFlight sandbox'tır) ama
+    // App Store yayınında `APPLE_IAP` çevrilmezse İLK GERÇEK MÜŞTERİNİN
+    // makbuzu doğrulanamaz — ve o günü hatırlatan hiçbir şey yoktu.
+    process.env.APPLE_IAP = 'sandbox';
+    process.env.APPLE_APP_ID = '1234567890';
+    const r = checkAppleReadiness();
+    expect(r.status).toBe('sandbox');
+    expect(r.status).not.toBe('ok');
+    expect(r.not).toMatch(/APPLE_IAP production/);
+    // Ama bugün bir KUSUR değil — özeti degraded yapmaz.
+    expect(r.ok).toBe(true);
+  });
+
+  it('PRODUCTION + tam yapılandırma → gerçekten `ok`', () => {
+    delete process.env.APPLE_IAP;
+    process.env.APPLE_APP_ID = '1234567890';
+    const r = checkAppleReadiness();
+    expect(r.status).toBe('ok');
+    expect(r.not).toBeUndefined();
   });
 
   it('PRODUCTION + APPLE_APP_ID VAR → o kalem bulgu listesinde YOK', () => {
