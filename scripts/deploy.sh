@@ -46,6 +46,12 @@ if [ "${1:-}" != "--server" ]; then
   echo "== 1.5/6 test kapısı (kırmızı cırcırı — taban ARTAMAZ) =="
   bash scripts/test-gate.sh
 
+  # 1.6/6 — S6'daki health kapısının KENDİSİ sınanır. Kapı sınanmıyorsa
+  # "kapı var" bir iddiadır: eski `curl -sf` hâli `db:"error"` taşıyan bir
+  # HTTP 200 gövdesini sessizce geçiriyordu ve bunu kimse ölçmüyordu.
+  echo "== 1.6/6 health hükmü nöbeti (S6 kapısının kendisi) =="
+  bash scripts/health-verdict-selftest.sh
+
   echo "== 2/6 lokal build (Mac, 6GB heap burada güvenli) =="
   rm -rf dist
   npm run build > /tmp/build.log 2>&1 || { echo "!! BUILD KIRIK:"; tail -30 /tmp/build.log; exit 1; }
@@ -99,15 +105,54 @@ echo "== S5 pm2 restart =="
 pm2 restart all --update-env > /dev/null
 
 echo "== S6 health (başarısızsa eski dist geri konur) =="
+# 🔴 KAPI GÖVDEYİ OKUR — 2026-08-21'de ölçüldü ve kapatıldı.
+#
+# ESKİ HÂLİ: `curl -sf … /health` — `-f` YALNIZ HTTP kodu >= 400 olunca
+# başarısız olur. Ama `/health` `degraded` iken **bilerek HTTP 200** döner
+# (kalkanın kayıtlı tasarımı: sinyal ver, servisi düşürme). Sonuç:
+# `storefront: violations` ya da `db: error` taşıyan bir gövde deploy'u
+# SESSİZCE geçiyordu. Aracın BAŞARISIZLIĞI başarısıyla aynı şekle sahipti.
+#
+# ⚠ AMA "degraded → rollback" DA YANLIŞ OLURDU, ve ayrım burada yazılı:
+#   · ALTYAPI (db/firebase/redis/workers) kırmızıysa → yeni dist suçlanabilir
+#     → ROLLBACK. Eski kod bu makinede ayaktaydı, geri koymak anlamlı.
+#   · VERİ denetimleri (storefront/mail/season) kırmızıysa → bunlar VERİ
+#     durumudur, kodun değil. Rollback onları DÜZELTMEZ; eski kod da aynı
+#     ihlali görürdü. Bu yüzden: YÜKSEK SESLE UYAR, deploy'u düşürme.
+#   · `unknown` = "denetim henüz koşmadı" (soğuk boot) → ne kırmızı ne yeşil.
+#     Bu yüzden aşağıda İKİNCİ, TAZE bir okuma alınır — ilk okuma soğuktur ve
+#     onu "temiz" saymak `unknown`ı iyi habere çevirmek olurdu.
 sleep 4
-if ! curl -sf -m 10 http://localhost:3000/health; then
+# Kapı mantığı AYRI dosyada çünkü inline hâli SINANAMAZDI (bkz. 1.6/6).
+# ⚠ Dosya yoksa sessizce devam etmek en kötüsü olurdu: dist takas edilmiş ve
+# pm2 restart edilmiş durumda, sağlık ise HİÇ denetlenmemiş olur. Açıkça dur.
+HUKUM_DOSYA="$(dirname "$0")/lib/health-verdict.sh"
+if [ ! -f "$HUKUM_DOSYA" ]; then
+  echo "!! health-verdict.sh YOK ($HUKUM_DOSYA) — sağlık denetlenemez."
+  echo "!! Sunucuda eski sürüm olabilir; git pull'un geçtiğini doğrula."
+  exit 1
+fi
+# shellcheck source=lib/health-verdict.sh
+. "$HUKUM_DOSYA"
+SAGLIK=$(curl -s -m 10 http://localhost:3000/health || true)
+# Soğuk gövde ("denetim henüz koşmadı") ne kırmızı ne yeşildir — taze oku.
+if saglik_soguk_mu "$SAGLIK"; then
+  sleep 6
+  TAZE=$(curl -s -m 10 http://localhost:3000/health || true)
+  [ -n "$TAZE" ] && SAGLIK="$TAZE"
+fi
+echo "$SAGLIK"
+SAGLIK_KOTU=0
+saglik_hukmu "$SAGLIK" || SAGLIK_KOTU=1
+
+if [ "$SAGLIK_KOTU" -ne 0 ]; then
   echo ""
-  echo "!! HEALTH KIRMIZI — eski dist geri konuyor"
+  echo "!! HEALTH KIRMIZI (ALTYAPI) — eski dist geri konuyor"
   if [ -d dist.old ]; then
     rm -rf dist && mv dist.old dist
     pm2 restart all --update-env > /dev/null
     sleep 4
-    curl -sf -m 10 http://localhost:3000/health || true
+    curl -s -m 10 http://localhost:3000/health || true
     echo ""
     echo "!! Rollback yapıldı — prod eski kodla ayakta, yeni dist incelenmeli."
   fi
