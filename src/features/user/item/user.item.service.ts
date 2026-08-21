@@ -563,6 +563,46 @@ export async function getUserGameItems(
   }
 }
 
+/**
+ * 🔴 ITEM MİKTARI TAMSAYIDIR — KOLONUN SÖZLEŞMESİNİ KOLONUN SAHİBİ UYGULAR.
+ * (2026-08-21, envanter [463]'ün İKİZİ)
+ *
+ * `UserItem.quantity` `Int`tir. Yarım Gold, yarım Scroll, yarım Master YOKTUR.
+ * Ama ne TypeScript ne Prisma bunu denetliyordu:
+ *   · imza `quantity: number` — kesri KAPSAR
+ *   · Prisma kesirli değeri REDDETMİYOR (ölçüldü, gerçek DB):
+ *         decrement: 0.5  → quantity 100 → **100**  (item BEDAVAYA tüketildi)
+ *         set 10.5        → **10**
+ *         increment: 2.7  → 100 → **102**
+ *     Yani niyet ile saklanan üç durumda da AYRIŞIYOR ve hiçbiri hata vermiyor.
+ *
+ * BU, `MemoryCore`'daki P1X kusurunun İKİZİDİR (ölçek-0 kolona kesirli yazım
+ * sessizce yuvarlanıyordu ve para BASIYORDU). Orada kapı kondu; burada
+ * kalmıştı — *"tek yerde kapatılan kusur ikizinde yaşar."*
+ *
+ * ⚠ NEDEN "BUGÜN KESİRLİ VERİ YOK" YETMEZ: en açık yol `grantReward`
+ * (`reward.service.ts`) ve imzası `rewards: any` — tip denetlemiyor,
+ * SUSTURUYOR. Beslediği JSON `RewardCampaign.rewards` /
+ * `LeaderboardRewardTier.rewards` kolonlarından geliyor; yani içerik
+ * DEPLOY'SUZ düzenleniyor. Bugün kesirli değer yok (tarandı, 0 isabet) ama
+ * yol koddan değil VERİDEN açık: tek bir LiveOps düzeltmesi yeter.
+ *
+ * NEDEN YUVARLAMAK DEĞİL REDDETMEK: burada [463]'teki gibi "eski veri"
+ * çıkmazı YOK (kesirli kayıt sıfır). Ve hata KAPSANIYOR: leaderboard dağıtımı
+ * kullanıcı başına try/catch + `failedUserIds` + retry taşıyor, kampanya
+ * claim'i ise kendi tx'inde geri sarılıp yeniden denenebiliyor. Yani fırlatmak
+ * çıkmaz üretmez; SESSİZ yanlışı GÜRÜLTÜLÜ ve SAYILABİLİR yanlışa çevirir.
+ */
+function itemMiktariTamsayiOlmali(quantity: number, itemCode: string, islem: string): void {
+  if (Number.isInteger(quantity)) return;
+  throw new HttpError(
+    400,
+    `Item quantity must be a whole number (${islem} ${itemCode} received ${quantity})`,
+    undefined,
+    'ITEM_QUANTITY_NOT_INTEGER',
+  );
+}
+
 export async function consumeUserItemByCode(
   tx: TxOnly,
   userId: string,
@@ -570,6 +610,7 @@ export async function consumeUserItemByCode(
   quantity: number,
   level: number = 0,
 ) {
+  itemMiktariTamsayiOlmali(quantity, itemCode, 'consume');
   try {
     const item = await tx.item.findUnique({
       where: { itemCode },
@@ -606,6 +647,7 @@ export async function addUserItemByCode(
   quantity: number,
   level: number = 0,
 ) {
+  itemMiktariTamsayiOlmali(quantity, itemCode, 'add');
   try {
     const item = await tx.item.findUnique({
       where: { itemCode },

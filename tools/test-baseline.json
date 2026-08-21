@@ -48,13 +48,19 @@
     "2026-08-21 · envanter [463] — taban 1539 → 1547. Yeni altı nöbet: P1X'in TAMSAYI",
     "olduğu (INV-9). Kesirli bir P1X tutarı ölçek-0 kolona sessizce yuvarlanıyor ve",
     "rezerv/iade asimetrisiyle PARA BASIYORDU (ölçüldü: 0.5'lik emri açıp iptal etmek",
-    "10.000'i 10.002 yapıyordu; üç tur +6 P1X). 5/5 mutasyon kanıtlı."
+    "10.000'i 10.002 yapıyordu; üç tur +6 P1X). 5/5 mutasyon kanıtlı.",
+    "",
+    "2026-08-22 · [463]'ün İKİZİ — taban 1547 → 1553. `UserItem.quantity` `Int` ama ne",
+    "TypeScript ne Prisma kesirli değeri reddediyordu: ölçüldü, `decrement: 0.5` quantity'yi",
+    "100'de BIRAKIYOR (item bedavaya tüketiliyor), `set 10.5` → 10, `increment: 2.7` → 102.",
+    "En açık yol `grantReward(… rewards: any)` ve beslediği JSON deploy'suz düzenleniyor.",
+    "Kapı `itemMiktariTamsayiOlmali` (4/4 mutasyon)."
   ],
   "kirmiziTest": 11,
   "kirmiziSuit": [
     "tests/store/store.buy.test.ts",
     "tests/store/store.item.bid.test.ts"
   ],
-  "enAzGecen": 1547,
+  "enAzGecen": 1553,
   "guncellendi": "2026-08-21"
 }
