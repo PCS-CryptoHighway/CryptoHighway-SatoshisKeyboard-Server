@@ -456,6 +456,18 @@ DALGA 5 CİHAZ KARNESİ (6 ekran) + TERMINAL SİM KARNESİ (atlanan ekran)  → 
 
 ### 7.3 Sınıf-K teşhisi TERSTİ — düzeltilmiş mekanizma
 
+> 🔒 **BU BÖLÜM TARİHSELDİR — 2026-08-22'de ölçümle çürüdü.** Aşağıdaki mekanizma
+> tarifi (*"`NSLocalizedString` `Bundle.main` tablosunu önbelleğe alır, 135 çağrı
+> yeniden açılana kadar bayat kalır"*) artık **geçerli değil**: kod tabanı
+> `AppLocale.t`ye göç etti. Yorumlar sökülerek ölçüldü — gerçek
+> `NSLocalizedString(` çağrısı **0**, `Bundle.main.localizedString` **0**,
+> `AppLocale.t(` **1509**. `AppLocale.code` her erişimde okunuyor ve bundle
+> önbelleği dil koduyla anahtarlı → **dil değişimi TAM**, bayat pencere YOK.
+> Kazanım `tools/numbers/plan_hijyen_guard.py` madde 10 ile çivilendi.
+> Gerekçe kaydı olarak duruyor; **buradan iş çekilmez.**
+
+*(arşiv)*
+
 R4'ün en değerli düzeltmesi (kabul): `AppCoordinator.swift:340-341,394` `.environment(\.locale, …) + .id(currentLangCode)` **+** `SceneDelegate.swift:18-23` observer → SwiftUI `LocalizedStringKey`'i environment locale ile çözer → **`Text("literal")` ve `Text(LocalizedStringKey(x))` ANINDA döner**; `NSLocalizedString` `Bundle.main` tablosunu kullanır ve süreç ömründe önbelleklidir → **135 çağrı yeniden açılana kadar BAYAT kalır** (`errors.*` 57 hata, `LFATutorialView` 9 çağrı, `lfa.mantra.base`).
 **Doğru çürütme testi (D8'in yerine):** simülatör EN → Dil→Türkçe → **kapatmadan** aynı karede (i) `ProActionPanel` `pro.zone.realize` çipi ve (ii) bir `ErrorMapper` hata mesajı okunur. Beklenen: (i) TR, (ii) İngilizce. Bu tek test iki hipotezi birden ayırır ve **dil-onay diyaloğunun metnini belirler** — gerekçe *"her şey yeniden yüklenir"* değil, *"bazı yazılar yeniden açılana kadar eski dilde kalır"* olmalıdır (dürüstlük).
 
@@ -645,7 +657,7 @@ Bu kalem "abonelik sıralama satıyor" önermesine dayanıyordu ve **o önerme �
 7. ✅ **SORU CEVAPLANDI, ve cevabı bir bulgu:** `pushMaintenance` çağıranı **0** — *rota ölü*. Ama `MaintenanceView` **canlı**: `AppCoordinator` çevrimdışı dalında doğrudan kuruyor ve kendi `onRetry`'sini veriyor. Yani **N-11'in düzeltmesi ulaşılamayan dala indi** (zararsız; GEREK-0065: ulaşılamayan yoldaki kusur canlı ihlal değil). Kalan iş rotayı **mühürlemek**, kovalamak değil.
 8. 🔴 **AÇIK — ve buradaki İDDİA BAYATTI.** Ana plan *"SE turu koşuldu (`karne/se/`)"* diyordu; ölçüm: **`karne/se` dizini YOK** (`karne/` altında 10+ başka dizin var, o yok). Kod tarafı **kısmi**: `GraphicsSettingsView` monospaced/`specRow` **10 isabet**, `LongShortSheet` `minimumScaleFactor`/`lineLimit` **6 isabet** → azaltıcı önlem VAR. Ama `SwitchAccountSheet` **280pt = 0 isabet**, `DeleteItemSheet` **380pt = 0 isabet** → iddia edilen iki yükseklik değişikliği **kodda yok**. **Kalan iş: iki sheet + gerçek 375pt turu.**
 9. 🔴 **AÇIK** — soğuk açılışta çevrimdışı + `savedViewController` etkileşimi; cihaz gerektirir.
-10. 🔴 **AÇIK** — §7.3'ün dil-değişim testi (`ProActionPanel` çipi + bir `ErrorMapper` mesajı aynı karede). Tek karelik test, hâlâ koşulmadı.
+10. ✅ **KAPANDI — PREMİSİ ÖLÇÜMLE ÇÜRÜDÜ.** §7.3 *"`NSLocalizedString` `Bundle.main` tablosunu önbelleğe alır → **135 çağrı** yeniden açılana kadar BAYAT kalır"* diyordu. Ölçüldü (**yorumlar sökülerek**): gerçek `NSLocalizedString(` çağrısı **0** · `Bundle.main.localizedString` **0** · `AppLocale.t(` **1509**. `AppLocale.code` her erişimde `UserDefaults`tan **okunuyor**, bundle önbelleği **dil koduyla anahtarlı** → bayat kalamaz. **Dil değişimi TAM.** Ve *"dil-değişim diyaloğunun metni dürüst olmalı"* kalemi de konusuz: `ChooseLanguageView`de **diyalog yok**, dokunuşta doğrudan `setLanguage`. ⚠ **HAM SAYI BURADA DA YANILTTI:** `NSLocalizedString` grep'i **19** isabet verdi ve **19'unun 19'u YORUMDU** (çoğu *"NSLocalizedString KULLANILMAZ"* diyen kurallar) — deponun kendi kayıtlı dersi: *"`grep -c` yalancıdır; depo yasağı yorumda tekrar yazdığı için sayım şişer."* Nöbet artık **kodu ayıklayarak** sayıyor (5/5 mutasyon, sonuncusu negatif: yorum yanlış alarm ÜRETMİYOR).
 
 ### 10.C — Kod okunmadı / numune yazılmadı
 11. 🔴 **AÇIK** — misafir ilk-oturum numunesi (X-8). *(Misafir hattı %100 canlı olduğu için artık gerçek kullanıcıya dokunuyor.)*
@@ -663,7 +675,7 @@ Bu kalem "abonelik sıralama satıyor" önermesine dayanıyordu ve **o önerme �
 21. 👤 Altı grubun her ARZU puanı `[HİPOTEZ]`. Çıkış: kaynak *"Ben bunu seçerdim"* diyor.
 22. 👤 Hedef oyuncu AVATAR'ı — sıfır görüşme; tek veri noktası kurucunun kendi doktrini.
 
-**SAYIM:** 22 kalem → ✅ **10 kapandı** · 🔴 **7 açık** · ⚪ **3 premisi düştü/askıda** · 👤 **2 Reader'ın**.
+**SAYIM:** 22 kalem → ✅ **11 kapandı** · 🔴 **6 açık** · ⚪ **3 premisi düştü/askıda** · 👤 **2 Reader'ın**.
 Kapananların **hiçbiri** bugüne dek listeden düşülmemişti.
 
 ---
