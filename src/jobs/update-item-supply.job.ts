@@ -5,7 +5,34 @@ import logger from '../core/config/logger';
 /**
  * Update Item Supply Stats
  * Aggregates UserItem quantities to determine circulating supply.
- * Runs nightly or on demand.
+ *
+ * ═══ @mühürlü-iş — BİLEREK BAĞLANMADI (2026-08-21) ═══════════════════════
+ *
+ * 🔴 ÖLÇÜLDÜ: bu dosya aşağıda KENDİ `cron.schedule('0 0 * * *')`ünü kuruyor,
+ * ama dosyayı HİÇBİR yer import etmiyor → modül hiç yüklenmiyor → o kayıt
+ * HİÇ KOŞMUYOR. Üstteki "Runs nightly" cümlesi yıllardır YANLIŞTI.
+ *
+ * Belirti kimsenin sormadığı bir yerde duruyordu: `scheduler.ts`te **17**
+ * `cron.schedule` sayılıyor, açılış logu **[15] jobs running** diyor. Fark
+ * tam olarak bu ölü modül.
+ *
+ * ═══ NEDEN BAĞLANMADI — ölçüm, tercih değil ═════════════════════════════
+ *   · `circulatingSupply` SUNUCUDA hiçbir yerde okunmuyor  (grep: 0 isabet)
+ *   · iOS'ta da okunmuyor                                   (grep: 0 isabet)
+ *   · prod'da 41 item'ın 41'inde değer 0 — iş hiç koşmamış, kimse fark etmemiş
+ * Yani hiç kimsenin okumadığı bir sayıyı hesaplamak için prod'a TEST EDİLMEMİŞ
+ * bir cron eklemek RİSK ekler, kazanç eklemez. Ulaşılamayan koda müdahale
+ * etmeme dersi bu oturumda kayıtlı (GEREK-0065).
+ *
+ * SİLİNMEDİ de ([[feedback-transform-dont-delete]]): tedarik hesabı bir gün
+ * bir yüzeye bağlanırsa (kıtlık anlatımı, koleksiyon nadirliği) mantık burada
+ * hazır durur. **Bağlandığı gün İLK İŞ:** mührü kaldır, `scheduler.ts`e
+ * bağla, ve `circulatingSupply`i OKUYAN yüzeyi aynı turda yaz — okunmayan
+ * sayı yeniden ölü koda döner.
+ *
+ * ⚠ Bu mühür `tests/jobs/jobs-are-scheduled.test.ts` tarafından tanınır:
+ * bir iş ya SCHEDULER'DA olur ya MÜHÜRLÜ; üçüncü hâl (ne bağlı ne mühürlü)
+ * artık imkânsız.
  */
 export async function updateItemSupply(manualTrigger = false): Promise<{ updated: number }> {
   const jobId = `supply-update-${Date.now()}`;
