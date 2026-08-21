@@ -1610,6 +1610,23 @@ model MarketLeaderboard {
   @@index([avgPnlPercent, positionsCount])
 }
 
+/// 🔒 MÜHÜR — `bestScore` **Int KALIR**; BigInt göçü ÖLÇÜMLE REDDEDİLDİ (2026-08-21).
+///
+/// Envanter [463] "bestScore Int→BigInt" istiyordu. PROD'A SORULDU (salt-okur):
+///   179 satır · **max 187** · ortalama **36,4**
+///   Int32 tavanı 2.147.483.647 → tavana **11.483.870 KAT** var (8,7e-8 doluluk)
+///   kardeş tablolar `MergefallLeaderboard` ve `FightKataProgress`: **0 satır**
+///
+/// Skor ham tap sayısıdır (`lfa.redis.ts` `scoreBN += 1n`; çarpan yok, combo
+/// skora gitmez). Tavan bu yüzden İNSAN ELİNİN hızıyla sınırlı — en yüksek dört
+/// kayıt da aynı 187'de duruyor, `playCount` 1'den 1160'a değişirken.
+/// Ulaşılamayan bir taşma için 179 satırlık tabloda tip göçü + `@@index`
+/// yeniden inşası, getirisi olmayan bir risktir.
+///
+/// ⚠ Bu mühür kararı SABİTLEMEZ, GEREKÇEYİ sabitler: oyun mekaniği bir gün
+/// skoru çarpanla büyütürse (otomatik tap, pasif skor, faz çarpanının skora
+/// taşınması) gerekçe düşer ve göç yeniden değerlendirilir. O zamana kadar
+/// bu satır, kalemin dördüncü kez açılmasını önler.
 model LfaLeaderboard {
   id          String                @id @default(uuid())
   userId      String
