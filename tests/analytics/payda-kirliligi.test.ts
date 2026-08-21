@@ -42,8 +42,28 @@ import {
   SIM_FLAG_SINCE,
   PRICE_COLUMN_SINCE,
 } from '../../src/features/analytics/funnel.service';
+import prisma from '../../src/core/config/db';
 import fs from 'fs';
 import path from 'path';
+
+/**
+ * 🔴 BU `afterAll` OLMADAN SÜİT 142 BAŞKA TESTİ KIRIYORDU — ölçüldü:
+ *   bu dosya YOKKEN : 1414 geçen / 11 kırmızı  (taban)
+ *   bu dosya VARKEN : 1279 geçen / 153 kırmızı
+ * ...ve bu dosyanın KENDİSİ her iki durumda da 7/7 yeşildi.
+ *
+ * Mekanizma: dosya `funnel.service`i import ediyor, o da `prisma`yı; import
+ * edilir edilmez bir bağlantı doğuyor. Testin kendisi DB'ye hiç dokunmuyor
+ * (tamamı yapısal kaynak okuması) ama AÇIK KALAN bağlantı, sonraki süitlerin
+ * `resetDatabase` çağrısını kilitliyor — Postgres şema düşürmeyi bekleyen bir
+ * bağlantı varken asılır.
+ *
+ * [[feedback-flaky-test-is-signal]]: kırmızı BAŞKA yerde çıktı, sebep BURADAYDI.
+ * "Benim testim geçiyor" bir savunma değildir.
+ */
+afterAll(async () => {
+  await prisma.$disconnect();
+});
 
 const KAYNAK = path.join(process.cwd(), 'src/features/analytics/funnel.service.ts');
 

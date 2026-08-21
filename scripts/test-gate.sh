@@ -49,7 +49,17 @@ fi
 # Bu ayrım kapının hayatta kalması için şart: "REGRESYON VAR" ile "ÖLÇÜM
 # GÜVENİLMEZ" aynı şey değildir. Yanlış alarm veren bir kapıya kimse güvenmez;
 # birkaç turda `ALLOW_RED=1` bir alışkanlığa döner ve kapı fiilen ölür.
-BASKA=$(pgrep -f "jest/bin/jest.js" 2>/dev/null | grep -v "^$$\$" | wc -l | tr -d ' ')
+# ⚠ `|| echo 0` BİLEREK: `pgrep` HİÇBİR süreç bulamayınca exit 1 döner ve
+# `set -o pipefail` + `set -e` birleşimi script'i SESSİZCE öldürür. Yani kapı
+# tam da ORTAM TEMİZKEN ölüyordu: hiçbir şey basmadan exit 1. Kirli ortamda
+# sınamıştım (orada pgrep bir şey buluyor ve 0 dönüyor), temizde sınamamıştım —
+# kapının kendi mutasyon turundaki boşluk buydu.
+#
+# ⚠ İKİNCİ TUZAK, AYNI SATIRDA: ilk düzeltme `grep -vc ... || echo 0` idi ve
+# `grep -c` eşleşme bulamayınca HEM `0` basıp HEM exit 1 döndüğü için çıktı
+# `"0\n0"` oluyordu → `[: integer expression expected`. Sayı üreten bir satır,
+# iki sayı üretiyordu. Doğrusu: hatayı KAYNAĞINDA yut, sonra say.
+BASKA=$( { pgrep -f "jest/bin/jest.js" 2>/dev/null || true; } | wc -l | tr -d ' ')
 if [ "${BASKA:-0}" -gt 0 ]; then
   echo "!! ORTAM PAYLAŞIMLI — $BASKA adet jest süreci ZATEN koşuyor."
   echo "!! Hepsi aynı test DB'sini kullanır ve \`test:prepare\` onu SIFIRLAR;"
