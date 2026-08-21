@@ -2056,6 +2056,20 @@ enum MemoryCoreDistributionType {
   AUTOMATIC
 }
 
+/// 🔒 MÜHÜR (2026-08-21, envanter [463]) — ÖLÇEK 0 BİLİNÇLİDİR, DEĞİŞTİRMEYİN.
+/// P1X tamsayı bir para birimidir; sahip olunabilecek en küçük birim 1 P1X.
+/// Bu kolonları (36,6) yapmak sorunu ÇÖZMEZ, TAŞIR: kesirli tutarlar o zaman
+/// bir alt katmanda (snapshot/ledger/rapor) yuvarlanır ve aynı asimetri orada
+/// doğar. Çözüm ölçeği büyütmek değil, KESİRLİ TUTARIN GİRMESİNİ ENGELLEMEK.
+///
+/// Kapı `memoryCore.service.ts` içinde `p1xTamsayiOlmali` / `p1xIadeTutari`
+/// (taahhüt REDDEDER · uzlaşma YUVARLAR + loglar) ve marketplace tarafında
+/// P1X paritelerinde birim fiyatın tamsayı olma şartı.
+///
+/// Neden: Postgres kesirli değeri ölçek-0 kolona yazarken HATA VERMEZ, sıfırdan
+/// uzağa yuvarlar. Bu, rezerv/iade asimetrisiyle PARA BASIYORDU — ölçüldü,
+/// 0,5'lik bir emri açıp iptal etmek 10.000 bakiyeyi 10.002 yapıyordu ve
+/// tekrarlanabilirdi (tests/marketplace INV-9, 5/5 mutasyon kanıtlı).
 model MemoryCorePoolBalance {
   id           String         @id @default(uuid())
   memoryCoreId String
