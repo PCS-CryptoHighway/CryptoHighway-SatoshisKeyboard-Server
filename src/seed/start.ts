@@ -868,7 +868,14 @@ async function seedSignals() {
     await prisma.mission.create({
       data: {
         id: signalId,
-        truePositionLabel: 'ATTACK',
+        // 🔴 'ATTACK' → 'LONG' (2026-08-21). Bu satır `BULLISH`/`UPTREND` bir
+        // sinyalde "doğru cevap" olarak ATTACK yazıyordu — ve ATTACK
+        // matematiksel olarak SHORT'tur (`sanitize-side.ts`). Yani oyun,
+        // piyasa YÜKSELİRKEN düşüşten kazanan pozisyonu doğru cevap diye
+        // öğretiyordu (`Doctrine/LONG_SHORT_INVERSION.md` bulgu F).
+        // ⚠ PROD'DAKİ SATIR BU DEĞİŞİKLİKLE GÜNCELLENMEZ (seed create-only):
+        // orası bir İÇERİK kararıdır ve ayrıca raporlanır.
+        truePositionLabel: 'LONG',
         currentMarket: 'BULLISH',
         marketTrend: 'UPTREND',
         trendValue: 0.72,

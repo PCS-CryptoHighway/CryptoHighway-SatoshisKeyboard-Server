@@ -68,16 +68,65 @@ const linkMissionToSession = async (positionId: string, sessionId: string) => {
   });
 };
 
+/**
+ * SİNYALİN YÖNÜNÜ ETİKETİNDEN TÜRET — tahmin etme, uydurma.
+ *
+ * 🔴 KAPATILAN KUSUR (2026-08-21): `openSignalOrder` `side`ı SABİT
+ * `DeploymentSide.ATTACK` olarak açıyordu. Matematik sabittir ve
+ * `sanitize-side.ts`te yazılı: ATTACK = fiyat DÜŞERSE kazanır = SHORT.
+ * Yani her sinyal emri, sinyalin yönü ne olursa olsun, SHORT açılıyordu.
+ * Prod ölçümü: 39 MISSION emrinin 39'u ATTACK.
+ *
+ * `Doctrine/LONG_SHORT_INVERSION.md` bulgu F bunu şöyle adlandırıyor:
+ * *"the product's 'correct answer' in an uptrend is the position that profits
+ * from a fall"* — yani bu bir PnL hatası olmadan önce bir ÖĞRETİ hatasıdır.
+ * Prod'daki tek sinyal `BULLISH`/`UPTREND` ile `truePositionLabel: 'ATTACK'`
+ * taşıyor; piyasa yükselirken "doğru cevap" düşüşten kazanan pozisyon.
+ *
+ * ⚠ HAM ENUM TOLERANSI BİLEREK KORUNDU (belgenin reçetesi): bugünkü içerik
+ * `'ATTACK'` yazıyor ve bu değer kabul edilir — yoksa bu deploy sinyal yolunu
+ * ANINDA durdururdu. İçeriğin `'LONG'`a çevrilmesi AYRI bir adımdır (seed
+ * düzeltildi; prod'daki satır bir İÇERİK kararıdır ve raporlanır).
+ *
+ * ⚠ BİLİNMEYEN DEĞERDE EMİR AÇILMAZ. Emsal `activeMission.service.ts`in
+ * "tahmin edilmez" kalıbı: yönü bilinmeyen bir pozisyon açmak, yanlış yönde
+ * açmakla aynı sınıftır — ikisi de oyuncunun parasını bilmediği bir bahse yatırır.
+ */
+const SINYAL_YON_SOZLUGU: Record<string, DeploymentSide> = {
+  // Doğru semantik (DIRECTION_TO_DB ile aynı yön):
+  LONG: DeploymentSide.REINFORCE,
+  SHORT: DeploymentSide.ATTACK,
+  // Ham enum toleransı — bugünkü içeriğin dağarcığı:
+  ATTACK: DeploymentSide.ATTACK,
+  REINFORCE: DeploymentSide.REINFORCE,
+};
+
+export const sinyalYonunuTuret = (etiket: string | null | undefined): DeploymentSide => {
+  const anahtar = (etiket ?? '').trim().toUpperCase();
+  const yon = SINYAL_YON_SOZLUGU[anahtar];
+  if (!yon) {
+    throw new HttpError(
+      422,
+      'Signal direction is unknown; order not opened.',
+      { truePositionLabel: etiket ?? null },
+      'SIGNAL_DIRECTION_UNKNOWN',
+    );
+  }
+  return yon;
+};
+
 const openSignalOrder = async (params: {
   userId: string;
   symbol: string;
   baseEnergy: number;
   sessionId: string;
+  /** Sinyalin yönü — SABİT DEĞİL, `sinyalYonunuTuret` ile etiketten gelir. */
+  side: DeploymentSide;
 }) => {
   const order = await createOrder({
     userId: params.userId,
     symbol: params.symbol,
-    side: DeploymentSide.ATTACK,
+    side: params.side,
     type: DeploymentType.MARKET,
     mode: MissionMode.MARKET,
     powerMultiplier: 1,
@@ -152,6 +201,8 @@ const increaseMissionEnergy = async (params: {
 };
 
 const reconcileSignalPositions = async (params: {
+  /** Sinyalin yönü — zincirin başından taşınır, burada TÜRETİLMEZ. */
+  side: DeploymentSide;
   userId: string;
   sessionId: string;
   targetEnergys: Map<string, number>;
@@ -184,6 +235,7 @@ const reconcileSignalPositions = async (params: {
           symbol,
           baseEnergy: targetEnergy,
           sessionId: params.sessionId,
+          side: params.side,
         });
         // Set missionLocked atomically at creation time to prevent race condition
         if (opened.position) {
@@ -739,6 +791,10 @@ export const executeSignal = async (userId: string) => {
       userId,
       sessionId: activeSession.id,
       targetEnergys: computed.targetMargins,
+      // 🔴 YÖN ARTIK SİNYALDEN GELİYOR (2026-08-21) — eskiden `openSignalOrder`
+      // içinde SABİT `ATTACK` idi, yani her emir SHORT açılıyordu.
+      // Bilinmeyen etikette `sinyalYonunuTuret` FIRLATIR ve emir açılmaz.
+      side: sinyalYonunuTuret(signal.truePositionLabel),
     });
 
     // 6. missionLocked is now set atomically inside reconcileSignalPositions
