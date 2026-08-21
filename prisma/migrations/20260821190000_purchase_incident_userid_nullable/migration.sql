@@ -1,0 +1,18 @@
+-- KİMLİK SİLİNEBİLİR OLMALI — PurchaseIncident.userId NULLABLE (2026-08-21)
+--
+-- NEDEN: `PurchaseIncident` BİLEREK `User` FK'sı taşımaz — kayıt çözülmemiş
+-- bir borcun izidir ve hesap silinse bile yaşamalıdır. Ama o karar bir
+-- boşluk yarattı ve ÖLÇÜMLE bulundu: şemada `userId` taşıyan 23 FK'sız
+-- tablodan 22'si `FKLESS_USER_TABLES`ta kayıtlıydı, BU DEĞİLDİ. Yani hesap
+-- silindikten sonra satır oyuncunun kimliğiyle duruyordu ve Gizlilik
+-- Politikası'nın "kişisel verileriniz kalıcı olarak silinir" cümlesi bu
+-- satır için karşılıksızdı.
+--
+-- ÇÖZÜM SİLMEK DEĞİL KİMLİKSİZLEŞTİRMEK: `deleteUser` alanı NULL'a çeker.
+-- Mali iz (transactionId / originalTransactionId) yaşar — Apple tarafında
+-- eşleştirme onlarla yapılır — ama kişisel bağ kopar.
+--
+-- GÜVENLİ: NOT NULL kısıtını KALDIRMAK mevcut satırları etkilemez, veri
+-- kaybı üretmez ve geri alınabilir. PROD ÖLÇÜMÜ (2026-08-21): tabloda
+-- 0 satır — yazılacak veri yok.
+ALTER TABLE "PurchaseIncident" ALTER COLUMN "userId" DROP NOT NULL;

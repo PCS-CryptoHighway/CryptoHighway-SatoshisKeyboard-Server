@@ -527,7 +527,20 @@ model PurchaseArchive {
 model PurchaseIncident {
   id String @id @default(uuid())
 
-  userId   String
+  /// 🔴 KİMLİK SİLİNEBİLİR OLMALI — NULLABLE (2026-08-21).
+  ///
+  /// Bu tablo BİLEREK `User` FK'sı TAŞIMAZ: kayıt, çözülmemiş bir borcun
+  /// izidir ve hesap silinse bile yaşamalıdır. Ama o karar bir boşluk
+  /// yarattı ve ölçümle bulundu: şemada `userId` taşıyan **23** FK'sız
+  /// tablodan **22'si** `FKLESS_USER_TABLES`ta kayıtlıydı, bu tablo
+  /// DEĞİLDİ — yani hesap silindikten sonra satır oyuncunun kimliğiyle
+  /// duruyordu ve hiçbir kapı bunu görmüyordu.
+  ///
+  /// ÇÖZÜM SİLMEK DEĞİL, KİMLİKSİZLEŞTİRMEK: `deleteUser` bu alanı NULL'a
+  /// çeker. Mali iz (`transactionId` / `originalTransactionId`) yaşar —
+  /// Apple tarafında eşleştirme onlarla yapılır — ama kişisel bağ kopar.
+  /// Silmek borcun izini yok ederdi; tutmak gizlilik taahhüdünü çürütürdü.
+  userId   String?
   provider PaymentProvider
 
   /// Apple/Google işlem kimlikleri — iade ve eşleştirme BUNLARLA yapılır.

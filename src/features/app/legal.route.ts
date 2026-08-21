@@ -120,7 +120,15 @@ Refund requests: when you request a refund for an in-app purchase, Apple may ask
   {
     number: '5.',
     title: 'DATA RETENTION',
-    content: `We retain your account and gameplay data for as long as your account remains active and as needed to provide the App. When you delete your account, your personal data is permanently removed from our servers, except where we are required to retain certain limited records to comply with legal, tax, or accounting obligations (for example, summary records of purchases processed by Apple), or to resolve disputes and enforce our agreements.`,
+    content: `We retain your account and gameplay data for as long as your account remains active and as needed to provide the App. When you delete your account, your personal data is permanently removed from our servers, except where we are required to retain certain limited records to comply with legal, tax, or accounting obligations (for example, summary records of purchases processed by Apple), or to resolve disputes and enforce our agreements.
+
+Specifically:
+• Account deletion takes effect immediately. There is no waiting period and it cannot be undone.
+• Purchase records are kept without your account identifier — only the store's own transaction reference, the amount and the date remain. That is enough to match a refund from Apple; it is not enough to trace the purchase back to you.
+• If a purchase was charged but the item was not delivered, we keep that record open until it is resolved. Your account identifier is removed from it when you delete your account; the store transaction reference stays so the charge can still be reconciled.
+• Net-worth snapshots used to draw your progress charts are deleted after 90 days.
+• Gameplay logs and first-party analytics live only as long as your account does — deleting your account deletes them with it.
+• An anti-cheat flag on an account is not time-limited. It stays until it is lifted or the account is deleted.`,
   },
   {
     number: '6.',
@@ -254,7 +262,15 @@ Bu sağlayıcılar hizmeti sunmak için verileri bizim adımıza işler. Ayrıca
   {
     number: '5.',
     title: 'VERİ SAKLAMA',
-    content: `Hesap ve oynanış verilerinizi, hesabınız aktif kaldığı sürece ve Uygulamayı sunmak için gerektiği kadar saklarız. Hesabınızı sildiğinizde, kişisel verileriniz sunucularımızdan kalıcı olarak silinir; yasal, vergisel veya muhasebe yükümlülüklerine uymak için tutmamız gereken sınırlı kayıtlar (örn. Apple tarafından işlenen satın alma özetleri) ile anlaşmazlıkların çözümü ve sözleşmelerin uygulanması için gerekenler hariç.`,
+    content: `Hesap ve oynanış verilerinizi, hesabınız aktif kaldığı sürece ve Uygulamayı sunmak için gerektiği kadar saklarız. Hesabınızı sildiğinizde, kişisel verileriniz sunucularımızdan kalıcı olarak silinir; yasal, vergisel veya muhasebe yükümlülüklerine uymak için tutmamız gereken sınırlı kayıtlar (örn. Apple tarafından işlenen satın alma özetleri) ile anlaşmazlıkların çözümü ve sözleşmelerin uygulanması için gerekenler hariç.
+
+Ayrıntılı olarak:
+• Hesap silme ANINDA geçerli olur. Bekleme süresi yoktur ve geri alınamaz.
+• Satın alma kayıtları hesap kimliğiniz OLMADAN tutulur — yalnızca mağazanın kendi işlem referansı, tutar ve tarih kalır. Bu, Apple'dan gelen bir iadeyi eşleştirmeye yeter; satın almayı size geri götürmeye yetmez.
+• Bir satın almadan ücret alındığı hâlde ürün teslim edilmediyse, o kaydı çözülene kadar açık tutarız. Hesabınızı sildiğinizde kimliğiniz o kayıttan çıkarılır; mağaza işlem referansı, ücretin mutabakatı yapılabilsin diye kalır.
+• İlerleme grafiklerinizi çizmek için kullanılan net değer anlık görüntüleri 90 gün sonra silinir.
+• Oynanış günlükleri ve kendi analitiğimiz yalnızca hesabınız yaşadığı sürece durur — hesabınızı silmek onları da siler.
+• Bir hesaptaki anti-cheat işareti süreli DEĞİLDİR. Kaldırılana ya da hesap silinene kadar durur.`,
   },
   {
     number: '6.',

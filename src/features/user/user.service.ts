@@ -282,12 +282,34 @@ export async function deleteUser(id: string) {
         });
       }
 
+      // 🔴 ÇÖZÜLMEMİŞ BORCUN KİMLİĞİ SİLİNİR, KAYDI KALIR (2026-08-21).
+      //
+      // `PurchaseIncident` BİLEREK `User` FK'sı taşımaz — "para alındı, ürün
+      // yok" anının tek izidir ve hesap silinse bile yaşamalıdır. Ama o karar
+      // bir boşluk yarattı ve ölçümle bulundu: şemada `userId` taşıyan 23
+      // FK'sız tablodan 22'si `FKLESS_USER_TABLES`ta kayıtlıydı, BU DEĞİLDİ.
+      // Yani hesap silindikten sonra satır oyuncunun kimliğiyle duruyordu ve
+      // Gizlilik Politikası'nın "kişisel verileriniz kalıcı olarak silinir"
+      // cümlesi bu satır için KARŞILIKSIZDI.
+      //
+      // Silmek borcun izini yok ederdi; tutmak taahhüdü çürütürdü. Üçüncü yol:
+      // kimliksizleştirme. `transactionId`/`originalTransactionId` yaşar —
+      // Apple tarafında eşleştirme onlarla yapılır — kişisel bağ kopar.
+      //
+      // ⚠ SIRA ÖNEMLİ: `user.delete`ten ÖNCE. Sonra çalışsaydı FK'sız olduğu
+      // için yine bulurdu, ama aynı transaction içinde niyet açık okunmalı.
+      const kimliksizlestirilen = await tx.purchaseIncident.updateMany({
+        where: { userId: id },
+        data: { userId: null },
+      });
+
       await tx.user.delete({ where: { id } });
 
       logger.info('user.delete.archived', {
         userId: id,
         arsivlenenSatinAlma: satinAlmalar.length,
         appleIzliOlan: satinAlmalar.filter(p => p.originalTransactionId).length,
+        kimliksizlestirilenOlay: kimliksizlestirilen.count,
       });
     });
 
