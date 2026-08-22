@@ -385,25 +385,50 @@ const processRewardTask = async (
 
   const rewardAmount = task.rewardUsd as Prisma.Decimal;
 
+  // 🔴 TAZE OKUMA BİR KİLİT DEĞİL, BİR TEMENNİDİR (2026-08-22)
+  //
+  // Bu blok `findUnique` ile transaction İÇİNDE taze okuyup `claimedAt`e
+  // bakıyor, sonra `update({ where: { id } })` ile KOŞULSUZ yazıyordu.
+  // `findUnique` kilit ALMAZ: PostgreSQL READ COMMITTED'da iki eşzamanlı
+  // transaction ikisi de `claimedAt: null` görür, ikisi de update eder,
+  // ikisi de `depositFunds` yapar ⇒ AYNI ÖDÜL İKİ KEZ ÖDENİR.
+  //
+  // ⚠ VE YOL CANLI: `handleRewardEvent` → `workers/reward.worker.ts` ve o
+  // worker **`concurrency: 10`** ile koşuyor. Aynı kullanıcının iki ödül
+  // olayı gerçekten paralel işlenebilir; bu bir "teorik yarış" değil.
+  //
+  // ⚠ Bu, aynı turda kapatılan `processBulkClose` ve `harvestOpenProfits`
+  // kusurlarının ÜÇÜNCÜ örneği — üçünde de kapı okumada, yazım koşulsuzdu.
+  //
+  // Düzeltme aynı: yüklemi YAZIMIN İÇİNE koy. `updateMany` + `claimedAt: null`
+  // atomiktir (satır kilidi + koşul tek işlemde); `count === 0` ise başkası
+  // önce davranmıştır ve ödeme YAPILMAZ.
   await prisma.$transaction(async tx => {
-    const fresh = await tx.userRewardProgress.findUnique({
-      where: { id: progress.id },
-      select: { completedAt: true, claimedAt: true },
-    });
-
-    if (!fresh || fresh.completedAt || fresh.claimedAt) return;
-
-    const nowTx = new Date();
-
-    await tx.userRewardProgress.update({
-      where: { id: progress.id },
+    const kazanan = await tx.userRewardProgress.updateMany({
+      where: {
+        id: progress.id,
+        claimedAt: null,
+        completedAt: null,
+      },
       data: {
         taskCompleted: true,
-        completedAt: nowTx,
-        claimedAt: nowTx,
+        completedAt: new Date(),
+        claimedAt: new Date(),
         claimedAmountUsd: rewardAmount,
       },
     });
+
+    if (kazanan.count === 0) {
+      // Başka bir iş (paralel worker · yeniden deneme) zaten ödedi.
+      // Sessiz geçilmez — sayılabilir olsun diye loglanır.
+      logger.warn('reward.process.alreadyClaimed', {
+        userId,
+        progressId: progress.id,
+        dayIndex: progress.dayIndex,
+        not: 'ödeme YAPILMADI — çift ödeme kapısı tuttu',
+      });
+      return;
+    }
 
     await depositFunds(tx, {
       userId,
