@@ -33,6 +33,15 @@ import { grantTierRewards } from '../subscription/grant/subscription-grant.servi
  */
 
 const EARLY_USER_TOTAL_SLOTS = 10_000;
+
+/**
+ * Kontenjan tahsisinin GLOBAL kilit anahtarı.
+ *
+ * Sabit bir dize — `hashtext` ile bigint'e çevrilir. Deponun diğer advisory
+ * kilitleri per-user (`hashtext(userId)`); bu tekil olmak ZORUNDA çünkü
+ * korunan şey bir kullanıcının satırı değil, PAYLAŞILAN sayaçtır.
+ */
+const EARLY_USER_SLOT_LOCK = 'early-user-reward:slots';
 const EARLY_USER_REWARD_GOLD = new Decimal('3000');
 // 2026-07-05 spec: ilk 10k kullanıcı Pro/leverage'da anında 1x işlem açabilsin.
 // KEYBOARD şart (deployment.service resolveKeyboardMultiplier → yoksa 403
@@ -135,6 +144,31 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
       }
 
       // 2. Slot eligibility — PREREG / GENERAL.
+      //
+      // 🔴 KONTENJAN KİLİTSİZ SAYILIYORDU (2026-08-22)
+      //
+      // Aşağıdaki `count()` çağrıları transaction İÇİNDE ama sayım KİLİT
+      // ALMAZ. PostgreSQL varsayılan izolasyonu READ COMMITTED'da bir
+      // transaction, diğerinin henüz commit etmemiş satırını GÖRMEZ: iki
+      // eşzamanlı istek 9.999'u birlikte okur, ikisi de "slot var" der,
+      // ikisi de yazar ⇒ 10.001. `userId @unique` AYNI kişiyi engeller,
+      // KONTENJANI korumaz — korunması gereken şey satır değil, SAYI.
+      //
+      // Ödül `3.000 Gold + 3 master + ÖMÜR BOYU Basic abonelik`. Yani her
+      // fazladan slot KALICI bir gelir kaybıdır. Ve aşım tam kontenjanın
+      // dolduğu anda olur — yani launch'ta, eşzamanlılığın en yüksek olduğu
+      // dakikada. "İlk kohort BİR KEZ gelir."
+      //
+      // ⚠ KİLİT GLOBAL, per-user DEĞİL. Deponun diğer beş advisory kilidi
+      // `hashtext(userId)` kullanıyor çünkü orada yarış AYNI kullanıcının
+      // iki isteği arasında. Burada yarış İKİ FARKLI kullanıcı arasında —
+      // per-user anahtar hiçbir şey korumazdı.
+      //
+      // ⚠ MÜMKÜN OLDUĞUNCA GEÇ alınır: yukarıdaki "zaten ödül almış" dalları
+      // kontenjan tüketmez ve kilide girmez. Kilit tx sonunda otomatik bırakılır.
+      // `::text` cast'i şart — fonksiyon void döner, Prisma deserialize edemez.
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${EARLY_USER_SLOT_LOCK}))::text`;
+
       const isPreReg = await isPreRegisteredEmail(email);
       const preRegTotal = await getPreRegistrationCount();
       const reservedPreRegSlots = Math.min(preRegTotal, EARLY_USER_TOTAL_SLOTS);
