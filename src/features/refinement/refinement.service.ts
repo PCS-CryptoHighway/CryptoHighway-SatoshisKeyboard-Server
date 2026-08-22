@@ -7,8 +7,11 @@ import { ITEM_BLUEPRINTS } from '../items/item.blueprint';
 import { getActiveReforgeTrial, consumeReforgeTrialUseTx } from '../trial/trial.service';
 
 // ─── Tier Boundaries ─────────────────────────────────────────────────────────
-const STANDARD_MAX = 10;       // 0-9 = Standard, 10 = Paragon +0
-const PARAGON_MAX = 1010;      // 10-1009 = Paragon, 1010 = Ancient +0
+// GÖRÜNÜRLÜK AÇILDI (2026-08-22) — DEĞERLERE DOKUNULMADI. Tier sınırları
+// hiçbir testte adıyla çivili değildi; `10` ve `1010` sessizce kayabilirdi.
+// Kapı: tests/refinement/forge-maliyet-ve-taban.test.ts
+export const STANDARD_MAX = 10;       // 0-9 = Standard, 10 = Paragon +0
+export const PARAGON_MAX = 1010;      // 10-1009 = Paragon, 1010 = Ancient +0
 const ANCIENT_MAX = 11010;     // 1010-11009 = Ancient, 11010 = Primal +0
 
 // ─── Constants ───────────────────────────────────────────────────────────────
@@ -60,8 +63,21 @@ function getMinSacrificeLevel(level: number): number {
  *   +1010 → $1,010,000,000,000 + 1010 GOLD  (Ancient +0)
  *   +11010 → $11,010,000,000,000 + 11010 GOLD (Primal Ancient)
  */
-const calcP1xCost = (targetLevel: number): number => targetLevel * 1_000_000_000;
-const calcGoldCost = (targetLevel: number): number => targetLevel;
+/* GÖRÜNÜRLÜK AÇILDI (2026-08-22) — DAVRANIŞ DEĞİŞMEDİ, tek rakama dokunulmadı.
+ *
+ * KUSUR NEYDİ: bu iki formül modül-özeldi ve dışarıdan sınanamıyordu. Süitte
+ * onlara dair TEK kanıt `tests/refinement/refinement.test.ts` içindeki
+ * `p1xCost === 1_000_000_000` / `goldCost === 1` iddialarıydı — ikisi de
+ * nextLevel=1 üzerinde. NASIL GÖRÜNÜYORDU: yeşil bir süit. ÖLÇÜLDÜ: `n × 1e9`
+ * yerine sabit `1_000_000_000` (ve `targetLevel` yerine sabit `1`) yazılsa
+ * süit YEŞİL KALIR — çünkü n=1'de n×k ile k ayırt edilemez. ÖLÇEK sessizce
+ * çökebilirdi (bkz. "Ölçek Sessiz Yuvarlar").
+ * NEDEN BU ÇÖZÜM: birim kapısı en az ÜÇ farklı n görmelidir; bunun için
+ * fonksiyonun dışarıdan çağrılabilir olması gerekir. `export` dışında hiçbir
+ * şey değişmedi — formüller, sabitler ve çağrı yerleri aynen duruyor.
+ * Kapı `tests/refinement/forge-maliyet-ve-taban.test.ts`. */
+export const calcP1xCost = (targetLevel: number): number => targetLevel * 1_000_000_000;
+export const calcGoldCost = (targetLevel: number): number => targetLevel;
 
 // ─── Chance Formula (tier-independent, continuous from level 10 onward) ──────
 /**
@@ -70,7 +86,15 @@ const calcGoldCost = (targetLevel: number): number => targetLevel;
  *                     Floors at 25% around level ~1000
  * Level 1000+:        Fixed 25% (including Primal Ancient at 11010)
  */
-function calcBaseChance(level: number): number {
+/* GÖRÜNÜRLÜK AÇILDI (2026-08-22) — DAVRANIŞ DEĞİŞMEDİ.
+ * KUSUR NEYDİ: `0.0748` eğimi, `distFromParagon <= 0 → 99` dalı ve
+ * `Math.max(chance, 25)` tabanı tests/ altında SIFIR kez geçiyordu
+ * (`grep -rn "0.0748" tests/` → 0 isabet). Üç sayı da sessizce
+ * değiştirilebilirdi. NEDEN BU ÇÖZÜM: eğim ancak İKİ komşu seviyenin FARKI
+ * ölçülerek çivilenir; taban ancak eğimin 25'in altına indiği seviyelerde
+ * görünür. İkisi de HTTP üzerinden ölçülemez — 1000+ seviyeli item
+ * seed'lemek pahalı ve kırılgan. Bu yüzden fonksiyon dışarı açıldı. */
+export function calcBaseChance(level: number): number {
   if (level < STANDARD_MAX) return 100;
   const distFromParagon = level - STANDARD_MAX; // 0 = first non-standard level
   if (distFromParagon <= 0) return 99;

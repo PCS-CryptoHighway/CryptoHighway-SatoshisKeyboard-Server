@@ -24,6 +24,9 @@
 > (*"backend hazır ≠ Apple satabilir"*) artık ölçülüyor. Sezon devrine ~50
 > saat kala `pack.hpremium.s2` Apple'da **READY_TO_SUBMIT**.
 >
+> **2026-08-22 — o script artık bir KOMUT:** `npm run kapi:asc`. Yazılıydı ama
+> hiçbir koşucuda yoktu; yayın öncesi zorunlu adım olarak **§4k**'ya bağlandı.
+>
 > Aşağıdaki tarif ilerisi için duruyor (anahtar yenilenirse).
 
 **NE:** Apple'ın Pcs Yazılım ekibine verdiği bir UUID
@@ -529,6 +532,86 @@ her yola 401 → `ÖLÇÜLEMEDİ` · çürük token → `ÖLÇÜLEMEDİ` · gate
 ### BANA NE SÖYLE
 
 Çıktının son satırını ve `EXIT=` değerini aynen yapıştır.
+
+---
+
+## 4k · 🔴 **YAYIN ÖNCESİ ZORUNLU KAPI — `npm run kapi:asc`** (2026-08-22)
+
+**NE:** Submission'a basmadan ÖNCE tek komut koşulur:
+
+```
+npm run kapi:asc
+```
+
+**Çıkış 0 görülmeden submission YOK.** Çıkış 1 ise üç şeyden biridir ve çıktı
+hangisi olduğunu adıyla yazar: `🔴 ÖLÇÜLEMEDİ` (Apple'a bakılamadı — **temiz
+demek değildir**) · `HAYALET SKU`/`SATILAMAZ` (ASC ↔ repo ayrışması) ·
+`FİYATSIZ`/`ÖLÜ FİYAT` (fiyat kataloğu ayrışması).
+
+**NİYE SENDE:** Komut senin elinde koşar çünkü Apple kimliğine bağlıdır — ağ
+ve `secrets/asc-auth.env` ister. Bu yüzden `npm test`e **konulmadı**: ASC
+erişimi olmayan her makinede süiti kırmızıya çevirir, ve kırmızıya dönen kapı
+"gürültü" diye kapatılır. Yeri burasıdır: yayın gününün zorunlu adımı.
+
+**NİYE ÖNEMLİ:** `scripts/asc-catalog-reconcile.ts` aylardır yazılıydı ve kendi
+kapısı sağlamdı (`process.exit(ihlal === 0 ? 0 : 1)`) — **ama hiçbir koşucuda
+yoktu.** Ölçüldü: adı depoda 5 yerde geçiyordu, **beşi de metin/yorum**; ne bir
+test, ne bir npm script, ne bir CI adımı çağırıyordu. Yani exit-1 verebilen bir
+kapı vardı ve kimse ona basmıyordu.
+
+Kapı üç kaynağı karşılaştırır — Apple ASC · repo tohumu ·
+`catalog-prices.config.ts`. Üçüncüsü **bu turda eklendi**, çünkü kayıtlı zarar
+tam oradaydı: `pack.starter099` · `pack.hpremium.s1` · `pack.hpremium.s2`
+Apple'da satılabilirken fiyat haritasında **yoktu**; seeder de backfill de
+yalnız o haritayı gezdiği için yeni kurulan her ortam bu üçünü
+`defaultPrice 0 · P1X` doğuruyordu. İki taraf ayrı ayrı "temiz" görünürken para
+tarafı sessizce ayrışıyordu.
+
+> ⚠ Kapı fiyatın **değerini** karşılaştırmaz (ASC fiyat eşlemesi ülkeye göre
+> değişir, yanlış alarm kapıyı öldürür). **Varlık · durum · fiyat kaydının
+> varlığı** denetlenir.
+
+### 🔴 KAPININ KENDİ VAKUMU ÖLÇÜLDÜ VE KAPATILDI
+
+Çürük kimlikle koşturuldu: Apple tarafı boş dönüyor, repo tarafı hep dolu —
+kapı **24 UYDURMA ihlal** basıyordu (*"yerel tohumda VAR, Apple'da YOK"*,
+*"Apple bu SKU'yu HİÇ tanımıyor"*). Exit 1 doğruydu ama **teşhis uyduruktu**:
+ürünler Apple'da duruyordu, ölçüm yapılamamıştı. Artık boş/yarım liste
+`🔴 ÖLÇÜLEMEDİ` der ve durur.
+
+### ADIM ADIM
+
+1. Depo kökünde: `npm run kapi:asc`
+2. Kimlik komutun içinde: `secrets/asc-auth.env` otomatik source edilir
+   (dosya yoksa komut yine koşar ve `🔴 ASC_KEY_ID / ASC_ISSUER_ID yok` der —
+   sessiz 0 dönmez). Anahtar yenilenmesi gerekirse tarifi **§1**'de.
+3. Çıkış 1 ve metin `FİYATSIZ` ise: adı yazılan SKU
+   `src/features/store-product/catalog-prices.config.ts` içindeki
+   `USD_BY_APPLE_PRODUCT_ID` haritasına **ASC'deki gerçek fiyatıyla** eklenir.
+4. Çıkış 1 ve metin `SATILAMAZ`/`HAYALET SKU` ise: ASC ile `src/seed/`
+   tohumları ayrışmış — hangi tarafın haklı olduğu **karardır**, bana söyle.
+5. Çıkış 1 ve metin `🔴 ÖLÇÜLEMEDİ` ise: **hiçbir hüküm verilmemiştir.** Ağ ya
+   da anahtar. Düzelt, tekrar koş.
+
+### DOĞRULAMA
+
+Beklenen son satırlar (2026-08-22'de canlı Apple'a karşı birebir alındı):
+
+```
+═══ APPLE'DA 12 ÜRÜN · YERELDE 12 ÜRÜN · FİYAT KATALOĞUNDA 12 ÜRÜN
+═══ MUTABAKAT TEMİZ — her ürün ÜÇ tarafta da var ve Apple satabilir durumda.
+EXIT=0
+```
+
+Üç sayı **ayrı ayrı** basılır ama hüküm sayı eşitliğinden değil **küme
+farkından** verilir — "12 = 12" bir takası (bir SKU eklendi + bir SKU düştü)
+gizler. Kapı bu senaryoyla sınandı: sayı 12'de sabit tutulup küme takas
+edildi → `2 UYUŞMAZLIK · EXIT=1`, iki SKU da **adıyla** raporlandı; takas geri
+alındı → `EXIT=0`.
+
+### BANA NE SÖYLE
+
+`═══ APPLE'DA … ÜRÜN` satırını ve `EXIT=` değerini aynen yapıştır.
 
 ---
 

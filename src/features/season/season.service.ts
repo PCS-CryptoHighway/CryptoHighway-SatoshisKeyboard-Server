@@ -26,6 +26,7 @@ import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 import { isPackBlocked } from '../purchase/storefront-guard';
 import { applyMutationTx, EconomyItemGrant } from '../memoryCore/economy.service';
 import { toUtcMidnight } from '../../utils/time';
+import { EffortMetric, isEffortMetric } from './effort-metrics.config';
 
 const TRACK_FREE = 'FREE';
 const TRACK_PREMIUM = 'PREMIUM';
@@ -35,8 +36,18 @@ const TRACK_PREMIUM = 'PREMIUM';
  * tek metric'i günde kaç KEZ sayacağımızı sınırlar (grind-baskısı yok, sağlıklı
  * tavan). Quest ile aynı gerçek-oyun event'lerini paylaşır; SeasonXpEvent tek
  * pipeline olduğu için çift-tüketim yoktur.
+ *
+ * 🔴 ANAHTAR TİPİ `string` DEĞİL `EffortMetric` (2026-08-22). Eskiden
+ * `Record<string, …>` idi: yazım hatası (`TRADE_COMPLETED`) ya da uydurma bir
+ * ad derleme zamanında YAKALANMIYORDU — tablo onu kabul ediyor, `tickSeasonXp`
+ * `undefined` bulup sessizce no-op yapıyordu; yani ödeme sessizce ölürdü.
+ * Artık anahtar kümesi ortak sözlüğe (`EFFORT_METRICS`) çivili: eksik anahtar
+ * da fazlası da TS HATASI. DEĞERLER BİREBİR KORUNDU — bu bir tip işidir,
+ * ekonomi değişikliği DEĞİLDİR. `export` sebebi: `tests/season/
+ * effort-metrics.test.ts` anahtar kümesini METİN AYIKLAYARAK değil DOĞRUDAN
+ * okur (ikinci bir kaynak-parse'ı = ikiz; ikiz yaratılmaz).
  */
-const XP_CONFIG: Record<string, { xp: number; dailyCap: number }> = {
+export const XP_CONFIG: Readonly<Record<EffortMetric, { xp: number; dailyCap: number }>> = {
   LOGIN: { xp: 100, dailyCap: 1 },
   OMEGATSU_COMPLETE: { xp: 20, dailyCap: 50 },
   LFA_DROP: { xp: 30, dailyCap: 30 },
@@ -396,8 +407,15 @@ export async function tickSeasonXp(
 ): Promise<void> {
   try {
     if (!(await seasonEnabled(userId))) return;
+    // 🔴 ORTAK SÖZLÜK KAPISI (2026-08-22). İmza hâlâ `string` — çünkü metrik
+    // adı çağrı noktasından da (literal) gelebilir, ileride konfigürasyondan
+    // da; kapı ÇALIŞMA ZAMANINDA durmalı. Eski `if (!cfg) return` satırı
+    // SİLİNDİ çünkü artık TİP üstleniyor: `XP_CONFIG` tam (5/5) bir
+    // `Record<EffortMetric, …>`, dolayısıyla bu noktadan sonra `cfg` asla
+    // undefined olamaz. Davranış birebir aynı — eskiden bilinmeyen metrik
+    // `undefined` cfg ile return ediyordu, şimdi kapıdan return ediyor.
+    if (!isEffortMetric(metric)) return;
     const cfg = XP_CONFIG[metric];
-    if (!cfg) return;
 
     const season = await getActiveSeason(now);
     if (!season) {

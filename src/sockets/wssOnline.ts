@@ -49,7 +49,35 @@ function setAuthExpiryTimer(ws: AuthedSocket) {
   }, wait);
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// WS METRİK OKUMASI (2026-08-22)
+//
+// KUSUR: `clients` Map'i MODÜL-YEREL'di ve dışa aktarılmıyordu. `clients.size`
+// zaten üç yerde okunuyor (`onlineCount` yayını, `market:price_update` erken
+// çıkışı, `pcs:update` logu) ama süreç DIŞINDAN — `/health`ten, deploy
+// kapısından — kaç canlı soket olduğu GÖRÜLEMİYORDU. Gözlem `pm2` + `/health`
+// ile sınırlıydı ve `/health` soketlerden hiç söz etmiyordu.
+//
+// 🔴 NEDEN İKİ FONKSİYON, NEDEN TEK SAYI DEĞİL: `aktifBaglantiSayisi()` tek
+// başına 0 döndüğünde bu İKİ AYRI GERÇEĞİ aynı şekle sokar —
+//   (a) WS sunucusu ayakta, kimse bağlı değil        → SAĞLIKLI
+//   (b) `initWebSocketServer` hiç koşmadı / düştü    → ARIZA
+// Bu depoda en pahalı hata sınıfı tam da budur (`storefront: clean` ile
+// "hiç bakmadım"ın aynı görünmesi). Kurulum bayrağı ayrı sorulur.
+let wsSunucusuKuruldu = false;
+
+/** Şu an açık olan kimliği doğrulanmış soket sayısı. 0 GEÇERLİ bir ölçümdür. */
+export function aktifBaglantiSayisi(): number {
+  return clients.size;
+}
+
+/** `initWebSocketServer` bu süreçte koştu mu? 0 bağlantının anlamını belirler. */
+export function wsSunucusuKurulduMu(): boolean {
+  return wsSunucusuKuruldu;
+}
+
 export function initWebSocketServer(wss: WebSocketServer) {
+  wsSunucusuKuruldu = true;
   logger.info('WS init: starting Online/Positions server');
   // 2026-05-02 — Eski 5sn snapshot broadcast `startMarketPricePush()`
   // kaldırıldı. Saliesine fanout `MARKET_PRICE_UPDATE_CHANNEL` Redis Pub/Sub

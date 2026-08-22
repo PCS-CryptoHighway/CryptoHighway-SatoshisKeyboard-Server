@@ -19,6 +19,128 @@ import { processTmeRoll } from './tme-roll.job';
 import { processVendorRestock } from './vendor-restock.job';
 // LFA cycle reset is now handled by lfa-leaderboard-reward.worker.ts cron jobs
 
+// ═══════════════════════════════════════════════════════════════════════════
+// CRON SÜRE ÖLÇÜMÜ (2026-08-22)
+//
+// ═══ KUSUR NEYDİ ══════════════════════════════════════════════════════════
+// Bu dosyada 17 `cron.schedule` vardı ve HİÇBİRİ ne kadar sürdüğünü
+// ölçmüyordu. Ölçüldü: `durationMs|elapsed|Date.now|performance.now` →
+// scheduler.ts genelinde **0 isabet**. `completed` log'larının payload'ı
+// yalnız `{ time: new Date().toISOString() }` taşıyordu — yani bir işin
+// 40 ms mi 40 dakika mı sürdüğü LOGDA GÖRÜNMÜYORDU.
+//
+// Nasıl görünüyordu: gözlem `pm2` + `/health` ile sınırlıydı; yavaşlayan bir
+// cron (ör. `marketplace.expiredOrders` dakikada bir koşuyor) bir sonraki
+// tik'in üstüne binmeye başlasa bile hiçbir satır bunu söylemezdi. Sessiz
+// kaybın tam tanımı.
+//
+// ═══ NEDEN SARMALAYICI, NEDEN `completed` LOG'UNU DÜZENLEMEK DEĞİL ════════
+// 17 işin BEŞİ hiç `completed` basmıyor (coingecko · season.rollover ·
+// events.reconcile · tme.roll · orders.settle). O log'lara alan eklemek
+// 12/17 kapsam üretirdi ve "çoğu ölçülüyor" YETMEZ — atlanan tam da yavaş
+// olan olabilir. Sarmalayıcı TEK giriş noktasıdır: `cron.schedule`a verilen
+// her gövde buradan geçer, kapsam bu yüzden 17/17'dir ve `initializeJobs`
+// sonunda SAYILARAK doğrulanır (aşağı bak).
+//
+// ═══ NEDEN `finally` ══════════════════════════════════════════════════════
+// Ölçüm `finally` içindedir: bir koşum FIRLATIRSA da süre kaydedilir. Ölçümü
+// başarı dalına koymak, `triggered`↔`completed` damgası eşleştirmenin
+// kayıtlı kusurunu tekrarlardı — başarısız koşum sessizce ölçüm dışı kalır
+// ve "her şey hızlı" görünürdü. Hata yine dışarı çıkar: `finally` yutmaz,
+// bugünkü davranış (yakalayan işlerde try/catch, yakalamayanlarda dışarı
+// çıkan hata) BİREBİR korunur.
+// ═══════════════════════════════════════════════════════════════════════════
+
+interface CronOlcum {
+  ad: string;
+  /** Kaç kez koştu. 0 = kayıtlı ama HENÜZ KOŞMADI (≠ ölçülmüyor). */
+  kosum: number;
+  sonMs: number;
+  enYuksekMs: number;
+  sonBitisIso: string | null;
+}
+
+const cronOlcumleri = new Map<string, CronOlcum>();
+
+/**
+ * Ölçüm defterini boşaltır. YALNIZ TEST İÇİNDİR — üretimde çağıran yok.
+ * Modül-yerel `Map` süreç ömrü boyunca yaşar; testlerin birbirinin ölçümünü
+ * miras almaması için açık bir sıfırlama kapısı gerekir.
+ */
+export function cronOlcumleriniSifirla(): void {
+  cronOlcumleri.clear();
+}
+
+/**
+ * Bir cron gövdesini süre ölçümüyle sarar.
+ *
+ * 🔴 KAYIT KOŞUMDA DEĞİL, ZAMANLAMADA AÇILIR. Sebep: "hiç koşmadı" ile
+ * "hiç ölçülmüyor" AYNI ŞEKLE sahip olamaz. Kayıt yalnız ilk koşumda
+ * açılsaydı, sarmalayıcısı sökülmüş bir iş ile henüz tik'i gelmemiş bir iş
+ * defterde AYNI görünürdü (ikisi de yok) — ve kapsam denetimi yalan söylerdi.
+ */
+function olcumlu(ad: string, gorev: () => unknown | Promise<unknown>): () => Promise<void> {
+  if (!cronOlcumleri.has(ad)) {
+    cronOlcumleri.set(ad, { ad, kosum: 0, sonMs: -1, enYuksekMs: -1, sonBitisIso: null });
+  }
+  return async () => {
+    const bas = Date.now();
+    try {
+      await gorev();
+    } finally {
+      const durationMs = Date.now() - bas;
+      const kayit = cronOlcumleri.get(ad)!;
+      kayit.kosum += 1;
+      kayit.sonMs = durationMs;
+      if (durationMs > kayit.enYuksekMs) kayit.enYuksekMs = durationMs;
+      kayit.sonBitisIso = new Date().toISOString();
+      // Tek biçimli satır: 17 işin hepsi aynı anahtarla ölçülür, log tarayan
+      // araç tek desen bilir. `kosum` da basılır ki "hiç koşmadı" ile
+      // "koştu ve hızlıydı" logda da ayrılabilsin.
+      logger.info(`cron:${ad}.duration`, { durationMs, kosum: kayit.kosum });
+    }
+  };
+}
+
+/**
+ * `/health` ve rollup betiği için ölçüm özeti.
+ *
+ * ⚠ ÜÇ HÂL BİLEREK AYRIK ve TÜRETME ÇAĞIRANA BIRAKILIR:
+ *   `izlenenIs === 0`            → ölçüm katmanı YOK (sarmalayıcı sökülmüş ya
+ *                                   da `initializeJobs` hiç koşmamış)
+ *   `izlenenIs > 0, kosanIs = 0` → kayıtlı ama HENÜZ tik gelmedi (taze boot)
+ *   `kosanIs > 0`                → gerçek ölçüm var
+ * Bu üçünü tek bir sayıya ezmek ("slowestCronMs: 0") bu deponun en pahalı
+ * hata sınıfıdır: yokluğu iyi habere çevirmek.
+ */
+export function cronMetrikOzeti(): {
+  izlenenIs: number;
+  kosanIs: number;
+  toplamKosum: number;
+  enYavasIs: string | null;
+  enYavasMs: number | null;
+  sonBitisIso: string | null;
+} {
+  const kayitlar = [...cronOlcumleri.values()];
+  const kosanlar = kayitlar.filter(k => k.kosum > 0);
+  let enYavas: CronOlcum | null = null;
+  let sonBitis: string | null = null;
+  for (const k of kosanlar) {
+    if (enYavas === null || k.enYuksekMs > enYavas.enYuksekMs) enYavas = k;
+    if (k.sonBitisIso !== null && (sonBitis === null || k.sonBitisIso > sonBitis)) {
+      sonBitis = k.sonBitisIso;
+    }
+  }
+  return {
+    izlenenIs: kayitlar.length,
+    kosanIs: kosanlar.length,
+    toplamKosum: kosanlar.reduce((t, k) => t + k.kosum, 0),
+    enYavasIs: enYavas === null ? null : enYavas.ad,
+    enYavasMs: enYavas === null ? null : enYavas.enYuksekMs,
+    sonBitisIso: sonBitis,
+  };
+}
+
 // Plan §60 PASS 15 — Pro tab AKTİF; marketplace cron'ları (24h stats /
 // expired orders) her zaman çalışır.
 export const initializeJobs = () => {
@@ -31,7 +153,7 @@ export const initializeJobs = () => {
    */
   cron.schedule(
     '*/5 * * * *',
-    async () => {
+    olcumlu('caravan.job', async () => {
       logger.info('cron:caravan.job.triggered', {
         time: new Date().toISOString(),
       });
@@ -39,7 +161,7 @@ export const initializeJobs = () => {
       logger.info('cron:caravan.job.completed', {
         time: new Date().toISOString(),
       });
-    },
+    }),
     {
       timezone: 'UTC',
     },
@@ -48,7 +170,7 @@ export const initializeJobs = () => {
   // Daily reward reminder (UTC 07:00 -> 10:00 Istanbul civari)
   cron.schedule(
     '0 7 * * *',
-    async () => {
+    olcumlu('reward.reminder', async () => {
       logger.info('cron:reward.reminder.triggered', {
         time: new Date().toISOString(),
       });
@@ -57,7 +179,7 @@ export const initializeJobs = () => {
         time: new Date().toISOString(),
         sentCount,
       });
-    },
+    }),
     {
       timezone: 'UTC',
     },
@@ -66,7 +188,7 @@ export const initializeJobs = () => {
   // Hourly MemoryCore Snapshot (Rolling PnL destegi icin)
   cron.schedule(
     '0 * * * *',
-    async () => {
+    olcumlu('memoryCore.snapshot', async () => {
       logger.info('cron:memoryCore.snapshot.triggered', {
         time: new Date().toISOString(),
       });
@@ -74,7 +196,7 @@ export const initializeJobs = () => {
       logger.info('cron:memoryCore.snapshot.completed', {
         time: new Date().toISOString(),
       });
-    },
+    }),
     {
       timezone: 'UTC',
     },
@@ -90,7 +212,7 @@ export const initializeJobs = () => {
   // cevaplanabilsin. Ters sırada `status` bir tur daha yalan söylerdi.
   cron.schedule(
     '45 2 * * *',
-    async () => {
+    olcumlu('subscription.expiry', async () => {
       try {
         const r = await processSubscriptionExpiry();
         if (r.bulunan > 0) logger.info('cron:subscription.expiry.completed', r);
@@ -101,13 +223,13 @@ export const initializeJobs = () => {
           error: err instanceof Error ? err.message : String(err),
         });
       }
-    },
+    }),
     { timezone: 'UTC' },
   );
 
   cron.schedule(
     '0 3 * * *',
-    async () => {
+    olcumlu('subscription.monthlyGrant', async () => {
       logger.info('cron:subscription.monthlyGrant.triggered', {
         time: new Date().toISOString(),
       });
@@ -116,7 +238,7 @@ export const initializeJobs = () => {
         time: new Date().toISOString(),
         ...result,
       });
-    },
+    }),
     {
       timezone: 'UTC',
     },
@@ -127,7 +249,7 @@ export const initializeJobs = () => {
   // Marketplace 24h stats guncelleme - Her 5 dakikada bir
   cron.schedule(
     '*/5 * * * *',
-    async () => {
+    olcumlu('marketplace.24hStats', async () => {
       logger.info('cron:marketplace.24hStats.triggered', {
         time: new Date().toISOString(),
       });
@@ -136,7 +258,7 @@ export const initializeJobs = () => {
       logger.info('cron:marketplace.24hStats.completed', {
         time: new Date().toISOString(),
       });
-    },
+    }),
     {
       timezone: 'UTC',
     },
@@ -145,7 +267,7 @@ export const initializeJobs = () => {
   // Expire old marketplace LIMIT orders - Her dakika
   cron.schedule(
     '* * * * *',
-    async () => {
+    olcumlu('marketplace.expiredOrders', async () => {
       logger.info('cron:marketplace.expiredOrders.triggered', {
         time: new Date().toISOString(),
       });
@@ -154,7 +276,7 @@ export const initializeJobs = () => {
         time: new Date().toISOString(),
         ...result,
       });
-    },
+    }),
     {
       timezone: 'UTC',
     },
@@ -163,7 +285,7 @@ export const initializeJobs = () => {
   // Leaderboard Rewards - Daily 00:05 UTC
   cron.schedule(
     '5 0 * * *',
-    async () => {
+    olcumlu('leaderboard.rewards', async () => {
       logger.info('cron:leaderboard.rewards.triggered', {
         time: new Date().toISOString(),
       });
@@ -212,7 +334,7 @@ export const initializeJobs = () => {
           time: new Date().toISOString(),
         });
       }
-    },
+    }),
     {
       timezone: 'UTC',
     },
@@ -222,9 +344,9 @@ export const initializeJobs = () => {
   if (process.env.BINANCE_WS_ENABLED !== 'true') {
     cron.schedule(
       '*/30 * * * * *',
-      async () => {
+      olcumlu('coingecko.proxy', async () => {
         await processCoinGeckoProxy();
-      },
+      }),
       {
         timezone: 'UTC',
       },
@@ -237,7 +359,7 @@ export const initializeJobs = () => {
   // 7 günden eski refund'larda kullanıcı hâlâ negatif bakiyedeyse suspend eder.
   cron.schedule(
     '15 3 * * *',
-    async () => {
+    olcumlu('refund.grace.scan', async () => {
       logger.info('cron:refund.grace.scan.triggered', {
         time: new Date().toISOString(),
       });
@@ -250,7 +372,7 @@ export const initializeJobs = () => {
       } catch (err) {
         logger.error('cron:refund.grace.scan.failed', { error: err });
       }
-    },
+    }),
     {
       timezone: 'UTC',
     },
@@ -259,7 +381,7 @@ export const initializeJobs = () => {
   // FAZ-0 — UserSegment + günlük KPI rollup, 04:00 UTC
   cron.schedule(
     '0 4 * * *',
-    async () => {
+    olcumlu('faz0.rollup', async () => {
       logger.info('cron:faz0.rollup.triggered');
       try {
         const seg = await rollupUserSegments();
@@ -268,7 +390,7 @@ export const initializeJobs = () => {
       } catch (err) {
         logger.error('cron:faz0.rollup.failed', { error: err });
       }
-    },
+    }),
     { timezone: 'UTC' },
   );
 
@@ -299,7 +421,13 @@ export const initializeJobs = () => {
     }
   };
 
-  cron.schedule('* * * * *', () => void devriKostur('cron'), { timezone: 'UTC' });
+  // ⚠ `devriKostur` ZATEN `await`liydi ama `void` ile atılıyordu: gövde
+  // dönmeden cron geri dönüyordu, yani süre ölçülemezdi. Sarmalayıcı gövdeyi
+  // `await` ettiği için ölçüm gerçek. Hata yolu değişmedi — `devriKostur`
+  // kendi try/catch'iyle yutuyor, dışarı hiçbir zaman hata çıkmıyor.
+  cron.schedule('* * * * *', olcumlu('season.rollover', () => devriKostur('cron')), {
+    timezone: 'UTC',
+  });
 
   // AÇILIŞ TELAFİSİ: yeniden başlatma/deploy bir tik'i yutarsa devir bir
   // sonraki dakikaya değil, HEMEN toparlanır. (Kalkan da aynı dosyada boot
@@ -311,13 +439,13 @@ export const initializeJobs = () => {
   // 5 dakikada bir. Idempotent; dark-launch `active` bayrağına dokunmaz.
   cron.schedule(
     '*/5 * * * *',
-    async () => {
+    olcumlu('events.reconcile', async () => {
       try {
         await reconcileEvents();
       } catch (err) {
         logger.error('cron:events.reconcile.failed', { error: err });
       }
-    },
+    }),
     { timezone: 'UTC' },
   );
 
@@ -326,14 +454,14 @@ export const initializeJobs = () => {
   // abonelikli VIP'lere.
   cron.schedule(
     '30 3 * * *',
-    async () => {
+    olcumlu('vip.stipend', async () => {
       try {
         const granted = await grantMonthlyStipend();
         if (granted > 0) logger.info('cron:vip.stipend.granted', { granted });
       } catch (err) {
         logger.error('cron:vip.stipend.failed', { error: err });
       }
-    },
+    }),
     { timezone: 'UTC' },
   );
 
@@ -341,13 +469,13 @@ export const initializeJobs = () => {
   // günlük 02:15 UTC. Idempotent (weekKey @unique); tamamlanmış haftaları settle.
   cron.schedule(
     '15 2 * * *',
-    async () => {
+    olcumlu('orders.settle', async () => {
       try {
         await settleDueConvergences();
       } catch (err) {
         logger.error('cron:orders.settle.failed', { error: err });
       }
-    },
+    }),
     { timezone: 'UTC' },
   );
 
@@ -357,9 +485,9 @@ export const initializeJobs = () => {
   // TME_ENABLED kapalıyken hiç TmeState satırı yoktur → parti boş döner.
   cron.schedule(
     '*/15 * * * *',
-    async () => {
+    olcumlu('tme.roll', async () => {
       await processTmeRoll();
-    },
+    }),
     { timezone: 'UTC' },
   );
 
@@ -378,7 +506,7 @@ export const initializeJobs = () => {
   // :20 seçimi çakışma içindir — 00/05/15/30/45 dakikaları zaten dolu.
   cron.schedule(
     '20 * * * *',
-    async () => {
+    olcumlu('vendor.restock', async () => {
       try {
         const r = await processVendorRestock();
         // 🔴 DÖNÜŞ DEĞERİ OKUNUR. `ok:false` "0 ilan kondu" ile aynı şekle
@@ -394,7 +522,7 @@ export const initializeJobs = () => {
           error: err instanceof Error ? err.message : String(err),
         });
       }
-    },
+    }),
     { timezone: 'UTC' },
   );
 
@@ -408,5 +536,23 @@ export const initializeJobs = () => {
   // Bu, tam da bu deponun kayıtlı hata sınıfı: *iddiasını doğrulamayan kapı.*
   // `node-cron` kayıtlı görevleri kendisi tutuyor — sayı ORADAN okunur.
   const kayitli = cron.getTasks().size;
-  logger.info(`Scheduler service initialized. [${kayitli}] jobs running.`);
+
+  // 🔴 ÖLÇÜM KAPSAMI DA SAYILIR — "çoğu iş ölçülüyor" YETMEZ (2026-08-22).
+  //
+  // Yukarıdaki dersin ikinci yarısı: sayı sayılır, iddia edilmez. Bir
+  // `cron.schedule` çağrısı `olcumlu(...)` sarmalayıcısı OLMADAN eklenirse
+  // ölçüm defteri sessizce eksik kalır ve `/health` "en yavaş cron 40ms"
+  // derken atlanan iş dakikalarca koşuyor olabilir — atlanan tam da yavaş
+  // olan olabilir. İki sayı yan yana basılır ve ayrıştıkları an ERROR olur.
+  const olculen = cronOlcumleri.size;
+  if (olculen !== kayitli) {
+    logger.error('cron:olcum.kapsami.eksik', {
+      kayitli,
+      olculen,
+      neden: 'bir cron.schedule gövdesi olcumlu() sarmalayıcısından geçmiyor',
+    });
+  }
+  logger.info(
+    `Scheduler service initialized. [${kayitli}] jobs running, [${olculen}] ölçülüyor.`,
+  );
 };

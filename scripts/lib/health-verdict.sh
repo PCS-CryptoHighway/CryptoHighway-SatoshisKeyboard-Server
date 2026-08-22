@@ -120,7 +120,118 @@ saglik_hukmu() {
     *) echo "⚠⚠ MAİL DENETİMİ TEMİZ DEĞİL — teslim hattı incelenmeli." ;;
   esac
 
+  # ── METRİKLER: rollback DEĞİL, ama sessiz de geçmez.
+  # 🔴 Dönüş değeri BİLEREK `kotu`ya KATILMAZ. Yavaş bir cron ya da eksik bir
+  # ölçüm katmanı YENİ DİST'İN suçu olmayabilir ve eski kodu geri koymak
+  # düzeltmez — dosyanın kendi VERİ/ALTYAPI ayrımı. Ama görünmez de kalmaz.
+  metrik_hukmu "$govde" || true
+
   return "$kotu"
+}
+
+# ═════════════════════════════════════════════════════════════════════════════
+# METRİK HÜKMÜ — "GÖZLEM pm2 + ÜÇ DİZE" DEĞİL (2026-08-22)
+#
+# ═══ NEDEN VAR ════════════════════════════════════════════════════════════
+# `/health` gövdesi bugüne kadar ne kaç WS bağlantısı olduğunu ne de bir
+# cron'un ne kadar sürdüğünü söylüyordu; deploy kapısı da bu yüzden onları
+# SORAMIYORDU. Ölçüm katmanı `metrics` bloğu olarak indi; bu hüküm onu okur.
+#
+# ═══ 🔴 EN ÖNEMLİ DAL: BLOK YOKSA ═════════════════════════════════════════
+# `metrics` bloğu HİÇ yoksa bu "metrikler temiz" DEĞİLDİR — o gövde ölçüm
+# katmanını TAŞIMAYAN bir dist'ten gelmiştir (eski sürüm aktif kalmış,
+# derleme eksik, ya da uç değişmiş). Yokluğu iyi habere çevirmek bu betiğin
+# kendi kuralıyla yasaktır; `deploy_giris_noktalari`nin "boş liste ASLA yeşil
+# değildir" dalıyla aynı sözleşme.
+#
+# ═══ BEYAZ-LİSTE, KARA-LİSTE DEĞİL ════════════════════════════════════════
+# Tanınan cron durumları: `ok` · `slow` · `unknown` · `unmeasured`. Yarın yeni
+# bir durum dizesi doğarsa SESSİZCE geçemez — "tanınmayan" dalına düşer.
+# (`workers` beyaz-listesinin aynı dersi: kapı kendi uydurduğu dizeyi arıyordu
+# ve gerçek durumlar sessizce geçiyordu.)
+#
+# Kullanım:  metrik_hukmu "<gövde>"
+#   0 = ÖLÇÜLDÜ ve eşik içinde
+#   2 = ÖLÇÜLDÜ ve AŞIM var (cron yavaş)
+#   3 = ÖLÇÜM YOK / okunamadı / tanınmayan durum  (bilinmeyen ≠ temiz)
+metrik_hukmu() {
+  local govde="$1"
+  local kod=0
+
+  if [ -z "$govde" ]; then
+    echo "⚠⚠ METRİK: gövde BOŞ — okuma yapılamadı."
+    return 3
+  fi
+
+  case "$govde" in
+    *'"metrics":'*) : ;;
+    *)
+      echo "⚠⚠ METRİK BLOĞU YOK — bu gövde ölçüm katmanı TAŞIMAYAN bir dist'ten geliyor."
+      echo "⚠⚠ 'Metrik yok' ile 'metrikler temiz' aynı şey DEĞİLDİR. Aktif sürümü doğrula."
+      return 3
+      ;;
+  esac
+
+  # ── CRON SÜRESİ
+  case "$govde" in
+    *'"cron":{"status":"ok"'*)
+      : ;;
+    *'"cron":{"status":"slow"'*)
+      echo "⚠⚠ CRON YAVAŞ — en yavaş iş eşiği aştı. Gövdedeki 'slowestJob' alanını oku."
+      echo "⚠⚠ Bu bir PERFORMANS durumudur; rollback düzeltmeyebilir ama görmezden gelinmez."
+      kod=2
+      ;;
+    *'"cron":{"status":"unknown"'*)
+      # Taze boot: işler kayıtlı ama tik gelmedi. Ne kırmızı ne yeşil.
+      echo "⚠  CRON ÖLÇÜMÜ HENÜZ BOŞ — işler kayıtlı, hiçbiri koşmadı (taze boot). Taze okuma al."
+      if [ "$kod" -eq 0 ]; then kod=3; fi
+      ;;
+    *'"cron":{"status":"unmeasured"'*)
+      echo "⚠⚠ CRON HİÇ ÖLÇÜLMÜYOR — bu bir KAPI ARIZASIDIR, sağlıklı bir hâl değil."
+      echo "⚠⚠ initializeJobs() koşmamış ya da olcumlu() sarmalayıcısı sökülmüş olabilir."
+      if [ "$kod" -eq 0 ]; then kod=3; fi
+      ;;
+    *)
+      echo "⚠⚠ CRON DURUMU TANINMIYOR — beyaz-listede olmayan bir değer geldi."
+      if [ "$kod" -eq 0 ]; then kod=3; fi
+      ;;
+  esac
+
+  # ── WS BAĞLANTI SAYISI
+  case "$govde" in
+    *'"ws":{"status":"ok"'*)
+      : ;;
+    *'"ws":{"status":"unknown"'*)
+      echo "⚠⚠ WS OKUNAMADI — soket sunucusu bu süreçte kurulmamış olabilir (0 bağlantı DEĞİL)."
+      if [ "$kod" -eq 0 ]; then kod=3; fi
+      ;;
+    *)
+      echo "⚠⚠ WS DURUMU TANINMIYOR — beyaz-listede olmayan bir değer geldi."
+      if [ "$kod" -eq 0 ]; then kod=3; fi
+      ;;
+  esac
+
+  # ── İSTEK GECİKMESİ (p95)
+  # Bu satır BİLEREK `⚠⚠` değil `ⓘ`: bilinen, gövdede ADIYLA duran ve
+  # kaynağı yazılı bir boşluktur (`scripts/metrics-rollup.ts` aynı log
+  # satırlarından gerçek p95'i hesaplar). Her deploy'da yüksek sesle bağıran
+  # kalıcı bir uyarı, operatöre uyarıları yok saymayı öğretir — ve o
+  # sağırlaşma gerçek bir aşımı yutar.
+  case "$govde" in
+    *'"request":{"status":"unmeasured"'*)
+      echo "ⓘ  p95 istek gecikmesi süreç içinde ölçülmüyor → 'npx tsx scripts/metrics-rollup.ts'"
+      ;;
+    *'"request":{"status":"ok"'*) : ;;
+    *)
+      echo "⚠⚠ İSTEK METRİĞİ DURUMU TANINMIYOR — beyaz-listede olmayan bir değer geldi."
+      if [ "$kod" -eq 0 ]; then kod=3; fi
+      ;;
+  esac
+
+  if [ "$kod" -eq 0 ]; then
+    echo "   ✓ metrikler: cron eşik içinde, WS okunabiliyor"
+  fi
+  return "$kod"
 }
 
 # Gövde soğuk mu (denetimler henüz koşmamış)? Çağıran taze okuma almalı.

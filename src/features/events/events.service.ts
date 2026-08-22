@@ -21,6 +21,7 @@ import { HttpError } from '../../core/types/error';
 import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 import { applyMutation, EconomyItemGrant } from '../memoryCore/economy.service';
 import { utcWeekKey } from '../orders/orders.service';
+import { isEffortMetric } from '../season/effort-metrics.config';
 import { getExcludedRewardUserIds } from '../user/account-link.guard';
 
 const LIVE_EVENT_LEADERBOARD_CHANNEL = 'liveEvent:leaderboard';
@@ -214,6 +215,37 @@ export async function tickEventScore(
   now: Date = new Date(),
 ): Promise<void> {
   try {
+    // 🔴 ORTAK SÖZLÜK KAPISI — BU RAYIN HİÇ TABLOSU YOKTU (2026-08-22).
+    //
+    // KUSUR: aşağıdaki sorgu `scoreMetric: metric` ile atılıyor ve
+    // `schema.prisma` → `scoreMetric String?` SERBEST STRING (enum yok).
+    // Yani "hangi eylem skor sayılır" sorusunun cevabı kısmen VERİTABANINDA
+    // duruyordu: DB'ye yazılan bir LiveEvent satırı, kodda hiçbir yerde
+    // tanımlı olmayan bir metriği skor kaynağına çevirebilirdi ve bunu
+    // sınırlayan tek satır YOKTU. Diğer iki ray (`XP_CONFIG`, `ORDER_POINTS`)
+    // en azından kendi tablolarıyla kapalıydı — bu ray tamamen açıktı.
+    //
+    // ÇÖZÜM: vokabüleri ortak sözlükle sınırla. Kapı ÇAĞIRAN tarafı bağlar;
+    // DB'deki uydurma bir `scoreMetric` artık ancak sözlükte olan bir isimle
+    // eşleşebilir, yani "yeni bir efor kaynağı" yalnız KOD değişikliğiyle
+    // doğar — DB satırıyla değil.
+    //
+    // ⚠ BUGÜN ÖDEMEYİ DEĞİŞTİRMEZ (ölçüldü): `tickEventScore`ın TÜM çağrı
+    // noktaları yalnız OMEGATSU_COMPLETE · LFA_DROP · TRADE_COMPLETE ·
+    // FIGHTARENA_BOUT geçiyor, dördü de sözlüğün İÇİNDE. Tohumlanan tüm
+    // `scoreMetric` değerleri de sözlüğün içinde (OMEGATSU_COMPLETE,
+    // TRADE_COMPLETE, null). Kapı bugün hiçbir meşru tick'i düşürmez.
+    //
+    // Flag kontrolünden ÖNCE: sözlük dışı bir ad için bayrak/DB'ye hiç
+    // gidilmez (en ucuz reddetme) ve sinyal bayrak durumundan bağımsız kalır.
+    if (!isEffortMetric(metric)) {
+      logger.warn('events.tick_unknown_metric', {
+        userId,
+        metric,
+        why: 'metrik ortak sözlükte (EFFORT_METRICS) yok — skor işlenmedi',
+      });
+      return;
+    }
     if (!(await eventsEnabled(userId))) return;
     const events = await prisma.liveEvent.findMany({
       where: { status: 'ACTIVE', active: true, scoreMetric: metric },

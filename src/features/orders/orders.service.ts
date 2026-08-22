@@ -16,12 +16,22 @@ import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 import { applyMutation } from '../memoryCore/economy.service';
+import { EffortMetric, isEffortMetric } from '../season/effort-metrics.config';
 
 export type OrderKey = 'BUSHIDO' | 'TEMPEST' | 'TETSU';
 const ORDER_KEYS: OrderKey[] = ['BUSHIDO', 'TEMPEST', 'TETSU']; // kanonik tiebreak sırası
 
-/** Metric → Order katkı puanı (küçük ağırlık; cap YOK — kolektif emek, ödül Faz 3 capped). */
-const ORDER_POINTS: Record<string, number> = {
+/**
+ * Metric → Order katkı puanı (küçük ağırlık; cap YOK — kolektif emek, ödül Faz 3 capped).
+ *
+ * 🔴 ANAHTAR TİPİ `string` DEĞİL `EffortMetric` (2026-08-22) — `XP_CONFIG` ile
+ * AYNI ortak sözlükten. `Partial<>` KASITLIDIR ve bugünün gerçeğidir: sözlükte
+ * beş metrik var, Order rayı bunların DÖRDÜNÜ ödüyor — **LOGIN bilerek DIŞARIDA**
+ * (Order katkısı "kolektif emek"tir; uygulamayı açmak emek değildir, sezon rayı
+ * onu zaten 100 HXP ile karşılıyor). `Partial` sayesinde bu eksiklik meşru kalır
+ * ama UYDURMA bir anahtar yine TS hatası verir. Değerler birebir korundu.
+ */
+export const ORDER_POINTS: Readonly<Partial<Record<EffortMetric, number>>> = {
   OMEGATSU_COMPLETE: 1,
   LFA_DROP: 2,
   TRADE_COMPLETE: 2,
@@ -116,6 +126,10 @@ export async function tickOrderContribution(
 ): Promise<void> {
   try {
     if (!(await ordersEnabled(userId))) return;
+    // 🔴 ORTAK SÖZLÜK KAPISI (2026-08-22) — sezon/etkinlik raylarıyla AYNI.
+    // `if (!points) return` KALIYOR ve gereklidir: sözlükte olan ama Order'ın
+    // ödemediği metrik (LOGIN) meşru biçimde `undefined` döner.
+    if (!isEffortMetric(metric)) return;
     const points = ORDER_POINTS[metric];
     if (!points) return;
     const state = await resolveUserOrderState(userId);

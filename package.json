@@ -16,6 +16,7 @@
     "start:worker": "node dist/workers/run-worker.js",
     "//--- DİĞER SCRIPTLER ---//": "",
     "kapi:lfa-only": "bash scripts/kapi-lfa-only.sh",
+    "kapi:asc": "set -a; [ -f secrets/asc-auth.env ] && . ./secrets/asc-auth.env; set +a; npx tsx scripts/asc-catalog-reconcile.ts",
     "build": "node --max-old-space-size=6144 ./node_modules/typescript/bin/tsc",
     "lint": "eslint . --ext .ts",
     "lint:fix": "eslint . --ext .ts --fix",

@@ -42,16 +42,76 @@ const IOS_DIR = path.resolve(
 const HXP_VIEW = path.join(IOS_DIR, 'CryptoHighway/View/Main/HighwayPassView.swift');
 const BE_SERVICE = path.resolve(process.cwd(), 'src/features/season/season.service.ts');
 
-/** `XP_CONFIG` bloğunu KAYNAKTAN okur — import etmez, çünkü alan `export` değil. */
+/**
+ * Kaynaktan YORUMLARI ayıklar — **BİR YORUM, KODU TAKLİT EDEBİLİR.**
+ * Bu depoda ölçülmüş bir sınıf: bir nöbet sınırını ham metinde arıyordu ve bir
+ * yorumun içindeki `app.use(authenticator)` metni sınırı 47 satır kaydırmıştı.
+ * `[^:]` koruması `https://` gibi URL'leri kesmemek içindir.
+ */
+function yorumsuz(src: string): string {
+  return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+}
+
+/**
+ * ÇAPA — `XP_CONFIG` bildiriminin KENDİSİ. `\s*:` sondaki iki nokta ZORUNLUDUR:
+ * çıplak `indexOf('const XP_CONFIG')` bir ÖN-EK eşleşmesidir ve `XP_CONFIG_V2`
+ * gibi bir FORK'u da yakalar (ölçüldü — aşağıya bak).
+ */
+const XP_CONFIG_CAPA = /(?:export\s+)?const\s+XP_CONFIG\s*:/;
+
+/**
+ * `XP_CONFIG` gövdesini KAYNAK METİNDEN ayıklar. SAF fonksiyon (girdi string) —
+ * böylece aşağıdaki vakum çapası onu SENTETİK girdiyle sınayabilir.
+ *
+ * ═══ 🔴 İKİ VAKUM ÖLÇÜLDÜ VE BURADA KAPATILDI (2026-08-22) ════════════════
+ * Eski gövde şuydu:
+ *     const blok = src.slice(src.indexOf('const XP_CONFIG'));
+ *     const govde = blok.slice(0, blok.indexOf('};'));
+ *
+ *  (1) ÖN-EK TUZAĞI — ÖLÇÜLDÜ: `XP_CONFIG` → `XP_CONFIG_V2` yeniden
+ *      adlandırıldı ve süit **3/3 YEŞİL** kaldı. Çünkü `'const XP_CONFIG_V2'`
+ *      metni `'const XP_CONFIG'` alt-dizisini İÇERİR; indexOf memnuniyetle
+ *      eşleşti. Yani bir tablo çatallanması (migration'ın tam olarak aldığı
+ *      biçim) nöbetin altından sessizce geçebiliyordu.
+ *
+ *  (2) `all([])` TUZAĞI — ÖLÇÜLDÜ: sembol tamamen kaldırılınca (`HXP_TABLE`)
+ *      indexOf -1 döndü, `slice(-1)` son KARAKTERİ verdi, ayıklama BOŞ dizi
+ *      üretti. İlk iki test kızardı ama üçüncüsü ("sunucudaki HER metriğin
+ *      ekranda bir satırı var") **YEŞİL GEÇTİ**: boş kümede "eşleşmeyen yok".
+ *      Hiçbir şeye bakmadan "0 sorun" demek bu deponun imzalı hata sınıfıdır.
+ *
+ * Artık ikisi de GÜRÜLTÜLÜ istisnadır — sessiz yeşil imkânsız.
+ */
+function ayikla(kaynak: string): Array<{ metric: string; xp: number; cap: number }> {
+  const src = yorumsuz(kaynak);
+  const m = XP_CONFIG_CAPA.exec(src);
+  if (!m) {
+    throw new Error(
+      '[hxp-parity] ÇAPA BULUNAMADI: kaynakta `const XP_CONFIG:` bildirimi yok. ' +
+        'Tablo taşındı/yeniden adlandırıldıysa BU ÇAPAYI GÜNCELLE — testi ' +
+        'atlatma. (Sessizce geçmek, oranların ayrışmasını görünmez kılar.)',
+    );
+  }
+  const blok = src.slice(m.index);
+  const sonu = blok.indexOf('};');
+  if (sonu < 0) {
+    throw new Error('[hxp-parity] `XP_CONFIG` bloğunun sonu (`};`) bulunamadı — biçim değişti.');
+  }
+  const satirlar = [...blok.slice(0, sonu).matchAll(
+    /(\w+):\s*\{\s*xp:\s*(\d+),\s*dailyCap:\s*(\d+)\s*\}/g,
+  )].map(r => ({ metric: r[1], xp: Number(r[2]), cap: Number(r[3]) }));
+  if (satirlar.length === 0) {
+    throw new Error(
+      '[hxp-parity] `XP_CONFIG` bulundu ama SIFIR satır ayıklandı — regex bayat. ' +
+        'BOŞ SONUÇ "sorun yok" DEĞİLDİR.',
+    );
+  }
+  return satirlar;
+}
+
+/** `XP_CONFIG` bloğunu KAYNAKTAN okur — değeri değil, DOSYAYA YAZILANI ölçer. */
 function sunucuOranlari(): Array<{ metric: string; xp: number; cap: number }> {
-  const src = fs.readFileSync(BE_SERVICE, 'utf-8');
-  const blok = src.slice(src.indexOf('const XP_CONFIG'));
-  const govde = blok.slice(0, blok.indexOf('};'));
-  return [...govde.matchAll(/(\w+):\s*\{\s*xp:\s*(\d+),\s*dailyCap:\s*(\d+)\s*\}/g)].map(m => ({
-    metric: m[1],
-    xp: Number(m[2]),
-    cap: Number(m[3]),
-  }));
+  return ayikla(fs.readFileSync(BE_SERVICE, 'utf-8'));
 }
 
 /** iOS `hxpSources` içindeki `xp: N, dailyCap: M` çiftlerini sırayla okur. */
@@ -69,6 +129,59 @@ function iosOranlari(src: string): Array<{ xp: number; cap: number }> {
 }
 
 const iosVar = fs.existsSync(HXP_VIEW);
+
+/**
+ * VAKUM ÇAPASI — dedektörün ÇALIŞTIĞINI kanıtlar, GÜNÜN DURUMUNU değil.
+ * Girdiler SENTETİKTİR: bugünkü metrik adlarından/oranlarından hiç bahsetmez,
+ * bu yüzden `XP_CONFIG` yarın tamamen değişse de bu blok aynen geçer. Bir
+ * kapının kendi kurulumuna çapalanması bu depoda bir kez düzeltmeyi
+ * CEZALANDIRMIŞTI (`expect(MOUNT_KONUMU).toBe(-1)`); o hata tekrarlanmaz.
+ */
+describe('hxp-parity ayıklayıcısı — vakum çapası (sentetik girdi)', () => {
+  const SAHTE = [
+    'export const XP_CONFIG: Record<string, { xp: number; dailyCap: number }> = {',
+    '  ALFA: { xp: 7, dailyCap: 3 },',
+    '  BETA: { xp: 9, dailyCap: 4 },',
+    '};',
+  ].join('\n');
+
+  it('geçerli bloğu okur', () => {
+    expect(ayikla(SAHTE)).toEqual([
+      { metric: 'ALFA', xp: 7, cap: 3 },
+      { metric: 'BETA', xp: 9, cap: 4 },
+    ]);
+  });
+
+  it('🔴 ÖN-EK TUZAĞI — `XP_CONFIG_V2` fork\'u ÇAPAYI KARŞILAMAZ (eskiden geçiyordu)', () => {
+    // Bu tam olarak ölçülen sessiz-yeşil senaryosudur: çıplak
+    // indexOf('const XP_CONFIG') bu metni de eşleştiriyordu.
+    expect(() => ayikla(SAHTE.replace('XP_CONFIG', 'XP_CONFIG_V2'))).toThrow(/ÇAPA BULUNAMADI/);
+  });
+
+  it('🔴 SEMBOL YOKSA GÜRÜLTÜ — boş sonuç "sorun yok" değildir (`all([])`)', () => {
+    expect(() => ayikla('export const HXP_TABLE: X = {\n  ALFA: { xp: 7, dailyCap: 3 },\n};')).toThrow(
+      /ÇAPA BULUNAMADI/,
+    );
+    expect(() => ayikla('// tablo yok\nconst baska = 1;')).toThrow(/ÇAPA BULUNAMADI/);
+  });
+
+  it('🔴 YORUM KODU TAKLİT EDEMEZ — sahte bildirim yorumdaysa GERÇEK blok okunur', () => {
+    const tuzak =
+      '/* eski hâli: const XP_CONFIG: R = { SAHTE: { xp: 999, dailyCap: 999 } }; */\n' +
+      '// const XP_CONFIG: R = { DIGER: { xp: 111, dailyCap: 111 } };\n' +
+      SAHTE;
+    expect(ayikla(tuzak)).toEqual([
+      { metric: 'ALFA', xp: 7, cap: 3 },
+      { metric: 'BETA', xp: 9, cap: 4 },
+    ]);
+  });
+
+  it('bildirim bulunur ama gövde ayıklanamazsa SESSİZ GEÇMEZ', () => {
+    expect(() => ayikla('const XP_CONFIG: R = {\n  ALFA: { xp: yanlis, dailyCap: 3 },\n};')).toThrow(
+      /SIFIR satır/,
+    );
+  });
+});
 
 describe('HXP oranı — iOS ekranı ↔ sunucu XP_CONFIG', () => {
   it('sunucu tarafı okunabiliyor ve BEŞ metrik taşıyor', () => {

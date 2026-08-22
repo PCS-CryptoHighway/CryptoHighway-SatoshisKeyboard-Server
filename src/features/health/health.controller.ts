@@ -11,6 +11,130 @@ import {
 import { getStorefrontAudit } from '../purchase/storefront-guard';
 import { checkAppleReadiness } from './health.servise';
 
+// ═══════════════════════════════════════════════════════════════════════════
+// METRİK KATMANI (2026-08-22)
+//
+// ═══ KUSUR NEYDİ ══════════════════════════════════════════════════════════
+// Sunucuda gecikme/metrik katmanı YOKTU. Ölçüldü: `p95|percentile|histogram`
+// → src/ altında KAYNAK dosyada 0 isabet (yalnız log dosyaları eşleşiyordu);
+// `wsConnections|p95RequestMs|slowestCronMs` → src/+scripts/+tests/ genelinde
+// 0 isabet. Gözlem `pm2` + bu uç ile sınırlıydı ve bu uç ne kaç soket açık
+// olduğunu ne de bir cron'un ne kadar sürdüğünü söylüyordu.
+//
+// ═══ NEDEN DİNAMİK `import`, NEDEN TEPEDE STATİK DEĞİL ════════════════════
+// Bu dosya `health.routes` → `app.ts` zincirindedir. `wssOnline` ve
+// `jobs/scheduler`ı TEPEDEN ithal etmek, ikisinin dev geçişli grafiğini
+// (activeMission.service → leaderboard/notification/memoryCore/… ve 15 iş
+// modülü) `app.ts`in MODÜL-İLKLENDİRME anına sokardı. Bu deponun kayıtlı bir
+// çökmesi tam olarak budur: `server.ts`in kendi yorumu, istekli bir named
+// import'un `backfillTradePairsForOwnedItems`i `undefined` okutan bir dairesel
+// bağımlılık doğurup boot'u çökerttiğini yazıyor (commit 23d7e2e). Bir metrik
+// OKUMASI için üretim boot sırasını değiştirmek kabul edilemez.
+// Dinamik `import()` bu deponun yerleşik deyimidir (`server.ts` storefront
+// kalkanını, `scheduler.ts` trade.pair.service'i böyle alır) ve modül zaten
+// yüklüyse require önbelleğinden döner — ilk çağrıdan sonra maliyeti yok.
+//
+// ═══ EŞİK ════════════════════════════════════════════════════════════════
+// İstek anında okunur (modül yüklenirken değil) ki sınanabilsin. En yavaş
+// cron 2 dakikayı aşarsa GÖRÜNÜR olur: dakikada bir koşan
+// `marketplace.expiredOrders` bir sonraki tik'in üstüne binmeye başladığında
+// bugün hiçbir satır bunu söylemiyordu.
+const VARSAYILAN_YAVAS_CRON_MS = 120_000;
+
+function yavasCronEsigiMs(): number {
+  const ham = Number(process.env.HEALTH_SLOW_CRON_MS);
+  return Number.isFinite(ham) && ham >= 0 ? ham : VARSAYILAN_YAVAS_CRON_MS;
+}
+
+type WsMetrik =
+  | { status: 'ok'; wsConnections: number }
+  | { status: 'unknown'; wsConnections: null; why: string };
+
+type CronMetrik =
+  | {
+      status: 'ok' | 'slow';
+      slowestCronMs: number;
+      slowestJob: string | null;
+      trackedJobs: number;
+      ranJobs: number;
+      thresholdMs: number;
+      ranAt: string | null;
+    }
+  | { status: 'unknown' | 'unmeasured'; slowestCronMs: null; trackedJobs: number; why: string };
+
+/**
+ * 🔴 OKUMA BAŞARISIZLIĞI İYİ HABERE ÇEVRİLMEZ.
+ * Modül yüklenemez ya da beklenen imzayı taşımazsa `unknown` döner — `0`
+ * DEĞİL. `0 bağlantı` sağlıklı bir ölçümdür; "okuyamadım" değildir ve ikisi
+ * aynı şekle sahip olamaz.
+ */
+async function wsMetrigiOku(): Promise<WsMetrik> {
+  try {
+    const m = await import('../../sockets/wssOnline');
+    // `as` denetlemez, SUSTURUR — dış modülün imzası ÇALIŞMA ZAMANINDA sorulur.
+    if (typeof m.aktifBaglantiSayisi !== 'function' || typeof m.wsSunucusuKurulduMu !== 'function') {
+      return { status: 'unknown', wsConnections: null, why: 'wssOnline metrik imzası yok' };
+    }
+    if (!m.wsSunucusuKurulduMu()) {
+      // 0 bağlantı ile "WS sunucusu bu süreçte hiç kurulmadı" AYNI SAYIYI
+      // üretir; ayıran tek şey bu dal.
+      return { status: 'unknown', wsConnections: null, why: 'WS sunucusu bu süreçte kurulmadı' };
+    }
+    return { status: 'ok', wsConnections: m.aktifBaglantiSayisi() };
+  } catch {
+    return { status: 'unknown', wsConnections: null, why: 'wssOnline okunamadı' };
+  }
+}
+
+async function cronMetrigiOku(esikMs: number): Promise<CronMetrik> {
+  try {
+    const m = await import('../../jobs/scheduler');
+    if (typeof m.cronMetrikOzeti !== 'function') {
+      return {
+        status: 'unmeasured',
+        slowestCronMs: null,
+        trackedJobs: 0,
+        why: 'scheduler ölçüm özeti dışa aktarılmıyor',
+      };
+    }
+    const o = m.cronMetrikOzeti();
+    // ÜÇ HÂL AYRI TUTULUR — ikisini "0 ms" diye tek sayıya ezmek, bu deponun
+    // en pahalı hata sınıfıdır (`all([])` · boş liste · exit 0).
+    if (o.izlenenIs === 0) {
+      return {
+        status: 'unmeasured',
+        slowestCronMs: null,
+        trackedJobs: 0,
+        why: 'hiçbir cron ölçüm sarmalayıcısından geçmiyor (initializeJobs koşmadı ya da sarmalayıcı söküldü)',
+      };
+    }
+    if (o.kosanIs === 0 || o.enYavasMs === null) {
+      return {
+        status: 'unknown',
+        slowestCronMs: null,
+        trackedJobs: o.izlenenIs,
+        why: 'işler kayıtlı ama henüz hiçbiri koşmadı — taze boot',
+      };
+    }
+    return {
+      status: o.enYavasMs > esikMs ? 'slow' : 'ok',
+      slowestCronMs: o.enYavasMs,
+      slowestJob: o.enYavasIs,
+      trackedJobs: o.izlenenIs,
+      ranJobs: o.kosanIs,
+      thresholdMs: esikMs,
+      ranAt: o.sonBitisIso,
+    };
+  } catch {
+    return {
+      status: 'unmeasured',
+      slowestCronMs: null,
+      trackedJobs: 0,
+      why: 'scheduler okunamadı',
+    };
+  }
+}
+
 export async function health(_req: Request, res: Response) {
   const [db, firebase, redis, activeMissionWorker, liquidationWatcher, mail, season] =
     await Promise.all([
@@ -25,6 +149,12 @@ export async function health(_req: Request, res: Response) {
 
   // Apple hazırlığı SENKRON (yalnız dosya/env okur) — Promise.all'a girmez.
   const apple = checkAppleReadiness();
+
+  // Metrik okumaları SÜREÇ-İÇİ sayaçlardır (ağ/DB yok). `initializeJobs()` ve
+  // `initWebSocketServer()` ikisi de bu süreçte koşar (`src/server.ts`), yani
+  // okunan defterler bu uca cevap veren sürecin KENDİ defterleridir.
+  const yavasEsigi = yavasCronEsigiMs();
+  const [wsMetrik, cronMetrik] = await Promise.all([wsMetrigiOku(), cronMetrigiOku(yavasEsigi)]);
 
   // Core dependencies must all be ok. Worker liveness is reported but at
   // least ONE liquidation path (worker OR watcher) must be alive — otherwise
@@ -79,8 +209,28 @@ export async function health(_req: Request, res: Response) {
   // `status` düşer. Rollback bir env değişkenini onarmaz — görünür kılmak
   // doğru davranıştır (health-verdict'in VERİ/ALTYAPI ayrımı).
   const appleOk = apple.ok;
+  // ═══ METRİK, `mail`/`season`/`apple` İLE AYNI SÖZLEŞMEDE ═════════════════
+  // HTTP 200 KALIR, `status` DÜŞER — ama YALNIZ ÖLÇÜLMÜŞ BİR AŞIMDA (`slow`).
+  //
+  // 🔴 NEDEN `unknown`/`unmeasured` ÜST `status`U DÜŞÜRMÜYOR — bilinçli, ve
+  // `storefront`/`mail` kararının TERSİ. Sebep: o iki denetim SÜREÇTEN
+  // BAĞIMSIZ koşar ve koşmamış olmaları bir arızadır. Cron ölçümü ise
+  // `initializeJobs()`e bağlıdır ve o çağrı YALNIZ `src/server.ts` boot'unda
+  // yapılır — uygulamayı doğrudan ithal eden her birim testi, her `supertest`
+  // koşusu ve her offline araç için defter haklı olarak boştur. Bunu
+  // `degraded` saymak, KUSUR OLMAYAN bir durumda kalıcı bir alarm üretirdi;
+  // kalıcı alarm ise operatöre `degraded`ı yok saymayı öğretir ve GERÇEK
+  // aşımı sağırlaştırır. Bu, sessiz kaybın uzun yoldan hâlidir.
+  //
+  // Bilinmeyen SESSİZ DE DEĞİL: `metrics.cron.status` gövdede ADIYLA görünür
+  // ve deploy kapısı (`scripts/lib/health-verdict.sh` → `metrik_hukmu`) onu
+  // YÜKSEK SESLE bildirir. O kapı GERÇEK bir boot'a karşı koşar — yani
+  // "initializeJobs koştu" varsayımı orada GEÇERLİDİR, burada değil.
+  // Emsal aynı dosyada: `season: 'planned'` GÖRÜNÜR kalır, üst `status`u
+  // boyamaz.
+  const metricsOk = cronMetrik.status !== 'slow';
   const status = allOk
-    ? (storefrontViolations > 0 || !storefrontRan || !mailOk || !seasonOk || !appleOk ? 'degraded' : 'ok')
+    ? (storefrontViolations > 0 || !storefrontRan || !mailOk || !seasonOk || !appleOk || !metricsOk ? 'degraded' : 'ok')
     : coreOk ? 'degraded' : 'error';
 
   res.status(allOk ? 200 : 503).json({
@@ -128,6 +278,33 @@ export async function health(_req: Request, res: Response) {
         : apple.status === 'sandbox'
           ? { status: 'sandbox', env: apple.env, not: apple.not, ranAt: apple.ranAt }
           : { status: 'issues', env: apple.env, eksikler: apple.eksikler, ranAt: apple.ranAt },
+    // ═══ METRİKLER — gözlem artık `pm2` + üç dize DEĞİL ═══════════════════
+    // Her metrik KENDİ `status`unu taşır ve `status` HER BLOĞUN İLK ALANIDIR:
+    // deploy kapısı bash `case` ile `*'"cron":{"status":"slow"'*` arıyor,
+    // anahtar sırası bu yüzden sözleşmenin parçasıdır.
+    metrics: {
+      ws: wsMetrik,
+      cron: cronMetrik,
+      // 🔴 `p95RequestMs` BİLEREK `null` VE `unmeasured` — UYDURULMADI.
+      //
+      // İstek süresi ZATEN ölçülüyor: `src/core/middlewares/logger.ts` her
+      // yanıtta `res.on('finish')` içinde süreyi hesaplayıp
+      // `"POST /x 200 - 8ms - ip: …"` satırını yazıyor. Eksik olan tek şey o
+      // sayının SÜREÇ İÇİNDE biriktirilmesi — ve o kanca bu değişikliğin
+      // dosya kapsamı dışındaki bir middleware'de.
+      //
+      // Buraya bir `0` ya da uydurma bir yüzdelik yazmak, bu depodaki en
+      // pahalı hata olurdu: "ölçüm hiç koşmadı" ile "gecikme iyi" AYNI ŞEKLE
+      // sahip olurdu. Onun yerine boşluk ADIYLA duruyor ve nereden
+      // ölçüleceğini söylüyor: `scripts/metrics-rollup.ts` aynı log
+      // satırlarından GERÇEK p95'i hesaplar.
+      request: {
+        status: 'unmeasured',
+        p95RequestMs: null,
+        why: 'istek süresi yalnız loga yazılıyor (src/core/middlewares/logger.ts); süreç-içi biriktirme yok',
+        source: 'scripts/metrics-rollup.ts',
+      },
+    },
     timestamp: new Date().toISOString(),
   });
 }

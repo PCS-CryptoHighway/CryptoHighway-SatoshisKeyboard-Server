@@ -1,6 +1,10 @@
 /**
  * ASC ↔ YEREL KATALOG MUTABAKATI — SALT OKUR.
  *
+ *   npm run kapi:asc     ← KANONİK YOL. Kimliği kendi source eder; yayın öncesi
+ *                          ZORUNLU kapıdır (READER_RUNBOOK.md §4k).
+ *
+ * Elle koşmak gerekirse (aynı şey):
  *   set -a && . secrets/asc-auth.env && set +a && npx tsx scripts/asc-catalog-reconcile.ts
  *
  * ═══ NEDEN VAR: KALKANIN KAYITLI KÖR NOKTASI ══════════════════════════════
@@ -12,20 +16,42 @@
  *   · `gold_tier2` ASC'de "5.000 Gold" derken sunucu 7.500 veriyordu.
  * İkisi de aylarca görünmedi çünkü hiçbir kapı ASC durumunu OKUMUYORDU.
  *
- * Bu script o kapıdır. Üç soruyu Apple'a sorar ve yerel kaynakla karşılaştırır:
+ * Bu script o kapıdır. Beş soruyu sorar ve ÜÇ kaynağı karşılaştırır
+ * (Apple ASC · repo tohumu · `catalog-prices.config.ts`):
  *   1. Apple'da olup yerelde OLMAYAN ürün var mı? (hayalet SKU)
  *   2. Yerelde olup Apple'da OLMAYAN ürün var mı? (satılamaz ürün)
  *   3. Apple'da olup SATILABİLİR DURUMDA olmayan ürün var mı? (ölü buton)
+ *   4. Apple'ın SATABİLDİĞİ ve reponun tohumladığı bir ürünün FİYAT KAYDI
+ *      eksik mi? (2026-08-17'de ÜÇ SKU'da yaşandı — aşağıda)
+ *   5. Fiyat tablosunda olup Apple'ın HİÇ TANIMADIĞI bir SKU var mı?
+ *
+ * ═══ 4. ve 5. SORU NEDEN EKLENDİ (PK-ekonomi-13) ══════════════════════════
+ * Kusur: bu script iki kaynağı (Apple ↔ tohum) karşılaştırıyordu ama ÜÇÜNCÜ
+ * kaynağa — fiyatın TEK GERÇEK KAYNAĞI olduğunu iddia eden
+ * `catalog-prices.config.ts`'e — hiç bakmıyordu. O boşluğun bedeli ÖLÇÜLDÜ:
+ * `pack.starter099` · `pack.hpremium.s1` · `pack.hpremium.s2` prod'da AKTİF
+ * ve Apple satıyorken haritada YOKTU; seeder ile backfill YALNIZ o haritayı
+ * gezdiği için yeni kurulan her ortam bu üçünü `defaultPrice 0 · P1X` doğuruyor,
+ * `backfill-store-prices.ts` de onları HİÇ düzeltmiyordu. İki tarafı da temiz
+ * olan bir SKU üçüncü tarafta sessizce fiyatsız kalabiliyordu — ve hiçbir kapı
+ * bakmıyordu. (Kaynak: aynı dosyanın kendi `🔴 2026-08-17` bloğu.)
+ *
+ * NEDEN SAYI DEĞİL KÜME KARŞILAŞTIRILIYOR: "12 = 12" eşitliği bir TAKAS'ı
+ * (bir SKU eklendi + bir SKU düştü) gizler; aracın başarısızlığı başarısıyla
+ * aynı şekle bürünür. Bu yüzden sayılar AYRI AYRI BASILIR ama hüküm KÜME
+ * FARKINDAN verilir ve eksik SKU ADIYLA yazılır.
  *
  * HİÇBİR ŞEY YAZMAZ. Yalnız GET; `ALLOW_WRITE` diye bir dalı yoktur.
  * Sır görmez: anahtar dosyadan okunur, JWT imzalanır, değer BASILMAZ.
  *
  * ⚠ İKİ SINIR — DÜRÜSTÇE YAZILIYOR, ÇÜNKÜ SÖYLEMEYEN KAPI YALAN SÖYLER:
  *
- *  1. FİYAT KARŞILAŞTIRILMAZ. ASC fiyatları `priceSchedule` ilişkisinden ayrı
- *     sorgu ister ve tier→para birimi eşlemesi ülkeye göre değişir; yanlış
+ *  1. FİYAT DEĞERİ KARŞILAŞTIRILMAZ. ASC fiyatları `priceSchedule` ilişkisinden
+ *     ayrı sorgu ister ve tier→para birimi eşlemesi ülkeye göre değişir; yanlış
  *     eşleme YANLIŞ ALARM üretir ve yanlış alarm kapıyı öldürür (bu deponun
- *     iki kez öğrendiği ders). Burada VARLIK ve DURUM denetlenir.
+ *     iki kez öğrendiği ders). Burada VARLIK ve DURUM denetlenir — 4./5. soru
+ *     da fiyatın DEĞERİNİ değil KAYDININ VARLIĞINI sorar; $4,99 mu $9,99 mu
+ *     olduğuna bu kapı ASLA karışmaz.
  *
  *  2. "YEREL" = REPO TOHUMU, PROD DB DEĞİL. Karşılaştırma
  *     `storeproduct.seed.json` + `packdefinition.seed.json` ile yapılır. Yani
@@ -41,9 +67,26 @@
 import fs from 'fs';
 import path from 'path';
 import jwt from 'jsonwebtoken';
+// ÜÇÜNCÜ KAYNAK — fiyatın "tek gerçek kaynağı". `backfill-store-prices.ts` ve
+// `src/seed/start.ts` de AYNI dosyayı okur; ikiz sözlük yaratılmıyor.
+import { USD_BY_APPLE_PRODUCT_ID } from '../src/features/store-product/catalog-prices.config';
 
 const API = 'https://api.appstoreconnect.apple.com';
 const APP_ID = process.env.ASC_APP_ID ?? '6758083635'; // com.pcs.cryptohighway
+
+/**
+ * ÖLÇÜM KIRIK MI? — kapının BAŞARISIZLIĞINI BAŞARISINDAN ayıran bayrak.
+ *
+ * KUSUR (bu turda kapatıldı): `getAll` HTTP hatasında yalnız `console.error`
+ * basıp O ANA KADAR TOPLADIĞINI döndürüyordu. Kimlik çürükse / ağ yoksa
+ * Apple tarafı BOŞ dönüyor, `yerel` ise repodan okunduğu için hep dolu —
+ * sonuç: script 12 ürünü de "🔴 SATILAMAZ — Apple'da YOK" diye raporluyordu.
+ * exit 1 doğruydu ama TEŞHİS UYDURMAYDI: Apple'da eksik ürün yoktu, ÖLÇÜM
+ * YAPILAMAMIŞTI. Sayfalama ortasında kopan bir istek ise DAHA SİNSİ — yarım
+ * liste "eksik ürün" gibi görünür. Boş/yarım liste TEMİZ DEĞİLDİR ve
+ * "SATILAMAZ" DA DEĞİLDİR; ÖLÇÜLEMEDİ'dir.
+ */
+let olcumKirik = false;
 
 function token(): string {
   const keyId = process.env.ASC_KEY_ID;
@@ -81,6 +124,7 @@ async function getAll(t: string, url: string): Promise<any[]> {
     const r: { status: number; json: any } = await get(t, next);
     if (r.status !== 200) {
       console.error(`🔴 ${next} → HTTP ${r.status}`);
+      olcumKirik = true; // yarım liste "eksik ürün" diye okunmasın — bkz. `olcumKirik`
       return out;
     }
     out.push(...(r.json?.data ?? []));
@@ -151,8 +195,28 @@ async function main(): Promise<void> {
     });
   }
 
+  // ── VAKUM KAPISI — HÜKÜMDEN ÖNCE ────────────────────────────────────────
+  // "Boş liste temiz değildir" ve boş liste "hepsi satılamaz" da değildir.
+  // Bu üç satır olmadan çürük kimlik/ağ hatası 12 UYDURMA ihlal üretiyordu.
+  if (olcumKirik || apple.size === 0) {
+    console.error(
+      `\n═══ 🔴 ÖLÇÜLEMEDİ — Apple tarafı okunamadı ` +
+        `(dönen ürün: ${apple.size}${olcumKirik ? ', en az bir istek 200 DÖNMEDİ' : ''}).\n` +
+        `    Bu TEMİZ demek DEĞİLDİR ve "ürün Apple'da yok" demek de DEĞİLDİR.\n` +
+        `    Sırayla bak: ASC_KEY_ID / ASC_ISSUER_ID doğru mu · anahtar süresi ` +
+        `dolmuş mu · ağ var mı.\n`,
+    );
+    process.exit(1);
+  }
+
   // ── RAPOR ───────────────────────────────────────────────────────────────
-  console.log(`\n═══ APPLE'DA ${apple.size} ÜRÜN · YERELDE ${yerel.size} ÜRÜN\n`);
+  // ÜÇ sayı AYRI AYRI basılır (hangi tarafın kaydığı tek bakışta görünsün),
+  // ama hüküm sayı eşitliğinden DEĞİL küme farkından verilir.
+  const fiyatliler = new Set(Object.keys(USD_BY_APPLE_PRODUCT_ID));
+  console.log(
+    `\n═══ APPLE'DA ${apple.size} ÜRÜN · YERELDE ${yerel.size} ÜRÜN · ` +
+      `FİYAT KATALOĞUNDA ${fiyatliler.size} ÜRÜN\n`,
+  );
   const hepsi = [...new Set([...apple.keys(), ...yerel.keys()])].sort();
   let ihlal = 0;
 
@@ -174,20 +238,54 @@ async function main(): Promise<void> {
       );
     } else if (!a && y) {
       ihlal++;
+      console.log(`  🔴 ${pid}\n       SATILAMAZ — yerel tohumda VAR, Apple'da YOK  (${y.not})`);
+    }
+  }
+
+  // ── 4./5. SORU — FİYAT KAYDI MUTABAKATI ─────────────────────────────────
+  // Kapsam BİLEREK DAR: yanlış alarm kapıyı öldürür (dosya başlığındaki ders).
+  //   · İHLAL-4 = Apple SATABİLİYOR **ve** repo TOHUMLUYOR **ama** fiyat kaydı
+  //     YOK. 2026-08-17'de tam olarak bu yaşandı (üç SKU). Böyle bir ürün yeni
+  //     kurulan ortamda ya `defaultPrice 0 · P1X` doğar ya da `seedStatusFor`
+  //     onu INACTIVE'e düşürür — Apple ise onu satmaya DEVAM eder. İki taraf da
+  //     ayrı ayrı "temiz" görünürken para tarafı sessizce ayrışır.
+  //   · İHLAL-5 = fiyat kaydı VAR **ama** Apple o SKU'yu HİÇ tanımıyor. Ölü
+  //     fiyat satırı: `segment.service.ts` ömür-boyu harcamayı onun üzerinden
+  //     sayar, Apple'ın hiç satamadığı bir üründen gelir varsayar.
+  // Apple'da olup repoda hiç olmayan SKU burada TEKRAR sayılmaz — yukarıdaki
+  // "HAYALET SKU" dalı onu zaten yakaladı; çift sayım paydayı şişirir.
+  const fiyatiYok = [...apple.keys()]
+    .filter(pid => SATILABILIR.has(apple.get(pid)!.durum) && yerel.has(pid) && !fiyatliler.has(pid))
+    .sort();
+  const oluFiyat = [...fiyatliler].filter(pid => !apple.has(pid)).sort();
+
+  if (fiyatiYok.length || oluFiyat.length) {
+    console.log('  ── FİYAT KATALOĞU (catalog-prices.config.ts) ─────────────');
+    for (const pid of fiyatiYok) {
+      ihlal++;
       console.log(
-        `  🔴 ${pid}\n       SATILAMAZ — yerel tohumda VAR, Apple'da YOK  (${y.not})`,
+        `  🔴 ${pid}\n       FİYATSIZ — Apple satabiliyor (${apple.get(pid)!.durum}) ve repo` +
+          ` tohumluyor, ama USD_BY_APPLE_PRODUCT_ID'de YOK`,
       );
     }
+    for (const pid of oluFiyat) {
+      ihlal++;
+      console.log(
+        `  🔴 ${pid}\n       ÖLÜ FİYAT — USD_BY_APPLE_PRODUCT_ID'de VAR, Apple bu SKU'yu` +
+          ` HİÇ tanımıyor`,
+      );
+    }
+    console.log('');
   }
 
   console.log(
     ihlal === 0
-      ? '\n═══ MUTABAKAT TEMİZ — her ürün iki tarafta da var ve Apple satabilir durumda.\n'
+      ? '\n═══ MUTABAKAT TEMİZ — her ürün ÜÇ tarafta da var ve Apple satabilir durumda.\n'
       : `\n═══ 🔴 ${ihlal} UYUŞMAZLIK — yukarıdaki 🔴 satırları.\n`,
   );
   console.log(
-    '⚠ Bu script FİYAT karşılaştırmaz (gerekçe dosya başlığında). ' +
-      'VARLIK ve DURUM denetlenir.\n',
+    '⚠ Bu script fiyatın DEĞERİNİ karşılaştırmaz (gerekçe dosya başlığında); ' +
+      'VARLIK · DURUM · FİYAT KAYDININ VARLIĞI denetlenir.\n',
   );
   process.exit(ihlal === 0 ? 0 : 1);
 }
