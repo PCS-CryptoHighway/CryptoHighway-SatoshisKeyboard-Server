@@ -266,10 +266,43 @@ export const getMemoryCoreByUserId = async (userId: string) => {
     const p1xBalance = memoryCore.poolBalances.reduce((sum, pb) => sum.plus(pb.p1xBalance), new Decimal(0));
     const p1xReserved = memoryCore.poolBalances.reduce((sum, pb) => sum.plus(pb.p1xReserved), new Decimal(0));
 
+    // 🔴 İSTEMCİ ARTIK TAHMİN ETMEZ — SUNUCU KENDİ UYGULAYACAĞI SAYIYI SÖYLER
+    // (2026-08-22).
+    //
+    // İstemci CryptoMarket parasını İKİ AYRI biçimde türetiyordu ve ikisi
+    // ayrışıyordu: gösterilen bakiye dağıtım YÜZDESİNDEN (`totalBalance *
+    // percentage / 100`, barbell kapalıyken koşulsuz 0), harcama tavanı ise
+    // MARKET havuz satırından — barbell kapalıyken TÜM bakiye.
+    //
+    // Ölçüm gösterdi ki İKİSİ DE yanlış kaynağa bakıyordu. Sunucunun fiilen
+    // uyguladığı kural (`memoryCore.strategy.ts#getAvailableMarketMargin`,
+    // `deployment.service.ts`te tx İÇİNDE zorlanıyor):
+    //     floor(Σ TÜM havuzlar × %10) − açık market marjı
+    // ve barbell KAPALIYKEN manuel emir tamamen reddediliyor (403 BARBELL_OFF).
+    //
+    // İstemci bunu HESAPLAYAMAZ: açık pozisyon marjları cüzdan payload'ında
+    // yok. Yani doğru çözüm istemcinin formülünü düzeltmek değil, TAHMİNİ
+    // ORTADAN KALDIRMAK. Bu alan, oyuncunun o an gerçekten riske atabileceği
+    // tutardır; barbell kapalıyken "0"dır çünkü hiçbir emir kabul edilmez.
+    //
+    // ⚠ Hata NON-FATAL: hesap düşerse alan `null` gider ("bilinmiyor"), cüzdan
+    // yine açılır. `null` ile `0` AYNI ŞEY DEĞİLDİR ve istemci onları ayırır.
+    let marketAvailableP1x: string | null = null;
+    try {
+      const { getAvailableMarketMargin } = await import('./memoryCore.strategy');
+      marketAvailableP1x =
+        memoryCore.strategyMode === 'BARBELL'
+          ? (await getAvailableMarketMargin(userId)).toString()
+          : '0';
+    } catch (error) {
+      logger.warn('memoryCore.marketAvailable.failed', { userId, error: String(error) });
+    }
+
     return {
       ...memoryCore,
       p1xBalance,
       p1xReserved,
+      marketAvailableP1x,
     };
   } catch (error) {
     if (error instanceof HttpError) throw error;
