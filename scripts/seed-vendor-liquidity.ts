@@ -13,9 +13,12 @@
  *    ödediği GOLD dolaşımdan çıkar (deflasyonist, güvenli).
  *  - P1X-kote pair'ler (GOLD/P1X, ITM_001/P1X) BİLİNÇLİ atlanır: vendor'un
  *    GOLD satması IAP gold paketlerini baltalar (MONEY IN).
- *  - Miktarlar sınırlı (pair başına 12 adet, 3 fiyat kademesi); tükendiğinde
- *    script yeniden çalıştırılır (idempotent: önce vendor'un açık emirlerini
- *    iptal eder, sonra taze defter kurar).
+ *  - Miktarlar sınırlı (pair başına 12 adet, 3 fiyat kademesi). Bu betik
+ *    defteri SIFIRDAN kurar (idempotent: önce açık emirleri iptal eder).
+ *    ⚠ TÜKENME ARTIK ELLE DOLDURULMUYOR — `src/jobs/vendor-restock.job.ts`
+ *    saat başı eksik kademeleri tamamlar. Bu satır bir zamanlar "tükendiğinde
+ *    script yeniden çalıştırılır" diyordu: vitrinin ömrü, birinin ssh ile
+ *    girip komut yazmasına bağlıydı ve tükeniş SESSİZDİ.
  *
  * TEMİZLİK: price=NULL kalmış eski MARKET emirleri (May dönemi, #14 öncesi)
  * eşleşme motorunda `opposite.price!` çökmesine yol açar → sistemce iptal
@@ -36,50 +39,18 @@ import {
 
 const DRY_RUN = process.env.DRY_RUN === '1';
 
-const VENDOR_ID = 'system_caravan_trader';
-const VENDOR_USERNAME = 'caravan_trader';
-const VENDOR_EMAIL = 'caravan@cryptohighway.internal';
-
-/** Item başına GOLD referans fiyatı (kademe 1). Kaynak: bootstrap-market
- *  referansları (FireMaster 35) + tier mantığı (Omegatsu geç-oyun ustası). */
-const GOLD_PRICES: Record<string, number> = {
-  // LFA ustaları (çekirdek ilerleme ekipmanı)
-  FIRE_MASTER: 35,
-  REFINE_MASTER: 40,
-  ATACK_MASTER: 45,
-  APS_MASTER: 55,
-  OMEGATSU_MASTER: 90,
-  // Crypto ekipmanı
-  KEYBOARD: 30,
-  // Aksesuarlar
-  MOMENTUM_LENS: 50,
-  PRISM_REFRACTOR: 50,
-  CRITICAL_OVERDRIVE: 60,
-  // Tüketilebilir scroll'lar
-  REFINEMENT_BOOST_SCROLL: 15,
-  REFINEMENT_COPY_SCROLL: 20,
-  // Koleksiyon silahları (ITM_*)
-  ITM_001: 25, // Chaos Blade
-  ITM_002: 8, // Maymun Kılıcı
-  ITM_003: 6,
-  ITM_004: 12,
-  ITM_005: 15,
-  ITM_006: 6,
-  ITM_007: 18,
-  ITM_008: 10,
-  ITM_009: 12,
-  ITM_010: 10,
-  ITM_011: 20,
-  ITM_013: 14,
-  ITM_015: 14,
-};
-
-/** Defter derinliği: [adet, fiyat çarpanı] — taban fiyattan yukarı kademeli. */
-const DEPTH: Array<[number, number]> = [
-  [3, 1.0],
-  [4, 1.06],
-  [5, 1.15],
-];
+// ═══ SABİTLER ARTIK BURADA DEĞİL (2026-08-22) ═════════════════════════════
+// `VENDOR_ID` / `GOLD_PRICES` / `DEPTH` bu dosyanın gövdesindeydi ve o yüzden
+// YALNIZ elle çalıştırılan bu betiğe aitti. Vitrini besleyecek cron
+// (`src/jobs/vendor-restock.job.ts`) onlara ULAŞAMAZDI; kopyalasaydı iki
+// defter doğar ve biri güncellenince öteki SESSİZCE ayrışırdı. Tek kaynak:
+import {
+  VENDOR_ID,
+  VENDOR_USERNAME,
+  VENDOR_EMAIL,
+  hedefKademeler,
+  toplamAdet,
+} from '../src/features/marketplace/vendor/vendor-liquidity.config';
 
 async function main() {
   console.log(`=== Vendor Likidite Tohumu ${DRY_RUN ? '(DRY RUN)' : ''} ===\n`);
@@ -132,12 +103,14 @@ async function main() {
   let placed = 0;
   for (const pair of pairs) {
     const code = pair.baseItem.itemCode;
-    const base = GOLD_PRICES[code];
-    if (!base) {
+    // Merdiven (adet + fiyat) TEK yerde hesaplanır: vendor-liquidity.config.
+    // Cron aynı fonksiyonu çağırır → tohum ile yeniden-stok aynı defteri kurar.
+    const kademeler = hedefKademeler(code);
+    if (!kademeler) {
       console.log(`  ? fiyat haritasında yok, atlandı: ${code}`);
       continue;
     }
-    const totalQty = DEPTH.reduce((s, [q]) => s + q, 0);
+    const totalQty = toplamAdet(kademeler);
     const quote = pair.quoteItem?.itemCode ?? pair.quoteAsset;
     console.log(`${code}/${quote} — grant ${totalQty}, kademeler:`);
 
@@ -145,17 +118,16 @@ async function main() {
       await prisma.$transaction(tx => addUserItemByCode(tx, VENDOR_ID, code, totalQty, 0));
     }
 
-    for (const [qty, mul] of DEPTH) {
-      const price = Math.max(1, Math.ceil(base * mul));
-      console.log(`  SELL ${qty} @ ${price} ${quote}`);
+    for (const { adet, fiyat } of kademeler) {
+      console.log(`  SELL ${adet} @ ${fiyat} ${quote}`);
       if (!DRY_RUN) {
         await createMarketDeployment({
           userId: VENDOR_ID,
           techNetworkId: pair.id,
           side: 'SELL',
           type: 'LIMIT',
-          quantity: qty,
-          price: String(price),
+          quantity: adet,
+          price: String(fiyat),
         });
         placed++;
       }

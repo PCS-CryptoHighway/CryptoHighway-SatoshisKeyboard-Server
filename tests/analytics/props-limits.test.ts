@@ -57,10 +57,18 @@ app.use((req, _res, next) => {
 app.use('/analytics', analyticsRouter);
 app.use(errorMiddleware);
 
+// ⚠ SONDA `unit_probe` YAZIYORDU (2026-08-22 · PK-teknik-17 ile değişti).
+// `name` artık bir BEYAZ LİSTEDEN geçiyor (`analytics.events.ts`) ve
+// `unit_probe` taksonomide yok. Ad öylece bırakılsaydı bu dosyanın BÜTÜN
+// iddiaları çürürdü — üstelik iki farklı yönde: 202 bekleyen dördü kırmızıya
+// düşerdi, 400 bekleyenler ise YANLIŞ SEBEPLE (ad reddi, props değil) yeşil
+// kalırdı. İkincisi daha tehlikeli: props kapısı ölçülmeden "ölçüldü" görünürdü.
+// `app_open` gerçek ve props'suz bir olaydır; bu dosyanın konusu ADI değil
+// PROPS'u olduğu için taşıyıcı adın gerçek olması iddiaları hiç değiştirmez.
 const post = (props: unknown) =>
   request(app)
     .post('/analytics/events')
-    .send({ platform: 'ios', appVersion: '1.0.0', events: [{ name: 'unit_probe', props }] });
+    .send({ platform: 'ios', appVersion: '1.0.0', events: [{ name: 'app_open', props }] });
 
 describe('PK-guvenlik-05 — analytics props üst sınırları', () => {
   // ── VAKUM KORUMASI ──────────────────────────────────────────────────────

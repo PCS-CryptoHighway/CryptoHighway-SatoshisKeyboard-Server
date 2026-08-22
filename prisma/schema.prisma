@@ -718,6 +718,14 @@ model PreRegistration {
   /// İstekteki kanal doğrulamada BURAYA TAŞINIR — rapor bu tabloyu okur.
   /// Taşınmasaydı yalnız "kim doğruladı" bilinir, "hangi kanal doğrulattı"
   /// bilinmezdi; oysa ölçülmesi gereken oran tam olarak odur.
+  ///
+  /// ⚠ HAM saklanır, KAPALI raporlanır (2026-08-22). Kolon `String?` çünkü
+  /// yakalanan ham iz kaybedilmemeli; ama ölçüm uzayı KAPALI: 4 kanal
+  /// (social · search · referral · direct) + `unknown`. Katlamayı
+  /// `kanonikKanal()` yapar, YAZMA anında değil OKUMA anında — böylece kanal
+  /// tablosu büyüdüğünde GEÇMİŞ kohort yeniden eşlenir. Enum kolon
+  /// seçseydik eşleşmeyen ilk değer yazıldığı an ölürdü ve "ilk kohort BİR
+  /// KEZ gelir". Kanon: pre-registration.service.ts SEMBOL KANONIK_KANALLAR.
   source    String?
 }
 

@@ -176,6 +176,60 @@ const FUNNEL_STEPS = [
   'purchase_success',
 ] as const;
 
+/**
+ * SATIN ALMA OLAY KAYIT DEFTERİ — huninin BİTTİĞİ yerden sonrası (2026-08-22)
+ *
+ * 🔴 KUSUR NEYDİ: `FUNNEL_STEPS` `purchase_success` ile BİTİYOR. Ödemenin
+ * başarısız olduğu, kullanıcının vazgeçtiği ya da StoreKit'in anlaşılmayan bir
+ * sonuç döndürdüğü hâller huninin HİÇBİR adımında yoktu. Üstelik ingest kapısı
+ * (`analytics.route.ts` → `eventSchema.name`) yalnız `/^[a-z][a-z0-9_]*$/`
+ * dayatıyor: SERBEST snake_case. Yani olay adları için ne bir enum ne de bir
+ * kayıt defteri vardı — istemci `purchase_cancel` yerine `purchase_canceled`
+ * yazsa sunucu onu sessizce kabul eder, rapor da onu sessizce GÖRMEZDİ.
+ *
+ * ⚠ NİYE AYRI BİR SABİT (FUNNEL_STEPS'e eklenmedi): `FUNNEL_STEPS` bir
+ * SIRADIR — her adım bir öncekinin alt kümesi varsayılır ve `pct` tabana
+ * bölünerek okunur. `purchase_fail`/`purchase_cancel` o sıranın devamı DEĞİL,
+ * `purchase_start`ın KARDEŞ dallarıdır. Sıraya eklemek huniyi "yüzde 100'ü
+ * aşan adım" ile bozardı. Defter ayrı durur; sıra bozulmaz.
+ *
+ * ⚠ BU LİSTE İSTEMCİDEN ÖLÇÜLEREK DOĞRULANDI, plandan kopyalanmadı: iOS'ta
+ * `grep '"purchase_[a-z_]*"'` tam bu altı adı veriyor (sırasıyla 1/5/9/3/1/1
+ * literal). Plan `purchase_start`ı saymıyordu — o olay 2026-08-22'de eklendi;
+ * eksik bırakılsa defter DOĞDUĞU GÜN eksik olurdu.
+ *
+ * ⚠ BİLİNEN ÇİFT SAYIM (bu kalemde kapatılamadı, dosya başka ajanda):
+ * `PurchaseScreen`in üç yüzeyi `purchase(_:)` nil dönünce hâlâ
+ * `purchase_fail` + `reason=client.no_transaction` yazıyor. Artık aynı iptal
+ * kaynakta `purchase_cancel` de üretiyor. İPTALİN OTORİTESİ
+ * `purchase_cancel`dir; `client.no_transaction` sebebiyle gelen
+ * `purchase_fail` ondan DÜŞÜLEREK okunmalıdır.
+ *
+ * ⚠⚠ TEK KAYNAK BORCU — AYNI DALGADA İKİNCİ BİR DEFTER DOĞDU:
+ * `src/features/analytics/analytics.events.ts` (başka bir kalem) `PARA` grubu
+ * altında bu ALTI adın AYNISINI, üstelik daha geniş bir kümeyle
+ * (`paywall_view`, `store_view`, `rewarded_ad_*` …) ve `ALLOWED_EVENTS` ingest
+ * doğrulamasıyla birlikte tanımlıyor. ÖLÇÜLDÜ: çelişki YOK — buradaki altı ad
+ * oranın strict alt kümesi (`bende olup onlarda yok: []`).
+ * İkisi de canlıya çıkarsa DEFTER İKİ TANE olur ve biri sessizce bayatlar.
+ * BORCUN KAPANIŞI (ikisi de land ettikten sonra, TEK commit'te):
+ *   `PURCHASE_EVENTS` buradan SİLİNMEZ — `analytics.events.ts`ten TÜRETİLİR:
+ *     export const PURCHASE_EVENTS = PARA.filter(e => e.startsWith('purchase_'))
+ *   `tests/analytics/purchase-taxonomy.test.ts` o türetmeyi olduğu gibi
+ *   denetlemeye devam eder (altı ad tek tek `toContain`) — yani birleşme
+ *   nöbetsiz kalmaz.
+ */
+export const PURCHASE_EVENTS = [
+  'purchase_start',
+  'purchase_success',
+  'purchase_fail',
+  'purchase_fail_post',
+  'purchase_cancel',
+  'purchase_unknown_result',
+] as const;
+
+export type PurchaseEvent = (typeof PURCHASE_EVENTS)[number];
+
 /** Plan: *"Ödeyen% ≥150 kurulum birikmeden okunmaz."* */
 export const PAYER_RATE_MIN_INSTALLS = 150;
 /** Aktivasyon için taban okuması daha erken anlamlıdır ama tek haneli

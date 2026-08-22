@@ -203,6 +203,33 @@ describe('İş dosyaları — ya ZAMANLANMIŞ ya MÜHÜRLÜ, üçüncüsü yok',
     }).toMatchObject({ yalanMuhur: [] });
   });
 
+  /**
+   * VENDOR YENİDEN-STOK ADIYLA ÇİVİLENDİ (2026-08-22).
+   *
+   * Yukarıdaki genel kapı "her iş dosyasının bir çağıranı var mı" diye sorar;
+   * bu kapı TEK BİR İŞİ adıyla arar. Neden ayrı: vitrin yeniden-stoğu bir
+   * GELİR yüzeyini (tek büyük Gold sink) ayakta tutar ve o iş scheduler'dan
+   * düşerse genel kapı YEŞİL KALIR — dosya `@mühürlü-iş` ile mühürlenerek de
+   * "kurallı" hâle getirilebilir. O yüzden iddia burada isimle sabitlenir.
+   *
+   * ⚠ İDDİA "KAYIT SAYISI ARTTI" DEĞİLDİR. Sayı iddiası kapının kendi
+   * kurulumunu ölçmesidir: bugün 17, yarın 18 — ve yanlış işin eklenmesi de
+   * o sayıyı artırır. Ölçülen şey ADIN VARLIĞI ve İMPORT ZİNCİRİDİR.
+   */
+  it('🔴 VENDOR RESTOCK scheduler defterinde ADIYLA var (import + çağrı)', () => {
+    const dosya = path.join(JOBS, 'vendor-restock.job.ts');
+    expect(fs.existsSync(dosya)).toBe(true); // vakum: iş dosyası gerçekten var
+    expect(disaAcilanlar(fs.readFileSync(dosya, 'utf-8'))).toContain('processVendorRestock');
+
+    // İmport zinciri: modül yüklenmezse `cron.schedule` hiç doğmaz.
+    expect(schedulerKodu).toMatch(/from '\.\/vendor-restock\.job'/);
+    // Ve gerçekten ÇAĞRILIYOR — import edilip kullanılmayan bir sembol
+    // koşmayan bir iştir (update-item-supply vakasının ikizi).
+    expect(schedulerKodu).toMatch(/processVendorRestock\s*\(/);
+    // Kayıt UTC — diğer 16 kaydın tamamı gibi.
+    expect(schedulerKodu).toMatch(/'20 \* \* \* \*'/);
+  });
+
   it('MÜHÜRLÜ dosya GERÇEKTEN var — kapı boş kümede yeşil kalmıyor', () => {
     // Vakum koruması: mühür mekanizmasının kendisi sınanabilir olmalı.
     const muhurlu = isDosyalari.filter(d => MUHUR.test(fs.readFileSync(d, 'utf-8')));

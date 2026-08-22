@@ -4,9 +4,14 @@
  *
  *   POST /analytics/events  → auth'lu, batch ≤50, kendi rate-limit'i.
  *
- * Event adları snake_case; çekirdek taksonomi: app_open, screen_view,
- * lfa_session_start, lfa_session_end, trade_submit, trade_filled,
- * purchase_success, purchase_fail, login, signup, tutorial_step.
+ * Event adları snake_case VE bir BEYAZ LİSTEDEN geçer — tek gerçek kaynak
+ * `analytics.events.ts` SEMBOL `ALLOWED_EVENTS`. (Bu yorum eskiden taksonomiyi
+ * kendi içinde SAYIYORDU: "app_open, screen_view, lfa_session_start,
+ * lfa_session_end, trade_submit, trade_filled, purchase_success, purchase_fail,
+ * login, signup, tutorial_step". Liste hiçbir şeyi ZORLAMIYORDU ve çürümüştü —
+ * `lfa_session_*` ve `tutorial_step` bu ucun tablosuna HİÇ yazılmıyor
+ * (o kanal `FunnelTelemetry` → `UiErrorLog`), buna karşılık canlıda yazılan
+ * 40+ ad burada hiç geçmiyordu. Yorumda tutulan taksonomi taksonomi değildir.)
  * İstemci userId GÖNDEREMEZ — req.user.uid'den yazılır (spoof edilemez).
  */
 
@@ -18,6 +23,7 @@ import { HttpError } from '../../core/types/error';
 import logger from '../../core/config/logger';
 import { assertNoPii } from '../../core/validation/pii-gate';
 import { analyticsQueue } from './analytics.queue';
+import { isAllowedEvent } from './analytics.events';
 
 const router = Router();
 
@@ -107,12 +113,38 @@ const propsSchema = z
     }
   });
 
+/* ─────────────────────────────────────────────────────────────────────────
+ * OLAY ADI BEYAZ LİSTESİ (2026-08-22 · PK-teknik-17)
+ *
+ * KUSUR NEYDİ: `name` üzerindeki TEK koruma aşağıdaki snake_case regex'iydi
+ * — "biçim doğru olsun", ANLAM hakkında hiçbir şey. Taksonomi diye bir şey
+ * yoktu: her çağrı yeri kendi adını icat edebiliyordu ve sunucu hepsini 202
+ * ile kabul ediyordu. Bu, aynı ANIN üç ayrı adla yazılmasına yol açmıştı
+ * (`purchase_success` · `founder_offer_purchase_success` ·
+ * `event_pack_purchase`) ve `funnel.service.ts` `payerRate`i yalnız
+ * birincisini okuduğu için oyunun en pahalı satın alması huninin payına HİÇ
+ * girmiyordu. Gelir vardı, ölçüde yoktu.
+ *
+ * NEDEN BURADA: kapı `name`in KENDİ şemasına takılır, gövdenin içine
+ * gömülmez — böylece 400 sebebi tek bir alanda toplanır ve `props`
+ * kapılarıyla (yukarıdaki boyut + PII) karışmaz.
+ *
+ * ⚠ SIRA ÖNEMLİ: `.refine` regex'ten SONRA gelir. Zod, taban şema
+ * başarısızsa refinement'ı hiç koşmaz — yani biçimsiz bir ad "taksonomide
+ * yok" değil, "snake_case değil" diye reddedilir; hata mesajı sebebi
+ * karıştırmaz.
+ *
+ * ⚠ KUSURLU AD MESAJA YAZILMAZ. `props` PII kapısının aynı kuralı: zod
+ * `message`i hata gövdesine ve loglara akar; reddedilen dizeyi oraya
+ * kopyalamak, kapıyı kurarken ikinci bir sızıntı yolu açardı.
+ * ───────────────────────────────────────────────────────────────────────── */
 const eventSchema = z.object({
   name: z
     .string()
     .min(1)
     .max(64)
-    .regex(/^[a-z][a-z0-9_]*$/, 'event name must be snake_case'),
+    .regex(/^[a-z][a-z0-9_]*$/, 'event name must be snake_case')
+    .refine(isAllowedEvent, { message: 'event name is not in the analytics taxonomy' }),
   props: propsSchema.optional(),
   sessionId: z.string().max(64).optional(),
   // N-17 — kurulum kimliği; oran hesabının ön koşulu (bkz. Prisma yorumu).

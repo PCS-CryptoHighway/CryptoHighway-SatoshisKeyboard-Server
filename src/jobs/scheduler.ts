@@ -16,6 +16,7 @@ import { reconcileEvents } from '../features/events/events.service';
 import { grantMonthlyStipend } from '../features/vip/vip.service';
 import { settleDueConvergences } from '../features/orders/orders.service';
 import { processTmeRoll } from './tme-roll.job';
+import { processVendorRestock } from './vendor-restock.job';
 // LFA cycle reset is now handled by lfa-leaderboard-reward.worker.ts cron jobs
 
 // Plan §60 PASS 15 — Pro tab AKTİF; marketplace cron'ları (24h stats /
@@ -358,6 +359,41 @@ export const initializeJobs = () => {
     '*/15 * * * *',
     async () => {
       await processTmeRoll();
+    },
+    { timezone: 'UTC' },
+  );
+
+  // VENDOR YENİDEN-STOK — saat başı :20 (2026-08-22).
+  //
+  // Vitrin (`caravan_trader`) oyunun tek büyük Gold sink'i ve stoğu bugüne
+  // kadar YALNIZCA elle çalıştırılan bir seed betiğiyle doluyordu: son adet
+  // satılınca raf sessizce boşalıyor, ne hata ne log çıkıyordu. Bu kayıt o
+  // eli otomatikleştirir; iş `remainingQty`ye bakar (vendor emirlerinin
+  // `expiresAt`i YOK, raf yalnız satışla boşalır).
+  //
+  // NEDEN SAATTE BİR: iş idempotent ve eksik yoksa yalnız iki okuma sorgusu
+  // yapar; ama satış yapar (item grant + emir). Dakika başı koşmak defterde
+  // ard arda parça emirler biriktirirdi. Saatlik ritim, boş raf ömrünü
+  // "birisi fark edene kadar"dan ≤60 dakikaya indirir.
+  // :20 seçimi çakışma içindir — 00/05/15/30/45 dakikaları zaten dolu.
+  cron.schedule(
+    '20 * * * *',
+    async () => {
+      try {
+        const r = await processVendorRestock();
+        // 🔴 DÖNÜŞ DEĞERİ OKUNUR. `ok:false` "0 ilan kondu" ile aynı şekle
+        // sahiptir; ayıran tek şey bu dal. Koşulsuz "completed" loglamak,
+        // leaderboard işinde bir günün sessizce kaybolmasına yol açmıştı.
+        if (!r.ok) {
+          logger.error('cron:vendor.restock.incomplete', r);
+        } else if (r.konanIlan > 0) {
+          logger.info('cron:vendor.restock.completed', r);
+        }
+      } catch (err) {
+        logger.error('cron:vendor.restock.failed', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
     },
     { timezone: 'UTC' },
   );
