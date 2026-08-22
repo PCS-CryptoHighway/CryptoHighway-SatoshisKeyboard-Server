@@ -182,6 +182,9 @@ export class AppleStoreAdapter implements IStoreAdapter {
         // Apple bunu ZATEN gönderiyor; buraya kadar taşınmıyordu.
         priceMilliunits: transactionInfo.price,
         priceCurrency: transactionInfo.currency,
+        // Aynı gerekçe: Apple bunu ZATEN gönderiyor, buraya kadar taşınmıyordu.
+        // Abonelik bitişi artık TAHMİN değil, İMZALI gerçek.
+        expiresAtMs: transactionInfo.expiresDate,
         isTest: transactionInfo.environment === Environment.SANDBOX,
       };
     } catch (error: any) {

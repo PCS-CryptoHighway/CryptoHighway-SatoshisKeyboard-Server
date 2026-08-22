@@ -24,6 +24,17 @@ export interface IValidationResult {
   priceMilliunits?: number;
   /** ISO 4217 — `priceMilliunits` ile birlikte anlamlıdır. */
   priceCurrency?: string;
+  /**
+   * APPLE'IN İMZALI DÖNEM BİTİŞİ (ms) — `JWSTransactionDecodedPayload.expiresDate`.
+   *
+   * `priceMilliunits` ile BİREBİR aynı hikâye: Apple bunu ZATEN gönderiyor ama
+   * bu arayüz taşımıyordu, dolayısıyla abonelik bitişi sunucuda `setMonth` ile
+   * TAHMİN ediliyordu ve ay sonlarında gün taşırıyordu.
+   *
+   * Abonelik DIŞI üründe (consumable/non-renewing) Apple bunu göndermez →
+   * `undefined`. `undefined` "bilinmiyor"dur, "şimdi" DEĞİL.
+   */
+  expiresAtMs?: number;
 }
 
 export interface ISubscriptionDetails {

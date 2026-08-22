@@ -1,4 +1,5 @@
 import prisma from '../../core/config/db';
+import { addMonthsUTC } from './grant/month-index';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import logger from '../../core/config/logger';
@@ -100,9 +101,13 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
       isAutoRenewing = subDetails.autoRenewing;
     } else {
       // Fallback: calculate expiry based on plan duration
+      //
+      // 🔴 AYNI KUSURUN İKİZİ (2026-08-22): burada da `setMonth` vardı ve
+      // ay sonlarında gün taşırıyordu (31 Ocak + 1 ay → 3 Mart). Sağlayıcı
+      // bitişi vermediğinde bile tahminimiz TAKVİME uymalı; kırpma kuralı
+      // `month-index.ts#addMonthsUTC`te tek yerde yaşıyor.
       if (subscriptionPlan.duration === 'MONTHLY') {
-        expiresAt = new Date();
-        expiresAt.setMonth(expiresAt.getMonth() + 1);
+        expiresAt = addMonthsUTC(new Date(), 1);
       }
     }
 

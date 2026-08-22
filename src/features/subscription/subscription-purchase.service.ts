@@ -8,6 +8,7 @@ import { PaymentProvider, SubscriptionGrantReason, SubscriptionStatus } from '@p
 import { getSecureContext } from '../../core/config/context';
 import { ensurePermission } from '../../core/services/permission.service';
 import { grantTierRewards, GrantSummary, TierLevel } from './grant/subscription-grant.service';
+import { addMonthsUTC } from './grant/month-index';
 import { anchorForIndex } from './grant/month-index';
 
 /**
@@ -126,11 +127,28 @@ export const purchaseSubscription = async (data: {
     const originalTransactionId =
       validationResult.originalTransactionId || validationResult.transactionId;
 
-    // Abonelik detaylarını al (expiry date için)
+    // ═══ ABONELİK BİTİŞİ: TAHMİN DEĞİL, İMZALI GERÇEK (2026-08-22) ═══
+    //
+    // 🔴 Buradaki iki satır `expiresAt.setMonth(getMonth() + 1)` idi ve JS'te
+    // `setMonth` AY SONU KIRPMASI YAPMAZ: 31 Ocak + 1 ay → "31 Şubat" → 3 Mart.
+    // Ölçüldü (2026-01-01→2029-12-31, 1.461 gün): **27 günde** sapıyor, toplam
+    // **37 fazla gün**, en büyüğü **+3 gün**. Sapmanın yönü HER ZAMAN oyuncunun
+    // lehine — hak süresi sessizce UZUYOR, yani ödenmemiş gün teslim ediliyor.
+    //
+    // ⚠ VE BU SINIF BU DEPODA ZATEN TEŞHİS EDİLMİŞTİ: `grant/month-index.ts`
+    // aynı tuzağı yazıyla belgeliyor ("26.304 vakada 313 bozuk") ve ay sonu
+    // kırpmasıyla çözmüştü — ama çözüm o fonksiyonun İÇİNE gömülüydü, bu yüzden
+    // aynı tuzak burada İKİNCİ KEZ kuruldu. Çözüm artık paylaşılan bir sembol.
+    //
+    // SIRALAMA: (1) Apple'ın İMZALI `expiresDate`i varsa O kullanılır — tahmin
+    // etmek yerine ölçmek. (2) Yoksa kırpmalı ay aritmetiği. Sağlayıcı bitiş
+    // göndermeyen bir üründe (ya da Google yolunda) davranış eskisi gibi kalır,
+    // yalnız gün taşması olmaz.
     let expiresAt: Date | null = null;
     if (subscriptionPlan.duration === 'MONTHLY') {
-      expiresAt = new Date();
-      expiresAt.setMonth(expiresAt.getMonth() + 1);
+      expiresAt = validationResult.expiresAtMs
+        ? new Date(validationResult.expiresAtMs)
+        : addMonthsUTC(new Date(), 1);
     }
 
     // UserSubscription oluştur

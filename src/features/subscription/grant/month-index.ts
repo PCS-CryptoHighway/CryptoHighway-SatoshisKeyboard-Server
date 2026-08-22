@@ -81,15 +81,33 @@ export function computeMonthIndex(anchor: Date, now: Date): number {
  * bir sonraki ay index+1 üretecek şekilde kurulur — sayaç monoton devam eder,
  * eski hayatın log'larıyla çakışmaz.
  */
-export function anchorForIndex(now: Date, index: number): Date {
-  // ⚠ `setMonth` GÜN TAŞIRIR: 31 Ağustos'ta setMonth(-2) → "31 Haziran" → 1 Temmuz.
-  // Bu, `computeMonthIndex` ile round-trip'i bozuyordu (ölçüm: 1096 gün × 24
-  // index = 26.304 vakada **313 bozuk**). Ay sonu kırpması ile 0'a iner.
-  const y = now.getUTCFullYear();
-  const m = now.getUTCMonth() - index;
+/**
+ * AY EKLE/ÇIKAR — AY SONU KIRPMALI, UTC (2026-08-22'de tek sembole çıkarıldı).
+ *
+ * ⚠ `setMonth` GÜN TAŞIRIR: 31 Ocak + 1 ay → "31 Şubat" → 3 Mart. Bu davranış
+ * bu dosyada ZATEN teşhis edilmişti (`computeMonthIndex` round-trip'i bozuyordu:
+ * 1096 gün × 24 index = 26.304 vakada **313 bozuk**) ve ay sonu kırpmasıyla
+ * çözülmüştü — ama çözüm `anchorForIndex`in İÇİNE gömülüydü, yani AYNI TUZAK
+ * abonelik bitiş tarihinde ikinci kez kuruldu.
+ *
+ * Ölçüldü (2026-08-22, 2026-01-01→2029-12-31, 1.461 gün): `setMonth` ile
+ * kırpmalı hesap **27 günde** ayrışıyor, toplam **37 fazla gün**, en büyük
+ * sapma **+3 gün** (31 Ocak → 3 Mart). Sapmanın yönü HER ZAMAN oyuncunun
+ * lehine — yani hak süresi sessizce UZUYOR.
+ *
+ * Aynı düzeltmeyi ikinci kez İCAT ETMEK yerine, var olanı PAYLAŞIYORUZ.
+ */
+export function addMonthsUTC(d: Date, n: number): Date {
+  const y = d.getUTCFullYear();
+  const m = d.getUTCMonth() + n;
   const sonGun = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
   return new Date(
-    Date.UTC(y, m, Math.min(now.getUTCDate(), sonGun),
-      now.getUTCHours(), now.getUTCMinutes(), now.getUTCSeconds(), now.getUTCMilliseconds()),
+    Date.UTC(y, m, Math.min(d.getUTCDate(), sonGun),
+      d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds(), d.getUTCMilliseconds()),
   );
+}
+
+export function anchorForIndex(now: Date, index: number): Date {
+  // Gövde `addMonthsUTC`e devredildi — kırpma kuralı TEK yerde yaşasın.
+  return addMonthsUTC(now, -index);
 }

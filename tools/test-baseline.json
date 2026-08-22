@@ -95,13 +95,19 @@
     "2026-08-22 · abonelik metin paritesi — taban 1588 → 1601. store-promise-parity nöbeti",
     "subs.* kartlarını çiviliyordu ama subsTut.* (öğreti) ve SubscriptionCompareStrip",
     "(satın alma ekranı, SABİT KODLU) kapsam dışıydı; 8 satırın 7si TIER_GRANTStan",
-    "sapıyordu. +19 test, 4/4 mutasyon."
+    "sapıyordu. +19 test, 4/4 mutasyon.",
+    "",
+    "2026-08-22 · abonelik bitişi takvime uyar — taban 1601 → 1609. setMonth ay sonu kırpması",
+    "YAPMAZ (31 Ocak + 1 ay → 3 Mart) ve hak süresi sessizce uzuyordu; ölçüldü: 1.461 günün",
+    "27si sapıyor, 37 fazla gün, en büyük +3. Aynı sınıf month-index.tste ZATEN teşhis",
+    "edilmişti → çözüm addMonthsUTC adıyla paylaşıldı. Apple imzalı expiresDate artık taşınıyor.",
+    "5/5 mutasyon; ilk kural BOŞTU (regex parantez içinde durup + 1e ulaşamıyordu) → sertleşti."
   ],
   "kirmiziTest": 11,
   "kirmiziSuit": [
     "tests/store/store.buy.test.ts",
     "tests/store/store.item.bid.test.ts"
   ],
-  "enAzGecen": 1601,
+  "enAzGecen": 1609,
   "guncellendi": "2026-08-21"
 }
