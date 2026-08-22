@@ -92,7 +92,17 @@ async function getActiveSeason(now: Date) {
       startsAt: { lte: now },
       endsAt: { gt: now },
     },
-  });
+    // 🔴 BELİRLENİMSİZ SEÇİM KAPATILDI (2026-08-22).
+    // `processSeasonRollover` iki LİMİTSİZ `updateMany` koşturuyor: penceresi
+    // `now`u kapsayan TÜM SCHEDULED sezonlar aynı anda ACTIVE olur. İki ACTIVE
+    // sezon varsa `orderBy`sız `findFirst` hangisini döneceğini SÖYLEMEZ —
+    // Postgres satır sırası garanti değildir. Aynı istek iki farklı sezon
+    // dönebilir: oyuncunun ilerlemesi, ödülü ve premium şeridi el değiştirir.
+    //
+    // Deponun kapattığı emsallerle aynı sınıf (`grantAnchorOf` determinizmi,
+    // aylık grant satır seçimi): eşitlikte deterministik bir sıra ŞARTTIR.
+    // En GEÇ başlayan kazanır — devir anında yeni sezon eskisini yener.
+    orderBy: [{ startsAt: 'desc' }, { id: 'asc' }],
 }
 
 /**
@@ -349,8 +359,19 @@ export async function getSeasonHome(userId: string, now: Date = new Date()): Pro
       //
       // İstemci bunu bilemez: `premiumPackKey`in satılabilirliğini yalnız
       // sunucu (kalkan) bilir. Ayrı alan, ayrı gerçek.
+      // 🔴 ARŞİV SEZONDA CTA ÖLÜDÜR (2026-08-22).
+      // Bu ifade `isArchived`e BAKMIYORDU ve tek koruması `isPackBlocked`ti.
+      // Ama kalkan YALNIZ `active: true` paketleri tarar; bitmiş sezonun
+      // paketi devirde `active: false` yapılır → kalkanın kümesine HİÇ
+      // girmez → `isPackBlocked` false döner → arşiv sezonun ekranında
+      // satın alma CTA'sı ÇİZİLİR ve basıldığında satılamaz bir ürüne gider.
+      // Sezon 1 arşivi bugün tam bu durumda (pass `active:false`).
+      // Kalkanın kör noktası: "bir şeyin engellenmemiş olması, satılabilir
+      // olduğu anlamına gelmez" — engellenmemiş olabilir çünkü hiç bakılmamıştır.
       premiumPurchasable:
-        season.premiumPackKey != null && !isPackBlocked(season.premiumPackKey),
+        !isArchived &&
+        season.premiumPackKey != null &&
+        !isPackBlocked(season.premiumPackKey),
       archived: isArchived,
     },
     progress: {
