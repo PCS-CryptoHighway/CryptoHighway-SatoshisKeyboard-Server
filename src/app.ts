@@ -51,7 +51,7 @@ import notificationRouter from './features/notification/notification.route';
 import rewardRouter from './features/reward/reward.route';
 import subscriptionRouter from './features/subscription/subscription.route';
 import subscriptionWebhookRouter from './features/subscription/subscription.webhook.route';
-import uiLogRouter from './features/ui-log/ui-log.route';
+import uiLogRouter, { uiLogBodyGuard } from './features/ui-log/ui-log.route';
 import uiLogPrivateRouter from './features/ui-log/ui-log.private.route';
 import avatarRouter from './features/avatar/avatar.route';
 import lfaRouter from './features/lfa/lfa.route';
@@ -110,6 +110,16 @@ app.use(helmet({
   crossOriginEmbedderPolicy: false,
 }));
 app.use(loggerMiddleware);
+// PK-güvenlik-07 (2026-08-22) — `/logs` GÖVDE TAVANI. SIRA ZORUNLUDUR: bu satır
+// global `express.json()`DAN ÖNCE gelmelidir. body-parser gövdeyi bir kez
+// ayrıştırınca `req._body` işaretler ve sonraki ayrıştırıcı çekilir — yani İLK
+// AYRIŞTIRICI KAZANIR. Aynı sınır `ui-log.route.ts` içine `router.use(...)` ile
+// konsaydı NO-OP olurdu: router bu satırdan çok sonra çalışır, gövde çoktan
+// 100kb'lık global varsayılanla okunmuş olurdu.
+// Mount YOLA BAĞLIDIR (`/logs`): aşağıdaki global ayrıştırıcı ve onun 100kb
+// varsayılanı diğer public uçlar (`/market`, `/analytics`, `/auth` …) için
+// AYNEN durur — bu daraltma yalnız kimliksiz log ucunu kapsar.
+app.use('/logs', uiLogBodyGuard);
 app.use(express.json());
 app.use(bigIntInterceptor);
 // Y-09 — her istekte Accept-Language → req.locale ('en'|'tr'); içerik dönen

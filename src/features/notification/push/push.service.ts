@@ -1,5 +1,5 @@
 import { DeliveryStatus } from '@prisma/client';
-import logger from '../../../core/config/logger';
+import logger, { maskSecret } from '../../../core/config/logger';
 import {
   FcmMessage,
   FcmResponse,
@@ -158,7 +158,19 @@ const updateDeliveryResults = async (
 
       // 2. Eğer token ölüyse, veritabanından sil (Temizlik)
       if (isDeadToken && delivery.token) {
-        logger.warn(`[PushService] Removing dead token: ${delivery.token}`);
+        // GÜVENLİK (2026-08-22): burada ham FCM cihaz token'ı MESAJ STRING'İNE
+        // interpole ediliyordu (`Removing dead token: ${delivery.token}`) ve
+        // application-*.log dosyalarına düz metin düşüyordu. Transport'a eklenen
+        // anahtar-tabanlı redaksiyon bu sınıfı GÖREMEZ — sır anahtarın değeri
+        // değil, mesajın kendisiydi. Çözüm interpolasyonu SÖKMEK: token META'ya,
+        // sha256-ilk-8 parmak iziyle geçer (device.service.ts `mask()` emsali).
+        // `tokenHash` adı bilerek seçildi: redaksiyonun sonek muafiyetine (`hash$`)
+        // takılır, yani parmak izi kendi korumamız tarafından silinmez.
+        logger.warn('[PushService] Removing dead token', {
+          tokenHash: maskSecret(delivery.token),
+          deliveryId: delivery.id,
+          errorCode,
+        });
         promises.push(
           prisma.deviceToken.deleteMany({
             where: { token: delivery.token },

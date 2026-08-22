@@ -449,6 +449,82 @@ adı "multiplier" olduğu hâlde EKLENEN bir değerdir).
 GİRİYOR` (1.000 combo + level 10 ⇒ **1.700 P1X**). Düz çarpana çevrilirse o
 test 70.000 görüp kırılır.
 
+## 4j · 🔴 **YAYIN ÖNCESİ ZORUNLU KAPI — `npm run kapi:lfa-only`** (2026-08-22)
+
+**NE:** Yayın butonuna basmadan ÖNCE tek komut koşulur:
+
+```
+npm run kapi:lfa-only
+```
+
+Çıkış **0** ise gate canlıda kapalıdır. Çıkış **1** ise iki şeyden biridir ve
+çıktı hangisi olduğunu açıkça yazar: `🔴 İHLAL` (bir uç canlıda açık) ya da
+`🔴 ÖLÇÜLEMEDİ` (bakılamadı — **temiz demek değildir**).
+
+**NİYE ÖNEMLİ:** `LFA_ONLY_LAUNCH` bayrağı beş ucu mount etmemeye yarıyor:
+`/offers` · `/trades` · `/v3/exchange` · `/v3/prompts` · `/photon`. İlk ikisi
+P2P para yolu (**ONCHAIN_IN** — gerçek kripto; App Store ban riski). Kodda
+bayrak güvenli varsayılanla duruyor (`process.env.LFA_ONLY_LAUNCH !== 'false'`)
+ve `tests/app/lfa-only-mount.test.ts` beş mount'un da gate arkasında olduğunu
+çiviliyor. **Ama bunların hepsi kod iddiasıdır.** Prod env'inde tek bir
+`LFA_ONLY_LAUNCH=false` satırı ya da eski bir process, aynı kodu gate AÇIK
+koşturur. Prod tarafında bugüne dek **hiçbir nöbet yoktu**.
+
+### 🔴 BU KAPININ İLK TASARIMI ÖLÇÜLDÜ VE ÇÖPE GİTTİ
+
+İlk reçete *"token'sız curl at, 404 bekle"* diyordu. Canlıya salt-okur curl
+atıldı: beş ucun **hepsi 401** döndü — `/lfa` de, **hiç var olmayan uydurma bir
+yol da**. Sebep `src/app.ts`te görünüyor: `app.use(authenticator)` bu uçların
+hepsinden önce mount ediliyor, yani token'sız istek rotalamaya hiç varmıyor.
+Böyle bir kapı gate kapalıyken de açıkken de aynı 401'i görür — *aracın
+başarısızlığı başarısıyla aynı şekle sahiptir.* Bu yüzden ölçüm **kimlikli**
+yapılıyor ve kapı hüküm vermeden önce **kendini iki kez sınıyor**:
+
+- **VAKUM-1** — uydurma bir yol sorulur, **404 dönmeli**. Dönmezse "hepsi 404 =
+  temiz" okuması geçersizdir → `ÖLÇÜLEMEDİ`.
+- **VAKUM-2** — `GET /lfa/badge` sorulur, **200 dönmeli**. Dönmezse token
+  çürüktür → `ÖLÇÜLEMEDİ`. *(Reçetenin önerdiği `/lfa` kökü **bayat**:
+  `lfa.route.ts` yalnız `/badge` ve `/debug` tanımlar, kök mükemmel bir
+  token'la bile 404 döner.)*
+
+İkisi birlikte 404'ün DE 200'ün DE ulaşılabilir olduğunu kanıtlar; ancak o
+zaman "beş uç 404" gerçek bir ölçümdür.
+
+### ADIM ADIM
+
+1. Depo kökünde: `npm run kapi:lfa-only`
+2. Kimlik gerekiyor. Sıra şudur, ilki tutarsa gerisi denenmez:
+   - `CHW_ID_TOKEN=<firebase ID token> npm run kapi:lfa-only` (elinde token varsa)
+   - yoksa script kendisi mint eder: `secrets/firebase-admin-key.json` +
+     Firebase web API anahtarı (`FIREBASE_API_KEY` env → `.env` →
+     iOS `GoogleService-Info.plist`).
+3. Çıkış 1 ve metin `🔴 İHLAL` ise: sunucuda env düzeltilip `pm2 restart all`.
+   ```
+   ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app
+   cd /home/ubuntu/CryptoHighwayServer && nano .env   # LFA_ONLY_LAUNCH satırını SİL
+   pm2 restart all
+   ```
+   Satırı silmek yeterlidir — kod `'false'` DIŞINDAKİ her değeri "gate açık
+   kalsın" diye okur.
+
+### DOĞRULAMA
+
+Beklenen son satır:
+
+```
+== GATE KAPALI ve ÖLÇÜLDÜ == 5/5 uç 404 · 404 ulaşılabilir (VAKUM-1) · kimlik geçerli (VAKUM-2)
+```
+
+Kapının kendi hükmü dört senaryoyla sınandı (yerel taklit sunucu):
+her yola 401 → `ÖLÇÜLEMEDİ` · çürük token → `ÖLÇÜLEMEDİ` · gate kapalı →
+`exit 0` · `/offers` açık → `İHLAL exit 1`.
+
+### BANA NE SÖYLE
+
+Çıktının son satırını ve `EXIT=` değerini aynen yapıştır.
+
+---
+
 ## 📋 BENDE OLANLAR — TEK BAKIŞTA (2026-08-17, hepsi ÖLÇÜLDÜ)
 
 > Dördü kaldı. **Yalnız biri tarayıcı işi**, üçü **birer cümle**.

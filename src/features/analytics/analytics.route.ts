@@ -20,13 +20,69 @@ import { analyticsQueue } from './analytics.queue';
 
 const router = Router();
 
+/* ─────────────────────────────────────────────────────────────────────────
+ * props ÜST SINIRLARI (2026-08-22 · PK-guvenlik-05)
+ *
+ * KUSUR NEYDİ: `props` alanı `z.record(z.unknown())` idi — anahtar SAYISI,
+ * değer UZUNLUĞU ve toplam BOYUT için hiçbir kapı yoktu. Kardeş alanların
+ * hepsi sınırlıyken (`name` .max(64)+regex · `sessionId`/`installId` .max(64)
+ * · `events` .max(50)) tek serbest alan buydu. `ingestLimiter` SAYI sınırlar,
+ * BOYUT değil: 30 batch × 50 event, her biri ~100kb'a kadar props taşıyabilir
+ * ve tek üst sınır `express.json()`ın varsayılan 100kb'ıydı. Yani bir
+ * istemci dakikada 150 MB'lık `Json` sütunu yazdırabilirdi; üstelik
+ * `z.unknown()` iç içe nesne/dizi de kabul ettiği için şekli de serbestti.
+ *
+ * TAVAN NEDEN BU SAYILAR — ÖLÇÜLDÜ, uydurulmadı (2026-08-22):
+ * `/analytics/events` ucunun BÜTÜN kod tabanında TEK üreticisi var
+ * (`AnalyticsManager.flush()`; RN'de üretici yok, `FunnelTelemetry` başka
+ * uca gider). O üretici olayı zaten iki kapıdan geçiriyor:
+ *   • `AnalyticsManager.gate` → `safe.count < maxProps` (maxProps = 8)
+ *   • `AuthTelemetry.acceptToken` → `raw.count <= 32` (anahtar VE değer)
+ * Yani bugünkü istemcinin YAPISAL tavanı: 8 anahtar · 32 karakter değer ·
+ * en kötü hâlde 561 bayt JSON. Gözlenen gerçek şekiller çok daha dar:
+ * props taşıyan 18 `track()` çağrısının HEPSİ tek anahtarlı, en geniş şekil
+ * `trackPurchase` (product+kind+price+cur+extra = 5 anahtar).
+ *
+ * Buradaki tavan o ölçümün ÜSTÜNE konur (anahtar 1,5× · değer 3,75× ·
+ * bayt 3,6× pay). Sebep depo diliyle: "ölçmek için konan kapı ÖLÇÜMÜ
+ * ÖLDÜRMEMELİ" — sınır bugün canlıda gönderilen bir olayı 400'e düşürseydi
+ * huninin alt yarısı sessizce kaybolurdu. Pay, PK-surec-10'un ekleyeceği
+ * `paywall_view`/`purchase_start` props'ları için de yer bırakır.
+ *
+ * ⚠ Bu tavanlar istemci kapısına GÜVENMEZ, onu YEDEKLER: istemci kapısı
+ * kaldırılsa/atlansa (jailbreak, elle atılan istek) sunucu yine reddeder.
+ * ───────────────────────────────────────────────────────────────────────── */
+const MAX_PROP_KEYS = 12;
+const MAX_PROP_KEY_LEN = 64; // kardeş alanlarla aynı ölçek (`name`, `sessionId`)
+const MAX_PROP_VALUE_LEN = 120;
+/** UTF-16 `.length` DEĞİL: depolanan şey BAYTTIR, ölçüsü de bayt olmalı. */
+const MAX_PROPS_BYTES = 2048;
+
+/**
+ * `z.unknown()` KALDIRILDI. Değer artık kapalı bir kümedir: string · sayı ·
+ * boolean. İç içe nesne/dizi REDDEDİLİR — istemci zaten `[String: String]`
+ * gönderiyor, iç içe şekil yalnız kaçak bir çağrı noktasından ya da elle
+ * atılan bir istekten gelir ve `Json` sütununu sınırsız derinleştirir.
+ */
+const propsSchema = z
+  .record(
+    z.string().min(1).max(MAX_PROP_KEY_LEN),
+    z.union([z.string().max(MAX_PROP_VALUE_LEN), z.number().finite(), z.boolean()]),
+  )
+  .refine(p => Object.keys(p).length <= MAX_PROP_KEYS, {
+    message: `props accepts at most ${MAX_PROP_KEYS} keys`,
+  })
+  .refine(p => Buffer.byteLength(JSON.stringify(p), 'utf8') <= MAX_PROPS_BYTES, {
+    message: `props must serialize to at most ${MAX_PROPS_BYTES} bytes`,
+  });
+
 const eventSchema = z.object({
   name: z
     .string()
     .min(1)
     .max(64)
     .regex(/^[a-z][a-z0-9_]*$/, 'event name must be snake_case'),
-  props: z.record(z.unknown()).optional(),
+  props: propsSchema.optional(),
   sessionId: z.string().max(64).optional(),
   // N-17 — kurulum kimliği; oran hesabının ön koşulu (bkz. Prisma yorumu).
   installId: z.string().max(64).optional(),

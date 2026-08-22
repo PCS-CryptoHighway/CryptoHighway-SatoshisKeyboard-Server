@@ -17,7 +17,7 @@
  *  - tickSeasonXp FIRE-AND-FORGET: oyun yollarına sıfır etki — hata asla taşmaz.
  */
 
-import { Prisma } from '@prisma/client';
+import { Prisma, PaymentProvider } from '@prisma/client';
 import { assertLinkedAccount } from '../user/account-link.guard';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
@@ -625,6 +625,123 @@ export async function claimAll(
 // ── PREMIUM PASS GRANT (purchase.service köprüsü) ────────────────────────────
 
 /**
+ * `PurchaseIncident.stage` — YETİM SEZON PAKETİ. `/admin/kpi` açık-borç
+ * panosu `stage`e göre kırılım basar; sabit burada yaşar ki hem yazan hem
+ * okuyan aynı dizeyi kullansın (elle yazılan iki dize sessizce ayrışır).
+ */
+export const SEASON_ORPHAN_PACKKEY_STAGE = 'season_orphan_packkey';
+
+/** Açık-borç satırının `errorCode`u — provider GERÇEKTEN okunabildiğinde. */
+const ORPHAN_ERR = 'SEASON_ORPHAN_PACKKEY';
+/** …ve okunamadığında. Bilinmeyen, BİLİNMİYOR diye işaretlenir. */
+const ORPHAN_ERR_PROVIDER_YOK = 'SEASON_ORPHAN_PACKKEY_PROVIDER_UNRESOLVED';
+
+/**
+ * 🔴 LOG BİR DEFTER DEĞİLDİR (2026-08-22).
+ *
+ * ═══ KUSUR ═══════════════════════════════════════════════════════════════
+ * `grantSeasonPremiumByPackKey` yetim bir `__premium_pass` anahtarında
+ * `logger.error('season.premium.orphanPackKey')` basıp `return` ediyordu.
+ * Log'un içeriği doğruydu ve hiçbir işe yaramıyordu; şöyle görünüyordu:
+ *   · satın alma akışı BAŞARIYLA devam ediyor — hemen öncesinde
+ *     `purchase.pack.granted` zaten "başarı" olarak basılmış,
+ *   · `Purchase` satırı COMPLETED yazılıyor (para alınmış, kayıt yeşil),
+ *   · `PurchaseIncident` defteri BOŞ kalıyor.
+ * Sonuç: "para alındı, premium açılmadı" anı SORGULANAMIYOR. `/admin/kpi`
+ * açık-borç panosu 0 gösteriyor, destek talebinde eşleştirilecek satır yok,
+ * kaç oyuncunun başına geldiği SAYILAMIYOR.
+ *
+ * Karşı emsal aynı depoda duruyordu: `purchase.service.ts` defteri YALNIZ
+ * `catch (createError)` dalında dolduruyor (`stage: 'grant_failed'`). Yani
+ * defter SADECE throw yolunda yazılıyordu — bu dal throw ETMEDİĞİ için
+ * defterde hiç görünmüyordu.
+ *
+ * ═══ NEDEN `tx.` — ve neden bu, purchase.service'in `prisma.` KURALINI
+ *     ÇİĞNEMEZ ═══════════════════════════════════════════════════════════
+ * Oradaki kural şudur: "grant `$transaction`ı GERİ ALINDIĞINDA kayıt da
+ * silinmesin diye `prisma.` kullanılır" — ve orası rollback'in KESİN olduğu
+ * `catch` dalıdır; `tx.` orada zaten imkânsızdır.
+ * BURASI TAM TERSİ: bu dal throw ETMİYOR, işlem COMMIT ediyor, `Purchase`
+ * satırı YAZILIYOR. `prisma.` yazılsaydı dış işlem başka bir sebeple geri
+ * alındığında "olay var, satın alma yok" HAYALET satırı doğardı — üstelik
+ * purchase.service'in kendi `catch`i AYRICA bir `grant_failed` satırı
+ * yazacağı için aynı işlem İKİ kez defterlenirdi. Kayıt, ölçtüğü satın
+ * almayla AYNI ölçekte durmalı: aynı işlem, aynı akıbet.
+ *
+ * ═══ `provider` UYDURULMAZ, OKUNUR ═══════════════════════════════════════
+ * Fonksiyon imzasında provider yok (imzayı değiştirmek çağıranı da
+ * değiştirmek demekti). Ama `Purchase` satırı AYNI işlemde ve BU çağrıdan
+ * ÖNCE yaratılıyor (`_processPurchaseTransaction` → `tx.purchase.create` →
+ * PACK dalı → burası), yani gerçek değer OKUNABİLİR. Okunamazsa
+ * uydurulmaz: `errorCode` ve `payloadJson.providerResolved` bunu AÇIKÇA
+ * söyler. (Şema `provider`ı zorunlu tutuyor ve enum'da UNKNOWN yok; o
+ * yüzden kolon bir değer taşımak ZORUNDA — ama okuyan hiçbir zaman onu
+ * ölçülmüş sanmaz.)
+ *
+ * ═══ SATIN ALMA İPTAL EDİLMEZ ════════════════════════════════════════════
+ * Throw yok, `return` korunur: oyuncunun ZATEN verilmiş Gold/item'ı geri
+ * alınmaz. Yalnız KARŞILIKSIZ KALAN kısım deftere düşer.
+ */
+async function defterleYetimSezonPaketi(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  packKey: string,
+  transactionId: string,
+): Promise<void> {
+  // AYNI işlemde, BU çağrıdan önce yazılmış satın alma satırı. `Purchase`
+  // benzersizliği `[provider, transactionId]` ÇİFTİ üzerindedir — yani
+  // `transactionId` tek başına unique DEĞİL; `findUnique` kullanılamaz.
+  const satinAlma = await tx.purchase.findFirst({
+    where: { transactionId },
+    orderBy: { createdAt: 'desc' },
+    select: { provider: true, originalTransactionId: true },
+  });
+
+  try {
+    await tx.purchaseIncident.create({
+      data: {
+        userId,
+        provider: satinAlma?.provider ?? PaymentProvider.APPLE,
+        transactionId,
+        originalTransactionId: satinAlma?.originalTransactionId ?? null,
+        productRef: packKey,
+        stage: SEASON_ORPHAN_PACKKEY_STAGE,
+        errorCode: satinAlma ? ORPHAN_ERR : ORPHAN_ERR_PROVIDER_YOK,
+        errorMessage:
+          `premiumPackKey='${packKey}' ile eşleşen SeasonDefinition YOK. ` +
+          'Ödeme alındı ve paketin Gold/item kısmı verildi; PREMIUM ŞERİT AÇILMADI. ' +
+          'Telafi: eşleşen sezon seed edilip premium elle açılır ya da iade edilir.',
+        payloadJson: {
+          grant: 'season_premium_pass',
+          packKey,
+          // 🔴 Yukarıdaki `provider` ÖLÇÜLDÜ MÜ, yoksa şema zorunlu tuttuğu
+          // için mi dolduruldu — okuyan bunu ayırt edebilmeli.
+          providerResolved: satinAlma != null,
+        } as Prisma.InputJsonValue,
+      },
+    });
+  } catch (defterHatasi) {
+    // ⚠ DEFTER YAZIMI ASIL AKIŞI DÜŞÜREMEZ. Buradan throw edilseydi dış
+    // `$transaction` geri alınır ve oyuncunun ZATEN VERİLMİŞ Gold'u da
+    // silinirdi: bir kayıt tutma girişimi, tuttuğu kaydın konusundan daha
+    // büyük bir zarar üretirdi.
+    //
+    // DÜRÜSTLÜK NOTU: yutmak her hâlde kurtarmaz. Hata DB katında oluştuysa
+    // Postgres işlemi zaten "aborted" durumdadır ve commit patlar — o zaman
+    // purchase.service'in `catch`i devreye girip `prisma.` ile bir
+    // `grant_failed` satırı yazar; yani borç YİNE deftere düşer. Yutmanın
+    // gerçekten kurtardığı hâl, DB'ye hiç gitmeyen istemci-katı hatasıdır
+    // (yanlış alan/şekil) — orada satın alma sağ kalır.
+    logger.error('season.premium.orphanIncidentWriteFailed', {
+      userId,
+      packKey,
+      transactionId,
+      err: String(defterHatasi),
+    });
+  }
+}
+
+/**
  * Doğrulanmış IAP → premium şerit aç (idempotent). purchase.service PACK grant
  * dalından çağrılır; paket anahtarı `<seasonCode>__premium_pass` biçiminde bir
  * sezonun premiumPackKey'iyle eşleşirse premium=true yazılır. Season pack
@@ -657,6 +774,11 @@ export async function grantSeasonPremiumByPackKey(
     // `return` ile tamamen sessizdi.
     if (packKey.endsWith('__premium_pass')) {
       logger.error('season.premium.orphanPackKey', { userId, packKey, transactionId });
+      // 🔴 LOG YETMEZ — BORÇ DEFTERE DÜŞER (2026-08-22; tam gerekçe
+      // `defterleYetimSezonPaketi` başında). Log dönerli bir dosyada kaybolur;
+      // `PurchaseIncident` ise `/admin/kpi` açık-borç panosunun okuduğu tek
+      // kaynaktır. Satın alma İPTAL EDİLMEZ: aşağıdaki `return` korunur.
+      await defterleYetimSezonPaketi(tx, userId, packKey, transactionId);
     }
     return; // sezon paketi değil — normal PACK
   }

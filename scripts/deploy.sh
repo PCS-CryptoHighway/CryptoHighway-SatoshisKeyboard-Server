@@ -22,6 +22,37 @@
 #  3. Eski dist, yeni dist DOĞRULANANA kadar yaşar (takas deseni, rm önce değil).
 #  - `git add -A` yasak (bu script git'e yazmaz, yalnız çeker).
 #
+# ═════════════════════════════════════════════════════════════════════════════
+# KURTARILAN BİLGİ — `scripts/deploy-prod.sh`ten devralındı (2026-08-22)
+#
+# O dosya İKİNCİ bir deploy yoluydu ve komutlarını uzak kabuğa STRING olarak
+# gönderiyordu (`ssh_run "… npm run build …"`). Bu kanonik script'in en pahalı
+# dersini HİÇ öğrenmemişti: sunucuda build. Yol mühürlendi, ama başlığındaki
+# beş tuzak GERÇEKTEN yaşanmış bilgiydi ve kaybolamazdı — buraya taşındı.
+# Tam gövde git'te durur: blob 6e6b4cd (commit 2575b51).
+#
+#  T1. `npx prisma generate` ATLANIRSA client yeni kolonu bilmez → çalışma
+#      zamanında "column does not exist". MIGRATION TEK BAŞINA YETMEZ; ikisi
+#      ayrı adımdır. (Bu yüzden S2 koşulsuzdur ve S3'ten ÖNCE gelir.)
+#  T2. Sunucuda ÇIPLAK `tsc` belleği tüketip derlemeyi öldürür. `npm run build`
+#      heap'i 6144MB'a ayarlar — ve o heap 911MB'lık üretim makinesine SIĞMAZ.
+#      Bu yüzden build DAİMA Mac'te (adım 2/6), sunucuya yalnız rsync gider.
+#  T3. `dist/` silinmeden yeniden derlenirse SİLİNMİŞ dosyaların derlenmiş hâli
+#      ortada kalır ve eski kod çalışmaya devam eder. Burada iki yerde birden
+#      kapalı: Mac'te `rm -rf dist`, aktarımda `rsync --delete`.
+#  T4. devDependencies kurulu değilse derleme SESSİZCE patlar — `typescript`
+#      devDeps'tedir. `npm ci --omit=dev` ile deploy EDİLEMEZ.
+#  T5. Çalışma ağacı kirliyse `git pull` çakışır ve deploy yarıda kalır. Aynı
+#      sınıf 2026-08-16'da üretimde yaşandı (bkz. S1 başlığı: izlenmeyen bir
+#      kopya pull'u ABORT etti, script "Updating…" bastı, deploy yarım kaldı).
+#
+# ÖN KOŞUL — bu script çalışmadan ÖNCE, ikisi de SALT-OKUNUR:
+#   npx tsx scripts/audit-underwater-positions.ts       (kaç pozisyon likide olur?)
+#   npx tsx scripts/audit-harvested-open-positions.ts   (kaç fazla ödeme var?)
+# Deploy'un canlı etkisini RAKAMLA verirler. Sayıları görmeden deploy kararı
+# verilmez.
+# ═════════════════════════════════════════════════════════════════════════════
+#
 set -euo pipefail
 
 SERVER=ubuntu@api.cryptohighway.app

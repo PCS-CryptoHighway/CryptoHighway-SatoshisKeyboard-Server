@@ -24,8 +24,11 @@
  * yavaşlama, kullanıcıya timeout olarak dönmeden önce burada görünür.
  *
  * KULLANIM (sunucuda çalışmalı — Redis ve Firebase admin erişimi gerekir):
- *   npx tsx scripts/verify-signup.ts
- *   npx tsx scripts/verify-signup.ts --base https://api.cryptohighway.app
+ *   npx tsx scripts/verify-signup.ts --execute
+ *   npx tsx scripts/verify-signup.ts --base https://api.cryptohighway.app --execute
+ *   npm run verify:signup -- --execute
+ *
+ * ⚠ `--execute` ZORUNLUDUR (2026-08-22) — gerekçesi aşağıda SONDA KAPISI'nda.
  */
 
 import admin from '../src/core/config/firebase';
@@ -68,6 +71,53 @@ const steps: StepResult[] = [];
 function argValue(flag: string): string | undefined {
   const i = process.argv.indexOf(flag);
   return i >= 0 ? process.argv[i + 1] : undefined;
+}
+
+/* ─── SONDA KAPISI (2026-08-22) ──────────────────────────────────────────────
+ *
+ * KUSUR NEYDİ: bu script adında "verify" taşır ama gerçek bir hesap YARATIR
+ * (Firebase kaydı + `POST /users` ile DB satırı) ve sonunda `prisma.user
+ * .deleteMany` ile siler. Dosyada `process.argv` GEÇİYORDU ama sembolü
+ * `argValue(flag)` — yalnız bayrağın DEĞERİNİ okuyan bir yardımcı; korkuluk
+ * DEĞİL. Yani `npx tsx scripts/verify-signup.ts` yazan biri, ne yazdığını
+ * bilmeden canlı Firebase projesinde hesap açıp siliyordu.
+ *
+ * NASIL GÖRÜNÜRDÜ: çoğu zaman hiç görünmezdi — script kendi izini temizler.
+ * Görünür hâli ancak 7. adımdan SONRA bir kesinti olduğunda ortaya çıkar:
+ * `finally` bloğu bir "leftovers" uyarısı basar ve canlıda sonda hesabı kalır.
+ *
+ * NEDEN BU ÇÖZÜM — ve neden verify-rewards.ts'ten FARKLI:
+ *   • Kapı bayraktır, DATABASE_URL host kontrolü DEĞİLDİR. Bu script tasarımı
+ *     gereği ÜRETİME karşı koşar (bkz. başlıktaki `--base https://api…` ve
+ *     temizlikteki SCAN gerekçesi: "bu script üretimde de koşar"). Host'a
+ *     "yerel olmalı" demek aleti tamamen öldürürdü — kusuru değil, ölçümü
+ *     kaldırmak olurdu. Burada korunması gereken şey HEDEF değil NİYETTİR.
+ *   • Kapı main()'in TAMAMINI kapsar. YARATMA ile TEMİZLİK aynı kapının
+ *     ardındadır; ayırmak yasaktır — yalnız silmeyi kapatan bir "salt-okur"
+ *     mod, açtığı hesabı silemeden çıkar ve prod'da çöp hesap bırakırdı.
+ *     Düzeltme yeni sızıntı doğuramaz.
+ *   • KURU ÇALIŞTIRMA MODU YOK, bilerek: 1-5. adımlar tek başlarına "kayıt
+ *     çalışıyor" diyemez; hesabın gerçekten doğduğu an 7. adımdır. Yarım
+ *     koşup yeşil basan bir sonda vakum başarıdır — kapı olmamaktan kötüdür.
+ *
+ * DESEN EMSALİ: scripts/audit-storefront-integrity.ts → `const APPLY`.
+ * NÖBET: tests/scripts/dogrulama-scriptleri-salt-okunur.test.ts
+ * ────────────────────────────────────────────────────────────────────────── */
+const EXECUTE = process.argv.includes('--execute');
+
+if (!EXECUTE) {
+  console.error('\nSALT-OKUR MOD — sonda KOŞMADI, hiçbir hesap açılmadı.');
+  console.error(
+    'Bu script salt-okur değildir: GERÇEK bir Firebase hesabı ve DB satırı yaratır,\n' +
+      'sonra siler. Yaratma ile temizlik aynı kapının ardındadır — yarım koşu\n' +
+      'üretimde çöp hesap bırakır. Bu yüzden niyet açıkça yazılmalıdır:\n',
+  );
+  console.error('  npx tsx scripts/verify-signup.ts --execute');
+  console.error(
+    '  npx tsx scripts/verify-signup.ts --base https://api.cryptohighway.app --execute',
+  );
+  console.error('  npm run verify:signup -- --execute\n');
+  process.exit(1);
 }
 
 async function step<T>(name: string, fn: () => Promise<T>): Promise<T> {

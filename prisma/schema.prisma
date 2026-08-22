@@ -3347,3 +3347,38 @@ model ContentTranslation {
   @@unique([entityType, entityId, locale, field])
   @@index([entityType, locale])
 }
+
+// ═══ MÜHÜR — HALKA (RING) KURULMADI, BİLEREK (2026-08-22) ═══════════════════
+// Bu şemada `UserRingState` YOKTUR; `deepestIndex` · `crossedNow` alanları da
+// yoktur. Bu bir EKSİK DEĞİL, tartılmış bir KARARDIR ve burada yazılıdır ki
+// bir sonraki denetim şemayı `UserRingState` diye taradığında SESSİZLİK değil
+// HÜKÜM bulsun — "hiç düşünülmemiş" ile "tartılıp ertelenmiş" aynı şekle
+// (0 isabet) sahiptir.
+//
+// ÖLÇÜM (2026-08-22): `UserRingState|deepestIndex|crossedNow|getRingState`
+// → src/ + prisma/ + tests/ üzerinde 0 isabet; iOS deposunda da 0.
+// VAKUM KONTROLÜ: `grep -c '^model ' prisma/schema.prisma` = 129 → tarama
+// gerçekten koştu, "0" aracın kör olmasından değil.
+//
+// NİYE ŞİMDİ KURULMUYOR: halka tek başına bir tablo değil, bir ZİNCİRDİR —
+// monotonik yazım (`GREATEST`), yalnız-sunucu geçiş anı, kullanıcı-başına
+// idempotency ve iOS çapasının devri. Zincirin yarısı (şemada duran ama
+// hiçbir servisin yazmadığı bir tablo) hiç yoktan KÖTÜDÜR: sonraki denetim
+// onu "kurulmuş" sayar ve tören yanlış yerden beslenir.
+//
+// 🔴 BUGÜN CANLI OLAN KUSUR — halkanın YOKLUĞU sessiz değildir. iOS'ta iki
+// tören oyuncuya açık bir "İLK" beyanı yapar (`pnl.first.fall` = "THE FIRST
+// FALL", `pnl.first.edge` = "THE FIRST EDGE") ve çapaları CİHAZ YERELİDİR
+// (`hasSeenFirstLiquidation` · `hasSeenFirstTriumph`). Sonuç iki yönde de
+// yanlış: (A) yeniden kurulum / ikinci cihaz, aynı hesap → oyuncuya "İLK
+// DÜŞÜŞ" İKİNCİ KEZ denir; (B) aynı cihazda ikinci hesap → gerçekten ilk
+// düşüşünü yaşayan oyuncu töreni HİÇ görmez. Mührün tamamı:
+// `CryptoHighway/Components/Animations/PnLCelebrationOverlay.swift`,
+// `RealizeSpec.firstHurt` tanımı.
+//
+// KALDIRMA KOŞULU (bu mühür ancak şu üçü BİRLİKTE indiğinde silinir):
+//   1. `model UserRingState` + kullanıcı-başına benzersiz `userId` + `deepestIndex`
+//   2. yazım YALNIZ monotonik (`GREATEST(...)`) — geri gitme imkânsız
+//   3. geçiş anı ("ilk kez şimdi") YALNIZ sunucuda üretilir; iOS onu yerel
+//      aynaya TOHUM olarak alır (çevrimdışı tören susmasın — sessiz kayıp).
+// Nöbet: `tests/user/ring-state.test.ts` bu mührü ve üç koşulu ölçer.

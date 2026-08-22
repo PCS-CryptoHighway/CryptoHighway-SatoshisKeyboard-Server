@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { getPrices, getChart, getTickers, getCoinInfo } from './market.service';
+import { firstQuery } from '../../core/http/query';
 
 /** GET /market/prices — tüm coinlerin anlık fiyatları */
 export const getPricesHandler = async (_req: Request, res: Response, next: NextFunction) => {
@@ -14,8 +15,24 @@ export const getPricesHandler = async (_req: Request, res: Response, next: NextF
 /** GET /market/chart?symbol=BTC&interval=1D — fiyat grafiği */
 export const getChartHandler = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const symbol = (req.query.symbol as string) || 'BTC';
-    const interval = (req.query.interval as string) || '1D';
+    // PK-teknik-07 (2026-08-22) — KUSUR: burada `(req.query.symbol as string)`
+    // duruyordu. `as` bir DENETİM değil bir İDDİADIR; derlenmiş JS'te yoktur.
+    // `?symbol=BTC&symbol=ETH` Express'te DİZİ üretir, iddia onu susturur,
+    // dizi `getChart`e geçer ve ilk satırdaki `symbol.toUpperCase()` patlar →
+    // errorMiddleware HttpError olmayanı 500'e yükseltir. Bu rota app.ts'te
+    // `app.use(authenticator)`dan ÖNCE mount edildiği için 500 KİMLİKSİZ
+    // üretilebiliyordu. `firstQuery` cast yerine çalışma-zamanı daraltması
+    // yapar (core/http/query.ts).
+    //
+    // `??` DEĞİL `||`: boş dize (`?symbol=`) bugün de `||` ile 'BTC'ye
+    // düşüyor. `||` korunduğunda çalışan hiçbir girdinin davranışı değişmez,
+    // yalnız çöken girdiler düzelir. Gerekçe tablosu query.ts başlığında.
+    //
+    // interval'e NORMALIZE UYGULANMAZ: market.service.ts '1m' (dakika/tick)
+    // ile '1M' (ay/CoinGecko) ayrımını CASE ile yapar — blanket upper/lower
+    // o iki yolu çakıştırır.
+    const symbol = firstQuery(req.query.symbol) || 'BTC';
+    const interval = firstQuery(req.query.interval) || '1D';
     const chart = await getChart(symbol, interval);
     res.json({ data: chart });
   } catch (error) {

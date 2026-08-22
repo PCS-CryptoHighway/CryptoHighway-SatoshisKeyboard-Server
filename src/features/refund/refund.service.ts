@@ -1,5 +1,5 @@
 import prisma from '../../core/config/db';
-import logger from '../../core/config/logger';
+import logger, { maskSecret } from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import { PaymentProvider, PurchaseStatus, PurchaseType, RefundReason } from '@prisma/client';
@@ -465,7 +465,19 @@ export const processGoogleRefund = async (
   notificationType: number,
 ): Promise<RefundResult | null> => {
   try {
-    logger.info('refund.google.start', { purchaseToken, productId, orderId, notificationType });
+    // GÜVENLİK (2026-08-22): bu üç çağrı Google Play `purchaseToken`ını DÜZ METİN
+    // logluyordu. purchaseToken canlı bir yetkilendirme sırrıdır — Google Play
+    // Developer API'sinde satın almayı sorgulamaya/iptale yeter; log dosyasına
+    // düşmesi kalıcı sızıntıdır. Artık sha256-ilk-8 parmak izi geçiyor: aynı
+    // token'ın üç satırı hâlâ birbirine bağlanabilir, sırrın kendisi çıkmaz.
+    // `orderId` ve `productId` AYNEN kalır — destek ve mutabakat onlarla yürür;
+    // kör redaksiyon telafiyi imkânsızlaştırırdı.
+    logger.info('refund.google.start', {
+      purchaseTokenHash: maskSecret(purchaseToken),
+      productId,
+      orderId,
+      notificationType,
+    });
 
     // Purchase'ı transactionId veya originalTransactionId ile bul
     const purchase = await prisma.purchase.findFirst({
@@ -480,7 +492,10 @@ export const processGoogleRefund = async (
     });
 
     if (!purchase) {
-      logger.warn('refund.google.purchase_not_found', { purchaseToken, orderId });
+      logger.warn('refund.google.purchase_not_found', {
+        purchaseTokenHash: maskSecret(purchaseToken),
+        orderId,
+      });
       return null;
     }
 
@@ -493,7 +508,11 @@ export const processGoogleRefund = async (
       notificationType,
     });
   } catch (error) {
-    logger.error('refund.google.error', { error, purchaseToken, orderId });
+    logger.error('refund.google.error', {
+      error,
+      purchaseTokenHash: maskSecret(purchaseToken),
+      orderId,
+    });
     throw error;
   }
 };

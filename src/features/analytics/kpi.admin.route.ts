@@ -14,6 +14,13 @@ import { computeFunnel } from './funnel.service';
 
 const router = Router();
 
+/**
+ * Açık-borç DETAY listesinin tavanı. Sayımlar (`toplam`/`acik`/`asamaSayaci`)
+ * bu tavandan ETKİLENMEZ — tavan yalnız yanıtın şişmesini engeller. Kesilen
+ * kısım `acikKayitGosterilmeyen` ile AÇIKÇA bildirilir.
+ */
+const ACIK_BORC_LISTE_TAVANI = 50;
+
 router.get('/kpi', async (req, res, next) => {
   try {
     const expected = process.env.ADMIN_API_SECRET;
@@ -45,8 +52,33 @@ router.get('/kpi', async (req, res, next) => {
         // doğdu ve "para alındı, ürün yok" anını kaydediyor — ama KAYIT TUTUP
         // BAKMAMAK, kayıt tutmamakla aynı şeydir. Bu oturumun kendi eleştirisi
         // buydu: "veri var, tüketen yok."
+        //
+        // 🔴 `stage` FİLTRESİ YOK — VE BU BİLİNÇLİDİR (2026-08-22).
+        // Sorgu bir `where: { stage: { in: [...] } }` taşısaydı, yeni bir
+        // kopma noktası doğduğunda (bugün: `season_orphan_packkey`) satır
+        // yazılır ama pano onu GÖRMEZDİ: "kayıt var, gösteren yok"un ikinci
+        // sürümü. Liste açık kaldığı sürece her yeni `stage` kendiliğinden
+        // `asamaSayaci`ya düşer. Buraya filtre eklemek isteyen önce
+        // `tests/purchase/season-orphan-incident.test.ts` içindeki "pano
+        // TANIMADIĞI stage'i de sayar" iddiasını okumalıdır.
         prisma.purchaseIncident.findMany({
-          select: { resolvedAt: true, createdAt: true, stage: true },
+          select: {
+            resolvedAt: true,
+            createdAt: true,
+            stage: true,
+            // 🔴 SAYMAK YETMEZ, EŞLEŞTİRİLEBİLİR OLMALI (2026-08-22).
+            // Pano eskiden yalnız SAYI basıyordu: `acik: 3` gören operatör
+            // hangi oyuncu, hangi ürün, hangi Apple işlemi olduğunu
+            // bilemiyordu — yani iade/telafi YAPILAMIYORDU. Şemanın kendi
+            // sözü şudur: "iade ve eşleştirme `transactionId` ile yapılır."
+            // O alan panoda yoksa defterin operasyonel değeri sıfırdır.
+            transactionId: true,
+            originalTransactionId: true,
+            userId: true,
+            productRef: true,
+            errorCode: true,
+            payloadJson: true,
+          },
         }),
         // 🔴 `_sum` YETMEZ (2026-08-19). Eski hâli `_count` + `_sum` alıyordu ve
         // `live.purchases` şunu basıyordu: **{ completed: 9, revenueUsd: 0 }**.
@@ -110,6 +142,12 @@ router.get('/kpi', async (req, res, next) => {
             (en, i) => (en == null || i.createdAt < en ? i.createdAt : en),
             null,
           );
+          // 🔴 EN ESKİSİ ÖNCE — borç yaşlandıkça güven aşınır; operatörün
+          // eline geçen ilk satır en uzun bekleyen olmalı.
+          const acikSirali = [...acik].sort(
+            (a, b) => a.createdAt.getTime() - b.createdAt.getTime(),
+          );
+          const gosterilen = acikSirali.slice(0, ACIK_BORC_LISTE_TAVANI);
           return {
             toplam: incidents.length,
             /** 🔴 Çözülmemiş — her biri bir oyuncunun kayıp parası. */
@@ -118,6 +156,31 @@ router.get('/kpi', async (req, res, next) => {
             /** Hangi adımda koptuğunun kırılımı (grant_failed vb.). */
             asamaSayaci,
             enEskiAcik: enEski ? enEski.toISOString() : null,
+            /**
+             * 🔴 EYLEME DÖNÜŞTÜRÜLEBİLİR LİSTE (2026-08-22).
+             *
+             * `acik: 3` bir sayıdır, bir İŞ EMRİ değildir. İade Apple işlem
+             * kimliğiyle eşleştirilir, telafi `payloadJson`dan okunur; ikisi
+             * de panoda YOKSA operatör sayıyı görür ve hiçbir şey yapamaz —
+             * bu deponun "kayıt tutup bakmamak, kayıt tutmamakla aynıdır"
+             * eleştirisinin bir üst katı.
+             *
+             * Liste TAVANLIDIR ve kesildiğinde bunu SÖYLER: sessizce kırpılan
+             * bir liste, okuyanı "hepsi bu" diye yanıltır.
+             */
+            acikKayitlar: gosterilen.map(i => ({
+              transactionId: i.transactionId,
+              originalTransactionId: i.originalTransactionId,
+              userId: i.userId,
+              productRef: i.productRef,
+              stage: i.stage,
+              errorCode: i.errorCode,
+              createdAt: i.createdAt.toISOString(),
+              /** Ne verilecekti — telafi bu alandan okunur. */
+              payloadJson: i.payloadJson,
+            })),
+            /** Tavana takılıp GÖSTERİLMEYEN açık borç sayısı. */
+            acikKayitGosterilmeyen: acik.length - gosterilen.length,
             not:
               acik.length === 0
                 ? 'Açık borç yok. Telafi yolu BİLEREK otomatik değil — önce olay doğsun, ölçülsün.'

@@ -1,6 +1,68 @@
 import { PrismaClient, RewardCampaignType } from '@prisma/client';
 import { handleRewardEvent } from '../src/features/reward/reward.service';
 
+/* ─── YAZMA KORKULUĞU (2026-08-22) ───────────────────────────────────────────
+ *
+ * KUSUR NEYDİ: bu dosya adında "verify" taşıyor ama SALT-OKUR DEĞİL. Yazma
+ * çağrıları tek tek sayıldı — 10 adet, hiçbirinin önünde kapı yoktu:
+ *   rewardCampaign.create · user.create ×4 · user.delete ·
+ *   rewardCampaign.update · userRewardCampaign.deleteMany ·
+ *   rewardCampaign.delete · user.deleteMany
+ * Dosyada `argv` / `NODE_ENV` / `DATABASE_URL` / `dry` / `apply` / `execute`
+ * geçmiyordu: hedef veritabanını SEÇEN tek şey ortamdaki DATABASE_URL'di.
+ *
+ * NASIL GÖRÜNÜRDÜ: sessiz. `npx tsx scripts/verify-rewards.ts` üretim
+ * ortamında koşulunca hiçbir uyarı vermeden CANLI tabloya
+ * `TEST_FIRST_2_USERS_*` kampanyası ve `test_user_*` hesapları yazardı,
+ * çıkış kodu 0 olurdu. Daha kötüsü: `user.create` bugün tip kapısında KIRIK
+ * (`UserCreateInput.id` zorunlu; bu yüzden dosya tsconfig.scripts.json'da
+ * dışlanmış) — yani ilk kampanya yazıldıktan SONRA patlar ve dosyanın
+ * sonundaki temizliğe HİÇ ulaşmaz. Canlıda ÖKSÜZ kampanya bırakır.
+ *
+ * NEDEN BU ÇÖZÜM: iki koşul birden aranır, çünkü tek başına ikisi de yeter
+ * değil — bayrak NİYETİ, host HEDEFİ kanıtlar. Bayrak tek başına olsaydı
+ * "prod'da bilerek koştum" hâlâ mümkündü; host tek başına olsaydı yerelde
+ * kazara koşum yine sessiz kalırdı. DATABASE_URL tanımsızsa kapı KAPALI
+ * kalır (fail-closed) — çözümlenemeyen URL "yerel" sayılmaz.
+ *
+ * YARATMA ve TEMİZLİK AYNI KAPININ ARDINDA: kapı sadece silmeyi kapatsaydı
+ * script yazdığı satırları bırakıp çıkardı; düzeltme yeni sızıntı doğururdu.
+ * Bu yüzden kapı main()'in TAMAMINI kapsar, tek bir çağrıyı değil.
+ *
+ * DESEN EMSALİ: scripts/audit-storefront-integrity.ts → `const APPLY`.
+ * NÖBET: tests/scripts/dogrulama-scriptleri-salt-okunur.test.ts
+ * ────────────────────────────────────────────────────────────────────────── */
+const EXECUTE = process.argv.includes('--execute');
+
+/** DATABASE_URL'in host'u. Çözümlenemeyen/boş URL → '' → yerel SAYILMAZ. */
+const DB_HOST = ((): string => {
+  try {
+    return new URL(process.env.DATABASE_URL ?? '').hostname.toLowerCase();
+  } catch {
+    return '';
+  }
+})();
+/* Docker servis adları (`db`, `postgres`) BİLEREK yok: onlar prod compose
+ * dosyalarında da aynı adı taşır, "yerel" kanıtı değildir. */
+const LOCAL_DB = DB_HOST === 'localhost' || DB_HOST === '127.0.0.1' || DB_HOST === '[::1]';
+
+if (!EXECUTE || !LOCAL_DB) {
+  console.error('\nSALT-OKUR MOD — hiçbir şey yazılmadı, hiçbir şey silinmedi.');
+  console.error(`  --execute bayrağı : ${EXECUTE ? 'VAR' : 'YOK'}`);
+  console.error(
+    `  DATABASE_URL host : ${DB_HOST || '(tanımsız/çözümlenemedi)'} ` +
+      `${LOCAL_DB ? '(yerel)' : '(YEREL DEĞİL)'}`,
+  );
+  console.error(
+    '\nBu script salt-okur değildir: kampanya ve sahte kullanıcı YARATIR, sonra siler.',
+  );
+  console.error('Yalnız yerel veritabanında ve açık niyetle koşar:');
+  console.error(
+    '  DATABASE_URL=postgresql://…@localhost:5432/… npx tsx scripts/verify-rewards.ts --execute\n',
+  );
+  process.exit(1);
+}
+
 const prisma = new PrismaClient();
 
 async function main() {

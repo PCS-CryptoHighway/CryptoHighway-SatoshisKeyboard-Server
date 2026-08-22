@@ -21,6 +21,25 @@
  * iki kez öğrendiği ders). Sayı basılır, yorum Reader'a bırakılır.
  *
  * HİÇBİR ŞEY YAZMAZ. Yalnız GET; `ALLOW_WRITE` diye bir dalı yoktur.
+ *
+ * ═══ AYRIŞMA KAPISI — 2026-08-22'de EKLENDİ ═══════════════════════════════
+ * KUSUR NEYDİ: bu script Apple'ın gerçeğini biliyordu, iOS deposundaki
+ * `.storekit` yerel yapılandırması KENDİ gerçeğini taşıyordu ve İKİSİNİ
+ * KARŞILAŞTIRAN HİÇBİR ŞEY YOKTU. Ölçüldü: bu dosyada `storekit` 0 isabet,
+ * iOS'taki `tools/storekit/catalog_parity.py` yalnız kimlik + fiyat bakıyor.
+ * NASIL GÖRÜNÜYORDU: ASC 4/4 FREE_TRIAL derken `.storekit`te dört abonelikte
+ * de `introductoryOffer: null`'dı — iki taraf da kendi içinde "yeşil"di.
+ * Ayrışma yalnız İKİSİ YAN YANA KONUNCA görünür.
+ *
+ * NEDEN BURAYA: ASC gerçeğini zaten yalnız bu script çekiyor. Karşılaştırma
+ * eklenen TEK şeydir; yazma yoktur, yukarıdaki mühür korunur.
+ *
+ * ⚠ VAKUM: "karşılaştıramadım" ile "ayrışma yok" ASLA aynı şekle sahip
+ * olmamalı. Kimlik yoksa, HTTP hata dönerse, dosya verilmezse ya da
+ * ayrıştırılamazsa çıkış kodu ≠ 0 ve sebep ADIYLA basılır.
+ *
+ * Karşılaştırılacak dosya ENV ile verilir (sabit kodlanmaz):
+ *   STOREKIT_FILE=~/Documents/CryptoHighwayIOS/CryptoHighway/CryptoHighwaySynced.storekit
  */
 import fs from 'fs';
 import path from 'path';
@@ -63,8 +82,11 @@ async function getAll(t: string, url: string): Promise<any[]> {
   while (next) {
     const r: { status: number; json: any } = await get(t, next);
     if (r.status !== 200) {
-      console.error(`🔴 ${next} → HTTP ${r.status}`);
-      return out;
+      // 🔴 VAKUM (2026-08-22'de kapatıldı): burada eskiden `return out`
+      // vardı — YARIM liste, TAM listeyle aynı şekle sahipti. 401/403
+      // dönen bir çağrı "teklif yok" diye okunur, script yine exit 0
+      // verirdi. "Apple cevap vermedi" ile "teklif yok" AYNI ŞEY DEĞİLDİR.
+      throw new Error(`ASC çağrısı başarısız: ${next} → HTTP ${r.status}`);
     }
     out.push(...(r.json?.data ?? []));
     const link: string | undefined = r.json?.links?.next;
@@ -73,11 +95,67 @@ async function getAll(t: string, url: string): Promise<any[]> {
   return out;
 }
 
+// ═══ ASC ENUM → StoreKit yapılandırma şeması ═══════════════════════════════
+// Eşlenmeyen bir değer SESSİZCE geçmez: bilinmeyen enum ADIYLA rapor edilir.
+// (Apple yeni bir süre eklerse kapı "bilmiyorum" der, "eşit" demez.)
+const SURE_HARITASI: Record<string, string> = {
+  ONE_DAY: 'P1D',
+  THREE_DAYS: 'P3D',
+  ONE_WEEK: 'P1W',
+  TWO_WEEKS: 'P2W',
+  ONE_MONTH: 'P1M',
+  TWO_MONTHS: 'P2M',
+  THREE_MONTHS: 'P3M',
+  SIX_MONTHS: 'P6M',
+  ONE_YEAR: 'P1Y',
+};
+const MOD_HARITASI: Record<string, string> = {
+  FREE_TRIAL: 'free',
+  PAY_AS_YOU_GO: 'payAsYouGo',
+  PAY_UP_FRONT: 'payUpFront',
+};
+
+type YerelTeklif = {
+  paymentMode: unknown;
+  subscriptionPeriod: unknown;
+  numberOfPeriods: unknown;
+} | null;
+
+/**
+ * `.storekit` dosyasından productID → introductoryOffer haritası.
+ * Dosya okunamaz/ayrıştırılamazsa FIRLATIR — sessiz boş harita, "ayrışma
+ * yok" sonucunu taklit ederdi.
+ */
+function storekitTeklifleri(yol: string): Map<string, YerelTeklif> {
+  const ham = fs.readFileSync(yol, 'utf8');
+  const d = JSON.parse(ham);
+  const harita = new Map<string, YerelTeklif>();
+  for (const g of d.subscriptionGroups ?? []) {
+    for (const s of g.subscriptions ?? []) {
+      if (s.productID) harita.set(s.productID, s.introductoryOffer ?? null);
+    }
+  }
+  if (harita.size === 0) {
+    throw new Error(`${path.basename(yol)} içinde HİÇ abonelik yok — ayrıştırıcı ya da dosya bozuk.`);
+  }
+  return harita;
+}
+
 async function main(): Promise<void> {
   const t = token();
   const gruplar = await getAll(t, `/v1/apps/${APP_ID}/subscriptionGroups?limit=50`);
 
-  const satirlar: Array<{ urun: string; ad: string; durum: string; teklif: string }> = [];
+  // `kombin`: ülke boyutu DÜŞÜRÜLMÜŞ ayrık teklif şekilleri. `.storekit`in
+  // ülke kavramı yoktur; karşılaştırma ancak bu düzeyde dürüst olabilir.
+  // Birden çok ayrık şekil çıkarsa bu KENDİ BAŞINA bulgudur — tek bir yerel
+  // alan onları temsil edemez.
+  const satirlar: Array<{
+    urun: string;
+    ad: string;
+    durum: string;
+    teklif: string;
+    kombin: Array<{ mod: string; sure: string; sayi: unknown }>;
+  }> = [];
   for (const g of gruplar) {
     const abonelikler = await getAll(
       t,
@@ -92,22 +170,33 @@ async function main(): Promise<void> {
       // yanıltır (ilk yazımda 40+ özdeş satır bastı). Kayıtlar TÜRE göre
       // SINIFLANDIRILIR; ülke sayısı ayrı bir sütun olur.
       let teklif = '—  TEKLİF YOK';
+      const kombin: Array<{ mod: string; sure: string; sayi: unknown }> = [];
       if (teklifler.length > 0) {
         const turler = new Map<string, number>();
+        const gorulen = new Map<string, { mod: string; sure: string; sayi: unknown }>();
         for (const o of teklifler) {
           const a = o.attributes ?? {};
           const anahtar = `${a.offerMode ?? '?'} ${[a.numberOfPeriods, a.duration].filter(Boolean).join('×')}`;
           turler.set(anahtar, (turler.get(anahtar) ?? 0) + 1);
+          if (!gorulen.has(anahtar)) {
+            gorulen.set(anahtar, {
+              mod: String(a.offerMode ?? '?'),
+              sure: String(a.duration ?? '?'),
+              sayi: a.numberOfPeriods,
+            });
+          }
         }
         teklif = [...turler.entries()]
           .map(([k, n]) => `${k}  ×${n} ülke`)
           .join('  |  ');
+        kombin.push(...gorulen.values());
       }
       satirlar.push({
         urun: s.attributes?.productId ?? s.id,
         ad: s.attributes?.name ?? '',
         durum: s.attributes?.state ?? '?',
         teklif,
+        kombin,
       });
     }
   }
@@ -132,6 +221,91 @@ async function main(): Promise<void> {
         '   Introductory Offers → (+) → Free → süre → All Countries.',
     );
   }
+
+  // 🔴 VAKUM: ASC hiç abonelik döndürmediyse "0/0" bir BAŞARI değildir.
+  if (toplam === 0) {
+    console.error('\n🔴 VAKUM: ASC hiç abonelik döndürmedi — kimlik/uygulama kimliği yanlış olabilir.');
+    console.error('   "Sıfır abonelikte sorun yok" cümlesi anlamsızdır.');
+    process.exit(1);
+  }
+
+  // ═══ AYRIŞMA KAPISI — ASC ↔ .storekit ══════════════════════════════════
+  const skYol = process.env.STOREKIT_FILE;
+  if (!skYol) {
+    console.error('\n🔴 AYRIŞMA KAPISI KOŞMADI: STOREKIT_FILE verilmedi.');
+    console.error('   Karşılaştırma YAPILMADI — bu "ayrışma yok" DEĞİLDİR.');
+    console.error('   Örn: STOREKIT_FILE=~/Documents/CryptoHighwayIOS/CryptoHighway/CryptoHighwaySynced.storekit');
+    process.exit(1);
+  }
+  const cozulmus = skYol.startsWith('~')
+    ? path.join(process.env.HOME ?? '', skYol.slice(1))
+    : path.resolve(skYol);
+  if (!fs.existsSync(cozulmus)) {
+    console.error(`\n🔴 AYRIŞMA KAPISI KOŞMADI: dosya yok → ${cozulmus}`);
+    process.exit(1);
+  }
+
+  const yerel = storekitTeklifleri(cozulmus); // bozuksa FIRLATIR (sessiz boş harita yok)
+  console.log(`\n═══ AYRIŞMA: ASC ↔ ${path.basename(cozulmus)} (${yerel.size} abonelik) ═══\n`);
+
+  const farklar: string[] = [];
+  for (const r of satirlar) {
+    const y = yerel.get(r.urun);
+
+    // ASC'de teklif var, yerelde YOK → simülatör denemeyi hiç göremez.
+    if (r.kombin.length === 0) {
+      if (y) farklar.push(`${r.urun}: ASC'de teklif YOK ama .storekit'te VAR — yerel UYDURMA gösterir.`);
+      continue;
+    }
+    if (r.kombin.length > 1) {
+      farklar.push(
+        `${r.urun}: ASC'de ${r.kombin.length} FARKLI teklif şekli var (ülkeye göre) — ` +
+          'tek bir yerel alan bunu temsil EDEMEZ; elle karar gerekir.',
+      );
+      continue;
+    }
+    if (!y) {
+      farklar.push(
+        `${r.urun}: ASC'de ${r.kombin[0].mod} ${r.kombin[0].sure} var, ` +
+          '.storekit\'te introductoryOffer NULL — simülatörde deneme satırı DOĞMAZ.',
+      );
+      continue;
+    }
+
+    const { mod, sure, sayi } = r.kombin[0];
+    const beklenenMod = MOD_HARITASI[mod];
+    const beklenenSure = SURE_HARITASI[sure];
+    // Bilinmeyen enum SESSİZCE "eşit" sayılmaz.
+    if (!beklenenMod) farklar.push(`${r.urun}: ASC offerMode bilinmiyor → ${mod} (eşleme tablosu güncellenmeli).`);
+    if (!beklenenSure) farklar.push(`${r.urun}: ASC duration bilinmiyor → ${sure} (eşleme tablosu güncellenmeli).`);
+    if (beklenenMod && y.paymentMode !== beklenenMod) {
+      farklar.push(`${r.urun}: paymentMode ASC=${mod}→${beklenenMod} · yerel=${String(y.paymentMode)}`);
+    }
+    if (beklenenSure && y.subscriptionPeriod !== beklenenSure) {
+      farklar.push(`${r.urun}: süre ASC=${sure}→${beklenenSure} · yerel=${String(y.subscriptionPeriod)}`);
+    }
+    if (sayi !== undefined && sayi !== null && y.numberOfPeriods !== sayi) {
+      farklar.push(`${r.urun}: numberOfPeriods ASC=${String(sayi)} · yerel=${String(y.numberOfPeriods)}`);
+    }
+  }
+
+  // ASC'de olmayan ama yerelde duran abonelikler de bir ayrışmadır.
+  const ascKimlikleri = new Set(satirlar.map(r => r.urun));
+  for (const [pid, t] of yerel) {
+    if (!ascKimlikleri.has(pid) && t) {
+      farklar.push(`${pid}: .storekit'te teklif var ama ASC bu aboneliği hiç bilmiyor.`);
+    }
+  }
+
+  if (farklar.length === 0) {
+    console.log('✅ AYRIŞMA YOK — yerel yapılandırma Apple\'ın kaydıyla aynı teklifi tarif ediyor.');
+    console.log('   ⚠ `.storekit` YALNIZ simülatör/StoreKit-test içindir; canlı satın almayı etkilemez.');
+  } else {
+    for (const f of farklar) console.log(`🔴 ${f}`);
+    console.log(`\n🔴 ${farklar.length} AYRIŞMA — yerel koşum Apple'ın gerçeğini göstermiyor.`);
+  }
+
+  if (farklar.length > 0 || serbest !== toplam) process.exit(1);
 }
 
 main().catch(e => {

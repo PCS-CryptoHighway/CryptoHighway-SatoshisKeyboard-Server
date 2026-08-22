@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+#
+# PRE-PUSH KANCASI (sunucu) — tip denetimini OPT-IN olmaktan çıkarır.
+# (2026-08-22, envanter PK-surec-17 turunda doğdu)
+#
+# ═══ KUSUR NEYDİ ═════════════════════════════════════════════════════════════
+# Bu depoda `.github` YOK, `.husky` YOK, `.git/hooks` altında sample DIŞINDA
+# tek dosya YOK (ölçüldü: 14 dosyanın 14'ü `.sample`). `scripts/deploy.sh`
+# içinde `bash scripts/health-verdict-selftest.sh` vardı — yani DEPLOY'un
+# kapısı vardı ama SÜRÜMÜN (push'un) kapısı yoktu. Tip hatası taşıyan bir
+# commit uzaktaki `main`e girip orada oturabilirdi; kırmızı ancak deploy
+# denendiğinde, çok daha geç ve çok daha pahalı biçimde görünürdü.
+#
+# ═══ NEDEN BU KAPSAM ═════════════════════════════════════════════════════════
+# Kancaya YALNIZ `check:types` (tsc --noEmit) konuldu. Test süiti BİLEREK
+# dışarıda: `npm test` önce `test:prepare` koşuyor, o da
+# `prisma migrate reset --force` ile test veritabanını SIFIRLIYOR. Bir
+# push kancasının yan etkisi veritabanı silmek olamaz — kapı, koruduğu şeyden
+# pahalı olmamalı. Testler ana oturumun/deploy'un işi olarak kalır.
+#
+# ═══ NEDEN BU ÇÖZÜM ══════════════════════════════════════════════════════════
+# Kanca `.git/hooks` içine DOĞRUDAN yazılmaz: orası versiyonlanmaz, bir
+# sonraki clone'da sessizce kaybolur. Kaynak BURADA, versiyonlu durur;
+# `tools/hooks/install.sh` `.git/hooks/pre-push`i buraya symlink eder.
+#
+# Kaçış kapısı git'in KENDİ `--no-verify`ıdır; ikinci bir "atla" değişkeni YOK.
+#
+# Kullanım:  git push       (git kendiliğinden çağırır)
+#            bash tools/hooks/pre-push < /dev/null    (elle sınamak için)
+# Çıkış   :  tip denetimi kırmızıysa 1 — push REDDEDİLİR.
+
+set -uo pipefail
+
+SECONDS=0
+
+# ── Depo kökü. Kanca symlink olarak `.git/hooks/pre-push`ten çağrılır, o
+# yüzden `$0`nın dizinine GÜVENİLMEZ; git'e sorulur.
+KOK="$(git rev-parse --show-toplevel 2>/dev/null)"
+if [ -z "$KOK" ] || [ ! -d "$KOK" ]; then
+  echo "🔴 PRE-PUSH VAKUM: depo kökü bulunamadı — kanca neyi denetleyeceğini bilmiyor."
+  exit 1
+fi
+cd "$KOK" || exit 1
+
+# ── git, itilecek ref listesini kancaya STDIN'den yazar. Bu kanca TÜM çalışma
+# ağacını denetler, hangi ref'in itildiği hükmü değiştirmez; ama boru
+# okunmadan dolarsa git bekleyebilir. Terminalden elle koşuluyorsa (TTY)
+# boşaltmaya kalkmak kancayı asardı — o yüzden yalnız boru hâlinde boşaltılır.
+if [ ! -t 0 ]; then
+  cat > /dev/null 2>&1 || true
+fi
+
+TSC="./node_modules/typescript/bin/tsc"
+
+# ── 🔴 VAKUM: derleyici yoksa `npm run` da "komut bulunamadı" ile kırmızı
+# verirdi ama mesajı okunmazdı. Yokluk AÇIKÇA söylenir.
+if [ ! -f "$TSC" ]; then
+  echo "🔴 PRE-PUSH VAKUM: $TSC YOK — bağımlılıklar kurulu değil (npm ci)."
+  echo "   Tip denetimi KOŞMADAN push edilmez."
+  exit 1
+fi
+
+echo "══ PRE-PUSH: TİP DENETİMİ ══  (atlamak için: git push --no-verify)"
+
+# ── 🔴 BİRİNCİ KAPI — VAKUM: tsc'nin PROGRAMI boş olmamalı.
+# `tsconfig.json` içindeki `include`/`exclude` sessizce bozulursa tsc SIFIR
+# dosya yükler, hiçbir şey denetlemez ve ÇIKIŞ 0 verir. O yeşil, "tip hatası
+# yok" değil "hiç bakılmadı" demektir — aracın başarısızlığı başarısıyla
+# aynı şekle sahiptir ([[feedback-vakum-basari]]). O yüzden ÖNCE programın
+# gerçekten bu deponun kaynağını kapsadığı ölçülür.
+# NOT: aşağıdaki 200, bir KAPSAM hedefi değil VAKUM tabanıdır (bugün 1461).
+PROGRAM="$(mktemp "${TMPDIR:-/tmp}/chw-prepush-program.XXXXXX")" || {
+  echo "🔴 PRE-PUSH VAKUM: geçici dosya açılamadı."
+  exit 1
+}
+trap 'rm -f "$PROGRAM"' EXIT
+
+node --max-old-space-size=4096 "$TSC" --noEmit --listFilesOnly > "$PROGRAM" 2>&1
+LISTE_KOD=$?
+if [ $LISTE_KOD -ne 0 ]; then
+  cat "$PROGRAM"
+  echo
+  echo "🔴 PRE-PUSH REDDETTİ — tsc programı KURULAMADI (çıkış $LISTE_KOD)."
+  echo "   Bu bir tip hatası değil, yapılandırma hatasıdır (tsconfig.json)."
+  exit $LISTE_KOD
+fi
+
+# `grep -c` isabet yoksa 0 basıp çıkış 1 verir; `set -e` yok, kod yutulmuyor,
+# sayı DOĞRUDAN okunuyor — boş liste burada sessizce "geçti" olamaz.
+# `-F` sabit dize: depo yolu regex olarak yorumlanmaz (bir gün yolda `.`
+# ya da `+` bulunursa sayım sessizce şişerdi). tsc mutlak yol basar, o yüzden
+# "$KOK/src/" alt dizesi yalnız bu deponun kendi kaynağıyla eşleşir —
+# node_modules altındaki `/src/` klasörleri bu önekle başlamaz.
+KAPSANAN=$(grep -cF -- "$KOK/src/" "$PROGRAM")
+if [ "${KAPSANAN:-0}" -lt 200 ]; then
+  echo "🔴 PRE-PUSH VAKUM: tsc programı bu deponun src/ ağacından yalnız"
+  echo "   ${KAPSANAN:-0} dosya yükledi (taban 200). Denetim BOŞA koşuyor;"
+  echo "   'hata yok' burada iyi haber DEĞİLDİR. tsconfig.json'a bak."
+  exit 1
+fi
+
+# ── 🔴 İKİNCİ KAPI — HÜKÜM: yalnız ÇIKIŞ KODU okunur.
+# Çıktı metninde 'error' ARANMAZ: tsc'nin metni sürüme/locale'e göre değişir,
+# ve bir dosya yolunda geçen "error" kelimesi sahte kırmızı üretirdi.
+node --max-old-space-size=4096 "$TSC" --noEmit
+KOD=$?
+
+# ── SÜRE BÜTÇESİ, İDDİA DEĞİL ÖLÇÜM olarak basılır.
+# Bütçe bir sayı olarak durur; geçilirse kancanın KENDİSİ söyler. Bu kapı iki
+# tsc geçişi yapıyor (biri program listesi, biri tip denetimi), o yüzden süre
+# tek geçişin iki katına yakındır — ölçülen 6-10s.
+BUTCE=30
+
+echo
+if [ $KOD -eq 0 ]; then
+  echo "✅ PRE-PUSH GEÇTİ — ${KAPSANAN} src/ dosyası tip-denetlendi, ${SECONDS}s (bütçe ${BUTCE}s)."
+  if [ "$SECONDS" -gt "$BUTCE" ]; then
+    echo "   ⚠ BÜTÇE AŞILDI. Düzeltilecek olan kapının KENDİSİDİR:"
+    echo "     yavaş kapı, atlanan kapıya dönüşür."
+  fi
+else
+  echo "🔴 PRE-PUSH REDDETTİ — tip denetimi kırmızı (çıkış $KOD, ${SECONDS}s). Push YAPILMADI."
+  echo "   Düzelt ve tekrar dene; bilerek geçmek gerekiyorsa: git push --no-verify"
+fi
+
+exit $KOD
