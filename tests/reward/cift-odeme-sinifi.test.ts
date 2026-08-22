@@ -174,4 +174,50 @@ describe('Çift ödeme sınıfı — taze okuma bir kilit değildir', () => {
     const kosul = app.slice(Math.max(0, blokAcilis - 60), blokAcilis);
     expect(kosul).toMatch(/if \(!LFA_ONLY_LAUNCH\)\s*$/);
   });
+
+  // ─── GEREK-1253 (2026-08-23) ────────────────────────────────────────────
+  //
+  // `anayasa.json`: *"Para yüzeyi olan her backend feature test taşımalı."*
+  // İhlali: *"Makbuz doğrulama ya da iade yolu sessizce bozulur; para alınır,
+  // ürün verilmez ve CI hiçbir şey demez."*
+  //
+  // Kural KAPISIZDI. Buraya bağlandı çünkü para servisi KEŞFİ zaten burada
+  // (`paraServisleri()`): ikinci bir keşif mantığı yazmak, sessizce ayrışacak
+  // iki liste üretirdi — bu deponun kayıtlı kusuru ([[feedback-ikiz-ekran]]).
+  //
+  // Ölçüldü: 15 para servisinin 12'si testli; testsiz olan 3'ü de `photon/`
+  // altında ve `LFA_ONLY_LAUNCH` gate'i arkasında (yukarıdaki test onu
+  // ayrıca çiviliyor). Yani ERİŞİLEBİLİR her para servisinin testi VAR.
+  // Bu assertion o durumu kilitler: yeni bir para servisi gate DIŞINDA
+  // doğar da testi yazılmazsa süit kırılır.
+  it('🔴 GATE DIŞINDAKİ HER PARA SERVİSİNİN TESTİ VAR (GEREK-1253)', () => {
+    const testDosyalari: string[] = [];
+    const yigin = [path.join(process.cwd(), 'tests')];
+    while (yigin.length) {
+      const d = yigin.pop()!;
+      for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+        const tam = path.join(d, e.name);
+        if (e.isDirectory()) yigin.push(tam);
+        else if (e.name.endsWith('.test.ts')) testDosyalari.push(tam);
+      }
+    }
+    // 🔴 VAKUM: test dosyası bulunamazsa HER servis "testsiz" görünür ve
+    // kapı gürültüyle kırılır; ya da tersi bir mantıkta hepsi sessizce
+    // "testli" sayılırdı. Küme dolu olmadan hüküm verilmez.
+    expect(testDosyalari.length).toBeGreaterThan(50);
+
+    const govdeler = testDosyalari.map(t => fs.readFileSync(t, 'utf-8'));
+    const testsiz = servisler
+      .filter(rel => !GATE_ARKASI.some(g => rel.startsWith(g)))
+      .filter(rel => {
+        const ad = path.basename(rel).replace('.service.ts', '');
+        const yol = rel.replace(/\.ts$/, '');
+        // Servis ya dosya adıyla ya import yoluyla anılmalı. Ad araması
+        // `service` kelimesiyle daraltılır: "reward" tek başına çok geniştir
+        // ve alakasız bir testte geçen kelime kapıyı YALANCI yeşile boyardı.
+        return !govdeler.some(g => (g.includes(ad) && g.includes('service')) || g.includes(yol));
+      });
+
+    expect(testsiz).toEqual([]);
+  });
 });
