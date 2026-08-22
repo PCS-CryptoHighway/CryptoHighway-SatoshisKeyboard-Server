@@ -1190,7 +1190,7 @@ model UserNotificationPreference {
   locale      String?
   timezone    String?
 
-  allowedTopics NotificationTopic[] @default([SYSTEM, MARKETPLACE, TRADE, MARKETING, SOCIAL, SIGNAL])
+  allowedTopics NotificationTopic[] @default([SYSTEM, MARKETPLACE, TRADE, SOCIAL, SIGNAL]) // MARKETING YOK — KVKK/İYS açık rıza ister (2026-08-22)
 
   quietStartMin Int?
   quietEndMin   Int?

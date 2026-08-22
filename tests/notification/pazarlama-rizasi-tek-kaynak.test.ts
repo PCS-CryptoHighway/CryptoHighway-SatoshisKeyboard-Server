@@ -61,6 +61,38 @@ describe('pazarlama rızası — tek kaynak', () => {
     }
   });
 
+  it('🔴 VERİTABANI DEFAULT\'u da MARKETING taşımaz — dördüncü kopya', async () => {
+    // 🔴 BU TEST İLK YAZIMDA YOKTU VE DÜZELTME EKSİK KALDI.
+    // Karar üç yerde uygulandı sanılıyordu; dördüncü kopya DDL katmanındaydı:
+    // kolonun kendi DEFAULT'u hâlâ MARKETING taşıyordu (canlı DB'ye soruldu,
+    // doğrulandı). `allowedTopics` YAZMAYAN her INSERT izni kendiliğinden
+    // açıyordu — ve böyle bir yol var: `seedUserNotificationPreferences`.
+    //
+    // "Tek kaynağa bağlandı" demek, kaynağın DDL'i de kapsadığı anlamına
+    // gelmez. Uygulama kodu ile şema DEFAULT'u AYRI iki karar noktasıdır.
+    const prisma = (await import('../../src/core/config/db')).default;
+    const r = await prisma.$queryRawUnsafe<Array<{ column_default: string | null }>>(
+      `SELECT column_default FROM information_schema.columns
+       WHERE table_name = 'UserNotificationPreference' AND column_name = 'allowedTopics'`,
+    );
+    // VAKUM: kolon bulunamazsa "MARKETING yok" da geçerdi.
+    expect(r.length).toBe(1);
+    const d = r[0].column_default ?? '';
+    expect(d.length).toBeGreaterThan(0);
+
+    expect(d).not.toContain('MARKETING');
+    // Ve hizmet konuları KAPANMADI — rızayı düzeltmek adına onları kısmak
+    // ayrı bir zarardır.
+    for (const t of ['SYSTEM', 'MARKETPLACE', 'TRADE']) expect(d).toContain(t);
+
+    // 🔴 İKİ KATMAN SAPMASIN. Kod default'u (`DEFAULT_ALLOWED_TOPICS`) ve DDL
+    // default'u AYRI iki karar noktası: biri `createUser` yolunu, diğeri
+    // `allowedTopics` yazmayan her INSERT'i yönetiyor. Bugün ikisi eşit;
+    // biri değişip diğeri değişmezse aynı sessiz sapma sınıfı geri döner.
+    const ddlKonulari = [...d.matchAll(/'([A-Z_]+)'::/g)].map(m => m[1]).sort();
+    expect(ddlKonulari).toEqual([...DEFAULT_ALLOWED_TOPICS].sort());
+  }, 60000);
+
   it('🔴 hesap yaratma yolu ELLE liste yazmaz — tek kaynağı ithal eder', () => {
     // Kusurun asıl şekli buydu: karar doğru yerde verildi, başka yerde
     // elle yazılmış bir kopya onu geçersiz kıldı. Sembolle çapalanır,

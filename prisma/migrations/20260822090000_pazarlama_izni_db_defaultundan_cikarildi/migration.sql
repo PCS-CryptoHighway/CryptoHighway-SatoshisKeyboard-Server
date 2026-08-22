@@ -1,0 +1,31 @@
+-- PAZARLAMA İZNİ VERİTABANI DEFAULT'UNDAN ÇIKARILDI (2026-08-22)
+--
+-- ═══ NEDEN ═══════════════════════════════════════════════════════════════
+-- 2026-08-21'de `preference.service.ts` MARKETING'i varsayılan konulardan
+-- çıkardı (KVKK/İYS: pazarlama iletisi AÇIK RIZA ister; varsayılan açık olmak
+-- "opt-out"tur ve geçerli rıza sayılmaz). 2026-08-22'de `user.service.ts`in
+-- elle yazdığı ikinci kopya da kaldırılıp tek kaynağa bağlandı.
+--
+-- 🔴 AMA KARAR VERİTABANI KATMANINDA HÂLÂ GEÇERSİZDİ. Kolonun kendi DEFAULT'u
+-- MARKETING taşımaya devam ediyordu (canlı DB'ye soruldu, doğrulandı):
+--   ARRAY['SYSTEM','MARKETPLACE','TRADE','MARKETING','SOCIAL','SIGNAL']
+-- Yani `allowedTopics` YAZMAYAN her INSERT pazarlama iznini KENDİLİĞİNDEN
+-- açıyordu. Bugün bu tarifi karşılayan somut bir yol var: `src/seed/start.ts`
+-- → `seedUserNotificationPreferences`, `create` bloğunda `allowedTopics`
+-- alanını hiç yazmıyor.
+--
+-- Karar üç kopyadan ikisinde uygulanmış, üçüncüsü (DDL) açık kalmıştı.
+-- Bir kararın "tek kaynağa bağlandı" denmesi, kaynağın DDL katmanını da
+-- kapsadığı anlamına gelmez.
+--
+-- ⚠ MEVCUT SATIRLARA DOKUNULMAZ. `ALTER COLUMN ... SET DEFAULT` yalnız
+-- BUNDAN SONRAKİ INSERT'leri etkiler; bugünkü 41 kullanıcının kaydı aynen
+-- kalır. Onların toplu temizliği ayrı bir PROD VERİ kararıdır ve Reader'ın
+-- kalemidir (READER_RUNBOOK §10 — Reader "C · SOR" dedi).
+--
+-- ⚠ SIGNAL KORUNUR: canlı DB default'unda SIGNAL VAR (ölçüldü) ve bu doğru —
+-- yalnız MARKETING çıkarılır, başka hiçbir konu kısılmaz. Rızayı düzeltmek
+-- adına hizmet bildirimlerini kısmak ayrı bir zarar olurdu.
+ALTER TABLE "UserNotificationPreference"
+  ALTER COLUMN "allowedTopics"
+  SET DEFAULT ARRAY['SYSTEM', 'MARKETPLACE', 'TRADE', 'SOCIAL', 'SIGNAL']::"NotificationTopic"[];
