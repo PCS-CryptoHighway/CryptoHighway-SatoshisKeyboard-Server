@@ -1029,6 +1029,47 @@ item ekle"* dersen ayrıca yaparım; prod veri işi olduğu için sormadan girme
 
 ---
 
+## 13 · 🔴 **BUILD KAPISI KOŞAMIYOR — tek komut, `sudo` gerekiyor** (2026-08-23)
+
+**NE:** iOS BUILD kapısı bu makinede koşmuyor. Kod sağlam; engel bir
+ortam ayarı ve **yalnız senin elinle** düzelir (parola ister, bende yok).
+
+**NİYE SENDE:** `xcode-select` şu an Xcode'a değil Command Line Tools'a
+işaret ediyor. `sudo` bir parola sorar; o parolayı bana yazma, komutu sen
+çalıştır. (Kod tarafında yapılacak bir şey yok — Xcode 26.0 kurulu ve
+`DEVELOPER_DIR=` ile geçici olarak kullanılabiliyor; kalıcı düzeltme bu.)
+
+**ADIM ADIM:**
+
+1. Terminale şunu yaz (ya da bu oturuma `! ` ön ekiyle yapıştır):
+   ```
+   sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
+   ```
+2. Mac parolanı gir. (Ekranda görünmez, normaldir.)
+
+**DOĞRULAMA — çıktı tam olarak bu olmalı:**
+```
+xcode-select -p
+→ /Applications/Xcode.app/Contents/Developer
+```
+
+**BANA NE SÖYLE:** *"xcode-select düzeldi"* — gerisini ben koşarım
+(build + simülatör + `device-deploy.sh`).
+
+⚠ **BU KAPI NEYİ KORUYOR:** derlenmeyen kod sessizce commit edilir.
+Bugün açığı üç yedek kapıyla kapattım ve üçü de yeşil — `swiftc -parse`
+(4/4 değişen dosya), `strings_doctor --strict`, 73/73 nöbet — ama hiçbiri
+BUILD'in yerine geçmez: sözdizimi doğru olup **bağlantı** (link) aşamasında
+kırılan kodu yalnız build yakalar. Yani bu satır bir "yapılacaklar" değil,
+**açık duran bir kapıdır**.
+
+⚠ İKİNCİ NOT (bende): `SourcePackages/artifacts/lottie-spm/Lottie/` dizini
+BOŞ — binary XCFramework inmemiş. `-resolvePackageDependencies` bunu
+indirmiyor; büyük olasılıkla `xcode-select` düzelince kendi kendine iner.
+Düzelmezse Xcode'u bir kez GUI'de açman yeterli (o indirir).
+
+---
+
 ## ÖZET — **BURADA YAZMAZ, ÖLÇÜLÜR**
 
 Bu bölüm eskiden bir tablo taşıyordu (2026-08-17). Bayatladı: sonraki dört
