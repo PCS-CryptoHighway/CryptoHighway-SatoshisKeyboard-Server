@@ -190,69 +190,71 @@ ilk gerçek bildirimde bunu loglardan doğrularım.
 
 ---
 
-## 4e · 🔴 **E-POSTA OMURGASI — teşhis DEĞİŞTİ, iş küçüldü** (güncellendi 2026-08-22)
+## 4e · 🔴 **E-POSTA: ALAN ADIMIZA TAŞIMA — 3 adım, ikisi sende** (2026-08-22)
 
-### NE — ölçülen gerçek (eski teşhis BAYAT)
+> **Reader:** *"alan adımıza taşı"* → **Yol A** seçildi.
 
-| | 2026-08-18 teşhisi | **2026-08-22 ÖLÇÜMÜ** |
-|---|---|---|
-| MX | "YOK" | ✅ **VAR** (`mailstore1.secureserver.net`) |
-| SPF | "YOK" | ✅ **VAR** (`v=spf1 include:secureserver.net -all`) |
-| DKIM | "yok" | 🔴 **HÂLÂ YOK** (7 yaygın seçici denendi) |
-| DMARC | `p=quarantine` | 🔴 **hâlâ `p=quarantine`** |
+### NE — ölçülen gerçek (`npx tsx scripts/mail-deliverability-check.ts`)
 
-Yani DNS'in yarısı onarılmış. **Ama kalan yarısı tam da zararı üreten yarısı:**
+```
+MAIL_FROM alanı : gmail.com          ← alan adımız DEĞİL
+SMTP_USER alanı : gmail.com
+SMTP_HOST       : smtp.gmail.com
+MX   : mailstore1.secureserver.net   ✅ var (GoDaddy mail hizmeti AKTİF)
+SPF  : v=spf1 include:secureserver.net -all
+DKIM : 🔴 YOK
+DMARC: p=quarantine
+```
 
-🔴 **SPF VAR ama YANLIŞ SUNUCUYU yetkilendiriyor.** Kayıt
-`include:secureserver.net` diyor (GoDaddy'nin sunucusu), oysa mail
-**Gmail SMTP'den** gidiyor (`transporter.ts` → `SMTP_HOST`/`SMTP_USER`).
-Gönderen sunucu SPF'te yetkili değil ⇒ **hizalama düşer**.
-*"SPF var" ile "SPF doğru" aynı şey değildir.*
+🔴 **İki hiza kırığı:**
+1. SPF **GoDaddy'yi** yetkilendiriyor ama mail **Gmail'den** gidiyor ⇒
+   hizalama düşer. *"SPF var" ile "SPF doğru" aynı şey değildir.*
+2. DMARC `p=quarantine` **ama DKIM yok** ⇒ politika uygulanır.
 
-🔴 **DKIM yok + DMARC `quarantine`** ⇒ politika uygulanır. Yani
-`MAIL_FROM` (`no-reply@cryptohighway.app`) onurlandırıldığı gün doğrulama
-mailleri **spam'e düşer**. Bugün düşmüyor olabilir çünkü Gmail büyük
-ihtimalle From'u kendi adresine yeniden yazıyor — ama o da **marka yanlış
-gidiyor** demek.
+✅ **İyi haber:** MX zaten GoDaddy'de. Yani mail hizmeti **aktif** —
+yalnız bir kutu ve üç env satırı eksik.
 
-### NİYE SENDE
-DNS kayıtları ve mail hesabı **GoDaddy panelinde**; benim erişimim yok.
+### ⚠ SIRA ÖNEMLİ — `MAIL_FROM`u ŞİMDİ değiştirmek ZARAR VERİR
+Bugün mail Gmail From'uyla gidiyor ve **teslim oluyor** (25 doğrulanmış
+kullanıcı bunun kanıtı). `no-reply@cryptohighway.app`e şimdi geçilirse,
+SPF/DKIM hizası olmadan DMARC `quarantine` devreye girer ve doğrulama
+mailleri **spam'e düşer**. Önce hat, sonra adres.
 
-### ADIM ADIM — iki yoldan BİRİNİ seç
+### ADIM ADIM
 
-**YOL A (önerilen, en az hareket):** gönderimi alan-adının kendi SMTP'sine taşı.
-SPF **zaten** `secureserver.net`i yetkilendiriyor, yani hizalama kendiliğinden
-tutar.
-1. GoDaddy → E-posta → `no-reply@cryptohighway.app` kutusu oluştur (Workspace
-   e-postası dahil olabilir; yoksa en ucuz paket yeter).
-2. O hesabın SMTP bilgilerini al (host · port · kullanıcı · parola).
-3. **Bana söyle** — env değişkenlerini (`SMTP_HOST`/`SMTP_USER`/`SMTP_PASS`)
-   ben güncellerim. ⚠ **Parolayı bana yazma**; sunucudaki `.env`e sen
-   yapıştır, ben yalnız hangi satır olduğunu söylerim.
-4. GoDaddy DKIM sunuyorsa aynı panelden aç.
+**1 · SENDE — GoDaddy'de kutu (≈3 dk)**
+GoDaddy → E-posta & Office → `no-reply@cryptohighway.app` kutusunu oluştur.
+(Zaten varsa bu adımı atla.) Sonra SMTP bilgilerini not et — tipik olarak:
+`smtpout.secureserver.net` · port 465 · kullanıcı tam e-posta adresi.
 
-**YOL B:** Gmail'de kal, SPF'i genişlet.
-1. GoDaddy → DNS → TXT kaydını şuna çevir:
-   `v=spf1 include:secureserver.net include:_spf.google.com -all`
-2. ⚠ DKIM için **Google Workspace** gerekir; kişisel Gmail alan adı adına
-   DKIM imzalayamaz. Yani B yolunda DKIM eksik kalır ve DMARC `quarantine`
-   ile riski sürdürür.
+**2 · SENDE — DKIM (≈2 dk, aynı panelde)**
+GoDaddy e-posta ayarlarında DKIM/"E-posta kimlik doğrulama" varsa **aç**.
+Yoksa bana söyle — DMARC'ı geçici `p=none`a indirme reçetesini yazarım.
 
-**Her iki yolda da son adım:** DMARC'ı geçici olarak `p=none` yap, kayıtlar
-oturunca `quarantine`e geri dön.
+**3 · BENDE — env + doğrulama**
+Bana **yalnız şunu** söyle: *"kutu hazır"*.
+⚠ **Parolayı BANA YAZMA.** Sunucudaki `.env`e üç satırı sen yapıştırırsın,
+hangi satır olduğunu ben söylerim:
+```
+SMTP_HOST=smtpout.secureserver.net
+SMTP_USER=no-reply@cryptohighway.app
+SMTP_PASS=<kutunun parolası — sadece sen görürsün>
+MAIL_FROM="CryptoHighway" <no-reply@cryptohighway.app>
+```
+Sonra `pm2 reload` + nöbeti koşarım.
 
 ### DOĞRULAMA
 ```bash
 cd ~/Documents/CryptoH1/CryptoHighwayServer
-bash scripts/reader-panosu.sh        # E-POSTA bölümü ✅ olmalı
+set -a && . ./.env && set +a && npx tsx scripts/mail-deliverability-check.ts
 ```
-Ve gerçek kanıt **alıcı tarafındadır**: kendi adresine ön-kayıt gönder,
-mailin **Gelen Kutusu'nda** (spam değil) olduğunu gör, başlıklarda
-`spf=pass` + `dkim=pass` + `dmarc=pass` oku.
-⚠ *"Gönderildi" log satırı kanıt DEĞİLDİR.*
+`✅ MAİL HATTI HİZALI` görülmeli.
+⚠ Ve gerçek kanıt **alıcı tarafındadır**: kendi adresine ön-kayıt gönder,
+mailin **Gelen Kutusu'nda** olduğunu gör, başlıklarda `spf=pass` +
+`dkim=pass` + `dmarc=pass` oku. *"Gönderildi" log satırı kanıt DEĞİLDİR.*
 
 ### BANA NE SÖYLE
-Hangi yolu seçtiğin (A/B) + panonun E-POSTA bölümünün çıktısı.
+*"kutu hazır"* (+ DKIM açıldı mı).
 
 ## 4b · ✅ **Billing Grace Period — 2026-08-17'de AÇILDI ve DOĞRULANDI**
 

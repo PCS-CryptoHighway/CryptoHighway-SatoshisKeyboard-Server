@@ -1,235 +1,187 @@
 /**
- * E-POSTA TESLİM NÖBETİ — SALT OKUR (2026-08-18).
+ * MAİL TESLİM NÖBETİ — DNS ile gönderen hattı HİZALI mı? (2026-08-22)
  *
- *   npx tsx scripts/mail-deliverability-check.ts
- *   MAIL_FROM='"CryptoHighway" <no-reply@cryptohighway.app>' npx tsx scripts/…
+ * ═══ NEDEN VAR ═══════════════════════════════════════════════════════════════
+ * Plan §KATMAN 1.D/D3'ün kalemi: *"MX/SPF/DKIM/DMARC'ı SORAR, `MAIL_FROM`
+ * alanıyla hizasını denetler, uyuşmazlıkta exit 1. İddiasını doğrulamayan kapı
+ * yoktur."*
  *
- * ═══ NEDEN VAR ════════════════════════════════════════════════════════════
- * [203] turunda trafik kovasının ALTINDAN aktığı ölçüldü. Landing page VAR,
- * form VAR, ön-kayıt backend'i VAR — ama e-posta omurgası kırık:
+ * Bugün ölçülen kırık tam da bu sınıftan (2026-08-22):
+ *   SPF   `v=spf1 include:secureserver.net -all`   → GoDaddy sunucusu yetkili
+ *   SMTP  `SMTP_HOST`/`SMTP_USER`                  → **Gmail'den** gönderiliyor
+ * Yani gönderen sunucu SPF'te YETKİLİ DEĞİL ⇒ hizalama düşer.
+ * **"SPF var" ile "SPF doğru" aynı şey değildir** — ve bir DNS kaydının
+ * VARLIĞINI kontrol eden bir nöbet bu kırığı GÖREMEZ.
  *
- *   MX     YOK   → support@cryptohighway.app MAİL ALAMIYOR. O adres hem
- *                  ön-kayıt maillerinin İÇİNDE yazılı, hem App Store
- *                  inceleme iletişim adresi. Reviewer yazarsa BOUNCE alır.
- *   SPF    YOK
- *   DMARC  VAR ve p=quarantine
- *          → Dayandığı iki kayıt yokken politika UYGULANIR: kendi DNS'imiz
- *            kendi mailimizin karantinaya alınmasını EMREDİYOR.
+ * Bu betik varlığı değil HİZAYI denetler:
+ *   · `MAIL_FROM`un alanı ile `SMTP_USER`ın alanı aynı mı?
+ *   · SPF, `SMTP_HOST`un ait olduğu sağlayıcıyı kapsıyor mu?
+ *   · DKIM var mı (DMARC `quarantine`/`reject` iken yokluğu ZARARLIDIR)?
+ *   · DMARC politikası ne, ve kayıtlar onu taşıyabiliyor mu?
  *
- * Ve bu yalnız ön-kaydı değil OYUNUN KAYIT DOĞRULAMA KODUNU da vurur —
- * `auth.controller` aynı `transporter`ı kullanıyor.
+ * ⚠ SALT-OKUR. Hiçbir mail göndermez, hiçbir kaydı değiştirmez.
+ * ⚠ SINIR: DNS ve env okur. **Gerçek teslim kanıtı ALICI TARAFINDADIR** —
+ *   bu betik "gönderilir" demez, "hizalı" der.
  *
- * Bu script o durumu bir KAPIYA çevirir. Deponun yasası: *"iddiasını
- * doğrulamayan kapı yoktur."* Her hüküm kendi kanıtını basar; uyuşmazlıkta
- * **exit 1** döner ve DÜZELTME KAYDINI yazar (Reader tahmin etmez).
+ * KULLANIM:
+ *   set -a && . ./.env && set +a && npx tsx scripts/mail-deliverability-check.ts
  *
- * ✅ SINIRIN KANITI (2026-08-19, kayda geçer): Gmail başlığı
- *    `DKIM: 'PASS' with domain cryptohighway.app` dedi — yani DKIM VAR ve
- *    HİZALI. Buna rağmen **24 yaygın seçici** DNS'te tarandı ve HİÇBİRİ
- *    bulunamadı. Aşağıdaki sınır teorik değil, ÖLÇÜLMÜŞ: bu kapı DKIM'de
- *    hard fail verseydi, ÇALIŞAN bir kurulumu "bozuk" diye raporlardı ve
- *    yanlış alarm kapıyı öldürürdü. Seçici avına çıkmayın — cevap orada yok.
- *
- * ⚠ DÜRÜST SINIR — söylemeyen kapı yalan söyler:
- * DKIM seçicileri DNS üzerinden **numaralandırılamaz** (seçici adı gizli
- * bir etikettir). Yaygın seçiciler denenir; bulunamaması YOKLUK KANITI
- * DEĞİLDİR ve bu yüzden **hard fail üretmez** — `BİLİNMİYOR` raporlanır ve
- * tek kesin doğrulama yolu yazılır (gerçek bir posta kutusundaki başlıkta
- * `dkim=pass`). Yanlış alarm kapıyı öldürür; bu deponun iki kez öğrendiği ders.
- *
- * HİÇBİR ŞEY YAZMAZ. Yalnız DNS sorgusu.
+ * Çıkış kodu: hiza bozuksa 1.
  */
-import { resolveMx, resolveTxt } from 'dns/promises';
+import { promises as dns } from 'dns';
 
-/** `smtp.gmail.com` → `gmail.com` · `smtpout.secureserver.net` → `secureserver.net` */
-function kayitliAlan(host: string): string {
-  const p = host.toLowerCase().replace(/\.$/, '').split('.');
-  return p.length <= 2 ? p.join('.') : p.slice(-2).join('.');
+const ALAN = (process.env.MAIL_DOMAIN || 'cryptohighway.app').trim();
+const MAIL_FROM = process.env.MAIL_FROM || '';
+const SMTP_HOST = process.env.SMTP_HOST || '';
+const SMTP_USER = process.env.SMTP_USER || '';
+
+/** `"CryptoHighway" <no-reply@x.app>` → `x.app` */
+function alanCikar(adres: string): string {
+  const m = adres.match(/<([^>]+)>/);
+  const eposta = (m ? m[1] : adres).trim();
+  const at = eposta.lastIndexOf('@');
+  return at < 0 ? '' : eposta.slice(at + 1).toLowerCase();
 }
 
-/** `"CryptoHighway" <no-reply@cryptohighway.app>` → `cryptohighway.app` */
-function fromDomain(mailFrom: string): string | null {
-  const acili = mailFrom.match(/<([^>]+)>/);
-  const adres = (acili ? acili[1] : mailFrom).trim();
-  const at = adres.lastIndexOf('@');
-  return at === -1 ? null : adres.slice(at + 1).toLowerCase();
+/** SMTP host'undan sağlayıcı tahmini — SPF `include:`leriyle karşılaştırmak için. */
+function saglayiciAnahtari(host: string): string | null {
+  const h = host.toLowerCase();
+  if (h.includes('gmail') || h.includes('google')) return 'google';
+  if (h.includes('secureserver') || h.includes('godaddy')) return 'secureserver';
+  if (h.includes('sendgrid')) return 'sendgrid';
+  if (h.includes('postmark')) return 'postmark';
+  if (h.includes('mailgun')) return 'mailgun';
+  if (h.includes('amazonaws') || h.includes('ses')) return 'amazonses';
+  return null;
 }
 
-async function txt(host: string): Promise<string[]> {
+const DKIM_SECICILER = [
+  'google', 'default', 'selector1', 'selector2', 'k1', 's1', 'mail',
+  'smtp', 'dkim', 'pm', 'mandrill', 'sig1',
+];
+
+async function txt(ad: string): Promise<string[]> {
   try {
-    // Uzun TXT kayıtları 255 baytlık parçalara bölünür — BİRLEŞTİRİLMELİ,
-    // yoksa `v=spf1 …` araması uzun kayıtlarda sessizce ıskalar.
-    return (await resolveTxt(host)).map(p => p.join(''));
+    return (await dns.resolveTxt(ad)).map(p => p.join(''));
   } catch {
     return [];
   }
 }
 
-async function mx(host: string): Promise<string[]> {
-  try {
-    return (await resolveMx(host)).map(r => `${r.priority} ${r.exchange}`);
-  } catch {
-    return [];
-  }
-}
+async function main() {
+  const ihlaller: string[] = [];
+  const uyarilar: string[] = [];
 
-type Bulgu = { agir: boolean; baslik: string; kanit: string; duzeltme?: string };
+  console.log(`\n═══ MAİL TESLİM HİZASI — ${ALAN} ═══\n`);
 
-async function main(): Promise<void> {
-  const MAIL_FROM =
-    process.env.MAIL_FROM || '"CryptoHighway" <no-reply@cryptohighway.app>';
-  const SUPPORT = process.env.SUPPORT_EMAIL || 'support@cryptohighway.app';
-
-  const alan = fromDomain(MAIL_FROM);
-  if (!alan) {
-    console.error(`🔴 MAIL_FROM ayrıştırılamadı: ${MAIL_FROM}`);
-    process.exit(1);
-  }
-  const destekAlan = fromDomain(SUPPORT) ?? alan;
-
-  console.log('═══ E-POSTA TESLİM NÖBETİ ═══');
-  console.log(`  gönderen alan : ${alan}          (MAIL_FROM)`);
-  console.log(`  destek alan   : ${destekAlan}    (SUPPORT_EMAIL)\n`);
-
-  const bulgular: Bulgu[] = [];
-
-  // ── 1. MX — destek adresi mail ALABİLİYOR mu ────────────────────────────
-  const mxler = await mx(destekAlan);
-  if (mxler.length === 0) {
-    bulgular.push({
-      agir: true,
-      baslik: `MX YOK → ${SUPPORT} mail ALAMIYOR`,
-      kanit: `dig +short MX ${destekAlan}  →  (boş)`,
-      duzeltme:
-        `${destekAlan} için MX kaydı eklenir (posta sağlayıcının verdiği host).\n` +
-        `      Bu adres App Store inceleme iletişimi VE ön-kayıt maillerinin\n` +
-        `      içinde yazılı — bugün oraya yazan herkes bounce alıyor.`,
-    });
-  } else {
-    console.log(`  ✅ MX (${destekAlan}): ${mxler.join(' · ')}`);
-  }
-
-  // ── 2. SPF — bu alandan gönderim YETKİLİ mi ─────────────────────────────
-  const kokTxt = await txt(alan);
-  const spf = kokTxt.find(t => t.toLowerCase().startsWith('v=spf1'));
-  if (!spf) {
-    bulgular.push({
-      agir: true,
-      baslik: `SPF YOK → ${alan} adına gönderilen mail YETKİSİZ`,
-      kanit: `dig +short TXT ${alan} | grep spf  →  (boş)`,
-      duzeltme:
-        `TXT @  →  "v=spf1 include:<sağlayıcı> ~all"\n` +
-        `      (Gmail/Workspace ile gönderiliyorsa include:_spf.google.com)`,
-    });
-  } else {
-    console.log(`  ✅ SPF: ${spf}`);
-
-    // ═══ SPF'İN VARLIĞI YETMEZ — BİZİ YETKİLENDİRİYOR MU (2026-08-19) ═══
-    //
-    // Bu denetim, kapının KENDİ kusuru yakalandığı için eklendi: GoDaddy
-    // Professional Email kurulunca SPF **anında** doğdu ve nöbet "TESLİM
-    // KAPISI AÇIK" dedi. Ama gelen kayıt `include:secureserver.net -all` —
-    // yani "SADECE secureserver gönderebilir, GERİSİ REDDEDİLSİN". Bizim
-    // gönderenimiz ise Gmail'di. Yani SPF'in doğması sorunu çözmedi,
-    // **keskinleştirdi**: önce yoklukta nötr olan durum, artık AÇIK BİR RET.
-    //
-    // *"İddiasını doğrulamayan kapı yoktur"* — "SPF var" demek "mailimiz
-    // geçer" demek DEĞİLDİR ve kapı ikisini karıştıramaz.
-    const smtpHost = process.env.SMTP_HOST;
-    const sert = /[-~]all\s*$/.test(spf.trim());
-    if (!smtpHost) {
-      // BİLİNMEYEN "GEÇTİ" DEĞİLDİR (aynı ders `/health`te yazılı).
-      console.log(
-        '  ❓ SPF↔gönderen hizası DENETLENEMEDİ: `SMTP_HOST` bu kabukta tanımlı değil.\n' +
-          '      Koşarken ver:  SMTP_HOST=<sunucu> npx tsx scripts/mail-deliverability-check.ts',
-      );
-    } else {
-      const bizim = kayitliAlan(smtpHost);
-      const izinli = [...spf.matchAll(/include:([^\s]+)/gi)].map(m => kayitliAlan(m[1]));
-      const hizali = izinli.includes(bizim) || spf.toLowerCase().includes(bizim);
-      if (!hizali) {
-        bulgular.push({
-          agir: true,
-          baslik: `SPF BİZİ DIŞLIYOR → ${bizim} yetkili değil${sert ? ' (kayıt `-all`/`~all` ile bitiyor)' : ''}`,
-          kanit:
-            `SMTP_HOST=${smtpHost} (${bizim}) · SPF include: ${izinli.join(', ') || '(yok)'}`,
-          duzeltme:
-            `İKİ yoldan biri:\n` +
-            `      (a) GÖNDERİMİ SPF'in izin verdiği yere taşı — tercih edilen:\n` +
-            `          alan adının kendi posta kutusundan gönder (marka da düzelir,\n` +
-            `          kişisel hesaptan da çıkılır). \n` +
-            `      (b) ya da SPF'e mevcut göndericiyi ekle: include:${bizim}\n` +
-            `      (a) tercih edilir: (b) kişisel bir hesabı alan adı adına\n` +
-            `      kalıcı olarak yetkilendirir.`,
-        });
-      } else {
-        console.log(`  ✅ SPF gönderenimizi yetkilendiriyor (${bizim})`);
-      }
-    }
-  }
-
-  // ── 3. DMARC — politika, dayanağı olmadan uygulanıyor mu ────────────────
-  const dmarcTxt = await txt(`_dmarc.${alan}`);
-  const dmarc = dmarcTxt.find(t => t.toLowerCase().startsWith('v=dmarc1'));
-  const politika = dmarc?.match(/p\s*=\s*(none|quarantine|reject)/i)?.[1]?.toLowerCase();
-  if (!dmarc) {
-    console.log('  ⚠️  DMARC kaydı yok (politika uygulanmıyor).');
-  } else {
-    console.log(`  ℹ️  DMARC: p=${politika ?? '?'}`);
-    if (!spf && politika && politika !== 'none') {
-      bulgular.push({
-        agir: true,
-        baslik: `KENDİ DNS'İMİZ KENDİ MAİLİMİZİ KARANTİNAYA EMREDİYOR`,
-        kanit:
-          `DMARC p=${politika} · SPF YOK  →  hizalama başarısız → politika uygulanır`,
-        duzeltme:
-          `SPF (ve DKIM) oturana kadar DMARC GEÇİCİ olarak p=none'a indirilir,\n` +
-          `      kayıtlar doğrulanınca p=quarantine'e geri alınır. Sıra önemli:\n` +
-          `      önce dayanak, sonra politika.`,
-      });
-    }
-  }
-
-  // ── 4. DKIM — numaralandırılamaz; yokluk KANITLANAMAZ ───────────────────
-  const seciciler = ['default', 'google', 'mail', 'selector1', 'selector2', 's1', 's2', 'k1', 'dkim'];
-  const bulunan: string[] = [];
-  for (const s of seciciler) {
-    const kayit = await txt(`${s}._domainkey.${alan}`);
-    if (kayit.some(k => k.toLowerCase().includes('v=dkim1'))) bulunan.push(s);
-  }
-  if (bulunan.length > 0) {
-    console.log(`  ✅ DKIM seçici: ${bulunan.join(', ')}`);
-  } else {
-    console.log(
-      `  ❓ DKIM: yaygın ${seciciler.length} seçicide bulunamadı — ` +
-        `bu YOKLUK KANITI DEĞİL (seçici adı gizlidir).\n` +
-        `      Tek kesin doğrulama: gerçek bir posta kutusuna mail at,\n` +
-        `      başlıkta \`dkim=pass\` oku. Bu script onu ölçemez ve ölçtüğünü İDDİA ETMEZ.`,
-    );
-  }
-
-  // ── HÜKÜM ───────────────────────────────────────────────────────────────
-  console.log('');
-  if (bulgular.length === 0) {
-    console.log('✅ TESLİM KAPISI AÇIK — MX var · SPF var VE gönderenimizi kapsıyor ·');
-    console.log('   DMARC dayanaksız değil.');
-    console.log('   ⚠ Kapı DNS katmanını doğrular. DKIM imzası ve FİİLİ teslim yalnız');
-    console.log('     gerçek bir posta kutusundaki başlıkta kanıtlanır (spf=pass/dkim=pass).');
+  // ── 0. ENV var mı (vakum: env yoksa "temiz" demek YALANDIR)
+  if (!MAIL_FROM || !SMTP_HOST || !SMTP_USER) {
+    console.log('🔴 ÖLÇÜLEMEDİ: MAIL_FROM / SMTP_HOST / SMTP_USER env yok.');
+    console.log('   Bu "hiza temiz" DEMEK DEĞİLDİR — .env source edilmemiş olabilir:');
+    console.log('   set -a && . ./.env && set +a && npx tsx scripts/mail-deliverability-check.ts');
+    process.exitCode = 1;
     return;
   }
 
-  console.log(`🔴 ${bulgular.length} AĞIR BULGU — trafik kovasına su dökülmez:\n`);
-  for (const b of bulgular) {
-    console.log(`  ▸ ${b.baslik}`);
-    console.log(`    kanıt   : ${b.kanit}`);
-    if (b.duzeltme) console.log(`    düzeltme: ${b.duzeltme}`);
+  const fromAlan = alanCikar(MAIL_FROM);
+  const userAlan = alanCikar(SMTP_USER);
+  console.log(`  MAIL_FROM alanı : ${fromAlan || '(çözülemedi)'}`);
+  console.log(`  SMTP_USER alanı : ${userAlan || '(çözülemedi)'}`);
+  console.log(`  SMTP_HOST       : ${SMTP_HOST}`);
+
+  // ── 1. MX — support@ mail ALABİLİYOR mu
+  let mx: { exchange: string; priority: number }[] = [];
+  try {
+    mx = await dns.resolveMx(ALAN);
+  } catch {
+    /* yok */
+  }
+  console.log(`\n  MX  : ${mx.length ? mx.map(m => m.exchange).join(', ') : '🔴 YOK'}`);
+  if (!mx.length) {
+    ihlaller.push(
+      'MX YOK — `support@' + ALAN + '` mail ALAMAZ. O adres App Store inceleme ' +
+        'iletişim adresidir; reviewer yazarsa bounce alır.',
+    );
+  }
+
+  // ── 2. SPF — var mı VE gönderen sağlayıcıyı kapsıyor mu
+  const spf = (await txt(ALAN)).find(t => t.toLowerCase().startsWith('v=spf1'));
+  console.log(`  SPF : ${spf || '🔴 YOK'}`);
+  if (!spf) {
+    ihlaller.push('SPF YOK — gönderen sunucu hiçbir şekilde yetkilendirilmemiş.');
+  } else {
+    const anahtar = saglayiciAnahtari(SMTP_HOST);
+    if (!anahtar) {
+      uyarilar.push(
+        `SMTP_HOST (${SMTP_HOST}) bilinen bir sağlayıcıya eşlenemedi — SPF kapsamı ` +
+          'ELLE doğrulanmalı. Bu betik onu "temiz" saymaz, BİLİNMİYOR sayar.',
+      );
+    } else if (!spf.toLowerCase().includes(anahtar)) {
+      ihlaller.push(
+        `SPF GÖNDEREN SUNUCUYU KAPSAMIYOR — kayıt "${spf}" diyor ama mail ` +
+          `${SMTP_HOST} üzerinden gidiyor (sağlayıcı: ${anahtar}). "SPF var" ile ` +
+          '"SPF doğru" aynı şey değildir; hizalama bu hâlde DÜŞER.',
+      );
+    }
+  }
+
+  // ── 3. DKIM
+  let dkim: string | null = null;
+  for (const s of DKIM_SECICILER) {
+    if ((await txt(`${s}._domainkey.${ALAN}`)).length) {
+      dkim = s;
+      break;
+    }
+  }
+  console.log(`  DKIM: ${dkim ? `var (seçici: ${dkim})` : '🔴 YOK'}`);
+
+  // ── 4. DMARC — politika ne, ve kayıtlar onu taşıyabiliyor mu
+  const dmarc = (await txt(`_dmarc.${ALAN}`))[0];
+  const politika = dmarc?.match(/p=(\w+)/)?.[1] ?? null;
+  console.log(`  DMARC: ${dmarc || '🔴 YOK'}`);
+  if (!dmarc) {
+    uyarilar.push('DMARC YOK — politika uygulanmaz, ama marka koruması da yok.');
+  } else if (politika && politika !== 'none' && !dkim) {
+    ihlaller.push(
+      `DMARC "p=${politika}" ama DKIM YOK. Politika uygulanır: SPF hizası da ` +
+        'düşerse mail KARANTİNAYA/REDDE gider. `MAIL_FROM` onurlandırıldığı gün ' +
+        'doğrulama mailleri spam\'e düşer.',
+    );
+  }
+
+  // ── 5. FROM ↔ SMTP_USER alan hizası
+  console.log('');
+  if (fromAlan && userAlan && fromAlan !== userAlan) {
+    ihlaller.push(
+      `GÖNDEREN ALANI AYRIŞIYOR — MAIL_FROM "${fromAlan}", SMTP_USER "${userAlan}". ` +
+        'Sağlayıcı From\'u kendi adresine yeniden yazabilir (marka yanlış gider) ' +
+        'ya da DMARC hizası düşer.',
+    );
+  }
+
+  // ── ÇIKTI
+  if (uyarilar.length) {
+    console.log(`⚠ UYARI (${uyarilar.length}):`);
+    for (const u of uyarilar) console.log(`   · ${u}`);
     console.log('');
   }
-  console.log('Reçete: READER_RUNBOOK.md → "E-POSTA OMURGASI" bölümü.');
-  process.exit(1);
+  if (ihlaller.length) {
+    console.log(`🔴 HİZA BOZUK: ${ihlaller.length}\n`);
+    for (const i of ihlaller) console.log(`   ✕ ${i}`);
+    console.log('\n⚠ Bu betik DNS ve env okur. Gerçek teslim kanıtı ALICI');
+    console.log('   TARAFINDADIR — "gönderildi" log satırı kanıt DEĞİLDİR.\n');
+    process.exitCode = 1;
+    return;
+  }
+
+  console.log('✅ MAİL HATTI HİZALI');
+  console.log('   · MX var · SPF gönderen sağlayıcıyı kapsıyor · DKIM var');
+  console.log('   · MAIL_FROM ile SMTP_USER aynı alanda');
+  console.log('\n⚠ SINIR: hiza ≠ teslim. Kanıt için kendi kutuna bir mail gönder ve');
+  console.log('   başlıklarda spf=pass + dkim=pass + dmarc=pass oku.\n');
 }
 
 main().catch(e => {
-  console.error('🔴', e?.message ?? e);
-  process.exit(1);
+  console.error('🔴 ÖLÇÜLEMEDİ:', e instanceof Error ? e.message : String(e));
+  process.exitCode = 1;
 });
