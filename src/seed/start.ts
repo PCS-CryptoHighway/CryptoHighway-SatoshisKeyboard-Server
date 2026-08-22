@@ -1021,7 +1021,13 @@ async function seedCaravanItems() {
   }
 }
 
-async function seedSubscriptionPlans() {
+// 🔴 DIŞA AKTARILDI (2026-08-22) — YETKİ SIZINTISI TESTİ İÇİN.
+// Bu fonksiyonun ürettiği satır bir kez SUPER_ADMIN rolüyle doğmuş ve prod'da
+// öyle kalmıştı; kusuru yakalayan tek şey VERİYE karşı ölçümdü. Kod-only bir
+// test onu göremez, veri testi de zemini kurmadan koşamaz. Emsal:
+// `processBulkClose` aynı gerekçeyle export edilmişti (deterministik yarış
+// testi). Export test edilebilirlik içindir; üretim yolu değişmedi.
+export async function seedSubscriptionPlans() {
   // LFA launch: 4 tier subscription + 1 VIP lifetime. Her tier, ASC'deki
   // karşı productId'ye bağlı storeProduct'a link'lenir. purchaseSubscription
   // servisi storeProduct → subscriptionPlan relation'ı üzerinden plan'ı bulur.
@@ -1104,6 +1110,34 @@ async function seedSubscriptionPlans() {
           data: { storeProductId },
         });
       }
+      // 🔴 GÜVENLİK-KRİTİK ALANLAR KOŞULSUZ HİZALANIR (2026-08-22).
+      //
+      // Yukarıdaki yama YALNIZ `storeProductId`e bakıyordu ve `continue`
+      // ediyordu; `roleToAssignId` ile `tierLevel` bir kez yanlış yazıldıysa
+      // seed onları BİR DAHA ASLA onarmıyordu. VIP Lifetime'da `storeProductId`
+      // null olduğu için o yama da hiç çalışmıyor — yani satır sonsuza kadar
+      // sapmış kalıyordu.
+      //
+      // PROD ÖLÇÜMÜ (2026-08-22, salt-okur) sapmayı gösterdi:
+      //   "VIP Lifetime" → rol **SUPER_ADMIN** · tierLevel **2**
+      // oysa seed'in kendi satırı `role-user` + `tierLevel: 99` diyor VE
+      // hemen üstündeki yorum tam bu riski yazıyor:
+      //   "subscription planı ASLA SUPER_ADMIN atamamalı — satın alma/grant
+      //    ile yetki yükseltme riski".
+      // Karar koda yazılmış ama VERİYE hiç ulaşmamıştı. Bugün kimse o planı
+      // taşımıyor (0 abonelik) — ama Reader §11'de "VIP Lifetime KAZANILIR"
+      // dedi; o kapı açıldığı an ödülü kazanan oyuncuya **admin yetkisi**
+      // geçerdi. Kusur, tam açılmak üzereyken yakalandı.
+      const sapma: Record<string, unknown> = {};
+      if (existingById.roleToAssignId !== roleToAssignId) sapma.roleToAssignId = roleToAssignId;
+      if (existingById.tierLevel !== plan.tierLevel) sapma.tierLevel = plan.tierLevel;
+      if (Object.keys(sapma).length) {
+        console.warn(
+          `[seed] subscriptionPlan "${plan.name}" SAPMASI onarılıyor:`,
+          JSON.stringify({ once: { roleToAssignId: existingById.roleToAssignId, tierLevel: existingById.tierLevel }, sonra: sapma }),
+        );
+        await prisma.subscriptionPlan.update({ where: { id: plan.id }, data: sapma });
+      }
       continue;
     }
 
@@ -1114,6 +1148,19 @@ async function seedSubscriptionPlans() {
           where: { id: existingByName.id },
           data: { storeProductId },
         });
+      }
+      // İKİZ DAL — aynı sapma buradan da geçebilir ([[feedback-ikiz-ekran]]:
+      // tek yerde kapatılan kusur ikizinde yaşar). Prod'daki VIP Lifetime
+      // satırı bu dala düşüyor olabilir (id sapmışsa isimle bulunur).
+      const sapmaN: Record<string, unknown> = {};
+      if (existingByName.roleToAssignId !== roleToAssignId) sapmaN.roleToAssignId = roleToAssignId;
+      if (existingByName.tierLevel !== plan.tierLevel) sapmaN.tierLevel = plan.tierLevel;
+      if (Object.keys(sapmaN).length) {
+        console.warn(
+          `[seed] subscriptionPlan "${plan.name}" SAPMASI (isim dalı) onarılıyor:`,
+          JSON.stringify({ once: { roleToAssignId: existingByName.roleToAssignId, tierLevel: existingByName.tierLevel }, sonra: sapmaN }),
+        );
+        await prisma.subscriptionPlan.update({ where: { id: existingByName.id }, data: sapmaN });
       }
       continue;
     }
