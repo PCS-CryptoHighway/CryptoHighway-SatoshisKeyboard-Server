@@ -84,8 +84,29 @@ if [ -f dist/features/leverage/activeMission/activeMission.service.js ]; then
   grep -q "bulkClose.alreadyClosed" dist/features/leverage/activeMission/activeMission.service.js 2>/dev/null \
     && echo "   ✅ yerel dist güncel" || echo "   ℹ  yerel dist eski (deploy build'i üretir)"
 fi
-echo "   🔴 PROD'DA DÜZELTMELERİN OLUP OLMADIĞI BURADAN ÖLÇÜLEMEZ (SSH ister)"
-SIMDI+=("§4h · bash deploy.sh  → sonra doğrulama komutu §4h'de yazılı")
+# 🔴 BU BLOK ÖNCE "ÖLÇÜLEMEZ" DİYORDU ve bu bir eksikti: SSH anahtarı
+# zaten elimizde. "Ölçemem" demek, ölçmemenin gerekçesi değildir.
+# Prod dist'te SON DEPLOY'un çivisi aranır — commit tarihi değil, ÇIKTININ
+# kendisi. (Yerelde commit var ama prod'da yoksa fark tam da budur.)
+PEM="$HOME/.ssh/cryptohighway-server.pem"
+if [ -f "$PEM" ]; then
+  CIVI=$(ssh -i "$PEM" -o ConnectTimeout=8 -o BatchMode=yes -o StrictHostKeyChecking=no \
+    ubuntu@api."$ALAN" \
+    "grep -c 'bulkClose.alreadyClosed' /home/ubuntu/CryptoHighwayServer/dist/features/leverage/activeMission/activeMission.service.js 2>/dev/null || echo 0" \
+    2>/dev/null | tr -d '[:space:]')
+  if [ -z "$CIVI" ]; then
+    echo "   ❓ prod dist SORULAMADI (SSH cevap vermedi)"
+    OLCULEMEDI+=("prod dist SSH ile okunamadı — deploy durumu BİLİNMİYOR")
+  elif [ "$CIVI" -gt 0 ] 2>/dev/null; then
+    echo "   ✅ prod dist güncel (çift-ödeme düzeltmeleri yerinde)"
+  else
+    echo "   🔴 PROD DIST ESKİ — düzeltmeler CANLIDA YOK"
+    SIMDI+=("§4h · bash scripts/deploy.sh  (prod dist eski — ölçüldü)")
+  fi
+else
+  echo "   ❓ PEM anahtarı yok — prod dist sorulamadı"
+  OLCULEMEDI+=("SSH anahtarı ($PEM) bulunamadı")
+fi
 
 # ── 3. APP STORE (build · inceleme)
 echo ""
@@ -110,10 +131,31 @@ else
   OLCULEMEDI+=("ASC auth ($ASC_ENV) bulunamadı")
 fi
 
-# ── 4. CEVAP BEKLEYEN KARARLAR (ölçülemez — senin sözün)
-CEVAP+=("§4i · ULTIMATE_MASTER'ın 'P1X Multiplier' statı: (A) işlensin (B) gösterimden kalksın")
-CEVAP+=("§3 K1 · Ultimate \$44.99 yapısı: (a) satıştan kalk (b) Gold düşür (c) destekçi (d) dokunma")
-CEVAP+=("Daily Challenge hedefleri (50-100) zorlaştı — kalibrasyon istiyor musun? (veto hakkın)")
+# ── 4. CEVAP BEKLEYEN KARARLAR — RUNBOOK'TAN TÜRETİLİR
+#
+# 🔴 BU BLOK DA ELLE YAZILIYDI ve bir tur içinde bayatladı: Reader §4i'yi,
+# K1'i ve Daily Challenge'ı cevapladı, pano hâlâ soruyordu. Panonun kendisi
+# bayat bir liste taşıyorsa, bayat listeyi çözmek için yazılmış olması onu
+# kurtarmaz.
+#
+# Artık kaynak RUNBOOK: başlığında "✅" taşıyan bölüm KAPANMIŞTIR, sorulmaz.
+# Yeni bir karar kalemi runbook'a eklendiği an panoda kendiliğinden belirir.
+if [ -f READER_RUNBOOK.md ]; then
+  # ⚠ YALNIZ ⚖ İŞARETLİLER KARAR SAYILIR. İlk hâli 🔴'yı da alıyordu ve
+  # iş kalemlerini (deploy · DNS) "senin cevabın" kutusuna düşürüyordu —
+  # onlar zaten ŞİMDİ YAPILACAK kutusunda ve çift sayım listeyi kirletir.
+  ACIK_KARAR=$(grep -E '^## [0-9]+[a-z]? · ' READER_RUNBOOK.md | grep -v '✅' | grep '⚖' || true)
+  if [ -n "$ACIK_KARAR" ]; then
+    while IFS= read -r satir; do
+      [ -z "$satir" ] && continue
+      # "## 4i · ⚖ **KARAR: …**" → "§4i · KARAR: …"
+      temiz=$(echo "$satir" | sed -E 's/^## /§/; s/\*\*//g; s/ \(2026-[0-9-]+\)//' | cut -c1-104)
+      CEVAP+=("$temiz")
+    done <<< "$ACIK_KARAR"
+  fi
+else
+  OLCULEMEDI+=("READER_RUNBOOK.md bulunamadı — açık kararlar sayılamadı")
+fi
 
 # ── ÇIKTI
 echo ""

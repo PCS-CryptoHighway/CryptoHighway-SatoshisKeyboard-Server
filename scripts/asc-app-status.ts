@@ -75,6 +75,21 @@ async function main(): Promise<void> {
     t,
     `/v1/apps/${app.id}/appStoreVersions?limit=5&fields[appStoreVersions]=versionString,appStoreState,platform,createdDate,releaseType`,
   );
+  // 🔴 APPLE'IN BİLDİRİM ADRESİ — §4c'nin ölçümü.
+  // Runbook 2026-08-17'de "dördü de boş, EN ACİL" diyordu; 2026-08-22'de
+  // ölçüldü ve DÖRDÜ DE DOLUYDU. Belge bayatlamıştı. Artık her koşuda sorulur
+  // ki aynı cümle bir daha kopyalanmasın.
+  const nUrl = app.attributes.subscriptionStatusUrl ?? null;
+  const nSbx = app.attributes.subscriptionStatusUrlForSandbox ?? null;
+  console.log('═══ APPLE BİLDİRİM ADRESİ (App Store Server Notifications)');
+  console.log(`  production : ${nUrl ?? '🔴 YOK'}${nUrl ? `  (${app.attributes.subscriptionStatusUrlVersion ?? '?'})` : ''}`);
+  console.log(`  sandbox    : ${nSbx ?? '🔴 YOK'}${nSbx ? `  (${app.attributes.subscriptionStatusUrlVersionForSandbox ?? '?'})` : ''}`);
+  if (!nUrl || !nSbx) {
+    console.log('  ⚠ Adres YOKSA abonelik yenileme/iade/grace olayları İŞLENMEZ —');
+    console.log('    ödeyen oyuncunun hakkı sessizce güncellenmez.');
+  }
+  console.log('');
+
   console.log('═══ SÜRÜMLER');
   for (const v of vers.json?.data ?? []) {
     const a = v.attributes;

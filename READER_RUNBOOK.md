@@ -135,60 +135,20 @@ zorunda; o benim işim.
 
 ---
 
-## 4c · 🔴🔴 **EN ACİL (2026-08-17)** — Apple'ın bildirimleri GÖNDERECEK ADRESİ YOK
+## 4c · ✅ **ÇÖZÜLMÜŞ — belge bayattı (ölçüldü 2026-08-22)**
 
-**NE:** App Store Server Notifications URL'i — Apple'ın abonelik olaylarını
-(yenilendi · bitti · iade · **grace başladı**) sunucumuza POST ettiği adres.
+Bu bölüm *"EN ACİL — dördü de boş"* diyordu. Apple'a soruldu, **dördü de dolu**:
 
-**NASIL BULUNDU:** grace period'ı doğrularken Apple'ın kendi API'sine sordum
-ve **aynı cevapta** şunu gördüm:
 ```
-subscriptionStatusUrl:                 null
-subscriptionStatusUrlForSandbox:       null
-subscriptionStatusUrlVersion:          null
-subscriptionStatusUrlVersionForSandbox: null
+subscriptionStatusUrl           : https://api.cryptohighway.app/v3/apple/webhook  (V2)
+subscriptionStatusUrlForSandbox : https://api.cryptohighway.app/v3/apple/webhook  (V2)
 ```
-**Dördü de boş** — yani Apple'ın bildirim göndereceği bir adres YOK.
 
-**ÖLÇÜLEN KARŞI TARAF:** bizim uç **canlı ve public**:
-`POST https://api.cryptohighway.app/v3/apple/webhook` → HTTP 200 (bozuk JWS'i
-de doğru dalda karşılıyor). Yani **hazırız, Apple bilmiyor.**
+Adres bir noktada girilmiş ve belge bunu hiç öğrenmemiş — `LAUNCH_FLAGS_RUNBOOK`
+ve §4e ile aynı sınıf: **durum yazıldığı anda bayatlamaya başlar.**
 
-🔴 **BEDELİ — bu, az önce açtığın grace'ten DAHA BÜYÜK:**
-- `DID_RENEW` gelmiyor → **yenileme kaydedilmiyor**, `expiresAt` ilerlemiyor.
-  Apple parayı alıyor, bizde abone **süresi dolmuş** görünüyor. *(Deponun
-  kendi testi bu senaryoyu "SESSİZ KAYIP: APPLE PARAYI ALDI, OYUNCU SÜRESİ
-  DOLMUŞ GÖRÜNÜYOR" diye adlandırıyor.)*
-- `EXPIRED` / `REFUND` / `REVOKE` gelmiyor → iptal ve iadeler görünmüyor.
-- **`DID_FAIL_TO_RENEW` + `GRACE_PERIOD` gelmiyor** → yeni açtığın grace
-  period bize hiç ulaşmıyor; bugün indirdiğim düzeltme de **atıl** kalıyor.
-
-**NİYE SENDE:** ASC'de bir alan; Apple hesabında.
-
-**ADIM ADIM:**
-1. **App Store Connect** → **CryptoHighway** → sol menü **App Information**
-   *(General başlığı altında)*.
-2. Sayfada aşağı in → **App Store Server Notifications**.
-3. **Production Server URL** alanına yapıştır:
-   ```
-   https://api.cryptohighway.app/v3/apple/webhook
-   ```
-4. Sürüm seçeneği varsa **Version 2** seç.
-5. **Sandbox Server URL** alanına **aynı adresi** yapıştır (uç ikisini de
-   karşılıyor; sandbox testi de böylece görünür olur).
-6. Kaydet.
-
-**DOĞRULAMA:** bana söyle, Apple'a **tekrar sorarım** — dört alanın dolu
-olduğunu ve sürümün V2 olduğunu aynı salt-okur sorguyla gösteririm.
-
-**BANA NE SÖYLE:** *"notification url yazıldı"*.
-
-⚠ **DÜRÜST SINIR:** prod veritabanına doğrudan erişimim yok (SSH script
-koşumu bu oturumda reddedildi), o yüzden *"bugüne dek kaç yenileme kaçtı"*
-sorusunu **ölçemedim** — yalnız mekanizmayı ölçtüm. URL yazıldıktan sonra
-ilk gerçek bildirimde bunu loglardan doğrularım.
-
----
+Artık her koşuda ölçülüyor: `npx tsx scripts/asc-app-status.ts` çıktısındaki
+**APPLE BİLDİRİM ADRESİ** bölümü. Adres boşalırsa orada kırmızı görünür.
 
 ## 4e · 🔴 **E-POSTA: ALAN ADIMIZA TAŞIMA — 3 adım, ikisi sende** (2026-08-22)
 
@@ -455,42 +415,23 @@ O tek satırı aynen yapıştır.
 
 ---
 
-## 4h · 🔴 **SUNUCU DEPLOY'U BEKLİYOR — çift teminat iadesi düzeltmesi** (2026-08-22)
+## 4h · ✅ **DEPLOY EDİLDİ (2026-08-22)** — dokuz düzeltme canlıda
 
-### NE
-İki para kusuru koda indi, teste bağlandı, **push edildi** ama **prod'da HENÜZ YOK**.
+Reader: *"deploy et"* → `bash scripts/deploy.sh` koştu, `DEPLOY OK`,
+`/health status: ok`.
 
-| Kusur | Etkisi |
-|---|---|
-| **Toplu kapanış çift iade** | "Hepsini kapat"a iki kez basan (ya da çift istek gönderen) oyuncuya teminat **iki kez** iade ediliyordu — pozisyon başına tam `baseEnergy + finalPnl` yoktan para |
+**Ve script'in cümlesine güvenilmedi** — prod `dist/`te her düzeltmenin
+çivisi tek tek arandı (SSH, salt-okur):
 
-### NİYE SENDE
-`deploy.sh`u koşmam bu oturumda **izin katmanınca reddedildi**. Etrafından
-dolanmadım. Komut tek satır ve senin elinde koşması gerekiyor.
-
-### ADIM ADIM
-```bash
-cd ~/Documents/CryptoH1/CryptoHighwayServer
-git pull                 # commit zaten uzakta
-bash deploy.sh
+```
+✅ bulkClose.alreadyClosed              ✅ harvestOpenProfits.alreadyHarvested
+✅ reward.process.alreadyClaimed        ✅ pg_advisory_xact_lock
+✅ lfa.onegetsu.refund_failed           ✅ p1xBonusPercent (4)
+✅ defaultPrice serileştirmesi (3)
 ```
 
-### DOĞRULAMA
-```bash
-# 1. Sürüm gerçekten indi mi — düzeltmenin çivisi prod dist'te aranır
-ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app \
-  "grep -c 'bulkClose.alreadyClosed' /home/ubuntu/CryptoHighwayServer/dist/features/leverage/activeMission/activeMission.service.js"
-# BEKLENEN: 1 veya daha fazla.  0 gelirse eski sürüm koşuyor demektir.
-
-# 2. Servis ayakta mı
-curl -s https://api.cryptohighway.app/health | head -c 300
-```
-
-### BANA NE SÖYLE
-Yukarıdaki `grep -c` çıktısındaki **sayı** ve `/health`in `status` satırı.
-Sayı 0 ise deploy inmemiştir — hangi adımda durduğunu söyle.
-
----
+Bundan sonra deploy durumu **pano tarafından ölçülüyor**
+(`bash scripts/reader-panosu.sh` → PROD bölümü). Bu bölüm yeni iş üretmez.
 
 ## 4i · ✅ **KAPANDI (2026-08-22): `ULTIMATE_MASTER` statı İŞLENDİ**
 
