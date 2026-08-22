@@ -13,7 +13,16 @@
  *   - id: stable identifier for analytics + iOS deep-link
  *   - title: short brand-style headline
  *   - description: one-line rule explanation
- *   - bonusMultiplier: drop bonus on completion (0.5 = +50%, 1.0 = +100%)
+ *   - bonusMultiplier: ödül ÇARPANI (ek-yüzde DEĞİL).
+ *     🔴 BU SATIR YANLIŞ YAZILMIŞTI ve iOS onu okuyup ekrana taşıdı
+ *     (2026-08-22): *"0.5 = +50%"* diyordu, oysa servis
+ *     `rewardP1x = round(DAILY_REWARD_BASE_P1X * bonusMultiplier)` uyguluyor.
+ *     Yani 0.5 bir BONUS değil, taban ödülün YARISI. Yedi modifier'ın beşi
+ *     (0.5 · 0.75 · 1.0 · 1.0 · 0.75) tabanın altında ya da eşit — ama iOS
+ *     hepsini altın renkli bir "+%" rozetiyle bonus diye basıyordu.
+ *     Ölçüm: base 100 P1X ⇒ FIRE_ONLY 50 · NO_DASH 75 · BOSS_RUSH 100.
+ *     Gösterim sunucunun gerçeğine hizalandı (çarpan olarak basılıyor);
+ *     ÇARPANLARIN KENDİSİ bir kalibrasyon kararıdır ve Reader'ın alanıdır.
  *   - targetScore: minimum chain count to "complete" the challenge
  */
 
