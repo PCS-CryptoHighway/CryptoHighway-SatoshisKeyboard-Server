@@ -211,148 +211,69 @@ ilk gerçek bildirimde bunu loglardan doğrularım.
 
 ---
 
-## 4e · 🔴🔴 **EN ACİL (2026-08-18)** — E-POSTA OMURGASI: kendi DNS'imiz kendi mailimizi karantinaya sokuyor
+## 4e · 🔴 **E-POSTA OMURGASI — teşhis DEĞİŞTİ, iş küçüldü** (güncellendi 2026-08-22)
 
-**NE:** `cryptohighway.app` alan adının posta kayıtları (MX · SPF · DKIM · DMARC).
-Dört ayardan üçü **eksik**, dördüncüsü **eksik olanlara dayanıyor**.
+### NE — ölçülen gerçek (eski teşhis BAYAT)
 
-**NASIL BULUNDU:** trafik hattını ölçerken landing page'in **zaten var ve iyi**
-olduğu çıktı (formu da çalışıyor). Kova kazılmış — ama altından akıyor:
+| | 2026-08-18 teşhisi | **2026-08-22 ÖLÇÜMÜ** |
+|---|---|---|
+| MX | "YOK" | ✅ **VAR** (`mailstore1.secureserver.net`) |
+| SPF | "YOK" | ✅ **VAR** (`v=spf1 include:secureserver.net -all`) |
+| DKIM | "yok" | 🔴 **HÂLÂ YOK** (7 yaygın seçici denendi) |
+| DMARC | `p=quarantine` | 🔴 **hâlâ `p=quarantine`** |
 
-```
-MX      YOK          → support@cryptohighway.app MAİL ALAMIYOR
-SPF     YOK
-DKIM    yaygın 9 seçicide yok (kesin değil — seçici adı gizlidir)
-DMARC   VAR ve p=quarantine
-```
+Yani DNS'in yarısı onarılmış. **Ama kalan yarısı tam da zararı üreten yarısı:**
 
-🔴 **BEDELİ — üç ayrı yerden:**
+🔴 **SPF VAR ama YANLIŞ SUNUCUYU yetkilendiriyor.** Kayıt
+`include:secureserver.net` diyor (GoDaddy'nin sunucusu), oysa mail
+**Gmail SMTP'den** gidiyor (`transporter.ts` → `SMTP_HOST`/`SMTP_USER`).
+Gönderen sunucu SPF'te yetkili değil ⇒ **hizalama düşer**.
+*"SPF var" ile "SPF doğru" aynı şey değildir.*
 
-1. **`support@cryptohighway.app` ÖLÜ BİR ADRES.** MX olmadan o kutuya mail
-   *girmiyor*. Ve o adres iki kritik yerde yazılı: (a) ön-kayıt maillerinin
-   **içinde** "bize yaz" diye, (b) **App Store inceleme iletişimi**.
-   Bugün reviewer oraya yazarsa **bounce** alır.
-2. **DMARC dayanağı olmadan politika uyguluyor.** `p=quarantine` diyor ama
-   SPF ve DKIM yok → hizalama başarısız → **kendi alanımızdan gönderilen
-   mail karantinaya/spam'e düşürülmesi EMREDİLİYOR.**
-3. **Oyunun KAYIT DOĞRULAMA KODU da aynı borudan geçiyor** (`auth.controller`
-   aynı transporter'ı kullanıyor) ve bugün **kişisel bir Gmail hesabından**
-   gidiyor (`SMTP_USER=uzayzihin@gmail.com`). Hunideki en sıcak adım burada.
+🔴 **DKIM yok + DMARC `quarantine`** ⇒ politika uygulanır. Yani
+`MAIL_FROM` (`no-reply@cryptohighway.app`) onurlandırıldığı gün doğrulama
+mailleri **spam'e düşer**. Bugün düşmüyor olabilir çünkü Gmail büyük
+ihtimalle From'u kendi adresine yeniden yazıyor — ama o da **marka yanlış
+gidiyor** demek.
 
-**NİYE SENDE:** DNS kayıtları alan adı panelinde (GoDaddy) değişir — benim
-elimde o panel yok. Kod tarafı hazır ve bekliyor.
+### NİYE SENDE
+DNS kayıtları ve mail hesabı **GoDaddy panelinde**; benim erişimim yok.
 
-### ADIM ADIM — riskten sıralı, HİÇBİRİ PARA İSTEMİYOR
+### ADIM ADIM — iki yoldan BİRİNİ seç
 
-**ADIM 1 — DMARC'ı GEÇİCİ olarak gevşet (30 saniye, sıfır risk, en çok kazandıran)**
-> GoDaddy → `cryptohighway.app` → DNS → TXT kaydı `_dmarc`
-> Değerdeki `p=quarantine` → **`p=none`** yapılır. Gerisi aynı kalır.
-> **Niye önce bu:** SPF/DKIM oturana kadar politika bize **zarar veriyor**.
-> Dayanak yokken politika uygulamak, kapıyı kilitleyip anahtarı içeride
-> bırakmaktır. Kayıtlar tamamlanınca ADIM 4'te geri alınacak.
+**YOL A (önerilen, en az hareket):** gönderimi alan-adının kendi SMTP'sine taşı.
+SPF **zaten** `secureserver.net`i yetkilendiriyor, yani hizalama kendiliğinden
+tutar.
+1. GoDaddy → E-posta → `no-reply@cryptohighway.app` kutusu oluştur (Workspace
+   e-postası dahil olabilir; yoksa en ucuz paket yeter).
+2. O hesabın SMTP bilgilerini al (host · port · kullanıcı · parola).
+3. **Bana söyle** — env değişkenlerini (`SMTP_HOST`/`SMTP_USER`/`SMTP_PASS`)
+   ben güncellerim. ⚠ **Parolayı bana yazma**; sunucudaki `.env`e sen
+   yapıştır, ben yalnız hangi satır olduğunu söylerim.
+4. GoDaddy DKIM sunuyorsa aynı panelden aç.
 
-**ADIM 2 — `support@` mail ALABİLSİN (MX)**
-> GoDaddy → aynı DNS ekranı → **Email forwarding / e-posta yönlendirme**
-> özelliğini `support@cryptohighway.app` için aç ve **kendi okuduğun bir
-> adrese** yönlendir. GoDaddy bunu açınca MX kaydını **kendisi** ekler.
-> **Niye:** App Store reviewer'ın yazabileceği tek adres bu.
+**YOL B:** Gmail'de kal, SPF'i genişlet.
+1. GoDaddy → DNS → TXT kaydını şuna çevir:
+   `v=spf1 include:secureserver.net include:_spf.google.com -all`
+2. ⚠ DKIM için **Google Workspace** gerekir; kişisel Gmail alan adı adına
+   DKIM imzalayamaz. Yani B yolunda DKIM eksik kalır ve DMARC `quarantine`
+   ile riski sürdürür.
 
-**ADIM 3 — SPF (gönderim yetkisi)**
-> Aynı ekran → **yeni TXT kaydı**, Ad: `@`, Değer:
-> `v=spf1 include:_spf.google.com ~all`
-> **Niye bu değer:** bugün Gmail üzerinden gönderiyoruz (`SMTP_USER` gmail).
-> Gönderim sağlayıcısı değişirse `include:` kısmı onunkiyle değiştirilir —
-> nöbet zaten uyuşmazlığı yakalar.
+**Her iki yolda da son adım:** DMARC'ı geçici olarak `p=none` yap, kayıtlar
+oturunca `quarantine`e geri dön.
 
-### ✅ 2026-08-19 — ADIM 1·2·3 YAPILDI (DNS'ten doğrulandı, panelin sözüne değil)
-
-```
-_dmarc  v=DMARC1; p=none; …                    ← ADIM 1 ✅
-MX      0 smtp.secureserver.net · 10 mailstore1  ← ADIM 2 ✅ (Professional Email)
-SPF     v=spf1 include:secureserver.net -all     ← ADIM 3 ✅ (GoDaddy kendisi yazdı)
-```
-
-🔴 **AMA DOĞRU DÜZELTME KESKİN BİR KENAR YARATTI — YENİ ADIM 3b:**
-GoDaddy'nin yazdığı SPF `-all` ile bitiyor: *"SADECE secureserver.net
-gönderebilir, GERİSİ REDDEDİLSİN."* Bizim gönderenimiz ise **Gmail**
-(`SMTP_HOST=smtp.gmail.com`, `SMTP_USER=uzayzihin@gmail.com`).
-SPF **yokken** durum nötrdü; SPF **varken** bizim gönderenimiz için artık
-**açık bir RET** var. Nöbet bunu artık yakalıyor (kapının kendi kusuruydu,
-düzeltildi).
-
-**ADIM 3b — GÖNDERİMİ YENİ POSTA KUTUSUNA TAŞI** *(hem SPF'i çözer, hem
-markayı düzeltir, hem kişisel Gmail'den çıkar — üç kuş)*
-
-`.env` (prod sunucuda) şu üç satır değişir:
-```
-SMTP_HOST=smtpout.secureserver.net
-SMTP_USER=support@cryptohighway.app
-SMTP_PASS=<yeni posta kutusunun şifresi>
-```
-⚠ Şifreyi **ben görmem, girmem, saklamam** — proton.me'ye gelen geçici
-şifreyi önce değiştir, parola yöneticine kaydet, sonra sunucuya sen koy.
-⚠ Port/host değerlerini GoDaddy'nin posta kutusu ekranındaki **SMTP
-ayarları** bölümünden teyit et — yukarıdakiler yaygın değerlerdir, panelin
-gösterdiği **otoritedir**.
-
-**ADIM 3c — ÖNCE ŞUNU TEST ET (30 saniye, kod değişikliği gerekmez):**
-> `https://cryptohighway.app` → e-posta alanına **kendi adresini** yaz →
-> COUNT MY SEAT.
-> · Mail **geldi mi?** (Gelen Kutusu / Spam — ikisine de bak)
-> · **Kimden geldi?** `uzayzihin@gmail.com` mı, `CryptoHighway` mi?
->
-> Bu tek test üç şeyi birden söyler: (1) zincir çalışıyor mu, (2) Gmail
-> gönderen adresini yeniden yazıyor mu (25 doğrulanmış kullanıcı bunun
-> kanıtı olabilir), (3) yeni **kanal alanı** kaydı tutuyor mu.
-> ⚠ Mail SPAM'e düştüyse ya da HİÇ gelmediyse ADIM 3b **acildir**.
-
-### ✅ 2026-08-19 — ADIM 3b ve 3c DE YAPILDI, ZİNCİR KANITLI
-
-Gönderim `support@cryptohighway.app` kutusuna taşındı ve **Google'ın kendi
-başlığı** üçünü birden onayladı:
-```
-SPF:   PASS with IP 188.121.53.27
-DKIM:  'PASS' with domain cryptohighway.app
-DMARC: 'PASS'
-```
-Mail **Gmail'in GELEN KUTUSUNA** düştü (spam değil), 14 saniyede teslim.
-
-🔎 **Ve bir şey kayda geçti:** DKIM **VAR ve hizalı**, ama **24 yaygın seçici**
-DNS'te tarandı ve hiçbiri bulunamadı. Yani nöbetin *"DKIM'de hard fail
-vermem"* kararı doğruydu — verseydi ÇALIŞAN bir kurulumu "bozuk" diye
-raporlardı. Seçici avına çıkma; cevap DNS'te yok, **başlıkta**.
-
-**ADIM 4 — kayıtlar oturunca DMARC geri sıkılır** 🟢 **ARTIK GÜVENLİ**
-> Neden şimdi güvenli: DMARC'ın sıkılması ancak kendi mailimiz **geçiyorsa**
-> zararsızdır. Yukarıdaki başlık `DMARC: PASS` diyor — yani `quarantine`
-> bizim mailimize **dokunmayacak**, yalnız alan adımızı **taklit edenleri**
-> karantinaya alacak. Bu bir tahmin değil, Google'ın ölçümü.
-> `_dmarc` TXT değerinde `p=none` → **`p=quarantine`**.
-> ⚠ Bu adım **ADIM 3'ün doğrulanmasından SONRA** yapılır, önce değil.
-
-### DOĞRULAMA — tek komut, tahmin yok
-
+### DOĞRULAMA
 ```bash
 cd ~/Documents/CryptoH1/CryptoHighwayServer
-npx tsx scripts/mail-deliverability-check.ts
+bash scripts/reader-panosu.sh        # E-POSTA bölümü ✅ olmalı
 ```
-- **`exit 0` + "TESLİM KAPISI AÇIK"** → DNS tarafı bitti.
-- **`exit 1`** → hangi kaydın eksik olduğunu ve **girilecek değeri** yazar.
-- ⚠ DNS yayılması **birkaç dakika–1 saat** sürebilir; hemen yeşil olmazsa
-  bekleyip tekrar koş.
-
-**Nöbetin dürüst sınırı (yazılı):** DKIM seçicileri DNS'ten
-**numaralandırılamaz**; bulunamaması yokluk kanıtı değildir ve nöbet bu
-yüzden DKIM'de **hard fail vermez**. Fiili teslimin tek kesin kanıtı gerçek
-bir posta kutusundaki başlıkta `spf=pass` + `dkim=pass` okumaktır.
+Ve gerçek kanıt **alıcı tarafındadır**: kendi adresine ön-kayıt gönder,
+mailin **Gelen Kutusu'nda** (spam değil) olduğunu gör, başlıklarda
+`spf=pass` + `dkim=pass` + `dmarc=pass` oku.
+⚠ *"Gönderildi" log satırı kanıt DEĞİLDİR.*
 
 ### BANA NE SÖYLE
-> **"dmarc none"** / **"support açıldı"** / **"spf girildi"** / **"dmarc geri"**
-> — hangisini yaptıysan. Her birinde nöbeti koşup **Apple'a değil DNS'e
-> sorarak** doğrularım, sonra gönderim hattını markalarım (D2) ve siteyi
-> derinleştiririm (D5).
-
----
+Hangi yolu seçtiğin (A/B) + panonun E-POSTA bölümünün çıktısı.
 
 ## 4b · ✅ **Billing Grace Period — 2026-08-17'de AÇILDI ve DOĞRULANDI**
 
@@ -774,7 +695,42 @@ Tek kelime yeter; gerisini ölçer ve indiririm.
 
 ---
 
-## ÖZET — bir bakışta
+## ÖZET — **BURADA YAZMAZ, ÖLÇÜLÜR**
+
+Bu bölüm eskiden bir tablo taşıyordu (2026-08-17). Bayatladı: sonraki dört
+kalem (§4f/§4g/§4h/§4i) tabloya hiç girmedi, "en acil" satırı eskidi, ve
+§4e'nin "MX YOK · SPF YOK" teşhisi artık **YANLIŞ** (ikisi de var — ölçüldü).
+
+**Bir belge, durumu yazdığı anda bayatlamaya başlar.** O yüzden tablo yerine
+tek komut:
+
+```bash
+cd ~/Documents/CryptoH1/CryptoHighwayServer
+bash scripts/reader-panosu.sh
+```
+
+Pano DNS'e, prod `/health`e, App Store Connect'e ve git'e **sorar** ve üç
+kutuda cevap verir:
+
+| Kutu | Anlamı |
+|---|---|
+| 🔴 **ŞİMDİ YAPILACAK** | Ölçüm bunun eksik olduğunu gösterdi. Her satır tek iş |
+| ⏳ **SIRASI GELİNCE** | Bugün doğru, ileride değişecek (ör. yayın günü `APPLE_IAP`) |
+| ⚖ **SENİN CEVABIN** | Ölçülemez — bir cümlelik kararın |
+| ❓ **ÖLÇÜLEMEDİ** | Sorulamadı. *"Sorun yok" DEMEK DEĞİL* |
+
+⚠ **Çıktıyı bu belgeye kopyalama** — kopyalandığı gün yeniden bayatlar.
+
+---
+
+## 🗄 (ARŞİV — **BAYAT, 2026-08-17**) ÖZET tablosu
+
+> ⚠ Aşağıdaki tablo **artık doğru değil** ve referans alınmamalıdır. Kanıt:
+> §4e satırı "MX YOK · SPF YOK" varsayımına dayanıyordu, ölçüm ikisinin de
+> VAR olduğunu gösterdi (2026-08-22). Tablo silinmedi — bir sonraki okuyucu
+> "bu neden değişti" sorusunu buradan cevaplasın diye duruyor.
+> **Güncel durum için `bash scripts/reader-panosu.sh`.**
+
 
 | # | Kalem | Senin yapacağın | Süre |
 |---|---|---|---|
