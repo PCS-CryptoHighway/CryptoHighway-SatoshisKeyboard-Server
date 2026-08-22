@@ -72,6 +72,28 @@ function getVerifier(): SignedDataVerifier {
     );
   }
 
+  // ─── enableOnlineChecks = false — BİLİNÇLİ TAKAS, YAZIYA GEÇTİ (2026-08-23)
+  //
+  // Bu bayrak sertifika İPTAL (revocation / OCSP) kontrolünü açar. Kapalı
+  // bırakıldı ve iki yanı da burada duruyor ki bir sonraki denetim onu
+  // "unutulmuş" sanıp sessizce değiştirmesin:
+  //
+  //   KAPALI (bugün) — imza zinciri ve Apple Root CA doğrulaması TAM yapılır;
+  //     yalnız "bu sertifika sonradan iptal edildi mi" sorusu Apple'ın OCSP
+  //     ucuna SORULMAZ. Kazanç: doğrulama tamamen yerel ve deterministik.
+  //     Webhook'lar Apple'ın kendi zaman penceresinde yanıt bekler; her
+  //     doğrulamaya bir dış ağ çağrısı eklemek, o çağrı yavaşladığında ya da
+  //     düştüğünde ÖDEMENİN İŞLENEMEMESİ demektir — yani bir kullanılabilirlik
+  //     arızasını bir gelir arızasına çevirir.
+  //
+  //   AÇIK olsaydı — iptal edilmiş bir ara sertifikayla üretilmiş imza
+  //     reddedilirdi. Bu senaryo Apple'ın kendi zincirinin tehlikeye girmesini
+  //     gerektirir; gerçekleşirse Apple kök/ara sertifikaları döndürür ve
+  //     `secrets/apple-root-ca/` güncellenir — yani asıl savunma ORADADIR.
+  //
+  // ⚠ DEĞİŞTİRİLECEKSE: `true` yapmak tek satırlık bir iş DEĞİL — dış çağrı
+  // hatası ödeme yolunu kesmesin diye zaman aşımı + geri düşme davranışı
+  // birlikte tasarlanmalıdır. Nöbet: tests/store-provider/apple-jws-butunlugu.test.ts
   verifierInstance = new SignedDataVerifier(
     rootCerts,
     /* enableOnlineChecks */ false,
