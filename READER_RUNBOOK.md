@@ -150,71 +150,97 @@ ve §4e ile aynı sınıf: **durum yazıldığı anda bayatlamaya başlar.**
 Artık her koşuda ölçülüyor: `npx tsx scripts/asc-app-status.ts` çıktısındaki
 **APPLE BİLDİRİM ADRESİ** bölümü. Adres boşalırsa orada kırmızı görünür.
 
-## 4e · 🔴 **E-POSTA: ALAN ADIMIZA TAŞIMA — 3 adım, ikisi sende** (2026-08-22)
+## 4e · 📧 **E-POSTA — "sen yapamıyorsan ben nasıl yapacağım?"nın cevabı**
 
-> **Reader:** *"alan adımıza taşı"* → **Yol A** seçildi.
+> Reader haklıydı: *"GoDaddy paneline gir"* bir reçete değil, bir devretmedir.
+> Ölçüm yapıldı ve **iş küçüldü**.
 
-### NE — ölçülen gerçek (`npx tsx scripts/mail-deliverability-check.ts`)
+### ÖNCE İKİ ÖLÇÜM — ikisi de yükü azaltıyor
 
+**1 · DKIM ŞART DEĞİL.** DMARC kaydımız `adkim=r; aspf=r` (relaxed) ve DMARC
+**"veya"** mantığıyla çalışır: SPF *veya* DKIM hizalıysa geçer. Yani DKIM'siz
+de sorun çözülür — tek başına **SPF hizası** yeterli.
+
+**2 · DNS DEVREDİLMEK ZORUNDA DEĞİL.** Alan adı GoDaddy'de
+(`ns43/ns44.domaincontrol.com`) ve GoDaddy'nin **public API'si var**.
+Bir anahtar üretirsen DNS'i **ben** yaparım — script hazır:
+`scripts/godaddy-dns.ts`.
+
+### GERİYE KALAN TEK GERÇEK ENGEL
+
+`smtp.gmail.com`, From alanını ancak hesapta **doğrulanmış bir alias** ise
+korur; aksi hâlde kendi adresine yeniden yazar. Yani alan-adı markası için
+bir **gönderen kutu** gerekiyor. Bunun üç yolu var ve **hepsinde senin payın
+5 dakikadan az**.
+
+---
+
+### 🅰 YOL A — GoDaddy kutusu *(en temiz, panel işi ~3 dk)*
+
+1. https://productivity.godaddy.com/ → giriş
+2. **Email & Office** → **Manage** → **Add user / Create email**
+3. Adres: `no-reply@cryptohighway.app` → parola belirle
+4. Oluşunca bana **sadece şunu** yaz: *"kutu hazır"*
+   ⚠ **Parolayı BANA YAZMA.** Sunucudaki `.env`e sen yapıştırırsın; hangi
+   satır olduğunu ben söylerim.
+
+Sonrası bende: env + `pm2 reload` + nöbet + doğrulama.
+✅ Bu yolda SPF'e dokunmaya bile gerek yok — GoDaddy'nin kendi sunucusu
+zaten SPF'te yetkili (`include:secureserver.net`).
+
+---
+
+### 🅱 YOL B — Gmail'de kal, alias doğrula *(panel ~2 dk + DNS bende)*
+
+1. Gmail → ⚙ **Ayarlar** → **Hesaplar ve İçe Aktarma**
+2. **"Başka bir adresten e-posta gönder"** → **Diğer e-posta adresi ekle**
+3. `no-reply@cryptohighway.app` yaz → doğrulama kodu o kutuya gider
+   *(yani bu yol da bir kutu ister — A'dan avantajı yok, kayıt için burada)*
+
+---
+
+### 🅲 YOL C — DNS'i bana aç *(1 dk, sonra DNS işleri hep bende)*
+
+1. https://developer.godaddy.com/keys → giriş
+2. **Create New API Key** → Environment: **Production** → ad: `cryptohighway-dns`
+3. Çıkan **Key** ve **Secret**'ı yerel `.env`e ekle:
+   ```
+   GODADDY_KEY=...
+   GODADDY_SECRET=...
+   ```
+   ⚠ Secret bir daha gösterilmez. Repoya gitmez (`.env` zaten ignore'lu).
+4. Bana *"anahtar hazır"* de.
+
+Sonra SPF/DMARC/DKIM kayıtlarını **ben** yönetirim:
+```bash
+npx tsx scripts/godaddy-dns.ts                      # salt-okur
+ALLOW_WRITE=1 npx tsx scripts/godaddy-dns.ts spf-gmail-ekle
 ```
-MAIL_FROM alanı : gmail.com          ← alan adımız DEĞİL
-SMTP_USER alanı : gmail.com
-SMTP_HOST       : smtp.gmail.com
-MX   : mailstore1.secureserver.net   ✅ var (GoDaddy mail hizmeti AKTİF)
-SPF  : v=spf1 include:secureserver.net -all
-DKIM : 🔴 YOK
-DMARC: p=quarantine
-```
 
-🔴 **İki hiza kırığı:**
-1. SPF **GoDaddy'yi** yetkilendiriyor ama mail **Gmail'den** gidiyor ⇒
-   hizalama düşer. *"SPF var" ile "SPF doğru" aynı şey değildir.*
-2. DMARC `p=quarantine` **ama DKIM yok** ⇒ politika uygulanır.
+---
 
-✅ **İyi haber:** MX zaten GoDaddy'de. Yani mail hizmeti **aktif** —
-yalnız bir kutu ve üç env satırı eksik.
+### ÖNERİM
+**A** (kutu) — çünkü DNS'e hiç dokunmadan biter ve marka gerçekten alan
+adımıza geçer. **C**'yi de verirsen ileride her DNS işi (DMARC sıkılaştırma,
+DKIM, yeni alt alan) sana hiç uğramaz.
 
-### ⚠ SIRA ÖNEMLİ — `MAIL_FROM`u ŞİMDİ değiştirmek ZARAR VERİR
+### ⚠ SIRA — `MAIL_FROM` en SON çevrilir
 Bugün mail Gmail From'uyla gidiyor ve **teslim oluyor** (25 doğrulanmış
-kullanıcı bunun kanıtı). `no-reply@cryptohighway.app`e şimdi geçilirse,
-SPF/DKIM hizası olmadan DMARC `quarantine` devreye girer ve doğrulama
-mailleri **spam'e düşer**. Önce hat, sonra adres.
+kullanıcı bunun kanıtı). Hat hazır olmadan `no-reply@cryptohighway.app`e
+geçilirse DMARC `quarantine` devreye girer ve doğrulama mailleri **spam'e
+düşer**. Önce hat, sonra adres.
 
-### ADIM ADIM
-
-**1 · SENDE — GoDaddy'de kutu (≈3 dk)**
-GoDaddy → E-posta & Office → `no-reply@cryptohighway.app` kutusunu oluştur.
-(Zaten varsa bu adımı atla.) Sonra SMTP bilgilerini not et — tipik olarak:
-`smtpout.secureserver.net` · port 465 · kullanıcı tam e-posta adresi.
-
-**2 · SENDE — DKIM (≈2 dk, aynı panelde)**
-GoDaddy e-posta ayarlarında DKIM/"E-posta kimlik doğrulama" varsa **aç**.
-Yoksa bana söyle — DMARC'ı geçici `p=none`a indirme reçetesini yazarım.
-
-**3 · BENDE — env + doğrulama**
-Bana **yalnız şunu** söyle: *"kutu hazır"*.
-⚠ **Parolayı BANA YAZMA.** Sunucudaki `.env`e üç satırı sen yapıştırırsın,
-hangi satır olduğunu ben söylerim:
-```
-SMTP_HOST=smtpout.secureserver.net
-SMTP_USER=no-reply@cryptohighway.app
-SMTP_PASS=<kutunun parolası — sadece sen görürsün>
-MAIL_FROM="CryptoHighway" <no-reply@cryptohighway.app>
-```
-Sonra `pm2 reload` + nöbeti koşarım.
-
-### DOĞRULAMA
+### DOĞRULAMA (her adımdan sonra)
 ```bash
 cd ~/Documents/CryptoH1/CryptoHighwayServer
 set -a && . ./.env && set +a && npx tsx scripts/mail-deliverability-check.ts
 ```
-`✅ MAİL HATTI HİZALI` görülmeli.
 ⚠ Ve gerçek kanıt **alıcı tarafındadır**: kendi adresine ön-kayıt gönder,
-mailin **Gelen Kutusu'nda** olduğunu gör, başlıklarda `spf=pass` +
-`dkim=pass` + `dmarc=pass` oku. *"Gönderildi" log satırı kanıt DEĞİLDİR.*
+**Gelen Kutusu'nda** olduğunu gör, başlıklarda `spf=pass` + `dmarc=pass` oku.
+*"Gönderildi" log satırı kanıt DEĞİLDİR.*
 
 ### BANA NE SÖYLE
-*"kutu hazır"* (+ DKIM açıldı mı).
+*"kutu hazır"* (Yol A) · *"anahtar hazır"* (Yol C) · ya da ikisi.
 
 ## 4b · ✅ **Billing Grace Period — 2026-08-17'de AÇILDI ve DOĞRULANDI**
 
