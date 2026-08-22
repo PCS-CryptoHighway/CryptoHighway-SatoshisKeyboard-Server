@@ -553,6 +553,43 @@ O tek satırı aynen yapıştır.
 
 ---
 
+## 4h · 🔴 **SUNUCU DEPLOY'U BEKLİYOR — çift teminat iadesi düzeltmesi** (2026-08-22)
+
+### NE
+İki para kusuru koda indi, teste bağlandı, **push edildi** ama **prod'da HENÜZ YOK**.
+
+| Kusur | Etkisi |
+|---|---|
+| **Toplu kapanış çift iade** | "Hepsini kapat"a iki kez basan (ya da çift istek gönderen) oyuncuya teminat **iki kez** iade ediliyordu — pozisyon başına tam `baseEnergy + finalPnl` yoktan para |
+
+### NİYE SENDE
+`deploy.sh`u koşmam bu oturumda **izin katmanınca reddedildi**. Etrafından
+dolanmadım. Komut tek satır ve senin elinde koşması gerekiyor.
+
+### ADIM ADIM
+```bash
+cd ~/Documents/CryptoH1/CryptoHighwayServer
+git pull                 # commit zaten uzakta
+bash deploy.sh
+```
+
+### DOĞRULAMA
+```bash
+# 1. Sürüm gerçekten indi mi — düzeltmenin çivisi prod dist'te aranır
+ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app \
+  "grep -c 'bulkClose.alreadyClosed' /home/ubuntu/CryptoHighwayServer/dist/features/leverage/activeMission/activeMission.service.js"
+# BEKLENEN: 1 veya daha fazla.  0 gelirse eski sürüm koşuyor demektir.
+
+# 2. Servis ayakta mı
+curl -s https://api.cryptohighway.app/health | head -c 300
+```
+
+### BANA NE SÖYLE
+Yukarıdaki `grep -c` çıktısındaki **sayı** ve `/health`in `status` satırı.
+Sayı 0 ise deploy inmemiştir — hangi adımda durduğunu söyle.
+
+---
+
 ## 📋 BENDE OLANLAR — TEK BAKIŞTA (2026-08-17, hepsi ÖLÇÜLDÜ)
 
 > Dördü kaldı. **Yalnız biri tarayıcı işi**, üçü **birer cümle**.
