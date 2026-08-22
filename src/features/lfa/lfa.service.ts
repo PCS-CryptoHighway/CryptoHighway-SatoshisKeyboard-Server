@@ -390,8 +390,30 @@ export class LFAService {
             // 5. Ultimate P1X Reward — deposit consumed_combo x 1 P1X instantly
             let p1xEarned = "0";
             if (payload.action === "Ultimate" && updatedState.consumed_combo && updatedState.consumed_combo !== "0") {
+                // 🔴 COMBO YANDI AMA ÖDEME DÜŞERSE SESSİZCE 0 ÖDENİYORDU
+                // (2026-08-22)
+                //
+                // `processBiologicalInput` combo'yu Redis'te ZATEN tüketti —
+                // dönüşte `consumed_combo` elimizde ve o combo GERİ ALINAMAZ.
+                // Ödeme buradan sonra yapılıyor ve tek `catch` hatayı YUTUYORDU:
+                // `p1xEarned` "0" kalıyor, istemci "kazanç yok" gösteriyor,
+                // oyuncu combo'sunu kaybettiğini ama karşılığını almadığını
+                // ÖĞRENEMİYOR.
+                //
+                // ⚠ Bu, aynı dosyada kapatılan Onegetsu kusurunun TERS YÖNÜ:
+                // orada PARA gitti mal gelmedi, burada MAL (combo) gitti para
+                // gelmedi. İkiz kuralı: biri kapanınca diğeri aranır.
+                //
+                // ⚠ NEDEN "ÖNCE ÖDE, SONRA YAK" DEĞİL: combo yanmazsa ödeme
+                // bedava para olurdu. Ve Redis ile Postgres aynı transaction'a
+                // giremez — atomiklik bu yolda mümkün değil. O yüzden çözüm
+                // sıra değil DAYANIKLILIK: ödeme bir kez YENİDEN denenir,
+                // yine düşerse kayıt ELLE TELAFİ edilebilecek kadar zengin olur.
+                //
+                // ⚠ LFA MEKANİĞİNE SIFIR TEMAS: combo/drop/tier değerleri
+                // değişmedi; yalnız ödeme dayanıklılığı eklendi.
                 const earnedAmount = updatedState.consumed_combo;
-                try {
+                const odemeyiDene = async () => {
                     await prisma.$transaction(async tx => {
                         await depositFunds(tx,
                             { userId, amount: new Decimal(earnedAmount), source: 'BALANCE', pool: 'ACTIVITY' },
@@ -402,10 +424,33 @@ export class LFAService {
                             }
                         );
                     });
+                };
+
+                try {
+                    await odemeyiDene();
                     p1xEarned = earnedAmount;
                     logger.info(`💰 LFA Ultimate P1X Reward: ${earnedAmount} P1X for ${userId}`);
-                } catch (err) {
-                    logger.error(`Failed to deposit Ultimate P1X reward for ${userId}`, err);
+                } catch (ilkHata) {
+                    logger.warn('lfa.ultimate.deposit.retry', {
+                        userId,
+                        amount: earnedAmount,
+                        ilkHata: String(ilkHata),
+                    });
+                    try {
+                        await odemeyiDene();
+                        p1xEarned = earnedAmount;
+                        logger.info(`💰 LFA Ultimate P1X Reward (retry): ${earnedAmount} P1X for ${userId}`);
+                    } catch (ikinciHata) {
+                        // Combo GERİ ALINAMAZ (Redis'te tüketildi) ⇒ telafi
+                        // otomatik yapılamaz. Kayıp artık SESSİZ DEĞİL: elle
+                        // telafi için gereken HER alan burada.
+                        logger.error('lfa.ultimate.deposit.failed', {
+                            userId,
+                            amount: earnedAmount,
+                            ikinciHata: String(ikinciHata),
+                            not: 'COMBO YANDI, P1X ÖDENMEDİ — combo geri alınamaz, ELLE TELAFİ gerekir',
+                        });
+                    }
                 }
             }
 

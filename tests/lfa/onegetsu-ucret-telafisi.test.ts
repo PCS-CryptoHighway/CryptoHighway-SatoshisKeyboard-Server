@@ -64,6 +64,7 @@ import fs from 'fs';
 import path from 'path';
 import { Decimal } from '@prisma/client/runtime/library';
 import prisma from '../../src/core/config/db';
+import logger from '../../src/core/config/logger';
 import { LFAService } from '../../src/features/lfa/lfa.service';
 import { getLFAState, processBiologicalInput } from '../../src/features/lfa/lfa.redis';
 
@@ -168,6 +169,71 @@ describe('Onegetsu ücreti — tuş işlenmezse iade edilir', () => {
     await LFAService.handleAction(u, { action: 'Normal' } as never).catch(() => undefined);
     expect(await bakiye(u)).toBe(3_000_000);
   }, 30000);
+
+  // ── ULTIMATE — AYNI KUSURUN TERS YÖNÜ ────────────────────────────────
+  //
+  // Onegetsu'da PARA gidiyor mal gelmiyordu. Ultimate'ta MAL (combo) gidiyor
+  // para gelmiyor: `processBiologicalInput` combo'yu Redis'te ZATEN tüketiyor,
+  // ödeme ondan sonra yapılıyor ve tek `catch` hatayı YUTUYORDU — `p1xEarned`
+  // "0" kalıyor, oyuncu combo'sunu kaybettiğini ama karşılığını almadığını
+  // öğrenemiyordu. İkiz kuralı: biri kapanınca diğeri aranır.
+  describe('Ultimate ödemesi — combo yandıysa sessizce 0 ödenmez', () => {
+    it('🔴 VAKUM: sağlıklı akışta Ultimate ödemesi GERÇEKTEN yatıyor', async () => {
+      const u = await kur(1_000);
+      mockedInput.mockResolvedValue({ ...saglikliDurum, consumed_combo: '500' });
+      const r = await LFAService.handleAction(u, { action: 'Ultimate' } as never);
+      expect(r?.p1xEarned).toBe('500');
+      expect(await bakiye(u)).toBe(1_500);
+    }, 30000);
+
+    it('🔴 ÖDEME BİR KEZ DÜŞERSE YENİDEN DENENİR — combo boşa yanmaz', async () => {
+      const u = await kur(1_000);
+      mockedInput.mockResolvedValue({ ...saglikliDurum, consumed_combo: '500' });
+
+      // İlk `$transaction` çağrısı düşer, ikincisi geçer.
+      const gercek = prisma.$transaction.bind(prisma);
+      let cagri = 0;
+      const casus = jest
+        .spyOn(prisma, '$transaction')
+        .mockImplementation(((fn: never) => {
+          cagri += 1;
+          if (cagri === 1) return Promise.reject(new Error('gecici db hatasi'));
+          return gercek(fn as never);
+        }) as never);
+
+      const r = await LFAService.handleAction(u, { action: 'Ultimate' } as never);
+      casus.mockRestore();
+
+      // Kusurlu hâlde p1xEarned "0" kalır ve bakiye 1.000'de donardı.
+      expect(cagri).toBeGreaterThanOrEqual(2); // 🔴 VAKUM: retry GERÇEKTEN koştu
+      expect(r?.p1xEarned).toBe('500');
+      expect(await bakiye(u)).toBe(1_500);
+    }, 30000);
+
+    it('🔴 İKİ DENEME DE DÜŞERSE KAYIP SESSİZ DEĞİL — elle telafi kaydı', async () => {
+      const u = await kur(1_000);
+      mockedInput.mockResolvedValue({ ...saglikliDurum, consumed_combo: '500' });
+
+      const casus = jest
+        .spyOn(prisma, '$transaction')
+        .mockRejectedValue(new Error('db down') as never);
+      const logCasusu = jest.spyOn(logger, 'error').mockImplementation((() => undefined) as never);
+
+      const r = await LFAService.handleAction(u, { action: 'Ultimate' } as never);
+      casus.mockRestore();
+
+      // Ödeme yapılmadı — ama akış ÇÖKMEDİ (combo zaten yandı, oyuncuyu
+      // hata ekranına düşürmek bir şey kurtarmaz).
+      expect(r?.p1xEarned).toBe('0');
+      expect(await bakiye(u)).toBe(1_000);
+
+      // 🔴 Ve kayıp ADIYLA loglandı: elle telafi için gereken alanlarla.
+      const cagrilar = logCasusu.mock.calls.map(c => JSON.stringify(c));
+      logCasusu.mockRestore();
+      expect(cagrilar.some(c => c.includes('lfa.ultimate.deposit.failed'))).toBe(true);
+      expect(cagrilar.some(c => c.includes('ELLE TELAFİ'))).toBe(true);
+    }, 30000);
+  });
 
   it('🔴 TELAFİ DALI KAYNAKTA DURUYOR — ve iade başarısızlığı SESSİZ değil', () => {
     const kod = fs
