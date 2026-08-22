@@ -352,55 +352,62 @@ O satırı **aynen** yapıştır. Yorumlamana gerek yok.
 
 ---
 
-## 4g · 🔴 **YAYIN GÜNÜ TEK ADIM — `APPLE_IAP` production'a çevrilecek** (2026-08-22)
+## 4g · 🔴 **YAYIN GÜNÜ — ARTIK TEK ADIM DEĞİL, İKİ** (2026-08-22 güncellendi)
 
-**NE:** App Store'da yayın CANLIYA çıktığı gün sunucuda tek bir env değişkeni
-değişecek. Öncesinde DEĞİL — bugünkü değer **doğru**.
+### ADIM 1 — `APPLE_IAP` → production *(önceden yazılı)*
+Sunucu env'inde `APPLE_IAP=sandbox` bugün DOĞRU (TestFlight sandbox'tır).
+App Store'da yayınlandığı gün `production` olur, yoksa gerçek satın almalar
+doğrulanamaz.
 
-**NİYE SENDE:** Sunucu env dosyasına dokunmak ve `pm2 restart` yapmak senin
-elinde; ayrıca "yayın canlıya çıktı" bilgisi yalnız sende.
+### ADIM 2 — 🔴 **MAĞAZA METNİNİN 6 ALANI** *(yeni, ölçümle bulundu)*
 
-**NİYE ÖNEMLİ:** Ölçüldü (2026-08-22, `/health`): prod şu an
-`apple.env = sandbox`. Bu **bugün doğru** — TestFlight satın almaları sandbox
-ortamındadır. Ama App Store'da yayın canlıya çıktığında gerçek makbuzlar
-**production** imzalı gelir; değişken çevrilmezse App Store Server Notification
-doğrulaması düşer ve **abonelik yenileme / iade / grace olayları İŞLENMEZ** —
-yani ödeyen oyuncunun hakkı sessizce güncellenmez. Ve prod loglarında
-`apple-jws` satırı **0**: bu kod yolu bugüne dek hiç koşmadı, yani ilk gerçek
-müşteri onun **ilk çalışması** olacak.
+`scripts/asc-metadata-drift.ts` canlı ASC'yi spec'e karşı ölçtü ve **8 alan
+sapma** buldu. İkisi (`promotionalText` en-US + tr) **2026-08-22'de yazıldı**
+(HTTP 200, sürüm incelemeden ÇEKİLMEDİ). Kalan **6 alan inceleme kilidi
+altında** ve onay gelir gelmez yazılmalı:
 
-### ADIM ADIM
-
-1. Yayın App Store'da **canlı** olduğunu gördüğün gün (öncesinde değil):
-   ```
-   ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app
-   ```
-2. Env dosyasında `APPLE_IAP` satırını **production** yap (ya da satırı tamamen
-   SİL — kod sandbox dışındaki her değeri production sayar):
-   ```
-   cd /home/ubuntu/CryptoHighwayServer && nano .env
-   ```
-3. Aynı dosyada `APPLE_APP_ID` **dolu olmalı** (App Store Connect'teki sayısal
-   uygulama kimliği). Production'da boşsa doğrulama düşer.
-4. Yeniden başlat:
-   ```
-   pm2 restart all
-   ```
-
-### DOĞRULAMA
 ```
-curl -s https://api.cryptohighway.app/health | grep -o '"apple":{[^}]*}'
+[en-US] name      CryptoHighway               →  CryptoHighway: Trade Sim Game
+[en-US] subtitle  Billionaire Simulation      →  Real prices. Real discipline.
+[en-US] keywords  crypto game,trade sim,…     →  crypto,bitcoin,paper trading,…
+[tr]    name      CryptoHighway               →  CryptoHighway: Borsa Oyunu
+[tr]    subtitle  Billionaire Simulation      →  Gerçek fiyat, gerçek disiplin
+[tr]    keywords  kripto oyun,borsa oyunu,…   →  kripto,bitcoin,simülasyon,…
 ```
-Beklenen: `"apple":{"status":"ok","env":"production",...}`
 
-- `"status":"sandbox"` → değişken **hâlâ çevrilmemiş**.
-- `"status":"issues"` → `eksikler` alanı NEYİN eksik olduğunu adıyla söyler
-  (ör. `APPLE_APP_ID`).
+🔴 **NEDEN ACİL — İKİ SEBEP:**
 
-### BANA NE SÖYLE
-O tek satırı aynen yapıştır.
+**1. `Billionaire Simulation` READER'IN YASAĞI.** `talepler.json`ın 24 yasak
+listesinde birebir yazılı: *"Billionaire Simulation alt başlığı REDDEDİLDİ."*
+O metin ŞU AN canlı ASC'de duruyor ve onay geldiği an mağazada yayınlanır.
 
----
+**2. `name` ALANINDA SIFIR KEŞİF KELİMESİ VAR.** Bugünkü `name` yalnız
+"CryptoHighway" — marka adı. App Store organik keşfi büyük ölçüde `name` +
+`subtitle` + `keywords` üzerinden çalışır ve **bugün tek trafik kanalımız
+budur** (ölçüldü: referral 0 · ShareLink 0 · SKStoreReview 0 · landing tek
+sayfa). `strategic-marketing` §9f'in hükmü: *"⭐ TRAFİK + DÖNÜŞÜM, ikisi
+birden"* — bu alan doğrudan trafik terimidir.
+
+**ADIM ADIM (yayın onayı gelince, ~1 dk, BENDE):**
+```
+cd ~/Documents/CryptoH1/CryptoHighwayServer
+set -a && . ~/Documents/CryptoHighwayIOS/scripts/.asc-auth.env && set +a
+ALLOW_WRITE=1 npx tsx scripts/asc-apply-metadata.ts
+```
+Script incelemedeyken kilitli alanları KENDİLİĞİNDEN atlar; onay sonrası
+altısını da yazar. Sürümü asla çekmez.
+
+**DOĞRULAMA:** `npx tsx scripts/asc-metadata-drift.ts` → *"SAPMA: 0 alan"*.
+
+**BANA NE SÖYLE:** *"yayınlandı"* — ikisini de aynı turda koşarım.
+Ya da hiçbir şey söyleme: `asc-app-status.ts` sürümü `READY_FOR_SALE`
+gördüğü an ben de görürüm; pano zaten her koşuda soruyor.
+
+⚠ **SÜRÜMÜ ÇEKMEK BİR SEÇENEK DEĞİL.** 6 alanı şimdi yazmak için 1.2'yi
+incelemeden çekmek gerekir; bu inceleme kuyruğunu sıfırlar ve günlerce
+gecikme demektir. Yanlış alt başlıkla birkaç saat yayında kalmak, yayını
+günlerce ertelemekten ucuzdur — ama bu bir ÖLÇÜM hükmüdür, itiraz edersen
+sürüm çekilir.
 
 ## 4h · ✅ **DEPLOY EDİLDİ (2026-08-22)** — dokuz düzeltme canlıda
 
