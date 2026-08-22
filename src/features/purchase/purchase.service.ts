@@ -39,6 +39,9 @@ export type FullPurchaseData = DistributiveOmit<PurchaseCommand, 'packProductId'
   packId?: string;
   /// Ö-2 (2026-08-12) — satın alma anındaki katalog USD fiyatı, DONDURULMUŞ.
   priceUsd?: Decimal | null;
+  /// SANDBOX mı CANLI mı — GEREK-0880 (bkz. `schema.prisma` Purchase.isTest).
+  /// Üç adaptör de bunu ZATEN hesaplıyordu; buraya kadar taşınmıyordu.
+  isTest?: boolean | null;
 };
 
 /**
@@ -495,7 +498,7 @@ export const purchase = async (data: unknown) => {
     let purchase;
     try {
       purchase = await _processPurchaseTransaction(
-        { ...purchaseData, priceUsd },
+        { ...purchaseData, priceUsd, isTest: validationResult.isTest ?? null },
         transactionPayload,
       );
     } catch (createError) {

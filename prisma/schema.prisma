@@ -490,6 +490,7 @@ model PurchaseArchive {
   localPrice    Decimal?       @db.Decimal(12, 2)
   localCurrency String?
 
+
   /// Orijinal satın almanın zamanı — muhasebe dönemi bundan okunur.
   purchasedAt DateTime
   /// Arşive düştüğü an (= hesabın silindiği an).
@@ -598,6 +599,25 @@ model Purchase {
   /// Hepsi NULLABLE — geçmiş satırlar geriye dönük doldurulamaz ve
   /// doldurulmuş gibi gösterilmez.
   priceUsd              Decimal?        @db.Decimal(10, 2)
+
+  /// SANDBOX MI, CANLI MI — GEREK-0880'in ölçülebilir hâli (2026-08-23).
+  ///
+  /// `anayasa.json`: *"Gelir yolu ancak CANLI bir satın alma kanıtıyla
+  /// kapanmış sayılmalı"* → ihlali *"'Gelir hattı açık' denir ama tek kuruş
+  /// gelmez; sessiz sıfır ikinci kez yaşanır."*
+  ///
+  /// Kural ÖLÇÜLEMEZ durumdaydı: üç sağlayıcı adaptörü de canlılığı ZATEN
+  /// hesaplıyordu (`apple` → `environment === SANDBOX`, `google` →
+  /// `purchaseType === 0`, `mock` → sabit `true`) ve arayüzde `isTest?:
+  /// boolean` alanı vardı — ama değer HİÇBİR YERDE OKUNMUYOR, dolayısıyla
+  /// kaydedilmiyordu. Sonuç: "9 COMPLETED satın alma" cümlesi kurulabiliyor
+  /// ama kaçının GERÇEK para olduğu koddan cevaplanamıyordu.
+  ///
+  /// `null` = bilinmiyor (bu alandan ÖNCEKİ kayıtlar). Geriye dönük doldurma
+  /// YAPILMADI ve `@default` KONULMADI: sandbox/canlı ayrımı o kayıtlarda
+  /// gerçekten kayıp; `false` yazmak "hepsi canlıydı" iddiası olurdu.
+  /// F6 kapanışı bu alanı `false` taşıyan İLK kayda dayanır.
+  isTest                Boolean?
   localPrice            Decimal?        @db.Decimal(12, 2)
   localCurrency         String?
   createdAt             DateTime        @default(now())

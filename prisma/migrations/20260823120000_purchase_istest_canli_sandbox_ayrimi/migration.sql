@@ -1,0 +1,13 @@
+-- GEREK-0880 — "Gelir yolu ancak CANLI bir satın alma kanıtıyla kapanmış
+-- sayılmalı." Kural ölçülemez durumdaydı: üç sağlayıcı adaptörü de canlılığı
+-- hesaplıyor (apple: environment === SANDBOX · google: purchaseType === 0 ·
+-- mock: sabit true) ve arayüzde `isTest?: boolean` VARDI — ama değer hiçbir
+-- yerde okunmuyor, dolayısıyla kaydedilmiyordu.
+--
+-- NULLABLE ve DEFAULT'SUZ: mevcut satırlar `NULL` kalır ve bu BİLEREK.
+-- `false` yazmak "hepsi canlıydı" iddiası olurdu; `true` yazmak tersini.
+-- Sandbox/canlı ayrımı o kayıtlarda gerçekten KAYIP — uydurmak, ölçmemekten
+-- kötüdür. F6 kapanışı bu alanı `false` taşıyan İLK kayda dayanır.
+--
+-- Yazma kilidi almaz (nullable kolon ekleme, PostgreSQL 11+ metadata-only).
+ALTER TABLE "Purchase" ADD COLUMN "isTest" BOOLEAN;
