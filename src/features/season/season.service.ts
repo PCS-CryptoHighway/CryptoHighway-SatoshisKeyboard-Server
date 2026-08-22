@@ -103,6 +103,7 @@ async function getActiveSeason(now: Date) {
     // aylık grant satır seçimi): eşitlikte deterministik bir sıra ŞARTTIR.
     // En GEÇ başlayan kazanır — devir anında yeni sezon eskisini yener.
     orderBy: [{ startsAt: 'desc' }, { id: 'asc' }],
+  });
 }
 
 /**

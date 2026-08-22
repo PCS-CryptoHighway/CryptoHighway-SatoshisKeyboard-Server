@@ -37,7 +37,13 @@
 import prisma from '../../src/core/config/db';
 import { resetDatabase } from '../utils/resetDatabase';
 import { seed } from '../seed/seed.start';
-import { seedSubscriptionPlans } from '../../src/seed/start';
+import {
+  seedSubscriptionPlans,
+  seedGames,
+  seedCategories,
+  seedItems,
+  seedMasterItems,
+} from '../../src/seed/start';
 import fs from 'fs';
 import path from 'path';
 
@@ -50,7 +56,17 @@ describe('abonelik planı yetki sızıntısı', () => {
   // zemini kurmak testin işi, korumayı gevşetmek değil.
   beforeAll(async () => {
     await resetDatabase();
-    await seed(); // roller
+    // ⚠ TAM SEED ŞART. İlk yazımda yalnız `seed()` + `seedSubscriptionPlans()`
+    // çağrılmıştı; `resetDatabase()` veritabanını boşaltıyor ama zemin yarım
+    // kuruluyordu ve AYNI KOŞUDAKİ diğer 47 süit seed'li tablo bekleyip
+    // düşüyordu. Süit 1678 → 1112'ye indi ve "0 kırmızı" göründü — deploy
+    // kapısı bunu yakaladı: *"'0 kırmızı' burada kanıt değildir."*
+    // Kanonik desen `grant-race.test.ts`ten alındı.
+    await seed();
+    await seedGames();
+    await seedCategories();
+    await seedItems();
+    await seedMasterItems();
     await seedSubscriptionPlans(); // asıl ölçülen tablo
   }, 180000);
 
