@@ -735,32 +735,88 @@ Yetki düzeltmesi indikten sonra kanal + eşik yeniden tasarlanır.
 
 ---
 
-## 12 · ⚖ **SEZON 3 — ritim kararı** (2026-08-22, tarihli)
+## 12 · ✅ **SEZON 3 — ÖNERİ HAZIR** (Reader: *"sezon sen öner"*)
 
-**NE:** Sezon 2 planlandı ve premium şeridi satılabilir
-(`season_2__premium_pass` AKTİF → `hpremium.s2`). Sezon 2 bittiğinde ardıl
-sezon yoksa hat **Sezon 1'de olduğu gibi sessizce kararır** — o zaman 61
-ilerleme, 0 premium satışla kapanmıştı.
+### 🔴 ÖNCE ÜÇ İDDİAM ÇÜRÜDÜ (ölçüm, prod salt-okur)
 
-**ÖLÇÜM (canlı `/health`):** *"ARDIL SEZON YOK (planlama) — devre **659,7
-saat** var, ufuk 168 saat."* Yani **~27 gün** var; nöbet 7 gün kala bağıracak.
-Acil değil, ama **tarihli**.
+| Benim dediğim | Gerçek |
+|---|---|
+| *"Sezon 2 henüz başlamadı (planned)"* | **ACTIVE, 3 gündür** — 27 gün kalan. `/health`'teki `season.status:"planned"` *"sezon planlanıyor"* DEĞİL, *"ağır olmayan zincir bulgusu var"* demek (`sezonTazele` → `agirlar.length > 0 ? 'issues' : 'planned'`). Bu satırı birkaç kez yanlış aktardım |
+| *"Sezon 1: 61 ilerleme, 0 claim"* | **71 ilerleme, 30 claim** (hepsi FREE, yalnız **3 kişiden**: 17+8+5) |
+| *"0 premium bir talep sinyali"* | **Değil — ERİŞİM YOKLUĞU.** Sürüm 1.2 hâlâ `WAITING_FOR_REVIEW`, IAP ortamı **sandbox**: bugüne dek hiçbir IAP prodüksiyonda satın alınamadı |
 
-**NİYE SENDE:** LiveOps — skilin ilan ettiği ikinci açık. Sezon uzunluğu ve
-ritmi bir ürün kararıdır; ölçüm yalnız *"ardıl yoksa hat kararır"* diyebilir.
+⚠ **HAM SAYI YANILTTI:** "71 ilerleme" gerçek katılımı ~17 kat abartıyor —
+45'i artık var olmayan kullanıcıya ait (prune edilmiş misafirler), kalan 26'nın
+11'i misafir. Ve 71 satırın **67'si tier 0** (tek kademe bile kazanmamış).
 
-**ADIM ADIM — üç soru, üç kısa cevap:**
-1. **Uzunluk:** Sezon 2 ile aynı mı, farklı mı? (bugünkü devre ≈ 28 gün)
-2. **Premium fiyat:** $4.99 devam mı?
-3. **Tema:** Sezon 3'ün adı/teması var mı, yoksa ben mi önereyim?
+### 🔴 EN SERT BULGU — maxTier 50 ÖLÇÜLEBİLİR BİÇİMDE ULAŞILAMAZ
 
-Gerisi bende: seed + ASC ürünü (`hpremium.s3`) + ödül tablosu + nöbet.
-⚠ Her sezon **YENİ SKU** ister — bu hattın kalıcı ritmi.
+```
+Kademe başına       1.000 XP  ×  50 kademe  =  50.000 XP gerekiyor
+Gerçek günlük tavan  3.000 XP  (3.250 değil — FIGHTARENA_BOUT ÖLÜ:
+                                flag prod FeatureFlag tablosunda HİÇ YOK)
+⇒ kusursuz oyunla 17 GÜN — 30 günlük sezonun %57'si, her gün, hiç aksatmadan
 
-**DOĞRULAMA:** `/health` → `season.status: planned` + `count: 2`, ve ASC'de
-`hpremium.s3` READY_TO_SUBMIT.
+Sezon 1'in EN İYİ oyuncusu : 17.820 XP = tier 17 = gerekenin %35,6
+                             günlük 594 XP = tavanın %19,8'i
+İkinci oyuncu              :  9.400 XP = tier 9
+Tier dağılımı              : {0: 67, 1: 1, 5: 1, 9: 1, 17: 1}
+```
 
-**BANA NE SÖYLE:** üç cevap (ya da *"sen öner"*).
+**Sezon 1'de tier 50'yi hiç kimse görmedi. Üst 33 kademe yazıldı, ödendi,
+hiç görünmedi** — içerik planının merkezî bulgusunun sezon şeridindeki ikizi:
+*sorun derinliğin azlığı değil, görünmezliği.*
+
+### ÖNERİ — üç soruya cevap
+
+**1 · UZUNLUK: 30 gün KALIR.** Ölçüm bir sorun göstermiyor; sorun sürede değil
+**kalibrasyonda**. Devir ritmi de buna bağlı (S1→S2 saniyesi saniyesine).
+
+**2 · FİYAT: $4.99 DEĞİŞMEZ — çünkü VERİ YOK.** Her iki sezonda da satın alma
+yolu hiç açılmadı (uygulama incelemede, IAP sandbox). *"0 premium"* bir talep
+ölçümü değil, erişim yokluğudur. **Veri gelene kadar fiyata dokunmak, olmayan
+bir sinyale tepki vermektir.** İlk gerçek satış kohortu ölçülmeden fiyat açılmaz.
+
+**3 · KALİBRASYON: `xpPerTier` 1.000 → 400.** ⚠ Bu üçüncü sorunun cevabı değil,
+ölçümün dayattığı dördüncü karar.
+
+| | Bugün (1.000) | Öneri (400) |
+|---|---|---|
+| En iyi oyuncu (17.820 XP) | tier **17** / 50 | tier **44** / 50 |
+| İkinci oyuncu (9.400 XP) | tier 9 | tier **23** |
+| Kusursuz oyunla maxTier | 17 gün | **7 gün** |
+
+Hedef **canlı** kalır (en iyi oyuncu bile 50'yi garantilemez) ama şerit
+görünür olur. ⚠ **DÜRÜST SINIR:** bu, Gold **emisyonunu artırır** — tablo
+sabittir ama daha çok kişi daha çok kademeye ulaşır. Bu bir **ekonomi
+kararıdır**; sayı ölçülmüş XP dağılımına dayanıyor, uydurma değil, ama
+emisyon etkisini kabul etmek senin kalemin.
+
+**4 · ITEM: ŞART.** 🔴 Ölçüldü — **Sezon 2'nin 100 kademesinin 100'ünde
+`itemsJson = []`.** Sezon 1'de 9 kademede item vardı (FREE t10/t30/t50 ·
+PREMIUM t5/t10/t20/t30/t40/t50). Yani **satılamayan sezonun vitrini varken,
+şu an canlı ve satılabilir pack'i açık olan sezonun premium şeridi saf Gold.**
+Kazanım yasası bunu doğrudan ihlal ediyor: içerik kazanımla gelir; Gold bir
+içerik değil, bir sayaçtır.
+
+**5 · TEMA:** Aşama-5 konumuyla hizalı, zahmetsizlik dili yok, kanonik adlar
+korunur. Öneri: **`SEASON 3 · THE LONG HOLD`** — "uzun tutuş" hem trade
+davranışı hem disiplin; *"It is going to hurt more"* doktriniyle aynı ailede.
+Alternatif: `THE DRAWDOWN` (düşüşte kalmak).
+
+### ⏱ TARİH — sert ve ölçülü
+
+```
+2026-09-11T21:13Z  zincir nöbeti AĞIR'a döner, /health degraded  (7 gün ufku)
+2026-09-18T21:13Z  Sezon 2 biter — ardıl yoksa Highway Pass SÜRESİZ kararır
+```
+
+**BANA NE SÖYLE:** `xpPerTier 400 onay` (ya da başka bir sayı) · tema seçimi.
+Gerisi bende: seed + ASC `hpremium.s3` + item'lı ödül tablosu + nöbet.
+
+⚠ **AYRICA — Sezon 2 ŞU AN item'sız ve 27 günü var.** Claim edilmemiş üst
+kademelere item eklemek mümkün ve geriye dönük zarar vermez. *"Sezon 2'ye de
+item ekle"* dersen ayrıca yaparım; prod veri işi olduğu için sormadan girmem.
 
 ---
 
