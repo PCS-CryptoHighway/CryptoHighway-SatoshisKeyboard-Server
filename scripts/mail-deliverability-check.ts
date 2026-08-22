@@ -107,10 +107,15 @@ async function main() {
   // ── 2. SPF — var mı VE gönderen sağlayıcıyı kapsıyor mu
   const spf = (await txt(ALAN)).find(t => t.toLowerCase().startsWith('v=spf1'));
   console.log(`  SPF : ${spf || '🔴 YOK'}`);
+  // DMARC "VEYA" mantığıyla çalışır (SPF **veya** DKIM hizalıysa geçer), o
+  // yüzden SPF'in hizalı olup olmadığı DKIM hükmünü de belirler. Aşağıda
+  // hesaplanır, §4'te kullanılır.
+  let spfHizali = false;
   if (!spf) {
     ihlaller.push('SPF YOK — gönderen sunucu hiçbir şekilde yetkilendirilmemiş.');
   } else {
     const anahtar = saglayiciAnahtari(SMTP_HOST);
+    spfHizali = Boolean(anahtar && spf.toLowerCase().includes(anahtar) && fromAlan === userAlan);
     if (!anahtar) {
       uyarilar.push(
         `SMTP_HOST (${SMTP_HOST}) bilinen bir sağlayıcıya eşlenemedi — SPF kapsamı ` +
@@ -142,11 +147,27 @@ async function main() {
   if (!dmarc) {
     uyarilar.push('DMARC YOK — politika uygulanmaz, ama marka koruması da yok.');
   } else if (politika && politika !== 'none' && !dkim) {
-    ihlaller.push(
-      `DMARC "p=${politika}" ama DKIM YOK. Politika uygulanır: SPF hizası da ` +
-        'düşerse mail KARANTİNAYA/REDDE gider. `MAIL_FROM` onurlandırıldığı gün ' +
-        'doğrulama mailleri spam\'e düşer.',
-    );
+    // 🔴 BU DAL BİR KEZ FAZLA SERT KONUŞTU (2026-08-22 düzeltmesi).
+    // DMARC **"VEYA"** mantığıyla çalışır: SPF *veya* DKIM hizalıysa geçer
+    // (kaydımız `adkim=r; aspf=r` — relaxed). SPF hizası TAMKEN "HİZA BOZUK"
+    // demek yanlış sınıflamadır: mail bugün teslim OLUYOR. Doğru hüküm
+    // "yedek yok"tur — ve yedeksizlik gerçek bir risktir ama ihlal değildir.
+    //
+    // Ayrım şu: SPF hizası, mail YÖNLENDİRİLİRSE (forward) kırılır; DKIM
+    // yönlendirmeden sağ çıkar. Yani DKIM burada dayanıklılık katmanıdır.
+    if (spfHizali) {
+      uyarilar.push(
+        `DMARC "p=${politika}" ve DKIM YOK — ama SPF hizası TAM, yani mail bugün ` +
+          'DMARC\'tan GEÇER. Eksik olan YEDEK: SPF hizası mail yönlendirilince ' +
+          '(forward/alias) kırılır, DKIM kırılmaz. DKIM açmak dayanıklılık ekler, ' +
+          'bugünkü teslimi kurtarmaz (o zaten çalışıyor).',
+      );
+    } else {
+      ihlaller.push(
+        `DMARC "p=${politika}", DKIM YOK **ve** SPF hizası da YOK. İki hizadan ` +
+          'hiçbiri tutmuyor: politika uygulanır ve mail KARANTİNAYA/REDDE gider.',
+      );
+    }
   }
 
   // ── 5. FROM ↔ SMTP_USER alan hizası
@@ -175,7 +196,11 @@ async function main() {
   }
 
   console.log('✅ MAİL HATTI HİZALI');
-  console.log('   · MX var · SPF gönderen sağlayıcıyı kapsıyor · DKIM var');
+  // 🔴 BU SATIR SABİTTİ ve "DKIM var" diyordu — DKIM YOKKEN de. Bir özet
+  // satırı, ölçtüğü şeyi tekrar etmiyorsa ikinci bir yalan kaynağıdır.
+  console.log(
+    `   · MX var · SPF gönderen sağlayıcıyı kapsıyor · DKIM ${dkim ? `var (${dkim})` : 'YOK (SPF hizası taşıyor)'}`,
+  );
   console.log('   · MAIL_FROM ile SMTP_USER aynı alanda');
   console.log('\n⚠ SINIR: hiza ≠ teslim. Kanıt için kendi kutuna bir mail gönder ve');
   console.log('   başlıklarda spf=pass + dkim=pass + dmarc=pass oku.\n');

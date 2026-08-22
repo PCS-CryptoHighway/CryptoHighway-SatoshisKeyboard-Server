@@ -150,97 +150,58 @@ ve §4e ile aynı sınıf: **durum yazıldığı anda bayatlamaya başlar.**
 Artık her koşuda ölçülüyor: `npx tsx scripts/asc-app-status.ts` çıktısındaki
 **APPLE BİLDİRİM ADRESİ** bölümü. Adres boşalırsa orada kırmızı görünür.
 
-## 4e · 📧 **E-POSTA — "sen yapamıyorsan ben nasıl yapacağım?"nın cevabı**
+## 4e · ✅ **KAPANDI — teşhis ÇÜRÜDÜ, iş zaten yapılmış** (2026-08-22)
 
-> Reader haklıydı: *"GoDaddy paneline gir"* bir reçete değil, bir devretmedir.
-> Ölçüm yapıldı ve **iş küçüldü**.
+> **Reader sordu:** *"support@cryptohighway.app bu var olmaz mı?"* — **HAKLI.**
+> Ölçüldü ve bu bölümün taşıdığı teşhis (*"gönderen kutu gerekiyor, Gmail'den
+> gidiyor, marka yanlış"*) **YANLIŞ ÇIKTI.** Kutu VAR ve hat ZATEN hizalı.
 
-### ÖNCE İKİ ÖLÇÜM — ikisi de yükü azaltıyor
+**PROD ÖLÇÜMÜ (salt-okur; parola OKUNMADI, yalnız yapılandırma):**
 
-**1 · DKIM ŞART DEĞİL.** DMARC kaydımız `adkim=r; aspf=r` (relaxed) ve DMARC
-**"veya"** mantığıyla çalışır: SPF *veya* DKIM hizalıysa geçer. Yani DKIM'siz
-de sorun çözülür — tek başına **SPF hizası** yeterli.
-
-**2 · DNS DEVREDİLMEK ZORUNDA DEĞİL.** Alan adı GoDaddy'de
-(`ns43/ns44.domaincontrol.com`) ve GoDaddy'nin **public API'si var**.
-Bir anahtar üretirsen DNS'i **ben** yaparım — script hazır:
-`scripts/godaddy-dns.ts`.
-
-### GERİYE KALAN TEK GERÇEK ENGEL
-
-`smtp.gmail.com`, From alanını ancak hesapta **doğrulanmış bir alias** ise
-korur; aksi hâlde kendi adresine yeniden yazar. Yani alan-adı markası için
-bir **gönderen kutu** gerekiyor. Bunun üç yolu var ve **hepsinde senin payın
-5 dakikadan az**.
-
----
-
-### 🅰 YOL A — GoDaddy kutusu *(en temiz, panel işi ~3 dk)*
-
-1. https://productivity.godaddy.com/ → giriş
-2. **Email & Office** → **Manage** → **Add user / Create email**
-3. Adres: `no-reply@cryptohighway.app` → parola belirle
-4. Oluşunca bana **sadece şunu** yaz: *"kutu hazır"*
-   ⚠ **Parolayı BANA YAZMA.** Sunucudaki `.env`e sen yapıştırırsın; hangi
-   satır olduğunu ben söylerim.
-
-Sonrası bende: env + `pm2 reload` + nöbet + doğrulama.
-✅ Bu yolda SPF'e dokunmaya bile gerek yok — GoDaddy'nin kendi sunucusu
-zaten SPF'te yetkili (`include:secureserver.net`).
-
----
-
-### 🅱 YOL B — Gmail'de kal, alias doğrula *(panel ~2 dk + DNS bende)*
-
-1. Gmail → ⚙ **Ayarlar** → **Hesaplar ve İçe Aktarma**
-2. **"Başka bir adresten e-posta gönder"** → **Diğer e-posta adresi ekle**
-3. `no-reply@cryptohighway.app` yaz → doğrulama kodu o kutuya gider
-   *(yani bu yol da bir kutu ister — A'dan avantajı yok, kayıt için burada)*
-
----
-
-### 🅲 YOL C — DNS'i bana aç *(1 dk, sonra DNS işleri hep bende)*
-
-1. https://developer.godaddy.com/keys → giriş
-2. **Create New API Key** → Environment: **Production** → ad: `cryptohighway-dns`
-3. Çıkan **Key** ve **Secret**'ı yerel `.env`e ekle:
-   ```
-   GODADDY_KEY=...
-   GODADDY_SECRET=...
-   ```
-   ⚠ Secret bir daha gösterilmez. Repoya gitmez (`.env` zaten ignore'lu).
-4. Bana *"anahtar hazır"* de.
-
-Sonra SPF/DMARC/DKIM kayıtlarını **ben** yönetirim:
-```bash
-npx tsx scripts/godaddy-dns.ts                      # salt-okur
-ALLOW_WRITE=1 npx tsx scripts/godaddy-dns.ts spf-gmail-ekle
+```
+SMTP_HOST : smtpout.secureserver.net      ← GoDaddy, Gmail DEĞİL
+SMTP_USER : …@cryptohighway.app           ← alan adı kutusu
+MAIL_FROM : CryptoHighway <support@cryptohighway.app>
+MX        : mailstore1/smtp.secureserver.net
+SPF       : v=spf1 include:secureserver.net -all
 ```
 
+`mail-deliverability-check.ts` → **✅ MAİL HATTI HİZALI, exit 0.**
+Gönderen sunucu (GoDaddy) SPF'te yetkili, `MAIL_FROM` ile `SMTP_USER` **aynı
+alanda** ⇒ DMARC'ın SPF ayağı **hizalı**, mail bugün geçiyor. Ve `support@`
+zaten 9 yerde yazılı (3 sunucu + 6 iOS), App Store inceleme adresi dahil.
+
+**⇒ YENİ KUTU AÇMAYA GEREK YOK. Bu bölümün istediği iş DÜŞTÜ.**
+
+### 🪞 BU ÜÇÜNCÜ KEZ AYNI SINIF
+
+Bölüm önce *"MX YOK · SPF YOK"* diyordu (pano çürüttü: ikisi de var), sonra
+*"mail Gmail SMTP'den gidiyor"* dedi (bu ölçüm çürüttü: GoDaddy'den gidiyor).
+Belge, durumu yazdığı anda bayatlamaya başladı ve **ben iki kez o bayat
+teşhisi Reader'a taşıdım.** Ders sabit: *bir kalem "engel" diye taşınıyorsa
+engelin KENDİSİ ölçülmemiş olabilir.*
+
+### KALAN TEK ŞEY — DKIM, ve ZORUNLU DEĞİL
+
+DMARC **"veya"** mantığıyla çalışır (`adkim=r; aspf=r`): SPF *veya* DKIM
+hizalıysa geçer. SPF hizası TAM olduğu için mail bugün teslim oluyor.
+
+DKIM bir **yedektir**: SPF hizası mail YÖNLENDİRİLİRSE (forward/alias)
+kırılır, DKIM kırılmaz. Yani dayanıklılık ekler, bugünkü teslimi kurtarmaz.
+
+⚠ Nöbet bunu bir süre **"HİZA BOZUK"** diye raporluyordu — yanlış sınıflama;
+düzeltildi, artık `⚠ UYARI` diyor. *Bir kapı, ölçtüğü şeyi fazla sert
+söylerse gerçek kırmızıyı da değersizleştirir.*
+
+**İSTERSEN (opsiyonel, ~2 dk):** GoDaddy → Email & Office → alan adın →
+**DKIM / Email Authentication** → aç. Ya da API anahtarı ver, ben ekleyeyim
+(`scripts/godaddy-dns.ts` hazır). **İstemezsen de hat çalışır.**
+
+**DOĞRULAMA (bende):** `npx tsx scripts/mail-deliverability-check.ts` → exit 0.
+⚠ Hiza ≠ teslim: kesin kanıt alıcı tarafındadır — bir kayıt maili kendi
+kutuna gelip başlıklarında `spf=pass` + `dmarc=pass` okunmalı.
+
 ---
-
-### ÖNERİM
-**A** (kutu) — çünkü DNS'e hiç dokunmadan biter ve marka gerçekten alan
-adımıza geçer. **C**'yi de verirsen ileride her DNS işi (DMARC sıkılaştırma,
-DKIM, yeni alt alan) sana hiç uğramaz.
-
-### ⚠ SIRA — `MAIL_FROM` en SON çevrilir
-Bugün mail Gmail From'uyla gidiyor ve **teslim oluyor** (25 doğrulanmış
-kullanıcı bunun kanıtı). Hat hazır olmadan `no-reply@cryptohighway.app`e
-geçilirse DMARC `quarantine` devreye girer ve doğrulama mailleri **spam'e
-düşer**. Önce hat, sonra adres.
-
-### DOĞRULAMA (her adımdan sonra)
-```bash
-cd ~/Documents/CryptoH1/CryptoHighwayServer
-set -a && . ./.env && set +a && npx tsx scripts/mail-deliverability-check.ts
-```
-⚠ Ve gerçek kanıt **alıcı tarafındadır**: kendi adresine ön-kayıt gönder,
-**Gelen Kutusu'nda** olduğunu gör, başlıklarda `spf=pass` + `dmarc=pass` oku.
-*"Gönderildi" log satırı kanıt DEĞİLDİR.*
-
-### BANA NE SÖYLE
-*"kutu hazır"* (Yol A) · *"anahtar hazır"* (Yol C) · ya da ikisi.
 
 ## 4b · ✅ **Billing Grace Period — 2026-08-17'de AÇILDI ve DOĞRULANDI**
 
