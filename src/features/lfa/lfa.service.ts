@@ -203,7 +203,55 @@ export class LFAService {
      * Executes the Core Modulator Pipeline / Middleware path.
      * Takes biological input, applies item modifiers, handles P1X economy, and commutes to Redis.
      */
+    /**
+     * ÜCRET TELAFİ SARMALAYICISI.
+     *
+     * 🔴 İLK DÜZELTMEM EKSİKTİ VE TEST İFŞA ETTİ (2026-08-22): telafiyi
+     * dosyadaki mevcut dış `catch`e bağlamıştım, ama o `try` çok GEÇ
+     * başlıyor — `Promise.all([getLFAState, getEquippedItemEffects])` onun
+     * DIŞINDA kalıyordu. Yani kusurun tam olarak gerçekleştiği aralık
+     * (ücret commit edildi, tuş henüz işlenmedi) telafinin kapsamı dışındaydı.
+     * "Bir catch'in VAR OLMASI, doğru aralığı sardığı anlamına gelmez."
+     *
+     * Bu yüzden telafi en dışa alındı: ücret düşüldükten sonra HANGİ adım
+     * patlarsa patlasın iade çalışır.
+     */
     static async handleAction(userId: string, payload: LFActionPayload): Promise<LFAPendingStateResponse | null> {
+        const ucret = { dusuldu: false };
+        try {
+            return await LFAService.handleActionInner(userId, payload, ucret);
+        } catch (error) {
+            // 🔴 TELAFİ: ücret düşüldü ama tuş işlenemedi ⇒ 1M P1X iade edilir.
+            // Bu dal olmadan oyuncu ödediği hâlde hiçbir şey almıyordu.
+            if (ucret.dusuldu) {
+                try {
+                    await prisma.$transaction(async tx => {
+                        await depositFunds(tx,
+                            { userId, amount: new Decimal(ONEGETSU_P1X_COST), source: 'BALANCE', pool: 'ACTIVITY' },
+                            {
+                                type: 'DEPOSIT',
+                                description: `LFA Onegetsu Refund (action failed): ${ONEGETSU_P1X_COST.toLocaleString()} P1X`,
+                                referenceType: 'LFA_ONEGETSU_REFUND',
+                            }
+                        );
+                    });
+                    logger.warn('lfa.onegetsu.refunded', { userId, amount: ONEGETSU_P1X_COST });
+                } catch (iadeHatasi) {
+                    // İade de düştü — kayıp artık SESSİZ DEĞİL, sayılabilir.
+                    // Bu satır bir alarmın çapasıdır: elle telafi gerekir.
+                    logger.error('lfa.onegetsu.refund_failed', {
+                        userId,
+                        amount: ONEGETSU_P1X_COST,
+                        iadeHatasi: String(iadeHatasi),
+                        not: 'OYUNCU ÖDEDİ, ALMADI, İADE EDİLEMEDİ — elle telafi',
+                    });
+                }
+            }
+            throw error;
+        }
+    }
+
+    private static async handleActionInner(userId: string, payload: LFActionPayload, ucret: { dusuldu: boolean }): Promise<LFAPendingStateResponse | null> {
         // 1. Base Stat Extraction (The Naked Truth)
         const baseStats = LFA_CONFIG.ACTIONS[payload.action];
         if (!baseStats) {
@@ -211,6 +259,25 @@ export class LFAService {
             return null;
         }
 
+        // 🔴 ÜCRET COMMIT EDİLİYOR, TUŞ SONRA İŞLENİYOR — ARADA İADE YOKTU
+        // (2026-08-22)
+        //
+        // Aşağıdaki `withDrawFunds` KENDİ `$transaction`'ında commit ediliyor:
+        // dönüşte 1.000.000 P1X kalıcı olarak gitmiş oluyor. Tuşun kendisi
+        // (Redis combo yazımı) ondan SONRA işleniyor ve arada iki dış bağımlılık
+        // var — `getLFAState` (Redis) ve `getEquippedItemEffects` (DB). Redis
+        // kesintisi, DB hatası ya da **deploy anındaki yeniden başlatma** tam
+        // oraya denk gelirse oyuncu 1M P1X öder ve HİÇBİR ŞEY almaz. Hiçbir
+        // telafi yolu yoktu; kayıp sessizdi.
+        //
+        // ⚠ LFA MEKANİĞİNE SIFIR TEMAS: combo/drop/tier/quantum/pasif değerleri
+        // değişmedi. Değişen tek şey ÜCRET MUHASEBESİ — drop teslimat
+        // düzeltmesiyle aynı sınıf.
+        //
+        // ⚠ NEDEN "ÖNCE İŞLE, SONRA DÜŞ" DEĞİL: o sıra bir yarış açardı — iki
+        // eşzamanlı Onegetsu ikisi de yeterli bakiye görür, ikisi de işlenir,
+        // ikinci düşüş reddedilince biri BEDAVA olurdu. Doğru çözüm sırayı
+        // değiştirmek değil, başarısızlıkta TELAFİ etmek.
         // 2. Onegetsu P1X Cost Gate — Plan §60 PASS 17: cost 0, skip withdrawal
         // entirely (zero-amount withdrawal hits internal validation rule
         // "amount > 0" or "balance > 0" → false-positive INSUFFICIENT_P1X).
@@ -226,6 +293,7 @@ export class LFAService {
                         }
                     );
                 });
+                ucret.dusuldu = true;
             } catch (err) {
                 logger.warn(`LFA Onegetsu rejected for ${userId}: insufficient P1X`);
                 return {

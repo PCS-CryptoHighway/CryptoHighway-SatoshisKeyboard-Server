@@ -1,0 +1,217 @@
+/**
+ * ONEGETSU ÜCRETİ COMMIT EDİLİP TUŞ İŞLENMEZSE İADE YOKTU (2026-08-22)
+ *
+ * ═══ KAPATILAN KUSUR ═════════════════════════════════════════════════════
+ * `LFAService.handleAction` Onegetsu'nun 1.000.000 P1X ücretini KENDİ
+ * `$transaction`'ında düşüp COMMIT ediyor. Tuşun kendisi (Redis combo
+ * yazımı) ondan SONRA işleniyor ve arada iki dış bağımlılık var:
+ * `getLFAState` (Redis) ve `getEquippedItemEffects` (DB).
+ *
+ * Redis kesintisi, DB hatası ya da **deploy anındaki yeniden başlatma** tam
+ * o aralığa denk gelirse: oyuncu 1M P1X öder, hiçbir şey almaz, ve hiçbir
+ * telafi yolu yoktur. Kayıp sessizdi — ne log, ne iade, ne alarm.
+ *
+ * ⚠ LFA MEKANİĞİNE SIFIR TEMAS: combo/drop/tier/quantum/pasif değerlerinin
+ * hiçbiri değişmedi. Değişen tek şey ÜCRET MUHASEBESİ — `lfa.socket.ts`
+ * drop teslimat düzeltmesiyle aynı sınıf.
+ *
+ * ═══ NEDEN "ÖNCE İŞLE, SONRA DÜŞ" DEĞİL ══════════════════════════════════
+ * O sıra bir yarış açardı: iki eşzamanlı Onegetsu ikisi de yeterli bakiye
+ * görür, ikisi de işlenir, ikinci düşüş reddedilince biri BEDAVA olurdu.
+ * Doğru çözüm sırayı değiştirmek değil, başarısızlıkta TELAFİ etmek.
+ *
+ * ═══ ÇİVİLENEN SÖZLEŞME ══════════════════════════════════════════════════
+ * 1. 🔴 Ücret düşülüp akış patlarsa 1M P1X İADE EDİLİR.
+ * 2. 🔴 Ücret HİÇ düşülmediyse (ör. yetersiz bakiye) iade YAPILMAZ —
+ *    aksi hâlde yoktan para basılırdı.
+ * 3. 🔴 İade de düşerse kayıp SESSİZ DEĞİL (`refund_failed`), sayılabilir.
+ * 4. Onegetsu DIŞINDAKİ aksiyonlar bu yoldan hiç geçmez.
+ */
+jest.mock('bullmq', () => ({
+  Queue: class {
+    add = jest.fn().mockResolvedValue(undefined);
+    addBulk = jest.fn().mockResolvedValue(undefined);
+    close = jest.fn().mockResolvedValue(undefined);
+  },
+  Worker: class {
+    on() {
+      return this;
+    }
+    close = jest.fn().mockResolvedValue(undefined);
+  },
+}));
+
+jest.mock('../../src/core/config/redis', () => ({
+  __esModule: true,
+  default: { get: jest.fn(), set: jest.fn(), del: jest.fn(), isOpen: false },
+  redisOptions: { url: 'redis://localhost:6379' },
+  publisher: { publish: jest.fn().mockResolvedValue(1), setEx: jest.fn().mockResolvedValue('OK') },
+  subscriber: { subscribe: jest.fn(), unsubscribe: jest.fn(), isOpen: false },
+}));
+
+// LFA'nın Redis katmanı — bu suitin konusu Redis DEĞİL, ücret muhasebesi.
+// `getLFAState`i patlatabilmek testin TEK kaldıracı: kusur tam o aralıkta.
+jest.mock('../../src/features/lfa/lfa.redis', () => ({
+  getLFAState: jest.fn(),
+  processBiologicalInput: jest.fn(),
+}));
+
+jest.mock('../../src/features/lfa/lfa.leaderboard', () => ({
+  LFALeaderboardService: { updateScore: jest.fn().mockResolvedValue(undefined) },
+}));
+
+import fs from 'fs';
+import path from 'path';
+import { Decimal } from '@prisma/client/runtime/library';
+import prisma from '../../src/core/config/db';
+import { LFAService } from '../../src/features/lfa/lfa.service';
+import { getLFAState, processBiologicalInput } from '../../src/features/lfa/lfa.redis';
+
+const mockedState = getLFAState as jest.Mock;
+const mockedInput = processBiologicalInput as jest.Mock;
+const KAYNAK = path.join(process.cwd(), 'src/features/lfa/lfa.service.ts');
+const UCRET = 1_000_000;
+
+let seq = 0;
+const uid = () => `ong${String(++seq).padStart(3, '0')}${Date.now() % 100000}`.slice(0, 30);
+
+async function kur(activityBakiye: number) {
+  const id = uid();
+  await prisma.user.create({
+    data: {
+      id,
+      username: id.toLowerCase(),
+      email: `${id.toLowerCase()}@cryptohighway.com`,
+      name: id,
+      identities: { email: [`${id.toLowerCase()}@cryptohighway.com`] },
+      provider: 'password',
+      platform: 'IOS',
+      isVerified: true,
+      status: 'ACTIVE',
+    },
+  });
+  const core = await prisma.memoryCore.create({
+    data: { userId: id, p1xBalance: activityBakiye },
+  });
+  // ⚠ `pool: 'ACTIVITY'` argümanı CROSS modda (varsayılan) MAIN'e yönlenir:
+  // `getOperationalPool` → `mode === CROSS ? 'MAIN' : pool`. İlk kurulumum
+  // yalnız ACTIVITY havuzu yaratmıştı ve withdraw "insufficient P1X" dedi —
+  // kusur sanılırdı, oysa TESTİN kendi zemini eksikti.
+  await prisma.memoryCorePoolBalance.create({
+    data: { memoryCoreId: core.id, pool: 'MAIN', p1xBalance: activityBakiye, p1xReserved: 0 },
+  });
+  return id;
+}
+
+async function bakiye(userId: string) {
+  const core = await prisma.memoryCore.findUniqueOrThrow({
+    where: { userId },
+    include: { poolBalances: true },
+  });
+  return Number(core.poolBalances.find(p => p.pool === 'MAIN')!.p1xBalance);
+}
+
+const saglikliDurum = {
+  combo: '10',
+  score: '10',
+  fire_stacks: '0',
+  omegatsu_end_ts: '0',
+};
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockedState.mockResolvedValue(saglikliDurum);
+  mockedInput.mockResolvedValue({ ...saglikliDurum, combo: '20', score: '20' });
+});
+
+afterAll(async () => {
+  await prisma.$disconnect();
+});
+
+describe('Onegetsu ücreti — tuş işlenmezse iade edilir', () => {
+  it('🔴 VAKUM KORUMASI: sağlıklı akışta ücret GERÇEKTEN düşülüyor', async () => {
+    const u = await kur(3_000_000);
+    await LFAService.handleAction(u, { action: 'Onegetsu' } as never);
+    // Düşüş olmasaydı aşağıdaki telafi testi hiçbir şey kanıtlamazdı.
+    expect(await bakiye(u)).toBe(3_000_000 - UCRET);
+  }, 30000);
+
+  it('🔴 TUŞ İŞLENEMEZSE 1M P1X İADE EDİLİR', async () => {
+    const u = await kur(3_000_000);
+    // Ücret commit edildikten SONRA gelen adım patlar (Redis kesintisi /
+    // deploy anındaki yeniden başlatma bu şekle sahiptir).
+    mockedState.mockRejectedValue(new Error('redis down'));
+
+    await expect(LFAService.handleAction(u, { action: 'Onegetsu' } as never)).rejects.toThrow();
+
+    // Kusurlu hâlde 2.000.000 kalırdı — oyuncu ödedi, hiçbir şey almadı.
+    expect(await bakiye(u)).toBe(3_000_000);
+  }, 30000);
+
+  it('🔴 ÜCRET HİÇ DÜŞÜLMEDİYSE İADE DE YAPILMAZ — yoktan para basılmaz', async () => {
+    // Bakiye yetersiz ⇒ withdraw reddedilir, akış `actionRejected` ile döner.
+    const u = await kur(10);
+    const sonuc = await LFAService.handleAction(u, { action: 'Onegetsu' } as never);
+    expect(sonuc).toMatchObject({ actionRejected: true });
+    expect(await bakiye(u)).toBe(10);
+
+    // Ve şimdi akışı patlatalım — yine düşüş olmadığı için iade OLMAMALI.
+    const v = await kur(10);
+    mockedState.mockRejectedValue(new Error('redis down'));
+    await LFAService.handleAction(v, { action: 'Onegetsu' } as never).catch(() => undefined);
+    expect(await bakiye(v)).toBe(10); // 1.000.010 olsaydı yoktan para
+  }, 30000);
+
+  it('ONEGETSU DIŞINDAKİ AKSİYON bu yoldan geçmez — patlasa da bakiye sabit', async () => {
+    const u = await kur(3_000_000);
+    mockedState.mockRejectedValue(new Error('redis down'));
+    await LFAService.handleAction(u, { action: 'Normal' } as never).catch(() => undefined);
+    expect(await bakiye(u)).toBe(3_000_000);
+  }, 30000);
+
+  it('🔴 TELAFİ DALI KAYNAKTA DURUYOR — ve iade başarısızlığı SESSİZ değil', () => {
+    const kod = fs
+      .readFileSync(KAYNAK, 'utf-8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .split('\n')
+      .map(l => {
+        const i = l.indexOf('//');
+        if (i < 0) return l;
+        const once = l.slice(0, i);
+        return (once.match(/"/g)?.length ?? 0) % 2 === 1 ? l : once;
+      })
+      .join('\n');
+
+    // 🔴 VAKUM: yorum sökücü çalıştı mı (bu dosya kuralı yorumda da yazıyor).
+    expect(kod).not.toContain('ARADA İADE YOKTU');
+    expect(kod.length).toBeGreaterThan(3000);
+
+    // Bayrak yalnız withdraw BAŞARILI olunca yanar.
+    expect(kod).toMatch(/ucret\.dusuldu\s*=\s*true/);
+    // Telafi bayrağa KOŞULLU — koşulsuz iade yoktan para basardı.
+    expect(kod).toMatch(/if \(ucret\.dusuldu\)/);
+
+    // 🔴 VE TELAFİ EN DIŞTA OLMALI — ilk düzeltmem onu dosyadaki mevcut dış
+    // `catch`e bağlamıştı, ama o `try` çok GEÇ başlıyordu:
+    // `Promise.all([getLFAState, ...])` kapsamın DIŞINDA kalıyordu, yani
+    // kusurun tam gerçekleştiği aralık korunmuyordu. Bir catch'in VAR OLMASI,
+    // doğru aralığı sardığı anlamına gelmez.
+    const sarmalayici = kod.indexOf('handleActionInner(userId, payload, ucret)');
+    const icFonksiyon = kod.indexOf('private static async handleActionInner');
+    expect(sarmalayici).toBeGreaterThan(-1);
+    expect(icFonksiyon).toBeGreaterThan(sarmalayici); // çağrı, tanımdan ÖNCE
+    // İade dalı SARMALAYICIDA, iç fonksiyonda değil.
+    expect(kod.indexOf('LFA_ONEGETSU_REFUND')).toBeLessThan(icFonksiyon);
+    expect(kod).toMatch(/LFA_ONEGETSU_REFUND/);
+    // İade başarısızlığı sayılabilir.
+    expect(kod).toMatch(/lfa\.onegetsu\.refund_failed/);
+  });
+
+  it('LFA MEKANİĞİNE DOKUNULMADI — ücret sabiti ve config değişmedi', () => {
+    const kod = fs.readFileSync(KAYNAK, 'utf-8');
+    expect(kod).toMatch(/const ONEGETSU_P1X_COST = 1_000_000;/);
+    const cfg = fs.readFileSync(path.join(process.cwd(), 'src/features/lfa/lfa.config.ts'), 'utf-8');
+    expect(cfg).toMatch(/BASE_DROP_RATES/);
+    expect(cfg).not.toMatch(/REFUND|onegetsuUcretiDusuldu/);
+  });
+});
