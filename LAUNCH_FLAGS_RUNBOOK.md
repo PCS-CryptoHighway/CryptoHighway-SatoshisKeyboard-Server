@@ -1,10 +1,39 @@
 # CryptoHighway — Açılış Flag'leri Runbook'u (Para-Kazanma FAZ-1→5)
 
-**Durum (2026-07-21, prod doğrulandı):** 6 faz flag'inin hepsi `enabled=false`,
-tüm içerik `active:false`. Yani her monetizasyon fazı **çift karanlık** ve
-kullanıcıya SIFIR iz gösteriyor. Bu runbook, her fazı **güvenli, geri-alınabilir**
-biçimde nasıl açacağını tarif eder. **Hiçbir flag Claude tarafından açılmadı —
-açılış bilinçli, gelir/compliance sonuçlu bir karar (senin el-kararın).**
+## 🔴 DURUM BURADA YAZMAZ — ÖLÇÜLÜR
+
+Bu bölüm eskiden şunu **iddia ediyordu**:
+
+> *"Durum (2026-07-21, prod doğrulandı): 6 faz flag'inin hepsi `enabled=false`,
+> tüm içerik `active:false` … kullanıcıya SIFIR iz gösteriyor."*
+
+**O cümle bayatladı ve kendi deposundaki daha yeni ölçümler onu çürüttü**
+(plan §F0-B, 2026-08-11: `REFORGE_TRIAL_ENABLED` · VIP · QUESTS · SEASON ·
+EVENTS · DAILY · ORDERS · OFFERS **açık** görünüyordu). Bir belge, durumu
+YAZDIĞI anda bayatlamaya başlar; ve bayat bir "hepsi kapalı" satırı, açılış
+kararını verecek kişiyi **yanlış zemine** oturtur.
+
+Bu yüzden durum artık burada yazmıyor. Tek komutla ölçülüyor:
+
+```bash
+cd ~/Documents/CryptoH1/CryptoHighwayServer
+set -a && . ./.env && set +a && npx tsx scripts/read-phase-flags.ts
+```
+
+Çıktı: hangi bayrak **açık**, hangisi **kapalı**, hangisi **seed'de var ama
+DB'de yok** (⇒ `undefined` ⇒ kapalı sayılır), hangisi **DB'de var ama seed'de
+yok** (⇒ yeni ortam kurulursa doğmaz). Liste `PHASE_FLAG_SEED`den **türetilir**
+— elle tutulan liste sessizce küçülür.
+
+⚠ **Script salt-okurdur**; hiçbir bayrağı açmaz. Ve tablo boş dönerse
+*"hepsi kapalı"* demez, **ÖLÇÜLEMEDİ** der — boş bir liste ile kapalı bir
+sistem aynı şeye benzer ama aynı şey değildir.
+
+⚠ **Çıktıyı bu belgeye kopyalama.** Kopyalandığı gün yeniden bayatlar.
+
+**Hiçbir flag Claude tarafından açılmadı — açılış bilinçli, gelir/compliance
+sonuçlu bir karar (senin el-kararın).** Bu runbook her fazı **güvenli,
+geri-alınabilir** biçimde nasıl açacağını tarif eder.
 
 ---
 
