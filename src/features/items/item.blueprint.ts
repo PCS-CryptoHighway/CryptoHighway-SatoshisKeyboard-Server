@@ -8,28 +8,19 @@ export interface ItemStatBlueprint {
 
 export const ITEM_BLUEPRINTS: Record<string, ItemStatBlueprint> = {
   // UltimateMaster: P1X claim çarpanı (Badge passive olarak)
-  // 🔴 MÜHÜR — `usdMultiplier` OYUNDA HİÇBİR HESABA GİRMİYOR (2026-08-22).
+  // ✅ `usdMultiplier` ARTIK İŞLENİYOR (2026-08-22, Reader kararı).
   //
-  // Ölçüldü: `lfa.service.ts`te `ULTIMATE_MASTER` isabeti **0**. Badge yolu
-  // `applyItemEffect(effects, badge.selectedPassive, badge.paragon)` diye
-  // çağırıyor ama o fonksiyonun dalları yalnız ATACK_MASTER · APS_MASTER ·
-  // OMEGATSU_MASTER · FIRE_MASTER · PRISM_REFRACTOR için var. ULTIMATE_MASTER
-  // gelince fonksiyon SESSİZCE hiçbir şey yapmadan dönüyor.
+  // 2026-08-22 sabahına kadar bu stat istemciye gidiyor ve *"P1X Multiplier"*
+  // diye basılıyordu ama `lfa.service.ts`te HİÇBİR dalı yoktu — $44.99'luk
+  // Ultimate aboneliğin verdiği masterın statı işlevsizdi. Reader kararı:
+  // *"işlensin, gösterimden kalkmasın"*.
   //
-  // Ama değer İSTEMCİYE GİDİYOR: `badge.service.ts` `calculateItemStats` ile
-  // hesaplıyor, iOS `LFABadgeSection` onu *"P1X Multiplier"* diye basıyor.
-  // Paragon 1000'de ekranda **1020×** yazıyor ve oyuncu bunu bir güç sanıyor.
-  //
-  // ⚠ AĞIRLIK: ULTIMATE_MASTER, $44.99'luk Ultimate aboneliğin verdiği
-  // masterlardan biri (`tier-grant.config.ts`). Yani kataloğun EN PAHALI
-  // ürününün gösterdiği stat işlevsiz.
-  //
-  // ⚠ NEDEN BURADA DÜZELTİLMEDİ: statı İŞLEMEK bir LFA mekaniği değişikliğidir
-  // ve mekanikler DONUK ([[feedback-lfa-locked]]); statı GİZLEMEK ise oyuncunun
-  // satın aldığı şeyin görünür bir parçasını kaldırmak olur — ikisi de Reader'ın
-  // kararı (§4.10.A soru 2). Ölçüm READER_RUNBOOK §4i'ye yazıldı.
-  //
-  // Bu mühür silinirse bulgu yeniden keşfedilmek zorunda kalır.
+  // ⚖ ÖLÇEK YÜZDE OLARAK OKUNUR, düz çarpan olarak değil. Formül
+  // `20 + min(lvl,10)×5 + max(0,lvl−10)×1` level 0'da **20** üretir; bir
+  // çarpanın tabanı 1 olmalıdır, 20 nötr değildir. Düz çarpan okuması
+  // 10.000 combo'luk bir Ultimate'ı paragon 1000'de 10,6 MİLYON P1X yapardı.
+  // Yüzde okumasıyla: level 0 → 1,2× · level 10 → 1,7× · paragon 1000 → 11,6×.
+  // Uygulama yeri `lfa.service.ts#applyItemEffect`; gerekçe orada tam yazılı.
   ULTIMATE_MASTER: {
     itemCode: 'ULTIMATE_MASTER',
     baseStats: { usdMultiplier: 20.0 },

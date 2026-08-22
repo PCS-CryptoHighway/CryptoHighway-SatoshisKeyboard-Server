@@ -80,6 +80,9 @@ interface EquippedItemEffects {
     /// Omegatsu phase multiplier'a eklenir (base 10 → 10+N). Stack'ler
     /// (multi-slot) defensive olarak += ile toplanır.
     phaseMultiplierBonus: number;
+    /// ULTIMATE_MASTER — Ultimate ödülüne uygulanan P1X bonusu, YÜZDE olarak.
+    /// (Reader kararı 2026-08-22: "işlensin, gösterimden kalkmasın".)
+    p1xBonusPercent: number;
 }
 
 async function getEquippedItemEffects(userId: string): Promise<EquippedItemEffects> {
@@ -90,6 +93,7 @@ async function getEquippedItemEffects(userId: string): Promise<EquippedItemEffec
         hasFireItem: false,
         fireStackLimit: 0,
         phaseMultiplierBonus: 0,
+        p1xBonusPercent: 0,
     };
 
     try {
@@ -194,6 +198,30 @@ function applyItemEffect(effects: EquippedItemEffects, itemCode: string, level: 
     // (literal, NO cap). Multi-slot equipped olamaz ama defensive += kullanılır.
     if (itemCode === 'PRISM_REFRACTOR') {
         effects.phaseMultiplierBonus += level;
+    }
+
+    // 🔴 ULTIMATE_MASTER — statı ARTIK İŞLENİYOR (Reader kararı 2026-08-22:
+    // *"işlensin, gösterimden kalkmasın"*). Bu tarihe kadar `usdMultiplier`
+    // istemciye gidiyor ve *"P1X Multiplier"* diye basılıyordu ama HİÇBİR
+    // hesaba girmiyordu — $44.99'luk Ultimate aboneliğin verdiği masterın
+    // statı işlevsizdi.
+    //
+    // ⚖ ÖLÇEK BELİRSİZDİ ve ÖLÇÜMLE ÇÖZÜLDÜ. `calculateItemStats` şunu üretir:
+    //     usdMultiplier = 20 + min(lvl,10)×5 + max(0,lvl−10)×1
+    //     level 0 → 20 · level 10 → 70 · paragon 1000 → 1060
+    // İki okuma vardı:
+    //   (a) DÜZ ÇARPAN → level 0'da bile **20×**. Bir çarpanın tabanı 1
+    //       olmalıdır; 20 nötr değildir. Ayrıca 10.000 combo'luk bir Ultimate
+    //       paragon 1000'de **10,6 MİLYON P1X** öderdi.
+    //   (b) YÜZDE BONUSU → level 0 %20 (1,2×) · level 10 %70 (1,7×) ·
+    //       paragon 1000 %1060 (11,6×). Kademeli ve tabanla tutarlı.
+    // (b) seçildi: tabanın 20 olması ancak yüzde okumasıyla anlamlı. Deponun
+    // kendi emsali de bunu destekler — `phaseMultiplierBonus` adı "multiplier"
+    // olduğu hâlde EKLENEN bir değerdir (10 tabanına).
+    //
+    // ⚖ Reader'ın VETO hakkı saklıdır: ölçek tek satırdır (yüzde ↔ çarpan).
+    if (itemCode === 'ULTIMATE_MASTER' && stats?.usdMultiplier) {
+        effects.p1xBonusPercent += stats.usdMultiplier;
     }
 }
 
@@ -412,7 +440,16 @@ export class LFAService {
                 //
                 // ⚠ LFA MEKANİĞİNE SIFIR TEMAS: combo/drop/tier değerleri
                 // değişmedi; yalnız ödeme dayanıklılığı eklendi.
-                const earnedAmount = updatedState.consumed_combo;
+                // ULTIMATE_MASTER bonusu — yüzde olarak, TAMSAYIYA aşağı yuvarlanır.
+                // P1X tamsayı olmak ZORUNDA (`memoryCore` tamsayı kapısı);
+                // yuvarlama YUKARI olsaydı her ödemede bir kuruş yoktan para
+                // basılırdı.
+                const hamOdul = new Decimal(updatedState.consumed_combo);
+                const earnedAmount = (
+                    effects.p1xBonusPercent > 0
+                        ? hamOdul.mul(100 + effects.p1xBonusPercent).div(100).floor()
+                        : hamOdul
+                ).toFixed(0);
                 const odemeyiDene = async () => {
                     await prisma.$transaction(async tx => {
                         await depositFunds(tx,

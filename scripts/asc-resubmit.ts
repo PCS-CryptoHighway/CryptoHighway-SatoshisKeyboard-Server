@@ -188,16 +188,40 @@ async function main(): Promise<void> {
     if (c.status >= 400) { console.error('🔴 reviewSubmission açılamadı:', JSON.stringify(c.json)?.slice(0, 300)); process.exitCode = 1; return; }
     subId = c.json?.data?.id;
   }
-  const item = await call(t, 'POST', '/v1/reviewSubmissionItems', {
-    data: {
-      type: 'reviewSubmissionItems',
-      relationships: {
-        reviewSubmission: { data: { type: 'reviewSubmissions', id: subId } },
-        appStoreVersion: { data: { type: 'appStoreVersions', id: ver.id } },
+  // 🔴 BU ADIM BİR KEZ APPLE 500'ÜYLE DÜŞTÜ (2026-08-22) ve sürüm
+  // incelemeden ÇIKMIŞ, geri KONMAMIŞ hâlde kaldı — yani uygulama
+  // kuyrukta DEĞİLDİ ve betiğin geri dönüş yolu yoktu. Ölçüm: aynı
+  // istek 3 sn sonra HTTP 201 döndü, yani hata GEÇİCİYDİ.
+  //
+  // Tek deneme, geçici bir sunucu hatasını KALICI bir ara duruma çevirir.
+  // Artık 3 kez denenir; 409 "zaten ekli" sayılır (idempotans).
+  let item = { status: 0, json: null as unknown };
+  for (let deneme = 1; deneme <= 3; deneme++) {
+    item = await call(t, 'POST', '/v1/reviewSubmissionItems', {
+      data: {
+        type: 'reviewSubmissionItems',
+        relationships: {
+          reviewSubmission: { data: { type: 'reviewSubmissions', id: subId } },
+          appStoreVersion: { data: { type: 'appStoreVersions', id: ver.id } },
+        },
       },
-    },
-  });
-  if (item.status >= 400) { console.error('🔴 gönderim kalemi eklenemedi:', JSON.stringify(item.json)?.slice(0, 300)); process.exitCode = 1; return; }
+    });
+    if (item.status < 400 || item.status === 409) break;
+    console.log(`  2b) kalem ekleme denemesi ${deneme} → HTTP ${item.status} (yeniden denenecek)`);
+    await new Promise(r => setTimeout(r, 3000));
+  }
+  if (item.status >= 400 && item.status !== 409) {
+    console.error(
+      '🔴 GÖNDERİM KALEMİ EKLENEMEDİ — ve SÜRÜM ŞU AN İNCELEMEDE DEĞİL.\n' +
+      '   Bu YARIM bir durumdur; kendiliğinden düzelmez. İki yol:\n' +
+      `   (a) bu betiği yeniden koş (açık submission ${subId} bulunur, kalem eklenir)\n` +
+      '   (b) App Store Connect arayüzünden "Add for Review"\n' +
+      '   DOĞRULAMA: npx tsx scripts/asc-app-status.ts → state WAITING_FOR_REVIEW olmalı\n' +
+      JSON.stringify(item.json)?.slice(0, 300),
+    );
+    process.exitCode = 1;
+    return;
+  }
   const s = await call(t, 'PATCH', `/v1/reviewSubmissions/${subId}`, {
     data: { type: 'reviewSubmissions', id: subId, attributes: { submitted: true } },
   });

@@ -104,6 +104,30 @@ async function kur(activityBakiye: number) {
   return id;
 }
 
+/** Kullanıcıya bir master item'ı LFA slotunda kuşandırır. */
+async function itemKus(userId: string, itemCode: string, level: number) {
+  let item = await prisma.item.findFirst({ where: { itemCode } });
+  if (!item) {
+    item = await prisma.item.create({
+      data: {
+        name: itemCode,
+        imageUrl: 'https://example.com/i.png',
+        itemCode,
+        consumable: false,
+        description: `lfa fixture ${itemCode}`,
+        status: 'ACTIVE',
+      },
+    });
+  }
+  const ui = await prisma.userItem.create({ data: { userId, itemId: item.id, level, quantity: 1 } });
+  await prisma.userItemEquipment.create({
+    data: { userId, userItemId: ui.id, gameSlug: 'lfa', slot: 0 },
+  });
+  // Efekt önbelleği 30 sn TTL taşıyor — testte taze okuma şart.
+  const { invalidateEquippedEffectsCache } = await import('../../src/features/lfa/lfa.service');
+  invalidateEquippedEffectsCache(userId);
+}
+
 async function bakiye(userId: string) {
   const core = await prisma.memoryCore.findUniqueOrThrow({
     where: { userId },
@@ -184,6 +208,37 @@ describe('Onegetsu ücreti — tuş işlenmezse iade edilir', () => {
       const r = await LFAService.handleAction(u, { action: 'Ultimate' } as never);
       expect(r?.p1xEarned).toBe('500');
       expect(await bakiye(u)).toBe(1_500);
+    }, 30000);
+
+    it('🔴 ULTIMATE_MASTER BONUSU ÖDEMEYE GİRİYOR — yüzde olarak', async () => {
+      // Reader kararı (2026-08-22): stat İŞLENSİN. Ölçek YÜZDE — düz çarpan
+      // okuması level 0'da bile 20× verirdi ve bir çarpanın tabanı 1 olmalıdır.
+      const u = await kur(1_000);
+      // level 10 (Ultimate abonelik grant'ı) ⇒ usdMultiplier = 20 + 10×5 = 70
+      // ⇒ ödül × (1 + 70/100) = ×1,7
+      await itemKus(u, 'ULTIMATE_MASTER', 10);
+      mockedInput.mockResolvedValue({ ...saglikliDurum, consumed_combo: '1000' });
+
+      const r = await LFAService.handleAction(u, { action: 'Ultimate' } as never);
+      expect(r?.p1xEarned).toBe('1700');
+      expect(await bakiye(u)).toBe(1_000 + 1_700);
+    }, 30000);
+
+    it('🔴 BONUS AŞAĞI YUVARLANIR — yukarı yuvarlama yoktan para basardı', async () => {
+      const u = await kur(1_000);
+      await itemKus(u, 'ULTIMATE_MASTER', 0); // usdMultiplier = 20 ⇒ ×1,2
+      // 1 combo × 1,2 = 1,2 ⇒ 1 (aşağı). Yukarı olsaydı her ödemede +1 P1X.
+      mockedInput.mockResolvedValue({ ...saglikliDurum, consumed_combo: '1' });
+      const r = await LFAService.handleAction(u, { action: 'Ultimate' } as never);
+      expect(r?.p1xEarned).toBe('1');
+      expect(await bakiye(u)).toBe(1_001);
+    }, 30000);
+
+    it('ITEM YOKSA BONUS DA YOK — taban davranış bozulmadı', async () => {
+      const u = await kur(1_000);
+      mockedInput.mockResolvedValue({ ...saglikliDurum, consumed_combo: '1000' });
+      const r = await LFAService.handleAction(u, { action: 'Ultimate' } as never);
+      expect(r?.p1xEarned).toBe('1000');
     }, 30000);
 
     it('🔴 ÖDEME BİR KEZ DÜŞERSE YENİDEN DENENİR — combo boşa yanmaz', async () => {

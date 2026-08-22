@@ -67,9 +67,12 @@ function servisIsabetleri(kod: string): string[] {
  * değil — her ekleme bir gerekçe satırı ister.
  */
 const BILINEN_OLU_STATLAR: Record<string, string> = {
-  ULTIMATE_MASTER:
-    '$44.99 Ultimate grant item\'ı; `usdMultiplier` gösteriliyor ama LFA\'da işlenmiyor. ' +
-    'İşlemek = mekanik değişikliği (DONUK), gizlemek = ürün kararı ⇒ Reader.',
+  // ✅ 2026-08-22: LİSTE BOŞALDI. `ULTIMATE_MASTER` Reader kararıyla İŞLENDİ
+  // ("işlensin, gösterimden kalkmasın") ⇒ artık ölü stat yok.
+  //
+  // 🪞 VE BU NÖBET TAM TASARLANDIĞI GİBİ ÇALIŞTI: karar uygulandığı an
+  // "BİLİNEN İSTİSNA HÂLÂ ÖLÜ" testi KIRILDI ve listeyi güncellemeye zorladı.
+  // Sessizce bayatlamadı — dondurulmuş borcun çözülüşü de ölçüldü.
 };
 
 const kodu_ayikla = (src: string): string =>
@@ -120,18 +123,33 @@ describe('Ölü stat nöbeti — gösterilen stat işleniyor mu', () => {
     ).toBe('olu=yok');
   });
 
-  it('🔴 BİLİNEN İSTİSNA HÂLÂ ÖLÜ — karar gelince bu test DEĞİŞMELİ', () => {
-    // Bu test bilerek "kusurun sürdüğünü" çiviler. Reader kararı uygulanınca
-    // KIRILIR ve o an listeyi güncellemeye zorlar — sessizce bayatlamaz.
-    for (const kod of Object.keys(BILINEN_OLU_STATLAR)) {
-      const yerler = servisIsabetleri(kod);
-      expect(`${kod}:servis=${yerler.length}`).toBe(`${kod}:servis=0`);
-    }
+  it('İSTİSNA LİSTESİ BOŞ — dondurulmuş borç çözüldü', () => {
+    // Liste doluyken bu test "kusur hâlâ sürüyor"u çivilerdi ve karar
+    // uygulandığında KIRILIRDI (ve kırıldı). Artık boş: yeni bir istisna
+    // eklenirse o da GEREKÇESİYLE eklenmek zorunda.
+    expect(Object.keys(BILINEN_OLU_STATLAR)).toHaveLength(0);
   });
 
-  it('🔴 MÜHÜR KAYNAKTA DURUYOR — bulgu yeniden keşfedilmek zorunda kalmasın', () => {
+  it('🔴 `ULTIMATE_MASTER` GERÇEKTEN İŞLENİYOR — stat artık ölü değil', () => {
+    expect(servisIsabetleri('ULTIMATE_MASTER').length).toBeGreaterThan(0);
+    // Ve bonus YÜZDE olarak okunuyor (düz çarpan değil): ölçek gerekçesi
+    // kaynakta yazılı ve `p1xBonusPercent` adı bunu taşıyor.
+    expect(lfa).toMatch(/p1xBonusPercent\s*\+=\s*stats\.usdMultiplier/);
+    expect(lfa).toMatch(/mul\(100 \+ effects\.p1xBonusPercent\)\.div\(100\)\.floor\(\)/);
+  });
+
+  it('🔴 ÖLÇEK GEREKÇESİ KAYNAKTA DURUYOR — "neden yüzde" bir daha sorulmasın', () => {
+    // Mühür artık "stat ölü" demiyor (çözüldü); ÖLÇEK KARARINI taşıyor.
+    // Bu iki kaynak da gerekçeyi yazmalı: blueprint (tanım) ve servis
+    // (uygulama). Biri silinirse karar yeniden litigasyona açılır.
     const ham = fs.readFileSync(BLUEPRINT, 'utf-8');
-    expect(ham).toMatch(/usdMultiplier` OYUNDA HİÇBİR HESABA GİRMİYOR/);
-    expect(ham).toMatch(/READER_RUNBOOK §4i/);
+    expect(ham).toMatch(/ARTIK İŞLENİYOR/);
+    // ⚠ Desen SATIR KIRILMASINA dayanıklı olmalı: yorumlar 80 sütunda
+    // sarılıyor ve düz bir cümle deseni sessizce kaçar.
+    expect(ham.replace(/\s*\n\s*\/\/\s*/g, ' ')).toMatch(/çarpanın tabanı 1 olmalıdır/);
+
+    const servis = fs.readFileSync(LFA_SERVICE, 'utf-8');
+    expect(servis).toMatch(/YÜZDE BONUSU/);
+    expect(servis).toMatch(/VETO hakkı saklıdır/);
   });
 });
