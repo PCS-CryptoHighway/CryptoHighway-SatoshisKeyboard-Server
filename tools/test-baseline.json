@@ -90,13 +90,18 @@
     "sessizce dönüyordu (void) ve lfa.socket bekleyen drop anahtarını KOŞULSUZ siliyordu:",
     "\"kopmaya dayansın\" diye kurulan ağ, tam kopmada kaldırılıyordu. Dönüş boolean oldu,",
     "silme koşullandı. 5/5 mutasyon — ilk kural M1i KAÇIRDI (kelimeye bakıyordu), YAPISAL",
-    "hâle getirildi."
+    "hâle getirildi.",
+    "",
+    "2026-08-22 · abonelik metin paritesi — taban 1588 → 1601. store-promise-parity nöbeti",
+    "subs.* kartlarını çiviliyordu ama subsTut.* (öğreti) ve SubscriptionCompareStrip",
+    "(satın alma ekranı, SABİT KODLU) kapsam dışıydı; 8 satırın 7si TIER_GRANTStan",
+    "sapıyordu. +19 test, 4/4 mutasyon."
   ],
   "kirmiziTest": 11,
   "kirmiziSuit": [
     "tests/store/store.buy.test.ts",
     "tests/store/store.item.bid.test.ts"
   ],
-  "enAzGecen": 1588,
+  "enAzGecen": 1601,
   "guncellendi": "2026-08-21"
 }

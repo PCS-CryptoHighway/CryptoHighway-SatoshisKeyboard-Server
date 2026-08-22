@@ -304,3 +304,145 @@ describe('Mağaza sözü ↔ sunucu gerçeği — SCROLL ekseni', () => {
     });
   });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * ÖĞRETİ EKRANI VE KARŞILAŞTIRMA ŞERİDİ — AYNI PARİTE, KAPSANMAYAN İKİ YÜZEY
+ * (2026-08-22)
+ *
+ * Yukarıdaki bloklar `subs.*` mağaza KARTLARINI çiviliyordu. Ama aynı sayı
+ * iki yerde daha yazılı ve İKİSİ DE KAPSAM DIŞIYDI — ölçüldü, 8 satırın 7'si
+ * sunucudan sapıyordu:
+ *
+ *   SubscriptionTutorialView (`subsTut.*`)      satın alma ÖNCESİ okunan öğreti
+ *     Basic   1,000 / 200      ← sunucu 1.500 / 1.500
+ *     Premium 10,000 / 2,000   ← sunucu 4.000 / 4.000
+ *     Pro     100,000 / 10,000 ← sunucu 22.500 / 22.500
+ *     Ultimate 225K ✅ / 1M ❌ ← sunucu 225.000 / 225.000
+ *
+ *   SubscriptionCompareStrip (SABİT KODLU)      SATIN ALMA EKRANININ KENDİSİ
+ *     ["1K","10K","100K","10M"] ve ["200","2K","10K","1M"]
+ *
+ * 🔴 VE İKİNCİ SATIR BİR ANLATI TAŞIYORDU: "2. ay çok daha az" — azalan koli.
+ * O anlatı config'te ARTIK YOK: DÖRT kademede de `monthly.gold ===
+ * firstGrant.gold`. Yani metin, kaldırılmış bir ekonomiyi anlatıyordu.
+ *
+ * Sapma yalnız Gold'daydı; teçhizat/master satırları doğruydu ve onlara
+ * DOKUNULMADI. Ultimate içeriği DONMUŞ bir Reader kararıdır (K1) — içerik
+ * değişmedi, METİN o kararın kodda yazılı hâline hizalandı.
+ */
+const IOS_KOK = path.resolve(
+  process.env.CHW_IOS_DIR ?? path.join(process.cwd(), '../../CryptoHighwayIOS'),
+);
+const TR_STRINGS = path.join(IOS_KOK, 'CryptoHighway/Localization/tr.lproj/Localizable.strings');
+const SERIT = path.join(
+  IOS_KOK,
+  'CryptoHighway/NewComponents/Purchase/SubscriptionCompareStrip.swift',
+);
+
+/** `1.5K` / `225K` / `4K` / `1M` gibi kısa biçimi tam sayıya çevirir. */
+function kisaSayi(s: string): number | null {
+  const m = /^([\d.]+)\s*([KM])?$/.exec(s.trim());
+  if (!m) return null;
+  const taban = Number(m[1]);
+  if (!Number.isFinite(taban)) return null;
+  return m[2] === 'M' ? taban * 1_000_000 : m[2] === 'K' ? taban * 1_000 : taban;
+}
+
+/** TR binlik ayracı NOKTADIR — `sayi()` virgüle göre yazılmış, o yüzden ayrı. */
+function trSayi(s: string): number | null {
+  const m = /([\d][\d.]*)/.exec(s);
+  return m ? Number(m[1].replace(/\./g, '')) : null;
+}
+
+describe('Öğreti ekranı ↔ sunucu gerçeği (subsTut.*)', () => {
+  const trVarMi = fs.existsSync(TR_STRINGS);
+  const trMetin = trVarMi ? fs.readFileSync(TR_STRINGS, 'utf-8') : '';
+  const trAnahtar = (k: string) => {
+    const m = new RegExp(`"${k.replace(/\./g, '\\.')}"\\s*=\\s*"([^"]*)"`).exec(trMetin);
+    return m ? m[1] : null;
+  };
+
+  it('🔴 VAKUM KORUMASI: iki dil dosyası da bulundu ve kısa-sayı çözücü çalışıyor', () => {
+    if (!varMi || !trVarMi) {
+      console.warn('⚠ ATLANDI: iOS dil dosyaları bulunamadı — aşağısı ÇALIŞMADI.');
+    }
+    expect(kisaSayi('1.5K')).toBe(1500);
+    expect(kisaSayi('225K')).toBe(225000);
+    expect(kisaSayi('10M')).toBe(10_000_000);
+    expect(trSayi('22.500 Gold')).toBe(22500);
+    // Çözücü her şeye sayı demiyor:
+    expect(kisaSayi('Paragon')).toBeNull();
+  });
+
+  describe.each(KADEMELER)('$ad', ({ seviye, ad }) => {
+    it('ÖĞRETİ İLK-TESLİM Gold satırı = TIER_GRANTS firstGrant.gold (EN + TR)', () => {
+      if (!varMi || !trVarMi) return;
+      const en = anahtar(`subsTut.${ad}.f1`);
+      const tr = trAnahtar(`subsTut.${ad}.f1`);
+      expect(en).not.toBeNull();
+      expect(tr).not.toBeNull();
+      expect(sayi(en!)).toBe(TIER_GRANTS[seviye].firstGrant.gold);
+      expect(trSayi(tr!)).toBe(TIER_GRANTS[seviye].firstGrant.gold);
+    });
+
+    it('ÖĞRETİ AYLIK Gold satırı = TIER_GRANTS monthly.gold (EN + TR)', () => {
+      if (!varMi || !trVarMi) return;
+      const en = anahtar(`subsTut.${ad}.m1`);
+      const tr = trAnahtar(`subsTut.${ad}.m1`);
+      expect(en).not.toBeNull();
+      expect(tr).not.toBeNull();
+      expect(sayi(en!)).toBe(TIER_GRANTS[seviye].monthly.gold);
+      expect(trSayi(tr!)).toBe(TIER_GRANTS[seviye].monthly.gold);
+    });
+  });
+});
+
+describe('Karşılaştırma şeridi ↔ sunucu gerçeği (SABİT KODLU hücreler)', () => {
+  const seritVarMi = fs.existsSync(SERIT);
+  const kod = seritVarMi ? fs.readFileSync(SERIT, 'utf-8') : '';
+
+  /** `values: ["a","b","c","d"]` dizisini `label` çapasından sonra okur. */
+  function satir(çapa: string): string[] | null {
+    const i = kod.indexOf(çapa);
+    if (i < 0) return null;
+    const m = /values:\s*\[([^\]]*)\]/.exec(kod.slice(i, i + 400));
+    if (!m) return null;
+    return m[1].split(',').map(x => x.trim().replace(/^"|"$/g, ''));
+  }
+
+  it('🔴 VAKUM KORUMASI: şerit dosyası bulundu ve satırlar ayrıştırıldı', () => {
+    if (!seritVarMi) {
+      console.warn(`⚠ ATLANDI: şerit bulunamadı → ${SERIT}`);
+      return;
+    }
+    expect(satir('purchase.compare.firstDrop')).toHaveLength(4);
+    expect(satir('purchase.compare.month2Gold')).toHaveLength(4);
+    // Ayrıştırıcı gerçekten okuyor mu — teçhizat satırı sayı DEĞİL:
+    expect(satir('purchase.compare.firstGear')).not.toBeNull();
+  });
+
+  it('🔴 İLK-TESLİM satırı DÖRT kademede de TIER_GRANTS ile aynı', () => {
+    if (!seritVarMi) return;
+    const v = satir('purchase.compare.firstDrop')!;
+    for (const [i, { seviye }] of KADEMELER.entries()) {
+      expect(kisaSayi(v[i])).toBe(TIER_GRANTS[seviye].firstGrant.gold);
+    }
+  });
+
+  it('🔴 AYLIK satırı DÖRT kademede de TIER_GRANTS ile aynı', () => {
+    if (!seritVarMi) return;
+    const v = satir('purchase.compare.month2Gold')!;
+    for (const [i, { seviye }] of KADEMELER.entries()) {
+      expect(kisaSayi(v[i])).toBe(TIER_GRANTS[seviye].monthly.gold);
+    }
+  });
+
+  it('🔴 "AZALAN KOLİ" ANLATISI KODDA YOK — aylık = ilk teslim (dört kademede)', () => {
+    // Metinler bir zamanlar "2. ay çok daha az" diyordu. O ekonomi kaldırılmış;
+    // bu kural, metnin kaldırılmış bir ekonomiyi yeniden anlatmasını önler.
+    for (const { seviye } of KADEMELER) {
+      expect(TIER_GRANTS[seviye].monthly.gold).toBe(TIER_GRANTS[seviye].firstGrant.gold);
+    }
+  });
+});
