@@ -52,8 +52,16 @@ const MAX_TAPS_PER_SESSION = 40;
 /** Aynı anda kaç bot oynasın — hepsi birden oynarsa desen belli olur. */
 const MAX_CONCURRENT_BOTS = 2;
 
-/** Botun istemciye mesaj yollayacak muhatabı yok; yutulur. */
-const noopSend = (_userId: string, _message: object): void => {};
+/**
+ * Botun istemciye mesaj yollayacak muhatabı yok; yutulur.
+ *
+ * `false` DÖNER, `true` DEĞİL (2026-08-22): `sendToClient` artık teslim
+ * sonucunu bildiriyor ve botun muhatabı OLMADIĞI için dürüst cevap
+ * "teslim edilmedi"dir. `true` demek, LFA drop yolunun güvenlik ağını
+ * bir yalanla kaldırırdı. Bekleyen anahtar 5 dakikalık TTL'iyle kendiliğinden
+ * düşer — bot için zararsız.
+ */
+const noopSend = (_userId: string, _message: object): boolean => false;
 
 function randomBetween(min: number, max: number): number {
   return min + Math.random() * (max - min);

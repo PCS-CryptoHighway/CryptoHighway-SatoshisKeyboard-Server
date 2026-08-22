@@ -84,13 +84,19 @@
     "2026-08-22 · Daily Challenge bugünü BUGÜNE sorar — taban 1575 → 1581.",
     "Eşik currentChainCount'a soruluyordu; o alan şemada BİLİNÇLİ çok-günlük. Eşiği ömründe",
     "bir kez geçen oyuncu HİÇ OYNAMADAN her gün P1X alıyordu. dailyChainCount+dailyChainDate",
-    "eklendi (migration), okuma/yazım dürüstleşti. 4/4 mutasyon."
+    "eklendi (migration), okuma/yazım dürüstleşti. 4/4 mutasyon.",
+    "",
+    "2026-08-22 · LFA drop teslim kanıtı — taban 1581 → 1588. sendToClient soket kapalıyken",
+    "sessizce dönüyordu (void) ve lfa.socket bekleyen drop anahtarını KOŞULSUZ siliyordu:",
+    "\"kopmaya dayansın\" diye kurulan ağ, tam kopmada kaldırılıyordu. Dönüş boolean oldu,",
+    "silme koşullandı. 5/5 mutasyon — ilk kural M1i KAÇIRDI (kelimeye bakıyordu), YAPISAL",
+    "hâle getirildi."
   ],
   "kirmiziTest": 11,
   "kirmiziSuit": [
     "tests/store/store.buy.test.ts",
     "tests/store/store.item.bid.test.ts"
   ],
-  "enAzGecen": 1581,
+  "enAzGecen": 1588,
   "guncellendi": "2026-08-21"
 }

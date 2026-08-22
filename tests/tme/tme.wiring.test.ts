@@ -287,7 +287,7 @@ afterAll(async () => {
 });
 
 const omegatsu = async (userId: string) =>
-  handleLFAAction(userId, { action: 'Ultimate', timestamp: Date.now() }, () => undefined);
+  handleLFAAction(userId, { action: 'Ultimate', timestamp: Date.now() }, () => false /* sendToClient: testin muhatabı yok — "teslim edilmedi" dürüst cevaptır */);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // A. LFA — OMEGATSU_COMPLETE, YALNIZ BİYOLOJİK DAL (G3 kapısı)

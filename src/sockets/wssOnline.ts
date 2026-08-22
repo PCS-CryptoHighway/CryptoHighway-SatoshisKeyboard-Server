@@ -604,13 +604,36 @@ async function pushCurrentLFAState(userId: string) {
 // Redis Pub/Sub subscriber'ında — binance.service.ts her flush'ta
 // (~500ms) publish eder, sıfır gecikmeyle client'a iletilir.
 
-function sendToClient(userId: string, message: object) {
+/**
+ * 🔴 TESLİM SONUCUNU BİLDİRİR — eskiden `void` idi (2026-08-22).
+ *
+ * Soket kapalıysa bu fonksiyon hiçbir şey yapmadan dönüyordu ve çağıran
+ * BAŞARISIZLIĞI ÖĞRENEMİYORDU. `lfa.socket.ts` tam da bunun ardından
+ * "Drop delivered successfully" diyerek bekleyen drop anahtarını SİLİYORDU —
+ * yani teslim edildiği DOĞRULANMADAN güvenlik ağı kaldırılıyordu.
+ *
+ * Ağın kendi gerekçesi kodda yazılı: *"Store pending drop in Redis before
+ * sending (SURVIVES DISCONNECTS)"*. Ağ tam da kopma için kurulmuştu ve
+ * kopmada işe yaramıyordu.
+ *
+ * Dönüş `boolean`: `true` = sokete YAZILDI, `false` = yazılamadı (kapalı ya da
+ * hata). Mevcut çağıranların hiçbiri bozulmaz — dönüşü yok sayan çağrı
+ * TypeScript'te geçerlidir.
+ *
+ * ⚠ "Yazıldı" ile "istemci gördü" AYNI ŞEY DEĞİLDİR (TCP tampon). Bu dönüş
+ * yalnız `readyState !== OPEN` ve `send` istisnası hâllerini ayırt eder —
+ * bugünkü sessiz no-op'tan kesinlikle daha iyi, ama uçtan uca teslim kanıtı
+ * DEĞİL. Bunu bilerek yazıyoruz ki sonra "teslim garantisi var" sanılmasın.
+ */
+function sendToClient(userId: string, message: object): boolean {
   const clientInfo = clients.get(userId);
-  if (!clientInfo || clientInfo.ws.readyState !== WebSocket.OPEN) return;
+  if (!clientInfo || clientInfo.ws.readyState !== WebSocket.OPEN) return false;
   try {
     clientInfo.ws.send(JSON.stringify(message));
+    return true;
   } catch (error) {
     logger.error(`WS send fail (${userId}): ${String(error)}`);
+    return false;
   }
 }
 

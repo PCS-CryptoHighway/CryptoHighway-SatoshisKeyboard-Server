@@ -28,7 +28,7 @@ const PENDING_DROP_KEY = (userId: string) => `lfa:pending_drop:${userId}`;
 export const handleLFAAction = async (
     userId: string,
     payload: any,
-    sendToClient: (userId: string, message: object) => void
+    sendToClient: (userId: string, message: object) => boolean
 ) => {
     try {
         // 1. Validate payload schema strictly
@@ -217,13 +217,36 @@ export const handleLFAAction = async (
                     );
 
                     // Deliver the result to the client
-                    sendToClient(userId, {
+                    const teslim = sendToClient(userId, {
                         type: 'lfa:omegatsu_result',
                         payload: omegatsuPayload,
                     });
 
-                    // Drop delivered successfully — remove pending key
-                    await redisClient.del(PENDING_DROP_KEY(userId));
+                    // 🔴 GÜVENLİK AĞI YALNIZ TESLİM EDİLDİYSE KALDIRILIR (2026-08-22).
+                    //
+                    // Buradaki `del` KOŞULSUZDU ve yorumu "delivered successfully"
+                    // diyordu — oysa `sendToClient` soket kapalıysa sessizce
+                    // dönüyordu (void). Yani oyuncu Omegatsu fazının son
+                    // saniyesinde bağlantısını kaybederse (arka plana alma, ekran
+                    // kilidi, hücresel↔WiFi geçişi) ağ, işe yaraması gereken tam
+                    // anda kaldırılıyordu ve yeniden bağlanınca gönderilecek bir
+                    // şey kalmıyordu.
+                    //
+                    // ⚠ ITEM KAYBOLMUYOR — `lfa.drop.ts` onu `userItem.upsert` ile
+                    // ZATEN yazdı. Kaybolan şey KAZANILAN AN: oyuncu ne düştüğünü
+                    // hiç öğrenmiyordu. B1 dalgasının bütün konusu buydu
+                    // ("drop → envanterde gör").
+                    if (teslim) {
+                        await redisClient.del(PENDING_DROP_KEY(userId));
+                    } else {
+                        // Anahtar TTL'iyle (5 dk) bekler; `resendPendingDrop`
+                        // yeniden bağlanmada teslim eder. Sayılabilir olsun diye
+                        // GÜRÜLTÜLÜ loglanır — sessiz bir kaçırma ölçülemez.
+                        logger.warn('lfa.drop.deliver.deferred', {
+                            userId,
+                            not: 'soket kapalı — bekleyen drop korundu, yeniden bağlanmada gönderilecek',
+                        });
+                    }
 
                     // Veteran yaldızlama sayacı — kozmetik, fire-and-forget;
                     // drop yolu TAMAMLANDIKTAN sonra, hatası asla taşmaz
@@ -287,17 +310,24 @@ export const handleLFAAction = async (
  */
 export const resendPendingDrop = async (
     userId: string,
-    sendToClient: (userId: string, message: object) => void
+    sendToClient: (userId: string, message: object) => boolean
 ) => {
     try {
         const pending = await redisClient.get(PENDING_DROP_KEY(userId));
         if (!pending) return;
 
         const payload = JSON.parse(pending);
-        sendToClient(userId, {
+        // AYNI KURAL BURADA DA: yeniden gönderim de sessizce düşebilir.
+        // Silme yalnız teslim edildiyse yapılır; aksi hâlde anahtar TTL'i
+        // boyunca bekler ve bir sonraki bağlanmada yeniden denenir.
+        const teslim = sendToClient(userId, {
             type: 'lfa:omegatsu_result',
             payload,
         });
+        if (!teslim) {
+            logger.warn('lfa.drop.resend.deferred', { userId });
+            return;
+        }
 
         // Successfully re-delivered — remove pending key
         await redisClient.del(PENDING_DROP_KEY(userId));
