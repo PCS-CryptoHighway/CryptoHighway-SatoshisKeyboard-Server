@@ -632,6 +632,113 @@ Tek kelime yeter; gerisini ölçer ve indiririm.
 
 ---
 
+## 9 · 🔴 **YETKİ DÜZELTMESİ — dokuz kalemin BEŞİ sende değildi** (2026-08-22)
+
+> Reader sordu: *"bunları adım adım anlat."* Anlatmadan önce her kalem
+> **yetki testinden** geçirildi (`§4.10.A` üç soru) ve sonuç şu: dokuz
+> kalemin **beşi bana aitti**, ben onları listeye yazarak devretmişim.
+> Bu, bu planın kayıtlı kusurunun tekrarı — *"kendi ürettiğim kalemleri
+> yönlendirmedim"* ([[feedback-route-at-birth]]). Düzeltmesi burada.
+
+| Kalem | Yetki testi | HÜKÜM |
+|---|---|---|
+| **build 251 inceleme sonucu** | Apple hesabında **el gerekmiyor** — ASC API okuyor | 🔵 **BENDE.** Ölçüldü: `1.2 WAITING_FOR_REVIEW`, gönderim 3.9 saat önce. Apple henüz bakmadı. Komut: `npx tsx scripts/asc-app-status.ts` (sunucu deposunda; auth env iOS'ta) |
+| **yayın günü `APPLE_IAP`** | ASC `appStoreState` **ölçülebilir** | 🔵 **BENDE.** Reader'ın "yayınlandı" demesine gerek yok — `READY_FOR_SALE` görülünce çevrilir. §4g'nin elle adımı otomatikleştirilebilir |
+| **trafik kanalı** | DIŞ DÜNYA kovası | 🔵 **BENDE — ve Reader bunu bana ZATEN söylemişti:** *"oyunun dışına sıra geldiyse **strategic-marketing skilli karar versin**."* Sormak yetki tablosunun ihlali |
+| **kur kaynağı (FX)** | prod verisi + ekonomi | 🔵 **BENDE (`OLCUM`).** Ölçüldü: depoda döviz kuru **yok** (`exchangeRate\|fxRate\|toUsd` → 0 isabet), ₺ ödemeler USD toplamına katılamıyor. Kaynak seçimi ücretsiz olmalı ([[feedback-money-in]]) |
+| **Caravan içeriği** | içerik | 🔵 **BENDE.** Artık `icerik-uretimi-2026-08-19.md` var; kalem oraya düşer |
+| §4e GoDaddy kutusu | üçüncü taraf hesabı + **parola** | 🔴 **SENDE** — reçete §4e'de, adım adım |
+| Mevcut 41 kullanıcının MARKETING temizliği | **prod veri** değişikliği | 🔴 **SENDE** — §10 |
+| VIP Lifetime | F2P ekonomisi (skilin **ilan ettiği** açık) | 🔴 **SENDE** — §11 |
+| Sezon 3 ritmi | LiveOps (skilin ilan ettiği açık) | 🔴 **SENDE** — §12 |
+
+---
+
+## 10 · ⚖ **MEVCUT 41 KULLANICININ PAZARLAMA İZNİ** (2026-08-22)
+
+**NE:** Bugün doğan hesaplar artık pazarlamaya kapalı doğuyor (düzeltildi ve
+deploy edildi). Ama **daha önce** doğmuş kullanıcıların satırlarında
+`MARKETING` hâlâ **açık** — ve hiçbiri bunu seçmedi, varsayılan yazmıştı.
+
+**NİYE SENDE:** Bu bir **prod veri** değişikliği: 41 kişinin kayıtlı tercihini
+toplu değiştirmek. Kod kararı değil, sahiplik kararı. Ayrıca iki yönü de
+savunulabilir — bu yüzden ölçüm karar veremez:
+
+| Seçenek | Lehine | Aleyhine |
+|---|---|---|
+| **A · Temizle** (hepsinde MARKETING kapat) | KVKK/İYS'ye tam uyum; rıza gerçekten "açık rıza" olur | 41 kişiye bir daha pazarlama iletisi gidemez (yeniden izin istemek gerekir) |
+| **B · Dokunma** | Mevcut kitleye ulaşım korunur | İzin **seçilmemiş**; denetimde "opt-out modeli" sayılır |
+| **C · Sor** (uygulama içi tek sorulu izin kartı) | En dürüstü; rıza kanıtlı olur | Bir yüzey işi — bende, ~yarım gün |
+
+**ADIM ADIM:** Bana tek kelime yaz — **`A`**, **`B`** ya da **`C`**.
+Gerisi bende: A ise tek `updateMany` (öncesinde yedek sayımı), C ise kart +
+EN/TR metin + ölçüm olayı.
+
+**DOĞRULAMA:** A seçilirse sana şu satırı basarım: *"MARKETING açık olan
+kullanıcı: 41 → 0"*. C seçilirse: kaç kişiye gösterildi / kaç kişi kabul etti.
+
+**BANA NE SÖYLE:** `A` · `B` · `C`.
+
+---
+
+## 11 · ⚖ **VIP LIFETIME — nasıl elde edilir?** (2026-08-22)
+
+**NE:** Seed'de `name: 'VIP Lifetime'` diye bir plan satırı var ve
+**`storeProduct` bağı YOK** (`src/seed/start.ts` kendi yorumu:
+*"Linked storeProduct zorunlu — VIP lifetime hariç"*). Yani bugün bu şey
+**satın alınamıyor** ve **kazanılamıyor** da: hiçbir yol ona bağlı değil.
+Var olan ama ulaşılamayan bir kayıt.
+
+**NİYE SENDE:** F2P ekonomisi, `strategic-marketing`in **kendi ilan ettiği
+açık** (`referans/24 §4`). Skill fiyat *çapası* kuralını verir ama bir
+kademeyi kimin, hangi bedelle kazanacağını söyleyemez. Ve Ultimate emsali
+gereği bu satırlara yetkisiz dokunulmaz.
+
+**ÜÇ YOL:**
+
+| | Ne demek | Kazanım yasasına uyumu |
+|---|---|---|
+| **A · KAZANILIR** | Etkinlik/sıralama ödülü — satılmaz | ⑨ etkinlik / ⑤ sıralama kanalı; yasaya **en uygun** |
+| **B · SATILIR** | Kendi SKU'su açılır (ASC ürünü + fiyat) | Satış **istisna** olmalı; VIP zaten satın almadan puan biriktiriyor |
+| **C · KALDIRILIR** | Seed satırı mühürlenir | *Dönüştür, silme* kuralı gereği silinmez, tarihli mühür alır |
+
+**ADIM ADIM:** Tek harf yaz. **A** dersen etkinlik/rank eşiğini ben ölçer ve
+öneririm; **B** dersen fiyatı sen söylersin (ASC işi bende); **C** dersen
+mühür notunu ben yazarım.
+
+**BANA NE SÖYLE:** `A` · `B` · `C` (+ B ise fiyat).
+
+---
+
+## 12 · ⚖ **SEZON 3 — ritim kararı** (2026-08-22, tarihli)
+
+**NE:** Sezon 2 planlandı ve premium şeridi satılabilir
+(`season_2__premium_pass` AKTİF → `hpremium.s2`). Sezon 2 bittiğinde ardıl
+sezon yoksa hat **Sezon 1'de olduğu gibi sessizce kararır** — o zaman 61
+ilerleme, 0 premium satışla kapanmıştı.
+
+**ÖLÇÜM (canlı `/health`):** *"ARDIL SEZON YOK (planlama) — devre **659,7
+saat** var, ufuk 168 saat."* Yani **~27 gün** var; nöbet 7 gün kala bağıracak.
+Acil değil, ama **tarihli**.
+
+**NİYE SENDE:** LiveOps — skilin ilan ettiği ikinci açık. Sezon uzunluğu ve
+ritmi bir ürün kararıdır; ölçüm yalnız *"ardıl yoksa hat kararır"* diyebilir.
+
+**ADIM ADIM — üç soru, üç kısa cevap:**
+1. **Uzunluk:** Sezon 2 ile aynı mı, farklı mı? (bugünkü devre ≈ 28 gün)
+2. **Premium fiyat:** $4.99 devam mı?
+3. **Tema:** Sezon 3'ün adı/teması var mı, yoksa ben mi önereyim?
+
+Gerisi bende: seed + ASC ürünü (`hpremium.s3`) + ödül tablosu + nöbet.
+⚠ Her sezon **YENİ SKU** ister — bu hattın kalıcı ritmi.
+
+**DOĞRULAMA:** `/health` → `season.status: planned` + `count: 2`, ve ASC'de
+`hpremium.s3` READY_TO_SUBMIT.
+
+**BANA NE SÖYLE:** üç cevap (ya da *"sen öner"*).
+
+---
+
 ## ÖZET — **BURADA YAZMAZ, ÖLÇÜLÜR**
 
 Bu bölüm eskiden bir tablo taşıyordu (2026-08-17). Bayatladı: sonraki dört
