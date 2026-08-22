@@ -22,6 +22,62 @@ import { grantTierRewards, TierLevel } from '../features/subscription/grant/subs
 import { computeMonthIndex, grantAnchorOf } from '../features/subscription/grant/month-index';
 
 
+/**
+ * Kullanıcı başına HANGİ satırın aylık grant alacağını seçer.
+ *
+ * Kural: en yüksek `tierLevel`. Eşitlikte `id` küçük olan (deterministik —
+ * iki koşu farklı satır seçerse idempotency anahtarı değişir ve aynı ay
+ * İKİNCİ kez ödeme yapılırdı; tam kaçındığımız şey).
+ *
+ * Süresi geçmiş satırlar seçime GİRMEZ — ana döngüdeki `expiresAt` kapısıyla
+ * aynı ölçüt. Aksi hâlde ölü bir Ultimate satırı, canlı bir Basic'i gölgeleyip
+ * kullanıcının hak ettiği grant'ı sessizce yutardı.
+ */
+async function secGrantSatirlari(): Promise<Map<string, string>> {
+  const simdi = new Date();
+  const adaylar = await prisma.userSubscription.findMany({
+    where: { status: SubscriptionStatus.ACTIVE },
+    select: {
+      id: true,
+      userId: true,
+      expiresAt: true,
+      subscriptionPlan: { select: { tierLevel: true } },
+    },
+    orderBy: { id: 'asc' },
+  });
+
+  const secim = new Map<string, { id: string; tier: number }>();
+  for (const a of adaylar) {
+    const tier = a.subscriptionPlan.tierLevel;
+    if (tier < 1 || tier > 4) continue;
+    if (a.expiresAt && a.expiresAt < simdi) continue;
+    const mevcut = secim.get(a.userId);
+    // `>` (not `>=`) — eşitlikte İLK gelen kalır; liste id'ye göre sıralı
+    // olduğu için bu her koşuda aynı satırdır.
+    if (!mevcut || tier > mevcut.tier) secim.set(a.userId, { id: a.id, tier });
+  }
+
+  // 🔴 VAKUM KORUMASI — bu kapının başarısızlığı BAŞARISIYLA aynı şekle sahip.
+  // Harita boş dönerse ana döngüdeki `get(userId) !== sub.id` karşılaştırması
+  // HER satır için doğru olur ve cron `granted: 0` ile sessizce biter: exit 0,
+  // hata yok, ödeme de yok. Grant alabilecek satır varken harita boşsa bu bir
+  // ölçüm arızasıdır ve iş DURUR — sessiz sıfırdan iyidir.
+  const grantAlabilir = adaylar.some(
+    a =>
+      a.subscriptionPlan.tierLevel >= 1 &&
+      a.subscriptionPlan.tierLevel <= 4 &&
+      !(a.expiresAt && a.expiresAt < simdi),
+  );
+  if (grantAlabilir && secim.size === 0) {
+    throw new Error(
+      'monthlyGrant: seçim haritası BOŞ ama grant alabilecek satır var — ' +
+        'tarama arızalı, bütün grantlar sessizce atlanacaktı.',
+    );
+  }
+
+  return new Map([...secim].map(([userId, v]) => [userId, v.id]));
+}
+
 export async function processMonthlySubscriptionGrants(now: Date = new Date()): Promise<{
   scanned: number;
   granted: number;
@@ -30,6 +86,34 @@ export async function processMonthlySubscriptionGrants(now: Date = new Date()): 
   let scanned = 0;
   let granted = 0;
   let skipped = 0;
+
+  // ═══ ÇİFT GRANT KAPISI (2026-08-22, prod ölçümüyle bulundu) ═══════════════
+  //
+  // İdempotency anahtarı `(subscriptionId, reason, monthIndex)` — yani SATIR
+  // başına. Ama bir kullanıcının AYNI ANDA birden fazla ACTIVE satırı olabilir
+  // ve olur da: kurucu ödülü `originalTransactionId=null` ömürlük bir Basic
+  // satırı yazıyor (`early-user-reward.service`), satın alma yolu ise mevcut
+  // satırı YALNIZ `findUnique({ originalTransactionId })` ile arıyor — null'lı
+  // hediye satırını hiçbir zaman bulamaz ve İKİNCİ bir satır yaratır.
+  // Sonuç: iki ACTIVE satır, ikisi de bu cron'dan ayrı ayrı grant alır.
+  //
+  // 🔴 PROD KANITI (salt-okur, 2026-08-22): 14 ACTIVE satır / 13 kullanıcı;
+  // biri iki satırlı (HEDİYE Basic + ÖDEMELİ Ultimate) ve `SubscriptionGrantLog`
+  // o kullanıcı için `ay=1 MONTHLY_RENEWAL` altında **2 kayıt** taşıyor.
+  // Bu bir hipotez değil, KAYIT.
+  //
+  // ⚠ ÖLÇEK BUGÜN KÜÇÜK, LAUNCH'TA SİSTEMATİK: ödül `ilk 10.000 kullanıcıya
+  // ömür boyu Basic`. O kohorttan abonelik satın alan HERKES iki satırlı olur.
+  //
+  // ⚠ HEDİYE SATIRI SİLİNMEZ / EZİLMEZ — vaat "ÖMÜR BOYU Basic". Üst tier
+  // biterse Basic yeniden tek başına kalır ve grant almaya devam eder. Kesilen
+  // şey satır değil, AYNI AY İÇİNDE İKİNCİ ÖDEME: kullanıcı başına yalnız EN
+  // YÜKSEK tier grant alır (üst tier alt tier'ın verdiğini zaten kapsıyor).
+  //
+  // ⚠ SAYFALAMADAN BAĞIMSIZ OLMALI: `orderBy: id` ile aynı kullanıcının iki
+  // satırı FARKLI sayfalara düşebilir; seçimi sayfa içinde yapmak sessizce
+  // ikisini de geçirirdi. Bu yüzden karar taramadan ÖNCE, tek haritada verilir.
+  const grantEdilecek = await secGrantSatirlari();
 
   // Sayfalı tarama — büyük sub kitleleri için.
   const PAGE = 500;
@@ -55,6 +139,20 @@ export async function processMonthlySubscriptionGrants(now: Date = new Date()): 
       // Tier level doğrulaması.
       const tierLevel = sub.subscriptionPlan.tierLevel;
       if (tierLevel < 1 || tierLevel > 4) {
+        skipped++;
+        continue;
+      }
+
+      // ÇİFT GRANT KAPISI — bu kullanıcı için seçilen satır bu değilse geç.
+      // (Tek satırlı kullanıcıda bu koşul asla tetiklenmez.)
+      if (grantEdilecek.get(sub.userId) !== sub.id) {
+        logger.info('cron:subscription.monthlyGrant.golgedeKaldi', {
+          subscriptionId: sub.id,
+          userId: sub.userId,
+          tierLevel,
+          secilen: grantEdilecek.get(sub.userId),
+          not: 'aynı kullanıcının daha yüksek tier satırı var — çift grant kesildi',
+        });
         skipped++;
         continue;
       }
