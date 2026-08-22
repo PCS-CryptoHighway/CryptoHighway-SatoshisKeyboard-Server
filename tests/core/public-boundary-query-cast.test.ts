@@ -93,7 +93,39 @@ const importHaritasi = (kaynak: string): Record<string, string> => {
 };
 
 const appKaynak = fs.readFileSync(APP_TS, 'utf8');
-const sinirIndeksi = appKaynak.indexOf('app.use(authenticator)');
+/**
+ * 🔴 SINIR, YORUMDAN DEĞİL KODDAN OKUNUR (2026-08-22).
+ *
+ * Eski hâl `appKaynak.indexOf('app.use(authenticator)')` idi — ham metinde
+ * İLK isabeti alıyordu. Bir geliştirici `app.ts`e şu yorumu yazdığı an nöbet
+ * SESSİZCE bozuldu:
+ *
+ *   // … istek kökteki yolsuz `app.use(authenticator)` katmanına düşüyor
+ *
+ * O yorum gerçek mount'tan ~47 satır ÖNCEDEYDİ; sınır oraya kaydı, aradaki
+ * bütün public router'lar (marketRouter dahil) kapsam dışına düştü ve nöbet
+ * "bilinen public dosya kümede YOK" diye kırmızı yandı. Kusur koddaydı değil,
+ * DEDEKTÖRDEYDİ: bir yorum, kodu taklit edebilir.
+ *
+ * Artık sınır satır satır aranır ve yorum satırları ATLANIR. Blok yorum da
+ * ayıklanır; string içindeki `//` yanlışlıkla yorum sayılmaz.
+ */
+const kodSatirlari = (kaynak: string): string => {
+  const bloksuz = kaynak.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '));
+  return bloksuz
+    .split('\n')
+    .map(satir => {
+      const i = satir.indexOf('//');
+      if (i < 0) return satir;
+      const once = satir.slice(0, i);
+      // Tek sayıda tırnak varsa `//` bir dizenin içindedir — yorum değildir.
+      return (once.match(/'/g) || []).length % 2 === 1 ? satir : once;
+    })
+    .join('\n');
+};
+
+const appKodu_ = kodSatirlari(appKaynak);
+const sinirIndeksi = appKodu_.indexOf('app.use(authenticator)');
 
 /** Public mount'lardan başlayıp göreli import'ları izleyerek erişilen dosyalar.
  *  Derinlik 3: mount edilen modül → route → controller zincirini kapsar
@@ -102,7 +134,9 @@ const sinirIndeksi = appKaynak.indexOf('app.use(authenticator)');
 const TARAMA_DERINLIGI = 3;
 
 const publicDosyalariTopla = (): string[] => {
-  const oncesi = appKaynak.slice(0, sinirIndeksi);
+  // ⚠ Dilim YORUMSUZ kaynaktan alınır: indeks oradan hesaplandı, ham metinde
+  //   aynı konum başka bir yere denk gelir.
+  const oncesi = appKodu_.slice(0, sinirIndeksi);
   const harita = importHaritasi(appKaynak);
 
   const tohumlar: string[] = [];
