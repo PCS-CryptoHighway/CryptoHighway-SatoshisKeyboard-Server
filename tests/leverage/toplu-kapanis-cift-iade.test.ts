@@ -88,6 +88,7 @@ import prisma from '../../src/core/config/db';
 import {
   closeAllActiveMissions,
   processBulkClose,
+  harvestOpenProfits,
 } from '../../src/features/leverage/activeMission/activeMission.service';
 import { getQuotedPrice } from '../../src/features/leverage/data-provider/grid-feed.service';
 
@@ -160,6 +161,34 @@ beforeEach(() => {
 afterAll(async () => {
   await prisma.$disconnect();
 });
+
+/** Bir fonksiyonun gövdesi — SABİT PENCERE DEĞİL, süslü parantez dengesi. */
+function fonksiyonGovdesi(imza: string): string {
+  const kod = fs
+    .readFileSync(KAYNAK, 'utf-8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .split('\n')
+    .map(l => {
+      const i = l.indexOf('//');
+      if (i < 0) return l;
+      const once = l.slice(0, i);
+      return (once.match(/"/g)?.length ?? 0) % 2 === 1 ? l : once;
+    })
+    .join('\n');
+  const i = kod.indexOf(imza);
+  expect(i).toBeGreaterThan(-1);
+  const a = kod.indexOf('{', i);
+  let derinlik = 0;
+  let j = a;
+  for (; j < kod.length; j++) {
+    if (kod[j] === '{') derinlik++;
+    else if (kod[j] === '}') {
+      derinlik--;
+      if (derinlik === 0) break;
+    }
+  }
+  return kod.slice(a, j + 1);
+}
 
 describe('Toplu kapanış — teminat bir kez iade edilir', () => {
   it('🔴 VAKUM KORUMASI: kurulum gerçekten açık pozisyon ve eksik bakiye üretiyor', async () => {
@@ -248,6 +277,56 @@ describe('Toplu kapanış — teminat bir kez iade edilir', () => {
     expect(await prisma.activeMission.count({ where: { userId: u, status: 'OPEN' } })).toBe(0);
     expect(await prisma.activeMission.count({ where: { userId: u, status: 'CLOSED' } })).toBe(3);
   }, 30000);
+
+  // ── HARVEST — aynı kusurun BİREBİR İKİZİ, aynı dosyada ────────────────
+  //
+  // `harvestOpenProfits` de `actioned:false` kapısını transaction DIŞINDA
+  // okuyup KOŞULSUZ yazıyordu. `settledP1x: { increment }` bunu kurtarmaz:
+  // mahsup ancak pozisyon KAPANIRSA uygulanır; açık kaldığı sürece fazladan
+  // ödenen tutar oyuncunun bakiyesindedir.
+  describe('Harvest — aynı kâr iki kez ödenmez', () => {
+    it('🔴 VAKUM: kârlı pozisyon gerçekten harvest edilebiliyor', async () => {
+      const u = await kur(100, 1);
+      mockedQuoted.mockResolvedValue({ price: new Decimal(110), source: 'MEASURED' });
+      const r = await harvestOpenProfits(u);
+      expect(r.harvested).toBe(1);
+      expect(Number(r.totalUsd)).toBeGreaterThan(0);
+    }, 30000);
+
+    it('🔴 İKİ EŞZAMANLI HARVEST aynı kârı İKİ KEZ ÖDEMEZ', async () => {
+      const u = await kur(100, 1);
+      mockedQuoted.mockResolvedValue({ price: new Decimal(110), source: 'MEASURED' });
+
+      const oncesi = await bakiye(u);
+      // İki akış da `actioned:false` kümesini görmüş olur (kapı tx dışında).
+      const [a, b] = await Promise.all([harvestOpenProfits(u), harvestOpenProfits(u)]);
+      const sonrasi = await bakiye(u);
+
+      const odenen = sonrasi - oncesi;
+      const kar = Number(a.totalUsd) + Number(b.totalUsd);
+      // Bakiyeye giren tutar, RAPOR EDİLEN tutarı aşamaz.
+      expect(odenen).toBe(kar);
+      // Ve toplam yalnız BİR harvest kadar olmalı.
+      expect(a.harvested + b.harvested).toBe(1);
+
+      // `settledP1x` de bir kez artmalı — iki kez artsaydı kapanışta
+      // oyuncudan fazladan düşülürdü (kusurun diğer yüzü).
+      const poz = await prisma.activeMission.findFirstOrThrow({ where: { userId: u } });
+      expect(Number(poz.settledP1x)).toBe(odenen);
+      expect(poz.actioned).toBe(true);
+    }, 30000);
+
+    it('🔴 HARVEST YAZIMI KOŞULSUZ DEĞİL — yüklem yapısal olarak duruyor', () => {
+      const govde = fonksiyonGovdesi('export const harvestOpenProfits');
+      expect(govde.length).toBeGreaterThan(800);
+      expect(govde).toContain('depositFunds');
+      expect(govde).toMatch(/activeMission\.updateMany\(/);
+      expect(govde).toMatch(/actioned:\s*false/);
+      expect(govde).toMatch(/count === 0/);
+      expect(govde).not.toMatch(/activeMission\.update\(/);
+      expect(govde).toMatch(/harvestOpenProfits\.alreadyHarvested/);
+    });
+  });
 
   it('🔴 KAYNAKTA KOŞULSUZ `update` KALMADI — yüklem yapısal olarak duruyor', () => {
     const kod = fs

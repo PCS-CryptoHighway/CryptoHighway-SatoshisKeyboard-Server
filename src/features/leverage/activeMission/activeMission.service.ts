@@ -175,11 +175,56 @@ export const harvestOpenProfits = async (userId: string) => {
 
     if (!profitable.length) return { harvested: 0, totalUsd: new Decimal(0) };
 
-    const totalUsd = profitable.reduce((acc, curr) => acc.plus(curr.pnl), new Decimal(0));
+    // 🔴 ÇİFT ÖDEME — `actioned` KAPISI TRANSACTION'IN DIŞINDAYDI (2026-08-22)
+    //
+    // `candidates` yukarıda `findMany({ actioned: false })` ile transaction
+    // DIŞINDA okunuyor; aşağıdaki yazım ise `update({ where: { id } })` ile
+    // KOŞULSUZDU. İki eşzamanlı harvest isteği aynı `actioned:false` kümesini
+    // görür, ikisi de `depositFunds` yapar, ikisinin de `update`i başarılı
+    // olur — aynı kâr İKİ KEZ ödenir. Bu, `processBulkClose`ta kapatılan
+    // kusurun BİREBİR İKİZİ ve aynı dosyada yaşıyordu.
+    //
+    // ⚠ `settledP1x: { increment }` bunu KURTARMAZ: iki kez artar, evet, ama
+    // o mahsup ancak pozisyon KAPANIRSA uygulanır. Pozisyon açık kaldığı
+    // sürece fazladan ödenen tutar oyuncunun bakiyesindedir.
+    //
+    // Düzeltme, ikizindekiyle aynı: SIRA TERS ÇEVRİLDİ — önce koşullu
+    // işaretleme, sonra ödeme. Kaybeden yarış atlanır, transaction düşmez.
+    const hasatEdilen: typeof profitable = [];
 
     await prisma.$transaction(async tx => {
+      hasatEdilen.length = 0; // transaction yeniden denenirse kalıntı sayılmasın
       for (const item of profitable) {
         const { position: p, pnl, fee, feeCurrency } = item;
+
+        // ÇİFT ÖDEME KAPANI — ödenen tutar SATIRA yazılır. Yoksa pozisyon
+        // sonradan kapandığında `closeActiveMission` AYNI `deploymentIndex`ten
+        // AYNI kârı yeniden hesaplar ve TEKRAR öder (giriş 100, teminat 100,
+        // kaldıraç 10, fiyat 110 ⇒ harvest +100, kapanış +200, toplam 300;
+        // doğrusu 200 — 100 yoktan basılmış olurdu).
+        //
+        // ⚠ VE BU YAZIM ÖDEMEDEN ÖNCE GELİR: yüklem (`actioned:false`) ancak
+        // burada sınanır. Kaybeden yarış hiçbir şey ödemeden düşer.
+        const isaretlendi = await tx.activeMission.updateMany({
+          where: {
+            id: p.id,
+            userId,
+            status: ActiveMissionStatus.OPEN,
+            actioned: false,
+          },
+          data: { actioned: true, settledP1x: { increment: pnl } },
+        });
+
+        if (isaretlendi.count === 0) {
+          // Başkası (eşzamanlı istek · kapanış · likidasyon) önce davrandı.
+          logger.warn('harvestOpenProfits.alreadyHarvested', {
+            userId,
+            positionId: p.id,
+            symbol: p.symbol,
+            not: 'ödeme YAPILMADI — çift ödeme kapısı tuttu',
+          });
+          continue;
+        }
 
         if (fee > 0) {
           await consumeUserItemByCode(tx, userId, feeCurrency, fee);
@@ -191,25 +236,21 @@ export const harvestOpenProfits = async (userId: string) => {
           source: 'BALANCE',
         });
 
-        // ÇİFT ÖDEME KAPANI — ödenen tutar SATIRA yazılır. Yoksa pozisyon
-        // sonradan kapandığında `closeActiveMission` AYNI `deploymentIndex`ten
-        // AYNI kârı yeniden hesaplar ve TEKRAR öder (giriş 100, teminat 100,
-        // kaldıraç 10, fiyat 110 ⇒ harvest +100, kapanış +200, toplam 300;
-        // doğrusu 200 — 100 yoktan basılmış olurdu).
-        await tx.activeMission.update({
-          where: { id: p.id },
-          data: { actioned: true, settledP1x: { increment: pnl } },
-        });
+        hasatEdilen.push(item);
       }
     });
 
+    // Rapor edilen tutar ÖDENEN tutardır — atlananlar sayılmaz.
+    const totalUsd = hasatEdilen.reduce((acc, curr) => acc.plus(curr.pnl), new Decimal(0));
+
     logger.info('harvestOpenProfits.success', {
       userId,
-      harvested: profitable.length,
+      harvested: hasatEdilen.length,
+      atlanan: profitable.length - hasatEdilen.length,
       totalUsd: totalUsd.toString(),
     });
 
-    return { harvested: profitable.length, totalUsd: totalUsd.toFixed(0, Decimal.ROUND_DOWN) };
+    return { harvested: hasatEdilen.length, totalUsd: totalUsd.toFixed(0, Decimal.ROUND_DOWN) };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'HarvestProfits');
