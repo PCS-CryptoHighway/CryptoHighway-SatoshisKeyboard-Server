@@ -660,22 +660,50 @@ Tek kelime yeter; gerisini ölçer ve indiririm.
 deploy edildi). Ama **daha önce** doğmuş kullanıcıların satırlarında
 `MARKETING` hâlâ **açık** — ve hiçbiri bunu seçmedi, varsayılan yazmıştı.
 
+**🆕 READER'IN BİLGİSİ (2026-08-22): ONAYLI İYS BAŞVURUSU VAR** — MERSİS'e
+kayıtlı şirketle. Bu, tabloyu **değiştirir** ve seçenek C'yi güçlendirir.
+
+**ÖLÇÜLDÜ (bu bilginin ışığında, salt-okur):**
+
+| Soru | Cevap |
+|---|---|
+| Kodda İYS entegrasyonu var mı | **0** — (ham tarama 38 isabet verdi ama 33'ü *"geçtiyse/değildiyse"* gibi Türkçe kelimelerin içi; gerçek `İYS/MERSİS` terimi **sıfır**) |
+| Şemada rıza kaydı (`consent`) | **0** — kim, ne zaman, hangi metne onay verdi TUTULMUYOR |
+| Bugüne dek gönderilen kampanya | **0** (`NotificationCampaign` boş) |
+| MARKETING açık olan kullanıcı | **41 / 43** |
+
+**BUNUN ANLAMI:** İYS kaydı *altyapıdır* — "ileti gönderebilen tescilli
+şirket" olmanı sağlar. Ama İYS'nin işleyişi her alıcının onayını **ayrı ayrı**
+sisteme yüklemeyi ister; alıcı ret hakkını oradan kullanır. Yani kayıt
+*"herkese gönderebilirim"* değil, *"onayları buraya yükleyip yönetirim"*
+demektir. Bugün yüklenecek onay **yok**: 41 satır varsayılan olarak açık
+yazılmış, hiçbiri seçilmemiş, ve rızayı kanıtlayacak kayıt tutulmuyor.
+
+✅ **İYİ HABER:** hiç ileti gönderilmemiş — geçmişe dönük bir sorun yok,
+yalnız ileriye dönük bir boşluk.
+
+⚠ **DÜRÜST SINIR:** ben hukukçu değilim. Yukarısı teknik ölçümdür; İYS'ye
+onay yükleme yükümlülüğünün bu ürün için tam kapsamını avukatına doğrulat.
+
 **NİYE SENDE:** Bu bir **prod veri** değişikliği: 41 kişinin kayıtlı tercihini
-toplu değiştirmek. Kod kararı değil, sahiplik kararı. Ayrıca iki yönü de
-savunulabilir — bu yüzden ölçüm karar veremez:
+toplu değiştirmek. Kod kararı değil, sahiplik kararı.
 
 | Seçenek | Lehine | Aleyhine |
 |---|---|---|
-| **A · Temizle** (hepsinde MARKETING kapat) | KVKK/İYS'ye tam uyum; rıza gerçekten "açık rıza" olur | 41 kişiye bir daha pazarlama iletisi gidemez (yeniden izin istemek gerekir) |
-| **B · Dokunma** | Mevcut kitleye ulaşım korunur | İzin **seçilmemiş**; denetimde "opt-out modeli" sayılır |
-| **C · Sor** (uygulama içi tek sorulu izin kartı) | En dürüstü; rıza kanıtlı olur | Bir yüzey işi — bende, ~yarım gün |
+| **A · Temizle** (41'inde MARKETING kapat) | Kanıtlanamayan rıza ortadan kalkar | 41 kişiye ileti gidemez; yeniden izin istemek gerekir |
+| **B · Dokunma** | Mevcut kitleye ulaşım korunur | İzin **seçilmemiş**; İYS'ye yüklenecek geçerli bir onay kaydı da yok |
+| **C · SOR** ⭐ | **İYS'n olduğu için en değerlisi bu**: uygulama içi tek sorulu izin kartı → onay **kanıtlı** olur (kim, ne zaman, hangi metin) → İYS'ye yüklenebilir hâle gelir | Bir yüzey işi — bende, ~yarım gün |
 
-**ADIM ADIM:** Bana tek kelime yaz — **`A`**, **`B`** ya da **`C`**.
-Gerisi bende: A ise tek `updateMany` (öncesinde yedek sayımı), C ise kart +
-EN/TR metin + ölçüm olayı.
+**ÖNERİ: C.** Gerekçe: A rızayı yok eder, B kanıtlanamayan rızayı sürdürür;
+C ise İYS kaydını **işe yarar** hâle getiren tek yol. Ve kazanım yasasıyla da
+uyumlu — izin bir kazanım anına bağlanabilir, baskı aracına değil.
 
-**DOĞRULAMA:** A seçilirse sana şu satırı basarım: *"MARKETING açık olan
-kullanıcı: 41 → 0"*. C seçilirse: kaç kişiye gösterildi / kaç kişi kabul etti.
+**ADIM ADIM:** Bana tek harf yaz. **C** dersen sırayla şunlar iner:
+`Consent` kaydı (kim·ne zaman·hangi metin·hangi sürüm) → uygulama içi kart
+(EN+TR) → İYS yükleme ucu → ölçüm olayı. Her biri mutasyon-kanıtlı testle.
+
+**DOĞRULAMA:** C'de sana şu satırlar basılır: kaç kişiye gösterildi / kaç
+kişi kabul etti / kaç onay İYS'ye yüklendi.
 
 **BANA NE SÖYLE:** `A` · `B` · `C`.
 
