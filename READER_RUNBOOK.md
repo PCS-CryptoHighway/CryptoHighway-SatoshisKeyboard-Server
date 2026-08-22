@@ -670,32 +670,68 @@ kişi kabul etti / kaç onay İYS'ye yüklendi.
 
 ---
 
-## 11 · ⚖ **VIP LIFETIME — nasıl elde edilir?** (2026-08-22)
+## 11 · ✅ **VIP LIFETIME — KARAR: KAZANILIR (A)** + 🔴 yetki sızıntısı
 
-**NE:** Seed'de `name: 'VIP Lifetime'` diye bir plan satırı var ve
-**`storeProduct` bağı YOK** (`src/seed/start.ts` kendi yorumu:
-*"Linked storeProduct zorunlu — VIP lifetime hariç"*). Yani bugün bu şey
-**satın alınamıyor** ve **kazanılamıyor** da: hiçbir yol ona bağlı değil.
-Var olan ama ulaşılamayan bir kayıt.
+> **Reader (2026-08-22):** *"VIP A"* → satılmaz, **kazanılır**.
+> Ve ayrıca: *"yetki işi sunucudan admin sinyalleri verilecek… super admin o
+> yüzden vardı."*
 
-**NİYE SENDE:** F2P ekonomisi, `strategic-marketing`in **kendi ilan ettiği
-açık** (`referans/24 §4`). Skill fiyat *çapası* kuralını verir ama bir
-kademeyi kimin, hangi bedelle kazanacağını söyleyemez. Ve Ultimate emsali
-gereği bu satırlara yetkisiz dokunulmaz.
+### 🔴 KARARIN AÇTIĞI KAPI BİR SIZINTIYI GÖRÜNÜR KILDI
 
-**ÜÇ YOL:**
+Prod ölçümü (salt-okur): **`VIP Lifetime` planı `SUPER_ADMIN` rolü atıyor**
+(tierLevel de sapmış: prod 2, seed 99). Bugün o planı taşıyan abonelik **0**,
+SUPER_ADMIN taşıyan kullanıcı **0** — yani sızıntı ulaşılamaz bir yolun
+arkasındaydı. **Ama "kazanılır" kararı tam o yolu açıyor:** plan bir etkinlik
+ödülü olarak dağıtıldığı an, kazanan oyuncuya **admin yetkisi** geçerdi.
 
-| | Ne demek | Kazanım yasasına uyumu |
-|---|---|---|
-| **A · KAZANILIR** | Etkinlik/sıralama ödülü — satılmaz | ⑨ etkinlik / ⑤ sıralama kanalı; yasaya **en uygun** |
-| **B · SATILIR** | Kendi SKU'su açılır (ASC ürünü + fiyat) | Satış **istisna** olmalı; VIP zaten satın almadan puan biriktiriyor |
-| **C · KALDIRILIR** | Seed satırı mühürlenir | *Dönüştür, silme* kuralı gereği silinmez, tarihli mühür alır |
+Seed'in kendi satırı zaten doğruydu (`role-user` + `tierLevel: 99`) ve yorumu
+riski yazıyordu — *"subscription planı ASLA SUPER_ADMIN atamamalı."* Karar
+koda yazılmış, **veriye hiç ulaşmamıştı**: seed mevcut satırda yalnız
+`storeProductId` yaması yapıp geçiyordu ve VIP Lifetime'ın SKU'su null.
 
-**ADIM ADIM:** Tek harf yaz. **A** dersen etkinlik/rank eşiğini ben ölçer ve
-öneririm; **B** dersen fiyatı sen söylersin (ASC işi bende); **C** dersen
-mühür notunu ben yazarım.
+### ⚠ READER'IN ADMİN İHTİYACI GERÇEK — VE BU DÜZELTME ONU KAPATMAZ
 
-**BANA NE SÖYLE:** `A` · `B` · `C` (+ B ise fiyat).
+Reader'ın kaydı: sunucudan **günlük sinyal** bırakılacak (*Today's Position →
+Daily Position*), bugün o görev istenildiği gibi çalışmıyor. Yani bir admin
+yetkisine ihtiyaç **var**.
+
+**Ama bir ABONELİK PLANI o yetkiyi taşımanın yeri değildir.** Fark:
+
+| | Kim etkilenir |
+|---|---|
+| Plan `SUPER_ADMIN` atarsa | O planı **kim alırsa** admin olur — ödül, hediye, yanlış SKU bağı, hepsi |
+| Kullanıcıya **doğrudan** rol verilirse | Yalnız o kullanıcı |
+
+Ölçüm: bugün **SUPER_ADMIN taşıyan kullanıcı 0** — yani Reader'ın hesabında da
+yok. Plan düzeltmesi hiçbir yetkiyi geri almaz (0 abonelik), yalnız **gelecekte
+dağıtılacak bir ödülün admin taşımasını** engeller.
+
+⚠ **Today's Position / Daily Position işine GİRİLMEDİ** — Reader *"şimdilik sen
+devam et oraya girme"* dedi. Burada yalnız KAYIT var, kod yok.
+
+### ADIM ADIM — tek komut (senin elinde)
+
+Prod veri yazma otomatik olarak engellendi; komutu sen koşacaksın. Bu oturumda
+`!` ön ekiyle çalıştırabilirsin:
+
+```
+! cd ~/Documents/CryptoH1/CryptoHighwayServer && ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app "cd /home/ubuntu/CryptoHighwayServer && set -a && . ./.env && set +a && ALLOW_WRITE=1 npx tsx scripts/fix-plan-yetki-sapmasi.ts"
+```
+
+Script **kendi kendini korur**: planı taşıyan abonelik sıfır değilse yazmayı
+REDDEDER (bir kullanıcının mevcut yetkisini sessizce düşürmek ayrı karardır).
+Ön kontrol koştu: *5 plan · sapan 1 · taşıyan abonelik 0*.
+
+**DOĞRULAMA (bende):** `npx jest tests/subscription/plan-yetki-sizintisi`
+
+### SIRADAKİ — "kazanılır" nasıl inecek
+
+Denetim ilk tasarımı ÇÜRÜTTÜ: önerilen `150.000` eşiği **uydurma** çıktı
+(kaynağı `scripts/seed-vip-tiers.ts` ve başlığı *"Değerler TEMSİLİ"* diyor),
+ve plan mevcut mekanizmayı yeniden icat ediyordu. Eşik **ölçülmeden**
+önerilmeyecek — dayanağı olmayan sayı plana girmez.
+
+Yetki düzeltmesi indikten sonra kanal + eşik yeniden tasarlanır.
 
 ---
 
