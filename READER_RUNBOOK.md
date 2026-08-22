@@ -95,41 +95,20 @@ repaint) + fps/hitch ölçümleri (bunlar **yalnız cihazda** alınır).
 
 ---
 
-## 3 · K1 — Ultimate $44.99'un yapısal kararı 🔴 **submission'ı BLOKLUYOR**
+## 3 · ✅ K1 — **KARAR VERİLDİ (2026-08-22): Ultimate SATIŞTA KALIR**
 
-**NE:** Abonelik merdiveninin en üst basamağı ne olacak.
-**NİYE SENDE:** bu bir **F2P ekonomi** kararı; planın kendi yetki tablosu
-(§4.10.A) *"skil YETMEZ"* diyor ve Ultimate'ın içeriği **senin kararınla
-DONMUŞ** (10M Gold). Motorun onu yeniden açması yasak.
+> **Reader:** *"satıştan kaldırmayacağız"*
 
-**ÖLÇÜLEN DURUM (karar verirken elindeki gerçek):**
-- Canlı abone: **Basic 10 · Premium 0 · Pro 0 · Ultimate 2** → merdivenin
-  **ortası hiç satmıyor**; insanlar ya en azı ya en çoğu alıyor.
-- Ultimate 1. ay **10.000.000 Gold** = **222.272 Gold/$**;
-  `gold_tier3` ise **2.503 Gold/$** → kendi Gold kataloğunu yiyor.
-- 2. ay **1.000.000** (yani 1. ayın onda biri) — plandaki kural:
-  *"2. ay ya 1. ayla AYNI olur ya bir parkuru SIFIRLAR"*.
-- Ultimate'ta **yalnız 2 abone** → göç maliyeti neredeyse sıfır.
+Dört seçenekten **(a) satıştan kalk ELENDİ**. Kalan üçü arasında hüküm
+**(d) dokunma**: Reader satışta kalmasını istedi ve içerik zaten DONMUŞ bir
+karar (memory: *"Ultimate içeriği DONMUŞ, 10M teklifi Reader'ın kararıdır ve
+YENİDEN AÇILMAZ"*). Yani mevcut durum korunuyor ve kalem KAPANIYOR.
 
-**SEÇENEKLER — ve her birinin sonucu:**
+⚠ İlişkili karar **§4i**'de ayrı verildi: Ultimate'ın grant ettiği
+`ULTIMATE_MASTER` masterının statı artık İŞLENİYOR — yani $44.99'un
+karşılığı bir yüzey daha kazandı.
 
-| | Karar | Ne olur (somut) |
-|---|---|---|
-| **(a)** | **Satıştan kaldır + grandfather** | ASC'de Ultimate "Remove from Sale"; mevcut 2 abone hakkını AYNEN korur (grandfather). Katalog 4→3 basamak. Ben: mağaza copy'sini ve karşılaştırma şeridini yeniden yazarım. |
-| **(b)** | **Güç içermeyen destekçi kademesi** | Ultimate kalır ama Gold/master **düşer**, yerine kozmetik/aidiyet gelir. Ben: `tier-grant.config.ts` + 7 mağaza yüzeyi + ASC açıklaması. ⚠ Yeni içerik kararı ister. |
-| **(c)** | **Dokunma** | Bugünkü hâl kalır. ⚠ Ama o zaman *"10M grant submission'a gitmez"* hükmü de düşer — yani bunu **açıkça** söylemen gerekir. |
-
-**ADIM ADIM:** hiçbir yere tıklaman gerekmiyor. Bana **tek satır** yaz:
-> `K1 = (a)` · `K1 = (b)` · `K1 = (c)`
-
-(b) dersen ek olarak tek cümle: *"Ultimate'ta ne KALSIN"* (örn. "yalnız
-kozmetik + isim rengi + destekçi rozeti").
-
-**DOĞRULAMA:** kararı aldıktan sonra ben `tier-grant.config.ts`i mutasyon
-kanıtlı testle çiviler, mağazanın **yedi** yüzeyini aynı sayıya hizalarım ve
-sana önce/sonra karesini gösteririm.
-
----
+**Bu bölümden yeni iş çıkmaz.** Fiyat/içerik yeniden açılırsa Reader söyler.
 
 ## 4 · [53] — 7 günlük ücretsiz deneme (Free Trial) açılsın mı?
 
@@ -511,45 +490,34 @@ Sayı 0 ise deploy inmemiştir — hangi adımda durduğunu söyle.
 
 ---
 
-## 4i · ⚖ **KARAR: `ULTIMATE_MASTER`ın "P1X Multiplier" statı OYUNDA HİÇBİR ŞEY YAPMIYOR** (2026-08-22)
+## 4i · ✅ **KAPANDI (2026-08-22): `ULTIMATE_MASTER` statı İŞLENDİ**
 
-### NE — ölçülmüş gerçek
+> **Reader:** *"işlensin, gösterimden kalkmasın"* → **A**
 
-| Katman | Ne yapıyor |
-|---|---|
-| `item.blueprint.ts` | `ULTIMATE_MASTER.baseStats = { usdMultiplier: 20.0 }`, paragon başına +1 |
-| `badge.service.ts` | Değeri `calculateItemStats` ile hesaplayıp **istemciye gönderiyor** |
-| iOS `LFABadgeSection` | *"P1X Multiplier"* diye **basıyor** — paragon 1000'de ekranda **1020×** |
-| `lfa.service.ts#applyItemEffect` | 🔴 `ULTIMATE_MASTER` için **hiçbir dal yok** — çağrı yapılıyor, fonksiyon sessizce dönüyor |
+`usdMultiplier` artık `lfa.service.ts#applyItemEffect`te işleniyor ve Ultimate
+ödülüne uygulanıyor.
 
-Ölçüm: `lfa.service.ts`te `ULTIMATE_MASTER` isabeti **0**. Tüm `*.service.ts` /
-`*.worker.ts` dosyalarında da **0** (karşılaştırma: `KEYBOARD` →
-`deployment.service`, `REFINE_MASTER` → `refinement.service` — o ikisi çalışıyor).
+### ⚖ ÖLÇEK — belirsizdi, ölçümle çözüldü (VETO hakkın saklı)
 
-**⚠ AĞIRLIK:** `ULTIMATE_MASTER`, **$44.99'luk Ultimate aboneliğin** verdiği
-masterlardan biri. Kataloğun **en pahalı ürününün** gösterdiği stat işlevsiz.
+Formül `20 + min(lvl,10)×5 + max(0,lvl−10)×1` şunu üretir:
+`level 0 → 20` · `level 10 → 70` · `paragon 1000 → 1060`
 
-### NİYE SENDE
-İki yol var ve ikisi de senin alanın (§4.10.A soru 2):
+| Okuma | level 0 | level 10 | paragon 1000 | 10.000 combo'luk Ultimate |
+|---|---|---|---|---|
+| Düz çarpan | 20× | 70× | 1060× | **10,6 milyon P1X** |
+| **Yüzde bonusu ✅** | 1,2× | 1,7× | 11,6× | **116.000 P1X** |
 
-| Yol | Ne olur | Neden ben yapamam |
-|---|---|---|
-| **A · Statı işle** | `applyItemEffect`e dal eklenir, ULTIMATE_MASTER gerçekten P1X çarpanı verir | Bu bir **LFA mekaniği değişikliği** — mekanikler DONUK ([[feedback-lfa-locked]]). Ayrıca 1020× bir ekonomi kararıdır |
-| **B · Statı gösterimden kaldır** | Rozet artık o satırı basmaz | Oyuncunun **satın aldığı şeyin** görünür bir parçası kalkar — ürün kararı |
+**Yüzde seçildi.** Gerekçe: *bir çarpanın tabanı 1 olmalıdır* — 20 nötr
+değildir. Deponun kendi emsali de bunu destekliyor (`phaseMultiplierBonus`
+adı "multiplier" olduğu hâlde EKLENEN bir değerdir).
 
-### ADIM ADIM
-Bana **"A"** ya da **"B"** de. Üçüncü bir seçenek istersen (ör. *"statı işle ama
-çarpanı 1020 değil şu olsun"*) sayıyı da söyle.
+**Ölçeği değiştirmek tek satır.** *"Hayır, düz çarpan olsun"* dersen
+çevirilir — ama yukarıdaki tablo o kararın ne demek olduğunu gösteriyor.
 
 ### DOĞRULAMA
-Karar uygulanınca `tests/lfa/olu-stat-nobeti.test.ts` **kırılır** — bilerek
-öyle yazıldı ("BİLİNEN İSTİSNA HÂLÂ ÖLÜ" testi). O kırmızı, listeyi
-güncellemem gereken andır; sessizce bayatlamaz.
-
-### BANA NE SÖYLE
-Tek harf: **A** veya **B**.
-
----
+`tests/lfa/onegetsu-ucret-telafisi.test.ts` → `ULTIMATE_MASTER BONUSU ÖDEMEYE
+GİRİYOR` (1.000 combo + level 10 ⇒ **1.700 P1X**). Düz çarpana çevrilirse o
+test 70.000 görüp kırılır.
 
 ## 📋 BENDE OLANLAR — TEK BAKIŞTA (2026-08-17, hepsi ÖLÇÜLDÜ)
 

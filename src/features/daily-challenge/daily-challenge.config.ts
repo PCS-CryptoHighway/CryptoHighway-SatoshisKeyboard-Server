@@ -13,6 +13,23 @@
  *   - id: stable identifier for analytics + iOS deep-link
  *   - title: short brand-style headline
  *   - description: one-line rule explanation
+ * ⚖ HEDEF KALİBRASYONU — ÖLÇÜLDÜ, DEĞİŞTİRİLMEDİ (2026-08-22).
+ *   Reader'a soruldu, cevap: *"kalibrasyonu bilemiyorum"* ⇒ §4.10.A gereği
+ *   ölçüm karar verir. Zincir koddan ölçüldü:
+ *     tap → (≤1,9 sn) Ultimate → (≤4,0 sn) Omegatsu = 1 chain
+ *     Omegatsu FAZI 3,7 sn ⇒ chain'in ALT SINIRI 3,7 sn
+ *     50 chain ≈ 3 dakika · 100 chain ≈ 6 dakika kesintisiz oyun
+ *   Hedefler bu ölçekte MAKUL ve oyuncu metniyle uyumlu
+ *   (*"A short target, a modest purse. Show up and finish it."*).
+ *
+ *   🔴 VE BU ÖLÇÜM KENDİ ÖNCEKİ İDDİAMI ÇÜRÜTTÜ: `dailyChainCount` düzeltmesi
+ *   inerken *"bu meydan okumayı ZOR yapar"* yazmıştım. Zor yapmıyor —
+ *   3-6 dakikalık odaklı bir oturum yetiyor. Sayı DEĞİŞTİRİLMEDİ.
+ *
+ *   ⚠ Gerçek kalibrasyon verisi ilk kohortla gelir: `dailyChainCount`
+ *   dağılımına bakılır (kaç oyuncu eşiği geçiyor). O güne kadar config'te
+ *   yazılı olan uygulanır — sayı UYDURULMAZ.
+ *
  *   - bonusMultiplier: ödül ÇARPANI (ek-yüzde DEĞİL).
  *     🔴 BU SATIR YANLIŞ YAZILMIŞTI ve iOS onu okuyup ekrana taşıdı
  *     (2026-08-22): *"0.5 = +50%"* diyordu, oysa servis
