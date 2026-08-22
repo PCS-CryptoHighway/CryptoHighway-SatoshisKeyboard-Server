@@ -8,6 +8,28 @@ export interface ItemStatBlueprint {
 
 export const ITEM_BLUEPRINTS: Record<string, ItemStatBlueprint> = {
   // UltimateMaster: P1X claim çarpanı (Badge passive olarak)
+  // 🔴 MÜHÜR — `usdMultiplier` OYUNDA HİÇBİR HESABA GİRMİYOR (2026-08-22).
+  //
+  // Ölçüldü: `lfa.service.ts`te `ULTIMATE_MASTER` isabeti **0**. Badge yolu
+  // `applyItemEffect(effects, badge.selectedPassive, badge.paragon)` diye
+  // çağırıyor ama o fonksiyonun dalları yalnız ATACK_MASTER · APS_MASTER ·
+  // OMEGATSU_MASTER · FIRE_MASTER · PRISM_REFRACTOR için var. ULTIMATE_MASTER
+  // gelince fonksiyon SESSİZCE hiçbir şey yapmadan dönüyor.
+  //
+  // Ama değer İSTEMCİYE GİDİYOR: `badge.service.ts` `calculateItemStats` ile
+  // hesaplıyor, iOS `LFABadgeSection` onu *"P1X Multiplier"* diye basıyor.
+  // Paragon 1000'de ekranda **1020×** yazıyor ve oyuncu bunu bir güç sanıyor.
+  //
+  // ⚠ AĞIRLIK: ULTIMATE_MASTER, $44.99'luk Ultimate aboneliğin verdiği
+  // masterlardan biri (`tier-grant.config.ts`). Yani kataloğun EN PAHALI
+  // ürününün gösterdiği stat işlevsiz.
+  //
+  // ⚠ NEDEN BURADA DÜZELTİLMEDİ: statı İŞLEMEK bir LFA mekaniği değişikliğidir
+  // ve mekanikler DONUK ([[feedback-lfa-locked]]); statı GİZLEMEK ise oyuncunun
+  // satın aldığı şeyin görünür bir parçasını kaldırmak olur — ikisi de Reader'ın
+  // kararı (§4.10.A soru 2). Ölçüm READER_RUNBOOK §4i'ye yazıldı.
+  //
+  // Bu mühür silinirse bulgu yeniden keşfedilmek zorunda kalır.
   ULTIMATE_MASTER: {
     itemCode: 'ULTIMATE_MASTER',
     baseStats: { usdMultiplier: 20.0 },

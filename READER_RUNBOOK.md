@@ -590,6 +590,46 @@ Sayı 0 ise deploy inmemiştir — hangi adımda durduğunu söyle.
 
 ---
 
+## 4i · ⚖ **KARAR: `ULTIMATE_MASTER`ın "P1X Multiplier" statı OYUNDA HİÇBİR ŞEY YAPMIYOR** (2026-08-22)
+
+### NE — ölçülmüş gerçek
+
+| Katman | Ne yapıyor |
+|---|---|
+| `item.blueprint.ts` | `ULTIMATE_MASTER.baseStats = { usdMultiplier: 20.0 }`, paragon başına +1 |
+| `badge.service.ts` | Değeri `calculateItemStats` ile hesaplayıp **istemciye gönderiyor** |
+| iOS `LFABadgeSection` | *"P1X Multiplier"* diye **basıyor** — paragon 1000'de ekranda **1020×** |
+| `lfa.service.ts#applyItemEffect` | 🔴 `ULTIMATE_MASTER` için **hiçbir dal yok** — çağrı yapılıyor, fonksiyon sessizce dönüyor |
+
+Ölçüm: `lfa.service.ts`te `ULTIMATE_MASTER` isabeti **0**. Tüm `*.service.ts` /
+`*.worker.ts` dosyalarında da **0** (karşılaştırma: `KEYBOARD` →
+`deployment.service`, `REFINE_MASTER` → `refinement.service` — o ikisi çalışıyor).
+
+**⚠ AĞIRLIK:** `ULTIMATE_MASTER`, **$44.99'luk Ultimate aboneliğin** verdiği
+masterlardan biri. Kataloğun **en pahalı ürününün** gösterdiği stat işlevsiz.
+
+### NİYE SENDE
+İki yol var ve ikisi de senin alanın (§4.10.A soru 2):
+
+| Yol | Ne olur | Neden ben yapamam |
+|---|---|---|
+| **A · Statı işle** | `applyItemEffect`e dal eklenir, ULTIMATE_MASTER gerçekten P1X çarpanı verir | Bu bir **LFA mekaniği değişikliği** — mekanikler DONUK ([[feedback-lfa-locked]]). Ayrıca 1020× bir ekonomi kararıdır |
+| **B · Statı gösterimden kaldır** | Rozet artık o satırı basmaz | Oyuncunun **satın aldığı şeyin** görünür bir parçası kalkar — ürün kararı |
+
+### ADIM ADIM
+Bana **"A"** ya da **"B"** de. Üçüncü bir seçenek istersen (ör. *"statı işle ama
+çarpanı 1020 değil şu olsun"*) sayıyı da söyle.
+
+### DOĞRULAMA
+Karar uygulanınca `tests/lfa/olu-stat-nobeti.test.ts` **kırılır** — bilerek
+öyle yazıldı ("BİLİNEN İSTİSNA HÂLÂ ÖLÜ" testi). O kırmızı, listeyi
+güncellemem gereken andır; sessizce bayatlamaz.
+
+### BANA NE SÖYLE
+Tek harf: **A** veya **B**.
+
+---
+
 ## 📋 BENDE OLANLAR — TEK BAKIŞTA (2026-08-17, hepsi ÖLÇÜLDÜ)
 
 > Dördü kaldı. **Yalnız biri tarayıcı işi**, üçü **birer cümle**.
