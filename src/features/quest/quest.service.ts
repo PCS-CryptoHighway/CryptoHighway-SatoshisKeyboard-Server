@@ -128,6 +128,45 @@ export async function getQuestHome(
  * Oyun olayı tick'i — FIRE-AND-FORGET. Oyun yoluna sıfır etki: hata
  * yutulur, yalnız loglanır. Atama yoksa (kullanıcı bugün hiç açmadıysa)
  * önce atamayı garanti eder — olay boşa gitmez.
+ *
+ * ═══ SORGU BÜTÇESİ — ÖLÇÜLDÜ, TAHMİN EDİLMEDİ (2026-08-23) ═══════════════
+ * Bu fonksiyon oyunun BEŞ sıcak yolundan çağrılır (lfa.socket ×2,
+ * market.deployment, leverage.deployment, fightarena, deployment.worker).
+ * Yani "kaç sorgu" bir mikro-optimizasyon değil, olay başına sabit bir
+ * vergidir.
+ *
+ * ESKİ SIRA her olayda DÖRT ifade harcıyordu:
+ *   1. questDefinition.findMany      — GÜNE bağlı, KULLANICIYA değil.
+ *                                      Herkes için, 24 saat boyunca AYNI
+ *                                      sonucu döndüren global bir okuma.
+ *   2. userQuestAssignment.createMany — günün İLK olayından sonra hep no-op
+ *                                      (INSERT … ON CONFLICT DO NOTHING).
+ *   3. updateMany                     — asıl iş.
+ *   4. $executeRaw                    — 3 hiçbir satır artırmamışken bile.
+ * (feature-flag okuması Redis'te 60 sn cache'li — DB'ye inmiyor.)
+ *
+ * YENİ SIRA — CACHE EKLENMEDİ, GEREKSİZ SORGU KALDIRILDI:
+ *   · İYİMSER VURUŞ: önce updateMany. Atama zaten varsa (günün ilk
+ *     olayından sonraki HER olay) 1. ve 2. adıma hiç ihtiyaç yok.
+ *   · Sıfır satır arttıysa iki ihtimal var ve BİRBİRİNDEN AYRILIR:
+ *       (a) kullanıcının bugünkü ataması hiç yok  → ensure + BİR tekrar
+ *       (b) bugünün setinde bu metrik yok         → yapacak iş yok, dön
+ *     Ayrımı TEK ucuz varlık sorgusu yapar (@@index([userId, dayKeyUtc])).
+ *     (b) sık bir durumdur: 5 metrik var, günün seti 3 görev.
+ *   · $executeRaw yalnız GERÇEKTEN bir satır arttıysa koşar — hiçbir
+ *     progress değişmediyse hiçbir satır hedefi YENİ aşamaz.
+ *
+ * Ölçülen sonuç (tests/faz2/quest-tick-query-budget.test.ts):
+ *   atama var + metrik eşleşiyor → 2 ifade (eski 4)
+ *   atama var + metrik yok       → 2 ifade (eski 4)
+ *   günün İLK olayı              → 6 ifade, kullanıcı başına GÜNDE BİR KEZ
+ *
+ * BİLİNÇLİ TAVİZ: bir QuestDefinition gün ORTASINDA aktifleşirse, ataması
+ * zaten olan kullanıcı yeni görevi bir sonraki `getQuestHome`da (her uygulama
+ * açılışı) alır — tick'te değil. Günün seti zaten DETERMİNİSTİK olmak üzere
+ * tasarlandı; gün ortasında havuzu değiştirmek rotasyonu herkes için zaten
+ * kaydırır. Bu yolu her olayda ödemek, olmayan bir senaryo için gerçek bir
+ * vergidir.
  */
 export async function tickQuest(
   userId: string,
@@ -139,26 +178,71 @@ export async function tickQuest(
     const flags = await evaluateFlagsForUser(userId);
     if (!flags.QUESTS_ENABLED?.enabled) return;
 
-    const { dayKey } = await ensureAssignments(userId, now);
+    // ensureAssignments'ın döndürdüğü dayKey ile BİREBİR aynı saf türetme
+    // (bkz. ensureAssignments: `toUtcMidnight(now)`) — sorgu gerektirmez.
+    const dayKey = toUtcMidnight(now);
 
+    const bump = () =>
+      prisma.userQuestAssignment.updateMany({
+        where: {
+          userId,
+          dayKeyUtc: dayKey,
+          claimedAt: null,
+          quest: { metric, active: true },
+        },
+        data: { progress: { increment: amount } },
+      });
+
+    let bumped = await bump();
+
+    if (bumped.count === 0) {
+      // Atama gerçekten yok mu, yoksa bugünün setinde bu metrik mi yok?
+      const materialized = await prisma.userQuestAssignment.findFirst({
+        where: { userId, dayKeyUtc: dayKey },
+        select: { id: true },
+      });
+      if (!materialized) {
+        // "Olay boşa gitmez": kullanıcı bugün uygulamayı hiç açmamış olabilir.
+        await ensureAssignments(userId, now);
+        bumped = await bump();
+      }
+    }
+
+    // Hiçbir satır artmadıysa hiçbir satır hedefi YENİ aşamaz.
+    if (bumped.count === 0) return;
+
+    // Hedefi yeni aşanları tamamlandı işaretle (idempotent — null guard).
+    //
+    // ⚠ BURASI ÖLÜ BİR YAZMAYDI (ölçüldü 2026-08-23, sorgu bütçesi nöbeti
+    // sırasında yakalandı). Aynı iş elle yazılmış `$executeRaw` ile
+    // yapılıyordu ve `"dayKeyUtc" = ${dayKey}` HİÇBİR SATIRLA EŞLEŞMİYORDU:
+    //   · kolon tipi `timestamp without time zone` (schema `DateTime`)
+    //   · Prisma ham sorguda JS `Date` parametresini `timestamptz` gönderir
+    //   · karşılaştırma oturumun TIME ZONE'una göre kayar
+    // Ölçüm (yerel DB, `SHOW TIME ZONE` = Europe/Istanbul): saklanan değer
+    // `2026-07-21 00:00:00`, aynı Date ile UPDATE → **0 satır**. Aynı UPDATE
+    // `dayKeyUtc` koşulu olmadan → 1 satır. `::timestamp` cast'i de kurtarmaz
+    // (parametre yine TZ'den geçer). Yani `completedAt` tick tarafından HİÇ
+    // damgalanmıyordu; sunucu TZ'i UTC olsaydı çalışırdı — sessiz, ortama
+    // bağlı bir kırık. [[feedback-cast-iddiadir]]: cast denetlemez, susturur.
+    //
+    // Kusur oyuncuya yansımıyordu çünkü iki yer de completedAt'a GÜVENMİYOR:
+    // `getQuestHome` `completed`i `progress >= target` ile de türetiyor,
+    // `claimQuest` damgayı `assignment.completedAt ?? now` ile telafi ediyor.
+    // Yani her oyun olayında hiçbir şey yapmayan bir YAZMA koşuyordu.
+    //
+    // Artık tipli Prisma alan-referansı (`fields.target`) kullanılıyor:
+    // DateTime bağlaması Prisma'nın kendi kodlamasıyla yapılır (aynı bağlama
+    // yukarıdaki `bump()` içinde zaten doğru çalışıyor), elle SQL yok.
     await prisma.userQuestAssignment.updateMany({
       where: {
         userId,
         dayKeyUtc: dayKey,
-        claimedAt: null,
-        quest: { metric, active: true },
+        completedAt: null,
+        progress: { gte: prisma.userQuestAssignment.fields.target },
       },
-      data: { progress: { increment: amount } },
+      data: { completedAt: now },
     });
-
-    // Hedefi yeni aşanları tamamlandı işaretle (idempotent — null guard).
-    await prisma.$executeRaw`
-      UPDATE "UserQuestAssignment" SET "completedAt" = ${now}
-      WHERE "userId" = ${userId}
-        AND "dayKeyUtc" = ${dayKey}
-        AND "completedAt" IS NULL
-        AND "progress" >= "target"
-    `;
   } catch (err) {
     logger.warn('quest.tick_failed', { userId, metric, err: String(err) });
   }

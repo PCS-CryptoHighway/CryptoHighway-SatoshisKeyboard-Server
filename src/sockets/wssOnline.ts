@@ -32,21 +32,200 @@ interface AuthedSocket extends WebSocket {
   tokenExp?: number;
   subscriptions?: Set<'presence' | 'pcs' | 'activeMissions' | 'notifications' | 'liveEvents'>;
   watchPositions?: Set<string>;
+  /** Süresi dolmak üzere olan token için "haber ver" zamanlayıcısı. */
+  authUyariTimer?: NodeJS.Timeout | null;
+  /** Grace bitince yetkiyi UYGULAYAN zamanlayıcı. */
+  authKapatmaTimer?: NodeJS.Timeout | null;
+  /** Mesaj hız sınırı kovaları (bkz. WS MESAJ HIZ SINIRI). */
+  mesajKovalari?: { kontrol: TokenKovasi; lfa: TokenKovasi };
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// WS YETKİ SÜRESİ — ZAMANLAYICI İPTALİ + KOŞULLU KAPATMA (2026-08-23)
+//
+// ═══ ÜÇ AYRI KUSUR VARDI ═══════════════════════════════════════════════════
+//
+// 1. 🔴 ESKİ ZAMANLAYICI HİÇ İPTAL EDİLMİYORDU. `setAuthExpiryTimer` handle'ı
+//    hiçbir yere yazmıyordu, dolayısıyla `refreshAuth` YENİ bir zamanlayıcı
+//    kurarken ESKİSİ ayakta kalıyordu. Eski zamanlayıcı eski `exp` anında
+//    `reauthRequired` gönderip 15 sn sonra soketi kapatıyordu — token
+//    yenilenmiş olsa bile. Firebase ID token ömrü 1 saat olduğuna göre bu,
+//    HER SAAT bir zorunlu kopma demekti; iOS `reauthRequired`i alıp
+//    `refreshAuth` yolluyor (RealTimeService.swift, `case "reauthRequired"`),
+//    yani düzgün davranan istemci tam da düzgün davrandığı için kopuyordu.
+//
+// 2. 🔴 KAPATMA KOŞULSUZDU. İç zamanlayıcı yalnız `readyState === OPEN`
+//    soruyor, "token HÂLÂ süresi dolmuş mu" SORMUYORDU. Yani grace penceresi
+//    içinde gelen geçerli bir yenileme bile soketi kurtaramıyordu.
+//
+// 3. 🔴 UYGULAMA, BİLDİRİMİN `try`I İÇİNDEYDİ. `ws.send(...)` fırlatsaydı
+//    kapatmayı KURAN `setTimeout` HİÇ ÇALIŞMAZDI ve süresi dolmuş token'lı
+//    soket SONSUZA DEK açık kalırdı. Deponun yazılı dersi: bir `catch`in VAR
+//    OLMASI doğru aralığı sardığı anlamına gelmez. Artık kapatma ÖNCE
+//    kurulur, bildirim SONRA denenir — bildirim başarısız olsa da yetki
+//    uygulanır.
+//
+// ⚠ "Bugün kimseyi ilgilendirmiyor" bir kapanma sebebi değildir: `exp`
+//    okunamazsa (bugün Firebase her zaman verir) eski kod SESSİZCE hiç
+//    zamanlayıcı kurmuyordu — yani süresiz oturum. Artık o hâl FAIL-CLOSED.
+// ═══════════════════════════════════════════════════════════════════════════
+const AUTH_SKEW_MS = 10_000; // 10sn tolerans — bu kadar kala haber verilir
+const AUTH_GRACE_MS = 15_000; // yenileme için tanınan süre
+
+/** Bir soketin bekleyen yetki zamanlayıcılarını söker. İPTAL EDİLEBİLİR OLMAK
+ *  bu kalemin bütün konusudur — `close` ve `refreshAuth` ikisi de çağırır. */
+function clearAuthExpiryTimers(ws: AuthedSocket) {
+  if (ws.authUyariTimer) clearTimeout(ws.authUyariTimer);
+  if (ws.authKapatmaTimer) clearTimeout(ws.authKapatmaTimer);
+  ws.authUyariTimer = null;
+  ws.authKapatmaTimer = null;
 }
 
 function setAuthExpiryTimer(ws: AuthedSocket) {
-  if (!ws.tokenExp) return;
-  const skewMs = 10_000; // 10sn tolerans
-  const wait = Math.max(0, ws.tokenExp - Date.now() - skewMs);
-  setTimeout(() => {
+  // Yeni zamanlayıcı kurmadan ÖNCE eskisi mutlaka sökülür.
+  clearAuthExpiryTimers(ws);
+
+  // FAIL-CLOSED: süresi bilinmeyen token süresiz oturum ANLAMINA GELMEZ.
+  if (typeof ws.tokenExp !== 'number' || !Number.isFinite(ws.tokenExp)) {
+    logger.warn('WS auth: token exp okunamadı — bağlantı kapatılıyor');
     try {
-      // istemciye haber ver, yenilemezse kapat
+      ws.close(4001, 'Auth expired');
+    } catch {
+      // Soket zaten kapanıyorsa yapacak iş yok; amaç ZATEN kapatmaktı.
+    }
+    return;
+  }
+
+  const wait = Math.max(0, ws.tokenExp - Date.now() - AUTH_SKEW_MS);
+  ws.authUyariTimer = setTimeout(() => {
+    ws.authUyariTimer = null;
+
+    // 🔴 UYGULAMA ÖNCE KURULUR. `ws.send` fırlatsa bile yetki uygulanır.
+    ws.authKapatmaTimer = setTimeout(() => {
+      ws.authKapatmaTimer = null;
+      if (ws.readyState !== WebSocket.OPEN) return;
+      // KOŞULLU: grace içinde geçerli bir yenileme geldiyse `tokenExp` ileri
+      // taşınmıştır — o soket cezalandırılmaz.
+      if (typeof ws.tokenExp === 'number' && ws.tokenExp - Date.now() > AUTH_SKEW_MS) return;
+      try {
+        ws.close(4001, 'Auth expired');
+      } catch {
+        // Soket zaten kapanıyorsa yapacak iş yok; amaç ZATEN kapatmaktı.
+      }
+    }, AUTH_GRACE_MS);
+    ws.authKapatmaTimer.unref?.();
+
+    // istemciye haber ver, yenilemezse yukarıdaki zamanlayıcı kapatır
+    try {
       ws.send(JSON.stringify({ type: 'reauthRequired' }));
-      setTimeout(() => {
-        if (ws.readyState === WebSocket.OPEN) ws.close(4001, 'Auth expired');
-      }, 15_000); // 15sn grace
-    } catch {}
+    } catch {
+      // Bildirim BEST-EFFORT'tur. Kapatma zamanlayıcısı YUKARIDA çoktan
+      // kuruldu — bu yüzden buradaki başarısızlık yetkiyi askıya ALMAZ.
+    }
   }, wait);
+  ws.authUyariTimer.unref?.();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// WS MESAJ HIZ SINIRI — bağlantı başına iki jeton kovası (2026-08-23)
+//
+// ═══ KAPATILAN KUSUR ═══════════════════════════════════════════════════════
+// ENVANTER (ölçüldü): HTTP tarafında ÜÇ katman var —
+//   • `networkShieldLimiter`     IP anahtarlı, 1200/dk
+//   • `authenticatedUserLimiter` uid anahtarlı, 300/dk
+//   • `ingestLimiter` / `uiLogDeviceLimiter` / kayıt hunisi sınırları
+// WS tarafında ise `handleClientMessage` HİÇBİR sınırdan geçmiyordu. Aynı
+// kullanıcı HTTP'de dakikada 300 istekle sınırlıyken, TEK bir soket üzerinden
+// sınırsız `subscribe` (Redis DEL+SADD), `updateWatch` (Redis DEL+SADD),
+// `refreshAuth` (her mesajda Firebase'e AĞ ÇAĞRISI) ve `manualCloseRequest`
+// (her mesajda DB yazımı) ürettirebiliyordu.
+//
+// ═══ NEDEN JETON KOVASI, NEDEN HTTP'DEKİ SABİT PENCERE DEĞİL ═══════════════
+// `express-rate-limit` SABİT PENCERE sayar. Mobilde ağ birkaç saniye takılıp
+// sonra boşaldığında istemcinin biriken tap'leri TEK SEFERDE düşer; sabit
+// pencere bunu "saldırı" sanar ve LFA'yı — oyunun kalbini — kırardı. Jeton
+// kovası duraklama boyunca DOLAR, yani birikmiş tap patlaması bedelsiz geçer;
+// buna karşılık SÜREKLİ hız yine tavanla sınırlıdır. Kovanın kendisi 12
+// satırdır; en ucuz doğru sınır budur.
+//
+// ═══ SAYILAR UYDURULMADI — DEPODAN ÖLÇÜLDÜ ═════════════════════════════════
+// KONTROL kovası (subscribe/updateWatch/unsubscribe/manualCloseRequest/
+// refreshAuth/bilinmeyen):
+//   • Gözlenen en kötü gerçek istemci hızı: saniyede 2-3 `sendSubscribe`
+//     (RealTimeService.swift'in kendi yazılı ölçümü; o spam sonradan dedupe
+//     ile kapatıldı, yani bugünkü gerçek hız çok daha düşük).
+//   • Tavan 10/sn seçildi: gözlenen en kötü hâlin ~3-5 katı ve aynı
+//     kullanıcının HTTP payının (`authenticatedUserLimiter`, 300/dk = 5/sn)
+//     İKİ KATI. Patlama payı 30 jeton (bağlanma anındaki subscribe demeti).
+//
+// LFA kovası (`lfa:action` AYRI bütçe — mekaniğe temas etmemek için):
+//   • `lfa.leaderboard.ts` yazılı ölçümü: *"insan max 50 yapar"* (APS).
+//   • `lfa.socket.ts` anti-cheat eşiği: APS > 35 "biyolojik değil" sayılır.
+//   • Tavan 100/sn = belgelenmiş insan azamisinin İKİ KATI. Hiçbir insan
+//     buraya değemez; değen şey script'tir ve o zaten flag'lidir.
+//   • Patlama payı 1500 jeton = sunucunun KENDİ kabul penceresi olan 30 sn
+//     (`lfa.socket.ts`: `Math.abs(serverNow - clientTs) > 30000` reddi) ×
+//     50 APS. Yani sunucunun zaten kabul ettiği en uzun birikme, sınıra
+//     TAKILMADAN geçer.
+//
+// ⚠ LFA MEKANİĞİNE SIFIR TEMAS: combo/drop/tier/leaderboard/quantum/pasif
+//   değerlerinin hiçbiri değişmedi. İnsan menzilinde HİÇBİR tap düşmez,
+//   gecikmez, sıraya girmez — kova dolu olduğu için `jetonHarca` O(1) döner.
+// ═══════════════════════════════════════════════════════════════════════════
+export const WS_KONTROL_KOVA_KAPASITE = 30;
+export const WS_KONTROL_KOVA_DOLUM_SN = 10;
+export const WS_LFA_KOVA_KAPASITE = 1500;
+export const WS_LFA_KOVA_DOLUM_SN = 100;
+/** RFC 6455 uygulama aralığı; "policy violation"ın hız-sınırı karşılığı. */
+export const WS_HIZ_SINIRI_KAPANIS_KODU = 4008;
+
+export interface TokenKovasi {
+  jeton: number;
+  kapasite: number;
+  dolumSn: number;
+  sonDolum: number;
+}
+
+export function kovaAc(kapasite: number, dolumSn: number, simdi = Date.now()): TokenKovasi {
+  return { jeton: kapasite, kapasite, dolumSn, sonDolum: simdi };
+}
+
+/**
+ * Tek jeton harcar. `true` = mesaj geçer, `false` = sınır aşıldı.
+ * Dolum SÜREYE ORANTILIDIR (sabit pencere DEĞİL) — duraklama boyunca biriken
+ * jetonlar patlamayı bedelsiz karşılar.
+ */
+export function jetonHarca(kova: TokenKovasi, simdi = Date.now()): boolean {
+  const gecenMs = Math.max(0, simdi - kova.sonDolum);
+  kova.sonDolum = simdi;
+  kova.jeton = Math.min(kova.kapasite, kova.jeton + (gecenMs * kova.dolumSn) / 1000);
+  if (kova.jeton < 1) return false;
+  kova.jeton -= 1;
+  return true;
+}
+
+/**
+ * Mesajı bütçeden düşer. Aşımda soketi 4008 ile KAPATIR ve `false` döner —
+ * sessizce düşürmez, çünkü sessiz düşüş bu depoda "tap kayıp" algısının
+ * kaynağıydı; kapanan soketi iOS görür ve yeniden bağlanır.
+ */
+function mesajButcesindenDus(ws: AuthedSocket, tur: string, userId: string): boolean {
+  if (!ws.mesajKovalari) {
+    ws.mesajKovalari = {
+      kontrol: kovaAc(WS_KONTROL_KOVA_KAPASITE, WS_KONTROL_KOVA_DOLUM_SN),
+      lfa: kovaAc(WS_LFA_KOVA_KAPASITE, WS_LFA_KOVA_DOLUM_SN),
+    };
+  }
+  const lfaMi = tur === 'lfa:action';
+  if (jetonHarca(lfaMi ? ws.mesajKovalari.lfa : ws.mesajKovalari.kontrol)) return true;
+
+  logger.warn('ws.rate_limited', { userId, tur, kova: lfaMi ? 'lfa' : 'kontrol' });
+  try {
+    ws.close(WS_HIZ_SINIRI_KAPANIS_KODU, 'Rate limit exceeded');
+  } catch {
+    // Soket zaten kapanıyorsa yapacak iş yok; amaç ZATEN kapatmaktı.
+  }
+  return false;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -150,6 +329,10 @@ export function initWebSocketServer(wss: WebSocketServer) {
     });
 
     ws.on('close', async () => {
+      // Yetki zamanlayıcıları ölü sokete bağlı kalmaz: aksi hâlde her kopan
+      // bağlantı, token ömrü (≈1 saat) boyunca bir `setTimeout` + soket
+      // referansı taşırdı — bağlantı devri yüksekken sessiz bir bellek yükü.
+      clearAuthExpiryTimers(ws);
       if (dirtyDebounceTimers.has(userId)) {
         clearTimeout(dirtyDebounceTimers.get(userId));
         dirtyDebounceTimers.delete(userId);
@@ -181,10 +364,35 @@ export function initWebSocketServer(wss: WebSocketServer) {
 }
 
 async function handleClientMessage(ws: AuthedSocket, userId: string, messageString: string) {
+  // 🔴 HIZ SINIRI HER MESAJDAN ÜCRET ALIR — BOZUK GÖVDE DAHİL. Ayrıştırma
+  // bilerek `try` dışına alındı: eskiden `JSON.parse` fırlattığında akış
+  // doğrudan `catch`e düşüyordu; sınır oraya konsaydı bozuk-JSON seli sınırı
+  // TAMAMEN atlardı (her mesaj yine bir `errorResponse` yazımı üretirdi).
+  let message;
+  let ayristirmaHatasi: unknown = null;
   try {
-    const message = JSON.parse(messageString);
-    logger.info(`WS message from ${userId}: type=${message.type}`);
-    switch (message.type) {
+    message = JSON.parse(messageString);
+  } catch (error) {
+    ayristirmaHatasi = error;
+  }
+  const tur = typeof message?.type === 'string' ? message.type : '';
+  if (!mesajButcesindenDus(ws, tur, userId)) return;
+
+  // `null`/ilkel gövde de geçersiz biçimdir — `JSON.parse('null')` fırlatmaz
+  // ama `message.payload` okunamaz; şekil ÇALIŞMA ZAMANINDA sorulur, `as` ile
+  // susturulmaz.
+  if (ayristirmaHatasi !== null || message === null || typeof message !== 'object') {
+    logger.error(`WS parse/handler error (${userId}): ${String(ayristirmaHatasi)}`);
+    sendToClient(userId, {
+      type: 'errorResponse',
+      payload: { message: 'Invalid message format or server error' },
+    });
+    return;
+  }
+
+  try {
+    logger.info(`WS message from ${userId}: type=${tur}`);
+    switch (tur) {
       case 'subscribe': {
         const topics = Array.isArray(message.payload?.topics) ? message.payload.topics : [];
         logger.info(`WS subscribe from ${userId}: topics=${JSON.stringify(topics)}`);
@@ -336,10 +544,10 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
       }
 
       default: {
-        logger.warn(`WS unknown msg type (${userId}): ${message.type}`);
+        logger.warn(`WS unknown msg type (${userId}): ${tur}`);
         sendToClient(userId, {
           type: 'errorResponse',
-          payload: { message: `Unknown message type: ${message.type}` },
+          payload: { message: `Unknown message type: ${tur}` },
         });
       }
     }

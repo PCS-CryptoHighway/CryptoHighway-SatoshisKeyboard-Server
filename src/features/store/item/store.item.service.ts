@@ -301,6 +301,27 @@ export const purchaseStoreItem = async (storeItemId: string, buyerId: string) =>
   }
 };
 
+/**
+ * `listStoreItem`in tek sorgusundan dönen ham satır. Item başına TEK satır:
+ * en ucuz açık SELL emri + o item'ın TÜM açık emirlerindeki toplam adet.
+ */
+interface VitrinHamSatir {
+  id: string;
+  userId: string;
+  price: Prisma.Decimal | string | null;
+  createdAt: Date;
+  reservedItemId: string | null;
+  baseItemId: string;
+  itemCode: string;
+  name: string;
+  description: string;
+  imageUrl: string;
+  /** SUM(int) → Postgres `bigint`; JSON'a gitmeden ÖNCE Number'a çevrilir. */
+  totalQty: bigint;
+  sellerUsername: string;
+  sellerAvatarUrl: string | null;
+}
+
 export const listStoreItem = async (req: ListItemRequest, locale?: string) => {
   // 2026-07-16 — sort (asc|desc, fiyat) ve gameId parametreleri proxy
   // yeniden-yazımında (split-brain fix) sessizce düşmüştü: iOS'un fiyat
@@ -311,118 +332,141 @@ export const listStoreItem = async (req: ListItemRequest, locale?: string) => {
     logger.debug('storeItem.list.start.proxy', { search, sort });
     ensurePermission('storeItem/QUERY', { allowRoles: ['USER', 'ADMIN', 'SUPER_ADMIN'] });
     
-    // Aggregated vitrin: katalog küçük (≤100 item) ve proxy cursor
-    // pagination desteklemiyor (cursor:null) — istemcinin limit=10'u
-    // listeyi sessizce 10 item'a kırpıyordu ("neden full liste gelmiyor").
-    // Tam set döner; 100 güvenlik tavanı.
+    // Aggregated vitrin: katalog küçük ve proxy cursor pagination
+    // desteklemiyor (cursor:null) — istemcinin limit=10'u listeyi sessizce
+    // 10 item'a kırpıyordu ("neden full liste gelmiyor"). Tavan 100.
     const take = 100;
 
     // 2026-07-16 — Vitrin AGGREGATE: aynı item'ın kademeli emirleri (örn.
     // vendor 3 fiyat seviyesi) ayrı satırlar olarak listeyi dolduruyordu.
     // Item başına TEK satır: en iyi (en ucuz) ask + toplam adet. id = en ucuz
     // emrin id'si (bid/detail eski akışları çalışmaya devam eder). PARTIAL
-    // dahil (remainingQty>0 olan kısmi dolmuş emir hâlâ satılıktır). Fiyat
-    // sıralı çekildiği için grupta ilk görülen emir = en ucuz olan.
-    // 🔴 ARAMA SIRASI DÜZELTİLDİ (2026-08-16) — bu bir DOĞRULUK hatasıydı.
+    // dahil (remainingQty>0 olan kısmi dolmuş emir hâlâ satılıktır).
     //
-    // Eskiden `search` filtresi `slice(0, take)`ten SONRA uygulanıyordu:
-    // arama, sayfaya GİREBİLENLERİN içinde arıyordu. Aranan eşya listede
-    // olsa bile `take` sınırının altında kaldıysa oyuncu SIFIR sonuç
-    // görüyordu — hatasız, sessiz, teşhis edilemez.
+    // 🔴 SESSİZ ÖLÇEK DUVARI YIKILDI (2026-08-23) ────────────────────────
+    // Bu blok TÜM açık SELL defterini RAM'e çekiyordu:
     //
-    // Bugün ısırmıyor (prod: 33 farklı item < take 100) ama 100'ü aştığı
-    // AN devreye girer ve arıza görünmezdir. [[feedback-no-defer]].
+    //     const deployments = await prisma.marketDeployment.findMany({
+    //       where: { side:'SELL', status:{in:[OPEN,PARTIAL]}, remainingQty:{gt:0} },
+    //       include: { user: true, techNetwork: { include: { baseItem: true } } },
+    //       orderBy: [{ price:'asc' }, { createdAt:'asc' }],
+    //     });                                   // ← ne take, ne skip, ne cursor
     //
-    // Filtre artık DB'de: hem doğru (tüm katalogda arar) hem UCUZ (eşleşmeyen
-    // satır hiç çekilmez). Karşılaştırma `insensitive` — eski JS filtresi
-    // iki tarafı da `toLowerCase()` yapıyordu, davranış birebir korunur.
+    // `take = 100` sorguya DEĞİL, JS'te toplama SONRASINA uygulanıyordu
+    // (`aggregated.slice(0, take)`). Yani süzgeç defterin ARDINDAYDI: kaç
+    // emir varsa hepsi ağdan geçiyor, hepsi TAM `User` ve TAM `Item` satırı
+    // taşıyor, hepsi Node belleğinde diziye açılıyordu. Bellek defterle
+    // DOĞRUSAL büyür ve bu büyüme hiçbir yerde hata üretmez — yalnızca
+    // yavaşlar. Kodun kendi yorumu bunu zaten itiraf ediyordu ("bu sorgu TÜM
+    // açık emirleri çeker... bugün 125 satır") ve tek savunması bir
+    // `logger.warn`dı. Bir uyarı bir DÜZELTME DEĞİLDİR: duman alarmı yangını
+    // söndürmez [[feedback-solve-dont-diagnose]].
+    //
+    // Emirler dar bir kataloğa yığılır (aynı item'a binlerce ask), yani
+    // "farklı item sayısı" küçük kalırken SATIR sayısı sınırsızdır.
+    // Bu yüzden toplama artık VERİTABANINDA yapılır ve tavan SORGUDA:
+    //   · DISTINCT ON (baseItemId) + ORDER BY price → item'ın en ucuz emri
+    //   · SUM(remainingQty) OVER (PARTITION BY baseItemId) → toplam adet
+    //     (pencere fonksiyonu DISTINCT'ten ÖNCE koşar: toplam TÜM emirleri
+    //      kapsar, yalnız temsilci satırı değil)
+    //   · LIMIT → Node'a gelen satır sayısı defterden BAĞIMSIZ, sabit.
+    // Ham SQL emsali depoda mevcut (tme.service `Prisma.sql`,
+    // market.deployment.service `$queryRaw`); yeni bir yüzey icat edilmedi.
+    //
+    // ARAMA SIRASI (2026-08-16 düzeltmesi) KORUNUR: filtre kırpmadan ÖNCE ve
+    // DB'de. `ILIKE`, Prisma'nın `contains + mode:'insensitive'` derlemesiyle
+    // aynı işi yapar. gameId filtresi de JS'ten DB'ye indi — aynı sebeple:
+    // eleme kırpmadan önce olmalı.
     const aramaTerimi = search ? String(search).trim() : '';
-    const deployments = await prisma.marketDeployment.findMany({
-      where: {
-        side: 'SELL',
-        status: { in: [MarketDeploymentStatus.OPEN, MarketDeploymentStatus.PARTIAL] },
-        remainingQty: { gt: 0 },
-        ...(aramaTerimi
-          ? {
-              techNetwork: {
-                baseItem: { name: { contains: aramaTerimi, mode: 'insensitive' as const } },
-              },
-            }
-          : {}),
-      },
-      include: {
-        user: true,
-        techNetwork: { include: { baseItem: true } }
-      },
-      orderBy: [{ price: 'asc' }, { createdAt: 'asc' }]
-    });
-
-    const gameFiltered = gameId
-      ? deployments.filter(d => d.techNetwork.baseItem.gameId === String(gameId))
-      : deployments;
-
-    const byItem = new Map<string, (typeof deployments)[number] & { totalQty: number }>();
-    for (const d of gameFiltered) {
-      const key = d.techNetwork.baseItemId;
-      const existing = byItem.get(key);
-      if (existing) {
-        existing.totalQty += d.remainingQty;
-      } else {
-        byItem.set(key, Object.assign(d, { totalQty: d.remainingQty }));
-      }
-    }
+    const oyunFiltresi = gameId ? String(gameId) : '';
 
     // Fiyat sıralaması: asc default (en ucuz önce — vitrin standardı);
     // desc = en pahalı önce. iOS 'price:desc' formatında gönderir (çekirdek
     // şema mirası), curl/yeni istemciler düz 'desc' — İKİSİ DE kabul.
     const sortDir = String(sort ?? '').toLowerCase().endsWith('desc') ? 'desc' : 'asc';
-    const aggregated = Array.from(byItem.values());
-    if (sortDir === 'desc') {
-      aggregated.sort((x, y) => Number(y.price ?? 0) - Number(x.price ?? 0));
-    }
 
-    const mappedData = aggregated.slice(0, take).map(d => ({
-      id: d.id,
-      userItemId: d.reservedItemId ?? '',
-      sellerId: d.userId,
+    // `Prisma.raw` yalnız SABİT seçeneklere uygulanır (yön iki elemanlı bir
+    // kümeden, tavan modül sabiti) — kullanıcı girdisi DAİMA parametredir.
+    const yon = sortDir === 'desc' ? Prisma.raw('DESC') : Prisma.raw('ASC');
+    const tavan = Prisma.raw(String(take));
+    const aramaKosulu = aramaTerimi
+      ? Prisma.sql`AND it."name" ILIKE ${`%${aramaTerimi}%`}`
+      : Prisma.empty;
+    const oyunKosulu = oyunFiltresi
+      ? Prisma.sql`AND it."gameId" = ${oyunFiltresi}`
+      : Prisma.empty;
+
+    const satirlar = await prisma.$queryRaw<VitrinHamSatir[]>`
+      SELECT * FROM (
+        SELECT DISTINCT ON (tn."baseItemId")
+          md."id",
+          md."userId",
+          md."price",
+          md."createdAt",
+          md."reservedItemId",
+          tn."baseItemId"   AS "baseItemId",
+          it."itemCode"     AS "itemCode",
+          it."name"         AS "name",
+          it."description"  AS "description",
+          it."imageUrl"     AS "imageUrl",
+          u."username"      AS "sellerUsername",
+          u."avatarUrl"     AS "sellerAvatarUrl",
+          SUM(md."remainingQty") OVER (PARTITION BY tn."baseItemId") AS "totalQty"
+        FROM "MarketDeployment" md
+        JOIN "TechNetwork" tn ON tn."id" = md."techNetworkId"
+        JOIN "Item"        it ON it."id" = tn."baseItemId"
+        JOIN "User"        u  ON u."id"  = md."userId"
+        WHERE md."side" = 'SELL'
+          AND md."status" IN ('OPEN', 'PARTIAL')
+          AND md."remainingQty" > 0
+          ${aramaKosulu}
+          ${oyunKosulu}
+        ORDER BY tn."baseItemId", md."price" ASC NULLS LAST, md."createdAt" ASC
+      ) enUcuz
+      ORDER BY enUcuz."price" ${yon} NULLS LAST, enUcuz."createdAt" ASC
+      LIMIT ${tavan}
+    `;
+
+    const filteredData = satirlar.map(r => ({
+      id: r.id,
+      userItemId: r.reservedItemId ?? '',
+      sellerId: r.userId,
       currency: 'GOLD',
-      price: d.price ?? new Prisma.Decimal(0),
-      quantity: d.totalQty,
-      itemId: d.techNetwork.baseItemId,
+      // Decimal ASLA Number'dan geçmez — ölçek sessizce yuvarlanır
+      // [[feedback-olcek-sessiz-yuvarlar]]. Ham sürücü Decimal ya da string
+      // döndürebilir; ikisi de Decimal'e TAM çevrilir.
+      price: r.price === null ? new Prisma.Decimal(0) : new Prisma.Decimal(r.price),
+      quantity: Number(r.totalQty),
+      itemId: r.baseItemId,
       // iOS ItemIcon yerel pixel-art eşlemesi için (placeholder URL'lere
       // düşmemek adına) itemCode da döner.
-      itemCode: d.techNetwork.baseItem.itemCode,
-      name: d.techNetwork.baseItem.name,
-      description: d.techNetwork.baseItem.description,
-      imageUrl: d.techNetwork.baseItem.imageUrl,
-      createdAt: d.createdAt,
+      itemCode: r.itemCode,
+      name: r.name,
+      description: r.description,
+      imageUrl: r.imageUrl,
+      createdAt: r.createdAt,
       status: 'ACTIVE',
       seller: {
-        id: d.user.id,
-        username: d.user.username,
-        avatarUrl: d.user.avatarUrl
-      }
+        id: r.userId,
+        username: r.sellerUsername,
+        avatarUrl: r.sellerAvatarUrl,
+      },
     }));
-    
-    // Arama artık DB'de (yukarıya bak) — burada İKİNCİ bir filtre YOK.
-    // İki filtre iki gerçek üretir; biri değişince diğeri sessizce sapardı.
-    const filteredData = mappedData;
 
     // S-06 dalga-2 — Item-Terminal vitrini içerik i18n (tek toplu sorgu).
     await hydrateRows('ITEM', locale, filteredData,
       row => row.itemId,
       (row, tr) => { if (tr.description) row.description = tr.description; });
 
-    // SESSİZ TAVAN YASAĞI: `take` toplama SONRASI uygulanır, yani bu sorgu
-    // TÜM açık emirleri çeker. Bugün 125 satır — sorun değil. Ama sayı
-    // tavana yaklaşırsa bunu ÖNCEDEN bilmek gerekir; sessizce yavaşlayan bir
-    // vitrin, kırılana kadar kimsenin bakmadığı yerdir.
-    if (deployments.length > take * 5) {
-      logger.warn('storeItem.list.unbounded', {
-        fetched: deployments.length,
-        distinctItems: byItem.size,
+    // Tavan artık SORGUDA: bellek defterden bağımsız. Kalan tek risk
+    // GÖRÜNÜRLÜK: tavana DEĞİLDİK anlamına gelen satır sayısı, "liste
+    // kırpıldı" demektir ve gerçek sayfalama gerektirir. Sessizce kırpılan
+    // bir vitrin, kırılana kadar kimsenin bakmadığı yerdir.
+    if (filteredData.length >= take) {
+      logger.warn('storeItem.list.ceiling_hit', {
+        returned: filteredData.length,
         take,
-        note: 'toplama sonrası kırpma — gerçek sayfalama gerekiyor',
+        note: 'vitrin tavana dayandı — gerçek sayfalama gerekiyor',
       });
     }
     logger.info('storeItem.list.success.proxy', { count: filteredData.length });

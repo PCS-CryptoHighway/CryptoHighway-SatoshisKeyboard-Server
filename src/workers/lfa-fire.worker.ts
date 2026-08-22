@@ -1,10 +1,26 @@
 import redisClient from "../core/config/redis";
-import { formatHugeNumber } from "../features/lfa/lfa.service";
 import logger from "../core/config/logger";
+import { createLFAWatchLease } from "./lfa-watch-lease";
 
 const FIRE_TICK_MS = 100; // 0.1 saniyede bir
 const FIRE_EXPIRY_MS = 100_000; // 100s ömür
 const FIRE_ACTIVE_SET = "lfa:fire_active_users";
+
+/**
+ * WATCH/MULTI için ÖMÜRLÜK tek bağlantı (bkz. lfa-watch-lease.ts).
+ *
+ * ÖNCEKİ HÂL — ÖLÇÜLDÜ: `processFireTick` her çağrısında
+ * `redisClient.duplicate()` + `connect()` yapıyordu ve bu fonksiyon AKTİF ATEŞ
+ * YÜKÜ OLAN KULLANICI BAŞINA, 100 ms'de bir çağrılıyor. N oyuncu → saniyede
+ * 10×N TCP connect/disconnect (N=100 → 1.000/sn). Kapanan soketler TIME_WAIT'te
+ * 60 sn bekler → efemeral port havuzu tükenir. Belirti "Redis yavaşladı",
+ * sebep görünmez.
+ *
+ * Decay worker'ı da AYNI kirayı kendi etiketiyle kurar; iki worker AYNI
+ * süreçte koştuğu için (run-worker.ts) bağlantıyı PAYLAŞAMAZLAR — WATCH kümesi
+ * bağlantı başınadır ve birbirlerinin EXEC'ini iptal ettirirlerdi.
+ */
+const fireWatch = createLFAWatchLease("lfa-fire");
 
 /**
  * Fire Worker — Sadece aktif fire stack'i olan kullanıcıları tarar.
@@ -83,17 +99,11 @@ async function processFireTick(userId: string, nowMs: number) {
         return;
     }
 
-    // Atomic combo += fireStacks via WATCH/MULTI. Concurrent biological tap
-    // arasındaysa retry — bu tick'i kaybetmektense doğru veriyle yaz.
-    const isolatedClient = redisClient.duplicate();
-    try {
-        await isolatedClient.connect();
-    } catch (connErr) {
-        logger.error(`LFA Fire isolated connect failed for ${userId}:`, connErr);
-        return;
-    }
-
-    try {
+    // Atomic combo += fireStacks via WATCH/MULTI. Bağlantı artık ÇAĞRI BAŞINA
+    // açılmaz; ömürlük kiradan alınır (yukarıdaki gerekçe). Kira meşgulse — yani
+    // önceki tick hâlâ sürüyorsa — bu tur ATLANIR; 100 ms sonra yeni tick gelir.
+    // Aritmetik, sıra ve yayınlanan olay AYNEN korunmuştur.
+    await fireWatch.run(async (isolatedClient) => {
         for (let i = 0; i < maxRetries; i++) {
             try {
                 await isolatedClient.watch(key);
@@ -119,6 +129,13 @@ async function processFireTick(userId: string, nowMs: number) {
                 multi.hSet(key, "last_damage_ts", nowMs.toString());
                 const result = await multi.exec();
 
+                // ⚠ ÖLÇÜLDÜ (node-redis 5.9.0): `exec()` iptal olan transaction'da
+                // null DÖNMEZ, `WatchError` FIRLATIR (`_executeMulti`:
+                // `if (execResult === null) throw new WatchError()`). Yani bu dal
+                // ULAŞILMAZDIR ve gerçek iptal yolu aşağıdaki `catch`tir: uyarı
+                // loglanır ve bu tick ATLANIR (dosya başındaki yorumun anlattığı
+                // davranış). Dal, davranışı değiştirmemek için OLDUĞU GİBİ
+                // bırakıldı — combo mekaniği DONUK.
                 if (!result) {
                     // Concurrent biological tap aborted tx — retry inner loop
                     continue;
@@ -141,7 +158,5 @@ async function processFireTick(userId: string, nowMs: number) {
         }
         // Retry exhausted — bir sonraki tick (100ms) tekrar dener
         logger.debug(`LFA Fire exhausted ${maxRetries} retries for ${userId}`);
-    } finally {
-        try { await isolatedClient.disconnect(); } catch {}
-    }
+    }, undefined);
 }

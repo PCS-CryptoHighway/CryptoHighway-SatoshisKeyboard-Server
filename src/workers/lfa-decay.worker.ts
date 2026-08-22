@@ -1,47 +1,132 @@
 import redisClient from "../core/config/redis";
 import logger from "../core/config/logger";
+import { createLFAWatchLease } from "./lfa-watch-lease";
 
-// A fast asynchronous Lua evaluation layer avoiding heavy WATCH loads
-const CHECK_DECAY_LUA = `
-    local data = redis.call('HMGET', KEYS[1], 'combo', 'last_damage_ts')
-    if data[1] == false or data[1] == '0' then return 0 end
-    if data[2] == false then return 0 end
-    local diff = tonumber(ARGV[1]) - tonumber(data[2])
-    if diff >= 1900 then return 1 end
-    return 0
+/**
+ * TARAMA TOPLU YAPILIR — kullanıcı başına gidiş-dönüş DEĞİL.
+ *
+ * ÖNCEKİ HÂL — ÖLÇÜLDÜ: süpürücü her 500 ms'de ONLINE KULLANICI BAŞINA İKİ
+ * ardışık (await'li, yani ardışıklığı zorunlu) round-trip yapıyordu:
+ *   1) `eval(CHECK_DECAY_LUA)` — tek anahtar için combo/last_damage_ts okuma
+ *   2) `checkFireExpiry` → `hmGet` — aynı anahtarın iki alanı daha
+ * Yani saniyede 4N gidiş-dönüş, hepsi SIRAYLA. Uzak Redis'te ~1 ms RTT ile
+ * N=250 online oyuncu tek başına 500 ms'lik turu doldurur; turlar üst üste
+ * biner ve decay kayar. Darboğaz bant genişliği değil GECİKMENİN SERİLİĞİDİR.
+ *
+ * ŞİMDİ: aynı iki okuma, N anahtarı tek seferde gezen iki Lua betiğine
+ * dönüştürüldü → tur başına 1 + 2×⌈N/128⌉ gidiş-dönüş. N=1.000'de 4.002 yerine
+ * 17. Betikler `redisClient.eval` emsalini (bu dosyanın kendisi ve
+ * lfa.leaderboard.ts) kullanır; yeni bir yüzey yoktur.
+ *
+ * ⚠ KURAL DEĞİŞMEDİ. Aşağıdaki iki sabit LFA mekaniğidir ve DONUKTUR:
+ *     1900   → combo decay eşiği (1,9 sn)
+ *     100000 → ateş yükü ömrü (100 sn)
+ *   Karşılaştırmalar (`>= 1900`, `>= 100000`), "combo '0' ise decay yok"
+ *   koşulu, 0 tabanı ve -1 azaltma AYNEN korunmuştur. Değişen tek şey ERİŞİM
+ *   BİÇİMİDİR: N ayrı çağrı yerine N anahtarlı tek çağrı.
+ *
+ * ⚠ SIRA DA KORUNDU. Eskiden bir kullanıcı için sıra "önce decay, sonra ateş
+ *   ömrü"ydü ve `processDecayFallback` yayınladığı `fireStacks` değerini
+ *   ömür kontrolünden ÖNCE okuyordu. Bu yüzden iki tarama BİRLEŞTİRİLMEDİ:
+ *   önce decay taraması + decay'ler, SONRA ömür taraması. Tek betiğe indirmek
+ *   1 gidiş-dönüş daha kazandırırdı ama aynı turda hem decay eden hem ateşi
+ *   sönen kullanıcının yayınına farklı bir `fireStacks` yazardı.
+ */
+const SWEEP_BATCH = 128;
+
+/**
+ * Combo decay taraması — N anahtar, tek çağrı. Yazma YOK (saf okuma).
+ * Dönüş: her anahtar için 1 (decay gerekiyor) veya 0.
+ *
+ * Tek-anahtarlı öncülüyle (CHECK_DECAY_LUA) satır satır aynı koşullar:
+ *   combo yok / combo == '0' / last_damage_ts yok → 0
+ *   now - last_damage_ts >= 1900                  → 1
+ * TEK FARK: `last_damage_ts` sayıya çevrilemiyorsa eskiden `now - nil` Lua
+ * hatası fırlar ve TÜM turu düşürürdü (tek bozuk anahtar herkesin decay'ini
+ * durduruyordu). Şimdi o anahtar 0 döner, tarama devam eder.
+ */
+const DECAY_SWEEP_LUA = `
+    local now = tonumber(ARGV[1])
+    local out = {}
+    for i = 1, #KEYS do
+        local data = redis.call('HMGET', KEYS[i], 'combo', 'last_damage_ts')
+        local flag = 0
+        if data[1] and data[1] ~= '0' and data[2] then
+            local last = tonumber(data[2])
+            if last and (now - last) >= 1900 then flag = 1 end
+        end
+        out[i] = flag
+    end
+    return out
 `;
+
+/**
+ * Ateş yükü ömür taraması — N anahtar, tek çağrı.
+ * `checkFireExpiry`in birebir karşılığı: 100 sn boyunca yeni yük eklenmediyse
+ * `fire_stacks` ve `fire_aps_accumulator` sıfırlanır. Koşul da yazılan alanlar
+ * da AYNI; JS kopyası kaldırıldı ki donmuş kural iki yerde yaşamasın.
+ */
+const FIRE_EXPIRY_SWEEP_LUA = `
+    local now = tonumber(ARGV[1])
+    for i = 1, #KEYS do
+        local data = redis.call('HMGET', KEYS[i], 'fire_stacks', 'fire_last_stack_ts')
+        local stacks = tonumber(data[1])
+        local lastTs = tonumber(data[2])
+        if stacks and lastTs and stacks > 0 and lastTs > 0 and (now - lastTs) >= 100000 then
+            redis.call('HSET', KEYS[i], 'fire_stacks', '0', 'fire_aps_accumulator', '0')
+        end
+    end
+    return 1
+`;
+
+/**
+ * WATCH/MULTI için ÖMÜRLÜK tek bağlantı (bkz. lfa-watch-lease.ts).
+ * Fire worker'ınkinden AYRI olmak ZORUNDA: ikisi aynı süreçte koşar ve WATCH
+ * kümesi bağlantı başınadır — paylaşsalardı birbirlerinin EXEC'ini iptal
+ * ettirirlerdi.
+ */
+const decayWatch = createLFAWatchLease("lfa-decay");
 
 export const startLFADecayWorker = () => {
     logger.info("⚡ LFA Decay Engine Started (1.9s ruthless cadence)");
-    
+
     // Sweeper loops every 500ms to guarantee 1.9s sharp cuts
     setInterval(async () => {
         try {
             const onlineUsers = await redisClient.sMembers('ws:online_users');
             if (!onlineUsers || onlineUsers.length === 0) return;
-            
-            const nowMs = Date.now();
-            
-            for (const userId of onlineUsers) {
-                const key = `lfa:state:${userId}`;
 
-                // Combo decay check
-                const needsDecay = await redisClient.eval(CHECK_DECAY_LUA, {
-                   keys: [key],
-                   arguments: [nowMs.toString()]
+            const nowMs = Date.now();
+
+            for (let start = 0; start < onlineUsers.length; start += SWEEP_BATCH) {
+                const chunk = onlineUsers.slice(start, start + SWEEP_BATCH);
+                const keys = chunk.map(userId => `lfa:state:${userId}`);
+
+                // 1) Combo decay taraması — tek çağrı, N anahtar.
+                const raw = await redisClient.eval(DECAY_SWEEP_LUA, {
+                    keys,
+                    arguments: [nowMs.toString()],
                 });
 
-                if (needsDecay === 1) {
-                    await processDecayFallback(userId, nowMs);
+                // `eval` dış dünyadan gelir; `as` ile SUSTURULMAZ, DARALTILIR.
+                const flags: unknown[] = Array.isArray(raw) ? raw : [];
+
+                for (let i = 0; i < chunk.length; i++) {
+                    if (Number(flags[i]) === 1) {
+                        await processDecayFallback(chunk[i], nowMs);
+                    }
                 }
 
-                // Fire stack expiry check — 100s geçtiyse stack'ler söner
-                await checkFireExpiry(key, nowMs);
+                // 2) Ateş yükü ömür taraması — decay'lerden SONRA (sıra korundu).
+                await redisClient.eval(FIRE_EXPIRY_SWEEP_LUA, {
+                    keys,
+                    arguments: [nowMs.toString()],
+                });
             }
         } catch (err) {
             logger.error(`LFA Decay Worker critical slip:`, err);
         }
-    }, 500); 
+    }, 500);
 };
 
 /**
@@ -54,20 +139,21 @@ export const startLFADecayWorker = () => {
  * Concurrent online user decay'lerinde WATCH key invalidation race → silent
  * retry exhaustion → decay miss → combo "yapışık" kalma riski. Fix:
  * processBiologicalInput pattern'i ile connect-once-outside, retry içinde reuse.
+ *
+ * 2026-08-23 — PASS 19 yalnız RETRY'ler arasındaki churn'ü kapatmıştı; ÇAĞRI
+ * BAŞINA açılan bağlantı duruyordu. Bu, fire worker'daki kusurun İKİZİDİR ve
+ * burada daha sinsidir: decay her turda combo'yu YALNIZ 1 azaltır ve
+ * `last_damage_ts`i 1900 ilerletir, yani combo'su 5.000 olan TEK bir boştaki
+ * oyuncu combo sıfırlanana kadar (≈2,6 saat) saniyede 2 soket açtırır.
+ * Bağlantı artık ömürlük kiradan alınır (bkz. lfa-watch-lease.ts).
+ * Kira meşgulse bu tur atlanır — decay KAYBOLMAZ, çünkü eşik hâlâ aşılmış
+ * durumdadır ve bir sonraki 500 ms turunda yeniden işaretlenir.
  */
 const processDecayFallback = async (userId: string, nowMs: number) => {
     const key = `lfa:state:${userId}`;
     const maxRetries = 10;
 
-    const isolatedClient = redisClient.duplicate();
-    try {
-        await isolatedClient.connect();
-    } catch (connErr) {
-        logger.error(`LFA Decay isolated connect failed for ${userId}:`, connErr);
-        return;
-    }
-
-    try {
+    await decayWatch.run(async (isolatedClient) => {
         for (let i = 0; i < maxRetries; i++) {
             try {
                 await isolatedClient.watch(key);
@@ -120,28 +206,13 @@ const processDecayFallback = async (userId: string, nowMs: number) => {
             }
         }
         logger.warn(`LFA Decay exhausted ${maxRetries} retries for ${userId}`);
-    } finally {
-        // Single disconnect after all retries succeed/exhaust (Plan §60 PASS 19).
-        try { await isolatedClient.disconnect(); } catch {}
-    }
+    }, undefined);
+    // Bağlantı KAPATILMAZ — kira sahibidir ve bir sonraki decay'de yeniden
+    // kullanılır. Kira, asılı kalmış bir WATCH'ı bırakırken kendisi temizler.
 }
 
-/**
- * Fire stack expiry — 100s boyunca yeni stack eklenmezse tüm stack'ler söner.
- */
-async function checkFireExpiry(key: string, nowMs: number) {
-    try {
-        const data = await redisClient.hmGet(key, ['fire_stacks', 'fire_last_stack_ts']);
-        const stacks = parseInt(data[0] ?? "0", 10);
-        const lastTs = parseInt(data[1] ?? "0", 10);
-
-        if (stacks > 0 && lastTs > 0 && (nowMs - lastTs) >= 100_000) {
-            await redisClient.hSet(key, {
-                fire_stacks: "0",
-                fire_aps_accumulator: "0",
-            });
-        }
-    } catch {
-        // Silent
-    }
-}
+// `checkFireExpiry` KALDIRILDI — davranışı FIRE_EXPIRY_SWEEP_LUA'ya taşındı
+// (aynı koşul, aynı iki alan, aynı 100000 eşiği), böylece kullanıcı başına
+// `hmGet` gidiş-dönüşü ortadan kalktı. Donmuş kuralın JS'te ikinci bir kopyası
+// bırakılmadı: iki kopya, biri güncellenip diğeri unutulduğunda sessizce
+// ayrışır.
