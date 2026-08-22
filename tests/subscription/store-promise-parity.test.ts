@@ -35,6 +35,10 @@
 import fs from 'fs';
 import path from 'path';
 import { TIER_GRANTS } from '../../src/features/subscription/grant/tier-grant.config';
+/* `computeLevel` = ödenmiş kademe KURTARMA EŞİĞİNİN tek canlı tüketicisi.
+ * Neden sabitin kendisini değil de bu fonksiyonu import ediyoruz: gerekçe
+ * dosyanın SONUNDAKİ "STREAK VAADİ ↔ SUNUCU SABİTİ" bloğunda yazılı. */
+import { computeLevel } from '../../src/features/mission/mission.progress.service';
 
 const IOS_STRINGS = path.resolve(
   process.env.CHW_IOS_DIR ?? path.join(process.cwd(), '../../CryptoHighwayIOS'),
@@ -50,10 +54,29 @@ function anahtar(k: string): string | null {
   return m ? m[1] : null;
 }
 
+/**
+ * Bir cümledeki TÜM tam sayılar — binlik ayracı DİLE GÖRE verilir.
+ *
+ * 2026-08-22'de eklendi. Kusur şuydu: `subs.premium.desc` gibi SERBEST CÜMLE
+ * içinde geçen sayısal vaatlerde "ilkini al" yetmiyor — cümleye ikinci bir
+ * sayı girdiği gün kapı sessizce YANLIŞ sayıyı ölçmeye başlar
+ * ([[feedback-satir-referansi-curur]]'un metin hâli: konum çürür, anlam kalır).
+ * Bu yüzden okuyucu artık HEPSİNİ döndürür; çağıran ya ilkini ister
+ * (`sayi`/`trSayi`) ya da "bu cümlede TEK sayı olmalı" diye çivileyebilir.
+ *
+ * ⚠ Ayraç DİLE göre: EN "1,400" ile TR "1.400" AYNI sayıdır; ayraç yanlış
+ * verilirse tek sayı İKİYE bölünür ve kapı OLMAYAN bir ayrışma uydurur.
+ */
+function tumSayilar(s: string, binlikAyrac: ',' | '.'): number[] {
+  const kacis = binlikAyrac === '.' ? '\\.' : ',';
+  const eslesme = s.match(new RegExp(`\\d[\\d${kacis}]*`, 'g')) ?? [];
+  return eslesme.map(x => Number(x.replace(new RegExp(kacis, 'g'), '')));
+}
+
 /** Metindeki ilk sayıyı (1,000 / 10,000,000) tam sayıya çevirir. */
 function sayi(s: string): number | null {
-  const m = /([\d][\d,]*)/.exec(s);
-  return m ? Number(m[1].replace(/,/g, '')) : null;
+  const hepsi = tumSayilar(s, ',');
+  return hepsi.length > 0 ? hepsi[0] : null;
 }
 
 const KADEMELER = [
@@ -349,19 +372,29 @@ function kisaSayi(s: string): number | null {
   return m[2] === 'M' ? taban * 1_000_000 : m[2] === 'K' ? taban * 1_000 : taban;
 }
 
-/** TR binlik ayracı NOKTADIR — `sayi()` virgüle göre yazılmış, o yüzden ayrı. */
+/** TR binlik ayracı NOKTADIR — `sayi()` virgüle göre okur, o yüzden ayrı çağrı. */
 function trSayi(s: string): number | null {
-  const m = /([\d][\d.]*)/.exec(s);
-  return m ? Number(m[1].replace(/\./g, '')) : null;
+  const hepsi = tumSayilar(s, '.');
+  return hepsi.length > 0 ? hepsi[0] : null;
 }
 
+/* ⚠ TR OKUYUCUSU MODÜL SEVİYESİNE ÇIKARILDI (2026-08-22).
+ *
+ * Kusur: `trVarMi`/`trMetin`/`trAnahtar` yalnız "Öğreti ekranı" describe'ının
+ * KAPANIŞINDA yaşıyordu — dosyanın geri kalanı TR'yi hiç okuyamıyordu. Aşağıda
+ * TR okuması gereken İKİNCİ bir blok doğunca (streak vaadi) tek çıkış yolu aynı
+ * üç satırı KOPYALAMAK olurdu; bu deponun yazılı dersi ("dört kopya kaçınılmaz
+ * olarak dört farklı gerçeğe ayrışır") tam olarak bunu yasaklıyor.
+ *
+ * Yol, regex ve davranış AYNEN korundu; değişen tek şey KAPSAM. */
+const trVarMi = fs.existsSync(TR_STRINGS);
+const trMetin = trVarMi ? fs.readFileSync(TR_STRINGS, 'utf-8') : '';
+const trAnahtar = (k: string): string | null => {
+  const m = new RegExp(`"${k.replace(/\./g, '\\.')}"\\s*=\\s*"([^"]*)"`).exec(trMetin);
+  return m ? m[1] : null;
+};
+
 describe('Öğreti ekranı ↔ sunucu gerçeği (subsTut.*)', () => {
-  const trVarMi = fs.existsSync(TR_STRINGS);
-  const trMetin = trVarMi ? fs.readFileSync(TR_STRINGS, 'utf-8') : '';
-  const trAnahtar = (k: string) => {
-    const m = new RegExp(`"${k.replace(/\./g, '\\.')}"\\s*=\\s*"([^"]*)"`).exec(trMetin);
-    return m ? m[1] : null;
-  };
 
   it('🔴 VAKUM KORUMASI: iki dil dosyası da bulundu ve kısa-sayı çözücü çalışıyor', () => {
     if (!varMi || !trVarMi) {
@@ -444,5 +477,142 @@ describe('Karşılaştırma şeridi ↔ sunucu gerçeği (SABİT KODLU hücreler
     for (const { seviye } of KADEMELER) {
       expect(TIER_GRANTS[seviye].monthly.gold).toBe(TIER_GRANTS[seviye].firstGrant.gold);
     }
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * STREAK VAADİ ↔ SUNUCU SABİTİ — "14 GÜN" İKİ DİLDE SABİT YAZILI (2026-08-22)
+ *
+ * ═══ KUSUR NEYDİ, NASIL GÖRÜNÜYORDU ══════════════════════════════════════
+ * `subs.premium.desc` iki dilde de bir SAYI taahhüt ediyor:
+ *   EN  "…What it does not hand over is the streak — that is still 14 days at
+ *        the wheel."
+ *   TR  "…Teslim etmediği şey streak — o hâlâ direksiyonda 14 gün."
+ * Sunucuda bu sayının kaynağı `mission.progress.service.ts` içindeki
+ * `PAID_TIER_RECOVERY_STREAK` (bugün 14): `computeLevel`, ödemiş bir oyuncunun
+ * kademesini ancak bu kadar günlük streak'ten SONRA geri veriyor.
+ *
+ * Kusurun ŞEKLİ — ve neden görünmüyordu: bu dosya mağazanın numerik vaatlerini
+ * altı ayrı eksende çiviliyor, ama okuduğu anahtar kümesi TAM OLARAK şu:
+ * `subs.{ad}.{fp1,em1,ok1,em2..em6}` + `subsTut.{ad}.{f1,m1}` + şeridin sabit
+ * hücreleri. `subs.premium.desc` bu kümede SIFIR isabet. Yani sunucudaki eşik
+ * 14→21 yapılsa süitin tamamı YEŞİL kalır ve mağaza AYNI ANDA İKİ DİLDE yalan
+ * söyler — `eb34e8e`'nin birebir sınıfı (yedi yüzey 10M derken sunucu 250K
+ * veriyordu; katalogdaki en pahalı ürün 40× yanlış beyan edilmişti).
+ * Ölçüldü: EN+TR'de "14 gün/14 days" iddiası TEK yüzeyde — ikizi yok.
+ *
+ * ═══ NEDEN "SABİTİ IMPORT ET" DEĞİL, "DAVRANIŞTAN TÜRET" ═════════════════
+ * İki sebep, ikincisi daha ağır:
+ *
+ * (1) `PAID_TIER_RECOVERY_STREAK` **export EDİLMİYOR** — ölçüldü:
+ *     `grep -n 'export.*PAID_TIER_RECOVERY_STREAK' src/…` → 0 isabet
+ *     (tanım: `const PAID_TIER_RECOVERY_STREAK = 14;`, `export` YOK).
+ *
+ * (2) Export edilse BİLE sabiti doğrudan okumak KAPIYI ZAYIFLATIRDI: sabit
+ *     14'te kalıp `computeLevel` başka bir eşiğe geçtiği gün — ya da o iki
+ *     `if` satırı silindiği gün — böyle bir test YEŞİL kalırdı.
+ *     [[feedback-var-olmak-anlamli-degil]]: bir sayının dosyada VAR OLMASI,
+ *     oyuncunun çarptığı duvar olduğu anlamına gelmez.
+ *
+ * Bu yüzden eşik, EXPORT EDİLEN ve SAF olan `computeLevel`den TÜRETİLİR:
+ * mağazanın vaat ettiği gün sayısı, oyuncunun GERÇEKTEN yaşadığı eşikle
+ * karşılaştırılır. `computeLevel` importu derleyici tarafından doğrulanır
+ * (ts-jest'te `diagnostics` AÇIK) — sembol kaybolursa süit derlenmez.
+ */
+
+/**
+ * Ödenmiş kademenin KURTARMA EŞİĞİ — davranıştan türetilir, beyandan değil.
+ *
+ * `computeLevel` kademeyi İKİ ayrı yoldan verebiliyor:
+ *   (a) ÜCRETLİ kurtarma  → `paidTier === 2|3 && streak >= PAID_TIER_RECOVERY_STREAK`
+ *   (b) ÜCRETSİZ merdiven → `streak >= STREAK_LEVEL_2` (316) / `STREAK_LEVEL_3` (640)
+ *
+ * Eşik = paidTier 2'nin kademesini KAZANDIĞI ama AYNI streak'te paidTier 0'ın
+ * kazanamadığı EN KÜÇÜK gün. İki yolu birbirinden yalnız bu FARK ayırır;
+ * sadece "2 döndü mü" diye bakan bir tarama, 316'dan sonra ücretsiz merdiveni
+ * ücretli kurtarma sanardı ve mağaza metnini yanlış sayıya çivilerdi.
+ */
+function odenmisKademeKurtarmaEsigi(): number | null {
+  // Üst sınır ücretsiz merdivenin ötesinde (640) — eşik oraya taşınsa bile
+  // bulunur; bulunamazsa `null` döner ve vakum testi bunu KIRMIZIYA çevirir.
+  for (let gun = 0; gun <= 1000; gun++) {
+    const odenmis = computeLevel({ currentStreak: gun, paidTier: 2 });
+    const ucretsiz = computeLevel({ currentStreak: gun, paidTier: 0 });
+    if (odenmis === 2 && ucretsiz !== 2) return gun;
+  }
+  return null;
+}
+
+describe('Streak vaadi ↔ sunucu sabiti (subs.premium.desc)', () => {
+  const esik = odenmisKademeKurtarmaEsigi();
+
+  /* ⚠ ÇAPRAZ DEPO — VE "ATLADIM" İLE "GEÇTİM" AYNI ŞEKLE SAHİP OLAMAZ.
+   *
+   * Bu dosyanın üst bloklarında atlama `if (!varMi) return;` ile yapılıyor ve
+   * o desenin bilinen zayıflığı şu: jest raporunda test **"passed"** görünür.
+   * Yani iOS deposu yokken kapı "43 passed" diye bağırır — [[feedback-vakum-
+   * basari]]'nin tam tarifi (aracın başarısızlığı başarısıyla aynı şekilde).
+   * Bu blok bu yüzden `it.skip`e geçiyor: koşmadıysa rapor "skipped" der. */
+  const dilVar = varMi && trVarMi;
+  const dilIt = dilVar ? it : it.skip;
+
+  it('🔴 VAKUM: eşik gerçekten ÖLÇÜLDÜ ve gerçekten bir EŞİK', () => {
+    // "Bulunamadı" ile "sorun yok" ayrılır: null dönerse aşağıdaki dil
+    // testlerinin kıyaslayacak sayısı olmaz ve sessizce anlamsızlaşırlardı.
+    expect(esik).not.toBeNull();
+    // 0 bir eşik DEĞİLDİR — kapı kapı olmaz.
+    expect(esik!).toBeGreaterThan(0);
+    // BASAMAK GERÇEKTEN VAR MI: bir gün öncesi kademeyi VERMEMELİ, tam
+    // gününde VERMELİ. (Bu olmadan tarama, hep-2-döndüren bir fonksiyonda
+    // 0 bulup "eşik ölçüldü" derdi.)
+    expect(computeLevel({ currentStreak: esik! - 1, paidTier: 2 })).not.toBe(2);
+    expect(computeLevel({ currentStreak: esik!, paidTier: 2 })).toBe(2);
+    // Sabit TEK: Pro (paidTier 3) aynı eşiği paylaşır. Biri kayarsa mağaza
+    // metni hangi kademeyi anlattığını kaybeder.
+    expect(computeLevel({ currentStreak: esik! - 1, paidTier: 3 })).not.toBe(3);
+    expect(computeLevel({ currentStreak: esik!, paidTier: 3 })).toBe(3);
+  });
+
+  it('🔴 VAKUM: sayı okuyucusu dile göre gerçekten ayrışıyor', () => {
+    // Ayraç körse EN/TR'den biri sessizce ikiye bölünür ve kapı olmayan bir
+    // ayrışma uydurur. Çözücü ayrıca her şeye "sayı" DEMEMELİ.
+    expect(tumSayilar('1,400 gün ve 3 ay', ',')).toEqual([1400, 3]);
+    expect(tumSayilar('1.400 gün ve 3 ay', '.')).toEqual([1400, 3]);
+    expect(tumSayilar('sayı yok', ',')).toEqual([]);
+  });
+
+  it('iOS mağaza metni BULUNDU (yoksa aşağısı ATLANIR — "passed" DEĞİL)', () => {
+    if (!dilVar) {
+      console.warn(
+        `⚠ ATLANDI: iOS dil dosyaları bulunamadı → ${IOS_STRINGS} · ${TR_STRINGS}\n` +
+          '  Streak vaadi iddiaları KOŞMADI. Bu bir "0 ihlal" DEĞİLDİR.',
+      );
+    }
+    expect(true).toBe(true);
+  });
+
+  /* EN + TR LOCK-STEP: ikisi AYNI blokta okunur. Tek dili çivilemek, öbür
+   * dilin sessizce yalanlaşmasına izin verir — [[feedback-ikiz-ekran]]. */
+  const DILLER = [
+    { dil: 'EN', oku: anahtar, ayrac: ',' as const },
+    { dil: 'TR', oku: trAnahtar, ayrac: '.' as const },
+  ];
+
+  describe.each(DILLER)('$dil', ({ dil, oku, ayrac }) => {
+    dilIt('`subs.premium.desc` streak sayısı = sunucunun KURTARMA EŞİĞİ', () => {
+      const cumle = oku('subs.premium.desc');
+      expect({ dil, cumle }).not.toMatchObject({ cumle: null });
+
+      // Cümlenin doğru cümle olduğu ANLAMLA çapalanır (konumla değil):
+      // numerik vaat "streak" iddiasının içinde yaşıyor.
+      expect(cumle!.toLowerCase()).toContain('streak');
+
+      const sayilar = tumSayilar(cumle!, ayrac);
+      // TEK numerik iddia: ikinci bir sayı girerse hangisinin streak olduğu
+      // belirsizleşir ve "ilkini al" kuralı sessizce yanlış sayıyı ölçmeye
+      // başlar. O gün bu kapı kırılsın ve bir insan baksın.
+      expect({ dil, cumle, sayilar, sunucuEsigi: esik }).toMatchObject({ sayilar: [esik] });
+    });
   });
 });
