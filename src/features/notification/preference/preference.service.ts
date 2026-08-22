@@ -21,7 +21,16 @@ import { NotificationTopic, Prisma } from '@prisma/client';
  * Diğer konular ürünün KENDİ işleyişine ait (işlem bildirimi, pazar yeri,
  * sistem) ve hizmetin sunulması için gereklidir — pazarlama değildir.
  */
-const DEFAULT_ALLOWED_TOPICS: NotificationTopic[] = [
+// 🔴 DIŞA AKTARILDI (2026-08-22) — ÇÜNKÜ DÜZELTME ETKİSİZDİ.
+// Yukarıdaki karar yalnız "kullanıcının kayıtlı tercihi YOKKEN" dalını
+// kapatıyordu. Ama `user.service.ts` hesap yaratırken listeyi ELLE yazıyor ve
+// o listede `MARKETING` VARDI — yani her yeni kullanıcı için kayıt ANINDA
+// açık bir tercih satırı doğuyor, varsayılan dalı hiç çalışmıyor ve
+// pazarlama izni yine "seçilmemiş ama açık" oluyordu. Karar bir yerde
+// verilip başka yerde elle geçersiz kılınıyordu.
+// Liste artık TEK KAYNAK; ikinci bir kopya yazılırsa aynı sessiz sapma geri
+// gelir (aynı sınıf: [[feedback-ikiz-ekran]]).
+export const DEFAULT_ALLOWED_TOPICS: NotificationTopic[] = [
   NotificationTopic.SYSTEM,
   NotificationTopic.MARKETPLACE,
   NotificationTopic.TRADE,

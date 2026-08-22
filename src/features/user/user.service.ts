@@ -17,7 +17,10 @@ import { buildWhere } from '../../utils/filter-parser';
 import { buildOrderBy } from '../../utils/deployment-by';
 import { USER_CURSOR_DEFAULTS, USER_SORT_CFG } from './user.config';
 import { listWithCursorKeyset } from '../../utils/cursor-helper';
-import { createOrUpdateUserNotificationPreference } from '../notification/preference/preference.service';
+import {
+  createOrUpdateUserNotificationPreference,
+  DEFAULT_ALLOWED_TOPICS,
+} from '../notification/preference/preference.service';
 import { sendRewardEvent } from '../reward/reward.queue';
 import { getSecureContext } from '../../core/config/context';
 import { getDefaultAvatar, isAllowedAvatarUrl } from '../avatar/avatar.service';
@@ -54,13 +57,13 @@ export async function createUser(data: CreateUserCommand) {
       pushEnabled: true,
       locale: 'tr-TR',
       timezone: 'Europe/Istanbul',
-      allowedTopics: [
-        NotificationTopic.SYSTEM,
-        NotificationTopic.MARKETPLACE,
-        NotificationTopic.TRADE,
-        NotificationTopic.MARKETING,
-        NotificationTopic.SOCIAL,
-      ],
+      // 🔴 ELLE LİSTE KALDIRILDI (2026-08-22) — içinde `MARKETING` vardı ve
+      // `preference.service`in 2026-08-21'de verdiği KVKK/İYS kararını sessizce
+      // geçersiz kılıyordu: o karar yalnız "kayıtlı tercih YOKKEN" dalını
+      // kapatmıştı, bu satır ise kayıt anında açık bir tercih satırı yazıyordu.
+      // Sonuç: karar verildikten sonra doğan her kullanıcı da pazarlamaya
+      // açıktı ve hiçbiri bunu SEÇMEMİŞTİ. Tek kaynak ithal edilir.
+      allowedTopics: DEFAULT_ALLOWED_TOPICS,
     }).catch(error => {
       logger.error('user.create.notification.preference.error', { error });
     });
