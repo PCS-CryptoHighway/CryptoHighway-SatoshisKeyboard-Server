@@ -16,6 +16,7 @@ import { z } from 'zod';
 import { AuthRequest } from '../../core/types/request';
 import { HttpError } from '../../core/types/error';
 import logger from '../../core/config/logger';
+import { assertNoPii } from '../../core/validation/pii-gate';
 import { analyticsQueue } from './analytics.queue';
 
 const router = Router();
@@ -74,6 +75,36 @@ const propsSchema = z
   })
   .refine(p => Buffer.byteLength(JSON.stringify(p), 'utf8') <= MAX_PROPS_BYTES, {
     message: `props must serialize to at most ${MAX_PROPS_BYTES} bytes`,
+  })
+  /* ───────────────────────────────────────────────────────────────────────
+   * PII KAPISI (2026-08-22 · PK-guvenlik-06)
+   *
+   * KUSUR NEYDİ: yukarıdaki tavanlar BOYUTU ölçüyordu, İÇERİĞİ değil.
+   * 12 anahtar × 120 karakterin hepsi geçerli e-posta olabilirdi ve şema
+   * bunu 202 ile kabul ederdi. PII kapısı YALNIZ istemcideydi
+   * (`AuthTelemetry.acceptToken`); kapıyı atlayan bir istemci — jailbreak,
+   * elle atılan istek, yarın yazılacak ikinci bir üretici — doğrudan
+   * `Json` sütununa yazardı. İstemci kapısı VARDI, sunucu kapısı YOKTU.
+   *
+   * NEDEN 'token' MODU: bu ucun tek üreticisi `AnalyticsManager.flush()` ve
+   * props zaten istemcide `acceptToken`tan geçiyor. Yani sunucu aynı
+   * allowlist'i uyguladığında BUGÜN CANLIDA gönderilen hiçbir şekil
+   * düşmez — kapı istemciye GÜVENMEZ, onu YEDEKLER.
+   * `installId`/`sessionId` props'un içinde değil, üst düzey ayrı alanlar;
+   * bu yüzden 36 karakterlik UUID bu moda hiç uğramaz.
+   *
+   * ⚠ Kusurlu DEĞER mesaja YAZILMAZ. Zod `message`i hata gövdesine ve
+   * loglara akar; e-postayı oraya kopyalamak, sızıntıyı önlerken sızıntıyı
+   * ikinci bir yere yazmak olurdu.
+   * ─────────────────────────────────────────────────────────────────────── */
+  .superRefine((p, ctx) => {
+    for (const offender of assertNoPii(p, { mode: 'token' })) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: [offender],
+        message: 'props value rejected by PII gate',
+      });
+    }
   });
 
 const eventSchema = z.object({

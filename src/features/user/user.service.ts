@@ -24,6 +24,8 @@ import {
 import { sendRewardEvent } from '../reward/reward.queue';
 import { getSecureContext } from '../../core/config/context';
 import { getDefaultAvatar, isAllowedAvatarUrl } from '../avatar/avatar.service';
+import admin from '../../core/config/firebase';
+import { purgeLeaderboardTrace } from '../lfa/lfa.leaderboard';
 
 export async function createUser(data: CreateUserCommand) {
   try {
@@ -315,6 +317,40 @@ export async function deleteUser(id: string) {
         kimliksizlestirilenOlay: kimliksizlestirilen.count,
       });
     });
+
+    // 🔴 SİLME DB'NİN SINIRINDA DURUYORDU (2026-08-22).
+    //
+    // Buraya kadar olan her şey Postgres'tir. Oyuncunun kimliği ise DB dışında
+    // İKİ yerde daha yaşıyordu ve bu fonksiyon ikisine de HİÇ dokunmuyordu:
+    //
+    //   1. Firebase Auth hesabı — uid + e-posta + sağlayıcı bağları. Silme
+    //      istemciye bırakılmıştı (`UserViewModel.performFirebaseDelete`).
+    //      İstemciye bırakılan bir silme, silme değil DİLEKTİR: uygulama o an
+    //      kapanırsa, `requiresRecentLogin` düşerse ya da oyuncu alert'i
+    //      kapatırsa hesap Firebase'de KALIR. Sunucu artık kendi tarafını
+    //      kendisi kapatır; istemcinin ikinci çağrısı yalnız yedek olur.
+    //   2. Redis LFA sıralama zset'leri — üye dizesinin İÇİNDE `userId` düz
+    //      metin durur (`{score}:{aps}:{ts}:{userId}`). Yani silinmiş oyuncunun
+    //      adı günlük/haftalık/aylık tabloda YAŞAMAYA devam ediyordu. Gizlilik
+    //      politikasının "kalıcı olarak silinir" cümlesi bu iz için
+    //      karşılıksızdı ve kimse görmediği için sessizdi.
+    //
+    // ⚠ İKİSİ DE TRANSACTION DIŞINDA — DB dışı kaynak `$transaction`a giremez
+    // (guest-prune.service.ts'teki aynı gerekçe). Ve İKİSİ DE NON-FATAL:
+    // Firebase ya da Redis düşünce hesap silme BAŞARISIZ OLMAMALI, yoksa
+    // gizlilik sözü üçüncü parti uptime'ına bağlanır — üstelik DB satırı
+    // ZATEN gitmiştir, "başarısız" demek oyuncuya YALAN söylemek olurdu.
+    // Yutulan hata `logger.warn` ile görünür kalır.
+    try {
+      await admin.auth().deleteUser(id);
+    } catch (error) {
+      logger.warn('user.delete.firebase_failed', {
+        id,
+        error: String((error as Error)?.message ?? error),
+      });
+    }
+
+    await purgeLeaderboardTrace(id);
 
     logger.info('user.delete.success', { id });
   } catch (error) {

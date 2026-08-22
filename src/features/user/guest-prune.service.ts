@@ -20,7 +20,7 @@
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import admin from '../../core/config/firebase';
-import redisClient from '../../core/config/redis';
+import { purgeLeaderboardTrace } from '../lfa/lfa.leaderboard';
 import { Prisma } from '@prisma/client';
 
 type Tx = Prisma.TransactionClient;
@@ -162,28 +162,18 @@ export async function pruneGuestUser(userId: string): Promise<{ deleted: boolean
     });
   }
 
-  // 3. Redis LFA leaderboard temizliği (lfa.leaderboard.ts yapısı:
-  // zset üyesi hash'te userId → lexKey olarak duruyor).
-  const periods = [
-    { zset: 'lfa:leaderboard:daily', hash: 'lfa:leaderboard_keys:daily' },
-    { zset: 'lfa:leaderboard:weekly', hash: 'lfa:leaderboard_keys:weekly' },
-    { zset: 'lfa:leaderboard:monthly', hash: 'lfa:leaderboard_keys:monthly' },
-  ];
-  for (const { zset, hash } of periods) {
-    try {
-      const lexKey = await redisClient.hGet(hash, userId);
-      if (lexKey) {
-        await redisClient.zRem(zset, lexKey);
-        await redisClient.hDel(hash, userId);
-      }
-    } catch (error) {
-      logger.warn('guestPrune.redis_cleanup_failed', {
-        userId,
-        zset,
-        error: String((error as Error)?.message ?? error),
-      });
-    }
-  }
+  // 3. Redis LFA leaderboard temizliği.
+  //
+  // 🔴 KOPYA SÖKÜLDÜ (2026-08-22): burada üç dönemin (zset, hash) eşleşmesi
+  // HAM DİZE olarak ikinci kez yazılıydı — `lfa.leaderboard.ts` yazarken bir
+  // listeye, burası silerken BAŞKA bir listeye bakıyordu. Aynı temizlik hesap
+  // silme yolunda ise HİÇ yoktu; yani desen üçüncü kez yazılacaktı. Tek kaynak
+  // `purgeLeaderboardTrace`: dönem eklenirse ya da anahtar adı değişirse yazan
+  // ve silen taraf AYNI ANDA değişir.
+  //
+  // Davranış birebir korunur: her dönem kendi try/catch'inde, hata non-fatal
+  // (Redis düşse bile budama BAŞARILI sayılır — DB satırı zaten gitti).
+  await purgeLeaderboardTrace(userId);
 
   logger.info('guestPrune.deleted', { userId });
   return { deleted: true };

@@ -5,6 +5,59 @@ const DAILY_LEADERBOARD_KEY = "lfa:leaderboard:daily";
 const WEEKLY_LEADERBOARD_KEY = "lfa:leaderboard:weekly";
 const MONTHLY_LEADERBOARD_KEY = "lfa:leaderboard:monthly";
 
+/**
+ * Üç dönemin (zset, hash) EŞLEŞMESİ — TEK KAYNAK.
+ *
+ * NEDEN BURADA: bu eşleşme `updateRank`ın gövdesinde yerel bir dizi olarak
+ * duruyordu ve `guest-prune.service.ts` onu ELLE, ham dize literalleriyle
+ * yeniden yazmıştı. İki kopya = iki gerçek: bir dönem eklendiğinde ya da bir
+ * anahtar adı değiştiğinde YAZAN taraf güncellenir, SİLEN taraf sessizce eski
+ * ada bakmaya devam ederdi — ve silme yolunun sessiz başarısızlığı, başarısıyla
+ * aynı şekle sahiptir (hiçbir istisna fırlamaz, yalnız iz kalır).
+ */
+const LEADERBOARD_PERIODS = [
+    { zset: DAILY_LEADERBOARD_KEY,   hash: "lfa:leaderboard_keys:daily" },
+    { zset: WEEKLY_LEADERBOARD_KEY,  hash: "lfa:leaderboard_keys:weekly" },
+    { zset: MONTHLY_LEADERBOARD_KEY, hash: "lfa:leaderboard_keys:monthly" },
+] as const;
+
+/**
+ * BİR OYUNCUNUN SIRALAMA İZİNİ ÜÇ DÖNEMDEN DE DÜŞÜRÜR.
+ *
+ * ═══ NEDEN VAR (2026-08-22) ══════════════════════════════════════════════════
+ * DB satırını silmek Redis'i TEMİZLEMEZ. `updateRank` zset üyesini
+ * `{score}:{aps}:{ts}:{userId}` biçiminde yazar ve o üyenin anahtarını
+ * `hash[userId]` altında saklar; yani silinmiş bir oyuncunun kimliği zset
+ * üyesinin İÇİNDE, düz metin olarak yaşamaya devam eder ve sıralama uçları
+ * onu okumaya devam eder. Hesap silme sözü ("kişisel verileriniz kalıcı olarak
+ * silinir") tam burada karşılıksız kalıyordu.
+ *
+ * ⚠ NEDEN HER DÖNEM KENDİ `try`İNDE ve HATA YUTULUYOR: bu fonksiyon hesap
+ * silmenin SONUNDA, DB transaction'ı BİTTİKTEN sonra çağrılır. Fırlatsaydı
+ * gizlilik sözü Redis'in ayakta olmasına bağlanırdı: Redis bir saniye düşse
+ * oyuncu "hesabım silinemedi" hatası alır, oysa verisi ZATEN silinmiştir.
+ * Yutulan hata `logger.warn` ile GÖRÜNÜR kalır — sessiz değil, ölümcül değil.
+ * Aynı gerekçe dönemler arasında da geçerlidir: günlük anahtar patlarsa
+ * haftalık ve aylık yine de temizlenmelidir.
+ */
+export async function purgeLeaderboardTrace(userId: string): Promise<void> {
+    for (const { zset, hash } of LEADERBOARD_PERIODS) {
+        try {
+            const lexKey = await redisClient.hGet(hash, userId);
+            if (lexKey) {
+                await redisClient.zRem(zset, lexKey);
+                await redisClient.hDel(hash, userId);
+            }
+        } catch (error) {
+            logger.warn('lfa.leaderboard.purge_failed', {
+                userId,
+                zset,
+                error: String((error as Error)?.message ?? error),
+            });
+        }
+    }
+}
+
 export class LFALeaderboardService {
     
     /**
@@ -40,12 +93,9 @@ export class LFALeaderboardService {
                redis.call('HSET', hashKey, ARGV[1], ARGV[2])
             `;
 
-            const periods = [
-                { zset: DAILY_LEADERBOARD_KEY,   hash: "lfa:leaderboard_keys:daily" },
-                { zset: WEEKLY_LEADERBOARD_KEY,  hash: "lfa:leaderboard_keys:weekly" },
-                { zset: MONTHLY_LEADERBOARD_KEY, hash: "lfa:leaderboard_keys:monthly" },
-            ];
-            for (const { zset, hash } of periods) {
+            // Dönem listesi artık modül düzeyindeki TEK KAYNAKTAN okunur
+            // (yukarı bakın): yazan ve silen aynı eşleşmeyi görmek zorunda.
+            for (const { zset, hash } of LEADERBOARD_PERIODS) {
                 await redisClient.eval(script, {
                     keys: [zset, hash],
                     arguments: [userId, lexicographicalKey]

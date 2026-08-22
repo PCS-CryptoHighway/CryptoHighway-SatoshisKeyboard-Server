@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
-# HEALTH HÜKMÜ — `/health` gövdesini okuyup deploy kararını verir (2026-08-21)
+# DEPLOY HÜKÜMLERİ — `deploy.sh`in kapı mantığı (2026-08-21, genişletildi 2026-08-22)
+#
+# Dosya adı tarihseldir (`health-verdict`); kapsamı 2026-08-22'de ÜÇ hükme
+# genişledi, çünkü üçü de aynı sebeple burada durmak zorunda: SINANABİLİRLİK.
+#   1. `saglik_hukmu`            — `/health` gövdesi → rollback kararı
+#   2. `deploy_giris_noktalari`  — pm2'nin koştuğu dist artefaktları (türetilmiş)
+#   3. `pm2_worker_hukmu`        — pm2 süreç kanıtı (online + çökme döngüsü yok)
 #
 # ═══ NEDEN AYRI DOSYA ═════════════════════════════════════════════════════
 # Bu mantık `deploy.sh` içinde inline yazılsaydı SINANAMAZDI: onu koşmanın
@@ -47,8 +53,58 @@ saglik_hukmu() {
     *'"redis":true'*) : ;;
     *) echo "!! ALTYAPI: redis OK DEĞİL"; kotu=1 ;;
   esac
+  # ── WORKER BEYAZ-LİSTESİ ─────────────────────────────────────────────────
+  # 🔴 2026-08-22'de ÖLÇÜLDÜ VE KAPATILDI — KAPI KENDİ UYDURDUĞU DİZEYİ ARIYORDU.
+  #
+  # ESKİ SATIR:  *'"dead"'*|*'"stopped"'*) echo "!! ALTYAPI: bir worker ölü"
+  #
+  # Ama gövdeyi üreten `checkHeartbeat` (src/features/health/health.servise.ts)
+  # YALNIZ dört durum doğurur: `alive` · `stale` · `missing` · `error`.
+  # `dead` ve `stopped` bu sistemde HİÇ ÜRETİLMEZ — yani o case bloğu gerçek
+  # bir gövdede TETİKLENEMEZDİ. Nöbeti (health-verdict-selftest.sh) ise
+  # fikstürü `${TEMIZ/alive/dead}` ile UYDURUYORDU: kapı kendi kurulumunu
+  # ölçüyordu ve tabii ki yeşildi. İki kör kapı aynı yöne bakıyordu.
+  #
+  # NEDEN ISIRIRDI: `dist/workers/run-worker.js` eksik/kırıksa activeMission
+  # heartbeat'i `missing`/`stale`e düşer — ama health.controller.ts'teki
+  # `liquidationOk = activeMissionWorker.ok || liquidationWatcher.ok` OR'u,
+  # watcher API sürecinde (src/server.ts) koştuğu için TRUE kalır →
+  # HTTP 200 + status "ok" → `== DEPLOY OK ==`. run-worker.ts'in taşıdığı
+  # 15+ worker (push · campaign · leaderboard · reward · analytics ·
+  # market.deployment · lfa-decay · lfa-fire · lfa-leaderboard-reward ·
+  # bot-player · scheduler) SESSİZCE ölürdü.
+  #
+  # KARA-LİSTE DEĞİL BEYAZ-LİSTE: tek yeşil değer `"alive"`. Yarın yeni bir
+  # durum dizesi ya da yeni bir worker anahtarı doğduğunda sessizce geçemez.
+  # Gerçek prod gövdesiyle doğrulanmış biçim (2026-08-22, canlı okuma):
+  #   "workers":{"activeMission":"alive","liquidationWatcher":"alive"}
+  local w_blok w_kalan
   case "$govde" in
-    *'"dead"'*|*'"stopped"'*) echo "!! ALTYAPI: bir worker ölü"; kotu=1 ;;
+    *'"workers":{'*)
+      w_blok="${govde#*'"workers":{'}"
+      w_blok="${w_blok%%\}*}"
+      if [ -z "$w_blok" ]; then
+        # `all([])` TUZAĞI: boş küme "hiçbir worker kırmızı değil" DEĞİL,
+        # "hiçbir worker RAPORLANMADI"dır. İkisi aynı şekle sahiptir.
+        echo "!! ALTYAPI: workers bloğu BOŞ — hiçbir worker raporlanmadı"
+        kotu=1
+      else
+        # Yeşil değerleri SİL; geriye `:` kalıyorsa alive OLMAYAN (ya da hiç
+        # tanımadığımız biçimde) en az bir worker var.
+        w_kalan="${w_blok//:\"alive\"/}"
+        case "$w_kalan" in
+          *:*)
+            echo "!! ALTYAPI: worker(lar) 'alive' DEĞİL → {$w_blok}"
+            kotu=1
+            ;;
+        esac
+      fi
+      ;;
+    *)
+      # "Bakamadım" ile "temiz" AYNI ŞEY DEĞİLDİR (bu depodaki en pahalı ders).
+      echo "!! ALTYAPI: /health gövdesinde workers bloğu YOK — worker durumu OKUNAMADI"
+      kotu=1
+      ;;
   esac
 
   # ── VERİ DENETİMLERİ: rollback DEĞİL, ama sessiz de geçmez
@@ -73,4 +129,165 @@ saglik_soguk_mu() {
     *'denetim henüz koşmadı'*) return 0 ;;
     *) return 1 ;;
   esac
+}
+
+# ═════════════════════════════════════════════════════════════════════════════
+# ARTEFAKT HÜKMÜ — "KAPI, DENETLEMEDİĞİ ŞEYİ DENETLİYOR SANIYORDU" (2026-08-22)
+#
+# ÖLÇÜLDÜ: `deploy.sh` build sonrası `test -f dist/app.js`, aktivasyonda ise
+# `[ ! -f dist.new/app.js ]` bakıyordu. Ama pm2'nin GERÇEKTEN koştuğu giriş
+# noktaları başka (package.json):
+#     "start:api":    "node dist/server.js"
+#     "start:worker": "node dist/workers/run-worker.js"
+# `app.js` yalnız Express uygulamasını export eder; onu `server.js` require
+# eder. Yani `dist/workers/run-worker.js` hiç üretilmemiş olsa bile kapı
+# YEŞİLDİ — ve `/health`in worker OR mantığı (yukarı bak) sessizliği
+# tamamlıyordu: iki bağımsız kapı aynı yöne kör.
+#
+# 🔴 DOSYA ADLARI BURAYA ELLE YAZILMAZ. Elle yazılsaydı kapı KENDİ KURULUMUNU
+# ölçerdi: package.json'daki giriş noktası değişince kapı eski adı doğrular,
+# yeşil kalır, prod ölür. Liste `start:*` script'lerinden TÜRETİLİR.
+#
+# `deploy_giris_noktalari [repo-kökü]` → satır satır `dist/...js` yolları
+#   exit 3 = TÜRETİLEMEDİ (VAKUM: boş liste "denetlenecek şey yok" DEĞİL)
+deploy_giris_noktalari() {
+  local kok="${1:-.}"
+  KOK="$kok" node -e '
+const fs = require("fs");
+let paket;
+try { paket = JSON.parse(fs.readFileSync(process.env.KOK + "/package.json", "utf8")); }
+catch (e) { process.exit(3); }
+const s = paket.scripts || {};
+const yollar = Object.keys(s)
+  .filter(k => /^start:/.test(k))
+  .map(k => (String(s[k]).match(/dist\/[A-Za-z0-9_.\/-]+\.js/) || [])[0])
+  .filter(Boolean);
+// VAKUM: boş liste "türetme çalıştı, sonuç yok" ile "türetme HİÇ çalışmadı"yı
+// aynı şekle sokar. Boş liste ASLA yeşil değildir.
+if (yollar.length === 0) process.exit(3);
+process.stdout.write(Array.from(new Set(yollar)).join("\n"));
+'
+}
+
+# `deploy_giris_noktasi <script-anahtarı> [repo-kökü]` → tek `dist/...js` yolu
+#   exit 3 = anahtar yok / okunamadı · exit 4 = anahtarda dist yolu yok
+deploy_giris_noktasi() {
+  local anahtar="$1" kok="${2:-.}"
+  ANAHTAR="$anahtar" KOK="$kok" node -e '
+const fs = require("fs");
+let paket;
+try { paket = JSON.parse(fs.readFileSync(process.env.KOK + "/package.json", "utf8")); }
+catch (e) { process.exit(3); }
+const v = (paket.scripts || {})[process.env.ANAHTAR];
+if (!v) process.exit(3);
+const m = String(v).match(/dist\/[A-Za-z0-9_.\/-]+\.js/);
+if (!m) process.exit(4);
+process.stdout.write(m[0]);
+'
+}
+
+# `deploy_artefakt_dogrula <dizin> [repo-kökü]` → 0 hepsi var, 1 eksik/türetilemedi
+# <dizin> hem `dist` (Mac build sonrası) hem `dist.new` (sunucu aktivasyonu)
+# olabilir: türetilen yollardaki `dist/` öneki bu dizinle değiştirilir.
+deploy_artefakt_dogrula() {
+  local dizin="$1" repo="${2:-.}"
+  local giris="" rc=0 eksik=0 yol hedef
+  giris="$(deploy_giris_noktalari "$repo")" || rc=$?
+  if [ "$rc" -ne 0 ] || [ -z "$giris" ]; then
+    echo "!! ARTEFAKT KAPISI: package.json'dan start:* giriş noktası TÜRETİLEMEDİ (rc=$rc)"
+    echo "!! Boş liste 'denetlenecek dosya yok' DEĞİLDİR — kapı kırmızıya düşer."
+    return 1
+  fi
+  while IFS= read -r yol; do
+    [ -n "$yol" ] || continue
+    hedef="$dizin/${yol#dist/}"
+    if [ -f "$hedef" ]; then
+      echo "   ✓ artefakt: $hedef"
+    else
+      echo "!! ARTEFAKT EKSİK: $hedef — package.json bu dosyayı \"$yol\" olarak koşuyor"
+      eksik=1
+    fi
+  done <<< "$giris"
+  return "$eksik"
+}
+
+# ═════════════════════════════════════════════════════════════════════════════
+# PM2 SÜREÇ KANITI — HEARTBEAT TEK BAŞINA YETMEZ (2026-08-22)
+#
+# `/health` worker sorusunu `activeMissionWorker.ok || liquidationWatcher.ok`
+# ile cevaplıyor ve watcher API sürecinde koşuyor. Yani worker süreci hiç
+# ayağa kalkmasa bile o OR true kalabilir. Heartbeat DOLAYLI bir kanıttır;
+# süreç tablosu DOĞRUDAN kanıttır. İkisi birlikte sorulur.
+#
+# 🔴 SÜREÇ ADI BURAYA YAZILMAZ. pm2'nin kendi listesinde, package.json'dan
+# TÜRETİLEN script yoluyla eşleştirilir — aksi hâlde kapı yine kendi
+# kurulumunu ölçerdi (sabit "cryptohighway-worker" adı değişse kapı susardı).
+#
+# `pm2_surec_ozeti "<jlist JSON>" "<dist/…js>"` → "<ad> <status> <restart_time>"
+#   exit 3 = liste okunamadı ya da BOŞ · exit 4 = o yolu koşan süreç YOK
+pm2_surec_ozeti() {
+  local jlist="$1" hedef="$2"
+  JLIST="$jlist" HEDEF="$hedef" node -e '
+const ham = process.env.JLIST || "";
+const bas = ham.indexOf("[");
+if (bas < 0) process.exit(3);
+let liste;
+try { liste = JSON.parse(ham.slice(bas)); } catch (e) { process.exit(3); }
+// VAKUM: boş süreç listesi "hiçbir süreç kırmızı değil" DEĞİL, "pm2 hiçbir
+// şey bilmiyor"dur — `all([])` bu depoda bir oturumda dört kez yalan söyledi.
+if (!Array.isArray(liste) || liste.length === 0) process.exit(3);
+const hedef = process.env.HEDEF;
+const p = liste.find(s => {
+  const env = s.pm2_env || {};
+  const yol = String(env.pm_exec_path || s.pm_exec_path || "");
+  return yol === hedef || yol.endsWith("/" + hedef);
+});
+if (!p) process.exit(4);
+const env = p.pm2_env || {};
+const rt = env.restart_time === undefined ? -1 : Number(env.restart_time);
+process.stdout.write([p.name || env.name || "?", env.status || "?", rt].join(" "));
+'
+}
+
+# `pm2_worker_hukmu "<jlist>" "<dist/…js>" [taban_restart_time]`
+#   0 = süreç online (ve verilen tabana göre yeniden başlamamış)
+#   1 = kırmızı (yok · online değil · pencerede çökme döngüsü)
+# Taban verilmezse yalnız `online` sorulur.
+pm2_worker_hukmu() {
+  local jlist="$1" hedef="$2" taban="${3:-}"
+  local ozet="" rc=0 ad="" durum="" restart="" kotu=0
+  ozet="$(pm2_surec_ozeti "$jlist" "$hedef")" || rc=$?
+  if [ "$rc" -eq 3 ]; then
+    echo "!! PM2: süreç listesi OKUNAMADI ya da BOŞ — worker kanıtı YOK"
+    return 1
+  fi
+  if [ "$rc" -eq 4 ]; then
+    echo "!! PM2: '$hedef' koşan süreç YOK — worker hiç ayağa kalkmamış"
+    return 1
+  fi
+  if [ "$rc" -ne 0 ]; then
+    echo "!! PM2: süreç özeti alınamadı (rc=$rc)"
+    return 1
+  fi
+  read -r ad durum restart <<< "$ozet" || true
+  if [ -z "${durum:-}" ]; then
+    echo "!! PM2: süreç özeti BOŞ döndü — kanıt yok"
+    return 1
+  fi
+  if [ "$durum" != "online" ]; then
+    echo "!! PM2: $ad durumu '$durum' (online DEĞİL) — $hedef koşmuyor"
+    kotu=1
+  fi
+  if [ -n "$taban" ] && [ "$taban" != "-" ]; then
+    if [ "$restart" -gt "$taban" ]; then
+      # Çökme döngüsü: süreç AYAĞA KALKTI ama pencerede tekrar öldü.
+      # ecosystem.config.js `min_uptime`/`restart_delay` ile bu 5-15sn'de görünür.
+      echo "!! PM2: $ad pencerede $((restart - taban)) kez YENİDEN BAŞLADI (taban $taban → $restart) — çökme döngüsü"
+      kotu=1
+    fi
+  fi
+  if [ "$kotu" -eq 0 ]; then
+    echo "   ✓ pm2 $ad: online, restart_time $restart"
+  fi
+  return "$kotu"
 }

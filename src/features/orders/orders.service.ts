@@ -391,21 +391,71 @@ export async function settleConvergence(weekKey: string, now: Date = new Date())
   return rewarded;
 }
 
-/** Tamamlanmış + settle edilmemiş haftaları settle eder (cron). */
-export async function settleDueConvergences(now: Date = new Date()): Promise<void> {
-  try {
-    const current = utcWeekKey(now);
-    const weeks = await prisma.orderContribution.findMany({
-      where: { weekKey: { lt: current } },
-      distinct: ['weekKey'],
-      select: { weekKey: true },
-      orderBy: { weekKey: 'desc' },
-      take: 4,
-    });
-    for (const w of weeks) {
+/** Bir settle turunun özeti — cron yok sayabilir, test ÖLÇER. */
+export interface SettleDueSummary {
+  attempted: number;
+  settled: number;
+  failed: number;
+}
+
+/**
+ * Tamamlanmış + settle edilmemiş haftaları settle eder (cron).
+ *
+ * ═══ PK-guvenlik-04 (2026-08-22) — İKİ SESSİZ KAYIP KAPATILDI ═══
+ *
+ * (1) EN ESKİ HAFTA KALICI OLARAK DÜŞÜYORDU. Eski sorgu
+ *     `orderBy: { weekKey: 'desc' }, take: 4` idi. Kuyruk 4 haftadan uzun
+ *     düşerse (cron duruşu, uzun deploy penceresi, DB bakımı) en eski
+ *     haftalar bir daha ASLA görülmüyordu: kazanan Order'ın o haftaki
+ *     üyeleri kazandıkları Gold'u ve Crest'i hiçbir zaman alamıyordu ve
+ *     bu kayıp hiçbir yere yazılmıyordu.
+ *     Sıra artık `asc` — kuyruk BAŞTAN boşalır, en eski hafta önce ödenir.
+ *     Sınır tamamen kaldırıldı, çünkü `asc` + sınır aynı kusuru öbür uçtan
+ *     üretirdi: sorgu settle EDİLMİŞ haftaları da döndürdüğü için ilk N
+ *     hafta her turda yeniden dönerdi ve N+1'inci hafta hiç sıra alamazdı.
+ *     Birikmiş hafta ödemek yeni para BASMAZ: her grant `applyMutation`
+ *     idempotent (`order:settle:<weekKey>:<userId>`), üye × hafta başına
+ *     250 Gold ile capped ve yalnız o hafta katkı yapmış üyeye gider —
+ *     yani hak edilmiş ama ödenmemiş olan ödenir. Zaten settle edilmiş
+ *     haftalar `settleConvergence` içinde erken çıkar (rezervasyon satırı
+ *     + rewardedCount karşılaştırması), maliyeti birkaç sorgudur.
+ *
+ * (2) BİR HAFTANIN PATLAMASI TÜM TURU SESSİZCE ÖLDÜRÜYORDU. Gövdenin
+ *     TAMAMI tek bir `try { … } catch { logger.error('orders.settle_due_failed') }`
+ *     içindeydi: ilk hatadan SONRAKİ haftalar hiç denenmiyor, dışarıya da
+ *     tek satırlık bir error'dan başka hiçbir sinyal çıkmıyordu — bir hafta
+ *     boyunca hiç settle edilmemiş olmak ile her şeyin yolunda gitmesi
+ *     dışarıdan AYNI görünüyordu. Artık her hafta KENDİ try/catch'inde:
+ *     patlayan hafta atlanır, kalanlar settle edilir, düşen hafta
+ *     `orders.settle_due.week_failed` ile ADIYLA raporlanır ve tur sonunda
+ *     `orders.settle_due.summary` özeti basılır.
+ *
+ * Hafta listesi `distinct` yerine `groupBy` ile alınır: tekilleştirme DB
+ * tarafında GROUP BY olarak yapılır, hafta başına tek satır döner (katkı
+ * satırı sayısından bağımsız).
+ */
+export async function settleDueConvergences(now: Date = new Date()): Promise<SettleDueSummary> {
+  const current = utcWeekKey(now);
+  const weeks = await prisma.orderContribution.groupBy({
+    by: ['weekKey'],
+    where: { weekKey: { lt: current } },
+    orderBy: { weekKey: 'asc' }, // EN ESKİ ÖNCE — kuyruk baştan boşalır
+  });
+
+  let settled = 0;
+  let failed = 0;
+  for (const w of weeks) {
+    try {
       await settleConvergence(w.weekKey, now);
+      settled++;
+    } catch (err) {
+      failed++;
+      // Görünür sinyal: BU hafta düştü, tur devam ediyor (sessiz ölüm yok).
+      logger.error('orders.settle_due.week_failed', { weekKey: w.weekKey, err: String(err) });
     }
-  } catch (err) {
-    logger.error('orders.settle_due_failed', { err: String(err) });
   }
+
+  const summary: SettleDueSummary = { attempted: weeks.length, settled, failed };
+  logger.info('orders.settle_due.summary', summary);
+  return summary;
 }

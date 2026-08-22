@@ -59,6 +59,26 @@ SERVER=ubuntu@api.cryptohighway.app
 PEM="$HOME/.ssh/cryptohighway-server.pem"
 REMOTE_DIR=/home/ubuntu/CryptoHighwayServer
 
+# ═══ HÜKÜM KİTAPLIĞI — TEK KAYNAK, SINANABİLİR ═══════════════════════════════
+# ⚠ 2026-08-22'de YUKARI TAŞINDI (eskiden yalnız S6'da source ediliyordu).
+# Sebep: artık MAC parçasındaki artefakt kapısı (2/6) ve SUNUCU parçasındaki
+# takas kapısı (S4) da bu kitaplıktaki `deploy_artefakt_dogrula`ya muhtaç.
+# Fonksiyonlar burada durur çünkü `deploy.sh` içinde inline yazılsalardı
+# SINANAMAZLARDI — bu dosyanın kendi kurucu dersi (bkz. lib başlığı).
+# ⚠ Dosya yoksa sessizce devam etmek en kötüsü olurdu: kapılar HİÇ koşmamış
+# olur ve deploy yine de "OK" basar. Açıkça dur.
+HUKUM_DOSYA="$(dirname "$0")/lib/health-verdict.sh"
+hukum_yukle() {
+  if [ ! -f "$HUKUM_DOSYA" ]; then
+    echo "!! health-verdict.sh YOK ($HUKUM_DOSYA) — artefakt/sağlık hükümleri OKUNAMAZ."
+    echo "!! Sunucuda eski sürüm olabilir; git pull'un geçtiğini doğrula."
+    exit 1
+  fi
+  # shellcheck source=lib/health-verdict.sh
+  . "$HUKUM_DOSYA"
+}
+hukum_yukle
+
 if [ "${1:-}" != "--server" ]; then
   # ---------- MAC PARÇASI ----------
   cd "$(dirname "$0")/.."
@@ -77,16 +97,27 @@ if [ "${1:-}" != "--server" ]; then
   echo "== 1.5/6 test kapısı (kırmızı cırcırı — taban ARTAMAZ) =="
   bash scripts/test-gate.sh
 
-  # 1.6/6 — S6'daki health kapısının KENDİSİ sınanır. Kapı sınanmıyorsa
+  # 1.6/6 — bu script'in KAPILARININ KENDİSİ sınanır. Kapı sınanmıyorsa
   # "kapı var" bir iddiadır: eski `curl -sf` hâli `db:"error"` taşıyan bir
   # HTTP 200 gövdesini sessizce geçiriyordu ve bunu kimse ölçmüyordu.
-  echo "== 1.6/6 health hükmü nöbeti (S6 kapısının kendisi) =="
+  # 2026-08-22'de kapsam genişledi — nöbet artık ÜÇ hükmü de sınıyor:
+  # sağlık gövdesi (S6) · artefakt türetmesi (2/6 + S4) · pm2 kanıtı (S5.5+S6b).
+  echo "== 1.6/6 deploy hüküm nöbeti (2/6 · S4 · S6 kapılarının kendisi) =="
   bash scripts/health-verdict-selftest.sh
 
   echo "== 2/6 lokal build (Mac, 6GB heap burada güvenli) =="
   rm -rf dist
   npm run build > /tmp/build.log 2>&1 || { echo "!! BUILD KIRIK:"; tail -30 /tmp/build.log; exit 1; }
   test -f dist/app.js
+  # 🔴 KAPI, DENETLEMEDİĞİ ŞEYİ DENETLİYOR SANIYORDU (2026-08-22).
+  # Yıllardır tek satır vardı: `test -f dist/app.js`. Ama `app.js` yalnız
+  # Express uygulamasını export eder; pm2'nin koştuğu giriş noktaları
+  # `dist/server.js` (start:api) ve `dist/workers/run-worker.js` (start:worker).
+  # `run-worker.js` hiç üretilmemiş olsa bile bu kapı YEŞİLDİ — ve `/health`in
+  # worker OR mantığı sessizliği tamamlıyordu (bkz. lib'deki worker beyaz-listesi).
+  # Liste package.json'un `start:*` satırlarından TÜRETİLİR; buraya elle
+  # yazılsaydı kapı kendi kurulumunu ölçerdi. `app.js` kontrolü KALDI.
+  deploy_artefakt_dogrula dist . || { echo "!! BUILD EKSİK ARTEFAKT ÜRETTİ — rsync YAPILMIYOR."; exit 1; }
 
   echo "== 3/6 dist.new rsync =="
   rsync -az --delete -e "ssh -i $PEM -o ConnectTimeout=20" dist/ "$SERVER:$REMOTE_DIR/dist.new/"
@@ -115,6 +146,12 @@ echo "== S1 git pull (ff-only) =="
 # sessizce yarım kaldı — üstelik `pipefail` de `tail` yüzünden tetiklenmedi.
 # Kural: KAPININ ÇIKTISI KISALTILMAZ. Hata görünür olmalı.
 git pull --ff-only
+# Hüküm kitaplığı pull'dan ÖNCE yüklendi (script başı). Pull yeni bir sürüm
+# getirdiyse TAZE olanı geçerli olsun diye yeniden yüklenir — fonksiyon
+# yeniden tanımı idempotenttir. (deploy.sh'ın kendisi için aynı şey yapılamaz:
+# bash script'i satır satır okur; bu yüzden pull ssh komutunda, script'in
+# DIŞINDA da bir kez koşar — bkz. 4-6/6.)
+hukum_yukle
 
 echo "== S2 prisma generate (hafif, koşulsuz — client/şema uyumu) =="
 NODE_OPTIONS=--max-old-space-size=512 nice -n 19 npx prisma generate 2>&1 | tail -1
@@ -128,12 +165,55 @@ if [ ! -d dist.new ] || [ ! -f dist.new/app.js ]; then
   echo "!! Sunucuda tsc ÇALIŞTIRILMAZ (2026-07-25 + 2026-08-09 olayları)."
   exit 1
 fi
+# 🔴 `app.js` YETMEZ — pm2 onu koşmuyor (2026-08-22). Aynı kusurun ikinci
+# yüzü: rsync yarıda kesilse ya da Mac'te eksik build çıksa `dist.new/app.js`
+# var olabilir ama `dist.new/workers/run-worker.js` OLMAYABİLİR. O hâlde takas
+# yapılır, pm2 restart edilir, worker süreci ölür ve `/health` HTTP 200 der.
+# Kontrol TAKASTAN ÖNCE: burada durursak eski dist yerinde ve prod ayakta.
+if ! deploy_artefakt_dogrula dist.new .; then
+  echo "!! YENİ DIST EKSİK GİRİŞ NOKTASI TAŞIYOR — TAKAS YAPILMADI."
+  echo "!! Eski dist yerinde, prod ayakta. Mac'te build'i tekrarla ve rsync'i doğrula."
+  exit 1
+fi
 rm -rf dist.old
 [ -d dist ] && mv dist dist.old
 mv dist.new dist
 
 echo "== S5 pm2 restart =="
 pm2 restart all --update-env > /dev/null
+
+echo "== S5.5 pm2 süreç kanıtı (taban ölçümü) =="
+# 🔴 HEARTBEAT TEK BAŞINA YETMEZ (2026-08-22).
+# `/health` worker sorusunu `activeMissionWorker.ok || liquidationWatcher.ok`
+# ile cevaplıyor (health.controller.ts) ve watcher API sürecinde koşuyor —
+# yani worker SÜRECİ hiç ayağa kalkmasa bile o OR true kalabilir. Heartbeat
+# DOLAYLI kanıttır; pm2 süreç tablosu DOĞRUDAN kanıttır. İkisi de sorulur.
+# ⚠ Süreç ADI buraya YAZILMAZ: package.json `start:worker`ından türetilen
+# script yoluyla pm2'nin kendi listesinde eşleştirilir. Sabit bir ad
+# yazılsaydı (ör. "cryptohighway-worker") ad değiştiğinde kapı susardı —
+# kapı kendi kurulumunu ölçerdi.
+SAGLIK_KOTU=0
+WORKER_JS=""
+WORKER_TABAN="-"
+WORKER_DURUM=""
+if ! WORKER_JS="$(deploy_giris_noktasi start:worker .)"; then
+  echo "!! package.json'da start:worker giriş noktası TÜRETİLEMEDİ — worker kanıtı YOK."
+  SAGLIK_KOTU=1
+else
+  echo "   · worker giriş noktası (package.json'dan): $WORKER_JS"
+  PM2_JLIST="$(pm2 jlist 2>/dev/null || true)"
+  PM2_OZET=""
+  if PM2_OZET="$(pm2_surec_ozeti "$PM2_JLIST" "$WORKER_JS")"; then
+    # Taban `restart_time` RESTART SONRASI alınır: `pm2 restart` sayacı zaten
+    # bir artırır, o artış BEKLENEN. Ölçtüğümüz şey PENCEREDEKİ ek artış —
+    # yani "ayağa kalktı ama sonra tekrar öldü" (çökme döngüsü).
+    read -r _ WORKER_DURUM WORKER_TABAN <<< "$PM2_OZET" || true
+    echo "   · pm2 taban: durum=$WORKER_DURUM restart_time=$WORKER_TABAN"
+  else
+    WORKER_TABAN="-"
+    echo "   · pm2 taban okunamadı — hüküm S6'da verilecek"
+  fi
+fi
 
 echo "== S6 health (başarısızsa eski dist geri konur) =="
 # 🔴 KAPI GÖVDEYİ OKUR — 2026-08-21'de ölçüldü ve kapatıldı.
@@ -153,28 +233,60 @@ echo "== S6 health (başarısızsa eski dist geri konur) =="
 #   · `unknown` = "denetim henüz koşmadı" (soğuk boot) → ne kırmızı ne yeşil.
 #     Bu yüzden aşağıda İKİNCİ, TAZE bir okuma alınır — ilk okuma soğuktur ve
 #     onu "temiz" saymak `unknown`ı iyi habere çevirmek olurdu.
+#
+# ⚠ TEK ANLIK GÖRÜNTÜ YETMEZ — ÖLÇÜLMÜŞ ISINMA SÜRESİ (2026-08-22):
+#   · activeMission heartbeat'i `setInterval(pollPrices, 5000)` ile yazılır →
+#     ilk yazım süreç ayağa kalktıktan ~5sn SONRA (öncesinde anahtar YOK).
+#   · liquidationWatcher heartbeat'i `market:price_update` pub/sub mesajında
+#     yazılır → Binance akışı yeniden bağlanana kadar hiç yazılmaz.
+#   · `checkHeartbeat` eşiği 15sn, redis TTL 10sn.
+# Yani `pm2 restart` + `sleep 4` anında worker'lar SAĞLIKLIYKEN bile
+# `missing` görünür. Worker beyaz-listesi yeni geldiğine göre tek atışlık
+# okuma HER DEPLOY'U rollback'e sokardı — kapıyı zamanlamaya bırakmak
+# yanlış-yeşil kadar zararlı bir yanlış-kırmızı üretirdi.
+# Bu yüzden: SINIRLI bekleme. Yeşile dönene kadar oku, dönmezse SON gövdenin
+# hükmü geçerlidir (gerçek `db:error` 66sn sonra da kırmızıdır).
+SAGLIK_MAX_DENEME=11
+SAGLIK_BEKLE_SN=6
 sleep 4
-# Kapı mantığı AYRI dosyada çünkü inline hâli SINANAMAZDI (bkz. 1.6/6).
-# ⚠ Dosya yoksa sessizce devam etmek en kötüsü olurdu: dist takas edilmiş ve
-# pm2 restart edilmiş durumda, sağlık ise HİÇ denetlenmemiş olur. Açıkça dur.
-HUKUM_DOSYA="$(dirname "$0")/lib/health-verdict.sh"
-if [ ! -f "$HUKUM_DOSYA" ]; then
-  echo "!! health-verdict.sh YOK ($HUKUM_DOSYA) — sağlık denetlenemez."
-  echo "!! Sunucuda eski sürüm olabilir; git pull'un geçtiğini doğrula."
-  exit 1
-fi
-# shellcheck source=lib/health-verdict.sh
-. "$HUKUM_DOSYA"
-SAGLIK=$(curl -s -m 10 http://localhost:3000/health || true)
-# Soğuk gövde ("denetim henüz koşmadı") ne kırmızı ne yeşildir — taze oku.
-if saglik_soguk_mu "$SAGLIK"; then
-  sleep 6
-  TAZE=$(curl -s -m 10 http://localhost:3000/health || true)
-  [ -n "$TAZE" ] && SAGLIK="$TAZE"
-fi
+SAGLIK=""
+SAGLIK_CIKTI=""
+DENEME=0
+while true; do
+  DENEME=$((DENEME + 1))
+  SAGLIK="$(curl -s -m 10 http://localhost:3000/health || true)"
+  SAGLIK_KOTU_TUR=0
+  # Ara turların çıktısı BASTIRILMAZ, BİRİKTİRİLİR: her turda uyarı basmak
+  # ekranı doldurup son hükmü gizlerdi. Yalnız SON turun hükmü basılır.
+  SAGLIK_CIKTI="$(saglik_hukmu "$SAGLIK" 2>&1)" || SAGLIK_KOTU_TUR=1
+  # Soğuk gövde ("denetim henüz koşmadı") ne kırmızı ne yeşildir — taze oku.
+  if [ "$SAGLIK_KOTU_TUR" -eq 0 ] && ! saglik_soguk_mu "$SAGLIK"; then
+    break
+  fi
+  if [ "$DENEME" -ge "$SAGLIK_MAX_DENEME" ]; then
+    break
+  fi
+  echo "   · sağlık henüz yeşil değil (tur $DENEME/$SAGLIK_MAX_DENEME) — ${SAGLIK_BEKLE_SN}sn bekleniyor"
+  sleep "$SAGLIK_BEKLE_SN"
+done
 echo "$SAGLIK"
-SAGLIK_KOTU=0
-saglik_hukmu "$SAGLIK" || SAGLIK_KOTU=1
+if [ -n "$SAGLIK_CIKTI" ]; then echo "$SAGLIK_CIKTI"; fi
+if [ "$SAGLIK_KOTU_TUR" -ne 0 ]; then
+  echo "!! Sağlık $DENEME turda yeşile dönmedi (~$((DENEME * SAGLIK_BEKLE_SN))sn)."
+  SAGLIK_KOTU=1
+fi
+
+# ── S6b: pm2 SÜREÇ KANITI (pencere) ──────────────────────────────────────────
+# Heartbeat yeşil olsa BİLE sorulur: `/health`in OR mantığı worker sürecinin
+# ölümünü HTTP 200'de saklayabiliyor. Burada iki şey ölçülür:
+#   1. süreç `online` mu (hiç ayağa kalkmadıysa yakalanır),
+#   2. taban `restart_time` ARTMIŞ mı (kalktı ama pencerede tekrar öldü —
+#      ecosystem.config.js `min_uptime`/`restart_delay` ile bu 5-15sn'de görünür).
+if [ -n "$WORKER_JS" ]; then
+  echo "== S6b pm2 süreç kanıtı (pencere) =="
+  PM2_JLIST_SON="$(pm2 jlist 2>/dev/null || true)"
+  pm2_worker_hukmu "$PM2_JLIST_SON" "$WORKER_JS" "$WORKER_TABAN" || SAGLIK_KOTU=1
+fi
 
 if [ "$SAGLIK_KOTU" -ne 0 ]; then
   echo ""
