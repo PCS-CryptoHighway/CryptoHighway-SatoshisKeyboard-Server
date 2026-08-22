@@ -699,7 +699,17 @@ export const closeAllActiveMissions = async (
   }
 };
 
-const processBulkClose = async (userId: string, positions: ActiveMission[], reasonCode: string, source?: DeploymentSource) => {
+/**
+ * ⚠ EXPORT TEST İÇİNDİR ve gerekçesi ölçüldü: yarışı `Promise.all` ile
+ * kurmak DETERMİNİSTİK DEĞİL. Ölçüm (2026-08-22): tek pozisyonlu eşzamanlı
+ * senaryo çift-ödeme mutasyonunu KAÇIRDI (iki `$transaction` DB kilidinde
+ * sıralandı), üç pozisyonlu yakaladı. Yani zamanlamaya bırakılan test
+ * yeşil kalıp hiçbir şey kanıtlamıyordu ([[feedback-vakum-basari]]).
+ * Aynı `positions` dizisiyle iki kez çağırmak, "iki akış aynı OPEN kümesini
+ * okudu" durumunun TAM karşılığıdır ve kilit zamanlamasına bağlı değildir.
+ * Üretim yolu bu export'u kullanmaz — tek çağıranı `closeAllActiveMissions`.
+ */
+export const processBulkClose = async (userId: string, positions: ActiveMission[], reasonCode: string, source?: DeploymentSource) => {
   const symbols = Array.from(new Set(positions.map(p => p.symbol)));
   const priceMap = await measuredPriceMap(symbols, 'bulkClose');
 
@@ -731,9 +741,62 @@ const processBulkClose = async (userId: string, positions: ActiveMission[], reas
 
   if (calculatedPositions.length === 0) return [];
 
+  // 🔴 ÇİFT TEMİNAT İADESİ — SIRA VE YÜKLEM (2026-08-22)
+  //
+  // Bu blok şunu yapıyordu: (1) refund'ları TOPLU yatır, (2) pozisyonları
+  // `tx.activeMission.update({ where: { id } })` ile KOŞULSUZ kapat.
+  // Açık pozisyonlar transaction'ın DIŞINDA okunuyor (`closeAllActiveMissions`
+  // → `findMany({ status: OPEN })`), yani iki eşzamanlı "hepsini kapat"
+  // isteği AYNI kümeyi görür. İkisi de iade yatırır; ikincinin `update`i
+  // aynı satırı aynı değerlerle yeniden yazar ve BAŞARILI olur — hiçbir iz
+  // bırakmadan. Teminat pozisyon açılırken BİR KEZ çekilmişti, İKİ KEZ
+  // iade ediliyordu: pozisyon başına tam `baseEnergy + finalPnl` yoktan
+  // para. N eşzamanlı istek = N kat. Harvest yolundaki `settledP1x` gibi
+  // kendini düzelten bir mahsup bu yolda YOK.
+  //
+  // İKİZ KURALI: aynı dosyadaki tekli yol (`closeActiveMission`) bunu
+  // DOĞRU yapıyor — `updateMany({ where: { id, userId, status: OPEN } })`
+  // + `if (count === 0) throw`. Depo doğru deseni biliyordu; toplu yol
+  // ondan ayrı yazılmış ve yüklemi taşımıyordu.
+  //
+  // Düzeltme iki parçalı:
+  //   1. SIRA TERS ÇEVRİLDİ — önce koşullu kapatma, sonra iade. İade artık
+  //      yalnız kapatmayı GERÇEKTEN kazanan pozisyonlar için hesaplanır.
+  //   2. Kaybeden pozisyon ATLANIR, transaction düşürülmez. Tekli yol
+  //      `throw` edebilir (tek bir şey ister); toplu yolda tek bir yarış
+  //      kaybı yüzünden diğer N-1 kapanışı geri almak bir ÇIKMAZ üretirdi
+  //      ("hepsini kapat" hiç çalışmayan bir tuşa dönerdi).
+  const kapananlar: typeof calculatedPositions = [];
+
   await prisma.$transaction(async tx => {
+    // Transaction yeniden denenirse eski turun kalıntısı sayılmasın.
+    kapananlar.length = 0;
     const refundByPool = new Map<MemoryCorePool, Decimal>();
+
     for (const item of calculatedPositions) {
+      const kapandi = await tx.activeMission.updateMany({
+        where: {
+          id: item.original.id,
+          userId,
+          status: ActiveMissionStatus.OPEN,
+        },
+        data: item.updates,
+      });
+
+      if (kapandi.count === 0) {
+        // Başkası (eşzamanlı istek · likidasyon · TP/SL) zaten kapattı ve
+        // iadesini O yaptı. Sessiz geçilmez — sayılabilir olsun diye loglanır.
+        logger.warn('bulkClose.alreadyClosed', {
+          userId,
+          positionId: item.original.id,
+          symbol: item.original.symbol,
+          reason: reasonCode,
+          not: 'iade YAPILMADI — çift ödeme kapısı tuttu',
+        });
+        continue;
+      }
+
+      kapananlar.push(item);
       if (item.refundAmount.lte(0)) continue;
       const pool = getPoolByDeploymentSource(item.original.source);
       const current = refundByPool.get(pool) ?? new Decimal(0);
@@ -748,21 +811,17 @@ const processBulkClose = async (userId: string, positions: ActiveMission[], reas
         pool,
       });
     }
-
-    for (const item of calculatedPositions) {
-      await tx.activeMission.update({
-        where: { id: item.original.id },
-        data: item.updates,
-      });
-    }
   });
+
+  // Kapanmayan pozisyon için olay yayınlanmaz, bildirim gitmez, TME işlemez.
+  if (kapananlar.length === 0) return [];
 
   const redisPromises: Promise<number>[] = [];
   const leaderboardJobs: { name: string; data: LeaderboardJobPayload; opts?: BulkJobOptions }[] =
     [];
   const nowIso = new Date().toISOString();
 
-  calculatedPositions.forEach(item => {
+  kapananlar.forEach(item => {
     const finalPosition = { ...item.original, ...item.updates };
 
     const redisPayload = JSON.stringify({
@@ -794,7 +853,7 @@ const processBulkClose = async (userId: string, positions: ActiveMission[], reas
 
   Promise.all(redisPromises).catch(err => logger.error('Bulk close redis publish error', { err }));
 
-  const notificationPayloads = calculatedPositions.map(item => ({
+  const notificationPayloads = kapananlar.map(item => ({
     userId: item.original.userId,
     topic: NotificationTopic.TRADE,
     templateKey: 'trade_position_closed',
@@ -813,7 +872,8 @@ const processBulkClose = async (userId: string, positions: ActiveMission[], reas
 
   logger.info('bulkClose.success', {
     userId,
-    count: calculatedPositions.length,
+    count: kapananlar.length,
+    atlanan: calculatedPositions.length - kapananlar.length,
     reason: reasonCode,
   });
 
@@ -822,12 +882,12 @@ const processBulkClose = async (userId: string, positions: ActiveMission[], reas
   // (pozisyon başına tick YOK — aksi hâlde tek tıkla N karar yazılırdı).
   // Yalnız MANUAL kapanışlar sayılır: source === MISSION ise üretilen
   // closeReason SIGNAL_CLOSE'dur ve hiç tick yoktur.
-  const movementCount = calculatedPositions.filter(item =>
+  const movementCount = kapananlar.filter(item =>
     isMovementCloseReason(item.updates.closeReason),
   ).length;
   if (movementCount > 0) {
     void tickTme(userId, 'POSITION_CLOSE', { volume: movementCount, crestSteps: 1 });
   }
 
-  return calculatedPositions.map(c => ({ ...c.original, ...c.updates }));
+  return kapananlar.map(c => ({ ...c.original, ...c.updates }));
 };
