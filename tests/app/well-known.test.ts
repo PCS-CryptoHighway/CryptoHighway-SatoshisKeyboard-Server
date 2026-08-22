@@ -290,12 +290,33 @@ describe('AASA — D. AUTH`SUZLUK (gerçek app, iki durumlu mandal)', () => {
       return `${kod.slice(0, kesim)}\n${MOUNT_SATIRI}\n${kod.slice(kesim)}`;
     };
 
-    it('🔴 VAKUM: dedektör GERÇEK kaynakta -1 diyor (bugün mount YOK)', () => {
-      expect(MOUNT_KONUMU).toBe(-1);
+    // 🔴 BU BLOK 2026-08-22'DE GÜNCELLENDİ — VE SEBEBİ KAYDA DEĞER.
+    // Test yazıldığında mount HENÜZ YOKTU; o yüzden vakum çapası
+    // `expect(MOUNT_KONUMU).toBe(-1)` — yani "bugün mount YOK" — diye
+    // çivilenmişti. Mount inince test KIRILDI. Bu bir kusur değil, testin
+    // işini yapmasıydı: çapa artık gerçeği yansıtmıyordu.
+    //
+    // ⚠ Ders: bir testin vakum çapası, o günün DURUMUNU değil DEDEKTÖRÜN
+    // ÇALIŞTIĞINI kanıtlamalı. Duruma çapalanan test, durum düzelince
+    // yalancı kırmızı verir ve düzeltmeyi cezalandırır.
+    // Çapa artık sentetik "mount YOK" metnine bağlı — gerçek kaynağın
+    // bugünkü hâline değil.
+
+    it('🔴 VAKUM: dedektör mount YOKKEN -1 diyor (sentetik, duruma çapasız)', () => {
+      const mountsuz = appKodu.split('\n').filter(l => !l.includes(MOUNT_SATIRI)).join('\n');
+      expect(mountsuz).not.toContain(MOUNT_SATIRI); // mutasyon gerçekten kuruldu
+      expect(mountKonumu(mountsuz)).toBe(-1);
+    });
+
+    it('🔴 GERÇEK KAYNAK: mount VAR ve auth`tan ÖNCE', () => {
+      // Kalemin asıl iddiası budur; sentetik değil, diskteki app.ts.
+      expect(MOUNT_KONUMU).toBeGreaterThanOrEqual(0);
+      expect(MOUNT_KONUMU).toBeLessThan(appKodu.indexOf(AUTH_SATIRI));
     });
 
     it('DOĞRU mount (auth`tan ÖNCE) kuralı GEÇİYOR', () => {
-      const dogru = sentetikMount(appKodu, true);
+      const mountsuz = appKodu.split('\n').filter(l => !l.includes(MOUNT_SATIRI)).join('\n');
+      const dogru = sentetikMount(mountsuz, true);
       const m = mountKonumu(dogru);
       expect(m).toBeGreaterThanOrEqual(0);
       expect(m).toBeLessThan(dogru.indexOf(AUTH_SATIRI));
@@ -304,7 +325,8 @@ describe('AASA — D. AUTH`SUZLUK (gerçek app, iki durumlu mandal)', () => {
     it('YANLIŞ mount (auth`ın ARKASINA) kuralı KESİYOR', () => {
       // Kusurun canlı hâli: satır VAR, derleniyor, dosya "mount edilmiş"
       // görünüyor — ama Apple yine 401 alır. Var olmak anlamlı olmak değildir.
-      const yanlis = sentetikMount(appKodu, false);
+      const mountsuz = appKodu.split('\n').filter(l => !l.includes(MOUNT_SATIRI)).join('\n');
+      const yanlis = sentetikMount(mountsuz, false);
       const m = mountKonumu(yanlis);
       expect(m).toBeGreaterThanOrEqual(0);
       expect(m).toBeGreaterThan(yanlis.indexOf(AUTH_SATIRI));

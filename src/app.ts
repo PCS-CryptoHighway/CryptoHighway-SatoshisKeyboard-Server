@@ -35,6 +35,7 @@ import tradeRouter from './features/p2p/trade/trade.route';
 import { setupSwagger } from './core/config/swagger';
 import preRegistrationRouter from './features/pre-registration/pre-registration.route';
 import siteRouter from './features/app/site.route';
+import wellKnownRouter from './features/app/well-known.route';
 import { initEventConsumers } from './core/config/eventBus';
 import memoryCoreRouter from './features/memoryCore/memoryCore.route';
 import photonRouter from './features/photon/photon.route';
@@ -161,6 +162,14 @@ app.use(networkShieldLimiter);
 // düşmesin. Yalnız GET / yakalar, diğer route'ları gölgelemez.
 // Derin site sayfaları (/how · /honest · /founders) — landing '/' kökünü
 // aldığı için ÖNCE mount edilir; Express ilk eşleşeni kullanır.
+// 🔴 UNIVERSAL LINK — AASA BELGESİ AUTH'SUZ SERVİS EDİLMELİ (2026-08-22).
+// Ölçüldü: `/.well-known/apple-app-site-association` canlıda **HTTP 401**
+// dönüyordu. Dosya hiç yoktu, istek kökteki yolsuz `app.use(authenticator)`
+// katmanına düşüyor ve Bearer başlığı olmayan her istek reddediliyordu.
+// ⚠ Apple bu belgeyi ANONİM çeker — 401 alırsa universal link HİÇ KURULMAZ,
+// yani paylaşılan hiçbir https:// linki uygulamayı açamaz.
+// Bu yüzden `authenticator`dan ÖNCE ve site rotalarından da ÖNCE mount edilir.
+app.use('/', wellKnownRouter);
 app.use('/', siteRouter);
 app.use('/', landingRouter);
 app.use('/health', healthRouter);
