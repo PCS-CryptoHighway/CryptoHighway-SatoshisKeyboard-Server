@@ -985,7 +985,7 @@ Yetki düzeltmesi indikten sonra kanal + eşik yeniden tasarlanır.
 
 ---
 
-## 12 · ✅ **SEZON 3 PROD'DA — tek adım kaldı: ASC ürünü** (2026-08-23)
+## 12 · ✅ **SEZON 3 PROD'DA — ASC ürünü de HAZIR** (2026-08-23) → kalan iki komut **§14**
 
 > Reader devretti, uygulandı:
 > · `season_3` seed'lendi — **SCHEDULED · 100 kademe · 9'u item taşıyor ·
@@ -1140,6 +1140,70 @@ indirmiyor; büyük olasılıkla `xcode-select` düzelince kendi kendine iner.
 Düzelmezse Xcode'u bir kez GUI'de açman yeterli (o indirir).
 
 ---
+
+
+## 14 · 🔴 **SEZON 3 ZİNCİRİ — İKİ KOMUT, PROD YAZIMI** (2026-08-23)
+
+### NE
+Sezon 3'ün gelir hattındaki son iki halka. Zincirin geri kalanı **kapandı**:
+
+| Halka | Durum |
+|---|---|
+| ASC ürünü `com.cryptohighway.pack.hpremium.s3` | ✅ **READY_TO_SUBMIT** (inceleme görseli 1320×2868, Apple KABUL etti) |
+| Fiyat çizelgesi | ✅ $4.99 · USA · `manualPrices=1` |
+| `catalog-prices.config.ts` fiyatı | ✅ eklendi (yoksa geliri **0 USD** ölçülürdü) |
+| Ödül şeridi | ✅ FREE 50 (7.800 Gold) · PREMIUM 50 (17.400 Gold) · 9 kademe item |
+| Takvim zinciri | ✅ season_2 bitişi → season_3 başlangıcı **0.00 saat** |
+| `xpPerTier` | ✅ **400** (S2: 1000) ⇒ zirve 20.000 XP, S2'nin 50.000'i yerine |
+| **PackDefinition `active`** | 🔴 `false` — **komut 1** |
+| **SeasonDefinition `active`** | 🔴 `false` — **komut 2** |
+
+### NİYE SENDE
+İkisi de **prod veri yazımı** ve oturumumdaki otomatik kapı bunu engelledi
+(meşru bir kapı — zorlamadım). Komutların ikisi de **ön kontrollü**: önce
+yazmadan ne yapacaklarını basarlar.
+
+### ADIM ADIM
+Terminalde `!` ile çalıştırabilirsin (çıktı bu oturuma düşer):
+
+```
+! ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app 'cd /home/ubuntu/CryptoHighwayServer && set -a && . ./.env && set +a && ALLOW_ACTIVATE=1 npx tsx scripts/activate-t0-packs.ts'
+```
+
+Beklenen: `season_3__premium_pass` için *StoreProduct yaratıldı* +
+*PackDefinition.active=true yapıldı*, sonunda **`VİTRİN DENETİMİ: 0 ihlal`**.
+⚠ `season_launch_1__premium_pass` satırında **`⏭ ATLANDI: sezon ENDED`**
+yazmalı — bitmiş sezonun pass'i açılmaz (bugün eklenen kapı).
+
+Sonra:
+
+```
+! ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app 'cd /home/ubuntu/CryptoHighwayServer && set -a && . ./.env && set +a && ALLOW_WRITE=1 npx tsx scripts/open-season-3.ts'
+```
+
+Beklenen: dört ön koşul da `OK`, ardından **`AÇILDI: season_3.active = true`**.
+
+### DOĞRULAMA
+```
+! curl -s https://api.cryptohighway.app/health | python3 -m json.tool | grep -A4 '"season"'
+```
+`"status": "issues"` → **`"status": "ok"`** olmalı. Bugün 3 bulgu var ve
+ikisi bu iki komutla kapanıyor.
+
+### NİYE ŞİMDİ, DEVİRDEN 26 GÜN ÖNCE
+`season-rollover.job` devir gecesi **yalnız `status`ü** ACTIVE yapar,
+`active` bayrağına **DOKUNMAZ**. Bayrak kalkmazsa Sezon 3 devir gecesi
+ACTIVE olur ama **oyuncuya GÖRÜNMEZ** — Sezon 1'in sessiz sıfırı
+(61 ilerleme, 0 premium satış) birebir böyle oldu.
+Şimdi açmak **güvenli**: `getActiveSeason` dört kapılı
+(`status=ACTIVE` + `active=true` + `startsAt<=now` + `endsAt>now`) ve
+Sezon 3'ün penceresi **2026-09-18**'de açılıyor. Yani bugün hiçbir şey
+görünmez; yalnız devir gecesi hazır olur.
+
+### BANA NE SÖYLE
+Son satırı yapıştır (`0 ihlal` / `AÇILDI` / `/health` season bloğu). Bir şey
+kırmızı yanarsa da olduğu gibi yapıştır — script yarım bırakmaz, ön koşul
+eksikse yazmadan durur.
 
 ## ÖZET — **BURADA YAZMAZ, ÖLÇÜLÜR**
 
