@@ -45,6 +45,32 @@ async function temizle() {
   });
 }
 
+/**
+ * 🔴 ORTAM ÖN KOŞULU (2026-08-23) — "boşluk SÜRESİZ mi SÜRELİ mi" iddiası
+ * global bir sorguya dayanır.
+ *
+ * `processSeasonRollover` bütün `SeasonDefinition` tablosuna bakar, yalnız bu
+ * dosyanın fixture'larına değil. Yani BAŞKA bir süitin bıraktığı tek bir
+ * SCHEDULED sezon, "ardıl HİÇ YOK" senaryosunu sessizce "ardıl var, penceresi
+ * açılmamış"a çevirir ve test *devir mantığı bozuk* diye kırılır — oysa bozuk
+ * olan ORTAMDIR.
+ *
+ * Bu fiilen yaşandı: aynı test aynı kodla kırılıp geçti, tek değişen DB'nin o
+ * anki içeriğiydi, ve kırmızıyken deploy kapısını tetikledi ("13 > taban 11 —
+ * REGRESYONDUR"). *Kararsız test bir sinyaldir* ([[feedback-flaky-test-is-signal]]):
+ * burada sakladığı şey bir yarış değil, testler arası sızıntıydı.
+ *
+ * Çözüm sessizce atlamak DEĞİL — o, nöbeti vakuma çevirirdi. Ön koşul ölçülür
+ * ve ihlal edilirse SEBEBİYLE söylenir.
+ */
+async function yabanciZamanlanmisSezonlar(): Promise<string[]> {
+  const kayitlar = await prisma.seasonDefinition.findMany({
+    where: { status: 'SCHEDULED', code: { notIn: [KOD_ESKI, KOD_YENI] } },
+    select: { code: true },
+  });
+  return kayitlar.map(k => k.code);
+}
+
 async function kur() {
   await temizle();
   await prisma.seasonDefinition.create({
@@ -134,6 +160,23 @@ describe('Sezon devri — başarısızlık ve tekrar', () => {
     // devir "başarılı" biter ve Highway Pass sessizce kararır. `throw` bunu
     // yakalamaz — DURUM denetlenmeli. Sezon 1'in sessiz sıfırı tam bu şekildi.
     await prisma.seasonDefinition.delete({ where: { code: KOD_YENI } });
+
+    // ÖN KOŞUL: "ardıl HİÇ YOK" senaryosu ancak tabloda başka SCHEDULED
+    // sezon yokken kurulabilir (gerekçe `yabanciZamanlanmisSezonlar` başlığında).
+    // Kırıldığında okuyan kişi "devir bozuk" sanmasın diye sebep DEĞERİN
+    // İÇİNE yazılıyor: Jest'in `expect(value, message)` ikinci argümanı yok
+    // (o Vitest sözdizimi), o yüzden mesaj beklenen/alınan farkında görünür.
+    const yabanci = await yabanciZamanlanmisSezonlar();
+    expect({
+      ortamKirli: yabanci.length > 0,
+      yabanciSchedule: yabanci,
+      not: 'boşsa test anlamlı; doluysa BAŞKA SÜİT ARTIK BIRAKMIŞ — devir mantığı değil ORTAM bozuk',
+    }).toEqual({
+      ortamKirli: false,
+      yabanciSchedule: [],
+      not: 'boşsa test anlamlı; doluysa BAŞKA SÜİT ARTIK BIRAKMIŞ — devir mantığı değil ORTAM bozuk',
+    });
+
     const spy = jest.spyOn(logger, 'error').mockImplementation(() => undefined as never);
 
     await processSeasonRollover(SIMDI);

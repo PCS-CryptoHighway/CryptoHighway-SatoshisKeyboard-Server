@@ -136,8 +136,25 @@ describe('katalog fiyat aynası — kapsam nöbeti (repo tabanlı)', () => {
     //
     // Doğru iddia: bir gün satılabilecek her paketin ürün satırı SEED'DE
     // olmalı. Karanlığı `status` belirler — ALTYAPI EKSİĞİ belirlemez.
+    // 🔴 KAPSAM İKİZİNDEN GERİ KALMIŞTI (2026-08-23).
+    //
+    // Bir alttaki komşu test (*"haritadaki fiyat veritabanıyla AYNI"*) kendi
+    // sorgusunu `startsWith: 'com.cryptohighway.'` ile daraltıyor ve gerekçesi
+    // yazılı: *"`com.test.*` öneki bu depoda fixture konvansiyonudur"*. Bu
+    // test o daraltmayı ALMAMIŞTI → başka bir süitin bıraktığı fixture
+    // paketleri "seed'de YOK" diye sayıyordu.
+    //
+    // Somut zarar ÖLÇÜLDÜ: aynı test aynı kodla 7/7 → 6/7 → 7/7 döndü, tek
+    // değişen DB'nin o anki içeriğiydi. Ve kırmızıyken deploy kapısını
+    // tetikledi (*"13 > taban 11 — REGRESYONDUR"*), yani ilgisiz bir
+    // fixture artığı bir sürümü durdurdu. Bir nöbet, ölçtüğü şeyden başka
+    // bir şeye tepki veriyorsa nöbet değildir.
+    //
+    // Bu, tek yerde kapatılan kusurun ikizinde yaşamasının birebir örneği
+    // ([[feedback-ikiz-ekran]]): iki komşu test, aynı dosya, farklı kapsam.
     const seedKumesi = new Set(seedUrunler.map(x => x.appleProductId));
     const packler = await prisma.packDefinition.findMany({
+      where: { appleProductId: { startsWith: 'com.cryptohighway.' } },
       select: { key: true, appleProductId: true },
     });
     if (packler.length === 0) {
