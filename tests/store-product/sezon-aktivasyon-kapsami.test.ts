@@ -91,6 +91,23 @@ describe('sezon aktivasyon kapsamı — her sezon YENİ SKU ritmi', () => {
     expect(eksik).toEqual([]);
   });
 
+  it('🔴 aktivasyon BİTMİŞ sezonun pass\'ini geri açmaz (ENDED kapısı)', () => {
+    // Sezon 3 için koşmaya hazırlanırken ön kontrol, ENDED olan Sezon 1'in
+    // pass'i için de "active=true yapılacak" dedi. O paketin kapalılığı bir
+    // KARAR (`season.service.ts`: *"bitmiş sezonun paketi devirde
+    // active:false yapılır"*), eksiklik değil. Açılsaydı StoreKit
+    // kataloğunda satılabilir bir ürün doğar, arşiv şeridi idempotent grant
+    // yüzünden hiçbir şey teslim etmezdi: oyuncu öder, hiçbir şey almaz.
+    //
+    // iOS'un `premiumPurchasable: !isArchived` koruması TEK KATMAN olamaz —
+    // aktivasyon aletinin kendisi de bilmek zorunda.
+    expect(aktivasyonKaynak).toMatch(/__premium_pass\$?\//); // desen ayrıştırılıyor
+    expect(aktivasyonKaynak).toContain("seasonDefinition.findUnique");
+    expect(aktivasyonKaynak).toContain("'ENDED'");
+    // Ve ölçülemeyen sezon SESSİZCE geçilmez:
+    expect(aktivasyonKaynak).toMatch(/ÖLÇÜLEMEDİ[\s\S]{0,200}continue/);
+  });
+
   it('sezon paketleri KARANLIK doğar (açılış bir karardır, tohumun yan etkisi değil)', () => {
     // Bir sezon paketi seed'den `active: true` doğarsa, yeni kurulan her
     // ortam gelecekteki sezonun pass'ini bugünden satılabilir gösterir.

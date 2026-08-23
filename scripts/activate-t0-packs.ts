@@ -63,6 +63,41 @@ async function main() {
     }
     console.log(`\n[${key}] apple=${pack.appleProductId} price=$${pack.priceUsd} active=${pack.active}`);
 
+    // 🔴 BİTMİŞ SEZONUN PASS'İ GERİ AÇILMAZ (2026-08-23, koşulmadan önce yakalandı).
+    //
+    // Bu liste sezon paketlerini KÖR biçimde açıyordu. Sezon 3 için koşmaya
+    // hazırlanırken ön kontrol `season_launch_1__premium_pass` (ENDED sezon)
+    // için de "[dry] active=true yapılacak" dedi — yani rutin bir aktivasyon,
+    // BİTMİŞ bir sezonun pass'ini satılabilir hâle getirecekti.
+    //
+    // O paketin kapalılığı bir EKSİKLİK DEĞİL, bir KARAR: `season.service.ts`
+    // birebir yazıyor — *"bitmiş sezonun paketi devirde `active: false`
+    // yapılır"*. iOS tarafı `premiumPurchasable: !isArchived` ile korunuyor,
+    // ama koruma TEK KATMAN olamaz: paket açılırsa StoreKit kataloğunda
+    // satılabilir bir ürün doğar ve arşiv sezonun şeridi idempotent grant
+    // yüzünden hiçbir şey teslim etmez — oyuncu öder, karşılığında hiçbir şey
+    // almaz. Bu, `hpremium` ailesinde bir kez yaşanmış Consumable hatasının
+    // aynı sınıfı.
+    //
+    // Kural: `<code>__premium_pass` paketleri YALNIZ sezonu ENDED değilken
+    // açılır. Ölçülemezse açılmaz — sessizce geçmek yanlış yöne düşmektir.
+    const sezonEki = key.match(/^(.+)__premium_pass$/);
+    if (sezonEki) {
+      const sezon = await prisma.seasonDefinition.findUnique({
+        where: { code: sezonEki[1] },
+        select: { status: true, endsAt: true },
+      });
+      if (!sezon) {
+        console.error(`  🔴 ÖLÇÜLEMEDİ: '${sezonEki[1]}' sezonu yok — atlanıyor (körlemesine açılmaz).`);
+        continue;
+      }
+      if (sezon.status === 'ENDED') {
+        console.log(`  ⏭  ATLANDI: sezon ENDED (${sezon.endsAt.toISOString()}) — bitmiş şerit satılamaz.`);
+        continue;
+      }
+      console.log(`  · sezon durumu ${sezon.status} — açılabilir`);
+    }
+
     const existingSp = await prisma.storeProduct.findUnique({
       where: { appleProductId: pack.appleProductId },
     });
