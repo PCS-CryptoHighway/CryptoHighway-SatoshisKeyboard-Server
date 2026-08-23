@@ -89,7 +89,18 @@ async function main() {
   const after = await prisma.topUp.findUniqueOrThrow({ where: { id: target.id } });
   console.log(`DOĞRULAMA: amount = ${after.amount}`);
 
-  printStorefrontFollowups(after.amount);
+  // 🔴 `.toNumber()` ŞART — ve bu bir stil tercihi değil, ÖLÇÜLMÜŞ bir kusur.
+  // `after.amount` bir Prisma `Decimal`'dir ve `Decimal.toLocaleString(locale)`
+  // locale argümanını TAMAMEN YOK SAYAR:
+  //     Decimal(7500).toLocaleString('en-US') === "7500"   ← ayraç YOK
+  //     Decimal(7500).toLocaleString('de-DE') === "7500"   ← TR ile EN AYNI
+  //     (7500)       .toLocaleString('en-US') === "7,500"
+  //     (7500)       .toLocaleString('de-DE') === "7.500"
+  // Yani bu satır, Reader'ın ASC'ye KOPYALAYACAĞI vitrin metnini biçimsiz ve
+  // iki dilde birbirinin aynısı basıyordu. Hata fırlatmıyor — sessizce yanlış
+  // çıktı üretiyor. tsc bunu görüyordu; `scripts/` tip denetiminin DIŞINDA
+  // olduğu için kimse okumadı. Kapı vardı, koşturulmuyordu.
+  printStorefrontFollowups(after.amount.toNumber());
 }
 
 /**

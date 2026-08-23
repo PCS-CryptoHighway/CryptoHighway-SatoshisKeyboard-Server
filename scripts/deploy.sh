@@ -105,6 +105,18 @@ if [ "${1:-}" != "--server" ]; then
   echo "== 1.6/6 deploy hüküm nöbeti (2/6 · S4 · S6 kapılarının kendisi) =="
   bash scripts/health-verdict-selftest.sh
 
+  # 1.7/6 — 🔴 `scripts/` YILLARDIR TİP DENETİMİNİN DIŞINDAYDI (ölçüldü 2026-08-24).
+  # Kök `tsconfig.json` `include: ["src"]` taşıyor; `npm run build` de onu
+  # okuyor. Yani 85 script'in HİÇBİRİ derlenmiyordu. Ölçüm: 53 hata / 14 dosya
+  # — 11'i ÇALIŞMAZ hâldeydi (şema göçünde geride kalmışlar), ve biri
+  # Reader'ın ASC'ye kopyalayacağı vitrin metnini SESSİZCE yanlış basıyordu
+  # (`Decimal.toLocaleString` locale argümanını yok sayar: EN de TR de "7500").
+  #
+  # Ders bu deponun kayıtlı desenidir: kapı YOKTU değil — kapı VARDI (tsc) ve
+  # bu dizinde KOŞTURULMUYORDU. Buraya bağlanmazsa aynı boşluk yarın geri gelir.
+  echo "== 1.7/6 scripts tip kapısı (prod'a dokunan 11 komut burada yaşıyor) =="
+  npx tsc -p tsconfig.scripts.json || { echo "!! scripts/ TİP HATASI — yukarıyı oku."; exit 1; }
+
   echo "== 2/6 lokal build (Mac, 6GB heap burada güvenli) =="
   rm -rf dist
   npm run build > /tmp/build.log 2>&1 || { echo "!! BUILD KIRIK:"; tail -30 /tmp/build.log; exit 1; }

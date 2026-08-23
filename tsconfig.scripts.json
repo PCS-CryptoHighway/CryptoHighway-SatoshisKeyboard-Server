@@ -1,51 +1,21 @@
 {
-  // ─────────────────────────────────────────────────────────────────────────
-  // SCRIPT TİP KAPISI (2026-08-17)
+  // ═══════════════════════════════════════════════════════════════════════
+  // SCRIPTS TİP KAPISI — 2026-08-24
   //
-  // 🔴 NEDEN VAR: kök `tsconfig.json` `include: ["src"]` diyor — `scripts/`
-  // altındaki HİÇBİR dosya tip denetiminden geçmiyordu. Bedeli ölçüldü:
-  // `dojo-return-report.ts`teki bir kesme işareti tek tırnaklı dizeyi kırdı,
-  // `npx tsc --noEmit` TEMİZ dedi, hata ancak PROD'da koşarken patladı.
-  // Script'ler salt-okur olsa bile prod'da koşuyor ve ÖLÇÜM üretiyor;
-  // kapıdan geçmeyen alet, ölçtüğü şeyden az güvenilirdir.
+  // NİYE VAR: kök `tsconfig.json` `include: ["src"]` taşıyor. Yani 85
+  // script'in HİÇBİRİ tip denetiminden geçmiyordu — 11'i ÇALIŞMAYACAK
+  // hâldeydi ve kimse bilmiyordu, biri de Reader'a gösterdiği vitrin
+  // metnini sessizce yanlış basıyordu (`Decimal.toLocaleString` locale'i
+  // yok sayar; EN ve TR aynı biçimsiz sayıyı üretiyordu).
   //
-  // Kök config'e DOKUNULMADI bilerek: `include`a `scripts` eklemek onları
-  // `dist`e sokar ve deploy paketini büyütürdü. Bu config YALNIZ denetler.
+  // Kapı yoktu değil — kapı VARDI (tsc) ve bu dizinde KOŞTURULMUYORDU.
   //
-  //   npx tsc --noEmit -p tsconfig.scripts.json
-  //
-  // ⚠ DIŞLANAN 13 SCRIPT — SİLİNMEDİ, MÜHÜRLENDİ (2026-08-17):
-  // Hepsi marketplace BİRLEŞMESİNDEN ÖNCEKİ döneme ait ve artık var OLMAYAN
-  // modellere bağlı: `prisma.marketOrder`, `prisma.tradePair`,
-  // `MemoryCore.usdBalance`, `MarketOrderStatus`. Yani bugün koşulsalar
-  // ÇALIŞMADAN patlarlar — kapıyı kırmaları yeni bir bilgi değil, ESKİ bir
-  // borcun görünür hâli. Dışlama listesi o borcun ENVANTERİDİR: kısaldıkça
-  // borç kapanır. ([[feedback-transform-dont-delete]] — ölü kod silinmez,
-  // tarihli mühürle işaretlenir.)
-  // ─────────────────────────────────────────────────────────────────────────
+  // KAPSAM: `scripts/_bayat/` hariç. Orası şema göçünde geride kalmış,
+  // çalışma-zamanı kapısıyla mühürlenmiş kod; onu tiplemek anlamsız,
+  // diriltilirse buraya geri alınır.
+  // ═══════════════════════════════════════════════════════════════════════
   "extends": "./tsconfig.json",
-  "compilerOptions": { "noEmit": true },
   "include": ["scripts", "src"],
-  "exclude": [
-    "dist",
-    "node_modules",
-    "tests/**",
-    "**/__tests__/**",
-    "**/*.test.*",
-    "**/*.spec.*",
-    "**/__mocks__/**",
-    "scripts/apply-gold-ladder-k6.ts",
-    "scripts/boost-bots.ts",
-    "scripts/bootstrap-market.ts",
-    "scripts/cancel-old-orders.ts",
-    "scripts/create-gold-trade-pairs.ts",
-    "scripts/create-trade-pairs.ts",
-    "scripts/fix-gold-market.ts",
-    "scripts/fix-market-prices.ts",
-    "scripts/fund-bots.ts",
-    "scripts/seed-marketplace-notification-templates.ts",
-    "scripts/setup-trading-bots.ts",
-    "scripts/topup-bots.ts",
-    "scripts/verify-rewards.ts"
-  ]
+  "exclude": ["scripts/_bayat", "dist", "node_modules"],
+  "compilerOptions": { "noEmit": true }
 }

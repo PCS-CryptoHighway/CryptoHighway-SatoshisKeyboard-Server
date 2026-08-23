@@ -19,6 +19,7 @@
     "kapi:asc": "set -a; [ -f secrets/asc-auth.env ] && . ./secrets/asc-auth.env; set +a; npx tsx scripts/asc-catalog-reconcile.ts",
     "build": "node --max-old-space-size=6144 ./node_modules/typescript/bin/tsc",
     "lint": "eslint . --ext .ts",
+    "typecheck:scripts": "tsc -p tsconfig.scripts.json",
     "lint:fix": "eslint . --ext .ts --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

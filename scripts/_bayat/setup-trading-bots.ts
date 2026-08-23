@@ -8,9 +8,35 @@
  * Example: npx ts-node scripts/setup-trading-bots.ts 50 5000 50000
  */
 
-import prisma from '../src/core/config/db';
+import prisma from '../../src/core/config/db';
 import { v4 as uuidv4 } from 'uuid';
 import { BotStrategy, Prisma } from '@prisma/client';
+// ═══════════════════════════════════════════════════════════════════════════
+// 🔴 BAYAT SCRIPT — KOŞMAZ. Bu kapı bilerek buradadır.
+//
+// Bu dosya şema göçünde geride kaldı: dayandığı Prisma modeli ya da alanı
+// artık YOK (MarketOrder · TradePair · MemoryCore.usdBalance · UserItem.level).
+// Silinmedi — dönüştürüldü. Ama koşulursa SESSİZCE yanlış davranmak yerine
+// burada DURUR: bayat bir script'in en tehlikeli hâli, yarısına kadar
+// çalışıp ardında yarım veri bırakmasıdır.
+//
+// NİYE FARK EDİLMEDİ: `tsconfig.json` `include: ["src"]` taşıyordu; yani
+// 85 script'in HİÇBİRİ tip denetiminden geçmiyordu. Kapı vardı — tsc —
+// ama bu dizinde hiç koşturulmuyordu.
+//
+// DİRİLTMEK İSTİYORSAN: `npx tsc -p tsconfig.scripts.json` koş, bu dosyanın
+// hatalarını oku, şemanın BUGÜNKÜ karşılığına bağla, sonra bu bloğu sil.
+// ⚠ Kapıyı silmek dosyayı çalışır YAPMAZ — tsc'yi yeşile boyamak yapar.
+// ═══════════════════════════════════════════════════════════════════════════
+if (!process.env.BAYAT_ONAY) {
+  console.error(
+    '\n🔴 BAYAT SCRIPT — KOŞMAZ.' +
+    '\n   Sebep: dayandığı Prisma modeli/alanı şemadan kalktı.' +
+    '\n   Önce onar (npx tsc -p tsconfig.scripts.json), sonra dosyanın' +
+    '\n   başındaki kapı bloğunu kaldır.\n',
+  );
+  process.exit(1);
+}
 
 const DEFAULT_BOT_CONFIG = {
   minQuantity: 1,

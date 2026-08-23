@@ -90,6 +90,9 @@ async function main() {
   const user1Email = `test_user_1_${Date.now()}@test.com`;
   const user1 = await prisma.user.create({
     data: {
+      // `User.id` şemada `@default` TAŞIMAZ — çağıranın vermesi gerekir.
+      // tsc bunu görüyordu; `scripts/` denetim dışı olduğu için okunmadı.
+      id: `test_user_1_${Date.now()}`,
       username: `test_user_1_${Date.now()}`,
       email: user1Email,
       status: 'ACTIVE',
@@ -113,6 +116,9 @@ async function main() {
   const user2Email = `test_user_2_${Date.now()}@test.com`;
   const user2 = await prisma.user.create({
     data: {
+      // `User.id` şemada `@default` TAŞIMAZ — çağıranın vermesi gerekir.
+      // tsc bunu görüyordu; `scripts/` denetim dışı olduğu için okunmadı.
+      id: `test_user_2_${Date.now()}`,
       username: `test_user_2_${Date.now()}`,
       email: user2Email,
       status: 'ACTIVE',
@@ -133,6 +139,8 @@ async function main() {
   const user3Email = `test_user_3_${Date.now()}@test.com`;
   const user3 = await prisma.user.create({
     data: {
+      // `User.id` şemada `@default` TAŞIMAZ — çağıran vermek zorunda.
+      id: `test_user_3_${Date.now()}`,
       username: `test_user_3_${Date.now()}`,
       email: user3Email,
       status: 'ACTIVE',
@@ -160,6 +168,8 @@ async function main() {
   // Re-create User 1
   const user1Reborn = await prisma.user.create({
     data: {
+      // `User.id` şemada `@default` TAŞIMAZ — çağıran vermek zorunda.
+      id: `test_user_1_reborn_${Date.now()}`,
       username: `test_user_1_reborn_${Date.now()}`,
       email: user1Email,
       status: 'ACTIVE',

@@ -1,10 +1,10 @@
 import { PrismaClient } from '@prisma/client';
-import { seedMarketplaceNotificationTemplates } from '../src/seed/notification-template.seed';
+import { seedNotificationTemplates } from '../src/seed/notification-template.seed';
 
 const prisma = new PrismaClient();
 
 async function main() {
-  const result = await seedMarketplaceNotificationTemplates(prisma);
+  const result = await seedNotificationTemplates(prisma);
   console.log('✅ Marketplace notification templates seeded', result);
 }
 

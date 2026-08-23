@@ -186,8 +186,14 @@ async function main() {
       `/v2/inAppPurchases/${iap.id}/appStoreReviewScreenshot`,
       'GET',
     );
-    const ad = durum.json?.data?.attributes?.assetDeliveryState;
-    const boyut = durum.json?.data?.attributes?.imageAsset;
+    // `json` alanı `{}` tiplenmişti; `as` ile SUSTURMAK yerine dar bir şekil
+    // beyan edilir — dış girdide tip DARALTILIR, susturulmaz.
+    const govde = durum.json as {
+      data?: { attributes?: { assetDeliveryState?: { state?: string; errors?: unknown[] };
+                              imageAsset?: { width?: number; height?: number } } };
+    } | undefined;
+    const ad = govde?.data?.attributes?.assetDeliveryState;
+    const boyut = govde?.data?.attributes?.imageAsset;
     if (ad?.state === 'COMPLETE') {
       console.log(`   ✅ YÜKLENDİ ve APPLE KABUL ETTİ (${boyut?.width}×${boyut?.height})`);
     } else if (ad?.state === 'FAILED') {
