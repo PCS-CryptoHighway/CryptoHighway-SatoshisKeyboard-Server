@@ -299,7 +299,16 @@ ALLOW_WRITE=1 npx tsx scripts/asc-resubmit.ts
 
 ---
 
-## 4f · 🔵 **TEK SORGU — kesirli P1X kaydı prod'da var mı?** (2026-08-21, envanter [463])
+## 4f · ✅ **KAPANDI — kesirli P1X kaydı YOK** (ölçüldü 2026-08-23)
+
+> **SONUÇ: `0|0|0|0|0|0`** — fiyat · rezerv · açık rezerv · teklif · kaldıraç ·
+> defter, altısı da sıfır. Sürüklenme hiç ısırmamış; kapı tamamen önleyici
+> çıktı, telafi gerekmiyor. Ölçüm `scripts/olcum-kesirli-p1x.ts` ile prod'da
+> koştu (salt-okur) ve script sunucudan silindi.
+>
+> *(Aşağısı tarihçe — Reader'a devredilmişti, devralındı ve kapandı.)*
+
+## 4f · 🗄 (arşiv) TEK SORGU — kesirli P1X kaydı prod'da var mı? (2026-08-21, envanter [463])
 
 **NE:** Bir SQL sorgusu koş, çıkan sayıyı bana söyle. Veri **değiştirmez**, salt-okur.
 
@@ -824,7 +833,29 @@ ilerlemiş; kademe eşiğini düşürmek onların tier'ını anında yükseltir 
 
 ---
 
-## 10 · ⚖ **MEVCUT 41 KULLANICININ PAZARLAMA İZNİ** (2026-08-22)
+## 10 · ✅ **SEÇENEK C UYGULANDI — rıza artık KANITLI** (2026-08-23)
+
+> **Reader: C.** Uygulandı ve prod'a indi. Çözüm veri değil **KAPI**:
+> `MarketingConsent` modeli (kim · ne zaman · hangi METNE · nereden ·
+> İYS'ye yüklendi mi · ret anı) ve `getEligibleUserIdsForCampaign` artık
+> `allowedTopics`e DEĞİL buna bakıyor.
+>
+> ⇒ 41 satırdaki açık bayrak **yerinde duruyor** ama kanıtsız olduğu için
+> gönderimi AÇMIYOR. Rıza geldiğinde kapı kendiliğinden açılır ve o kayıt
+> İYS'ye yüklenebilir hâldedir. Geriye dönük veri değiştirilmedi — A'nın
+> rızayı yok etmesi de B'nin kanıtsız rızayı sürdürmesi de olmadı.
+>
+> ⚠ **KALAN (ayrı iş, bende):** uygulama içi izin kartı (EN+TR) + İYS yükleme
+> ucu + ölçüm olayı. Kapı bugün KAPALI tarafta: hiçbir pazarlama iletisi
+> gitmez — ki bugüne dek zaten hiç gitmemişti (`NotificationCampaign` boş).
+> Geçmişe dönük sorun yok; ileriye dönük boşluk kapandı.
+>
+> Mutasyon kanıtlı (kapı kaldırıldı → 3 kırmızı · `revokedAt` filtresi
+> kaldırıldı → 1 kırmızı). Nöbet: `tests/notification/pazarlama-rizasi-kapisi.test.ts`.
+>
+> *(Aşağısı karar tarihçesi.)*
+
+## 10 · 🗄 (arşiv) MEVCUT 41 KULLANICININ PAZARLAMA İZNİ (2026-08-22)
 
 **NE:** Bugün doğan hesaplar artık pazarlamaya kapalı doğuyor (düzeltildi ve
 deploy edildi). Ama **daha önce** doğmuş kullanıcıların satırlarında
@@ -879,7 +910,17 @@ kişi kabul etti / kaç onay İYS'ye yüklendi.
 
 ---
 
-## 11 · ✅ **VIP LIFETIME — KARAR: KAZANILIR (A)** + 🔴 yetki sızıntısı
+## 11 · ✅ **YETKİ SIZINTISI PROD'DA ONARILDI** (2026-08-23)
+
+> `VIP Lifetime` planının `SUPER_ADMIN` rolü **`USER`a çevrildi**. Prod
+> doğrulaması: *"5 plan tarandı · yetkili rol atayan: **0**"*. Yerel test
+> 4/4 (seed tanımı + VERİTABANI + onarım dalı + vakum).
+> Taşıyan abonelik 0'dı, yani kimse etkilenmedi — ama "kazanılır" kararı tam
+> o yolu açacaktı.
+>
+> *(Aşağısı karar ve ölçüm tarihçesi.)*
+
+## 11 · 🗄 (arşiv) VIP LIFETIME — KARAR: KAZANILIR (A) + yetki sızıntısı
 
 > **Reader (2026-08-22):** *"VIP A"* → satılmaz, **kazanılır**.
 > Ve ayrıca: *"yetki işi sunucudan admin sinyalleri verilecek… super admin o
@@ -944,7 +985,37 @@ Yetki düzeltmesi indikten sonra kanal + eşik yeniden tasarlanır.
 
 ---
 
-## 12 · ✅ **SEZON 3 — ÖNERİ HAZIR** (Reader: *"sezon sen öner"*)
+## 12 · ✅ **SEZON 3 PROD'DA — tek adım kaldı: ASC ürünü** (2026-08-23)
+
+> Reader devretti, uygulandı:
+> · `season_3` seed'lendi — **SCHEDULED · 100 kademe · 9'u item taşıyor ·
+>   `xpPerTier=400`** · zincirleme BOŞLUKSUZ (season_2 bitişi → season_3
+>   başlangıcı arası **0.00 saat**)
+> · **Sezon 2'ye 9 kademe item eklendi** (claim edilmiş t1–t4 atlanmadı —
+>   onlar zaten item almayan kademelerdi; `deltaGold`a DOKUNULMADI)
+> · `season_3__premium_pass` PackDefinition yaratıldı ($4.99, `active=false`)
+>
+> 🔴 **AÇILIŞ SCRIPTİ KENDİNİ KORUDU:** *"AÇILMADI — 1 ön koşul eksik:
+> premium satılabilir"*. Pack `active=false` çünkü ASC'de
+> `com.cryptohighway.pack.hpremium.s3` ürünü YOK; aktif etmek ASC ürünü
+> olmadan bir satın alma butonu canlandırmak olurdu.
+>
+> ⚠ VE ROLLOVER `active`E DOKUNMAZ (ölçüldü): devir gecesi yalnız `status`
+> ACTIVE olur. `active=false` kalırsa Sezon 3 **oyuncuya görünmez** ve
+> Highway Pass hattı ikinci kez sessizce kararır. `/health` bugün tam bunu
+> söylüyor: *"ARDIL SEZON active=false — devir olsa bile oyuncuya GÖRÜNMEZ"*.
+>
+> ### 🔵 SENDE — TEK ADIM
+> ASC'de **`com.cryptohighway.pack.hpremium.s3`** ürününü yarat ($4.99,
+> **Non-Consumable**). Sonrası bende:
+> `ALLOW_ACTIVATE=1 npx tsx scripts/activate-t0-packs.ts` →
+> `ALLOW_WRITE=1 npx tsx scripts/open-season-3.ts`
+>
+> ⏱ Devir: **2026-09-18T21:13Z** (26 gün). Ufuk nöbeti 11 Eylül'de ağırlaşır.
+>
+> *(Aşağısı öneri ve ölçüm tarihçesi.)*
+
+## 12 · 🗄 (arşiv) SEZON 3 — ÖNERİ (Reader: *"sezon sen öner"*)
 
 ### 🔴 ÖNCE ÜÇ İDDİAM ÇÜRÜDÜ (ölçüm, prod salt-okur)
 
