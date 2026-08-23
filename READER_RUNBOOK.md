@@ -113,30 +113,19 @@ karşılığı bir yüzey daha kazandı.
 
 **Bu bölümden yeni iş çıkmaz.** Fiyat/içerik yeniden açılırsa Reader söyler.
 
-## 4 · [53] — 7 günlük ücretsiz deneme (Free Trial) açılsın mı?
+## 4 · ✅ **FREE TRIAL AÇILDI — 4/4 abonelik** (Reader, 2026-08-23)
 
-**NE:** Her aboneliğe App Store'un "7 gün ücretsiz dene" teklifini eklemek.
-Kodda `optional` işaretli, **açık değil**.
-
-**NİYE SENDE:** iki sebep — (1) ASC'de **introductory offer** kurulumu senin
-hesabında; (2) dönüşüm/iade dengesi bir ekonomi kararı ve elimizde D1/D7
-verisi **yok**.
-
-**ADIM ADIM (açılacaksa):**
-1. **App Store Connect** → uygulaman → **Subscriptions** → abonelik grubu.
-2. Bir abonelik seç → **Subscription Prices** altında **Introductory Offers**
-   → **+** → **Free Trial** → süre **1 week** → ülke: **All Countries**.
-3. Dört abonelik için tekrarla (Basic/Premium/Pro/Ultimate) — ya da yalnız
-   seçtiklerin için.
-
-**BANA NE SÖYLE:** *"free trial açıldı: <hangi kademeler>"* → ben istemci
-copy'sini (*"7 gün ücretsiz, sonra $X/ay"*) ve iptal yolunu yazarım.
-⚠ Apple 3.1.1 gereği fiyat + yenileme + iptal yolu **aynı ekranda** yazmak
-zorunda; o benim işim.
-
-**AÇMAMAK DA BİR KARAR:** *"trial yok"* de, kalemi kapatırım.
-
----
+> **KARAR: hepsi.** Reader ASC'de açtı; ben bağımsız doğruladım:
+>
+> ```
+> sub.basic     READY_TO_SUBMIT  trial ✅ FREE_TRIAL / ONE_WEEK
+> sub.premium   READY_TO_SUBMIT  trial ✅ FREE_TRIAL / ONE_WEEK
+> sub.pro       READY_TO_SUBMIT  trial ✅ FREE_TRIAL / ONE_WEEK
+> sub.ultimate  READY_TO_SUBMIT  trial ✅ FREE_TRIAL / ONE_WEEK
+> ```
+>
+> Nöbet zaten çiviliyor: `free_trial_parity` → *"4/4 abonelikte FREE_TRIAL
+> (free · P1W · ×1)"*. Yani biri sessizce kapatılırsa kapı kırmızı yanar.
 
 ## 4c · ✅ **ÇÖZÜLMÜŞ — belge bayattı (ölçüldü 2026-08-22)**
 
@@ -206,15 +195,12 @@ kutuna gelip başlıklarında `spf=pass` + `dmarc=pass` okunmalı.
 
 ---
 
-## 4b · ✅ **Billing Grace Period — 2026-08-17'de AÇILDI ve DOĞRULANDI**
+## 4b · ✅ **BILLING GRACE PERIOD AÇIK** (2026-08-17 + Reader teyidi 2026-08-23)
 
-> Apple'ın kendi cevabı: `optIn: true` (**production**) · `sandboxOptIn: true`
-> · `duration: SIXTEEN_DAYS` · `renewalType: ALL_RENEWALS`. Doğru kutucuk
-> seçilmiş — varsayılan `Only Sandbox` olsaydı gerçek müşteride hiçbir şey
-> değişmezdi.
-> ⚠ **AMA 4c kapanmadan işlemez:** grace'in bildirimi de aynı adrese gelir.
-
-*(aşağısı tarihsel kayıt)*
+> Açık ve teyitli. Ödemesi geçici olarak alınamayan abone, hizmetini
+> kaybetmeden önce Apple'ın verdiği süre içinde kartını düzeltebilir —
+> `scanExpiredGracePeriodsAndSuspend` cron'u o pencereyi bekler
+> (N-23'te onarıldı: telafi eden oyuncu artık kalıcı askıya alınmıyor).
 
 ## 4b-arşiv · Billing Grace Period ASC'de KAPALI
 
@@ -468,161 +454,148 @@ adı "multiplier" olduğu hâlde EKLENEN bir değerdir).
 GİRİYOR` (1.000 combo + level 10 ⇒ **1.700 P1X**). Düz çarpana çevrilirse o
 test 70.000 görüp kırılır.
 
-## 4j · 🔴 **YAYIN ÖNCESİ ZORUNLU KAPI — `npm run kapi:lfa-only`** (2026-08-22)
+## 4j · 🔴 **YAYIN GÜNÜ — 1. KOMUT** (`npm run kapi:lfa-only`)
 
-**NE:** Yayın butonuna basmadan ÖNCE tek komut koşulur:
+> 🔬 **BU BÖLÜM YENİDEN YAZILDI (2026-08-23) — Reader *"bunu anlamadım"* dedi
+> ve haklıydı.** Eski hâli "neden" ile başlayıp "ne yapacaksın"ı gömmüştü.
+> Bir runbook maddesi, okuyanın **ilk satırda ne yazacağını** bilmesiyle başlar.
+
+### TEK CÜMLE
+**Yayın butonuna basmadan önce şunu yaz, `EXIT=0` görmek istiyoruz:**
 
 ```
-npm run kapi:lfa-only
+cd ~/Documents/CryptoH1/CryptoHighwayServer && npm run kapi:lfa-only
 ```
 
-Çıkış **0** ise gate canlıda kapalıdır. Çıkış **1** ise iki şeyden biridir ve
-çıktı hangisi olduğunu açıkça yazar: `🔴 İHLAL` (bir uç canlıda açık) ya da
-`🔴 ÖLÇÜLEMEDİ` (bakılamadı — **temiz demek değildir**).
+### NE OLDUĞUNU 30 SANİYEDE
+Oyunda **beş uç** var ki bunlar açık kalırsa App Store bizi reddedebilir:
+`/offers` · `/trades` · `/v3/exchange` · `/v3/prompts` · `/photon`.
+İlk ikisi **gerçek kripto** para yolu (P2P) — Apple bunu oyun içinde yasaklıyor.
 
-**NİYE ÖNEMLİ:** `LFA_ONLY_LAUNCH` bayrağı beş ucu mount etmemeye yarıyor:
-`/offers` · `/trades` · `/v3/exchange` · `/v3/prompts` · `/photon`. İlk ikisi
-P2P para yolu (**ONCHAIN_IN** — gerçek kripto; App Store ban riski). Kodda
-bayrak güvenli varsayılanla duruyor (`process.env.LFA_ONLY_LAUNCH !== 'false'`)
-ve `tests/app/lfa-only-mount.test.ts` beş mount'un da gate arkasında olduğunu
-çiviliyor. **Ama bunların hepsi kod iddiasıdır.** Prod env'inde tek bir
-`LFA_ONLY_LAUNCH=false` satırı ya da eski bir process, aynı kodu gate AÇIK
-koşturur. Prod tarafında bugüne dek **hiçbir nöbet yoktu**.
+Bu uçlar `LFA_ONLY_LAUNCH` adlı bir bayrakla **kapalı** tutuluyor. Kodda kapalı
+ve testi var. **Ama kod bir iddiadır**: sunucunun `.env` dosyasında tek bir
+`LFA_ONLY_LAUNCH=false` satırı, aynı kodu kapılar AÇIK koşturur. Bu komut,
+canlı sunucuya gerçekten sorup kapalı olduğunu **kanıtlar**.
 
-### 🔴 BU KAPININ İLK TASARIMI ÖLÇÜLDÜ VE ÇÖPE GİTTİ
-
-İlk reçete *"token'sız curl at, 404 bekle"* diyordu. Canlıya salt-okur curl
-atıldı: beş ucun **hepsi 401** döndü — `/lfa` de, **hiç var olmayan uydurma bir
-yol da**. Sebep `src/app.ts`te görünüyor: `app.use(authenticator)` bu uçların
-hepsinden önce mount ediliyor, yani token'sız istek rotalamaya hiç varmıyor.
-Böyle bir kapı gate kapalıyken de açıkken de aynı 401'i görür — *aracın
-başarısızlığı başarısıyla aynı şekle sahiptir.* Bu yüzden ölçüm **kimlikli**
-yapılıyor ve kapı hüküm vermeden önce **kendini iki kez sınıyor**:
-
-- **VAKUM-1** — uydurma bir yol sorulur, **404 dönmeli**. Dönmezse "hepsi 404 =
-  temiz" okuması geçersizdir → `ÖLÇÜLEMEDİ`.
-- **VAKUM-2** — `GET /lfa/badge` sorulur, **200 dönmeli**. Dönmezse token
-  çürüktür → `ÖLÇÜLEMEDİ`. *(Reçetenin önerdiği `/lfa` kökü **bayat**:
-  `lfa.route.ts` yalnız `/badge` ve `/debug` tanımlar, kök mükemmel bir
-  token'la bile 404 döner.)*
-
-İkisi birlikte 404'ün DE 200'ün DE ulaşılabilir olduğunu kanıtlar; ancak o
-zaman "beş uç 404" gerçek bir ölçümdür.
-
-### ADIM ADIM
-
-1. Depo kökünde: `npm run kapi:lfa-only`
-2. Kimlik gerekiyor. Sıra şudur, ilki tutarsa gerisi denenmez:
-   - `CHW_ID_TOKEN=<firebase ID token> npm run kapi:lfa-only` (elinde token varsa)
-   - yoksa script kendisi mint eder: `secrets/firebase-admin-key.json` +
-     Firebase web API anahtarı (`FIREBASE_API_KEY` env → `.env` →
-     iOS `GoogleService-Info.plist`).
-3. Çıkış 1 ve metin `🔴 İHLAL` ise: sunucuda env düzeltilip `pm2 restart all`.
-   ```
-   ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app
-   cd /home/ubuntu/CryptoHighwayServer && nano .env   # LFA_ONLY_LAUNCH satırını SİL
-   pm2 restart all
-   ```
-   Satırı silmek yeterlidir — kod `'false'` DIŞINDAKİ her değeri "gate açık
-   kalsın" diye okur.
-
-### DOĞRULAMA
-
+### NE GÖRECEKSİN
 Beklenen son satır:
-
 ```
-== GATE KAPALI ve ÖLÇÜLDÜ == 5/5 uç 404 · 404 ulaşılabilir (VAKUM-1) · kimlik geçerli (VAKUM-2)
+== GATE KAPALI ve ÖLÇÜLDÜ ==  5/5 uç 404 · 404 ulaşılabilir · kimlik geçerli
 ```
 
-Kapının kendi hükmü dört senaryoyla sınandı (yerel taklit sunucu):
-her yola 401 → `ÖLÇÜLEMEDİ` · çürük token → `ÖLÇÜLEMEDİ` · gate kapalı →
-`exit 0` · `/offers` açık → `İHLAL exit 1`.
+Üç ihtimal:
+| Çıktı | Anlamı | Ne yapılır |
+|---|---|---|
+| `EXIT=0` + yukarıdaki satır | Kapılar kapalı, **yayına devam** | — |
+| `🔴 İHLAL` | Bir uç canlıda **AÇIK** | aşağıdaki düzeltme |
+| `🔴 ÖLÇÜLEMEDİ` | Bakılamadı — **temiz demek DEĞİL** | bana söyle |
+
+### İHLAL ÇIKARSA (düzeltme)
+```
+ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app
+cd /home/ubuntu/CryptoHighwayServer && nano .env
+# LFA_ONLY_LAUNCH satırını SİL, kaydet (Ctrl+O, Enter, Ctrl+X)
+pm2 restart all
+```
+Satırı **silmek** yeterli: kod, `false` dışındaki her değeri "kapalı kalsın"
+diye okur.
 
 ### BANA NE SÖYLE
+Son satırı ve `EXIT=` değerini yapıştır.
 
-Çıktının son satırını ve `EXIT=` değerini aynen yapıştır.
+<details><summary>🔧 Teknik ek — kapının kendi hikâyesi (okumak zorunda değilsin)</summary>
 
----
+İlk tasarım *"token'sız curl at, 404 bekle"* diyordu. Canlıya salt-okur curl
+atıldı: **beş ucun hepsi 401 döndü** — `/lfa` de, hiç var olmayan uydurma bir
+yol da. Sebep `src/app.ts`te: `app.use(authenticator)` bu uçlardan önce mount
+ediliyor, yani token'sız istek rotalamaya **hiç varmıyor**. Böyle bir kapı,
+gate kapalıyken de açıkken de aynı 401'i görür — *aracın başarısızlığı
+başarısıyla aynı şekle sahiptir*.
 
-## 4k · 🔴 **YAYIN ÖNCESİ ZORUNLU KAPI — `npm run kapi:asc`** (2026-08-22)
+Bu yüzden ölçüm **kimlikli** yapılıyor ve kapı hüküm vermeden önce kendini
+iki kez sınıyor: **VAKUM-1** uydurma bir yol sorar (404 dönmeli, yoksa
+"hepsi 404 = temiz" okuması geçersizdir) · **VAKUM-2** `GET /lfa/badge`
+sorar (200 dönmeli, yoksa token çürüktür). İkisi birlikte 404'ün DE 200'ün
+DE ulaşılabilir olduğunu kanıtlar.
 
-**NE:** Submission'a basmadan ÖNCE tek komut koşulur:
+Kimlik sırası: `CHW_ID_TOKEN=<token> npm run kapi:lfa-only` — yoksa script
+kendisi mint eder (`secrets/firebase-admin-key.json` + Firebase web API
+anahtarı). Dört senaryoyla sınandı: her yola 401 → ÖLÇÜLEMEDİ · çürük token
+→ ÖLÇÜLEMEDİ · gate kapalı → exit 0 · `/offers` açık → İHLAL exit 1.
+</details>
+
+## 4k · 🔴 **YAYIN GÜNÜ — 2. KOMUT** (`npm run kapi:asc`)
+
+> 🔬 **BU BÖLÜM DE YENİDEN YAZILDI (2026-08-23)** — aynı sebeple: komut
+> gömülüydü, gerekçe öndeydi.
+
+### TEK CÜMLE
+**Submission'a basmadan önce şunu yaz, `EXIT=0` görmek istiyoruz:**
 
 ```
-npm run kapi:asc
+cd ~/Documents/CryptoH1/CryptoHighwayServer && npm run kapi:asc
 ```
 
-**Çıkış 0 görülmeden submission YOK.** Çıkış 1 ise üç şeyden biridir ve çıktı
-hangisi olduğunu adıyla yazar: `🔴 ÖLÇÜLEMEDİ` (Apple'a bakılamadı — **temiz
-demek değildir**) · `HAYALET SKU`/`SATILAMAZ` (ASC ↔ repo ayrışması) ·
-`FİYATSIZ`/`ÖLÜ FİYAT` (fiyat kataloğu ayrışması).
+### NE OLDUĞUNU 30 SANİYEDE
+Satılan her ürünün **üç yerde birden** doğru olması gerekiyor:
 
-**NİYE SENDE:** Komut senin elinde koşar çünkü Apple kimliğine bağlıdır — ağ
-ve `secrets/asc-auth.env` ister. Bu yüzden `npm test`e **konulmadı**: ASC
-erişimi olmayan her makinede süiti kırmızıya çevirir, ve kırmızıya dönen kapı
-"gürültü" diye kapatılır. Yeri burasıdır: yayın gününün zorunlu adımı.
+1. **Apple'da** (App Store Connect) — ürün var mı, satılabilir mi
+2. **Bizim tohumumuzda** (`src/seed/`) — sunucu onu tanıyor mu
+3. **Fiyat kataloğunda** (`catalog-prices.config.ts`) — geliri ölçülebilir mi
 
-**NİYE ÖNEMLİ:** `scripts/asc-catalog-reconcile.ts` aylardır yazılıydı ve kendi
-kapısı sağlamdı (`process.exit(ihlal === 0 ? 0 : 1)`) — **ama hiçbir koşucuda
-yoktu.** Ölçüldü: adı depoda 5 yerde geçiyordu, **beşi de metin/yorum**; ne bir
-test, ne bir npm script, ne bir CI adımı çağırıyordu. Yani exit-1 verebilen bir
-kapı vardı ve kimse ona basmıyordu.
+Üçü ayrışırsa para sessizce kaybolur. Kayıtlı zarar tam buydu:
+`starter099` · `hpremium.s1` · `hpremium.s2` Apple'da **satılabilirken** fiyat
+haritasında **yoktu** — yeni kurulan her ortam bu üçünü `defaultPrice 0` ile
+doğuruyordu. İki taraf ayrı ayrı "temiz" görünüyordu.
 
-Kapı üç kaynağı karşılaştırır — Apple ASC · repo tohumu ·
-`catalog-prices.config.ts`. Üçüncüsü **bu turda eklendi**, çünkü kayıtlı zarar
-tam oradaydı: `pack.starter099` · `pack.hpremium.s1` · `pack.hpremium.s2`
-Apple'da satılabilirken fiyat haritasında **yoktu**; seeder de backfill de
-yalnız o haritayı gezdiği için yeni kurulan her ortam bu üçünü
-`defaultPrice 0 · P1X` doğuruyordu. İki taraf ayrı ayrı "temiz" görünürken para
-tarafı sessizce ayrışıyordu.
+Bu komut üçünü **aynı anda** karşılaştırır.
 
-> ⚠ Kapı fiyatın **değerini** karşılaştırmaz (ASC fiyat eşlemesi ülkeye göre
-> değişir, yanlış alarm kapıyı öldürür). **Varlık · durum · fiyat kaydının
-> varlığı** denetlenir.
-
-### 🔴 KAPININ KENDİ VAKUMU ÖLÇÜLDÜ VE KAPATILDI
-
-Çürük kimlikle koşturuldu: Apple tarafı boş dönüyor, repo tarafı hep dolu —
-kapı **24 UYDURMA ihlal** basıyordu (*"yerel tohumda VAR, Apple'da YOK"*,
-*"Apple bu SKU'yu HİÇ tanımıyor"*). Exit 1 doğruydu ama **teşhis uyduruktu**:
-ürünler Apple'da duruyordu, ölçüm yapılamamıştı. Artık boş/yarım liste
-`🔴 ÖLÇÜLEMEDİ` der ve durur.
-
-### ADIM ADIM
-
-1. Depo kökünde: `npm run kapi:asc`
-2. Kimlik komutun içinde: `secrets/asc-auth.env` otomatik source edilir
-   (dosya yoksa komut yine koşar ve `🔴 ASC_KEY_ID / ASC_ISSUER_ID yok` der —
-   sessiz 0 dönmez). Anahtar yenilenmesi gerekirse tarifi **§1**'de.
-3. Çıkış 1 ve metin `FİYATSIZ` ise: adı yazılan SKU
-   `src/features/store-product/catalog-prices.config.ts` içindeki
-   `USD_BY_APPLE_PRODUCT_ID` haritasına **ASC'deki gerçek fiyatıyla** eklenir.
-4. Çıkış 1 ve metin `SATILAMAZ`/`HAYALET SKU` ise: ASC ile `src/seed/`
-   tohumları ayrışmış — hangi tarafın haklı olduğu **karardır**, bana söyle.
-5. Çıkış 1 ve metin `🔴 ÖLÇÜLEMEDİ` ise: **hiçbir hüküm verilmemiştir.** Ağ ya
-   da anahtar. Düzelt, tekrar koş.
-
-### DOĞRULAMA
-
-Beklenen son satırlar (2026-08-22'de canlı Apple'a karşı birebir alındı):
-
+### NE GÖRECEKSİN
+Beklenen son satırlar:
 ```
 ═══ APPLE'DA 12 ÜRÜN · YERELDE 12 ÜRÜN · FİYAT KATALOĞUNDA 12 ÜRÜN
 ═══ MUTABAKAT TEMİZ — her ürün ÜÇ tarafta da var ve Apple satabilir durumda.
 EXIT=0
 ```
 
-Üç sayı **ayrı ayrı** basılır ama hüküm sayı eşitliğinden değil **küme
-farkından** verilir — "12 = 12" bir takası (bir SKU eklendi + bir SKU düştü)
-gizler. Kapı bu senaryoyla sınandı: sayı 12'de sabit tutulup küme takas
-edildi → `2 UYUŞMAZLIK · EXIT=1`, iki SKU da **adıyla** raporlandı; takas geri
-alındı → `EXIT=0`.
+Dört ihtimal:
+| Çıktı | Anlamı | Ne yapılır |
+|---|---|---|
+| `EXIT=0` | Üç taraf uyuşuyor, **submission'a bas** | — |
+| `FİYATSIZ` | Apple satabiliyor ama fiyat haritasında yok | **bana söyle** — tek satırlık düzeltme, ben yaparım |
+| `HAYALET SKU` / `SATILAMAZ` | ASC ile tohum ayrışmış | **bana söyle** — hangi tarafın haklı olduğu karardır |
+| `🔴 ÖLÇÜLEMEDİ` | Apple'a bakılamadı — **temiz demek DEĞİL** | ağ/anahtar; tekrar dene |
+
+### NİYE SENDE KOŞUYOR
+Komut Apple kimliğine bağlı (`secrets/asc-auth.env` otomatik okunur). Bu
+yüzden `npm test`e konulmadı: ASC erişimi olmayan her makinede süiti kırmızıya
+çevirirdi, ve **kırmızıya dönen kapı "gürültü" diye kapatılır.**
 
 ### BANA NE SÖYLE
+`APPLE'DA … ÜRÜN` satırını ve `EXIT=` değerini yapıştır.
 
-`═══ APPLE'DA … ÜRÜN` satırını ve `EXIT=` değerini aynen yapıştır.
+<details><summary>🔧 Teknik ek — bu kapı neden bugüne dek hiç basılmadı</summary>
 
----
+`scripts/asc-catalog-reconcile.ts` **aylardır yazılıydı** ve kendi kapısı
+sağlamdı (`process.exit(ihlal === 0 ? 0 : 1)`) — ama hiçbir koşucuda yoktu.
+Ölçüldü: adı depoda 5 yerde geçiyordu, **beşi de metin/yorum**. Ne bir test,
+ne bir npm script, ne bir CI adımı onu çağırıyordu. Yani exit-1 verebilen bir
+kapı vardı ve kimse ona basmıyordu.
+
+⚠ Kapı fiyatın **değerini** karşılaştırmaz (ASC fiyat eşlemesi ülkeye göre
+değişir; yanlış alarm kapıyı öldürür). Denetlenen: **varlık · durum · fiyat
+kaydının varlığı**.
+
+🔴 Kapının kendi vakumu da ölçüldü ve kapatıldı: çürük kimlikle koşturulunca
+Apple tarafı boş dönüyor, repo tarafı hep dolu — kapı **24 uydurma ihlal**
+basıyordu. Exit 1 doğruydu ama teşhis uyduruktu. Artık boş/yarım liste
+🔴 ÖLÇÜLEMEDİ der ve durur.
+
+Ve hüküm sayı eşitliğinden değil **küme farkından** verilir: "12 = 12" bir
+takası (bir SKU eklendi + bir SKU düştü) gizler. Bu senaryoyla sınandı —
+sayı 12'de sabit tutulup küme takas edildi → 2 UYUŞMAZLIK, iki SKU da adıyla
+raporlandı.
+</details>
 
 ## 📋 BENDE OLANLAR — TEK BAKIŞTA (2026-08-17, hepsi ÖLÇÜLDÜ)
 
@@ -701,72 +674,49 @@ Tek kelime yeter. Gerisini ölçer ve indiririm.
 
 ---
 
-## 5 · [52] — Hangi "hizmet" ürünleşecek?
+## 5 · ✅ **[52] KARAR VERİLDİ — iki Gold sink** (Reader, 2026-08-23)
 
-**NE:** İsim rozeti, ekstra kapasite, sosyal ayrıcalık gibi **güç vermeyen**
-şeyleri satılabilir hâle getirmek.
+> **KARAR:**
+> · **Vitrin slotu +1** → **1.000 Gold**
+> · **İsim rengi** → **500 Gold**
+>
+> İkisi de **Gold ile alınır** (USD SKU YOK) — yani doktrin hatlarıyla aynı
+> sınıf: *oyunun en büyük Gold sink'i*. Bu, `feedback_icerik_kazanimla_gelir`
+> ile uyumlu: satış istisna, kazanım kural.
+>
+> ⚙ **Uygulama bende.** Ölçülecekler: mevcut vitrin slot tavanı · isim rengi
+> için var olan bir alan var mı · ikisinin de `MemoryCoreTransaction` üzerinden
+> düşmesi (bakiye tek kapıdan) · idempotency.
 
-**NİYE SENDE:** *"hangi hizmet, hangi bedelle"* — bu ürün tanımı; motor
-fiyat/kapsam icat edemez.
+## 6 · ✅ **[66] + [199] KARAR VERİLDİ** (Reader, 2026-08-23)
 
-**ADIM ADIM:** tıklama yok. Bana **bir satır** yaz, örn:
-> `[52] = isim rengi 500 Gold · vitrin slotu +1 1.000 Gold · rozet YOK`
+> · **[199] = KALSIN** — mevcut hâl korunur.
+> · **[66] = `KEEPER` · `RUSHER` · `BREAKER`** — üç kimlik hattının adları.
+>
+> ⚙ **Uygulama bende.** Bu adlar [K] sınıfıdır (çevrilmez, `glossary_naming`
+> kuralı) ve kazanılan unvanlardır — satılmaz.
 
-Ya da: `[52] = şimdilik yok` → kalemi kapatırım.
+## 7 · ✅ **[65] PORTRELER ONAYLANDI** (Reader, 2026-08-23)
 
-**DOĞRULAMA:** karar gelince ben SKU'yu, seed'i, kalkan kaydını ve mağaza
-kartını yazarım; sen yalnız ASC'de ürünü yaratırsın (adım 1'deki gibi,
-ekran akışını o zaman yazarım).
+> **Onaylanan sıra:** `P0 → P1 → R1, R3, R4 → R2 → FAZ 0 → FAZ 1 → [onay] →
+> portreler`.
+>
+> ⚙ **Uygulama bende**, ama ⚠ `feedback_money_in` sınırı geçerli: **launch'a
+> kadar harcama yok**. Portre üretimi bir varlık maliyetiyse `harcama_yok_guard`
+> (88. nöbet) onu yakalar — o yüzden iş, mevcut varlıklarla yapılabilenle
+> sınırlıdır; yeni varlık gerekiyorsa ayrıca söylenir.
 
----
+## 8 · ✅ **[203] KARAR VERİLDİ — FORGE'dan başla** (Reader, 2026-08-23)
 
-## 6 · [66] + [199] — Kendi adın oyunda görünsün mü?
-
-**NE:** İki ayrı soru:
-- **[199]** *"The Reader"* kimliği oyun içinde **görünür** olsun mu?
-- **[66]** Karakter adları: bugün **READER / RUSHER / HACKER** öneriliyor;
-  alternatif **KEEPER · RUSHER · BREAKER** (yani "READER" unvan olarak kalır,
-  karakter adı olmaz).
-
-**NİYE SENDE:** **senin adın.** Motorun bir insanın kimliğini ürüne koyup
-koymayacağına karar vermesi olmaz.
-
-**ADIM ADIM:** tıklama yok, iki satır:
-> `[199] = görünsün` **veya** `[199] = görünmesin`
-> `[66] = READER kalsın` **veya** `[66] = KEEPER·RUSHER·BREAKER`
-
-**DOĞRULAMA:** karar gelince `glossary_naming` mührü **aynı turda** yazılır
-ve tüm yüzeyler tek adı konuşur.
-
----
-
-## 7 · [65] — FAZ 1 numunesi / karakter portreleri onayı
-
-**NE:** Doktrin karakterleri hattının ilk görsel numunesi. Zorunlu sıra:
-`P0 → P1 → R1,R3,R4 → R2 → FAZ 0 → FAZ 1 → [SENİN ONAYIN] → portreler`.
-
-**NİYE SENDE:** portreler **pahalı** ve geri dönüşü zor; numune onaylanmadan
-çizim başlamaz (belgenin kendi kuralı).
-
-**ŞU ANDA YAPMAN GEREKEN: HİÇBİR ŞEY.** Bu kalem **F6'dan sonraya** kilitli
-(karakter hattı = açılıştan sonra, `[67]` hükmü). Sıra gelince ben numuneyi
-üretir, sana **kare** olarak gösteririm; sen yalnız *"evet/hayır"* dersin.
-
----
-
-## 8 · [203] — Hangi sayfa "ilmek ilmek" derinleşsin?
-
-**NE:** Ryu-kalite görsel derinleştirme — ama **hangi ekranda**.
-
-**NİYE SENDE:** *"her yer"* bir sıra değil. Sıra senin gözünle konur.
-
-**ADIM ADIM:** telefonda gez (build 2940 kurulu), **rahatsız eden ekranı**
-söyle:
-> `[203] = Terminal` · `[203] = Envanter` · `[203] = Forge` …
-
-Tek kelime yeter; gerisini ölçer ve indiririm.
-
----
+> **KARAR:** *"başlangıç olarak **Forge** diyorum ama hepsine sırayla
+> gireceğiz."*
+>
+> Yani bu bir tek-seferlik kalem değil, bir **sıra**: Forge → (sonra Terminal,
+> Envanter, ve kalanlar). Kalem her turda bir yüzey ilerler ve kapanmaz.
+>
+> ⚙ **Uygulama bende.** Forge'un derinleşmesi `feedback_icerik_kazanimla_gelir`
+> yasasına tabidir: üretilen her içerik bir **kazanım kanalına** bağlanır
+> (combo · ödül · zincir · streak · sıralama · quest · Pass · VIP · etkinlik).
 
 ## 9 · 🔴 **YETKİ DÜZELTMESİ — ve İKİNCİ KEZ AYNI HATA** (2026-08-22)
 
