@@ -22,6 +22,7 @@ const USER_REPLAY = 'faz2AbuseUserRepl0001';
 const USER_REDIS = 'faz2AbuseUserRedis001';
 const USER_ATOMIC = 'faz2AbuseUserAtom0001';
 const USER_ROLLOUT = 'faz2AbuseUserRoll0001';
+const USER_MIDNIGHT = 'faz2AbuseUserMidn0001';
 
 const D = (s: string) => new Date(s);
 
@@ -84,7 +85,7 @@ beforeAll(async () => {
     });
   }
 
-  for (const u of [USER_RACE, USER_REPLAY, USER_REDIS, USER_ATOMIC, USER_ROLLOUT]) {
+  for (const u of [USER_RACE, USER_REPLAY, USER_REDIS, USER_ATOMIC, USER_ROLLOUT, USER_MIDNIGHT]) {
     await createUser(u);
   }
 
@@ -116,6 +117,54 @@ describe('Daily Return — savunma invariantları', () => {
         where: { userId: USER_RACE, kind: 'DAILY_RETURN_REWARD' },
       }),
     ).toBe(1);
+  });
+
+  it("#11b GÜN SINIRI YARIŞI: 23:59:59.99 + 00:00:00.01 aynı slotu İKİ KEZ ödeyemez", async () => {
+    // 🔴 BU TESTİN VAR OLMA SEBEBİ MUTASYONLA ÖLÇÜLDÜ (2026-08-23).
+    //
+    // `claimDaily` gövdesinde bir `pg_advisory_xact_lock(hashtext(userId))`
+    // var ve yorumu neyi koruduğunu birebir yazıyor: *"[userId, dayKeyUtc]
+    // unique'i FARKLI dayKey'lere düşen iki isteği serileştiremez —
+    // 23:59:59.99 + 00:00:00.01 çifti aynı cycleDay slotunu iki kez grant
+    // edebilirdi."*
+    //
+    // O kilit SÖKÜLDÜĞÜNDE süit **17/17 yeşil kalıyordu.** Yani koruma
+    // vardı, KAPISI YOKTU — ve koruduğu şey oyun-içi para basmaktı.
+    // (#11 bunu yakalayamaz: aynı `now` ile koşar, onu zaten
+    // `[userId, dayKeyUtc]` unique'i serileştirir.)
+    //
+    // Kilit yokken iki istek de `prev`i NULL görür ⇒ ikisi de cycleDay=1
+    // hesaplar ⇒ farklı dayKey'lere yazıldıkları için unique çakışmaz ve
+    // idempotencyKey de farklı olur ⇒ **aynı slot iki kez ödenir.**
+    const gunSonu = D('2026-07-18T23:59:59.990Z');
+    const gunBasi = D('2026-07-19T00:00:00.010Z');
+
+    const sonuclar = await Promise.allSettled([
+      claimDaily(USER_MIDNIGHT, gunSonu),
+      claimDaily(USER_MIDNIGHT, gunBasi),
+    ]);
+
+    // 🔴 VAKUM: ikisi de düşerse iddia boşluğa bakar.
+    const basarili = sonuclar
+      .filter(r => r.status === 'fulfilled')
+      .map(r => (r as PromiseFulfilledResult<any>).value)
+      .filter(v => v.claimed);
+    expect(basarili.length).toBeGreaterThanOrEqual(1);
+
+    // ASIL İDDİA: iki AYRI gün talebi AYNI cycleDay slotunu tüketemez.
+    const satirlar = await prisma.dailyReturnClaim.findMany({
+      where: { userId: USER_MIDNIGHT },
+      select: { cycleDay: true, dayKeyUtc: true, gold: true },
+      orderBy: { dayKeyUtc: 'asc' },
+    });
+    const cycleGunleri = satirlar.map(r => r.cycleDay);
+    expect(new Set(cycleGunleri).size).toBe(cycleGunleri.length);
+
+    // Ve grant sayısı claim sayısını AŞAMAZ (para basılmadı).
+    const grantSayisi = await prisma.economyMutation.count({
+      where: { userId: USER_MIDNIGHT, kind: 'DAILY_RETURN_REWARD' },
+    });
+    expect(grantSayisi).toBe(satirlar.length);
   });
 
   it('#12 fasad replay katmanı: idempotencyKey önceden varsa çifte grant yok', async () => {
