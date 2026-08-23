@@ -202,6 +202,26 @@ kutuna gelip başlıklarında `spf=pass` + `dmarc=pass` okunmalı.
 > `scanExpiredGracePeriodsAndSuspend` cron'u o pencereyi bekler
 > (N-23'te onarıldı: telafi eden oyuncu artık kalıcı askıya alınmıyor).
 
+## 4b · ✅ **Billing Grace Period AÇIK — ÖLÇÜLDÜ** (2026-08-24)
+
+> ✅ **Reader açtı ve Apple'ın kendi kaydından DOĞRULANDI:**
+> `optIn true · sandboxOptIn true · SIXTEEN_DAYS · ALL_RENEWALS`
+> Komut: `npm run dogrula:grace` → `EXIT=0`. Artık "bana söyle" değil,
+> **ölçülüyor** — söylenen bir şey ölçülmüş bir şey değildir.
+>
+> 🪞 **VE ARACIM İLK SEFERDE YANLIŞ ÖLÇTÜ, READER HAKLIYDI.** Grace period'ı
+> abonelik GRUBU düzeyinde sordum, Apple 404 döndü, ben "KURULMAMIŞ" diye
+> rapor edecektim. Ayar **APP düzeyindedir**
+> (`/v1/apps/{id}/subscriptionGracePeriod`, TEKİL). Yani 404 *"yok"* demek
+> değil, *"BU ADRESTE yok"* demekti — bir yokluk iddiası, yönteminin
+> KAPSAMI kadar geçerlidir.
+>
+> ⇒ Sunucunun beklediği `GRACE_PERIOD_EXPIRED` sinyali artık gerçekten
+> gelebilir (`subscription.service.ts` → EXPIRED · `refund.schema.ts` →
+> SUBSCRIPTION_IN_GRACE_PERIOD). Kapalıyken kod boşuna bekliyordu.
+
+<details><summary>arşiv — kalemin açılmadan önceki hâli</summary>
+
 ## 4b-arşiv · Billing Grace Period ASC'de KAPALI
 
 **NE:** Abonenin kartı geçmediğinde Apple'ın **16 güne kadar** yeniden
@@ -238,6 +258,8 @@ doğrularım.
 *"grace yok"* de, kalemi kapatır ve sunucudaki ölü dalı mühürlerim.
 
 ---
+
+</details>
 
 ## 4d · ✅ **TAKAS YAPILDI — build 249 incelemede** (2026-08-17)
 
@@ -456,6 +478,29 @@ test 70.000 görüp kırılır.
 
 ## 4j · 🔴 **YAYIN GÜNÜ — 1. KOMUT** (`npm run kapi:lfa-only`)
 
+> 🔴 **ROUTE DÜZELTİLDİ (2026-08-24) — BU KALEM ARTIK SENDE DEĞİL, BENDE.**
+>
+> Reader bu maddeye **İKİ KEZ** *"bunu anlamadım"* dedi. İlk seferinde çözümüm
+> "sade dille yeniden yaz" oldu — ve bu bir **YORUMDU, mekanizma değil**
+> ([[feedback-hatirlamak-mekanizma-degil]]: *bir kusur ikinci kez olduysa ilk
+> çözüm yorumdu*). İkinci "anlamadım" ilk çözümün yetmediğinin kanıtıdır.
+>
+> **Asıl kusur açıklamada değil, YETKİ ATAMASINDAydı.** Üç soruluk test
+> (KATMAN 1.A) bu kaleme uygulanınca:
+>   1. Apple hesabında el gerektiriyor mu? → **HAYIR** (komut API ile koşuyor)
+>   2. Ekonomi/prod verisi kararı mı? → **HAYIR** (salt-okur ÖLÇÜM)
+>   3. Copy · ton · eşik kararı mı? → **HAYIR**
+> Üçü de HAYIR ⇒ bu kalem `READER-EL` **değildir** ve hiç olmamalıydı.
+> Ve 11. yasak zaten bunu söylüyordu: *"bana sormayacaksın; skillere sor."*
+>
+> **YENİ SÖZLEŞME:** yayın günü bu komutu **BEN** koşarım ve sana yalnız
+> `EXIT=` değerini + son satırı raporlarım. Senin yapacağın bir şey yok.
+> Bir komutu anlamak zorunda kalman, o komutun yanlış kişide olduğunun
+> işaretiydi.
+>
+> ✅ **BUGÜN KOŞULDU (2026-08-24):** `EXIT=0` · `== GATE KAPALI ve ÖLÇÜLDÜ == 5/5 uç 404 · 404 ulaşılabilir (VAKUM-1) · kimlik geçerli (VAKUM-2)`
+
+
 > 🔬 **BU BÖLÜM YENİDEN YAZILDI (2026-08-23) — Reader *"bunu anlamadım"* dedi
 > ve haklıydı.** Eski hâli "neden" ile başlayıp "ne yapacaksın"ı gömmüştü.
 > Bir runbook maddesi, okuyanın **ilk satırda ne yazacağını** bilmesiyle başlar.
@@ -525,6 +570,29 @@ anahtarı). Dört senaryoyla sınandı: her yola 401 → ÖLÇÜLEMEDİ · çür
 </details>
 
 ## 4k · 🔴 **YAYIN GÜNÜ — 2. KOMUT** (`npm run kapi:asc`)
+
+> 🔴 **ROUTE DÜZELTİLDİ (2026-08-24) — BU KALEM ARTIK SENDE DEĞİL, BENDE.**
+>
+> Reader bu maddeye **İKİ KEZ** *"bunu anlamadım"* dedi. İlk seferinde çözümüm
+> "sade dille yeniden yaz" oldu — ve bu bir **YORUMDU, mekanizma değil**
+> ([[feedback-hatirlamak-mekanizma-degil]]: *bir kusur ikinci kez olduysa ilk
+> çözüm yorumdu*). İkinci "anlamadım" ilk çözümün yetmediğinin kanıtıdır.
+>
+> **Asıl kusur açıklamada değil, YETKİ ATAMASINDAydı.** Üç soruluk test
+> (KATMAN 1.A) bu kaleme uygulanınca:
+>   1. Apple hesabında el gerektiriyor mu? → **HAYIR** (komut API ile koşuyor)
+>   2. Ekonomi/prod verisi kararı mı? → **HAYIR** (salt-okur ÖLÇÜM)
+>   3. Copy · ton · eşik kararı mı? → **HAYIR**
+> Üçü de HAYIR ⇒ bu kalem `READER-EL` **değildir** ve hiç olmamalıydı.
+> Ve 11. yasak zaten bunu söylüyordu: *"bana sormayacaksın; skillere sor."*
+>
+> **YENİ SÖZLEŞME:** yayın günü bu komutu **BEN** koşarım ve sana yalnız
+> `EXIT=` değerini + son satırı raporlarım. Senin yapacağın bir şey yok.
+> Bir komutu anlamak zorunda kalman, o komutun yanlış kişide olduğunun
+> işaretiydi.
+>
+> ✅ **BUGÜN KOŞULDU (2026-08-24):** `EXIT=0` · `APPLE'DA 13 ÜRÜN · YERELDE 13 ÜRÜN · FİYAT KATALOĞUNDA 13 ÜRÜN` → MUTABAKAT TEMİZ
+
 
 > 🔬 **BU BÖLÜM DE YENİDEN YAZILDI (2026-08-23)** — aynı sebeple: komut
 > gömülüydü, gerekçe öndeydi.
