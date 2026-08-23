@@ -3,6 +3,7 @@ import { validate } from '../../../utils/validate';
 import { createUserNotificationPreferenceCommandSchema } from './preference.schema';
 import { prismaProblems } from '../../../utils/problems';
 import prisma from '../../../core/config/db';
+import logger from '../../../core/config/logger';
 import { NotificationTopic, Prisma } from '@prisma/client';
 
 /**
@@ -132,12 +133,53 @@ type GetEligibleUserIdsForCampaignPayload = {
   excludeTopics: NotificationTopic[];
 };
 
+/**
+ * 🔴 PAZARLAMA RIZASI KAPISI (2026-08-23, READER_RUNBOOK §10 · seçenek C).
+ *
+ * `allowedTopics` bir TERCİHTİR, bir RIZA KANITI değil. Prod ölçümü: 43
+ * kullanıcının 41'inde `MARKETING` açıktı ve **hiçbiri bunu seçmemişti** —
+ * varsayılan yazmıştı. Varsayılan açık olmak "opt-out"tur ve KVKK/İYS'de
+ * geçerli rıza sayılmaz.
+ *
+ * Reader'ın MERSİS'e kayıtlı şirketiyle ONAYLI İYS BAŞVURUSU var; ama İYS
+ * kaydı *altyapıdır* ve her alıcının onayını AYRI AYRI yüklemeyi ister.
+ * Yüklenecek onay yoktu, çünkü kim/ne zaman/hangi metin tutulmuyordu.
+ *
+ * ⇒ Bu kapı GERİYE DÖNÜK VERİ DEĞİŞTİRMEZ. 41 satırdaki açık bayrak yerinde
+ * kalır; kanıtsız olduğu için gönderimi AÇMAZ. Rıza geldiğinde
+ * (`MarketingConsent`) kapı kendiliğinden açılır — ve o kayıt İYS'ye
+ * yüklenebilir hâldedir.
+ *
+ * ⚠ YALNIZ MARKETING'i kapsar. `SYSTEM`/`TRADE`/`MARKETPLACE`/`SOCIAL`/
+ * `SIGNAL` hizmetin işleyişine aittir ve pazarlama değildir; onlara rıza
+ * kapısı koymak, oyuncunun beklediği işlem bildirimini susturmak olurdu.
+ */
+const rizaliKullanicilar = async (): Promise<string[]> => {
+  const kayitlar = await prisma.marketingConsent.findMany({
+    where: { revokedAt: null },
+    select: { userId: true },
+  });
+  return kayitlar.map(k => k.userId);
+};
+
 export const getEligibleUserIdsForCampaign = async (
   payload: GetEligibleUserIdsForCampaignPayload,
 ) => {
   const whereClause: Prisma.UserNotificationPreferenceWhereInput = {
     pushEnabled: true,
   };
+
+  // MARKETING istenmişse: KANITLI rızası olmayan hiç kimseye gitmez.
+  if (payload.includeTopics?.includes(NotificationTopic.MARKETING)) {
+    const rizali = await rizaliKullanicilar();
+    if (rizali.length === 0) {
+      logger.warn('campaign.marketing.no_consent', {
+        not: 'MARKETING kampanyası istendi ama KANITLI rızası olan kullanıcı YOK — 0 alıcı döndürüldü.',
+      });
+      return [];
+    }
+    whereClause.userId = { in: rizali };
+  }
   if (payload.includeTopics && payload.includeTopics.length > 0) {
     whereClause.allowedTopics = {
       hasSome: payload.includeTopics,
