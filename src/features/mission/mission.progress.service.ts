@@ -1,4 +1,5 @@
 import prisma from '../../core/config/db';
+import { isRewardEligible } from '../user/account-link.guard';
 import logger from '../../core/config/logger';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import { Prisma } from '@prisma/client';
@@ -523,10 +524,13 @@ export function isDailyStreakRewardEligible(claimant: {
   linkedAt: Date | null;
   isVerified: boolean | null;
 }): boolean {
-  return !(
-    claimant.isGuest === true ||
-    (claimant.linkedAt != null && claimant.isVerified !== true)
-  );
+  // 🔴 GÖVDE TEK KAYNAĞA BAĞLANDI (2026-08-23). Bu fonksiyon aynı üç alan
+  // üzerinde `assertLinkedAccount` ile BİREBİR aynı mantığı taşıyordu —
+  // iki kopya, iki ayrı dosya. Biri sertleşse öteki sessizce eski kuralı
+  // uygulamaya devam ederdi ([[feedback-ikiz-ekran]]).
+  // İsim burada KALIYOR (çağrı yerleri ve testleri var); değişen yalnız
+  // kuralın NEREDE yaşadığı.
+  return isRewardEligible(claimant);
 }
 
 export const getProgress = async (userId: string) => {

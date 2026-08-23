@@ -18,7 +18,7 @@
  */
 
 import { Prisma, PaymentProvider } from '@prisma/client';
-import { assertLinkedAccount } from '../user/account-link.guard';
+import { assertLinkedAccount, isRewardEligibleUser } from '../user/account-link.guard';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
@@ -167,6 +167,23 @@ async function ensureProgress(
 
 export interface SeasonHome {
   available: boolean;
+  /**
+   * GEREK-1076 — ÖDÜL UYGUNLUĞU ÖNCEDEN SÖYLENİR (2026-08-23).
+   *
+   * false → bu hesap (misafir ya da bağlanmış-ama-doğrulanmamış) sezon
+   * ödülünü TOPLAYAMAZ. Kuralın ilk yarısı zaten kapalıydı: `claimReward`
+   * 403 `ACCOUNT_LINK_REQUIRED` veriyor. Eksik olan İKİNCİ yarıydı ve
+   * eksikliği sessizdi — misafir şeridi görüyor, HXP kazanıyor, kademe
+   * ilerliyor ve ANCAK claim'e bastığında duvara çarpıyordu.
+   *
+   * Emek harcandıktan SONRA söylemek, hiç söylememenin pahalı biçimidir:
+   * oyuncunun kaybettiği şey ödül değil, o ödüle harcadığı ZAMANDIR.
+   *
+   * İstemci bunu kendi türetemez (`linkedAt` istemci modelinde yok) —
+   * karar sunucunun, istemci yalnız okur. Emsal: `mission.progress`
+   * `isDailyStreakRewardEligible`, aynı predikattan beslenir.
+   */
+  rewardEligible: boolean;
   season?: {
     code: string;
     title: string;
@@ -270,13 +287,16 @@ async function countClaimableInSeason(
 }
 
 export async function getSeasonHome(userId: string, now: Date = new Date()): Promise<SeasonHome> {
-  if (!(await seasonEnabled(userId))) return { available: false };
+  // Tek ölçüm, tüm dönüş yollarında aynı cevap. Sezon KAPALI olsa bile
+  // misafirlik durumu geçerlidir — istemci kartı çizmeden önce bilir.
+  const rewardEligible = await isRewardEligibleUser(userId);
+  if (!(await seasonEnabled(userId))) return { available: false, rewardEligible };
   const { active, archived } = await getClaimCandidateSeasons(userId, now);
   // Aktif sezon yoksa: oyuncunun ilerlemesi olan EN SON bitmiş sezon arşiv
   // modunda açılır — ama YALNIZ toplanacak bir şey varsa (aşağıda kontrol
   // edilir). Boş bir arşiv kartı göstermek ölü buton olurdu.
   const season = active ?? archived[0];
-  if (!season) return { available: false };
+  if (!season) return { available: false, rewardEligible };
   const isArchived = season.id !== active?.id;
 
   const progress = await ensureProgress(userId, season.id);
@@ -321,7 +341,7 @@ export async function getSeasonHome(userId: string, now: Date = new Date()): Pro
   });
 
   // Arşiv modunda toplanacak hiçbir şey kalmadıysa ekran açılmaz.
-  if (isArchived && !tiers.some(t => t.claimable)) return { available: false };
+  if (isArchived && !tiers.some(t => t.claimable)) return { available: false, rewardEligible };
 
   const xpIntoTier = progress.xp - tier * season.xpPerTier;
   const xpForNextTier = tier >= season.maxTier ? 0 : season.xpPerTier;
@@ -346,6 +366,7 @@ export async function getSeasonHome(userId: string, now: Date = new Date()): Pro
 
   return {
     available: true,
+    rewardEligible,
     ...(pendingArchives.length ? { pendingArchives } : {}),
     season: {
       code: season.code,

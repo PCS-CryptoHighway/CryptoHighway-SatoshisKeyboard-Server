@@ -31,6 +31,36 @@ import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
 import { getBotUserIds } from '../bots/bot.identity';
 
+/** `assertLinkedAccount` / `isRewardEligible` ortak girdisi. */
+export type LinkClaimant = {
+  isGuest: boolean | null;
+  linkedAt: Date | null;
+  isVerified: boolean | null;
+};
+
+/**
+ * ÖDÜL UYGUNLUĞU — TEK PREDİKAT (2026-08-23'te tekilleştirildi).
+ *
+ * 🔴 BU KURAL İKİ YERDE AYRI AYRI YAZILIYDI: burada `assertLinkedAccount`
+ * içinde ve `mission.progress.service.ts`teki `isDailyStreakRewardEligible`
+ * içinde — aynı üç alan, aynı mantık, iki kopya. Biri sertleşse öteki
+ * sessizce eski kuralı uygulamaya devam ederdi ([[feedback-ikiz-ekran]]).
+ *
+ * Predikat SAFTIR (I/O yok) — böylece hem fırlatan kapı hem *"önceden
+ * söyleyen"* okuma yüzeyi aynı kaynaktan besleniyor. Kural bir yerde
+ * değişince ikisi birden değişir.
+ *
+ * B2: misafirlikten bağlanmış ama doğrulanmamış hesap misafir hükmündedir.
+ * Eski (linkedAt=null) kullanıcılar bu daldan ETKİLENMEZ — regresyon yok.
+ */
+export function isRewardEligible(claimant: LinkClaimant | null): boolean {
+  if (!claimant) return true; // satır yoksa SUSAR (aşağıdaki nota bak)
+  return !(
+    claimant.isGuest === true ||
+    (claimant.linkedAt != null && claimant.isVerified !== true)
+  );
+}
+
 /**
  * Kalıcı kimliğe bağlanmamış (misafir) hesap parayla/ödülle temas edemez.
  * Kullanıcı satırı yoksa SUSAR — eksik kullanıcıyı mevcut akışların kendi
@@ -41,10 +71,7 @@ export async function assertLinkedAccount(userId: string): Promise<void> {
     where: { id: userId },
     select: { isGuest: true, linkedAt: true, isVerified: true },
   });
-  // B2 savunma katmanı: misafirlikten gelmiş (linkedAt yazılmış) ama
-  // doğrulanmamış hesap misafir hükmündedir. Eski (linkedAt=null)
-  // kullanıcılar bu daldan ETKİLENMEZ — regresyon yok.
-  if (user?.isGuest === true || (user?.linkedAt != null && user.isVerified !== true)) {
+  if (!isRewardEligible(user)) {
     throw new HttpError(
       403,
       'Link your account to continue',
@@ -52,6 +79,30 @@ export async function assertLinkedAccount(userId: string): Promise<void> {
       'ACCOUNT_LINK_REQUIRED',
     );
   }
+}
+
+/**
+ * ÖNCEDEN SÖYLEMEK İÇİN — fırlatmaz, yalnız cevap verir.
+ *
+ * GEREK-1076: *"Dönem ödülleri misafir hesaplarını atlar ve bu misafire
+ * ÖNCEDEN SÖYLENMELİ."* Kuralın ilk yarısı zaten kapalıydı
+ * (`assertLinkedAccount` claim anında 403 verir); eksik olan İKİNCİ
+ * yarıydı — ve eksikliği sessizdi.
+ *
+ * Ölçülen hâl: misafir sezon şeridini görüyor, HXP kazanıyor, kademe
+ * ilerliyor ve **ancak claim'e bastığında** duvara çarpıyordu. Emek
+ * harcandıktan SONRA söylemek, hiç söylememenin pahalı biçimidir; oyuncunun
+ * kaybettiği şey ödül değil, o ödüle harcadığı zamandır.
+ *
+ * İstemci bu kararı KENDİ TÜRETEMEZ: `linkedAt` istemci modelinde yok ve
+ * olsaydı bile kural iki yerde yazılmış olurdu. Karar sunucunun.
+ */
+export async function isRewardEligibleUser(userId: string): Promise<boolean> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { isGuest: true, linkedAt: true, isVerified: true },
+  });
+  return isRewardEligible(user);
 }
 
 /**
