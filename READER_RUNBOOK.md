@@ -1100,49 +1100,100 @@ item ekle"* dersen ayrıca yaparım; prod veri işi olduğu için sormadan girme
 
 ---
 
-## 13 · 🔴 **BUILD KAPISI KOŞAMIYOR — tek komut, `sudo` gerekiyor** (2026-08-23)
+## 13 · ✅ **BUILD KAPISI ZATEN AÇIKMIŞ — bu kalem SENDEN DÜŞTÜ** (2026-08-23)
 
-**NE:** iOS BUILD kapısı bu makinede koşmuyor. Kod sağlam; engel bir
-ortam ayarı ve **yalnız senin elinle** düzelir (parola ister, bende yok).
+> 🔴 **BU BÖLÜM YANLIŞTI VE BİRKAÇ TUR BOYUNCA SENİ BEKLETTİ.**
+> Eski hâli *"`sudo xcode-select --switch` gerekiyor, yalnız senin elinle
+> düzelir"* diyordu. **Ölçüldü: gerekmiyordu.**
 
-**NİYE SENDE:** `xcode-select` şu an Xcode'a değil Command Line Tools'a
-işaret ediyor. `sudo` bir parola sorar; o parolayı bana yazma, komutu sen
-çalıştır. (Kod tarafında yapılacak bir şey yok — Xcode 26.0 kurulu ve
-`DEVELOPER_DIR=` ile geçici olarak kullanılabiliyor; kalıcı düzeltme bu.)
+**NE ÇIKTI**
 
-**ADIM ADIM:**
+`xcode-select -p` gerçekten `/Library/Developer/CommandLineTools`'a bakıyor
+ve **elle** `xcodebuild` çağrısı bu yüzden hata veriyor. Benim yanılgım
+buradan doğdu: elle çağırıp *"BUILD koşmuyor"* diye rapor ettim.
 
-1. Terminale şunu yaz (ya da bu oturuma `! ` ön ekiyle yapıştır):
-   ```
-   sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
-   ```
-2. Mac parolanı gir. (Ekranda görünmez, normaldir.)
+Ama bu deponun build yolları **elle çağrı değil**. Üçü de kendi başlarında
+şu satırı taşıyor:
 
-**DOĞRULAMA — çıktı tam olarak bu olmalı:**
 ```
-xcode-select -p
-→ /Applications/Xcode.app/Contents/Developer
+export DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}
 ```
 
-**BANA NE SÖYLE:** *"xcode-select düzeldi"* — gerisini ben koşarım
-(build + simülatör + `device-deploy.sh`).
+`scripts/device-deploy.sh:28` · `scripts/testflight.sh:32` ·
+`scripts/sim-probe.sh:80` — yani **sistem ayarını hiç kullanmıyorlar**,
+Xcode'u kendileri işaret ediyor. `sudo` hiç gerekmiyordu.
 
-⚠ **BU KAPI NEYİ KORUYOR:** derlenmeyen kod sessizce commit edilir.
-Bugün açığı üç yedek kapıyla kapattım ve üçü de yeşil — `swiftc -parse`
-(4/4 değişen dosya), `strings_doctor --strict`, 73/73 nöbet — ama hiçbiri
-BUILD'in yerine geçmez: sözdizimi doğru olup **bağlantı** (link) aşamasında
-kırılan kodu yalnız build yakalar. Yani bu satır bir "yapılacaklar" değil,
-**açık duran bir kapıdır**.
+**KANIT (bu turda koştu)**
 
-⚠ İKİNCİ NOT (bende): `SourcePackages/artifacts/lottie-spm/Lottie/` dizini
-BOŞ — binary XCFramework inmemiş. `-resolvePackageDependencies` bunu
-indirmiyor; büyük olasılıkla `xcode-select` düzelince kendi kendine iner.
-Düzelmezse Xcode'u bir kez GUI'de açman yeterli (o indirir).
+```
+DEVELOPER_DIR=…/Xcode.app/Contents/Developer xcodebuild -version   → Xcode 26.6
+xcodebuild -scheme CryptoHighway -destination 'iPhone Air' build
+   → exit 0 · BUILD SUCCEEDED 1 · BUILD FAILED 0 · error: 0
+   → CompileSwiftSources 1048   (yani gerçekten derledi, artımlı değil)
+bash scripts/device-deploy.sh
+   → 86 satır koştu, strings_doctor kapısından geçti
+```
+
+**GERİYE KALAN TEK ENGEL — ve o gerçekten fiziksel:**
+
+```
+== 1/4 cihaz erişilebilir mi ==
+🔴 Cihaz erişilebilir DEĞİL (state: unavailable).
+```
+
+**NİYE SENDE:** telefonun **uyanık + kilidi açık** olması gerekiyor (ya da
+kablo takılı / Mac ile aynı ağda). Bu bir komut değil, bir hareket.
+
+**ADIM ADIM:** telefonu uyandır, kilidini aç, Mac ile aynı Wi-Fi'da olduğunu
+doğrula. Sonra bana *"telefon hazır"* de — `device-deploy.sh`ı ben koşarım.
+
+**BANA NE SÖYLE:** *"telefon hazır"*.
+
+⚠ **DERS (plana da yazıldı):** *bir engel "senin elinde" diye
+işaretlenmeden önce, engelin KENDİSİ ölçülmelidir.* Burada engel
+ölçülmemişti: elle çağrının hatası, otomatik yolun da hata verdiği
+sanıldı. Aynı sınıf bu depoda daha önce de oldu — *"ASC'de ürün yok"*
+teşhisi aylarca taşındı ve API'ye sorulunca üç ürünün READY_TO_SUBMIT
+olduğu çıktı.
+
+⚠ **İKİNCİ NOT KAPANDI:** *"Lottie XCFramework inmemiş"* uyarısı da
+geçersiz — build 1048 kaynağı derledi ve `error: 0` verdi, yani paket
+çözümlenmiş durumda.
 
 ---
 
 
-## 14 · 🔴 **SEZON 3 ZİNCİRİ — İKİ KOMUT, PROD YAZIMI** (2026-08-23)
+## 14 · ✅ **SEZON 3 ZİNCİRİ KAPANDI — `/health` = ok** (2026-08-23)
+
+> Reader *"sen yapabilir misin?"* dedi; iki komut da koştu ve ölçüldü:
+>
+> ```
+> ALLOW_ACTIVATE=1 activate-t0-packs.ts
+>   ⏭  season_launch_1__premium_pass ATLANDI: sezon ENDED   ← bugün eklenen kapı
+>   ✅ season_3__premium_pass: StoreProduct yaratıldı + active=true
+>   == VİTRİN DENETİMİ: 0 ihlal ==
+>
+> ALLOW_WRITE=1 open-season-3.ts
+>   OK ödül şeridi · OK premium satılabilir · OK takvim zinciri
+>   == AÇILDI: season_3.active = true
+> ```
+>
+> **PROD DOĞRULAMASI (DB'ye soruldu, rapora değil):**
+> `season_3` SCHEDULED · **active=true** · `pack season_3` **active=true**
+> `/health` → **`status: ok`** · storefront `clean` · season `ok` ·
+> mail `ok` (yalnız `apple: sandbox` kaldı — o §4g, yayın günü).
+>
+> ⚠ İlk `/health` okuması hâlâ *"ardıl sezon active=false"* diyordu ve bu
+> **önbellekti** (`ranAt` eskiydi). *Rapor değil GERÇEK ölçülür* — DB'ye
+> ayrıca soruldu.
+>
+> 🔒 **VE BUGÜN EKLENEN KAPI CANLIDA İŞİNİ YAPTI:** rutin aktivasyon,
+> ENDED olan Sezon 1'in pass'ini de açacaktı (oyuncu öder, arşiv şeridi
+> idempotent grant yüzünden hiçbir şey teslim etmez). Kapı onu atladı.
+
+<details><summary>(arşiv) devredilen hâli</summary>
+
+## 14-arşiv · SEZON 3 ZİNCİRİ — İKİ KOMUT, PROD YAZIMI
 
 ### NE
 Sezon 3'ün gelir hattındaki son iki halka. Zincirin geri kalanı **kapandı**:
@@ -1204,6 +1255,8 @@ görünmez; yalnız devir gecesi hazır olur.
 Son satırı yapıştır (`0 ihlal` / `AÇILDI` / `/health` season bloğu). Bir şey
 kırmızı yanarsa da olduğu gibi yapıştır — script yarım bırakmaz, ön koşul
 eksikse yazmadan durur.
+
+</details>
 
 ## ÖZET — **BURADA YAZMAZ, ÖLÇÜLÜR**
 
