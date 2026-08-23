@@ -53,7 +53,19 @@ export type EconomyMutationKind =
    * deseni; applyMutation negatif Gold'u reddettiği için buradan geçmez);
    * bu kayıt bedelin İZİ + replay korumasıdır.
    */
-  | 'IDENTITY_RENAME';
+  | 'IDENTITY_RENAME'
+  /**
+   * [52] — VİTRİN SLOTU (1.000 Gold) ve İSİM RENGİ (500 Gold).
+   * Reader kararı 2026-08-23. İkisi de GOLD SINK; USD SKU YOKTUR
+   * ([[feedback-icerik-kazanimla-gelir]]: kazanım kural, satış istisna).
+   *
+   * `IDENTITY_RENAME` ile AYNI DESEN: Gold düşümü `consumeUserItemByCode`
+   * ile aynı transaction'da yapılır (fasad negatif Gold'u reddeder); bu
+   * kayıt bedelin İZİ + replay korumasıdır. `deltaGold: 0` geçilir —
+   * çünkü para BU fasaddan geçmez, izi buraya düşer.
+   */
+  | 'SHOWCASE_SLOT_PURCHASE'
+  | 'NAME_COLOR_PURCHASE';
 
 /** Paranın GİRİŞ kapısı — P1X-satılmaz invariantının anahtarı. */
 export type EconomyMutationSource =

@@ -13,6 +13,9 @@ import {
   updateUserHandler,
   getIdentityClaimHandler,
   claimIdentityHandler,
+  getCosmeticCatalogHandler,
+  purchaseShowcaseSlotHandler,
+  purchaseNameColorHandler,
 } from './user.controller';
 import { AuthRequest } from '../../core/types/request';
 import { validator } from '../../core/middlewares/validator';
@@ -245,6 +248,14 @@ const identityClaimLimiter = rateLimit({
  */
 router.get('/me/identity-claim', getIdentityClaimHandler);
 router.post('/me/identity-claim', identityClaimLimiter, claimIdentityHandler);
+
+// [52] — İKİ GOLD SINK (Reader kararı 2026-08-23).
+// Aynı `identityClaimLimiter` kullanılır: bunlar da Gold harcayan, kullanıcı
+// başına seri kilitli uçlar; ayrı bir limitleyici ikinci bir ayar yüzeyi
+// açardı ve biri unutulurdu.
+router.get('/me/cosmetics', getCosmeticCatalogHandler);
+router.post('/me/cosmetics/showcase-slot', identityClaimLimiter, purchaseShowcaseSlotHandler);
+router.post('/me/cosmetics/name-color', identityClaimLimiter, purchaseNameColorHandler);
 /**
  * @openapi
  * /users/{id}:

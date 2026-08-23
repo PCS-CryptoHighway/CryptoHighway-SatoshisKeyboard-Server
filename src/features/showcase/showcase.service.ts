@@ -1,4 +1,5 @@
 import prisma from '../../core/config/db';
+import { showcaseSlotsFor } from '../user/cosmetic-purchase.service';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import { getBadgeStatus } from '../lfa/badge/badge.service';
@@ -64,7 +65,19 @@ export async function getShowcase(userId: string) {
 export async function updateShowcase(userId: string, itemIds: string[]) {
   try {
     if (!Array.isArray(itemIds)) throw new HttpError(400, 'items must be an array');
-    if (itemIds.length > 3) throw new HttpError(400, 'Max 3 items allowed in showcase');
+    // [52] — TAVAN ARTIK SABİT DEĞİL (2026-08-23). Taban 3 + satın alınan
+    // bonus. Sayı burada HARDCODE edilseydi, oyuncu 1.000 Gold öder ve
+    // hiçbir şey değişmezdi — bu deponun kayıtlı en pahalı satış kusuru
+    // sınıfı ("ödedin ama gelmedi").
+    const sahip = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { showcaseSlotBonus: true },
+    });
+    if (!sahip) throw new HttpError(404, 'User not found');
+    const tavan = showcaseSlotsFor(sahip.showcaseSlotBonus);
+    if (itemIds.length > tavan) {
+      throw new HttpError(400, `Max ${tavan} items allowed in showcase`);
+    }
 
     if (itemIds.length > 0) {
       const count = await prisma.userItem.count({

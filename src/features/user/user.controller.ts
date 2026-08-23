@@ -1,4 +1,5 @@
 import { AuthRequest } from '../../core/types/request';
+import prisma from '../../core/config/db';
 import { NextFunction, Response } from 'express';
 import {
   createUser,
@@ -20,6 +21,15 @@ import admin from '../../core/config/firebase';
 import { HttpError } from '../../core/types/error';
 import { createGuestUser, linkGuestAccount } from './guest.service';
 import { getIdentityClaim, claimIdentity } from './identity-claim.service';
+import {
+  purchaseShowcaseSlot,
+  purchaseNameColor,
+  NAME_COLOR_PALETTE,
+  SHOWCASE_SLOT_PRICE_GOLD,
+  NAME_COLOR_PRICE_GOLD,
+  SHOWCASE_MAX_BONUS,
+  showcaseSlotsFor,
+} from './cosmetic-purchase.service';
 import logger from '../../core/config/logger';
 
 /** Kimliği doğrulanmış kullanıcıyı oluşturur. */
@@ -165,6 +175,64 @@ export async function claimIdentityHandler(req: AuthRequest, res: Response, next
     if (!tokenUser) throw new HttpError(401, 'Unauthorized');
     const data = await claimIdentity(tokenUser.uid, req.body?.username);
     res.status(200).json({ data });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * [52] — KOZMETİK VİTRİN (fiyatlar + mevcut durum). Salt-okur.
+ *
+ * Fiyat ve palet SUNUCUDAN gelir; istemci sabit yazmaz. Aksi hâlde fiyat iki
+ * yerde yaşar ve biri değişince öteki yalan söyler — bu deponun kayıtlı
+ * "ekranda 7.500, Apple'da 5.000" kusurunun aynısı.
+ */
+export async function getCosmeticCatalogHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const tokenUser = req.user;
+    if (!tokenUser) throw new HttpError(401, 'Unauthorized');
+    const u = await prisma.user.findUnique({
+      where: { id: tokenUser.uid },
+      select: { showcaseSlotBonus: true, nameColor: true },
+    });
+    if (!u) throw new HttpError(404, 'User not found');
+    res.status(200).json({
+      data: {
+        showcase: {
+          slots: showcaseSlotsFor(u.showcaseSlotBonus),
+          bonus: u.showcaseSlotBonus,
+          maxBonus: SHOWCASE_MAX_BONUS,
+          nextPriceGold: u.showcaseSlotBonus >= SHOWCASE_MAX_BONUS ? null : SHOWCASE_SLOT_PRICE_GOLD,
+        },
+        nameColor: {
+          current: u.nameColor,
+          palette: NAME_COLOR_PALETTE,
+          priceGold: NAME_COLOR_PRICE_GOLD,
+        },
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/** [52] — Vitrin slotu +1 (Gold). */
+export async function purchaseShowcaseSlotHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const tokenUser = req.user;
+    if (!tokenUser) throw new HttpError(401, 'Unauthorized');
+    res.status(200).json({ data: await purchaseShowcaseSlot(tokenUser.uid) });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/** [52] — İsim rengi (Gold). */
+export async function purchaseNameColorHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const tokenUser = req.user;
+    if (!tokenUser) throw new HttpError(401, 'Unauthorized');
+    res.status(200).json({ data: await purchaseNameColor(tokenUser.uid, req.body?.color) });
   } catch (error) {
     next(error);
   }

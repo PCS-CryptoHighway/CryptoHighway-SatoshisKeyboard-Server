@@ -83,6 +83,14 @@ model User {
   platform        String
   avatarUrl       String?
   showcase        String[]  @default([])
+  /// [52] — GOLD ile satın alınan EK vitrin slotu (taban 3'e eklenir).
+  /// Reader kararı 2026-08-23: slot başına 1.000 Gold.
+  /// Gold sink; USD SKU YOK ([[feedback-icerik-kazanimla-gelir]]: satış istisna).
+  showcaseSlotBonus Int     @default(0)
+  /// [52] — GOLD ile satın alınan isim rengi (500 Gold). Serbest hex DEĞİL,
+  /// sabit palet anahtarı — kötüye kullanım ve RDL sapması engellenir.
+  /// null = varsayılan (kuşanılan doktrin ya da brandCyan).
+  nameColor       String?
   status          String
   isVerified      Boolean   @default(false)
   isSuspended     Boolean   @default(false)
