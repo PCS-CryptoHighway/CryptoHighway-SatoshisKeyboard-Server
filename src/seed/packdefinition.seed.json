@@ -6,7 +6,13 @@
     "name": "First Step Pack",
     "description": "Your first step on the highway — a small boost to begin the climb.",
     "gold": 500,
-    "itemsJson": [{ "itemCode": "REFINEMENT_BOOST_SCROLL", "quantity": 1, "level": 0 }],
+    "itemsJson": [
+      {
+        "itemCode": "REFINEMENT_BOOST_SCROLL",
+        "quantity": 1,
+        "level": 0
+      }
+    ],
     "priceUsd": 0.99,
     "active": false,
     "founderWindowHours": null
@@ -19,9 +25,21 @@
     "description": "First forge provisions. One-time.",
     "gold": 0,
     "itemsJson": [
-      { "itemCode": "ITM_001", "quantity": 1, "level": 0 },
-      { "itemCode": "REFINEMENT_BOOST_SCROLL", "quantity": 3, "level": 0 },
-      { "itemCode": "REFINEMENT_COPY_SCROLL", "quantity": 3, "level": 0 }
+      {
+        "itemCode": "ITM_001",
+        "quantity": 1,
+        "level": 0
+      },
+      {
+        "itemCode": "REFINEMENT_BOOST_SCROLL",
+        "quantity": 3,
+        "level": 0
+      },
+      {
+        "itemCode": "REFINEMENT_COPY_SCROLL",
+        "quantity": 3,
+        "level": 0
+      }
     ],
     "priceUsd": 4.99,
     "active": true,
@@ -35,8 +53,16 @@
     "description": "One-time genesis bundle for the first travelers of the Highway.",
     "gold": 5000,
     "itemsJson": [
-      { "itemCode": "FIRE_MASTER", "quantity": 1, "level": 0 },
-      { "itemCode": "REFINEMENT_BOOST_SCROLL", "quantity": 5, "level": 0 }
+      {
+        "itemCode": "FIRE_MASTER",
+        "quantity": 1,
+        "level": 0
+      },
+      {
+        "itemCode": "REFINEMENT_BOOST_SCROLL",
+        "quantity": 5,
+        "level": 0
+      }
     ],
     "priceUsd": 4.99,
     "active": false,
@@ -60,6 +86,18 @@
     "googleProductId": "hpremium_s2_android_placeholder",
     "name": "Highway Pass — Premium (Season 2)",
     "description": "Unlocks the premium reward track for Season 2",
+    "gold": 0,
+    "itemsJson": [],
+    "priceUsd": 4.99,
+    "active": false,
+    "founderWindowHours": null
+  },
+  {
+    "key": "season_3__premium_pass",
+    "appleProductId": "com.cryptohighway.pack.hpremium.s3",
+    "googleProductId": "hpremium_s3_android_placeholder",
+    "name": "Highway Pass — Premium (Season 3)",
+    "description": "Unlocks the premium reward track for Season 3",
     "gold": 0,
     "itemsJson": [],
     "priceUsd": 4.99,

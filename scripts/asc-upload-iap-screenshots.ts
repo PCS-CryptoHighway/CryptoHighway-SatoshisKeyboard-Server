@@ -53,6 +53,10 @@ const MAP: Record<string, string> = {
   'com.cryptohighway.pack.starter': 'packs.png',
   // Sezon 2 pass'i bu turda yaratıldı; kardeşi S1 ile aynı kare.
   'com.cryptohighway.pack.hpremium.s2': 'packs.png',
+  // SEZON 3 (2026-08-23) — s2 ile AYNI görsel: ikisi de aynı ürün sınıfı
+  // (Highway Pass premium şeridi). Yeni bir kare çekmek, inceleme için
+  // farklı bir şey göstermezdi.
+  'com.cryptohighway.pack.hpremium.s3': 'packs-1320.png',
 };
 
 const SHOT_DIR = process.env.SHOT_DIR ?? '';
@@ -161,8 +165,40 @@ async function main() {
         attributes: { uploaded: true, sourceFileChecksum: md5 },
       },
     });
-    console.log(`   ${commit.status === 200 ? '✅ YÜKLENDİ' : '🔴 mühür (' + commit.status + ')'}` +
-      (commit.status !== 200 ? ' ' + JSON.stringify(commit.json).slice(0, 250) : ''));
+    if (commit.status !== 200) {
+      console.log(`   🔴 mühür (${commit.status}) ${JSON.stringify(commit.json).slice(0, 250)}`);
+      continue;
+    }
+
+    // 🔴 "MÜHÜR 200" İLE "APPLE KABUL ETTİ" AYNI ŞEY DEĞİL (2026-08-23).
+    //
+    // Bu satır eskiden doğrudan "✅ YÜKLENDİ" basıyordu. Ölçüldü: `hpremium.s3`
+    // için üç adım da 200 döndü, script YÜKLENDİ dedi — ve Apple tarafında
+    // asset **FAILED** idi (`IMAGE_INCORRECT_DIMENSIONS`: dosya 414×900,
+    // beklenen 1320×2868). Yani ürün MISSING_METADATA'da kaldı ve rapor
+    // bunun tersini söyledi.
+    //
+    // Bu, bu deponun en pahalı kusur sınıfı: aracın BAŞARISIZLIĞI başarısıyla
+    // AYNI ŞEKLE sahip ([[feedback-vakum-basari]]). Apple yüklemeyi kabul
+    // eder (HTTP 200) ama görüntüyü ASENKRON işler; hüküm `assetDeliveryState`
+    // alanındadır ve oraya sorulmadan "yüklendi" denemez.
+    const durum = await api(
+      `/v2/inAppPurchases/${iap.id}/appStoreReviewScreenshot`,
+      'GET',
+    );
+    const ad = durum.json?.data?.attributes?.assetDeliveryState;
+    const boyut = durum.json?.data?.attributes?.imageAsset;
+    if (ad?.state === 'COMPLETE') {
+      console.log(`   ✅ YÜKLENDİ ve APPLE KABUL ETTİ (${boyut?.width}×${boyut?.height})`);
+    } else if (ad?.state === 'FAILED') {
+      const hata = (ad.errors ?? []).map((e: any) => e.code).join(', ') || 'bilinmiyor';
+      console.log(`   🔴 APPLE REDDETTİ: ${hata}`);
+      console.log(`      (dosya ${boyut?.width ?? '?'}×${boyut?.height ?? '?'} — kabul edilen kareler`);
+      console.log('      mevcut ürünlerden okunabilir: 1320×2868)');
+    } else {
+      // Asenkron işleme sürüyor olabilir; "bilinmiyor" YEŞİL SAYILMAZ.
+      console.log(`   ⏳ APPLE İŞLİYOR (state=${ad?.state ?? 'yanıtsız'}) — sonucu ayrıca ölç.`);
+    }
   }
 
   if (!write) console.log('\nDRY RUN bitti. Yazmak için ALLOW_WRITE=1 ekle.');

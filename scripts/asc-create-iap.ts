@@ -143,6 +143,41 @@ const SPECS: Spec[] = [
       },
     ],
   },
+  {
+    // SEZON 3 — "THE LONG HOLD" (2026-08-23).
+    //
+    // Sezon 3 prod'da seed'li (SCHEDULED · 100 kademe · 9'u item taşıyor ·
+    // xpPerTier=400) ve `season_3__premium_pass` PackDefinition'ı hazır ama
+    // `active=false` — çünkü ASC'de ürünü yoktu. Zincir: ASC ürünü → pack
+    // aktif → sezon aktif. Bu satır zincirin ilk halkası.
+    //
+    // ⚠ `/health` bugün tam bunu söylüyor: "ARDIL SEZON active=false — devir
+    // olsa bile oyuncuya GÖRÜNMEZ". Devir 2026-09-18T21:13Z.
+    //
+    // 🔴 TİP NON_CONSUMABLE — PAZARLIK KONUSU DEĞİL. `hpremium.s1` notunun
+    // dersi: Consumable olarak yaratılan bir pass'i App Store İKİNCİ KEZ
+    // satar, sunucu grant'i idempotent olduğu için oyuncu öder ve hiçbir şey
+    // almaz. Apple bir Product ID'yi geri VERMEZ; yanlış tip o kimliği
+    // KALICI yakar. Bu bir kez yaşandı.
+    productId: 'com.cryptohighway.pack.hpremium.s3',
+    referenceName: 'Highway Pass Premium S3',
+    type: 'NON_CONSUMABLE',
+    priceNote: 'Tier 5 (~$4.99)',
+    localizations: [
+      {
+        locale: 'en-US',
+        name: 'Highway Pass — Premium (Season 3)',
+        description:
+          'Unlocks the Season 3 premium reward track.',
+      },
+      {
+        locale: 'tr',
+        name: 'Highway Pass — Premium (Sezon 3)',
+        description:
+          'Sezon 3 premium ödül şeridini açar.',
+      },
+    ],
+  },
 ];
 
 function token(): string {

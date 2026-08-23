@@ -88,6 +88,14 @@
     "priceTier": "2"
   },
   {
+    "id": "store-product-013",
+    "googleProductId": "hpremium_s3_android_placeholder",
+    "appleProductId": "com.cryptohighway.pack.hpremium.s3",
+    "productType": "NON_CONSUMABLE",
+    "managementName": "Highway Pass — Premium (Season 3)",
+    "priceTier": "2"
+  },
+  {
     "id": "store-product-012",
     "googleProductId": "com.cryptohighway.pack.founder",
     "appleProductId": "com.cryptohighway.pack.founder",
