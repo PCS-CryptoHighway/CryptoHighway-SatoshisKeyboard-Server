@@ -1258,6 +1258,62 @@ eksikse yazmadan durur.
 
 </details>
 
+
+## 15 · 🔴 **GITHUB ORG ERİŞİM DENETİMİ — yayın öncesi** (GEREK-1256, 2026-08-23)
+
+### NE
+`PCS-CryptoHighway` organizasyonunun üye/collaborator listesi denetlenmeli;
+projeden ayrılmış freelance geliştiricilerin erişimi kaldırılmalı.
+
+Envanterin kendi cümlesi: *"Ekipte olmayan iki kişi prod repo'suna yazabilir
+durumda kalır; sızıntı ya da yetkisiz commit riski."*
+
+Kapsam iki repo: `CryptoHighwayServer` · `CryptoHighwayIOS`.
+
+### NİYE SENDE
+Denedim, yapamadım — ve sebebi ölçüldü:
+
+```
+GITHUB_TOKEN        : yok
+gh CLI              : kurulu değil
+~/.config/gh        : yok
+ssh git@github.com  : ✅ "Hi uzayzihin!" (kimlik VAR, org API'si YOK)
+```
+
+SSH anahtarı `git push` yetkisi verir ama **organizasyon üyeliğini
+sorgulayamaz** — o ayrı bir API yetkisi (`read:org`). Yani bu bir kod işi
+değil, bir **hesap** işi.
+
+⚠ Ayrıca üyelik kaldırmak **üçüncü kişileri etkileyen, geri alınamaz** bir
+işlemdir. Token verilse bile bunu senin onayın olmadan yapmam.
+
+### ADIM ADIM
+En hızlısı tarayıcı (kurulum gerektirmez):
+
+1. `https://github.com/orgs/PCS-CryptoHighway/people` — üye listesi
+2. Her üye için sağdaki rolü oku (**Owner** / Member)
+3. `https://github.com/orgs/PCS-CryptoHighway/outside-collaborators`
+   — org üyesi olmayıp repo'ya davetli olanlar; **en sık unutulan yer burasıdır**
+4. Her iki repo için: `Settings → Collaborators and teams`
+5. `Settings → Deploy keys` ve `Settings → Secrets` — ayrılan biri
+   bir deploy key bıraktıysa üyelikten çıkarmak YETMEZ
+
+Ekipte olmayan biri varsa: satırın sağındaki `…` → **Remove from
+organization**.
+
+### DOĞRULAMA
+Aynı iki sayfa yeniden açılır; kalan her satırın **bugün ekipte** olduğu
+doğrulanır. Deploy key listesi boş ya da yalnız tanıdığın anahtarları
+içeriyor olmalı.
+
+### BANA NE SÖYLE
+*"org temiz"* — ya da kaç kişi çıkardığın. İstersen bana bir `read:org`
+yetkili token verirsen denetimi ben koşar ve **raporlarım**; kaldırma yine
+senin onayınla olur.
+
+⚠ Token'ı bu sohbete yazma. `gh auth login` ile kur, ben `gh` üzerinden
+okurum — değer hiçbir yere basılmaz.
+
 ## ÖZET — **BURADA YAZMAZ, ÖLÇÜLÜR**
 
 Bu bölüm eskiden bir tablo taşıyordu (2026-08-17). Bayatladı: sonraki dört
