@@ -30,15 +30,25 @@ import { runStorefrontAudit } from '../src/features/purchase/storefront-guard';
 // giriyordu (sezon SCHEDULED, premiumPackKey dolu, PackDefinition YOK).
 // Anahtar burada durursa 19 Ağustos'ta kimsenin hatırlaması gerekmez:
 // tek komut üçünü birden denetler ve kalkan ASC hazır değilse ihlali görür.
+// 2026-08-23 — SEZON 3 EKLENDİ, ve bu kez liste bir NÖBETLE çivili.
+// Sezon 2 eklenirken yukarıdaki yorum "anahtar burada durursa kimsenin
+// hatırlaması gerekmez" diyordu. Sezon 3'te hatırlanmadı: ürün ASC'de
+// yaratıldı, paket tohumlandı, ve bu liste GÜNCELLENMEDİ — yani "tek
+// komut üçünü denetler" cümlesi dördüncü sezonda sessizce yanlışa döndü.
+// Bir listenin kendini güncellemesini UMMAK bir mekanizma değildir;
+// `tests/store-product/sezon-aktivasyon-kapsami.test.ts` artık her
+// `<code>__premium_pass` paketinin burada olmasını ŞART koşuyor.
 const TARGET_KEYS = [
   'starter_099',
   'season_launch_1__premium_pass',
   'season_2__premium_pass',
+  'season_3__premium_pass',
 ];
 const PRICE_TIER: Record<string, string> = {
   starter_099: '1',
   season_launch_1__premium_pass: '2',
   season_2__premium_pass: '2',
+  season_3__premium_pass: '2',
 };
 
 async function main() {

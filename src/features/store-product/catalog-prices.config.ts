@@ -53,6 +53,36 @@ export const USD_BY_APPLE_PRODUCT_ID: Record<string, number> = {
   'com.cryptohighway.pack.hpremium.s1': 4.99,
   'com.cryptohighway.pack.hpremium.s2': 4.99,
 
+  // ── 🔴 AYNI KUSUR ÜÇÜNCÜ SEZONDA TEKRARLADI (2026-08-23).
+  //
+  // Yukarıdaki blok s1/s2'nin haritada olmayışını bir DERS olarak yazıyor.
+  // Sezon 3 ürünü yaratılırken o ders UYGULANMADI: `asc-create-iap.ts` ASC
+  // tarafını açtı, `season-3` tohumu paketi kurdu, ve ürün **fiyatsız**
+  // kaldı — kalkanın `FİYATSIZ — Apple satabiliyor ... ama haritada YOK`
+  // satırı bunu yakaladı.
+  //
+  // Bunun sessiz bedeli: `catalogUsdPrice` null döner → satış geliri
+  // **0 USD** olarak ölçülür. Yani ürün satılır, para gelir, ve ARPPU
+  // hattı bunu görmez.
+  //
+  // 🔬 VE TEŞHİSİMİ DÜZELTİYORUM (aynı tur, mutasyonla ölçüldü).
+  // İlk yazımda "ders yalnız yorumda yaşıyordu, koşan bir kapı yoktu"
+  // demiştim. **YANLIŞ.** Kapı VARDI ve DOĞRUYDU:
+  // `tests/store-product/catalog-prices-coverage.test.ts` → *"seed edilen
+  // HER ürün tek gerçek kaynakta YAZILI"*. Bu satır haritadan çıkarılınca
+  // tam o test kırılıyor (mutasyon koşuldu, 1 failed / 6 passed).
+  //
+  // Yani kusur aracın değil YÖNTEMİN: Sezon 3 tohumunu `storeproduct.seed
+  // .json`a eklediğim turda haritayı güncellemedim **ve süiti koşmadım**.
+  // Kapı, koşturulmayan kapıdır — var olması yetmez.
+  // *Aracın sessiz kalması, arıza olmadığı anlamına gelmez; sorulmadığı
+  // anlamına gelir* ([[feedback-vakum-basari]] ile aynı aile).
+  //
+  // ⇒ Kalıcı ders: yeni bir `hpremium.sN` tohumlanırken bu harita AYNI
+  //   commit'te güncellenir ve süit koşulur. Kalkan (`asc-catalog-
+  //   reconcile.ts`) ikinci savunma hattıdır — birinciyi o gün ben atladım.
+  'com.cryptohighway.pack.hpremium.s3': 4.99,
+
   // ── 🔴 KENDİ SINIRIMI DÜZELTİYORUM (2026-08-17, aynı gün).
   //
   // Yukarıdaki blok ilk yazımında şöyle diyordu: "`pack.founder` BİLEREK
