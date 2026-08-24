@@ -54,6 +54,8 @@ type Props = {
   dbg?: string;
   /** "1" = simülatör. fps/hitch yalnız GERÇEK cihazda anlamlıdır. */
   sim?: string;
+  /** Örneğin alındığı ekran — hitch'in ADRESİ. */
+  ekran?: string;
 };
 
 /** Hedef veritabanının HOST + DB adı — kimlik bilgisi ASLA basılmaz. */
@@ -112,7 +114,7 @@ async function main(): Promise<number> {
       const minFps = Number(p.minFps);
       const hitch = Number(p.hitchMsPerSec);
       return { minFps, hitch, windows: Number(p.windows), at: o.createdAt,
-               id: o.userId ?? '?', dbg: p.dbg, sim: p.sim };
+               id: o.userId ?? '?', dbg: p.dbg, sim: p.sim, ekran: p.ekran ?? '?' };
     })
     .filter((x) => Number.isFinite(x.minFps) && Number.isFinite(x.hitch) && x.minFps > 0);
 
@@ -161,6 +163,32 @@ async function main(): Promise<number> {
   console.log(`   min fps   : ${enKotuFps}   (eşik ≥ ${MIN_FPS_ESIK})`);
   console.log(`   hitch     : ${enKotuHitch.toFixed(1)} ms/s   (eşik ≤ ${HITCH_ESIK})`);
   console.log('');
+
+  // 🔴 EKRAN KIRILIMI — bir ölçüm sebebi göstermiyorsa yalnız bir alarmdır.
+  // "Oyun kasıyor" bir cümle; "şu ekran kasıyor" bir ADRES.
+  const ekranlar = new Map<string, { n: number; enKotuFps: number; enKotuHitch: number }>();
+  for (const x of gecerli) {
+    const k = x.ekran ?? '?';
+    const g = ekranlar.get(k) ?? { n: 0, enKotuFps: Infinity, enKotuHitch: 0 };
+    g.n += 1;
+    g.enKotuFps = Math.min(g.enKotuFps, x.minFps);
+    g.enKotuHitch = Math.max(g.enKotuHitch, x.hitch);
+    ekranlar.set(k, g);
+  }
+  if (ekranlar.size > 1 || !ekranlar.has('?')) {
+    console.log('   ── ekran kırılımı (en kötüden) ──');
+    [...ekranlar.entries()]
+      .sort((a, b) => b[1].enKotuHitch - a[1].enKotuHitch)
+      .slice(0, 8)
+      .forEach(([k, g]) => {
+        const bayrak = g.enKotuHitch > HITCH_ESIK || g.enKotuFps < MIN_FPS_ESIK ? '🔴' : '✅';
+        console.log(
+          `   ${bayrak} ${k.padEnd(28)} n=${String(g.n).padStart(3)} · ` +
+          `min ${String(g.enKotuFps).padStart(3)} · hitch ${g.enKotuHitch.toFixed(1)}`,
+        );
+      });
+    console.log('');
+  }
 
   const fpsGecti = enKotuFps >= MIN_FPS_ESIK;
   const hitchGecti = enKotuHitch <= HITCH_ESIK;
