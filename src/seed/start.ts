@@ -5,6 +5,7 @@ import { seedRefinementConfig } from './refinement-config.seed';
 import { seedNotificationTemplates } from './notification-template.seed';
 import { seedContentTranslations } from './content-translation.seed';
 import { LeaderboardPeriodType } from '@prisma/client';
+import { SUBSCRIPTION_PLAN_SEEDS } from './subscription-plans';
 import {
   catalogUsdPrice,
   seedStatusFor,
@@ -1034,52 +1035,7 @@ export async function seedSubscriptionPlans() {
   // Link eksikse 400 "Store product has no subscription plan" atar → Apple
   // para alır, backend reddeder = gerçek revenue leak. Bu yüzden storeProductId
   // set edilmeden plan create edilmiyor.
-  const plans = [
-    {
-      id: 'subscription-basic',
-      name: 'Basic Monthly',
-      duration: 'MONTHLY' as const,
-      roleSeedId: 'role-user',
-      storeProductSeedId: 'store-product-004', // com.cryptohighway.sub.basic
-      tierLevel: 1,
-    },
-    {
-      id: 'subscription-premium',
-      name: 'Premium Monthly',
-      duration: 'MONTHLY' as const,
-      roleSeedId: 'role-user',
-      storeProductSeedId: 'store-product-005', // com.cryptohighway.sub.premium
-      tierLevel: 2,
-    },
-    {
-      id: 'subscription-pro',
-      name: 'Pro Monthly',
-      duration: 'MONTHLY' as const,
-      roleSeedId: 'role-user',
-      storeProductSeedId: 'store-product-006', // com.cryptohighway.sub.pro
-      tierLevel: 3,
-    },
-    {
-      id: 'subscription-ultimate',
-      name: 'Ultimate Monthly',
-      duration: 'MONTHLY' as const,
-      roleSeedId: 'role-user',
-      storeProductSeedId: 'store-product-007', // com.cryptohighway.sub.ultimate
-      tierLevel: 4,
-    },
-    {
-      id: 'subscription-vip-lifetime',
-      // GÜVENLİK (audit HIGH): subscription planı ASLA SUPER_ADMIN atamamalı — satın
-      // alma/grant ile yetki yükseltme riski (refund/expiry sonrası admin kalma, veya
-      // bir store product'a yanlışlıkla linklenirse satın alınabilir admin). Tier-99
-      // faydaları tierLevel'dan gelir, role'den DEĞİL → role-user.
-      name: 'VIP Lifetime',
-      duration: 'LIFETIME' as const,
-      roleSeedId: 'role-user',
-      storeProductSeedId: null,
-      tierLevel: 99,
-    },
-  ];
+  const plans = SUBSCRIPTION_PLAN_SEEDS;
 
   for (const plan of plans) {
     const roleToAssignId = mappedId(roleIdMap, plan.roleSeedId);

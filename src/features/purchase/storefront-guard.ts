@@ -24,6 +24,7 @@ import cron from 'node-cron';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { TIER_GRANTS } from '../subscription/grant/tier-grant.config';
+import { SUBSCRIPTION_PLAN_SEEDS } from '../../seed/subscription-plans';
 
 /**
  * TESLİM YOLUNUN KODA GÖMÜLÜ SABİT `itemCode`'LARI.
@@ -60,7 +61,7 @@ export const TESLIM_SABIT_ITEM_KODLARI = [
 // kapısıydı: liste kaynağın İLERİSİNDEYDİ.
 
 export interface StorefrontViolation {
-  kind: 'ÖLÜ_BUTON' | 'YANLIŞ_SATIŞ' | 'TESLİM_EDİLEMEZ' | 'AYRICALIK_YÜKSELTME';
+  kind: 'ÖLÜ_BUTON' | 'YANLIŞ_SATIŞ' | 'TESLİM_EDİLEMEZ' | 'AYRICALIK_YÜKSELTME' | 'SEED_SAPMASI';
   surface:
     | 'caravanItem'
     | 'packDefinition'
@@ -716,6 +717,43 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
   //
   // ⚠ Kalkan RAPOR EDER, veriyi DEĞİŞTİRMEZ: rol atamasını düzeltmek bir
   // prod veri kararıdır ve Reader'ındır.
+  // ── C1.10 SEED ↔ PROD SAPMASI (2026-08-25) ────────────────────────────
+  //
+  // 🔴 ÖLÇÜLDÜ (prod, salt-okur): `VIP Lifetime` planı seed'de
+  //    `tierLevel: 99`, PROD'da **tierLevel 2**. Rol düzelmiş (USER) ama
+  //    tierLevel sapması DURUYOR.
+  //
+  // KÖK NEDEN — ve bu C1.9'un yorumundan DAHA DERİN: seed'in sapma onarımı
+  // `774b262`te yazıldı, o commit prod'a DEPLOY EDİLDİ, ama
+  // `scripts/deploy.sh` **seed'i KOŞMUYOR** (yalnız `prisma migrate deploy`).
+  // Yani onarım kodu var, ÇALIŞMA YOLU YOK — mekanizma yazıldı, hiç koşmadı.
+  // C1.9 "seed'den ya da elle bir UPDATE'ten gelir" diyordu; ölçüm üçüncü
+  // bir yol gösterdi: **seed hiç koşmadığı için ESKİ DEĞER YAŞIYOR**.
+  //
+  // ⚠ Kalkan RAPOR EDER, veriyi DEĞİŞTİRMEZ (C1.9 ile aynı sınır).
+  // ⚠ Tek kaynak: `SUBSCRIPTION_PLAN_SEEDS` — kalkan kendi kopyasını
+  //    taşımaz; iki kopya bu deponun ölçülmüş ayrışma kusurudur.
+  for (const beklenen of SUBSCRIPTION_PLAN_SEEDS) {
+    const canli = await prisma.subscriptionPlan.findUnique({
+      where: { id: beklenen.id },
+      select: { name: true, tierLevel: true },
+    });
+    if (!canli) continue; // yokluk ayrı bir kural (plan hiç seed'lenmemiş)
+    if (canli.tierLevel !== beklenen.tierLevel) {
+      violations.push({
+        kind: 'SEED_SAPMASI',
+        surface: 'subscriptionPlan',
+        id: beklenen.id,
+        detail:
+          `"${beklenen.name}" tierLevel ${canli.tierLevel} ≠ seed ${beklenen.tierLevel} — ` +
+          'seed sapma onarımı KODDA var ama `deploy.sh` seed\'i koşmuyor ' +
+          '(yalnız `prisma migrate deploy`). Ya deploy hattına seed eklenir ya da ' +
+          'düzeltme bir migration olarak yazılır (bu deponun kendi deseni: ' +
+          'UPDATE taşıyan 3 migration emsali var).',
+      });
+    }
+  }
+
   const YONETICI_ROLLERI = ['SUPER_ADMIN', 'ADMIN'];
   const adminPlanlar = await prisma.subscriptionPlan.findMany({
     where: { roleToAssign: { name: { in: YONETICI_ROLLERI } } },
