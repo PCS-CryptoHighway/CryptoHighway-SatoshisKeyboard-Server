@@ -18,7 +18,15 @@
  * Aynı sebeple az örnek de hüküm vermez: tek bir 30 sn'lik pencere bir
  * cihazın tabanı değildir.
  *
- * Kullanım:  npx tsx scripts/perf-taban-oku.ts
+ * 🔴 VE BU SCRIPT İLK YAZIMINDA HANGİ VERİTABANINA BAKTIĞINI SÖYLEMİYORDU
+ * (2026-08-24, aynı gün yakalandı). Yerel `.env` `localhost/chw-test-tmp`e
+ * bakıyor — yani kapı prod'u değil TEST veritabanını okuyordu ve çıktısı
+ * yine de "ölçüm" gibi görünüyordu. Sayının kendisi makuldü; kaynağı yanlıştı.
+ * Artık hedef HER koşumda basılır ve yerel bir hedefte hüküm VERİLMEZ.
+ *
+ * Kullanım:
+ *   npx tsx scripts/perf-taban-oku.ts                    (hedefi basar)
+ *   PROD_OK=1 DATABASE_URL=<prod> npx tsx ...            (prod okuması)
  */
 import { PrismaClient } from '@prisma/client';
 
@@ -32,7 +40,26 @@ const EN_AZ_ORNEK = 3;
 
 type Props = { minFps?: string; hitchMsPerSec?: string; windows?: string };
 
+/** Hedef veritabanının HOST + DB adı — kimlik bilgisi ASLA basılmaz. */
+function hedef(): { host: string; db: string; yerel: boolean } {
+  const u = process.env.DATABASE_URL ?? '';
+  const m = /@([^/:]+)(?::\d+)?\/([^?\s]+)/.exec(u);
+  const host = m?.[1] ?? '(bilinmiyor)';
+  return { host, db: m?.[2] ?? '(bilinmiyor)', yerel: host === 'localhost' || host === '127.0.0.1' };
+}
+
 async function main(): Promise<number> {
+  // 🔴 KAYNAĞI ÖNCE BAS. Bir ölçümün sayısı doğru olsa bile YANLIŞ
+  // veritabanından geliyorsa ölçüm değildir.
+  const h = hedef();
+  console.log(`\n   kaynak: ${h.host} / ${h.db}`);
+  if (h.yerel && process.env.PROD_OK !== '1') {
+    console.error('\n🔴 ÖLÇÜLEMEDİ: hedef YEREL veritabanı — prod tabanı buradan okunmaz.');
+    console.error('   Yerel DB test verisi taşır; oradan çıkan sayı "taban" DEĞİLDİR.');
+    console.error('   Prod için: DATABASE_URL=<prod> PROD_OK=1 npx tsx scripts/perf-taban-oku.ts');
+    return 1;
+  }
+
   const olaylar = await prisma.analyticsEvent.findMany({
     where: { name: 'perf_sample' },
     orderBy: { createdAt: 'desc' },
