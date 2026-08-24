@@ -58,6 +58,8 @@ type Props = {
   ekran?: string;
   /** Oturum içindeki faz: acilis (~30 sn) · orta (30–180) · uzun (180+). */
   faz?: string;
+  /** Bu pencerede kaç `PriceStore.shared.tickers[k]=v` ataması oldu. */
+  priceStorePub?: string;
 };
 
 /** Hedef veritabanının HOST + DB adı — kimlik bilgisi ASLA basılmaz. */
@@ -117,7 +119,8 @@ async function main(): Promise<number> {
       const hitch = Number(p.hitchMsPerSec);
       return { minFps, hitch, windows: Number(p.windows), at: o.createdAt,
                id: o.userId ?? '?', dbg: p.dbg, sim: p.sim,
-               ekran: p.ekran ?? '?', faz: p.faz ?? '?' };
+               ekran: p.ekran ?? '?', faz: p.faz ?? '?',
+               pspub: Number(p.priceStorePub) };
     })
     .filter((x) => Number.isFinite(x.minFps) && Number.isFinite(x.hitch) && x.minFps > 0);
 
@@ -194,14 +197,19 @@ async function main(): Promise<number> {
     // 🔴 EKRAN × FAZ kırılımı — bir hitch açılışta mı orta oturumda mı uzun
     // oturumun sonunda mı? İkisi çok farklı kusur sınıflarıdır:
     // açılış = tek seferlik kurulum · orta+uzun = kalıcı sürücü.
-    const ef = new Map<string, { n: number; enKotuFps: number; enKotuHitch: number }>();
+    const ef = new Map<string, { n: number; enKotuFps: number; enKotuHitch: number; pubMax: number; pubOrt: number; pubSayi: number }>();
     for (const x of gecerli) {
       if (x.hitch <= HITCH_ESIK && x.minFps >= MIN_FPS_ESIK) continue; // sağlam örnek — gürültü
       const k = `${x.ekran ?? '?'}·${x.faz ?? '?'}`;
-      const g = ef.get(k) ?? { n: 0, enKotuFps: Infinity, enKotuHitch: 0 };
+      const g = ef.get(k) ?? { n: 0, enKotuFps: Infinity, enKotuHitch: 0, pubMax: 0, pubOrt: 0, pubSayi: 0 };
       g.n += 1;
       g.enKotuFps = Math.min(g.enKotuFps, x.minFps);
       g.enKotuHitch = Math.max(g.enKotuHitch, x.hitch);
+      if (Number.isFinite(x.pspub) && x.pspub >= 0) {
+        g.pubMax = Math.max(g.pubMax, x.pspub);
+        g.pubOrt += x.pspub;
+        g.pubSayi += 1;
+      }
       ef.set(k, g);
     }
     if (ef.size) {
@@ -210,11 +218,18 @@ async function main(): Promise<number> {
         .sort((a, b) => b[1].enKotuHitch - a[1].enKotuHitch)
         .slice(0, 10)
         .forEach(([k, g]) => {
+          const pub = g.pubSayi > 0
+            ? `· PS pub ort ${Math.round(g.pubOrt / g.pubSayi)} · max ${g.pubMax}`
+            : '';
           console.log(
             `   🔴 ${k.padEnd(28)} n=${String(g.n).padStart(3)} · ` +
-            `min ${String(g.enKotuFps).padStart(3)} · hitch ${g.enKotuHitch.toFixed(1)}`,
+            `min ${String(g.enKotuFps).padStart(3)} · hitch ${g.enKotuHitch.toFixed(1)} ${pub}`,
           );
         });
+      console.log(
+        '   ⓘ PS pub = bu 30 sn\'de kaç `PriceStore.tickers[k]=v` ataması oldu.\n' +
+        '     Yüksek + hitch yüksek = kaynak PriceStore. Düşük + hitch yüksek = başka.',
+      );
     }
     console.log('');
   }
