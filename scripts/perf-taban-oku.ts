@@ -18,6 +18,14 @@
  * Aynı sebeple az örnek de hüküm vermez: tek bir 30 sn'lik pencere bir
  * cihazın tabanı değildir.
  *
+ * 🔴🔴 VE İLK YAZIM YANLIŞ TABLOYU OKUYORDU (2026-08-24, aynı gün yakalandı).
+ * `perf_sample` olayını `FunnelTelemetry` gönderiyor ve o hat bilerek
+ * `POST /logs/error` → **`UiErrorLog`** kullanıyor (public uç; `/analytics/events`
+ * token ZORUNLU tutuyor ve misafirde 401 verirdi — performans ölçümü HERKESTEN
+ * gelmeli). Ben ise `AnalyticsEvent` tablosunu sorguyordum: veri gitse bile
+ * script onu ASLA bulamazdı ve "kimse HUD'u açmadı" diye YANLIŞ teşhis koyardı.
+ * Çıktı doğruydu (0 örnek), sebebi yanlıştı — en pahalı hata sınıfı.
+ *
  * 🔴 VE BU SCRIPT İLK YAZIMINDA HANGİ VERİTABANINA BAKTIĞINI SÖYLEMİYORDU
  * (2026-08-24, aynı gün yakalandı). Yerel `.env` `localhost/chw-test-tmp`e
  * bakıyor — yani kapı prod'u değil TEST veritabanını okuyordu ve çıktısı
@@ -38,7 +46,15 @@ const HITCH_ESIK = 5.0;
 /** Bir cihazın tabanı tek pencereden okunmaz. */
 const EN_AZ_ORNEK = 3;
 
-type Props = { minFps?: string; hitchMsPerSec?: string; windows?: string };
+type Props = {
+  minFps?: string;
+  hitchMsPerSec?: string;
+  windows?: string;
+  /** "1" = DEBUG derleme. KAPI-1 hükmü Debug örnekten VERİLEMEZ. */
+  dbg?: string;
+  /** "1" = simülatör. fps/hitch yalnız GERÇEK cihazda anlamlıdır. */
+  sim?: string;
+};
 
 /** Hedef veritabanının HOST + DB adı — kimlik bilgisi ASLA basılmaz. */
 function hedef(): { host: string; db: string; yerel: boolean } {
@@ -60,15 +76,31 @@ async function main(): Promise<number> {
     return 1;
   }
 
-  const olaylar = await prisma.analyticsEvent.findMany({
-    where: { name: 'perf_sample' },
+  // `FunnelTelemetry` → `POST /logs/error` → `UiErrorLog`.
+  // `message` = "funnel <olay>", `meta` = props. Emsal: first-60s-report.
+  const olaylar = await prisma.uiErrorLog.findMany({
+    where: { message: 'funnel perf_sample' },
     orderBy: { createdAt: 'desc' },
     take: 500,
-    select: { createdAt: true, props: true, installId: true },
+    select: { createdAt: true, meta: true, userId: true },
   });
 
   if (olaylar.length === 0) {
-    console.error('🔴 ÖLÇÜLEMEDİ: hiç `perf_sample` yok.');
+    // 🔴 İKİ FARKLI SIFIR VAR ve aynı şekle sahipler — ayırt edilmeden
+    // hüküm verilmez:
+    //   (a) telemetri hattı ÇALIŞIYOR ama HUD hiç açılmadı
+    //   (b) telemetri hattı ÖLÜ — hiçbir olay gelmiyor
+    // (b)'yi (a) sanmak, "kimse denemedi" diye bekleyip aylarca kör kalmaktır.
+    const hatCanli = await prisma.uiErrorLog.count({
+      where: { message: { startsWith: 'funnel ' } },
+    });
+    if (hatCanli === 0) {
+      console.error('🔴 ÖLÇÜLEMEDİ: telemetri hattı ÖLÜ — hiç `funnel ` olayı yok.');
+      console.error('   Bu "HUD açılmadı" DEĞİLDİR: hiçbir olay gelmiyor demektir.');
+      console.error('   Önce hattı onar (FunnelTelemetry → POST /logs/error).');
+      return 1;
+    }
+    console.error(`🔴 ÖLÇÜLEMEDİ: hiç \`perf_sample\` yok (hat CANLI — ${hatCanli} funnel olayı var).`);
     console.error('   Bu "performans iyi" DEĞİLDİR — HUD hiç açılmamış demektir.');
     console.error('   Yapılacak: cihazda Ayarlar → Graphics → FPS sayacını AÇ, 1-2 dk gez.');
     return 1;
@@ -76,15 +108,42 @@ async function main(): Promise<number> {
 
   const okunan = olaylar
     .map((o) => {
-      const p = (o.props ?? {}) as Props;
+      const p = (o.meta ?? {}) as Props;
       const minFps = Number(p.minFps);
       const hitch = Number(p.hitchMsPerSec);
-      return { minFps, hitch, windows: Number(p.windows), at: o.createdAt, id: o.installId };
+      return { minFps, hitch, windows: Number(p.windows), at: o.createdAt,
+               id: o.userId ?? '?', dbg: p.dbg, sim: p.sim };
     })
     .filter((x) => Number.isFinite(x.minFps) && Number.isFinite(x.hitch) && x.minFps > 0);
 
-  if (okunan.length < EN_AZ_ORNEK) {
-    console.error(`🔴 ÖLÇÜLEMEDİ: yalnız ${okunan.length} geçerli örnek (en az ${EN_AZ_ORNEK} gerek).`);
+  // 🔴 DEBUG ÖRNEĞİ HÜKÜM VEREMEZ (2026-08-24'te canlı yakalandı).
+  //
+  // İlk gerçek ölçüm geldiğinde 176 örneğin 176'sı `dbg=1` çıktı: Debug
+  // derlemede optimizasyon kapalı (`-Onone`), assertion'lar açık, SwiftUI
+  // hata ayıklama yükü var. O sayılarla "oyun kasıyor" demek, aletin
+  // maliyetini oyunun maliyeti sanmaktır. Planın kendi kuralı zaten
+  // "Release + cihaz" diyordu; eksik olan, ölçümün BUNU DENETLEMESİYDİ.
+  //
+  // ⚠ Debug örnekler SİLİNMEZ — sayılır ve raporlanır. "Ölçüm yok" ile
+  // "ölçüm var ama geçersiz" farklı şeylerdir ve karıştırılmamalıdır.
+  const debugOrnek = okunan.filter((x) => x.dbg === '1').length;
+  const simOrnek = okunan.filter((x) => x.sim === '1').length;
+  const gecerli = okunan.filter((x) => x.dbg !== '1' && x.sim !== '1');
+
+  if (gecerli.length === 0) {
+    console.error(`🔴 ÖLÇÜLEMEDİ: ${okunan.length} örnek var ama HİÇBİRİ hüküm veremez.`);
+    console.error(`   DEBUG derlemeden: ${debugOrnek} · simülatörden: ${simOrnek}`);
+    console.error('   Debug\'da optimizasyon KAPALI (-Onone) — o sayılar oyunun değil');
+    console.error('   ALETİN maliyetidir. KAPI-1 yalnız RELEASE + GERÇEK CİHAZ ister.');
+    console.error('   Yapılacak: TestFlight sürümünü (Release) cihaza kur, HUD\'u aç, gez.');
+    return 1;
+  }
+  if (debugOrnek > 0 || simOrnek > 0) {
+    console.log(`   ⓘ ${debugOrnek} Debug + ${simOrnek} simülatör örneği HÜKÜMDEN DÜŞÜLDÜ.`);
+  }
+
+  if (gecerli.length < EN_AZ_ORNEK) {
+    console.error(`🔴 ÖLÇÜLEMEDİ: yalnız ${gecerli.length} geçerli örnek (en az ${EN_AZ_ORNEK} gerek).`);
     console.error('   Tek bir 30 sn\'lik pencere bir cihazın TABANI değildir.');
     return 1;
   }
@@ -92,13 +151,13 @@ async function main(): Promise<number> {
   // Taban = en kötü gözlenen değer. Ortalama YANILTIR: 120Hz'de tek bir
   // 40 ms takılma ortalamayı ancak birkaç fps düşürür ama oyuncunun gördüğü
   // şey tam olarak o takılmadır.
-  const enKotuFps = Math.min(...okunan.map((x) => x.minFps));
-  const enKotuHitch = Math.max(...okunan.map((x) => x.hitch));
-  const cihazlar = new Set(okunan.map((x) => x.id)).size;
+  const enKotuFps = Math.min(...gecerli.map((x) => x.minFps));
+  const enKotuHitch = Math.max(...gecerli.map((x) => x.hitch));
+  const cihazlar = new Set(gecerli.map((x) => x.id)).size;
 
   console.log('\n═══ TABAN FPS / HITCH — prod örnekleri ═══\n');
-  console.log(`   örnek     : ${okunan.length} · cihaz ${cihazlar}`);
-  console.log(`   ilk/son   : ${okunan[okunan.length - 1].at.toISOString()} → ${okunan[0].at.toISOString()}`);
+  console.log(`   örnek     : ${gecerli.length} · cihaz ${cihazlar}`);
+  console.log(`   ilk/son   : ${gecerli[gecerli.length - 1].at.toISOString()} → ${gecerli[0].at.toISOString()}`);
   console.log(`   min fps   : ${enKotuFps}   (eşik ≥ ${MIN_FPS_ESIK})`);
   console.log(`   hitch     : ${enKotuHitch.toFixed(1)} ms/s   (eşik ≤ ${HITCH_ESIK})`);
   console.log('');
