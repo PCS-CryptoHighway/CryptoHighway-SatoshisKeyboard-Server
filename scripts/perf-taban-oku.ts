@@ -56,6 +56,8 @@ type Props = {
   sim?: string;
   /** Örneğin alındığı ekran — hitch'in ADRESİ. */
   ekran?: string;
+  /** Oturum içindeki faz: acilis (~30 sn) · orta (30–180) · uzun (180+). */
+  faz?: string;
 };
 
 /** Hedef veritabanının HOST + DB adı — kimlik bilgisi ASLA basılmaz. */
@@ -114,7 +116,8 @@ async function main(): Promise<number> {
       const minFps = Number(p.minFps);
       const hitch = Number(p.hitchMsPerSec);
       return { minFps, hitch, windows: Number(p.windows), at: o.createdAt,
-               id: o.userId ?? '?', dbg: p.dbg, sim: p.sim, ekran: p.ekran ?? '?' };
+               id: o.userId ?? '?', dbg: p.dbg, sim: p.sim,
+               ekran: p.ekran ?? '?', faz: p.faz ?? '?' };
     })
     .filter((x) => Number.isFinite(x.minFps) && Number.isFinite(x.hitch) && x.minFps > 0);
 
@@ -187,6 +190,32 @@ async function main(): Promise<number> {
           `min ${String(g.enKotuFps).padStart(3)} · hitch ${g.enKotuHitch.toFixed(1)}`,
         );
       });
+
+    // 🔴 EKRAN × FAZ kırılımı — bir hitch açılışta mı orta oturumda mı uzun
+    // oturumun sonunda mı? İkisi çok farklı kusur sınıflarıdır:
+    // açılış = tek seferlik kurulum · orta+uzun = kalıcı sürücü.
+    const ef = new Map<string, { n: number; enKotuFps: number; enKotuHitch: number }>();
+    for (const x of gecerli) {
+      if (x.hitch <= HITCH_ESIK && x.minFps >= MIN_FPS_ESIK) continue; // sağlam örnek — gürültü
+      const k = `${x.ekran ?? '?'}·${x.faz ?? '?'}`;
+      const g = ef.get(k) ?? { n: 0, enKotuFps: Infinity, enKotuHitch: 0 };
+      g.n += 1;
+      g.enKotuFps = Math.min(g.enKotuFps, x.minFps);
+      g.enKotuHitch = Math.max(g.enKotuHitch, x.hitch);
+      ef.set(k, g);
+    }
+    if (ef.size) {
+      console.log('   ── ekran × faz (yalnız BAŞARISIZ örnekler, en kötüden) ──');
+      [...ef.entries()]
+        .sort((a, b) => b[1].enKotuHitch - a[1].enKotuHitch)
+        .slice(0, 10)
+        .forEach(([k, g]) => {
+          console.log(
+            `   🔴 ${k.padEnd(28)} n=${String(g.n).padStart(3)} · ` +
+            `min ${String(g.enKotuFps).padStart(3)} · hitch ${g.enKotuHitch.toFixed(1)}`,
+          );
+        });
+    }
     console.log('');
   }
 
