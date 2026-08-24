@@ -60,6 +60,16 @@ type Props = {
   faz?: string;
   /** Bu pencerede kaç `PriceStore.shared.tickers[k]=v` ataması oldu. */
   priceStorePub?: string;
+  /**
+   * 🔴 APPLE EŞİĞİNİN KIYASLANABİLİR ALANI (2026-08-24).
+   * `hitchMsPerSec` pencere MAX'ıdır ("en kötü yarım saniye"); Apple'ın
+   * `5 ms/s` eşiği ise **hitch time ratio** — tüm süre boyunca biriken
+   * hitch'in toplam süreye oranı, yani bir ORTALAMA. Bir MAX'ı ORTALAMA
+   * eşiğiyle kıyaslamak sistematik olarak kırmızı üretir; ölçüm bu yüzden
+   * "0/94 geçiyor" diyordu ve o cümle FAZLA SERTTİ.
+   * ⇒ KAPI-1'in hitch yarısı artık YALNIZ bu alana uygulanır.
+   */
+  hitchOrt?: string;
 };
 
 /** Hedef veritabanının HOST + DB adı — kimlik bilgisi ASLA basılmaz. */
@@ -120,7 +130,8 @@ async function main(): Promise<number> {
       return { minFps, hitch, windows: Number(p.windows), at: o.createdAt,
                id: o.userId ?? '?', dbg: p.dbg, sim: p.sim,
                ekran: p.ekran ?? '?', faz: p.faz ?? '?',
-               pspub: Number(p.priceStorePub) };
+               pspub: Number(p.priceStorePub),
+               hitchOrt: p.hitchOrt === undefined ? null : Number(p.hitchOrt) };
     })
     .filter((x) => Number.isFinite(x.minFps) && Number.isFinite(x.hitch) && x.minFps > 0);
 
@@ -163,11 +174,29 @@ async function main(): Promise<number> {
   const enKotuHitch = Math.max(...gecerli.map((x) => x.hitch));
   const cihazlar = new Set(gecerli.map((x) => x.id)).size;
 
+  // 🔴 KAPI-1'in HITCH YARISI — yalnız `hitchOrt`a uygulanır (2026-08-24).
+  // `hitch` (= `hitchMsPerSec`) pencere MAX'ıdır; Apple'ın 5 ms/s eşiği
+  // ORTALAMA (`hitch time ratio`) içindir. Eski karşılaştırma elma-armuttu.
+  const ortluOrnek = gecerli.filter((x) => x.hitchOrt !== null && Number.isFinite(x.hitchOrt));
+  const enKotuOrt = ortluOrnek.length ? Math.max(...ortluOrnek.map((x) => x.hitchOrt as number)) : null;
+  // Tutarlılık: ortalama MAX'ı geçemez. Geçiyorsa hesap bozuktur.
+  const tutarsiz = ortluOrnek.filter((x) => (x.hitchOrt as number) > x.hitch + 0.05).length;
+
   console.log('\n═══ TABAN FPS / HITCH — prod örnekleri ═══\n');
   console.log(`   örnek     : ${gecerli.length} · cihaz ${cihazlar}`);
   console.log(`   ilk/son   : ${gecerli[gecerli.length - 1].at.toISOString()} → ${gecerli[0].at.toISOString()}`);
   console.log(`   min fps   : ${enKotuFps}   (eşik ≥ ${MIN_FPS_ESIK})`);
-  console.log(`   hitch     : ${enKotuHitch.toFixed(1)} ms/s   (eşik ≤ ${HITCH_ESIK})`);
+  console.log(`   hitch MAX : ${enKotuHitch.toFixed(1)} ms/s   (en kötü 0,5 sn penceresi — EŞİK UYGULANMAZ)`);
+  if (enKotuOrt === null) {
+    console.log(`   hitch ORT : ⓘ ÖLÇÜLEMEDİ — ${gecerli.length} örneğin hiçbirinde \`hitchOrt\` yok.`);
+    console.log('               Bu alan olmadan KAPI-1\'in hitch yarısı yargılanamaz;');
+    console.log('               `hitchMsPerSec` bir MAX\'tır, Apple eşiği ORTALAMA içindir.');
+  } else {
+    console.log(`   hitch ORT : ${enKotuOrt.toFixed(1)} ms/s   (eşik ≤ ${HITCH_ESIK}) · ${ortluOrnek.length}/${gecerli.length} örnek`);
+    if (tutarsiz > 0) {
+      console.log(`   🔴 TUTARSIZ: ${tutarsiz} örnekte ORT > MAX — hesap bozuk, sayı okunmaz.`);
+    }
+  }
   console.log('');
 
   // 🔴 EKRAN KIRILIMI — bir ölçüm sebebi göstermiyorsa yalnız bir alarmdır.
@@ -235,7 +264,20 @@ async function main(): Promise<number> {
   }
 
   const fpsGecti = enKotuFps >= MIN_FPS_ESIK;
-  const hitchGecti = enKotuHitch <= HITCH_ESIK;
+  // 🔴 Hitch hükmü YALNIZ `hitchOrt`tan verilir. Alan yoksa hüküm
+  // VERİLMEZ — "geçti" de denmez, "kaldı" da: ÖLÇÜLEMEDİ denir.
+  // Eski kod `enKotuHitch` (pencere MAX'ı) ile yargılıyordu ve o, Apple'ın
+  // ORTALAMA eşiğiyle kıyaslanamaz; sistematik olarak kırmızı üretiyordu.
+  const hitchGecti = enKotuOrt === null ? null : enKotuOrt <= HITCH_ESIK;
+
+  if (enKotuOrt === null) {
+    console.error('🔴 KAPI-1 ÖLÇÜLEMEDİ — hitch yarısı yargılanamıyor.');
+    console.error(`   min fps yarısı: ${fpsGecti ? '✅ geçti' : `✕ ${enKotuFps} < ${MIN_FPS_ESIK}`}`);
+    console.error('   `hitchOrt` alanı hiçbir örnekte yok. Bu alanı taşıyan bir');
+    console.error('   sürüm cihaza kurulup HUD ile gezilmeden hitch hükmü verilemez.');
+    console.error('   ⚠ "Geçti" demek de "kaldı" demek de yanlış olurdu.');
+    return 1;
+  }
 
   if (fpsGecti && hitchGecti) {
     console.log('✅ KAPI-1 AÇIK — min fps ve hitch ölçütü karşılanıyor.');
@@ -246,7 +288,10 @@ async function main(): Promise<number> {
 
   console.error('🔴 KAPI-1 KAPALI:');
   if (!fpsGecti) console.error(`   ✕ min fps ${enKotuFps} < ${MIN_FPS_ESIK}`);
-  if (!hitchGecti) console.error(`   ✕ hitch ${enKotuHitch.toFixed(1)} > ${HITCH_ESIK} ms/s`);
+  if (!hitchGecti) {
+    console.error(`   ✕ hitch ORT ${enKotuOrt.toFixed(1)} > ${HITCH_ESIK} ms/s`);
+    console.error(`     (en kötü pencere MAX'ı ${enKotuHitch.toFixed(1)} — bilgi, eşik değil)`);
+  }
   console.error('   ⇒ BLOK B (piksel-diff riskli kalemler) açılmaz; önce BLOK A.');
   return 1;
 }
