@@ -56,11 +56,16 @@ export async function seasonChainFindings(
   const sezonlar = await prisma.seasonDefinition.findMany({
     orderBy: { startsAt: 'asc' },
     select: {
+      // `id` + `maxTier` + `xpPerTier` (2026-08-25): şeridin İÇİNİ denetlemek
+      // için gerekli — tavan ulaşılabilirliği ve PREMIUM item doluluğu.
+      id: true,
       code: true,
       status: true,
       active: true,
       startsAt: true,
       endsAt: true,
+      maxTier: true,
+      xpPerTier: true,
       premiumPackKey: true,
     },
   });
@@ -233,6 +238,63 @@ export async function seasonChainFindings(
       });
     } else {
       yaz(`  ✅ ${s.code}: pack ${pack.key} → ${sp.appleProductId} (ACTIVE NON_CONSUMABLE)`);
+    }
+  }
+
+  // ══ ŞERİDİN İÇİ — 2026-08-25 ═════════════════════════════════════════════
+  // Zincir "sezon var mı, satılabilir mi" sorusunu çözdü. Ama ŞERİDİN İÇİ
+  // hiç denetlenmiyordu ve ölçüm iki kusur buldu (prod, season_2 CANLI):
+  //
+  //   · PREMIUM şeridinin 50 kademesinin 44'ünde `itemsJson` BOŞ. Oyuncu
+  //     $4.99 ödüyor, Gold alıyor ama ITEM ekseni neredeyse yok — ve
+  //     Reader'ın KAZANIM YASASI ("oyuncular LFA combo · ödül · zincir ·
+  //     streak · quest · Highway Pass ile ELDE EDECEK") tam da bunu ister.
+  //   · `maxTier 50 × xpPerTier 1000 = 50.000 HXP`. S1 ölçümü: 71 kayıtta
+  //     EN İYİ oyuncu 17.820 HXP'de kaldı (tier 17) — üst 33 kademe hiç
+  //     görünmedi. Ulaşılamayan tavan bir vaat değil, sessiz bir yalandır.
+  //
+  // ⚠ AKTİF SEZON UYARIDIR, ZORUNLU DEĞİL (`agir: false`).
+  //   Gerekçe: aktif sezonun ekonomisi CANLI BİR SÖZLEŞMEDİR — season_2'nin
+  //   ödemeli bir premium müşterisi var ve 16 ödül claim edilmiş. Ortasında
+  //   xpPerTier düşürmek herkesi anında tier atlatır; boş kademeye item
+  //   eklemek ise ZATEN CLAIM ETMİŞ oyuncunun alamayacağı bir vaat üretir.
+  //   ⇒ Kusur SCHEDULED sezonda kapatılır (season_3 seed'i ikisini de
+  //     düzeltmiş: xpPerTier 400 · itemsJson dolu). Nöbet bir sonrakinin
+  //     aynı kusurla doğmasını engeller.
+  const ULASILABILIR_TAVAN = 25_000; // S1 ölçümü 17.820 × ~1,4 emniyet payı
+  // Bitmiş sezonun içi denetlenmez — zincir kuralının aynısı (`ilgili`).
+  for (const s of ilgili) {
+    const zorunlu = s.status === 'SCHEDULED';
+    const etiket = zorunlu ? '' : ' (aktif sezon — UYARI)';
+
+    const gereken = s.maxTier * s.xpPerTier;
+    if (gereken > ULASILABILIR_TAVAN) {
+      bulgular.push({
+        agir: zorunlu,
+        baslik: `${s.code}: TAVAN ULAŞILAMAZ — ${s.maxTier} tier × ${s.xpPerTier} HXP = ${gereken}${etiket}`,
+        kanit: `S1 ölçümü: 71 ilerleme kaydında en iyi oyuncu 17.820 HXP (tier 17/50).`,
+        duzeltme: `xpPerTier ≤ ${Math.floor(ULASILABILIR_TAVAN / s.maxTier)} olmalı. Ulaşılamayan kademe bir ödül değil, gösterilen ama verilmeyen bir vaattir.`,
+      });
+    }
+
+    const premTiers = await prisma.seasonRewardTier.findMany({
+      where: { seasonId: s.id, track: 'PREMIUM' },
+      select: { tier: true, itemsJson: true },
+    });
+    if (premTiers.length > 0) {
+      const bos = premTiers.filter(
+        (t) => !t.itemsJson || (Array.isArray(t.itemsJson) && t.itemsJson.length === 0),
+      );
+      if (bos.length > premTiers.length / 2) {
+        bulgular.push({
+          agir: zorunlu,
+          baslik: `${s.code}: PREMIUM şeridin ${bos.length}/${premTiers.length} kademesi ITEMSİZ${etiket}`,
+          kanit: `Ödenen şeridin yarısından fazlası yalnız Gold taşıyor.`,
+          duzeltme:
+            'KAZANIM YASASI (Reader): içerik oyuncuya kazanımla verilir — ' +
+            'Highway Pass o kanallardan biridir. Gold tek başına "kazanılan bir şey" değil, bir sayıdır.',
+        });
+      }
     }
   }
 
