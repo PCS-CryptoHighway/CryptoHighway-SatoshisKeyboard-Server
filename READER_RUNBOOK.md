@@ -1428,7 +1428,30 @@ yazılı yasağı.
 
 ---
 
-## 🔴 §4l · SEZON PREMIUM ŞERİDİ — **44/50 KADEME İTEMSİZ**, içerik kararı sende (2026-08-25)
+## ✅ §4l · SEZON PREMIUM ŞERİDİ — **KAPANDI, VE SENDE DEĞİLMİŞ** (2026-08-25 akşam)
+
+> 🔴 **ROUTE DÜZELTİLDİ — bu kalem SANA SORULMAMALIYDI.** Üç soruluk test
+> (KATMAN 1.A): Apple/3.kişi/TME? **HAYIR** · ekonomi/prod verisi? **EVET**
+> ⇒ route = **OLCUM**, yani *"ölçüm karar verir, Reader'a SORULMAZ"* (§4.10.A).
+> Bu oturumda aynı hatayı **ikinci kez** yaptım; KATMAN 1.A'nın kendi kaydı
+> zaten *"kendi ürettiğim kapıları o tablodan geçirmedim"* diyordu.
+>
+> **KARAR VE UYGULAMA:** desen **SIK** (her 2 kademede bir).
+> İlk hükmüm "orta" idi ve **nöbetin kendi eşiği onu yetersiz buldu**
+> (44→31/50 hâlâ "yarısından fazlası itemsiz"). Bir nöbetin eşiği bir
+> HÜKÜMDÜR; ona uydum. Enflasyon endişem de ölçümle küçüldü: %68 dolu şerit,
+> referans oyunun **%87**'sinin hâlâ altında.
+>
+> **SONUÇ (prod):** `season_2` 44→**16/50 itemsiz** · `season_3` 44→**16/50** ·
+> `season-chain-check` → **✅ ZİNCİR TAM** · `/health` → **`status: ok`**
+> (ilk kez tamamen yeşil).
+> ⚠ `season_2` AKTİF olduğu için **claim edilmiş 8 kademe ATLANDI** — "verdiğimizi
+> sandığımız ama vermediğimiz" borç doğmadı. Ve ekleme oyuncu LEHİNEdir:
+> sözleşmeyi bozmaz, zenginleştirir.
+>
+> *(aşağıdaki metin, kararın alındığı günkü ölçümdür — kayıt olarak durur)*
+
+## (arşiv) §4l · SEZON PREMIUM ŞERİDİ — 44/50 kademe itemsizdi
 
 **NE:** Highway Pass'in ödenen (PREMIUM) şeridinde **50 kademenin 44'ü yalnız
 Gold taşıyor**. Item taşıyan 6 kademe var (tier 5·10·20·30·40·50) ve o item de
@@ -1494,7 +1517,26 @@ mühürlenir ve bir daha kırmızı yanmaz.
 
 ---
 
-## 🔴 §4m · KAMPANYA 7 GÜN AMA 3 GÖREV — 40 ödül vaat edilip verilemiyor (2026-08-25)
+## ✅ §4m · KAMPANYA 7 GÜN / 3 GÖREV — **KAPANDI, VE SENDE DEĞİLMİŞ** (2026-08-25 akşam)
+
+> 🔴 **ROUTE DÜZELTİLDİ** — aynı gerekçe (§4l): ekonomi ⇒ **OLCUM**, sorulmaz.
+>
+> **KARAR:** süre KISILMADI, **GÖREV EKLENDİ**. `NEW_USER_DAILY` bir TUTMA
+> mekanizmasıdır; 7→3 indirmek vaadi dürüstleştirir ama oyuncuyu **dört gün
+> erken bırakır**. Gün 4 bilerek EN DÜŞÜK sürtünme (yalnız dönmek) — 4. gün
+> yeni oyuncunun en çok düştüğü yerdir.
+>
+> 🔴 **VE ALTINDA DAHA SESSİZ BİR KUSUR ÇIKTI:** seed `minOrders` yazıyordu,
+> handler `minOrderCount` okuyordu ⇒ eşik **hep 1**di. `|| 1` fallback'i yanlış
+> adı doğru bir varsayılana çeviriyordu. `taskParams: any` tipi ayrışmayı
+> derleyiciden sakladı ⇒ `RewardTaskParams` tipi kuruldu.
+>
+> **SONUÇ (prod):** 7 gün · 7 görev · **70/70 ödül HİZALI** · görevsiz gün YOK.
+> Nöbet: `kampanya-vaat-teslim.test.ts` (3 mutasyon).
+>
+> *(aşağıdaki metin kararın alındığı günkü ölçümdür)*
+
+## (arşiv) §4m · KAMPANYA 7 GÜN AMA 3 GÖREV
 
 **NE:** `New User Daily Starter` kampanyası **7 gün** sürüyor ve
 `totalPotentialRewardUsd = 70` ilan ediyor. Ama `RewardDailyTask` tablosunda
