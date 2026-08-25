@@ -41,6 +41,52 @@ const saat = (ms: number) => (ms / 3_600_000).toFixed(1);
  *
  * `sessiz` = true iken hiçbir şey basmaz (test modu).
  */
+/** Emniyet payı — en iyi oyuncunun hızını tavan saymak, tavanı TEK kişiye
+ *  bağlar. Pay, "en iyiye yakın oynayan" bandını da erişilebilir tutar. */
+const TAVAN_EMNIYET = 1.4;
+
+/**
+ * Ulaşılabilir tavanı CANLI VERİDEN ölçer — sabitten değil.
+ *
+ * Yöntem: biten ve aktif sezonların EN İYİ ilerlemesini, o sezonun O ANA KADAR
+ * geçen gün sayısına böler ⇒ günlük hız. En yüksek günlük hız alınır (en iyi
+ * oyuncu neyi başarabiliyor) ve emniyet payıyla çarpılır.
+ *
+ * ⚠ NEDEN "en iyi", "ortalama" değil: soru *"herkes tavanı görür mü"* değil,
+ * *"tavan HİÇ görülebilir mi"* — ulaşılamayan bir kademe, en iyi oyuncunun
+ * bile ulaşamadığı kademedir.
+ *
+ * ⚠ VERİ YOKSA `null` DÖNER ve hüküm VERİLMEZ. Ölçemediğini "ihlal" diye
+ * basmak, ölçmemekten kötüdür — yanlış alarm gerçek alarmı gizler.
+ */
+async function olcUlasilabilirTavan(): Promise<{ gunlukHiz: number; kaynak: string } | null> {
+  const sezonlar = await prisma.seasonDefinition.findMany({
+    where: { status: { in: ['ACTIVE', 'ENDED'] } },
+    select: { id: true, code: true, startsAt: true, endsAt: true, status: true },
+  });
+  let enIyi: { gunlukHiz: number; kaynak: string } | null = null;
+  const simdi = Date.now();
+  for (const s of sezonlar) {
+    const top = await prisma.userSeasonProgress.findFirst({
+      where: { seasonId: s.id },
+      orderBy: { xp: 'desc' },
+      select: { xp: true },
+    });
+    if (!top || top.xp <= 0) continue;
+    // Aktif sezonda ŞİMDİYE kadar geçen süre; bitmişte tüm pencere.
+    const bitis = s.status === 'ACTIVE' ? Math.min(simdi, s.endsAt.getTime()) : s.endsAt.getTime();
+    const gun = Math.max(0.5, (bitis - s.startsAt.getTime()) / 86_400_000);
+    const hiz = (top.xp / gun) * TAVAN_EMNIYET;
+    if (!enIyi || hiz > enIyi.gunlukHiz) {
+      enIyi = {
+        gunlukHiz: hiz,
+        kaynak: `${s.code} · en iyi ${top.xp} HXP / ${gun.toFixed(1)} gün`,
+      };
+    }
+  }
+  return enIyi;
+}
+
 export async function seasonChainFindings(
   now: Date = new Date(),
   sessiz = false,
@@ -258,22 +304,63 @@ export async function seasonChainFindings(
   //   ödemeli bir premium müşterisi var ve 16 ödül claim edilmiş. Ortasında
   //   xpPerTier düşürmek herkesi anında tier atlatır; boş kademeye item
   //   eklemek ise ZATEN CLAIM ETMİŞ oyuncunun alamayacağı bir vaat üretir.
-  //   ⇒ Kusur SCHEDULED sezonda kapatılır (season_3 seed'i ikisini de
-  //     düzeltmiş: xpPerTier 400 · itemsJson dolu). Nöbet bir sonrakinin
-  //     aynı kusurla doğmasını engeller.
-  const ULASILABILIR_TAVAN = 25_000; // S1 ölçümü 17.820 × ~1,4 emniyet payı
+  //   ⇒ Kusur SCHEDULED sezonda kapatılır. Nöbet bir sonrakinin aynı kusurla
+  //     doğmasını engeller.
+  //
+  // 🔴 VE BU YORUMUN KENDİSİ BAYATTI (düzeltildi 2026-08-25). Eskiden
+  // *"season_3 seed'i İKİSİNİ DE düzeltmiş: xpPerTier 400 · itemsJson dolu"*
+  // diyordu. Prod ölçümü yarısını çürüttü:
+  //   · xpPerTier 400 ✅ DOĞRU (tavan 20.000)
+  //   · itemsJson **DOLU DEĞİL** — season_3 de tam olarak season_2 gibi:
+  //     PREMIUM 50 kademenin yalnız **6'sında** item var (tier 5·10·20·30·40·50)
+  //     ve o item de `REFINEMENT_BOOST_SCROLL`, yani bir SARF malzemesi.
+  // Yorum "düzeltildi" derken nöbet aynı anda "44/50 itemsiz" diyordu —
+  // ikisi aynı dosyada, birbirini görmeden. Bir yorumun kodu taklit etmesi
+  // bu deponun kayıtlı kusurudur ([[feedback_yokluk_iddiasi]]).
+  // 🔴 SABİT KALDIRILDI (2026-08-25) — NÖBETİN KENDİSİ BAYAT KONUŞUYORDU.
+  //
+  // Eski hâl: `const ULASILABILIR_TAVAN = 25_000; // S1 ölçümü 17.820 × ~1,4`.
+  // Bu sayı S1'in kapanışında DONDU ve bir daha ölçülmedi. S2 ölçümü (bugün,
+  // prod) onu çürüttü: sezonun **6. gününde** en iyi oyuncu **8.840 HXP** —
+  // günlük ~1.473 ⇒ 30 günde ~44.200. Yani S2'de tavan S1'dekinden **iki
+  // kattan fazla** yakın, ama nöbet hâlâ S1'in hızıyla hüküm veriyordu.
+  //
+  // Bu, bu deponun kayıtlı kusur sınıfı ([[feedback_vakum_basari]] ailesi):
+  // *araç koştu, sayı üretti, ve sayı bayat bir referansa dayanıyordu.* Ve
+  // yanlış alarm bedava değildir — sürekli kırmızı bir bulgu, bir sonraki
+  // GERÇEK bulguyu kendi gürültüsünde saklar (aynı ders `storefront` tarafında
+  // da bugün yaşandı).
+  //
+  // YENİ HÂL: tavan CANLI VERİDEN türetilir — geçmiş/aktif sezonların gerçek
+  // GÜNLÜK hızı ölçülür, denetlenen sezonun KENDİ süresiyle çarpılır.
+  // ⚠ Veri yoksa hüküm VERİLMEZ (sabite düşülmez): ölçemediğini "ihlal" diye
+  //   basmak, ölçmemekten kötüdür.
+  const ulasilabilirTavan = await olcUlasilabilirTavan();
   // Bitmiş sezonun içi denetlenmez — zincir kuralının aynısı (`ilgili`).
   for (const s of ilgili) {
     const zorunlu = s.status === 'SCHEDULED';
     const etiket = zorunlu ? '' : ' (aktif sezon — UYARI)';
 
     const gereken = s.maxTier * s.xpPerTier;
-    if (gereken > ULASILABILIR_TAVAN) {
+    // Sezonun KENDİ penceresi — 30 günlük bir sezonla 7 günlük bir sezon aynı
+    // tavanı hak etmez.
+    const gunSayisi = Math.max(
+      1,
+      (s.endsAt.getTime() - s.startsAt.getTime()) / 86_400_000,
+    );
+    if (ulasilabilirTavan && gereken > ulasilabilirTavan.gunlukHiz * gunSayisi) {
+      const erisilir = Math.floor(ulasilabilirTavan.gunlukHiz * gunSayisi);
       bulgular.push({
         agir: zorunlu,
         baslik: `${s.code}: TAVAN ULAŞILAMAZ — ${s.maxTier} tier × ${s.xpPerTier} HXP = ${gereken}${etiket}`,
-        kanit: `S1 ölçümü: 71 ilerleme kaydında en iyi oyuncu 17.820 HXP (tier 17/50).`,
-        duzeltme: `xpPerTier ≤ ${Math.floor(ULASILABILIR_TAVAN / s.maxTier)} olmalı. Ulaşılamayan kademe bir ödül değil, gösterilen ama verilmeyen bir vaattir.`,
+        kanit:
+          `CANLI ÖLÇÜM (${ulasilabilirTavan.kaynak}): en iyi oyuncu günlük ` +
+          `~${Math.round(ulasilabilirTavan.gunlukHiz)} HXP ⇒ ${Math.round(gunSayisi)} günde ` +
+          `~${erisilir} (tier ${Math.floor(erisilir / s.xpPerTier)}/${s.maxTier}). ` +
+          `⚠ Emniyet payı ×${TAVAN_EMNIYET} dahildir.`,
+        duzeltme:
+          `xpPerTier ≤ ${Math.max(1, Math.floor(erisilir / s.maxTier))} olmalı. ` +
+          `Ulaşılamayan kademe bir ödül değil, gösterilen ama verilmeyen bir vaattir.`,
       });
     }
 
