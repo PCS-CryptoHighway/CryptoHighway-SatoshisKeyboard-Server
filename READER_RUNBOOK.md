@@ -1385,3 +1385,43 @@ kutuda cevap verir:
 
 **Yalnız 1 ve 4 tarayıcı işi. Kalanı birer cümle.**
 🔴 **En acili 3 (K1)** — submission'ı fiilen o blokluyor.
+
+---
+
+## 🔴 §4h · NAKİT → GOLD RAYI **CANLI** — ekonomi kararı sende (GEREK-1353, 2026-08-25)
+
+**NE:** Gerçek parayla alınan bir item, oyuncu pazarında **Gold karşılığı
+satılabiliyor**. Anayasa bunu yasaklıyor (*"Item sınıfı bir nesne nakit
+rayında satılamaz — nakit→Gold aklama rayı doğar"*) ama kodda ayrım YOK.
+
+**NİYE SENDE:** Bu bir **ekonomi kararıdır** (§4.10.A yetki tablosu: ekonomi →
+ölçüm/Reader, skill değil). Düzeltmenin iki yolu var ve ikisi de oyunun
+ekonomisini değiştirir — biri oyuncudan bir hak alır, öbürü şema açar.
+
+**ÖLÇÜLDÜ (2026-08-25, salt-okur):**
+1. `createStoreItem` YALNIZ tek istisna tanıyor: `itemCode === 'GOLD'`.
+   Başka her `UserItem` ilan edilebilir.
+2. Paketler bu kodları veriyor: `FIRE_MASTER` · `ITM_001` ·
+   `REFINEMENT_BOOST_SCROLL` · `REFINEMENT_COPY_SCROLL`; abonelik grant'ı
+   ayrıca tüm base equipment + master'ları veriyor.
+3. **Rota CANLI**: `/store/items` · `/marketplace` · `/trades` · `/offers`
+   dördü de prod'da **HTTP 401** dönüyor (401 = mount var; 404 olsaydı kapalı
+   olurdu). Yani `LFA_ONLY_LAUNCH=false`.
+4. 🔴 **VE KOD BAZLI YASAK İŞE YARAMAZ** — bu ölçüm kalemi kapsamdan çıkardı:
+   `lfa.drop.ts` drop havuzunu `itemCode notIn BASIC_CONSUMABLE_CODES` ile
+   TÜM aktif Item tablosundan seçiyor ⇒ `FIRE_MASTER` hem satın alınabiliyor
+   hem **düşebiliyor**. Kodu yasaklamak, dürüst kazanılmış kopyanın ilanını da
+   engeller.
+
+**KARAR SENDE — üç seçenek:**
+- **(a) KÖKEN ALANI** — `UserItem`a `origin` (`PURCHASE` / `EARNED`) eklenir,
+  yalnız `PURCHASE` olan ilan edilemez. En doğru çözüm; şema + migration ister
+  ve mevcut satırların kökeni geriye dönük bilinmiyor (hepsi `EARNED` sayılır).
+- **(b) SINIF YASAĞI** — master/equipment sınıfı komple ilan dışı bırakılır.
+  Şema istemez, ama **dürüst kazanılmış item'ın satışını da öldürür**.
+- **(c) OLDUĞU GİBİ** — rail açık kalır, gerekçe yazılır. Bugünkü hâl budur ve
+  **kayıtsızdı**; bu satır onu kayıtlı hâle getiriyor.
+
+**BANA NE SÖYLE:** "a" · "b" · ya da "c + gerekçe". Karar gelene kadar
+kod DEĞİŞMEZ — kapsamı ölçülmemiş bir ekonomi eksenine dokunmak bu planın
+yazılı yasağı.
