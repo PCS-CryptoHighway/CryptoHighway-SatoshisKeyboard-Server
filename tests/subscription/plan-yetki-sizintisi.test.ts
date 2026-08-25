@@ -48,6 +48,17 @@ import fs from 'fs';
 import path from 'path';
 
 const SEED = path.join(__dirname, '../../src/seed/start.ts');
+/**
+ * 🔴 PLAN TANIMLARI ARTIK BURADA (2026-08-25) — ve bu bir REGRESYONDAN öğrenildi.
+ * `SUBSCRIPTION_PLAN_SEEDS` `start.ts`ten TEK KAYNAK olarak çıkarıldı
+ * (`storefront-guard` C1.10 aynı sabiti okusun diye). Bu test hâlâ `start.ts`e
+ * bakıyordu ve `roleSeedId` TANIMLARINI bulamıyordu.
+ * ⚠ VE İLK VAKUM KAPISI YANLIŞ RAHATLIK VERDİ: `expect(src).toContain('roleSeedId')`
+ * GEÇTİ, çünkü `start.ts:1041`de `plan.roleSeedId` diye bir ERİŞİM duruyor —
+ * bir tanım değil. Kelimenin varlığı, tanımın varlığı değildir. Kapı artık
+ * TANIM sayıyor ([[feedback_yokluk_iddiasi]]).
+ */
+const PLANLAR = path.join(__dirname, '../../src/seed/subscription-plans.ts');
 const YETKILI = /ADMIN|SUPER/i;
 
 describe('abonelik planı yetki sızıntısı', () => {
@@ -76,16 +87,17 @@ describe('abonelik planı yetki sızıntısı', () => {
 
   it('🔴 VAKUM KORUMASI: seed dosyası okunuyor ve plan tanımlarını içeriyor', () => {
     const src = fs.readFileSync(SEED, 'utf-8');
+    const planSrc = fs.readFileSync(PLANLAR, 'utf-8');
     expect(src).toContain('seedSubscriptionPlans');
-    expect(src).toContain('VIP Lifetime');
+    expect(planSrc).toContain('VIP Lifetime');
     // Yetkili rol adı seed'de HİÇ geçmiyorsa aşağıdaki tarama da yalancı olurdu.
-    expect(src).toContain('roleSeedId');
+    // TANIM sayılır, kelime değil: `plan.roleSeedId` bir erişimdir, tanım değil.
+    expect([...planSrc.matchAll(/roleSeedId:\s*'/g)].length).toBeGreaterThanOrEqual(4);
   });
 
   it('🔴 SEED TANIMI: hiçbir plan yetkili rol atamıyor', () => {
-    const src = fs.readFileSync(SEED, 'utf-8');
-    const blok = src.slice(src.indexOf('seedSubscriptionPlans'));
-    const roller = [...blok.matchAll(/roleSeedId:\s*'([^']+)'/g)].map(m => m[1]);
+    const planSrc = fs.readFileSync(PLANLAR, 'utf-8');
+    const roller = [...planSrc.matchAll(/roleSeedId:\s*'([^']+)'/g)].map(m => m[1]);
     // VAKUM: desen tutmadıysa liste boş kalır ve "ihlal yok" yalanı doğar.
     expect(roller.length).toBeGreaterThanOrEqual(4);
     for (const r of roller) expect(r).not.toMatch(YETKILI);

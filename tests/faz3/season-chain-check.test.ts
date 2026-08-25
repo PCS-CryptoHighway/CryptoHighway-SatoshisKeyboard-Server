@@ -71,6 +71,16 @@ async function saglamZincirKur() {
       title: 'T1',
       status: 'ACTIVE',
       active: true,
+      // 🔴 ULAŞILABİLİR TAVAN AÇIKÇA YAZILIR (2026-08-25) — ve bu bir
+      // REGRESYONDAN öğrenildi. Şerit-içi kuralları (`ULASILABILIR_TAVAN`)
+      // eklendiğinde bu fixture değerleri VERMİYORDU; Prisma varsayılanı
+      // (50 × 1000 = 50.000) devreye giriyor ve KONTROL fixture'ı kuralı
+      // ihlal ediyordu. Yani "sağlam zincir" artık sağlam değildi ve süit
+      // KIRMIZI kaldı — üstelik fark edilmedi, çünkü süitin zaten belgeli
+      // 11 kırmızısı var. Kırmızı-tabanlı bir süit, yeni kırmızıyı gizler.
+      // ⇒ Kontrol zemini varsayılana bırakılmaz; SAĞLAM olduğu YAZILIR.
+      maxTier: 50,
+      xpPerTier: 400,
       startsAt: new Date('2026-07-20T21:13:00Z'),
       endsAt: AKTIF_BITIS,
       premiumPackKey: 'test_season_1__premium_pass',
@@ -82,6 +92,8 @@ async function saglamZincirKur() {
       title: 'T2',
       status: 'SCHEDULED',
       active: true,
+      maxTier: 50,
+      xpPerTier: 400,
       startsAt: AKTIF_BITIS, // BOŞLUK YOK — birincinin bitişiyle aynı an
       endsAt: ARDIL_BITIS,
       premiumPackKey: 'test_season_2__premium_pass',
@@ -230,5 +242,74 @@ describe('sezon zinciri nöbeti', () => {
     });
     const b = await denetle();
     expect(basliklar(b)).not.toMatch(/test_season_1/);
+  });
+
+  /**
+   * 🔴 HALKA 6 ve 7 — ŞERİT-İÇİ KURALLAR. Bu iki kural `dd6371a` ile indi ama
+   * TESTİ YAZILMADI; tek gözlenebilir etkisi KONTROL fixture'ını kırmaktı ve
+   * o kırmızı, süitin belgeli 11 kırmızısının arasında görünmedi.
+   * *"İddiasını doğrulamayan kapı yoktur"* — kapı vardı, iddiası yoktu.
+   */
+  it('🔴 HALKA 6 — ULAŞILAMAZ TAVAN yakalanır (SCHEDULED: AĞIR)', async () => {
+    await prisma.seasonDefinition.updateMany({
+      where: { code: 'test_season_2' },
+      data: { maxTier: 50, xpPerTier: 1000 } as any, // 50.000 > 25.000
+    });
+    const b = await denetle();
+    expect(basliklar(b)).toMatch(/TAVAN ULAŞILAMAZ/);
+    // SCHEDULED sezonda kusur ZORUNLU: henüz kimse claim etmedi, düzeltilebilir.
+    expect(b.find(x => /TAVAN ULAŞILAMAZ/.test(x.baslik))!.agir).toBe(true);
+  });
+
+  it('AKTİF sezonda aynı kusur UYARIDIR — canlı sözleşmenin ortası oynatılmaz', async () => {
+    await prisma.seasonDefinition.updateMany({
+      where: { code: 'test_season_1' },
+      data: { maxTier: 50, xpPerTier: 1000 } as any,
+    });
+    const b = await denetle();
+    const bulgu = b.find(x => /test_season_1: TAVAN ULAŞILAMAZ/.test(x.baslik));
+    expect(bulgu).toBeTruthy();
+    // AĞIR DEĞİL: ödemeli müşterisi ve claim edilmiş ödülleri olan bir sezonun
+    // ekonomisini ortasından değiştirmek, kusuru düzeltmekten pahalıdır.
+    expect(bulgu!.agir).toBe(false);
+  });
+
+  it('🔴 HALKA 7 — PREMIUM şeridin yarısından fazlası ITEMSİZ ise yakalanır', async () => {
+    const s2 = await prisma.seasonDefinition.findFirstOrThrow({
+      where: { code: 'test_season_2' },
+    });
+    // 10 kademe: 6'sı itemsiz (yarıdan fazla), 4'ü dolu.
+    for (let t = 1; t <= 10; t++) {
+      await prisma.seasonRewardTier.create({
+        data: {
+          seasonId: s2.id,
+          tier: t,
+          track: 'PREMIUM',
+          deltaGold: 100,
+          itemsJson: t <= 6 ? [] : [{ itemCode: 'ITM_001', quantity: 1 }],
+        } as any,
+      });
+    }
+    const b = await denetle();
+    expect(basliklar(b)).toMatch(/PREMIUM şeridin 6\/10 kademesi ITEMSİZ/);
+  });
+
+  it('PREMIUM şeridin yarısı DOLUYSA bulgu YOK — eşik gevşetilmedi, doğru yerde', async () => {
+    const s2 = await prisma.seasonDefinition.findFirstOrThrow({
+      where: { code: 'test_season_2' },
+    });
+    // 10 kademe: 5'i itemsiz — yarıdan FAZLA değil, yani sınırın tam altı.
+    for (let t = 1; t <= 10; t++) {
+      await prisma.seasonRewardTier.create({
+        data: {
+          seasonId: s2.id,
+          tier: t,
+          track: 'PREMIUM',
+          deltaGold: 100,
+          itemsJson: t <= 5 ? [] : [{ itemCode: 'ITM_001', quantity: 1 }],
+        } as any,
+      });
+    }
+    expect(basliklar(await denetle())).not.toMatch(/ITEMSİZ/);
   });
 });
