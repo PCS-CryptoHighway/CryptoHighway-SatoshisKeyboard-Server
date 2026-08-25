@@ -1333,6 +1333,40 @@ senin onayınla olur.
 ⚠ Token'ı bu sohbete yazma. `gh auth login` ile kur, ben `gh` üzerinden
 okurum — değer hiçbir yere basılmaz.
 
+## 18 · 🔒 **CREDENTIAL ROTATION — "EXPOSED" İDDİASI ÇÜRÜDÜ** (2026-08-26)
+
+Envanterde iki kalem *"`SMTP_PASS` + `MINERIFT_API_KEY` **repo geçmişinde
+exposed** — yeni şifre + prod'a yazım"* diyordu. Ölçüldü:
+
+| Soru | Ölçüm |
+|---|---|
+| Sırlı dosya commit edilmiş mi? | **HAYIR** — `git log --all --diff-filter=A` ile taranan tüm eklenmiş dosyalarda yalnız `.env.example` (şablon, değer taşımaz) |
+| `.env` / `secrets/` / `*.pem` korunuyor mu? | ✅ üçü de `.gitignore`'da |
+| Kaynakta açık atama var mı? | **YOK** — `SMTP_PASS = "…"` deseni 0 isabet |
+| `MINERIFT_API_KEY` nerede? | 🔬 **KODDA BÖYLE BİR ANAHTAR YOK.** `MINERIFT` bir **oyun modu adı** (leaderboard · statistics · content-translation). İddia bir karışıklıktan doğmuş |
+| `SMTP_PASS` kaç yerden okunuyor? | **1** — `src/core/config/transporter.ts` (tek nokta, rotasyon kolay) |
+
+⇒ **ACİLİYET DÜŞTÜ.** Rotation hâlâ iyi bir hijyen ve senin elinde (parola
+değişimi bir hesap işidir) — ama *"sır repo geçmişinde duruyor"* gerekçesiyle
+**değil**. Bu ayrım önemli: yanlış gerekçeyle taşınan bir kalem, gerçek
+acilleri gölgeler.
+
+⚠ **YAZILI SINIR:** ölçüm **dosya adlarına** ve **açık atama desenine** baktı;
+her kaynak dosyanın içeriğine karşı entropi-tabanlı tam tarama **YAPILMADI**.
+Yani *"hiçbir yerde sır yok"* demiyorum — *"aranan iki desen bulunmadı"*
+diyorum.
+
+### ROTASYON İSTERSEN — ADIM ADIM
+1. GoDaddy e-posta panelinden `no-reply@cryptohighway.app` şifresini değiştir.
+2. Bana *"smtp şifresi değişti"* de — prod `.env`i yedekleyip yazarım
+   (`cp .env .env.yedek-<tarih>` + `sed` + `pm2 restart --update-env`).
+   ⚠ Şifreyi **bu sohbete yazma**; sunucuya senin girmen daha temiz, ya da
+   `ssh` oturumunda ben `read -s` ile alırım — hiçbir yere basılmaz.
+3. Doğrulama: `npx tsx scripts/mail-deliverability-check.ts` (exit 0) **+**
+   kendi kutuna bir kayıt maili — *"gönderildi" log satırı kanıt DEĞİLDİR.*
+
+---
+
 ## 17 · 🔬 **YETKİ TARAMASI: "SENDE" KOVASININ YARISI BOŞTU** (2026-08-26)
 
 **The Reader:** *"bende bekleyenleri sen geliştirebilirsin."*
