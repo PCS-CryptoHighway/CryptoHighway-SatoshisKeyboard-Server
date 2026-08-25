@@ -41,14 +41,22 @@ WHERE "taskType" IN ('LOGIN_ONCE', 'APPLY_SIGNAL_ONCE')
   AND ("taskParams" ? 'minLogins' OR "taskParams" ? 'minSignals');
 
 -- 2) Eksik dört gün eklenir — kampanyanın KENDİ id'sine bağlı.
-INSERT INTO "RewardDailyTask" ("id", "campaignId", "dayIndex", "taskType", "rewardUsd", "taskParams")
+--
+-- 🔴 `updatedAt` AÇIKÇA VERİLİR. Prisma'nın `@updatedAt` yönergesi UYGULAMA
+-- seviyesinde çalışır — ham SQL'de değil. İlk yazım onu atladı ve migration
+-- prod'da `23502 not-null violation` ile DÜŞTÜ; üstelik başarısız bir migration
+-- Prisma'da SONRAKİ tüm deploy'ları tıkar. (Şema-tarafı sihrin SQL tarafında
+-- olmadığını varsaymak: bu deponun "iki katman, tek gerçek sanılıyor"
+-- ailesinin bir üyesi.)
+INSERT INTO "RewardDailyTask" ("id", "campaignId", "dayIndex", "taskType", "rewardUsd", "taskParams", "updatedAt")
 SELECT
   'reward-task-day-' || d.day,
   c.id,
   d.day,
   d.task::"RewardTaskType",
   10,
-  d.params::jsonb
+  d.params::jsonb,
+  NOW()
 FROM "RewardCampaign" c
 CROSS JOIN (VALUES
   (4, 'LOGIN_ONCE',              '{}'),
