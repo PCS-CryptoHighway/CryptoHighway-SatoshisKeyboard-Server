@@ -1,4 +1,5 @@
 import { Prisma, PrismaClient, MemoryCorePool } from '@prisma/client';
+import { RewardTaskParams } from '../features/reward/reward.strategy.types';
 import * as fs from 'fs';
 import * as path from 'path';
 import { seedRefinementConfig } from './refinement-config.seed';
@@ -1191,29 +1192,48 @@ async function seedRewardCampaigns() {
     }
   }
 
-  const dailyTasks = [
-    {
-      id: 'reward-task-day-1',
-      dayIndex: 1,
-      taskType: 'LOGIN_ONCE' as const,
-      rewardUsd: 10,
-      taskParams: { minLogins: 1 },
-    },
-    {
-      id: 'reward-task-day-2',
-      dayIndex: 2,
-      taskType: 'CREATE_ORDER_AT_LEAST_N' as const,
-      rewardUsd: 10,
-      taskParams: { minOrders: 1 },
-    },
-    {
-      id: 'reward-task-day-3',
-      dayIndex: 3,
-      taskType: 'APPLY_SIGNAL_ONCE' as const,
-      rewardUsd: 10,
-      taskParams: { minSignals: 1 },
-    },
+  /**
+   * 🔴 KAMPANYA 7 GÜN İLAN EDİYORDU, 3 GÖREV TANIMLIYDU (2026-08-25).
+   *
+   * `durationDays: 7` · `totalPotentialRewardUsd: 70` — ama gün 4·5·6·7 için
+   * TANIM YOKTU. Sunucu o günlerde `reward.process.no_task_defined` logluyor
+   * ve oyuncu hiçbir şey alamıyordu: **70 vaat, 30 teslim edilebilir.**
+   * (Authenticity yasa-4: gösterilen ama verilmeyen vaat.)
+   *
+   * KARAR (§4.10.A · ekonomi ⇒ ÖLÇÜM, Reader'a sorulmaz): **süre KISILMADI,
+   * GÖREV EKLENDİ.** Gerekçe: `NEW_USER_DAILY` bir TUTMA mekanizmasıdır;
+   * süreyi 3'e indirmek vaadi dürüstleştirir ama oyuncuyu **dört gün erken
+   * bırakır**. Ve dört gün için yeni bir görev TİPİ gerekmiyor — mevcut üç
+   * tip, artan zorlukla yeterli.
+   *
+   * ⚠ PARAMETRE ADLARI DÜZELTİLDİ. Eski hâl seed ile handler'ı ayrıştırıyordu:
+   * `minOrders` yazılıyordu, `handleCreateOrderStrategy` `minOrderCount`
+   * okuyordu ⇒ eşik **hep 1**di. `minLogins`/`minSignals` ise hiçbir
+   * handler tarafından okunmuyordu (ölü alan). Artık alanlar
+   * `RewardTaskParams` tipinde tanımlı ve uyuşmazlık DERLEME zamanında çıkar.
+   */
+  const dailyTasks: Array<{
+    id: string;
+    dayIndex: number;
+    taskType: 'LOGIN_ONCE' | 'CREATE_ORDER_AT_LEAST_N' | 'APPLY_SIGNAL_ONCE';
+    rewardUsd: number;
+    taskParams: RewardTaskParams;
+  }> = [
+    // ── İLK ÜÇ GÜN: giriş → ilk emir → ilk sinyal (değişmedi, params düzeldi)
+    { id: 'reward-task-day-1', dayIndex: 1, taskType: 'LOGIN_ONCE', rewardUsd: 10, taskParams: {} },
+    { id: 'reward-task-day-2', dayIndex: 2, taskType: 'CREATE_ORDER_AT_LEAST_N', rewardUsd: 10, taskParams: { minOrderCount: 1 } },
+    { id: 'reward-task-day-3', dayIndex: 3, taskType: 'APPLY_SIGNAL_ONCE', rewardUsd: 10, taskParams: {} },
+
+    // ── GÜN 4-7: ARTAN ZORLUK, yeni tip YOK.
+    // Gün 4 bilerek EN DÜŞÜK sürtünme (yalnız dönmek): 4. gün, yeni oyuncunun
+    // en çok düştüğü yerdir ve orada bir duvar koymak kampanyanın kendi
+    // amacını (tutma) yer.
+    { id: 'reward-task-day-4', dayIndex: 4, taskType: 'LOGIN_ONCE', rewardUsd: 10, taskParams: {} },
+    { id: 'reward-task-day-5', dayIndex: 5, taskType: 'CREATE_ORDER_AT_LEAST_N', rewardUsd: 10, taskParams: { minOrderCount: 2 } },
+    { id: 'reward-task-day-6', dayIndex: 6, taskType: 'APPLY_SIGNAL_ONCE', rewardUsd: 10, taskParams: {} },
+    { id: 'reward-task-day-7', dayIndex: 7, taskType: 'CREATE_ORDER_AT_LEAST_N', rewardUsd: 10, taskParams: { minOrderCount: 3 } },
   ];
+  // 7 gün × 10 = 70 ⇒ `totalPotentialRewardUsd` ile TAM hizalı.
 
   for (const task of dailyTasks) {
     await prisma.rewardDailyTask.upsert({

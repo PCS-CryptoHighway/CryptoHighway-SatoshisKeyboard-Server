@@ -7,6 +7,7 @@ import { RewardEventPayload } from './reward.types';
 import { createUserRewardCampaignForUser } from './campaign/reward.campaign.service';
 import { depositFunds } from '../memoryCore/memoryCore.service';
 import { REWARD_TASK_STRATEGIES } from './reward.strategy.map';
+import { RewardTaskParams } from './reward.strategy.types';
 import { sendNotificationEvent } from '../notification/notification.queue';
 import { tryGrantEarlyUserReward } from './early-user-reward.service'; // Active: invoked from handleUserCreated below (first-10k Basic gift path).
 import { addUserItemByCode } from '../user/item/user.item.service';
@@ -377,7 +378,18 @@ const processRewardTask = async (
     return;
   }
 
-  const isSuccess = await handler(userId, payload, task.taskParams);
+  // ⚠ `taskParams` veritabanından `JsonValue` olarak gelir — dize, dizi ya da
+  // null olabilir. CAST İLE SUSTURULMAZ ([[feedback_cast_iddiadir]]: `as`
+  // denetlemez, sustur*ur*); önce ŞEKLİ denetlenir, sonra daraltılır.
+  // Şekil tutmuyorsa `undefined` geçilir ve handler kendi varsayılanını
+  // kullanır — bozuk bir parametre, görevi sessizce imkânsız kılmaz.
+  const ham = task.taskParams;
+  const params: RewardTaskParams | undefined =
+    ham && typeof ham === 'object' && !Array.isArray(ham)
+      ? (ham as RewardTaskParams)
+      : undefined;
+
+  const isSuccess = await handler(userId, payload, params);
 
   if (!isSuccess) {
     return;
