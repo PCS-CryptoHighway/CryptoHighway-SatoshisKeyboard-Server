@@ -4,6 +4,7 @@ import {
   getRewardCampaignByIdHandler,
   getRewardCampaignsHandler,
   updateRewardCampaignHandler,
+  getActiveRewardCampaignsHandler,
 } from './reward.campaign.controller';
 import { validator } from '../../../core/middlewares/validator';
 import { requirePermission } from '../../../core/middlewares/permission';
@@ -119,6 +120,15 @@ router.put(
   requirePermission('reward/campaign/UPDATE', ['ADMIN']),
   updateRewardCampaignHandler,
 );
+
+/**
+ * 🎁 OYUNCU UCU — aktif kampanyalar. Giriş yeterlidir (emsal:
+ * `quest.route.ts` oyuncu uçları `requirePermission` taşımaz).
+ *
+ * ⚠ SIRA ÖNEMLİ: `/:id`den ÖNCE tanımlanır, yoksa Express `active`i bir id
+ * sanar ve istek ADMIN kapısına düşer — kusur aynı şekilde geri gelir.
+ */
+router.get('/active', getActiveRewardCampaignsHandler);
 
 router.get(
   '/:id',

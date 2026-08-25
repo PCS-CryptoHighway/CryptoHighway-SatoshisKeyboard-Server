@@ -187,6 +187,48 @@ export const getRewardCampaigns = async (req: ListItemRequest) => {
   }
 };
 
+/**
+ * 🎁 OYUNCU GÖRÜNÜMÜ — aktif kampanyalar (2026-08-25)
+ *
+ * ═══ KAPATILAN SESSİZ KAYIP ══════════════════════════════════════════════
+ * iOS `RewardViewModel.fetchCampaigns()` `GET /rewards/campaigns` çağırıyordu;
+ * o yol `requirePermission('reward/campaign/READ', ['ADMIN'])` ile korunuyordu
+ * ⇒ **normal oyuncu her seferinde 403 alıyordu** ve Rewards ekranı hiç
+ * dolmuyordu. Hiçbir test kırılmadı, hiçbir log kırmızı yanmadı: ekran
+ * sessizce boştu ([[feedback_vakum_basari]] ailesi — "çalışmıyor" ile
+ * "içerik yok" aynı şekle sahipti).
+ *
+ * Git geçmişi bunun bir dark-launch OLMADIĞINI gösteriyor: `reward system
+ * added` → `swagger configuration`; dosyanın tamamı **admin CRUD** için
+ * yazılmış ve oyuncu ucu hiç doğmamış. Emsal `quest.route.ts`: oyuncu uçları
+ * `requirePermission` taşımaz, giriş yeterlidir.
+ *
+ * ⚠ YÖN KURALI (Reader): *"Swift'i EKSİLTME, sunucuyu geliştir."* iOS'ta
+ * ekran VAR ve doğru; eksik olan sunucu ucuydu.
+ *
+ * ⚠ EN AZ YETKİ: admin listesi (arama/sıralama/cursor + pasif kampanyalar)
+ * DOKUNULMADI. Bu uç yalnız `isActive: true` döndürür ve admin-only alan
+ * taşımaz — oyuncuya gösterilmek üzere yazılmış alanların aynısı.
+ */
+export const getActiveRewardCampaignsForPlayer = async () => {
+  return prisma.rewardCampaign.findMany({
+    where: { isActive: true },
+    orderBy: { createdAt: 'desc' },
+    select: {
+      id: true,
+      name: true,
+      type: true,
+      durationDays: true,
+      isActive: true,
+      totalPotentialRewardUsd: true,
+      maxParticipants: true,
+      currentParticipants: true,
+      description: true,
+      createdAt: true,
+    },
+  });
+};
+
 export const findActiveNewUserRewardCampaign = async () => {
   return prisma.rewardCampaign.findFirst({
     where: {

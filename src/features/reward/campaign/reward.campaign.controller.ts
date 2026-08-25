@@ -6,6 +6,7 @@ import {
   getRewardCampaignById,
   getRewardCampaigns,
   updateRewardCampaign,
+  getActiveRewardCampaignsForPlayer,
 } from './reward.campaign.service';
 
 export const createRewardCampaignHandler = async (
@@ -42,6 +43,23 @@ export const getRewardCampaignByIdHandler = async (
   try {
     const result = await getRewardCampaignById(req.params.id);
     res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Oyuncu ucu — aktif kampanyalar. Admin listesi (arama/cursor/pasifler)
+ * ayrı handler'da ve ayrı yetkide kalır.
+ */
+export const getActiveRewardCampaignsHandler = async (
+  _req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const data = await getActiveRewardCampaignsForPlayer();
+    res.status(200).json({ data });
   } catch (error) {
     next(error);
   }
