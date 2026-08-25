@@ -640,12 +640,21 @@ export async function consumeUserItemByCode(
   }
 }
 
+/**
+ * GEREK-1353 — bir kopyanın KÖKENİ.
+ * `PURCHASE` yalnız gerçek parayla gelen grant'larda geçilir; her şey
+ * varsayılan `EARNED`dir. Bilinmeyen köken oyuncunun LEHİNE yorumlanır —
+ * bir hakkı kısıtlamak kanıt ister.
+ */
+export type ItemOrigin = 'EARNED' | 'PURCHASE';
+
 export async function addUserItemByCode(
   tx: TxOnly,
   userId: string,
   itemCode: string,
   quantity: number,
   level: number = 0,
+  origin: ItemOrigin = 'EARNED',
 ) {
   itemMiktariTamsayiOlmali(quantity, itemCode, 'add');
   try {
@@ -658,10 +667,21 @@ export async function addUserItemByCode(
       throw new HttpError(404, `Item ${itemCode} not found`);
     }
 
+    // ⚠ KÖKEN YALNIZ YUKARI DOĞRU DEĞİŞİR: bir satır bir kez `PURCHASE`
+    // olduysa `EARNED`a DÖNMEZ. `UserItem` kullanıcı+item+level başına TEK
+    // satırdır ve karışım olduğunda EN KISITLAYICI köken kazanır — aksi hâlde
+    // bir nakit kopya, sonradan gelen kazanılmış bir kopyanın arkasına
+    // saklanıp aklama rayını yeniden açardı.
+    // (Bedeli yazılı: dürüst kazanılmış kopya da ilan edilemez hale gelir.
+    // Köken başına ayrı satır şemayı ve tüm envanter okumalarını büyütür;
+    // bugünkü veri onu gerektirmiyor — migration'da gerekçesi var.)
     return await tx.userItem.upsert({
       where: { user_item_unique_user_item: { userId, itemId: item.id, level } },
-      update: { quantity: { increment: quantity } },
-      create: { userId, itemId: item.id, level, quantity },
+      update: {
+        quantity: { increment: quantity },
+        ...(origin === 'PURCHASE' ? { origin: 'PURCHASE' } : {}),
+      },
+      create: { userId, itemId: item.id, level, quantity, origin },
     });
   } catch (error) {
     if (error instanceof HttpError) throw error;

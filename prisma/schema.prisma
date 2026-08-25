@@ -352,6 +352,12 @@ model UserItem {
   userId       String
   itemId       String
   quantity     Int       @default(1)
+  /// GEREK-1353 — bu kopya NEREDEN geldi.
+  /// `PURCHASE` = gerçek parayla (IAP paketi/topup) · `EARNED` = oyun içinde.
+  /// Nakit rayında alınan bir nesne Gold rayında satılamaz; aksi hâlde
+  /// nakit→Gold aklama rayı doğar. Varsayılan EARNED: bilinmeyen köken
+  /// oyuncunun LEHİNE yorumlanır (hak kısıtlaması kanıt ister).
+  origin       String    @default("EARNED")
   level        Int       @default(0)
   /// Veteran yaldızlama (Ryu Etkisi) — item TAKILIYKEN tamamlanan Omegatsu
   /// chain sayısı. Kozmetik-only; SATIN ALINAMAZ, yalnız kullanımla birikir.

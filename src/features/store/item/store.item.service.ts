@@ -37,6 +37,27 @@ export const createStoreItem = async (command: unknown) => {
     if (userItem.item?.itemCode === 'GOLD') {
       throw new HttpError(400, 'GOLD cannot be listed on the market');
     }
+
+    // 🔴 GEREK-1353 — NAKİT RAYI ↔ GOLD RAYI AYRIMI (2026-08-25).
+    //
+    // Anayasa: *"Item sınıfı bir nesne nakit rayında satılamaz — nakit→Gold
+    // aklama rayı doğar."* Gerçek parayla alınan bir nesne oyuncu pazarında
+    // Gold'a çevrilebilseydi, oyun içi para gerçek paraya BAĞLANIRDI: kimse
+    // Gold satın almak zorunda kalmaz, herkes paketten alıp pazarda bozdurur.
+    //
+    // ⚠ AYRIM SINIFTA DEĞİL, O KOPYANIN GELİŞİNDE. "master/equipment sınıfını
+    // komple yasakla" seçeneği ÖLÇÜMLE ÇÜRÜDÜ: `lfa.drop.ts` drop havuzunu
+    // TÜM aktif Item tablosundan seçiyor ⇒ `FIRE_MASTER` hem satın alınabiliyor
+    // HEM DÜŞEBİLİYOR. Sınıfı yasaklamak, dürüst kazanılmış kopyanın ilanını
+    // da engellerdi — kuralın korumadığı bir hakkı alırdı.
+    if (userItem.origin === 'PURCHASE') {
+      throw new HttpError(
+        400,
+        'Purchased items cannot be listed on the market',
+        undefined,
+        'PURCHASED_ITEM_NOT_TRADABLE',
+      );
+    }
     
     ensurePermission('storeItem/OWN_CREATE', { allowRoles: ['USER'], ownerId: userItem.userId });
     

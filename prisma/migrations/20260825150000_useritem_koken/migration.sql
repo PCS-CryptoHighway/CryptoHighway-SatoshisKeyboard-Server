@@ -1,0 +1,35 @@
+-- USERITEM KÖKEN ALANI — nakit→Gold aklama rayı kapanıyor (GEREK-1353, 2026-08-25)
+--
+-- ═══ KURAL ══════════════════════════════════════════════════════════════
+-- Anayasa: *"Item sınıfı bir nesne nakit rayında satılamaz — nakit→Gold
+-- aklama rayı doğar."* Bugün `createStoreItem` YALNIZ tek istisna tanıyor
+-- (`itemCode === 'GOLD'`); başka her `UserItem` ilan edilebiliyor. Paketler
+-- ise `FIRE_MASTER` · `ITM_001` · scroll'lar veriyor.
+--
+-- ═══ NEDEN KÖKEN ALANI, NEDEN SINIF YASAĞI DEĞİL ════════════════════════
+-- Runbook §4h üç seçenek ölçmüştü ve (b) "master/equipment sınıfını komple
+-- yasakla" ÖLÇÜMLE ÇÜRÜDÜ: `lfa.drop.ts` drop havuzunu TÜM aktif Item
+-- tablosundan seçiyor ⇒ `FIRE_MASTER` hem satın alınabiliyor hem DÜŞEBİLİYOR.
+-- Sınıfı yasaklamak, oyuncunun DÜRÜST KAZANILMIŞ kopyasının ilanını da
+-- engellerdi — kuralın korumadığı bir hakkı alırdı.
+--
+-- ⇒ Ayrım nesnenin SINIFINDA değil, o KOPYANIN GELİŞİNDE.
+--
+-- ═══ VE KÖKEN BİLGİSİ ZATEN VARDI ═══════════════════════════════════════
+-- `applyMutationTx` her grant'ta `source` taşıyor (`'IAP'` · `'REWARD'` …).
+-- Yeni bir gerçek UYDURULMADI; var olan gerçek `UserItem`a YAZILIYOR.
+--
+-- ⚠ VARSAYILAN `EARNED` — ve bu bir tercih değil bir YÖN kararı: mevcut
+-- satırların kökeni geriye dönük BİLİNMİYOR ve bilinmeyen köken oyuncunun
+-- LEHİNE yorumlanır. Bir hakkı kısıtlamak kanıt ister; kanıt yoksa hak durur.
+--
+-- ⚠ YAZILI SINIR: `UserItem` bir kullanıcı+item için TEK satırdır (`upsert`
+-- quantity artırır). Bir oyuncunun aynı item'dan hem kazanılmış hem satın
+-- alınmış kopyası varsa satır PURCHASE'a döner ve dürüst kopya da ilan
+-- edilemez. Alternatif (köken başına ayrı satır) şemayı ve tüm envanter
+-- okumalarını büyütür; bugünkü veri onu gerektirmiyor. Gerektirirse bu
+-- satır o işin gerekçesidir.
+ALTER TABLE "UserItem" ADD COLUMN IF NOT EXISTS "origin" TEXT NOT NULL DEFAULT 'EARNED';
+
+-- İlan sorgusu köken üzerinden filtreleyecek; dar indeks yeter.
+CREATE INDEX IF NOT EXISTS "UserItem_origin_idx" ON "UserItem" ("origin");

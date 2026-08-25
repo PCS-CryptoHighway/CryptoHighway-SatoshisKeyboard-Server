@@ -22,7 +22,7 @@ import prisma, { TxOnly } from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
 import { depositFunds, withDrawFunds, TransactionMeta } from './memoryCore.service';
-import { addUserItemByCode } from '../user/item/user.item.service';
+import { addUserItemByCode, ItemOrigin } from '../user/item/user.item.service';
 
 /** Mutasyonun iş anlamı (audit + KPI kırılımı için). */
 export type EconomyMutationKind =
@@ -126,6 +126,20 @@ function toDecimal(v: Prisma.Decimal | number | undefined): Prisma.Decimal {
 export async function applyMutation(cmd: ApplyMutationCommand): Promise<ApplyMutationResult> {
   return prisma.$transaction(tx => applyMutationTx(tx, cmd));
 }
+
+/**
+ * GEREK-1353 — grant'ın `source`u kopyanın KÖKENİNİ belirler.
+ * Köken bilgisi YENİ DEĞİL: `applyMutationTx` her çağrıda `source` taşıyor
+ * (`'IAP'` · `'REWARD'` · …). Burada yalnız `UserItem`a YAZILIYOR — yeni bir
+ * gerçek uydurulmuyor, var olan gerçek kaydediliyor.
+ *
+ * ⚠ YALNIZ `'IAP'` nakit sayılır. Hediye/ödül/oyun-içi her şey `EARNED`dir —
+ * ve abonelik grant'ı bilerek DIŞARIDA: kurucu hediyesi de aynı yoldan geçer
+ * ve para ödenmemiş bir kopyayı "satın alınmış" saymak, oyuncunun hakkını
+ * kanıtsız kısıtlamak olurdu. (Ödemeli aboneliğin item'ları ayrı bir kalem.)
+ */
+const kokenden = (source: string | undefined): ItemOrigin =>
+  source === 'IAP' ? 'PURCHASE' : 'EARNED';
 
 export async function applyMutationTx(
   tx: TxOnly,
