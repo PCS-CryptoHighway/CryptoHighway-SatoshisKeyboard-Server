@@ -838,7 +838,8 @@ kapısından geçer. Elle SSH'la yazmaktan **daha denetlenebilir**.
 
 Aşağıdakiler **hüküm** olarak iner; itiraz edersen geri alınır:
 
-1. `VIP Lifetime` → `USER` rolü *(0 kullanıcı etkileniyor)*
+1. ~~`VIP Lifetime` → `USER` rolü~~ ✅ **KAPANDI** — ölçüldü 2026-08-25: 5 planın 5'i `USER`, yönetici rolü atayan plan 0, SUPER_ADMIN 0.
+   🔴 **AMA AYNI SATIRDA YENİ BULGU:** `tierLevel` sapması DURUYOR (seed 99 ↔ prod 2). Kök neden: seed'in sapma onarımı `774b262`te yazıldı ve deploy edildi, ama `deploy.sh` **seed'i koşmuyor** — mekanizma var, çalışma yolu yok. `storefront-guard` C1.10 artık bunu raporluyor. **KARAR SENDE:** (a) deploy hattına seed eklensin · (b) migration yazılsın.
 2. Sezon 3 `xpPerTier` **400** *(⚠ Gold emisyonunu artırır — tek itiraz edilebilir yan etki)*
 3. Sezon 3 ödül tablosunda **item** *(S1'de 9 kademede vardı, S2'de 0)*
 4. Sezon 2'nin **claim edilmemiş** kademelerine item

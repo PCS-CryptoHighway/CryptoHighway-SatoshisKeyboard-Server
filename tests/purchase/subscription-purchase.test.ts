@@ -471,3 +471,100 @@ describe('POST /subscriptions/purchase — plan değişikliğinde YÖN ve ÖDEME
     expect(sub.status).toBe('ACTIVE');
   }, 60000);
 });
+
+/**
+ * GEREK-1194 — KULLANICI BAŞINA EN FAZLA **BİR ÖDEMELİ** AKTİF ABONELİK.
+ *
+ * ═══ KURAL LİTERAL HÂLİYLE UYGULANAMAZ, VE BU ÖLÇÜMLE ÇIKTI ═══════════════
+ * Anayasa (GEREK-1194) *"Aynı anda iki abonelik aktif olamaz"* diyor. Kapı
+ * denetimi bunu KRİTİK-KAPISIZ işaretledi. Ama harfiyen uygulamak YANLIŞ
+ * olurdu: birden çok AKTİF SATIR bu üründe **bilinçli bir tasarımdır** —
+ * kurucu ödülü ömürlük bir Basic satırı yazıyor (`originalTransactionId:
+ * null`) ve `cift-satir-tek-grant.test.ts` o gerçeği zaten çiviliyor
+ * (iki satır, TEK grant). Kuralı satır sayısı olarak uygulamak, vaat edilmiş
+ * "ÖMÜR BOYU Basic" hediyesini öldürürdü.
+ *
+ * ⇒ Korunması gereken değişmez satır sayısı DEĞİL: **iki kez ödetmemek.**
+ *
+ * ═══ AÇIK NEREDEYDİ ══════════════════════════════════════════════════════
+ * `subscription-purchase.service` mevcut satırı YALNIZ `originalTransactionId`
+ * ile arıyor (`findUnique`). Farklı bir original transaction ile gelen ikinci
+ * ödeme onu bulamaz → `create` dalına düşer → **ikinci ödemeli AKTİF satır**.
+ * T0-3'te prod'da gözlenen hâl tam buydu (tier1 + tier4 aynı anda ACTIVE) ve
+ * planın kaydı bunu "çift tahsilse iade riski" diye işaretlemişti.
+ *
+ * ⚠ ŞEMA KISITI BU TURDA EKLENMEDİ ve bu bir KARAR: canlı veride mükerrer
+ * satır varsa migration düşer, ve prod ölçümü bu turda ALINAMADI. Kısıt
+ * servis düzeyinde çivilendi; şema kısıtı ölçümden sonra ayrı adımdır.
+ */
+describe('GEREK-1194 — tek ÖDEMELİ aktif abonelik', () => {
+  afterEach(async () => {
+    await prisma.userSubscription.deleteMany({ where: { userId: user.localId } });
+    jest.restoreAllMocks();
+  });
+
+  it('🔴 farklı original transaction ile ikinci ödeme: ESKİ ödemeli satır KAPANIR', async () => {
+    const damga = Date.now();
+    const validateSpy = jest.spyOn(storeProviderService, 'validate');
+    // İKİ FARKLI original transaction — yani Apple'ın "aynı abonelik" demediği
+    // iki ayrı ödeme. `existing` araması yalnız bu alana baktığı için ikincisi
+    // `create` dalına düşer; korunan şey tam olarak orası.
+    for (const orig of ['origA', 'origB']) {
+      validateSpy.mockResolvedValueOnce({
+        success: true,
+        isValid: true,
+        transactionId: `${orig}_tx_${damga}`,
+        originalTransactionId: `${orig}_${damga}`,
+        productId: APPLE_PRODUCT_ID,
+      } as never);
+    }
+    for (let i = 0; i < 2; i++) {
+      const res = await purchase({ storeProductId: APPLE_PRODUCT_ID, receipt: nextTx() });
+      expect(res.status).toBeLessThan(400);
+    }
+
+    const aktifOdemeli = await prisma.userSubscription.findMany({
+      where: {
+        userId: user.localId,
+        status: 'ACTIVE',
+        originalTransactionId: { not: null },
+      },
+    });
+    // ASIL İDDİA: iki ödeme geldi, AKTİF ödemeli satır BİR tane.
+    expect(aktifOdemeli).toHaveLength(1);
+
+    const kapanan = await prisma.userSubscription.findMany({
+      where: { userId: user.localId, status: 'EXPIRED' },
+    });
+    expect(kapanan).toHaveLength(1);
+    // Kapanan satır sessizce silinmez — tarihi kalır.
+    expect(kapanan[0].cancelledAt).not.toBeNull();
+  }, 60000);
+
+  it('🔴 HEDİYE satırına DOKUNULMAZ — "ömür boyu Basic" vaadi korunur', async () => {
+    // Kurucu ödülünün yazdığı satırın şekli: ödemesiz, süresiz.
+    const plan = await prisma.subscriptionPlan.findFirstOrThrow({
+      where: { storeProductId: basicStoreProductId },
+    });
+    const hediye = await prisma.userSubscription.create({
+      data: {
+        userId: user.localId,
+        subscriptionPlanId: plan.id,
+        storeProductId: basicStoreProductId,
+        originalTransactionId: null,
+        platform: 'APPLE',
+        status: 'ACTIVE',
+        expiresAt: null,
+      },
+    });
+
+    const res = await purchase({ storeProductId: APPLE_PRODUCT_ID, receipt: nextTx() });
+    expect(res.status).toBeLessThan(400);
+
+    const sonra = await prisma.userSubscription.findUniqueOrThrow({ where: { id: hediye.id } });
+    // Hediye AYNEN durur: ne kapatıldı ne süresi verildi.
+    expect(sonra.status).toBe('ACTIVE');
+    expect(sonra.expiresAt).toBeNull();
+    expect(sonra.cancelledAt).toBeNull();
+  }, 60000);
+});

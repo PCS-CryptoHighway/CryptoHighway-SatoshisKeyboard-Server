@@ -385,6 +385,42 @@ export const purchaseSubscription = async (data: {
         return updated;
       }
 
+      // 🔴 GEREK-1194 — KULLANICI BAŞINA EN FAZLA **BİR ÖDEMELİ** AKTİF SATIR
+      // (2026-08-25). Yukarıdaki `existing` araması YALNIZ
+      // `originalTransactionId` ile bakıyor; farklı bir original transaction
+      // ile gelen ikinci bir ödeme burayı bulamaz ve İKİNCİ BİR ÖDEMELİ AKTİF
+      // SATIR yaratırdı. T0-3'te prod'da gözlenen hâl tam buydu (tier1 + tier4
+      // aynı anda ACTIVE) ve planın kaydı da bunu "çift tahsilse iade riski"
+      // diye işaretlemişti.
+      //
+      // ⚠ VE KURAL LİTERAL HÂLİYLE UYGULANAMAZ — bu ölçümle çıktı: anayasa
+      // "aynı anda iki abonelik aktif olamaz" diyor, ama BİRDEN ÇOK AKTİF
+      // SATIR BİLİNÇLİ bir tasarımdır: kurucu ödülü ömürlük bir Basic satırı
+      // yazıyor (`originalTransactionId: null`) ve satın alma onu hiç bulmuyor.
+      // `cift-satir-tek-grant.test.ts` o gerçeği zaten çiviliyor (iki satır,
+      // TEK grant). Kuralı harfiyen uygulamak kurucu hediyesini öldürürdü.
+      // ⇒ Korunması gereken değişmez SATIR SAYISI değil: **iki kez
+      //   ödetmemek**. Hediye satırına DOKUNULMAZ; yalnız başka bir ÖDEMELİ
+      //   aktif satır varsa o kapatılır — Apple oyuncuyu yeni aboneliğe
+      //   taşımıştır, eskisi artık canlı değildir.
+      const oncekiOdemeli = await tx.userSubscription.updateMany({
+        where: {
+          userId,
+          status: SubscriptionStatus.ACTIVE,
+          originalTransactionId: { not: null },
+          NOT: { originalTransactionId },
+        },
+        data: { status: SubscriptionStatus.EXPIRED, cancelledAt: new Date() },
+      });
+      if (oncekiOdemeli.count > 0) {
+        // Sessiz kalmaz: bu bir para olayıdır ve tekrarı ölçülebilmelidir.
+        logger.warn('subscription.purchase.oncekiOdemeliKapatildi', {
+          userId,
+          kapatilan: oncekiOdemeli.count,
+          yeniOriginalTransactionId: originalTransactionId,
+        });
+      }
+
       // Yeni abonelik oluştur
       const newSubscription = await tx.userSubscription.create({
         data: {
