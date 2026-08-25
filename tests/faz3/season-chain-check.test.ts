@@ -250,18 +250,64 @@ describe('sezon zinciri nöbeti', () => {
    * o kırmızı, süitin belgeli 11 kırmızısının arasında görünmedi.
    * *"İddiasını doğrulamayan kapı yoktur"* — kapı vardı, iddiası yoktu.
    */
+  /**
+   * ⚠ FIXTURE 2026-08-25'te GÜNCELLENDİ. Tavan artık SABİTLE değil CANLI
+   * ölçümle denetleniyor (`olcUlasilabilirTavan`), yani bu iki testin eski
+   * premisi — *"sadece xpPerTier'ı büyüt, bulgu çıkar"* — geçersiz: ölçülecek
+   * bir hız yoksa nöbet artık HÜKÜM VERMEZ (ve bu doğrudur; ölçemediğini
+   * "ihlal" diye basmak ölçmemekten kötüdür).
+   *
+   * ⇒ Test gevşetilmedi, DÜNYASI KURULDU: yavaş oyuncu verisi eklenir
+   * (aktif sezonda ~5 günde 400 HXP ⇒ günlük 80 × 1.4 = 112 ⇒ 30 günde
+   * ~3.360 « 50.000). Bulgu yine ÇIKMALI, ve kanıtı artık canlı olmalı.
+   */
+  async function yavasOyuncuKur() {
+    const aktif = await prisma.seasonDefinition.findFirst({
+      where: { code: 'test_season_1' },
+    });
+    if (!aktif) throw new Error('fixture: aktif sezon yok');
+    // ⚠ Bu süit `seed()` koşmuyor (kendi dar dünyasını kurar) ⇒ kullanıcı da
+    // burada doğar. `userId` bir FK DEĞİL (düz String) ama gerçek bir satır
+    // kullanmak, ölçümün gerçek yoldan geçtiğini garanti eder.
+    const u =
+      (await prisma.user.findFirst()) ??
+      (await prisma.user.create({
+        data: {
+          id: 'sezon-tavan-fixture',
+          username: 'sezontavanfixture',
+          email: 'sezon-tavan@test.local',
+          identities: [],
+          provider: 'password',
+          platform: 'ios',
+          status: 'ACTIVE',
+        } as any,
+      }));
+    await prisma.userSeasonProgress.deleteMany({ where: { seasonId: aktif.id } });
+    await prisma.userSeasonProgress.create({
+      data: { seasonId: aktif.id, userId: u.id, xp: 400 } as any,
+    });
+  }
+
   it('🔴 HALKA 6 — ULAŞILAMAZ TAVAN yakalanır (SCHEDULED: AĞIR)', async () => {
+    await yavasOyuncuKur();
     await prisma.seasonDefinition.updateMany({
       where: { code: 'test_season_2' },
-      data: { maxTier: 50, xpPerTier: 1000 } as any, // 50.000 > 25.000
+      data: { maxTier: 50, xpPerTier: 1000 } as any,
     });
     const b = await denetle();
     expect(basliklar(b)).toMatch(/TAVAN ULAŞILAMAZ/);
+    // ⚠ SEZON ADIYLA ARANIR: yavaş oyuncu verisi AKTİF sezona konduğu için o da
+    // bulgu veriyor ve `find` ilkini yakalardı — testin ilk yazımı tam olarak
+    // buna düştü. Hangi sezonun bulgusunu sorduğunu söylemeyen bir iddia,
+    // yanlış satırı ölçer.
+    const scheduled = b.find(x => /test_season_2: TAVAN ULAŞILAMAZ/.test(x.baslik));
+    expect(scheduled).toBeTruthy();
     // SCHEDULED sezonda kusur ZORUNLU: henüz kimse claim etmedi, düzeltilebilir.
-    expect(b.find(x => /TAVAN ULAŞILAMAZ/.test(x.baslik))!.agir).toBe(true);
+    expect(scheduled!.agir).toBe(true);
   });
 
   it('AKTİF sezonda aynı kusur UYARIDIR — canlı sözleşmenin ortası oynatılmaz', async () => {
+    await yavasOyuncuKur();
     await prisma.seasonDefinition.updateMany({
       where: { code: 'test_season_1' },
       data: { maxTier: 50, xpPerTier: 1000 } as any,
