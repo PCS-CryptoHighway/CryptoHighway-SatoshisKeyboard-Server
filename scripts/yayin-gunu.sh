@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+# YAYIN GÜNÜ — İKİ ADIM, TEK KOMUT (2026-08-26)
+#
+# ═══ NEDEN VAR ═══════════════════════════════════════════════════════════════
+# Yayın günü bugün İKİ ayrı elle adım istiyor ve ikisi de unutulabilir:
+#
+#   1. `APPLE_IAP=sandbox` → `production`
+#      Unutulursa GERÇEK satın almalar doğrulanamaz. Sessiz: hata log'u yok,
+#      yalnız her ödeme başarısız olur.
+#
+#   2. Mağaza metninin 6 alanı
+#      Unutulursa `Billionaire Simulation` alt başlığı mağazada yayınlanır —
+#      ve o metin The Reader'ın 24 yasağından biri, `talepler.json`da BİREBİR
+#      reddedilmiş. Ayrıca `name` alanında SIFIR keşif kelimesi var ve
+#      App Store organik keşfi bugün TEK trafik kanalımız.
+#
+# İki adımı iki ayrı ana bırakmak, ikisinden birinin atlanması demektir.
+# Bu script onları atomikleştirir — ama YAYIN YAPMAZ.
+#
+# ═══ ⚠ KENDİ BAŞINA HİÇBİR ŞEY AÇMAZ ════════════════════════════════════════
+# Script önce ASC'ye SORAR. Sürüm `READY_FOR_SALE` değilse hiçbir şey yazmaz
+# ve sebebini söyler. Yani "yayın gününü" script tespit eder, ilan etmez.
+#
+# KULLANIM
+#   bash scripts/yayin-gunu.sh          # ön kontrol (HİÇBİR ŞEY YAZMAZ)
+#   ALLOW_WRITE=1 bash scripts/yayin-gunu.sh
+set -uo pipefail
+
+KOK="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$KOK"
+ASC_ENV="$HOME/Documents/CryptoHighwayIOS/scripts/.asc-auth.env"
+YAZ="${ALLOW_WRITE:-0}"
+
+echo ""
+echo "═══════════════════════════════════════════════════════════"
+echo "  YAYIN GÜNÜ — $(date -u +%Y-%m-%d\ %H:%MZ)"
+echo "═══════════════════════════════════════════════════════════"
+[ "$YAZ" = "1" ] && echo "🔴 YAZMA MODU (ALLOW_WRITE=1)" || echo "ⓘ ÖN KONTROL — hiçbir şey yazılmaz"
+
+# ── 0. AUTH
+if [ ! -f "$ASC_ENV" ]; then
+  echo "🔴 ÖLÇÜLEMEDİ: ASC auth env yok — $ASC_ENV"
+  echo "   'Sorun yok' DEMEK DEĞİL: sürüm durumu sorulamadı."
+  exit 1
+fi
+set -a; . "$ASC_ENV"; set +a
+
+# ── 1. SÜRÜM DURUMU — kapının kendisi
+echo ""
+echo "▸ 1/4 · SÜRÜM DURUMU"
+DURUM=$(npx tsx scripts/asc-app-status.ts 2>/dev/null | grep -oE '(READY_FOR_SALE|WAITING_FOR_REVIEW|IN_REVIEW|PENDING_DEVELOPER_RELEASE|REJECTED|DEVELOPER_REJECTED|PREPARE_FOR_SUBMISSION)' | head -1)
+if [ -z "$DURUM" ]; then
+  echo "   🔴 ÖLÇÜLEMEDİ: sürüm durumu okunamadı (ASC erişimi?)"
+  exit 1
+fi
+echo "   sürüm durumu: $DURUM"
+if [ "$DURUM" != "READY_FOR_SALE" ]; then
+  echo ""
+  echo "   ⏳ HENÜZ YAYIN GÜNÜ DEĞİL — hiçbir şey yapılmadı."
+  echo "      Bu bir hata değil: script yayın gününü TESPİT eder, İLAN ETMEZ."
+  echo "      $DURUM → READY_FOR_SALE olduğunda yeniden koş."
+  exit 0
+fi
+
+# ── 2. APPLE_IAP → production
+echo ""
+echo "▸ 2/4 · APPLE_IAP (prod .env)"
+MEVCUT=$(ssh -o BatchMode=yes -o ConnectTimeout=10 -i "$HOME/.ssh/cryptohighway-server.pem" \
+  ubuntu@api.cryptohighway.app \
+  'grep -m1 "^APPLE_IAP=" /home/ubuntu/CryptoHighwayServer/.env | cut -d= -f2-' 2>/dev/null | tr -d '\r')
+echo "   şu an: ${MEVCUT:-?}"
+if [ "$MEVCUT" = "production" ]; then
+  echo "   ✅ zaten production"
+elif [ "$YAZ" != "1" ]; then
+  echo "   ⏳ sandbox → production YAZILACAK (ALLOW_WRITE=1 ile)"
+else
+  # ⚠ Yedek alınır: env dosyası tek satırla bozulursa sunucu ayağa kalkmaz.
+  ssh -i "$HOME/.ssh/cryptohighway-server.pem" ubuntu@api.cryptohighway.app \
+    'cd /home/ubuntu/CryptoHighwayServer && cp .env ".env.yedek-$(date +%Y%m%d-%H%M)" && sed -i "s/^APPLE_IAP=.*/APPLE_IAP=production/" .env && grep -m1 "^APPLE_IAP=" .env && pm2 restart cryptohighway --update-env >/dev/null 2>&1 && echo "   pm2 restart OK"'
+  echo "   ✅ APPLE_IAP=production yazıldı ve süreç yeniden başlatıldı"
+fi
+
+# ── 3. MAĞAZA METNİ — 6 alan
+echo ""
+echo "▸ 3/4 · MAĞAZA METNİ"
+if [ "$YAZ" != "1" ]; then
+  # ⚠ `2>&1`: drift nöbeti bulguyu STDERR'e yazıyor; `2>/dev/null` onu YUTUYORDU
+  # ve ölçüm sessizce "?" basıyordu (aracın körlüğü, arızanın yokluğu değil).
+  npx tsx scripts/asc-metadata-drift.ts 2>&1 | grep -E "SAPMA|spec :|canlı:" | head -20
+  echo "   ⏳ ALLOW_WRITE=1 ile yazılacak"
+else
+  ALLOW_WRITE=1 npx tsx scripts/asc-apply-metadata.ts 2>&1 | tail -12
+fi
+
+# ── 4. DOĞRULAMA — iddiayı kendi kapısıyla sına
+echo ""
+echo "▸ 4/4 · DOĞRULAMA"
+SAPMA=$(npx tsx scripts/asc-metadata-drift.ts 2>&1 | grep -oE 'SAPMA: [0-9]+' | grep -oE '[0-9]+' | head -1)
+if [ -z "$SAPMA" ]; then
+  # "Ölçemedim" ile "sapma yok" AYNI ŞEY DEĞİL — ayrı basılır.
+  echo "   🔴 metadata sapma ÖLÇÜLEMEDİ (drift nöbeti cevap vermedi)"
+else
+  echo "   metadata sapma: $SAPMA alan"
+fi
+APPLE_ENV=$(curl -s --max-time 10 https://api.cryptohighway.app/health 2>/dev/null \
+  | python3 -c "import json,sys;print(json.load(sys.stdin).get('apple',{}).get('env','?'))" 2>/dev/null || echo "?")
+echo "   prod /health apple.env: $APPLE_ENV"
+
+echo ""
+if [ "$YAZ" = "1" ] && [ "${SAPMA:-1}" = "0" ] && [ "$APPLE_ENV" = "production" ]; then
+  echo "✅ YAYIN GÜNÜ TAMAM — 0 sapma · apple.env=production"
+  exit 0
+elif [ "$YAZ" != "1" ]; then
+  echo "ⓘ ÖN KONTROL BİTTİ — yazmak için: ALLOW_WRITE=1 bash scripts/yayin-gunu.sh"
+  exit 0
+else
+  echo "🔴 EKSİK KALDI — sapma=${SAPMA:-?} · apple.env=$APPLE_ENV"
+  echo "   ⚠ 'Koştu' ile 'tamamlandı' AYNI ŞEY DEĞİL; yukarıdaki iki sayı 0 ve"
+  echo "     production olmadan yayın günü kapanmaz."
+  exit 1
+fi
