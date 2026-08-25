@@ -1491,3 +1491,70 @@ curl -s https://api.cryptohighway.app/health | grep -o '"season":{[^}]*}'
 Hangi deseni seçtiğini ve hangi sezona uyguladığını. Eğer **hiçbirini**
 istemiyorsan onu da söyle — o zaman bulgu nöbette "KARARLA KAPANDI" olarak
 mühürlenir ve bir daha kırmızı yanmaz.
+
+---
+
+## 🔴 §4m · KAMPANYA 7 GÜN AMA 3 GÖREV — 40 ödül vaat edilip verilemiyor (2026-08-25)
+
+**NE:** `New User Daily Starter` kampanyası **7 gün** sürüyor ve
+`totalPotentialRewardUsd = 70` ilan ediyor. Ama `RewardDailyTask` tablosunda
+**yalnız 3 gün tanımlı** (gün 1·2·3, her biri 10). **Gün 4·5·6·7 boş** ⇒
+sunucu o günlerde `reward.process.no_task_defined` logluyor ve oyuncu
+hiçbir şey alamıyor.
+
+⇒ **70 vaat, 30 teslim edilebilir.** Authenticity yasa-4 (DÜRÜST): gösterilen
+ama verilmeyen bir vaat.
+
+**NİYE SENDE:** İçerik + ekonomi kararı. Ölçüm hangi görevin hangi güne
+konacağını söyleyemez.
+
+**ÖLÇÜLDÜ (2026-08-25, prod salt-okur):**
+1. Kampanya: 7 gün · 70 ödül · **17 katılımcı**.
+2. Görev tanımı: 3 (`LOGIN_ONCE` · `CREATE_ORDER_AT_LEAST_N` ·
+   `APPLY_SIGNAL_ONCE`), her biri 10.
+3. `userRewardProgress`: 17 oyuncunun **7 gününün 7'si de** açılmış (119 satır)
+   — yani sistem 7 gün bekliyor, içerik 3 gün veriyor.
+4. ⚠ Ayrı bir kusur AYNI TURDA kapatıldı: 1. ve 2. günün olay yayıncısı
+   **yoktu** (`USER_LOGIN` · `ORDER_CREATED` hiçbir yerden yayınlanmıyordu).
+   O yüzden bugünkü sayı **0 tamamlanmış gün**. Artık yayınlanıyor;
+   gün 4-7 açığı ondan AYRI bir konudur.
+
+**KARAR SENDE — iki yol:**
+- **(a) GÖREV EKLE** — gün 4·5·6·7 için dört tanım. Mevcut görev tipleri:
+  `LOGIN_ONCE` · `CREATE_ORDER_AT_LEAST_N` · `APPLY_SIGNAL_ONCE`
+  (`RewardTaskType` enum'unda başka tip varsa onlar da kullanılabilir).
+  Vaat 70'te kalır ve teslim edilebilir olur.
+- **(b) SÜREYİ KIS** — `durationDays: 3` ve `totalPotentialRewardUsd: 30`.
+  Vaat küçülür ama **dürüst** olur. Daha ucuz, daha az içerik.
+
+⚠ Hangisini seçersen seç, **ikisi birlikte değişmeli**: süre ile ilan edilen
+ödül ayrışırsa kusur yön değiştirir, kapanmaz.
+
+### ADIM ADIM
+
+**(b) için** — tek komut, sunucuda:
+```bash
+ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app
+cd /home/ubuntu/CryptoHighwayServer && set -a && . ./.env && set +a
+npx tsx -e "import p from './src/core/config/db'; (async()=>{ \
+  const c = await p.rewardCampaign.findFirstOrThrow({where:{type:'NEW_USER_DAILY'}}); \
+  console.log('ÖNCE', c.durationDays, String(c.totalPotentialRewardUsd)); })()"
+```
+(önce oku; yazma komutunu ben hazırlarım — hangi yolu seçtiğini söyle)
+
+**(a) için** — dört görev tanımı bir seed/migration olarak yazılır; hangi
+görev tipinin hangi güne gideceğini sen söyle, reçeteyi ben yazayım.
+
+### DOĞRULAMA
+
+```bash
+# gün sayısı ↔ görev sayısı hizası
+npx tsx -e "import p from './src/core/config/db'; (async()=>{ \
+  const c = await p.rewardCampaign.findFirstOrThrow({where:{type:'NEW_USER_DAILY'}}); \
+  const t = await p.rewardDailyTask.count({where:{campaignId:c.id}}); \
+  console.log(c.durationDays,'gün ·',t,'görev ·',String(c.totalPotentialRewardUsd),'ödül'); })()"
+```
+
+### BANA NE SÖYLE
+
+(a) mı (b) mi. (a) dersen: hangi görev tipi hangi güne.
