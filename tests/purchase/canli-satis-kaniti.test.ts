@@ -1,5 +1,16 @@
 /**
- * CANLI SATIŞ KANITI NÖBETİ — GEREK-0880 (2026-08-23)
+ * CANLI SATIŞ KANITI NÖBETİ — GEREK-0880 **≡ GEREK-1134** (2026-08-23 · 2026-08-25)
+ *
+ * ═══ 🔬 ANAYASANIN KENDİ KUSURU — İKİ ID, TEK KURAL ═══════════════════════
+ * `GEREK-0880` *"Gelir yolu ancak CANLI bir satın alma kanıtıyla kapanmış
+ * sayılmalı"* ile `GEREK-1134` *"Gelir yolu ancak CANLI satın alma kanıtıyla
+ * kapatılabilir"* **AYNI KURALDIR**, iki kez yazılmış. 3.691 kalemlik bir
+ * korpusta tekrar, kalemler tek tek okunmadan görülmez — ve iki kayıt ayrı
+ * ayrı bayatlar: bu nöbet 0880'i çiviliyordu, 1134 aynı gün "kapısız"
+ * sayılmaya devam ediyordu.
+ *
+ * ⇒ Bu başlık ikisini birden taşır. Kural silinmez ([[feedback_transform_dont_delete]]);
+ *   ikizlik BURADA ilan edilir ki bir sonraki tur ikinci id'yi yeniden kovalamasın.
  *
  * ═══ NEDEN VAR ═══════════════════════════════════════════════════════════
  * `anayasa.json` GEREK-0880: *"Gelir yolu ancak CANLI bir satın alma
