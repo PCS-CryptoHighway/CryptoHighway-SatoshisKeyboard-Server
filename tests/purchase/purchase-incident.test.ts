@@ -14,7 +14,15 @@
  *
  * ═══ NEDEN TRANSACTION DIŞINDA ══════════════════════════════════════════
  * İçinde olsaydı aynı geri alma onu da silerdi. Bu yüzden yapısal kural:
- * `purchaseIncident.create` ASLA `tx.` üzerinden çağrılmaz.
+ * `purchaseIncident.create` BU DOSYADA (`purchase.service.ts` grant_failed dalı)
+ * ASLA `tx.` üzerinden çağrılmaz.
+ *
+ * ⚠ KAPSAM 2026-08-25'te DARALDI — kural BAĞLAMA BAĞLI ve genelleme YANLIŞTI:
+ * `season.service.ts` AYNI tabloya `tx.` ile yazar ve **o doğrudur**. Orada dal
+ * throw ETMİYOR, işlem COMMIT ediyor ve `Purchase` satırı yazılıyor; `prisma.`
+ * olsaydı dış işlem başka sebeple geri alındığında *"olay var, satın alma yok"*
+ * HAYALET satırı doğardı. İki dal, iki doğru cevap — ve ikisinin de gerekçesi
+ * kendi dosyasında yazılı. Bu süit yalnız GRANT_FAILED dalını çiviler.
  *
  * ═══ ÇİVİLENEN SÖZLEŞME ══════════════════════════════════════════════════
  * 1. 🔴 Kayıt `$transaction` DIŞINDA yazılır (yapısal — `prisma.` ile, `tx.` değil).
