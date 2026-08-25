@@ -287,6 +287,30 @@ export const createUserRewardCampaignForUser = async (userId: string) => {
       skipDuplicates: true,
     });
 
+    // 🔴 SAYAÇ BURADA ARTMIYORDU (düzeltildi 2026-08-25).
+    //
+    // Ölçüm (prod): `New User Daily Starter` kampanyasında **17 katılım
+    // kaydı** vardı ve `currentParticipants` **0** yazıyordu. O alan iOS
+    // `RewardCampaign` DTO'suyla ekrana gidiyor ⇒ **17 kişi katılmışken
+    // oyuncu "0 katılımcı" okuyordu.**
+    //
+    // Sebep: sayacı artıran İKİ kod yolu da `type: 'FIRST_N_USERS'` dalında
+    // (slot yarışı için atomik `updateMany`). `NEW_USER_DAILY` katılımı ise
+    // buradan geçiyor ve sayaca hiç dokunmuyordu — iki kampanya tipi, tek
+    // alan, tek yazıcı.
+    //
+    // ⚠ Bu bir GERÇEK ihlalidir (Authenticity yasa-1): ekrandaki sayı
+    // veriyle uyuşmuyordu. Ve sessizdi — hiçbir test, hiçbir log, hiçbir
+    // nöbet bunu göremezdi çünkü "0" geçerli bir sayıdır.
+    //
+    // ⚠ `maxParticipants` KONTROLÜ BURAYA EKLENMEDİ: NEW_USER_DAILY bir
+    // slot yarışı değil (kampanyanın `maxParticipants`ı null). Kontrol
+    // eklemek, olmayan bir kıtlığı koda yazmak olurdu.
+    await tx.rewardCampaign.update({
+      where: { id: campaign.id },
+      data: { currentParticipants: { increment: 1 } },
+    });
+
     return userCampaign;
   });
 
