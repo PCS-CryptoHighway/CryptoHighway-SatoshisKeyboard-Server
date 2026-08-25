@@ -1333,6 +1333,56 @@ senin onayınla olur.
 ⚠ Token'ı bu sohbete yazma. `gh auth login` ile kur, ben `gh` üzerinden
 okurum — değer hiçbir yere basılmaz.
 
+## 17 · 🔬 **YETKİ TARAMASI: "SENDE" KOVASININ YARISI BOŞTU** (2026-08-26)
+
+**The Reader:** *"bende bekleyenleri sen geliştirebilirsin."*
+Devir, kovanın kendisini ölçmeyi zorunlu kıldı. Envanterde **40 `READER-EL`**
+kalemi vardı; her biri koda/proda karşı soruldu.
+
+```
+READER-EL 40  →  CLOSED-OLCUM      19   ← BAYAT, kanıtla kapandı
+                 ROUTE-DEVREDILDI   1
+                 KISMEN-BENDE       1
+                 GERÇEK READER-EL  19
+```
+
+### KAPANAN 19 — ve neyle kapandı
+
+| Envanter ne diyordu | 2026-08-26 ölçümü |
+|---|---|
+| *"T0-1/T0-2 satışa açılamıyor"* | 12 aktif StoreProduct, hepsi `ACTIVE` · `/health` storefront **clean** |
+| *"ASC orphan \$199.99 IAP'ları kaldırılacak"* | `$199.99` desenli SKU: **0** — zaten yok |
+| *"3 ihlal (starter_099 ×2 + season premium)"* | storefront **clean**, 0 ihlal |
+| *"GoDaddy'de MX kaydı yok — reviewer maili ölür"* | MX **VAR**; SPF gönderen sağlayıcıyı tam kapsıyor |
+| *"ULTIMATE_MASTER üretim eksiği"* | ULTIMATE_MASTER · BOOST/COPY_SCROLL · REFINE_MASTER **dördü de ACTIVE** |
+| *"reviewer-setup.ts prod'da koşulacak"* | `AppReview` kullanıcısı **VAR**, `isVerified=true` |
+| *"6 faz flag'i prod'da enabled=false"* | 13 flag'in **10'u AÇIK**; kapalı olan yalnız ADS · BOTS · TME |
+| *"DAILY/QUESTS/OFFERS/SEASON/EVENTS açılışı bekliyor"* | **beşi de açık**, pct=100 |
+| *"Demo hesap girilmezse Guideline 2.1 otomatik red"* | demo hesap **DOLU** (ad + şifre), notes 2854 kar. |
+| *"ASC: Privacy/Terms URL + kategori Games"* | kategori **GAMES · EDUCATION**, gizlilik URL'i **iki dilde dolu** |
+| *"REFORGE_TRIAL: 3 kopuk iOS bağlantısı"* | zincir **BAĞLI** — `pulseReady` okunuyor, bridge mount, fetch çağrılıyor, flag açık |
+| *"exchange_order_ondelete migration yapılacak"* | migration **`20260621194017` var**, şema `onDelete: Cascade/SetNull` |
+| *"iOS Release build 237 TestFlight'a atılacak"* | TestFlight'ta **257**; "237" yirmi sürüm bayat |
+
+🔴 **Yeni bir kapı da doğdu:** `scripts/asc-review-hazirlik.ts` — üç ayrı kalem
+*"girilecek"* diyordu ama **girilip girilmediğini kimse sormamıştı.** Artık
+tek komut soruyor. ⚠ Demo hesabın **şifresini basmaz**, yalnız *"dolu mu"*
+der — bir denetim aracı, denetlediği sırrı sızdırmamalıdır.
+
+### GERÇEKTEN SENDE KALAN 19 — dört kova
+
+| Kova | Kalemler | Neden kimse yerine yapamaz |
+|---|---|---|
+| **CİHAZ** (6) | F0-C ölçümü · 120FPS tabanı · 5-Yasa karne cihaz yarısı · TabBarItem HUD · The Heater görsel kalibrasyonu · cihaz MODELİ kararı | Fiziksel iPhone Air + Release + HUD |
+| **HESAP/ŞİRKET** (5) | banka/W-8BEN-E · EU Trader Status · Pcs Yazılım kayıtlı bilgileri · Export Compliance beyanı · ekran görüntüsü çekimi | Şirket kimliği ve hesap sahibi beyanı |
+| **ÜÇÜNCÜ TARAF** (5) | AdMob hesabı + ad unit ID + SSV · GitHub PAT rotasyonu · SMTP_PASS + MINERIFT_API_KEY rotasyonu | Dış hesap / parola değişimi |
+| **ÜRÜN KARARI** (3) | TME flip *(92 BLOCKED-TME kalemi buna bağlı)* · FIGHTARENA/BOTS açılışı · MEDIUM flag'ler | Kararın kendisi |
+
+⚠ **VE BU LİSTE DE BAYATLAYACAK.** Kalemler `olcum` + `olcumTarihi` alanı
+taşıyor; bir sonraki tur önce ONU okur, cümleyi değil.
+
+---
+
 ## 16 · ⚖ **BUILD 253 → 257: ETKİ ÖLÇÜLDÜ, KARAR SENDE** (2026-08-26)
 
 **The Reader'ın talimatı:** *"önce ölç, sonra karar ver."* Ölçüldü. Kuyruk bu
