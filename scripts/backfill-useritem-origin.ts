@@ -45,24 +45,77 @@
  */
 import prisma from '../src/core/config/db';
 
-type Hedef = { userId: string; itemCode: string; mevcut: string };
+type Hedef = { id: string; userId: string; itemCode: string; level: number; mevcut: string };
 
-/** Pack içeriğinden itemCode listesi — şekli DENETLENİR, cast edilmez. */
-function itemKodlari(itemsJson: unknown): string[] {
+/**
+ * Pack içeriğinden (itemCode, level) çiftleri — şekli DENETLENİR, cast edilmez.
+ *
+ * ⚠ `level` DE OKUNUR ve varsayılanı 0'dır: paketin verdiği kopya `itemsJson`da
+ * açıkça `"level": 0` taşıyor. Kanıt yalnız O SEVİYEYE aittir — oyuncunun aynı
+ * item'ı forge'da yükselttiği satırlar (level>0) nakitle GELMEMİŞTİR.
+ */
+function itemGirdileri(itemsJson: unknown): Array<{ itemCode: string; level: number }> {
   if (!Array.isArray(itemsJson)) return [];
-  const kodlar: string[] = [];
+  const out: Array<{ itemCode: string; level: number }> = [];
   for (const kayit of itemsJson) {
-    if (kayit && typeof kayit === 'object' && 'itemCode' in kayit) {
-      const kod = (kayit as { itemCode: unknown }).itemCode;
-      if (typeof kod === 'string' && kod.length > 0) kodlar.push(kod);
-    }
+    if (!kayit || typeof kayit !== 'object' || !('itemCode' in kayit)) continue;
+    const kod = (kayit as { itemCode: unknown }).itemCode;
+    if (typeof kod !== 'string' || kod.length === 0) continue;
+    const ham = (kayit as { level?: unknown }).level;
+    out.push({ itemCode: kod, level: typeof ham === 'number' ? ham : 0 });
   }
-  return kodlar;
+  return out;
+}
+
+/**
+ * İADE MODU — kanıtı OLMAYAN `PURCHASE` satırlarını `EARNED`a döndürür.
+ *
+ * Neden bu mod var: bu script bir HAK KISITLAMASI uyguluyor ve 2026-08-26'da
+ * kısıtlama **kanıtın ötesine taştı** (level filtresi yoktu ⇒ oyuncunun forge
+ * emeğiyle yükselttiği üç kopya da damgalandı). Kısıtlamayı uygulayan aracın,
+ * onu **geri alan** yolu da taşıması gerekir — aksi hâlde düzeltme elle SQL'e
+ * kalır ve elle SQL'in kaydı olmaz.
+ *
+ * Ölçüt tek: bir `PURCHASE` satırının (userId, itemCode, level) üçlüsü kanıt
+ * kümesinde YOKSA, o satır kanıtsız damgalanmıştır ve iade edilir.
+ */
+async function iade(kanitAnahtarlari: Set<string>, yaz: boolean): Promise<number> {
+  const satirlar = await prisma.userItem.findMany({
+    where: { origin: 'PURCHASE' },
+    select: { id: true, userId: true, level: true, item: { select: { itemCode: true } } },
+  });
+  const kanitsiz = satirlar.filter(
+    s => !kanitAnahtarlari.has(`${s.userId}::${s.item?.itemCode ?? '?'}::${s.level}`),
+  );
+
+  console.log(`\n═══ İADE TARAMASI — ${satirlar.length} PURCHASE satırı ═══`);
+  if (kanitsiz.length === 0) {
+    console.log('✅ Kanıtsız damga YOK — her PURCHASE satırının bir satın alma karşılığı var.');
+    return 0;
+  }
+  for (const s of kanitsiz) {
+    console.log(
+      `  🔴 ${s.userId.slice(0, 12)}… ${(s.item?.itemCode ?? '?').padEnd(26)} lvl=${String(s.level).padEnd(6)} ` +
+        'KANITSIZ — bu seviye hiçbir pakette yok',
+    );
+  }
+  if (!yaz) {
+    console.log(`\nⓘ İade için: IADE=1 ALLOW=1 npx tsx scripts/backfill-useritem-origin.ts`);
+    return 0;
+  }
+  const r = await prisma.userItem.updateMany({
+    where: { id: { in: kanitsiz.map(s => s.id) } },
+    data: { origin: 'EARNED' },
+  });
+  console.log(`\n✅ İADE: ${r.count} satır EARNED'a döndü (hedeflenen ${kanitsiz.length}).`);
+  return r.count;
 }
 
 async function main() {
   const yaz = process.env.ALLOW === '1';
+  const iadeModu = process.env.IADE === '1';
   console.log(yaz ? '🔴 YAZMA MODU (ALLOW=1)' : 'ⓘ DRY_RUN — hiçbir şey yazılmaz\n');
+  if (iadeModu) console.log('↩ İADE MODU — kanıtsız PURCHASE damgaları geri alınır\n');
 
   const alimlar = await prisma.purchase.findMany({
     where: { status: 'COMPLETED', type: 'PACK' },
@@ -76,13 +129,24 @@ async function main() {
   });
   const packHarita = new Map(packler.map(p => [p.id, p]));
 
-  // (userId, itemCode) → hangi pack'ten geldiği
-  const kanit = new Map<string, { userId: string; itemCode: string; packKey: string }>();
+  // (userId, itemCode, LEVEL) → hangi pack'ten geldiği.
+  // ⚠ Anahtara `level` DAHİL: şemanın unique'i de (userId, itemId, level).
+  // Anahtarı daha geniş tutmak, kanıtı olmayan seviyelere taşan bir kısıtlama
+  // üretiyordu (2026-08-26 prod ölçümü — üç satır fazladan damgalandı).
+  const kanit = new Map<
+    string,
+    { userId: string; itemCode: string; level: number; packKey: string }
+  >();
   for (const a of alimlar) {
     const pack = a.packId ? packHarita.get(a.packId) : undefined;
     if (!pack) continue;
-    for (const kod of itemKodlari(pack.itemsJson)) {
-      kanit.set(`${a.userId}::${kod}`, { userId: a.userId, itemCode: kod, packKey: pack.key });
+    for (const g of itemGirdileri(pack.itemsJson)) {
+      kanit.set(`${a.userId}::${g.itemCode}::${g.level}`, {
+        userId: a.userId,
+        itemCode: g.itemCode,
+        level: g.level,
+        packKey: pack.key,
+      });
     }
   }
 
@@ -94,6 +158,13 @@ async function main() {
     console.log(`  · gerçekten item veren PACK satın alması yok (alım=${alimlar.length}, pack=${packler.length})`);
     console.log('  · ya da itemsJson şekli beklenenden farklı — o zaman bu script SESSİZCE hiçbir şey yapmaz');
     packler.forEach(p => console.log(`    pack ${p.key}: itemsJson=${JSON.stringify(p.itemsJson).slice(0, 120)}`));
+    return;
+  }
+
+  // İade modu kanıt kümesi kurulur kurulmaz koşar ve BİTER — ileri yazım yapmaz.
+  // (Aynı koşuda hem kısıtlayıp hem iade etmek, iki hükmü tek çıktıya karıştırır.)
+  if (iadeModu) {
+    await iade(new Set(kanit.keys()), yaz);
     return;
   }
 
@@ -111,19 +182,43 @@ async function main() {
       console.log(`  ⚠ ATLANDI ${k.itemCode} — Item tablosunda YOK (pack ${k.packKey})`);
       continue;
     }
-    const satir = await prisma.userItem.findFirst({
-      where: { userId: k.userId, itemId },
-      select: { origin: true },
+    // 🔴 `level: PAKET_SEVIYESI` — VE BU FİLTRE BİR KUSURDAN DOĞDU (2026-08-26).
+    //
+    // İlk yazım `findFirst({ userId, itemId })` + `updateMany({ userId, itemId })`
+    // yapıyordu ve dosyanın kendi başlığı "UserItem kullanıcı+item için TEK
+    // satırdır" diye yazılı bir sınır taşıyordu. **O SINIR YANLIŞTI.** Şemanın
+    // gerçek anahtarı `@@unique([userId, itemId, level])` — yani aynı item'ın
+    // HER SEVİYESİ ayrı satır.
+    //
+    // Prod'da bedeli ölçüldü: script "4 satır" dedi, **7 satır** değişti. Bir
+    // oyuncunun `ITM_001`'i dört seviyede duruyordu (0 · 10 · 1010 · 11010) ve
+    // `updateMany` DÖRDÜNÜ birden damgaladı. level>0 olan üçü oyuncunun
+    // **forge emeğiyle** yükselttiği kopyalardı — nakitle GELMEMİŞLERDİ.
+    // Yani hak kısıtlaması, kanıtı olmayan üç satıra taştı.
+    //
+    // Paketin verdiği kopya `itemsJson`da açıkça `"level": 0` taşıyor; kanıt
+    // yalnız o seviyeye ait. ⇒ Filtre artık seviyeye kadar dar.
+    const satirlar = await prisma.userItem.findMany({
+      where: { userId: k.userId, itemId, level: k.level },
+      select: { id: true, origin: true, level: true },
     });
-    if (!satir) continue; // kopya elde değil (harcanmış/satılmış) — dokunulmaz
-    hedefler.push({ userId: k.userId, itemCode: k.itemCode, mevcut: satir.origin });
+    if (satirlar.length === 0) continue; // kopya elde değil (harcanmış/satılmış)
+    for (const s of satirlar) {
+      hedefler.push({
+        id: s.id,
+        userId: k.userId,
+        itemCode: k.itemCode,
+        level: s.level,
+        mevcut: s.origin,
+      });
+    }
   }
 
   // ⚠ HER SATIR TEK TEK BASILIR — yön oyuncunun aleyhine, toplu sayı yetmez.
   console.log(`kanıtlı çift: ${kanit.size} · elde duran satır: ${hedefler.length}\n`);
   for (const h of hedefler) {
     const durum = h.mevcut === 'PURCHASE' ? 'zaten PURCHASE (no-op)' : `${h.mevcut} → PURCHASE`;
-    console.log(`  ${h.userId.slice(0, 12)}… ${h.itemCode.padEnd(26)} ${durum}`);
+    console.log(`  ${h.userId.slice(0, 12)}… ${h.itemCode.padEnd(26)} lvl=${String(h.level).padEnd(6)} ${durum}`);
   }
 
   const degisecek = hedefler.filter(h => h.mevcut !== 'PURCHASE');
@@ -134,17 +229,26 @@ async function main() {
     return;
   }
 
+  // 🔴 `id` İLE YAZILIR ve `count` RAPORLANIR. İlk yazım (userId,itemId) ile
+  // yazıp "N satır" diye NİYETİ basıyordu; gerçekte kaç satırın değiştiğini
+  // hiç sormuyordu. Niyet ile sonuç ayrışınca kimse görmedi
+  // ([[feedback_vakum_basari]]: aracın başarısı başarısızlığıyla aynı şekle sahipti).
+  let toplam = 0;
   for (const h of degisecek) {
-    const itemId = itemIdHarita.get(h.itemCode)!;
-    await prisma.userItem.updateMany({
-      where: { userId: h.userId, itemId },
+    const r = await prisma.userItem.updateMany({
+      where: { id: h.id },
       data: { origin: 'PURCHASE' },
     });
+    toplam += r.count;
   }
-  console.log(`✅ ${degisecek.length} satır PURCHASE olarak işaretlendi.`);
-  console.log('\nGERİ ALMA (tek komut, veri kaybı yok):');
+  console.log(`✅ ${toplam} satır PURCHASE olarak işaretlendi (hedeflenen ${degisecek.length}).`);
+  if (toplam !== degisecek.length) {
+    // Bu satır bir daha sessiz kalmasın diye var.
+    console.log('🔴 NİYET ≠ SONUÇ — hedeflenen ile yazılan AYRIŞTI. Dağılımı oku.');
+  }
+  console.log('\nGERİ ALMA (satır satır, veri kaybı yok):');
   degisecek.forEach(h =>
-    console.log(`  UPDATE "UserItem" SET "origin"='EARNED' WHERE "userId"='${h.userId}' AND "itemId"='${itemIdHarita.get(h.itemCode)}';`),
+    console.log(`  UPDATE "UserItem" SET "origin"='EARNED' WHERE "id"='${h.id}';`),
   );
 }
 

@@ -23,12 +23,29 @@
 -- satırların kökeni geriye dönük BİLİNMİYOR ve bilinmeyen köken oyuncunun
 -- LEHİNE yorumlanır. Bir hakkı kısıtlamak kanıt ister; kanıt yoksa hak durur.
 --
--- ⚠ YAZILI SINIR: `UserItem` bir kullanıcı+item için TEK satırdır (`upsert`
--- quantity artırır). Bir oyuncunun aynı item'dan hem kazanılmış hem satın
--- alınmış kopyası varsa satır PURCHASE'a döner ve dürüst kopya da ilan
--- edilemez. Alternatif (köken başına ayrı satır) şemayı ve tüm envanter
--- okumalarını büyütür; bugünkü veri onu gerektirmiyor. Gerektirirse bu
--- satır o işin gerekçesidir.
+-- 🔴 YAZILI SINIR — VE İLK YAZIMI YANLIŞTI, PROD ÖLÇÜMÜYLE DÜZELTİLDİ (2026-08-26).
+--
+-- Burada şöyle yazıyordu: *"`UserItem` bir kullanıcı+item için TEK satırdır"*.
+-- **DEĞİL.** Şemanın gerçek anahtarı `@@unique([userId, itemId, level])` — yani
+-- aynı item'ın HER SEVİYESİ ayrı bir satırdır.
+--
+-- Bedeli ölçüldü: geriye dönük köken scripti (userId,itemId) ile yazdı ve
+-- "4 satır" derken **7 satır** değiştirdi. Bir oyuncunun `ITM_001`'i dört
+-- seviyede duruyordu (0 · 10 · 1010 · 11010); level>0 olan üçü oyuncunun
+-- **forge emeğiyle** yükselttiği kopyalardı ve nakitle GELMEMİŞLERDİ.
+-- Yani hak kısıtlaması, kanıtı olmayan üç satıra taştı. Aynı gün geri alındı
+-- (`IADE=1` modu) ve script seviyeye kadar daraltıldı.
+--
+-- ⇒ DOĞRU SINIR: köken (userId, itemId, level) üçlüsü başına tutulur. Paketin
+--   verdiği kopya `level: 0`; oyuncu onu döverse yeni bir satır doğar ve o
+--   satır EARNED'dır — **çünkü seviyeyi oyuncu kazandı, satın almadı.**
+--   Bu, alanın bir eksiği değil doğru davranışıdır: nakit kopya level 0'da
+--   kilitli kalır, dövülmüş kopya serbesttir.
+--
+-- ⚠ Kalan gerçek sınır: aynı SEVİYEDE hem kazanılmış hem satın alınmış kopya
+--   varsa satır PURCHASE'a döner ve dürüst kopya da ilan edilemez. Köken
+--   başına ayrı satır şemayı ve tüm envanter okumalarını büyütür; bugünkü
+--   veri onu gerektirmiyor.
 ALTER TABLE "UserItem" ADD COLUMN IF NOT EXISTS "origin" TEXT NOT NULL DEFAULT 'EARNED';
 
 -- İlan sorgusu köken üzerinden filtreleyecek; dar indeks yeter.

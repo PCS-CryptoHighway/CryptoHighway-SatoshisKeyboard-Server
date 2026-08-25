@@ -104,6 +104,39 @@ describe('nakit → Gold aklama rayı', () => {
     expect(sonra.quantity).toBe(2);
   });
 
+  /**
+   * 🔴 BU TEST BİR PROD KUSURUNDAN DOĞDU (2026-08-26).
+   *
+   * Migration ve backfill scripti *"`UserItem` kullanıcı+item için TEK
+   * satırdır"* diye YAZILI bir sınır taşıyordu. Yanlıştı: şemanın anahtarı
+   * `(userId, itemId, LEVEL)`. Geriye dönük köken yazımı bu yüzden seviyeye
+   * bakmadan yazdı — "4 satır" dedi, **7 satır** değiştirdi ve oyuncunun
+   * forge emeğiyle yükselttiği üç kopya da `PURCHASE` damgası yedi.
+   * (Aynı gün iade edildi; script seviyeye kadar daraltıldı.)
+   *
+   * Ders, bu deponun kayıtlı ailesinden: **anahtarın KAPSAMI, korunması
+   * gereken şeyin kapsamıyla aynı olmalı** ([[feedback_idempotency_kapsami]]:
+   * *"anahtar SATIR başınayken korunması gereken KULLANICI başınaysa, tekrar-
+   * güvenli kod aynı ayda iki kez öder"* — burada tersi yönde aynı hata).
+   *
+   * ⇒ Anahtar değişirse §4h'nin kapsamı SESSİZCE değişir. Bu test onu
+   *   çiviliyor: şema anahtarı `level` içermeyi bırakırsa kırılır.
+   */
+  it('🔴 ŞEMA ANAHTARI SEVİYEYİ İÇERİR — köken (user,item,LEVEL) başınadır', () => {
+    const sema = fs.readFileSync(
+      path.resolve(__dirname, '../../prisma/schema.prisma'),
+      'utf8',
+    );
+    const bas = sema.indexOf('model UserItem {');
+    expect(bas).toBeGreaterThan(-1);
+    const govde = sema.slice(bas, sema.indexOf('\n}', bas));
+    // Anahtar üçlü olmalı — `level` düşerse nakit kopya, oyuncunun DÖVDÜĞÜ
+    // kopyayla aynı satıra düşer ve hak kısıtlaması kanıtın ötesine taşar.
+    expect(govde).toMatch(/@@unique\(\[\s*userId\s*,\s*itemId\s*,\s*level\s*\]/);
+    // Ve `origin` hâlâ satır başına — köken bir SATIR niteliğidir.
+    expect(govde).toMatch(/\borigin\s+String\s+@default\("EARNED"\)/);
+  });
+
   it('🔴 VARSAYILAN EARNED — bilinmeyen köken oyuncunun LEHİNE', async () => {
     const ui = await prisma.$transaction(tx =>
       addUserItemByCode(tx as any, userId, itemCode, 1, 0), // origin GEÇİLMEDİ
