@@ -1,4 +1,5 @@
 import prisma from '../../../core/config/db';
+import { sendRewardEvent } from '../../reward/reward.queue';
 import logger from '../../../core/config/logger';
 import { validate } from '../../../utils/validate';
 import { createOrderCommandSchema } from './deployment.schema';
@@ -292,6 +293,17 @@ export const createOrder = async (data: unknown) => {
       // LIMIT için köprü fill anında (deployment.worker) atılır — hak orada düşer.
       void tickQuest(cmd.userId, 'REFORGE_TRIAL_USE');
     }
+    // 🔴 OLAY YAYINI EKSİKTİ (2026-08-25). `EVENT_TO_TASK_TYPE` üç olay
+    // tanımlıyordu — `SIGNAL_APPLIED` · `ORDER_CREATED` · `USER_LOGIN` — ama
+    // yalnız birincisi yayınlanıyordu. Sonuç: `New User Daily Starter`
+    // kampanyasının 2. günü (`CREATE_ORDER_AT_LEAST_N`) **yapısal olarak
+    // tamamlanamıyordu**; prod ölçümü 17 katılımcı / **0 tamamlanmış gün**.
+    // Tanımlı ama yayıncısı olmayan bir olay, sessiz bir vaattir.
+    // Desen `mission.service.ts` `SIGNAL_APPLIED` ile birebir: fire-and-forget,
+    // hata yutulur (ödül yolu ticaret yolunu ASLA bloklamaz).
+    sendRewardEvent({ type: 'ORDER_CREATED', userId: cmd.userId }).catch(error => {
+      logger.error('createOrder.reward.event.error', { error });
+    });
     logger.info('createOrder.success', { orderId: order.id });
     return order;
   } catch (error) {

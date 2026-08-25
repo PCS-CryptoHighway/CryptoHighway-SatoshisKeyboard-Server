@@ -19,6 +19,7 @@
  */
 
 import { Prisma } from '@prisma/client';
+import { sendRewardEvent } from '../reward/reward.queue';
 import { assertLinkedAccount } from '../user/account-link.guard';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
@@ -207,6 +208,24 @@ export async function claimDaily(
       const longestAgg = await tx.dailyReturnClaim.aggregate({
         where: { userId },
         _max: { streak: true },
+      });
+
+      // 🔴 `USER_LOGIN` OLAYININ TEK DÜRÜST YAYIN NOKTASI (2026-08-25).
+      //
+      // `EVENT_TO_TASK_TYPE` bu olayı tanımlıyordu ama HİÇBİR YERDEN
+      // yayınlanmıyordu ⇒ kampanyanın 1. günü (`LOGIN_ONCE`) yapısal olarak
+      // tamamlanamıyordu (prod: 17 katılımcı / 0 tamamlanmış gün).
+      //
+      // ⚠ NEDEN BURASI, NEDEN AUTH MIDDLEWARE DEĞİL: "giriş" bir HTTP isteği
+      // değildir — oyuncu gün boyu yüzlerce istek atar ve her birinde kuyruğa
+      // mesaj basmak, ödül sistemini kendi gürültüsünde boğardı. Günlük dönüş
+      // claim'i **günde tam bir kez** ve yalnız GERÇEK dönüşte koşar; olayın
+      // anlamıyla birebir örtüşen tek nokta budur.
+      //
+      // ⚠ `alreadyClaimed` dalına KONMADI: orada zaten claim edilmiş bir günü
+      // ikinci kez "giriş" saymak, sayacı şişirirdi.
+      sendRewardEvent({ type: 'USER_LOGIN', userId }).catch(error => {
+        logger.error('dailyReturn.reward.event.error', { error });
       });
 
       return {
