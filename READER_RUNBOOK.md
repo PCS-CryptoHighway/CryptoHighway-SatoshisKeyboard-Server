@@ -1425,3 +1425,69 @@ ekonomisini değiştirir — biri oyuncudan bir hak alır, öbürü şema açar.
 **BANA NE SÖYLE:** "a" · "b" · ya da "c + gerekçe". Karar gelene kadar
 kod DEĞİŞMEZ — kapsamı ölçülmemiş bir ekonomi eksenine dokunmak bu planın
 yazılı yasağı.
+
+---
+
+## 🔴 §4l · SEZON PREMIUM ŞERİDİ — **44/50 KADEME İTEMSİZ**, içerik kararı sende (2026-08-25)
+
+**NE:** Highway Pass'in ödenen (PREMIUM) şeridinde **50 kademenin 44'ü yalnız
+Gold taşıyor**. Item taşıyan 6 kademe var (tier 5·10·20·30·40·50) ve o item de
+`REFINEMENT_BOOST_SCROLL` — bir **sarf malzemesi**. Aynı durum hem `season_2`
+(AKTİF) hem `season_3` (PLANLI) için geçerli.
+
+**NİYE SENDE:** Kanal ONAYLI — KAZANIM YASASI'nın kendi cümlesi *"lfa combo,
+ödül, zincir, streak, sıralama, quest, **highwaypass**, vip, etkinlik"* diyor.
+Karar **kanal** değil **içerik + ekonomi**: hangi item hangi kademeye ve kaç
+tane basılacak. Ölçüm bugün bunu **veremez** — premium alıcı sayısı **0-1**,
+yani dağılım verisi YOK. Desen uydurmak bu deponun en sert kuralını çiğnerdi.
+
+**ÖLÇÜLDÜ (2026-08-25, prod salt-okur):**
+1. Item envanteri **41**: 15 doktrin parçası (BUSHIDO/TEMPEST/TETSU ×5) ·
+   **13 jenerik `ITM_*`** · 6 master · 4 özel · 2 sarf scroll · GOLD.
+2. 🔴 **Doktrin parçaları kapsam DIŞI** ve bu bir tercih değil: kimlik parçası
+   satın alınan bir şeritten gelemez — `IdentitySet` 5/5 tamamlama töreni ve
+   **%92'lik kuşanmamış kohort** bunun üstüne kurulu. Kimlik KAZANILIR.
+3. Master'lar da kapsam dışı: abonelik grant'ında **zaten** dağıtılıyorlar
+   (çift kanal = ölçülmemiş enflasyon).
+4. ⇒ Güvenli havuz: **13 jenerik `ITM_*`**.
+5. `season_3` **SCHEDULED** — henüz başlamadı, kimse etkilenmez ⇒ **risksiz**.
+   `season_2` AKTİF; claim edilmiş kademeler script tarafından ATLANIR.
+
+**KARAR SENDE — üç desen (üçü de prod DRY RUN ile ölçüldü):**
+- **(a) SEYREK** — her 5 kademede bir → **+4** kademe (toplam 10/50 dolu).
+  En muhafazakâr; mevcut ritmi korur, enflasyon riski en düşük.
+- **(b) ORTA** — her 3 kademede bir → **+15** kademe (toplam 21/50).
+  Dengeli: şeridin ~%40'ı bir şey taşır.
+- **(c) SIK** — her 2 kademede bir → **+20** kademe (toplam 26/50).
+  Şeridin yarısını geçer; referans oyunun yoğunluğuna en yakın olan.
+
+⚠ **Hiçbiri 50/50 yapmaz** — "her kademede item" ölçülmemiş bir enflasyondur.
+Üçünün de etkisi bir sezon sonra ÖLÇÜLEBİLİR (premium claim dağılımı).
+
+### ADIM ADIM
+
+1. Önce **ön kontrol** (hiçbir şey yazmaz, ne değişeceğini tek tek basar):
+   ```bash
+   ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app
+   cd /home/ubuntu/CryptoHighwayServer && set -a && . ./.env && set +a
+   SEASON=season_3 DESEN=orta npx tsx scripts/enrich-season-tier-items.ts
+   ```
+   (`DESEN` = `seyrek` | `orta` | `sik`)
+2. Çıktıdaki `tier NN → ITM_xxx` listesini **oku**. Beğenmediysen deseni
+   değiştirip 1'i tekrarla — ön kontrol bedava.
+3. Uygulamak için aynı komuta `ALLOW_WRITE=1` ekle.
+4. `season_2` (AKTİF) için de aynısı — ama **claim edilmiş kademeler atlanır**
+   ve script hangilerini atladığını yazar.
+
+### DOĞRULAMA
+
+```bash
+npx tsx scripts/season-chain-check.ts   # "PREMIUM şeridin N/50 kademesi ITEMSİZ" düşmeli
+curl -s https://api.cryptohighway.app/health | grep -o '"season":{[^}]*}'
+```
+
+### BANA NE SÖYLE
+
+Hangi deseni seçtiğini ve hangi sezona uyguladığını. Eğer **hiçbirini**
+istemiyorsan onu da söyle — o zaman bulgu nöbette "KARARLA KAPANDI" olarak
+mühürlenir ve bir daha kırmızı yanmaz.
