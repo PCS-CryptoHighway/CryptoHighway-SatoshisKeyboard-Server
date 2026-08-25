@@ -276,7 +276,9 @@ export const previewHarvestOpenProfits = async (userId: string) => {
       return {
         harvested: 0,
         totalCraftedP1x: new Decimal(0),
-        fee: { GOLD: 0 },
+        // iOS SÖZLEŞMESİ — bkz. aşağıdaki başarılı dönüş bloğundaki gerekçe.
+        totalProfitUsd: '0',
+        fee: { GOLD: 0, PCS: 0 },
       };
     }
 
@@ -284,7 +286,9 @@ export const previewHarvestOpenProfits = async (userId: string) => {
     const priceMap = await measuredPriceMap(symbols, 'harvestOpenProfits.preview');
 
     let totalCraftedP1x = new Decimal(0);
-    const fee: Record<'GOLD', number> = { GOLD: 0 };
+    // 🔴 `PCS` iOS SÖZLEŞMESİNİN LEGACY ADIDIR — `P1X`in eski yazımı
+    // (`GameCurrency` bugün `P1X | GOLD`). iOS modeli onu ZORUNLU istiyor.
+    const fee: Record<'GOLD' | 'PCS', number> = { GOLD: 0, PCS: 0 };
     let count = 0;
 
     for (const p of candidates) {
@@ -301,6 +305,31 @@ export const previewHarvestOpenProfits = async (userId: string) => {
     return {
       harvested: count,
       totalCraftedP1x,
+      // 🔴 iOS SÖZLEŞMESİ — SUNUCU İSTEMCİYE UYAR, TERSİ DEĞİL (2026-08-25).
+      //
+      // Reader'ın yön kuralı: *"Ben bu içeriği GÖRSEL OLARAK ÜRETTİM, sonra
+      // server üretildi. Swift'i EKSİLTME, GELİŞTİR."* ⇒ ayrışmada varsayılan
+      // suçlu backend'dir ([[feedback_ios_once_gelir]]).
+      //
+      // KUSUR NEYDİ: iOS `HarvestProfitsPreviewData` şunu istiyor —
+      //     harvested: Int · totalProfitUsd: String · fee: { GOLD: Int, PCS: Int }
+      // Bu fonksiyon `totalProfitUsd` ve `fee.PCS` GÖNDERMİYORDU. İkisi de
+      // Swift'te OPSİYONEL DEĞİL ⇒ `JSONDecoder` TÜM yanıtı reddediyor
+      // (`keyNotFound: 'totalProfitUsd'`), yani önizleme hiç dolmuyor.
+      // Bir alan eksikliği tek alanı değil BÜTÜN ekranı boşaltır — bu deponun
+      // kayıtlı `decode_sozlesme` dersi.
+      //
+      // ⚠ BUGÜN CANLI KAYIP DEĞİL: tek tüketici `Market.swift` ve o yüzey ölü
+      // mühürlü. Ama mührün kendi 3. şartı bu kusuru "canlandırma ÖNCESİ
+      // düzeltilmeli" diye yazıyordu — mayın şimdi kaldırıldı.
+      //
+      // `totalProfitUsd` ADI LEGACY'DİR ve DEĞİŞTİRİLMEDİ: iOS onu
+      // `TrueScale.exactAmount(...)` ile basıyor; değer P1X cinsindendir
+      // (`totalCraftedP1x`in dize hâli). Adı sunucuda "düzeltmek", iOS'u
+      // kırmak olurdu — yani tam da yasaklanan yön.
+      totalProfitUsd: totalCraftedP1x.toString(),
+      // `totalCraftedP1x` KALIYOR (additive): başka bir tüketici onu okuyor
+      // olabilir; alan eklemek güvenli, alan kaldırmak değil.
       fee,
     };
   } catch (error) {
