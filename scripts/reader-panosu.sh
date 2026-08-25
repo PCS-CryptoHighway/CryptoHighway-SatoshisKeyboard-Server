@@ -45,16 +45,51 @@ echo ""
 echo "▸ E-POSTA OMURGASI (§4e)"
 [ -n "$MX" ] && echo "   ✅ MX var" || { echo "   🔴 MX YOK"; SIMDI+=("§4e · GoDaddy DNS → MX kaydı ekle (support@ mail ALAMIYOR)"); }
 [ -n "$SPF" ] && echo "   ✅ SPF var: ${SPF:0:60}" || { echo "   🔴 SPF YOK"; SIMDI+=("§4e · GoDaddy DNS → SPF (TXT) ekle"); }
+# 🔴 GÖNDEREN SAĞLAYICI **SORULUR**, VARSAYILMAZ (2026-08-26'da düzeltildi).
+#
+# Buradaki eski kod sabit bir cümle basıyordu: "mail Gmail SMTP'den gidiyor
+# (SMTP_USER)" — ve `SMTP_HOST`a HİÇ SORMUYORDU. Prod'a sorulunca çürüdü:
+#   SMTP_HOST : smtpout.secureserver.net    ← Gmail DEĞİL
+#   SPF       : v=spf1 include:secureserver.net -all   ← gönderen TAM kapsanıyor
+# Yani gönderim çoktan alan-adı SMTP'sine taşınmıştı ve pano hâlâ Gmail
+# sanıyordu. Sonuç: Reader'a **olmayan bir iş** 🔴 diye gösteriliyordu.
+#
+# Ders: bir pano teşhis basıyorsa, teşhisin girdisini ÖLÇMEK zorundadır.
+# Sabit varsayım taşıyan pano, ölçüm aracı değil bir HATIRLATMA notudur.
+SMTP_HOST_PROD=$(ssh -o BatchMode=yes -o ConnectTimeout=8 \
+  -i "$HOME/.ssh/cryptohighway-server.pem" ubuntu@api.cryptohighway.app \
+  'grep -m1 "^SMTP_HOST=" /home/ubuntu/CryptoHighwayServer/.env 2>/dev/null | cut -d= -f2-' \
+  2>/dev/null | tr -d '"'"'"' \r' || true)
+
+if [ -z "$SMTP_HOST_PROD" ]; then
+  echo "   ❓ SMTP_HOST okunamadı (SSH?) — gönderen sağlayıcı ÖLÇÜLEMEDİ"
+  OLCULEMEDI+=("§4e · prod SMTP_HOST okunamadı — SPF hizası hükmü VERİLEMEZ, 'sorun yok' DEĞİL")
+else
+  echo "   ℹ  gönderen: $SMTP_HOST_PROD"
+  # SPF, gönderen sağlayıcının kök alanını içeriyor mu?
+  SAGLAYICI_KOK=$(echo "$SMTP_HOST_PROD" | awk -F. '{if (NF>=2) print $(NF-1)"."$NF; else print $0}')
+  if echo "$SPF" | grep -qi "$SAGLAYICI_KOK"; then
+    echo "   ✅ SPF gönderen sağlayıcıyı KAPSIYOR ($SAGLAYICI_KOK) — hiza tam"
+  else
+    echo "   🔴 SPF gönderen sağlayıcıyı KAPSAMIYOR ($SAGLAYICI_KOK yok)"
+    SIMDI+=("§4e · SPF'e gönderen sağlayıcıyı ekle: include:$SAGLAYICI_KOK — hizasız mail DMARC'tan düşer")
+  fi
+fi
+
 if [ -n "$DKIM" ]; then
   echo "   ✅ DKIM var (seçici: $DKIM)"
 else
-  echo "   🔴 DKIM YOK"
-  SIMDI+=("§4e · DKIM kaydı ekle — DMARC 'quarantine' iken DKIM'siz mail KARANTİNAYA gider")
-fi
-if [ -n "$SPF" ] && ! echo "$SPF" | grep -qi "google\|_spf.google"; then
-  echo "   ⚠  SPF Gmail'i KAPSAMIYOR — mail Gmail SMTP'den gidiyor (SMTP_USER)."
-  echo "      'SPF var' ≠ 'SPF doğru': gönderen sunucu yetkili değilse hizalama düşer."
-  SIMDI+=("§4e · SPF'e Gmail'i ekle (include:_spf.google.com) YA DA gönderimi alan-adı SMTP'sine taşı")
+  # ⚠ DKIM'in AĞIRLIĞI SPF HİZASINA BAĞLIDIR — ve bu ayrım eskiden yoktu.
+  # SPF hizalıysa mail bugün DMARC'tan GEÇER; DKIM bir YEDEKTİR (mail
+  # yönlendirilince SPF hizası kırılır, DKIM kırılmaz). Yedeği "şimdi
+  # yapılacak" diye basmak, gerçek acilleri gürültüye gömer.
+  if [ -n "$SMTP_HOST_PROD" ] && echo "$SPF" | grep -qi "$SAGLAYICI_KOK"; then
+    echo "   ⏳ DKIM YOK — ama SPF hizası TAM, mail bugün geçiyor (DKIM = dayanıklılık yedeği)"
+    BEKLER+=("§4e · DKIM ekle — bugünkü teslimi kurtarmaz, YÖNLENDİRME durumunu kurtarır")
+  else
+    echo "   🔴 DKIM YOK — ve SPF hizası da yok/ölçülemedi ⇒ mail KARANTİNAYA gider"
+    SIMDI+=("§4e · DKIM kaydı ekle — DMARC 'quarantine' iken hizasız mail karantinaya düşer")
+  fi
 fi
 echo "   ℹ  DMARC: ${DMARC:0:70}"
 
@@ -121,7 +156,14 @@ if [ -f "$ASC_ENV" ]; then
     SON_B=$(echo "$ASC" | grep -oE "build [0-9]+" | head -1 | grep -oE "[0-9]+")
     if [ -n "$INC" ] && [ -n "$SON_B" ] && [ "$INC" != "$SON_B" ]; then
       echo "   ⚠  İncelemede $INC, TestFlight'ta $SON_B — yeni build incelemeye OTOMATİK girmez"
-      CEVAP+=("İncelemeye build $SON_B alınsın mı? (ASC → App Store → Build seç)")
+      # ⚠ SORU ÖLÇÜMLE BİRLİKTE SORULUR — "yeni build var" tek başına bir
+      # gerekçe değildir. Takas kuyruk sırasını SIFIRLAR; o bedeli hak eden
+      # şey, aradaki kusurların oyuncuya ULAŞAN etkisidir.
+      # 2026-08-26 ölçümü (253 → 257) runbook §16'da; özeti:
+      #   GEREK-0245 abone kartı → 0 oyuncu (0 otomatik yenilenen abonelik)
+      #   Rewards 403           → 17 katılımcı, ama Profile'dan 2 dokunuş derinde
+      #   GEREK-0065 metin      → Profile'a girenler, bir cümle
+      CEVAP+=("İncelemeye build $SON_B alınsın mı? ⚠ takas KUYRUĞU SIFIRLAR — etki ölçümü: runbook §16")
     fi
   else
     OLCULEMEDI+=("ASC sorgusu koşmadı")

@@ -1333,6 +1333,51 @@ senin onayınla olur.
 ⚠ Token'ı bu sohbete yazma. `gh auth login` ile kur, ben `gh` üzerinden
 okurum — değer hiçbir yere basılmaz.
 
+## 16 · ⚖ **BUILD 253 → 257: ETKİ ÖLÇÜLDÜ, KARAR SENDE** (2026-08-26)
+
+**The Reader'ın talimatı:** *"önce ölç, sonra karar ver."* Ölçüldü. Kuyruk bu
+sırada işlemeye devam etti — hiçbir şey ASC'ye yazılmadı.
+
+### DURUM
+`1.2` **WAITING_FOR_REVIEW**, içindeki build **253** (2,2 gün önce yüklendi).
+TestFlight'ta 254·255·256·**257** var. Yeni build incelemeye **otomatik girmez**.
+Takas tek yoldan olur ve o yol **sürümü incelemeden çıkarmayı** gerektirir:
+`submission DELETE → build PATCH → yeniden POST` ⇒ **46,8 saatlik kuyruk
+sırası SIFIRLANIR.**
+
+### 253'TE OLMAYAN ÜÇ DÜZELTME — ve GERÇEK etkileri
+
+| Kusur | Prod ölçümü | Hüküm |
+|---|---|---|
+| **GEREK-0245** — ödemiş abone kartında *"Bugün doluyor"* | 14 ACTIVE aboneliğin **0'ı** otomatik yenilemede · **0'ı ödemeli** (hepsi kurucu hediyesi) | ✅ **ETKİ SIFIR** — kusur yalnız `isAutoRenewing` dalında görünüyordu ve o küme BOŞ. Takas gerekçesi DEĞİL |
+| **Rewards ekranı 403** | 1 aktif kampanya · **17 katılımcı** · 119 ilerleme satırı. Erişim: `Profile → Rewards`, tek çağrı yeri (`Profile.swift`) | ⚠ **ORTA** — gerçek ama ana akışta değil; 2 dokunuş derinde |
+| **GEREK-0065** — *"matchmaking bonusu"* vaadi | `ProfileItem.friendsSection`, Profile ekranında bir bölüm | ⚠ **DÜŞÜK** — bir cümle, mekanik yok |
+
+### ÖLÇÜM HÜKMÜ (benim önerim — veto senin)
+**TAKAS YAPMA.** Üçünden biri sıfır etkili, ikisi de **ana akışta değil** ve
+hiçbiri **red sebebi değil**. Buna karşılık kuyruk sırası gerçek: Apple medyanı
+~24 saat, biz **46,8 saattir** bekliyoruz — sıra her an gelebilir. Tam o anda
+kuyruğa geri dönmek, iki-dokunuş-derinlikteki iki kusurdan pahalıdır.
+
+⇒ **Düzeltmeler 1.3'e gider** ve 1.3, onay gelir gelmez gönderilebilir (build
+257+ hazır, TestFlight'ta VALID).
+
+### KARŞI ARGÜMAN (gizlenmiyor)
+Rewards kampanyası `NEW_USER_DAILY` — yani tam da **ilk kohort** için yazılmış.
+*"İlk kohort bir kez gelir"* bu planın kayıtlı ilkesi. 403 birkaç gün canlı
+kalırsa, 7 günlük onboarding ödül hattının ilk günleri görünmez olur.
+**Ama** ekran Profile'ın içinde ve yeni oyuncunun ilk oturumu Terminal/LFA'da
+geçiyor — yani kaybın büyüklüğü *"kaç yeni oyuncu ilk 48 saatte Profile'a
+girer"* sorusuna bağlı ve **o veri yok**.
+
+### BANA NE SÖYLE
+*"takas"* → `ALLOW_WRITE=1 npx tsx scripts/asc-resubmit.ts` koşarım.
+*"253 kalsın"* → hiçbir şey yapmam, 1.3'ü hazır tutarım.
+Sessiz kalırsan varsayılan **253 kalsın** — çünkü hiçbir şey yapmamak geri
+alınabilir, takas değildir.
+
+---
+
 ## ÖZET — **BURADA YAZMAZ, ÖLÇÜLÜR**
 
 Bu bölüm eskiden bir tablo taşıyordu (2026-08-17). Bayatladı: sonraki dört
