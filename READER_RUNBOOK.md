@@ -1388,7 +1388,77 @@ kutuda cevap verir:
 
 ---
 
-## 🔴 §4h · NAKİT → GOLD RAYI **CANLI** — ekonomi kararı sende (GEREK-1353, 2026-08-25)
+## ✅ §4h · NAKİT → GOLD RAYI — **KAPANDI, VE BU DA SENDE DEĞİLMİŞ** (2026-08-25 gece)
+
+⚠ **ROUTE DÜZELTİLDİ — bu kalem SANA SORULMAMALIYDI.** Aşağıdaki eski metin
+*"NİYE SENDE: bu bir ekonomi kararıdır"* diyordu. §4.10.A üç soruluk testinin
+kendisi bunun tersini söylüyor: **ekonomi ⇒ `OLCUM`**, yani *"ölçüm karar verir,
+Reader'a SORULMAZ"*. `OLCUM` ile `READER-EL` aynı kova sanılmıştı.
+Bu oturumda aynı hata **üç kez** (§4l · §4m · §4h) yapıldı ve üçünü de düzelten
+şey benim hatırlamam değil, **tablonun kendisi** oldu.
+
+**ÖLÇÜM SENİN İÇİN AYRILAN ÜÇ SEÇENEĞİN BİRİNİ ÇÜRÜTTÜ.** Eski metin
+*(b) "master/equipment sınıfını komple yasakla"* diyordu. Koda vurulunca yanlış
+çıktı: `lfa.drop.ts` drop havuzunu **TÜM aktif Item tablosundan** seçiyor ⇒
+`FIRE_MASTER` hem satın alınabiliyor **hem düşebiliyor**. Sınıfı yasaklamak,
+oyuncunun **dürüst kazanılmış** kopyasının ilanını da engellerdi — yani kuralın
+korumadığı bir hakkı alırdı.
+
+⇒ **Ayrım nesnenin SINIFINDA değil, o KOPYANIN GELİŞİNDE.** Ve köken bilgisi
+zaten vardı: `applyMutationTx` her grant'ta `source` taşıyor (`'IAP'` · `'REWARD'`).
+Yeni bir gerçek uydurulmadı; var olan gerçek `UserItem`a yazıldı.
+
+**İNEN** (`d72d57d`, prod'da canlı · `/health` `status: ok`):
+`UserItem.origin` + migration · köken **yalnız yukarı doğru** değişir (EARNED bir
+PURCHASE'ı geri alamaz — nakit kopya, sonradan kazanılan bir kopyanın arkasına
+saklanamaz) · `createStoreItem` reddi `PURCHASED_ITEM_NOT_TRADABLE` ·
+4 test / 3 mutasyon. Cırcır **15 → 14**, ve `guvenlik` sınıfı **sıfırlandı**.
+
+---
+
+### 🔴 AMA BİR YARISI SENDE — VE BU GERÇEK BİR KARAR
+
+**NE:** Kapı bugünden **ileriye** çalışıyor. **Geçmişe açık.** Prod ölçümü:
+
+```
+768 UserItem satırının 768'i  EARNED      ← kolon yeni, geriye dönük yazılmadı
+13 COMPLETED satın almanın 2'si ITEM VERDİ (starter_099 · starter_499)
+⇒ 4 satır / 2 oyuncu: NAKİTLE geldi, "kazanılmış" görünüyor, İLAN EDİLEBİLİR
+```
+
+**NİYE SENDE — ve neden bu sefer gerçekten sende:** ölçüm kararı verdi (ray
+kapanmalı), ama uygulaması bir **hak kısıtlamasıdır**: o iki oyuncunun **bugün
+yapabildiği** bir şey, koştuktan sonra yapılamaz olur. Kod kararı değil, canlı
+veriye dokunan ve bir hakkı geri alan bir işlem — görünür ve onaylı koşar.
+*(Migration'ın kendi yazılı kuralı: "bir hakkı kısıtlamak KANIT ister." Kanıt
+burada VAR — bu yüzden karar meşru; ama kanıtın varlığı onayın yerine geçmez.)*
+
+**ADIM ADIM:**
+1. Önce **ölçümü oku** (hiçbir şey yazmaz, salt-okur):
+   ```
+   ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app
+   cd /home/ubuntu/CryptoHighwayServer && set -a && . ./.env && set +a
+   npx tsx scripts/backfill-useritem-origin.ts
+   ```
+   Her satır tek tek basılır (`userId… itemCode  EARNED → PURCHASE`) — yön
+   oyuncunun aleyhine olduğu için toplu sayı bilerek yetersiz sayıldı.
+2. Kabul edersen aynı komut `ALLOW=1` ile koşar.
+3. **DOĞRULAMA:** çıktıda `✅ 4 satır PURCHASE olarak işaretlendi` + geri alma
+   SQL'i satır satır basılır.
+
+**BANA NE SÖYLE:** *"backfill'i koştur"* — ya da *"geçmişe dokunma"*. İkincisi
+de meşru bir karardır (4 satır, 2 tanıdık hesap, ve ilan edilmiş değiller);
+o hâlde bu satır **yazılı borç** olarak kalır ve cırcır 14'te durur.
+
+⚠ **YAZILI SINIR (script bunu kendi başlığında da taşıyor):** `UserItem` bir
+kullanıcı+item için **TEK satırdır**. Bir oyuncu aynı item'ı hem satın alıp hem
+kazandıysa satır PURCHASE olur ve **dürüst kazanılmış kopya da** ilan edilemez.
+Bu alanın yapısal sınırı; script onu üretmiyor, **miras alıyor**.
+
+<details><summary>🗄 (arşiv) kalemin eski hâli — "ekonomi kararı sende"</summary>
+
+
+**(arşiv başlığı)** 🔴 §4h · NAKİT → GOLD RAYI CANLI — *"ekonomi kararı sende"* (GEREK-1353)
 
 **NE:** Gerçek parayla alınan bir item, oyuncu pazarında **Gold karşılığı
 satılabiliyor**. Anayasa bunu yasaklıyor (*"Item sınıfı bir nesne nakit
@@ -1427,6 +1497,9 @@ kod DEĞİŞMEZ — kapsamı ölçülmemiş bir ekonomi eksenine dokunmak bu pla
 yazılı yasağı.
 
 ---
+
+
+</details>
 
 ## ✅ §4l · SEZON PREMIUM ŞERİDİ — **KAPANDI, VE SENDE DEĞİLMİŞ** (2026-08-25 akşam)
 
