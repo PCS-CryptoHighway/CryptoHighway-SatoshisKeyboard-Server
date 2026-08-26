@@ -444,7 +444,7 @@ export async function transferUserItem(tx: TxOnly, cmd: unknown) {
 
   const seller = await tx.userItem.findUnique({
     where: { id: fromUserItemId },
-    select: { id: true, userId: true, itemId: true, quantity: true },
+    select: { id: true, userId: true, itemId: true, quantity: true, origin: true },
   });
   if (!seller)
     throw new HttpError(
@@ -455,6 +455,28 @@ export async function transferUserItem(tx: TxOnly, cmd: unknown) {
     );
   if (seller.itemId !== itemId) throw new HttpError(400, 'ITEM_MISMATCH');
   if (seller.userId === toUserId) throw new HttpError(400, 'CANNOT_TRANSFER_TO_SAME_USER');
+
+  // 🔴 NAKİT→GOLD AKLAMA RAYI — KAPI BURADA, İLAN NOKTASINDA DEĞİL (GEREK-1353).
+  //
+  // §4h `createStoreItem`e bir kapı koymuştu: `origin === 'PURCHASE'` olan bir
+  // kopya pazarda İLAN EDİLEMEZ. O kapı doğruydu ama YERİ eksikti — ilan tek
+  // yol değil. `transferUserItem` bağımsız bir geçittir ve bugün pazar satışını
+  // taşıyor; yarın HEDİYE ve TAKAS da onu taşıyacak (M3).
+  //
+  // Kural yüzeyde değil GEÇTİĞİ YERDE çivilenir ([[feedback_muhur_kapsami_tiptir]]):
+  // aksi hâlde hediye özelliği eklendiği gün ray sessizce yeniden açılır ve
+  // hiçbir test kırılmaz — çünkü ilan kapısı hâlâ yeşildir.
+  //
+  // ⚠ Ve bu bir GENİŞLETME değil AYNI kuralın doğru yeri: nakitle gelen bir
+  // nesne, hangi yolla olursa olsun, başkasının Gold'una dönüşemez.
+  if (seller.origin === 'PURCHASE') {
+    throw new HttpError(
+      400,
+      'Purchased items cannot be transferred',
+      undefined,
+      'PURCHASED_ITEM_NOT_TRANSFERABLE',
+    );
+  }
 
   // 1) Satıcıdan güvenli düş
   const dec = await tx.userItem.updateMany({
@@ -473,7 +495,11 @@ export async function transferUserItem(tx: TxOnly, cmd: unknown) {
   await tx.userItem.upsert({
     where: { user_item_unique_user_item: { userId: toUserId, itemId, level: itemLevel } },
     update: { quantity: { increment: quantity } },
-    create: { userId: toUserId, itemId, level: itemLevel, quantity },
+    // ⚠ `origin: 'EARNED'` AÇIKÇA yazılır. Varsayılan zaten bu — ama yazmak
+    // NİYETİ belgeler: transfer edilen kopya alıcı için kazanılmıştır (satın
+    // aldı ya da hediye aldı, ikisi de OYUN İÇİ). Varsayılana güvenmek, bir
+    // gün varsayılan değişirse rayı sessizce açardı.
+    create: { userId: toUserId, itemId, level: itemLevel, quantity, origin: 'EARNED' },
   });
 
   logger.info('userItem.transfer.success', {

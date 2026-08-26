@@ -41,6 +41,9 @@ import memoryCoreRouter from './features/memoryCore/memoryCore.route';
 import photonRouter from './features/photon/photon.route';
 import marketRouter from './features/market/market.route';
 import friendRouter from './features/friend/friend.route';
+import chatRouter from './features/chat/chat.route';
+import giftRouter from './features/gift/gift.route';
+import barterRouter from './features/barter/barter.route';
 import activeMissionRouter from './features/leverage/activeMission/activeMission.route';
 import deploymentRouter from './features/leverage/deployment/deployment.route';
 import favoriteRouter from './features/leverage/favorite/favorite.route';
@@ -254,6 +257,16 @@ if (!LFA_ONLY_LAUNCH) {
   app.use('/photon', photonRouter);
 }
 app.use('/friends', friendRouter);
+// SOHBET MODERASYONU — App Store 1.2 (UGC) zorunlu üçlüsünün HTTP yarısı.
+// Mesaj WS'ten gider; rapor/engelleme buradan, çünkü ikisi de tam olarak
+// bağlantının bozuk olduğu anda kullanılır. `friends` emsali gibi
+// LFA_ONLY_LAUNCH kapısının DIŞINDA — sosyal hat ticaret hattı değildir.
+app.use('/chat', chatRouter);
+// HEDİYE (M3) — nakit→Gold rayı `transferUserItem` kapısıyla kapalı (GEREK-1353).
+app.use('/gifts', giftRouter);
+// TAKAS (M3) — item↔item, para YOK. Ad `Trade` DEĞİL: sözlükte o ad
+// item↔Gold satışına ait, `P2PTrade` ise para değişimine ([[glossary_naming]]).
+app.use('/barters', barterRouter);
 // Marketplace — pair-based item trading (BUY/SELL, Apple-compliant terminology
 // per Plan §7.2 separation; ATTACK/REINFORCE leak is in `features/leverage`,
 // NOT here). Mounted ALWAYS-ON because Item Terminal tab depends on

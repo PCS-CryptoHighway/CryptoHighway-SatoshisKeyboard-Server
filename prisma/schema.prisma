@@ -147,6 +147,8 @@ model User {
   chatReports             ChatReport[]
   blocksMade              UserBlock[]                 @relation("BlocksMade")
   blocksTaken             UserBlock[]                 @relation("BlocksTaken")
+  bartersSent             Barter[]                    @relation("BarterFrom")
+  bartersReceived         Barter[]                    @relation("BarterTo")
   userRewardProgresses    UserRewardProgress[]
   earlyUserReward         EarlyUserReward?
   subscriptionGrantLogs   SubscriptionGrantLog[]
@@ -3530,4 +3532,53 @@ model ChatReport {
 
   @@unique([messageId, reporterId])
   @@index([messageId])
+}
+
+/// TAKAS (BARTER) — item ↔ item, para YOK (M3, 2026-08-27)
+///
+/// Ad `Trade` DEĞİL: sözlükte `Trade` = item↔Gold satışı, `P2PTrade` = para
+/// birimi değişimi. Bu üçüncü kavram ikisinden de ayrı ([[glossary_naming]]).
+///
+/// 🔴 İKİ AYRI KİLİT — son-saniye değişimi saldırısına karşı. A değerli kalem
+/// gösterir, B onaylar, A teklifi değersizle değiştirir. Tek "accepted"
+/// bayrağı bunu göremez; içeriğe HER dokunuş İKİ kilidi birden düşürür.
+model Barter {
+  id          String    @id @default(uuid())
+  fromUserId  String
+  toUserId    String
+  /// PENDING | COMPLETED | CANCELLED | EXPIRED
+  status      String    @default("PENDING")
+  fromLocked  Boolean   @default(false)
+  toLocked    Boolean   @default(false)
+  /// Süresiz teklif kalemi belirsiz süre REHİN tutar — rehin bir kaza.
+  expiresAt   DateTime
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  from  User         @relation("BarterFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  to    User         @relation("BarterTo", fields: [toUserId], references: [id], onDelete: Cascade)
+  items BarterItem[]
+
+  @@index([fromUserId, status])
+  @@index([toUserId, status])
+  @@index([status, expiresAt])
+}
+
+/// Teklifin bir kalemi. `ownerId` kalemi KOYAN taraf — `Barter.fromUserId`
+/// ya da `toUserId` olmak ZORUNDA (servis doğrular): üçüncü bir kimlik
+/// başkasının envanterini masaya koyamaz.
+model BarterItem {
+  id         String @id @default(uuid())
+  barterId   String
+  ownerId    String
+  userItemId String
+  itemId     String
+  quantity   Int
+
+  barter Barter @relation(fields: [barterId], references: [id], onDelete: Cascade)
+
+  /// Aynı kopya bir teklifte iki kez yer alamaz — aksi hâlde oyuncu sahip
+  /// olduğundan fazlasını "koymuş" görünür ve fark ancak yürütmede çıkar.
+  @@unique([barterId, userItemId])
+  @@index([barterId, ownerId])
 }
