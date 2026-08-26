@@ -66,48 +66,48 @@ model RefinementLevelConfig {
 }
 
 model User {
-  id              String    @id
-  username        String    @unique
+  id                String    @id
+  username          String    @unique
   // MİSAFİR S1 (2026-08-08, MISAFIR_GIRIS_TASARIM K1): NOT NULL → nullable.
   // Postgres unique index birden çok NULL'a izin verir → misafirler çakışmaz.
   // Placeholder e-posta SEÇİLMEDİ: early-user-reward'ın tek koruması
   // `if (!user?.email) return` — placeholder o kapıyı deler ve 10.000
   // kontenjanı misafirlere yakardı.
-  email           String?   @unique
-  name            String?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  lastLoginAt     DateTime  @default(now())
-  identities      Json
-  provider        String
-  platform        String
-  avatarUrl       String?
-  showcase        String[]  @default([])
+  email             String?   @unique
+  name              String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  lastLoginAt       DateTime  @default(now())
+  identities        Json
+  provider          String
+  platform          String
+  avatarUrl         String?
+  showcase          String[]  @default([])
   /// [52] — GOLD ile satın alınan EK vitrin slotu (taban 3'e eklenir).
   /// Reader kararı 2026-08-23: slot başına 1.000 Gold.
   /// Gold sink; USD SKU YOK ([[feedback-icerik-kazanimla-gelir]]: satış istisna).
-  showcaseSlotBonus Int     @default(0)
+  showcaseSlotBonus Int       @default(0)
   /// [52] — GOLD ile satın alınan isim rengi (500 Gold). Serbest hex DEĞİL,
   /// sabit palet anahtarı — kötüye kullanım ve RDL sapması engellenir.
   /// null = varsayılan (kuşanılan doktrin ya da brandCyan).
-  nameColor       String?
-  status          String
-  isVerified      Boolean   @default(false)
-  isSuspended     Boolean   @default(false)
-  suspendedAt     DateTime?
-  isBot           Boolean   @default(false)
-  birthDate       DateTime?
+  nameColor         String?
+  status            String
+  isVerified        Boolean   @default(false)
+  isSuspended       Boolean   @default(false)
+  suspendedAt       DateTime?
+  isBot             Boolean   @default(false)
+  birthDate         DateTime?
   // MİSAFİR S1 — K2: misafir tespitinin TEK okuma noktası (provider'a ve
   // email-null'a dayanılmaz; gerekçeler tasarım belgesinde). default false →
   // mevcut herkes "bağlı" sayılır, kapılar onlara asla kapanmaz.
-  isGuest         Boolean   @default(false)
+  isGuest           Boolean   @default(false)
   /// Misafirin kalıcı kimliğe bağlandığı an (huni ölçümü).
-  linkedAt        DateTime?
+  linkedAt          DateTime?
   /// İsim hakkının kullanıldığı an — cihazdan bağımsız tek gerçek.
   /// Backfill: mevcut kullanıcılar ismini kayıtta zaten seçti → createdAt.
-  identityNamedAt DateTime?
+  identityNamedAt   DateTime?
   /// İsim değiştirme bedel basamağı.
-  renameCount     Int       @default(0)
+  renameCount       Int       @default(0)
 
   items                   UserItem[]
   storeItems              StoreItem[]
@@ -143,6 +143,10 @@ model User {
   marketLeaderboards      MarketLeaderboard[]
   lfaLeaderboards         LfaLeaderboard[]
   userRewardCampaigns     UserRewardCampaign[]
+  chatMessages            ChatMessage[]
+  chatReports             ChatReport[]
+  blocksMade              UserBlock[]                 @relation("BlocksMade")
+  blocksTaken             UserBlock[]                 @relation("BlocksTaken")
   userRewardProgresses    UserRewardProgress[]
   earlyUserReward         EarlyUserReward?
   subscriptionGrantLogs   SubscriptionGrantLog[]
@@ -3465,4 +3469,65 @@ model MarketingConsent {
 
   @@index([revokedAt])
   @@index([iysUploadedAt])
+}
+
+/// SOHBET MESAJI — dünya · party · DM tek tabloda, `channel` ile ayrılır.
+///
+/// ⚠ App Store 1.2 (UGC): kullanıcı içeriği taşıyan bir uygulama **filtre +
+/// rapor + engelleme** ÜÇÜNÜ BİRDEN taşımak zorundadır. Üçü de bu şemada:
+/// filtre gönderimde (`profane.ts`), rapor `ChatReport`, engelleme `UserBlock`.
+/// Biri eksik kalırsa özellik açılamaz — bu yüzden üçü AYNI migration'da doğar.
+model ChatMessage {
+  id        String    @id @default(uuid())
+  /// `world` · `party:<photonRoomId>` · `dm:<userId>` — kanal ADI ayrıştırıcıdır,
+  /// yetki DEĞİL. Okuma yetkisi serviste ayrıca denetlenir.
+  channel   String
+  senderId  String
+  /// 300 karakter: sohbet bir mesaj kutusudur, bir yayın kanalı değil.
+  body      String    @db.VarChar(300)
+  /// Moderasyon gizlemesi — satır SİLİNMEZ ([[feedback_transform_dont_delete]]):
+  /// silinen mesaj, raporun kanıtını da siler ve tekrar eden bir kullanıcıyı
+  /// görünmez kılar.
+  hiddenAt  DateTime?
+  createdAt DateTime  @default(now())
+
+  sender  User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  reports ChatReport[]
+
+  @@index([channel, createdAt])
+  @@index([senderId, createdAt])
+}
+
+/// ENGELLEME — tek yönlü ve karşılıklıdır.
+///
+/// ⚠ Engelleyenin, engellenenin mesajını GÖRMEMESİ yetmez: engellenen de
+/// engelleyene DM atamaz. Tek yönlü uygulanırsa engelleme bir tercih olur,
+/// bir KORUMA değil.
+model UserBlock {
+  id        String   @id @default(uuid())
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+
+  blocker User @relation("BlocksMade", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("BlocksTaken", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+/// RAPOR — aynı kullanıcı aynı mesajı İKİ KEZ raporlayamaz (`@@unique`).
+/// Aksi hâlde tek kişi bir mesajı istediği kadar "çok raporlanmış" gösterirdi.
+model ChatReport {
+  id         String   @id @default(uuid())
+  messageId  String
+  reporterId String
+  reason     String
+  createdAt  DateTime @default(now())
+
+  message  ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  reporter User        @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, reporterId])
+  @@index([messageId])
 }
