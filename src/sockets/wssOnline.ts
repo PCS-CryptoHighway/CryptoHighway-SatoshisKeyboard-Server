@@ -3,6 +3,7 @@ import logger from '../core/config/logger';
 import { parse } from 'url';
 import admin from '../core/config/firebase';
 import { publisher, PubSubEvent, subscriber } from '../core/config/redis';
+import { handleChatSend, handleChatHistory, chatKovaTemizle } from '../features/chat/chat.socket';
 import { ActiveMission, ActiveMissionCloseReason } from '@prisma/client';
 import { closeActiveMission } from '../features/leverage/activeMission/activeMission.service';
 import { NOTIFICATION_CHANNEL } from '../workers/notification-event.worker';
@@ -31,6 +32,16 @@ interface AuthedSocket extends WebSocket {
   uid?: string;
   tokenExp?: number;
   subscriptions?: Set<'presence' | 'pcs' | 'activeMissions' | 'notifications' | 'liveEvents'>;
+  /**
+   * SOHBET KANALLARI — `subscriptions`tan AYRI ve bu kasıtlı.
+   *
+   * O küme sabit bir union (5 sistem kanalı, derleyici çiviliyor). Chat
+   * kanalları ise DİNAMİK (`party:<roomId>` · `dm:a|b`) ve sayıları
+   * oyuncuyla birlikte artar. İkisini aynı kümede tutmak, derleyicinin
+   * koruduğu sabit listeyi `string`e düşürürdü — yani beş sistem kanalının
+   * yazım hatası derleme zamanında yakalanmaz olurdu.
+   */
+  chatChannels?: Set<string>;
   watchPositions?: Set<string>;
   /** Süresi dolmak üzere olan token için "haber ver" zamanlayıcısı. */
   authUyariTimer?: NodeJS.Timeout | null;
@@ -341,6 +352,10 @@ export function initWebSocketServer(wss: WebSocketServer) {
       const current = clients.get(userId);
       if (current && current.ws === ws) {
         clients.delete(userId);
+        // ⚠ Chat jeton kovası da bırakılır: sonsuz büyüyen bir Map sızıntıdır
+        // ve bu deponun kayıtlı sınıfı (presence yayınının O(N²) kaydı aynı
+        // dosyada). Kova kullanıcı başına tutuluyor; bağlantı gidince gider.
+        chatKovaTemizle(userId);
         logger.info(`WS disconnected: ${userId}`);
       } else {
         logger.info(`WS old connection closed: ${userId} (replaced)`);
@@ -540,6 +555,43 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
 
       case 'lfa:action': {
         await handleLFAAction(userId, message.payload, sendToClient);
+        break;
+      }
+
+      // ── SOHBET (M2b) — LFA hot path'ine SIFIR temas.
+      // ⚠ Chat'in KENDİ jeton kovası var (`chat.socket.ts`); kontrol kovası
+      // harcanmaz, çünkü chat spam'i bir istemciyi `subscribe` yapamaz hâle
+      // getirmemeli.
+      case 'chat:subscribe': {
+        const kanallar = Array.isArray(message.payload?.channels)
+          ? (message.payload.channels as unknown[]).filter((x): x is string => typeof x === 'string')
+          : [];
+        ws.chatChannels ??= new Set<string>();
+        for (const k of kanallar.slice(0, 20)) ws.chatChannels.add(k);
+        sendToClient(userId, {
+          type: 'chat:subscribed',
+          payload: { channels: Array.from(ws.chatChannels) },
+        });
+        break;
+      }
+
+      case 'chat:unsubscribe': {
+        const kanallar = Array.isArray(message.payload?.channels)
+          ? (message.payload.channels as unknown[]).filter((x): x is string => typeof x === 'string')
+          : [];
+        for (const k of kanallar) ws.chatChannels?.delete(k);
+        break;
+      }
+
+      case 'chat:send': {
+        const sonuc = await handleChatSend(userId, message.payload, kanalAboneleri, sendToClient);
+        sendToClient(userId, { type: 'chat:sendResult', payload: sonuc });
+        break;
+      }
+
+      case 'chat:history': {
+        const gecmis = await handleChatHistory(userId, message.payload);
+        sendToClient(userId, { type: 'chat:history', payload: gecmis });
         break;
       }
 
@@ -861,6 +913,22 @@ async function pushCurrentLFAState(userId: string) {
  * bugünkü sessiz no-op'tan kesinlikle daha iyi, ama uçtan uca teslim kanıtı
  * DEĞİL. Bunu bilerek yazıyoruz ki sonra "teslim garantisi var" sanılmasın.
  */
+/**
+ * Bir kanalı dinleyen kullanıcı kimlikleri.
+ *
+ * ⚠ `clients` haritasını gezer — O(N). Bugünkü ölçekte (50 kullanıcı) ucuz;
+ * dünya sohbeti büyürse kanal→kullanıcı ters indeksi gerekir. Sınır YAZILI ki
+ * büyüdüğünde "neden yavaşladı" sorusu aranmasın (emsal: presence yayınının
+ * O(N²) kaydı, aynı dosyada).
+ */
+function kanalAboneleri(channel: string): string[] {
+  const out: string[] = [];
+  for (const [uid, info] of clients) {
+    if (info.ws.chatChannels?.has(channel)) out.push(uid);
+  }
+  return out;
+}
+
 function sendToClient(userId: string, message: object): boolean {
   const clientInfo = clients.get(userId);
   if (!clientInfo || clientInfo.ws.readyState !== WebSocket.OPEN) return false;
