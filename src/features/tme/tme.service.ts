@@ -837,6 +837,16 @@ export interface TmeHome {
   forecast: { days: number; score: number; league: number; delta: number };
   askLine: string;
   askKind: TmeAskLineKind;
+  /**
+   * ATTACK butonunun VARIŞ NOKTASI — belge §8: *"rotasını sunucu verir"*.
+   *
+   * 🔴 VE ROTA `lfa` DEĞİL: TME hareketi `tickTme`'nin çağrıldığı yerden gelir
+   * ve o iki nokta TİCARETTİR (`TRADE_COMPLETE` · `POSITION_CLOSE`). Oyuncuyu
+   * LFA'ya göndermek, "hareket üret" derken hareket üretmeyen bir ekrana
+   * göndermek olurdu — soru cevaplanamaz hâle gelirdi.
+   */
+  ctaRoute: 'terminal';
+  ctaLabel: 'ATTACK';
   namingLine: string | null;
   evidence: { presenceDays: number; vigilDays: number; seasonTier: number };
   seals: string[];
@@ -951,6 +961,8 @@ function emptyHome(now: Date): TmeHome {
     debt: { amount: 0, tier: 'CLEAR', daysToClearAtPace: null },
     forecast: { days: 7, score: 1, league: 1, delta: 0 },
     askLine: ASK_LINES.plan({ debt: 0, remaining: 0 }),
+    ctaRoute: 'terminal' as const,
+    ctaLabel: 'ATTACK' as const,
     askKind: 'plan',
     namingLine: null,
     evidence: { presenceDays: 0, vigilDays: 0, seasonTier: 0 },
@@ -1060,6 +1072,15 @@ export async function getTmeHome(userId: string, now: Date = new Date()): Promis
     forecast: forecastFrom(s, new Date(dayKey.getTime() + DAY_MS), 7),
     askLine: ASK_LINES[askKind]({ debt: s.debt, remaining }),
     askKind,
+    // 🔴 Rota SABİT `terminal` ve bu bir basitleştirme değil bir ÖLÇÜM sonucu:
+    // `tickTme` YALNIZ iki yerden çağrılıyor — `TRADE_COMPLETE` (marketplace)
+    // ve `POSITION_CLOSE` (leverage). Yani TME hareketi TİCARETTİR. Oyuncuyu
+    // LFA'ya göndermek, "hareket üret" derken hareket ÜRETMEYEN bir ekrana
+    // göndermek olurdu ve askLine'ın sorusu cevaplanamaz kalırdı.
+    // Çağrı noktaları artarsa bu satır ONLARA GÖRE dallanır — sabit kalırsa
+    // sessizce yanlışa döner.
+    ctaRoute: 'terminal' as const,
+    ctaLabel: 'ATTACK' as const,
     namingLine,
     evidence,
     seals: seals.map(r => r.sealCode),
