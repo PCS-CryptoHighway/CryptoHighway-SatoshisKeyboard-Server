@@ -149,6 +149,12 @@ model User {
   blocksTaken             UserBlock[]                 @relation("BlocksTaken")
   bartersSent             Barter[]                    @relation("BarterFrom")
   bartersReceived         Barter[]                    @relation("BarterTo")
+  clashesAsA              Clash[]                     @relation("ClashA")
+  clashesAsB              Clash[]                     @relation("ClashB")
+  clashRank               ClashRank?
+  clashPlays              ClashPlay[]
+  barterItems             BarterItem[]
+  clashesWon              Clash[]                     @relation("ClashWinner")
   userRewardProgresses    UserRewardProgress[]
   earlyUserReward         EarlyUserReward?
   subscriptionGrantLogs   SubscriptionGrantLog[]
@@ -379,6 +385,7 @@ model UserItem {
   participantEquipmentItems ParticipantEquipmentItem[]
   marketItemReservations    MarketItemReservation[]
   userItemEquipments        UserItemEquipment[]
+  barterItems               BarterItem[]
 
   @@unique([userId, itemId, level], name: "user_item_unique_user_item")
   @@index([userId, itemId], map: "idx_useritem_user_item")
@@ -3575,10 +3582,100 @@ model BarterItem {
   itemId     String
   quantity   Int
 
-  barter Barter @relation(fields: [barterId], references: [id], onDelete: Cascade)
+  barter   Barter   @relation(fields: [barterId], references: [id], onDelete: Cascade)
+  owner    User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  userItem UserItem @relation(fields: [userItemId], references: [id], onDelete: Cascade)
 
   /// Aynı kopya bir teklifte iki kez yer alamaz — aksi hâlde oyuncu sahip
   /// olduğundan fazlasını "koymuş" görünür ve fark ancak yürütmede çıkar.
   @@unique([barterId, userItemId])
   @@index([barterId, ownerId])
+}
+
+/// CLASH — rekabetçi kart maçı (M4, 2026-08-27)
+///
+/// Ad `FightArena` DEĞİL: o ad bugün İKİ farklı oyunu birden adlandırıyor
+/// (tek kişilik ritim oyunu + legacy lobi). Tek ad iki oyuna verilirse bir
+/// gün yanlış tablo sorgulanır ([[glossary_naming]]).
+///
+/// 🔴 BAHİS SIRALAMA PUANIDIR, PARA DEĞİL: satın alınabilir bir birimin PvP
+/// sonucuna yatırılması kumar komşusudur (Apple 3.1.5(a)) ve oyunun kendi
+/// tezi "sıralama satın alınamaz".
+///
+/// 🔴 SUNUCU OTORİTER: hiçbir kolon istemcinin bildirdiği bir SONUCU tutmaz.
+model Clash {
+  id           String    @id @default(uuid())
+  playerAId    String
+  playerBId    String
+  /// PENDING (davet) | ACTIVE | COMPLETED | ABANDONED
+  status       String    @default("PENDING")
+  /// Deterministik dağıtım tohumu — maç yeniden üretilebilir olmalı.
+  seed         String
+  turn         Int       @default(1)
+  /// Bahis katlaması (0..2 ⇒ 1 → 2 → 4). Her oyuncu BİR kez yükseltebilir.
+  raises       Int       @default(0)
+  aRaised      Boolean   @default(false)
+  bRaised      Boolean   @default(false)
+  /// 🔴 EŞ ZAMANLI AÇILIŞIN mekanizması: oyuncu turunu teslim edince bu alan
+  /// o tura eşitlenir; ikisi de eşitlenince tur AÇILIR. Kimse rakibin
+  /// hamlesini görmeden kendi hamlesini veremez.
+  aSubmitted   Int       @default(0)
+  bSubmitted   Int       @default(0)
+  aRetreatedAt DateTime?
+  bRetreatedAt DateTime?
+  winnerId     String?
+  stakeAwarded Int?
+  createdAt    DateTime  @default(now())
+  completedAt  DateTime?
+
+  playerA User        @relation("ClashA", fields: [playerAId], references: [id], onDelete: Cascade)
+  playerB User        @relation("ClashB", fields: [playerBId], references: [id], onDelete: Cascade)
+  winner  User?       @relation("ClashWinner", fields: [winnerId], references: [id], onDelete: SetNull)
+  plays   ClashPlay[]
+
+  @@index([playerAId, status])
+  @@index([playerBId, status])
+}
+
+/// Oynanmış tek kart.
+///
+/// ⚠ `cost`/`power` yazıldığı ANDA dondurulur: havuz bir gün dengelenirse
+/// eski maçların sonucu DEĞİŞMEZ. Geçmiş bir sıralama bugünkü dengeyle
+/// yeniden hesaplanamaz.
+model ClashPlay {
+  id      String @id @default(uuid())
+  clashId String
+  userId  String
+  turn    Int
+  cardKey String
+  slot    Int
+  cost    Int
+  power   Int
+
+  clash Clash @relation(fields: [clashId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Aynı kart bir maçta iki kez oynanamaz — kural motorda da var, burada da:
+  /// bir yarış iki yoldan da geçemez.
+  @@unique([clashId, userId, cardKey])
+  @@index([clashId, turn])
+}
+
+/// SIRALAMA — bahsin yatırıldığı yer.
+///
+/// ⚠ TABAN 0 ve ALTINA DÜŞMEZ: sıfırın altına inen bir sıralama oyuncuyu
+/// geri dönemeyeceği bir çukura iter. Acı hak edilmiş olmalı, yıkıcı değil
+/// (TME doktrininin "0'a düşmek yok" kuralının kardeşi).
+model ClashRank {
+  userId    String   @id
+  points    Int      @default(0)
+  wins      Int      @default(0)
+  losses    Int      @default(0)
+  draws     Int      @default(0)
+  retreats  Int      @default(0)
+  updatedAt DateTime @default(now()) @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([points(sort: Desc)])
 }

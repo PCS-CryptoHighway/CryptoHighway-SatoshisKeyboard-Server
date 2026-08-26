@@ -1837,3 +1837,96 @@ npx tsx -e "import p from './src/core/config/db'; (async()=>{ \
 ### BANA NE SÖYLE
 
 (a) mı (b) mi. (a) dersen: hangi görev tipi hangi güne.
+
+---
+
+## 🔒 §4n · DŌJŌ (FightArena) FLAG'İ — **tam ve test edilmiş bir oyun, BİR SATIR uğruna karanlıkta** (2026-08-27)
+
+**NE:** `features/fightarena/` altında **tek kişilik bir ritim oyunu** var —
+5 kata merdiveni, beat-grid chart, ±150ms hit / ±60ms perfect pencereleri,
+**sunucu-otoriter yeniden simülasyon** (istemcinin gönderdiği dokunuş kaydı
+sunucuda baştan hesaplanıyor), günlük slot, idempotent Gold ödülü.
+Sunucu **739 satır** · iOS ekranları **var ve bağlı** (`DojoGateView`,
+`FightBoutView`, `FightArenaViewModel` üç ucu da çağırıyor) · **13 test**.
+
+Dikey dilim **TAM**. Eksik olan tek şey: `FeatureFlag` tablosunda
+`FIGHTARENA_ENABLED` **satırı hiç yaratılmamış**.
+
+⇒ Satır yok ⇒ `flags['FIGHTARENA_ENABLED']` `undefined` ⇒ `?.enabled` falsy
+⇒ `/fight-arena/home` `{available:false}` döner ⇒ iOS `GamesHubView` kartı
+**hiç çizmiyor**. Yani oyuncu bir şeyin eksik olduğunu bile görmüyor.
+
+**NİYE SENDE:** Bu bir **ürün kararı** — §4.10.A soru-1. Kayıtlı hüküm zaten
+senin: *"Faz A — FightArena DŌJŌ: prod karanlık; flag kullanıcı kararı"*.
+Ölçüm bir oyunun **açılmaya değer olup olmadığını** söyleyemez.
+
+⚠ **VE BU BİR "AÇ" TAVSİYESİ DEĞİL.** Açılınca oyuncu üç yeni yüzey görür ve
+onların cilası ölçülmedi. Karar senin; benim işim **kararın önündeki her
+teknik engeli kaldırmış olmak** — kaldırdım.
+
+### ADIM ADIM (açmaya karar verirsen)
+
+1. Sunucuya bağlan:
+   ```bash
+   ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app
+   ```
+2. Flag satırını yarat (idempotent — iki kez koşarsa ikinci koşu bir şey yapmaz):
+   ```bash
+   cd /home/ubuntu/CryptoHighwayServer
+   set -a && . ./.env && set +a
+   node -e "
+   const {PrismaClient}=require('@prisma/client');const p=new PrismaClient();
+   p.featureFlag.upsert({
+     where:{key:'FIGHTARENA_ENABLED'},
+     update:{enabled:true},
+     create:{key:'FIGHTARENA_ENABLED',enabled:true,rolloutPercent:100,
+             description:'Faz A DŌJŌ — tek kişilik ritim oyunu'}
+   }).then(r=>console.log('FLAG:',r.key,r.enabled,r.rolloutPercent))
+    .finally(()=>p.\$disconnect());"
+   ```
+   🪞 **BU KOMUT BİR KEZ YANLIŞ YAZILDI VE DÜZELTİLDİ:** alan adı
+   `rolloutPercentage` değil **`rolloutPercent`**. Şemayı okumadan yazmıştım;
+   `feature-flag.service.ts § PHASE_FLAG_SEED` okununca çıktı. Yanlış alan
+   adı komutu **hata verdirir ve hiçbir şey yazmaz** — yani sessiz kısmi
+   yazım riski yoktu, ama sen boşuna bir hata ekranı görecektin.
+
+   ⚠ **DAHA KOLAY YOL:** bu bayrak artık `PHASE_FLAG_SEED` listesinde, yani
+   satırı bir sonraki `npm run seed` koşusunda **kendiliğinden doğuyor**
+   (`enabled: false` ile — davranış değişmiyor, yalnız **görünür** oluyor).
+   Satır varsa yukarıdaki komut yerine yönetim yüzeyinden de çevrilebilir.
+
+### DOĞRULAMA (bu adım atlanamaz — "yazdım" teslim kanıtı DEĞİL)
+
+3. Uç gerçekten açıldı mı:
+   ```bash
+   curl -s https://api.cryptohighway.app/health | grep -o '"status":"[a-z]*"' | head -1
+   ```
+   `ok` bekleniyor — flag açmak sağlığı bozmamalı.
+4. ⏱ **ÖNCE 60 SANİYE BEKLE.** Bayraklar Redis'te **60 sn** önbellekli
+   (`feature-flag.service § CACHE_TTL_SECONDS`). Hemen bakarsan eski değeri
+   görürsün ve *"olmadı"* sanıp komutu ikinci kez koşarsın — ölçtüm, yazıyorum
+   ki o iki dakikayı kaybetme.
+5. **Asıl kanıt oyunda:** uygulamayı aç → **Games Hub** → **DŌJŌ kartı
+   görünüyor mu?** Görünmüyorsa ve 60 sn geçtiyse flag oyuncuya ULAŞMAMIŞTIR
+   (istemci önbelleği olabilir; uygulamayı tamamen kapatıp aç).
+6. Bir kata oyna ve bitir. Ödül Gold olarak düşüyor mu?
+
+### BANA NE SÖYLE
+
+- **"DŌJŌ kartı göründü"** ya da **"görünmedi"** — ikisi de bilgi.
+- Bir kata oynadıysan: **skor bandı ne çıktı** (S/A/B/C/D) ve **Gold düştü mü**.
+- Kapatmak istersen aynı komut `enabled:false` ile koşar; **veri silinmez**,
+  ilerleme (`FightKataProgress`) yerinde kalır.
+
+### ⚠ AYRI BİR ŞEY — KARIŞTIRMA
+
+Yeni yazdığım **Clash** (`/clashes`) rekabetçi bir **kart maçı** ve DŌJŌ ile
+alakası yok. İkisi bugün "FightArena" adını paylaşıyor ve bu bir ad
+çarpışması; sözlükte ayrıldılar. DŌJŌ'yu açmak Clash'i açmaz, Clash'i
+kullanmak DŌJŌ'yu gerektirmez.
+
+**Clash da KAPALI doğdu** (`CLASH_ENABLED`, aynı seed listesinde, `false`).
+⚠ Ama **şimdi açılacak bir şey değil**: iOS istemcisi YOK, yani açmak
+hiçbir oyuncunun göreceği bir şey üretmez — yalnız API'den erişilebilir
+olur. Sırası, oyunda bir yüzeyi olduğunda gelir. Bunu şimdi söylüyorum ki
+"bayrak var ama kapalı" satırı ileride **unutulmuş** gibi okunmasın.

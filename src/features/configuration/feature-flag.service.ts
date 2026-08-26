@@ -45,6 +45,16 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
   // MİSAFİR S4 — isim töreni; kapalı doğar. Kill-switch sırası: önce GUEST, sonra bu.
   { key: 'IDENTITY_CLAIM_ENABLED', description: 'İsim töreni — ilk isim kazanılmış+bedava (Omegatsu/manuel kapanış tanığı), sonrakiler Gold bedelli' },
   { key: 'BOTS_ENABLED', description: 'Bot oyuncular — dünyayı canlı gösterir; ödül dağıtımlarında elenir' },
+  // 🔴 FIGHTARENA_ENABLED bu listede YOKTU ve sonucu ölçüldü (2026-08-27):
+  // tam, test edilmiş, iOS'u bağlı bir dikey dilim — `FeatureFlag` satırı hiç
+  // doğmadığı için EVRENSEL OLARAK karanlık. Satırın yokluğu bir KARAR değil
+  // bir UNUTMAYDI (özellik bu liste yazıldıktan sonra eklendi). Satır `false`
+  // doğuyor ⇒ davranış DEĞİŞMEZ, yalnız bayrak GÖRÜNÜR olur ve açılışı
+  // sıradan bir işlem hâline gelir.
+  { key: 'FIGHTARENA_ENABLED', description: 'Faz A DŌJŌ — tek kişilik ritim/timing oyunu (kata merdiveni)' },
+  // Clash (M4) — rekabetçi kart maçı. Bu deponun kuralı: açılmamış sistem
+  // yüzey olamaz. Kapalı doğar; uçlar mount olsa da bayraksız kullanılamaz.
+  { key: 'CLASH_ENABLED', description: 'Clash — rekabetçi kart maçı (6 tur · 3 alan · bahis sıralama puanı)' },
 ];
 
 async function loadAllFlags(): Promise<FlagRow[]> {

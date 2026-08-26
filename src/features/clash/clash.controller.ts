@@ -1,0 +1,136 @@
+/**
+ * CLASH UÇLARI — M4 (2026-08-27)
+ *
+ * ⚠ Kimlik TOKEN'DAN gelir. Gövdeden okunsaydı herkes başkasının adına
+ * meydan okur, hamle yapar, çekilir ve **başkasının sıralamasını yakardı**.
+ *
+ * 🔴 VE TOHUM İSTEMCİDEN ALINMAZ. Tohum dağıtımı belirler; istemci seçseydi
+ * kendine iyi bir el gelene kadar tohum deneyebilirdi. Sunucu üretir.
+ */
+import { NextFunction, Response } from 'express';
+import { randomUUID } from 'crypto';
+import { AuthRequest } from '../../core/types/request';
+import { HttpError } from '../../core/types/error';
+import {
+  createClash,
+  acceptClash,
+  submitTurn,
+  raiseStake,
+  retreat,
+  getClashView,
+  getClashLadder,
+  listClashes,
+} from './clash.service';
+import type { ClashHamle } from './clash.engine';
+
+function kimlik(req: AuthRequest): string {
+  const uid = req.user?.uid;
+  if (!uid) throw new HttpError(401, 'Unauthorized');
+  return uid;
+}
+
+/**
+ * Hamle listesini ŞEKİL DENETİMİYLE okur — cast etmez.
+ * `as ClashHamle[]` yazılsaydı `slot: "0"` (dize) sessizce geçer ve hata
+ * anlaşılmaz bir yerde çıkardı ([[feedback_cast_iddiadir]]).
+ */
+function hamleleriOku(ham: unknown): ClashHamle[] {
+  if (ham === undefined || ham === null) return [];
+  if (!Array.isArray(ham)) {
+    throw new HttpError(400, 'moves must be an array', undefined, 'CLASH_BAD_MOVES');
+  }
+  return ham.map(m => {
+    const o = m as { cardKey?: unknown; slot?: unknown };
+    const cardKey = typeof o?.cardKey === 'string' ? o.cardKey : '';
+    const slot = typeof o?.slot === 'number' ? o.slot : NaN;
+    if (!cardKey || !Number.isFinite(slot)) {
+      throw new HttpError(400, 'Invalid move entry', undefined, 'CLASH_BAD_MOVES');
+    }
+    return { cardKey, slot };
+  });
+}
+
+export const createClashHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const challengerId = kimlik(req);
+    const govde = req.body as { opponentId?: unknown };
+    const opponentId = typeof govde?.opponentId === 'string' ? govde.opponentId : '';
+    if (!opponentId) {
+      throw new HttpError(400, 'opponentId is required', undefined, 'CLASH_NO_OPPONENT');
+    }
+    // 🔴 TOHUM SUNUCUDA. İstemci seçseydi iyi el gelene kadar deneyebilirdi.
+    const result = await createClash({ challengerId, opponentId, seed: randomUUID() });
+    res.status(201).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const acceptClashHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    res.status(200).json({
+      data: await acceptClash({ clashId: req.params.id, userId: kimlik(req) }),
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const submitTurnHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const moves = hamleleriOku((req.body as { moves?: unknown })?.moves);
+    res.status(200).json({
+      data: await submitTurn({ clashId: req.params.id, userId: kimlik(req), moves }),
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const raiseStakeHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    res.status(200).json({
+      data: await raiseStake({ clashId: req.params.id, userId: kimlik(req) }),
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const retreatHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    res.status(200).json({
+      data: await retreat({ clashId: req.params.id, userId: kimlik(req) }),
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getClashHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    res.status(200).json({
+      data: await getClashView({ clashId: req.params.id, userId: kimlik(req) }),
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const listClashesHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    res.status(200).json({ data: await listClashes(kimlik(req)) });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const clashLadderHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    kimlik(req);
+    const ham = Number(req.query.limit);
+    res.status(200).json({ data: await getClashLadder(Number.isFinite(ham) ? ham : 50) });
+  } catch (error) {
+    next(error);
+  }
+};

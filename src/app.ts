@@ -44,6 +44,7 @@ import friendRouter from './features/friend/friend.route';
 import chatRouter from './features/chat/chat.route';
 import giftRouter from './features/gift/gift.route';
 import barterRouter from './features/barter/barter.route';
+import clashRouter from './features/clash/clash.route';
 import activeMissionRouter from './features/leverage/activeMission/activeMission.route';
 import deploymentRouter from './features/leverage/deployment/deployment.route';
 import favoriteRouter from './features/leverage/favorite/favorite.route';
@@ -267,6 +268,11 @@ app.use('/gifts', giftRouter);
 // TAKAS (M3) — item↔item, para YOK. Ad `Trade` DEĞİL: sözlükte o ad
 // item↔Gold satışına ait, `P2PTrade` ise para değişimine ([[glossary_naming]]).
 app.use('/barters', barterRouter);
+// CLASH (M4) — rekabetçi kart maçı. Ad `FightArena` DEĞİL: o ad bugün İKİ
+// farklı oyunu birden adlandırıyor (tek kişilik ritim + legacy lobi).
+// ⚠ Sosyal hat gibi LFA_ONLY_LAUNCH kapısının DIŞINDA; bahis SIRALAMA
+// puanıdır, para değil — ticaret hattına dokunmaz.
+app.use('/clashes', clashRouter);
 // Marketplace — pair-based item trading (BUY/SELL, Apple-compliant terminology
 // per Plan §7.2 separation; ATTACK/REINFORCE leak is in `features/leverage`,
 // NOT here). Mounted ALWAYS-ON because Item Terminal tab depends on

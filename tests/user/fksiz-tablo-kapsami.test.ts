@@ -117,4 +117,109 @@ describe('FK\'sız userId tabloları — hepsi bir kovada', () => {
       expect(`${ad}:${prune.includes(`'${ad}'`)}`).toBe(`${ad}:false`);
     }
   });
+
+  /* ═══════════════════════════════════════════════════════════════════════
+   * KAPSAM GENİŞLETMESİ (2026-08-27) — kusur İKİNCİ kez oldu
+   *
+   * Bu nöbet `ClashPlay.userId`yi yakaladı ve HAKLIYDI. Ama aynı turda,
+   * aynı sınıftan bir kusur daha vardı — `BarterItem.ownerId` — ve nöbet
+   * onu GÖRMEDİ, çünkü deseni birebir `userId` sütun adına bakıyor.
+   *
+   * Bir kusur ikinci kez olduysa ilk çözüm bir YORUMDU
+   * ([[feedback_hatirlamak_mekanizma_degil]]). Kapsam elle yazılmaz,
+   * DESENDEN türetilir: kimliğe işaret EDEBİLECEK her sütun adı.
+   *
+   * ⚠ Ve bu bir "yeni kural" değil, AYNI kuralın doğru kapsamı: hesap
+   * silindiğinde geride kimlik kalmamalı — sütunun adı `userId` olsun ya
+   * da `ownerId`, taşıdığı şey aynı.
+   * ═══════════════════════════════════════════════════════════════════════ */
+
+  /**
+   * Kimliğe işaret EDEBİLECEK sütun adları — `userId` dışındakiler.
+   * Liste ELLE YAZILMIYOR, bir desenden türüyor.
+   */
+  const KIMLIK_DESENI =
+    /^\s*(\w*(?:[Uu]ser|owner|sender|reporter|blocker|blocked|host|player|challenger|opponent|inviter|invitee|winner|recipient)\w*Id)\s+String/gm;
+
+  /**
+   * Desenden kaçmasına İZİN VERİLEN sütunlar — her biri GEREKÇELİ.
+   * Gerekçesiz muafiyet, kuralın sessizce delinmesidir.
+   */
+  /**
+   * Şemadaki tüm model adları — muafiyeti ELLE yazmamak için.
+   *
+   * 🔴 Bu küme bir DÜZELTMENİN ürünü: ilk yazımda desen
+   * `ExchangeOrder.userItemId`yi de kimlik sandı ve YANLIŞ SUÇLADI.
+   * Oysa `userItemId` bir kişiyi değil bir `UserItem` satırını gösteriyor.
+   * Nöbeti gevşetmek yerine DAHA DOĞRU yaptım: bir `<X>Id` sütunu, `<X>`
+   * şemada `User` DIŞINDA bir model adıysa kimlik sütunu DEĞİLDİR.
+   * Kural şemadan türüyor — elle yazılan bir istisna listesi değil.
+   */
+  const MODEL_ADLARI = new Set(
+    [...sema.matchAll(/^model\s+(\w+)\s*\{/gm)].map(m => m[1]),
+  );
+
+  /** `userItemId` → `UserItem` (model, User değil) ⇒ kimlik DEĞİL. */
+  function kimlikSutunuMu(kol: string): boolean {
+    const govde = kol.replace(/Id$/, '');
+    const modelAdi = govde.charAt(0).toUpperCase() + govde.slice(1);
+    if (modelAdi !== 'User' && MODEL_ADLARI.has(modelAdi)) return false;
+    return true;
+  }
+
+  const GENIS_MUAFIYET: Record<string, string> = {
+    'P2POffer.ownerId':
+      'P2P para değişimi hattı bugün `LFA_ONLY_LAUNCH` ile KAPALI ve tablo ' +
+      'boş; kalem bu turda AÇILAN bir kusur değil, devralınan bir borç. ' +
+      'Hat açılacağı gün FK ile birlikte açılır — kapalı bir hattın FK ' +
+      'göçünü bugün prod\'a sürmek, ölçülmemiş bir riski bedavaya almaktır.',
+  };
+
+  it('🔴 GENİŞ KAPSAM: `userId` DIŞINDAKİ kimlik sütunları da FK ister', () => {
+    const acik: string[] = [];
+    const re = /model\s+(\w+)\s*\{([\s\S]*?)\n\}/g;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(sema)) !== null) {
+      const [, ad, govde] = m;
+      KIMLIK_DESENI.lastIndex = 0;
+      let c: RegExpExecArray | null;
+      while ((c = KIMLIK_DESENI.exec(govde)) !== null) {
+        const kol = c[1];
+        if (kol === 'userId') continue; // üstteki test onu zaten çiviliyor
+        if (!kimlikSutunuMu(kol)) continue; // `<X>Id` başka bir modeli gösteriyor
+        // Sütun bir `@relation(fields: [...])` içinde geçiyorsa FK var.
+        const fkVar = new RegExp(
+          `@relation\\([^)]*fields:\\s*\\[[^\\]]*\\b${kol}\\b`,
+        ).test(govde);
+        if (fkVar) continue;
+        const anahtar = `${ad}.${kol}`;
+        if (anahtar in GENIS_MUAFIYET) continue;
+        acik.push(anahtar);
+      }
+    }
+    expect(acik).toEqual([]);
+  });
+
+  it('🔴 VAKUM: geniş desen gerçekten sütun buluyor (0 bulursa kapı yalancıdır)', () => {
+    // Desen bozulursa yukarıdaki test her şeyi geçirir ve bunu kimse görmez.
+    KIMLIK_DESENI.lastIndex = 0;
+    const hepsi = sema.match(KIMLIK_DESENI) ?? [];
+    expect(hepsi.length).toBeGreaterThanOrEqual(30);
+    // Ve FK'sı OLAN bilinen bir sütunu yanlışlıkla açık saymıyor:
+    expect(sema).toMatch(/@relation\("ClashA", fields: \[playerAId\]/);
+
+    // 🔴 `kimlikSutunuMu` AYIRIMI GERÇEKTEN YAPIYOR — yanlış suçlamanın
+    // düzeltmesi bir yorum değil, ölçülen bir davranış.
+    expect(MODEL_ADLARI.has('UserItem')).toBe(true);
+    expect(kimlikSutunuMu('userItemId')).toBe(false); // bir NESNE gösterir
+    expect(kimlikSutunuMu('userId')).toBe(true); // kişiyi gösterir
+    expect(kimlikSutunuMu('ownerId')).toBe(true); // rol sözcüğü, model değil
+    expect(kimlikSutunuMu('winnerId')).toBe(true);
+  });
+
+  it('MUAFİYETLER GEREKÇELİ — ve gerekçe bir cümle olmak zorunda', () => {
+    for (const [ad, gerekce] of Object.entries(GENIS_MUAFIYET)) {
+      expect(`${ad}:${gerekce.trim().length > 60}`).toBe(`${ad}:true`);
+    }
+  });
 });
