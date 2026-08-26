@@ -1890,10 +1890,18 @@ teknik engeli kaldırmış olmak** — kaldırdım.
    adı komutu **hata verdirir ve hiçbir şey yazmaz** — yani sessiz kısmi
    yazım riski yoktu, ama sen boşuna bir hata ekranı görecektin.
 
-   ⚠ **DAHA KOLAY YOL:** bu bayrak artık `PHASE_FLAG_SEED` listesinde, yani
-   satırı bir sonraki `npm run seed` koşusunda **kendiliğinden doğuyor**
-   (`enabled: false` ile — davranış değişmiyor, yalnız **görünür** oluyor).
-   Satır varsa yukarıdaki komut yerine yönetim yüzeyinden de çevrilebilir.
+   ⚠ **DAHA KOLAY YOL — ve bu cümleyi bir kez YANLIŞ yazdım, düzelttim:**
+   bayrak artık `PHASE_FLAG_SEED` listesinde, ama onu **`npm run seed`
+   ÇAĞIRMIYOR** (ölçtüm: `seedPhaseFlags`in tek çağıranı ayrı bir script).
+   Doğru komut:
+   ```bash
+   cd /home/ubuntu/CryptoHighwayServer && set -a && . ./.env && set +a
+   npx tsx scripts/seed-faz0-flags.ts     # idempotent, HEPSİ KAPALI doğar
+   ```
+   Bu, eksik bayrak satırlarını yaratır (`enabled: false` — **davranış
+   değişmez**, yalnız bayrak listede **görünür** olur). Satır doğduktan
+   sonra açma/kapama sıradan bir bayrak işlemidir; yukarıdaki `node -e`
+   komutuna da gerek kalmaz.
 
 ### DOĞRULAMA (bu adım atlanamaz — "yazdım" teslim kanıtı DEĞİL)
 
