@@ -1403,17 +1403,52 @@ READER-EL 40  →  CLOSED-OLCUM      19   ← BAYAT, kanıtla kapandı
 tek komut soruyor. ⚠ Demo hesabın **şifresini basmaz**, yalnız *"dolu mu"*
 der — bir denetim aracı, denetlediği sırrı sızdırmamalıdır.
 
-### GERÇEKTEN SENDE KALAN 19 — dört kova
+### 🔄 LİSTE BİR TUR SONRA YİNE DARALDI (2026-08-26, Reader düzeltmesi)
 
-| Kova | Kalemler | Neden kimse yerine yapamaz |
+**The Reader:** *"benim bildiğim bunları (resmi bilgileri) ben doldurdum · galiba
+birtek mergefall minerift ve fightarena duruyor · admob hesabından da emin değilim"*
+
+Üçü de ölçüldü. **Liste 19 → 12.**
+
+| Kova | Ölçüm | Kalan |
 |---|---|---|
-| **CİHAZ** (6) | F0-C ölçümü · 120FPS tabanı · 5-Yasa karne cihaz yarısı · TabBarItem HUD · The Heater görsel kalibrasyonu · cihaz MODELİ kararı | Fiziksel iPhone Air + Release + HUD |
-| **HESAP/ŞİRKET** (5) | banka/W-8BEN-E · EU Trader Status · Pcs Yazılım kayıtlı bilgileri · Export Compliance beyanı · ekran görüntüsü çekimi | Şirket kimliği ve hesap sahibi beyanı |
-| **ÜÇÜNCÜ TARAF** (5) | AdMob hesabı + ad unit ID + SSV · GitHub PAT rotasyonu · SMTP_PASS + MINERIFT_API_KEY rotasyonu | Dış hesap / parola değişimi |
-| **ÜRÜN KARARI** (3) | TME flip *(92 BLOCKED-TME kalemi buna bağlı)* · FIGHTARENA/BOTS açılışı · MEDIUM flag'ler | Kararın kendisi |
+| **HESAP/ŞİRKET** (5→1) | Export Compliance `usesNonExemptEncryption=false` **beyan edilmiş** (3 build'de) · yaş sınırı `SEVENTEEN_PLUS` girilmiş · ekran görüntüsü `en-US` **6 kare VAR** | ⚠ Yalnız **banka/W-8BEN-E + EU Trader Status** — ve bunlar **API'den OKUNAMIYOR** (`HTTP 403`, Finance rolü gerekir). Senin sözün tek kaynak; ben doğrulayamam ve doğrulamış gibi yapmam |
+| **ÜÇÜNCÜ TARAF** (5→4) | AdMob: sunucuda `ADMOB*` env anahtarı **yok** · iOS `RewardedAdLoader` bir **stub** (GoogleMobileAds SDK hiç eklenmemiş) · `ADS_ENABLED` **kapalı** | AdMob **kurulu değil** — ama bugün bir eksik değil: reklam hattı zaten kapalı ve gelir için gerekmiyor |
+| **ÜRÜN KARARI** (3→3) | MergeFall · MineRift · FightArena — aşağıda | değişmedi |
+| **CİHAZ** (6→6) | fiziksel iPhone gerektiriyor | değişmedi |
 
-⚠ **VE BU LİSTE DE BAYATLAYACAK.** Kalemler `olcum` + `olcumTarihi` alanı
-taşıyor; bir sonraki tur önce ONU okur, cümleyi değil.
+### 🔴 YENİ BULGU — TR EKRAN GÖRÜNTÜSÜ **0 KARE**
+
+```
+[en-US] 6 kare  APP_IPHONE_67=6
+[tr]    0 kare  — HİÇ YOK
+```
+
+**Red sebebi DEĞİL:** Apple, bir dilde görüntü yoksa birincil dilin karelerini
+gösterir. **Ama** TR mağazasında Türk oyuncu **İngilizce caption'lı** kareler
+görür — oysa `screenshot-captions.md`de TR caption'lar **yazılı ve hazır**.
+Yani eksik olan çeviri değil, **yükleme**.
+⚠ Sürüm `WAITING_FOR_REVIEW` iken görsel yüklemesi kilitli olabilir; onay
+sonrası ya da 1.3'te yapılır.
+
+### 🎮 ÜÇ OYUN MODU — GERÇEK DURUM
+
+`MergeFall` · `MineRift` · `FightArena` **backend'de HAZIR ve ACTIVE**
+(prod `Game` tablosu: beş kayıt, hepsi `ACTIVE`). Fark iOS tarafında ve her
+biri **farklı bir eşikte**:
+
+| Modül | iOS durumu | Açılması için ne gerek |
+|---|---|---|
+| **MineRift** (12 dosya) | 🔒 **ROTASIZ** — `MainFlowRouter`da `pushMineRift` **yok**. `GamesHubView` onu `forgingCard` ile çiziyor: *"dövülme hâlinde"* ilanı, tıklanabilir **değil** | Rota + oynanış bağlama işi — **kod**, yani bende |
+| **MergeFall** (9 dosya) | 🔒 aynı — rotasız, forging kartı | aynı |
+| **FightArena** (18 dosya) | 🚪 **ROTA VAR** (`pushFightArenaGate`) ama `FIGHTARENA_ENABLED` flag'i prod'da **hiç yok** ⇒ karanlık | Tek satır: DB'ye flag satırı. **Ama açılıp açılmayacağı SENİN kararın** |
+
+⚠ Dosyalar **mühürlü** ve mühür gerekçeli: *"buradaki hiçbir dize bir oyuncuya
+ULAŞMIYOR… SİLİNMEZ; korunan şey render yolu değil BİLGİ."* Yani üçü de
+yaşıyor, hiçbiri çöp değil — **açılmayı bekliyorlar.**
+
+⇒ **Sende olan tek kısım FightArena'nın açılış kararı.** MineRift/MergeFall'ın
+kalan işi **kod** ve bende; istersen sıraya girer.
 
 ---
 
