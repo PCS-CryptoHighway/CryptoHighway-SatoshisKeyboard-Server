@@ -16,6 +16,7 @@ import { reconcileEvents } from '../features/events/events.service';
 import { grantMonthlyStipend } from '../features/vip/vip.service';
 import { settleDueConvergences } from '../features/orders/orders.service';
 import { processTmeRoll } from './tme-roll.job';
+import { processExpiredBarters } from './barter-expiry.job';
 import { processVendorRestock } from './vendor-restock.job';
 // LFA cycle reset is now handled by lfa-leaderboard-reward.worker.ts cron jobs
 
@@ -487,6 +488,21 @@ export const initializeJobs = () => {
     '*/15 * * * *',
     olcumlu('tme.roll', async () => {
       await processTmeRoll();
+    }),
+    { timezone: 'UTC' },
+  );
+
+  // TAKAS SÜPÜRME — süresi dolmuş PENDING teklifler, 10 dakikada bir (M3).
+  //
+  // ⚠ Bu bir GÜVENLİK kapısı DEĞİL: süre denetimi zaten OKUMADA yapılıyor
+  // (`aktifTeklif`), yani bu iş hiç koşmasa bile süresi geçmiş bir takas
+  // YÜRÜMEZ. Doğruluğu cron'a bağlamak, cron gecikince sessiz bir pencere
+  // açardı. İş yalnız kimsenin bir daha dokunmadığı satırların birikmesini
+  // engeller ve oyuncunun teklif listesini dürüst tutar.
+  cron.schedule(
+    '*/10 * * * *',
+    olcumlu('barter.expiry', async () => {
+      await processExpiredBarters();
     }),
     { timezone: 'UTC' },
   );

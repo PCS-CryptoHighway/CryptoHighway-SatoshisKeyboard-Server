@@ -29,6 +29,7 @@ import {
   BARTER_OMUR_DK,
 } from '../../src/features/barter/barter.service';
 import { blockUser } from '../../src/features/chat/chat.service';
+import { processExpiredBarters } from '../../src/jobs/barter-expiry.job';
 
 let a = '';
 let b = '';
@@ -303,6 +304,45 @@ describe('takas — kilit · ray · bütünlük', () => {
     await cancelBarter({ barterId, userId: b });
     await expect(lockBarter({ barterId, userId: a })).rejects.toThrow(/CANCELLED|is CANCELLED/i);
     expect((await listBarters(a)).length).toBe(0);
+  });
+
+  it('🔴 SÜPÜRME İŞİ SÜRESİ DOLANI KAPATIR — ve YALNIZ onu', async () => {
+    const { barterId } = await masaKur();
+    const { id: taze } = await createBarter({ fromUserId: a, toUserId: b });
+
+    await prisma.barter.update({
+      where: { id: barterId },
+      data: { expiresAt: new Date(Date.now() - 1000) },
+    });
+
+    const sonuc = await processExpiredBarters();
+    expect(sonuc.expired).toBe(1);
+    expect(sonuc.skipped).toBeUndefined();
+
+    expect((await prisma.barter.findUniqueOrThrow({ where: { id: barterId } })).status).toBe(
+      'EXPIRED',
+    );
+    // ⚠ Taze teklife DOKUNMADI. Bir süpürücünün en pahalı kusuru fazla
+    // süpürmektir: oyuncunun açık teklifini sessizce kapatırdı.
+    expect((await prisma.barter.findUniqueOrThrow({ where: { id: taze } })).status).toBe('PENDING');
+
+    // İkinci koşu boş döner — idempotent.
+    expect((await processExpiredBarters()).expired).toBe(0);
+  });
+
+  it('🔴 SÜPÜRME İŞİ SCHEDULER\'DA KAYITLI — çağrılmayan cron, cron değildir', () => {
+    // [[feedback_vakum_basari]]: iş dosyası VAR ve doğru çalışıyor olabilir;
+    // kimse çağırmıyorsa hiçbir şey yapmaz ve testi yine de yeşil kalır.
+    const govde = require('fs').readFileSync(
+      require('path').join(__dirname, '../../src/jobs/scheduler.ts'),
+      'utf8',
+    ) as string;
+    expect(govde).toContain('processExpiredBarters');
+    expect(govde).toMatch(/olcumlu\('barter\.expiry'/);
+    // Ve bir `cron.schedule` ifadesinin İÇİNDE — import edilip kullanılmaması
+    // ya da bir yorumda geçmesi yetmez.
+    const blok = govde.match(/cron\.schedule\(\s*'[^']+',\s*olcumlu\('barter\.expiry'[\s\S]{0,200}?\)/);
+    expect(blok).not.toBeNull();
   });
 
   it('🔴 AYNI KOPYA MASAYA İKİ KEZ KONAMAZ · ADET TAMSAYI VE POZİTİF', async () => {
