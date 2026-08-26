@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type Request } from 'express';
 import {
   cancelRoomHandler,
   createRoomHandler,
@@ -18,9 +18,9 @@ import {
   submitScoreRequestSchema,
   mineRequestSchema,
 } from './room.schema';
-import { validator } from '../../../../core/middlewares/validator';
-import { listItemRequestSchema } from '../../../../core/types/schema';
-import { requirePermission } from '../../../../core/middlewares/permission';
+import { validator } from '../../../core/middlewares/validator';
+import { listItemRequestSchema } from '../../../core/types/schema';
+import { requirePermission } from '../../../core/middlewares/permission';
 
 const router = Router();
 
@@ -267,5 +267,31 @@ router.post('/:id/start-game', startGameHandler);
  *               $ref: '#/components/schemas/DataResponse'
  */
 router.post('/:id/mine', validator(mineRequestSchema), mineHandler);
+
+/**
+ * OYUNA BAĞLI ODA ROUTER'I — tek modül, N oyun.
+ *
+ * ⚠ SLUG YOLDAN GELİR, GÖVDEDEN DEĞİL. İstemcinin gönderdiği bir slug,
+ * oyuncuyu başka bir oyunun odasına sokabilirdi (ve o odayı ilk açan kişi
+ * `hostId` kilidini de tüketirdi). Yol neyse oyun odur.
+ *
+ * Kullanım — her oyun kendi yolunu mount eder, gövde ORTAK kalır:
+ *     router.use('/rooms', roomRouterFor('minerift'))
+ *     router.use('/rooms', roomRouterFor('mergefall'))
+ *
+ * ⚠ `/:id/mine` gibi OYUNA ÖZGÜ uçlar burada duruyor ve bu bilinçli: onları
+ * ayırmak modülü ikiye bölerdi ve iki dosya bir gün ayrışırdı. Bir uç yalnız
+ * bir oyunda anlamlıysa, o oyunun servisi 404 verir — yol seviyesinde değil
+ * DAVRANIŞ seviyesinde ayrılır.
+ */
+export function roomRouterFor(gameSlug: string): Router {
+  const bagli = Router();
+  bagli.use((req, _res, next) => {
+    (req as Request & { gameSlug?: string }).gameSlug = gameSlug;
+    next();
+  });
+  bagli.use(router);
+  return bagli;
+}
 
 export default router;

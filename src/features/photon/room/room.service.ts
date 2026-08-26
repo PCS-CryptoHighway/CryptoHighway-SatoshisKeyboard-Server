@@ -1,7 +1,7 @@
-import prisma, { Tx } from '../../../../core/config/db';
-import { HttpError } from '../../../../core/types/error';
-import { validate } from '../../../../utils/validate';
-import { prismaProblems } from '../../../../utils/problems';
+import prisma, { Tx } from '../../../core/config/db';
+import { HttpError } from '../../../core/types/error';
+import { validate } from '../../../utils/validate';
+import { prismaProblems } from '../../../utils/problems';
 import {
   createRoomCommandSchema,
   joinRoomCommandSchema,
@@ -13,17 +13,17 @@ import {
   mineCommandSchema,
 } from './room.schema';
 import { ParticipantStatus, Prisma, RoomStatus } from '@prisma/client';
-import { ListItemRequest } from '../../../../core/types/schema';
-import logger from '../../../../core/config/logger';
-import { buildWhere } from '../../../../utils/filter-parser';
-import { buildOrderBy } from '../../../../utils/deployment-by';
-import { listWithCursorKeyset } from '../../../../utils/cursor-helper';
+import { ListItemRequest } from '../../../core/types/schema';
+import logger from '../../../core/config/logger';
+import { buildWhere } from '../../../utils/filter-parser';
+import { buildOrderBy } from '../../../utils/deployment-by';
+import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { RoomListView } from './room.types';
 import { ROOM_CURSOR_DEFAULTS, ROOM_SORT_CFG, TIER_BASE_REWARD_USD } from './room.config';
-import { getUserItemById } from '../../../user/item/user.item.service';
+import { getUserItemById } from '../../user/item/user.item.service';
 import { Decimal } from '@prisma/client/runtime/library';
-import { depositFunds } from '../../../memoryCore/memoryCore.service';
-import { leaderboardQueue } from '../../../leaderboard/leaderboard.queue';
+import { depositFunds } from '../../memoryCore/memoryCore.service';
+import { leaderboardQueue } from '../../leaderboard/leaderboard.queue';
 
 const getRoomSelect = {
   id: true,
@@ -46,12 +46,15 @@ export const createRoom = async (cmd: unknown) => {
       if (existingRoom) {
         throw new HttpError(409, 'Host already has an active room.');
       }
+      // Slug ARTIK PARAMETRE (bkz. `createRoomCommandSchema.gameSlug`).
+      // ⚠ Bilinmeyen slug 404 verir ve bu KASITLI: sessizce varsayılan bir
+      // oyuna düşmek, oyuncunun MineRift sandığı odayı FightArena'da açardı.
       const game = await tx.game.findUnique({
-        where: { slug: 'minerift' },
+        where: { slug: data.gameSlug },
         select: { id: true },
       });
       if (!game) {
-        throw new HttpError(404, 'Game with slug: minerift is not found');
+        throw new HttpError(404, `Game with slug: ${data.gameSlug} is not found`);
       }
       const room = await tx.room.create({
         data: {

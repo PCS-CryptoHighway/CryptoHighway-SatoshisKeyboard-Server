@@ -4,7 +4,24 @@ import {
   submitMergefallScoreHandler,
 } from './mergefall.controller';
 import { Router } from 'express';
+import { roomRouterFor } from '../room/room.route';
+
 const router = Router();
+
+// 🔴 ORTAK ODA MODÜLÜ — MergeFall artık kendi oda sistemini YAZMIYOR.
+//
+// Ölçüm (2026-08-26): `Room` modeli ZATEN oyundan bağımsızdı (`gameId` bir FK,
+// `Game` tablosunda beş kayıt) ama oda uçları `photon/minerift/room/` altına
+// gömülüydü ve servisin içinde `slug: 'minerift'` HARDCODE duruyordu. Yani
+// soyutlama vardı, TEK BİR SATIR onu tek oyuna kilitliyordu.
+//
+// MergeFall'a `create/join/leave/cancel/list` kazandırmanın iki yolu vardı:
+// modülü kopyalamak ya da paylaşmak. Kopya, üçüncü oyunda ÜÇÜNCÜ kopyayı
+// doğururdu — bu deponun kayıtlı kusuru. Paylaşım seçildi.
+//
+// ⚠ `/photon/minerift/rooms` yolu AYNEN korundu; bu ekleme bir taşıma değil
+//   bir GENİŞLEMEDİR.
+router.use('/rooms', roomRouterFor('mergefall'));
 
 /**
  * @openapi

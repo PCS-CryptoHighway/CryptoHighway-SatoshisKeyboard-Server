@@ -1,5 +1,5 @@
 import { Decimal } from '@prisma/client/runtime/library';
-import { OrderSpec, SortFieldConfig } from '../../../../utils/keyset-helpers';
+import { OrderSpec, SortFieldConfig } from '../../../utils/keyset-helpers';
 
 export const ROOM_SORT_CFG: SortFieldConfig[] = [
   { key: 'createdAt', type: 'date', allowCursor: true, defaultDir: 'desc' },

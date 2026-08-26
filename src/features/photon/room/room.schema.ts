@@ -12,6 +12,19 @@ export const createRoomRequestSchema = z.object({
 export const createRoomCommandSchema = z.object({
   photonRoomId: z.string().min(1, 'Photon Room ID is required'),
   hostId: z.string().min(1, 'Host ID is required'),
+  /**
+   * 🔴 HANGİ OYUNUN ODASI — ve bu alan bir REFACTOR'ün kalbi (2026-08-26).
+   *
+   * Bu modül `photon/minerift/room/` altındaydı ve servisin içinde
+   * `where: { slug: 'minerift' }` HARDCODE duruyordu. Oysa `Room` modeli
+   * ZATEN oyundan bağımsız: `gameId` bir FK ve `Game` tablosunda beş kayıt var
+   * (lfa · minerift · fightarena · mergefall · crypto). Yani soyutlama vardı,
+   * TEK BİR SATIR onu tek oyuna kilitliyordu.
+   *
+   * Slug'ı parametre yapmak, "her oyun kendi oda sistemini yazar" yolunu
+   * kapatır — bu deponun kayıtlı kusuru (üçüncü oyunda üçüncü kopya doğar).
+   */
+  gameSlug: z.string().min(1, 'Game slug is required'),
   items: z.array(z.string()),
   actorNumber: z.number().positive(),
 });

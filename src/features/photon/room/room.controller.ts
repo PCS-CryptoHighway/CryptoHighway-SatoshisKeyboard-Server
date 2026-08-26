@@ -12,9 +12,9 @@ import {
   submitScore,
   mine,
 } from './room.service';
-import { AuthRequest } from '../../../../core/types/request';
-import { HttpError } from '../../../../core/types/error';
-import { listItemRequestSchema } from '../../../../core/types/schema';
+import { AuthRequest } from '../../../core/types/request';
+import { HttpError } from '../../../core/types/error';
+import { listItemRequestSchema } from '../../../core/types/schema';
 
 export const createRoomHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
@@ -24,6 +24,10 @@ export const createRoomHandler = async (req: AuthRequest, res: Response, next: N
       photonRoomId,
       items,
       actorNumber,
+      // Slug ROUTE'tan gelir (`roomRouterFor('minerift')`), gövdeden DEĞİL:
+      // istemcinin gönderdiği bir slug, oyuncuyu başka oyunun odasına
+      // sokabilirdi. Yol neyse oyun odur.
+      gameSlug: (req as AuthRequest & { gameSlug?: string }).gameSlug,
     };
     const room = await createRoom(command);
     res.status(201).json({ data: room });
