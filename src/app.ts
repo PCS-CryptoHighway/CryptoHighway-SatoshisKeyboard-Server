@@ -249,11 +249,22 @@ if (!LFA_ONLY_LAUNCH) {
   app.use('/trades', tradeRouter);
 }
 app.use('/store', storeRouter);
-// Photon mini-oyunlar (minerift/fightarena/mergefall) — client React Native; native
-// iOS launch app /photon'u ÇAĞIRMIYOR. minerift reward endpoint'i client-trusted:
-// usdMultiplier üst-sınırsız → sınırsız P1X mint + ApiKey rate-limit enforce edilmiyor
-// (audit CRITICAL). LFA-only launch'ta gate edilir; post-launch server-authoritative
-// scoring + bounds + rate-limit hardening sonrası re-enable (env LFA_ONLY_LAUNCH=false).
+// Photon mini-oyunlar (minerift/fightarena/mergefall) — client React Native;
+// native iOS launch app /photon'u ÇAĞIRMIYOR.
+//
+// 🔬 DENETİM NOTU 2026-08-27'DE ÖLÇÜLDÜ — YARISI BAYATTI, YARISI DOĞRUYDU:
+//   ✅ "usdMultiplier üst-sınırsız → sınırsız P1X mint" — KAPANMIŞ.
+//      `room.schema.ts` FAZ-0'da `max(10)` koydu; yorum onu hiç öğrenmedi.
+//   🔴 "ApiKey rate-limit enforce edilmiyor" — DOĞRUYDU. `rateLimitPerMin`
+//      şemada vardı, yönetim ucundan yazılabiliyordu ve middleware'de
+//      HİÇ OKUNMUYORDU (0 isabet). Bugün kapatıldı: `photon.ratelimit.ts`.
+//
+// ⚠ Bayat bir denetim notu, denetimsizlikten pahalıdır: bir sonraki tur onu
+// kaynak sayıp KAPANMIŞ işe gider ([[feedback_karar_kaydi_once]]).
+//
+// KALAN GERÇEK AÇIK: skorlama hâlâ istemci-güvenli (`submit-score`/`mine`
+// istemcinin bildirdiği değeri alır). LFA-only launch'ta gate KALIR;
+// re-enable için sunucu-otoriter skorlama ön koşuldur (env LFA_ONLY_LAUNCH=false).
 if (!LFA_ONLY_LAUNCH) {
   app.use('/photon', photonRouter);
 }

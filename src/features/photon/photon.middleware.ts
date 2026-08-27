@@ -3,6 +3,7 @@ import prisma from '../../core/config/db';
 import crypto from 'crypto';
 import { ErrorCode, HttpError } from '../../core/types/error';
 import logger from '../../core/config/logger';
+import { hizSiniriUygula } from './photon.ratelimit';
 const calculateSaltLookup = (rawKey: string): string => {
   return crypto.createHash('sha256').update(rawKey).digest('hex').slice(0, 16);
 };
@@ -65,6 +66,31 @@ export const validateApiKey = (requiredScopes: string[], apiKeyName: string) => 
           'Forbidden: Missing required scopes',
           undefined,
           ErrorCode.FORBIDDEN_REQUEST,
+        );
+      }
+
+      // Adım 4.5: HIZ SINIRI (2026-08-27)
+      //
+      // 🔴 `rateLimitPerMin` şemada VARDI, yönetim ucundan yazılabiliyordu ve
+      // BURADA HİÇ OKUNMUYORDU — yani sınır bir niyet beyanıydı. Ve bu, P1X
+      // BASAN bir uçta: miktar `usdMultiplier` ile sınırlıydı (FAZ-0) ama
+      // FREKANS sınırsızdı. Küçük ödülü çok kez almak, büyük ödülü bir kez
+      // almakla aynı kapıya çıkar.
+      //
+      // ⚠ SIRA ÖNEMLİ: scope'tan SONRA (yetkisiz istek sayaca girmesin),
+      // iş yapılmadan ÖNCE (reddedilen istek ödül üretmesin).
+      const hiz = await hizSiniriUygula(apiKey.id, apiKey.rateLimitPerMin);
+      if (!hiz.izin) {
+        logger.warn('apikey.rate.limited', {
+          apiKeyId: apiKey.id,
+          limit: apiKey.rateLimitPerMin,
+          kaynak: hiz.kaynak,
+        });
+        throw new HttpError(
+          429,
+          'Rate limit exceeded',
+          undefined,
+          ErrorCode.UNAUTHORIZED_REQUEST,
         );
       }
 
