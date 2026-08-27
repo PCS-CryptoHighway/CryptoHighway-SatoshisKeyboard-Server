@@ -387,13 +387,26 @@ sapma** buldu. İkisi (`promotionalText` en-US + tr) **2026-08-22'de yazıldı**
 altında** ve onay gelir gelmez yazılmalı:
 
 ```
-[en-US] name      CryptoHighway               →  CryptoHighway: Trade Sim Game
-[en-US] subtitle  Billionaire Simulation      →  Real prices. Real discipline.
-[en-US] keywords  crypto game,trade sim,…     →  crypto,bitcoin,paper trading,…
-[tr]    name      CryptoHighway               →  CryptoHighway: Borsa Oyunu
-[tr]    subtitle  Billionaire Simulation      →  Gerçek fiyat, gerçek disiplin
-[tr]    keywords  kripto oyun,borsa oyunu,…   →  kripto,bitcoin,simülasyon,…
+[en-US] name        CryptoHighway               →  CryptoHighway: Trade Sim Game
+[en-US] subtitle    Train Your Mind             →  Real prices. Real discipline.
+[en-US] keywords    crypto game,trade sim,…     →  crypto,bitcoin,paper trading,…
+[en-US] description (eski gövde)                →  spec gövdesi
+[tr]    name        CryptoHighway               →  CryptoHighway: Borsa Oyunu
+[tr]    subtitle    Billionaire Simulation ⚠    →  Gerçek fiyat, gerçek disiplin
+[tr]    keywords    kripto oyun,borsa oyunu,…   →  kripto,bitcoin,simülasyon,…
+[tr]    description (eski gövde)                →  spec gövdesi
 ```
+
+🔬 **YENİDEN ÖLÇÜLDÜ 2026-08-28 — VE BU BLOK YARISI BAYATMIŞ:**
+· **`[en-US] subtitle` artık `Billionaire Simulation` DEĞİL, `Train Your Mind`.**
+  Yani yasak ifade İngilizcede çoktan gitmiş; bu satır onu hâlâ orada
+  sanıyordu. Bayat bir "acil" satırı, gerçek acili gölgeler.
+· 🔴 **AMA `[tr] subtitle` HÂLÂ `Billionaire Simulation`** — Reader'ın 24
+  yasak listesindeki ifade, canlı, **Türkçede**. Acil olan bu.
+· Fark **6 değil 8 alan** (iki `description` da sapıyor).
+· `asc-apply-metadata.ts` kuru koşumu: **şimdi yazılabilir 0 · inceleme
+  bitince 8**. Yani bu kalem BENDE DEĞİL, **APPLE'DA** — onay/ret gelene
+  kadar hiçbir el onu yazamaz.
 
 🔴 **NEDEN ACİL — İKİ SEBEP:**
 
@@ -1870,6 +1883,59 @@ npx tsx -e "import p from './src/core/config/db'; (async()=>{ \
 ### BANA NE SÖYLE
 
 (a) mı (b) mi. (a) dersen: hangi görev tipi hangi güne.
+
+---
+
+## 🔬 §4p · **SANA YAZDIKLARIMIN ÇOĞU SENİN DEĞİLMİŞ** — yetki taraması (2026-08-28)
+
+> **The Reader:** *"sen yapabilir misin dediklerini"*
+
+Yedi kalemi *"sende"* diye yazmıştım. Tek tek ölçüldü ve **ikisi yanlış
+atanmış, biri kimsede değil** çıktı. Bu, bu deponun kayıtlı asimetrisi:
+devraldığım kalemleri yönlendiriyorum, **kendi ürettiklerimi yönlendirmiyorum**
+([[feedback_route_at_birth]]).
+
+| Kalem | Ölçüm | Gerçek sahibi |
+|---|---|---|
+| ASC **TR ekran görüntüleri** | 6 kare **diskte HAZIR** (1320×2868) · ASC **409 "Can't Create Screenshot Set while In Review"** (2026-08-15 kaydı) · komut yazılı | 🔴 **APPLE** — sende değil. Yanlış yazmışım |
+| ASC **metadata (8 alan)** | `asc-apply-metadata` kuru koşumu: **şimdi yazılabilir 0 · inceleme bitince 8** | 🔴 **APPLE** — sende değil |
+| **1.2 `WAITING_FOR_REVIEW`** | inceleme kuyruğu | **KİMSEDE DEĞİL** |
+| **`PHOTON_ENABLED`** | iOS istemcisi **YOK** (`.swift`te `/photon` çağıran dosya 0) | 🔒 **BEN TUTUYORUM** — *yüzeysiz uç açılmaz*, kendi kuralım |
+| **`CLASH_ENABLED`** | build 253'te Clash **0 dosya** ⇒ reviewer etkilenmez · iOS sabiti kapalı ⇒ tek başına flip **görünür bir şey değiştirmez** · mod tam, sıralama musluğu kapalı | ⚠ **BENDE — ama PROD YAZIMI**, onayın gerekiyor |
+| **`FIGHTARENA_ENABLED`** | zincir **canlı ve erişilebilir** (Activity → GamesHub → DŌJŌ) · 5 kata **kodda** (seed gerekmez) · içerik tam · ⚠ **üç yüzeyin cilası HÂLÂ ölçülmedi** | ⚠ **BENDE — ölçüm de prod bayrak yazımı istiyor** |
+| **TALEP-05/47 cihaz oturumu** | fiziksel iPhone + Release + FPS HUD | ✅ **SENDE, gerçek** |
+| **AdMob** | runbook'un kendi hükmü: *"bugün bir eksik değil — reklam hattı zaten kapalı ve gelir için gerekmiyor"* | ✅ **SENDE ama ACİL DEĞİL** |
+
+### 🔴 SENDEN GEREKEN TEK ŞEY: İKİ BAYRAK İÇİN "EVET"
+
+Prod bayrak yazımı bende **araç düzeyinde engelli** (canlı veri mutasyonu).
+Komutlar hazır ve **geri alınabilir** (tek satır).
+
+⚠ **ÖNERİM KÖRLEMESİNE AÇMAK DEĞİL — ÖNCE TEK HESABA AÇMAK.** `allowUserIds`
+mekanizması var: bayrak **yalnız bir test hesabına** açılır (`user1`,
+2026-04-13 seed hesabı), ben yüzeylerin karesini alırım, cila ölçülür, sonra
+herkese açma kararı **kanıtla** verilir. Kimse maruz kalmaz.
+
+```bash
+ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app
+cd /home/ubuntu/CryptoHighwayServer && set -a && . ./.env && set +a
+node -e "
+const {PrismaClient}=require('@prisma/client');const p=new PrismaClient();
+const UID='F3xLm3AhTncUsA47nyO4F8kQaU43'; // user1 — seed hesabı
+Promise.all(['CLASH_ENABLED','FIGHTARENA_ENABLED'].map(key=>p.featureFlag.upsert({
+  where:{key},
+  update:{enabled:true,rolloutPercent:0,payload:{allowUserIds:[UID]}},
+  create:{key,enabled:true,rolloutPercent:0,payload:{allowUserIds:[UID]},
+          description:'ÖLÇÜM — yalnız user1; cila ölçülene kadar herkese kapalı'}
+}))).then(r=>r.forEach(x=>console.log('FLAG:',x.key,x.enabled,'pct',x.rolloutPercent)))
+ .finally(()=>p.\$disconnect());"
+```
+
+**GERİ ALMA (aynı kalıp, tek satır):** `update:{enabled:false,payload:null}`.
+
+**BANA NE SÖYLE:** *"bayrakları aç"* — karesini alır, cilayı ölçer, herkese
+açma kararını kanıtla veririm. Ya da *"doğrudan herkese aç"* dersen ölçüm
+adımını atlarım (ama o zaman cila ölçülmemiş kalır ve bunu yazarım).
 
 ---
 
