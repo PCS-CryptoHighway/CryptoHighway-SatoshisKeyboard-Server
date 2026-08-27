@@ -1077,6 +1077,66 @@ export const listMyRoomInvites = async (userId: string) => {
  * olduğunu söylemiyorsa bir duvardır.
  */
 /**
+ * ÇAĞIRANIN AKTİF ODASI — **çıkmazı kapatan uç.**
+ *
+ * 🔴 NEDEN VAR, ÖLÇÜLDÜ (2026-08-28, bayrak açıldıktan sonra): oyuncu bir rift
+ * açıp ekrandan çıkıyor, geri döndüğünde ekran yine *"RIFT AÇ"* diyordu —
+ * çünkü istemcinin kendi odasını BULMA YOLU YOKTU. Basınca sunucu haklı
+ * olarak **409 "Host already has an active room"** dönüyordu ve oyuncu ne
+ * olduğunu anlamadan bir duvara çarpıyordu. Kural doğruydu, ÇIKIŞ yoktu
+ * (alert sözleşmesinin ta kendisi: her kapı ilerleten bir yol taşımalı).
+ *
+ * ⚠ `GET /rooms` bu işi GÖREMEZ: `room/READ` izni istiyor ve o izin sıradan
+ * oyuncuda yok — yani "kendi odamı gör" bir yönetim ucunun arkasındaydı.
+ *
+ * ⚠ YOKSA `null`, 404 DEĞİL: "odan yok" bir HATA değil, geçerli bir durum.
+ * 404 döndürseydi istemci her açılışta bir hata yolu koşardı.
+ *
+ * ⚠ EV SAHİBİ **VE** KATILIMCI: rift co-op; davetle giren oyuncu da o odaya
+ * dönebilmeli. Yalnız `hostId` sorsaydım davetliler yine çıkmazda kalırdı.
+ */
+/**
+ * "Aktif oda" tanımı — **TEK YERDE.**
+ *
+ * 🔴 `createRoom`ın 409 kapısı bu kümeyi kullanıyor. Burada ayrı bir liste
+ * yazsaydım (`WAITING` gibi olmayan bir durumla) iki kural ayrışırdı: kapı
+ * "aktif odan var" der, kurtarma ucu "yok" derdi — ve oyuncu çıkmazda kalırdı,
+ * tam da bu ucun kapatmak için var olduğu çıkmazda
+ * ([[feedback_muhur_kapsami_tiptir]]).
+ */
+const AKTIF_ODA_DURUMLARI = { notIn: [RoomStatus.CANCELLED, RoomStatus.FINISHED] };
+
+export const getMyActiveRoom = async (userId: string) => {
+  const evSahibi = await prisma.room.findFirst({
+    where: { hostId: userId, status: AKTIF_ODA_DURUMLARI },
+    select: getRoomSelect,
+  });
+  if (evSahibi) {
+    const { _count, ...gorunum } = evSahibi as typeof evSahibi & { _count?: unknown };
+    void _count;
+    return gorunum;
+  }
+
+  const katilim = await prisma.participant.findFirst({
+    where: { userId, status: ParticipantStatus.ACTIVE },
+    select: { photonRoomId: true },
+  });
+  if (!katilim) return null;
+
+  const oda = await prisma.room.findFirst({
+    where: {
+      photonRoomId: katilim.photonRoomId,
+      status: AKTIF_ODA_DURUMLARI,
+    },
+    select: getRoomSelect,
+  });
+  if (!oda) return null;
+  const { _count, ...gorunum } = oda as typeof oda & { _count?: unknown };
+  void _count;
+  return gorunum;
+};
+
+/**
  * BİR ODANIN RIFT DURUMU — **istemci hesaplamaz, OKUR.**
  *
  * 🔴 NEDEN VAR: oda görünümü yalnız `depth` taşıyordu. Ekranın *"bu derinlikte

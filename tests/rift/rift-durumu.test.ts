@@ -16,7 +16,7 @@ import prisma from '../../src/core/config/db';
 import { resetDatabase } from '../utils/resetDatabase';
 import { seed } from '../seed/seed.start';
 import { photonSeed } from '../photon/seed/photon.start';
-import { getRiftState } from '../../src/features/photon/room/room.service';
+import { getRiftState, getMyActiveRoom } from '../../src/features/photon/room/room.service';
 import { direnc, ANAHTAR_DERINLIKLERI } from '../../src/features/photon/rift/rift.config';
 import { derinlikHesapla } from '../../src/features/photon/rift/rift.engine';
 import { MINE_COOLDOWN_MS } from '../../src/features/photon/room/room.config';
@@ -126,5 +126,47 @@ describe('rift durumu ucu', () => {
     const sonra = await getRiftState(ODA, a);
     expect(sonra.pooled).toBe(once.pooled - 5);
     expect(sonra.activePlayers).toBe(1);
+  });
+});
+
+/**
+ * ÇAĞIRANIN AKTİF ODASI — çıkmazı kapatan uç (2026-08-28)
+ *
+ * 🔴 BAYRAK AÇILDIKTAN SONRA ÖLÇÜLDÜ: oyuncu rift açıp ekrandan çıkıyor, geri
+ * döndüğünde ekran yine "RIFT AÇ" diyordu ve basınca **409** yiyordu. Kural
+ * doğruydu, ÇIKIŞ yoktu.
+ */
+describe('çağıranın aktif odası', () => {
+  it('🔴 VAKUM: aktif oda VARSA döner', async () => {
+    await odaKur(0, 0);
+    const oda = await getMyActiveRoom(a);
+    expect(oda?.photonRoomId).toBe(ODA);
+  });
+
+  it('🔴 YOKSA `null` — 404 DEĞİL (odan yok bir hata değil, durum)', async () => {
+    await prisma.participant.deleteMany({});
+    await prisma.room.deleteMany({});
+    await expect(getMyActiveRoom(a)).resolves.toBeNull();
+  });
+
+  it('🔴 KATILIMCI DA DÖNEBİLİR — rift CO-OP, davetli çıkmazda kalmaz', async () => {
+    await odaKur(0, 0); // a ev sahibi, b katılımcı
+    const odaB = await getMyActiveRoom(b);
+    expect(odaB?.photonRoomId).toBe(ODA);
+    expect(odaB?.hostId).toBe(a); // b ev sahibi değil ama odasını buluyor
+  });
+
+  it('🔴 AKTİFLİK TANIMI `createRoom` KAPISIYLA AYNI — iki kural ayrışamaz', async () => {
+    await odaKur(0, 0);
+    // Kapının aktif saydığı her durumda kurtarma ucu da odayı BULMALI.
+    for (const durum of ['ACTIVE', 'RUNNING', 'SCORED'] as const) {
+      await prisma.room.updateMany({ where: { photonRoomId: ODA }, data: { status: durum } });
+      expect((await getMyActiveRoom(a))?.photonRoomId).toBe(ODA);
+    }
+    // Ve kapının aktif SAYMADIĞI durumlarda bulMAMALI.
+    for (const durum of ['CANCELLED', 'FINISHED'] as const) {
+      await prisma.room.updateMany({ where: { photonRoomId: ODA }, data: { status: durum } });
+      expect(await getMyActiveRoom(a)).toBeNull();
+    }
   });
 });

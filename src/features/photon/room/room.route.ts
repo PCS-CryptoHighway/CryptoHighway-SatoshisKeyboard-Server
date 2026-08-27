@@ -15,6 +15,7 @@ import {
   listMyRoomInvitesHandler,
   listMyRiftKeysHandler,
   getRiftStateHandler,
+  getMyActiveRoomHandler,
 } from './room.controller';
 
 import {
@@ -121,6 +122,18 @@ router.get('/invites', listMyRoomInvitesHandler);
  * Express `keys` dizesini bir oda id'si sanardı ve uç sessizce 404 dönerdi).
  */
 router.get('/keys', listMyRiftKeysHandler);
+/**
+ * @openapi
+ * /rooms/mine:
+ *   get:
+ *     summary: Çağıranın aktif odası (yoksa null)
+ *     tags: [Photon Rooms]
+ *     responses:
+ *       200: { description: Oda ya da null }
+ */
+// ⚠ `/:id`DEN ÖNCE — yoksa Express `mine` dizesini bir oda id'si sanar ve uç
+// sessizce 404 döner. `/keys` ve `/queue` emsalleriyle aynı tuzak.
+router.get('/mine', getMyActiveRoomHandler);
 router.post(
   '/invites/:inviteId/decline',
   validator(declineRoomInviteRequestSchema),
