@@ -262,9 +262,24 @@ app.use('/store', storeRouter);
 // ⚠ Bayat bir denetim notu, denetimsizlikten pahalıdır: bir sonraki tur onu
 // kaynak sayıp KAPANMIŞ işe gider ([[feedback_karar_kaydi_once]]).
 //
-// KALAN GERÇEK AÇIK: skorlama hâlâ istemci-güvenli (`submit-score`/`mine`
-// istemcinin bildirdiği değeri alır). LFA-only launch'ta gate KALIR;
-// re-enable için sunucu-otoriter skorlama ön koşuldur (env LFA_ONLY_LAUNCH=false).
+// ✅ SKORLAMA ARTIK SUNUCU-OTORİTER (2026-08-27) — yukarıdaki "kalan açık"
+// kapandı ve bu satır ölçümle güncellendi, yoksa bir sonraki tur kapanmış
+// işe giderdi:
+//   · `mine`        → çarpanların DÖRDÜ de odadan; bekleme süresi atomik
+//                     koşullu yazımla; ödül eylemi YAPANIN
+//   · `submit-score`→ `personalScore` sunucunun saydığı `comboCount`,
+//                     süre `runningAt`ten; istemci sözleşmesinde skor YOK
+//
+// 🔴 VE BİR MUSLUK KAPANDI: `mine` ödülü `base × N` hesaplayıp N oyuncunun
+// HEPSİNE yatırıyordu ⇒ saniyede `base × N³` (ölçüldü: N=3'te **27×** solo).
+// Bekleme süresi oyuncu başına olduğu için kadro büyüdükçe küpleniyordu ve
+// musluğun anahtarı bedavaydı (misafir girişi canlı · `photonRoomId`yi
+// istemci seçiyor · `joinRoom`da davet kapısı yok).
+//
+// ⚠ GATE YİNE DE KALIYOR ve bu bir KARAR: rift çekirdeği (derinlik kademesi ·
+// ölçekli direnç · anahtar/ödül) henüz YOK — açılmamış bir sistem yüzey
+// olamaz. Ve `joinRoom` hâlâ yalnız `photonRoomId` istiyor: davet/gizlilik
+// kapısı re-enable'ın ön koşuludur (env LFA_ONLY_LAUNCH=false).
 if (!LFA_ONLY_LAUNCH) {
   app.use('/photon', photonRouter);
 }

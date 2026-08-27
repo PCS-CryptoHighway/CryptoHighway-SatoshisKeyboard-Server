@@ -695,6 +695,10 @@ export const mine = async (cmd: unknown) => {
         throw new HttpError(404, 'Room not found.');
       }
 
+      // ⚠ Bu artık bir ÖDEME girdisi DEĞİL, bir tutarlılık kontrolü:
+      // yukarıdaki `where` zaten çağıranın ACTIVE katılımcı olmasını
+      // şart koşuyor, yani sayı 1'in altına düşemez. Düşerse veri
+      // tutarsızdır ve sessizce ödeme yapmaktansa patlamak doğrudur.
       const activePlayerCount = room.players.length;
       if (activePlayerCount === 0) {
         throw new HttpError(400, 'NO_ACTIVE_PLAYERS');
@@ -753,16 +757,43 @@ export const mine = async (cmd: unknown) => {
       const baseReward = TIER_BASE_REWARD_USD[odaTier] ?? TIER_BASE_REWARD_USD.TIER_1;
       const dimensionMultiplier = room.dimension === 2 ? new Decimal(2) : new Decimal(1);
 
-      const rewardPerPlayer = baseReward.mul(activePlayerCount).mul(dimensionMultiplier);
+      // ═══ 🔴 PARTİ BÜYÜKLÜĞÜ PARA ÇARPMAZ (2026-08-27) ══════════════════
+      //
+      // Buradaki iki satır birlikte bir MUSLUKTU ve ölçüldü:
+      //
+      //     rewardPerPlayer = base × N × dim          ← N ile çarpılıyordu
+      //     room.players.map(p => depositFunds(p, …)) ← ve N oyuncuya
+      //
+      // ⇒ çağrı başına `base × N²`. Bekleme süresi OYUNCU başına olduğu için
+      // aynı saniyede N oyuncunun N'i de çağırabiliyor ⇒ saniyede
+      // **`base × N³`**. Testle ölçüldü: N=3'te toplam **27×** solo.
+      //
+      // ⚠ Ve musluğun anahtarı BEDAVA: misafir girişi %100 canlı,
+      // `photonRoomId`yi İSTEMCİ seçiyor, `joinRoom` davet/gizlilik denetimi
+      // taşımıyor. "Dört oyuncu" bulmak sosyal bir iş değil, dört hesap.
+      //
+      // 🔬 VE BU BİR TASARIM KARARI DEĞİLDİ: çarpanın hiçbir yorumu, hiçbir
+      // testi, hiçbir commit gerekçesi yoktu — `f4a7a05`in taşıdığı, kimsenin
+      // sorgulamadığı bir satırdı. Sessizdi: bakiye artışı "co-op bonusu"
+      // gibi görünür ([[feedback_olcek_sessiz_yuvarlar]] kardeşi — para
+      // YARATILIYOR ve bunu kimse söylemiyor).
+      //
+      // ═══ KURAL: GELİR EYLEMİ İZLER, KADROYU DEĞİL ═════════════════════
+      // Bir madencilik = bir birim; onu YAPAN alır. Bu, oyunun kendi
+      // kanonunun aynısı: LFA'da sıralama çiğ dokunuştur (`scoreBN += 1n`,
+      // item çarpanı yok) ve Clash'te deste iki oyuncuda da aynıdır.
+      // Sahip olunan şey (item · hesap · arkadaş) geliri çarpmaz.
+      //
+      // ⚠ CO-OP'UN SEBEBİ SİLİNMİYOR, YERİ DEĞİŞİYOR: birlikte oynamanın
+      // karşılığı rift'in KENDİ içeriğinden gelir (paylaşık derinlik ·
+      // anahtar · ölçekli direnç) — bir ödeme çarpanından değil. O içerik
+      // M5'in işi ve bunun ÜSTÜNE kurulacak.
+      //
+      // ⚠ Bölerek dağıtmak (`base / N`) REDDEDİLDİ: asimetrik yuvarlama
+      // para yaratır/yok eder. Bölme yok.
+      const odul = baseReward.mul(dimensionMultiplier);
 
-      await Promise.all(
-        room.players.map(player =>
-          depositFunds(tx, {
-            userId: player.userId,
-            amount: rewardPerPlayer,
-          }),
-        ),
-      );
+      await depositFunds(tx, { userId: parsed.userId, amount: odul });
     });
 
     logger.info('photon.rooms.mine.success', {
