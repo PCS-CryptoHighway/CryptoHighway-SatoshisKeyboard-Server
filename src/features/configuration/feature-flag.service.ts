@@ -55,6 +55,21 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
   // Clash (M4) — rekabetçi kart maçı. Bu deponun kuralı: açılmamış sistem
   // yüzey olamaz. Kapalı doğar; uçlar mount olsa da bayraksız kullanılamaz.
   { key: 'CLASH_ENABLED', description: 'Clash — rekabetçi kart maçı (6 tur · 3 alan · bahis sıralama puanı)' },
+  // 🔴 PHOTON — VE BU SATIR BİR EŞLEŞTİRME KUSURUNU ÇÖZÜYOR (2026-08-27).
+  //
+  // `/photon` (mini-oyunlar: minerift · fightarena · mergefall) ile
+  // `/offers` + `/trades` + `/v3/exchange` (P2P, GERÇEK-KRİPTO `ONCHAIN_IN`)
+  // TEK anahtara bağlıydı: `LFA_ONLY_LAUNCH`. Yani Reader mini-oyunları
+  // açmak istese **gerçek-kripto yolunu da açmak zorundaydı** — iki tamamen
+  // farklı risk, tek düğme. `LFA_ONLY_LAUNCH`ın kendi yorumu o düğmenin
+  // varlık sebebini P2P ban riski diye yazıyor; mini-oyun o riskin parçası
+  // DEĞİL. Ayırmak gevşetme değil DARALTMADIR.
+  //
+  // ⚠ DAVRANIŞ DEĞİŞMİYOR: bayrak `false` doğar, uçlar 404 döner — bugünkü
+  // hâlin aynısı. Değişen tek şey, açılışın artık P2P'yi beraberinde
+  // GETİRMEMESİ ve istemcinin geliştirme sırasında bayrağı açabilmesi
+  // (Clash'in inşa edilme yolu birebir buydu).
+  { key: 'PHOTON_ENABLED', description: 'Photon mini-oyunlar (MineRift rift · DŌJŌ · MergeFall) — P2P/ONCHAIN yolundan AYRI kapı' },
   // 🔴 QUESTS_ENABLED BU LİSTEDE YOKTU — ve TERS YÖNDEN bulundu (2026-08-27).
   //
   // FIGHTARENA aynı kusurun düz yönüydü: seed'de var, prod'da yok. Bu onun

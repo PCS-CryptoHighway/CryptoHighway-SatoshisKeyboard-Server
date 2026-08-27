@@ -51,13 +51,34 @@ const APP_TS = path.join(process.cwd(), 'src/app.ts');
 const GATE_ARKASI_MOUNTLAR = [
   "app.use('/offers'",
   "app.use('/trades'",
-  "app.use('/photon'",
   "app.use('/v3/exchange'",
   "app.use('/v3/prompts'",
 ] as const;
 
 /** Gate arkasındaki uçların KANONİK yol kümesi (B yönü — geri kontrol). */
-const GATE_ARKASI_YOLLAR = ['/offers', '/photon', '/trades', '/v3/exchange', '/v3/prompts'];
+const GATE_ARKASI_YOLLAR = ['/offers', '/trades', '/v3/exchange', '/v3/prompts'];
+
+/**
+ * 🔴 `/photon` BU LİSTEDEN ÇIKARILDI (2026-08-27) — VE BU BİR GEVŞETME DEĞİL.
+ *
+ * Listenin kendi kuralı: *"buraya bir uç eklemek/çıkarmak BİLİNÇLİ bir
+ * karardır"*. Karar ve gerekçesi:
+ *
+ * `LFA_ONLY_LAUNCH` bu dosyanın kendi yorumuna göre P2P ban riski için var
+ * (`/offers` + `/trades` ONCHAIN_IN · `/v3/exchange` P1X alım-satımı ·
+ * `/v3/prompts` "LLM var" izlenimi). `/photon` bunların HİÇBİRİ değil —
+ * mini-oyun. İkisi tek düğmedeyken Reader mini-oyunu açmak istese
+ * **gerçek-kripto yolunu da açmak zorundaydı**. Ayırmak DARALTMADIR.
+ *
+ * ⚠ VE KAPI ZAYIFLAMADI, YER DEĞİŞTİRDİ: aşağıdaki test `/photon`un artık
+ * kendi bayrağıyla (`PHOTON_ENABLED`, kapalı doğar ⇒ 404) kapılı olduğunu
+ * iddia ediyor. Bu iddia olmadan "env kapısından çıkarma" sessizce
+ * "kapısız bırakma"ya dönüşebilirdi.
+ */
+const PHOTON_KAPI_KANIT = {
+  mount: "app.use('/photon', photonRouter);",
+  rota: 'src/features/photon/photon.route.ts',
+} as const;
 
 /**
  * Yorumları söker. Emsal: tests/reward/cift-odeme-sinifi.test.ts `kodu_ayikla`.
@@ -205,5 +226,30 @@ describe('LFA_ONLY_LAUNCH — gated uçlar gerçekten gate arkasında', () => {
       expect(gateArkasiYollar(bozuk)).not.toEqual(GATE_ARKASI_YOLLAR);
       expect(gateArkasiYollar(bozuk)).not.toContain('/offers');
     });
+  });
+});
+
+describe('photon kendi bayrağıyla kapılı (LFA_ONLY_LAUNCH’tan AYRI)', () => {
+  const app = kodu_ayikla(fs.readFileSync(APP_TS, 'utf8'));
+  const rota = kodu_ayikla(
+    fs.readFileSync(path.join(process.cwd(), PHOTON_KAPI_KANIT.rota), 'utf8'),
+  );
+
+  it('🔴 /photon KOŞULSUZ mount — ama env gate bloklarının DIŞINDA', () => {
+    expect(app).toContain(PHOTON_KAPI_KANIT.mount);
+    // Gate bloklarının içinde OLMAMALI (yoksa iki kapı, biri gizli).
+    const bloklar = (app.match(/if \(!LFA_ONLY_LAUNCH\) \{[\s\S]*?\n\}/g) ?? []).join('\n');
+    expect(bloklar).not.toContain("app.use('/photon'");
+  });
+
+  it('🔴 VE KAPISIZ DEĞİL: router bayrak kapısını HER alt yoldan önce koşar', () => {
+    expect(rota).toContain('router.use(photonBayragi)');
+    const kapi = rota.indexOf('router.use(photonBayragi)');
+    for (const yol of ["'/key'", "'/minerift'", "'/fightarena'", "'/mergefall'"]) {
+      expect(rota.indexOf(yol)).toBeGreaterThan(kapi);
+    }
+    // Kapalıyken 404 — 403 olmaz (varlığı ifşa eder).
+    expect(rota).toContain("404, 'Photon not available'");
+    expect(rota).not.toContain("403, 'Photon not available'");
   });
 });

@@ -146,13 +146,18 @@ describe('Çift ödeme sınıfı — taze okuma bir kilit değildir', () => {
   });
 
   it('GATE ARKASI İSTİSNALAR HÂLÂ GATE ARKASINDA — açılırsa nöbet onları geri getirir', () => {
-    // ⚠ BU TESTİN İLK HÂLİ TABANDA KIRMIZIYDI ve sebebi kendi kusuruydu:
-    // `indexOf('if (!LFA_ONLY_LAUNCH)')` İLK eşleşmeyi buluyordu, oysa
-    // dosyada İKİ tane var (offers/trades bloğu ve photon bloğu) ve
-    // aradığımız ikincisiydi. `indexOf` "bir tane var" varsayar; kural
-    // yapısal olmalı — mount'tan GERİYE doğru kendi bloğunu bul.
+    // 🔴 ÖLÇTÜĞÜ UÇ DEĞİŞTİ (2026-08-27) — ve sebebi bir KARAR, bir gevşetme
+    // değil. Bu test `/photon`u ölçüyordu; `/photon` artık `LFA_ONLY_LAUNCH`
+    // yerine KENDİ bayrağıyla kapılı (`PHOTON_ENABLED`, kapalı doğar ⇒ 404).
+    // Gerekçe: `LFA_ONLY_LAUNCH`ın varlık sebebi P2P ban riski
+    // (`/offers`+`/trades` ONCHAIN_IN); mini-oyun o riskin parçası değil ve
+    // ikisi tek düğmedeyken mini-oyunu açmak gerçek-kripto yolunu da açardı.
+    //
+    // ⚠ NÖBET ZAYIFLAMADI: ölçüm `/offers`a taşındı — o, gate'in KORUMASI
+    // GEREKEN uçların ta kendisi. `/photon`un kendi kapısı ayrıca
+    // `tests/app/lfa-only-mount.test.ts`te çivili.
     const app = kodu_ayikla(fs.readFileSync(path.join(process.cwd(), 'src/app.ts'), 'utf-8'));
-    const mount = app.indexOf("app.use('/photon'");
+    const mount = app.indexOf("app.use('/offers'");
     expect(mount).toBeGreaterThan(-1);
 
     // Mount'tan geriye: dengeyi bozan ilk açık `{`i bul (kendi bloğunun açılışı).

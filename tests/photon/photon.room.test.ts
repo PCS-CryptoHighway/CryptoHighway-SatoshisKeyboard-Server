@@ -18,6 +18,7 @@ process.env.LFA_ONLY_LAUNCH = 'false';
 import request from 'supertest';
 import { signInTestUser } from '../../src/utils/firebaseRestApi';
 import { seed } from '../seed/seed.start';
+import prisma from '../../src/core/config/db';
 import { resetDatabase } from '../utils/resetDatabase';
 import { photonSeed } from './seed/photon.start';
 
@@ -42,6 +43,13 @@ beforeAll(async () => {
   await resetDatabase();
   await seed();
   await photonSeed();
+  // ⚠ BAYRAK TESTTE AÇIK — çünkü bu dosya SİSTEMİ ölçüyor. Kapalı hâli ayrı
+  // bir dosyada çivili (`tests/photon/bayrak-kapisi.test.ts`). Clash emsali.
+  await prisma.featureFlag.upsert({
+    where: { key: 'PHOTON_ENABLED' },
+    update: { enabled: true, rolloutPercent: 100 },
+    create: { key: 'PHOTON_ENABLED', enabled: true, rolloutPercent: 100, description: 'test' },
+  });
   hostUser = await signInTestUser('host@cryptohighway.com', 'Test1234!');
   participantUser1 = await signInTestUser('participant1@cryptohighway.com', 'Test1234!');
   participantUser2 = await signInTestUser('participant2@cryptohighway.com', 'Test1234!');

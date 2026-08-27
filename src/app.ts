@@ -93,7 +93,11 @@ app.set('trust proxy', 1);
 // ETag kapalı → her istek 200 + tam gövde. Payload'lar küçük, trafik düşük.
 app.set('etag', false);
 
-// LFA-only launch: çekirdek-dışı/gated trading endpoint'leri (p2p/exchange/photon) mount edilmez.
+// LFA-only launch: çekirdek-dışı/gated TİCARET uçları mount edilmez
+// (p2p/exchange/prompts). ⚠ `photon` 2026-08-27'de BU LİSTEDEN ÇIKTI —
+// mini-oyun P2P ban riskinin parçası değil; kendi bayrağıyla kapılı
+// (`PHOTON_ENABLED`). Bu satır güncellenmeseydi bir sonraki tur onu kaynak
+// sayıp yanlış kapıyı arardı ([[feedback_karar_kaydi_once]]).
 // GÜVENLİ DEFAULT (audit HIGH): gate VARSAYILAN OLARAK AÇIK — yalnızca env AÇIKÇA
 // 'false' ise kapanır. Böylece env tanımsız/yanlış değerdeyse P2P (gerçek-kripto
 // ONCHAIN_IN) yanlışlıkla canlıya çıkmaz (ban riski). Post-launch re-enable için
@@ -296,13 +300,23 @@ app.use('/store', storeRouter);
 // istemcinin çağırmadığı uçlar açılırdı — deponun kuralı: *açılmamış sistem
 // yüzey olamaz*, ve tersi de doğru: **yüzeysiz uç açılmaz.**
 //
-// 🔒 AÇILIŞ READER-EL: `LFA_ONLY_LAUNCH=false` bir env değişikliğidir ve
-// LANSMAN DURUŞUNU değiştirir — inceleme sırasındaki bir yapının maruz
-// yüzeyini genişletir. Kod tarafı hazır; karar Reader'ın (Clash bayrağıyla
-// aynı sınıf).
-if (!LFA_ONLY_LAUNCH) {
-  app.use('/photon', photonRouter);
-}
+// 🔴 KAPI DEĞİŞTİ — VE BU BİR GEVŞETME DEĞİL, BİR AYRIŞTIRMA (2026-08-27).
+//
+// `/photon` (mini-oyunlar) `LFA_ONLY_LAUNCH`a bağlıydı; o env değişkeni ise
+// `/offers` + `/trades` + `/v3/exchange`i de kapatıyor ve KENDİ YORUMU varlık
+// sebebini *"P2P (gerçek-kripto ONCHAIN_IN) yanlışlıkla canlıya çıkmasın —
+// ban riski"* diye yazıyor. Yani iki tamamen farklı risk TEK düğmedeydi:
+// Reader mini-oyunları açmak istese **gerçek-kripto yolunu da açardı**.
+//
+// ⇒ `/photon` artık DAİMA mount edilir ve kendi bayrağıyla kapılıdır
+// (`PHOTON_ENABLED`, kapalı doğar ⇒ tüm alt yollar **404**). Davranış
+// bugünküyle AYNI; değişen tek şey açılışın P2P'yi beraberinde getirmemesi
+// ve istemcinin geliştirme sırasında bayrağı açabilmesi — Clash'in inşa
+// edilme yolu birebir buydu.
+//
+// ⚠ P2P/exchange/prompts kapıları DOKUNULMADAN duruyor (aşağıda ve yukarıda).
+// 🔒 AÇILIŞ READER-EL kalır: bayrağı çevirmek bir ürün kararıdır.
+app.use('/photon', photonRouter);
 app.use('/friends', friendRouter);
 // SOHBET MODERASYONU — App Store 1.2 (UGC) zorunlu üçlüsünün HTTP yarısı.
 // Mesaj WS'ten gider; rapor/engelleme buradan, çünkü ikisi de tam olarak
