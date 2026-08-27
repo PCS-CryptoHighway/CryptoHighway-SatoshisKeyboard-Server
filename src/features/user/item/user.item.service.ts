@@ -78,6 +78,22 @@ export async function getUserItems(req: ListItemRequest, userId: string, locale?
         // Veteran yaldızlama (kozmetik — kullanımla kazanılır, satılamaz).
         masteryCount: userItem.masteryCount,
         gildedAt: userItem.gildedAt ? userItem.gildedAt.toISOString() : null,
+        /**
+         * 🔴 KÖKEN İSTEMCİYE GÖNDERİLİR (M3, 2026-08-27) — ve sebebi bir
+         * KÖRLÜKTÜR.
+         *
+         * `origin: 'PURCHASE'` bir kopya hediye/takas/ilan EDİLEMEZ
+         * (GEREK-1353, kapı `transferUserItem`in içinde). Ama istemci bu
+         * alanı GÖRMÜYORDU: oyuncu hediye edilemeyecek bir nesneyi seçer,
+         * gönderir ve ancak o zaman reddedilirdi. Kural doğru, ama oyuncu
+         * kuralı ancak ÇARPINCA öğrenir.
+         *
+         * ⚠ Bu bir yetki değil bir GÖRÜNÜRLÜK alanı: karar yine sunucuda.
+         * İstemci onu yalnız "bu kalem gri" demek için kullanır; hiçbir
+         * kapıyı istemciye taşımaz ([[feedback_cast_iddiadir]] kardeşi —
+         * istemcinin bildiği şey bir iddiadır, kapı değil).
+         */
+        origin: userItem.origin,
       }),
     });
 
