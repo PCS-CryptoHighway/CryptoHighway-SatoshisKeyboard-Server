@@ -55,6 +55,18 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
   // Clash (M4) — rekabetçi kart maçı. Bu deponun kuralı: açılmamış sistem
   // yüzey olamaz. Kapalı doğar; uçlar mount olsa da bayraksız kullanılamaz.
   { key: 'CLASH_ENABLED', description: 'Clash — rekabetçi kart maçı (6 tur · 3 alan · bahis sıralama puanı)' },
+  // 🔴 QUESTS_ENABLED BU LİSTEDE YOKTU — ve TERS YÖNDEN bulundu (2026-08-27).
+  //
+  // FIGHTARENA aynı kusurun düz yönüydü: seed'de var, prod'da yok. Bu onun
+  // AYNASI: **prod'da CANLI** (`enabled:true`, questler görünüyor) ama seed
+  // listesinde yok ⇒ yeni bir ortam kurulsa quest sistemi KARANLIK doğar ve
+  // kimse sebebini bulamaz.
+  //
+  // ⚠ Ve kendi türetme yöntemim onu KAÇIRDI: `'QUESTS_ENABLED'` tırnaklı
+  // dizesini arayan bir tarama `flags.QUESTS_ENABLED?.enabled` property
+  // erişimini görmez ([[feedback_yokluk_iddiasi]] — "YOK" demek KAPSAM +
+  // YÖNTEM kanıtı ister). Nöbet iki biçimi de tarar.
+  { key: 'QUESTS_ENABLED', description: 'FAZ-2 Quest board — günlük/haftalık görevler' },
 ];
 
 async function loadAllFlags(): Promise<FlagRow[]> {
