@@ -38,6 +38,7 @@ import {
   kartBul,
   macıCoz,
   CLASH_HAVUZ,
+  CLASH_BASLANGIC_PUANI,
   alanEtkileri,
   alanAcikMi,
   CLASH_ALANLAR,
@@ -396,28 +397,103 @@ type SayacAlani = (typeof SAYAC_ALANLARI)[number];
  * 🔴 TABAN 0: sıralama sıfırın ALTINA inmez. İnseydi kaybeden oyuncu geri
  * dönemeyeceği bir çukura düşerdi — TME'nin "0'a düşmek yok" kardeşi.
  */
-async function sıralamaYaz(
+/**
+ * Bir oyuncunun sıralama satırını GARANTİ ET — yoksa başlangıç payıyla doğur.
+ *
+ * ⚠ `ON CONFLICT DO NOTHING`: satır varsa DOKUNULMAZ. `upsert` ile yazsaydım
+ * mevcut puanı başlangıca geri döndürürdüm — sessiz bir sıfırlama.
+ */
+async function sıraSatiriniGarantiEt(
   tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
   userId: string,
-  delta: number,
+): Promise<void> {
+  await tx.$executeRawUnsafe(
+    `INSERT INTO "ClashRank" ("userId", "points", "updatedAt")
+     VALUES ($1, $2::int, NOW())
+     ON CONFLICT ("userId") DO NOTHING`,
+    userId,
+    CLASH_BASLANGIC_PUANI,
+  );
+}
+
+/** Sayaç sütununu bir artır (puana DOKUNMAZ). */
+async function sayacArtir(
+  tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+  userId: string,
   alan: SayacAlani,
 ): Promise<void> {
   // ⚠ Sütun adı parametreleştirilemez; bu yüzden KAPALI KÜMEDEN doğrulanır.
-  // Doğrulama olmadan bir gün bir çağrı yeri dışarıdan ad taşırsa SQL enjeksiyonu
-  // doğardı — bugün öyle bir çağrı yok, ama kapı bugünden duruyor.
+  // Doğrulama olmadan bir gün bir çağrı yeri dışarıdan ad taşırsa SQL
+  // enjeksiyonu doğardı — bugün öyle bir çağrı yok, ama kapı bugünden duruyor.
   if (!SAYAC_ALANLARI.includes(alan)) {
     throw new HttpError(500, 'Invalid rank counter', undefined, 'CLASH_BAD_COUNTER');
   }
   await tx.$executeRawUnsafe(
-    `INSERT INTO "ClashRank" ("userId", "points", "${alan}", "updatedAt")
-     VALUES ($1, GREATEST(0, $2::int), 1, NOW())
-     ON CONFLICT ("userId") DO UPDATE SET
-       "points"    = GREATEST(0, "ClashRank"."points" + $2::int),
-       "${alan}"   = "ClashRank"."${alan}" + 1,
-       "updatedAt" = NOW()`,
+    `UPDATE "ClashRank"
+        SET "${alan}" = "ClashRank"."${alan}" + 1, "updatedAt" = NOW()
+      WHERE "userId" = $1`,
     userId,
-    delta,
   );
+}
+
+/**
+ * 🔴 SIRALAMA TRANSFERİ — **puan YARATILAMAZ.**
+ *
+ * İlk yazımım kazanana koşulsuz `+bahis` veriyor, kaybedenden
+ * `GREATEST(0, puan - bahis)` düşüyordu. Yani kaybedenin VERDİĞİ, kazananın
+ * ALDIĞINDAN az olabiliyordu ve fark YOKTAN doğuyordu. Herkes 0 puanla
+ * başladığı için bu bir kenar durum değil KURAL'dı: merdivendeki her puan
+ * böyle üretilirdi ([[feedback_olcek_sessiz_yuvarlar]] — asimetrik bir taban,
+ * asimetrik bir yuvarlama gibi, para yaratır).
+ *
+ * ⚠ VE ÖLÇÜLEBİLİR BİR MUSLUKTU: sıfır puanlı bir hesabı tekrar tekrar yenmek
+ * merdiveni SINIRSIZ şişirir; misafir girişi canlı olduğu için kurbanlık
+ * hesabın maliyeti sıfır. `mine` musluğunun kardeşi — orada P1X basılıyordu,
+ * burada oyunun kendi tezi basılırdı: *"sıralama satın alınamaz"*.
+ *
+ * 🔒 KİLİT, OKU-DEĞİŞTİR-YAZ DEĞİL: kaybedenin satırı `FOR UPDATE` ile
+ * KİLİTLENİR. PostgreSQL varsayılanı READ COMMITTED ve orada kayıp-güncelleme
+ * serbesttir — aynı oyuncunun iki maçı yakın anda kapanırsa ikisi de aynı
+ * puanı okur ve ikincisi birincinin transferini SİLER
+ * ([[feedback_koruma_zamanlamaya_birakilmaz]]).
+ */
+async function sıralamaTransferi(
+  tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+  kazananId: string,
+  kaybedenId: string,
+  bahisMiktari: number,
+  kaybedenAlani: SayacAlani,
+): Promise<number> {
+  await sıraSatiriniGarantiEt(tx, kazananId);
+  await sıraSatiriniGarantiEt(tx, kaybedenId);
+
+  const kilitli = await tx.$queryRawUnsafe<{ points: number }[]>(
+    `SELECT "points" FROM "ClashRank" WHERE "userId" = $1 FOR UPDATE`,
+    kaybedenId,
+  );
+  const kaybedenPuani = kilitli[0]?.points ?? 0;
+
+  // 🔴 TRANSFER EDİLEN MİKTAR: kaybedenin GERÇEKTEN verebildiği kadar.
+  const transfer = Math.max(0, Math.min(bahisMiktari, kaybedenPuani));
+
+  await tx.$executeRawUnsafe(
+    `UPDATE "ClashRank"
+        SET "points" = "ClashRank"."points" - $2::int, "updatedAt" = NOW()
+      WHERE "userId" = $1`,
+    kaybedenId,
+    transfer,
+  );
+  await tx.$executeRawUnsafe(
+    `UPDATE "ClashRank"
+        SET "points" = "ClashRank"."points" + $2::int, "updatedAt" = NOW()
+      WHERE "userId" = $1`,
+    kazananId,
+    transfer,
+  );
+
+  await sayacArtir(tx, kazananId, 'wins');
+  await sayacArtir(tx, kaybedenId, kaybedenAlani);
+  return transfer;
 }
 
 /**
@@ -484,16 +560,19 @@ async function macıKapatTx(
 
   if (berabere) {
     // ⚠ Berabere sıralamaya DOKUNMAZ. Bir tarafa vermek bahsi haksız kılardı.
-    await sıralamaYaz(tx, c.playerAId, 0, 'draws');
-    await sıralamaYaz(tx, c.playerBId, 0, 'draws');
+    // Ama satır DOĞAR ve sayaç artar: oynanmış bir maç merdivende görünmeli.
+    await sıraSatiriniGarantiEt(tx, c.playerAId);
+    await sıraSatiriniGarantiEt(tx, c.playerBId);
+    await sayacArtir(tx, c.playerAId, 'draws');
+    await sayacArtir(tx, c.playerBId, 'draws');
     return;
   }
 
-  await sıralamaYaz(tx, kazananId as string, stake, 'wins');
-  await sıralamaYaz(
+  await sıralamaTransferi(
     tx,
+    kazananId as string,
     kaybedenId as string,
-    -stake,
+    stake,
     zorla?.cekilme ? 'retreats' : 'losses',
   );
 }

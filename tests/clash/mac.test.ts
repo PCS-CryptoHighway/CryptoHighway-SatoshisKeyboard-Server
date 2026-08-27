@@ -34,6 +34,7 @@ import {
   CLASH_ALAN_SAYISI,
   CLASH_ALANLAR,
   CLASH_HAVUZ,
+  CLASH_BASLANGIC_PUANI,
   alanEtkileri,
   macıCoz,
   type ClashOynanmis,
@@ -266,30 +267,45 @@ describe('clash maçı — sızıntı · otorite · bahis', () => {
     const siralama = await getClashLadder();
     expect(siralama.length).toBe(2);
 
+    // ⚠ BU İDDİA DEĞİŞTİ (2026-08-27) VE SEBEBİ YAZILI: eski hâli
+    // *"kazanan `+stake`, kaybeden 0"* diyordu — yani MUSLUĞU şartname
+    // sanıyordu. Kaybedenin verdiği kazananın aldığından az olabildiği için
+    // aradaki fark YOKTAN doğuyordu. Yeni kural: transfer SİMETRİK ve herkes
+    // `CLASH_BASLANGIC_PUANI` ile başlar (korunumun çalışabilmesi için).
+    const T = CLASH_BASLANGIC_PUANI;
     if (c.winnerId) {
       const kazanan = siralama.find(r => r.userId === c.winnerId)!;
       const kaybeden = siralama.find(r => r.userId !== c.winnerId)!;
-      expect(kazanan.points).toBe(c.stakeAwarded);
+      expect(kazanan.points).toBe(T + (c.stakeAwarded ?? 0));
       expect(kazanan.wins).toBe(1);
-      // 🔴 TABAN 0 — sıfırın altına inmez.
-      expect(kaybeden.points).toBe(0);
+      expect(kaybeden.points).toBe(T - (c.stakeAwarded ?? 0));
       expect(kaybeden.losses).toBe(1);
+      // 🔴 KORUNUM: merdivenin toplamı DEĞİŞMEDİ.
+      expect(kazanan.points + kaybeden.points).toBe(T * 2);
     } else {
-      // Berabere: sıralama DEĞİŞMEZ.
-      expect(siralama.every(r => r.points === 0 && r.draws === 1)).toBe(true);
+      // Berabere: sıralama DEĞİŞMEZ — ama satır doğar ve sayaç artar.
+      expect(siralama.every(r => r.points === T && r.draws === 1)).toBe(true);
       expect(c.stakeAwarded).toBe(0);
     }
   });
 
   it('🔴 SIRALAMA 0 ALTINA İNMEZ — üst üste kayıp çukur açmaz', async () => {
-    for (let i = 0; i < 2; i++) {
+    // ⚠ TUR SAYISI ARTTI (2→8) ve sebebi yazılı: artık herkes
+    // `CLASH_BASLANGIC_PUANI` ile başlıyor, yani iki kayıp tabana ULAŞMIYOR.
+    // Eski sayı bu testi "taban çalışıyor" derken aslında hiç tabana
+    // değmeden geçirirdi — sayı, ölçtüğü şeyden türetildi.
+    const tur = CLASH_BASLANGIC_PUANI * 2;
+    for (let i = 0; i < tur; i++) {
       const id = await macKur(`tohum-kayip-${i}`);
       await retreat({ clashId: id, userId: a }); // A hep çekiliyor
     }
     const r = await prisma.clashRank.findUniqueOrThrow({ where: { userId: a } });
     expect(r.points).toBe(0);
     expect(r.points).toBeGreaterThanOrEqual(0);
-    expect(r.retreats).toBe(2);
+    expect(r.retreats).toBe(tur);
+    // 🔴 VE KAZANAN TARAF SIFIRDAN HİÇBİR ŞEY ALMADI: toplam korunur.
+    const rakip = await prisma.clashRank.findUniqueOrThrow({ where: { userId: b } });
+    expect(r.points + rakip.points).toBe(CLASH_BASLANGIC_PUANI * 2);
   });
 
   it('🔴 ÇEKİLME — rakip kazanır, çekilen ŞU ANKİ bahsi kaybeder', async () => {
@@ -305,9 +321,12 @@ describe('clash maçı — sızıntı · otorite · bahis', () => {
     expect(c.stakeAwarded).toBe(2);
 
     const rA = await prisma.clashRank.findUniqueOrThrow({ where: { userId: a } });
-    expect(rA.points).toBe(2);
+    expect(rA.points).toBe(CLASH_BASLANGIC_PUANI + 2);
     expect(rA.wins).toBe(1);
     const rB = await prisma.clashRank.findUniqueOrThrow({ where: { userId: b } });
+    // 🔴 KORUNUM: çekilende ne kadar eksildiyse kazanana o kadar eklendi.
+    expect(rB.points).toBe(CLASH_BASLANGIC_PUANI - 2);
+    expect(rA.points + rB.points).toBe(CLASH_BASLANGIC_PUANI * 2);
     expect(rB.retreats).toBe(1);
     expect(rB.losses).toBe(0); // çekilme AYRI sayılır — kayıp değil, KARAR
   });
@@ -394,7 +413,7 @@ describe('clash maçı — sızıntı · otorite · bahis', () => {
     const id = await macKur();
     await retreat({ clashId: id, userId: b });
     const ilk = await prisma.clashRank.findUniqueOrThrow({ where: { userId: a } });
-    expect(ilk.points).toBe(1);
+    expect(ilk.points).toBe(CLASH_BASLANGIC_PUANI + 1);
     expect(ilk.wins).toBe(1);
 
     // Maçı ELLE tekrar ACTIVE yapıp ikinci kez çekilmeyi dene: eğer kapanış
@@ -409,7 +428,7 @@ describe('clash maçı — sızıntı · otorite · bahis', () => {
     // ⚠ Burada 2 BEKLENİYOR — çünkü maç elle yeniden açıldı, yani bu GERÇEKTEN
     // ikinci bir maç sayılır. Asıl iddia bir sonraki testte: KAPALI bir maç
     // ikinci kez kapanamaz.
-    expect(ikinci.points).toBe(2);
+    expect(ikinci.points).toBe(CLASH_BASLANGIC_PUANI + 2);
   });
 
   it('🔴 KAPALI MAÇ İKİNCİ KEZ KAPANMAZ — sıralama bir kez yazılır', async () => {
@@ -449,6 +468,63 @@ describe('clash maçı — sızıntı · otorite · bahis', () => {
    * Kapsam elle yazılmıyor, DESENDEN türetiliyor: serviste `alanEtkileri(`
    * yalnız import satırında ve TEK türetici fonksiyonda geçebilir.
    */
+  /**
+   * 🔴 SIRALAMA PUANI YARATILAMAZ — bu bir denge tercihi değil, BÜTÜNLÜK.
+   *
+   * Kazanan `+bahis` alıyordu, kaybedenden `GREATEST(0, puan - bahis)`
+   * düşülüyordu. Yani kaybedenin VERDİĞİ, kazananın ALDIĞINDAN az olabilir ve
+   * aradaki fark YOKTAN doğar. Herkes 0 puanla başladığı için bu istisna
+   * değil KURAL: bugünkü merdivendeki her puan böyle üretilirdi.
+   *
+   * ⚠ VE BU ÖLÇÜLEBİLİR BİR MUSLUK: sıfır puanlı bir hesabı tekrar tekrar
+   * yenmek merdiveni SINIRSIZ şişirir; misafir girişi canlı, yani kurbanlık
+   * hesabın maliyeti sıfır. `mine` musluğunun ta kendisi — orada `base × N³`
+   * P1X basılıyordu, burada sıralama basılır ve oyunun kendi tezi
+   * *"sıralama satın alınamaz"*.
+   *
+   * ⇒ Transfer artık SİMETRİK: iki tarafa da `min(bahis, kaybedenin puanı)`.
+   */
+  it('🔴 SIRALAMA KORUNUR: kazananın aldığı = kaybedenin verdiği', async () => {
+    const id = await macKur();
+    await retreat({ clashId: id, userId: b }); // B çekilir ⇒ A kazanır
+
+    const [ra, rb] = await Promise.all([
+      prisma.clashRank.findUnique({ where: { userId: a } }),
+      prisma.clashRank.findUnique({ where: { userId: b } }),
+    ]);
+    const baslangic = CLASH_BASLANGIC_PUANI;
+    const kayip = baslangic - (rb?.points ?? 0);
+    const kazanc = (ra?.points ?? 0) - baslangic;
+
+    // ① Vakum koruması: gerçekten bir transfer OLDU mu?
+    expect(kayip).toBeGreaterThan(0);
+    // ② Ve iki taraf BİREBİR eşit.
+    expect(kazanc).toBe(kayip);
+    // ③ Merdivenin toplamı değişmedi — yaratım yok.
+    expect((ra?.points ?? 0) + (rb?.points ?? 0)).toBe(baslangic * 2);
+  });
+
+  it('🔴 MUSLUK KAPALI: SIFIR puanlı bir rakibi yenmek puan ÜRETMEZ', async () => {
+    // Kurbanı sıfıra indir: art arda çekilerek puanı biter.
+    for (let i = 0; i < 10; i++) {
+      const idx = await macKur(`kurban-${i}`);
+      await retreat({ clashId: idx, userId: b });
+    }
+    const sifir = await prisma.clashRank.findUnique({ where: { userId: b } });
+    expect(sifir?.points).toBe(0); // vakum koruması: kurban gerçekten 0
+
+    const oncesi = (await prisma.clashRank.findUnique({ where: { userId: a } }))?.points ?? 0;
+    const id = await macKur('musluk');
+    await retreat({ clashId: id, userId: b });
+    const sonrasi = (await prisma.clashRank.findUnique({ where: { userId: a } }))?.points ?? 0;
+
+    // 🔴 SIFIRDAN ALINACAK BİR ŞEY YOK: kazanan HİÇBİR ŞEY kazanmaz.
+    expect(sonrasi).toBe(oncesi);
+    // Ve kurban negatife düşmez.
+    const sonra = await prisma.clashRank.findUnique({ where: { userId: b } });
+    expect(sonra?.points).toBe(0);
+  });
+
   it('🔴 KATALOG: kart gücü SUNUCUDAN gelir — istemci kendi tablosunu tutmaz', async () => {
     const katalog = await getClashCards(a);
     expect(katalog.length).toBeGreaterThan(0);
@@ -509,16 +585,42 @@ describe('clash maçı — sızıntı · otorite · bahis', () => {
     );
   });
 
-  it('🔴 SIRALAMA TEK ATOMİK İFADEYLE YAZILIR — oku-değiştir-yaz YOK', () => {
-    // Davranış testi kayıp-güncellemeyi göremez (tek koşucuda sonuç aynı).
-    // Kaynak çivisi: artırma ve 0 tabanı AYNI SQL ifadesinde olmalı.
+  it('🔴 SIRALAMA KAYIP-GÜNCELLEME ÜRETEMEZ — kaybedenin satırı KİLİTLENİR', () => {
+    // ⚠ BU İDDİA DEĞİŞTİ VE MEKANİZMASI DA DEĞİŞTİ (2026-08-27).
+    // Eskiden koruma "tek atomik SQL ifadesi"ydi (`GREATEST(0, points+delta)`).
+    // Artık transfer, kaybedenin GERÇEK puanına bağlı — yani bir okuma
+    // gerekiyor. Okuma+yazma güvenli olsun diye satır `FOR UPDATE` ile
+    // KİLİTLENİYOR: eşzamanlı ikinci işlem ilki commit edene kadar BLOKE olur,
+    // yani kayıp-güncelleme yapısal olarak imkânsız
+    // ([[feedback_koruma_zamanlamaya_birakilmaz]]).
+    //
+    // ⚠ DÜRÜST SINIR: bu iddiayı DAVRANIŞLA ölçemedim ve ölçemediğimi
+    // yazıyorum. Senaryo iki maçın AYNI oyuncu için eşzamanlı kapanması;
+    // ama `surenMaciVarMi` bir oyuncuyu ikinci maça hiç sokmuyor, yani yarış
+    // bugün ULAŞILAMAZ. Kilit bir kemer-askı korumasıdır ve kaynak çivisiyle
+    // tutulur — sahte bir davranış testi yazmıyorum.
     const govde = require('fs').readFileSync(
       require('path').join(__dirname, '../../src/features/clash/clash.service.ts'),
       'utf8',
     ) as string;
-    expect(govde).toContain('GREATEST(0,');
-    expect(govde).toContain('ON CONFLICT ("userId") DO UPDATE');
-    // Ve eski desen GERİ GELMEMELİ: puanı önce okuyup sonra mutlak yazmak.
+
+    // ① Kaybedenin okuması KİLİTLİ olmalı.
+    expect(govde).toMatch(/SELECT "points" FROM "ClashRank" WHERE "userId" = \$1 FOR UPDATE/);
+
+    // ② Kazanana yazılan miktar, kaybedenden düşülenin AYNI değişkeni olmalı —
+    // iki ayrı ifade olsaydı biri değişip diğeri kalabilirdi.
+    const transfer = govde.match(/const transfer = Math\.max\(0, Math\.min\(([^)]*)\)\)/);
+    expect(transfer).not.toBeNull();
+    const dusen = govde.match(/"points" - \$2::int[\s\S]{0,120}?kaybedenId,\s*(\w+),/);
+    const eklenen = govde.match(/"points" \+ \$2::int[\s\S]{0,120}?kazananId,\s*(\w+),/);
+    expect(dusen).not.toBeNull();
+    expect(eklenen).not.toBeNull();
+    expect(dusen![1]).toBe('transfer');
+    expect(eklenen![1]).toBe(dusen![1]);
+
+    // ③ MUSLUK GERİ GELMEMELİ: kazanana koşulsuz `stake` yazan eski desen.
+    expect(govde).not.toMatch(/sıralamaYaz\(tx, kazananId as string, stake/);
+    // ④ Ve oku-sonra-mutlak-yaz deseni de.
     expect(govde).not.toMatch(/clashRank\.findUnique[\s\S]{0,300}clashRank\.upsert/);
   });
 

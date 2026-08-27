@@ -56,6 +56,27 @@ export const CLASH_TABAN_BAHIS = 1;
 /** Bahis her yükseltmede İKİYE katlanır; iki kez yükseltilebilir ⇒ 1 → 2 → 4. */
 export const CLASH_AZAMI_KATLAMA = 2;
 
+/**
+ * BAŞLANGIÇ SIRALAMA PUANI — **türetilmiş, uydurulmuş değil**.
+ *
+ * Değer, azami bahsin ta kendisi: `CLASH_TABAN_BAHIS * 2^CLASH_AZAMI_KATLAMA`
+ * (= `bahis(CLASH_AZAMI_KATLAMA)` = 4). Yani her oyuncu merdivene **tam bir
+ * azami-bahis maçı** yukarıdan başlar.
+ *
+ * 🔴 NEDEN SIFIR OLAMAZ — ve bu bir denge tercihi değil BÜTÜNLÜK meselesi:
+ * transfer artık simetrik (`min(bahis, kaybedenin puanı)`), yani herkes 0'dan
+ * başlasaydı ilk maçta transfer edilecek HİÇBİR ŞEY olmaz ve merdiven
+ * sonsuza dek 0'da donardı. Başlangıç payı, korunumun çalışabilmesi için
+ * gereken tek şeydir.
+ *
+ * ⚠ Ve toplam DENETLENEBİLİR olur: merdivenin toplam puanı daima
+ * `CLASH_BASLANGIC_PUANI × ClashRank SATIR sayısı`dır — "oyuncu sayısı"
+ * değil, çünkü satır ancak ilk maç kapanınca doğar. Bir gün bu eşitlik
+ * bozulursa bir yerde puan YARATILMIŞ demektir; ölçülebilir bir bütünlük
+ * iddiası, ve neredeyse-doğru bir iddia yanlış bir iddiadır.
+ */
+export const CLASH_BASLANGIC_PUANI = CLASH_TABAN_BAHIS * 2 ** CLASH_AZAMI_KATLAMA;
+
 /** Üç alan — oyunun kendi piyasaları, uydurma yer adı YOK. */
 export const CLASH_ALANLAR = ['BTC', 'ETH', 'SOL'] as const;
 export type ClashAlan = (typeof CLASH_ALANLAR)[number];
