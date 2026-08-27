@@ -3,6 +3,7 @@ import logger from '../core/config/logger';
 import { parse } from 'url';
 import admin from '../core/config/firebase';
 import { publisher, PubSubEvent, subscriber } from '../core/config/redis';
+import { CLASH_CHANNEL, type ClashDurtu } from '../features/clash/clash.socket';
 import { handleChatSend, handleChatHistory, chatKovaTemizle } from '../features/chat/chat.socket';
 import { ActiveMission, ActiveMissionCloseReason } from '@prisma/client';
 import { closeActiveMission } from '../features/leverage/activeMission/activeMission.service';
@@ -708,6 +709,24 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
         logger.error(`Redis activeMissions:change parse error: ${String(e)}`);
       }
     });
+    // ═══ CLASH DÜRTÜ KANALI (M4e) ══════════════════════════════════════
+    // ⚠ ABONELİK FİLTRESİ YOK ve bu KASITLI: dürtü yalnız maçın İKİ tarafına
+    // yayınlanıyor (`clashDurtIkisi`), yani hedefleme YAYIN NOKTASINDA yapılı.
+    // Burada ikinci bir `ws.subscriptions.has(...)` kapısı koysaydım, istemci
+    // abone olmayı unuttuğunda olay SESSİZCE düşerdi — ve o sessizlik, "abone
+    // oldum ama hiç mesaj gelmiyor" sınıfının ta kendisidir.
+    await subscriber.subscribe(CLASH_CHANNEL, message => {
+      try {
+        const evt = JSON.parse(message) as PubSubEvent<ClashDurtu>;
+        const uid = evt?.payload?.userId;
+        if (!uid) return;
+        sendToClient(uid, { type: 'clash:changed', payload: evt.payload });
+      } catch (e) {
+        logger.error(`WS clash durtu parse: ${String(e)}`);
+      }
+    });
+    logger.info(`WS: subscribed ${CLASH_CHANNEL}`);
+
     logger.info(`WS: subscribed ${POSITION_CHANGE_CHANNEL}`);
 
     await subscriber.subscribe(PCS_UPDATE_CHANNEL, message => {

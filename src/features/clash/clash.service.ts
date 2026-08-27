@@ -22,6 +22,7 @@
  * Bu olmasaydı çekilmek bir seçenek değil yalnız bir kayıp olurdu ve modun
  * kalbi olan karar (*devam mı, çekil mi*) hiç doğmazdı.
  */
+import { clashDurt, clashDurtIkisi } from './clash.socket';
 import prisma from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
 import { isBlockedEitherWay } from '../chat/chat.service';
@@ -250,6 +251,30 @@ export async function submitTurn(input: {
   });
 
   const sonrasi = await macGetir(c.id);
+
+  // 🔴 YAYIN TRANSACTION'IN **DIŞINDA** ve bu kasıtlı: içeriden yayınlasaydım
+  // geri alınan (rollback) bir turu haber vermiş olurdum — olmayan bir gerçek.
+  // Buradaki `sonrasi` zaten COMMIT SONRASI okunmuş durumdur.
+  if (acildi) {
+    clashDurtIkisi(c.playerAId, c.playerBId, {
+      clashId: c.id,
+      reason: sonrasi.status === 'COMPLETED' ? 'completed' : 'turnRevealed',
+      turn: sonrasi.turn,
+      status: sonrasi.status,
+    });
+  } else {
+    // ⚠ YALNIZ RAKİBE. Kendi teslimini haber vermek gürültüdür — istemci onu
+    // zaten HTTP cevabından biliyor.
+    const rakip = c.playerAId === input.userId ? c.playerBId : c.playerAId;
+    clashDurt({
+      userId: rakip,
+      clashId: c.id,
+      reason: 'opponentSubmitted',
+      turn: sonrasi.turn,
+      status: sonrasi.status,
+    });
+  }
+
   return { turn: sonrasi.turn, revealed: acildi, status: sonrasi.status };
 }
 
@@ -291,6 +316,14 @@ export async function raiseStake(input: {
   });
 
   logger.info('clash.raised', { clashId: c.id, userId: input.userId, raises: sonuc.raises });
+  // Bahis rakibin KARARINI değiştirir (çekilme bedeli yükseldi) — görmesi şart.
+  clashDurt({
+    userId: c.playerAId === input.userId ? c.playerBId : c.playerAId,
+    clashId: c.id,
+    reason: 'raised',
+    turn: sonuc.turn,
+    status: sonuc.status,
+  });
   return { raises: sonuc.raises, stake: bahis(sonuc.raises) };
 }
 
@@ -326,6 +359,15 @@ export async function retreat(input: {
   });
 
   logger.info('clash.retreat', { clashId: c.id, userId: input.userId, lost: stake });
+  // ⚠ İKİSİNE BİRDEN: kazanan tarafın maçı BİTTİĞİNİ öğrenmesi, kaybedenin
+  // öğrenmesinden daha kritik — o taraf hiçbir eylem yapmadan sonuç aldı ve
+  // haber gitmezse ekranda süresiz "sıra rakipte" bekler.
+  clashDurtIkisi(c.playerAId, c.playerBId, {
+    clashId: c.id,
+    reason: 'completed',
+    turn: c.turn,
+    status: 'COMPLETED',
+  });
   return { status: 'COMPLETED', lost: stake };
 }
 

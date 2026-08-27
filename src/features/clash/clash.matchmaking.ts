@@ -15,6 +15,7 @@ import prisma from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
 import logger from '../../core/config/logger';
 import { createClash } from './clash.service';
+import { clashDurtIkisi } from './clash.socket';
 import { CLASH_TABAN_BAHIS, CLASH_AZAMI_KATLAMA } from './clash.engine';
 
 /**
@@ -169,6 +170,16 @@ export async function matchmakeOnce(
       // bir maç üretirdi.
       await prisma.clash.update({ where: { id: c.id }, data: { status: 'ACTIVE' } });
       kurulan.push({ clashId: c.id, a: a.userId, b: eş.userId });
+      // 🔴 KANALIN EN DEĞERLİ OLAYI. Kuyruğa giren oyuncu, eşleşmenin NE ZAMAN
+      // olacağını bilemez — dürtü olmadan tek yolu yoklamaktır ve yoklama hem
+      // pil hem sunucu yakar, hem de "kaç saniyede bir?" sorusunun doğru
+      // cevabı yoktur. Burada olay ANINDA gider.
+      clashDurtIkisi(a.userId, eş.userId, {
+        clashId: c.id,
+        reason: 'matched',
+        turn: 1,
+        status: 'ACTIVE',
+      });
       logger.info('clash.matchmaking.paired', { clashId: c.id, a: a.userId, b: eş.userId });
     } catch (err) {
       // ⚠ REDDEDİLEN ÇİFT KUYRUĞA GERİ KONUR — engelleme/bayrak gibi meşru
