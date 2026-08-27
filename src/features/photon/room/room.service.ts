@@ -31,6 +31,7 @@ import {
   kademeAcilabilirMi,
   yeniAnahtarlar,
 } from '../rift/rift.engine';
+import { ANAHTAR_DERINLIKLERI, direnc } from '../rift/rift.config';
 import { isBlockedEitherWay } from '../../chat/chat.service';
 import { ListItemRequest } from '../../../core/types/schema';
 import logger from '../../../core/config/logger';
@@ -1075,6 +1076,72 @@ export const listMyRoomInvites = async (userId: string) => {
  * neden olduğunu hiçbir yerden öğrenemezdi. Bir kapı, arkasında ne
  * olduğunu söylemiyorsa bir duvardır.
  */
+/**
+ * BİR ODANIN RIFT DURUMU — **istemci hesaplamaz, OKUR.**
+ *
+ * 🔴 NEDEN VAR: oda görünümü yalnız `depth` taşıyordu. Ekranın *"bu derinlikte
+ * direnç kaç"* ve *"sonraki anahtar hangi derinlikte"* diyebilmesi için
+ * `direnc()` ve `ANAHTAR_DERINLIKLERI` istemcide TEKRAR yazılırdı — kural iki
+ * yere bölünür ve denge ayarlandığı gün ekran bir sayı gösterip sunucu başka
+ * bir sayıyla hüküm verirdi ([[feedback_muhur_kapsami_tiptir]]).
+ *
+ * ⚠ Havuz TÜM aktif katılımcıların madenciliğidir — rift CO-OP: derinlik
+ * kadronun ORTAK ilerlemesidir, kişisel değil.
+ */
+export const getRiftState = async (photonRoomId: string, userId: string) => {
+  const room = await prisma.room.findUnique({
+    where: { photonRoomId },
+    select: { id: true, photonRoomId: true, status: true, depth: true, tier: true, dimension: true },
+  });
+  if (!room) throw new HttpError(404, 'Room not found.');
+
+  const [havuz, ben, katilimciSayisi] = await Promise.all([
+    prisma.participant.aggregate({
+      where: { photonRoomId, status: ParticipantStatus.ACTIVE },
+      _sum: { comboCount: true },
+    }),
+    prisma.participant.findFirst({
+      where: { photonRoomId, userId, status: ParticipantStatus.ACTIVE },
+      select: { comboCount: true, lastMinedAt: true },
+    }),
+    prisma.participant.count({
+      where: { photonRoomId, status: ParticipantStatus.ACTIVE },
+    }),
+  ]);
+
+  const havuzToplam = havuz._sum.comboCount ?? 0;
+  const rift = derinlikHesapla(havuzToplam);
+
+  // Sonraki anahtarın derinliği — motorun kendi tablosundan, elle değil.
+  const sonrakiAnahtarDerinligi =
+    Object.keys(ANAHTAR_DERINLIKLERI)
+      .map(Number)
+      .sort((x, y) => x - y)
+      .find(d => d > rift.derinlik) ?? null;
+
+  return {
+    photonRoomId: room.photonRoomId,
+    status: room.status,
+    tier: room.tier,
+    dimension: room.dimension,
+    /** Kadronun ORTAK derinliği. */
+    depth: rift.derinlik,
+    /** Bu derinliği geçmek için gereken toplam madencilik. */
+    resistance: direnc(rift.derinlik),
+    /** Bir sonraki derinliğe kalan. */
+    remaining: rift.sonrakineKalan,
+    /** Havuzun toplam madenciliği (kadro). */
+    pooled: havuzToplam,
+    /** Bu oyuncunun kendi katkısı — *"ne kadarı benden"*. */
+    yourMined: ben?.comboCount ?? 0,
+    activePlayers: katilimciSayisi,
+    /** Sonraki anahtar hangi derinlikte — yoksa `null` (uydurma yok). */
+    nextKeyDepth: sonrakiAnahtarDerinligi,
+    /** Madencilik bekleme süresi — istemci kendi sabitini TUTMAZ. */
+    mineCooldownMs: MINE_COOLDOWN_MS,
+  };
+};
+
 export const listMyRiftKeys = async (userId: string) => {
   const anahtarlar = await prisma.riftKey.findMany({
     where: { userId },

@@ -81,6 +81,17 @@ export async function hizSiniriUygula(
   rateLimitPerMin: number,
   simdiMs: number = Date.now(),
   sayac: PaylasikSayac = redisSayac,
+  /**
+   * Sayaç AD ALANI — varsayılan `apikey`, yani mevcut her çağrı BİT-BİREBİR
+   * aynı anahtarı üretir.
+   *
+   * 🔴 NEDEN VAR: birinci-taraf yolu kullanıcı KİMLİĞİYLE sınırlanıyor ve
+   * kullanıcı id'si ile API anahtarı id'si aynı ad alanını paylaşsaydı, bir
+   * kullanıcının id'si bir anahtarın id'siyle ÇAKIŞTIĞINDA ikisi aynı sayacı
+   * yerdi. Uzak bir ihtimal, ama sessiz: kimse 429'un neden geldiğini
+   * anlayamazdı.
+   */
+  adAlani: 'apikey' | 'user' = 'apikey',
 ): Promise<HizSonucu> {
   // 0 = sınır yok. Mevcut anahtarların davranışı DEĞİŞMEZ.
   if (!rateLimitPerMin || rateLimitPerMin <= 0) {
@@ -88,7 +99,7 @@ export async function hizSiniriUygula(
   }
 
   const pencere = Math.floor(simdiMs / 60_000);
-  const anahtar = `apikey:rate:${apiKeyId}:${pencere}`;
+  const anahtar = `${adAlani}:rate:${apiKeyId}:${pencere}`;
 
   try {
     const adet = await sayac.artir(anahtar);

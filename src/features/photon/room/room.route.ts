@@ -14,6 +14,7 @@ import {
   declineRoomInviteHandler,
   listMyRoomInvitesHandler,
   listMyRiftKeysHandler,
+  getRiftStateHandler,
 } from './room.controller';
 
 import {
@@ -207,6 +208,16 @@ router.get('/:id', getRoomHandler);
  *               $ref: '#/components/schemas/DataResponse'
  */
 router.get('/:id/participant', getParticipantHandler);
+/**
+ * @openapi
+ * /rooms/{id}/rift:
+ *   get:
+ *     summary: Odanın rift durumu (derinlik · direnç · kalan · sonraki anahtar)
+ *     tags: [Photon Rooms]
+ *     responses:
+ *       200: { description: Rift durumu }
+ */
+router.get('/:id/rift', getRiftStateHandler);
 
 /**
  * @openapi

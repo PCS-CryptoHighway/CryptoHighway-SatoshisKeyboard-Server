@@ -15,6 +15,7 @@ import {
   declineRoomInvite,
   listMyRoomInvites,
   listMyRiftKeys,
+  getRiftState,
 } from './room.service';
 import { AuthRequest } from '../../../core/types/request';
 import { HttpError } from '../../../core/types/error';
@@ -217,6 +218,24 @@ export const listMyRoomInvitesHandler = async (
 };
 
 /** Oyuncunun rift anahtarları + açabildiği kademeler. */
+/**
+ * Bir odanın rift durumu — derinlik · direnç · kalan · sonraki anahtar.
+ * ⚠ İstemci bu sayıları HESAPLAMAZ; hesaplasaydı kural iki yere bölünürdü.
+ */
+export const getRiftStateHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = req.user?.uid;
+    if (!userId) throw new HttpError(401, 'Unauthorized');
+    res.status(200).json({ data: await getRiftState(req.params.id, userId) });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const listMyRiftKeysHandler = async (
   req: AuthRequest,
   res: Response,
