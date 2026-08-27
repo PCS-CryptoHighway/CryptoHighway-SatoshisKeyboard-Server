@@ -786,6 +786,39 @@ Tek kelime yeter. Gerisini ölçer ve indiririm.
 > yasasına tabidir: üretilen her içerik bir **kazanım kanalına** bağlanır
 > (combo · ödül · zincir · streak · sıralama · quest · Pass · VIP · etkinlik).
 
+## 9 · ✅ **YETKİ DÜZELTMESİ — DÖRT KALEM ÖLÇÜLDÜ (2026-08-27)**
+
+> 🔴 **BU BÖLÜM 🔴 AÇIK DURUYORDU VE ÜÇ KALEMİ BAYATTI.** Karne onu her
+> turda basıyordu; proda sorulunca:
+>
+> | Kalem | Runbook | **PROD ÖLÇÜMÜ (2026-08-27)** |
+> |---|---|---|
+> | VIP Lifetime yetki | 🔴 açık | ✅ **BAYAT** — `tierLevel 99 · rol USER`; düzeltme inmiş |
+> | Sezon 2 `itemsJson` | *"100 kademenin 100'ü BOŞ"* | ✅ **BAYAT** — PREMIUM'un **29/50**'sinde item var (FREE 3/50) |
+> | `xpPerTier` 1000→400 | 🔴 açık | ⚖ **KAPANDI-KARARLA** ⤵ |
+> | §10-C izin kartı sırası | 🔴 açık | ⏳ yüzey işi, bende |
+>
+> ⚖ **`xpPerTier` — VE BU KALEM BENİ NEREDEYSE BİR KARARI İHLAL ETTİRİYORDU.**
+> Aktif `season_2` hâlâ 1000 (tavan 50.000; en iyi oyuncu 12.900 = tier 12/50)
+> ve düzeltmeye gidiyordum. `season-chain.service.ts` şunu YAZIYOR:
+> *"aktif sezonun ekonomisi CANLI BİR SÖZLEŞMEDİR… ortasında xpPerTier
+> düşürmek herkesi anında tier atlatır ⇒ kusur SCHEDULED sezonda kapatılır."*
+> Kalem KAPALIYDI, runbook'un 🔴'sı bayattı ([[feedback_karar_kaydi_once]]).
+> ⇒ `season_2`ye DOKUNULMADI. `season_3` zaten 400.
+>
+> 🔴 **AMA KARARIN MEKANİZMA YARISI EKSİKTİ — ve o indi (2026-08-27):**
+> `xpPerTier` **DÖRT YERDE** yaşıyordu ve üçü ayrışmıştı (`seed-season` 1000 ·
+> `seed-season-2` 1000 · `seed-season-3` **400** · DB varsayılanı 1000). Yani
+> kusur bir kez ELLE düzeltilmişti ve dört ayrı yerden yeniden doğabiliyordu.
+> **VE DAHA KÖTÜSÜ:** seeder'ların `update` dalı `xpPerTier`/`maxTier`/pencereyi
+> KOŞULSUZ yazıyordu — `npx tsx scripts/seed-season-2.ts` komutunu bugün koşan
+> biri, ÖDEMELİ premium müşterisi olan CANLI sezonu yeniden yazardı ve hiçbir
+> şey söylemezdi. Karar vardı, onu UYGULAYAN mekanizma yoktu.
+> İNEN: `season.config.ts` tek kaynak + `sezonGuncellemeAlanlari` koruması +
+> DB varsayılanı 400 (**mevcut satırlara DOKUNMADAN**) · 8 test · 4 mutasyon.
+
+<details><summary>(arşiv) orijinal §9 metni</summary>
+
 ## 9 · 🔴 **YETKİ DÜZELTMESİ — ve İKİNCİ KEZ AYNI HATA** (2026-08-22)
 
 > **Reader:** *"bendeki 4 kararı neden ben veriyorum, olması gereken nedir ki?

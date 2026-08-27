@@ -3086,7 +3086,16 @@ model SeasonDefinition {
   startsAt       DateTime
   endsAt         DateTime
   /// Tier başına gereken HXP (lineer eşik).
-  xpPerTier      Int      @default(1000)
+  /// Kademe başına HXP — varsayılan `SEASON_XP_PER_TIER` ile HİZALI.
+  ///
+  /// 🔴 Varsayılan 1000'di ve ölçüm onu çürüttü: S1'de 71 kayıtta EN İYİ
+  /// oyuncu 17.820 HXP'de kaldı (tier 17/50) ⇒ `50 × 1000 = 50.000` bir
+  /// tavan değil, gösterilen ama verilmeyen bir VAATTİ. Kusur bir kez ELLE
+  /// düzeltildi (season_3) ama varsayılan onu yeniden doğuruyordu.
+  ///
+  /// ⚠ MEVCUT SATIRLARA DOKUNULMAZ: başlamış sezonun ekonomisi CANLI BİR
+  /// SÖZLEŞMEDİR (`season-chain.service.ts`de kayıtlı karar).
+  xpPerTier      Int      @default(400)
   maxTier        Int      @default(50)
   /// Premium şeridin NON-CONSUMABLE IAP pack anahtarı (`<code>__premium_pass`).
   /// TİP NOTU (2026-08-10): eskiden "consumable" yazıyordu — yanlıştı ve

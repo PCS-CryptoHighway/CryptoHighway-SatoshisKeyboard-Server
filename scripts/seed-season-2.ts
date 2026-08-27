@@ -31,12 +31,17 @@
  */
 
 import prisma from '../src/core/config/db';
+import {
+  SEASON_XP_PER_TIER,
+  sezonGuncellemeAlanlari,
+} from '../src/features/season/season.config';
 
 const PREV_CODE = 'season_launch_1';
 const SEASON_CODE = 'season_2';
 const TITLE = 'HIGHWAY PASS — SEASON 2';
 const MAX_TIER = 50;
-const XP_PER_TIER = 1000;
+// ⚠ SABİT TEK KAYNAKTAN — üç seeder'da üç ayrı değer vardı (1000·1000·400).
+const XP_PER_TIER = SEASON_XP_PER_TIER;
 const DURATION_DAYS = 30;
 
 // Sezon 1 ile BİREBİR aynı eğri — bkz. başlıktaki gerekçe.
@@ -76,6 +81,16 @@ async function main() {
     return;
   }
 
+  // 🔴 BAŞLAMIŞ SEZONUN EKONOMİSİ EZİLMEZ (2026-08-27).
+  // `update` dalı `xpPerTier`/`maxTier`/pencereyi KOŞULSUZ yazıyordu: bu
+  // komutu bugün koşan biri ÖDEMELİ müşterisi olan CANLI bir sezonun
+  // merdivenini ve penceresini yeniden yazardı — ve hiçbir şey söylemezdi.
+  // Karar `season-chain.service.ts`de KAYITLIYDI (*"aktif sezonun ekonomisi
+  // CANLI BİR SÖZLEŞMEDİR"*); onu UYGULAYAN mekanizma yoktu.
+  const mevcutSezon = await prisma.seasonDefinition.findUnique({
+    where: { code: SEASON_CODE },
+    select: { status: true, startsAt: true },
+  });
   const season = await prisma.seasonDefinition.upsert({
     where: { code: SEASON_CODE },
     create: {
@@ -89,15 +104,14 @@ async function main() {
       maxTier: MAX_TIER,
       premiumPackKey: `${SEASON_CODE}__premium_pass`,
     },
-    update: {
-      // `active`e DOKUNMA (açılış elle) — pencere ve başlık güncellenebilir.
+    update: sezonGuncellemeAlanlari(mevcutSezon, {
       title: TITLE,
       startsAt,
       endsAt,
       xpPerTier: XP_PER_TIER,
       maxTier: MAX_TIER,
       premiumPackKey: `${SEASON_CODE}__premium_pass`,
-    },
+    }),
   });
 
   let count = 0;

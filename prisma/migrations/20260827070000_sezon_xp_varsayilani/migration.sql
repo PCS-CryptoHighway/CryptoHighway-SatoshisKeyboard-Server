@@ -1,0 +1,17 @@
+-- SEZON MERDİVENİNİN VARSAYILANI 1000 → 400 (2026-08-27)
+--
+-- 🔴 NEDEN: `50 tier × 1000 HXP = 50.000` bir tavan değil, gösterilen ama
+-- VERİLMEYEN bir vaatti. S1 ölçümü: 71 kayıtta en iyi oyuncu 17.820'de
+-- kaldı (tier 17/50) — üst 33 kademe hiç görünmedi.
+--
+-- Kusur bir kez ELLE düzeltildi (`season_3` seed'i 400 aldı) ama DÖRT yer
+-- onu yeniden doğuruyordu: üç seeder sabiti (1000·1000·400) + bu varsayılan.
+-- Sabit tek kaynağa indi (`season.config.ts`); bu göç dördüncüyü kapatır.
+--
+-- ⚠ MEVCUT SATIRLARA DOKUNULMAZ — VE BU BİR KARARDIR, ihmal değil:
+-- `season-chain.service.ts` şunu yazıyor: *"aktif sezonun ekonomisi CANLI
+-- BİR SÖZLEŞMEDİR — season_2'nin ödemeli bir premium müşterisi var ve 16
+-- ödül claim edilmiş. Ortasında xpPerTier düşürmek herkesi anında tier
+-- atlatır ⇒ kusur SCHEDULED sezonda kapatılır."* Bu göç yalnız BUNDAN
+-- SONRA doğacak sezonları yönetir.
+ALTER TABLE "SeasonDefinition" ALTER COLUMN "xpPerTier" SET DEFAULT 400;
