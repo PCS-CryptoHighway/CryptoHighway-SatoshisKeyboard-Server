@@ -8,6 +8,9 @@ import {
   getClashHandler,
   listClashesHandler,
   clashLadderHandler,
+  joinQueueHandler,
+  leaveQueueHandler,
+  queueStateHandler,
 } from './clash.controller';
 
 const router = Router();
@@ -53,6 +56,12 @@ router.get('/', listClashesHandler);
  *     responses:
  *       200: { description: Sıralama }
  */
+// ⚠ SIRA ZORUNLU: `/queue` `/:id`DEN ÖNCE. Sonra gelseydi Express `queue`
+// dizesini bir maç id'si sanardı ve uç sessizce 404 dönerdi — özellik VAR
+// ama ULAŞILAMAZ olurdu.
+router.post('/queue', joinQueueHandler);
+router.delete('/queue', leaveQueueHandler);
+router.get('/queue', queueStateHandler);
 router.get('/ladder', clashLadderHandler);
 
 /**

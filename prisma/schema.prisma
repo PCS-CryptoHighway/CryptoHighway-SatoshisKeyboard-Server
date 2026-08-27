@@ -181,6 +181,7 @@ model User {
   roomInvitesReceived     RoomInvite[]                @relation("RoomInviteTo")
   riftKeys                RiftKey[]
   chatReads               ChatRead[]
+  clashQueue              ClashQueue?
 
   // MİSAFİR S1 — kapı + budama sorguları bu bayrağı tarar.
   @@index([isGuest])
@@ -3806,6 +3807,30 @@ model ClashPlay {
 /// ⚠ TABAN 0 ve ALTINA DÜŞMEZ: sıfırın altına inen bir sıralama oyuncuyu
 /// geri dönemeyeceği bir çukura iter. Acı hak edilmiş olmalı, yıkıcı değil
 /// (TME doktrininin "0'a düşmek yok" kuralının kardeşi).
+/// CLASH EŞLEŞTİRME KUYRUĞU (2026-08-27)
+///
+/// 🔴 NEDEN VAR: maç kurmanın TEK yolu `createClash({challengerId, opponentId})`
+/// idi — yani **rakibinin kimliğini bilmen gerekiyordu**. 57 kullanıcının
+/// tamamı tanıdık; dışarıdan gelen bir oyuncunun meydan okuyacağı kimse yok.
+/// Rekabetçi bir mod, GİRİLEMİYORSA bir mod değildir.
+///
+/// ⚠ `userId @id` ⇒ KATILIM İDEMPOTENT: ikinci `join` ikinci sıra üretmez.
+/// Anahtar burada olmasaydı bir oyuncu kuyrukta iki kez durur ve kendisiyle
+/// eşleşebilirdi.
+///
+/// ⚠ `points` ANLIK KOPYA: eşleştirme anındaki sıralama puanı. `ClashRank`e
+/// JOIN atmamak için değil — kuyruk kararının HANGİ puana göre verildiği
+/// sonradan okunabilsin diye. Gerçek kaynak `ClashRank` olmaya devam eder.
+model ClashQueue {
+  userId   String   @id
+  joinedAt DateTime @default(now())
+  points   Int      @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([joinedAt])
+}
+
 model ClashRank {
   userId    String   @id
   points    Int      @default(0)

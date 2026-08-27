@@ -21,6 +21,12 @@ import {
   getClashLadder,
   listClashes,
 } from './clash.service';
+import {
+  joinQueue,
+  leaveQueue,
+  getQueueState,
+  matchmakeOnce,
+} from './clash.matchmaking';
 import type { ClashHamle } from './clash.engine';
 
 function kimlik(req: AuthRequest): string {
@@ -134,3 +140,47 @@ export const clashLadderHandler = async (req: AuthRequest, res: Response, next: 
     next(error);
   }
 };
+
+/* ═══════════════════════════════════════════════════════════════════════
+ * EŞLEŞTİRME KUYRUĞU (M4b, 2026-08-27)
+ * ═══════════════════════════════════════════════════════════════════════ */
+
+export async function joinQueueHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const userId = req.user?.uid;
+    if (!userId) throw new HttpError(401, 'Unauthorized');
+    res.status(200).json({ data: await joinQueue(userId) });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function leaveQueueHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const userId = req.user?.uid;
+    if (!userId) throw new HttpError(401, 'Unauthorized');
+    res.status(200).json({ data: await leaveQueue(userId) });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Kuyruk durumu — VE aynı istekte bir eşleştirme turu koşar.
+ *
+ * ⚠ AYRI BİR CRON'A BAĞLANMADI ve bu bir karar: kuyruk yalnız oyuncular
+ * beklerken anlamlıdır ve bekleyen oyuncu bu ucu zaten yokluyor. Boş bir
+ * kuyruğu dakikada bir tarayan cron, hiçbir şey yapmayan bir iş olurdu.
+ * ⚠ Tur ÖNCE koşar, durum SONRA okunur — yoksa oyuncu kendi eşleşmesini
+ * bir tur geç görürdü.
+ */
+export async function queueStateHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const userId = req.user?.uid;
+    if (!userId) throw new HttpError(401, 'Unauthorized');
+    await matchmakeOnce();
+    res.status(200).json({ data: await getQueueState(userId) });
+  } catch (error) {
+    next(error);
+  }
+}
