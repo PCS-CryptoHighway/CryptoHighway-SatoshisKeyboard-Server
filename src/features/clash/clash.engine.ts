@@ -60,12 +60,53 @@ export const CLASH_AZAMI_KATLAMA = 2;
 export const CLASH_ALANLAR = ['BTC', 'ETH', 'SOL'] as const;
 export type ClashAlan = (typeof CLASH_ALANLAR)[number];
 
+/**
+ * KART YETENEĞİ — M4c (2026-08-27)
+ *
+ * ═══ 🔴 DÖRT KISIT, HEPSİ KAYITLI BİR KARARDAN ══════════════════════════
+ * ① **SAHİPLİKTEN GELMEZ.** Deste iki oyuncuda da AYNI (`CLASH_HAVUZ`) ve
+ *    bu kayıtlı bir karar: item'lar gerçek parayla alınabiliyor, yetenek
+ *    sahiplikten türeseydi rekabetçi modda **pay-to-win** olurdu ve
+ *    `scoreBN += 1n` kanonuyla çelişirdi.
+ * ② **SIRASIZ (COMMUTATIVE).** Yetenekler TABAN tahtaya bakar, birbirinin
+ *    DEĞİŞTİRDİĞİ güce değil. Aksi hâlde sonuç değerlendirme SIRASINA
+ *    bağlanır ve *"önce hesaplanan kazanır"* gibi görünmez bir avantaj
+ *    doğar — motorun eşitlik kuralı (*"eşitliği bir tarafa vermek görünmez
+ *    avantaj üretir"*) tam bunu yasaklıyor.
+ * ③ **BİLGİ SIZDIRMAZ.** Yetenek yalnız AÇILMIŞ turların tahtasını okur;
+ *    `alanlariCoz` zaten açılmış hamleleri alır.
+ * ④ **EĞRİYİ BOZMAZ.** Bonus üst sınırı = havuzdaki EN ZAYIF kartın gücü.
+ *    Daha büyüğü, yeteneği bir karttan daha değerli kılardı.
+ */
+export type ClashYetenekTuru =
+  /** Bu alandaki TEK kartınsa — bölünmeye değil ADANMAYA ödül. */
+  | 'yalniz'
+  /** Bu alandaki DİĞER kartların başına — yığınağa ödül. */
+  | 'yigin'
+  /** Son turda oynandıysa — sinire ödül (elini sona saklamak). */
+  | 'sonSoz'
+  /** Rakibin bu alanda DAHA ÇOK kartı varsa — geri dönüşe ödül. */
+  | 'direnc';
+
+export type ClashYetenek = { tur: ClashYetenekTuru; deger: number };
+
 export type ClashKart = {
   /** Kanonik anahtar — çeviri yapılmaz, [K] sınıfı ([[glossary_naming]]). */
   key: string;
   cost: number;
   power: number;
+  /** Yetenek — yoksa kart düz güçtür. */
+  yetenek?: ClashYetenek;
 };
+
+/**
+ * YETENEK BONUSU ÜST SINIRI — **havuzun en zayıf kartının gücü**.
+ *
+ * ⚠ SAYI UYDURULMADI: havuzdaki en küçük `power` **2**. Bir yeteneğin
+ * bundan fazlası, onu bir KARTTAN daha değerli kılardı — ve o zaman oyun
+ * kart oynamak değil yetenek kovalamak olurdu.
+ */
+export const CLASH_YETENEK_TAVANI = 2;
 
 /**
  * KART HAVUZU — 12 kart, İKİ OYUNCUDA DA AYNI.
@@ -78,18 +119,35 @@ export type ClashKart = {
  * ⚠ Adlar oyunun kendi sözlüğünden: doktrin fiilleri, LFA kavramları,
  * ticaret duruşları. Hiçbiri emsalden taşınmadı.
  */
+/**
+ * ⚠ YETENEK BEDAVA DEĞİL — GÜÇTEN ÖDENİR (2026-08-27).
+ *
+ * 🔴 İLK YAZIMIM DOMİNANT KART ÜRETTİ ve mevcut bir test onu yakaladı.
+ * Yeteneği çiftin GÜÇLÜ kartına verip gücünü ikizine EŞİTLEMİŞTİM: aynı güç
+ * + koşullu bonus = her durumda üstün, yani seçim değil **doğru cevap**.
+ * Üstelik yorumum *"gücü bir eksiktir"* diyordu — kodda eşitti. Yanlış olan
+ * yorum değil KURGUYDU.
+ *
+ * ⇒ Yetenek, her maliyet basamağının **ZAYIF** kartına iner ve hiçbir güç
+ * değeri DEĞİŞMEZ (eğri olduğu gibi korunur). Böylece iddia gerçekten doğru:
+ * yetenekli kart, aynı maliyetteki kardeşinden **BİR EKSİK** güçle doğar;
+ * yetenek o bir puanın koşula çevrilmiş hâlidir.
+ *
+ * Her basamakta gerçek bir seçim: **garanti N mi, koşullu N-1 (+2) mi?**
+ * Koşul tutarsa +1 öndesin, tutmazsa −1 geride. Simetrik, ve ölçülebilir.
+ */
 export const CLASH_HAVUZ: readonly ClashKart[] = Object.freeze([
-  { key: 'clash.card.tap', cost: 1, power: 2 },
+  { key: 'clash.card.tap', cost: 1, power: 2, yetenek: { tur: 'yalniz', deger: 2 } },
   { key: 'clash.card.focus', cost: 1, power: 3 },
-  { key: 'clash.card.parry', cost: 2, power: 4 },
+  { key: 'clash.card.parry', cost: 2, power: 4, yetenek: { tur: 'direnc', deger: 2 } },
   { key: 'clash.card.strike', cost: 2, power: 5 },
-  { key: 'clash.card.combo', cost: 3, power: 6 },
+  { key: 'clash.card.combo', cost: 3, power: 6, yetenek: { tur: 'yigin', deger: 2 } },
   { key: 'clash.card.streak', cost: 3, power: 7 },
-  { key: 'clash.card.forge', cost: 4, power: 8 },
+  { key: 'clash.card.forge', cost: 4, power: 8, yetenek: { tur: 'yalniz', deger: 2 } },
   { key: 'clash.card.temper', cost: 4, power: 9 },
-  { key: 'clash.card.omegatsu', cost: 5, power: 10 },
+  { key: 'clash.card.omegatsu', cost: 5, power: 10, yetenek: { tur: 'sonSoz', deger: 2 } },
   { key: 'clash.card.paragon', cost: 5, power: 11 },
-  { key: 'clash.card.mugetsu', cost: 6, power: 12 },
+  { key: 'clash.card.mugetsu', cost: 6, power: 12, yetenek: { tur: 'direnc', deger: 2 } },
   { key: 'clash.card.unbroken', cost: 6, power: 13 },
 ]);
 
@@ -272,15 +330,64 @@ export function hamleleriDogrula(input: {
 
 export type AlanSonucu = { slot: number; aPower: number; bPower: number; kazanan: 'A' | 'B' | null };
 
+/**
+ * Bir kartın yetenek bonusu — **YALNIZ TABAN TAHTAYA** bakar.
+ *
+ * 🔴 SIRASIZLIK BURADA ÇİVİLENİR: girdi olarak kart SAYILARI alınır, güçler
+ * DEĞİL. Yetenek bir gücü okuyup değiştirseydi, A'nın yeteneği B'nin
+ * yeteneğinin gördüğü sayıyı değiştirir ve sonuç DEĞERLENDİRME SIRASINA
+ * bağlanırdı — *"önce hesaplanan kazanır"* gibi görünmez bir avantaj.
+ * Motorun eşitlik kuralı tam bunu yasaklıyor.
+ *
+ * ⚠ İMZA BİLEREK İLKEL: kart nesnesi değil `yetenek` + üç sayı alır. Böylece
+ * tavan kırpması havuzdan BAĞIMSIZ ölçülebilir — bugün hiçbir kart tavanı
+ * aşmadığı için havuza karşı yazılan bir test kırpmanın sökülmesini GÖREMEZDİ
+ * (mutasyon yeşil kalırdı: "test o yola ulaşmıyor").
+ */
+export function yetenekBonusu(
+  yetenek: ClashYetenek | undefined,
+  kendiSayi: number,
+  rakipSayi: number,
+  turn: number,
+): number {
+  if (!yetenek) return 0;
+  const deger = Math.min(yetenek.deger, CLASH_YETENEK_TAVANI);
+  switch (yetenek.tur) {
+    case 'yalniz':
+      return kendiSayi === 1 ? deger : 0;
+    case 'yigin':
+      // ⚠ ÇARPMAZ, TAVANA TABİDİR. İlk yazımım `deger * (kendiSayi - 1)`
+      // diyordu: 4 kartlık bir alanda **+6**, yani `CLASH_YETENEK_TAVANI`
+      // sayfanın kendi cümlesinde yalan olurdu. Tavan bir İDDİADIR ve
+      // istisnası olan iddia ölçülemez — `yigin`, `yalniz`ın simetriği:
+      // biri yalnızken, diğeri kalabalıkken +deger.
+      return kendiSayi >= 2 ? deger : 0;
+    case 'sonSoz':
+      return turn === CLASH_TUR_SAYISI ? deger : 0;
+    case 'direnc':
+      return rakipSayi > kendiSayi ? deger : 0;
+  }
+}
+
 export function alanlariCoz(a: ClashOynanmis[], b: ClashOynanmis[]): AlanSonucu[] {
-  const guc = (liste: ClashOynanmis[], slot: number) =>
-    liste
-      .filter(o => o.slot === slot)
-      .reduce((t, o) => t + (kartBul(o.cardKey)?.power ?? 0), 0);
+  const alandakiler = (liste: ClashOynanmis[], slot: number) =>
+    liste.filter(o => o.slot === slot);
+
+  const guc = (liste: ClashOynanmis[], slot: number, rakip: ClashOynanmis[]) => {
+    const benimkiler = alandakiler(liste, slot);
+    const kendiSayi = benimkiler.length;
+    const rakipSayi = alandakiler(rakip, slot).length;
+    return benimkiler.reduce((t, o) => {
+      const kart = kartBul(o.cardKey);
+      return (
+        t + (kart?.power ?? 0) + yetenekBonusu(kart?.yetenek, kendiSayi, rakipSayi, o.turn)
+      );
+    }, 0);
+  };
 
   return Array.from({ length: CLASH_ALAN_SAYISI }, (_, slot) => {
-    const aPower = guc(a, slot);
-    const bPower = guc(b, slot);
+    const aPower = guc(a, slot, b);
+    const bPower = guc(b, slot, a);
     // ⚠ EŞİTLİK KİMSEYE YAZILMAZ. Snap'in kendi kuralı da bu; eşitliği bir
     // tarafa vermek, "önce oynayan kazanır" gibi görünmez bir avantaj üretir.
     return { slot, aPower, bPower, kazanan: aPower > bPower ? 'A' : bPower > aPower ? 'B' : null };

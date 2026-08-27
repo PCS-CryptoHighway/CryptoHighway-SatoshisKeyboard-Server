@@ -55,9 +55,19 @@ describe('clash motoru — adalet · otorite · determinizm', () => {
   it('🔴 SIRALAMA SATIN ALINAMAZ — güç sahiplikten/ödemeden ETKİLENMEZ', () => {
     // Davranışsal yarısı: kartın gücü YALNIZ anahtarına bağlı. Aynı anahtar,
     // kim oynarsa oynasın, aynı gücü verir.
-    const a = [oyna(1, 'clash.card.tap', 0)];
-    const b = [oyna(1, 'clash.card.tap', 0)];
-    expect(alanlariCoz(a, b)[0]).toMatchObject({ aPower: 2, bPower: 2, kazanan: null });
+    // ⚠ DÜZ KART (2026-08-27): sayı ham TABAN gücü olsun — yetenekli bir kart
+    // konsaydı `3` beklentisi sessizce "taban + bonus" ölçerdi.
+    const a = [oyna(1, 'clash.card.focus', 0)];
+    const b = [oyna(1, 'clash.card.focus', 0)];
+    expect(alanlariCoz(a, b)[0]).toMatchObject({ aPower: 3, bPower: 3, kazanan: null });
+
+    // 🔴 VE SİMETRİ YETENEKLİ KARTTA DA GEÇERLİ: yetenek bir SAHİPLİK değil
+    // TAHTA okumasıdır — aynı tahtada iki taraf aynı bonusu alır.
+    const ya = [oyna(1, 'clash.card.tap', 0)];
+    const yb = [oyna(1, 'clash.card.tap', 0)];
+    const ys = alanlariCoz(ya, yb)[0];
+    expect(ys.aPower).toBe(ys.bPower);
+    expect(ys.kazanan).toBeNull();
 
     // 🔴 Kaynak çivisi: motorda item/tier/seviye/satın alma OKUYAN hiçbir
     // sembol olamaz. Davranış testi bunu göremez — biri `power * tierMul`
@@ -214,8 +224,12 @@ describe('clash motoru — adalet · otorite · determinizm', () => {
   });
 
   it('🔴 ÜÇ ALANIN İKİSİNİ ALAN KAZANIR', () => {
-    const a = [oyna(1, 'clash.card.focus', 0), oyna(2, 'clash.card.strike', 1)]; // 3 · 5
-    const b = [oyna(1, 'clash.card.tap', 0), oyna(2, 'clash.card.parry', 1)]; //   2 · 4
+    // ⚠ YALNIZ DÜZ KARTLAR (2026-08-27): bu testin konusu ÇOĞUNLUK kuralı.
+    // Yetenekli kart koyulursa test iki şeyi birden ölçer ve kırıldığında
+    // hangisinin bozulduğu ayırt edilemez. `focus`/`strike` düz, `tap`/`parry`
+    // artık yetenekli — bu yüzden karşı taraf `streak`/`temper` ile kuruldu.
+    const a = [oyna(1, 'clash.card.streak', 0), oyna(2, 'clash.card.temper', 1)]; // 7 · 9
+    const b = [oyna(1, 'clash.card.focus', 0), oyna(2, 'clash.card.strike', 1)]; //  3 · 5
     const s = macıCoz(a, b);
     expect(s.aAlan).toBe(2);
     expect(s.bAlan).toBe(0);
