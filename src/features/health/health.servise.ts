@@ -82,11 +82,48 @@ let postaTazelemeZamani = 0;
 let postaTazeleniyor = false;
 const POSTA_TTL_MS = 5 * 60 * 1000;
 
+/**
+ * PROBUN KENDİ ZAMAN SINIRI — mandal SONSUZA DEK kilitlenemez (2026-08-27).
+ *
+ * 🔴 ÖLÇÜLEN KUSUR: `postaTazeleniyor` zaman sınırsız bir mandaldı. Havuzlu
+ * transporter'ın (`pool: true`, `maxConnections: 3`) üç bağlantısı da meşgul
+ * ya da bozuksa `verify()` boşta bir bağlantı için SONSUZA DEK bekler —
+ * `finally` hiç koşmaz, mandal açık kalmaz, ve `checkMailTransport` her
+ * çağrıda ANINDA eski hükmü döndürür.
+ *
+ * Prod'da tam bu yaşandı: boot anında tek bir geçici throttle (`EAUTH`)
+ * hükmü dondurdu ve `/health` DAKİKALARCA aynı `ranAt` ile `degraded` dedi —
+ * oysa aynı anda TAZE bir bağlantı 3/3 OK veriyordu. Yani sağlık sinyali
+ * YANLIŞ BİR HÂLDE DONMUŞTU ve okuyanı olmayan bir parola arayışına
+ * gönderirdi ([[feedback_vakum_basari]] ailesi: araç koştu, sayı üretti, ve
+ * sayı bayat bir gerçeğe dayanıyordu).
+ *
+ * ⚠ `connectionTimeout`/`greetingTimeout` bunu KAPSAMAZ: onlar bağlantı ve
+ * selamlama içindir, HAVUZDA SIRA BEKLEMEK için değil.
+ */
+const POSTA_PROB_TIMEOUT_MS = 10_000;
+
+/**
+ * Doğrulayıcı ENJEKTE EDİLEBİLİR — `transporter.verify` prototipte yaşıyor ve
+ * doğrudan casuslanamıyor. Gerçek nesneye dokunmadan ölçmek, aynı zamanda
+ * testin YANLIŞLIKLA canlı SMTP'ye bağlanmasını da engeller.
+ */
+let postaDogrulayici: () => Promise<unknown> = () => transporter.verify();
+
 async function postaTazele(): Promise<void> {
   if (postaTazeleniyor) return;
   postaTazeleniyor = true;
   try {
-    await transporter.verify();
+    // ⚠ YARIŞ: `verify()` asılı kalsa bile `finally` koşar ve mandal açılır.
+    await Promise.race([
+      postaDogrulayici(),
+      new Promise((_, red) =>
+        setTimeout(
+          () => red(Object.assign(new Error('mail probe timeout'), { code: 'PROBE_TIMEOUT' })),
+          POSTA_PROB_TIMEOUT_MS,
+        ).unref?.(),
+      ),
+    ]);
     postaSon = { ok: true, status: 'ok', ranAt: new Date().toISOString() };
   } catch (error: any) {
     // `code` KRİTİK: EAUTH (kimlik) ile ECONNECTION (ağ) apayrı arızalar ve
@@ -116,6 +153,28 @@ export async function checkMailTransport(): Promise<PostaDurum> {
 export function __setMailStatusForTest(v: PostaDurum | null, zaman = Date.now()): void {
   postaSon = v;
   postaTazelemeZamani = zaman;
+  // MANDAL DA SIFIRLANIR — savunma amaçlı.
+  // ⚠ ÖLÇÜLEMEDİ VE BU YAZILI: zaman sınırı eklendikten sonra mandal her
+  // koşuda zaten açılıyor, yani bu satırı sökmek davranışı DEĞİŞTİRMİYOR
+  // ([[feedback_mutasyon_yesil_kalirsa]]). Kalıyor çünkü ucuz ve bir gün
+  // zaman sınırı değişirse tek savunma o olur — ama ölçülmediği bilinsin.
+  postaTazeleniyor = false;
+}
+
+/** Test kapısı — mandalın kendisi ölçülebilsin. */
+export function __mailProbeBusyForTest(): boolean {
+  return postaTazeleniyor;
+}
+
+/** Test kapısı — asılı bir prob simüle edilir. */
+export async function __runMailProbeForTest(dogrulayici?: () => Promise<unknown>): Promise<void> {
+  const onceki = postaDogrulayici;
+  if (dogrulayici) postaDogrulayici = dogrulayici;
+  try {
+    await postaTazele();
+  } finally {
+    postaDogrulayici = onceki;
+  }
 }
 
 /**
