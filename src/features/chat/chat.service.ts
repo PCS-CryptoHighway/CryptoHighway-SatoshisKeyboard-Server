@@ -36,15 +36,25 @@ export type ChatChannel =
   | { kind: 'party'; roomId: string }
   | { kind: 'dm'; peerId: string };
 
-/** Kanal → depolama anahtarı. */
-export function channelKey(c: ChatChannel): string {
+/**
+ * Kanal → depolama anahtarı — **DM HARİÇ, ve bu bir TİP KISITIDIR**.
+ *
+ * 🔴 Bu fonksiyon eskiden `dm` de kabul ediyordu ve `dm:${peerId}` döndürüyordu.
+ * Ama gerçek DM anahtarı SIRALIDIR (`dm:a|b`, bkz. `dmKey`) — yani bu dal
+ * DEPODAKİ HİÇBİR SATIRLA EŞLEŞMEYEN bir anahtar üretiyordu.
+ *
+ * Bugün kimse onu çağırmıyor (ölçüldü: tüm DM yolları `dmKey` kullanıyor),
+ * yani kusur SESSİZDİ — ama bir gün biri `channelKey`i "genel" sanıp DM için
+ * çağırsaydı sohbet boş görünür ve hiçbir hata çıkmazdı. Aynı kuralın iki
+ * kopyası, biri yanlış ([[feedback_muhur_kapsami_tiptir]]).
+ *
+ * ⇒ Yorumla uyarmak yerine TİPLE ENGELLENDİ: DM bu fonksiyonun alanında
+ * DEĞİL. Derleyici artık yanlış çağrıyı reddediyor.
+ */
+export function channelKey(c: Exclude<ChatChannel, { kind: 'dm' }>): string {
   switch (c.kind) {
     case 'world': return 'world';
     case 'party': return `party:${c.roomId}`;
-    // 🔴 DM anahtarı SIRALIDIR: `dm:a|b` ve `dm:b|a` AYNI kanal olmalı.
-    // Sıralamazsak iki kişi aynı sohbette birbirini göremez ve bunu kimse
-    // fark etmez — her biri kendi yarısını görür.
-    case 'dm': return `dm:${c.peerId}`;
   }
 }
 

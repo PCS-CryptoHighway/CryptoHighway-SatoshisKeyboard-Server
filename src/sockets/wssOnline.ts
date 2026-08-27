@@ -11,6 +11,36 @@ import { handleLFAAction, resendPendingDrop } from '../features/lfa/lfa.socket';
 import { formatHugeNumber } from '../features/lfa/lfa.service';
 import { getLFAState, initLFAState } from '../features/lfa/lfa.redis';
 import { ensureDailySync } from '../features/mission/mission.progress.service';
+import { dmKey } from '../features/chat/chat.service';
+
+/**
+ * Abonelik yükünden kanal ANAHTARLARINI çözer.
+ *
+ * · `channels` — ham anahtar (`world` · `party:<id>`). DM için KULLANILMAZ.
+ * · `dmPeers`  — karşı tarafın kimliği; anahtarı SUNUCU kurar (`dmKey`).
+ *
+ * ⚠ Ham `dm:` anahtarı gelirse SESSİZCE KABUL EDİLMEZ: sıralaması yanlış
+ * olabilir ve o abonelik hiçbir mesaj almaz — yani "abone oldum" diyen ama
+ * sessiz kalan bir kanal doğardı ([[feedback_vakum_basari]]).
+ */
+function kanalListesiCoz(payload: unknown, userId: string): string[] {
+  const p = payload as { channels?: unknown; dmPeers?: unknown };
+  const cikti: string[] = [];
+  if (Array.isArray(p?.channels)) {
+    for (const x of p.channels) {
+      if (typeof x !== 'string') continue;
+      if (x.startsWith('dm:')) continue; // DM ham anahtarla abone OLUNMAZ
+      cikti.push(x);
+    }
+  }
+  if (Array.isArray(p?.dmPeers)) {
+    for (const x of p.dmPeers) {
+      if (typeof x === 'string' && x && x !== userId) cikti.push(dmKey(userId, x));
+    }
+  }
+  return cikti;
+}
+
 
 const POSITION_CHANGE_CHANNEL = 'activeMissions:change';
 const PCS_UPDATE_CHANNEL = 'pcs:update';
@@ -562,10 +592,23 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
       // ⚠ Chat'in KENDİ jeton kovası var (`chat.socket.ts`); kontrol kovası
       // harcanmaz, çünkü chat spam'i bir istemciyi `subscribe` yapamaz hâle
       // getirmemeli.
+      // 🔴 DM ANAHTARINI İSTEMCİ KURMAZ — SUNUCU TÜRETİR (2026-08-27).
+      //
+      // Abonelik eskiden yalnız HAM anahtar alıyordu. DM anahtarı ise
+      // SIRALIDIR (`dm:a|b`, `chat.service.ts § dmKey`) — yani istemcinin o
+      // sıralamayı Swift'te YENİDEN KURMASI gerekirdi.
+      //
+      // ⚠ VE İKİ DİLİN SIRALAMASI AYNI DEĞİL: JS `Array.sort()` UTF-16 kod
+      // birimine göre sıralar, Swift'in `sorted()`ı Unicode collation
+      // kullanır. Bugünkü kimlikler (alfanümerik Firebase UID) pratikte
+      // aynı sonucu verir — ama "pratikte" bir garanti değildir ve ayrıştığı
+      // gün kusur SESSİZDİR: iki kişi aynı sohbette birbirini göremez, her
+      // biri kendi yarısını görür. Servisin kendi yorumu bunu zaten yazıyor.
+      //
+      // ⇒ `dmPeers` verilir, ANAHTARI SUNUCU KURAR. Kural tek yerde kalır
+      // ([[feedback_muhur_kapsami_tiptir]]).
       case 'chat:subscribe': {
-        const kanallar = Array.isArray(message.payload?.channels)
-          ? (message.payload.channels as unknown[]).filter((x): x is string => typeof x === 'string')
-          : [];
+        const kanallar = kanalListesiCoz(message.payload, userId);
         ws.chatChannels ??= new Set<string>();
         for (const k of kanallar.slice(0, 20)) ws.chatChannels.add(k);
         sendToClient(userId, {
@@ -576,10 +619,7 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
       }
 
       case 'chat:unsubscribe': {
-        const kanallar = Array.isArray(message.payload?.channels)
-          ? (message.payload.channels as unknown[]).filter((x): x is string => typeof x === 'string')
-          : [];
-        for (const k of kanallar) ws.chatChannels?.delete(k);
+        for (const k of kanalListesiCoz(message.payload, userId)) ws.chatChannels?.delete(k);
         break;
       }
 
