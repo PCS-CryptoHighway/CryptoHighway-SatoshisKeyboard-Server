@@ -129,13 +129,29 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
   // 5. Sosyal (Friends)
   {
     key: 'friend_request_received',
+    deepLink: '/friends',
     variants: [
       { locale: 'tr-TR', title: 'Yeni arkadaşlık isteği', body: 'Biri sana arkadaşlık isteği gönderdi. Kim olduğuna bakmak ister misin?' },
       { locale: 'en-US', title: 'New friend request', body: 'Someone has sent you a friend request. Do you want to check who it is?' }
     ]
   },
+  // 🔴 DM BİLDİRİMİ (2026-08-27) — mesaj geliyordu, kimse duymuyordu.
+  // DM build 265'te indi; gelen kutusu 266'da. Ama uygulama KAPALIYKEN hâlâ
+  // hiçbir şey söylemiyordu.
+  // ⚠ GÖVDE GÖNDEREN ADINI TAŞIMAZ ve bu KASITLI: kilit ekranında görünen
+  // bir bildirim, mesajın KENDİSİNİ değil VARLIĞINI duyurur. Ad ve içerik
+  // uygulamanın içinde, engelleme/rapor araçlarının yanında görünür.
+  {
+    key: 'dm_received',
+    deepLink: '/dm-inbox',
+    variants: [
+      { locale: 'tr-TR', title: 'Yeni mesaj', body: 'Bir arkadaşın sana mesaj gönderdi.' },
+      { locale: 'en-US', title: 'New message', body: 'A friend sent you a message.' }
+    ]
+  },
   {
     key: 'friend_request_accepted',
+    deepLink: '/friends',
     variants: [
       { locale: 'tr-TR', title: 'İsteğin kabul edildi', body: 'Gönderdiğin arkadaşlık isteği kabul edildi! Artık onu listende görebilirsin.' },
       { locale: 'en-US', title: 'Request accepted', body: 'Your friend request has been accepted! You can now see them in your list.' }

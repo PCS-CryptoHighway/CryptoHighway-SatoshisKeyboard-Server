@@ -26,6 +26,8 @@
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { sendMessage, listMessages, dmKey, type ChatChannel } from './chat.service';
+import { sendNotificationEvent } from '../notification/notification.queue';
+import { NotificationTopic } from '@prisma/client';
 
 /**
  * CHAT JETON KOVASI — sayı ölçümle seçildi, uydurulmadı.
@@ -159,6 +161,47 @@ export async function handleChatSend(
         createdAt: kayit.createdAt,
       },
     })) n++;
+  }
+
+  // ═══ 🔴 DM BİLDİRİMİ — ama YALNIZ BAKMIYORSA (2026-08-27) ═══════════
+  //
+  // DM build 265'te indi, gelen kutusu 266'da. Uygulama KAPALIYKEN hâlâ
+  // hiçbir şey söylenmiyordu: mesaj geliyor, kimse duymuyordu.
+  //
+  // ⚠ VE BİLDİRİM O SOHBETE BAKANA GÖNDERİLMEZ. `hedefler` zaten O KANALIN
+  // ABONELERİ — yani ekranı açık olanlar. Onlara push atmak, okuduğu şeyi
+  // ikinci kez haber vermek olurdu. Bu bilgi zaten elimizde; ayrı bir
+  // "çevrimiçi mi" sorgusu AÇMAYA gerek yok (ve o sorgu ikinci bir gerçek
+  // kaynağı olurdu).
+  //
+  // ⚠ ENGELLEME MİRAS: `gizli` kümesi yukarıda hesaplandı ve alıcı orada
+  // değilse zaten mesaj almış olurdu. Kural burada TEKRARLANMAZ.
+  //
+  // 🔬 VE `kind === 'dm'` KAPISI MUTASYONLA ÖLÇÜLEMEDİ — sebebi yazılıyor:
+  // dünya/party mesajında alıcı ZATEN ABONEDİR (mesajı öyle aldı), yani
+  // `bakiyor` kapısı onu kesiyor; kapıyı sökmek davranışı değiştirmiyor.
+  // Asıl koruma TİP SİSTEMİNDE: `peerId` yalnız `dm` varyantında var, yani
+  // kapıyı kaldıran bir düzenleme DERLENMİYOR. Bu, bir mutasyondan daha
+  // güçlü bir çividir — ama ölçülemediği için burada YAZILI kalır
+  // ([[feedback_mutasyon_yesil_kalirsa]]).
+  if (kanal.kind === 'dm') {
+    const alici = kanal.peerId;
+    const bakiyor = hedefler.includes(alici);
+    if (!bakiyor && !gizli.has(alici)) {
+      // ⚠ Ateşle-unut ama SÜRECİ ÖLDÜREMEZ: `safety-net.ts` yakalar ve loglar.
+      void sendNotificationEvent({
+        userId: alici,
+        topic: NotificationTopic.SOCIAL,
+        templateKey: 'dm_received',
+        data: {
+          username: kayit.senderUsername ?? '',
+          // Derin bağlantı — oyuncu bildirime dokununca GELEN KUTUSUNA iner,
+          // sohbete değil: hangi sohbet olduğunu orada görür ve yanlış
+          // sohbete düşmez.
+          path: 'dm-inbox',
+        },
+      }).catch(() => undefined);
+    }
   }
 
   logger.info('chat.send', { userId, channel: kayit.channel, alici: n });
