@@ -601,6 +601,21 @@ export type ClashGorunum = {
   youSubmitted: boolean;
   opponentSubmitted: boolean;
   canRaise: boolean;
+  /**
+   * Kendi sıralama puanın — ve BURADA OLMASININ SEBEBİ BİR DÜRÜSTLÜK AÇIĞI.
+   *
+   * Transfer artık `min(bahis, kaybedenin puanı)`. Ekran *"çekilmek N RP'ye
+   * mal olur"* diyordu ve N bahisti — puanı N'den az olan oyuncu için bu bir
+   * TUTULMAYAN VAAT: söylenenden azı alınırdı. Gerçek bedeli hesaplamak için
+   * ekranın kendi puanını bilmesi gerekir.
+   *
+   * ⚠ YALNIZ KENDİ PUANIN: rakibin puanı sızıntıdır — kaç puanı olduğunu
+   * bilmek, çekilmesinin ona neye mal olacağını ve dolayısıyla ne kadar
+   * baskı altında olduğunu okumaktır.
+   */
+  yourRankPoints: number;
+  /** Şu an çekilirsen GERÇEKTEN kaybedeceğin miktar (`min(bahis, puanın)`). */
+  yourRetreatCost: number;
   winnerId: string | null;
   stakeAwarded: number | null;
 };
@@ -660,6 +675,12 @@ export async function getClashView(input: {
   ]);
 
   const etkiHavuzu = macinAlanlari(c);
+  // ⚠ Satır henüz doğmamış olabilir (ilk maç): o hâlde başlangıç payı geçerli.
+  const kendiSira = await prisma.clashRank.findUnique({
+    where: { userId: input.userId },
+    select: { points: true },
+  });
+  const kendiPuanim = kendiSira?.points ?? CLASH_BASLANGIC_PUANI;
 
   return {
     id: c.id,
@@ -688,6 +709,9 @@ export async function getClashView(input: {
       pair: CLASH_ALANLAR[slot],
       effect: alanAcikMi(slot, c.turn) ? effect : null,
     })),
+    yourRankPoints: kendiPuanim,
+    // Sunucunun uyguladığı formülün AYNISI — istemci hesaplamaz, okur.
+    yourRetreatCost: Math.max(0, Math.min(bahis(c.raises), kendiPuanim)),
     youSubmitted: benTeslim,
     // ⚠ Rakibin TESLİM ETTİĞİ bilgisi sızıntı DEĞİL — ne oynadığı sızıntı.
     // "Bekliyor musun?" sorusunun cevabı olmadan oyuncu ekranda kör kalır.

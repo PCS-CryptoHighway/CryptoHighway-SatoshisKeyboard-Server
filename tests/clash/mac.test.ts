@@ -484,6 +484,29 @@ describe('clash maçı — sızıntı · otorite · bahis', () => {
    *
    * ⇒ Transfer artık SİMETRİK: iki tarafa da `min(bahis, kaybedenin puanı)`.
    */
+  it('🔴 ÇEKİLME BEDELİ YALAN SÖYLEMEZ — söylenen = gerçekten alınan', async () => {
+    const id = await macKur();
+    const g = await getClashView({ clashId: id, userId: b });
+    // İlk maç: satır yok ⇒ başlangıç payı geçerli, bahis 1 ⇒ bedel 1.
+    expect(g.yourRankPoints).toBe(CLASH_BASLANGIC_PUANI);
+    expect(g.yourRetreatCost).toBe(1);
+
+    await retreat({ clashId: id, userId: b });
+    const rb = await prisma.clashRank.findUniqueOrThrow({ where: { userId: b } });
+    // 🔴 SÖYLENEN, GERÇEKTEN ALINANLA BİREBİR.
+    expect(CLASH_BASLANGIC_PUANI - rb.points).toBe(g.yourRetreatCost);
+
+    // Ve puan bahsin ALTINA düşünce bedel de düşer — vaat abartmaz.
+    for (let i = 0; i < CLASH_BASLANGIC_PUANI * 2; i++) {
+      const idx = await macKur(`bedel-${i}`);
+      await retreat({ clashId: idx, userId: b });
+    }
+    const bos = await macKur('bedel-son');
+    const g2 = await getClashView({ clashId: bos, userId: b });
+    expect(g2.yourRankPoints).toBe(0);
+    expect(g2.yourRetreatCost).toBe(0);
+  });
+
   it('🔴 SIRALAMA KORUNUR: kazananın aldığı = kaybedenin verdiği', async () => {
     const id = await macKur();
     await retreat({ clashId: id, userId: b }); // B çekilir ⇒ A kazanır
