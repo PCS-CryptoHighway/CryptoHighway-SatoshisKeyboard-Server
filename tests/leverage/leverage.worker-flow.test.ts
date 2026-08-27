@@ -226,6 +226,24 @@ async function mkPosition(
   });
 }
 
+/**
+ * BAŞLATILAN WORKER'LAR — hepsi `afterAll`da DURDURULUR.
+ *
+ * 🔴 DURDURULMUYORLARDI ve bu süiti KARARSIZ yapıyordu (ölçüldü 2026-08-27):
+ * bu dosya 12 worker başlatıp HİÇBİRİNİ durdurmuyordu, `afterAll` ise
+ * `prisma.$disconnect()` çağırıyordu. Canlı bir worker'ın sonraki tick'i
+ * kapanmış motora düşünce süit `Test suite failed to run —
+ * "Engine is not yet connected"` ile çöküyordu.
+ *
+ * ⚠ VE BU BİR TEST HİJYENİ AYRINTISI DEĞİL, ÜRETİM DESENİNİN AYNASI:
+ * durdurulmayan worker testte motoru aşıyorsa, prod'da kapanışı aşar
+ * ([[feedback_flaky_test_is_signal]] — kararsızlık bir sinyaldir).
+ *
+ * ⚠ Ayrıca `start()` her çağrıda `process.once('SIGINT'…)` kaydediyor;
+ * 12 boot = 12 dinleyici. Node 11'de uyarır.
+ */
+const acikWorkerlar: Array<{ stop: () => Promise<unknown> | unknown }> = [];
+
 /** Emir worker'ı — GERÇEK prisma + GERÇEK pozisyon açma servisi. */
 async function bootDeploymentWorker() {
   const worker = new DeploymentWorker({
@@ -236,6 +254,7 @@ async function bootDeploymentWorker() {
     createActiveMissionWithEvent,
   });
   await worker.start(); // GRID_STREAM_ENABLED=false ⇒ polling kurulmaz
+  acikWorkerlar.push(worker);
   return worker;
 }
 
@@ -244,6 +263,7 @@ async function bootMissionWorker() {
   __resetObserveWindowForTests();
   const worker = new ActiveMissionWorker({ prisma, logger, publisher: pub, subscriber: sub });
   await worker.start();
+  acikWorkerlar.push(worker);
   await call(worker, 'loadOpenMissions');
   return worker;
 }
@@ -287,6 +307,12 @@ beforeEach(() => {
 afterAll(async () => {
   delete process.env.GRID_STREAM_ENABLED;
   delete process.env.LIQUIDATION_OBSERVE_ONLY_MS;
+  // 🔴 SIRA ZORUNLUDUR: worker'lar `$disconnect()`TEN ÖNCE durdurulur.
+  // Ters sırada canlı bir worker'ın sonraki tick'i kapanmış motora düşer ve
+  // süit `"Engine is not yet connected"` ile ÇÖKER — kararsızlığın kaynağı
+  // tam olarak buydu. Emsal: `tests/workers/notification-event.worker.test.ts`.
+  await Promise.all(acikWorkerlar.map(w => Promise.resolve(w.stop()).catch(() => undefined)));
+  acikWorkerlar.length = 0;
   await prisma.$disconnect();
 });
 
