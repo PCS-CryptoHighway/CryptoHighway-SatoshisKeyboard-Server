@@ -20,6 +20,7 @@ import {
   getClashView,
   getClashLadder,
   listClashes,
+  getClashCards,
 } from './clash.service';
 import {
   joinQueue,
@@ -174,6 +175,28 @@ export async function leaveQueueHandler(req: AuthRequest, res: Response, next: N
  * ⚠ Tur ÖNCE koşar, durum SONRA okunur — yoksa oyuncu kendi eşleşmesini
  * bir tur geç görürdü.
  */
+/**
+ * Kart kataloğu — **istemci kendi tablosunu TUTMAZ**.
+ *
+ * 🔴 Güç/maliyet/yetenek istemcide sabit yazılsaydı, havuz dengelendiği gün
+ * iki kaynak ayrışırdı: sunucu 4 der, ekran 5 gösterir ve oyuncu gördüğüne
+ * göre karar verip başka bir kuralla yargılanırdı
+ * ([[feedback_muhur_kapsami_tiptir]]). Katalog SIR DEĞİL — deste iki oyuncuda
+ * da aynı, gizli olan yalnız KARIŞTIRMA.
+ *
+ * ⚠ Bayrak kapısı burada da geçerli: kapalıyken 404 (403 değil — 403 olmayan
+ * bir sistemin varlığını İFŞA eder).
+ */
+export async function clashCardsHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const userId = req.user?.uid;
+    if (!userId) throw new HttpError(401, 'Unauthorized');
+    res.status(200).json({ data: await getClashCards(userId) });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function queueStateHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const userId = req.user?.uid;

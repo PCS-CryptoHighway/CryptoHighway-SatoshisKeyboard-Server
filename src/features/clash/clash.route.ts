@@ -8,6 +8,7 @@ import {
   getClashHandler,
   listClashesHandler,
   clashLadderHandler,
+  clashCardsHandler,
   joinQueueHandler,
   leaveQueueHandler,
   queueStateHandler,
@@ -63,6 +64,17 @@ router.post('/queue', joinQueueHandler);
 router.delete('/queue', leaveQueueHandler);
 router.get('/queue', queueStateHandler);
 router.get('/ladder', clashLadderHandler);
+/**
+ * @openapi
+ * /clashes/cards:
+ *   get:
+ *     summary: Kart kataloğu (güç · maliyet · yetenek)
+ *     tags: [Clash]
+ *     responses:
+ *       200: { description: Katalog }
+ */
+// ⚠ `/:id`DEN ÖNCE — yoksa Express `cards` dizesini maç id'si sanar.
+router.get('/cards', clashCardsHandler);
 
 /**
  * @openapi

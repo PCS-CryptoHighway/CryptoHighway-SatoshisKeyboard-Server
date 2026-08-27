@@ -37,6 +37,7 @@ import {
   hamleleriDogrula,
   kartBul,
   macıCoz,
+  CLASH_HAVUZ,
   alanEtkileri,
   alanAcikMi,
   CLASH_ALANLAR,
@@ -619,6 +620,22 @@ export async function getClashView(input: {
     winnerId: c.winnerId,
     stakeAwarded: c.stakeAwarded,
   };
+}
+
+/**
+ * Kart kataloğu — istemci kendi tablosunu TUTMAZ.
+ *
+ * 🔴 Güç/maliyet/yetenek istemcide sabit yazılsaydı, havuz dengelendiği gün
+ * iki kaynak ayrışırdı: sunucu 4 der, ekran 5 gösterir; oyuncu GÖRDÜĞÜNE göre
+ * karar verir, BAŞKA bir kuralla yargılanır ([[feedback_muhur_kapsami_tiptir]]).
+ * Katalog sır değil — deste iki oyuncuda da aynı, gizli olan yalnız KARIŞTIRMA.
+ *
+ * ⚠ Bayrak kapısı BURADA, controller'da değil: kapı iki katmana dağılırsa
+ * biri bir gün unutulur.
+ */
+export async function getClashCards(userId: string) {
+  await bayrakAcikOlmali(userId);
+  return CLASH_HAVUZ;
 }
 
 /** Sıralama tablosu. */

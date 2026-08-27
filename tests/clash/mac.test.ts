@@ -23,6 +23,7 @@ import {
   getClashView,
   getClashLadder,
   listClashes,
+  getClashCards,
 } from '../../src/features/clash/clash.service';
 import { blockUser } from '../../src/features/chat/chat.service';
 import { CLASH_FLAG } from '../../src/features/clash/clash.service';
@@ -32,6 +33,7 @@ import {
   CLASH_TUR_SAYISI,
   CLASH_ALAN_SAYISI,
   CLASH_ALANLAR,
+  CLASH_HAVUZ,
   alanEtkileri,
   macıCoz,
   type ClashOynanmis,
@@ -447,6 +449,25 @@ describe('clash maçı — sızıntı · otorite · bahis', () => {
    * Kapsam elle yazılmıyor, DESENDEN türetiliyor: serviste `alanEtkileri(`
    * yalnız import satırında ve TEK türetici fonksiyonda geçebilir.
    */
+  it('🔴 KATALOG: kart gücü SUNUCUDAN gelir — istemci kendi tablosunu tutmaz', async () => {
+    const katalog = await getClashCards(a);
+    expect(katalog.length).toBeGreaterThan(0);
+    // Katalog motorun havuzunun TA KENDİSİ — kopya değil.
+    expect(katalog).toBe(CLASH_HAVUZ);
+    // Ve yetenekli kartlar yeteneğiyle birlikte gider; aksi hâlde ekran
+    // "neden 2 değil 4?" sorusunu cevaplayamaz.
+    expect(katalog.some(k => k.yetenek)).toBe(true);
+
+    // 🔴 BAYRAK KAPISI MİRAS: kapalıyken 404 (403 DEĞİL — 403 "var ama yetkin
+    // yok" der ve olmayan bir sistemin varlığını ifşa eder).
+    await prisma.featureFlag.update({ where: { key: CLASH_FLAG }, data: { enabled: false } });
+    try {
+      await expect(getClashCards(a)).rejects.toMatchObject({ statusCode: 404 });
+    } finally {
+      await prisma.featureFlag.update({ where: { key: CLASH_FLAG }, data: { enabled: true } });
+    }
+  });
+
   it('🔴 CIRCIR: alan etkilerinin serviste TEK kaynağı var', () => {
     const govde = require('fs').readFileSync(
       require('path').join(__dirname, '../../src/features/clash/clash.service.ts'),

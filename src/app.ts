@@ -276,10 +276,30 @@ app.use('/store', storeRouter);
 // musluğun anahtarı bedavaydı (misafir girişi canlı · `photonRoomId`yi
 // istemci seçiyor · `joinRoom`da davet kapısı yok).
 //
-// ⚠ GATE YİNE DE KALIYOR ve bu bir KARAR: rift çekirdeği (derinlik kademesi ·
-// ölçekli direnç · anahtar/ödül) henüz YOK — açılmamış bir sistem yüzey
-// olamaz. Ve `joinRoom` hâlâ yalnız `photonRoomId` istiyor: davet/gizlilik
-// kapısı re-enable'ın ön koşuludur (env LFA_ONLY_LAUNCH=false).
+// 🔬 GATE KALIYOR — AMA GEREKÇESİ DEĞİŞTİ, ÖLÇÜLDÜ 2026-08-27 (ikinci tur).
+//
+// Yukarıdaki iki ön koşul YAZILIYDI ve BUGÜN İKİSİ DE KARŞILANDI:
+//   ✅ "rift çekirdeği henüz YOK" → `features/photon/rift/` VAR:
+//      `derinlikHesapla` · `kademeAcilabilirMi` · `yeniAnahtarlar` ·
+//      `DIRENC_TABANI` · `ANAHTAR_DERINLIKLERI` · `Room.depth` şemada ·
+//      32 test (`tests/rift/`).
+//   ✅ "`joinRoom` yalnız `photonRoomId` istiyor" → gizlilik kapısı VAR:
+//      `RoomVisibility.PRIVATE` + `roomInvite` + `ROOM_NOT_INVITED` (11 test).
+//
+// ⚠ VE BU SATIRI GÜNCELLEMEK BİR CİLA DEĞİL: bayat bir ön koşul listesi, bir
+// sonraki turu YAPILMIŞ işe gönderir ya da — daha kötüsü — kapanabilir bir
+// kararı kapanamaz gösterir ([[feedback_karar_kaydi_once]]).
+//
+// 🔴 GERÇEK VE TEK KALAN SEBEP: **iOS istemcisi YOK.** Ölçüm: `.swift`
+// dosyalarında `photon` geçen dosya sayısı **0** (MineRift adını taşıyan
+// bileşenler var ama hiçbiri `/photon`u ÇAĞIRMIYOR). Gate açılsaydı hiçbir
+// istemcinin çağırmadığı uçlar açılırdı — deponun kuralı: *açılmamış sistem
+// yüzey olamaz*, ve tersi de doğru: **yüzeysiz uç açılmaz.**
+//
+// 🔒 AÇILIŞ READER-EL: `LFA_ONLY_LAUNCH=false` bir env değişikliğidir ve
+// LANSMAN DURUŞUNU değiştirir — inceleme sırasındaki bir yapının maruz
+// yüzeyini genişletir. Kod tarafı hazır; karar Reader'ın (Clash bayrağıyla
+// aynı sınıf).
 if (!LFA_ONLY_LAUNCH) {
   app.use('/photon', photonRouter);
 }
