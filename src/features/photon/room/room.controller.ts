@@ -11,6 +11,9 @@ import {
   startGame,
   submitScore,
   mine,
+  inviteToRoom,
+  declineRoomInvite,
+  listMyRoomInvites,
 } from './room.service';
 import { AuthRequest } from '../../../core/types/request';
 import { HttpError } from '../../../core/types/error';
@@ -18,12 +21,14 @@ import { listItemRequestSchema } from '../../../core/types/schema';
 
 export const createRoomHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const { photonRoomId, items, actorNumber } = req.body;
+    const { photonRoomId, items, actorNumber, visibility } = req.body;
     const command = {
       hostId: req.user?.uid,
       photonRoomId,
       items,
       actorNumber,
+      // Ev sahibi odayı herkese açabilir — ama SUSARSA kapalıdır.
+      visibility,
       // Slug ROUTE'tan gelir (`roomRouterFor('minerift')`), gövdeden DEĞİL:
       // istemcinin gönderdiği bir slug, oyuncuyu başka oyunun odasına
       // sokabilirdi. Yol neyse oyun odur.
@@ -153,6 +158,56 @@ export const mineHandler = async (req: AuthRequest, res: Response, next: NextFun
     // Artık hepsi odadan; istemcinin bildirdiği tek şey NİYET.
     await mine({ photonRoomId: id, userId });
     res.status(204).json();
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * ODAYA DAVET — "party kurma".
+ *
+ * ⚠ `fromUserId` GÖVDEDEN OKUNMAZ, TOKENDAN gelir. Gövdeden alınsaydı
+ * herkes başkası adına davet gönderebilirdi — `mine`ın dersi birebir aynı:
+ * istemcinin bildirdiği tek şey NİYET.
+ */
+export const inviteToRoomHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const { id } = req.params;
+    const fromUserId = req.user?.uid;
+    if (!fromUserId) throw new HttpError(401, 'Unauthorized');
+    const { toUserId } = req.body as { toUserId: string };
+    const davet = await inviteToRoom({ photonRoomId: id, fromUserId, toUserId });
+    res.status(201).json({ data: davet });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const declineRoomInviteHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { inviteId } = req.params;
+    const userId = req.user?.uid;
+    if (!userId) throw new HttpError(401, 'Unauthorized');
+    const sonuc = await declineRoomInvite({ inviteId, userId });
+    res.status(200).json({ data: sonuc });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const listMyRoomInvitesHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = req.user?.uid;
+    if (!userId) throw new HttpError(401, 'Unauthorized');
+    res.status(200).json({ data: await listMyRoomInvites(userId) });
   } catch (error) {
     next(error);
   }

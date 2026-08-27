@@ -77,6 +77,19 @@ const getParticipantState = async (actor: User, photonRoomId: string) => {
     .set('x-api-key-minerift', API_KEY);
 };
 
+/**
+ * ⚠ ODALAR BURADA `PUBLIC` KURULUR — VE BU BİR GEVŞETME DEĞİL (2026-08-27).
+ *
+ * Oda varsayılanı `PRIVATE` oldu (davet kapısı, `oda-daveti.test.ts`).
+ * Bu dosyanın ölçtüğü şey ise YAŞAM DÖNGÜSÜ: katıl · ayrıl · iptal · dolu ·
+ * ekipman doğrulama. Odaları PRIVATE bırakırsam sekiz test 403'e düşer ve
+ * hepsi AYNI sebebi ölçer — yani sekiz iddia bir tanesine çöker ve ekipman
+ * doğrulaması gibi kapılar bir daha HİÇ koşmaz ([[feedback_vakum_basari]]:
+ * kırmızı da yeşil kadar yanıltabilir).
+ *
+ * Gizlilik kapısı kendi süitinde ve **7 mutasyonla** çivili. Her test bir
+ * şey ölçer.
+ */
 const createRoom = async (
   actor: User,
   photonRoomId: string,
@@ -91,6 +104,7 @@ const createRoom = async (
       photonRoomId,
       items,
       actorNumber,
+      visibility: 'PUBLIC',
     });
   expect(response.status).toBe(201);
   expect(response.body.data).toBeDefined();

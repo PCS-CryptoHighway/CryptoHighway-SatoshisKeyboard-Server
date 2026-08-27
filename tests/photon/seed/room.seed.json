@@ -5,6 +5,7 @@
     "gameId": "game-1",
     "photonRoomId": "photon-full-room-1",
     "maxPlayers": 2,
-    "status": "ACTIVE"
+    "status": "ACTIVE",
+    "visibility": "PUBLIC"
   }
 ]

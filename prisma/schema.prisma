@@ -177,6 +177,8 @@ model User {
   tmeState                TmeState?
   tmeDays                 TmeDay[]
   tmeSealGrants           TmeSealGrant[]
+  roomInvitesSent         RoomInvite[]                @relation("RoomInviteFrom")
+  roomInvitesReceived     RoomInvite[]                @relation("RoomInviteTo")
 
   // MİSAFİR S1 — kapı + budama sorguları bu bayrağı tarar.
   @@index([isGuest])
@@ -823,9 +825,13 @@ model Room {
   tier         String     @default("TIER_1")
   dimension    Int        @default(1)
 
+  /// Bkz. `RoomVisibility` — varsayılan REDDEDER.
+  visibility RoomVisibility @default(PRIVATE)
+
   host    User          @relation("HostRooms", fields: [hostId], references: [id], onDelete: Cascade)
   game    Game          @relation(fields: [gameId], references: [id], onDelete: Cascade)
   players Participant[]
+  invites RoomInvite[]
 
   @@index([status])
   @@index([gameId])
@@ -855,6 +861,36 @@ model Participant {
 
   @@unique([photonRoomId, userId])
   @@unique([photonRoomId, actorNumber])
+}
+
+/// ODA DAVETİ — "party kurma"nın sunucu tarafı (2026-08-27).
+///
+/// ⚠ ARKADAŞLIK VE ENGEL KURALI BURADA TEKRARLANMAZ, MİRAS ALINIR:
+/// `arkadasMi` (gift.service) + `isBlockedEitherWay` (chat.service) tek
+/// yerde yaşar ve hediye/takas de onları kullanır. Aynı kuralı üçüncü kez
+/// yazmak, bir gün ayrışacak üçüncü bir kopya demektir
+/// ([[feedback_muhur_kapsami_tiptir]]).
+///
+/// ⚠ VE AYRI BİR "kabul et" UCU YOK: kabul etmek KATILMAKTIR. İkinci bir
+/// katılım yolu, ilk yoldaki her kapının (oda dolu mu · oda ACTIVE mi ·
+/// ekipman geçerli mi) ikinci bir kopyasını doğururdu. `joinRoom` daveti
+/// okur ve TÜKETİR.
+model RoomInvite {
+  id           String           @id @default(uuid())
+  photonRoomId String
+  fromUserId   String
+  toUserId     String
+  status       RoomInviteStatus @default(PENDING)
+  createdAt    DateTime         @default(now())
+  respondedAt  DateTime?
+
+  room Room @relation(fields: [photonRoomId], references: [photonRoomId], onDelete: Cascade)
+  from User @relation("RoomInviteFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  to   User @relation("RoomInviteTo", fields: [toUserId], references: [id], onDelete: Cascade)
+
+  /// Bir oyuncuya aynı oda için tek davet — ikinci davet spam olurdu.
+  @@unique([photonRoomId, toUserId])
+  @@index([toUserId, status])
 }
 
 model ParticipantEquipmentItem {
@@ -1999,6 +2035,26 @@ enum FriendRequestStatus {
   ACCEPTED
   REJECTED
   CANCELLED
+}
+
+/// ODANIN KAPISI — VARSAYILAN REDDEDER (2026-08-27).
+///
+/// 🔴 `joinRoom` katılım için YALNIZ `photonRoomId` istiyordu ve o id'yi
+/// İSTEMCİ seçiyor. Yani odaya girmenin tek şartı bir dizeyi bilmekti:
+/// davet yok, gizlilik yok, sahiplik denetimi yok.
+///
+/// Varsayılan `PRIVATE` ve bu deponun kendi ilkesi (`LFA_ONLY_LAUNCH`
+/// yorumu: *"GÜVENLİ DEFAULT — gate VARSAYILAN OLARAK AÇIK"*). Açık kapı
+/// bir KARAR olmalı, bir unutma değil.
+enum RoomVisibility {
+  PRIVATE
+  PUBLIC
+}
+
+enum RoomInviteStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
 }
 
 enum RoomStatus {

@@ -11,8 +11,22 @@ import {
   submitScoreCommandSchema,
   startGameCommandSchema,
   mineCommandSchema,
+  inviteToRoomCommandSchema,
+  declineRoomInviteCommandSchema,
 } from './room.schema';
-import { ParticipantStatus, Prisma, RoomStatus } from '@prisma/client';
+import {
+  ParticipantStatus,
+  Prisma,
+  RoomInviteStatus,
+  RoomStatus,
+  RoomVisibility,
+} from '@prisma/client';
+// ⚠ ARKADAŞLIK VE ENGEL KURALI BURADA TEKRARLANMAZ, MİRAS ALINIR.
+// `arkadasMi` hediye ve takasın da kullandığı TEK tanımdır; üçüncü kez
+// yazmak bir gün ayrışacak üçüncü bir kopya demektir
+// ([[feedback_muhur_kapsami_tiptir]]).
+import { arkadasMi } from '../../gift/gift.service';
+import { isBlockedEitherWay } from '../../chat/chat.service';
 import { ListItemRequest } from '../../../core/types/schema';
 import logger from '../../../core/config/logger';
 import { buildWhere } from '../../../utils/filter-parser';
@@ -66,6 +80,9 @@ export const createRoom = async (cmd: unknown) => {
           hostId: data.hostId,
           gameId: game.id,
           photonRoomId: data.photonRoomId,
+          // ⚠ Varsayılan PRIVATE ve bu bir KARAR: açık kapı bir SEÇİM
+          // olmalı, bir unutma değil (deponun `LFA_ONLY_LAUNCH` ilkesi).
+          visibility: data.visibility ?? RoomVisibility.PRIVATE,
         },
         select: getRoomSelect,
       });
@@ -97,12 +114,54 @@ export const joinRoom = async (cmd: unknown, tx: Tx = prisma) => {
         gameId: true,
         photonRoomId: true,
         maxPlayers: true,
+        hostId: true,
+        visibility: true,
         _count: { select: { players: true } },
       },
     });
     if (!room) {
       throw new HttpError(404, 'Room not found.');
     }
+    // ═══ 🔴 ODANIN KAPISI (2026-08-27) ═══════════════════════════════════
+    //
+    // ⚠ SIRA: bu kapı DOLULUK denetiminden ÖNCE gelir ve bu ölçümle seçildi.
+    // Sonra gelseydi, davet edilmemiş bir yabancı "Room is full" cevabını
+    // alırdı — yani odanın KAÇ KİŞİ olduğunu öğrenirdi. Girmesine izin
+    // verilmeyen birine oda hakkında hiçbir şey söylenmez; aynı ilke
+    // `inviteToRoom`un 404'ünde de var.
+    //
+    // Buraya kadar katılımın tek şartı `photonRoomId`yi BİLMEKTİ — ve o
+    // id'yi İSTEMCİ seçiyor (`createRoomCommandSchema.photonRoomId`). Yani
+    // bir dizeyi bilen herkes herhangi bir ACTIVE odaya giriyordu: davet
+    // yok, gizlilik yok, sahiplik denetimi yok.
+    //
+    // ⚠ KAPI KATILIMIN NOKTASINDA, ilanın noktasında değil — §4h'nin
+    // dersi birebir bu ([[feedback_muhur_kapsami_tiptir]]): kuralı
+    // "oda kurma" tarafına koysaydım, ikinci bir katılım yolu doğduğu gün
+    // sessizce atlanırdı ve hiçbir test kırılmazdı.
+    //
+    // ⚠ VE AYRI BİR "daveti kabul et" UCU YOK: kabul etmek KATILMAKTIR.
+    // İkinci bir yol, buradaki her kapının (oda dolu mu · ACTIVE mi ·
+    // ekipman geçerli mi) ikinci bir kopyasını doğururdu.
+    const evSahibiMi = room.hostId === userId;
+    if (!evSahibiMi && room.visibility === RoomVisibility.PRIVATE) {
+      const davet = await tx.roomInvite.findUnique({
+        where: { photonRoomId_toUserId: { photonRoomId: room.photonRoomId, toUserId: userId } },
+        select: { id: true, status: true },
+      });
+      if (!davet || davet.status !== RoomInviteStatus.PENDING) {
+        // ⚠ 404 DEĞİL 403: oda VAR ve oyuncu onu adıyla çağırdı. 404 burada
+        // bir yalan olurdu. Ama ters yön de yanlış olur — bkz. `inviteToRoom`,
+        // orada 404 KASITLI.
+        throw new HttpError(403, 'Room is private.', undefined, 'ROOM_NOT_INVITED');
+      }
+      // Davet TÜKETİLİR — ikinci kez kullanılamaz.
+      await tx.roomInvite.update({
+        where: { id: davet.id },
+        data: { status: RoomInviteStatus.ACCEPTED, respondedAt: new Date() },
+      });
+    }
+
     if (room._count.players >= room.maxPlayers) {
       throw new HttpError(400, 'Room is full.');
     }
@@ -804,4 +863,107 @@ export const mine = async (cmd: unknown) => {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Room');
   }
+};
+
+/**
+ * ODAYA DAVET — "party kurma"nın sunucu tarafı (2026-08-27).
+ *
+ * The Reader'ın kendi kelimesi: *"arkadaş ekleme hediye göderme takas yapma
+ * party kurma gibi"*. Arkadaşlık · hediye · takas indi; bu, dördüncüsü.
+ *
+ * 🔴 SUNUCU OTORİTER: istemciden gelen tek şey NİYET (kimi çağırdığın).
+ * Davet edilebilir mi, oda uygun mu, kadro dolu mu — hepsi burada ölçülür.
+ */
+export const inviteToRoom = async (cmd: unknown) => {
+  const { photonRoomId, fromUserId, toUserId } = validate(inviteToRoomCommandSchema, cmd);
+
+  if (fromUserId === toUserId) {
+    throw new HttpError(400, 'Cannot invite yourself', undefined, 'INVITE_SELF');
+  }
+
+  return prisma.$transaction(async tx => {
+    // ⚠ 404 BURADA KASITLI ve `joinRoom`daki 403'ün TERSİ değil, TAMAMLAYICISI:
+    // orada oyuncu odanın adını zaten biliyordu (birinden almıştı); burada
+    // ise 403 dönmek, davet etmeye çalışan birine "bu id'de bir oda VAR"
+    // derdi — yani rastgele id deneyen birine oda VARLIĞINI ifşa ederdi.
+    const oda = await tx.room.findFirst({
+      where: { photonRoomId, status: RoomStatus.ACTIVE },
+      select: {
+        photonRoomId: true,
+        maxPlayers: true,
+        _count: { select: { players: true } },
+        players: { where: { status: ParticipantStatus.ACTIVE }, select: { userId: true } },
+      },
+    });
+    if (!oda) throw new HttpError(404, 'Room not found.');
+
+    // 🔴 DAVET EDEN ODANIN İÇİNDE OLMALI. Aksi hâlde odaya hiç girmemiş
+    // biri, bilmediği bir odaya insan doldurabilirdi.
+    if (!oda.players.some(pl => pl.userId === fromUserId)) {
+      throw new HttpError(403, 'Only room members can invite', undefined, 'INVITE_NOT_MEMBER');
+    }
+    if (oda.players.some(pl => pl.userId === toUserId)) {
+      throw new HttpError(409, 'Already in the room', undefined, 'INVITE_ALREADY_IN');
+    }
+    if (oda._count.players >= oda.maxPlayers) {
+      throw new HttpError(400, 'Room is full.');
+    }
+
+    // ⚠ MİRAS ALINAN KURAL — burada yeniden yazılmıyor.
+    if (!(await arkadasMi(fromUserId, toUserId))) {
+      throw new HttpError(403, 'Can only invite friends', undefined, 'INVITE_NOT_FRIEND');
+    }
+    if (await isBlockedEitherWay(fromUserId, toUserId)) {
+      throw new HttpError(403, 'Blocked', undefined, 'INVITE_BLOCKED');
+    }
+
+    // ⚠ `upsert`: aynı oyuncuya ikinci davet SPAM olurdu (unique kısıt bunu
+    // zaten reddederdi) — ama REDDEDİLEN bir daveti yeniden açabilmek
+    // meşru: oyuncu fikrini değiştirebilir. Kabul edilmiş davet ise
+    // dokunulmaz; o oyuncu zaten odada ve yukarıdaki kapı onu keser.
+    return tx.roomInvite.upsert({
+      where: { photonRoomId_toUserId: { photonRoomId, toUserId } },
+      create: { photonRoomId, fromUserId, toUserId },
+      update: { status: RoomInviteStatus.PENDING, fromUserId, respondedAt: null },
+      select: { id: true, photonRoomId: true, fromUserId: true, toUserId: true, status: true },
+    });
+  });
+};
+
+/** Daveti reddet — bekleyen daveti kapatır. */
+export const declineRoomInvite = async (cmd: unknown) => {
+  const { inviteId, userId } = validate(declineRoomInviteCommandSchema, cmd);
+  // 🔴 ATOMİK: sahiplik VE durum koşulu yazımın İÇİNDE. Önce oku-sonra-yaz
+  // olsaydı iki eşzamanlı istek (reddet + katıl) ikisi de geçerdi.
+  const sonuc = await prisma.roomInvite.updateMany({
+    where: { id: inviteId, toUserId: userId, status: RoomInviteStatus.PENDING },
+    data: { status: RoomInviteStatus.DECLINED, respondedAt: new Date() },
+  });
+  if (sonuc.count === 0) {
+    throw new HttpError(404, 'Invite not found.', undefined, 'INVITE_NOT_FOUND');
+  }
+  return { id: inviteId, status: RoomInviteStatus.DECLINED };
+};
+
+/** Bana gelen BEKLEYEN davetler — oyuncunun "party" kutusu. */
+export const listMyRoomInvites = async (userId: string) => {
+  return prisma.roomInvite.findMany({
+    where: {
+      toUserId: userId,
+      status: RoomInviteStatus.PENDING,
+      // ⚠ Kapanmış odanın daveti listelenmez: oyuncuya girilemeyecek bir
+      // kapı göstermek bir yalandır. Süzgeç SORGUDA — okuma anında
+      // filtrelemek, "davet var" diyen bir sayıyla tutarsızlığa düşürürdü.
+      room: { status: RoomStatus.ACTIVE },
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 50,
+    select: {
+      id: true,
+      photonRoomId: true,
+      createdAt: true,
+      from: { select: { id: true, username: true } },
+      room: { select: { visibility: true, maxPlayers: true, game: { select: { slug: true, name: true } } } },
+    },
+  });
 };

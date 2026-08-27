@@ -10,6 +10,9 @@ import {
   startGameHandler,
   mineHandler,
   getRoomListHandler,
+  inviteToRoomHandler,
+  declineRoomInviteHandler,
+  listMyRoomInvitesHandler,
 } from './room.controller';
 
 import {
@@ -17,6 +20,8 @@ import {
   joinRoomRequestSchema,
   submitScoreRequestSchema,
   mineRequestSchema,
+  inviteToRoomRequestSchema,
+  declineRoomInviteRequestSchema,
 } from './room.schema';
 import { validator } from '../../../core/middlewares/validator';
 import { listItemRequestSchema } from '../../../core/types/schema';
@@ -98,6 +103,22 @@ router.get(
  *               $ref: '#/components/schemas/DataResponse'
  */
 router.post('/:id/join', validator(joinRoomRequestSchema), joinRoomHandler);
+
+/**
+ * ODA DAVETİ — "party kurma" (2026-08-27).
+ *
+ * ⚠ SIRA ZORUNLUDUR: `/invites` yolu `/:id`DEN ÖNCE tanımlanır. Sonra
+ * gelseydi Express `invites` dizesini bir oda id'si sanardı ve uç sessizce
+ * 404 dönerdi — yani özellik VAR ama ULAŞILAMAZ olurdu, ve hiçbir test
+ * kırılmazdı ([[feedback_vakum_basari]]).
+ */
+router.get('/invites', listMyRoomInvitesHandler);
+router.post(
+  '/invites/:inviteId/decline',
+  validator(declineRoomInviteRequestSchema),
+  declineRoomInviteHandler,
+);
+router.post('/:id/invite', validator(inviteToRoomRequestSchema), inviteToRoomHandler);
 
 /**
  * @openapi

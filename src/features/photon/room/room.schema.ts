@@ -6,11 +6,23 @@ export const createRoomRequestSchema = z.object({
     photonRoomId: z.string().min(1, 'Photon Room ID is required'),
     items: z.array(z.string()),
     actorNumber: z.number().positive(),
+    /**
+     * ODANIN KAPISI — verilmezse `PRIVATE` (servis varsayılanı).
+     * ⚠ Bu alan İKİ ŞEMADAN DA geçmeli: istek şeması onu doğrular,
+     * komut şeması servise taşır. Yalnız birine eklemek alanın SESSİZCE
+     * düşmesine yol açar — test tam bunu yakaladı.
+     */
+    visibility: z.enum(['PRIVATE', 'PUBLIC']).optional(),
   }),
 });
 
 export const createRoomCommandSchema = z.object({
   photonRoomId: z.string().min(1, 'Photon Room ID is required'),
+  /**
+   * ODANIN KAPISI — verilmezse `PRIVATE`.
+   * ⚠ Açık kapı bir SEÇİM olmalı, bir unutma değil.
+   */
+  visibility: z.enum(['PRIVATE', 'PUBLIC']).optional(),
   hostId: z.string().min(1, 'Host ID is required'),
   /**
    * 🔴 HANGİ OYUNUN ODASI — ve bu alan bir REFACTOR'ün kalbi (2026-08-26).
@@ -120,4 +132,25 @@ export const mineRequestSchema = z.object({
 export const mineCommandSchema = z.object({
   photonRoomId: z.string().min(1, 'Photon Room ID is required'),
   userId: z.string().min(1, 'User ID is required'),
+});
+
+/** Davet isteği — hedef GÖVDEDEN, davet eden TOKENDAN. */
+export const inviteToRoomRequestSchema = z.object({
+  params: z.object({ id: z.string().min(1) }),
+  body: z.object({ toUserId: z.string().min(1, 'toUserId is required') }),
+});
+
+export const inviteToRoomCommandSchema = z.object({
+  photonRoomId: z.string().min(1),
+  fromUserId: z.string().min(1),
+  toUserId: z.string().min(1),
+});
+
+export const declineRoomInviteRequestSchema = z.object({
+  params: z.object({ inviteId: z.string().min(1) }),
+});
+
+export const declineRoomInviteCommandSchema = z.object({
+  inviteId: z.string().min(1),
+  userId: z.string().min(1),
 });
