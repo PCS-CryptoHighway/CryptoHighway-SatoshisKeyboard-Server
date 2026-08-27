@@ -36,6 +36,10 @@ import {
   hamleleriDogrula,
   kartBul,
   macıCoz,
+  alanEtkileri,
+  alanAcikMi,
+  CLASH_ALANLAR,
+  type ClashAlanEtkisi,
   type ClashHamle,
   type ClashOynanmis,
 } from './clash.engine';
@@ -401,7 +405,8 @@ async function macıKapatTx(
     });
     const a = satirlar.filter(s => s.userId === c.playerAId);
     const b = satirlar.filter(s => s.userId === c.playerBId);
-    const sonuc = macıCoz(a, b);
+    // 🔴 ETKİLER TOHUMDAN — istemci hiçbir alan bildirmez, sunucu türetir.
+    const sonuc = macıCoz(a, b, macinAlanlari(c));
     stake = bahis(c.raises);
     if (sonuc.kazanan === 'A') {
       kazananId = c.playerAId;
@@ -464,12 +469,36 @@ export type ClashGorunum = {
   yourPlays: ClashOynanmis[];
   /** ⚠ YALNIZ AÇILMIŞ turlar. Açılmamış tur SORGUDAN çıkarılır. */
   opponentPlays: ClashOynanmis[];
+  /**
+   * Üç alan ve etkileri. ⚠ **AÇILMAMIŞ ALANIN ETKİSİ `null`** — kartlarla
+   * aynı sızıntı yasası: henüz oynanamayan bir alanın kuralını görmek,
+   * oyuncuya oynanacak turu ÖNCEDEN planlatır ve "taahhüt et, sonra öğren"
+   * gerilimini bitirir.
+   */
+  fields: { slot: number; pair: string; effect: ClashAlanEtkisi | null }[];
   youSubmitted: boolean;
   opponentSubmitted: boolean;
   canRaise: boolean;
   winnerId: string | null;
   stakeAwarded: number | null;
 };
+
+/**
+ * Bir maçın alan etkileri — **TEK KAYNAK**.
+ *
+ * 🔴 BİR MUTASYON BUNU DOĞURDU. `alanEtkileri(c.seed)` İKİ yerden çağrılıyordu:
+ * çözümlemeden ve görünümden. Yalnız çözümlemeyi başka bir tohuma çeviren
+ * mutasyon YEŞİL kaldı — çünkü hiçbir test *"gösterilen tahta ile yargılayan
+ * tahta AYNI mı"* diye sormuyordu. Ve bu, mümkün olan en sahtekâr kusurdur:
+ * oyuncu bir tahta görür, başka bir tahtayla yargılanır.
+ *
+ * Kusur testte değil TASARIMDAYDI — kural iki yere yazılıydı
+ * ([[feedback_muhur_kapsami_tiptir]]). İki kopya kaldırıldı; artık iki yol da
+ * BURADAN geçiyor, yani bir mutasyon ikisini birden kırar.
+ */
+function macinAlanlari(c: { seed: string }) {
+  return alanEtkileri(c.seed);
+}
 
 export async function getClashView(input: {
   clashId: string;
@@ -508,6 +537,8 @@ export async function getClashView(input: {
     }),
   ]);
 
+  const etkiHavuzu = macinAlanlari(c);
+
   return {
     id: c.id,
     status: c.status,
@@ -526,6 +557,15 @@ export async function getClashView(input: {
     ).map(k => k.key),
     yourPlays: benimkiler,
     opponentPlays: rakipinkiler,
+    // ⚠ FİLTRE BURADA, ŞEMADA DEĞİL: `alanAcikMi` motorun TEK açılış kuralı
+    // ve kartların oynanabilirliğini de o belirliyor. İkinci bir zamanlama
+    // sabiti yazsaydım bir gün ayrışırdı — alan oynanabilir olur ama etkisi
+    // görünmez (ya da tersi) kalırdı.
+    fields: etkiHavuzu.map((effect, slot) => ({
+      slot,
+      pair: CLASH_ALANLAR[slot],
+      effect: alanAcikMi(slot, c.turn) ? effect : null,
+    })),
     youSubmitted: benTeslim,
     // ⚠ Rakibin TESLİM ETTİĞİ bilgisi sızıntı DEĞİL — ne oynadığı sızıntı.
     // "Bekliyor musun?" sorusunun cevabı olmadan oyuncu ekranda kör kalır.

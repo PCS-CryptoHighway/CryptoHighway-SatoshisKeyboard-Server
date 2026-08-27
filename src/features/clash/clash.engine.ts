@@ -109,6 +109,52 @@ export type ClashKart = {
 export const CLASH_YETENEK_TAVANI = 2;
 
 /**
+ * ALAN ETKİLERİ — M4d (2026-08-27)
+ *
+ * Üç alan artık birbirinin kopyası değil: her maç, TOHUMDAN türeyen üç farklı
+ * etki dağıtır. Marvel Snap'in "lokasyon" fikrinin bu oyundaki karşılığı.
+ *
+ * ⚠ DÖRT KISIT, DÖRDÜ DE YAZILI:
+ *
+ * ① **TOHUMDAN DOĞAR, RASTGELE DEĞİL.** `Math.random` bu motorda YOK; bir maç
+ *    yeniden üretilebilir olmalı ki itiraza hesap gösterilebilsin.
+ * ② **AÇILIŞ KAPISI TEK YERDE.** Bir alanın etkisi, o alan `alanAcikMi` ile
+ *    açıldığında bilinir — YENİ bir zamanlama kuralı yazılmaz. İkinci bir kopya
+ *    bir gün ayrışır ve iki farklı "ne zaman görünür" doğar.
+ * ③ **SIRASIZ.** Yetenekle aynı yasa: etki yalnız KENDİ tarafının kart sayısını,
+ *    kartın maliyetini ve turu okur. Rakibin gücünü okusaydı sonuç değerlendirme
+ *    SIRASINA bağlanırdı.
+ * ④ **SİMETRİK.** Aynı etki iki tarafa da aynı kuralla uygulanır; sahiplikten,
+ *    tier'dan, ödemeden etkilenmez.
+ *
+ * ⚠ KAPSAM DIŞI, GİZLENMİYOR: kapasiteyi değiştiren bir etki (`darlik`) YOK.
+ * Kapasite doğrulamada (`hamleleriDogrula`) yaşıyor, puanlama burada — aynı
+ * etkiyi iki katmana birden yazmak, kuralın iki kopyasını üretir.
+ */
+export type ClashAlanEtkisi =
+  | 'bos' //        etkisiz — her alan gürültülü olamaz
+  | 'sessizlik' //  bu alanda KART YETENEKLERİ çalışmaz
+  | 'kalabalik' //  3+ kartın varsa her kartın +1
+  | 'sonSaat' //    SON turda buraya oynanan kart +2
+  | 'agirlik'; //   maliyeti 4+ olan her kart +2
+
+/** Havuz: 3 alana YERİNE KONMADAN dağıtılır ⇒ bir maçta aynı etki iki kez çıkmaz. */
+export const CLASH_ALAN_ETKILERI: readonly ClashAlanEtkisi[] = Object.freeze([
+  'bos',
+  'sessizlik',
+  'kalabalik',
+  'sonSaat',
+  'agirlik',
+]);
+
+/**
+ * Kart başına azami alan bonusu — **türetilmiş, uydurulmuş değil**:
+ * havuzun en zayıf kartının gücü (`tap` = 2). Bir alan, en ucuz kartı ikiye
+ * katlayabilir ama üçe katlayamaz.
+ */
+export const CLASH_ALAN_ETKI_TAVANI = 2;
+
+/**
  * KART HAVUZU — 12 kart, İKİ OYUNCUDA DA AYNI.
  *
  * ⚠ Güç eğrisi kasıtlı ve tek kuralda: **power ≈ cost × 2**. Sapmalar
@@ -208,8 +254,25 @@ function akis(tohum: number): () => number {
  * farklı HAVUZDAN çekselerdi biri daha iyi kartlara sahip olabilirdi.
  * Aradaki fark bu modun tüm adalet iddiası.
  */
+/**
+ * TOHUM ANAHTARLARI — tek yerde, ve BİLEREK dışa açık.
+ *
+ * 🔴 A8 MUTASYONU YEŞİL KALDI ve sebebi öğreticiydi: *"iki akış ayrı"* iddiasını
+ * istatistikle ölçmüştüm (ilk kart ↔ ilk alan çeşitliliği) — oysa o çeşitlilik
+ * akışlar AYNI olsa da doğardı, çünkü deste 11 çekim, alan 4 çekim tüketiyor.
+ * İddia doğruydu, TESTİ yanlış şeyi eşleştiriyordu
+ * (`feedback_mutasyon_yesil_kalirsa` · sebep 2).
+ *
+ * ⇒ Ayrılık artık bir İSTATİSTİK değil bir YAPI: anahtarlar burada üretilir ve
+ * "aynı olamazlar" doğrudan iddia edilir.
+ */
+export const CLASH_TOHUM = {
+  deste: (tohum: string, etiket: 'A' | 'B') => `${tohum}:${etiket}`,
+  alan: (tohum: string) => `${tohum}:ALAN`,
+} as const;
+
 export function destesiniKar(tohum: string, oyuncuEtiketi: 'A' | 'B'): ClashKart[] {
-  const rnd = akis(tohumSayisi(`${tohum}:${oyuncuEtiketi}`));
+  const rnd = akis(tohumSayisi(CLASH_TOHUM.deste(tohum, oyuncuEtiketi)));
   const d = [...CLASH_HAVUZ];
   for (let i = d.length - 1; i > 0; i--) {
     const j = Math.floor(rnd() * (i + 1));
@@ -369,19 +432,74 @@ export function yetenekBonusu(
   }
 }
 
-export function alanlariCoz(a: ClashOynanmis[], b: ClashOynanmis[]): AlanSonucu[] {
+/**
+ * Maçın alan etkileri — TOHUMDAN, deterministik.
+ *
+ * ⚠ AYRI AKIŞ: anahtar `${tohum}:ALAN`. Deste akışıyla (`${tohum}:A`) aynı
+ * olsaydı etkiler ellerle korelasyon kurardı — "kötü el + kötü alan" aynı
+ * tohumda sistematik olarak birlikte gelirdi.
+ */
+export function alanEtkileri(tohum: string): ClashAlanEtkisi[] {
+  const rnd = akis(tohumSayisi(CLASH_TOHUM.alan(tohum)));
+  const havuz = [...CLASH_ALAN_ETKILERI];
+  for (let i = havuz.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [havuz[i], havuz[j]] = [havuz[j], havuz[i]];
+  }
+  return havuz.slice(0, CLASH_ALAN_SAYISI);
+}
+
+/**
+ * Alan etkisinin bir karta verdiği bonus — **yalnız kendi tarafını okur**.
+ * (Sırasızlık yasası: bkz. `yetenekBonusu` başlığı.)
+ */
+export function alanEtkiBonusu(
+  etki: ClashAlanEtkisi,
+  kart: ClashKart | undefined,
+  kendiSayi: number,
+  turn: number,
+): number {
+  if (!kart) return 0;
+  const tavan = (n: number) => Math.min(n, CLASH_ALAN_ETKI_TAVANI);
+  switch (etki) {
+    case 'bos':
+    case 'sessizlik':
+      return 0;
+    case 'kalabalik':
+      return kendiSayi >= 3 ? tavan(1) : 0;
+    case 'sonSaat':
+      return turn === CLASH_TUR_SAYISI ? tavan(2) : 0;
+    case 'agirlik':
+      return kart.cost >= 4 ? tavan(2) : 0;
+  }
+}
+
+export function alanlariCoz(
+  a: ClashOynanmis[],
+  b: ClashOynanmis[],
+  /**
+   * ⚠ VARSAYILAN `bos` VE BU KASITLI: etkisiz maç, etkili maçın ÖZEL HÂLİ
+   * değil TABANIDIR. Böylece etkileri geçirmeyen her mevcut çağrı yeri
+   * (ve her mevcut test) bit-birebir aynı sonucu üretmeye devam eder —
+   * yeni mekanik, eski davranışı sessizce değiştirmez.
+   */
+  etkiler: readonly ClashAlanEtkisi[] = [],
+): AlanSonucu[] {
   const alandakiler = (liste: ClashOynanmis[], slot: number) =>
     liste.filter(o => o.slot === slot);
 
   const guc = (liste: ClashOynanmis[], slot: number, rakip: ClashOynanmis[]) => {
+    const etki = etkiler[slot] ?? 'bos';
     const benimkiler = alandakiler(liste, slot);
     const kendiSayi = benimkiler.length;
     const rakipSayi = alandakiler(rakip, slot).length;
     return benimkiler.reduce((t, o) => {
       const kart = kartBul(o.cardKey);
-      return (
-        t + (kart?.power ?? 0) + yetenekBonusu(kart?.yetenek, kendiSayi, rakipSayi, o.turn)
-      );
+      // 🔴 `sessizlik` YETENEĞİ SUSTURUR — ama alan bonusunu değil. İkisi ayrı
+      // kaynak: biri kartın kendi cümlesi, diğeri alanın. Bir alan kendi
+      // etkisini de susturamaz.
+      const yetenek = etki === 'sessizlik' ? 0 : yetenekBonusu(kart?.yetenek, kendiSayi, rakipSayi, o.turn);
+      return t + (kart?.power ?? 0) + yetenek + alanEtkiBonusu(etki, kart, kendiSayi, o.turn);
     }, 0);
   };
 
@@ -410,8 +528,12 @@ export type MacSonucu = {
  * (kazanan `null`). Berabereyi bir tarafa vermek bahsi haksız kılardı ve
  * bu modun tamamı bahis üzerine kurulu.
  */
-export function macıCoz(a: ClashOynanmis[], b: ClashOynanmis[]): MacSonucu {
-  const alanlar = alanlariCoz(a, b);
+export function macıCoz(
+  a: ClashOynanmis[],
+  b: ClashOynanmis[],
+  etkiler: readonly ClashAlanEtkisi[] = [],
+): MacSonucu {
+  const alanlar = alanlariCoz(a, b, etkiler);
   const aAlan = alanlar.filter(x => x.kazanan === 'A').length;
   const bAlan = alanlar.filter(x => x.kazanan === 'B').length;
   const aToplamGuc = alanlar.reduce((t, x) => t + x.aPower, 0);

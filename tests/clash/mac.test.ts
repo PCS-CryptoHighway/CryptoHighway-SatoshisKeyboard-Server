@@ -26,7 +26,17 @@ import {
 } from '../../src/features/clash/clash.service';
 import { blockUser } from '../../src/features/chat/chat.service';
 import { CLASH_FLAG } from '../../src/features/clash/clash.service';
-import { eldekiler, bahis, CLASH_TUR_SAYISI } from '../../src/features/clash/clash.engine';
+import {
+  eldekiler,
+  bahis,
+  CLASH_TUR_SAYISI,
+  CLASH_ALAN_SAYISI,
+  CLASH_ALANLAR,
+  alanEtkileri,
+  macıCoz,
+  type ClashOynanmis,
+  type ClashAlanEtkisi,
+} from '../../src/features/clash/clash.engine';
 
 let a = '';
 let b = '';
@@ -117,6 +127,42 @@ describe('clash maçı — sızıntı · otorite · bahis', () => {
     expect(sonra.opponentPlays.every(o => o.turn <= 1)).toBe(true);
   });
 
+  it('🔴 ALAN ETKİSİ SIZINTISI YOK — açılmamış alanın kuralı görünmez', async () => {
+    const id = await macKur();
+    const g1 = await getClashView({ clashId: id, userId: a });
+
+    // Üç alan da GÖRÜNÜR (kaç alan olduğu sır değil) — ama kuralları değil.
+    expect(g1.fields).toHaveLength(CLASH_ALAN_SAYISI);
+    expect(g1.fields.map(f => f.pair)).toEqual([...CLASH_ALANLAR]);
+
+    // 🔴 Tur 1'de yalnız 1. alan açık: onun etkisi bilinir, ötekiler `null`.
+    // Görünselerdi oyuncu 3. tura kadar olan her hamlesini ÖNCEDEN planlar ve
+    // "taahhüt et, sonra öğren" gerilimi biterdi.
+    expect(g1.fields[0].effect).not.toBeNull();
+    expect(g1.fields[1].effect).toBeNull();
+    expect(g1.fields[2].effect).toBeNull();
+
+    // Ve görünen etki UYDURMA değil: tohumdan türeyenin ta kendisi.
+    const gercek = alanEtkileri(TOHUM);
+    expect(g1.fields[0].effect).toBe(gercek[0]);
+
+    // Tur ilerledikçe SIRAYLA açılır — kartların oynanabilirlik kuralıyla AYNI
+    // kapıdan (`alanAcikMi`); ikinci bir zamanlama sabiti yok.
+    await submitTurn({ clashId: id, userId: a, moves: await ucuzHamle(id, a, 'A', 1) });
+    await submitTurn({ clashId: id, userId: b, moves: await ucuzHamle(id, b, 'B', 1) });
+    const g2 = await getClashView({ clashId: id, userId: a });
+    expect(g2.turn).toBe(2);
+    expect(g2.fields[1].effect).toBe(gercek[1]);
+    expect(g2.fields[2].effect).toBeNull();
+  });
+
+  it('🔴 ALAN ETKİSİ İKİ OYUNCUDA AYNI — etki taraf tutmaz', async () => {
+    const id = await macKur();
+    const ga = await getClashView({ clashId: id, userId: a });
+    const gb = await getClashView({ clashId: id, userId: b });
+    expect(ga.fields).toEqual(gb.fields);
+  });
+
   it('🔴 AYNI TUR İKİ KEZ TESLİM EDİLEMEZ — yoksa rakibi görüp hamle değişirdi', async () => {
     const id = await macKur();
     await submitTurn({ clashId: id, userId: a, moves: await ucuzHamle(id, a, 'A', 1) });
@@ -151,6 +197,61 @@ describe('clash maçı — sızıntı · otorite · bahis', () => {
     // Ve maç bitince her şey açılır.
     const g = await getClashView({ clashId: id, userId: a });
     expect(g.status).toBe('COMPLETED');
+  });
+
+  it('🔴 ALAN ETKİSİ SONUCU GERÇEKTEN DEĞİŞTİRİR — süs değil, mekanik', async () => {
+    // 🔴 BU TEST BİR MUTASYONUN YEŞİL KALMASIYLA DOĞDU. Çözümlemeden etkileri
+    // söken mutasyon (`macıCoz(a, b)`) tüm süiti YEŞİL geçti: etkiler görünümde
+    // basılıyor ama kazananı hiç etkilemiyor olabilirdi ve hiçbir test bunu
+    // sormuyordu — `feedback_vakum_basari`'nin birebir tanımı, ve
+    // `feedback_mutasyon_yesil_kalirsa` sebep 3: "test o yola ULAŞMIYOR".
+    //
+    // ⚠ TOHUM ELLE SEÇİLDİ ve gerekçesi ölçüm: 4.000 tohum tarandı, bu tohumda
+    // etkisiz sonuç B, etkili sonuç A — TAM ÇEVİRME. Altındaki iki iddia testi
+    // kendi kendini doğrular: tohum bir gün ayırt etmez hâle gelirse test
+    // sessizce boşa dönmez, KIRILIR.
+    const TOHUM_AYIRICI = 'etki-ayirici-94';
+    const id = await macKur(TOHUM_AYIRICI);
+    for (let t = 1; t <= CLASH_TUR_SAYISI; t++) {
+      await submitTurn({
+        clashId: id,
+        userId: a,
+        moves: await ucuzHamle(id, a, 'A', t, TOHUM_AYIRICI),
+      });
+      await submitTurn({
+        clashId: id,
+        userId: b,
+        moves: await ucuzHamle(id, b, 'B', t, TOHUM_AYIRICI),
+      });
+    }
+
+    const satirlar = await prisma.clashPlay.findMany({
+      where: { clashId: id },
+      select: { userId: true, turn: true, cardKey: true, slot: true },
+    });
+    const aOyun = satirlar.filter(x => x.userId === a) as ClashOynanmis[];
+    const bOyun = satirlar.filter(x => x.userId === b) as ClashOynanmis[];
+
+    // 🔴 BEKLENTİ GÖRÜNÜMÜN KENDİ ALANLARINDAN TÜRETİLİR, tohumdan DEĞİL.
+    // Sebep: bir mutasyon (çözümleme başka tohum kullanır) yeşil kalmıştı,
+    // çünkü hiçbir test *"gösterilen tahta ile YARGILAYAN tahta aynı mı"* diye
+    // sormuyordu — mümkün olan en sahtekâr kusur. Şimdi iddia tam bunu ölçüyor.
+    const gorunum = await getClashView({ clashId: id, userId: a });
+    const gosterilen = gorunum.fields.map(f => f.effect);
+    expect(gosterilen).not.toContain(null); // maç bitti ⇒ üçü de açık
+    expect(gosterilen).toEqual(alanEtkileri(TOHUM_AYIRICI));
+
+    const etkisiz = macıCoz(aOyun, bOyun);
+    const etkili = macıCoz(aOyun, bOyun, gosterilen as ClashAlanEtkisi[]);
+
+    // ① Tahta gerçekten AYIRICI mı — yoksa aşağıdaki iddia hiçbir şey ölçmez.
+    expect(etkisiz.kazanan).not.toBe(etkili.kazanan);
+
+    // ② Ve sunucu, OYUNCUYA GÖSTERDİĞİ tahtayla yargıladı.
+    const c = await prisma.clash.findUniqueOrThrow({ where: { id } });
+    const beklenen = etkili.kazanan === 'A' ? a : etkili.kazanan === 'B' ? b : null;
+    expect(c.winnerId).toBe(beklenen);
+    expect(c.status).toBe('COMPLETED');
   });
 
   it('🔴 SIRALAMA YAZILIR — kazanan +stake, kaybeden -stake', async () => {
@@ -336,6 +437,35 @@ describe('clash maçı — sızıntı · otorite · bahis', () => {
    * Ölçtüğüm şey: koşulun KODDA olduğu. Bu bir kanıt değil bir REGRESYON
    * kapısıdır ve öyle etiketlendi.
    */
+  /**
+   * 🔴 CIRCIR — İKİNCİ KAYNAK YENİDEN DOĞMASIN.
+   *
+   * Alan etkileri bir kez İKİ yerden türetiliyordu (çözümleme + görünüm) ve
+   * yalnız birini bozan mutasyon YEŞİL kalmıştı: oyuncu bir tahta görüp başka
+   * bir tahtayla yargılanabilirdi. Kaynak tek yere indirildi — ama "indirdim"
+   * bir MEKANİZMA değil bir HATIRLAMADIR ([[feedback_hatirlamak_mekanizma_degil]]).
+   * Kapsam elle yazılmıyor, DESENDEN türetiliyor: serviste `alanEtkileri(`
+   * yalnız import satırında ve TEK türetici fonksiyonda geçebilir.
+   */
+  it('🔴 CIRCIR: alan etkilerinin serviste TEK kaynağı var', () => {
+    const govde = require('fs').readFileSync(
+      require('path').join(__dirname, '../../src/features/clash/clash.service.ts'),
+      'utf8',
+    ) as string;
+    // ⚠ FİLTRE DESENDEN TÜRETİLDİ, ELLE YAZILMADI. İlk yazımım yalnız `//`
+    // satırlarını eliyordu ve nöbet TAM DA BU DOSYADAKİ JSDoc satırımı
+    // yakaladı (` * ...alanEtkileri(c.seed)...`) — yorum kodu taklit etti
+    // ([[feedback_yokluk_iddiasi]]). Nöbet haklıydı: gevşetilmedi, DAHA
+    // DOĞRU yapıldı — bir yorum satırı `//`, `*` ya da `/*` ile başlar.
+    const cagrilar = govde
+      .split('\n')
+      .filter(l => /alanEtkileri\(/.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l));
+    expect(cagrilar).toHaveLength(1);
+    expect(cagrilar[0]).toContain('c.seed');
+    // Ve o tek çağrı türetici fonksiyonun içinde olmalı.
+    expect(govde).toMatch(/function macinAlanlari\([^)]*\)\s*\{\s*\n\s*return alanEtkileri\(c\.seed\);/);
+  });
+
   it('🔴 KAYNAK ÇİVİSİ: kapanış ATOMİK sahiplenilir (davranışla ölçülemedi)', () => {
     const govde = require('fs').readFileSync(
       require('path').join(__dirname, '../../src/features/clash/clash.service.ts'),
