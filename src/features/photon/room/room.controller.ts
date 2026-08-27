@@ -14,6 +14,7 @@ import {
   inviteToRoom,
   declineRoomInvite,
   listMyRoomInvites,
+  listMyRiftKeys,
 } from './room.service';
 import { AuthRequest } from '../../../core/types/request';
 import { HttpError } from '../../../core/types/error';
@@ -21,7 +22,7 @@ import { listItemRequestSchema } from '../../../core/types/schema';
 
 export const createRoomHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const { photonRoomId, items, actorNumber, visibility } = req.body;
+    const { photonRoomId, items, actorNumber, visibility, tier } = req.body;
     const command = {
       hostId: req.user?.uid,
       photonRoomId,
@@ -29,6 +30,8 @@ export const createRoomHandler = async (req: AuthRequest, res: Response, next: N
       actorNumber,
       // Ev sahibi odayı herkese açabilir — ama SUSARSA kapalıdır.
       visibility,
+      // İSTENEN kademe; kapı serviste, anahtara karşı.
+      tier,
       // Slug ROUTE'tan gelir (`roomRouterFor('minerift')`), gövdeden DEĞİL:
       // istemcinin gönderdiği bir slug, oyuncuyu başka oyunun odasına
       // sokabilirdi. Yol neyse oyun odur.
@@ -208,6 +211,21 @@ export const listMyRoomInvitesHandler = async (
     const userId = req.user?.uid;
     if (!userId) throw new HttpError(401, 'Unauthorized');
     res.status(200).json({ data: await listMyRoomInvites(userId) });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/** Oyuncunun rift anahtarları + açabildiği kademeler. */
+export const listMyRiftKeysHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = req.user?.uid;
+    if (!userId) throw new HttpError(401, 'Unauthorized');
+    res.status(200).json({ data: await listMyRiftKeys(userId) });
   } catch (error) {
     next(error);
   }

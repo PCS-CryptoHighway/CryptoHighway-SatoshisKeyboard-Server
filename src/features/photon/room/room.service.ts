@@ -26,6 +26,11 @@ import {
 // yazmak bir gün ayrışacak üçüncü bir kopya demektir
 // ([[feedback_muhur_kapsami_tiptir]]).
 import { arkadasMi } from '../../gift/gift.service';
+import {
+  derinlikHesapla,
+  kademeAcilabilirMi,
+  yeniAnahtarlar,
+} from '../rift/rift.engine';
 import { isBlockedEitherWay } from '../../chat/chat.service';
 import { ListItemRequest } from '../../../core/types/schema';
 import logger from '../../../core/config/logger';
@@ -44,12 +49,25 @@ import { Decimal } from '@prisma/client/runtime/library';
 import { depositFunds } from '../../memoryCore/memoryCore.service';
 import { leaderboardQueue } from '../../leaderboard/leaderboard.queue';
 
+/**
+ * ⚠ RIFT ALANLARI BURADA — YOKSA ÖZELLİK VAR AMA GÖRÜNMEZ (2026-08-27).
+ *
+ * `depth`/`tier`/`visibility` sunucuda yazılıyordu ve bu `select` onları
+ * DÖNDÜRMÜYORDU: oyuncu kaçıncı derinlikte olduğunu, odanın hangi kademede
+ * olduğunu, kapının açık mı kapalı mı olduğunu göremezdi. Bu deponun en sık
+ * kusuru — alan doğuyor, kimse okumuyor.
+ */
 const getRoomSelect = {
   id: true,
   hostId: true,
   gameId: true,
   photonRoomId: true,
   maxPlayers: true,
+  status: true,
+  visibility: true,
+  tier: true,
+  dimension: true,
+  depth: true,
 };
 
 export const createRoom = async (cmd: unknown) => {
@@ -75,6 +93,30 @@ export const createRoom = async (cmd: unknown) => {
       if (!game) {
         throw new HttpError(404, `Game with slug: ${data.gameSlug} is not found`);
       }
+
+      // ═══ 🔴 KADEME KAPISI — KADEME KAZANILIR, SEÇİLMEZ (2026-08-27) ════
+      //
+      // `Room.tier` ödülü çarpıyor (TIER_1=1 · TIER_2=2 · TIER_3=5). Bir
+      // tur önce o çarpanı İSTEMCİ gönderiyordu; odaya taşındı. Ama oda da
+      // onu hiçbir yerden ALMIYORDU (ölçüldü: `tier`e yazan kod 0) — yani
+      // merdiven tanımlıydı ve iki basamağı ULAŞILAMAZDI.
+      //
+      // Şimdi kademe istenebilir, ama ANAHTARA karşı ölçülür. Anahtar
+      // rift derinliğinden düşer ve SATIN ALINAMAZ — aksi hâlde ödül
+      // çarpanı doğrudan satılabilir olurdu.
+      const istenenKademe = data.tier ?? 'TIER_1';
+      const anahtarlar = await tx.riftKey.findMany({
+        where: { userId: data.hostId },
+        select: { tier: true },
+      });
+      if (!kademeAcilabilirMi(istenenKademe, anahtarlar.map(a => a.tier))) {
+        throw new HttpError(
+          403,
+          `Tier ${istenenKademe} is not unlocked`,
+          undefined,
+          'RIFT_TIER_LOCKED',
+        );
+      }
       const room = await tx.room.create({
         data: {
           hostId: data.hostId,
@@ -83,6 +125,8 @@ export const createRoom = async (cmd: unknown) => {
           // ⚠ Varsayılan PRIVATE ve bu bir KARAR: açık kapı bir SEÇİM
           // olmalı, bir unutma değil (deponun `LFA_ONLY_LAUNCH` ilkesi).
           visibility: data.visibility ?? RoomVisibility.PRIVATE,
+          // 🔴 KADEME KAZANILIR — kapı yukarıda, anahtara karşı ölçüldü.
+          tier: istenenKademe,
         },
         select: getRoomSelect,
       });
@@ -413,15 +457,18 @@ export const getRoomByPhotonId = async (photonRoomId: string, tx: Tx = prisma) =
   if (!room) {
     throw new HttpError(404, 'Active room with this Photon ID not found.');
   }
-  return {
-    id: room.id,
-    hostId: room.hostId,
-    gameId: room.gameId,
-    photonRoomId: room.photonRoomId,
-    maxPlayers: room.maxPlayers,
-    players: room.players,
-    status: room.status,
-  };
+  // ⚠ ELLE ALAN SAYMAK KURALI İKİYE BÖLER (2026-08-27).
+  //
+  // Burası `getRoomSelect`i yayıyordu ama return ALANLARI ELLE sayıyordu —
+  // yani şekil İKİ YERDE karar veriliyordu. `depth`/`tier`/`visibility`
+  // select'e eklendi, return'e eklenmedi ve istemciye HİÇ ULAŞMADI: özellik
+  // vardı, görünmezdi. Test tam bunu yakaladı.
+  //
+  // Artık tek karar noktası `getRoomSelect`; buradan yalnız istemciye ait
+  // olmayan `_count` ayıklanır.
+  const { _count, ...gorunum } = room;
+  void _count;
+  return gorunum;
 };
 
 export const getRoomParticipantByPhotonRoomIdAndUserId = async (
@@ -743,6 +790,7 @@ export const mine = async (cmd: unknown) => {
           // 🔴 ÖDÜL ÇARPANLARI ODADAN. İstemci artık bunları göndermiyor.
           tier: true,
           dimension: true,
+          depth: true,
           players: {
             where: { status: ParticipantStatus.ACTIVE },
             select: { userId: true },
@@ -853,6 +901,58 @@ export const mine = async (cmd: unknown) => {
       const odul = baseReward.mul(dimensionMultiplier);
 
       await depositFunds(tx, { userId: parsed.userId, amount: odul });
+
+      // ═══ RIFT ÇEKİRDEĞİ (2026-08-27) ══════════════════════════════════
+      //
+      // Derinlik HAVUZLANMIŞ madencilikten TÜRETİLİR — odadaki herkesin
+      // `comboCount` toplamından, her seferinde yeniden. Artımlı bir sayaç
+      // olsaydı bir kayıp yazım derinliği KALICI olarak yanlış bırakırdı
+      // ve kimse fark etmezdi.
+      //
+      // 🔴 VE DERİNLİK ÖDÜLÜ ÇARPMAZ — yukarıdaki `odul` ondan bağımsız.
+      // Derinliğin karşılığı bir ANAHTARDIR: üst kademede oda açma hakkı.
+      // Bunu bir çarpana bağlamak, bu turda kapatılan `N³` musluğunu
+      // "ilerleme" adıyla yeniden açardı.
+      //
+      // ⚠ CO-OP'UN TEK KARŞILIĞI BU: dört kişi derinliğe dört kat hızlı
+      // iner, ama her oyuncunun geliri kendi eylemine eşit kalır.
+      const havuz = await tx.participant.aggregate({
+        where: { photonRoomId: parsed.photonRoomId, status: ParticipantStatus.ACTIVE },
+        _sum: { comboCount: true },
+      });
+      const rift = derinlikHesapla(havuz._sum.comboCount ?? 0);
+
+      if (rift.derinlik !== room.depth) {
+        await tx.room.update({
+          where: { id: room.id },
+          data: { depth: rift.derinlik },
+        });
+      }
+
+      // ANAHTAR — odadaki HERKESE, çünkü derinliğe BİRLİKTE inildi.
+      //
+      // 🔴 AMA YALNIZ BU EYLEMLE GEÇİLENLER (`yeniAnahtarlar`). Yolun
+      // TAMAMINI dağıtmak, derin bir odaya SONRADAN davet edilen oyuncuya
+      // ilk tick'te **emeksiz anahtar** verirdi — üst kademeye erişim bir
+      // davetle satın alınabilir olurdu. Anahtar, derinliğin GEÇİLDİĞİ
+      // anda odada olanların hakkıdır.
+      //
+      // ⚠ `createMany` + `skipDuplicates`: unique kısıt `(userId, tier)`;
+      // ikinci anahtar hiçbir şey açmaz. Sessizce atlamak DOĞRU davranış —
+      // hata atmak odayı kilitlerdi.
+      const dusenler = yeniAnahtarlar(room.depth, rift.derinlik);
+      if (dusenler.length > 0) {
+        await tx.riftKey.createMany({
+          data: dusenler.flatMap(tier =>
+            room.players.map(pl => ({
+              userId: pl.userId,
+              tier,
+              earnedIn: parsed.photonRoomId,
+            })),
+          ),
+          skipDuplicates: true,
+        });
+      }
     });
 
     logger.info('photon.rooms.mine.success', {
@@ -966,4 +1066,29 @@ export const listMyRoomInvites = async (userId: string) => {
       room: { select: { visibility: true, maxPlayers: true, game: { select: { slug: true, name: true } } } },
     },
   });
+};
+
+/**
+ * OYUNCUNUN RIFT ANAHTARLARI — hangi kademeleri açabiliyor.
+ *
+ * ⚠ Bu uç olmadan kapı SESSİZ olurdu: oyuncu TIER_2 isteyip 403 yer ve
+ * neden olduğunu hiçbir yerden öğrenemezdi. Bir kapı, arkasında ne
+ * olduğunu söylemiyorsa bir duvardır.
+ */
+export const listMyRiftKeys = async (userId: string) => {
+  const anahtarlar = await prisma.riftKey.findMany({
+    where: { userId },
+    orderBy: { earnedAt: 'asc' },
+    select: { tier: true, earnedIn: true, earnedAt: true },
+  });
+  const tutulan = anahtarlar.map(a => a.tier);
+  return {
+    keys: anahtarlar,
+    // ⚠ AÇILABİLİR KADEMELER MOTORDAN TÜRETİLİR, elle listelenmez: kapı ve
+    // bu cevap AYNI hükümden okur, yoksa bir gün ayrışır
+    // ([[feedback_muhur_kapsami_tiptir]]).
+    unlockedTiers: (['TIER_1', 'TIER_2', 'TIER_3'] as const).filter(t =>
+      kademeAcilabilirMi(t, tutulan),
+    ),
+  };
 };

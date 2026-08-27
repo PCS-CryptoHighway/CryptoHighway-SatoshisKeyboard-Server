@@ -179,6 +179,7 @@ model User {
   tmeSealGrants           TmeSealGrant[]
   roomInvitesSent         RoomInvite[]                @relation("RoomInviteFrom")
   roomInvitesReceived     RoomInvite[]                @relation("RoomInviteTo")
+  riftKeys                RiftKey[]
 
   // MİSAFİR S1 — kapı + budama sorguları bu bayrağı tarar.
   @@index([isGuest])
@@ -828,6 +829,18 @@ model Room {
   /// Bkz. `RoomVisibility` — varsayılan REDDEDER.
   visibility RoomVisibility @default(PRIVATE)
 
+  /// RIFT DERİNLİĞİ — HAVUZLANMIŞ madencilikten TÜRETİLİR, biriktirilmez.
+  ///
+  /// ⚠ Sütun bir ÖNBELLEK: gerçek kaynak katılımcıların `comboCount`
+  /// toplamıdır ve derinlik ondan her seferinde yeniden hesaplanır. Artımlı
+  /// bir sayaç olsaydı bir kayıp yazım derinliği KALICI olarak yanlış
+  /// bırakırdı ve kimse fark etmezdi.
+  ///
+  /// 🔴 VE DERİNLİK ÖDÜLÜ ÇARPMAZ — erişim kazandırır (anahtar → üst
+  /// kademe). Derinliği bir çarpana bağlamak, bu turda kapatılan `N³`
+  /// musluğunu "ilerleme" adıyla yeniden açardı.
+  depth Int @default(1)
+
   host    User          @relation("HostRooms", fields: [hostId], references: [id], onDelete: Cascade)
   game    Game          @relation(fields: [gameId], references: [id], onDelete: Cascade)
   players Participant[]
@@ -891,6 +904,33 @@ model RoomInvite {
   /// Bir oyuncuya aynı oda için tek davet — ikinci davet spam olurdu.
   @@unique([photonRoomId, toUserId])
   @@index([toUserId, status])
+}
+
+/// RIFT ANAHTARI — üst kademede oda açma hakkı (2026-08-27).
+///
+/// 🔴 ANAHTAR SATIN ALINMAZ. `Room.tier` ödülü çarpıyor (TIER_1=1 · 2 · 5)
+/// ve o kademeye giriş **kazanılmak zorunda**: aksi hâlde ödül çarpanı
+/// doğrudan satılabilir olurdu ve oyunun kendi kanonuyla çelişirdi
+/// (sıralama çiğ dokunuştur · deste iki oyuncuda da aynıdır · hızlandırıcı
+/// satılmaz).
+///
+/// ⚠ `Room.tier`e YAZAN KOD YOKTU (ölçüldü: 0 isabet) — üç kademeli bir
+/// merdiven tanımlıydı ve ikisi ULAŞILAMAZDI. Bu tablo o merdiveni
+/// KAZANILABİLİR yapar.
+model RiftKey {
+  id       String   @id @default(uuid())
+  userId   String
+  /// Açtığı kademe: `TIER_2` | `TIER_3`.
+  tier     String
+  /// Hangi koşuda kazanıldı — kanıt, silinmez.
+  earnedIn String
+  earnedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Bir oyuncuya bir kademenin anahtarı BİR KEZ — ikincisi bir şey açmaz.
+  @@unique([userId, tier])
+  @@index([userId])
 }
 
 model ParticipantEquipmentItem {

@@ -13,6 +13,7 @@ import {
   inviteToRoomHandler,
   declineRoomInviteHandler,
   listMyRoomInvitesHandler,
+  listMyRiftKeysHandler,
 } from './room.controller';
 
 import {
@@ -113,6 +114,12 @@ router.post('/:id/join', validator(joinRoomRequestSchema), joinRoomHandler);
  * kırılmazdı ([[feedback_vakum_basari]]).
  */
 router.get('/invites', listMyRoomInvitesHandler);
+
+/**
+ * RIFT ANAHTARLARI — ⚠ `/:id`DEN ÖNCE (aynı sıra yasası: sonra gelseydi
+ * Express `keys` dizesini bir oda id'si sanardı ve uç sessizce 404 dönerdi).
+ */
+router.get('/keys', listMyRiftKeysHandler);
 router.post(
   '/invites/:inviteId/decline',
   validator(declineRoomInviteRequestSchema),

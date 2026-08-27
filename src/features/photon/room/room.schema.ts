@@ -13,6 +13,14 @@ export const createRoomRequestSchema = z.object({
      * düşmesine yol açar — test tam bunu yakaladı.
      */
     visibility: z.enum(['PRIVATE', 'PUBLIC']).optional(),
+    /**
+     * İSTENEN KADEME — ama SEÇİM DEĞİL, TALEP. Servis onu anahtara karşı
+     * ölçer ve anahtar yoksa 403 döner.
+     * ⚠ Şema burada bir KAPI DEĞİL: `z.string()` bilerek — bilinmeyen bir
+     * kademeyi motor reddeder (`kademeAcilabilirMi`) ve hüküm TEK YERDE
+     * kalır. Şemaya enum koymak kuralı ikiye böler.
+     */
+    tier: z.string().optional(),
   }),
 });
 
@@ -23,6 +31,13 @@ export const createRoomCommandSchema = z.object({
    * ⚠ Açık kapı bir SEÇİM olmalı, bir unutma değil.
    */
   visibility: z.enum(['PRIVATE', 'PUBLIC']).optional(),
+  /**
+   * İSTENEN kademe — SEÇİM DEĞİL TALEP; servis onu ANAHTARA karşı ölçer.
+   * ⚠ ÜÇÜNCÜ KEZ: bir alan İSTEK şemasına eklenip KOMUT şemasına
+   * eklenmezse yolda SESSİZCE düşer (`visibility` de böyle düştü). Zincir
+   * dört halka: istek şeması → controller → komut şeması → servis.
+   */
+  tier: z.string().optional(),
   hostId: z.string().min(1, 'Host ID is required'),
   /**
    * 🔴 HANGİ OYUNUN ODASI — ve bu alan bir REFACTOR'ün kalbi (2026-08-26).
