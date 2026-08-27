@@ -133,7 +133,7 @@ export async function handleChatSend(
   }
 
   // Filtre + engelleme + kayıt — hepsi serviste (tek gerçek).
-  let kayit: { id: string; channel: string; createdAt: Date };
+  let kayit: { id: string; channel: string; createdAt: Date; senderUsername: string | null };
   try {
     kayit = await sendMessage({ senderId: userId, channel: kanal, body: govde });
   } catch (e) {
@@ -152,6 +152,9 @@ export async function handleChatSend(
         id: kayit.id,
         channel: kayit.channel,
         senderId: userId,
+        // 🔴 Kimin konuştuğu SÖYLENİR. Alan yokken istemci kimliğin ilk 8
+        // hanesini gösteriyordu — uydurmadığı için dürüst, ama okunmuyordu.
+        senderUsername: kayit.senderUsername,
         body: govde.trim(),
         createdAt: kayit.createdAt,
       },

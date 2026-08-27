@@ -78,7 +78,7 @@ export async function sendMessage(input: {
   senderId: string;
   channel: ChatChannel;
   body: string;
-}): Promise<{ id: string; channel: string; createdAt: Date }> {
+}): Promise<{ id: string; channel: string; createdAt: Date; senderUsername: string | null }> {
   const govde = input.body.trim();
   if (!govde) throw new HttpError(400, 'Message is empty', undefined, 'CHAT_EMPTY');
   if (govde.length > MAX_UZUNLUK) {
@@ -109,9 +109,21 @@ export async function sendMessage(input: {
 
   const m = await prisma.chatMessage.create({
     data: { channel: anahtar, senderId: input.senderId, body: govde },
-    select: { id: true, channel: true, createdAt: true },
+    // ⚠ Kullanıcı adı AYNI YAZIMDAN döner — ayrı bir sorgu, mesaj başına
+    // ikinci bir gidiş-geliş demekti ve sohbet en sık çağrılan yüzeydir.
+    select: {
+      id: true,
+      channel: true,
+      createdAt: true,
+      sender: { select: { username: true } },
+    },
   });
-  return m;
+  return {
+    id: m.id,
+    channel: m.channel,
+    createdAt: m.createdAt,
+    senderUsername: m.sender?.username ?? null,
+  };
 }
 
 /**
@@ -124,7 +136,15 @@ export async function listMessages(input: {
   viewerId: string;
   channel: string;
   limit?: number;
-}): Promise<Array<{ id: string; senderId: string; body: string; createdAt: Date }>> {
+}): Promise<
+  Array<{
+    id: string;
+    senderId: string;
+    senderUsername: string | null;
+    body: string;
+    createdAt: Date;
+  }>
+> {
   const engellenenler = await prisma.userBlock.findMany({
     where: { OR: [{ blockerId: input.viewerId }, { blockedId: input.viewerId }] },
     select: { blockerId: true, blockedId: true },
@@ -134,7 +154,7 @@ export async function listMessages(input: {
     gizli.add(b.blockerId === input.viewerId ? b.blockedId : b.blockerId);
   }
 
-  return prisma.chatMessage.findMany({
+  const satirlar = await prisma.chatMessage.findMany({
     where: {
       channel: input.channel,
       hiddenAt: null,
@@ -142,8 +162,31 @@ export async function listMessages(input: {
     },
     orderBy: { createdAt: 'desc' },
     take: Math.min(Math.max(1, input.limit ?? 50), 100),
-    select: { id: true, senderId: true, body: true, createdAt: true },
+    // 🔴 KULLANICI ADI JOIN'LE GELİR (2026-08-27).
+    //
+    // Alan yoktu ve iOS oyuncuya kimliğin ilk 8 hanesini gösteriyordu
+    // (`@a1b2c3d4`). Uydurmadığı için dürüsttü ama okunmuyordu: sohbet
+    // kimin konuştuğunu SÖYLEMİYORSA sohbet değildir.
+    //
+    // ⚠ JOIN, N+1 DEĞİL: tek sorguda geliyor. Ayrı bir `findMany` ile
+    // isimleri sonradan çekmek 50 mesajda 50 sorgu üretirdi.
+    select: {
+      id: true,
+      senderId: true,
+      body: true,
+      createdAt: true,
+      sender: { select: { username: true } },
+    },
   });
+  // Şekli DÜZLEŞTİR: istemci `sender.username` değil `senderUsername` görür —
+  // iç içe bir nesne, istemcide isteğe bağlı zincir çözümü gerektirirdi.
+  return satirlar.map(m => ({
+    id: m.id,
+    senderId: m.senderId,
+    senderUsername: m.sender?.username ?? null,
+    body: m.body,
+    createdAt: m.createdAt,
+  }));
 }
 
 /** Engelle — idempotent (aynı kişi iki kez engellenemez, `@@unique`). */
