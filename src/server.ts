@@ -1,4 +1,8 @@
 import './core/config/env';
+// 🔴 EMNİYET AĞI EN ÖNCE — yakalanmayan bir reddi sunucuyu ÖLDÜREMEZ.
+// Node 20'de varsayılan davranış SONLANDIRMAKTIR ve bu depoda 61 ateşle-unut
+// çağrı var; bir telemetri hatası bütün canlı WS bağlantılarını koparırdı.
+import { emniyetAginiKur } from './core/process/safety-net';
 import app from './app';
 import logger from './core/config/logger';
 import { WebSocketServer } from 'ws';
@@ -17,6 +21,8 @@ import { backfillTradePairsForOwnedItems } from './features/marketplace/pair/tra
 
 const PORT = 3000;
 const HOST = process.env.HOST || '127.0.0.1'; // Lokal için 127.0.0.1 iyi
+
+emniyetAginiKur();
 
 async function bootstrap() {
   let redisReady = false;
