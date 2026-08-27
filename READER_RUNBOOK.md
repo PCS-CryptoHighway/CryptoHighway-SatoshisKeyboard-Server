@@ -1939,6 +1939,32 @@ adımını atlarım (ama o zaman cila ölçülmemiş kalır ve bunu yazarım).
 
 ---
 
+## ✅ §4n — **AÇILDI (2026-08-28, The Reader kararı: "doğrudan herkese aç")**
+
+Prod ölçümü: `FIGHTARENA_ENABLED` **enabled=true · %100 · 29/29 doğrulanmış
+kullanıcıda AÇIK**. `CLASH_ENABLED` de aynı turda açıldı; iOS sabiti
+(`clashSurfaceEnabled`) SUNUCUDAN SONRA çevrildi (sıra ihlal edilmedi) ve
+**build 271** çıktı.
+
+🔴 **VE AŞAĞIDAKİ UYARI HAKLIYDI — açılınca ÜÇ KUSUR göründü, hiçbiri koddan
+görünmüyordu.** *"Üç yeni yüzeyin cilası ölçülmedi"* deniyordu; bayrak açılınca
+ölçüldü (`karne/probe/{dojo,gameshub,clash}.png`):
+  ① DŌJŌ'da ham EN literal (*"Clear the previous kata to open this gate."*)
+     TR ekranda İngilizce duruyordu ⇒ anahtarlandı. ⚠ `kata.line` ise [K]
+     kalır: doktrin cümlesi açıklamaz, İMZALAR (`RelicLore` hükmü).
+  ② Clash lobisinde **"KUYRUĞA GİR" iki kez** çiziliyordu ⇒ tek CTA.
+  ③ **Clash GamesHub'da yoktu** — "OYUN MODÜLLERİ" ekranında bir oyun modülü
+     eksikti; tek girişi yan menüydü ⇒ kart eklendi.
+  + yazım hatası: *"sıralamaca"* → *"sıralamada sana"*.
+
+⇒ **Ders yazılıyor:** bir bayrağı açmak bir işin SONU değil, ölçümün
+BAŞLANGICI. Kapalı bir yüzeyin cilası tanım gereği ölçülemez; açılınca ilk iş
+kare almaktır.
+
+---
+
+<details><summary>(arşiv) §4n'in açılış öncesi metni</summary>
+
 ## 🔒 §4n · DŌJŌ (FightArena) FLAG'İ — **tam ve test edilmiş bir oyun, BİR SATIR uğruna karanlıkta** (2026-08-27)
 
 **NE:** `features/fightarena/` altında **tek kişilik bir ritim oyunu** var —
