@@ -19,7 +19,12 @@ import { buildWhere } from '../../../utils/filter-parser';
 import { buildOrderBy } from '../../../utils/deployment-by';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { RoomListView } from './room.types';
-import { ROOM_CURSOR_DEFAULTS, ROOM_SORT_CFG, TIER_BASE_REWARD_USD } from './room.config';
+import {
+  MINE_COOLDOWN_MS,
+  ROOM_CURSOR_DEFAULTS,
+  ROOM_SORT_CFG,
+  TIER_BASE_REWARD_USD,
+} from './room.config';
 import { getUserItemById } from '../../user/item/user.item.service';
 import { Decimal } from '@prisma/client/runtime/library';
 import { depositFunds } from '../../memoryCore/memoryCore.service';
@@ -639,6 +644,9 @@ export const mine = async (cmd: unknown) => {
           id: true,
           hostId: true,
           status: true,
+          // 🔴 ÖDÜL ÇARPANLARI ODADAN. İstemci artık bunları göndermiyor.
+          tier: true,
+          dimension: true,
           players: {
             where: { status: ParticipantStatus.ACTIVE },
             select: { userId: true },
@@ -665,6 +673,7 @@ export const mine = async (cmd: unknown) => {
         select: {
           id: true,
           status: true,
+          lastMinedAt: true,
         },
       });
 
@@ -672,14 +681,42 @@ export const mine = async (cmd: unknown) => {
         throw new HttpError(400, 'PLAYER_NOT_ACTIVE_IN_ROOM');
       }
 
-      const baseReward = TIER_BASE_REWARD_USD[parsed.tier];
-      const dimensionMultiplier = parsed.dimension === 2 ? new Decimal(2) : new Decimal(1);
-      const usdMultiplier = new Decimal(parsed.usdMultiplier);
+      // 🔴 BEKLEME SÜRESİ — `lastMinedAt` şemada VARDI ve hiç okunmuyordu
+      // (ölçüldü: 0 isabet). Alan tam bu iş için konmuş, hiç bağlanmamış:
+      // `mine` istendiği kadar hızlı çağrılabiliyor ve HER çağrı TÜM
+      // oyunculara para basıyordu.
+      //
+      // ⚠ Kontrol ATOMİK yazımla birlikte yapılır (aşağıdaki `updateMany`):
+      // burada yalnız erken ve ANLAŞILIR bir hata veriliyor. Yarışı kesen
+      // şey koşullu yazımdır ([[feedback_koruma_zamanlamaya_birakilmaz]]).
+      const simdi = new Date();
+      if (
+        participant.lastMinedAt &&
+        simdi.getTime() - participant.lastMinedAt.getTime() < MINE_COOLDOWN_MS
+      ) {
+        throw new HttpError(429, 'MINE_COOLDOWN', undefined, 'MINE_COOLDOWN');
+      }
 
-      const rewardPerPlayer = baseReward
-        .mul(activePlayerCount)
-        .mul(usdMultiplier)
-        .mul(dimensionMultiplier);
+      // 🔴 ATOMİK SAHİPLENME: `lastMinedAt`i koşullu yaz. İki eşzamanlı
+      // istek de yukarıdaki `if`i geçebilir; kapıyı tutan şey bu yazımdır.
+      const esik = new Date(simdi.getTime() - MINE_COOLDOWN_MS);
+      const sahiplen = await tx.participant.updateMany({
+        where: {
+          id: participant.id,
+          OR: [{ lastMinedAt: null }, { lastMinedAt: { lte: esik } }],
+        },
+        data: { lastMinedAt: simdi, comboCount: { increment: 1 } },
+      });
+      if (sahiplen.count === 0) {
+        throw new HttpError(429, 'MINE_COOLDOWN', undefined, 'MINE_COOLDOWN');
+      }
+
+      // 🔴 ÇARPANLAR ODADAN — istemci hiçbirini bildirmiyor.
+      const odaTier = (room.tier as 'TIER_1' | 'TIER_2' | 'TIER_3') ?? 'TIER_1';
+      const baseReward = TIER_BASE_REWARD_USD[odaTier] ?? TIER_BASE_REWARD_USD.TIER_1;
+      const dimensionMultiplier = room.dimension === 2 ? new Decimal(2) : new Decimal(1);
+
+      const rewardPerPlayer = baseReward.mul(activePlayerCount).mul(dimensionMultiplier);
 
       await Promise.all(
         room.players.map(player =>
@@ -693,9 +730,7 @@ export const mine = async (cmd: unknown) => {
 
     logger.info('photon.rooms.mine.success', {
       photonRoomId: parsed.photonRoomId,
-      tier: parsed.tier,
-      usdMultiplier: parsed.usdMultiplier,
-      dimension: parsed.dimension,
+      userId: parsed.userId,
     });
   } catch (error) {
     if (error instanceof HttpError) throw error;

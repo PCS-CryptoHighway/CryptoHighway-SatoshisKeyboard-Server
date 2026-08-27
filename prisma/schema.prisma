@@ -814,6 +814,14 @@ model Room {
   scoredAt     DateTime?
   score        Int?
   finishedAt   DateTime?
+  /// 🔴 ÖDÜL ÇARPANLARI ODANIN KENDİSİNDE (2026-08-27).
+  ///
+  /// `mine` bunları İSTEMCİDEN alıyordu ve rasyonel her istemci en
+  /// yükseğini gönderiyordu — yani kademe bir MEKANİK değil, seçilen bir
+  /// sayıydı. Oda kurulurken bir kez yazılır; bir odanın kademesi maç
+  /// ortasında değişmez.
+  tier         String     @default("TIER_1")
+  dimension    Int        @default(1)
 
   host    User          @relation("HostRooms", fields: [hostId], references: [id], onDelete: Cascade)
   game    Game          @relation(fields: [gameId], references: [id], onDelete: Cascade)

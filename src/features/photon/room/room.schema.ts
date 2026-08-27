@@ -97,20 +97,30 @@ export const submitScoreCommandSchema = z.object({
     .min(1, 'At least one player score is required'),
 });
 
+/**
+ * ⚠ GÖVDE BOŞ — ve bu bir DÜZELTMENİN sonucu.
+ *
+ * Eskiden `tier` ve `usdMultiplier` burada, yani İSTEMCİNİN GÖVDESİNDEYDİ.
+ * Artık ödülün her çarpanı ODADAN okunuyor; istemcinin bildirebileceği
+ * hiçbir ödül girdisi kalmadı. Şema DURUYOR çünkü rota onu çağırıyor ve
+ * ileride gövdeli bir alan gerekirse yeri burasıdır.
+ */
 export const mineRequestSchema = z.object({
-  body: z.object({
-    tier: z.enum(['TIER_1', 'TIER_2', 'TIER_3']),
-    // FAZ-0: unbounded P1X mint kapatıldı (audit: sınırsız usdMultiplier)
-    usdMultiplier: z.number().positive().max(10).default(1),
-    dimension: z.union([z.literal(1), z.literal(2)]).default(1),
-  }),
+  body: z.object({}).optional(),
 });
 
+/**
+ * 🔴 İSTEMCİ ARTIK ÖDÜL ÇARPANI GÖNDERMEZ (2026-08-27).
+ *
+ * Eskiden `tier` · `usdMultiplier` · `dimension` buradan geliyordu — yani
+ * ödülün dört çarpanından ÜÇÜNÜ istemci seçiyordu. `max(10)` bir sınır
+ * değil, rasyonel her istemcinin kullandığı VARSAYILANDI.
+ *
+ * Artık `tier`/`dimension` ODADAN okunur ve `usdMultiplier` YOKTUR: tek
+ * ayar noktası `TIER_BASE_REWARD_USD`. İstemcinin bildirdiği tek şey
+ * NİYETTİR — "madencilik yaptım" — ve o niyet zaten oda üyeliğiyle sınırlı.
+ */
 export const mineCommandSchema = z.object({
   photonRoomId: z.string().min(1, 'Photon Room ID is required'),
-  tier: z.enum(['TIER_1', 'TIER_2', 'TIER_3']),
   userId: z.string().min(1, 'User ID is required'),
-  // FAZ-0: unbounded P1X mint kapatıldı (audit: sınırsız usdMultiplier)
-    usdMultiplier: z.number().positive().max(10).default(1),
-  dimension: z.union([z.literal(1), z.literal(2)]).default(1),
 });

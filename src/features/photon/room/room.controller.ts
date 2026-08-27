@@ -149,8 +149,10 @@ export const mineHandler = async (req: AuthRequest, res: Response, next: NextFun
   try {
     const { id } = req.params;
     const userId = req.user?.uid;
-    const { tier, usdMultiplier, dimension } = req.body;
-    await mine({ photonRoomId: id, tier, userId, usdMultiplier, dimension });
+    // 🔴 GÖVDEDEN ÖDÜL GİRDİSİ OKUNMAZ. Eskiden `tier`/`usdMultiplier`/
+    // `dimension` buradan geçiyordu — ödülün dört çarpanından ÜÇÜ istemciden.
+    // Artık hepsi odadan; istemcinin bildirdiği tek şey NİYET.
+    await mine({ photonRoomId: id, userId });
     res.status(204).json();
   } catch (error) {
     next(error);
