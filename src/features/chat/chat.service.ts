@@ -244,3 +244,117 @@ export async function reportMessage(input: {
     },
   });
 }
+
+/**
+ * DM SOHBET LİSTESİ — "kim bana yazdı" (2026-08-27)
+ *
+ * 🔴 NEDEN VAR: DM indi ama bir mesaj geldiğinde oyuncunun bunu ÖĞRENME
+ * YOLU YOKTU. Bildirim yok, sayaç yok, gelen kutusu yok; tek yol Profil →
+ * Arkadaşlar → o kişiyi bulup açmaktı. Yazabiliyordun, sana yazıldığını
+ * göremiyordun — özelliğin yarısı eksikti.
+ *
+ * ⚠ KANAL ADINDAN EŞ ÇIKARILIR, AYRI BİR TABLO TUTULMAZ: anahtar zaten
+ * `dm:a|b` (sıralı) ve iki kimliği taşır. İkinci bir "sohbet" tablosu, aynı
+ * gerçeğin ikinci kopyası olurdu ([[feedback_muhur_kapsami_tiptir]]).
+ *
+ * ⚠ ENGELLENEN EŞ LİSTEDE GÖRÜNMEZ: `listMessages` zaten engelliyi
+ * filtreliyor; liste de aynı kuralı MİRAS ALIR, tekrarlamaz.
+ */
+export interface DmOzeti {
+  channel: string;
+  peerId: string;
+  peerUsername: string | null;
+  sonMesaj: string;
+  sonMesajAt: Date;
+  okunmamis: number;
+}
+
+export async function listDmThreads(userId: string, limit = 50): Promise<DmOzeti[]> {
+  // Kimliği ayraçla sınırlandırarak ara — `LIKE '%id%'` başka bir kimliğin
+  // İÇİNDE geçen bir parçayı da yakalardı.
+  const kanallar = await prisma.$queryRawUnsafe<Array<{ channel: string }>>(
+    `select distinct "channel" from "ChatMessage"
+      where "channel" like 'dm:%'
+        and ("channel" like $1 or "channel" like $2)`,
+    `dm:${userId}|%`,
+    `dm:%|${userId}`,
+  );
+  if (kanallar.length === 0) return [];
+
+  const anahtarlar = kanallar.map(k => k.channel);
+  const [sonlar, imler] = await Promise.all([
+    prisma.chatMessage.findMany({
+      where: { channel: { in: anahtarlar }, hiddenAt: null },
+      orderBy: { createdAt: 'desc' },
+      select: { channel: true, body: true, createdAt: true, senderId: true },
+    }),
+    prisma.chatRead.findMany({
+      where: { userId, channel: { in: anahtarlar } },
+      select: { channel: true, lastReadAt: true },
+    }),
+  ]);
+
+  const imHarita = new Map(imler.map(i => [i.channel, i.lastReadAt]));
+  const engelliler = new Set(
+    (
+      await prisma.userBlock.findMany({
+        where: { OR: [{ blockerId: userId }, { blockedId: userId }] },
+        select: { blockerId: true, blockedId: true },
+      })
+    ).flatMap(b => [b.blockerId, b.blockedId]),
+  );
+
+  const ozetler = new Map<string, DmOzeti>();
+  for (const m of sonlar) {
+    const parcalar = m.channel.slice(3).split('|');
+    const peerId = parcalar[0] === userId ? parcalar[1] : parcalar[0];
+    if (!peerId || engelliler.has(peerId)) continue;
+    const im = imHarita.get(m.channel);
+    const mevcut = ozetler.get(m.channel);
+    if (!mevcut) {
+      ozetler.set(m.channel, {
+        channel: m.channel,
+        peerId,
+        peerUsername: null,
+        sonMesaj: m.body,
+        sonMesajAt: m.createdAt,
+        // ⚠ KENDİ mesajın okunmamış SAYILMAZ — kendi yazdığını "okumadın"
+        // demek anlamsız ve sayacı sürekli kırmızı tutardı.
+        okunmamis: m.senderId !== userId && (!im || m.createdAt > im) ? 1 : 0,
+      });
+    } else if (m.senderId !== userId && (!im || m.createdAt > im)) {
+      mevcut.okunmamis += 1;
+    }
+  }
+
+  const liste = [...ozetler.values()]
+    .sort((a, b) => b.sonMesajAt.getTime() - a.sonMesajAt.getTime())
+    .slice(0, limit);
+
+  const adlar = await prisma.user.findMany({
+    where: { id: { in: liste.map(l => l.peerId) } },
+    select: { id: true, username: true },
+  });
+  const adHarita = new Map(adlar.map(u => [u.id, u.username]));
+  for (const l of liste) l.peerUsername = adHarita.get(l.peerId) ?? null;
+  return liste;
+}
+
+/** Kanalı OKUNDU imle — im ileri gider, GERİ GİTMEZ. */
+export async function markChannelRead(userId: string, channel: string): Promise<Date> {
+  const simdi = new Date();
+  // ⚠ `upsert` + koşullu güncelleme: eski bir istek geç ulaşırsa imi GERİYE
+  // almamalı — yoksa okunmuş mesajlar yeniden okunmamış görünür.
+  const mevcut = await prisma.chatRead.findUnique({
+    where: { userId_channel: { userId, channel } },
+    select: { lastReadAt: true },
+  });
+  if (mevcut && mevcut.lastReadAt >= simdi) return mevcut.lastReadAt;
+  const kayit = await prisma.chatRead.upsert({
+    where: { userId_channel: { userId, channel } },
+    create: { userId, channel, lastReadAt: simdi },
+    update: { lastReadAt: simdi },
+    select: { lastReadAt: true },
+  });
+  return kayit.lastReadAt;
+}

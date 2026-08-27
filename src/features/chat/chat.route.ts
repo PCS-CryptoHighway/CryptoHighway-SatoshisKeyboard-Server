@@ -4,6 +4,8 @@ import {
   unblockUserHandler,
   reportMessageHandler,
   chatHistoryHandler,
+  listDmThreadsHandler,
+  markReadHandler,
 } from './chat.controller';
 
 const router = Router();
@@ -83,6 +85,8 @@ router.post('/reports', reportMessageHandler);
  *     responses:
  *       200: { description: Mesajlar }
  */
+router.get('/threads', listDmThreadsHandler);
+router.post('/read', markReadHandler);
 router.get('/history', chatHistoryHandler);
 
 export default router;

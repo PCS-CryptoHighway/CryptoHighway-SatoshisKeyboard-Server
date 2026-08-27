@@ -14,7 +14,15 @@
 import { NextFunction, Response } from 'express';
 import { AuthRequest } from '../../core/types/request';
 import { HttpError } from '../../core/types/error';
-import { blockUser, unblockUser, reportMessage, listMessages, dmKey } from './chat.service';
+import {
+  blockUser,
+  unblockUser,
+  reportMessage,
+  listMessages,
+  dmKey,
+  listDmThreads,
+  markChannelRead,
+} from './chat.service';
 
 /** Gövdeden GÜVENLİ dize okuma — cast değil, şekil denetimi. */
 function dize(kaynak: unknown, alan: string): string {
@@ -109,3 +117,39 @@ export const chatHistoryHandler = async (req: AuthRequest, res: Response, next: 
     next(error);
   }
 };
+
+/**
+ * `GET /chat/threads` — DM gelen kutusu.
+ * ⚠ Kimlik TOKENDAN; gövdeden okunsaydı herkes başkasının kutusunu görürdü.
+ */
+export async function listDmThreadsHandler(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const userId = req.user?.uid;
+    if (!userId) throw new HttpError(401, 'Unauthorized');
+    res.status(200).json({ data: await listDmThreads(userId) });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * `POST /chat/read` — bir sohbeti okundu imle.
+ * ⚠ İstemci HAM kanal göndermez: `peerId` verir, anahtarı SUNUCU kurar
+ * (sıralama kuralı tek yerde — `dmKey`).
+ */
+export async function markReadHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const userId = req.user?.uid;
+    if (!userId) throw new HttpError(401, 'Unauthorized');
+    const peerId = typeof req.body?.peerId === 'string' ? req.body.peerId : '';
+    if (!peerId) throw new HttpError(400, 'peerId required', undefined, 'CHAT_NO_PEER');
+    const lastReadAt = await markChannelRead(userId, dmKey(userId, peerId));
+    res.status(200).json({ data: { lastReadAt } });
+  } catch (error) {
+    next(error);
+  }
+}

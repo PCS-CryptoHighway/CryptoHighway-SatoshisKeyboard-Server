@@ -180,6 +180,7 @@ model User {
   roomInvitesSent         RoomInvite[]                @relation("RoomInviteFrom")
   roomInvitesReceived     RoomInvite[]                @relation("RoomInviteTo")
   riftKeys                RiftKey[]
+  chatReads               ChatRead[]
 
   // MİSAFİR S1 — kapı + budama sorguları bu bayrağı tarar.
   @@index([isGuest])
@@ -3601,7 +3602,8 @@ model MarketingConsent {
 /// Biri eksik kalırsa özellik açılamaz — bu yüzden üçü AYNI migration'da doğar.
 model ChatMessage {
   id        String    @id @default(uuid())
-  /// `world` · `party:<photonRoomId>` · `dm:<userId>` — kanal ADI ayrıştırıcıdır,
+  /// `world` · `party:<photonRoomId>` · `dm:<a>|<b>` (SIRALI) — kanal ADI
+  /// ayrıştırıcıdır,
   /// yetki DEĞİL. Okuma yetkisi serviste ayrıca denetlenir.
   channel   String
   senderId  String
@@ -3618,6 +3620,31 @@ model ChatMessage {
 
   @@index([channel, createdAt])
   @@index([senderId, createdAt])
+}
+
+/// SOHBET OKUMA İMİ — "bu kanalı en son ne zaman okudum" (2026-08-27)
+///
+/// 🔴 NEDEN VAR: DM indi ama bir mesaj geldiğinde oyuncunun bunu ÖĞRENME
+/// YOLU YOKTU — bildirim yok, sayaç yok, gelen kutusu yok. Tek yol Profil →
+/// Arkadaşlar → o kişiyi bulup açmaktı. Yani özellik vardı ve YARISI EKSİKTİ:
+/// yazabiliyordun, sana yazıldığını göremiyordun.
+///
+/// ⚠ İM KULLANICI+KANAL BAŞINA: okunmamışlık kişisel bir durumdur, mesajın
+/// bir özelliği değil. Mesaja `read` alanı koymak iki kişilik bir sohbette
+/// bile yanlış olurdu ([[feedback_idempotency_kapsami]] ailesi: anahtar
+/// yanlış eksende).
+model ChatRead {
+  id         String   @id @default(uuid())
+  userId     String
+  /// Depolama anahtarı — `dm:a|b` · `world` · `party:<id>`.
+  channel    String
+  lastReadAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, channel])
+  @@index([userId])
 }
 
 /// ENGELLEME — tek yönlü ve karşılıklıdır.
