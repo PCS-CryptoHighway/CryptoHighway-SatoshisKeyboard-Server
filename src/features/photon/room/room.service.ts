@@ -526,13 +526,40 @@ export const startGame = async (cmd: unknown, tx: Tx = prisma) => {
   }
 };
 
+/**
+ * Koşuyu SONUÇLANDIR — skoru SUNUCU hesaplar.
+ *
+ * ═══ 🔴 KAPATILAN KUSUR ═════════════════════════════════════════════════
+ * Eskiden host istemcisi `score` VE her oyuncunun `personalScore`unu
+ * gönderiyordu — kendi skoru dahil — ve o değer doğrudan LEADERBOARD
+ * kuyruğuna gidiyordu. Kötü niyetli bir host kendini zirveye yazabiliyordu.
+ *
+ * Ve bu, oyunun kendi kanonuyla doğrudan çelişiyordu: LFA'da sıralama ÇİĞ
+ * dokunuş sayısıdır (`lfa.redis.ts` `scoreBN += 1n`), item çarpanı bile
+ * yoktur. Burada ise sıralama, host'un yazdığı bir sayıydı.
+ *
+ * ⚠ Kusur SESSİZDİ: sıralama yalnız bir sayı gösterir, nereden geldiğini
+ * söylemez.
+ *
+ * ═══ SUNUCUNUN ZATEN SAHİP OLDUĞU GERÇEK ════════════════════════════════
+ * Her `mine` çağrısı sunucuda DOĞRULANIYOR (oda üyeliği · ACTIVE durumu ·
+ * bekleme süresi) ve `comboCount`u ATOMİK olarak artırıyor. Yani sunucu
+ * kimin kaç kez madencilik yaptığını ZATEN BİLİYOR.
+ *
+ * ⇒ `personalScore` = `comboCount` (sunucunun kendi saydığı)
+ * ⇒ `score`         = `runningAt` → şimdi (sunucunun kendi ölçtüğü süre, ms)
+ *
+ * ⚠ EŞİTLİK KURALI YAZILI: aynı sayıda madencilik yapan iki oyuncu, ÖNCE
+ * bitiren (`lastMinedAt` daha erken) üstte olur; o da eşitse `id`. Rastgele
+ * bir sıra, aynı koşuyu iki kez okuyunca farklı sonuç verirdi.
+ */
 export const submitScore = async (cmd: unknown, tx: Tx = prisma) => {
   try {
-    const { photonRoomId, userId, score, players } = validate(submitScoreCommandSchema, cmd);
+    const { photonRoomId, userId } = validate(submitScoreCommandSchema, cmd);
 
     const room = await tx.room.findUnique({
       where: { photonRoomId, status: RoomStatus.RUNNING },
-      select: { id: true, hostId: true, status: true, photonRoomId: true },
+      select: { id: true, hostId: true, status: true, photonRoomId: true, runningAt: true },
     });
 
     if (!room) {
@@ -543,67 +570,77 @@ export const submitScore = async (cmd: unknown, tx: Tx = prisma) => {
       throw new HttpError(403, 'Forbidden: Only the host can submit the score.');
     }
 
+    // 🔴 SKOR KAYNAĞI: sunucunun KENDİ saydığı madencilik.
     const participants = await tx.participant.findMany({
       where: {
         photonRoomId: room.photonRoomId,
         status: ParticipantStatus.ACTIVE,
       },
-      select: { id: true, userId: true },
+      select: { id: true, userId: true, comboCount: true, lastMinedAt: true },
     });
 
-    const participantByUserId = new Map(participants.map(p => [p.userId, p]));
+    if (participants.length === 0) {
+      throw new HttpError(400, 'NO_ACTIVE_PLAYERS');
+    }
 
-    const rankedPlayers = players
+    // Sıralama DETERMİNİSTİK: madencilik ÇOK olan üstte; eşitse ÖNCE bitiren;
+    // o da eşitse `id`. Rastgele sıra, aynı koşuyu iki kez okuyunca farklı
+    // sonuç verirdi.
+    const rankedPlayers = participants
       .slice()
-      .sort((a, b) => b.personalScore - a.personalScore) // yüksek skor önce
+      .sort((a, b) => {
+        if (b.comboCount !== a.comboCount) return b.comboCount - a.comboCount;
+        const at = a.lastMinedAt?.getTime() ?? Number.POSITIVE_INFINITY;
+        const bt = b.lastMinedAt?.getTime() ?? Number.POSITIVE_INFINITY;
+        if (at !== bt) return at - bt;
+        return a.id.localeCompare(b.id);
+      })
       .map((p, index) => ({
-        ...p,
+        userId: p.userId,
+        participantId: p.id,
+        personalScore: p.comboCount,
         rankInRoom: index + 1,
       }));
 
-    await Promise.all(
-      rankedPlayers.map(rp => {
-        const participant = participantByUserId.get(rp.userId);
-        if (!participant) return; // odada olmayan / ACTIVE olmayan biri ise skip
+    const scoredAt = new Date();
+    // 🔴 SÜRE DE SUNUCUDAN: `runningAt` sunucu tarafından yazılıyor
+    // (`startGame`). İstemcinin bildirdiği bir süre, sıfır da olabilirdi.
+    // ⚠ `runningAt` yoksa 0: uydurmak yerine "ölçemedim" demek.
+    const scoreMs = room.runningAt
+      ? Math.max(0, scoredAt.getTime() - room.runningAt.getTime())
+      : 0;
 
-        return tx.participant.update({
-          where: { id: participant.id },
+    await Promise.all(
+      rankedPlayers.map(rp =>
+        tx.participant.update({
+          where: { id: rp.participantId },
           data: {
             personalScore: rp.personalScore,
             rankInRoom: rp.rankInRoom,
           },
-        });
-      }),
+        }),
+      ),
     );
-
-    const scoredAt = new Date();
 
     const updatedRoom = await tx.room.update({
       where: { id: room.id },
       data: {
         scoredAt,
         status: RoomStatus.SCORED,
-        score: score,
+        score: scoreMs,
       },
       select: getRoomSelect,
     });
 
-    const jobs = rankedPlayers
-      .map(rp => {
-        const participant = participantByUserId.get(rp.userId);
-        if (!participant) return null;
-
-        return {
-          kind: 'MINERIFT' as const,
-          userId: rp.userId,
-          roomId: room.id,
-          scoreMs: score,
-          scoredAt: scoredAt.toISOString(),
-          rankInRoom: rp.rankInRoom,
-          personalScore: rp.personalScore,
-        };
-      })
-      .filter((j): j is NonNullable<typeof j> => j !== null);
+    const jobs = rankedPlayers.map(rp => ({
+      kind: 'MINERIFT' as const,
+      userId: rp.userId,
+      roomId: room.id,
+      scoreMs,
+      scoredAt: scoredAt.toISOString(),
+      rankInRoom: rp.rankInRoom,
+      personalScore: rp.personalScore,
+    }));
 
     await Promise.all(jobs.map(job => leaderboardQueue.add('entry', job)));
 

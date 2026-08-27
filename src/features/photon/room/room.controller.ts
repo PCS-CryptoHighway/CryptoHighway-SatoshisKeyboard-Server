@@ -133,12 +133,11 @@ export const submitScoreHandler = async (req: AuthRequest, res: Response, next: 
   try {
     const { id } = req.params;
     const userId = req.user?.uid;
-    const room = await submitScore({
-      photonRoomId: id,
-      userId,
-      score: req.body.score,
-      players: req.body.players,
-    });
+    // 🔴 GÖVDEDEN SKOR OKUNMAZ. Eskiden `score` ve `players[].personalScore`
+    // buradan geçiyordu — host herkesin skorunu, kendisi dahil, kendi yazıyordu
+    // ve o değer LEADERBOARD'a gidiyordu. Artık skoru sunucu kendi sayımından
+    // türetiyor; istemcinin bildirdiği tek şey NİYET: "koşu bitti".
+    const room = await submitScore({ photonRoomId: id, userId });
     res.status(200).json({ data: room });
   } catch (error) {
     next(error);

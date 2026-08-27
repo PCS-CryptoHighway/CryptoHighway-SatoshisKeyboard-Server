@@ -69,32 +69,29 @@ export const startGameCommandSchema = z.object({
   userId: z.string().min(1, 'User ID is required'),
 });
 
+/**
+ * 🔴 HOST ARTIK SKOR BİLDİRMEZ (2026-08-27).
+ *
+ * Eskiden host istemcisi `score` VE her oyuncunun `personalScore`unu
+ * gönderiyordu — kendi skoru dahil — ve o değer doğrudan SIRALAMA
+ * TABLOSUNA gidiyordu. Yani kötü niyetli bir host kendini zirveye
+ * yazabiliyordu ve bu, oyunun kendi kanonuyla (*"sıralama satın
+ * alınamaz"*, çiğ çaba) doğrudan çelişiyordu.
+ *
+ * ⚠ Ve kusur SESSİZDİ: sıralama yalnız bir sayı gösterir, o sayının
+ * nereden geldiğini söylemez.
+ *
+ * ⇒ İstemcinin bildirdiği tek şey NİYETTİR: "koşu bitti". Skorun kendisi
+ * sunucunun KENDİ SAYDIĞI madencilikten (`Participant.comboCount`) ve
+ * KENDİ ÖLÇTÜĞÜ süreden (`runningAt` → şimdi) türetilir.
+ */
 export const submitScoreRequestSchema = z.object({
-  body: z.object({
-    score: z.number().positive(),
-    players: z
-      .array(
-        z.object({
-          userId: z.string().min(1, 'User ID is required'),
-          personalScore: z.number().nonnegative(),
-        }),
-      )
-      .min(1, 'At least one player score is required'),
-  }),
+  body: z.object({}).optional(),
 });
 
 export const submitScoreCommandSchema = z.object({
-  score: z.number().positive(),
   photonRoomId: z.string().min(1, 'Photon Room ID is required'),
   userId: z.string().min(1, 'User ID is required'),
-  players: z
-    .array(
-      z.object({
-        userId: z.string().min(1, 'User ID is required'),
-        personalScore: z.number().nonnegative(),
-      }),
-    )
-    .min(1, 'At least one player score is required'),
 });
 
 /**
