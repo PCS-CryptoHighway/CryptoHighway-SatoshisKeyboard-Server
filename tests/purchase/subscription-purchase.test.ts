@@ -1,5 +1,6 @@
 import request from 'supertest';
 import prisma from '../../src/core/config/db';
+import { __setStorefrontAuditForTest } from '../../src/features/purchase/storefront-guard';
 import app from '../../src/app';
 import { seed } from '../seed/seed.start';
 import { resetDatabase } from '../utils/resetDatabase';
@@ -567,4 +568,64 @@ describe('GEREK-1194 — tek ÖDEMELİ aktif abonelik', () => {
     expect(sonra.expiresAt).toBeNull();
     expect(sonra.cancelledAt).toBeNull();
   }, 60000);
+});
+
+describe('D1 — ABONELİK yüzeyinde teslim edilebilirlik kapısı', () => {
+  /**
+   * 🔴 NEDEN VAR (2026-08-28) — envanter #25'in gerçek yarısı.
+   *
+   * D1 kapısı (`410 PRODUCT_NOT_DELIVERABLE`) ÜÇ satın alma yüzeyinde de
+   * kodda VAR. Ama testi yalnız İKİSİNDE vardı:
+   *   · item  → `item-purchase.test.ts:124`   ✅
+   *   · pack  → `pack-purchase.test.ts:172`   ✅
+   *   · ABONELİK → `subscription-purchase.service.ts` kapısı çivisizdi ❌
+   *
+   * Yani kuralın en değerli yüzeyi — **tekrarlayan gelir** — ölçülmüyordu.
+   * Kapı sökülse hiçbir test kırılmazdı ([[feedback_muhur_kapsami_tiptir]]:
+   * tek yerde kapatılan kural ikizinde yaşar; bu turda üçüncü kez).
+   *
+   * ⚠ Envanter kalemi kapının `subscription-purchase.test.ts`te olmadığını
+   * doğru söylüyordu ama SEBEBİ yanlış çerçevelemişti ("mutasyon C karşılığı
+   * yok"): eksik olan mutasyon değil, YÜZEYİN KENDİSİYDİ.
+   */
+  afterEach(() => {
+    __setStorefrontAuditForTest(null);
+  });
+
+  it('🔴 VAKUM: kapı KAPALIYKEN abonelik GERÇEKTEN satın alınabiliyor', async () => {
+    // Bu yeşil değilse aşağıdaki "410 yedi" iddiası bir şey kanıtlamaz:
+    // istek zaten başka sebeple düşüyor olabilirdi.
+    __setStorefrontAuditForTest(null);
+    const res = await purchase({ storeProductId: APPLE_PRODUCT_ID, receipt: nextTx() });
+    expect(res.status).toBeLessThan(400);
+  }, 30000);
+
+  it('ihlal kümesindeki ABONELİK ürünü 410 yer ve satır YARATILMAZ', async () => {
+    __setStorefrontAuditForTest({
+      violations: [
+        { kind: 'TESLİM_EDİLEMEZ', surface: 'subscriptionPlan', id: 'x', detail: 'test' },
+      ],
+      ranAt: new Date(),
+      blockedPackKeys: new Set(),
+      blockedProductIds: new Set([APPLE_PRODUCT_ID]),
+      blockedCaravanItemIds: new Set(),
+      blockedTopupIds: new Set(),
+    });
+
+    const res = await purchase({ storeProductId: APPLE_PRODUCT_ID, receipt: nextTx() });
+
+    // 410 BİLEREK (409 DEĞİL): istemci 409'u "zaten işlendi" sayıp
+    // transaction'ı finish ediyor — 410'da işlem kuyrukta YAŞAR.
+    expect(res.status).toBe(410);
+    expect(JSON.stringify(res.body)).toContain('PRODUCT_NOT_DELIVERABLE');
+
+    // ASIL İDDİA: para yolu ödeme ÖNCESİ kesilir — abonelik satırı doğmaz.
+    const row = await prisma.userSubscription.findFirst({ where: { userId: user.localId } });
+    expect(row).toBeNull();
+  }, 30000);
+
+  it('küme temizlenince aynı abonelik yeniden alınabilir (kapı kalıcı iz bırakmaz)', async () => {
+    const res = await purchase({ storeProductId: APPLE_PRODUCT_ID, receipt: nextTx() });
+    expect(res.status).toBeLessThan(400);
+  }, 30000);
 });
