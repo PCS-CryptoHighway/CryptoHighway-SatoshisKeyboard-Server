@@ -52,7 +52,8 @@
     "reviewer:setup": "npx ts-node --transpile-only src/scripts/reviewer-setup.ts",
     "unflag": "npx ts-node src/scripts/unflag-lfa-user.ts",
     "cascade:audit": "npx ts-node src/scripts/check-user-cascade.ts audit",
-    "cascade:sandbox": "npx ts-node src/scripts/check-user-cascade.ts sandbox"
+    "cascade:sandbox": "npx ts-node src/scripts/check-user-cascade.ts sandbox",
+    "kapi:kapsam": "set -a; [ -f secrets/asc-auth.env ] && . ./secrets/asc-auth.env; set +a; npx tsx scripts/asc-submission-kapsami.ts"
   },
   "prisma": {
     "seed": "ts-node src/seed/start.ts"

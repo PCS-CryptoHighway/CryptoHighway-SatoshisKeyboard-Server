@@ -2063,3 +2063,82 @@ kullanmak DŌJŌ'yu gerektirmez.
 hiçbir oyuncunun göreceği bir şey üretmez — yalnız API'den erişilebilir
 olur. Sırası, oyunda bir yüzeyi olduğunda gelir. Bunu şimdi söylüyorum ki
 "bayrak var ama kapalı" satırı ileride **unutulmuş** gibi okunmasın.
+
+---
+
+## 🔴 §4q · **13 ÜRÜNÜN 13'Ü İNCELEMEYE GİRMEDİ — sürüm onaylanırsa uygulama yayınlanır, HİÇBİR ŞEY SATILAMAZ** (2026-08-28)
+
+### NE
+
+ASC'ye soruldu (`npm run kapi:kapsam`) ve şu ölçüldü:
+
+| Ne | Değer |
+|---|---|
+| Sürüm | **1.2 · WAITING_FOR_REVIEW** (tek sürüm; **READY_FOR_SALE hiç olmadı**) |
+| Aktif reviewSubmission | 1 tane · içinde **tek kalem** (sürümün kendisi) |
+| ASC'de IAP | **9** — dokuzu da `READY_TO_SUBMIT` |
+| ASC'de abonelik | **4** — dördü de `READY_TO_SUBMIT` |
+| Gönderime iliştirilmiş ürün | **0 / 13** |
+
+`READY_TO_SUBMIT` Apple'ın kendi cümlesidir: **hazır ama GÖNDERİLMEDİ.**
+İliştirilmiş olsalardı durumları `WAITING_FOR_REVIEW` olurdu.
+
+### NİYE ÖNEMLİ
+
+Uygulama **hiç yayınlanmadı**. Yeni bir uygulamada IAP'ler ilk sürümle
+**birlikte** incelenir. Bugünkü hâliyle 1.2 onaylanırsa:
+
+> Uygulama App Store'a çıkar · 13 ürünün hiçbiri incelenmemiş olur ·
+> **tek kuruş satılamaz.**
+
+Yani gelir yolu, açılış günü **kapalı** doğar. Ve bu hiçbir yerde kırmızı
+yanmıyordu: ürünler ASC'de yeşil (`READY_TO_SUBMIT`) görünüyor, sürüm
+incelemede, `/health` temiz. Yanlışın şekli doğrununkiyle aynı.
+
+### NİYE SENDE
+
+İliştirmek, gönderimi **incelemeden çıkarmayı** gerektirir ve bu
+**kuyruk sırasını SIFIRLAR** (ölçülmüş bedel: ~47 saat). Geri alınamaz bir
+dış-dünya işlemidir ve planın kayıtlı kısıtı bunu açıkça yasaklıyor
+(*"`asc-resubmit.ts` bu dalgada koşmaz — kuyruk sıfırlama geri alınamaz"*).
+Karar bedelli ve senin.
+
+### İKİ SEÇENEK — bedeliyle
+
+| | Ne olur | Bedel |
+|---|---|---|
+| **(a) ŞİMDİ İLİŞTİR** | Gönderim iptal → 13 ürün eklenir → yeniden gönderilir. Uygulama ve ürünler **birlikte** onaylanır | Kuyruk sıfırlanır (~47 saat) |
+| **(b) BEKLE** | 1.2 onaylansın, ürünler **sonraki** gönderimde | Uygulama **satışsız** yayınlanır; ikinci inceleme bitene kadar gelir SIFIR |
+
+⚖ MONEY IN ölçütüyle (a) baskın: (b) açılış kohortunu — ki **bir kez gelir** —
+satın alamaz hâlde karşılar.
+
+### ADIM ADIM (senin elinde)
+
+1. ASC → **My Apps → CryptoHighway → App Store → 1.2**
+2. Sağ üst **"Remove from Review"** (gönderim incelemeden çıkar)
+3. Aynı sayfada aşağı in → **In-App Purchases and Subscriptions** bölümü
+4. **"+"** ile **13 ürünün tamamını** ekle:
+   `gold_tier_1` · `gold_tier2` · `gold_tier3` · `pack.starter099` ·
+   `pack.starter` · `pack.founder` · `pack.hpremium.s1` · `.s2` · `.s3` ·
+   `sub.basic` · `sub.premium` · `sub.pro` · `sub.ultimate`
+5. **Add for Review** → sonra **Submit for Review**
+
+### DOĞRULAMA (tek komut)
+
+```bash
+cd ~/Documents/CryptoH1/CryptoHighwayServer && npm run kapi:kapsam
+```
+
+Beklenen: `✅ 13/13 ürün iliştirilmiş.` ve çıkış kodu **0**.
+Bugün çıkış kodu **2** (açık kalem var).
+
+### BANA NE SÖYLE
+
+*"iliştirdim"* de — aynı komutu koşup **13/13** ve exit 0 gördüğümü
+doğrularım. Ya da *"(b)yi seçtim"* de — o zaman açılış runbook'una
+*"gelir ikinci incelemeye kadar SIFIR"* satırını yazarım ve imleci ona göre
+kurarım.
+
+⚠ **BEN YAZMIYORUM.** Ölçüm aleti (`npm run kapi:kapsam`) salt-okur ve
+her koşuda bu soruyu sorar; iliştirme işlemine hiçbir script dokunmuyor.
