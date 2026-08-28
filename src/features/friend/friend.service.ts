@@ -4,6 +4,7 @@ import { prismaProblems } from '../../utils/problems';
 import { validate } from '../../utils/validate';
 import { createFriendRequestCommandSchema } from './friend.schema';
 import { getUserByUsername } from '../user/user.service';
+import { isBlockedEitherWay } from '../chat/chat.service';
 import { FriendRequestStatus, NotificationTopic } from '@prisma/client';
 import logger from '../../core/config/logger';
 import { listWithCursorKeyset } from '../../utils/cursor-helper';
@@ -24,6 +25,28 @@ export const createFriendRequest = async (cmd: unknown) => {
     }
     if (user.id === parsed.requesterId) {
       throw new HttpError(400, 'You cannot add yourself as a friend');
+    }
+
+    /**
+     * 🔴 ENGELLEME — arkadaşlık isteği, engellemeyi DELEN bir kanal olamaz
+     * (2026-08-28).
+     *
+     * Kural beş sosyal yüzeyde soruluyordu — hediye · takas · sohbet ·
+     * clash · oda — ve `gift.service` ilkeyi kendi yorumunda yazmıştı:
+     * *"hediye, engellemeyi delen bir kanal olamaz."* **Arkadaşlık isteği
+     * TAM DA öyle bir kanaldır** (kullanıcı adı + bildirim taşır) ve
+     * `friend` özelliğinin ALTI dosyasında engellemeye dair TEK bir satır
+     * yoktu ([[feedback_muhur_kapsami_tiptir]]: kural bir yüzeyde çivili,
+     * ikizinde değil).
+     *
+     * ⚠ İKİ YÖN DE SORULUR: A B'yi engellediyse B de A'ya istek atamaz —
+     * aksi hâlde engelleyen kişi, engellediği kişiden bildirim alırdı.
+     *
+     * ⚠ Ve bu kapı `acceptFriendRequest`te DE var: aşağıdaki otomatik-kabul
+     * dalı ve dışarıdan gelen kabul çağrısı buradan geçmez.
+     */
+    if (await isBlockedEitherWay(parsed.requesterId, user.id)) {
+      throw new HttpError(403, 'Cannot send a friend request to this user', undefined, 'FRIEND_BLOCKED');
     }
     const requesterUser = await prisma.user.findUnique({
       where: { id: parsed.requesterId },
@@ -126,6 +149,16 @@ export const acceptFriendRequest = async (requestId: string, addresseeId: string
       const friendRequest = await getFriendRequest(requestId);
       if (friendRequest.addresseeId !== addresseeId) {
         throw new HttpError(403, 'You are not allowed to accept this friend request');
+      }
+      /**
+       * 🔴 ENGELLEME KABUL ANINDA DA SORULUR — istek kapısı YETMEZ.
+       * Engelleme, istek gönderildikten SONRA konmuş olabilir; o hâlde
+       * bekleyen satır, engellemeyi delen bir arkadaşlığa dönüşürdü.
+       * Ayrıca `createFriendRequest` bu fonksiyonu **otomatik kabul**
+       * dalından da çağırıyor.
+       */
+      if (await isBlockedEitherWay(friendRequest.requesterId, addresseeId)) {
+        throw new HttpError(403, 'Cannot accept this friend request', undefined, 'FRIEND_BLOCKED');
       }
       if (friendRequest.status !== FriendRequestStatus.PENDING) {
         throw new HttpError(409, 'Friend request is not pending');
