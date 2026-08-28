@@ -272,8 +272,29 @@ async function bootMissionWorker() {
  * `safeClose` fire-and-forget (`void`) ve GERÇEK DB yazıyor — mikro-görev
  * kuyruğunu boşaltmak YETMEZ, satırın durulmasını beklemek gerekir.
  */
-/** Pozisyon CLOSED olana kadar bekler; olmazsa son hâli döner (test assert eder). */
-const waitClosed = async (id: string, tries = 60) => {
+/**
+ * Pozisyon CLOSED olana kadar bekler; olmazsa son hâli döner (test assert eder).
+ *
+ * 🔴 TAVAN NEDEN 240 (2026-08-29) — ölçülmüş bir kararsızlığın kapanışı.
+ * Tavan `60` idi: 60 × 25 ms = **1,5 sn**. Worker'ın kendi poll aralığı ise
+ * `GRID_POLL_INTERVAL_MS || 5000` = **5 sn** ve `.env.test` bu değeri
+ * ezmiyor — yani bekleme tavanı, beklediği sistemin tick aralığının
+ * ÜÇTE BİRİYDİ. Testler `handlePriceUpdate`i elle sürdüğü için karar anında
+ * veriliyor; ama `safeClose` fire-and-forget (`void`) GERÇEK DB yazımıdır ve
+ * tam süit yükü altında (276 süit, havuz dolu) 1,5 sn yetmiyordu.
+ *
+ * DAĞILIM ÖLÇÜLDÜ, tahmin edilmedi ([[feedback_flaky_test_is_signal]]):
+ * 3 izole koşum ✅ · tam süit tur 1 ✅ · tur 2 ✅ · deploy kapısı ❌ → 5/6.
+ * Düşük frekanslı, yük-bağımlı. Deploy kapısını bir kez kilitledi ve kapı
+ * DOĞRU davrandı (kırmızı sayısı 11'de kalsa bile TABANDA OLMAYAN SÜİT).
+ *
+ * ⚠ Bu bir GEVŞETME DEĞİLDİR ([[feedback_nobet_sadakati]]): testin iddiası
+ * *"pozisyon KAPANIR"*dır, *"1,5 saniyede kapanır"* değil — worker'ın hız
+ * SLA'sı burada hiç ölçülmüyor. Döngü erken çıkışlı olduğu için sağlıklı
+ * koşumda tek milisaniye bile eklemez; yalnız yük altındaki YANLIŞ SUÇLAMAYI
+ * keser. Tavan artık tick aralığının ÜSTÜNDE: 240 × 25 ms = 6 sn > 5 sn.
+ */
+const waitClosed = async (id: string, tries = 240) => {
   for (let i = 0; i < tries; i++) {
     const row = await prisma.activeMission.findUniqueOrThrow({ where: { id } });
     if (row.status === 'CLOSED') return row;
