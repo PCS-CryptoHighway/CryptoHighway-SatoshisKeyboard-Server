@@ -110,10 +110,33 @@ type PackTransactionPayload = {
   items: Array<{ itemCode: string; quantity: number; level?: number }>;
 };
 
-export type TransactionPayload =
-  | ItemTransactionPayload
-  | TopupTransactionPayload
-  | PackTransactionPayload;
+/**
+ * 🔴 TESLİM TARAFININ TİP KAPISI (2026-08-29) — girişin ikizi.
+ *
+ * `purchase.schema.ts § REQUEST_SHAPES` yeni bir `PurchaseType`in HTTP
+ * kapısından sessizce geçmesini engelliyor. Ama giriş kapısı TESLİMİ
+ * çivilemez: bir tip şemaya eklenip gövdesi yazılmazsa istek İÇERİ GİRER ve
+ * teslim zinciri hiçbir dala uymadan sessizce düşer — **para alınır, teslim
+ * edilecek şey belirlenmez.** Kural, geçtiği HER yere çakılır; tek yüzeyde
+ * çivilenen kural ikizinde yaşamaya devam eder
+ * ([[feedback_muhur_kapsami_tiptir]]).
+ *
+ * Bu harita o ikinci çividir: `_TumTeslimTipleriKapsandi` yalnız harita
+ * enum'ın TAMAMINI taşıdığında `true`ya çözülür; bir tip eksikse `never`
+ * olur ve altındaki atama DERLEME HATASI verir.
+ */
+type TransactionPayloadByType = {
+  [PurchaseType.ITEM]: ItemTransactionPayload;
+  [PurchaseType.TOPUP]: TopupTransactionPayload;
+  [PurchaseType.PACK]: PackTransactionPayload;
+};
+
+type _TumTeslimTipleriKapsandi =
+  TransactionPayloadByType extends Record<PurchaseType, unknown> ? true : never;
+const _teslimKapsamKaniti: _TumTeslimTipleriKapsandi = true;
+void _teslimKapsamKaniti;
+
+export type TransactionPayload = TransactionPayloadByType[PurchaseType];
 
 export const purchase = async (data: unknown) => {
   try {
@@ -672,6 +695,32 @@ const _processPurchaseTransaction = async (
             'PRODUCT_NOT_DELIVERABLE',
           );
         }
+      } else {
+        // 🔴 TÜKENMİŞLİK DALI — burası DERLEME ZAMANI bir iddiadır.
+        //
+        // Yukarıdaki zincir `if/else if` ile yazılı ve bu dosyada HİÇ `switch`
+        // yok; yani dördüncü bir `PurchaseType` eklendiğinde zincir hiçbir
+        // dala uymaz, `else` de olmadığı için **sessizce hiçbir şey yapmazdı**:
+        // `purchase` COMPLETED yazılır, hiçbir şey teslim edilmez. Yanlışın
+        // şekli doğrununkiyle aynı olurdu — ne test kırılır ne log yanar
+        // ([[feedback_vakum_basari]]).
+        //
+        // `never` ataması bunu imkânsız kılar: yeni bir tip eklenip burada
+        // ele alınmazsa `payload` artık `never` değildir ve TS2322 verir.
+        // Aşağıdaki throw ise o dalın RUNTIME güvenlik ağı — ulaşılamaz
+        // olduğu derleyiciyle kanıtlı, ama sessiz kalmaktansa gürültülü
+        // reddeder ve transaction'ı geri sarar (COMPLETED satırı doğmaz).
+        const _tukenmemisTeslimTipi: never = payload;
+        logger.error('purchase.deliver.unhandledType', {
+          userId: data.userId,
+          type: (_tukenmemisTeslimTipi as { type?: string })?.type,
+        });
+        throw new HttpError(
+          410,
+          'Product is not deliverable right now',
+          undefined,
+          'PRODUCT_NOT_DELIVERABLE',
+        );
       }
 
       return purchase;
