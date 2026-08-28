@@ -14,6 +14,7 @@
 
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
+import { getExcludedRewardUserIds } from '../user/account-link.guard';
 import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 import { applyMutation } from '../memoryCore/economy.service';
 import { EffortMetric, isEffortMetric } from '../season/effort-metrics.config';
@@ -226,10 +227,48 @@ export interface OrderStandings {
 }
 
 /** Bir haftanın per-order toplamları (per-capita sıralı). Standings + settlement paylaşır. */
-async function computeOrderTotals(weekKey: string): Promise<OrderStanding[]> {
+/**
+ * ÖDÜL HAVUZUNDAN HARİÇ TUTULANLAR — bot ∪ misafir (2026-08-28).
+ *
+ * ═══ NEDEN VAR ═══════════════════════════════════════════════════════════
+ * `account-link.guard`in kendi başlığı riski ADIYLA yazmış:
+ *   *"getExcludedRewardUserIds: İTEN yollar (leaderboard/etkinlik dağıtımı).
+ *     Üç dağıtım noktası da bunu kullanır; **biri unutulursa** misafir ödül
+ *     alır ve GERÇEK oyuncunun rank'ini iter."*
+ *
+ * 🔴 UNUTULAN ORDERS'TI. `settleConvergence` üyeleri çıplak seçiyordu
+ * (`points > 0`, başka koşul yok) ve `computeOrderTotals` kazananı KİŞİ
+ * BAŞINA hesaplıyor — yani bot/misafir hem ödül ALIR hem hangi Order'ın
+ * kazandığını DEĞİŞTİRİRDİ. Leaderboard · mission-leaderboard · events ·
+ * lfa-worker dördü de kapıyı soruyordu; Orders sonradan doğdu ve listeye
+ * yazılmadı ([[feedback_muhur_kapsami_tiptir]]).
+ *
+ * ⚠ MARUZİYET BUGÜN SIFIR (prod ölçümü 2026-08-28: 5 katkıcının 5'i de
+ * gerçek — bot 0, misafir 0). Ama `GUEST_ENABLED` %100 CANLI: ilk misafir
+ * oynadığı an havuza girer. Kusur GİZLİ, yok değil.
+ *
+ * ⚠ `null` SEMANTİĞİ EMSALDEN ALINDI, icat edilmedi
+ * (`leaderboard.reward.service:313`): küme okunamazsa UYARILIR ve DEVAM
+ * EDİLİR — gerçek oyuncunun ödülü, bot listesi erişilemez diye bloklanmaz.
+ */
+async function haricTutulanlar(baglam: string): Promise<string[]> {
+  const kume = await getExcludedRewardUserIds();
+  if (!kume) {
+    logger.warn('orders.excluded_unavailable', { baglam });
+    return [];
+  }
+  return [...kume];
+}
+
+/** Havuz koşulu TEK YERDE — üç sorgu da bunu kullanır, kural kopyalanmaz. */
+function havuzKosulu(weekKey: string, haric: string[]) {
+  return haric.length > 0 ? { weekKey, userId: { notIn: haric } } : { weekKey };
+}
+
+async function computeOrderTotals(weekKey: string, haric: string[] = []): Promise<OrderStanding[]> {
   const grouped = await prisma.orderContribution.groupBy({
     by: ['order'],
-    where: { weekKey },
+    where: havuzKosulu(weekKey, haric),
     _sum: { points: true },
     _count: { userId: true },
   });
@@ -245,7 +284,11 @@ export async function getOrderStandings(userId: string, now: Date = new Date()):
   if (!(await ordersEnabled(userId))) return { available: false };
   const weekKey = utcWeekKey(now);
 
-  const orders = await computeOrderTotals(weekKey);
+  // Gösterim de AYNI havuzdan okunur: leaderboard emsali bot/misafiri
+  // sıralamadan da çıkarıyor. Ödülde çıkarıp gösterimde bırakmak, oyuncuya
+  // kazanmadığı bir sıralama göstermek olurdu.
+  const haric = await haricTutulanlar('standings');
+  const orders = await computeOrderTotals(weekKey, haric);
 
   const myOrder = await resolveUserOrder(userId);
   let me: OrderStandings['me'] = null;
@@ -259,7 +302,7 @@ export async function getOrderStandings(userId: string, now: Date = new Date()):
     });
     const myPoints = mine?.points ?? 0;
     const higher = await prisma.orderContribution.count({
-      where: { order: myOrder, weekKey, points: { gt: myPoints } },
+      where: { ...havuzKosulu(weekKey, haric), order: myOrder, points: { gt: myPoints } },
     });
     me = { order: myOrder, points: myPoints, rank: myPoints > 0 ? higher + 1 : null };
 
@@ -323,7 +366,8 @@ const WINNING_MEMBER_GOLD = 250;
  * Katkı yapan üyelere capped Gold (applyMutation idempotent). Katkı yoksa NONE.
  */
 export async function settleConvergence(weekKey: string, now: Date = new Date()): Promise<number> {
-  const totals = await computeOrderTotals(weekKey);
+  const haric = await haricTutulanlar('settle');
+  const totals = await computeOrderTotals(weekKey, haric);
   const winner = totals.find(t => t.members > 0);
 
   // weekKey'i atomik rezerve et (unique) — çift settle yok.
@@ -344,7 +388,9 @@ export async function settleConvergence(weekKey: string, now: Date = new Date())
   if (!winner) return 0;
 
   const members = await prisma.orderContribution.findMany({
-    where: { order: winner.order, weekKey, points: { gt: 0 } },
+    // Ödenecek küme de AYNI havuz koşulundan geçer — kazananı bir kümeyle
+    // seçip başka bir kümeye ödemek, kapıyı yarım uygulamak olurdu.
+    where: { ...havuzKosulu(weekKey, haric), order: winner.order, points: { gt: 0 } },
     select: { userId: true },
   });
 
