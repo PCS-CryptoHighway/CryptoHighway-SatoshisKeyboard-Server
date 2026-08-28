@@ -29,6 +29,34 @@ göremiyordu ve *"kural uygulanmıyor"* diye YALANCI bir bulgu üretecekti
 ⇒ Artık ÇAĞRI değil KULLANIM sayılır (parantezli/parantezsiz), ve `import`
 satırları gövdeden AYRILIR: import etmek kullanmak değildir.
 
+═══ 📐 HANGİ TARAMA ŞEKLİ İŞE YARIYOR — ÖLÇÜLDÜ (2026-08-28) ════════════════
+Üç tarama şekli denendi ve üçünün de isabeti ölçüldü. Bir sonraki oturum
+düşük-isabetli olanları YENİDEN denemesin diye buraya yazılıyor.
+
+✅ **KURAL-BAZLI (bu araç).** Adı konmuş bir güvenlik predikatının
+   kullanıcılarını say, sonra predikatın KENDİ belgesinin ilan ettiği
+   "aile" ile farkını al. Üç turda üç gerçek bulgu:
+     · `getExcludedRewardUserIds` → Orders ödül havuzu açığı
+     · `isBlockedEitherWay`       → arkadaşlık isteği engellemeyi deliyordu
+     · `transferUserItem`         → v3-exchange §4h rayı (flip engeli)
+   Neden işliyor: predikatın belgesi aileyi ADIYLA yazıyor, yani "kim
+   sormalıydı" sorusunun cevabı zaten kodda duruyor.
+
+❌ **TABLO-BAZLI.** "Aynı Prisma modelini sorgulayan servislerden kimi
+   koruma terimi taşıyor, kimi taşımıyor." 9 aday, **3 yalancı pozitif**:
+   koruma bir yardımcıya çıkarılmış olabiliyor · aynı terim farklı amaçla
+   kullanılıyor (`active:true` kademe ATAMADA var, sahip olunanı ÇİZERKEN
+   yok — ve doğrusu bu) · ayrım başka bir terimle yapılıyor.
+
+❌ **IDOR-BAZLI.** "`update`/`delete` where'inde sahiplik terimi yok."
+   18 aday, **4/4 nokta kontrolü yalancı pozitif**. Sebep yapısal: bu depo
+   sahipliği ARAMADA doğruluyor (`findUnique({ user_item_unique_user_item })`,
+   kullanıcıya kapsamlı `assignment`, `etiketBul` 403) ve yazma sonra o
+   satırın id'sini hedefliyor. Yani "where'de userId yok" bir SİNYAL DEĞİL.
+
+⇒ Ders: **şeklin isabeti deponun DEYİMİNE bağlıdır.** Bir tarama şekli
+   denenmeden "işe yarar" sayılmaz; isabeti ölçülür ve yazılır.
+
 ═══ ⚠ NE SÖYLEMEZ ══════════════════════════════════════════════════════════
 **Fonksiyonun kullanılmaması, KURALIN uygulanmadığı anlamına GELMEZ.** Aynı
 turda örneği çıktı: `isStorefrontDegraded` hiç kullanılmıyor ama kuralı

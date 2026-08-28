@@ -2,6 +2,7 @@ import { ErrorCode, HttpError } from '../../core/types/error';
 import { AuthRequest } from '../../core/types/request';
 import { birthDateSchema } from './user.schema';
 import { CreateUserCommand, UpdateUserCommand } from './user.types';
+import { assertUsernameAllowed } from './username.guard';
 
 /** App Store 17+ derecelendirmesinin gerektirdiği asgari yaş. */
 export const MIN_SIGNUP_AGE = 17;
@@ -72,6 +73,16 @@ export function toCreateCommand(req: AuthRequest): CreateUserCommand {
   const user = req.user;
   if (!user) throw new HttpError(401, 'Unauthorized');
   const { platform, username, avatarUrl, name, birthDate } = req.body;
+
+  /**
+   * 🔴 UGC KAPISI KAYIT ANINDA DA (2026-08-28) — yaş kapısının ikizi.
+   *
+   * `usernameSchema` yalnız uzunluk + karakter seti denetliyordu; küfür ve
+   * rezerve `bot_` öneki YALNIZ isim töreninde sorulmuştu. Oyuncu kayıt
+   * olurken küfürlü bir ad seçip töreni hiç açmadan o adla sıralamada
+   * görünebiliyordu.
+   */
+  assertUsernameAllowed(username);
   const email = user.email;
   const id = user.uid;
   if (!email) {

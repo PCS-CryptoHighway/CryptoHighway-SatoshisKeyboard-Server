@@ -29,8 +29,7 @@ import { HttpError, ErrorCode } from '../../core/types/error';
 import { Prisma } from '@prisma/client';
 import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 import { usernameSchema } from './user.schema';
-import { isProfane } from '../../utils/profane';
-import { BOT_ID_PREFIX } from '../bots/bot.identity';
+import { assertUsernameAllowed } from './username.guard';
 import { consumeUserItemByCode } from './item/user.item.service';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import logger from '../../core/config/logger';
@@ -144,12 +143,8 @@ export async function claimIdentity(userId: string, rawUsername: unknown) {
 
   // UGC kapıları: küfür + rezerve bot öneki. Global leaderboard bu ismi
   // herkese gösterir — kapı sunucuda, istemci nezaketinde değil.
-  if (isProfane(username)) {
-    throw new HttpError(400, 'This name is not allowed', undefined, 'USERNAME_NOT_ALLOWED');
-  }
-  if (username.toLowerCase().startsWith(BOT_ID_PREFIX)) {
-    throw new HttpError(400, 'This name is reserved', undefined, 'USERNAME_RESERVED');
-  }
+  // Kural TEK YERDE (`username.guard`) — kayıt anı da aynı kapıdan geçer.
+  assertUsernameAllowed(username);
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
