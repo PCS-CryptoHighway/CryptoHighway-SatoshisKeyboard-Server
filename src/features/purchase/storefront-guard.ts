@@ -942,6 +942,34 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
     }
   }
 
+  // ── UZLAŞTIRMA — İKİ KÜMENİN ASİMETRİSİ (2026-08-28) ──────────────────────
+  //
+  // 🔴 KALKANIN KENDİ KURALINDA BİR ASİMETRİ VARDI ve üç yüzey ondan etkileniyordu.
+  //
+  // Paket ihlallerinin HEPSİ iki kümeye BİRLİKTE yazıyor (`blockedPackKeys` +
+  // `blockedProductIds`). Ama iki ihlal yalnız ÜRÜN düzeyinde doğuyor ve pack
+  // anahtarını hiç görmüyor:
+  //   · C1.x  AKTİF ürün fiyatı 0        (yukarıda, `activeProducts` döngüsü)
+  //   · tierGrant  eksik item → planın ürünü
+  //
+  // Sonuç: o ürüne bağlı bir `PackDefinition` için `isProductBlocked` TRUE ama
+  // `isPackBlocked` **FALSE** olabiliyordu. Yalnız anahtara bakan yüzeyler
+  // (`purchase.controller` liste süzgeci · `season.premiumPurchasable`) o
+  // paketi **ÇİZİYORDU**. Ödeme kapısı iki kapıyı da okuduğu için para
+  // alınmıyordu — yani kusur ÖLÜ BUTON olarak, sessizce yaşıyordu.
+  //
+  // ⚠ Ve bu, `season.service`in kendi yazdığı dersin ikizi: *"bir şeyin
+  // engellenmemiş olması satılabilir olduğu anlamına gelmez — engellenmemiş
+  // olabilir çünkü hiç bakılmamıştır."*
+  //
+  // ⇒ Kural ÇAĞRI YERLERİNDE tekrarlanmaz ([[feedback_muhur_kapsami_tiptir]]:
+  //   dört yerde elle yazılan bir kapı bir gün ayrışır). Asimetri KAYNAĞINDA
+  //   kapanır: bir paketin ürünü engelliyse paketin ANAHTARI da engellidir.
+  //   Böylece tek kapıya bakan her yüzey aynı anda düzelir.
+  for (const k of packs) {
+    if (blockedProductIds.has(k.appleProductId)) blockedPackKeys.add(k.key);
+  }
+
   return { violations, ranAt: now, blockedPackKeys, blockedProductIds, blockedCaravanItemIds, blockedTopupIds };
 }
 
@@ -959,6 +987,43 @@ export function isStorefrontDegraded(): boolean {
 
 /** D1 — ödeme öncesi kapıların soruları (küme yoksa AÇIK: kalkan arıza
  * yaptığında satışı durdurmayız — kalkanın kendisi tek hata noktası olamaz). */
+/**
+ * TESLİM EDİLEBİLİR ÜRÜN — kalkanın C1.1/C1.6 kurallarının **SORGU** karşılığı.
+ *
+ * `CaravanItem` ve `TopUp` şekilli yüzeyler blokeyi bellek kümesinden değil
+ * SORGUDAN süzer (liste zaten DB'den geliyor; id kümesiyle süzmek N+1 üretir).
+ * Kural üç yerde kullanılıyordu ve **elle yazılıyordu** — üçüncüsü
+ * (`events.service` etkinlik paketleri) yazılmayı unutmuştu ve hiç süzmüyordu.
+ *
+ * ⇒ Parça TEK YERDE ([[feedback_muhur_kapsami_tiptir]]); üç yüzey de bunu
+ *   import eder. Kopyalanan kural bir gün ayrışır.
+ *
+ * ⚠ İki koşul, iki AYRI ihlal sınıfı:
+ *   `status !== 'ACTIVE'`         → ÖLÜ_BUTON (satılamaz ürüne giden düğme)
+ *   `productType === SUBSCRIPTION` → YANLIŞ_SATIŞ (Product ID KALICI yanar)
+ */
+export const TESLIM_EDILEBILIR_URUN = {
+  status: 'ACTIVE',
+  productType: { not: 'SUBSCRIPTION' },
+} as const;
+
+/**
+ * Bir PACK yüzeyi oyuncuya ÇİZİLEBİLİR mi — **iki kapı, tek soru**.
+ *
+ * `isPackBlocked` tek başına yetmiyordu (yukarıdaki uzlaştırma notu). Bugün
+ * uzlaştırma sayesinde anahtar tek başına da doğru cevabı veriyor, ama
+ * çağıranın hangi kapıya bakacağını HATIRLAMASI gerekmesin diye tek soru
+ * bırakılıyor: elde `appleProductId` varsa o da sorulur.
+ */
+export function packYuzeyiCizilebilir(
+  pack: { key: string; appleProductId?: string | null } | null | undefined,
+): boolean {
+  if (!pack) return false;
+  if (isPackBlocked(pack.key)) return false;
+  if (pack.appleProductId && isProductBlocked(pack.appleProductId)) return false;
+  return true;
+}
+
 export function isPackBlocked(packKey: string): boolean {
   return current?.blockedPackKeys.has(packKey) ?? false;
 }

@@ -1,4 +1,5 @@
 import prisma from '../../../core/config/db';
+import { TESLIM_EDILEBILIR_URUN } from '../../purchase/storefront-guard';
 import { validate } from '../../../utils/validate';
 import {
   createCaravanItemCommandSchema,
@@ -62,7 +63,7 @@ const buildActiveWhere = (now: Date): Prisma.CaravanItemWhereInput => ({
  */
 const buildVisibleWhere = (now: Date): Prisma.CaravanItemWhereInput => ({
   ...buildActiveWhere(now),
-  storeProduct: { is: { status: 'ACTIVE', productType: { not: 'SUBSCRIPTION' } } },
+  storeProduct: { is: TESLIM_EDILEBILIR_URUN },
   item: { is: { status: 'ACTIVE' } },
 });
 

@@ -163,6 +163,18 @@ describe('runStorefrontAudit — C1/C2', () => {
         priceTier: 'tier1',
         productType: 'NON_CONSUMABLE',
         status: 'ACTIVE',
+        // ⚠ FİYAT BİLEREK VERİLİYOR (2026-08-28). Alan boş bırakılınca
+        // `defaultPrice` 0 doğuyor ve kalkanın BAŞKA bir kuralı ("AKTİF ürün
+        // fiyatı 0") ateşliyordu: ürün gerçekten engelli hâle geliyordu.
+        // Yani fixture, başlığının ölçtüğünü söylediği şeyi (ÜRÜN TİPİ)
+        // değil, kazara fiyat ihlalini modelliyordu — ve bu, iki kümenin
+        // uzlaştırılmasıyla birlikte görünür oldu.
+        //
+        // 🔴 KALKAN GEVŞETİLMEDİ: ürün hâlâ engelleniyor, paket de. Düzelen
+        // şey testin ZEMİNİ — "yanlış alarm yok" iddiası ancak GERÇEKTEN
+        // temiz bir üründe anlam taşır.
+        defaultPrice: 4.99,
+        defaultPriceCurrency: 'USD',
       },
     });
     await prisma.packDefinition.create({

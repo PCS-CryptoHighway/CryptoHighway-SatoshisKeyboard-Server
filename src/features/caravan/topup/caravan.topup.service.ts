@@ -1,4 +1,5 @@
 import prisma from '../../../core/config/db';
+import { TESLIM_EDILEBILIR_URUN } from '../../purchase/storefront-guard';
 import logger from '../../../core/config/logger';
 import { ErrorCode, HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
@@ -125,9 +126,7 @@ export const listTopUp = async (req: ListItemRequest) => {
     const teslimEdilebilirWhere = hasRole('ADMIN')
       ? {}
       : {
-          storeProduct: {
-            is: { status: 'ACTIVE' as const, productType: { not: 'SUBSCRIPTION' as const } },
-          },
+          storeProduct: { is: TESLIM_EDILEBILIR_URUN },
         };
     const orderByRaw = buildOrderBy(
       undefined,

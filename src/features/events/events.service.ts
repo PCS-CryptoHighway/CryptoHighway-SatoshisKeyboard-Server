@@ -15,6 +15,7 @@
  */
 
 import prisma from '../../core/config/db';
+import { TESLIM_EDILEBILIR_URUN } from '../purchase/storefront-guard';
 import logger from '../../core/config/logger';
 import { publisher } from '../../core/config/redis';
 import { HttpError } from '../../core/types/error';
@@ -165,7 +166,27 @@ export async function getEventDetail(userId: string, code: string, now: Date = n
   // (dinamik pencere; sahte kıtlık yok — gerçek startsAt/endsAt). Satın alım
   // mevcut ITEM IAP yolundan (appleProductId).
   const packRows = await prisma.caravanItem.findMany({
-    where: { liveEventId: event.id, startsAt: { lte: now }, endsAt: { gt: now } },
+    /**
+     * 🔴 TESLİM EDİLEBİLİRLİK SÜZGECİ EKSİKTİ (2026-08-28).
+     *
+     * Bu sorgu `caravan.item.service`in `buildVisibleWhere`i ile AYNI tabloya
+     * bakıyor ama süzgeci taşımıyordu: kervan yüzeyinden GİZLENEN bir
+     * `CaravanItem`, etkinlik detayından **görünüyordu**. Yani tek yerde
+     * kapatılan kusur ikizinde yaşıyordu ([[feedback_muhur_kapsami_tiptir]]).
+     *
+     * Sonuç ÖLÜ BUTON: ödeme kapısı (`purchase.service`) engelliyor, yani
+     * para alınmıyor — ama oyuncuya basılamayacak bir düğme çiziliyordu ve
+     * hiçbir test kırılmıyordu.
+     *
+     * ⚠ Süzgeç elle yazılmaz: parça kalkandan gelir.
+     */
+    where: {
+      liveEventId: event.id,
+      startsAt: { lte: now },
+      endsAt: { gt: now },
+      storeProduct: { is: TESLIM_EDILEBILIR_URUN },
+      item: { is: { status: 'ACTIVE' } },
+    },
     select: {
       id: true,
       storeProduct: { select: { appleProductId: true, defaultPrice: true, defaultPriceCurrency: true } },

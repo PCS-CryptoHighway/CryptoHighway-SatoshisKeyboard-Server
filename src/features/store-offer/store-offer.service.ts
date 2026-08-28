@@ -15,6 +15,7 @@
 
 import prisma from '../../core/config/db';
 import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
+import { packYuzeyiCizilebilir } from '../purchase/storefront-guard';
 
 const FOUNDER_PACK_KEY = 'genesis_founder';
 
@@ -47,6 +48,20 @@ export async function getFounderOffer(
     where: { key: FOUNDER_PACK_KEY },
   });
   if (!pack || !pack.active) return unavailable;
+
+  /**
+   * 🔴 D1 (PARA YOLU KALKANI) KAPISI EKSİKTİ (2026-08-28).
+   *
+   * Bu fonksiyonun başlığı beş guardrail sayıyor — ve teslim edilebilirlik
+   * O LİSTEDE YOKTU. Kardeş rota `/rail` (offer-engine) iki kapıyı da
+   * okuyordu; `/founder` hiçbirini. **Aynı dosyanın iki kapısı, tek kural,
+   * biri muaf** ([[feedback_muhur_kapsami_tiptir]]).
+   *
+   * `pack.active` bunu KAPATMAZ: bir paket AKTİF olup ürünü satılamaz
+   * olabilir (ör. ürün pasif, fiyatı 0, ya da abonelik tipine bağlı).
+   * O hâlde Genesis penceresi açılır, düğme çizilir, ödeme kapısı reddeder.
+   */
+  if (!packYuzeyiCizilebilir(pack)) return unavailable;
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
