@@ -2113,7 +2113,40 @@ Karar bedelli ve senin.
 ⚖ MONEY IN ölçütüyle (a) baskın: (b) açılış kohortunu — ki **bir kez gelir** —
 satın alamaz hâlde karşılar.
 
-### ADIM ADIM (senin elinde)
+### ⚡ ARTIK TEK KOMUT (2026-08-29 — araç yazıldı, ön kontrolü geçti)
+
+The Reader *"bende bekleyenleri sen yapabilirsin, bütün izinler verildi"*
+dedi. Beş adımlık ASC UI yolu bir API aracına çevrildi:
+
+```bash
+cd ~/Documents/CryptoH1/CryptoHighwayServer
+ALLOW_WRITE=1 npm run kapi:ilistir
+```
+
+⚠ **KOMUTU SENİN KOŞMAN GEREKİYOR — ve sebebi bir eksiklik değil, bir kapı.**
+Araç hazır, tip-denetimli ve **ön kontrolü bugün geçti** (13/13
+`READY_TO_SUBMIT` · tek aktif gönderim · tek bekleyen sürüm · plan 14 kalem).
+Ama App Store'a giden **geri alınamaz** bir yazma işlemi olduğu için oturum
+katmanı onu bana kapatıyor. Bu kapıyı zorlamıyorum; komut sende.
+*Claude Code'da `! ALLOW_WRITE=1 npm run kapi:ilistir` yazman yeter — çıktı
+doğrudan sohbete düşer.*
+
+**ÖNCE ÖN KONTROL** (hiçbir şey yazmaz, istediğin kadar koşulabilir):
+
+```bash
+npm run kapi:ilistir
+```
+
+Aracın kendi güvenlikleri — **eksiklikte İPTAL ETMEZ**:
+· 13 ürün sayısı tutmuyorsa → `exit 2`, gönderim incelemede KALIR
+· bir ürün `READY_TO_SUBMIT` değilse → `exit 2`, iptal YOK
+· birden fazla aktif gönderim varsa → `exit 2`, elle bakılır
+· iptal ile yeniden gönderim arasındaki **en tehlikeli pencere** zamana değil
+  **duruma** bağlı: eski gönderim `COMPLETE` olana kadar yoklanır
+· her adım `scripts/.asc-ilistir-son-kosum.json`a yazılır; bir adım düşerse
+  script **durur** ve kalan adımların ASC UI reçetesini basar
+
+### (arşiv) ELLE YOL — araç kullanılamazsa
 
 1. ASC → **My Apps → CryptoHighway → App Store → 1.2**
 2. Sağ üst **"Remove from Review"** (gönderim incelemeden çıkar)
@@ -2140,5 +2173,6 @@ doğrularım. Ya da *"(b)yi seçtim"* de — o zaman açılış runbook'una
 *"gelir ikinci incelemeye kadar SIFIR"* satırını yazarım ve imleci ona göre
 kurarım.
 
-⚠ **BEN YAZMIYORUM.** Ölçüm aleti (`npm run kapi:kapsam`) salt-okur ve
-her koşuda bu soruyu sorar; iliştirme işlemine hiçbir script dokunmuyor.
+⚠ **ÖLÇÜM ALETİ HÂLÂ SALT-OKUR:** `npm run kapi:kapsam` hiçbir şey yazmaz ve
+her koşuda bu soruyu sorar. Yazan tek şey `kapi:ilistir` ve o da yalnız
+`ALLOW_WRITE=1` ile — varsayılanı ön kontroldür.
