@@ -322,8 +322,14 @@ const getMarketLeaderboard = async (req: ListItemRequest) => {
         avatarUrl: row.user.avatarUrl ?? '',
         // avgPnlPercent da Decimal, string döndürmek en güvenlisi
         score: row.avgPnlPercent.toString(), // UI'da "%123.45" formatı verebilirsin
+        _userId: row.userId,
       }),
     });
+
+    // Kazanılmış kimlik kozmetiği — LFA ile AYNI kaynaktan (bkz.
+    // `decorateLeaderboardRows`). Bu tahtada eksikti: aynı oyuncu iki
+    // sekmede iki farklı kimlikte görünüyordu.
+    await decorateLeaderboardRows(result.data as DecoratableRow[]);
 
     logger.info('marketLeaderboard.get.success', { count: result.data.length });
     return result;
@@ -345,6 +351,164 @@ const getMemoryCoreLeaderboard = async (req: ListItemRequest) => {
     throw prismaProblems(error, 'Leaderboard');
   }
 };
+
+/**
+ * KAZANILMIŞ KİMLİK KOZMETİĞİ — tek kaynak (2026-08-29).
+ *
+ * ═══ KAPATTIĞI KUSUR: AYNI OYUNCU, İKİ SEKMEDE İKİ KİMLİK ══════════════
+ * Bu blok `getLfaLeaderboard`ın İÇİNDE inline duruyordu ve kardeş tahtalar
+ * onu hiç görmüyordu. Ölçüldü: iOS'ta **tek** satır bileşeni var
+ * (`LeaderBoardListView` → `RankUserScore`) ve o bileşen altı alanın
+ * ALTISINI da okuyor (`identityBadges` · `identityTitle` · `vipTier` ·
+ * `vipColor` · `vipFrameMotif` · `orderCrests`). Yani istemci hazırdı;
+ * göndermeyen SUNUCUYDU.
+ *
+ * Sonuç: oyuncu LFA sekmesinde UNBROKEN unvanı, VIP çerçevesi ve order
+ * crest'leriyle görünüyor; **Streak** ve **Mind League** sekmelerinde aynı
+ * oyuncu ÇIPLAK. Kazanılmış olan, kazanıldığı yerin dışında yok sayılıyordu
+ * ([[feedback_ikiz_ekran]] — tek yerde kapatılan kusur ikizinde yaşar).
+ * Ve yön kuralı gereği suçlu istemci değil sunucudur: SwiftUI eksiltilmez,
+ * backend geliştirilir ([[feedback_ios_once_gelir]]).
+ *
+ * ⚠ KAPSAM ÖLÇÜLDÜ, VARSAYILMADI: `leaderboard.service.ts` on tahta
+ * fonksiyonu taşıyor ama iOS dropdown'u (`LBModule`) YEDİ sekme gösteriyor
+ * ve üçü kasıtlı boş (dailychallenge/achievements/wallet, Guideline 2.1
+ * empty-state kararı). `minerift`/`fightarena`/`mergefall` dropdown'da HİÇ
+ * YOK. Veri taşıyan dört tahta kalıyor: lfa · market · streak · mindleague
+ * — helper tam olarak onlara uygulanır ([[feedback_ham_sayi_yaniltir]]).
+ *
+ * ⚠ SIRALAMAYA SIFIR ETKİ: hepsi ayrı, sayfa-boyutlu sorgulardır. Kozmetik
+ * skoru değiştirmez; kazanılan onur satılmaz.
+ */
+export interface DecoratableRow {
+  _userId?: string;
+  identityBadges?: string[];
+  identityTitle?: string;
+  vipTier?: number;
+  vipFrameMotif?: string | null;
+  vipColor?: string | null;
+  orderCrests?: number;
+}
+
+export async function decorateLeaderboardRows(rows: DecoratableRow[]): Promise<void> {
+  const result = { data: rows };
+  // Sergi sahnesi (Ryu Etkisi B5) — sayfadaki kullanıcıların sahip olduğu
+  // kimlik hatları rozet olarak eklenir. SATIR KOZMETİĞİ: sıralama/skor
+  // sorgusuna sıfır etki (ayrı, sayfa-boyutlu tek indexli sorgu).
+  const pageUserIds = (result.data as Array<{ _userId?: string }>)
+    .map(r => r._userId)
+    .filter((v): v is string => Boolean(v));
+  if (pageUserIds.length > 0) {
+    const identityItems = await prisma.userItem.findMany({
+      where: {
+        userId: { in: pageUserIds },
+        quantity: { gt: 0 },
+        item: {
+          OR: [
+            { itemCode: { startsWith: 'BUSHIDO_' } },
+            { itemCode: { startsWith: 'TEMPEST_' } },
+            { itemCode: { startsWith: 'TETSU_' } },
+          ],
+        },
+      },
+      select: { userId: true, item: { select: { itemCode: true } } },
+    });
+    const badgesByUser = new Map<string, Set<string>>();
+    const codesByUser = new Map<string, Set<string>>();
+    for (const ui of identityItems) {
+      const line = ui.item.itemCode.startsWith('BUSHIDO_')
+        ? 'bushido'
+        : ui.item.itemCode.startsWith('TEMPEST_')
+          ? 'tempest'
+          : 'tetsu';
+      if (!badgesByUser.has(ui.userId)) badgesByUser.set(ui.userId, new Set());
+      badgesByUser.get(ui.userId)!.add(line);
+      if (!codesByUser.has(ui.userId)) codesByUser.set(ui.userId, new Set());
+      codesByUser.get(ui.userId)!.add(ui.item.itemCode);
+    }
+    // FAZ-5 VIP satır kozmetiği — AYNI sayfa-boyutlu desen (kimlik rozetleriyle
+    // aynı). GLOBAL VIP_ENABLED gate (rollout değil — kozmetik herkese aynı
+    // görünür). SKORA/SIRALAMAYA SIFIR ETKİ (ayrı sorgu). tier 0 → kozmetik yok.
+    const vipByUser = new Map<string, { tier: number; frameMotif: string | null; color: string | null }>();
+    const vipFlag = await prisma.featureFlag.findUnique({
+      where: { key: 'VIP_ENABLED' },
+      select: { enabled: true },
+    });
+    if (vipFlag?.enabled) {
+      const vipStatuses = await prisma.userVipStatus.findMany({
+        where: { userId: { in: pageUserIds }, tier: { gt: 0 } },
+        select: { userId: true, tier: true },
+      });
+      if (vipStatuses.length > 0) {
+        const cfgs = await prisma.vipTierConfig.findMany({
+          where: { tier: { in: vipStatuses.map(s => s.tier) } },
+          select: { tier: true, frameMotif: true, color: true },
+        });
+        const cfgByTier = new Map(cfgs.map(c => [c.tier, c]));
+        for (const s of vipStatuses) {
+          const cfg = cfgByTier.get(s.tier);
+          vipByUser.set(s.userId, {
+            tier: s.tier,
+            frameMotif: cfg?.frameMotif ?? null,
+            color: cfg?.color ?? null,
+          });
+        }
+      }
+    }
+
+    // Order Crest sosyal-kanıtı — GLOBAL ORDERS_ENABLED gate (kozmetik;
+    // SKORA/SIRALAMAYA SIFIR ETKİ; kazanılan onur, satılmaz). Sayfa-boyutlu
+    // tek batch (identity/VIP ile aynı çizgi).
+    const crestsByUser = new Map<string, number>();
+    const ordersFlag = await prisma.featureFlag.findUnique({
+      where: { key: 'ORDERS_ENABLED' },
+      select: { enabled: true },
+    });
+    if (ordersFlag?.enabled) {
+      const crestGroups = await prisma.userOrderCrest.groupBy({
+        by: ['userId'],
+        where: { userId: { in: pageUserIds } },
+        _count: { weekKey: true },
+      });
+      for (const g of crestGroups) crestsByUser.set(g.userId, g._count.weekKey);
+    }
+
+    for (const r of result.data as Array<{
+      _userId?: string;
+      identityBadges?: string[];
+      identityTitle?: string;
+      vipTier?: number;
+      vipFrameMotif?: string | null;
+      vipColor?: string | null;
+      orderCrests?: number;
+    }>) {
+      if (r._userId) {
+        const badges = badgesByUser.get(r._userId);
+        if (badges?.size) r.identityBadges = [...badges].sort();
+        // Dalga 5 — kazanılmış set unvanı (iOS IdentitySet.isComplete
+        // aynası): 5 parçanın TAMAMI varsa unvan döner. Kanonik sıra.
+        const owned = codesByUser.get(r._userId);
+        if (owned) {
+          for (const set of IDENTITY_SETS) {
+            if (set.codes.every(c => owned.has(c))) {
+              r.identityTitle = set.title;
+              break;
+            }
+          }
+        }
+        const vip = vipByUser.get(r._userId);
+        if (vip) {
+          r.vipTier = vip.tier;
+          r.vipFrameMotif = vip.frameMotif;
+          r.vipColor = vip.color;
+        }
+        const crests = crestsByUser.get(r._userId);
+        if (crests) r.orderCrests = crests;
+      }
+      delete r._userId; // iç alan cevaba sızmasın
+    }
+  }
+}
 
 const getLfaLeaderboard = async (req: ListItemRequest) => {
   try {
@@ -397,122 +561,7 @@ const getLfaLeaderboard = async (req: ListItemRequest) => {
       }),
     });
 
-    // Sergi sahnesi (Ryu Etkisi B5) — sayfadaki kullanıcıların sahip olduğu
-    // kimlik hatları rozet olarak eklenir. SATIR KOZMETİĞİ: sıralama/skor
-    // sorgusuna sıfır etki (ayrı, sayfa-boyutlu tek indexli sorgu).
-    const pageUserIds = (result.data as Array<{ _userId?: string }>)
-      .map(r => r._userId)
-      .filter((v): v is string => Boolean(v));
-    if (pageUserIds.length > 0) {
-      const identityItems = await prisma.userItem.findMany({
-        where: {
-          userId: { in: pageUserIds },
-          quantity: { gt: 0 },
-          item: {
-            OR: [
-              { itemCode: { startsWith: 'BUSHIDO_' } },
-              { itemCode: { startsWith: 'TEMPEST_' } },
-              { itemCode: { startsWith: 'TETSU_' } },
-            ],
-          },
-        },
-        select: { userId: true, item: { select: { itemCode: true } } },
-      });
-      const badgesByUser = new Map<string, Set<string>>();
-      const codesByUser = new Map<string, Set<string>>();
-      for (const ui of identityItems) {
-        const line = ui.item.itemCode.startsWith('BUSHIDO_')
-          ? 'bushido'
-          : ui.item.itemCode.startsWith('TEMPEST_')
-            ? 'tempest'
-            : 'tetsu';
-        if (!badgesByUser.has(ui.userId)) badgesByUser.set(ui.userId, new Set());
-        badgesByUser.get(ui.userId)!.add(line);
-        if (!codesByUser.has(ui.userId)) codesByUser.set(ui.userId, new Set());
-        codesByUser.get(ui.userId)!.add(ui.item.itemCode);
-      }
-      // FAZ-5 VIP satır kozmetiği — AYNI sayfa-boyutlu desen (kimlik rozetleriyle
-      // aynı). GLOBAL VIP_ENABLED gate (rollout değil — kozmetik herkese aynı
-      // görünür). SKORA/SIRALAMAYA SIFIR ETKİ (ayrı sorgu). tier 0 → kozmetik yok.
-      const vipByUser = new Map<string, { tier: number; frameMotif: string | null; color: string | null }>();
-      const vipFlag = await prisma.featureFlag.findUnique({
-        where: { key: 'VIP_ENABLED' },
-        select: { enabled: true },
-      });
-      if (vipFlag?.enabled) {
-        const vipStatuses = await prisma.userVipStatus.findMany({
-          where: { userId: { in: pageUserIds }, tier: { gt: 0 } },
-          select: { userId: true, tier: true },
-        });
-        if (vipStatuses.length > 0) {
-          const cfgs = await prisma.vipTierConfig.findMany({
-            where: { tier: { in: vipStatuses.map(s => s.tier) } },
-            select: { tier: true, frameMotif: true, color: true },
-          });
-          const cfgByTier = new Map(cfgs.map(c => [c.tier, c]));
-          for (const s of vipStatuses) {
-            const cfg = cfgByTier.get(s.tier);
-            vipByUser.set(s.userId, {
-              tier: s.tier,
-              frameMotif: cfg?.frameMotif ?? null,
-              color: cfg?.color ?? null,
-            });
-          }
-        }
-      }
-
-      // Order Crest sosyal-kanıtı — GLOBAL ORDERS_ENABLED gate (kozmetik;
-      // SKORA/SIRALAMAYA SIFIR ETKİ; kazanılan onur, satılmaz). Sayfa-boyutlu
-      // tek batch (identity/VIP ile aynı çizgi).
-      const crestsByUser = new Map<string, number>();
-      const ordersFlag = await prisma.featureFlag.findUnique({
-        where: { key: 'ORDERS_ENABLED' },
-        select: { enabled: true },
-      });
-      if (ordersFlag?.enabled) {
-        const crestGroups = await prisma.userOrderCrest.groupBy({
-          by: ['userId'],
-          where: { userId: { in: pageUserIds } },
-          _count: { weekKey: true },
-        });
-        for (const g of crestGroups) crestsByUser.set(g.userId, g._count.weekKey);
-      }
-
-      for (const r of result.data as Array<{
-        _userId?: string;
-        identityBadges?: string[];
-        identityTitle?: string;
-        vipTier?: number;
-        vipFrameMotif?: string | null;
-        vipColor?: string | null;
-        orderCrests?: number;
-      }>) {
-        if (r._userId) {
-          const badges = badgesByUser.get(r._userId);
-          if (badges?.size) r.identityBadges = [...badges].sort();
-          // Dalga 5 — kazanılmış set unvanı (iOS IdentitySet.isComplete
-          // aynası): 5 parçanın TAMAMI varsa unvan döner. Kanonik sıra.
-          const owned = codesByUser.get(r._userId);
-          if (owned) {
-            for (const set of IDENTITY_SETS) {
-              if (set.codes.every(c => owned.has(c))) {
-                r.identityTitle = set.title;
-                break;
-              }
-            }
-          }
-          const vip = vipByUser.get(r._userId);
-          if (vip) {
-            r.vipTier = vip.tier;
-            r.vipFrameMotif = vip.frameMotif;
-            r.vipColor = vip.color;
-          }
-          const crests = crestsByUser.get(r._userId);
-          if (crests) r.orderCrests = crests;
-        }
-        delete r._userId; // iç alan cevaba sızmasın
-      }
-    }
+    await decorateLeaderboardRows(result.data as DecoratableRow[]);
 
     logger.info('lfaLeaderboard.get.success', { count: result.data.length });
     return result;
@@ -598,8 +647,14 @@ const getStreakBoardLeaderboard = async (req: ListItemRequest) => {
         // İkincil sinyal: tüm zamanların rekoru. Sıralamayı belirlemez;
         // "bu oyuncu daha önce nereye kadar gitmişti" bilgisini taşır.
         mr: row.longestStreak.toString(),
+        _userId: row.userId,
       }),
     });
+
+    // Kazanılmış kimlik kozmetiği — LFA ile AYNI kaynaktan (bkz.
+    // `decorateLeaderboardRows`). Bu tahtada eksikti: aynı oyuncu iki
+    // sekmede iki farklı kimlikte görünüyordu.
+    await decorateLeaderboardRows(result.data as DecoratableRow[]);
 
     logger.info('streakLeaderboard.get.success', { count: result.data.length });
     return result;
@@ -651,8 +706,14 @@ const getTmeLeaderboard = async (req: ListItemRequest) => {
         username: row.user.username,
         avatarUrl: row.user.avatarUrl ?? '',
         score: row.mindScore.toString(),
+        _userId: row.userId,
       }),
     });
+
+    // Kazanılmış kimlik kozmetiği — LFA ile AYNI kaynaktan (bkz.
+    // `decorateLeaderboardRows`). Bu tahtada eksikti: aynı oyuncu iki
+    // sekmede iki farklı kimlikte görünüyordu.
+    await decorateLeaderboardRows(result.data as DecoratableRow[]);
 
     logger.info('tmeLeaderboard.get.success', { count: result.data.length });
     return result;

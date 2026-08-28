@@ -107,13 +107,14 @@
     "biçimde türetiyordu ve ikisi de YANLIŞ kaynağa bakıyordu; barbell kapalıyken gösterim 0,",
     "tavan TÜM bakiye (oysa sunucu 403 BARBELL_OFF ile hepsini reddediyor). Sunucu artık",
     "kendi uyguladığı sayıyı gönderiyor (marketAvailableP1x). null ≠ 0 kuralı çivilendi.",
-    "2026-08-29 · 🔴 VAKUM TABANI 954 TEST GERİDEYDİ — enAzGecen 1614 → 2581. Bu alanın işi kapının kendi yorumunda yazılı: *\"yeterince test koşmadıysa '0 kırmızı' bir şey KANITLAMAZ\"*. Ama taban 2026-08-21'den beri güncellenmemişti ve süit o gün 1614 iken bugün 2581 geçiyor ⇒ testlerin **%37'si hiç koşmasa bile** kapı 'temiz' der ve deploy'a izin verirdi. Vakum koruması, koruduğu şeyin gerisinde kalınca kendisi bir vakum olur. Cırcır kuralı bu alan için TERS yönde işler: kırmızı ARTAMAZ, geçen AZALAMAZ; geçen sayısı bilinçli düşerse (test silinir/birleştirilir) aynı commit'te buraya işlenir."
+    "2026-08-29 · 🔴 VAKUM TABANI 954 TEST GERİDEYDİ — enAzGecen 1614 → 2581. Bu alanın işi kapının kendi yorumunda yazılı: *\"yeterince test koşmadıysa '0 kırmızı' bir şey KANITLAMAZ\"*. Ama taban 2026-08-21'den beri güncellenmemişti ve süit o gün 1614 iken bugün 2581 geçiyor ⇒ testlerin **%37'si hiç koşmasa bile** kapı 'temiz' der ve deploy'a izin verirdi. Vakum koruması, koruduğu şeyin gerisinde kalınca kendisi bir vakum olur. Cırcır kuralı bu alan için TERS yönde işler: kırmızı ARTAMAZ, geçen AZALAMAZ; geçen sayısı bilinçli düşerse (test silinir/birleştirilir) aynı commit'te buraya işlenir.",
+    "2026-08-29 (ek) · enAzGecen 2581 → 2597. Bu turda üç nöbet indi: satın alma tip kapsaması (13) · Apple retry sınıflandırması (13) · leaderboard kimlik kozmetiği ikizi (16). Taban aynı commit'te ilerletiliyor — bir sonraki koşumda 'süit eksik koştu' kapısı gerçeğe göre hüküm versin."
   ],
   "kirmiziTest": 11,
   "kirmiziSuit": [
     "tests/store/store.buy.test.ts",
     "tests/store/store.item.bid.test.ts"
   ],
-  "enAzGecen": 2581,
+  "enAzGecen": 2597,
   "guncellendi": "2026-08-29"
 }
