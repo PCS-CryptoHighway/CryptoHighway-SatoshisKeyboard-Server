@@ -8,6 +8,7 @@ import { depositFunds } from '../../memoryCore/memoryCore.service';
 import { applyMutation } from '../../memoryCore/economy.service';
 import logger from '../../../core/config/logger';
 import { HttpError, ErrorCode } from '../../../core/types/error';
+import { evaluateFlagsForUser } from '../../configuration/feature-flag.service';
 
 // NOTE: Despite the `_USD` suffix, this is an IN-GAME currency amount (virtual
 // P1X / balance units credited via depositFunds), NOT real-world US dollars.
@@ -185,10 +186,33 @@ export interface AdPlacementStatus {
   available: boolean;
 }
 
+/**
+ * 🔴 BAYRAK KAPISI — `ADS_ENABLED` HİÇBİR YERDE OKUNMUYORDU (2026-08-28).
+ *
+ * Bayrak-okuma taraması buldu: 16 bayraktan `ADS_ENABLED`in tek "okuyucusu"
+ * bayrakların TANIMLANDIĞI dosyaydı — yani hiçbir yüzey ona kapılanmıyordu.
+ * Prod'da bayrak **açıkça `false`** ve buna rağmen hem durum ucu hem SSV
+ * callback'i çalışıyordu: **anahtar hiçbir şeyi kapatmıyordu.**
+ *
+ * Deponun kuralı: *açılmamış sistem yüzey olamaz.* Bir bayrağın var olup
+ * okunmaması, olmamasından beterdir — çünkü kapalı SANILIR
+ * ([[feedback_var_olmak_anlamli_degil]]).
+ *
+ * ⚠ Emsal birebir `events.service § eventsEnabled`; yeni desen icat edilmedi.
+ */
+async function adsEnabled(userId: string): Promise<boolean> {
+  const flags = await evaluateFlagsForUser(userId);
+  return flags.ADS_ENABLED?.enabled === true;
+}
+
 export async function getAdPlacementStatuses(
   userId: string,
   now: Date = new Date(),
 ): Promise<AdPlacementStatus[]> {
+  // Kapalıyken BOŞ liste döner (fırlatmaz): istemci "gösterilecek reklam yok"
+  // görür ve ray hiç çizilmez — ölü buton doğmaz.
+  if (!(await adsEnabled(userId))) return [];
+
   const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 
   // Abone sorgusu bir kez — placement başına tekrarlanmaz.
@@ -234,6 +258,15 @@ export async function processAdReward(query: SsvQuery, now: Date = new Date()): 
   }
 
   const { userId, placementCode, placement } = parseCustomData(custom_data);
+
+  // ⚠ BAYRAK KAPALIYSA ÖDÜL YOK — ama FIRLATILMAZ. Bu uç Google'ın çağırdığı
+  // bir callback: hata dönmek AdMob'u sonsuz yeniden denemeye sokar
+  // (controller'ın kendi yorumu bunu yazıyor). Sessiz değil ama sakin:
+  // uyarılır, ödül verilmez, 200 kalır.
+  if (!(await adsEnabled(userId))) {
+    logger.warn('caravan.ad-reward.flag.disabled', { userId, transaction_id });
+    return;
+  }
 
   // FAZ-2 placement yolu — günlük cap + abone-suppress + economy fasadı.
   if (placement) {

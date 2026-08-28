@@ -9,7 +9,22 @@ import { getSecureContext } from '../../../core/config/context';
 import { HttpError } from '../../../core/types/error';
 import logger from '../../../core/config/logger';
 
+/**
+ * 🔴 İMZA ATLAMA — ÜRETİMDE YAPISAL OLARAK İMKÂNSIZ (2026-08-28).
+ *
+ * Eski hâli YALNIZ `ALLOW_INSECURE_ADMOB_SSV`e bakıyordu; `NODE_ENV`
+ * kontrolü YOKTU. Bu uç **public** (Google auth başlığı göndermez) ve
+ * `processAdReward` Gold veriyor ⇒ o env değişkeni prod'a bir kez sızarsa
+ * uç, **imzasız Gold basan** bir yüzeye dönüşürdü: `custom_data`ya herhangi
+ * bir userId yazan herkes ödül alırdı.
+ *
+ * ⚠ Ölçüldü (2026-08-28): prod'da değişken SET DEĞİL ve `NODE_ENV=production`
+ * ⇒ kaçış bugün KAPALI. Yani bu canlı bir kusur değil, **tek satırlık bir
+ * kazaya açık kapıydı**. Kapı artık ortamla çivili: geliştirme kolaylığı
+ * kalır, üretimde ihtimal SIFIRA iner.
+ */
 function shouldSkipSsvVerification(): boolean {
+  if (process.env.NODE_ENV === 'production') return false;
   return ['1', 'true'].includes((process.env.ALLOW_INSECURE_ADMOB_SSV ?? '').toLowerCase());
 }
 

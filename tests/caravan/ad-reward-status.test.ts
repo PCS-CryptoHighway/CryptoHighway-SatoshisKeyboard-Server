@@ -53,6 +53,15 @@ const YESTERDAY = new Date(Date.UTC(2026, 7, 11, 23, 59, 0));
 
 beforeAll(async () => {
   await resetDatabase();
+  // ⚠ ADS_ENABLED ZEMİNE ALINDI (2026-08-28). Bu süitin konusu cap /
+  // abone-bastırma / grant yolu — BAYRAK DEĞİL. Bayrak açılmazsa
+  // `getAdPlacementStatuses` boş liste döner ve süit sessizce KONUSUNU
+  // değiştirir. (Bayrak kapısının kendi nöbeti: tests/caravan/ads-bayrak-kapisi.)
+  await prisma.featureFlag.upsert({
+    where: { key: 'ADS_ENABLED' },
+    update: { enabled: true, rolloutPercent: 100 },
+    create: { key: 'ADS_ENABLED', description: 'test', enabled: true, rolloutPercent: 100 },
+  });
   for (const u of [FRESH, CAPPED, SUBSCRIBER]) await makeUser(u);
 
   // daily_wheel cap = 1 → bugün bir kez izlenmiş

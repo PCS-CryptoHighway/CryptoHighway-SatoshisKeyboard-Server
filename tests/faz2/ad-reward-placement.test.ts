@@ -52,6 +52,15 @@ async function createUser(id: string) {
 
 beforeAll(async () => {
   await resetDatabase();
+  // ⚠ ADS_ENABLED ZEMİNE ALINDI (2026-08-28). Bu süitin konusu cap /
+  // abone-bastırma / grant yolu — BAYRAK DEĞİL. Bayrak açılmazsa
+  // `getAdPlacementStatuses` boş liste döner ve süit sessizce KONUSUNU
+  // değiştirir. (Bayrak kapısının kendi nöbeti: tests/caravan/ads-bayrak-kapisi.)
+  await prisma.featureFlag.upsert({
+    where: { key: 'ADS_ENABLED' },
+    update: { enabled: true, rolloutPercent: 100 },
+    create: { key: 'ADS_ENABLED', description: 'test', enabled: true, rolloutPercent: 100 },
+  });
 
   const gold = await prisma.item.upsert({
     where: { itemCode: 'GOLD' },
