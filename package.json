@@ -53,7 +53,8 @@
     "unflag": "npx ts-node src/scripts/unflag-lfa-user.ts",
     "cascade:audit": "npx ts-node src/scripts/check-user-cascade.ts audit",
     "cascade:sandbox": "npx ts-node src/scripts/check-user-cascade.ts sandbox",
-    "kapi:kapsam": "set -a; [ -f secrets/asc-auth.env ] && . ./secrets/asc-auth.env; set +a; npx tsx scripts/asc-submission-kapsami.ts"
+    "kapi:kapsam": "set -a; [ -f secrets/asc-auth.env ] && . ./secrets/asc-auth.env; set +a; npx tsx scripts/asc-submission-kapsami.ts",
+    "kapi:notlar": "set -a; [ -f secrets/asc-auth.env ] && . ./secrets/asc-auth.env; set +a; npx tsx scripts/asc-review-notu-hizala.ts"
   },
   "prisma": {
     "seed": "ts-node src/seed/start.ts"

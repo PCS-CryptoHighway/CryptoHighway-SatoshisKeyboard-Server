@@ -41,6 +41,42 @@ describe('asc-submission-kapsami — ölçemezse SUSMAZ', () => {
     expect(kod).toBe(1);
   }, 120000);
 
+  it('asc-review-notu-hizala: yetki yokken exit 1 (aynı sınıf, aynı kural)', () => {
+    let kod = 0;
+    try {
+      execFileSync('npx', ['tsx', 'scripts/asc-review-notu-hizala.ts'], {
+        cwd: KOK,
+        env: { ...process.env, ASC_KEY_ID: '', ASC_ISSUER_ID: '' },
+        stdio: 'pipe',
+      });
+    } catch (e) {
+      kod = (e as { status?: number }).status ?? -1;
+    }
+    expect(kod).toBe(1);
+  }, 120000);
+
+  it('🔴 YAZMA ARACI VARSAYILAN OLARAK YAZMAZ — ALLOW_WRITE kapısı', () => {
+    // Bu araç Apple'ın sistemine PATCH atar. Varsayılanı yazmak olsaydı, bir
+    // ölçüm koşusu dış dünyayı sessizce değiştirirdi. Kapı kaynakta çivili:
+    // hem bayrağın kendisi, hem de yazımdan ÖNCE dönen erken çıkış.
+    const src = fs.readFileSync(path.join(KOK, 'scripts/asc-review-notu-hizala.ts'), 'utf-8');
+    expect(src).toContain("process.env.ALLOW_WRITE === '1'");
+    // Yazım kapalıyken PATCH'e ULAŞILMADAN çıkılır.
+    const yazKapali = src.indexOf('if (!yaz) {');
+    const ilkPatch = src.indexOf("'PATCH'");
+    expect(yazKapali).toBeGreaterThan(0);
+    expect(yazKapali).toBeLessThan(ilkPatch);
+  });
+
+  it('GERİ ALMA DEĞERİ yazımdan ÖNCE basılır — geri dönüş yolu bırakılır', () => {
+    const src = fs.readFileSync(path.join(KOK, 'scripts/asc-review-notu-hizala.ts'), 'utf-8');
+    const geriAlma = src.indexOf('GERİ ALMA DEĞERLERİ');
+    const ilkPatch = src.indexOf("'PATCH'");
+    // Dış dünyaya yazan bir araç, yazdığı şeyin eski hâlini ÖNCE kaydetmeli.
+    expect(geriAlma).toBeGreaterThan(0);
+    expect(geriAlma).toBeLessThan(ilkPatch);
+  });
+
   it('AÇIK KALEM varken exit 0 DÖNMEZ — kapı ayrı kod taşır', () => {
     // Kaynak çivisi: başarı ve "açık kalem var" AYNI çıkış kodunu taşımamalı,
     // yoksa CI ikisini ayırt edemez.
