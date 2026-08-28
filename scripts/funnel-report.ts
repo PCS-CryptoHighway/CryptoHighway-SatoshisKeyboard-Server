@@ -184,14 +184,32 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    `  ${isaret(n.arppu.readable)} ARPPU        $${n.arppu.revenueUsd.toFixed(2)} / ${n.arppu.payers} ödeyen` +
+    `  ${isaret(n.arppu.readable)} ARPPU (CANLI) $${n.arppu.revenueUsd.toFixed(2)} / ${n.arppu.payers} canlı ödeyen` +
       ` = ${
         n.arppu.value != null
           ? '$' + n.arppu.value.toFixed(2)
-          : 'PAYDA YOK — fiyatlı satın alma kaydı hiç doğmadı'
+          : 'PAYDA YOK — fiyatlı ve CANLI satın alma kaydı hiç doğmadı'
       }` +
-      `   (${n.arppu.purchasesCounted} satın alma sayıldı)`,
+      `   (${n.arppu.purchasesCounted} canlı satın alma sayıldı)`,
   );
+  // 🔴 Dışarıda BIRAKILANLAR sayıyla söylenir. Yoksa "$0.00" okuyan kişi
+  // "hiç satın alma olmadı" sanır; gerçek şu olabilir: satın alma VAR ama
+  // hepsi sandbox. İkisi apayrı durumdur ve rapor onları ayırmak zorundadır.
+  if (n.arppu.sandboxPurchases > 0) {
+    console.log(
+      `       ↳ ${n.arppu.sandboxPurchases} SANDBOX satın alma ($${n.arppu.sandboxUsd.toFixed(2)}) ` +
+        'toplama GİRMEDİ — para gibi görünür, hiç var olmadı.',
+    );
+  }
+  if (n.arppu.unknownLivenessPurchases > 0) {
+    console.log(
+      `       ↳ ${n.arppu.unknownLivenessPurchases} satın almanın CANLILIĞI bilinmiyor ` +
+        `($${n.arppu.unknownLivenessUsd.toFixed(2)}) — toplama GİRMEDİ` +
+        (n.arppu.unknownLivenessAfterColumn > 0
+          ? `   🔴 ${n.arppu.unknownLivenessAfterColumn} tanesi isTest kolonundan SONRA: adaptör susmuş.`
+          : ' (hepsi kolondan önce — tarih artığı).'),
+    );
+  }
   if (n.arppu.note) console.log(`       ${n.arppu.note}`);
 
   console.log(

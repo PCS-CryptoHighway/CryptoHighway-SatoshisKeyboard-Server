@@ -98,6 +98,10 @@ describe('Ö-5 — KPI okuma ucu', () => {
         status: 'COMPLETED',
         type: 'TOPUP',
         priceUsd: 4.99,
+        // ⚠ CANLILIK BİLEREK VERİLİYOR (2026-08-28). `isTest` boş kalırsa satır
+        // "canlılığı bilinmeyen" olur, `revenueUsd` 0 döner ve bu test sessizce
+        // konusunu değiştirir. Testin konusu FİYAT NOTU; canlılık ayrı süitin.
+        isTest: false,
       },
     });
 

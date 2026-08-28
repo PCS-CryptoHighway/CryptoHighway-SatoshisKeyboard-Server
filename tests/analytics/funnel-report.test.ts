@@ -120,6 +120,12 @@ describe('computeFunnel — kişi bazlı huni', () => {
         status: 'COMPLETED',
         type: 'TOPUP',
         priceUsd: 4.99,
+        // ⚠ CANLILIK BİLEREK VERİLİYOR (2026-08-28). `isTest` boş bırakılırsa
+        // satır "canlılığı bilinmeyen" sınıfına düşer ve gelire GİRMEZ — yani
+        // bu test sessizce konusunu değiştirir (fiyat körlüğünü değil,
+        // canlılık körlüğünü ölçmeye başlar) ve `revenueUsd` 0 çıkar.
+        // Testin konusu FİYAT; canlılık ayrı süitin konusu.
+        isTest: false,
       },
     });
     await prisma.purchase.create({

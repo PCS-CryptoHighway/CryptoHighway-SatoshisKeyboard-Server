@@ -54,6 +54,82 @@ import prisma from '../../core/config/db';
 export const PRICE_COLUMN_SINCE = new Date('2026-08-12T12:00:00.000Z');
 
 /**
+ * `Purchase.isTest` kolonunun DOĞDUĞU an —
+ * `prisma/migrations/20260823120000_purchase_istest_canli_sandbox_ayrimi`.
+ *
+ * `PRICE_COLUMN_SINCE` ile BİREBİR aynı desen ve aynı sebeple: öncesindeki
+ * null geri doldurulamaz bir TARİH artığı, sonrasındaki null bir KUSURDUR
+ * (sağlayıcı adaptörü susmuş demektir — `canli-satis-kaniti` nöbeti tam o
+ * zinciri çiviler).
+ */
+export const ISTEST_COLUMN_SINCE = new Date('2026-08-23T12:00:00.000Z');
+
+/**
+ * 🔴 GELİRİN CANLILIĞI — TEK SINIFLANDIRICI (2026-08-28).
+ *
+ * ═══ NEDEN VAR ═══════════════════════════════════════════════════════════
+ * `Purchase.isTest` yazılıyordu ve **hiçbir rapor onu okumuyordu**. Prod'da
+ * ölçüldü: fiyat taşıyan 4 satırın DÖRDÜ de `isTest: true`, yani üç ayrı
+ * rapor (`computeFunnel` · `GET /admin/kpi` · `scripts/revenue-report`)
+ * *"$20,96 gelir"* diyordu ve o paranın **tamamı sandbox**tı. Canlı gelir
+ * $0,00 idi.
+ *
+ * Bu, `priceUsd`de kapatılan kusurun İKİZİ — ve `isTest`in kendi şema
+ * yorumunun dayandığı cümleyi ölçülemez bırakıyordu: *"F6 kapanışı bu alanı
+ * `false` taşıyan İLK kayda dayanır."* O soruyu soracak kod yoktu.
+ * ([[feedback_var_olmak_anlamli_degil]]: alanın VAR olması okunduğunu
+ * göstermez — hesaplanıp atılan değer hiç hesaplanmamış gibidir.)
+ *
+ * ═══ NEDEN FİLTRE DEĞİL, SINIFLANDIRMA ═══════════════════════════════════
+ * `where: { isTest: false }` yazmak en kısa yoldu ve **aynı kusuru üretirdi**:
+ * 13 satırlık bir tabloyu 0 satır gibi gösterip sebebini söylemezdi. Eksik
+ * veriyi sıfır göstermek bu deponun en pahalı kayıtlı hata sınıfıdır. Bu
+ * yüzden satır DÜŞÜRÜLMEZ, ÜÇE AYRILIR ve üçü de raporlanır.
+ *
+ * ⚠ VE `bilinmiyor` KÜMESİ "GELİR" SAYILMAZ. Onları toplama katmak
+ * *"hepsi canlıydı"* iddiasıdır — şemanın `isTest`e `@default(false)`
+ * koymayı reddederken yazdığı gerekçenin aynısı.
+ *
+ * ⚠ KURAL BURADA, TEK YERDE. Üç okuyucu da bu fonksiyondan geçer; kural
+ * kopyalanırsa bir gün ayrışır ([[feedback_muhur_kapsami_tiptir]]).
+ */
+export type GelirCanliligi = 'canli' | 'sandbox' | 'bilinmiyor';
+
+export function gelirCanliligi(isTest: boolean | null | undefined): GelirCanliligi {
+  if (isTest === false) return 'canli';
+  if (isTest === true) return 'sandbox';
+  return 'bilinmiyor';
+}
+
+/** Bir satın alma kümesini canlılığa göre ayırır. Hiçbir satır DÜŞMEZ. */
+export function canliligaGoreAyir<T extends { isTest: boolean | null; createdAt: Date }>(
+  rows: readonly T[],
+): {
+  canli: T[];
+  sandbox: T[];
+  bilinmiyor: T[];
+  /** 🔴 Canlılığı bilinmeyenlerin KAÇI kolon geldikten SONRA doğdu.
+   *  0'dan büyükse tarih artığı DEĞİL, adaptör susmuş demektir. */
+  bilinmiyorKolondanSonra: T[];
+} {
+  const canli: T[] = [];
+  const sandbox: T[] = [];
+  const bilinmiyor: T[] = [];
+  for (const r of rows) {
+    const s = gelirCanliligi(r.isTest);
+    if (s === 'canli') canli.push(r);
+    else if (s === 'sandbox') sandbox.push(r);
+    else bilinmiyor.push(r);
+  }
+  return {
+    canli,
+    sandbox,
+    bilinmiyor,
+    bilinmiyorKolondanSonra: bilinmiyor.filter(r => r.createdAt >= ISTEST_COLUMN_SINCE),
+  };
+}
+
+/**
  * `sim`/`dbg` bayrağının CANLIYA ÇIKTIĞI an — prod'da ÖLÇÜLDÜ (2026-08-21):
  * `UiErrorLog` içinde `meta.sim` taşıyan İLK satırın `createdAt`i.
  *
@@ -121,15 +197,34 @@ export interface FunnelReport {
        * Bilerek KARIŞTIRILMADI: ARPPU birikimli bir tutar, MRR ise aylık bir
        * ORAN — tek bir ortalamada toplamak anlamsız bir sayı üretirdi.
        */
-      scope: 'ONE_TIME_ONLY';
+      /**
+       * 🔴 `LIVE_ONLY` (2026-08-28): `revenueUsd` artık YALNIZ `isTest:false`
+       * satırlardan gelir. Eski ad `ONE_TIME_ONLY` idi ve sandbox'ı gelir
+       * sayıyordu; ad, anlamla birlikte değişti ki hiçbir tüketici eski
+       * cümleyi taşımaya devam etmesin.
+       */
+      scope: 'ONE_TIME_LIVE_ONLY';
+      /** CANLI satın almaların toplamı. Sandbox ve canlılığı bilinmeyen HARİÇ. */
       revenueUsd: number;
+      /** CANLI ödeyen tekil kullanıcı — ARPPU'nun paydası. */
       payers: number;
       value: number | null;
+      /** CANLI ve fiyatı bilinen satır sayısı. */
       purchasesCounted: number;
       purchasesMissingPrice: number;
       /** 🔴 Fiyatsızların KAÇI kolon geldikten SONRA doğdu — bkz. `PRICE_COLUMN_SINCE`.
        *  0'dan büyükse bu bir tarih artığı DEĞİL, YAZMA YOLU KIRIK demektir. */
       unpricedAfterColumn: number;
+      /** Fiyatı bilinen ama SANDBOX olan satırların toplamı — gelir DEĞİL. */
+      sandboxUsd: number;
+      sandboxPurchases: number;
+      /** Canlılığı bilinmeyen (isTest kolonundan önce doğmuş) fiyatlı satırlar. */
+      unknownLivenessUsd: number;
+      unknownLivenessPurchases: number;
+      /** 🔴 >0 ise adaptör susmuş — tarih artığı DEĞİL. bkz. `ISTEST_COLUMN_SINCE`. */
+      unknownLivenessAfterColumn: number;
+      /** Canlılık gözetmeksizin tekil ödeyen. `payers` yalnız CANLI sayar. */
+      payersAllLiveness: number;
       readable: boolean;
       note?: string;
     };
@@ -395,12 +490,17 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
   const [purchases, payerRows] = await Promise.all([
     prisma.purchase.findMany({
       where: { status: 'COMPLETED' },
-      select: { priceUsd: true, createdAt: true },
+      // `isTest` OKUNUR — yazılıp okunmadığı için üç rapor birden sandbox'ı
+      // gelir sanıyordu (bkz. `canliligaGoreAyir` başlığı).
+      select: { priceUsd: true, createdAt: true, isTest: true },
     }),
     prisma.purchase.findMany({
       where: { status: 'COMPLETED' },
-      distinct: ['userId'],
-      select: { userId: true },
+      // ⚠ `distinct: ['userId']` KALDIRILDI ve bu bilinçli: distinct hangi
+      // satırın kalacağını seçer, yani `isTest` değeri KEYFİ olurdu. Tekilleme
+      // artık kümeyle yapılır — canlı ödeyen ile sandbox ödeyeni ayırmanın
+      // tek dürüst yolu bu.
+      select: { userId: true, isTest: true },
     }),
   ]);
   const priced = purchases.filter(p => p.priceUsd != null);
@@ -420,10 +520,30 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
   const unpricedAfterColumn = purchases.filter(
     p => p.priceUsd == null && p.createdAt >= PRICE_COLUMN_SINCE,
   ).length;
+  // ── CANLILIK: sandbox parası GELİR DEĞİLDİR ────────────────────────────
+  //
+  // 🔴 Prod'da ölçüldü (2026-08-28): fiyat taşıyan 4 satırın DÖRDÜ de
+  // `isTest: true`. Bu blok canlılığı okumadan önce `revenueUsd` **$20,96**
+  // diyordu ve o paranın tamamı sandbox'tı — canlı gelir $0,00.
+  //
+  // Toplam artık YALNIZ `canli` kümesinden gelir. Diğer iki küme silinmez,
+  // AYRI raporlanır: sandbox bilerek dışarıda, `bilinmiyor` ise kolondan önce
+  // doğduğu için gerçekten cevapsız (onu toplama katmak "hepsi canlıydı"
+  // iddiası olurdu — şemanın `@default(false)` reddiyle aynı gerekçe).
+  const canlilik = canliligaGoreAyir(priced);
   const revenueUsd = Number(
-    priced.reduce((acc, p) => acc + Number(p.priceUsd ?? 0), 0).toFixed(2),
+    canlilik.canli.reduce((acc, p) => acc + Number(p.priceUsd ?? 0), 0).toFixed(2),
   );
-  const payers = payerRows.length;
+  const sandboxUsd = Number(
+    canlilik.sandbox.reduce((acc, p) => acc + Number(p.priceUsd ?? 0), 0).toFixed(2),
+  );
+  const unknownLivenessUsd = Number(
+    canlilik.bilinmiyor.reduce((acc, p) => acc + Number(p.priceUsd ?? 0), 0).toFixed(2),
+  );
+  // ARPPU'nun paydası da CANLI olmalı: payı canlıya indirip paydada sandbox
+  // ödeyeni tutmak ortalamayı sessizce AŞAĞI çeker — aynı kusurun aynası.
+  const payers = new Set(payerRows.filter(r => r.isTest === false).map(r => r.userId)).size;
+  const payersAllLiveness = new Set(payerRows.map(r => r.userId)).size;
   const missingPrice = purchases.length - priced.length;
 
   // ── 2. ay tutma: GRANT abonelik yenilenmez, ölçüye girmez.
@@ -474,19 +594,49 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
           : `Plan hükmü: ≥${PAYER_RATE_MIN_INSTALLS} kurulum birikmeden OKUNMAZ (bugün ${base}).`,
       ),
       arppu: {
-        scope: 'ONE_TIME_ONLY' as const,
+        // 🔴 KAPSAM ADI DEĞİŞTİ ve bilerek: `ONE_TIME_ONLY` → `ONE_TIME_LIVE_ONLY`.
+        // `revenueUsd`in ANLAMI değişti (artık sandbox'ı içermiyor); adı aynı
+        // bırakıp anlamı sessizce kaydırmak, okuyanı eski cümleyle baş başa
+        // bırakırdı. Literal tip olduğu için her tüketici DERLEYİCİDEN duyar.
+        scope: 'ONE_TIME_LIVE_ONLY' as const,
         revenueUsd,
         payers,
-        value: payers > 0 && priced.length > 0 ? Number((revenueUsd / payers).toFixed(2)) : null,
-        purchasesCounted: priced.length,
+        value: canlilik.canli.length > 0 && payers > 0
+          ? Number((revenueUsd / payers).toFixed(2))
+          : null,
+        purchasesCounted: canlilik.canli.length,
         purchasesMissingPrice: missingPrice,
         unpricedAfterColumn,
-        readable: priced.length > 0,
+        /** Fiyatı bilinen ama SANDBOX olan satırlar — `revenueUsd` dışında. */
+        sandboxUsd,
+        sandboxPurchases: canlilik.sandbox.length,
+        /** Canlılığı BİLİNMEYEN (kolondan önce doğmuş) fiyatlı satırlar. */
+        unknownLivenessUsd,
+        unknownLivenessPurchases: canlilik.bilinmiyor.length,
+        /** 🔴 Canlılığı bilinmeyenlerin kaçı kolondan SONRA doğdu — >0 ise
+         *  tarih artığı DEĞİL, sağlayıcı adaptörü susmuş demektir. */
+        unknownLivenessAfterColumn: canlilik.bilinmiyorKolondanSonra.length,
+        /** Canlılığı ne olursa olsun tekil ödeyen — `payers` yalnız CANLI sayar. */
+        payersAllLiveness,
+        // 🔴 OKUNABİLİRLİK ARTIK CANLIYA BAĞLI. Eski hâli `priced.length > 0`
+        // idi ve prod'da 4 sandbox satırıyla `readable: true` diyordu: rapor
+        // "okunabilir bir ARPPU'm var" derken elindeki para hiç var olmamıştı.
+        readable: canlilik.canli.length > 0,
         // Not, sebebi UYDURMAZ: kolondan sonra doğmuş fiyatsız varsa önce ONU söyler.
         // (Eski hâli her null'a "kolon sonradan geldi" diyordu — kırık yazma yolunu
         //  tarih artığı gibi gösterecek tek cümle buydu.)
         note:
-          unpricedAfterColumn > 0
+          // Sıra ÖNEMLİ: en tehlikeli cümle önce gelir. Canlı gelir sıfırken
+          // "$N gelir" okumak, fiyat körlüğünden daha pahalı bir yanılgıdır.
+          canlilik.canli.length === 0 && (canlilik.sandbox.length > 0 || canlilik.bilinmiyor.length > 0)
+            ? `🔴 CANLI GELİR YOK. Fiyatı bilinen ${priced.length} satırın ` +
+              `${canlilik.sandbox.length}'i SANDBOX (${sandboxUsd.toFixed(2)} USD, gelir DEĞİL), ` +
+              `${canlilik.bilinmiyor.length}'inin canlılığı BİLİNMİYOR (isTest kolonu ` +
+              `${ISTEST_COLUMN_SINCE.toISOString().slice(0, 10)}'te doğdu). ` +
+              `Plan hükmü: F6 kapanışı 'isTest:false' taşıyan İLK kayda dayanır — henüz yok.`
+            : canlilik.bilinmiyorKolondanSonra.length > 0
+              ? `🔴 ${canlilik.bilinmiyorKolondanSonra.length} satın alma isTest kolonu GELDİKTEN SONRA canlılıksız kaydedildi — tarih artığı DEĞİL, sağlayıcı adaptörü susmuş.`
+            : unpricedAfterColumn > 0
             ? `🔴 ${unpricedAfterColumn} satın alma priceUsd kolonu GELDİKTEN SONRA fiyatsız kaydedildi — bu tarih artığı DEĞİL, yazma yolu kırık. ` +
               `purchase.priceUsd.unresolved uyarılarına bakılır.` +
               (missingPrice > unpricedAfterColumn

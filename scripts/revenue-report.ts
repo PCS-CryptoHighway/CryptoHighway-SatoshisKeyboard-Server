@@ -30,10 +30,19 @@
  *    prod'da `defaultPrice = 0` olan aktif SKU var). Otorite `Purchase.priceUsd`.
  * 3. BRÜT ≠ NET. Komisyon oranı BİLİNMİYORSA uydurulmaz — iki senaryo da
  *    gösterilir.
+ * 4. 🔴 SANDBOX GELİR DEĞİLDİR (2026-08-28). `Purchase.isTest` yazılıyordu ve
+ *    bu rapor dahil ÜÇ okuyucunun hiçbiri onu okumuyordu. Manşet artık YALNIZ
+ *    canlı satırlardan gelir; sandbox ve canlılığı bilinmeyen AYRI satırlarda
+ *    durur — düşürülmezler (düşürmek, 13 satırlık tabloyu 0 gibi göstermek
+ *    olurdu: kural 1'in ihlali).
  */
 import prisma from '../src/core/config/db';
 import { Prisma } from '@prisma/client';
-import { PRICE_COLUMN_SINCE } from '../src/features/analytics/funnel.service';
+import {
+  PRICE_COLUMN_SINCE,
+  ISTEST_COLUMN_SINCE,
+  canliligaGoreAyir,
+} from '../src/features/analytics/funnel.service';
 
 const GUN = Number(process.env.GUN ?? 30);
 
@@ -51,6 +60,10 @@ async function main(): Promise<void> {
       priceUsd: true,
       localPrice: true,
       localCurrency: true,
+      // 🔴 CANLILIK (2026-08-28) — bu rapor `priceUsd`de titizdi ama sandbox'ı
+      // gelir sayıyordu: prod'da fiyatlı 4 satırın dördü de `isTest: true` idi
+      // ve manşet "$20,96" diyordu. Canlı gelir $0,00.
+      isTest: true,
       userId: true,
       createdAt: true,
       pack: { select: { key: true } },
@@ -87,15 +100,44 @@ async function main(): Promise<void> {
   const tutarsiz = tamam.filter(p => p.priceUsd === null);
   const tutarsizKolondanSonra = tutarsiz.filter(p => p.createdAt >= PRICE_COLUMN_SINCE);
 
-  const brut = tutarli.reduce((t, p) => t + Number(p.priceUsd), 0);
-  const iadeTutar = iade
-    .filter(p => p.priceUsd !== null)
-    .reduce((t, p) => t + Number(p.priceUsd), 0);
+  // 🔴 KURAL 4: canlılık. Kural `funnel.service`te tek yerde yaşar.
+  const canlilik = canliligaGoreAyir(tutarli);
+  const topla = (rows: typeof tutarli) => rows.reduce((t, p) => t + Number(p.priceUsd), 0);
+
+  const brut = topla(canlilik.canli);
+  const sandboxTutar = topla(canlilik.sandbox);
+  const canlilikBilinmeyenTutar = topla(canlilik.bilinmiyor);
+  const iadeCanli = canliligaGoreAyir(iade.filter(p => p.priceUsd !== null)).canli;
+  const iadeTutar = topla(iadeCanli);
   const iadeTutarsiz = iade.filter(p => p.priceUsd === null).length;
 
   console.log('  ── KAÇ SATIŞ GELİYOR ──────────────────────────────────');
   console.log(`     COMPLETED        : ${tamam.length}`);
-  console.log(`     ↳ tutarı bilinen : ${tutarli.length}   ${usd(brut)}`);
+  console.log(`     ↳ tutarı bilinen : ${tutarli.length}`);
+  console.log(`        · CANLI                 : ${canlilik.canli.length}   ${usd(brut)}  ← GELİR BUDUR`);
+  if (canlilik.sandbox.length > 0) {
+    console.log(
+      `        · SANDBOX               : ${canlilik.sandbox.length}   ${usd(sandboxTutar)}  ` +
+        '← para GİBİ görünür, hiç var olmadı',
+    );
+  }
+  if (canlilik.bilinmiyor.length > 0) {
+    const sonra = canlilik.bilinmiyorKolondanSonra.length;
+    console.log(
+      `        · canlılığı BİLİNMEYEN  : ${canlilik.bilinmiyor.length}   ${usd(canlilikBilinmeyenTutar)}  ` +
+        '← toplama GİRMEDİ',
+    );
+    console.log(
+      `          isTest kolonu ${ISTEST_COLUMN_SINCE.toISOString().slice(0, 10)}'te doğdu; ` +
+        (sonra > 0
+          ? `🔴 ${sonra} tanesi kolondan SONRA — adaptör susmuş, KUSUR`
+          : 'hepsi kolondan ÖNCE — geri doldurulamaz TARİH, kusur değil'),
+    );
+  }
+  if (canlilik.canli.length === 0 && tutarli.length > 0) {
+    console.log('     🔴 CANLI GELİR YOK. Plan hükmü: F6 kapanışı `isTest:false`');
+    console.log('        taşıyan İLK kayda dayanır — bugün öyle bir kayıt yok.');
+  }
   if (tutarsiz.length > 0) {
     const oncesi = tutarsiz.length - tutarsizKolondanSonra.length;
     console.log(`     ↳ tutarı BİLİNMEYEN: ${tutarsiz.length}  ← SIFIR SAYILMADI`);
@@ -119,14 +161,16 @@ async function main(): Promise<void> {
   console.log('');
 
   // ── MÜŞTERİ BAŞI DEĞER ──────────────────────────────────────────────────
-  const odeyenler = new Set(tutarli.map(p => p.userId));
+  // Payda da CANLI: payı canlıya indirip paydada sandbox ödeyeni tutmak
+  // ARPPU'yu sessizce aşağı çeker.
+  const odeyenler = new Set(canlilik.canli.map(p => p.userId));
   const netBrut = brut - iadeTutar;
   console.log('  ── MÜŞTERİ BAŞI DEĞER ─────────────────────────────────');
   console.log(`     ödeyen tekil kullanıcı : ${odeyenler.size}`);
   if (odeyenler.size > 0) {
     console.log(`     ARPPU (iade düşülmüş)  : ${usd(netBrut / odeyenler.size)}`);
   } else {
-    console.log('     ARPPU: — (tutarı bilinen ödeyen yok)');
+    console.log('     ARPPU: — (tutarı bilinen CANLI ödeyen yok)');
   }
   console.log('');
 
@@ -146,19 +190,21 @@ async function main(): Promise<void> {
   // ve `packId` taşımaması DOĞRUDUR — şema `packId`i "NULL = pack değil/legacy"
   // diye tanımlıyor. Rapor, meşru bir veri şeklini kırık bir bağ gibi gösteriyordu.
   // Doğru eksen `type`; pack anahtarı yalnız PACK satırında anlamlıdır.
-  const urun: Record<string, { adet: number; tutar: number; bilinmeyen: number }> = {};
+  const urun: Record<string, { adet: number; tutar: number; bilinmeyen: number; sandbox: number }> = {};
   for (const p of tamam) {
     const k = p.pack?.key ?? (p.topup ? `${p.type} (Gold)` : String(p.type));
-    urun[k] ??= { adet: 0, tutar: 0, bilinmeyen: 0 };
+    urun[k] ??= { adet: 0, tutar: 0, bilinmeyen: 0, sandbox: 0 };
     urun[k].adet++;
     if (p.priceUsd === null) urun[k].bilinmeyen++;
-    else urun[k].tutar += Number(p.priceUsd);
+    else if (p.isTest === false) urun[k].tutar += Number(p.priceUsd);
+    else urun[k].sandbox++;
   }
   console.log('  ── ÜRÜN BAZLI (COMPLETED) ─────────────────────────────');
   for (const [k, v] of Object.entries(urun).sort((a, b) => b[1].tutar - a[1].tutar)) {
     console.log(
       `     ${pad(k, 34)} ${String(v.adet).padStart(3)} adet  ${usd(v.tutar).padStart(10)}` +
-        (v.bilinmeyen ? `   (${v.bilinmeyen} tutarı bilinmeyen)` : ''),
+        (v.bilinmeyen ? `   (${v.bilinmeyen} tutarı bilinmeyen)` : '') +
+        (v.sandbox ? `   (${v.sandbox} sandbox/canlılığı bilinmeyen — tutara girmedi)` : ''),
     );
   }
   console.log('');

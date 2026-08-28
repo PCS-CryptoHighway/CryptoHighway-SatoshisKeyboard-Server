@@ -1,0 +1,16 @@
+-- ARŞİVDE CANLILIK KAYBI (2026-08-28).
+--
+-- `Purchase.isTest` 2026-08-23'te doğdu ve satın almanın GERÇEK PARA mı sandbox
+-- mı olduğunu tutuyor. Ama `PurchaseArchive` — hesap silinince satın almanın
+-- KALAN TEK izi — bu alanı taşımıyordu. Yani bir oyuncu hesabını silince o
+-- satın almanın canlılığı GERİ DÖNÜLMEZ biçimde kayboluyordu; arşiv tutar
+-- (`priceUsd`) taşıyıp canlılığı taşımayınca geriye "miktarı bilinen ama gerçek
+-- olup olmadığı bilinmeyen" bir satır kalıyor.
+--
+-- Bu, arşivin kendi amacına aykırı: iade/yenileme webhook'ları o satırla
+-- eşleşir ve bir sandbox işlemine canlı muamelesi yapılabilirdi.
+--
+-- NULLABLE ve DEFAULT'SUZ — `Purchase.isTest` ile BİREBİR aynı gerekçe:
+-- mevcut arşiv satırlarında ayrım gerçekten kayıp, uydurulmaz.
+-- Yazma kilidi almaz (nullable kolon ekleme, PostgreSQL 11+ metadata-only).
+ALTER TABLE "PurchaseArchive" ADD COLUMN "isTest" BOOLEAN;

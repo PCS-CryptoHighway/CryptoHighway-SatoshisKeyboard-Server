@@ -523,6 +523,14 @@ model PurchaseArchive {
   localPrice    Decimal?       @db.Decimal(12, 2)
   localCurrency String?
 
+  /// SANDBOX MI, CANLI MI — `Purchase.isTest` ile aynı anlam (2026-08-28).
+  ///
+  /// Arşiv tutarı taşıyıp canlılığı taşımayınca, hesap silindiğinde geriye
+  /// "miktarı bilinen ama gerçek olup olmadığı bilinmeyen" bir satır kalıyordu
+  /// — ve iade/yenileme webhook'ları tam bu satırla eşleşir. `null` = kolondan
+  /// önce arşivlenmiş; geriye dönük doldurulmaz.
+  isTest        Boolean?
+
   /// Orijinal satın almanın zamanı — muhasebe dönemi bundan okunur.
   purchasedAt DateTime
   /// Arşive düştüğü an (= hesabın silindiği an).

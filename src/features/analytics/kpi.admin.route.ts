@@ -10,7 +10,7 @@ import { Router } from 'express';
 import prisma from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
 import { computeSubscriptionRevenue } from './subscription-revenue.service';
-import { computeFunnel } from './funnel.service';
+import { computeFunnel, canliligaGoreAyir } from './funnel.service';
 
 const router = Router();
 
@@ -92,7 +92,13 @@ router.get('/kpi', async (req, res, next) => {
         // ÖNCE ve daha kısa olduğu için gözün ilk düştüğü yer burasıydı.
         prisma.purchase.findMany({
           where: { status: 'COMPLETED' },
-          select: { priceUsd: true },
+          // 🔴 `isTest` + `createdAt` DE ÇEKİLİR (2026-08-28). Bu blok fiyat
+          // körlüğünü kapatmıştı ama CANLILIK körlüğü açık kalmıştı: prod'da
+          // fiyat taşıyan 4 satırın dördü de sandbox'tı ve burası onları
+          // `revenueUsd: 20.96` diye basıyordu. Aynı hata sınıfının ikinci
+          // yüzü — bu kez "bilinmeyeni sıfır göstermek" değil, **olmayanı
+          // var göstermek**.
+          select: { priceUsd: true, isTest: true, createdAt: true },
         }),
       ]);
 
@@ -190,6 +196,11 @@ router.get('/kpi', async (req, res, next) => {
         purchases: (() => {
           const fiyatli = purchases.filter(p => p.priceUsd != null);
           const bilinmeyen = purchases.length - fiyatli.length;
+          // Canlılık kuralı TEK YERDE yaşar (`funnel.service`); burada
+          // kopyalanmaz — kopya bir gün ayrışır.
+          const canlilik = canliligaGoreAyir(fiyatli);
+          const topla = (rows: typeof fiyatli) =>
+            Number(rows.reduce((t, p) => t + Number(p.priceUsd), 0).toFixed(2));
           return {
             completed: purchases.length,
             /**
@@ -198,17 +209,24 @@ router.get('/kpi', async (req, res, next) => {
              * SUBSCRIPTION yok, yani abonelik `Purchase` tablosunda hiç
              * doğmaz. Tekrarlayan hat için `live.subscriptions` okunur.
              */
-            scope: 'ONE_TIME_ONLY',
-            /** Tutarı BİLİNEN satırların toplamı. Bilinmeyenler dahil DEĞİL. */
-            revenueUsd: Number(
-              fiyatli.reduce((t, p) => t + Number(p.priceUsd), 0).toFixed(2),
-            ),
+            scope: 'ONE_TIME_LIVE_ONLY',
+            /** Tutarı bilinen VE CANLI satırların toplamı. Sandbox dahil DEĞİL. */
+            revenueUsd: topla(canlilik.canli),
             /** Toplamın kaç satırdan geldiği — `revenueUsd`i tek başına okumak yasak. */
-            revenueFromPurchases: fiyatli.length,
+            revenueFromPurchases: canlilik.canli.length,
             /** 🔴 Tutarı bilinmeyen satır. >0 iken `revenueUsd` KISMİ bir sayıdır. */
             revenueUnknownPurchases: bilinmeyen,
+            /** 🔴 Sandbox — para GİBİ görünen ama hiç var olmamış tutar. */
+            sandboxUsd: topla(canlilik.sandbox),
+            sandboxPurchases: canlilik.sandbox.length,
+            /** Canlılığı bilinmeyen (isTest kolonundan önce doğmuş) fiyatlı satırlar. */
+            unknownLivenessUsd: topla(canlilik.bilinmiyor),
+            unknownLivenessPurchases: canlilik.bilinmiyor.length,
+            unknownLivenessAfterColumn: canlilik.bilinmiyorKolondanSonra.length,
             revenueNote:
-              bilinmeyen > 0
+              canlilik.canli.length === 0 && fiyatli.length > 0
+                ? `🔴 CANLI GELİR YOK: fiyatı bilinen ${fiyatli.length} satırın ${canlilik.sandbox.length}'i SANDBOX, ${canlilik.bilinmiyor.length}'inin canlılığı bilinmiyor. revenueUsd=0 bir kusur değil, GERÇEK.`
+                : bilinmeyen > 0
                 ? `${bilinmeyen}/${purchases.length} satın almanın tutarı BİLİNMİYOR — revenueUsd bu satırları içermez ve gerçek gelirin TAMAMI değildir. Sebep ayrımı için funnel.arppu.unpricedAfterColumn okunur.`
                 : undefined,
           };
@@ -222,10 +240,10 @@ router.get('/kpi', async (req, res, next) => {
        * alanda durur ve `note` bunu açıkça söyler.
        */
       combined: {
+        /** CANLI tek seferlik birikim. Sandbox burada da yoktur. */
         oneTimeUsd: Number(
-          purchases
-            .filter(p => p.priceUsd != null)
-            .reduce((t, p) => t + Number(p.priceUsd), 0)
+          canliligaGoreAyir(purchases.filter(p => p.priceUsd != null))
+            .canli.reduce((t, p) => t + Number(p.priceUsd), 0)
             .toFixed(2),
         ),
         recurringMonthlyUsd: subscriptionRevenue.mrrUsd,

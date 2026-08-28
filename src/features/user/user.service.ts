@@ -263,6 +263,7 @@ export async function deleteUser(id: string) {
           priceUsd: true,
           localPrice: true,
           localCurrency: true,
+          isTest: true,
           createdAt: true,
         },
       });
@@ -281,6 +282,10 @@ export async function deleteUser(id: string) {
             priceUsd: p.priceUsd,
             localPrice: p.localPrice,
             localCurrency: p.localCurrency,
+            // Canlılık da taşınır: tutarı arşivleyip gerçek para olup
+            // olmadığını arşivlememek, iade webhook'una sandbox işlemini
+            // canlı gibi gösterirdi.
+            isTest: p.isTest,
             purchasedAt: p.createdAt,
             reason: 'account_deleted',
           })),
