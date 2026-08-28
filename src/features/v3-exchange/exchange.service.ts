@@ -1,3 +1,43 @@
+/**
+ * 🔒 V3 EXCHANGE — KARANLIK, VE AÇILMADAN ÖNCE ÜÇ BORÇ KAPANMALI (2026-08-28).
+ *
+ * Bu modül `LFA_ONLY_LAUNCH` arkasında mount ediliyor (`app.ts`) ve prod'da
+ * o bayrak AÇIK ⇒ uçlar bugün **404**. Aşağıdakiler bu yüzden CANLI kusur
+ * değil, **FLIP ENGELİ**dir: bayrak çevrildiği an üçü birden canlıya çıkar.
+ *
+ * Kural-bazlı tarama bulmuştu: `transferUserItem`i çağıran ÜÇ yüzey var
+ * (hediye · takas · pazar) ama bu modül `userItem`ı DOĞRUDAN yazıyor —
+ * yani ortak kapıdan geçmiyor.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * 🔴 BORÇ 1 — §4h RAYI AÇIK.
+ *   `listObject` `origin`e HİÇ bakmıyor, `buyObject` `origin` YAZMIYOR.
+ *   Kural `transferUserItem`in İÇİNE taşınmıştı tam da bu yüzden: gerçek
+ *   parayla alınmış (`origin: PURCHASE`) bir kopya, P1X karşılığı el
+ *   değiştirebilir ⇒ nakit→oyun-içi-para aklama rayı yeniden açılır.
+ *
+ * 🔴 BORÇ 2 — SEVİYE YOK OLUYOR.
+ *   `ExchangeOrder`da `level` kolonu YOK; `listObject` satıcının satırını
+ *   `delete` ediyor (seviye onunla gidiyor) ve `buyObject` alıcıya
+ *   `level: 0` açıyor. Dövülmüş bir item satıldığında **taban item'a
+ *   dönüşür** — oyuncunun emeği sessizce silinir.
+ *
+ * 🔴 BORÇ 3 — İPTAL YOLU YOK, İTEM KALICI GİDİYOR.
+ *   `status` yorumu `CANCELLED` diyor ama ne fonksiyon ne rota var; süre
+ *   dolumu işi de yok. `listObject` item'ı SİLİYOR ⇒ kimse satın almazsa
+ *   oyuncu item'ını **geri alamaz**. Emanet, geri dönüşü olmayan bir imhaya
+ *   dönüşmüş durumda.
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * ⚠ AÇILIŞ ÖN KOŞULU (tek satır bayrak çevirmek YETMEZ):
+ *   1. Transfer `transferUserItem` üzerinden geçer (§4h kapısı miras alınır)
+ *   2. `ExchangeOrder` seviyeyi taşır ve alıcıya AYNEN aktarılır
+ *   3. İptal + süre dolumu yolu vardır ve item'ı sahibine GERİ verir
+ *
+ * Bu mühür `tests/store/exchange-flip-engeli.test.ts` ile çivili: uç
+ * koşulsuz mount edilirse ya da borçlar kapanmadan bayrak kalkarsa nöbet
+ * KIRMIZI yanar. Mühür silinmez — korunan şey kod değil, ÖN KOŞUL.
+ */
 import prisma from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
 import logger from '../../core/config/logger';
