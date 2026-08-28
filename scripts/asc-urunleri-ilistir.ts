@@ -241,6 +241,27 @@ async function main(): Promise<void> {
       process.exit(2);
     }
     console.log(`✓ 1. gönderim incelemeden çıkarıldı (${aktif[0].id})`);
+
+    // 🔴 EN TEHLİKELİ PENCEREYİ DARALT: iptal ASENKRONDUR. Durum
+    // `CANCELING` → `COMPLETE` geçişi tamamlanmadan yeni gönderim
+    // yaratmak 409 verir ve uygulama incelemede OLMADAN yarım kalırdı.
+    // Koşulu ZAMANA değil DURUMA bağlıyoruz: eski gönderim kapanana kadar
+    // sorulur ([[feedback_koruma_zamanlamaya_birakilmaz]] — bekleme bir
+    // varsayım değil, ölçülen bir koşul olmalı).
+    for (let deneme = 1; deneme <= 20; deneme++) {
+      const d = await get(`/v1/reviewSubmissions/${aktif[0].id}`);
+      const st = d.json?.data?.attributes?.state;
+      if (st === 'COMPLETE') {
+        console.log(`   · iptal tamamlandı (state=COMPLETE, ${deneme}. yoklama)`);
+        break;
+      }
+      if (deneme === 20) {
+        console.error(`🔴 İptal 20 yoklamada tamamlanmadı (son state=${st}).`);
+        console.error('   ⚠ UYGULAMA ŞU AN İNCELEMEDE DEĞİL. ASC UI\'dan devam edilmeli.');
+        process.exit(2);
+      }
+      await new Promise(r => setTimeout(r, 3000));
+    }
   }
 
   const yeni = await istek('POST', '/v1/reviewSubmissions', {
