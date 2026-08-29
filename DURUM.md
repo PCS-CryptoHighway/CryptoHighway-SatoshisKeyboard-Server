@@ -581,10 +581,45 @@ ile *"index hiç yok"* **aynı şekle** sahipti ([[feedback_vakum_basari]]).
 ⇒ Harness gerçek `indexdef`i **basar** hâle getirildi ve şekil değiştirmeden
 önce tablo temizleniyor. v2'de M1 asıl iddiayı kırıyor.
 
-⇒ **Sıradaki iş:** **K-9** (ham receipt/purchaseToken düz metin loglanıyor ve
-DB'de saklanıyor) · **K-1** (`v3-exchange` çift satış yarışı — gate arkasında) ·
-**K-14b** (koşulsuz SUPER_ADMIN baypası — prod'da o rolü taşıyan **0** kullanıcı
-olduğu için bugün **inert**).
+## ✅ K-9'UN LOG YARISI İNDİ — ve diğer yarısı AÇIK YAZILIYOR
+
+**Kusur:** `purchase.service.ts` iki yerde **ham gövde** logluyor —
+`logger.debug('purchase.start', { command })` ve
+`logger.info('processPurchase.success', { data })` — ve ikisinde de `receipt`
+alanı var. Logger'ın hassas-anahtar deseninde `token` **vardı**, `receipt`
+**yoktu** ⇒ maskelenmiyordu. 🔴 **Google yolunda `receipt` doğrudan
+`purchaseToken`un kendisidir**: canlı bir yetki sırrı düz metin olarak diske
+yazılıyordu.
+
+⚠ Ve doğru desen **depoda zaten vardı**: `refund.service` aynı iş için
+`maskSecret` kullanıyor. Satın alma yolu onu almamıştı — tek yerde kapatılan
+kusurun ikizinde yaşaması ([[feedback_ikiz_ekran]]).
+
+⇒ `receipt` desene eklendi. ⚠ Yanlış pozitif riski **ölçüldü**: sonek muafiyeti
+(`id|hash|masked|…$`) `receiptId` gibi adları zaten dışarıda bırakıyor.
+**2 test · 2 mutasyon** (`tests/core/logger-redaction.test.ts`, 15 test yeşil).
+⚠ Nöbetin kendi vakum koruması beni yakaladı: ilk yazımda `logger.debug`
+kullandım ve o seviye test ortamında **hiç yazmıyor** — "0 satır yakalandı"
+diyerek durdurdu.
+
+### 🔴 AÇIK KALAN YARI — GİZLENMİYOR
+
+`Purchase.receipt` şemada hâlâ **ham `@db.Text`**. Yani sır artık **log'a**
+düşmüyor ama **veritabanında düz metin** duruyor. Bu bir eksiklik olarak
+yazılıyor, kapanmış gibi değil:
+
+- Apple receipt'i **yeniden doğrulama** için gerekli (saklamak standart), ama
+  Google `purchaseToken` **canlı bir yetkidir** ve saklanması ayrı bir karar.
+- Kapatma yolu: kolonu şifrelemek ya da yalnız hash + son 8 karakter tutmak.
+  İkisi de **veri göçü** ister ve mevcut iade/doğrulama yollarına dokunur.
+⇒ **Ayrı kalem** olarak BACKLOG'a; bugünkü turda kapsam dışı bırakıldı çünkü
+göçü ölçmeden yapmak bu planın kayıtlı kusuru olurdu.
+
+⇒ **Sıradaki iş:** **K-1** (`v3-exchange` çift satış — gate arkasında) ·
+**K-14b** (koşulsuz SUPER_ADMIN baypası — prod'da o rolü taşıyan **0**
+kullanıcı olduğu için bugün **inert**) · ve raporun **K-11**'i
+(chat IDOR: yetkisiz DM dinleme — **canlı**, ve bu turda gözüme çarptı;
+etiketli listede değildi).
 
 ### 🔬 K-2 PROD DRIFT ÖLÇÜMÜ KOŞTU — SALT OKUR (2026-08-29, Reader izniyle)
 

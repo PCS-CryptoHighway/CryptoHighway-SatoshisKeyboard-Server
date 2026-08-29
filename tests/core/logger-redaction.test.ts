@@ -75,6 +75,39 @@ describe('KAPI A · transport redaksiyonu', () => {
     expect(out).toContain('[REDACTED]');
   });
 
+  /**
+   * 🔴 K-9 (2026-08-29) — `receipt` DESENDE YOKTU.
+   *
+   * `purchase.service.ts` iki yerde ham gövde logluyor:
+   *   `logger.debug('purchase.start', { command })`
+   *   `logger.info('processPurchase.success', { data })`
+   * ve ikisinde de `receipt` alanı var. Desende `token` VARDI ama `receipt`
+   * yoktu ⇒ maskelenmiyordu. Google yolunda `receipt` **`purchaseToken`un
+   * kendisidir**: canlı bir yetki sırrı düz metin olarak diske yazılıyordu.
+   * ⚠ `refund.service` aynı iş için ZATEN `maskSecret` kullanıyordu — doğru
+   * desen depoda vardı, satın alma yolu almamıştı.
+   */
+  it('receipt SİLİNİR — Google yolunda bu purchaseToken\'un kendisidir', () => {
+    logger.info('gate-k9', { receipt: 'MIISx-APPLE-RECEIPT-SECRET' });
+    const out = captured(1);
+    expect(out).not.toContain('MIISx-APPLE-RECEIPT-SECRET');
+    expect(out).toContain('[REDACTED]');
+  });
+
+  it('receipt İÇ İÇE gövdede de silinir (gerçek çağrı şekli: { command })', () => {
+    // Üretimdeki çağrı `{ command }` sarmalıyor; düz alan testi bu yolu ölçmez.
+    // ⚠ `info` — `debug` bu ortamda YAZILMIYOR ve nöbetin kendi vakum
+    // koruması bunu yakaladı ("0 satır yakalandı"). Üretimdeki çağrı `debug`
+    // ama ölçülen şey REDAKSİYON, seviye değil.
+    logger.info('gate-k9-nested', {
+      command: { userId: 'u1', receipt: 'gpa.TOKEN-SECRET', productId: 'gold_1' },
+    });
+    const out = captured(1);
+    expect(out).not.toContain('gpa.TOKEN-SECRET');
+    expect(out).toContain('[REDACTED]');
+    expect(out).toContain('gold_1'); // vakum: her şeyi silmiyor
+  });
+
   /* Bu iddia OLMADAN, "her şeyi sil" diyen bozuk bir format da yukarıdaki
    * testte yeşil yanardı. Kapının kendi aşırı-redaksiyonuna karşı ölçüm. */
   it('masum alanlar DURUR — orderId / productId silinmez', () => {

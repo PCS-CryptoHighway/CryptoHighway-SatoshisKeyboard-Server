@@ -34,7 +34,25 @@ const { combine, timestamp, errors, splat, printf, colorize } = format;
  * false dönüyor, sır olduğu gibi yazılıyordu. Desen `token` içeren HER adı yakalar.
  */
 const SENSITIVE_KEY_PATTERN =
-  /token|secret|password|passwd|apikey|api_key|authorization|credential|jws|signedpayload|signed_payload/i;
+  /token|secret|password|passwd|apikey|api_key|authorization|credential|jws|signedpayload|signed_payload|receipt/i;
+
+/**
+ * 🔴 `receipt` NEDEN BU LİSTEDE (K-9, 2026-08-29).
+ *
+ * `purchase.service.ts` iki yerde ham gövde logluyor:
+ *   `logger.debug('purchase.start', { command })`  ← `command.receipt`
+ *   `logger.info('processPurchase.success', { data })` ← `data.receipt`
+ * Desende `token` VARDI ama `receipt` YOKTU ⇒ maskelenmiyordu. Ve Google
+ * yolunda `receipt` **`purchaseToken`un kendisidir**: canlı bir yetki sırrı
+ * düz metin olarak diske yazılıyordu.
+ *
+ * ⚠ `refund.service` aynı iş için ZATEN `maskSecret` kullanıyordu — yani
+ * doğru desen depoda vardı, satın alma yolu almamıştı ([[feedback_ikiz_ekran]]).
+ *
+ * ⚠ Yanlış pozitif riski ölçüldü: sonek muafiyeti (`id|hash|masked|…$`)
+ * `receiptId` gibi adları zaten dışarıda bırakıyor; kodda o adla bir alan
+ * bugün yok, ama kural ileriye dönük de doğru davranır.
+ */
 
 /**
  * Desene TAKILAN ama SIR OLMAYAN anahtarlar: kayıt kimliği, zaten hash'lenmiş
