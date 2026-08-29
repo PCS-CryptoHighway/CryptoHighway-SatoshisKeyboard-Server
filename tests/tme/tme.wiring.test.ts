@@ -202,6 +202,39 @@ async function tmeDayOf(userId: string) {
   return prisma.tmeDay.findFirst({ where: { userId } });
 }
 
+/**
+ * 🔴 SATIRIN DB'YE İNMESİNİ **SONUCA GÖRE** BEKLE — süreye göre DEĞİL (2026-08-29).
+ *
+ * `waitForTicks` yalnız tick ÇAĞRISINI bekliyor; defter yazımı fire-and-forget
+ * olduğu için ardından **sabit 120 ms** uyunuyordu. İzole koşumda yetiyordu,
+ * **tam süit yükünde yetmedi**: `movements` 0 okundu ve nöbet ürünü haksız yere
+ * suçladı (5 izole tur 5/5 yeşil, tam süitte kırmızı ⇒ kusur üründe değil
+ * nöbetteydi).
+ *
+ * ⚠ Ve gevşetme DEĞİL, SIKILAŞTIRMA: yazım hiç gelmezse artık zaman aşımıyla
+ * ve **okunan değeri söyleyerek** kırılır ([[feedback_koruma_zamanlamaya_birakilmaz]]:
+ * bir korumayı zamanlamaya bırakmak, onu kumara bırakmaktır).
+ */
+async function tmeDayBekle(
+  userId: string,
+  alan: 'movements' | 'crestDay' | 'crestVolumeDay',
+  beklenen: number,
+  timeoutMs = 8000,
+) {
+  const basladi = Date.now();
+  let son: Awaited<ReturnType<typeof tmeDayOf>> = null;
+  while (Date.now() - basladi < timeoutMs) {
+    son = await tmeDayOf(userId);
+    if (son && (son as unknown as Record<string, number>)[alan] === beklenen) return son;
+    await new Promise(r => setTimeout(r, 25));
+  }
+  throw new Error(
+    `TmeDay.${alan} ${beklenen} bekleniyordu; okunan: ${
+      son ? (son as unknown as Record<string, number>)[alan] : 'satır YOK'
+    }`,
+  );
+}
+
 // ── Fixture'lar ──────────────────────────────────────────────────────────────
 
 async function mkMemoryCore(userId: string) {
@@ -212,14 +245,23 @@ async function mkMemoryCore(userId: string) {
   return core;
 }
 
+/**
+ * ⚠ `symbol` SEÇENEĞİ NEDEN VAR (2026-08-29): `MISSION` kaynaklı pozisyonlarda
+ * (userId, symbol) başına tek açık satır artık DB'de zorlanıyor — kısmi unique
+ * index (`ActiveMission_mission_tek_acik_pozisyon`). Kısıt ürünün ZATEN var olan
+ * niyetini çiviliyor: `reconcileSignalPositions` sembol başına tek pozisyon
+ * bulur (`bySymbol` yalnız İLKİNİ tutar) ve yoksa açar, varsa ölçekler.
+ * ⇒ İki açık MISSION pozisyonu isteyen fixture'lar AYRI SEMBOL kullanır.
+ * `MARKETPLACE` kısıt DIŞINDA — elle ticarette kademeli giriş meşrudur.
+ */
 async function mkPosition(
   userId: string,
-  patch: Partial<{ source: 'MARKETPLACE' | 'MISSION'; missionLocked: boolean }> = {},
+  patch: Partial<{ source: 'MARKETPLACE' | 'MISSION'; missionLocked: boolean; symbol: string }> = {},
 ) {
   return prisma.activeMission.create({
     data: {
       userId,
-      symbol: 'BTCUSDT',
+      symbol: patch.symbol ?? 'BTCUSDT',
       side: 'REINFORCE',
       powerMultiplier: 1,
       deploymentIndex: new Decimal(100),
@@ -304,8 +346,7 @@ describe('kablo — LFA Omegatsu (OMEGATSU_COMPLETE)', () => {
     expect(tickCalls[0].metric).toBe('OMEGATSU_COMPLETE');
     expect(tickCalls[0].opts).toBeUndefined(); // varsayılan volume 1 / crestSteps 1
 
-    const day = await tmeDayOf(u);
-    expect(day?.movements).toBe(1);
+    const day = await tmeDayBekle(u, 'movements', 1);
     expect(day?.crestDay).toBe(1);
   });
 
@@ -326,8 +367,7 @@ describe('kablo — LFA Omegatsu (OMEGATSU_COMPLETE)', () => {
     await waitForTicks(1);
 
     expect(tickCalls.map(c => c.metric)).toEqual(['OMEGATSU_COMPLETE']);
-    const day = await tmeDayOf(u);
-    expect(day?.movements).toBe(1);
+    const day = await tmeDayBekle(u, 'movements', 1);
   });
 });
 
@@ -352,7 +392,7 @@ describe('kablo — Terminal al-sat (TRADE_COMPLETE)', () => {
 
     expect(tickCalls).toHaveLength(1);
     expect(tickCalls[0]).toMatchObject({ userId: u, metric: 'TRADE_COMPLETE' });
-    expect((await tmeDayOf(u))?.movements).toBe(1);
+    await tmeDayBekle(u, 'movements', 1);
   });
 
   it('LIMIT emri AÇILIŞI hareket değildir — tick yok (dolum da v1\'de sayılmaz)', async () => {
@@ -393,8 +433,7 @@ describe('kablo — pozisyon kapanışı (POSITION_CLOSE)', () => {
 
     expect(tickCalls).toHaveLength(1);
     expect(tickCalls[0]).toMatchObject({ userId: u, metric: 'POSITION_CLOSE' });
-    const day = await tmeDayOf(u);
-    expect(day?.movements).toBe(1);
+    const day = await tmeDayBekle(u, 'movements', 1);
     expect(day?.crestDay).toBe(1);
   });
 
@@ -493,8 +532,7 @@ describe('kablo — toplu kapanış (tek karar)', () => {
     // POST-COMMIT: tick anında üç satır da kapanmış.
     expect(tickCalls[0].observed).toBe(0);
 
-    const day = await tmeDayOf(u);
-    expect(day?.movements).toBe(3); // HACİM 3
+    const day = await tmeDayBekle(u, 'movements', 3); // HACİM 3
     expect(day?.crestDay).toBe(1); // KARAR 1 — tek tıkla üç basamak YOK
     expect(day?.crestVolumeDay).toBe(3);
   });
@@ -502,8 +540,12 @@ describe('kablo — toplu kapanış (tek karar)', () => {
   it('SIGNAL kaynaklı toplu kapanış (SIGNAL_CLOSE) hiç tick üretmez', async () => {
     const u = await mkUser('bsig');
     await mkMemoryCore(u);
-    await mkPosition(u, { source: 'MISSION' });
-    await mkPosition(u, { source: 'MISSION' });
+    // İkisi AYRI sembolde: bu testin ölçtüğü şey "toplu kapanış tick üretmez",
+    // sembol değil. Aynı sembol yalnız fixture kolaylığıydı ve ürünün
+    // üretemeyeceği bir duruma (iki açık MISSION pozisyonu, tek sembol)
+    // bağımlıydı — iddia birebir korunuyor (2 satır kapanır).
+    await mkPosition(u, { source: 'MISSION', symbol: 'BTCUSDT' });
+    await mkPosition(u, { source: 'MISSION', symbol: 'ETHUSDT' });
 
     const closed = await closeAllActiveMissions(u, undefined, 'MISSION');
     expect(closed).toHaveLength(2);

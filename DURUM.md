@@ -119,7 +119,7 @@ bakıyor** ⇒ forge'dan doğan negatif, borcu OLMAYAN oyuncuyu askıya aldırı
 düzeltme **GOLD yolunu da** kapatıyor (o da `burnItem`a devrediyor).
 **5 test · 3 mutasyon.**
 
-## SONRAKİ ADIM — §9b-4 (ve neden bugün BİTİRİLMEDİ)
+## ✅ §9b-4 İNDİ — ve nöbeti PLANIN BİLMEDİĞİ bir açığı buldu
 
 **Kusur ölçüldü ve gerçek:** `reconcileSignalPositions`
 (`mission.service.ts:210-306`) baştan sona **global `prisma`** kullanıyor —
@@ -133,7 +133,7 @@ raporun *"K-16 düzeltmesi bu yarışı da kapatır"* öngörüsü **gerçekleş
 Ölçüm: `:172`'ye `meta` kondu ama `referenceId`/`idempotencyKey` KONMADI.
 K-16 defter izini zorunlu kıldı, **yarışı kapatmadı** — ikisi farklı şeyler.
 
-⚠ **NEDEN BUGÜN İNMEDİ — ve bu bir erteleme değil, bir ÖLÇÜM hükmü:**
+⚠ **NEDEN (a) SEÇİLMEDİ — ve bu bir erteleme değil, bir ÖLÇÜM hükmü:**
 `openSignalOrder` · `increaseMissionEnergy` · `linkMissionToSession`
 **hiçbiri `tx` kabul etmiyor** ve ikisi kendi transaction'ını açıyor. Zinciri
 tek transaction'a almak bir **yeniden yapılandırmadır**, mekanik bir düzeltme
@@ -164,17 +164,114 @@ Prod'da toplam **1** açık pozisyon var ve o da `MISSION` değil. Bu sayı,
 EDEMEZ ([[feedback_vakum_basari]]). Ölçümün kurduğu tek şey migration
 güvenliğidir; kusurun varlığı KODDAN okundu, veriden değil.
 
-⇒ Sıradaki iş: **(b) — kısmi unique index** (`ActiveMission` üzerinde
-`userId, symbol` için `status='OPEN'` koşullu). Prisma bunu şemadan
-üretmiyor; migration'a **ham SQL** yazılır ve nöbeti mükerrer INSERT'in
-GERÇEKTEN reddedildiğini ölçer. ⚠ Index bir kapıdır ama hata mesajını
-oyuncuya doğru çevirmek ayrı bir iştir: P2002 yakalanıp `409` +
-`MISSION_ALREADY_OPEN` olarak dönmeli, ham Prisma hatası sızmamalı
-(CT-1'in aynı sınıfı).
+### ✅ (b) İNDİ — `20260829110000_mission_tek_acik_pozisyon`
 
-Sonra **§9a'nın beş kritiği** (p2p/barter — biri **para basıyor**: ondalık
-`qty` defter/cüzdan asimetrisi) ve etiketli **K-14** (yetki modeli fiilen
-ölü; çözüldüğü gün **K-10** ve 87 admin yolu AYNI ANDA canlıya çıkar).
+```sql
+CREATE UNIQUE INDEX "ActiveMission_mission_tek_acik_pozisyon"
+  ON "ActiveMission" ("userId", "symbol")
+  WHERE "status" = 'OPEN' AND "source" = 'MISSION';
+```
+
+**Kapsam BİLEREK dar:** yalnız `source='MISSION'`. `MARKETPLACE` elle
+ticarettir ve aynı sembolde kademeli giriş orada **meşrudur** — kısıtı oraya
+genişletmek ölçülmemiş bir davranış değişikliği olurdu.
+
+**Kısıt ürünün ZATEN var olan niyetini çiviliyor** (uydurulmuş bir kural
+değil): `reconcileSignalPositions` açık MISSION pozisyonlarını `bySymbol`
+haritasına koyarken **yalnız İLKİNİ** tutuyor (`if (!bySymbol.has(...))`) —
+yani ikinci bir satır bugün zaten görülmez, ölçeklenmez, sessizce yaşardı.
+
+⚠ **İKİ İŞ ÖLÇÜLDÜ VE YAPILMADI — çünkü ZATEN DOĞRUYDULAR:**
+· Hata çevirisi: `prismaProblems` P2002'yi **`409 · ENTITY_ALREADY_EXISTS`**e
+  çeviriyor; ham Prisma hatası oyuncuya sızmıyor ⇒ yeni eşleme YAZILMADI.
+· Geri sarma: `createPosition` fonları `create`den **ÖNCE** düşüyor ve ikisi
+  **aynı** transaction'da ⇒ reddedilen istekte enerji GERİ GELİR; kısıt para
+  kaybettirmez.
+
+**Nöbet:** `tests/mission/tek-acik-pozisyon.test.ts` — **5 test · 4 mutasyon**,
+dördü de **farklı** testi kırdı (index sökülür → asıl iddia · `source` koşulu
+düşer → kapsam testi · `status` koşulu düşer → kapalı-pozisyon testi ·
+migration dosyası silinir → yapısal iddia).
+
+🔴 **VE NÖBET BENİ DURDURDU — TABANDAKİ SÜİT 11 DEĞİL 13 KIRMIZI VERDİ.**
+`tests/tme/tme.wiring.test.ts` aynı kullanıcı+sembolde **iki açık MISSION
+pozisyonu** yaratıyordu. Kısıtı gevşetmedim; ürünün üretemeyeceği bir duruma
+bağımlı olan **fixture'ı** düzelttim: iki pozisyon artık ayrı sembolde, testin
+iddiası (**2 satır kapanır, tick üretilmez**) birebir aynı.
+⚠ İkinci kırmızı (`/admin/kpi` → 500) **bağımsız değildi**: tek başına koşunca
+**9/9 yeşil**. TME testinin yarıda patlaması sonraki testi kirletiyordu — yani
+tek kök neden, iki belirti.
+
+### 🔴 VE AYNI DOSYADA İKİNCİ BİR NÖBET KUSURU ÇIKTI — KORUMA UYKUYA BIRAKILMIŞ
+
+Fixture düzeltildikten sonra tam süit **yine 12 kırmızı** verdi ve bu kez
+başka bir test düştü: `TRADE_COMPLETE … movements` **0** okundu. Ama aynı
+dosya **izole 5 turda 5/5 yeşildi** ⇒ kusur üründe değil **nöbetteydi**.
+
+Sebep okundu: `waitForTicks` yalnız tick **çağrısını** bekliyor, defter yazımı
+fire-and-forget olduğu için ardından **sabit 120 ms uyuyor**. İzole koşumda
+yetiyor, 301 süitlik yükte yetmiyor. Bu, kayıtlı dersin birebir kendisi:
+**bir korumayı zamanlamaya bırakmak onu kumara bırakmaktır**
+([[feedback_koruma_zamanlamaya_birakilmaz]]).
+
+⇒ Gevşetilmedi, **SIKILAŞTIRILDI**: yeni `tmeDayBekle(userId, alan, beklenen)`
+sonucun DB'ye inmesini **sonuca göre** bekler (25 ms aralıkla, 8 sn tavan) ve
+gelmezse **okuduğu değeri söyleyerek** kırılır.
+**Mutasyon:** defter artışı `+ 0` yapıldı ⇒ **5 test kırıldı** ve mesaj artık
+*"TmeDay.movements 1 bekleniyordu; okunan: 0"* — eski hâlde yalnız
+*"Expected 1, Received 0"* yazıyordu, yani nöbet neyi bekleyip neyi bulduğunu
+söylemiyordu.
+
+### 🔴 VE ÖLÇÜM PLANIN HİÇ BİLMEDİĞİ BİR AÇIK BULDU — **M-2**
+
+Migration'ın prod'a gerçekten ulaşıp ulaşmayacağını doğrularken zincir
+**boş bir veritabanına** uygulandı (tek kullanımlık, silindi). Sonuç:
+
+```
+prisma migrate deploy (boş DB) → 4. adımda DÜŞTÜ
+  20260425000000_add_chain_count
+  ERROR: relation "UserMissionProgress" does not exist
+```
+
+Sebep ölçüldü ve **tek bir kaza değil**:
+
+| | Sayı |
+|---|---:|
+| `prisma/migrations/` altındaki migration | **158** |
+| `schema.prisma`'daki canlı model | **143** |
+| 🔴 **onu YARATAN migration'ı olmayan model** | **23** |
+
+Aralarında **`ActiveMission`'ın kendisi** (bu kalemin dokunduğu tablo) ve
+**tüm `MemoryCore*` ailesi** — yani P1X defterinin gövdesi. Bu tablolar prod'a
+`db push` ile girmiş, migration'a hiç yazılmamış; 3 migration
+`UserMissionProgress`i **ALTER** ediyor ama hiçbiri CREATE etmiyor.
+
+**İki sonucu var:**
+1. **Hiçbir ortam migration'lardan kurulamaz** — yeni test DB'si, replika,
+   felaket kurtarma. Test DB'si bunun canlı kanıtı: `_prisma_migrations`
+   tablosu **hiç yok**, şema `db push` ile kurulmuş.
+2. **Hiçbir kapı migration ölçmüyor.** `test:full` migration koşmuyor,
+   `test:prepare` (o `migrate reset` yapar) süitin ön koşulu değil. ⇒ Bozuk
+   bir migration tüm kapılardan yeşil geçer; ilk kez PROD'da görülür.
+   *(Aracın kapsamı varlığından ayrıdır — `tsc`/`scripts/` dersinin ikizi.)*
+
+⚠ **AMA BU KALEM BUGÜN RİSKTE DEĞİL, ÖLÇÜLDÜ:** prod'da
+`_prisma_migrations` **156 uygulanmış** satır taşıyor ve yarım kalan **4**
+satırın **dördü de** `rolled_back_at` işaretli ⇒ **BLOKLAYAN: 0**. Yeni
+migration prod'da uygulanır. Ayrıca `deploy.sh` `set -euo pipefail` ile
+koşuyor (uzak parça aynı betik) ⇒ `migrate deploy` düşerse deploy **durur**;
+`| tail -2` exit kodunu yutmuyor. *(Bu şüphe ölçüldü ve DÜŞTÜ — yazılıyor ki
+bir daha kovalanmasın.)*
+
+⇒ **M-2 BACKLOG'a yazıldı**, bugün açılmıyor: zinciri taban almak
+(`migrate diff` ile 23 tabloyu tek bir "baseline" migration'ına dökmek ve
+prod'da `migrate resolve --applied` ile işaretlemek) prod migration tablosuna
+yazmak demektir — **Reader onayı ister** ve kendi turunu hak eder.
+
+⇒ **Sıradaki iş:** **§9a'nın beş kritiği** — biri doğrudan **para basıyor**
+(ondalık `qty` defter/cüzdan asimetrisi, `p2p/trade/trade.service.ts:85` +
+`trade.schema.ts:14,22`). Sonra etiketli **K-14** (yetki modeli fiilen ölü;
+çözüldüğü gün **K-10** ve 87 admin yolu AYNI ANDA canlıya çıkar).
 
 ### 🔬 K-2 PROD DRIFT ÖLÇÜMÜ KOŞTU — SALT OKUR (2026-08-29, Reader izniyle)
 
@@ -291,6 +388,20 @@ hayalet kırmızı üretir hem GERÇEK bir regresyonu onun içinde gizler.
       bir sonraki oturumu **bitmiş işe** gönderirdi — bugün iki kez yaşanan
       kusurun aynısı.
 
+- [x] ~~**§9b-1 · §9b-2 · §9b-3 · §9b-4**~~ ✅ **DÖRDÜ DE İNDİ** (yukarıda tek
+      tek, kanıtıyla). Sıralama ödülü çift ödemesi · günlük claim'in Redis'te
+      yaşayan idempotency'si · forge yakmasının negatif stoğu · sinyal
+      pozisyonunun sembol başına ikizi. **18 test · 13 mutasyon**
+- [x] ~~**tme.wiring nöbetinin uyku bağımlılığı**~~ ✅ — sabit 120 ms yerine
+      **sonuca göre** bekleme; mutasyonla kanıtlı (5 test kırıldı) ve hata
+      mesajı artık okunan değeri söylüyor
+- [ ] 🔴 **M-2 · MIGRATION ZİNCİRİ TABANSIZ** — 143 canlı modelin **23'ünü**
+      hiçbir migration yaratmıyor (`ActiveMission` ve tüm `MemoryCore*` dahil).
+      Boş DB'de `migrate deploy` **4. adımda düşüyor**. Prod bugün güvende
+      (156 uygulanmış · **BLOKLAYAN 0**) ama hiçbir ortam migration'lardan
+      kurulamaz ve **hiçbir kapı migration ölçmüyor**. Taban migration'ı
+      yazmak prod migration tablosuna `migrate resolve` demektir ⇒ **Reader onayı**
+
 ## 🔴 READER'IN ELİNDE (kod bunları bekler)
 
 | Kalem | Durum | Ne yapılacak |
@@ -300,6 +411,7 @@ hayalet kırmızı üretir hem GERÇEK bir regresyonu onun içinde gizler.
 | ~~Play izni~~ | ✅ **VERİLDİ** — yoklama `403` → `404` (erişim açık) | — |
 | ⏸ **Play listelemesi** | **KUŞAK 3'E PARK EDİLDİ (T9)** — Android kaynak değil, dönüştürülecek eski RN sürümü. Metin API ile yazıldı (200) ama commit **`400 · no data safety declaration`** ile reddedildi ⇒ **canlıda değişiklik YOK** | Sırası gelince: Data Safety formu → sonra metin+IARC. Paket + cevap taslağı `~/.claude/plans/play-listeleme-uyum-paketi.md` |
 | ~~iOS D25~~ | ✅ **RAPOR BAYAT ÇIKTI (2026-08-29 ölçümü)** — iOS silme uçtan uca ÇALIŞIYOR: `UserViewModel:407` önce `DELETE /users/{uid}` çağırıyor, başarılıysa Firebase'i siliyor, düşerse "hiçbir şey silinmedi". Sıra BİLİNÇLİ (2026-08-10 kararı, gerekçesi kodda) | Yapılacak iş YOK. `DELETE /users/me` bir bug düzeltmesi değil, sözleşme sıkılaştırması (kimlik yoldan değil jetondan) |
+| 🔴 **M-2 · migration taban çizgisi** | **YENİ (2026-08-29 ölçümü).** 158 migration var ama zincir **sıfırdan uygulanamıyor**: 143 canlı modelin **23'ünü** hiçbir migration yaratmıyor (`ActiveMission` + tüm `MemoryCore*`). ⚠ **Bugün risk YOK** — prod'da 156 uygulanmış, BLOKLAYAN 0, deploy `pipefail` ile korunuyor | ⚠ **KARAR BENDE, İZİN SENDE** — yetki testi 2. soru (prod verisi) ⇒ ÖLÇÜM karar verir ve karar VERİLDİ: taban çizilecek. Senden istenen tek şey **prod'a yazma izni** (güvenlik çiti). Yazılacak tek şey `_prisma_migrations` tablosuna `migrate resolve --applied` satırlarıdır — **hiçbir oyuncu verisi, hiçbir tablo, hiçbir kolon değişmez**. Tek cümle yeter: *"izin veriyorum"* |
 
 ---
 
@@ -355,6 +467,16 @@ alımı `starter_099` penceresini yakıyordu (§1.6.1, 3 mutasyon).
 ---
 
 ## BACKLOG (sırası gelmedi, unutulmadı)
+
+- **M-2 · migration taban çizgisi.** `prisma/migrations/` 158 dosya taşıyor ama
+  zincir **sıfırdan uygulanamıyor**: 23 model'in CREATE'i hiç yazılmamış (şema
+  `db push` ile büyümüş). Reçete: `prisma migrate diff --from-empty --to-schema-datamodel`
+  ile tek bir taban migration'ı üret, prod'da `migrate resolve --applied` ile
+  işaretle (veri DEĞİŞMEZ, yalnız `_prisma_migrations`'a satır girer), sonra
+  `test:prepare`i süitin ön koşulu yap ki migration'lar **ölçülsün**.
+  ⚠ Prod migration tablosuna yazmak güvenlik çitine takılır ⇒ **izin** ister
+  (karar değil: yetki testi 2. soru ⇒ ÖLÇÜM karar verir). Bugün risk YOK
+  (BLOKLAYAN 0) — yani bu bir yangın değil, bir borç.
 
 - **TME FAZ 2b — ARK** (`phaseMask`/`standPhase` + `phaseOf(mask)`, sonra
   iOS `StandArcView`). Bayrak açılışı `TME_STAND_ENABLED` **Reader kararı**

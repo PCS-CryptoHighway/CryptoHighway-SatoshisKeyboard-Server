@@ -1,0 +1,34 @@
+-- §9b-4 · MISSION KAYNAKLI POZİSYONDA (userId, symbol) BAŞINA TEK AÇIK SATIR
+--
+-- KUSUR: `reconcileSignalPositions` (mission.service.ts:210-306) baştan sona
+-- global `prisma` kullanıyor — transaction YOK, kilit YOK; `POST /intel/execute`
+-- rotasında limiter de YOK (mission.route.ts:112 çıplak). İki eşzamanlı istek
+-- (çift dokunuş) ikisi de "bu sembolde açık pozisyon yok" görür ve İKİSİ de
+-- pozisyon açar ⇒ enerji İKİ KEZ düşer, iki pozisyon doğar.
+--
+-- NİYET ZATEN KODDA YAZILI: `reconcileSignalPositions` her sembol için
+-- "açık MISSION pozisyonu var mı" diye bakıp VARSA ölçekliyor, YOKSA açıyor.
+-- Yani "sembol başına tek açık MISSION pozisyonu" bir tasarım kararıydı —
+-- ama hiçbir yerde ZORLANMIYORDU. Bu index onu veritabanına çiviler.
+--
+-- ⚠ KAPSAM BİLEREK DAR: yalnız `source = 'MISSION'`.
+-- `MARKETPLACE` elle ticarettir; aynı sembolde birden çok pozisyon açmak
+-- orada MEŞRU bir davranıştır (kademeli giriş). Kısıtı oraya genişletmek
+-- ölçülmemiş bir davranış değişikliği olurdu.
+--
+-- ⚠ VE GERİ SARMA DOĞRU ÇALIŞIR: `createPosition`
+-- (activeMission.service.ts:95-125) fonları `create`den ÖNCE düşüyor ve
+-- ikisi AYNI transaction'da. Index reddederse transaction geri sarılır,
+-- düşen enerji GERİ GELİR — yani kısıt para kaybettirmez.
+--
+-- ⚠ PROD ÖN KOŞULU ÖLÇÜLDÜ (2026-08-29, salt-okur): açık MISSION pozisyonu
+-- 0, mükerrer 0 ⇒ bu migration bugün DÜŞMEZ.
+--
+-- ⚠ PRISMA SINIRI: kısmi (WHERE'li) unique index şemadan üretilemez, o yüzden
+-- ham SQL. Prod `prisma migrate deploy` koşuyor (scripts/deploy.sh:172) ve o,
+-- şemada olmayan bir index'i DÜŞÜRMEZ. `migrate dev` koşulursa drift raporlar;
+-- `tests/mission/tek-acik-pozisyon.test.ts` index'in GERÇEKTEN zorladığını
+-- ölçtüğü için sessizce kaybolamaz.
+CREATE UNIQUE INDEX "ActiveMission_mission_tek_acik_pozisyon"
+  ON "ActiveMission" ("userId", "symbol")
+  WHERE "status" = 'OPEN' AND "source" = 'MISSION';
