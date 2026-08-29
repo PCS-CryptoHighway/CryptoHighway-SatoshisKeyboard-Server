@@ -146,46 +146,83 @@ export async function claimIdentity(userId: string, rawUsername: unknown) {
   // Kural TEK YERDE (`username.guard`) — kayıt anı da aynı kapıdan geçer.
   assertUsernameAllowed(username);
 
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { identityNamedAt: true, renameCount: true, username: true },
-  });
-  if (!user) throw new HttpError(404, 'User not found', undefined, ErrorCode.ENTITY_NOT_FOUND);
+  // ═══ 🔴 KULLANICI-BAŞINA SERİ KİLİT (2026-08-29, rapor 08 §K-13) ═══════
+  //
+  // ÜÇ KUSUR BİRDEN, HEPSİ AYNI KÖKTEN: durum KİLİTSİZ okunup ona göre karar
+  // veriliyordu.
+  //
+  //  1. İLK İSİM YARIŞTA ÇOĞALIYORDU. `identityNamedAt === null` okunuyor,
+  //     ardından `update` KOŞULSUZ yazıyordu ⇒ eşzamanlı N istek N bedava
+  //     isim alırdı; Gold merdiveni (100→250→500→1000) tamamen atlanırdı.
+  //  2. MERDİVEN ATLANIYORDU. `cost` transaction DIŞINDA okunan
+  //     `renameCount`tan hesaplanıyordu ⇒ iki istek 100+100 öderdi
+  //     (doğrusu 100+250). `increment: 1` atomikti ama BEDEL bayat sayıdan
+  //     türüyordu — atomik yazım, bayat okumayı kurtarmaz.
+  //  3. 🔴 DEFTER İZİ KAYBOLUYORDU. İki istekte `idempotencyKey` aynı
+  //     (`identity-rename:<uid>:1`) ⇒ ikincisini `applyMutationTx`
+  //     "replayed" sayıp audit satırını ATLIYOR, ama Gold
+  //     `consumeUserItemByCode` ile ZATEN düşmüş oluyordu. Para gitti,
+  //     defterde izi yok — sessiz kayıp.
+  //
+  // 🪞 VE BU FONKSİYONUN KENDİ YORUMU *"yarışta çifte-ucuz basamak olmaz"*
+  // diyordu; kod bunu SAĞLAMIYORDU. Yorum bir koruma değil bir iddiaydı
+  // ([[feedback_hatirlamak_mekanizma_degil]]).
+  //
+  // ⇒ DESEN İCAT EDİLMEDİ: `cosmetic-purchase.service.ts:89` ve `:156` aynı
+  // kilidi aynı gerekçeyle kullanıyor (*"iki eşzamanlı istek aynı basamağı
+  // iki kez ödeyemez"*). Kova AYRI (`identity:` ≠ `cosmetic:`) — iki farklı
+  // Gold sink'i birbirini serileştirmemeli.
+  //
+  // ⚠ TEK KAPI, BİLEREK: koşullu `updateMany` ikinci bir kapı olurdu ve
+  // ikisi birlikte her tek mutasyonu YEŞİL bırakırdı
+  // ([[feedback_mutasyon_yesil_kalirsa]]). Kilit tek başına yeter ve
+  // mutasyonla ölçülebilir.
+  return prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`identity:${userId}`}))::text`;
 
-  const isFirstNaming = user.identityNamedAt === null;
+    // 🔴 OKUMA KİLİDİN İÇİNDE. Kusurun tamamı "kilitsiz okunan değere göre
+    // karar" idi; kilidi alıp bayat değeri kullanmak hiçbir şeyi düzeltmezdi.
+    const user = await tx.user.findUnique({
+      where: { id: userId },
+      select: { identityNamedAt: true, renameCount: true, username: true },
+    });
+    if (!user) throw new HttpError(404, 'User not found', undefined, ErrorCode.ENTITY_NOT_FOUND);
 
-  if (isFirstNaming) {
-    // İlk isim KAZANILMIŞ olmalı: tanık sunucuda doğrulanır, istemci beyanı
-    // değil. Tanık yoksa 403 — "önce bir tane yap".
-    const reason = await findEligibilityWitness(userId);
-    if (!reason) {
-      throw new HttpError(
-        403,
-        'Identity claim is not earned yet',
-        undefined,
-        'NOT_ELIGIBLE',
-      );
+    if (user.identityNamedAt === null) {
+      // İlk isim KAZANILMIŞ olmalı: tanık sunucuda doğrulanır, istemci
+      // beyanı değil. Tanık yoksa 403 — "önce bir tane yap".
+      // ⚠ Salt-okur ve yarıştan bağımsız (bir tanık kaybolmaz), o yüzden
+      // `tx` yerine `prisma` ile sorulması davranışı değiştirmez.
+      const reason = await findEligibilityWitness(userId);
+      if (!reason) {
+        throw new HttpError(
+          403,
+          'Identity claim is not earned yet',
+          undefined,
+          'NOT_ELIGIBLE',
+        );
+      }
+
+      try {
+        await tx.user.update({
+          where: { id: userId },
+          data: { username, identityNamedAt: new Date() },
+        });
+      } catch (error) {
+        throwUsernameTakenOn2002(error);
+        throw error;
+      }
+
+      logger.info('identity.claim.first_name', { userId, reason });
+      return { username, hasNamed: true, renameCount: user.renameCount, charged: 0, reason };
     }
 
+    // Bedelli değişim — bedel basamağı kilit içinde okunan TAZE
+    // `renameCount`tur; `idempotencyKey` de o taze basamağa çapalıdır, yani
+    // iki istek artık FARKLI anahtar üretir ve ikincisi sessizce "replayed"
+    // sayılıp defter satırını atlamaz.
+    const cost = renameCostFor(user.renameCount);
     try {
-      await prisma.user.update({
-        where: { id: userId },
-        data: { username, identityNamedAt: new Date() },
-      });
-    } catch (error) {
-      throwUsernameTakenOn2002(error);
-      throw error;
-    }
-
-    logger.info('identity.claim.first_name', { userId, reason });
-    return { username, hasNamed: true, renameCount: user.renameCount, charged: 0, reason };
-  }
-
-  // Bedelli değişim — bedel basamağı MEVCUT renameCount'tur; yazım
-  // increment'i aynı transaction'dadır (yarışta çifte-ucuz basamak olmaz).
-  const cost = renameCostFor(user.renameCount);
-  try {
-    await prisma.$transaction(async tx => {
       await consumeUserItemByCode(tx, userId, 'GOLD', cost);
       await applyMutationTx(tx, {
         userId,
@@ -201,20 +238,20 @@ export async function claimIdentity(userId: string, rawUsername: unknown) {
         where: { id: userId },
         data: { username, renameCount: { increment: 1 } },
       });
-    });
-  } catch (error) {
-    throwUsernameTakenOn2002(error);
-    throw error;
-  }
+    } catch (error) {
+      throwUsernameTakenOn2002(error);
+      throw error;
+    }
 
-  logger.info('identity.claim.rename', { userId, step: user.renameCount + 1, cost });
-  return {
-    username,
-    hasNamed: true,
-    renameCount: user.renameCount + 1,
-    charged: cost,
-    reason: null as IdentityClaimReason,
-  };
+    logger.info('identity.claim.rename', { userId, step: user.renameCount + 1, cost });
+    return {
+      username,
+      hasNamed: true,
+      renameCount: user.renameCount + 1,
+      charged: cost,
+      reason: null as IdentityClaimReason,
+    };
+  });
 }
 
 function throwUsernameTakenOn2002(error: unknown): void {
