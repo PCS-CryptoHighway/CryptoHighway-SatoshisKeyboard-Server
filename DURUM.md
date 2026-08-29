@@ -735,11 +735,65 @@ mock'lu; imzalama stub'lı çünkü ölçülen şey imza değil **alanın taşı
   hangisinin **olmadığını** (adaptör ataması + kapı karşılaştırması: ikisi de
   sorunsuz derleniyor) artık **ölçülmüş hâliyle** anlatıyor.
 
-⇒ **Sıradaki iş:** §4'ün son kalemi — **Apple JWS fail-open**
-(`APPLE_APP_ID` yoksa yalnız `warn` + devam ⇒ production'da imza parametresi
-doğrulanmadan geçiyor). Sonra Google Pub/Sub gövde doğrulaması
+## ✅ G-3 İNDİ — VE RAPORUN İDDİASI **TERSİNE** ÇIKTI (ağırlık 2)
+
+Rapor 08 §4: *"`APPLE_APP_ID` yoksa yalnız `logger.warn` + devam — production'da
+**fail-open** imza parametresi."* **Yanlış.** Apple'ın kendi kütüphanesi
+kurucuda **fail-CLOSED**:
+
+```js
+if (environment === PRODUCTION && appAppleId === undefined)
+    throw new Error("appAppleId is required when the environment is Production");
+```
+
+⇒ Değer yoksa imza **baypas edilmez**; doğrulayıcı hiç kurulmaz ve **tüm
+bildirimler düşer**. Bizim kodumuz yalnız uyarı basıp devam ediyordu, yani hata
+bir adım sonra ve **başka bir cümleyle** çıkıyordu.
+
+### 🔴 ASIL DELİK BAŞKAYDI: `NaN`
+
+`parseInt('abc', 10)` → **`NaN`**. Kütüphanenin koruması yalnız `=== undefined`
+bakıyor ⇒ **`NaN` o kapıdan GEÇER**. Sonra doğrulamada:
+
+```js
+this.appAppleId !== appAppleId      // NaN !== <her şey> ⇒ DAİMA true
+  → VerificationException(INVALID_APP_IDENTIFIER)
+```
+
+⇒ Bozuk bir env değeri **her bildirimi reddettirir** ve hatayı **sebebinden çok
+uzakta**, Apple'ı suçlar gibi gösterir.
+
+⚠ **Ve sağlık probu bunu göremiyordu:** `!process.env.APPLE_APP_ID` yalnız
+**varlığa** bakıyor, bozuk değer **truthy**'dir ⇒ prob *"tamam"* derdi. Yani
+kontrol, kontrol ettiğini sandığı şeyi kontrol etmiyordu
+([[feedback_vakum_basari]]). O yarı da kapatıldı.
+
+**İnen:** `APPLE_APP_ID` artık **katı** ayrıştırılıyor (yalnız pozitif tam sayı;
+`parseInt` yolu kaldırıldı) ve üç dal da **fırlatıyor** — yok(production) ·
+sayısal değil · geçersiz sayı. Sağlık probu da **şekle** bakıyor.
+⚠ **Sandbox bozulmadı:** değer yoksa `undefined` döner ve fırlatmaz (Apple
+sandbox'ta istemiyor) — bugünkü TestFlight akışı korundu (T9).
+
+⚠ **BUGÜN NO-OP, ölçüldü (prod, salt-okur):** `APPLE_IAP=sandbox` **ve**
+`APPLE_APP_ID` **dolu** ⇒ kalem iki kez birden inert. Bu kapı **açılış günü**
+için var — bayrak `production`a döndüğü an.
+
+**Nöbet:** `tests/store-provider/apple-app-id-kati.test.ts` — **5 test ·
+3 mutasyon** (ikizi de: kapı ile sağlık probu ayrı yollar).
+
+🔴 **VE MUTASYON HARNESS'IM YİNE YANILTTI — bugün ikinci kez.** Durum satırım
+`parseInt: 1` diyordu (isabet **yorumun içindeydi**) ve katı-desen sayacı kaçış
+hatasıyla **her zaman 0** döndürüyordu: *"var"* ile *"yok"* aynı şekle sahipti.
+Diagnostik **yorum-kör** yapıldı ve sabit desen `grep -F` ile sayıldı; artık
+taban `parseInt 0 · katı desen 1/1` diyor ve her mutasyon **tam doğru sayıyı**
+oynatıyor. *Aynı dersi bugün K-4'te de almıştım — harness'ın kendisi de bir
+nöbettir ve o da doğrulanmalıdır.*
+
+⇒ **Sıradaki iş:** §4'ün son kalemi — **Google Pub/Sub gövde doğrulaması**
 (`packageName` kontrol edilmiyor; kaynak doğrulaması query-string'deki
-paylaşılan sır ve **sabit-zamanlı değil**).
+paylaşılan sır — access-log'a düşer — ve **sabit-zamanlı değil**).
+⚠ Android T9 ile KUŞAK 3'e park edilmiş; kalemin canlı maruziyeti önce
+ölçülecek.
 
 ### 🔬 K-2 PROD DRIFT ÖLÇÜMÜ KOŞTU — SALT OKUR (2026-08-29, Reader izniyle)
 

@@ -54,6 +54,66 @@ function loadRootCertificates(): Buffer[] {
   return certs;
 }
 
+/**
+ * 🔴 G-3 · `APPLE_APP_ID` KATI AYRIŞTIRILIR — `NaN` SESSİZCE GEÇİYORDU
+ * (2026-08-30).
+ *
+ * ═══ RAPORUN İDDİASI TERSİNE ÇIKTI (ağırlık 2) ═══════════════════════════
+ * Rapor 08 §4 bunu *"production'da **fail-open** imza parametresi"* diye
+ * yazıyordu. **Yanlış.** Apple kütüphanesi kendi kurucusunda **fail-CLOSED**:
+ *   `if (environment === PRODUCTION && appAppleId === undefined) throw`
+ * Yani değer YOKSA imza baypas edilmez — doğrulayıcı hiç kurulmaz ve TÜM
+ * bildirimler düşer. Eski kodumuz yalnız `logger.warn` basıp devam ediyordu;
+ * hata bir adım sonra, başka bir cümleyle çıkıyordu.
+ *
+ * ═══ VE ASIL DELİK BAŞKAYDI: `NaN` ══════════════════════════════════════
+ * `parseInt('abc', 10)` → **`NaN`**. Kütüphanenin koruması yalnız
+ * `=== undefined` bakıyor ⇒ **`NaN` o kapıdan GEÇER**. Sonra doğrulamada:
+ *   `this.appAppleId !== appAppleId`  ⇒  `NaN !== <her şey>` **daima true**
+ * ⇒ her bildirim `INVALID_APP_IDENTIFIER` ile reddedilir. Yani bozuk bir env
+ * değeri, hatayı **sebebinden çok uzakta** ve Apple'ı suçlar gibi gösterir.
+ *
+ * ⚠ Ve sağlık probu bunu göremezdi: `!process.env.APPLE_APP_ID` yalnız
+ * **varlığa** bakıyor, bozuk değer truthy'dir ⇒ prob "tamam" der
+ * ([[feedback_vakum_basari]]: kontrolün şekli, kontrol ettiğini sandığın
+ * şeyle aynı olmayabilir). O yarı da bu turda kapatıldı.
+ *
+ * ⚠ BUGÜN NO-OP: prod `APPLE_IAP=sandbox` ve değer DOLU (ölçüldü, salt-okur).
+ * Bu kapı **açılış günü** için var — bayrak `production`a döndüğü an.
+ */
+function appAppleIdCoz(environment: Environment): number | undefined {
+  const ham = process.env.APPLE_APP_ID;
+
+  if (!ham || ham.trim() === '') {
+    if (environment === Environment.PRODUCTION) {
+      throw new Error(
+        '[apple-jws] APPLE_APP_ID tanımlı değil — production JWS doğrulaması KURULAMAZ ' +
+          '(Apple kütüphanesi bunu zorunlu tutar). App Store Server Notification ' +
+          'doğrulaması düşer: abonelik yenileme/iade/grace olayları İŞLENMEZ.',
+      );
+    }
+    return undefined; // sandbox'ta Apple istemiyor — eksiklik bulgu DEĞİL.
+  }
+
+  // KATI: yalnız pozitif tam sayı. `parseInt` "6501234567abc"i sessizce
+  // kabul ederdi; Apple app id'si tamamen sayısaldır.
+  if (!/^\d+$/.test(ham.trim())) {
+    throw new Error(
+      `[apple-jws] APPLE_APP_ID sayısal değil (uzunluk ${ham.trim().length}) — ` +
+        'değer basılmadı. `NaN` Apple kütüphanesinin `undefined` kontrolünden GEÇER ' +
+        've sonra HER bildirimi INVALID_APP_IDENTIFIER ile reddettirir.',
+    );
+  }
+
+  const sayi = Number(ham.trim());
+  if (!Number.isSafeInteger(sayi) || sayi <= 0) {
+    throw new Error(
+      `[apple-jws] APPLE_APP_ID geçerli bir kimlik değil (uzunluk ${ham.trim().length}) — değer basılmadı.`,
+    );
+  }
+  return sayi;
+}
+
 let verifierInstance: SignedDataVerifier | null = null;
 
 function getVerifier(): SignedDataVerifier {
@@ -63,14 +123,7 @@ function getVerifier(): SignedDataVerifier {
   const environment =
     process.env.APPLE_IAP === 'sandbox' ? Environment.SANDBOX : Environment.PRODUCTION;
 
-  const appAppleIdEnv = process.env.APPLE_APP_ID;
-  const appAppleId = appAppleIdEnv ? parseInt(appAppleIdEnv, 10) : undefined;
-
-  if (environment === Environment.PRODUCTION && !appAppleId) {
-    logger.warn(
-      '[apple-jws] APPLE_APP_ID env değişkeni tanımlı değil — production notification doğrulaması başarısız olabilir',
-    );
-  }
+  const appAppleId = appAppleIdCoz(environment);
 
   // ─── enableOnlineChecks = false — BİLİNÇLİ TAKAS, YAZIYA GEÇTİ (2026-08-23)
   //

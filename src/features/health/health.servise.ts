@@ -335,7 +335,18 @@ export function checkAppleReadiness(): AppleDurum {
 
     // 2) `APPLE_APP_ID` — YALNIZ production'da zorunlu (sandbox'ta Apple
     //    kütüphanesi istemiyor). Sandbox'ta eksikliği bulgu DEĞİLDİR.
-    if (!sandbox && !process.env.APPLE_APP_ID) eksikler.push('APPLE_APP_ID');
+    //
+    // 🔴 VARLIK YETMEZ, ŞEKİL DE DENETLENİR (G-3, 2026-08-30). Eski satır
+    // yalnız `!process.env.APPLE_APP_ID` bakıyordu; **bozuk bir değer
+    // truthy'dir** ⇒ prob "tamam" derdi. Oysa `parseInt('abc')` → `NaN`,
+    // Apple kütüphanesinin `=== undefined` korumasından GEÇER ve sonra HER
+    // bildirimi `INVALID_APP_IDENTIFIER` ile reddettirir. Yani prob, kontrol
+    // ettiğini sandığı şeyi kontrol etmiyordu ([[feedback_vakum_basari]]).
+    const appleAppIdHam = (process.env.APPLE_APP_ID ?? '').trim();
+    if (!sandbox && !appleAppIdHam) eksikler.push('APPLE_APP_ID');
+    else if (!sandbox && !/^\d+$/.test(appleAppIdHam)) {
+      eksikler.push('APPLE_APP_ID (sayısal değil — NaN her bildirimi reddettirir)');
+    }
 
     // 🔴 SANDBOX "OK" DEĞİLDİR, "HENÜZ CANLI DEĞİL"DİR (2026-08-22).
     //
