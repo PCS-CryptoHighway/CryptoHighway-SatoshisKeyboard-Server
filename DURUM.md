@@ -22,21 +22,20 @@
 
 ## SONRAKİ ADIM
 
-🔴 **ÖNCE ÇAKIŞMA KARARI — kod yazmadan önce bu çözülür.**
+🔴 **ÇAKIŞMA KARARI — PR AÇILDI, ama BİRLEŞMEDİ.**
 
 `refund.service.ts` **iki dalda birden** değişti:
-- `worktree-kusak-0` → KUŞAK 0.1 abonelik iade **clawback**'i (PR bekliyor)
+- `worktree-kusak-0` → KUŞAK 0.1 abonelik iade **clawback**'i → **PR #3 açık (draft)**
 - `asc-gonderim-kapisi` → bu dal (şu an buradayız)
 
-İki seçenek:
-1. **PR birleşince** bu dalı `main`den rebase et, sonra refund üçlüsüne başla (temiz)
-2. PR beklemeden başla ve birleşmede elle çöz (hızlı ama çakışma kesin)
+⚠ PR'ın AÇILMASI çakışmayı çözmez; **birleşmesi** çözer. O yüzden:
 
-⇒ **Öneri: (1).** Bu yüzden PR'ın açılması bir "sonra bakarız" değil,
-sıradaki işin ÖN KOŞULU. PR açılmadıysa refund üçlüsü yerine çakışmayan bir
-kalem seçilir (aşağıdaki BACKLOG'dan **K-16**).
+| Durum | Yapılacak |
+|---|---|
+| PR #3 **birleşti** | `git fetch origin main && git rebase origin/main` → sonra **K-5 · K-6 · K-7** |
+| PR #3 **hâlâ açık** | Refund'a DOKUNMA. Çakışmayan kalem seç: **K-16** (`activeMission` + `mission.service.ts:173` denetim defteri) |
 
-Ölçüm sırası (kod yazmadan önce, her seferinde): kusuru **koda karşı doğrula**
+Ölçüm sırası (her kalemde, kod yazmadan önce): kusuru **koda karşı doğrula**
 — rapor bayat olabilir; bu turda §1.6.1'in 1. maddesi ve K-11'in bir maddesi
 bayat çıktı.
 
@@ -57,8 +56,8 @@ bayat çıktı.
 
 | Kalem | Durum | Ne yapılacak |
 |---|---|---|
-| **KUŞAK 0 taslak PR** | dal `worktree-kusak-0` origin'de, 5 commit | https://github.com/PCS-CryptoHighway/CryptoHighwayServer/pull/new/worktree-kusak-0 · gövde `~/.claude/plans/kusak-0-pr.md` |
-| **GitHub izni** | ölçüldü: token GEÇERLİ, org **OAuth App kısıtlaması** → 403 | Klasik PAT (`repo` scope) → `~/.claude/secrets/github-pat`, ya da uygulamayı org'da onayla |
+| ~~KUŞAK 0 taslak PR~~ | ✅ **AÇILDI — [PR #3](https://github.com/PCS-CryptoHighway/CryptoHighwayServer/pull/3)** (draft · 5 commit · 23 dosya) | Birleştirmek Reader'ın kararı |
+| ~~GitHub izni~~ | ✅ **VERİLDİ** — klasik PAT `~/.claude/secrets/github-pat` (600). Org OAuth kısıtlaması PAT'ı etkilemiyor: `GET /user` 200 · `GET /repos` 200 | 🔴 **Kalan temizlik:** ilk (sızan) token hâlâ canlı — github.com/settings/tokens → **"Never used"** olanı sil |
 | **Play izni** | ölçüldü: SA jetonu ALIYOR, Play API **403 no permission** | API'yi aç + GCP `cyriptohighway` bağla + `firebase-adminsdk-fbsvc@…`ye "Edit store listing" ver |
 | **Play konsol metni** | paket HAZIR | `~/.claude/plans/play-listeleme-uyum-paketi.md` — kopyala-yapıştır |
 | **iOS D25** | sunucu tarafı HAZIR | iOS "Delete Account" düğmesi `DELETE /users/me`'yi çağırmıyor — **başka depo** |
@@ -82,7 +81,15 @@ bayat çıktı.
 (yasaklı `[tr] subtitle = Billionaire Simulation` GİTTİ) → `kapi:gonderim`
 → **1.2 `WAITING_FOR_REVIEW`** · `kapi:sapma` **0 sapma**.
 
-### 2026-08-29 · dal `worktree-kusak-0` (KUŞAK 0, 5 commit, PR bekliyor)
+### 2026-08-29 · operasyon (kod dışı)
+
+- **Süreklilik motoru kuruldu** — `CLAUDE.md` · `DURUM.md` · `HUKUM-DEFTERI.md` · `THE_NEW_READER.md`
+- **KUŞAK 0 taslak PR #3 açıldı** (API ile; açık PR var mı diye ÖNCE bakıldı, ikinci kopya açılmadı)
+- **GitHub izni çözüldü** — org OAuth App kısıtlaması ölçüldü (403), klasik PAT ile aşıldı
+- ⚠ **Bir token sızdı ve iptal edilecek** — `!` öneki + `read -p` (bash) hataları bendeydi;
+  komut zsh'de test edilerek düzeltildi (`read -rs "T?PAT: "`). Diskteki geçmişte iz: **0 satır**.
+
+### 2026-08-29 · dal `worktree-kusak-0` (KUŞAK 0, 5 commit — [PR #3](https://github.com/PCS-CryptoHighway/CryptoHighwayServer/pull/3) draft)
 
 `80fbccc` mock ödeme FAIL-CLOSED (K-8) · `a70d111` abonelik iadesi CLAWBACK
 (K-3) · `fffd67c` sohbet IDOR (K-11, 7 mutasyon) · `6345b26` hesap silme 22
