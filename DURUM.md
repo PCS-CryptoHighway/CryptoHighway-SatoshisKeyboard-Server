@@ -332,11 +332,65 @@ ayrı yerde yaşıyor ve bir gün ayrışabilir — M3 tam olarak onu ölçüyor
 `LFA_ONLY_LAUNCH` ile karanlıkta. Yani *"4 canlı kritik"* değil, **4
 açılış-günü engeli**.
 
-⇒ **Sıradaki iş bu yüzden K-14** — o **BUGÜN CANLI**: `ADMIN` rolü hiç
-yaratılmıyor, `'ADMIN'` literali 137 satırda, **87 admin kapısı ulaşılamaz**.
-⚠ Ve tek başına kapatılamaz: çözüldüğü gün **K-10** (cascade ile
-Purchase+Refund geçmişini silme) ve o 87 yol AYNI ANDA canlıya çıkar ⇒ ikisi
-aynı turda iner. Ardından §9a'nın kalan dördü, flip'ten ÖNCE.
+## ✅ K-14'ÜN KOD YARISI İNDİ — ve K-10 BAYAT ÇIKTI
+
+### 🔬 ÖNCE ÖLÇÜM: iki iddia, biri doğru biri çürük
+
+**K-10 (*"cascade Purchase+Refund geçmişini siliyor"*) → 🔴 BAYAT.**
+Şema gerçekten `onDelete: Cascade` taşıyor (`Purchase.user` · `Refund.user` ·
+`Refund.purchase`) ama `deleteUser` **2026-08-21'de zaten düzeltilmiş**: mali
+kayıt silmeden ÖNCE arşivleniyor, **tek transaction** içinde (arşiv yazılamazsa
+silme de olmuyor) ve arşiv **kişisel veri taşımıyor** — yalnız Apple işlem
+kimlikleri, tutar, zaman. Kodun kendi yorumu gerekçeyi ve prod ölçümünü de
+yazmış. ⇒ **Yapılacak iş YOK.** Ve K-14'ün *"çözüldüğü gün K-10 canlıya çıkar"*
+bağı **düşer**: bağın dayandığı tehlike zaten kapatılmış.
+
+**K-14 → GERÇEK, ve prod ölçümü onu SERTLEŞTİRDİ:**
+
+| Ölçüm | Sayı |
+|---|---:|
+| Kodun `ADMIN` rolüne atfı | **86** (67 `allowRoles` + 19 `hasRole`) |
+| Yalnız-admin kapısı (USER yok) | **41** — `configuration` 6 · `caravan` 6 · `permission` 5 · `store-product` 4 · **`refund` 3** … |
+| `role.seed.json`'un yarattığı rol | **2** — SUPER_ADMIN · USER |
+| 🔴 **Prod'da SUPER_ADMIN taşıyan kullanıcı** | **0** (USER: 69) |
+
+⇒ **Admin yüzeyinin tamamı bugün fiilen ulaşılamaz** — `ADMIN` rolü hiç
+doğmadığı için `hasRole('ADMIN')` daima `false`, ve SUPER_ADMIN kısa devresini
+(`checkPermission:31`) kullanabilecek **tek bir kullanıcı bile yok**. Tek
+istisna: `ADMIN_API_SECRET` ile korunan **3 dosya** (KPI panosu vb.) ayrı
+yoldan erişilebilir kalıyor.
+
+⚠ **Ve ham sayı yine yanılttı, bu kez BENİ:** ilk grep `'ADMIN'` için **1297**
+dedi; 1160'ı `src/logs/` altındaki günlük dosyalarıydı. Sınıflandırmadan
+"planın 137 sayısı yanlış" diye yazsaydım **doğru bir kaydı bozacaktım**.
+
+### ✅ İNEN — eksik rol + SINIFI kapatan nöbet
+
+1. **`ADMIN` rolü tohuma eklendi** (`role-admin`). Katkısal ve güvenli:
+   `seedRoles` create-only, kimseye atama yapmaz, hiçbir izin taşımaz.
+   ⚠ Satır ancak biri `npm run seed` koştuğunda doğar — `deploy.sh` seed
+   ÇALIŞTIRMAZ (S1 pull · S2 generate · S3 migrate · S4 dist · pm2 · health).
+2. **`tests/ops/rol-sozlugu-tutarli.test.ts`** — **4 test · 3 mutasyon**.
+   Kodun atıf yaptığı her rol ya tohumda ya **sentetik** olmak zorunda.
+   ⚠ Sentetik ayrımı uydurulmuyor: `SERVICE` gerçekten bellekte enjekte
+   ediliyor (`refund.service.ts:376`) ve nöbet **her sentetik rol için o
+   enjeksiyon noktasını AYRICA ölçüyor** — yoksa "sentetik" listesi, eksik
+   rolü gizlemenin kolay yolu olurdu (M3 tam olarak onu kırıyor).
+
+   *Bu, kusuru değil **sınıfını** kapatır: yarın biri `allowRoles: ['MODERATOR']`
+   yazarsa kapı sessizce hiç kimseye açılmaz — ve artık nöbet KIRMIZI yanar.*
+
+### 🔒 KALAN YARI — READER-EL (ve bu bir karar, izin değil)
+
+**Rolü KİME vereceğimiz** yetki testinin 1. sorusudur (kişi kimliği) ⇒ Reader.
+Kod tarafı hazır: rol var, kapılar var, nöbet var. Tek eksik, hangi hesabın
+`ADMIN` (ya da `SUPER_ADMIN`) taşıyacağı. **Ben atamıyorum** — bir yetki
+yükseltmesini kendi kararımla yapmak, bu deponun güvenlik çitini çiğnemek olur.
+
+⇒ **Sıradaki iş:** §9a'nın kalan üçü (`fillP2POffer` lost-update · guard'ın tx
+DIŞINDA olması · `cancelP2POffer` çift iade) + barter iki-kilit — hepsi
+**açılış-günü engeli**, `LFA_ONLY_LAUNCH` arkasında. Sonra raporun etiketli
+kalanları: K-1 · K-4 · K-9 · K-14b · K-15.
 
 ### 🔬 K-2 PROD DRIFT ÖLÇÜMÜ KOŞTU — SALT OKUR (2026-08-29, Reader izniyle)
 
@@ -477,6 +531,7 @@ hayalet kırmızı üretir hem GERÇEK bir regresyonu onun içinde gizler.
 | ⏸ **Play listelemesi** | **KUŞAK 3'E PARK EDİLDİ (T9)** — Android kaynak değil, dönüştürülecek eski RN sürümü. Metin API ile yazıldı (200) ama commit **`400 · no data safety declaration`** ile reddedildi ⇒ **canlıda değişiklik YOK** | Sırası gelince: Data Safety formu → sonra metin+IARC. Paket + cevap taslağı `~/.claude/plans/play-listeleme-uyum-paketi.md` |
 | ~~iOS D25~~ | ✅ **RAPOR BAYAT ÇIKTI (2026-08-29 ölçümü)** — iOS silme uçtan uca ÇALIŞIYOR: `UserViewModel:407` önce `DELETE /users/{uid}` çağırıyor, başarılıysa Firebase'i siliyor, düşerse "hiçbir şey silinmedi". Sıra BİLİNÇLİ (2026-08-10 kararı, gerekçesi kodda) | Yapılacak iş YOK. `DELETE /users/me` bir bug düzeltmesi değil, sözleşme sıkılaştırması (kimlik yoldan değil jetondan) |
 | 🔴 **M-2 · migration taban çizgisi** | **YENİ (2026-08-29 ölçümü).** 158 migration var ama zincir **sıfırdan uygulanamıyor**: 143 canlı modelin **23'ünü** hiçbir migration yaratmıyor (`ActiveMission` + tüm `MemoryCore*`). ⚠ **Bugün risk YOK** — prod'da 156 uygulanmış, BLOKLAYAN 0, deploy `pipefail` ile korunuyor | ⚠ **KARAR BENDE, İZİN SENDE** — yetki testi 2. soru (prod verisi) ⇒ ÖLÇÜM karar verir ve karar VERİLDİ: taban çizilecek. Senden istenen tek şey **prod'a yazma izni** (güvenlik çiti). Yazılacak tek şey `_prisma_migrations` tablosuna `migrate resolve --applied` satırlarıdır — **hiçbir oyuncu verisi, hiçbir tablo, hiçbir kolon değişmez**. Tek cümle yeter: *"izin veriyorum"* |
+| 🔴 **K-14 · admin rolü KİMDE olacak** | **YENİ (2026-08-29 ölçümü).** Prod'da `SUPER_ADMIN` taşıyan kullanıcı **0**, `ADMIN` rolü hiç doğmamıştı ⇒ **41 yalnız-admin kapısına bugün hiç kimse giremiyor** (iade · konfigürasyon · katalog). Kod yarısı İNDİ: rol tohuma eklendi + sınıfı kapatan nöbet (4 test · 3 mutasyon) | **Tek cümle yeter:** *"admin rolünü <e-posta> hesabına ver"*. Seviyeyi de seç — önerim **`ADMIN`** (en az yetki), `SUPER_ADMIN` her kapıyı kısa devre yapar. Reçete: `READER_RUNBOOK` → K-14. ⚠ Atama prod yazımıdır, açık onayınla yapılır |
 
 ---
 

@@ -2245,3 +2245,44 @@ denemiyordu: düşen adımı ölçmüyordu. *Yanlışın şekli doğrununkiyle a
 "geçti" demez. `kapi:tamamla` artık ilişki adını ölçülen sözlüğe karşı
 denetliyor ve sözlükte olmayan adı görürse yazmadan önce duruyor.
 
+
+
+---
+
+## 🔒 K-14 · **ADMIN ROLÜ KİMDE OLACAK** (2026-08-29 · sende bekliyor)
+
+### NE
+Oyunun **yönetici yüzeyinin tamamı bugün ulaşılamaz.** Kod 86 yerde `ADMIN`
+rolüne atıf yapıyor ama o rol hiç yaratılmamıştı; üstelik prod'da
+**SUPER_ADMIN rolünü taşıyan kullanıcı da YOK** (ölçüldü: SUPER_ADMIN → 0,
+USER → 69). Yani iade yönetimi, konfigürasyon, katalog gibi 41 yalnız-admin
+kapısına bugün **hiç kimse** giremiyor.
+
+### NİYE SENDE
+Kod tarafı bitti: rol tohuma eklendi, kapılar zaten yazılı, ve bir daha
+sessizce bozulmasın diye nöbet indi. Kalan tek şey **hangi hesabın yönetici
+olacağı** — bu bir kişi kararıdır, ölçüm veremez. Yetki yükseltmesini kendi
+kararımla yapmam güvenlik çitini çiğnemek olurdu.
+
+### ADIM ADIM
+1. **Bana bir hesap söyle** — kendi oyun hesabının e-postası yeter
+   (*"admin rolünü şu hesaba ver"*).
+2. Ben rolü **hangi seviyede** vereceğimizi öneririm ve sen seçersin:
+   · **`ADMIN`** — 41 yönetim kapısı açılır, günlük operasyon için yeterli.
+   · **`SUPER_ADMIN`** — her kapıyı kısa devre yapar (`checkPermission:31`),
+     yani *her şeye* yetkili. Önerim: **`ADMIN`** — en az yetki ilkesi.
+3. Atamayı ben yaparım (tek satır `UserRole`) ve **öncesinde açık onayını**
+   isterim: prod veriye yazma güvenlik çitine tabidir.
+
+### DOĞRULAMA (bende, salt-okur)
+Atamadan sonra rol sayacını yeniden okurum; beklenen:
+`ADMIN → 1 kullanıcı`. Ve bir admin ucu **401/403 yerine 200** dönmeli —
+"rol yazıldı" tek başına kanıt değildir, kapının GERÇEKTEN açıldığı ölçülür.
+
+### BANA NE SÖYLE
+*"Admin rolünü <e-posta> hesabına ver"* — ve `ADMIN` mi `SUPER_ADMIN` mi
+istediğini. Seçmezsen `ADMIN` uygularım.
+
+### ⚠ AYRI BİR ŞEY — KARIŞTIRMA
+`ADMIN_API_SECRET` ile korunan **3 uç** (KPI panosu vb.) bu karardan
+BAĞIMSIZ; onlar bugün de çalışıyor ve rol istemiyor.
