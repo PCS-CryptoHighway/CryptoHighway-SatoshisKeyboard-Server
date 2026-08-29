@@ -30,10 +30,12 @@
 
 ⚠ PR'ın AÇILMASI çakışmayı çözmez; **birleşmesi** çözer. O yüzden:
 
-| Durum | Yapılacak |
-|---|---|
-| PR #3 **birleşti** | `git fetch origin main && git rebase origin/main` → sonra **K-5 · K-6 · K-7** |
-| PR #3 **hâlâ açık** | Refund'a DOKUNMA. Çakışmayan kalem seç: **K-16** (`activeMission` + `mission.service.ts:173` denetim defteri) |
+✅ **PR #3 BİRLEŞTİ** (`5f0e57e`, 2026-08-29 09:41Z) ⇒ çakışma kalktı.
+✅ **K-16 İNDİ** (bekleme sırasında yapıldı).
+
+**SIRADAKİ:**
+1. `git fetch origin main && git rebase origin/main`
+2. Sonra **K-5 · K-6 · K-7** (refund üçlüsü) — her biri koda karşı ÖNCE ölçülür
 
 Ölçüm sırası (her kalemde, kod yazmadan önce): kusuru **koda karşı doğrula**
 — rapor bayat olabilir; bu turda §1.6.1'in 1. maddesi ve K-11'in bir maddesi
@@ -43,10 +45,9 @@ bayat çıktı.
 
 ## GÖREV LİSTESİ
 
-- [ ] **Çakışma kararı** (yukarıda) → sonra K-5 · K-6 · K-7
-- [ ] **K-16** — `activeMission` (4 çağrı) + `mission.service.ts:173` (1 çağrı)
-      `applyMutation` zinciri DIŞINDA ve meta'sız: bugün bilinen çift-mint yok
-      ama bir gün olursa **defterde izi kalmaz** (mutabakat/geri alma yapılamaz)
+- [ ] **rebase → K-5 · K-6 · K-7** (refund üçlüsü)
+- [x] ~~**K-16**~~ ✅ — kapsam raporun **4 katı** çıktı (5 → 18 → **21**, son artışı
+      DERLEYİCİ buldu). `meta` artık zorunlu: deftersiz para hareketi **derlenmiyor**
 - [ ] **Prod drift ölçümü (K-2 kuyruğu)** — aggregate ↔ havuz toplamı
       karşılaştıran **salt-okur** sorgu; onarım koşumu ancak ondan sonra ve
       Reader onayıyla (prod veri mutasyonu)
@@ -58,7 +59,7 @@ bayat çıktı.
 |---|---|---|
 | ~~KUŞAK 0 taslak PR~~ | ✅ **AÇILDI — [PR #3](https://github.com/PCS-CryptoHighway/CryptoHighwayServer/pull/3)** (draft · 5 commit · 23 dosya) | Birleştirmek Reader'ın kararı |
 | ~~GitHub izni~~ | ✅ **VERİLDİ** — klasik PAT `~/.claude/secrets/github-pat` (600). Org OAuth kısıtlaması PAT'ı etkilemiyor: `GET /user` 200 · `GET /repos` 200 | 🔴 **Kalan temizlik:** ilk (sızan) token hâlâ canlı — github.com/settings/tokens → **"Never used"** olanı sil |
-| **Play izni** | ölçüldü: SA jetonu ALIYOR, Play API **403 no permission** | API'yi aç + GCP `cyriptohighway` bağla + `firebase-adminsdk-fbsvc@…`ye "Edit store listing" ver |
+| **Play izni** | ölçüldü (3×): SA jetonu ALIYOR, Play API **403 "caller does not have permission"**. Hata mesajı `SERVICE_DISABLED` DEĞİL ⇒ **API açık, eksik olan konsol yetkisi** | 🔴 **"API access" sayfasında GÖRÜNMEZ** (GCP projesi bağlı değilse listelenmez). Doğru yol: Play Console → **Users and permissions** → **Invite new users** → e-posta `firebase-adminsdk-fbsvc@cyriptohighway.iam.gserviceaccount.com` → app `com.pcs.cryptohighway` → izin **"Edit store listing, pricing & distribution"** |
 | **Play konsol metni** | paket HAZIR | `~/.claude/plans/play-listeleme-uyum-paketi.md` — kopyala-yapıştır |
 | **iOS D25** | sunucu tarafı HAZIR | iOS "Delete Account" düğmesi `DELETE /users/me`'yi çağırmıyor — **başka depo** |
 
@@ -80,6 +81,13 @@ bayat çıktı.
 **ASC KAPANDI:** `ALLOW_WRITE=1 npm run kapi:metadata` → 8/8 HTTP 200
 (yasaklı `[tr] subtitle = Billionaire Simulation` GİTTİ) → `kapi:gonderim`
 → **1.2 `WAITING_FOR_REVIEW`** · `kapi:sapma` **0 sapma**.
+
+### 2026-08-29 · dal `asc-gonderim-kapisi` — K-16
+
+`(bu commit)` **K-16** deftersiz para hareketi artık DERLENMİYOR · 7 test ·
+3 mutasyon · üç `tsc` kapsamı da 0 · süit 2665, 11 kırmızı artmadı.
+🪞 M1 ilk turda yeşil kaldı (mutasyon `meta?` değil VARSAYILAN verdi) —
+nöbet sertleştirildi, iki şekli de arıyor.
 
 ### 2026-08-29 · operasyon (kod dışı)
 
