@@ -268,10 +268,75 @@ bir daha kovalanmasın.)*
 prod'da `migrate resolve --applied` ile işaretlemek) prod migration tablosuna
 yazmak demektir — **Reader onayı ister** ve kendi turunu hak eder.
 
-⇒ **Sıradaki iş:** **§9a'nın beş kritiği** — biri doğrudan **para basıyor**
-(ondalık `qty` defter/cüzdan asimetrisi, `p2p/trade/trade.service.ts:85` +
-`trade.schema.ts:14,22`). Sonra etiketli **K-14** (yetki modeli fiilen ölü;
-çözüldüğü gün **K-10** ve 87 admin yolu AYNI ANDA canlıya çıkar).
+## ✅ §9a-1 İNDİ — ve PLANIN İDDİASI ŞEKİL OLARAK YANLIŞTI (ağırlık 2)
+
+Plan bu kalemi *"ondalık `qty` defter/cüzdan asimetrisi ⇒ **para basıyor**"*
+diye taşıyordu. **Para basma yolu KAPALI ÇIKTI** — `memoryCore.service.ts`
+zaten bir para sözleşmesi taşıyor: **TAAHHÜT** bacakları (reserve ·
+withdraw(BALANCE) · poolTransfer) kesirliyi `p1xTamsayiOlmali` ile
+**400 `P1X_AMOUNT_NOT_INTEGER`** vererek reddediyor.
+
+🔴 **AMA KUSUR GERÇEK — ŞEKLİ BAŞKAYDI, VE ÖLÇÜLDÜ.** `createP2PTrade`
+`qty`yi hiç doğrulamıyordu ve tek bir ticaret **ÜÇ FARKLI miktar** üretiyordu:
+
+| Bacak | Kullandığı miktar |
+|---|---|
+| ödeme | `unitPrice × qty` — **tam**, taahhüt bacağı yuvarlamaz |
+| teslimat | `round(qty)` — **UZLAŞMA** bacağı HALF_UP yuvarlar |
+| emir defteri | `qty` — **kesirli** düşülür |
+
+**Lokal ölçüm (birim fiyat 10, qty 0.5) — çıkarım değil, koşulmuş sayı:**
+
+```
+alıcı bakiye  : 1000 → 996   (net −4)   ← 5 ödedi, değeri 10 olan 1 birim aldı
+satıcı bakiye :  990 → 995   (net +5)
+satıcı rezerv :   10 →   9   (1 birim teslim)
+defter kalan  :   10 →   9.5 (yalnız 0.5 düştü)
+```
+
+⇒ **Üç ayrı kusur, tek kök:**
+1. **Satıcı sessizce %50 kaybediyor** — ve saldırı teklifin rezervi bitene
+   kadar tekrarlanabilir (10 birimlik teklif 50'ye satılır, 100'e değil).
+2. `qty=0.4` ⇒ alıcı **4 öder, HİÇBİR ŞEY almaz** (0.4 → 0 yuvarlanır).
+3. **Defter ile rezerv ayrışıyor** (−0.5 ↔ −1): teklif "açık" görünürken
+   rezervi tükeniyor ⇒ sahibi iptal edemiyor (`releaseFunds` →
+   `INVALID_RELEASE`) ⇒ **fonlar kalıcı kilitli, ÇIKMAZ.**
+
+🔴 **VE BURADA KENDİ CÜMLEMİ DÜZELTİYORUM (ağırlık 2).** Yukarıda *"satıcı
+sessizce kaybediyor"* diye YAZDIM — **bugün için yanlış.** Ölçüldü:
+`/offers` ve `/trades` **yalnız `LFA_ONLY_LAUNCH=false` iken monteli**
+(`app.ts:251`) ve bayrak **varsayılan olarak AÇIK** (yalnız env açıkça
+`'false'` derse kapanır — gerekçesi kodda: *"env tanımsız/yanlış değerdeyse
+P2P yanlışlıkla canlıya çıkmaz"*). Prod'da §4j ölçümü **5/5 uç 404** demişti.
+Ve `createP2PTrade`in tek çağıranı kendi controller'ı — başka yol YOK.
+
+⇒ **Kusur GERÇEK ama BUGÜN CANLI DEĞİL.** Doğru cümle: *bayrağın açıldığı gün
+canlı olurdu.* Bu ayrım ağırlık merdiveninde bir kova değiştirir — **sessiz
+kayıp (1)** değil, **açılış-günü engeli**. Kalemi yine de kapattım çünkü
+maliyeti bir şema satırıydı ve kapanmasaydı flip gününde ilk gün sömürülürdü;
+ama sıralamayı bu gerçeğe göre düzeltiyorum (aşağıda).
+
+**Düzeltme giriştedir, yuvarlama DEĞİL:** P2P ticareti **YENİ bir taahhüttür**
+ama teslimatı uzlaşma bacağından geçtiği için kapıyı atlıyordu. `qty` artık
+**pozitif tam sayı** olmak zorunda; uzlaşma bacaklarına DOKUNULMADI, yani kapı
+öncesi kesirli kayıtlar hâlâ kapanabilir (çıkmaz yasak).
+
+**Nöbet:** `tests/p2p/ticaret-miktari-tamsayi.test.ts` — **6 test · 3 mutasyon**.
+⚠ Bu para yüzeyinin **hiç testi yoktu** (`tests/p2p/` dizini bile yoktu).
+⚠ Ve nöbet HTTP kenarını AYRI çiviliyor: istek şeması ile komut şeması iki
+ayrı yerde yaşıyor ve bir gün ayrışabilir — M3 tam olarak onu ölçüyor.
+
+⇒ **SIRA DÜZELTİLDİ — ölçüm kovayı değiştirdi.** §9a'nın kalan dördü
+(`fillP2POffer` lost-update · guard'ın tx DIŞINDA olması · `cancelP2POffer`
+çift iade · barter iki-kilit değişimi) **aynı kapının arkasında**: hepsi
+`LFA_ONLY_LAUNCH` ile karanlıkta. Yani *"4 canlı kritik"* değil, **4
+açılış-günü engeli**.
+
+⇒ **Sıradaki iş bu yüzden K-14** — o **BUGÜN CANLI**: `ADMIN` rolü hiç
+yaratılmıyor, `'ADMIN'` literali 137 satırda, **87 admin kapısı ulaşılamaz**.
+⚠ Ve tek başına kapatılamaz: çözüldüğü gün **K-10** (cascade ile
+Purchase+Refund geçmişini silme) ve o 87 yol AYNI ANDA canlıya çıkar ⇒ ikisi
+aynı turda iner. Ardından §9a'nın kalan dördü, flip'ten ÖNCE.
 
 ### 🔬 K-2 PROD DRIFT ÖLÇÜMÜ KOŞTU — SALT OKUR (2026-08-29, Reader izniyle)
 
