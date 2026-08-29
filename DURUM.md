@@ -32,10 +32,41 @@
 (O-2·O-3·O-4·O-5·O-6) ya da **bayat çıktı** (O-7).
 
 Sıradaki iş kolu Reader'ın vereceği brief ya da imlecin askıdaki kalemi.
-Kuyrukta duran ve **kod tarafı hazır** olan tek kalem:
-**Prod drift ölçümü (K-2 kuyruğu)** — aggregate ↔ havuz toplamını
-karşılaştıran **salt-okur** sorgu. Onarım koşumu prod veri mutasyonudur ve
-**Reader onayı ister**.
+✅ **K-2 prod drift ölçümü KOŞTU** (aşağıda, salt-okur). Geriye yalnız
+**onarım kararı** kaldı ve o Reader'ın — prod veri mutasyonu.
+
+### 🔬 K-2 PROD DRIFT ÖLÇÜMÜ KOŞTU — SALT OKUR (2026-08-29, Reader izniyle)
+
+Prod'a **hiçbir dosya yazılmadı** (program `node --eval` argümanı olarak
+geçti), **hiçbir satır güncellenmedi**. Aritmetik `Prisma.Decimal` ile —
+değerler `Number` güvenli aralığının sınırında (8.8e15).
+
+**69 `MemoryCore` satırının 21'i sapmış.** Ve tek bir aile değil, ÜÇ:
+
+| Aile | Satır | Ne | Onarım güvenliği |
+|---|---|---|---|
+| **① AYRIM BOZUK, TOPLAM KORUNMUŞ** | **4** | `agg(B+R) == Σhavuz(B+R)` — kusur yalnız bakiye/rezerv ayrımını bozmuş | ✅ **GÜVENLİ** — para yaratmaz/yok etmez |
+| **② SEED/TEST HESABI** | **12** | hepsi 2026-04-13 kaydı, **0 işlem**, tam **3000** — `MemoryCore.p1xBalance` şemada `@default(3000)` ama havuz satırları 0 ile yazılmış | ⚪ oyuncu parası DEĞİL |
+| **③ GERÇEK ARTIK** | **5** | `decided` 190.939 · `reader` 28.677.442 · `decision` 43.043.642 · `ilkusta` 72.000.000 · `decide` 108.000.000 | 🔴 **READER KARARI** — gerçek yaratım |
+
+**Gerçek hesaplardaki toplam artık: 251.912.023 P1X.**
+⚠ Mertebeyi kaybetme: `decision`'ın bakiyesi 8,86e15; 43M artık onun
+**%0,0000005'i**. Asıl büyük sayı artık değil, **yanlış sınıflandırma**:
+4,5e15 P1X `p1xBalance`ta duruyor, oysa `p1xReserved`ta olmalıydı.
+
+🔴 **VE ÖLÇÜM BİR ŞEYİ DE DOĞRULADI: SIZINTI DURMUŞ.** İki koşum arasında
+`ilkusta` aktif oynadı ve aggregate'i **+668.603.233.758** değişti — ama
+**sapması BİREBİR aynı kaldı** (ΔB 465.412.780.737.237). Yani `5e35d31`
+düzeltmesi prod'da tutuyor; birikmiş fark **donmuş**, büyümüyor.
+
+**ÖNERİ (karar senin, prod veri mutasyonu):**
+1. **① (4 satır)** — şimdi onarılabilir, değer-nötr olduğu ÖLÇÜLDÜ.
+2. **② (12 satır)** — test hesabı; onarım kozmetik, oyuncu etkisi sıfır.
+3. **③ (5 satır)** — artığı sıfırlamak o hesapların gösterilen bakiyesini
+   düşürür. Beşi de senin/ekibin hesabı görünüyor (13k–24k işlem).
+   Karar senin; ben yazmam.
+
+---
 
 ### 🔬 O-7 BAYAT ÇIKTI — kanıtıyla (2026-08-29)
 
@@ -112,9 +143,8 @@ hayalet kırmızı üretir hem GERÇEK bir regresyonu onun içinde gizler.
 - [x] ~~**O-7**~~ ✅ **BAYAT** (yukarıda, kanıtıyla) — yapılacak iş yok
 - [x] ~~**K-16**~~ ✅ — kapsam raporun **4 katı** çıktı (5 → 18 → **21**, son artışı
       DERLEYİCİ buldu). `meta` artık zorunlu: deftersiz para hareketi **derlenmiyor**
-- [ ] **Prod drift ölçümü (K-2 kuyruğu)** — aggregate ↔ havuz toplamı
-      karşılaştıran **salt-okur** sorgu; onarım koşumu ancak ondan sonra ve
-      Reader onayıyla (prod veri mutasyonu)
+- [x] ~~**Prod drift ölçümü (K-2 kuyruğu)**~~ ✅ **KOŞTU** (salt-okur) —
+      21/69 satır sapmış, ÜÇ aile, sızıntı DURMUŞ. Onarım kararı Reader'da
 - [ ] O-2 · O-3 · O-4 · O-5 · O-6 · O-7 (orta bulgular, rapor 08 §2)
 
 ## 🔴 READER'IN ELİNDE (kod bunları bekler)
