@@ -122,6 +122,35 @@ projenin beynini sohbetten çıkarıp diske gömer.
 
 ---
 
+## T9 — ÖNCELİK: iOS + BACKEND · Android SONRA
+
+**HÜKÜM:** *"Tamam sen once ios a odaklan IOS ve Back end tamamlandiktan
+sonra Andriodi gelistiricez android bizim kaynagimiz degil donusturulmesi
+gereken eski bir surum biliyorsun di mi?"*
+ve: *"sunucuyu backendi ve IOS u bozma yani"*
+
+**TEŞHİS:** Play/Android işine fazla girmiştim. Kullanıcı sırayı netleştirdi
+ve bir de **çerçeveyi** düzeltti: Android bir hedef değil, **dönüştürülecek
+eski bir RN sürümü**. Yani oradaki listeleme/uyum kalemleri bir "eksik"
+değil, henüz sırası gelmemiş bir **borç**.
+
+⚠ Ve ikinci cümle bir SINIRDIR: iOS/backend'i bozma. Android tarafında
+yapılan hiçbir şey bu ikisinin davranışını değiştirmemeli.
+
+**YAPILAN:** Play işi DURDURULDU. Canlıda değişiklik YOK — listeleme metni
+API ile yazılmıştı ama commit `400 · This app has no data safety
+declaration` ile REDDEDİLDİ; taslak edit commit edilmeden ölür. Sunucu
+koduna Play işi hiç dokunmadı. Ölçüm kaybolmasın diye bulgu
+`~/.claude/plans/play-listeleme-uyum-paketi.md`'ye yazıldı ve **Kuşak 3'e**
+park edildi.
+
+🔬 **VE BU TURDA RAPORUN LİSTELEMEDİĞİ BİR ÖN KOŞUL ÖLÇÜLDÜ:** Play,
+**Data Safety** formu doldurulmadan HİÇBİR listeleme güncellemesini kabul
+etmiyor. Yani `Learn` · `risk-free` · `leverage` ihlalleri o form dolana
+kadar canlı kalır — ve bu bir sıra meselesi değil bir KAPI.
+
+---
+
 # 🚫 YASAKLAR — reddedilenler, bir daha denenmez
 
 | # | Yasak | Kaynak / bedel |
@@ -138,6 +167,8 @@ projenin beynini sohbetten çıkarıp diske gömer.
 | 10 | **`main`/`master`'a push · force-push · merge** | Kuşak disiplini |
 | 11 | **Ultimate içeriğini yeniden açmak** | DONMUŞ; 10M teklifi Reader kararı |
 | 12 | **Bayat kalemi kovalamak** | Bu planın kayıtlı **en pahalı** kusuru — dokunmadan önce koda ÖLÇ |
+| 13 | **Android/Play işine sıra gelmeden girmek** | Android **kaynak değil**, dönüştürülecek eski RN sürümü — Kuşak 3. Önce iOS + backend tamamlanır (T9) |
+| 14 | **Android işi uğruna sunucu/backend/iOS davranışını değiştirmek** | Reader'ın birebir sınırı: *"sunucuyu backendi ve IOS u bozma"* |
 
 # 🛡 DOKUNULMAZLAR — beğenilenler, sonraki hiçbir değişiklik bozamaz
 

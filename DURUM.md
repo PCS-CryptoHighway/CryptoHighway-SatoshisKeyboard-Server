@@ -6,6 +6,10 @@
 > taşınır, yeni `SONRAKİ ADIM` yazılır. Güncellenmemiş DURUM.md = bitmemiş iş.
 > Çalışma dizini: bir **git worktree** (`.claude/worktrees/kusak-0`), dal
 > `asc-gonderim-kapisi`. `main`e push YOK.
+>
+> 🔴 **ÖNCELİK (T9, Reader):** **iOS + BACKEND önce.** Android/Play sıraya
+> girmez — kaynak değil, dönüştürülecek eski bir RN sürümü (Kuşak 3). Ve
+> sınır birebir: *"sunucuyu backendi ve IOS u bozma"*.
 
 ---
 
@@ -50,8 +54,8 @@
 |---|---|---|
 | ~~KUŞAK 0 taslak PR~~ | ✅ **AÇILDI — [PR #3](https://github.com/PCS-CryptoHighway/CryptoHighwayServer/pull/3)** (draft · 5 commit · 23 dosya) | Birleştirmek Reader'ın kararı |
 | ~~GitHub izni~~ | ✅ **VERİLDİ** — klasik PAT `~/.claude/secrets/github-pat` (600). Org OAuth kısıtlaması PAT'ı etkilemiyor: `GET /user` 200 · `GET /repos` 200 | 🔴 **Kalan temizlik:** ilk (sızan) token hâlâ canlı — github.com/settings/tokens → **"Never used"** olanı sil |
-| **Play izni** | ölçüldü (3×): SA jetonu ALIYOR, Play API **403 "caller does not have permission"**. Hata mesajı `SERVICE_DISABLED` DEĞİL ⇒ **API açık, eksik olan konsol yetkisi** | 🔴 **"API access" sayfasında GÖRÜNMEZ** (GCP projesi bağlı değilse listelenmez). Doğru yol: Play Console → **Users and permissions** → **Invite new users** → e-posta `firebase-adminsdk-fbsvc@cyriptohighway.iam.gserviceaccount.com` → app `com.pcs.cryptohighway` → izin **"Edit store listing, pricing & distribution"** |
-| **Play konsol metni** | paket HAZIR | `~/.claude/plans/play-listeleme-uyum-paketi.md` — kopyala-yapıştır |
+| ~~Play izni~~ | ✅ **VERİLDİ** — yoklama `403` → `404` (erişim açık) | — |
+| ⏸ **Play listelemesi** | **KUŞAK 3'E PARK EDİLDİ (T9)** — Android kaynak değil, dönüştürülecek eski RN sürümü. Metin API ile yazıldı (200) ama commit **`400 · no data safety declaration`** ile reddedildi ⇒ **canlıda değişiklik YOK** | Sırası gelince: Data Safety formu → sonra metin+IARC. Paket + cevap taslağı `~/.claude/plans/play-listeleme-uyum-paketi.md` |
 | **iOS D25** | sunucu tarafı HAZIR | iOS "Delete Account" düğmesi `DELETE /users/me`'yi çağırmıyor — **başka depo** |
 
 ---
