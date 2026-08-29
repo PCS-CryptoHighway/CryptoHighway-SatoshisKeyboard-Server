@@ -1,0 +1,34 @@
+{
+  "adimlar": [
+    {
+      "ad": "iptal",
+      "id": "6c963715-059f-4bee-8c8f-961bd1184e5c",
+      "status": 200
+    },
+    {
+      "ad": "yeni-gonderim",
+      "status": 201,
+      "id": "79004a78-4d5a-43a5-9293-1de6d42b9407"
+    },
+    {
+      "ad": "kalemler",
+      "toplam": 14,
+      "basarisiz": [
+        "sürüm 1.2: HTTP 409 · The provided entity includes an unknown relationship — 'appStoreVersions' is not a relationship on the resource 'reviewSubmissionItems'",
+        "com.cryptohighway.gold_tier_1: HTTP 409 · The provided entity includes an unknown relationship — 'inAppPurchaseV2' is not a relationship on the resource 'reviewSubmissionItems'",
+        "com.cryptohighway.gold_tier3: HTTP 409 · The provided entity includes an unknown relationship — 'inAppPurchaseV2' is not a relationship on the resource 'reviewSubmissionItems'",
+        "com.cryptohighway.gold_tier2: HTTP 409 · The provided entity includes an unknown relationship — 'inAppPurchaseV2' is not a relationship on the resource 'reviewSubmissionItems'",
+        "com.cryptohighway.pack.starter099: HTTP 409 · The provided entity includes an unknown relationship — 'inAppPurchaseV2' is not a relationship on the resource 'reviewSubmissionItems'",
+        "com.cryptohighway.pack.founder: HTTP 409 · The provided entity includes an unknown relationship — 'inAppPurchaseV2' is not a relationship on the resource 'reviewSubmissionItems'",
+        "com.cryptohighway.pack.hpremium.s1: HTTP 409 · The provided entity includes an unknown relationship — 'inAppPurchaseV2' is not a relationship on the resource 'reviewSubmissionItems'",
+        "com.cryptohighway.pack.hpremium.s2: HTTP 409 · The provided entity includes an unknown relationship — 'inAppPurchaseV2' is not a relationship on the resource 'reviewSubmissionItems'",
+        "com.cryptohighway.pack.hpremium.s3: HTTP 409 · The provided entity includes an unknown relationship — 'inAppPurchaseV2' is not a relationship on the resource 'reviewSubmissionItems'",
+        "com.cryptohighway.pack.starter: HTTP 409 · The provided entity includes an unknown relationship — 'inAppPurchaseV2' is not a relationship on the resource 'reviewSubmissionItems'",
+        "com.cryptohighway.sub.basic: HTTP 409 · The provided entity includes an unknown relationship — 'subscription' is not a relationship on the resource 'reviewSubmissionItems'",
+        "com.cryptohighway.sub.premium: HTTP 409 · The provided entity includes an unknown relationship — 'subscription' is not a relationship on the resource 'reviewSubmissionItems'",
+        "com.cryptohighway.sub.pro: HTTP 409 · The provided entity includes an unknown relationship — 'subscription' is not a relationship on the resource 'reviewSubmissionItems'",
+        "com.cryptohighway.sub.ultimate: HTTP 409 · The provided entity includes an unknown relationship — 'subscription' is not a relationship on the resource 'reviewSubmissionItems'"
+      ]
+    }
+  ]
+}
