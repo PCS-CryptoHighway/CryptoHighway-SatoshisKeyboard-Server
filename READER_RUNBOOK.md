@@ -404,9 +404,26 @@ altında** ve onay gelir gelmez yazılmalı:
 · 🔴 **AMA `[tr] subtitle` HÂLÂ `Billionaire Simulation`** — Reader'ın 24
   yasak listesindeki ifade, canlı, **Türkçede**. Acil olan bu.
 · Fark **6 değil 8 alan** (iki `description` da sapıyor).
-· `asc-apply-metadata.ts` kuru koşumu: **şimdi yazılabilir 0 · inceleme
-  bitince 8**. Yani bu kalem BENDE DEĞİL, **APPLE'DA** — onay/ret gelene
-  kadar hiçbir el onu yazamaz.
+· ~~`asc-apply-metadata.ts` kuru koşumu: **şimdi yazılabilir 0 · inceleme
+  bitince 8**. Yani bu kalem BENDE DEĞİL, **APPLE'DA**.~~
+  🔴 **BU SATIR 2026-08-29'DA TERSİNE DÖNDÜ — YENİDEN ÖLÇÜLDÜ:**
+  `npm run kapi:metadata` → **`sürüm 1.2 · state=DEVELOPER_REJECTED 🔓
+  düzenlenebilir`** → **`8 fark · şimdi yazılabilir 8 · inceleme bitince 0`**.
+  Sürüm incelemeden düştüğü için **sekiz alanın sekizi de ŞU AN yazılabilir**
+  — `[tr] subtitle = Billionaire Simulation` dahil (Reader'ın 24 yasak
+  listesindeki ifade, canlı, Türkçede).
+
+🔴🔴 **VE BURADA BİR SIRA TUZAĞI VAR — İKİ KOMUTUN SIRASI PARAYA MAL OLUR:**
+
+```
+DOĞRU:   npm run kapi:metadata   →   sonra   npm run kapi:gonderim
+YANLIŞ:  npm run kapi:gonderim   →   sonra   npm run kapi:metadata   ← pencere KAPANIR
+```
+
+Gönderim komutu sürümü incelemeye sokar; inceleme başladığı an düzenlenebilir
+alan sayısı **8 → 0** olur ve `Billionaire Simulation` **bir inceleme
+döngüsü boyunca daha canlı kalır**. İki komut da tek başına doğru görünür;
+yanlış olan **sıradır** ve hiçbir hata mesajı vermez.
 
 🔴 **NEDEN ACİL — İKİ SEBEP:**
 
@@ -1898,7 +1915,7 @@ devraldığım kalemleri yönlendiriyorum, **kendi ürettiklerimi yönlendirmiyo
 | Kalem | Ölçüm | Gerçek sahibi |
 |---|---|---|
 | ASC **TR ekran görüntüleri** | 6 kare **diskte HAZIR** (1320×2868) · ASC **409 "Can't Create Screenshot Set while In Review"** (2026-08-15 kaydı) · komut yazılı | 🔴 **APPLE** — sende değil. Yanlış yazmışım |
-| ASC **metadata (8 alan)** | `asc-apply-metadata` kuru koşumu: **şimdi yazılabilir 0 · inceleme bitince 8** | 🔴 **APPLE** — sende değil |
+| ASC **metadata (8 alan)** | 🔴 **TERSİNE DÖNDÜ 2026-08-29:** `npm run kapi:metadata` → `DEVELOPER_REJECTED 🔓 düzenlenebilir` · **şimdi yazılabilir 8 · inceleme bitince 0** | 🔴 **SENDE — ve GÖNDERİMDEN ÖNCE** (`ALLOW_WRITE=1 npm run kapi:metadata`; sonra `kapi:gonderim`. Ters sıra pencereyi kapatır) |
 | **1.2 `WAITING_FOR_REVIEW`** | inceleme kuyruğu | **KİMSEDE DEĞİL** |
 | **`PHOTON_ENABLED`** | iOS istemcisi **YOK** (`.swift`te `/photon` çağıran dosya 0) | 🔒 **BEN TUTUYORUM** — *yüzeysiz uç açılmaz*, kendi kuralım |
 | **`CLASH_ENABLED`** | build 253'te Clash **0 dosya** ⇒ reviewer etkilenmez · iOS sabiti kapalı ⇒ tek başına flip **görünür bir şey değiştirmez** · mod tam, sıralama musluğu kapalı | ⚠ **BENDE — ama PROD YAZIMI**, onayın gerekiyor |
