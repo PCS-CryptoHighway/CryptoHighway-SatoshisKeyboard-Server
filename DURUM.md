@@ -416,10 +416,37 @@ guard'ın `where` içinde olduğunu ve hesaplanmış kalanın dışarıda yazıl
 etmesin, ve çapa **sembol** (satır numarası değil). **6 test · 3 mutasyon** —
 üçü de kırıyor, M1 dahil.
 
-⇒ **Sıradaki iş:** §9a'nın kalan ikisi (`cancelP2POffer` çift iade · barter
-iki-kilit son-saniye değişimi) — ikisi de `LFA_ONLY_LAUNCH` arkasında, yani
-**açılış-günü engeli**. Sonra raporun etiketli kalanları: K-1 · K-4 · K-9 ·
-K-14b · K-15.
+## ✅ §9a-3 İNDİ — iptal rezervi İKİ KEZ geri veriyordu
+
+**Kusur:** `cancelP2POffer` oku-sonra-yaz'dı — `findUnique` (status OPEN mı) →
+`releaseFunds` → `update({ status: 'CANCELLED' })`. İki eşzamanlı iptal İKİSİ DE
+`OPEN` okur ve İKİSİ DE iade eder ⇒ rezerv **bir kez düşmüş, iki kez geri
+verilmiş** olur.
+
+🔴 **VE BURADA `MemoryCore` KİLİDİ KORUMUYOR — §9a-2'nin AKSİNE.** Kilit
+`releaseFunds`ın İÇİNDE alınıyor, yani teklif okumasından **sonra**: ikinci
+istek kilitte bekler, açılınca **bayat anlık görüntüyle** devam eder ve yeniden
+iade eder. *Kilit yarışı serileştirir ama KARARI DEĞİŞTİRMEZ* — iki kalem yan
+yana durduğu için bu ayrım artık defterde yazılı.
+
+⚠ **Zarar "iki kez iade" ile bitmiyor:** ikinci iade ancak sahibin **başka**
+tekliflerinden rezerv varsa geçer — parayı o teklifin teminatından çeker. O
+teklif sonra ne doldurulabilir ne iptal edilebilir (`INVALID_RELEASE`) ⇒ çıkmaz.
+
+⇒ Durum geçişi artık **koşullu ve transaction'ın İLK yazısı**
+(`updateMany` + `status:'OPEN'` + `ownerId`), kanonik desen: `daily-return`
+claim'i · §9b-1 dağıtım sahiplenmesi. Kazanan tek olur; miktarlar ondan
+**sonra** okunur, çünkü artık kimse `OPEN` göremez — `fillP2POffer` de
+dolduramaz (o da `OPEN` şartı arıyor).
+
+**Nöbet:** `tests/p2p/iptal-cift-iade.test.ts` — **5 test · 3 mutasyon**.
+⚠ Ve §9a-2'nin dersi burada **önceden** uygulandı: davranış testinin yarış
+penceresine ulaşamayabileceği bilindiği için aynı değişmez **yapısal** olarak da
+çivilendi (sahiplenme `updateMany` mi · koşul `where`de mi · `releaseFunds`tan
+ÖNCE mi). M1 (eski oku-sonra-yaz) tam olarak o iddiayı kırıyor.
+
+⇒ **Sıradaki iş:** §9a'nın son kalemi — **barter iki-kilit son-saniye
+değişimi**. Sonra raporun etiketli kalanları: K-1 · K-4 · K-9 · K-14b · K-15.
 
 ### 🔬 K-2 PROD DRIFT ÖLÇÜMÜ KOŞTU — SALT OKUR (2026-08-29, Reader izniyle)
 

@@ -142,13 +142,46 @@ export const cancelP2POffer = async (id: string, userId: string) => {
   try {
     logger.debug('cancelP2POffer.start', { offerId: id });
     return await prisma.$transaction(async tx => {
-      const offer = await tx.p2POffer.findUnique({ where: { id } });
-      if (!offer || offer.status !== 'OPEN') {
-        throw new HttpError(404, 'OFFER_NOT_FOUND');
-      }
-      if (offer.ownerId !== userId) {
+      /**
+       * 🔴 §9a-3 · SAHİPLENME TRANSACTION'IN İLK YAZISIDIR (2026-08-29).
+       *
+       * ESKİ HÂL: `findUnique` (status OPEN mı) → `releaseFunds` → `update`.
+       * İki eşzamanlı iptal İKİSİ DE `OPEN` okur ve İKİSİ DE iade eder ⇒
+       * **rezerv bir kez düşmüş, iki kez geri verilmiş** olur.
+       *
+       * ⚠ VE BURADA `MemoryCore` KİLİDİ KORUMUYOR — `fillP2POffer`ın aksine.
+       * Kilit `releaseFunds`ın İÇİNDE alınıyor, yani teklif okumasından SONRA:
+       * ikinci istek kilitte bekler, açılınca **bayat `offer` anlık görüntüsüyle**
+       * devam eder ve yeniden iade eder. Kilit yarışı serileştirir ama
+       * KARARI DEĞİŞTİRMEZ ([[feedback_koruma_zamanlamaya_birakilmaz]]).
+       *
+       * ⚠ Zarar "iki kez iade" ile bitmiyor: ikinci iade ancak sahibin BAŞKA
+       * tekliflerinden rezerv varsa geçer — yani parayı **başka bir teklifin
+       * teminatından** çeker. O teklif sonra ne doldurulabilir ne iptal
+       * edilebilir (`INVALID_RELEASE`) ⇒ çıkmaz.
+       *
+       * ⇒ Durum geçişi **koşullu ve İLK** yazı (kanonik desen: `daily-return`
+       *   claim'i · §9b-1 dağıtım sahiplenmesi). Kazanan tek olur; miktarlar
+       *   ondan SONRA okunur, çünkü artık kimse `OPEN` göremez.
+       */
+      const sahiplenme = await tx.p2POffer.updateMany({
+        where: { id, status: 'OPEN', ownerId: userId },
+        data: { status: 'CANCELLED' },
+      });
+
+      if (sahiplenme.count === 0) {
+        // Ayrım yalnız kaybedende yapılır — mutlu yolda fazladan sorgu yok.
+        const mevcut = await tx.p2POffer.findUnique({ where: { id } });
+        if (!mevcut || mevcut.status !== 'OPEN') {
+          throw new HttpError(404, 'OFFER_NOT_FOUND');
+        }
         throw new HttpError(403, 'FORBIDDEN');
       }
+
+      // Sahiplenme kazanıldı: bu satırı artık başka kimse iptal edemez ve
+      // `fillP2POffer` de dolduramaz (o `status: 'OPEN'` şartı arıyor).
+      const offer = await tx.p2POffer.findUniqueOrThrow({ where: { id } });
+
       // Tüketilmemiş rezervi sahibe İADE et. createP2POffer totalQty'yi reserve eder;
       // her offchain trade owner'ın RESERVED'ından qty düşürür (transferOneToOneFunds
       // source=RESERVED). Cancel'da kalan (remainingQty + pendingQty) reserved hâlâ
@@ -167,10 +200,10 @@ export const cancelP2POffer = async (id: string, userId: string) => {
           },
         );
       }
+
       return tx.p2POffer.update({
         where: { id },
         data: {
-          status: 'CANCELLED',
           remainingQty: new Prisma.Decimal(0),
           pendingQty: new Prisma.Decimal(0),
         },
