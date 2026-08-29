@@ -789,11 +789,61 @@ taban `parseInt 0 · katı desen 1/1` diyor ve her mutasyon **tam doğru sayıy�
 oynatıyor. *Aynı dersi bugün K-4'te de almıştım — harness'ın kendisi de bir
 nöbettir ve o da doğrulanmalıdır.*
 
-⇒ **Sıradaki iş:** §4'ün son kalemi — **Google Pub/Sub gövde doğrulaması**
-(`packageName` kontrol edilmiyor; kaynak doğrulaması query-string'deki
-paylaşılan sır — access-log'a düşer — ve **sabit-zamanlı değil**).
-⚠ Android T9 ile KUŞAK 3'e park edilmiş; kalemin canlı maruziyeti önce
-ölçülecek.
+## ✅ G-4 İNDİ — §4 GÜVENLİK KOVASI KAPANDI
+
+**Google Pub/Sub kapısı — üç kusur, üçü de aynı yolda.**
+
+🔴 **① SESSİZ DÜŞÜŞ GÖRÜNMEZDİ (asıl bulgu, raporda yoktu).** Sır tanımlı
+değilse ya da eşleşmezse handler `200 { ok: true }` döndürüyor ve **hiçbir iz
+bırakmıyordu**. Pub/Sub 2xx'i **ACK** sayar ⇒ bildirim **bir daha
+gönderilmez**. ⚠ Prod ölçümü (salt-okur): **`GOOGLE_PUBSUB_SECRET` tanımlı
+değil** ⇒ bugün her Google bildirimi **sessizce yutuluyor**. Android **parkta**
+olduğu için kayıp YOK; ama açıldığı gün abonelik yenileme/iade olayları
+**görünmeden** kaybolurdu — **K-7'nin birebir aynı sınıfı**.
+⇒ İki sebep **ayrı adla** loglanıyor: *"yapılandırma eksik"* ile *"çağıran
+reddedildi"* aynı şey değildir; tek ada indirgemek açılış günü teşhisini
+imkânsız kılardı.
+
+**② Karşılaştırma sabit-zamanlı değildi** (`!==` erken çıkar) ⇒
+`crypto.timingSafeEqual`. Uzunluk farkı fonksiyonu fırlattığı için önce uzunluk
+eşitliği bakılıyor.
+
+**③ `packageName` hiç denetlenmiyordu** — tipte vardı, okunmuyordu: geçerli
+token taşıyan bir çağıran **başka bir uygulamanın** bildirimini gönderebilirdi.
+⚠ Beklenen değer **uydurulmadı**: `google.adapter.ts`in Play API çağrılarında
+kullandığı **aynı sabit** dışa açıldı (`GOOGLE_PACKAGE_NAME`). İkinci bir kopya
+bir gün ayrışacak iki gerçek üretirdi.
+
+⚠ **Query-string desteği KALDIRILMADI**, yalnız başlık **öncelikli** yapıldı:
+Pub/Sub push URL'si bugün öyle yapılandırılmış olabilir ve tek taraflı kesmek
+canlı bir hattı **sessizce koparırdı**. Geçiş, Android açılışının yanına yazılı
+bir adım. ⚠ Ve sır **loglanmıyor** — yalnız uzunluk ve kaynak (başlık/query).
+
+**Nöbet:** `tests/subscription/google-webhook-kapisi.test.ts` — **6 test ·
+4 mutasyon**.
+
+🪞 **VE DİAGNOSTİĞİMİ ÜÇÜNCÜ KEZ DÜZELTTİM.** M1'in durum satırı
+`timingSafeEqual`ın **tanımını** sayıyordu; mutasyon **çağrı yerini**
+değiştirdiği için sayı `1 → 1` kalıyor, yani **ayırt etmiyordu**. Çağrı yerine
+çevrildi: artık `1 → 0`. *Bugün üçüncü kez aynı sınıf* — harness'ın kendisi de
+bir nöbettir ve her seferinde **gerçekten ayırt ettiği** doğrulanmalıdır.
+
+### 📊 §4 GÜVENLİK KOVASI — KAPANIŞ
+
+| | Ne | Bugünkü maruziyet |
+|---|---|---|
+| **G-1** | toplu liste PII döküyordu (yanıtta **ve** log'da) | uç **403**; `SUPER_ADMIN` verilirse aynı gün canlı |
+| **G-2** | satın alma kullanıcıya bağlanmıyordu | **canlıydı** — hırsız önce davranırsa kazanıyordu |
+| **G-3** | bozuk `APPLE_APP_ID` → `NaN` → her bildirim reddedilir | inert (sandbox + değer dolu) |
+| **G-4** | Google kapısı: sessiz düşüş · zamanlama · `packageName` | inert (sır tanımsız, Android parkta) |
+
+**4 commit · 21 test · 13 mutasyon.** ⚠ Ve kovanın ortak dersi: **dördünde de
+"bugün canlı mı" sorusu ağırlığı değiştirdi** — biri canlıydı, üçü **açılış
+günü kapısı**. Kova "4 güvenlik açığı" değil, **1 canlı + 3 kurulu tehlike**.
+
+⇒ **Sıradaki iş:** rapor 08'in kalan etiketsiz kovaları — **§3 düşük** ·
+**§6 eksikler (test kapsamı)** · **§7 bozuk yapılar / ölü kod**. Ve **K-1**
+(mühürlü, kendi turu).
 
 ### 🔬 K-2 PROD DRIFT ÖLÇÜMÜ KOŞTU — SALT OKUR (2026-08-29, Reader izniyle)
 

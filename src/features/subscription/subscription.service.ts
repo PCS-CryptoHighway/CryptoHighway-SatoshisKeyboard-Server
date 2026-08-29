@@ -5,6 +5,7 @@ import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import prisma from '../../core/config/db';
 import storeProviderService from '../store-provider';
+import { GOOGLE_PACKAGE_NAME } from '../store-provider/google.adapter';
 import {
   verifyAndDecodeNotification,
   verifyAndDecodeTransaction,
@@ -361,6 +362,24 @@ export const processGoogleWebhook = async (body: GooglePubSubBody) => {
   try {
     const dataBuffer = Buffer.from(body.message.data, 'base64');
     const dataJson = JSON.parse(dataBuffer.toString('utf-8')) as GoogleSubscriptionNotification;
+
+    // 🔴 G-4 · PAKET ADI DOĞRULANIR (2026-08-30).
+    //
+    // `packageName` bu tipte ZATEN vardı ama hiçbir yerde okunmuyordu: geçerli
+    // bir token taşıyan bir çağıran, BAŞKA bir uygulamanın paketine ait bir
+    // bildirim gönderebilirdi ve sunucu onu kendi aboneliklerimiz sanardı.
+    // Token tek savunmayken bu, derinlemesine savunmanın eksik katmanıydı.
+    //
+    // ⚠ Beklenen değer UYDURULMADI: `google.adapter.ts`in Play API çağrılarında
+    // kullandığı AYNI sabit okunuyor (`GOOGLE_PACKAGE_NAME`). İkinci bir kopya
+    // yazmak, bir gün ayrışacak iki gerçek üretirdi.
+    if (dataJson.packageName && dataJson.packageName !== GOOGLE_PACKAGE_NAME) {
+      logger.error('google.webhook.package_mismatch', {
+        beklenen: GOOGLE_PACKAGE_NAME,
+        gelen: dataJson.packageName,
+      });
+      return;
+    }
 
     const { subscriptionNotification } = dataJson;
     if (!subscriptionNotification) return;
