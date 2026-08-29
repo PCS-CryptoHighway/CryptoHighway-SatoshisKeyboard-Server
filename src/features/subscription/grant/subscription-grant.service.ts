@@ -243,3 +243,155 @@ async function applyGrantContent(
     await addUserItemByCode(tx, userId, line.itemCode, line.quantity, line.level);
   }
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// K-3 · CLAWBACK — iade edilen abonelik grant'ı GERİ ALINIR (2026-08-29)
+//
+// ═══ KAPATILAN KUSUR (rapor 08 §K-3 — "EN AĞIR ekonomi bulgusu") ══════════
+// Ultimate ($44.99) alan oyuncu ~225.000 Gold + master + parşömen alıyor,
+// Apple'dan iade ediyor, HEPSİNİ KORUYORDU. Kod tabanında
+// `SubscriptionGrantLog`'u tersine çeviren TEK SATIR yoktu. Kataloğun en
+// pahalı ürününde, SINIRSIZ TEKRARLANABİLİR bir gelir kaybı.
+//
+// ═══ NEDEN AYRI BİR "NE VERİLDİ" TABLOSU YOK — VE OLMAMALI ═══════════════
+// `SubscriptionGrantLog` içeriği değil `tierLevel` + `reason` + `monthIndex`
+// tutar; verilen şey `TIER_GRANTS`ten DETERMİNİSTİK türer. Clawback aynı
+// haritadan okur — yani grant ve geri-alma TEK KAYNAKTAN beslenir ve
+// ayrışamazlar. İçeriği ikinci bir tabloya kopyalasaydık, o kopya bir gün
+// config'ten sapardı ve hangisinin doğru olduğunu kimse bilemezdi.
+//
+// ⚠ SINIR (yazılı): `TIER_GRANTS` GEÇMİŞE DÖNÜK değiştirilirse, eski bir
+// grant'ın clawback'i BUGÜNKÜ içeriği geri alır. Bu bilinçli bir takas:
+// tek-kaynak drift'i imkânsız kılar, tarihsel doğruluğu ise config'in
+// donukluğuna emanet eder (`tier-grant.config.ts` zaten K1/K9 kararıyla
+// DONUK ve değişimi Reader'ın onayına bağlı).
+// ═══════════════════════════════════════════════════════════════════════════
+
+/** Bir clawback turunun ölçülebilir sonucu — çağıran bunu loglar/test eder. */
+export interface ClawbackSummary {
+  /** Geri alınan grant log satırı sayısı (idempotent atlananlar HARİÇ). */
+  revokedGrants: number;
+  /** Toplam geri alınan GOLD. */
+  gold: number;
+  /** Geri alınan item satırları (kod + adet + seviye). */
+  items: Array<{ itemCode: string; quantity: number; level: number }>;
+  /** Zaten geri alınmış olduğu için atlanan satır sayısı. */
+  alreadyRevoked: number;
+}
+
+/**
+ * Bir kullanıcıdan bir item'ı ATOMİK olarak düşürür — bakiye yetmezse NEGATİFE
+ * düşer ve borç bırakır.
+ *
+ * 🔴 NEDEN `consumeUserItemByCode` DEĞİL: o fonksiyon yetersizlikte FIRLATIR.
+ * Clawback'te fırlatmak yanlış olurdu — oyuncu Gold'u çoktan harcamış olabilir
+ * ve o hâlde iade tamamen iptal olurdu (para geri verilmiş, ürün cepte).
+ *
+ * 🔴 NEDEN `updateMany` + `decrement`: rapor §K-5 mevcut iade yolundaki
+ * `newQty = okunan - n` desenini "atomik olmayan read-modify-write" diye
+ * işaretliyor — okuma ile yazma arasına giren bir grant tamamen silinir.
+ * Burada o hata TEKRARLANMAZ: düşüm veritabanında tek ifadede olur.
+ *
+ * Negatif bakiye bu depoda KABUL EDİLMİŞ bir politikadır: mevcut iade yolu da
+ * Gold'u negatife çeker ve iade-borcu makinesi (`scanExpiredGracePeriodsAndSuspend`)
+ * onun üstüne kuruludur. Clawback aynı sözleşmeyi izler, yeni bir tane icat etmez.
+ */
+async function clawbackItem(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  itemCode: string,
+  quantity: number,
+  level: number,
+): Promise<void> {
+  if (quantity <= 0) return;
+  const item = await tx.item.findUnique({ where: { itemCode }, select: { id: true } });
+  if (!item) {
+    // Katalogdan düşmüş bir item geri alınamaz — ama SESSİZ kalmaz.
+    logger.error('subscription.clawback.itemMissing', { userId, itemCode, quantity });
+    return;
+  }
+  const etkilenen = await tx.userItem.updateMany({
+    where: { userId, itemId: item.id, level },
+    data: { quantity: { decrement: quantity } },
+  });
+  if (etkilenen.count === 0) {
+    // Satır hiç yok: oyuncu bu item'ı hiç tutmamış (ya da silinmiş). Borç
+    // yine de yazılır — aksi hâlde iade edilen ürün bedelsiz kalırdı.
+    await tx.userItem.create({
+      data: { userId, itemId: item.id, level, quantity: -quantity },
+    });
+  }
+}
+
+/**
+ * Bir aboneliğin TÜM yürürlükteki grant'larını geri alır. İdempotent.
+ *
+ * İdempotency ÜÇ katman:
+ *   1. `revokedAt IS NULL` filtresi — zaten geri alınmış satır seçilmez
+ *   2. `updateMany({ where: { revokedAt: null } })` — koşullu damga; iki
+ *      eşzamanlı tur aynı satırı iki kez düşüremez (rowcount 0 → atla)
+ *   3. `pg_advisory_xact_lock` — grant yolunun KENDİ deseni; clawback ile
+ *      grant'ın çakışması serileşir (aynı anahtar uzayı)
+ *
+ * ⚠ Apple REFUND bildirimini RETRY EDER (2xx olmayan yanıtta). İdempotency
+ * olmadan ikinci bildirim oyuncuyu İKİ KEZ borçlandırırdı.
+ */
+export async function clawbackTierRewards(
+  userId: string,
+  subscriptionId: string,
+  tx: Prisma.TransactionClient,
+): Promise<ClawbackSummary> {
+  await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`clawback:${subscriptionId}`}))::text`;
+
+  const loglar = await tx.subscriptionGrantLog.findMany({
+    where: { subscriptionId, revokedAt: null },
+    select: { id: true, reason: true, tierLevel: true, monthIndex: true },
+    orderBy: { grantedAt: 'asc' },
+  });
+
+  const ozet: ClawbackSummary = { revokedGrants: 0, gold: 0, items: [], alreadyRevoked: 0 };
+  const simdi = new Date();
+
+  for (const log of loglar) {
+    // Koşullu damga ÖNCE: kazanan tur içeriği düşürür, kaybeden hiç dokunmaz.
+    const damga = await tx.subscriptionGrantLog.updateMany({
+      where: { id: log.id, revokedAt: null },
+      data: { revokedAt: simdi },
+    });
+    if (damga.count === 0) {
+      ozet.alreadyRevoked += 1;
+      continue;
+    }
+
+    const tier = log.tierLevel as TierLevel;
+    const bundle = TIER_GRANTS[tier];
+    if (!bundle) {
+      logger.error('subscription.clawback.unknownTier', { userId, subscriptionId, tier });
+      continue;
+    }
+    // Grant'ın SEÇTİĞİ içeriğin AYNISI — `grantTierRewards` ile birebir kural.
+    const content: TierGrantContent =
+      log.reason === SubscriptionGrantReason.MONTHLY_RENEWAL ? bundle.monthly : bundle.firstGrant;
+    const verilen = summarize(content);
+
+    if (verilen.gold > 0) {
+      await clawbackItem(tx, userId, 'GOLD', verilen.gold, 0);
+      ozet.gold += verilen.gold;
+    }
+    for (const line of verilen.items) {
+      await clawbackItem(tx, userId, line.itemCode, line.quantity, line.level);
+      ozet.items.push(line);
+    }
+    ozet.revokedGrants += 1;
+  }
+
+  logger.info('subscription.clawback.applied', {
+    userId,
+    subscriptionId,
+    revokedGrants: ozet.revokedGrants,
+    alreadyRevoked: ozet.alreadyRevoked,
+    gold: ozet.gold,
+    itemSatiri: ozet.items.length,
+  });
+  return ozet;
+}
