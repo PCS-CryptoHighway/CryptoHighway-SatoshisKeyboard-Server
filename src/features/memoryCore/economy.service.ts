@@ -169,12 +169,63 @@ export async function applyMutationTx(
     throw new HttpError(422, 'Negative gold via facade is not supported in FAZ-0');
   }
 
-  // ── IDEMPOTENCY: aynı key → ilk sonucu döndür, iş yapma ─────────────────
-  const existing = await tx.economyMutation.findUnique({
-    where: { idempotencyKey: cmd.idempotencyKey },
-    select: { id: true },
+  // ═══ 🔴 O-2 · IDEMPOTENCY ARTIK ATOMİK SAHİPLENME (2026-08-29) ═════════
+  //
+  // ESKİ HÂL OKU-SONRA-YAZ İDİ: `findUnique` → (iş) → `create`. Aynı anahtarla
+  // gelen iki istek de `null` görüyor, İKİSİ de işi yapıyor ve ikinci `create`
+  // P2002 ile patlıyordu.
+  //   ✅ Çift grant OLMUYOR — transaction geri sarıldığı için para hareketi de
+  //      geri alınıyor. Sessiz kayıp YOK.
+  //   🔴 AMA kaybeden isteğe `replayed: true` yerine ham bir Prisma hatası
+  //      dönüyordu ⇒ istemciye **500**. Webhook/retry yolunda bu, sağlayıcının
+  //      "işlenemedi" sayıp AYNI bildirimi tekrar tekrar göndermesi demek.
+  //
+  // ⚠ VE BU KATMANDA `try/catch` ÇÖZÜM DEĞİL: `tx` ÇAĞIRANIN transaction'ı.
+  // Postgres'te bir hata transaction'ı ZEHİRLER; yakalayıp devam etmek sonraki
+  // her sorguyu düşürür. O yüzden çözüm hatayı yakalamak değil, HATAYI HİÇ
+  // DOĞURMAMAK: `createMany({ skipDuplicates })` → `ON CONFLICT DO NOTHING`.
+  //
+  // ⚠ VE SAHİPLENME ARTIK TRANSACTION'IN **İLK YAZISI** — bu depoda kanonik
+  // desen (`daily-return.service.ts` başlığı: *"claim insert'i transaction'ın
+  // İLK yazısıdır"*, ve o dosya `'idempotencyKey'` hedefini ZATEN bekliyor).
+  // Denetim satırı en sona yazıldığında, yarışın kaybedeni önce parayı
+  // oynatıp sonra düşüyordu; şimdi hiç oynatmıyor.
+  //
+  // 🔬 KİLİTLENME DAVRANIŞI ÖLÇÜLDÜ, VARSAYILMADI: kazanan henüz commit
+  // etmemişse `ON CONFLICT` kaybedeni O SATIRDA BEKLETİR. Kazanan commit
+  // ederse `count === 0` → geri okuma satırı bulur → `replayed`. Kazanan geri
+  // sararsa kaybedenin insert'i BAŞARILI olur → işi o yapar. İki dal da doğru.
+  const sahiplenme = await tx.economyMutation.createMany({
+    data: [
+      {
+        idempotencyKey: cmd.idempotencyKey,
+        userId: cmd.userId,
+        kind: cmd.kind,
+        source: cmd.source,
+        deltaP1x,
+        deltaGold,
+        itemsJson: cmd.items ? (cmd.items as unknown as Prisma.InputJsonValue) : undefined,
+        refId: cmd.refId,
+      },
+    ],
+    skipDuplicates: true,
   });
-  if (existing) {
+
+  if (sahiplenme.count === 0) {
+    const existing = await tx.economyMutation.findUnique({
+      where: { idempotencyKey: cmd.idempotencyKey },
+      select: { id: true },
+    });
+    // Satır YOKSA bu bir replay değil, beklenmedik bir durumdur — gerçek
+    // hatayı `replayed: true` diye gizlemek en pahalı sessiz kayıptır.
+    if (!existing) {
+      throw new HttpError(
+        409,
+        'Economy mutation could not be claimed',
+        { idempotencyKey: cmd.idempotencyKey },
+        'ECONOMY_CLAIM_LOST',
+      );
+    }
     logger.info('economy.mutation.replayed', {
       idempotencyKey: cmd.idempotencyKey,
       mutationId: existing.id,
@@ -212,17 +263,12 @@ export async function applyMutationTx(
   }
 
   // ── Audit kaydı ──────────────────────────────────────────────────────────
-  const mutation = await tx.economyMutation.create({
-    data: {
-      idempotencyKey: cmd.idempotencyKey,
-      userId: cmd.userId,
-      kind: cmd.kind,
-      source: cmd.source,
-      deltaP1x,
-      deltaGold,
-      itemsJson: cmd.items ? (cmd.items as unknown as Prisma.InputJsonValue) : undefined,
-      refId: cmd.refId,
-    },
+  // ⚠ SATIR ARTIK BURADA YARATILMIYOR — yukarıda, İŞTEN ÖNCE sahiplenildi.
+  // Alanların tamamı `cmd`den geliyordu, yani öne almak hiçbir bilgi
+  // kaybettirmiyor; ve aynı transaction içinde olduğu için iş düşerse satır
+  // da geri sarılır (yetim denetim satırı doğmaz).
+  const mutation = await tx.economyMutation.findUniqueOrThrow({
+    where: { idempotencyKey: cmd.idempotencyKey },
     select: { id: true },
   });
 
