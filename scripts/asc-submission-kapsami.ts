@@ -170,22 +170,49 @@ async function main(): Promise<void> {
         if ((v as any)?.data) sayac[k] = (sayac[k] ?? 0) + 1;
       }
     }
-    console.log(`      iliştirilmiş kalem: ${list.length}`);
+    // ⚠ SAYI doğru, TİP bilinmiyor: ASC bu uçta kalemlerin ilişkilerini
+    // döndürmüyor. Hüküm bu sayıdan DEĞİL, ürün durumundan çıkarılır (aşağıda).
+    console.log(`      iliştirilmiş kalem: ${list.length}  (tipleri ASC bu uçta vermiyor)`);
     for (const [k, v] of Object.entries(sayac)) console.log(`        · ${k}: ${v}`);
 
-    const iliskiliIap = (sayac.inAppPurchaseV2 ?? 0) + (sayac.subscription ?? 0);
+    // ═══ 🔴 HÜKÜM ARTIK ÜRÜNÜN DURUMUNDAN, KALEM İLİŞKİSİNDEN DEĞİL ══════
+    //
+    // Eski hâl `sayac.inAppPurchaseV2 + sayac.subscription` sayıyordu. Ama
+    // ÖLÇÜLDÜ (`npm run kapi:sozluk`): `reviewSubmissionItems` bu ilişkileri
+    // HİÇ DÖNDÜRMÜYOR — `inAppPurchaseV2` ve `subscription` geçerli ilişki
+    // adı bile değil. Yani sayaç YAPISAL OLARAK daima 0'dı.
+    //
+    // Sonucu bir kez gerçek oldu: Reader 13 ürünü ASC arayüzünden iliştirdi,
+    // gönderim 1 kalemden 15 kaleme çıktı, 13 ürünün 13'ü `WAITING_FOR_REVIEW`
+    // oldu — ve bu nöbet hâlâ "0 tanesi iliştirilmiş, HİÇBİR ŞEY SATILAMAZ"
+    // diye KIRMIZI basıyordu. Yani KAPANMIŞ bir kalemi açık gösteriyordu ve
+    // bir sonraki oturumu bitmiş işe gönderirdi — bu deponun kayıtlı EN
+    // PAHALI kusuru ([[feedback_vakum_basari]] · [[feedback_karar_kaydi_once]]).
+    //
+    // ⇒ Doğru soru "kalem ilişkisinde ürün görüyor muyum" DEĞİL, çünkü o
+    //   veri hiç gelmiyor. Doğru soru: **ürünün KENDİ durumu ne?**
+    //   `READY_TO_SUBMIT` = hazır ama GÖNDERİLMEDİ · `WAITING_FOR_REVIEW` =
+    //   gönderildi. Bu, Apple'ın kendi durum makinesidir.
+    const bekleyenUrun = [...iapList, ...subs].filter(
+      (x: any) => x.attributes?.state === 'READY_TO_SUBMIT',
+    );
     const toplamUrun = iapList.length + subs.length;
-    if (s.attributes?.state !== 'COMPLETE' && iliskiliIap < toplamUrun) {
-      console.log(
-        `      🔴 ${toplamUrun} üründen yalnız ${iliskiliIap} tanesi iliştirilmiş — ` +
-          'kalanı bu gönderimde İNCELENMEZ.',
-      );
-      console.log(
-        '         Sürüm onaylanır, ürünler onaylanmaz ⇒ uygulama yayınlanır, hiçbir şey SATILAMAZ.',
-      );
-      kirmizi++;
-    } else if (iliskiliIap >= toplamUrun && toplamUrun > 0) {
-      console.log(`      ✅ ${toplamUrun}/${toplamUrun} ürün iliştirilmiş.`);
+    const gonderilen = toplamUrun - bekleyenUrun.length;
+
+    if (s.attributes?.state !== 'COMPLETE') {
+      if (bekleyenUrun.length > 0) {
+        console.log(
+          `      🔴 ${toplamUrun} üründen ${bekleyenUrun.length} tanesi hâlâ ` +
+            'READY_TO_SUBMIT — yani GÖNDERİLMEMİŞ.',
+        );
+        console.log(
+          '         Sürüm onaylanır, o ürünler onaylanmaz ⇒ yayınlanır ama SATILAMAZ.',
+        );
+        for (const x of bekleyenUrun) console.log(`         · ${x.attributes?.productId}`);
+        kirmizi++;
+      } else if (toplamUrun > 0) {
+        console.log(`      ✅ ${gonderilen}/${toplamUrun} ürün GÖNDERİLDİ (WAITING_FOR_REVIEW).`);
+      }
     }
   }
 

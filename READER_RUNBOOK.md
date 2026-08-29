@@ -2083,7 +2083,19 @@ olur. Sırası, oyunda bir yüzeyi olduğunda gelir. Bunu şimdi söylüyorum ki
 
 ---
 
-## 🔴 §4q · **ÜRÜNLER İNCELEMEYE GİREMİYOR — VE SEBEBİ ARAÇTA DEĞİL, API'DE** (2026-08-29 · v3)
+## ✅ §4q · **KAPANDI — 13/13 ÜRÜN İNCELEMEDE** (2026-08-29)
+
+> ✅ **Reader ASC arayüzünden iliştirdi ve iş BİTTİ.** Ölçüm:
+> gönderim `e9276e76` **WAITING_FOR_REVIEW** · iliştirilmiş kalem
+> **15** (önce 1) · **13/13 ürün `WAITING_FOR_REVIEW`** (önce hepsi
+> `READY_TO_SUBMIT`) · `npm run kapi:kapsam` → **✅ KAPSAM TAM**.
+> Sürüm ve ürünler BİRLİKTE inceleniyor; onaylanırsa uygulama
+> satışa açık doğar.
+>
+> ⚠ Aşağısı **tarihçedir** — nasıl buraya gelindiğinin ve iki kez
+> ödenen kuyruk bedelinin kaydı. Yapılacak iş YOK.
+
+### (arşiv) ÜRÜNLER İNCELEMEYE GİREMİYORDU — VE SEBEBİ ARAÇTA DEĞİL, API'DE** (2026-08-29 · v3)
 
 > 🔴 **BU BÖLÜM 2026-08-29'DA BAŞTAN YAZILDI.** Önceki hâli sana
 > `ALLOW_WRITE=1 npm run kapi:ilistir` komutunu veriyordu. **O komut

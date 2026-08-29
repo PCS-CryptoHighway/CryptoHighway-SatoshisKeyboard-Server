@@ -26,43 +26,38 @@
 | **O-6** | `originalTransactionId ?? ''` boş-dize sentinel'i | Boş dize taşıyan TÜM satırlar aynı kovaya düşüyor |
 | **O-7** | Askı kaldırma yalnız `UserItem`'a bakıyor, **P1X borcunu görmüyor** | P1X borçlusu hatalı askıdan çıkıyor |
 
-## 🔴 AÇIK — §4q · ÜRÜNLER İNCELEMEYE GİREMEDİ (2026-08-29)
+## ✅ §4q KAPANDI — 13/13 ÜRÜN İNCELEMEDE (2026-08-29)
 
-**Durum:** uygulama `WAITING_FOR_REVIEW` (gönderim `a84f2c27`) ama
-**13 ürünün 0'ı** iliştirilmiş. Yani 1.2 onaylanırsa uygulama yayınlanır ve
-**hiçbir şey satılamaz**.
+**Reader ASC arayüzünden iliştirdi.** Ölçüm (`npm run kapi:kapsam` ·
+`npm run kapi:engel`, ikisi de salt-okur):
 
-**Ne yapıldı:** Reader onayıyla `kapi:ilistir` koşuldu. Adım 1-2 çalıştı
-(gönderim iptal → yeni gönderim) ⇒ **kuyruk sıfırlandı (~47 saat)**. Adım
-3'te 14 kalemin 14'ü `409 · unknown relationship` aldı. Doğru uçlarla
-yeniden yazıldı (`kapi:tamamla`) ⇒ **uygulama incelemeye geri girdi**, ama
-ürünler yine giremedi (`409 · cannot be reviewed`).
-
-**🔬 SEBEP ÖLÇÜLDÜ — araçta değil, API'de.** Apple'ın kendisine saydırıldı
-(`kapi:sozluk` · `kapi:engel`, ikisi de salt-okur):
-
-| Soru | Cevap |
+| Ne | Değer |
 |---|---|
-| `reviewSubmissionItems` ilişkileri | yalnız 5; `inAppPurchaseV2`/`subscription` **400 geçersiz** |
-| `appStoreVersions` ürün ilişkisi | **YOK** (12 ilişkinin hiçbiri) |
-| `inAppPurchaseSubmissions` / `subscriptionSubmissions` | **VAR** ama 13/13 `409` |
-| Ürünlerde eksik | **YOK** — 13/13 yerelleştirme ✓ fiyat ✓ görsel ✓ not ✓ bölge ✓ |
+| Gönderim | `e9276e76` · **WAITING_FOR_REVIEW** |
+| İliştirilmiş kalem | **15** (önce 1) |
+| Ürün durumu | **13/13 `WAITING_FOR_REVIEW`** (önce 13/13 `READY_TO_SUBMIT`) |
+| Kapsam nöbeti | **✅ KAPSAM TAM** |
 
-⇒ **Hiç yayınlanmamış uygulamada ürünleri ilk incelemeye sokmanın API yolu
-YOK.** Kalan yol **ASC arayüzü** — reçete `READER_RUNBOOK §4q`.
+⇒ Sürüm ve 13 ürün **birlikte** inceleniyor. Onaylanırsa uygulama satışa
+açık doğar — §4q'nun asıl amacı buydu.
 
-⚠ **DÜRÜST KAYIT: 47 saatlik kuyruk bedeli ödendi ve hedefe ULAŞILMADI.**
-Bedeli ödeten şey aracın ön kontrolüydü: "13/13 READY_TO_SUBMIT · tek aktif
-gönderim · plan 14 kalem" diyordu ve **hepsi doğruydu** — ama POST'u hiç
-denemediği için düşen adımı ölçmüyordu. Yanlışın şekli doğrununkiyle aynıydı.
+### 🔴 VE NÖBETİM KAPANMIŞ KALEMİ AÇIK GÖSTERİYORDU — düzeltildi
 
-**🔴 READER'DA:** ASC → App Store → 1.2 → *In-App Purchases and
-Subscriptions* → 13 ürünü seç → Save. Sürüm incelemede olduğu için ASC izin
-vermezse: iptal→ekle→gönder (kuyruk **ikinci kez** sıfırlanır) ya da bekle.
-**Karar senin; tek başıma ikinci kez iptal etmem.**
+`asc-submission-kapsami.ts` ürün sayısını `sayac.inAppPurchaseV2 +
+sayac.subscription` ile çıkarıyordu. Ama ölçüldü: `reviewSubmissionItems`
+bu ilişkileri **hiç döndürmüyor** — geçerli ilişki adı bile değiller. Yani
+sayaç **yapısal olarak daima 0**'dı.
+
+Sonucu gerçek oldu: Reader işi bitirdi, gönderim 1→15 kaleme çıktı, 13
+ürün `WAITING_FOR_REVIEW` oldu — ve nöbet hâlâ *"0 tanesi iliştirilmiş,
+HİÇBİR ŞEY SATILAMAZ"* diye kırmızı basıyordu. Bir sonraki oturumu
+**bitmiş işe** gönderirdi.
+
+⇒ Hüküm artık **ürünün kendi durumundan** çıkıyor (`READY_TO_SUBMIT` =
+gönderilmedi · `WAITING_FOR_REVIEW` = gönderildi) — Apple'ın kendi durum
+makinesi. Kalem sayısı hâlâ basılıyor ama **tipinin bilinmediği** yazılı.
 
 ---
-
 ## SONRAKİ ADIM
 
 **O KOVASI BİTTİ.** Rapor 08 §2'nin altı kaleminin altısı da kapandı
