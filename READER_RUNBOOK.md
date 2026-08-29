@@ -2114,6 +2114,38 @@ olur. Sırası, oyunda bir yüzeyi olduğunda gelir. Bunu şimdi söylüyorum ki
 ⇒ **Hüküm: hiç yayınlanmamış bir uygulamada ürünleri ilk incelemeye sokmanın
 API yolu YOK.** Kalan tek yol **ASC arayüzü**.
 
+### 🎯 VE APPLE ENGELİ ADIYLA SÖYLEDİ (`npm run kapi:409`)
+
+İlk turda yalnız `errors[0].detail` okunmuştu — Apple gerçek sebebi
+`meta.associatedErrors` içinde taşıyor:
+
+```
+STATE_ERROR.FIRST_CONSUMABLE_MUST_BE_SUBMITTED_ON_VERSION
+  "The first Consumable In-App Purchase for this app must be submitted
+   for review at the same time that you submit an app version."
+
+STATE_ERROR.FIRST_SUBSCRIPTION_MUST_BE_SUBMITTED_ON_VERSION
+  "The first subscription for an app must be submitted for review at the
+   same time that you submit an app version."
+```
+
+⇒ Kural bir eksiklik değil, bir **ZAMANLAMA ŞARTI**: ilk ürünler sürümle
+**AYNI GÖNDERİMDE** olmalı.
+
+⚠ **VE O GÖNDERİMİ API İLE KURMANIN YOLU YOK — ölçüldü, 10 aday ad denendi:**
+`reviewSubmissionItems`e ürün eklemek için `inAppPurchaseV2` ·
+`inAppPurchase` · `inAppPurchases` · `iap` · `subscription` ·
+`subscriptions` · `inAppPurchaseSubmission` · `subscriptionSubmission`
+adlarının **hepsi** `ENTITY_ERROR.RELATIONSHIP.UNKNOWN` verdi. Geçerli beş
+ad (`appStoreVersion` · product page · event · 2 experiment) ürün taşımıyor.
+`appStoreVersions`ın 12 ilişkisinin de hiçbiri ürün değil.
+
+⇒ ASC arayüzü bu bağı **dahili bir uçla** kuruyor. Public API'de karşılığı
+yok. Bu yüzden §4q bir READER-EL kalemi — yetki değil, **API eksikliği**.
+
+⚠ Ve zamanlama şartının sonucu: ürünler ancak sürüm **incelemede
+değilken** eklenebilir. Yani 1.2 şu an incelemedeyse önce iptal gerekir.
+
 ⚠ **Sınırı yazıyorum:** "API yolu yok" cümlesi *ölçtüğüm yüzeyler* için
 kesindir (yukarıdaki beş satır). Apple belgelenmemiş bir yol taşıyorsa onu
 görmedim — ama üç ayrı kaynağın ilişki listesini Apple'ın kendisine
