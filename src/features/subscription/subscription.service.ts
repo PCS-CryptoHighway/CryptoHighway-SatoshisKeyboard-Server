@@ -440,7 +440,9 @@ async function updateSubscriptionStatus(
   expiresAt: Date,
 ) {
   // Önce mevcut aboneliği bul
-  const subscription = await prisma.userSubscription.findUnique({
+  // ⚠ `let`: yaratma dalı bu değişkeni YENİDEN ATIYOR ve ortak güncelleme
+  // yoluna düşüyor (aşağıya bak) — iki dal ayrı kod yürütmüyor.
+  let subscription = await prisma.userSubscription.findUnique({
     where: { originalTransactionId },
     include: {
       subscriptionPlan: true,
@@ -485,10 +487,19 @@ async function updateSubscriptionStatus(
     const subscriptionPlan = storeProduct.subscriptionPlans[0];
     const userId = purchase.userId;
 
-    // Yeni abonelik oluştur
-    return await prisma.$transaction(async tx => {
-      const newSubscription = await tx.userSubscription.create({
-        data: {
+    // ═══ 🔴 O-3 · YARATMA ARTIK ATOMİK SAHİPLENME (2026-08-29) ═══════════
+    //
+    // ESKİ HÂL OKU-SONRA-YAZ İDİ: `findUnique` → (yok) → `create`. Aynı
+    // `originalTransactionId` için iki webhook eşzamanlı gelirse İKİSİ de
+    // `null` görüyor, ikinci `create` `originalTransactionId @unique` üzerinde
+    // **P2002** ile patlıyordu. Apple bir hata gördüğünde AYNI bildirimi
+    // yeniden gönderir — ve her denemede aynı hatayı alır. SONSUZ RETRY.
+    //
+    // ⚠ Desen O-2 ile AYNI ve bu bilinçli: `createMany({ skipDuplicates })`
+    // → `ON CONFLICT DO NOTHING`. Tek sözlük, iki farklı çözüm değil.
+    const sahiplenme = await prisma.userSubscription.createMany({
+      data: [
+        {
           userId,
           subscriptionPlanId: subscriptionPlan.id,
           storeProductId: storeProduct.id,
@@ -500,19 +511,36 @@ async function updateSubscriptionStatus(
           expiresAt,
           isAutoRenewing: true,
         },
-        include: {
-          subscriptionPlan: true,
-        },
-      });
-
-      logger.info('subscription.created.fromWebhook', {
-        subscriptionId: newSubscription.id,
-        userId,
-        originalTransactionId,
-      });
-
-      return newSubscription;
+      ],
+      skipDuplicates: true,
     });
+
+    logger.info(
+      sahiplenme.count === 1
+        ? 'subscription.created.fromWebhook'
+        : 'subscription.createRace.fromWebhook',
+      { userId, originalTransactionId, status },
+    );
+
+    // ═══ 🔴 VE İKİNCİ AÇIK: YARATILAN ABONELİK ROL ALMIYORDU ═════════════
+    //
+    // Eski kod burada `return newSubscription` diyordu — yani webhook'la
+    // DOĞAN bir abonelik `roleToAssignId`i HİÇ atamıyordu. Rol ancak bir
+    // SONRAKİ webhook (satır bulunduğunda) geldiğinde veriliyordu; arada
+    // oyuncu ödediği hâlde rolsüz kalıyordu. Bu rapor kaleminde yazılı
+    // DEĞİLDİ; kod okunurken çıktı ve gizlenmiyor.
+    //
+    // ⇒ İki dal BİRLEŞTİRİLDİ: yaratma artık `return` etmiyor, aşağıdaki
+    //   ORTAK güncelleme + rol yoluna düşüyor. Tek yol = ayrışamaz yol
+    //   ([[feedback_muhur_kapsami_tiptir]]).
+    subscription = await prisma.userSubscription.findUnique({
+      where: { originalTransactionId },
+      include: { subscriptionPlan: true },
+    });
+    if (!subscription) {
+      logger.error('subscription.claim.lost', { originalTransactionId, userId });
+      return null;
+    }
   }
 
   // Aboneliği güncelle ve rol yönetimini yap
