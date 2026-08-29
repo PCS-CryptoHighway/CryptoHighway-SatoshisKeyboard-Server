@@ -615,11 +615,42 @@ yazılıyor, kapanmış gibi değil:
 ⇒ **Ayrı kalem** olarak BACKLOG'a; bugünkü turda kapsam dışı bırakıldı çünkü
 göçü ölçmeden yapmak bu planın kayıtlı kusuru olurdu.
 
-⇒ **Sıradaki iş:** **K-1** (`v3-exchange` çift satış — gate arkasında) ·
-**K-14b** (koşulsuz SUPER_ADMIN baypası — prod'da o rolü taşıyan **0**
-kullanıcı olduğu için bugün **inert**) · ve raporun **K-11**'i
-(chat IDOR: yetkisiz DM dinleme — **canlı**, ve bu turda gözüme çarptı;
-etiketli listede değildi).
+## ✅ K-14b İNDİ — AYRICALIKLI GEÇİŞ ARTIK İZ BIRAKIYOR
+
+**Kusur:** `SUPER_ADMIN` **iki** yerde kısa devre yapıyor (`checkPermission` ·
+`hasRole`) ve ikisi de izin adına, sahipliğe (`ownerId`), `allowRoles`'a
+**bakmadan** `true` dönüyor. Ve `permission.service.ts` dosyasında **`logger`
+hiç yoktu** (ölçüldü: 0 isabet) ⇒ *"hangi izinle geçti"* sorusunun cevabı
+**yoktu**. `permission.seed.json` **3 satır** taşıyor (yalnız `user/OWN_*`) —
+ince taneli model fiilen kullanılmıyor, çünkü hiç gerekmemiş.
+
+🔴 **NEDEN ŞİMDİ — VE BU BİR SIRA KARARI:** prod ölçümü `SUPER_ADMIN` taşıyan
+kullanıcı **0** diyor, yani kalem **bugün inert**. Ama **K-14'ün Reader'da
+bekleyen yarısı (rol atama) tam olarak bunu değiştirecek.** İz, **ilk
+ayrıcalıklı hesaptan ÖNCE** var olmalı: sonradan eklenen bir denetim aradaki
+eylemleri kapsamaz. ⇒ K-14b, K-14'ün önüne alındı.
+
+⚠ **BYPASS KALDIRILMADI — kapatılan şey denetlenemezlik, ayrıcalık değil.**
+Kaldırmak 41 yalnız-admin kapısını ve 19 `hasRole` çağrısını bir anda kırar;
+o bir yetki modeli yeniden tasarımıdır. **Davranış bit-birebir aynı**: `git diff`
+yalnız log satırları + `if` gövdesinin satıra bölünmesi; hiçbir kapı açılmadı
+ya da kapanmadı.
+
+**Nöbet:** `tests/core/superadmin-iz.test.ts` — **5 test · 3 mutasyon**.
+İddialar: vakum (ayrıcalıksız bağlamda kapı normal çalışır **ve iz YOK**) ·
+`checkPermission` izi · **ikiz** `hasRole` izi (ayrı çıkış, ayrı unutulma
+riski) · iz **aranabilir tek ad** taşır (`security.superadmin.bypass`) · iz
+**sır taşımaz** ama `ownerId`yi taşır — *"kimin adına geçildi"* sorusunun
+cevabı odur.
+
+⚠ **Ve bu kez mutasyon harness'ı "uygulandı mı"yı GERÇEK DEĞERİ basarak
+doğruladı** (izlerin sayısı + iz adının kendisi) — bugün K-4'te harness'ın
+kendisi vakum üretmişti (`grep -c`, hedef yokken de 0 döner).
+
+⇒ **Sıradaki iş:** raporun etiketli kritiklerinden **kalan tek kalem K-1** ve
+o **mühürlü + canlı değil** (BACKLOG'da gerekçesiyle). Yani rapor 08'in
+etiketli hattı bitti; sıra **etiketsiz** kovada (§3/§6/§7/§8 kalemleri) ve
+Reader'ın üç kararında.
 
 ### 🔬 K-2 PROD DRIFT ÖLÇÜMÜ KOŞTU — SALT OKUR (2026-08-29, Reader izniyle)
 
@@ -824,12 +855,56 @@ alımı `starter_099` penceresini yakıyordu (§1.6.1, 3 mutasyon).
   `purchaseToken` ise **canlı bir yetkidir**. Kapatma yolu şifreleme ya da
   hash + son 8 karakter — ikisi de **veri göçü** ister ve iade/doğrulama
   yollarına dokunur ⇒ kendi turunu hak ediyor.
-- **K-11 · chat IDOR (bu turda gözüme çarptı, etiketli listede yoktu).**
-  Rapor: `chat:subscribe` istemcinin `channels` dizisine yazdığı HERHANGİ bir
-  string'i kabul ediyor; `dmKey()` belirlenimli (`dm:<uidA>|<uidB>`) ve
-  `senderId` dünya sohbetinde açık ⇒ iki UID öğrenen biri o iki kişinin
-  **canlı DM'lerini** dinleyebilir. ⚠ Chat **canlı**. Ölçülmedi — sıradaki
-  turun ilk kalemi olmayı hak ediyor.
+- 🔒 **K-1 · `v3-exchange` — ALTI KUSUR AÇIK, AMA MÜHÜRLÜ (flip engeli, canlı DEĞİL).**
+  Ölçüldü (2026-08-29, satır satır) — altısı da bugün açık:
+  ① çift satış yarışı (`status !== 'LISTED'` kontrolü tx DIŞINDA + koşulsuz
+  `exchangeOrder.update`) · ② cüzdan fasadı baypası
+  (`memoryCore.p1xBalance`e doğrudan `increment/decrement`; kilit + havuz +
+  defter + idempotency zinciri tamamen atlanıyor) · ③ bakiye kontrolü
+  **drift'li aggregate**'ten (K-2'nin okuyucusu) · ④ item kaybı
+  (`userItem.delete` TÜM yığını siler, alıcıya `level: 0` açılır ⇒ dövülmüş
+  item **taban item'a döner**) · ⑤ mükerrer `(userId,itemId,level)` satırında
+  **P2002 ⇒ 500** · ⑥ iptal yolu yok ⇒ kimse almazsa item **süresiz rehin**.
+
+  ⚠ **AMA CANLI DEĞİL VE MÜHÜRLÜ:** modül `LFA_ONLY_LAUNCH` arkasında
+  (uçlar **404**) ve dosyanın başında 2026-08-28 tarihli bir mühür üç borcu
+  **flip engeli** olarak adlandırıyor; `tests/store/exchange-flip-engeli.test.ts`
+  uç koşulsuz mount edilirse ya da borçlar kapanmadan bayrak kalkarsa
+  **kırmızı yanıyor**.
+
+  ⇒ **Doğru iş bir yama değil, modülün KANONİK yollara bağlanmasıdır:**
+  `transferUserItem` (§4h rayı miras alınır) · `applyMutationTx` (kilit +
+  havuz + defter + idempotency) · sahiplenme-ilk-yazı deseni (`updateMany` +
+  `status` koşulu) · `ExchangeOrder`ın **seviyeyi taşıması** · iptal/süre
+  dolumu yolu. Bir turun tamamını hak eder ve **bayrak çevrilmediği sürece
+  hiçbir oyuncuyu etkilemez** ⇒ bu dalgada bilerek AÇILMADI, mühür
+  **doğrulandı ve dokunulmadı**.
+
+- ✅ **BAYAT KALEM SİCİLİ (2026-08-29) — bir sonraki tur bunları KAYNAK SAYMASIN.**
+  Rapor 08'in üç iddiası ölçüldü ve **kapalı** çıktı; damgaları kanıt
+  sembolüyle burada duruyor:
+  · **K-10** *"cascade Purchase+Refund geçmişini siliyor"* → `deleteUser`
+    mali kaydı silmeden ÖNCE arşivliyor, **tek transaction**, arşiv kişisel
+    veri taşımıyor (2026-08-21).
+  · **K-3** *"iade edilen abonelik grant'ı geri alınmıyor"* — raporun kendi
+    deyimiyle **"EN AĞIR ekonomi bulgusu"** → `subscription-grant.service.ts`
+    clawback taşıyor ve içeriği **`TIER_GRANTS`ten deterministik** türetiyor
+    (ikinci bir "ne verildi" tablosu bilerek YOK — kopya bir gün config'ten
+    sapardı).
+  · **K-11** → yukarıda.
+
+- ~~**K-11 · chat IDOR**~~ ✅ **BAYAT — VE BAYAT KAYDI BEN ÜRETTİM.**
+  Bu kalemi bir saat önce buraya *"ölçülmedi, sıradaki turun ilk kalemi"* diye
+  **rapordan, ölçmeden** yazdım. Ölçüldü ve **zaten kapalıydı**:
+  `kanalListesiCoz` ham `dm:` önekini **reddediyor** ve anahtarı **sunucu**
+  kuruyor (`dmPeers` + `dmKey`); `party:<roomId>` **üyelik** istiyor
+  (`partiUyesiMi`); okuma yolu `listMessages`ın **içine** çakılmış — yani HTTP,
+  WS ve yarın eklenecek her okuma yolu onu miras alıyor.
+  Nöbetler: `tests/chat/kanal-yetki-kapisi.test.ts` + `tests/chat/dm-abonelik.test.ts`
+  — **61 test yeşil**.
+  🪞 **Ders (kendi üstüme):** *bir raporu BACKLOG'a kopyalamak bir ölçüm
+  değildir.* Bu planın kayıtlı en pahalı kusuru bayat kalem kovalamaktı; bugün
+  onu **ben** ürettim ve aynı gün yakaladım.
 
 - **M-2 · migration taban çizgisi.** `prisma/migrations/` 158 dosya taşıyor ama
   zincir **sıfırdan uygulanamıyor**: 23 model'in CREATE'i hiç yazılmamış (şema

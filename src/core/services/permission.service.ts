@@ -1,5 +1,32 @@
 import { getSecureContext } from '../config/context';
 import { HttpError } from '../types/error';
+import logger from '../config/logger';
+
+/**
+ * 🔴 K-14b · AYRICALIKLI GEÇİŞ İZ BIRAKIR (2026-08-29)
+ *
+ * ═══ KUSUR ═══════════════════════════════════════════════════════════════
+ * `SUPER_ADMIN` iki yerde kısa devre yapıyor (`checkPermission` · `hasRole`)
+ * ve ikisi de izin adına, sahipliğe (`ownerId`), `allowRoles`'a **bakmadan**
+ * `true` dönüyor. Bu dosyada **`logger` hiç yoktu** (ölçüldü: 0 isabet) ⇒
+ * *"hangi izinle geçti"* sorusunun cevabı **yoktu**. `RolePermission` tablosu
+ * bu rol için hiç okunmuyor; `permission.seed.json` **3 satır** taşıyor —
+ * ince taneli model fiilen kullanılmıyor çünkü hiç gerekmemiş.
+ *
+ * ═══ NEDEN ŞİMDİ, ROL VERİLMEDEN ÖNCE ════════════════════════════════════
+ * Prod ölçümü: `SUPER_ADMIN` taşıyan kullanıcı **0** ⇒ bugün **inert**. Ama
+ * K-14'ün Reader'da bekleyen yarısı (rol atama) tam olarak bunu değiştirecek.
+ * **İz, ilk ayrıcalıklı hesaptan ÖNCE var olmalı** — sonradan eklenen bir
+ * denetim, aradaki eylemleri kapsamaz.
+ *
+ * ⚠ BYPASS KALDIRILMADI, YALNIZ İZ EKLENDİ. Kaldırmak 41 yalnız-admin
+ * kapısını ve 19 `hasRole` çağrısını bir anda kırar; o bir yetki modeli
+ * yeniden tasarımıdır. Kapatılan şey **denetlenemezlik**, ayrıcalık değil.
+ * Davranış bit-birebir aynıdır.
+ */
+const superAdminIzi = (yol: 'checkPermission' | 'hasRole', alanlar: Record<string, unknown>) => {
+  logger.warn('security.superadmin.bypass', { yol, ...alanlar });
+};
 
 type PermissionOptions = {
   ownerId?: string;
@@ -27,8 +54,16 @@ export function checkPermission(
   const ctx = getSecureContext();
   if (!ctx) return false;
 
-  // 1) Süper admin
-  if (ctx.roles.includes('SUPER_ADMIN')) return true;
+  // 1) Süper admin — geçer, AMA İZ BIRAKIR (K-14b).
+  if (ctx.roles.includes('SUPER_ADMIN')) {
+    superAdminIzi('checkPermission', {
+      permission,
+      userId: ctx.userId,
+      ownerId: ownerId ?? null,
+      allowRoles,
+    });
+    return true;
+  }
 
   const own = isOwnPermission(permission, ownerPrefix);
 
@@ -111,6 +146,12 @@ export function ensurePermission(permission: string, opts: PermissionOptions = {
 export function hasRole(roleName: string): boolean {
   const ctx = getSecureContext();
   if (!ctx) return false;
-  if (ctx.roles.includes('SUPER_ADMIN')) return true;
+  // İKİZ ÇIKIŞ: `checkPermission`dan AYRI bir yol. Biri izlenip diğeri
+  // unutulursa ayrıcalıklı erişimin yarısı görünmez kalırdı
+  // ([[feedback_ikiz_ekran]]).
+  if (ctx.roles.includes('SUPER_ADMIN')) {
+    superAdminIzi('hasRole', { roleName, userId: ctx.userId });
+    return true;
+  }
   return ctx.roles.includes(roleName);
 }
