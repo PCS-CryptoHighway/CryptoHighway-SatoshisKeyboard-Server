@@ -28,15 +28,34 @@
 
 ## SONRAKİ ADIM
 
-**O-4** — `purchase` idempotent-hit dalı (`purchase.service.ts`, `purchase.idempotent.hit`
-logundan sonra) `existingPurchase.status`u HİÇ okumadan
-`{ ...existingPurchase, delivered: false }` dönüyor. Satır **REFUNDED** ise
-istemci yine "başarılı" görür ve transaction'ı finish eder ⇒ **iade edilmiş
-işlem başarılı görünür**. Ölçüldü, açık.
+**O KOVASI BİTTİ.** Rapor 08 §2'nin altı kaleminin altısı da kapandı
+(O-2·O-3·O-4·O-5·O-6) ya da **bayat çıktı** (O-7).
 
-Sonra: **O-2** (`applyMutationTx` check-then-insert ⇒ eşzamanlı replay'de 500) ·
-**O-3** (`updateSubscriptionStatus` check-then-insert ⇒ Apple sonsuz retry) ·
-**O-7** (askı kaldırma P1X borcunu görmüyor).
+Sıradaki iş kolu Reader'ın vereceği brief ya da imlecin askıdaki kalemi.
+Kuyrukta duran ve **kod tarafı hazır** olan tek kalem:
+**Prod drift ölçümü (K-2 kuyruğu)** — aggregate ↔ havuz toplamını
+karşılaştıran **salt-okur** sorgu. Onarım koşumu prod veri mutasyonudur ve
+**Reader onayı ister**.
+
+### 🔬 O-7 BAYAT ÇIKTI — kanıtıyla (2026-08-29)
+
+İddia: *"askı kaldırma yalnız `UserItem`'a bakıyor, P1X borcunu görmüyor."*
+**Koda karşı ölçüldü ve çürüdü.**
+
+| Ne ölçüldü | Sonuç |
+|---|---|
+| `resultedInSuspension` yazan dallar | **4/4 okundu** — TOPUP-GOLD · TOPUP-P1X · ITEM · PACK |
+| `isUserStillNegative` dalları | **4/4 okundu** — itemId'li · PACK · TOPUP · varsayılan |
+| Düşülen defter ↔ sorulan defter | **EŞLEŞİYOR**, ve dallar yapısal olarak birbirini dışlıyor: GOLD topup `itemId` YAZAR + `UserItem`ı düşer · P1X topup `itemId` YAZMAZ + `memoryCore`u düşer |
+| P1X dalı gerçekten soruluyor mu | **EVET** — `memoryCore.poolBalances` toplamı `< 0` |
+| Nöbeti var mı | **VAR** — `tests/refund/grace-recovery-clears.test.ts` → *"HÂLÂ NEGATİF: askı GERÇEKTEN uygulanır"* havuz bakiyesini **−1000** yapıp askıyı doğruluyor |
+
+Kapanış zaten koda yazılıydı: 2026-08-19 düzeltmesi (*"düşülen defter ile
+sorulan defter farklıydı"*). ⇒ Yapılacak iş YOK.
+
+⚠ **Kalan GERÇEK ve ayrı bir kalem:** repoda `isSuspended: false` yazan
+**hiçbir satır yok** — askı kodla geri alınamıyor. Bu bir kod kusuru değil,
+eksik bir **operasyon yolu**; Reader kararı ister (destek akışı).
 
 ⚠ Her kalem **koda karşı ÖNCE ölçülür** — bu turda raporun 3 iddiası bayat,
 2'si eksik kapsamlı çıktı.
@@ -75,7 +94,22 @@ hayalet kırmızı üretir hem GERÇEK bir regresyonu onun içinde gizler.
       ve üç sırasız `findFirst + OR` **tek kapıya** indi: boş aday sorulmaz ·
       `transactionId` önce · `orderBy: { createdAt: 'desc' }`. **6 test · 4 mutasyon**
 - [x] ~~**Süit bağlantı sızıntısı**~~ ✅ — kapı kararsızdı (18 ↔ 86 kırmızı, kurbanlar farklı)
-- [ ] **O-4** (yukarıda) · sonra O-2 · O-3 · O-7
+- [x] ~~**O-4**~~ ✅ — **ve ölçüm suçluyu KAYDIRDI.** Sunucu yanıtı satırın
+      tamamını döndürüyor, yani `status: "REFUNDED"` gövdede ZATEN vardı;
+      **istemci okumuyordu** (`PurchaseVerificationData` yalnız `delivered`).
+      Oyuncuya "Already yours ✓ nothing was charged" deniyordu — iki yarısı da
+      yalan. Sunucu (`d9ca1f0`): consume tekrarı yapılmaz · ayrı log · `status`
+      sözleşmesi çivili (**4 test · 3 mutasyon**). iOS (`b315862b`):
+      `PackDeliveryOutcome.reversed` + dürüst EN/TR mesaj + İKİZ (Founder)
+      (BUILD error:0 · strings_doctor 0 · 131 nöbet kırmızı yok)
+- [x] ~~**O-2**~~ ✅ — idempotency oku-sonra-yaz'dı; sahiplenme artık transaction'ın
+      İLK yazısı (`createMany`+`skipDuplicates`). **4 test · 3 mutasyon**
+      ⚠ Nöbetin sınırı yazıldı: 8-eşzamanlı davranış testi yarışı fiilen
+      sürmüyor (yerel DB sıralıyor); çivileyen iddia YAPISAL sıra + M2
+- [x] ~~**O-3**~~ ✅ — webhook yaratması aynı desen; **ve ölçüm ikinci bir açık
+      buldu:** webhook'la doğan abonelik **rol almıyordu** (erken `return`).
+      İki dal birleştirildi. **4 test · 3 mutasyon**
+- [x] ~~**O-7**~~ ✅ **BAYAT** (yukarıda, kanıtıyla) — yapılacak iş yok
 - [x] ~~**K-16**~~ ✅ — kapsam raporun **4 katı** çıktı (5 → 18 → **21**, son artışı
       DERLEYİCİ buldu). `meta` artık zorunlu: deftersiz para hareketi **derlenmiyor**
 - [ ] **Prod drift ölçümü (K-2 kuyruğu)** — aggregate ↔ havuz toplamı
