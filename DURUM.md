@@ -387,10 +387,39 @@ Kod tarafı hazır: rol var, kapılar var, nöbet var. Tek eksik, hangi hesabın
 `ADMIN` (ya da `SUPER_ADMIN`) taşıyacağı. **Ben atamıyorum** — bir yetki
 yükseltmesini kendi kararımla yapmak, bu deponun güvenlik çitini çiğnemek olur.
 
-⇒ **Sıradaki iş:** §9a'nın kalan üçü (`fillP2POffer` lost-update · guard'ın tx
-DIŞINDA olması · `cancelP2POffer` çift iade) + barter iki-kilit — hepsi
-**açılış-günü engeli**, `LFA_ONLY_LAUNCH` arkasında. Sonra raporun etiketli
-kalanları: K-1 · K-4 · K-9 · K-14b · K-15.
+## ✅ §9a-2 İNDİ — ve MUTASYON BİR KEZ YEŞİL KALDI (nöbet düzeltildi)
+
+**Kusur:** `fillP2POffer` **oku-sonra-yaz**dı — `findUnique` → `if (kalan < qty)`
+→ `update({ remainingQty })`. READ COMMITTED'da iki eşzamanlı dolum aynı kalanı
+okur, ikisi de aynı değeri yazar ⇒ **bir dolum kaybolur**, teklif taahhüt
+ettiğinden fazla teslim eder.
+
+⚠ **AMA "BUGÜN CANLI" DEĞİLDİ — ve bunu yazmak önemli.** Ölçüldü: tek çağıranı
+ticaret transaction'ı ve o zincir satıcının `MemoryCore` satırını **`FOR UPDATE`**
+ile kilitliyor ⇒ aynı tekliften alan iki alıcı serileşiyor. **Koruma vardı ama
+KAZAYDI:** kilit para transferi için orada, bu fonksiyonun yapısında değil.
+Kilidi taşıyan bir düzenleme yarışı **sessizce** geri açardı ve hiçbir test
+kırılmazdı. ⇒ Guard, koruduğu yazımla **aynı SQL cümlesine** indi
+(`updateMany` + `gte`, §9b-3'ün `burnItem` deseninin kardeşi) ve tükenme
+geçişi (`FILLED`) de koşullu yapıldı.
+
+🔴 **VE NÖBETİM İLK YAZIMDA YETERSİZDİ — MUTASYON KAÇIRDI.** Yarışı yalnız
+`Promise.allSettled` ile kurmuştum; eski oku-sonra-yaz geri konduğunda test
+**YEŞİL KALDI**. Teşhis kayıtlı sıraya göre yapıldı
+([[feedback_mutasyon_yesil_kalirsa]]): mutasyon uygulanmıştı (sıfırıncı soru
+soruldu), iddia doğru bloktaydı — **3. sebep**: iki ayrı `$transaction` pratikte
+serileşiyor, yani davranış testi kayıp-güncelleme penceresine **hiç ulaşmıyor**.
+
+⇒ Nöbet **gevşetilmedi, İDDİA TAŞINDI**: zamanlamadan **yapıya**. Yeni iddia
+guard'ın `where` içinde olduğunu ve hesaplanmış kalanın dışarıda yazılmadığını
+ölçüyor; yorum satırları gövdeden çıkarılıyor ki bir yorum iddiayı taklit
+etmesin, ve çapa **sembol** (satır numarası değil). **6 test · 3 mutasyon** —
+üçü de kırıyor, M1 dahil.
+
+⇒ **Sıradaki iş:** §9a'nın kalan ikisi (`cancelP2POffer` çift iade · barter
+iki-kilit son-saniye değişimi) — ikisi de `LFA_ONLY_LAUNCH` arkasında, yani
+**açılış-günü engeli**. Sonra raporun etiketli kalanları: K-1 · K-4 · K-9 ·
+K-14b · K-15.
 
 ### 🔬 K-2 PROD DRIFT ÖLÇÜMÜ KOŞTU — SALT OKUR (2026-08-29, Reader izniyle)
 

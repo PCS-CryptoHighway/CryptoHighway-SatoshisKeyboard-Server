@@ -77,21 +77,60 @@ export async function tryReserveOfferQty(tx: TxOnly, offerId: string, qty: Prism
   return updated.count === 1;
 }
 
+/**
+ * 🔴 §9a-2 · GUARD İLE YAZIM TEK CÜMLEDE — KORUMA KAZAYA BIRAKILMAZ (2026-08-29)
+ *
+ * ═══ ESKİ HÂL ════════════════════════════════════════════════════════════
+ * `findUnique` → `if (remainingQty < qty) throw` → `update({ remainingQty })`
+ * yani **oku-sonra-yaz**. READ COMMITTED'da iki eşzamanlı dolum aynı
+ * `remainingQty`yi okur, ikisi de aynı yeni değeri yazar ⇒ **bir dolum
+ * kaybolur** ve teklif taahhüt ettiğinden FAZLA teslim eder.
+ *
+ * ═══ NEDEN "BUGÜN CANLI DEĞİL" YETMEZ ═══════════════════════════════════
+ * Ölçüldü: bu fonksiyonun **tek çağıranı** ticaret transaction'ı
+ * (`trade.service.ts:119`) ve o zincir, satıcının `MemoryCore` satırını
+ * `FOR UPDATE` ile kilitliyor (`transferOneToOneFunds` → `lockMemoryCoreByUserId`).
+ * Aynı tekliften alan iki alıcı **aynı satıcıyı** kilitlediği için yarış
+ * fiilen serileşiyor.
+ *
+ * ⚠ Ama o kilit **başka bir sebeple** orada — para transferi için. Yani
+ * koruma bu fonksiyonun kendi yapısında DEĞİL, komşusunun yan etkisinde.
+ * Kilidi taşıyan/kaldıran bir düzenleme yarışı **sessizce** geri açar ve
+ * hiçbir test kırılmaz ([[feedback_koruma_zamanlamaya_birakilmaz]]).
+ * ⇒ Guard, koruduğu yazımla **aynı SQL cümlesine** indirildi (§9b-3'ün
+ *   `burnItem` deseninin birebir kardeşi).
+ *
+ * ⚠ HATA SÖZLEŞMESİ KORUNDU: teklif yok/kapalı ⇒ `404 OFFER_NOT_FOUND`,
+ * miktar yetmiyor ⇒ `400 INSUFFICIENT_REMAINING_QTY`. Ayrımı, yalnız
+ * `count === 0` olduğunda yapılan TEK ek okuma veriyor — mutlu yolda
+ * fazladan sorgu YOK.
+ */
 export const fillP2POffer = async (tx: TxOnly, id: string, qty: string) => {
   try {
     logger.debug('fillP2POffer.start', { offerId: id, qty });
-    const offer = await tx.p2POffer.findUnique({ where: { id } });
-    if (!offer || offer.status !== 'OPEN') {
-      throw new HttpError(404, 'OFFER_NOT_FOUND');
-    }
-    if (offer.remainingQty.lt(qty)) {
+    const miktar = new Prisma.Decimal(qty);
+
+    // Guard WHERE'in içinde: koşul sağlanmıyorsa satır hiç güncellenmez.
+    const sonuc = await tx.p2POffer.updateMany({
+      where: { id, status: 'OPEN', remainingQty: { gte: miktar } },
+      data: { remainingQty: { decrement: miktar } },
+    });
+
+    if (sonuc.count === 0) {
+      const offer = await tx.p2POffer.findUnique({ where: { id } });
+      if (!offer || offer.status !== 'OPEN') {
+        throw new HttpError(404, 'OFFER_NOT_FOUND');
+      }
       throw new HttpError(400, 'INSUFFICIENT_REMAINING_QTY');
     }
-    const remainingQty = offer.remainingQty.sub(qty);
-    await tx.p2POffer.update({
-      where: { id },
-      data: { remainingQty, status: remainingQty.eq(0) ? 'FILLED' : 'OPEN' },
+
+    // Tükenme geçişi de koşullu: "0'a indiyse FILLED". Ayrı bir okumaya
+    // dayansaydı, aradaki pencerede başka bir dolum sonucu değiştirebilirdi.
+    await tx.p2POffer.updateMany({
+      where: { id, remainingQty: new Prisma.Decimal(0) },
+      data: { status: 'FILLED' },
     });
+
     logger.info('fillP2POffer.success', { offerId: id });
   } catch (error) {
     if (error instanceof HttpError) throw error;
