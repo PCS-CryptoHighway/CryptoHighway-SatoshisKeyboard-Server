@@ -2,7 +2,7 @@ import prisma from '../../core/config/db';
 import logger, { maskSecret } from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
-import { PaymentProvider, PurchaseStatus, PurchaseType, RefundReason } from '@prisma/client';
+import { PaymentProvider, Prisma, PurchaseStatus, PurchaseType, RefundReason } from '@prisma/client';
 import { setSecureContext } from '../../core/config/context';
 import { Decimal } from '@prisma/client/runtime/library';
 import { ensurePermission } from '../../core/services/permission.service';
@@ -109,32 +109,14 @@ export const processRefund = async (cmd: ProcessRefundCommand): Promise<RefundRe
           }
           refundItemId = goldItem.id;
           const decBy = amount.toNumber();
-          const goldUserItem = await tx.userItem.findUnique({
-            where: {
-              user_item_unique_user_item: {
-                userId: purchase.userId,
-                itemId: goldItem.id,
-                level: 0,
-              },
-            },
-          });
-          const newGoldQty = (goldUserItem?.quantity ?? 0) - decBy;
+          const newGoldQty = await itemMiktariniDegistir(
+            tx,
+            purchase.userId,
+            goldItem.id,
+            0,
+            -decBy,
+          );
           quantityAfterRefund = newGoldQty;
-          if (goldUserItem) {
-            await tx.userItem.update({
-              where: { id: goldUserItem.id },
-              data: { quantity: newGoldQty },
-            });
-          } else {
-            await tx.userItem.create({
-              data: {
-                userId: purchase.userId,
-                itemId: goldItem.id,
-                level: 0,
-                quantity: newGoldQty,
-              },
-            });
-          }
           logger.info('refund.topup.gold.decremented', {
             userId: purchase.userId,
             amount: decBy,
@@ -220,14 +202,15 @@ export const processRefund = async (cmd: ProcessRefundCommand): Promise<RefundRe
         let newQuantity: number;
 
         if (userItem) {
-          // Var olan item'dan düş
-          newQuantity = userItem.quantity - 1;
+          // Var olan item'dan düş — ATOMİK (araya giren grant silinmez).
+          newQuantity = await itemMiktariniDegistir(
+            tx,
+            purchase.userId,
+            refundItemId,
+            0,
+            -1,
+          );
           quantityAfterRefund = newQuantity;
-
-          await tx.userItem.update({
-            where: { id: userItem.id },
-            data: { quantity: newQuantity },
-          });
 
           logger.info('refund.item.decremented', {
             userId: purchase.userId,
@@ -310,29 +293,14 @@ export const processRefund = async (cmd: ProcessRefundCommand): Promise<RefundRe
             });
             continue;
           }
-          const userItem = await tx.userItem.findUnique({
-            where: {
-              user_item_unique_user_item: {
-                userId: purchase.userId,
-                itemId: item.id,
-                level: dec.level,
-              },
-            },
-          });
-          const newQty = (userItem?.quantity ?? 0) - dec.qty;
+          const newQty = await itemMiktariniDegistir(
+            tx,
+            purchase.userId,
+            item.id,
+            dec.level,
+            -dec.qty,
+          );
           quantityAfterRefund = newQty;
-          if (userItem) {
-            await tx.userItem.update({ where: { id: userItem.id }, data: { quantity: newQty } });
-          } else {
-            await tx.userItem.create({
-              data: {
-                userId: purchase.userId,
-                itemId: item.id,
-                level: dec.level,
-                quantity: newQty,
-              },
-            });
-          }
           if (newQty < 0) {
             resultedInSuspension = true;
             logger.info('refund.pack.negative.graceStarted', {
@@ -786,6 +754,49 @@ export const scanExpiredGracePeriodsAndSuspend = async (): Promise<{
  * — yani düşen ne ise geri konan odur; ayrı bir "ne kadardı" defteri
  * uydurulmaz. İdempotent: `reversedAt` damgalıysa no-op.
  */
+type RefundTx = Prisma.TransactionClient;
+
+/**
+ * 🔴 ITEM MİKTARI ATOMİK DEĞİŞİR — OKU-HESAPLA-YAZ SÖKÜLDÜ (2026-08-29, §K-5).
+ *
+ * ═══ KUSUR ═══════════════════════════════════════════════════════════════
+ * Bu dosyada DÖRT yerde aynı desen vardı:
+ *
+ *     const yeni = (satir?.quantity ?? 0) - dus;      // JS'te hesapla
+ *     await tx.userItem.update({ data: { quantity: yeni } });   // MUTLAK yaz
+ *
+ * Okuma ile yazma arasındaki pencerede araya giren bir grant (atomik
+ * `increment`) **tamamen silinir** — çünkü mutlak yazım onu ezer. READ
+ * COMMITTED bunu ENGELLEMEZ: iki transaction farklı satırları değil AYNI
+ * satırı okuyup üzerine yazar. PACK dalı bunu bir DÖNGÜDE tekrarladığı için
+ * pencere daha da genişti.
+ *
+ * 🪞 Ve aynı serviste P1X tarafı DOĞRU yapıyordu (`forceWithDrawFunds` satır
+ * kilidiyle). Yani doğru desen elin altındaydı, item tarafı almamıştı —
+ * kural bir yüzeyde çiviliydi, ikizinde değil
+ * ([[feedback_muhur_kapsami_tiptir]]).
+ *
+ * ⇒ Tek geçiş: `upsert` + atomik `increment`. Delta NEGATİF verilerek düşüm
+ * yapılır. Satır yoksa yaratılır (mevcut davranış birebir korunur: yokken
+ * düşüm negatif bakiye satırı doğurur ve grace başlatır).
+ *
+ * @returns işlemden SONRAKİ miktar — negatiflik kontrolü buna bakar.
+ */
+async function itemMiktariniDegistir(
+  tx: RefundTx,
+  userId: string,
+  itemId: string,
+  level: number,
+  delta: number,
+): Promise<number> {
+  const satir = await tx.userItem.upsert({
+    where: { user_item_unique_user_item: { userId, itemId, level } },
+    update: { quantity: { increment: delta } },
+    create: { userId, itemId, level, quantity: delta },
+  });
+  return satir.quantity;
+}
+
 export const reverseRefund = async (purchaseId: string): Promise<{ reversed: boolean }> => {
   const purchase = await prisma.purchase.findUnique({
     where: { id: purchaseId },
@@ -794,22 +805,33 @@ export const reverseRefund = async (purchaseId: string): Promise<{ reversed: boo
   if (!purchase || !purchase.refund) return { reversed: false };
   if (purchase.refund.reversedAt) return { reversed: false }; // zaten geri alınmış
 
+  // 🔴 SAHİPLENME KREDİDEN ÖNCE — ÇİFT KREDİ KAPANDI (2026-08-29, §K-6).
+  //
+  // Yukarıdaki `if (purchase.refund.reversedAt) return` kontrolü transaction'ın
+  // DIŞINDA okunuyordu ve içerideki `refund.update` KOŞULSUZDU. İki eşzamanlı
+  // REFUND_REVERSED (Apple retry + elle tetik) ikisi de `reversedAt === null`
+  // görür, ikisi de kredi verirdi ⇒ item/gold İKİ KEZ geri yüklenirdi.
+  //
+  // ⇒ Kazanan, koşullu YAZIMLA belirlenir: `updateMany({ reversedAt: null })`
+  // atomiktir; `count === 0` ise başkası aldı ve bu çağrı hiçbir şey
+  // kredilemeden çıkar. Kilit değil KOŞUL kullanıldı — aynı satır üzerinde
+  // yarışan iki yazımı sıraya sokmanın en dar yolu bu
+  // ([[feedback_koruma_zamanlamaya_birakilmaz]]).
+  let sahiplenildi = false;
   await prisma.$transaction(async tx => {
-    /** Bir item defterine +qty ekler (yoksa yaratır). */
+    const sahiplenme = await tx.refund.updateMany({
+      where: { id: purchase.refund!.id, reversedAt: null },
+      data: { reversedAt: new Date(), resultedInSuspension: false },
+    });
+    if (sahiplenme.count === 0) {
+      logger.info('refund.reverse.already_claimed', { purchaseId: purchase.id });
+      return;
+    }
+    sahiplenildi = true;
+
+    /** Bir item defterine +qty ekler — ATOMİK (K-5 ile aynı tek geçiş). */
     const kredile = async (itemId: string, qty: number, level: number) => {
-      const mevcut = await tx.userItem.findUnique({
-        where: { user_item_unique_user_item: { userId: purchase.userId, itemId, level } },
-      });
-      if (mevcut) {
-        await tx.userItem.update({
-          where: { id: mevcut.id },
-          data: { quantity: mevcut.quantity + qty },
-        });
-      } else {
-        await tx.userItem.create({
-          data: { userId: purchase.userId, itemId, level, quantity: qty },
-        });
-      }
+      await itemMiktariniDegistir(tx, purchase.userId, itemId, level, qty);
     };
 
     if (purchase.type === PurchaseType.TOPUP && purchase.topup) {
@@ -840,11 +862,12 @@ export const reverseRefund = async (purchaseId: string): Promise<{ reversed: boo
       where: { id: purchase.id },
       data: { status: PurchaseStatus.COMPLETED },
     });
-    await tx.refund.update({
-      where: { id: purchase.refund!.id },
-      data: { reversedAt: new Date(), resultedInSuspension: false },
-    });
+    // ⚠ `refund.update` BURADAN KALKTI — damga artık transaction'ın İLK
+    // adımında, koşullu olarak atılıyor (yukarı bak). Burada ikinci kez
+    // yazmak, sahiplenmeyi anlamsız kılardı.
   });
+
+  if (!sahiplenildi) return { reversed: false };
 
   // İade borcu yüzünden askıya alınmış oyuncu artık borçlu değil.
   const user = await prisma.user.findUnique({

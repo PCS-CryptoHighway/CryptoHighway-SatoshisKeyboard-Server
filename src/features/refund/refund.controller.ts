@@ -81,9 +81,22 @@ export const handleGoogleWebhook = async (req: Request, res: Response, next: Nex
       return res.status(200).send('OK - No data'); // Pub/Sub'a 200 dön, retry'ı önle
     }
 
-    // Decode base64 message
-    const decodedData = Buffer.from(message.data, 'base64').toString('utf-8');
-    const notification = JSON.parse(decodedData);
+    // 🔴 AYRIŞTIRMA KENDİ KAPISINDA — bu hata KALICIDIR (2026-08-29, §K-7).
+    //
+    // Bozuk/ayrıştırılamayan bir mesaj yeniden denendiğinde de ayrıştırılamaz.
+    // Ona 5xx dönmek Pub/Sub'ı sonsuz bir zehirli-mesaj döngüsüne sokar.
+    // ⇒ 200 (ACK) + GÜRÜLTÜLÜ log. Sessizce yutmak DEĞİL — sebebi yazılır.
+    let notification: Record<string, any>;
+    try {
+      const decodedData = Buffer.from(message.data, 'base64').toString('utf-8');
+      notification = JSON.parse(decodedData);
+    } catch (error) {
+      logger.error('refund.webhook.unparseable', {
+        error: String((error as Error)?.message ?? error),
+        messageId: message.messageId,
+      });
+      return res.status(200).send('OK - Unparseable');
+    }
 
     logger.info('refund.webhook.received', {
       notification,
@@ -160,11 +173,27 @@ export const handleGoogleWebhook = async (req: Request, res: Response, next: Nex
       }
     }
 
-    // Always return 200 to acknowledge receipt
+    // Buraya gelindiyse işleme BAŞARILI — ACK.
     res.status(200).send('OK');
   } catch (error) {
-    // Log error but still return 200 to prevent Pub/Sub retries
-    logger.error('refund.webhook.error', { error, body: req.body });
-    res.status(200).send('OK - Error logged');
+    // 🔴 ESKİDEN BURASI DA 200 DÖNÜYORDU — VE İADE KALICI OLARAK KAYBOLUYORDU.
+    //
+    // Pub/Sub 200'ü ACK sayar ve mesajı BİR DAHA GÖNDERMEZ.
+    // `processGoogleRefund` bir DB hatası ya da 409 attığında iade sessizce
+    // düşüyordu: oyuncunun parası iade edilmiş, grant'i geri alınmamış olurdu
+    // ve hiçbir yerde iz kalmazdı.
+    //
+    // ⚠ AYRIM ÖNEMLİ: ayrıştırma hatası YUKARIDA 200 ile kapatılır (kalıcı,
+    // yeniden denemek fayda etmez). Buraya YALNIZ işleme hataları düşer ve
+    // onlar GEÇİCİDİR ⇒ 5xx dön ki Pub/Sub yeniden göndersin.
+    //
+    // 🪞 Emsal aynı depoda: Apple tarafı (`subscription.service`) bu sınıf
+    // için "2xx olmayan dön ki retry olsun" diye YAZILI — bu dosya tersini
+    // yapıyordu ([[feedback_muhur_kapsami_tiptir]]).
+    logger.error('refund.webhook.processing_failed', {
+      error: String((error as Error)?.message ?? error),
+      messageId: req.body?.message?.messageId,
+    });
+    res.status(503).send('RETRY - processing failed');
   }
 };
