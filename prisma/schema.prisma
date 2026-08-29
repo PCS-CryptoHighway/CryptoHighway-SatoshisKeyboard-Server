@@ -182,6 +182,7 @@ model User {
   riftKeys                RiftKey[]
   chatReads               ChatRead[]
   clashQueue              ClashQueue?
+  standAttempts           TmeStandAttempt[]
 
   // MİSAFİR S1 — kapı + budama sorguları bu bayrağı tarar.
   @@index([isGuest])
@@ -529,7 +530,7 @@ model PurchaseArchive {
   /// "miktarı bilinen ama gerçek olup olmadığı bilinmeyen" bir satır kalıyordu
   /// — ve iade/yenileme webhook'ları tam bu satırla eşleşir. `null` = kolondan
   /// önce arşivlenmiş; geriye dönük doldurulmaz.
-  isTest        Boolean?
+  isTest Boolean?
 
   /// Orijinal satın almanın zamanı — muhasebe dönemi bundan okunur.
   purchasedAt DateTime
@@ -3443,9 +3444,21 @@ model TmeState {
   currentDayKeyUtc DateTime?
   nextRollAt       DateTime?
   lastRollDayUtc   DateTime?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
-  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// THE STANDING (v5 §6.9) — "başaramazken denemeye DEVAM ettin".
+  /// standLifetime/standPeak MONOTON: asla düşmez (crestLifetime/peakLeague deseni).
+  /// standRun DERİNLİK: kanıtsız gün roll'da 0'a çeker — ama ekranda asla
+  /// rakam olarak basılmaz (ZeroLaw); duruş daima yay/pip şekliyle gösterilir.
+  standLifetime Int       @default(0)
+  standRun      Int       @default(0)
+  standPeak     Int       @default(0)
+  /// Adım tavanı guard'ı: 750 sn'de en fazla BİR kanıt (10 pair'de paralel
+  /// 10 iptal = 1 basamak).
+  lastStandAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   /// MIND LEAGUE keyset'i: `mindScore DESC, userId ASC` (leaderboard.config.ts
   /// TME_LEADERBOARD_CURSOR_DEFAULTS ile BİREBİR). Karışık yönlü sıralama tek
@@ -3486,11 +3499,62 @@ model TmeDay {
   debtWritten       Int       @default(0)
   debtPaid          Int       @default(0)
   lastMovementAt    DateTime?
+  /// THE STANDING gün sayacı — tavan `sessionsToday` (günde en fazla 2, Cuma 3).
+  /// Balina ile yeni oyuncunun tavanı AYNI. `standProofs == 0` olan gün
+  /// roll'da `standRun`'ı sıfırlar (v5 §2.6).
+  standProofs       Int       @default(0)
   closedAt          DateTime?
   user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, dayKeyUtc])
   @@index([userId, dayKeyUtc(sort: Desc)])
+}
+
+/// THE STANDING — duruş denemesi defteri (TME_STREAK_DESIGN_V5 §6.9).
+///
+/// DURUŞ KANITI = ARDIŞIK İKİNCİ SONUÇSUZ DENEME. Bir kez denemek
+/// "denedim"dir; iki kez üst üste, AYNI pair'de, sonuç alamadan denemek
+/// "kalkamamaya devam ediyorum"dur.
+///
+/// Oyuncu hiçbir şey BEYAN ETMEZ — `POST /tme/hold` yoktur ve kalıcı olarak
+/// yasaktır. Her girdi sunucunun kendi yazdığı satırdır (MarketDeployment +
+/// TechNetwork) ve süreler sunucu saatinden okunur.
+model TmeStandAttempt {
+  id            String    @id @default(uuid())
+  userId        String
+  techNetworkId String
+  /// v1: 'MARKET_ORDER'. ExchangeOrder KAYNAK DEĞİLDİR — cancelledAt/expiresAt
+  /// taşımaz, yani KAPI 3 (durdu) ve KAPI 5 (kapanış olayı) hesaplanamaz.
+  sourceKind    String
+  sourceId      String
+  openedAt      DateTime
+  price         Decimal?  @db.Decimal(36, 6)
+  /// Oluşturma anındaki sunucu referansı — sonradan yeniden hesaplanmaz.
+  refPrice      Decimal?  @db.Decimal(36, 6)
+  /// KAPI 1 (makullük) verdict'i, oluşturma anında DONAR: sonradan piyasa
+  /// kaçtı diye kanıt geri alınmaz, piyasa geldi diye kanıt doğmaz.
+  sane          Boolean   @default(false)
+  /// PENDING | BARREN | RESULTED | VOID
+  outcome       String    @default("PENDING")
+  heldMs        Int       @default(0)
+  resolvedAt    DateTime?
+  /// 1 = zincirin başı. Zincir yalnız KAPANMIŞ (BARREN) bir denemenin
+  /// ardından ilerler; en son deneme PENDING ise 1'e döner (park-et-unut ölür).
+  chainIndex    Int       @default(1)
+  /// Ardışık deneme açıldı — süreklilik OLGUSU ledger'da durur.
+  chainedAt     DateTime?
+  /// KANIT: tavanlar geçildiyse. Tavan üstü adım `chainedAt` alır ama credit
+  /// EDİLMEZ ve yarına DEVRETMEZ (kasıtlı — "tek seferde yapılabilen" ölçüsü
+  /// biriktirmeye çevrilmez).
+  creditedAt    DateTime?
+  dayKeyUtc     DateTime?
+  createdAt     DateTime  @default(now())
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Idempotency katman 1: bir emir ⇒ en fazla BİR deneme.
+  @@unique([sourceKind, sourceId])
+  @@index([userId, techNetworkId, openedAt(sort: Desc)])
+  @@index([userId, dayKeyUtc])
 }
 
 /// Mühür kaydı — claim YOKTUR, para YOKTUR. @@unique([userId, sealCode]) tek

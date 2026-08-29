@@ -125,8 +125,16 @@ beforeAll(async () => {
 }, 120000);
 
 afterAll(async () => {
+  // 🔴 `redisClient.quit()` ÇAĞRILMAZ — ölçüldü (2026-08-29): `--runInBand`'de
+  // tüm süitler TEK süreçte koşar ve Redis istemcisi PAYLAŞIKTIR. Bu dosya
+  // onu kapatınca ARDINDAN gelen süitler `featureFlag.cache.read_failed:
+  // The client is closed` ile düştü — tek turda 11 → 59 kırmızı. Kapatan
+  // dosya kendi yeşilliğini korur, bedeli komşusu öder.
+  //
+  // ⚠ Depoda `quit()` çağıran 8+ dosya var ve bugün zarar vermiyorlar;
+  // koruyan şey yalnız KOŞUM SIRASI — yani yazılı olmayan bir varsayım.
+  // Burada o varsayıma yaslanılmaz.
   await prisma.$disconnect();
-  await redisClient.quit().catch(() => undefined);
 });
 
 describe('gün devri — eşzamanlı çağrı KAZANIMI SİLEMEZ', () => {

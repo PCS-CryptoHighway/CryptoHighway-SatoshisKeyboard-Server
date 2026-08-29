@@ -245,6 +245,11 @@ type StateRow = {
   currentDayKeyUtc: Date | null;
   nextRollAt: Date | null;
   lastRollDayUtc: Date | null;
+  // THE STANDING (v5 §6.9)
+  standLifetime: number;
+  standRun: number;
+  standPeak: number;
+  lastStandAt: Date | null;
 };
 
 /**
@@ -370,6 +375,8 @@ type ClosableDay = {
   extraTargetSnap: number;
   sittingsReached: number;
   gathered: boolean;
+  /// THE STANDING: kanıtsız gün `standRun`'ı sıfırlar (v5 §2.6).
+  standProofs: number;
 } | null;
 
 /** Bir pencerenin kapanış muhasebesi (state'i YERİNDE günceller). */
@@ -383,6 +390,11 @@ function closeWindowInto(
   const movements = day?.movements ?? 0;
   const reached = day?.sittingsReached ?? 0;
   const gathered = day?.gathered ?? false;
+  // THE STANDING (v5 §2.6): kanıtsız gün duruş DERİNLİĞİNİ sıfırlar. Bu,
+  // "park et-unut" ve "günde bir önemsiz hareket" mini-freeze'ini öldüren
+  // kapıdır — derinlik biriktirmek HER GÜN ödeme ister.
+  const standProofs = day?.standProofs ?? 0;
+  if (standProofs === 0) s.standRun = 0;
 
   // H1 KAPISI — hacim VE şekil. Şekil kapısı SÜRE ŞARTSIZ `sittingsReached`
   // üzerinden kurulur (bkz. dosya başlığı Y2); tek istisna `gathered`.
@@ -402,7 +414,10 @@ function closeWindowInto(
   s.debt += debtWritten;
   s.streakDays = 1;
   s.crestRun = 0;
-  if (movements >= 1) s.willDays += 1;
+  // v5: hareketsiz gün de İSTEK sayılır — ama YALNIZ duruş kanıtı varsa.
+  // "Başaramazken denemeye devam ettin" bir istek beyanıdır; hiç denemeyen
+  // gün değildir.
+  if (movements >= 1 || standProofs >= 1) s.willDays += 1;
   return { planMet: false, debtWritten };
 }
 
@@ -535,6 +550,9 @@ export async function rollUserIfDue(userId: string, now: Date = new Date()): Pro
       s.debt += debtAdded;
       s.streakDays = 1;
       s.crestRun = 0;
+      // 10 gün kayıp oyuncu duruş DERİNLİĞİNİ koruyamaz: materyalize
+      // edilmeyen pencerelerin hiçbirinde kanıt yoktur (v5 §2.6 AGGREGATE).
+      s.standRun = 0;
       lastClosedKey = new Date(newDayKey.getTime() - DAY_MS);
 
       const score = computeMind({
@@ -566,6 +584,12 @@ export async function rollUserIfDue(userId: string, now: Date = new Date()): Pro
         currentDayKeyUtc: newDayKey,
         nextRollAt: new Date(newDayKey.getTime() + DAY_MS),
         lastRollDayUtc: lastClosedKey,
+        // THE STANDING — standRun `closeWindowInto` içinde kanıtsız günde
+        // sıfırlanır; lifetime/peak MONOTON olduğu için buradan yalnız
+        // taşınırlar (asla düşmezler).
+        standRun: s.standRun,
+        standLifetime: s.standLifetime,
+        standPeak: s.standPeak,
       },
     });
   });
@@ -1196,4 +1220,351 @@ export async function rollTmeDays(
   }
 
   return { processed, skipped: false };
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// THE STANDING — "başaramazken denemeye DEVAM ettin" (TME_STREAK_DESIGN_V5 §6)
+//
+// DURUŞ KANITI = ARDIŞIK İKİNCİ SONUÇSUZ DENEME.
+// Bir kez denemek "denedim"dir. İki kez üst üste, AYNI pair'de, sonuç
+// alamadan denemek "kalkamamaya devam ediyorum"dur.
+//
+// 🔴 OYUNCU HİÇBİR ŞEY BEYAN ETMEZ. `POST /tme/hold` YOKTUR ve kalıcı olarak
+// yasaktır: hiçbir yazma ucu, hiçbir istemci alanı, hiçbir "kanıtla" butonu.
+// Her girdi sunucunun KENDİ yazdığı satırdır (`MarketDeployment` +
+// `TechNetwork`) ve her süre sunucu saatinden okunur.
+//
+// ⚠ DURUŞ HİÇBİR PARA BİRİMİ VERMEZ (§6.5 sert liste): planMet'e etki YOK ·
+// movements/planVolume'a etki YOK · borç azaltmaz · streakDays korumaz ·
+// sittings'e sayılmaz · crest'e girmez · mindScore'a GİRMEZ · lig yürüyüşünü
+// DURDURMAZ · leaderboard'a girmez · Gold/P1X/HXP/item/drop/reklam YOK.
+// Verdiği tek şey seviyenin kendisidir: willDays · standLifetime · standPeak ·
+// standRun. Lig duraklatması KASITLI OLARAK REDDEDİLDİ — her gün duran oyuncu
+// hiç düşmezdi ve bu kılık değiştirmiş bir "repair" olurdu.
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * Zincir penceresi — yeni büyülü sayı İCAT EDİLMEZ, landed çapa yeniden
+ * kullanılır. Pencere bir gün penceresinden kısa, bir oturuş boşluğundan
+ * (750 sn) çok uzundur: "aynı mücadele" ile "yeni bir gün" arasını ayırır.
+ */
+export const STAND_CHAIN_WINDOW_MS = ANCHOR_OFFSET_HOURS * 3_600_000;
+
+/** KAPI 3 — EŞİK, birikim değil: 750 sn de 86.400 sn de TEK deneme üretir. */
+export const STAND_MIN_HELD_MS = SITTING_GAP_MS;
+
+/** KAPI 1 bandı — `abs(price − ref) × DEN <= ref` ⇒ ±%25. */
+export const STAND_SANE_BAND_DEN = 4;
+
+export const STAND_SOURCE_MARKET_ORDER = 'MARKET_ORDER';
+
+
+/**
+ * ÇİFT KARANLIK'ın ikinci anahtarı. `TME_ENABLED` dünyayı açar,
+ * `TME_STAND_ENABLED` duruş defterini. İkisi ayrı çünkü duruş, TME canlıyken
+ * bile ayrı bir dalgadır: defter tutmaya başlamak geri alınamaz bir olgudur.
+ */
+async function standEnabled(userId: string): Promise<boolean> {
+  const flags = await evaluateFlagsForUser(userId);
+  return flags.TME_STAND_ENABLED?.enabled === true;
+}
+
+export type StandOutcome = 'PENDING' | 'BARREN' | 'RESULTED' | 'VOID';
+
+type StandAttemptRow = {
+  id: string;
+  userId: string;
+  techNetworkId: string;
+  sourceId: string;
+  openedAt: Date;
+  sane: boolean;
+  outcome: string;
+  resolvedAt: Date | null;
+  chainIndex: number;
+  creditedAt: Date | null;
+};
+
+/**
+ * KAPI 1 · MAKULLÜK — piyasadan %90 uzaktaki emir duruş DEĞİLDİR.
+ *
+ * Bant iki koşullu: fiyat ya referansın çeyreğinde, ya da bugün gerçekten
+ * görülmüş aralıkta olmalı. ±%25 tek başına dar bir piyasada haksız olurdu;
+ * `low24h`–`high24h` ise piyasanın KENDİ tanıklığıdır.
+ *
+ * ⚠ FAIL-CLOSED: referans yoksa (hiç işlem görmemiş, boş defterli pair)
+ * `sane = false`. Sessiz ölüm riski yok — vendor likiditesi 24 pair'de canlı.
+ */
+export function standSane(
+  price: Prisma.Decimal | null | undefined,
+  ref: Prisma.Decimal | null | undefined,
+  low24h: Prisma.Decimal | null | undefined,
+  high24h: Prisma.Decimal | null | undefined,
+): boolean {
+  if (!price || !ref) return false;
+  const p = new Prisma.Decimal(price);
+  const r = new Prisma.Decimal(ref);
+  if (r.lte(0)) return false;
+  if (p.minus(r).abs().times(STAND_SANE_BAND_DEN).lte(r)) return true;
+  if (low24h && high24h) {
+    const lo = new Prisma.Decimal(low24h);
+    const hi = new Prisma.Decimal(high24h);
+    if (p.gte(lo) && p.lte(hi)) return true;
+  }
+  return false;
+}
+
+/**
+ * (a) TEMBEL ÇÖZÜM — ve yarışı YAPISAL olarak yok eder.
+ *
+ * Satır burada TERMINAL'dir: matcher yalnız `status IN (OPEN, PARTIAL)`
+ * satırlarına dokunur, dolayısıyla CANCELLED/FILLED bir satırın
+ * `filledQuantity`'si bir daha DEĞİŞEMEZ. Önceki tasarımın "iptal anında
+ * elimizdeki `order` nesnesinden `filled` oku" deseni — ki o nesne
+ * transaction'dan ÖNCE okunuyordu — tamamen terk edilmiştir. Fix, kod
+ * eklemek yerine BAĞIMLILIĞI SİLMEKTİR.
+ */
+export async function resolveAttempt(attempt: StandAttemptRow): Promise<StandOutcome> {
+  const row = await prisma.marketDeployment.findUnique({
+    where: { id: attempt.sourceId },
+    select: {
+      status: true,
+      filledQuantity: true,
+      createdAt: true,
+      cancelledAt: true,
+      filledAt: true,
+      updatedAt: true,
+    },
+  });
+  if (!row) return 'PENDING';
+
+  // Henüz terminal değil — dokunma. (Emir hâlâ açıksa süreklilik YOKTUR:
+  // park edilmiş emir sonsuza dek PENDING kalır ve zincirin birinci halkası
+  // bile doğmaz. B1 deliği burada kapanır.)
+  if (row.status === 'OPEN' || row.status === 'PARTIAL') return 'PENDING';
+
+  let outcome: StandOutcome;
+  let heldMs = 0;
+
+  if (row.status === 'FILLED' || row.filledQuantity > 0) {
+    // Dolan emir bir SONUÇTUR, duruş değil — "başardın, kalktın".
+    outcome = 'RESULTED';
+  } else {
+    heldMs = Math.max(0, (row.cancelledAt ?? row.updatedAt).getTime() - row.createdAt.getTime());
+    outcome = !attempt.sane || heldMs < STAND_MIN_HELD_MS ? 'VOID' : 'BARREN';
+  }
+
+  const resolvedAt = row.cancelledAt ?? row.filledAt ?? row.updatedAt;
+  await prisma.tmeStandAttempt.updateMany({
+    // Yalnız hâlâ PENDING olan satır çözülür: iki eşzamanlı okuma aynı
+    // sonucu yazsa bile ikincisi 0 satır günceller.
+    where: { id: attempt.id, outcome: 'PENDING' },
+    data: { outcome, heldMs, resolvedAt },
+  });
+  return outcome;
+}
+
+/**
+ * (c) KANIT KREDİSİ — kendi küçük transaction'ı.
+ *
+ * Idempotency ÜÇ katman: `@@unique([sourceKind, sourceId])` (emir başına bir
+ * deneme) + `creditedAt IS NULL` guard (deneme başına bir credit) +
+ * `TmeState FOR UPDATE` (kilit sırası TmeState → TmeDay, deadlock imkânsız).
+ *
+ * TAVAN ÜSTÜ KANIT YANAR VE BU KASITLIDIR: gün tavanına ulaşmış oyuncunun
+ * zincir adımı `chainedAt` ile KAYDEDİLİR (süreklilik olgusu ledger'da durur)
+ * ama credit EDİLMEZ ve yarına DEVRETMEZ. Devretmek, "tek seferde
+ * yapılabilen" ölçüsünü biriktirmeye çevirirdi.
+ */
+export async function creditStandProof(
+  userId: string,
+  attempt: StandAttemptRow,
+  now: Date,
+): Promise<boolean> {
+  return prisma.$transaction(async tx => {
+    const locked = await tx.$queryRaw<Array<{ lastStandAt: Date | null; currentDayKeyUtc: Date | null }>>`
+      SELECT "lastStandAt", "currentDayKeyUtc"
+      FROM "TmeState" WHERE "userId" = ${userId} FOR UPDATE`;
+    if (!locked.length) return false;
+    const st = locked[0];
+
+    // ADIM TAVANI — 750 sn'de en fazla BİR kanıt. 10 pair'de paralel 10 iptal
+    // tek basamak üretir.
+    if (st.lastStandAt && now.getTime() - st.lastStandAt.getTime() < STAND_MIN_HELD_MS) {
+      return false;
+    }
+    if (!st.currentDayKeyUtc) return false;
+    const dayKey = st.currentDayKeyUtc;
+
+    const day = await tx.tmeDay.findUnique({
+      where: { userId_dayKeyUtc: { userId, dayKeyUtc: dayKey } },
+      select: { standProofs: true, sessionsToday: true },
+    });
+
+    // GÜN TAVANI — `standProofs <= sessionsToday`: balina ile yeni oyuncunun
+    // tavanı AYNI. Tavan üstünde süreklilik olgusu yine de yazılır.
+    if (!day || day.standProofs >= day.sessionsToday) {
+      await tx.tmeStandAttempt.updateMany({
+        where: { id: attempt.id, chainedAt: null },
+        data: { chainedAt: now },
+      });
+      return false;
+    }
+
+    // IDEMPOTENCY — kanıt başına TAM BİR KEZ. rowcount 0 ⇒ başka bir tur
+    // aynı kanıtı zaten kredilemiş; sessizce çık.
+    const claimed = await tx.tmeStandAttempt.updateMany({
+      where: { id: attempt.id, creditedAt: null },
+      data: { creditedAt: now, chainedAt: now, dayKeyUtc: dayKey },
+    });
+    if (claimed.count === 0) return false;
+
+    await tx.tmeDay.update({
+      where: { userId_dayKeyUtc: { userId, dayKeyUtc: dayKey } },
+      data: { standProofs: { increment: 1 } },
+    });
+
+    // standPeak GREATEST ile monoton tutulur; standRun'ın YENİ değeriyle
+    // karşılaştırılır (eski değerle karşılaştırmak zirveyi bir eksik yazardı).
+    await tx.$executeRaw`
+      UPDATE "TmeState"
+         SET "standRun"      = "standRun" + 1,
+             "standLifetime" = "standLifetime" + 1,
+             "standPeak"     = GREATEST("standPeak", "standRun" + 1),
+             "lastStandAt"   = ${ts(now)}
+       WHERE "userId" = ${userId}`;
+    return true;
+  });
+}
+
+/**
+ * TEK KABLO NOKTASI — `createMarketDeployment` post-commit.
+ *
+ * Fire-and-forget: hata YUTULUR. Duruş defteri bir emrin açılmasını ASLA
+ * engelleyemez; TME kritik yol değildir. İptal yoluna, expiry job'a ve
+ * matcher worker'a HİÇ dokunulmaz.
+ */
+export async function openStandAttempt(
+  userId: string,
+  order: {
+    id: string;
+    type: string;
+    price: Prisma.Decimal | null;
+    reservedAmount: Prisma.Decimal | null;
+    reservedItemId: string | null;
+    techNetworkId: string;
+    createdAt: Date;
+  },
+  now: Date = new Date(),
+): Promise<void> {
+  try {
+    // ÇİFT KARANLIK: TME kapalıysa ya da duruş bayrağı kapalıysa hiçbir satır
+    // doğmaz — açılmamış sistem defter tutmaz.
+    if (!(await tmeEnabled(userId))) return;
+    if (!(await standEnabled(userId))) return;
+
+    // KAPI 2 · TAAHHÜT — kıt kaynak kilitlenmemişse duruş yoktur.
+    const committed =
+      order.type === 'LIMIT' &&
+      ((order.reservedAmount != null && new Prisma.Decimal(order.reservedAmount).gt(0)) ||
+        order.reservedItemId != null);
+    if (!committed) return;
+
+    // F4a — ÇAPA ASLA EMİRDEN DOĞMAZ: TmeState yoksa sessizce çık. Duruş bir
+    // gün penceresine yazılır ve o pencereyi bir emir açamaz.
+    const state = await prisma.tmeState.findUnique({
+      where: { userId },
+      select: { userId: true },
+    });
+    if (!state) return;
+
+    // F4b — kanıt DOĞRU pencereye düşsün.
+    await rollUserIfDue(userId, now);
+
+    // KAPI 1 · MAKULLÜK — verdict burada DONAR.
+    //
+    // Referans BURADA okunur, çağırandan geçirilmez: kablo tek satır kalsın
+    // ve `createMarketDeployment`in dönüş şekli DEĞİŞMESİN diye. Bayrak
+    // kapalıyken bu sorgu hiç koşmaz (yukarıdaki çift karanlık kapısı).
+    const pair = await prisma.techNetwork.findUnique({
+      where: { id: order.techNetworkId },
+      select: { lastPrice: true, low24h: true, high24h: true },
+    });
+    const refPrice = pair?.lastPrice ?? null;
+    const sane = standSane(order.price, refPrice, pair?.low24h ?? null, pair?.high24h ?? null);
+
+    const prev = (await prisma.tmeStandAttempt.findFirst({
+      where: { userId, techNetworkId: order.techNetworkId },
+      orderBy: { openedAt: 'desc' },
+      select: {
+        id: true,
+        userId: true,
+        techNetworkId: true,
+        sourceId: true,
+        openedAt: true,
+        sane: true,
+        outcome: true,
+        resolvedAt: true,
+        chainIndex: true,
+        creditedAt: true,
+      },
+    })) as StandAttemptRow | null;
+
+    let prevOutcome = prev?.outcome as StandOutcome | undefined;
+    let prevResolvedAt = prev?.resolvedAt ?? null;
+    if (prev && prevOutcome === 'PENDING') {
+      prevOutcome = await resolveAttempt(prev);
+      if (prevOutcome !== 'PENDING') {
+        const tazelenmis = await prisma.tmeStandAttempt.findUnique({
+          where: { id: prev.id },
+          select: { resolvedAt: true },
+        });
+        prevResolvedAt = tazelenmis?.resolvedAt ?? null;
+      }
+    }
+
+    // KAPI 6 · SÜREKLİLİK — zincir yalnız KAPANMIŞ ve credit'siz bir BARREN
+    // denemenin ardından ilerler. RESULTED (doldu) "başardın, kalktın"dır;
+    // VOID sayılmadı; PENDING (park) süreklilik değildir; farklı pair başka
+    // bir "yer"dir (sorgu zaten pair'e kapılı).
+    const chainAlive =
+      prev != null &&
+      prevOutcome === 'BARREN' &&
+      prev.creditedAt == null &&
+      prevResolvedAt != null &&
+      now.getTime() - prevResolvedAt.getTime() <= STAND_CHAIN_WINDOW_MS;
+
+    await prisma.tmeStandAttempt.upsert({
+      where: {
+        sourceKind_sourceId: { sourceKind: STAND_SOURCE_MARKET_ORDER, sourceId: order.id },
+      },
+      // Aynı emir iki kez kablolanırsa (retry) ikinci çağrı HİÇBİR ŞEY
+      // değiştirmez — idempotency katman 1.
+      update: {},
+      create: {
+        userId,
+        techNetworkId: order.techNetworkId,
+        sourceKind: STAND_SOURCE_MARKET_ORDER,
+        sourceId: order.id,
+        openedAt: order.createdAt,
+        price: order.price,
+        refPrice,
+        sane,
+        chainIndex: chainAlive ? prev!.chainIndex + 1 : 1,
+      },
+    });
+
+    if (chainAlive && prev) {
+      const credited = await creditStandProof(userId, prev, now);
+      if (credited) {
+        logger.info('tme.stand.credited', {
+          userId,
+          techNetworkId: order.techNetworkId,
+          chainIndex: prev.chainIndex + 1,
+        });
+      }
+    }
+  } catch (error) {
+    // Duruş defteri bir emrin açılmasını ASLA engelleyemez.
+    logger.warn('tme.stand.failed', { userId, orderId: order.id, error });
+  }
 }

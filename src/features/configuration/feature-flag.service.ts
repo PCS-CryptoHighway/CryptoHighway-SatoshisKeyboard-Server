@@ -38,6 +38,13 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
   { key: 'ORDERS_ENABLED', description: 'Community — Doctrine Orders (belonging + weekly Convergence)' },
   { key: 'REFORGE_TRIAL_ENABLED', description: 'Reforge Trial — geçici yüksek-tier Keyboard/RefineMaster tadı (payload: tierLevel/usesTotal/windowHours)' },
   { key: 'TME_ENABLED', description: 'TRUE MIND (TME) — plan/borç/mind league; hiçbir para birimi vermez' },
+  {
+    key: 'TME_STAND_ENABLED',
+    description:
+      'THE STANDING — duruş defteri (ardışık sonuçsuz denemeler). ÇİFT KARANLIK: ' +
+      'TME_ENABLED açık olsa bile bu kapalıysa hiçbir TmeStandAttempt satırı doğmaz. ' +
+      'Ayrı bayrak, çünkü defter tutmaya başlamak geri alınamaz bir olgudur.',
+  },
   // Bot oyuncular. Bu bayrak KULLANICI-BAZLI değil GLOBAL okunur
   // (`bot.runner.botsEnabled`) — döngünün sahibi bir kullanıcı değil sistemdir.
   // MİSAFİR S3 — kayıtsız giriş; kapalı doğar (kapılar S2'de zaten canlı).

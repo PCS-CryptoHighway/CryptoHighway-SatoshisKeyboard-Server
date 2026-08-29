@@ -57,6 +57,8 @@ jest.mock('../../src/features/orders/orders.service', () => ({
 }));
 jest.mock('../../src/features/tme/tme.service', () => ({
   tickTme: jest.fn().mockResolvedValue(undefined),
+  openStandAttempt: jest.fn().mockResolvedValue(undefined),
+  rollTmeDays: jest.fn().mockResolvedValue({ processed: 0, skipped: false }),
   isMovementCloseReason: () => false,
 }));
 

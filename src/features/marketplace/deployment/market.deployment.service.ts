@@ -16,7 +16,7 @@ import { tickQuest } from '../../quest/quest.service';
 import { tickSeasonXp } from '../../season/season.service';
 import { tickEventScore } from '../../events/events.service';
 import { tickOrderContribution } from '../../orders/orders.service';
-import { tickTme } from '../../tme/tme.service';
+import { openStandAttempt, tickTme } from '../../tme/tme.service';
 import { HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
 import {
@@ -423,6 +423,30 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
     }
 
     if (result.type === 'LIMIT') {
+      // TRUE MIND · THE STANDING (v5 §6.4) — TEK KABLO NOKTASI.
+      //
+      // Duruş kanıtı bir LIMIT emrinin AÇILIŞINDAN doğar; iptal yoluna,
+      // expiry job'a ve matcher worker'a HİÇ dokunulmaz. Önceki denemenin
+      // sonucu TEMBEL çözülür (satır terminal olduktan SONRA okunur), böylece
+      // "iptal anında elimizdeki nesneden filled oku" yarışı yapısal olarak
+      // yok edilir.
+      //
+      // Fire-and-forget ve hata YUTULUR: duruş defteri bir emrin açılmasını
+      // asla engelleyemez. Çift karanlık (TME_ENABLED && TME_STAND_ENABLED)
+      // servisin İÇİNDE denetlenir — kapalıyken hiçbir satır doğmaz.
+      void openStandAttempt(
+        result.userId,
+        {
+          id: result.id,
+          type: result.type,
+          price: result.price,
+          reservedAmount: result.reservedAmount,
+          reservedItemId: result.reservedItemId,
+          techNetworkId: result.techNetworkId,
+          createdAt: result.createdAt,
+        },
+      );
+
       void sendNotificationEvent({
         userId: result.userId,
         topic: NotificationTopic.MARKETPLACE,

@@ -78,6 +78,8 @@ jest.mock('../../src/features/leverage/data-provider/grid-feed.service', () => (
 
 jest.mock('../../src/features/tme/tme.service', () => ({
   tickTme: jest.fn().mockResolvedValue(undefined),
+  openStandAttempt: jest.fn().mockResolvedValue(undefined),
+  rollTmeDays: jest.fn().mockResolvedValue({ processed: 0, skipped: false }),
   isMovementCloseReason: (r: unknown) => r === 'MANUAL',
 }));
 
