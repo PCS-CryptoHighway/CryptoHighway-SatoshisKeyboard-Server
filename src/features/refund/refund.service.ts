@@ -392,17 +392,10 @@ export const processAppleRefund = async (
   transactionId?: string,
 ): Promise<RefundResult | null> => {
   try {
-    const purchase = await prisma.purchase.findFirst({
-      where: {
-        provider: PaymentProvider.APPLE,
-        OR: [
-          { transactionId: transactionId ?? originalTransactionId },
-          { transactionId: originalTransactionId },
-          { originalTransactionId },
-        ],
-      },
-      select: { id: true, status: true },
-    });
+    const purchase = await satinAlmaBul(PaymentProvider.APPLE, [
+      transactionId,
+      originalTransactionId,
+    ]);
     if (!purchase) {
       // ═══ 🔴 K-3 · ABONELİK CLAWBACK DALI (2026-08-29) ═══════════════════
       //
@@ -483,16 +476,7 @@ export const processGoogleRefund = async (
     });
 
     // Purchase'ı transactionId veya originalTransactionId ile bul
-    const purchase = await prisma.purchase.findFirst({
-      where: {
-        provider: PaymentProvider.GOOGLE,
-        OR: [
-          { transactionId: purchaseToken },
-          { originalTransactionId: purchaseToken },
-          { transactionId: orderId },
-        ],
-      },
-    });
+    const purchase = await satinAlmaBul(PaymentProvider.GOOGLE, [purchaseToken, orderId]);
 
     if (!purchase) {
       logger.warn('refund.google.purchase_not_found', {
@@ -754,6 +738,54 @@ export const scanExpiredGracePeriodsAndSuspend = async (): Promise<{
  * — yani düşen ne ise geri konan odur; ayrı bir "ne kadardı" defteri
  * uydurulmaz. İdempotent: `reversedAt` damgalıysa no-op.
  */
+/**
+ * 🔴 İADE EDİLECEK SATIRI BUL — RASTGELE DEĞİL, ÖNCELİKLİ (2026-08-29, §O-5+§O-6).
+ *
+ * ═══ İKİ KUSUR, TEK SORGUDA ══════════════════════════════════════════════
+ * Üç yerde (Apple iade · Google iade · Apple reverse) aynı desen vardı:
+ *
+ *     findFirst({ where: { provider, OR: [ …üç aday… ] } })   // orderBy YOK
+ *
+ * **O-5:** `orderBy` olmadığı için birden fazla satır eşleştiğinde hangisinin
+ * iade edileceğini DB planı seçer. Aynı sorgu iki koşumda farklı satır
+ * döndürebilir — ve iade edilen şey YANLIŞ satın alma olabilir.
+ *
+ * **O-6:** adaylardan biri BOŞ DİZE olabiliyordu (`orderId || ''`, ve
+ * `Purchase.originalTransactionId` sentinel'i `''`). `{ originalTransactionId:
+ * '' }` sentinel taşıyan TÜM satırlarla eşleşir ⇒ rastgele birinin iadesi.
+ *
+ * ═══ ÇÖZÜM: BOŞ ADAY SORULMAZ, EŞLEŞME ÖNCELİKLİDİR ══════════════════════
+ * 1. Boş/undefined adaylar ELENİR — "bilinmiyor" bir arama anahtarı değildir.
+ * 2. `transactionId` TAM eşleşmesi önce denenir (en spesifik kimlik).
+ * 3. Bulunamazsa `originalTransactionId` denenir.
+ * 4. Her adımda `orderBy: { createdAt: 'desc' }` — iki satır varsa EN YENİSİ
+ *    seçilir ve bu seçim TEKRARLANABİLİRDİR. Belirlenimsizlik, bir iade
+ *    kararının DB planına bırakılması demekti.
+ */
+async function satinAlmaBul(
+  provider: PaymentProvider,
+  adaylar: Array<string | undefined | null>,
+): Promise<{ id: string; status: PurchaseStatus; userId: string } | null> {
+  const temiz = [...new Set(adaylar.filter((a): a is string => !!a && a.trim() !== ''))];
+  if (temiz.length === 0) return null;
+
+  // ⚠ SELECT PARAMETRE DEĞİL SABİT — ve bu bir kolaylık değil, bir KURAL.
+  // İlk yazımda select bir parametreydi ve dönüş `as T` ile daraltılıyordu.
+  // `as` denetlemez, SUSTURUR ([[feedback_cast_iddiadir]]): Prisma'nın gerçek
+  // dönüşü ile T arasındaki ayrışmayı derleyici artık göremezdi. Üç çağrının
+  // istediği alanların birleşimi zaten üç skalar — sabitlemek hem cast'i
+  // gereksiz kılıyor hem dönüşü DERLEYİCİ tarafından çivili bırakıyor.
+  for (const alan of ['transactionId', 'originalTransactionId'] as const) {
+    const bulunan = await prisma.purchase.findFirst({
+      where: { provider, [alan]: { in: temiz } },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true, status: true, userId: true },
+    });
+    if (bulunan) return bulunan;
+  }
+  return null;
+}
+
 type RefundTx = Prisma.TransactionClient;
 
 /**
@@ -901,17 +933,10 @@ export const reverseAppleRefund = async (
   originalTransactionId: string,
   transactionId?: string,
 ): Promise<{ reversed: boolean }> => {
-  const purchase = await prisma.purchase.findFirst({
-    where: {
-      provider: PaymentProvider.APPLE,
-      OR: [
-        { transactionId: transactionId ?? originalTransactionId },
-        { transactionId: originalTransactionId },
-        { originalTransactionId },
-      ],
-    },
-    select: { id: true },
-  });
+  const purchase = await satinAlmaBul(PaymentProvider.APPLE, [
+    transactionId,
+    originalTransactionId,
+  ]);
   if (!purchase) {
     logger.info('refund.reversed.no_consumable_purchase', { originalTransactionId, transactionId });
     return { reversed: false };

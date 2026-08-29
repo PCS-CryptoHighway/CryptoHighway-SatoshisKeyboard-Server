@@ -35,7 +35,12 @@ type DistributiveOmit<T, K extends keyof never> = T extends unknown ? Omit<T, K>
  */
 export type FullPurchaseData = DistributiveOmit<PurchaseCommand, 'packProductId'> & {
   transactionId: string;
-  originalTransactionId: string;
+  /// 🔴 NULLABLE, VE BU ŞEMANIN GERÇEĞİ (2026-08-29, §O-6).
+  /// `Purchase.originalTransactionId` şemada `String?`. Tip onu `string`e
+  /// daraltınca çağıranlar boş dize sentinel'i yazmak ZORUNDA kaldı — kusur
+  /// buradan doğdu. Aynı dosyadaki `PurchaseIncident` yazımı zaten `?? null`
+  /// kullanıyordu; doğru biçim dosyanın İÇİNDE duruyordu, tip onu yasaklıyordu.
+  originalTransactionId: string | null;
   packId?: string;
   /// Ö-2 (2026-08-12) — satın alma anındaki katalog USD fiyatı, DONDURULMUŞ.
   priceUsd?: Decimal | null;
@@ -494,7 +499,7 @@ export const purchase = async (data: unknown) => {
         : {}),
 
       transactionId: validationResult.transactionId,
-      originalTransactionId: validationResult.originalTransactionId ?? '',
+      originalTransactionId: validationResult.originalTransactionId ?? null,
     };
 
     // TOPUP kurtarması: satır GERÇEĞİ söyler — type TOPUP + topupId UUID;
@@ -508,9 +513,21 @@ export const purchase = async (data: unknown) => {
           type: 'TOPUP' as const,
           topupId: recoveredTopupId,
           transactionId: validationResult.transactionId,
-          originalTransactionId: validationResult.originalTransactionId ?? '',
+          originalTransactionId: validationResult.originalTransactionId ?? null,
         }
       : fullPurchaseData;
+
+    // 🔴 BOŞ DİZE SENTINEL'İ SÖKÜLDÜ — `?? ''` → `?? null` (2026-08-29, §O-6).
+    //
+    // Apple/Google bir "original" vermezse eskiden BOŞ DİZE yazılıyordu.
+    // Kolon zaten nullable; boş dize bir DEĞER gibi davranır ve eşleşir:
+    // `where: { originalTransactionId: '' }` sorgusu, sentinel taşıyan TÜM
+    // satırları tek kovaya toplar. `null` ise hiçbir eşitlikle eşleşmez —
+    // "bilinmiyor"un doğru gösterimi budur.
+    //
+    // ⚠ GEÇMİŞ SATIRLAR: bugüne kadar yazılmış `''` değerleri DURUYOR. Bu bir
+    // PROD VERİ göçüdür ve Reader onayı ister; okuma tarafı o yüzden ayrıca
+    // savunuluyor (`satinAlmaBul` boş adayı hiç sormaz).
 
     // Ö-2 — fiyat, yazımdan HEMEN ÖNCE ve transaction'ın DIŞINDA çözülür:
     // gelir kaydı için gerekli ama TESLİMAT için değil. İçeride çözülseydi
