@@ -162,6 +162,68 @@ function getOperationalPool(memoryCore: MemoryCore, pool: MemoryCorePool): Memor
   return memoryCore.mode === MemoryCoreMode.CROSS ? 'MAIN' : pool;
 }
 
+/**
+ * 🔴 HAVUZ + TOPLAM TEK HAMLEDE — "dual-write" artık UNUTULAMAZ (2026-08-29).
+ *
+ * ═══ KUSUR İKİNCİ KEZ DOĞDU ══════════════════════════════════════════════
+ * `MemoryCore.p1xBalance/p1xReserved`, havuz satırlarının TOPLAMIDIR. İki
+ * yazımı elde tutmanın bedeli bir kez zaten ödendi: `forceWithDrawFunds`ın
+ * kendi yorumu *"audit HIGH: YALNIZCA pool balance'ı düşürüyordu →
+ * aggregate ile desync"* diyor. O tur kusuru kapattı ama çözümü bir YORUM
+ * oldu (*"withdrawFromPool ile aynı dual-write pattern'i"*) — ve desen
+ * `reserveFromPool` ile `releaseToPool`da (MAIN yedeği dahil, ÜÇ yazım
+ * noktası) tekrarlanmadı.
+ *
+ * Sonuç sessiz ve kalıcıydı: her rezervasyonda aggregate `p1xBalance`
+ * ŞİŞİYOR; rezerv `withDrawFunds(source:'RESERVED')` ile uzlaşınca hiç
+ * artmamış olan `p1xReserved` azaltılıyor ⇒ **NEGATİFE düşüyor** ve
+ * `p1xBalance` gerçeğin kalıcı olarak ÜZERİNDE kalıyor.
+ *
+ * Ve bu drift'i OKUYAN yerler var: `v3-exchange` bakiye KONTROLÜ ·
+ * `daily-challenge` oyuncuya dönen `newBalance` · `lfa.controller` ·
+ * `p1xelScore`. Yani oyuncuya YANLIŞ BAKİYE gösteriliyor (ağırlık-2) ve
+ * gate açılırsa yanlış bakiyeyle satın alma onaylanıyor (ağırlık-3).
+ *
+ * ⇒ Bir kusur ikinci kez olduysa ilk çözüm bir yorumdu
+ * ([[feedback_hatirlamak_mekanizma_degil]]). Kural artık YAZILMIYOR,
+ * MEKANİZMA: toplamı değiştiren her hareket buradan geçer ve iki satırı
+ * BİRLİKTE yazar. Havuzu yazıp toplamı unutmak artık bir dikkatsizlik
+ * değil, ayrı bir çağrı gerektiren bir TERCİH olurdu.
+ *
+ * ⚠ DELTA yazılır, mutlak değer değil: `increment` atomiktir, kilit altında
+ * hesaplanmış mutlak değerle aynı sonucu verir, ama iki satırın birbirinden
+ * AYRIŞMASI yapısal olarak imkânsız hâle gelir.
+ *
+ * ⚠ TOPLAMI KORUYAN hareketler buradan GEÇMEZ ve bu bir atlama değil bir
+ * AYRIM: havuz→havuz transferi, yüzde dağıtımı ve mod değişimi para
+ * YARATMAZ/YOK ETMEZ — toplam sabittir, aggregate'e dokunmak onu BOZARDI.
+ */
+async function havuzVeToplam(
+  db: TxOnly,
+  memoryCoreId: string,
+  pool: MemoryCorePool,
+  delta: { p1xBalance?: Decimal; p1xReserved?: Decimal },
+) {
+  const data: { p1xBalance?: { increment: Decimal }; p1xReserved?: { increment: Decimal } } = {};
+  if (delta.p1xBalance) data.p1xBalance = { increment: delta.p1xBalance };
+  if (delta.p1xReserved) data.p1xReserved = { increment: delta.p1xReserved };
+  if (!data.p1xBalance && !data.p1xReserved) return;
+
+  await db.memoryCorePoolBalance.update({
+    where: { memoryCoreId_pool: { memoryCoreId, pool } },
+    data,
+  });
+  await db.memoryCore.update({ where: { id: memoryCoreId }, data });
+}
+
+/** `field` dinamikken tip-güvenli delta kurar (hesaplanmış anahtar yerine). */
+function alanDeltasi(
+  field: 'p1xBalance' | 'p1xReserved',
+  miktar: Decimal,
+): { p1xBalance?: Decimal; p1xReserved?: Decimal } {
+  return field === 'p1xBalance' ? { p1xBalance: miktar } : { p1xReserved: miktar };
+}
+
 async function sumMemoryCorePools(db: TxOnly | Tx, memoryCoreId: string) {
   const poolBalances = await db.memoryCorePoolBalance.findMany({ where: { memoryCoreId } });
   const p1xBalance = poolBalances.reduce((sum, pb) => sum.plus(pb.p1xBalance), new Decimal(0));
@@ -373,15 +435,7 @@ async function withdrawFromPool(
   });
   if (!ok) throw ruleErr;
   const newBalance = currentBalance.minus(amount);
-  await db.memoryCorePoolBalance.update({
-    where: { memoryCoreId_pool: { memoryCoreId: memoryCore.id, pool: actualPool } },
-    data: { [field]: newBalance },
-  });
-  // Dual-write: keep MemoryCore.p1xBalance/p1xReserved in sync
-  await db.memoryCore.update({
-    where: { id: memoryCore.id },
-    data: { [field]: { decrement: amount } },
-  });
+  await havuzVeToplam(db, memoryCore.id, actualPool, alanDeltasi(field, amount.negated()));
   if (meta) {
     await logTransaction(db, memoryCore.id, amount, currentBalance, newBalance, meta, actualPool);
   }
@@ -430,15 +484,7 @@ async function depositToPool(
   const field = source === 'BALANCE' ? 'p1xBalance' : 'p1xReserved';
   const currentBalance = pb[field];
   const newBalance = currentBalance.plus(amount);
-  await db.memoryCorePoolBalance.update({
-    where: { memoryCoreId_pool: { memoryCoreId: memoryCore.id, pool } },
-    data: { [field]: newBalance },
-  });
-  // Dual-write: keep MemoryCore.p1xBalance/p1xReserved in sync
-  await db.memoryCore.update({
-    where: { id: memoryCore.id },
-    data: { [field]: { increment: amount } },
-  });
+  await havuzVeToplam(db, memoryCore.id, pool, alanDeltasi(field, amount));
   if (meta) {
     await logTransaction(db, memoryCore.id, amount, currentBalance, newBalance, meta, pool);
   }
@@ -535,12 +581,10 @@ async function reserveFromPool(
   }
   const newBalance = currentBalance.minus(amount);
   const newReserved = currentReserved.plus(amount);
-  await db.memoryCorePoolBalance.update({
-    where: { memoryCoreId_pool: { memoryCoreId: memoryCore.id, pool } },
-    data: {
-      p1xBalance: newBalance,
-      p1xReserved: newReserved,
-    },
+  // 🔴 EKSİK OLAN BUYDU: rezervasyon havuzu yazıyor, toplamı yazmıyordu.
+  await havuzVeToplam(db, memoryCore.id, pool, {
+    p1xBalance: amount.negated(),
+    p1xReserved: amount,
   });
   if (meta) {
     await logTransaction(db, memoryCore.id, amount, currentBalance, newBalance, meta, pool);
@@ -595,9 +639,9 @@ async function releaseToPool(
     if (mainPb.p1xReserved.gte(amount)) {
       const newBalance = mainPb.p1xBalance.plus(amount);
       const newReserved = mainPb.p1xReserved.minus(amount);
-      await db.memoryCorePoolBalance.update({
-        where: { memoryCoreId_pool: { memoryCoreId: memoryCore.id, pool: 'MAIN' } },
-        data: { p1xBalance: newBalance, p1xReserved: newReserved },
+      await havuzVeToplam(db, memoryCore.id, 'MAIN', {
+        p1xBalance: amount,
+        p1xReserved: amount.negated(),
       });
       if (meta) {
         await logTransaction(db, memoryCore.id, amount, mainPb.p1xBalance, newBalance, meta, 'MAIN');
@@ -617,12 +661,9 @@ async function releaseToPool(
   const newBalance = pb.p1xBalance.plus(amount);
   const newReserved = pb.p1xReserved.minus(amount);
 
-  await db.memoryCorePoolBalance.update({
-    where: { memoryCoreId_pool: { memoryCoreId: memoryCore.id, pool } },
-    data: {
-      p1xBalance: newBalance,
-      p1xReserved: newReserved,
-    },
+  await havuzVeToplam(db, memoryCore.id, pool, {
+    p1xBalance: amount,
+    p1xReserved: amount.negated(),
   });
 
   if (meta) {
@@ -664,17 +705,7 @@ export async function forceWithDrawFunds(
   const currentBalance = pb[field];
   const newBalance = currentBalance.minus(amount);
 
-  await db.memoryCorePoolBalance.update({
-    where: { memoryCoreId_pool: { memoryCoreId: memoryCore.id, pool: operationalPool } },
-    data: { [field]: newBalance },
-  });
-  // Dual-write: MemoryCore.p1xBalance/p1xReserved senkron tut (audit HIGH: forceWithDraw
-  // YALNIZCA pool balance'ı düşürüyordu → MemoryCore aggregate bakiyesi ile desync.
-  // withdrawFromPool ile aynı dual-write pattern'i.
-  await db.memoryCore.update({
-    where: { id: memoryCore.id },
-    data: { [field]: { decrement: amount } },
-  });
+  await havuzVeToplam(db, memoryCore.id, operationalPool, alanDeltasi(field, amount.negated()));
 
   if (meta) {
     await logTransaction(db, memoryCore.id, amount, currentBalance, newBalance, meta, operationalPool);
