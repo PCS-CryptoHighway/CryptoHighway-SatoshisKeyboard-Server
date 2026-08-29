@@ -28,10 +28,10 @@ import {
 } from './daily-challenge.config';
 import logger from '../../core/config/logger';
 import redisClient from '../../core/config/redis';
+import { applyMutationTx } from '../memoryCore/economy.service';
 import prisma from '../../core/config/db';
 import { Decimal } from '@prisma/client/runtime/library';
 import { HttpError } from '../../core/types/error';
-import { depositFunds } from '../memoryCore/memoryCore.service';
 import { getProgress, recordActivity } from '../mission/mission.progress.service';
 import { assertLinkedAccount } from '../user/account-link.guard';
 import { directionOf } from '../leverage/sanitize-side';
@@ -345,24 +345,50 @@ export const claimDailyReward = async (userId: string): Promise<ClaimResult> => 
     };
   }
 
-  // Grant — başarısız olursa claim flag'ini serbest bırak ki kullanıcı tekrar denesin.
+  // ═══ 🔴 IDEMPOTENCY ARTIK DB'DE — REDIS TEK BAŞINA YETMİYORDU ═════════
+  //
+  // Yukarıdaki `SET NX` bir YARIŞ kapısıdır ve o işi doğru yapar. Ama tek
+  // KALICI kayıt oydu ve bu kodun kendi yorumu bunu itiraf ediyordu:
+  // *"DB seviyesinde günlük idempotency yok"*. Sonuçları:
+  //   · Redis flush / eviction / kalıcılıksız restart ⇒ anahtar gider ⇒
+  //     AYNI GÜN İKİNCİ KEZ P1X ödenir. Hiçbir test kırılmaz, hiçbir log
+  //     kırmızı yanmaz — sessiz kaybın tam tanımı.
+  //   · Ve `catch` dalı `del(key)` yapıyor: transaction COMMIT olduktan
+  //     sonra fırlayan bir hata (bağlantı kopması) parayı ödenmiş bırakıp
+  //     claim'i SERBEST bırakırdı ⇒ dar ama gerçek bir çift ödeme yolu.
+  //
+  // ⇒ Grant artık ekonomi fasadından geçiyor. Fasat üç garantiyi tek yerde
+  //   veriyor: DB idempotency (`EconomyMutation.idempotencyKey @unique`),
+  //   denetim satırı, ve P1X-satılmaz invaryantı.
+  // ⚠ Fasadın `DAILY_CHALLENGE_REWARD` kind'ı ZATEN VARDI — yani bu yolun
+  //   oraya bağlanması planlanmış ama hiç yapılmamıştı.
+  // ⚠ PARA DAVRANIŞI BİREBİR AYNI: fasat `depositFunds`a aynı `pool` ile
+  //   düşüyor ve `source` şemada `'BALANCE'` varsayılanı (ölçüldü:
+  //   `memoryCore.schema.ts:15`) — yani eski çağrıyla aynı.
+  //
+  // ⚠ REDIS SÖKÜLMEDİ: hızlı yol olarak kalıyor (DB'ye gitmeden aynı-gün
+  //   tekrarını keser). Değişen şey, GERÇEK kapının artık DB olması.
+  const idempotencyKey = `daily-challenge:${userId}:${date}`;
   let newBalance: string | undefined;
+  let zatenOdenmis = false;
   try {
     await prisma.$transaction(async tx => {
-      await depositFunds(
-        tx,
-        {
-          userId,
-          amount: new Decimal(rewardP1x),
-          source: 'BALANCE',
-          pool: 'ACTIVITY',
-        },
-        {
+      const sonuc = await applyMutationTx(tx, {
+        userId,
+        kind: 'DAILY_CHALLENGE_REWARD',
+        source: 'GAMEPLAY',
+        deltaP1x: rewardP1x,
+        pool: 'ACTIVITY',
+        idempotencyKey,
+        refId: today.modifier.id,
+        description: `Daily Challenge: ${today.modifier.title} (${today.modifier.id})`,
+        txMeta: {
           type: 'REWARD',
           description: `Daily Challenge: ${today.modifier.title} (${today.modifier.id})`,
           referenceType: 'DAILY_CHALLENGE',
         },
-      );
+      });
+      zatenOdenmis = sonuc.replayed;
       const memoryCore = await tx.memoryCore.findUnique({ where: { userId } });
       if (memoryCore) {
         newBalance = memoryCore.p1xBalance.toString();
@@ -371,6 +397,19 @@ export const claimDailyReward = async (userId: string): Promise<ClaimResult> => 
   } catch (err) {
     await redisClient.del(key);
     throw err;
+  }
+
+  // Redis anahtarını biz yeni koyduk ama DB "bu zaten ödendi" diyor ⇒ Redis
+  // kaybolmuştu. Anahtar KALIR (hızlı yol yeniden çalışsın) ve ödeme
+  // YAPILMAZ. Bu dal, eski hâlde ikinci ödemenin gerçekleştiği yerdir.
+  if (zatenOdenmis) {
+    logger.warn('dailyChallenge.claim.db_idempotency_hit', { userId, date, idempotencyKey });
+    return {
+      success: false,
+      alreadyClaimed: true,
+      rewardP1x: 0,
+      reason: 'Already claimed today',
+    };
   }
 
   // GÜNLÜK SERİ — spec'in dört eyleminden biri: "daily challenge".
