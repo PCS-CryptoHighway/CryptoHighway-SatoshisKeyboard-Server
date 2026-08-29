@@ -647,10 +647,99 @@ cevabı odur.
 doğruladı** (izlerin sayısı + iz adının kendisi) — bugün K-4'te harness'ın
 kendisi vakum üretmişti (`grep -c`, hedef yokken de 0 döner).
 
-⇒ **Sıradaki iş:** raporun etiketli kritiklerinden **kalan tek kalem K-1** ve
-o **mühürlü + canlı değil** (BACKLOG'da gerekçesiyle). Yani rapor 08'in
-etiketli hattı bitti; sıra **etiketsiz** kovada (§3/§6/§7/§8 kalemleri) ve
-Reader'ın üç kararında.
+## ✅ G-1 İNDİ — TOPLU KULLANICI LİSTESİ PII DÖKÜYORDU (yanıtta VE log'da)
+
+Raporun **§4 ŞÜPHELİ** kalemi: *"`GET /users` `select` olmadan tüm kullanıcı
+satırlarını döndürüyor… canlı testte `RolePermission` tablosu **doğrulanmalı**"*.
+Doğrulandı — ve sonuç **iki yönlü**.
+
+### 🔬 ÖLÇÜM (prod, salt-okur)
+
+```
+USER        → user/OWN_READ, user/OWN_DELETE, user/OWN_UPDATE
+SUPER_ADMIN → (izin YOK) · taşıyan kullanıcı 0
+Permission tablosu satır: 3        ← `user/READ` diye bir izin YOK
+```
+
+⇒ Kapı `requirePermission('user/READ')` + `allowRoles` **boş** ⇒ uç bugün
+**herkese 403**. **Canlı bir PII sızıntısı DEĞİL.**
+
+🔴 **AMA TEHLİKE KURULU:** `SUPER_ADMIN` her kapıyı kısa devre yapıyor. Reader'ın
+kovasında bekleyen rol atama **o seviyede** yapılırsa uç **aynı gün** tüm
+tabanın e-postalarını ve sağlayıcı kimliklerini döker. ⇒ Savunma kapıya değil
+**VERİYE** kondu: rol kimde olursa olsun toplu liste bu alanları taşımaz.
+*(Ve bu, runbook'taki "`ADMIN` öner, `SUPER_ADMIN` değil" tavsiyesine ikinci
+somut gerekçe.)*
+
+### 🔴 VE RAPORUN SAYMADIĞI İKİNCİ SIZINTI — AYNI FONKSİYONDA
+
+```ts
+logger.info('user.list.success.cursor', { result });   // ← TÜM SATIRLAR
+```
+
+Yanıt gövdesinin **tamamı** her başarılı çağrıda **düz metin olarak diske**
+yazılıyordu — **K-9'un birebir aynı sınıfı**, makbuz yerine oyuncu PII'si. Ve
+redaksiyon deseni bu alanları tanımıyor (`email`/`identities` sır anahtarı
+değil, `birthDate` de öyle). ⇒ Log artık **sayı** yazıyor.
+
+### `identities` NEDEN EN KESKİNİ (ölçüldü — yalnız anahtar ADLARI)
+
+Üst anahtarlar: `anonymous · email · apple.com · google.com`; her biri
+sağlayıcı **özne kimliklerini** taşıyan bir dizi (Apple/Google `sub`, Firebase
+UID). Bunlar servisler arası **kalıcı bağlayıcılardır** ve bir LİSTE ucuna ait
+değiller. ⚠ Hiçbir değer basılmadı.
+
+**İnen:** açık `LISTE_ALANLARI` seçimi (`identities` ve `birthDate` **yok**,
+`email` destek işi için **var**) + log gövdesi → sayı.
+⚠ **Sınır yazılı:** `birthDate`/`identities` **tekil** okumada erişilebilir
+kalır (`GET /users/:id`, self-or-admin kapılı) — kapatılan şey **toplu
+döküm**, erişim değil. Sıralama/cursor sözleşmesi korundu (`createdAt` + `id`
+listede).
+
+**Nöbet:** `tests/user/liste-pii-sizintisi.test.ts` — **5 test · 3 mutasyon**.
+⚠ Aşırı-daraltmaya karşı da ölçüm var: `email`/`username`/`status` **durmalı**
+(kapının kendi fazlalığını yakalar).
+
+## ✅ G-2 İNDİ — SATIN ALMA KULLANICIYA BAĞLANMIYORDU
+
+**Kusur (§4, canlı para yolu):** istemci StoreKit'te `appAccountToken`u satın
+alma anında kendi kimliğine set eder ve Apple onu **imzalı** yükte geri verir.
+`IValidationResult` bu alanı **hiç taşımıyordu** ⇒ sunucu *"bu işlem gerçekten
+bu hesabın mı"* sorusunu **soramıyordu**; satın alma **çağıranın** hesabına
+bağlanıyordu. Geçerli bir `transactionId` ele geçiren biri onu kendi hesabından
+bildirip ürünü **sahiplenirdi** — `@@unique(provider, transactionId)` yalnız
+**ikinci** talebi durdurur, yani **hırsız önce davranırsa kazanır**.
+
+**İnen — üç halka:** arayüz alanı · adaptörün taşıması · satın alma yolunda
+**sahiplik bütünlüğü kapısı** (`productId` bütünlük kapısının hemen yanına,
+aynı desenle: *"doğrulanmış X, iddia edilen X ile eşleşmeli"*).
+Uyuşmazlık ⇒ **403 `PURCHASE_OWNER_MISMATCH`**.
+
+⚠ **KAPI ZORUNLU KILINMADI — ve bu T9 kısıtı:** bugünkü iOS bu alanı
+**göndermiyor**; zorunlu kılmak **her satın almayı kırardı**. Alan boşsa kapı
+reddetmez, ayırt edici bir satırla **ÖLÇER** (`purchase.integrity.ownerUnbound`).
+O sayı sıfıra indiği gün kapı sıkılaştırılabilir — **tahminle değil ölçümle**.
+⚠ Ve gerçek sahip kimliği **loglanmaz** (başka bir oyuncunun kimliğidir);
+yalnız `tokenPresent` yazılır.
+
+**Nöbet:** `tests/purchase/satin-alma-sahibi.test.ts` — **5 test · 3 geçerli
+mutasyon**. Adaptör yarısı **gerçekten koşturuluyor** (JWS doğrulayıcı ve axios
+mock'lu; imzalama stub'lı çünkü ölçülen şey imza değil **alanın taşınması**).
+
+🔴 **VE İKİ KEZ DÜZELTİLDİM — ikisi de kayda geçiyor:**
+· **M4 `Tests: 0 total` verdi.** Arayüz alanını sökmek süiti derletmiyor ⇒
+  **kanıt değil körlük**. Ölçtüm: `tsc` **3 hata** veriyor — yani o halka
+  **derleyici korumalı**, testten güçlü. Mutasyon geçersiz sayıldı.
+· **Ve nöbetimin yorumu YANLIŞTI:** *"opsiyonel alan, tip hatası vermez"*
+  yazmıştım. Ölçüm tersini söyledi. Yorum, hangi halkanın derleyici korumalı
+  hangisinin **olmadığını** (adaptör ataması + kapı karşılaştırması: ikisi de
+  sorunsuz derleniyor) artık **ölçülmüş hâliyle** anlatıyor.
+
+⇒ **Sıradaki iş:** §4'ün son kalemi — **Apple JWS fail-open**
+(`APPLE_APP_ID` yoksa yalnız `warn` + devam ⇒ production'da imza parametresi
+doğrulanmadan geçiyor). Sonra Google Pub/Sub gövde doğrulaması
+(`packageName` kontrol edilmiyor; kaynak doğrulaması query-string'deki
+paylaşılan sır ve **sabit-zamanlı değil**).
 
 ### 🔬 K-2 PROD DRIFT ÖLÇÜMÜ KOŞTU — SALT OKUR (2026-08-29, Reader izniyle)
 

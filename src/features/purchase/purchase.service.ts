@@ -404,6 +404,44 @@ export const purchase = async (data: unknown) => {
       );
     }
 
+    // ---- Integrity: işlem GERÇEKTEN bu hesabın mı (G-2) ----
+    //
+    // 🔴 KUSUR: `appAccountToken` hiç okunmuyordu. İstemci StoreKit'te bunu
+    // satın alma anında kendi kimliğine set eder ve Apple İMZALI yükte geri
+    // verir; sunucu ise satın almayı ÇAĞIRANIN hesabına bağlıyordu. Geçerli
+    // bir `transactionId` ele geçiren biri (paylaşılmış cihaz · sızmış makbuz)
+    // onu kendi hesabından bildirip ürünü sahipleniyordu.
+    // `@@unique(provider, transactionId)` yalnız İKİNCİ talebi durdurur —
+    // yani hırsız önce davranırsa KAZANIR.
+    //
+    // ⚠ VE ZORUNLU KILINMADI, ÇÜNKÜ İSTEMCİ HENÜZ GÖNDERMİYOR: alan boşsa
+    // kapı REDDETMEZ, ayırt edici bir satırla ÖLÇER. Zorunlu kılmak bugünkü
+    // her satın almayı kırardı (T9: iOS bozulmaz). Sayı, iOS yarısı indikten
+    // sonra kapının sıkılaştırılabileceği ANI verir — tahminle değil ölçümle.
+    if (validationResult.appAccountToken) {
+      if (validationResult.appAccountToken !== command.userId) {
+        logger.error('purchase.integrity.ownerMismatch', {
+          transactionId: validationResult.transactionId,
+          claimedBy: command.userId,
+          // ⚠ Gerçek sahip kimliği loglanmaz — başka bir oyuncunun kimliğidir.
+          tokenPresent: true,
+        });
+        throw new HttpError(
+          403,
+          'Purchase does not belong to this account',
+          { transactionId: validationResult.transactionId },
+          'PURCHASE_OWNER_MISMATCH',
+        );
+      }
+    } else {
+      // Ölçüm: kaç satın alma BAĞSIZ geliyor. Sıfıra indiği gün kapı
+      // zorunlu kılınabilir.
+      logger.warn('purchase.integrity.ownerUnbound', {
+        provider: command.provider,
+        transactionId: validationResult.transactionId,
+      });
+    }
+
     // ---- Idempotency + integrity check ----
     // (provider, transactionId) Purchase tablosunda @@unique — aynı transaction iki kez credit olmasın.
     // Schema constraint DB seviyesinde koruma, bu katman hatasız UX + consume retry sağlıyor.

@@ -387,6 +387,59 @@ export async function deleteUser(id: string) {
   }
 }
 
+/**
+ * 🔴 TOPLU LİSTEDE DÖNEN ALANLAR — AÇIK LİSTE, "hepsi" DEĞİL (2026-08-30).
+ *
+ * ═══ KUSUR ═══════════════════════════════════════════════════════════════
+ * `listUsers` `prisma.user.findMany` çağrısını **`select`siz** yapıyordu ⇒
+ * tüm skaler kolonlar dönüyordu: `email` · `birthDate` · **`identities`**.
+ * Sonuncusu en keskini — prod'da ölçüldü (yalnız anahtar adları): üst
+ * anahtarlar `anonymous · email · apple.com · google.com`, her biri sağlayıcı
+ * **özne kimliklerini** taşıyan bir dizi. Bunlar servisler arası kalıcı
+ * bağlayıcılardır ve bir LİSTE ucuna ait değildir.
+ *
+ * ═══ BUGÜN CANLI DEĞİL — VE BU KURULU BİR TEHLİKE ═══════════════════════
+ * Kapı `requirePermission('user/READ')` ve `allowRoles` **boş**. Prod ölçümü
+ * (salt-okur): `USER` rolü yalnız `user/OWN_READ|OWN_UPDATE|OWN_DELETE`
+ * taşıyor ve `Permission` tablosunda **toplam 3 satır** var — `user/READ`
+ * diye bir izin **yok**. `SUPER_ADMIN` taşıyan kullanıcı da **0**.
+ * ⇒ Uç bugün **herkese 403**.
+ *
+ * 🔴 AMA `SUPER_ADMIN` her kapıyı kısa devre yapar (`permission.service.ts`).
+ * Reader'ın kovasında bekleyen rol atama SUPER_ADMIN olarak yapılırsa, bu uç
+ * **aynı gün** tüm tabanın e-postalarını ve sağlayıcı kimliklerini döker.
+ * Bu yüzden kapıya değil **VERİYE** dayanan bir savunma kondu: rol kimde
+ * olursa olsun, toplu liste bu alanları taşımaz.
+ *
+ * ⚠ SINIR (yazılı): `birthDate` ve `identities` **tekil** okumada erişilebilir
+ * kalır (`GET /users/:id`, self-or-admin kapılı) — kapatılan şey **toplu
+ * dökümdür**, erişim değil. Destek işi için `email` bilerek KALDI.
+ * ⚠ Sıralama/cursor sözleşmesi korundu: `USER_SORT_CFG` yalnız `createdAt`
+ * ve `id` kullanıyor, ikisi de listede.
+ */
+const LISTE_ALANLARI = {
+  id: true,
+  username: true,
+  email: true,
+  name: true,
+  avatarUrl: true,
+  nameColor: true,
+  provider: true,
+  platform: true,
+  status: true,
+  isVerified: true,
+  isSuspended: true,
+  suspendedAt: true,
+  isBot: true,
+  isGuest: true,
+  linkedAt: true,
+  identityNamedAt: true,
+  showcaseSlotBonus: true,
+  createdAt: true,
+  updatedAt: true,
+  lastLoginAt: true,
+} as const;
+
 export async function listUsers(req: ListItemRequest) {
   try {
     const { search, query, cursor, limit, sort } = req.query;
@@ -408,7 +461,8 @@ export async function listUsers(req: ListItemRequest) {
     const orderByRaw = buildOrderBy(sort, USER_SORT_CFG, USER_CURSOR_DEFAULTS);
     const take = Math.max(1, Math.min(Number(limit ?? 20), 100));
     const result = await listWithCursorKeyset({
-      prismaFindMany: args => prisma.user.findMany({ ...(args as Prisma.UserFindManyArgs) }),
+      prismaFindMany: args =>
+        prisma.user.findMany({ ...(args as Prisma.UserFindManyArgs), select: LISTE_ALANLARI }),
       sortCfg: USER_SORT_CFG,
       cursorDefaults: USER_CURSOR_DEFAULTS,
       where,
@@ -416,9 +470,12 @@ export async function listUsers(req: ListItemRequest) {
       cursor: cursor ? String(cursor) : undefined,
       limit: take,
     });
-    logger.info('user.list.success.cursor', {
-      result,
-    });
+    // 🔴 GÖVDE DEĞİL SAYI LOGLANIR (2026-08-30) — eski satır `{ result }`
+    // yazıyordu, yani HER başarılı çağrıda tüm satırlar (e-posta ·
+    // `identities` · doğum tarihi) düz metin olarak diske düşüyordu.
+    // K-9'un birebir aynı sınıfı, makbuz yerine OYUNCU PII'si; ve redaksiyon
+    // deseni bu alanları tanımıyor (`email`/`identities` sır anahtarı değil).
+    logger.info('user.list.success.cursor', { count: result?.data?.length ?? 0 });
     return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;

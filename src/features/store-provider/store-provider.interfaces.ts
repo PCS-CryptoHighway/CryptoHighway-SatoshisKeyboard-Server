@@ -16,6 +16,22 @@ export interface IValidationResult {
   isTest?: boolean;
   error?: string;
   /**
+   * 🔴 SATIN ALMANIN SAHİBİ — Apple'ın İMZALADIĞI kullanıcı bağı (G-2).
+   *
+   * İstemci StoreKit'te `appAccountToken`u satın alma anında kendi kullanıcı
+   * kimliğine set eder; Apple onu imzalı `JWSTransactionDecodedPayload`ta
+   * geri verir. Bu arayüz onu **hiç taşımıyordu** ⇒ sunucu "bu işlem
+   * gerçekten bu hesabın mı" sorusunu **soramıyordu**: geçerli bir
+   * `transactionId`yi ele geçiren İLK çağıran ürünü sahiplenirdi.
+   * `@@unique(provider, transactionId)` yalnız İKİNCİYİ durdurur — yani
+   * hırsız önce davranırsa kazanır.
+   *
+   * ⚠ `undefined` = istemci set etmemiş (bugünkü iOS böyle). O hâlde kapı
+   * REDDETMEZ, **ölçer** — zorunlu kılmak iOS'un o alanı göndermesine bağlı
+   * ve bugünkü her satın almayı kırardı (T9: iOS bozulmaz).
+   */
+  appAccountToken?: string;
+  /**
    * ÖDENEN GERÇEK TUTAR (milliunit) — Apple `JWSTransactionDecodedPayload`ta
    * VERİYOR, bu arayüz onu taşımıyordu ve tutar kayboluyordu. Katalog fiyatı
    * bir TAHMİNDİR: storefront'a göre değişir ve yükseltmede Apple ORANTILI
