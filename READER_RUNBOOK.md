@@ -2083,113 +2083,80 @@ olur. Sırası, oyunda bir yüzeyi olduğunda gelir. Bunu şimdi söylüyorum ki
 
 ---
 
-## 🔴 §4q · **13 ÜRÜNÜN 13'Ü İNCELEMEYE GİRMEDİ — sürüm onaylanırsa uygulama yayınlanır, HİÇBİR ŞEY SATILAMAZ** (2026-08-28)
+## 🔴 §4q · **ÜRÜNLER İNCELEMEYE GİREMİYOR — VE SEBEBİ ARAÇTA DEĞİL, API'DE** (2026-08-29 · v3)
 
-### NE
+> 🔴 **BU BÖLÜM 2026-08-29'DA BAŞTAN YAZILDI.** Önceki hâli sana
+> `ALLOW_WRITE=1 npm run kapi:ilistir` komutunu veriyordu. **O komut
+> çalışamaz** — dayandığı mekanizmayı Apple desteklemiyor. Koşuldu, 14
+> kalemin 14'ü düştü, ve kuyruk bedeli boşuna ödendi. Aşağısı ölçülmüş
+> gerçektir; eskisi bir varsayımdı.
 
-ASC'ye soruldu (`npm run kapi:kapsam`) ve şu ölçüldü:
+### NE OLDU (birebir)
 
-| Ne | Değer |
+1. `ALLOW_WRITE=1 npm run kapi:ilistir` koşuldu (Reader onayıyla).
+2. Adım 1-2 çalıştı: gönderim iptal edildi, yenisi yaratıldı.
+   ⇒ **kuyruk sıfırlandı (~47 saat), uygulama incelemenin dışına düştü.**
+3. Adım 3'te **14 kalemin 14'ü** `409 · unknown relationship` aldı.
+4. Doğru uçlarla yeniden yazıldı (`kapi:tamamla`) → **uygulama incelemeye
+   geri girdi** (`a84f2c27` · `WAITING_FOR_REVIEW`) ama **13 ürün yine
+   giremedi**: `409 · This in-app purchase cannot be reviewed`.
+
+### ÖLÇÜLEN API GERÇEĞİ (`npm run kapi:sozluk` · `npm run kapi:engel`, ikisi de salt-okur)
+
+| Soru | Apple'ın cevabı |
 |---|---|
-| Sürüm | **1.2 · WAITING_FOR_REVIEW** (tek sürüm; **READY_FOR_SALE hiç olmadı**) |
-| Aktif reviewSubmission | 1 tane · içinde **tek kalem** (sürümün kendisi) |
-| ASC'de IAP | **9** — dokuzu da `READY_TO_SUBMIT` |
-| ASC'de abonelik | **4** — dördü de `READY_TO_SUBMIT` |
-| Gönderime iliştirilmiş ürün | **0 / 13** |
+| `reviewSubmissionItems` hangi ilişkileri kabul eder? | **yalnız 5**: `appStoreVersion` · `appCustomProductPageVersion` · `appEvent` · 2 experiment. `inAppPurchaseV2` ve `subscription` **400 · geçersiz** |
+| `appStoreVersions` ürün ilişkisi taşır mı? | **HAYIR** — 12 ilişkisinin hiçbiri IAP/abonelik değil |
+| Ürünlerin kendi uçları var mı? | **VAR**: `POST /v1/inAppPurchaseSubmissions` · `POST /v1/subscriptionSubmissions` |
+| O uçlar çalışıyor mu? | **HAYIR** — 13/13 `409 · cannot be reviewed` |
+| Ürünlerde eksik var mı? | **YOK.** 13/13: yerelleştirme ✓ · fiyat ✓ · inceleme görseli ✓ · inceleme notu ✓ · bölge uygunluğu ✓ |
 
-`READY_TO_SUBMIT` Apple'ın kendi cümlesidir: **hazır ama GÖNDERİLMEDİ.**
-İliştirilmiş olsalardı durumları `WAITING_FOR_REVIEW` olurdu.
+⇒ **Hüküm: hiç yayınlanmamış bir uygulamada ürünleri ilk incelemeye sokmanın
+API yolu YOK.** Kalan tek yol **ASC arayüzü**.
 
-### NİYE ÖNEMLİ
+⚠ **Sınırı yazıyorum:** "API yolu yok" cümlesi *ölçtüğüm yüzeyler* için
+kesindir (yukarıdaki beş satır). Apple belgelenmemiş bir yol taşıyorsa onu
+görmedim — ama üç ayrı kaynağın ilişki listesini Apple'ın kendisine
+saydırdım, tahmin etmedim.
 
-Uygulama **hiç yayınlanmadı**. Yeni bir uygulamada IAP'ler ilk sürümle
-**birlikte** incelenir. Bugünkü hâliyle 1.2 onaylanırsa:
+### 🔴 SENDE — ASC ARAYÜZÜ, TEK OTURUM
 
-> Uygulama App Store'a çıkar · 13 ürünün hiçbiri incelenmemiş olur ·
-> **tek kuruş satılamaz.**
+1. **appstoreconnect.apple.com** → CryptoHighway → **App Store** sekmesi
+2. Sol taraftan **iOS App 1.2** sürümünü aç
+3. Sayfayı aşağı kaydır → **"In-App Purchases and Subscriptions"** bölümü
+4. **+** ile **13 ürünün hepsini** seç:
+   `gold_tier_1` · `gold_tier2` · `gold_tier3` · `pack.starter` ·
+   `pack.starter099` · `pack.founder` · `pack.hpremium.s1` · `.s2` · `.s3` ·
+   `sub.basic` · `sub.premium` · `sub.pro` · `sub.ultimate`
+5. **Save**
 
-Yani gelir yolu, açılış günü **kapalı** doğar. Ve bu hiçbir yerde kırmızı
-yanmıyordu: ürünler ASC'de yeşil (`READY_TO_SUBMIT`) görünüyor, sürüm
-incelemede, `/health` temiz. Yanlışın şekli doğrununkiyle aynı.
-
-### NİYE SENDE
-
-İliştirmek, gönderimi **incelemeden çıkarmayı** gerektirir ve bu
-**kuyruk sırasını SIFIRLAR** (ölçülmüş bedel: ~47 saat). Geri alınamaz bir
-dış-dünya işlemidir ve planın kayıtlı kısıtı bunu açıkça yasaklıyor
-(*"`asc-resubmit.ts` bu dalgada koşmaz — kuyruk sıfırlama geri alınamaz"*).
-Karar bedelli ve senin.
-
-### İKİ SEÇENEK — bedeliyle
+⚠ **SÜRÜM ŞU AN İNCELEMEDE.** ASC bu düzenlemeye izin vermiyorsa iki yol var
+ve ikisi de bir karar ister — **bana söyle, ben tek başıma iptal etmem**:
 
 | | Ne olur | Bedel |
 |---|---|---|
-| **(a) ŞİMDİ İLİŞTİR** | Gönderim iptal → 13 ürün eklenir → yeniden gönderilir. Uygulama ve ürünler **birlikte** onaylanır | Kuyruk sıfırlanır (~47 saat) |
-| **(b) BEKLE** | 1.2 onaylansın, ürünler **sonraki** gönderimde | Uygulama **satışsız** yayınlanır; ikinci inceleme bitene kadar gelir SIFIR |
+| **(a) İptal → ekle → gönder** | Ürünler uygulamayla BİRLİKTE incelenir | kuyruk **ikinci kez** sıfırlanır |
+| **(b) Bekle** | 1.2 onaylanır, uygulama satışsız yayınlanır; ürünler ikinci incelemede | ilk gün geliri **0** |
 
-⚖ MONEY IN ölçütüyle (a) baskın: (b) açılış kohortunu — ki **bir kez gelir** —
-satın alamaz hâlde karşılar.
-
-### ⚡ ARTIK TEK KOMUT (2026-08-29 — araç yazıldı, ön kontrolü geçti)
-
-The Reader *"bende bekleyenleri sen yapabilirsin, bütün izinler verildi"*
-dedi. Beş adımlık ASC UI yolu bir API aracına çevrildi:
+### DOĞRULAMA (bende, salt-okur)
 
 ```bash
-cd ~/Documents/CryptoH1/CryptoHighwayServer
-ALLOW_WRITE=1 npm run kapi:ilistir
+npm run kapi:kapsam   # gönderim durumu + iliştirilmiş kalem sayısı
+npm run kapi:engel    # 13 ürünün her birinde eksik var mı
+npm run kapi:durum    # sürüm durumu
 ```
 
-⚠ **KOMUTU SENİN KOŞMAN GEREKİYOR — ve sebebi bir eksiklik değil, bir kapı.**
-Araç hazır, tip-denetimli ve **ön kontrolü bugün geçti** (13/13
-`READY_TO_SUBMIT` · tek aktif gönderim · tek bekleyen sürüm · plan 14 kalem).
-Ama App Store'a giden **geri alınamaz** bir yazma işlemi olduğu için oturum
-katmanı onu bana kapatıyor. Bu kapıyı zorlamıyorum; komut sende.
-*Claude Code'da `! ALLOW_WRITE=1 npm run kapi:ilistir` yazman yeter — çıktı
-doğrudan sohbete düşer.*
+⇒ Ürünler eklendikten sonra `kapi:kapsam` çıktısında **iliştirilmiş kalem**
+1'den büyük olmalı. Bugünkü değer: **1** (yalnız sürüm).
 
-**ÖNCE ÖN KONTROL** (hiçbir şey yazmaz, istediğin kadar koşulabilir):
+---
 
-```bash
-npm run kapi:ilistir
-```
+### 🪞 DERS — VE NEDEN BU BÖLÜM BAŞTAN YAZILDI
 
-Aracın kendi güvenlikleri — **eksiklikte İPTAL ETMEZ**:
-· 13 ürün sayısı tutmuyorsa → `exit 2`, gönderim incelemede KALIR
-· bir ürün `READY_TO_SUBMIT` değilse → `exit 2`, iptal YOK
-· birden fazla aktif gönderim varsa → `exit 2`, elle bakılır
-· iptal ile yeniden gönderim arasındaki **en tehlikeli pencere** zamana değil
-  **duruma** bağlı: eski gönderim `COMPLETE` olana kadar yoklanır
-· her adım `scripts/.asc-ilistir-son-kosum.json`a yazılır; bir adım düşerse
-  script **durur** ve kalan adımların ASC UI reçetesini basar
+Aracın "ön kontrolü bugün geçti (13/13 READY_TO_SUBMIT · tek aktif gönderim ·
+plan 14 kalem)" diyordu ve **hepsi doğruydu**. Ama ön kontrol POST'u hiç
+denemiyordu: düşen adımı ölçmüyordu. *Yanlışın şekli doğrununkiyle aynıydı.*
+⇒ Bir yazma aracının ön kontrolü, YAZMA İSTEĞİNİN KENDİSİNİ doğrulamıyorsa
+"geçti" demez. `kapi:tamamla` artık ilişki adını ölçülen sözlüğe karşı
+denetliyor ve sözlükte olmayan adı görürse yazmadan önce duruyor.
 
-### (arşiv) ELLE YOL — araç kullanılamazsa
-
-1. ASC → **My Apps → CryptoHighway → App Store → 1.2**
-2. Sağ üst **"Remove from Review"** (gönderim incelemeden çıkar)
-3. Aynı sayfada aşağı in → **In-App Purchases and Subscriptions** bölümü
-4. **"+"** ile **13 ürünün tamamını** ekle:
-   `gold_tier_1` · `gold_tier2` · `gold_tier3` · `pack.starter099` ·
-   `pack.starter` · `pack.founder` · `pack.hpremium.s1` · `.s2` · `.s3` ·
-   `sub.basic` · `sub.premium` · `sub.pro` · `sub.ultimate`
-5. **Add for Review** → sonra **Submit for Review**
-
-### DOĞRULAMA (tek komut)
-
-```bash
-cd ~/Documents/CryptoH1/CryptoHighwayServer && npm run kapi:kapsam
-```
-
-Beklenen: `✅ 13/13 ürün iliştirilmiş.` ve çıkış kodu **0**.
-Bugün çıkış kodu **2** (açık kalem var).
-
-### BANA NE SÖYLE
-
-*"iliştirdim"* de — aynı komutu koşup **13/13** ve exit 0 gördüğümü
-doğrularım. Ya da *"(b)yi seçtim"* de — o zaman açılış runbook'una
-*"gelir ikinci incelemeye kadar SIFIR"* satırını yazarım ve imleci ona göre
-kurarım.
-
-⚠ **ÖLÇÜM ALETİ HÂLÂ SALT-OKUR:** `npm run kapi:kapsam` hiçbir şey yazmaz ve
-her koşuda bu soruyu sorar. Yazan tek şey `kapi:ilistir` ve o da yalnız
-`ALLOW_WRITE=1` ile — varsayılanı ön kontroldür.
