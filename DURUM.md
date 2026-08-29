@@ -11,41 +11,32 @@
 
 ## AKTİF GÖREV
 
-**Rapor 08'in refund üçlüsü** — üçü de para + sessiz kayıp sınıfı, üçü de
-`refund.service.ts` / `refund.controller.ts` içinde:
+**Rapor 08'in ORTA bulguları** (§2) — kritikler bitti, sıra O kovasında:
 
-| # | Kusur | Neden ağır |
+| # | Kusur | Neden |
 |---|---|---|
-| **K-5** | Atomik olmayan read-modify-write (`newGoldQty = okunan - decBy` → `update`) | Okuma-yazma penceresinde araya giren bir grant (atomik `increment`) **tamamen silinir**. PACK dalı döngüde tekrarladığı için pencere daha geniş. Aynı serviste P1X tarafı satır kilidiyle DOĞRU yapıyor — item tarafı almamış. |
-| **K-6** | `reverseRefund` idempotency `$transaction` DIŞINDA | İki eşzamanlı REFUND_REVERSED ikisi de `reversedAt === null` görür → item/gold **iki kez** geri yüklenir. |
-| **K-7** | Google iade webhook'u TÜM hataları yutup **200** dönüyor | Pub/Sub 200'ü ACK sayar, bir daha göndermez → iade **kalıcı kaybolur**. Apple tarafında aynı sınıf DOĞRU yazılmış; bu dosyada ters. |
+| **O-2** | `applyMutationTx` idempotency check-then-insert ⇒ eşzamanlı replay'de P2002 → oyuncuya **500** | Çift grant OLMUYOR (tx geri sarılıyor) ama ikinci istek `replayed:true` yerine 500 alıyor |
+| **O-3** | `updateSubscriptionStatus` check-then-insert ⇒ eşzamanlı webhook'ta P2002 → 409 → **Apple sonsuz retry** | `upsert` olmalıydı |
+| **O-4** | `purchase` idempotent-hit dalı **REFUNDED**'a bakmıyor ⇒ iade edilmiş işlem "başarılı" görünüyor | İstemci transaction'ı finish ediyor |
+| **O-5** | Refund kaynak eşleştirme `findFirst + OR` **sırasız** ⇒ yanlış Purchase iade edilebilir | `orderBy` yok |
+| **O-6** | `originalTransactionId ?? ''` boş-dize sentinel'i | Boş dize taşıyan TÜM satırlar aynı kovaya düşüyor |
+| **O-7** | Askı kaldırma yalnız `UserItem`'a bakıyor, **P1X borcunu görmüyor** | P1X borçlusu hatalı askıdan çıkıyor |
 
 ## SONRAKİ ADIM
 
-🔴 **ÇAKIŞMA KARARI — PR AÇILDI, ama BİRLEŞMEDİ.**
+**O-6 → O-5 → O-4** sırasıyla: üçü de aynı dosyada (`purchase`/`refund`) ve
+**O-6 diğer ikisinin kökü** (boş-dize sentinel'i, yanlış eşleşmenin sebebi).
+Önce O-6'yı kapat, sonra O-5'in `orderBy`'ı anlamlı olur.
 
-`refund.service.ts` **iki dalda birden** değişti:
-- `worktree-kusak-0` → KUŞAK 0.1 abonelik iade **clawback**'i → **PR #3 açık (draft)**
-- `asc-gonderim-kapisi` → bu dal (şu an buradayız)
-
-⚠ PR'ın AÇILMASI çakışmayı çözmez; **birleşmesi** çözer. O yüzden:
-
-✅ **PR #3 BİRLEŞTİ** (`5f0e57e`, 2026-08-29 09:41Z) ⇒ çakışma kalktı.
-✅ **K-16 İNDİ** (bekleme sırasında yapıldı).
-
-**SIRADAKİ:**
-1. `git fetch origin main && git rebase origin/main`
-2. Sonra **K-5 · K-6 · K-7** (refund üçlüsü) — her biri koda karşı ÖNCE ölçülür
-
-Ölçüm sırası (her kalemde, kod yazmadan önce): kusuru **koda karşı doğrula**
-— rapor bayat olabilir; bu turda §1.6.1'in 1. maddesi ve K-11'in bir maddesi
-bayat çıktı.
+⚠ Her kalem **koda karşı ÖNCE ölçülür** — bu turda raporun 3 iddiası bayat,
+2'si eksik kapsamlı çıktı.
 
 ---
 
 ## GÖREV LİSTESİ
 
-- [ ] **rebase → K-5 · K-6 · K-7** (refund üçlüsü)
+- [x] ~~**rebase → K-5 · K-6 · K-7**~~ ✅ (10 test · 4 mutasyon)
+- [ ] **O-6 → O-5 → O-4** (yukarıda) · sonra O-2 · O-3 · O-7
 - [x] ~~**K-16**~~ ✅ — kapsam raporun **4 katı** çıktı (5 → 18 → **21**, son artışı
       DERLEYİCİ buldu). `meta` artık zorunlu: deftersiz para hareketi **derlenmiyor**
 - [ ] **Prod drift ölçümü (K-2 kuyruğu)** — aggregate ↔ havuz toplamı
@@ -81,6 +72,16 @@ bayat çıktı.
 **ASC KAPANDI:** `ALLOW_WRITE=1 npm run kapi:metadata` → 8/8 HTTP 200
 (yasaklı `[tr] subtitle = Billionaire Simulation` GİTTİ) → `kapi:gonderim`
 → **1.2 `WAITING_FOR_REVIEW`** · `kapi:sapma` **0 sapma**.
+
+### 2026-08-29 · dal `asc-gonderim-kapisi` — refund üçlüsü
+
+`c68359f` **K-5 · K-6 · K-7** — 10 test · 4 mutasyon.
+· K-5: 4 noktada oku-hesapla-yaz → tek geçiş `itemMiktariniDegistir` (atomik)
+· K-6: `reversedAt` sahiplenmesi transaction'ın İLK adımına, koşullu
+· K-7: ayrıştırma hatası 200 (kalıcı) · işleme hatası **503** (Pub/Sub retry)
+🪞 M2 ilk turda yeşil kaldı — `Promise.all` çakışmayı garanti etmiyor;
+emsal `kontenjan-yarisi` gibi yapısal iddia eklendi.
+⚠ Rebase sonrası `--force-with-lease` gerekti (kendi dalım, kimse dokunmamış).
 
 ### 2026-08-29 · dal `asc-gonderim-kapisi` — K-16
 
