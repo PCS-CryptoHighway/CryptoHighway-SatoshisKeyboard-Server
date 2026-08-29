@@ -98,22 +98,79 @@ iş için 1 saat = pencerenin 1/24'ü). **5 test · 3 mutasyon.**
 
 ⇒ Bugün raporun **5 iddiası** bayat çıktı. Her kalem koda karşı ÖNCE ölçülür.
 
-## SONRAKİ ADIM
+### ✅ BU TURDA İNEN — §9b-2 ve §9b-3
 
-**§9b'nin kalan üç kritiği** — üçü de canlı, üçü de para:
+**§9b-2 · günlük meydan okuma idempotency'si REDIS'TE yaşıyordu.**
+`SET NX` yarışı doğru kesiyordu ama o anahtar **tek kalıcı kayıttı** ve
+kodun kendi yorumu bunu itiraf ediyordu (*"DB seviyesinde günlük
+idempotency yok"*). Redis flush ⇒ **aynı gün ikinci P1X**. Ayrıca `catch`
+dalı `del(key)` yapıyordu: commit'ten SONRA fırlayan bir hata parayı ödenmiş
+bırakıp claim'i serbest bırakırdı. ⇒ Grant fasada bağlandı
+(`applyMutationTx`, anahtar `daily-challenge:<uid>:<utc-gün>`).
+⚠ Fasadın `DAILY_CHALLENGE_REWARD` kind'ı **zaten vardı** — eksik olan
+tasarım değil, uygulamaydı. **4 test · 3 mutasyon.**
 
-1. **`daily-challenge.service.ts:331-338`** — claim idempotency **yalnız
-   Redis SET NX**; kodun kendi yorumu *"DB seviyesinde günlük idempotency
-   yok"* diyor ⇒ Redis flush = aynı gün tekrar P1X
-2. **`refinement.service.ts:106-112`** — `burnItem` `findUnique` → koşulsuz
-   `decrement` (check-then-write) ⇒ `quantity = -1`; `:405-413` negatif
-   Gold; `:421` idempotency yok
-3. **`mission.service.ts:210-306`** — `reconcileSignalPositions` hâlâ tx
-   DIŞINDA global `prisma.activeMission.update` ⇒ çift `/intel/execute` =
-   iki pozisyon. ⚠ **K-16 düzeltmesi bunu KAPATMADI:** `:172`'ye `meta`
-   kondu ama `referenceId`/`idempotencyKey` KONMADI — raporun *"K-16 bu
-   yarışı da kapatır"* öngörüsü **gerçekleşmedi**. Bu, kendi işim üzerine
-   bir iddia doğruluğu kalemi (ağırlık 2).
+**§9b-3 · forge yakması oku-sonra-yaz'dı.** `burnItem` guard'ı okumadan
+alıyordu: stok 2 · üç eşzamanlı yakım ⇒ üçü de guard'ı geçer ⇒
+**`quantity = -1`**. ⚠ Ve zararı "eksi stok"tan büyük: negatif `UserItem`
+bu kod tabanında YALNIZ iade yolundan doğmalı ve **askı makinesi ona
+bakıyor** ⇒ forge'dan doğan negatif, borcu OLMAYAN oyuncuyu askıya aldırır.
+⇒ Guard ile yazım tek SQL cümlesine indi (`updateMany` + `gte`). Aynı
+düzeltme **GOLD yolunu da** kapatıyor (o da `burnItem`a devrediyor).
+**5 test · 3 mutasyon.**
+
+## SONRAKİ ADIM — §9b-4 (ve neden bugün BİTİRİLMEDİ)
+
+**Kusur ölçüldü ve gerçek:** `reconcileSignalPositions`
+(`mission.service.ts:210-306`) baştan sona **global `prisma`** kullanıyor —
+transaction YOK, kilit YOK, rota düzeyinde limiter YOK
+(`mission.route.ts:112` çıplak). İki eşzamanlı `POST /intel/execute`
+(çift dokunuş) ⇒ ikisi de açık pozisyon görmez ⇒ **iki pozisyon açılır ve
+enerji iki kez düşülür**.
+
+🔴 **VE BU AYNI ZAMANDA KENDİ İŞİM ÜZERİNE BİR İDDİA (ağırlık 2):**
+raporun *"K-16 düzeltmesi bu yarışı da kapatır"* öngörüsü **gerçekleşmemiş**.
+Ölçüm: `:172`'ye `meta` kondu ama `referenceId`/`idempotencyKey` KONMADI.
+K-16 defter izini zorunlu kıldı, **yarışı kapatmadı** — ikisi farklı şeyler.
+
+⚠ **NEDEN BUGÜN İNMEDİ — ve bu bir erteleme değil, bir ÖLÇÜM hükmü:**
+`openSignalOrder` · `increaseMissionEnergy` · `linkMissionToSession`
+**hiçbiri `tx` kabul etmiyor** ve ikisi kendi transaction'ını açıyor. Zinciri
+tek transaction'a almak bir **yeniden yapılandırmadır**, mekanik bir düzeltme
+değil. Canlı ticaret yolunda aceleye getirmek, Reader'ın birebir sınırını
+ihlal ederdi: *"sunucuyu backendi ve IOS u bozma"*.
+
+**Üç seçenek ölçüldü, biri seçilmeli (tasarım kararı):**
+
+| | Ne | Bedel |
+|---|---|---|
+| **(a)** Zinciri tek `$transaction`a al, `pg_advisory_xact_lock('signal-exec:<uid>')` ilk ifade (K-13 · `cosmetic-purchase` deseni) | En temiz; kanonik desen | Üç iç fonksiyon `tx` kabul edecek şekilde değişir — canlı para yolunda geniş dokunuş |
+| **(b)** `ActiveMission (userId, symbol, status=OPEN)` üzerinde **kısmi unique index** | En sağlam; DB zorlar | Migration + prod'da mükerrer satır varsa migration DÜŞER ⇒ önce salt-okur ölçüm şart |
+| **(c)** `MissionSession.lastSeenSignalId` üzerinde atomik sahiplenme | Migration YOK, en ucuz | ⚠ O alan **meşru ölçekleme mantığında da** okunuyor (`wasSameSignal`) — sert kapı yapmak davranışı değiştirir |
+
+### ✅ (b)'NİN ÖN KOŞULU ÖLÇÜLDÜ — SALT OKUR (2026-08-29)
+
+```
+açık pozisyon (tüm kaynaklar) : 1     (kaynak: MARKETPLACE)
+(userId, symbol, source) başına birden fazla açık : 0
+source=MISSION mükerrerleri  : 0
+```
+
+⇒ **(b) bugün uygulanabilir:** kısmi unique index migration'ı DÜŞMEZ.
+
+⚠ **AMA "0 mükerrer" YARIŞIN YOKLUĞU DEĞİL — ÖRNEKLEMİN YOKLUĞU.**
+Prod'da toplam **1** açık pozisyon var ve o da `MISSION` değil. Bu sayı,
+*"yarış hiç ateşlenmiyor"* ile *"bu modu kimse oynamıyor"* arasını AYIRT
+EDEMEZ ([[feedback_vakum_basari]]). Ölçümün kurduğu tek şey migration
+güvenliğidir; kusurun varlığı KODDAN okundu, veriden değil.
+
+⇒ Sıradaki iş: **(b) — kısmi unique index** (`ActiveMission` üzerinde
+`userId, symbol` için `status='OPEN'` koşullu). Prisma bunu şemadan
+üretmiyor; migration'a **ham SQL** yazılır ve nöbeti mükerrer INSERT'in
+GERÇEKTEN reddedildiğini ölçer. ⚠ Index bir kapıdır ama hata mesajını
+oyuncuya doğru çevirmek ayrı bir iştir: P2002 yakalanıp `409` +
+`MISSION_ALREADY_OPEN` olarak dönmeli, ham Prisma hatası sızmamalı
+(CT-1'in aynı sınıfı).
 
 Sonra **§9a'nın beş kritiği** (p2p/barter — biri **para basıyor**: ondalık
 `qty` defter/cüzdan asimetrisi) ve etiketli **K-14** (yetki modeli fiilen

@@ -103,16 +103,48 @@ export function calcBaseChance(level: number): number {
 }
 
 // ─── Helper: consume item stack ─────────────────────────────────────────────
+/**
+ * 🔴 YAKMA ARTIK ATOMİK — ESKİ HÂL OKU-SONRA-YAZ İDİ (2026-08-29, rapor 08 §9b)
+ *
+ * Eski sıra: `findUnique` → `if (item.quantity < qty) throw` → `decrement`.
+ * `decrement` kendi başına atomiktir AMA **guard atomik değildi**: koşul
+ * okumadan geliyordu. Somut kırılma:
+ *
+ *   stok 2 · üç eşzamanlı yakım (qty=1)
+ *     · üçü de `quantity = 2` okur, üçü de guard'ı geçer
+ *     · üçü de `decrement: 1` uygular  ⇒  **quantity = -1**
+ *
+ * Negatif `UserItem.quantity` bu kod tabanında YALNIZ iade yolundan doğmalı
+ * (`refund.service.ts` onu bilerek yaratır ve askı makinesi ona bakar).
+ * Forge'dan doğan negatif, o makineyi YANLIŞ tetikler: borcu olmayan oyuncu
+ * grace'e düşer. Yani kusur yalnız "eksi stok" değil, **yanlış askı**dır.
+ *
+ * ⇒ Guard ile yazım TEK İFADEYE indi: `updateMany` + `where quantity >= qty`.
+ *   Koşul ve azaltma aynı SQL cümlesinde; araya kimse giremez. Kaybeden
+ *   çağrı `count === 0` alır ve ESKİSİYLE AYNI hatayı fırlatır.
+ *
+ * ⚠ DAVRANIŞ BİREBİR KORUNDU: satır tam tüketilince SİLİNİR (eski `else`
+ *   dalı). Silme `quantity: 0` ile daraltıldı — `lte: 0` yazmak, iade
+ *   yolunun BİLEREK yarattığı negatif satırları da silerdi.
+ *
+ * ⚠ KAPSAM SINIRI (gizlenmiyor): bu düzeltme YARIŞI kapatır, **istek
+ *   düzeyinde idempotency'yi değil**. Aynı forge isteği iki kez POST
+ *   edilirse iki ayrı yakım olur ve bu doğrudur (iki ayrı deneme) — ama
+ *   istemci çift-gönderimi bir istemci-anahtarı ister ve o AYRI bir kalemdir
+ *   (rapor 08 §9b `:421`).
+ */
 const burnItem = async (tx: any, itemId: string, qty = 1) => {
-  const item = await tx.userItem.findUnique({ where: { id: itemId } });
-  if (!item || item.quantity < qty) {
+  const sonuc = await tx.userItem.updateMany({
+    where: { id: itemId, quantity: { gte: qty } },
+    data: { quantity: { decrement: qty } },
+  });
+  if (sonuc.count === 0) {
     throw new HttpError(400, 'Insufficient item quantity', undefined, 'INSUFFICIENT_ITEM');
   }
-  if (item.quantity > qty) {
-    await tx.userItem.update({ where: { id: itemId }, data: { quantity: { decrement: qty } } });
-  } else {
-    await tx.userItem.delete({ where: { id: itemId } });
-  }
+  // Tam tüketilen satır silinir — eski `else` dalının davranışı.
+  // ⚠ `quantity: 0` (mutlak), `lte: 0` DEĞİL: iade yolu negatif satırları
+  // BİLEREK yaratıyor ve onları silmek askı makinesini kör ederdi.
+  await tx.userItem.deleteMany({ where: { id: itemId, quantity: 0 } });
 };
 
 // Tier display name for messages
