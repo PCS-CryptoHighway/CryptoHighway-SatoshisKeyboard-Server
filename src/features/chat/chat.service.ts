@@ -63,6 +63,54 @@ export function dmKey(a: string, b: string): string {
   return `dm:${[a, b].sort().join('|')}`;
 }
 
+/**
+ * Bir oyuncu bu partinin AKTİF üyesi mi.
+ *
+ * 🔴 BU FONKSİYON VARDI — AMA `chat.socket.ts` İÇİNDE, PRIVATE, VE YALNIZ
+ * GÖNDERİM YOLUNDA (K-11, 2026-08-29). Yani kural bir yerde çivili,
+ * ikizlerinde değildi: bir yabancı party'ye MESAJ YAZAMIYOR ama GEÇMİŞİNİ
+ * OKUYABİLİYORDU. Yazma korunmuş, okuma açık — ve gizlilik açısından okuma
+ * en az yazma kadar ağırdır.
+ *
+ * Tek kaynağa taşındı ([[feedback_muhur_kapsami_tiptir]]): kural artık
+ * hem gönderimin hem okumanın GEÇTİĞİ yerde duruyor.
+ */
+export async function partiUyesiMi(userId: string, photonRoomId: string): Promise<boolean> {
+  const n = await prisma.participant.count({
+    where: { userId, photonRoomId, status: 'ACTIVE' },
+  });
+  return n > 0;
+}
+
+/**
+ * KANAL OKUMA KAPISI — FAIL-CLOSED (K-11).
+ *
+ * ═══ KAPATILAN KUSUR (rapor 08 §K-11) ═══════════════════════════════════
+ * `GET /chat/history?channel=party&roomId=…` ve WS `chat:history` parti
+ * üyeliğini DENETLEMİYORDU; `listMessages` yalnız engelleme filtresi
+ * uyguluyor ve verilen kanalın mesajlarını döndürüyordu. Bir `roomId`
+ * öğrenen herkes o partinin tüm sohbetini okuyabiliyordu.
+ *
+ * ⚠ KANAL ADI BİR YETKİ DEĞİLDİR. Kapı, kanal dizesinin KENDİSİNDEN
+ * yetkiyi türetir — istemcinin iddiasından değil:
+ *   · `world`     → herkese açık
+ *   · `dm:a|b`    → çağıran TARAFLARDAN BİRİ olmalı
+ *   · `party:<r>` → çağıran o odanın AKTİF katılımcısı olmalı
+ *   · başka her şey → RED (bilinmeyen kanal bir hak doğurmaz)
+ */
+export async function kanalOkumaYetkisi(userId: string, channel: string): Promise<boolean> {
+  if (channel === 'world') return true;
+  if (channel.startsWith('dm:')) {
+    // `dmKey` sıralı kurar; taraf olmayan hiç kimse okuyamaz.
+    return channel.slice(3).split('|').includes(userId);
+  }
+  if (channel.startsWith('party:')) {
+    const roomId = channel.slice('party:'.length);
+    return roomId.length > 0 && (await partiUyesiMi(userId, roomId));
+  }
+  return false;
+}
+
 /** A ile B arasında HERHANGİ YÖNDE engelleme var mı. */
 export async function isBlockedEitherWay(a: string, b: string): Promise<boolean> {
   const n = await prisma.userBlock.count({
@@ -155,6 +203,15 @@ export async function listMessages(input: {
     createdAt: Date;
   }>
 > {
+  // 🔴 YETKİ KAPISI OKUMANIN GEÇTİĞİ YERDE (K-11, 2026-08-29).
+  //
+  // Kapıyı controller'a koymak yetmezdi: aynı okuma WS `chat:history`ten de
+  // geçiyor ve o yol denetimsizdi. Kural, HER çağıranın uğradığı tek noktaya
+  // çakıldı — böylece yarın eklenecek bir okuma yolu da onu MİRAS ALIR.
+  if (!(await kanalOkumaYetkisi(input.viewerId, input.channel))) {
+    throw new HttpError(403, 'No access to this conversation', undefined, 'CHAT_FORBIDDEN');
+  }
+
   const engellenenler = await prisma.userBlock.findMany({
     where: { OR: [{ blockerId: input.viewerId }, { blockedId: input.viewerId }] },
     select: { blockerId: true, blockedId: true },
