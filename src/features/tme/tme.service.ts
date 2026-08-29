@@ -456,12 +456,42 @@ export async function rollUserIfDue(userId: string, now: Date = new Date()): Pro
   }
 
   const aggregate = missed > CATCHUP_SEQUENTIAL_LIMIT;
-  const s: StateRow = { ...state };
+  let s: StateRow = { ...state };
   let debtAdded = 0;
+  let baskaTurYapti = false;
 
   await prisma.$transaction(async tx => {
     // Kilit sırası HER ZAMAN TmeState → TmeDay (deadlock imkânsız).
     await tx.$queryRaw`SELECT 1 FROM "TmeState" WHERE "userId" = ${userId} FOR UPDATE`;
+
+    // 🔴 KİLİDİN ALDIĞI SATIRI OKU — 2026-08-29.
+    //
+    // Buraya kadar kullanılan `state` KİLİTTEN ÖNCE okunmuştu. Kilit turları
+    // sıraya sokuyor ama ikinci turun elindeki veriyi TAZELEMİYORDU: aşağıdaki
+    // `tx.tmeState.update` koşulsuz yazdığı için ikinci tur, birincinin
+    // yazdığını BAYAT değerlerle eziyordu.
+    //
+    // `day.closedAt` idempotency'si yalnız **TmeDay**'i koruyor (pencere
+    // yeniden kapanmaz, `continue`) — ama tur oradan çıkıp yine de state
+    // yazıyordu. Ölçüldü (`tests/tme/devir-yarisi.test.ts`), iki yönlü kayıp:
+    //   · PLAN MET günü: streakDays 5→6 oluyor, ikinci tur 5'e geri yazıyor
+    //     ⇒ hak edilmiş gün BUHARLAŞIYOR
+    //   · BROKEN günü: streakDays 9→1 oluyor, ikinci tur 9'a geri yazıyor
+    //     ⇒ hak EDİLMEMİŞ seri KORUNUYOR (borç TmeDay'e doğru yazılmışken)
+    // İkisi de sessiz: hata yok, log yok, TmeDay tutarlı.
+    const taze = (await tx.tmeState.findUnique({ where: { userId } })) as StateRow | null;
+    if (!taze || !taze.currentDayKeyUtc) {
+      baskaTurYapti = true;
+      return;
+    }
+    // Pencere kaymışsa devir ZATEN yapılmış: bu tur no-op olmalı. `missed` ve
+    // `newDayKey` kilitten önce bu pencereden türetilmişti; pencere aynıysa
+    // ikisi de geçerli kalır, değişmişse hesabın tamamı bayattır.
+    if (taze.currentDayKeyUtc.getTime() !== (state.currentDayKeyUtc as Date).getTime()) {
+      baskaTurYapti = true;
+      return;
+    }
+    s = { ...taze };
 
     const windows = aggregate ? 1 : missed;
     let lastClosedKey = state.currentDayKeyUtc as Date;
@@ -539,6 +569,10 @@ export async function rollUserIfDue(userId: string, now: Date = new Date()): Pro
       },
     });
   });
+
+  // Başka bir tur devri yaptıysa bu tur HİÇBİR ŞEY yapmadı — öyle raporlanır.
+  // "1 pencere devrettim" demek, çağıranın loguna ve sayaçlarına yalan yazardı.
+  if (baskaTurYapti) return none;
 
   return { rolled: aggregate ? missed : missed, deferred: false, aggregate, debtAdded };
 }
