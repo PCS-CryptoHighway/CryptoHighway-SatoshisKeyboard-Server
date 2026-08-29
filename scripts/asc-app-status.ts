@@ -133,10 +133,63 @@ async function main(): Promise<void> {
   console.log('\n═══ İNCELEME GÖNDERİMLERİ');
   const list = subs.json?.data ?? [];
   if (!list.length) console.log('  (kayıt yok)');
+  // 🔴 `COMPLETE` TEK BAŞINA "ONAYLANDI" DEMEK DEĞİL (2026-08-29).
+  //
+  // Bir gönderim İPTAL edildiğinde de durum `CANCELING → COMPLETE` geçer
+  // (`asc-urunleri-ilistir.ts` bu geçişi açıkça yokluyor). Yani bu liste,
+  // iptal edilmiş bir gönderimi başarıyla tamamlanmışla AYNI kelimeyle
+  // gösteriyordu — başarısızlık, başarının şekline sahipti
+  // ([[feedback_vakum_basari]]). Bugün tam olarak bu yanılttı: sürüm
+  // `DEVELOPER_REJECTED`ti, çıktı "COMPLETE · COMPLETE" diyordu ve okuyan
+  // haklı olarak *"Apple mı reddetti?"* diye sordu.
+  //
+  // 🪞 VE İLK DÜZELTMEM YANLIŞTI — ÖLÇÜMLE ÇÜRÜDÜ: `a.canceled === true`
+  // yazmıştım, ama ASC yanıtında BÖYLE BİR ALAN YOK. Ham yoklama (salt-okur)
+  // üç alan döndürüyor: `platform` · `submittedDate` · `state`. `canceled`
+  // yalnız bir PATCH GİRDİSİ; okunamıyor. Kontrol hiç ateşlenemezdi —
+  // varlığını doğrulamadan yazmıştım ([[feedback_var_olmak_anlamli_degil]]).
+  //
+  // ⇒ Elimizdeki TEK gerçek kanıt YEREL: iptali yapan script kendi
+  // defterine kimliği yazıyor. Onu okuruz ve eşleşeni işaretleriz.
+  let iptalEdilen: string | null = null;
+  let iptalZamani: string | null = null;
+  try {
+    const defter = path.resolve(process.cwd(), 'scripts/.asc-ilistir-son-kosum.json');
+    if (fs.existsSync(defter)) {
+      const d = JSON.parse(fs.readFileSync(defter, 'utf-8'));
+      const adim = (d.adimlar ?? []).find((a: { ad?: string }) => a.ad === 'iptal');
+      if (adim?.id) {
+        iptalEdilen = String(adim.id);
+        iptalZamani = new Date(fs.statSync(defter).mtime).toISOString();
+      }
+    }
+  } catch {
+    /* defter okunamazsa işaretleme yapılmaz — sessiz varsayım yerine sessiz yokluk */
+  }
+
   for (const s of list) {
     const a = s.attributes;
-    console.log(`  ${String(a.state).padEnd(24)} ${yas(a.submittedDate)}`);
+    const bizIptalEttik = iptalEdilen != null && s.id === iptalEdilen;
+    const etiket = bizIptalEttik ? `${a.state}  ⬅ BİZ İPTAL ETTİK` : String(a.state);
+    console.log(`  ${etiket.padEnd(34)} ${yas(a.submittedDate)}   ${String(s.id).slice(0, 8)}`);
   }
+
+  console.log(
+    '\n  ⚠ `COMPLETE` = gönderim SONLANDI; ONAY demek DEĞİL — iptal edilen\n' +
+      '     gönderim de COMPLETE olur ve ASC yanıtı bir `canceled` alanı\n' +
+      '     DÖNDÜRMEZ (ölçüldü). Ayrım yalnız yerel koşum defterinden\n' +
+      '     yapılabilir: scripts/.asc-ilistir-son-kosum.json',
+  );
+  if (iptalEdilen) {
+    console.log(
+      `     ▸ defter: ${iptalEdilen.slice(0, 8)} iptal edildi (yerel kayıt ${iptalZamani})`,
+    );
+  }
+  console.log(
+    '\n  ⚠ Ve sürüm durumu APPLE\'IN REDDİ İLE KARIŞTIRILMAZ:\n' +
+      '     DEVELOPER_REJECTED = geliştirici çekti (BİZ) · REJECTED /\n' +
+      '     METADATA_REJECTED = Apple reddetti.',
+  );
   console.log('');
 }
 

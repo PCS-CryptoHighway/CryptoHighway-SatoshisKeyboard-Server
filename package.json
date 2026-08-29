@@ -59,7 +59,8 @@
     "kapi:onkosul": "set -a; [ -f secrets/asc-auth.env ] && . ./secrets/asc-auth.env; set +a; npx tsx scripts/asc-yayin-onkosul-denetimi.ts",
     "kapi:gonderim": "set -a; [ -f secrets/asc-auth.env ] && . ./secrets/asc-auth.env; set +a; npx tsx scripts/asc-gonderimi-tamamla.ts",
     "kapi:metadata": "set -a; [ -f secrets/asc-auth.env ] && . ./secrets/asc-auth.env; set +a; npx tsx scripts/asc-apply-metadata.ts",
-    "kapi:sapma": "set -a; [ -f secrets/asc-auth.env ] && . ./secrets/asc-auth.env; set +a; npx tsx scripts/asc-metadata-drift.ts"
+    "kapi:sapma": "set -a; [ -f secrets/asc-auth.env ] && . ./secrets/asc-auth.env; set +a; npx tsx scripts/asc-metadata-drift.ts",
+    "kapi:durum": "set -a; [ -f secrets/asc-auth.env ] && . ./secrets/asc-auth.env; set +a; npx tsx scripts/asc-app-status.ts"
   },
   "prisma": {
     "seed": "ts-node src/seed/start.ts"
