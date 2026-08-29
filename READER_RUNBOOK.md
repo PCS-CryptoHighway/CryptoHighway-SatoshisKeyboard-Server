@@ -372,14 +372,38 @@ O satırı **aynen** yapıştır. Yorumlamana gerek yok.
 
 ---
 
-## 4g · 🔴 **YAYIN GÜNÜ — ARTIK TEK ADIM DEĞİL, İKİ** (2026-08-22 güncellendi)
+## 4g · 🟡 **YAYIN GÜNÜ — ARTIK TEK ADIM** (2026-08-29 ölçümüyle daraldı)
 
-### ADIM 1 — `APPLE_IAP` → production *(önceden yazılı)*
+> ✅ **ADIM 2 (mağaza metni) KAPANDI — ÖLÇÜLDÜ, VARSAYILMADI.**
+> `npm run kapi:sapma` (2026-08-29, salt-okur):
+> **`✅ SAPMA YOK — spec ile canlı vitrin dört alanda da BİREBİR aynı`**
+> (en-US + tr · name · subtitle · keywords · description).
+>
+> Sekiz alan **inceleme başlamadan ÖNCE** yazıldı (`kapi:metadata` → 8/8
+> HTTP 200), yani aşağıdaki *"onay gelince yaz"* talimatı **bayat**.
+> Yasaklı `[tr] subtitle = Billionaire Simulation` de o turda **gitti**.
+>
+> ⇒ Yayın günü geriye **TEK adım** kalıyor: `APPLE_IAP` → `production`.
+> Aşağısı tarihçedir; ADIM 2 bölümü yeni iş üretmez.
+
+### 🔴 ADIM 1 — `APPLE_IAP` → production *(TEK KALAN İŞ)*
+Sunucu env'inde `APPLE_IAP=sandbox` bugün DOĞRU (TestFlight sandbox'tır).
+App Store'da yayınlandığı gün `production` olur, yoksa **gerçek satın
+almalar doğrulanamaz** — yani gelir yolu açılış günü kapalı kalır.
+
+**BANA NE SÖYLE:** *"yayınlandı"* — koşarım. Ya da hiçbir şey söyleme:
+`npm run kapi:durum` sürümü `READY_FOR_SALE` gördüğü an ben de görürüm.
+
+---
+
+### (arşiv) ADIM 2 — mağaza metninin 8 alanı — **KAPANDI 2026-08-29**
+
+#### (arşiv) ADIM 1'in ilk yazımı
 Sunucu env'inde `APPLE_IAP=sandbox` bugün DOĞRU (TestFlight sandbox'tır).
 App Store'da yayınlandığı gün `production` olur, yoksa gerçek satın almalar
 doğrulanamaz.
 
-### ADIM 2 — 🔴 **MAĞAZA METNİNİN 6 ALANI** *(yeni, ölçümle bulundu)*
+#### (arşiv) ADIM 2'nin ilk yazımı — 8 alan sapıyordu
 
 `scripts/asc-metadata-drift.ts` canlı ASC'yi spec'e karşı ölçtü ve **8 alan
 sapma** buldu. İkisi (`promotionalText` en-US + tr) **2026-08-22'de yazıldı**
@@ -506,7 +530,14 @@ adı "multiplier" olduğu hâlde EKLENEN bir değerdir).
 GİRİYOR` (1.000 combo + level 10 ⇒ **1.700 P1X**). Düz çarpana çevrilirse o
 test 70.000 görüp kırılır.
 
-## 4j · 🔴 **YAYIN GÜNÜ — 1. KOMUT** (`npm run kapi:lfa-only`)
+## 4j · 🟢 **YAYIN GÜNÜ — 1. KOMUT — BENDE** (`npm run kapi:lfa-only`)
+
+> ⚠ **İŞARET DÜZELTİLDİ (2026-08-29):** bu bölüm 🔴 taşıyordu ve karne
+> onu *"Reader'ın elindeki açık kalem"* olarak sayıyordu — oysa bölümün
+> KENDİSİ 2026-08-24'te *"BU KALEM ARTIK SENDE DEĞİL, BENDE"* diyor.
+> Yani işaret, kendi gövdesiyle çelişiyordu ve her karnede Reader'a
+> olmayan bir iş gösteriyordu. Kalem AÇIK (yayın günü koşacak) ama
+> **Reader'ın değil**.
 
 > 🔴 **ROUTE DÜZELTİLDİ (2026-08-24) — BU KALEM ARTIK SENDE DEĞİL, BENDE.**
 >
@@ -599,7 +630,11 @@ anahtarı). Dört senaryoyla sınandı: her yola 401 → ÖLÇÜLEMEDİ · çür
 → ÖLÇÜLEMEDİ · gate kapalı → exit 0 · `/offers` açık → İHLAL exit 1.
 </details>
 
-## 4k · 🔴 **YAYIN GÜNÜ — 2. KOMUT** (`npm run kapi:asc`)
+## 4k · 🟢 **YAYIN GÜNÜ — 2. KOMUT — BENDE** (`npm run kapi:asc`)
+
+> ⚠ **İŞARET DÜZELTİLDİ (2026-08-29):** §4j ile aynı sebep — bölüm
+> *"BU KALEM ARTIK SENDE DEĞİL, BENDE"* diyor ama başlığı Reader'ın
+> açık kalemi gibi sayılıyordu.
 
 > 🔴 **ROUTE DÜZELTİLDİ (2026-08-24) — BU KALEM ARTIK SENDE DEĞİL, BENDE.**
 >
@@ -849,7 +884,13 @@ Tek kelime yeter. Gerisini ölçer ve indiririm.
 
 <details><summary>(arşiv) orijinal §9 metni</summary>
 
-## 9 · 🔴 **YETKİ DÜZELTMESİ — ve İKİNCİ KEZ AYNI HATA** (2026-08-22)
+### (arşiv) §9'un 2026-08-22 hâli — ÜSTTEKİ ✅ BLOK ONU KAPATTI
+
+> ⚠ **İKİ BAŞLIK VARDI ve ikisi de `## 9 ·` idi:** biri ✅ (2026-08-27,
+> dört kalem ölçüldü), biri 🔴 (2026-08-22). Kapanış üste eklenmiş ama
+> **eski başlık hiç silinmemişti** — karne her turda 🔴 olanı görüp
+> Reader'a kapanmış bir iş gösteriyordu. Başlık düzeyi düşürüldü;
+> gövde SİLİNMEDİ, tarihçe olarak duruyor.
 
 > **Reader:** *"bendeki 4 kararı neden ben veriyorum, olması gereken nedir ki?
 > bir şey eksiltmeden dönüştürebilir misin?"*

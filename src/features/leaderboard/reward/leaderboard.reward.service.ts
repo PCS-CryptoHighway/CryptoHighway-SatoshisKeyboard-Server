@@ -190,6 +190,22 @@ export const listLeaderboardRewardDistributions = async (filters?: {
  * @param periodType 'DAILY', 'WEEKLY'
  * @param offsetDays How many days back to look? 1 = Yesterday (completed period)
  */
+/**
+ * Sahiplenme durumu — `LeaderboardRewardDistribution.status` düz `String`
+ * olduğu için migration GEREKMEZ. Mevcut değerler: COMPLETED ·
+ * COMPLETED_WITH_ERRORS · FAILED.
+ */
+const DAGITIM_SURUYOR = 'IN_PROGRESS';
+
+/**
+ * Çöken bir koşumun bıraktığı sahiplenme bu süreden sonra DEVRALINIR.
+ * ⚠ Sayı uydurulmadı, kadanstan türetildi: dağıtım günde bir kez koşuyor
+ * (`scheduler.ts` 00:05) ve tek koşum saniyeler sürüyor. 1 saat, en yavaş
+ * koşumun kat kat üstünde ve cron penceresinin 1/24'ü — devralma canlı bir
+ * koşumla çakışamaz.
+ */
+const BAYAT_SAHIPLENME_MS = 60 * 60 * 1000;
+
 export const distributeLeaderboardRewards = async (
   leaderboardId: string,
   periodType: LeaderboardPeriodType,
@@ -226,20 +242,86 @@ export const distributeLeaderboardRewards = async (
     // But generally periodStart is the anchor.
     const { periodStart } = resolvePeriodDates(periodType, targetDate);
 
-    // 3. Check Distribution Record
-    const existing = await prisma.leaderboardRewardDistribution.findUnique({
-      where: {
-        leaderboardId_periodType_periodStart: {
+    // ═══ 3. SAHİPLENME — DAĞITIMIN İLK YAZISI (2026-08-29, rapor 08 §9b) ══
+    //
+    // ESKİ HÂL OKU-SONRA-YAZ İDİ: `findUnique` → (tüm ödüller dağıtılır) →
+    // en SONDA `upsert`. Yani defter satırı, ödemeler bittikten sonra
+    // yazılıyordu ve arada koca bir pencere vardı.
+    //
+    // YARIŞ ULAŞILABİLİR — ölçüldü, varsayılmadı:
+    //   · cron 00:05'te `scheduler.ts:319` bu fonksiyonu çağırıyor
+    //   · `leaderboard.reward.controller.ts:114` AYNI fonksiyonu bir HTTP
+    //     ucundan çağırıyor (elle/admin tetik)
+    // İkisi aynı ana denk gelirse İKİSİ de `existing === null` görür, İKİSİ
+    // de her hak sahibine ödül verir. Çift ödeme sessizdir: hiçbir test
+    // kırılmaz, hiçbir log kırmızı yanmaz, defterde tek satır kalır.
+    // ⚠ pm2 tek örnek (`instances: 1`) cron'un KENDİ kendiyle örtüşmesini
+    //   engeller — ama HTTP ucunu engellemez. Tek örnek bu yarışı KAPATMAZ.
+    //
+    // ⇒ Çözüm bu depoda kanonik ve bugün üç kez uygulandı (O-2 · O-3 ·
+    //   `daily-return.service.ts` başlığı: *"claim insert'i transaction'ın
+    //   İLK yazısıdır"*): `createMany({ skipDuplicates })` =
+    //   `ON CONFLICT DO NOTHING`. Hata doğmaz, yakalanması gerekmez.
+    const sahiplenme = await prisma.leaderboardRewardDistribution.createMany({
+      data: [
+        {
           leaderboardId,
           periodType,
           periodStart,
+          status: DAGITIM_SURUYOR,
+          meta: { processId, claimedAt: new Date().toISOString() },
         },
-      },
+      ],
+      skipDuplicates: true,
     });
+
+    let existing =
+      sahiplenme.count === 1
+        ? null
+        : await prisma.leaderboardRewardDistribution.findUnique({
+            where: {
+              leaderboardId_periodType_periodStart: { leaderboardId, periodType, periodStart },
+            },
+          });
+
+    if (sahiplenme.count === 0 && !existing) {
+      // Sahiplenemedik AMA satır da yok — beklenmedik. Sessizce dağıtmak
+      // çift ödeme riski demektir; DURUYORUZ ve bunu SÖYLÜYORUZ.
+      logger.error('leaderboard.reward.distribute.claim_lost', { leaderboardId, periodStart });
+      return { status: 'FAILED' };
+    }
 
     if (existing && existing.status === 'COMPLETED') {
       logger.info('leaderboard.reward.distribute.skip_exists', { leaderboardId, periodStart });
       return { status: 'SKIPPED_ALREADY_PROCESSED' };
+    }
+
+    // ⚠ BAŞKA BİR KOŞUM ŞU AN İÇERİDE — ödeme YAPILMAZ.
+    // Ama çöken bir koşum satırı sonsuza dek `IN_PROGRESS` bırakırsa o
+    // dönemin ödülü BİR DAHA dağıtılamazdı; bu, çift ödemeden farklı ama
+    // eşit derecede sessiz bir kayıp olurdu. O yüzden bayat sahiplenme
+    // DEVRALINIR.
+    // ⚠ Eşik uydurulmadı, KADANSTAN türetildi: bu iş günde bir kez koşuyor
+    // (`scheduler.ts` 00:05) ve tek dağıtım saniyeler sürüyor. Bir saat,
+    // en yavaş koşumun kat kat üstünde ve bir sonraki cron penceresinin
+    // 1/24'ü — yani devralma asla canlı bir koşumla çakışmaz.
+    if (existing && existing.status === DAGITIM_SURUYOR) {
+      const yas = Date.now() - existing.processedAt.getTime();
+      if (yas < BAYAT_SAHIPLENME_MS) {
+        logger.warn('leaderboard.reward.distribute.skip_in_progress', {
+          leaderboardId,
+          periodStart,
+          yasMs: yas,
+        });
+        return { status: 'SKIPPED_IN_PROGRESS' };
+      }
+      logger.warn('leaderboard.reward.distribute.stale_claim_taken', {
+        leaderboardId,
+        periodStart,
+        yasMs: yas,
+      });
+      // Devralındı: bu koşum devam eder, sondaki `upsert` durumu yazar.
+      existing = null;
     }
 
     // ÇİFT-GRANT ONARIMI (2026-08-11 skill denetimi).

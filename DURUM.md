@@ -13,18 +13,12 @@
 
 ---
 
-## AKTİF GÖREV
+## (arşiv) ESKİ AKTİF GÖREV — ve iddiası ÇÜRÜDÜ
 
-**Rapor 08'in ORTA bulguları** (§2) — kritikler bitti, sıra O kovasında:
-
-| # | Kusur | Neden |
-|---|---|---|
-| **O-2** | `applyMutationTx` idempotency check-then-insert ⇒ eşzamanlı replay'de P2002 → oyuncuya **500** | Çift grant OLMUYOR (tx geri sarılıyor) ama ikinci istek `replayed:true` yerine 500 alıyor |
-| **O-3** | `updateSubscriptionStatus` check-then-insert ⇒ eşzamanlı webhook'ta P2002 → 409 → **Apple sonsuz retry** | `upsert` olmalıydı |
-| **O-4** | `purchase` idempotent-hit dalı **REFUNDED**'a bakmıyor ⇒ iade edilmiş işlem "başarılı" görünüyor | İstemci transaction'ı finish ediyor |
-| **O-5** | Refund kaynak eşleştirme `findFirst + OR` **sırasız** ⇒ yanlış Purchase iade edilebilir | `orderBy` yok |
-| **O-6** | `originalTransactionId ?? ''` boş-dize sentinel'i | Boş dize taşıyan TÜM satırlar aynı kovaya düşüyor |
-| **O-7** | Askı kaldırma yalnız `UserItem`'a bakıyor, **P1X borcunu görmüyor** | P1X borçlusu hatalı askıdan çıkıyor |
+> 🔴 Bu blok *"kritikler bitti, sıra O kovasında"* diyordu. **Yanlıştı.**
+> 2026-08-29 ölçümü: raporun ~84 bulgusundan yalnız **16'sı** kapanmış;
+> **16 kritik açık** ve dokuzu bugün canlı. Gerçek tablo aşağıda.
+> O kovasının altı kalemi kapandı — ama o, raporun tamamı değildi.
 
 ## ✅ §4q KAPANDI — 13/13 ÜRÜN İNCELEMEDE (2026-08-29)
 
@@ -58,14 +52,72 @@ gönderilmedi · `WAITING_FOR_REVIEW` = gönderildi) — Apple'ın kendi durum
 makinesi. Kalem sayısı hâlâ basılıyor ama **tipinin bilinmediği** yazılı.
 
 ---
+## AKTİF GÖREV — RAPOR 08'İN GERÇEK KALANI (2026-08-29 ölçümü)
+
+🔴 **RAPORUN ~84 BULGUSUNDAN YALNIZ 16'SI KAPANMIŞ (%19).** Bu oturuma
+kadar "kritikler bitti, sıra O kovasında" sanılıyordu — **yanlıştı**.
+Rapor: `~/Documents/CryptoHighwayRaporlari/2026-08-27/08-backend-bug-analizi.md`
+
+| Sınıf | Toplam | Kapandı | **AÇIK** |
+|---|---:|---:|---:|
+| Kritik (etiketli `K-*`) | 17 | 10 | **7** |
+| Orta (etiketli `O-*`) | 17 | 6 | **10** |
+| Düşük · güvenlik · eksik · ölü kod | 26 | 0 | **26** |
+| §9a alt-modül (kodsuz) | 13 | 0 | **13** — içinde **5 kritik** |
+| §9b progression (kodsuz) | 11 | 0 | **11** — içinde **4 kritik** |
+| **TOPLAM** | **~84** | **16** | **~67** |
+
+⇒ **16 kritik açık** (7 etiketli + 9 etiketsiz). §9a/§9b'nin dokuzu
+**bayrak arkasında DEĞİL — bugün canlı.**
+
+⚠ Ve raporun kendi iki sayımı çelişiyor (başlık `~25/31/20` ↔ §10
+muhasebesi `~24/29/21`) — sayıya değil GÖVDEYE bakıldı.
+
+### ✅ BU TURDA İNEN — §9b-1 · dağıtım sahiplenmesi
+
+`distributeLeaderboardRewards` oku-sonra-yaz'dı: `findUnique` → **tüm
+ödüller** → en sonda `upsert`. Defter satırı ödemeler bittikten sonra
+yazılıyordu.
+
+**Yarış ULAŞILABİLİR (ölçüldü):** cron `scheduler.ts:319` (00:05) ve HTTP
+ucu `leaderboard.reward.controller.ts:114` AYNI fonksiyonu çağırıyor. İkisi
+çakışırsa ikisi de `existing === null` görür ve **ikisi de öder**.
+⚠ `instances: 1` cron'un kendisiyle örtüşmesini engeller, **HTTP ucunu
+engellemez** — tek örnek bu yarışı kapatmaz.
+
+⇒ Sahiplenme artık **ilk yazı** (`createMany`+`skipDuplicates`), bayat
+`IN_PROGRESS` **devralınır** (eşik kadanstan türetildi: günde bir koşan
+iş için 1 saat = pencerenin 1/24'ü). **5 test · 3 mutasyon.**
+
+### 🔬 VE RAPORUN İKİ İDDİASI DAHA BAYAT ÇIKTI
+
+| İddia | Ölçüm |
+|---|---|
+| *"`grantReward` `depositFunds`'a **meta bile** vermiyor"* | **BAYAT** — iki çağrı da meta geçiyor; K-16 kapatmış |
+| *"cron + manuel dağıtım **iki kez** öder"* | **BAYAT** — o zincir 2026-08-11'de kapatılmış (`retryOnlyUserIds` + `upsert`, gerekçesi kodda). Gerçek açık **giriş kapısının kendisiydi** |
+
+⇒ Bugün raporun **5 iddiası** bayat çıktı. Her kalem koda karşı ÖNCE ölçülür.
+
 ## SONRAKİ ADIM
 
-**O KOVASI BİTTİ.** Rapor 08 §2'nin altı kaleminin altısı da kapandı
-(O-2·O-3·O-4·O-5·O-6) ya da **bayat çıktı** (O-7).
+**§9b'nin kalan üç kritiği** — üçü de canlı, üçü de para:
 
-Sıradaki iş kolu Reader'ın vereceği brief ya da imlecin askıdaki kalemi.
-✅ **K-2 prod drift ölçümü KOŞTU** (aşağıda, salt-okur). Geriye yalnız
-**onarım kararı** kaldı ve o Reader'ın — prod veri mutasyonu.
+1. **`daily-challenge.service.ts:331-338`** — claim idempotency **yalnız
+   Redis SET NX**; kodun kendi yorumu *"DB seviyesinde günlük idempotency
+   yok"* diyor ⇒ Redis flush = aynı gün tekrar P1X
+2. **`refinement.service.ts:106-112`** — `burnItem` `findUnique` → koşulsuz
+   `decrement` (check-then-write) ⇒ `quantity = -1`; `:405-413` negatif
+   Gold; `:421` idempotency yok
+3. **`mission.service.ts:210-306`** — `reconcileSignalPositions` hâlâ tx
+   DIŞINDA global `prisma.activeMission.update` ⇒ çift `/intel/execute` =
+   iki pozisyon. ⚠ **K-16 düzeltmesi bunu KAPATMADI:** `:172`'ye `meta`
+   kondu ama `referenceId`/`idempotencyKey` KONMADI — raporun *"K-16 bu
+   yarışı da kapatır"* öngörüsü **gerçekleşmedi**. Bu, kendi işim üzerine
+   bir iddia doğruluğu kalemi (ağırlık 2).
+
+Sonra **§9a'nın beş kritiği** (p2p/barter — biri **para basıyor**: ondalık
+`qty` defter/cüzdan asimetrisi) ve etiketli **K-14** (yetki modeli fiilen
+ölü; çözüldüğü gün **K-10** ve 87 admin yolu AYNI ANDA canlıya çıkar).
 
 ### 🔬 K-2 PROD DRIFT ÖLÇÜMÜ KOŞTU — SALT OKUR (2026-08-29, Reader izniyle)
 
@@ -177,7 +229,10 @@ hayalet kırmızı üretir hem GERÇEK bir regresyonu onun içinde gizler.
       DERLEYİCİ buldu). `meta` artık zorunlu: deftersiz para hareketi **derlenmiyor**
 - [x] ~~**Prod drift ölçümü (K-2 kuyruğu)**~~ ✅ **KOŞTU** (salt-okur) —
       21/69 satır sapmış, ÜÇ aile, sızıntı DURMUŞ. Onarım kararı Reader'da
-- [ ] O-2 · O-3 · O-4 · O-5 · O-6 · O-7 (orta bulgular, rapor 08 §2)
+- [x] ~~O-2 · O-3 · O-4 · O-5 · O-6 · O-7~~ ✅ **ALTISI DA KAPANDI** (yukarıda
+      tek tek, kanıtıyla). ⚠ Bu satır 2026-08-29'da işaretsiz kalmıştı ve
+      bir sonraki oturumu **bitmiş işe** gönderirdi — bugün iki kez yaşanan
+      kusurun aynısı.
 
 ## 🔴 READER'IN ELİNDE (kod bunları bekler)
 
