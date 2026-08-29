@@ -130,6 +130,9 @@ export const TME_SEAL_CODES = [
   'tme.hundred',
   'tme.return',
   'tme.eternity',
+  // THE STANDING (v5) — duruş kendi para biriminde ödenir: seviyenin kendisi.
+  'tme.first_stand',
+  'tme.unmoved',
 ] as const;
 export type TmeSealCode = (typeof TME_SEAL_CODES)[number];
 
@@ -824,6 +827,12 @@ export async function grantSeals(userId: string, now: Date = new Date()): Promis
   // Y3: `>= 9` — on nitelikli oturuş mührü GERİ ALMAZ (monotonluk yasası).
   add('tme.nine', n(agg?.nine_days) >= 1);
   add('tme.gathering', n(agg?.gather_days) >= 1);
+  // THE STANDING — ilk credit edilmiş kanıt. `standLifetime` MONOTON olduğu
+  // için bu mühür de geri alınmaz (mühür monotonluğu yasası).
+  add('tme.first_stand', state.standLifetime >= 1);
+  // v5'te GERÇEKTEN pahalı: gün tavanı 2 (Cuma 3) VE kanıtsız gün standRun'ı
+  // sıfırlıyor ⇒ en az 5 ardışık gün, her gününde ≥1 kanıt.
+  add('tme.unmoved', state.standRun >= 9);
   // "≥1 tam plan iken 0'a döndü": tam bir günün planı kadar borç yazılmış VE
   // borç şu an sıfır.
   add('tme.debt_cleared', state.debt === 0 && n(agg?.full_debt_days) >= 1);
@@ -853,7 +862,14 @@ export async function grantSeals(userId: string, now: Date = new Date()): Promis
 
 // ── HOME kompozisyonu ────────────────────────────────────────────────────────
 
-export type TmeAskLineKind = 'slipping' | 'debt' | 'plan' | 'shape' | 'extra' | 'crest';
+export type TmeAskLineKind =
+  | 'slipping'
+  | 'debt'
+  | 'plan'
+  | 'shape'
+  | 'stand'
+  | 'extra'
+  | 'crest';
 
 export interface TmeHome {
   available: boolean;
@@ -893,6 +909,25 @@ export interface TmeHome {
   };
   debt: { amount: number; tier: 'CLEAR' | 'PRESSED' | 'THRESHOLD'; daysToClearAtPace: number | null };
   forecast: { days: number; score: number; league: number; delta: number };
+  /**
+   * THE STANDING (v5 §6.5) — duruş defterinin görünür yüzü.
+   *
+   * 🔴 `run` EKRANDA RAKAM OLARAK BASILMAZ. Duruş derinliği daima yay/pip
+   * şekliyle gösterilir; sunucu sayıyı verir çünkü şekli çizen odur, ama
+   * "0'dan başlarım" ile "hiçbir yerde 0 glifi" ancak böyle birlikte yaşar.
+   * Basılabilen iki sayı `lifetime` ve `peak`tir — ikisi de ASLA düşmez.
+   *
+   * `chainOpen`: son deneme BARREN, credit'siz ve 12 saatlik zincir penceresi
+   * hâlâ açık ⇒ oyuncu "aynı yerde tekrar dene" satırını hak ediyor.
+   */
+  stand: {
+    run: number;
+    lifetime: number;
+    peak: number;
+    proofsToday: number;
+    capToday: number;
+    chainOpen: boolean;
+  };
   askLine: string;
   askKind: TmeAskLineKind;
   /**
@@ -915,6 +950,10 @@ const ASK_LINES: Record<TmeAskLineKind, (ctx: { debt: number; remaining: number 
   debt: c => `HOW DO YOU PAY ${c.debt}?`,
   plan: c => `HOW DO YOU FINISH ${c.remaining} MORE?`,
   shape: () => 'HOW DO YOU SIT WITH IT AGAIN?',
+  // THE STANDING (v5 §8) — satır "durmaya devam et" DEĞİL, "aynı yerde tekrar
+  // dene" der; çünkü ölçtüğümüz şey budur. Bant, süre ve tavan ekranda ASLA
+  // anlatılmaz — satır bir görev listesi değildir.
+  stand: () => 'HOW DO YOU TRY AGAIN IN THE SAME PLACE?',
   extra: () => 'HOW DO YOU GIVE ONE MORE?',
   crest: () => 'HOW DO YOU GATHER IT IN ONE?',
 };
@@ -995,6 +1034,7 @@ function emptyHome(now: Date): TmeHome {
       mindScore: 1,
       peakLeague: 1,
     },
+    stand: { run: 0, lifetime: 0, peak: 0, proofsToday: 0, capToday: 0, chainOpen: false },
     today: {
       movements: 0,
       planVolume: 0,
@@ -1059,11 +1099,43 @@ export async function getTmeHome(userId: string, now: Date = new Date()): Promis
   const remaining = Math.max(0, day.planVolume - day.movements);
   const shapeMissing = day.movements >= day.planVolume && !day.planMet;
 
+  /**
+   * AÇIK ZİNCİR (v5 §8) — **SON deneme** `BARREN` ve 12 saatlik zincir
+   * penceresi hâlâ açık. Pair'e bakılmaz: oyuncunun herhangi bir yerde
+   * sürmekte olan bir mücadelesi varsa satır onu sorar.
+   *
+   * 🔴 "SON ÇÖZÜLMÜŞ DENEME" — ve bu tanım ÖLÇÜMLE bulundu, iki yanlış
+   * yazımdan sonra:
+   *   (1) `where: { outcome: 'BARREN', creditedAt: null }` — `creditedAt`
+   *       şartının belgede karşılığı YOK; kredilenmiş bir BARREN zincirin
+   *       SÜRDÜĞÜ anlamına gelir (chainIndex 3, 4 …), kapandığı değil.
+   *   (2) filtresiz "son deneme" — bu da hiç `true` üretmezdi: yeni bir emir
+   *       açıldığı anda son deneme PENDING olur ve o hâl KALICIDIR (deneme
+   *       ancak BİR SONRAKİ taahhütte çözülür). Alan var ama hiç dolmuyorsa
+   *       ölüdür ([[feedback_var_olmak_anlamli_degil]]).
+   * PENDING bir "deneme SONUCU" değildir; soru en son BİTMİŞ denemeye bakar:
+   * *"en son bitirdiğin şey sonuçsuzdu ve pencere hâlâ açık — tekrar dene."*
+   */
+  const sonDeneme = await prisma.tmeStandAttempt.findFirst({
+    where: { userId, outcome: { not: 'PENDING' } },
+    orderBy: { openedAt: 'desc' },
+    select: { outcome: true, resolvedAt: true },
+  });
+  const chainOpen =
+    sonDeneme?.outcome === 'BARREN' &&
+    sonDeneme.resolvedAt != null &&
+    now.getTime() - sonDeneme.resolvedAt.getTime() <= STAND_CHAIN_WINDOW_MS;
+
   let askKind: TmeAskLineKind;
   if (s.leagueSlipping) askKind = 'slipping';
   else if (s.debt > 0) askKind = 'debt';
   else if (remaining > 0) askKind = 'plan';
   else if (shapeMissing) askKind = 'shape';
+  // THE STANDING — öncelik ACIYA göredir (v5 §8):
+  //   slipping > debt > plan > shape > stand > extra > crest
+  // Açık bir zincir, "bir tane daha ver"den daha yakın bir acıdır: oyuncu
+  // ORADA, aynı yerde, henüz sonuç alamamış durumdadır.
+  else if (chainOpen) askKind = 'stand';
   else if (day.extras < day.extraTargetSnap) askKind = 'extra';
   else askKind = 'crest';
 
@@ -1100,6 +1172,14 @@ export async function getTmeHome(userId: string, now: Date = new Date()): Promis
       crestLifetime: s.crestLifetime,
       mindScore: s.mindScore,
       peakLeague: s.peakLeague,
+    },
+    stand: {
+      run: s.standRun,
+      lifetime: s.standLifetime,
+      peak: s.standPeak,
+      proofsToday: day.standProofs,
+      capToday: day.sessionsToday,
+      chainOpen,
     },
     today: {
       movements: day.movements,

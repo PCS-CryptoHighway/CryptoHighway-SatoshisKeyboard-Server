@@ -34,6 +34,8 @@ import redisClient from '../../src/core/config/redis';
 import {
   STAND_CHAIN_WINDOW_MS,
   STAND_MIN_HELD_MS,
+  getTmeHome,
+  grantSeals,
   openStandAttempt,
   rollUserIfDue,
   standSane,
@@ -162,6 +164,14 @@ async function seedDay(userId: string, sessionTarget = 2, dayKey: Date = D0) {
 }
 
 const state = (userId: string) => prisma.tmeState.findUniqueOrThrow({ where: { userId } });
+
+/** Planı (2 hareket) tamamlar — shape kapısı da geçsin diye İKİ ayrı oturuş. */
+async function tickTmeIki(userId: string) {
+  const { tickTme } = await import('../../src/features/tme/tme.service');
+  const metrik = 'OMEGATSU_COMPLETE' as const;
+  await tickTme(userId, metrik, { volume: 1 }, T0);
+  await tickTme(userId, metrik, { volume: 1 }, new Date(T0.getTime() + STAND_MIN_HELD_MS + 1000));
+}
 const day = (userId: string, dayKey: Date = D0) =>
   prisma.tmeDay.findUniqueOrThrow({ where: { userId_dayKeyUtc: { userId, dayKeyUtc: dayKey } } });
 const attempts = (userId: string) =>
@@ -553,6 +563,138 @@ describe('ROLL ETKİSİ (§2.6) — süreklilik her gün ödeme ister', () => {
     await seedDay(u);
     await rollUserIfDue(u, new Date(D0.getTime() + DAY_MS + 60_000));
     expect((await state(u)).willDays).toBe(2);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────
+describe('FAZ 2a · GÖRÜNÜRLÜK — defter tutuluyor ama oyuncu göremiyorsa yarımdır', () => {
+  /**
+   * Planın kendi yasası: *"flag = borç saatinin başlaması; yüzey yoksa oyuncu
+   * GÖREMEDİĞİ bir borç biriktirir"*. FAZ 1 defteri yazdı; bu blok o defterin
+   * `/tme/home`da gerçekten göründüğünü çiviler.
+   */
+  async function kanitliOyuncu(tag: string) {
+    const u = await mkUser(tag);
+    const p = await mkPair(tag);
+    await seedState(u);
+    await seedDay(u);
+    const kapanis = new Date(T0.getTime() + STAND_MIN_HELD_MS + 5_000);
+    await openStandAttempt(u, await barrenOrder(u, p, T0, kapanis), T0);
+    const t2 = new Date(kapanis.getTime() + 60_000);
+    await openStandAttempt(u, await mkOrder(u, p, { createdAt: t2 }), t2);
+    return { u, p, t2 };
+  }
+
+  it('/tme/home `stand{}` taşıyor ve sayılar defterle AYNI', async () => {
+    const { u, t2 } = await kanitliOyuncu('h1');
+    const home = await getTmeHome(u, t2);
+    const s = await state(u);
+    expect(home.stand).toEqual({
+      run: s.standRun,
+      lifetime: s.standLifetime,
+      peak: s.standPeak,
+      proofsToday: 1,
+      capToday: 2, // sessionsToday
+      // Son ÇÖZÜLMÜŞ deneme BARREN ve pencere açık ⇒ zincir SÜRÜYOR.
+      // Kredilenmiş olması halkayı kapatmaz; chainIndex 3, 4 … diye ilerler.
+      chainOpen: true,
+    });
+    expect(home.stand.lifetime).toBe(1);
+  });
+
+  it('AÇIK ZİNCİR görünür: son ÇÖZÜLMÜŞ deneme BARREN ve pencere içinde', async () => {
+    const { u, t2 } = await kanitliOyuncu('h2');
+    // Şu an: deneme1 BARREN (credit'li) · deneme2 PENDING.
+    // Son ÇÖZÜLMÜŞ deneme BARREN ⇒ zincir açık, soru sorulmalı.
+    const home = await getTmeHome(u, new Date(t2.getTime() + 1000));
+    expect({
+      chainOpen: home.stand.chainOpen,
+      neden:
+        'En son BİTMİŞ deneme sonuçsuzdu ve pencere hâlâ açık — "aynı yerde ' +
+        'tekrar dene" sorusu tam da burada geçerlidir.',
+    }).toMatchObject({ chainOpen: true });
+  });
+
+  it('SONUÇLANAN deneme zinciri KAPATIR — chainOpen düşer', async () => {
+    // "Başardın, kalktın": dolan emir bir SONUÇTUR, duruş değil.
+    const u = await mkUser('h2b');
+    const p = await mkPair('h2b');
+    await seedState(u);
+    await seedDay(u);
+    const dolan = await mkOrder(u, p, { createdAt: T0, status: 'FILLED', filledQuantity: 1 });
+    await openStandAttempt(u, dolan, T0);
+    const t2 = new Date(T0.getTime() + STAND_MIN_HELD_MS + 60_000);
+    await openStandAttempt(u, await mkOrder(u, p, { createdAt: t2 }), t2);
+
+    const home = await getTmeHome(u, new Date(t2.getTime() + 1000));
+    expect(home.stand.chainOpen).toBe(false);
+  });
+
+  it('PENCERE KAPANINCA chainOpen düşer', async () => {
+    const u = await mkUser('h3');
+    const p = await mkPair('h3');
+    await seedState(u);
+    await seedDay(u);
+    const kapanis = new Date(T0.getTime() + STAND_MIN_HELD_MS + 5_000);
+    await openStandAttempt(u, await barrenOrder(u, p, T0, kapanis), T0);
+    const gec = new Date(kapanis.getTime() + STAND_CHAIN_WINDOW_MS + 60_000);
+    await openStandAttempt(u, await mkOrder(u, p, { createdAt: gec }), gec);
+
+    const home = await getTmeHome(u, new Date(gec.getTime() + 1000));
+    expect(home.stand.chainOpen).toBe(false);
+  });
+
+  it('askLine ÖNCELİĞİ: shape > stand > extra', async () => {
+    // Plan TAMAM (hacim + şekil) ⇒ shape düşer. Açık zincir varsa `stand`
+    // `extra`yı YENER — açık bir mücadele, "bir tane daha ver"den yakın bir acıdır.
+    const u = await mkUser('h4');
+    const p = await mkPair('h4');
+    await seedState(u, { sessionTarget: 1 });
+    await seedDay(u, 1); // planVolume 2, sessionsToday 2
+    await tickTmeIki(u);
+
+    const kapanis = new Date(T0.getTime() + STAND_MIN_HELD_MS + 5_000);
+    await openStandAttempt(u, await barrenOrder(u, p, T0, kapanis), T0);
+    const t2 = new Date(kapanis.getTime() + 60_000);
+    await openStandAttempt(u, await mkOrder(u, p, { createdAt: t2 }), t2);
+
+    const home = await getTmeHome(u, new Date(t2.getTime() + 1000));
+    expect({ askKind: home.askKind, askLine: home.askLine }).toMatchObject({
+      askKind: 'stand',
+      askLine: 'HOW DO YOU TRY AGAIN IN THE SAME PLACE?',
+    });
+  });
+
+  it('MÜHÜRLER: first_stand kanıtla doğar, unmoved 9 derinlikte', async () => {
+    const u = await mkUser('h5');
+    await seedState(u, { standLifetime: 1, standRun: 1 });
+    await seedDay(u);
+    let seals = await grantSeals(u, T0);
+    expect(seals).toContain('tme.first_stand');
+    expect(seals).not.toContain('tme.unmoved');
+
+    await prisma.tmeState.update({ where: { userId: u }, data: { standRun: 9 } });
+    seals = await grantSeals(u, T0);
+    expect(seals).toContain('tme.unmoved');
+  });
+
+  it('BAYRAK KAPALIYKEN home `stand{}` taşır ama SIFIRDIR', async () => {
+    const u = await mkUser('h6');
+    await setFlags(false, false);
+    try {
+      const home = await getTmeHome(u, T0);
+      expect(home.available).toBe(false);
+      expect(home.stand).toEqual({
+        run: 0,
+        lifetime: 0,
+        peak: 0,
+        proofsToday: 0,
+        capToday: 0,
+        chainOpen: false,
+      });
+    } finally {
+      await setFlags(true, true);
+    }
   });
 });
 
