@@ -23,6 +23,7 @@ import {
 } from '../notification/preference/preference.service';
 import { sendRewardEvent } from '../reward/reward.queue';
 import { getSecureContext } from '../../core/config/context';
+import { purgeFklessUserRows } from './guest-prune.service';
 import { getDefaultAvatar, isAllowedAvatarUrl } from '../avatar/avatar.service';
 import admin from '../../core/config/firebase';
 import { purgeLeaderboardTrace } from '../lfa/lfa.leaderboard';
@@ -313,6 +314,25 @@ export async function deleteUser(id: string) {
         data: { userId: null },
       });
 
+      // 🔴 FK'SIZ SATIRLAR — 22 TABLO, HESAP SİLİNSE DE KALIYORDU (2026-08-29).
+      //
+      // `prisma.user.delete` yalnız FK+Cascade taşıyan tabloları götürür.
+      // `userId` taşıyıp FK TAŞIMAYAN 22 tablo (EconomyMutation ·
+      // AnalyticsEvent · UiErrorLog · UserSegment · UserSeasonProgress …)
+      // silmeden SONRA oyuncunun kimliğiyle duruyordu.
+      //
+      // Kural misafir budama yolunda 2026-08-09'dan beri ÇİVİLİYDİ; gerçek
+      // hesap silme yolunda HİÇ YOKTU. Aynı kural, iki yüzey, biri açık —
+      // bu deponun kayıtlı kusur ailesi ([[feedback_muhur_kapsami_tiptir]]).
+      //
+      // Gizlilik Politikası §5 "kişisel verileriniz kalıcı olarak silinir"
+      // diyor; o cümle bu 22 tablo için KARŞILIKSIZDI.
+      //
+      // ⚠ SIRA: `user.delete`ten ÖNCE ve AYNI transaction içinde. Sonra
+      // koşsaydı FK'sız oldukları için yine bulurdu, ama arada bir hata
+      // "kullanıcı gitti, izi kaldı" hâlini kalıcılaştırırdı.
+      const fksizSilinen = await purgeFklessUserRows(tx, id);
+
       await tx.user.delete({ where: { id } });
 
       logger.info('user.delete.archived', {
@@ -320,6 +340,9 @@ export async function deleteUser(id: string) {
         arsivlenenSatinAlma: satinAlmalar.length,
         appleIzliOlan: satinAlmalar.filter(p => p.originalTransactionId).length,
         kimliksizlestirilenOlay: kimliksizlestirilen.count,
+        // Sayı BASILIYOR: "hiç satır yoktu" ile "süpürme koşmadı" aynı
+        // şekle sahip olmasın ([[feedback_vakum_basari]]).
+        fksizSilinen,
       });
     });
 
