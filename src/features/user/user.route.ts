@@ -5,6 +5,8 @@ import {
   linkGuestAccountHandler,
   createUserHandler,
   deleteUserHandler,
+  deleteMyAccountHandler,
+  exportMyDataHandler,
   getUserHandler,
   getUserMemoryCoreHandler,
   getUserActiveSubscriptionHandler,
@@ -256,6 +258,27 @@ router.post('/me/identity-claim', identityClaimLimiter, claimIdentityHandler);
 router.get('/me/cosmetics', getCosmeticCatalogHandler);
 router.post('/me/cosmetics/showcase-slot', identityClaimLimiter, purchaseShowcaseSlotHandler);
 router.post('/me/cosmetics/name-color', identityClaimLimiter, purchaseNameColorHandler);
+
+/**
+ * ⚠ SIRA ZORUNLU: bu iki uç `'/:id'` KAYITLARINDAN ÖNCE durmak zorunda.
+ * Express ilk eşleşeni alır; `/:id` önce gelseydi `DELETE /users/me`
+ * `id = "me"` olarak eşleşir ve 404 yerine SESSİZCE yanlış kullanıcıyı
+ * arardı.
+ */
+
+// GDPR m.20 — verinin kopyası. Kullanıcı başına saatte 3: dışa aktarma
+// ~40 tabloya `findMany` atar; bir hak talebi günde birden fazla gelmez,
+// ama bir döngü saniyede yüzlerce gelebilir. Sayı `identityClaimLimiter`
+// emsalinden türedi (aynı pencere, daha dar kova).
+const exportLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: process.env.NODE_ENV === 'test' ? 10000 : 3,
+  keyGenerator: req => (req as AuthRequest).user?.uid ?? req.ip ?? 'anon',
+});
+router.get('/me/export', exportLimiter, exportMyDataHandler);
+
+// Apple 5.1.1(v) — uygulama içinden hesap silme. Kimlik JETONDAN gelir.
+router.delete('/me', deleteMyAccountHandler);
 /**
  * @openapi
  * /users/{id}:

@@ -25,7 +25,13 @@
  */
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
-import { sendMessage, listMessages, dmKey, type ChatChannel } from './chat.service';
+import {
+  sendMessage,
+  listMessages,
+  dmKey,
+  partiUyesiMi,
+  type ChatChannel,
+} from './chat.service';
 import { sendNotificationEvent } from '../notification/notification.queue';
 import { NotificationTopic } from '@prisma/client';
 
@@ -82,13 +88,14 @@ async function engelKumesi(userId: string): Promise<Set<string>> {
   return s;
 }
 
-/** Party kanalına yazma yetkisi — ÜYELİK sorulur, kanal adı yetki değildir. */
-async function partiUyesiMi(userId: string, photonRoomId: string): Promise<boolean> {
-  const n = await prisma.participant.count({
-    where: { userId, photonRoomId, status: 'ACTIVE' },
-  });
-  return n > 0;
-}
+// 🔴 `partiUyesiMi` ARTIK BURADA DEĞİL — `chat.service`ten geliyor (K-11, 2026-08-29).
+//
+// Bu fonksiyonun özel bir kopyası tam da burada yaşıyordu ve YALNIZ gönderim
+// yolunda çağrılıyordu. Sonuç: bir yabancı partiye mesaj YAZAMIYOR ama
+// geçmişini OKUYABİLİYORDU — kural bir yerde çiviliydi, ikizinde değil.
+// Kopya geri gelemez: `tests/chat/kanal-yetki-kapisi.test.ts` bu dosyada
+// `async function partiUyesiMi` desenini arar ve bulursa KIRILIR
+// ([[feedback_muhur_kapsami_tiptir]]).
 
 export type ChatGonderimSonucu =
   | { ok: true; messageId: string; channel: string; aliciSayisi: number }

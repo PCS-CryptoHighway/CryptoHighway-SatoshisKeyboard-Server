@@ -1620,6 +1620,17 @@ model SubscriptionGrantLog {
   /// ISO 4217 — `priceMilliunits` ile BİRLİKTE anlamlıdır; tek başına toplanmaz.
   priceCurrency   String?
 
+  /// 🔴 CLAWBACK DAMGASI (K-3, 2026-08-29) — iade edilen grant GERİ ALINDI mı.
+  ///
+  /// Bu alan olmadan clawback İDEMPOTENT OLAMAZ: Apple aynı REFUND bildirimini
+  /// yeniden gönderdiğinde (2xx olmayan yanıt → retry) grant ikinci kez geri
+  /// alınır ve oyuncu iki kez borçlandırılır. Damga, "bu satır zaten tersine
+  /// çevrildi" demenin tek yeridir.
+  ///
+  /// NULL = grant yürürlükte. Dolu = içeriği geri alındı (log satırı SİLİNMEZ;
+  /// mali iz kalır — `PurchaseArchive` ile aynı gerekçe).
+  revokedAt       DateTime?
+
   user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   subscription UserSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
 

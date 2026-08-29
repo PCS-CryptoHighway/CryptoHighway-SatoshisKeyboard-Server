@@ -7,6 +7,7 @@ import { setSecureContext } from '../../core/config/context';
 import { Decimal } from '@prisma/client/runtime/library';
 import { ensurePermission } from '../../core/services/permission.service';
 import { forceWithDrawFunds } from '../memoryCore/memoryCore.service';
+import { clawbackTierRewards } from '../subscription/grant/subscription-grant.service';
 
 export interface ProcessRefundCommand {
   purchaseId: string;
@@ -435,6 +436,40 @@ export const processAppleRefund = async (
       select: { id: true, status: true },
     });
     if (!purchase) {
+      // ═══ 🔴 K-3 · ABONELİK CLAWBACK DALI (2026-08-29) ═══════════════════
+      //
+      // Buradaki eski cümle şuydu: *"Purchase bulunamazsa null: bildirim
+      // büyük olasılıkla bir aboneliğe ait (onu yukarıdaki CANCELED yolu
+      // zaten işledi) — hata değil."*
+      //
+      // O cümlenin ilk yarısı doğru, İKİNCİ YARISI YANLIŞTI. CANCELED yolu
+      // yalnız `UserSubscription.status`u değiştiriyordu; VERİLEN İÇERİĞE
+      // hiç dokunmuyordu. Somut sonuç: Ultimate ($44.99) alan oyuncu
+      // ~225.000 Gold + master + parşömen alıyor, Apple'dan iade ediyor,
+      // HEPSİNİ KORUYORDU — kataloğun en pahalı ürününde SINIRSIZ
+      // TEKRARLANABİLİR bir kaçak (rapor 08 §K-3, "EN AĞIR ekonomi bulgusu").
+      //
+      // Abonelik grant'ı `Purchase` satırı yazmaz (ve `PurchaseType` enum'ında
+      // abonelik değeri yoktur) — yani consumable boğazı bu vakayı YAPISAL
+      // OLARAK göremezdi. Doğru kaynak `SubscriptionGrantLog`tur ve clawback
+      // onu grant ile AYNI haritadan (`TIER_GRANTS`) tersine çevirir.
+      const abonelik = await prisma.userSubscription.findFirst({
+        where: { originalTransactionId },
+        select: { id: true, userId: true },
+      });
+      if (abonelik) {
+        const ozet = await prisma.$transaction(tx =>
+          clawbackTierRewards(abonelik.userId, abonelik.id, tx),
+        );
+        logger.info('refund.apple.subscription_clawback', {
+          originalTransactionId,
+          transactionId,
+          subscriptionId: abonelik.id,
+          ...ozet,
+        });
+        return null;
+      }
+
       logger.info('refund.apple.no_consumable_purchase', {
         originalTransactionId,
         transactionId,

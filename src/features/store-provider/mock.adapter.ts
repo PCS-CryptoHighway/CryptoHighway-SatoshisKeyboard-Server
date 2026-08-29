@@ -6,6 +6,34 @@ import {
 } from './store-provider.interfaces';
 import logger from '../../core/config/logger';
 
+/**
+ * MOCK'UN SİMÜLASYON SÖZLEŞMESİ — tanınan receipt desenleri (K-8, 2026-08-29).
+ *
+ * Mock sağlayıcı FAIL-CLOSED çalışır: bu listedeki bir desene uymayan receipt
+ * GEÇERLİ SAYILMAZ. Liste tek yerde durur ve yeni bir simülasyon öneki eklemek
+ * onu buraya yazmayı gerektirir — sözleşme sessizce genişleyemez.
+ *
+ * | Desen        | Ne simüle eder                                        |
+ * |--------------|-------------------------------------------------------|
+ * | `valid`      | düz başarılı satın alma                               |
+ * | `tx:…`       | DETERMİNİSTİK transactionId (replay/idempotency yolu) |
+ * | `tx_…`       | iade ve consumption fixture'ları                      |
+ * | `test_…`     | süitin ürettiği DİNAMİK fixture'lar (`test_tx_item_…`) |
+ * | `mismatch:…` | sağlayıcının BAŞKA bir ürün döndürmesi (bütünlük kapısı) |
+ * | `mock…`      | genel, açıkça mock olduğu belli senaryolar            |
+ *
+ * ⚠ `fail`/`invalid` içeren receipt'ler bu listeden ÖNCE reddedilir — onlar
+ * başarısızlığı KASITLI olarak sürmek içindir ve sözleşmenin parçasıdır.
+ */
+export const MOCK_TANINAN_DESENLER: readonly RegExp[] = [
+  /^valid$/,
+  /^tx:/,
+  /^tx_/,
+  /^test_/,
+  /^mismatch:/,
+  /^mock/,
+];
+
 export class MockStoreAdapter implements IStoreAdapter {
   private mockProducts: IStoreProduct[] = [
     {
@@ -53,6 +81,34 @@ export class MockStoreAdapter implements IStoreAdapter {
         transactionId: `mock_failed_tx_${new Date().getTime()}`,
         productId: productId || 'unknown',
         error: 'Mock Error: Token "fail" veya "invalid" içeriyor.',
+      };
+    }
+
+    // 🔴 K-8 · FAIL-CLOSED (2026-08-29) — MOCK ARTIK HER ŞEYE "EVET" DEMİYOR.
+    //
+    // Eski kural şuydu: "fail"/"invalid" içermeyen HER receipt geçerli. Yani
+    // rastgele bir dize — `"a"`, `""`, kopyalanmış bir JSON parçası, bir
+    // saldırganın uydurduğu herhangi bir şey — bedava ürün alıyordu. Adapter
+    // seçimi fail-closed yapıldı (index.ts) ama mock'un KENDİSİ hâlâ
+    // fail-open olsaydı, allowlist'teki bir ortama sızan her istek yine
+    // bedava grant üretirdi. İki kapı birlikte kapanır.
+    //
+    // Yeni kural: mock yalnız KENDİ SİMÜLASYON SÖZLEŞMESİNİ tanır. Desen
+    // listesi burada TEK yerde durur; yeni bir simülasyon öneki eklemek onu
+    // buraya yazmayı gerektirir — sessizce genişleyemez.
+    if (!MOCK_TANINAN_DESENLER.some(d => d.test(receiptToken))) {
+      logger.warn('MOCK ADAPTER: TANINMAYAN receipt REDDEDİLDİ (fail-closed).', {
+        productId,
+        uzunluk: receiptToken.length,
+      });
+      return {
+        success: false,
+        isValid: false,
+        transactionId: `mock_rejected_tx_${new Date().getTime()}`,
+        productId: productId || 'unknown',
+        error:
+          'Mock Error: receipt tanınan bir simülasyon desenine uymuyor. ' +
+          'Mock sağlayıcı FAIL-CLOSED çalışır — bilinmeyen makbuz geçerli sayılmaz.',
       };
     }
 

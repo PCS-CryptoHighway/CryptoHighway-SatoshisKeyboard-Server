@@ -9,6 +9,7 @@ import {
   getUserMemoryCore,
   listUsers,
 } from './user.service';
+import { exportUserData } from './data-export.service';
 import { listItemRequestSchema } from '../../core/types/schema';
 import { toCreateCommand, toUpdateCommand, assertAdult } from './user.mapper';
 import {
@@ -318,6 +319,59 @@ export async function getUserSubscriptionsHandler(
     const { id: userId } = req.params;
     const subscriptions = await getUserSubscriptions(userId);
     res.status(200).json({ data: subscriptions });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * `DELETE /users/me` — KENDİ hesabını sil (Apple 5.1.1(v) · GDPR m.17).
+ *
+ * 🔴 NEDEN AYRI UÇ: silmenin tek yolu `DELETE /users/:id` idi ve o uç
+ * `requirePermission('user/DELETE', ['USER'])` arkasında — yani bir
+ * KULLANICI YÖNETİMİ izni. Servis içeride zaten "kendi hesabın mı" diye
+ * soruyor (self-or-admin), ama sözleşme yanlış yerde duruyordu: istemcinin
+ * kendi kimliğini yola yazması ve bir yönetim izni taşıması gerekiyordu.
+ *
+ * Bu uç kimliği YOLDAN ALMAZ — jetondan alır. Başkasının hesabını silmek
+ * yapısal olarak imkânsızdır; kapı bir kontrole değil, ADRESİN YOKLUĞUNA
+ * dayanır ([[feedback_route_at_birth]]).
+ */
+export async function deleteMyAccountHandler(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const tokenUser = req.user;
+    if (!tokenUser) throw new HttpError(401, 'Unauthorized');
+    await deleteUser(tokenUser.uid);
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * `GET /users/me/export` — verilerimin bir kopyası (GDPR m.20 · KVKK m.11).
+ *
+ * Gizlilik Politikası §10 taşınabilirliği VAAT EDİYOR; bu uç o vaadin
+ * karşılığıdır. Kimlik jetondan gelir — başkasının verisini istemenin
+ * adresi yoktur.
+ */
+export async function exportMyDataHandler(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const tokenUser = req.user;
+    if (!tokenUser) throw new HttpError(401, 'Unauthorized');
+    const data = await exportUserData(tokenUser.uid);
+    // Dosya olarak inmesi istenirse istemci `Content-Disposition`ı kullanır;
+    // gövde her hâlde JSON — makine-okunur biçim m.20'nin şartıdır.
+    res.setHeader('Content-Disposition', 'attachment; filename="cryptohighway-my-data.json"');
+    res.status(200).json({ data });
   } catch (error) {
     next(error);
   }

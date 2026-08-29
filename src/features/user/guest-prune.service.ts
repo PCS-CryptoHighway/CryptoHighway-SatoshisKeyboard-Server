@@ -62,6 +62,40 @@ export const FKLESS_USER_TABLES: readonly FklessTable[] = [
   { name: 'OrderMembership',       count: u => prisma.orderMembership.count({ where: { userId: u } }),       deleteMany: (tx, u) => tx.orderMembership.deleteMany({ where: { userId: u } }) },
 ];
 
+/**
+ * FK'SIZ SATIRLARI SÜPÜR — İKİ SİLME YOLUNUN TEK GEÇİŞİ (2026-08-29).
+ *
+ * 🔴 NEDEN FONKSİYON OLDU: liste 2026-08-09'da yazıldı ve döngüsü YALNIZ
+ * `pruneGuestUser`ın içine gömüldü. Sonuç ölçüldü ve bir kusurdu: gerçek
+ * bir oyuncu hesabını silince (`user.service.deleteUser`) bu 22 tablonun
+ * satırları `userId` ile YAŞAMAYA DEVAM ediyordu — misafir yolunda çivili
+ * olan kural, ikizinde hiç yoktu ([[feedback_muhur_kapsami_tiptir]]).
+ *
+ * ⚠ VE NÖBET BUNU GÖREMİYORDU: `tests/user/fksiz-tablo-kapsami.test.ts`
+ * "tablo LİSTEDE var mı" diye soruyordu, "SİLME YOLU listeyi kullanıyor mu"
+ * diye değil. Var olmak, işlemek değildir
+ * ([[feedback_var_olmak_anlamli_degil]]).
+ *
+ * ⚠ ÇAĞIRAN TRANSACTION SAĞLAR: süpürme, kullanıcı satırının silindiği
+ * transaction'ın İÇİNDE koşmalı. Dışında koşarsa "satırlar gitti ama
+ * kullanıcı kaldı" ya da tersi bir yarım hâl doğar.
+ *
+ * @returns tablo → silinen satır sayısı. Sayı DÖNDÜRÜLÜR ki çağıran
+ *   loglayabilsin: sessizce 0 dönen bir süpürme, koşmamış bir süpürmeyle
+ *   aynı şekle sahiptir ([[feedback_vakum_basari]]).
+ */
+export async function purgeFklessUserRows(
+  tx: Tx,
+  userId: string,
+): Promise<Record<string, number>> {
+  const silinen: Record<string, number> = {};
+  for (const t of FKLESS_USER_TABLES) {
+    const r = (await t.deleteMany(tx, userId)) as { count?: number };
+    if (r?.count) silinen[t.name] = r.count;
+  }
+  return silinen;
+}
+
 export interface PrunableGuest {
   id: string;
   username: string;
@@ -128,9 +162,7 @@ export async function findPrunableGuests(idleDays: number, now: Date = new Date(
  */
 export async function pruneGuestUser(userId: string): Promise<{ deleted: boolean }> {
   const result = await prisma.$transaction(async tx => {
-    for (const t of FKLESS_USER_TABLES) {
-      await t.deleteMany(tx, userId);
-    }
+    await purgeFklessUserRows(tx, userId);
     // Yarış korkuluğu: son bakışta hâlâ misafir mi? (link transition'ı
     // isGuest=false yazar; count 0 ise HİÇBİR ŞEY silinmemiş sayılır —
     // FK'sız silmeler de geri sarılır çünkü aynı tx içindeyiz.)

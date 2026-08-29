@@ -12,7 +12,7 @@ import { handleLFAAction, resendPendingDrop } from '../features/lfa/lfa.socket';
 import { formatHugeNumber } from '../features/lfa/lfa.service';
 import { getLFAState, initLFAState } from '../features/lfa/lfa.redis';
 import { ensureDailySync } from '../features/mission/mission.progress.service';
-import { dmKey } from '../features/chat/chat.service';
+import { dmKey, partiUyesiMi } from '../features/chat/chat.service';
 
 /**
  * Abonelik yükünden kanal ANAHTARLARINI çözer.
@@ -24,13 +24,27 @@ import { dmKey } from '../features/chat/chat.service';
  * olabilir ve o abonelik hiçbir mesaj almaz — yani "abone oldum" diyen ama
  * sessiz kalan bir kanal doğardı ([[feedback_vakum_basari]]).
  */
-function kanalListesiCoz(payload: unknown, userId: string): string[] {
+async function kanalListesiCoz(payload: unknown, userId: string): Promise<string[]> {
   const p = payload as { channels?: unknown; dmPeers?: unknown };
   const cikti: string[] = [];
   if (Array.isArray(p?.channels)) {
     for (const x of p.channels) {
       if (typeof x !== 'string') continue;
       if (x.startsWith('dm:')) continue; // DM ham anahtarla abone OLUNMAZ
+      // 🔴 K-11 · PARTİ ABONELİĞİ ÜYELİK İSTER (2026-08-29).
+      //
+      // Eski hâl istemcinin yazdığı HER dizeyi kabul ediyordu. DM yolu
+      // kapatılmıştı ama `party:<roomId>` açık kalmıştı: bir `roomId` öğrenen
+      // saldırgan o partinin CANLI mesajlarını dinleyebiliyordu. Okuma
+      // geçmişi ayrı bir kapıyla korunuyor (`listMessages`), ama CANLI akış
+      // bu kapıdan geçiyor — ikisi ayrı yollardır ve ikisi de denetlenmeli.
+      if (x.startsWith('party:')) {
+        const roomId = x.slice('party:'.length);
+        if (!roomId || !(await partiUyesiMi(userId, roomId))) {
+          logger.warn('chat.subscribe.party.reddedildi', { userId, kanal: x });
+          continue;
+        }
+      }
       cikti.push(x);
     }
   }
@@ -609,7 +623,7 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
       // ⇒ `dmPeers` verilir, ANAHTARI SUNUCU KURAR. Kural tek yerde kalır
       // ([[feedback_muhur_kapsami_tiptir]]).
       case 'chat:subscribe': {
-        const kanallar = kanalListesiCoz(message.payload, userId);
+        const kanallar = await kanalListesiCoz(message.payload, userId);
         ws.chatChannels ??= new Set<string>();
         for (const k of kanallar.slice(0, 20)) ws.chatChannels.add(k);
         sendToClient(userId, {
@@ -620,7 +634,7 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
       }
 
       case 'chat:unsubscribe': {
-        for (const k of kanalListesiCoz(message.payload, userId)) ws.chatChannels?.delete(k);
+        for (const k of await kanalListesiCoz(message.payload, userId)) ws.chatChannels?.delete(k);
         break;
       }
 
