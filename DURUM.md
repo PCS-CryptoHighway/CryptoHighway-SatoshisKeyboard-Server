@@ -818,6 +818,19 @@ alımı `starter_099` penceresini yakıyordu (§1.6.1, 3 mutasyon).
 
 ## BACKLOG (sırası gelmedi, unutulmadı)
 
+- **K-9b · `receipt` DURURKEN de şifreli olmalı (receipt-at-rest).** Log yarısı
+  indi (desene `receipt` eklendi) ama `Purchase.receipt` şemada hâlâ ham
+  `@db.Text`. Apple receipt'i yeniden doğrulama için gerekli; Google
+  `purchaseToken` ise **canlı bir yetkidir**. Kapatma yolu şifreleme ya da
+  hash + son 8 karakter — ikisi de **veri göçü** ister ve iade/doğrulama
+  yollarına dokunur ⇒ kendi turunu hak ediyor.
+- **K-11 · chat IDOR (bu turda gözüme çarptı, etiketli listede yoktu).**
+  Rapor: `chat:subscribe` istemcinin `channels` dizisine yazdığı HERHANGİ bir
+  string'i kabul ediyor; `dmKey()` belirlenimli (`dm:<uidA>|<uidB>`) ve
+  `senderId` dünya sohbetinde açık ⇒ iki UID öğrenen biri o iki kişinin
+  **canlı DM'lerini** dinleyebilir. ⚠ Chat **canlı**. Ölçülmedi — sıradaki
+  turun ilk kalemi olmayı hak ediyor.
+
 - **M-2 · migration taban çizgisi.** `prisma/migrations/` 158 dosya taşıyor ama
   zincir **sıfırdan uygulanamıyor**: 23 model'in CREATE'i hiç yazılmamış (şema
   `db push` ile büyümüş). Reçete: `prisma migrate diff --from-empty --to-schema-datamodel`
