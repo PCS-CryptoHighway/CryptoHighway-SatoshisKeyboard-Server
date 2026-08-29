@@ -56,7 +56,7 @@
 | ~~GitHub izni~~ | ✅ **VERİLDİ** — klasik PAT `~/.claude/secrets/github-pat` (600). Org OAuth kısıtlaması PAT'ı etkilemiyor: `GET /user` 200 · `GET /repos` 200 | 🔴 **Kalan temizlik:** ilk (sızan) token hâlâ canlı — github.com/settings/tokens → **"Never used"** olanı sil |
 | ~~Play izni~~ | ✅ **VERİLDİ** — yoklama `403` → `404` (erişim açık) | — |
 | ⏸ **Play listelemesi** | **KUŞAK 3'E PARK EDİLDİ (T9)** — Android kaynak değil, dönüştürülecek eski RN sürümü. Metin API ile yazıldı (200) ama commit **`400 · no data safety declaration`** ile reddedildi ⇒ **canlıda değişiklik YOK** | Sırası gelince: Data Safety formu → sonra metin+IARC. Paket + cevap taslağı `~/.claude/plans/play-listeleme-uyum-paketi.md` |
-| **iOS D25** | sunucu tarafı HAZIR | iOS "Delete Account" düğmesi `DELETE /users/me`'yi çağırmıyor — **başka depo** |
+| ~~iOS D25~~ | ✅ **RAPOR BAYAT ÇIKTI (2026-08-29 ölçümü)** — iOS silme uçtan uca ÇALIŞIYOR: `UserViewModel:407` önce `DELETE /users/{uid}` çağırıyor, başarılıysa Firebase'i siliyor, düşerse "hiçbir şey silinmedi". Sıra BİLİNÇLİ (2026-08-10 kararı, gerekçesi kodda) | Yapılacak iş YOK. `DELETE /users/me` bir bug düzeltmesi değil, sözleşme sıkılaştırması (kimlik yoldan değil jetondan) |
 
 ---
 
