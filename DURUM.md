@@ -445,8 +445,51 @@ penceresine ulaşamayabileceği bilindiği için aynı değişmez **yapısal** o
 çivilendi (sahiplenme `updateMany` mi · koşul `where`de mi · `releaseFunds`tan
 ÖNCE mi). M1 (eski oku-sonra-yaz) tam olarak o iddiayı kırıyor.
 
-⇒ **Sıradaki iş:** §9a'nın son kalemi — **barter iki-kilit son-saniye
-değişimi**. Sonra raporun etiketli kalanları: K-1 · K-4 · K-9 · K-14b · K-15.
+## ✅ §9a-4 İNDİ — **§9a AİLESİ TAMAM (4/4)**
+
+**Kusur:** `lockBarter` masayı transaction DIŞINDA okuyup doğruluyor, sonra
+kilidi **koşulsuz** yazıyordu. Araya `setBarterItems` girerse:
+① A masayı okur (içerik X) ve doğrular · ② B içeriği Y yapar, **iki kilit de
+düşer** · ③ A'nın **kör yazımı** düşer ⇒ `fromLocked = true` (ama A **Y'yi hiç
+görmedi**) · ④ B kilitler ⇒ takas **Y ile yürür**.
+
+🔴 **Yani şemanın kendi vaadi tam bu pencerede tutmuyordu.** `Barter` modelinin
+üstündeki yorum *"içeriğe HER dokunuş İKİ kilidi birden düşürür"* diyor — doğru,
+ama kilit **düşürülmesinden SONRA** yazılabiliyordu.
+
+⇒ Satır `FOR UPDATE` ile tutuluyor; doğrulama ve yazım **aynı serileşmiş
+transaction'da**. `setBarterItems` de aynı satırı tutuyor — tek taraflı kapı
+işe yaramazdı. Artık ya A'nın kilidi önce yazılır (ve B'nin değişikliği onu
+düşürür), ya B'nin değişikliği iner ve A **taze içeriği okuyup** kilitler.
+
+⚠ **DÜRÜST SINIR — ve nöbet bunu İDDİA ETMİYOR:** bu, kilidi **sunucunun
+okuduğu** içeriğe bağlar; oyuncunun EKRANINDA duran içeriğe değil. Tam bağlama,
+istemcinin onayladığı içeriğin **parmak izini** göndermesini ister — bu bir API
+sözleşmesi değişikliğidir ve barter'ın **iOS yüzeyiyle birlikte** inmelidir
+(T9: iOS bozulmaz). Sınır koda ve nöbete yazıldı.
+
+**Nöbet:** `tests/barter/kilit-serilesme.test.ts` — **5 test · 3 mutasyon**
+(mevcut 15 barter testi de yeşil kaldı). ⚠ Vakum testi işe yaradı: sembolü
+`setItems` diye **varsaymıştım**, gerçek ad `setBarterItems` — test beni
+uydurmadan önce durdurdu.
+
+### 📊 §9a AİLESİNİN KAPANIŞ KARNESİ
+
+| # | Kusur | Şekli |
+|---|---|---|
+| §9a-1 | kesirli `qty` bir ticareti **üç farklı miktara** bölüyordu | girişte reddedildi |
+| §9a-2 | teklif dolumu oku-sonra-yaz — **koruma kazaydı** | guard yazımla tek cümlede |
+| §9a-3 | iptal rezervi **iki kez** geri veriyordu | sahiplenme ilk yazı |
+| §9a-4 | barter kilidi **kör yazımdı** | doğrulama+yazım serileşti |
+
+**Toplam: 22 test · 12 mutasyon.** ⚠ Ve ailenin ortak dersi yazılı: **üçünde de
+"canlı mı" sorusu cevabı değiştirdi** — §9a-1/2/3 `LFA_ONLY_LAUNCH` arkasında
+(açılış-günü engeli), §9a-4 ise `/barters` koşulsuz monteli olduğu için **canlı**.
+
+⇒ **Sıradaki iş:** raporun etiketli kalanları — **K-1 · K-4 · K-9 · K-14b ·
+K-15**. Her biri dokunulmadan ÖNCE koda karşı ölçülür: bu turda planın
+**üç iddiası** (K-10 · §9a-1'in şekli · §9a-2'nin canlılığı) bayat ya da yanlış
+şekilde çıktı.
 
 ### 🔬 K-2 PROD DRIFT ÖLÇÜMÜ KOŞTU — SALT OKUR (2026-08-29, Reader izniyle)
 

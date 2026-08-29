@@ -162,6 +162,12 @@ export async function setBarterItems(input: {
   const itemIdHarita = new Map(satirlar.map(s => [s.id, s.itemId]));
 
   await prisma.$transaction(async tx => {
+    // 🔴 §9a-4 · AYNI SATIRDA SERİLEŞ: `lockBarter` de bu satırı `FOR UPDATE`
+    // ile tutuyor. Bu olmadan "içerik değişti ⇒ iki kilit de düşer" vaadi bir
+    // pencerede tutmuyordu: karşı tarafın kör kilit yazımı, düşürmeden SONRA
+    // inebiliyordu ve takas GÖRÜLMEMİŞ içerikle yürüyordu.
+    await tx.$queryRawUnsafe('SELECT 1 FROM "Barter" WHERE id = $1 FOR UPDATE', barterId);
+
     await tx.barterItem.deleteMany({ where: { barterId, ownerId: userId } });
     if (items.length) {
       await tx.barterItem.createMany({
@@ -191,21 +197,58 @@ export async function lockBarter(input: {
   userId: string;
 }): Promise<{ status: string; executed: boolean }> {
   const { barterId, userId } = input;
-  const b = await aktifTeklif(barterId);
-  const taraf = tarafDogrula(b, userId);
+  await aktifTeklif(barterId); // erken 404/410: masa yoksa kilit sırası da yok
 
-  // ⚠ Boş masa kilitlenemez: iki taraf da boş bir takas anlamsızdır ve tek
-  // taraf boşsa o zaten HEDİYEDİR — kendi kapılarıyla o uçtan gider.
-  const fromKalem = b.items.filter(i => i.ownerId === b.fromUserId).length;
-  const toKalem = b.items.filter(i => i.ownerId === b.toUserId).length;
-  if (fromKalem === 0 || toKalem === 0) {
-    throw new HttpError(400, 'Both sides must offer at least one item', undefined, 'BARTER_EMPTY');
-  }
+  /**
+   * 🔴 §9a-4 · KİLİT KÖR BİR YAZIMDI — DOĞRULAMA VE YAZIM SERİLEŞTİRİLDİ
+   * (2026-08-29).
+   *
+   * ESKİ HÂL: masa transaction DIŞINDA okunuyor, doğrulanıyor, sonra
+   * `prisma.barter.update({ fromLocked: true })` **koşulsuz** yazılıyordu.
+   * Araya `setItems` girerse sıra şu olur:
+   *   ① A masayı okur (içerik X) ve doğrular
+   *   ② B `setItems` çağırır ⇒ içerik Y olur, İKİ kilit de düşer
+   *   ③ A'nın kör yazımı düşer ⇒ `fromLocked = true` (ama A **Y'yi hiç görmedi**)
+   *   ④ B kilitler ⇒ iki kilit kapalı ⇒ takas **Y ile YÜRÜR**
+   * Yani şemanın kendi vaadi ("içeriğe HER dokunuş İKİ kilidi birden düşürür")
+   * tam bu pencerede tutmuyordu: kilit, düşürülmesinden SONRA yazılıyordu.
+   *
+   * ⇒ Satır `FOR UPDATE` ile kilitlenir; doğrulama ve yazım AYNI serileşmiş
+   *   transaction'da olur. Artık ya A'nın kilidi önce yazılır (ve B'nin
+   *   `setItems`i onu düşürür — A yeniden kilitlemek zorunda kalır), ya da
+   *   B'nin değişikliği önce iner ve A **taze içeriği okuyup** kilitler.
+   *
+   * ⚠ DÜRÜST SINIR — YAZILIYOR Kİ "çözüldü" sanılmasın: bu, kilidin
+   * **sunucuda okuduğu** içeriğe bağlanmasını garanti eder; A'nın EKRANINDA
+   * 10 saniye önce duran içeriğe değil. Tam bağlama, istemcinin onayladığı
+   * içeriğin parmak izini göndermesini ister — o bir **API sözleşmesi**
+   * değişikliğidir ve barter'ın iOS yüzeyiyle birlikte inmelidir.
+   */
+  const guncel = await prisma.$transaction(async tx => {
+    await tx.$queryRawUnsafe('SELECT 1 FROM "Barter" WHERE id = $1 FOR UPDATE', barterId);
 
-  const guncel = await prisma.barter.update({
-    where: { id: barterId },
-    data: taraf === 'from' ? { fromLocked: true } : { toLocked: true },
-    include: { items: true },
+    const taze = await tx.barter.findUniqueOrThrow({
+      where: { id: barterId },
+      include: { items: true },
+    });
+    const t = tarafDogrula(taze, userId);
+    if (taze.status !== 'PENDING') {
+      throw new HttpError(409, 'Barter already settled', undefined, 'BARTER_RACE');
+    }
+
+    // ⚠ Boş masa kilitlenemez: iki taraf da boş bir takas anlamsızdır ve tek
+    // taraf boşsa o zaten HEDİYEDİR — kendi kapılarıyla o uçtan gider.
+    const fromKalem = taze.items.filter(i => i.ownerId === taze.fromUserId).length;
+    const toKalem = taze.items.filter(i => i.ownerId === taze.toUserId).length;
+    if (fromKalem === 0 || toKalem === 0) {
+      throw new HttpError(400, 'Both sides must offer at least one item', undefined, 'BARTER_EMPTY');
+    }
+
+    return tx.barter.update({
+      where: { id: barterId },
+      data: t === 'from' ? { fromLocked: true } : { toLocked: true },
+      include: { items: true },
+    });
   });
 
   if (!(guncel.fromLocked && guncel.toLocked)) {
