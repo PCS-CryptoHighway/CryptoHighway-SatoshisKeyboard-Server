@@ -1,0 +1,155 @@
+# HÜKÜM DEFTERİ — The Reader'ın kendi cümleleri
+
+> **Kural:** kullanıcı bir hüküm/geri bildirim verdiği **AN** buraya işlenir.
+> Cümleler **BİREBİR** yazılır — parafraz yasak; parafraz, hükmü benim
+> anladığım hâle çevirir ve bir sonraki tur o çeviriyi kaynak sanar.
+> Yeni tura girmeden **YASAKLAR** ve **DOKUNULMAZLAR** okunur.
+>
+> Format: `TUR · HÜKÜM (birebir) · TEŞHİS (benim) · YAPILAN`
+
+---
+
+## T1 — kova devri
+
+**HÜKÜM:** *"bende bekleyenleri sen yapabilirsin butun izinler verildi her sey elinin altinda"*
+
+**TEŞHİS:** "Reader'ın elinde" diye raporlanan kalemlerin çoğu aslında
+bende. Üç oturumdur aynı kusur tekrarlıyordu: §4l · §4m · §4h *"Reader'da"*
+diye yazılmıştı, **üçü de yanlıştı** — yetki testine vurunca ekonomi ⇒
+ÖLÇÜM ⇒ *"Reader'a sorulmaz"* çıktı.
+
+**YAPILAN:** `route` alanı **doğumda** atanır kuralı ("route'suz kalem
+Reader'a GİTMEZ, envantere GİRMEZ"); yetki testi üç soruya indirildi.
+
+---
+
+## T2 — THE STANDING dalgası
+
+**HÜKÜM:** *"#389 THE STANDING dalgasını başlat ve bende bekleyen tek seyi sen yapabilirsin."*
+
+**TEŞHİS:** Tek bir dalga emri + yine devir. "Tek şey" = ASC gönderimi.
+
+**YAPILAN:** FAZ 1 + FAZ 2a indi (30 test · 11 mutasyon). ASC gönderimi o
+turda oturum katmanınca engellendi.
+
+---
+
+## T3 — daimî komut
+
+**HÜKÜM:** *"Authenticity - MONEY IN"* (bu oturumda **3 kez**, önceki oturumlarda **5+**)
+
+**TEŞHİS:** Bu bir selam değil bir **KOMUT**. Duyulduğu an: karne bas →
+imleç + yasa + envanter aç → sıradaki açık kalemi yürüt → **imleci aynı
+turda güncelle**.
+
+**YAPILAN:** Her seferinde karne basıldı, kalem yürütüldü, imleç güncellendi.
+
+---
+
+## T4 — sendekileri de sen yap
+
+**HÜKÜM:** *"Bende olanları sen yapabilir misin?"*
+sonra: *"Authenticity - MONEY IN ve bendeki iki taneyi de sen yapabilir misin?"*
+
+**TEŞHİS:** Kullanıcı **kendi kovasını boşaltmak istiyor** ve bunu tekrar
+tekrar söylüyor. Yani bir kalemi "sende" diye bırakmak, ancak **gerçekten
+onun elinde** olduğu ÖLÇÜLDÜĞÜNDE meşru. "Yapamam" demeden önce kanıt
+toplanır.
+
+**YAPILAN:** Üç kalem tek tek ölçüldü, ikisi bende çıktı (npm girişleri +
+metadata penceresi), üçü Reader'da kaldı ama **her biri için sebep
+ölçüldü**: GitHub → org OAuth kısıtlaması (403) · Play → SA yetkisi yok
+(403) · ASC yazma → oturum katmanı reddi. Sonra izin verilince ASC ben koştum.
+
+---
+
+## T5 — sorunun kendisi bir bulgudur
+
+**HÜKÜM:** *"anlamadim apple mi red etmis biz mi red ettik"*
+
+**TEŞHİS:** 🔴 **Soru benim aracımın kusurundan doğdu.** `kapi:durum`
+çıktısı iptal edilmiş bir gönderimi `COMPLETE` diye gösteriyordu —
+tamamlanmışla **aynı kelime**. Başarısızlık, başarının şekline sahipti.
+
+**YAPILAN:** (a) Cevap üç kanıtla verildi: `DEVELOPER_REJECTED` = geliştirici
+çekti · iptali yapan kod `asc-urunleri-ilistir.ts` ADIM 1 · betiğin kendi
+defterindeki `iptal {id: 6c963715…}` ASC'dekiyle birebir aynı. (b) Araç
+düzeltildi: çıktı artık `⬅ BİZ İPTAL ETTİK` işaretliyor ve
+`DEVELOPER_REJECTED` ≠ `REJECTED` ayrımını yazıyor. (c) 🪞 **İlk düzeltmem
+yanlıştı ve ölçümle çürüdü** — `canceled` diye bir alan ASC yanıtında YOK;
+alanın varlığını doğrulamadan yazmıştım.
+
+---
+
+## T6 — sıradaki iş
+
+**HÜKÜM:** (AskUserQuestion) *"Apple'a yazan üç komutu kim koşsun?"* → **"İzin ver, sen koş"**
+· *"Ben sırada ne yapayım?"* → **"Sen karar ver"**
+
+**TEŞHİS:** Kullanıcı hem izni açıyor hem **karar yükünü bana bırakıyor**.
+"Sen karar ver" = ağırlık merdivenine göre ÖLÇ ve en ağırından başla; geri
+gelip "hangisi olsun" diye sorma.
+
+**YAPILAN:** İzin kuralı eklendi (**tam eşleşme**, jokerli değil), ASC üç
+komut koşuldu. Sıradaki iş ağırlıkla seçildi: K-13 (1+2+3'e birden değiyor)
+→ K-2 (kalıcı drift + oyuncuya yanlış bakiye).
+
+---
+
+## T7 — izinleri açma niyeti
+
+**HÜKÜM:** *"izinleri vermek istiyorum nasil verecegim"*
+
+**TEŞHİS:** Kullanıcı sürtünmeyi kalıcı olarak kaldırmak istiyor. Cevap
+**genel** değil **ölçülmüş** olmalı: hangi token, hangi uygulama, hangi
+kısıtlama.
+
+**YAPILAN:** Token ölçüldü (`gho_…`, client `Ov23liqK7zUW1cAPleVE`, kapsam
+`repo` ZATEN yeterli) ⇒ sorun kapsam değil **org onayı**. İki yol sunuldu ve
+**dar olanı** önerildi (klasik PAT), geniş olanı (org'da uygulamayı onayla)
+riskiyle birlikte yazıldı.
+
+---
+
+## T8 — motor kurulumu
+
+**HÜKÜM:** *"Oku ve kur: ~/.claude/MOTOR-SABLONU.md"*
+
+**TEŞHİS:** Sohbetin RAM olması 13 aydır işleri yarım bıraktırıyor. Motor,
+projenin beynini sohbetten çıkarıp diske gömer.
+
+**YAPILAN:** Bu dosya + `CLAUDE.md` + `DURUM.md` + `THE_NEW_READER.md`.
+
+---
+
+# 🚫 YASAKLAR — reddedilenler, bir daha denenmez
+
+| # | Yasak | Kaynak / bedel |
+|---|---|---|
+| 1 | **LFA tap zone'a yeni gesture / tap-frekans animasyonu** | **İki revert** geçmişi |
+| 2 | **`ComboTier.fillGradient`i glife bağlamak** | Reader **iki kez** reddetti: *"her şey $+5 dili, istisna yok"* |
+| 3 | **`Billionaire Simulation` alt başlığı** | 24 yasak listesinde birebir reddedilmiş (2026-08-29'da ASC'den SÖKÜLDÜ) |
+| 4 | **P1X satmak** · loot box/gacha · sahte kıtlık · whale-avı · pay-to-win · skor satın alma | Para etiği — yapısal |
+| 5 | **Drop kartına SLAM / tören zamanlamasına dokunmak** | Dosya *"YASAK"* cümlesini **6 kez** taşıyor |
+| 6 | **Reader'a SKILL/ÖLÇÜM kararı sormak** | *"hala neden bana soruyorsun"* — 4 kez, üçü ihlal sonrası |
+| 7 | **Pacing önerisi / süre tahmini** | 37 saat kesintisiz kapasite; öneri istenmiyor |
+| 8 | **`AchievementCTA` enum'una case eklemek** | İki exhaustive switch'i birden kırar |
+| 9 | **Yeni tasarım dili icat etmek** | RDL + RealizePop + celebration DNA kanonik |
+| 10 | **`main`/`master`'a push · force-push · merge** | Kuşak disiplini |
+| 11 | **Ultimate içeriğini yeniden açmak** | DONMUŞ; 10M teklifi Reader kararı |
+| 12 | **Bayat kalemi kovalamak** | Bu planın kayıtlı **en pahalı** kusuru — dokunmadan önce koda ÖLÇ |
+
+# 🛡 DOKUNULMAZLAR — beğenilenler, sonraki hiçbir değişiklik bozamaz
+
+| # | Dokunulmaz | Neden |
+|---|---|---|
+| 1 | **LFACard toplam-pop** | Kullanıcı kararıyla KALICI — denetim "bug" derse **REJECTED-by-design** |
+| 2 | **`PnLCelebrationOverlay` DNA'sı** | Kutlama altın standardı; kapsam TÜM oyun |
+| 3 | **`$+5` RealizePop grameri** | Her feedback'in kanonik dili |
+| 4 | **5/5 set töreni SAHİPLİKTEN tetiklenir** | İki kez "bug" sanıldı, ikisinde de geri alındı; sunucu da unvanı sahiplikle veriyor |
+| 5 | **Verbatim EN başlıklar · Pro A/R glifleri · NOT YET / DAY ONE mantraları · screenShake kalibrasyonu · anchor sökülmüşlüğü · para işareti politikası** | Mühürlü kararlar |
+| 6 | **`RelicLore` 41 dize [K] (çevrilmez)** | Yapısal: `line(for:)` bilinmeyen kodda `doctrineLine`a düşüyor ⇒ [Ç] olsaydı aynı fonksiyon karışık dil dönerdi |
+| 7 | **Kapatılamaz disclaimer + SIMULATED çerçevesi** | Apple 3.1.5(a) · oyunun tezinin kendisi |
+| 8 | **`forceWithDrawFunds`un satır kilidi** ve `cosmetic-purchase`ın advisory kilidi | Doğru desenin emsalleri — yeni kilit icat edilmez, bunlar kopyalanır |
+| 9 | **Belgeli 11 kırmızı (`tests/store/`)** | Kasıtlı borç; silinmez, **artmaz** |
+| 10 | **`DURUM.md` imlecinin aynı turda güncellenmesi** | Bitiş tanımının parçası — bayat imleç = bitmemiş iş |

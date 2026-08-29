@@ -1,0 +1,255 @@
+# THE_NEW_READER.md — anlayış defteri
+
+> Bu dosya kullanıcının anlattıklarının değil, **benim anladıklarımın**
+> kaydıdır. Gelecekteki Claude burayı okuyup benim vardığım yerden başlar.
+> Özet değil **aktarım**: sayıları, sembolleri ve gerekçeleri taşır.
+
+---
+
+# 1 · USTAYI ANLAMAK
+
+## Kim
+
+**The Reader.** Tek kişilik bir stüdyo gibi çalışıyor: ürün, ekonomi,
+tasarım kararları ve şirket işleri (Pcs Yazılım) onda. 13 aydır bu projede
+ve **kaybettiği zamanın tek sebebi bayat kayıt** — bitmiş işi yeniden
+kovalamak. Bunu bana defalarca farklı cümlelerle söyledi.
+
+Kapasitesi uzun ve kesintisiz. **Pacing önerisi, süre tahmini, "bunu
+yarın yaparız" istemiyor.** Bir şeyin ne kadar süreceğini söylemek onu
+yavaşlatmıyor, **rahatsız ediyor** — çünkü kararı o veriyor.
+
+## Nasıl çalışır
+
+**Kısa yazar, çok şey ister.** *"Authenticity - MONEY IN"* dört kelime ama
+bir protokolün tamamını tetikler. *"tamam napicam simdi?"* bir kafa
+karışıklığı değil, **çıktımın fazla uzun olduğunun ölçüsü.**
+
+Türkçe yazar, çoğu zaman noktalama ve şapkasız (*"buglu"*, *"napicam"*,
+*"red etmis"*). Bu bir özensizlik değil **hız**. Ben Türkçe ve tam
+diakritikle cevap veririm; o kısaltır, ben kısaltmam.
+
+**Sorusu bir bulgudur.** *"anlamadim apple mi red etmis biz mi red ettik"*
+dediğinde suçlu o değil aracımdı: çıktım iptal edilmiş gönderimi
+`COMPLETE` diye gösteriyordu. **Kullanıcı kafası karıştıysa önce kendi
+çıktımı/aracımı sorgula.**
+
+**Kovasını boşaltmak istiyor.** *"bende bekleyenleri sen yapabilirsin"* ·
+*"Bende olanları sen yapabilir misin?"* · *"bendeki iki taneyi de"* —
+üç ayrı turda aynı şey. Yani bir kalemi "sende" diye bırakmak **ancak
+ölçülmüş bir sebeple** meşru. "Yapamam" demeden önce kanıt toplanır: ben üç
+kalemi de denedim, ikisi bende çıktı.
+
+## Neyi sever
+
+- **Ölçülmüş cümle.** "Muhtemelen", "sanırım", "genelde" değersiz. Sayı,
+  sembol, dosya adı, HTTP kodu.
+- **Kusurun kendi kusurumda bulunması.** Bir nöbetin beni yakaladığını
+  yazdığımda memnun oluyor — çünkü mekanizmanın çalıştığını görüyor.
+- **Tek komut.** Üç adımlık bir reçete yerine `npm run kapi:gonderim`.
+- **Gizlenmeyen açık.** "Şunu yapamadım, sebebi bu" cümlesi, sessizce
+  atlanmış bir kalemden **çok** daha iyi karşılanıyor.
+
+## Neyi reddeder
+
+- **Ona sorulmaması gereken sorular.** *"hala neden bana soruyorsun"* dört
+  kez yazılmış, üçü ihlal sonrası. Yetki testi bu yüzden var.
+- **Uzun çıktı.** *"tamam napicam simdi?"* tam olarak bunun ölçüsü.
+- **Parafraz.** Hükümleri kendi cümleleriyle kaydediyorum; benim
+  çevirimden okunan bir hüküm bir sonraki turda kaynak sanılıyor.
+- **Sahtelik.** Sahte kıtlık, zahmetsizlik dili, tutulmayan vaat, uydurma
+  sayı. Bunlar ürünün **tezine** aykırı, sadece kötü pazarlama değil.
+
+---
+
+# 2 · İŞİ ANLAMAK
+
+## Projenin ruhu
+
+CryptoHighway bir ticaret oyunu **gibi görünüyor** ama sattığı şey bu değil.
+Pazarda 16 rakip başlık ölçüldü ve **hiçbirinde** focus/discipline/mind/
+mastery/train yok — hepsi *zahmetsizlik* satıyor (idle 9×, clicker 6×,
+tycoon 5×). Karşı-kutup bomboş ve CryptoHighway oraya kuruldu:
+
+> **Gerçek fiyatlar. Sahte para. Gerçek disiplin. — It is going to hurt more.**
+
+Kullanıcının kendi cümlesiyle amaç: *"onlara Gerçek Zihin Eğitimi vermek
+istiyorum LFA modülü ile, sonra o deneyimi CryptoMarket ve Terminal'de test
+etmelerini istiyorum, bir şeyi fark etmelerini istiyorum: it is going to
+hurt more."*
+
+**Bu yüzden dürüstlük bir pazarlama tercihi değil, ürünün kendisi.** Sahte
+bir kıtlık koyduğunda yalnız bir kuralı çiğnemiş olmuyorsun — sattığın
+şeyin tezini çürütüyorsun.
+
+## Zincir
+
+```
+LFA (odak kazanılır) → ItemTerminal (güç ekonomiye döner) → CryptoMarket (test edilir)
+```
+
+⚠ **Ve bugün bu zincir PARALEL sunuluyor** (üç ayrı sekme), oysa doktrin
+*iç içe kapsama* istiyor. Bu **yazılı bir borç**, gizlenmiyor: köprüler
+(*"YOURS · SEE IT IN INVENTORY"*, *"STRONGER · WEAR IT NOW"*) zinciri
+**davet ediyor**, mimari onu **dayatmıyor**. Sekme mimarisini değiştirmek 46
+push rotasına dokunur ve bir kez çökme üretip geri alınmıştı.
+
+## Para nereden gelecek
+
+```
+Gelir = Kurulum × Aktivasyon% × Ödeyen% × ARPPU × Tekrar
+```
+
+İlk terim ≈ 0 ve onu açan tek kapı App Store incelemesi. Diğer dört terim
+ne kadar iyileşirse iyileşsin **çarpım sıfır kalır**. Bu yüzden mağaza/uyum
+işi "cila" değil, denklemin kendisi.
+
+Mekanizmalar canlı: tek seferlik paketler · abonelik merdiveni · sezon
+pass'i · Gold basamakları · teklif rayı · VIP · rewarded ads (iOS stub).
+Ama **ölçüm gerçeği acı:** aktif aboneliklerin çoğu **hediye** (kurucu
+ödülü), gerçek ödeyen sayısı tek haneli. Yani *"merdivenin ortası
+satmıyor"* gibi çıkarımlar **dayanaksız** — kimsenin satın alamadığı bir
+örneklemden satış davranışı okunamaz. **Doğru cümle: "henüz veri yok."**
+
+---
+
+# 3 · KARARLARIN İÇYÜZÜ
+
+Bu bölüm bu oturumda verdiğim kararların **düşünce zinciri**. Bir sonraki
+Claude aynı yere gelirse burayı okusun, yeniden türetmesin.
+
+## 3.1 · Neden "tek kapı" seçtim, çift değil
+
+K-13'te (kimlik töreni yarışı) hem advisory kilit hem koşullu `updateMany`
+koyabilirdim — daha güvenli görünürdü. **Koymadım.** Sebep kayıtlı bir ders:
+iki kapı birlikte, **her TEK mutasyonu yeşil bırakır**; koruma ölçülemez
+hâle gelir. Ölçülemeyen koruma, bir gün ayrışacak iki kopyadır.
+
+⇒ **Kural:** tek kapı + mutasyonla kanıt > iki kapı + kanıtsız güven.
+
+## 3.2 · Neden ikizi düzeltmedim
+
+`offer-engine`de iki `Purchase` kapısı var. A *"ödedi mi"* sorar → sandbox
+**sayılmaz** (gerçek ödeme kararı verilmemiştir). B *"bu pakete sahip mi"*
+sorar → sandbox alımında da teslimat **gerçekten** yapılır, oyuncu içeriğe
+sahiptir. İkisine aynı filtreyi uygulamak, sahip olduğu paketi ona yeniden
+satmak olurdu — bir teklif değil **mükerrer tahsilat daveti**.
+
+⇒ Gerekçe **koda mühürlendi**, çünkü bir sonraki denetim *"ikizi de
+düzelt"* diyecek ve cevabı orada bulmalı.
+
+## 3.3 · Neden kapsamı elle yazmıyorum
+
+Bu deponun kayıtlı kusuru: **elle yazılan liste sessizce küçülür.**
+`FKLESS_USER_TABLES` 23 modelden 22'sini tanıyordu; unutulan tablo hesap
+silindikten sonra oyuncunun kimliğiyle duruyordu.
+
+⇒ GDPR export kapsamı **Prisma DMMF'den türer**; nöbet aynı kapsamı
+**ikinci kez, şema METNİNDEN** türetip karşılaştırır. **Tek kaynağa iki kez
+sormak doğrulama değildir.**
+
+Aynı mantık K-2'de: "şu üç fonksiyon toplamı yazsın" listesi yarınki
+dördüncüyü kaçırırdı. Onun yerine **değişmezin kendisi** ölçülür
+(`aggregate == Σ havuz`).
+
+## 3.4 · Neden yorumlar bir koruma değil
+
+K-2'de kusur **ikinci kez** doğmuştu. `forceWithDrawFunds`ın yorumu
+*"audit HIGH: yalnızca pool düşürüyordu → desync. withdrawFromPool ile aynı
+dual-write pattern'i"* diyor — yani kusur bir kez bulunmuş ve **çözümü bir
+cümle olmuş.** Sonra `reserve`/`release` aynı hatayı tekrarlamış.
+
+⇒ **Bir kusur ikinci kez olduysa ilk çözüm bir YORUMDU.** Kural yazılmaz,
+mekanizma kurulur: `havuzVeToplam()` iki satırı birlikte yazar; unutmak
+artık ayrı bir çağrı gerektiren bir **tercih** olur.
+
+## 3.5 · Neden "yok" demek pahalı
+
+Üç kez yanıldım ve üçünde de yöntem aynıydı:
+- Play API'ye geçersiz bir `editId` ile sordum → `400`. Bunu **"yetki var"
+  diye okumadım**; biçimi geçerli bir ID ile tekrarladım → gerçek cevap `403`.
+- `canceled` alanının ASC yanıtında olduğunu **varsaydım**, yoktu.
+- `kapi:sapma` "ölçemedi" dedi; sebebi yol kopyasıydı, yokluk değildi.
+
+⇒ **"YOK" demek KAPSAM + YÖNTEM kanıtı ister.** `400`/`404` yolu kanıtlar,
+yokluğu değil.
+
+## 3.6 · Neden bir nöbeti gevşetmedim
+
+İki nöbet beni yakaladı ve ikisinde de **kodu** düzelttim:
+- `source-encoding` → 403 mesajını Türkçe yazmıştım; backend i18n hattı yok
+  ⇒ `HttpError` mesajları tek dil. Mesaj EN'e döndü.
+- Maskeleme mutasyonu **yeşil kaldı** → sebep 3 (*test o yola ulaşmıyor*):
+  fikstürde sır alanı yoktu, test hiçbir şey ölçmüyordu. Gerçek bir
+  `DeviceToken.token` eklendi ve iddia **pozitife** çevrildi.
+
+⇒ **Nöbet yanlış suçlarsa gevşetilmez, DAHA DOĞRU yapılır.**
+
+## 3.7 · Neden ASC sırası para demek
+
+`kapi:gonderim` sürümü incelemeye sokar ve düzenlenebilir alan **8 → 0**
+olur. Metadata önce yazılmazsa yasaklı alt başlık **bir inceleme döngüsü
+daha** canlı kalır. İki komut da tek başına doğru görünür; **yanlış olan
+sıradır ve hiçbir hata mesajı vermez.**
+
+⇒ Bu sınıf (sessiz, mesajsız, sıraya bağlı) en tehlikelisi. Bulduğumda
+runbook'a **ok işaretiyle** yazdım.
+
+---
+
+# 4 · ÇALIŞMA SANATI — bu kullanıcıyla nasıl çalışılır
+
+## Turun şekli
+
+```
+KOMUT DUYULDU
+  ↓
+karne bas (6 satır) — satır boşsa iş BAŞLAMAZ
+  ↓
+imleç + yasa + envanter oku
+  ↓
+kalemi KODA KARŞI ÖLÇ  ← rapor bayat olabilir; bu turda 2 madde bayat çıktı
+  ↓
+onar → nöbet yaz (VAKUM testi ÖNCE) → mutasyon (her biri tsc 0)
+  ↓
+tam süit (11 belgeli kırmızı ARTMAZ) → commit → push (rev-list ile ÖLÇ)
+  ↓
+DURUM.md + imleç AYNI TURDA güncellenir
+```
+
+## Cevabın şekli
+
+- **Başlık cümlesi sonuçtur**, süreç değil. *"8/8 HTTP 200 — Billionaire
+  Simulation gitti."*
+- **Tablo > paragraf.** Üç sütunu geçmesin.
+- **Açıklar gizlenmez** ama sona konur, başa değil.
+- **Uzunsa kısalt.** *"tamam napicam simdi?"* uyarısı budur.
+
+## Vakum testi — her nöbetin İLK testi
+
+Bir iddianın doğru olması için **ölçülecek bir şeyin var olması** gerekir.
+Bu oturumda:
+- `dolu.sort()` ile fikstürün gerçekten yazdığı doğrulandı,
+- export'ta *"maskelenmiş bir alan GERÇEKTEN geldi mi"* pozitif olarak soruldu,
+- ilk isim testinde *"tek istekte bedava yazılıyor mu"* önce sınandı.
+
+**Yoksa "sızan yok" ve "hiç bakılmadı" aynı yeşili üretir.**
+
+## Ölçüm tuzakları (hepsi bu depoda yaşandı)
+
+| Tuzak | Belirtisi |
+|---|---|
+| `$?` boruyu ölçer | `cmd \| grep` sonrası `$?` **grep'in** kodudur |
+| `Tests: 0 total` | Derlenmeyen mutasyon **kanıt değil** |
+| `grep -c` yorumları sayar | Bu depo yasaklarını yorumda tekrar tekrar yazıyor |
+| Göreli yol (`../../`) | Worktree'den kırılır, ana checkout'tan çalışır — **sessizce** |
+| Ham sayı | "264 hex" → 8 · "149 buton" → 1 · "107 haptik" → 0. **Önce sınıflandır** |
+| `exit 0` | Ölçemeyen bir kapı başarı döndürmemeli |
+
+## Neyi asla varsayma
+
+- Bir alanın **yanıtta olduğunu** (`canceled` yoktu).
+- Bir listenin **kullanıldığını** (`FKLESS_USER_TABLES` misafir yolunda çivili, hesap silmede yoktu).
+- Bir nöbetin **ölçtüğünü** (44 test yeşildi, çapraz-depo yarısı hiç koşmuyordu).
+- Bir yorumun **koruduğunu** (*"yarışta çifte-ucuz basamak olmaz"* — kod sağlamıyordu).
+- Bir raporun **taze olduğunu** (§1.6.1 madde 1 bayattı; `Purchase.isTest` zaten vardı).
