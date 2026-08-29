@@ -34,6 +34,7 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { iosRepoKoku } from '../../src/test-support/ios-repo';
 import { TIER_GRANTS } from '../../src/features/subscription/grant/tier-grant.config';
 /* `computeLevel` = ödenmiş kademe KURTARMA EŞİĞİNİN tek canlı tüketicisi.
  * Neden sabitin kendisini değil de bu fonksiyonu import ediyoruz: gerekçe
@@ -41,7 +42,7 @@ import { TIER_GRANTS } from '../../src/features/subscription/grant/tier-grant.co
 import { computeLevel } from '../../src/features/mission/mission.progress.service';
 
 const IOS_STRINGS = path.resolve(
-  process.env.CHW_IOS_DIR ?? path.join(process.cwd(), '../../CryptoHighwayIOS'),
+  (iosRepoKoku() ?? '/__ios-repo-yok__'),
   'CryptoHighway/Localization/en.lproj/Localizable.strings',
 );
 
@@ -355,7 +356,7 @@ describe('Mağaza sözü ↔ sunucu gerçeği — SCROLL ekseni', () => {
  * değişmedi, METİN o kararın kodda yazılı hâline hizalandı.
  */
 const IOS_KOK = path.resolve(
-  process.env.CHW_IOS_DIR ?? path.join(process.cwd(), '../../CryptoHighwayIOS'),
+  (iosRepoKoku() ?? '/__ios-repo-yok__'),
 );
 const TR_STRINGS = path.join(IOS_KOK, 'CryptoHighway/Localization/tr.lproj/Localizable.strings');
 const SERIT = path.join(

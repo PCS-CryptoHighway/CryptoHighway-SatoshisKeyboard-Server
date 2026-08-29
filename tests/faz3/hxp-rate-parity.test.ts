@@ -35,9 +35,10 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { iosRepoKoku } from '../../src/test-support/ios-repo';
 
 const IOS_DIR = path.resolve(
-  process.env.CHW_IOS_DIR ?? path.join(process.cwd(), '../../CryptoHighwayIOS'),
+  (iosRepoKoku() ?? '/__ios-repo-yok__'),
 );
 const HXP_VIEW = path.join(IOS_DIR, 'CryptoHighway/View/Main/HighwayPassView.swift');
 const BE_SERVICE = path.resolve(process.cwd(), 'src/features/season/season.service.ts');

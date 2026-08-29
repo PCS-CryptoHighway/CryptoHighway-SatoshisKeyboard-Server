@@ -29,14 +29,16 @@
 
 import fs from 'fs';
 import path from 'path';
+import { magazaSpecYolu } from '../src/test-support/ios-repo';
 import jwt from 'jsonwebtoken';
 
 const API = 'https://api.appstoreconnect.apple.com';
 const APP_ID = '6758083635';
-const SPEC = path.resolve(
-  process.env.SPEC_PATH ??
-    '/Users/ustareader/Documents/CryptoHighwayIOS/AppStoreSubmission/app-store-metadata.md',
-);
+// 🔴 ELLE YAZILMIŞ MUTLAK EV DİZİNİ SÖKÜLDÜ (2026-08-29). Bu dosya
+// çalışıyordu ama YEDİNCİ bir yol çözümüydü; kardeşi `asc-metadata-drift`
+// başka bir yol kullanıyor ve worktree'de kırılıyordu. Tek kaynak:
+// `src/test-support/ios-repo` ([[feedback_muhur_kapsami_tiptir]]).
+const SPEC = magazaSpecYolu() ?? '';
 /** İncelemedeyken Apple'ın yazmaya izin verdiği tek alan. */
 const KILITSIZ = new Set(['promotionalText']);
 

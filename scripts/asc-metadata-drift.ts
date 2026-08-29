@@ -45,6 +45,7 @@
 
 import fs from 'fs';
 import path from 'path';
+import { magazaSpecYolu } from '../src/test-support/ios-repo';
 import jwt from 'jsonwebtoken';
 
 const API = 'https://api.appstoreconnect.apple.com';
@@ -98,8 +99,10 @@ export type Fark = {
 export function specYolu(): string {
   const acik = process.env.SPEC_PATH;
   if (acik) return path.resolve(acik);
-  const iosKok = process.env.CHW_IOS_DIR ?? path.join(process.cwd(), '../../CryptoHighwayIOS');
-  return path.resolve(iosKok, 'AppStoreSubmission/app-store-metadata.md');
+  // 🔴 GÖRELİ SAYMA SÖKÜLDÜ (2026-08-29): `../../` çalışma dizinine bağlıydı
+  // ve bir worktree'den YANLIŞ yeri gösteriyordu — nöbet sessizce ölçemez
+  // hâle geliyordu. Kural artık tek yerde: `src/test-support/ios-repo`.
+  return magazaSpecYolu() ?? path.join(process.cwd(), '../../CryptoHighwayIOS', 'AppStoreSubmission/app-store-metadata.md');
 }
 
 /**
