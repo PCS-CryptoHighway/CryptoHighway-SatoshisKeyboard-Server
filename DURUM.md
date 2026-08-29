@@ -26,6 +26,43 @@
 | **O-6** | `originalTransactionId ?? ''` boş-dize sentinel'i | Boş dize taşıyan TÜM satırlar aynı kovaya düşüyor |
 | **O-7** | Askı kaldırma yalnız `UserItem`'a bakıyor, **P1X borcunu görmüyor** | P1X borçlusu hatalı askıdan çıkıyor |
 
+## 🔴 AÇIK — §4q · ÜRÜNLER İNCELEMEYE GİREMEDİ (2026-08-29)
+
+**Durum:** uygulama `WAITING_FOR_REVIEW` (gönderim `a84f2c27`) ama
+**13 ürünün 0'ı** iliştirilmiş. Yani 1.2 onaylanırsa uygulama yayınlanır ve
+**hiçbir şey satılamaz**.
+
+**Ne yapıldı:** Reader onayıyla `kapi:ilistir` koşuldu. Adım 1-2 çalıştı
+(gönderim iptal → yeni gönderim) ⇒ **kuyruk sıfırlandı (~47 saat)**. Adım
+3'te 14 kalemin 14'ü `409 · unknown relationship` aldı. Doğru uçlarla
+yeniden yazıldı (`kapi:tamamla`) ⇒ **uygulama incelemeye geri girdi**, ama
+ürünler yine giremedi (`409 · cannot be reviewed`).
+
+**🔬 SEBEP ÖLÇÜLDÜ — araçta değil, API'de.** Apple'ın kendisine saydırıldı
+(`kapi:sozluk` · `kapi:engel`, ikisi de salt-okur):
+
+| Soru | Cevap |
+|---|---|
+| `reviewSubmissionItems` ilişkileri | yalnız 5; `inAppPurchaseV2`/`subscription` **400 geçersiz** |
+| `appStoreVersions` ürün ilişkisi | **YOK** (12 ilişkinin hiçbiri) |
+| `inAppPurchaseSubmissions` / `subscriptionSubmissions` | **VAR** ama 13/13 `409` |
+| Ürünlerde eksik | **YOK** — 13/13 yerelleştirme ✓ fiyat ✓ görsel ✓ not ✓ bölge ✓ |
+
+⇒ **Hiç yayınlanmamış uygulamada ürünleri ilk incelemeye sokmanın API yolu
+YOK.** Kalan yol **ASC arayüzü** — reçete `READER_RUNBOOK §4q`.
+
+⚠ **DÜRÜST KAYIT: 47 saatlik kuyruk bedeli ödendi ve hedefe ULAŞILMADI.**
+Bedeli ödeten şey aracın ön kontrolüydü: "13/13 READY_TO_SUBMIT · tek aktif
+gönderim · plan 14 kalem" diyordu ve **hepsi doğruydu** — ama POST'u hiç
+denemediği için düşen adımı ölçmüyordu. Yanlışın şekli doğrununkiyle aynıydı.
+
+**🔴 READER'DA:** ASC → App Store → 1.2 → *In-App Purchases and
+Subscriptions* → 13 ürünü seç → Save. Sürüm incelemede olduğu için ASC izin
+vermezse: iptal→ekle→gönder (kuyruk **ikinci kez** sıfırlanır) ya da bekle.
+**Karar senin; tek başıma ikinci kez iptal etmem.**
+
+---
+
 ## SONRAKİ ADIM
 
 **O KOVASI BİTTİ.** Rapor 08 §2'nin altı kaleminin altısı da kapandı

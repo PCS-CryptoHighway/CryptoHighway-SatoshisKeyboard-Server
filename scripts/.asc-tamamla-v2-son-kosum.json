@@ -1,0 +1,94 @@
+{
+  "adimlar": [
+    {
+      "ad": "surum-kalemi",
+      "ts": "2026-08-29T13:49:15.661Z",
+      "status": 201,
+      "detay": "ok"
+    },
+    {
+      "ad": "iap:com.cryptohighway.gold_tier_1",
+      "ts": "2026-08-29T13:49:16.330Z",
+      "status": 409,
+      "detay": "HTTP 409 · This in-app purchase cannot be reviewed, please check associated errors."
+    },
+    {
+      "ad": "iap:com.cryptohighway.gold_tier3",
+      "ts": "2026-08-29T13:49:17.028Z",
+      "status": 409,
+      "detay": "HTTP 409 · This in-app purchase cannot be reviewed, please check associated errors."
+    },
+    {
+      "ad": "iap:com.cryptohighway.gold_tier2",
+      "ts": "2026-08-29T13:49:17.840Z",
+      "status": 409,
+      "detay": "HTTP 409 · This in-app purchase cannot be reviewed, please check associated errors."
+    },
+    {
+      "ad": "iap:com.cryptohighway.pack.starter099",
+      "ts": "2026-08-29T13:49:18.507Z",
+      "status": 409,
+      "detay": "HTTP 409 · This in-app purchase cannot be reviewed, please check associated errors."
+    },
+    {
+      "ad": "iap:com.cryptohighway.pack.founder",
+      "ts": "2026-08-29T13:49:19.382Z",
+      "status": 409,
+      "detay": "HTTP 409 · This in-app purchase cannot be reviewed, please check associated errors."
+    },
+    {
+      "ad": "iap:com.cryptohighway.pack.hpremium.s1",
+      "ts": "2026-08-29T13:49:20.094Z",
+      "status": 409,
+      "detay": "HTTP 409 · This in-app purchase cannot be reviewed, please check associated errors."
+    },
+    {
+      "ad": "iap:com.cryptohighway.pack.hpremium.s2",
+      "ts": "2026-08-29T13:49:20.807Z",
+      "status": 409,
+      "detay": "HTTP 409 · This in-app purchase cannot be reviewed, please check associated errors."
+    },
+    {
+      "ad": "iap:com.cryptohighway.pack.hpremium.s3",
+      "ts": "2026-08-29T13:49:21.448Z",
+      "status": 409,
+      "detay": "HTTP 409 · This in-app purchase cannot be reviewed, please check associated errors."
+    },
+    {
+      "ad": "iap:com.cryptohighway.pack.starter",
+      "ts": "2026-08-29T13:49:22.145Z",
+      "status": 409,
+      "detay": "HTTP 409 · This in-app purchase cannot be reviewed, please check associated errors."
+    },
+    {
+      "ad": "sub:com.cryptohighway.sub.basic",
+      "ts": "2026-08-29T13:49:23.000Z",
+      "status": 409,
+      "detay": "HTTP 409 · This subscription cannot be reviewed, please check associated errors."
+    },
+    {
+      "ad": "sub:com.cryptohighway.sub.premium",
+      "ts": "2026-08-29T13:49:23.785Z",
+      "status": 409,
+      "detay": "HTTP 409 · This subscription cannot be reviewed, please check associated errors."
+    },
+    {
+      "ad": "sub:com.cryptohighway.sub.pro",
+      "ts": "2026-08-29T13:49:24.612Z",
+      "status": 409,
+      "detay": "HTTP 409 · This subscription cannot be reviewed, please check associated errors."
+    },
+    {
+      "ad": "sub:com.cryptohighway.sub.ultimate",
+      "ts": "2026-08-29T13:49:25.664Z",
+      "status": 409,
+      "detay": "HTTP 409 · This subscription cannot be reviewed, please check associated errors."
+    },
+    {
+      "ad": "gonder",
+      "ts": "2026-08-29T13:49:29.562Z",
+      "status": 200,
+      "detay": "ok"
+    }
+  ]
+}

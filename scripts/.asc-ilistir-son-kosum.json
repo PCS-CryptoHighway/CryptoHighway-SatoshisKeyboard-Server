@@ -2,13 +2,13 @@
   "adimlar": [
     {
       "ad": "iptal",
-      "id": "6c963715-059f-4bee-8c8f-961bd1184e5c",
+      "id": "79004a78-4d5a-43a5-9293-1de6d42b9407",
       "status": 200
     },
     {
       "ad": "yeni-gonderim",
       "status": 201,
-      "id": "79004a78-4d5a-43a5-9293-1de6d42b9407"
+      "id": "a84f2c27-01ec-480e-a026-c8b81d259804"
     },
     {
       "ad": "kalemler",
