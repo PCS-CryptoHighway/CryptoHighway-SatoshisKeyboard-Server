@@ -436,11 +436,36 @@ export const purchase = async (data: unknown) => {
         );
       }
 
-      logger.info('purchase.idempotent.hit', {
+      // ═══ 🔴 O-4 · GERİ ALINMIŞ SATIN ALMA "ZATEN SENİN" DEĞİLDİR ═════════
+      //
+      // Bu dal `existingPurchase.status`u HİÇ okumadan `delivered: false`
+      // dönüyordu. İstemci tarafındaki eşleme (`PurchaseService.swift`:
+      // `delivered ? .delivered : .alreadyOwned`) bunu **sahiplik** sayıyor
+      // ve oyuncuya yeşil onaylı bir tost basıyor:
+      //     "Already yours — This pack is on your account, nothing was charged."
+      // Satır **REFUNDED** ise o cümlenin İKİ yarısı da yalan: paket hesapta
+      // DEĞİL (clawback geri aldı) ve ücret alınıp iade EDİLDİ.
+      //
+      // ⚠ Çözüm hata FIRLATMAK DEĞİL: istemci transaction'ı finish etmezse
+      // Apple sonsuza dek yeniden dener (O-3'ün birebir kusuru). Yanıt 200
+      // kalır, `delivered` false kalır — değişen şey, gerçeğin ARTIK TEK
+      // ALANDAN okunabilir olması ve sunucunun bunu ayrı loglaması.
+      const geriAlinmis =
+        existingPurchase.status === PurchaseStatus.REFUNDED ||
+        existingPurchase.status === PurchaseStatus.CANCELED;
+
+      logger.info(geriAlinmis ? 'purchase.idempotent.reversed' : 'purchase.idempotent.hit', {
         transactionId: validationResult.transactionId,
         existingPurchaseId: existingPurchase.id,
         userId: existingPurchase.userId,
+        status: existingPurchase.status,
       });
+
+      if (geriAlinmis) {
+        // Consume TEKRARI YAPILMAZ: geri alınmış bir satın almayı provider'da
+        // "tüketmek" hiçbir hakkı geri getirmez, yalnız durumu bulanıklaştırır.
+        return { ...existingPurchase, delivered: false };
+      }
 
       // Önceki seansta consume başarısız olmuş olabilir — tekrar dener (provider'lar idempotent).
       try {
@@ -557,10 +582,20 @@ export const purchase = async (data: unknown) => {
           },
         });
         if (winner && winner.userId === command.userId) {
-          logger.info('purchase.idempotent.race', {
-            transactionId: validationResult.transactionId,
-            winnerPurchaseId: winner.id,
-          });
+          // 🪞 İKİZ DAL — O-4 kuralı BURADA DA geçerli ([[feedback_ikiz_ekran]]).
+          // Tek yerde kapatılan kusur ikizinde yaşar: yarışı kaybeden istek
+          // de aynı satırı okur ve o satır REFUNDED olabilir.
+          const kazananGeriAlinmis =
+            winner.status === PurchaseStatus.REFUNDED ||
+            winner.status === PurchaseStatus.CANCELED;
+          logger.info(
+            kazananGeriAlinmis ? 'purchase.idempotent.race_reversed' : 'purchase.idempotent.race',
+            {
+              transactionId: validationResult.transactionId,
+              winnerPurchaseId: winner.id,
+              status: winner.status,
+            },
+          );
           // Yarışı KARŞI istek kazandı ve grant'ı O uyguladı — bu istek
           // hiçbir şey teslim etmedi. İki tören oynamaz.
           return { ...winner, delivered: false };
