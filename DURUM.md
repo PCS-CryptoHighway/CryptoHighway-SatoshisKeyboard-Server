@@ -28,19 +28,54 @@
 
 ## SONRAKİ ADIM
 
-**O-6 → O-5 → O-4** sırasıyla: üçü de aynı dosyada (`purchase`/`refund`) ve
-**O-6 diğer ikisinin kökü** (boş-dize sentinel'i, yanlış eşleşmenin sebebi).
-Önce O-6'yı kapat, sonra O-5'in `orderBy`'ı anlamlı olur.
+**O-4** — `purchase` idempotent-hit dalı (`purchase.service.ts`, `purchase.idempotent.hit`
+logundan sonra) `existingPurchase.status`u HİÇ okumadan
+`{ ...existingPurchase, delivered: false }` dönüyor. Satır **REFUNDED** ise
+istemci yine "başarılı" görür ve transaction'ı finish eder ⇒ **iade edilmiş
+işlem başarılı görünür**. Ölçüldü, açık.
+
+Sonra: **O-2** (`applyMutationTx` check-then-insert ⇒ eşzamanlı replay'de 500) ·
+**O-3** (`updateSubscriptionStatus` check-then-insert ⇒ Apple sonsuz retry) ·
+**O-7** (askı kaldırma P1X borcunu görmüyor).
 
 ⚠ Her kalem **koda karşı ÖNCE ölçülür** — bu turda raporun 3 iddiası bayat,
 2'si eksik kapsamlı çıktı.
+
+### 🔴 KAPI ARTIK GERÇEKTEN ÖLÇÜYOR (2026-08-29, bu turda düzeltildi)
+
+Tam süit **kararsızdı** ve bunu kimse ölçmemişti. İki ardışık koşum:
+
+| koşum | kırmızı | süit | kurbanlar |
+|---|---|---|---|
+| 1 | 18 | 4 | `store` ikilisi + analytics + pre-registration |
+| 2 | **86** | **14** | `store` ikilisi + **tamamen başka 12 dosya** |
+
+Hiçbiri gerçek değildi: Postgres `max_connections=100` ve bağlantı sayısı
+süit başına ~1 artıyordu (43. süitte **49** · 151. süitte **96**). Tavana
+varınca sonraki SUÇSUZ testler `FATAL: sorry, too many clients already` ile
+düşüyordu. Kök neden: teardown Prisma **singleton**'ını kapatıyordu ama
+**19 dosya** kendi `new PrismaClient()`'ını açıyordu ve hiçbiri kapanmıyordu
+(en pahalısı `src/seed/start.ts` — neredeyse her süit import ediyor).
+
+⇒ 18'i singleton'a bağlandı (19.'su `tme.cron` — advisory kilit AYRI oturum
+ister ve `finally`de `$disconnect` ediyor, meşru). Ölçüm: 32. süitte bağlantı
+**0**. Cırcır: `tests/setup/prisma-baglanti-sizintisi.test.ts` — istisna
+listesi bedava değil, **kapatmayı KANITLAMAK zorunda**.
+
+⚠ **Bunun ağırlığı 5 (alet) değil 2 (iddia doğruluğu):** kararsız kapı hem
+hayalet kırmızı üretir hem GERÇEK bir regresyonu onun içinde gizler.
 
 ---
 
 ## GÖREV LİSTESİ
 
 - [x] ~~**rebase → K-5 · K-6 · K-7**~~ ✅ (10 test · 4 mutasyon)
-- [ ] **O-6 → O-5 → O-4** (yukarıda) · sonra O-2 · O-3 · O-7
+- [x] ~~**O-6 · O-5**~~ ✅ — boş-dize sentinel'i `null` oldu (kolon zaten `String?`;
+      aynı dosyadaki `PurchaseIncident` yazımı **zaten doğruydu**, tip onu yasaklıyordu)
+      ve üç sırasız `findFirst + OR` **tek kapıya** indi: boş aday sorulmaz ·
+      `transactionId` önce · `orderBy: { createdAt: 'desc' }`. **6 test · 4 mutasyon**
+- [x] ~~**Süit bağlantı sızıntısı**~~ ✅ — kapı kararsızdı (18 ↔ 86 kırmızı, kurbanlar farklı)
+- [ ] **O-4** (yukarıda) · sonra O-2 · O-3 · O-7
 - [x] ~~**K-16**~~ ✅ — kapsam raporun **4 katı** çıktı (5 → 18 → **21**, son artışı
       DERLEYİCİ buldu). `meta` artık zorunlu: deftersiz para hareketi **derlenmiyor**
 - [ ] **Prod drift ölçümü (K-2 kuyruğu)** — aggregate ↔ havuz toplamı

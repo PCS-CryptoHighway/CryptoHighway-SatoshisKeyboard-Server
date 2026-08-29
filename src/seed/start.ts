@@ -1,4 +1,5 @@
 import { Prisma, PrismaClient, MemoryCorePool } from '@prisma/client';
+import sharedPrisma from '../core/config/db';
 import { RewardTaskParams } from '../features/reward/reward.strategy.types';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -27,7 +28,13 @@ type SeedUser = {
   isBot?: boolean;
 };
 
-const prisma = new PrismaClient();
+// 🔴 KENDİ İSTEMCİSİ YOK — PAYLAŞILAN SINGLETON (2026-08-29).
+// Kapatılmayan her `new PrismaClient()` süit boyunca bir Postgres
+// bağlantısı tutar; `max_connections=100` tavanına varınca SUÇSUZ
+// testler `too many clients` ile kırmızıya döner (ölçüldü: iki koşumda
+// 18 ve 86 kırmızı, KURBANLAR FARKLI). Teardown zaten singleton'ı
+// `$disconnect` ediyor — ikinci bir kapatma kapısı açılmaz.
+const prisma = sharedPrisma;
 
 const userIdMap = new Map<string, string>();
 const roleIdMap = new Map<string, string>();
