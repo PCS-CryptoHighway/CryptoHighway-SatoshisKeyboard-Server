@@ -101,6 +101,38 @@ export function gelirCanliligi(isTest: boolean | null | undefined): GelirCanlili
   return 'bilinmiyor';
 }
 
+/**
+ * 🔴 "BU OYUNCU GERÇEKTEN ÖDEDİ Mİ" KAPISI — TEK FİLTRE (2026-08-29).
+ *
+ * `gelirCanliligi` bir RAPORLAMA sınıflandırıcısıdır (üç kova, hiçbiri
+ * düşmez). Bu ise bir KAPI: teklif motoru "ödedi/ödemedi" diye ikili bir
+ * cevap ister. İkisi aynı dosyada durur ki ayrışmasınlar.
+ *
+ * ⚠ `isTest: false` — yani YALNIZ `canli`. İki kova bilerek dışarıda:
+ *
+ *  · `sandbox` (isTest: true) — TestFlight'ta satın alma Apple'ın sandbox
+ *    ortamındadır: gerçek para geçmez, ödeme yöntemi devreye girmez, Face
+ *    ID onayı yaşanmaz. Orada "satın alan" bir oyuncu **ödeme kararı
+ *    vermemiştir**. O satırın `requiresNoPurchase` bayrağını yakması,
+ *    ürünü en çok kullanmış ve lansman günü en yüksek niyetli kohortu
+ *    `starter_099` penceresinden SESSİZCE dışarıda bırakırdı (rapor 10
+ *    §1.6.1'in bulduğu kusur).
+ *
+ *  · `bilinmiyor` (isTest: null) — kolon 2026-08-23'te doğdu; öncesindeki
+ *    null geri doldurulamaz bir TARİH artığıdır. Bilinmeyeni "ödedi"
+ *    saymak, bu deponun gelir yolunda AÇIKÇA reddettiği iddianın aynısı
+ *    ("bilinmiyor kümesi GELİR sayılmaz"). Simetrik uygulanır.
+ *
+ * ⚠ YAZILI SINIR (gizlenmiyor): kolon öncesi GERÇEKTEN ödemiş bir oyuncu
+ * ilk-alım teklifini yeniden görebilir. Hatanın yönü bilerek seçildi —
+ * bir indirimi fazladan göstermek, doğru oyuncuyu penceresinden sessizce
+ * atmaktan ucuzdur.
+ */
+export const CANLI_ODEME_FILTRESI = {
+  status: 'COMPLETED',
+  isTest: false,
+} as const;
+
 /** Bir satın alma kümesini canlılığa göre ayırır. Hiçbir satır DÜŞMEZ. */
 export function canliligaGoreAyir<T extends { isTest: boolean | null; createdAt: Date }>(
   rows: readonly T[],

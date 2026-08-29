@@ -17,6 +17,7 @@
 
 import prisma from '../../core/config/db';
 import { isPackBlocked, isProductBlocked } from '../purchase/storefront-guard';
+import { CANLI_ODEME_FILTRESI } from '../analytics/funnel.service';
 import logger from '../../core/config/logger';
 import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 import { TRIAL_KIND_REFORGE } from '../trial/trial.service';
@@ -117,8 +118,14 @@ export async function getOfferRail(
   // Segment sinyalleri — rail başında TEK toplama (per-template fetch yok):
   // satın alma geçmişi + spend tier + hesap yaşı.
   const [anyPurchase, user, completedTrial] = await Promise.all([
+    // 🔴 KAPI A — "BU OYUNCU ÖDEDİ Mİ": yalnız CANLI satın alma sayar.
+    // Eskiden `status: 'COMPLETED'` tek başınaydı ve TestFlight'ta yapılan
+    // bir SANDBOX alımı `requiresNoPurchase` bayrağını yakıyordu; o oyuncu
+    // canlıya geçtiğinde `starter_099` teklifini HİÇ görmüyordu.
+    // Kural burada YAZILMAZ, `CANLI_ODEME_FILTRESI`nden gelir — ikinci bir
+    // kopya bir gün ayrışır ([[feedback_muhur_kapsami_tiptir]]).
     prisma.purchase.findFirst({
-      where: { userId, status: 'COMPLETED' },
+      where: { userId, ...CANLI_ODEME_FILTRESI },
       select: { id: true },
     }),
     prisma.user.findUnique({ where: { id: userId }, select: { createdAt: true } }),
@@ -165,6 +172,14 @@ export async function getOfferRail(
     for (const p of packs) packByKey.set(p.key, { id: p.id, active: p.active });
 
     if (packs.length > 0) {
+      // ⚠ KAPI B — "BU PAKETE SAHİP Mİ": burada `isTest` filtresi YOK ve
+      // bu bir atlama DEĞİL, bir AYRIM. A kapısı bir ÖDEME DAVRANIŞI sorar
+      // (sandbox'ta gerçek karar verilmez ⇒ sayılmaz); B kapısı bir MÜLKİYET
+      // sorar — ve sandbox alımında da teslimat GERÇEKTEN yapılır, oyuncu
+      // paketin içeriğine sahip olur. Sahip olduğu paketi ona yeniden
+      // satmak, bir teklif değil bir mükerrer tahsilat davetidir.
+      //
+      // 🔒 Bir sonraki denetim "ikizi de düzelt" derse: HAYIR, gerekçe bu.
       const alinanlar = await prisma.purchase.findMany({
         where: {
           userId,

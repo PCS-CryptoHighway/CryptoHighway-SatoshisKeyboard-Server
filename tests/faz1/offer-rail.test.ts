@@ -128,6 +128,10 @@ describe('offer rail — segment + pencere + purchase', () => {
         transactionId: 'tx-offer-rail-1',
         status: 'COMPLETED',
         type: 'TOPUP',
+        // 🔴 `isTest` AÇIKÇA YAZILIR (2026-08-29): kapı artık yalnız CANLI
+        // ödemeyi sayıyor. Yazılmazsa satır `bilinmiyor` olur ve bayrağı
+        // YAKMAZ — testin kastı ise "gerçekten ödemiş oyuncu".
+        isTest: false,
       },
     });
     const railBuyer = await getOfferRail(USER_BUYER);
@@ -192,6 +196,8 @@ describe('offer rail — segment derinliği (FAZ-1 tam sürüm)', () => {
           transactionId: 'tx-payer-cross',
           status: 'COMPLETED',
           type: 'TOPUP',
+          // Aynı gerekçe: payer cross-sell CANLI ödeyeni hedefler.
+          isTest: false,
         },
       })
       .catch(() => undefined); // önceki testten kalıcı olabilir; payer olması yeterli
