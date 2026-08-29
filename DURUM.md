@@ -486,10 +486,68 @@ uydurmadan önce durdurdu.
 "canlı mı" sorusu cevabı değiştirdi** — §9a-1/2/3 `LFA_ONLY_LAUNCH` arkasında
 (açılış-günü engeli), §9a-4 ise `/barters` koşulsuz monteli olduğu için **canlı**.
 
-⇒ **Sıradaki iş:** raporun etiketli kalanları — **K-1 · K-4 · K-9 · K-14b ·
-K-15**. Her biri dokunulmadan ÖNCE koda karşı ölçülür: bu turda planın
-**üç iddiası** (K-10 · §9a-1'in şekli · §9a-2'nin canlılığı) bayat ya da yanlış
-şekilde çıktı.
+## 🔴 K-15(a,b) İNDİ — **BU TURUN TEK CANLI PARA MUSLUĞU**
+
+**Kusur:** `finishMergefall` durumu `findUnique` ile OKUYOR, `update`i
+**koşulsuz** yazıyordu. READ COMMITTED'da iki eşzamanlı `POST …/finish`
+**ikisi de** satırı `ACTIVE` görür, ikisi de yazımı geçer, ikisi de
+`depositFunds` çağırır ⇒ **aynı koşu için P1X İKİ KEZ BASILIR.** İstemcinin
+tek yapması gereken isteği paralel iki kez atmaktı.
+
+⚠ Ve ödül fasadın **DIŞINDAN** gidiyordu: `applyMutation` yok,
+`idempotencyKey` yok, `EconomyMutation` audit satırı yok ⇒ çift mint
+gerçekleşse **defterde izi bile kalmazdı**.
+
+### 🔬 MARUZİYET ÖLÇÜLDÜ — ve iki yönlü
+
+| Soru | Ölçüm (prod, salt-okur) |
+|---|---|
+| `PHOTON_ENABLED` | 🔴 **açık · %100** ⇒ uç **ulaşılabilir** |
+| `Mergefall` koşusu | **0** |
+| `MERGEFALL_FINISH` defter satırı | **0** (toplam P1X: yok) |
+
+⇒ **Delik canlıydı ama HENÜZ KULLANILMAMIŞ** — iOS `/photon`u çağırmıyor.
+Sayı dramatize edilmiyor: kayıp **sıfır**, risk **gerçek**.
+⚠ Ve bu, §9a ailesinden farklı: onlar `LFA_ONLY_LAUNCH` arkasındaydı,
+bu **açık bir bayrağın arkasında değil, açık bayrakla canlıydı**.
+
+**İnen:** ① durum geçişi koşullu ve transaction'ın **İLK** yazısı
+(`updateMany` + `status: ACTIVE` + `userId`, `count === 0 ⇒ 409`);
+② ödeme **ekonomi fasadından**, belirlenimli anahtarla (`mergefall:<runId>`)
+⇒ süreçler arası tekrar da DB seviyesinde kesilir ve **defter izi doğar**.
+⚠ Havuz **`MAIN` olarak korundu** — eski `depositFunds` havuz vermiyordu ve
+şema varsayılanı MAIN; fasada geçerken `ACTIVITY`ye kaydırmak, düzeltmenin
+içine gizlenmiş **sessiz bir ekonomi değişikliği** olurdu.
+
+**Nöbet:** `tests/photon/mergefall-cift-mint.test.ts` — **5 test · 3 mutasyon**.
+
+🔴 **VE BİR MUTASYON YİNE YEŞİL KALDI — NÖBET DOĞRU SONUCU YANLIŞ SEBEPLE
+ÖLÇÜYORDU.** Sahiplenmeden `userId` koşulunu söken mutasyon geçti, çünkü
+testteki "yabancı" **var olmayan bir kimlikti**: reddin sebebi yetki değil
+*"MemoryCore bulunamadı"*ydı ve iddiam (`/Forbidden|not found/i`) ikisini de
+kabul ediyordu. ⇒ Yabancı **gerçek bir oyuncu** (çekirdeğiyle) yapıldı ve
+desen **yalnız `Forbidden`e** daraltıldı. Şimdi M2 kırıyor.
+
+### 🔴 KALAN AÇIK — K-15(c), VE BU KALEM ONU ÇÖZMÜYOR
+
+`submitMergefallScore` `tier`i **İSTEMCİDEN** alıyor; sunucu tarafında oyun
+durumu doğrulaması yok. Çift mint kapandı ama **tek çağrıyla keyfi skor** yolu
+açık: `TIER_10 = 512` puan, hız sınırı `photon.middleware` üzerinden var
+(`BIRINCI_TARAF_DAKIKA_SINIRI`) ama **toplamda sınır yok**.
+
+⚠ Kapanması **sunucu-otoriter skorlama** ister ve bu bir **yeniden
+tasarımdır** — deponun kendi kaydı da bunu söylüyor (`app.ts`:
+*"re-enable için sunucu-otoriter skorlama ÖN KOŞULDUR"*). Yani bayrak, kendi
+yazılı ön koşulu karşılanmadan açılmış durumda.
+
+⇒ **İKİ SEÇENEK, KARARI ÖLÇÜM VEREMEZ (ürün kararı):**
+**(a)** `PHOTON_ENABLED` kapatılır ve sunucu-otoriter skorlama inince açılır —
+bugün maliyeti **sıfır** (koşu sayısı 0, iOS çağırmıyor);
+**(b)** açık kalır ve sunucu-otoriter skorlama sıraya alınır — bu arada uç,
+geçerli jetonu olan herkes için **keyfi P1X** üretebilir.
+**Önerim (a)** — bugün hiçbir oyuncunun kaybetmediği tek an bu.
+
+⇒ **Sıradaki iş:** raporun kalan etiketlileri — **K-1 · K-4 · K-9 · K-14b**.
 
 ### 🔬 K-2 PROD DRIFT ÖLÇÜMÜ KOŞTU — SALT OKUR (2026-08-29, Reader izniyle)
 
@@ -631,6 +689,7 @@ hayalet kırmızı üretir hem GERÇEK bir regresyonu onun içinde gizler.
 | ~~iOS D25~~ | ✅ **RAPOR BAYAT ÇIKTI (2026-08-29 ölçümü)** — iOS silme uçtan uca ÇALIŞIYOR: `UserViewModel:407` önce `DELETE /users/{uid}` çağırıyor, başarılıysa Firebase'i siliyor, düşerse "hiçbir şey silinmedi". Sıra BİLİNÇLİ (2026-08-10 kararı, gerekçesi kodda) | Yapılacak iş YOK. `DELETE /users/me` bir bug düzeltmesi değil, sözleşme sıkılaştırması (kimlik yoldan değil jetondan) |
 | 🔴 **M-2 · migration taban çizgisi** | **YENİ (2026-08-29 ölçümü).** 158 migration var ama zincir **sıfırdan uygulanamıyor**: 143 canlı modelin **23'ünü** hiçbir migration yaratmıyor (`ActiveMission` + tüm `MemoryCore*`). ⚠ **Bugün risk YOK** — prod'da 156 uygulanmış, BLOKLAYAN 0, deploy `pipefail` ile korunuyor | ⚠ **KARAR BENDE, İZİN SENDE** — yetki testi 2. soru (prod verisi) ⇒ ÖLÇÜM karar verir ve karar VERİLDİ: taban çizilecek. Senden istenen tek şey **prod'a yazma izni** (güvenlik çiti). Yazılacak tek şey `_prisma_migrations` tablosuna `migrate resolve --applied` satırlarıdır — **hiçbir oyuncu verisi, hiçbir tablo, hiçbir kolon değişmez**. Tek cümle yeter: *"izin veriyorum"* |
 | 🔴 **K-14 · admin rolü KİMDE olacak** | **YENİ (2026-08-29 ölçümü).** Prod'da `SUPER_ADMIN` taşıyan kullanıcı **0**, `ADMIN` rolü hiç doğmamıştı ⇒ **41 yalnız-admin kapısına bugün hiç kimse giremiyor** (iade · konfigürasyon · katalog). Kod yarısı İNDİ: rol tohuma eklendi + sınıfı kapatan nöbet (4 test · 3 mutasyon) | **Tek cümle yeter:** *"admin rolünü <e-posta> hesabına ver"*. Seviyeyi de seç — önerim **`ADMIN`** (en az yetki), `SUPER_ADMIN` her kapıyı kısa devre yapar. Reçete: `READER_RUNBOOK` → K-14. ⚠ Atama prod yazımıdır, açık onayınla yapılır |
+| 🔴 **K-15(c) · `PHOTON_ENABLED` kapansın mı** | **YENİ (2026-08-29 ölçümü).** Bayrak prod'da **açık · %100** ve `submitMergefallScore` skoru **istemciden** alıyor ⇒ geçerli jetonu olan biri **keyfi P1X** üretebilir. Çift mint ve defter izi bu turda kapandı; **skorun otoritesi** kapanmadı — o bir yeniden tasarım (deponun kendi kaydı: *"re-enable için sunucu-otoriter skorlama ÖN KOŞULDUR"*). ⚠ Ölçüldü: `Mergefall` koşusu **0**, ödenmiş P1X **0** ⇒ bugün kimse kaybetmedi | **Karar ÖLÇÜMÜN, izin senin** (prod yazımı). Önerim: **bayrağı KAPAT** — maliyeti bugün **sıfır** (iOS `/photon`u çağırmıyor) ve sunucu-otoriter skorlama inince açılır. *"Kapat"* demen yeter; alternatif açık bırakıp riski taşımak |
 
 ---
 
