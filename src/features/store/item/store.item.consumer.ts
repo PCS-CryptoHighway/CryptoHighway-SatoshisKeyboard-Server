@@ -1,4 +1,4 @@
-import { GameCurrency, StoreItemBidStatus } from '@prisma/client';
+import { GameCurrency, StoreItemBidStatus, MemoryCoreTransactionType } from '@prisma/client';
 import logger from '../../../core/config/logger';
 import prisma from '../../../core/config/db';
 import { onPurchaseCompleted } from '../item/store.item.event';
@@ -80,10 +80,19 @@ async function cancelAllOpenBidsForItem(storeItemId: string) {
     }
 
     for (const g of grouped.values()) {
-      await releaseFunds(tx, {
-        userId: g.userId,
-        amount: g.amount,
-      });
+      await releaseFunds(
+        tx,
+        {
+          userId: g.userId,
+          amount: g.amount,
+        },
+        {
+          type: MemoryCoreTransactionType.RELEASE,
+          referenceType: 'STORE_BID_CLEANUP',
+          referenceId: storeItemId,
+          description: 'Store item closed — losing bid reservation released',
+        },
+      );
     }
 
     logger.info('storeBid.cleanup.updated', {

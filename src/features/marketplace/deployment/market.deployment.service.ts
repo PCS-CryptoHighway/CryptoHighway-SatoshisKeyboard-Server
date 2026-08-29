@@ -578,11 +578,20 @@ async function cancelMarketDeploymentTx(
       // reservedAmount field already represents currently locked (remaining) amount.
       // On cancel, release all remaining reservation back to available balance.
       if (order.reservedAmount.gt(0)) {
-        await releaseFunds(tx, {
-          userId: order.userId,
-          amount: order.reservedAmount,
-          pool: 'TERMINAL',
-        });
+        await releaseFunds(
+          tx,
+          {
+            userId: order.userId,
+            amount: order.reservedAmount,
+            pool: 'TERMINAL',
+          },
+          {
+            type: MemoryCoreTransactionType.RELEASE,
+            referenceType: 'MARKET_ORDER_CANCEL',
+            referenceId: order.id,
+            description: 'Market order cancelled — remaining reservation released',
+          },
+        );
       }
     } else {
       // NOT (audit doğrulama): ITEM rezervasyonu SOFT-lock'tur — oluştururken userItem.quantity

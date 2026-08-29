@@ -1,4 +1,4 @@
-import { Prisma, RewardTaskType, UserRewardStatus, NotificationTopic } from '@prisma/client';
+import { Prisma, RewardTaskType, UserRewardStatus, NotificationTopic, MemoryCoreTransactionType } from '@prisma/client';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { prismaProblems } from '../../utils/problems';
@@ -24,11 +24,19 @@ export const grantReward = async (tx: Prisma.TransactionClient, userId: string, 
 
   for (const reward of rewardList) {
     if (reward.type === 'P1X') {
-      await depositFunds(tx, {
-        userId,
-        amount: new Prisma.Decimal(reward.amount),
-        source: 'BALANCE',
-      });
+      await depositFunds(
+        tx,
+        {
+          userId,
+          amount: new Prisma.Decimal(reward.amount),
+          source: 'BALANCE',
+        },
+        {
+          type: MemoryCoreTransactionType.REWARD,
+          referenceType: 'REWARD_GRANT',
+          description: 'P1X reward granted',
+        },
+      );
     } else if (reward.type === 'GOLD' || reward.type === 'ITEM') {
       const code = reward.type === 'ITEM' ? reward.itemCode : reward.type;
       await addUserItemByCode(tx, userId, code, reward.quantity ?? reward.amount ?? 1);
@@ -442,10 +450,18 @@ const processRewardTask = async (
       return;
     }
 
-    await depositFunds(tx, {
-      userId,
-      amount: rewardAmount,
-    });
+    await depositFunds(
+      tx,
+      {
+        userId,
+        amount: rewardAmount,
+      },
+      {
+        type: MemoryCoreTransactionType.REWARD,
+        referenceType: 'DAILY_REWARD_CLAIM',
+        description: `Daily reward claimed (day ${progress.dayIndex})`,
+      },
+    );
   });
 
   logger.info('reward.process.success', {

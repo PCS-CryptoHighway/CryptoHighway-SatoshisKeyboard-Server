@@ -17,7 +17,7 @@ import { buildOrderBy } from '../../../utils/deployment-by';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { ListItemRequest } from '../../../core/types/schema';
 import { ORDER_CURSOR_DEFAULTS, ORDER_SORT_CFG } from './deployment.config';
-import { NotificationTopic, DeploymentSource, DeploymentStatus, MissionMode } from '@prisma/client';
+import { NotificationTopic, DeploymentSource, DeploymentStatus, MissionMode, MemoryCoreTransactionType } from '@prisma/client';
 import { sendNotificationEvent } from '../../notification/notification.queue';
 import { Decimal } from '@prisma/client/runtime/library';
 import { addUserItemByCode, consumeUserItemByCode } from '../../user/item/user.item.service';
@@ -173,11 +173,19 @@ export const createOrder = async (data: unknown) => {
       }
       const fee = calculateFee(cmd.powerMultiplier);
       const feeCurrency = feeCurrencyForMode(cmd.mode);
-      await reserveFunds(tx, {
-        userId: cmd.userId,
-        amount: cmd.baseEnergy,
-        pool: orderPool,
-      });
+      await reserveFunds(
+        tx,
+        {
+          userId: cmd.userId,
+          amount: cmd.baseEnergy,
+          pool: orderPool,
+        },
+        {
+          type: MemoryCoreTransactionType.RESERVE,
+          referenceType: 'LEVERAGE_ORDER_CREATE',
+          description: `Reserve for ${cmd.type} order (base energy)`,
+        },
+      );
       if (fee > 0) {
         await consumeUserItemByCode(tx, cmd.userId, feeCurrency, fee);
       }
@@ -368,11 +376,20 @@ export const closeOrder = async (orderId: string, userId: string) => {
         const feeCurrency = feeCurrencyForMode(order.mode);
         await addUserItemByCode(tx, userId, feeCurrency, order.fee);
       }
-      await releaseFunds(tx, {
-        userId,
-        amount: order.baseEnergy,
-        pool: getPoolByDeploymentSource(order.source),
-      });
+      await releaseFunds(
+        tx,
+        {
+          userId,
+          amount: order.baseEnergy,
+          pool: getPoolByDeploymentSource(order.source),
+        },
+        {
+          type: MemoryCoreTransactionType.RELEASE,
+          referenceType: 'LEVERAGE_ORDER_CANCEL',
+          referenceId: order.id,
+          description: 'Order cancelled — reservation released',
+        },
+      );
       return order;
     });
     publisher

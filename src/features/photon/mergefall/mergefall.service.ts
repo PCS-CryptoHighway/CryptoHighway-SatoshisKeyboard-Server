@@ -10,7 +10,7 @@ import {
 import { validate } from '../../../utils/validate';
 import { prismaProblems } from '../../../utils/problems';
 import { HttpError } from '../../../core/types/error';
-import { MergefallStatus } from '@prisma/client';
+import { MergefallStatus, MemoryCoreTransactionType } from '@prisma/client';
 import { MERGEFALL_TIER_SCORES } from './mergefall.config';
 import { getGameBySlug } from '../../game/game.service';
 import { depositFunds } from '../../memoryCore/memoryCore.service';
@@ -98,10 +98,19 @@ export const finishMergefall = async (cmd: FinishMergefallCommand) => {
           score: mergefall.scoreSnapshot,
         },
       });
-      await depositFunds(tx, {
-        userId: userId,
-        amount: updated.score,
-      });
+      await depositFunds(
+        tx,
+        {
+          userId: userId,
+          amount: updated.score,
+        },
+        {
+          type: MemoryCoreTransactionType.REWARD,
+          referenceType: 'MERGEFALL_FINISH',
+          referenceId: updated.id,
+          description: 'Mergefall run finished — score paid out',
+        },
+      );
       return updated;
     });
     await leaderboardQueue.add('entry', {

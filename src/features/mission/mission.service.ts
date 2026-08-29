@@ -18,8 +18,7 @@ import {
   DeploymentSide,
   ActiveMissionStatus,
   Prisma,
-  NotificationTopic,
-} from '@prisma/client';
+  NotificationTopic, MemoryCoreTransactionType } from '@prisma/client';
 import { createOrder } from '../leverage/deployment/deployment.service';
 import { closeAllActiveMissions } from '../leverage/activeMission/activeMission.service';
 import { withDrawFunds } from '../memoryCore/memoryCore.service';
@@ -170,12 +169,20 @@ const increaseMissionEnergy = async (params: {
       throw new HttpError(409, 'Position state changed; cannot scale', undefined, 'MISSION_STATE_CHANGED');
     }
 
-    await withDrawFunds(tx, {
-      userId: params.userId,
-      amount: params.addEnergy,
-      source: 'BALANCE',
-      pool: 'MAIN',
-    });
+    await withDrawFunds(
+      tx,
+      {
+        userId: params.userId,
+        amount: params.addEnergy,
+        source: 'BALANCE',
+        pool: 'MAIN',
+      },
+      {
+        type: MemoryCoreTransactionType.WITHDRAW,
+        referenceType: 'MISSION_SCALE',
+        description: 'Position scaled — additional energy committed',
+      },
+    );
 
     const leverage = new Decimal(current.powerMultiplier);
     const oldQty = current.baseEnergy.mul(leverage).div(current.deploymentIndex);

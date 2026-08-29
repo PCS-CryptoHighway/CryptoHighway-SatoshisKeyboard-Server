@@ -1332,7 +1332,12 @@ describe('INV-9 — P1X tamsayı: kesirli fiyat REDDEDİLİR, para basılmaz', (
 
     await expect(
       prisma.$transaction(tx =>
-        reserveFunds(tx, { userId: buyer, amount: new Prisma.Decimal('0.5'), pool: 'TERMINAL' }),
+        reserveFunds(
+          tx,
+          { userId: buyer, amount: new Prisma.Decimal('0.5'), pool: 'TERMINAL' },
+          // `meta` artık ZORUNLU (K-16): deftersiz para hareketi derlenmiyor.
+          { type: 'RESERVE', referenceType: 'TEST_FRACTIONAL_GUARD' },
+        ),
       ),
     ).rejects.toMatchObject({ statusCode: 400, code: 'P1X_AMOUNT_NOT_INTEGER' });
 

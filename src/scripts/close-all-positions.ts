@@ -8,7 +8,7 @@
  * and publishes Redis events.
  */
 import prisma from '../core/config/db';
-import { ActiveMissionStatus, ActiveMissionCloseReason } from '@prisma/client';
+import { ActiveMissionStatus, ActiveMissionCloseReason, MemoryCoreTransactionType } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import logger from '../core/config/logger';
 import { depositFunds } from '../features/memoryCore/memoryCore.service';
@@ -54,12 +54,21 @@ async function main() {
       const refund = Decimal.max(new Decimal(0), pos.baseEnergy.plus(pnl));
 
       if (refund.gt(0)) {
-        await depositFunds(tx, {
-          userId: pos.userId,
-          amount: refund,
-          source: 'BALANCE',
-          pool: getPoolByDeploymentSource(pos.source),
-        });
+        await depositFunds(
+          tx,
+          {
+            userId: pos.userId,
+            amount: refund,
+            source: 'BALANCE',
+            pool: getPoolByDeploymentSource(pos.source),
+          },
+          {
+            type: MemoryCoreTransactionType.DEPOSIT,
+            referenceType: 'OPS_CLOSE_ALL_POSITIONS',
+            referenceId: pos.id,
+            description: 'Operational bulk close — base energy + PnL refunded',
+          },
+        );
         totalRefunded = totalRefunded.plus(refund);
       }
 

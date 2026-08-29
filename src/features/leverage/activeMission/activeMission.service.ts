@@ -26,8 +26,7 @@ import {
   DeploymentSide,
   ActiveMissionStatus,
   DeploymentSource,
-  MemoryCorePool,
-} from '@prisma/client';
+  MemoryCorePool, MemoryCoreTransactionType } from '@prisma/client';
 import { calculatePnL } from '../../../utils/p1xelScore';
 import { getQuotedPrice } from '../data-provider/grid-feed.service';
 import {
@@ -98,12 +97,20 @@ export const createPosition = async (data: unknown, tx: TxOnly) => {
     const parsed = validate(createPositionCommandSchema, data);
     const positionPool = getPoolByDeploymentSource(parsed.source);
     logger.debug('createPosition.start', { data });
-    await withDrawFunds(tx, {
-      userId: parsed.userId,
-      amount: parsed.baseEnergy,
-      source: 'RESERVED',
-      pool: positionPool,
-    });
+    await withDrawFunds(
+      tx,
+      {
+        userId: parsed.userId,
+        amount: parsed.baseEnergy,
+        source: 'RESERVED',
+        pool: positionPool,
+      },
+      {
+        type: MemoryCoreTransactionType.WITHDRAW,
+        referenceType: 'ACTIVE_MISSION_OPEN',
+        description: `Position open — base energy consumed from RESERVED (${positionPool})`,
+      },
+    );
 
     const position = await tx.activeMission.create({
       data: {
@@ -230,11 +237,19 @@ export const harvestOpenProfits = async (userId: string) => {
           await consumeUserItemByCode(tx, userId, feeCurrency, fee);
         }
 
-        await depositFunds(tx, {
-          userId,
-          amount: pnl,
-          source: 'BALANCE',
-        });
+        await depositFunds(
+          tx,
+          {
+            userId,
+            amount: pnl,
+            source: 'BALANCE',
+          },
+          {
+            type: MemoryCoreTransactionType.DEPOSIT,
+            referenceType: 'ACTIVE_MISSION_HARVEST',
+            description: 'Harvest payout — realized PnL credited',
+          },
+        );
 
         hasatEdilen.push(item);
       }
@@ -394,12 +409,21 @@ export const closeActiveMission = async (data: unknown) => {
 
       const refund = Decimal.max(new Decimal(0), currentPos.baseEnergy.plus(finalPnl));
       if (refund.gt(0)) {
-        await depositFunds(tx, {
-          userId,
-          amount: refund,
-          source: 'BALANCE',
-          pool: getPoolByDeploymentSource(currentPos.source),
-        });
+        await depositFunds(
+          tx,
+          {
+            userId,
+            amount: refund,
+            source: 'BALANCE',
+            pool: getPoolByDeploymentSource(currentPos.source),
+          },
+          {
+            type: MemoryCoreTransactionType.DEPOSIT,
+            referenceType: 'ACTIVE_MISSION_CLOSE',
+            referenceId: positionId,
+            description: 'Position close — base energy + final PnL refunded',
+          },
+        );
       }
       const updatedCount = await tx.activeMission.updateMany({
         where: { id: positionId, userId, status: ActiveMissionStatus.OPEN },
@@ -874,12 +898,20 @@ export const processBulkClose = async (userId: string, positions: ActiveMission[
     }
 
     for (const [pool, amount] of refundByPool.entries()) {
-      await depositFunds(tx, {
-        userId,
-        amount,
-        source: 'BALANCE',
-        pool,
-      });
+      await depositFunds(
+        tx,
+        {
+          userId,
+          amount,
+          source: 'BALANCE',
+          pool,
+        },
+        {
+          type: MemoryCoreTransactionType.DEPOSIT,
+          referenceType: 'ACTIVE_MISSION_BULK_CLOSE',
+          description: `Bulk close refund (pool ${pool})`,
+        },
+      );
     }
   });
 

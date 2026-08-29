@@ -381,7 +381,28 @@ export const getMemoryCoreByUserId = async (userId: string) => {
  * CROSS modda: MemoryCore.p1xBalance üzerinden çalışır (pool yok sayılır).
  * ISOLATED modda: Belirtilen pool'un MemoryCorePoolBalance satırından çeker.
  */
-export async function withDrawFunds(db: TxOnly, cmd: MoneyCommand, meta?: TransactionMeta) {
+/**
+ * 🔴 `meta` ZORUNLUDUR — DEFTERSİZ PARA HAREKETİ DERLENMEZ (2026-08-29).
+ *
+ * `logTransaction` yalnız `if (meta)` dalında çağrılır. Yani `meta`
+ * geçilmediğinde para HAREKET EDER ama `MemoryCoreLedger`da satır DOĞMAZ —
+ * ve hiçbir şey kırılmaz, hiçbir log kırmızı yanmaz.
+ *
+ * ÖLÇÜLDÜ (2026-08-29, yorumlar düşürülerek): 34 çağrının **18'i** meta
+ * geçmiyordu. Rapor 08 §K-16 bunu **5** sanıyordu — gerçek kapsam 3,6 katı
+ * ve `leverage` · `marketplace` · `reward` · `photon` · `p2p` · `store` ·
+ * `user` hatlarına yayılmıştı.
+ *
+ * Bugün bilinen bir çift-mint YOK. Kusur şu: bir gün olursa **defterde izi
+ * kalmaz** — mutabakat yapılamaz, geri alınamaz, olay incelenemez. Yani bu
+ * bir ÖNLEYİCİ kontrol açığı değil, bir TESPİT EDİCİ kontrol açığı; ve
+ * tespit edilemeyen kayıp, olmamış kayıp gibi görünür.
+ *
+ * ⇒ `meta?` → `meta`. Kural artık bir nöbetle DEĞİL, tip sistemiyle
+ * çivili: defter satırı bırakmayan bir para çağrısı **derlenmez**. Nöbet
+ * bayatlayabilir, `tsc` bayatlamaz.
+ */
+export async function withDrawFunds(db: TxOnly, cmd: MoneyCommand, meta: TransactionMeta) {
   try {
     const { amount, userId, source, pool } = moneyCommandSchema.parse(cmd);
     logger.debug('memoryCore.withdraw.start', { amount, userId, pool });
@@ -400,7 +421,7 @@ async function withdrawFromPool(
   pool: MemoryCorePool,
   source: 'BALANCE' | 'RESERVED',
   amount: Decimal,
-  meta?: TransactionMeta,
+  meta: TransactionMeta,
 ) {
   // TAAHHÜT/UZLAŞMA AYRIMI: bakiyeden harcamak YENİ bir taahhüttür → reddedilir.
   // Rezervden harcamak, ZATEN açılmış (belki kapı öncesi, kesirli) bir emrin
@@ -450,7 +471,7 @@ async function withdrawFromPool(
   return memoryCore;
 }
 
-export async function depositFunds(db: TxOnly, cmd: MoneyCommand, meta?: TransactionMeta) {
+export async function depositFunds(db: TxOnly, cmd: MoneyCommand, meta: TransactionMeta) {
   try {
     const { amount, userId, source, pool } = moneyCommandSchema.parse(cmd);
     logger.debug('memoryCore.deposit.start', {
@@ -473,7 +494,7 @@ async function depositToPool(
   pool: MemoryCorePool,
   source: 'BALANCE' | 'RESERVED',
   amount: Decimal,
-  meta?: TransactionMeta,
+  meta: TransactionMeta,
 ) {
   // Uzlaşmanın KARŞI bacağı (satıcının alacağı, ödül alacağı). Reddetmek
   // alacaklıyı çıkmazda bırakırdı; yuvarlanır ama GÜRÜLTÜLÜ loglanır — yani
@@ -502,7 +523,9 @@ async function depositToPool(
 export const transferOneToOneFunds = async (
   db: TxOnly,
   cmd: TransferOneToOneCommand,
-  meta?: { from: TransactionMeta; to: TransactionMeta },
+  // Zincirin başı da zorunlu: alt çağrılar `meta.from`/`meta.to` bekliyor;
+  // burada opsiyonel bırakmak, tip kapısını tek satırda delerdi.
+  meta: { from: TransactionMeta; to: TransactionMeta },
 ) => {
   try {
     const { amount, fromUserId, toUserId, source } = transferOneToOneCommandSchema.parse(cmd);
@@ -521,8 +544,8 @@ export const transferOneToOneFunds = async (
       return { from: w, to: w };
     }
 
-    const from = await withDrawFunds(db, { userId: fromUserId, amount, source }, meta?.from);
-    const to = await depositFunds(db, { userId: toUserId, amount }, meta?.to);
+    const from = await withDrawFunds(db, { userId: fromUserId, amount, source }, meta.from);
+    const to = await depositFunds(db, { userId: toUserId, amount }, meta.to);
 
     logger.info('memoryCore.transfer.success', {
       amount: amount.toString(),
@@ -551,7 +574,7 @@ export const transferOneToOneFunds = async (
 export const reserveFunds = async (
   db: TxOnly,
   cmd: FundsReservationCommand,
-  meta?: TransactionMeta,
+  meta: TransactionMeta,
 ) => {
   try {
     const { userId, amount, pool } = fundsReservationCommandSchema.parse(cmd);
@@ -570,7 +593,7 @@ async function reserveFromPool(
   memoryCore: MemoryCore,
   pool: MemoryCorePool,
   amount: Decimal,
-  meta?: TransactionMeta,
+  meta: TransactionMeta,
 ) {
   p1xTamsayiOlmali(amount, 'reserve');
   const pb = await lockPoolBalance(db, memoryCore.id, pool);
@@ -604,7 +627,7 @@ async function reserveFromPool(
 export const releaseFunds = async (
   db: TxOnly,
   cmd: FundsReservationCommand,
-  meta?: TransactionMeta,
+  meta: TransactionMeta,
 ) => {
   try {
     const { userId, amount, pool } = fundsReservationCommandSchema.parse(cmd);
@@ -622,7 +645,7 @@ async function releaseToPool(
   memoryCore: MemoryCore,
   pool: MemoryCorePool,
   amount: Decimal,
-  meta?: TransactionMeta,
+  meta: TransactionMeta,
 ) {
   // ⚠ UZLAŞMA bacağı: reddetmez, yuvarlar — gerekçe `p1xIadeTutari` başlığında.
   amount = p1xIadeTutari(amount, { userId: memoryCore.userId, pool, islem: 'release' });
@@ -689,7 +712,7 @@ export async function forceWithDrawFunds(
     source?: 'BALANCE' | 'RESERVED';
     pool?: MemoryCorePool;
   },
-  meta?: TransactionMeta,
+  meta: TransactionMeta,
 ) {
   const amount = new Decimal(cmd.amount);
   if (amount.lte(0)) {

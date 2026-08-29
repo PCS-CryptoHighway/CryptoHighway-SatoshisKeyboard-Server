@@ -33,6 +33,7 @@
  */
 import prisma from '../../src/core/config/db';
 import { resetDatabase } from '../utils/resetDatabase';
+import { MemoryCoreTransactionType } from '@prisma/client';
 import {
   createMemoryCore,
   depositFunds,
@@ -101,7 +102,11 @@ describe('K-2 · aggregate havuz toplamından AYRIŞMAZ', () => {
   }, 60000);
 
   it('deposit sonrası varyant korunur', async () => {
-    await depositFunds(prisma, { userId: UID, amount: 500 });
+    await depositFunds(prisma, { userId: UID, amount: 500 }, {
+      type: MemoryCoreTransactionType.DEPOSIT,
+      referenceType: 'VARYANT_DEPOSIT',
+      description: 'varyant nöbeti',
+    });
     const v = await varyant(UID);
     expect(v).toMatchObject({
       aggregateBakiye: v.havuzBakiye,
@@ -113,7 +118,11 @@ describe('K-2 · aggregate havuz toplamından AYRIŞMAZ', () => {
   it('🔴 BRIEF KRİTERİ: REZERVASYON sonrası varyant korunur', async () => {
     // Kusurlu hâlde: havuz `p1xBalance -= 300`, `p1xReserved += 300` yazar
     // ama aggregate HİÇ DEĞİŞMEZ ⇒ aggregateBakiye 300 fazla, rezerv 300 eksik.
-    await reserveFunds(prisma, { userId: UID, amount: 300 });
+    await reserveFunds(prisma, { userId: UID, amount: 300 }, {
+      type: MemoryCoreTransactionType.RESERVE,
+      referenceType: 'VARYANT_RESERVE',
+      description: 'varyant nöbeti',
+    });
     const v = await varyant(UID);
     expect({
       ...v,
@@ -128,7 +137,11 @@ describe('K-2 · aggregate havuz toplamından AYRIŞMAZ', () => {
   }, 60000);
 
   it('🔴 BRIEF KRİTERİ: RELEASE sonrası varyant korunur', async () => {
-    await releaseFunds(prisma, { userId: UID, amount: 100 });
+    await releaseFunds(prisma, { userId: UID, amount: 100 }, {
+      type: MemoryCoreTransactionType.RELEASE,
+      referenceType: 'VARYANT_RELEASE',
+      description: 'varyant nöbeti',
+    });
     const v = await varyant(UID);
     expect(v).toMatchObject({
       aggregateBakiye: v.havuzBakiye,
@@ -140,7 +153,11 @@ describe('K-2 · aggregate havuz toplamından AYRIŞMAZ', () => {
   it('🔴 EN AĞIRI: rezerv UZLAŞINCA `p1xReserved` NEGATİFE düşmez', async () => {
     // Raporun tarif ettiği kalıcı hasar tam burada doğuyordu: rezerv hiç
     // artmamışken `withDrawFunds(source:'RESERVED')` onu azaltıyordu.
-    await withDrawFunds(prisma, { userId: UID, amount: 200, source: 'RESERVED' });
+    await withDrawFunds(prisma, { userId: UID, amount: 200, source: 'RESERVED' }, {
+      type: MemoryCoreTransactionType.WITHDRAW,
+      referenceType: 'VARYANT_WITHDRAW',
+      description: 'varyant nöbeti',
+    });
     const v = await varyant(UID);
     expect({
       ...v,
@@ -155,10 +172,26 @@ describe('K-2 · aggregate havuz toplamından AYRIŞMAZ', () => {
   }, 60000);
 
   it('KARIŞIK DİZİ: deposit→reserve→release→withdraw sonunda hâlâ eşit', async () => {
-    await depositFunds(prisma, { userId: UID, amount: 400 });
-    await reserveFunds(prisma, { userId: UID, amount: 250 });
-    await releaseFunds(prisma, { userId: UID, amount: 150 });
-    await withDrawFunds(prisma, { userId: UID, amount: 50 });
+    await depositFunds(prisma, { userId: UID, amount: 400 }, {
+      type: MemoryCoreTransactionType.DEPOSIT,
+      referenceType: 'VARYANT_DEPOSIT',
+      description: 'varyant nöbeti',
+    });
+    await reserveFunds(prisma, { userId: UID, amount: 250 }, {
+      type: MemoryCoreTransactionType.RESERVE,
+      referenceType: 'VARYANT_RESERVE',
+      description: 'varyant nöbeti',
+    });
+    await releaseFunds(prisma, { userId: UID, amount: 150 }, {
+      type: MemoryCoreTransactionType.RELEASE,
+      referenceType: 'VARYANT_RELEASE',
+      description: 'varyant nöbeti',
+    });
+    await withDrawFunds(prisma, { userId: UID, amount: 50 }, {
+      type: MemoryCoreTransactionType.WITHDRAW,
+      referenceType: 'VARYANT_WITHDRAW',
+      description: 'varyant nöbeti',
+    });
     const v = await varyant(UID);
     expect(v).toMatchObject({
       aggregateBakiye: v.havuzBakiye,

@@ -4,7 +4,7 @@ import { HttpError } from '../../../core/types/error';
 import { validate } from '../../../utils/validate';
 import { fillP2POffer, getP2POffer } from '../offer/offer.service';
 import { CreateP2PTradeCommand, createP2PTradeCommandSchema } from './trade.schema';
-import { P2POffer, Prisma } from '@prisma/client';
+import { P2POffer, Prisma, MemoryCoreTransactionType } from '@prisma/client';
 import { transferOneToOneFunds } from '../../memoryCore/memoryCore.service';
 import { prismaProblems } from '../../../utils/problems';
 import { ListItemRequest } from '../../../core/types/schema';
@@ -71,17 +71,51 @@ export const createP2PTrade = async (command: unknown) => {
 
 const offchainTrade = async (tx: TxOnly, cmd: CreateP2PTradeCommand, offer: P2POffer) => {
   try {
-    await transferOneToOneFunds(tx, {
-      fromUserId: cmd.buyerId,
-      toUserId: offer.ownerId,
-      amount: offer.unitPrice.mul(cmd.qty),
-    });
-    await transferOneToOneFunds(tx, {
-      fromUserId: offer.ownerId,
-      toUserId: cmd.buyerId,
-      amount: new Prisma.Decimal(cmd.qty),
-      source: 'RESERVED',
-    });
+    await transferOneToOneFunds(
+      tx,
+      {
+        fromUserId: cmd.buyerId,
+        toUserId: offer.ownerId,
+        amount: offer.unitPrice.mul(cmd.qty),
+      },
+      {
+        from: {
+          type: MemoryCoreTransactionType.TRANSFER_OUT,
+          referenceType: 'P2P_TRADE_PAYMENT',
+          referenceId: offer.id,
+          description: 'P2P trade — buyer pays quote amount',
+        },
+        to: {
+          type: MemoryCoreTransactionType.TRANSFER_IN,
+          referenceType: 'P2P_TRADE_PAYMENT',
+          referenceId: offer.id,
+          description: 'P2P trade — seller receives quote amount',
+        },
+      },
+    );
+    await transferOneToOneFunds(
+      tx,
+      {
+        fromUserId: offer.ownerId,
+        toUserId: cmd.buyerId,
+        amount: new Prisma.Decimal(cmd.qty),
+        source: 'RESERVED',
+      },
+      {
+        from: {
+          type: MemoryCoreTransactionType.TRANSFER_OUT,
+          referenceType: 'P2P_TRADE_DELIVERY',
+          referenceId: offer.id,
+          description: 'P2P trade — seller delivers from RESERVED',
+        },
+        to: {
+          type: MemoryCoreTransactionType.TRANSFER_IN,
+          referenceType: 'P2P_TRADE_DELIVERY',
+          referenceId: offer.id,
+          description: 'P2P trade — buyer receives base amount',
+        },
+      },
+    );
     await fillP2POffer(tx, offer.id, cmd.qty);
     const trade = await tx.p2PTrade.create({
       data: {

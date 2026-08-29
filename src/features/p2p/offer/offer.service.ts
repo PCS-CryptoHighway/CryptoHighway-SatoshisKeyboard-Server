@@ -3,7 +3,7 @@ import { validate } from '../../../utils/validate';
 import { createP2POfferCommandSchema } from './offer.schema';
 import prisma from '../../../core/config/db';
 import { reserveFunds, releaseFunds } from '../../memoryCore/memoryCore.service';
-import { Prisma } from '@prisma/client';
+import { Prisma, MemoryCoreTransactionType } from '@prisma/client';
 import { HttpError } from '../../../core/types/error';
 import { TxOnly } from '../../../core/config/db';
 import { prismaProblems } from '../../../utils/problems';
@@ -22,10 +22,18 @@ export const createP2POffer = async (command: unknown) => {
       throw new HttpError(400, 'BASE_AND_QUOTE_ASSETS_CANNOT_BE_THE_SAME');
     }
     const result = await prisma.$transaction(async tx => {
-      await reserveFunds(tx, {
-        userId: cmd.ownerId,
-        amount: new Prisma.Decimal(cmd.totalQty),
-      });
+      await reserveFunds(
+        tx,
+        {
+          userId: cmd.ownerId,
+          amount: new Prisma.Decimal(cmd.totalQty),
+        },
+        {
+          type: MemoryCoreTransactionType.RESERVE,
+          referenceType: 'P2P_OFFER_CREATE',
+          description: 'P2P offer created — total quantity reserved',
+        },
+      );
       const offer = await tx.p2POffer.create({
         data: {
           ...cmd,
@@ -109,7 +117,16 @@ export const cancelP2POffer = async (id: string, userId: string) => {
       // Önceden yalnızca status=CANCELLED yapılıyordu, hiç release yoktu.
       const toRelease = offer.remainingQty.add(offer.pendingQty);
       if (toRelease.gt(0)) {
-        await releaseFunds(tx, { userId: offer.ownerId, amount: toRelease });
+        await releaseFunds(
+          tx,
+          { userId: offer.ownerId, amount: toRelease },
+          {
+            type: MemoryCoreTransactionType.RELEASE,
+            referenceType: 'P2P_OFFER_CANCEL',
+            referenceId: offer.id,
+            description: 'Offer cancelled — unconsumed reservation returned to owner',
+          },
+        );
       }
       return tx.p2POffer.update({
         where: { id },

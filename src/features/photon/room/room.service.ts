@@ -19,8 +19,7 @@ import {
   Prisma,
   RoomInviteStatus,
   RoomStatus,
-  RoomVisibility,
-} from '@prisma/client';
+  RoomVisibility, MemoryCoreTransactionType } from '@prisma/client';
 // ⚠ ARKADAŞLIK VE ENGEL KURALI BURADA TEKRARLANMAZ, MİRAS ALINIR.
 // `arkadasMi` hediye ve takasın da kullandığı TEK tanımdır; üçüncü kez
 // yazmak bir gün ayrışacak üçüncü bir kopya demektir
@@ -901,7 +900,15 @@ export const mine = async (cmd: unknown) => {
       // para yaratır/yok eder. Bölme yok.
       const odul = baseReward.mul(dimensionMultiplier);
 
-      await depositFunds(tx, { userId: parsed.userId, amount: odul });
+      await depositFunds(
+        tx,
+        { userId: parsed.userId, amount: odul },
+        {
+          type: MemoryCoreTransactionType.REWARD,
+          referenceType: 'ROOM_MINE',
+          description: 'Mining reward (base × dimension multiplier)',
+        },
+      );
 
       // ═══ RIFT ÇEKİRDEĞİ (2026-08-27) ══════════════════════════════════
       //

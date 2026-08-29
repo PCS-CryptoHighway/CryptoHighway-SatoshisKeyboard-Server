@@ -10,8 +10,7 @@ import {
   NotificationTopic,
   Prisma,
   StoreItemBidStatus,
-  StoreItemStatus,
-} from '@prisma/client';
+  StoreItemStatus, MemoryCoreTransactionType } from '@prisma/client';
 
 /**
  * Defter emri durumu → eski teklif durumu. iOS `status` dizesini okuyor;
@@ -479,12 +478,29 @@ export const acceptStoreItemBid = async (storeItemBidId: string): Promise<StoreI
         itemId: updatedStoreItem.itemId,
         quantity: updatedStoreItem.quantity,
       });
-      await transferOneToOneFunds(tx, {
-        fromUserId: updatedBid.bidderId,
-        toUserId: updatedStoreItem.sellerId,
-        amount: updatedBid.bid,
-        source: 'RESERVED',
-      });
+      await transferOneToOneFunds(
+        tx,
+        {
+          fromUserId: updatedBid.bidderId,
+          toUserId: updatedStoreItem.sellerId,
+          amount: updatedBid.bid,
+          source: 'RESERVED',
+        },
+        {
+          from: {
+            type: MemoryCoreTransactionType.TRANSFER_OUT,
+            referenceType: 'STORE_BID_ACCEPTED',
+            referenceId: updatedBid.id,
+            description: 'Bid accepted — bidder pays from RESERVED',
+          },
+          to: {
+            type: MemoryCoreTransactionType.TRANSFER_IN,
+            referenceType: 'STORE_BID_ACCEPTED',
+            referenceId: updatedBid.id,
+            description: 'Bid accepted — seller receives payment',
+          },
+        },
+      );
       return {
         data: {
           id: updatedBid.id,
@@ -546,10 +562,19 @@ export const rejectStoreItemBid = async (storeItemBidId: string): Promise<StoreI
         allowRoles: ['USER'],
         ownerId: updatedBid.storeItem.sellerId,
       });
-      await releaseFunds(tx, {
-        userId: updatedBid.bidderId,
-        amount: updatedBid.bid,
-      });
+      await releaseFunds(
+        tx,
+        {
+          userId: updatedBid.bidderId,
+          amount: updatedBid.bid,
+        },
+        {
+          type: MemoryCoreTransactionType.RELEASE,
+          referenceType: 'STORE_BID_REJECTED',
+          referenceId: updatedBid.id,
+          description: 'Bid rejected by seller — reservation released to bidder',
+        },
+      );
       return {
         id: updatedBid.id,
         storeItemId: updatedBid.storeItem.id,

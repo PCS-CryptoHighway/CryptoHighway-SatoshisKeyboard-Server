@@ -11,7 +11,7 @@ import {
 } from './fight-arena.schema';
 import { prismaProblems } from '../../../utils/problems';
 import prisma from '../../../core/config/db';
-import { FightArenaParticipantStatus, FightArenaStatus } from '@prisma/client';
+import { FightArenaParticipantStatus, FightArenaStatus, MemoryCoreTransactionType } from '@prisma/client';
 import { FIGHT_ARENA_USD_REWARD } from './fight-arena.config';
 import { depositFunds } from '../../memoryCore/memoryCore.service';
 import { ListItemRequest } from '../../../core/types/schema';
@@ -243,10 +243,19 @@ export const completeFightArena = async (cmd: unknown) => {
         where: { id: fightArenaId },
         data: { status: FightArenaStatus.COMPLETED, winnerId, completedAt: new Date() },
       });
-      await depositFunds(tx, {
-        userId: winnerId,
-        amount: FIGHT_ARENA_USD_REWARD,
-      });
+      await depositFunds(
+        tx,
+        {
+          userId: winnerId,
+          amount: FIGHT_ARENA_USD_REWARD,
+        },
+        {
+          type: MemoryCoreTransactionType.REWARD,
+          referenceType: 'FIGHT_ARENA_WIN',
+          referenceId: fightArenaId,
+          description: 'Fight arena completed — winner reward',
+        },
+      );
       const participants = await tx.fightArenaParticipant.findMany({
         where: {
           fightArenaId,
