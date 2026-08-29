@@ -40,6 +40,40 @@ import jwt from 'jsonwebtoken';
 
 const API = 'https://api.appstoreconnect.apple.com';
 const BUNDLE = 'com.pcs.cryptohighway';
+/**
+ * 🔴🔴 BU BETİK MÜHÜRLENDİ — ÇALIŞMIYOR VE İKİ KEZ ZARAR VERDİ (2026-08-29).
+ *
+ * Adım 1-2 çalışır (gönderimi İPTAL EDER, yenisini yaratır) ve adım 3'te
+ * 14/14 kalem `409 · 'inAppPurchaseV2' is not a relationship` ile düşer.
+ * Sonuç: uygulama incelemenin DIŞINDA kalır ve kuyruk sırası SIFIRLANIR
+ * (~47 saat). Yani yarım kalması ZARARSIZ DEĞİL — pahalı.
+ *
+ * VE BU İKİ KEZ YAŞANDI, AYNI GÜN:
+ *   03:30 — koşuldu, 14/14 düştü, kök neden ÖLÇÜLDÜ ve commit'lendi (e207d6a)
+ *   16:43 — AYNI betik yeniden koşuldu, AYNI hata, bedel İKİNCİ KEZ ödendi
+ * İkinci koşumun sebebi bilgi eksikliği değildi: `READER_RUNBOOK §4q` hâlâ
+ * "artık tek komut, ön kontrolü geçti" diyordu. Kayıt düzeltilmemişti.
+ *
+ * ⇒ Kusur ikinci kez doğduysa ilk çözüm bir YORUMDU
+ *   ([[feedback_hatirlamak_mekanizma_degil]]). Bu yüzden burada mühür bir
+ *   yorum değil bir KAPI: betik yazma moduna GİRMEZ.
+ *
+ * NEDEN ÇALIŞAMAZ (ölçüldü, tahmin değil — `npm run kapi:sozluk`):
+ *   `reviewSubmissionItems` yalnız 5 ilişki tanıyor ve hiçbiri ürün değil.
+ *   `appStoreVersions`ın 12 ilişkisinin de hiçbiri ürün değil.
+ *   Ürünlerin kendi uçları var ama Apple diyor ki (`npm run kapi:409`):
+ *     FIRST_CONSUMABLE_MUST_BE_SUBMITTED_ON_VERSION
+ *     "ilk ürünler bir sürümle AYNI ANDA gönderilmelidir"
+ *   ve o gönderimi API ile kurmanın yolu YOK (10 aday ad denendi).
+ *
+ * DOĞRU ARAÇLAR:
+ *   `npm run kapi:tamamla`  — gönderimi tamamlar, İPTAL ETMEZ
+ *   `npm run kapi:engel`    — ürünlerde eksik var mı (salt-okur)
+ *   `npm run kapi:409`      — Apple'ın tam hata gövdesi (salt-okur)
+ * Ürünleri ilk incelemeye iliştirmek: ASC ARAYÜZÜ (READER_RUNBOOK §4q).
+ */
+const MUHURLU = true;
+
 const ALLOW = process.env.ALLOW_WRITE === '1';
 const GUNLUK = path.resolve(process.cwd(), 'scripts/.asc-ilistir-son-kosum.json');
 
@@ -220,6 +254,19 @@ async function main(): Promise<void> {
   console.log(`2. POST  /v1/reviewSubmissions  { platform: ${platform}, app: ${app.id} }`);
   console.log(`3. POST  /v1/reviewSubmissionItems × ${kalemler.length}  (sürüm + 13 ürün)`);
   console.log('4. PATCH /v1/reviewSubmissions/{yeni}  { submitted: true }');
+
+  // 🔴 MÜHÜR KAPISI — yorum değil, KAPI. Bkz. dosya başlığı.
+  if (MUHURLU && ALLOW) {
+    console.error('\n🔴 BU BETİK MÜHÜRLÜ — ÇALIŞMIYOR VE İKİ KEZ ZARAR VERDİ.');
+    console.error('   Adım 1-2 gönderimi İPTAL EDER, adım 3 her zaman düşer ⇒');
+    console.error('   uygulama incelemenin DIŞINDA kalır ve kuyruk SIFIRLANIR (~47 saat).');
+    console.error('   Ölçüm: `reviewSubmissionItems` ürün ilişkisi TAŞIMIYOR (10 ad denendi).');
+    console.error('   Apple: FIRST_CONSUMABLE_MUST_BE_SUBMITTED_ON_VERSION.');
+    console.error('\n   DOĞRUSU:  npm run kapi:tamamla   (iptal ETMEZ)');
+    console.error('             npm run kapi:409       (Apple\'ın tam hatası)');
+    console.error('   Ürün iliştirme: ASC ARAYÜZÜ — READER_RUNBOOK §4q');
+    process.exit(2);
+  }
 
   if (!ALLOW) {
     console.log('\n⚪ ÖN KONTROL — hiçbir şey yazılmadı. Yürütmek için: ALLOW_WRITE=1');
