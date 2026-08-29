@@ -58,7 +58,14 @@ export const processRefund = async (cmd: ProcessRefundCommand): Promise<RefundRe
           include: { item: true },
         },
         pack: true,
-        refund: true,
+        // 🔴 K-4 (2026-08-29): ilişki 1-1 DEĞİL 1-N ve burada YALNIZ
+        // yürürlükteki iade çekilir. Eskiden `refund: true` tek satır
+        // getiriyordu ve `purchaseId @unique` yüzünden geri alınmış bir
+        // iadeden sonra YENİSİ YARATILAMIYORDU (P2002 ⇒ tüm transaction
+        // geri sarılır ⇒ para iade edilmiş, item oyuncuda kalmış, Apple
+        // sonsuz retry'da). Şemanın kendi yorumu bunun tersini vaat
+        // ediyordu; kısıt o vaadi imkânsız kılıyordu.
+        refunds: { where: { reversedAt: null } },
       },
     });
 
@@ -69,11 +76,12 @@ export const processRefund = async (cmd: ProcessRefundCommand): Promise<RefundRe
     // Zaten refund edilmiş mi?
     // ⚠ Kapı satırın VARLIĞINA değil YÜRÜRLÜKTE olmasına bakar (2026-08-19):
     // geri alınmış (`reversedAt` damgalı) bir iade yeni bir iadeyi engellemez,
-    // ama tarih de silinmez.
-    if (purchase.refund && !purchase.refund.reversedAt) {
+    // ama tarih de silinmez. Filtre artık SORGUDA (yukarı bak).
+    const yururluktekiIade = purchase.refunds[0];
+    if (yururluktekiIade) {
       throw new HttpError(409, 'Purchase already refunded', {
         purchaseId: cmd.purchaseId,
-        refundId: purchase.refund.id,
+        refundId: yururluktekiIade.id,
       });
     }
 
@@ -832,10 +840,15 @@ async function itemMiktariniDegistir(
 export const reverseRefund = async (purchaseId: string): Promise<{ reversed: boolean }> => {
   const purchase = await prisma.purchase.findUnique({
     where: { id: purchaseId },
-    include: { topup: true, caravanItem: true, pack: true, refund: true },
+    // K-4: yalnız YÜRÜRLÜKTEKİ iade geri alınabilir; zaten geri alınmışlar
+    // tarih olarak kalır ve buraya hiç girmez.
+    include: { topup: true, caravanItem: true, pack: true, refunds: { where: { reversedAt: null } } },
   });
-  if (!purchase || !purchase.refund) return { reversed: false };
-  if (purchase.refund.reversedAt) return { reversed: false }; // zaten geri alınmış
+  // K-4: `refunds` yalnız yürürlüktekini taşır (sorguda filtreli) ⇒ boşsa
+  // geri alınacak bir iade yok. Eski `refund.reversedAt` kontrolü artık
+  // sorgunun İÇİNDE ve tek yerde.
+  const iade = purchase?.refunds[0];
+  if (!purchase || !iade) return { reversed: false };
 
   // 🔴 SAHİPLENME KREDİDEN ÖNCE — ÇİFT KREDİ KAPANDI (2026-08-29, §K-6).
   //
@@ -852,7 +865,7 @@ export const reverseRefund = async (purchaseId: string): Promise<{ reversed: boo
   let sahiplenildi = false;
   await prisma.$transaction(async tx => {
     const sahiplenme = await tx.refund.updateMany({
-      where: { id: purchase.refund!.id, reversedAt: null },
+      where: { id: iade.id, reversedAt: null },
       data: { reversedAt: new Date(), resultedInSuspension: false },
     });
     if (sahiplenme.count === 0) {
@@ -873,7 +886,7 @@ export const reverseRefund = async (purchaseId: string): Promise<{ reversed: boo
       }
       // P1X tarafı: `processRefund` memoryCore'a dokunmuyorsa burası da dokunmaz.
     } else if (purchase.type === PurchaseType.ITEM && purchase.caravanItem) {
-      await kredile(purchase.caravanItem.itemId, purchase.refund!.itemQuantity, 0);
+      await kredile(purchase.caravanItem.itemId, iade.itemQuantity, 0);
     } else if (purchase.type === PurchaseType.PACK && purchase.pack) {
       if (purchase.pack.gold > 0) {
         const goldItem = await tx.item.findUnique({ where: { itemCode: 'GOLD' } });

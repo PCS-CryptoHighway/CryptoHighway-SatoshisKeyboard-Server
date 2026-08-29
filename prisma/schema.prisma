@@ -670,7 +670,14 @@ model Purchase {
   caravanItem CaravanItem?    @relation(fields: [caravanItemId], references: [id], onDelete: Cascade)
   topup       TopUp?          @relation(fields: [topupId], references: [id], onDelete: Cascade)
   pack        PackDefinition? @relation(fields: [packId], references: [id], onDelete: SetNull)
-  refund      Refund?
+  /// 🔴 K-4 (2026-08-29) — 1-1 DEĞİL, 1-N. Bir satın alma iade edilebilir,
+  /// iade GERİ ALINABİLİR (Apple `REFUND_REVERSED`) ve sonra GERÇEKTEN yeniden
+  /// iade edilebilir. Eski `Refund?` + `purchaseId @unique` ikilisi bunu
+  /// imkânsız kılıyordu: `create` P2002 alıyor, TÜM transaction geri sarılıyor
+  /// ⇒ para iade edilmiş, item oyuncuda kalmış, Apple sonsuz retry'da.
+  /// Gerçek değişmez "tek iade" değil **"aynı anda tek YÜRÜRLÜKTEKİ iade"** ve
+  /// o artık kısmi unique index ile zorlanıyor (`WHERE "reversedAt" IS NULL`).
+  refunds     Refund[]
 
   @@unique([provider, transactionId])
   @@index([userId])
@@ -2169,7 +2176,7 @@ enum PurchaseStatus {
 
 model Refund {
   id         String       @id @default(uuid())
-  purchaseId String       @unique
+  purchaseId String
   userId     String
   type       PurchaseType
   reason     RefundReason

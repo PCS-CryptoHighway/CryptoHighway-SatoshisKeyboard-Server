@@ -547,7 +547,44 @@ bugün maliyeti **sıfır** (koşu sayısı 0, iOS çağırmıyor);
 geçerli jetonu olan herkes için **keyfi P1X** üretebilir.
 **Önerim (a)** — bugün hiçbir oyuncunun kaybetmediği tek an bu.
 
-⇒ **Sıradaki iş:** raporun kalan etiketlileri — **K-1 · K-4 · K-9 · K-14b**.
+## ✅ K-4 İNDİ — ŞEMANIN KENDİ VAADİNİ ŞEMANIN KISITI ÇÜRÜTÜYORDU
+
+**Kusur:** `Refund.purchaseId` **UNIQUE**'ti. Ama `processRefund`ın 409 kapısı
+satırın VARLIĞINA değil **yürürlükte** olmasına bakıyor
+(`if (purchase.refund && !purchase.refund.reversedAt)`) — ve şemanın kendi
+yorumu bunu **vaat ediyordu**: *"geri alınmış bir iadeden sonra yeni bir iade
+işlenebilir ve TARİH de kaybolmaz"*.
+
+🔴 **UNIQUE KISIT O VAADİ İMKÂNSIZ KILIYORDU.** Apple `REFUND_REVERSED`
+gönderip sonra GERÇEK bir iade gönderdiğinde: 409 kapısı geçilir →
+`tx.refund.create` **P2002** alır → **TÜM transaction geri sarılır** → item
+düşümü de iptal olur. Sonuç: **para iade edilmiş, item oyuncuda kalmış, Apple
+sonsuz retry'da.** ⚠ Bu **canlı para yolu** — Apple iade webhook'ları prod'a
+geliyor.
+
+⇒ Gerçek değişmez *"tek iade"* değil **"aynı anda EN FAZLA BİR yürürlükteki
+iade"**. İlişki **1-1 → 1-N** (`Purchase.refunds`), kısıt **kısmi unique index**
+(`WHERE "reversedAt" IS NULL`) — tarih **kalır**, yenisi doğabilir.
+⚠ Kapsam ölçüldü önce: ilişkinin **9 kullanım yeri** var ve **hepsi tek
+dosyada** (`refund.service.ts`) ⇒ doğru model uygulanabilir bir işti.
+
+**Nöbet:** `tests/refund/geri-alinmis-iadeden-sonra-yeni-iade.test.ts` —
+**5 test · 3 mutasyon** (+ migration dosyası mutasyonu). Mevcut **187**
+iade/satın alma testi yeşil kaldı.
+
+🔴 **VE MUTASYON HARNESS'IMIN KENDİSİ VAKUM ÜRETTİ — kayda geçiyor.** İlk
+turda M1 (*"eski tam UNIQUE geri konur"*) **yeşil kaldı** ve ben *"uygulandı
+mı: EVET"* okuyordum. Gerçekte index **hiç yaratılamamıştı**: tabloda birikmiş
+satırlar tam-UNIQUE'i reddediyordu ve psql çıktısını susturmuştum. Denetimim
+`grep -c 'WHERE'` idi — **index YOKKEN de 0 döner**, yani *"kısmilik gitti"*
+ile *"index hiç yok"* **aynı şekle** sahipti ([[feedback_vakum_basari]]).
+⇒ Harness gerçek `indexdef`i **basar** hâle getirildi ve şekil değiştirmeden
+önce tablo temizleniyor. v2'de M1 asıl iddiayı kırıyor.
+
+⇒ **Sıradaki iş:** **K-9** (ham receipt/purchaseToken düz metin loglanıyor ve
+DB'de saklanıyor) · **K-1** (`v3-exchange` çift satış yarışı — gate arkasında) ·
+**K-14b** (koşulsuz SUPER_ADMIN baypası — prod'da o rolü taşıyan **0** kullanıcı
+olduğu için bugün **inert**).
 
 ### 🔬 K-2 PROD DRIFT ÖLÇÜMÜ KOŞTU — SALT OKUR (2026-08-29, Reader izniyle)
 
