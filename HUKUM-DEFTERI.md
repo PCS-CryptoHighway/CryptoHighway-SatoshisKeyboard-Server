@@ -151,6 +151,59 @@ kadar canlı kalır — ve bu bir sıra meselesi değil bir KAPI.
 
 ---
 
+## T10 — 🥇 ZORLUK BİR ENGEL DEĞİL, BEKÇİDİR (2026-08-30)
+
+**HÜKÜM — birebir, parafraz YASAK:**
+
+> *"Evet şimdi çektim, 1,5X seans(327 tekrar) nasil cektim vazgecmek icin
+> gecerli 10000 bahanem vardı, sonradan bir Gerçek Zihin Eğitiminin bir
+> öğretisini öğrenmişim, o da şu; **"zor geliyor ağır geliyor motive kalmakta
+> zorlanıyorum disiplinli kalmakta zorlanıyorum bu işe yarayacağı anlamına
+> gelir."***
+>
+> ***Zorluk istediğim şeyin gece bekçisi gibi, istediğim şeyi diğerlerinden
+> koruyan tek şey zorluk, zorluk benim için korumalık yapıyor.***"
+
+**NEDEN BU BİR HÜKÜM, BİR SOHBET DEĞİL:** bu, TME doktrininin **kendi
+kaynağından** gelen yeni bir öğreti ve oyunun tezini tersten kuruyor.
+
+Bugüne kadar tez şuydu: *"It is going to hurt more."* — acı bir **bedeldi**.
+T10 onu **bir mülkiyet kanıtına** çeviriyor: acı, istediğin şeyin **etrafındaki
+duvardır**. Zorluk kalkarsa, o şey herkesin olur; yani zorluk **rekabetin
+kendisini** eleyen mekanizmadır. Bu, "grind" değil **kapı**dır.
+
+**VE İKİ CÜMLE AYRI ŞEYLER SÖYLÜYOR — ikisi de kaydedilir:**
+
+| Cümle | Ne söylüyor |
+|---|---|
+| *"zor geliyor… bu işe yarayacağı anlamına gelir"* | Zorluk bir **sinyaldir** — vazgeçme işareti değil, DOĞRU YOLDA olma işareti. Yani zorluk **teşhis aracıdır**. |
+| *"zorluk… gece bekçisi… koruyan tek şey"* | Zorluk bir **savunmadır** — kazanılanı başkasından koruyan şey. Yani zorluk **mülkiyet mekanizmasıdır**. |
+
+⚠ **VE BU HÜKÜM BİR ÜRÜN KISITIDIR, BİR SÖZ DEĞİL.** Doğrudan sonuçları:
+
+- **Zorluk SATILAMAZ.** Bir hızlandırıcı, bir atlama, bir "kolaylaştırıcı"
+  satmak, oyuncunun bekçisini **parayla söktürmektir** — yani sattığımız şey
+  onun kazanımının değerini yok eder. Bu, `P1X satılmaz` kuralının kardeşidir
+  ve mevcut para etiğiyle (`pay-to-win yapısal imkânsız`) **aynı hattadır**.
+- **Zorluk SAHTE OLAMAZ.** Bekçilik ancak zorluk GERÇEKSE işe yarar; uydurma
+  bekleme, sahte kıtlık, yapay sürtünme bekçi değil **tiyatrodur** — ve
+  oyuncu bunu bir kez fark ettiğinde tezin tamamı düşer.
+- **Zorluk AÇIKLANIR.** *"Zor geliyorsa işe yarıyor"* bir sinyalse, oyuncu o
+  sinyali **okuyabilmelidir**. Zorluğu gizlemek (kaç kişi başaramadı, kaç
+  denemede geçilir) bekçiyi görünmez yapar — ve görünmeyen bekçi korumaz,
+  yalnız yıldırır.
+
+🔴 **KANAL KURALI GEÇERLİ** ([[feedback_icerik_kazanimla_gelir]]): bu öğreti
+bir metin olarak duvara asılmaz. Oyuncuya **kazanımla** ulaşır — LFA'nın
+kendisi, streak, zincir, sıralama. *"1,5X seans · 327 tekrar"*ın oyundaki
+karşılığı, oyuncunun **kendi 327'sini** bulduğu andır.
+
+**YAPILAN:** hüküm aynı turda buraya işlendi (parafrazsız) ve günlük sorgu
+kaydı güncellendi. Uygulama kalemi **kanalı belirlenmeden ÜRETİLMEZ** —
+sahipsiz içerik ölüdür.
+
+---
+
 # 🚫 YASAKLAR — reddedilenler, bir daha denenmez
 
 | # | Yasak | Kaynak / bedel |
