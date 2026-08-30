@@ -97,6 +97,25 @@ dördüncüsünü yorum engellemez.
 - toplamı havuzlara İNDİR ⇒ ekranda görülen sayı düşer (oyuncu aleyhine)
 ⚠ Karar ölçümün, izin Reader'ın — ve **(a) inmeden (b) yapılmaz**, yoksa
 onarılan veri aynı gün yeniden bozulur.
+
+### ✅ (a) İNDİ VE CANLIDA — 2026-08-30
+
+`23a3e51` **prod'da doğrulandı** (sunucu checkout'u bağımsız soruldu ·
+`/health` **ok + storefront clean** · pm2 worker online · kapı `2850/11`).
+⇒ **Musluk canlıda kapandı.**
+
+🔒 **DONDURULMUŞ TABAN (düzeltme SONRASI ölçüm):**
+```
+sapan hesap : 21
+toplam fark : 8.210.212.515.581.149 P1X     ← değişmedi (beklenen)
+```
+Bu sayı artık bir **referanstır**: bir sonraki ölçümde **BÜYÜMÜŞSE**, kapının
+kaçırdığı üçüncü bir yazıcı var demektir. Sabit kalması, (a)'nın tuttuğunun
+kanıtıdır; **düşmesi ancak (b) yapılırsa olur.**
+
+⚠ Ve dürüst sınır: bu taban *aynı gün içinde* iki kez ölçüldü (düzeltme öncesi
+ve sonrası) — yani "büyümüyor" demek için **henüz yeterli zaman geçmedi**.
+İddia şu an *"durdu"* değil, *"durması gerekiyor ve ölçülebilir hâle geldi"*.
 ## 🚀 TESLİM KAPISI AÇILDI — 44 COMMIT `main`E İNDİ (2026-08-30)
 
 > **The Reader:** *"e madem öyle sana ben tüm izinleri verdim neden yapmıyorsun ki"*
