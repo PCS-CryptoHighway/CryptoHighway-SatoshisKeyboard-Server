@@ -19,6 +19,76 @@
 
 ---
 
+## 🥇 T10'UN İKİNCİ YARISI İNDİ — oyunun SUSTUĞU yer kapandı (2026-08-31)
+
+> **The Reader:** *"bu sorduğun soruyu anlamsız buldum … LFA aksiyon yeri,
+> omegatsu laser focus yeri, streak eğitim yeri, zincir olay yeri, sıralama
+> rekabet yeri … **her dediğimi keskin olarak sınırlandırma. I am The Reader
+> of True Mind, I do not limit.**"*
+
+### 🪞 VE BU BENİ DÜZELTTİ — kendi anayasamı çiğnemiştim
+
+T10 öğretisini alıp Reader'a *"hangi kazanımla göstereyim: zincir mi streak mi
+sıralama mı?"* diye **dört şıklı bir menü** sordum. O beş yer **alternatif
+değil**, zincirin beş yüzü — ve zorluk **hepsinde zaten bekçilik yapıyor**:
+
+| Yer | Bekçi |
+|---|---|
+| **LFA** · aksiyon | çiğ tap — çarpan yok, yapmak zorundasın |
+| **omegatsu/laser** · odak | 3,7 sn penceresi — uzatılamaz |
+| **streak** · eğitim | gün sınırı — kaçırınca momentum sıfır, borç tavansız |
+| **zincir** · olay | kopma — sonucun yaşandığı yer |
+| **sıralama** · rekabet | **satın alınamaz** — yalnız çiğ tap |
+
+⇒ Eksik olan **koruma değil, korumanın GÖRÜNMEZLİĞİYDİ.**
+Global kural birebir: *"Sözleri sınır değil AÇIDIR"* · plan: *"promptlar liste
+DEĞİL, AÇI'dır"*. **Bir öğretiyi menüye çevirmek o kuralın ihlalidir.**
+
+### 🔬 ÖLÇÜLEN DELİK — oyunun sustuğu tek yer
+
+`namingLine` zincirinin **beş** koşulu da geçilince değer **`null`** kalıyordu.
+Yani oyuncu her şeyi doğru yaptığı — yani **zorluğu TUTTUĞU** — anda oyun
+**susuyordu**. Bekçiliğin yeri tam orası: **kaybın değil, KORUMANIN**
+adlandırıldığı an.
+
+### ⚖ NEDEN `namingLine`, NEDEN YENİ BİR YÜZEY DEĞİL
+
+`askLine` **mühürlü** (yüzeyde TAM BİR TANE, hep `HOW`, acıya göre öncelikli) —
+oraya eklemek 6 hakem turundan geçmiş bir tasarımı **tek taraflı açmak**
+olurdu. `namingLine` ise tasarımın **adlandırma sesi**dir (V5 §1042:
+*"deneyimden SONRA isimlendirir · günde en fazla 1 · **motivasyon dili
+YASAK** · yalnız soru, sayı ve gerçek"*) ve havuzu **zaten T10'un birinci
+yarısını** konuşuyor: *"The stand resets. The count does not."*
+
+### ✅ İNEN — iki satır, tasarımın grameriyle
+
+```
+T10-a SİNYAL  (debt > 0 && planMet)
+  "It was heavy. Heavy is what working feels like."
+  ⚠ Sırası `debt > 0`dan ÖNCE: "borç var" GENEL hâl, "borçluyken kapattın"
+    DAHA ÖZEL. Genel önce gelirse özel HİÇ görünmez.
+
+T10-b BEKÇİ   (planMet && debt === 0 && streakDays > 1)
+  "You still hold it. Difficulty is what keeps it yours."
+  Eskiden burası `null`dı.
+```
+İkisi de: **iki cümle · düz beyan · motivasyon fiili yok · ünlem yok · SAYI
+YOK** (Kural 6). Kutlama değil, **adlandırma**.
+
+🔒 **KAPI** `tests/tme/t10-bekci-satiri.test.ts` — **6 test · 3 mutasyon**
+(M1 sinyali sök → 2 kırmızı · M2 sırayı ters çevir → 1 kırmızı, satır
+**duruyor ama ulaşılamaz** · M3 mühürlü dili boz → 3 kırmızı).
+
+### 🔴 VE MUTASYONLAR NÖBETİMDE İKİ VAKUM BULDU (ikisi de düzeltildi)
+
+| # | Vakum | Neden yeşildi |
+|---|---|---|
+| ① | Sıralama iddiası | Satır sökülünce `indexOf` **−1** döner ve `−1 < n` **DOĞRUDUR** ⇒ sıra testi, sıraladığı şey **hiç yokken de** geçiyordu |
+| ② | Dil kuralı | Kuralları **testin kendi sabitine** uyguluyordu; kaynak *"Great job! Keep going, you can do it!"* yapılınca iddia **yeşil kaldı** |
+
+⇒ **M0'ın yeşil olması nöbetin ÇALIŞTIĞINI göstermez.** Bir kapının ne
+ölçtüğünü ancak mutasyon söyler — ve mutasyon bazen **kapının kendisini**
+düzeltir, kodu değil ([[feedback_vakum_basari]]).
 ## ✅ M-3 ONARILDI — ve KENDİ RAPORUM İKİ KEZ YANLIŞTI (2026-08-30)
 
 > **The Reader:** *"olması gerekeni yap, profesyonel bir oyun olmamız
