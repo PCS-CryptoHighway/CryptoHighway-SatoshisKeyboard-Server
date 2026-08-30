@@ -2664,15 +2664,28 @@ model MemoryCoreLedger {
   @@index([userId, operation])
 }
 
+/// 🔒 K-1 — v3-exchange. Uçlar `LFA_ONLY_LAUNCH` arkasında (404).
+/// Alanlar 2026-08-31'de eklendi: emanet KURULMUYOR (item satıcıda kalır),
+/// bu yüzden ilanın taşıması gereken tek şey SEVİYE ve SÜRE'dir.
 model ExchangeOrder {
   id         String    @id @default(uuid())
   sellerId   String
   buyerId    String?
   userItemId String
   itemId     String
+  /// 🔴 SEVİYE İLANDA TAŞINIR (BORÇ 2). Eskiden `listObject` satıcının satırını
+  /// SİLİYOR, `buyObject` alıcıya `level: 0` açıyordu ⇒ dövülmüş bir item
+  /// satıldığında TABAN item'a dönüyordu — oyuncunun emeği sessizce siliniyordu.
+  /// Artık transfer `transferUserItem` üzerinden geçtiği için seviye ZATEN
+  /// korunuyor; bu alan ilanın NE OLDUĞUNU söyler (vitrin doğru çizsin diye).
+  level      Int       @default(0)
   priceP1x   Int
-  status     String    @default("LISTED") // LISTED, SOLD, CANCELLED
+  status     String    @default("LISTED") // LISTED, SOLD, CANCELLED, EXPIRED
   listedAt   DateTime  @default(now())
+  /// 🔴 SÜRE (BORÇ 3'ün yarısı). İlan süresiz asılı kalamaz: emanet yok ama
+  /// satıcı item'ı başka yolla harcarsa ilan HAYALETE döner. Süre dolumu onu
+  /// sessizce kapatır. `null` = süresiz (eski satırlar).
+  expiresAt  DateTime?
   soldAt     DateTime?
 
   seller User  @relation("ExchangeSeller", fields: [sellerId], references: [id], onDelete: Cascade)

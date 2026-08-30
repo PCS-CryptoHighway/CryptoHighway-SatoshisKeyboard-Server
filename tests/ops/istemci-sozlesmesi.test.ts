@@ -97,21 +97,24 @@ describe('sunucu ↔ istemci · TmeHome sözleşmesi', () => {
    *
    * | Alan | Ne kayboluyor |
    * |---|---|
-   * | `stand` | 🔴 **THE STANDING** — V5'in amiral özelliği. Sunucu üretiyor (`TmeStandAttempt`, ark, zincir penceresi), **iOS yüzeyi HİÇ YOK** |
+   * | ~~`stand`~~ | ✅ **KAPANDI aynı turda** — `TmeStand` modele girdi, `TrueMindCard.durusBolumu` çiziyor |
    * | `evidence` | `presenceDays` · `vigilDays` · `seasonTier` — kanıt satırları |
    * | `askKind` | sorunun TÜRÜ (istemci sıralamaz ama türü bilmek yüzey seçimine yarar) |
    *
-   * ⚠ Bunlar **kapatılmadı çünkü her biri bir YÜZEY işidir**, bir alan ekleme
-   * değil — özellikle `stand` bütün bir ekran ailesi (ark şeridi + duruş
-   * kanıtı + `LFAOmegatsuResultHost` şeridi, V5 §6b.9). Tek satırlık bir
-   * decode eklemek onları GÖRÜNÜR yapmaz, yalnız kapıyı susturur — ve
-   * susturulmuş kapı, kapı değildir.
+   * 🪞 **VE BU LİSTE BİR KEZ KENDİ BAYATLIĞINI YAKALADI:** `stand` iOS'ta
+   * okunmaya başlayınca *"borç listesi bayat değil"* testi **kırmızı yandı**
+   * ve kaydı düzeltmeye zorladı. Af, gerekçesi ortadan kalkınca **yaşayamaz**
+   * — bir yorumda olsaydı bugün hâlâ orada duruyor olurdu.
    *
-   * 🔴 AMA LİSTE **BÜYÜYEMEZ**: bundan sonra sunucuya eklenen her alan ya
+   * ⚠ Kalan ikisi **kapatılmadı çünkü her biri bir YÜZEY işidir**, bir alan
+   * ekleme değil. Tek satırlık bir decode onları GÖRÜNÜR yapmaz, yalnız
+   * kapıyı susturur — ve susturulmuş kapı, kapı değildir.
+   *
+   * 🔴 VE LİSTE **BÜYÜYEMEZ**: bundan sonra sunucuya eklenen her alan ya
    * iOS'ta decode edilir ya buraya GEREKÇESİYLE yazılır. Sessizce düşen alan
    * dönemi biter — `namingLine` iki gün tam olarak öyle yaşadı.
    */
-  const BILINEN_BORC = ['stand', 'evidence', 'askKind'];
+  const BILINEN_BORC = ['evidence', 'askKind'];
 
   (iosVar ? it : it.skip)(
     '🔴 SUNUCUNUN GÖNDERDİĞİ HER ALAN iOS`ta DECODE EDİLİYOR (bilinen borç hariç)',

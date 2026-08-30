@@ -78,13 +78,22 @@ const BAKIYE_ALANI = /\bp1xBalance\s*:/;
 const MUAF = ['memoryCore/memoryCore.service.ts'];
 
 /**
- * 🔒 BİLİNEN BORÇ — af DEĞİL, TARİHLİ bir kayıt.
- * `v3-exchange` cüzdana doğrudan yazıyor (K-1 · BORÇ 2). Bugün zarar YOK
- * çünkü modül `LFA_ONLY_LAUNCH` arkasında ve uçlar 404. Ama bu satır bir
- * muafiyet değil bir SÖZLEŞMEDİR: aşağıdaki nöbet, borç kapanmadan bayrağın
- * kalkmasını REDDEDER.
+ * ✅ BİLİNEN BORÇ LİSTESİ BOŞ — VE BOŞALMA ANI ÖLÇÜLDÜ (2026-08-31).
+ *
+ * Burada `v3-exchange/exchange.service.ts` vardı: cüzdana DOĞRUDAN yazıyordu
+ * (K-1 · BORÇ 2). Kayıt bir af değil bir SÖZLEŞMEYDİ — ve K-1 kapanınca
+ * *"borç listesi bayat değil"* testi **kendiliğinden kırmızı yandı**, kaydı
+ * temizlemeye zorladı.
+ *
+ * 🪞 Bu, af mekanizmasının ikinci kez kendini kanıtlaması: bir muafiyet
+ * yorumda yaşasaydı bugün hâlâ orada duruyor olurdu ve gelecekteki bir
+ * denetim *"exchange hâlâ borçlu"* diye okurdu. Af ancak GEREKÇESİ
+ * yaşadığı sürece yaşar ([[feedback_karar_kaydi_once]]).
+ *
+ * ⚠ `exchange-flip-engeli` mührü AYNEN durur: K-1'in borçları kapandı ama
+ * bayrak çevirmek AYRI bir karardır.
  */
-const BILINEN_BORC = ['v3-exchange/exchange.service.ts'];
+const BILINEN_BORC: string[] = [];
 
 function ihlalliDosyalar(): string[] {
   return tsDosyalari(FEATURES)

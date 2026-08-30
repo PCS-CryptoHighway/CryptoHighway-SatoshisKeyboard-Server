@@ -56,28 +56,50 @@ describe('v3-exchange — açılış kapısı', () => {
     expect(once).toMatch(/if\s*\(\s*!LFA_ONLY_LAUNCH\s*\)/);
   });
 
-  it('MÜHÜR DURUYOR — üç borç adıyla yazılı', () => {
-    // Mühür silinirse bir sonraki okuyucu bayrağı "sadece bir flip" sanır.
+  /**
+   * ✅ MÜHÜR GÜNCELLENDİ — BORÇLAR ÖDENDİ (2026-08-31, K-1).
+   *
+   * 🪞 VE BU TESTİN KENDİ YORUMU BUNU ÖNGÖRMÜŞTÜ: *"Mühür bir İDDİADIR;
+   * iddia kodla birlikte çürüyebilir. Borçlar kapanırsa bu test KIRILIR ve
+   * mühür GÜNCELLENİR (bayat mühür, mühürsüzlükten pahalıdır)."*
+   * K-1 kapanınca test tam olarak öyle kırıldı ve kaydı düzeltmeye zorladı.
+   *
+   * Nöbetin İŞİ DEĞİŞMEDİ, YÖNÜ DEĞİŞTİ: eskiden *"borçlar hâlâ duruyor"*
+   * diyordu (mühür bayat olmasın diye), şimdi *"borçlar hâlâ KAPALI"* diyor
+   * (biri sessizce geri almasın diye). İki hâlde de ölçtüğü şey aynı:
+   * **iddia ile kod arasındaki mesafe**.
+   */
+  it('MÜHÜR GÜNCEL — üç borcun ÖDENDİĞİ adıyla yazılı', () => {
+    // Mühür silinirse bir sonraki okuyucu bayrağı "sadece bir flip" sanır —
+    // oysa açılış hâlâ ayrı bir KARARDIR.
     const src = oku('src/features/v3-exchange/exchange.service.ts');
     expect(src).toContain('FLIP ENGELİ');
-    expect(src).toContain('§4h RAYI AÇIK');
-    expect(src).toContain('SEVİYE YOK OLUYOR');
-    expect(src).toContain('İPTAL YOLU YOK');
+    expect(src).toContain('KAPANAN ALTI KUSUR');
+    expect(src).toContain('BAYRAK ÇEVRİLMEDİ');
   });
 
-  it('🔴 VAKUM: borçlar GERÇEKTEN duruyor — mühür bayat değil', () => {
-    // Mühür bir İDDİADIR; iddia kodla birlikte çürüyebilir. Borçlar
-    // kapanırsa bu test kırılır ve mühür GÜNCELLENİR (bayat mühür,
-    // mühürsüzlükten pahalıdır).
+  it('🔴 VAKUM: borçlar GERÇEKTEN kapandı — mühür bayat değil', () => {
     const svc = kodu_ayikla(oku('src/features/v3-exchange/exchange.service.ts'));
 
-    // 1) Transfer hâlâ ortak kapıdan GEÇMİYOR
-    expect(svc).not.toContain('transferUserItem');
-    // 2) `origin` hâlâ ne okunuyor ne yazılıyor
-    expect(svc).not.toMatch(/\borigin\b/);
-    // 3) Alıcıya hâlâ seviye SIFIR açılıyor
-    expect(svc).toMatch(/level:\s*0/);
-    // 4) İptal yolu hâlâ YOK
-    expect(svc).not.toMatch(/cancelOrder|cancelObject|CANCELLED/);
+    // 1) Transfer artık ORTAK KAPIDAN geçiyor (§4h rayı + seviye + P2002 miras)
+    expect(svc).toContain('transferUserItem');
+    // 2) `origin` artık okunuyor — nakit→P1X aklama rayı ilanda da kapalı
+    expect(svc).toMatch(/\borigin\b/);
+    // 3) Alıcıya seviye SIFIR AÇILMIYOR (ham `create` yok; `upsert` miras)
+    expect(svc).not.toMatch(/userItem\.create/);
+    // 4) İptal yolu VAR
+    expect(svc).toMatch(/cancelObject/);
+    // 5) Ve item artık SİLİNMİYOR — emanet hiç kurulmadı
+    expect(svc).not.toMatch(/userItem\.delete/);
+  });
+
+  /**
+   * 🔒 VE AÇILIŞ HÂLÂ AYRI BİR KARAR. Borçların kapanması bayrağı çevirmez;
+   * bu test o ayrımı korur — mount kapının İÇİNDE kalmalı (yukarıdaki ilk
+   * test) ve mühür bunu SÖYLEMELİ.
+   */
+  it('🔒 açılış ayrı bir karar olarak YAZILI kalır', () => {
+    const src = oku('src/features/v3-exchange/exchange.service.ts');
+    expect(src).toMatch(/açılış ayrı bir karardır|BAYRAK ÇEVRİLMEDİ/);
   });
 });
