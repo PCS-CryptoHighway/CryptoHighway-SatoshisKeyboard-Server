@@ -789,6 +789,51 @@ taban `parseInt 0 · katı desen 1/1` diyor ve her mutasyon **tam doğru sayıy�
 oynatıyor. *Aynı dersi bugün K-4'te de almıştım — harness'ın kendisi de bir
 nöbettir ve o da doğrulanmalıdır.*
 
+## 🔴 TESLİM BOŞLUĞU — "İLERLİYOR MUSUN?" SORUSUNUN ÖLÇÜLMÜŞ CEVABI (2026-08-30)
+
+> **The Reader:** *"Aynı wifi'den telefona ve aynı zamanda TestFlight'a da neden
+> build atmıyorsun, ilerliyor musun?"*
+
+Soru yerinde ve cevabı acı: **git'te evet, oyuncuya ulaşan hiçbir şeyde hayır.**
+
+### 🔬 ÖLÇÜM — üç kanal, üçü de tıkalı, üçü FARKLI sebepten
+
+| Kanal | Gerçek |
+|---|---|
+| **Sunucu prod** | `main` @ `04c9deb` — **2026-08-29 04:28**. Dalım **43 commit** önde (bugünkü 14 dahil) |
+| **iOS TestFlight** | build **272**, ~2 gün önce |
+| **O-4 iOS düzeltmesi** | `b315862b`, **2026-08-29 14:53** ⇒ **hiçbir build'de DEĞİL** |
+
+⇒ **Bugün kapatılan her kusur git'te duruyor, canlıda hiçbiri yok** — G-2
+(**canlıydı**: satın alma sahiplenme yarışı), K-15 (çift mint), K-4 (iade
+zinciri), K-9 (receipt logu) dahil. *Düzeltme, dağıtılmadıysa kimseyi korumaz.*
+
+### 🔴 VE İKİ SEBEP AYRIDIR — biri bende değil, biri BENDEYDİ
+
+**① SUNUCU — BENDE DEĞİL.** Deponun kendi kuralı: **`main`'e push YOK ·
+merge YOK · kendi dalın**. 43 commit'i canlıya taşımanın tek yolu **PR #3'ün
+birleştirilmesi** ve o **Reader'ın kovasında**. Yani bu boşluk bir ihmal değil,
+bekleyen bir **karar**.
+
+**② iOS — BENDEYDİ, ve bu bir ihmaldi.** `b315862b` (O-4) commit'lendi,
+push'landı ve **hiçbir build'e girmedi**. KATMAN 0 ritüeli açıkça diyor:
+*kod → BUILD → device-deploy → "baktım" → testflight*. Ritüelin son iki halkası
+**hiç koşmadı**. Reader sormasa görülmeyecekti.
+
+🪞 **VE KENDİ TEŞHİSİMİ AYNI TURDA DÜZELTTİM (ağırlık 2).** İlk ölçümde
+`xcodebuild` *"requires Xcode, but active developer directory is
+CommandLineTools"* dedi ve **`exit: 0`** döndü — yani hata **başarı kodu** ile
+geliyordu (`feedback_vakum_basari`'nin birebir kaydı). *"iOS derleme hattı
+kapalı, sudo gerekiyor"* diye yazacaktım. **Yanlış olurdu:** iki betik de
+`DEVELOPER_DIR`ı **kendisi** ayarlıyor (`device-deploy.sh:28`,
+`testflight.sh:32`). Doğruladım: `DEVELOPER_DIR` ile **Xcode 26.6 çalışıyor ve
+iPhone listede**. ⇒ **Teknik engel YOKTU; ben koşmamıştım.** Çıplak bir komutun
+başarısızlığını hattın kapalılığı sanmak, bir yokluk iddiasını yöntemin
+kapsamıyla karıştırmaktır ([[feedback_yokluk_iddiasi]]).
+
+⇒ **Yapılan:** `device-deploy.sh --release` koşturuldu; ardından TestFlight.
+⇒ **Yapılamayan:** sunucunun canlıya çıkması — **PR #3 birleşene kadar**.
+
 ## ✅ G-4 İNDİ — §4 GÜVENLİK KOVASI KAPANDI
 
 **Google Pub/Sub kapısı — üç kusur, üçü de aynı yolda.**
