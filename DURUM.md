@@ -19,6 +19,75 @@
 
 ---
 
+## ✅ M-3 ONARILDI — ve KENDİ RAPORUM İKİ KEZ YANLIŞTI (2026-08-30)
+
+> **The Reader:** *"olması gerekeni yap, profesyonel bir oyun olmamız
+> gerekiyor, kurallara uygun gerçek para kazanmamız gerekiyor, korkacak bir
+> şey yok çünkü henüz TestFlight'tayız ve bütün oyuncular test oyuncusu."*
+
+### 🔬 ÖLÇÜM ÜÇ KEZ ÇERÇEVEYİ DEĞİŞTİRDİ
+
+| # | İddia | Sonuç |
+|---|---|---|
+| ① | *"21 hesapta toplam ≠ havuzlar · 8,2 katrilyon"* | doğru ama **EKSİK** |
+| ② | *"toplam şişik; para harcanmış, ekrandan silinmemiş"* | **YANLIŞ ÇIKTI** |
+| ③ | `p1xBalance` **+8.210.212.515.581.149** ↔ `p1xReserved` **−8.210.212.263.633.126** | **İKİSİ BİRBİRİNİN AYNASI** |
+
+⇒ Para ne kayboldu ne uyduruldu: **REZERVDE**. Havuzlar onu *kilitli* tutuyor,
+aggregate *harcanabilir* gösteriyordu. Ve aggregate'in `p1xReserved`'ı
+**NEGATİFTİ** (−4,5 katrilyona kadar) — rezerv negatif olamaz; aggregate
+bozuktu, havuzlar değil.
+
+**`balance + reserved` birlikte sorulunca gerçek fark: 251.948.023 P1X / 17
+hesap** = görünenin **%0,000003'ü**.
+
+### 🔴 "CEPLERİ YÜKSELT" BU YÜZDEN YAPILMADI
+
+Reader'ın ilk sezgisi oyuncu lehineydi. Ölçüm gösterdi ki **para zaten
+oyuncunun** — yalnız YERİ yanlış yazılıyordu. Cepleri yükseltmek, açık
+pozisyonlarda **kilitli** parayı ikinci kez harcanabilir yapmak olurdu:
+bir muhasebe hatasından **8,2 katrilyon P1X basmak**.
+
+### ✅ YAPILAN — aggregate ← havuzlar (deponun kendi yasası)
+
+```
+21 cüzdan onarıldı · SONRA sapan: 0 · negatif aggregate rezerv: 0
+defter: 21 satır (ADMIN_ADJUSTMENT · SYSTEM) · net −251.948.023.000000
+        ← öngörülen sayının BİREBİRİ
+```
+⚠ Defter satırının `deltaP1x`'i **sabit 0 değil GERÇEK net delta**: çoğu
+cüzdanda 0 (saf etiket düzeltmesi), 17'sinde gerçek fark. `0` yazmak,
+onarımı *"hiçbir şey olmadı"* diye kaydetmek olurdu.
+
+⚠ **Kimsenin yapabildiği hiçbir şey değişmedi** — harcama zaten havuza
+bakıyordu. Değişen tek şey: ekran artık **yalan söylemiyor**.
+
+### 🪞 VE KENDİ RAPORUM İKİ KEZ YANLIŞTI (ağırlık 2)
+
+Bütün gün *"sapma ekonominin **%58,9'u**"* dedim. O oran **hem payı hem
+paydası** yanlıştı:
+
+| | Kullandığım | Gerçek |
+|---|---|---|
+| Pay | 8,2 katrilyon "sapma" | **251.948.023** (gerisi ETİKET, para değil) |
+| Payda | 13,95 katrilyon "ekonomi" | **5,68 katrilyon** — o sayı `balance`-only'ydi ve **negatif rezervle şişmişti** |
+
+**Doğru oran: %0,0000044.** İkisi de aynı kusurun yüzüydü: *ham sayıyı
+sınıflandırmadan kullanmak* ([[feedback_ham_sayi_yaniltir]]). Bir "toplam"
+sütunu okurken, o sütunun **neyi topladığını** sormadım.
+
+**GERÇEK EKONOMİ (onarım sonrası):** `5.683.057.602.285.124` P1X
+(balance 5.683.057.602.284.397 + reserved 727).
+Onarım öncesi `5.683.057.854.233.147` ⇒ fark tam **251.948.023**.
+
+### 🔒 VE ONARIMDAN ÖNCE KAPSAM SINIRIM KAPATILDI
+
+Kurduğum kapı yalnız `src/features/` tarıyordu. `src` + `scripts` +
+`prisma/seed` tarandı → 5 yazıcı daha, ama **asimetrik olan yalnız ikisi**:
+`v3-exchange` (404, prod'da hiç koşmadı) ve `check-user-cascade` (sandbox,
+100 P1X — ölçek uymuyor). `grant-test-items` · `migrate-items` · `seed/start`
+**simetrik** (hem havuz hem toplam). ⇒ Bugün canlı bir asimetrik yazıcı
+**YOK**; onarım aynı gün bozulmaz.
 ## 🔑 READER KOVASI BOŞALDI — üç kalem, üçü de kapandı (2026-08-30)
 
 > **The Reader:** *"bende bekleyenleri sen yapabilirsin."*
