@@ -18,6 +18,76 @@
 > sınır birebir: *"sunucuyu backendi ve IOS u bozma"*.
 
 ---
+---
+
+## 🥇 TÖREN ANI İNDİ — TME oyuncuya artık **oturuş sonunda** konuşuyor (2026-08-31)
+
+> **The Reader:** *"devam et, tören anını da yap"*
+
+### Neden bu boşluk en pahalısıydı
+
+Oyunun her yerinde bir tören vardı: item düşünce kutlama, PnL kapanınca
+kutlama, Forge'da animasyon, 5/5'te set töreni. **Zihnini eğiten oyuncu ise
+oturuşu bitirdiğinde hiçbir şey hissetmiyordu.** Tasarım belgesi yeri adıyla
+veriyordu (V5 §769: *"oturuş sonu → `LFAOmegatsuResultHost` modalı + ark
+şeridi"*, §952: *"EKLENİR: `namingLine` + ark şeridi"*) — **ikisi de hiç inşa
+edilmemişti.** Reader'ın sorusu tam buydu: *"oyuncu gözünden deneyimi
+yaşatabiliyor musun?"*
+
+### Ne indi
+
+| Katman | Ne |
+|---|---|
+| `TrueMindViewModel` | **tören köprüsü** — TME'nin son hâli dört düz `UserDefaults` anahtarına yazılır (`namingLine` · `dayKey` · `stand.run` · `stand.lifetime`) |
+| `LFAOmegatsuResultHost` | köprüyü **`@AppStorage` ile YAPRAK düzeyinde** okur; mevcut `titleStampVisible` fazına biner ve duruş şeridi + adlandırma satırını basar |
+
+### 🔒 ÜÇ MÜHÜRLÜ KISIT — ihlal edilmedi ve kapıyla çivilendi
+
+1. **ZAMANLAMAYA DOKUNULMADI.** Host altı kez *"tören zamanlamasına dokunmak
+   YASAK"* yazıyor. Eklenen blok kendi `withAnimation`/`asyncAfter`/spring'ini
+   **kurmaz** — var olan faza biner.
+2. **YENİ KAYNAK YOK.** Dosya başlığı *"kaynak eklemek YASAK (AttributeGraph /
+   cihaz donması)"* diyor. `@EnvironmentObject` sokmak o kayıtlı donma sınıfını
+   yeniden açardı ⇒ kanonik köprü kullanıldı (`identityAmbienceLine` emsali:
+   bir VM yazar, ~30 yüzey `@AppStorage` ile okur).
+3. **GÜNDE EN FAZLA BİR** (§1042) + **`standRun` RAKAM OLARAK BASILMAZ** (§7,
+   *"SAYMA YOK"*) + **`lifetime == 0` iken şerit HİÇ doğmaz** (§6b.9).
+
+### 🔒 KAPI `tests/ops/tme-toren-sozlesmesi.test.ts` — 8 test · 3 mutasyon
+
+  M1 köprü anahtarını boz (`…namingLine` → `…namingLineX`) → kırmızı
+  M2 `lifetime >= 1` kapısını sök → kırmızı
+  M3 koşuyu ham sayı olarak bas (`\(tmeStandRun)`) → kırmızı · **BUILD SUCCEEDED**
+
+⚠ Sınır yazılı: kapı **KODUN ŞEKLİNİ** ölçer, ekranda göründüğünü değil —
+o cihaz karesinin işi ([[feedback_nobet_sadakati]]).
+
+### 🪞 VE MUTASYON KAPININ KENDİSİNİ DÜZELTTİ — iki vakum, ikisi de bende
+
+**① `toContain` BİR SUBSTRING ARAMASIDIR.** İlk M1 **YEŞİL KALDI**: iddiam
+`expect(vm).toContain('tme.ceremony.namingLine')` idi ve `…namingLineX` onu
+hâlâ **içeriyor**. Kaçırdığı kusur bu köprünün en sessiz arızası: iki uç
+ayrışırsa derleyici susar, `@AppStorage` boş dizeye düşer, **tören hiç
+konuşmaz** ve hiçbir test kırılmaz. ⇒ İddia adları ÇIKARIP **tam eşleştiren**
+hâle getirildi.
+
+**② VAKUM KÖTÜMSER TARAFA DA DÜŞTÜ — ve orada SAHTE KANIT üretti.**
+`cd` Bash aracında **kalıcıymış**: jest iOS deposunda koştu, config bulamadı,
+**`EXIT=1`** döndü. "Mutasyon kırdı" diye okusaydım zayıf bir nöbeti
+*mutasyon-kanıtlı* ilan edecektim. İkizi: `xcodebuild` yanlış developer
+dizinine bakıp `grep -c "error:"` → **1** verdi (derleme hiç başlamamıştı).
+⇒ Kural hafızaya işlendi: **bir mutasyonun kırdığını KIRILAN TESTİN ADINI
+okuyarak doğrula**; çıkış kodu ve hata sayısı aracın kendi arızasıyla aynı
+şekle sahiptir.
+
+### 🔴 AÇIK BIRAKTIĞIM, GİZLEMEDİĞİM
+
+- **`phaseOf` sunucuda yok** ⇒ V5'in `STABLE·ACCEL·STAND·BURST·MONO` ark
+  şeridi (`StandArcView`) sadık biçimde inşa edilemiyor. Bugün inen şey
+  ark **şeridi değil**, duruş **pip şeridi**. Fark yazılı duruyor.
+- **iOS borcu duruyor, büyümedi:** `evidence` ve `askKind` hâlâ çözülmüyor
+  (`tests/ops/istemci-sozlesmesi.test.ts` → `BILINEN_BORC`).
+- Tören **cihazda kare ile doğrulanmadı** — kod kapalı, kare borçlu.
 
 ## 🥇 T10'UN İKİNCİ YARISI İNDİ — oyunun SUSTUĞU yer kapandı (2026-08-31)
 

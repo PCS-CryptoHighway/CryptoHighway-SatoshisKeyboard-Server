@@ -253,3 +253,36 @@ Bu oturumda:
 - Bir nöbetin **ölçtüğünü** (44 test yeşildi, çapraz-depo yarısı hiç koşmuyordu).
 - Bir yorumun **koruduğunu** (*"yarışta çifte-ucuz basamak olmaz"* — kod sağlamıyordu).
 - Bir raporun **taze olduğunu** (§1.6.1 madde 1 bayattı; `Purchase.isTest` zaten vardı).
+
+---
+
+## Zihin eğitimi bir ÖLÇÜM sistemi değil, bir OYUN yeridir (2026-08-31)
+
+TME'yi turlarca **doğru** inşa ettim ve **eksik** inşa ettim. Sunucu tarafı
+kusursuzdu: durum makinesi, borç, streak, `askLine` önceliği acıya göre,
+`namingLine` deneyimden SONRA konuşur, "SAYMA YOK" kuralı koda girdi. Kart
+katmanı da doğruydu.
+
+**Ama oyunun geri kalanıyla karşılaştırınca bir sessizlik vardı.** Item
+düşünce tören var. PnL kapanınca kutlama var. Forge'da animasyon var. 5/5'te
+set töreni var. Oyuncu **zihnini eğittiğinde** — yani oyunun kalbinde olan
+şeyi yaptığında — hiçbir şey olmuyordu.
+
+🪞 **Sebebi bendeydi ve bir çerçeve hatasıydı:** TME'yi bir *ölçüm ve kayıt*
+sistemi gibi ele aldım. Doğru satırı doğru anda basmak, borcu doğru
+hesaplamak, dili doğru tutmak. Hepsi gerekli — ve hiçbiri **oyun** değil.
+
+Reader'ın kendi cümlesi bunu zaten söylemişti: *"kitap değil, bu oyun ile
+öğreteceğiz"* ve *"LFA aksiyon yeri, omegatsu laser focus yeri, streak eğitim
+yeri, zincir olay yeri, sıralama rekabet yeri"* — beşi de **YER**, hiçbiri
+rapor değil. Bir yer, oraya gidildiğinde bir şey **olan** yerdir.
+
+**Kural (bundan sonra):** TME'ye bir şey eklerken sorulacak soru *"doğru mu
+ölçüyor"* değil, **"oyuncu bunu nerede YAŞIYOR"**. Tasarım belgesi bunu zaten
+adıyla veriyordu (V5 §769: *"oturuş sonu → `LFAOmegatsuResultHost`"*) — ben
+belgenin ölçüm yarısını inşa edip **tören yarısını okumamıştım.**
+
+⚠ Ve tören eklemek, mühürleri gevşetmek DEĞİL: host altı kez *"zamanlamaya
+dokunmak YASAK"* diyor ve dokunulmadı — mevcut faza binildi, yeni kaynak
+doğmadı. **Bir yere hayat eklemenin yolu, oranın yasalarını çiğnemek değil,
+o yasaların içinde konuşacak bir cümle bulmaktır.**
