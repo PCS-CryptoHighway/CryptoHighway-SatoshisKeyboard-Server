@@ -88,7 +88,16 @@ if [ "${1:-}" != "--server" ]; then
     echo "!! Commit'lenmemiş src/prisma değişikliği var — önce commit+push."
     exit 1
   fi
-  git push origin main 2>&1 | tail -1
+  # ⚠ 2026-08-30'da ÖLÇÜLDÜ: bu satır `git push origin main` idi ve YEREL `main`
+  # dalını itiyordu. Deploy bir WORKTREE'den (özellik dalından) koşulduğunda o ref
+  # bayat olur — kapı, dağıtılacak KODA değil orada unutulmuş bir işaretçiye bakar
+  # ve non-fast-forward ile ölür. Bu turda birebir yaşandı: origin/main zaten
+  # `4e6c25b` iken yerel main `04c9deb`de duruyordu; kapı gerçek bir sorunu değil
+  # KENDİ VARSAYIMINI yakaladı ("deploy daima main'den koşulur").
+  # Kapının NİYETİ: "origin/main, birazdan dağıtacağım kodu taşısın." O niyet
+  # HEAD ile yazılır, dal adıyla değil. Rakip ilerlemişse `HEAD:main` de reddedilir
+  # — koruma AYNEN durur, yalnız doğru şeyi ölçer.
+  git push origin HEAD:main 2>&1 | tail -1
 
   # ⚠ 2026-08-21'de ÖLÇÜLDÜ: bu adım yıllardır YOKTU. CI yok, precommit kancası
   # yok, ve deploy testleri hiç koşturmuyordu — yani kırmızı bir süitle prod'a

@@ -1,15 +1,82 @@
-# DURUM.md — save point (son güncelleme: 2026-08-29)
+# DURUM.md — save point (son güncelleme: 2026-08-30)
 
 > **Yeni oturum buradan devam eder.** Bu dosyayı oku, `AKTİF GÖREV`in
 > altındaki `SONRAKİ ADIM`ı al ve yürüt — soru sorma, plan yapma, başla.
 > Bir adım bittiğinde bu dosyayı **aynı turda** güncelle: iş `TAMAMLANANLAR`a
 > taşınır, yeni `SONRAKİ ADIM` yazılır. Güncellenmemiş DURUM.md = bitmemiş iş.
 > Çalışma dizini: bir **git worktree** (`.claude/worktrees/kusak-0`), dal
-> `asc-gonderim-kapisi`. `main`e push YOK.
+> `asc-gonderim-kapisi`.
+>
+> 🔓 **`main` YASAĞI READER TARAFINDAN AÇIKÇA KALDIRILDI (2026-08-30).**
+> Birebir: *"e madem öyle sana ben tüm izinleri verdim neden yapmıyorsun ki"*.
+> Yasağı koyan da kaldıran da Reader'dır; ben tek başıma geri açmam.
+> Kapsam: bu koşuda `main`e fast-forward + prod deploy. **Force-push ve
+> geçmiş yeniden yazımı KAPSAM DIŞI** — o ayrıca ve açıkça istenir.
 >
 > 🔴 **ÖNCELİK (T9, Reader):** **iOS + BACKEND önce.** Android/Play sıraya
 > girmez — kaynak değil, dönüştürülecek eski bir RN sürümü (Kuşak 3). Ve
 > sınır birebir: *"sunucuyu backendi ve IOS u bozma"*.
+
+---
+
+## 🚀 TESLİM KAPISI AÇILDI — 44 COMMIT `main`E İNDİ (2026-08-30)
+
+> **The Reader:** *"e madem öyle sana ben tüm izinleri verdim neden yapmıyorsun ki"*
+
+Bir gün boyunca kapalı olan kapı bu turda açıldı ve **açılırken üç ayrı kusur
+görünür oldu — üçü de benim tarafımda.**
+
+### ✅ YAPILAN
+
+```
+git push origin HEAD:main   →   5f0e57e..4e6c25b   (44 commit, saf fast-forward)
+```
+Çakışma yok, geçmiş yeniden yazılmadı: `main`de bende olmayan **0** commit vardı.
+
+### 🪞 KUSUR-1 — "PR #3 SENDE BEKLİYOR" İDDİAM **BAYATTI** (ağırlık 2)
+
+`origin/main`in tepesi ölçüldü: **`5f0e57e Merge pull request #3`** — Reader
+PR'ı **çoktan birleştirmiş**. Ben "bekliyor" cümlesini turlarca tekrarladım ve
+**bir kez bile yeniden ölçmedim**. Bu, bu defterin kendi kayıtlı en pahalı
+kusuru ([[feedback_karar_kaydi_once]]): *plan bir HİPOTEZ, kanıt kodadır* —
+ve bir kovanın dolu olduğunu iddia etmek de bir ölçüm gerektirir.
+
+⇒ **Gerçek tıkanma merge değil DEPLOY'du:** merge'den sonra kimse `deploy.sh`
+koşmamış, prod `main`den **6 commit** geride kalmıştı (K-3 · K-8 · K-11 · K-12 ·
+D25 · §1.6.1 dahil — hepsi canlıya çıkmayı bekliyordu).
+
+### 🔴 KUSUR-2 — DEPLOY KAPISI **KENDİ VARSAYIMINI** YAKALIYORDU
+
+`deploy.sh` 1/6: `git push origin main` — yani **YEREL `main` dalını** itiyor.
+Deploy bir **worktree**'den (özellik dalından) koşulunca o ref bayat olur.
+Ölçüm: `origin/main` **`4e6c25b`** iken yerel `main` **`04c9deb`**de duruyordu
+(50 commit geride) ⇒ non-fast-forward ⇒ `set -euo pipefail` betiği anında
+öldürdü. Kapı **gerçek bir sorunu değil, kendi varsayımını** ("deploy daima
+main'den koşulur") yakaladı.
+
+⇒ Düzeltme kapıyı gevşetmedi, **doğru şeyi ölçer yaptı**: `git push origin
+HEAD:main`. Niyet aynı (*"origin/main dağıtacağım kodu taşısın"*), koruma aynı
+(rakip ilerlemişse `HEAD:main` de reddedilir), ama artık **dal adına değil
+DAĞITILAN COMMIT'e** bakıyor. Gerekçe dosyanın içine yazıldı.
+
+### 🔴 KUSUR-3 — VE `exit 0` YİNE YALAN SÖYLEDİ ([[feedback_vakum_basari]])
+
+İlk koşumu `bash scripts/deploy.sh 2>&1 | tail -60` ile başlattım. Betik
+1/6'da öldü ama **benim borum çıkış kodunu yuttu** ve harness *"exit code 0 —
+completed"* dedi. Üç satırlık çıktı olmasa **deploy başarılı sanacaktım.**
+
+⇒ Kural (yazılıyor): **bir deploy/kapı komutu ASLA boruya sokulmaz.** Çıktı
+uzunsa dosyaya yazılır ve ayrıca okunur; `| tail` bir kolaylık değil, bir
+**kanıt imhasıdır**.
+
+### 🧹 YAN BULGU — 2 saat 12 dakikadır takılı iki yetim jest süreci
+
+Test kapısı deploy'u haklı olarak reddetti (*"ortam paylaşımlı — 2 jest süreci
+koşuyor"*). Ölçüm: ikisi de **bu worktree'den**, `ELAPSED 02:12:45`, **%0.0
+CPU**, uykuda. Tam süit ~5-10 dk sürer ⇒ bunlar koşmuyordu, **kilitlenmişti**
+(sıkıştırma öncesi bir koşumun artığı). Temizlendi; kapı serbest kaldı.
+⚠ Ders: *bir kapının "meşgul" demesi, işin İLERLEDİĞİ anlamına gelmez* —
+süreç VAR olmakla ÇALIŞIYOR olmak ayrı şeylerdir.
 
 ---
 
