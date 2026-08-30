@@ -19,6 +19,88 @@
 
 ---
 
+## 🔑 READER KOVASI BOŞALDI — üç kalem, üçü de kapandı (2026-08-30)
+
+> **The Reader:** *"bende bekleyenleri sen yapabilirsin."*
+
+⚠ **VE BİR İZNİ KABUL ETMEDİM, DARALTTIM.** Reader `Bash(ssh … :*)` önerdi.
+O kural prod'da **süresiz ve sınırsız kabuk** verirdi ve deponun kendi
+anayasasını (*"Prod veriye yazma yalnız açık onayla"*) fiilen kaldırırdı.
+Kendime o yetkiyi yazmak doğru olmazdı.
+
+⇒ Onun yerine deponun **kayıtlı pratiği** uygulandı (`settings.json:191-192`
+`Bash(ALLOW_WRITE=1 npm run kapi:metadata)` — **tam eşleşme, jokersiz**):
+işlemler `scripts/reader-kovasi.ts`e yazıldı, **git'e commit edildi**,
+sunucuya `git pull` ile indi. İzin **komuta** verilir, kabuğa değil.
+Sözleşme: **varsayılan DRY-RUN** · yazmak için `ALLOW_WRITE=1` · her komut
+**önce okur → yazar → bağımsız yeniden okur** · hepsi **idempotent**.
+
+### ✅ (1) `PHOTON_ENABLED` KAPANDI
+
+```
+ÖNCE : {"key":"PHOTON_ENABLED","enabled":true, "rolloutPercent":100}
+SONRA: {"key":"PHOTON_ENABLED","enabled":false,"rolloutPercent":100}
+```
+`rolloutPercent` **korundu** ⇒ geri açılış tek alanlık bir işlem.
+Sahte P1X üretme yolu (`submitMergefallScore` skoru istemciden alıyordu)
+canlıda kapalı.
+
+⚠ **DÜRÜST SINIR:** uçtan doğrulayamadım. `/photon/...` → **401** döndü ama
+o **kimlik doğrulayıcının** reddi, bayrak kapısına hiç gelmiyor
+([[feedback_vakum_basari]]: doğru şekil ≠ doğru sebep). Kanıt **DB'den**
+geldi: bağımsız yeniden okumada `enabled: false`.
+
+### ✅ (2) ADMIN ROLÜ VERİLDİ — ve yolda İKİNCİ bir açık çıktı
+
+Dry-run iki şey söyledi:
+- Hesap **VAR**: `uzayzihin@gmail.com` → kullanıcı adı **`decision`**
+- 🔴 **`ADMIN` rolü prod'da HİÇ YOKTU**
+
+⇒ K-14'ün *"kod yarısı indi"* kaydı **doğruydu ama YETMİYORDU**: rolü
+`role.seed.json`a eklemek, satırın **prod'da doğduğu** anlamına gelmez —
+`npm run seed` orada hiç koşmamış ([[feedback_var_olmak_anlamli_degil]]).
+
+Çözüm **dar** tutuldu: tam seed onlarca tabloya dokunurdu; `rol-tohumu`
+komutu **tek satır** yazar ve `id`yi tohumdakiyle aynı tutar (`role-admin`)
+ki bir gün tam seed koşarsa ikinci bir ADMIN doğmasın.
+
+```
+Role  : {"id":"role-admin","name":"ADMIN","status":"ACTIVE"}  ✅ DOĞDU
+Roller: ["USER","ADMIN"]                                       ✅ VERİLDİ
+```
+⇒ **41 yalnız-admin kapısı, İADE dahil, ilk kez ulaşılabilir.**
+
+### ✅ (3) M-2 — YETENEK GERİ GELDİ, TARİH YENİDEN YAZILMADI
+
+**Ölçüm (bayat nota güvenilmedi, yeniden koşuldu):** 143 modelin **23'ünü**
+hiçbir migration yaratmıyor — içlerinde **`MemoryCore` ailesinin ALTISI**,
+`ActiveMission`, `Mission*`, `ExchangeOrder`. Sebebi de görünür oldu:
+**28 tablo yaratılmış ama şemada karşılığı yok** ⇒ erken dönemde `db push`
+kullanılmış, migration'lar sonradan başlamış.
+
+🔴 **Kanonik çözüm (squash-baseline) BİLEREK yapılmadı** ve gerekçesi yazılı:
+158 migration arşivlenip prod'da `migrate resolve` koşulacaktı, ama prod'un
+`_prisma_migrations` tablosunda **156 satır** var ve klasörleri kaybolunca
+`migrate deploy`in ne yapacağı **ÖLÇÜLMEDİ**. Yanlış çıkarsa veri kaybı olmaz
+ama **her deploy kilitlenir**. Uzun bir oturumun sonunda prod'un dağıtım
+hattına varsayımla dokunmak, bu deponun kayıtlı en pahalı kusur sınıfıdır.
+
+⇒ **Yapılan:** `prisma/kurulum-tabani.sql` (3.824 satır · **143 CREATE
+TABLE**) — şemanın tamamını boş bir DB'de kurar. **Yerel kanıt alındı:**
+boş DB'ye uygulandı → **143 public tablo** doğdu.
+⇒ Felaket kurtarma · yeni ortam · temiz CI **artık mümkün**; prod'a **hiç
+dokunulmadı**.
+
+🔒 **KAPI** `tests/ops/kurulum-tabani.test.ts` — **5 test · 2 mutasyon**
+(M1 tabandan bir tablo kaldır → kırmızı · M3 şemaya tabansız model ekle →
+**üç yerden** kırmızı). Ve kusurun kendisi **ölçülü** tutuluyor: *"23 model
+yaratıcısız"* iddiası bir teste bağlandı — sayı düşerse de artarsa da kapı
+kırmızı yanar, yani **bayat bir not olarak yaşayamaz**.
+
+🔴 **AÇIK KALAN (gizlenmiyor):** migration zinciri hâlâ tarihsel olarak
+kırık. Squash-baseline bir sonraki turun kalemi ve **ön koşulu ölçümdür**:
+klasörsüz `_prisma_migrations` satırlarıyla `migrate deploy` ne yapıyor?
+Bu, atılabilir bir DB'de sınanır — prod'da değil.
 ## 🥇 T10 İNŞA EDİLDİ — "SAYMA YOK" KURALI OYUNA GİRDİ (2026-08-30)
 
 > **The Reader:** *"Zihin eğitimini inşa ediyoruz işte; şınavları sorma amacın
