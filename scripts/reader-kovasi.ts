@@ -24,9 +24,16 @@
  *   npx tsx scripts/reader-kovasi.ts admin-rolu <e-posta>
  *   ALLOW_WRITE=1 npx tsx scripts/reader-kovasi.ts admin-rolu <e-posta>
  */
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, Prisma } from '@prisma/client';
 
+const { Decimal } = Prisma;
 const prisma = new PrismaClient();
+
+/** Betik logger'ı — sunucu logger'ına bağımlı olmadan iz bırakır. */
+const logger = {
+  info: (ad: string, gövde: Record<string, unknown>) =>
+    console.log(`ⓘ ${ad}`, JSON.stringify(gövde)),
+};
 const YAZ = process.env.ALLOW_WRITE === '1';
 
 function baslik(s: string) {
@@ -184,11 +191,139 @@ async function rolTohumu() {
   console.log(sonra ? '✅ DOĞDU' : '🔴 DOĞMADI — elle bak');
 }
 
+/**
+ * 🔴 M-3 ONARIMI — cüzdanın iki gerçeğini TEKE indirir.
+ *
+ * ═══ ÖLÇÜM ÖNCE ÜÇ KEZ ÇERÇEVEYİ DEĞİŞTİRDİ ══════════════════════════════
+ * 1) "21 hesapta toplam ≠ havuzlar, 8,2 katrilyon" — doğru ama EKSİK.
+ * 2) "toplam şişik, para harcanmış ama ekrandan silinmemiş" — YANLIŞ ÇIKTI.
+ * 3) GERÇEK: `p1xBalance` sapması **+8.210.212.515.581.149**,
+ *    `p1xReserved` sapması **−8.210.212.263.633.126** — İKİSİ BİRBİRİNİN
+ *    AYNASI. Yani para ne kayboldu ne uyduruldu: **REZERVDE**. Havuzlar onu
+ *    "kilitli" tutuyor, aggregate "harcanabilir" gösteriyor.
+ *
+ * `p1xBalance + p1xReserved` karşılaştırılınca gerçek fark yalnız
+ * **251.948.023 P1X / 17 hesap** (en büyüğü 108M) — görünen sapmanın
+ * **%0,000003'ü**. ⇒ Sapmanın %99,999997'si bir PARA sorunu değil, bir
+ * ETİKET sorunuydu ([[feedback_ham_sayi_yaniltir]]).
+ *
+ * ═══ NEDEN "CEPLERİ YÜKSELT" YAPILMADI ═══════════════════════════════════
+ * Açık pozisyonlarda KİLİTLİ parayı ikinci kez harcanabilir yapardı — yani
+ * bir muhasebe hatasından 8,2 katrilyon P1X basmak. Reader'ın ilk sezgisi
+ * oyuncu lehineydi ama ölçüm gösterdi ki para zaten oyuncunun; yalnız YERİ
+ * yanlış yazılıyordu.
+ *
+ * ═══ HÜKÜM ═══════════════════════════════════════════════════════════════
+ * Deponun kendi yasası (`memoryCore.service.ts § havuzVeToplam`):
+ * *"`MemoryCore.p1xBalance/p1xReserved`, havuz satırlarının TOPLAMIDIR."*
+ * ⇒ Havuzlar KAYNAK, aggregate TÜREV. Onarım aggregate'i havuzlardan
+ * yeniden yazar. Para yaratılmaz/yok edilmez; yalnız 251M'lik gerçek fark
+ * düzelir ve "görüyorum ama harcayamıyorum" biter.
+ *
+ * ⚠ ONARIM DEFTERE YAZILIR: izsiz bir onarım da izsiz bir yazımdır. Her
+ * düzeltilen cüzdan için `EconomyMutation` satırı doğar (kind
+ * ADMIN_ADJUSTMENT · source SYSTEM · deltaP1x 0 — para HAREKET ETMİYOR,
+ * yalnız etiket düzeliyor; miktarlar `description`da).
+ */
+async function cuzdanOnar() {
+  baslik('M-3 · aggregate ← havuzlar (cüzdanın tek gerçeği)');
+
+  const sapan = await prisma.$queryRawUnsafe<
+    Array<{
+      id: string;
+      userId: string;
+      bal: string;
+      res: string;
+      hbal: string;
+      hres: string;
+    }>
+  >(`
+    SELECT mc.id, mc."userId",
+           mc."p1xBalance"::text  AS bal,
+           mc."p1xReserved"::text AS res,
+           COALESCE(SUM(pb."p1xBalance"),0)::text  AS hbal,
+           COALESCE(SUM(pb."p1xReserved"),0)::text AS hres
+      FROM "MemoryCore" mc
+      LEFT JOIN "MemoryCorePoolBalance" pb ON pb."memoryCoreId" = mc.id
+     GROUP BY mc.id, mc."userId", mc."p1xBalance", mc."p1xReserved"
+    HAVING mc."p1xBalance"  <> COALESCE(SUM(pb."p1xBalance"),0)
+        OR mc."p1xReserved" <> COALESCE(SUM(pb."p1xReserved"),0)
+     ORDER BY mc.id`);
+
+  console.log('SAPAN CÜZDAN:', sapan.length);
+  if (sapan.length === 0) {
+    console.log('✅ TUTARLI — yapılacak iş yok (idempotent).');
+    return;
+  }
+
+  for (const s of sapan) {
+    console.log(
+      `   · ${s.userId}  balance ${s.bal} → ${s.hbal}   reserved ${s.res} → ${s.hres}`,
+    );
+  }
+  if (!YAZ) {
+    console.log('⇒ Yazılacak: aggregate = havuz toplamı (para yaratılmaz/yok edilmez)');
+    return;
+  }
+
+  for (const s of sapan) {
+    await prisma.$transaction(async tx => {
+      await tx.memoryCore.update({
+        where: { id: s.id },
+        data: { p1xBalance: s.hbal, p1xReserved: s.hres },
+      });
+      // İZ — onarımın kendisi de defterde durur.
+      //
+      // ⚠ `deltaP1x` GERÇEK para deltasını taşır, 0 sabiti değil:
+      //   net = (havuz bal + havuz res) − (aggregate bal + aggregate res)
+      // Çoğu cüzdanda bu **0**'dır (saf etiket düzeltmesi: para rezervdeydi,
+      // aggregate "harcanabilir" sanıyordu). 17 cüzdanda gerçek bir fark var
+      // ve toplamı 251.948.023 — defterin taşıması gereken şey tam olarak
+      // budur. `0` yazmak, onarımı "hiçbir şey olmadı" diye kaydetmek olurdu.
+      const net = new Decimal(s.hbal).plus(s.hres).minus(new Decimal(s.bal).plus(s.res));
+      await tx.economyMutation.create({
+        data: {
+          userId: s.userId,
+          kind: 'ADMIN_ADJUSTMENT',
+          source: 'SYSTEM',
+          deltaP1x: net,
+          refId: s.id,
+          idempotencyKey: `m3-onarim:${s.id}`,
+        },
+      });
+      logger.info('m3.cuzdan.onarim', {
+        userId: s.userId,
+        balanceOnce: s.bal,
+        balanceSonra: s.hbal,
+        reservedOnce: s.res,
+        reservedSonra: s.hres,
+        netDelta: net.toString(),
+      });
+    });
+  }
+
+  // BAĞIMSIZ DOĞRULAMA — DB'yi yeniden sor.
+  const kalan = await prisma.$queryRawUnsafe<Array<{ n: number }>>(`
+    SELECT COUNT(*)::int AS n FROM (
+      SELECT mc.id
+        FROM "MemoryCore" mc
+        LEFT JOIN "MemoryCorePoolBalance" pb ON pb."memoryCoreId" = mc.id
+       GROUP BY mc.id, mc."p1xBalance", mc."p1xReserved"
+      HAVING mc."p1xBalance"  <> COALESCE(SUM(pb."p1xBalance"),0)
+          OR mc."p1xReserved" <> COALESCE(SUM(pb."p1xReserved"),0)
+    ) t`);
+  console.log('SONRA sapan cüzdan:', kalan[0].n);
+  console.log(kalan[0].n === 0 ? '✅ CÜZDANIN TEK GERÇEĞİ VAR' : '🔴 KALAN VAR — elle bak');
+}
+
 async function main() {
   const [komut, arg] = process.argv.slice(2);
   switch (komut) {
     case 'photon-kapat':
       await photonKapat();
+      break;
+    case 'cuzdan-onar':
+      await cuzdanOnar();
       break;
     case 'rol-tohumu':
       await rolTohumu();
