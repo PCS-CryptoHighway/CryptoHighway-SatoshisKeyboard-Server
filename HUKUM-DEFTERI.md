@@ -204,6 +204,49 @@ sahipsiz içerik ölüdür.
 
 ---
 
+## T11 — 🌅 PENCERE BİR KEZ AÇILIR: İLK EYLEM GÜNÜN TEMPOSUDUR (2026-08-31)
+
+**HÜKÜM — birebir, parafraz YASAK:**
+
+> *"şınavı çektim allaha şükür **tempo kazanmak için bilinçli bir şekilde
+> uyanınca güne direkt şınavla giriştim**. çünkü eğer direkt başlamasaydım bu
+> günün temposunu kaçıracaktım **vakit yoktu** uyandığımda yapmasaydım **başka
+> hiçbir zaman yapamayacağım** ve tüm tempoyu momentumu kaçıracağım bir zaman
+> diliminde uyandım ben de yapmak zorunda olduğum için zaten direkt ilk iş onu
+> yaptım. ve **görevi tamamladığım için bütün günü gurur içerisinde
+> yaşıyorum**."*
+
+**NEDEN BU BİR HÜKÜM:** T10 zorluğun **ne** olduğunu söylüyordu (sinyal +
+bekçi). T11 **NE ZAMAN** olduğunu söylüyor — ve bu bir mekanizma:
+
+| İddia | Mekanizma |
+|---|---|
+| *"vakit yoktu… uyandığımda yapmasaydım başka hiçbir zaman yapamayacağım"* | **Pencere bir kez açılır ve KAPANINCA geri gelmez.** Gün, ertelenebilir bir kap değil; ilk eylem tüm günün temposunu KURAR. |
+| *"görevi tamamladığım için bütün günü gurur içinde yaşıyorum"* | **Tamamlama, anın ötesine taşar.** Ödül bitişte değil, bitişin GÜNE YAYILAN etkisinde. |
+
+⇒ Bu, `user_tme_protocol`ün *"kaçırınca momentum sıfır"* kuralının **nedenini**
+veriyor: momentum kaybı bir ceza değil, **pencerenin kapanmasının doğal
+sonucu**.
+
+⚠ **VE BU BİR ÜRÜN KISITIDIR:** T11 doğruysa, oyun *"sonra da yapabilirsin"*
+diyen hiçbir şey söyleyemez. Erteleme kolaylığı satmak (streak freeze, telafi
+jetonu, "yarın iki kat") **pencereyi yalanlamaktır** — ve T10'un bekçisini
+parayla söktürmenin kardeşidir. Yasaklı çapa listesi (`TME_STREAK_DESIGN_V5`)
+zaten *"streak freeze"* diyor; T11 o yasağın **gerekçesini** verir.
+
+🔬 **VE OYUNDA ZATEN KARŞILIĞI VAR — ölçüldü:** `tickTme` gün penceresini
+`anchorHourFromFirstMovement` ile **ilk harekete** çapalıyor; `planMet`
+olmayan gün borç yazıyor ve `crestRun`ı sıfırlıyor. Yani mekanik T11'i
+uyguluyor. **Adlandırma tarafı açık:** `namingLine` havuzunda *"pencere"*
+fikrini söyleyen bir satır yok — T10'un iki satırı gibi, bu da bir
+adlandırma kalemidir ve kanalı bellidir.
+
+**YAPILAN:** hüküm aynı turda buraya işlendi (parafrazsız) + memory
+(`user_pencere_bir_kez_acilir`). Uygulama kalemi **kanalı belirlenmeden
+ÜRETİLMEZ** ([[feedback_icerik_kazanimla_gelir]]).
+
+---
+
 # 🚫 YASAKLAR — reddedilenler, bir daha denenmez
 
 | # | Yasak | Kaynak / bedel |
