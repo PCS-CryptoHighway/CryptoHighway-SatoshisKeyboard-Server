@@ -39,7 +39,14 @@ import path from 'path';
 
 const KOK = process.cwd();
 const SEMA = path.join(KOK, 'prisma/schema.prisma');
-const TABAN = path.join(KOK, 'prisma/kurulum-tabani.sql');
+/**
+ * ⚠ TEK KAYNAK. Taban bir ara dosyada (`prisma/kurulum-tabani.sql`) da
+ * duruyordu; **kaldırıldı**. Aynı gerçeğin iki kopyası, bu deponun bugün
+ * üç ayrı yerde kapattığı kusur sınıfının ta kendisidir (Gold tier-2 ·
+ * cüzdanın iki defteri · tasarım-belgesi ↔ kod). Taban artık YALNIZ
+ * zincirin kendisinde yaşar.
+ */
+const TABAN = path.join(KOK, 'prisma/migrations/0_baseline/migration.sql');
 
 const sema = fs.readFileSync(SEMA, 'utf-8');
 const taban = fs.readFileSync(TABAN, 'utf-8');
@@ -89,15 +96,25 @@ describe('M-2 · sıfırdan kurulum tabanı', () => {
   });
 
   /**
-   * 🔒 KUSURUN KENDİSİ ÇİVİLENİYOR — bu iddia BİLEREK "eksik var" der.
+   * 🔒 ZİNCİR ARTIK TAM — ve TAM KALMAK ZORUNDA.
    *
-   * Migration zinciri bugün 23 modeli yaratmıyor. Bu satır o gerçeği ÖLÇER:
-   * sayı DÜŞERSE (biri zinciri onarmışsa) nöbet kırmızı yanar ve kayıt
-   * güncellenmeye zorlanır — yani "23" bayat bir not olarak yaşayamaz.
-   * ⚠ Sayı ARTARSA da kırmızı yanar: yeni bir model migration'sız doğmuş
-   * demektir.
+   * 🪞 BU İDDİA BİR KEZ DEĞİŞTİ VE DEĞİŞMESİ TASARIMDI. İlk yazımda
+   * `toBe(23)` diyordu: kusuru ÖLÇÜYORDU, çünkü zincir 23 modeli
+   * yaratmıyordu. Zincir aynı turda onarılınca kapı **kendiliğinden kırmızı
+   * yandı** (`Expected 23 · Received 0`) ve kaydı güncellemeye zorladı.
+   * ⇒ *"23"* bir yorumda yaşasaydı bugün hâlâ orada duruyor olurdu; bir
+   * TESTTE yaşadığı için **bayatlayamadı** ([[feedback_satir_referansi_curur]]).
+   *
+   * BUGÜNKÜ GERÇEK: `prisma/migrations/` yalnız `0_baseline` taşır ve o
+   * şemanın TAMAMINI yaratır. Kanıt yerel olarak alındı: boş DB'de
+   * `prisma migrate deploy` → *"All migrations have been successfully
+   * applied"* · 143 tablo (+`_prisma_migrations`) · şema↔DB farkı YOK
+   * (tek çıktı `CREATE SCHEMA IF NOT EXISTS "public"` boilerplate'i).
+   *
+   * ⚠ Eski 159 migration SİLİNMEDİ, `prisma/migrations-arsiv/`e TAŞINDI —
+   * tarih git'te ve diskte durur ([[feedback_transform_dont_delete]]).
    */
-  it('migration zincirinin kapsamı ÖLÇÜLÜ kalır (bugün: 23 model yaratıcısız)', () => {
+  it('🔴 migration zinciri ŞEMANIN TAMAMINI yaratır (eksik: 0)', () => {
     const dizin = path.join(KOK, 'prisma/migrations');
     const yaratilan = new Set<string>();
     for (const ad of fs.readdirSync(dizin)) {
@@ -108,8 +125,73 @@ describe('M-2 · sıfırdan kurulum tabanı', () => {
       let x: RegExpExecArray | null;
       while ((x = re.exec(sql))) yaratilan.add(x[1]);
     }
-    expect(yaratilan.size).toBeGreaterThan(100); // vakum: migration'lar okundu
-    const eksik = [...modelTablolari().values()].filter(t => !yaratilan.has(t));
-    expect(eksik.length).toBe(23);
+    expect(yaratilan.size).toBeGreaterThan(100); // vakum: zincir gerçekten okundu
+    const eksik = [...modelTablolari().entries()]
+      .filter(([, t]) => !yaratilan.has(t))
+      .map(([ad]) => ad);
+    expect(eksik).toEqual([]);
+  });
+
+  it('tarih SİLİNMEDİ — eski zincir arşivde duruyor', () => {
+    const arsiv = path.join(KOK, 'prisma/migrations-arsiv');
+    expect(fs.existsSync(arsiv)).toBe(true);
+    expect(fs.readdirSync(arsiv).length).toBeGreaterThan(100);
+  });
+
+  /**
+   * 🔴🔴 EN PAHALI KÖR NOKTA — ŞEMA BÜTÜN GERÇEK DEĞİLDİR.
+   *
+   * Taban `migrate diff --from-schema-datamodel` ile üretilir ve o araç SQL'i
+   * ŞEMADAN türetir. **Kısmi (WHERE'li) unique index şemada ifade edilemez**
+   * ⇒ üretilen tabanda YOKTUR. Squash'ın ilk turunda tam bu oldu: sıfırdan
+   * kurulan DB, iki CANLI para korumasından yoksun doğuyordu
+   * (`ActiveMission_mission_tek_acik_pozisyon` = çift pozisyon ·
+   * `Refund_purchase_tek_yururlukte` = çift iade).
+   *
+   * 🪞 Ve *"şema ↔ DB farkı yok"* kanıtım **şemaya göre** doğruydu — eksiği
+   * gören ben değil TAM SÜİT KAPISI oldu ([[feedback_vakum_basari]]).
+   * ⚠ İlk taramam da vakumdu: tek-satırlık `grep '...WHERE'`, `WHERE` alt
+   * satırda olduğu için **hiçbirini** bulamadı; 0 çıkması temizlik değil
+   * KÖRLÜKTÜ. Doğrusu ifadeleri noktalı virgülle bölmektir.
+   *
+   * Bu nöbet o kaybı YAPISAL olarak imkânsız kılar: arşivdeki her şemadışı
+   * artefakt tabanda da bulunmalı.
+   */
+  it('🔴 şemanın İFADE EDEMEDİĞİ her koruma tabanda da var', () => {
+    const arsiv = path.join(KOK, 'prisma/migrations-arsiv');
+    const desenler: Array<[string, RegExp]> = [
+      ['kısmi index', /CREATE\s+(?:UNIQUE\s+)?INDEX[\s\S]*?WHERE/i],
+      ['trigger', /CREATE\s+(?:OR REPLACE\s+)?TRIGGER/i],
+      ['function', /CREATE\s+(?:OR REPLACE\s+)?FUNCTION/i],
+      ['view', /CREATE\s+(?:OR REPLACE\s+)?VIEW/i],
+      ['extension', /CREATE\s+EXTENSION/i],
+    ];
+
+    /** Adlandırılmış artefaktın ADINI çeker (index adı vb.). */
+    const adCek = (ifade: string): string | null => {
+      const m = ifade.match(/CREATE\s+(?:UNIQUE\s+)?INDEX\s+"([^"]+)"/i);
+      return m ? m[1] : null;
+    };
+
+    const bulunanlar: string[] = [];
+    for (const d of fs.readdirSync(arsiv)) {
+      const dosya = path.join(arsiv, d, 'migration.sql');
+      if (!fs.existsSync(dosya)) continue;
+      // Yorumlar atılır, sonra İFADELERE bölünür — çok satırlı SQL tek satırlık
+      // bir regex'e sığmaz ve sığdırmaya çalışmak bu kusurun kendisiydi.
+      const temiz = fs.readFileSync(dosya, 'utf-8').replace(/--[^\n]*/g, '');
+      for (const ifade of temiz.split(';')) {
+        if (!desenler.some(([, re]) => re.test(ifade))) continue;
+        const ad = adCek(ifade);
+        if (ad) bulunanlar.push(ad);
+      }
+    }
+
+    // 🔴 VAKUM: tarama gerçekten bir şey buluyor mu? Bulmuyorsa "hepsi tabanda"
+    // iddiası boşluğa bakar — ilk denememde tam bu oldu.
+    expect(bulunanlar.length).toBeGreaterThan(0);
+
+    const eksik = bulunanlar.filter(ad => !taban.includes(`"${ad}"`));
+    expect(eksik).toEqual([]);
   });
 });

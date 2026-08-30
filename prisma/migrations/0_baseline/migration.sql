@@ -3822,3 +3822,37 @@ ALTER TABLE "ClashQueue" ADD CONSTRAINT "ClashQueue_userId_fkey" FOREIGN KEY ("u
 -- AddForeignKey
 ALTER TABLE "ClashRank" ADD CONSTRAINT "ClashRank_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
+
+-- ═══════════════════════════════════════════════════════════════════════════
+-- 🔴 PRISMA ŞEMASININ İFADE EDEMEDİĞİ KORUMALAR (2026-08-30, M-2 squash)
+--
+-- Taban `prisma migrate diff --from-schema-datamodel` ile üretildi ve o araç
+-- SQL'i ŞEMADAN türetir. Kısmi (WHERE'li) unique index şemada ifade EDİLEMEZ
+-- ⇒ üretilen tabanda YOKTULAR. Yani sıfırdan kurulan bir veritabanı, iki
+-- CANLI para korumasından yoksun doğardı.
+--
+-- 🪞 VE BUNU BEN GÖRMEDİM, KAPI GÖRDÜ. "Şema ↔ DB farkı yok" kanıtım
+-- şemaya göre doğruydu ama ŞEMA BÜTÜN GERÇEK DEĞİLDİ. Tam süit iki testi
+-- kırdı (tek-acik-pozisyon · geri-alinmis-iadeden-sonra-yeni-iade) ve
+-- eksiği o söyledi. Üstelik `20260829110000` migration'ının kendi yorumu
+-- bunu ÖNGÖRMÜŞTÜ: "test index'in gerçekten zorladığını ölçtüğü için
+-- sessizce kaybolamaz."
+--
+-- ⚠ Arşivin tamamı çok satırlı olarak tarandı (kısmi index · trigger ·
+-- function · view · extension): şemadışı artefakt TAM İKİ TANE, ikisi de
+-- aşağıda. (İlk taramam tek-satırlık grep'ti ve WHERE alt satırda olduğu
+-- için HİÇBİRİNİ bulamamıştı — sayının 0 çıkması temizlik değil KÖRLÜKTÜ.)
+-- ═══════════════════════════════════════════════════════════════════════════
+
+-- §9b-4 / K-16 — bir oyuncu, bir sembolde AYNI ANDA tek MISSION pozisyonu.
+-- Kapsam bilerek DAR: MARKETPLACE kaynaklı pozisyonlar meşru biçimde çoklu.
+CREATE UNIQUE INDEX "ActiveMission_mission_tek_acik_pozisyon"
+  ON "ActiveMission" ("userId", "symbol")
+  WHERE "status" = 'OPEN' AND "source" = 'MISSION';
+
+-- K-4 — bir satın alma için AYNI ANDA tek YÜRÜRLÜKTEKİ iade.
+-- Geri alınmış iade (`reversedAt` dolu) yeni bir iadeyi engellemez; şemanın
+-- kendi vaadini şemanın kısıtı çürütüyordu.
+CREATE UNIQUE INDEX "Refund_purchase_tek_yururlukte"
+  ON "Refund" ("purchaseId")
+  WHERE "reversedAt" IS NULL;

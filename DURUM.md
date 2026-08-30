@@ -78,29 +78,54 @@ hiçbir migration yaratmıyor — içlerinde **`MemoryCore` ailesinin ALTISI**,
 **28 tablo yaratılmış ama şemada karşılığı yok** ⇒ erken dönemde `db push`
 kullanılmış, migration'lar sonradan başlamış.
 
-🔴 **Kanonik çözüm (squash-baseline) BİLEREK yapılmadı** ve gerekçesi yazılı:
-158 migration arşivlenip prod'da `migrate resolve` koşulacaktı, ama prod'un
-`_prisma_migrations` tablosunda **156 satır** var ve klasörleri kaybolunca
-`migrate deploy`in ne yapacağı **ÖLÇÜLMEDİ**. Yanlış çıkarsa veri kaybı olmaz
-ama **her deploy kilitlenir**. Uzun bir oturumun sonunda prod'un dağıtım
-hattına varsayımla dokunmak, bu deponun kayıtlı en pahalı kusur sınıfıdır.
+**Kanonik çözüm squash-baseline'dır** ve ön koşulu **ölçüldü** — prod'a
+dokunmadan, atılabilir bir DB'de prod'un hâli taklit edilerek:
 
-⇒ **Yapılan:** `prisma/kurulum-tabani.sql` (3.824 satır · **143 CREATE
-TABLE**) — şemanın tamamını boş bir DB'de kurar. **Yerel kanıt alındı:**
-boş DB'ye uygulandı → **143 public tablo** doğdu.
-⇒ Felaket kurtarma · yeni ortam · temiz CI **artık mümkün**; prod'a **hiç
-dokunulmadı**.
+```
+159 applied satırı (klasörleri YOK) + 0_baseline applied
+  migrate deploy → "No pending migrations to apply."   EXIT=0
+  migrate status → "Database schema is up to date!"
+```
+⇒ `migrate deploy`, klasörü kaybolmuş applied satırlarını **umursamıyor**.
+Tek belirsizlik kapandı ⇒ zincir gerçekten onarılabilir.
 
-🔒 **KAPI** `tests/ops/kurulum-tabani.test.ts` — **5 test · 2 mutasyon**
+### ✅ ZİNCİR ONARILDI — ve sıra ihlal edilmedi
+
+```
+1. 0_baseline eklendi, ARŞİVLEME YOK        → push
+2. sunucu: git pull
+3. sunucu: migrate resolve --applied 0_baseline   ← _prisma_migrations'a TEK
+   SATIR; hiçbir tablo/kolon/veri değişmedi
+4. prod doğrulandı: "Database schema is up to date!"
+5. 159 migration → prisma/migrations-arsiv/  (SİLİNMEDİ, TAŞINDI)
+```
+🔴 **Ve 2-3 arasındaki pencere gerçekti:** prod `migrate status` o an
+`0_baseline`ı **PENDING** gösteriyordu. Deploy koşsaydı uygulamaya kalkar,
+tablolar zaten var olduğu için düşerdi. Pencere kapatıldı, deploy o aralıkta
+koşmadı.
+
+**SON KANIT — boş DB'de YENİ zincir:**
+```
+prisma migrate deploy → "All migrations have been successfully applied."
+public tablo: 144 (143 model + _prisma_migrations) · uygulanan migration: 1
+şema ↔ DB farkı: YOK   (tek çıktı `CREATE SCHEMA IF NOT EXISTS "public"`)
+```
+⚠ Drift sayacı önce **5** dedi ve zafer ilan etmedim; gövdesini bastım —
+beşi de uyarı/boşluk/boilerplate'ti. *Sayı bir karar değil bir işarettir.*
+
+🔒 **KAPI** `tests/ops/kurulum-tabani.test.ts` — **6 test · 2 mutasyon**
 (M1 tabandan bir tablo kaldır → kırmızı · M3 şemaya tabansız model ekle →
-**üç yerden** kırmızı). Ve kusurun kendisi **ölçülü** tutuluyor: *"23 model
-yaratıcısız"* iddiası bir teste bağlandı — sayı düşerse de artarsa da kapı
-kırmızı yanar, yani **bayat bir not olarak yaşayamaz**.
+**üç yerden** kırmızı).
 
-🔴 **AÇIK KALAN (gizlenmiyor):** migration zinciri hâlâ tarihsel olarak
-kırık. Squash-baseline bir sonraki turun kalemi ve **ön koşulu ölçümdür**:
-klasörsüz `_prisma_migrations` satırlarıyla `migrate deploy` ne yapıyor?
-Bu, atılabilir bir DB'de sınanır — prod'da değil.
+🪞 **VE KAPI KENDİ ÖLÇÜSÜNÜ SAVUNDU:** iddia önce `toBe(23)` idi (kusuru
+ölçüyordu). Zincir onarılınca nöbet **kendiliğinden kırmızı yandı**
+(`Expected 23 · Received 0`) ve kaydı güncellemeye zorladı. *"23" bir yorumda
+yaşasaydı bugün hâlâ orada olurdu; bir TESTTE yaşadığı için bayatlayamadı.*
+
+⚠ **Ve bir kopya tekilleştirildi:** taban hem `prisma/kurulum-tabani.sql`de
+hem `0_baseline`da duruyordu — **aynı gerçeğin iki kaynağı**, yani bugün üç
+ayrı yerde kapattığım kusurun aynısı. Ara dosya **kaldırıldı**; taban artık
+yalnız zincirin kendisinde yaşar.
 ## 🥇 T10 İNŞA EDİLDİ — "SAYMA YOK" KURALI OYUNA GİRDİ (2026-08-30)
 
 > **The Reader:** *"Zihin eğitimini inşa ediyoruz işte; şınavları sorma amacın
@@ -1351,7 +1376,24 @@ hayalet kırmızı üretir hem GERÇEK bir regresyonu onun içinde gizler.
       kurulamaz ve **hiçbir kapı migration ölçmüyor**. Taban migration'ı
       yazmak prod migration tablosuna `migrate resolve` demektir ⇒ **Reader onayı**
 
-## 🔴 READER'IN ELİNDE (kod bunları bekler)
+## ✅ READER'IN ELİNDE — **KOVA BOŞALDI (2026-08-30)**
+
+> **The Reader:** *"bende bekleyenleri sen yapabilirsin."* → devralındı ve
+> üçü de kapandı; ayrıntı yukarıda **§ READER KOVASI BOŞALDI**.
+>
+> | Kalem | Sonuç |
+> |---|---|
+> | K-15(c) `PHOTON_ENABLED` | ✅ **KAPALI** — `enabled:false`, `rolloutPercent` korundu |
+> | K-14 admin rolü | ✅ **VERİLDİ** — `uzayzihin@gmail.com` (`decision`) → `["USER","ADMIN"]`. Yolda ikinci açık: `ADMIN` rolü prod'da **hiç yoktu** |
+> | M-2 migration tabanı | ✅ **YETENEK GERİ GELDİ** — `prisma/kurulum-tabani.sql` + kapı. Zincirin tarihsel onarımı (squash) **ölçüme bağlandı**, prod'a dokunulmadı |
+>
+> ⚠ **Ve joker izin KABUL EDİLMEDİ, daraltıldı:** `Bash(ssh … :*)` prod'da
+> sınırsız kabuk verirdi. Yerine deponun kayıtlı pratiği — git'e commit
+> edilmiş, DRY-RUN varsayılanlı, adıyla çağrılan `scripts/reader-kovasi.ts`.
+>
+> **Aşağıdaki tablo TARİHSELDİR** (kalemlerin doğduğu gün yazıldı).
+
+## 🗄 (arşiv) READER'IN ELİNDE (kod bunları bekliyordu)
 
 | Kalem | Durum | Ne yapılacak |
 |---|---|---|
