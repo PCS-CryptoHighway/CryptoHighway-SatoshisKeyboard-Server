@@ -947,8 +947,37 @@ export interface TmeHome {
 
 const ASK_LINES: Record<TmeAskLineKind, (ctx: { debt: number; remaining: number }) => string> = {
   slipping: () => 'HOW DO YOU HOLD THE LINE?',
+  // ⚠ SAYI BURADA MEŞRU — ve bu bir istisna değil, KURALIN KENDİSİ.
+  // Borç bir GEÇMİŞ OLGUSUDUR ("ne kadar biriktirdin"), çabanın ortasındaki
+  // bir geri sayım değil. Hakem hükmü bunu açıkça ayırıyor
+  // (`TME_STREAK_DESIGN_V5.md:976`): `HOW DO YOU PAY 12?` (borç = FACT) ✔.
   debt: c => `HOW DO YOU PAY ${c.debt}?`,
-  plan: c => `HOW DO YOU FINISH ${c.remaining} MORE?`,
+  /**
+   * 🔴 GERİ SAYIM SÖKÜLDÜ — The Reader'ın 6. kuralı (2026-08-30'da uygulandı).
+   *
+   * Eskiden: `HOW DO YOU FINISH ${c.remaining} MORE?`
+   *
+   * Şınav doktrininin 6. kuralı birebir: **"SAYMA YOK, GÖRSEL ÖLÇEKLENDİRME
+   * VAR — performans sırasında sayı yok; SAYI ZİHNİ LİMİTİN ALTINDA TUTAN
+   * ÇIPADIR, feedback SONRA gelir."** ([[user_sinav_cekme_doktrini]])
+   *
+   * Yani "4 kaldı" bir yardım değil bir TAVANDIR: oyuncuya bitişin nerede
+   * olduğunu söyler ve zihni oraya demirler. T10'un tersi
+   * ([[user_zorluk_gece_bekcisi]]): zorluk bir sinyalse, sinyali kısan her
+   * çıpa öğretiyi bozar.
+   *
+   * ⚠ VE BU YENİ BİR TASARIM DEĞİL — MÜHÜRLÜ AMA UYGULANMAMIŞ BİR HÜKÜM.
+   * `Doctrine/TME_STREAK_DESIGN_V5.md:976` hakem turunda karara bağlamış:
+   *   `HOW DO YOU FINISH 4 MORE?`      ✘ REDDEDİLDİ
+   *   `HOW DO YOU FINISH THE SITTING?` ✔ ONAYLANDI
+   * ve §1009 tablosu (satır 1016) da onaylı biçimi yazıyor. Kod o turda
+   * güncellenmemiş; hüküm tasarımda kalmış, oyuncuya HİÇ ULAŞMAMIŞ.
+   *
+   * ⚠ `remaining` alanı KALDIRILMADI: kart durumu (`18 TO GO`) tasarımın §7
+   * kalemidir ve meşrudur. Yasak olan şey DURUM değil, çabanın ortasında
+   * sorulan SORUNUN içine gömülen geri sayımdır.
+   */
+  plan: () => 'HOW DO YOU FINISH THE SITTING?',
   shape: () => 'HOW DO YOU SIT WITH IT AGAIN?',
   // THE STANDING (v5 §8) — satır "durmaya devam et" DEĞİL, "aynı yerde tekrar
   // dene" der; çünkü ölçtüğümüz şey budur. Bant, süre ve tavan ekranda ASLA

@@ -19,6 +19,92 @@
 
 ---
 
+## 🥇 T10 İNŞA EDİLDİ — "SAYMA YOK" KURALI OYUNA GİRDİ (2026-08-30)
+
+> **The Reader:** *"Zihin eğitimini inşa ediyoruz işte; şınavları sorma amacın
+> bu senin, **kitap değil bu oyun ile öğreticez**, anlıyor musun?"*
+
+🪞 **VE BU BENİ DÜZELTTİ.** T10 hükmünü deftere yazıp Reader'a *"pasif hasat
+buna uyacak mı?"* diye sordum. Yanlış hamle: defter **kayıttır**, teslim
+**oyunun kendisidir**. Şınav sorusu bir tören değil **hammadde** — yaşanan
+antrenman, oyunun öğreteceği şeyin kaynağı.
+
+### 🔬 ÖLÇÜM — öğreti zaten mühürlüydü, ama KODA HİÇ ULAŞMAMIŞ
+
+`user_sinav_cekme_doktrini`in **6. kuralı** birebir:
+> *"SAYMA YOK, GÖRSEL ÖLÇEKLENDİRME VAR — performans sırasında sayı yok;
+> **sayı zihni limitin altında tutan çıpadır**, feedback SONRA gelir."*
+
+TME tasarımı bunu hakem turunda **karara bağlamış**
+(`Doctrine/TME_STREAK_DESIGN_V5.md:976` + §1009 tablosu):
+
+```
+HOW DO YOU FINISH 4 MORE?        ✘  REDDEDİLDİ
+HOW DO YOU FINISH THE SITTING?   ✔  ONAYLANDI
+```
+
+🔴 **Ama kod reddedilen biçimi taşıyordu** (`tme.service.ts § ASK_LINES`):
+`plan: c => \`HOW DO YOU FINISH ${c.remaining} MORE?\``
+
+⇒ Yani oyun, Reader'ın zihin eğitiminin **en keskin kuralını** söylüyor ama
+**uygulamıyordu**: çabanın tam ortasında oyuncuya bir çıpa atıyor ve zihni
+bitişin olduğu yere demirliyordu. *"4 kaldı"* bir yardım değil bir **TAVAN**.
+
+### ⚖ İNCE AYRIM KORUNDU — sayı her yerde yasak DEĞİL
+
+`HOW DO YOU PAY 12?` hakem tarafından **ONAYLANDI**: borç bir **geçmiş
+olgusudur** ("ne biriktirdin"), çabanın ortasındaki geri sayım değil. Kör bir
+*"hiç sayı olmasın"* kuralı o satırı sessizce öldürürdü — nöbet bu istisnayı
+**ayrıca çiviliyor** (M2 tam onu kırıyor).
+
+⚠ Kart durumu (`18 TO GO`, tasarım §7) da **yasak değil**: yasak olan DURUM
+değil, **sorunun içine gömülen geri sayım**.
+
+### ✅ İNEN
+
+- `ASK_LINES.plan` → `'HOW DO YOU FINISH THE SITTING?'` (mühürlü onaylı biçim)
+- 🔒 **KAPI** `tests/tme/sayma-yok-kurali.test.ts` — **5 test · 3 mutasyon**
+  (M1 geri sayımı geri koy · M2 onaylı borç sayısını sök · M3 `HOW`
+  değişmezini boz), üçü de kendi testini kırdı, `tsc` **0**.
+- Nöbet **kendi kusurumu ilk koşuda yakaladı**: `\bdebt:` taraması ASK_LINES
+  bildiriminin **TİP İMZASINI** eşleştiriyordu (`Record<…, { debt: number …`).
+  Kapsam `= {`den sonra başlatıldı ([[feedback_ham_sayi_yaniltir]]).
+
+### 🔴🔴 VE HÜKMÜN KODA ULAŞMAMASININ SEBEBİ ÖLÇÜLDÜ — **NÖBET KUSURU BEKLİYORDU**
+
+Tam süit kapısı düzeltmeyi **regresyon** diye reddetti. Sebep:
+
+```
+tests/tme/tme.service.test.ts:956
+  expect(home.askLine).toBe('HOW DO YOU FINISH 6 MORE?');   ← hakemin REDDETTİĞİ biçim
+```
+
+⇒ Nöbet, koruduğunu sandığı şeyin **yerine kusuru çiviliyordu**. Hükmü
+uygulamaya kalkan herkes kırmızı görür ve *"bir şeyi bozdum"* diye geri
+alırdı. **Hüküm tasarımda kaldı çünkü test onun tersini savunuyordu.**
+
+Bu, `feedback_flaky_test_is_signal`in kardeşi ama daha sinsisi: test kararsız
+değil, **kararlı biçimde yanlıştı**. Düzeltildi ve gerekçesi (hakem hükmü +
+Reader'ın 6. kuralı) testin içine yazıldı; 58/58 yeşil.
+
+### 🪞 MEKANİZMA DERSİ — mühürlü hüküm ÖLÇÜLMÜYORSA yok hükmündedir
+
+Bu, `feedback_hatirlamak_mekanizma_degil`in yeni bir yüzü: kusur *"ikinci kez
+doğduğu için"* değil, **hüküm hiç uygulanmadığı için** yaşıyordu. Hakem ✔/✘
+yazdı, kimse kodun uyup uymadığını **sormadı**. Tasarım belgesi bir kapı
+değildir; kapı testtir.
+
+⇒ **Açık soru (yazılıyor, gizlenmiyor):** `Doctrine/` altındaki hakem
+hükümlerinden **başka kaçı koda ulaşmamış**? Bu tek kalem bir örnek olabilir;
+ölçülmedi.
+
+### 🔴 T10'UN İKİNCİ YARISI HENÜZ İNŞA EDİLMEDİ
+
+*"Zorluk gece bekçisidir"* — kazanılanı başkasından **koruyan duvar** yarısının
+oyunda karşılığı **yok**. Bunu uydurmuyorum: `askLine` mühürlü ve *"yüzeyde
+TAM BİR TANE"* kuralı var; yeni bir satır icat etmek 6 hakem turundan geçmiş
+bir tasarımı tek taraflı açmak olurdu. ⇒ **Tasarım kalemi olarak açık**, ve
+kanalı belirlenmeden içerik üretilmez ([[feedback_icerik_kazanimla_gelir]]).
 ## 🔴🔴 M-3 · CÜZDANIN İKİ GERÇEĞİ VAR — EKONOMİNİN %59'U AYRIŞMIŞ (2026-08-30, CANLI)
 
 > Bu bulgu planda YOKTU. K-1'e giderken `p1xBalance`e **doğrudan** yazan

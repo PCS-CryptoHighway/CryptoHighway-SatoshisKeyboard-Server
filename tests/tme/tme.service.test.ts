@@ -953,7 +953,21 @@ describe('tme — getTmeHome kompozisyonu (askLine / forecast / taban 1)', () =>
 
     let home = await getTmeHome(u, inside);
     expect(home.askKind).toBe('plan');
-    expect(home.askLine).toBe('HOW DO YOU FINISH 6 MORE?');
+    // 🥇 KURAL 6 — "SAYMA YOK" (düzeltildi 2026-08-30).
+    //
+    // Bu satır eskiden `'HOW DO YOU FINISH 6 MORE?'` bekliyordu — yani hakemin
+    // AÇIKÇA REDDETTİĞİ biçimi çiviliyordu (`TME_STREAK_DESIGN_V5.md:976`:
+    // `HOW DO YOU FINISH 4 MORE?` ✘ → `HOW DO YOU FINISH THE SITTING?` ✔).
+    //
+    // 🔴 VE HÜKMÜN KODA ULAŞMAMASININ SEBEBİ TAM OLARAK BUYDU: nöbet yanlış
+    // biçimi tutuyordu, dolayısıyla düzeltmeye kalkan herkes bir "regresyon"
+    // görürdü. Kapı, koruduğunu sandığı şeyin YERİNE kusuru bekliyordu.
+    //
+    // Gerekçe The Reader'ın kendi 6. kuralı: *"performans sırasında sayı yok;
+    // SAYI ZİHNİ LİMİTİN ALTINDA TUTAN ÇIPADIR"* ([[user_sinav_cekme_doktrini]]).
+    // ⚠ `remaining` alanı KALDIRILMADI (aşağıda hâlâ ölçülüyor) — yasak olan
+    // DURUM değil, sorunun İÇİNE gömülen geri sayımdır.
+    expect(home.askLine).toBe('HOW DO YOU FINISH THE SITTING?');
 
     // hacim tam, şekil eksik → shape
     await tickTme(u, M, { volume: 5, crestSteps: 1 }, inside);
