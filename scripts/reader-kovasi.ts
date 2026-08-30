@@ -139,11 +139,59 @@ async function adminRolu(eposta: string) {
   console.log(adlar.includes('ADMIN') ? '✅ VERİLDİ' : '🔴 VERİLMEDİ — elle bak');
 }
 
+/**
+ * `ADMIN` rolünü prod'da DOĞURUR — yalnız o satırı.
+ *
+ * GEREKÇE (ölçüldü 2026-08-30): K-14'ün kod yarısı rolü `role.seed.json`a
+ * ekledi ama **prod'da `npm run seed` hiç koşmamış** ⇒ `Role` tablosunda
+ * `ADMIN` YOK ve rol atanamıyor.
+ *
+ * ⚠ NEDEN TAM SEED DEĞİL: `npm run seed` onlarca tabloya dokunur. Bir rol
+ * satırı için prod'da tam tohum koşturmak, ihtiyaç duyulan yazımın kapsamını
+ * gereksizce genişletir. Bu komut TEK satır yazar ve idempotenttir.
+ *
+ * ⚠ `id` tohumdaki değerle AYNI (`role-admin`): bir gün tam seed koşarsa
+ * `upsert` aynı satıra düşer, ikinci bir ADMIN rolü doğmaz.
+ */
+async function rolTohumu() {
+  baslik('ADMIN rolü → tohumla (tek satır)');
+
+  const once = await prisma.role.findFirst({
+    where: { name: 'ADMIN' },
+    select: { id: true, name: true, status: true },
+  });
+  console.log('ÖNCE :', once ? JSON.stringify(once) : 'YOK');
+
+  if (once) {
+    console.log('✅ ZATEN VAR — yapılacak iş yok (idempotent).');
+    return;
+  }
+  if (!YAZ) {
+    console.log("⇒ Yazılacak: Role { id: 'role-admin', name: 'ADMIN', status: 'ACTIVE' }");
+    return;
+  }
+
+  await prisma.role.create({
+    data: { id: 'role-admin', name: 'ADMIN', status: 'ACTIVE' },
+  });
+
+  // BAĞIMSIZ DOĞRULAMA — DB'yi yeniden sor.
+  const sonra = await prisma.role.findFirst({
+    where: { name: 'ADMIN' },
+    select: { id: true, name: true, status: true },
+  });
+  console.log('SONRA:', sonra ? JSON.stringify(sonra) : 'YOK');
+  console.log(sonra ? '✅ DOĞDU' : '🔴 DOĞMADI — elle bak');
+}
+
 async function main() {
   const [komut, arg] = process.argv.slice(2);
   switch (komut) {
     case 'photon-kapat':
       await photonKapat();
+      break;
+    case 'rol-tohumu':
+      await rolTohumu();
       break;
     case 'admin-rolu':
       if (!arg) {
@@ -154,7 +202,7 @@ async function main() {
       await adminRolu(arg);
       break;
     default:
-      console.log('Komutlar: photon-kapat | admin-rolu <e-posta>');
+      console.log('Komutlar: photon-kapat | rol-tohumu | admin-rolu <e-posta>');
       process.exitCode = 1;
   }
 }
