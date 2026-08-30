@@ -1,6 +1,6 @@
 import prisma from '../../core/config/db';
-import { Decimal } from '@prisma/client/runtime/library';
 import logger from '../../core/config/logger';
+import { applyMutationTx } from '../memoryCore/economy.service';
 
 const MAX_OFFLINE_HOURS = 12;
 const P1X_PER_HOUR = 1_500_000;
@@ -30,6 +30,49 @@ const RATE_META = {
   maxHours: MAX_OFFLINE_HOURS,
 } as const;
 
+/**
+ * 🔴 M-3 — BU MODÜL CÜZDANI İKİYE BÖLÜYORDU (düzeltildi 2026-08-30).
+ *
+ * ═══ ÖLÇÜLEN GERÇEK ═══════════════════════════════════════════════════════
+ * Eski kod bakiyeyi DOĞRUDAN yazıyordu:
+ *
+ *     data: { p1xBalance: { increment: amount }, lastTycoonClaimAt: now }
+ *
+ * Ama `MemoryCore.p1xBalance` bağımsız bir sayı DEĞİL — deponun kendi
+ * cümlesiyle (`memoryCore.service.ts § havuzVeToplam`) **havuz satırlarının
+ * TOPLAMIDIR**, ve o dosya kusurun *"İKİNCİ KEZ"* doğduğunu yazıyor.
+ * Burada ÜÇÜNCÜ kez doğmuştu: toplam artıyor, `MemoryCorePoolBalance`
+ * hiç artmıyordu.
+ *
+ * 🔴 Ve bu bir muhasebe süsü değil, **SESSİZ KAYIP**: harcama yolu
+ * (`withdrawFromPool` → `lockPoolBalance` → `runRules('memoryCore.withdraw')`)
+ * bakiyeyi **HAVUZDAN** okur. Yani oyuncu buradan gelen P1X'i **görüyor ama
+ * harcayamıyordu** — ekranda duruyor, harcamada "yetersiz" diyor. Hiçbir log
+ * kırmızı yanmıyor, hiçbir test kırılmıyordu.
+ *
+ * PROD ÖLÇÜMÜ (2026-08-30, salt-okur): 74 hesabın **21'inde** toplam ≠ havuz
+ * toplamı; sapmanın tamamı **8,2 katrilyon P1X = ekonominin %58,9'u**; yön
+ * **21/21 tek taraflı** (toplam > havuzlar). Tycoon claim eden **4 hesabın
+ * 4'ünde de** sapma var ve **sapmasız tek bir tycoon hesabı yok** ⇒ bu modül
+ * kanıtlanmış bir musluktu. (17 hesap tycoon'a hiç dokunmadan sapmış ⇒ ikinci
+ * bir yazıcı daha var; o ayrı kalem — bkz. `DURUM.md § M-3`.)
+ *
+ * ⇒ Para artık **TEK KAPIDAN** geçiyor: `applyMutationTx` havuzu ve toplamı
+ * aynı hamlede yazar (`havuzVeToplam`), defter satırını (`EconomyMutation`)
+ * doğurur ve `idempotencyKey` ile DB seviyesinde replay koruması kurar.
+ *
+ * ⚠ ÇİFT-CLAIM KORUMASI SÖKÜLMEDİ, ÖNE ALINDI: pencere sahiplenmesi artık
+ * transaction'ın **İLK yazısı** ve para ondan SONRA hareket ediyor
+ * (sahiplenme-ilk deseni — `mergefall.finishMergefall` · §9b-1 emsali).
+ * Eskiden bakiye ile zaman damgası aynı `updateMany`de yazılıyordu; koruma
+ * çalışıyordu ama parayı fasadın DIŞINDA tutuyordu.
+ *
+ * ⚠ HAVUZ **MAIN** SEÇİLDİ, varsayılan `ACTIVITY` değil. Sebep: eski davranış
+ * parayı doğrudan GENEL TOPLAMA yazıyordu ve harcama yolunun yedeği MAIN'dir
+ * (`withdrawFromPool` → `pool !== 'MAIN'` ise MAIN'e düşer). Varsayılana
+ * bırakmak, oyuncunun parasını harcayamadığı bir havuza koyma riski taşırdı —
+ * yani düzeltme kusurun kendisini tekrarlardı.
+ */
 export const claimPassiveHarvest = async (userId: string) => {
   const now = new Date();
 
@@ -48,20 +91,33 @@ export const claimPassiveHarvest = async (userId: string) => {
       return { claimed: false, amount: '0', offlineHours: 0, ...RATE_META };
     }
 
-    const amount = new Decimal(Math.floor(offlineHours * P1X_PER_HOUR));
+    const amount = Math.floor(offlineHours * P1X_PER_HOUR);
 
-    // Atomik + optimistic guard: baseline (lastTycoonClaimAt) hâlâ okunduğu değerdeyse
-    // bakiyeyi artır VE lastTycoonClaimAt'i now'a çek. Eşzamanlı ikinci claim 0 satır
-    // günceller → no-op (double-claim engeli).
-    const updated = await tx.memoryCore.updateMany({
+    // 1) PENCEREYİ SAHİPLEN — transaction'ın İLK yazısı, para HENÜZ hareket etmez.
+    // Optimistic guard: baseline hâlâ okunduğu değerdeyse zaman damgasını ilerlet.
+    // Eşzamanlı ikinci claim 0 satır günceller → no-op (çift-claim engeli).
+    const claimed = await tx.memoryCore.updateMany({
       where: { userId, lastTycoonClaimAt: memoryCore.lastTycoonClaimAt },
-      data: { p1xBalance: { increment: amount }, lastTycoonClaimAt: now },
+      data: { lastTycoonClaimAt: now },
     });
 
-    if (updated.count === 0) {
+    if (claimed.count === 0) {
       logger.warn('[Tycoon] concurrent claim ignored', { userId });
       return { claimed: false, amount: '0', offlineHours: 0, ...RATE_META };
     }
+
+    // 2) PARA TEK KAPIDAN — havuz + toplam + defter + idempotency birlikte.
+    // Anahtar PENCEREYE çapalı (baseline), çağrı sayısına değil: aynı pencere
+    // için ikinci bir istek DB seviyesinde de reddedilir.
+    await applyMutationTx(tx, {
+      userId,
+      kind: 'LFA_HARVEST',
+      source: 'GAMEPLAY',
+      deltaP1x: amount,
+      pool: 'MAIN',
+      idempotencyKey: `tycoon:${userId}:${baseline.toISOString()}`,
+      description: 'Pasif hasat (v3-tycoon overload)',
+    });
 
     logger.info('[Tycoon] passive harvest claimed', {
       userId,

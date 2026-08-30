@@ -28,6 +28,7 @@
  * DOĞRU değerde olduğunu değil (1.5M/saat bir tasarım kararıdır).
  */
 import { claimPassiveHarvest } from '../../src/features/v3-tycoon/tycoon.service';
+import { createMemoryCore } from '../../src/features/memoryCore/memoryCore.service';
 import prisma from '../../src/core/config/db';
 import { resetDatabase } from '../utils/resetDatabase';
 import { seed } from '../seed/seed.start';
@@ -39,11 +40,18 @@ beforeAll(async () => {
   await seed();
   const u = await prisma.user.findFirstOrThrow();
   userId = u.id;
-  await prisma.memoryCore.upsert({
-    where: { userId },
-    update: {},
-    create: { userId },
-  });
+  // 🔴 FIXTURE SADAKATİ (2026-08-30): burada eskiden `prisma.memoryCore.upsert`
+  // vardı ve **gerçek oyuncunun asla göremeyeceği** bir cüzdan üretiyordu —
+  // `MemoryCorePoolBalance` satırları OLMAYAN bir MemoryCore. Oysa kanonik
+  // yaratıcı `createMemoryCore` dört havuzu da doğurur (`ALL_POOLS.map`), ve
+  // prod ölçümü bunu doğruluyor: 74 cüzdanın 74'ünde tam 4 havuz satırı var.
+  //
+  // Sadakatsiz fixture bir kusuru GİZLEMEZ, UYDURUR: M-3 düzeltmesi parayı
+  // ekonomi fasadından geçirince (`applyMutationTx` → `lockPoolBalance`) bu
+  // test *"Pool balance not found: MAIN"* ile kırıldı — üretimde imkânsız bir
+  // hâl yüzünden ([[feedback_nobet_sadakati]]). Nöbet GEVŞETİLMEDİ; fixture
+  // gerçek doğum yoluna bağlandı.
+  await createMemoryCore(userId);
 }, 90000);
 
 /** Üç dönüşün de taşıması gereken şekil. */

@@ -19,6 +19,84 @@
 
 ---
 
+## 🔴🔴 M-3 · CÜZDANIN İKİ GERÇEĞİ VAR — EKONOMİNİN %59'U AYRIŞMIŞ (2026-08-30, CANLI)
+
+> Bu bulgu planda YOKTU. K-1'e giderken `p1xBalance`e **doğrudan** yazan
+> modülleri sayarken çıktı — ve K-1'in önüne geçti, çünkü K-1 karanlık (404),
+> bu **canlı**.
+
+### 🔬 İNVARYANT DEPONUN KENDİ SÖZÜ (ve üçüncü kez çiğnenmiş)
+
+`memoryCore.service.ts:165` birebir şöyle diyor:
+
+> *"HAVUZ + TOPLAM TEK HAMLEDE — dual-write artık UNUTULAMAZ (2026-08-29).*
+> ***KUSUR İKİNCİ KEZ DOĞDU.** `MemoryCore.p1xBalance`, havuz satırlarının
+> **TOPLAMIDIR**."*
+
+Yani kural yazılı ve iki kez düzeltilmiş. **Üçüncü kez doğmuş** — ve
+[[feedback_hatirlamak_mekanizma_degil]]'in tanımı bu: *kusur ikinci kez
+doğduysa ilk çözüm bir YORUMDU.* Burada ilk iki çözüm de yorumdu; ortada
+**hiçbir kapı** yok.
+
+### 📊 PROD ÖLÇÜMÜ (salt-okur)
+
+```
+toplam MemoryCore   : 74
+sapan hesap         : 21   (%28)   ·   hepsinin havuz satırı VAR (boş-join değil)
+yön                 : 21/21 "toplam > havuzlar"  ·  TERSİ 0     ← tek yönlü imza
+ekonominin tamamı   : 13.950.148.626.058.929 P1X
+sapmanın tamamı     :  8.210.212.515.581.149 P1X   ⇒  %58,9
+en büyük tek sapma  :  4.503.798.418.055.691 P1X
+```
+
+### 🔴 NEDEN BU BİR **SESSİZ KAYIP** (ağırlık 1)
+
+Cüzdanın iki ayrı okuyucusu var ve **farklı kaynaklara** bakıyorlar:
+
+| Yol | Kaynak |
+|---|---|
+| `withdrawFromPool` → `lockPoolBalance` → `runRules('memoryCore.withdraw')` | **HAVUZ** ← **harcama buna bakıyor** |
+| `p1xelScore.service.ts:71` `poolBalances.reduce(...)` | HAVUZ |
+| `p1xelScore.service.ts:203` `memoryCoreData.p1xBalance` | TOPLAM |
+| `daily-challenge.service.ts:394` `memoryCore.p1xBalance` | TOPLAM |
+
+⇒ Sapan hesaplarda oyuncu **gördüğü P1X'i harcayamaz** — bakiye ekranda
+duruyor, harcamada *"yetersiz"* diyor. Hiçbir log kırmızı yanmıyor, hiçbir
+test kırılmıyor: yanlışın şekli doğrunun şekliyle aynı.
+
+### 🎯 ATIF — ÖLÇÜLDÜ, ve tycoon TEK SUÇLU DEĞİL
+
+| tycoon claim | sapma | hesap |
+|---|---|---|
+| yok | yok | 53 |
+| yok | **var** | **17** |
+| **var** | **var** | **4** |
+
+**`v3-tycoon` kanıtlanmış bir musluk:** claim eden 4 hesabın 4'ünde de sapma
+var, **sapmasız tek bir tycoon hesabı yok**. Modül `p1xBalance`i DOĞRUDAN
+artırıyor (`tycoon.service.ts:58`), `havuzVeToplam`ı hiç kullanmıyor — ve
+uç **`LFA_ONLY_LAUNCH` kapısının DIŞINDA** (`app.ts:372`), yani **canlı**.
+Ölçek: `1.500.000/saat × 12 saat = claim başına 18.000.000 P1X`.
+
+⚠ **Ama 17 hesap tycoon'a hiç dokunmadan sapmış** ⇒ ikinci bir yazıcı var.
+En güçlü hipotez (**iddia değil, hipotez**): `memoryCore.service.ts:165`'in
+kendi anlattığı, **zaten düzeltilmiş** `forceWithDrawFunds` kusuru
+(*"YALNIZCA pool balance'ı düşürüyordu → aggregate ile desync"*). Yönü
+birebir bugünkü imzayı verir. ⇒ **Kod düzeltildi, VERİ hiç onarılmadı.**
+
+### ⚖ İKİYE AYRILIYOR — biri bende, biri Reader'da
+
+**(a) KANAMAYI DURDUR — BENDE.** `v3-tycoon` fasada bağlanır
+(`applyMutationTx`), ve invaryant bir **KAPIYA** çivilenir: hiçbir modül
+`memoryCore.p1xBalance`e doğrudan yazamaz. Üçüncü kez doğan bir kusurun
+dördüncüsünü yorum engellemez.
+
+**(b) VERİYİ ONAR — READER İZNİ.** 8,2 katrilyonluk sapmanın yönü bir
+**ekonomi kararıdır** ve iki seçeneği var:
+- havuzları toplama YÜKSELT ⇒ oyuncu gördüğünü harcar (oyuncu lehine)
+- toplamı havuzlara İNDİR ⇒ ekranda görülen sayı düşer (oyuncu aleyhine)
+⚠ Karar ölçümün, izin Reader'ın — ve **(a) inmeden (b) yapılmaz**, yoksa
+onarılan veri aynı gün yeniden bozulur.
 ## 🚀 TESLİM KAPISI AÇILDI — 44 COMMIT `main`E İNDİ (2026-08-30)
 
 > **The Reader:** *"e madem öyle sana ben tüm izinleri verdim neden yapmıyorsun ki"*
