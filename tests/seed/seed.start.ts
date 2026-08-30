@@ -67,7 +67,59 @@ export async function seed() {
     // ⚠ SİLİNİR, ADI GÜNCELLENMEZ: alt seed'ler (`rolePermission`/`userRole`)
     // SABİT id'lere bağlı, yani kimlik ID'dir. Yabancı id'li satırı yaşatmak
     // o bağları kıracaktı.
-    await prisma.role.deleteMany({ where: { name: role.name, id: { not: role.id } } });
+    //
+    // 🔴 ÖNCE BAĞLAR TAŞINIR — yoksa SİLME DÜŞER (2026-08-31'de ölçüldü).
+    //
+    // `UserRole.roleId` ve `RolePermission.roleId` **`onDelete: Cascade`**
+    // taşıyor ⇒ onlar silmeyi engellemez. Ama `SubscriptionPlan
+    // .roleToAssignId` şemada **`onDelete` TAŞIMIYOR** ⇒ varsayılan
+    // `Restrict`. Yani başka bir süit aynı ADLA farklı id'li bir rol yaratıp
+    // ona bir plan bağladıysa, buradaki `deleteMany`
+    // *"Foreign key constraint violated: SubscriptionPlan_roleToAssignId_fkey"*
+    // ile PATLAR — ve patlama `seed()` içinde olduğu için çağıran süitin
+    // `beforeAll`ı düşer, yani o dosyanın TÜM testleri kırmızı olur.
+    //
+    // 🪞 Bu, "flaky test" diye geçiştirilebilecek bir şeydi ve bir deploy'u
+    // durdurdu: tam süit yeşil · KIRMIZI · yeşil verdi, izolasyonda 4/4
+    // yeşildi. Kararsız DEĞİLDİ — **süit sırasına deterministik olarak
+    // bağlıydı** ([[feedback_flaky_test_is_signal]]: kararsızlığı erteleme,
+    // dağılımını ölç). Kırmızı 15, taban 11 — fark tam **4**, yani bu
+    // dosyanın test sayısı.
+    //
+    // ⇒ Plan, "ADI X olan rol"e bağlanmak ister; kanonik satır `role.id`dir.
+    // Bağ oraya TAŞINIR, sonra yabancı satır silinir. (Yeniden yönlendirme
+    // güvenli: `SubscriptionPlan.roleToAssignId` üzerinde unique kısıt YOK.)
+    // ⚠ SIRA ZORUNLU — ve ilk yazımım YANLIŞTI: `Role.name` **@unique**.
+    // Yabancı satır DURURKEN kanonik satırı yaratmak unique ihlali verir.
+    // Bu yüzden önce yabancının ADI serbest bırakılır, sonra kanonik doğar,
+    // sonra bağlar taşınır, en son yabancı silinir.
+    const yabanci = await prisma.role.findMany({
+      where: { name: role.name, id: { not: role.id } },
+      select: { id: true },
+    });
+    if (yabanci.length > 0) {
+      // 1) Adı serbest bırak (geçici, çakışmaz).
+      for (const y of yabanci) {
+        await prisma.role.update({
+          where: { id: y.id },
+          data: { name: `${role.name}__eski_${y.id}` },
+        });
+      }
+      // 2) Kanonik satır doğar — taşımanın hedefi VAR OLMALI.
+      await prisma.role.upsert({
+        where: { id: role.id },
+        update: {},
+        create: { id: role.id, name: role.name, status: role.status },
+      });
+      // 3) Bağları taşı (unique kısıt YOK, güvenli).
+      await prisma.subscriptionPlan.updateMany({
+        where: { roleToAssignId: { in: yabanci.map(r => r.id) } },
+        data: { roleToAssignId: role.id },
+      });
+    }
+    await prisma.role.deleteMany({
+      where: { id: { in: yabanci.map(r => r.id) } },
+    });
     await prisma.role.upsert({
       where: { id: role.id },
       update: {},
