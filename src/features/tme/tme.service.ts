@@ -1180,12 +1180,49 @@ export async function getTmeHome(userId: string, now: Date = new Date()): Promis
   const pace = await recentPace(userId, dayKey);
   const evidence = await readEvidence(userId);
 
+  /**
+   * 🥇 T10 — ZORLUK BİR ENGEL DEĞİL, BEKÇİDİR (The Reader, 2026-08-30).
+   *
+   * Reader'ın birebir cümlesi: *"zor geliyor ağır geliyor motive kalmakta
+   * zorlanıyorum … **bu işe yarayacağı anlamına gelir**"* ve *"**zorluk
+   * istediğim şeyin gece bekçisi gibi, istediğim şeyi diğerlerinden koruyan
+   * tek şey zorluk**"* ([[user_zorluk_gece_bekcisi]] · `HUKUM-DEFTERI § T10`).
+   *
+   * ═══ NEDEN BURAYA, NEDEN YENİ BİR YÜZEY DEĞİL ════════════════════════════
+   * `askLine` mühürlü: yüzeyde TAM BİR TANE, hep `HOW` ile başlar, acıya göre
+   * öncelikli. Oraya bir şey eklemek 6 hakem turundan geçmiş bir tasarımı tek
+   * taraflı açmak olurdu. `namingLine` ise tasarımın **adlandırma sesi**dir:
+   * *"deneyimden SONRA isimlendirir · günde en fazla 1 · motivasyon dili
+   * YASAK · yalnız soru, sayı ve gerçek"* (V5 §1042) — ve havuzu zaten T10'un
+   * BİRİNCİ yarısını konuşuyor (*"The stand resets. The count does not."* ·
+   * *"The posture broke. The count did not."* = zorluk aldı ama silmedi).
+   *
+   * 🔴 EKSİK OLAN İKİNCİ YARIYDI — ve deliği ölçüm gösterdi: zincirin beş
+   * koşulu da geçilince `namingLine` **null** kalıyordu. Yani oyuncu her şeyi
+   * DOĞRU yaptığı, yani zorluğu TUTTUĞU anda oyun **susuyordu**. Bekçiliğin
+   * yeri tam orası: kaybın değil, KORUMANIN adlandırıldığı an.
+   *
+   * ⚠ İki satır da tasarımın grameriyle yazıldı: iki cümle · düz beyan ·
+   * motivasyon fiili YOK · ünlem YOK · **sayı YOK** (Kural 6: performans
+   * sırasında sayı zihni limitin altında tutan çıpadır).
+   * ⚠ Ve "hepsi tamam" satırı DEĞİLLER: biri ağırlığı okur, diğeri neyin
+   * korunduğunu söyler. Kutlama değil, ADLANDIRMA.
+   */
   let namingLine: string | null = null;
   if (shapeMissing) namingLine = 'The work was done. The day was not.';
   else if (day.gatheredHeld) namingLine = 'You divided it into nine. Now you gather it in one.';
   else if (day.sittingsQualified >= 9) namingLine = 'Nine sittings. The gaps taught you to recover.';
+  // T10-a · SİNYAL — borç taşırken günü kapatmak: ağırlık gerçekti, geçti.
+  // ⚠ Sırası `debt > 0`dan ÖNCE: "borç var" genel hâl, "borçluyken kapattın"
+  // ondan DAHA ÖZEL bir gerçektir; genel satır önce gelirse özel olan hiç
+  // görünmez ([[feedback_mutasyon_yesil_kalirsa]]: kural iki yerdeyse biri ölür).
+  else if (s.debt > 0 && day.planMet) namingLine = 'It was heavy. Heavy is what working feels like.';
   else if (s.debt > 0) namingLine = 'A debt is a debt.';
   else if (s.streakDays === 1 && s.willDays > 1) namingLine = 'Momentum resets. Wanting does not.';
+  // T10-b · BEKÇİ — borç yok, gün kapandı, zincir sürüyor: TUTUYORSUN.
+  // Eskiden burası `null`dı; oyunun sustuğu tek yer buydu.
+  else if (day.planMet && s.debt === 0 && s.streakDays > 1)
+    namingLine = 'You still hold it. Difficulty is what keeps it yours.';
 
   return {
     available: true,
