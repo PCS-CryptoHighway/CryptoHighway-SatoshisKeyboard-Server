@@ -61,7 +61,7 @@ const APPLE_EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev
  * kararıdır (yazım düzeltmesi ≠ hak değişikliği). Nöbetin işi kararı
  * vermek değil, karar verilmeden değişikliğin SESSİZCE geçmesini önlemek.
  */
-const LAST_UPDATED = '2026-08-21';
+const LAST_UPDATED = '2026-08-31';
 
 /**
  * İstemcinin karşılaştıracağı sürüm. ARTAN tamsayı.
@@ -69,10 +69,24 @@ const LAST_UPDATED = '2026-08-21';
  * numaralanmamıştı; bu yüzden istemci "bilinmeyen"i ARTIŞ saymaz —
  * ilk görüşte sessizce kaydeder (bkz. iOS tarafı).
  */
-export const POLICY_VERSION = 1;
+/**
+ * ⬆ v1 → v2 (2026-08-31) — VE BU BİR İNSAN HÜKMÜDÜR, nöbetin çıktısı değil.
+ *
+ * Değişiklik: AC-1 ile anti-cheat işaretinin YANINA "onu hangi kural koydu"
+ * bilgisi saklanmaya başlandı (7 gün, işaret kalkınca silinir). Bu bir yazım
+ * düzeltmesi DEĞİL — **yeni bir saklanan veri kategorisi**, kullanıcıya bağlı
+ * ve süreli. Saklanan yeni bir veri, oyuncunun BİLMESİ gereken bir şeydir
+ * ⇒ MATERYAL ⇒ sürüm artar ve istemci bildirimi devreye girer.
+ *
+ * ⚠ Değişikliğin KENDİSİ oyuncunun lehine: sebep tam olarak *"neden did not
+ * count?"* sorusunu cevaplamak için saklanıyor. Ama lehte olması onu
+ * "sessizce geçebilir" yapmaz — bir gizlilik metni ancak SAYDIĞI kadar
+ * doğrudur.
+ */
+export const POLICY_VERSION = 2;
 
 /** Bkz. yukarıdaki blok. Nöbet bu değeri yeniden hesaplayıp karşılaştırır. */
-export const POLICY_CONTENT_HASH = '672c22a18b49fa7c';
+export const POLICY_CONTENT_HASH = '0567224271e18b55';
 
 export const POLICY_LAST_UPDATED = LAST_UPDATED;
 
