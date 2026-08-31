@@ -22,6 +22,69 @@
 
 ---
 
+## ✅ SIRALAMA ANINDA CANLI — 10 sn'lik yama söküldü (2026-08-31)
+
+> **The Reader, birebir:** *"10 saniye tazeleme saçmalığı nedir. Bir oyuncu bir
+> skor elde ettiyse — realized PnL, LFA skoru, günlük streak, ne yaparsa —
+> leaderboards should **instantly** record that, salise bile fazla. It should
+> be connected instantly like **AUTHENTICITY is True power I SAID**."*
+
+### 🪞 HAKLIYDI VE BENİM GEREKÇEM ÇÜRÜDÜ
+
+10 sn'lik bir `Timer` koymuş ve *"her tap'te fanout 120Hz bütçesini yer"* diye
+savunmuştum. **Koda bakınca ikisi de yanlış çıktı:**
+
+| İddiam | ÖLÇÜM |
+|---|---|
+| *"her tap'te fanout"* | 🔴 LFA skoru sıralamaya **koşu bitişinde** yazılıyor (`lfa.socket.ts` → *"LFA Boss Slain"*) — yayın **seyrek ve ucuz** |
+| *"sıralama DONUK listede"* | 🔴 `feedback_lfa_locked` **MEKANİĞİ** dondurur (skorun nasıl hesaplandığını), **GÖRÜNÜRLÜĞÜ değil**. Tek bir hesap satırına dokunulmadı |
+
+⇒ **Bir yama, eksik bir mekanizmanın yerine geçemez.** Timer silindi.
+
+### ZİNCİRİN ÜÇ HALKASI — üçü de prod'da doğrulandı
+
+| Halka | Ne | Prod kanıtı |
+|---|---|---|
+| ① **YAYINCI** | `handleLeaderboardJob` — **beş tahtanın TEK geçidi** | `dist`te `yayinlaSiralamaDegisti` **6 isabet** (1 tanım + 5 tahta) |
+| ② **FANOUT** | `wssOnline` kanalı dinler, yalnız abone olanlara gönderir | log: `WS: subscribed leaderboard:update` |
+| ③ **ABONELİK** | istemci `'leaderboard'` topic'ine abone olabilir | `dist/…/leaderboard.channel.js` |
+
+🔴 **VE ③ İLK YAZIMDA EKSİKTİ — TEK BAŞINA TÜM ZİNCİRİ ÖLDÜRÜRDÜ.** Fanout
+`subscriptions.has('leaderboard')` soruyordu ama abonelik allowlist'i o
+anahtarı hiç **kabul etmiyordu**: hata yok, log yok, yalnız hiç ulaşmayan
+kareler. **Aynı kusur `unsubscribe` tarafında da vardı** — abone olunabilen
+ama çıkılamayan bir topic, ekran kapansa bile kare almaya devam eder.
+⚠ Ve o allowlist `liveEvents`i **hâlâ tanımıyor** — AYRI ve YAZILI borç,
+sessizce genişletilmedi.
+
+### TASARIM KARARLARI
+- **Liste yayınlanmaz, yalnız SİNYAL** (`kind` · `userId` · `scoredAt`).
+  Sıralama sunucuda hesaplanır, istemci **kendi filtresiyle** çeker — aksi
+  hâlde iki katmanda iki sıralama doğardı.
+- **Yayın yazımdan SONRA:** tersi olsaydı istemci daha yazılmamış bir
+  sıralamayı çeker ve bayat veri görürdü. *"Anında yanlış"*, geç doğrudan
+  kötüdür.
+- **Fire-and-forget:** Redis düşerse skor geri alınmaz.
+- **Kanal adı paylaşılan sabitte** — iki yere ayrı yazmak, birini değiştirip
+  diğerini unutmak ve yayının **sessizce hiçbir yere gitmemesi** demekti.
+
+### 🔒 KAPI `tests/leaderboard/canli-siralama.test.ts` — 9 test · 3 mutasyon
+  M1 bir tahta yayın yapmasın → kırdı
+  M2 abonelik allowlist'i `leaderboard` kabul etmesin → kırdı · `tsc 0`
+  M3 yayını yazımdan ÖNCEYE al → kırdı · `tsc 0`
+
+🪞 **VE DERLEYİCİ BİR HALKAYI BENİM YERİME ÇİVİLEDİ:** `subscriptions` sabit
+bir union; `'leaderboard'` yazmadan yayın gönderemedim. O kümenin var oluş
+sebebi tam buydu (dosyanın kendi yorumu: *"beş sistem kanalının yazım hatası
+derleme zamanında yakalanır"*).
+
+🪞 **VE İKİ KEZ EMSALİ OKUMADAN TAHMİN ETTİM:** `RealTimeService.shared` YOK
+(erişim `RealTimeCenter.shared.service`), ve `PassthroughSubject`ler
+`RealTimeCenter`da değil `RealTimeService`te. Derleyici ikisini de yakaladı.
+Kayıtlı ders bir kez daha: **emsal OKUNUR, hatırlanmaz.**
+
+---
+
 ## ✅ SIRALAMA TURU KAPANDI — 5/6 kusur, biri Reader'da (2026-08-31)
 
 > **The Reader'ın sorusu:** *"emin misin tamamladın mı?"*
