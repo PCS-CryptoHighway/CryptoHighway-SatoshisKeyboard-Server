@@ -22,6 +22,89 @@
 
 ---
 
+## 🔬 RAPOR 08'İN ÖLÇÜLMEMİŞ KOVALARI AÇILDI — "düşük" denen iki kalem PARA YOLUNDAYDI (2026-08-31)
+
+> İmlecin 3. kalemi: *"§3 düşük · §4 güvenlik · §6 test kapsamı · §7 ölü kod
+> — **hiç ölçülmedi**"*. Ölçüldü. Ve etiket yanılttı: **"DÜŞÜK" kovasından
+> iki ağırlık-1 kalemi çıktı.**
+
+### 🔴 D-2 · ÖDEYEN ABONE, "aktif" bildiriminde aboneliğini KAYBEDİYORDU
+
+```
+Apple DID_RENEW / SUBSCRIBED / RENEWAL_EXTENDED  → "bu abonelik AKTİF"
+  ama transactionInfo.expiresDate GELMEZ
+    → kod  new Date()  yazıyordu  (= ŞU AN)
+    → satır ACTIVE ama bitişi ŞU AN
+    → ÖDEYEN oyuncu aboneliğini o saniye kaybediyordu
+```
+
+Hiçbir hata yükselmiyor, hiçbir log kırmızı yanmıyor — **yanlışın şekli
+doğrununkiyle aynı** ([[feedback_vakum_basari]]). `RENEWAL_EXTENDED` en olası
+kapı: uzatma bilgisi `renewalInfo`da yaşar.
+
+**Düzeltme — "YOK" ile "ŞİMDİ" aynı şey değildir:**
+· eksik tarih → `null` (uydurulmaz) + loglanır
+· imza `Date | null` — çağıranın tarih uydurma zorunluluğu KALKTI
+· AKTİF dal `null` görürse **mevcut bitişe DOKUNMAZ** (Prisma'da `undefined`
+  = "yazma", `null` = "boşalt" — aradaki fark bir oyuncunun hakkı)
+· YARATMA dalı: bitiş bilinmeden abonelik **DOĞMAZ**
+· SONLANDIRMA dalları "şimdi"yi kullanmaya devam eder — orada **doğru cevap**
+
+**7 test · 5 mutasyon**, beşi de kırdı.
+
+### 🔴 D-4 · "PARA ALINDI, ÜRÜN TESLİM EDİLMEDİ" — `!` bir denetim değil
+
+`data.orderId!` — Google geçerli bir satın almada `orderId` göndermezse
+`undefined` **zorunlu** bir kolona gidiyordu ⇒ Prisma patlıyor ⇒ oyuncu
+ödedi, ürünü almadı.
+
+🪞 **Ve doğru cevap AYNI FONKSİYONDAYDI:** üç satır yukarıdaki başarısızlık
+dalı `data.orderId || purchaseToken` yazıyor. Aynı alan, aynı fonksiyon,
+iki farklı muamele ([[feedback_ikiz_ekran]]). İki dal tek sözlüğe indi;
+düşüş loglanıyor ama `purchaseToken` **değeri** basılmıyor (K-9 dersi, ayrı
+mutasyonla çivili).
+
+**7 test · 4 mutasyon**, dördü de kırdı.
+
+### ✅ ÖLÇÜLDÜ VE BAYAT ÇIKANLAR — kovalamaya gidilmedi
+
+| Kalem | Ölçüm |
+|---|---|
+| §4 · `appAccountToken` kullanılmıyor (satın alma sahiplenme) | **BAYAT** — G-2'de kapandı, `purchase.service.ts` sahiplik doğruluyor |
+| §4 ŞÜPHELİ · *"USER rolü `user/READ` taşıyorsa 79 oyuncu 80 e-postayı çeker"* | 🔴 **ÜÇ KATMANDA KAPALI, ölçümle:** ① prod'da `USER` yalnız `OWN_READ/OWN_UPDATE/OWN_DELETE` taşıyor, `user/READ` izni **hiç tanımlı değil** (toplam 3 izin) · ② `checkPermission` tanımsız izinde **fail-CLOSED** (`ctx.permissions.includes` → false) · ③ uç zaten **dar projeksiyon** kullanıyor (`LISTE_ALANLARI`, 30 Ağu) |
+
+⚠ **VE İLK PII SORGUSU BİR VAKUM ÜRETTİ:** alan adını bilmiyordu
+(`Permission.name` yok, `resourceName`/`action` var) ve `SAYI=0` döndürdü.
+"0 rol bu izni taşıyor" diye okunabilirdi — okumadım, sorguyu düzelttim.
+*Başarısız bir sorgunun çıktısı, temiz bir sonuçla aynı şekle sahiptir.*
+
+### 🪞 VE İKİ NÖBET KUSURU KENDİ ELİMDEN ÇIKTI
+
+**(a) BİR MUTASYON YEŞİL KALDI** — sebep kayıtlı üçlünün **(b)** maddesi:
+*iddia yanlış bloğu eşleştiriyor*. Test bildirimin **başını** ölçüyordu;
+mutasyon tam o satırın **devamını** bozdu (`: null` → `: new Date()`) —
+yani düzeltmenin çekirdeğini geri aldı ve nöbet yeşil yandı.
+⇒ *Bir iddianın eşleştiği yer, KORUDUĞU şeyi kapsamıyorsa iddia değil süstür.*
+
+**(b) ÜÇ KEZ KENDİ YORUMUM KODU TAKLİT ETTİ** — bir kusuru **anlatan** yorum,
+kusurun metnini **alıntılıyor** ve metin-tabanlı her sayım şişiyor. Üç kez
+oldu (`if (isFlagged)` penceresi · `newExpiresAt` açıklaması · `orderId`
+sayımı). ⇒ Kalıcı çözüm nöbete kondu: yorumlar **bir kez** ayıklanıp `KOD`
+sabitine alınıyor, bütün metin iddiaları ona karşı kuruluyor
+([[feedback_yokluk_iddiasi]]).
+
+### Kapı
+
+| Ne | Değer |
+|---|---|
+| Tam süit | **2997 geçen · 11 kırmızı** (taban, `tests/store/` ikilisi) |
+| `tsc` | üç kapsamda **0** |
+| Deploy | `DEPLOY OK` · prod `2d5f565` |
+| Canlı doğrulama | `gelenBitis` ×5 · `orderId \|\| purchaseToken` ×3 · `orderId_yok` ×1 |
+| Sağlık | `/health` **ok · storefront clean** |
+
+---
+
 ## 🥇 AC-1 İNDİ + BUILD 280 — "sebebini açıkla" sorusunun cevabı artık EKRANDA (2026-08-31)
 
 > **The Reader, İKİ KEZ:** *"did not count for ranking yazmışsın, **sebebini
@@ -605,38 +688,33 @@ okuyarak doğrula**; çıkış kodu ve hata sayısı aracın kendi arızasıyla 
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-08-31 · AC-1 kapandı, build 280 TestFlight'ta)
+## ⟶ SONRAKİ ADIM (2026-08-31 · Rapor 08 kovaları açıldı, build 281 TestFlight'ta)
 
-🔴 **THE READER'IN CANLI ŞİKÂYETİNİN TAMAMI KAPANDI** — sunucu · iOS · uyum.
-Kalan iş şikâyetin değil, hattın devamı.
+🔴 **THE READER'IN CANLI ŞİKÂYETİ TAMAMEN KAPALI.** Kalan iş hattın devamı.
 
 | # | Kalem | Ağırlık | Ne yapılacak |
 |---|---|---|---|
-| **1** | 🔒 **BUILD SWAP KARARI — READER-EL** | 3 · para | ASC'de sürüm **1.2 IN_REVIEW**, incelemedeki build **272** (3,3 gün önce). Bugünkü işlerin hiçbiri onda YOK. Build **280 VALID** ve hazır. ⚠ Değiştirmek **40 saatlik kuyruğu SIFIRLAR** ⇒ karar Reader'ın. *"Değiştir"* denirse tek komut |
-| **2** | **AC-1 kanıt karesi** | 5 · alet | Kod kapalı, **kare borçlu**. `sim-probe.sh` install YAPMIYOR (kayıtlı ders) ve elle kurarken yanlış deponun build'i seçildi. Doğru ikili kuruldu; tur tamamlanmadı |
-| **3** | **Rapor 08'in kalan üç kovası** | 5 · alet | §3 düşük · §6 test kapsamı · §7 ölü kod — **hiç ölçülmedi** |
+| **1** | 🔒 **BUILD SWAP — READER-EL** | 3 · para | Sürüm **1.2 IN_REVIEW**, incelemedeki build **272** (3,3 gün önce). Bugünkü işlerin hiçbiri onda YOK. **280 ve 281 VALID** ve hazır. ⚠ Değiştirmek **40+ saatlik kuyruğu SIFIRLAR** ⇒ karar Reader'ın. *"Değiştir"* denirse tek komut |
+| **2** | **Rapor 08 §6 + §7** | 5 · alet | §3 ve §4 ölçüldü (üstte). Kalan: **§6 test kapsamı boşlukları** (abonelik "ödendi, teslim yok" iOS kurtarma yolu YOK · `SubscriptionGrantReason.RESTORE` ölü · `tier-grant.config.ts:255` yorum↔kod çelişkisi) ve **§7 ölü kod** (role/permission route'ları mount edilmemiş · `roleId` param hep undefined) |
+| **3** | **§3'ün kalan dört kalemi** | 5 · alet | `editOrder` mass-assignment · `store.item.rule.ts:109` bid kuralı hiç koşmuyor · `auth.controller.ts:458` resetToken sabit-zamanlı değil · `role.service.ts:47` `id` sızıyor |
 | **4** | `SittingArc.swift` (MİKRO ark) | 6 · cila | MAKRO ark indi, mikro yarısı yok |
 
-### ✅ BU TURDA KAPANAN — hepsi canlıda ya da ASC'de doğrulandı
+### ✅ BU TURDA KAPANAN
 
 | Ne | Kanıt |
 |---|---|
-| Anti-cheat tavanı **140** (35 × 4, türetilmiş) | prod `dist` |
-| Ceza sebebi loglanıyor (iki kapı) | `lfa.flag.kondu` ×2 |
-| Flag temiz koşuda düşüyor | `temiz_kosuyla_dustu` |
-| Prod'da **0 işaretli** kullanıcı | Redis sorgusu (betik silindi) |
-| **AC-1 · sebep OYUNCUYA gidiyor** | prod `rankedReason` + `lfa.flag-sebep.js` |
-| Boş tahtada defter — **iki yolda da** | `SKIPPED_NO_DATA` |
-| Çöken dönem izsiz kalmıyor | `FAILED` + `reason` |
-| Politika **v2** + yeni veri anlatıldı | canlı `POLICY_VERSION = 2` · gizlilik sayfası **iki dilde** ölçüldü |
-| Anında sıralama yayını (5 tahta) | 10 sn'lik timer söküldü |
-| iOS: canlı akış + ödül görünürlüğü | `LeaderBoardViewModel:179` |
-| **TestFlight build 280** | **ASC API'sinden bağımsız doğrulandı: VALID** |
-| Metadata | **SAPMA YOK** (dört alan) |
+| **D-2** · ödeyen abone "aktif" bildiriminde aboneliğini kaybediyordu | canlı `gelenBitis` ×5 · 7 test · 5 mutasyon |
+| **D-4** · `orderId!` → para alındı/ürün yok | canlı `orderId \|\| purchaseToken` ×3 · 7 test · 4 mutasyon |
+| §4 · `appAccountToken` | **BAYAT** (G-2'de kapanmış) |
+| §4 ŞÜPHELİ · toplu e-posta sızıntısı | **ÜÇ katmanda kapalı** — izin yok (prod) · fail-closed (kod) · dar projeksiyon |
+| **AC-1** · sebep ekranda + **iki kanıt karesi** | `karne/probe/ac1-pace.png` · `ac1-cadence.png` |
+| Sebep satırı **kesiliyordu** — kare gösterdi | `lineLimit(nil)` + `fixedSize` |
+| Politika **v2** + yeni saklanan veri anlatıldı | canlı `POLICY_VERSION = 2` |
+| **TestFlight 280 + 281** | ASC'den **bağımsız** doğrulandı |
+| Metadata | **SAPMA YOK** (4 alan) |
 
-⚠ **VE BİR ŞEY SEED BEKLİYOR:** yeni ödül kademeleri ancak `npm run seed`
-koşunca iner. Seeder yalnız **GENİŞLETİR** ama **deploy tek başına seed
-koşmuyor** — ayrı adım.
+⚠ **SEED BEKLİYOR:** yeni ödül kademeleri ancak `npm run seed` koşunca iner
+(seeder yalnız GENİŞLETİR; deploy tek başına seed koşmuyor).
 
 **BACKLOG:** K-9b (receipt-at-rest) · iOS sözleşme borcu (`evidence`·`askKind`)
 · tören/ark **cihaz karesi**.
