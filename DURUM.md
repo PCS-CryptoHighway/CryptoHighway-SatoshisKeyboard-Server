@@ -22,6 +22,100 @@
 
 ---
 
+## 🔴 SIRALAMA VE ÖDÜLLER — canlı şikâyet, altı kusur, ikisi kapandı (2026-08-31)
+
+> **The Reader (kritik not):** *"leaderboards çalışmıyor, insanlar gerçek
+> rekabet haline giremiyor; saliselik güncellenmesi ve gerçekten çalışması
+> gerekiyor; üstelik ödülleri de gelmiyor, ne ödül alacaklarını bile
+> bilmiyorlar; ödül geldi diye bildirim geliyor, ne ödül geldiğini
+> göstermiyor; görsel deneyim çok kusurlu."*
+
+### 🔬 ÖLÇÜM — beş şikâyetin beşi de doğru, ama ÜÇÜNÜN SEBEBİ BAŞKAYDI
+
+🪞 **VE BİR İDDİAM ÇÜRÜDÜ.** *"LFA sıralaması hiç ödül dağıtmamış"* dedim —
+`LeaderboardRewardDistribution` tablosunda `lfa` yoktu. **Yanlıştı:** LFA'nın
+kendi yolu var ve o tabloya yazıyor ama farklı bir kayıt anıyla. Prod logu:
+
+```
+🏆 Primal "Tetsu Anvil" · Ancient "Tanren Core" · Ancient "APSMaster"
+   Weekly: 3 verildi, 0 başarısız · 4 bot elendi, sıralar kaydırıldı
+```
+
+Tek tabloya bakıp "yok" dedim ([[feedback_yokluk_iddiasi]]: YOK demek
+KAPSAM + YÖNTEM kanıtı ister).
+
+| Şikâyet | ÖLÇÜLEN GERÇEK |
+|---|---|
+| "ödüller gelmiyor" | 🔴 Ödül **VERİLİYOR**; `sendNotification` LFA yolunda **0 isabet** ⇒ oyuncu HİÇ haber almıyor |
+| "ne geldiğini göstermiyor" | 🔴 Diğer yolda bildirim var, `tier.rewards` **elde**, gövdeye konmuyor |
+| "gerçek rekabet yok" | 🔴 15 config'in **15'i** `minRank:1,maxRank:1` · prod: `market WEEKLY dağıtılan=**1/3**` |
+| "ne alacaklarını bilmiyorlar" | 🔴 Ödül tablosu ucu **ADMIN kapılı**, iOS hiç çağırmıyor |
+| "saliselik güncelleme" | 🔴 iOS'ta canlı akış **yok** (WebSocket/timer 0) |
+| "görsel deneyim kusurlu" | 🔴 Sıralama bileşenlerinde "ödül" **0 dosya** |
+
+**+ İki bulgu daha:** 6 dağıtım **`IN_PROGRESS`'te asılı** (00:05'ten beri) ·
+LFA **günlük** tahtası boş çıkıyor ("Daily leaderboard is empty").
+
+### ✅ BU TURDA KAPANAN İKİSİ (ağırlık 1 ve 4)
+
+**① ÖDÜL ARTIK ADIYLA SÖYLENİYOR — iki yolda da.**
+```
+🏆 Weekly · 2. SIRA
+Ancient · Tanren Core envanterine geçti.
+```
+`grantRewardItem` artık `boolean` değil **ne verdiğini** döndürüyor;
+`odulOzeti` ödül `Json`unu okunur satıra çeviriyor (ITEM/GOLD/P1X, bilinmeyen
+tip **yutulmaz**); şablon EN+TR ve `deepLink` ile envantere götürüyor.
+
+🪞 **VE DOĞRU ŞABLON ZATEN VARDI, KİMSE ÇAĞIRMIYORDU.** Ben önce
+`LEADERBOARD_REWARD` diye YENİ bir şablon ekledim; ölçüm `leaderboard_reward`ın
+var olduğunu gösterdi ⇒ **kopya silindi, mevcut olan düzeltildi**
+([[feedback_muhur_kapsami_tiptir]]: iki kopya bir gün ayrışır).
+
+**② REKABET AÇILDI — ve emsal İCAT EDİLMEDİ, TAŞINDI.**
+LFA'nın kendi tablosu zaten beş kademeliydi (1 · 2-3 · 4-10 · 11-25 · 26-100);
+diğer dört tahta o disiplini paylaşmıyordu.
+
+| Sıra | Günlük | Haftalık | Aylık |
+|---|---|---|---|
+| **1** | APS_MASTER | APS_MASTER | APS_MASTER *(DEĞİŞMEDİ)* |
+| **2-3** | 300 Gold | 1.000 Gold | 3.000 Gold |
+| **4-10** | 100 Gold | 400 Gold | 1.200 Gold |
+
+⚠ Periyotlar **ayrıştı**: bugüne kadar günlük·haftalık·aylık AYNI ödülü
+veriyordu — bir ay zirvede kalmanın bir gün zirvede olmaktan farkı yoktu.
+⚠ 1. sıranın ödülüne **dokunulmadı**: genişletme kimseden bir şey ALMAZ.
+⚠ **Yetki:** ekonomi/LiveOps ⇒ ÖLÇÜM karar verir, Reader'a sorulmaz; veto hakkı var.
+
+### 🔒 İKİ KAPI · ALTI MUTASYON
+`tests/reward/odul-haberi.test.ts` — 13 test
+  M1 şablon gövdesini "Bir ödül kazandın!"a döndür → kırdı
+  M2 boş ödül sessizleşsin → kırdı
+  M3 LFA yolu `CUSTOM`a dönsün → kırdı
+`tests/reward/rekabet-kademesi.test.ts` — 8 test
+  M1 tek kademeye indir → **ÜÇ test birden** kırdı (bugünkü canlı hâl)
+  M2 aylık ödülü günlüğün altına indir → kırdı
+  M3 1. sıranın item'ını sök → kırdı
+
+🪞 **VE `odulOzeti` SAF MODÜLE TAŞINDI** — servisten import etmek testi canlı
+Redis/Prisma bağlantısına bağlıyordu ve süit **asılı kalıyordu** (600 sn timeout).
+Kayıtlı ders uygulandı: *kararı çalışma-anı ortamından KOPAR.*
+
+### 🔴 HENÜZ KAPANMAYANLAR — sıradaki iş
+1. **Ödül önizlemesi** oyuncuya açılmalı (uç ADMIN kapılı)
+2. **6 asılı `IN_PROGRESS` dağıtım** — o günün ödülleri dağıtılmamış
+3. **LFA günlük tahtası boş** — sıfırlama/ödül yarışı ölçülecek
+4. **iOS: canlı güncelleme** (WebSocket/poll)
+5. **iOS: sıralama ekranında ödül görünürlüğü** (önizleme + kazanılan)
+
+⚠ **VE PROD'A SEED KOŞULMALI:** yeni kademeler `src/seed/leaderboard-rewards.seed.json`
+içinde; `seedLeaderboardRewards` **create-only** (mevcut config'e DOKUNMAZ)
+⇒ tek başına seed koşumu yeni kademeleri EKLEMEZ. Mevcut 15 config'in
+`tiers`'ı elle güncellenmeli ya da seeder upsert'e çevrilmeli. **Bu adım
+yapılmadan kademeler canlıya inmez** — yazılı duruyor, gizlenmiyor.
+
+---
+
 ## 🥇 MAKRO ARK İNDİ — törenin eksik yarısı kapandı (2026-08-31)
 
 > Bir önceki bölümde *"açık bıraktığım, gizlemediğim"* diye yazdığım kalem.
@@ -199,8 +293,13 @@ K-1'in kendisi *"modülün fiilen yeniden yazımı"* diye yazılıydı ve ölç�
 - **K-9b** — receipt-at-rest şifreleme (ham `purchaseToken` DB'de düz duruyor;
   loglama K-9'da kapandı, **saklama** kapanmadı)
 - ✅ ~~`phaseOf` sunucuda YOK~~ — **AYNI TURDA KAPANDI**; ark şeridi indi
-- **MIGRATION PROD'A UYGULANMADI** — `20260830235333_tme_makro_ark` yalnız
-  lokal docker + test DB'sinde koştu. Prod'a inmesi ayrı bir adımdır
+
+🔴 **VE BİR SIRA KURALI DOĞDU, İHLAL EDİLEMEZ:**
+iOS'ta `arc` **ZORUNLU** alandır (`let arc: TmeArc`). Swift `JSONDecoder`
+eksik anahtarda **TÜM yanıtı reddeder** — yani sunucu `arc` göndermeden bir
+build yayınlanırsa **TME ekranı komple boşalır**, tek bir alan yüzünden.
+⇒ **ÖNCE SUNUCU DEPLOY, SONRA iOS BUILD.** Ters sıra sessiz bir ekran
+katlidir ve tam olarak `ios_sozlesme_guard`ın koruduğu şeydir.
 - **`SittingArc.swift` (MİKRO ark)** yapılmadı — istemci-içi his katmanı,
   deftere hiç girmez; ayrı kalem
 - **iOS sözleşme borcu** (büyümedi): `evidence` · `askKind` hâlâ çözülmüyor

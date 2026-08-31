@@ -6,6 +6,8 @@ import { withoutBots } from "../features/bots/bot.identity";
 import { getExcludedRewardUserIds } from "../features/user/account-link.guard";
 import { resolvePeriodDates } from "../utils/time";
 import type { LeaderboardPeriodType } from "@prisma/client";
+import { NotificationTopic } from "@prisma/client";
+import { sendNotificationEvent } from "../features/notification/notification.queue";
 
 /**
  * Bu worker'ın dağıtım defterindeki kimliği. `LeaderboardRewardDistribution`
@@ -67,7 +69,24 @@ async function getLeaderboardRanking(leaderboardKey: string): Promise<string[]> 
 /**
  * Grants a random item to the user based on the reward tier.
  */
-async function grantRewardItem(userId: string, tier: RewardTier): Promise<boolean> {
+/**
+ * 🔴 DÖNÜŞ TİPİ `boolean`DAN GENİŞLEDİ — VE SEBEBİ CANLI BİR ŞİKÂYET
+ * (The Reader, 2026-08-31): *"ödülleri de gelmiyor, ne ödül alacaklarını bile
+ * bilmiyorlar."*
+ *
+ * Ölçüm bunu düzeltti ve gerçeği daha kötü buldu: **ödül VERİLİYOR.** Prod
+ * logu kanıt — üç oyuncuya kademeli item düştü (Primal · Ancient · Ancient).
+ * Eksik olan teslim değil **HABER**: bu dosyada `sendNotification` **0 isabet**
+ * veriyordu. Oyuncunun envanterine oyunun en pahalı nesnesi giriyor ve kimse
+ * ona bir şey söylemiyor.
+ *
+ * Bir hakkı vermek onu teslim etmek DEĞİLDİR
+ * ([[feedback_icerik_kazanimla_gelir]]: kanalı olmayan içerik ölüdür).
+ * ⇒ Fonksiyon artık NE verdiğini döndürüyor ki çağıran onu SÖYLEYEBİLSİN.
+ */
+type VerilenOdul = { ad: string; tier: string; level: number };
+
+async function grantRewardItem(userId: string, tier: RewardTier): Promise<VerilenOdul | null> {
     try {
         let items;
         if (tier.consumableOnly) {
@@ -88,7 +107,7 @@ async function grantRewardItem(userId: string, tier: RewardTier): Promise<boolea
 
         if (items.length === 0) {
             logger.warn(`[LFA Reward] No items available for tier ${tier.tierName}`);
-            return false;
+            return null;
         }
 
         const chosen = items[Math.floor(Math.random() * items.length)];
@@ -100,13 +119,13 @@ async function grantRewardItem(userId: string, tier: RewardTier): Promise<boolea
         });
 
         logger.info(`🏆 [LFA Reward] ${tier.tierName} item "${chosen.name}" granted to ${userId} (level: ${tier.level})`);
-        return true;
+        return { ad: chosen.name, tier: tier.tierName, level: tier.level };
     } catch (err) {
         // 🔴 HATA ARTIK YUTULMUYOR (2026-08-19). Eskiden bu fonksiyon
         // `Promise<void>` dönüyordu ve çağıran BAŞARILI sanıyordu — sayacı
         // koşulsuz artırıp "dağıtıldı" logu yazıyordu. Log YALAN söylüyordu.
         logger.error(`[LFA Reward] Failed to grant ${tier.tierName} item to ${userId}`, err);
-        return false;
+        return null;
     }
 }
 
@@ -224,8 +243,48 @@ async function processLeaderboardRewards(
             if (!tier) continue;
 
             // Sayaç artık GERÇEKLEŞENİ sayıyor.
-            if (await grantRewardItem(userId, tier)) rewarded++;
-            else failedUserIds.push(userId);
+            const verilen = await grantRewardItem(userId, tier);
+            if (!verilen) {
+                failedUserIds.push(userId);
+                continue;
+            }
+            rewarded++;
+
+            // 🔴 HABER — ve bu satırın YOKLUĞU canlı bir şikâyetti (2026-08-31).
+            // Ödül veriliyordu, oyuncuya HİÇBİR ŞEY söylenmiyordu.
+            //
+            // ⚠ ÜÇ KURAL, üçü de bu deponun kayıtlı dersleri:
+            // ① ÖDÜLÜN ADI GEÇER. *"bir ödül aldın"* bir haber değildir —
+            //    oyuncu neyi kazandığını bilmeden kazanmış olmaz.
+            // ② SIRA GEÇER. Kaçıncı olduğunu bilmek rekabetin kendisidir.
+            // ③ VARIŞ NOKTASI GEÇER (`deepLinkOverride`) — haber bir yere
+            //    GÖTÜRMELİ; götürmeyen bildirim bir çıkmazdır (alert
+            //    sözleşmesinin kardeşi: "en az bir ilerleten aksiyon").
+            //
+            // ⚠ FIRE-AND-FORGET ve BİLEREK: bildirim kuyruğu düşerse ÖDÜL
+            // GERİ ALINMAZ. Haber teslimin şartı değil, sonucudur.
+            // ⚠ `titleOverride`/`bodyOverride` BİLEREK KULLANILMIYOR: override
+            // şablonun locale render'ını EZER ve bildirimi TEK DİLE hapseder
+            // (F3.1: compliance ve anlatım metni [Ç], yani çevrilir). Şablon
+            // EN+TR taşıyor; değişkenleri `data` ile besliyoruz.
+            void sendNotificationEvent({
+                userId,
+                topic: NotificationTopic.SYSTEM,
+                templateKey: 'leaderboard_reward',
+                data: {
+                    rank: String(rank),
+                    period,
+                    itemName: verilen.ad,
+                    tierName: verilen.tier,
+                },
+            }).catch(err => {
+                // Haber düşse bile ödül DURUR; yalnız iz bırakılır.
+                logger.warn('[LFA Reward] bildirim kuyruğa girmedi (ödül DURUYOR)', {
+                    userId,
+                    rank,
+                    err: String(err).slice(0, 120),
+                });
+            });
         }
 
         // ── HİÇBİR ŞEY TESLİM EDİLEMEDİYSE: defteri COMPLETED yazma, anahtarı SİLME.

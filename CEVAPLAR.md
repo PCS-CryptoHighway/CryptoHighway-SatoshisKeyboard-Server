@@ -4,6 +4,82 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-08-31 · Sıralama ve ödüller — ölçüm + ilk iki düzeltme
+
+**Beş şikâyetinin beşi de doğru çıktı. Ama üçünün SEBEBİ sandığımdan başkaydı
+— ve bir tanesinde ben yanıldım, ölçüm beni düzeltti.**
+
+### 🔬 Önce ölçüm — iddiam çürüdü
+
+İlk bakışta *"LFA sıralaması hiç ödül dağıtmamış"* dedim. **Yanlıştı.** Prod
+logu şunu gösterdi:
+
+```
+🏆 Primal  "Tetsu Anvil"  → 1. sıra
+🏆 Ancient "Tanren Core"  → 2. sıra
+🏆 Ancient "APSMaster"    → 3. sıra
+   Weekly: 3 verildi, 0 başarısız · 4 bot elendi, sıralar kaydırıldı
+```
+
+Ödül **veriliyor**, üstelik kademeli ve botlar dışlanıyor. Tek tabloya bakıp
+"yok" demişim — kaydı düzelttim.
+
+### 🔴 Gerçek kusur daha kötüydü: **ödül veriliyor, oyuncu HİÇ HABER ALMIYOR**
+
+LFA ödül dosyasında `sendNotification` **sıfır isabet** veriyordu. Oyuncunun
+envanterine oyunun en pahalı nesnesi giriyor ve kimse ona bir şey söylemiyor.
+
+Diğer tahtalarda bildirim vardı ama gövdesi şuydu: *"you placed rank 2 …
+and received a reward!"* — **ödülün adı yok**, oysa ödül tam o satırda elde.
+Senin *"ne ödül geldiğini göstermiyor"* cümlen birebir buydu.
+
+### ✅ BU TURDA KAPANANLAR
+
+**① Ödül artık ADIYLA söyleniyor — iki yolda da.**
+```
+🏆 Weekly · 2. SIRA
+Ancient · Tanren Core envanterine geçti.
+```
+Sıra + kademe + ödülün adı, EN+TR, ve dokununca **envantere götürüyor**
+(eskiden hiçbir yere götürmüyordu).
+
+🪞 Ve burada bir şey daha buldum: doğru şablon **zaten yazılmıştı** ve
+kimse çağırmıyordu. Ben önce yenisini ekledim — sonra ölçüp kopyayı sildim,
+mevcut olanı düzelttim.
+
+**② Rekabet açıldı — 15 tahtanın 15'inde ödül YALNIZ 1. sıraya vardı.**
+
+Prod kaydı bunu birebir gösteriyordu: `market WEEKLY · dağıtılan=1/3` — üç
+yarışmacıdan biri. 44 oyuncunun 43'ü için sıralama bir **seyir yeriydi**.
+
+Şimdi (LFA'nın kendi doğru tablosu emsal alındı, icat edilmedi):
+
+| Sıra | Günlük | Haftalık | Aylık |
+|---|---|---|---|
+| **1** | APS_MASTER | APS_MASTER | APS_MASTER *(değişmedi)* |
+| **2-3** | 300 Gold | 1.000 Gold | 3.000 Gold |
+| **4-10** | 100 Gold | 400 Gold | 1.200 Gold |
+
+Ve periyotlar **ayrıştı**: bugüne kadar günlük, haftalık ve aylık **aynı**
+ödülü veriyordu — yani bir ay boyunca zirvede kalmanın bir gün zirvede
+olmaktan farkı yoktu.
+
+⚠ 1. sıranın ödülüne **dokunulmadı**: genişletme kimsenin elinden bir şey
+almaz.
+
+### 🔴 HENÜZ KAPANMAYANLAR (gizlemiyorum)
+
+- **"Ne kazanacağımı bilmiyorum"** — ödül tablosunu okuyan tek uç hâlâ
+  **`ADMIN` kapılı**. Oyuncuya açık bir önizleme ucu gerekiyor.
+- **Saliselik güncelleme** — iOS'ta canlı akış yok (ne WebSocket ne timer),
+  yalnız elle yenileme.
+- **Görsel deneyim** — sıralama ekranının hiçbir yerinde "ödül" geçmiyor:
+  ne önizleme, ne kazanılan, ne kademe.
+- **6 dağıtım `IN_PROGRESS`'te asılı** (bugün 00:05'ten beri) — o günün
+  ödülleri dağıtılmamış durumda.
+- **LFA günlük tahtası boş** çıkıyor ("Daily leaderboard is empty") —
+  sıfırlama ve ödül aynı saniyede koşuyor olabilir; ölçülecek.
+
 ## 2026-08-31 · Tören TAMAMLANDI — ark şeridi de indi
 
 Bir önceki cevapta *"ark şeridini yapmadım, çünkü sunucuda faz hesabı yok"*

@@ -8,6 +8,7 @@ import { resolvePeriodDates } from '../../../utils/time';
 import { sendNotificationEvent } from '../../notification/notification.queue';
 import { withoutBots } from '../../bots/bot.identity';
 import { getExcludedRewardUserIds } from '../../user/account-link.guard';
+import { odulOzeti } from './odul-ozeti';
 
 /**
  * Creates a new Reward Config with validation to prevent duplicates.
@@ -433,12 +434,28 @@ export const distributeLeaderboardRewards = async (
           });
           distributedCount++;
 
+          // 🔴 BU BİLDİRİM ÖDÜLÜ SÖYLEMİYORDU — canlı şikâyet (2026-08-31):
+          // *"ödül geldi diye bildirim geliyor, ne ödül geldiğini
+          // göstermiyor."* Ve haklıydı: `tier.rewards` tam burada ELDEYDİ ve
+          // gövdeye HİÇ konmuyordu. Üstelik üç kusur daha vardı — `CUSTOM`
+          // şablonu (yorumu bile *"Or matching template if one exists"*
+          // diyordu), ham EN literal (F3.1 ihlali) ve ham slug (`lfa_daily`
+          // gibi bir iç ad oyuncuya gösteriliyordu).
+          //
+          // ⚠ Ödül `Json` ve BİÇİMİ ÇEŞİTLİ (ITEM/GOLD/USD/PCS) — okunur
+          // tek satıra çeviren yer `odulOzeti`, ve bilinmeyen bir tip
+          // gelirse ONU DA yazar: sessizce boş bırakmak, bildirimi eski
+          // hâline döndürürdü.
           void sendNotificationEvent({
             userId: entry.userId,
             topic: NotificationTopic.SYSTEM,
-            templateKey: 'CUSTOM', // Or matching template if one exists
-            titleOverride: '🏆 Leaderboard Reward!',
-            bodyOverride: `Congratulations! You placed rank ${rank} on the ${leaderboardId} ${periodType} leaderboard and received a reward!`,
+            templateKey: 'leaderboard_reward',
+            data: {
+              rank: String(rank),
+              period: periodType,
+              itemName: odulOzeti(tier.rewards),
+              tierName: `#${tier.minRank}-${tier.maxRank}`,
+            },
           });
         } catch (e) {
           failedUserIds.push(entry.userId);

@@ -846,7 +846,40 @@ async function seedLeaderboardRewards() {
       },
     });
 
+    // 🔴 CREATE-ONLY BİR SESSİZ KAYIP ÜRETİYORDU (2026-08-31).
+    //
+    // The Reader: *"insanlar gerçek rekabet haline giremiyor."* Sebep ölçüldü:
+    // prod'daki 15 konfigürasyonun 15'i de `minRank:1, maxRank:1` — yani
+    // ödül YALNIZ 1. sıraya. Tohum genişletildi ama seeder mevcut satıra
+    // DOKUNMUYORDU ⇒ düzeltme canlıya **hiçbir zaman inmezdi** ve kimse fark
+    // etmezdi: seed "başarılı" koşar, sayı değişmez.
+    //
+    // ⚠ AMA KÖR BİR ÜZERİNE-YAZMA DA YANLIŞ OLURDU: elle yapılmış bir
+    // LiveOps ayarı (bir etkinlik için yükseltilmiş ödül) sessizce ezilirdi.
+    // ⇒ KURAL: **yalnız GENİŞLETİR, asla DARALTMAZ.** Mevcut kademe sayısı
+    // tohumdakinden azsa güncellenir; eşit ya da fazlaysa DOKUNULMAZ.
+    // Bir operatörün eklediği kademe, bir seed koşumuyla kaybolamaz.
     if (existing) {
+      const mevcutKademe = await prisma.leaderboardRewardTier.count({
+        where: { configId: existing.id },
+      });
+      if (mevcutKademe >= cfg.tiers.length) continue;
+
+      await prisma.$transaction(async tx => {
+        await tx.leaderboardRewardTier.deleteMany({ where: { configId: existing.id } });
+        await tx.leaderboardRewardTier.createMany({
+          data: cfg.tiers.map(t => ({
+            configId: existing.id,
+            minRank: t.minRank,
+            maxRank: t.maxRank,
+            rewards: t.rewards as Prisma.InputJsonArray,
+          })),
+        });
+      });
+      console.log(
+        `  ↑ ödül kademesi genişletildi: ${cfg.leaderboardId}/${cfg.periodType} ` +
+        `${mevcutKademe} → ${cfg.tiers.length}`,
+      );
       continue;
     }
 

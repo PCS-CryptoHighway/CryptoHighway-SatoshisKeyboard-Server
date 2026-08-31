@@ -158,11 +158,30 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     ]
   },
   // 6. Liderlik Tablosu (Leaderboard)
+  // 🥇 YENİDEN YAZILDI — 2026-08-31, canlı bir şikâyetle.
+  //
+  // The Reader: *"ödül geldi diye bildirim geliyor, ne ödül geldiğini
+  // göstermiyor."* Eski gövde birebir buydu: *"...ve ödül kazandın!"*
+  // Ödülün ADI yoktu — oysa `tier.rewards` çağıran tarafta ELDEYDİ.
+  //
+  // 🔬 VE BU ŞABLON KULLANILMIYORDU BİLE: iki ödül yolu da onu atlıyordu —
+  // ortak servis `templateKey: 'CUSTOM'` gönderiyordu (yorumu bile *"Or
+  // matching template if one exists"* diyordu), LFA worker'ı ise HİÇ bildirim
+  // atmıyordu. Yani doğru şablon vardı, kimse çağırmıyordu
+  // ([[feedback_vakum_basari]]: *"kapı VARDI, koşturulmadı"* ailesi).
+  //
+  // ÜÇ DÜZELTME:
+  //  ① `{{itemName}}` — NE kazandığı. Bir haber, kazanılan şeyi söylemelidir.
+  //  ② `{{leaderboardId}}` ÇIKTI — ham iç slug (`lfa_daily`) oyuncu dili
+  //     değildir; yerine kademe (`{{tierName}}`) geçti.
+  //  ③ `deepLink` eklendi — haber bir YERE götürür. Götürmeyen bildirim bir
+  //     çıkmazdır (alert sözleşmesinin kardeşi).
   {
     key: 'leaderboard_reward',
+    deepLink: '/inventory',
     variants: [
-      { locale: 'tr-TR', title: '🏆 Liderlik Tablosu Ödülü!', body: 'Tebrikler! {{leaderboardId}} {{periodType}} listesinde {{rank}}. oldun ve ödül kazandın!' },
-      { locale: 'en-US', title: '🏆 Leaderboard Reward!', body: 'Congratulations! You placed rank {{rank}} on the {{leaderboardId}} {{periodType}} leaderboard and received a reward!' }
+      { locale: 'tr-TR', title: '🏆 {{period}} · {{rank}}. SIRA', body: '{{tierName}} · {{itemName}} envanterine geçti.' },
+      { locale: 'en-US', title: '🏆 {{period}} · RANK {{rank}}', body: '{{tierName}} · {{itemName}} is in your inventory.' }
     ]
   },
   
