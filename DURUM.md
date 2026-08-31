@@ -20,6 +20,92 @@
 ---
 ---
 
+---
+
+## 🥇 MAKRO ARK İNDİ — törenin eksik yarısı kapandı (2026-08-31)
+
+> Bir önceki bölümde *"açık bıraktığım, gizlemediğim"* diye yazdığım kalem.
+> V5 §769 iki şey istiyordu: *"modalı **+ ark şeridi**"*. Modal indi, ark
+> yoktu. Şimdi ikisi de var.
+
+### 🔬 VE ÖLÇÜM İDDİAMI DARALTTI (dokunmadan önce koda bakıldı)
+
+*"`phaseOf` sunucuda yok"* demiştim — **doğruydu ama iş sandığımdan küçüktü.**
+`TmeStandAttempt` modeli · `resolveAttempt` · `creditStandProof` ·
+`sittingSteps` yazımı **zaten inmişti**. Gerçekten eksik olan yalnız **faz
+eğrisiydi**: 4 kolon + 1 fonksiyon + 3 SQL satırı.
+
+### Ne indi
+
+| Katman | Ne |
+|---|---|
+| Şema (+4, hepsi additive/default) | `TmeDay.sittingGapEwma` · `.sittingLoopRun` · `.phaseMask` · `TmeState.standPhase` |
+| `tickTme` | mevcut TEK atomik UPDATE'in **içine** üç satır — yeni statement YOK, CTE YOK |
+| `phaseOf(mask)` | `32 − Math.clz32(mask)` |
+| `TmeHome` | `arc { phase, notchCount }` |
+| iOS | `TmeArc` · `TrueMind.standArc(phase:notchCount:)` · törende yay |
+
+### 🔒 ÜÇ İHLAL EDİLEMEZ KURAL — üçü de mutasyonla çivili
+
+**① EŞİKLER ORANSAL, MUTLAK DEĞİL.** Bir "hızlanma" herkeste aynı saniye
+değildir; oyuncunun **kendi** `sittingGapEwma`sının altına düşmektir. Mutlak
+saniye eşiği hızlı oyuncuyu ödüllendirip yavaşı kalıcı faz 1'de bırakırdı —
+*"ölçü KUR DEĞİL"* doktrininin ihlali. Katsayılar tamsayı aritmetiğiyle
+yazıldı (`gap*5 <= ewma*3`), float bir eşiği sessizce kaydırmasın.
+
+**② BİR BOŞLUK ASLA BİR DURUŞ DEĞİLDİR (§6b.3).** Bit 2 (İLK DURUŞ) SQL'den
+**türemez** — onu yazan tek yer `creditStandProof`tur. 5 dakika uzaklaşıp
+dönmek duruş değildir; **açık bir taahhüdün altında** kalmak, sonuç alamamak
+ve **aynı yerde tekrar denemek** duruştur. Tick'in SQL'i bu biti üretebilseydi
+*"çabasız bir bekleyiş yok"* cümlesi çökerdi.
+
+**③ ARK DEFTERE GİRMEZ.** movement · crest · mindScore · borç · lig · mühür —
+hiçbirine dokunmaz (§6b: *"yalnız his"*). Bir HİS ekseni bir PUAN eksenine
+sızarsa oyuncu tempoyu **oynamaya** başlar.
+
+### 🔒 KAPI `tests/tme/makro-ark.test.ts` — 13 test · 3 mutasyon
+  M1 v4'ün hatalı formu (`64 − clz`) geri kondu → **3 test birden** kırdı
+  M2 tick'e `| 4` sokuldu (boşluğu duruş say) → kırdı · `tsc 0`
+  M3 `computeMind`a ark bonusu sızdırıldı → kırdı · `tsc 0`
+⚠ Üçü de **derlenebilir** — yani gerçek regresyon senaryosu, sözdizimi kazası
+değil.
+
+### 🔴 VE MİGRATION ÜRETİRKEN CANLI BİR SESSİZ KAYIP YAKALANDI
+
+`prisma migrate dev` şunu üretti: **`DROP INDEX "ExchangeOrder_status_expiresAt_idx"`.**
+
+Sebep bende: K-1'de o index'i **raw SQL** ile yarattım ve **şemaya yazmadım**
+⇒ şema/DB ayrıştı, üretici onu drift sandı. Prod'a gitseydi
+`expireOverdueOrders`ın süpürme sorgusu **sessizce tam taramaya** düşerdi:
+hiçbir test kırılmaz, hiçbir hata basılmaz, yalnız yavaşlar.
+
+⇒ Index şemaya yazıldı (`@@index([status, expiresAt])`), migration yeniden
+üretildi ve **DROP'suz** çıktı. Kapı bunu da çiviliyor: *migration additive
+olmalı, hiçbir DROP taşımamalı, dört kolonun dördü de DEFAULT'lu.*
+
+🪞 **Ders M-2'nin ikizi, ters yönde:** orada *şemada olan, üretilende yoktu*;
+burada *DB'de olan, şemada yoktu*. İkisinde de kural aynı: **şemada olmayan
+bir artefakt, üreticinin gözünde YOKTUR.**
+
+### 🪞 MUTASYON TURUNDA ÜÇ VAKUM — üçü de bende
+
+1. **`toContain` substring'dir** → M1 yeşil kaldı (`…namingLineX` ⊂ `…namingLine`)
+2. **`cd` Bash'te kalıcı** → jest iOS deposunda koştu, `EXIT=1`; "mutasyon
+   kırdı" diye okusaydım zayıf bir nöbet *mutasyon-kanıtlı* ilan edilecekti
+3. **`perl -0pi -e 's|…|…|'`** — `|` hem delimiter hem pattern karakteriydi;
+   replacement **dosyanın başına** yazıldı, `grep -c` yine de **1** döndü ve
+   ben "uygulandı" sandım. `Tests: 0 total` yakaladı.
+⇒ Üçü de hafızaya işlendi. Kural: **mutasyonun kırdığını KIRILAN TESTİN ADINI
+okuyarak doğrula**; ve mutasyon sonrası **`tsc` ile derlenebilirliği ölç**.
+
+### 🔴 AÇIK, GİZLENMİYOR
+- Ark **cihaz karesiyle** doğrulanmadı; SQL'in çalışma-anı sonucu (gerçek bir
+  oturuş dizisi üzerinde faz geçişleri) ölçülmedi — kapı **kodun şeklini**
+  ölçer.
+- V5'in `SittingArc.swift` (MİKRO ark, istemci-içi his) **yapılmadı** — bu
+  ayrı bir kalem ve deftere hiç girmiyor.
+- Migration **prod'a uygulanmadı** (bu tur yalnız lokal docker + test DB).
+
 ## 🥇 TÖREN ANI İNDİ — TME oyuncuya artık **oturuş sonunda** konuşuyor (2026-08-31)
 
 > **The Reader:** *"devam et, tören anını da yap"*
@@ -82,12 +168,47 @@ okuyarak doğrula**; çıkış kodu ve hata sayısı aracın kendi arızasıyla 
 
 ### 🔴 AÇIK BIRAKTIĞIM, GİZLEMEDİĞİM
 
-- **`phaseOf` sunucuda yok** ⇒ V5'in `STABLE·ACCEL·STAND·BURST·MONO` ark
-  şeridi (`StandArcView`) sadık biçimde inşa edilemiyor. Bugün inen şey
-  ark **şeridi değil**, duruş **pip şeridi**. Fark yazılı duruyor.
+- ~~**`phaseOf` sunucuda yok** ⇒ ark şeridi sadık kurulamıyor~~
+  ✅ **KAPANDI AYNI TURDA (2026-08-31)** — yukarıdaki *MAKRO ARK İNDİ*
+  bölümüne bak. Ölçüm iddiayı daralttı: duruş defteri zaten inmişti, eksik
+  olan yalnız faz eğrisiydi (4 kolon + 1 fonksiyon + 3 SQL satırı).
 - **iOS borcu duruyor, büyümedi:** `evidence` ve `askKind` hâlâ çözülmüyor
   (`tests/ops/istemci-sozlesmesi.test.ts` → `BILINEN_BORC`).
 - Tören **cihazda kare ile doğrulanmadı** — kod kapalı, kare borçlu.
+
+---
+
+## ⟶ SONRAKİ ADIM (2026-08-31, tören kapanışında yazıldı)
+
+**Rapor 08'in kalan üç kovası ÖLÇÜLMEDİ — dokunmadan önce ölçülecek.**
+Kaynak: `~/Documents/CryptoHighwayRaporlari/2026-08-27/08-backend-bug-analizi.md`
+
+| Kova | Raporun iddiası | Durum |
+|---|---|---|
+| **§3 düşük** | — | 🔬 ölçülmedi |
+| **§6 eksikler** (test kapsamı) | — | 🔬 ölçülmedi |
+| **§7 bozuk yapılar / ölü kod** | — | 🔬 ölçülmedi |
+
+⚠ **Sıra bir tercih değil bir KURAL:** her kalem **koda karşı ÖNCE ölçülür.**
+Bu defterin en pahalı kayıtlı kusuru bayat kalem kovalamaktır — bu turda
+K-1'in kendisi *"modülün fiilen yeniden yazımı"* diye yazılıydı ve ölçüm işi
+**dörtte birine** indirdi. Ölçüm sonucu bayat çıkan kalem **aynı turda**
+`BAYAT` damgasıyla kapatılır.
+
+**Ve BACKLOG'da bekleyen, unutulmayan:**
+- **K-9b** — receipt-at-rest şifreleme (ham `purchaseToken` DB'de düz duruyor;
+  loglama K-9'da kapandı, **saklama** kapanmadı)
+- ✅ ~~`phaseOf` sunucuda YOK~~ — **AYNI TURDA KAPANDI**; ark şeridi indi
+- **MIGRATION PROD'A UYGULANMADI** — `20260830235333_tme_makro_ark` yalnız
+  lokal docker + test DB'sinde koştu. Prod'a inmesi ayrı bir adımdır
+- **`SittingArc.swift` (MİKRO ark)** yapılmadı — istemci-içi his katmanı,
+  deftere hiç girmez; ayrı kalem
+- **iOS sözleşme borcu** (büyümedi): `evidence` · `askKind` hâlâ çözülmüyor
+- **Tören ve ark cihaz karesiyle doğrulanmadı** — kod kapalı, kare borçlu
+
+🔒 **READER-EL (bende değil):** build **276** TestFlight'ta; incelemeye
+**hangi build'in** ekleneceği Reader'ın kararıdır — ekleme 46,8 saatlik
+kuyruğu sıfırlar.
 
 ## 🥇 T10'UN İKİNCİ YARISI İNDİ — oyunun SUSTUĞU yer kapandı (2026-08-31)
 

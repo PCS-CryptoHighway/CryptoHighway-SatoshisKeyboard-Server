@@ -1,0 +1,7 @@
+-- AlterTable
+ALTER TABLE "TmeDay" ADD COLUMN     "phaseMask" INTEGER NOT NULL DEFAULT 1,
+ADD COLUMN     "sittingGapEwma" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN     "sittingLoopRun" INTEGER NOT NULL DEFAULT 0;
+
+-- AlterTable
+ALTER TABLE "TmeState" ADD COLUMN     "standPhase" INTEGER NOT NULL DEFAULT 1;

@@ -2695,6 +2695,13 @@ model ExchangeOrder {
   @@index([status])
   @@index([sellerId])
   @@index([itemId, status])
+  /// 🪞 K-1'DE RAW SQL İLE YARATILDI, ŞEMAYA YAZILMAMIŞTI — ve bir sonraki
+  /// `migrate dev` onu DRIFT sanıp `DROP INDEX` üretti. Prod'a gitseydi
+  /// `expireOverdueOrders`ın süpürme sorgusu sessizce TAM TARAMAYA düşerdi:
+  /// hiçbir test kırılmaz, hiçbir hata basılmaz, yalnız yavaşlar.
+  /// ⇒ Kural: ifade EDİLEBİLİR her index şemaya da yazılır. Şemada olmayan
+  /// bir artefakt, üreticinin gözünde YOK demektir ([[feedback_vakum_basari]]).
+  @@index([status, expiresAt])
 }
 
 model Prompt {
@@ -3483,6 +3490,10 @@ model TmeState {
   standLifetime Int       @default(0)
   standRun      Int       @default(0)
   standPeak     Int       @default(0)
+  /// MAKRO ARK — günün gördüğü EN YÜKSEK faz (v5 §6b.2).
+  /// `GREATEST(standPhase, phaseOf(phaseMask))` ile aynı UPDATE'te yazılır.
+  /// Taban 1 (STABLE): hiçbir yerde 0 glifi doğmaz (ZeroLaw).
+  standPhase    Int       @default(1)
   /// Adım tavanı guard'ı: 750 sn'de en fazla BİR kanıt (10 pair'de paralel
   /// 10 iptal = 1 basamak).
   lastStandAt   DateTime?
@@ -3534,6 +3545,17 @@ model TmeDay {
   /// Balina ile yeni oyuncunun tavanı AYNI. `standProofs == 0` olan gün
   /// roll'da `standRun`'ı sıfırlar (v5 §2.6).
   standProofs       Int       @default(0)
+  /// ═══ MAKRO ARK (v5 §6b.2) — SALT-OKUNUR, deftere girmez ═══
+  /// Oyuncunun KENDİ temposuna göre oransal fazlar. Mutlak eşik YOK:
+  /// hızlı oyuncu da yavaş oyuncu da kendi ewma'sına göre hızlanır.
+  /// ⚠ Hiçbiri movement/crest/mindScore/borç/lig/mühür hesabına GİRMEZ —
+  /// bu üç kolon yalnız ARKın şeklini taşır (§6b: "yalnız his").
+  sittingGapEwma    Int       @default(0)
+  sittingLoopRun    Int       @default(0)
+  /// bit0 STABLE (hep 1) · bit1 ACCEL · bit2 İLK DURUŞ · bit3 BURST · bit4 MONO
+  /// ⚠ bit2 SQL'den TÜREMEZ — onu yazan tek şey `creditStandProof`tur (§6b.3):
+  /// bir boşluk asla bir duruş değildir, *"çabasız bir bekleyiş yok"*.
+  phaseMask         Int       @default(1)
   closedAt          DateTime?
   user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 

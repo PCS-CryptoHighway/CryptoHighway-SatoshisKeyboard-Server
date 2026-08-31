@@ -86,7 +86,11 @@ describe('TME · tören sözleşmesi (oturuş sonu)', () => {
 
     // VM'in yazdığı adlar: `static let …Key = "…"`
     const vmAdlari = [...vm.matchAll(/static let ceremony\w+Key = "([^"]+)"/g)].map(m => m[1]);
-    expect(vmAdlari.length).toBe(4); // naming · dayKey · standRun · standLifetime
+    // 🪞 CIRCIR — ve bir kez zaten işini yaptı: ark eklenince 4'ten 6'ya
+    // çıktı ve kapı bunu KIRILARAK söyledi. Sabit sayı bilerek: köprü
+    // büyüdüğünde bilinçli bir güncelleme ister, sessizce kaymaz.
+    // naming · dayKey · standRun · standLifetime · arcPhase · arcNotches
+    expect(vmAdlari.length).toBe(6);
 
     // Host'un okuduğu adlar: `@AppStorage("…")`
     const hostAdlari = [...host.matchAll(/@AppStorage\("(tme\.ceremony\.[^"]+)"\)/g)].map(m => m[1]);
@@ -145,5 +149,43 @@ describe('TME · tören sözleşmesi (oturuş sonu)', () => {
 
   (iosVar ? it : it.skip)('🔴 `lifetime == 0` iken ŞERİT HİÇ DOĞMAZ (§6b.9)', () => {
     expect(tmeBloku()).toMatch(/tmeStandLifetime\s*>=\s*1/);
+  });
+
+  // ═══ MAKRO ARK (V5 §769'un "ark şeridi" yarısı) ═══════════════════════
+
+  (iosVar ? it : it.skip)('🔴 TÖREN ARKI DA BASAR — §769 iki şey istiyordu', () => {
+    expect(tmeBloku()).toContain('TrueMind.standArc');
+  });
+
+  /**
+   * 🔴 EN DEĞERLİ İDDİA: `notchCount` SUNUCUDAN GELİR, İSTEMCİ TÜRETMEZ.
+   *
+   * `standLifetime >= 1 ? 5 : 4` kuralı iki katmanda birden yaşarsa bir gün
+   * sessizce ayrışır — ve ayrışmanın sonucu görünmez: yay yanlış sayıda
+   * çentik çizer, hiçbir test kırılmaz. Bu deponun en pahalı kusur ailesi
+   * ([[feedback_muhur_kapsami_tiptir]]: kural GEÇTİĞİ YERDE çivilenir).
+   *
+   * ⇒ İstemci yalnız BASAR: `notchCount` `@AppStorage` köprüsünden okunur.
+   */
+  (iosVar ? it : it.skip)('🔒 `notchCount` İSTEMCİDE TÜRETİLMEZ — tek eşik sunucuda', () => {
+    const model = koduAyikla(fs.readFileSync(path.join(IOS, 'Model/TrueMind.swift'), 'utf-8'));
+    expect(model).toContain('static func standArc'); // vakum: fonksiyon var
+    const bas = model.indexOf('static func standArc');
+    const govde = model.slice(bas, model.indexOf('\n    }', bas));
+    // Eşik yeniden hesaplanmaz: gövdede `standLifetime` HİÇ geçmez.
+    expect(govde).not.toContain('standLifetime');
+    // Ve host da türetmez — köprüden okur.
+    expect(host).toMatch(/@AppStorage\("tme\.ceremony\.arcNotches"\)/);
+    expect(tmeBloku()).toMatch(/notchCount:\s*tmeArkCentik/);
+  });
+
+  (iosVar ? it : it.skip)('🔴 FAZ RAKAM OLARAK BASILMAZ — ark da ŞEKİLDİR (§7)', () => {
+    const b = tmeBloku();
+    expect(b).not.toMatch(/\\\(tmeArkFazi\)/);
+    // Ve yay hiçbir zaman boş değildir: taban 1 çentik.
+    const model = koduAyikla(fs.readFileSync(path.join(IOS, 'Model/TrueMind.swift'), 'utf-8'));
+    const bas = model.indexOf('static func standArc');
+    const govde = model.slice(bas, model.indexOf('\n    }', bas));
+    expect(govde).toMatch(/max\(1,\s*phase\)/);
   });
 });

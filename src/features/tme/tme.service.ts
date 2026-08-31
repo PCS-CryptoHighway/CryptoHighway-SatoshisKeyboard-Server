@@ -252,6 +252,9 @@ type StateRow = {
   standLifetime: number;
   standRun: number;
   standPeak: number;
+  /// MAKRO ARK — günün gördüğü en yüksek faz (1..5). Salt-okunur; hiçbir
+  /// puan/borç/lig hesabına girmez.
+  standPhase: number;
   lastStandAt: Date | null;
 };
 
@@ -626,7 +629,25 @@ type MovementReturn = {
   planMet: boolean;
   debtPaid: number;
   extras: number;
+  /// MAKRO ARK — aynı UPDATE'ten döner; `standPhase` bundan türetilir (§6b.2).
+  phaseMask: number;
 };
+
+/**
+ * MAKRO ARKın faz index'i — `phaseMask`in EN YÜKSEK set bitinin sırası.
+ *
+ * 🔴 V5-13 DÜZELTMESİ, ve düzeltilen şey SESSİZ bir çöp değerdi: v4 bunu
+ * `64 − clz(mask)` diye yazıyordu ama `Math.clz32` **32 bitliktir** —
+ * `mask=1` için 33 döndürürdü ve `standPhase` ile ark şeridi 5 çentikli bir
+ * yaya **33** yazardı. Hiçbir tip hatası vermez, hiçbir test kırılmaz;
+ * yalnız yay çöp gösterir ([[feedback_vakum_basari]]).
+ *
+ * mask=1 → 1 (STABLE) · 2 → 2 (ACCEL) · 4 → 3 (İLK DURUŞ) · 8 → 4 (BURST)
+ * · 16 → 5 (MONO LOOP). Taban daima ≥ 1: bit0 her zaman set edilir.
+ */
+export function phaseOf(mask: number): number {
+  return 32 - Math.clz32(mask);
+}
 
 /**
  * `tickTme` — MOVEMENT tick'i. `tickQuest` kardeşi: `void`, hata YUTULUR,
@@ -670,6 +691,28 @@ export async function tickTme(
     const STP = Prisma.sql`(CASE WHEN ${NEW_SIT} THEN ${steps}::int ELSE "sittingSteps" + ${steps}::int END)`;
     const HELD = Prisma.sql`((NOT ${NEW_SIT}) AND "sittingStartedAt" IS NOT NULL AND "sittingStartedAt" <= ${ts(gapCut)})`;
 
+    // ═══ MAKRO ARK (v5 §6b.2) — aynı ifadenin İÇİNE, yeni statement YOK ═══
+    // Eşikler MUTLAK değil ORANSAL: oyuncunun KENDİ temposuna göre. Bir
+    // "hızlanma" herkeste aynı saniye değildir; kendi ewma'sının altına
+    // düşmektir. Katsayılar tamsayı aritmetiğiyle yazıldı (çarpan karşıya
+    // taşındı) — float yuvarlama bir eşiği sessizce kaydırmasın
+    // ([[feedback_olcek_sessiz_yuvarlar]]).
+    const GAP = Prisma.sql`(CASE WHEN "lastMovementAt" IS NULL THEN 0
+        ELSE EXTRACT(EPOCH FROM (${ts(now)}::timestamptz - "lastMovementAt"))::int END)`;
+    const EWMA = Prisma.sql`(CASE WHEN ${NEW_SIT} THEN 0
+        WHEN "sittingGapEwma" = 0 THEN ${GAP}
+        ELSE ("sittingGapEwma" * 2 + ${GAP}) / 3 END)`;
+    const LOOP = Prisma.sql`(CASE WHEN ${NEW_SIT} OR "sittingGapEwma" = 0 THEN 0
+        WHEN abs(${GAP} - "sittingGapEwma") * 4 <= "sittingGapEwma" THEN "sittingLoopRun" + 1
+        ELSE 0 END)`;
+    // gap <= ewma × 0,6  ⇒  gap*5 <= ewma*3
+    const ACC = Prisma.sql`((NOT ${NEW_SIT}) AND ${STP} >= 2 AND "sittingGapEwma" > 0
+        AND ${GAP} * 5 <= "sittingGapEwma" * 3)`;
+    // gap <= ewma × 0,35 ⇒  gap*20 <= ewma*7 · ön şart: mask'te ACC VEYA DURUŞ
+    const BURST = Prisma.sql`((NOT ${NEW_SIT}) AND ${STP} >= 4 AND ("phaseMask" & 6) <> 0
+        AND "sittingGapEwma" > 0 AND ${GAP} * 20 <= "sittingGapEwma" * 7)`;
+    const MONO = Prisma.sql`(${LOOP} >= 5 AND ${STP} >= 8 AND ("phaseMask" & 8) <> 0)`;
+
     await prisma.$transaction(async tx => {
       // (1) — kilit; sonraki türetimler yarışsız.
       const locked = await tx.$queryRaw<Array<{ debt: number; streakDays: number; crestRun: number }>>`
@@ -712,11 +755,22 @@ export async function tickTme(
           "gathered"     = "gathered" OR (${VOL} >= "planVolume"),
           "gatheredHeld" = "gatheredHeld" OR (${VOL} >= "planVolume" AND ${HELD}),
 
+          -- MAKRO ARK (v5 §6b.2) — üç satır, yeni statement YOK.
+          -- ⚠ Bit 2 (İLK DURUŞ, değer 4) burada YAZILMAZ ve yazılamaz:
+          -- onu yalnız creditStandProof yazar (§6b.3). Bir boşluğu duruş
+          -- saymak *"çabasız bir bekleyiş yok"* cümlesinin ihlalidir.
+          "sittingGapEwma" = ${EWMA},
+          "sittingLoopRun" = ${LOOP},
+          "phaseMask"      = (CASE WHEN ${NEW_SIT} THEN 1 ELSE "phaseMask" END)
+                             | (CASE WHEN ${ACC}   THEN 2  ELSE 0 END)
+                             | (CASE WHEN ${BURST} THEN 8  ELSE 0 END)
+                             | (CASE WHEN ${MONO}  THEN 16 ELSE 0 END) | 1,
+
           "lastMovementAt" = ${ts(now)}
         WHERE "userId" = ${userId} AND "dayKeyUtc" = ${ts(dayKey)} AND "closedAt" IS NULL
         RETURNING "movements", "crestDay", "crestVolumeDay", "sittingsReached",
                   "sittingsQualified", "sessionsToday", "gathered", "gatheredHeld",
-                  "planVolume", "planMet", "debtPaid", "extras"`;
+                  "planVolume", "planMet", "debtPaid", "extras", "phaseMask"`;
       if (!rows.length) return; // pencere kapanmış → no-op
       const d = rows[0];
 
@@ -757,6 +811,11 @@ export async function tickTme(
           "mindScore"     = ${score}::int,
           "league"        = GREATEST("league", ${lg}::int),
           "peakLeague"    = GREATEST("peakLeague", ${lg}::int),
+          -- MAKRO ARK — günün gördüğü EN YÜKSEK faz. GREATEST ile: bir gün
+          -- içinde faz DÜŞMEZ. Yeni oturuş mask'i 1'e çeker (yeni ark) ama
+          -- günün TEPESİ yaşanmış olarak kalır (crestLifetime deseni).
+          -- UYARI: phaseOf uygulama tarafında hesaplanır — Postgres'te clz YOK.
+          "standPhase"    = GREATEST("standPhase", ${phaseOf(d.phaseMask)}::int),
           "updatedAt"     = ${ts(now)}
         WHERE "userId" = ${userId}`;
     });
@@ -928,6 +987,21 @@ export interface TmeHome {
     capToday: number;
     chainOpen: boolean;
   };
+  /**
+   * MAKRO ARK (v5 §6b) — oturuşun ŞEKLİ. **Deftere girmez**: movement, crest,
+   * mindScore, borç, lig, mühür — hiçbirine dokunmaz. Yalnız HİS.
+   *
+   * `phase` günün gördüğü en yüksek faz (1..5), `notchCount` yayın kaç çentik
+   * çizeceği. `standLifetime == 0` iken çentik **4**'tür ve İLK DURUŞ çentiği
+   * hiç render edilmez — boş bir yuva değil, **yok** (§6b.6). Kazanılmamış
+   * bir basamağı karanlık göstermek, onu erişilebilir sanmaya yol açar.
+   *
+   * ⚠ `phase` daima >= 1: taban STABLE'dır, hiçbir yerde 0 glifi doğmaz.
+   */
+  arc: {
+    phase: number;
+    notchCount: number;
+  };
   askLine: string;
   askKind: TmeAskLineKind;
   /**
@@ -1064,6 +1138,8 @@ function emptyHome(now: Date): TmeHome {
       peakLeague: 1,
     },
     stand: { run: 0, lifetime: 0, peak: 0, proofsToday: 0, capToday: 0, chainOpen: false },
+    // Karanlık dal da ZeroLaw'a tabi: yay çizilmez ama şekli boş DEĞİL.
+    arc: { phase: 1, notchCount: 4 },
     today: {
       movements: 0,
       planVolume: 0,
@@ -1246,6 +1322,12 @@ export async function getTmeHome(userId: string, now: Date = new Date()): Promis
       proofsToday: day.standProofs,
       capToday: day.sessionsToday,
       chainOpen,
+    },
+    arc: {
+      // Taban 1 — `standPhase` şemada `@default(1)` ama eski satırlar 0
+      // taşıyabilir; ZeroLaw burada da geçerli, yay asla boş çizilmez.
+      phase: Math.max(1, s.standPhase),
+      notchCount: s.standLifetime >= 1 ? 5 : 4,
     },
     today: {
       movements: day.movements,
@@ -1564,18 +1646,27 @@ export async function creditStandProof(
     });
     if (claimed.count === 0) return false;
 
-    await tx.tmeDay.update({
-      where: { userId_dayKeyUtc: { userId, dayKeyUtc: dayKey } },
-      data: { standProofs: { increment: 1 } },
-    });
+    // 🔴 BİT 2 (İLK DURUŞ, değer 4) — MAKRO ARKın SQL'den TÜREMEYEN tek biti.
+    // §6b.3 bağlayıcı: *"bir boşluk asla bir duruş değildir."* 5 dakika
+    // uzaklaşıp dönmek bir duruş değil; AÇIK BİR TAAHHÜDÜN ALTINDA kalmak,
+    // sonuç alamamak ve AYNI YERDE tekrar denemek bir duruştur. O yüzden
+    // bit'i yazan tek yer BURASI — tick'in SQL'i onu asla üretemez.
+    await tx.$executeRaw`
+      UPDATE "TmeDay"
+         SET "standProofs" = "standProofs" + 1,
+             "phaseMask"   = "phaseMask" | 4
+       WHERE "userId" = ${userId} AND "dayKeyUtc" = ${ts(dayKey)}`;
 
     // standPeak GREATEST ile monoton tutulur; standRun'ın YENİ değeriyle
     // karşılaştırılır (eski değerle karşılaştırmak zirveyi bir eksik yazardı).
+    // `standPhase` de aynı ifadede yükselir: duruş fazı (3) yaşandıysa günün
+    // tepesi en az 3'tür — ark şeridi bunu bir daha kaybetmez.
     await tx.$executeRaw`
       UPDATE "TmeState"
          SET "standRun"      = "standRun" + 1,
              "standLifetime" = "standLifetime" + 1,
              "standPeak"     = GREATEST("standPeak", "standRun" + 1),
+             "standPhase"    = GREATEST("standPhase", 3),
              "lastStandAt"   = ${ts(now)}
        WHERE "userId" = ${userId}`;
     return true;
