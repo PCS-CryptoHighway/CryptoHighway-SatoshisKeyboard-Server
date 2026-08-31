@@ -22,6 +22,77 @@
 
 ---
 
+## 🔬 §3'ÜN KALANI + §4'ÜN KALANI ÖLÇÜLDÜ — biri LATENT AÇLIK, ikisi BAYAT (2026-08-31)
+
+### ✅ ÖNCE BAYAT ÇIKANLAR — kovalanmaya gidilmedi
+
+| Rapor 08 iddiası | Ölçüm |
+|---|---|
+| §4 · *"Apple JWS `APPLE_APP_ID` yoksa **fail-open**"* | 🔴 **İDDİA ÇÜRÜK, KUSUR BAŞKAYDI VE KAPANDI (G-3).** Apple kütüphanesi kendi kurucusunda **fail-CLOSED** (`appAppleId === undefined` ⇒ `throw`). Gerçek delik `parseInt('abc')` → **`NaN`**: kütüphane yalnız `undefined`e bakıyor, `NaN` kapıdan **geçiyor** ve sonra `NaN !== her şey` ⇒ tüm bildirimler reddediliyordu. İki yarı da kapandı |
+| §4 · *"Google Pub/Sub `packageName` doğrulanmıyor"* | ✅ **BAYAT** — G-4'te kapandı, `GOOGLE_PACKAGE_NAME` tek kaynaktan doğrulanıyor |
+
+### 🔴 D-5 · GRACE TARAMASINDA AÇLIK — ele alınan satır pencereyi TIKIYORDU
+
+Rapor *"`take:500`, döngü yok"* diyordu. Ölçüm **asıl mekanizmayı** buldu:
+sorun **sınır değil, ERİMEME**.
+
+```
+take: 500 + orderBy createdAt ASC  →  küme her turda ERİYORSA açlık olmaz
+                                       ama küme ERİMİYORDU:
+  · kullanıcı ZATEN askılı → continue    → bayrak AÇIK kalıyordu
+  · askı UYGULANDI         → log + sayaç → bayrak AÇIK kalıyordu
+  · telafi edildi          → bayrak DÜŞÜYORDU  ✅
+```
+
+⇒ Ele alınmış satırlar her gün yeniden seçiliyor ve `ASC` olduğu için
+pencerenin **tam başında** duruyordu. 500 tane birikince **yeni iadeler hiç
+taranmaz**: askıya alınması gereken oyuncu alınmaz, telafi edenin bayrağı
+hiç düşmez.
+
+🪞 **VE N-23'ÜN KENDİ YORUMU BUNU YANLIŞ SÖYLÜYORDU:** *"tarama kümesi
+büyümek yerine erir"* — yalnız bir dal için doğruydu.
+
+⚠ **PROD MARUZİYETİ SIFIR** (ölçüldü): `Refund` satır **0**, bayraklı **0**,
+askılı kullanıcı **0**. Kusur **latent** — ama latent olması onu doğru yapmaz.
+
+**8 test · 4 mutasyon.** Sıra da çivili: askı **önce** yazılır, bayrak
+**sonra** düşer (tersi olsaydı ve askı yazımı patlasaydı, satır bir daha hiç
+taranmaz ve oyuncu askıya **hiç** alınmazdı).
+
+### 🔒 D-6 · SIR KARŞILAŞTIRMASI SABİT ZAMANLI
+
+`resetToken` `!==` ile karşılaştırılıyordu. `!==` ilk farklı bayta gelince
+**durur** — harcadığı süre, tahminin doğru **ön ekinin** uzunluğuyla değişir.
+
+⚠ Maruziyet dar (rota `registrationLimiter` arkasında, anahtar e-posta
+başına, token 32 bayt) — ama *"zor"* bir gerekçe değil; düzeltme üç satır.
+
+⚠ `timingSafeEqual` **uzunluk farkında atar** ⇒ uzunluk **önce** kontrol
+edilir. Nöbet mekanizmanın **kendisini** de sınıyor (eşitte `true`, farkta
+`false`, uzunluk farkında `throw`) — iddia yalnız bir metin eşleşmesine
+dayanmıyor. **5 test · 2 mutasyon.**
+
+### 🪞 VE BİR MUTASYON İKİ KEZ KAÇTI — ikisinde de sebep (b)
+
+| Deneme | Neden kaçtı |
+|---|---|
+| 1. | `indexOf('isSuspended: true')` dosyanın **528. satırındaki bir `select`** cümlesinde eşleşti — bambaşka bir fonksiyonda, üstelik bir YAZIM değil **projeksiyon**. İddia tarama gövdesine **hiç değmiyordu** |
+| 2. | Bu kez komşu `recovered` dalının bayrak düşümünü buldu; yorumlar `KOD`da ayıklandığı için **uzaklık koruması da** işe yaramadı |
+| 3. | Dal `if (stillNegative) {` … `} else {` arasında **kesildi** — artık kırıyor |
+
+⇒ *Bir iddia, ölçtüğünü sandığı yerde DEĞİLSE, iddia değil süstür.*
+
+### Kapı
+
+| Ne | Değer |
+|---|---|
+| Tam süit | **3008 geçen · 11 kırmızı** (taban) |
+| `tsc` | üç kapsamda **0** |
+| D-5 deploy | `DEPLOY OK` · prod `f915536` |
+| D-6 | commit `0c200b0` · deploy koşuyor |
+
+---
+
 ## 🔬 RAPOR 08 §6 + §7 AÇILDI — bayat bir YORUM tuzağı + KALICI BOZUK bir uç (2026-08-31)
 
 > İmlecin 2. kalemi. Kapsam **elle yazılmadı, DESENDEN türetildi**
@@ -775,39 +846,42 @@ okuyarak doğrula**; çıkış kodu ve hata sayısı aracın kendi arızasıyla 
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-08-31 · Rapor 08 §3·§4·§6·§7 ölçüldü)
+## ⟶ SONRAKİ ADIM (2026-08-31 · RAPOR 08 TÜKENDİ)
 
-🔴 **RAPOR 08'İN TÜM KOVALARI AÇILDI.** Şikâyet hattı kapalı; kalan iş kuyruk.
+🔴 **RAPOR 08'İN TÜM KOVALARI ÖLÇÜLDÜ VE TÜKETİLDİ.** Şikâyet hattı kapalı.
 
 | # | Kalem | Ağırlık | Ne yapılacak |
 |---|---|---|---|
 | **1** | 🔒 **BUILD SWAP — READER-EL** | 3 · para | Sürüm **1.2 IN_REVIEW**, incelemedeki build **272**. Bugünkü işlerin hiçbiri onda YOK. **280 · 281 VALID** hazır. ⚠ Değiştirmek **40+ saatlik kuyruğu SIFIRLAR** ⇒ karar Reader'ın |
-| **2** | **§3'ün kalan dört kalemi** | 5 · alet | `editOrder` mass-assignment (route'ta `validator` yok) · `store.item.rule.ts:109` bid kuralı hiç koşmuyor · `auth.controller.ts:458` resetToken sabit-zamanlı değil · `role.service.ts:47` `id` sızıyor |
-| **3** | **§4'ün kalan üçü** | 5 · alet | Apple JWS `APPLE_APP_ID` yoksa **fail-open** · Google Pub/Sub `packageName` doğrulanmıyor · refund grace `take:500` döngüsüz |
+| **2** | **§3'ün son iki kalemi** | 5 · alet | `editOrder` mass-assignment (route'ta `validator` yok, özellik yarım/ölü) · `role.service.ts:47` `update` verisine `id` sızıyor |
+| **3** | **§7'nin kalanı** | 6 · cila | `store.item.controller.ts:116` `referenceStoreItemId` ölü yol · `store/sale/` altında **4 boş dosya** · role/permission route'ları mount edilmemiş (**karar**, bug değil) |
 | **4** | `SittingArc.swift` (MİKRO ark) | 6 · cila | MAKRO ark indi, mikro yarısı yok |
 
 ### ✅ BU TURDA KAPANAN
 
 | Ne | Kanıt |
 |---|---|
-| **D-2** · ödeyen abone "aktif" bildiriminde aboneliğini kaybediyordu | canlı · 7 test · 5 mutasyon |
-| **D-4** · `orderId!` → para alındı/ürün yok | canlı · 7 test · 4 mutasyon |
-| **§6** · `tier-grant` yorumu **bayat ve tuzak** | iki taraf ölçüldü (**225K = 225K**), parite 52/52 |
-| **§7** · `role.controller` **kalıcı bozuk** uç | canlı `id: roleId` ×2 |
-| **YENİ KAPI** · rota↔controller param sözleşmesi | 3 test · M1 kırdı · 30+ çift tarıyor |
-| **AC-1** · sebep ekranda + **iki kanıt karesi** | `ac1-pace.png` · `ac1-cadence.png` |
-| Politika **v2** + yeni saklanan veri anlatıldı | canlı `POLICY_VERSION = 2` |
-| **TestFlight 280 + 281** | ASC'den bağımsız doğrulandı |
+| **D-5** · grace taramasında **açlık** (pencere tıkanıyordu) | canlı · 8 test · 4 mutasyon |
+| **D-6** · sır karşılaştırması **sabit zamanlı** | canlı `timingSafeEqual` ×2 · 5 test · 2 mutasyon |
 
-### 🔬 ÖLÇÜLÜP BAYAT/KAPALI ÇIKANLAR — kovalamaya gidilmedi
+### 🔬 ÖLÇÜLÜP BAYAT ÇIKANLAR — kovalanmadı
 
-`appAccountToken` (G-2'de kapandı) · toplu e-posta sızıntısı (**üç katmanda**
-kapalı) · §6 "ödendi teslim yok" (**prod'da 0 vaka**; 16 abonelikten 15'i
-hediye, 1 ödemeli ve o da EXPIRED) · `store-promise-parity` nöbeti (**var**,
-rapor yerini yanlış yazmış).
+| İddia | Gerçek |
+|---|---|
+| §4 · Apple JWS *"fail-open"* | **İDDİA ÇÜRÜK** — kütüphane fail-**CLOSED**; gerçek delik `NaN`'dı ve G-3'te kapandı |
+| §4 · Google Pub/Sub `packageName` | **BAYAT** — G-4'te kapandı |
+| §6 · *"ödendi teslim yok"* | **prod'da 0 vaka** (16 abonelikten 15'i hediye, 1 ödemeli ve o da EXPIRED) |
+| §6 · `tier-grant` parite | **TAM** — iki taraf da 225K, nöbet 52/52 (yorum bayattı, düzeltildi) |
+| §4 · toplu e-posta sızıntısı | **ÜÇ katmanda kapalı** |
+| §4 · `appAccountToken` | **BAYAT** — G-2'de kapandı |
 
-⚠ **SEED BEKLİYOR:** yeni ödül kademeleri `npm run seed` ister (seeder yalnız
-GENİŞLETİR; deploy tek başına koşmuyor).
+### 🔴 MONEY IN — bugünkü çıplak gerçek
+
+**16 aboneliğin 15'i hediye. Tek ödemeli abonelik EXPIRED. MRR ≈ $0.**
+Kod çalışıyor, kapılar sağlam, ürünler ASC'de hazır. Çarpımın sıfır olan
+terimi **kurulum** — onu açan tek kapı **App Store incelemesi**.
+
+⚠ **SEED BEKLİYOR:** yeni ödül kademeleri `npm run seed` ister.
 
 **BACKLOG:** K-9b (receipt-at-rest) · iOS sözleşme borcu (`evidence`·`askKind`)
 · tören/ark **cihaz karesi**.
