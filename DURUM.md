@@ -22,6 +22,93 @@
 
 ---
 
+## 🔬 RAPOR 08 §6 + §7 AÇILDI — bayat bir YORUM tuzağı + KALICI BOZUK bir uç (2026-08-31)
+
+> İmlecin 2. kalemi. Kapsam **elle yazılmadı, DESENDEN türetildi**
+> ([[feedback_hatirlamak_mekanizma_degil]]) — ve tarama raporun bilmediği
+> **ikinci bir kalem** buldu.
+
+### ✅ ÖNCE ÖLÇÜLDÜ: §6'nın en ağır kalemi BUGÜN YAŞANMAMIŞ
+
+Rapor *"abonelik ödendi, teslim yok — iOS'ta kurtarma yolu yok"* diyordu.
+Prod'a soruldu:
+
+| Ölçüm | Sonuç |
+|---|---|
+| Toplam abonelik | **16** — 15'i **hediye** (`originalTransactionId` NULL), **1'i ödemeli** |
+| O tek ödemeli abonelik | **EXPIRED** |
+| "Ödendi ama abonelik doğmamış" satır | **0** |
+
+🪞 **VE İLK OKUMAM YANLIŞTI:** sorgum *"13/13 KAYIP"* dedi. O 13 satır
+**TOPUP/PACK**tı — aboneliği olmaması **doğru**. `originalTransactionId`i
+abonelik sanmıştım. *%100'lük bir sonuç, genelde sorgunun kusurudur.*
+
+⇒ Kalem **açık ama maruziyet ~0**; kayıtlı karar (*"ulaşılamayan koda
+müdahale, kazanç olmadan risk ekler"*) korunuyor.
+
+### 🔴 ① §6 · `tier-grant.config.ts` YORUMU BAYATLAMIŞ — ve bir TUZAK
+
+Yorum *"Doğru olan teklif: **10M** first / 1M monthly"* diyor; kod
+`gold: 225_000` veriyor. Okuyan yoruma inanıp kodu 10M'ye "düzeltirse"
+**mağazanın yedi yüzeyini kırar**.
+
+**İki taraf birden ölçüldü:**
+
+| Taraf | Değer |
+|---|---|
+| İstemci `subs.ultimate.fp1` | **"225,000 Gold"** (aynı sayı `.em1` · `.ok1` · `subsTut.ultimate.f1`) |
+| Sunucu `gold` | **225_000** — **AYNI** |
+| Parite nöbeti | **52/52 YEŞİL** |
+
+⇒ Mağaza metinleri 10M'den 225K'ya **hizalanmış**; parite **tam**. Yorum bir
+**olay kaydı** olarak yeniden yazıldı, bir **hedef** olarak değil.
+*(Rapor nöbetin yerini de yanlış yazmış: `tests/store/` değil
+`tests/subscription/store-promise-parity.test.ts` — nöbet **VAR**.)*
+
+### 🔴 ② §7 · `role.controller` KALICI BOZUKTU
+
+```
+route      :  router.post('/:id/permissions', …)
+controller :  const { roleId } = req.params;   ← DAİMA undefined
+şema       :  roleId zorunlu                    ← her çağrıda patlar
+```
+
+Ve **sessiz**: `req.params` TS'te `Record<string,string>`, derleyici hiçbir
+şey demez. ⚠ Bugün ayrıca ulaşılamaz (route mount edilmemiş) — **ama
+ulaşılamaz olması onu doğru yapmaz**: mount edildiği gün ilk çağrıda patlar
+ve sebep o satırda aranmazdı.
+
+### 🥇 ③ YENİ KAPI — `tests/core/route-param-sozlesmesi.test.ts`
+
+Her controller'ın **okuduğu** param, rotanın **tanımladığı** param olmalı.
+30+ route/controller çiftini tarıyor. Elle yazılmış liste değil.
+
+🪞 **VE KAPI İKİ KEZ YANLIŞ SUÇLADI — İKİSİNDE DE GEVŞETİLMEDİ:**
+
+| Yanlış alarm | Sebep | Ne yapıldı |
+|---|---|---|
+| `statistics` | Desenim **açgözlüydü** — `'/:userId/:title'`ta yalnız sonuncuyu yakalıyordu | Desen düzeltildi. *Yanlış pozitif üreten tarayıcı, olmayandan kötüdür* |
+| `user.item` | `mergeParams: true` — üst rota `id` sağlıyor | Nöbet artık **üst mount'u da çözüyor**; ölçümü **genişletildi** |
+
+### 🔒 ④ Ölü handler MÜHÜRLENDİ (silinmedi)
+
+`getUserItemByIdHandler` rotasız — ama bağlandığı gün `undefined` ile
+patlardı. Ön koşulu yazıldı ve nöbetin **MUAF** listesine alındı; o liste
+**cırcırlı**, yalnız küçülebilir ([[feedback_transform_dont_delete]]).
+
+### Kapı
+
+| Ne | Değer |
+|---|---|
+| Tam süit | **3000 geçen · 11 kırmızı** (taban) |
+| Yeni kapı | 3 test · **M1 mutasyonu kırdı** |
+| Parite | 52/52 |
+| `tsc` | üç kapsamda **0** |
+| Deploy | `DEPLOY OK` · prod `106b715` · `/health` **ok · storefront clean** |
+| Canlı doğrulama | `id: roleId` ×2 |
+
+---
+
 ## 🔬 RAPOR 08'İN ÖLÇÜLMEMİŞ KOVALARI AÇILDI — "düşük" denen iki kalem PARA YOLUNDAYDI (2026-08-31)
 
 > İmlecin 3. kalemi: *"§3 düşük · §4 güvenlik · §6 test kapsamı · §7 ölü kod
@@ -688,33 +775,39 @@ okuyarak doğrula**; çıkış kodu ve hata sayısı aracın kendi arızasıyla 
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-08-31 · Rapor 08 kovaları açıldı, build 281 TestFlight'ta)
+## ⟶ SONRAKİ ADIM (2026-08-31 · Rapor 08 §3·§4·§6·§7 ölçüldü)
 
-🔴 **THE READER'IN CANLI ŞİKÂYETİ TAMAMEN KAPALI.** Kalan iş hattın devamı.
+🔴 **RAPOR 08'İN TÜM KOVALARI AÇILDI.** Şikâyet hattı kapalı; kalan iş kuyruk.
 
 | # | Kalem | Ağırlık | Ne yapılacak |
 |---|---|---|---|
-| **1** | 🔒 **BUILD SWAP — READER-EL** | 3 · para | Sürüm **1.2 IN_REVIEW**, incelemedeki build **272** (3,3 gün önce). Bugünkü işlerin hiçbiri onda YOK. **280 ve 281 VALID** ve hazır. ⚠ Değiştirmek **40+ saatlik kuyruğu SIFIRLAR** ⇒ karar Reader'ın. *"Değiştir"* denirse tek komut |
-| **2** | **Rapor 08 §6 + §7** | 5 · alet | §3 ve §4 ölçüldü (üstte). Kalan: **§6 test kapsamı boşlukları** (abonelik "ödendi, teslim yok" iOS kurtarma yolu YOK · `SubscriptionGrantReason.RESTORE` ölü · `tier-grant.config.ts:255` yorum↔kod çelişkisi) ve **§7 ölü kod** (role/permission route'ları mount edilmemiş · `roleId` param hep undefined) |
-| **3** | **§3'ün kalan dört kalemi** | 5 · alet | `editOrder` mass-assignment · `store.item.rule.ts:109` bid kuralı hiç koşmuyor · `auth.controller.ts:458` resetToken sabit-zamanlı değil · `role.service.ts:47` `id` sızıyor |
+| **1** | 🔒 **BUILD SWAP — READER-EL** | 3 · para | Sürüm **1.2 IN_REVIEW**, incelemedeki build **272**. Bugünkü işlerin hiçbiri onda YOK. **280 · 281 VALID** hazır. ⚠ Değiştirmek **40+ saatlik kuyruğu SIFIRLAR** ⇒ karar Reader'ın |
+| **2** | **§3'ün kalan dört kalemi** | 5 · alet | `editOrder` mass-assignment (route'ta `validator` yok) · `store.item.rule.ts:109` bid kuralı hiç koşmuyor · `auth.controller.ts:458` resetToken sabit-zamanlı değil · `role.service.ts:47` `id` sızıyor |
+| **3** | **§4'ün kalan üçü** | 5 · alet | Apple JWS `APPLE_APP_ID` yoksa **fail-open** · Google Pub/Sub `packageName` doğrulanmıyor · refund grace `take:500` döngüsüz |
 | **4** | `SittingArc.swift` (MİKRO ark) | 6 · cila | MAKRO ark indi, mikro yarısı yok |
 
 ### ✅ BU TURDA KAPANAN
 
 | Ne | Kanıt |
 |---|---|
-| **D-2** · ödeyen abone "aktif" bildiriminde aboneliğini kaybediyordu | canlı `gelenBitis` ×5 · 7 test · 5 mutasyon |
-| **D-4** · `orderId!` → para alındı/ürün yok | canlı `orderId \|\| purchaseToken` ×3 · 7 test · 4 mutasyon |
-| §4 · `appAccountToken` | **BAYAT** (G-2'de kapanmış) |
-| §4 ŞÜPHELİ · toplu e-posta sızıntısı | **ÜÇ katmanda kapalı** — izin yok (prod) · fail-closed (kod) · dar projeksiyon |
-| **AC-1** · sebep ekranda + **iki kanıt karesi** | `karne/probe/ac1-pace.png` · `ac1-cadence.png` |
-| Sebep satırı **kesiliyordu** — kare gösterdi | `lineLimit(nil)` + `fixedSize` |
+| **D-2** · ödeyen abone "aktif" bildiriminde aboneliğini kaybediyordu | canlı · 7 test · 5 mutasyon |
+| **D-4** · `orderId!` → para alındı/ürün yok | canlı · 7 test · 4 mutasyon |
+| **§6** · `tier-grant` yorumu **bayat ve tuzak** | iki taraf ölçüldü (**225K = 225K**), parite 52/52 |
+| **§7** · `role.controller` **kalıcı bozuk** uç | canlı `id: roleId` ×2 |
+| **YENİ KAPI** · rota↔controller param sözleşmesi | 3 test · M1 kırdı · 30+ çift tarıyor |
+| **AC-1** · sebep ekranda + **iki kanıt karesi** | `ac1-pace.png` · `ac1-cadence.png` |
 | Politika **v2** + yeni saklanan veri anlatıldı | canlı `POLICY_VERSION = 2` |
-| **TestFlight 280 + 281** | ASC'den **bağımsız** doğrulandı |
-| Metadata | **SAPMA YOK** (4 alan) |
+| **TestFlight 280 + 281** | ASC'den bağımsız doğrulandı |
 
-⚠ **SEED BEKLİYOR:** yeni ödül kademeleri ancak `npm run seed` koşunca iner
-(seeder yalnız GENİŞLETİR; deploy tek başına seed koşmuyor).
+### 🔬 ÖLÇÜLÜP BAYAT/KAPALI ÇIKANLAR — kovalamaya gidilmedi
+
+`appAccountToken` (G-2'de kapandı) · toplu e-posta sızıntısı (**üç katmanda**
+kapalı) · §6 "ödendi teslim yok" (**prod'da 0 vaka**; 16 abonelikten 15'i
+hediye, 1 ödemeli ve o da EXPIRED) · `store-promise-parity` nöbeti (**var**,
+rapor yerini yanlış yazmış).
+
+⚠ **SEED BEKLİYOR:** yeni ödül kademeleri `npm run seed` ister (seeder yalnız
+GENİŞLETİR; deploy tek başına koşmuyor).
 
 **BACKLOG:** K-9b (receipt-at-rest) · iOS sözleşme borcu (`evidence`·`askKind`)
 · tören/ark **cihaz karesi**.
