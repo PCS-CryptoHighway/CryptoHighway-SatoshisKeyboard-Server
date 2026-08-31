@@ -6,6 +6,7 @@ import {
   IValidationResult,
 } from './store-provider.interfaces';
 import path from 'path';
+import logger from '../../core/config/logger';
 
 /**
  * 🔴 G-4 · PAKET ADI TEK KAYNAKTAN (2026-08-30).
@@ -76,10 +77,34 @@ export class GoogleStoreAdapter implements IStoreAdapter {
         };
       }
 
+      // 🔴 `data.orderId!` İDİ — VE `!` DENETLEMEZ, SUSTURUR
+      // (D-4, 2026-08-31 · [[feedback_cast_iddiadir]]).
+      //
+      // Google geçerli bir satın almada `orderId` göndermeyebilir (test
+      // satın almaları, bazı promosyon/abonelik akışları). O durumda
+      // `undefined` ZORUNLU bir kolona gidiyordu ⇒ Prisma patlıyor ⇒
+      // **para alınmış, ürün teslim edilmemiş**. Bu, deponun kayıtlı en
+      // pahalı sınıfı ve `PurchaseIncident` tam bunun için var.
+      //
+      // 🪞 VE DOĞRU CEVAP ZATEN AYNI DOSYADAYDI: üç satır yukarıdaki
+      // BAŞARISIZLIK dalı `data.orderId || purchaseToken` yazıyor. Aynı
+      // alan, aynı fonksiyon, iki farklı muamele — biri güvenli, biri
+      // susturulmuş. `purchaseToken` satın alma başına benzersizdir, yani
+      // meşru bir işlem kimliğidir; uydurma bir değer DEĞİL.
+      //
+      // ⇒ İki dal tek sözlüğe indi. Ve düşüş SESSİZ değil: yedeğe düşüldüğü
+      // an ölçülebilsin diye loglanır.
+      if (!data.orderId) {
+        logger.warn('google.validate.orderId_yok', {
+          productId,
+          // ⚠ `purchaseToken` bir YETKİDİR — değeri loglanmaz (K-9 dersi).
+          yedegeDusuldu: true,
+        });
+      }
       return {
         success: true,
         isValid: true,
-        transactionId: data.orderId!,
+        transactionId: data.orderId || purchaseToken,
         productId: productId,
         isTest: data.purchaseType === 0,
       };
