@@ -87,19 +87,51 @@ export const processAppleWebhook = async (body: { signedPayload: string }) => {
       return { success: false, reason: 'missing_originalTransactionId' };
     }
 
-    const newExpiresAt = transactionInfo.expiresDate
+    // ═══ 🔴 "YOK" İLE "ŞİMDİ" AYNI ŞEY DEĞİLDİR (D-2, 2026-08-31) ═══════
+    //
+    // Eski hâl: `expiresDate` yoksa `new Date()` — yani **ŞU AN**. Ve o
+    // değer AKTİF dala da gidiyordu (`DID_RENEW` · `SUBSCRIBED` ·
+    // `RENEWAL_EXTENDED`).
+    //
+    // Zincir: Apple *"bu abonelik AKTİF"* der ama tarihi göndermez →
+    // sunucu satırı `ACTIVE` yazar ve bitişini **şu ana** çeker → oyuncu
+    // ÖDEMİŞ olduğu hâlde aboneliği **o saniye biter**. Hiçbir hata
+    // yükselmez, hiçbir log kırmızı yanmaz; yalnız ödeyen oyuncu hakkını
+    // kaybeder. ([[feedback_vakum_basari]]: yanlışın şekli doğrununkiyle
+    // aynı.)
+    //
+    // ⚠ `RENEWAL_EXTENDED` bunun en olası kapısı: uzatma bilgisi
+    // `renewalInfo`da yaşar ve `transactionInfo.expiresDate` gelmeyebilir.
+    //
+    // ⇒ EKSİK BİR TARİH BİR TARİH DEĞİLDİR. `null` döndürülür; aşağıdaki
+    // AKTİF dal bunu görünce **mevcut bitişe DOKUNMAZ** (oyuncunun lehine
+    // olan tek güvenli davranış), sonlandırma dalları ise "şimdi"yi
+    // kendileri seçer — çünkü orada "şimdi" GERÇEKTEN doğru cevaptır.
+    const gelenBitis: Date | null = transactionInfo.expiresDate
       ? new Date(Number(transactionInfo.expiresDate))
-      : new Date();
+      : null;
+    if (!gelenBitis) {
+      logger.warn('subscription.webhook.expiresDate_yok', {
+        originalTransactionId,
+        notificationType: decodedPayload.notificationType,
+      });
+    }
+    // Sonlandırma dalları için: bitiş gerçekten ŞİMDİDİR.
+    const newExpiresAt = gelenBitis ?? new Date();
 
     switch (decodedPayload.notificationType) {
       // ---- Aktif / yenilenen abonelik ----
       case NotificationTypeV2.DID_RENEW:
       case NotificationTypeV2.SUBSCRIBED:
       case NotificationTypeV2.RENEWAL_EXTENDED:
+        // ⚠ `gelenBitis` — `newExpiresAt` DEĞİL. Tarih gelmediyse `null`
+        // geçilir ve yazma yolu mevcut bitişe DOKUNMAZ. `newExpiresAt`
+        // burada kullanılsaydı, "aktif" bildirimi aboneliği ŞU AN
+        // bitirirdi (bkz. yukarıdaki blok).
         await updateSubscriptionStatus(
           originalTransactionId,
           SubscriptionStatus.ACTIVE,
-          newExpiresAt,
+          gelenBitis,
         );
         // DID_RENEW → tier monthly grant (MONTHLY_RENEWAL). İdempotent.
         // SUBSCRIBED / RENEWAL_EXTENDED de aynı yolu kullanır; FIRST_PURCHASE
@@ -456,7 +488,23 @@ export const processGoogleWebhook = async (body: GooglePubSubBody) => {
 async function updateSubscriptionStatus(
   originalTransactionId: string,
   status: SubscriptionStatus,
-  expiresAt: Date,
+  /**
+   * 🔴 `Date | null` — VE `null` "ŞİMDİ" DEMEK DEĞİL, "BİLİNMİYOR" DEMEK.
+   *
+   * Apple bir bildirimde `expiresDate` göndermeyebilir (en olası kapı
+   * `RENEWAL_EXTENDED`). Eski imza `Date` istiyordu ve çağıran `new Date()`
+   * uyduruyordu ⇒ *"abonelik AKTİF"* diyen bir bildirim, ödeyen oyuncunun
+   * aboneliğini **o saniye bitiriyordu**.
+   *
+   * ⇒ `null` geldiğinde MEVCUT bitişe DOKUNULMAZ. Var olan bir hakkı
+   * bilinmeyen bir veriyle kısaltmak, bu deponun kayıtlı en pahalı kusur
+   * sınıfıdır: sessiz kayıp.
+   *
+   * ⚠ YARATMA dalında `null` gelirse abonelik satırı DOĞMAZ — çünkü bir
+   * aboneliği bitişi bilinmeden yaratmak, uydurma bir tarih yazmakla aynı
+   * şeydir. Apple bildirimi yeniden gönderir.
+   */
+  expiresAt: Date | null,
 ) {
   // Önce mevcut aboneliği bul
   // ⚠ `let`: yaratma dalı bu değişkeni YENİDEN ATIYOR ve ortak güncelleme
@@ -505,6 +553,13 @@ async function updateSubscriptionStatus(
 
     const subscriptionPlan = storeProduct.subscriptionPlans[0];
     const userId = purchase.userId;
+
+    // ⚠ Bitiş bilinmeden abonelik YARATILMAZ — uydurma bir tarih yazmak,
+    // uydurma bir hak yazmaktır. Apple bildirimi yeniden gönderir.
+    if (!expiresAt) {
+      logger.warn('subscription.create.expiresAt_yok', { originalTransactionId, status });
+      return null;
+    }
 
     // ═══ 🔴 O-3 · YARATMA ARTIK ATOMİK SAHİPLENME (2026-08-29) ═══════════
     //
@@ -572,7 +627,11 @@ async function updateSubscriptionStatus(
       where: { id: subscription.id },
       data: {
         status,
-        expiresAt,
+        // ⚠ `expiresAt` YOKSA ALANA HİÇ DOKUNULMAZ — `undefined` Prisma'da
+        // "bu kolonu yazma" demektir, `null` ise "boşalt". Aradaki fark bir
+        // oyuncunun hakkıdır: bilinmeyen bir tarih, var olan bitişi
+        // kısaltamaz.
+        ...(expiresAt ? { expiresAt } : {}),
         isAutoRenewing: subscription.isAutoRenewing,
       },
     });
