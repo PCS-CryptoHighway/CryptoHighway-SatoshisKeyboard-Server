@@ -44,9 +44,21 @@ export const updateRole = async (data: UpdateRoleCommand) => {
   try {
     logger.debug('role.update.start', { id: data?.id });
     validate(updateRoleCommandSchema, data);
+    // 🔴 `data: data` İDİ — `id` GÜNCELLEME VERİSİNE SIZIYORDU (D-8,
+    // 2026-08-31). Yani `where` ile aranan satırın birincil anahtarı, aynı
+    // çağrıda YENİDEN YAZILIYORDU. Bugün zararsız (aynı değer) ama:
+    //   · gövde farklı bir `id` taşırsa satırın kimliği DEĞİŞİR ve ona
+    //     bağlı her `RolePermission`/`UserRole` sessizce yetim kalır
+    //   · desen, komşu bir kaynağa kopyalandığı gün bunu da taşır
+    //
+    // 🪞 VE DOĞRU DESEN AYNI DEPODA YAZILI: `permission.service.ts:37`
+    //   `const { id, ...updateData } = data;`
+    // İki kardeş servis aynı işi iki farklı biçimde yapıyordu — biri
+    // güvenli, biri değil ([[feedback_ikiz_ekran]]). Hizalandı.
+    const { id, ...updateData } = data;
     const result = await prisma.role.update({
-      where: { id: data.id },
-      data: data,
+      where: { id },
+      data: updateData,
     });
     logger.info('role.update.success', { roleId: result.id });
     return result;

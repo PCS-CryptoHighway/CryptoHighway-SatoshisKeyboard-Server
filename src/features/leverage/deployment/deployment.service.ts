@@ -416,7 +416,39 @@ export const closeOrder = async (orderId: string, userId: string) => {
   }
 };
 
-export const editOrder = async (orderId: string, userId: string, data: unknown) => {
+/**
+ * 🔴 D-7 · `editOrder` BİR MASS-ASSIGNMENT YÜZEYİYDİ (2026-08-31)
+ *
+ * Eski imza `data: unknown` alıyor ve gövdeyi olduğu gibi yayıyordu:
+ *   `data: { ...data as Record<string, unknown> }`
+ * `as` denetlemez, **SUSTURUR** ([[feedback_cast_iddiadir]]). Rotada
+ * `validator` da yok (`router.put('/:id', editOrderHandler)`).
+ *
+ * ═══ NE YAZILABİLİRDİ (şemadan okundu) ══════════════════════════════════
+ *   · `status`      → PENDING emri ödemeden **FILLED** yapmak
+ *   · `userId`      → **başkasının emrini** kendine almak
+ *   · `energyP1x` · `baseEnergy` · `powerMultiplier` → **bedava kaldıraç**
+ *   · `filledPrice` · `fee` → PnL'i doğrudan yazmak
+ *
+ * ⚠ BUGÜN MARUZİYET SIFIR: controller `{}` geçiyor (özellik yarım/ölü).
+ * Ama bu bir DOLU SİLAHTIR: `req.body`yi geçirmek isteyen ilk "iyileştirme"
+ * yukarıdaki her kapıyı **aynı anda** açar ve hiçbir test kırılmaz.
+ *
+ * ⇒ Kapı KOMUTTA, çağırana bırakılmaz: imza artık `unknown` DEĞİL. Yeni bir
+ * alan eklemek için burayı **açıkça** genişletmek gerekir — ve o an bu
+ * yorumla karşılaşılır.
+ *
+ * ⚠ NEDEN YALNIZ `price`: bekleyen bir LIMIT emrinde düzenlenmesi anlamlı
+ * TEK alan odur. Diğerlerini eklemek bir ÜRÜN kararıdır ve bu turun
+ * kapsamı değil; özellik zaten yarım ([[feedback_transform_dont_delete]] —
+ * silinmedi, DARALTILDI).
+ */
+export interface EditOrderCommand {
+  /** Yeni limit fiyatı. Verilmezse fiyata DOKUNULMAZ. */
+  price?: string | number;
+}
+
+export const editOrder = async (orderId: string, userId: string, data: EditOrderCommand) => {
   try {
     logger.debug('editOrder.start', { orderId, userId, data });
     const order = await prisma.$transaction(async tx => {
@@ -431,11 +463,25 @@ export const editOrder = async (orderId: string, userId: string, data: unknown) 
           'ORDER_NOT_FOUND_OR_NO_LONGER_PENDING',
         );
       }
+      // ⚠ AÇIK LİSTE — YAYILIM DEĞİL. `...data` yazmak, komutu daraltmanın
+      // anlamını yok ederdi: tip bir SÖZLEŞMEDİR ama çalışma zamanında
+      // gelen fazladan alanları silmez. Alanlar TEK TEK yazılır.
+      //
+      // ⚠ Ve `price` DIŞ GİRDİDİR: sayıya çevrilmeden yazılamaz. Geçersiz
+      // ya da pozitif olmayan bir değer sessizce `NaN`/negatif fiyat
+      // üretirdi — "yok" ile "sıfır" aynı şey değildir.
+      const yazilacak: { price?: number } = {};
+      if (data.price !== undefined) {
+        const p = Number(data.price);
+        if (!Number.isFinite(p) || p <= 0) {
+          throw new HttpError(400, 'Invalid price', { price: data.price }, 'INVALID_PRICE');
+        }
+        yazilacak.price = p;
+      }
+
       const updated = await tx.deployment.updateManyAndReturn({
         where: { id: orderId, userId, status: DeploymentStatus.PENDING },
-        data: {
-          ...data as Record<string, unknown>,
-        },
+        data: yazilacak,
       });
       if (updated.length === 0) {
         throw new HttpError(409, 'Order not found', undefined, 'ORDER_NO_LONGER_PENDING');
