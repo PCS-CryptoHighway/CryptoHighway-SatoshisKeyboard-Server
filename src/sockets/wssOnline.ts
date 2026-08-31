@@ -61,6 +61,10 @@ const POSITION_CHANGE_CHANNEL = 'activeMissions:change';
 const PCS_UPDATE_CHANNEL = 'pcs:update';
 const EQUITY_UPDATE_CHANNEL = 'equity:update';
 const MARKET_PRICE_UPDATE_CHANNEL = 'market:price_update';
+// 🥇 Sıralama canlı yayını — kanal adı PAYLAŞILAN sabitten gelir; iki yere
+// ayrı yazmak, birini değiştirip diğerini unutmak demektir ve o gün yayın
+// SESSİZCE hiçbir yere gitmez.
+import { LEADERBOARD_UPDATE_CHANNEL, LEADERBOARD_WS_TOPIC } from '../features/leaderboard/leaderboard.channel';
 const LIVE_EVENT_LEADERBOARD_CHANNEL = 'liveEvent:leaderboard'; // FAZ-4 canlı fanout
 
 interface ClientInfo {
@@ -76,7 +80,11 @@ const REDIS_WATCH_PREFIX = 'ws:watch:';
 interface AuthedSocket extends WebSocket {
   uid?: string;
   tokenExp?: number;
-  subscriptions?: Set<'presence' | 'pcs' | 'activeMissions' | 'notifications' | 'liveEvents'>;
+  // 🥇 `leaderboard` EKLENDİ (2026-08-31) — ve derleyici bunu ZORUNLU kıldı:
+  // union'a yazmadan yayın gönderemedim. Tam da bu kümenin var oluş sebebi
+  // (aşağıdaki yorum: "beş sistem kanalının yazım hatası derleme zamanında
+  // yakalanır"). Sıralama artık altıncı sistem kanalı.
+  subscriptions?: Set<'presence' | 'pcs' | 'activeMissions' | 'notifications' | 'liveEvents' | 'leaderboard'>;
   /**
    * SOHBET KANALLARI — `subscriptions`tan AYRI ve bu kasıtlı.
    *
@@ -462,7 +470,13 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
             t === 'pcs' ||
             t === 'activeMissions' ||
             t === 'notifications' ||
-            t === 'liveEvents'
+            t === 'liveEvents' ||
+            // 🥇 SIRALAMA (2026-08-31) — VE BU SATIR OLMADAN YAYIN BOŞLUĞA
+            // GİDERDİ: fanout `subscriptions.has('leaderboard')` soruyor, bu
+            // allowlist ise anahtarı hiç KABUL ETMİYORDU. Hata yok, log yok,
+            // yalnız hiç ulaşmayan kareler — sessiz ölüm
+            // ([[feedback_vakum_basari]]).
+            t === 'leaderboard'
           ) {
             ws.subscriptions!.add(t);
           }
@@ -526,7 +540,19 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
       case 'unsubscribe': {
         const topics = Array.isArray(message.payload?.topics) ? message.payload.topics : [];
         for (const t of topics) {
-          if (t === 'presence' || t === 'pcs' || t === 'activeMissions' || t === 'notifications') {
+          // 🥇 `leaderboard` EKLENDİ (2026-08-31) — ve `liveEvents` HÂLÂ YOK.
+          // Bu allowlist `subscribe` tarafındakiyle ayrışmış durumda: abone
+          // olunabilen bir topic'ten ÇIKILAMIYORSA, ekran kapansa bile kare
+          // gelmeye devam eder. Sıralama için o boşluk kapatıldı; `liveEvents`
+          // AYRI ve YAZILI bir borç (bu turda kapsam dışı, sessizce
+          // genişletilmedi).
+          if (
+            t === 'presence' ||
+            t === 'pcs' ||
+            t === 'activeMissions' ||
+            t === 'notifications' ||
+            t === 'leaderboard'
+          ) {
             ws.subscriptions!.delete(t);
           }
         }
@@ -914,6 +940,51 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
       }
     });
     logger.info(`WS: subscribed ${LIVE_EVENT_LEADERBOARD_CHANNEL}`);
+
+    // 🥇 SIRALAMA ANINDA CANLI (2026-08-31)
+    //
+    // 🔴 The Reader: *"bir oyuncu bir skor elde ettiyse — realized PnL, LFA
+    // skoru, günlük streak, ne yaparsa — leaderboards should INSTANTLY record
+    // that, salise bile fazla."*
+    //
+    // Kayıt zaten anındaydı (`updateRank` → Redis, kuyruk → Postgres); eksik
+    // olan HABERDİ. Bu abone o boşluğu kapatır: beş tahtanın TEK GEÇİDİ
+    // (`handleLeaderboardJob`) bir skor yazdığı an burası duyar.
+    //
+    // ⚠ SATIR GÖNDERİLMİYOR, YALNIZ "DEĞİŞTİ" SİNYALİ. Sıralamanın kendisi
+    // sunucuda hesaplanır ve istemci onu KENDİ sayfalama/filtresiyle çeker —
+    // aksi hâlde her istemciye kendi filtresine uymayan bir liste giderdi ve
+    // iki katmanda iki sıralama doğardı ([[feedback_muhur_kapsami_tiptir]]).
+    //
+    // ⚠ YALNIZ ABONE OLANA: sıralama ekranını açmamış oyuncuya kare gitmez
+    // (`liveEvents` emsali). Kapalı ekran için ağ trafiği yoktur.
+    await subscriber.subscribe(LEADERBOARD_UPDATE_CHANNEL, message => {
+      if (clients.size === 0) return;
+      try {
+        const evt = JSON.parse(message) as PubSubEvent<{
+          kind: string;
+          userId: string;
+          scoredAt: string;
+        }>;
+        if (!evt?.payload?.kind) return;
+        const frame = JSON.stringify({
+          type: 'leaderboard:update',
+          payload: {
+            kind: evt.payload.kind,
+            userId: evt.payload.userId,
+            scoredAt: evt.payload.scoredAt,
+          },
+        });
+        clients.forEach(({ ws }) => {
+          if (ws.readyState === WebSocket.OPEN && ws.subscriptions?.has(LEADERBOARD_WS_TOPIC)) {
+            try { ws.send(frame); } catch {}
+          }
+        });
+      } catch (e) {
+        logger.error(`Redis leaderboard:update parse error: ${String(e)}`);
+      }
+    });
+    logger.info(`WS: subscribed ${LEADERBOARD_UPDATE_CHANNEL}`);
   } catch (err) {
     logger.error(`WS: Redis subscribe fail: ${String(err)}`);
   }

@@ -10,19 +10,73 @@ import {
   LfaLeaderboardJob,
 } from './leaderboard.queue';
 import { getPeriodStartsForDate } from '../../utils/time';
+import redisClient from '../../core/config/redis';
+import { LEADERBOARD_UPDATE_CHANNEL } from './leaderboard.channel';
+
+/**
+ * 🥇 ANINDA YAYIN — sıralama ölü bir tahta olamaz (2026-08-31).
+ *
+ * 🔴 The Reader, birebir: *"bir oyuncu bir skor elde ettiyse — realized PnL,
+ * LFA skoru, günlük streak, ne yaparsa — leaderboards should **instantly**
+ * record that, salise bile fazla. AUTHENTICITY is True power."*
+ *
+ * 🔬 VE ÖLÇÜM ONU DOĞRULADI, BENİ DÜZELTTİ. Önce *"her tap'te fanout olur,
+ * 120Hz bütçesini yer"* diye geri çekilmiştim. **Yanlıştı:** LFA skoru
+ * sıralamaya **her dokunuşta değil, KOŞU BİTİŞİNDE** yazılıyor
+ * (`lfa.socket.ts` → *"LFA Boss Slain"*). Yayın seyrek ve ucuz.
+ * Ve `feedback_lfa_locked` **mekaniği** dondurur (skorun nasıl hesaplandığını),
+ * **görünürlüğü değil** — burada tek bir hesap satırına dokunulmuyor.
+ *
+ * ⚠ NEDEN BURASI: `handleLeaderboardJob` **beş tahtanın da TEK GEÇİDİ**
+ * (MINERIFT · FIGHT_ARENA · MERGEFALL · MARKET · LFA). Yayını her çağıranın
+ * yanına koymak beş kopya üretir ve biri bir gün unutulur
+ * ([[feedback_muhur_kapsami_tiptir]]: kural GEÇTİĞİ yerde çivilenir).
+ *
+ * ⚠ YAYIN YAZIMDAN SONRA: sıra tersine çevrilirse istemci daha yazılmamış
+ * bir sıralamayı çekmeye çalışır ve BAYAT veri görür — "anında" yanlış veri,
+ * geç doğru veriden kötüdür.
+ *
+ * ⚠ FIRE-AND-FORGET: Redis düşerse SKOR GERİ ALINMAZ. Haber teslimin şartı
+ * değil sonucudur (LFA ödül bildiriminin aynı kararı).
+ */
+async function yayinlaSiralamaDegisti(payload: LeaderboardJobPayload) {
+  try {
+    await redisClient.publish(
+      LEADERBOARD_UPDATE_CHANNEL,
+      JSON.stringify({
+        payload: {
+          kind: payload.kind,
+          userId: payload.userId,
+          scoredAt: new Date().toISOString(),
+        },
+      }),
+    );
+  } catch (e) {
+    // Yayın düşse bile skor DURUYOR; yalnız iz bırakılır.
+    logger.warn('[LeaderboardHandler] canlı yayın gitmedi (skor DURUYOR)', {
+      kind: payload.kind,
+      err: String(e).slice(0, 120),
+    });
+  }
+}
 
 export async function handleLeaderboardJob(payload: LeaderboardJobPayload) {
   switch (payload.kind) {
     case 'MINERIFT':
-      return handleMineriftLeaderboard(payload);
+      await handleMineriftLeaderboard(payload);
+      return yayinlaSiralamaDegisti(payload);
     case 'FIGHT_ARENA':
-      return handleFightArenaLeaderboard(payload);
+      await handleFightArenaLeaderboard(payload);
+      return yayinlaSiralamaDegisti(payload);
     case 'MERGEFALL':
-      return handleMergefallLeaderboard(payload);
+      await handleMergefallLeaderboard(payload);
+      return yayinlaSiralamaDegisti(payload);
     case 'MARKET':
-      return handleMarketLeaderboard(payload);
+      await handleMarketLeaderboard(payload);
+      return yayinlaSiralamaDegisti(payload);
     case 'LFA':
-      return handleLfaLeaderboard(payload);
+      await handleLfaLeaderboard(payload);
+      return yayinlaSiralamaDegisti(payload);
     default: {
       const _exhaustive: never = payload;
       logger.warn('[LeaderboardHandler] unknown payload kind', payload);
