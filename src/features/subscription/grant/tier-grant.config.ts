@@ -263,8 +263,29 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
       // etti, sunucu 250K verdi. Yani benim değişikliğim, katalogdaki en pahalı
       // ürünü 40× yanlış beyan eden bir yüzey üretti.
       //
-      // Doğru olan teklif: 10M first / 1M monthly. İstemci metinleri zaten
-      // strategic-marketing turunda buna göre yazılmıştı.
+      // ═══ 🪞 VE YUKARIDAKİ PARAGRAF BAYATLADI — DÜZELTİLDİ 2026-08-31 ═══
+      //
+      // *"Doğru olan teklif: 10M first / 1M monthly. İstemci metinleri zaten
+      // buna göre yazılmıştı."* — **BUGÜN ARTIK DOĞRU DEĞİL** ve olduğu gibi
+      // okunursa bir TUZAK: okuyan bu cümleye inanıp kodu 10M'ye "düzeltir"
+      // ve mağazanın yedi yüzeyini kırar.
+      //
+      // 🔬 ÖLÇÜLDÜ (2026-08-31, iki taraf birden):
+      //   · istemci metni : `subs.ultimate.fp1` = **"225,000 Gold"**
+      //     (aynı sayı `.em1` · `.ok1` · `subsTut.ultimate.f1`'de de)
+      //   · sunucu değeri : `gold: 225_000` — **AYNI**
+      //   · nöbet         : `tests/subscription/store-promise-parity.test.ts`
+      //                     + `gold-kuru-circiri.test.ts` → **52/52 YEŞİL**
+      //
+      // Yani mağaza metinleri 10M'den 225K'ya HİZALANMIŞ; parite bugün TAM.
+      // Yukarıdaki paragraf bir OLAY KAYDIDIR (ne olduğu ve niye yanlış
+      // olduğu), bir HEDEF DEĞİL.
+      //
+      // ⚠ 10M rakamı Reader'ın kararına aittir ve DONMUŞTUR — geri istenirse
+      // sunucu ile birlikte YEDİ istemci yüzeyi de aynı turda değişir, yoksa
+      // parite nöbeti kırmızı yanar. O nöbet bu satırın bekçisidir
+      // ([[feedback_hatirlamak_mekanizma_degil]]: bayat bir yorum, kusurun
+      // ikinci kez doğmasının en ucuz yoludur).
       gold: 225_000,
       boostScrolls: 20,
       copyScrolls: 10,

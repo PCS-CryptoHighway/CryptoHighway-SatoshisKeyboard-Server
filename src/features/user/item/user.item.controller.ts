@@ -25,6 +25,25 @@ export async function getUserItemsHandler(req: AuthRequest, res: Response, next:
   }
 }
 
+/**
+ * ⚠️ MÜHÜRLÜ ÜYE — ROTASIZ, VE BİLEREK ÖYLE (2026-08-31).
+ *
+ * Ölçüm: `user.item.route.ts`te bu handler'a **0 bağlama** var. Rapor 08 §7
+ * onu "ölü export" diye işaretlemişti; doğrulandı.
+ *
+ * 🔴 VE ÖLÜ OLMASI ONU ZARARSIZ YAPMIYOR: `req.params.userItemId` okuyor
+ * ama bu router `mergeParams` ile `id` devralıyor ve kendi rotaları
+ * `gameSlug`/`itemId`/`slot` tanımlıyor. Yani **bağlandığı gün ilk çağrıda
+ * `undefined` ile patlardı** ve sebep burada aranmazdı.
+ *
+ * 🔓 GERİ AÇILIRSA ÖN KOŞUL: rota `/:userItemId` param'ını AÇIKÇA tanımlar
+ * ve `tests/core/route-param-sozlesmesi.test.ts` MUAF listesinden bu kalem
+ * DÜŞER. O nöbet muafiyet sayısını cırcırla tutuyor — istisna yalnız
+ * küçülebilir.
+ *
+ * Silinmedi ([[feedback_transform_dont_delete]]): korunan şey render yolu
+ * değil, yukarıdaki ÖN KOŞUL.
+ */
 export async function getUserItemByIdHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const { userItemId } = req.params;

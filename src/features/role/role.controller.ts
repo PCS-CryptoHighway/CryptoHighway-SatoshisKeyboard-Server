@@ -97,7 +97,17 @@ export async function addRolePermissionsHandler(
   res: Response,
   next: NextFunction,
 ) {
-  const { roleId } = req.params;
+  // 🔴 `req.params.roleId` İDİ — VE ROTA `/:id` DİYOR (2026-08-31).
+  //
+  // Yani değer DAİMA `undefined`; şema `roleId`yi zorunlu tuttuğu için
+  // `POST/DELETE /roles/:id/permissions` **her çağrıda** doğrulamada
+  // patlıyordu. Kalıcı bozuk bir uç, ve sessiz: derleyici görmez
+  // (`req.params` `Record<string,string>`), test yoksa kimse bilmez.
+  //
+  // ⚠ Bugün ayrıca ULAŞILAMAZ (route `app.ts`e mount edilmemiş) — ama
+  // ulaşılamaz olması onu DOĞRU yapmaz: mount edildiği gün ilk çağrıda
+  // patlardı ve sebep bu satırda aranmazdı.
+  const { id: roleId } = req.params;
   const { permissionIds } = req.body;
 
   const command: AddRolePermissionsCommand = { roleId, permissionIds };
@@ -141,7 +151,17 @@ export async function deleteRolePermissionsHandler(
   res: Response,
   next: NextFunction,
 ) {
-  const { roleId } = req.params;
+  // 🔴 `req.params.roleId` İDİ — VE ROTA `/:id` DİYOR (2026-08-31).
+  //
+  // Yani değer DAİMA `undefined`; şema `roleId`yi zorunlu tuttuğu için
+  // `POST/DELETE /roles/:id/permissions` **her çağrıda** doğrulamada
+  // patlıyordu. Kalıcı bozuk bir uç, ve sessiz: derleyici görmez
+  // (`req.params` `Record<string,string>`), test yoksa kimse bilmez.
+  //
+  // ⚠ Bugün ayrıca ULAŞILAMAZ (route `app.ts`e mount edilmemiş) — ama
+  // ulaşılamaz olması onu DOĞRU yapmaz: mount edildiği gün ilk çağrıda
+  // patlardı ve sebep bu satırda aranmazdı.
+  const { id: roleId } = req.params;
   const { permissionIds, all } = req.body;
 
   const command: DeleteRolePermissionsCommand = { roleId, permissionIds, all };
