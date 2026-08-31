@@ -407,6 +407,36 @@ export const distributeLeaderboardRewards = async (
     }
 
     if (results.length === 0) {
+      // 🔴 SAHİPLENME BURADA KAPATILMIYORDU — ve defter YALAN SÖYLÜYORDU
+      // (2026-08-31, canlı ölçümle bulundu).
+      //
+      // Zincir: sahiplenme `IN_PROGRESS` yazılır → tahta boş çıkar → `return`.
+      // Satır **sonsuza dek `IN_PROGRESS`** kalır. Prod'da altı böyle satır
+      // birikmişti ve ben onları *"dağıtım asılı, o günün ödülleri
+      // kayboldu"* diye okudum — yani defter beni de yanılttı.
+      //
+      // ⚠ Gerçek ödül kaybı YOKTU (tahta zaten boştu) ama iki gerçek zarar
+      // vardı: **(a)** operasyon bir arıza sanır ve olmayan bir kusuru
+      // kovalar; **(b)** o dönem "bitmiş" işaretlenmediği için her koşum
+      // bayat-sahiplenme devralma yoluna girer.
+      //
+      // ⇒ Boş tahta bir BAŞARISIZLIK DEĞİL bir SONUÇTUR ve deftere öyle
+      // yazılır. `upsert`: sahiplenmeyi biz açtıysak da başkası açtıysa da
+      // kapanır ([[feedback_vakum_basari]]: "boş küme hüküm veremez" —
+      // ama boş kümenin KENDİSİ de bir hükümdür ve yazılmalıdır).
+      await prisma.leaderboardRewardDistribution.upsert({
+        where: {
+          leaderboardId_periodType_periodStart: { leaderboardId, periodType, periodStart },
+        },
+        update: { status: 'SKIPPED_NO_DATA', meta: { reason: 'leaderboard_empty', processId } },
+        create: {
+          leaderboardId,
+          periodType,
+          periodStart,
+          status: 'SKIPPED_NO_DATA',
+          meta: { reason: 'leaderboard_empty', processId },
+        },
+      });
       logger.info('leaderboard.reward.distribute.skip_no_data', { leaderboardId, periodStart });
       return { status: 'SKIPPED_NO_DATA' };
     }

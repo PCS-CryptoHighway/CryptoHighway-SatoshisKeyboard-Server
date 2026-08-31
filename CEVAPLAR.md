@@ -4,6 +4,56 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+
+---
+
+## 🔑 SENDE BEKLEYEN TEK ADIM — ödül kademelerini canlıya indir
+
+**NE:** Sıralamada ödül şu an hâlâ **yalnız 1. sıraya** gidiyor. Kod ve tohum
+hazır, prod'a **yazma** adımı izin kapısında durdu.
+
+**NİYE SENDE:** Prod veriye yazma açık onay ister (senin kendi kuralın) ve
+otomatik izin sınıflandırıcısı bu komutu reddetti.
+
+**DOĞRULANDI (kuru koşum prod'da yapıldı, hiçbir şey yazılmadı):**
+```
+ÖZET: genişletilecek 15 · dokunulmayan 0 · eksik 0
+  ↑ lfa/WEEKLY — 1 → 3 kademe
+      ÖNCE : 1-1 → APS_MASTER
+      SONRA: 1-1 → APS_MASTER      ← 1. sıra DEĞİŞMİYOR
+      SONRA: 2-3 → 1000 GOLD
+      SONRA: 4-10 → 400 GOLD
+```
+
+**ADIM ADIM:**
+```bash
+ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app
+cd /home/ubuntu/CryptoHighwayServer
+set -a && . ./.env && set +a
+
+# 1) ÖNCE KURU KOŞUM — hiçbir şey yazmaz, ne olacağını gösterir
+npx tsx scripts/odul-kademesi-genislet.ts
+
+# 2) Çıktıyı oku. "genişletilecek 15 · dokunulmayan 0" diyorsa:
+ALLOW_WRITE=1 npx tsx scripts/odul-kademesi-genislet.ts
+```
+
+**DOĞRULAMA:** Betik yazımdan sonra **kendi kendini bağımsız doğrular** ve şunu
+basar:
+```
+🔎 BAĞIMSIZ DOĞRULAMA (yazımdan sonra yeniden okundu):
+  konfigürasyon 15 · toplam kademe 45
+  tek kademeli kalan: 0 ✅
+  ödülün ulaştığı en uzak sıra: 10
+```
+
+**BANA NE SÖYLE:** o üç satırı. `tek kademeli kalan: 0` değilse iş yarım
+kalmıştır.
+
+⚠ **GÜVENLİK:** Betik **yalnız genişletir, asla daraltmaz** — mevcut kademe
+sayısı tohumdakinden az değilse o konfigürasyona dokunmaz. 1. sıranın ödülü
+hiçbir hâlde değişmez. Ve `ALLOW_WRITE=1` olmadan **hiçbir şey yazmaz**.
+
 ## 2026-08-31 · Sıralama ve ödüller — ölçüm + ilk iki düzeltme
 
 **Beş şikâyetinin beşi de doğru çıktı. Ama üçünün SEBEBİ sandığımdan başkaydı

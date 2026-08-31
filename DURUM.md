@@ -272,42 +272,32 @@ okuyarak doğrula**; çıkış kodu ve hata sayısı aracın kendi arızasıyla 
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-08-31, tören kapanışında yazıldı)
+## ⟶ SONRAKİ ADIM (2026-08-31, sıralama turunda güncellendi)
 
-**Rapor 08'in kalan üç kovası ÖLÇÜLMEDİ — dokunmadan önce ölçülecek.**
-Kaynak: `~/Documents/CryptoHighwayRaporlari/2026-08-27/08-backend-bug-analizi.md`
+🔴 **THE READER'IN CANLI ŞİKÂYETİNİN KALAN DÖRDÜ — ağırlık sırasıyla:**
 
-| Kova | Raporun iddiası | Durum |
-|---|---|---|
-| **§3 düşük** | — | 🔬 ölçülmedi |
-| **§6 eksikler** (test kapsamı) | — | 🔬 ölçülmedi |
-| **§7 bozuk yapılar / ölü kod** | — | 🔬 ölçülmedi |
+| # | Kalem | Ağırlık | Ne yapılacak |
+|---|---|---|---|
+| **1** | **6 dağıtım `IN_PROGRESS`'te ASILI** | 1 · sessiz kayıp | Sebep ölçülecek (prod logu). Devralma penceresi 1 saat AMA sonraki koşu yarın 00:05 ⇒ **o günün ödülleri kayboluyor**. Kurtarma turu ya da daha sık kadans |
+| **2** | **LFA GÜNLÜK tahtası boş** | 1 · sessiz kayıp | *"Daily leaderboard is empty"* — sıfırlama ve ödül **aynı saniyede** koşuyor olabilir (00:00). Günlük ödül hiç dağıtılmıyor |
+| **3** | **Ödül önizlemesi ADMIN kapılı** | 4 · bağ | Oyuncuya açık salt-okur uç + iOS'ta gösterim. *"Ne kazanacağımı bilmiyorum"* |
+| **4** | **iOS: canlı güncelleme + ödül görünürlüğü** | 4 · bağ | Sıralamada canlı akış YOK (WS/timer 0); sıralama bileşenlerinde "ödül" **0 dosya** |
 
-⚠ **Sıra bir tercih değil bir KURAL:** her kalem **koda karşı ÖNCE ölçülür.**
-Bu defterin en pahalı kayıtlı kusuru bayat kalem kovalamaktır — bu turda
-K-1'in kendisi *"modülün fiilen yeniden yazımı"* diye yazılıydı ve ölçüm işi
-**dörtte birine** indirdi. Ölçüm sonucu bayat çıkan kalem **aynı turda**
-`BAYAT` damgasıyla kapatılır.
+⚠ **VE PROD'A SEED KOŞULMALI:** yeni ödül kademeleri ancak `npm run seed`
+koşunca iner. Seeder artık genişletiyor (create-only'den çıktı) ama
+**deploy tek başına seed koşmuyor** — bu ayrı bir adımdır ve
+`seedLeaderboardRewards` yalnız GENİŞLETİR, mevcut LiveOps ayarını daraltmaz.
 
-**Ve BACKLOG'da bekleyen, unutulmayan:**
-- **K-9b** — receipt-at-rest şifreleme (ham `purchaseToken` DB'de düz duruyor;
-  loglama K-9'da kapandı, **saklama** kapanmadı)
-- ✅ ~~`phaseOf` sunucuda YOK~~ — **AYNI TURDA KAPANDI**; ark şeridi indi
+**Rapor 08'in kalan üç kovası (§3 düşük · §6 test kapsamı · §7 ölü kod)
+hâlâ ÖLÇÜLMEDİ** — sıralama işi bitince oraya dönülür.
 
-🔴 **VE BİR SIRA KURALI DOĞDU, İHLAL EDİLEMEZ:**
-iOS'ta `arc` **ZORUNLU** alandır (`let arc: TmeArc`). Swift `JSONDecoder`
-eksik anahtarda **TÜM yanıtı reddeder** — yani sunucu `arc` göndermeden bir
-build yayınlanırsa **TME ekranı komple boşalır**, tek bir alan yüzünden.
-⇒ **ÖNCE SUNUCU DEPLOY, SONRA iOS BUILD.** Ters sıra sessiz bir ekran
-katlidir ve tam olarak `ios_sozlesme_guard`ın koruduğu şeydir.
-- **`SittingArc.swift` (MİKRO ark)** yapılmadı — istemci-içi his katmanı,
-  deftere hiç girmez; ayrı kalem
-- **iOS sözleşme borcu** (büyümedi): `evidence` · `askKind` hâlâ çözülmüyor
-- **Tören ve ark cihaz karesiyle doğrulanmadı** — kod kapalı, kare borçlu
+**Ve BACKLOG'da bekleyen:** K-9b (receipt-at-rest şifreleme) ·
+`SittingArc.swift` (MİKRO ark, istemci-içi his) · iOS sözleşme borcu
+(`evidence` · `askKind`) · tören/ark **cihaz karesi**.
 
-🔒 **READER-EL (bende değil):** build **276** TestFlight'ta; incelemeye
-**hangi build'in** ekleneceği Reader'ın kararıdır — ekleme 46,8 saatlik
-kuyruğu sıfırlar.
+🔒 **READER-EL:** build **276** TestFlight'ta (tören var, ark YOK — ark bir
+sonraki build'e girecek). İncelemeye hangi build'in ekleneceği Reader'ın
+kararıdır; ekleme 46,8 saatlik kuyruğu sıfırlar.
 
 ## 🥇 T10'UN İKİNCİ YARISI İNDİ — oyunun SUSTUĞU yer kapandı (2026-08-31)
 

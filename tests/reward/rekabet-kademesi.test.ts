@@ -175,3 +175,47 @@ describe('SEEDER · genişletir, daraltmaz', () => {
     expect(blok).toContain('createMany');
   });
 });
+
+/**
+ * 🔴 DEFTER YALAN SÖYLEMEZ — sahiplenme her yolda KAPANIR (2026-08-31).
+ *
+ * Canlı ölçümde prod'da **altı** `IN_PROGRESS` satırı birikmişti ve ben onları
+ * *"dağıtım asılı, o günün ödülleri kayboldu"* diye okudum. Sebep:
+ * sahiplenme `IN_PROGRESS` yazılıyor, tahta boş çıkınca `return` ediliyor ve
+ * satır **sonsuza dek** o hâlde kalıyordu.
+ *
+ * ⚠ Gerçek ödül kaybı YOKTU (tahta zaten boştu) — ama iki zarar vardı:
+ *   (a) operasyon olmayan bir arızayı kovalar (bana oldu),
+ *   (b) dönem "bitmiş" işaretlenmediği için her koşum bayat-sahiplenme
+ *       devralma yoluna girer.
+ *
+ * ⇒ Boş tahta bir BAŞARISIZLIK değil bir SONUÇTUR ve deftere öyle yazılır.
+ */
+describe('DEFTER · sahiplenme her yolda kapanır', () => {
+  const fs = require('fs') as typeof import('fs');
+  const path = require('path') as typeof import('path');
+  const SRC = fs.readFileSync(
+    path.resolve(__dirname, '..', '..', 'src/features/leaderboard/reward/leaderboard.reward.service.ts'),
+    'utf-8',
+  );
+
+  it('🔴 VAKUM: servis kaynağı okundu', () => {
+    expect(SRC).toContain('SKIPPED_NO_DATA');
+  });
+
+  it('🔴 BOŞ TAHTA DEFTERE YAZILIR — `IN_PROGRESS` bırakılmaz', () => {
+    const bas = SRC.indexOf('if (results.length === 0)');
+    expect(bas).toBeGreaterThan(-1); // vakum: dal bulundu
+    const dal = SRC.slice(bas, SRC.indexOf("return { status: 'SKIPPED_NO_DATA' };", bas));
+    expect(dal).toContain('leaderboardRewardDistribution.upsert');
+    expect(dal).toContain("status: 'SKIPPED_NO_DATA'");
+  });
+
+  it('🔒 `upsert` — sahiplenmeyi kim açtıysa kapanır', () => {
+    const bas = SRC.indexOf('if (results.length === 0)');
+    const dal = SRC.slice(bas, SRC.indexOf("return { status: 'SKIPPED_NO_DATA' };", bas));
+    // `update` VE `create` ikisi de olmalı: satır bizim de olabilir başkasının da.
+    expect(dal).toMatch(/update:\s*\{/);
+    expect(dal).toMatch(/create:\s*\{/);
+  });
+});
