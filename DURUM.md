@@ -22,6 +22,85 @@
 
 ---
 
+## 🔬 §3 + §7 TÜKENDİ — bir DOLU SİLAH, bir İKİZ AYRIŞMASI, dört SAHTE VAAT (2026-08-31)
+
+### 🔴 D-7 · `editOrder` BİR MASS-ASSIGNMENT YÜZEYİYDİ
+
+`data: unknown` alıp `{ ...data as Record<string, unknown> }` yayıyordu.
+`as` denetlemez, **SUSTURUR**. Rotada `validator` de yok.
+
+**Şemadan ölçüldü — yayılım şunları yazılabilir kılıyordu:**
+
+| Kolon | Ne olurdu |
+|---|---|
+| `status` | PENDING emri **ödemeden FILLED** yapmak |
+| `userId` | **Başkasının emrini** kendine almak |
+| `energyP1x` · `baseEnergy` · `powerMultiplier` | **Bedava kaldıraç** |
+| `filledPrice` · `fee` | **PnL'i doğrudan yazmak** |
+
+⚠ **BUGÜN MARUZİYET SIFIR** (controller `{}` geçiyor, özellik yarım) — ama
+bu bir **DOLU SİLAH**: `req.body`yi geçirmek isteyen ilk *"iyileştirme"*
+yukarıdaki her kapıyı **aynı anda** açar ve **hiçbir test kırılmaz**.
+
+⇒ Kapı **komutta**: imza `EditOrderCommand`, alanlar **tek tek** yazılıyor,
+`price` sayıya çevrilip **pozitif olması zorunlu**.
+⚠ Yalnız `price` — bekleyen bir LIMIT emrinde düzenlenmesi anlamlı tek alan.
+Diğerleri **ürün kararı** ([[feedback_transform_dont_delete]]: silinmedi,
+**daraltıldı**).
+
+### 🔴 D-8 · `updateRole` `id`yi güncelleme verisine sızdırıyordu
+
+`where` ile aranan satırın birincil anahtarı **aynı çağrıda yeniden
+yazılıyordu**. Bugün zararsız (aynı değer) ama farklı bir `id` gelirse
+satırın kimliği **değişir** ve ona bağlı her `RolePermission`/`UserRole`
+sessizce **yetim kalır**.
+
+🪞 **Doğru desen aynı depoda yazılıydı:** `permission.service.ts:37` →
+`const { id, ...updateData } = data`. İki kardeş servis aynı işi **iki
+farklı biçimde** yapıyordu — biri güvenli, biri değil
+([[feedback_ikiz_ekran]]). Hizalandı; nöbet **ikisini birden** çiviliyor.
+
+### 🔴 D-9 · DÖRT SIFIR BAYTLIK DOSYA — bir SAHTE VAAT
+
+`store.sale.controller.ts` · `store.sale.route.ts` · `store.sale.rule.ts` ·
+`store/item/store.item.mapper.ts` — dördü de **0 bayt**, kimse import
+etmiyor.
+
+**Neden silindi, mühürlenmedi:** [[feedback_transform_dont_delete]] bir
+**kararı** ya da **bilgiyi** korur. Sıfır baytlık bir dosyada korunacak
+**hiçbir şey yoktur** — ne karar, ne gerekçe, ne ön koşul.
+
+⚠ **Ve asıl zarar sahte bir vaatti:** boş bir `*.route.ts`, dizini okuyan
+herkese *"bu modülün bir rotası var"* der. `store/sale/` bir controller,
+bir route **ve** bir rule dosyası taşıyordu — üçü de boş. Bir okuyucu
+(insan ya da ajan) modülü *"bağlanmış"* sanar ve **olmayan** bir uca karşı
+iş planlar ([[feedback_yokluk_iddiasi]]).
+
+### 🥇 ÜÇ YENİ KAPI — hepsi desenden türetilmiş
+
+| Kapı | Ne çiviliyor |
+|---|---|
+| `yazma-yayilimi-sozlesmesi` | Yazma verisi **açık liste**, yayılım değil. Tehlikeli kolonların **adı bile** yazma yolunda geçemez. İki kardeş servisin **aynı desende** kalmasını da tutuyor |
+| `bos-kaynak-dosyasi` | 300+ dosya taranıyor. Ve *"neredeyse boş"* da sayılır: yalnız boşluk taşıyan bir dosya `size === 0` kapısından **geçer** ama aynı yalanı söyler |
+| *(önceki tur)* `route-param-sozlesmesi` | Controller'ın okuduğu param, rotanın tanımladığı param |
+
+### 🪞 VE BİR MUTASYON ÖNCE DERLENMEDİ — bu, KANITIN KENDİSİ
+
+M4 (`status`ü yazma yoluna sız) `tsc`yi kırdı: **tip sistemi sızıntıyı
+engelliyor** — bir testten daha güçlü bir kapı. Ama *"derlenmeyen mutasyon
+kanıt değildir"* kuralı gereği **derlenen** hâli de yazıldı ve o da kırdı.
+
+### Kapı
+
+| Ne | Değer |
+|---|---|
+| Tam süit | **3020 geçen · 11 kırmızı** (taban) |
+| D-7+D-8 | 7 test · **5 mutasyon** · `DEPLOY OK` · prod `290987f` |
+| D-9 | 3 test · **2 mutasyon** · deploy koşuyor |
+| `tsc` | üç kapsamda **0** |
+
+---
+
 ## 🔬 §3'ÜN KALANI + §4'ÜN KALANI ÖLÇÜLDÜ — biri LATENT AÇLIK, ikisi BAYAT (2026-08-31)
 
 ### ✅ ÖNCE BAYAT ÇIKANLAR — kovalanmaya gidilmedi
@@ -846,36 +925,31 @@ okuyarak doğrula**; çıkış kodu ve hata sayısı aracın kendi arızasıyla 
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-08-31 · RAPOR 08 TÜKENDİ)
+## ⟶ SONRAKİ ADIM (2026-08-31 · RAPOR 08'İN SON KALEMİ DE KAPANDI)
 
-🔴 **RAPOR 08'İN TÜM KOVALARI ÖLÇÜLDÜ VE TÜKETİLDİ.** Şikâyet hattı kapalı.
+🔴 **RAPOR 08 BİTTİ.** §1 · §2 · §3 · §4 · §6 · §7 — hepsi ölçüldü ve
+tüketildi. Kalan iş rapordan değil, hattın kendisinden.
 
 | # | Kalem | Ağırlık | Ne yapılacak |
 |---|---|---|---|
 | **1** | 🔒 **BUILD SWAP — READER-EL** | 3 · para | Sürüm **1.2 IN_REVIEW**, incelemedeki build **272**. Bugünkü işlerin hiçbiri onda YOK. **280 · 281 VALID** hazır. ⚠ Değiştirmek **40+ saatlik kuyruğu SIFIRLAR** ⇒ karar Reader'ın |
-| **2** | **§3'ün son iki kalemi** | 5 · alet | `editOrder` mass-assignment (route'ta `validator` yok, özellik yarım/ölü) · `role.service.ts:47` `update` verisine `id` sızıyor |
-| **3** | **§7'nin kalanı** | 6 · cila | `store.item.controller.ts:116` `referenceStoreItemId` ölü yol · `store/sale/` altında **4 boş dosya** · role/permission route'ları mount edilmemiş (**karar**, bug değil) |
-| **4** | `SittingArc.swift` (MİKRO ark) | 6 · cila | MAKRO ark indi, mikro yarısı yok |
+| **2** | 🔒 **role/permission route'ları MOUNT edilsin mi** | — · karar | Ölçüldü: `app.ts`te mount **yok** ⇒ `/roles/*` ve `/permissions/*` ulaşılamaz. **Bug değil, KARAR**: ayrıcalık yönetimi yüzeyi açmak güvenlik kararıdır ve bugün ihtiyacı yok (ADMIN ataması betikle yapıldı). Açılırsa `role.controller` düzeltmesi zaten hazır |
+| **3** | `SittingArc.swift` (MİKRO ark) | 6 · cila | MAKRO ark indi, mikro yarısı yok |
+| **4** | **Cihaz karesi** — tören + ark | 5 · alet | Simülatör karesi var, **cihazda** doğrulanmadı |
 
 ### ✅ BU TURDA KAPANAN
 
 | Ne | Kanıt |
 |---|---|
-| **D-5** · grace taramasında **açlık** (pencere tıkanıyordu) | canlı · 8 test · 4 mutasyon |
-| **D-6** · sır karşılaştırması **sabit zamanlı** | canlı `timingSafeEqual` ×2 · 5 test · 2 mutasyon |
+| **D-7** · `editOrder` mass-assignment (**dolu silah**) | canlı `yazilacak` ×3 · 7 test · 5 mutasyon |
+| **D-8** · `updateRole` `id` sızıntısı (**ikiz ayrışması**) | canlı `updateData` ×3 |
+| **D-9** · 4 sıfır baytlık dosya (**sahte vaat**) | silindi + kapı · 3 test · 2 mutasyon |
 
-### 🔬 ÖLÇÜLÜP BAYAT ÇIKANLAR — kovalanmadı
+### 🥇 BU TURDA DOĞAN ÜÇ KAPI — hepsi desenden türetilmiş
 
-| İddia | Gerçek |
-|---|---|
-| §4 · Apple JWS *"fail-open"* | **İDDİA ÇÜRÜK** — kütüphane fail-**CLOSED**; gerçek delik `NaN`'dı ve G-3'te kapandı |
-| §4 · Google Pub/Sub `packageName` | **BAYAT** — G-4'te kapandı |
-| §6 · *"ödendi teslim yok"* | **prod'da 0 vaka** (16 abonelikten 15'i hediye, 1 ödemeli ve o da EXPIRED) |
-| §6 · `tier-grant` parite | **TAM** — iki taraf da 225K, nöbet 52/52 (yorum bayattı, düzeltildi) |
-| §4 · toplu e-posta sızıntısı | **ÜÇ katmanda kapalı** |
-| §4 · `appAccountToken` | **BAYAT** — G-2'de kapandı |
+`yazma-yayilimi-sozlesmesi` · `bos-kaynak-dosyasi` · `route-param-sozlesmesi`
 
-### 🔴 MONEY IN — bugünkü çıplak gerçek
+### 🔴 MONEY IN — çıplak gerçek değişmedi
 
 **16 aboneliğin 15'i hediye. Tek ödemeli abonelik EXPIRED. MRR ≈ $0.**
 Kod çalışıyor, kapılar sağlam, ürünler ASC'de hazır. Çarpımın sıfır olan
@@ -883,8 +957,7 @@ terimi **kurulum** — onu açan tek kapı **App Store incelemesi**.
 
 ⚠ **SEED BEKLİYOR:** yeni ödül kademeleri `npm run seed` ister.
 
-**BACKLOG:** K-9b (receipt-at-rest) · iOS sözleşme borcu (`evidence`·`askKind`)
-· tören/ark **cihaz karesi**.
+**BACKLOG:** K-9b (receipt-at-rest) · iOS sözleşme borcu (`evidence`·`askKind`).
 
 ## 🥇 T10'UN İKİNCİ YARISI İNDİ — oyunun SUSTUĞU yer kapandı (2026-08-31)
 
