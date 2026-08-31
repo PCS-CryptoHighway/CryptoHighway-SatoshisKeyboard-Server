@@ -15,6 +15,7 @@ import {
   listLeaderboardRewardDistributions,
 } from './leaderboard.reward.service';
 import { LeaderboardPeriodType } from '@prisma/client';
+import { odulOzeti } from './odul-ozeti';
 
 /**
  * Creates a new reward configuration for a leaderboard and period.
@@ -144,6 +145,69 @@ export async function listDistributionsHandler(
     });
 
     res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * 🥇 OYUNCUYA AÇIK ÖDÜL ÖNİZLEMESİ — "ne kazanacağımı bilmiyorum" (2026-08-31).
+ *
+ * 🔴 NEDEN VAR — CANLI ŞİKÂYET (The Reader): *"ödülleri de gelmiyor, **ne ödül
+ * alacaklarını bile bilmiyorlar**."* Ölçüm haklı çıkardı: ödül tablosunu okuyan
+ * TEK uç `requirePermission('leaderboard/READ', ['ADMIN'])` arkasındaydı ve iOS
+ * onu **hiç çağırmıyordu** (0 isabet). Yani oyuncu, yarıştığı şeyin karşılığını
+ * hiçbir yerde göremiyordu.
+ *
+ * 🪞 VE BU KAYITLI BİR AİLENİN İKİZİ: Rewards ekranı da bir kez ADMIN kapılıydı,
+ * oyuncu her seferinde **403** alıyor ve ekran *"bugün içerik yok"* gibi
+ * görünüyordu ([[feedback_ikiz_ekran]]: tek yerde kapatılan kusur ikizinde yaşar).
+ *
+ * ⚠ NEDEN AYRI UÇ, NEDEN MEVCUT UCU GEVŞETMEDİM: `/rewards/config` yazma
+ * uçlarıyla aynı ailede ve `getAllRewardConfigs` **her tahtayı** döndürüyor.
+ * Yetkiyi gevşetmek bir admin yüzeyini açardı. Bu uç YALNIZ okur, YALNIZ aktif
+ * konfigürasyonu verir, tek tahta/periyot için çalışır ve iç kimlikleri
+ * SIZDIRMAZ ([[feedback_muhur_kapsami_tiptir]]: muafiyet TİPE yazılır).
+ *
+ * ⚠ VE HİÇBİR KONFİGÜRASYON YOKSA 404 DEĞİL, **BOŞ KADEME LİSTESİ** döner:
+ * *"ödül yok"* ile *"soru sorulamadı"* aynı şekle sahip olamaz
+ * ([[feedback_vakum_basari]]). İstemci ikisini ayırt edebilmeli.
+ */
+export async function getRewardPreviewHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const { leaderboardId, periodType } = req.query as {
+      leaderboardId?: string;
+      periodType?: string;
+    };
+
+    if (!leaderboardId || !periodType) {
+      return res.status(400).json({ error: 'leaderboardId and periodType are required' });
+    }
+
+    const config = await getRewardConfig(leaderboardId, periodType as LeaderboardPeriodType);
+
+    // Konfigürasyon yok ya da pasif ⇒ ödül YOK. Bu bir hata değil bir CEVAP.
+    if (!config || !config.isActive) {
+      return res.status(200).json({
+        data: { leaderboardId, periodType, active: false, tiers: [] },
+      });
+    }
+
+    return res.status(200).json({
+      data: {
+        leaderboardId,
+        periodType,
+        active: true,
+        // ⚠ YALNIZ oyuncunun görmesi gerekenler: sıra aralığı + ödülün özeti.
+        // İç kimlikler (`configId`, `id`, zaman damgaları) dışarı SIZMAZ.
+        tiers: config.tiers.map(t => ({
+          minRank: t.minRank,
+          maxRank: t.maxRank,
+          summary: odulOzeti(t.rewards),
+          rewards: t.rewards,
+        })),
+      },
+    });
   } catch (error) {
     next(error);
   }

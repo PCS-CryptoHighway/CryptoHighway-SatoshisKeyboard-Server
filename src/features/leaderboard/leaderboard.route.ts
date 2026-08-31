@@ -10,6 +10,7 @@ import {
   manualDistributionHandler,
   updateRewardConfigHandler,
   listDistributionsHandler,
+  getRewardPreviewHandler,
 } from './reward/leaderboard.reward.controller';
 import { requirePermission } from '../../core/middlewares/permission';
 import {
@@ -239,6 +240,33 @@ router.get(
  *             schema:
  *               $ref: '#/components/schemas/ListResponse'
  */
+/**
+ * @openapi
+ * /leaderboards/rewards/preview:
+ *   get:
+ *     summary: Bu tahtada ne kazanılır — OYUNCUYA AÇIK önizleme
+ *     tags: [Leaderboard]
+ *     parameters:
+ *       - in: query
+ *         name: leaderboardId
+ *         required: true
+ *         schema: { type: string }
+ *       - in: query
+ *         name: periodType
+ *         required: true
+ *         schema: { type: string, enum: [DAILY, WEEKLY, MONTHLY] }
+ *     responses:
+ *       200:
+ *         description: Kademe listesi (konfigürasyon yoksa `active:false` + boş liste)
+ */
+// 🥇 OYUNCUYA AÇIK — *"ne ödül alacaklarını bile bilmiyorlar"* (2026-08-31).
+//
+// ⚠ SIRA ÖNEMLİ VE SESSİZ BİR TUZAK: bu satır aşağıdaki `/:title`
+// catch-all'ından SONRA gelseydi Express `rewards` kelimesini bir tahta ADI
+// sanar ve önizleme ucuna **hiçbir istek ulaşmazdı** — 404 bile değil, yanlış
+// handler. Rota sırası bir üslup değil bir DAVRANIŞTIR.
+router.get('/rewards/preview', getRewardPreviewHandler);
+
 // Public Leaderboard Access
 router.get('/:title', validator(listItemRequestSchema), getLeaderboardHandler);
 
