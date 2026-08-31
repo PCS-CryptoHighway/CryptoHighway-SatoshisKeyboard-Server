@@ -4,10 +4,175 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-08-31 · "LFA leaderboard'da görünmüyorum" — ZİNCİRİN TAMAMI ÇÖZÜLDÜ
+
+Ödçüm bitti. Şikâyetinin **kökü tek bir şeydi** ve o şey artık kapalı.
+
+### Ne olmuştu (sırayla)
+
+1. **İki hesabın da anti-cheat tarafından işaretlenmişti.** Sınır tek parmağa
+   göreydi (35). Sen 4 parmakla oynuyorsun — oyunun **kendi desteklediği**
+   oynayış.
+2. İşaretli hesabın skoru **tahtaya hiç yazılmıyordu.** Ekranda *"did not
+   count for ranking"* yazan şey buydu.
+3. Tahta boş kaldı ⇒ **30 Ağustos'un günlük ödül dağıtımı hiç çalışmadı.**
+4. Ve dağıtım **deftere bunu yazmadı bile** — 29 Ağustos var, 31 Ağustos'ta
+   yalnız haftalık var, **30 Ağustos'ta boşluk.** Yani *"o gün ne oldu?"*
+   sorusunun cevabı sistemde yoktu.
+
+### Ne kapandı
+
+| # | Kusur | Durum |
+|---|---|---|
+| 1 | Sınır tek parmağa göreydi (35) | ✅ **140** (35 × 4), türetilmiş — canlı |
+| 2 | İki hesabın da işareti duruyordu | ✅ Temizlendi; prod'da **0 işaretli** kullanıcı |
+| 3 | İşaret kalıcıydı, hiç düşmüyordu | ✅ Temiz koşuda **kendiliğinden düşüyor** |
+| 4 | Ceza sebebi hiçbir yere yazılmıyordu | ✅ Her iki kapı da sebebi loglar |
+| 5 | Boş tahtada defter satırı doğmuyordu | ✅ `SKIPPED_NO_DATA` yazılıyor |
+| 6 | Çöken dönem izsiz kalıyordu | ✅ `FAILED` yazılıyor, sıralama korunuyor |
+
+### 🔴 VE 5. MADDE BİR PARA KAPISI ÇIKTI — beklemiyordum
+
+Boş dönem deftere yazılmadığında şu oluyordu: `lfa:leaderboard:daily`
+anahtarı **günler arasında paylaşılıyor** (her gece sıfırlanıyor). Gece
+yarısı tahta boşsa ve o dönem deftere yazılmazsa, gün içinde tetiklenen
+ikinci bir koşum **BUGÜNÜN skorlarını DÜNÜN dönemi diye ödüllendiriyordu.**
+
+Yani düzeltme yalnız defteri dürüstleştirmedi, **yanlış ödül dağıtımının
+kapısını da kapattı.** Mutasyonla kanıtlı: defter satırı sökülünce testlerden
+**ikisi** birden kırmızı yanıyor ve ikincisi tam olarak bu yanlış ödülü
+yakalıyor.
+
+### Asılı görünen 6 dağıtım — ALARM DEĞİLDİ
+
+Defterde `mergefall · fightarena · minerift` için 6 satır *"sürüyor"*
+görünüyordu ve ben bunu *"o günün ödülleri kayboldu"* diye okumuştum.
+**Yanlıştı:** o tahtalar zaten boştu (o modlar kapalı). Kayıp yoktu; defter
+yalan söylüyordu. O da bu turda düzeldi — boş tahta artık *"boştu"* diye
+yazılıyor, sonsuza dek *"sürüyor"* kalmıyor.
+
+⚠ **Kalan tek şey sende görünür değil, ama yazılı:** işaretlenen bir oyuncuya
+o AN hiçbir şey söylenmiyor — koşusu sessizce sayılmıyor. Dürüst hâli
+*"bu koşu sayılmadı, sebebi şu"* demek. iOS tarafı gerektiği için ayrı bir
+tura yazıldı (`AC-1`).
+
+## 2026-08-31 · "Emin misin?" — HAYIR, DEĞİLDİM. Düzeltme.
+
+**Sen sordun, ben ölçtüm, ve haklı çıktın.**
+
+Önceki cevabımda *"sebep flatline sayacıydı"* dedim. **Bunu kanıtlayamam** —
+ve iki sebeple:
+
+### ① Benim "kanıtım" kör bir çıkarımdı
+
+*"`peak_aps` 11, sınır 35, demek ki APS kapısı tetiklenmemiş"* demiştim.
+**Yanlış:**
+
+- `peak_aps` **yalnız Omegatsu fazında** güncelleniyor
+- APS kapısı ise **koşulsuz** çalışıyor
+
+⇒ **Faz dışında** sınırı aşan bir oyuncu flaglenir ve `peak_aps` düşük kalır.
+O sayı, kapının tetiklenmediğini **kanıtlamıyordu**. Senin hipotezin (4
+parmakla sınırı aşmış olman) en az benimki kadar güçlü — **muhtemelen daha
+güçlü**.
+
+### ② Ve sebep zaten ÖLÇÜLEMEZDİ
+
+İki kapı da **sessizce** flag ekliyordu. Hangi kuralın tetiklediği hiçbir yere
+yazılmıyordu. Yani *"neden did not count?"* sorusunun cevabı **sistemde
+mevcut değildi** — ben bir hipotez kurup onu cevap diye sundum.
+
+Bu, kendi kayıtlı kuralımın ihlali: **ölçülemeyen şey hakkında hüküm
+verilmez.**
+
+### Ne değişti
+
+**Sınır 35 → 140.** Ve elle yazılmış bir sayı değil, **türetilmiş**:
+```
+BIYOLOJIK_TAVAN_TEK_PARMAK (35) × DESTEKLENEN_PARMAK (4) = 140
+```
+Gerekçe senin cümlen ve kodun kendi belgesi: `LFAMultiTouchSurface` başlığı
+*"4 parmak aynı anda tap atarsa 4 ayrı onTap callback"* diyor. Yani oyunun
+**açıkça desteklediği** bir oynayış, anti-cheat tarafından insan-dışı
+sayılıyordu.
+
+**Ve sebep artık kaydediliyor.** Flag konduğunda hangi kapı, hangi ölçü,
+hangi eşik, faz açık mıydı — hepsi loglanıyor. Bir dahaki sefere sebep
+**tahmin edilmeyecek, okunacak**.
+
+🔒 Kapı: 14 test · 5 mutasyon. Beşi de eski hâle dönmeyi deniyor, beşi de
+kırmızı yanıyor.
+
+## 2026-08-31 · "neden did not count for ranking?" — CEVAP
+
+**Uydurmuyordum ama sen haklıydın: bir kusur vardı ve sen kurbanıydın.**
+
+### Sebep
+
+**İki hesabın da anti-cheat flag'i yemişti** — `ilkusta` ve `decision`.
+Flagli bir hesap:
+- sıralamaya **yazılmaz**
+- **streak ilerlemez**
+- ödül akışı kesilir
+
+Ama ölçülerin **tertemizdi**: `peak_aps` **11** ve **6** — biyolojik sınır
+**35**. Yani suçlama yanlıştı.
+
+### Neden flaglendin — üç kusur birden
+
+**① Ölçü, SABİT TEMPOYU makro sanıyordu.**
+Kural şuydu: *"son 1 saniyedeki tap sayısı bir öncekiyle aynıysa şüphe sayacı
++1; 100'ü geçerse flag."*
+
+Ama saniyede 3 tap atan biri için o sayı **hep 3'tür**. Yani sayaç her
+dokunuşta artıyordu ⇒ **~100 aksiyonda (dört Omegatsu fazı) flag**.
+
+🔴 Ve iki kat ters çalışıyordu:
+- **Sabit tempo bu oyunun ÖĞRETTİĞİ şey.** Anti-cheat, oyunun ödüllendirdiği
+  disiplini cezalandırıyordu.
+- **Yavaş oyuncu daha kolay flagleniyordu** — küçük sayılarda dalgalanma az.
+  Hızlı oyuncu daha çok varyans üretip kurtuluyordu.
+
+**② Ceza SONSUZDU.**
+Flag ekleniyordu ama **kodun hiçbir yerinde kaldırma yoktu**. Bir kez
+işaretlenen oyuncu sonsuza dek dışlanıyordu; tek çıkış elle çalıştırılan bir
+script'ti — ki o script'in **var olması** bu kusurun daha önce de yaşandığının
+kanıtı.
+
+**③ Sana sebep söylenmiyordu.**
+Ekran *"did not count"* diyordu; neden yok, çıkış yolu yok. Görünmeyen bir
+ceza caydırmaz, yalnız güveni aşındırır.
+
+### Ne yaptım
+
+**Hemen:** iki hesabını da temizledim. Bir sonraki Omegatsu'da sıralamaya
+yazılacaksın ve streak ilerleyecek.
+
+**Kökü:** ölçü değişti. Artık **aralık jitter'ına** bakıyor — makronun gerçek
+imzası tap sayısının eşitliği değil, **vuruşlar arası aralığın oynamaması**.
+Bir insan sabit tempoda bile onlarca milisaniye oynatır; bir makro ~sıfır.
+
+**Ceza artık kalıcı değil:** temiz bir koşu flag'i düşürür ve **o koşu da
+sayılır**. Bu bir af değil bir ölçüm — gerçek bir makro temiz koşu üretemez,
+imzası her pencerede yeniden yakalanır.
+
+⚠ **Anti-cheat zayıflamadı, daraldı.** İki kapı da duruyor (APS>35 ·
+sayaç>100); değişen tek şey **neyi ölçtüğü**: kaba bir temsil yerine makronun
+kendi imzası.
+
+🔒 Kapı: `tests/lfa/anti-cheat-adaleti.test.ts` — 10 test, 3 mutasyon. Üçü de
+eski hâle dönmeyi deniyor, üçü de kırmızı yanıyor.
+
 
 ---
 
-## 🔑 SENDE BEKLEYEN TEK ADIM — ödül kademelerini canlıya indir
+## ✅ (KAPANDI 2026-08-31) Ödül kademeleri canlıya indi — Reader izin verdi, ben koştum
+
+> Bağımsız doğrulama: konfigürasyon 15 · kademe 45 · tek kademeli kalan **0** ·
+> 1. sıranın ödülü bozulan **0** · periyot ayrımı bozuk tahta **0**.
+> Aşağıdaki reçete TARİHSELDİR.
+
+### (arşiv) reçete
 
 **NE:** Sıralamada ödül şu an hâlâ **yalnız 1. sıraya** gidiyor. Kod ve tohum
 hazır, prod'a **yazma** adımı izin kapısında durdu.

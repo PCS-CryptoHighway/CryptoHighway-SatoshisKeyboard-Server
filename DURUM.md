@@ -22,6 +22,144 @@
 
 ---
 
+## 🪞 DEFTER SUSUYORDU — ve İKİZ KURALI beni kendi turumda yakaladı (2026-08-31)
+
+> İmleci güncellemeden önce **ölçtüm** — ve imlecin dört kaleminden ikisi
+> BAYAT çıktı, biri de **yanlış teşhis** taşıyordu.
+
+### 🔬 İMLEÇ ÖLÇÜLDÜ: dört kalemin gerçek hâli
+
+| İmleçteki iddia | **ÖLÇÜM (prod, salt-okur)** |
+|---|---|
+| *"6 dağıtım `IN_PROGRESS`'te ASILI ⇒ o günün ödülleri kayboluyor"* | 🔴 **YANLIŞ TEŞHİS.** Altısı da `mergefall` · `fightarena` · `minerift` — **kapalı modlar**, tahtaları zaten boş. Kayıp YOK. Kusur ödülde değil **defterde**: sahiplenme `IN_PROGRESS` yazılıyor, tahta boş çıkıyor, `return` ediliyor ve satır sonsuza dek asılı kalıyor. Düzeltmesi bu turda indi (`SKIPPED_NO_DATA`) ve **canlıda doğrulandı** |
+| *"LFA GÜNLÜK tahtası boş"* | ✅ **SEBEP BULUNDU ve KAPANDI** — Reader'ın iki hesabı da flaglenmişti ⇒ skor tahtaya hiç yazılmadı ⇒ tahta boş. Anti-cheat düzeltmesiyle (140 tavan + flag temizliği) kapandı; tahta şu an **2 üye** taşıyor |
+| *"Ödül önizlemesi ADMIN kapılı"* | ✅ **BAYAT** — oyuncuya açık salt-okur uç bu turda indi |
+| *"iOS: canlı güncelleme YOK"* | ✅ **Sunucu yarısı BAYAT** — anında WS yayını 5 tahtanın tek kapısına kondu, 10 sn'lik timer söküldü. iOS yarısı duruyor |
+
+### 🪞 VE BİR KUSURU KENDİ TURUMDA YARIM BIRAKMIŞIM
+
+Aynı oturumda `leaderboard.reward.service.ts`te *"boş tahtada defter satırı
+yazılmıyor"* kusurunu kapatmıştım. **İkizini bırakmışım:**
+`lfa-leaderboard-reward.worker.ts` LFA'nın **TEK** ödül yolu ve aynı boşluğu
+taşıyordu ([[feedback_ikiz_ekran]]: tek yerde kapatılan kusur ikizinde yaşar).
+
+**Canlı kanıt:** LFA GÜNLÜK defterinde **2026-08-30 satırı hiç yok** —
+08-29 var, 08-31'de yalnız HAFTALIK var, arada boşluk. Ve o boşluğu ben
+*"dağıtım asılı"* diye okuyup **yanlış teşhis koydum**. Satırın YOKLUĞU iki
+farklı gerçeği aynı şekle sokuyor: *"koşmadı"* ve *"koştu ama boştu"*
+([[feedback_yokluk_iddiasi]]).
+
+### 🔴 VE DÜZELTME BEKLENMEYEN BİR PARA KAPISI KAPATTI
+
+Testi yazarken çıktı: `lfa:leaderboard:daily` anahtarı **günler arasında
+PAYLAŞILIYOR** (her gece `del` ile sıfırlanıyor). Gece yarısı tahta boşsa ve
+o dönem deftere **yazılmazsa**, gün içinde tetiklenen ikinci bir koşum
+**BUGÜNÜN skorlarını DÜNÜN dönemi diye ödüllendiriyor** — idempotency çapası
+(`defter.status !== 'FAILED'`) çapalanacak satır bulamıyor.
+
+⇒ Defter satırı yazmak yalnız muhasebe değil, **yanlış ödül kapısı**.
+Mutasyonla kanıtlı: satır sökülünce **iki test birden** kırmızı yanıyor ve
+ikincisi tam olarak bu yanlış ödülü yakalıyor.
+
+### Üç sessiz çıkış kapandı
+
+| Yol | Eskiden | Şimdi |
+|---|---|---|
+| Boş tahta | defter **sessiz** | `SKIPPED_NO_DATA` + `reason: leaderboard_empty` |
+| Kritik hata (`catch`) | defter **sessiz** | `FAILED` + `reason: critical_error` (yeniden denenebilir kalır, sıralama **silinmez**) |
+| DB tabanlı yolun boş tahtası | defter **sessiz** | `SKIPPED_NO_DATA` *(aynı turda inmişti — bu ikizin diğer yarısı)* |
+
+### 🪞 BİR MUTASYON YEŞİL KALDI — ve sebebi DÖRDÜNCÜYDÜ
+
+*"Boş tahtada anahtarı da sil"* mutasyonu testi kırmadı. Kayıtlı üç sebebin
+hiçbiri değildi ([[feedback_mutasyon_yesil_kalirsa]]): **mutasyonun kendisi
+anlamsızdı** — boş tahta demek anahtarın Redis'te hiç var olmaması demek
+(zset son üyesi gidince silinir), olmayanı silmek no-op. Kırmaması bir
+zayıflık değil, mutasyonun kusuru.
+
+⇒ Yerine **gerçek** tehdit çivilendi: *"boş yazıldıktan sonra aynı dönem
+yeniden ödüllendirilemez."* O mutasyon kırıyor.
+
+### Kapı
+
+**Nöbet 7 test · 5 mutasyon** (`tests/lfa/lfa-leaderboard-reward.test.ts`) —
+biri eski iddianın tersine çevrilmiş hâli (gevşetilerek değil, **gerekçeyle**:
+eski iddia bir MÜHÜR değildi, yalnız davranışı sabitliyordu).
+`tsc` üç kapsamda **0** · tam süit **taban korundu**.
+
+---
+
+## 🥇 ANTI-CHEAT DÖRT PARMAĞA AÇILDI — ve **BENİM TEŞHİSİM KÖRDÜ** (2026-08-31)
+
+> **The Reader:** *"onu 35x4 yap artık 4 multiple touch kabul ediyoruz
+> biliyorsun. 140 olmalı. belki de o yüzden yedim, ya da emin misin sebebini
+> çözdüğüne? **Emin misin?**"*
+
+🪞 **HAYIR, EMİN DEĞİLDİM — VE İTİRAZ ÜÇ KUSUR AÇTI.**
+
+Bir önceki turda *"neden did not count?"* sorusuna **flatline sayacı**
+diye cevap vermiştim. Kanıtım şuydu: *"`peak_aps` 11, sınır 35, demek ki
+APS kapısı tetiklenmemiş."* **O kanıt kördü:**
+
+```
+lfa.redis.ts:140   if (isOmegatsuActive && currentAps > peakAps)  → peak_aps YAZILIR
+lfa.redis.ts:201   if (currentAps > APS_TAVANI)                    → FLAG KONUR  (koşulsuz)
+```
+
+`peak_aps` **yalnız Omegatsu fazında** güncelleniyor; kapı ise **koşulsuz**
+çalışıyor. ⇒ **Faz dışında** sınırı aşan bir oyuncu flaglenir ve `peak_aps`
+düşük kalır. O sayı kapının tetiklenmediğini **kanıtlamıyordu** — Reader'ın
+hipotezi (4 parmakla sınırı aşmak) en az benimki kadar güçlüydü.
+
+🔴 **VE SEBEP ZATEN ÖLÇÜLEMEZDİ:** iki kapı da sessizce `sAdd` çağırıyordu.
+Hangi kuralın tetiklediği **hiçbir yere yazılmıyordu**. Yani sorunun cevabı
+sistemde MEVCUT DEĞİLDİ ve ben bir hipotezi ölçüm gibi sundum
+([[feedback_vakum_basari]] · [[feedback_solve_dont_diagnose]]).
+
+### Ne indi
+
+| # | Ne | Kanıt |
+|---|---|---|
+| **1** | **Tavan 35 → 140, ve TÜRETİLMİŞ** — `BIYOLOJIK_TAVAN_TEK_PARMAK (35) × DESTEKLENEN_PARMAK (4)`. Elle yazılmış sayı değil; gerekçe kodun kendi belgesi: `LFAMultiTouchSurface` başlığı *"4 parmak aynı anda tap atarsa 4 ayrı onTap callback"* diyor ⇒ oyunun **açıkça desteklediği** oynayış insan-dışı sayılıyordu | `lfa.redis.ts` · 3 test |
+| **2** | **Her iki kapı da sebebi loglar** — `lfa.flag.kondu` + `kapi: "APS_TAVANI" \| "JITTER"` + ölçü + eşik + `isOmegatsuActive`. Bir dahaki sefere sebep **tahmin edilmeyecek, okunacak** | 2 test |
+| **3** | Nöbet **14 test · 5 mutasyon** — beşi de eski hâle dönmeyi deniyor, beşi de kırmızı | `tests/lfa/anti-cheat-adaleti.test.ts` |
+
+### 🪞 VE İKİ BAYAT KAYIT KENDİ ELİMDEN ÇIKTI, İKİSİ DE AYNI TURDA
+
+**(a)** Kendi testim `currentAps > 35` deseni arıyordu — eşik sabite taşınınca
+kırılırdı.
+**(b)** Daha ağırı: **`tests/core/guvenlik-sozlesmesi.test.ts` (GEREK-1257)**
+tam bu anı öngörmüş ve yorumuna yazmış: *"Eşiğin DEĞERİ bu nöbetin konusu
+değil; konu eşiğin VARLIĞI. Reader eşiği değiştirirse nöbet kırılmaz,
+SİLİNİRSE kırılır."* — **ama yine de kırıldı**, çünkü deseni `\d+` idi:
+bir **SAYI** dayatıyordu. Niyet doğru, desen dardı.
+
+⇒ Desen `(\d+|[A-Z][A-Z0-9_]*)` oldu: bir eşiği sabite almak onu
+**güçlendirmektir**, silmek değil ([[feedback_satir_referansi_curur]]:
+SEMBOLLE çapala, değerle değil). **Ve gevşemedi, mutasyonla kanıtlı:**
+eşik dalı `if (false)` yapıldığında nöbet **hâlâ iki testle kırmızı**.
+
+### Kapı — hepsi ölçüldü
+
+| Ne | Sonuç |
+|---|---|
+| Tam süit | **2968 geçen · 11 kırmızı** (belgeli taban, `tests/store/` ikilisi) — ARTMADI |
+| `tsc` | üç kapsamda **0** |
+| Deploy | `== DEPLOY OK ==` · `/health` **ok · storefront clean** |
+| **Canlı doğrulama** | `dist/…/lfa.redis.js` → `BIYOLOJIK_TAVAN_TEK_PARMAK = 35` · `DESTEKLENEN_PARMAK = 4` · `lfa.flag.kondu` **×2** · `lfa.socket.js` → `flag.temiz_kosuyla_dustu` **×1** |
+| Flag durumu | prod `lfa:flagged_users` → **0 üye** (iki hesap da temiz; sorgu betiği sunucudan silindi) |
+
+Commit: `13fde1c` (tavan + sebep logu) · `dcc010f` (nöbet deseni).
+Cevap defteri düzeltildi: `CEVAPLAR.md` tepesinde *"Emin misin? — HAYIR,
+DEĞİLDİM"* girdisi, önceki fazla-kesin teşhisin üstünde durur.
+
+⚠ **AÇIK, GİZLENMİYOR:** flag artık **temiz koşuyla düşüyor** (jitter 0 ise
+`sRem`), ama bir oyuncunun flaglendiği AN'da ona hiçbir şey söylenmiyor —
+skor sessizce sayılmıyor. Dürüst yol *"bu koşu sayılmadı, sebebi şu"*
+demektir; kalem `BACKLOG`'a yazıldı, bu turun kapsamı değil.
+
+---
+
 ## ✅ SIRALAMA ANINDA CANLI — 10 sn'lik yama söküldü (2026-08-31)
 
 > **The Reader, birebir:** *"10 saniye tazeleme saçmalığı nedir. Bir oyuncu bir
@@ -400,32 +538,45 @@ okuyarak doğrula**; çıkış kodu ve hata sayısı aracın kendi arızasıyla 
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-08-31, sıralama turunda güncellendi)
+## ⟶ SONRAKİ ADIM (2026-08-31, **ölçülerek** güncellendi)
 
-🔴 **THE READER'IN CANLI ŞİKÂYETİNİN KALAN DÖRDÜ — ağırlık sırasıyla:**
+> ⚠ Önceki imleç dört kalem taşıyordu ve **üçü bayat, biri yanlış teşhisti.**
+> Bu sürüm koda ve proda karşı ölçüldü; her satır kanıtıyla yazılı.
+
+🔴 **THE READER'IN CANLI ŞİKÂYETİNİN SUNUCU YARISI KAPANDI. KALAN: iOS.**
 
 | # | Kalem | Ağırlık | Ne yapılacak |
 |---|---|---|---|
-| **1** | **6 dağıtım `IN_PROGRESS`'te ASILI** | 1 · sessiz kayıp | Sebep ölçülecek (prod logu). Devralma penceresi 1 saat AMA sonraki koşu yarın 00:05 ⇒ **o günün ödülleri kayboluyor**. Kurtarma turu ya da daha sık kadans |
-| **2** | **LFA GÜNLÜK tahtası boş** | 1 · sessiz kayıp | *"Daily leaderboard is empty"* — sıfırlama ve ödül **aynı saniyede** koşuyor olabilir (00:00). Günlük ödül hiç dağıtılmıyor |
-| **3** | **Ödül önizlemesi ADMIN kapılı** | 4 · bağ | Oyuncuya açık salt-okur uç + iOS'ta gösterim. *"Ne kazanacağımı bilmiyorum"* |
-| **4** | **iOS: canlı güncelleme + ödül görünürlüğü** | 4 · bağ | Sıralamada canlı akış YOK (WS/timer 0); sıralama bileşenlerinde "ödül" **0 dosya** |
+| **1** | **iOS: sıralamada canlı akış YOK** | 4 · bağ | Sunucu artık her skor yazımında anında yayın yapıyor (`leaderboard:update` → WS `leaderboard` topic). İstemci o topic'e **abone değil** — sıralama ekranı hâlâ elle tazeleme bekliyor. Reader'ın cümlesi: *"salise bile fazla"* |
+| **2** | **iOS: ödül önizlemesi gösterilmiyor** | 4 · bağ | Oyuncuya açık salt-okur uç **canlı** ama sıralama bileşenlerinde "ödül" **0 dosya**. *"Ne kazanacağımı bilmiyorum"* hâlâ doğru |
+| **3** | **AC-1 · flaglenen oyuncuya sebep söylenmiyor** | 1 · sessiz kayıp | Koşu sessizce sayılmıyor. Sunucu artık sebebi **biliyor ve logluyor**; sözleşmeye taşınıp ekranda söylenmeli (BACKLOG'da tam kaydı var) |
+| **4** | **Rapor 08'in kalan üç kovası** | 5 · alet | §3 düşük · §6 test kapsamı · §7 ölü kod — **hiç ölçülmedi** |
 
-⚠ **VE PROD'A SEED KOŞULMALI:** yeni ödül kademeleri ancak `npm run seed`
-koşunca iner. Seeder artık genişletiyor (create-only'den çıktı) ama
-**deploy tek başına seed koşmuyor** — bu ayrı bir adımdır ve
-`seedLeaderboardRewards` yalnız GENİŞLETİR, mevcut LiveOps ayarını daraltmaz.
+### ✅ BU TURDA KAPANAN — ve hepsi canlıda doğrulandı
 
-**Rapor 08'in kalan üç kovası (§3 düşük · §6 test kapsamı · §7 ölü kod)
-hâlâ ÖLÇÜLMEDİ** — sıralama işi bitince oraya dönülür.
+| Ne | Kanıt |
+|---|---|
+| Anti-cheat tavanı **140** (35 × 4, türetilmiş) | `dist/…/lfa.redis.js`'te canlı |
+| Ceza sebebi **loglanıyor** (iki kapı da) | `lfa.flag.kondu` ×2 canlı |
+| Flag **temiz koşuyla düşüyor** | `lfa.flag.temiz_kosuyla_dustu` canlı |
+| Prod'da **0 işaretli** kullanıcı | Redis sorgusu (betik silindi) |
+| Boş tahtada defter satırı (**iki yolda da**) | `SKIPPED_NO_DATA` canlı |
+| Çöken dönem izsiz kalmıyor | `FAILED` + `reason: critical_error` |
+| Anında sıralama yayını (5 tahta, tek kapı) | 10 sn'lik timer söküldü |
+| Ödül bildirimi **ne kazandığını söylüyor** | iki yolda da |
+| Yarışma kademeleri **top-10**'a açıldı | proda yazıldı + bağımsız doğrulandı |
 
-**Ve BACKLOG'da bekleyen:** K-9b (receipt-at-rest şifreleme) ·
-`SittingArc.swift` (MİKRO ark, istemci-içi his) · iOS sözleşme borcu
-(`evidence` · `askKind`) · tören/ark **cihaz karesi**.
+⚠ **VE BİR ŞEY SEED BEKLİYOR:** yeni ödül kademeleri ancak `npm run seed`
+koşunca iner. Seeder yalnız **GENİŞLETİR** (mevcut LiveOps ayarını daraltmaz)
+ama **deploy tek başına seed koşmuyor** — ayrı adım.
 
-🔒 **READER-EL:** build **276** TestFlight'ta (tören var, ark YOK — ark bir
-sonraki build'e girecek). İncelemeye hangi build'in ekleneceği Reader'ın
-kararıdır; ekleme 46,8 saatlik kuyruğu sıfırlar.
+**Ve BACKLOG'da bekleyen:** AC-1 · K-9b (receipt-at-rest) · `SittingArc.swift`
+(MİKRO ark, istemci-içi his) · iOS sözleşme borcu (`evidence` · `askKind`) ·
+tören/ark **cihaz karesi**.
+
+🔒 **READER-EL:** build **279** ASC'ye yüklendi (276/277/278 VALID). İncelemeye
+hangi build'in ekleneceği Reader'ın kararıdır; ekleme 46,8 saatlik kuyruğu
+sıfırlar.
 
 ## 🥇 T10'UN İKİNCİ YARISI İNDİ — oyunun SUSTUĞU yer kapandı (2026-08-31)
 
@@ -2007,6 +2158,17 @@ alımı `starter_099` penceresini yakıyordu (§1.6.1, 3 mutasyon).
 ---
 
 ## BACKLOG (sırası gelmedi, unutulmadı)
+
+- 🔴 **AC-1 · FLAGLENEN OYUNCUYA HİÇBİR ŞEY SÖYLENMİYOR.** Anti-cheat kapısı
+  bir koşuyu sıralamadan düşürüyor ve oyuncu **sebebini göremiyor** — Reader'ın
+  *"neden did not count?"* sorusunun kökü buydu. Sunucu tarafı bu turda
+  düzeldi (sebep artık `lfa.flag.kondu` ile loglanıyor, flag temiz koşuyla
+  kendini iyileştiriyor) ama o bilgi **oyuncuya ulaşmıyor**. Dürüst hâli:
+  koşu sonu ekranı *"bu koşu sıralamaya girmedi — sebebi şu, şöyle düzelir"*
+  demeli. ⚠ Kapsam sunucu değil **iOS + sözleşme** (yeni bir alan: `lfa:state_update`
+  ya da koşu-sonu yanıtı sebebi taşımalı) ⇒ kendi turunu hak ediyor.
+  *(Kısıt: sebebi fazla açık yazmak kapıyı atlatılabilir kılar — dil
+  "ne olduğu" değil "ne yapman gerektiği" üzerine kurulur.)*
 
 - **K-9b · `receipt` DURURKEN de şifreli olmalı (receipt-at-rest).** Log yarısı
   indi (desene `receipt` eklendi) ama `Purchase.receipt` şemada hâlâ ham

@@ -179,10 +179,146 @@ describe('LFA sıralama ödülü — defter + idempotency + kanıt', () => {
     expect((d?.meta as any)?.failedUserIds).toEqual([]);
   });
 
-  it('BOŞ sıralamada defter yazılmaz, hiçbir şey silinmez', async () => {
+  /**
+   * 🪞 BU İDDİA TERSİNE ÇEVRİLDİ (2026-08-31) — VE GEVŞETİLEREK DEĞİL,
+   * DAHA DOĞRU YAPILARAK.
+   *
+   * Eski hâli *"BOŞ sıralamada defter YAZILMAZ"* diyordu ve o gün doğruydu:
+   * kodun davranışını çiviliyordu. Ama bir MÜHÜR değildi — hiçbir gerekçe
+   * taşımıyordu, yalnız var olanı sabitliyordu ([[feedback_karar_kaydi_once]]:
+   * mühürlü karar gerekçesiyle yazılır; gerekçesiz iddia bir hükm değildir).
+   *
+   * 🔬 CANLI ÖLÇÜM ONU ÇÜRÜTTÜ: prod defterinde LFA GÜNLÜK'ün **2026-08-30
+   * satırı hiç yoktu**. 08-29 var, 08-31'de yalnız HAFTALIK var, arada boşluk.
+   * O boşluğu *"dağıtım asılı kaldı, ödüller kayboldu"* diye okudum ve
+   * **yanıldım** — sebep basitti: Reader'ın iki hesabı da flaglenmişti,
+   * skorlar tahtaya yazılmadı, tahta boş kaldı, worker `return` etti.
+   *
+   * ⇒ Satırın YOKLUĞU iki farklı gerçeği aynı şekle sokuyor: *"koşmadı"*
+   * ve *"koştu ama boştu"* ([[feedback_yokluk_iddiasi]]). Boş tahta bir
+   * BAŞARISIZLIK değil bir SONUÇTUR ve deftere öyle yazılır.
+   *
+   * ⚠ VE BU BİR İKİZ HİZALAMASIDIR: `leaderboard.reward.service.ts` (DB
+   * tabanlı yol) aynı turda tam bu satırı yazacak biçimde düzeltilmişti.
+   * İki yolun defteri farklı konuşursa "bu dönem işlendi mi" sorusunun
+   * cevabı hangi tahtaya baktığına göre değişir ([[feedback_ikiz_ekran]]).
+   */
+  it('🔴 BOŞ sıralamada defter SKIPPED_NO_DATA yazar — yokluk bir cevap değildir', async () => {
     await redisClient.del(KEY);
     const r = await __processLeaderboardRewardsForTest(KEY, 'Daily', 'DAILY', SIMDI);
     expect(r.status).toBe('EMPTY');
-    expect(await defterSatiri()).toBeNull();
+
+    const d = await defterSatiri();
+    expect(d).not.toBeNull(); // ⬅ eski iddia burada `toBeNull()` idi
+    expect(d?.status).toBe('SKIPPED_NO_DATA');
+    expect((d?.meta as any)?.reason).toBe('leaderboard_empty');
+    // Sıfır ödül verildi — ve bu meta'da AÇIKÇA yazılı, çıkarım gerektirmiyor.
+    expect((d?.meta as any)?.rewarded).toBe(0);
+  });
+
+  /**
+   * 🔴 VAKUM KORUMASI — bu testin İLK koşması gerekiyordu ama sonda duruyor
+   * çünkü yukarıdaki iddia onu zaten kapsıyor: `SKIPPED_NO_DATA` yazılıyorsa
+   * kod o dala GERÇEKTEN giriyor demektir. Buradaki soru başka: boş tahtada
+   * **hiçbir şey SİLİNMEDİ ve hiçbir ödül DAĞITILMADI** mı?
+   *
+   * Defter satırı yazmaya başlamak, yanlışlıkla `del`/`grant` yolunu da
+   * açmış olabilirdi — iddia edilmeyen her davranış sessizce değişebilir.
+   */
+  it('🔒 BOŞ tahtada hiçbir şey silinmez ve hiçbir ödül dağıtılmaz', async () => {
+    await prisma.item.deleteMany({});
+    await prisma.item.create({ data: odulItem('LFA_RW_TEST3', 'Rw Test 3') });
+    await redisClient.del(KEY);
+    // Anahtar YOK: `exists` 0 olmalı ve öyle KALMALI (silinecek bir şey yok).
+    const r = await __processLeaderboardRewardsForTest(KEY, 'Daily', 'DAILY', SIMDI);
+
+    expect(r.reset).toBe(false);
+    expect(r.rewarded).toBe(0);
+    const dagitilan = await prisma.userItem.aggregate({
+      _sum: { quantity: true },
+      where: { userId: { in: KAZANANLAR } },
+    });
+    expect(dagitilan._sum.quantity ?? 0).toBe(0);
+  });
+
+  /**
+   * 🔴🔴 BU TESTİN SEBEBİ BİR MUTASYONUN YEŞİL KALMASIYDI — ve teşhis
+   * kayıtlı sıraya göre yapıldı ([[feedback_mutasyon_yesil_kalirsa]]).
+   *
+   * "Boş tahtada anahtarı sil" mutasyonu testi KIRMADI. Üç sebepten hangisi?
+   * Cevap dördüncüsüydü: **mutasyon ANLAMSIZDI.** Boş tahta demek Redis'te
+   * o anahtarın hiç var olmaması demek (zset son üyesi gidince silinir);
+   * olmayan bir anahtarı silmek no-op'tur. Yani o mutasyon davranışı
+   * değiştiremez ⇒ kırmaması bir zayıflık değil, mutasyonun kendi kusuru.
+   *
+   * ⇒ Onun yerine GERÇEK tehdit çivilendi ve bu tehdit yalnız düzeltme
+   * indiği için VAR: defter satırı yazılmaya başlayınca idempotency çapası
+   * (`defter.status !== 'FAILED'`) o dönemi kilitler.
+   *
+   * 🔬 NEDEN ÖNEMLİ — somut zarar senaryosu: `lfa:leaderboard:daily`
+   * anahtarı GÜNLER ARASINDA PAYLAŞILIR (her gece `del` ile sıfırlanır).
+   * 00:00'da tahta boşsa ve o dönem deftere YAZILMAZSA, gün içinde elle
+   * (ya da bir yeniden başlatmayla) tetiklenen ikinci bir koşum artık
+   * **BUGÜNÜN skorlarını DÜNÜN dönemi diye ödüllendirir.** Yani düzeltme
+   * yalnız defteri dürüstleştirmiyor, bir YANLIŞ ÖDÜL kapısını da kapatıyor.
+   */
+  it('🔴 BOŞ yazıldıktan SONRA aynı dönem yeniden ödüllendirilemez', async () => {
+    await prisma.item.deleteMany({});
+    await prisma.item.create({ data: odulItem('LFA_RW_TEST4', 'Rw Test 4') });
+
+    // 1. koşu: tahta boş → SKIPPED_NO_DATA yazılır.
+    await redisClient.del(KEY);
+    const bir = await __processLeaderboardRewardsForTest(KEY, 'Daily', 'DAILY', SIMDI);
+    expect(bir.status).toBe('EMPTY');
+
+    // 2. koşu: tahta ARTIK DOLU (yeni günün skorları) ama dönem KAPALI.
+    await siralamaKur(KAZANANLAR);
+    const iki = await __processLeaderboardRewardsForTest(KEY, 'Daily', 'DAILY', SIMDI);
+
+    expect(iki.status).toBe('SKIPPED');
+    expect(iki.rewarded).toBe(0);
+    // Hiç kimse ödül almadı — yanlış dönemin ödülü dağıtılmadı.
+    const dagitilan = await prisma.userItem.aggregate({
+      _sum: { quantity: true },
+      where: { userId: { in: KAZANANLAR } },
+    });
+    expect(dagitilan._sum.quantity ?? 0).toBe(0);
+    // Ve YENİ günün sıralaması KORUNDU (silinmedi).
+    expect(await redisClient.exists(KEY)).toBe(1);
+  });
+
+  /**
+   * 🔴 ÜÇÜNCÜ SESSİZ ÇIKIŞ: kritik hata dalı da deftere hiçbir şey
+   * yazmıyordu. Yani ÇÖKEREK geçen bir dönemin bıraktığı iz, boş bir
+   * tahtanınkiyle (hiçbiri) AYNIYDI — iki farklı arıza, tek şekil.
+   *
+   * ⚠ Ve `FAILED` yazılması ŞART: idempotency çapası
+   * (`defter.status !== 'FAILED'`) tam olarak o satırı yeniden denenebilir
+   * sayar. `SKIPPED_NO_DATA` yazılsaydı çöken dönem sonsuza dek kilitlenirdi.
+   */
+  it('🔴 KRİTİK HATADA defter FAILED yazar — çöken dönem izsiz kalmaz', async () => {
+    await siralamaKur(KAZANANLAR);
+    const orijinal = prisma.leaderboardRewardConfig;
+    // Dağıtımın ortasındaki bir çağrıyı patlatmak yerine, kritik dalın
+    // KENDİSİNİ tetikliyoruz: `getExcludedRewardUserIds` yolunu bozarak
+    // değil, doğrudan Redis okumasını patlatarak — çünkü hedeflenen dal
+    // `try`nin tamamını saran `catch`tir.
+    const okuOrijinal = redisClient.zRangeByLex.bind(redisClient);
+    (redisClient as any).zRangeByLex = async () => {
+      throw new Error('TEST: redis okuması çöktü');
+    };
+    try {
+      const r = await __processLeaderboardRewardsForTest(KEY, 'Daily', 'DAILY', SIMDI);
+      expect(r.status).toBe('FAILED');
+      const d = await defterSatiri();
+      expect(d).not.toBeNull();
+      expect(d?.status).toBe('FAILED');
+      expect((d?.meta as any)?.reason).toBe('critical_error');
+      // Kanıt korunur: sıralama anahtarı SİLİNMEZ.
+      expect(await redisClient.exists(KEY)).toBe(1);
+    } finally {
+      (redisClient as any).zRangeByLex = okuOrijinal;
+      void orijinal;
+    }
   });
 });

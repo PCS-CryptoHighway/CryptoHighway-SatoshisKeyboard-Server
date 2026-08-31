@@ -211,6 +211,28 @@ async function processLeaderboardRewards(
         const rawRankedUserIds = await getLeaderboardRanking(leaderboardKey);
 
         if (rawRankedUserIds.length === 0) {
+            // 🪞 İKİZ KUSUR — VE BEN BİRİNİ KAPATIP DİĞERİNİ BIRAKMIŞTIM
+            // (2026-08-31). Aynı tur içinde `leaderboard.reward.service.ts`te
+            // "boş tahtada defter satırı yazılmıyor" kusurunu kapattım; bu
+            // dosya onun İKİZİ ve aynı boşluğu taşıyordu
+            // ([[feedback_ikiz_ekran]]: tek yerde kapatılan kusur ikizinde yaşar).
+            //
+            // 🔬 CANLI KANIT: LFA GÜNLÜK dağıtımının **2026-08-30 satırı hiç
+            // doğmamıştı**. Defterde 08-29 var, 08-31'de yalnız HAFTALIK var,
+            // arada BOŞLUK. Ve o boşluk bir arıza gibi okunuyordu — oysa
+            // sebep basitti: Reader'ın iki hesabı da anti-cheat tarafından
+            // flaglenmişti ⇒ skorlar tahtaya hiç yazılmadı ⇒ tahta boş ⇒
+            // `return` ⇒ **defter sustu.**
+            //
+            // ⇒ *"Bu dönem çalıştı mı?"* sorusunun cevabı SATIRIN YOKLUĞU
+            // olamaz — yokluk hem "koşmadı"yı hem "koştu ama boştu"yu
+            // anlatır ([[feedback_yokluk_iddiasi]]). Boş tahta bir
+            // BAŞARISIZLIK değil bir SONUÇTUR ve deftere öyle yazılır.
+            await yazDefter(periodType, periodStart, 'SKIPPED_NO_DATA', {
+                rewarded: 0,
+                failedUserIds: [],
+                reason: 'leaderboard_empty',
+            });
             logger.info(`[LFA Reward] ${period} leaderboard is empty, skipping.`);
             return { status: 'EMPTY', rewarded: 0, failed: 0, reset: false };
         }
@@ -324,6 +346,25 @@ async function processLeaderboardRewards(
         );
         return { status: durum, rewarded, failed: failedUserIds.length, reset };
     } catch (err) {
+        // 🔴 ÜÇÜNCÜ SESSİZ ÇIKIŞ — en tehlikelisi bu.
+        // Kritik hata dalı da deftere HİÇBİR ŞEY yazmıyordu. Yani bir dönem
+        // ÇÖKEREK geçtiğinde bıraktığı iz, boş bir tahtanın bıraktığı izle
+        // (hiçbiri) AYNIYDI. Üstelik dağıtım YARIDA kalmış olabilir: bazı
+        // oyuncular ödülünü almış, defter susmuş ⇒ ertesi gün devralma
+        // yolu bunu göremez.
+        //
+        // ⚠ `FAILED` yazılır, `SKIPPED_NO_DATA` değil — çünkü idempotency
+        // çapası (`defter.status !== 'FAILED'`) tam olarak bu satırı yeniden
+        // denenebilir sayar. Sıralama anahtarı SİLİNMEZ: kanıt korunur.
+        await yazDefter(periodType, periodStart, 'FAILED', {
+            rewarded: 0,
+            failedUserIds: [],
+            reason: 'critical_error',
+            err: String(err).slice(0, 200),
+        }).catch(() => {
+            // Defter de yazılamıyorsa log son savunma hattıdır.
+            logger.error('[LFA Reward] defter yazılamadı — dönem İZSİZ kaldı', { period });
+        });
         logger.error(`[LFA Reward] Critical error processing ${period} leaderboard`, err);
         return { status: 'FAILED', rewarded: 0, failed: 0, reset: false };
     }
