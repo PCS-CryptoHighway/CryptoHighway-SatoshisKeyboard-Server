@@ -22,6 +22,73 @@
 
 ---
 
+## 🥇 AC-1 İNDİ + BUILD 280 — "sebebini açıkla" sorusunun cevabı artık EKRANDA (2026-08-31)
+
+> **The Reader, İKİ KEZ:** *"did not count for ranking yazmışsın, **sebebini
+> açıkla bana neden did not count?**"* — ve ikinci sorduğunda o cevap hâlâ
+> sistemde YOKTU.
+
+### Ne indi
+
+| Katman | Ne | Kanıt |
+|---|---|---|
+| **Sunucu** | `rankedReason: PACE \| CADENCE` koşu sonu yükünde; sözleşme TEK dosyada (`lfa.flag-sebep.ts`); flag düşünce sebep de düşüyor | **10 test · 6 mutasyon**, altısı da kırdı, altısı da `tsc` 0 |
+| **iOS** | Sebep satırı `notRanked`in altında; alan **opsiyonel** (eski sunucu `nil` → decoder çökmez); **bilinmeyen kod sessizce yutulur** | BUILD SUCCEEDED · `strings_doctor --strict` 0 · **131 nöbet kırmızı yok** |
+| **Dil** | EN+TR lock-step — *"Tempo elin tutabileceğinin ötesine geçti. Kendi hızınla atacağın sonraki koşu yine sayılır."* | strict 0 |
+| **Uyum** | Politika **v1 → v2**, yeni saklanan veri anlatıldı (EN+TR) | canlı `POLICY_VERSION = 2` · gizlilik sayfası iki dilde ölçüldü |
+
+🔒 **EN SERT KISIT — ÖLÇÜ DEĞİL KOD GİDER:** eşik (140), varyans penceresi
+(8 ms) ve üst üste sayaç (100) sözleşmeye **hiç girmez**. Bir cezanın
+GÖRÜNMESİ gerekir; ÖLÇÜSÜNÜN görünmesi gerekmez — o, kapıyı atlatılabilir
+kılar. Bu bir testle çivili: yükte ham ölçü adı geçerse **KIRMIZI**.
+
+### 🔴 DEPLOY KAPISI ÜÇ KEZ DURDURDU — ve üçünde de HAKLIYDI
+
+Bu turun en değerli kısmı burası. Kapı üç ayrı regresyon yakaladı:
+
+| # | Kapı | Ne buldu | Hüküm |
+|---|---|---|---|
+| 1 | build (`tsc`) | `FLAG_SEBEP_KEY` tanımsız | 🪞 **BENİM HATAM:** deploy koşarken kaynağı düzenledim. Ve **koşumum yalan söyledi**: `deploy.sh > log; echo EXIT=$?` yazmışım — `echo` her zaman başarılı, **çıkış kodunu yuttu**. Kapıyı ben zayıflattım |
+| 2 | `anti-cheat-adaleti` | Nöbet **yanlış bloğu** ölçüyordu | Çapası dosyadaki İLK `if (isFlagged) {` idi; AC-1 araya ikincisini koydu ve pencere kaydı. **Davranış sağlamdı.** ⇒ Çapa `sRem`den GERİYE türetiliyor artık |
+| 3 | `saklama-metni-gercek` + `politika-surumu` | **GERÇEK UYUM AÇIĞI** | Yeni bir saklanan veri yarattım (flag sebebi, 7 gün) ve gizlilik metni ondan **hiç söz etmiyordu**. Bir gizlilik metni, kodun sakladığı şeyi saymıyorsa yalnız eksik değil **YANLIŞTIR** |
+
+⚖ **Ve 3. kapı bir İNSAN HÜKMÜ istedi:** *"materyal değişiklik mi?"*
+Karar: **EVET** — kullanıcıya bağlı, süreli, yeni bir veri kategorisi ⇒
+`POLICY_VERSION` 1→2, `LAST_UPDATED` bugüne, hash yenilendi.
+✅ **Ve artış vakum değil:** iOS karşılığı ölçüldü —
+`DisclaimerViewModel:163 politikaSurumunuDegerlendir(policyVersion)`.
+
+🪞 **Nöbetlerin hiçbiri GEVŞETİLMEDİ:** birinin çapası sağlamlaştı, ikisine
+iddia **EKLENDİ**. Ve mutasyon üçüncü bir kilidi ortaya çıkardı: metinden
+maddeyi silmek **iki testi** birden kırıyor — EN↔TR madde sayısı lock-step'i
+de çivili.
+
+### 🪞 VE BİR KANIT KUSURU: nöbet Terminal'in karesini "kanıt" diye yazıyordu
+
+`omegatsuflagged` nöbeti LFA sekmesini **seçmiyordu** — host mount olmuyor,
+sahne kurulmuyor, ama script *"PROBE OK"* deyip Terminal'in karesini
+yazıyordu. **Başarısızlık başarının şekline sahipti** ([[feedback_vakum_basari]]).
+⇒ Kural tek yere çakıldı: `omegatsu` ile **başlayan** her nöbet LFA'yı seçer.
+
+⚠ **AÇIK, GİZLENMİYOR:** kare hâlâ alınamadı — `sim-probe.sh` **install
+yapmıyor** (kayıtlı ders) ve elle kurarken **yanlış deponun** build'ini
+seçtim (`com.pcs.cryptohighway.gorsel`). Doğrusu kuruldu ama kare turu
+tamamlanmadı. **Kod kapalı, kare borçlu.**
+
+### Teslim
+
+| Ne | Değer |
+|---|---|
+| Sunucu prod | `b3fd58f` · `DEPLOY OK` · `/health` **ok · storefront clean** |
+| **TestFlight** | **build 280 VALID** — ASC API'sinden **bağımsız** doğrulandı |
+| Metadata | **SAPMA YOK** (spec ↔ canlı, dört alan) |
+| ASC sürüm | **1.2 IN_REVIEW**, incelemedeki build **272** — **DOKUNULMADI** |
+
+🔒 **READER-EL:** build 272'yi 280 ile değiştirmek **40 saatlik inceleme
+kuyruğunu sıfırlar**. Karar Reader'ın; hazır edildi, çevrilmedi.
+
+---
+
 ## 🪞 DEFTER SUSUYORDU — ve İKİZ KURALI beni kendi turumda yakaladı (2026-08-31)
 
 > İmleci güncellemeden önce **ölçtüm** — ve imlecin dört kaleminden ikisi
@@ -538,45 +605,41 @@ okuyarak doğrula**; çıkış kodu ve hata sayısı aracın kendi arızasıyla 
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-08-31, **ölçülerek** güncellendi)
+## ⟶ SONRAKİ ADIM (2026-08-31 · AC-1 kapandı, build 280 TestFlight'ta)
 
-> ⚠ Önceki imleç dört kalem taşıyordu ve **üçü bayat, biri yanlış teşhisti.**
-> Bu sürüm koda ve proda karşı ölçüldü; her satır kanıtıyla yazılı.
-
-🔴 **THE READER'IN CANLI ŞİKÂYETİNİN SUNUCU YARISI KAPANDI. KALAN: iOS.**
+🔴 **THE READER'IN CANLI ŞİKÂYETİNİN TAMAMI KAPANDI** — sunucu · iOS · uyum.
+Kalan iş şikâyetin değil, hattın devamı.
 
 | # | Kalem | Ağırlık | Ne yapılacak |
 |---|---|---|---|
-| **1** | **iOS: sıralamada canlı akış YOK** | 4 · bağ | Sunucu artık her skor yazımında anında yayın yapıyor (`leaderboard:update` → WS `leaderboard` topic). İstemci o topic'e **abone değil** — sıralama ekranı hâlâ elle tazeleme bekliyor. Reader'ın cümlesi: *"salise bile fazla"* |
-| **2** | **iOS: ödül önizlemesi gösterilmiyor** | 4 · bağ | Oyuncuya açık salt-okur uç **canlı** ama sıralama bileşenlerinde "ödül" **0 dosya**. *"Ne kazanacağımı bilmiyorum"* hâlâ doğru |
-| **3** | **AC-1 · flaglenen oyuncuya sebep söylenmiyor** | 1 · sessiz kayıp | Koşu sessizce sayılmıyor. Sunucu artık sebebi **biliyor ve logluyor**; sözleşmeye taşınıp ekranda söylenmeli (BACKLOG'da tam kaydı var) |
-| **4** | **Rapor 08'in kalan üç kovası** | 5 · alet | §3 düşük · §6 test kapsamı · §7 ölü kod — **hiç ölçülmedi** |
+| **1** | 🔒 **BUILD SWAP KARARI — READER-EL** | 3 · para | ASC'de sürüm **1.2 IN_REVIEW**, incelemedeki build **272** (3,3 gün önce). Bugünkü işlerin hiçbiri onda YOK. Build **280 VALID** ve hazır. ⚠ Değiştirmek **40 saatlik kuyruğu SIFIRLAR** ⇒ karar Reader'ın. *"Değiştir"* denirse tek komut |
+| **2** | **AC-1 kanıt karesi** | 5 · alet | Kod kapalı, **kare borçlu**. `sim-probe.sh` install YAPMIYOR (kayıtlı ders) ve elle kurarken yanlış deponun build'i seçildi. Doğru ikili kuruldu; tur tamamlanmadı |
+| **3** | **Rapor 08'in kalan üç kovası** | 5 · alet | §3 düşük · §6 test kapsamı · §7 ölü kod — **hiç ölçülmedi** |
+| **4** | `SittingArc.swift` (MİKRO ark) | 6 · cila | MAKRO ark indi, mikro yarısı yok |
 
-### ✅ BU TURDA KAPANAN — ve hepsi canlıda doğrulandı
+### ✅ BU TURDA KAPANAN — hepsi canlıda ya da ASC'de doğrulandı
 
 | Ne | Kanıt |
 |---|---|
-| Anti-cheat tavanı **140** (35 × 4, türetilmiş) | `dist/…/lfa.redis.js`'te canlı |
-| Ceza sebebi **loglanıyor** (iki kapı da) | `lfa.flag.kondu` ×2 canlı |
-| Flag **temiz koşuyla düşüyor** | `lfa.flag.temiz_kosuyla_dustu` canlı |
+| Anti-cheat tavanı **140** (35 × 4, türetilmiş) | prod `dist` |
+| Ceza sebebi loglanıyor (iki kapı) | `lfa.flag.kondu` ×2 |
+| Flag temiz koşuda düşüyor | `temiz_kosuyla_dustu` |
 | Prod'da **0 işaretli** kullanıcı | Redis sorgusu (betik silindi) |
-| Boş tahtada defter satırı (**iki yolda da**) | `SKIPPED_NO_DATA` canlı |
-| Çöken dönem izsiz kalmıyor | `FAILED` + `reason: critical_error` |
-| Anında sıralama yayını (5 tahta, tek kapı) | 10 sn'lik timer söküldü |
-| Ödül bildirimi **ne kazandığını söylüyor** | iki yolda da |
-| Yarışma kademeleri **top-10**'a açıldı | proda yazıldı + bağımsız doğrulandı |
+| **AC-1 · sebep OYUNCUYA gidiyor** | prod `rankedReason` + `lfa.flag-sebep.js` |
+| Boş tahtada defter — **iki yolda da** | `SKIPPED_NO_DATA` |
+| Çöken dönem izsiz kalmıyor | `FAILED` + `reason` |
+| Politika **v2** + yeni veri anlatıldı | canlı `POLICY_VERSION = 2` · gizlilik sayfası **iki dilde** ölçüldü |
+| Anında sıralama yayını (5 tahta) | 10 sn'lik timer söküldü |
+| iOS: canlı akış + ödül görünürlüğü | `LeaderBoardViewModel:179` |
+| **TestFlight build 280** | **ASC API'sinden bağımsız doğrulandı: VALID** |
+| Metadata | **SAPMA YOK** (dört alan) |
 
 ⚠ **VE BİR ŞEY SEED BEKLİYOR:** yeni ödül kademeleri ancak `npm run seed`
-koşunca iner. Seeder yalnız **GENİŞLETİR** (mevcut LiveOps ayarını daraltmaz)
-ama **deploy tek başına seed koşmuyor** — ayrı adım.
+koşunca iner. Seeder yalnız **GENİŞLETİR** ama **deploy tek başına seed
+koşmuyor** — ayrı adım.
 
-**Ve BACKLOG'da bekleyen:** AC-1 · K-9b (receipt-at-rest) · `SittingArc.swift`
-(MİKRO ark, istemci-içi his) · iOS sözleşme borcu (`evidence` · `askKind`) ·
-tören/ark **cihaz karesi**.
-
-🔒 **READER-EL:** build **279** ASC'ye yüklendi (276/277/278 VALID). İncelemeye
-hangi build'in ekleneceği Reader'ın kararıdır; ekleme 46,8 saatlik kuyruğu
-sıfırlar.
+**BACKLOG:** K-9b (receipt-at-rest) · iOS sözleşme borcu (`evidence`·`askKind`)
+· tören/ark **cihaz karesi**.
 
 ## 🥇 T10'UN İKİNCİ YARISI İNDİ — oyunun SUSTUĞU yer kapandı (2026-08-31)
 

@@ -4,6 +4,52 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-08-31 · "klasörleri karıştırdın mı, canlı build'i karıştırdın mı?" — HAYIR, ÖLÇTÜM
+
+**Kısa cevap: iki klasörde kaldım, üçüncüye yazmadım, canlı inceleme kuyruğuna
+dokunmadım.**
+
+### Nerede çalıştım
+
+| Klasör | Ne yaptım |
+|---|---|
+| `CryptoH1/CryptoHighwayServer/…/worktrees/kusak-0` | ✅ sunucu — commit · push · deploy |
+| `Documents/CryptoHighwayIOS` | ✅ iOS — commit · push · build · TestFlight |
+| `Documents/DECISION/CryptoHighwayIOS` | 🚫 dokunulmadı (son commit **29 Mart**) |
+| `Documents/CryptoHighwayIOS-anatomi` | 🚫 BEN dokunmadım — bugünkü commit **başka bir oturumun** |
+| `Documents/CryptoHighwayIOS-gorsel` | 🚫 BEN dokunmadım — aynı şekilde |
+
+### Tek temas — ve onu da söylüyorum
+
+Kanıt karesi ararken **yanlış build klasörünü** seçtim ve `gorsel` deposunun
+derlenmiş çıktısını simülatöre kurdum. Ama: bu bir **okuma**ydı (o depoya tek
+satır yazmadım) ve kurulan uygulamanın kimliği `com.pcs.cryptohighway.gorsel`
+— yani **ayrı bir uygulama**, canlının üstüne yazmadı. Fark ettim, doğrusunu
+kurdum.
+
+### Canlı durum
+
+| Ne | Durum |
+|---|---|
+| Sunucu prod | `b3fd58f` — bugünkü işin tamamı canlı |
+| iOS dalı | `feat/simulated-framing-compliance` — hep aynı dal, itilmemiş **0** |
+| **ASC sürüm** | **1.2 IN_REVIEW** — build **272** Apple'da, **40 saattir** sırada |
+| **TestFlight** | **build 280 VALID** — bugünkü her şey içinde |
+| Metadata | **SAPMA YOK** — spec ile canlı vitrin dört alanda birebir |
+
+🔒 **İnceleme kuyruğuna DOKUNMADIM.** Build 272 hâlâ Apple'da. Onu 280 ile
+değiştirmek **40 saatlik kuyruğu sıfırlar** — bu senin kararın, benim değil.
+Söylersen tek komutla yaparım.
+
+### Build 280'de ne var
+
+· Anti-cheat tavanı **140** (35 × 4) — 4 parmak artık cezalandırılmıyor
+· *"Neden sayılmadı"* sebebi **ekranda** (PACE / CADENCE, EN+TR)
+· Sıralama **anında** güncelleniyor — 10 sn'lik yama söküldü
+· Ödül sıralamada **görünür**
+· TME tören anı + ark şeridi
+· Politika **v2** — yeni saklanan veri anlatıldı
+
 ## 2026-08-31 · "LFA leaderboard'da görünmüyorum" — ZİNCİRİN TAMAMI ÇÖZÜLDÜ
 
 Ödçüm bitti. Şikâyetinin **kökü tek bir şeydi** ve o şey artık kapalı.
