@@ -27,7 +27,7 @@
 import fs from 'fs';
 import path from 'path';
 import { odulOzeti } from '../../src/features/leaderboard/reward/odul-ozeti';
-import { NOTIFICATION_TEMPLATES } from '../../src/seed/notification-template.seed';
+import { NOTIFICATION_TEMPLATES } from '../../src/seed/notification-templates.data';
 
 const KOK = path.resolve(__dirname, '..', '..');
 const oku = (rel: string) => fs.readFileSync(path.join(KOK, rel), 'utf-8');
