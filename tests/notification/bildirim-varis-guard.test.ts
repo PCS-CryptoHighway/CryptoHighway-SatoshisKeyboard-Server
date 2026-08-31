@@ -19,7 +19,16 @@
 import fs from 'fs';
 import path from 'path';
 
-const SEED = path.resolve(__dirname, '../../src/seed/notification-template.seed.ts');
+// 🪞 KAPSAM KAYDI BAYATLADI VE NÖBET KENDİ VAKUM TESTİYLE YAKALADI
+// (2026-08-31): şablonlar `notification-template.seed.ts`ten SAF bir veri
+// modülüne taşındı (o dosya `PrismaClient` açıyordu ve bir testi jest'i
+// kilitlemişti). Bu nöbet eski yolu okuyordu ⇒ **0 şablon** buldu ve
+// "≥20 beklenir" vakum iddiası KIRILDI.
+//
+// ⇒ Yol güncellendi. Ders: bir nöbet bir DOSYA YOLUNA çapalıysa, o dosya
+// bölündüğünde nöbet SESSİZCE kör olabilirdi — burada olmadı, çünkü vakum
+// koruması vardı ([[feedback_vakum_basari]]: her nöbetin İLK testi vakum).
+const SEED = path.resolve(__dirname, '../../src/seed/notification-templates.data.ts');
 /** Ölçülen taban — düştükçe burası da düşer, ARTAMAZ. */
 const TABAN_VARISSIZ = 6;
 
