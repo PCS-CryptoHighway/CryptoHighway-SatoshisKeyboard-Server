@@ -22,6 +22,71 @@
 
 ---
 
+## ✅ SIRALAMA TURU KAPANDI — 5/6 kusur, biri Reader'da (2026-08-31)
+
+> **The Reader'ın sorusu:** *"emin misin tamamladın mı?"*
+> 🪞 **Ve iyi ki sordu:** deploy ÖLMÜŞTÜ, ben *"koşuyor"* sanıyordum. `ps`
+> ölçümü gösterdi: `deploy.sh` süreci **0**, log ortada kesilmiş, **6 orphan
+> jest süreci** (51 ve 41 dk, %0.0 CPU) test kapısını kilitliyordu.
+> *"Hâlâ koşuyor" ile "asılı" aynı şekle sahip.*
+
+### KUSUR KUSUR DURUM
+
+| # | Kusur | Durum |
+|---|---|---|
+| 1 | Ödül geldi, ne olduğu görünmüyor | ✅ **CANLI** — prod `dist`te doğrulandı |
+| 2 | Defter yalanı (6 asılı `IN_PROGRESS`) | ✅ kod indi, deploy'da |
+| 3 | Ne kazanacağımı bilmiyorum | ✅ **UÇ AÇILDI** + iOS şeridi (build'de) |
+| 4 | Görsel deneyim (ödül görünmüyor) | ✅ **ÖDÜL ŞERİDİ** — build 278'e girecek |
+| 5 | Saliselik güncelleme | ⚠ **KISMEN** — 10 sn tazeleme; gerçek saliselik AYRI kalem (gerekçe aşağıda) |
+| 6 | Rekabet yalnız 1. sıraya | 🔑 **READER'DA** — kod hazır, prod yazımı izin kapısında |
+
+### 🔴 SALİSELİK NEDEN "KISMEN" — ve bu bir eksiklik değil bir ÖLÇÜM
+
+İki kısıt birden:
+1. **LFA skoru her dokunuşta değişiyor** (30 APS'e kadar). Her değişimi
+   yayınlamak saniyede onlarca fanout demek ve kayıtlı performans bütçesini
+   (120Hz · main thread 8,33 ms) doğrudan yer.
+2. 🔒 **SIRALAMA `feedback_lfa_locked`'ın DONUK LİSTESİNDE** — mekaniğe
+   dokunulmaz.
+
+⇒ Ekran açıkken **10 sn'de bir tazeleme**: tahta canlı görünür, hot path'e
+tek bir yeni yayın eklenmez. Gerçek saliselik bir **WS fanout** işidir; emsali
+depoda VAR (`liveEvent:leaderboard`, FAZ-4) ama LFA hot path'i ölçülmeden
+oraya dokunulmaz. **Ayrı kalem, yazılı.**
+
+### 🪞 VE BU TURDA ÜÇ KUSUR KENDİ ELİMDEN ÇIKTI
+
+1. **Bir testim tüm süiti VE deploy'u kilitledi.** `odul-haberi.test.ts`
+   şablonları `PrismaClient` açan bir seed dosyasından okuyordu ⇒ jest
+   kapanmadı, tam süit **%0 CPU'da 12 dakika** asılı kaldı ve **deploy'un test
+   kapısı kilitlendi**. ⇒ Veri saf modüle ayrıldı (`notification-templates.data.ts`).
+   ⚠ **Aynı turda İKİNCİ kez** (ilki `odulOzeti`) — kural hafızaya işlendi.
+2. **Yeni bir bildirim şablonu ekledim, doğrusu zaten vardı** (`leaderboard_reward`)
+   ve kimse çağırmıyordu. Kopya silindi, mevcut düzeltildi.
+3. ***"LFA hiç ödül dağıtmamış"* dedim, yanlıştı** — tek tabloya bakıp "yok"
+   demiştim.
+
+### 🔒 BEŞ KAPI · ON MUTASYON
+`odul-haberi` 13 · `rekabet-kademesi` 15 · `odul-onizlemesi` 8 ·
+`tme-toren-sozlesmesi` 11 · `makro-ark` 13
+Mutasyonlar: şablon gövdesi · boş ödül · `CUSTOM`'a dönüş · tek kademe ·
+periyot ayrımı · 1. sıranın ödülü · seeder create-only · rota sırası ·
+ADMIN kapısı · 404 dönüşü — **onu da kendi testini kırdı.**
+
+### 🪞 VE BİR NÖBET KENDİ VAKUM KORUMASIYLA BAYAT KAYDINI YAKALADI
+`bildirim-varis-guard` şablonları eski yoldan okuyordu; veri taşınınca **0**
+buldu ve *"≥20 beklenir"* vakum iddiası kırıldı. **Sessizce körleşmedi** —
+her nöbetin ilk testinin neden vakum koruması olduğunun canlı kanıtı.
+
+### 📦 TESLİM
+· sunucu `main` = `6e2ab5f` · iOS `feat/simulated-framing-compliance` = `541718aa`
+· **build 276 VALID** (tören) · **build 277 VALID** (ark) — ikisi de ASC'den
+  bağımsız doğrulandı
+· ödül şeridi build **278**'e girecek (henüz atılmadı)
+
+---
+
 ## 🔴 SIRALAMA VE ÖDÜLLER — canlı şikâyet, altı kusur, ikisi kapandı (2026-08-31)
 
 > **The Reader (kritik not):** *"leaderboards çalışmıyor, insanlar gerçek
