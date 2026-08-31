@@ -666,7 +666,36 @@ export const scanExpiredGracePeriodsAndSuspend = async (): Promise<{
 
   for (const refund of expiredRefunds) {
     if (refund.user.isSuspended) {
-      continue; // Başka bir yolla zaten suspend olmuş, atla
+      // ═══ 🔴 `continue` BAYRAĞI AÇIK BIRAKIYORDU — VE O BİR AÇLIK TUZAĞI
+      //     (D-5, 2026-08-31) ═══════════════════════════════════════════
+      //
+      // Kullanıcı başka bir yolla zaten askıya alınmışsa bu satırın işi
+      // BİTMİŞTİR — ama bayrak açık kaldığı için satır **her gün yeniden
+      // seçiliyordu** ve `take: 500` penceresinde KALICI yer tutuyordu.
+      // `orderBy: createdAt ASC` olduğu için de tam BAŞTA duruyordu.
+      //
+      // ⇒ Böyle 500 satır birikirse **yeni iadeler hiç taranmaz**: askıya
+      // alınması gereken oyuncu alınmaz, telafi eden oyuncunun bayrağı hiç
+      // düşmez. Sessiz, birikimli ve kendini gizleyen bir kayıp.
+      //
+      // 🪞 VE YUKARIDAKİ N-23 YORUMU BUNU YANLIŞ SÖYLÜYORDU:
+      // *"tarama kümesi büyümek yerine erir"* — yalnız `recovered` dalı için
+      // doğruydu. Bu dal ve askı dalı erimeye HİÇ katkı vermiyordu
+      // ([[feedback_vakum_basari]]: yorumun anlattığı ile kodun yaptığı
+      // ayrışınca, ayrışmayı kimse görmez).
+      //
+      // ⇒ Aynı semantik: bir iade ele alındıysa artık "askı adayı" DEĞİLDİR.
+      // Denetim izi kaybolmaz — `Refund` satırı ve `user.suspendedAt` durur.
+      await prisma.refund.update({
+        where: { id: refund.id },
+        data: { resultedInSuspension: false },
+      });
+      logger.info('refund.grace.expired.zatenAskili', {
+        userId: refund.userId,
+        refundId: refund.id,
+        cleared: true,
+      });
+      continue;
     }
 
     const stillNegative = await isUserStillNegative(refund.userId, {
@@ -682,10 +711,22 @@ export const scanExpiredGracePeriodsAndSuspend = async (): Promise<{
           suspendedAt: new Date(),
         },
       });
+      // ⚠ BAYRAK BURADA DA DÜŞER — aynı sebeple: askı UYGULANDIYSA bu iade
+      // artık bir "aday" değildir. Düşmezse satır her gün yeniden seçilir ve
+      // 500'lük pencerede kalıcı yer tutar (bkz. yukarıdaki blok).
+      //
+      // ⚠ Sıra ÖNEMLİ: askı ÖNCE yazılır, bayrak SONRA düşer. Tersi olsaydı
+      // ve askı yazımı patlasaydı, satır bir daha hiç taranmaz ve oyuncu
+      // askıya HİÇ alınmazdı — kaybın sessiz hâli.
+      await prisma.refund.update({
+        where: { id: refund.id },
+        data: { resultedInSuspension: false },
+      });
       logger.warn('refund.grace.expired.suspended', {
         userId: refund.userId,
         refundId: refund.id,
         refundCreatedAt: refund.createdAt.toISOString(),
+        cleared: true,
       });
       suspended += 1;
     } else {
