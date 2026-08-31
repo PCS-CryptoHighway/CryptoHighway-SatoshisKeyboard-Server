@@ -459,7 +459,26 @@ export async function resetPasswordHandler(req: Request, res: Response, next: Ne
       throw new HttpError(410, 'Reset token already used');
     }
 
-    if (tokenData.resetToken !== resetToken) {
+    // ═══ 🔒 D-6 · SIR KARŞILAŞTIRMASI SABİT ZAMANLI (2026-08-31) ═══════
+    //
+    // `!==` ilk farklı bayta gelince DURUR — yani harcadığı süre, tahminin
+    // doğru ÖN EKİNİN uzunluğuyla değişir. Bir sırrın karşılaştırılması
+    // bunu yapamaz: ölçülebilir her fark, sırrın kendisini bayt bayt
+    // sızdırır.
+    //
+    // ⚠ MARUZİYET DAR AMA SIFIR DEĞİL (ölçüldü): rota `registrationLimiter`
+    // arkasında, anahtar e-posta başına ve token 32 bayt rastgele. Yani
+    // pratikte zor. Ama "zor" bir gerekçe değildir — sabit-zamanlı
+    // karşılaştırma ÜÇ SATIR ve maliyeti yok.
+    //
+    // ⚠ `timingSafeEqual` UZUNLUK FARKINDA PATLAR, o yüzden uzunluk ÖNCE
+    // ayrı kontrol edilir. Uzunluk zaten gizli bir bilgi değil (token
+    // biçimi sabit); sızan tek şey "yanlış biçim" olur.
+    const beklenen = Buffer.from(tokenData.resetToken, 'utf8');
+    const gelen = Buffer.from(resetToken, 'utf8');
+    const esit =
+      beklenen.length === gelen.length && crypto.timingSafeEqual(beklenen, gelen);
+    if (!esit) {
       throw new HttpError(400, 'Invalid reset token');
     }
 
