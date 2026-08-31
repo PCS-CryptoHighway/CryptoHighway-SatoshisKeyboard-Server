@@ -119,12 +119,20 @@ describe('GÜVENLİK SÖZLEŞMESİ — anayasa kapısız kuralları', () => {
       // Eşiğin DEĞERİ bu nöbetin konusu değil (LFA mekanikleri DONUK); konu
       // eşiğin VARLIĞI. Bu yüzden sayı serbest bırakıldı: Reader eşiği
       // değiştirirse nöbet kırılmaz, SİLİNİRSE kırılır.
-      expect(kod).toMatch(/currentAps\s*>\s*\d+/);
+      //
+      // 🪞 VE TAM O AN GELDİ — AMA DESEN YİNE DE KIRILDI (2026-08-31).
+      // Reader eşiği 35'ten 140'a çıkardı (4 parmak × tek-parmak tavanı) ve
+      // eşik bir SABİTE taşındı (`APS_TAVANI`). Nöbetin NİYETİ doğruydu
+      // ("değer serbest") ama DESENİ dardı: `\d+` bir SAYI dayatıyordu.
+      // ⇒ Desen isimlendirilmiş sabiti de kabul eder. Bir eşiği sabite almak
+      // onu güçlendirmektir, silmek değil
+      // ([[feedback_satir_referansi_curur]]: SEMBOLLE çapala, değerle değil).
+      expect(kod).toMatch(/currentAps\s*>\s*(\d+|[A-Z][A-Z0-9_]*)/);
     });
 
     it('eşik aşımı bir işaretlemeye bağlanır — sessizce yutulmaz', () => {
       const kod = oku('src/features/lfa/lfa.redis.ts');
-      const i = kod.search(/currentAps\s*>\s*\d+/);
+      const i = kod.search(/currentAps\s*>\s*(\d+|[A-Z][A-Z0-9_]*)/);
       expect(i).toBeGreaterThan(-1);
       // Eşiğin hemen ardındaki blokta bir işaretleme/kayıt olmalı; boş bir
       // `if` gövdesi kuralı "var" gösterip hiçbir şey yapmazdı.
