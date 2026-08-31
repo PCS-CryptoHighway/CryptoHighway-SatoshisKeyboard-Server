@@ -165,7 +165,8 @@ Specifically:
 • If a purchase was charged but the item was not delivered, we keep that record open until it is resolved. Your account identifier is removed from it when you delete your account; the store transaction reference stays so the charge can still be reconciled.
 • Net-worth snapshots used to draw your progress charts are deleted after 90 days.
 • Gameplay logs and first-party analytics live only as long as your account does — deleting your account deletes them with it.
-• An anti-cheat flag on an account is not time-limited. It stays until it is lifted or the account is deleted.`,
+• An anti-cheat flag on an account is not time-limited. It stays until it is lifted or the account is deleted.
+• Alongside the flag we store which rule raised it, so the App can tell you why a run was not ranked. That reason is kept for 7 days, and it is cleared the moment the flag is lifted.`,
   },
   {
     number: '6.',
@@ -307,7 +308,8 @@ Ayrıntılı olarak:
 • Bir satın almadan ücret alındığı hâlde ürün teslim edilmediyse, o kaydı çözülene kadar açık tutarız. Hesabınızı sildiğinizde kimliğiniz o kayıttan çıkarılır; mağaza işlem referansı, ücretin mutabakatı yapılabilsin diye kalır.
 • İlerleme grafiklerinizi çizmek için kullanılan net değer anlık görüntüleri 90 gün sonra silinir.
 • Oynanış günlükleri ve kendi analitiğimiz yalnızca hesabınız yaşadığı sürece durur — hesabınızı silmek onları da siler.
-• Bir hesaptaki anti-cheat işareti süreli DEĞİLDİR. Kaldırılana ya da hesap silinene kadar durur.`,
+• Bir hesaptaki anti-cheat işareti süreli DEĞİLDİR. Kaldırılana ya da hesap silinene kadar durur.
+• İşaretin yanında onu hangi kuralın koyduğu da saklanır; uygulama bir koşunun neden sıralamaya girmediğini bu sayede söyleyebiliyor. Bu sebep 7 gün tutulur ve işaret kalktığı anda silinir.`,
   },
   {
     number: '6.',

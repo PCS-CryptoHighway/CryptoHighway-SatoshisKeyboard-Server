@@ -90,16 +90,57 @@ describe('Saklama metni — kodun söylediğini söyler', () => {
     expect(TR).not.toMatch(/30 gün(lük)? (bekleme|süre)/i);
   });
 
+  /**
+   * 🪞 BU NÖBET DOĞRU SUÇLADI, AMA YANLIŞ SEBEPLE (2026-08-31) — ve iki
+   * ayrı düzeltme doğurdu.
+   *
+   * AC-1 ile işaretin YANINA bir "sebep" anahtarı eklendi (`PACE`/`CADENCE`,
+   * 7 gün TTL). Nöbet `sAdd`in ±200/+300 karakterlik penceresinde TTL arıyordu
+   * ve **komşu anahtarın** TTL'ini yakaladı ⇒ kırmızı.
+   *
+   * · **Ölçüsü YANLIŞTI:** işaretin KENDİ yazımı hâlâ TTL'siz (`sAdd`, SET,
+   *   süresiz) — iddia doğruydu, penceresi genişti. Artık `sAdd` çağrısının
+   *   KENDİSİ ölçülüyor, komşusu değil ([[feedback_satir_referansi_curur]]).
+   *
+   * · **AMA HAKLIYDI:** saklanan YENİ bir veri doğmuştu ve saklama metni onu
+   *   ANLATMIYORDU. Bu, nöbetin var oluş sebebinin ta kendisi — metin kodun
+   *   söylediğini söylemeli. Metin düzeltildi (EN+TR) ve bu nöbet artık onu
+   *   da çiviliyor.
+   *
+   * ⇒ Nöbet gevşetilmedi: bir iddiası daraltıldı, bir iddiası EKLENDİ.
+   */
   it('🔴 ANTI-CHEAT İŞARETİ SÜRESİZ — kod TTL kazanırsa bu kırılır', () => {
     // `lfa:flagged_users` bir Redis SET'i ve TTL verilmiyor.
     expect(lfaRedis).toMatch(/sAdd\("lfa:flagged_users"/);
-    const sAddSatiri = lfaRedis.slice(
-      lfaRedis.indexOf('sAdd("lfa:flagged_users"') - 200,
-      lfaRedis.indexOf('sAdd("lfa:flagged_users"') + 300,
-    );
-    expect(sAddSatiri).not.toMatch(/expire|EXPIRE|setEx|TTL/);
+    // Çapa: ÇAĞRININ KENDİSİ. Aynı satırda `EX`/`setEx`/`expire` olamaz —
+    // komşu satırlardaki başka anahtarların TTL'i bu iddiayı ilgilendirmez.
+    for (const m of lfaRedis.matchAll(/^.*sAdd\("lfa:flagged_users".*$/gm)) {
+      expect(m[0]).not.toMatch(/expire|EXPIRE|setEx|EX:|TTL/);
+    }
     expect(EN).toMatch(/not time-limited/i);
     expect(TR).toMatch(/süreli DEĞİL|süresiz/i);
+  });
+
+  /**
+   * 🔴 YENİ İDDİA — yukarıdaki kırmızının GERÇEK dersi.
+   *
+   * Saklanan her yeni veri metinde ANLATILMALIDIR. AC-1 bir "sebep" anahtarı
+   * yarattı (kullanıcıya bağlı, süreli) ve metin bir tur boyunca ondan hiç
+   * söz etmedi. Bir gizlilik metni, kodun sakladığı şeyi saymıyorsa yalnız
+   * eksik değil YANLIŞTIR.
+   */
+  it('🔴 FLAG SEBEBİ METİNDE ANLATILIYOR — saklanan veri sessiz kalamaz', () => {
+    // Kod gerçekten süreli bir sebep saklıyor mu (vakum koruması):
+    expect(lfaRedis).toMatch(/FLAG_SEBEP_KEY\(userId\)/);
+    expect(lfaRedis).toMatch(/EX: FLAG_SEBEP_TTL_SN/);
+    // ⇒ öyleyse metin bunu SÖYLEMELİ, ve SÜRESİNİ söylemeli.
+    expect(EN).toMatch(/which rule raised it/i);
+    expect(EN).toMatch(/7 days/i);
+    expect(TR).toMatch(/hangi kuralın koyduğu/i);
+    expect(TR).toMatch(/7 gün/i);
+    // Ve "işaret kalkınca silinir" sözü kodda karşılığı olan bir vaattir.
+    expect(EN).toMatch(/cleared the moment the flag is lifted/i);
+    expect(TR).toMatch(/işaret kalktığı anda silinir/i);
   });
 
   it('SATIN ALMA ARŞİVİ KİMLİKSİZ — şemadan doğrulanır', () => {

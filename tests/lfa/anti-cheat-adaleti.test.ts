@@ -111,19 +111,45 @@ describe('ANTI-CHEAT · ② ceza kalıcı olamaz', () => {
     expect(SOCKET).toMatch(/sRem\('lfa:flagged_users', userId\)/);
   });
 
+  /**
+   * 🪞 BU İKİ NÖBET BİR KEZ YANLIŞ YERİ ÖLÇTÜ — ve GEVŞETİLMEDİ, DAHA
+   * DOĞRU YAPILDI (2026-08-31).
+   *
+   * Çapaları `SOCKET.indexOf('if (isFlagged) {')` idi: dosyadaki **İLK**
+   * eşleşme. AC-1 sebep okumasını eklerken araya ikinci bir
+   * `if (isFlagged) {` girdi ve pencere **kaydı** — nöbet artık düşürme
+   * bloğuna değil sebep-okuma bloğuna bakıyordu. Kırmızı yandı ama
+   * DAVRANIŞ SAĞLAMDI: kural yerinde duruyordu, ölçen yer kaymıştı.
+   *
+   * ⇒ Çapa ARTIK DESENE DEĞİL, KURALIN KENDİ SEMBOLÜNE bağlı: bloğu
+   * `sRem('lfa:flagged_users'...)` çağrısından geriye doğru buluyoruz —
+   * o çağrı düşürmenin TA KENDİSİDİR ve başka bir yere taşınamaz
+   * ([[feedback_satir_referansi_curur]]: bulguyu SEMBOLLE çapala, konumla
+   * değil). Yeni bir `if (isFlagged)` bloğu eklenmesi artık bu nöbeti
+   * kaydıramaz.
+   */
+  const dusurmeBlogu = (): string => {
+    // Düşürmenin sembolü: `sRem`. Bloğu ONDAN türet.
+    const cagri = SOCKET.indexOf("sRem('lfa:flagged_users', userId)");
+    if (cagri < 0) return ''; // vakum: çağrı yoksa blok da yok
+    // Bloğun başı: bu çağrıdan ÖNCEKİ son `if (isFlagged) {`.
+    const bas = SOCKET.lastIndexOf('if (isFlagged) {', cagri);
+    return bas < 0 ? '' : SOCKET.slice(bas, cagri + 700);
+  };
+
+  it('🔴 VAKUM — düşürme bloğu GERÇEKTEN bulunuyor (boş küme hüküm veremez)', () => {
+    expect(dusurmeBlogu().length).toBeGreaterThan(100);
+  });
+
   it('🔴 DÜŞÜRME ŞARTA BAĞLI — af değil ÖLÇÜM', () => {
-    const bas = SOCKET.indexOf('if (isFlagged) {');
-    expect(bas).toBeGreaterThan(-1); // vakum
-    const blok = SOCKET.slice(bas, bas + 700);
+    const blok = dusurmeBlogu();
     // Yalnız jitter sayacı SIFIRSA düşer.
     expect(blok).toMatch(/flatline_streak/);
     expect(blok).toMatch(/flatline === 0/);
   });
 
   it('🔒 DÜŞEN FLAG`LE BU KOŞU DA SAYILIR — ceza bir tur daha taşınmaz', () => {
-    const bas = SOCKET.indexOf('if (isFlagged) {');
-    const blok = SOCKET.slice(bas, bas + 700);
-    expect(blok).toContain('isFlagged = false');
+    expect(dusurmeBlogu()).toContain('isFlagged = false');
   });
 
   it('🔒 VE DÜŞÜŞ İZ BIRAKIR — sessiz af olmaz', () => {
