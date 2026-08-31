@@ -141,13 +141,56 @@ export const processBiologicalInput = async (
           peakAps = currentAps;
       }
 
-      // ── ANTI-CHEAT: Macro Variance & Biological Limit ──
+      // ══ ANTI-CHEAT: MAKRO TESPİTİ ═══════════════════════════════════════
+      //
+      // 🔴 ESKİ ÖLÇÜ SABİT TEMPOYU MAKRO SANIYORDU — VE OYUNUN ÖĞRETTİĞİ
+      // ŞEYİ CEZALANDIRIYORDU (2026-08-31, canlı şikâyetle bulundu).
+      //
+      // Eski kural: `currentAps === lastAps` ise sayaç +1, >100 ise FLAG.
+      // Ama `currentAps` son 1000 ms'deki tap SAYISIDIR — bir tam sayı.
+      // Saniyede 3 tap atan biri için o sayı hep 3'tür ⇒ sayaç HER
+      // aksiyonda artar ⇒ ~100 aksiyonda (dört Omegatsu fazı) FLAG.
+      //
+      // Sonuç iki kat ters:
+      //  · **Sabit tempoda oynayan HERKES** flaglenirdi — oysa sabit tempo
+      //    bu oyunun ÖĞRETTİĞİ şeydir (*"disiplin"*, *"ritim"*).
+      //  · **Yavaş oyuncu daha kolay** flaglenirdi: küçük sayılarda varyans
+      //    azdır. Hızlı oyuncu daha çok dalgalanma üretip kurtulurdu.
+      // Canlı kanıt: The Reader'ın İKİ hesabı da flagliydi (`peak_aps` 6 ve
+      // 11 — biyolojik sınırın çok altında) ve ödül/streak akışları kesikti.
+      //
+      // ⇒ YENİ ÖLÇÜ: **ARALIK JİTTER'I**. `apsHistory` zaten milisaniye
+      // damgası tutuyor; makronun ele veren imzası APS'in eşitliği değil,
+      // **vuruşlar arası aralığın oynamaması**dır. Bir insan sabit tempoda
+      // bile onlarca ms oynatır; bir makro ~0 oynatır.
+      //
+      // ⚠ ANTI-CHEAT ZAYIFLAMADI, DARALDI: eski ölçü davranışın KABA bir
+      // temsiline (saniyelik sayı) bakıyordu, yenisi makronun KENDİ imzasına
+      // bakıyor. Yanlış suçlamayı keser, gerçek makroyu daha iyi görür.
       let flatlineStreak = parseInt(data.flatline_streak ?? "0", 10);
       let lastAps = parseInt(data.last_aps ?? "0", 10);
 
-      if (currentAps === lastAps) {
+      // Aralıkların ortalama mutlak sapması (ms). En az 4 vuruş ister —
+      // üç aralıktan az örnekle "makro" demek, boş kümeye hüküm vermektir.
+      const MIN_ORNEK = 4;
+      const JITTER_ESIGI_MS = 8; // altı = insan-dışı düzenlilik
+      let jitterMs = -1; // -1 = ölçülemedi (hüküm YOK)
+      if (apsHistory.length >= MIN_ORNEK) {
+          const araliklar: number[] = [];
+          for (let i = 1; i < apsHistory.length; i++) {
+              araliklar.push(apsHistory[i] - apsHistory[i - 1]);
+          }
+          const ort = araliklar.reduce((a, b) => a + b, 0) / araliklar.length;
+          jitterMs =
+              araliklar.reduce((a, b) => a + Math.abs(b - ort), 0) / araliklar.length;
+      }
+
+      // ⚠ ÖLÇÜLEMEDİĞİNDE SAYAÇ ARTMAZ. "Bakamadım" ile "temiz" aynı şey
+      // değildir ama "bakamadım" da SUÇLAMA sebebi değildir
+      // ([[feedback_vakum_basari]]).
+      if (jitterMs >= 0 && jitterMs < JITTER_ESIGI_MS) {
           flatlineStreak += 1;
-      } else {
+      } else if (jitterMs >= 0) {
           flatlineStreak = 0;
       }
       lastAps = currentAps;
@@ -159,7 +202,10 @@ export const processBiologicalInput = async (
           redisClient.sAdd("lfa:flagged_users", userId).catch(() => {});
       }
 
-      // Flatline >100 = makro şüphesi → işaretle (reddetme, analiz için)
+      // İnsan-dışı düzenlilik ÜST ÜSTE 100 pencerede sürerse → işaretle.
+      // ⚠ Eşik 100'de KALDI ama artık ÖLÇTÜĞÜ ŞEY BAŞKA: sabit tempo değil,
+      // sabit ARALIK. Bir insanın 100 vuruş boyunca 8 ms'nin altında jitter
+      // tutması pratikte imkânsızdır.
       if (flatlineStreak > 100) {
           redisClient.sAdd("lfa:flagged_users", userId).catch(() => {});
       }

@@ -111,7 +111,44 @@ export const handleLFAAction = async (
                     // flagladıysa (lfa.redis.ts), sıralamaya skor eklenmez + streak ilerlemez.
                     // Drop ve gameplay sonucu devam eder — oyuncu ödülünü alır,
                     // sadece ranking/streak kesilir.
-                    const isFlagged = await redisClient.sIsMember('lfa:flagged_users', userId);
+                    let isFlagged: boolean = Boolean(
+                        await redisClient.sIsMember('lfa:flagged_users', userId),
+                    );
+
+                    // ══ CEZA KALICI OLAMAZ — TEMİZ KOŞU FLAG'İ DÜŞÜRÜR ═══════
+                    //
+                    // 🔴 KUSUR (2026-08-31, canlı şikâyetle): flag `sAdd` ile
+                    // konuyordu ve kodun HİÇBİR yerinde `sRem` YOKTU. Yani bir
+                    // kez işaretlenen oyuncu **sonsuza dek** sıralamadan ve
+                    // streak'ten dışlanıyordu; tek çıkış elle koşulan bir
+                    // script'ti (`unflag-lfa-user.ts` — varlığı bu kusurun
+                    // daha önce de yaşandığının kanıtı).
+                    //
+                    // Canlı kanıt: The Reader'ın İKİ hesabı da flagliydi,
+                    // `peak_aps` 6 ve 11 (biyolojik sınır 35) — yani ölçüler
+                    // temizdi ama ceza duruyordu. Chain tamamlıyor, Omegatsu
+                    // atıyor, sıralamada GÖRÜNMÜYORDU.
+                    //
+                    // ⚠ BU BİR AF DEĞİL BİR ÖLÇÜM: koşu GERÇEKTEN temizse
+                    // (jitter sayacı sıfırlanmışsa) suçlama düşer. Gerçek bir
+                    // makro temiz koşu ÜRETEMEZ — jitter imzası her pencerede
+                    // yeniden yakalanır ve sayaç anında geri dolar.
+                    //
+                    // ⚠ Ve düşen flag'le birlikte BU KOŞU DA SAYILIR: koşu
+                    // temizdi, cezayı bir tur daha taşıtmak yeni bir haksızlık
+                    // olurdu.
+                    if (isFlagged) {
+                        const flatline = parseInt(finalState.flatline_streak ?? '0', 10);
+                        if (flatline === 0) {
+                            await redisClient.sRem('lfa:flagged_users', userId).catch(() => {});
+                            isFlagged = false;
+                            logger.info('lfa.flag.temiz_kosuyla_dustu', {
+                                userId,
+                                peakAps: finalState.peak_aps,
+                                score: finalState.score,
+                            });
+                        }
+                    }
 
                     // Streak/chain outcome — recordActivity sonrası set edilir, flagged kullanıcılar için undefined kalır.
                     let recordActivityOutcome: {
