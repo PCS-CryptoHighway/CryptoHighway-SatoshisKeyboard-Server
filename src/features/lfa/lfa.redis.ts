@@ -1,6 +1,7 @@
 import redisClient from "../../core/config/redis";
 import { LFARedisState } from "./lfa.types";
 import logger from "../../core/config/logger";
+import { FLAG_SEBEP_KEY, FLAG_SEBEP_TTL_SN } from "./lfa.flag-sebep";
 
 const getKey = (userId: string) => `lfa:state:${userId}`;
 
@@ -224,8 +225,16 @@ export const processBiologicalInput = async (
       // sorduğunda ben SEBEBİ ÖLÇEMEDİM, bir hipotez kurup onu cevap diye
       // sundum ([[feedback_vakum_basari]]: ölçülemeyen şey hakkında hüküm
       // verilmez). Ceza uygulanıyorsa gerekçesi de yazılmalıdır.
+      //
+      // 🔴 VE SEBEP ARTIK LOGDAN ÇIKIP SÖZLEŞMEYE GİRİYOR (AC-1).
+      // Log operatörün, oyuncunun DEĞİL. The Reader'ın sorusu ekranda
+      // cevaplanmalı ⇒ sebep Redis'e de yazılır ve koşu sonu yükünde
+      // oyuncuya taşınır. ⚠ Anahtar İNSAN-OKUR bir kod taşır, ölçünün
+      // KENDİSİNİ değil: eşik/varyans/pencere hiçbir zaman istemciye
+      // gitmez, yoksa kapı atlatılabilir hâle gelir.
       if (currentAps > APS_TAVANI) {
           redisClient.sAdd("lfa:flagged_users", userId).catch(() => {});
+          redisClient.set(FLAG_SEBEP_KEY(userId), "PACE", { EX: FLAG_SEBEP_TTL_SN }).catch(() => {});
           logger.warn("lfa.flag.kondu", {
               userId,
               kapi: "APS_TAVANI",
@@ -241,6 +250,7 @@ export const processBiologicalInput = async (
       // tutması pratikte imkânsızdır.
       if (flatlineStreak > 100) {
           redisClient.sAdd("lfa:flagged_users", userId).catch(() => {});
+          redisClient.set(FLAG_SEBEP_KEY(userId), "CADENCE", { EX: FLAG_SEBEP_TTL_SN }).catch(() => {});
           logger.warn("lfa.flag.kondu", {
               userId,
               kapi: "JITTER",

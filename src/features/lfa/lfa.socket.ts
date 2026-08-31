@@ -1,6 +1,7 @@
 import { LFAService, formatHugeNumber } from './lfa.service';
 import { LFActionPayloadSchema } from './lfa.types';
 import { getLFAState } from './lfa.redis';
+import { FLAG_SEBEP_KEY, sebepKodunuCoz, type FlagSebepKodu } from './lfa.flag-sebep';
 import { LFAWaterfallService } from './lfa.waterfall';
 import { LFALeaderboardService } from './lfa.leaderboard';
 import { resolveDrop } from './lfa.drop';
@@ -137,11 +138,30 @@ export const handleLFAAction = async (
                     // ⚠ Ve düşen flag'le birlikte BU KOŞU DA SAYILIR: koşu
                     // temizdi, cezayı bir tur daha taşıtmak yeni bir haksızlık
                     // olurdu.
+                    // AC-1 · SEBEP OYUNCUYA GİDER. Kapı sebebi Redis'e yazdı
+                    // (`lfa.redis.ts`); burada okunur ve koşu sonu yüküne
+                    // konur. ⚠ Ham değer `sebepKodunuCoz` ile DARALTILIR —
+                    // beklenmeyen bir değer uydurma bir kod olarak istemciye
+                    // geçemez ([[feedback_cast_iddiadir]]).
+                    let flagSebebi: FlagSebepKodu | null = null;
+                    if (isFlagged) {
+                        flagSebebi = sebepKodunuCoz(
+                            await redisClient.get(FLAG_SEBEP_KEY(userId)).catch(() => null),
+                        );
+                    }
+
                     if (isFlagged) {
                         const flatline = parseInt(finalState.flatline_streak ?? '0', 10);
                         if (flatline === 0) {
                             await redisClient.sRem('lfa:flagged_users', userId).catch(() => {});
+                            // ⚠ SEBEP DE DÜŞER. Flag kalkıp sebep kalsaydı,
+                            // bir sonraki flag'de kapı sebebi yazamadığı an
+                            // (Redis hatası) **eski sebep** okunur ve oyuncuya
+                            // artık geçerli olmayan bir gerekçe gösterilirdi —
+                            // yanlış bilgi, bilgisizlikten kötüdür.
+                            await redisClient.del(FLAG_SEBEP_KEY(userId)).catch(() => {});
                             isFlagged = false;
+                            flagSebebi = null;
                             logger.info('lfa.flag.temiz_kosuyla_dustu', {
                                 userId,
                                 peakAps: finalState.peak_aps,
@@ -244,6 +264,27 @@ export const handleLFAAction = async (
                         // için görünmesi gerekir; görünmeyen ceza yalnız
                         // güveni aşındırır.
                         ranked: !isFlagged,
+
+                        // 🔴 AC-1 · "SEBEBİNİ AÇIKLA BANA" — The Reader'ın
+                        // sorusunun kalan yarısı.
+                        //
+                        // `ranked: false` NE olduğunu söylüyordu, NEDEN'i
+                        // değil. Oyuncu chain tamamlıyor, Omegatsu atıyor ve
+                        // ekranda yalnız *"did not count for ranking"*
+                        // görüyor — düzeltebileceği bir şey olup olmadığını
+                        // bilmeden. Bir cezanın caydırıcı olması için
+                        // görünmesi gerekir; ADİL olması için de
+                        // ANLAŞILABİLİR olması gerekir.
+                        //
+                        // ⚠ ÖLÇÜ DEĞİL KOD gider: eşik (140), varyans
+                        // penceresi (8 ms) ve üst üste sayaç (100) hiçbir
+                        // zaman istemciye ulaşmaz. Metin istemcinin
+                        // (EN+TR lock-step); sunucu düz cümle GÖNDERMEZ.
+                        //
+                        // `ranked: true` iken alan **yoktur** (null değil,
+                        // yok) — sayılan bir koşuda bir "sebep" alanının
+                        // varlığı bile yanlış soru sordurur.
+                        ...(flagSebebi ? { rankedReason: flagSebebi } : {}),
                     };
 
                     // Store pending drop in Redis before sending (survives disconnects)
