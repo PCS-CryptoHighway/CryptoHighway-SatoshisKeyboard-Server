@@ -86,8 +86,15 @@ describe('ANTI-CHEAT · ① ölçü sabit tempoyu suçlamaz', () => {
     expect(REDIS).toMatch(/jitterMs >= 0 && jitterMs < JITTER_ESIGI_MS/);
   });
 
+  /**
+   * 🪞 BU İDDİA BAYATLADI VE KENDİ KAPISI YAKALADI (aynı gün): sınır 35'ten
+   * 140'a çıkınca (4 parmak × tek-parmak tavanı) `currentAps > 35` deseni
+   * kayboldu ve test kırıldı. Kayıt güncellendi — kapının İŞİ değişmedi,
+   * ÖLÇTÜĞÜ SAYI değişti ([[feedback_satir_referansi_curur]]: bulguyu
+   * SEMBOLLE çapala, sabitle değil).
+   */
   it('🔒 BİYOLOJİK SINIR KAPISI DURUYOR — anti-cheat kaldırılmadı', () => {
-    expect(REDIS).toMatch(/currentAps > 35/);
+    expect(REDIS).toMatch(/currentAps > APS_TAVANI/);
     expect(REDIS).toMatch(/flatlineStreak > 100/);
     // İki kapı da hâlâ flag ekliyor.
     expect((REDIS.match(/sAdd\("lfa:flagged_users", userId\)/g) ?? []).length).toBe(2);
@@ -127,5 +134,72 @@ describe('ANTI-CHEAT · ② ceza kalıcı olamaz', () => {
 describe('ANTI-CHEAT · ③ oyuncu durumunu ÖĞRENEBİLİR', () => {
   it('🔴 SONUÇ YÜKÜ `ranked` TAŞIR — "sayıldı mı" görünür', () => {
     expect(SOCKET).toMatch(/ranked:\s*!isFlagged/);
+  });
+});
+
+/**
+ * 🥇 ④ BİYOLOJİK SINIR DÖRT PARMAĞA GÖRE — ve SEBEP kaydediliyor.
+ *
+ * 🔴 The Reader: *"onu 35×4 yap artık, 4 multiple touch kabul ediyoruz
+ * biliyorsun. 140 olmalı. Belki de o yüzden yedim — ya da emin misin
+ * sebebini çözdüğüne? **Emin misin?**"*
+ *
+ * 🪞 VE HAYIR, EMİN DEĞİLDİM — İTİRAZ ÜÇ KUSUR AÇTI:
+ *
+ * **(a) SINIR TEK PARMAĞIN SINIRIYDI.** `LFAMultiTouchSurface` başlığı açıkça
+ *   yazıyor: *"4 parmak aynı anda tap atarsa 4 ayrı onTap callback"*. Yani
+ *   `isMultipleTouchEnabled` ile DESTEKLENEN bir oynayış, anti-cheat
+ *   tarafından insan-dışı sayılıyordu.
+ *
+ * **(b) BENİM TEŞHİSİM KÖR BİR ÇIKARIMDI.** *"peak_aps 11, sınır 35, demek ki
+ *   APS kapısı değil"* demiştim. Ama `peak_aps` YALNIZ Omegatsu fazında
+ *   güncelleniyor; APS kapısı ise KOŞULSUZ çalışıyor. Faz DIŞINDA sınırı aşan
+ *   bir oyuncu flaglenir ve `peak_aps` düşük kalır ⇒ o sayı kapının
+ *   tetiklenmediğini **kanıtlamıyordu**.
+ *
+ * **(c) VE SEBEP HİÇ KAYDEDİLMİYORDU.** İki kapı da sessizce `sAdd`
+ *   çağırıyordu; hangi kuralın tetiklediği hiçbir yere yazılmıyordu. Bu
+ *   yüzden *"neden did not count?"* sorusuna bir HİPOTEZ ile cevap verdim ve
+ *   onu ölçüm gibi sundum ([[feedback_vakum_basari]]).
+ */
+describe('ANTI-CHEAT · ④ sınır dört parmağa göre, sebep kayıtlı', () => {
+  const fs2 = require('fs') as typeof import('fs');
+  const path2 = require('path') as typeof import('path');
+  const KAYNAK = fs2.readFileSync(
+    path2.resolve(__dirname, '..', '..', 'src/features/lfa/lfa.redis.ts'),
+    'utf-8',
+  );
+
+  it('🔴 TAVAN 140 — ve TÜRETİLMİŞ, elle yazılmış bir sayı DEĞİL', () => {
+    expect(KAYNAK).toMatch(/BIYOLOJIK_TAVAN_TEK_PARMAK = 35/);
+    expect(KAYNAK).toMatch(/DESTEKLENEN_PARMAK = 4/);
+    expect(KAYNAK).toMatch(/APS_TAVANI = BIYOLOJIK_TAVAN_TEK_PARMAK \* DESTEKLENEN_PARMAK/);
+  });
+
+  it('🔴 ESKİ TEK-PARMAK SINIRI GERİ GELEMEZ', () => {
+    expect(KAYNAK).not.toMatch(/currentAps > 35\b/);
+    expect(KAYNAK).toMatch(/currentAps > APS_TAVANI/);
+  });
+
+  /**
+   * 🔴 CEZA UYGULANIYORSA GEREKÇESİ DE YAZILMALIDIR. Bu satırların yokluğu,
+   * *"neden did not count?"* sorusunu CEVAPLANAMAZ kılmıştı.
+   */
+  it('🔴 HER İKİ KAPI DA SEBEBİ LOGLAR — ceza sessiz olamaz', () => {
+    const loglar = KAYNAK.match(/logger\.warn\("lfa\.flag\.kondu"/g) ?? [];
+    expect(loglar.length).toBe(2);
+    expect(KAYNAK).toContain('kapi: "APS_TAVANI"');
+    expect(KAYNAK).toContain('kapi: "JITTER"');
+  });
+
+  it('🔒 LOG AYIRT EDİCİ VERİ TAŞIR — hangi ölçü, hangi eşik', () => {
+    const bas = KAYNAK.indexOf('kapi: "APS_TAVANI"');
+    expect(bas).toBeGreaterThan(-1); // vakum
+    const blok = KAYNAK.slice(bas - 200, bas + 300);
+    expect(blok).toContain('currentAps');
+    expect(blok).toContain('tavan');
+    // Faz durumu da yazılır: `peak_aps`in kör noktası bir daha teşhisi
+    // yanıltmasın diye.
+    expect(blok).toContain('isOmegatsuActive');
   });
 });

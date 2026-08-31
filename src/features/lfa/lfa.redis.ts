@@ -195,11 +195,44 @@ export const processBiologicalInput = async (
       }
       lastAps = currentAps;
 
-      // APS >35 = biyolojik sınır şüphesi → flag only.
-      // Action geçer (combo/score/drop devam eder); leaderboard/streak gate
-      // lfa.socket.ts'te flagged user'ı zaten dışlıyor.
-      if (currentAps > 35) {
+      // ══ BİYOLOJİK SINIR: 35 → 140 (The Reader, 2026-08-31) ═════════════
+      //
+      // 🔴 ESKİ SINIR TEK PARMAĞIN SINIRIYDI — AMA OYUN DÖRT PARMAK KABUL
+      // EDİYOR. `LFAMultiTouchSurface`ın kendi başlığı bunu yazıyor:
+      // *"4 parmak aynı anda tap atarsa 4 ayrı onTap callback"*. Yani
+      // `isMultipleTouchEnabled` ile açıkça desteklenen bir oynayış,
+      // anti-cheat tarafından **insan-dışı** sayılıyordu.
+      //
+      // The Reader: *"onu 35×4 yap artık, 4 multiple touch kabul ediyoruz
+      // biliyorsun. 140 olmalı."* — matematik doğru ve sınır ondan geliyor:
+      // BİR parmağın biyolojik tavanı × DESTEKLENEN parmak sayısı.
+      //
+      // 🪞 VE BU BENİM TEŞHİSİMİ DE DÜZELTTİ. *"peak_aps 11, sınır 35, demek
+      // ki APS kapısı değil"* demiştim — **kör bir çıkarımdı**: `peak_aps`
+      // YALNIZ Omegatsu fazında güncelleniyor (yukarıda, `isOmegatsuActive`
+      // koşulu), bu kapı ise KOŞULSUZ çalışıyor. Faz DIŞINDA 35'i aşan bir
+      // oyuncu flaglenir ve `peak_aps` düşük kalır. Yani o sayı, kapının
+      // tetiklenmediğini KANITLAMIYORDU.
+      const BIYOLOJIK_TAVAN_TEK_PARMAK = 35;
+      const DESTEKLENEN_PARMAK = 4; // LFAMultiTouchSurface: isMultipleTouchEnabled
+      const APS_TAVANI = BIYOLOJIK_TAVAN_TEK_PARMAK * DESTEKLENEN_PARMAK; // 140
+
+      // 🔴 VE SEBEP ARTIK KAYDEDİLİYOR — bu bir kusurun kapanışı.
+      // Eski hâlde iki kapı da SESSİZCE `sAdd` çağırıyordu: bir oyuncu
+      // cezalandırılıyor ve HANGİ KURALIN tetiklediği hiçbir yere
+      // yazılmıyordu. Sonuç: The Reader *"neden did not count?"* diye
+      // sorduğunda ben SEBEBİ ÖLÇEMEDİM, bir hipotez kurup onu cevap diye
+      // sundum ([[feedback_vakum_basari]]: ölçülemeyen şey hakkında hüküm
+      // verilmez). Ceza uygulanıyorsa gerekçesi de yazılmalıdır.
+      if (currentAps > APS_TAVANI) {
           redisClient.sAdd("lfa:flagged_users", userId).catch(() => {});
+          logger.warn("lfa.flag.kondu", {
+              userId,
+              kapi: "APS_TAVANI",
+              currentAps,
+              tavan: APS_TAVANI,
+              isOmegatsuActive,
+          });
       }
 
       // İnsan-dışı düzenlilik ÜST ÜSTE 100 pencerede sürerse → işaretle.
@@ -208,6 +241,13 @@ export const processBiologicalInput = async (
       // tutması pratikte imkânsızdır.
       if (flatlineStreak > 100) {
           redisClient.sAdd("lfa:flagged_users", userId).catch(() => {});
+          logger.warn("lfa.flag.kondu", {
+              userId,
+              kapi: "JITTER",
+              jitterMs,
+              flatlineStreak,
+              esikMs: JITTER_ESIGI_MS,
+          });
       }
 
       // Mechanics Routing
