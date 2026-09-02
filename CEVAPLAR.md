@@ -4,6 +4,55 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-03 · "I cant trust this plan, WHY?" — HAKLISIN; İŞTE ÖLÇÜLMÜŞ YEDİ SEBEP VE ONARIMI
+
+**Kısa cevap: güvenilemezdi, çünkü o dosya bir PLAN değil bir GÜNLÜKTÜ — ve
+güven yazarın sözünden değil koşulmuş kontrolden doğar; onda koşulmuş kontrol
+SIFIRDI.** Bugün o kontrol var ve damgayı ben değil bir script koyuyor.
+
+### Yedi sebep (bu sabah `grep`/`ls`/`git log` ile ölçüldü)
+
+| # | Sebep | Kanıt |
+|---|---|---|
+| 1 | Kendiyle çelişiyordu | Aynı dosyada alt-faz sayısı **5 farklı** (210 · 272 · 275 · 277 · 281); "27 faz" ×4 ama "24 faz" ×3; dosya 305 ve 309 yan yana; F25 bir yerde 9 bir yerde 5 |
+| 2 | Kendi kuralını çiğniyordu | `BAYAT MI → NEREDEN BAŞLIYORUZ` kuralı tepede; örnek gövdeleri hâlâ `BAYAT MI` (kural 1 · ihlal 3) |
+| 3 | Kapıları açıktı ve itiraf ediyordu | Kendi cümlesi *"BU CÜMLE BUGÜN HENÜZ KURULAMAZ"*: 165 PK **0/165** eşli, 75 talebin 12'si sıfırda — üstüne "ONAYLADIĞIN ŞEY" başlığı |
+| 4 | Vaat 309 dosya, diskte 0 | `fazlar/` dizini yoktu |
+| 5 | Bayattı ve bilmiyordu | "Bugün" = 31 Ağu; 3 Eylül'dü. O gün canlı iOS'a **11 commit** indi; plan sıfırını commit kimliğiyle taşıyordu. *"Plan beni bitmiş işe gönderiyordu"* cümlesi dosyada **7 kez** yazılıydı — 8. kez oluyordu |
+| 6 | Arşivle canlı karışıktı | 78 üst başlık, **6'sı "AKTİF DALGA"**; kendi itirafı: biri yalan söyleyip bir oturumu bitmiş işe gönderdi |
+| 7 | Okunamazdı | **640 KB · 85.117 kelime · 10.262 satır**; kendi başlığı "36.959 kelime" diyordu (2,3× eksik) |
+
+**Kök neden:** her tur eklendi, hiç budanmadı; dersler vardı, mekanizma yoktu.
+Beş kez "eksiksiz" dedim, beşinde yanlış çıktı — altıncısı için sözden başka
+garanti yoktu. (Modeli Fable 5.1'e çevirdin; sebep model değil **yöntemdi**.)
+
+### Onarım — bugün indi (G1-G5)
+
+| Ne | Nerede | Kanıt |
+|---|---|---|
+| **Canlı plan** ≤300 satır (179) — imleç · tek aktif dalga · 27 faz tablosu · beş kapı | `~/.claude/plans/PLAN.md` | damga satırı script çıktısından KOPYALANDI |
+| **Tek gerçek kaynak** — 308 alt-faz (281 + 27 kaynağıyla doğan) · 165 PK eşlemesi · 75 talep eşlemesi · dört tablo | `~/.claude/plans/fazlar/00-INDEKS.md` | Kapı-2 ve Kapı-5 **kapandı** (0/165 → 165/165 · 63/75 → 75/75) |
+| **Kapı** — 5 kontrol: KAYNAK diske çözülür · PK · TALEP · İNMİŞ ⇒ kanıt dosyası · bayatlık (48 s + beş hatta ölçümden sonra commit) | `tools/plan/indeks_kapisi.py` | **4 mutasyon kırdı**, kontrol 5/5 |
+| **Arşiv** — 640 KB, hiçbir satır silinmedi; eski ad işaretçi stub | `ARSIV-continue-nifty-pnueli.md` | MEMORY.md + glossary + canlı rapor imleci PLAN.md'ye çevrildi |
+
+**Bugünkü damga (script):**
+`🟢 DENETLENEBİLİR — kapı 5/5 · KAYNAK 308/308 · PK 165/165 · TALEP 75/75 · KANIT 1/1 İNMİŞ · ÖLÇÜLMEDİ 298/308 · BAYAT 0`
+
+⚠ **🟢 "bitti" demek DEĞİL.** "Planın iddiaları denetlenebilir ve beş kontrolden geçiyor"
+demek. 308 alt-fazın **298'i ÖLÇÜLMEDİ** — yani "inmiş mi" sorusu henüz sorulmadı; bu
+sayı damganın içinde durur ki kimse yeşili "tamam" diye okumasın. Kanıtlı tek `İNMİŞ`
+satırı 25.10 (sayılmayan koşunun sebebi ekranda — sim karesi; cihaz karesi senin
+"ilerle"ni bekliyor).
+
+**Sana düşen tek şey (yeni bir şey değil):** her basamakta *"telefona attım, bak"* →
+**"ilerle"**. Ve bir karar: canlı iOS'ta motorsuz commit atan **başka bir oturum** var
+(`0655dae6`, Opus 5, "Plan §61" diye bir belgeye atıf yapıyor — o belge diskte yok);
+çakışma kuralı gereği motoru **yalnız biri** kurar — hangisi olduğunu sen söylersin.
+
+**Sıradaki adım (imleç):** F25.2 — ödüller fiilen dağıtılıyor mu, prod salt-okur sayım.
+
+---
+
 ## 2026-08-31 · "klasörleri karıştırdın mı, canlı build'i karıştırdın mı?" — HAYIR, ÖLÇTÜM
 
 **Kısa cevap: iki klasörde kaldım, üçüncüye yazmadım, canlı inceleme kuyruğuna

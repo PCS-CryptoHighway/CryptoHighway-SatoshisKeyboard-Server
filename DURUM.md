@@ -1,4 +1,4 @@
-# DURUM.md — save point (son güncelleme: 2026-08-30)
+# DURUM.md — save point (son güncelleme: 2026-09-03)
 
 > **Yeni oturum buradan devam eder.** Bu dosyayı oku, `AKTİF GÖREV`in
 > altındaki `SONRAKİ ADIM`ı al ve yürüt — soru sorma, plan yapma, başla.
@@ -19,6 +19,36 @@
 
 ---
 ---
+
+---
+
+## ⟶ SONRAKİ ADIM (2026-09-03 · PLAN GÜVEN ONARIMI G1-G5 İNDİ)
+
+> **Reader:** *"I cant trust this plan, WHY?"* → cevap ölçüldü ve `CEVAPLAR.md`
+> tepesinde. **Tek imleç artık `~/.claude/plans/PLAN.md`de** (`⟶ İLERLE` satırı);
+> bu blok onun aynasıdır, ikinci bir imleç değil.
+
+| # | Kalem | Ağırlık | Ne yapılacak |
+|---|---|---|---|
+| **1** | 🔴 **F25.2 ödül teslimi ÖLÇ** — prod salt-okur | 1 · sessiz kayıp | `LeaderboardRewardDistribution` son 30 gün: koşu · satır · oyuncu · durum; **vakum kontrolü**; kopuk halka ADIYLA. Onarım (`25.2a`) ölçümden SONRA doğar |
+| **2** | F25.1 / 25.3 / 25.5 **cihaz karesi** | 1 | Kod 31 Ağu'da indi (`eedee120` · `541718aa`), kare YOK → `device-deploy.sh` → "telefona attım, bak" ⏸ |
+| **3** | 🔴 **F20.8 aylık ÇİFT GRANT** (PK-ekonomi-02) | 1 · para musluğu | idempotency anahtarı KULLANICI başına + cron'a ilk test + ≥2 mutasyon |
+| **4** | 🔴 **F11.14 7 günlük deneme** (10 PK) | 1 · inceleme AÇIKKEN | `introductoryOffer` okunur · 3.1.2 ifşası · `.storekit` ×2 paritesi |
+| **5** | 🔒 **F0.8 motor** — canlı iOS'ta başka bir oturum (`0655dae6`, Opus 5, "Plan §61") motorsuz commit atıyor | 2 · READER-EL (çakışma kuralı: kim kurar?) | Reader söyler; sonra `MOTOR-SABLONU.md` |
+
+### ✅ BU TURDA İNEN (G-hattı)
+
+| Ne | Kanıt |
+|---|---|
+| `~/.claude/plans/PLAN.md` (179 satır) + `fazlar/00-INDEKS.md` (4 tablo · **308** alt-faz) | damga: `🟢 DENETLENEBİLİR — kapı 5/5 · KAYNAK 308/308 · PK 165/165 · TALEP 75/75 · KANIT 1/1 · ÖLÇÜLMEDİ 298/308 · BAYAT 0` |
+| `tools/plan/indeks_kapisi.py` (5 kapı) + `indeks_bootstrap.py` (tek seferlik) | **4 mutasyon kırdı** (kaynak sil → 298/307 · PK sil → 164/165 · kanıtsız İNMİŞ → 0/1 · damga 30 Ağu → BAYAT 5) · kontrol 5/5 |
+| 165 açık PK → alt-faz (158) + KAPANDI 6 (koda karşı doğrulandı: StreakGuardPrePrompt · `store_view` · ölü yüzey mühürleri · `allowedTopics` · `kapi:sapma`) + PARK 1 (K6) | Kapı-2 **kapandı** |
+| 75 talep → alt-faz 9 · DAİMÎ 43 · KAPANDI 19 · KİLİT 1 (TALEP-34) · BAĞLAMSIZ 1 (TALEP-07) · PARK 2 (50 · 56) | Kapı-5 **kapandı** |
+| ARŞİV: `ARSIV-continue-nifty-pnueli.md` (640 KB, hiçbir satır silinmedi) · `continue-nifty-pnueli.md` işaretçi stub · MEMORY.md + glossary + canlı rapor imleci PLAN.md'ye çevrildi | — |
+| F25 yeniden ölçüldü: 25.1/25.3/25.5 `AÇIK(kod inmiş · kare YOK)` · **25.10 doğdu** `İNMİŞ(sim karesi)` — `karne/probe/ac1-*.png` | KAPI-4 vakumdan çıktı (1/1) |
+
+⚠ **Kural değişmedi, kapıya bağlandı:** `İNMİŞ` yalnız kanıt DOSYASIYLA (kare/prod çıktısı); `commit:` tek başına yetmez.
+⚠ **31 Ağu'nun indekse işlenmemiş 7 commit'i** PLAN.md'de listeli (`ab063810` T10 · `92dbf6a5` TME tören · `8fbad67b` ark · outbox ×2 …) — sonraki turda kanıt dosyasıyla damgalanır.
 
 ---
 
