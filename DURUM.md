@@ -30,11 +30,19 @@
 
 | # | Kalem | Ağırlık | Ne yapılacak |
 |---|---|---|---|
-| **1** | 🔴 **F25.2 ödül teslimi ÖLÇ** — prod salt-okur | 1 · sessiz kayıp | `LeaderboardRewardDistribution` son 30 gün: koşu · satır · oyuncu · durum; **vakum kontrolü**; kopuk halka ADIYLA. Onarım (`25.2a`) ölçümden SONRA doğar |
-| **2** | F25.1 / 25.3 / 25.5 **cihaz karesi** | 1 | Kod 31 Ağu'da indi (`eedee120` · `541718aa`), kare YOK → `device-deploy.sh` → "telefona attım, bak" ⏸ |
+| **1** | 🔒 **F25.4 — prod şablon seed'i (READER ONAYI)** | 1 · Reader'ın kendi şikâyeti | `leaderboard_reward` şablonu prod DB'de 14 Ağu tarihli; `{{leaderboardId}}` boş render ⇒ *"  listesinde 1. oldun"*. Repo/dist şablonu hazır (`{{tierName}} · {{itemName}} envanterine geçti.`). **Tek anahtar upsert** (tek değişken kuralı); onay gelince koşar, ertesi gece gerçek gövde kanıt olarak okunur |
+| **2** | F25.1 / 25.3 / 25.5 **cihaz karesi** | 1 | Kod 31 Ağu'da indi (`eedee120` · `541718aa`), kare YOK → `device-deploy.sh` → "telefona attım, bak" ⏸ (iOS `DURUM.md` SONRAKİ ADIM) |
 | **3** | 🔴 **F20.8 aylık ÇİFT GRANT** (PK-ekonomi-02) | 1 · para musluğu | idempotency anahtarı KULLANICI başına + cron'a ilk test + ≥2 mutasyon |
 | **4** | 🔴 **F11.14 7 günlük deneme** (10 PK) | 1 · inceleme AÇIKKEN | `introductoryOffer` okunur · 3.1.2 ifşası · `.storekit` ×2 paritesi |
-| **5** | 🔒 **F0.8 motor** — canlı iOS'ta başka bir oturum (`0655dae6`, Opus 5, "Plan §61") motorsuz commit atıyor | 2 · READER-EL (çakışma kuralı: kim kurar?) | Reader söyler; sonra `MOTOR-SABLONU.md` |
+| **5** | 25.11 defter hijyeni — 6 asılı IN_PROGRESS (prod yazımı, onay) + cron kapanmamış her dönemi hedefler (kod) · 25.12 rewarded:0 sorusu | 2 | kod yarısı onaysız yürür; satır düzeltmesi onay ister |
+
+### ✅ F25.2 ÖLÇÜLDÜ (2026-09-03 · prod salt-okur · kanıt `~/.claude/plans/fazlar/kanit/25-2-prod-odul-teslimi-2026-09-03.txt`)
+
+**Dağıtım koşuyor:** 61 koşu/30 gün · 42 ödül · 0 hata · tipler ITEM+GOLD (grantReward ikisini de işler).
+market DAILY 28/30 gün · lfa DAILY 10 (eksik günler = boş tahta; 08-31 öncesi worker boş tahtada satır yazmıyordu — kod-kanıtlı).
+**Kopuk halka dağıtım DEĞİL, BİLDİRİM:** 20 "🏆 Liderlik Tablosu Ödülü!" gönderilmiş, gövdesi *"Tebrikler!   listesinde 1. oldun ve ödül kazandın!"* — Reader'ın *"ne ödül geldiğini göstermiyor"* cümlesinin birebir kanıtı. Sebep: şablon seed'i prod'a hiç koşmadı (imlec7'deki "SEED BEKLİYOR"un bedeli).
+Yan bulgular: 6 asılı IN_PROGRESS (08-31 00:05 artığı, boş tahtalar — para kaybı yok, defter yalan) · lfa 08-28/29 rewarded:0 (açık soru) · 3 tahta 30 gündür boş (ölü hatlar, F1.3).
+**F0.8 canlı iOS motoru İNDİ** (`CryptoHighwayIOS` `26e51776`, Reader: *"tabiki burası"*); iOS pre-push 131 nöbet yeşil (2 kırmızı düzeltildi: `para_yolu_plan_guard` ARŞİV'i okur · outbox DEBUG log piktografı).
 
 ### ✅ BU TURDA İNEN (G-hattı)
 

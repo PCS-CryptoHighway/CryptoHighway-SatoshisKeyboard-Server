@@ -4,6 +4,29 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-03 · "ödülleri de gelmiyor … ne ödül geldiğini göstermiyor" — ÖLÇTÜM: DAĞITIM ÇALIŞIYOR, BİLDİRİM KÖR
+
+**Kısa cevap:** ödüller **dağıtılıyor** (son 30 günde 61 koşu · 42 ödül · 0 hata; market her gün,
+LFA tahta doluyken). Gelmiyor gibi görünmesinin iki sebebi var, ikisi de ölçüldü:
+
+1. **Bildirim ne kazandığını söylemiyor — haklısın, kanıtı elimde.** Son 30 günde 20 kez
+   *"🏆 Liderlik Tablosu Ödülü!"* gitmiş; gövdesi *"Tebrikler!   listesinde 1. oldun ve ödül
+   kazandın!"* — tahta adı **boş**, ödül **adsız**. Sebep: sunucu 31 Ağustos'ta doğru şablonu
+   yazdı (*"{{tierName}} · {{itemName}} envanterine geçti."* + envantere götüren link) ama o
+   şablon prod veritabanına **hiç seed edilmedi**; DB'de 14 Ağustos'un eski şablonu duruyor ve
+   artık gönderilmeyen bir değişkeni istediği için boş basıyor. **Onarım tek bir prod yazımı**
+   (yalnız o şablon; ekrandaki soruda onayını istiyorum). Onaydan sonraki ilk gece gerçek
+   bildirim gövdesini kanıt olarak okuyacağım.
+2. **Ödül yalnız tahtadaki 1.'ye gidiyor** (günde 1 kişi — `totalUsers: 1`), ve LFA'da
+   28-29 Ağustos'ta sıralanan var ama ödül 0: anti-cheat bayrağı (4 parmak → APS>35) o
+   koşuları saymamış olabilir — AC-1 (*"sayılmayan koşunun sebebi ekranda"*) tam bunun için
+   indi; kesin cevap Redis geçmişi ister (25.12).
+
+Kalan: 3 tahta 30 gündür boş (minerift · fightarena · mergefall — ölü hatlar, kapatılır) ·
+6 asılı "IN_PROGRESS" satırı (31 Ağu 03:05'te açılıp bitirilmemiş; para kaybı yok, defter yalan).
+
+---
+
 ## 2026-09-03 · "I cant trust this plan, WHY?" — HAKLISIN; İŞTE ÖLÇÜLMÜŞ YEDİ SEBEP VE ONARIMI
 
 **Kısa cevap: güvenilemezdi, çünkü o dosya bir PLAN değil bir GÜNLÜKTÜ — ve

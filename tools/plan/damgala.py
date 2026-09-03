@@ -15,6 +15,12 @@ damga = [l for l in txt.splitlines() if l.startswith("DAMGA →")][-1].replace("
 plan = P.read_text(encoding="utf-8")
 plan = re.sub(r"^DAMGA: .*$", "DAMGA: " + damga, plan, count=1, flags=re.M)
 plan = re.sub(r"(## BEŞ KAPI — son koşu[^\n]*\n\n```\n).*?(\n```)", lambda m: m.group(1) + txt + m.group(2), plan, count=1, flags=re.S)
+# 27 FAZ tablosu da script'ten: `--fazlar` çıktısı "## 27 FAZ" başlığının altındaki tabloyu değiştirir
+f = subprocess.run([sys.executable, str(SCRIPT), "--fazlar"], capture_output=True, text=True)
+tablo = (f.stdout or "").strip()
+if tablo.startswith("| Faz |"):
+    plan = re.sub(r"(## 27 FAZ —[^\n]*\n\n)\| Faz \|.*?(?=\n\n)", lambda m: m.group(1) + tablo, plan, count=1, flags=re.S)
+    plan = re.sub(r"(## 27 FAZ — sayılar `indeks_kapisi.py --fazlar` çıktısıdır \()[^)]*(\))", lambda m: m.group(1) + now[:10] + m.group(2), plan, count=1)
 P.write_text(plan, encoding="utf-8")
 print("ÖLÇÜM:", now)
 print("DAMGA:", damga)
