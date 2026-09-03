@@ -280,3 +280,14 @@ adlandırma kalemidir ve kanalı bellidir.
 | 8 | **`forceWithDrawFunds`un satır kilidi** ve `cosmetic-purchase`ın advisory kilidi | Doğru desenin emsalleri — yeni kilit icat edilmez, bunlar kopyalanır |
 | 9 | **Belgeli 11 kırmızı (`tests/store/`)** | Kasıtlı borç; silinmez, **artmaz** |
 | 10 | **`DURUM.md` imlecinin aynı turda güncellenmesi** | Bitiş tanımının parçası — bayat imleç = bitmemiş iş |
+
+## T12 — SORULAR DA OYUNCU DİLİYLE (2026-09-04)
+
+> **Reader:** *"ne sordugunu anlamadim bana anlatirken kod bilene degil oyun bilene
+> anlatir gibi anlat ben kodcu degilim oyuncuyum"*
+
+**Teşhis:** onay sorusu dört kod kelimesiyle soruldu (prod · şablon · repo · upsert).
+Global anayasanın "oyuncu dili" kuralı cevaplara uygulanıyor, sorulara uygulanmıyordu.
+**Yapılan:** memory `feedback_oyuncu_dili_sorular` (5 adımlı soru kalıbı + yasak kelimeler);
+soru yeniden soruldu. **Kalıcı:** Reader'a giden her soru — oyuncu ne görüyor → neden →
+ne değişecek → neye dokunmuyor → evet/hayır.

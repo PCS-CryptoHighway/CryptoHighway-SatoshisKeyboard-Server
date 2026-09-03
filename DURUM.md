@@ -30,8 +30,9 @@
 
 | # | Kalem | Ağırlık | Ne yapılacak |
 |---|---|---|---|
-| **1** | 🔒 **F25.4 — prod şablon seed'i (READER ONAYI)** | 1 · Reader'ın kendi şikâyeti | `leaderboard_reward` şablonu prod DB'de 14 Ağu tarihli; `{{leaderboardId}}` boş render ⇒ *"  listesinde 1. oldun"*. Repo/dist şablonu hazır (`{{tierName}} · {{itemName}} envanterine geçti.`). **Tek anahtar upsert** (tek değişken kuralı); onay gelince koşar, ertesi gece gerçek gövde kanıt olarak okunur |
-| **2** | F25.1 / 25.3 / 25.5 **cihaz karesi** | 1 | Kod 31 Ağu'da indi (`eedee120` · `541718aa`), kare YOK → `device-deploy.sh` → "telefona attım, bak" ⏸ (iOS `DURUM.md` SONRAKİ ADIM) |
+| **1** | ⏸ **TELEFONA ATTIM, BAK** — Reader "ilerle" derse `testflight.sh` (düz build) | 1 | Debug build cihazda (`device-deploy.sh` OK, 2026-09-04 01:0x). Bakılacak: LeaderBoard hat seçicisinde kaç tahta (25.5) · LFA'da tap atınca sıra kımıldıyor mu (25.1) · ödül şeridi (25.3) |
+| **1b** | ✅ **F25.4 bildirim metni CANLIDA** (Reader onayı 2026-09-04) | 1 | `leaderboard_reward` tek anahtar yenilendi (DRY-RUN → yaz → yeniden oku); kanıt `fazlar/kanit/25-4-prod-sablon-2026-09-04.txt`. **İNMİŞ için:** ertesi gece gerçek "🏆" bildiriminin gövdesi ödül adını taşıyacak → okunup damgalanır |
+| **2** | 25.14 ödül önizlemesinde ham kod `APS_MASTER` → `Item.name` (EN+TR) · 25.13 başlıkta İngilizce `period` | 2 · copy | F3 sınıfı; sim karesiyle bulundu |
 | **3** | 🔴 **F20.8 aylık ÇİFT GRANT** (PK-ekonomi-02) | 1 · para musluğu | idempotency anahtarı KULLANICI başına + cron'a ilk test + ≥2 mutasyon |
 | **4** | 🔴 **F11.14 7 günlük deneme** (10 PK) | 1 · inceleme AÇIKKEN | `introductoryOffer` okunur · 3.1.2 ifşası · `.storekit` ×2 paritesi |
 | **5** | 25.11 defter hijyeni — 6 asılı IN_PROGRESS (prod yazımı, onay) + cron kapanmamış her dönemi hedefler (kod) · 25.12 rewarded:0 sorusu | 2 | kod yarısı onaysız yürür; satır düzeltmesi onay ister |
