@@ -30,7 +30,26 @@ yazıyor, bir dahakine ölçülebilir.
   iptal"); StoreKit ne diyorsa o, elle yazılmış sayı yok. Sonraki TestFlight'a girer (282'de yok).
 - 12 mutasyon 12 kırmızı; iki sunucu deploy'u sağlık kapısından geçti.
 
-**Sırada (durmadan):** sıralamada "üstündeki insan" satırı — *onu geçmeme 40 tık kaldı* (25.6).
+**07:1x — sıralama hattı ilerledi (üçü de canlıda / TestFlight'a hazır):**
+- **Üstündeki insan:** LFA sıralamasında artık hemen üstündeki kişiyi ve aradaki çiğ tık farkını görüyorsun
+  ("ÜSTÜNDEKİ · ad · 40 TIK ÖNDE"); tapınca canlı sinyalle tazeleniyor. Tahtada değilsen satır çizilmiyor —
+  sayı uydurulmuyor. Zirvedeysen "ZİRVEDESİN · ÜSTÜNDE KİMSE YOK".
+- **Geçilme anı:** biri seni geçince kırmızı tek satır ("GEÇİLDİN · ad · #3 → #4"), 2,4 saniye; kutlama değil,
+  "geri al" satışı yok.
+- **Rakip:** aynı kişi bu hafta ≥2 gün önündeyse oyun onu adlandırıyor ("RAKİP · ad · BU HAFTA 3. KEZ ÖNÜNDE").
+  Sahte rakip/bot yok; sayı gerçek satırlardan.
+- Bunların kare kanıtı senin günlük koşundan çıkar (sim'de tahta boş). TestFlight'a sonraki düz build'de girer.
+
+**07:4x — Kapanış töreni de indi (25.9):** gün/hafta/ay bitince sıran sunucuda mühürleniyor; profil →
+İstatistik'te "MÜHÜRLER" kartı ("GÜNLÜK · 3 Eyl · #7 · MÜHÜRLENDİ 4 Eyl"; dağıtım henüz olmadıysa "MÜHÜR
+BEKLİYOR" — tarih uydurulmuyor, hiçbir paket tarih satamaz). Yeni bir mühür düştüğünde LFA sıralama ekranını
+açınca tek seferlik tören oynuyor (mevcut tören yolu; ilk açılış taban sayılır, eski mühür yeni gibi
+kutlanmaz).
+
+**Sıralama hattı (F25) kod olarak tamam.** Bunların gerçek kanıtı senin oynamandan çıkacak: yarın gece
+03:05'ten sonra bildirim/defter okunacak, cihaz kareleri de günlük koşundan. TestFlight'a düz build 283
+gidiyor (deneme yazısı + üstündeki insan + geçilme + rakip + mühürler). Sonraki hat (ana ekran anatomisi,
+F7.1) yeni bir iş kolu — sen "ilerle" deyince.
 
 ---
 
