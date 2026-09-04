@@ -4,6 +4,36 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-04 · "ilerle" — 282 TestFlight'ta; ilk gerçek "🏆" bildirimi çıktı, iki kusurunu kodla kapattım
+
+**282 TestFlight'ta.** (Düz build; incelemedeki 272'ye dokunulmadı.)
+
+**Bildirim kanıtı beklemeden geldi:** ödül yazısını dün gece yeniledik, ödül dağıtımı sabah 03:05'te koştu ve
+ilk gerçek bildirim çıktı: *"🏆 DAILY · RANK 1 — #1-1 · APS_MASTER is in your inventory."* Artık "bir ödül aldın"
+değil, **neyi** aldığın yazıyor. İki kusur da aynı bildirimde görünür oldu, ikisini de koda aldım (sunucuya iniyor):
+1. Ödülün adı yerine iç kodu yazıyordu (`APS_MASTER`). Artık nesnenin adı yazılacak; önizleme ekranında da.
+2. Bildirime dokununca envantere götürmesi gerekirken hiçbir yere götürmüyordu. Sebep: adres şablona yazılmıştı,
+   teslim dil varyantından okuyordu. Artık varyant boşsa şablonun adresi gider.
+3. Ayrıca başlıktaki "DAILY" Türkçe telefonda da İngilizce çıkacaktı; artık cihazın dilinde: "GÜNLÜK · 1. SIRA".
+
+**Ölçemediğim:** 28-29 Ağustos'taki "sıralanan var, ödül yok" günleri — defter o günler için kim sıralandı bilgisini
+tutmamış, Redis üzerine yazılmış. Geçmiş için hüküm vermiyorum; bundan sonra defter kaç kişinin sıralandığını da
+yazıyor, bir dahakine ölçülebilir.
+
+**Aynı turda indi (06:3x güncellemesi):**
+- Ödül önizlemesi artık ad yazıyor — ekran karesi: "NE KAZANIRSIN · 1 APSMaster" (ad bu; boşluksuz olması
+  içerik meselesi, ayrı kalem).
+- Abonelik çift-ödeme kapısının eksik yarısı (Apple'ın yenileme bildirimi yolu) kapandı: aynı kullanıcıya aynı ay
+  ikinci paket gitmez, kural tek yerde. Canlıda.
+- Defterdeki 6 asılı satır için elle müdahale gerekmedi: gece 03:05'teki koşu onları kendiliğinden kapatacak. Canlıda.
+- 7 günlük deneme yazısı abonelik kartına kondu ("7 gün ücretsiz · sonra ₺X/ay · otomatik yenilenir · Ayarlar'dan
+  iptal"); StoreKit ne diyorsa o, elle yazılmış sayı yok. Sonraki TestFlight'a girer (282'de yok).
+- 12 mutasyon 12 kırmızı; iki sunucu deploy'u sağlık kapısından geçti.
+
+**Sırada (durmadan):** sıralamada "üstündeki insan" satırı — *onu geçmeme 40 tık kaldı* (25.6).
+
+---
+
 ## 2026-09-04 · "tüm kelimelerin tamamını eksiksiz okuyup beynini günceller misin?" — OKUDUM, HEPSİNİ
 
 **Kısa cevap:** Evet. Yedi kaynağın hepsi baştan sona, atlamadan okundu. Okuduğum her parçanın

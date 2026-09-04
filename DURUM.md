@@ -32,20 +32,23 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-03 · PLAN GÜVEN ONARIMI G1-G5 İNDİ)
+## ⟶ SONRAKİ ADIM (2026-09-04 · Reader "ilerle" dedi → 282 TestFlight'ta · 25.4 kanıtı okundu · 25.13/25.14/25.15 kod indi)
 
-> **Reader:** *"I cant trust this plan, WHY?"* → cevap ölçüldü ve `CEVAPLAR.md`
-> tepesinde. **Tek imleç artık `~/.claude/plans/PLAN.md`de** (`⟶ İLERLE` satırı);
-> bu blok onun aynasıdır, ikinci bir imleç değil.
+> **Tek imleç `~/.claude/plans/PLAN.md`de** (`⟶ İLERLE` satırı); bu blok onun aynasıdır.
+> Reader "ilerle" (04:3x) → `testflight.sh` düz build **282 VALID** (ASC; 272 IN_REVIEW'a dokunulmadı).
+> 25.4 kanıtı **prod'da okundu** (00:05Z ilk gerçek "🏆" bildirimi: *"DAILY · RANK 1 / #1-1 · APS_MASTER is in your inventory."*, deepLink null) → iki kusur: ham kod (25.14) + deepLink varyantta kayboluyor (**25.15 doğdu**). Kanıt `fazlar/kanit/25-4-prod-bildirim-2026-09-04.txt`.
 
 | # | Kalem | Ağırlık | Ne yapılacak |
 |---|---|---|---|
-| **1** | ⏸ **TELEFONA ATTIM, BAK** — Reader "ilerle" derse `testflight.sh` (düz build) | 1 | Debug build cihazda (`device-deploy.sh` OK, 2026-09-04 01:0x). Bakılacak: LeaderBoard hat seçicisinde kaç tahta (25.5) · LFA'da tap atınca sıra kımıldıyor mu (25.1) · ödül şeridi (25.3) |
-| **1b** | ✅ **F25.4 bildirim metni CANLIDA** (Reader onayı 2026-09-04) | 1 | `leaderboard_reward` tek anahtar yenilendi (DRY-RUN → yaz → yeniden oku); kanıt `fazlar/kanit/25-4-prod-sablon-2026-09-04.txt`. **İNMİŞ için:** ertesi gece gerçek "🏆" bildiriminin gövdesi ödül adını taşıyacak → okunup damgalanır |
-| **2** | 25.14 ödül önizlemesinde ham kod `APS_MASTER` → `Item.name` (EN+TR) · 25.13 başlıkta İngilizce `period` | 2 · copy | F3 sınıfı; sim karesiyle bulundu |
-| **3** | 🔴 **F20.8 aylık ÇİFT GRANT** (PK-ekonomi-02) | 1 · para musluğu | idempotency anahtarı KULLANICI başına + cron'a ilk test + ≥2 mutasyon |
-| **4** | 🔴 **F11.14 7 günlük deneme** (10 PK) | 1 · inceleme AÇIKKEN | `introductoryOffer` okunur · 3.1.2 ifşası · `.storekit` ×2 paritesi |
-| **5** | 25.11 defter hijyeni — 6 asılı IN_PROGRESS (prod yazımı, onay) + cron kapanmamış her dönemi hedefler (kod) · 25.12 rewarded:0 sorusu | 2 | kod yarısı onaysız yürür; satır düzeltmesi onay ister |
+| **1** | ✅ **282 TestFlight'ta** (`testflight.sh` 04:35, 131 nöbet, iOS `f88aa548` push) | 1 | Reader'a giden tek cümle bu. Cihaz kareleri (25.1/25.3/25.5) BENİM ölçümüm — sonraki tur `device-deploy.sh` + kare |
+| **1b** | ✅ **25.4 kanıtı okundu** — bildirim ne kazanıldığını YAZIYOR (kademe + ödül); İNMİŞ için 25.14 + 25.15 canlıya inip bir sonraki gerçek bildirim ad + `/inventory` taşımalı | 1 | deploy sonrası ertesi 00:05Z koşusu → salt-okur sorgu (aynı `node -e` kalıbı) |
+| **2** | ✅ **KOD İNDİ `8f0cd28`:** 25.13 dönem adı cihaz dilinde (`periyot-etiketi.ts` + `render-string.ts`, `{{period}}` yuvası korundu) · 25.14 `odulOzeti(rewards, adlar)` + `itemAdlari()` tek sorgu (önizleme + bildirim) · 25.15 varyant boşsa şablon varsayılanı · 25.12 LFA meta `totalUsers/excluded`. M0 55 yeşil · 6 mutasyon kırmızı (M5 ilk hâli derlenmedi → M5' ile yinelendi). **deploy.sh koşuyor** | 2 → 1 | `/health ok` → PLAN damgası → kanıt sim karesi (25.14) |
+| **3** | ✅ **F20.8** (`6ef444f`, deploy `/health ok` 06:3x) — indeksin iki iddiası BAYAT (cron kullanıcı başına + testli, 08-22); gerçek delik webhook yolu → `secimKurali` TEK yer, `grantSatiriSec`, webhook aynı kuralı sorar; 4+2 test · M7/M8 kırmızı | 1 · para | kanıt: ilk gerçek DID_RENEW'de tek grant (log `golgedeKaldi`) |
+| **4** | ✅ **F11.14** iOS `dc4eb585` — deneme satırı abonelik kartında (`denemeSatiri` @MainActor: süre StoreKit döneminden, sonra fiyat, otomatik yenileme; yalnız `canPromiseTrial`); `subs.trial.line` EN+TR; ölü cümle-anahtar silindi; strings_doctor ✓ · 131 nöbet ✓ · sim build ✓ | 1 · 3.1.2 | sim'de StoreKit ürün yüklemez → satır çizilmez; **cihaz kanıtı** sonraki tur; sonraki düz build'e girer (282 taşımıyor) |
+| **5** | ✅ **25.11** (`6ef444f`) — cron asılı IN_PROGRESS satırlarını yeniden hedefler (`asiliDagitimlar` + `hedefPeriodStart`), **prod'a el yazımı gerekmedi**; 5+1 test · M9/M10/M11 kırmızı · **25.12** geçmiş ÖLÇÜLEMEZ (meta yalnız rewarded:0), ileri: LFA meta `totalUsers/excluded` | 2 | kanıt: yarın 00:05Z sonrası 6 satır `SKIPPED_NO_DATA` (salt-okur) |
+| **→** | **SIRADAKİ: 25.6 ÜSTÜNDEKİ İNSAN** (PLAN.md imleci) | 4 · bağ (VAY ✅) | sunucu: kullanıcının hemen üstündeki oyuncu + çiğ tık farkı ucu (`LBModule`/LFA Redis ZSET); iOS: tahta üstünde tek satır; WS canlı sinyal; sahte rakip YASAK |
+
+**BACKLOG (bu turdan):** "APSMaster" item adı boşluksuz (DB içeriği; F9/F21 ad kalitesi) · 25.16 iOS dönem seçicisi TR'de "Daily" (copy) · cihaz ekran görüntüsü aleti yok (`devicectl` çekmiyor) — 25.1/25.3/25.5/F11.14 cihaz kanıtı için alet gerekir.
 
 ### ✅ F25.2 ÖLÇÜLDÜ (2026-09-03 · prod salt-okur · kanıt `~/.claude/plans/fazlar/kanit/25-2-prod-odul-teslimi-2026-09-03.txt`)
 
