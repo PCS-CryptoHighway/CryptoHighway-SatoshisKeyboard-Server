@@ -338,8 +338,8 @@ Bundan sonra "hatırlıyorum" yerine tam-okuma dosyası + kaynağın kendisi aç
 ## 3.8 · Neden "kabuk sağır" cümlesini bir daha kanıtsız yazmayacağım (F7.1, 2026-09-04)
 
 Anatomi stüdyosunda dört gün "kabuğa takılan her katman çiziliyor ama dokunuş
-almıyor, kök neden bulunamadı" yazıyordu. 27 derleme-test turu, 15 hipotez ve
-üç kök neden sonra öğrendiklerim — hepsi ÖLÇÜMLE, hepsi tek değişkenli:
+almıyor, kök neden bulunamadı" yazıyordu. 29 derle-koş turu (m0 · E2-E26 · FINAL-1/2/3),
+2 mutasyon ve üç kök neden sonra öğrendiklerim — hepsi ÖLÇÜMLE, hepsi tek değişkenli:
 
 1. **Gözlem mekanizma değildir.** "Şeritler çıkınca oda tuşları işledi (13→48)"
    bir gözlemdi; mekanizma değildi. O cümlenin arkasında ÜÇ ayrı kusur vardı:
@@ -349,8 +349,8 @@ almıyor, kök neden bulunamadı" yazıyordu. 27 derleme-test turu, 15 hipotez v
    Üçü de "tuş çalışmıyor" diye görünüyordu. Tek cümleyle üçünü örtmek, üçünü
    de gizlemekti.
 2. **Erişilebilirlik ağacı hit-test değildir.** `.accessibilityElement(children:
-   .contain)` "sağırlaştırır" iddiası 431 satırlık bir yeniden yazımın içinde
-   doğmuştu; tek değişkenli değildi ve a11y kabı dokunuşu etkilemez. Bayat iddia,
+   .contain)` "sağırlaştırır" iddiası EVView'ın 285 satırlık yeniden yazımının
+   (`564736ab`, +100/−185) içinde doğmuştu; tek değişkenli değildi ve a11y kabı dokunuşu etkilemez. Bayat iddia,
    dört gün "kök neden" sanıldı.
 3. **Gövde içinde UIKit penceresi okuma.** Şeridin gövdesi `.padding(.bottom,
    normalizeHeight(6))` çağırıyordu; `Normalize` o an `UIApplication.shared.
@@ -375,11 +375,13 @@ almıyor, kök neden bulunamadı" yazıyordu. 27 derleme-test turu, 15 hipotez v
 7. **Kalan kırmızı kalır, ama adıyla.** ⑦ (ODA'da madalyon) hâlâ kırmızı:
    madalyonun merkezi LFA'nın TAP/SALDIR tuşunun içinde, oyun alanı
    `ignoresSafeArea`, dokunuş yüzeyi UIKit (`LFAMultiTouchSurface`) ve tap-zone
-   DONUK. Bu bir dokunuş kusuru değil bir YERLEŞİM çatışması; `XCTExpectFailure`
-   ile belgeli duruyor, çözülünce test kendi bağıracak. "Kök neden bulunamadı"
-   yerine "kök neden şu, kararı şu vermeli" yazdım.
+   DONUK; karşısında SPEC §2.1 Konum DOKUNULMAZ. İki dokunulmazın çatışması;
+   `XCTExpectFailure` ile belgeli duruyor, çözülünce test kendi bağıracak. Ve bir
+   ders daha: bunu Reader'a "nereye konsun?" diye SORDUM — yetki testi (yerleşim →
+   SKILL, Reader veto) ve T13 (kapı tek kelime) bunu yasaklıyor; denetim yakaladı,
+   cevap düzeltildi: ikisini de koruyan kabuk çözümü önce ÖLÇÜLÜR.
 
-Bedel: ~3,5 saat, 27 tur. Kazanç: 7 testten 6'sı + alet kontrolü yeşil, üç kök
-neden kodda adıyla, bir tasarım kararı SKILL'in kapısında. Bir dahaki sefere
+Bedel: ~2,5 saat (09:09-11:30), 29 tur + 2 mutasyon. Kazanç: 7 testten 6'sı + alet kontrolü
+yeşil, üç kök neden kodda adıyla, iki dokunulmazın çatışması (7.20) ölçülmüş hâliyle defterde. Bir dahaki sefere
 ilk turda yapacağım şey: iz koyup tuşun handler'a ULAŞIP ULAŞMADIĞINI
 ölçmek — yorum okumak değil.

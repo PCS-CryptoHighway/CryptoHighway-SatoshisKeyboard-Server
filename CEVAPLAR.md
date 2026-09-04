@@ -4,13 +4,13 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
-## 2026-09-04 · "ilerle" (② anatomi) — test odasındaki şeritlerin tuşları neden ölüydü: ÜÇ sebep bulundu, ikisi kapandı, biri senin kapında
+## 2026-09-04 · "ilerle" (② anatomi) — test odasındaki şeritlerin tuşları neden ölüydü: ÜÇ sebep bulundu, ikisi kapandı, biri bende (yerleşim kararı, ölçümle)
 
 **Ne görüyordun:** yeni ekran düzeni prototipinde (anatomi) üst/alt şeritlerdeki tuşlara
 basınca hiçbir şey olmuyordu; 7 gerçek parmak testinden 1'i geçiyordu ve defterde
 "kök neden bulunamadı" yazıyordu. Dört gündür öyle duruyordu.
 
-**Ne yaptım:** 27 kez derleyip gerçek parmakla bastım (her seferinde tek şeyi
+**Ne yaptım:** 29 kez derleyip gerçek parmakla bastım (her seferinde tek şeyi
 değiştirerek). "Şerit sağır" cümlesinin arkasında üç ayrı arıza çıktı:
 1. **Kabuk yönü iki yerde tutuyordu, biri yaşamıyordu** — tuşa basılıyor, komut gidiyor,
    ama ekran öbür (ölü) kopyaya bakıyordu. Önceki tur bunu bulmuş, kaydetmemişti; devraldım.
@@ -24,14 +24,16 @@ Ayrıca: sekme çubuğu "çizilmez" deniyordu ama çiziliyordu (eski bir teşhis
 gizledim; testleri kör düşüren perdeleri (giriş ekranı, tur, "Streak'i koru" kartı,
 Günlük Dönüş) test başlangıcında kapattım.
 
-**Sonuç:** 7 testten 6'sı + "alet kör değil" kontrolü YEŞİL. Her düzeltme için testi
-bilerek bozup kırmızı gördüm (kanıt dosyasında).
+**Sonuç:** 7 testten 6'sı + "alet kör değil" kontrolü YEŞİL. İki bağlantıyı (ODA'nın ileri
+kapısı · madalyon) bilerek kopardım, ilgili iki test kırmızı verdi; üç kök düzeltmenin her biri kendi
+turunda tek değişkenle ileri yönde ölçüldü (kanıt dosyasında).
 
-**Kalan 1 — senin kapında (SKILL karar verir, veto senin):** ODA'da tek tuş (madalyon),
-oyunun **TAP/SALDIR** tuşunun tam üstüne oturuyor; oyunun tuşu dokunuşu alıyor. Oyun
-mekaniğine ve tap alanına dokunmadım (donuk). Bu bir dokunuş arızası değil, YERLEŞİM
-kararı: **tek tuş ODA'da nereye konsun?** Test bu satırı "beklenen kırmızı" olarak
-tutuyor; karar uygulanınca kendi bağıracak.
+**Kalan 1 — bende (yerleşim kararı; SKILL ölçüp karara bağlar, sana yalnız karar + veto hakkı
+gelir):** ODA'da tek tuş (madalyon), oyunun **TAP/SALDIR** tuşunun tam üstüne oturuyor; oyunun
+tuşu dokunuşu alıyor. Oyun mekaniğine ve tap alanına dokunmadım (donuk). Bu bir dokunuş arızası
+değil, YERLEŞİM sorusu; tuvalin "tek tuş her ekranda aynı yerde" kuralı da dokunulmaz — ikisini
+birden koruyan çözüm var mı, ölçeceğim. Test bu satırı "beklenen kırmızı" olarak tutuyor; karar
+uygulanınca kendi bağıracak.
 
 **Bir de ölçtüğüm ama çözmediğim şey:** bir odaya girdikten sonraki ilk 1-2 saniye
 içinde odanın tuşuna basılırsa dokunuş kayboluyor (0.3 sn: kayıp · 1 sn: sınırda ·
