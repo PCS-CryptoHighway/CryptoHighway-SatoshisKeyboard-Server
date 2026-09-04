@@ -20,7 +20,7 @@
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import admin from '../../core/config/firebase';
-import { purgeLeaderboardTrace } from '../lfa/lfa.leaderboard';
+import { purgeLfaTrace } from '../lfa/lfa.leaderboard';
 import { Prisma } from '@prisma/client';
 
 type Tx = Prisma.TransactionClient;
@@ -205,7 +205,8 @@ export async function pruneGuestUser(userId: string): Promise<{ deleted: boolean
   //
   // Davranış birebir korunur: her dönem kendi try/catch'inde, hata non-fatal
   // (Redis düşse bile budama BAŞARILI sayılır — DB satırı zaten gitti).
-  await purgeLeaderboardTrace(userId);
+  // 2026-09-04: `purgeLfaTrace` = sıralama izi + LFA durum izi; kardeş yol aynı çekirdek.
+  await purgeLfaTrace(userId);
 
   logger.info('guestPrune.deleted', { userId });
   return { deleted: true };

@@ -1,10 +1,22 @@
 /**
  * User Deletion Cascade Audit — plan §23.4 + §25.1 #6 + §24.1 checklist.
  *
- * Apple Guideline 5.1.1(v) requires in-app account deletion. `deleteUser`
- * (`user.service.ts:160-173`) relies entirely on schema-level
- * `onDelete: Cascade` rules to wipe dependent rows. This script verifies
- * that contract end-to-end.
+ * Apple Guideline 5.1.1(v) requires in-app account deletion.
+ *
+ * ⚠ BAŞLIK DAMGASI (2026-09-04, F18.2): aşağıdaki "relies entirely on
+ * schema-level Cascade" cümlesi BAYAT. Bugün `deleteUser` (user.service.ts,
+ * SEMBOL `deleteUser`) tek transaction'da mali arşiv + incident
+ * kimliksizleştirme + 22 FK'sız tablo (`FKLESS_USER_TABLES`, guest-prune
+ * .service.ts) + `user.delete` yapar; ardından Firebase hesabını SUNUCU siler
+ * ve Redis LFA izini (`purgeLfaTrace`) temizler. Bu script yalnız Prisma
+ * cascade/SetNull sözleşmesini ölçer; `sandbox` modu `prisma.user.delete`
+ * koşar, `deleteUser`ı DEĞİL — Firebase/Redis/FK'sız tabloları burada
+ * aramayın (onların bekçisi tests/user/account-delete-cleanup.test.ts +
+ * hesap-silme-fksiz-temizlik.test.ts).
+ *
+ * (2026-08-22 öncesi metin, aynen:) `deleteUser` (`user.service.ts:160-173`)
+ * relies entirely on schema-level `onDelete: Cascade` rules to wipe dependent
+ * rows. This script verifies that contract end-to-end.
  *
  * Two modes:
  *

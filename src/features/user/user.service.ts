@@ -26,7 +26,7 @@ import { getSecureContext } from '../../core/config/context';
 import { purgeFklessUserRows } from './guest-prune.service';
 import { getDefaultAvatar, isAllowedAvatarUrl } from '../avatar/avatar.service';
 import admin from '../../core/config/firebase';
-import { purgeLeaderboardTrace } from '../lfa/lfa.leaderboard';
+import { purgeLfaTrace } from '../lfa/lfa.leaderboard';
 
 export async function createUser(data: CreateUserCommand) {
   try {
@@ -378,7 +378,8 @@ export async function deleteUser(id: string) {
       });
     }
 
-    await purgeLeaderboardTrace(id);
+    // Sıralama izi + LFA durum izi (`lfa:state:{uid}`, flag) — tek çekirdek (F18.2).
+    await purgeLfaTrace(id);
 
     logger.info('user.delete.success', { id });
   } catch (error) {

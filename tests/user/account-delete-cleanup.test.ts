@@ -42,6 +42,7 @@ import redisClient from '../../src/core/config/redis';
 import { deleteUser } from '../../src/features/user/user.service';
 import { pruneGuestUser } from '../../src/features/user/guest-prune.service';
 import { LFALeaderboardService } from '../../src/features/lfa/lfa.leaderboard';
+import { initLFAState } from '../../src/features/lfa/lfa.redis';
 import { setSecureContext } from '../../src/core/config/context';
 import { resetDatabase } from '../utils/resetDatabase';
 import { deletedMockUids } from '../../src/test-support/firebase-auth.mock';
@@ -91,7 +92,15 @@ async function kullanici(id: string) {
 /** İzi ÜRETİMİN yazdığı yoldan bırakır — elle zAdd DEĞİL. */
 async function izBirak(id: string) {
   await LFALeaderboardService.updateRank(id, '123456', '42');
+  // F18.2 (2026-09-04): LFA DURUM izi de üretimin yolundan (`initLFAState`),
+  // bayrak SET'i doğrudan (üretimde `flagUser` iç akıştan yazar).
+  await initLFAState(id);
+  await redisClient.sAdd(LFA_FLAG_SET, id);
 }
+
+/** ⚠ BAĞIMSIZ ÇAPA (bkz. DONEMLER): `lfa.redis.ts` anahtarı değiştirirse burası kızarır. */
+const LFA_STATE_KEY = (id: string) => `lfa:state:${id}`;
+const LFA_FLAG_SET = 'lfa:flagged_users';
 
 beforeAll(async () => {
   await resetDatabase();
@@ -109,6 +118,10 @@ afterAll(async () => {
         if (lexKey) await redisClient.zRem(zset, lexKey).catch(() => undefined);
         await redisClient.hDel(hash, uid).catch(() => undefined);
       }
+    }
+    for (const uid of [UID_TAM, UID_REDIS, UID_MISAFIR]) {
+      await redisClient.del(LFA_STATE_KEY(uid)).catch(() => undefined);
+      await redisClient.sRem(LFA_FLAG_SET, uid).catch(() => undefined);
     }
   }
   await prisma.$disconnect();
@@ -134,6 +147,10 @@ describe('Hesap silme — DB dışındaki iz de gider', () => {
       expect(izler[zset].endsWith(`:${UID_TAM}`)).toBe(true);
       expect(await redisClient.zScore(zset, izler[zset])).toBe(0);
     }
+    // LFA durum izi de gerçekten kuruldu (F18.2).
+    expect(await redisClient.exists(LFA_STATE_KEY(UID_TAM))).toBe(1);
+    // `sIsMember` istemci sürümüne göre 1/0 ya da true/false döner — sayıya normalize.
+    expect(Number(await redisClient.sIsMember(LFA_FLAG_SET, UID_TAM))).toBe(1);
   }, 60000);
 
   it('🔴 FIREBASE HESABI SUNUCUDA SİLİNİR — istemcinin iyi niyetine bırakılmaz', async () => {
@@ -155,6 +172,11 @@ describe('Hesap silme — DB dışındaki iz de gider', () => {
         kalan: null,
       });
     }
+  }, 60000);
+
+  it('🔴 LFA DURUM İZİ DE GİDER — `lfa:state:{uid}` süresiz kalmaz, bayrak SET üyeliği düşer (F18.2)', async () => {
+    expect({ stateVar: await redisClient.exists(LFA_STATE_KEY(UID_TAM)) }).toEqual({ stateVar: 0 });
+    expect({ flagli: Number(await redisClient.sIsMember(LFA_FLAG_SET, UID_TAM)) }).toEqual({ flagli: 0 });
   }, 60000);
 
   it("🔴 REDIS DÜŞSE BİLE HESAP SİLİNİR — gizlilik sözü Redis uptime'ına bağlanmaz", async () => {
@@ -210,6 +232,9 @@ describe('Hesap silme — DB dışındaki iz de gider', () => {
         kalan: null,
       });
     }
+    // Kardeş yol durum izini de siler — `purgeLfaTrace` tek çekirdek (F18.2).
+    expect({ stateVar: await redisClient.exists(LFA_STATE_KEY(UID_MISAFIR)) }).toEqual({ stateVar: 0 });
+    expect({ flagli: Number(await redisClient.sIsMember(LFA_FLAG_SET, UID_MISAFIR)) }).toEqual({ flagli: 0 });
   }, 60000);
 
   it('🔴 HAM ZSET ADLARI TEK KAYNAKTA — ikinci kopya kör nokta üretir', () => {
@@ -234,5 +259,12 @@ describe('Hesap silme — DB dışındaki iz de gider', () => {
       expect({ zset, kaynakta: kaynak.includes(zset) }).toEqual({ zset, kaynakta: true });
     }
     expect(kaynak).toMatch(/export async function purgeLeaderboardTrace/);
+    expect(kaynak).toMatch(/export async function purgeLfaTrace/);
+    // İki silme yolu da TEK çekirdeği çağırır (parçayı değil).
+    for (const dosya of ['user.service.ts', 'guest-prune.service.ts']) {
+      const kod = fs.readFileSync(path.join(userKok, dosya), 'utf-8');
+      expect({ dosya, cekirdek: kod.includes('await purgeLfaTrace(') }).toEqual({ dosya, cekirdek: true });
+      expect({ dosya, parca: kod.includes('purgeLeaderboardTrace(') }).toEqual({ dosya, parca: false });
+    }
   });
 });

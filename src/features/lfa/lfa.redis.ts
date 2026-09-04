@@ -11,6 +11,30 @@ export const getLFAState = async (userId: string): Promise<LFARedisState | null>
   return data as unknown as LFARedisState;
 };
 
+/**
+ * HESAP SİLME — LFA'nın DB dışı izi (F18.2, 2026-09-04).
+ *
+ * `lfa:state:{uid}` HASH süresizdir (TTL yok) ve `lfa:flagged_users` SET
+ * üyeliği yalnız oyun akışında düşer; hesap silme yolu (deleteUser ·
+ * pruneGuestUser) ikisine de dokunmuyordu — sıralama izi 08-22'de temizlenmiş,
+ * durum izi kalmıştı. Ad taşımaz, sıralamadan okunmaz; ama "hesabın kalıcı
+ * olarak silinir" sözü karşısında süresiz bir kimlik anahtarı YALANDIR.
+ * Non-fatal: Redis düşse bile silme başarılı sayılır (DB satırı zaten gitti);
+ * hata `logger.warn` ile görünür kalır. LFA MEKANİĞİ DEĞİL, veri hijyeni.
+ */
+export const purgeLfaState = async (userId: string): Promise<void> => {
+    try {
+        await redisClient.del(getKey(userId));
+        await redisClient.sRem("lfa:flagged_users", userId);
+        await redisClient.del(FLAG_SEBEP_KEY(userId));
+    } catch (error) {
+        logger.warn("lfa.state.purge_failed", {
+            userId,
+            error: String((error as Error)?.message ?? error),
+        });
+    }
+};
+
 // Initializes the user if not exists
 export const initLFAState = async (userId: string): Promise<void> => {
     const key = getKey(userId);

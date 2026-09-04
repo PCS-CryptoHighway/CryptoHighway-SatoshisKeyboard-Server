@@ -1,5 +1,6 @@
 import redisClient from "../../core/config/redis";
 import logger from "../../core/config/logger";
+import { purgeLfaState } from "./lfa.redis";
 
 const DAILY_LEADERBOARD_KEY = "lfa:leaderboard:daily";
 const WEEKLY_LEADERBOARD_KEY = "lfa:leaderboard:weekly";
@@ -56,6 +57,17 @@ export async function purgeLeaderboardTrace(userId: string): Promise<void> {
             });
         }
     }
+}
+
+/**
+ * HESAP SİLME — Redis'teki TÜM LFA izi, TEK ÇAĞRI (F18.2, 2026-09-04).
+ * Sıralama izi (`purgeLeaderboardTrace`) + durum izi (`purgeLfaState`).
+ * İki silme yolu (deleteUser · pruneGuestUser) YALNIZ bunu çağırır: iz türü
+ * eklenince iki yol aynı anda değişir. Her parça kendi hatasını yutar.
+ */
+export async function purgeLfaTrace(userId: string): Promise<void> {
+    await purgeLeaderboardTrace(userId);
+    await purgeLfaState(userId);
 }
 
 export class LFALeaderboardService {
