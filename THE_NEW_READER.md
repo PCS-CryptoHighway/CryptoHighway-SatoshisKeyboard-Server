@@ -414,3 +414,17 @@ Kapsam dersi: F20.1 "kod değil" — ama iki YALANCI yorum (deployment.worker.ts
 migration klasörü) doküman sınıfındadır, davranışı değiştirmez; düzelttim. "Emir doldu" bildiriminin zıt kelimesi ise kod+test+mutasyon
 ister → yeni alt-faz 20.16, bu hatta girmedi (listede olmayan iş yapılmaz; doğduğu yer kanıt dosyası).
 
+## 3.10 · Ham sayı önce ortamı sorar (F20.4, 2026-09-04)
+
+`unclean_shutdown` 910/1237: "%74 ölüm". Kod yorumları bu tuzağı 08-16/17'de yazmıştı (sim · dbg bayrakları tam bu yüzden
+eklenmişti) — ama yorum bir alet değildir; sayıyı yeniden ham okuyan herkes aynı yanlışa düşer. Bu tur o kuralı KODA çiviledim
+(K1: manşet yalnız `dbg=0 sim=0`), testle ve mutasyonla. Gerçek: %84 temiz, 13 trap tek cihazda.
+
+İkinci ders, "dolu alan ≠ doğru değer": çöküş satırında `build` doluydu — "1.2". Zarf doğru build'i taşıyordu, prop onu ezdi.
+Hang satırları (prop yazmayan) doğru kalınca fark göründü. Alanın DOLU olması, sorunun cevaplandığı anlamına gelmez; aynı alanı iki
+kaynak yazıyorsa hangisinin kazandığını ölç ([[feedback-var-olmak-anlamli-degil]] ailesi).
+
+Üçüncü: "altyapı sıfır" damgası 08-06'da doğruydu, aynı commit'te kapandı ve 29 gün bayat kaldı — çünkü doktrin dosyası kendi
+düzeltmesinden habersizdi (aynı kalıp F20.1'de LONG_SHORT_INVERSION.md). Kural: bir iddiayı kapatan commit, iddianın yazıldığı
+dosyaya da damga vurur; aksi hâlde bayat mühür yeni tur açtırır.
+

@@ -4,6 +4,32 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-04 · "ilerle" (⑦) — "oyun çöküyor mu?" sorusunun aleti yoktu deniyordu; vardı ve ilk gerçek cevabı verdi
+
+**Ne vardı:** Plan *"çöküş altyapısı sıfır, kaçta kaç oturum sağ bitiyor bilinmiyor"* diyordu (6 Ağustos tespiti).
+Aynı gün ve 16 Ağustos'ta üç katman inmiş: (1) "uygulama temiz kapandı mı" bayrağı, (2) istisna yakalayıcı,
+(3) Apple'ın kendi çöküş tanısı (MetricKit — üçüncü parti SDK yok, gizlilik sözü korunuyor). Sunucu hepsini alıyor.
+
+**Bugün ölçtüm (canlıya YAZMADAN):**
+- Ham sayı korkutucuydu: 1237 açılışın 910'u "temiz kapanmamış" (%74). **Yalan.** 537'si simülatördeki test koşularım
+  (her test açılışı uygulamayı öldürür), 100+'u geliştirme telefonunun zorla kapatılması. Gerçek cihazlarda:
+  **≈264 açılış, 43 kirli kapanış → %84 oturum sağ bitiyor.** Hedef %99.5; altındayız ama felaket değil.
+- 13 gerçek çöküş var, hepsi aynı tür (Swift'in "olamaz" deyip kendini durdurması) ve **hepsi tek bir telefondan** —
+  yeri bilinmiyor, çünkü çağrı yığını bilerek gönderilmiyor. Bu yeni kalem (20.17): kendi kodumuzun üst 3 karesini
+  (kişisel veri değil) göndermeyi ölçeceğim.
+- Bir telefon (A53891BC) 96 açılışın 36'sında kirli kapanıyor, hep performans HUD'u açıkken. Ayrı teşhis (20.18).
+- Bellek uyarısı hiç gelmemiş (0). "Bellek yüzünden ölüyor" hipotezi bu veriyle doğrulanamıyor.
+
+**Ne yaptım:**
+- **Alet:** sunucuda tek komutla koşan çöküş karnesi (`scripts/crash-karnesi.ts`): önce ortam (gerçek / geliştirme /
+  simülatör), sonra sayı; payda yoksa "PAYDA YOK" der, boş veri gelirse "arıza" der, "0 çöküş" demez. 12 test, 3 mutasyon
+  (her biri kendi testini kırdı).
+- **Telefonda bir kusur:** çöküş kaydı "hangi build çöktü" alanına build yerine sürüm adını ("1.2") yazıyordu — 13
+  çöküşün 13'ünde build bilinmiyordu. Düzeltildi, nöbetçisi yazıldı, derlendi. Sonraki TestFlight build'iyle gider.
+- Plan/doktrin satırları damgalandı; kanıt dosyası yazıldı.
+
+**Sırada:** ⑧ F18.1/18.2 yaş kapısı 17+ ve hesap silme (inceleme açıkken) — yeni hat, "ilerle" dersen.
+
 ## 2026-09-04 · "ilerle" (⑥) — hedef/stop ve Long/Short "bozuk" mührü BAYATTI; damga vuruldu, canlıda hiç kullanılmamış
 
 **Ne vardı:** Pazarlama defterinde (STRATEGIC_BRIEF) 3 Ağustos'tan kalma iki mühür: *"hedef/stop koyma tuşu bozuk —
