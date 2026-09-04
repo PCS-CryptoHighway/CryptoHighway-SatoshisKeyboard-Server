@@ -579,9 +579,54 @@ export async function ustundekiInsan(
       score: hemenUst.bestScore,
       gap: hemenUst.bestScore - ben.bestScore,
       ...(satir.identityTitle ? { identityTitle: satir.identityTitle } : {}),
+      rivalDays: await rakipGunSayisi(userId, hemenUst.userId),
     };
   }
   return { rank: ustSayisi + 1, score: ben.bestScore, above };
+}
+
+/** Listeyle AYNI sıralama anahtarı: `a`, `b`nin ÖNÜNDE mi. */
+function ondeMi(
+  a: { bestScore: number; mr: number; bestScoredAt: Date | null },
+  b: { bestScore: number; mr: number; bestScoredAt: Date | null },
+): boolean {
+  if (a.bestScore !== b.bestScore) return a.bestScore > b.bestScore;
+  if (a.mr !== b.mr) return a.mr > b.mr;
+  if (a.bestScoredAt && b.bestScoredAt) return a.bestScoredAt < b.bestScoredAt;
+  return false;
+}
+
+/**
+ * 🆕 F25.8 — RAKİP: oyun onu ADLANDIRIR. Aynı kişi bu hafta kaç GÜNLÜK
+ * dönemde önümdeydi (bugün dahil)? Rakiplik KAZANILIR, atanmaz: sayı
+ * yalnız gerçek satırlardan türetilir (yeni tablo yok); iki tarafın da
+ * satırı olmayan gün SAYILMAZ; sahte/bot rakip zaten seçime giremez.
+ * Hafta penceresi = WEEKLY dönem başlangıcı (sunucu takvimi, tek kaynak).
+ */
+async function rakipGunSayisi(userId: string, ustUserId: string): Promise<number> {
+  const { periodStart: haftaBasi } = resolveCurrentPeriod('WEEKLY');
+  const { periodStart: bugun } = resolveCurrentPeriod('DAILY');
+  const satirlar = await prisma.lfaLeaderboard.findMany({
+    where: {
+      periodType: 'DAILY',
+      periodStart: { gte: haftaBasi, lte: bugun },
+      userId: { in: [userId, ustUserId] },
+    },
+    select: { userId: true, periodStart: true, bestScore: true, mr: true, bestScoredAt: true },
+  });
+  const gunler = new Map<number, { ben?: (typeof satirlar)[number]; ust?: (typeof satirlar)[number] }>();
+  for (const s of satirlar) {
+    const k = s.periodStart.getTime();
+    const g = gunler.get(k) ?? {};
+    if (s.userId === userId) g.ben = s;
+    else g.ust = s;
+    gunler.set(k, g);
+  }
+  let sayi = 0;
+  for (const g of gunler.values()) {
+    if (g.ben && g.ust && ondeMi(g.ust, g.ben)) sayi++;
+  }
+  return sayi;
 }
 
 const getLfaLeaderboard = async (req: ListItemRequest) => {

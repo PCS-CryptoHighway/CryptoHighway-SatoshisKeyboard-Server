@@ -40,6 +40,12 @@ export interface SiraDurumu {
     /** `above.score − score`; 0 ⇒ eşit tık, üstteki tie-break ile önde. */
     gap: number;
     identityTitle?: string;
+    /**
+     * F25.8 — RAKİP: bu hafta (WEEKLY dönem penceresi) kaç GÜNLÜK dönemde bu
+     * kişi önümdeydi, bugün dahil. Mevcut `LfaLeaderboard` satırlarından
+     * türetilir — yeni tablo yok, uydurma yok. ≥2 ⇒ oyun onu ADLANDIRIR.
+     */
+    rivalDays: number;
   } | null;
 }
 

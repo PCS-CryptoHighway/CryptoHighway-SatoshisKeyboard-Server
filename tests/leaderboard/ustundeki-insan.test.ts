@@ -137,3 +137,54 @@ describe('F25.6 · üstündeki insan', () => {
     expect('me' in ikinci).toBe(false);
   }, 60000);
 });
+
+/**
+ * 🆕 F25.8 — RAKİP: oyun onu ADLANDIRIR. Aynı kişi bu hafta kaç günlük dönemde
+ * önümdeydi (bugün dahil) — mevcut satırlardan türetilir; yeni tablo yok.
+ * Fikstür haftanın GEÇMİŞ günlerine yazar: hafta başındaysak (Pazartesi)
+ * geçmiş gün yoktur ve test o hâli açıkça söyler (sessiz yeşil değil).
+ */
+describe('F25.8 · rakip', () => {
+  const GUN = 24 * 3600 * 1000;
+  const haftaBasi = resolveCurrentPeriod('WEEKLY').periodStart.getTime();
+  const bugun = periodStart.getTime();
+  const gecmisGunler = Math.min(2, Math.max(0, Math.round((bugun - haftaBasi) / GUN)));
+
+  beforeAll(async () => {
+    for (let i = 1; i <= gecmisGunler; i++) {
+      const gun = new Date(bugun - i * GUN);
+      // B önde: rakiplik günü.
+      await prisma.lfaLeaderboard.createMany({
+        data: [
+          { userId: B, periodType: 'DAILY', periodStart: gun, bestScore: 400, mr: 10, bestScoredAt: gun, playCount: 1 },
+          { userId: C, periodType: 'DAILY', periodStart: gun, bestScore: 300, mr: 10, bestScoredAt: gun, playCount: 1 },
+        ],
+      });
+    }
+  }, 60000);
+
+  it('🔴 rakip günleri = geçmiş günler + bugün; ters gün SAYILMAZ; satırsız gün SAYILMAZ', async () => {
+    if (gecmisGunler === 0) {
+      console.warn('F25.8 testi: hafta başı — geçmiş gün yok, yalnız "bugün=1" doğrulanır');
+    }
+    const res = await tahta(C);
+    expect(res.me!.above?.username).toBe(B.toLowerCase());
+    expect(res.me!.above?.rivalDays).toBe(gecmisGunler + 1);
+
+    // D için üstteki C; geçmişte C/D satırı yok ⇒ yalnız bugün.
+    const d = await tahta(D);
+    expect(d.me!.above?.rivalDays).toBe(1);
+  }, 60000);
+
+  it('🔒 rakiplik yönlüdür: geçmişte C, B\'nin ÖNÜNDEYSE o gün B\'nin rakip günü sayılmaz', async () => {
+    if (gecmisGunler < 1) return;
+    // En eski geçmiş günü tersine çevir: C 900 (B 400'ün önünde).
+    const gun = new Date(bugun - gecmisGunler * GUN);
+    await prisma.lfaLeaderboard.updateMany({
+      where: { userId: C, periodType: 'DAILY', periodStart: gun },
+      data: { bestScore: 900 },
+    });
+    const res = await tahta(C);
+    expect(res.me!.above?.rivalDays).toBe(gecmisGunler); // bir gün düştü
+  }, 60000);
+});
