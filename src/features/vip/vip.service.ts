@@ -120,6 +120,23 @@ export interface VipStatus {
   /** Mevcut tier bandında ilerleme (ladder bar) — season xpIntoTier deseni. */
   pointsIntoTier?: number;
   pointsForNextTier?: number;
+  /**
+   * İÇ-A10 (2026-09-04) — kademe merdiveni (vitrin). Eşik/ad/motif iOS'a
+   * ELLE yazılmaz; tek kaynak bu liste. Yalnız active:true kademeler
+   * (karanlık kademe "yakında" diye sızmaz), tier ARTAN. Bayrak kapalıyken
+   * alan yok. Kozmetik + stipend; id/active/createdAt taşınmaz.
+   */
+  tiers?: VipTierRow[];
+}
+
+/** Merdivenin bir basamağı — VipTierConfig'in vitrine açık alt kümesi. */
+export interface VipTierRow {
+  tier: number;
+  name: string;
+  minPoints: number;
+  frameMotif: string | null;
+  color: string | null;
+  monthlyStipendGold: number;
 }
 
 export async function getVipStatus(userId: string, now: Date = new Date()): Promise<VipStatus> {
@@ -132,13 +149,19 @@ export async function getVipStatus(userId: string, now: Date = new Date()): Prom
     select: { lifetimePoints: true, tier: true },
   });
 
-  const [current, next, activePerks] = await Promise.all([
+  const [current, next, activePerks, tiers] = await Promise.all([
     prisma.vipTierConfig.findUnique({ where: { tier: status.tier } }),
     prisma.vipTierConfig.findFirst({
       where: { active: true, tier: { gt: status.tier } },
       orderBy: { tier: 'asc' },
     }),
     hasActiveSubscription(userId, now),
+    // İÇ-A10 (2026-09-04) — merdiven: yalnız açık kademe, alttan üste.
+    prisma.vipTierConfig.findMany({
+      where: { active: true }, // merdiven: kapalı kademe sızmaz
+      orderBy: { tier: 'asc' }, // merdiven: alttan üste
+      select: { tier: true, name: true, minPoints: true, frameMotif: true, color: true, monthlyStipendGold: true },
+    }),
   ]);
 
   return {
@@ -155,6 +178,7 @@ export async function getVipStatus(userId: string, now: Date = new Date()): Prom
       : null,
     pointsIntoTier: Math.max(0, status.lifetimePoints - (current?.minPoints ?? 0)),
     pointsForNextTier: next ? Math.max(0, next.minPoints - (current?.minPoints ?? 0)) : 0,
+    tiers, // İÇ-A10 merdiven
   };
 }
 

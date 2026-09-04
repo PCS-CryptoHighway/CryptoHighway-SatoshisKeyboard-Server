@@ -35,6 +35,7 @@ import { HttpError } from '../../core/types/error';
 import { getProgress, recordActivity } from '../mission/mission.progress.service';
 import { assertLinkedAccount } from '../user/account-link.guard';
 import { directionOf } from '../leverage/sanitize-side';
+import { DAY_MS } from '../../utils/time';
 
 /**
  * ÇIKIŞ SINIRI 7/7 — daily market offer.
@@ -110,6 +111,13 @@ export interface TodayChallengeResponse {
   /// `getMarketOfferForDate` deterministik default üretir). iOS bu alanla
   /// "Take Today's Position" CTA'sını sayfada gösterir.
   marketOffer?: MarketOffer;
+  /// 2026-09-04 — HAFTALIK RAY (İÇ-A6). Bugünden SONRAKİ 6 UTC günü ve her
+  /// birinin modifier'ı. `getModifierForDate` `dayKey % 7` ile sabit haftalık
+  /// döngü kurar (7 modifier) ⇒ bugün + 6 = tam bir hafta, her gün farklı.
+  /// Ray bir TAKVİMDİR: herkese aynı, sunucu deterministik — tarih/ödül
+  /// vaadi değil. Opsiyonel: eski iOS istemcisi alanı yok sayar.
+  /// Nöbet: tests/daily-challenge/haftalik-ray.test.ts
+  upcoming?: Array<{ date: string; modifier: DailyChallengeModifier }>;
 }
 
 export interface UserChallengeStatus {
@@ -191,6 +199,11 @@ export const getTodayChallenge = async (): Promise<TodayChallengeResponse> => {
   const utcMidnightTomorrow = new Date(utcMidnightToday.getTime() + 24 * 60 * 60 * 1000);
 
   const modifier = getModifierForDate(utcMidnightToday);
+  // Haftalık ray: yarından itibaren 6 ARDIŞIK gün (bugünle 7 = tek döngü).
+  const upcoming = Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(utcMidnightToday.getTime() + (i + 1) * DAY_MS);
+    return { date: d.toISOString().slice(0, 10), modifier: getModifierForDate(d) };
+  });
   // Admin-managed offer (sticky). DB boşsa null → iOS fallback CTA.
   const marketOffer = await getCurrentMarketOffer();
 
@@ -206,6 +219,7 @@ export const getTodayChallenge = async (): Promise<TodayChallengeResponse> => {
     resetsAt: utcMidnightTomorrow.toISOString(),
     serverTime: now.toISOString(),
     marketOffer: marketOffer ?? undefined,
+    upcoming,
   };
 };
 

@@ -32,6 +32,13 @@ export interface LeaderboardListView {
 export interface SiraDurumu {
   rank: number;
   score: number;
+  /**
+   * İÇ-A4 (2026-09-04) — yalnız MARKET tahtasında: skor Decimal'dır
+   * (`avgPnlPercent`, ölçek 4). `score` yuvarlanmadan sayıya çevrilir; bu alan
+   * listenin `score` metniyle BİREBİR aynı dizedir — iki yüzey iki sayı
+   * anlatamaz. LFA/streak/mindleague'de gönderilmez (LFA Int sözleşmesi aynen).
+   */
+  scoreText?: string;
   above: {
     username: string;
     name: string | null;

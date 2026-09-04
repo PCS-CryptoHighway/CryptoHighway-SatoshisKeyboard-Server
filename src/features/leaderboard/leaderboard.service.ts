@@ -334,6 +334,12 @@ const getMarketLeaderboard = async (req: ListItemRequest) => {
     await decorateLeaderboardRows(result.data as DecoratableRow[]);
 
     logger.info('marketLeaderboard.get.success', { count: result.data.length });
+
+    // İÇ-A4 — kendi satırın: yalnız ilk sayfa + kimlikli çağrı (LFA emsali).
+    const ctx = getSecureContext();
+    if (!cursor && ctx?.userId) {
+      return { ...result, me: await marketSiram(ctx.userId, periodType, periodStart) };
+    }
     return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -620,6 +626,120 @@ export async function lfaSira(
   return { rank: ustSayisi + 1, score: ben.bestScore };
 }
 
+/**
+ * İÇ-A4 — KENDİ SATIRIN SABİT (2026-09-04): market · streak · mind league
+ * zarfına da `me` gelir. Oyuncu hangi sekmeye geçerse geçsin kendi sırasını
+ * ve skorunu görür; sayısız konum cümlesi bu üç tahtada bitiyor.
+ *
+ * LFA'nın `ustundekiInsan`ıyla AYNI sözleşme (rank · score · yalnız ilk sayfa
+ * + kimlikli çağrı · satır yoksa `null`), tek fark: `above` bu tahtalarda
+ * üretilmez (`null`) — hemen üstteki kişi ve çiğ tık farkı LFA'ya özgüdür.
+ * ⚠ İstemci `above == nil`i "zirvedesin" diye OKUMAMALI; `rank` ayırır.
+ *
+ * ═══ ÜÇ ÇİVİ (LFA emsaliyle birebir) ═══════════════════════════════════════
+ * ① SIRALAMA ANAHTARI LİSTEYLE AYNI — `*_LEADERBOARD_SORT_CFG` okunur,
+ *    DEĞİŞMEZ: market `avgPnlPercent↓ positionsCount↓ lastPositionClosedAt↑` ·
+ *    streak `currentStreak↓ longestStreak↓ userId↑` · mindleague
+ *    `mindScore↓ userId↑`. `/intel/leaderboard/streak#userRank` kasıtlı
+ *    KULLANILMADI: eşitlik formülü listeyle farklı, iki sıra anlatırdı.
+ * ② DIŞLAMA KÜMESİ LİSTEYLE AYNI — streak `getExcludedRewardUserIds`
+ *    (bot ∪ misafir): ne listede ne sayımda; dışlanan oyuncunun KENDİSİ de
+ *    tahtada değildir (`null`). Market/mindleague listesi kimseyi dışlamaz,
+ *    sayım da dışlamaz — aksi footer sırasını listeyle çeliştirirdi.
+ * ③ UYDURMA SIRA YOK — satır yoksa (streak'te seri 0'sa) `null`.
+ *
+ * Market skoru Decimal (ölçek 4): `score` yuvarlanmadan sayıya çevrilir,
+ * `scoreText` listenin `score` metniyle BİREBİR ([[feedback_olcek_sessiz_yuvarlar]]).
+ */
+async function marketSiram(
+  userId: string,
+  periodType: LeaderboardPeriodType,
+  periodStart: Date,
+): Promise<SiraDurumu | null> {
+  const ben = await prisma.marketLeaderboard.findUnique({
+    where: { userId_periodType_periodStart: { userId, periodType, periodStart } },
+    select: { avgPnlPercent: true, positionsCount: true, lastPositionClosedAt: true },
+  });
+  if (!ben) return null;
+
+  const ustSayisi = await prisma.marketLeaderboard.count({
+    where: {
+      periodType,
+      periodStart,
+      userId: { not: userId },
+      OR: [
+        { avgPnlPercent: { gt: ben.avgPnlPercent } },
+        { avgPnlPercent: ben.avgPnlPercent, positionsCount: { gt: ben.positionsCount } },
+        // Üçüncü anahtar ASC; Postgres NULL'ı en SONA koyar — tarihi olmayan
+        // satırın üstünde, tarihi olan HER eşit satır vardır.
+        ben.lastPositionClosedAt
+          ? {
+              avgPnlPercent: ben.avgPnlPercent,
+              positionsCount: ben.positionsCount,
+              lastPositionClosedAt: { lt: ben.lastPositionClosedAt },
+            }
+          : {
+              avgPnlPercent: ben.avgPnlPercent,
+              positionsCount: ben.positionsCount,
+              lastPositionClosedAt: { not: null },
+            },
+      ],
+    },
+  });
+  return {
+    rank: ustSayisi + 1,
+    score: ben.avgPnlPercent.toNumber(),
+    scoreText: ben.avgPnlPercent.toString(),
+    above: null,
+  };
+}
+
+async function streakSiram(userId: string): Promise<SiraDurumu | null> {
+  const excluded = await getExcludedRewardUserIds();
+  // Liste bot/misafiri süzer: dışlananın satırı da sırası da YOKTUR.
+  if (excluded?.has(userId)) return null;
+
+  const ben = await prisma.userMissionProgress.findUnique({
+    where: { userId },
+    select: { currentStreak: true, longestStreak: true },
+  });
+  // Liste `currentStreak > 0` süzer: serisi olmayan tahtada değildir.
+  if (!ben || ben.currentStreak <= 0) return null;
+
+  const disari = excluded ? Array.from(excluded) : [];
+  const ustSayisi = await prisma.userMissionProgress.count({
+    where: {
+      currentStreak: { gt: 0 },
+      userId: { notIn: [userId, ...disari] },
+      OR: [
+        { currentStreak: { gt: ben.currentStreak } },
+        { currentStreak: ben.currentStreak, longestStreak: { gt: ben.longestStreak } },
+        { currentStreak: ben.currentStreak, longestStreak: ben.longestStreak, userId: { lt: userId } },
+      ],
+    },
+  });
+  return { rank: ustSayisi + 1, score: ben.currentStreak, above: null };
+}
+
+async function mindLeagueSiram(userId: string): Promise<SiraDurumu | null> {
+  const ben = await prisma.tmeState.findUnique({
+    where: { userId },
+    select: { mindScore: true },
+  });
+  if (!ben) return null;
+
+  const ustSayisi = await prisma.tmeState.count({
+    where: {
+      userId: { not: userId },
+      OR: [
+        { mindScore: { gt: ben.mindScore } },
+        { mindScore: ben.mindScore, userId: { lt: userId } },
+      ],
+    },
+  });
+  return { rank: ustSayisi + 1, score: ben.mindScore, above: null };
+}
+
 /** Listeyle AYNI sıralama anahtarı: `a`, `b`nin ÖNÜNDE mi. */
 function ondeMi(
   a: { bestScore: number; mr: number; bestScoredAt: Date | null },
@@ -818,6 +938,12 @@ const getStreakBoardLeaderboard = async (req: ListItemRequest) => {
     await decorateLeaderboardRows(result.data as DecoratableRow[]);
 
     logger.info('streakLeaderboard.get.success', { count: result.data.length });
+
+    // İÇ-A4 — kendi satırın: yalnız ilk sayfa + kimlikli çağrı (LFA emsali).
+    const ctx = getSecureContext();
+    if (!cursor && ctx?.userId) {
+      return { ...result, me: await streakSiram(ctx.userId) };
+    }
     return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -877,6 +1003,12 @@ const getTmeLeaderboard = async (req: ListItemRequest) => {
     await decorateLeaderboardRows(result.data as DecoratableRow[]);
 
     logger.info('tmeLeaderboard.get.success', { count: result.data.length });
+
+    // İÇ-A4 — kendi satırın: yalnız ilk sayfa + kimlikli çağrı (LFA emsali).
+    const ctx = getSecureContext();
+    if (!cursor && ctx?.userId) {
+      return { ...result, me: await mindLeagueSiram(ctx.userId) };
+    }
     return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;
