@@ -460,3 +460,15 @@ Yan ders (alet): `cd` bir Bash çağrısında kalıcıdır — strings_doctor i�
 iOS deposuna gitti (zararsız, ama "sunucu push edildi" sanabilirdim; `rev-list` hatası yakaladı). Kural: repo komutları
 daima `-C <mutlak yol>` ile.
 
+## 3.14 · Karne bir dosya değil, bir alettir (F0.1, 2026-09-04)
+
+31 Ağustos'ta beş tablonun sayıları plana elle yazılmıştı; dört gün sonra ikisi bayattı (envanter sayaçları hizalanmış, talep
+formülü 72'ye toplanıyordu) ve "784 binin ne kadarı oyunda" sorusu yine cevapsızdı — TALEP-27'nin beşinci tekrarı. Ders: sayı
+taşıyan her belge kaynaktan TÜRETİLMELİ (karne.py), üretildiği anda bayatlık ölçülebilmeli (--kontrol) ve aletin kendisi
+kendini sınamalı (--mutasyon). Üç lens 430k token okudu; sayıların çoğu plandakiyle aynı çıktı ama üç yerde "sayaç ≠ gövde"
+vardı (471 açık → 427; READER 206 → 19; 21·41·10 → 75). Ham sayı yine ortamı sormadan okunmuştu ([[feedback-ham-sayi-yaniltir]]).
+
+İkinci ders: kendi aletimiz de bayat mühür üretiyor — damgala ölçüm saatini yazıp sonra commit atınca KAPI-5 kendi kendini
+kızartıyor (0.15); KAPI-4 'KANITLI·KOD İNMİŞ' satırlarını görmüyor (0.16). Kapı yazan, kapının kendi kör noktasını da
+ölçmeli; aksi hâlde 🟢 bir süs olur.
+

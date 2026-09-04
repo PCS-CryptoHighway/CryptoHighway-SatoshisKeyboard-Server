@@ -4,6 +4,35 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-04 · "ilerle" (⑩) — "784 binin ne kadarı oyunda?" — karne çıktı, sayılar tek komutla yeniden üretiliyor
+
+**Sorun:** 31 Ağustos'ta sordun: *"784 bin kelimelik mesajlardan bu oyunun içinde eksik yok mu, geçiştiriyor musun?"*
+Cevap o gün plana elle yazılmıştı; hiçbir yerde bütün hâlde durmuyordu ve 4 gün sonra bayatlamıştı (TALEP-27:
+"değişen bir şey göremiyorum" — beşinci kez).
+
+**Yaptığım:** Bir alet (`tools/plan/karne.py`): beş tabloyu kaynak dosyalardan hesaplıyor, elle sayı yok; kendini sınayan
+5 kontrol + 3 dış mutasyon (aleti bilerek bozunca kırmızı yanıyor). Çıktı `KARNE.md`, ve senin için okunur bir sayfa:
+https://claude.ai/code/artifact/0ad332f5-b07f-4d96-bd6d-734beab51940
+
+**Karne (4 Eylül 16:45):**
+- **Anayasa** (senin mesajlarından çıkarılan 3.691 kural): **468'i denetlendi (%12)**, 54'ünün kapısı (nöbet/test) var.
+  Denetim yalnız üç bantta (ekonomi, uyum, güvenlik); süreç/teknik/doktrin/dil/görsel/skill hükmü hiç açılmadı. Kritik ve kapısız 19.
+- **Envanter** (966 kalem): "açık" listesinde 471 görünüyor ama **427'si gerçekten açık** (44'ü kapanmış, listede unutulmuş).
+  "Sende bekliyor" görünen 206 kalemin **yalnız 19'u gerçekten sende**; 92'si TME bloklu, gerisi bende ya da ölçümle kapanmış.
+- **75 talebin** (kendi cümlelerin): 21 kapandı · 41 daimî yürüyor · 3 somut yürüyor · 7 askıda · **3 kırmızı**
+  (120 fps · kasma · "değişen bir şey göremiyorum"). Planın "21·41·10=72" formülü 3 talebi düşürüyordu; artık 75'e toplanıyor.
+- **Derinlik:** referans oyunun 228 ekranında 3.538 adlandırılmış nesne (ekran başına 15,5); bizde 83 (19 Ağustos sayımı;
+  bugün yeniden ölçülmedi). 16 içerik kalemi kazanım kanalına bağlı, 228 ekranın 32'sine dokunuyor. 228×131 çaprazı hâlâ boş.
+- **Para (canlı, salt okuma):** 93 hesap (62 misafir · 31 kayıtlı) · 15 hediye abonelik aktif · 1 ödemeli abonelik dolmuş ·
+  **gerçek gelir $0 · MRR $0 · canlı ödeyen 0** · 4 sandbox satın alma ($20,96) · erken ödül 18/10.000.
+  Abonelikte sandbox/canlı ayrımı yok — "ödemeli" tek satırın gerçek para olduğu kanıtlanamıyor (yeni kalem 0.18).
+
+**Kısa cevap:** senden gelenin büyük kısmı KURAL olarak yazılı ama **yüzde 88'i hiç denetlenmedi**; oyunun içinde olan kısım
+yukarıdaki sayılarla ölçülü; para tarafı sıfır çünkü kurulum terimi sıfır (inceleme). Karne her koşuda kendini yeniler;
+"değişen bir şey göremiyorum" dersen artık sayıya bakarız.
+
+**Sırada:** ⑪ F1.1→1.10 görünürlük (oyuncunun görmediği raflar) — yeni hat, "ilerle" dersen.
+
 ## 2026-09-04 · "ilerle" (⑨) — ön kayıt formunu uygulamaya KOYMADIM (neden), onun yerine paylaşım + kapı koydum
 
 **Ne vardı:** Plan *"ön kayıt formu: sunucu hazır, eksik olan bir form; uygulamada 0 çağrı"* diyordu — kurulum getiren
