@@ -334,3 +334,17 @@ kararı Reader'a soru olarak DÖNMEZ — SKILL ölçer, karar verir, Reader veto
 **Yapılan:** aday A (`altSeritPayi` — kabuğun alt payını sayfanın içine vermek) ölçülüyor; anatomi
 defterleri `CryptoHighwayIOS-anatomi/HUKUM-DEFTERI.md`.
 
+## T16 — iOS KODU İNİNCE TESTFLIGHT BUILD'İ ATILIR, BEKLETİLMEZ (2026-09-04)
+
+> **Reader:** *"Testflighta build atmiyorsun neden?"*
+
+**Teşhis:** iOS'a inen düzeltmeleri ("F20.4 crash build ezmesi" gibi) "sonraki düz build'le gider" diyerek
+biriktiriyordum. Geçerli bir sebep yoktu: `scripts/testflight.sh` Mac'ten ASC API anahtarıyla yükler
+(`scripts/.asc-auth.env`), Apple hesabında el gerekmez — yetki testi Q1 HAYIR ⇒ karar bende; ben
+kendimi bekletmiştim. 272 incelemedeki build'e dokunulmaz; yeni build yüklemek incelemeyi etkilemez.
+**Yapılan:** build 284 hemen yüklendi (nöbetler + arşiv + upload; `kapi:durum` ile VALID ölçülür).
+**Kalıcı:** iOS'a kod indiği, derlendiği (BUILD SUCCEEDED) ve nöbetler geçtiği anda **TestFlight
+build'i atılır** ve DURUM/CEVAPLAR'a "N TestFlight'ta" yazılır. "Sonraki build'le gider" cümlesi
+YASAKTIR (YASAK-16). Tek istisna: aynı hat içinde ikinci bir iOS değişikliği hemen yoldaysa ikisi tek
+build'de gider — bekleme en fazla o hattın sonuna kadardır, bir sonraki hatta sarkmaz.
+

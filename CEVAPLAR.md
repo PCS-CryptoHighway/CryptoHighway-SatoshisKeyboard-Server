@@ -4,6 +4,21 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-04 · "Testflighta build atmiyorsun neden?" — geçerli bir sebebim yoktu; 284 yükleniyor, kural deftere işlendi
+
+**Dürüst cevap:** Sebep yoktu, alışkanlıktı. Yükleme betiği (`testflight.sh`) Mac'ten, ASC anahtarıyla çalışıyor —
+Apple hesabında senin elin gerekmiyor, yani yetki bende. Ben "sonraki düz build'le gider" diye telefon değişikliklerini
+biriktiriyordum (F11.14 deneme yazısı 283'e girdi; bugünkü çöküş-build düzeltmesi 283'e girmedi). Kimse "biriktir"
+dememişti; ben ihtiyatlı davranıp seni bekletmiş oldum. 272 incelemedeki build'e dokunulmuyor; yeni build yüklemek
+incelemeyi etkilemiyor.
+
+**Şimdi:** build **284** yükleniyor (nöbetler → arşiv → yükleme; bittiğinde `kapi:durum` ile VALID'i ölçerim).
+İçinde: çöküş kaydında gerçek build numarası (13 çöküşün build'i artık okunur), 283'teki her şey.
+
+**Kural (deftere işledim, T16):** telefon kodu inip derlendiği ve nöbetler geçtiği anda TestFlight build'i ATILIR;
+"sonraki build'le gider" diye bekletilmez. Tek istisna: aynı saatte ikinci bir telefon değişikliği yoldaysa ikisi
+tek build'de gider (numara israfı değil, bekleme süresi ölçütü: en fazla o hattın sonu).
+
 ## 2026-09-04 · "ilerle" (⑦) — "oyun çöküyor mu?" sorusunun aleti yoktu deniyordu; vardı ve ilk gerçek cevabı verdi
 
 **Ne vardı:** Plan *"çöküş altyapısı sıfır, kaçta kaç oturum sağ bitiyor bilinmiyor"* diyordu (6 Ağustos tespiti).

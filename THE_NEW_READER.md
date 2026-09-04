@@ -428,3 +428,11 @@ kaynak yazıyorsa hangisinin kazandığını ölç ([[feedback-var-olmak-anlamli
 düzeltmesinden habersizdi (aynı kalıp F20.1'de LONG_SHORT_INVERSION.md). Kural: bir iddiayı kapatan commit, iddianın yazıldığı
 dosyaya da damga vurur; aksi hâlde bayat mühür yeni tur açtırır.
 
+## 3.11 · "Sonraki build'le gider" bir erteleme cümlesiydi (T16, 2026-09-04)
+
+Reader sordu: *"Testflighta build atmiyorsun neden?"* Cevabım "sebep yoktu" olmak zorundaydı. Yetki testini kendi
+işime uygulamamıştım: yükleme betiği Mac'te, anahtar diskte, Apple'da el gerekmiyor — Q1 HAYIR, karar bende. Buna rağmen
+"ihtiyat" diye iOS değişikliklerini biriktirdim; bu, Reader'ın telefonunda düzeltmeyi GÖRMESİNİ geciktirmekten başka bir
+şey değildi (Erteleme Yok kuralı: TODO/yarım iş yasak — "sonraki build" de bir TODO'dur). Kural artık T16: inen iOS kodu
+derlendi + nöbet geçti ⇒ build atılır, aynı turda. Ölçüsü DURUM satırındaki "N TestFlight'ta".
+
