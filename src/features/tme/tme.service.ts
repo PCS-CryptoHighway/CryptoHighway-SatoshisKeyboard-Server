@@ -313,17 +313,27 @@ async function ensureTmeState(userId: string, now: Date): Promise<StateRow> {
 
   const anchor = anchorHourFromFirstMovement(now);
   const dayKey = windowStartFor(now, anchor);
-  const created = await prisma.tmeState.upsert({
-    where: { userId },
-    update: {},
-    create: {
-      userId,
-      dayAnchorHourUtc: anchor,
-      currentDayKeyUtc: dayKey,
-      nextRollAt: new Date(dayKey.getTime() + DAY_MS),
-    },
+  // 🔴 İLK TİCK YARIŞI (2026-09-04, deploy kapısında yakalandı): burası
+  // `upsert` idi. Prisma'nın upsert'i eşzamanlı İLK oluşturmada tekillik
+  // hatası (P2002) fırlatabilir; `tickTme` her hatayı `tme.tick_failed` ile
+  // YUTTUĞU için oyuncunun ilk hareketleri SESSİZCE kayboluyordu — tam süit
+  // yükünde T7 "10 paralel tick" 7 saydı, tek başına 10 (kararsız test =
+  // sinyal). Kardeş `ensureTmeDay` doğru deseni taşıyordu: `createMany
+  // skipDuplicates` (Postgres ON CONFLICT DO NOTHING — yarışsız) + oku.
+  await prisma.tmeState.createMany({
+    data: [
+      {
+        userId,
+        dayAnchorHourUtc: anchor,
+        currentDayKeyUtc: dayKey,
+        nextRollAt: new Date(dayKey.getTime() + DAY_MS),
+      },
+    ],
+    skipDuplicates: true,
   });
-  return created as StateRow;
+  const row = await prisma.tmeState.findUnique({ where: { userId } });
+  if (!row) throw new Error('tme.ensureTmeState: row missing after create');
+  return row as StateRow;
 }
 
 /**
