@@ -383,6 +383,12 @@ almıyor, kök neden bulunamadı" yazıyordu. 29 derle-koş turu (m0 · E2-E26 �
    SKILL, Reader veto) ve T13 (kapı tek kelime) bunu yasaklıyor; denetim yakaladı,
    cevap düzeltildi: ikisini de koruyan kabuk çözümü önce ÖLÇÜLÜR.
 
+Ek (13:xx, 7.20): üç aday tek değişkenle — pay sayfaya (geometri düzeldi, dokunuş düzelmedi) ·
+UIKit kalkan (düzelmedi) · **şerit dikey kardeş** (düzeldi, 8/8). Ders: `safeAreaInset` bir
+görünümün ÇERÇEVESİNİ kısaltmaz, yalnız güvenli alanını daraltır; UIKit hit-test çerçeveye bakar.
+"Sayfayı kısalt" demek istiyorsan kardeş yap. Ve: Reader'ın *"Sen yapabilirsin."* sözü bir hüküm —
+karar bana devredildi, ölçerek verdim, veto onda.
+
 Bedel: ~2,5 saat (09:09-11:30), 29 tur + 2 mutasyon. Kazanç: 7 testten 6'sı + alet kontrolü
 yeşil, üç kök neden kodda adıyla, iki dokunulmazın çatışması (7.20) ölçülmüş hâliyle defterde. Bir dahaki sefere
 ilk turda yapacağım şey: iz koyup tuşun handler'a ULAŞIP ULAŞMADIĞINI

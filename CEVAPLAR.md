@@ -4,6 +4,31 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-04 · "Sen yapabilirsin." — tek tuş ODA'da da çalışıyor; yeri değişmedi, oyunun tuşlarına dokunulmadı
+
+**Hükmün:** *"Sen yapabilirsin."* → kararı ben verdim, ölçerek. Veto hakkın duruyor.
+
+**Sorun neydi:** ODA'da tek tuş (madalyon), oyunun TAP tuşunun tam üstündeydi ve dokunuşu oyun
+alıyordu. Dünkü teşhisim yanlıştı ("oyunun dokunuş yüzeyi kazanıyor" demiştim); bugün ölçtüm:
+kabuğun madalyon için ayırdığı pay, oyunun sayfasına hiç ulaşmıyordu — sayfa ekranın en altına
+kadar uzuyor, tuş satırı madalyonun altına iniyordu.
+
+**Ne denedim (her seferinde tek şey):**
+1. Payı sayfanın içine verdim → oyunun tuşları yukarı çıktı, örtüşme bitti; ama dokunuş yine
+   madalyona ulaşmadı (altta oyunun tam-ekran dokunuş katmanı kalıyordu).
+2. Madalyonun üstüne görünmez bir dokunuş kalkanı koydum → yine ulaşmadı.
+3. **Şeridi sayfanın altında gerçek bir kardeş yaptım** (sayfa şeridin üstünde bitiyor) → çalıştı.
+
+**Sonuç:** 7 parmak testinin **7'si + alet kontrolü YEŞİL** (dün 6'ydı). Madalyon her ekranda
+tam aynı yerde (tuvalin "aynı yer" kuralı korundu); oyunun mekaniğine ve tuşlarına dokunulmadı.
+İki bozma testi: şeridi yeniden üst katman yapınca ve şeridi sayfanın üstüne bindirince test
+kırmızıya döndü, geri alınca yeşile.
+
+**Neye dokunmadım:** LFA mekaniği/tap alanı · oda gövdeleri · canlı uygulama · `main` · sunucu.
+**Para bağı:** harcama (prototip). Anatomi hattı bloke değil artık.
+**Sıradaki hat ⑥** (TP/SL bayat damgası) "ilerle" bekliyor; anatominin içi (giriş penceresi,
+nöbet, EV kökü) o hat açılınca.
+
 ## 2026-09-04 · "ilerle" (② anatomi) — test odasındaki şeritlerin tuşları neden ölüydü: ÜÇ sebep bulundu, ikisi kapandı, biri bende (yerleşim kararı, ölçümle)
 
 **Ne görüyordun:** yeni ekran düzeni prototipinde (anatomi) üst/alt şeritlerdeki tuşlara
