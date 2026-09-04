@@ -141,7 +141,8 @@ def oku_indeks(path):
             fazlar[faz]["kaynak"] = l.split(":", 1)[1].strip(); continue
         if not l.startswith("| ") or l.startswith("|---"):
             continue
-        h = [c.strip() for c in l.strip().strip("|").split("|")]
+        # `\|` hücre içi kaçış: split onu sütun sanıyordu (00-INDEKS 20.15 → sahte "STOP_LOSS`" kovası, 2026-09-04).
+        h = [c.strip().replace("\u00a6", "|") for c in l.replace("\\|", "\u00a6").strip().strip("|").split("|")]
         if bolum == 1 and re.match(r"^\d+\.\d+$", h[0]) and len(h) >= 5:
             altfaz.append({"id": h[0], "ad": h[1], "durum": h[2], "kanit": h[3], "kaynak": h[4], "faz": faz})
         elif bolum == 3 and h[0].startswith("PK-") and len(h) >= 7:
