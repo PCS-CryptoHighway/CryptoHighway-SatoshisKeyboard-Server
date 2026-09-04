@@ -47,8 +47,8 @@ açınca tek seferlik tören oynuyor (mevcut tören yolu; ilk açılış taban s
 kutlanmaz).
 
 **Sıralama hattı (F25) kod olarak tamam.** Bunların gerçek kanıtı senin oynamandan çıkacak: yarın gece
-03:05'ten sonra bildirim/defter okunacak, cihaz kareleri de günlük koşundan. TestFlight'a düz build 283
-gidiyor (deneme yazısı + üstündeki insan + geçilme + rakip + mühürler). Sonraki hat (ana ekran anatomisi,
+03:05'ten sonra bildirim/defter okunacak, cihaz kareleri de günlük koşundan. **283 TestFlight'ta** (VALID,
+07:1x): deneme yazısı + üstündeki insan + geçilme + rakip + mühürler. Sonraki hat (ana ekran anatomisi,
 F7.1) yeni bir iş kolu — sen "ilerle" deyince.
 
 ---
