@@ -8,6 +8,7 @@ import { resolvePeriodDates } from "../utils/time";
 import type { LeaderboardPeriodType } from "@prisma/client";
 import { NotificationTopic } from "@prisma/client";
 import { sendNotificationEvent } from "../features/notification/notification.queue";
+import { periyotEtiketi } from "../features/leaderboard/reward/periyot-etiketi";
 
 /**
  * Bu worker'ın dağıtım defterindeki kimliği. `LeaderboardRewardDistribution`
@@ -295,7 +296,9 @@ async function processLeaderboardRewards(
                 templateKey: 'leaderboard_reward',
                 data: {
                     rank: String(rank),
-                    period,
+                    // F25.13: `'Daily'` literali TEK dildi; artık yerel haritası,
+                    // teslim cihazın diline göre çözer (TR "GÜNLÜK" / EN "DAILY").
+                    period: periyotEtiketi(periodType),
                     itemName: verilen.ad,
                     tierName: verilen.tier,
                 },
@@ -310,8 +313,12 @@ async function processLeaderboardRewards(
         }
 
         // ── HİÇBİR ŞEY TESLİM EDİLEMEDİYSE: defteri COMPLETED yazma, anahtarı SİLME.
+        // F25.12: `meta` artık KİMİN sıralandığını da sayar (totalUsers · excluded) —
+        // 08-28/29 satırları yalnız `{rewarded:0}` taşıdığı için geçmiş ÖLÇÜLEMEZ
+        // kalmıştı; ileride "sıralanan var, ödül yok" sorusu defterden okunur.
+        const sayim = { totalUsers: rawRankedUserIds.length, excluded: skippedBots };
         if (rewarded === 0 && failedUserIds.length > 0) {
-            await yazDefter(periodType, periodStart, 'FAILED', { rewarded, failedUserIds });
+            await yazDefter(periodType, periodStart, 'FAILED', { rewarded, failedUserIds, ...sayim });
             logger.error('[LFA Reward] TEK BİR ödül bile verilemedi — sıralama KORUNDU, dönem FAILED', {
                 period,
                 denenen: failedUserIds.length,
@@ -322,7 +329,7 @@ async function processLeaderboardRewards(
         const durum = failedUserIds.length > 0 ? 'COMPLETED_WITH_ERRORS' : 'COMPLETED';
         // ⚠ DEFTER `del`DEN ÖNCE — sıra tersine çevrilirse "bu dönem işlendi mi"
         // sorusunun cevabı kaybolur ve ertesi gün çift dağıtım riski doğar.
-        await yazDefter(periodType, periodStart, durum, { rewarded, failedUserIds });
+        await yazDefter(periodType, periodStart, durum, { rewarded, failedUserIds, ...sayim });
 
         // Reset the leaderboard
         let reset = false;
@@ -338,7 +345,7 @@ async function processLeaderboardRewards(
                 leaderboardKey,
                 err,
             });
-            await yazDefter(periodType, periodStart, durum, { rewarded, failedUserIds, resetFailed: true });
+            await yazDefter(periodType, periodStart, durum, { rewarded, failedUserIds, ...sayim, resetFailed: true });
         }
 
         logger.info(

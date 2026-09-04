@@ -2,6 +2,7 @@ import { Queue } from 'bullmq';
 import { NotificationTopic } from '@prisma/client';
 import { bullmqConnection } from '../../core/config/bullmq';
 import logger from '../../core/config/logger';
+import type { SablonVerisi } from './render-string';
 
 export const NOTIFICATION_QUEUE_NAME = 'notification-event-queue';
 
@@ -9,7 +10,8 @@ export type NotificationEventPayload = {
   userId: string;
   topic: NotificationTopic;
   templateKey: string;
-  data?: Record<string, string>;
+  /** Dize ya da yerel haritası — teslimde cihazın diline göre çözülür (F25.13). */
+  data?: SablonVerisi;
   titleOverride?: string;
   bodyOverride?: string;
   deepLinkOverride?: string;

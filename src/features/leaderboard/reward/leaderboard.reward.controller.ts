@@ -13,9 +13,10 @@ import {
   distributeLeaderboardRewards,
   getAllRewardConfigs,
   listLeaderboardRewardDistributions,
+  itemAdlari,
 } from './leaderboard.reward.service';
 import { LeaderboardPeriodType } from '@prisma/client';
-import { odulOzeti } from './odul-ozeti';
+import { odulOzeti, odulItemKodlari } from './odul-ozeti';
 
 /**
  * Creates a new reward configuration for a leaderboard and period.
@@ -193,6 +194,11 @@ export async function getRewardPreviewHandler(req: AuthRequest, res: Response, n
       });
     }
 
+    // 🔴 F25.14 (2026-09-04): önizleme "1 APS_MASTER" basıyordu — iç kod, ad
+    // değil. Tüm kademelerin kodları TEK sorguyla ada çevrilir (kademe başına
+    // sorgu değil); bulunamayan kod görünür kalır ve `itemAdlari` loglar.
+    const adlar = await itemAdlari(config.tiers.flatMap(t => odulItemKodlari(t.rewards)));
+
     return res.status(200).json({
       data: {
         leaderboardId,
@@ -203,7 +209,7 @@ export async function getRewardPreviewHandler(req: AuthRequest, res: Response, n
         tiers: config.tiers.map(t => ({
           minRank: t.minRank,
           maxRank: t.maxRank,
-          summary: odulOzeti(t.rewards),
+          summary: odulOzeti(t.rewards, adlar),
           rewards: t.rewards,
         })),
       },

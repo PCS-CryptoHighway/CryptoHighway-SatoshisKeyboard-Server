@@ -4,12 +4,14 @@ import { getActiveDeviceTokensByUserId } from './device/device.service';
 import { getNotificationTemplateByKey, getRenderedTemplateMap } from './template/template.service';
 import logger from '../../core/config/logger';
 import { createManyDeliveries } from './delivery/delivery.service';
+import { renderString, veriyiDuzlestir, type SablonVerisi } from './render-string';
 
 export type SendNotificationPayload = {
   userId: string;
   topic: NotificationTopic;
   templateKey: string;
-  data?: Record<string, string>;
+  /** Dize ya da yerel haritası (`{ 'tr-TR': …, 'en-US': … }`) — bkz. `render-string.ts`. */
+  data?: SablonVerisi;
   titleOverride?: string;
   bodyOverride?: string;
   deepLinkOverride?: string;
@@ -46,9 +48,10 @@ export const sendNotification = async (payload: SendNotificationPayload) => {
           topic,
           locale: device.locale,
           timezone: device.timezone,
-          title: renderString(titleRaw, data),
-          body: renderString(bodyRaw, data),
-          dataJson: { ...(content.dataJson as object), ...data },
+          // F25.13: değişkenler CİHAZIN diline göre çözülür (`{{period}}` yerel haritası).
+          title: renderString(titleRaw, data, device.locale),
+          body: renderString(bodyRaw, data, device.locale),
+          dataJson: { ...(content.dataJson as object), ...veriyiDuzlestir(data, device.locale) },
           deepLink: payload.deepLinkOverride ?? content.deepLink,
           imageUrl: payload.imageUrlOverride ?? content.imageUrl,
           sound: content.sound,
@@ -70,9 +73,9 @@ export const sendNotification = async (payload: SendNotificationPayload) => {
           topic,
           locale: defaultLocale,
           timezone: 'Europe/Istanbul',
-          title: renderString(titleRaw, data),
-          body: renderString(bodyRaw, data),
-          dataJson: { ...(content.dataJson as object), ...data },
+          title: renderString(titleRaw, data, defaultLocale),
+          body: renderString(bodyRaw, data, defaultLocale),
+          dataJson: { ...(content.dataJson as object), ...veriyiDuzlestir(data, defaultLocale) },
           deepLink: payload.deepLinkOverride ?? content.deepLink,
           imageUrl: payload.imageUrlOverride ?? content.imageUrl,
           sound: content.sound,
@@ -89,6 +92,4 @@ export const sendNotification = async (payload: SendNotificationPayload) => {
   }
 };
 
-const renderString = (template: string, data: Record<string, string>): string => {
-  return template.replace(/\{\{(\w+)\}\}/g, (_, key) => data[key] || '');
-};
+// `renderString` artık `./render-string.ts`te — saf, yerel-duyarlı, testli (F25.13).

@@ -228,16 +228,26 @@ export const getRenderedTemplateMap = async (
     return undefined;
   };
 
+  // 🔴 F25.15 (2026-09-04) — VARYANT BOŞSA ŞABLON VARSAYILANINA DÜŞÜLÜR.
+  //
+  // Ölçüldü: `leaderboard_reward` şablonunun satırına `deepLink=/inventory`
+  // yazıldı; ilk gerçek bildirim `deepLink: null` ile çıktı. Sebep: teslim
+  // burada VARYANTIN alanını okuyordu ve varyant satırında deepLink boştu.
+  // Şablon-seviyesi değer hiçbir cihaza ulaşmıyordu — götürmeyen bildirim
+  // bir çıkmazdır (alert sözleşmesinin kardeşi: "en az bir ilerleten
+  // aksiyon"). Kural: varyantın DOLU alanı kazanır; boşsa şablonunki.
+  // Başlık/gövde varyantta daima dolu (zorunlu sütun) — merdiven yalnız
+  // isteğe bağlı alanlarda çalışır.
   for (const locale of locales) {
     const variant = resolveVariant(locale);
     if (variant) {
       contentMap.set(locale, {
         title: variant.title,
         body: variant.body,
-        dataJson: variant.data,
-        deepLink: variant.deepLink,
-        imageUrl: variant.imageUrl,
-        sound: variant.sound,
+        dataJson: variant.data ?? template.data,
+        deepLink: variant.deepLink ?? template.deepLink,
+        imageUrl: variant.imageUrl ?? template.imageUrl,
+        sound: variant.sound ?? template.sound,
       });
     } else {
       contentMap.set(locale, defaultContent);

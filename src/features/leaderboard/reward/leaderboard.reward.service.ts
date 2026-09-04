@@ -8,7 +8,36 @@ import { resolvePeriodDates } from '../../../utils/time';
 import { sendNotificationEvent } from '../../notification/notification.queue';
 import { withoutBots } from '../../bots/bot.identity';
 import { getExcludedRewardUserIds } from '../../user/account-link.guard';
-import { odulOzeti } from './odul-ozeti';
+import { odulOzeti, odulItemKodlari } from './odul-ozeti';
+import { periyotEtiketi } from './periyot-etiketi';
+
+/**
+ * 🔴 F25.14 — ödül kodlarını OYUNCU ADINA çevirir (`Item.name`, [K] tek dil).
+ *
+ * İlk gerçek bildirim (2026-09-04) *"#1-1 · APS_MASTER is in your inventory."*
+ * dedi; önizleme de *"1 APS_MASTER"* basıyordu. `odulOzeti` saf kalır; adı
+ * BURASI getirir — çağıran kaç kademe varsa kodları toplar, TEK sorgu atar
+ * (kademe başına sorgu değil: N+1 dersi).
+ *
+ * ⚠ Bulunamayan kod SESSİZ DÜŞMEZ: haritada olmaz → `odulOzeti` kodu basar
+ * (görünür kalır) ve burada `warn` yazılır. Boş harita hüküm değildir;
+ * operasyon "ad yok" ile "sorgu yok"u ayırt edebilsin.
+ */
+export async function itemAdlari(kodlar: Iterable<string>): Promise<Map<string, string>> {
+  const istenen = [...new Set(kodlar)].filter(k => typeof k === 'string' && k.length > 0);
+  const harita = new Map<string, string>();
+  if (istenen.length === 0) return harita;
+  const satirlar = await prisma.item.findMany({
+    where: { itemCode: { in: istenen } },
+    select: { itemCode: true, name: true },
+  });
+  for (const s of satirlar) if (s.name && s.name.trim()) harita.set(s.itemCode, s.name);
+  const eksik = istenen.filter(k => !harita.has(k));
+  if (eksik.length > 0) {
+    logger.warn('leaderboard.reward.item_name_missing', { eksik });
+  }
+  return harita;
+}
 
 /**
  * Creates a new Reward Config with validation to prevent duplicates.
@@ -449,6 +478,9 @@ export const distributeLeaderboardRewards = async (
     // kullanıcının hatası diğerlerini geri almaz).
     const failedUserIds: string[] = [];
 
+    // F25.14: bildirim gövdesi kod değil AD taşır — tüm kademeler için TEK sorgu.
+    const adlar = await itemAdlari(config.tiers.flatMap(t => odulItemKodlari(t.rewards)));
+
     for (const entry of results) {
       // Kısmi dağıtımın tekrarında YALNIZ daha önce başarısız olanlar denenir;
       // başarılı olanlara ikinci kez ödül verilmez.
@@ -482,8 +514,10 @@ export const distributeLeaderboardRewards = async (
             templateKey: 'leaderboard_reward',
             data: {
               rank: String(rank),
-              period: periodType,
-              itemName: odulOzeti(tier.rewards),
+              // F25.13: yerel haritası — cihaz TR ise "GÜNLÜK", EN ise "DAILY".
+              period: periyotEtiketi(periodType),
+              // F25.14: `Item.name` (kod değil).
+              itemName: odulOzeti(tier.rewards, adlar),
               tierName: `#${tier.minRank}-${tier.maxRank}`,
             },
           });

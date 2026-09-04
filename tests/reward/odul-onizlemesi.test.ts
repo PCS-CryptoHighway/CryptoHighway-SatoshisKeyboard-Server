@@ -91,10 +91,16 @@ describe('ÖDÜL ÖNİZLEMESİ · oyuncu ne kazanacağını görebilir', () => {
     expect(govde).not.toContain('configId');
   });
 
-  it('🔴 ÖDÜL OKUNUR — `odulOzeti` ile özetlenir', () => {
+  it('🔴 ÖDÜL OKUNUR — `odulOzeti` ile, AD HARİTASIYLA özetlenir (F25.14)', () => {
     const bas = CTRL.indexOf('export async function getRewardPreviewHandler');
     const govde = CTRL.slice(bas);
-    expect(govde).toMatch(/summary:\s*odulOzeti\(t\.rewards\)/);
+    // 09-04 ölçümü: önizleme "1 APS_MASTER" basıyordu — iç kod, ad değil.
+    // Harita TEK sorguyla, TÜM kademeler için gelir (kademe başına sorgu değil).
+    expect(govde).toMatch(/const adlar = await itemAdlari\(/);
+    expect(govde).toMatch(/config\.tiers\.flatMap\(t => odulItemKodlari\(t\.rewards\)\)/);
+    expect(govde).toMatch(/summary:\s*odulOzeti\(t\.rewards,\s*adlar\)/);
+    // Haritasız çağrı (ham kod yolu) GERİ GELMEZ.
+    expect(govde).not.toMatch(/summary:\s*odulOzeti\(t\.rewards\)/);
   });
 
   /**
