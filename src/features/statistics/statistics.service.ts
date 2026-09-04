@@ -3,7 +3,13 @@ import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import prisma from '../../core/config/db';
 import { resolveCurrentPeriod } from '../../utils/time';
-import { UserLeaderboardStatistics, PeriodBestRanks, AllTimeRankInfo } from './statistics.types';
+import {
+  UserLeaderboardStatistics,
+  PeriodBestRanks,
+  AllTimeRankInfo,
+  SealedRankEntry,
+} from './statistics.types';
+import { lfaSira } from '../leaderboard/leaderboard.service';
 
 export const getUserLeaderboardStatistics = async (
   title: string,
@@ -33,14 +39,73 @@ export const getUserLeaderboardStatistics = async (
 /* ---------------- LFA STATISTICS ---------------- */
 
 async function getLfaUserStatistics(userId: string): Promise<UserLeaderboardStatistics> {
-  const [daily, weekly, monthly, allTime] = await Promise.all([
+  const [daily, weekly, monthly, allTime, sealed] = await Promise.all([
     getLfaPastBestRanks(userId, 'DAILY'),
     getLfaPastBestRanks(userId, 'WEEKLY'),
     getLfaPastBestRanks(userId, 'MONTHLY'),
     getLfaAllTimeRankInfo(userId),
+    getLfaSealedRanks(userId),
   ]);
 
-  return { daily, weekly, monthly, allTime };
+  return { daily, weekly, monthly, allTime, sealed };
+}
+
+const MUHUR_SAYISI = 12;
+const KAPANAN_DONEMLER: LeaderboardPeriodType[] = ['DAILY', 'WEEKLY', 'MONTHLY'];
+
+/**
+ * 🆕 F25.9 — KAPANIŞ TÖRENİ: *sessiz DB yazımı bir kapanış değildir.*
+ *
+ * Gün/hafta/ay kapanınca sıra MÜHÜRLENİR ve profile tarihli düşer
+ * (*"Hafta 34 · #7 · mühürlendi"*). Mühür SUNUCUDAN: `LfaLeaderboard` satırı
+ * dönem kapanınca silinmez (yalnız Redis ZSET sıfırlanır) — sıra oradan, aynı
+ * anahtarla (`lfaSira`); mühür ANI ise ödül dağıtım defterinin `processedAt`ı
+ * (COMPLETED*). Defter satırı yoksa `sealedAt: null` — "mühür bekliyor";
+ * tarih UYDURULMAZ. Hiçbir SKU tarih basamaz; satın alınamaz.
+ */
+async function getLfaSealedRanks(userId: string): Promise<SealedRankEntry[]> {
+  // "Kapanmış" = dönem tipine göre GÜNCEL dönemin başlangıcından önce.
+  const kapaliKosulu = KAPANAN_DONEMLER.map(p => ({
+    periodType: p,
+    periodStart: { lt: resolveCurrentPeriod(p).periodStart },
+  }));
+  const kapananlar = await prisma.lfaLeaderboard.findMany({
+    where: { userId, OR: kapaliKosulu },
+    orderBy: { periodStart: 'desc' },
+    take: MUHUR_SAYISI,
+    select: { periodType: true, periodStart: true },
+  });
+  if (kapananlar.length === 0) return [];
+
+  const defter = await prisma.leaderboardRewardDistribution.findMany({
+    where: {
+      leaderboardId: 'lfa',
+      OR: kapananlar.map(k => ({ periodType: k.periodType, periodStart: k.periodStart })),
+    },
+    select: { periodType: true, periodStart: true, status: true, processedAt: true },
+  });
+  const muhurAni = new Map<string, Date>();
+  for (const d of defter) {
+    // Yalnız fiilen DAĞITILMIŞ dönem mühürlüdür; FAILED/SKIPPED/IN_PROGRESS mühür değildir.
+    if (d.status.startsWith('COMPLETED')) {
+      muhurAni.set(`${d.periodType}|${d.periodStart.toISOString()}`, d.processedAt);
+    }
+  }
+
+  const sonuc: SealedRankEntry[] = [];
+  for (const k of kapananlar) {
+    const sira = await lfaSira(userId, k.periodType, k.periodStart);
+    if (!sira) continue; // satır aynı sorguda bulundu; yarış hâlinde sessizce atla, uydurma
+    const an = muhurAni.get(`${k.periodType}|${k.periodStart.toISOString()}`);
+    sonuc.push({
+      periodType: k.periodType,
+      periodStart: k.periodStart.toISOString(),
+      rank: sira.rank,
+      score: String(sira.score),
+      sealedAt: an ? an.toISOString() : null,
+    });
+  }
+  return sonuc;
 }
 
 async function getLfaPastBestRanks(

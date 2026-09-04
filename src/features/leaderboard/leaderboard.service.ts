@@ -543,21 +543,7 @@ export async function ustundekiInsan(
   });
   if (!ben) return null;
 
-  const botIds = await getBotUserIds();
-  const disari = [userId, ...(botIds ? [...botIds] : [])];
-  // Listeyle AYNI sıralama anahtarı: benden ÜSTTE olanlar.
-  const ustumdekiler: Prisma.LfaLeaderboardWhereInput = {
-    periodType,
-    periodStart,
-    userId: { notIn: disari },
-    OR: [
-      { bestScore: { gt: ben.bestScore } },
-      { bestScore: ben.bestScore, mr: { gt: ben.mr } },
-      ...(ben.bestScoredAt
-        ? [{ bestScore: ben.bestScore, mr: ben.mr, bestScoredAt: { lt: ben.bestScoredAt } }]
-        : []),
-    ],
-  };
+  const ustumdekiler = await ustumdekilerWhere(userId, ben, periodType, periodStart);
   const [ustSayisi, hemenUst] = await Promise.all([
     prisma.lfaLeaderboard.count({ where: ustumdekiler }),
     // Üsttekilerin EN ALTI = hemen üstümdeki (sıralama anahtarının tersi).
@@ -583,6 +569,55 @@ export async function ustundekiInsan(
     };
   }
   return { rank: ustSayisi + 1, score: ben.bestScore, above };
+}
+
+/**
+ * Listeyle AYNI sıralama anahtarıyla "benden ÜSTTE olanlar" süzgeci
+ * (`bestScore DESC, mr DESC, bestScoredAt ASC`; botlar dışarıda). 25.6 canlı
+ * sırası, 25.9 mühürlü sırası ve istatistik geçmişi HEPSİ buradan geçer — üç
+ * yer üç farklı sıra anlatamaz ([[feedback_ikiz_ekran]]).
+ */
+async function ustumdekilerWhere(
+  userId: string,
+  ben: { bestScore: number; mr: number; bestScoredAt: Date | null },
+  periodType: LeaderboardPeriodType,
+  periodStart: Date,
+): Promise<Prisma.LfaLeaderboardWhereInput> {
+  const botIds = await getBotUserIds();
+  const disari = [userId, ...(botIds ? [...botIds] : [])];
+  return {
+    periodType,
+    periodStart,
+    userId: { notIn: disari },
+    OR: [
+      { bestScore: { gt: ben.bestScore } },
+      { bestScore: ben.bestScore, mr: { gt: ben.mr } },
+      ...(ben.bestScoredAt
+        ? [{ bestScore: ben.bestScore, mr: ben.mr, bestScoredAt: { lt: ben.bestScoredAt } }]
+        : []),
+    ],
+  };
+}
+
+/**
+ * 🆕 F25.9 — Bir dönemdeki (kapanmış ya da canlı) SIRAM: listeyle aynı anahtar,
+ * bot hariç. Satır yoksa `null` (uydurma sıra yok). İstatistik ve mühür bunu
+ * kullanır.
+ */
+export async function lfaSira(
+  userId: string,
+  periodType: LeaderboardPeriodType,
+  periodStart: Date,
+): Promise<{ rank: number; score: number } | null> {
+  const ben = await prisma.lfaLeaderboard.findUnique({
+    where: { userId_periodType_periodStart: { userId, periodType, periodStart } },
+    select: { bestScore: true, mr: true, bestScoredAt: true },
+  });
+  if (!ben) return null;
+  const ustSayisi = await prisma.lfaLeaderboard.count({
+    where: await ustumdekilerWhere(userId, ben, periodType, periodStart),
+  });
+  return { rank: ustSayisi + 1, score: ben.bestScore };
 }
 
 /** Listeyle AYNI sıralama anahtarı: `a`, `b`nin ÖNÜNDE mi. */
