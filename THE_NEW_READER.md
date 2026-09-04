@@ -472,3 +472,28 @@ vardı (471 açık → 427; READER 206 → 19; 21·41·10 → 75). Ham sayı yin
 kızartıyor (0.15); KAPI-4 'KANITLI·KOD İNMİŞ' satırlarını görmüyor (0.16). Kapı yazan, kapının kendi kör noktasını da
 ölçmeli; aksi hâlde 🟢 bir süs olur.
 
+
+## 3.15 · Defterin kendi scripti de bir yazar — kare ÖNCE okunur (F1, 2026-09-04)
+
+Görünürlük dalgasında 7 ajan 17 sözlük anahtarını JSON'a döktü; ben onları
+`Localizable.strings`e bir scriptle işledim. Script ters bölüyü kaçırırken
+`\n`yi de `\\n` yaptı — derleme geçti, `strings_doctor` geçti, 140 nöbet geçti;
+kusuru **ilk kare** gösterdi: alt başlıkta oyuncuya "\n" literali basılıyordu.
+Ders üç parça:
+- **Kanıt zinciri kapılardan geçen her şeyi doğrulamaz.** Doktor anahtar
+  eşliğini ölçer, nöbetler yasayı, derleme tipi — hiçbiri "oyuncu ne görüyor"u.
+  Onu yalnız kare görür; kare bu yüzden commit'ten ÖNCE okunur, sonra değil.
+- **Kendi aletim de yazardır.** Ajan çıktısını defterlemek için yazdığım
+  script'in kendi kusuru vardı; "ajan yazdı, ben yalnız aktardım" bir masumiyet
+  değil — aktaran da yazar sayılır ve aynı kapılardan geçer.
+- **"KAPI BULUNAMADI" mutasyon değil, eşlemedir.** Mutasyon koşucusu 9+7
+  reçeteyi "kapı yok" diye atladı; reçeteler tamdı, koşucunun dosya→test
+  tablosu eksikti. Kırmızı sayısı düşük çıkınca ilk soru "mutasyon zayıf mı"
+  değil "koşucu mutasyonu gerçekten koştu mu" olmalı ([[feedback_mutasyon_yesil_kalirsa]]'nın sıfırıncı sorusu).
+- **Deploy kapısı yük altında iki farklı yüzle düştü** (v8 çöküşü · süit
+  başında reset arızası) ve ikisi de HAT ⑪'in kodundan bağımsızdı; ama
+  "bağımsız" hükmü tek başına 3× koşu + saf-metin testinin de kırmızı olması
+  ölçülmeden verilmedi. Kararsız kapı gerçek regresyonu saklar (20.20 büyüdü).
+- **Sim'in görmediği kanıt için alet yapılır, kanıt eksiltilmez:** kaydırmanın
+  altı ve dokunuşun arkası için `-probeScroll`/`-probeTap` doğdu (DEBUG, oda
+  gövdelerine dokunmaz). "Kare alınamadı" bir gerekçe değil, bir alet eksiğidir.

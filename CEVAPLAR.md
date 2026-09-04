@@ -4,6 +4,30 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-05 · "ilerle" (⑪) — dolaptaki içerik vitrine çıktı; 287 TestFlight'ta
+
+**Ne istedin:** plan sırasındaki ⑪. hat — *"görünürlük: CODEX 41 silüet · quest ışınlanma · Live Events rafı · combo/streak merdiveni · VIP vitrini"*. 19 Ağustos'taki tezin: asıl açık içerik azlığı değil, **var olan içeriğin görünmemesi**. Bu tur yeni eşya yapmadı; dolapta olanı rafa koydu.
+
+**Oyuncu telefonda ne görecek (287, TestFlight'ta — işlenmesi birkaç dakika):**
+- **Envanter → CODEX:** artık ilk günden görünür. Sıfır eşyalı oyuncu bile 41 silüetin tamamını ve "LFA'da kazanılır ya da Terminal'de takas edilir" kapısını görür. Her set satırında yaldız sayacı var (★ 2/5 gibi): kaç eşyayı ustalaştırdığın.
+- **Sıralama:** ölü üç seçenek (Daily Challenge / Achievements / Wallet) menüden kalktı — oyuncu ne yaparsa yapsın dolmayan tahta kalmadı. Kendi satırın artık dört tahtada da sabit (LFA'ya ek Market · Streak · Mind League).
+- **Günlük Meydan Okuma:** "BU HAFTA" rayı — bugünden 6 gün ilerisi hangi kural; tarih ve ödül vaadi yok, yalnız takvim. Metinler dürüstleşti: "drop çarpanı" ve "LFA'yı dönüştürür" cümleleri gitti, mekanizma neyse o yazıyor (hedef zincir + kese).
+- **Canlı Etkinlikler:** raf boşken de raf görünür: "YAKINDA BAŞLIYOR — Henüz planlanmış bir şey yok." Tarih/ödül sözü verilmedi.
+- **LFA el kitabı → Combo Merdiveni:** ulaştığın basamaklar işaretli, zirvende "ZİRVEN" çipi. Hiç oynamayan hiçbir işaret görmez.
+- **Streak:** sahte "Bronze/Silver/Gold/Diamond çerçeveleri" silindi; 7 rozet gerçek eşiklerden (1 · 7 · 30 · 90 · 365 · 730 · 1280 gün). Bölüm adı "Streak Rozetleri".
+- **VIP:** 5 kademe merdiveni (Standard → Bronze 5K → Silver 20K → Gold 60K → Primal 150K) ve dürüst cümle: *"VIP puanı, satın aldığın paketlerin ve Gold yüklemelerinin Gold değeridir. Oyun içi kazanç puan vermez; puan harcanamaz."* Bunu kod okuyarak yazdım (puan yalnız iki yerden geliyor); abonelik ücretinin puan vermediği de gizlenmedi.
+- **Quest ışınlanma tuşu** zaten vardı (görev satırından ilgili odaya gidiyorsun); eksik olan tuş değil sözleşmeydi — seed'e iOS'ta karşılığı olmayan bir görev girerse test kırmızı yanıyor. Alan/şema değişmedi.
+
+**Para kapısına bağı:** doğrudan gelir yok (ağırlık 4 · bağ). Görünen raf = oyuncunun "burada ne var, ne kazanabilirim" sorusuna cevap; bağlanmayan ödemez. VIP vitrini satılan kanalın dürüst vitrini — kozmetik/konfor ekseni, skor satın alınamaz cümlesi ekranda.
+
+**Kanıt:** sunucu 9 süit/82 test + 13 mutasyonun 13'ü kırmızı; iOS 7 yeni nöbet (140/140) + 26 mutasyonun 26'sı kırmızı; 17 simülatör karesi (kaydırmanın altındakiler için yeni ölçüm aleti yazıldı: `-probeScroll/-probeSheet`). Kanıt dosyası `fazlar/kanit/1-1-1-10-gorunurluk-2026-09-04.txt`.
+
+**Dürüst boşluklar:** (1) sıralamanın ölü üç hattı sunucuda hâlâ boş tahta döndürüyor — 272 incelemedeki eski istemci 400 almasın diye bilerek bırakıldı (1.11, 272 kapanınca). (2) Streak tutorial sayfası hâlâ eski çerçeve adlarını öğretiyor (1.12, nöbet uyarıyor). (3) Deploy iki kez test kapısına takıldı (biri bellek çöküşü, biri yük altında sıfırlama arızası) — kod hatası değil, kapı kararsızlığı; 20.20 büyüdü. (4) Kendi defter scriptim bir satır kırılımını "\n" olarak basmıştı — ilk karede yakalandı, düzeltildi.
+
+**Sende ne var:** hiçbir şey beklemiyor. 287 işlenince telefonda "Envanter → CODEX" ve "VIP" ekranlarına bakman yeter.
+
+**Sıradaki:** ⑫ kapı güvenilirliği — deploy test kapısının kararsızlığı (20.20) + damga aletinin kendini kızartması (0.15/0.16). Yeni iş kolu; "ilerle" dersen başlar.
+
 ## 2026-09-04 · "ilerle" (⑩) — "784 binin ne kadarı oyunda?" — karne çıktı, sayılar tek komutla yeniden üretiliyor
 
 **Sorun:** 31 Ağustos'ta sordun: *"784 bin kelimelik mesajlardan bu oyunun içinde eksik yok mu, geçiştiriyor musun?"*
