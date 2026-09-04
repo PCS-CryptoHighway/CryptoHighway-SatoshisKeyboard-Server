@@ -286,3 +286,51 @@ belgenin ölçüm yarısını inşa edip **tören yarısını okumamıştım.**
 dokunmak YASAK"* diyor ve dokunulmadı — mevcut faza binildi, yeni kaynak
 doğmadı. **Bir yere hayat eklemenin yolu, oranın yasalarını çiğnemek değil,
 o yasaların içinde konuşacak bir cümle bulmaktır.**
+
+---
+
+## 5 · Beyin güncellemesi 2026-09-04 — tam okuma, ne değişti
+
+Reader'ın isteği: *"tüm kelimelerin tamamını eksiksiz okuyup beynini günceller
+misin?"* Okundu, atlamadan: onaylı plan `continue-nifty-pnueli.md` (10.324
+satır) · `DURUM.md` · canlı rapor · `CEVAPLAR.md` · 119 memory dosyası ·
+envanter gövdesi (8.436 satır). Parça parça özet:
+`THE_NEW_READER-2026-09-04-tam-okuma.md`. Burada yalnız **beynimde değişenler**:
+
+1. **Envanterin sayacı gövdesi değildir.** ACIK listesi 08-21/28/29/31
+   kapanışlarını hâlâ "açık" taşıyor; aynı dosya hem bayat kalemi hem onu
+   kapatan kaydı barındırıyor (K2 Sezon 2 emsali). "471 açık" cümlesi
+   kurulmaz; sayı gövdedeki `verdict` alanından yeniden türetilir.
+2. **TME tasarım hükümlerinin çoğu bayat.** R6/V2-V5 blokları ve 92
+   BLOCKED-TME kalemi 08-16 fotoğrafı; duruş, yay, tören, `namingLine`,
+   T10-a/b 08-27→31'de indi, T2 lost-update 08-29'da kapandı, `TME_ENABLED`
+   zaten %100. Orada yeni iş değil **yeniden sayım** var; gerçek kalan iOS
+   yüzeyleri (StandingOrdersView · SittingArc mikro · ark cihaz karesi).
+3. **Reader'da gerçekten bekleyen kapı azdır:** cihazda his + "ilerle" ·
+   build 272→280 swap · AdMob · Billing Grace Period (ASC'de kurulu değil) ·
+   K1/Ultimate ekonomi programı · THE DEEP embargo · anahtar rotasyonu +
+   GitHub org · EU Trader/Export beyanı. Bunların dışında "sende" denen her
+   şey ya ölçülebilir ya bayattır (T13).
+4. **Para gerçeği çıplak:** canlı gelir $0,00 (sandbox $20,96 yanılttı;
+   `isTest` okunmuyordu), 16 aboneliğin 15'i hediye, MRR≈0; ödeyen% 150
+   kurulumdan önce okunmaz. Sorun fiyat değil, **bağ ve görünürlük**.
+5. **Planın tezi doğru ve ölçülü:** asıl açık "yapılmamış özellik" değil,
+   çalışan ama GÖRÜNMEYEN (41 item'ın 26'sı) ve kaybolan ama SÖYLENMEYEN
+   (61 sessiz kayıp). VAY formülü (anında · okunur · kişisel) eleme kapısı;
+   üç sıfatı taşımayan kalem ciladır.
+6. **Beş hat ayrışıyor.** Canlı sunucu · canlı iOS · gorsel · anatomi ·
+   android, `e35f1711` tabanından çatallı; iniş stratejisi (F24.11/F7.18)
+   hiçbir planda yok ve karar geciktikçe pahalanıyor.
+7. **Birbiriyle çelişen iki kayıt** (ölçülmeden hüküm yok): DURUM R-5
+   *"SMTP_PASS + MINERIFT_API_KEY repo geçmişinde"* ↔ envanter 08-26
+   *"sırlı dosya hiç commit edilmemiş, MINERIFT kodda yok"*; §5.B2 LFA Rank
+   iki defter (Postgres en iyi ↔ Redis son koşu) ↔ 08-31 A2 sapması —
+   kapandı mı, aynı kusur mu, ölçülecek.
+8. **Kendi hata desenlerim sayıyla görünür oldu:** ham sayı yanılttı (10+
+   kez) · vakum başarı · yorum kodu taklit etti · bayat kaydı kendim
+   ürettim · kayıtlar birbirine bakmıyordu · Reader'a kontrol listesi.
+   Hepsi memory'de vardı; okuma **kaç kez** olduğunu gösterdi. Kural
+   değişmedi, ağırlığı değişti.
+
+🪞 Ü2 dersi bu okumada bir daha doğrulandı: *özet kaynağın yerine geçmez.*
+Bundan sonra "hatırlıyorum" yerine tam-okuma dosyası + kaynağın kendisi açılır.

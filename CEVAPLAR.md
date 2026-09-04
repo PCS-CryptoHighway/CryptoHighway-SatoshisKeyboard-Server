@@ -4,6 +4,44 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-04 · "tüm kelimelerin tamamını eksiksiz okuyup beynini günceller misin?" — OKUDUM, HEPSİNİ
+
+**Kısa cevap:** Evet. Yedi kaynağın hepsi baştan sona, atlamadan okundu. Okuduğum her parçanın
+özeti diske yazıldı; sohbet silinse de kalır.
+
+| Kaynak | Boyut | Nerede |
+|---|---|---|
+| Onayladığın plan `continue-nifty-pnueli.md` | 10.324 satır | dokunulmadı (T14) |
+| `DURUM.md` | 2.669 satır | özet: `THE_NEW_READER-2026-09-04-tam-okuma.md` |
+| Canlı rapor | 3.732 satır | aynı dosya |
+| `CEVAPLAR.md` | 533 satır | aynı dosya |
+| Memory | 119 dosya | aynı dosya |
+| Envanter (`autenticity-envanter-2026-08-16.json`) | 8.436 satır · 1,1 MB | aynı dosya |
+
+Damıtılmış hâli (**ne değişti**) `THE_NEW_READER.md` bölüm 5'te. Beş cümleyle:
+
+1. **"Açık iş" sayısı şişik.** Envanter defteri kapanmış işleri hâlâ açık gösteriyor. Artık bir
+   sayıya güvenmeden önce kalemlere tek tek bakıyorum.
+2. **Zihin eğitimi (TME) için yazılmış eski "yapılacaklar"ın çoğu zaten yapıldı** (duruş, yay,
+   tören, isimlendirme satırı). Orada yeni iş değil, yeniden sayım var.
+3. **Sende gerçekten bekleyen az:** telefonda his + "ilerle" · TestFlight'taki yeni sürüme geçiş
+   kararı · reklam hesabı (AdMob) · Apple'da ödeme gecikme süresi ayarı (Billing Grace Period) ·
+   Ultimate paketinin kaderi · THE DEEP adı · eski anahtarların yenilenmesi. Gerisi ya benim
+   ölçümüm ya bayat.
+4. **Para:** gerçek gelir $0. 16 aboneliğin 15'i hediye. Sorun fiyat değil; oyuncunun bağlanması
+   ve kazandığını görmesi.
+5. **İki kayıt birbiriyle çelişiyor, ölçmeden hüküm vermiyorum:** "sır dosyası repo geçmişinde"
+   ↔ "hiç commit edilmemiş"; sıralamada iki defter (en iyi koşu ↔ son koşu) kapandı mı.
+
+**25.000 limiti sorun:** okuma aracının çağrı başına bir tavanı var ve kapatılamıyor. Çözüm
+dosyayı parçalara bölüp **hepsini** okumak; hiçbir parça atlanmadı. Bunu bir daha sormayacağım;
+yöntemi memory'ye yazdım.
+
+**İmleç değişmedi:** `PLAN.md ⟶ İLERLE` ⏸ sende. "ilerle" dersen düz build TestFlight'a gider,
+ertesi gece ilk gerçek "🏆" bildirimi 25.4'ün kanıtı olur.
+
+---
+
 ## 2026-09-03 · "ödülleri de gelmiyor … ne ödül geldiğini göstermiyor" — ÖLÇTÜM: DAĞITIM ÇALIŞIYOR, BİLDİRİM KÖR
 
 **Kısa cevap:** ödüller **dağıtılıyor** (son 30 günde 61 koşu · 42 ödül · 0 hata; market her gün,

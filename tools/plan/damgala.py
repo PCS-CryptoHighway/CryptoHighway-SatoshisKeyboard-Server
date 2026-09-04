@@ -3,7 +3,7 @@
 import re, subprocess, sys
 from datetime import datetime, timezone
 from pathlib import Path
-P = Path.home() / ".claude/plans/PLAN.md"
+P = Path.home() / ".claude/plans/PLAN.md"   # canlı plan (T14: continue-nifty-pnueli.md DOKUNULMAZ)
 SCRIPT = Path(__file__).resolve().parent / "indeks_kapisi.py"
 plan = P.read_text(encoding="utf-8")
 now = datetime.now(timezone.utc).astimezone().replace(microsecond=0).isoformat()

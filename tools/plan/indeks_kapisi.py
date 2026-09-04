@@ -28,7 +28,7 @@ from pathlib import Path
 HOME = Path.home()
 PLANS = Path(os.environ.get("PLANS_DIR", HOME / ".claude/plans"))
 IDX = PLANS / "fazlar/00-INDEKS.md"
-PLAN = PLANS / "PLAN.md"
+PLAN = PLANS / "PLAN.md"   # canlı plan (T14: continue-nifty-pnueli.md Reader’ın onayladığı plan, DOKUNULMAZ)
 DOCS = HOME / "Documents"
 KOKLER = [  # KAYNAK çözümleme kökleri (varsa okunur, yoksa atlanır)
     PLANS,

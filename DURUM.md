@@ -1,4 +1,4 @@
-# DURUM.md — save point (son güncelleme: 2026-09-03)
+# DURUM.md — save point (son güncelleme: 2026-09-04)
 
 > **Yeni oturum buradan devam eder.** Bu dosyayı oku, `AKTİF GÖREV`in
 > altındaki `SONRAKİ ADIM`ı al ve yürüt — soru sorma, plan yapma, başla.
@@ -16,6 +16,16 @@
 > 🔴 **ÖNCELİK (T9, Reader):** **iOS + BACKEND önce.** Android/Play sıraya
 > girmez — kaynak değil, dönüştürülecek eski bir RN sürümü (Kuşak 3). Ve
 > sınır birebir: *"sunucuyu backendi ve IOS u bozma"*.
+>
+> 📖 **2026-09-04 · TAM OKUMA (Reader isteği):** onaylı plan + DURUM + canlı rapor +
+> CEVAPLAR + 119 memory + envanter gövdesi eksiksiz okundu. Özet
+> `THE_NEW_READER-2026-09-04-tam-okuma.md`; damıtılmış "ne değişti" `THE_NEW_READER.md` §5;
+> cevap `CEVAPLAR.md` tepesi. **İmleç değişmedi** (PLAN.md `⟶ İLERLE` ⏸ Reader). Bu turda
+> kod değişmedi; bekleyen 3 dosya (T13/T14 hükümleri + script'lerde T14 notu) commit edildi.
+> **BACKLOG'a iki ÖLÇÜM kalemi (yeni iş değil):** (a) R-5 *"sır repo geçmişinde"* ↔ envanter
+> 08-26 *"hiç commit edilmemiş"* çelişkisi — `git log -S` ile anahtar ADIYLA ölçülür, değer
+> asla basılmaz; (b) §5.B2 LFA Rank iki defter (Postgres en iyi ↔ Redis son koşu) 08-31
+> A2 turuyla kapandı mı.
 
 ---
 ---

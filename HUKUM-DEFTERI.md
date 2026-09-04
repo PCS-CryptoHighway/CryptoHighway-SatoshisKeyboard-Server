@@ -291,3 +291,35 @@ Global anayasanın "oyuncu dili" kuralı cevaplara uygulanıyor, sorulara uygula
 **Yapılan:** memory `feedback_oyuncu_dili_sorular` (5 adımlı soru kalıbı + yasak kelimeler);
 soru yeniden soruldu. **Kalıcı:** Reader'a giden her soru — oyuncu ne görüyor → neden →
 ne değişecek → neye dokunmuyor → evet/hayır.
+
+## T13 — ÖLÇÜMÜ BEN YAPARIM, READER'A KONTROL LİSTESİ VERİLMEZ (2026-09-04)
+
+> **Reader:** *"bunlara neden ben bakicam her sey elinin altinda bunlari konustuk sen
+> yapabilirsin neden surekli beni tekrara sokuyorsun konustugumuz seyleri anladigin
+> seyleri hani not aliyordun/"*
+
+**Teşhis:** "telefona attım, bak" kapısını üç maddelik bir KONTROL LİSTESİNE çevirdim
+(kaç tahta · sıra kımıldıyor mu · ödül şeridi). Üçü de ölçülebilirdi: kod + simülatör
+kareleri + cihaz karesi. TALEP-42 (*"görüntüleri sen vereceksin"*) ve READER_RUNBOOK
+kuralı (*"liste vermek iş devretmek değildir"*) yazılıydı; uygulanmadı.
+**Kalıcı:** Reader'ın kapısı TEK KELİMEDİR ("ilerle"/"baktım"). Kapıya giden her kanıt
+(kaç tahta, kımıldama, şerit, kare) benim ölçümümdür; Reader'a "bak" denen şey yalnız
+onun GÖZÜYLE görmek istediği histir, bir görev listesi değil. Reader'a soru/istek
+göndermeden önce üç soru: (1) bunu ben ölçebilir miyim? (2) daha önce konuşuldu mu
+(HUKUM/memory)? (3) bunu ona söylemek yeni bir bilgi mi, tekrar mı? Biri bile "ölçebilirim /
+konuşuldu / tekrar" ise gönderilmez.
+
+## T14 — `continue-nifty-pnueli.md` DOKUNULMAZ; planlar KARIŞTIRILMAZ (2026-09-04)
+
+> **Reader:** *"hayir planlari karistirma continue-nifty-pnueli.md buna dokunma"*
+> (öncesi: *"ban yeni plan cikartmistin plan kayboldu eski plani archive yaptin o da kayboldu / ne yasiyon aga sen"*)
+
+**Teşhis:** onayladığı planın dosyasını önce 700 baytlık işaretçiye, sonra yeni planın
+kopyasına çevirdim; eski planı `ARSIV-…` adıyla taşıdım. Reader'ın gözünde iki plan da
+"kayboldu" ve iki plan birbirine karıştı.
+**Yapılan:** `continue-nifty-pnueli.md` onaylandığı hâliyle GERİ (byte-byte, `ARSIV`ten
+banner'sız); yeni canlı plan **`PLAN.md`** (ayrı, gerçek dosya); `ARSIV-…` kopyası kaldırıldı
+(içeriği geri konan dosyanın aynısıydı). Script'ler ve memory `PLAN.md`ye bakar.
+**Kalıcı:** `continue-nifty-pnueli.md` = Reader'ın onayladığı plan, **YASAK-15: dokunulmaz,
+yeniden adlandırılmaz, üzerine yazılmaz.** Yeni/canlı plan ayrı dosyada yaşar; iki plan
+birbirine kopyalanmaz ("planları karıştırma").
