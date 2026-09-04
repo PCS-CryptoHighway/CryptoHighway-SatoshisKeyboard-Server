@@ -57,9 +57,11 @@ const IDENTITY_SETS: ReadonlyArray<{ title: string; codes: string[] }> = [
   },
 ];
 import { Prisma } from '@prisma/client';
-import { LeaderboardListView } from './leaderboard.types';
+import { LeaderboardListView, SiraDurumu } from './leaderboard.types';
 import prisma from '../../core/config/db';
 import { hasRole } from '../../core/services/permission.service';
+import { getSecureContext } from '../../core/config/context';
+import { getBotUserIds } from '../bots/bot.identity';
 import { resolveCurrentPeriod } from '../../utils/time';
 import { getUsdMemoryCoreLeaderboard } from '../memoryCore/memoryCore.service';
 
@@ -510,6 +512,78 @@ export async function decorateLeaderboardRows(rows: DecoratableRow[]): Promise<v
   }
 }
 
+/**
+ * 🥇 F25.6 — ÜSTÜNDEKİ İNSAN: *soyut sıra değil, bir KİŞİ* (2026-09-04).
+ *
+ * Oyuncu bugün `#7` görüyor. Göreceği: hemen üstündeki oyuncunun adı ve
+ * aradaki fark — ve o fark taptıkça kapanıyor (canlı sinyal 25.1'de zaten
+ * akıyor; bu onun ilk gerçek tüketicisi). VAY: anında (WS) · okunur
+ * (`N TIK ÖNDE`) · kişisel (senin farkın).
+ *
+ * ⚠ Ölçüm: LFA tahtası Postgres'ten okunur (`LfaLeaderboard.bestScore`, çiğ
+ * tık sayısı — `scoreBN += 1n` kanonu); Redis ZSET lexicografik ve yalnız
+ * ödül worker'ı okur. Kendi sırasını veren uç YOKTU (`ZREVRANK` 0 isabet).
+ * Bu yüzden fark AYNI kaynaktan, AYNI sıralama anahtarıyla türetilir
+ * (`bestScore DESC, mr DESC, bestScoredAt ASC` — `LFA_LEADERBOARD_SORT_CFG`);
+ * liste ile bu satır farklı bir gerçeği anlatamaz.
+ *
+ * ⚠ SAHTE RAKİP MUTLAK YASAK (25.8): bot satırları hem sayıma hem "üstteki"
+ * seçimine girmez — üstündeki kişi bir bot olamaz. Uydurma sayı yasak:
+ * oyuncu tahtada değilse `null` döner, istemci satır çizmez.
+ * ⚠ Yalnız İLK sayfa + kimlikli çağrı (sayfalarken tekrar hesaplanmaz).
+ */
+export async function ustundekiInsan(
+  userId: string,
+  periodType: LeaderboardPeriodType,
+  periodStart: Date,
+): Promise<SiraDurumu | null> {
+  const ben = await prisma.lfaLeaderboard.findUnique({
+    where: { userId_periodType_periodStart: { userId, periodType, periodStart } },
+    select: { bestScore: true, mr: true, bestScoredAt: true },
+  });
+  if (!ben) return null;
+
+  const botIds = await getBotUserIds();
+  const disari = [userId, ...(botIds ? [...botIds] : [])];
+  // Listeyle AYNI sıralama anahtarı: benden ÜSTTE olanlar.
+  const ustumdekiler: Prisma.LfaLeaderboardWhereInput = {
+    periodType,
+    periodStart,
+    userId: { notIn: disari },
+    OR: [
+      { bestScore: { gt: ben.bestScore } },
+      { bestScore: ben.bestScore, mr: { gt: ben.mr } },
+      ...(ben.bestScoredAt
+        ? [{ bestScore: ben.bestScore, mr: ben.mr, bestScoredAt: { lt: ben.bestScoredAt } }]
+        : []),
+    ],
+  };
+  const [ustSayisi, hemenUst] = await Promise.all([
+    prisma.lfaLeaderboard.count({ where: ustumdekiler }),
+    // Üsttekilerin EN ALTI = hemen üstümdeki (sıralama anahtarının tersi).
+    prisma.lfaLeaderboard.findFirst({
+      where: ustumdekiler,
+      orderBy: [{ bestScore: 'asc' }, { mr: 'asc' }, { bestScoredAt: 'desc' }],
+      include: { user: true },
+    }),
+  ]);
+
+  let above: SiraDurumu['above'] = null;
+  if (hemenUst) {
+    const satir: DecoratableRow = { _userId: hemenUst.userId };
+    await decorateLeaderboardRows([satir]);
+    above = {
+      username: hemenUst.user.username,
+      name: hemenUst.user.name ?? null,
+      avatarUrl: hemenUst.user.avatarUrl ?? '',
+      score: hemenUst.bestScore,
+      gap: hemenUst.bestScore - ben.bestScore,
+      ...(satir.identityTitle ? { identityTitle: satir.identityTitle } : {}),
+    };
+  }
+  return { rank: ustSayisi + 1, score: ben.bestScore, above };
+}
+
 const getLfaLeaderboard = async (req: ListItemRequest) => {
   try {
     const { cursor, limit, query } = req.query;
@@ -564,6 +638,13 @@ const getLfaLeaderboard = async (req: ListItemRequest) => {
     await decorateLeaderboardRows(result.data as DecoratableRow[]);
 
     logger.info('lfaLeaderboard.get.success', { count: result.data.length });
+
+    // F25.6 — üstündeki insan: yalnız ilk sayfa + kimlikli çağrı.
+    const ctx = getSecureContext();
+    if (!cursor && ctx?.userId) {
+      const me = await ustundekiInsan(ctx.userId, periodType, periodStart);
+      return { ...result, me };
+    }
     return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;

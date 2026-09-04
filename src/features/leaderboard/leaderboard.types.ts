@@ -22,6 +22,27 @@ export interface LeaderboardListView {
   orderCrests?: number;
 }
 
+/**
+ * F25.6 — ÜSTÜNDEKİ İNSAN. Liste zarfına yalnız İLK sayfada ve KİMLİKLİ çağrıda
+ * eklenir: oyuncunun kendi sırası/skoru ve hemen üstündeki GERÇEK oyuncu +
+ * aradaki fark (çiğ tık — `scoreBN += 1n` kanonu, çarpan yok).
+ * `above: null` ⇒ oyuncu 1. sırada. Zarfta `me` yoksa/`null` ise oyuncu bu
+ * dönem tahtada değil — istemci satır ÇİZMEZ (uydurma sayı yasak).
+ */
+export interface SiraDurumu {
+  rank: number;
+  score: number;
+  above: {
+    username: string;
+    name: string | null;
+    avatarUrl: string;
+    score: number;
+    /** `above.score − score`; 0 ⇒ eşit tık, üstteki tie-break ile önde. */
+    gap: number;
+    identityTitle?: string;
+  } | null;
+}
+
 export interface LeaderboardEntry {
   rank: number;
   userId: string;
