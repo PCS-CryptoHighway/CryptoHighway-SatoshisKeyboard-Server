@@ -4,6 +4,29 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-05 · "ilerle" (⑫) — prod'a giden kapı artık NEDEN kırmızı yandığını söylüyor
+
+**Ne istedin:** sıradaki hat — deploy'daki test kapısının "sebepsiz" kırmızı yanması (20.20) + planın "denetlenebilir" damgasını basan aletin kendini kızartması (0.15/0.16). Oyuncu diliyle: canlı sunucuya yama atmadan önce bütün testleri koşan nöbetçi bazen "geçemezsin" diyor ama neden demiyordu; ben de ikinci koşuda "geçti" deyip geçiyordum. Bu tur o nöbetçiye ağız, kâğıt ve ayna verildi.
+
+**Ne buldum (3 bağımsız ajan + çürütme paneli, 21 ajan):** üç ayrı sebep vardı ve üçü de "kod bozuk" değildi.
+- **Kapı kendi kanıtını yok ediyordu:** raporunu her koşuda üstüne yazıyor, sonucu çıkışta siliyor, kırmızı olunca yalnız test adını basıyordu. 4 Eylül'deki iki kırmızının nedeni diskte YOKTU.
+- **Test veritabanı sıfırlaması hatayı yutuyordu:** hangi hata olursa olsun "komut başarısız" diyor, sonra daha ağır bir sıfırlama deneyip durumu büyütüyordu. Kilit beklemesi süresizdi.
+- **Bir çöküş bellek tavanıydı, hem de testler bittikten SONRA:** tüm 3137 test koşmuş, süreç 57 MB'lık HTML raporunu yazarken ölmüştü. Kapı "testler hiç koşmamış olabilir" demişti; ben de test aradım. Bu çöküş makinede dört kez kayıtlıymış, deftere hiç girmemiş.
+
+**Ne indi (canlı, deploy `3b08db1`):**
+- Kapı düşünce artık **sebebi basıyor** ve üç şekli ayırıyor: "test dosyası hiç açılamadı" · "kurulumda düştü (ortam)" · "iddia düştü (gerçek regresyon)". Her koşu tarihli bir kanıt klasörü bırakıyor; bellek eğrisi de içinde (tepe 6122 MB — eski tavan 4096 zaten yetmiyordu).
+- Sıfırlama artık **kim kilit tutuyor**sa onu adıyla basıyor, üç kez bekleyip yeniden deniyor, bağlantı kıtlığında ağır sıfırlamayı DENEMİYOR, asılmıyor.
+- Damga aleti: yalnız kod commit'inde bayatlıyor (defter yazınca değil); 6 yerine 24 satırın kanıt dosyasını denetliyor; kendi sınavı var.
+- **Kapı ilk gerçek koşusunda beni yakaladı, iki kez:** yeni testim yasak bir ikinci bağlantı açıyordu (sebebiyle bastı); sonra kapının kendi kabuğunda iki tuzak çıktı (kırmızı hükümde "geçti" diyordu). İkisi de düzeltildi, sınava bağlandı (14 vaka).
+
+**Para kapısına bağı:** doğrudan gelir yok (ağırlık 2 · iddia doğruluğu). Ama bu kapı prod'a giden TEK nöbet; kararsız kapı gerçek bir kırılmayı saklar ve "geçti" dediğim her deploy'un güvencesi bu kapıdır.
+
+**Dürüst boşluklar:** (1) Sızıntının kaynağı (giriş sırasında arka planda başlayan veritabanı işleri süit bitince yeniden bağlanıyor) DÜZELTİLMEDİ — bu tur onu görünür kıldı; kapatmak sıradaki hat (20.21/20.22). (2) Test veritabanı sandığımız gibi docker'da değil, Homebrew'de çalışıyor — anayasa cümlesi yanlış (20.23). (3) Kendi hatam: hükmü doğru yazıp kabuğunu yanlış yazdım; selftest olmasa kırmızı hükümde "geçti" diyen bir kapıyı canlıya sokacaktım.
+
+**Sende ne var:** hiçbir şey beklemiyor.
+
+**Sıradaki:** ⑬ sızıntı kaynakları (20.21 + 20.22 + 20.23). Yeni iş kolu; "ilerle" dersen başlar.
+
 ## 2026-09-05 · "ilerle" (⑪) — dolaptaki içerik vitrine çıktı; 287 TestFlight'ta
 
 **Ne istedin:** plan sırasındaki ⑪. hat — *"görünürlük: CODEX 41 silüet · quest ışınlanma · Live Events rafı · combo/streak merdiveni · VIP vitrini"*. 19 Ağustos'taki tezin: asıl açık içerik azlığı değil, **var olan içeriğin görünmemesi**. Bu tur yeni eşya yapmadı; dolapta olanı rafa koydu.
