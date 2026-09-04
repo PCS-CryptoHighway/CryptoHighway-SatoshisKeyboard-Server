@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import {
   preRegistrationRequestSchema,
   preRegistrationVerifySchema,
@@ -42,7 +43,30 @@ const router = Router();
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.post('/request', validator(preRegistrationRequestSchema), preRegistrationRequestHandler);
+/**
+ * HIZ SINIRI (F11.7, 2026-09-04) — 08-backend-bug:262: bu uç PUBLIC ve
+ * SINIRSIZDI; her istek bir doğrulama MAİLİ atar (Gmail SMTP kotası + gönderen
+ * itibarı). iOS paylaşım bağlantısı (`?ref=share-ios`) buraya trafik getirmeden
+ * ÖNCE kapı. IP başına saatte 5: gerçek insan bir kez ister, maili bulamayıp
+ * bir kez daha; 5 bol. `app.set('trust proxy', 1)` → nginx arkasında gerçek IP.
+ * Test ortamında 10000 (`PREREG_REQUEST_MAX` ile daraltılır — kapının testi
+ * tests/pre-registration/request-limiter.test.ts). Limiter validator'dan ÖNCE:
+ * geçersiz gövde de bir istektir, maliyeti sınırın arkasında kalmalı.
+ */
+const preRegistrationRequestLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: Number(process.env.PREREG_REQUEST_MAX ?? (process.env.NODE_ENV === 'test' ? 10000 : 5)),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { ok: false, message: 'Too many requests. Try again in an hour.' },
+});
+
+router.post(
+  '/request',
+  preRegistrationRequestLimiter,
+  validator(preRegistrationRequestSchema),
+  preRegistrationRequestHandler,
+);
 
 /**
  * @openapi
