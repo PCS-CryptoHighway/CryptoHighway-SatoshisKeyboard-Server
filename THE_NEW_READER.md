@@ -334,3 +334,52 @@ envanter gövdesi (8.436 satır). Parça parça özet:
 
 🪞 Ü2 dersi bu okumada bir daha doğrulandı: *özet kaynağın yerine geçmez.*
 Bundan sonra "hatırlıyorum" yerine tam-okuma dosyası + kaynağın kendisi açılır.
+
+## 3.8 · Neden "kabuk sağır" cümlesini bir daha kanıtsız yazmayacağım (F7.1, 2026-09-04)
+
+Anatomi stüdyosunda dört gün "kabuğa takılan her katman çiziliyor ama dokunuş
+almıyor, kök neden bulunamadı" yazıyordu. 27 derleme-test turu, 15 hipotez ve
+üç kök neden sonra öğrendiklerim — hepsi ÖLÇÜMLE, hepsi tek değişkenli:
+
+1. **Gözlem mekanizma değildir.** "Şeritler çıkınca oda tuşları işledi (13→48)"
+   bir gözlemdi; mekanizma değildi. O cümlenin arkasında ÜÇ ayrı kusur vardı:
+   kökte `@State selectedTab` gölge kopyası (eylemler router'a yazıyor, gövde
+   kopyayı okuyordu) · `TabView(selection: Binding(get:set:))` ile programatik
+   geçişin bazen uygulanmaması · şeridin gövdesinin bir daha hiç koşmaması.
+   Üçü de "tuş çalışmıyor" diye görünüyordu. Tek cümleyle üçünü örtmek, üçünü
+   de gizlemekti.
+2. **Erişilebilirlik ağacı hit-test değildir.** `.accessibilityElement(children:
+   .contain)` "sağırlaştırır" iddiası 431 satırlık bir yeniden yazımın içinde
+   doğmuştu; tek değişkenli değildi ve a11y kabı dokunuşu etkilemez. Bayat iddia,
+   dört gün "kök neden" sanıldı.
+3. **Gövde içinde UIKit penceresi okuma.** Şeridin gövdesi `.padding(.bottom,
+   normalizeHeight(6))` çağırıyordu; `Normalize` o an `UIApplication.shared.
+   connectedScenes → window.safeAreaInsets` okuyor. Bu tek çağrı, SwiftUI'ın
+   o görünümü bir daha güncellememesine yetti — parametre, `@Binding`,
+   `@EnvironmentObject`, environment anahtarı, `Equatable`, yaprak içine taşıma,
+   sabit `.id`: HİÇBİRİ fark etmedi; aynı gövdenin klonu başka yerde
+   güncellendi; sabit `6` yazınca şerit uyandı. SwiftUI'ın bunu NEDEN
+   düşürdüğünü ölçemedim — bunu da yazdım, "anladım" demedim.
+4. **`.id` ile yeniden kurmak bir düzeltme değil bir örtüdür.** Değişken `.id`
+   şeridi güncelledi ama yeniden kurulan şerit UIKit katmanında altındaki
+   sekme çubuğunun altına düştü; madalyona dokunuş 'Terminal' sekmesine gitti.
+   "Çalıştı" görünen şey yeni bir kusurdu.
+5. **Alet kendi kararsızlığını "kör" diye raporlar.** PozitifKontrol "ilk
+   dokunulabilir tuş"a basıyordu; hangi tuş olduğu oturumdan oturuma değişti
+   (16→24, 16→16). Deterministik tuşa (LFA el kitabı) bağlayınca alet sustu.
+6. **Perdeler sınıf sınıf gelir.** Girişsiz kabuk (`-uiProbe kabuk`) silinmişti
+   ve testler bir sim'in kalıcı oturumuna yaslanmıştı; sonra coachmark turu,
+   sonra "Streak'i koru" ön-kartı, sonra Günlük Dönüş sayfası — her biri bir
+   testi kör düşürdü. Tohum (`-seedProbeDefaults`) yeni perdeyi kapsamıyorsa
+   tohum eksiktir; anahtar literal yazılıyorsa çapraz not zorunludur.
+7. **Kalan kırmızı kalır, ama adıyla.** ⑦ (ODA'da madalyon) hâlâ kırmızı:
+   madalyonun merkezi LFA'nın TAP/SALDIR tuşunun içinde, oyun alanı
+   `ignoresSafeArea`, dokunuş yüzeyi UIKit (`LFAMultiTouchSurface`) ve tap-zone
+   DONUK. Bu bir dokunuş kusuru değil bir YERLEŞİM çatışması; `XCTExpectFailure`
+   ile belgeli duruyor, çözülünce test kendi bağıracak. "Kök neden bulunamadı"
+   yerine "kök neden şu, kararı şu vermeli" yazdım.
+
+Bedel: ~3,5 saat, 27 tur. Kazanç: 7 testten 6'sı + alet kontrolü yeşil, üç kök
+neden kodda adıyla, bir tasarım kararı SKILL'in kapısında. Bir dahaki sefere
+ilk turda yapacağım şey: iz koyup tuşun handler'a ULAŞIP ULAŞMADIĞINI
+ölçmek — yorum okumak değil.

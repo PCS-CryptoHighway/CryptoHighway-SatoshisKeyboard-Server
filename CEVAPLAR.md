@@ -4,6 +4,43 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-04 · "ilerle" (② anatomi) — test odasındaki şeritlerin tuşları neden ölüydü: ÜÇ sebep bulundu, ikisi kapandı, biri senin kapında
+
+**Ne görüyordun:** yeni ekran düzeni prototipinde (anatomi) üst/alt şeritlerdeki tuşlara
+basınca hiçbir şey olmuyordu; 7 gerçek parmak testinden 1'i geçiyordu ve defterde
+"kök neden bulunamadı" yazıyordu. Dört gündür öyle duruyordu.
+
+**Ne yaptım:** 27 kez derleyip gerçek parmakla bastım (her seferinde tek şeyi
+değiştirerek). "Şerit sağır" cümlesinin arkasında üç ayrı arıza çıktı:
+1. **Kabuk yönü iki yerde tutuyordu, biri yaşamıyordu** — tuşa basılıyor, komut gidiyor,
+   ama ekran öbür (ölü) kopyaya bakıyordu. Önceki tur bunu bulmuş, kaydetmemişti; devraldım.
+2. **Odalar arası geçiş kablosu gevşekti** — "Terminal'e geç" komutu bazen sayfaya
+   ulaşmıyordu (aynı adım bir testte geçiyor, öbüründe geçmiyordu). Sağlam kabloya bağladım.
+3. **Alt şerit (tek tuş + Market kapısı) bir kez çizilip bir daha yenilenmiyordu** — sebebi
+   tek bir satır: ekran ölçüsünü hesaplayan yardımcı, şerit çizilirken sistemden pencere
+   ölçüsü okuyordu; bu okuma şeridin sonraki güncellemelerini düşürüyordu. Sabit sayı
+   yazınca şerit uyandı (madalyonun yazısı döndü, Market kapısı Terminal'de belirdi).
+Ayrıca: sekme çubuğu "çizilmez" deniyordu ama çiziliyordu (eski bir teşhis kalıntısı) →
+gizledim; testleri kör düşüren perdeleri (giriş ekranı, tur, "Streak'i koru" kartı,
+Günlük Dönüş) test başlangıcında kapattım.
+
+**Sonuç:** 7 testten 6'sı + "alet kör değil" kontrolü YEŞİL. Her düzeltme için testi
+bilerek bozup kırmızı gördüm (kanıt dosyasında).
+
+**Kalan 1 — senin kapında (SKILL karar verir, veto senin):** ODA'da tek tuş (madalyon),
+oyunun **TAP/SALDIR** tuşunun tam üstüne oturuyor; oyunun tuşu dokunuşu alıyor. Oyun
+mekaniğine ve tap alanına dokunmadım (donuk). Bu bir dokunuş arızası değil, YERLEŞİM
+kararı: **tek tuş ODA'da nereye konsun?** Test bu satırı "beklenen kırmızı" olarak
+tutuyor; karar uygulanınca kendi bağıracak.
+
+**Bir de ölçtüğüm ama çözmediğim şey:** bir odaya girdikten sonraki ilk 1-2 saniye
+içinde odanın tuşuna basılırsa dokunuş kayboluyor (0.3 sn: kayıp · 1 sn: sınırda ·
+2 sn: tamam). Oda gövdesi prototipte dokunulmaz olduğu için kaydettim, ayrı kalem.
+
+**Neye dokunmadım:** LFA mekaniği ve tap alanı · canlı uygulama · `main` · sunucu.
+**Para bağı:** harcama — prototip canlıya inmeden gelir üretmez; ama planın ②'siydi.
+**Sıradaki hat ③:** anatomi klasörünün defterleri (motor) — "ilerle" dersen.
+
 ## 2026-09-04 · "ilerle" — 282 TestFlight'ta; ilk gerçek "🏆" bildirimi çıktı, iki kusurunu kodla kapattım
 
 **282 TestFlight'ta.** (Düz build; incelemedeki 272'ye dokunulmadı.)
