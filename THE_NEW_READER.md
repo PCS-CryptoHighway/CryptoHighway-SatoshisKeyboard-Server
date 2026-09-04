@@ -447,3 +447,16 @@ hâlâ kırmızı taşıdı çünkü iddiayı kapatan commit rapora damga vurmam
 Yetki dersi: yaş kapısının "ön-açık" doğması bir kusur gibi görünüyordu; doktrin okununca bilinçli karar çıktı (kayıt sürtünmesi).
 Karar Kaydı Plandan Önce: dokunmadan önce gerekçeyi oku — SKILL korudu, indekse yazdı, Reader'a sormadı (veto hakkı duruyor).
 
+## 3.13 · "Eksik olan bir form" cümlesi ölçülmeden yapılsaydı harcama olurdu (F11.7, 2026-09-04)
+
+Plan "ön kayıt iOS istemcisi — backend hazır, eksik olan bir form" diyordu ve bunu kurulum denkleminin sıfır terimini açan
+üç şeyden biri sayıyordu. Ölçüm başka bir şey söyledi: ön kayıt KURULUMDAN ÖNCE işe yarar (web formu, canlı); uygulamanın
+içindeki kişi zaten kurmuştur. İçeride bir e-posta formu üç şekilde zarar verirdi (rezervin bugün değeri yok · duvar dönüşümünü
+yer · devam hattı yok). Kural: "listede olan iş yapılır" cümlesi "listedeki iş, yazıldığı biçimde yapılır" demek değildir —
+listedeki AMAÇ (kurulum) yapılır; biçimi ölçüm ve SKILL seçer, karar gerekçesiyle indekse yazılır (KAPANDI-KARARLA), Reader
+veto eder. Amacı gerçekten taşıyan şey paylaşım bağlantısı + sunucu kapısı oldu.
+
+Yan ders (alet): `cd` bir Bash çağrısında kalıcıdır — strings_doctor için iOS dizinine geçince sonraki `push origin HEAD`
+iOS deposuna gitti (zararsız, ama "sunucu push edildi" sanabilirdim; `rev-list` hatası yakaladı). Kural: repo komutları
+daima `-C <mutlak yol>` ile.
+

@@ -4,6 +4,31 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-04 · "ilerle" (⑨) — ön kayıt formunu uygulamaya KOYMADIM (neden), onun yerine paylaşım + kapı koydum
+
+**Ne vardı:** Plan *"ön kayıt formu: sunucu hazır, eksik olan bir form; uygulamada 0 çağrı"* diyordu — kurulum getiren
+üç şeyden biri sayılmıştı.
+
+**Ölçtüm:** Sunucu hattı gerçekten tam (e-posta → doğrulama maili → kayıt; sonra o e-postayla hesap açan kişi ilk 10.000
+koltuğunun ayrılmış bölümünden Kurucu hediyesini alıyor). Web sayfasındaki form canlı, mail borusu hizalı (teslim çalışıyor).
+Canlıda 3 kayıt var, üçü de bizim testimiz; Kurucu hediyesi 18 kişiye çıkmış (10.000'den).
+
+**Karar (benim; veto senin):** Uygulamanın İÇİNE e-posta formu koymak **harcama** olurdu, koymadım:
+- Ayrılmış koltuk ancak 10.000 dolunca bir anlam taşıyor; bugün 18.
+- Misafir duvarında "sadece e-postanı bırak" seçeneği, hesap bağlama dönüşümünü yer (ölçtüğümüz huni).
+- E-postayı aldıktan sonra devam eden bir hat yok.
+- Asıl mantık hatası: "denklemin sıfır terimi" KURULUM; uygulamanın içindeki kişi zaten kurmuş. Ön kayıt kurulumdan
+  ÖNCE işe yarar — o da web formu, o zaten var. 10.000'in 8.000'i dolarsa bu kararı yeniden açarım.
+
+**Ne koydum:**
+- Profil'e tek satır: **"Arkadaşını çağır — koltuğunu saydır"** → paylaşım kâğıdı açılır, arkadaşa web formunun
+  bağlantısı gider (`?ref=share-ios` damgalı). O e-postasıyla koltuğunu ayırtır, kurar, aynı e-postayla kayıt olunca
+  Kurucu hediyesi. Kaç kişi buradan geldiği kaynağa göre sayılır. EN+TR. (286 ile TestFlight'ta.)
+- Sunucuda ön kayıt ucuna hız sınırı (bir IP saatte 5 istek) — 27 Ağustos raporunun bulgusuydu ("sınır yok, her istek
+  bir mail atar"). Test + mutasyon.
+
+**Sırada:** ⑩ F0.1 dürüst karne ("784 binin ne kadarı oyunda" sorusunun sayısı) — yeni hat, "ilerle" dersen.
+
 ## 2026-09-04 · "ilerle" (⑧) — yaş kapısı ve hesap silme "bozuk" deniyordu; ikisi de bir hafta içinde düzelmişti, kalan küçük delikler kapandı
 
 **Ne vardı:** 27 Ağustos raporları iki kırmızı taşıyordu: *"hesap silme sunucu satırına dokunmuyor — telefon yalnız
