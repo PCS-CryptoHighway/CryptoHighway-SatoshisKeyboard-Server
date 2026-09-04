@@ -15,10 +15,10 @@ import { resetDatabase } from '../utils/resetDatabase';
  * ile aynı desen.
  *
  * Bu süit yarışı DAHA GENİŞ açar (40 paralel ilk tick, taze kullanıcı) ve
- * kaybı SAYIYLA ölçer. ⚠ DÜRÜST SINIR: yarış zamanlamaya bağlıdır — eski kod
- * tek başına koşarken de bazen 40/40 verebilir; kapının asıl kanıtı T7'nin
- * tam süitte kızarmasıydı. Mutasyon (upsert'e dönüş) burada KIRMIZI GARANTİ
- * ETMEZ; kanıt dosyasında öyle yazılıdır ([[feedback-koruma-zamanlamaya-birakilmaz]]).
+ * kaybı SAYIYLA ölçer. MUTASYON KANITI (2026-09-04, upsert'e dönüş, üç koşu):
+ * 37/40 · 38/40 · 37/40 — üçünde de KIRMIZI; düzeltmeyle 40/40. Yarış
+ * zamanlamaya bağlıdır ama 40 paralelde tek makinede bile her seferinde
+ * görünüyor ([[feedback-koruma-zamanlamaya-birakilmaz]]).
  */
 
 const FIRST_MOVE = new Date('2026-08-03T09:00:00Z');
