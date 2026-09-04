@@ -21,12 +21,14 @@ export const getLFAState = async (userId: string): Promise<LFARedisState | null>
  * olarak silinir" sözü karşısında süresiz bir kimlik anahtarı YALANDIR.
  * Non-fatal: Redis düşse bile silme başarılı sayılır (DB satırı zaten gitti);
  * hata `logger.warn` ile görünür kalır. LFA MEKANİĞİ DEĞİL, veri hijyeni.
+ * Flag SEBEP anahtarı (FLAG_SEBEP_KEY) BİLEREK silinmez: TTL'li (FLAG_SEBEP_TTL_SN, 7 gün)
+ * ve `tests/lfa/flag-sebebi.test.ts` sebep anahtarının yalnız İKİ ceza
+ * kapısında yazıldığını çiviler — üçüncü bir dokunuş o sözleşmeyi bozar.
  */
 export const purgeLfaState = async (userId: string): Promise<void> => {
     try {
         await redisClient.del(getKey(userId));
         await redisClient.sRem("lfa:flagged_users", userId);
-        await redisClient.del(FLAG_SEBEP_KEY(userId));
     } catch (error) {
         logger.warn("lfa.state.purge_failed", {
             userId,
