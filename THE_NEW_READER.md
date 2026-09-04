@@ -393,3 +393,24 @@ Bedel: ~2,5 saat (09:09-11:30), 29 tur + 2 mutasyon. Kazanç: 7 testten 6'sı + 
 yeşil, üç kök neden kodda adıyla, iki dokunulmazın çatışması (7.20) ölçülmüş hâliyle defterde. Bir dahaki sefere
 ilk turda yapacağım şey: iz koyup tuşun handler'a ULAŞIP ULAŞMADIĞINI
 ölçmek — yorum okumak değil.
+
+## 3.9 · "Kod canlıda" ile "canlıda çalıştı" aynı şey değil (F20.1, 2026-09-04)
+
+Brief'in "TP/SL kırık" mührünü koda karşı BAYAT ölçmek kolaydı (kolon var, gövde okunuyor, tetikleyici var, 265 test).
+Zor olan cümle şuydu: *"düzeltme prod'da doğrulanana dek yasak kalkmaz."* Prod'a salt-okur baktım: kolonlar var (Prisma sorgusu
+kolon adıyla hatasız döndü — kolon olmasa P2022 atardı; sorgunun BAŞARISI kanıttır), dist'te dosyalar var, iki worker canlı —
+ve **673 pozisyonun sıfırında TP/SL**. Mekanizma kurulu ama hiç çalıştırılmamış. İki tuzak birden vardı:
+
+1. **"Kurulu"yu "çalıştı" diye damgalamak.** Lens 3 "koşul sağlandı" dedi; benim ilk okumam da öyleydi. Ama "prod'da doğrulandı"
+   cümlesini yazan bendim (08-03) ve kastım tetiklemeydi. Çözüm: iki katmanı AYRI yazmak — olgular BAYAT (kanıtlı), yasak ŞARTLI
+   SERBEST (kod+kolon+worker canlı), "kalan boşluk" açıkça (0/673) ve o boşluğu kapatacak ölçümün kimin elinde olduğu (20.15).
+2. **"0"ı sorgu hatası sanmak ya da hiç sorgulamamak.** Vakum koruması: toplam 673 + closeReason'ın 4 sınıfı geldi → 0 gerçek sıfır.
+
+Yetki dersi: brief "ajan kendi başına kaldıramaz" diyor — o cümle brief'i TÜKETEN pazarlama ajanı için. Brief'in yazarı (SKILL)
+kanıtla günceller, Reader veto eder (T13/T15 ile tutarlı: Reader'a soru değil, tek kelimelik kapı). Reader'a giden tek şey, gerçekten
+onun elinde olan: telefonda bir pozisyona hedef koymak (ya da prod yazımına onay). Bunu "istersen" diye yazdım; hat ona bağlı değil.
+
+Kapsam dersi: F20.1 "kod değil" — ama iki YALANCI yorum (deployment.worker.ts:209 "kolon henüz yok" · sanitize-side.ts olmayan
+migration klasörü) doküman sınıfındadır, davranışı değiştirmez; düzelttim. "Emir doldu" bildiriminin zıt kelimesi ise kod+test+mutasyon
+ister → yeni alt-faz 20.16, bu hatta girmedi (listede olmayan iş yapılmaz; doğduğu yer kanıt dosyası).
+

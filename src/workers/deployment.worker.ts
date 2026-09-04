@@ -206,8 +206,10 @@ export class DeploymentWorker {
           // eski istemci kesim anından sonra da emir açar, zaman kapısı o
           // emirleri ters yönde doldururdu.
           //
-          // `sideSemantics` kolonu henüz yok (pending migration) → bugün her
-          // emir 'V1' döner ⇒ bu satır bugünkü davranışın BİREBİR aynısı.
+          // `sideSemantics` kolonu VAR (`schema.prisma` Deployment.sideSemantics,
+          // `0_baseline/migration.sql`; yukarıdaki select :157'de seçiliyor).
+          // NULL satır ⇒ 'V1' (eski dolum kuralı), 'V2' ⇒ yeni sözlük — yorum
+          // 2026-09-04'e kadar "kolon henüz yok" diyordu; kod hiç öyle değildi.
           // Kural tek yerde: features/leverage/sanitize-side.ts.
           if (
             !shouldFillLimitOrder({

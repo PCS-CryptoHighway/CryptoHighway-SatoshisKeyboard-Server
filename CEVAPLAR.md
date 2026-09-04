@@ -4,6 +4,36 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-04 · "ilerle" (⑥) — hedef/stop ve Long/Short "bozuk" mührü BAYATTI; damga vuruldu, canlıda hiç kullanılmamış
+
+**Ne vardı:** Pazarlama defterinde (STRATEGIC_BRIEF) 3 Ağustos'tan kalma iki mühür: *"hedef/stop koyma tuşu bozuk —
+girdiğin değer hiçbir yere yazılmıyor; ekran görüntüsünde bile gösterme"* ve *"Long/Short ters — Long fiyat düşünce
+kazanıyor"*. O gün doğruydu. Ertesi gün ikisi de kodda düzeldi; defter 32 gün eski hâli söylemeye devam etti.
+
+**Bugün ölçtüm (canlıya YAZMADAN, sadece okuyarak):**
+- Sunucuda hedef/stop kolonları ve tetikleyici canlıda kurulu; iki bekçi (fiyat akışı + 5 saniyelik nöbetçi) çalışıyor.
+  Telefonda 272'den beri her build gönderiyor. Test odasında 14 süit / 265 test yeşil.
+- **Ama canlıda hiç kimse hedef/stop koymamış:** 673 pozisyonun sıfırında. Hiçbir pozisyon hedef/stop ile kapanmamış.
+  Yani mekanizma "çalışmıyor" değil, "hiç denenmemiş". Bunu saklamadım, deftere aynen yazdım.
+- Long/Short: para hesabı hiç değişmemişti; yanlış olan KELİMEydi. Kelime sözlüğü hem sunucuda hem telefonda düzeltildi
+  (Long = fiyat yükselince kazanır), nöbetçisi de var.
+
+**Ne yaptım (kod değil, mühür):** Defterin 12 noktasına tarihli damga; eski cümleler silinmedi, "tarihçe" diye kaldı.
+Yasak "mutlak"tan "şartlı serbest"e döndü: hedef/stop ekran görüntüsünde gösterilebilir, "hedefini önceden koy" denebilir —
+ama "koruma / sermayeni koru / gerçek para" iması yasak (simülasyon çerçevesi), limit emri tarafı kapalı olduğu için
+gösterilmez, ve canlıda ilk gerçek tetikleme ölçülene dek hedef/stop ANA mesaj değil ikincil özellik. Bu karar SKILL'in;
+**vetoyla geri alırsın, tek kelime yeter.** Aynı damga Doctrine dosyasına, 27 Ağustos raporlarının 11 satırına ve hafızaya vuruldu.
+
+**Yan bulgu (yeni kalem 20.16):** "Emrin doldu" bildirimi hâlâ ESKİ kelimeyi basıyor — Short emri dolunca bildirim "Long
+emrin doldu" diyor, kart ise "Short" yazıyor. Para doğru, kelime zıt. Kod işi, ayrı hat.
+
+**Senin elinde olan tek şey (istersen):** canlıda ilk gerçek tetiklemeyi ölçebilmem için birinin bir pozisyona yakın bir
+hedef ya da stop koyması gerek. Telefonda (283) bir pozisyona koyarsan ben ölçerim ve defterdeki "kalan boşluk" notu
+düşer. Koymazsan da olur; not dürüstçe orada durur. (Alternatif: onay verirsen test hesabıyla ben koyarım — canlıya yazım
+olduğu için onaysız yapmam.)
+
+**Sırada:** ⑦ F20.4 çöküş üç katman (crash-free altyapısı sıfır) — yeni hat, "ilerle" der isen.
+
 ## 2026-09-04 · "Sen yapabilirsin." — tek tuş ODA'da da çalışıyor; yeri değişmedi, oyunun tuşlarına dokunulmadı
 
 **Hükmün:** *"Sen yapabilirsin."* → kararı ben verdim, ölçerek. Veto hakkın duruyor.

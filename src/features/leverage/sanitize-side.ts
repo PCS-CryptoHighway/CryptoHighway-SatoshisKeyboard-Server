@@ -340,10 +340,10 @@ export const sideSemanticsFromHeader = (value: unknown): 'V2' | undefined => {
 /**
  * Emrin sözlüğünü KALICI işaretten okur (`Deployment.sideSemantics`).
  *
- * Kolon nullable ve backfill'siz eklendi (migration
- * `prisma/migrations/20260803120000_side_semantics_marker/`), `schema.prisma`
- * içinde tanımlı ve `deployment.worker` pending-order select'inde seçiliyor —
- * yani bu kapı ATIL DEĞİL, canlı.
+ * Kolon nullable ve backfill'siz eklendi (2026-08-03 migration'ı bugün
+ * `prisma/migrations/0_baseline/migration.sql` içine katlanmış — ayrı klasör
+ * YOK), `schema.prisma` içinde tanımlı ve `deployment.worker` pending-order
+ * select'inde seçiliyor — yani bu kapı ATIL DEĞİL, canlı.
  *
  * Bugün DB'de duran her satır NULL ⇒ 'V1' ⇒ dolum kuralı bugünkünün birebir
  * aynısı. Yalnız `X-Side-Semantics: 2` başlığıyla açılan YENİ emirler 'V2'
