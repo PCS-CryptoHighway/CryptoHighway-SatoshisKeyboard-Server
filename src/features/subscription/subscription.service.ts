@@ -18,12 +18,21 @@ import { processAppleRefund, reverseAppleRefund } from '../refund/refund.service
 import { respondToConsumptionRequest } from './consumption.service';
 import { removeSubscriptionRoleSafely } from './subscription-role.guard';
 import { computeMonthIndex, grantAnchorOf } from './grant/month-index';
+import { grantSatiriSec } from '../../jobs/subscription-monthly-grant.job';
 
 
 /**
  * DID_RENEW / SUBSCRIBED sonrası monthly tier grant'ı uygular. Idempotent.
+ *
+ * 🔴 F20.8 (2026-09-04) — KULLANICI BAŞINA KAPI BURADA DA VAR. Cron yolu
+ * 2026-08-22'den beri kullanıcı başına tek satır seçiyordu (en yüksek tier);
+ * bu yol ise Apple hangi `originalTransactionId`yi bildirirse ONA grant
+ * veriyordu. Bugün güvenli görünmesinin tek sebebi hediye satırlarının
+ * originalTx taşımaması — kural iki yolda farklıysa bir gün ayrışır. Aynı
+ * saf kural (`secimKurali`) sorulur; gölgedeki satırın yenilemesi grant
+ * VERMEZ ve bunu söyler. `export` yalnız test içindir.
  */
-async function applyMonthlyGrantForOriginalTx(
+export async function applyMonthlyGrantForOriginalTx(
   originalTransactionId: string,
   at: Date = new Date(),
   /** Apple'ın BU işlem için bildirdiği gerçek tutar — biliniyorsa deftere yazılır. */
@@ -44,6 +53,18 @@ async function applyMonthlyGrantForOriginalTx(
     logger.warn('[apple-webhook] monthly grant skipped — unknown tier', {
       originalTransactionId,
       tierLevel,
+    });
+    return;
+  }
+  const secilen = await grantSatiriSec(sub.userId);
+  if (secilen !== sub.id) {
+    logger.info('subscription.webhook.monthlyGrant.golgedeKaldi', {
+      originalTransactionId,
+      subscriptionId: sub.id,
+      userId: sub.userId,
+      tierLevel,
+      secilen,
+      not: 'kullanıcının seçili grant satırı bu değil — çift grant kesildi (cron ile aynı kural)',
     });
     return;
   }

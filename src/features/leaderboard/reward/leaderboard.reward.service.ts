@@ -236,10 +236,31 @@ const DAGITIM_SURUYOR = 'IN_PROGRESS';
  */
 const BAYAT_SAHIPLENME_MS = 60 * 60 * 1000;
 
+/**
+ * 🔴 F25.11 (2026-09-04) — ASILI SAHİPLENMELER: 1 saatten eski `IN_PROGRESS`
+ * satırlar. Devralma kuralı (aşağıda) VARDI ama cron yalnız "dünü"
+ * hedeflediği için asılı satırın dönemine bir daha uğramıyordu; prod'da
+ * 08-31'den kalan altı satır böyle asılıydı (para kaybı yok, defter yalan).
+ * Cron her koşuda bu listeyi de hedefler; eşik AYNI sabit — taze sahiplenme
+ * canlı bir koşum olabilir, ona dokunulmaz.
+ */
+export async function asiliDagitimlar(simdi: Date = new Date()) {
+  return prisma.leaderboardRewardDistribution.findMany({
+    where: {
+      status: DAGITIM_SURUYOR,
+      processedAt: { lt: new Date(simdi.getTime() - BAYAT_SAHIPLENME_MS) },
+    },
+    select: { id: true, leaderboardId: true, periodType: true, periodStart: true, processedAt: true },
+    orderBy: { processedAt: 'asc' },
+  });
+}
+
 export const distributeLeaderboardRewards = async (
   leaderboardId: string,
   periodType: LeaderboardPeriodType,
   offsetDays: number = 1,
+  /** F25.11: verilirse "dün" yerine BU dönem hedeflenir (asılı satırı kapatmak için). */
+  hedefPeriodStart?: Date,
 ) => {
   const processId = `${leaderboardId}_${periodType}_${Date.now()}`;
   try {
@@ -270,7 +291,7 @@ export const distributeLeaderboardRewards = async (
 
     // This part might need adjustment based on how resolvePeriodDates is implemented
     // But generally periodStart is the anchor.
-    const { periodStart } = resolvePeriodDates(periodType, targetDate);
+    const periodStart = hedefPeriodStart ?? resolvePeriodDates(periodType, targetDate).periodStart;
 
     // ═══ 3. SAHİPLENME — DAĞITIMIN İLK YAZISI (2026-08-29, rapor 08 §9b) ══
     //

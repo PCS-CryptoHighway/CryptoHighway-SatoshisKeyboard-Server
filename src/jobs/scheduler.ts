@@ -4,7 +4,10 @@ import { processCaravanStatusUpdates } from './caravan.job';
 import { processDailyRewardReminders } from './reward.job';
 import { processDailyMemoryCoreSnapshots } from './memoryCore.job';
 import { ACTIVE_LEADERBOARDS } from '../features/leaderboard/leaderboard.config';
-import { distributeLeaderboardRewards } from '../features/leaderboard/reward/leaderboard.reward.service';
+import {
+  distributeLeaderboardRewards,
+  asiliDagitimlar,
+} from '../features/leaderboard/reward/leaderboard.reward.service';
 import { processExpiredMarketOrders } from './market.deployment.expiration.job';
 import { processCoinGeckoProxy } from './coingecko.proxy.job';
 import { scanExpiredGracePeriodsAndSuspend } from '../features/refund/refund.service';
@@ -323,6 +326,26 @@ export const initializeJobs = () => {
         }
       }
       // Note: LFA leaderboard cycle reset and rewards are handled by lfa-leaderboard-reward.worker.ts
+
+      // 🔴 F25.11 (2026-09-04) — ASILI SATIRLAR KENDİLİĞİNDEN KAPANIR.
+      // Çöken/yarım kalan bir koşumun `IN_PROGRESS` bıraktığı dönem, devralma
+      // kuralı olduğu hâlde bir daha hedeflenmiyordu (yalnız "dün" hedeflenir).
+      // Prod'da 08-31'den altı satır böyle asılıydı. Artık her koşu bayat
+      // sahiplenmeleri de hedefler; devralma onları COMPLETED/SKIPPED_NO_DATA'ya
+      // kapatır. LFA hariç: onu 00:00 worker'ı dağıtır (çift ödül yasağı).
+      for (const asili of await asiliDagitimlar()) {
+        if (asili.leaderboardId === 'lfa') continue;
+        const r = await distributeLeaderboardRewards(asili.leaderboardId, asili.periodType, 1, asili.periodStart);
+        logger.info('cron:leaderboard.rewards.asili_kapatildi', {
+          leaderboardId: asili.leaderboardId,
+          periodType: asili.periodType,
+          periodStart: asili.periodStart.toISOString(),
+          sonuc: r?.status,
+        });
+        if (r?.status && r.status !== 'COMPLETED' && r.status !== 'SKIPPED_NO_DATA') {
+          basarisiz.push({ board: asili.leaderboardId, tip: asili.periodType, status: r.status });
+        }
+      }
 
       if (basarisiz.length > 0) {
         // "completed" DEMEZ — çünkü olmadı. Operasyon bu satırı arar.

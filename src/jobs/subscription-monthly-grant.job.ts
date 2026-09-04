@@ -33,19 +33,27 @@ import { computeMonthIndex, grantAnchorOf } from '../features/subscription/grant
  * aynı ölçüt. Aksi hâlde ölü bir Ultimate satırı, canlı bir Basic'i gölgeleyip
  * kullanıcının hak ettiği grant'ı sessizce yutardı.
  */
-async function secGrantSatirlari(): Promise<Map<string, string>> {
-  const simdi = new Date();
-  const adaylar = await prisma.userSubscription.findMany({
-    where: { status: SubscriptionStatus.ACTIVE },
-    select: {
-      id: true,
-      userId: true,
-      expiresAt: true,
-      subscriptionPlan: { select: { tierLevel: true } },
-    },
-    orderBy: { id: 'asc' },
-  });
+type GrantAdayi = {
+  id: string;
+  userId: string;
+  expiresAt: Date | null;
+  subscriptionPlan: { tierLevel: number };
+};
 
+/**
+ * SAF SEÇİM KURALI — kullanıcı başına TEK grant satırı. TEK YER.
+ *
+ * 🔴 F20.8 (2026-09-04): bu kural yalnız cron'da yaşıyordu; webhook yolu
+ * (`applyMonthlyGrantForOriginalTx`) Apple hangi satırı bildirirse ONA grant
+ * veriyordu — gölgedeki satır olsa bile. İki yol aynı kuralı iki yerde
+ * taşısaydı bir gün ayrışırdı ([[feedback_ikiz_ekran]]); o yüzden kural
+ * buraya çıkarıldı, cron da webhook da BUNU çağırır. Girdi sıralı (id asc)
+ * gelmeli: eşitlikte ilk gelen kalır, determinizm buna bağlı.
+ */
+export function secimKurali(
+  adaylar: readonly GrantAdayi[],
+  simdi: Date,
+): Map<string, { id: string; tier: number }> {
   const secim = new Map<string, { id: string; tier: number }>();
   for (const a of adaylar) {
     const tier = a.subscriptionPlan.tierLevel;
@@ -56,6 +64,39 @@ async function secGrantSatirlari(): Promise<Map<string, string>> {
     // olduğu için bu her koşuda aynı satırdır.
     if (!mevcut || tier > mevcut.tier) secim.set(a.userId, { id: a.id, tier });
   }
+  return secim;
+}
+
+const ADAY_SECIMI = {
+  id: true,
+  userId: true,
+  expiresAt: true,
+  subscriptionPlan: { select: { tierLevel: true } },
+} as const;
+
+/**
+ * TEK kullanıcı için seçilen grant satırı (webhook yolu bunu sorar).
+ * `null` ⇒ bu kullanıcının grant alabilecek canlı satırı yok.
+ */
+export async function grantSatiriSec(userId: string): Promise<string | null> {
+  const simdi = new Date();
+  const adaylar = await prisma.userSubscription.findMany({
+    where: { userId, status: SubscriptionStatus.ACTIVE },
+    select: ADAY_SECIMI,
+    orderBy: { id: 'asc' },
+  });
+  return secimKurali(adaylar, simdi).get(userId)?.id ?? null;
+}
+
+async function secGrantSatirlari(): Promise<Map<string, string>> {
+  const simdi = new Date();
+  const adaylar = await prisma.userSubscription.findMany({
+    where: { status: SubscriptionStatus.ACTIVE },
+    select: ADAY_SECIMI,
+    orderBy: { id: 'asc' },
+  });
+
+  const secim = secimKurali(adaylar, simdi);
 
   // 🔴 VAKUM KORUMASI — bu kapının başarısızlığı BAŞARISIYLA aynı şekle sahip.
   // Harita boş dönerse ana döngüdeki `get(userId) !== sub.id` karşılaştırması
