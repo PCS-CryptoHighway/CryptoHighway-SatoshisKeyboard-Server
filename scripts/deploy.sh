@@ -113,6 +113,10 @@ if [ "${1:-}" != "--server" ]; then
   # sağlık gövdesi (S6) · artefakt türetmesi (2/6 + S4) · pm2 kanıtı (S5.5+S6b).
   echo "== 1.6/6 deploy hüküm nöbeti (2/6 · S4 · S6 kapılarının kendisi) =="
   bash scripts/health-verdict-selftest.sh
+  # 2026-09-05 (20.20): test kapısının HÜKMÜ de sınanır — kırmızının sebebini
+  # basıyor mu, süit başındaki çökmeyi ayırıyor mu, vakumu yakalıyor mu.
+  echo "== 1.6b/6 test kapısı hüküm nöbeti (scripts/test-gate-judge.js) =="
+  bash scripts/test-gate-selftest.sh
 
   # 1.7/6 — 🔴 `scripts/` YILLARDIR TİP DENETİMİNİN DIŞINDAYDI (ölçüldü 2026-08-24).
   # Kök `tsconfig.json` `include: ["src"]` taşıyor; `npm run build` de onu

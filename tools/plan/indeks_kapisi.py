@@ -7,10 +7,17 @@ indeks_kapisi.py — PLANIN GÜVEN DAMGASINI BEN DEĞİL BU SCRIPT KOYAR (2026-0
   KAPI-1 KAYNAK   her alt-fazın KAYNAK'ı diskte VAR OLAN bir belgeye çözülüyor mu
   KAPI-2 PK       piksel-plani'nin her AÇIK PK'sı ≥1 alt-faza ya da KAPANDI/PARK'a bağlı mı
   KAPI-3 TALEP    talepler.json'un 75 talebi eşlendi mi
-  KAPI-4 KANIT    `İNMİŞ` damgalı her satırın kanıt sütunu diskte VAR OLAN bir dosya mı
-                  (`commit:<sha>` tek başına YETMEZ — kod varlığı deneyim kanıtı değildir)
+  KAPI-4 KANIT    durumu `İNMİŞ` ya da `KANITLI` TAŞIYAN her satırın (İNMİŞ · KANITLI·KOD İNMİŞ ·
+                  KOD İNMİŞ · KANITLI · KANITLI·DAMGALANDI) kanıt sütunu diskte VAR OLAN bir dosya mı
+                  (`commit:<sha>` tek başına YETMEZ — kod varlığı deneyim kanıtı değildir).
+                  🔴 0.16 (2026-09-05): eskiden yalnız `İNMİŞ(` ile BAŞLAYAN satır sayılıyordu;
+                  `KANITLI·KOD İNMİŞ` damgalı 13 satır kanıt kapısından hiç geçmiyordu.
   KAPI-5 BAYATLIK PLAN.md'deki ölçüm damgası 48 saatten yeni mi ve beş hattın HİÇBİRİNDE
-                  ölçümden SONRA commit yok mu (varsa plan yeniden ölçülmeden onaya sunulamaz)
+                  ölçümden SONRA **KOD** commit'i yok mu (varsa plan yeniden ölçülmeden onaya sunulamaz).
+                  🔴 0.15 (2026-09-05): eskiden HER commit sayılıyordu; damgala ÖLÇÜM saatini yazıp
+                  ardından DURUM/CEVAPLAR commit'i gelince damga kendini kızartıyordu. Bayatlık artık
+                  KOD_YOLLARI'na (src/ tools/ prisma/ tests/ … — hat başına) çapalı; yalnız-defter
+                  commit'i (DURUM.md, CEVAPLAR.md, *.md) planı bayatlatmaz — plan kodu anlatır, defteri değil.
 
 Çıkış kodu: beş kapı da geçtiyse 0, aksi hâlde 1. Damga satırı `--damga` ile alınır ve
 PLAN.md'nin tepesine KOPYALANIR (elle yazılmaz).
@@ -51,6 +58,22 @@ HATLAR = {  # KAPI-5 git hatları
     "anatomi": DOCS / "CryptoHighwayIOS-anatomi",
     "RN":      DOCS / "CryptoH1/CryptoHighwayRN",
 }
+# KAPI-5 için "KOD" sayılan yollar (hat başına). Bu listenin DIŞINDA kalan bir commit
+# (DURUM.md · CEVAPLAR.md · THE_NEW_READER.md · Doctrine/*.md …) planı BAYATLATMAZ:
+# plan kodu anlatır, defteri değil (0.15). Yol listesi boş/eşleşmezse tüm ağaç sayılır.
+KOD_YOLLARI = {
+    "sunucu":  ["src", "tools", "prisma", "scripts", "tests", "package.json", "tsconfig.json"],
+    "iOS":     ["CryptoHighway", "CryptoHighway.xcodeproj", "tools", "scripts"],
+    "gorsel":  ["CryptoHighway", "CryptoHighway.xcodeproj", "tools", "scripts"],
+    "anatomi": ["CryptoHighway", "CryptoHighway.xcodeproj", "tools", "scripts", "CryptoHighwayUITests"],
+    "RN":      ["src", "android", "ios", "package.json"],
+}
+# Kendi kendini sınama için (tools/plan/kapi_test.py): hatlar ve kod yolları JSON ile ezilebilir.
+if os.environ.get("KAPI_HATLAR"):
+    _h = json.loads(os.environ["KAPI_HATLAR"])
+    HATLAR = {k: Path(v) for k, v in _h.items()}
+if os.environ.get("KAPI_KOD_YOLLARI"):
+    KOD_YOLLARI = json.loads(os.environ["KAPI_KOD_YOLLARI"])
 UZANTI = {".md", ".json", ".ts", ".tsx", ".swift", ".py", ".html", ".txt", ".png", ".jpg", ".jpeg",
           ".mov", ".mp4", ".log", ".pdf", ".sh", ".jq", ".adoc", ".yml", ".yaml", ".csv"}
 ATLA = {"node_modules", ".git", "DerivedData", "build", ".build", "Pods", "dist", ".claude"}
@@ -211,8 +234,13 @@ def kapi_talep(talep, altfaz_set):
             kirmizi.append((tid, f"geçersiz alt-faz: {eksik}"))
     return len(ids) - len(kirmizi), len(ids), kirmizi, sayim
 
+def kanit_ister(durum):
+    """Durum başlığı (parantez öncesi) İNMİŞ ya da KANITLI taşıyorsa satır kanıt dosyası ister (0.16)."""
+    bas = durum.split("(")[0]
+    return ("İNMİŞ" in bas) or ("KANITLI" in bas)
+
 def kapi_kanit(altfaz, ad, yol):
-    inmis = [r for r in altfaz if r["durum"].startswith("İNMİŞ")]
+    inmis = [r for r in altfaz if kanit_ister(r["durum"])]
     kirmizi = []
     for r in inmis:
         k = r["kanit"]
@@ -226,12 +254,18 @@ def kapi_kanit(altfaz, ad, yol):
         durumlar[kova] = durumlar.get(kova, 0) + 1
     return len(inmis) - len(kirmizi), len(inmis), kirmizi, durumlar
 
-def git_son_commit(path):
+def git_son_commit(path, yollar=None):
+    """Hattın son commit'i — `yollar` verilmişse yalnız o yolları DOKUNAN son commit (KOD commit'i, 0.15).
+    Yol süzgeci hiç commit bulamazsa (yollar repoda yoksa) tüm ağaca düşülür — vakum değil, kapsam."""
     if not (path / ".git").exists() and not (path / ".git").is_file():
         return None
     try:
-        out = subprocess.run(["git", "-C", str(path), "log", "-1", "--format=%cI %h %s"],
-                             capture_output=True, text=True, timeout=20).stdout.strip()
+        komut = ["git", "-C", str(path), "log", "-1", "--format=%cI %h %s"]
+        if yollar:
+            out = subprocess.run(komut + ["--"] + list(yollar), capture_output=True, text=True, timeout=20).stdout.strip()
+            if out:
+                return out
+        out = subprocess.run(komut, capture_output=True, text=True, timeout=20).stdout.strip()
         return out or None
     except Exception:
         return None
@@ -255,14 +289,14 @@ def kapi_bayat():
         if now - t0 > timedelta(hours=48):
             kirmizi.append(("PLAN.md", f"ölçüm {damga} — 48 saatten ESKİ (BAYAT?)"))
     for hat, p in HATLAR.items():
-        son = git_son_commit(p)
+        son = git_son_commit(p, KOD_YOLLARI.get(hat))
         if not son:
             satirlar.append(f"{hat}: git yok/okunamadı"); continue
         iso, kalan = son.split(" ", 1)
         tc = datetime.fromisoformat(iso)
-        satirlar.append(f"{hat}: son commit {iso[:16]} {kalan[:48]}")
+        satirlar.append(f"{hat}: son KOD commit'i {iso[:16]} {kalan[:48]}")
         if t0 and tc > t0:
-            kirmizi.append((hat, f"ölçümden SONRA commit: {kalan[:60]}"))
+            kirmizi.append((hat, f"ölçümden SONRA KOD commit'i: {kalan[:60]}"))
     return damga, kirmizi, satirlar
 
 # ---------------------------------------------------------------- TABLO 2
@@ -300,7 +334,8 @@ def main():
         for no in sorted(fazlar):
             rows = [r for r in altfaz if r["faz"] == no]
             kova = lambda p: sum(1 for r in rows if r["durum"].startswith(p))
-            olc, acik, inmis = kova("ÖLÇÜLMEDİ"), kova("AÇIK"), kova("İNMİŞ")
+            olc, acik = kova("ÖLÇÜLMEDİ"), kova("AÇIK")
+            inmis = sum(1 for r in rows if "İNMİŞ" in r["durum"].split("(")[0])  # KANITLI·KOD İNMİŞ dahil (0.16)
             ad_ = re.sub(r"\s*—.*$", "", fazlar[no]["ad"])
             print(f"| F{no} | {ad_} | {len(rows)} | {olc} | {acik} | {inmis} | {len(rows)-olc-acik-inmis} | {len(ters.get(no, ()))} |")
         print(f"| **Σ** | | **{len(altfaz)}** | **{sum(1 for r in altfaz if r['durum'].startswith('ÖLÇÜLMEDİ'))}** | "

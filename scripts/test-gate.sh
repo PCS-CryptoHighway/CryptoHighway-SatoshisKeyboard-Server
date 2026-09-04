@@ -29,10 +29,26 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 TABAN=tools/test-baseline.json
-CIKTI=$(mktemp -t chw-jest-XXXXXX.json)
-trap 'rm -f "$CIKTI"' EXIT
+
+# ═══ KANIT KALICI YAZILIR (2026-09-05, 20.20) ═══
+# Eskiden JSON `mktemp` + `trap rm` ile SİLİNİYOR, log `/tmp/test-gate.log`a
+# yazılıp her koşuda EZİLİYORDU: 09-04'teki iki kırmızının sebebi (bir heap
+# çöküşü başlığı, bir TRUNCATE hatası) bugün OKUNAMIYOR. Kapı kanıt imha edemez.
+# Her koşu `reports/test-gate/<zaman>-<HEAD>/` (sürüm kontrolü dışı) altına
+# jest.json · jest.log · hukum.txt · ortam.txt bırakır; `latest` bağı; son 10 tutulur.
+if [ -n "${TEST_GATE_FAKE_JSON:-}" ]; then
+  # selftest koşusu gerçek kanıt rafını kirletmez (son-10 budaması gerçek kanıtı silmesin)
+  KANIT_DIR=$(mktemp -d -t chw-gate-fake-XXXXXX)
+else
+  KANIT_DIR="reports/test-gate/$(date -u +%Y-%m-%dT%H-%M-%SZ)-$(git rev-parse --short HEAD 2>/dev/null || echo nohead)"
+  mkdir -p "$KANIT_DIR"
+  ln -sfn "$(basename "$KANIT_DIR")" reports/test-gate/latest
+  ls -dt reports/test-gate/2* 2>/dev/null | tail -n +11 | xargs rm -rf 2>/dev/null || true
+fi
+CIKTI="$KANIT_DIR/jest.json"
 
 echo "== TEST KAPISI =="
+echo "   kanıt: $KANIT_DIR/ (jest.json · jest.log · hukum.txt · ortam.txt)"
 if [ ! -f "$TABAN" ]; then
   echo "!! $TABAN YOK — kapı tabansız çalışamaz."
   exit 1
@@ -71,13 +87,87 @@ if [ "${BASKA:-0}" -gt 0 ]; then
   echo "⚠ ALLOW_DIRTY_ENV=1 — kirli ortamda ölçülüyor, sonuç GÜVENİLMEZ."
 fi
 
-# Jest'in kendi çıkış kodunu KULLANMIYORUZ: belgeli kırmızılar yüzünden daima
-# 1 döner. Karar JSON özetinden verilir. `|| true` bu yüzden BİLEREK burada.
-npm run test:full -- --json --outputFile="$CIKTI" > /tmp/test-gate.log 2>&1 || true
+# ═══ YÜK KONTROLÜ (2026-09-05, 20.20) ═══
+# 2026-09-04'te deploy iki kez bu kapıya takıldı ve ikisi de MAKİNE YÜK
+# ALTINDAYKEN oldu (eş zamanlı xcodebuild + simülatör probe): bir kez jest
+# süreci "Abort trap: 6" ile öldü, bir kez bir süit beforeAll'da (DB sıfırlama)
+# çöktü. Tek başına koşunca 3/3 yeşildi. Yük, kirli ortam gibi bir ÖLÇÜM
+# KİRLETİCİSİDİR: "regresyon" ile "makine boğuldu" aynı şey değildir.
+# `pgrep -x xcodebuild` (tam ad) + `simctl launch` (geçici): boşta duran
+# CoreSimulator/Simulator.app süreçleri (bugün 290 tane) SAYILMAZ — onlar yük değil.
+YUK=$( { pgrep -x xcodebuild 2>/dev/null; pgrep -f "simctl launch" 2>/dev/null; true; } | wc -l | tr -d ' ')
+{
+  echo "başlangıç: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  echo "HEAD: $(git rev-parse --short HEAD 2>/dev/null || echo -)"
+  echo "node: $(node -v)"
+  echo "yük (loadavg / çekirdek): $(sysctl -n vm.loadavg 2>/dev/null) / $(sysctl -n hw.ncpu 2>/dev/null)"
+  echo "xcodebuild+simctl süreçleri: $YUK"
+  echo "jest süreçleri (bu koşu hariç): $BASKA"
+} > "$KANIT_DIR/ortam.txt"
+if [ "${YUK:-0}" -gt 0 ]; then
+  echo "!! MAKİNE YÜK ALTINDA — $YUK adet xcodebuild/simctl süreci koşuyor."
+  echo "!! Bu koşuda alınan kırmızı bir REGRESYON değil, bir BOĞULMA ölçebilir"
+  echo "!! (09-04: v8 çöküşü · beforeAll'da DB sıfırlama düştü). Onlar bitince tekrar dene."
+  echo "   (bilerek yük altında ölçmek için: ALLOW_LOAD=1)"
+  if [ "${ALLOW_LOAD:-}" != "1" ]; then exit 1; fi
+  echo "⚠ ALLOW_LOAD=1 — yük altında ölçülüyor, sonuç GÜVENİLMEZ."
+fi
+
+# ═══ KOŞU — `test:full` ile aynı, iki farkla (lens 3, 2026-09-05) ═══
+# (1) `--reporters=default`: jest.config'teki jest-html-reporters kapı koşusunda
+#     KAPALI. 09-04 17:53 çöküşü (~/Library/Logs/DiagnosticReports/node-…ips)
+#     `V8::FatalProcessOutOfMemory ← ReadFileUtf8` = html raporlayıcının 57,7 MB
+#     result.js'i (iki-baytlık düzleştirme ≥115 MB) — 3137 testin HEPSİ koşmuştu,
+#     süreç RAPORDA öldü; kapı "hiç koşmamış olabilir" dedi. Aynı imza 08-31'de üç kez.
+# (2) heap 4096 → 8192 (128 GB Mac; tavan zaten sınırdaydı).
+# (3) `--logHeapUsage`: süit başına heap satırı jest.log'a düşer — "bir kez koşan
+#     ölçüm ölçüm değildir": her kapı koşusu kendi bellek eğrisini kanıta bırakır
+#     (`grep -oE '[0-9]+ MB heap size' jest.log`); eğri tavana yaklaşınca cırcır eklenir.
+# Jest'in kendi çıkış kodu karar DEĞİLDİR (belgeli kırmızılar yüzünden daima 1);
+# ama SİNYAL ölümü (≥128) ayrı yakalanır — o bir test sonucu değil süreç ölümüdür.
+JEST_EXIT=0
+if [ -n "${TEST_GATE_FAKE_JSON:-}" ]; then
+  # SELFTEST KANCASI (scripts/test-gate-selftest.sh): jest koşmaz, verilen JSON hükme
+  # girer — kapının SARMALAYICISI (exit kodu, kanıt dizini) uçtan uca sınanır.
+  # 2026-09-05'te bu sarmalayıcı `|| true` + PIPESTATUS tuzağıyla KIRMIZI hükme
+  # exit 0 verdi; hüküm doğruydu, kapı yine de açıktı. Sarmalayıcı da kapıdır.
+  echo "⚠ SAHTE JSON (selftest): $TEST_GATE_FAKE_JSON"
+  cp -f "$TEST_GATE_FAKE_JSON" "$CIKTI"
+  echo "sahte jest (selftest)" > "$KANIT_DIR/jest.log"
+  JEST_EXIT=1
+else
+FORCE_COLOR=0 npx dotenv -e .env.test -- node --max-old-space-size=8192 ./node_modules/jest/bin/jest.js \
+  --runInBand --verbose=false --reporters=default --logHeapUsage --json --outputFile="$CIKTI" \
+  > "$KANIT_DIR/jest.log" 2>&1 || JEST_EXIT=$?
+fi
+TABAN="${TEST_GATE_TABAN:-$TABAN}"
+# ⚠ `grep` eşleşme bulamayınca exit 1 döner; `set -e` altında BU ATAMA scripti
+# hükümden ÖNCE öldürüyordu (selftest 2026-09-05: sahte logda yakalandı — kırmızı
+# vaka "doğru" exit 1 verdi ama yanlış sebeple: vakum). Hata KAYNAĞINDA yutulur.
+HEAP_MAX=$( { grep -a -oE '[0-9]+ MB heap size' "$KANIT_DIR/jest.log" || true; } | awk '{ if ($1+0 > m) m = $1+0 } END { print m+0 }')
+echo "heap tepe (MB): $HEAP_MAX / 8192" >> "$KANIT_DIR/ortam.txt"
+echo "   heap tepe: ${HEAP_MAX} MB / 8192 (süit başına eğri jest.log'da)"
+cp -f "$KANIT_DIR/jest.log" /tmp/test-gate.log 2>/dev/null || true
+echo "jest exit: $JEST_EXIT" >> "$KANIT_DIR/ortam.txt"
+echo "bitiş: $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$KANIT_DIR/ortam.txt"
+
+if grep -a -q -E "Abort trap|FATAL ERROR|Reached heap limit|Segmentation fault|Bus error|Killed: 9" "$KANIT_DIR/jest.log" || [ "$JEST_EXIT" -ge 128 ]; then
+  echo "!! JEST SÜRECİ ÖLDÜ (sinyal; exit $JEST_EXIT) — bu bir test sonucu DEĞİL, süreç ölümüdür. Başlık:"
+  grep -a -n -m6 -E "Abort trap|FATAL ERROR|Reached heap limit|Segmentation fault|Bus error|Killed: 9|Last few GCs|JavaScript heap" "$KANIT_DIR/jest.log" | cut -c1-200
+  if grep -a -q -E "^(Test Suites|Tests):" "$KANIT_DIR/jest.log"; then
+    echo "   ⚠ jest özet satırı VAR → testler koşmuş, süreç TEST SONRASI (raporlayıcı/çıkış) öldü:"
+    grep -a -E "^(Test Suites|Tests):" "$KANIT_DIR/jest.log"
+  fi
+  IPS=$(ls -t "$HOME"/Library/Logs/DiagnosticReports/node-*.ips 2>/dev/null | head -1)
+  if [ -n "$IPS" ]; then cp -f "$IPS" "$KANIT_DIR/" 2>/dev/null && echo "   çökme raporu kopyalandı: $KANIT_DIR/$(basename "$IPS")"; fi
+  echo "   tam log: $KANIT_DIR/jest.log"
+  exit 1
+fi
 
 if [ ! -s "$CIKTI" ]; then
   echo "!! JEST JSON ÜRETMEDİ — süit hiç koşmamış olabilir. Son 25 satır:"
-  tail -25 /tmp/test-gate.log
+  tail -25 "$KANIT_DIR/jest.log"
+  echo "   tam log: $KANIT_DIR/jest.log"
   exit 1
 fi
 
@@ -86,64 +176,21 @@ fi
 # verince `set -e` script'i ANINDA öldürüyor, aşağıdaki `DURUM=$?` satırına
 # HİÇ GELİNMİYOR → `ALLOW_RED=1` kaçış kapısı sessizce ÖLÜ oluyordu (yazılmış
 # ama çalışmayan kod: bu oturumun kovaladığı sınıfın ta kendisi).
+# Hüküm AYRI DOSYADA (scripts/test-gate-judge.js) — sınanabilir olsun diye
+# (scripts/test-gate-selftest.sh, 8 vaka) ve SEBEP bassın diye: tabanda olmayan
+# her kırmızı süitin süit-seviyesi mesajı + ilk düşen iddianın hata başı kapının
+# çıktısına girer; "süit başında çöktü" ile "iddia düştü" ayrılır.
+# ⚠ ÜÇÜNCÜ TUZAK, AYNI SINIF (2026-09-05, selftest yakaladı): `node judge | tee || true;
+# DURUM=${PIPESTATUS[0]}` KIRMIZI hükümde 0 verdi — `|| true` koşunca PIPESTATUS
+# `true`nun oldu. Hüküm doğruydu, kapı yine de açıktı. `if` gövdesi `set -e`den
+# muaftır ve çıkış kodunu kaybetmez; çıktı dosyaya, sonra ekrana.
 DURUM=0
-node - "$CIKTI" "$TABAN" <<'NODE' || DURUM=$?
-const fs = require('fs');
-const [, , ciktiYolu, tabanYolu] = process.argv;
-const r = JSON.parse(fs.readFileSync(ciktiYolu, 'utf-8'));
-const taban = JSON.parse(fs.readFileSync(tabanYolu, 'utf-8'));
-
-const gecen = r.numPassedTests ?? 0;
-const kirmizi = r.numFailedTests ?? 0;
-const kirmiziSuit = (r.testResults ?? [])
-  .filter(s => s.status === 'failed' || (s.assertionResults ?? []).some(a => a.status === 'failed'))
-  .map(s => s.name.replace(process.cwd() + '/', ''))
-  .sort();
-
-console.log(`   geçen   : ${gecen}   (taban en az ${taban.enAzGecen})`);
-console.log(`   kırmızı : ${kirmizi}   (taban ${taban.kirmiziTest})`);
-kirmiziSuit.forEach(s => console.log(`             · ${s}`));
-
-const hatalar = [];
-
-// 🔴 VAKUM: yeterince test koşmadıysa "0 kırmızı" bir şey KANITLAMAZ.
-if (gecen < taban.enAzGecen) {
-  hatalar.push(
-    `SÜİT EKSİK KOŞTU: ${gecen} geçen < taban ${taban.enAzGecen}. ` +
-      `"0 kırmızı" burada kanıt değildir — testlerin çoğu hiç koşmamış olabilir.`,
-  );
-}
-
-// CIRCIR: kırmızı sayısı artamaz.
-if (kirmizi > taban.kirmiziTest) {
-  hatalar.push(
-    `KIRMIZI ARTTI: ${kirmizi} > taban ${taban.kirmiziTest}. ` +
-      `Bu bir REGRESYONDUR; deploy durdu.`,
-  );
-}
-
-// CIRCIR: yeni bir süit kırmızıya düşemez (sayı aynı kalsa bile).
-const yeniKirmizi = kirmiziSuit.filter(s => !taban.kirmiziSuit.includes(s));
-if (yeniKirmizi.length) {
-  hatalar.push(`TABANDA OLMAYAN KIRMIZI SÜİT: ${yeniKirmizi.join(', ')}`);
-}
-
-// Cırcır GEVŞEMESİN: borç kapandıysa taban aynı commit'te düşürülmeli.
-if (kirmizi < taban.kirmiziTest) {
-  console.log(
-    `\n   ⚠ KIRMIZI DÜŞTÜ (${kirmizi} < ${taban.kirmiziTest}) — bu İYİ haber, ama\n` +
-      `     tabanı AYNI COMMIT'te düşür, yoksa cırcır gevşer ve bir sonraki\n` +
-      `     regresyon fark edilmez. Dosya: tools/test-baseline.json`,
-  );
-}
-
-if (hatalar.length) {
-  console.log('\n🔴 KAPI KAPALI:');
-  hatalar.forEach(h => console.log('   ✕ ' + h));
-  process.exit(1);
-}
-console.log('\n✓ KAPI AÇIK — taban korunuyor.');
-NODE
+if node scripts/test-gate-judge.js "$CIKTI" "$TABAN" > "$KANIT_DIR/hukum.txt" 2>&1; then
+  DURUM=0
+else
+  DURUM=$?
+fi
+cat "$KANIT_DIR/hukum.txt"
 
 if [ "$DURUM" -ne 0 ]; then
   if [ "${ALLOW_RED:-}" = "1" ]; then

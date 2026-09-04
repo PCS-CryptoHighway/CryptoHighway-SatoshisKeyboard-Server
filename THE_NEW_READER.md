@@ -497,3 +497,43 @@ Ders üç parça:
 - **Sim'in görmediği kanıt için alet yapılır, kanıt eksiltilmez:** kaydırmanın
   altı ve dokunuşun arkası için `-probeScroll`/`-probeTap` doğdu (DEBUG, oda
   gövdelerine dokunmaz). "Kare alınamadı" bir gerekçe değil, bir alet eksiğidir.
+
+## 3.16 · Kararsız bir kapı "kararsız" bile diyemez, kanıtı imha ediyorsa (20.20, 2026-09-05)
+
+Deploy kapısı 09-04'te iki kez kırmızı yandı; ikisinde de NEDEN'i okuyamadım:
+log her koşuda eziliyor, JSON çıkışta siliniyor, hüküm yalnız süit ADI basıyordu.
+"Kararsız test = sinyal" kuralı kanıt ister; kanıt yoksa "kararsız" hükmü bile
+bir tahmindir. Üç lens + çürütme paneliyle üç ayrı yüz çıktı:
+- **Kapı kendi kanıtını yok ediyordu.** Bir kapının çıktısı tek satır "kırmızı 16"
+  ise o kapı ölçmüyor, sayıyor. Hüküm artık ayrı bir dosyada (sınanabilir),
+  sebep basar (süit başında mı çöktü, kurulumda mı, iddiada mı) ve her koşu
+  `reports/test-gate/<zaman>-<HEAD>/` altına kanıt bırakır.
+- **Boş `catch {}` bir teşhis değil, bir kılıktır.** Deadlock, tablo yok,
+  bağlantı tavanı, havuz zaman aşımı — dördü de "Command failed" olarak
+  görünüyordu; üstelik çare diye koşturulan `migrate reset` (DROP SCHEMA) aynı
+  kilitle bir kez daha çarpışıp durumu büyütüyordu. Hata sınıflanınca üç farklı
+  ilaç doğdu: yarışta bekle-yeniden dene ve KİM tuttuğunu bas; şemada sıfırla;
+  bağlantıda dur ve bağır. Sınıfsız hata tek ilaca mahkûmdur ve o ilaç yanlıştır.
+- **"Süreç öldü" ile "süit hiç koşmadı" aynı cümleyle basılıyordu.** v8 çöküşü
+  heap tavanıydı ve testlerin HEPSİ koşmuştu; süreç 57 MB'lık HTML raporunu
+  yazarken öldü. Kapı "süit hiç koşmamış olabilir" dedi ve ben süit aradım.
+  Çökme raporu (`~/Library/Logs/DiagnosticReports`) dört kez yazılmış, dört kez
+  deftere girmemişti — makinenin tuttuğu kanıtı defter tutmuyordu.
+- **Çürütme paneli iki iddiamı düşürdü:** "yetim jest'ler bu yoldan" (mekanizma
+  doğru, tarihsel bağ kanıtsız) ve "test DB docker'da" (testler Homebrew'e
+  gidiyordu; docker'a yapılacak ayar VAKUM düzeltme olurdu). İki ders: mekanizma
+  kanıtı ≠ olay kanıtı; ve iyileştirme yapmadan önce HANGİ sunucuya bağlandığını
+  ölç — CLAUDE.md'deki cümle bile ölçülmeden doğru sayılmaz (20.23).
+- **Damga aleti de aynı sınıftı:** "ölçümden sonra commit var" diye kendini
+  kızartıyordu ama saydığı şey defter commit'iydi; kod değişmemişti. Bayatlık
+  KOD'a çapalandı; kanıt kapısı 6 satır yerine 24 satırı denetliyor. Aletin
+  kendi sınavı geçici bir git deposunda koşuyor — "kapı var" bir iddiadır,
+  sınavı olmayan kapı bir cümledir.
+- **Kapı ilk gerçek koşusunda KENDİMİ yakaladı, iki kez.** Yeni testim ikinci bir
+  `PrismaClient` açıyordu; 08-29 sızıntı cırcırı bunu "regresyon şüphesi" etiketiyle
+  ve sebebiyle bastı — kapı ölçüyor. Sonra selftest, kapının bash sarmalayıcısında
+  iki tuzak buldu: `set -e` altında eşleşmeyen bir `grep` scripti hükümden önce
+  öldürüyordu (kırmızı vaka DOĞRU exit'i YANLIŞ sebeple veriyordu — vakumun en
+  sinsi hâli) ve `| tee || true` kırmızı hükümde exit 0 döndürüyordu. Hüküm doğru,
+  kapı açık. Ders: hükmü sınamak yetmez, SARMALAYICI da kapıdır — sahte girdiyle
+  uçtan uca koşturulmadan "kapı var" denmez.

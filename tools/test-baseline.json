@@ -111,13 +111,19 @@
     "2026-08-29 (ek) · enAzGecen 2581 → 2597. Bu turda üç nöbet indi: satın alma tip kapsaması (13) · Apple retry sınıflandırması (13) · leaderboard kimlik kozmetiği ikizi (16). Taban aynı commit'te ilerletiliyor — bir sonraki koşumda 'süit eksik koştu' kapısı gerçeğe göre hüküm versin.",
     "2026-08-29 (ek2) · enAzGecen 2597 → 2600. `tests/tme/devir-yarisi.test.ts` (3 test): gün devri eşzamanlı çağrıldığında kazanım/ceza siliniyordu — kilit VARDI ama koruduğu şey TmeDay'di; TmeState bayat snapshot'tan koşulsuz yazılıyordu.",
     "2026-08-29 (ek3) · enAzGecen 2600 → 2627. THE STANDING (v5 §6) dalgası: duruş defteri çekirdeği (23 test) + tme.service mock kapsam nöbeti (4 test). Mock nöbeti bu turun kendi kusurundan doğdu: `openStandAttempt` 11 mock fabrikasına eklenmeyince üretim kodu undefined() çağırdı ve tam süit 11 → 59 kırmızıya çıktı — aynı tuzağın DÖRDÜNCÜ görünüşü (health mock kapsamı üç kez ısırmıştı). Liste artık KODDAN türetiliyor.",
-    "2026-08-29 (ek4) · enAzGecen 2627 → 2634. THE STANDING FAZ 2a (görünürlük): TmeHome.stand{} · askLine 'stand' satırı · iki mühür (tme.first_stand · tme.unmoved). chainOpen tanımı ÖLÇÜMLE iki kez düzeltildi: `creditedAt IS NULL` şartının belgede karşılığı yoktu ve filtresiz 'son deneme' HİÇ true üretmiyordu (yeni emir açılınca son deneme kalıcı olarak PENDING olur) — doğru tanım 'son ÇÖZÜLMÜŞ deneme'."
+    "2026-08-29 (ek4) · enAzGecen 2627 → 2634. THE STANDING FAZ 2a (görünürlük): TmeHome.stand{} · askLine 'stand' satırı · iki mühür (tme.first_stand · tme.unmoved). chainOpen tanımı ÖLÇÜMLE iki kez düzeltildi: `creditedAt IS NULL` şartının belgede karşılığı yoktu ve filtresiz 'son deneme' HİÇ true üretmiyordu (yeni emir açılınca son deneme kalıcı olarak PENDING olur) — doğru tanım 'son ÇÖZÜLMÜŞ deneme'.",
+    "",
+    "🔴 2026-09-05 (20.20) — VAKUM PAYI KAPATILDI: enAzGecen 2634 → 3100. Bugün 3126 test geçiyor;",
+    "492 testlik pay, yarı koşmuş bir süiti \"yeterince geçti\" diye geçirebilirdi. Geçen tabanı da",
+    "cırcırdır: DÜŞEMEZ, artınca aynı commit'te yükseltilir. Hüküm scripts/test-gate-judge.js'e",
+    "taşındı (sebep basar; koşamayan/kesilen/kaybolan taban süiti kapıyı kapatır); nöbeti",
+    "scripts/test-gate-selftest.sh. Kanıt reports/test-gate/<zaman>-<HEAD>/ (sürüm kontrolü dışı)."
   ],
   "kirmiziTest": 11,
   "kirmiziSuit": [
     "tests/store/store.buy.test.ts",
     "tests/store/store.item.bid.test.ts"
   ],
-  "enAzGecen": 2634,
-  "guncellendi": "2026-08-29"
+  "enAzGecen": 3100,
+  "guncellendi": "2026-09-05"
 }
