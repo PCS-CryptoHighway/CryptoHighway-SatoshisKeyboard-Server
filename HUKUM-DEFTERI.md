@@ -323,3 +323,14 @@ banner'sız); yeni canlı plan **`PLAN.md`** (ayrı, gerçek dosya); `ARSIV-…`
 **Kalıcı:** `continue-nifty-pnueli.md` = Reader'ın onayladığı plan, **YASAK-15: dokunulmaz,
 yeniden adlandırılmaz, üzerine yazılmaz.** Yeni/canlı plan ayrı dosyada yaşar; iki plan
 birbirine kopyalanmaz ("planları karıştırma").
+
+## T15 — 7.20 kararı devredildi (2026-09-04 · anatomi)
+> **Reader:** *"Sen yapabilirsin."*
+**Bağlam:** F7.1 raporunda 7.20'yi (ODA'da tek tuş × LFA tuş satırı) "iki dokunulmaz çatışıyor;
+ikisini de koruyan kabuk çözümü var mı önce ölçmek; SKILL seçer, veto senin; çıkmazsa tuval kararı"
+diye yazmıştım. **Teşhis:** karar Claude'a bırakıldı (SKILL + ölçüm), veto saklı; aynı zamanda o iş
+için go-ahead. ⑥ F20.1 için "ilerle" beklenir (yeni hat kelime ister). **Kalıcı:** yerleşim/kadraj
+kararı Reader'a soru olarak DÖNMEZ — SKILL ölçer, karar verir, Reader veto eder (yetki testi Q3).
+**Yapılan:** aday A (`altSeritPayi` — kabuğun alt payını sayfanın içine vermek) ölçülüyor; anatomi
+defterleri `CryptoHighwayIOS-anatomi/HUKUM-DEFTERI.md`.
+

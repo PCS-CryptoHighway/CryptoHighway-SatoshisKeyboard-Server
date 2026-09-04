@@ -373,9 +373,11 @@ almıyor, kök neden bulunamadı" yazıyordu. 29 derle-koş turu (m0 · E2-E26 �
    testi kör düşürdü. Tohum (`-seedProbeDefaults`) yeni perdeyi kapsamıyorsa
    tohum eksiktir; anahtar literal yazılıyorsa çapraz not zorunludur.
 7. **Kalan kırmızı kalır, ama adıyla.** ⑦ (ODA'da madalyon) hâlâ kırmızı:
-   madalyonun merkezi LFA'nın TAP/SALDIR tuşunun içinde, oyun alanı
-   `ignoresSafeArea`, dokunuş yüzeyi UIKit (`LFAMultiTouchSurface`) ve tap-zone
-   DONUK; karşısında SPEC §2.1 Konum DOKUNULMAZ. İki dokunulmazın çatışması;
+   madalyonun merkezi LFA'nın TAP/SALDIR tuşunun içinde; karşısında SPEC §2.1
+   Konum DOKUNULMAZ. (İlk teşhisim "UIKit yüzey `LFAMultiTouchSurface`, `ignoresSafeArea`"
+   idi — keşif ikisini de düşürdü: yüzey `MultiTouchTapView`, tuş SwiftUI `Button`; gerçek
+   neden kabuğun alt payının TabView sayfasına ulaşmaması. Mekanizma iddiası ölçülmeden
+   yazılmaz — bir kez daha.) İki dokunulmazın çatışması;
    `XCTExpectFailure` ile belgeli duruyor, çözülünce test kendi bağıracak. Ve bir
    ders daha: bunu Reader'a "nereye konsun?" diye SORDUM — yetki testi (yerleşim →
    SKILL, Reader veto) ve T13 (kapı tek kelime) bunu yasaklıyor; denetim yakaladı,
