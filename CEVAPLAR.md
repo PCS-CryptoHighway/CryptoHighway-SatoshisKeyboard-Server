@@ -4,6 +4,35 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-04 · "ilerle" (⑧) — yaş kapısı ve hesap silme "bozuk" deniyordu; ikisi de bir hafta içinde düzelmişti, kalan küçük delikler kapandı
+
+**Ne vardı:** 27 Ağustos raporları iki kırmızı taşıyordu: *"hesap silme sunucu satırına dokunmuyor — telefon yalnız
+Firebase'i siliyor, oyuncunun cüzdanı/pozisyonları sunucuda yetim kalıyor"* ve *"yaş kapısı: sunucu 17 istiyor,
+Android hiç göndermiyor"*. İnceleme açıkken ikisi de regülasyon riski diye planın en önüne kondu.
+
+**Bugün ölçtüm:** İkisi de telefon+sunucu için **bayat**. Silme: telefon Aralık'tan beri ÖNCE sunucuya siliyor, sunucu da
+22 Ağustos'tan beri her şeyi (kayıt, satın alma arşivi, Firebase hesabı, sıralama izi) tek seferde siliyor; 14 test var.
+Yaş kapısı: sunucu 17'yi tek kapıdan zorluyor (kayıt, Apple/Google ile kayıt, misafir), telefon aynı eşikle tuşu
+kilitliyor, mağaza sayfası 17+ yazıyor. Android'de yaş sorusu hâlâ yok — senin hükmün (Android sonra) gereği Kuşak 3'te.
+
+**Bu turda kapananlar (küçük ama gerçek):**
+- Silinen oyuncunun LFA "oyun durumu" kaydı (Redis'te süresiz bir anahtar) ve hile-bayrağı üyeliği kalıyordu — artık
+  silmeyle birlikte gidiyor; iki silme yolu (normal hesap + misafir budama) tek çekirdeği çağırıyor. Test + 2 mutasyon.
+- "Kendi hesabımı sil" ucunun sırası yalnız bir yorumla korunuyordu; ters sırada uç sessizce ölürdü. Nöbet testi yazıldı.
+- Telefonda: sunucu sildi ama cevap kaybolduysa "hesabın sağlam, tekrar dene" diyordu (yalan). Artık "zaten silinmiş"
+  sayıp Firebase adımına geçiyor.
+- Yaş uyarısı Türkçe oyuncuya İngilizce çıkıyordu; yerelleştirildi. Yaş kapısına nöbetçi yazıldı (eşik 16 yapılınca kızarıyor).
+- Yaş kapısının "varsayılan 18" doğması bilinçli tasarım (doktrin); koruduk — sunucu zaten zorluyor.
+
+**Yeni kalem (18.9, sende):** Apple ile giriş yapan biri hesabını silince Apple tarafındaki izin de iptal edilmeli
+(Apple şartı). Bugün bu iptal, girişte alınan kısa ömürlü bir kodla deneniyor; geç silmelerde sessizce atlanıyor.
+Düzgün yol silme anında Apple'a yeniden sormak — bunu cihazda Apple hesabınla test etmek gerekecek; sırası gelince
+tek kelimeyle söylerim.
+
+**TestFlight:** 284 (çöküş build düzeltmesi) VALID; bu turun telefon değişiklikleri **285** ile yüklendi (T16).
+
+**Sırada:** ⑨ F11.7 ön kayıt telefon formu (sunucu tarafı hazır) — yeni hat, "ilerle" dersen.
+
 ## 2026-09-04 · "Testflighta build atmiyorsun neden?" — geçerli bir sebebim yoktu; 284 yükleniyor, kural deftere işlendi
 
 **Dürüst cevap:** Sebep yoktu, alışkanlıktı. Yükleme betiği (`testflight.sh`) Mac'ten, ASC anahtarıyla çalışıyor —

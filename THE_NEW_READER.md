@@ -436,3 +436,14 @@ işime uygulamamıştım: yükleme betiği Mac'te, anahtar diskte, Apple'da el g
 şey değildi (Erteleme Yok kuralı: TODO/yarım iş yasak — "sonraki build" de bir TODO'dur). Kural artık T16: inen iOS kodu
 derlendi + nöbet geçti ⇒ build atılır, aynı turda. Ölçüsü DURUM satırındaki "N TestFlight'ta".
 
+## 3.12 · Rapor tarihli tutanaktır, plan ise hipotez — ikisini kod hakemler (F18, 2026-09-04)
+
+27 Ağustos raporlarının iki "en yüksek etkili" bulgusu (hesap silme asimetrisi · yaş kapısı) planda 🔴 taşıyordu; ikisi de
+ölçüldüğünde iOS+sunucu için çoktan kapanmıştı (biri 08-22'de, aynı hafta). Rapor yazıldığı gün doğruydu; plan onu 8 gün sonra
+hâlâ kırmızı taşıdı çünkü iddiayı kapatan commit rapora damga vurmamıştı (F20.1 ve F20.4 ile üçüncü kez aynı kalıp). Bu yüzden
+"ilerle" ile açılan her hat ÖNCE ölçer: iddia → bugünkü kod → prod; sonra ancak kalan gerçek delikler kapatılır. Bu turda üç
+"kırmızı"dan geriye dört küçük delik kaldı ve kapandı; asıl compliance riski (SIWA revoke) ölçümden DOĞDU, raporda yoktu.
+
+Yetki dersi: yaş kapısının "ön-açık" doğması bir kusur gibi görünüyordu; doktrin okununca bilinçli karar çıktı (kayıt sürtünmesi).
+Karar Kaydı Plandan Önce: dokunmadan önce gerekçeyi oku — SKILL korudu, indekse yazdı, Reader'a sormadı (veto hakkı duruyor).
+
