@@ -63,6 +63,24 @@ describe("K1' — ortam install düzeyinde", () => {
   });
 });
 
+describe("K1'' — Apple inceleme trafiği ayrı kova", () => {
+  it('🔴 T2b src=apple satırı taşıyan install: tüm satırları "apple" ortamına; gerçeğe girmez', () => {
+    const k = karneyiHesapla(
+      [
+        satir('app_launch', { ...gercek, src: 'apple', install_id: 'APPLE001-x', build: '289' }),
+        satir('app_launch', { ...gercek, install_id: 'APPLE001-x', build: '289' }), // aynı install, damgasız satır
+        satir('unclean_shutdown', { ...gercek, install_id: 'APPLE001-x', prev_build: '289', stage: 'auth_step' }),
+        satir('app_launch', { ...gercek, install_id: 'INSAN001-y', build: '289' }),
+      ],
+      since,
+    );
+    expect(k.ortamlar.apple.acilis).toBe(2);
+    expect(k.ortamlar.apple.kirli).toBe(1);
+    expect(k.ortamlar.gercek.acilis).toBe(1);
+    expect(k.ortamlar.gercek.kirli).toBe(0);
+  });
+});
+
 describe('K7 — MetricKit çıkış sayaçları', () => {
   it('🔴 T3 app_exit sayıları gerçek ortamda toplanır; bellek 0 + kirli >0 ⇒ "OOM değil" uyarısı', () => {
     const k = karneyiHesapla(

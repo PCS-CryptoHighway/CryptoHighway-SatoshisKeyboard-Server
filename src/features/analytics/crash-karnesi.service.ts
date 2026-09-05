@@ -47,8 +47,8 @@
  */
 import prisma from '../../core/config/db';
 
-export type Ortam = 'gercek' | 'gelistirme' | 'simulator' | 'bilinmiyor';
-export const ORTAMLAR: readonly Ortam[] = ['gercek', 'gelistirme', 'simulator', 'bilinmiyor'];
+export type Ortam = 'gercek' | 'gelistirme' | 'simulator' | 'apple' | 'bilinmiyor';
+export const ORTAMLAR: readonly Ortam[] = ['gercek', 'gelistirme', 'simulator', 'apple', 'bilinmiyor'];
 
 /** Karnenin okuduğu olaylar — `FunnelTelemetry.FunnelEvent` ile aynı adlar. */
 export const KARNE_OLAYLARI = [
@@ -140,6 +140,9 @@ const metaOf = (satir: HamSatir): Record<string, unknown> =>
 export function ortamOf(meta: Record<string, unknown> | null | undefined): Ortam {
   const sim = metin(meta?.sim);
   const dbg = metin(meta?.dbg);
+  // K1'' (2026-09-05, HAT ⑮): ingest Apple IP bloğunu `src=apple` damgalar — beta inceleme
+  // otomasyonu (77/81 'dış kurulum'). Gerçek oyuncu DEĞİL, geliştirme de değil: ayrı kova.
+  if (metin(meta?.src) === 'apple') return 'apple';
   if (sim === '1') return 'simulator';
   if (dbg === '1') return 'gelistirme';
   if (sim === '0' && dbg === '0') return 'gercek';
@@ -202,7 +205,7 @@ export function karneyiHesapla(satirlar: HamSatir[], since: Date): CrashKarnesi 
   // kapanışı" sayılıyordu (30 gün: 43 kirlinin 43'ü iki geliştirme telefonu; dış
   // oyuncu 85 açılış / 1 kirli). Kural: pencerede bir kez bile sim=1 / dbg=1 /
   // dev=1 yazan install'ın TÜM satırları o ortama gider (sim > gelistirme).
-  const sira: Record<Ortam, number> = { simulator: 3, gelistirme: 2, gercek: 1, bilinmiyor: 0 };
+  const sira: Record<Ortam, number> = { simulator: 4, gelistirme: 3, apple: 2, gercek: 1, bilinmiyor: 0 };
   const installOrtam = new Map<string, Ortam>();
   for (const satir of satirlar) {
     if (!olayOf(satir.message)) continue;

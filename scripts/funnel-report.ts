@@ -130,6 +130,7 @@ async function main(): Promise<void> {
   console.log(
     `    🖥  dışlanan simülatör: ${r.excludedSimulators}` +
       `  ·  🛠 dışlanan geliştirme build'i: ${r.excludedDebugBuilds}` +
+      `  ·  🍎 dışlanan Apple inceleme (src=apple, K1''): ${r.excludedApple}` +
       `  ·  ⚠ sınıflanamayan (eski build, bayraksız): ${r.unclassifiedInstalls}` +
       (r.unclassifiedInstalls > 0
         ? `\n    → bu ${r.unclassifiedInstalls} kurulum simülatör OLABİLİR; yeni build yayıldıkça sayı sıfıra iner.`

@@ -3,13 +3,27 @@ import { prismaProblems } from '../../utils/problems';
 import { HttpError } from '../../core/types/error';
 import { validate } from '../../utils/validate';
 import { createUiLogRequestSchema } from './ui-log.schema';
+import { kaynakEtiketi } from './kaynak-etiketi';
+
+/**
+ * K1'' (2026-09-05, HAT ⑮): huni satırı (meta.event var) Apple'ın bilinen IP
+ * bloğundan geliyorsa `meta.src = 'apple'` — beta inceleme otomasyonu (77/81 'dış
+ * kurulum'). IP saklanmaz; yalnız kaynak SINIFI. Diğer satırlar dokunulmadan geçer.
+ */
+export const kaynakEtiketle = <T>(meta: T, ip?: string): T => {
+  if (!meta || typeof meta !== 'object' || Array.isArray(meta)) return meta;
+  const m = meta as unknown as Record<string, unknown>;
+  if (typeof m.event !== 'string') return meta;
+  const src = kaynakEtiketi(ip);
+  return src ? ({ ...m, src } as unknown as T) : meta;
+};
 import logger from '../../core/config/logger';
 import { ListItemRequest } from '../../core/types/schema';
 import { buildOrderBy } from '../../utils/deployment-by';
 import { buildWhere } from '../../utils/filter-parser';
 import { listWithCursorKeyset } from '../../utils/cursor-helper';
 
-export const createUiLog = async (data: unknown, requestUserId?: string) => {
+export const createUiLog = async (data: unknown, requestUserId?: string, ip?: string) => {
   try {
     const { message, stack, url, userAgent, appVersion, locale, meta, userId } = validate(
       createUiLogRequestSchema,
@@ -26,7 +40,7 @@ export const createUiLog = async (data: unknown, requestUserId?: string) => {
         userAgent,
         appVersion,
         locale,
-        meta,
+        meta: kaynakEtiketle(meta, ip),
         userId: finalUserId ?? undefined,
       },
     });

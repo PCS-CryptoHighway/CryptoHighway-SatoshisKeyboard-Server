@@ -8,7 +8,8 @@ export const createUiLogHandler = async (req: AuthRequest, res: Response, next: 
   try {
     // user may be unauthenticated; uid optional
     const uid = req.user?.uid;
-    const log = await createUiLog(req.body, uid);
+    // `req.ip` yalnız KAYNAK SINIFI (Apple bloğu) için okunur; kaydedilmez (K1'').
+    const log = await createUiLog(req.body, uid, req.ip);
     res.status(201).json({ data: { id: log.id } });
   } catch (error) {
     next(error);

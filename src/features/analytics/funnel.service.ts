@@ -183,6 +183,8 @@ export interface FunnelReport {
    *  telefonu. TestFlight/App Store DAİMA Release koşar, yani bu ayrım
    *  gerçek kullanıcıyı hiçbir zaman düşürmez. */
   excludedDebugBuilds: number;
+  /** K1'' — ingest'te `src=apple` damgalı (Apple beta inceleme otomasyonu) kimlikler; huniden düşülür. */
+  excludedApple: number;
   /** `sim` bayrağı TAŞIMAYAN kurulum — sınıflandırılamadı. TÜM kimlikler
    *  üzerinden; aktivasyonun paydasını ilgilendiren alt kümesi için
    *  `unclassified.baseIcinde` okunur. */
@@ -430,6 +432,9 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
   // dışlanmaz ve sessizce dâhil de edilmez: sayılır ve raporda görünür.
   const simulatorIds = new Set<string>();
   const debugIds = new Set<string>();
+  // K1'' (2026-09-05, HAT ⑮): ingest Apple IP bloğunu `src=apple` damgalar — beta inceleme
+  // otomasyonu her build'de ~2-4 dk'lık sahte bir 'yeni oyuncu' üretiyordu (77/81).
+  const appleIds = new Set<string>();
   const flaggedIds = new Set<string>();
   /** `SIM_FLAG_SINCE`ten sonra en az bir satır yazmış kimlikler. */
   const bayrakSonrasiYazan = new Set<string>();
@@ -461,6 +466,7 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
     // sonlandırır → gerçek çökmeden ayırt edilemeyen `unclean_shutdown`.
     // Ayrım derleme zamanında: TestFlight/App Store DAİMA Release.
     if (id && dbg === '1') debugIds.add(id);
+    if (id && meta.src === 'apple') appleIds.add(id);
     // Bayrak canlıya çıktıktan SONRA bu kimlik yazmaya devam etti mi?
     // "Tarih artığı" ile "hâlâ bayraksız yazan" ayrımı buna dayanır.
     if (id && row.createdAt >= SIM_FLAG_SINCE) bayrakSonrasiYazan.add(id);
@@ -476,6 +482,7 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
   for (const s of sets.values()) {
     for (const id of simulatorIds) s.delete(id);
     for (const id of debugIds) s.delete(id);
+    for (const id of appleIds) s.delete(id); // K1''
   }
 
   const tumKimlikler = new Set<string>();
@@ -590,6 +597,7 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
     base,
     excludedSimulators: simulatorIds.size,
     excludedDebugBuilds: debugIds.size,
+    excludedApple: appleIds.size,
     unclassifiedInstalls: siniflanamayan,
     unclassified: {
       toplam: siniflanamayan,
