@@ -644,3 +644,25 @@ sayılmayınca "bazen düşer" ile "hiç çalışmaz" aynı görünüyordu.
   konsolunda Apple anahtarı boş; taze kod ve doğru sıra tek başına bağı
   koparmıyor. Bu yüzden kalem "kod indi", "kanıtlı" değil — ve Reader'a giden
   şey bir liste değil bir reçete (READER_RUNBOOK §5) + tek kelime ("girdim").
+
+## 3.21 · "Son sahne" ölüm yeri değildir; ve isimden tip tahmini bir tarayıcı değil bir dilektir (20.24, 2026-09-05)
+
+285'teki çöküş "LFA oturum sonu" etiketini taşıyordu ve hat o adla açıldı: odak
+oyununun kapanış kodunda bellek hatası aradık. Telefondaki kayıt başka bir şey
+söyledi: çöküş odak oyunundan çıkıştan 18 saniye sonra, Forge'da, İngilizce bir
+cümlenin yer tutucusunda. Etiket yanlış değildi; anlamı yanlış okunmuştu.
+- **Bir bayrağın ADI değil YAZILDIĞI AN okunur.** `stage` "son huni olayı"dır;
+  Forge huniye olay yazmadığı için etiket orada donup kalır. Her "son X" alanı
+  için ilk soru: bu alanı kim, ne zaman, hangi olaylarda günceller — ve hangi
+  ekranlar onu HİÇ güncellemez.
+- **Kayıt varken hipotez üretilmez.** Üç kod adayı (soket yarışı, kaydırma
+  hack'i, tören host'ları) mekanizma olarak sağlamdı ve yığında hiçbiri yoktu.
+  Telefon uyanıksa kayıt çekilir; hipotez yalnız kayıt yokken çalışır.
+- **"0/202 uyumsuz" bir ölçüm değildi.** Tarayıcı, argümanın tipini DEĞİŞKEN
+  ADINDAN tahmin ediyordu (`displayLvl` hiçbir desene uymadı → sessizce geçti).
+  Yeni nöbet tahmin etmiyor: gerçek kalıbı gerçek tiplerle derleyip ÇALIŞTIRIYOR
+  — düzeltmeden önce Mac'te aynı SIGSEGV'yi üretti. Kural: bir kusurun sınıfı
+  "çalıştırınca ölür" ise nöbeti de çalıştırmalı; metin eşleştirme yetmez.
+- **İki dilden biri doğruysa fark kendini gösterir.** EN↔TR yer tutucu
+  dizilimi ayrışması tek başına güçlü bir sinyal; ama ikisi aynı yanlışı
+  taşırsa (MF2) yalnız mekanizma sınavı yakalar — bu yüzden ikisi birlikte.

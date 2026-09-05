@@ -4,6 +4,28 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-05 · "ilerle." (⑰) — 285'teki çöküşün yeri bulundu: odak oyunu değil, Forge'daki İngilizce bir cümle; 294 TestFlight'ta
+
+**Ne istedin:** sıradaki hat — 285'te ön planda "çat" diye kapanan çöküşün yeri.
+
+**Ne buldum (telefonundaki kayıt + 3 bağımsız ajan):**
+- **Telefonun ekranı açıktı, kaydı çektim.** 4 Eylül 15:55'teki çöküş kaydı sembolize edildi: çöküş **Quantum Forge'da**, kurban malzeme seçme sayfasında. Odak oyunuyla ilgisi yok.
+- **Sebep bir İngilizce cümle.** "Need another … +2 (+50% bonus)" cümlesinin İngilizce kalıbında bir yer tutucu yanlıştı: sayı gelen yere metin bekleniyordu. Türkçe kalıp doğruydu. Bu yüzden Türkçe kullananlarda hiç çökmüyor; dili İngilizce olan HER oyuncuda, tier-üstü bir eşyaya (+1 ve üstü) malzeme seçmeye kalkınca %100 çöküyordu. 16 Ağustos'tan beri canlıydı, 293'te hâlâ vardı.
+- **"Odak oyunu bitince çöktü" manşeti yanlıştı.** Kayıttaki "son sahne" etiketi ölüm yerini değil son huni olayını gösteriyor; Forge huniye hiç olay yazmıyor. Çöküş odak oyunundan çıkışından 18 saniye sonra oldu.
+- Odak oyununun kapanış kodunda çöküş üretecek bir şey bulunamadı; üç aday da kayıtla çürütüldü.
+
+**Ne indi (294 TestFlight'ta):**
+- İngilizce üç Forge cümlesi düzeltildi (Türkçe ve oyun kodu değişmedi).
+- Yeni bir nöbet: 139 çevirili kalıpta İngilizce ve Türkçe yer tutucular birebir aynı sırada mı diye bakıyor, ve Forge cümlelerini gerçek veri tipleriyle Mac'te DERLEYİP ÇALIŞTIRIYOR. Düzeltmeden önce koşturdum: Mac'te aynı çöküşü üretti. Düzeltmeden sonra temiz.
+
+**Para kapısına bağı:** Forge %100 garantili ekonominin parçası; İngilizce her oyuncu için Forge'un yarısı kapalıydı. İnceleme dili İngilizce: inceleyici oraya girseydi çöküş görürdü.
+
+**Sende ne var (tek cümle):** değişmedi — Firebase'e Apple anahtarı (RUNBOOK §5, "girdim") ve telefon ekranı (kalan 13 kayıt için).
+
+**Dürüst boşluklar:** Bir önceki ajan tarayıcısı "202 kalıbın 0'ı uyumsuz" demişti; tipi değişken adından tahmin ediyordu, yanıldı. Yeni nöbet tahmin etmiyor, çalıştırıyor. Yan bulgular ölçülmedi: odak oyunu telemetrisinde "zirve" alanı donmuş (20.30), canlı bağlantı katmanında gizli bir yarış adayı (20.31).
+
+**Sıradaki:** ⑱ 20.30 — `peak=99999999` donmuş telemetri alanı (dolu alan ≠ doğru değer; LFA mekaniğine dokunmadan telemetri tarafı) ya da 20.31 yarış ölçümü (Thread Sanitizer). Yeni iş kolu; "ilerle" dersen 20.30 ile başlar.
+
 ## 2026-09-05 · "ilerle" (⑯) — Apple ile giriş bağı hesap silinince kopmuyordu; uygulama tarafı düzeldi (293 TestFlight'ta), Apple'a ulaşması için sende bir anahtar var
 
 **Ne istedin:** sıradaki hat — Apple ile giriş yapan oyuncu hesabını silince telefonun Ayarlar listesinde uygulama "bağlı" kalıyor; Apple bunu istemiyor, inceleme açıkken.
