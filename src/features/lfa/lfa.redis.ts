@@ -427,6 +427,11 @@ export const processBiologicalInput = async (
           });
       }
 
+      // 20.39 (2026-09-06) — ÖLÇÜM: kaç WATCH yeniden-denemesi gerekti (eşzamanlı
+      // dört-parmak yükü altında per-user seri kuyruk gerekir mi sorusunun girdisi)
+      // ve işlem süresi. Operatör logu.
+      logger.info("lfa.tap.tx", { userId, attempts: attempt + 1, txMs: Date.now() - nowMs });
+
       // Transaction başarılı — yazılan değerleri direkt dön (race-free)
       return {
         combo: modifiedComboBN.toString(),

@@ -41,6 +41,10 @@ export const handleLFAAction = async (
         // 2. Timestamp validation — reject stale/future actions (replay attack protection)
         const serverNow = Date.now();
         const clientTs = parsedAction.timestamp;
+        // 20.39 (2026-09-06) — ÖLÇÜM: `lagMs` = tap'in cihazda atıldığı andan varışa geçen süre
+        // (>1000 = kopuklukta birikip replay'le gelen vuruş), `procMs` = sunucu işleme süresi
+        // (W). Operatör logu; oyuncu telemetrisi değil, istemciye gitmez.
+        const lagMs = serverNow - clientTs;
         if (Math.abs(serverNow - clientTs) > 30000) {
             logger.warn(`LFA timestamp rejected: ${userId} diff=${serverNow - clientTs}ms`);
             return;
@@ -75,6 +79,8 @@ export const handleLFAAction = async (
             action: parsedAction.action,
             combo: response.rawCombo,
             isOmegatsuActive: response.isOmegatsuActive,
+            procMs: Date.now() - serverNow,
+            lagMs,
         });
 
         // 5. If Omegatsu was triggered, schedule the Drop Waterfall result delivery
