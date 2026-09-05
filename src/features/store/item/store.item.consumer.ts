@@ -9,6 +9,10 @@ const sleep = (ms: number) => new Promise(res => setTimeout(res, ms));
 function isPrismaUniqueErr(e: any) {
   return e?.code === 'P2002';
 }
+/** P2003 (FK yok) TERMİNAL — yeniden denemenin anlamı yok (2026-09-05, 20.22; sale consumer ile aynı). */
+export function isTerminalErr(e: any) {
+  return e?.code === 'P2003';
+}
 
 // Aynı backoff kalıbını kullan
 export async function withBackoff(run: () => Promise<void>, attempts = 7, base = 2000) {
@@ -19,6 +23,10 @@ export async function withBackoff(run: () => Promise<void>, attempts = 7, base =
     } catch (err: any) {
       if (isPrismaUniqueErr(err)) {
         logger.warn('storeBid.cleanup.duplicate'); // idempotent say
+        return;
+      }
+      if (isTerminalErr(err)) {
+        logger.warn('storeBid.cleanup.terminal', { attempt: i, code: err?.code });
         return;
       }
       logger.warn('storeBid.cleanup.retry', { attempt: i, err: String(err?.message ?? err) });

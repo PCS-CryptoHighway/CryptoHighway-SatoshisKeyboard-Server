@@ -52,7 +52,10 @@ ticaret. Gelir o tezin doğal sonucudur — sahtelik churn'dür.
 
 ## Güvenlik çiti — bu projede dokunulmayanlar
 
-- **Prod veriye yazma** yalnız açık onayla. Test **daima lokal docker DB**.
+- **Prod veriye yazma** yalnız açık onayla. Test **daima LOKAL DB** — `.env.test`
+  `DATABASE_URL` (bugün Homebrew Postgres 16 `localhost:5432/chw-test-tmp`;
+  docker konteyneri `cryptohighwayserver-postgres-1` host portu YAYINLAMIYOR,
+  yani testler ona gitmiyor — 2026-09-05 ölçümü, 20.23). Prod'a ASLA.
 - **`main`/`master`'a push YOK · force-push YOK · merge YOK.** Kendi dalın.
 - **Secret DEĞERİ** hiçbir yere yazılmaz/basılmaz — yalnız anahtar ADLARI.
 - **Sunucuda `tsc` YASAK** — build daima Mac'te (911MB kutu, OOM geçmişi).
