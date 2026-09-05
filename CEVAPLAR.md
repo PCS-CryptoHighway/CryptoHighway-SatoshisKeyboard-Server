@@ -4,6 +4,29 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-05 · "ilerle" (⑭) — çöküş teşhisi: "%84 temiz" manşeti yanlıştı; gerçek oyuncuda çöküş 0 — 288 ve 289 TestFlight'ta
+
+**Ne istedin:** sıradaki hat — tek telefonda görülen 13 çöküşün yeri ve bir telefondaki %37 "kirli kapanış".
+
+**Ne buldum (3 bağımsız ajan + çürütme paneli, prod verisi salt-okur):**
+- **"%37 kirli" telefon senin görsel stüdyo yan-uygulamanın kurulu olduğu geliştirme telefonu.** Kurulum aracı (`device-deploy.sh --release`) uygulamayı Release derleyip telefona kurarken çalışan süreci ön planda öldürüyor; bizim "temiz kapandı mı" bayrağı bunu çöküş sanıyordu. 36 kirlinin 36'sı bu. Bellek sebebi değildi: ölümden hemen önce 3,2 GB boş bellek vardı.
+- **Dünkü "gerçek cihazda %84 temiz, 13 çöküş" cümlem yanlıştı.** Sayılar doğruydu, ortam yanlıştı: 43 kirlinin 43'ü ve 14 çöküşün 14'ü iki geliştirme telefonundan. **Gerçek dış oyuncu: 90 açılış, 1 kirli kapanış (%98,9 temiz), çöküş 0, 80 cihaz.** Karne artık bunu kendisi söylüyor (bir kez bile Debug/simülatör gören kurulum "gerçek" sayılmaz).
+- **13 çöküş senin telefonunda, 10 farklı build'e yayılı** (18 Ağustos–3 Eylül): tek bir sürümün hatası değil, kalıcı bir yol. Hepsi bayrak kapalıyken (arka planda ya da açılışın ilk anında) olmuş; o yüzden bayrak görmüyordu. Ayrıca 4 Eylül'de build 285'te **yeni bir çöküş sınıfı** (bellek erişimi) var.
+- Geçmişteki 13'ün yerini bulmak imkânsız: kayıtlarda yer yoktu. **Ama telefonunda o kayıtlar duruyor** — telefon Wi-Fi ile Mac'e eşli, yalnız uykuda. Ekranı açık tutarsan çökme kayıtlarını çekip yerini bugün bulurum.
+
+**Ne indi (288 + 289 TestFlight'ta, sunucu canlı):**
+- Bundan sonra her çöküş, **yalnız bizim uygulamamızın kod ofsetlerini** (sayılar, en fazla 5) taşıyor; sembol yok, dosya adı yok, başka uygulama yok. Mac'teki dSYM'lerle satır bulunuyor. Gizlilik sayfası bunu açıkça yazıyor; politika sürümü arttı, oyuncu bir kez yeniden onaylayacak.
+- Kurulum artık geliştirme telefonu olduğunu kendisi söylüyor (kalıcı bayrak), karne buna göre ayırıyor.
+- iOS'un kendi "neden kapandı" sayaçları (bellek sınırı, watchdog, bad access…) artık okunuyor — "bellek yüzünden mi" sorusu bir daha tahminle değil veriyle cevaplanacak.
+
+**Para kapısına bağı:** doğrudan gelir yok; ama App Store incelemesinin ve mağaza metninin dayandığı "kararlılık" iddiası artık doğru: gerçek oyuncuda çöküş 0.
+
+**Sende ne var (tek cümle):** telefonun ekranını açık tut, çökme kayıtlarını çekeyim (20.25).
+
+**Dürüst boşluklar:** 21 donma gerçek oyuncularda, hepsi ilk oturumun ilk dakikalarında (onboarding/giriş/tören) — ayrı kalem. 81 dış kurulumun 78'i tek açılış; girişte `enter` 3-4 kez basılıp `ok` gelmiyor gibi — bu bir sessiz kayıp olabilir, sıradaki hat.
+
+**Sıradaki:** ⑮ dış oyuncu kohortu (20.26) + ilk oturum donmaları. Yeni iş kolu; "ilerle" dersen başlar.
+
 ## 2026-09-05 · "ilerele" (⑬) — sızıntı avı: hipotez ölçümde çürüdü, iki küçük şey indi, uydurma kök neden yazılmadı
 
 **Ne istedin:** sıradaki hat — test nöbetçisini düşürdüğü sanılan "açık kalan musluklar" (arka planda başlayıp süit bitince yeniden bağlanan veritabanı işleri).

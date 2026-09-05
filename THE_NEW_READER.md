@@ -562,3 +562,37 @@ tavan 100. Merdiven yoktu. Düzeltmeyi uygulamadım, dosyaları sildim.
   Homebrew'e gidiyordu, docker konteyneri portu yayınlamıyordu bile. Bir lens
   o cümleye güvenip docker'ı ölçtü ve yanlış sunucuya ilaç yazdı; çürütme
   paneli yakaladı. CLAUDE.md düzeltildi (20.23).
+
+## 3.18 · Manşetin paydası kimin? (20.17/20.18, 2026-09-05)
+
+"Gerçek cihazda %84 temiz kapanış" cümlesini bir gün önce kendim yazmıştım —
+K1 kuralıyla, simülatör ve Debug'ı ayıklayarak. Üç lens + prod olay dizileri
+gösterdi: 43 kirlinin 43'ü iki GELİŞTİRME telefonundandı. `dbg` bayrağı
+derleme zamanında sabitleniyor; `device-deploy.sh --release` Release derleyip
+telefona kurunca `dbg=0` gidiyor, deploy aracı uygulamayı ön planda öldürünce
+bayrak açık kalıyor ve her kurulum bir "kirli kapanış" oluyor. Dış oyuncu:
+85 açılış, 1 kirli. Sayı doğruydu, ortam yanlıştı.
+- **Bir ayıklama kuralı yazmak yetmez; kuralın KAÇAĞI ölçülür.** K1 "dbg=1
+  geliştirme" diyordu — Release'te dbg yok. Kaçak, derleme yapılandırmasıyla
+  değil KURULUMLA kapanır: `dev` bayrağı (Debug bir kez dokundu ‖ geliştirme
+  imzası) ve karne tarafında "pencerede bir kez bile Debug gören install'ın
+  hiçbir satırı gerçek değildir". Ortam satırın değil install'ın özelliğidir.
+- **Bir hipotezi çürütmek için sayı yetmez, DİZİ gerekir.** OOM hipotezini
+  düşüren şey "bellek uyarısı 0" değildi (o yol da canlıydı ama sessizdi);
+  ölümden hemen önceki olayın `mem_free` değeriydi: 3,2 GB. Ve boşluk
+  dağılımı: uzun arka plan boşluklarının HEPSİ temiz, kısa boşluklar kirli —
+  jetsam'ın tam tersi. Diziyi okumadan "0 uyarı = OOM değil" demek de yanlıştı.
+- **"Bilmiyorum"un aleti:** 13 trap'in yeri geçmişte bulunamaz; ama artık her
+  çöküş kendi binary'mizin ofsetlerini taşıyor ve dSYM'ler bu Mac'te. Gizlilik
+  kuralı ("çağrı yığını gönderilmez") bozulmadı, DARALTILDI: sistem çerçevesi
+  değil, sembol değil, yalnız kendi kodumuzun sayıları. Gizlilik nöbeti bunu
+  ilk koşuda yakaladı (metinsel kural), kuralın CÜMLESİNE göre daraltıldı
+  ("istemcide özetle") ve gizlilik sayfası yeni veri sınıfını açıkladı —
+  politika sürümü arttı. Kural korunur, yer bulunur.
+- **Aletin sessizce düşürdüğü değer:** UUID 36 karakter; `acceptToken` 32 kr
+  kapısı onu SESSİZCE düşürecekti ve K6 uuid'i hep "?" olacaktı. Bir lens
+  fark etti. Kapıdan geçmeyen değer bir hata değil bir yokluk üretir — her
+  yeni alan için kapının kuralı önce okunur.
+- **Reader'ın telefonu kanıtı tutuyor.** Çökme kayıtları cihazda; Wi-Fi ile
+  eşli, uykuda. Tek cümle: "ekranı aç" (20.25). Kanıt makinedeydi, ben
+  sunucuda arıyordum.
