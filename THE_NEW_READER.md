@@ -690,3 +690,27 @@ adı yanlıştı.
   dalının kuralıydı; ana dalın kuralı "mekanik donuk". Dört satırlık telemetri
   sayacı mekanik değil — emsal zaten aynı onDisappear'a inmişti. Kapsamı
   okumadan ne "yasak" ne "serbest" denir.
+
+## 3.23 · Yarış "olabilir" ile "oldu" arasındaki fark bir dedektördür (20.31, 2026-09-05)
+
+Kod haritası altı erişimin dört bağlamdan geldiğini gösteriyordu; mekanizma
+sağlamdı. Ama "sağlam mekanizma" bir kanıt değil bir hipotezdir. Uygulamayı
+yarış dedektörüyle derleyip bağlantıyı otuz kez kestirdim; dedektör bir kez
+yakaladı ve tam hipotezin söylediği çifti gösterdi.
+- **"Olabilir"i "oldu"ya çeviren alet ucuz değildi ama tekti.** Metin
+  tarayıcısı, isim eşleştirme, mantık yürütme — hiçbiri bir yarışı KANITLAMAZ;
+  TSan kanıtlar. Kusurun sınıfı "zamanlamaya bağlı" ise nöbetin bir ayağı
+  çalışan program olmalı; metin nöbeti yalnız sınırı korur.
+- **Yakalanan örnek zararsızdı; sınıf zararlıydı — ikisi ayrı yazılır.** nil
+  üstüne nil yazan bir yarış çökmez; ama aynı sırasızlık bir sonraki sefer
+  dolu bir referansı iki kez bırakır. Deftere "çökme reprodüklendi" değil,
+  "sıra garantisi yok" yazılır; "çökme düzeldi" değil, "yarış kapandı".
+- **Düzeltme bir kopyadır, icat değil.** Aynı sınıfta `lfaOutbox` zaten doğru
+  modeli taşıyordu (tek sahip kuyruk, hop ilkesi yorumda yazılıydı); iş, o
+  modeli altı değişkene genişletmekti. Actor gibi "daha modern" çözüm, korunması
+  gereken şeyi (tap varış sırası) bozacaktı — ölçmeden reddedilmedi, gerekçesi
+  yazıldı.
+- **Nöbetin kendisi de ölçülür.** İlk tarayıcı M0'da sekiz sahte kırmızı verdi
+  (çok satırlı imza, atama satırının açtığı kapama, yorumdaki sembol). Sahte
+  kırmızıyla geçen mutasyon kanıt değildir; önce M0 yeşil, sonra her mutasyon
+  KENDİ kuralıyla kırmızı.

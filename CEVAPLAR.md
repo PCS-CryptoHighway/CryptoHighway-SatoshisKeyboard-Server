@@ -4,6 +4,28 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-05 · "ilerle" (⑲) — canlı bağlantı katmanındaki gizli yarış gerçekmiş: ölçüldü, kapatıldı — 296 TestFlight'ta
+
+**Ne istedin:** sıradaki hat — canlı fiyat/oyun bağlantısı koparken "iki elin aynı kabloyu çekmesi" ihtimali (çökme sınıfı aday).
+
+**Ne buldum (simülatörde Thread Sanitizer + kod + sunucu):**
+- **Yarış gerçek.** Uygulamayı yarış dedektörüyle derleyip aynı hesapla ikinci bir cihaz bağlayarak bağlantıyı 30 kez sunucuya kestirdim. Dedektör bir kez yakaladı: sunucu "kapandı" derken bir el bağlantı nesnesini siliyor, başka bir el aynı anda onu okuyordu. Yakalanan örnek zararsızdı (ikisi de "boş" görüyordu) ama iki elin birbirini beklemediğini kanıtlıyor; kötü zamanlamada çökme sınıfı.
+- **Bugün oyuncuya etkisi yok.** Sunucunun bağlantıyı kendisi kapattığı olaylar 25 saatte sıfır; her deploy (günde ~8) bağlantıları koparıyor ama o anda bağlı olan neredeyse hep senin hesabın; yabancı oyuncu o pencerede hiç yoktu. Bu bir alet işi, sessiz kayıp değil.
+
+**Ne indi (296 TestFlight'ta):**
+- Bağlantı nesnesine artık tek bir el dokunuyor: her yol (sunucu bildirimi, hata, yeniden bağlanma, ping) aynı sıraya giriyor; geç gelen eski bildirimler kimlik kapısında düşüyor. Geliştirme sürümünde yanlış sıradan dokunuş anında durur.
+- Odak oyununun vuruş yolu (kuyruk, sıra, zaman damgası) değişmedi.
+- Aynı dedektörle aynı 30 kesinti tekrar koşuldu: 30/30 kapanış, 0 uyarı (öncesi 1/31).
+- Nöbet: alan yazımı sıra dışına çıkarsa, kimlik kapısı silinirse, hop kaldırılırsa kırmızı (6 mutasyon, her biri kendi kuralıyla).
+
+**Para kapısına bağı:** doğrudan yok; kararlılık aleti. Oyuncu sayısı × deploy sayısı büyüdükçe sınıf büyürdü; şimdi kapandı.
+
+**Sende ne var (tek cümle):** değişmedi — Firebase'e Apple anahtarı (RUNBOOK §5) ve telefon ekranı (13 kayıt).
+
+**Dürüst boşluklar:** "Çökme düzeldi" demiyorum; canlıda bu yarıştan çökme hiç ölçülmemişti, "yarış kapandı" diyorum. Yolda üç yan bulgu çıktı ve dokunulmadı: (1) bağlantı koptuktan sonra biriken vuruşlar tek saniyede sunucuya varınca sunucu oyuncuyu "hile" diye işaretleyebilir (sessiz kayıp adayı, 20.35, LFA kuralı ister); (2) "bağlandı" ışığı bağlantı açılmadan yanıyor (20.36); (3) sunucu iki cihaz çakışmasında yeni oturumu çevrimiçi listesinden düşürüyor (20.37). Ayrıca simülatörde dedektörlü sürüm kurulu kaldı ve ekranda bir "Open in CH Anatomi?" sorusu duruyor.
+
+**Sıradaki:** ⑳ 20.35 kopukluk sonrası vuruş patlaması → sunucu "hile" bayrağı (sessiz kayıp adayı; önce sıklık ölçümü, sonra SKILL/ÖLÇÜM kararı — LFA mekaniğine dokunmadan sunucu tarafı). Yeni iş kolu; "ilerle" dersen başlar.
+
 ## 2026-09-05 · "ilerle" (⑱) — odak oyununun "zirve" sayısı aslında telefonun tüm-zaman rekoruydu; şimdi oturumun kendisi ölçülüyor — 295 TestFlight'ta
 
 **Ne istedin:** sıradaki hat — her odak turunun sonunda gönderilen "bu turda en yüksek zincir" sayısı 12 telefonda hep 99.999.999 diye gidiyordu.
