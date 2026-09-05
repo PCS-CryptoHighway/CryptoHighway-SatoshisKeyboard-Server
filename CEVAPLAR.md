@@ -4,6 +4,28 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-06 · "ilerle" (⑳) — "kopukluk sonrası hile bayrağı" korkusu ölçülünce başka ve CANLI bir kayıp çıktı: dört parmakla vurunca vuruşların bir kısmı sessizce sayılmıyordu — 297 TestFlight'ta + sunucu canlı
+
+**Ne istedin:** sıradaki hat — bağlantı kopup gelince biriken vuruşların tek seferde gitmesi ve sunucunun oyuncuyu "makine" sanıp o günkü sıralama koşusunu silmesi (sessiz kayıp adayı).
+
+**Ne buldum (sunucu kodu + prod salt-okur + lokal Redis'te yedi deney):**
+- **Korkulan şey bugün olamıyordu** — çünkü biriken vuruşlar sunucuya varınca zaten düşüyordu. Sunucunun vuruş işleme döngüsünde bir "çakışırsa yeniden dene" mekanizması var; 11 Nisan'dan beri ÖLÜYMÜŞ: Redis kütüphanesi çakışmada hata fırlatıyor, kod ise "boş sonuç" bekliyor. Üstüne 5 Mayıs'ta vuruşları sıraya sokan kuyruk "zaten atomik" gerekçesiyle kaldırılmış (gerekçe o gün de yanlıştı; senin hükmün değil, benim geçmiş kararım).
+- **Sonuç: aynı oyuncunun aynı anda gelen vuruşları ilk çakışmada sessizce düşüyordu.** Son 26 saatte 33 vuruş düştü, iki dört-parmak patlamasında %12–30. Ekranda sayı bir an yükselip geri sarıyordu; kimseye "sayılmadı" denmiyordu. Lokal deney: 10 eşzamanlı vuruştan 4'ü sağ kalıyordu. Oyun hız öğretiyor, sunucu hızlıyı sayamıyordu.
+- Bayraklı oyuncu bugün 0; gerçek yabancı oyuncu odak oyununu oynamıyor. Yani bugün kimse kaybetmedi; yarın ilk hızlı oyuncu kaybedecekti.
+
+**Ne indi:**
+- **Sunucu (canlı):** yeniden-deneme yolu canlandı (2 satır; oyun formülü ve hile eşikleri değişmedi). Gerçek Redis'le test: 10 ve 25 eşzamanlı vuruş, sıfır kayıp. Bunu yapınca korkulan bayrak GERÇEK olurdu (deneyde 129 vuruş bir saniyede varıp "makine" imzası veriyordu) → iOS yarısı aynı anda indi.
+- **iOS (297 TestFlight'ta):** biriken vuruşlar sunucuya seninle aynı tempoda, arka planda akıyor; o sırada attıkların beklemiyor. "Bağlandı" ışığı bağlantı gerçekten açılmadan yanmıyor; gönderilemeyen vuruş kaybolmuyor, kuyruğa dönüyor. Kaç vuruşun kuyruktan gittiği ve kaçının 25 saniyeden eski diye düştüğü artık ölçülüyor.
+- Sunucudaki "hile" kapılarına dokunmadım: yeniden bağlanana muafiyet vermek kopar-bağlan hilesi açar, cihaz saatine güvenmek hile kapısını kör eder; ikisi de reddedildi.
+
+**Para kapısına bağı:** LFA kalp; hızlı oyuncunun vuruşu sayılmıyorsa "it hurts more" değil "it lies". Sessiz kayıp kapandı, gelir denklemine doğrudan sayı değil ama bağın kendisi.
+
+**Sende ne var (tek cümle):** değişmedi — Firebase'e Apple anahtarı (RUNBOOK §5) ve telefon ekranı (13 kayıt).
+
+**Dürüst boşluklar:** Sunucu tarafı gerçek Redis'le kanıtlı; iOS replay'in canlıda bayrak üretmediği ilk gerçek kopukluk ölçümüyle okunacak. Çok büyük bir patlamada (240 vuruş) sunucu yeniden-deneme yine yetmeyebilir; vuruşları sıraya sokan kuyruğu geri getirmek ayrı kalem, önce sunucunun vuruş başına süresi ölçülmeli (20.39). 25 saniyeden eski diye düşen vuruşu oyuncuya söylemek ayrı dürüstlük kalemi (20.40).
+
+**Sıradaki:** ㉑ 20.39 — per-user seri kuyruk kararı için prod'da vuruş başına işlem süresi ölçümü (prod Redis'e probe = yazma → onay ister; ya da 1 satır operatör logu) ya da 20.27 ilk-oturum donmaları. Yeni iş kolu; "ilerle" dersen 20.39 ölçümüyle başlar.
+
 ## 2026-09-05 · "ilerle" (⑲) — canlı bağlantı katmanındaki gizli yarış gerçekmiş: ölçüldü, kapatıldı — 296 TestFlight'ta
 
 **Ne istedin:** sıradaki hat — canlı fiyat/oyun bağlantısı koparken "iki elin aynı kabloyu çekmesi" ihtimali (çökme sınıfı aday).

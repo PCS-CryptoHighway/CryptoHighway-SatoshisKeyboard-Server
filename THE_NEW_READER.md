@@ -714,3 +714,27 @@ yakaladı ve tam hipotezin söylediği çifti gösterdi.
   (çok satırlı imza, atama satırının açtığı kapama, yorumdaki sembol). Sahte
   kırmızıyla geçen mutasyon kanıt değildir; önce M0 yeşil, sonra her mutasyon
   KENDİ kuralıyla kırmızı.
+
+## 3.24 · Ölçülen manşet çürüdü ve arkasından daha büyük bir kayıp çıktı (20.35 → 20.38, 2026-09-06)
+
+Hat "kopukluk sonrası patlama sunucuda hile bayrağı üretir" diye açıldı. Ölçüm
+manşeti devirdi: patlama bayrak üretemiyordu, çünkü patlamanın kendisi
+düşüyordu — sunucunun yeniden-deneme yolu beş aydır ölüydü ve bu, dört parmakla
+vuran her oyuncunun vuruşlarının bir kısmını sessizce yiyordu.
+- **"Olamaz"ın nedeni de bir bulgudur.** Bir korkunun gerçekleşmediğini görmek
+  yetmez; NEDEN gerçekleşmediği sorulur. Cevap burada asıl kusurdu: kayıp ile
+  bayrak birbirine bağlıydı — kaybı kapatınca bayrak gerçek olurdu. Bu yüzden
+  sunucu yarısı ile iOS yarısı ayrı hatlara bölünemedi, aynı gün indi.
+- **Kütüphanenin sözleşmesi kodun varsayımından üstündür.** `multi.exec()`
+  "çakışmada null döner" varsayımı bir sürümde doğru olabilir; bugünkü kütüphane
+  hata fırlatıyor ve catch onu tanımıyordu. Ölü dal derlenir, testten geçer,
+  yorumunda "yeniden dener" yazar — ve hiç çalışmaz. Kanıt ancak GERÇEK Redis'e
+  gerçek çakışma üretmekle geldi (10 eşzamanlı → 4 sağ), metin testiyle değil.
+- **Geçmiş bir "performans kararı" hüküm değildir.** Kuyruğu kaldıran commit
+  "atomik" diye gerekçe yazmıştı; defterde Reader hükmü yoktu, gerekçe o gün
+  de yanlıştı. Kim kararın sahibi, kanıtı neydi — sorulmadan "dokunulmaz"
+  sanılmaz.
+- **Mutasyon koşucusu da bir ölçüm aletidir ve o da yalan söyleyebilir.** Jest
+  özet satırını okuyan koşucu iki mutasyonu "yeşil kaldı" sandı; özet satırı bu
+  yapılandırmada hiç basılmıyordu. Çıkış kodu ve ✕ sayısı — koşucunun kendi
+  vakum koruması.
