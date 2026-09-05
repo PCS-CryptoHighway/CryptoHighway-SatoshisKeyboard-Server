@@ -4,6 +4,27 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-05 · "ilerele" (⑬) — sızıntı avı: hipotez ölçümde çürüdü, iki küçük şey indi, uydurma kök neden yazılmadı
+
+**Ne istedin:** sıradaki hat — test nöbetçisini düşürdüğü sanılan "açık kalan musluklar" (arka planda başlayıp süit bitince yeniden bağlanan veritabanı işleri).
+
+**Ne yaptım — önce ölçtüm, sonra karar verdim:**
+- Tüm testler koşarken saniyede bir "kaç bağlantı açık" saydım; bir kez makine boşken, bir kez 16 çekirdeğin 13'ünü yapay yükle doldurup 20 dakika boyunca. Sonuç iki koşulda da aynı: açık bağlantı hiç 12'yi geçmedi (tavan 100), her süit sonunda sıfıra dönüyor. **"Her süit bir musluk daha açıyor" hipotezi çürüdü.**
+- Düzeltmeyi yazmıştım (42 çağrı noktasını kayıt altına alan bir sarmalayıcı), testleri de geçiyordu. **Uygulamadım, sildim.** Ölçülmemiş fayda için 42 yer değiştirmek temizlik değil ciladır; bir sonraki kusur orada saklanır. Yeniden açma ölçütü deftere yazıldı.
+- 4 Eylül'deki ikinci kırmızının nedenini hâlâ bilmiyorum ve **bilmiyorum yazdım.** İki hipotez sınandı ve düştü (eşzamanlı test koşum → saat çizelgesi; bağlantı merdiveni → ölçüm). Bir daha düşerse nöbetçi artık sınıfı ve kilidi tutanı adıyla basıyor — "bilmiyorum"un ölçülebilir hâli bu.
+
+**İnen (canlı, deploy `16b93d0`):**
+- Satın alma sonrası arka plan işleri: kayıt yoksa (örneğin ilan silinmişse) 2 dakika boyunca 7 kez yeniden denemek yerine tek denemede bırakıyor. 4 test, 2 mutasyon kırmızı.
+- Anayasadaki "test daima docker veritabanında" cümlesi yanlıştı: testler bilgisayardaki Homebrew Postgres'e gidiyor; docker kutusu dışarı port bile açmıyor. Cümle düzeltildi. (Bu cümleye güvenen bir ajan dün yanlış sunucuyu ölçüp yanlış ilaç yazmıştı; çürütme paneli yakaladı.)
+
+**Para kapısına bağı:** doğrudan gelir yok; kod tabanına iki küçük doğruluk. Asıl kazanım "yapmadığım şey": ölçümsüz bir düzeltmeyi canlıya sokmamak.
+
+**Dürüst boşluklar:** 4 Eylül düşüşü için bellek baskısı (Xcode derlemesi + simülatör aynı anda) denenmedi. Nöbetçi bir daha düşerse kanıt kendiliğinden gelecek.
+
+**Sende ne var:** hiçbir şey beklemiyor.
+
+**Sıradaki:** ⑭ çöküş teşhisi — telefonda tek cihazda görülen 13 çöküşün yeri ve bir cihazdaki %37 "kirli kapanış" (crash-free çıtası %84 → %99,5 yolu). Yeni iş kolu; "ilerle" dersen başlar.
+
 ## 2026-09-05 · "ilerle" (⑫) — prod'a giden kapı artık NEDEN kırmızı yandığını söylüyor
 
 **Ne istedin:** sıradaki hat — deploy'daki test kapısının "sebepsiz" kırmızı yanması (20.20) + planın "denetlenebilir" damgasını basan aletin kendini kızartması (0.15/0.16). Oyuncu diliyle: canlı sunucuya yama atmadan önce bütün testleri koşan nöbetçi bazen "geçemezsin" diyor ama neden demiyordu; ben de ikinci koşuda "geçti" deyip geçiyordum. Bu tur o nöbetçiye ağız, kâğıt ve ayna verildi.

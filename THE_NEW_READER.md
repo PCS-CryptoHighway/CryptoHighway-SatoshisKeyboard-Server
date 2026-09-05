@@ -537,3 +537,28 @@ bir tahmindir. Üç lens + çürütme paneliyle üç ayrı yüz çıktı:
   sinsi hâli) ve `| tee || true` kırmızı hükümde exit 0 döndürüyordu. Hüküm doğru,
   kapı açık. Ders: hükmü sınamak yetmez, SARMALAYICI da kapıdır — sahte girdiyle
   uçtan uca koşturulmadan "kapı var" denmez.
+
+## 3.17 · Çürüyen hipotez, uygulanmayan düzeltme (20.21, 2026-09-05)
+
+Lens 1 kodu okuyup güçlü bir mekanizma anlattı: "giriş sırasındaki arka plan
+DB zincirleri süit kapanınca Prisma'yı yeniden bağlıyor → her süit bir bağlantı
+daha → tavan → kapı düşer." Mekanizma kodda gerçekten var. Düzeltmeyi de
+yazdım (`izle/drain`), testleri geçti. Sonra ÖLÇTÜM — boşta ve yük altında,
+tam süit boyunca saniyede bir bağlantı sayımı: bağlantı hiç 12'yi geçmedi,
+tavan 100. Merdiven yoktu. Düzeltmeyi uygulamadım, dosyaları sildim.
+- **Kod kanıtı bir mekanizmanın VAR olduğunu gösterir, ETKİ ettiğini değil.**
+  Etki ancak ölçülür. Ölçülmemiş etki için 42 çağrı noktasını değiştirmek
+  "temizlik" değil ciladır — ve her cila bir sonraki kusurun saklanacağı yerdir.
+- **Yazılmış ama uygulanmayan kod da bir sonuçtur.** "Boşa gitti" değil:
+  hipotez ölçümle kapandı, yeniden açma ölçütü yazıldı (kapı bir gün
+  BAĞLANTI sınıfı basarsa). Kod silindi ki yarın biri "hazırmış" diye
+  uygulamasın.
+- **Kök nedeni bilmiyorsam "bilmiyorum" yazarım.** 09-04'ün ikinci düşüşü için
+  iki hipotez sınandı (eşzamanlı jest → zaman çizelgesi düşürdü; merdiven →
+  ölçüm düşürdü), üçüncüsü (bellek baskısı) denenmedi. Uydurma bir kök neden,
+  gerçeğinin aranmasını durdurur; kapı artık düşerse sınıfını ve kilidi
+  tutanı adıyla basacak — bilmiyorumun ölçülebilir hâli budur.
+- **Anayasa cümlesi de bir iddiadır:** "test daima lokal docker DB" — testler
+  Homebrew'e gidiyordu, docker konteyneri portu yayınlamıyordu bile. Bir lens
+  o cümleye güvenip docker'ı ölçtü ve yanlış sunucuya ilaç yazdı; çürütme
+  paneli yakaladı. CLAUDE.md düzeltildi (20.23).
