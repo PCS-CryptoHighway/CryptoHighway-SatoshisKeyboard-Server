@@ -738,3 +738,22 @@ vuran her oyuncunun vuruşlarının bir kısmını sessizce yiyordu.
   özet satırını okuyan koşucu iki mutasyonu "yeşil kaldı" sandı; özet satırı bu
   yapılandırmada hiç basılmıyordu. Çıkış kodu ve ✕ sayısı — koşucunun kendi
   vakum koruması.
+
+## 3.25 · Dolaylı tahmin ölçüm değildir; ve ölçüm aleti önce kendini ölçtürür (20.39, 2026-09-06)
+
+Bir önceki hatta hakem, prod'daki vuruş işleme süresini iki patlamadaki kayıp
+oranından "5–12 ms" diye türetmişti. Bugün ölçüldü: 1–3 ms. Tahmin dört-on kat
+şişkindi ve üstüne kurulacak "vuruşları sıraya sok" kararı yanlış maliyetle
+verilecekti.
+- **Türetilmiş sayı, ölçülmüş sayının yerine geçmez.** Kararın girdisi olacak
+  her sayı önce kendi aletiyle üretilir; alet yoksa önce alet (üç satır operatör
+  logu), sonra karar. "Dolaylı" etiketi bir uyarıdır, bir izin değil.
+- **Aletin kendisi de ilk koşuda üç kez yanılttı:** node istemcisi hiç
+  gelmeyecek bir mesajı bekledi; log objeleri çok satırlıydı ve tek satır
+  desenim sıfır buldu; sunucu saati UTC'ydi ve "bugün" filtresi dün gece kaldı.
+  Üçü de "n=0"du — ve n=0 bir cevap değil, bir sorudur (vakum başarı). Sayı
+  gelmeden hüküm yazılmadı.
+- **Yük testi bir prod yazımıdır; sınırı ölçüsüyle yazılır.** Otuz vuruş,
+  Reader'ın kendi hesabı, 51 milyar üzerinde ihmal; 240'lık patlama bilerek
+  üretilmedi (tahtayı şişirirdi). Ne yazıldığı, kime yazıldığı, neden yeterli
+  olduğu deftere geçti.

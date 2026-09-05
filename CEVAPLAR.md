@@ -4,6 +4,27 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-06 · "ilerle" (㉑) — sunucunun vuruş başına süresi ölçüldü; vuruşları sıraya sokan kuyruk GEREKMİYOR — sunucu canlı
+
+**Ne istedin:** sıradaki hat — "vuruşları sıraya sok" kararı için sunucunun bir vuruşu kaç milisaniyede işlediği ve dört parmakta kaç kez "tekrar dene" döndüğü.
+
+**Ne yaptım:** sunucunun kendi günlüğüne (oyuncuya gitmeyen operatör kaydı) her vuruş için işlem süresi, cihazdan varış gecikmesi ve yeniden-deneme sayısı yazıldı, canlıya alındı. Sonra senin hesabınla (simülatörün oturumu ADMIN hesabın) 3 tur × 10 eşzamanlı vuruş gönderdim; 51 milyarlık combo'na 30 eklendi, başka etkisi yok.
+
+**Ne buldum:**
+- **30 vuruşun 30'u sayıldı, hiçbiri düşmedi.** Bir önceki hatta canlıya aldığım düzeltmenin (ölü yeniden-deneme yolu) canlı kanıtı.
+- **Ölçüm (prod, 30 tap, 3×10 eşzamanlı):** Redis işlemi `txMs` p50 1 · p95 3 · max 3 ms (hakem tahmini 5–12 ms'nin 4–10 katı şişkindi); tam sunucu yolu `procMs` min 9 · p50 34 · p95 71 · max 71 ms (her tap kendi Redis bağlantısını açıp kapatıyor → taban 9 ms; eşzamanlılıkta yeniden-denemeler birikiyor); yeniden-deneme `attempts` 1→10 düz dağılım (k'ıncı eşzamanlı tap ≈ k deneme; 10 eşzamanlıda maks 10, tavan 50); cihaz→sunucu `lagMs` 141–213 ms (Mac→sunucu RTT; replay vuruşu >1000 henüz 0 — ilk gerçek kopuklukla).
+- Yeniden-deneme sayısı eşzamanlı vuruş sayısıyla birebir büyüyor (10 eşzamanlı → en çok 10 deneme). Dört parmakla en çok 4–5 eşzamanlı vuruş olur; 50'lik tavan çok üstünde. Kopukluk sonrası biriken vuruşlar artık aralıklı gittiği için (297) büyük patlama oluşmuyor.
+
+**Karar (ÖLÇÜM):** S2 (per-user seri kuyruk) GEREKMİYOR — KAPANDI-KARARLA: canlı eşzamanlılık ≤4–5 parmak → attempts ≤5, procMs ≤~40 ms; iOS replay (297) ≥12 ms aralıkla gönderdiği için 240'lık patlama artık oluşmuyor; kuyruk yalnız gecikme ekler. Yeniden açma ölçütü: prod'da `attempts>40` ya da `procMs p95>150 ms` görülürse. Asıl perf kalemi bağlantı kurma tabanı (20.41).
+
+**Para kapısına bağı:** yok; alet ve doğruluk. Bir önceki hattın "yarın ilk hızlı oyuncu kaybedecekti" cümlesi canlıda kapandı.
+
+**Sende ne var (tek cümle):** değişmedi — Firebase'e Apple anahtarı (RUNBOOK §5) ve telefon ekranı (13 kayıt).
+
+**Dürüst boşluklar:** Ölçüm 30 vuruş ve tek makine; doğal trafik dün geceden beri sıfır (test hesabı oynamadı). Kopukluk sonrası aralıklı gönderimin canlı kanıtı (`lagMs>1000`) ilk gerçek kopuklukla gelecek. 240'lık tek seferlik patlama artık iOS'tan üretilemiyor; üretilirse 50 deneme yetmez, o senaryo kapalı kalem olarak not (yeniden açma ölçütü: `attempts>40` görülürse).
+
+**Sıradaki:** ㉒ 20.27 ilk-oturum donmaları (288+ çerçeve verisi var mı; 21 donmanın yeri) ya da 20.33 rekor anahtarının hesaba bağlanması (SKILL kararı). Yeni iş kolu; "ilerle" dersen 20.27 ile başlar.
+
 ## 2026-09-06 · "ilerle" (⑳) — "kopukluk sonrası hile bayrağı" korkusu ölçülünce başka ve CANLI bir kayıp çıktı: dört parmakla vurunca vuruşların bir kısmı sessizce sayılmıyordu — 297 TestFlight'ta + sunucu canlı
 
 **Ne istedin:** sıradaki hat — bağlantı kopup gelince biriken vuruşların tek seferde gitmesi ve sunucunun oyuncuyu "makine" sanıp o günkü sıralama koşusunu silmesi (sessiz kayıp adayı).
