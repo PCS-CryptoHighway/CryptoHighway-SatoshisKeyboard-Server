@@ -2,6 +2,7 @@ import redisClient from "../../core/config/redis";
 import { LFARedisState } from "./lfa.types";
 import logger from "../../core/config/logger";
 import { FLAG_SEBEP_KEY, FLAG_SEBEP_TTL_SN } from "./lfa.flag-sebep";
+import { WatchError } from "redis";
 
 const getKey = (userId: string) => `lfa:state:${userId}`;
 
@@ -92,8 +93,14 @@ export const processBiologicalInput = async (
 ): Promise<LFARedisState> => {
   const key = getKey(userId);
   // Plan §60 PASS 31 — retry max 20 → 50 defensive. Rapid tap (35+ APS)
-  // race exhaustion'da "Dropped packet" exception tetiklenmesin. Per-userId
-  // queue zaten serialize ediyor ama spike'larda ek tampon.
+  // race exhaustion'da "Dropped packet" exception tetiklenmesin.
+  // ⚠ 2026-09-06 (20.38): "Per-userId queue zaten serialize ediyor" cümlesi
+  // BAYATTI — kuyruk 2026-05-05'te (a052160) kaldırıldı; soket başına tap'ler
+  // EŞZAMANLI işlenir. Ve bu sayaç 2026-04-11'den (a30a24c) beri ÖLÜ bir
+  // düğmeydi: node-redis v5 `multi.exec()` WATCH çakışmasında `null` DÖNMEZ,
+  // `WatchError` FIRLATIR — aşağıdaki catch onu "RETRY" saymıyor, hata diye
+  // fırlatıyordu → eşzamanlı ikinci tap İLK çarpışmada düşüyordu (prod 26 saat:
+  // 33 düşüş, iki patlamada %12–30; oyuncuya hiçbir şey söylenmeden).
   const maxRetries = 50;
 
   // Open a single isolated connection per tap invocation.
@@ -439,7 +446,11 @@ export const processBiologicalInput = async (
       } as LFARedisState;
       
     } catch (e: any) {
-      if (e.message === "RETRY") {
+      // 20.38 — WATCH çakışması node-redis v5'te `WatchError` olarak FIRLAR
+      // (`multi.exec()` null döndürmez). Dosyanın kendi niyeti: "retry
+      // immediately to prevent discarded inputs". Aynı kullanıcının eşzamanlı
+      // tap'i bir hata değil, sıraya girmesi gereken bir vuruştur.
+      if (e.message === "RETRY" || e instanceof WatchError) {
           continue; // network collision, retry immediately to prevent discarded inputs
       }
       logger.error(`LFA Race Condition Tx Error for ${userId}:`, e);
