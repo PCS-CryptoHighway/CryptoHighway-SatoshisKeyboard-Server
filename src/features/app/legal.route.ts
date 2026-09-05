@@ -61,7 +61,7 @@ const APPLE_EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev
  * kararıdır (yazım düzeltmesi ≠ hak değişikliği). Nöbetin işi kararı
  * vermek değil, karar verilmeden değişikliğin SESSİZCE geçmesini önlemek.
  */
-const LAST_UPDATED = '2026-08-31';
+const LAST_UPDATED = '2026-09-05';
 
 /**
  * İstemcinin karşılaştıracağı sürüm. ARTAN tamsayı.
@@ -83,10 +83,13 @@ const LAST_UPDATED = '2026-08-31';
  * "sessizce geçebilir" yapmaz — bir gizlilik metni ancak SAYDIĞI kadar
  * doğrudur.
  */
-export const POLICY_VERSION = 2;
+// v3 (2026-09-05, F20 · 20.17): MetricKit çöküşünde kendi ikilimizin ≤5 sayısal kod
+// ofseti eklendi (sembol/dosya/sistem çerçevesi yok) — yeni bir tanı verisi sınıfı =
+// materyal değişiklik; istemci yeniden-onay perdesini gösterir.
+export const POLICY_VERSION = 3;
 
 /** Bkz. yukarıdaki blok. Nöbet bu değeri yeniden hesaplayıp karşılaştırır. */
-export const POLICY_CONTENT_HASH = '0567224271e18b55';
+export const POLICY_CONTENT_HASH = '119a7b0b7826008f';
 
 export const POLICY_LAST_UPDATED = LAST_UPDATED;
 
@@ -135,7 +138,7 @@ E. Usage analytics (first-party only)
 F. Anonymous diagnostics, first-session measurement, and app stability
 • When creating an account or signing in fails, the App sends a short technical record to our own servers: the step that failed, a fixed error code, the HTTP status, the app and iOS version, and your language setting.
 • The App also sends short anonymous records of progress, not only failure: that the App was opened, which step of the sign-in funnel was entered and passed, which onboarding page was reached, that the disclaimer was shown and accepted, which tutorial step was reached, that the game screen was reached, and a summary of a focus (LFA) session — its length in seconds, the number of taps, and the highest combo.
-• These records also carry whether the previous session closed cleanly. If it did not, the App sends the last step it had reached and, for Objective-C exceptions, the exception class name only — never the error text and never a stack trace. This is how we measure app stability without any third-party crash-reporting SDK.
+• These records also carry whether the previous session closed cleanly. If it did not, the App sends the last step it had reached and, for Objective-C exceptions, the exception class name only — never the error text and never a stack trace. When iOS's own MetricKit reports a crash, the App additionally sends up to five numeric code offsets within our own app binary (numbers only — no symbols, no file names, no frames from the system or other apps) so we can locate the crashing line; these offsets identify code, not you. This is how we measure app stability without any third-party crash-reporting SDK.
 • None of these records carry an account identifier and none are linked to you. They never contain your email address, password, name, verification code, in-game balance, purchase amount, or any text returned by the server.
 • They include a random installation identifier generated on your device and deleted when you delete the App. It is not an advertising identifier and not a hardware device identifier.
 • Purpose: so that a sign-up which fails on your phone is visible to us and can be fixed, and so we can see where a new player gets stuck in their first session. These records are sent only to our own servers.
@@ -278,7 +281,7 @@ E. Kullanım Analitiği (yalnızca birinci-parti)
 F. Anonim Tanı Kayıtları, İlk Oturum Ölçümü ve Uygulama Kararlılığı
 • Kayıt ya da giriş başarısız olduğunda uygulama kendi sunucumuza kısa bir teknik kayıt gönderir: hangi adımın başarısız olduğu, sabit bir hata kodu, HTTP durumu, uygulama ve iOS sürümü, dil.
 • Uygulama yalnız başarısızlığı değil, ilerlemeyi de kısa ve anonim kayıtlarla bildirir: uygulamanın açıldığı, giriş hunisinin hangi adımına girilip hangisinin geçildiği, tanıtım akışında kaçıncı sayfaya gelindiği, yasal uyarının gösterildiği ve kabul edildiği, rehberli turun kaçıncı adımına gelindiği, oyun ekranına ulaşıldığı ve bir odak (LFA) seansının özeti — kaç saniye sürdüğü, kaç dokunuş yapıldığı, en yüksek combo.
-• Bu kayıtlar ayrıca bir önceki oturumun temiz kapanıp kapanmadığını taşır. Temiz kapanmadıysa uygulama, ulaşılmış son adımı ve Objective-C istisnaları için yalnızca istisnanın sınıf adını gönderir — hata metnini ve yığın izini asla göndermez. Uygulama kararlılığını üçüncü taraf bir çöküş raporlama SDK'sı olmadan bu şekilde ölçüyoruz.
+• Bu kayıtlar ayrıca bir önceki oturumun temiz kapanıp kapanmadığını taşır. Temiz kapanmadıysa uygulama, ulaşılmış son adımı ve Objective-C istisnaları için yalnızca istisnanın sınıf adını gönderir — hata metnini ve yığın izini asla göndermez. iOS'un kendi MetricKit'i bir çöküş bildirdiğinde uygulama ayrıca, çöken satırı bulabilmemiz için kendi uygulama ikilimiz içindeki en fazla beş sayısal kod ofsetini gönderir (yalnızca sayılar — sembol yok, dosya adı yok, sistemden ya da başka uygulamalardan çerçeve yok); bu ofsetler kodu tanımlar, sizi değil. Uygulama kararlılığını üçüncü taraf bir çöküş raporlama SDK'sı olmadan bu şekilde ölçüyoruz.
 • Bu kayıtların hiçbiri hesap kimliği taşımaz ve hiçbiri size bağlanmaz. E-posta adresinizi, şifrenizi, adınızı, doğrulama kodunuzu, oyun-içi bakiyenizi, satın alma tutarınızı ya da sunucudan gelen metni asla içermez.
 • İçlerinde cihazınızda üretilen ve uygulamayı sildiğinizde kaybolan rastgele bir kurulum kimliği bulunur. Reklam kimliği değildir, donanım cihaz kimliği değildir.
 • Amacı: telefonunuzda başarısız olan bir kaydın bizim tarafımızdan görülebilmesi ve düzeltilebilmesi; ayrıca yeni bir oyuncunun ilk oturumda nerede takıldığını görebilmemiz. Bu kayıtlar yalnızca kendi sunucularımıza gönderilir.

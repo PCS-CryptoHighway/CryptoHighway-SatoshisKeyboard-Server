@@ -87,6 +87,15 @@ export interface CrashKarnesi {
     sahneler: Array<{ stage: string; n: number }>;
     cihazlar: Array<{ cihaz: string; acilis: number; kirli: number }>;
     cihazSayisi: number;
+    /**
+     * K6 — ÇÖKÜŞÜN YERİ (2026-09-05, 20.17): iOS `CrashFrames` yalnız kendi
+     * binary'mizin tepe ofsetini (`f0`, hex) + `fuuid` (dSYM eşleşmesi) gönderir.
+     * Aynı (build, uuid, f0) = aynı satırda çöken kod. Sembolizasyon yalnız
+     * bu Mac'teki dSYM ile: `atos -o … -arch arm64 -l 0x100000000 <0x100000000+ofset>`.
+     */
+    cerceveler: Array<{ build: string; uuid: string; f0: string; n: number }>;
+    /** K6 — çerçeve taşıyan çöküş satırı sayısı (288 öncesi build'ler taşımaz). */
+    cerceveliCokus: number;
   };
   /** K3 — `build`'i pazarlama sürümü olan crash satırları. */
   verKirliCokus: number;
@@ -146,6 +155,8 @@ export function karneyiHesapla(satirlar: HamSatir[], since: Date): CrashKarnesi 
   const buildler = new Map<string, BuildSatiri>();
   const sahneler = new Map<string, number>();
   const cihazlar = new Map<string, { acilis: number; kirli: number }>();
+  const cerceveler = new Map<string, number>(); // K6: "build|uuid|f0" → n
+  let cerceveliCokus = 0;
   let verKirliCokus = 0;
   let toplamSatir = 0;
 
@@ -205,6 +216,14 @@ export function karneyiHesapla(satirlar: HamSatir[], since: Date): CrashKarnesi 
           } else if (gercek) {
             buildSatiri(build).cokus += 1;
           }
+          // K6 — çöküşün yeri: yalnız gerçek ortam, yalnız çerçeve taşıyan satır.
+          const f0 = metin(meta.f0);
+          if (gercek && f0 && /^0x[0-9a-f]{1,16}$/i.test(f0)) {
+            cerceveliCokus += 1;
+            const uuid = (metin(meta.fuuid) ?? '?').slice(0, 36);
+            const anahtar = `${build}|${uuid}|${f0.toLowerCase()}`;
+            cerceveler.set(anahtar, (cerceveler.get(anahtar) ?? 0) + 1);
+          }
         }
         break;
       }
@@ -238,6 +257,17 @@ export function karneyiHesapla(satirlar: HamSatir[], since: Date): CrashKarnesi 
     );
   if (g.kirli > 0 && g.bellekUyarisi === 0)
     uyarilar.push('gerçek cihazda kirli kapanış var ama bellek uyarısı 0 — OOM hipotezi bu veriyle doğrulanamaz (delegate yolu ayrıca kanıtlanmalı)');
+  const cerceveListesi = Array.from(cerceveler.entries())
+    .map(([k, n]) => {
+      const [build, uuid, f0] = k.split('|');
+      return { build, uuid, f0, n };
+    })
+    .sort((a, b) => b.n - a.n)
+    .slice(0, 5);
+  if (g.cokus > 0 && cerceveliCokus === 0)
+    uyarilar.push(
+      `${g.cokus} gerçek çöküşün hiçbiri çerçeve (f0/fuuid) taşımıyor — 288 öncesi build ya da CrashFrames yolu ölü; "nerede çöktü" bu veriyle bilinemez (K6)`,
+    );
   if (g.kirli > 0 && cihazListesi.length > 0 && cihazListesi[0].kirli * 2 > g.kirli)
     uyarilar.push(`kirli kapanışların yarıdan fazlası tek cihazda (${cihazListesi[0].cihaz}: ${cihazListesi[0].kirli}/${g.kirli}) — kohort değil, cihaz teşhisi`);
 
@@ -245,7 +275,14 @@ export function karneyiHesapla(satirlar: HamSatir[], since: Date): CrashKarnesi 
     since,
     toplamSatir,
     ortamlar,
-    gercek: { buildler: buildListesi, sahneler: sahneListesi, cihazlar: cihazListesi, cihazSayisi: cihazlar.size },
+    gercek: {
+      buildler: buildListesi,
+      sahneler: sahneListesi,
+      cihazlar: cihazListesi,
+      cihazSayisi: cihazlar.size,
+      cerceveler: cerceveListesi,
+      cerceveliCokus,
+    },
     verKirliCokus,
     uyarilar,
   };

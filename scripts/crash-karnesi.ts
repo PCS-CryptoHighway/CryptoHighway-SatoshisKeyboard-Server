@@ -44,6 +44,12 @@ function bas(k: CrashKarnesi, gun: number): void {
   for (const c of k.gercek.cihazlar) console.log(`  ${c.cihaz}  açılış ${c.acilis}  kirli ${c.kirli}`);
   if (k.gercek.cihazlar.length === 0) console.log('  (yok)');
   console.log('');
+  // K6 — çöküşün yeri (20.17): tepe ofset + dSYM UUID; sembolizasyon yalnız bu Mac'te.
+  console.log(`ÇÖKÜŞÜN YERİ (gerçek; çerçeveli ${k.gercek.cerceveliCokus}/${k.ortamlar.gercek.cokus}) — build · uuid · f0 · n:`);
+  for (const c of k.gercek.cerceveler) console.log(`  ${c.build.padEnd(6)} ${c.uuid.padEnd(36)} ${c.f0.padEnd(12)} ${c.n}`);
+  if (k.gercek.cerceveler.length === 0) console.log('  (çerçeve taşıyan çöküş yok)');
+  console.log('  sembolize: atos -o ~/Library/Developer/Xcode/DerivedData/chw-tf/CryptoHighway-<build>.xcarchive/dSYMs/CryptoHighway.app.dSYM/Contents/Resources/DWARF/CryptoHighway -arch arm64 -l 0x100000000 $((0x100000000 + f0))');
+  console.log('');
   if (k.verKirliCokus > 0) console.log(`build'i bilinmeyen çöküş (pazarlama sürümü): ${k.verKirliCokus}`);
   if (k.uyarilar.length) {
     console.log('UYARILAR:');
