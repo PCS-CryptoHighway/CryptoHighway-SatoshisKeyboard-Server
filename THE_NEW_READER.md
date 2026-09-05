@@ -666,3 +666,27 @@ cümlenin yer tutucusunda. Etiket yanlış değildi; anlamı yanlış okunmuştu
 - **İki dilden biri doğruysa fark kendini gösterir.** EN↔TR yer tutucu
   dizilimi ayrışması tek başına güçlü bir sinyal; ama ikisi aynı yanlışı
   taşırsa (MF2) yalnız mekanizma sınavı yakalar — bu yüzden ikisi birlikte.
+
+## 3.22 · Aynı değişken iki efendiye hizmet edemez (20.30, 2026-09-05)
+
+`runningPeak` iki iş görüyordu: Sensei hafızası için "rekor asla düşmez" (doğru
+tasarım — oyuncu rekorunun altında başlamamalı) ve telemetri için "bu oturumun
+zirvesi" (yanlış — rekorla tohumlanan sayaç oturumu anlatmaz). Sonuç: alan hep
+doluydu, 77 cihazın 77'sinde hiç düşmüyordu ve kimse yalan söylemiyordu; sayının
+adı yanlıştı.
+- **Bir alanın adı, onu dolduran satırdan okunur.** "peak" yazıyor diye oturum
+  zirvesi değildir; sayacı kim, ne ile TOHUMLUYOR sorusu ilk sorudur. Tohum
+  rekorsa alan rekordur.
+- **Kırpma sabiti bir sınıflama değil bir körlüktür.** 99.999.999 = GODLIKE
+  basamağının son değeri; onun üstündeki her şey aynı sayıya çöktü ve bunu
+  tam da rekoru en yüksek olan cihazlarda yaptı. Tavan gerekiyorsa sınıf
+  gönderilir (tier), sayı kırpılmaz.
+- **Donmuş alanın kaynağı veri değil, giriş yapılan hesaptı.** Dev/test
+  hesaplarındaki yüz milyarlık zincirler, o hesaba bir kez giren telefonun
+  rekorunu kalıcı olarak ele geçirdi; anahtar cihaza ait, hesaba değil.
+  "Kim doldurdu" sorusu (⑮'in dersi) burada da cevabı verdi: gerçek oyuncuda
+  sıfır vaka.
+- **Mühür, adıyla değil kapsamıyla okunur.** "Oda gövdesi bit-for-bit" anatomi
+  dalının kuralıydı; ana dalın kuralı "mekanik donuk". Dört satırlık telemetri
+  sayacı mekanik değil — emsal zaten aynı onDisappear'a inmişti. Kapsamı
+  okumadan ne "yasak" ne "serbest" denir.

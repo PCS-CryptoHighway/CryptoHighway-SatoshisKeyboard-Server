@@ -4,6 +4,28 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-05 · "ilerle" (⑱) — odak oyununun "zirve" sayısı aslında telefonun tüm-zaman rekoruydu; şimdi oturumun kendisi ölçülüyor — 295 TestFlight'ta
+
+**Ne istedin:** sıradaki hat — her odak turunun sonunda gönderilen "bu turda en yüksek zincir" sayısı 12 telefonda hep 99.999.999 diye gidiyordu.
+
+**Ne buldum (sunucu verisi salt-okur + kod):**
+- **Sayı oturumun zirvesi değil, telefonun tüm-zaman rekoruydu.** Kod, oturum sayacını kayıtlı rekorla başlatıyor (Sensei hafızası için doğru, telemetri için yanlış). 77 telefonun 77'sinde bu sayı hiç düşmüyor; 3 saniyelik, 0 vuruşlu bir tur bile 2.194 gönderiyor.
+- **99.999.999 bir kırpma sabiti.** Rekor bunu geçince zarf hep aynı sayıyı yazıyor. Rekoru geçiren şey senin ADMIN hesabındaki 51 milyar ve iki test hesabındaki 181/644 milyarlık zincir (sunucuda zincirin tavanı yok). O hesaplara giren telefon rekoru bir kez görüyor ve sonsuza dek "donuyor"; hesap değişince de silinmiyor.
+- **Donuk 12 telefonun hiçbiri gerçek oyuncu değil.** 6 simülatör, 3 geliştirme kurulumu, senin telefonun, 2 bilinmeyen. Gerçek 51 oyuncuda 0 donuk; gerçek en yüksek zincir 20.220. Sunucuda bu sayıyı okuyan hiçbir karne yok. Yani para kapısına bugün etkisi sıfır; ama "oyuncu gelişiyor mu" sorusunu bu alandan okumak mümkün değildi.
+
+**Ne indi (295 TestFlight'ta):**
+- Oturumun kendi zirvesi artık ayrı sayılıyor (0'dan başlar), rekor ayrı alanda, kırpma yok; rekorun basamağı (idle → absolute) da gidiyor.
+- Oyun mekaniğine, dokunma alanına, odanın gövdesine dokunulmadı: 4 satır telemetri sayacı, kayıt yazan yer sayısı aynı (2).
+- Nöbet: sayaç rekorla tohumlanırsa, kırpma geri gelirse, üçüncü bir yazıcı açılırsa kırmızı.
+
+**Para kapısına bağı:** doğrudan yok. Bu alan combo merdiveni ve TME ölçümlerinin girdisi; artık doğru sayı.
+
+**Sende ne var (tek cümle):** değişmedi — Firebase'e Apple anahtarı (RUNBOOK §5) ve telefon ekranı (13 kayıt).
+
+**Dürüst boşluklar:** Rekor anahtarı telefona ait, hesaba değil; bir başkasının hesabına giren telefon o rekoru taşır (20.33, karar ister). Aynı oturum özetinin iki kez gönderilmiş olabileceğine dair bir iz var (20.34, ölçülmedi). Test hesaplarındaki yüz milyarlık zincirler sunucuda duruyor; ayrı ölçüm.
+
+**Sıradaki:** ⑲ 20.31 canlı bağlantı katmanındaki gizli yarış adayı (Thread Sanitizer ile ölçüm; çökme sınıfı) ya da 20.27 ilk-oturum donmaları. Yeni iş kolu; "ilerle" dersen 20.31 ile başlar.
+
 ## 2026-09-05 · "ilerle." (⑰) — 285'teki çöküşün yeri bulundu: odak oyunu değil, Forge'daki İngilizce bir cümle; 294 TestFlight'ta
 
 **Ne istedin:** sıradaki hat — 285'te ön planda "çat" diye kapanan çöküşün yeri.
