@@ -33,6 +33,15 @@
  *    `install_id` 8 karaktere kırpılır (rapor çıktısı kimlik taşımaz).
  * K5 BOŞ SONUÇ BİR CEVAP DEĞİLDİR (PK-surec-10): hiç satır yoksa bu bir
  *    bulgu değil ARIZADIR — script `exit 1` verir, "0" basmaz.
+ * K1' (2026-09-05, 20.18) ORTAM INSTALL DÜZEYİNDE. K1'in "%84 temiz" manşeti de
+ *    kirliydi: `dbg` derleme zamanı sabit, `device-deploy.sh --release` geliştirme
+ *    telefonuna Release kurunca dbg=0 gidiyor ve `devicectl process terminate`in
+ *    ön-plan öldürmeleri "gerçek kirli kapanış" sayılıyordu — 30 günde 43 kirlinin
+ *    43'ü iki geliştirme telefonu; dış oyuncu 85 açılış / 1 kirli. Kural: pencerede
+ *    bir kez bile sim=1/dbg=1/dev=1 yazan install'ın TÜM satırları o ortama gider.
+ * K6 (20.17) ÇÖKÜŞÜN YERİ: (build, uuid, f0) sayımı — iOS yalnız kendi binary ofsetlerini yollar.
+ * K7 (20.18) MetricKit `MXAppExitMetric` çıkış sayaçları (OOM'un dürüst sayacı):
+ *    kirli kapanış var ama bellek çıkışı 0 ise "OOM değil" VERİYLE söylenir.
  *
  * HİÇBİR ŞEY YAZMAZ. Tek girdi `UiErrorLog` (`message = 'funnel <olay>'`).
  */
@@ -48,6 +57,7 @@ export const KARNE_OLAYLARI = [
   'crash_diagnostic',
   'uncaught_exception',
   'memory_warning',
+  'app_exit',
 ] as const;
 export type KarneOlayi = (typeof KARNE_OLAYLARI)[number];
 
@@ -66,6 +76,22 @@ export interface OrtamOzeti {
   donma: number;
   bellekUyarisi: number;
   istisna: number;
+  /** K7 — MetricKit `MXAppExitMetric` birikimli çıkış sayıları (payload başına 24 s pencere; toplanır). */
+  cikis: CikisSayaci;
+}
+
+export interface CikisSayaci {
+  payload: number;
+  fgMem: number;
+  fgWatchdog: number;
+  fgAbnormal: number;
+  fgBadAccess: number;
+  fgIllegal: number;
+  fgNormal: number;
+  bgMem: number;
+  bgPressure: number;
+  bgWatchdog: number;
+  bgAbnormal: number;
 }
 
 export interface BuildSatiri {
@@ -147,6 +173,7 @@ const bosOzet = (): OrtamOzeti => ({
   donma: 0,
   bellekUyarisi: 0,
   istisna: 0,
+  cikis: { payload: 0, fgMem: 0, fgWatchdog: 0, fgAbnormal: 0, fgBadAccess: 0, fgIllegal: 0, fgNormal: 0, bgMem: 0, bgPressure: 0, bgWatchdog: 0, bgAbnormal: 0 },
 });
 
 /** SAF — ham satırlardan karne. DB'ye dokunmaz; test bunu sınar. */
@@ -169,12 +196,36 @@ export function karneyiHesapla(satirlar: HamSatir[], since: Date): CrashKarnesi 
     return s;
   };
 
+  // K1' — ORTAM INSTALL DÜZEYİNDE (2026-09-05, 20.18). Ölçüldü: `dbg` derleme
+  // zamanında sabit; `device-deploy.sh --release` geliştirme telefonuna Release
+  // kurunca dbg=0 gider ve o telefonun deploy öldürmeleri "gerçek kullanıcı kirli
+  // kapanışı" sayılıyordu (30 gün: 43 kirlinin 43'ü iki geliştirme telefonu; dış
+  // oyuncu 85 açılış / 1 kirli). Kural: pencerede bir kez bile sim=1 / dbg=1 /
+  // dev=1 yazan install'ın TÜM satırları o ortama gider (sim > gelistirme).
+  const sira: Record<Ortam, number> = { simulator: 3, gelistirme: 2, gercek: 1, bilinmiyor: 0 };
+  const installOrtam = new Map<string, Ortam>();
+  for (const satir of satirlar) {
+    if (!olayOf(satir.message)) continue;
+    const meta = metaOf(satir);
+    const id = metin(meta.install_id) ?? '?';
+    const o = metin(meta.dev) === '1' && ortamOf(meta) === 'gercek' ? 'gelistirme' : ortamOf(meta);
+    const onceki = installOrtam.get(id);
+    if (!onceki || sira[o] > sira[onceki]) installOrtam.set(id, o);
+  }
+  const gelistirmeyeAlinan = new Set<string>();
+
   for (const satir of satirlar) {
     const olay = olayOf(satir.message);
     if (!olay) continue;
     toplamSatir += 1;
     const meta = metaOf(satir);
-    const ortam = ortamOf(meta);
+    const satirOrtami = ortamOf(meta);
+    const id = metin(meta.install_id) ?? '?';
+    const kurulumOrtami = installOrtam.get(id) ?? satirOrtami;
+    // install'ın en "kirli" ortamı satırı ezer (sim > gelistirme > gercek): bir kez
+    // simülatör/Debug gören install'ın hiçbir satırı "gerçek oyuncu" sayılmaz (K1')
+    const ortam: Ortam = sira[kurulumOrtami] > sira[satirOrtami] ? kurulumOrtami : satirOrtami;
+    if (ortam !== satirOrtami) gelistirmeyeAlinan.add(id.slice(0, 8));
     const ozet = ortamlar[ortam];
     const gercek = ortam === 'gercek';
     const build = metin(meta.build) ?? '?';
@@ -230,6 +281,26 @@ export function karneyiHesapla(satirlar: HamSatir[], since: Date): CrashKarnesi 
       case 'memory_warning':
         ozet.bellekUyarisi += 1;
         break;
+      case 'app_exit': {
+        // K7 — iOS'un kendi çıkış sayacı (MetricKit). Sayılar props'ta; sayı değilse 0.
+        const n = (k: string) => {
+          const v = Number(metin(meta[k]) ?? '0');
+          return Number.isFinite(v) && v >= 0 ? v : 0;
+        };
+        const c = ozet.cikis;
+        c.payload += 1;
+        c.fgMem += n('fg_mem');
+        c.fgWatchdog += n('fg_watchdog');
+        c.fgAbnormal += n('fg_abnormal');
+        c.fgBadAccess += n('fg_badaccess');
+        c.fgIllegal += n('fg_illegal');
+        c.fgNormal += n('fg_normal');
+        c.bgMem += n('bg_mem');
+        c.bgPressure += n('bg_pressure');
+        c.bgWatchdog += n('bg_watchdog');
+        c.bgAbnormal += n('bg_abnormal');
+        break;
+      }
       case 'uncaught_exception':
         ozet.istisna += 1;
         break;
@@ -255,8 +326,10 @@ export function karneyiHesapla(satirlar: HamSatir[], since: Date): CrashKarnesi 
     uyarilar.push(
       `${verKirliCokus} çöküş satırının build'i pazarlama sürümü ("1.2" gibi) — hangi build çöktü bilinmiyor; iOS CrashDiagnostics düzeltmesi canlıya inene dek sürer`,
     );
-  if (g.kirli > 0 && g.bellekUyarisi === 0)
-    uyarilar.push('gerçek cihazda kirli kapanış var ama bellek uyarısı 0 — OOM hipotezi bu veriyle doğrulanamaz (delegate yolu ayrıca kanıtlanmalı)');
+  if (g.kirli > 0 && g.bellekUyarisi === 0 && g.cikis.payload === 0)
+    uyarilar.push('gerçek cihazda kirli kapanış var ama bellek uyarısı 0 ve MetricKit çıkış metriği (app_exit) hiç gelmedi — OOM hipotezi bu veriyle doğrulanamaz (288 öncesi build ya da yol ölü)');
+  if (g.cikis.payload > 0 && g.cikis.fgMem === 0 && g.cikis.bgMem === 0 && g.kirli > 0)
+    uyarilar.push(`K7: ${g.cikis.payload} MetricKit çıkış payload'ında ön/arka plan bellek-sınırı çıkışı 0 — kirli kapanışların OOM olmadığı VERİYLE söylenebilir`);
   const cerceveListesi = Array.from(cerceveler.entries())
     .map(([k, n]) => {
       const [build, uuid, f0] = k.split('|');
@@ -264,6 +337,10 @@ export function karneyiHesapla(satirlar: HamSatir[], since: Date): CrashKarnesi 
     })
     .sort((a, b) => b.n - a.n)
     .slice(0, 5);
+  if (gelistirmeyeAlinan.size > 0)
+    uyarilar.push(
+      `K1': ${gelistirmeyeAlinan.size} install (${Array.from(gelistirmeyeAlinan).slice(0, 5).join(', ')}) pencerede dbg=1/sim=1/dev=1 satırı taşıdığı için TÜM satırları geliştirme/simülatör sayıldı — "gerçek" yalnız dış oyuncudur`,
+    );
   if (g.cokus > 0 && cerceveliCokus === 0)
     uyarilar.push(
       `${g.cokus} gerçek çöküşün hiçbiri çerçeve (f0/fuuid) taşımıyor — 288 öncesi build ya da CrashFrames yolu ölü; "nerede çöktü" bu veriyle bilinemez (K6)`,

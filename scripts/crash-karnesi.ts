@@ -44,6 +44,10 @@ function bas(k: CrashKarnesi, gun: number): void {
   for (const c of k.gercek.cihazlar) console.log(`  ${c.cihaz}  açılış ${c.acilis}  kirli ${c.kirli}`);
   if (k.gercek.cihazlar.length === 0) console.log('  (yok)');
   console.log('');
+  // K7 — MetricKit çıkış sayaçları (20.18): OOM'un dürüst sayacı
+  const cx = k.ortamlar.gercek.cikis;
+  console.log(`ÇIKIŞ SAYAÇLARI (gerçek, MetricKit MXAppExitMetric; payload ${cx.payload}): ön plan — bellek ${cx.fgMem} · watchdog ${cx.fgWatchdog} · anormal ${cx.fgAbnormal} · badaccess ${cx.fgBadAccess} · illegal ${cx.fgIllegal} · normal ${cx.fgNormal} | arka plan — bellek ${cx.bgMem} · baskı ${cx.bgPressure} · watchdog ${cx.bgWatchdog} · anormal ${cx.bgAbnormal}`);
+  console.log('');
   // K6 — çöküşün yeri (20.17): tepe ofset + dSYM UUID; sembolizasyon yalnız bu Mac'te.
   console.log(`ÇÖKÜŞÜN YERİ (gerçek; çerçeveli ${k.gercek.cerceveliCokus}/${k.ortamlar.gercek.cokus}) — build · uuid · f0 · n:`);
   for (const c of k.gercek.cerceveler) console.log(`  ${c.build.padEnd(6)} ${c.uuid.padEnd(36)} ${c.f0.padEnd(12)} ${c.n}`);
