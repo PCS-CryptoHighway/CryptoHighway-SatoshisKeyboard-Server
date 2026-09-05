@@ -4,6 +4,31 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-05 · "ilerle" (⑮) — "81 yeni oyuncu"nun 77'si Apple'ın kendi makineleriydi; gerçek yabancı 6; yolda dört kusur indi — 290 TestFlight'ta (VALID, yüklendi 16:59; pbxproj `4f5454b6`; 272 IN_REVIEW dokunulmadı)
+
+**Ne istedin:** sıradaki hat — 81 dış kurulumun 78'i tek açılış, girişte 3-4 kez `enter` basıp `ok` alamıyor gibi, ekran 1-3 sn donuyor: sessiz kayıp mı?
+
+**Ne buldum (3 bağımsız ajan, sunucu istek kayıtları salt-okur):**
+- **Sessiz kayıp değil. 81'in 77'si Apple'ın beta inceleme robotu.** TestFlight'a her yeni build attığımda Apple 2-8 dakika sonra kendi cihazında uygulamayı açıyor: giriş tuşlarına basıyor (iCloud'suz cihazda iki saniyede düşüyor), misafir olarak 2-4 dakika geziyor, bir daha gelmiyor. Sunucu kayıtlarındaki adres bloğu Apple Inc.'e kayıtlı. Ben bunları "yeni oyuncu" sayıyordum.
+- **"Girişte %0,5 başarı" manşeti bu yüzden sahteydi.** Gerçek bir insan Apple ile giriş denediğinde 1/1 başarılı. "Donmuş ekrana tekrar basıyor" hipotezi de çürüdü: 211 basışın 2'si bir donmayla aynı saniyede.
+- **30 günde gerçek yabancı insan en fazla 6, hepsi Türkiye'den.** App Store'da yayın olmadığı için huni henüz gelir denklemine sayı üretmiyor; "Tekrar" terimi 0 değil, ölçülemez.
+- 59 kurulumluk bir de Çin dilli kohort var; eski build'leri açıyor, kaynağı belirsiz. Bundan sonra Apple damgasıyla ayrışacak; 30 gün sonra tekrar bakılır.
+
+**Yolda bulunan dört gerçek kusur (hepsi indi):**
+- **Sunucunun "yanlış şifre" hata kodunda Türkçe noktalı İ vardı.** Uygulama noktasız I bekliyordu; iki taraf da "doğru" yazmıştı ama hiç eşleşmedi. Oyuncu ayırt edici mesaj yerine genel hata görüyordu. Düzeltildi; artık nöbet her hata kodunun ASCII olduğunu denetliyor.
+- **Misafir girişi sessiz ölebiliyordu.** Yalnız "misafir kapalı" hatası kayda geçiyordu; başka her hata görünmezdi. 3 Eylül'de 4 kurulum bu yüzden nedeni okunamayan biçimde giriş ekranında kalmıştı. Artık her hata raporlanıyor.
+- Giriş hataları oturuma bağlanamıyordu (296 satırın 296'sı) ve Google/Apple ayrımı yoktu. Eklendi.
+- Donmaların yeri yoktu. Artık donma da çöküş gibi kendi kod ofsetlerini taşıyor.
+- Ve karne/huni artık Apple'ın inceleme oturumlarını ayrı kovaya atıyor (adres saklanmıyor, yalnız "Apple" etiketi).
+
+**Para kapısına bağı:** doğrudan gelir yok. Ama aktivasyon paydasının %59'u sahteydi; gerçek huni artık gerçek insanı ölçüyor. Yanlış şifre mesajı ise giriş sürtünmesini azaltan gerçek bir düzeltme.
+
+**Sende ne var (tek cümle):** değişmedi — telefonun ekranını açık tut, çökme kayıtlarını çekeyim (20.25).
+
+**Dürüst boşluklar:** 21 donmanın yeri hâlâ bilinmiyor; 290 ile ilk gerçek donma yerini söyleyecek (dört aday var, ölçmeden kapatılmaz). Geçmiş 30 günün kayıtları Apple damgası taşımıyor; ayrım bundan sonrası için.
+
+**Sıradaki:** ⑯ 18.9 Apple ile giriş yetkisinin hesap silmede gerçekten iptali (Apple kuralı, inceleme açıkken; ağırlık 3). Yeni iş kolu; "ilerle" dersen başlar.
+
 ## 2026-09-05 · "ilerle" (⑭) — çöküş teşhisi: "%84 temiz" manşeti yanlıştı; gerçek oyuncuda çöküş 0 — 288 ve 289 TestFlight'ta
 
 **Ne istedin:** sıradaki hat — tek telefonda görülen 13 çöküşün yeri ve bir telefondaki %37 "kirli kapanış".

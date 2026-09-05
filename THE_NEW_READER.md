@@ -596,3 +596,29 @@ bayrak açık kalıyor ve her kurulum bir "kirli kapanış" oluyor. Dış oyuncu
 - **Reader'ın telefonu kanıtı tutuyor.** Çökme kayıtları cihazda; Wi-Fi ile
   eşli, uykuda. Tek cümle: "ekranı aç" (20.25). Kanıt makinedeydi, ben
   sunucuda arıyordum.
+
+## 3.19 · "Yeni oyuncu" sandığım şey Apple'ın makinesiydi (20.26, 2026-09-05)
+
+Bir önceki hat "81 dış kurulumun 78'i tek açılış, girişte enter ×3-4, ok yok"
+demişti ve ben bunu SESSİZ KAYIP diye en tepeye yazdım — gelir denkleminin
+aktivasyon terimi. Üç lens ölçtü: 77'si Apple Inc.'in IP bloğundan. Her yeni
+TestFlight build'inin beta incelemesi otomatik bir oturum açıyor: giriş
+tuşlarına basıyor (iCloud'suz cihazda iki saniyede düşer), misafir olarak
+2-4 dakika geziyor, bir daha gelmiyor. Gerçek yabancı insan 30 günde altı.
+- **Paydayı kim dolduruyor, ilk soru bu.** K1 simülatörü, K1' geliştirme
+  telefonunu ayıklamıştı; K1'' Apple'ı. Her ayıklama bir öncekinin bıraktığı
+  boşluğu ölçünce doğdu — "gerçek kullanıcı" hiçbir zaman bir varsayılan
+  değil, elemeden geriye kalan şeydir. IP saklanmaz; yalnız kaynak SINIFI.
+- **Sahte huni manşeti bir yön verir ve yön yanlışsa hat yanlıştır.** "oauth
+  enter→ok %0,5" gördüm, "giriş kırık" diye başladım. Sayının kaynağı iki
+  saniyede düşen test cihazlarıydı; gerçek insanda 1/1. Manşeti okumadan önce
+  kimin ürettiğini okumak, ölçmeden düzeltmemenin ta kendisi.
+- **Ama yolda dört gerçek kusur vardı** ve onları yalnız bu yanlış yön
+  buldurdu: sunucunun hata kodunda Türkçe noktalı İ (`INVALID_CREDENTİAL`)
+  — istemci ASCII bekliyordu, eşleşme hiç tutmamıştı, oyuncu genel hata
+  görüyordu; misafir doğuşu 403 dışında sessiz ölüyordu; giriş hataları
+  oturuma bağlanamıyordu; donmaların yeri yoktu. Yanlış hipotez, doğru ölçümle
+  yürütülürse boşa gitmez — bulduğu şey başkadır.
+- **Klavye dili sözleşmeye sızar.** Bir sabit dizenin içindeki tek harf,
+  iki tarafın da doğru yazdığı bir sözleşmeyi sessizce bozdu. Kod bir
+  kimliktir; her bayt sayılır — nöbeti artık ASCII'yi denetliyor.
