@@ -2286,3 +2286,37 @@ istediğini. Seçmezsen `ADMIN` uygularım.
 ### ⚠ AYRI BİR ŞEY — KARIŞTIRMA
 `ADMIN_API_SECRET` ile korunan **3 uç** (KPI panosu vb.) bu karardan
 BAĞIMSIZ; onlar bugün de çalışıyor ve rol istemiyor.
+
+---
+
+## 5 · 🔴 **APPLE İLE GİRİŞ — HESAP SİLİNİNCE BAĞIN GERÇEKTEN KOPMASI** (18.10, 2026-09-05)
+
+### NE
+Apple ile giriş yapan bir oyuncu hesabını sildiğinde, telefonun **Ayarlar > Apple Hesabı > Apple ile Giriş** listesinde
+CryptoHighway hâlâ "bağlı" görünüyor. Apple 30 Haziran 2022'den beri "hesap silinince bu bağı da koparın" diyor; inceleme
+bu listeye bakabiliyor. Uygulama tarafı 291'de indi: silme anında Apple sayfası bir kez daha açılıyor, taze bir kod alınıyor
+ve Firebase'e "bu bağı kopar" deniyor. **Ama Firebase'in Apple'a gidebilmesi için konsolda bir anahtar eksik.** O anahtar
+Apple Developer hesabından üretilir — yalnız senin elinde.
+
+### NİYE SENDE
+Apple Developer > Keys'te anahtar üretmek ve Firebase konsoluna yapıştırmak hesap sahibi işi. Ben ölçtüm: Firebase'de Apple
+sağlayıcısı AÇIK ama "OAuth code flow configuration" bölümü BOŞ (Team ID · Key ID · özel anahtar yok). Boş kaldıkça
+uygulamanın her "bağı kopar" isteği Firebase'de düşer (hata 17004) ve bunu telemetride görüyorum.
+
+### ADIM ADIM
+1. **developer.apple.com** → Certificates, Identifiers & Profiles → **Keys** → **+**.
+2. Ad: `CryptoHighway SIWA` · yalnız **Sign in with Apple** kutusunu işaretle → Configure → Primary App ID:
+   `com.pcs.cryptohighway` → Save → Continue → Register.
+3. **Download** (.p8 dosyası — BİR KEZ indirilir; kaybolursa yeni anahtar) · ekrandaki **Key ID**'yi (10 karakter) not et.
+   Team ID zaten `CB27R6K37R`.
+4. **console.firebase.google.com** → CryptoHighway projesi → **Authentication** → **Sign-in method** → **Apple** → aç →
+   **OAuth code flow configuration**: Apple team ID `CB27R6K37R` · Key ID (adım 3) · Private key (.p8 dosyasının
+   içeriğini olduğu gibi yapıştır) · Services ID boş kalabilir (yalnız web için) → **Save**.
+5. .p8 dosyasını kimseye gönderme, sohbete yapıştırma; Firebase'e girdikten sonra güvenli bir yerde sakla ya da sil.
+
+### DOĞRULAMA (BENİM)
+Sunucudan salt-okur sorguyla Firebase'in Apple yapılandırmasına bakarım: `codeFlowConfig` alan adları dolu mu (değer
+basılmaz). Sonra ilk gerçek silmede telemetri `siwa_revoke ok` yazar; Ayarlar listesinden uygulama düşer.
+
+### BANA NE SÖYLE
+Tek kelime: **"girdim"**. Gerisi benim ölçümüm.

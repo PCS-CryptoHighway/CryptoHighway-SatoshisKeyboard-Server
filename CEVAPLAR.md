@@ -4,6 +4,29 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-05 · "ilerle" (⑯) — Apple ile giriş bağı hesap silinince kopmuyordu; uygulama tarafı düzeldi (293 TestFlight'ta), Apple'a ulaşması için sende bir anahtar var
+
+**Ne istedin:** sıradaki hat — Apple ile giriş yapan oyuncu hesabını silince telefonun Ayarlar listesinde uygulama "bağlı" kalıyor; Apple bunu istemiyor, inceleme açıkken.
+
+**Ne buldum (kod + Firebase'in kendi kaynağı + prod salt-okur):**
+- **Bağ pratikte hiç kopmuyordu.** Uygulama girişte aldığı tek kullanımlık Apple kodunu saklayıp silmede kullanıyordu; Apple o kod 5 dakika yaşar diyor. Üstelik "bağı kopar" isteği, sunucu Firebase hesabını sildikten SONRA gidiyordu; Firebase "bu kullanıcı yok" der. İki kapı da kapalıydı, hata yalnız geliştirici konsoluna yazılıyordu.
+- **Firebase konsolunda Apple için gereken anahtar boş.** Sunucudan salt-okur baktım: Apple sağlayıcısı açık ama "OAuth code flow" bölümünde Team ID, Key ID ve özel anahtar yok. Bu boş kaldıkça Firebase Apple'a "kopar" diyemez. Bugün Apple ile bağlı hesap sayısı 6.
+- Apple'ın metni: hesap silme zorunlu, bağı koparmak "yapılmalı" (should). Yani bağ koparma düşerse silmeyi durdurmak gerekmiyor; ama inceleyici listeye bakabilir.
+
+**Ne indi (293 TestFlight'ta):**
+- Apple ile bağlı hesapta "hesabımı sil" dediğinde Apple'ın kendi sayfası bir kez daha açılıyor (taze kod), bağ önce koparılıyor, sonra sunucu ve Firebase siliniyor. Sayfayı kapatırsan hiçbir şey silinmiyor. Kopar isteği düşerse silme yine tamamlanıyor ve nedeni kayda geçiyor.
+- Firebase'in "kullanıcı yoksa cevap vermez, uygulama sonsuza kadar bekler" tuzağı kapatıldı.
+- Silinen hesap sayısı ilk kez ölçülebilir oldu (huniye `account_delete` girdi).
+- Google, e-posta ve misafir hesaplarının silme yolu değişmedi.
+
+**Para kapısına bağı:** App Store incelemesi. Hesap silme ve Apple bağı kuralı 5.1.1(v) incelemede kontrol edilen kalem; uygulama tarafı artık doğru.
+
+**Sende ne var (tek cümle):** Apple Developer'da "Sign in with Apple" anahtarı üretip Firebase konsoluna gir; adım adım reçete `READER_RUNBOOK.md` §5, bitince "girdim" de (18.10). Telefon ekranı isteği (20.25) hâlâ duruyor.
+
+**Dürüst boşluklar:** Apple listesinden gerçekten düştüğünü ancak anahtar girildikten sonra ve gerçek bir Apple hesabıyla görebilirim; bu yüzden kalem "kod indi", "kanıtlı" değil. Sunucu tarafında Apple'a doğrudan gitmek de mümkün ama ayrı anahtar ister; seçilmedi. Veritabanında Firebase'de olmayan 5 hesap satırı var, sınıflandırılmadı (18.11).
+
+**Sıradaki:** ⑰ 20.24 build 285'teki gerçek çöküş (LFA oturum sonu, bellek erişimi) — 20.25 kayıtları çekilirse yeri bulunur; olmazsa kod okuma ile aday. Yeni iş kolu; "ilerle" dersen başlar.
+
 ## 2026-09-05 · "ilerle" (⑮) — "81 yeni oyuncu"nun 77'si Apple'ın kendi makineleriydi; gerçek yabancı 6; yolda dört kusur indi — 290 TestFlight'ta (VALID, yüklendi 16:59; pbxproj `4f5454b6`; 272 IN_REVIEW dokunulmadı)
 
 **Ne istedin:** sıradaki hat — 81 dış kurulumun 78'i tek açılış, girişte 3-4 kez `enter` basıp `ok` alamıyor gibi, ekran 1-3 sn donuyor: sessiz kayıp mı?

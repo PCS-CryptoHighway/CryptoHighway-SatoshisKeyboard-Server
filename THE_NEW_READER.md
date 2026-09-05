@@ -622,3 +622,25 @@ tuşlarına basıyor (iCloud'suz cihazda iki saniyede düşer), misafir olarak
 - **Klavye dili sözleşmeye sızar.** Bir sabit dizenin içindeki tek harf,
   iki tarafın da doğru yazdığı bir sözleşmeyi sessizce bozdu. Kod bir
   kimliktir; her bayt sayılır — nöbeti artık ASCII'yi denetliyor.
+
+## 3.20 · İki kapı da kapalıysa "non-fatal" bir yalan olur (18.9, 2026-09-05)
+
+Hesap silmede Apple bağını koparan çağrı vardı, yorumu bile Apple'ın kural
+numarasını taşıyordu ve "revoke düşerse silme devam eder, non-fatal" diyordu.
+Ölçünce: girişte saklanan kod Apple'da beş dakika yaşıyor, silme günler sonra
+geliyor; üstüne çağrı, sunucu Firebase hesabını sildikten SONRA, artık var
+olmayan bir kullanıcının adına gidiyordu. İki kapı da kapalıydı ve tek iz bir
+DEBUG print'ti. "Non-fatal" doğru bir tasarım kararıydı; ama hata hiç
+sayılmayınca "bazen düşer" ile "hiç çalışmaz" aynı görünüyordu.
+- **"Non-fatal" ancak SAYILIYORSA dürüsttür.** Düşmesine izin verdiğin her
+  adım telemetride ayrı bir kova ister; yoksa tolerans, körlüğün adı olur.
+  Nöbet bu yüzden üç düşüş dalını (yetki · revoke · oturum) ayrı ayrı
+  arıyor — üçüncü bir `report` çağrısı ilk kuralı sessizce doyurmuştu.
+- **Sıra bir varsayımdır, kaynak okunur.** SDK'nın `revokeToken`u oturumdaki
+  kullanıcının idToken'ını istiyor; bunu belgeden değil `RevokeTokenRequest`
+  kaynağından öğrendim. Ve aynı kaynak bir tuzak daha verdi: kullanıcı yoksa
+  completion hiç dönmüyor — `await` sonsuza dek beklerdi.
+- **İstemci doğru olsa da zincir sunucuda kırık olabilir.** Firebase
+  konsolunda Apple anahtarı boş; taze kod ve doğru sıra tek başına bağı
+  koparmıyor. Bu yüzden kalem "kod indi", "kanıtlı" değil — ve Reader'a giden
+  şey bir liste değil bir reçete (READER_RUNBOOK §5) + tek kelime ("girdim").
