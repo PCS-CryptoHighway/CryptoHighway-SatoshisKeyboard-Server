@@ -96,6 +96,27 @@ export default function errorMiddleware(
 
 const getCodeFromHttpStatus = (status: number) => {
   switch (status) {
+    // 400 = DOĞRULAMA. 429'un başına gelenin aynısı buraya da gelmişti ama
+    // fark edilmemişti: dal YOKTU → `default` → UNKNOWN_ERROR.
+    //
+    // Bu bir "kozmetik kod" değil, oyuncunun gördüğü CÜMLEYİ değiştiriyordu.
+    // iOS `ErrorMapper` sunucunun `code` alanına ÖNCELİK verir ve ancak kod
+    // haritada yoksa HTTP durumuna düşer (`fromAPIError` → `handleHTTPStatus`).
+    // `UNKNOWN_ERROR` haritada VAR (`errors.backend.unknown` = "bir şeyler ters
+    // gitti") ⇒ sunucunun UNKNOWN'ı, istemcinin 400 için ZATEN yazılı olan
+    // doğru cümlesini (`errors.http.badRequest` / `errors.backend.validation` =
+    // "Lütfen girdiğiniz bilgileri kontrol edip tekrar deneyin") EZİYORDU.
+    //
+    // Canlı kanıt (2026-09-06, 18.11 ölçümü): Android kayıt denemesi
+    // `POST /users` → 400 `body.birthDate: Birth date is required` gövdesiyle
+    // 32 kez düştü ve gövdede `code: "UNKNOWN_ERROR"` vardı. Yani "ne yanlış"
+    // bilgisi sunucuda VARDI, istemcide karşılığı VARDI, aradaki tek satır
+    // yüzünden oyuncuya ulaşmıyordu.
+    //
+    // `ErrorCode.VALIDATION_ERROR` enum'da 2026'dan beri duruyor ve iOS
+    // haritasında karşılığı yazılı; burada kullanılmıyordu.
+    case 400:
+      return ErrorCode.VALIDATION_ERROR;
     case 401:
     case 403:
       return ErrorCode.INVALID_CREDENTIAL;
