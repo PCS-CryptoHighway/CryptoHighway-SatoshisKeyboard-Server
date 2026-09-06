@@ -224,14 +224,46 @@ export async function getVipCosmetics(
 
 // ── MONTHLY STIPEND (cron — Active Perk) ─────────────────────────────────────
 
-export async function grantMonthlyStipend(now: Date = new Date()): Promise<number> {
+/**
+ * VIP aylık Gold stipend'inin SONUCU — çıplak bir sayı DEĞİL (20.13, 2026-09-07).
+ *
+ * ═══ NİYE ŞEKİL DEĞİŞTİ ══════════════════════════════════════════════════
+ * Eskiden yalnız `granted` (BAŞARI sayısı) dönüyordu ve düşüşler
+ * `logger.warn` ile yutuluyordu. İki sonucu vardı:
+ *   · 50 hak sahibinin 50'sinin grant'ı düşse fonksiyon **0** döner —
+ *     "hiç VIP yok" ile "hepsi düştü" AYNI görünür;
+ *   · zamanlayıcı `if (granted > 0)` ile logluyordu ⇒ o gece **hiçbir satır
+ *     basılmaz**, gece sessiz ve başarılı görünürdü.
+ * Yani abonelik parası alınmış oyuncuya Gold gitmiyor ve bunu SÖYLEYEN
+ * hiçbir şey yok — bu deponun "sessiz kayıp" tanımının ta kendisi
+ * ([[feedback_nonfatal_sayilmali]]: her düşüş dalı AYRI sayılır).
+ *
+ * Şekil KARDEŞ işten kopyalandı, uydurulmadı: `scanExpiredGracePeriods`
+ * `{ scanned, suspended, recovered }` döndürüyor — payda görünür olsun diye.
+ */
+export interface StipendSonucu {
+  /** Kaç VIP hak sahibi TARANDI — PAYDA. 0 ise "kimse yok" demektir. */
+  eligible: number;
+  /** Bu koşuda Gold VERİLEN kişi sayısı. */
+  granted: number;
+  /** Bu ay ZATEN almış (idempotency) — hata DEĞİL, normal hâl. */
+  alreadyGranted: number;
+  /** Aktif aboneliği olmadığı için atlanan — hata DEĞİL, kural. */
+  noSubscription: number;
+  /** 🔴 GRANT DENENDİ VE DÜŞTÜ. >0 ise para hakkı teslim edilmemiştir. */
+  failed: number;
+}
+
+export async function grantMonthlyStipend(now: Date = new Date()): Promise<StipendSonucu> {
   const periodKey = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
 
   const stipendTiers = await prisma.vipTierConfig.findMany({
     where: { active: true, monthlyStipendGold: { gt: 0 } },
     select: { tier: true, monthlyStipendGold: true },
   });
-  if (stipendTiers.length === 0) return 0;
+  if (stipendTiers.length === 0) {
+    return { eligible: 0, granted: 0, alreadyGranted: 0, noSubscription: 0, failed: 0 };
+  }
   const stipendMap = new Map(stipendTiers.map(t => [t.tier, t.monthlyStipendGold]));
   const eligibleTiers = stipendTiers.map(t => t.tier);
 
@@ -241,18 +273,28 @@ export async function grantMonthlyStipend(now: Date = new Date()): Promise<numbe
   });
 
   let granted = 0;
+  let alreadyGranted = 0;
+  let noSubscription = 0;
+  let failed = 0;
   for (const h of holders) {
     const gold = stipendMap.get(h.tier) ?? 0;
     if (gold <= 0) continue;
-    // Aktif abonelik yoksa stipend YOK (Active Perk).
-    if (!(await hasActiveSubscription(h.userId, now))) continue;
+    // Aktif abonelik yoksa stipend YOK (Active Perk). Bu bir HATA DEĞİL,
+    // kuraldır — ama sayılır ki "0 grant" yorumlanabilsin.
+    if (!(await hasActiveSubscription(h.userId, now))) {
+      noSubscription += 1;
+      continue;
+    }
 
     // Çift-grant koruması: aylık periodKey unique.
     const existing = await prisma.vipPerkGrantLog.findUnique({
       where: { userId_perkType_periodKey: { userId: h.userId, perkType: 'STIPEND', periodKey } },
       select: { id: true },
     });
-    if (existing) continue;
+    if (existing) {
+      alreadyGranted += 1;
+      continue;
+    }
 
     try {
       const res = await applyMutation({
@@ -269,9 +311,19 @@ export async function grantMonthlyStipend(now: Date = new Date()): Promise<numbe
       });
       granted++;
     } catch (err) {
+      // 🔴 SAYILIR — yutulmaz. `warn` bir dönerli dosyada kaybolur; sayaç
+      // çağıranın (zamanlayıcı) kararına girer.
+      failed += 1;
       logger.warn('vip.stipend_failed', { userId: h.userId, periodKey, err: String(err) });
     }
   }
-  logger.info('vip.stipend.done', { periodKey, granted });
-  return granted;
+  const sonuc: StipendSonucu = {
+    eligible: holders.length,
+    granted,
+    alreadyGranted,
+    noSubscription,
+    failed,
+  };
+  logger.info('vip.stipend.done', { periodKey, ...sonuc });
+  return sonuc;
 }

@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
 import prisma from '../../src/core/config/db';
 import redisClient from '../../src/core/config/redis';
 import { createMemoryCore } from '../../src/features/memoryCore/memoryCore.service';
@@ -185,14 +187,117 @@ describe('vip — monthly stipend (Active Perk)', () => {
     const subBefore = await goldBalance(USER_SUB);
     const expBefore = await goldBalance(USER_EXPIRED);
 
-    const granted = await grantMonthlyStipend(NOW);
-    expect(granted).toBe(1); // yalnız USER_SUB (tier 2 → 100 Gold)
+    const r = await grantMonthlyStipend(NOW);
+    expect(r.granted).toBe(1); // yalnız USER_SUB (tier 2 → 100 Gold)
     expect(await goldBalance(USER_SUB)).toBe(subBefore + 100);
     expect(await goldBalance(USER_EXPIRED)).toBe(expBefore); // sub yok → yok
 
-    // idempotent — aynı ay ikinci run 0
+    // idempotent — aynı ay ikinci run GRANT VERMEZ
     const again = await grantMonthlyStipend(NOW);
-    expect(again).toBe(0);
+    expect(again.granted).toBe(0);
     expect(await goldBalance(USER_SUB)).toBe(subBefore + 100); // double YOK
+    // 🔴 ve "0 grant" ARTIK YORUMLANABİLİR: zaten alınmış olduğu SÖYLENİR.
+    expect(again.alreadyGranted).toBe(1);
+    expect(again.failed).toBe(0);
+  });
+});
+
+/**
+ * 🔴 GÖZETİMSİZ PARA İŞİ — SIFIR YORUMLANABİLİR OLMALI (20.13 · 2026-09-07).
+ *
+ * ═══ ÖLÇÜLEN KUSUR ═══════════════════════════════════════════════════════
+ * `grantMonthlyStipend` yalnız BAŞARI sayısını (`granted`) döndürüyordu ve
+ * grant düşüşlerini `logger.warn` ile YUTUYORDU. Zamanlayıcı da
+ * `if (granted > 0)` ile logluyordu ⇒ hak sahiplerinin HEPSİNİN grant'ı
+ * düşse o gece **hiçbir satır basılmaz**, gece sessiz ve başarılı görünürdü.
+ * Abonelik parası alınmış oyuncuya Gold gitmiyor ve bunu söyleyen hiçbir şey
+ * yok — "sessiz kayıp" tanımının kendisi.
+ *
+ * Şekil KARDEŞ işten alındı: `scanExpiredGracePeriods` →
+ * `{ scanned, suspended, recovered }`. Payda görünmeden sıfır okunamaz.
+ */
+describe('20.13 — stipend koşusu KENDİNİ AÇIKLAR (gözetimsiz para işi)', () => {
+  const KIRIK = 'faz5VipKirikUser0001'; // MemoryCore YOK → applyMutation düşer
+
+  it('🔴 GRANT DÜŞÜŞÜ SAYILIR — warn kaydına yutulmaz', async () => {
+    // User + aktif abonelik + VIP tier VAR, ama MemoryCore YOK ⇒ para yazımı
+    // düşer. Gerçek hayattaki karşılığı: yarım kalmış hesap, kilitli satır,
+    // geçici DB hatası — hepsi aynı dalı kullanır.
+    await prisma.user.create({
+      data: {
+        id: KIRIK,
+        username: KIRIK.toLowerCase(),
+        email: `${KIRIK.toLowerCase()}@cryptohighway.com`,
+        name: KIRIK,
+        identities: { email: [`${KIRIK.toLowerCase()}@cryptohighway.com`] },
+        provider: 'password',
+        platform: 'IOS',
+        isVerified: true,
+        status: 'ACTIVE',
+      },
+    });
+    const plan = await prisma.subscriptionPlan.findFirst({ select: { id: true } });
+    await prisma.userSubscription.create({
+      data: { userId: KIRIK, subscriptionPlanId: plan!.id, platform: 'APPLE', status: 'ACTIVE', expiresAt: null },
+    });
+    await prisma.userVipStatus.create({
+      data: { userId: KIRIK, tier: 2, lifetimePoints: 500 },
+    });
+
+    // ⚠ DÜŞÜŞ ENJEKTE EDİLİYOR ve sebebi kayda geçer: `applyMutation`ın
+    // DOĞAL olarak düştüğü bir hâl üretilemedi (MemoryCore'suz kullanıcıda bile
+    // başarıyla yazıyor — ölçüldü, varsayılmadı). Sınanan şey düşüşün SEBEBİ
+    // değil, düşüşün SAYILIP SAYILMADIĞI; o yüzden sebep taklit edilir.
+    const economy = require('../../src/features/memoryCore/economy.service');
+    const gercek = economy.applyMutation;
+    const casus = jest
+      .spyOn(economy, 'applyMutation')
+      .mockImplementation((...args: unknown[]) => {
+        const cmd = args[0] as { userId: string };
+        return cmd.userId === KIRIK
+          ? Promise.reject(new Error('enjekte edilmiş grant hatası'))
+          : gercek(cmd);
+      });
+
+    // Bir SONRAKİ ay: USER_SUB zaten almış sayılmasın diye ileri tarih.
+    const gelecekAy = new Date('2026-10-15T00:00:00Z');
+    const r = await grantMonthlyStipend(gelecekAy);
+    casus.mockRestore();
+
+    // VAKUM: iş gerçekten çalıştı ve birini ÖDEDİ.
+    expect(r.granted).toBeGreaterThanOrEqual(1);
+    // 🔴 ASIL İDDİA: düşen kişi SAYILDI.
+    expect(r.failed).toBe(1);
+    // Ve payda görünür — "kaç kişiye bakıldı" bilinmeden sıfır okunamaz.
+    expect(r.eligible).toBeGreaterThanOrEqual(2);
+  }, 60000);
+
+  it('🔴 ZAMANLAYICI koşuyu DAİMA raporlar — "granted > 0" kapısı YOK', () => {
+    const kaynak = readFileSync(
+      resolve(__dirname, '../../src/jobs/scheduler.ts'),
+      'utf8',
+    )
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .split('\n')
+      .filter(l => !l.trim().startsWith('//'))
+      .join('\n');
+    // Eski hâl: `if (granted > 0) logger.info(...)` ⇒ sıfır gece SESSİZDİ.
+    // ⚠ LAFZİ DEĞİL DESENLE: `if (s.granted > 0)` gibi bir varyant da
+    // aynı sessizliği üretir; kural o yüzden desenle çivilenir.
+    expect(/granted\s*>\s*0/.test(kaynak)).toBe(false);
+    // Düşüş varsa `error` seviyesinde bağırır.
+    expect(kaynak).toContain("logger.error('cron:vip.stipend.failed_grants'");
+  });
+
+  it('🔴 SONUÇ ŞEKLİ KARDEŞ İŞLE AYNI AİLEDEN — payda taşır', () => {
+    const kaynak = readFileSync(
+      resolve(__dirname, '../../src/features/vip/vip.service.ts'),
+      'utf8',
+    );
+    for (const alan of ['eligible', 'granted', 'alreadyGranted', 'noSubscription', 'failed']) {
+      expect(kaynak).toContain(`${alan}:`);
+    }
+    // Çıplak sayı dönüşü GERİ GELMESİN.
+    expect(kaynak).not.toContain('grantMonthlyStipend(now: Date = new Date()): Promise<number>');
   });
 });

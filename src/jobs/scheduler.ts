@@ -480,8 +480,17 @@ export const initializeJobs = () => {
     '30 3 * * *',
     olcumlu('vip.stipend', async () => {
       try {
-        const granted = await grantMonthlyStipend();
-        if (granted > 0) logger.info('cron:vip.stipend.granted', { granted });
+        // 20.13 (2026-09-07) — ESKİ HÂL: `if (granted > 0)`. Yani hak
+        // sahiplerinin HEPSİNİN grant'ı düşse `granted` 0 gelir ve bu cron
+        // O GECE HİÇBİR SATIR BASMAZ: gece sessiz ve başarılı görünür, oysa
+        // abonelik parası alınmış oyunculara Gold gitmemiştir. Artık koşu
+        // DAİMA raporlanır ve düşüş varsa `error` seviyesinde bağırır.
+        const s = await grantMonthlyStipend();
+        if (s.failed > 0) {
+          logger.error('cron:vip.stipend.failed_grants', s);
+        } else {
+          logger.info('cron:vip.stipend.done', s);
+        }
       } catch (err) {
         logger.error('cron:vip.stipend.failed', { error: err });
       }
