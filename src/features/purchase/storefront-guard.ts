@@ -25,6 +25,7 @@ import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { TIER_GRANTS } from '../subscription/grant/tier-grant.config';
 import { SUBSCRIPTION_PLAN_SEEDS } from '../../seed/subscription-plans';
+import { SEZON_PREMIUM_PACK_SONEKI } from '../season/season.service';
 
 /**
  * TESLİM YOLUNUN KODA GÖMÜLÜ SABİT `itemCode`'LARI.
@@ -567,6 +568,34 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
             `Highway Pass hattı KARANLIK. Düzeltme: SeasonDefinition.active=true`,
         });
       }
+    }
+
+    // ── 20.10 (2026-09-06) — YETİM DEDEKTÖRÜ KÖR KALMASIN ────────────────
+    // `grantSeasonPremiumByPackKey` bir anahtarın sezon paketi olup olmadığını
+    // YALNIZ `SEZON_PREMIUM_PACK_SONEKI`nden anlar. Eşleşen sezon yoksa:
+    // sonek varsa → PurchaseIncident (borç deftere düşer), sonek yoksa →
+    // SESSİZ return. Yani soneksiz bir `premiumPackKey`, o sezonun paketini
+    // "normal paket" sınıfına düşürür ve seed/ASC uyuşmazlığında oyuncu öder,
+    // premium açılmaz, HİÇBİR KAYIT OLUŞMAZ.
+    //
+    // ⚠ Bu bir stil kuralı DEĞİL: dedektör bu sözleşmeye YASLANIYOR. Kalkanın
+    // "yanlış alarm kalkanı öldürür" dersiyle de çelişmez — `premiumPackKey`
+    // NULL olan sezon (premium henüz kurulmamış) BİLİNÇLİ hâldir ve burada
+    // ihlal SAYILMAZ; yalnız DOLU ama soneksiz anahtar yakalanır.
+    for (const sezon of tumSezonlar) {
+      if (!sezon.premiumPackKey) continue;
+      if (sezon.premiumPackKey.endsWith(SEZON_PREMIUM_PACK_SONEKI)) continue;
+      violations.push({
+        kind: 'SEED_SAPMASI',
+        surface: 'seasonWindow',
+        id: sezon.code,
+        detail:
+          `premiumPackKey='${sezon.premiumPackKey}' '${SEZON_PREMIUM_PACK_SONEKI}' ile BİTMİYOR → ` +
+          `yetim-paket dedektörü bu sezona KÖRDÜR: sezon satırı kaybolursa oyuncu öder, ` +
+          `premium şerit açılmaz ve PurchaseIncident DOĞMAZ (sessiz kayıp geri gelir). ` +
+          `Düzeltme: SeasonDefinition{code:${sezon.code}}.premiumPackKey = ` +
+          `'${sezon.code}${SEZON_PREMIUM_PACK_SONEKI}' (PackDefinition.key ile birlikte)`,
+      });
     }
 
     // A) karanlığa GİDİYOR

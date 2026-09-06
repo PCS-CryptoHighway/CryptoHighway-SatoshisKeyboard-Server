@@ -1,4 +1,7 @@
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
 import prisma from '../../src/core/config/db';
+import { SEZON_PREMIUM_PACK_SONEKI } from '../../src/features/season/season.service';
 import { resetDatabase } from '../utils/resetDatabase';
 import { seed } from '../seed/seed.start';
 import { seedGames, seedCategories, seedItems, seedMasterItems } from '../../src/seed/start';
@@ -753,4 +756,79 @@ describe('D1 bellek kümeleri', () => {
     expect(res.violations.filter(x => x.surface === 'seasonPremium')).toEqual([]);
     expect(res.blockedPackKeys.has('gtest_s2__premium_pass')).toBe(false);
   }, 30000);
+});
+
+/**
+ * 🔴 20.10 (2026-09-06) — YETİM DEDEKTÖRÜ KÖR KALMASIN.
+ *
+ * `grantSeasonPremiumByPackKey` bir anahtarın sezon paketi olup olmadığını
+ * YALNIZ `SEZON_PREMIUM_PACK_SONEKI`nden anlar. Eşleşen sezon YOKSA:
+ *   sonek VAR → `PurchaseIncident` (borç deftere düşer)
+ *   sonek YOK → SESSİZ `return`
+ * Yani soneksiz bir `premiumPackKey`, o sezonun paketini "normal paket"
+ * sınıfına düşürür: seed/ASC uyuşmazlığında oyuncu öder, premium açılmaz ve
+ * HİÇBİR KAYIT oluşmaz — 20.10'un kapatmak için var olduğu sessiz kayıp.
+ *
+ * Dedektörün 20.10'da inen yarısı `tests/purchase/season-orphan-incident.test.ts`te
+ * çivili; BURADA çivilenen, dedektörün YASLANDIĞI sözleşmenin kendisidir.
+ */
+describe('20.10 — sezon premiumPackKey sözleşmesi (yetim dedektörünün ön koşulu)', () => {
+  const SEZON = 'kor_dedektor_test_sezonu';
+
+  afterEach(async () => {
+    await prisma.seasonDefinition.deleteMany({ where: { code: SEZON } });
+  });
+
+  const sezonYaz = async (premiumPackKey: string | null) => {
+    const simdi = Date.now();
+    await prisma.seasonDefinition.create({
+      data: {
+        code: SEZON,
+        title: 'Kör dedektör testi',
+        status: 'SCHEDULED',
+        active: false,
+        startsAt: new Date(simdi + 30 * 86_400_000),
+        endsAt: new Date(simdi + 60 * 86_400_000),
+        premiumPackKey,
+      },
+    });
+  };
+
+  it('🔴 VAKUM: sözleşmeye UYAN sezon ihlal ÜRETMEZ (yanlış alarm yok)', async () => {
+    await sezonYaz(`${SEZON}${SEZON_PREMIUM_PACK_SONEKI}`);
+    const res = await runStorefrontAudit();
+    expect(res.violations.filter(v => v.id === SEZON)).toEqual([]);
+  }, 30000);
+
+  it('premiumPackKey NULL bir ihlal DEĞİLDİR (premium henüz kurulmamış olabilir)', async () => {
+    await sezonYaz(null);
+    const res = await runStorefrontAudit();
+    expect(res.violations.filter(v => v.id === SEZON)).toEqual([]);
+  }, 30000);
+
+  it('🔴 SONEKSİZ premiumPackKey YAKALANIR — dedektör o sezona kör kalırdı', async () => {
+    await sezonYaz('kor_dedektor_test_sezonu_pass'); // sonek YOK
+    const res = await runStorefrontAudit();
+    const bizim = res.violations.filter(v => v.id === SEZON);
+    expect(bizim).toHaveLength(1);
+    expect(bizim[0].kind).toBe('SEED_SAPMASI');
+    // Sebep OKUNABİLİR olmalı: neyin kör kaldığını söylemeli.
+    expect(bizim[0].detail).toContain('KÖRDÜR');
+    expect(bizim[0].detail).toContain('PurchaseIncident DOĞMAZ');
+  }, 30000);
+
+  it('sonek SABİTTEN okunur — dedektörle kalkan AYNI kaynağa bakar', () => {
+    // İki yerde iki literal olsaydı biri değişince diğeri sessizce ayrışırdı.
+    const kaynak = readFileSync(
+      resolve(__dirname, '../../src/features/season/season.service.ts'),
+      'utf8',
+    )
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .split('\n')
+      .filter(l => !l.trim().startsWith('//'))
+      .join('\n');
+    expect(kaynak).toContain('packKey.endsWith(SEZON_PREMIUM_PACK_SONEKI)');
+    // Dedektörde ÇIPLAK literal KALMAMALI.
+    expect(kaynak).not.toContain("packKey.endsWith('__premium_pass')");
+  });
 });

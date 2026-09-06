@@ -670,6 +670,22 @@ export async function claimAll(
  */
 export const SEASON_ORPHAN_PACKKEY_STAGE = 'season_orphan_packkey';
 
+/**
+ * 🔴 YETİM DEDEKTÖRÜNÜN YASLANDIĞI SÖZLEŞME (20.10 · 2026-09-06'da tek kaynağa alındı).
+ *
+ * `grantSeasonPremiumByPackKey` bir anahtarın "sezon paketi mi, normal paket mi"
+ * olduğunu YALNIZ bu sonekten anlar. Eşleşen sezon YOKSA:
+ *   · sonek VARSA  → yetim ⇒ `PurchaseIncident` (borç deftere düşer)
+ *   · sonek YOKSA  → normal paket ⇒ sessiz `return`
+ *
+ * Yani sözleşme bozulursa dedektör O SEZONA KÖRDÜR: oyuncu öder, premium şerit
+ * açılmaz, HİÇBİR kayıt oluşmaz — 20.10'un kapatmak için var olduğu sessiz
+ * kaybın ta kendisi geri gelir. Bu yüzden sonek artık bir literal değil, bir
+ * SABİT; ve `storefront-guard` her sezonun `premiumPackKey`inin ona uyduğunu
+ * denetler (uymayan sezon = SEED_SAPMASI).
+ */
+export const SEZON_PREMIUM_PACK_SONEKI = '__premium_pass';
+
 /** Açık-borç satırının `errorCode`u — provider GERÇEKTEN okunabildiğinde. */
 const ORPHAN_ERR = 'SEASON_ORPHAN_PACKKEY';
 /** …ve okunamadığında. Bilinmeyen, BİLİNMİYOR diye işaretlenir. */
@@ -811,7 +827,7 @@ export async function grantSeasonPremiumByPackKey(
     // sezon yoksa bu "normal paket" değildir — seed/ASC uyuşmazlığıdır ve
     // oyuncunun parası alınmış, erişimi açılmamıştır. Eskiden bu dal
     // `return` ile tamamen sessizdi.
-    if (packKey.endsWith('__premium_pass')) {
+    if (packKey.endsWith(SEZON_PREMIUM_PACK_SONEKI)) {
       logger.error('season.premium.orphanPackKey', { userId, packKey, transactionId });
       // 🔴 LOG YETMEZ — BORÇ DEFTERE DÜŞER (2026-08-22; tam gerekçe
       // `defterleYetimSezonPaketi` başında). Log dönerli bir dosyada kaybolur;
