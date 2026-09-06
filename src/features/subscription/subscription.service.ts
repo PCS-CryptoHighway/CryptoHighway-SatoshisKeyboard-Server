@@ -1,4 +1,9 @@
-import { SubscriptionStatus, PaymentProvider, SubscriptionGrantReason } from '@prisma/client';
+import {
+  SubscriptionStatus,
+  PaymentProvider,
+  SubscriptionGrantReason,
+  NotificationTopic,
+} from '@prisma/client';
 import { kullanicininAktifAboneligiWhere } from './subscription.predicate';
 import { AutoRenewStatus, NotificationTypeV2, Subtype } from '@apple/app-store-server-library';
 import { HttpError } from '../../core/types/error';
@@ -15,6 +20,7 @@ import {
 import logger from '../../core/config/logger';
 import { grantTierRewards, TierLevel } from './grant/subscription-grant.service';
 import { processAppleRefund, reverseAppleRefund } from '../refund/refund.service';
+import { sendNotificationEvent } from '../notification/notification.queue';
 import { respondToConsumptionRequest } from './consumption.service';
 import { removeSubscriptionRoleSafely } from './subscription-role.guard';
 import { computeMonthIndex, grantAnchorOf } from './grant/month-index';
@@ -222,6 +228,8 @@ export const processAppleWebhook = async (body: { signedPayload: string }) => {
             originalTransactionId,
             subtype: decodedPayload.subtype,
           });
+          // 20.9 — oyuncunun DÜZELTEBİLECEĞİ pencere: haber verilir.
+          await bildirBillingDurumu(originalTransactionId, 'subscription_billing_grace');
           break;
         }
         await updateSubscriptionStatus(
@@ -239,6 +247,12 @@ export const processAppleWebhook = async (body: { signedPayload: string }) => {
           SubscriptionStatus.EXPIRED,
           newExpiresAt,
         );
+        // 20.9 — SONUCU da söylenir; ama YALNIZ grace'ten geleni. Normal
+        // süre sonu (`EXPIRED`) bir ÖDEME SORUNU değildir ve oyuncuya
+        // "ödeme alınamadı" demek YANLIŞ BİLGİ olurdu.
+        if (decodedPayload.notificationType === NotificationTypeV2.GRACE_PERIOD_EXPIRED) {
+          await bildirBillingDurumu(originalTransactionId, 'subscription_billing_grace_ended');
+        }
         break;
 
       // ---- İptal / iade ----
@@ -505,6 +519,52 @@ export const processGoogleWebhook = async (body: GooglePubSubBody) => {
 // tehlikeli kod, korunan bilgi değildir; ihtiyaç doğarsa doğru desen
 // subscription-purchase.service'in ÇÖZÜMLEMELİ yazımıdır (id→apple/google
 // → kaydın UUID'si).
+
+/**
+ * 🔴 20.9 (2026-09-07) — BILLING PENCERESİ OYUNCUYA SÖYLENİR.
+ *
+ * ═══ ÖLÇÜLEN KUSUR ═══════════════════════════════════════════════════════
+ * Grace dalı DOĞRU işleniyordu (erişim korunur, `expiresAt`e dokunulmaz) ama
+ * bu dosyada `sendNotificationEvent` **0 isabetti** ve grace/billing için
+ * ŞABLON DA YOKTU. Yani Apple kartı çekemiyor, oyuncunun düzeltmek için
+ * 16 güne kadar penceresi var — ve oyuncu bunu HİÇ duymuyor. 16. günde
+ * erişim sessizce kayboluyor: sessiz kayıp + önlenebilir (gönülsüz) churn.
+ *
+ * ⚠ BİLDİRİM ASIL AKIŞI DÜŞÜREMEZ. Apple ASSN v2'de **2xx = ONAY** ve
+ * bildirim BİR DAHA GÖNDERİLMEZ; buradan fırlatmak, abonelik durumunu doğru
+ * yazmış bir webhook'u başarısız göstermek olurdu. Bu yüzden hata YUTULMAZ
+ * ama SAYILIR: `logger.error` ile ayrı bir olay olarak basılır
+ * ([[feedback_nonfatal_sayilmali]] — "düşerse devam" dalı görünür kalmalı).
+ */
+async function bildirBillingDurumu(
+  originalTransactionId: string,
+  templateKey: 'subscription_billing_grace' | 'subscription_billing_grace_ended',
+): Promise<void> {
+  try {
+    const sub = await prisma.userSubscription.findUnique({
+      where: { originalTransactionId },
+      select: { userId: true },
+    });
+    if (!sub) {
+      // Abonelik satırı yoksa haber verilecek kimse yoktur — ama bu da
+      // sessiz geçmez: bildirim gelmiş, karşılığı bulunamamıştır.
+      logger.warn('subscription.billing.notify_no_row', { originalTransactionId, templateKey });
+      return;
+    }
+    await sendNotificationEvent({
+      userId: sub.userId,
+      topic: NotificationTopic.SYSTEM,
+      templateKey,
+      data: {},
+    });
+  } catch (err) {
+    logger.error('subscription.billing.notify_failed', {
+      originalTransactionId,
+      templateKey,
+      err: String(err),
+    });
+  }
+}
 
 async function updateSubscriptionStatus(
   originalTransactionId: string,

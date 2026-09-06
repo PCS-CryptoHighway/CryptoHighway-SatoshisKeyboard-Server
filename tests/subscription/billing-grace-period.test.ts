@@ -41,6 +41,10 @@ jest.mock('../../src/features/store-provider/apple.jws-verifier', () => ({
 // yapılıyor, yani spy `tx` üzerinde olmalı. İlk yazımda callback'i çağırmayan
 // bir mock kullandım ve dört test düştü — KOD DEĞİL TESTİM yanlıştı; hatayı
 // okumadan "kusur buldum" demedim.
+jest.mock('../../src/features/notification/notification.queue', () => ({
+  sendNotificationEvent: jest.fn().mockResolvedValue(undefined),
+}));
+
 jest.mock('../../src/core/config/db', () => {
   const userSubscription = { findUnique: jest.fn(), update: jest.fn(), create: jest.fn() };
   const client: any = {
@@ -60,6 +64,9 @@ import {
 } from '../../src/features/store-provider/apple.jws-verifier';
 import prisma from '../../src/core/config/db';
 import { processAppleWebhook } from '../../src/features/subscription/subscription.service';
+import { sendNotificationEvent } from '../../src/features/notification/notification.queue';
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
 
 const mockNotif = verifyAndDecodeNotification as jest.Mock;
 const mockTx = verifyAndDecodeTransaction as jest.Mock;
@@ -104,7 +111,17 @@ describe('Billing grace period — ödeyen abone erken düşürülmez', () => {
     expect(db.userSubscription.update).not.toHaveBeenCalled();
     // `expiresAt`e de dokunulmamalı: Apple bu aşamada yeni bir bitiş tarihi
     // VAAT ETMEZ; yazmak, kurtarma olursa yanlış tarihi çivilemek olurdu.
-    expect(db.userSubscription.findUnique).not.toHaveBeenCalled();
+    //
+    // ⚠ VEKİL DÜZELTİLDİ (20.9 · 2026-09-07). Bu satır eskiden
+    //     expect(db.userSubscription.findUnique).not.toHaveBeenCalled()
+    // idi ve "hiçbir OKUMA yapılmadı" diyordu — oysa korumak istediği yasa
+    // "hiçbir YAZMA yapılmadı"dır. Grace dalına oyuncuya haber vermek için
+    // SALT-OKUR bir `userId` sorgusu eklenince nöbet kırmızı yandı, ama
+    // ihlal edilen bir yasa YOKTU: okuma `expiresAt`e dokunmaz.
+    // Vekil, ANLAMINA çekildi — yasa GENİŞLETİLMEDİ, DARALTILMADI: yazma
+    // yollarının HEPSİ (update + create) hâlâ yasak.
+    expect(db.userSubscription.update).not.toHaveBeenCalled();
+    expect(db.userSubscription.create).not.toHaveBeenCalled();
   });
 
   it('DID_FAIL_TO_RENEW (subtype YOK) → EXPIRED yazılır', async () => {
@@ -146,5 +163,92 @@ describe('Billing grace period — ödeyen abone erken düşürülmez', () => {
 
     expect(db.userSubscription.update).toHaveBeenCalled();
     expect(db.userSubscription.update.mock.calls[0][0].data.status).toBe('EXPIRED');
+  });
+});
+
+
+/**
+ * 🔴 20.9 (2026-09-07) — PENCERE OYUNCUYA SÖYLENİR.
+ *
+ * ═══ ÖLÇÜLEN KUSUR ═══════════════════════════════════════════════════════
+ * Yukarıdaki testler grace'in DOĞRU İŞLENDİĞİNİ çiviliyor (erişim korunur).
+ * Ama `subscription.service` içinde `sendNotificationEvent` **0 isabetti** ve
+ * grace/billing için ŞABLON DA YOKTU: Apple kartı çekemiyor, oyuncunun
+ * düzeltmek için 16 güne kadar penceresi var ve oyuncu bunu HİÇ duymuyor.
+ * 16. günde erişim sessizce kayboluyordu — sessiz kayıp + önlenebilir churn.
+ *
+ * Bu blok "doğru davranış" değil, **HABER VERME** iddiasını çiviler.
+ */
+const bildirimCasusu = sendNotificationEvent as jest.Mock;
+
+describe('20.9 — billing penceresi oyuncuya SÖYLENİR', () => {
+  it('🔴 GRACE BAŞLADI → oyuncuya bildirim GİDER (erişim yine korunur)', async () => {
+    bildirim(NotificationTypeV2.DID_FAIL_TO_RENEW, Subtype.GRACE_PERIOD);
+
+    await processAppleWebhook({ signedPayload: 'x' });
+
+    // Davranış DEĞİŞMEDİ: durum hâlâ yazılmıyor.
+    expect(db.userSubscription.update).not.toHaveBeenCalled();
+    // Ve artık SESSİZ DEĞİL.
+    expect(bildirimCasusu).toHaveBeenCalledTimes(1);
+    expect(bildirimCasusu.mock.calls[0][0]).toMatchObject({
+      userId: 'u-1',
+      templateKey: 'subscription_billing_grace',
+    });
+  });
+
+  it('🔴 GRACE BİTTİ → SONUCU da söylenir', async () => {
+    bildirim(NotificationTypeV2.GRACE_PERIOD_EXPIRED);
+
+    await processAppleWebhook({ signedPayload: 'x' });
+
+    expect(bildirimCasusu).toHaveBeenCalledTimes(1);
+    expect(bildirimCasusu.mock.calls[0][0]).toMatchObject({
+      templateKey: 'subscription_billing_grace_ended',
+    });
+  });
+
+  it('🔴 NORMAL SÜRE SONU bir ÖDEME SORUNU DEĞİLDİR — yanlış bilgi verilmez', async () => {
+    // `EXPIRED` grace'ten gelmez; oyuncuya "ödeme alınamadı" demek YALAN olurdu.
+    bildirim(NotificationTypeV2.EXPIRED);
+
+    await processAppleWebhook({ signedPayload: 'x' });
+
+    expect(bildirimCasusu).not.toHaveBeenCalled();
+  });
+
+  it('grace OLMAYAN yenileme başarısızlığı da bildirim ÜRETMEZ (kapsam sınırı)', async () => {
+    bildirim(NotificationTypeV2.DID_FAIL_TO_RENEW); // subtype YOK
+    await processAppleWebhook({ signedPayload: 'x' });
+    expect(bildirimCasusu).not.toHaveBeenCalled();
+  });
+
+  it('🔴 BİLDİRİM DÜŞERSE WEBHOOK DÜŞMEZ — ama sessiz de kalmaz', async () => {
+    bildirimCasusu.mockRejectedValueOnce(new Error('kuyruk yok'));
+    bildirim(NotificationTypeV2.DID_FAIL_TO_RENEW, Subtype.GRACE_PERIOD);
+
+    // Apple ASSN v2'de 2xx = ONAY; buradan fırlatmak, durumu doğru yazmış bir
+    // webhook'u başarısız göstermek olurdu.
+    await expect(processAppleWebhook({ signedPayload: 'x' })).resolves.toBeDefined();
+  });
+
+  it('🔴 GÖNDERİLEN HER ANAHTARIN ŞABLONU VAR (yoksa bildirim sessiz ölür)', () => {
+    const seed = readFileSync(
+      resolve(__dirname, '../../src/seed/notification-templates.data.ts'),
+      'utf8',
+    );
+    for (const k of ['subscription_billing_grace', 'subscription_billing_grace_ended']) {
+      expect(seed).toContain(`key: '${k}'`);
+    }
+    // COPY SINIRI: Apple yeni bir bitiş tarihi VAAT ETMİYOR ⇒ metinde gün
+    // sayısı/geri sayım OLAMAZ (uydurma aciliyet = sahte kıtlık).
+    const govde = seed.slice(seed.indexOf("key: 'subscription_billing_grace'"));
+    const ilkIki = govde.slice(0, govde.indexOf("key: 'marketplace_order_filled'"));
+    // ⚠ DESEN GERÇEK METNE GÖRE: seed ASCII yazıyor ("gun"), ilk yazımda
+    // yalnız "gün" arıyordum ve MG5 mutasyonu ("3 gun daha") YEŞİL geçti —
+    // yani nöbet süstü. Kapsam saat/gün/hafta ve EN karşılıklarını içerir.
+    expect(/\b\d+\s*(g[uü]n|saat|hafta|day|days|hour|hours|week|weeks)\b/i.test(ilkIki)).toBe(
+      false,
+    );
   });
 });

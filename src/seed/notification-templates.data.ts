@@ -302,6 +302,43 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     ]
   },
   {
+    /**
+     * 🔴 20.9 (2026-09-07) — BILLING GRACE OYUNCUYA SÖYLENİR.
+     *
+     * Apple kartı çekemediğinde 16 güne kadar yeniden dener ve bu sürede
+     * abonenin ERİŞİMİ AÇIK KALIR (`DID_FAIL_TO_RENEW` + `GRACE_PERIOD`).
+     * Sunucu bu dalı DOĞRU işliyordu — ama oyuncuya HİÇBİR ŞEY SÖYLEMİYORDU
+     * (`subscription.service` içinde `sendNotificationEvent` 0 isabet; şablon
+     * da yoktu). Sonuç: oyuncu DÜZELTEBİLECEĞİ bir pencerede uyarılmıyor ve
+     * 16. günde erişimi sessizce kayboluyordu — sessiz kayıp + gönülsüz churn.
+     *
+     * COPY SINIRI (SKILL): **TARİH VAAT EDİLMEZ.** Apple bu aşamada yeni bir
+     * bitiş tarihi bildirmiyor (servis yorumu da bunu yazıyor). "3 gün kaldı"
+     * demek uydurma bir aciliyet olurdu ve "sahte kıtlık yok" yasasına girerdi.
+     * Cümle yalnız OLGUYU ve oyuncunun YAPABİLECEĞİNİ söyler.
+     */
+    key: 'subscription_billing_grace',
+    deepLink: '/store',
+    variants: [
+      { locale: 'tr-TR', title: 'Odeme alinamadi', body: 'Aboneliginin odemesi alinamadi. Erisimin simdilik acik - App Store uzerinden odeme yontemini guncelleyebilirsin.' },
+      { locale: 'en-US', title: 'Payment issue', body: 'We could not take your subscription payment. Your access is still on for now - you can update your payment method in the App Store.' }
+    ]
+  },
+  {
+    /**
+     * 20.9 — GRACE'İN SONUCU da söylenir. Başlangıcı söyleyip sonucu
+     * söylememek hikâyeyi yarım bırakır: oyuncu erişimini kaybettiğinde
+     * SEBEBİNİ bilmeli ([[feedback_ikiz_ekran]]). Copy suçlayıcı değildir ve
+     * yeniden başlatmayı DAYATMAZ.
+     */
+    key: 'subscription_billing_grace_ended',
+    deepLink: '/store',
+    variants: [
+      { locale: 'tr-TR', title: 'Aboneligin sona erdi', body: 'Odeme alinamadigi icin aboneligin sona erdi. Istedigin zaman yeniden baslatabilirsin.' },
+      { locale: 'en-US', title: 'Subscription ended', body: 'Your subscription ended because the payment could not be taken. You can start it again whenever you want.' }
+    ]
+  },
+  {
     key: 'marketplace_order_filled',
     deepLink: '/market/deployments',
     variants: [
