@@ -4,6 +4,37 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## ㉗ — 2026-09-06 · "ilerle" → aynı fişin iki kez düşmesi (20.34)
+
+**Şüphe neydi.** Her odak turunun sonunda sunucuya bir "tur bitti" fişi gidiyor. Defterde
+"bazen aynı fiş iki kez düşüyor olabilir" diye **emin olmadığım** bir not vardı. Bu bir para
+kaybı değil ama ölçüm kirliliği: tur sayısı, oynanan süre, aktivasyon oranı hep o fişten okunuyor.
+
+**Önce kendi sayımım yanılttı.** İlk bakışta 1.598 tekrar saydım (%7,4). Sonra fişlerin
+İÇİNE baktım: 1.514'ü aslında aynı saniyede olan **farklı** olaylardı — benim anahtarım fişin
+içeriğini görmüyordu. Gerçek sayı: **84** (%0,39). Odak turu fişinde: 2.701'de 21 (%0,78).
+
+**Sebebi buldum ve kanıtı fişin kendisindeydi.** Tekrarlanan fişlerde telefonun boş belleği
+gibi **her an değişen** alanlar bile birebir aynıydı. Yani oyun aynı olayı iki kez üretmiyor —
+**aynı fiş iki kez gönderiliyor**. Bağlantı zaman aşımına uğrayınca telefon "gitmedi" sanıp
+fişi kuyrukta tutuyor, oysa sunucu onu çoktan yazmış oluyor. Zaman farkları da bunu söylüyor:
+48'i aynı saniye, 30'u yarım dakika içinde, 6'sı çok sonra (kuyruk ertesi gün boşalmış).
+
+**Bu, defterdeki önerinin çözemeyeceği bir şeydi.** Not "aynı olayı iki kez üretme" diyordu;
+sorun üretmede değil göndermede.
+
+**Ne indi.** Her fişe artık bir **kimlik numarası** yazılıyor ve sunucu aynı kimlikli ikinci
+fişi **veritabanı seviyesinde** kabul etmiyor. Kimliği olmayan eski sürümler aynen çalışıyor.
+Ve sunucu tekrarda "tamam" diyor ki telefon fişi kuyruktan düşürsün — yoksa sonsuza dek
+denemeye devam ederdi.
+
+**Dürüstlük notu:** kendi test aracım, denemeler sırasında kaldırdığı korumayı geri koyarken
+hata verdiğini fark etmedi ve düzeltme bir an için kaybolmuş gibi göründü. Yakaladım, düzelttim,
+deftere yazdım.
+
+**Telefonda:** build **303**. Bundan sonra aynı sorguyu tekrar koşturunca kimlikli fişlerde
+tekrar **sıfır** olmalı.
+
 ## ㉖ — 2026-09-06 · "ilerle" → rekorun telefonda değil SENDE durması (20.46)
 
 **Ne vardı.** Geçen turda rekorunu hesabına bağladım. Ama rekor hâlâ **telefonun içinde**

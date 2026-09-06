@@ -886,3 +886,28 @@ uydurma bir "birim test" değil, **dürüstçe yapısal** bir nöbet oldu (kayna
 varlığı + vakum kontrolü) ve testin adı bunu SÖYLÜYOR. Kapsanmayan bir yolu kapsanmış göstermek,
 kapsamamaktan beterdir.
 
+### §3.31 — Tekrarın PARMAK İZİ props'un içindedir (㉗ · 20.34)
+
+"Aynı olay iki kez mi yazıldı?" sorusunu ilk turda ZARF anahtarıyla sordum
+(`install_id + sid + event + t`) ve **1.598** tekrar buldum. Sınıflandırınca 1.514'ü aynı
+saniyedeki FARKLI olaylar çıktı: `t` saniye çözünürlüğünde ve anahtar props'u içermiyordu.
+Gerçek sayı **84**. [[feedback_ham_sayi_yaniltir]]'ın altıncı örneği — ve bu kez yanıltan
+başkasının sayısı değil BENİM anahtar seçimimdi.
+
+**Asıl ders, mekanizmayı props'un AYRINTISININ söylemesi.** Tekrarlanan satırlarda `mem_free`
+ve `mem_used` bile aynıydı. O alanlar her emit'te yeniden okunur ⇒ iki emit olsaydı FARKLI
+olurlardı. Yani veri, sebebi tek başına söyledi: *iki üretim değil, bir üretimin iki gönderimi.*
+İndeks satırının önerdiği çözüm (`emit(dedupe:)`, süreç-ömrü sözlüğü) tam da bu yüzden
+İŞE YARAMAZDI — kusur emit'te değil, gönderim/kuyruk katmanındaydı. **Bir kalemin ÖNERDİĞİ
+çözüm, o kalemi doğuran ölçümden daha eskidir; önce mekanizma, sonra reçete.**
+
+**Üçüncü ders — düzeltmenin kendisi kendini iptal edebilir.** `eid`i gönderim yolunda üretmek
+kod olarak "daha temiz" görünürdü; ama her yeniden deneme yeni kimlik alacağı için düzeltme
+SESSİZCE hiçbir şey yapmazdı. Nöbetin ikinci kuralı bunu çiviliyor (`send`/`drain` içinde
+`UUID(` yasak). Yapısal koruma yazarken sor: *bu satır yer değiştirse hâlâ korur mu?*
+
+**Dördüncü ders — kendi aletim vakuma düştü.** Mutasyon koşucusu index'i DROP edip geri
+kuruyordu ama `CREATE UNIQUE INDEX`in çıkış kodunu OKUMUYORDU. Index yokken yazılan iki özdeş
+satır geri kurmayı düşürdü; M0 sessizce kırmızıya döndü ve bir an "düzeltme kayboldu" gibi
+göründü. [[feedback_vakum_basari]]: **durumu geri alan her adım, geri aldığını DOĞRULAMALI.**
+
