@@ -26,7 +26,17 @@ function bas(k: CrashKarnesi, gun: number): void {
     );
   }
   console.log('');
-  console.log(`MANŞET (yalnız gerçek cihaz): temiz-kapanış ${yuzde(k.ortamlar.gercek.temizOran)} · çöküş ${k.ortamlar.gercek.cokus} · donma ${k.ortamlar.gercek.donma} · cihaz ${k.gercek.cihazSayisi}`);
+  // K1‴ — MANŞET DÖNEN OYUNCUDAN. Tek-açılış kovası (Apple beta incelemesi /
+  // duman testi sınıfı) ayrı basılır: sayı gerçektir, "oyuncu" değildir.
+  const kd = k.gercek.kohort.donen;
+  const kt = k.gercek.kohort.tekAcilis;
+  console.log(
+    `MANŞET (DÖNEN oyuncu — uygulamayı >=2 kez açan; ${kd.install} install): açılış ${kd.acilis} · temiz-kapanış ${yuzde(kd.temizOran)} · çöküş ${kd.cokus} · donma ${kd.donma}`,
+  );
+  console.log(
+    `  tek-açılış kohortu (Apple beta incelemesi / duman sınıfı; ${kt.install} install): açılış ${kt.acilis} · temiz-kapanış ${yuzde(kt.temizOran)} · çöküş ${kt.cokus} · donma ${kt.donma}`,
+  );
+  console.log(`  (eski manşet — iki kohort birlikte: temiz-kapanış ${yuzde(k.ortamlar.gercek.temizOran)} · çöküş ${k.ortamlar.gercek.cokus} · donma ${k.ortamlar.gercek.donma} · cihaz ${k.gercek.cihazSayisi})`);
   console.log('');
   console.log('BUILD (gerçek)   açılış  kirli  temiz-kapanış  çöküş  donma');
   for (const b of k.gercek.buildler) {
@@ -39,6 +49,11 @@ function bas(k: CrashKarnesi, gun: number): void {
   console.log('KİRLİ KAPANIŞIN SON SAHNESİ (gerçek):');
   for (const s of k.gercek.sahneler) console.log(`  ${s.stage.padEnd(24)} ${s.n}`);
   if (k.gercek.sahneler.length === 0) console.log('  (yok)');
+  console.log('');
+  // K8 — donmanın sahnesi (⚠ donmanın YERİ değil, ZAMANI: son huni olayı)
+  console.log(`DONMANIN SAHNESİ (donmadan önceki son huni olayı; toplam ${k.gercek.donmaSahneleri.reduce((a, s) => a + s.n, 0)}):`);
+  for (const s of k.gercek.donmaSahneleri) console.log(`  ${s.stage.padEnd(28)} ${s.n}`);
+  if (k.gercek.donmaSahneleri.length === 0) console.log('  (donma yok ya da sahne satırı okunmadı)');
   console.log('');
   console.log('CİHAZ YOĞUNLUĞU (gerçek, ilk 5, kimlik 8 karakter):');
   for (const c of k.gercek.cihazlar) console.log(`  ${c.cihaz}  açılış ${c.acilis}  kirli ${c.kirli}`);
