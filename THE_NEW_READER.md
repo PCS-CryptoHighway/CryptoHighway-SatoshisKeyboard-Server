@@ -1077,3 +1077,44 @@ nöbet de o yanlış kuralı sonsuza dek koruyacaktı ([[feedback_ham_sayi_yanil
 Kural anlamla çivilendi: *doğrulanmış işlem kimliğini yazan satır, aynı sonucun canlılığını da
 yazar.* Nöbet ayrıca `isTest: true|false` sabitini yasaklıyor — canlılık uydurulamaz, yalnız
 sağlayıcıdan gelir.
+
+### §3.38 — Bir sayının SAHİBİNİ değil, OKUYUCUSUNU bul (㉟ · 18.14)
+
+18.14'ü "yönetici karnesindeki kullanıcı sayısı 12 fazla" diye açtım: ağırlık 2, ucuz, iç bir
+hijyen kalemi. Alışkanlık gereği önce *"bu sayıyı kim ÜRETİYOR"* diye baktım — bu doğruydu ama
+yetersizdi. Asıl bilgi *"bu sayıyı kim OKUYOR"* sorusundan geldi: okuyuculardan biri **halka açık,
+auth istemeyen** bir uçtu ve oradan Android'in **giriş ekranındaki aciliyet bandına** gidiyordu.
+
+Kalem o an sınıf değiştirdi: bir iç hijyen kalemi değil, oyuncuya söylenen bir **kıtlık iddiası**.
+Ve iddia yanlıştı — hem de altı kat (108 ↔ 18), çünkü **kontenjanı tüketen şey ile sayılan şey
+farklıydı**: bir `User` satırı değil, kazanılmış bir ödül satırı. Üstelik fark yapısaldı: ödül
+e-posta ister, yani misafir hesap o kontenjanı zaten tüketemiyordu ama sayıyı şişiriyordu.
+
+**Kural:** bir sayının doğruluğunu tartışmadan önce, o sayının hangi CÜMLEYE dönüştüğünü bul.
+Aynı sayı bir yerde "bilgi", başka bir yerde "vaat"tir; ikincisinde yanlışlık bir hata değil bir
+iddia ihlalidir. Burada ihlal edilen madde tartışmaya kapalı olanlardan biriydi: *sahte kıtlık yok*.
+
+İki yan ders, ikisi de mekanizma:
+
+**1 · İki kopya yasa = zamanla iki farklı yasa.** `10.000` hem kapıda hem uçta yazılıydı. Kimse
+birini değiştirmemişti, ama değiştirseydi oyuncuya gösterilen kıtlık başka bir kanunu anlatmaya
+başlayacaktı ve bunu hiçbir test söylemeyecekti. Sabit tek yere indi, uç oradan okuyor.
+
+**2 · Bir sayıyı düzeltirken eskisini SİLME, YERİNİ değiştir.** `count` artık tüketilmiş kontenjan;
+ama toplam kullanıcı `totalUsers` diye duruyor. Hiçbir şey gizlenmedi — yalnız kıtlık iddiasından
+çıkarıldı. Aynı sebeple `/admin/kpi`'daki `total`ı DARALTMADIM; yanına `bots`/`guests` koydum.
+Bir sayının anlamını sessizce değiştirmek, onu okuyan herkesin elindeki tarihsel karşılaştırmayı
+bozar ([[feedback_dolu_alan_dogru_deger_degil]] ile aynı aile).
+
+**Ve turun en öğretici anı, kendi nöbetimizdi.** `kontenjan-yarisi` nöbeti "kilit `count()`'lardan
+önce alınır" kuralını **dosyanın tamamında** `indexOf` ile arıyordu. Kilit GEREKTİRMEYEN salt-okur
+bir sayaç aynı dosyaya eklenince ilk `count(` kilitten öne geçti ve nöbet **olmayan bir ihlal**
+bildirdi. ㉙'da öğrenilen şeyin aynısı: *metinsel yakınlık bir kapsam ölçüsü değildir.* Kural
+`tryGrantEarlyUserReward` gövdesine çekildi (süslü parantez dengeli dilim + gövdenin boş olmadığına
+dair vakum iddiası).
+
+Ama asıl not şu: onarımdan sonra "zayıflattım mı" diye mutasyon koştum ve **yeşil aldım**. Bir an
+kuralı bozduğumu sandım. Baktım — mutasyonum kilidi sayımların *hemen önüne* taşımıştı, yani hâlâ
+"kilit önce" demekti: **mutasyon ihlali hiç üretmemişti.** Doğru konuma (sayım bloğundan SONRAYA)
+taşıyınca kural kırmızı yandı. *Mutasyon yeşil kalırsa sorulacak sıfırıncı soru hep aynı: mutasyon
+gerçekten uygulandı mı, ve uygulandıysa gerçekten İHLAL mi?* ([[feedback_mutasyon_yesil_kalirsa]])

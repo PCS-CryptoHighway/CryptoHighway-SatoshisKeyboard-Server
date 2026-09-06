@@ -4,6 +4,57 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## "SON 9.892 KİŞİ" YALANDI — GERÇEĞİ 9.982'YDİ (2026-09-06, ㉟)
+
+Bu kalemi "yönetici karnesindeki kullanıcı sayısı 12 fazla" diye açtım. **Küçük bir iç sayaç
+sanıyordum. Değilmiş.**
+
+Sayıyı kimin okuduğuna baktım ve karşıma **halka açık** bir uç çıktı: `/stats/user-count`.
+Tek işi şunu söylemek — *"ilk 10.000 kişilik kontenjandan kaç yer kaldı."* Ve onu tüketen yer,
+Android uygulamasının **giriş ekranındaki aciliyet bandı** (`EarlyBirdBanner`). iPhone bu ucu
+hiç çağırmıyor.
+
+**Kusur.** O sayaç, oyundaki **tüm kullanıcı satırlarını** sayıyordu. Ama "ilk 10.000" kontenjanını
+**tüketen** şey bir kullanıcı satırı değil — kazanılmış bir **erken-kuş ödülü**. Bu iki farklı
+büyüklük tek cümlede birleşmişti.
+
+Ölçüm: kullanıcı **108**, gerçekten tüketilmiş kontenjan **18**.
+Yani ekran *"108 alındı, 9.892 yer kaldı"* diyordu; **gerçek 9.982'ydi. Altı kat.**
+
+Şişme bir kaza değil, yapısal: erken-kuş ödülü e-posta ister, yani **misafir hesap bu kontenjanı
+zaten tüketemiyor** — ama sayılıyordu (77 misafir). Üstüne 1 kervan tüccarı botu ve geçen turda
+bulduğum, bir daha giriş yapamayacak 11 ölü satır.
+
+**Neden cila değil.** Bu bir sayı hatası değil, bir **kıtlık iddiası**. Tüketimi olduğundan fazla
+göstermek, aciliyeti **olmayan yerden** üretmektir. Bizim yasamızda bu madde tartışmaya kapalı:
+**sahte kıtlık yok.** Kasıt yoktu; ama mekanizma tam olarak oydu.
+
+**Büyüklüğü abartmıyorum:** Android'i kimseye dağıtmıyoruz ve sunucu kayıtlarında bu uca gelen
+istek görünmüyor — yani gerçek bir oyuncuya bu yalanın gösterildiğine dair kanıt **yok**. Kapattığım
+şey, **gösterildiği an yalan olacak** bir mekanizma.
+
+**Ne indi:** 10.000 sayısı iki ayrı yerde yazılıydı (ayrışabilirdi) → tek yere indi · sayaç artık
+kapının kendi saydığı şeyi okuyor · uygulamanın beklediği alanlar **aynı kaldı** (hiçbir istemci
+kırılmadı) · eski sayı **silinmedi**, `totalUsers` diye ayrı bir alana taşındı — saklamıyorum,
+sadece kıtlık iddiasından çıkardım · yönetici karnesine "bot" ve "misafir" kırılımı eklendi.
+
+**Canlıda doğruladım:**
+```
+önce : count 108 · remaining 9892
+sonra: count 18  · remaining 9982 · totalUsers 108
+```
+
+Kapılar: 8 test (en keskini *"misafir eklemek kıtlığı artırmaz"* — sahte aciliyet üretilebiliyor mu
+diye doğrudan soruyor) · **5 mutasyonun 5'i kırmızı** · deploy 3204 test geçti · sunucu sağlıklı.
+
+⚠ Yolda **kendi nöbetimiz** olmayan bir kusur bildirdi: "kilit sayımlardan önce alınır" kuralını
+dosyanın tamamında arıyordu, ben aynı dosyaya kilit gerektirmeyen bir okuma fonksiyonu ekleyince
+kural şaşırdı. Kuralı gevşetmedim — **kapsamına çektim** ve gerçek ihlali hâlâ yakaladığını
+mutasyonla kanıtladım. (İlk mutasyon denemem yeşil kaldı; baktım, mutasyonun kendisi ihlali hiç
+üretmemişmiş. Onu da deftere yazdım.)
+
+---
+
 ## PARA SAYACININ KÖRLÜĞÜ — SANDBOX ABONELİK "GERÇEK GELİR" SAYILIYORDU (2026-09-06, ㉞)
 
 Sıradaki dört adaydan bunu seçtim çünkü **para kapısına en yakın olan buydu**: oyunun tek
