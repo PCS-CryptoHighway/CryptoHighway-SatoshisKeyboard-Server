@@ -1038,3 +1038,42 @@ yazma, DESENDEN türet ("adı olmayan her durum kodu" bir listedir, tek tek hat�
   Yani "Tests: 0 = körlük" korumam **kendisi kördü** ve ben 4 mutasyonu sayısız onaylamıştım.
   ANSI ayıklanınca sayılar gerçek oldu (2/5 · 2/5 · 1/5 · 1/5) ve izolasyon ancak o zaman kanıtlandı.
   ⇒ *Bir aletin kendi çıktısını okuyamaması, ölçtüğü şeyin yokluğu gibi görünür.*
+
+### §3.37 — Değer YOLDA düşerse, hesap onu hiç arayamaz (㉞ · 0.18)
+
+Kusur bir "eksik özellik" değildi; bir DÜŞÜRMEYDİ. Apple'ın doğrulama cevabında canlılık
+(`environment === SANDBOX`) ZATEN vardı, adaptör onu ZATEN hesaplıyordu, tek seferlik satın alma
+yolu onu ZATEN yazıyordu. Abonelik yolu aynı nesneyi elinde tutuyor ve o alanı yere bırakıyordu.
+
+Bu sınıfın tehlikesi şu: **hesap katmanı hiçbir zaman "eksik veri" hatası vermez.** Sorguyu
+yazabilir, sayıyı üretir, sayı makul görünür. Ödemeli/hediye ayrımını doğru yapan bir fonksiyon,
+canlı/sandbox ayrımını yapmadığını KENDİ SÖYLEYEMEZ. Alanın yokluğu bir sessizliktir.
+
+Üç şey işe yaradı ve üçü de tekrar kullanılabilir:
+
+**1 · Büyüklüğü ölçüp KÜÇÜK olduğunu yazmak, kalemin değerini düşürmedi.** Prod'da 17 aboneliğin
+16'sı hediye, tek ödemeli satır EXPIRED ⇒ bugünkü `paidActive`/`mrrUsd` = 0 ve bu ZATEN doğruydu.
+"Düzelttim, sayı değişti" diyemezdim ve demedim. *Kapatılan sayı değil MEKANİZMADIR* — bu cümle
+bir mazeret değil, doğru sınıflandırma. ([[feedback_siklik_olcumdur]] tersinden: sıklık ölçülünce
+kalem bazen KÜÇÜLÜR, ama mekanizma kalır.)
+
+**2 · İkizden anlam kopyalamak, anlam UYDURMAKTAN iyidir.** `Purchase` tarafı bu yolu 08-28'de
+yürümüş ve üç kovayı (canli/sandbox/bilinmiyor) + "kolondan sonra hâlâ bilinmiyorsa adaptör
+susmuş" sinyalini + "revenueUsd=0 bir kusur değil, GERÇEK" notunu yazmıştı. Ben bunları yeniden
+tasarlamadım; **ortak yardımcıyı çağırdım** ve ona yalnız bir parametre ekledim (`kolonDogumu`),
+çünkü iki kolonun doğum tarihi farklı. Kural iki yerde YAZILMADI — iki yerden ÇAĞRILDI.
+([[feedback_ikiz_ekran]] + "kural TEK yerde".)
+
+**3 · Bir sayının anlamını daraltırken daralmayı GÖRÜNÜR bırakmak.** `paidActive` artık "ödemeli"
+değil "ödemeli ve canlılığı kanıtlı" demek. Sessizce daraltmak, o sayıyı okuyan herkesin
+elindeki tarihsel karşılaştırmayı bozardı. Bu yüzden üç kova da AYRI basılıyor ve toplamları eski
+sayıyı geri veriyor. *Hiçbir satır düşmez* — bir raporun en ucuz dürüstlük garantisi budur.
+
+**Ve neredeyse yanlış yaptığım yer (kayda geçer):** yapısal nöbeti "kaç `create/update` varsa o
+kadar `isTest` yazımı olmalı" diye kuracaktım. Saydım: satın alma servisinde ÜÇ yazma noktası
+var, ikisinde canlılık yazılı. İlk refleks "bir tanesi eksik" demekti. Baktım — üçüncüsü yalnız
+`grantAnchorAt` güncelliyor ve canlılık İSTEMEZ. Ham sayı bana **olmayan bir kusur** gösterecek,
+nöbet de o yanlış kuralı sonsuza dek koruyacaktı ([[feedback_ham_sayi_yaniltir]]).
+Kural anlamla çivilendi: *doğrulanmış işlem kimliğini yazan satır, aynı sonucun canlılığını da
+yazar.* Nöbet ayrıca `isTest: true|false` sabitini yasaklıyor — canlılık uydurulamaz, yalnız
+sağlayıcıdan gelir.

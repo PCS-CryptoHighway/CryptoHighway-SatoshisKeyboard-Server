@@ -4,6 +4,51 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## PARA SAYACININ KÖRLÜĞÜ — SANDBOX ABONELİK "GERÇEK GELİR" SAYILIYORDU (2026-09-06, ㉞)
+
+Sıradaki dört adaydan bunu seçtim çünkü **para kapısına en yakın olan buydu**: oyunun tek
+*tekrarlayan* gelir hattı (abonelikler) bu hesaptan okunuyor.
+
+**Kusur.** Apple bir satın almayı doğrularken bize "bu gerçek mi, yoksa test mi (sandbox)"
+bilgisini de veriyor. Tek seferlik alışverişlerde bu bilgiyi kaydediyorduk. **Aboneliklerde
+kaydetmiyorduk** — aynı cevabın içinde geliyordu, biz o alanı yere bırakıyorduk.
+
+Sonuç: gelir hesabı *"bu abonelik ödemeli mi?"* sorusunu sorabiliyordu ama
+*"bu para gerçek mi?"* sorusunu **soramıyordu.** Yani TestFlight'ta abonelik testi yaptığın
+an, o test aboneliği **gerçek aylık gelir gibi** görünecekti.
+
+Küçük bir ironi: bir oyuncu hesabını sildiğinde arşive düşen satırı bu bilgiyi **taşıyor**.
+Yani ölü hesabın arşivi biliyordu, canlı abonelik bilmiyordu.
+
+**Bu hata bu depoda bir kez yaşandı** (28 Ağustos): tek seferlik alışverişlerde fiyat taşıyan
+4 satırın **dördü de sandbox**'tı ve rapor "20,96 dolar gelir" basıyordu. Bugünkü iş onun ikizi
+— aynı bedeli ödemeden kapandı.
+
+**Büyüklüğü abartmıyorum.** Bugün prod'da yanlış bir sayı basmıyordu: 17 aboneliğin 16'sı senin
+hediye ettiğin kurucu abonelikleri, tek ödemeli olan da süresi dolmuş. Yani ekrandaki 0 zaten
+doğruydu. **Kapattığım şey bir sayı değil, bir mekanizma** — ilk gerçek (ya da ilk test)
+abonelikte konuşacaktı.
+
+**Ne indi:**
+- Aboneliğe "gerçek mi, test mi" kolonu eklendi. Eski satırlar **"bilinmiyor"** kalır ve
+  **tahminle doldurulmaz** — bilinmeyeni "gerçek" saymak, bu kolonun engellemek için var olduğu
+  hatanın ta kendisi olurdu.
+- Dört yazma noktası artık bu bilgiyi taşıyor.
+- Gelir hesabı üç kovaya ayırıyor: **gerçek · sandbox · bilinmiyor.** Hiçbir satır kaybolmuyor,
+  hepsi ayrı ayrı görünüyor.
+- Ve rapor artık kendini açıklıyor: gerçek gelir yoksa *"mrrUsd=0 bir kusur değil, GERÇEK"*
+  diye yazıyor. Yani bir gün 0 gördüğünde "bozuk mu?" diye sormana gerek kalmayacak.
+
+Kapılar: 26 test · **5 mutasyonun 5'i kırmızı** (ve her biri farklı sayıda testi kırdı — yani
+gerçekten farklı şeyleri koruyorlar) · deploy 3196 test geçti · kolon canlıda · sunucu sağlıklı.
+
+⚠ Bir şeyi neredeyse yanlış yapıyordum, kayda geçsin: nöbeti "kaç yazma noktası varsa o kadar
+canlılık yazılmalı" diye kuracaktım. Sayınca üçüncü bir yazma noktası çıktı — ama o yalnız bir
+tarih güncelliyor, canlılık istemiyor. **Ham sayı bana olmayan bir kusur gösterecekti.** Kuralı
+sayıyla değil anlamla çiviledim.
+
+---
+
 ## HAYALET HESAPLAR — KİM OLDUKLARINI BULDUM (2026-09-06, ㉝)
 
 Elimde bir borç vardı: *"oyunun defterinde duran ama Firebase'de olmayan birkaç satır var; bunlar
