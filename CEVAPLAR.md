@@ -4,6 +4,49 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## OLDU — APPLE BAĞI ARTIK GERÇEKTEN KOPARILABİLİR (18.10 KAPANDI, 2026-09-06)
+
+**Ne yaptın.** Firebase'de o kutuyu doldurdun ve kaydettin. Tahminim tuttu: kutu, uygulamanın
+kendi adını (`com.pcs.cryptohighway`) kabul etti — Apple portalında ayrı bir "Services ID"
+üretmene gerek kalmadı (B yolu iptal).
+
+**Ne ölçtüm** (salt-okur; **gizli değerlere bakmadım, hiçbir yere yazmadım**):
+
+```
+Apple sağlayıcısı  : AÇIK
+clientId           : com.pcs.cryptohighway
+bağ koparma üçlüsü : ekip no VAR · anahtar no VAR · özel anahtar VAR
+HÜKÜM              : KURULU
+```
+
+**Bu ne demek, oyuncu diliyle.** Bir oyuncu Apple ile giriş yapıp sonra hesabını sildiğinde,
+telefonun **Ayarlar > Apple Hesabı > Apple ile Giriş** listesinde uygulama artık asılı kalmayacak.
+Uygulama tarafı 291'de inmişti ama Firebase'in Apple'a gidecek "kimliği" yoktu; her istek daha
+kapıdan çıkmadan düşüyordu. **O kapı şimdi açık.** Apple'ın 2022'den beri istediği şart, inceleme
+açıkken kapandı.
+
+**Neyi HENÜZ kanıtlamadım** (kapandı demiyorum, çünkü değil):
+- Apple'ın bağı gerçekten kopardığını. Bunu ancak **gerçek bir Apple hesabıyla gerçek bir hesap
+  silme** gösterir. Bağımsız test yolum yok — o testi yapmak için senin özel anahtarını istemem
+  gerekirdi ve **onu hiçbir koşulda istemem.**
+- İyi haber: o an sessiz geçmeyecek. Uygulama silme anında sonucu telemetriye yazıyor
+  (⑯'da indi). İlk gerçek silmede ben okurum ve sana söylerim.
+- Bir de 30 saniyelik şu kontrol duruyor: **telefonda çıkış yap, Apple ile tekrar gir.**
+  Girebiliyorsan giriş yolu sağlam. (Doldurduğun kutu giriş yolunu da ilgilendiriyor; inceleme
+  açıkken bunu kanıtsız bırakmak istemiyorum.)
+
+**Kendi aletimde bir kusur yakaladım, söylüyorum.** Ölçüm betiğim ilk koşuda yanlış katmana baktı
+ve **"EKSİK"** dedi — yani sen doğru yapmışken ben "olmamış" diyecektim. Yakalandı, çünkü betiğe
+sadece sonucu değil **nereye baktığını** da bastırmıştım. Ders deftere yazıldı: *"YOK" diyen alet,
+baktığı yolu da söylemek zorundadır.*
+
+**🔁 Sırada duran tek iş: anahtarı tazelemek.** Kurulum artık kanıtlandı, sıra geldi. Reçete
+`READER_RUNBOOK` §5'te "ANAHTAR TAZELEME" başlığı altında: yeni bir "Sign in with Apple" anahtarı
+üret → Firebase'de anahtar no + özel anahtarı yenisiyle değiştir → **eskisini Revoke et.** 5 dakika,
+ücretsiz. Bittiğinde bana söyle, aynı ölçümü yeniden koşarım.
+
+---
+
 ## FIREBASE "OLMUYOR" — KIRMIZI SATIR BİR HATA DEĞİL, FORM KURALI (2026-09-06)
 
 **Ne gördün.** Kırmızı satır: *"A services ID is required when OAuth code flow is set"*.
