@@ -956,3 +956,24 @@ hangisinin o günkü hayal olduğunu** ayır; ve kararı mührün içine yaz ki 
   (`j - i < 1500`) ve bitişik bir `if (false)` bloğu kapıyı geçti → kural parantez dengesiyle dal
   gövdesi çıkarmaya çevrildi. **Yakınlık bir kapsam ölçüsü değildir**; blok sınırı ölçülür.
 
+### §3.34 — Soruyu değiştirince dokuzuncu çıktı (㉚ · 20.29)
+
+İki depoyu elle karşılaştırdım: *"sunucunun hangi kodu iOS'ta geçmiyor?"* → **8**. Sonra nöbeti
+yazarken soruyu değiştirdim: *"bu kod oyuncuya bir CÜMLEYE çevriliyor mu?"* → **9**.
+`INVALID_CREDENTIAL` enum'da VARDI (bu yüzden ilk sorunun süzgecinden geçti) ama `ErrorMapper`da
+YOKTU ⇒ "tanınıyor" görünüyor, oyuncuya yine genel cümle düşüyordu.
+⇒ [[feedback_var_olmak_anlamli_degil]]: bir kümede BULUNMAK işe yaramak değildir. Bir sözleşmeyi
+ölçerken **son kullanıcıya kadar** sor; ara katmanda "var" olmak yeterli sayılırsa kusur tam da
+orada saklanır.
+
+**İkinci ders — park edilmiş kalem açılmaz.** İmleç üç aday veriyordu; ikisinin kendi kararı
+*"önce gerçek oyuncu yükü"* ve *"30 gün sonra"* diyordu. Karar kayıtlarını okuyup onları
+AÇMADIM ([[feedback_karar_kaydi_once]]). Bir hattın "sıradaki" olması, o hattın bugün
+çalışılabilir olduğu anlamına gelmez.
+
+**Üçüncü ders — bilinen tuzağı nöbeti YAZARKEN kapat.** DURUM'da aylardır yazılı bir uyarı vardı:
+*"çapraz-depo nöbetleri karşı depo yoksa sessizce yeşil"*. Yeni nöbet tam o sınıftandı. Çözüm:
+sözleşmenin bir ANLIK GÖRÜNTÜSÜ kendi depoma çekildi (her makinede koşar) + karşı depo VARSA
+bayatlık ayrıca ölçülür + başarı satırı **hangi kontrolün koştuğunu söyler**. Bir nöbet, kendi
+körlüğünü de raporlamalı ([[feedback_vakum_basari]]).
+

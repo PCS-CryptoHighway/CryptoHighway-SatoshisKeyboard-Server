@@ -4,6 +4,36 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## ㉚ — 2026-09-06 · "ilerle" → oyuncunun gördüğü "bir hata oluştu" (20.29)
+
+**Ne vardı.** Sunucu bir şey ters gittiğinde telefona kısa bir kod yolluyor; telefon o kodu tanıyıp
+sana anlaşılır bir cümle gösteriyor. Ölçtüm: sunucunun **17 kodundan 9'u** telefonda karşılıksızdı.
+Hepsi sana aynı şeyi söylüyordu: **"An error occurred."**
+
+**En pahalısı yaş kapısıydı.** Sunucu, 17 yaş altına özel bir kod eklemişti — hem de tam olarak
+*"istemci doğru cümleyi kurabilsin"* diye. Telefon o kodu hiç öğrenmemiş. Yani 17 yaşından küçük
+biri kaydolmayı denediğinde ona "yetkiniz yok" gibi yanlış bir şey görünüyordu. Bu, kayıt hunisinin
+tam ortası — yani ilk gelirin geçtiği yer.
+
+**Dokuzuncusunu benim elle saymam kaçırdı, nöbet yakaladı.** Ben "telefonun listesinde var mı?" diye
+saydım ve 8 eksik buldum. Nöbeti yazarken soruyu değiştirdim: *"peki bu kod oyuncuya bir CÜMLEYE
+çevriliyor mu?"* — ve dokuzuncusu çıktı: listede vardı ama cümlesi yoktu.
+
+**Cümleleri uydurmadım.**
+- Dört ayrı "çok hızlısın" kodu **ayrı ayrı** cümle aldı: biri ağdan, biri hesabından, biri
+  e-postandan geliyor. Hepsine tek cümle yazmak sana yanlış sebebi söylemek olurdu.
+- Bir koda hazır duran "e-posta veya şifren yanlış" cümlesini **kullanmadım**: o kod aslında
+  "oturumun/yetkin doğrulanamadı" demek. Şifreni suçlamak yalan olurdu.
+- Yaş kapısının cümlesi **zaten yazılıydı** (⑧'de); sadece koda ulaşamıyordu — bağladım.
+
+**Bir de kendi bilinen tuzağımı kapattım.** Bu nöbet iki depoyu karşılaştırıyor ve defterde yazılı
+bir uyarı vardı: *"karşı depo yoksa nöbet sessizce yeşil yanar."* Bu yüzden sunucunun kod listesinin
+bir kopyasını telefon deposuna koydum: nöbet her makinede çalışıyor, sunucu deposu varsa ayrıca
+kopyanın bayatlayıp bayatlamadığını ölçüyor — ve hangi kontrolün koştuğunu **açıkça yazıyor**.
+
+**Telefonda:** build **306**. Denemek istersen: 17 yaşından küçük bir doğum tarihiyle kaydolmayı
+dene — artık yaş cümlesini görmelisin.
+
 ## ㉙ — 2026-09-06 · "ilerle" → bir "ilk"in iki kez söylenmesi (20.48)
 
 **Ne vardı.** Oyun sana iki kez, çok özel bir cümle kuruyor: **"THE FIRST FALL"** (ilk düşüşün) ve
