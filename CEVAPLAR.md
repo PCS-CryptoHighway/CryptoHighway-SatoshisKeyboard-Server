@@ -4,6 +4,42 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## ㉘ — 2026-09-06 · "bende bekleyenleri sen yapabilir misin?" — üçünün cevabı, ölçümle
+
+Üçünü tek tek ölçtüm. Tahmin etmedim.
+
+### 1) Telefonun çökme kayıtları (20.25) — **BENİM ELİMDEYMİŞ, YAPTIM**
+Bu kalem sana "ekranı açık tut" diye yazılmıştı. Ölçtüm: telefon zaten erişilebilir ve
+şifre istemiyor. Ekranı açık tutmana gerek yokmuş — **26 çökme kaydını çektim**.
+
+**Ve içinden gerçek bir çökme çıktı.** 21 çökmenin:
+- **13'ü** benim koyduğum bir geliştirici nöbetiydi — o kod sadece geliştirme sürümünde
+  derleniyor, **oyuncunun telefonunda olamaz**. Yani "13 çökme" diye duran kalem, aslında
+  oyuncu çökmesi değilmiş.
+- **8'i** gerçek bir hataydı: canlı bağlantının "hayatta mısın?" sinyali (ping) bazen iki kez
+  cevap alıyor ve oyun bu durumda **kendini öldürüyordu**. Bunun **2'si senin dağıttığın
+  gerçek sürümde** oldu — yani bir oyuncunun oturumu böyle bitmiş.
+
+Düzelttim; hem o yeri hem de aynı şekle sahip diğer üç yeri (Apple ile giriş, Firebase
+kimliği). Bir daha aynı şekilde bir kod yazılırsa nöbet kırmızı yanıyor. **Build 304'te.**
+
+### 2) Apple ile giriş anahtarı (18.10) — **SENDE KALMAK ZORUNDA**
+Bunun için Apple'ın geliştirici sitesinde bir anahtar üretmek gerekiyor ve o kapı senin Apple
+kimliğin + telefonuna gelen doğrulama koduyla açılıyor. Benim elimdeki App Store anahtarı bu işi
+yapamıyor (o başka bir kapı). Adım adım reçete zaten `READER_RUNBOOK.md` §5'te duruyor;
+anahtarı ürettiğin an gerisini ben bağlarım. Bana tek kelime yeter: **"girdim"**.
+
+### 3) İlk gerçek hedef/stop tetiklemesi (20.15) — **SENİN TEK CÜMLEN LAZIM**
+Mekanizma canlıda kurulu ama bugüne kadar hiç kimse kullanmamış (673 pozisyonun 0'ı).
+Kanıt için canlıda gerçek bir pozisyonun hedefe değmesi lazım. Bunu **ben de yapabilirim** ama
+canlı veriye yazmak demek ve senin açık onayın olmadan yapmam. İki yol var:
+- **(a)** Sen telefonda bir pozisyona yakın bir hedef koyarsın, ben ölçerim.
+- **(b)** Bana "canlıda test hesabıyla dene" dersin, ben açar, tetikler ve ölçerim.
+
+Hangisini istersen. Söylemezsen bu kalem bekler; kendi başıma canlıya yazmam.
+
+**Telefonda:** build **304**.
+
 ## ㉗ — 2026-09-06 · "ilerle" → aynı fişin iki kez düşmesi (20.34)
 
 **Şüphe neydi.** Her odak turunun sonunda sunucuya bir "tur bitti" fişi gidiyor. Defterde

@@ -911,3 +911,28 @@ kuruyordu ama `CREATE UNIQUE INDEX`in çıkış kodunu OKUMUYORDU. Index yokken 
 satır geri kurmayı düşürdü; M0 sessizce kırmızıya döndü ve bir an "düzeltme kayboldu" gibi
 göründü. [[feedback_vakum_basari]]: **durumu geri alan her adım, geri aldığını DOĞRULAMALI.**
 
+### §3.32 — "READER-EL" bir SINIFLANDIRMADIR; ölçülmeden yazılırsa iş orada durur (㉘ · 20.25)
+
+20.25 dün *"READER-EL — telefonun ekranı açık kalsın ki kayıtlar çekilebilsin"* diye kapatılmıştı;
+gerekçe `CoreDeviceError 1011` (uyuyan cihaz). Bugün Reader *"bende bekleyenleri sen yapabilir
+misin?"* diye sordu ve ben tahmin etmek yerine ÖLÇTÜM: `devicectl list devices` → *available
+(paired)*, `info lockState` → `passcodeRequired: false`. Tünel kuruldu, **26 `.ips` indi**.
+Yani kalem bir gün boyunca yanlış rafta durdu ve İÇİNDEN CANLI BİR ÇÖKME ÇIKTI.
+
+Yetki testinin birinci sorusu (*"Apple/Play/GitHub hesabında el mi gerekiyor?"*) bir ÖLÇÜM
+sorusudur, bir tahmin değil. Bir kalemi READER-EL'e koymadan önce o soruyu **komutla** cevapla:
+erişimi dene, hatayı oku, sınıfı ondan sonra yaz. Aksi hâlde "Reader'ın elinde" rafı, ölçülmemiş
+işlerin çöp kutusuna dönüşür.
+
+**İkinci ders — bir sayı iki kusuru saklayabilir.** ⑭ "13 SIGTRAP" demişti. Kayıtlar gelince 21
+oldu ve İKİ ayrı yere ayrıldı: 13'ü `#if DEBUG` içindeki bir geliştirici nöbeti (oyuncuda ASLA
+olamaz), 8'i `sendPing`de çift resume (2'si RELEASE = gerçek oyuncu çökmesi). MetricKit özeti
+çerçeve taşımadığı için ikincisi görünmüyordu. ⇒ Bir çökme sayısını "şu kadar çökme var" diye
+okumak, [[feedback_ham_sayi_yaniltir]]'ın en pahalı hâli: bir kusur DEBUG gürültüsü diye
+küçümsenirken diğeri oyuncunun oturumunu bitiriyordu.
+
+**Üçüncü ders — nöbet kodu kendine uydurttu.** `TekAtisDevami`yi önce delegenin İÇİNDE kuruyordum;
+nöbet iki çağrı yerini "sarmalanmamış" diye kırmızı yaktı. Kural haklıydı: sarmalayıcı
+continuation'ın DOĞDUĞU yerde kurulmazsa, gelecekteki bir çağrı yeri çıplak kalır ve nöbet bunu
+göremez. Kodu kurala uydurdum, kuralı koda değil.
+
