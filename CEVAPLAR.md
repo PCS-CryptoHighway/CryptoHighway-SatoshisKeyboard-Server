@@ -4,6 +4,39 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## ㉙ — 2026-09-06 · "ilerle" → bir "ilk"in iki kez söylenmesi (20.48)
+
+**Ne vardı.** Oyun sana iki kez, çok özel bir cümle kuruyor: **"THE FIRST FALL"** (ilk düşüşün) ve
+**"THE FIRST EDGE"** (ilk gerçek üstünlüğün). Bu cümlelerin "oldu mu?" işareti **telefonun
+hafızasındaydı**. Uygulamayı silip kurarsan ya da ikinci cihazdan girersen oyun sana aynı cümleyi
+**ikinci kez** söylüyordu. Bir "ilk" iki kez söylenirse o cümle yalan olur — ve bu oyunun tek gerçek
+vaadi.
+
+**Bu kalem bilerek kapalıydı ve bugün kendi kuralıyla açıldı.** 22 Ağustos'ta şöyle karar verilmişti:
+*"bunu düzeltmek için sunucuda kalıcı bir yer lazım, o yer yok, yarım yapmak hiç yapmamaktan kötü."*
+Geçen turda (㉖) o yer indi. Yani kararın koşulu değişti — kalemi ben açmadım, kendi kuralı açtı.
+
+**Ne indi.**
+- İki tören artık **hesabında** işaretleniyor, telefonunda değil. İşaret yalnız ileri gider; geri
+  alınamaz.
+- "İlk düşüş" kararını artık **sunucu** veriyor: gerçek bir likidasyon kapanışında yazılıyor. Burada
+  eşik yok, olay tartışmasız.
+- "İlk üstünlük" kararı telefonda kalıyor, çünkü onun ölçüsü (%50'lik kâr eşiği) bir **görüntü**
+  ayarı ve sunucuya kopyalamak aynı gerçeğin iki kopyası olurdu. Bunu gizlemedim, deftere yazdım.
+- **Tören yine telefondaki işareti okuyor** — internet yokken ilk düşüşünü yaşarsan tören susmasın
+  diye. Sunucu sadece tohumluyor.
+- Kutlamanın kendisi (süresi, şiddeti, sesi, rengi) **hiç değişmedi**.
+
+**Ayrı bir tablo açmadım.** Eski karar "şu adda bir tablo kur" diyordu; bugün aynı garantiyi geçen
+turda kurduğum defter veriyor. İkinci bir tablo açmak, bu deponun daha önce üç kez bedelini ödediği
+"aynı gerçeğin iki kopyası" hatası olurdu. Gerekçeyi mührün içine yazdım; mührü silmedim, damgaladım.
+
+**Kendi kapımı iki kez düzelttim.** Beş sağlama testinden ikisi önce "yeşil" kaldı — yani kuralım
+kusuru göremiyordu. Biri yeni bir kural doğurdu ("tören oynadığı an sunucuya bildir"), diğeri
+"yakınlık" ölçen zayıf bir kuralı gerçek blok kontrolüne çevirtti.
+
+**Telefonda:** build **305**.
+
 ## ㉘ — 2026-09-06 · "bende bekleyenleri sen yapabilir misin?" — üçünün cevabı, ölçümle
 
 Üçünü tek tek ölçtüm. Tahmin etmedim.

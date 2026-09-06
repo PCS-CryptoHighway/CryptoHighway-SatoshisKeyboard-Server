@@ -936,3 +936,23 @@ nöbet iki çağrı yerini "sarmalanmamış" diye kırmızı yaktı. Kural hakl�
 continuation'ın DOĞDUĞU yerde kurulmazsa, gelecekteki bir çağrı yeri çıplak kalır ve nöbet bunu
 göremez. Kodu kurala uydurdum, kuralı koda değil.
 
+### §3.33 — Mühür kendi koşuluyla açılır; biçimi değişebilir, garantisi değişemez (㉙ · 20.48)
+
+08-22 mührü halkayı kurmamıştı ve gerekçesi ÖLÇÜLMÜŞTÜ: *"sunucuda kullanıcı-başına monotonik bir
+karşılık YOK"*. ㉖'da o karşılık indi. Yani kalemi ben "yeniden açmadım" — **mührün kendi ön koşulu
+sağlandı**. Bir mühürle karşılaşınca sorulacak ilk soru "buna dokunabilir miyim?" değil,
+**"kaldırma koşulu ne ve bugün sağlanıyor mu?"**dur ([[feedback_karar_kaydi_once]]).
+
+**İkinci ders — mührün BİÇİMİ ile GARANTİSİ ayrı şeylerdir.** Metin halkayı `model UserRingState` +
+`deepestIndex` diye adlandırıyordu; o, o günün hayal ettiği biçimdi. Garantisi ise üç maddeydi
+(kullanıcı-başına teklik · monotonik yazım · sunucu-üretimi geçiş anı). Bugün aynı garantiyi genel
+defter veriyor. Adı harfiyen uygulamak İKİNCİ bir monotonik tablo demekti — bu deponun üç ayrı
+yerde ödediği "aynı gerçeğin iki kopyası" kusuru. ⇒ Mühre uyarken **hangi kelimenin sözleşme,
+hangisinin o günkü hayal olduğunu** ayır; ve kararı mührün içine yaz ki sonraki el tartışmasın.
+
+**Üçüncü ders — mutasyon iki kez kuralımı düzeltti (yeşil kalmak bir hediyedir).**
+· MC3 (töreni oynadığı an bildirmeyi sök) yeşil kaldı: hiçbir kural onu çivilemiyordu → kural 8 doğdu.
+· MC5 (sunucu yazımını `LIQUIDATION` dalının dışına taşı) yeşil kaldı: kuralım **mesafe** ölçüyordu
+  (`j - i < 1500`) ve bitişik bir `if (false)` bloğu kapıyı geçti → kural parantez dengesiyle dal
+  gövdesi çıkarmaya çevrildi. **Yakınlık bir kapsam ölçüsü değildir**; blok sınırı ölçülür.
+
