@@ -830,3 +830,34 @@ sadeleştirirdi ama tur KAPALIYKEN de her kaydırma karesinde overlay'i uyandır
 tur kapalı + aynı fırtına → 322 güncelleme, 0 yayın, iki hâl aynı. Sadeleştirme bir regresyon
 olurdu ve yalnız ölçüm bunu gösterdi.
 
+### §3.29 — Elle yazdığım kapsam %32 eksikti; mekanizma yakaladı (㉕ · 20.33)
+
+Kalem "rekor anahtarı cihaza bağlı" diyordu. Ben kaynağı taradım, **61 anahtar** sınıflandırdım ve
+listeyi doğru sandım. Sonra nöbeti yazdım — nöbet aynı kaynağı KENDİ tarayınca **32 anahtar daha**
+çıktı (`ordersHomecoming*` · `patronTenure*` · `vipReign*` · `achievement.unlocked.*` · `fx.*` ·
+`reviewPrompt.*` …). Yani elle yaptığım tarama üçte bir eksikti ve ben bunu FARK ETMEDEN
+"kapsam bu" diyecektim.
+
+Bu, [[feedback_hatirlamak_mekanizma_degil]]'in üçüncü kanıtı: kapsam elle yazılmaz, DESENDEN
+türetilir. Nöbeti "listem doğru mu" diye değil, **"listede olmayan bir anahtar var mı"** diye
+yazmak farkı yarattı — ilki listeyi doğrular, ikincisi listeyi ÜRETTİRİR.
+
+**İkinci ders — mühürlü nöbet kusuru zaten yazmıştı.** `ilk_iddia_capasi_guard` (08-22) başlığında
+kusurun B şıkkını birebir tarif ediyordu: *"aynı cihazda ikinci hesap (bu depoda çıkışta bu iki
+anahtarı silen tek satır yok) → GERÇEKTEN ilk düşüşünü yaşayan oyuncu töreni HİÇ görmez."*
+Bir ay önce yazılmış, bilinerek açık bırakılmış ve unutulmuş bir kusur, bugün başka bir kalemden
+geldiğimde beni bekliyordu. ⇒ Yeni bir kaleme girerken o alanın MÜHÜRLERİ okunur; mühür yalnız
+"dokunma" demez, bazen "burada ne olduğunu ben zaten ölçtüm" der.
+
+**Üçüncü ders — muafiyet bir af değil bir çivi olabilir.** Kayıt dosyam iki mühürlü anahtarı
+NAMEN taşımak zorundaydı (sınıflandırma için) ve nöbet haklı olarak kırmızı yandı. Kapsamı
+genişletmenin iki yolu vardı: dosyaya blanket muafiyet ([[feedback_muhur_kapsami_tiptir]]'in
+yasakladığı af) ya da DARALTILMIŞ muafiyet: "bu dosyada yalnız sınıflandırma listesinde geçebilir
+VE HESAP kapsamında olmak zorunda". İkincisini seçtim — muafiyet, düzeltmenin sessizce geri
+alınmasını engelleyen bir kilide dönüştü (MH8/MH9 bunu kanıtlıyor).
+
+**Dördüncü ders — silme anını yanlış seçmek düzeltmeyi kusura çevirir.** İlk içgüdü "çıkışta sil"
+demekti. Ölçüm durdurdu: çıkıp aynı hesabına dönen oyuncu rekorunu kaybederdi. Doğru an uid
+DEĞİŞİMİ; ve `linkWithCredential`in uid'i KORUDUĞUNU doğrulamadan bu karar verilemezdi (misafir
+bağlanınca ilerlemesi silinirdi). Bir düzeltmenin TETİKLEYİCİSİ, düzeltmenin kendisi kadar ölçüm ister.
+

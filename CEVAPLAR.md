@@ -4,6 +4,42 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## ㉕ — 2026-09-06 · "ilerle" → rekorun telefonda değil hesapta durması (20.33)
+
+**Ne vardı.** Senin tüm-zamanlar zincir rekorun telefonun hafızasında duruyordu, hesabında değil.
+Uygulamada "hesap değiştir" düğmesi VAR. Yani aynı telefonda ikinci bir hesaba geçen biri —
+senin rekorunu, **kuşandığın doktrini**, streak kilometre taşlarını, TME defterini, rekor
+kütüğünü, açtığın başarımları kendi başarısı gibi görüyordu. Ters yönü daha da kötüydü: gerçekten
+ilk zincirini kuran yeni oyuncu, başkasının 51 milyarlık rekorunu görüp kendi ilkini bir hiç
+sanıyordu — ve öğretici turlar "görüldü" işaretli geldiği için hiçbirini görmüyordu.
+
+**Kalem tek bir şey sanıyordu, otuz iki tanesi daha çıktı.** Deftere "rekor anahtarı" diye tek
+kalem yazılmıştı. Ben elle taradım, 61 anahtar sınıflandırdım. Sonra nöbeti yazdım ve nöbet
+kodun tamamını taradı: **32 anahtar daha** buldu (Orders kolektif ilerlemesi, VIP saltanatı,
+abonelik kıdemi, kervan defteri, başarım kilitleri…). Ders: kapsamı elle hatırlamak bir mekanizma
+değildir — bundan sonra **yeni bir anahtar ekleyen onu sınıflandırmak zorunda**, yoksa nöbet
+kırmızı yanıyor.
+
+**Ne zaman siliniyor.** Çıkışta DEĞİL — **hesap değiştiğinde**. Yani çıkıp aynı hesabına dönersen
+rekorun yerinde. Misafirken oynayıp sonra hesap açarsan (bağlama) hiçbir şey silinmiyor, çünkü
+o senin aynı hesabın. Ve bu sürüme yükselirken de hiçbir şey silinmiyor.
+
+**Paraya dokunan yeri.** Bir anahtar ASLA silinmiyor: ödeme yapıldı ama ürün henüz teslim
+edilmedi durumunu taşıyan kayıt. Silinseydi "oyuncu ödedi, ürünü almadı" doğardı. Aynı şekilde
+gönderilmemiş ölçüm kuyrukları da korunuyor. Puanlama istemi sayacı da telefonda kalıyor —
+o Apple'ın cihaz başına sınırı, sıfırlansaydı gerçek bir insana üst üste istem giderdi.
+
+**Ölçemediğim şey (dürüst).** "Bu gerçekte kaç cihazda oldu?" sorusunu bugünkü kayıtlarla
+cevaplayamadım: telemetri satırlarında hesap kimliği yok (21.947 satırın 64'ünde var, o 64'ünde
+de cihaz kimliği yok). Uydurma sayı yazmadım; bunun yerine sayacı KOYDUM — bundan sonra her
+hesap değişimi sayılıyor (hangi hesap olduğu gönderilmiyor, yalnız kaç kayıt silindiği).
+
+**Hâlâ açık olan.** Rekor sunucuda tutulmuyor. Yani telefonunu değiştirirsen ya da uygulamayı
+silip kurarsan rekorun gelmiyor. Bunu ayrı bir kalem olarak açtım (20.46) — sunucuya kullanıcı
+başına "tüm-zamanlar en yüksek" alanı gerekiyor.
+
+**Telefonda:** build **301**.
+
 ## ㉔ — 2026-09-06 · "ilerle" → öğretici tur açıkken oyunun takılması (20.43)
 
 **Ne vardı.** Bir ekranın öğretici turu (spotlight) açıkken, ışığın hangi tuşun üstünde duracağı
