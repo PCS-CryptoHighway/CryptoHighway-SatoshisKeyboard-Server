@@ -4,6 +4,58 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## YEDİ YASADAN BİRİ ÇIPLAKMIŞ: "SKOR SATIN ALINAMAZ" (2026-09-06, ㊴)
+
+**Kalem dördüncü kez bayat çıktı.** Defterdeki üç iş (Forge %100 · maliyet ölçeği · Paragon
+erimesi) çoktan çivilenmiş. O yüzden asıl soruyu sordum:
+
+> **Para etiğinin yedi maddesinden kaçının gerçek bir nöbeti var?**
+
+Ve hit'leri saymakla yetinmedim — **her birini açıp baktım**, çünkü bir dosyada "whale" kelimesinin
+geçmesi o yasanın korunduğu anlamına gelmiyor. Sonuç:
+
+| Yasa | Durum |
+|---|---|
+| P1X satılmaz | ✅ nöbeti var |
+| Loot box / gacha yok | ✅ |
+| Forge %100 garantili | ✅ |
+| Sahte kıtlık yok | ✅ (geçen tur indi) |
+| Whale-avı yok | ⚠ **kısmi** — bulduğum hitlerin çoğu segment testiydi, yasa nöbeti değil |
+| Pay-to-win imkânsız | ⚠ **kısmi** — biri gerçek (VIP), biri sadece bir **yorum** satırıydı |
+| **Skor satın alınamaz** | 🔴 **hiç nöbeti yoktu** |
+
+**Ve o yedincisi oyunun kalbi.** Sıralamaya yazılan skor bugün doğru çalışıyor: Omegatsu fazında
+attığın **çiğ parmak vuruşu** sayılıyor, hiçbir çarpan uygulanmıyor — item de, streak de, pasif de
+skora değil combo'ya ve P1X'e gidiyor.
+
+**Ama bunu hiçbir şey korumuyordu.** Biri bir gün o tek satıra çarpanı eklese, **sıralama satın
+alınabilir hâle gelirdi ve tek bir test bile kırılmazdı.** Bir yasanın tesadüfen sağlanması,
+korunduğu anlamına gelmez.
+
+**Ne indi:** gerçek Redis'e karşı koşan bir nöbet. İki oyuncu, aynı sayıda vuruş:
+- **sade oyuncu** — hiçbir avantajı yok
+- **en zengin oyuncu** — FIRE item, Omegatsu pasifi, 730 gün streak, PRISM L11010, ×50 item çarpanı
+
+**Skorları aynı.** Ayrıca nöbet, avantajların gerçekten çalıştığını da kanıtlıyor (zenginin combo'su
+büyük) — yoksa "her şey sıfır" diye yeşil kalan sahte bir kanıt olurdu.
+
+⚠ **Ve bu test ilk yazımda beni yakaladı.** "Skor her vuruşta +1" diye varsaymıştım; sade oyuncunun
+skoru 0 çıktı. **Kod haklıydı, benim varsayımım yanlıştı** — skor faza bağlıymış. Testi gerçek
+kurala göre yeniden yazdım ve kapsamı da çiviledim (faz dışında en zengin oyuncu bile skor
+üretemiyor).
+
+**LFA mekaniğine dokunmadım** — tek bir formül, eşik ya da tap yolu değişmedi. Bu tur sadece
+bekçiyi koydu.
+
+Kapılar: 6 iddia · LFA'nın tamamı **14 süit / 91 test** · **4 mutasyonun 4'ü kırmızı**.
+**Deploy yapmadım ve bu bilinçli:** kaynak kodu değişmedi, canlıya aynı şeyi yeniden yollamak
+gereksiz bir yeniden başlatma olurdu. Nöbet bir sonraki gerçek deploy'un kapısında koşacak.
+
+**Açık bıraktığım şey de yazılı:** whale-avı ve pay-to-win nöbetleri hâlâ dar kapsamlı — katalogdaki
+*her* ürün için "bu güç satıyor mu" diye soran bir bekçi yok. Onu yeni bir kalem olarak açtım.
+
+---
+
 ## BİR ALARM VARDI — AMA BİR İSİMLENDİRME ALIŞKANLIĞINA YASLANIYORDU (2026-09-06, ㊳)
 
 **Kalem yine bayattı, bunu ölçerek yazıyorum.** Defterde *"sezon premium paketi yetim kalırsa

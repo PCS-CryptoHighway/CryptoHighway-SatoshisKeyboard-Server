@@ -1220,3 +1220,33 @@ genişletirken, genişlemenin kimi yanlışlıkla suçladığını ölçmek, kur
   yeni iddia hiç koşmamış olacaktı ve ben "M0 yeşil" diyecektim.
 - Mutasyonlardan biri **derlenmedi** (TS18047) ⇒ kanıt değildi. Derlenen biçimiyle tekrarlandı ve
   ancak o zaman kırmızı sayıldı ([[feedback_vakum_basari]] · *derlenmeyen mutasyon kanıt değildir*).
+
+### §3.42 — Tesadüfen doğru olan bir yasa, korunuyor değildir (㊴ · 20.11)
+
+20.11'in üç alt-iddiası da bayattı — üst üste dördüncü kez. O yüzden kalemi "damgala ve geç"
+yerine, kalemin ADLANDIRDIĞI SINIFA sordum: *para etiğinin yedi maddesinden kaçının nöbeti var?*
+
+Ve hit saymadım, **sınıflandırdım** — çünkü bir dosyada "whale" ya da "pay-to-win" kelimesinin
+geçmesi, o yasanın sınandığı anlamına gelmiyor. Ölçüm: `offer-rail`deki hitler bir SEGMENT testiydi
+(hatta yasanın konusu bile değil), `clash/motor`daki hit bir YORUMDU. Geriye 4 tam, 2 kısmi ve
+**1 çıplak** yasa kaldı: *skor satın alınamaz*.
+
+**Ve çıplak yasa, koda karşı DOĞRUYDU.** `scoreBN += 1n` — tek artış, çarpansız; kodun kendi yorumu
+kuralı yazmış bile. Yani "bug yok". Ama nöbet de yok: o tek satır bir gün `+= modifiedComboBN`
+olsaydı sıralama satın alınabilir hâle gelir ve **tek bir test bile kırılmazdı**.
+
+**Kural:** "bugün doğru" ile "yarın da doğru kalacak" arasındaki fark bir NÖBETTİR. Bir yasanın
+kod tarafından tesadüfen sağlanması, onun korunduğu anlamına gelmez — ve en tehlikeli yasa, hem
+doğru hem çıplak olandır: kimse ona bakmaz, çünkü hiç kırmızı yanmamıştır. *Kalem ararken "hangi
+kusur var" kadar önemli soru şudur: **hangi doğru şeyin bekçisi yok?***
+
+**İkinci ders — testim beni yakaladı ve bu iyi bir gün demektir.** İlk yazımda "skor her vuruşta
++1" varsaydım; sade oyuncunun skoru 0 çıktı. Bir an "kusur buldum" diye sevinecektim; baktım, skor
+FAZA bağlıymış ve kod haklıymış. **Yanlış olan varsayımdı.** Testi gerçek kurala göre yeniden
+yazmak, kalemi zayıflatmadı — tersine kapsamı büyüttü (faz dışında en zengin oyuncu bile skor
+üretemiyor, bu da artık çivili). *Ölçüm aracının seni çürütmesi, aracın çalıştığının kanıtıdır.*
+
+**Üçüncü — deploy etmemek de bir karar ve gerekçesi yazılır.** Bu tur kaynak kodunu DEĞİŞTİRMEDİ,
+yalnız nöbet ekledi. Canlıya aynı `dist`i yeniden yollamak gereksiz bir yeniden başlatmadır; nöbet
+bir sonraki gerçek deploy'un kapısında koşar. Her turun sonunda refleksle deploy etmek, "değişiklik
+yok" bilgisini de siler.
