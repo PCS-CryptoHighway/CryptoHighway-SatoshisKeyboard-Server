@@ -310,6 +310,51 @@ function mesajButcesindenDus(ws: AuthedSocket, tur: string, userId: string): boo
 let wsSunucusuKuruldu = false;
 
 /** Şu an açık olan kimliği doğrulanmış soket sayısı. 0 GEÇERLİ bir ölçümdür. */
+/**
+ * 20.37 — SOKET KAPANIŞINDA PAYLAŞILAN DEFTER TEMİZLİĞİ.
+ *
+ * `kendiSoketiydi=false` (yani bu soket YENİ bir bağlantıyla değiştirilmişti)
+ * ise HİÇBİR ŞEY silinmez: silinseydi CANLI oturum çevrimiçi kümesinden düşer
+ * ve `lfa-decay.worker` onu taramazdı (boşta combo decay + ateş ömrü durur).
+ * @returns temizlik yapıldı mı (ölçülebilsin diye; sessiz dal yok)
+ */
+export async function kapanistaTemizle(
+  userId: string,
+  kendiSoketiydi: boolean,
+  istemci: { sRem: (k: string, m: string) => Promise<unknown>; del: (k: string) => Promise<unknown> } = publisher,
+): Promise<boolean> {
+  if (!kendiSoketiydi) return false;
+  try {
+    await istemci.sRem(REDIS_ONLINE_SET, userId);
+  } catch {}
+  try {
+    await istemci.del(`${REDIS_WATCH_PREFIX}${userId}`);
+  } catch {}
+  try {
+    await istemci.sRem('ws:subs:pcs', userId);
+  } catch {}
+  return true;
+}
+
+/**
+ * 20.37 — AÇILIŞTA HAYALET TEMİZLİĞİ. Ölçüldü (prod, 2026-09-06):
+ * `ws:online_users` = 1 üye iken canlı WS bağlantısı = 0. Süreç yeniden
+ * başlarken (deploy/çökme) soketler `close` işleyicisi koşmadan ölür ve üye
+ * kümede KALIR; decay worker o hayaleti 500 ms'de bir tarar, gerçek kimseyi
+ * kaçırmaz ama küme "kim çevrimiçi" sorusuna YANLIŞ cevap verir.
+ * Açılışta hiçbir soket YOKTUR ⇒ küme boş olmalıdır.
+ * ⚠ Tek WS süreci varsayımı AÇIK: `wsSunucusuKurulduMu()` tek kurulum çiviler;
+ * ikinci bir WS süreci eklenirse bu satır yeniden tartılmalıdır.
+ */
+export async function cevrimiciKumesiniSifirla(
+  istemci: { del: (k: string) => Promise<unknown> } = publisher,
+): Promise<void> {
+  try {
+    await istemci.del(REDIS_ONLINE_SET);
+    await istemci.del('ws:subs:pcs');
+  } catch {}
+}
+
 export function aktifBaglantiSayisi(): number {
   return clients.size;
 }
@@ -322,6 +367,9 @@ export function wsSunucusuKurulduMu(): boolean {
 export function initWebSocketServer(wss: WebSocketServer) {
   wsSunucusuKuruldu = true;
   logger.info('WS init: starting Online/Positions server');
+  // 20.37 — açılışta hiçbir soket yoktur; kümede kalan üye HAYALETTİR
+  // (süreç `close` işleyicileri koşmadan ölmüştür). Ölçüldü: küme 1, canlı 0.
+  void cevrimiciKumesiniSifirla();
   // 2026-05-02 — Eski 5sn snapshot broadcast `startMarketPricePush()`
   // kaldırıldı. Saliesine fanout `MARKET_PRICE_UPDATE_CHANNEL` Redis Pub/Sub
   // subscriber'ı ile yapılıyor (initializeRedisSubscriptionsForWs).
@@ -403,7 +451,8 @@ export function initWebSocketServer(wss: WebSocketServer) {
       }
       // Sadece kendi bağlantısıysa sil — yeni bağlantı override etmiş olabilir
       const current = clients.get(userId);
-      if (current && current.ws === ws) {
+      const kendiSoketiydi = !!current && current.ws === ws;
+      if (kendiSoketiydi) {
         clients.delete(userId);
         // ⚠ Chat jeton kovası da bırakılır: sonsuz büyüyen bir Map sızıntıdır
         // ve bu deponun kayıtlı sınıfı (presence yayınının O(N²) kaydı aynı
@@ -413,15 +462,18 @@ export function initWebSocketServer(wss: WebSocketServer) {
       } else {
         logger.info(`WS old connection closed: ${userId} (replaced)`);
       }
-      try {
-        await publisher.sRem(REDIS_ONLINE_SET, userId);
-      } catch {}
-      try {
-        await publisher.del(`${REDIS_WATCH_PREFIX}${userId}`);
-      } catch {}
-      try {
-        await publisher.sRem('ws:subs:pcs', userId);
-      } catch {}
+      // ═══ 20.37 — KAPANAN SOKET, PAYLAŞILAN DEFTERİ SİLEMEZ ════════════
+      // ⑲'un iOS'ta kapattığı yarışın SUNUCU İKİZİ. Üstteki `clients` kapısı
+      // kimliği ZATEN soruyordu ("old connection closed (replaced)" diye
+      // logluyor da) ama aşağıdaki üç Redis temizliği KOŞULSUZDU:
+      // aynı kullanıcı ikinci bir cihazdan/yeniden bağlanınca sıra şu olur —
+      //   1) YENİ soket `sAdd(online, uid)`   → kümede
+      //   2) ESKİ soket close(4000) → `sRem(online, uid)` → **CANLI oturum düşer**
+      // Sonuç ölçüldü: `lfa-decay.worker` kümeyi 500 ms'de bir tarıyor
+      // (`sMembers('ws:online_users')`) ⇒ o oturum boyunca boşta combo decay ve
+      // ateş yükü ömrü HİÇ işlemiyor. Prod: bir pencerede 61 "replaced"/153 bağlantı.
+      // ⚠ LFA mekaniği DONUK: decay formülü/eşiği değişmedi; bu bir DEFTER hatası.
+      await kapanistaTemizle(userId, kendiSoketiydi);
       broadcastOnlineCount();
     });
 
