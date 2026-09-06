@@ -3856,3 +3856,29 @@ CREATE UNIQUE INDEX "ActiveMission_mission_tek_acik_pozisyon"
 CREATE UNIQUE INDEX "Refund_purchase_tek_yururlukte"
   ON "Refund" ("purchaseId")
   WHERE "reversedAt" IS NULL;
+
+-- ═══ UserRecord (20.46 · 2026-09-06) ═════════════════════════════════════
+-- Kullanıcı başına MONOTONİK yüksek-su işareti. Oyuncunun tüm-zamanlar rekoru
+-- 20.33'e kadar YALNIZ telefonda duruyordu; telefon değişince kayboluyordu.
+-- ⚠ M-2 SÖZLEŞMESİ: şemaya giren her model TABANA da girer, yoksa "sıfırdan
+-- kurulabilir" iddiası sessizce yalan olur (`tests/ops/kurulum-tabani.test.ts`).
+-- Artımlı göç (`20260906140000_user_record`) MEVCUT veritabanları içindir ve
+-- `IF NOT EXISTS` ile yazılmıştır: taze zincirde burada doğar, orada no-op olur.
+CREATE TABLE "UserRecord" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "key" TEXT NOT NULL,
+    "value" DECIMAL(40,0) NOT NULL,
+    "source" TEXT NOT NULL DEFAULT 'server',
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "UserRecord_pkey" PRIMARY KEY ("id")
+);
+
+CREATE INDEX "UserRecord_key_value_idx" ON "UserRecord"("key", "value");
+
+CREATE UNIQUE INDEX "UserRecord_userId_key_key" ON "UserRecord"("userId", "key");
+
+ALTER TABLE "UserRecord" ADD CONSTRAINT "UserRecord_userId_fkey"
+  FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
