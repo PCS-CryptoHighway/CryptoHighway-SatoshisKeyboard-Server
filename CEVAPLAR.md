@@ -4,6 +4,51 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## OYUNA "SHORT" AÇTIN, TELEFONUN "LONG" DEDİ — 36 KEZ (2026-09-06, ㊱)
+
+**Kusur.** Bir pozisyon açtığında ya da emrin dolduğunda telefonuna bir bildirim düşüyor.
+O bildirimdeki **yön kelimesi tersti.** Kartta "Short" yazan pozisyon için bildirim "Long"
+diyordu — aynı işlem, iki zıt kelime.
+
+**Para hep doğruydu.** Kâr/zarar hesabı bu kelimeyi hiç okumuyor; matematiğin kendi kaydı ayrı
+tutuluyor. Yanlış olan, senin **tek okuduğun** şeydi.
+
+**Kaç kez oldu:** sunucu kayıtlarını saydım — **36 bildirim** bu ters kelimeyle gönderilmiş
+(35'i "pozisyon açıldı", 1'i "emir doldu"). Son ikisi **bugün 17:32 ve 17:33'te**:
+*"Your BTCUSD SHORT position is open"* — oysa o pozisyon aslında LONG'du ve uygulamanın kartı
+"Long" diyordu.
+
+**Neden bu kadar sürdü — ve neden dokunmadan önce durdum.** Kodun içinde bu satırın başında
+**mühürlü bir gerekçe** vardı: *"bildirim metni, sahadaki uygulamanın kartında yazan kelimeyle
+tutarlı olmak zorunda."* Bu doğru bir kuraldı. Ama **ön koşulu 28 Nisan'da değişmiş**: o tarihte
+uygulamaya yeni bir yön sözlüğü indi ve kart artık doğru kelimeyi yazıyor. Yani mühür,
+**korumak için yazıldığı tutarlılığı kendi eliyle bozar hâle gelmiş.** Gerekçeyi silmedim —
+üstüne ölçümü damgaladım.
+
+**Ve kalem eksikti.** Deftere *"emir doldu bildirimi"* diye yazılmıştı. Ölçünce **ikincisi** çıktı:
+"pozisyon açıldı" bildirimi daha da hamı basıyordu — telin ham kelimesini. O ikinci yer defterde
+hiç geçmiyordu, ve **asıl zarar oradaydı** (35 bildirimin hepsi ondan).
+
+Dokunmadıklarımı da ölçtüm: TP/SL ve "pozisyon kapandı" bildirimlerinde yön kelimesi zaten yok;
+pazar yerindeki "AL/SAT" bildirimleri bambaşka bir sözlük ve **doğru** yazıyor — adı benziyor diye
+onları "düzeltmedim".
+
+**Ne indi:** yön kelimesi artık matematiğin kendi tablosundan türüyor (ikinci bir tablo
+yazmadım — olsaydı bir gün yine ayrışırdı) · iki bildirim de onu kullanıyor · yön çözülemezse
+**uydurma kelime basılmıyor** ve olay sessiz de geçmiyor, hata olarak kaydediliyor.
+
+⚠ Bir sınır: **telin kendi `side` alanına dokunmadım.** Onu değiştirmek sahadaki her kurulumda
+kâr/zarar işaretini ters çevirirdi. Açtığım mühür yalnız **oyuncunun okuduğu metin**.
+
+Kapılar: 164 test · **5 mutasyonun 5'i kırmızı** · deploy 3215 test geçti · sunucu `9f77880`.
+**iPhone'da hiçbir değişiklik gerekmedi** (metin sunucuda yazılıyor) — yani yeni TestFlight
+sürümü beklemene gerek yok, bir sonraki pozisyonunda doğru kelimeyi göreceksin.
+
+Geçmiş 36 bildirimi düzeltmedim: gönderilmiş bildirim geri alınmaz, tarih de yeniden yazılmaz.
+Kanıt olarak defterde duruyor.
+
+---
+
 ## "SON 9.892 KİŞİ" YALANDI — GERÇEĞİ 9.982'YDİ (2026-09-06, ㉟)
 
 Bu kalemi "yönetici karnesindeki kullanıcı sayısı 12 fazla" diye açtım. **Küçük bir iç sayaç

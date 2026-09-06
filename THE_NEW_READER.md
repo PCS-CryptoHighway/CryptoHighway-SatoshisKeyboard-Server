@@ -1118,3 +1118,39 @@ kuralı bozduğumu sandım. Baktım — mutasyonum kilidi sayımların *hemen ö
 "kilit önce" demekti: **mutasyon ihlali hiç üretmemişti.** Doğru konuma (sayım bloğundan SONRAYA)
 taşıyınca kural kırmızı yandı. *Mutasyon yeşil kalırsa sorulacak sıfırıncı soru hep aynı: mutasyon
 gerçekten uygulandı mı, ve uygulandıysa gerçekten İHLAL mi?* ([[feedback_mutasyon_yesil_kalirsa]])
+
+### §3.39 — Bir mühür, koruduğu şeyi bozmaya başlayabilir (㊱ · 20.16)
+
+Kalem 20.16 diyordu ki *"bildirim yanlış kelimeyi basıyor"*. Kodda ise, tam o satırın başında,
+mühürlü bir gerekçe duruyordu: *"LEGACY tabloya bağlıdır — çünkü bildirim metni, sahadaki
+uygulamanın kartında gösterdiği kelimeyle tutarlı olmak zorunda; tek başına değiştirilirse
+bildirim ile kart birbirini yalanlar."*
+
+İkisi aynı anda doğru olamazdı. **Mühre dokunmadan önce mührün ÖN KOŞULUNU ölçtüm** — ve koşul
+2026-04-28'de değişmişti: iOS `SideFormatter` o tarihte indi, kartı `direction`dan yazıyor ve
+donuk `side`ı çözerken `"LONG"`u **SHORT** sayıyor. Yani mührün varsayımı ("saha legacy kelimeyi
+gösteriyor") artık yanlıştı ve mühür, **korumak için yazıldığı tutarlılığı kendi eliyle
+bozuyordu**: kart "Short", bildirim "Long".
+
+**Kural:** bir mühür bir KARARDIR ve her karar bir varsayıma yaslanır. Mühür okunduğunda sorulacak
+soru "bu karar doğru muydu" değil — **"kararın yaslandığı olgu hâlâ doğru mu"**. ㉙'da aynı şey
+olmuştu (sunucuda monotonik karşılık yoktu → ㉖'da indi → mühür kendi kuralıyla açıldı). Bu ikinci
+kez, yani artık bir desen: **mühürler ön koşullarıyla birlikte okunur.** Ve açılırken gerekçe
+SİLİNMEZ, üstüne ölçüm damgalanır — yoksa bir sonraki okuyucu kararın neden verildiğini
+kaybeder.
+
+**İkinci ders — kalem eksik olabilir, ölçüm eksik olamaz.** Defter tek bir yeri adlandırmıştı
+(`trade_order_filled`). `{{side}}` yuvalı TÜM şablonları ve gerçek göndericilerini tarayınca
+ikinci yol çıktı (`trade_position_opened`) ve **asıl zarar oradaydı**: 36 yanlış bildirimin 35'i.
+Kalemi kapatmak için kalemin yazdığını düzeltmek yetmez; **kalemin ADLANDIRDIĞI SINIFI** düzeltmek
+gerekir ([[feedback_ikiz_ekran]]).
+
+**Üçüncü — "dokunmadıklarımı da ölç."** Aynı taramada `marketplace_*` bildirimleri de `{{side}}`
+taşıyordu ama sözlükleri BUY/SELL ve doğru basıyorlardı; TP/SL ve kapanış bildirimlerinde ise yuva
+hiç yoktu. Bunları ölçmeden "benzer görünüyor" diye düzeltseydim, çalışan bir şeyi bozacaktım.
+Bir düzeltmenin kapsamı, kusurun kapsamı kadardır — bir fazla değil.
+
+**Dördüncü — açılan mührün SINIRINI yaz.** Tel alanı (`side`) donuk kaldı; onu değiştirmek
+sahadaki her kurulumda uPNL işaretini ters çevirirdi. Açtığım şey yalnız COPY'di ve bu ayrım
+teste de yazıldı: *"kelime tel alanıyla ÇELİŞİR ve bu DOĞRUDUR"* — ikisi bir gün aynı olursa,
+kusur geri gelmiş demektir.
