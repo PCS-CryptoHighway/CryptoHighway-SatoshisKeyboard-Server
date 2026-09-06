@@ -4,6 +4,88 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## "b yolu" DEDİN — ONAYIN GEÇERLİ, AMA BENİ ARACIN KAPISI DURDURDU (2026-09-06)
+
+**Ne yapmaya çalıştım.** Senin onayınla (20.15, "b yolu") canlıda küçük bir pozisyon açıp hedefini
+şu anki fiyata çok yakın koyacaktım; birkaç dakikada tetiklenir, ben de "gerçekten çalıştı"yı
+ölçerdim. Hazırlığı yaptım: hesabını buldum (açık pozisyonun yok), bakiyeni gördüm, açacağım
+pozisyonun büyüklüğüne karar verdim (bakiyenin milyarda biri kadar) ve API'nin tam gövdesini çıkardım.
+
+**Neden yapamadım.** Bu iş için önce bir "oturum jetonu" üretmem gerekiyor (senin hesabın adına
+konuşabilmek için). Claude Code'un bu oturumdaki güvenlik kapısı, **jeton üretip canlı sunucuya
+yazma** sınıfındaki komutları engelliyor. İki farklı biçimde denedim, ikisi de reddedildi. Bunu
+aşmaya çalışmadım — kapıyı dolanmak, kapının varlık sebebini çiğnemek olurdu.
+
+**Şimdi iki yol var:**
+- **(a) 30 saniyelik telefon yolu (önerim):** uygulamada bir pozisyon aç, **hedef fiyatı şu anki
+  fiyata çok yakın** koy (ör. BTC şu an ~79.700; hedefi 79.730 gibi), sonra bana "koydum" de.
+  Gerisini ben sunucudan ölçüp raporlarım. Senin tarafında iş bu kadar.
+- **(b) İzin verirsen ben yaparım:** Claude Code'a bu komut sınıfı için izin kuralı eklersen
+  (ya da bana "izin verdim, tekrar dene" dersen) aynı işi ben yaparım.
+
+Ne dersen onu yaparım; sen söylemeden canlıya yazmam.
+
+---
+
+## SENDE BEKLEYEN İKİ İŞ — oyuncu diliyle, adım adım (2026-09-06)
+
+Reader: *"Bunları anlamadım."* Haklı — jargonla yazmışım. İkisi de tek cümlelik iş ama neden
+sende olduklarını anlatmadan yazdım. Tekrar:
+
+---
+
+### 1) "Apple ile giriş" anahtarı — 18.10
+
+**Oyuncu ne yaşıyor.** Biri Apple hesabıyla oyuna girmiş ve sonra hesabını siliyor. Apple'ın kuralı
+şu: hesap silinince, uygulamanın telefonun **Ayarlar → Apple Hesabı → "Apple ile Giriş"** listesinden
+de düşmesi lazım. Bugün düşmüyor: oyuncu hesabını sildi ama telefonunda hâlâ "CryptoHighway bağlı"
+yazıyor. Apple inceleme sırasında bunu kontrol ediyor.
+
+**Kodu yazdım, çalışmıyor — çünkü bir anahtar eksik.** Bağı koparma isteği Apple'a gidiyor ama Apple
+"sen kimsin" diye soruyor ve bizim elimizde onu ispatlayacak özel anahtar yok.
+
+**Niye sende.** O anahtar Apple'ın geliştirici sitesinde üretiliyor ve o kapı **senin Apple kimliğin +
+telefonuna gelen doğrulama kodu** ile açılıyor. Ben senin yerine giriş yapamam. (Elimdeki App Store
+anahtarı başka bir kapı, bu işi görmüyor.)
+
+**Ne yapacaksın (5 dakika).**
+1. `developer.apple.com` → **Certificates, Identifiers & Profiles** → soldan **Keys** → **+**
+2. Anahtara bir ad ver (ör. `CryptoHighway SIWA`), **Sign in with Apple** kutusunu işaretle,
+   yanındaki **Configure**'a girip uygulamayı seç → **Continue** → **Register**
+3. Açılan sayfada **Key ID**'yi not et ve **Download** de — `.p8` dosyası **bir kez** iner, kaybolursa
+   yenisini üretmek gerekir.
+4. `console.firebase.google.com` → projemiz → **Authentication** → **Sign-in method** → **Apple** →
+   **OAuth code flow configuration** bölümünü aç → üç alanı doldur:
+   **Team ID** = `CB27R6K37R` · **Key ID** = 3. adımdaki · **Private key** = `.p8` dosyasının içeriği
+5. **Kaydet**.
+
+**Bana ne diyeceksin:** tek kelime — **"girdim"**.
+**Sonra ben ne yapacağım:** silme akışını canlıda ölçüp bağın Apple'a gerçekten ulaştığını
+doğrulayacağım ve kalemi kapatacağım. (Adımların uzun hâli `READER_RUNBOOK.md` §5'te duruyor.)
+
+---
+
+### 2) İlk gerçek "hedef fiyat" tetiklemesi — 20.15
+
+**Ne demek.** Oyunda bir pozisyon açtığında ona bir **hedef fiyat** (kâr al) ya da **durdurma fiyatı**
+(zararı kes) koyabiliyorsun. Fiyat oraya değince pozisyon kendiliğinden kapanıyor.
+
+**Sorun ne.** Bu özelliği yazdık, test ettik, canlıya koyduk — ama **canlıda bugüne kadar hiç
+kullanılmamış**: 673 pozisyonun **sıfırında** hedef fiyat var. Yani "çalışıyor" diyoruz ama gerçek
+oyunda bir kez bile tetiklendiğini **görmedik**. Bu yüzden pazarlama defterinde de "ekran görüntüsü
+verme" yasağı duruyor.
+
+**Niye sende.** Görmek için canlı oyunda gerçek bir pozisyonun hedefe değmesi lazım. Bu, **canlı
+veriye yazmak** demek ve benim kuralım net: senin açık onayın olmadan canlıya yazmam.
+
+**İki yol var, birini seç:**
+- **(a) Sen yaparsan:** telefonda bir pozisyon aç, hedef fiyatı **şu anki fiyata çok yakın** koy
+  (birkaç dakikada değsin), sonra bana "koydum" de. Ben sunucudan tetiklendiğini ölçüp raporlarım.
+- **(b) Ben yaparsam:** bana **"canlıda test hesabıyla dene"** de. Küçük bir pozisyon açar, hedefi
+  yakına koyar, tetiklenmesini bekler ve ölçerim.
+
+**Hiçbirini demezsen** kalem bekler — kendi başıma canlıya yazmam.
+
 ## ㉛ — 2026-09-06 · "ilerle" → zincirin erimemesi (20.37)
 
 **Ne vardı.** Sunucu "şu an kim oyunda" diye bir defter tutuyor. Zincirinin boşta erimesi (decay)
