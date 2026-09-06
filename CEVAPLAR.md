@@ -4,6 +4,25 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-06 · "ilerle" (㉓) — ortam sesi artık her sekme geçişinde sıfırdan kurulmuyor; 1,9 MB'lık ölü görsel silindi — 299 TestFlight'ta
+
+**Ne istedin:** sıradaki hat — ses yükünün kalanı (her geçişte yeniden kurulan player'lar + gereksiz 5.1 dosyalar) ve kullanılmayan görsel.
+
+**Ne indi (299 TestFlight'ta):**
+- **Ortam sesi track başına bir kez kuruluyor.** Bir önceki hatta kurulumu arka plana almıştım; şimdi iş tekrarlanmıyor da. Terminal'den odak oyununa geçip geri döndüğünde dosya yeniden açılmıyor. Ses seviyeleri ve 1,2 saniyelik geçiş süresi değişmedi.
+- **Bellek daralınca çalmayan sesler bırakılıyor** (aktif olan kalıyor) — aynı ilke arka plan görselinde de var.
+- **1,9 MB'lık kullanılmayan görsel silindi.** Hiçbir yerde çağrılmıyordu; uygulamanın indirme boyutundan düşer.
+
+**Ne YAPMADIM ve neden:** üç ses dosyası gereksiz yere 5.1 (sinema) formatında; telefonda zaten iki kanala indiriliyor. Bunları stereo'ya çevirmeyi denedim — macOS'un ses dönüştürücüsü kanal düzeni yüzünden reddetti, iki ayrı yolda da. Kalan yol, kanalları elle karıştırıp sesi yeniden üretmekti. **Sesi kendi hesabımla yeniden üretip "kalite aynı" diyemem** — dinleyerek doğrulayamıyorum. O yüzden bırakıldı, ölçütü yazıldı: dönüştürücünün çalışan bir yolu bulunursa ya da ses kaynağından yeniden üretilirse yapılır. Kazanç yaklaşık 2,2 MB indirme; performans faydasının büyük kısmını önbellek zaten aldı.
+
+**Para kapısına bağı:** dolaylı. İnceleme cihazının gördüğü ilk dakikalarda ana thread'e binen yük azaldı; indirme boyutu 1,9 MB düştü.
+
+**Sende ne var (tek cümle):** değişmedi — Firebase'e Apple anahtarı (RUNBOOK §5) ve kalan 13 çökme kaydı için telefon ekranı.
+
+**Dürüst boşluklar:** Önbelleğin faydası kodla ve nöbetle kanıtlı, cihazda ölçülmedi. Bir de kendi hatam: dönüşüm betiğim dosya oluşmadığı hâlde "2292 KB kazanç" bastı — boş bir ölçüyü sıfır sayıp hesaba katmıştı; düzeltildi ve deftere geçti. Derleme de ilk denemede kırmızıydı (bir kapsamı unutmuşum), kapı yakaladı.
+
+**Sıradaki:** ㉔ 20.43 (coachmark turu açıkken üç büyük ekranın her karede yeniden değerlendirilmesi — hitch üreticisi) ya da 20.33 (rekor anahtarının hesaba bağlanması, SKILL kararı). Yeni iş kolu; "ilerle" dersen 20.43 ile başlar.
+
 ## 2026-09-06 · "ilerle" (㉒) — "oyuncular donuyor" dediğim şey oyuncu değildi: donmaların hepsi Apple'ın inceleme cihazında; iki ağır yük ana thread'den alındı — 298 TestFlight'ta
 
 **Ne istedin:** sıradaki hat — yeni gelen oyuncunun ilk dakikalarında ekranın 1-3 saniye donması (21 vaka).

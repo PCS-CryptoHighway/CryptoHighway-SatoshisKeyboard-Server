@@ -783,3 +783,22 @@ sıfır donma; 21 donmanın tamamı bir daha dönmeyen 120 kurulumda — yani �
   ve mutasyon koşusunu `| head` ile kesmek SIGPIPE ile betiği öldürüp mutasyonu
   geri almadan bırakır. Üçünü de M0 yakaladı — M0 yeşil olmadan mutasyon
   okunmaz.
+
+## 3.27 · Ölçemediğim kaliteyi "korudum" diyemem (20.42/20.45, 2026-09-06)
+
+Üç ambiyans dosyası gereksiz yere 5.1; telefonda zaten iki kanala iniyor.
+Dönüştürmek hem indirme boyutunu hem her kurulumdaki downmix zincirini
+düşürecekti. `afconvert` iki ayrı yolda da kanal düzeni yüzünden reddetti.
+Kalan yol kanalları elle karıştırıp sesi yeniden üretmekti — ve orada durdum.
+- **Varlık üretimi, kod düzeltmesi değildir.** Bir Swift satırını mutasyonla
+  sınayabilirim; bir sesin "aynı" kaldığını sınayamam, çünkü kulağım yok. RMS
+  ve tepe ölçebilirim ama clipping'in duyulup duyulmadığını ölçemem. Ölçemediğim
+  bir iddiayı ("kalite aynı") deftere yazmam; kalem ölçütüyle açık kalır.
+- **Faydanın çoğu zaten ucuz olan yarıda.** Önbellek (kod, mutasyon-kanıtlı)
+  performans kazancının büyük kısmını aldı; kalan ~2,2 MB indirme boyutu için
+  ölçülemez bir risk alınmaz. Kalemi bölmek, "yapamadım" demekten farklıdır:
+  yapılan yarı kanıtlı iner, yapılmayan yarı ölçütle bekler.
+- **Ve kendi aletim yine yalan söyledi:** dönüşüm betiği dosya hiç oluşmadığı
+  hâlde "2292 KB kazanç" bastı — boş `stat` çıktısını sıfır sayıp çıkardı.
+  Sayı basan her satır, ürettiği şeyin VARLIĞINI önce doğrulamalı (vakum
+  başarı, kaçıncı kez).
