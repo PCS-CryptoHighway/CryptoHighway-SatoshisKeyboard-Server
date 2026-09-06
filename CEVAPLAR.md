@@ -4,6 +4,57 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## KARTIN ÇEKİLEMEDİĞİNDE 16 GÜN SESSİZLİK VARDI (2026-09-07, ㊷)
+
+**Durum şuydu:** bir abonenin kartından para çekilemezse Apple 16 güne kadar tekrar deniyor ve o
+sürede **oyuncunun erişimi açık kalıyor**. Sunucu bunu doğru işliyordu — aboneyi erken düşürmüyor,
+tarihine dokunmuyordu.
+
+**Ama oyuncuya hiçbir şey söylenmiyordu.** Ne bildirim vardı, ne de o bildirim için bir metin.
+Yani: ödeme takıldı, düzeltmek için 16 günün var, **haberin yok** — ve 16. gün erişimin sessizce
+kayboluyor. Hem oyuncu için sessiz bir kayıp, hem bizim için **önlenebilir** bir abonelik kaybı.
+
+**Ne indi:**
+- İki bildirim metni (Türkçe + İngilizce): *"Ödeme alınamadı — erişimin şimdilik açık, App Store'dan
+  ödeme yöntemini güncelleyebilirsin"* ve sonucu: *"Aboneliğin sona erdi… istediğinde yeniden
+  başlatabilirsin."*
+- **Sonucu da söylüyoruz** — başlangıcı söyleyip sonucu söylememek hikâyeyi yarım bırakırdı.
+- **Normal süre sonunda bu bildirim GİTMİYOR.** Aboneliği kendi süresi dolduğu için biten birine
+  "ödeme alınamadı" demek yalan olurdu; bunu ayrıca teste bağladım.
+- Bildirim gönderilemezse Apple'a verdiğimiz cevap bozulmuyor (yoksa Apple bildirimi bir daha
+  göndermez) ama hata da yutulmuyor.
+
+⚠ **Metinde bilerek olmayan bir şey var: geri sayım.** Apple bu aşamada yeni bir bitiş tarihi
+bildirmiyor. "3 gün kaldı" yazmak **uydurma aciliyet** olurdu — ve bizim yasamızda sahte kıtlık
+yasak. Nöbet bunu da kontrol ediyor.
+
+Kapılar: 11 test · **5 mutasyonun 5'i kırmızı** · deploy 3244 test geçti · sunucu `ed9ace7`.
+
+---
+
+🔴 **Ve sana tek bir sorum var — çünkü bu adım senin iznine bağlı.**
+
+Kod canlıda, **ama metinler canlı veritabanında yok** (ölçtüm: 35 metin var, bu ikisi yok; deploy
+metin yüklemesi yapmıyor). Yani bugün bir grace olsa bildirim gönderilir, metni bulunamaz ve
+oyuncuya ulaşmaz. *(Sessizce kaybolmaz — sunucu "metin bulunamadı" diye hata basar; ama oyuncu yine
+haber almaz.)*
+
+Metinleri canlıya yazmak **prod'a yazma** demek ve kural gereği bunu senin onayın olmadan yapmam.
+
+**Sorum:** *"Metinleri canlıya yazayım mı?"* — **evet** dersen yazar, sonra ölçüp sana söylerim.
+(Var olan 35 metne dokunmaz, yalnız iki yenisini ekler.)
+
+---
+
+⚠ Bu turda **iki kez kendi nöbetim beni yakaladı**, ikisini de yazdım:
+1. "Geri sayım yazma" kuralım **süstü** — metni ASCII yazmışım ("gun"), nöbetim "gün" arıyordu;
+   yani yasağı hiç yakalamıyordu. Mutasyon bunu ortaya çıkardı, düzelttim.
+2. Eski bir test **vekil** kullanıyordu: *"tarihe dokunulmadı"* demek isterken *"hiç okuma
+   yapılmadı"* diyordu. Bildirim için eklediğim salt-okuma sorgusu onu kırmızı yaktı — ama ortada
+   ihlal yoktu. Vekili anlamına çektim; yazma yasağı olduğu gibi duruyor.
+
+---
+
 ## VIP PARASI SESSİZCE DÜŞEBİLİYORDU — VE GECE BAŞARILI GÖRÜNÜYORDU (2026-09-07, ㊶)
 
 Bu turun kalemi "gözetimsiz para işleri" idi — yani **gece kendi kendine koşan, kimsenin

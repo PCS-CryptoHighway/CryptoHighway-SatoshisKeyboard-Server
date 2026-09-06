@@ -1324,3 +1324,43 @@ değildir ([[feedback_nonfatal_sayilmali]]).
 - **Yapısal kuralım lafzîydi** (`not.toContain('if (granted > 0)')`); `if (s.granted > 0)` onu
   atlatırdı. Desene çevrildi. *Bir nöbeti yazdıktan sonra sorulacak soru: bu kuralı en ucuz nasıl
   atlatırdım?*
+
+### §3.45 — Doğru davranış + söylenmemiş gerçek = yine sessiz kayıp (㊷ · 20.9)
+
+Grace dalı bu depoda **örnek bir düzeltmeydi**: abone erken düşürülmüyor, `expiresAt`e
+dokunulmuyor, gerekçesi satır satır yazılı. Yani "kusur var mı" diye bakan biri temiz bir kod
+görürdü. Ama oyuncu tarafından bakınca tablo başkaydı: **ödeme takıldı, düzeltmek için 16 gün var
+ve bunu kimse söylemiyor.** Sunucu doğru davranıyor, oyuncu kör kalıyordu.
+
+**Kural:** bir kararın DOĞRU olması, oyuncunun ondan HABERDAR olmasını sağlamaz. Bir hak
+korunuyorsa ve o hakkın süresi varsa, **haber vermek kararın parçasıdır** — yoksa korunan hak
+sessizce sona erer ve dışarıdan "kaybettim" gibi görünür. *"Davranış doğru mu"* sorusunun yanına
+hep şu gelmeli: **"oyuncu bunu nereden bilecek?"**
+
+**İkinci — kapsam sınırı da bir iddiadır.** Normal süre sonuyla ödeme sorununu aynı bildirime
+sokmak kolay olurdu (tek dal, tek metin). Ama süresi dolduğu için biten aboneye "ödeme alınamadı"
+demek **yanlış bilgi** üretirdi. Bir bildirimi eklerken sorulacak ikinci soru: *bu cümle KİME
+yanlış olur?* — ve o sınır teste yazılır.
+
+**Üçüncü — söylemediğimiz şey de bir karardır.** Metinde geri sayım YOK, çünkü Apple bu aşamada
+yeni bir bitiş tarihi bildirmiyor. "3 gün kaldı" yazmak bilmediğimiz bir şeyi söylemek ve uydurma
+aciliyet üretmek olurdu (*sahte kıtlık yok*). Bilmediğini söylememek, bildiğini söylemek kadar
+önemlidir — ve bu da çivilenebilir.
+
+**Dördüncü — ve turun en can alıcı anı: nöbetim SÜSTÜ.** "Geri sayım yasak" kuralını yazdım,
+mutasyonu koştum (`3 gun daha`) ve **yeşil geçti**. Sebep: seed metnini ASCII yazmıştım ("gun"),
+desenim yalnız "gün" arıyordu. Yani yasağı yazmıştım ama yasak hiçbir şeyi yakalamıyordu —
+mutasyon olmasa "korunuyor" sanacaktım ([[feedback_mutasyon_yesil_kalirsa]]: assertion YANLIŞ
+deseni eşleştiriyordu). *Bir kural yazdıktan sonra sorulacak soru hep aynı: bu kuralı en ucuz
+nasıl atlatırdım — ve gerçek metin hangi biçimde yazılı?*
+
+**Beşinci — bir vekil, koruduğu yasadan geniş olabilir.** Mevcut bir test *"expiresAt'e
+dokunulmadı"* demek için *"`findUnique` çağrılmadı"* diyordu. Bildirim için eklenen SALT-OKUR bir
+sorgu onu kırmızı yaktı; ama ihlal edilen bir yasa YOKTU. Vekili anlamına çektim (yazma yollarının
+hepsi hâlâ yasak). *Kırmızı yanan her nöbet haklı değildir; önce nöbetin İDDİASINI oku.*
+
+**Ve kapanmayan yarım: kod canlıda, metin değil.** Prod'da 35 şablon var, bu ikisi yok ve deploy
+seed koşmuyor — ölçtüm (deploy öncesi ve sonrası). Şablonları yazmak bir PROD YAZIMIDIR ve güvenlik
+çiti açık onay ister; kendi başıma yazmadım. Kalem bu yüzden `KANITLI` değil `KOD İNMİŞ`:
+*"kod canlıda ≠ canlıda çalıştı"* ([[feedback_canlida_kurulu_calisti_degil]]) — ve bu tur o farkı
+kendi kalemine yazdı.
