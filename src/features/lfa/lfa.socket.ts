@@ -203,6 +203,10 @@ export const handleLFAAction = async (
                             score: scoreNum,
                             mr: mrNum,
                             scoredAt: new Date().toISOString(),
+                            // 20.46 — koşunun combo zirvesi; kalıcı rekor defterine
+                            // (UserRecord) buradan gider. BAYRAKLI koşu bu dala HİÇ
+                            // girmez, yani hileli koşu rekor yazamaz.
+                            peakCombo: finalState.peak_combo ?? '0',
                         });
 
                         // Streak tetikleyicisi: günde en az 1 kez biyolojik LFA leaderboard katkısı

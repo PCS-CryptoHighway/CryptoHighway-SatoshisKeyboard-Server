@@ -25,6 +25,7 @@ export interface LFARedisState {
   last_damage_ts: string; // 1.9s decay reference
   omegatsu_end_ts: string; // "0" if inactive, else timestamp
   peak_aps: string; // Tracked from continuous background variance scanner
+  peak_combo: string; // 20.46: koşu içi combo zirvesi (gözlem; mekaniğe girmez)
   dash_streak: string; // Tracks consecutive dashes for Passive
   aps_history: string; // Array of timestamps for variance
   consumed_combo: string; // Exact payload from Ultimate for Drop Math

@@ -159,6 +159,7 @@ model User {
   earlyUserReward         EarlyUserReward?
   subscriptionGrantLogs   SubscriptionGrantLog[]
   lfaScoreEntries         LFAScoreEntry[]
+  userRecords             UserRecord[]
   userMissionSessions     UserMissionSession[]
   refunds                 Refund[]
   marketOrders            MarketDeployment[]          @relation("MarketOrders")
@@ -1636,7 +1637,7 @@ model SubscriptionGrantLog {
   ///
   /// NULL = grant yürürlükte. Dolu = içeriği geri alındı (log satırı SİLİNMEZ;
   /// mali iz kalır — `PurchaseArchive` ile aynı gerekçe).
-  revokedAt       DateTime?
+  revokedAt DateTime?
 
   user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   subscription UserSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
@@ -1939,6 +1940,34 @@ model LFAScoreEntry {
 
   @@index([userId, scoredAt])
   @@index([userId, score, mr])
+}
+
+/// KULLANICI REKOR DEFTERİ (20.46 · 2026-09-06) — kullanıcı başına MONOTONİK
+/// yüksek-su işareti. Rekor 20.33'e kadar YALNIZ telefonda duruyordu; telefon
+/// değişince kayboluyordu. Burada durur ve girişte istemciye tohumlanır.
+///
+/// · Anahtar kümesi KAPALI (`user-record.service.ts` `REKOR_ANAHTARLARI`).
+/// · Yazım YALNIZ `GREATEST` ile yükselir (tek SQL ifadesi, yarışsız).
+/// · EKONOMİYE DOKUNMAZ: ödül/fiyat/sıralama üretmez. Sıralama sunucunun
+///   kendi çiğ APS'sidir ve değişmedi.
+/// · `value` Decimal(40,0): combo 51 MİLYARı aşabilir, Int4'e sığmaz
+///   (`LfaLeaderboard.bestScore` bu yüzden 2147483647'ye kırpılıyor).
+/// · `source`: `server` = koşunun kendi ölçümü · `client` = 20.46 öncesi
+///   kazanılmış rekorun bir kez taşınması. Ayrı tutulur ki "kaçı gerçekten
+///   ölçüldü" sayılabilsin.
+model UserRecord {
+  id        String   @id @default(uuid())
+  userId    String
+  key       String
+  value     Decimal  @db.Decimal(40, 0)
+  source    String   @default("server")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
+  @@index([key, value])
 }
 
 model AppInfo {

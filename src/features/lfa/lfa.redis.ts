@@ -49,6 +49,7 @@ export const initLFAState = async (userId: string): Promise<void> => {
             last_damage_ts: Date.now().toString(),
             omegatsu_end_ts: "0",
             peak_aps: "0",
+            peak_combo: "0",
             dash_streak: "0",
             aps_history: "[]",
             consumed_combo: "0",
@@ -171,6 +172,10 @@ export const processBiologicalInput = async (
       const currentAps = apsHistory.length;
       
       let peakAps = parseInt(data.peak_aps ?? "0", 10);
+      // 20.46 — koşu içi COMBO zirvesi. `peak_aps` ile BİREBİR aynı desen:
+      // gözlem alanı, mekaniğe girmez (formül/eşik/sıralama/anti-hile okumaz).
+      // Kalıcı tüm-zamanlar rekoru koşu sonunda Postgres'e (UserRecord) yazılır.
+      let peakComboBN = BigInt(data.peak_combo ?? "0");
       if (isOmegatsuActive && currentAps > peakAps) {
           peakAps = currentAps;
       }
@@ -394,7 +399,9 @@ export const processBiologicalInput = async (
       multi.hSet(key, "last_damage_ts", nowMs.toString());
       multi.hSet(key, "dash_streak", newDashStreak.toString());
       multi.hSet(key, "aps_history", JSON.stringify(apsHistory));
+      if (modifiedComboBN > peakComboBN) { peakComboBN = modifiedComboBN; }
       multi.hSet(key, "peak_aps", peakAps.toString());
+      multi.hSet(key, "peak_combo", peakComboBN.toString());
       multi.hSet(key, "omegatsu_end_ts", omegatsuEndTs);
       multi.hSet(key, "consumed_combo", consumedComboTracker.toString());
       multi.hSet(key, "flatline_streak", flatlineStreak.toString());
@@ -440,6 +447,7 @@ export const processBiologicalInput = async (
         dash_streak: newDashStreak.toString(),
         aps_history: JSON.stringify(apsHistory),
         peak_aps: peakAps.toString(),
+        peak_combo: peakComboBN.toString(),
         omegatsu_end_ts: omegatsuEndTs,
         consumed_combo: consumedComboTracker.toString(),
         flatline_streak: flatlineStreak.toString(),

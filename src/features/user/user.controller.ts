@@ -32,6 +32,7 @@ import {
   showcaseSlotsFor,
 } from './cosmetic-purchase.service';
 import logger from '../../core/config/logger';
+import { rekorlariOku, yuksekSuIsaretiYaz, gecerliRekorAnahtari } from './user-record.service';
 
 /** Kimliği doğrulanmış kullanıcıyı oluşturur. */
 export async function createUserHandler(req: AuthRequest, res: Response, next: NextFunction) {
@@ -347,6 +348,61 @@ export async function deleteMyAccountHandler(
     if (!tokenUser) throw new HttpError(401, 'Unauthorized');
     await deleteUser(tokenUser.uid);
     res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * `GET /users/me/records` — tüm-zamanlar rekorlarım (20.46).
+ *
+ * Oyuncunun rekoru 20.33'e kadar YALNIZ telefonda duruyordu; telefon değişince
+ * kayboluyordu. Bu uç, girişte istemcinin kendi yerel değerini TOHUMLAMASI için
+ * vardır (`max(yerel, sunucu)`). Kimlik jetondan gelir.
+ */
+export async function getMyRecordsHandler(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const tokenUser = req.user;
+    if (!tokenUser) throw new HttpError(401, 'Unauthorized');
+    const records = await rekorlariOku(tokenUser.uid);
+    res.status(200).json({ records });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * `POST /users/me/records/seed` — 20.46 ÖNCESİ kazanılmış rekorun BİR KEZ
+ * taşınması. Yalnız YÜKSELTİR (`GREATEST`), asla düşürmez; anahtar kümesi
+ * KAPALI; `source='client'` damgalanır ki "kaçı gerçekten ölçüldü" sayılabilsin.
+ *
+ * ⚠ NEDEN İSTEMCİYE GÜVENİLİYOR: bu defter EKONOMİ ÜRETMEZ — ödül/fiyat/sıralama
+ * yok, sıralama sunucunun kendi çiğ APS'sidir. Alternatif, mevcut HER oyuncunun
+ * kazandığı geçmişi silmekti. Yeni rekorlar bu uçtan DEĞİL, koşunun kendi
+ * ölçümünden (`source='server'`) doğar.
+ */
+export async function seedMyRecordsHandler(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const tokenUser = req.user;
+    if (!tokenUser) throw new HttpError(401, 'Unauthorized');
+    const gelen = (req.body ?? {}) as Record<string, unknown>;
+    const yazilan: Record<string, string> = {};
+    for (const [anahtar, deger] of Object.entries(gelen)) {
+      if (!gecerliRekorAnahtari(anahtar)) continue;      // kapalı küme
+      if (typeof deger !== 'string') continue;
+      const sonuc = await yuksekSuIsaretiYaz(tokenUser.uid, anahtar, deger, 'client');
+      if (sonuc) yazilan[anahtar] = sonuc;
+    }
+    const records = await rekorlariOku(tokenUser.uid);
+    res.status(200).json({ records, yazilan });
   } catch (error) {
     next(error);
   }

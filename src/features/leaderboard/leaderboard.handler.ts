@@ -10,6 +10,7 @@ import {
   LfaLeaderboardJob,
 } from './leaderboard.queue';
 import { getPeriodStartsForDate } from '../../utils/time';
+import { yuksekSuIsaretiYaz } from '../user/user-record.service';
 import redisClient from '../../core/config/redis';
 import { LEADERBOARD_UPDATE_CHANNEL } from './leaderboard.channel';
 
@@ -377,6 +378,27 @@ async function handleLfaLeaderboard(job: LfaLeaderboardJob) {
               playCount: existing.playCount + 1,
             },
       });
+    });
+  }
+
+  // ═══ 20.46 — TÜM-ZAMANLAR REKOR DEFTERİ ═══════════════════════════════
+  // Dönem tahtaları (DAILY/WEEKLY/MONTHLY) dönem başında sıfırlanır; oyuncunun
+  // TÜM-ZAMANLAR rekoru hiçbir yerde durmuyordu (yalnız telefonunda). Burası
+  // doğal yer: bu iş YALNIZ bayraklanmamış koşuda kuyruğa girer, yani hileli
+  // koşu rekor yazamaz. Yazım monotoniktir (GREATEST) — rekor DÜŞMEZ.
+  // Düşerse tahtalar etkilenmez: bu defter ekonomi/sıralama üretmez.
+  try {
+    if (job.peakCombo) {
+      await yuksekSuIsaretiYaz(job.userId, 'lfa.peakCombo', job.peakCombo, 'server');
+    }
+    if (job.score > 0) {
+      await yuksekSuIsaretiYaz(job.userId, 'lfa.bestScore', String(Math.floor(job.score)), 'server');
+    }
+  } catch (e) {
+    // Non-fatal ama SAYILIR: rekor yazımı düşerse tahta yine doğru kalır.
+    logger.warn('lfa.rekor.yazilamadi', {
+      userId: job.userId,
+      sebep: e instanceof Error ? e.message : String(e),
     });
   }
 

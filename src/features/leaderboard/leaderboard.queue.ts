@@ -43,6 +43,12 @@ export type LfaLeaderboardJob = {
   score: number;
   mr: number;
   scoredAt: string;
+  /**
+   * 20.46 — koşunun COMBO zirvesi (BigInt dizesi; 51 MİLYARı aşabildiği için
+   * `number` DEĞİL). Kalıcı tüm-zamanlar rekoru buradan `UserRecord`a yazılır.
+   * Eski işlerde yok → `undefined` (geriye dönük uyumlu).
+   */
+  peakCombo?: string;
 };
 
 export type LeaderboardJobPayload =

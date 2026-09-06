@@ -7,6 +7,8 @@ import {
   deleteUserHandler,
   deleteMyAccountHandler,
   exportMyDataHandler,
+  getMyRecordsHandler,
+  seedMyRecordsHandler,
   getUserHandler,
   getUserMemoryCoreHandler,
   getUserActiveSubscriptionHandler,
@@ -276,6 +278,12 @@ const exportLimiter = rateLimit({
   keyGenerator: req => (req as AuthRequest).user?.uid ?? req.ip ?? 'anon',
 });
 router.get('/me/export', exportLimiter, exportMyDataHandler);
+
+// 20.46 — tüm-zamanlar rekor defteri. `seed` yalnız YÜKSELTİR ve kapalı anahtar
+// kümesiyle çalışır; hız sınırı `identityClaimLimiter` emsalinden (bir oyuncu
+// rekorunu saniyede yüzlerce kez taşımaz, ama bir döngü dener).
+router.get('/me/records', getMyRecordsHandler);
+router.post('/me/records/seed', identityClaimLimiter, seedMyRecordsHandler);
 
 // Apple 5.1.1(v) — uygulama içinden hesap silme. Kimlik JETONDAN gelir.
 router.delete('/me', deleteMyAccountHandler);
