@@ -2311,8 +2311,27 @@ uygulamanın her "bağı kopar" isteği Firebase'de düşer (hata 17004) ve bunu
    Team ID zaten `CB27R6K37R`.
 4. **console.firebase.google.com** → CryptoHighway projesi → **Authentication** → **Sign-in method** → **Apple** → aç →
    **OAuth code flow configuration**: Apple team ID `CB27R6K37R` · Key ID (adım 3) · Private key (.p8 dosyasının
-   içeriğini olduğu gibi yapıştır) · Services ID boş kalabilir (yalnız web için) → **Save**.
-5. .p8 dosyasını kimseye gönderme, sohbete yapıştırma; Firebase'e girdikten sonra güvenli bir yerde sakla ya da sil.
+   içeriğini olduğu gibi yapıştır) → **Save**.
+5. **Services ID kutusuna `com.pcs.cryptohighway` yaz** (bkz. ⚠ DÜZELTME).
+6. Kaydettikten sonra **telefonda uygulamadan çık, Apple ile tekrar gir** — giriş çalışıyorsa hiçbir şey bozulmadı.
+7. .p8 dosyasını kimseye gönderme, **ekran görüntüsüne alma**, sohbete yapıştırma; Firebase'e girdikten sonra güvenli
+   bir yerde sakla ya da sil.
+
+> ⚠ **DÜZELTME (2026-09-06) — bu reçetenin 4. adımı YANLIŞTI.** *"Services ID boş kalabilir (yalnız web için)"*
+> yazmıştım; Firebase formu kabul etmiyor: OAuth bölümünü doldurunca **kırmızı** *"A services ID is required when
+> OAuth code flow is set"* diyor ve kaydetmiyor. Doğrusu: o kutuya **uygulamanın kendi adı** (`com.pcs.cryptohighway`)
+> yazılır — telefon Apple'a kendini bu adla tanıtıyor; "Services ID" bir **web sitesinin** adıdır ve bizim Apple ile
+> giriş yapan bir sitemiz yok. **Emin değilim:** Firebase bu kutuyu web adı olarak da kullanıyor olabilir; kaydetmezse
+> ya da bağ koparma Apple'da düşerse **B yolu** = Apple portalında ayrı bir Services ID üretmek (Identifiers → Services
+> IDs → Sign in with Apple → Primary App ID `com.pcs.cryptohighway`, domain `cyriptohighway.firebaseapp.com`, return URL
+> `https://cyriptohighway.firebaseapp.com/__/auth/handler`). Adres yazım hatası DEĞİL — projenin kimliği gerçekten
+> `cyriptohighway` (`GoogleService-Info.plist` `PROJECT_ID`, 2026-09-06 ölçümü).
+
+> 🔁 **ANAHTAR TAZELEME — 2026-09-06'da doğdu.** Özel anahtar bir ekran görüntüsünde okunur hâlde dışarı çıktı. Değeri
+> hiçbir deftere yazılmadı (yalnız Key ID `BB3X2K5LMS` gibi ADLAR yazılır). Bu anahtarla oyuncu hesabına girilemez, ama
+> ekip adına Apple'a imza üretilebilir. **Kurulum bittikten SONRA** (iki şey aynı anda ayıklanmasın): yeni bir "Sign in
+> with Apple" anahtarı üret → Firebase'de Key ID + Private key'i yenisiyle değiştir → **eskisini Revoke et**. Apple
+> "limit doldu" derse önce revoke, sonra üretim. Ücretsiz.
 
 ### DOĞRULAMA (BENİM)
 Sunucudan salt-okur sorguyla Firebase'in Apple yapılandırmasına bakarım: `codeFlowConfig` alan adları dolu mu (değer

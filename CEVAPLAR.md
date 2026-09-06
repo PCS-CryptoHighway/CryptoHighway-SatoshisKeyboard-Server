@@ -4,6 +4,71 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## FIREBASE "OLMUYOR" — KIRMIZI SATIR BİR HATA DEĞİL, FORM KURALI (2026-09-06)
+
+**Ne gördün.** Kırmızı satır: *"A services ID is required when OAuth code flow is set"*.
+Bu bir arıza değil, bir **form kuralı**: Firebase diyor ki *"alttaki üç kutuyu (ekip no · anahtar
+no · özel anahtar) doldurduysan, üstteki **Services ID** kutusunu boş bırakamazsın."*
+Girdiğin anahtarlarda sorun YOK; ekip no (`CB27R6K37R`) doğru, anahtar no biçimi doğru, özel
+anahtarın biçimi de geçerli.
+
+**Bu benim kusurum.** Sana yazdığım reçetede (READER_RUNBOOK §5, adım 4) *"Services ID boş
+kalabilir — yalnız web için"* demiştim. **Yanlışmış.** Reçeteyi düzelttim.
+
+**Ne yazacaksın.** O kutuya şunu yaz ve **Save**:
+
+    com.pcs.cryptohighway
+
+**Neden bu.** Telefon, Apple'a girerken kendini **uygulamanın adıyla** tanıtıyor
+(`com.pcs.cryptohighway`). "Services ID" dediği şey bir **web sitesinin** kendini tanıttığı ad —
+bizim Apple ile giriş yapan bir web sitemiz yok. Bağı koparma isteği de aynı adla gidecek, o
+yüzden oraya uygulamanın adını yazmak hem en kısa yol hem de büyük ihtimalle doğru olan.
+
+**Eminim / emin değilim** (ayrımı açık yapıyorum):
+- **Eminim:** kırmızı satır bir form kuralıdır; o kutu dolmadan kayıt olmaz.
+- **Emin değilim:** Firebase'in bu kutuyu *web adı* olarak mı yoksa *uygulama adı* olarak mı
+  kullandığı. Uygulama adıyla denemek 10 saniye ve hiçbir şeyi bozmaz. Kaydetmezse ya da bağ
+  koparma sonra Apple'da düşerse **B yolu** var: Apple portalında ayrı bir "Services ID" üretmek
+  (5 dakika) — o zaman adım adım yazarım.
+
+**Kaydettikten sonra 30 saniyelik tek kontrol.** Telefonda uygulamadan çık, **Apple ile tekrar
+gir**. Girebiliyorsan hiçbir şey bozulmadı. (Bu kutu giriş yolunu da ilgilendiriyor ve Apple
+incelemen açıkken bunu kanıtsız bırakmam.)
+
+**Sonra bana tek kelime: "girdim".** Firebase'in yapılandırmasını salt-okur ölçerim — alan
+ADLARI dolu mu diye bakarım, **değerlere bakmam, hiçbir yere yazmam.**
+
+**Küçük bir not (yanlış alarm olmasın):** ekranın altındaki adres `cyriptohighway.firebaseapp.com`
+diye yazıyor ve yazım hatası gibi duruyor — **değil.** Projenin gerçek kimliği bu (`PROJECT_ID`
+`cyriptohighway`, uygulamanın kendi ayar dosyasından ölçtüm). Dokunma.
+
+---
+
+### ⚠ ÖZEL ANAHTAR EKRAN GÖRÜNTÜSÜNDEYDİ — söylemem gerek
+
+Gönderdiğin karede "Private key" kutusunun içi **tam okunuyor**. Ben o anahtarı hiçbir yere
+yazmadım ve yazmayacağım (kural: gizli değerler defterlere geçmez, yalnız adları geçer). Ama
+artık Mac'inin dışına çıktı — bana geldi.
+
+**Ne yapılabilir, ne yapılamaz** (abartmıyorum):
+- Yapılabilir: bu anahtarla senin ekibin adına Apple'a *"bu uygulama benim"* diyen imzalar üretilir.
+- Yapılamaz: bir oyuncunun hesabına girilemez — onun için oyuncunun kendi izni gerekir.
+
+Yani felaket değil ama temiz de değil ve düzeltmesi ücretsiz.
+
+**Temiz hâli (5 dakika), sırası önemli:**
+1. **Önce şu kurulumu bitir** (iki şeyi aynı anda ayıklamayalım — bir şey düşerse hangisi olduğunu
+   bilelim).
+2. developer.apple.com → Keys → **+** → yalnız "Sign in with Apple" → Primary App ID
+   `com.pcs.cryptohighway` → indir (.p8) + yeni Key ID'yi not et.
+3. Firebase'de aynı ekranda **Key ID'yi ve özel anahtarı yenisiyle değiştir** → Save.
+4. Apple portalında **eski anahtarı (BB3X2K5LMS) Revoke et.**
+5. Apple *"anahtar limitine ulaştın"* derse: önce 4'ü yap, sonra 2'yi.
+
+Reçete READER_RUNBOOK §5'e de yazıldı; unutulmaz.
+
+---
+
 ## "b yolu" DEDİN — ONAYIN GEÇERLİ, AMA BENİ ARACIN KAPISI DURDURDU (2026-09-06)
 
 **Ne yapmaya çalıştım.** Senin onayınla (20.15, "b yolu") canlıda küçük bir pozisyon açıp hedefini
