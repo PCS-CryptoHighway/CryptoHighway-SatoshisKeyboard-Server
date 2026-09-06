@@ -4,6 +4,43 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## BİR ALARM VARDI — AMA BİR İSİMLENDİRME ALIŞKANLIĞINA YASLANIYORDU (2026-09-06, ㊳)
+
+**Kalem yine bayattı, bunu ölçerek yazıyorum.** Defterde *"sezon premium paketi yetim kalırsa
+sessizce düşüyor"* yazıyordu. Ölçtüm: o yol **22 Ağustos'ta inmiş** — oyuncu sezon geçişi satın
+alır da eşleşen sezon bulunamazsa, sunucu artık **borcu deftere yazıyor** (parası alınmış, şeridi
+açılmamış diye), satın almayı iptal etmiyor ve testi de var.
+
+**Ama kalan bir delik buldum ve o gerçekti.** Sunucu, bir paketin "sezon paketi mi yoksa normal
+paket mi" olduğunu **yalnız isminin sonundaki bir ekten** anlıyordu (`__premium_pass`). Ve o eki
+**hiçbir şey zorunlu kılmıyordu** — kalkan onu sadece bir öneri cümlesinde söylüyordu.
+
+Yani biri gelecekte bir sezonu o ek olmadan tanımlasa: oyuncu öder, premium şerit açılmaz ve
+**hiçbir kayıt oluşmaz.** 22 Ağustos'ta kapatılan sessiz kayıp, bir **isimlendirme alışkanlığına**
+yaslanmış oluyordu.
+
+**Büyüklüğü abartmıyorum:** şu an canlıda 3 sezon var ve **üçü de** kurala uyuyor; borç defterinde
+de sıfır satır var (bu yol hiç çalışmamış). Yani **delik bugün açık değil.** Kapattığım şey bir kaza
+değil, **bir ön koşulun kırılganlığı.**
+
+**Ne indi:** o ek artık tek bir yerde tanımlı bir sabit (iki yerde iki metin olsaydı biri değişince
+diğeri sessizce ayrışırdı) · ve vitrin kalkanı artık **her sezonu denetliyor**: eki olmayan bir
+sezon anahtarı görürse *"yetim dedektörü bu sezona kördür"* diye bağırıyor.
+
+⚠ Bir inceliği korudum: sezonun premium anahtarı **boş** olabilir — bu bilinçli bir hâl (premium
+henüz kurulmamış demek) ve **ihlal saymıyorum**. Bu dosyanın kendi dersi: *kalkanın yanlış alarmı
+kalkanı öldürür.*
+
+Kapılar: **37 test** · **4 mutasyonun 4'ü kırmızı** · deploy 3226 test geçti · sunucu `8095f72`.
+**Canlıda doğruladım:** kalkan prod kataloğuna karşı koştu ve **temiz** dedi.
+
+⚠ Bu turda **iki kez kendi aracım beni yakaladı**, ikisini de deftere yazdım: yeni testler ilk
+koşuda **"0 test"** verdi — yani hiç koşmamışlar (bir alan adını yanlış yazmışım); ve mutasyonlardan
+biri **derlenmedi**, yani kanıt sayılmazdı. İkisi de "yeşil gördüm, geçtim" diye geçilseydi bu turun
+kanıtı sahte olurdu.
+
+---
+
 ## "7 TANE" DEDİ, GERÇEK 2 ÇIKTI — VE BİRİ SUNUCUYU ÇÖKERTİYORDU (2026-09-06, ㊲)
 
 **Kalem bayattı, bunu ölçerek yazıyorum.** Defterde *"dış girdi tip daraltma turu — `/market/chart`

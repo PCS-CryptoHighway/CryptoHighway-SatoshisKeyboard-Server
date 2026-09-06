@@ -1186,3 +1186,37 @@ beklemedim: kapı artık **sebebini kendisi söylüyor** — *"satırda KAÇIRIL
 — hücre içindeki boru için `\|` yaz"*. Ve mesajın gerçekten çıktığını, kusuru bilerek geri koyup
 ölçtüm; yazıp sınamamak, kuralı yine bir yoruma çevirirdi
 ([[feedback_hatirlamak_mekanizma_degil]] · [[feedback_kapi_kanit_imha]]).
+
+### §3.41 — Bir alarmın ÖN KOŞULU, alarmın kendisi kadar korunmalı (㊳ · 20.10)
+
+20.10 "sessiz düşüyor" diye açılmıştı; ölçtüm, yol 2026-08-22'de inmişti: yetim packKey artık
+`PurchaseIncident` doğuruyor, satın almayı iptal etmiyor, nöbeti de var. Üçüncü kez aynı şey oldu
+(20.12 ve 20.16'da da) — **defterdeki satır, kodun ilerlemesinin gerisinde kalabiliyor** ve bunu
+ancak ölçüm söyler.
+
+Ama bu turda öğrendiğim yeni şey alarmın kendisiyle değil, **neye yaslandığıyla** ilgiliydi:
+dedektör bir anahtarın sezon paketi olup olmadığını YALNIZ `'__premium_pass'` sonekinden anlıyordu
+ve o soneki **hiçbir şey zorlamıyordu**. Kalkan onu yalnız bir DÜZELTME MESAJINDA öneriyordu —
+yani sözleşme koda değil, alışkanlığa yazılıydı.
+
+**Kural:** bir alarm bir AYIRT ETME kuralına yaslanıyorsa (bu, o sınıftan mı değil mi), o kural
+alarmın kendisi kadar korunmalıdır. Aksi hâlde alarm çalışır görünür ama **belirli girdilere
+KÖRDÜR** — ve körlüğün sesi yoktur. "Kapı var mı" sorusunun yanına hep şu gelmeli: **"kapı neyi
+kapı sayıyor, ve onu kim garanti ediyor?"**
+
+**İkinci — büyüklüğü doğru söylemek kalemi küçültmez.** Prod'da üç sezonun üçü de soneke uyuyordu
+ve yetim yolu hiç ateşlenmemişti. "Sessiz kaybı kapattım" demek daha etkileyici olurdu ve YANLIŞ
+olurdu. Yazdığım şey: *delik bugün açık değil; kapatılan bir kaza değil, bir ön koşulun
+kırılganlığı.* Bu cümle kalemi zayıflatmaz — okuyanı yanlış bir güvene sürüklemekten korur.
+
+**Üçüncü — yanlış alarmı ihlal saymamak da bir tasarım kararıdır.** `premiumPackKey` NULL olabilir
+(premium henüz kurulmamış). Onu da suçlayan mutasyon (MS3′) **10 testi birden kırdı** — yani
+"kalkanın yanlış alarmı kalkanı öldürür" doktrini bu süitte gerçekten taşıyıcı. Bir kuralı
+genişletirken, genişlemenin kimi yanlışlıkla suçladığını ölçmek, kuralı yazmak kadar iş.
+
+**Ve turun iki kendi-kusuru — ikisi de "yeşil gördüm" tuzağının aynı ailesi:**
+- Yeni süit ilk koşuda **`Tests: 0 total`** verdi. Bu bir başarı değil KÖRLÜKTÜR: süit hiç
+  derlenmemişti (`SeasonDefinition` alanı `title`, ben `name` yazmıştım). Sebebe bakmasaydım dört
+  yeni iddia hiç koşmamış olacaktı ve ben "M0 yeşil" diyecektim.
+- Mutasyonlardan biri **derlenmedi** (TS18047) ⇒ kanıt değildi. Derlenen biçimiyle tekrarlandı ve
+  ancak o zaman kırmızı sayıldı ([[feedback_vakum_basari]] · *derlenmeyen mutasyon kanıt değildir*).
