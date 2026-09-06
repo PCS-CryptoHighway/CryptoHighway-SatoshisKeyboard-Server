@@ -4,6 +4,35 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## ㉛ — 2026-09-06 · "ilerle" → zincirin erimemesi (20.37)
+
+**Ne vardı.** Sunucu "şu an kim oyunda" diye bir defter tutuyor. Zincirinin boşta erimesi (decay)
+bu deftere bakılarak işletiliyor — sunucu her yarım saniyede deftere bakıp "bu oyuncu bekliyor,
+zinciri erisin" diyor.
+
+Aynı hesapla ikinci bir cihazdan girdiğinde (ya da bağlantın yenilendiğinde) eski bağlantı
+kapanıyor ve kapanırken **adını defterden siliyordu** — oysa sen tam o an oyundaydın. Sonuç:
+o oturum boyunca zincirin **hiç erimiyordu**. Kazanılmamış bir avantaj; bu oyunun "zorluk
+sahtelenemez" kuralının tam karşısı.
+
+**Ölçtüm, iki yönde de bozuktu.**
+- Değiştirme gerçekten oluyor: bir kayıt penceresinde **153 bağlantının 61'i** "eskisi değiştirildi".
+- Ters yönü de var: ölçüm anında defterde **1 kişi** yazıyordu ama canlı bağlantı **0**'dı — yani
+  defterde hayalet duruyordu (sunucu yeniden başlarken bağlantılar temizlenmeden ölüyor).
+
+**Kod bunu zaten biliyordu.** Bağlantı listesi için "bu benim soketim mi?" diye soruyor, hatta
+"eski bağlantı kapandı (değiştirildi)" diye not düşüyordu. Sadece defter tarafı bu soruyu
+sormuyordu. Aynı hatayı ⑲'da telefon tarafında kapatmıştım; bu onun sunucudaki ikizi.
+
+**Ne indi.** Kapanan soket, artık **kendi** kaydı değilse defterde hiçbir şeye dokunmuyor. Ve
+sunucu her açılışta defteri sıfırlıyor (açılışta kimse bağlı değildir; kalan isim hayalettir).
+Zincirin erime kuralı, eşikleri, formülü **hiç değişmedi** — düzelen şey defterdi.
+
+**Canlıda doğruladım.** Deploy'dan önce defter 1 kişi / 0 bağlantı gösteriyordu; deploy'dan sonra
+aynı sorgu **0 / 0** döndü. Yani düzeltme sadece "kodda" değil, gerçekten çalıştı.
+
+Telefonda yeni bir sürüm yok — bu tur tamamen sunucu tarafıydı.
+
 ## ㉚ — 2026-09-06 · "ilerle" → oyuncunun gördüğü "bir hata oluştu" (20.29)
 
 **Ne vardı.** Sunucu bir şey ters gittiğinde telefona kısa bir kod yolluyor; telefon o kodu tanıyıp

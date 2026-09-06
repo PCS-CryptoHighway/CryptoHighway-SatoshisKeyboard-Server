@@ -977,3 +977,24 @@ sözleşmenin bir ANLIK GÖRÜNTÜSÜ kendi depoma çekildi (her makinede koşar
 bayatlık ayrıca ölçülür + başarı satırı **hangi kontrolün koştuğunu söyler**. Bir nöbet, kendi
 körlüğünü de raporlamalı ([[feedback_vakum_basari]]).
 
+### §3.35 — Kapı yarım uygulanmıştı: kod doğruyu BİLİYOR, bir katman sormuyor (㉛ · 20.37)
+
+`wssOnline.ts` kapanış işleyicisi kimliği ZATEN soruyordu (`current.ws === ws`) ve hatta
+*"old connection closed (replaced)"* diye logluyordu. Hemen altındaki ÜÇ Redis temizliği ise
+koşulsuzdu. Yani kusur "düşünülmemiş" değil, **yarım uygulanmıştı** — ve yarım uygulanmış bir kapı,
+okuyan kişiye "burası korunuyor" diye görünür. ⇒ Bir kapının VARLIĞINI görünce, o kapının
+**altındaki her satırın da o kapıdan geçtiğini** doğrula.
+
+**İkinci ders — "EMİN DEĞİLİM" satırı ölçülünce iki yönlü çıktı.** İndeks yalnız bir yönü
+söylüyordu (canlı oturum düşer). Ölçüm ikincisini de gösterdi: küme HAYALET tutuyor (1 üye ↔ 0
+bağlantı). Bir defterin yanlışlığı genelde tek yönlü değildir; "kim eksik" kadar "kim fazla" da
+sorulur.
+
+**Üçüncü ders — canlıda DOĞRULA, deploy'u kanıt sayma.** [[feedback_canlida_kurulu_calisti_degil]]:
+deploy öncesi 1/0, deploy sonrası **0/0** ölçtüm. Bu tek satır, "kod canlıda" ile "canlıda çalıştı"
+arasındaki farkı kapatıyor ve bedava geldi (aynı salt-okur sorgu).
+
+**Dördüncü ders — kırmızı test her zaman "bozdum" demez.** Testim ilk koşuda 3/3 kırmızıydı; sebep
+kod değil, `sIsMember`/`exists`in bu sürümde **1/0** döndürmesiydi. [[feedback_flaky_test_is_signal]]
+ile aynı aile: kırmızının SEBEBİNİ okumadan koda dönmek, çalışan bir düzeltmeyi geri aldırabilir.
+
