@@ -1154,3 +1154,35 @@ Bir düzeltmenin kapsamı, kusurun kapsamı kadardır — bir fazla değil.
 sahadaki her kurulumda uPNL işaretini ters çevirirdi. Açtığım şey yalnız COPY'di ve bu ayrım
 teste de yazıldı: *"kelime tel alanıyla ÇELİŞİR ve bu DOĞRUDUR"* — ikisi bir gün aynı olursa,
 kusur geri gelmiş demektir.
+
+### §3.40 — Bir kapının KENDİ yazdığı borç, kalemin en doğru tarifidir (㊲ · 20.12)
+
+20.12 satırı ÖLÇÜLMEDİ diyordu ve manşeti `/market/chart` 500'üydü. Ölçünce ikisi de bayattı:
+kusur ve nöbeti 2026-08-22'de inmiş, nöbet bugün 5/5 yeşil verdi. Kalemin gerçek içeriği,
+o nöbetin **kendi başlığına yazdığı borçtu**: *"başka isabetler de var — ama auth ARKASINDA …
+onlar da temizlenmeli; ancak hepsini BU kapıya yıkmak kapıyı gürültüye boğar ve gürültülü kapı
+söndürülür."*
+
+Bu bir gecikme mazereti değil, **iyi bir kapsam kararıydı** — ve kendini şart olarak yazmıştı:
+"gürültü olduğu sürece dar kal". Bugün ölçtüm, gürültü kalmamıştı (7 ham isabetin 5'i yorum ya da
+kayıtlı borçtu). Şart düştü, kapsam genişledi. **Ders: bir kapının "şimdilik dar" gerekçesi, o
+kapının nasıl genişleyeceğinin de reçetesidir — yeter ki gerekçe ŞART olarak yazılsın.**
+
+**İkinci: ham sayı üçüncü kez yanılttı (7 → 2).** Ve bu kez yanıltmanın şekli öğretici: üç isabet
+**kusuru ANLATAN yorumlardı**. Nöbetin kendi tarayıcısı yorumları söküyordu, benim kaba grep'im
+sökmüyordu — yani nöbet benden daha dürüsttü. Bir sayıyı okumadan önce, o sayıyı üreten aracın
+KUSURU MU yoksa KUSURUN TARİFİNİ Mİ saydığını sor ([[feedback_yorum_kodu_taklit_eder]]).
+
+**Üçüncü: iki isabeti aynı cümleye koymamak.** `techNetworkId` gerçekten 500 üretiyordu;
+`interval` üretmiyordu (servisin kendi yedeği kurtarıyor). İkisini birden "500 yolu" diye yazmak
+raporu daha etkileyici yapardı ve **yanlış** olurdu. İkisini de düzelttim, ama kanıt dosyasında
+ayrı sınıfta durdular: *olmayan bir kazayı iddia etmek, olanı kaçırmak kadar zararlıdır.*
+
+**Dördüncü — ve asıl mekanizma dersi: aynı kusuru İKİNCİ kez yaşadığımda çözümüm bir yorumdu.**
+İndeks satırına kaçırılmamış bir `|` yazdığımda tablo bölünüyor, `kanit` hücresi bir metin
+parçasına kayıyor ve damga *"kanıt dosyası yok: <anlamsız parça>"* diye kırmızı yanıyordu. Bu
+oturumda İKİ kez oldu (0.18 ve 20.12) ve iki kez de "dikkat ederim" diye geçtim. Üçüncüsünü
+beklemedim: kapı artık **sebebini kendisi söylüyor** — *"satırda KAÇIRILMAMIŞ `|` var (sütun 7>5)
+— hücre içindeki boru için `\|` yaz"*. Ve mesajın gerçekten çıktığını, kusuru bilerek geri koyup
+ölçtüm; yazıp sınamamak, kuralı yine bir yoruma çevirirdi
+([[feedback_hatirlamak_mekanizma_degil]] · [[feedback_kapi_kanit_imha]]).

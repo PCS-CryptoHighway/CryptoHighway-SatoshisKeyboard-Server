@@ -167,7 +167,10 @@ def oku_indeks(path):
         # `\|` hücre içi kaçış: split onu sütun sanıyordu (00-INDEKS 20.15 → sahte "STOP_LOSS`" kovası, 2026-09-04).
         h = [c.strip().replace("\u00a6", "|") for c in l.replace("\\|", "\u00a6").strip().strip("|").split("|")]
         if bolum == 1 and re.match(r"^\d+\.\d+$", h[0]) and len(h) >= 5:
-            altfaz.append({"id": h[0], "ad": h[1], "durum": h[2], "kanit": h[3], "kaynak": h[4], "faz": faz})
+            # `sutun` = ham sütun sayısı. 5'ten fazlaysa hücre içinde KAÇIRILMAMIŞ bir `|`
+            # vardır ve `kanit`/`kaynak` KAYMIŞTIR — kapı bunu sebebiyle söylesin diye taşınır.
+            altfaz.append({"id": h[0], "ad": h[1], "durum": h[2], "kanit": h[3], "kaynak": h[4],
+                           "faz": faz, "sutun": len(h)})
         elif bolum == 3 and h[0].startswith("PK-") and len(h) >= 7:
             pk.append({"id": h[0], "altfaz": h[5], "damga": h[6]})
         elif bolum == 4 and h[0].startswith("TALEP-") and len(h) >= 7:
@@ -247,7 +250,17 @@ def kapi_kanit(altfaz, ad, yol):
         tokens = re.findall(r"`([^`]+)`", k) or [k]
         dosya = [t for t in tokens if not t.startswith("commit:")]
         if not any(coz(t, ad, yol) for t in dosya):
-            kirmizi.append((r["id"], f"kanıt dosyası yok: {k[:60]}"))
+            # 🔴 SEBEBİ SÖYLE (2026-09-06). Bu kusur ÜÇ kez yaşandı: hücre içine
+            # kaçırılmamış bir `|` yazılınca satır fazladan sütuna bölünüyor,
+            # `kanit` bir METİN PARÇASINA kayıyor ve kapı "kanıt dosyası yok:
+            # <anlamsız parça>" diyordu. İlk iki seferde çözüm DİKKAT'ti, yani
+            # bir yorum; üçüncüde mekanizmaya çevrildi ([[feedback_hatirlamak_mekanizma_degil]]).
+            if r.get("sutun", 5) > 5:
+                kirmizi.append((r["id"],
+                                f"satırda KAÇIRILMAMIŞ `|` var (sütun {r['sutun']}>5) — "
+                                f"hücre içindeki boru için `\\|` yaz; kanıt kaydı: {k[:40]}"))
+            else:
+                kirmizi.append((r["id"], f"kanıt dosyası yok: {k[:60]}"))
     durumlar = {}
     for r in altfaz:
         kova = re.split(r"[(\s]", r["durum"])[0]

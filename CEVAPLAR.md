@@ -4,6 +4,47 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## "7 TANE" DEDİ, GERÇEK 2 ÇIKTI — VE BİRİ SUNUCUYU ÇÖKERTİYORDU (2026-09-06, ㊲)
+
+**Kalem bayattı, bunu ölçerek yazıyorum.** Defterde *"dış girdi tip daraltma turu — `/market/chart`
+500"* diye duruyordu. Ölçtüm: o 500 ve nöbeti **22 Ağustos'ta inmiş**; nöbeti bugün koştum,
+**5/5 yeşil**. Yani manşet çoktan kapanmış, satır eskimiş.
+
+Açık kalan, o nöbetin **bilerek** dışarıda bıraktığı kısımdı — ve gerekçesini kendi başlığına
+yazmıştı: *"onlar da temizlenmeli; ama hepsini bu kapıya yıkmak kapıyı gürültüye boğar ve
+gürültülü kapı söndürülür."* Bugün o vaadi kapattım.
+
+**Ham sayı yine yanılttı: 7 → 2.** Kaba arama 7 şüpheli buldu:
+- **3'ü yorum** — kusuru *anlatan* açıklama metni (kodun kendisi değil),
+- **2'si bilinen borç** — webhook anahtarı karşılaştırması; çökme değil reddetme üretir,
+- **2'si gerçek kod.**
+
+**Ve o ikisini birbirine karıştırmadım:**
+- **`techNetworkId`** — adres çubuğuna aynı parametreyi iki kez yazan biri (`?x=a&x=b`) veritabanı
+  sorgusunu patlatabiliyordu ⇒ **gerçek 500**. Aynı sınıf, sadece giriş yapmış olmak gerekiyordu.
+- **`interval`** — bunu **çökme diye yazmadım**, çünkü değil: servisin kendi yedeği devreye giriyor
+  ve varsayılana düşüyor. Kapattığım şey burada bir kaza değil, **sınıfın kendisi.**
+  *Olmayan bir kazayı iddia etmek, olanı kaçırmak kadar zararlıdır.*
+
+**Ne indi:** ikisi de çalışma zamanında daraltılıyor artık (derleyiciyi susturan "iddia" yerine
+gerçekten çalışan bir denetim) · **nöbetin kapsamı tüm sunucu koduna genişledi** — aynı dedektör,
+aynı borç listesi, dört ayrı körlük koruması · ve daraltıcının kendi davranışı **doğrudan** çivilendi
+(bugüne dek yalnızca tek bir sayfa üzerinden dolaylı korunuyordu; yeni kullananlar oradan geçmiyor).
+
+Kapılar: **17 test** · **4 mutasyonun 4'ü kırmızı** · deploy 3222 test geçti · sunucu `f1eeb91`.
+iPhone'da değişiklik yok.
+
+⚠ **Ve bir şeyi ikinci kez yaptığımı fark ettim, onu da mekanizmaya çevirdim.** Deftere satır
+yazarken metnin içine kaçırılmamış bir `|` işareti koyunca tablo bölünüyor ve denetim aracı
+*"kanıt dosyası yok: <anlamsız parça>"* diye kırmızı yanıyordu. Bugün iki kez oldu. İlk çözümüm
+"dikkat etmek"ti — yani bir yorum. Şimdi araç **sebebi kendisi söylüyor**: *"satırda kaçırılmamış
+`|` var (sütun 7>5)"*. Yeni mesajın gerçekten çıktığını, kusuru bilerek geri koyup kanıtladım.
+
+Dürüst sınır: bu tur yalnız bir kalıbı (`as string`) kapattı. Kardeşleri (`as number` gibi)
+**taranmadı** — ölçmeden "yok" demiyorum.
+
+---
+
 ## OYUNA "SHORT" AÇTIN, TELEFONUN "LONG" DEDİ — 36 KEZ (2026-09-06, ㊱)
 
 **Kusur.** Bir pozisyon açtığında ya da emrin dolduğunda telefonuna bir bildirim düşüyor.
