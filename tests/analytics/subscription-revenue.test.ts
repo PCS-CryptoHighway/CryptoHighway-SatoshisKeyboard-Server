@@ -30,6 +30,8 @@ import {
   type AbonelikSatiri,
 } from '../../src/features/analytics/subscription-revenue.service';
 import { USD_BY_APPLE_PRODUCT_ID } from '../../src/features/store-product/catalog-prices.config';
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
 
 const ULTIMATE = 'com.cryptohighway.sub.ultimate';
 const BASIC = 'com.cryptohighway.sub.basic';
@@ -39,6 +41,17 @@ const SIMDI = new Date('2026-08-21T00:00:00Z');
 const GELECEK = new Date('2026-12-01T00:00:00Z');
 const GECMIS = new Date('2026-06-04T00:00:00Z');
 
+/** `isTest` kolonu bu andan SONRA doğan satırların mazereti YOKTUR. */
+const KOLONDAN_SONRA = new Date('2026-09-07T00:00:00Z');
+const KOLONDAN_ONCE = new Date('2026-08-01T00:00:00Z');
+
+/**
+ * ⚠ `isTest: false` VARSAYILAN ve bu bilinçli (0.18, 2026-09-06): bu dosyanın
+ * eski testleri "gerçek para ödeyen abone" demek istiyordu; canlılık kolonu
+ * gelince o niyet artık AÇIKÇA yazılıyor. Sandbox/bilinmeyen hâller ayrı
+ * yardımcılarla kurulur ki hiçbir test "canlı" ile "canlılığı bilinmeyen"i
+ * kazara aynı şey sanmasın.
+ */
 const odemeli = (
   appleProductId: string | null,
   i = 0,
@@ -49,12 +62,33 @@ const odemeli = (
   expiresAt,
   storeProduct: appleProductId ? { appleProductId } : null,
   sonOdeme,
+  isTest: false,
+  createdAt: KOLONDAN_SONRA,
+});
+/** SANDBOX ödemeli — para GİBİ görünür, hiç var olmamıştır. */
+const sandbox = (appleProductId: string, i = 0): AbonelikSatiri => ({
+  ...odemeli(appleProductId, i),
+  isTest: true,
+});
+/** Canlılığı BİLİNMEYEN ödemeli — kolondan önce doğmuş (mazereti VAR). */
+const bilinmeyenCanlilik = (appleProductId: string, i = 0): AbonelikSatiri => ({
+  ...odemeli(appleProductId, i),
+  isTest: null,
+  createdAt: KOLONDAN_ONCE,
+});
+/** Canlılığı bilinmeyen ama kolondan SONRA doğmuş — yazma yolu susmuş. */
+const canliliksizYeni = (appleProductId: string, i = 0): AbonelikSatiri => ({
+  ...odemeli(appleProductId, i),
+  isTest: null,
+  createdAt: KOLONDAN_SONRA,
 });
 const hediye = (appleProductId: string, expiresAt: Date | null = null): AbonelikSatiri => ({
   originalTransactionId: null,
   expiresAt,
   storeProduct: { appleProductId },
   sonOdeme: null,
+  isTest: false,
+  createdAt: KOLONDAN_SONRA,
 });
 
 describe('Abonelik geliri — tekrarlayan hat görünür', () => {
@@ -301,5 +335,130 @@ describe('🔴 GRACE PERIOD — ödeme takıldı, MRR\'ye girmez', () => {
     expect(dizi).not.toBeNull(); // vakum koruması
     expect(dizi![1]).toContain('ACTIVE');
     expect(dizi![1]).not.toContain('GRACE_PERIOD');
+  });
+});
+
+describe('🔴 CANLILIK — sandbox abonelik GELİR DEĞİLDİR (0.18, 2026-09-06)', () => {
+  it('SANDBOX abonelik MRR\'yi KIPIRDATMAZ — para gibi görünür, hiç var olmamıştır', () => {
+    const yalnizCanli = hesaplaAbonelikGeliri([odemeli(ULTIMATE, 1)], SIMDI);
+    const sandboxlyDa = hesaplaAbonelikGeliri(
+      [odemeli(ULTIMATE, 1), sandbox(ULTIMATE, 2), sandbox(BASIC, 3)],
+      SIMDI,
+    );
+    // İki sandbox eklendi: MRR AYNI KALIR.
+    expect(sandboxlyDa.mrrUsd).toBe(yalnizCanli.mrrUsd);
+    expect(sandboxlyDa.paidActive).toBe(1);
+    // Ama GÖRÜNMEZ de olmazlar.
+    expect(sandboxlyDa.sandboxActive).toBe(2);
+  });
+
+  it('🔴 CANLILIĞI BİLİNMEYEN gelir SAYILMAZ — "bilinmiyor" ile "canlı" aynı şey değildir', () => {
+    const r = hesaplaAbonelikGeliri(
+      [odemeli(ULTIMATE, 1), bilinmeyenCanlilik(ULTIMATE, 2)],
+      SIMDI,
+    );
+    expect(r.paidActive).toBe(1);
+    expect(r.unknownLivenessActive).toBe(1);
+    expect(r.mrrUsd).toBe(USD_BY_APPLE_PRODUCT_ID[ULTIMATE]);
+  });
+
+  it('🔴 HİÇBİR SATIR DÜŞMEZ — üç kova + hediye, payda MUTABIK', () => {
+    const r = hesaplaAbonelikGeliri(
+      [
+        odemeli(ULTIMATE, 1),
+        sandbox(BASIC, 2),
+        bilinmeyenCanlilik(PRO, 3),
+        hediye(BASIC),
+      ],
+      SIMDI,
+    );
+    // Ödemeli üçe ayrıldı ve toplamları ödemeli sayısını verir.
+    expect(r.paidActive + r.sandboxActive + r.unknownLivenessActive).toBe(3);
+    expect(r.giftedActive).toBe(1);
+    expect(r.zombieActive).toBe(0);
+  });
+
+  it('🔴 TEK CANLI YOKKEN mrrUsd=0 bir KUSUR DEĞİL — not bunu SÖYLER', () => {
+    const r = hesaplaAbonelikGeliri([sandbox(ULTIMATE, 1), bilinmeyenCanlilik(BASIC, 2)], SIMDI);
+    expect(r.mrrUsd).toBe(0);
+    expect(r.paidActive).toBe(0);
+    expect(r.mrrNote).toContain('CANLI ABONELİK GELİRİ YOK');
+    expect(r.mrrNote).toContain('GERÇEK');
+  });
+
+  it('🔴 KOLONDAN SONRA canlılıksız yazılan satır BAĞIRIR — tarih artığı değil, yazma yolu susmuş', () => {
+    const eski = hesaplaAbonelikGeliri(
+      [odemeli(ULTIMATE, 1), bilinmeyenCanlilik(BASIC, 2)],
+      SIMDI,
+    );
+    // Mazereti olan bilinmeyen sessizdir.
+    expect(eski.unknownLivenessAfterColumn).toBe(0);
+    expect(eski.mrrNote).toBeUndefined();
+
+    const yeni = hesaplaAbonelikGeliri(
+      [odemeli(ULTIMATE, 1), canliliksizYeni(BASIC, 2)],
+      SIMDI,
+    );
+    expect(yeni.unknownLivenessAfterColumn).toBe(1);
+    expect(yeni.mrrNote).toContain('yazma yolu susmuş');
+  });
+
+  it('SANDBOX bir ZOMBİ ise iki kez sayılmaz — zombi elemesi ÖNCE koşar', () => {
+    const r = hesaplaAbonelikGeliri(
+      [{ ...sandbox(ULTIMATE, 1), expiresAt: GECMIS }],
+      SIMDI,
+    );
+    expect(r.zombieActive).toBe(1);
+    expect(r.sandboxActive).toBe(0);
+    expect(r.paidActive).toBe(0);
+  });
+});
+
+describe('🔴 YAZMA YOLU canlılığı DÜŞÜRMEZ (yapısal — saf fonksiyon bunu göremez)', () => {
+  /**
+   * Kusurun kendisi buydu: adaptör `isTest`i HESAPLIYOR, tek seferlik yol
+   * `Purchase.isTest`e YAZIYOR, abonelik yolu aynı `validationResult`ı elinde
+   * tutup alanı DÜŞÜRÜYORDU. Saf fonksiyon testleri bu düşmeyi göremez —
+   * onlara satır zaten `isTest` ile gelir. O yüzden kaynak metni çivilenir.
+   *
+   * ⚠ Yorumlar AYIKLANIR: bir yorumun kusuru ANLATMASI, kodun onu yapması
+   * değildir ([[feedback_yorum_kodu_taklit_eder]]).
+   */
+  const yorumsuz = (yol: string): string =>
+    readFileSync(resolve(__dirname, yol), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .split('\n')
+      .filter(l => !l.trim().startsWith('//'))
+      .join('\n');
+
+  const YOLLAR = [
+    '../../src/features/subscription/subscription-purchase.service.ts',
+    '../../src/features/subscription/subscription-restore.service.ts',
+  ];
+
+  const say = (src: string, parca: string): number => src.split(parca).length - 1;
+
+  it('DOĞRULANMIŞ işlem kimliği yazan HER satır canlılığını da yazar', () => {
+    // ⚠ KURAL ANLAMLA ÇİVİLENDİ, SAYIYLA DEĞİL. İlk denemede "create/update
+    // sayısı = isTest sayısı" yazacaktım; ölçünce satın alma servisinde ÜÇ
+    // yazma noktası çıktı ve üçüncüsü yalnız `grantAnchorAt` güncelliyor —
+    // canlılık İSTEMEZ. Ham sayı yanlış bir ihlal üretecekti
+    // ([[feedback_ham_sayi_yaniltir]]). Doğru çapa: bir satır DOĞRULAMA
+    // sonucundan işlem kimliğini yazıyorsa, aynı sonucun canlılığını da yazar.
+    for (const yol of YOLLAR) {
+      const src = yorumsuz(yol);
+      const kimlik = say(src, 'latestTransactionId: validationResult.transactionId');
+      const canlilik = say(src, 'isTest: validationResult.isTest');
+      // VAKUM: dosya gerçekten abonelik yazıyor mu — yoksa "0 = 0" körlüktür.
+      expect(kimlik).toBeGreaterThan(0);
+      expect(canlilik).toBe(kimlik);
+    }
+  });
+
+  it('🔴 `isTest` SABİT bir değerle yazılmaz — canlılık uydurulamaz', () => {
+    for (const yol of YOLLAR) {
+      const src = yorumsuz(yol);
+      expect(/isTest:\s*(true|false)\b/.test(src)).toBe(false);
+    }
   });
 });

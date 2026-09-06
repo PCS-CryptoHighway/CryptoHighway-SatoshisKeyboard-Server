@@ -133,9 +133,17 @@ export const CANLI_ODEME_FILTRESI = {
   isTest: false,
 } as const;
 
-/** Bir satın alma kümesini canlılığa göre ayırır. Hiçbir satır DÜŞMEZ. */
+/**
+ * Bir satın alma kümesini canlılığa göre ayırır. Hiçbir satır DÜŞMEZ.
+ *
+ * `kolonDogumu` — "bilinmiyor" kovasının KAÇININ mazereti olduğunu ayıran
+ * eşik. Varsayılan `Purchase.isTest`in doğduğu andır; abonelik tarafı
+ * (0.18, 2026-09-06) KENDİ kolonunun doğum tarihini geçer. Parametre
+ * eklendi ki kural TEK yerde kalsın — ikinci bir kopya yazılmadı.
+ */
 export function canliligaGoreAyir<T extends { isTest: boolean | null; createdAt: Date }>(
   rows: readonly T[],
+  kolonDogumu: Date = ISTEST_COLUMN_SINCE,
 ): {
   canli: T[];
   sandbox: T[];
@@ -157,7 +165,7 @@ export function canliligaGoreAyir<T extends { isTest: boolean | null; createdAt:
     canli,
     sandbox,
     bilinmiyor,
-    bilinmiyorKolondanSonra: bilinmiyor.filter(r => r.createdAt >= ISTEST_COLUMN_SINCE),
+    bilinmiyorKolondanSonra: bilinmiyor.filter(r => r.createdAt >= kolonDogumu),
   };
 }
 

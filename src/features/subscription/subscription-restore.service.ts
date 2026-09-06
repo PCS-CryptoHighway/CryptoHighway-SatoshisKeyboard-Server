@@ -142,6 +142,10 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
             expiresAt,
             isAutoRenewing,
             latestTransactionId: validationResult.transactionId,
+            // 0.18 — CANLILIK. Geri yükleme de bir DOĞRULAMA sonucudur;
+            // `null` yazılmaz (bilinen bir değeri bilinmeyene çevirmek olurdu),
+            // yalnız adaptör söylediyse güncellenir.
+            ...(validationResult.isTest == null ? {} : { isTest: validationResult.isTest }),
           },
           include: {
             subscriptionPlan: true,
@@ -192,6 +196,8 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
           startsAt: new Date(),
           expiresAt,
           isAutoRenewing,
+          // 0.18 — CANLILIK (bkz. yukarıdaki not).
+          isTest: validationResult.isTest ?? null,
         },
         include: {
           subscriptionPlan: true,

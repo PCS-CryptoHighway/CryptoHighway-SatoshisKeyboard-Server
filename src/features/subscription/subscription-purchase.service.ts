@@ -233,6 +233,12 @@ export const purchaseSubscription = async (data: {
             status: SubscriptionStatus.ACTIVE,
             expiresAt,
             isAutoRenewing: true,
+            // 0.18 — CANLILIK. Adaptör bu değeri zaten hesaplıyordu
+            // (`apple.adapter` `environment === SANDBOX`) ve tek seferlik yol
+            // `Purchase.isTest`e yazıyordu; abonelik yolu aynı
+            // `validationResult`ı elinde tutup DÜŞÜRÜYORDU ⇒ sandbox bir
+            // abonelik ACTIVE olduğu anda MRR'de gerçek gelir gibi görünürdü.
+            isTest: validationResult.isTest ?? null,
           },
           include: { subscriptionPlan: true },
         });
@@ -436,6 +442,9 @@ export const purchaseSubscription = async (data: {
           startsAt: new Date(),
           expiresAt,
           isAutoRenewing: true,
+          // 0.18 — CANLILIK (bkz. yukarıdaki not). Yeni doğan her abonelik
+          // canlılığını YANINDA taşır; `null` yalnız kolondan önceki satırlar.
+          isTest: validationResult.isTest ?? null,
         },
         include: {
           subscriptionPlan: true,

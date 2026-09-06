@@ -1592,6 +1592,25 @@ model UserSubscription {
 
   isAutoRenewing Boolean @default(true)
 
+  /// SANDBOX MI, CANLI MI — `Purchase.isTest` ile AYNI anlam (2026-09-06, 0.18).
+  ///
+  /// 🔴 NEDEN GEÇ GELDİ: sağlayıcı adaptörü bu değeri ZATEN hesaplıyordu
+  /// (`store-provider/apple.adapter.ts` → `transactionInfo.environment ===
+  /// Environment.SANDBOX`) ve tek seferlik satın alma yolu onu `Purchase.isTest`e
+  /// YAZIYORDU; abonelik yolu aynı `validationResult`ı elinde tutup bu alanı
+  /// DÜŞÜRÜYORDU. Sonuç: `computeSubscriptionRevenue` ödemeli/hediye ayrımını
+  /// yapabiliyor ama CANLI/SANDBOX ayrımını yapamıyordu — yani bir sandbox
+  /// aboneliği ACTIVE olduğu anda `paidActive` ve `mrrUsd` onu GERÇEK GELİR
+  /// sayardı. Purchase'ta bu hata bir kez YAŞANDI (2026-08-28: fiyat taşıyan
+  /// 4 satırın dördü de sandbox'tı ve rapor `revenueUsd: 20.96` basıyordu);
+  /// burası o kusurun İKİZİ (`feedback_ikiz_ekran`) ve aynı bedeli ödemeden
+  /// kapatıldı.
+  ///
+  /// `null` = kolondan ÖNCE doğmuş satır. **Geriye dönük TAHMİNLE doldurulmaz** —
+  /// "bilinmiyor"u "canlı" saymak, bu kolonun engellemek için var olduğu hatanın
+  /// ta kendisi olurdu. Raporlarda ayrı kova olarak sayılır ve SÖYLENİR.
+  isTest Boolean?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

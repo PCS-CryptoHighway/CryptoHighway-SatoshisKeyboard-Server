@@ -37,6 +37,9 @@
  */
 import prisma from '../../core/config/db';
 import { catalogUsdPrice } from '../store-product/catalog-prices.config';
+// Canlılık sınıflandırması TEK yerde durur (`funnel.service`); burada
+// KOPYASI yazılmadı — yalnız kendi kolon-doğum tarihimiz parametre geçilir.
+import { canliligaGoreAyir } from './funnel.service';
 
 /**
  * ÖDEMESİ AKAN durum — YALNIZ `ACTIVE`.
@@ -62,9 +65,47 @@ import { catalogUsdPrice } from '../store-product/catalog-prices.config';
  */
 const ODEYEN_DURUMLAR = ['ACTIVE'] as const;
 
+/**
+ * `UserSubscription.isTest` kolonunun DOĞDUĞU an (0.18, 2026-09-06).
+ *
+ * `Purchase.isTest`in ikizi ama TARİHİ FARKLI — o 2026-08-23'te doğdu, bu
+ * bugün. Ortak yardımcıya (`canliligaGoreAyir`) parametre olarak geçilir;
+ * yoksa abonelik tarafındaki her `null` "adaptör susmuş" diye KIRMIZI
+ * bayrak yakardı, oysa hepsi tarih artığı.
+ */
+export const ABONELIK_ISTEST_SINCE = new Date('2026-09-06T17:00:00.000Z');
+
 export interface SubscriptionRevenue {
-  /** Gerçek Apple ödemesi taşıyan ve hakkı canlı olan abonelik sayısı. */
+  /**
+   * Gerçek Apple ödemesi taşıyan, hakkı canlı VE **canlılığı kanıtlı**
+   * abonelik sayısı.
+   *
+   * 🔴 ANLAM DARALDI (0.18, 2026-09-06) ve bu bilinçlidir: eskiden yalnız
+   * "ödemeli mi" soruluyordu, "gerçek para mı" sorulmuyordu. Bir sandbox
+   * aboneliği ACTIVE olduğu anda bu sayı onu GELİR sayardı. Daralma
+   * gizlenmiyor: sandbox ve canlılığı bilinmeyen satırlar AŞAĞIDA ayrı
+   * kovalarda görünür ve toplamları `paidActive`e eklenince eski sayı
+   * yeniden elde edilir. (Purchase tarafında `revenueUsd` aynı daralmayı
+   * 2026-08-28'de yaşadı — bu onun ikizi.)
+   */
   paidActive: number;
+  /**
+   * 🔴 SANDBOX abonelik — para GİBİ görünen ama hiç var olmamış hak.
+   * MRR'ye GİRMEZ. TestFlight'ta test ederken bu sayı artar; artması
+   * bir kusur değil, GERÇEKTİR.
+   */
+  sandboxActive: number;
+  /**
+   * Canlılığı BİLİNMEYEN ödemeli abonelik (`isTest` kolonundan önce doğmuş).
+   * MRR'ye GİRMEZ — bilinmeyeni gelir saymak bu servisin reddettiği iddianın
+   * ta kendisidir.
+   */
+  unknownLivenessActive: number;
+  /**
+   * 🔴 Canlılığı bilinmeyenlerin KAÇI kolon geldikten SONRA doğdu.
+   * >0 ise tarih artığı DEĞİL — abonelik yazma yolu canlılığı düşürüyor.
+   */
+  unknownLivenessAfterColumn: number;
   /** Ömür-boyu hediye (kurucu ödülü) — GELİR DEĞİLDİR, ayrı sayılır. */
   giftedActive: number;
   /**
@@ -110,6 +151,10 @@ export interface AbonelikSatiri {
   /** NULL = süresiz (ömür-boyu hediye). Geçmiş bir tarih = ZOMBİ. */
   expiresAt: Date | null;
   storeProduct: { appleProductId: string } | null;
+  /** SANDBOX mı CANLI mı. `null` = kolondan önce doğmuş (bkz. schema). */
+  isTest: boolean | null;
+  /** `isTest` null'ının MAZERETİ var mı — kolondan önce mi doğdu. */
+  createdAt: Date;
   /**
    * Bu abonelik için Apple'ın bildirdiği EN SON gerçek ödeme (varsa).
    * `grantLogs`ten türer; yoksa tutar KATALOGDAN tahmin edilir.
@@ -152,8 +197,17 @@ export function hesaplaAbonelikGeliri(
   const zombi = subs.length - canli.length;
 
   // Hediye ≠ gelir. Ayrım tek alanda: gerçek Apple işlemi var mı.
-  const odemeli = canli.filter(s => s.originalTransactionId != null);
-  const hediye = canli.length - odemeli.length;
+  const odemeliHam = canli.filter(s => s.originalTransactionId != null);
+  const hediye = canli.length - odemeliHam.length;
+
+  // ── CANLILIK AYRIMI (0.18, 2026-09-06) ────────────────────────────────
+  // "Ödemeli mi" ile "gerçek para mı" AYRI iki sorudur. İkincisi bugüne
+  // kadar hiç sorulmuyordu: sandbox bir abonelik ACTIVE olduğu anda MRR'de
+  // gerçek gelir gibi görünürdü. Purchase tarafında bu hata YAŞANDI
+  // (2026-08-28); burası ikizi ve aynı ORTAK yardımcıyı kullanır —
+  // ikinci bir sınıflandırma kuralı YAZILMADI.
+  const canlilik = canliligaGoreAyir(odemeliHam, ABONELIK_ISTEST_SINCE);
+  const odemeli = canlilik.canli;
 
   const sayac = new Map<string, number>();
   let bilinmeyen = 0;
@@ -200,6 +254,9 @@ export function hesaplaAbonelikGeliri(
 
   return {
     paidActive: odemeli.length,
+    sandboxActive: canlilik.sandbox.length,
+    unknownLivenessActive: canlilik.bilinmiyor.length,
+    unknownLivenessAfterColumn: canlilik.bilinmiyorKolondanSonra.length,
     giftedActive: hediye,
     gracePeriodActive,
     zombieActive: zombi,
@@ -211,12 +268,27 @@ export function hesaplaAbonelikGeliri(
     olculenByCurrency,
     olculenAbonelik: olculen,
     tahminiAbonelik: odemeli.length - olculen,
+    // ⚠ SIRALAMA ÖNEMLİ: canlılık notu fiyat notundan ÖNCE gelir. "mrrUsd=0"
+    // gören biri önce "hiç canlı ödeyen yok" gerçeğini okumalı; fiyat
+    // çözülememesi ikincil bir sebeptir. (Purchase tarafındaki `revenueNote`
+    // aynı sırayı kullanıyor — ikiz notlar ayrışmasın.)
     mrrNote:
-      bilinmeyen > 0
-        ? `${bilinmeyen}/${odemeli.length} ödemeli aboneliğin fiyatı ÇÖZÜLEMEDİ ` +
-          `(storeProduct bağlantısı yok ya da appleProductId katalogda değil) — ` +
-          `mrrUsd bu satırları İÇERMEZ ve tekrarlayan gelirin TAMAMI değildir.`
-        : undefined,
+      odemeli.length === 0 && odemeliHam.length > 0
+        ? `🔴 CANLI ABONELİK GELİRİ YOK: ${odemeliHam.length} ödemeli aboneliğin ` +
+          `${canlilik.sandbox.length}'i SANDBOX, ${canlilik.bilinmiyor.length}'inin ` +
+          `canlılığı BİLİNMİYOR. mrrUsd=0 bir kusur değil, GERÇEK.` +
+          (canlilik.bilinmiyorKolondanSonra.length > 0
+            ? ` 🔴 ${canlilik.bilinmiyorKolondanSonra.length}'i isTest kolonu ` +
+              `GELDİKTEN SONRA canlılıksız yazıldı — tarih artığı DEĞİL, yazma yolu susmuş.`
+            : '')
+        : canlilik.bilinmiyorKolondanSonra.length > 0
+          ? `🔴 ${canlilik.bilinmiyorKolondanSonra.length} abonelik isTest kolonu ` +
+            `GELDİKTEN SONRA canlılıksız yazıldı — tarih artığı DEĞİL, yazma yolu susmuş.`
+          : bilinmeyen > 0
+            ? `${bilinmeyen}/${odemeli.length} ödemeli aboneliğin fiyatı ÇÖZÜLEMEDİ ` +
+              `(storeProduct bağlantısı yok ya da appleProductId katalogda değil) — ` +
+              `mrrUsd bu satırları İÇERMEZ ve tekrarlayan gelirin TAMAMI değildir.`
+            : undefined,
   };
 }
 
@@ -230,6 +302,9 @@ export async function computeSubscriptionRevenue(): Promise<SubscriptionRevenue>
     select: {
       originalTransactionId: true,
       expiresAt: true,
+      // 0.18 — canlılık kararı için gereken iki alan.
+      isTest: true,
+      createdAt: true,
       storeProduct: { select: { appleProductId: true } },
       // Tutarı ÖLÇÜLMÜŞ en son grant satırı (varsa) — tahmin yerine ölçüm.
       grantLogs: {
