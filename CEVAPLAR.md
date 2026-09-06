@@ -4,6 +4,40 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## ㉖ — 2026-09-06 · "ilerle" → rekorun telefonda değil SENDE durması (20.46)
+
+**Ne vardı.** Geçen turda rekorunu hesabına bağladım. Ama rekor hâlâ **telefonun içinde**
+duruyordu. Telefonunu değiştirsen, uygulamayı silip kursan ya da ikinci cihazından girsen
+tüm-zamanlar zincirin, rekor kütüğün, kuşandığın doktrinin hafızası gelmiyordu. Zorluk mülkiyet
+kanıtıdır — mülk taşınabilmeli.
+
+**Neden sunucuda yeri yoktu.** Baktım: sunucudaki sıralama tahtaları **dönem başına** (günlük,
+haftalık, aylık) ve skoru 2,1 milyarda kesiyor — senin 51 milyarlık zincirin oraya sığmıyor.
+Anlık combo Redis'te var ama o "şu andaki" değer; koşu bitince düşüyor. Yani rekor için sunucuda
+dürüst bir ev yoktu, açtım.
+
+**Ne indi.**
+- Sunucuda hesap başına bir **rekor defteri**: yalnız YÜKSELİR. Düşürmek teknik olarak imkânsız
+  (tek bir yazma ifadesinde "büyük olanı al" kuralı) — iki oyun aynı anda bitse bile birbirinin
+  rekorunu ezemez.
+- Sunucu artık **koşunun zirvesini kendi ölçüyor**. Bu bir gözlem alanı: oyunun kuralları onu
+  okumuyor. Ultimate zincirini yakınca combo düşüyor (mekanik aynen), ama zirve düşmüyor.
+- **Hileli koşu rekor yazamıyor**: bayraklanan koşu bu yola hiç girmiyor.
+- Telefonda: girişte sunucudan rekorun geliyor ve **büyük olan** kazanıyor. Yeni telefonda rekorun
+  gelir; bugüne kadar telefonunda kazandığın rekor da bir kez sunucuya taşınır. Hiçbir durumda
+  rekorun küçülmüyor — sunucu boş cevap verse bile.
+
+**Ne değişmedi.** Sıralama. O hâlâ sunucunun kendi ölçtüğü ham vuruş; bu defter ödül, fiyat ya da
+sıra üretmiyor. Rekor satılmıyor, rekorla ödül verilmiyor.
+
+**Yol boyunca bir nöbet beni durdurdu ve haklıydı.** Prod'a çıkarken test kapısı kırmızı yandı:
+"şemaya eklediğin her yeni tablo, sıfırdan kurulum dosyasına da girmeli". Bu benim eklediğim ilk
+yeni tabloydu, yani o kural ilk kez sınandı — hem tabana ekledim hem de göç dosyasını "zaten varsa
+atla" biçimine çevirdim, yoksa temiz bir kurulum ikinci kez oluşturmaya çalışıp patlardı.
+
+**Telefonda:** build **302**. Denemek istersen: bir koşu yap, uygulamayı sil, yeniden kur ve gir —
+tüm-zamanlar zincirin gelmeli.
+
 ## ㉕ — 2026-09-06 · "ilerle" → rekorun telefonda değil hesapta durması (20.33)
 
 **Ne vardı.** Senin tüm-zamanlar zincir rekorun telefonun hafızasında duruyordu, hesabında değil.

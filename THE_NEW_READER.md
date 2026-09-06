@@ -861,3 +861,28 @@ demekti. Ölçüm durdurdu: çıkıp aynı hesabına dönen oyuncu rekorunu kayb
 DEĞİŞİMİ; ve `linkWithCredential`in uid'i KORUDUĞUNU doğrulamadan bu karar verilemezdi (misafir
 bağlanınca ilerlemesi silinirdi). Bir düzeltmenin TETİKLEYİCİSİ, düzeltmenin kendisi kadar ölçüm ister.
 
+### §3.30 — Kapı bir sözleşmeyi HATIRLATTI: yeni tablo hem tabana hem göçe (㉖ · 20.46)
+
+Deploy test kapısı kırmızı yandı (13 > taban 11) ve sebebi `tests/ops/kurulum-tabani.test.ts`
+(M-2) idi: *şemaya giren HER modelin `0_baseline`da bir CREATE TABLE'ı olmalı*. `UserRecord`
+bu depoda tabandan SONRA doğan **ilk** tablo — yani o sözleşme bugüne dek hiç sınanmamıştı.
+
+İki yönlü çözüm gerekliydi ve tek yönlüsü sessizce yanlış olurdu:
+* yalnız artımlı göç → "sıfırdan kurulabilir" iddiası yalana döner,
+* yalnız taban → prod'a (taban çoktan uygulanmış) tablo HİÇ gelmez,
+* ikisi birden ama göç idempotent DEĞİLSE → temiz kurulum ikinci `CREATE`te patlar.
+
+⇒ Yeni tablo: tabana düz `CREATE TABLE`, artımlı göçe `IF NOT EXISTS` + `pg_constraint` kapısı.
+
+**İkinci ders — kapının kendisi de ölü olabilir.** Lokal test DB'sinde `_prisma_migrations` tablosu
+HİÇ YOKTU. ⑫'de kurduğum şema kapısı (`semaKapisi`) her koşuda `migrate deploy` deneyip P3005 ile
+düşüyordu; ama düşüşü yalnız YENİ bir göç dosyası eklendiğinde görünür oldu. Yani kapı vardı,
+koşuyordu ve **hiçbir zaman yeşil geçmemiş olabilirdi** — [[feedback_vakum_basari]]'nin bir başka
+yüzü: aracın başarısızlığı, o araca hiç iş düşmediği sürece başarısıyla aynı şekle sahip.
+
+**Üçüncü ders — mutasyon yeşil kalınca üçüncü sebep: test o yola ULAŞMIYOR.** MR7 (soket koşu-sonu
+yolundan `peakCombo`yu kaldırmak) yeşil kaldı, çünkü WS oturumu bu süitte çalıştırılamıyor. Çare
+uydurma bir "birim test" değil, **dürüstçe yapısal** bir nöbet oldu (kaynak metninde kablolamanın
+varlığı + vakum kontrolü) ve testin adı bunu SÖYLÜYOR. Kapsanmayan bir yolu kapsanmış göstermek,
+kapsamamaktan beterdir.
+
