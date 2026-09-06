@@ -1288,3 +1288,39 @@ doğmuştu. Ölçüm gösterdi ki her iki CANLI rekabet yüzeyi de **girdi taraf
 verirse versin sıralama onu okumuyor. SKU listesi taramak derinlemesine savunma olurdu — ve
 listenin kendisi zamanla çürürdü. *Girdi-kapalılığını çivilemek, çıktı listesini saymaktan
 dayanıklıdır.*
+
+### §3.44 — "Testi var" bir kapsam ölçüsü değildir; RİSKİ sor (㊶ · 20.13)
+
+20.13 "gözetimsiz para işleri test kapsamı" diyordu. İlk refleks: üç işi grep'le, testleri var mı
+bak. Üçünün de vardı — beşinci bayat manşet. Orada durup damgalasaydım kalem kapanır ve **gerçek
+kusur canlıda kalırdı.**
+
+Doğru soru "testi var mı" değil, **"gözetimsiz koşmanın riskleri kapalı mı"** idi. Riskleri
+adlandırdım — *ikinci kez koşma · yarıda ölme · sessiz sıfır* — ve üç işi bu üç soruya karşı
+okudum. İki iş TAM çıktı; üçüncüsünün (VIP aylık Gold) yalnız idempotency iddiası vardı, gerisi
+çıplaktı. Ve çıplak yerde gerçek bir sessiz kayıp duruyordu.
+
+**Kural:** bir kapsam kalemini kapatmadan önce kapsamın EKSENİNİ yaz. "Test var/yok" ikili bir
+cevaptır ve kalemi yanlış kapatır; "hangi başarısızlık biçimi kapalı" çok değerli bir tablodur ve
+eksik hücreyi gösterir. (㊴'de aynı yöntem "7 yasadan hangisi çıplak" tablosunu üretmişti — orada
+da eksik hücre gerçek kalemdi.)
+
+**İkinci — "devam et ama say."** Kusur teslimde değildi: iş idempotent, yeniden koşunca eksik
+kalanı ödüyor. Kusur **görünürlükteydi**: düşüş `warn`a yutuluyor, fonksiyon yalnız BAŞARI sayısı
+döndürüyor, ve zamanlayıcı `if (granted > 0)` ile logluyordu ⇒ **hepsi düşen gece hiçbir satır
+basmıyordu.** Bir sayı, paydası olmadan okunamaz; ve bir "0", sebebi söylenmeden bir haber
+değildir ([[feedback_nonfatal_sayilmali]]).
+
+**Üçüncü — şekli kardeşten kopyala.** Yeni bir rapor şekli tasarlayacaktım; kardeş iş
+(`scanExpiredGrace`) zaten `{scanned, suspended, recovered}` döndürüyordu. Aynı aileyi kullandım.
+İki farklı raporlama dili, bir süre sonra iki farklı gerçek üretir.
+
+**Ve turun üç kendi-kusuru — üçü de "yeşil gördüm" tuzağının farklı yüzleri:**
+- Süit **iki kez `Tests: 0`** verdi (kaçırılmamış kesme işareti · yanlış şema alanı). Sıfır test
+  bir başarı değil KÖRLÜKTÜR; sebebe bakmadan geçilseydi üç yeni iddia hiç koşmamış olurdu.
+- **Düşüş enjeksiyonum tutmadı**: `applyMutation`, MemoryCore'u olmayan kullanıcıda bile yazıyordu.
+  Testin `failed: 0` demesi beni durdurdu. Varsayımla yürümedim; düşüşü açıkça enjekte ettim ve
+  **niçin taklit ettiğimi teste yazdım** — sınanan şey hatanın SEBEBİ değil, SAYILMASI.
+- **Yapısal kuralım lafzîydi** (`not.toContain('if (granted > 0)')`); `if (s.granted > 0)` onu
+  atlatırdı. Desene çevrildi. *Bir nöbeti yazdıktan sonra sorulacak soru: bu kuralı en ucuz nasıl
+  atlatırdım?*

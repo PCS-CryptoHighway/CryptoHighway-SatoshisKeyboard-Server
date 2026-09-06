@@ -4,6 +4,60 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## VIP PARASI SESSİZCE DÜŞEBİLİYORDU — VE GECE BAŞARILI GÖRÜNÜYORDU (2026-09-07, ㊶)
+
+Bu turun kalemi "gözetimsiz para işleri" idi — yani **gece kendi kendine koşan, kimsenin
+bakmadığı, para dağıtan** işler. Üç tane var.
+
+**Manşet yine bayattı** (üçünün de testi var, beşinci kez). Ama "testi var" ile "gecenin riskleri
+kapalı" aynı şey değil. Üç riski tek tek sordum: *ikinci kez koşarsa çift öder mi · yarıda ölürse
+kalanı öder mi · hiçbir şey yapmadığında bunu söyler mi?*
+
+- **Topluluk ödülü dağıtımı** → üçü de kapalı. Hatta "3 kişiye ödedikten sonra patlarsa kalan 47'yi
+  ikinci turda öder, ilk 3'ü tekrar ödemez" diye ayrı bir testi var.
+- **İade/askı taraması** → üçü de kapalı.
+- **VIP aylık Gold ödemesi** → tek bir iddiası var. Gerisi çıplaktı.
+
+**Ve orada gerçek bir sessiz kayıp buldum.**
+
+O iş, ödeme başarısız olduğunda hatayı bir kenara not edip **sessizce devam ediyordu** ve geriye
+yalnızca **başarı sayısını** döndürüyordu. Yani 50 VIP abonesinin 50'sinin ödemesi de düşse,
+fonksiyon **"0"** diyordu — *"hiç VIP yok"* ile *"hepsi düştü"* birbirinden ayırt edilemiyordu.
+
+Üstüne, geceyi çalıştıran zamanlayıcı şöyleydi: **"eğer sayı sıfırdan büyükse yaz."**
+Yani hepsi düşen gecede **hiçbir satır yazılmıyordu.** Gece sessiz ve başarılı görünüyordu.
+
+**Oyuncu tarafından karşılığı:** aboneliğinin parasını ödemişsin, o ayki Gold'un gelmemiş, ve bunu
+söyleyen hiçbir şey yok.
+
+⚠ Adil olayım: **işin kendisi sağlamdı.** Ödeme kaydı ve kimlik anahtarı sayesinde ertesi gün
+yeniden koşsa çift ödeme yapmıyor, eksik kalanı tamamlıyor. **Kusur teslimde değil, görünürlükteydi.**
+
+**Ne indi:** ödemenin sonucu artık çıplak bir sayı değil — *kaç kişiye bakıldı · kaçına ödendi ·
+kaçı zaten almıştı · kaçının aboneliği yok · kaçı DÜŞTÜ*. Düşüşler artık sayılıyor, ve zamanlayıcı
+**her gece rapor yazıyor**; düşen varsa hata seviyesinde bağırıyor. Bu şekli uydurmadım — kardeş
+işten (iade taraması) kopyaladım, o zaten böyle raporluyordu.
+
+Kapılar: 12 test · **4 mutasyonun 4'ü kırmızı** · deploy 3238 test geçti · sunucu `399ce4e`.
+
+---
+
+⚠ **Bu turda üç kez kendi aracım beni yakaladı** — üçünü de yazıyorum, çünkü üçü de "yeşil gördüm,
+geçtim" deseydim sahte kanıt üretecekti:
+
+1. Test dosyası **iki kez "0 test"** verdi — yani hiç koşmamış. Sebep: bir kesme işareti ve yanlış
+   bir alan adı. "0 test" bir başarı değil, körlüktür.
+2. Hatayı **taklit etme denemem tutmadı** — bozuk kullanıcıda bile ödeme başarıyla yazıldı. Test
+   bunu bana söyledi. Varsayımla devam etmedim; düşüşü bilerek enjekte ettim ve **sebebini teste
+   yazdım** (sınanan şey hatanın sebebi değil, sayılması).
+3. Yazdığım kural **fazla lafzîydi** — kodun ufak bir varyantını kaçırırdı. Desene çevirdim; ancak
+   ondan sonra mutasyon anlamlı oldu.
+
+**Açık kalan:** bu ödeme prod'da hiç koşmadı (henüz ödemeli VIP abonesi yok). İlk gerçek koşuda
+artık paydasıyla birlikte görünecek.
+
+---
+
 ## SKORLAR EŞİTKEN KİM KAZANIYOR? — SIRALAMANIN İKİNCİ YARISI (2026-09-06, ㊵)
 
 Geçen tur "skor satın alınamaz"ı çivilemiştim. Bu tur şunu fark ettim: **sıralamadaki yerin
