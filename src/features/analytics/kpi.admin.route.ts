@@ -32,7 +32,7 @@ router.get('/kpi', async (req, res, next) => {
     const todayStart = new Date();
     todayStart.setUTCHours(0, 0, 0, 0);
 
-    const [series, dauToday, userTotal, userVerified, preRegPending, preRegCompleted, incidents, purchases] =
+    const [series, dauToday, userTotal, userVerified, userBots, userGuests, preRegPending, preRegCompleted, incidents, purchases] =
       await Promise.all([
         prisma.configuration.findMany({
           where: { key: { startsWith: 'kpi:daily:' } },
@@ -46,6 +46,15 @@ router.get('/kpi', async (req, res, next) => {
         }),
         prisma.user.count(),
         prisma.user.count({ where: { isVerified: true } }),
+        // 18.14 (2026-09-06) — `total` TEK BAŞINA YORUMLANAMAZ.
+        // Ölçüldü: 108 satırın 1'i sistem botu, 77'si misafir. Sayıyı
+        // daraltmadım (anlamını sessizce değiştirmek okuyanın elindeki
+        // tarihsel karşılaştırmayı bozar); yanına ayrıştıranı koydum.
+        // ⚠ Bu kırılımda GÖRÜNMEYEN bir sınıf daha var: Firebase karşılığı
+        // ölmüş 11 satır (18.11). Onlar DB'den ayırt EDİLEMEZ — mutabakat
+        // ölçümü ister, uydurma bir sayı yazılmadı (bkz. 18.13).
+        prisma.user.count({ where: { isBot: true } }),
+        prisma.user.count({ where: { isGuest: true } }),
         prisma.preRegistrationRequest.count({ where: { status: 'PENDING' } }),
         prisma.preRegistrationRequest.count({ where: { status: 'COMPLETED' } }),
         // 🔴 AÇIK BORÇLAR (2026-08-21). `PurchaseIncident` bir önceki turda
@@ -115,7 +124,14 @@ router.get('/kpi', async (req, res, next) => {
       funnel,
       live: {
         dauToday: dauToday.length,
-        users: { total: userTotal, verified: userVerified },
+        users: {
+          total: userTotal,
+          verified: userVerified,
+          /** Sistem botları — oyuncu DEĞİL. */
+          bots: userBots,
+          /** Misafir hesaplar — oyuncu ama erken-kuş kontenjanı TÜKETEMEZ. */
+          guests: userGuests,
+        },
         preRegistrations: { pending: preRegPending, completed: preRegCompleted },
         // 🔴 TEKRARLAYAN GELİR AYRI BİR SATIRDIR (2026-08-20).
         // `purchases.revenueUsd`e EKLENMEDİ ve bu bilinçli: var olan bir

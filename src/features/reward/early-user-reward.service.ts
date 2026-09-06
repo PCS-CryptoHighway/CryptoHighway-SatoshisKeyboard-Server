@@ -32,7 +32,38 @@ import { grantTierRewards } from '../subscription/grant/subscription-grant.servi
  * Slot yönetimi: PREREG + GENERAL segment split korunur.
  */
 
-const EARLY_USER_TOTAL_SLOTS = 10_000;
+/**
+ * 🔴 KONTENJANIN TEK KAYNAĞI (18.14, 2026-09-06'da `export` oldu).
+ *
+ * Bu sayı bir YASADIR ve İKİ YERDE yazılıydı: burada ve halka açık
+ * `/stats/user-count` ucunda (`EARLY_BIRD_LIMIT = 10000`). İki kopya
+ * sessizce ayrışabilir — biri değişir, oyuncuya gösterilen kıtlık başka bir
+ * kanunu anlatmaya başlar. Artık tek yerde durur ve uç buradan okur.
+ */
+export const EARLY_USER_TOTAL_SLOTS = 10_000;
+
+/**
+ * TÜKETİLMİŞ kontenjan — kapının KENDİ saydığı şey (`earlyUserReward` satırları).
+ *
+ * 🔴 NEDEN AYRI BİR FONKSİYON (18.14): halka açık sayaç `User` tablosunu
+ * sayıyordu ve bu, kapının saydığı şey DEĞİL. Fark ölçüldü (2026-09-06):
+ * `User` 108 ↔ tüketilmiş kontenjan 18. Yani "9.892 kişilik yer kaldı"
+ * denirken gerçek 9.982'ydi.
+ *
+ * Farkın kaynağı yapısal, bir veri kazası değil: ödül `if (!user?.email)
+ * return` ile korunuyor ⇒ **misafir hesap kontenjan TÜKETEMEZ** (prod'da 77
+ * misafir vardı), bot sayılmaz, Firebase karşılığı ölmüş satırlar da sayılmaz.
+ *
+ * Kapı `PREREG` ve `GENERAL` kovalarını ayrı sayar; burada TOPLAM tüketim
+ * okunur — ikisi de aynı tablonun satırıdır, üçüncü bir segment YOKTUR.
+ */
+export async function getEarlyUserSlotsUsed(): Promise<number> {
+  const [prereg, general] = await Promise.all([
+    prisma.earlyUserReward.count({ where: { segment: 'PREREG' } }),
+    prisma.earlyUserReward.count({ where: { segment: 'GENERAL' } }),
+  ]);
+  return prereg + general;
+}
 
 /**
  * Kontenjan tahsisinin GLOBAL kilit anahtarı.

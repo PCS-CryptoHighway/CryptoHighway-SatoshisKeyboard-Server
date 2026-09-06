@@ -196,11 +196,43 @@ describe('Early user kontenjanı — son slot iki kişiye verilmez', () => {
     expect(kod).not.toContain('KONTENJAN KİLİTSİZ SAYILIYORDU');
     expect(kod.length).toBeGreaterThan(3000);
 
+    // 🔴 KAPSAM DÜZELTMESİ (2026-09-06, 18.14): kural DOSYA GENELİNDE
+    // aranıyordu ve bu YANLIŞ bir ölçüydü. Aynı dosyaya kilit GEREKTİRMEYEN
+    // salt-okur bir sayaç (`getEarlyUserSlotsUsed`) eklendiğinde ilk
+    // `earlyUserReward.count(` kilitten ÖNCE geçti ve nöbet OLMAYAN bir
+    // ihlal bildirdi. Kuralın söylediği şey "dosyada sıra" değil,
+    // **grant yolunun İÇİNDE sıra**. Ölçü artık o gövdeyle sınırlı
+    // (süslü parantez dengeli), yani kapsam metinsel yakınlıkla değil
+    // YAPIYLA belirleniyor.
+    const govdeBas = kod.indexOf('tryGrantEarlyUserReward');
+    expect(govdeBas).toBeGreaterThan(-1);
+    const acilis = kod.indexOf('{', govdeBas);
+    let derinlik = 0;
+    let kapanis = -1;
+    for (let i = acilis; i < kod.length; i += 1) {
+      if (kod[i] === '{') derinlik += 1;
+      else if (kod[i] === '}') {
+        derinlik -= 1;
+        if (derinlik === 0) {
+          kapanis = i;
+          break;
+        }
+      }
+    }
+    expect(kapanis).toBeGreaterThan(acilis);
+    const govde = kod.slice(acilis, kapanis);
+    // VAKUM: gövde gerçekten grant yolu mu — boş/yanlış dilim yakalanır.
+    expect(govde.length).toBeGreaterThan(1500);
+
+    const kilitG = govde.indexOf('pg_advisory_xact_lock');
+    const sayimG = govde.indexOf('earlyUserReward.count(');
+    expect(kilitG).toBeGreaterThan(-1);
+    expect(sayimG).toBeGreaterThan(-1);
+    expect(kilitG).toBeLessThan(sayimG);
+
+    // Dosya genelinde de kilit VAR OLMALI (bu iddia korunuyor).
     const kilit = kod.indexOf('pg_advisory_xact_lock');
-    const sayim = kod.indexOf('earlyUserReward.count(');
     expect(kilit).toBeGreaterThan(-1);
-    expect(sayim).toBeGreaterThan(-1);
-    expect(kilit).toBeLessThan(sayim);
 
     // Kilit GLOBAL anahtar taşır — `userId` DEĞİL. Per-user anahtar iki
     // FARKLI kullanıcı arasındaki yarışa kördür.
