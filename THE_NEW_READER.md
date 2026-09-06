@@ -998,3 +998,43 @@ arasındaki farkı kapatıyor ve bedava geldi (aynı salt-okur sorgu).
 kod değil, `sIsMember`/`exists`in bu sürümde **1/0** döndürmesiydi. [[feedback_flaky_test_is_signal]]
 ile aynı aile: kırmızının SEBEBİNİ okumadan koda dönmek, çalışan bir düzeltmeyi geri aldırabilir.
 
+
+### §3.36 — "İki taraf da eksik" bir teşhis değil; farkın YÖNÜ sınıfı belirler (㉝ · 18.11 · 20.49)
+
+18.11 bir sayı olarak doğmuştu: *"Postgres 99 ↔ Firebase 94, 5 satır"*. Sayı bir sınıf değildir ve
+kalemin kendi cümlesi bunu biliyordu: *"sessiz kayıp mı hijyen mi ölçülmeden yazılmaz."*
+
+Ölçünce üç şey öğrendim ve üçü de yöntemle ilgili:
+
+**1 · Farkın YÖNÜ ayrı iki hikâyedir.** "Eşleşmeyen 5 satır" tek bir kova gibi duruyordu. İki yönde
+saydığımda A=12 (defterde var, kimlikte yok) ve B=9 (kimlikte var, defterde yok) çıktı — ve bunlar
+**aynı kusurun iki yüzü değil, tamamen farklı iki sınıf**: A hijyen + sayaç şişmesi, B yarım doğum.
+Tek kova olarak bakılsaydı ikisinden birine uyan bir "çözüm" uydurulurdu.
+
+**2 · Zaman damgası sınıfı ayırdı, koda bakmadan.** B'deki 9 kaydın **9'unda da son giriş = ilk
+giriş**ti. Bu tek gözlem "silme yarım kaldı" hipotezini öldürdü: hesabını silen biri önce OYNAR, yani
+son girişi sonraki bir tarih olurdu. Bir alan bazen bir dosya okumaktan daha keskindir — ama ancak
+onu SORARSAN.
+
+**3 · Kusurun asıl adresi ölçtüğüm yer değildi.** 18.11'i ölçerken bulduğum şey Android kayıt yolunun
+%100 kırık olduğuydu (108 satırın 107'si iOS + 1 bot ⇒ Android'den bugüne kadar tek hesap doğmamış,
+istemci aynı gün 32 kez denedi). Bunu **açmadım** — Android Reader'ın kendi kararıyla Kuşak 3'te park.
+Ama park etmek "görmezden gel" demek değil: kalem **adlandırıldı ve büyüklüğü ölçüldü**. Parkın
+maliyeti ancak ölçülünce bilinir.
+
+**Ve turun asıl düzeltmesi yolda çıktı (20.49):** sunucu 400'ü `UNKNOWN_ERROR` ile döndürüyordu.
+Bu "kozmetik bir etiket" değildi: iOS önce sunucunun etiketine bakıyor, `UNKNOWN_ERROR` haritada
+BULUNDUĞU için, 400 için **zaten yazılı** olan doğru cümle hiç kullanılamıyordu. Yani **sunucu,
+istemcinin doğru davranışını eziyordu.** Ders: bir varsayılan değer, eksik bir dal kadar zararlı
+olabilir — çünkü `default` sessizce bir CEVAP üretir; eksik dal en azından patlar. Aynı kusur 429
+için bir kez düzeltilmiş, 400 atlanmıştı ⇒ *[[feedback_hatirlamak_mekanizma_degil]]*: kapsamı elle
+yazma, DESENDEN türet ("adı olmayan her durum kodu" bir listedir, tek tek hatırlanmaz).
+
+**Kendi aletimde iki körlük (ikisi de vakum sınıfı):**
+- Mutasyon koşucumun "geri alma başarılı mı" kontrolü `git diff` ile **HEAD**'e bakıyordu; oysa
+  düzeltmenin kendisi henüz commit'siz olduğu için ağaç her koşuda "kirli" görünüyordu → batarya ilk
+  mutasyondan sonra durdu. Doğru referans HEAD değil, **YEDEK**.
+- jest'in `Tests:` özet satırı **ANSI kaçışıyla başlıyor**; `startswith("Tests:")` hep boş döndü.
+  Yani "Tests: 0 = körlük" korumam **kendisi kördü** ve ben 4 mutasyonu sayısız onaylamıştım.
+  ANSI ayıklanınca sayılar gerçek oldu (2/5 · 2/5 · 1/5 · 1/5) ve izolasyon ancak o zaman kanıtlandı.
+  ⇒ *Bir aletin kendi çıktısını okuyamaması, ölçtüğü şeyin yokluğu gibi görünür.*

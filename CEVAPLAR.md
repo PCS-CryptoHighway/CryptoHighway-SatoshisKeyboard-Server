@@ -4,6 +4,74 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## HAYALET HESAPLAR — KİM OLDUKLARINI BULDUM (2026-09-06, ㉝)
+
+Elimde bir borç vardı: *"oyunun defterinde duran ama Firebase'de olmayan birkaç satır var; bunlar
+sessiz bir kayıp mı yoksa sadece pislik mi — **ölçmeden yazma**."* Bugün ölçtüm.
+
+**İki tarafı da saydım** (hiçbir kişisel bilgiye bakmadan — e-posta, ad, telefon hiç okunmadı):
+Firebase'de **105** hesap, oyun defterinde **108** satır. İki yönde de eşleşmeyenler var:
+
+**① Oyunda var, Firebase'de yok → 12 satır.** Onbiri deftere yazılan **ilk günden** kalma eski
+hesaplar (Firebase karşılıkları zamanla silinmiş), biri de zaten kervan tüccarı NPC'si. Bunlar bir
+daha asla giriş yapamaz — **ama "108 kullanıcı" sayacında duruyorlar.** Yani "kaç oyuncumuz var"
+sorusunun cevabı 12 fazla. Silmiyorum (para ve oyun geçmişleri var); doğrusu sayaçtan dışlamak.
+Ayrı kalem açtım.
+
+**② Firebase'de var, oyunda yok → 9 kişi.** Ve bunların **dokuzunun da ilk girişi = son girişi.**
+Yani: bir kez giriş yaptılar, oyuna hiç giremediler, bir daha da dönmediler. Kod buna kendi diliyle
+**"yarım doğum"** diyor ve *"sahibinin önünde duran bir enkaz"* olarak tarif ediyor — yani bu bilinen
+bir şey, ama onarımı sadece e-posta ile girenler için çalışıyor; 9'un 8'i o onarımın dışında.
+
+**iPhone'da kimse kilitli kalmıyor** — bunu varsaymadım, koddan okudum: oyun "bu kişinin hesabı yok"
+cevabını alınca kayıt akışına geçiyor ve hesabı orada açıyor. Yani iPhone'da yarım doğum bir sonraki
+girişte kendi kendini onarıyor.
+
+---
+
+### 🔴 ASIL BULGU: ANDROID'DE KAYIT %100 KIRIK
+
+Bugünkü iki yarım doğumun izini sürdüm ve sunucuda tam o dakikalarda şunu buldum: **Android
+uygulaması 32 kez "hesap aç" dedi ve 32'sinde de reddedildi** — çünkü sunucunun istediği **doğum
+tarihi**ni hiç göndermiyor (17+ yaş kapısı; Apple'ın şartı, kaldırılamaz).
+
+Sonucu tek cümleyle: oyun defterindeki 108 satırın **107'si iPhone, 1'i sunucu botu.
+Android'den bugüne kadar TEK BİR HESAP DOĞMAMIŞ.**
+
+- **Sunucu haklı**, dokunmuyorum — yaş kapısı yasal zorunluluk.
+- Eksik olan **Android uygulamasında yaş sorusu**.
+- **Android senin kararınla Kuşak 3'e park edilmişti** — o yüzden açmadım. Ama artık adı, sebebi ve
+  büyüklüğü yazılı: Kuşak 3 açıldığında **ilk iş budur.**
+- Bugün oyuncu kaybı yok (Android'i kimseye dağıtmıyoruz). Ama Android sürümünü biri eline alırsa
+  **hiçbir şey anlamadan kaybolur.**
+
+---
+
+### BUGÜN DÜZELTTİĞİM ŞEY (küçük görünür, değil)
+
+Ölçüm sırasında asıl kusuru gördüm. Sunucu, oyuncunun yazdığı bir şeyi reddettiğinde ("bu e-posta
+geçersiz", "doğum tarihi gerekli") uygulamaya **"bilinmeyen hata"** diye haber veriyordu. Oysa
+uygulamanın içinde bu durum için **zaten doğru cümle yazılıydı**:
+
+> *"Lütfen girdiğiniz bilgileri kontrol edip tekrar deneyin"*
+
+Uygulama önce sunucunun etiketine bakıyor; sunucu "bilinmeyen" dediği için o doğru cümle **hiç
+kullanılamıyordu.** Yani sunucu, uygulamanın doğru davranışını **eziyordu.** Oyuncu neyi yanlış
+yazdığını asla öğrenemiyordu.
+
+Düzeltme **tek satır**. Uygulamada hiçbir değişiklik gerekmedi (cümle zaten EN+TR hazırdı), yani
+yeni TestFlight sürümü de gerekmedi. **Canlıda doğruladım**: sunucu artık "bilinmeyen hata" değil
+"girdiğini kontrol et" diyor.
+
+Kapılar: 5 test (biri uydurma değil, gerçek bir uçtan) · 4 mutasyonun 4'ü kırmızı · deploy 3188
+test geçti · sunucu sağlıklı.
+
+⚠ Ve kendi aletimde **iki körlük** yakaladım: mutasyon koşucum yanlış yere bakıyordu, bir de test
+özetini okuyamadığı için "hiç test koşmadı" tuzağına karşı koyduğum koruma da kördü. İkisi de
+düzeltildi — sayılar ancak ondan sonra gerçek oldu.
+
+---
+
 ## OLDU — APPLE BAĞI ARTIK GERÇEKTEN KOPARILABİLİR (18.10 KAPANDI, 2026-09-06)
 
 **Ne yaptın.** Firebase'de o kutuyu doldurdun ve kaydettin. Tahminim tuttu: kutu, uygulamanın
