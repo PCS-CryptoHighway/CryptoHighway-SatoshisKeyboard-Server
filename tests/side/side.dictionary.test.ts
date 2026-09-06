@@ -22,7 +22,7 @@ import {
   LEGACY_SIDE_TO_DB,
   dbSideFromPubSub,
   directionOf,
-  legacyWireSideTitle,
+  directionTitle,
   normalizeInboundSide,
   remapSideForClient,
   wireSide,
@@ -78,9 +78,16 @@ describe('T2 — DONUK legacy `side` tablosu', () => {
     expect(wireSide(null)).toBeNull();
   });
 
-  it('legacyWireSideTitle (bildirim copy) da donuk: ATTACK → "Long"', () => {
-    expect(legacyWireSideTitle('ATTACK')).toBe('Long');
-    expect(legacyWireSideTitle('REINFORCE')).toBe('Short');
+  it('🔴 bildirim copy DONUK DEĞİL — doğru yönden türer: ATTACK → "Short" (20.16)', () => {
+    // 2026-09-06'ya kadar burada `legacyWireSideTitle` vardı ve ATTACK → "Long"
+    // basıyordu. Gerekçesi "sahadaki kartla tutarlı olmak"tı; oysa iOS
+    // 2026-04-28'den beri kartı `direction`dan yazıyor (ATTACK → Short) ⇒
+    // bildirim ile kart AYNI emir için ZIT kelime söylüyordu.
+    expect(directionTitle('ATTACK')).toBe('Short');
+    expect(directionTitle('REINFORCE')).toBe('Long');
+    // Çözülemeyen değere UYDURMA kelime basılmaz.
+    expect(directionTitle('WHATEVER')).toBeUndefined();
+    expect(directionTitle(undefined)).toBeUndefined();
   });
 });
 

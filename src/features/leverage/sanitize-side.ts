@@ -120,14 +120,38 @@ export const remapSideForClient = <T extends Record<string, unknown>>(obj: T) =>
   withSideFields(obj);
 
 /**
- * Bildirim/copy için Title-case kelime. **LEGACY tabloya bağlıdır** (ATTACK →
- * "Long") — çünkü bildirim metni, sahadaki uygulamanın pozisyon kartında
- * gösterdiği kelimeyle tutarlı olmak zorunda. Kelime `side` alanıyla birlikte
- * ve aynı dalgada değişir; tek başına değiştirilirse bildirim ile kart
- * birbirini yalanlar.
+ * Bildirim/copy için Title-case kelime — **DOĞRU YÖNDEN** türer (20.16, 2026-09-06).
+ *
+ * ═══ BURADA BİR MÜHÜR AÇILDI, GEREKÇESİYLE ═══════════════════════════════
+ * Bu satırın yerinde `legacyWireSideTitle` duruyordu (ATTACK → "Long") ve
+ * gerekçesi şuydu: *"bildirim metni, sahadaki uygulamanın pozisyon kartında
+ * gösterdiği kelimeyle tutarlı olmak zorunda."* O gerekçe DOĞRUYDU — ama
+ * ön koşulu 2026-04-28'de değişti ve mühür bunu görmedi.
+ *
+ * ÖLÇÜM (iOS `Components/Common/SideFormatter.swift`, `055ce1d2` 2026-04-28):
+ * sahadaki uygulama artık kartı `direction` alanından yazıyor; `direction`
+ * yoksa da donuk `side`ı ÇÖZÜYOR — ve o çözümde `"LONG"` **SHORT** demektir
+ * (`legacySideIsShort`: "ATTACK" ve "LONG" → short). Yani bir ATTACK emrinde
+ * kart "Short" yazıyor, bildirim "Long" yazıyordu: **aynı emir için ZIT
+ * kelime.** Mührün korumak istediği tutarlılığı, mührün kendisi bozuyordu.
+ *
+ * Kelime artık `directionOf` üzerinden gelir — yani matematiğin (p1xelScore)
+ * doğrudan türevi. İKİNCİ BİR EŞLEME TABLOSU YAZILMADI; `DB_TO_DIRECTION`
+ * değişmeden bu fonksiyonun çıktısı değişemez.
+ *
+ * ⚠ `side` TEL ALANI DONUK KALIR (`wireSide`) — açılan mühür yalnız COPY'dir.
+ * Tel alanını değiştirmek sahadaki her kurulumda uPNL işaretini ters çevirirdi;
+ * o yasak yerinde duruyor.
+ *
+ * Çözülemeyen değer → `undefined`. Uydurma kelime basılmaz; çağıran bunu
+ * loglar (bkz. `deployment.worker` / `deployment.service`).
  */
-export const legacyWireSideTitle = (side: unknown): 'Long' | 'Short' =>
-  side === DeploymentSide.ATTACK ? 'Long' : 'Short';
+export const directionTitle = (side: unknown): 'Long' | 'Short' | undefined => {
+  const d = directionOf(side);
+  if (d === 'SHORT') return 'Short';
+  if (d === 'LONG') return 'Long';
+  return undefined;
+};
 
 /* ══════════════════════════════════════════════════════════════════════════ *
  * GİRİŞ SINIRI (HTTP istek gövdesi / query)

@@ -22,7 +22,7 @@ import { sendNotificationEvent } from '../../notification/notification.queue';
 import { Decimal } from '@prisma/client/runtime/library';
 import { addUserItemByCode, consumeUserItemByCode } from '../../user/item/user.item.service';
 import { getPoolByDeploymentSource } from '../../memoryCore/memoryCore.pool-map';
-import { remapSideForClient } from '../sanitize-side';
+import { remapSideForClient, directionTitle } from '../sanitize-side';
 import { getActiveReforgeTrial, consumeReforgeTrialUseTx } from '../../trial/trial.service';
 import { tickQuest } from '../../quest/quest.service';
 
@@ -285,13 +285,26 @@ export const createOrder = async (data: unknown) => {
         .catch(error => {
           logger.error('CRITICAL: Failed to publish position created event', { error });
         });
+      // 20.16 (2026-09-06) — İKİZ: burası `remapSideForClient(...).side`
+      // basıyordu, yani HAM TEL kelimesini ("LONG") — bir ATTACK pozisyonunda
+      // bildirim "LONG", uygulamanın kartı "Short" diyordu. Kalem yalnız
+      // `trade_order_filled`i adlandırmıştı; ikizi ölçümde çıktı
+      // ([[feedback_ikiz_ekran]]). Tel alanı DONUK kalır, düzelen COPY'dir.
+      const yonKelimesi = directionTitle(position.side);
+      if (!yonKelimesi) {
+        logger.error('notification.unresolved_direction', {
+          templateKey: 'trade_position_opened',
+          positionId: position.id,
+          side: String(position.side),
+        });
+      }
       void sendNotificationEvent({
         userId: position.userId,
         topic: NotificationTopic.TRADE,
         templateKey: 'trade_position_opened',
         data: {
           symbol: position.symbol,
-          side: remapSideForClient(position).side as string,
+          side: yonKelimesi ?? '',
           powerMultiplier: String(position.powerMultiplier),
         },
       });

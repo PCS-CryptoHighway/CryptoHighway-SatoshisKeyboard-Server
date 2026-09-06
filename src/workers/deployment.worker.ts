@@ -12,7 +12,7 @@ import {
 import { tickQuest } from '../features/quest/quest.service';
 import {
   hydratePubSubOrder,
-  legacyWireSideTitle,
+  directionTitle,
   orderDictionary,
   shouldFillLimitOrder,
   withSideFields,
@@ -316,17 +316,27 @@ export class DeploymentWorker {
         void tickQuest(ord.userId, 'REFORGE_TRIAL_USE');
       }
 
+      // Yön çözülemezse UYDURMA kelime basılmaz; anomali SESSİZ de kalmaz.
+      const yonKelimesi = directionTitle(ord.side);
+      if (!yonKelimesi) {
+        this.logger.error('notification.unresolved_direction', {
+          templateKey: 'trade_order_filled',
+          orderId: ord.id,
+          side: String(ord.side),
+        });
+      }
       void sendNotificationEvent({
         userId: ord.userId,
         topic: NotificationTopic.TRADE,
         templateKey: 'trade_order_filled',
         data: {
           symbol: ord.symbol,
-          // ÇIKIŞ SINIRI 6/7 — bildirim metni. LEGACY tabloya bağlı (ATTACK →
-          // "Long") çünkü sahadaki uygulamanın kartında yazan kelime bu; tek
-          // başına düzeltilirse bildirim ile kart birbirini yalanlar. Kelime
-          // `side` alanıyla AYNI dalgada değişir. Tek kaynak: sanitize-side.ts
-          side: legacyWireSideTitle(ord.side),
+          // ÇIKIŞ SINIRI 6/7 — bildirim metni. 20.16 (2026-09-06): burada
+          // LEGACY kelime basılıyordu (ATTACK → "Long") ve sahadaki kart
+          // AYNI emir için "Short" yazıyordu. Gerekçe "kartla tutarlı olmak"tı
+          // ama iOS 2026-04-28'den beri kartı `direction`dan yazıyor ⇒ mühür
+          // kendi amacının tersini üretiyordu. Tek kaynak: sanitize-side.ts.
+          side: yonKelimesi ?? '',
           price: filled.toFixed(2),
           path: 'market',
         },

@@ -22,7 +22,7 @@ import { Decimal } from '@prisma/client/runtime/library';
 import { calculatePnL } from '../../src/utils/p1xelScore';
 import {
   remapSideForClient,
-  legacyWireSideTitle,
+  directionTitle,
   withSideFields,
 } from '../../src/features/leverage/sanitize-side';
 import { createOrderRequestSchema } from '../../src/features/leverage/deployment/deployment.schema';
@@ -62,9 +62,15 @@ describe('A1 — ÇIKIŞ: her sınır bugünkü kelimeyi üretmeye devam eder', 
     });
   }
 
-  it('6/7 bildirim copy: ATTACK → "Long", REINFORCE → "Short" (HEAD ile aynı)', () => {
-    expect(legacyWireSideTitle(DeploymentSide.ATTACK)).toBe('Long');
-    expect(legacyWireSideTitle(DeploymentSide.REINFORCE)).toBe('Short');
+  it('6/7 bildirim copy ARTIK DONUK DEĞİL: ATTACK → "Short" (20.16, 2026-09-06)', () => {
+    // ⚠ BU ÇİVİ BİLEREK DEĞİŞTİ ve sebebi kayıtlıdır: "kırık pencere" yasası
+    // TEL ALANINI (`side`) korur — onu değiştirmek sahadaki her kurulumda uPNL
+    // işaretini ters çevirirdi ve yukarıdaki 5 sınır hâlâ onu çiviliyor.
+    // COPY ise tel değildir: hiçbir istemci onu AYRIŞTIRMAZ, oyuncu OKUR.
+    // Ölçüldü: sahadaki uygulama kartı `direction`dan yazıyor ⇒ eski çivi
+    // bildirimle kartı birbirine ZIT söyletiyordu. Yasa korundu, kusur kalktı.
+    expect(directionTitle(DeploymentSide.ATTACK)).toBe('Short');
+    expect(directionTitle(DeploymentSide.REINFORCE)).toBe('Long');
   });
 
   it('7/7 daily market offer: `side` HAM kalır (HEAD ile aynı)', () => {
