@@ -51,6 +51,13 @@ export type Ortam = 'gercek' | 'gelistirme' | 'simulator' | 'apple' | 'bilinmiyo
 export const ORTAMLAR: readonly Ortam[] = ['gercek', 'gelistirme', 'simulator', 'apple', 'bilinmiyor'];
 
 /** Karnenin okuduğu olaylar — `FunnelTelemetry.FunnelEvent` ile aynı adlar. */
+/**
+ * K9 karar tabanı (20.40): bu sayının ALTINDA `qd=0` bir HÜKÜM değildir.
+ * 50, "bir avuç oturum" ile "ölçüm" arasındaki en küçük dürüst sınır olarak
+ * seçildi; sayının kendisi bir tahmindir ve TESTTE yaşar (bayatlayamaz).
+ */
+export const K9_TABAN = 50;
+
 export const KARNE_OLAYLARI = [
   'app_launch',
   'unclean_shutdown',
@@ -58,6 +65,9 @@ export const KARNE_OLAYLARI = [
   'uncaught_exception',
   'memory_warning',
   'app_exit',
+  // K9 (20.40) — oturum sonu zarfı `qf`/`qd` taşır: kuyruktan giden ve
+  // 25 sn+ eski diye DÜŞEN vuruş sayısı. Düşen vuruş oyuncuya SÖYLENMİYOR.
+  'lfa_session_end',
 ] as const;
 export type KarneOlayi = (typeof KARNE_OLAYLARI)[number];
 
@@ -157,6 +167,28 @@ export interface CrashKarnesi {
      * bayraktır) — huniye olay yazmayan ekranlarda etiket donup kalır.
      */
     donmaSahneleri: Array<{ stage: string; n: number }>;
+  };
+  /**
+   * K9 — DÜŞEN KUYRUK VURUŞU (2026-09-06, 20.40). Bağlantı koptuğunda vuruşlar
+   * telefonda kuyruğa girer; 25 sn'den fazla bekleyen GÖNDERİLMEDEN düşürülür ve
+   * oyuncuya HİÇBİR ŞEY söylenmez (ağırlık 1: sessiz kayıp).
+   *
+   * 🔴 BU SATIRIN OKUNMA KURALI — "0" TEK BAŞINA TEMİZ DEMEK DEĞİLDİR.
+   * Sayaçlar yalnız v3 zarfında (build 297+) var. 2026-09-06 ölçümü: 2.703
+   * oturum-sonu satırının **2'si** v3'tü ve ikisinde de qd=0 — bu "kusur yok"
+   * değil "TABAN YETERSİZ"dir. Karar ancak `v3Oturum >= K9_TABAN` iken verilir;
+   * altında `hukum = 'TABAN YETERSİZ'` basılır ([[feedback_vakum_basari]]).
+   */
+  dusenVurus: {
+    /** v3 zarfı taşıyan oturum sonu sayısı (KARAR TABANI). */
+    v3Oturum: number;
+    /** Kuyruktan gerçekten giden vuruş toplamı. */
+    qfToplam: number;
+    /** 25 sn+ eski diye DÜŞEN vuruş toplamı. */
+    qdToplam: number;
+    /** İçinde en az bir düşen vuruş olan oturum sayısı. */
+    qdVarOturum: number;
+    hukum: 'TABAN YETERSİZ' | 'TEMİZ' | 'SESSİZ KAYIP';
   };
   /** K3 — `build`'i pazarlama sürümü olan crash satırları. */
   verKirliCokus: number;
@@ -443,6 +475,37 @@ export function karneyiHesapla(
   if (g.kirli > 0 && cihazListesi.length > 0 && cihazListesi[0].kirli * 2 > g.kirli)
     uyarilar.push(`kirli kapanışların yarıdan fazlası tek cihazda (${cihazListesi[0].cihaz}: ${cihazListesi[0].kirli}/${g.kirli}) — kohort değil, cihaz teşhisi`);
 
+  // ═══ K9 — DÜŞEN KUYRUK VURUŞU (20.40) ═══════════════════════════════════
+  // Yalnız v3 zarfı (`v === '3'`) sayaç taşır; eski satırlar taban DEĞİLDİR.
+  let v3Oturum = 0;
+  let qfToplam = 0;
+  let qdToplam = 0;
+  let qdVarOturum = 0;
+  for (const satir of satirlar) {
+    if (olayOf(satir.message) !== 'lfa_session_end') continue;
+    const m = metaOf(satir);
+    if (metin(m.v) !== '3') continue;
+    v3Oturum++;
+    const qf = Number.parseInt(metin(m.qf) ?? '0', 10) || 0;
+    const qd = Number.parseInt(metin(m.qd) ?? '0', 10) || 0;
+    qfToplam += qf;
+    qdToplam += qd;
+    if (qd > 0) qdVarOturum++;
+  }
+  const dusenVurusHukmu: 'TABAN YETERSİZ' | 'TEMİZ' | 'SESSİZ KAYIP' =
+    qdToplam > 0 ? 'SESSİZ KAYIP' : v3Oturum < K9_TABAN ? 'TABAN YETERSİZ' : 'TEMİZ';
+  if (dusenVurusHukmu === 'SESSİZ KAYIP') {
+    uyarilar.push(
+      `K9 SESSİZ KAYIP: ${qdToplam} vuruş 25 sn+ eski diye DÜŞTÜ (${qdVarOturum}/${v3Oturum} oturum) ` +
+        've oyuncuya SÖYLENMEDİ.',
+    );
+  } else if (dusenVurusHukmu === 'TABAN YETERSİZ') {
+    uyarilar.push(
+      `K9 TABAN YETERSİZ: yalnız ${v3Oturum} v3 oturumu var (eşik ${K9_TABAN}); ` +
+        '"qd=0" burada TEMİZ demek DEĞİLDİR.',
+    );
+  }
+
   return {
     since,
     toplamSatir,
@@ -458,6 +521,7 @@ export function karneyiHesapla(
       donmaSahneleri: donmaSahneListesi,
     },
     verKirliCokus,
+    dusenVurus: { v3Oturum, qfToplam, qdToplam, qdVarOturum, hukum: dusenVurusHukmu },
     uyarilar,
   };
 }

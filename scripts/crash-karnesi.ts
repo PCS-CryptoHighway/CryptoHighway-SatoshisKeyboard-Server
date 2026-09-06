@@ -11,7 +11,7 @@
  * 🔴 BOŞ SONUÇ BİR CEVAP DEĞİLDİR (PK-surec-10): hiç satır yoksa `exit 1`.
  * HİÇBİR ŞEY YAZMAZ.
  */
-import { crashKarnesi, ORTAMLAR, type CrashKarnesi } from '../src/features/analytics/crash-karnesi.service';
+import { crashKarnesi, ORTAMLAR, type CrashKarnesi, K9_TABAN } from '../src/features/analytics/crash-karnesi.service';
 
 const yuzde = (r: number | null): string => (r == null ? 'PAYDA YOK' : `%${(r * 100).toFixed(1)}`);
 
@@ -54,6 +54,17 @@ function bas(k: CrashKarnesi, gun: number): void {
   console.log(`DONMANIN SAHNESİ (donmadan önceki son huni olayı; toplam ${k.gercek.donmaSahneleri.reduce((a, s) => a + s.n, 0)}):`);
   for (const s of k.gercek.donmaSahneleri) console.log(`  ${s.stage.padEnd(28)} ${s.n}`);
   if (k.gercek.donmaSahneleri.length === 0) console.log('  (donma yok ya da sahne satırı okunmadı)');
+  console.log('');
+  // K9 — DÜŞEN KUYRUK VURUŞU (20.40): bağlantı koptuğunda kuyruğa giren ve
+  // 25 sn+ eski diye DÜŞÜRÜLEN vuruş. Oyuncuya SÖYLENMİYOR (ağırlık 1).
+  // ⚠ "0" tek başına TEMİZ demek değildir — hüküm tabanı da basılır.
+  const dv = k.dusenVurus;
+  const dvIsaret = dv.hukum === 'SESSİZ KAYIP' ? '🔴' : dv.hukum === 'TABAN YETERSİZ' ? '⚠' : '✅';
+  console.log(
+    `DÜŞEN KUYRUK VURUŞU (v3 zarfı): ${dvIsaret} ${dv.hukum} — ` +
+      `düşen ${dv.qdToplam} · giden ${dv.qfToplam} · etkilenen oturum ${dv.qdVarOturum}/${dv.v3Oturum} ` +
+      `(karar tabanı ${K9_TABAN})`,
+  );
   console.log('');
   console.log('CİHAZ YOĞUNLUĞU (gerçek, ilk 5, kimlik 8 karakter):');
   for (const c of k.gercek.cihazlar) console.log(`  ${c.cihaz}  açılış ${c.acilis}  kirli ${c.kirli}`);

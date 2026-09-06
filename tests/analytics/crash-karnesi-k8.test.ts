@@ -15,7 +15,7 @@
  * kohort ayrımı silinir ⇒ T1/T2 kırmızı · K8 sahne bloğu silinir ⇒ T3 kırmızı ·
  * sahnede crash_diagnostic'in kendisi son olay sayılırsa ⇒ T3 kırmızı.
  */
-import { karneyiHesapla, type HamSatir } from '../../src/features/analytics/crash-karnesi.service';
+import { karneyiHesapla, type HamSatir, K9_TABAN } from '../../src/features/analytics/crash-karnesi.service';
 
 const since = new Date('2026-09-01T00:00:00Z');
 const t = (sn: number) => new Date(since.getTime() + sn * 1000);
@@ -100,5 +100,48 @@ describe('K8 — donmanın sahnesi (donmadan önceki son huni olayı)', () => {
       { stage: 'coachmark_step', n: 1 },
       { stage: 'bilinmiyor', n: 1 },
     ]);
+  });
+});
+
+describe('K9 — DÜŞEN KUYRUK VURUŞU (20.40): "0" tek başına TEMİZ değildir', () => {
+  const oturum = (v: string | undefined, qd: string, qf = '10') => ({
+    message: 'funnel lfa_session_end',
+    createdAt: new Date(),
+    meta: { install_id: `i${Math.random()}`, sim: '0', dbg: '0', ...(v ? { v } : {}), qd, qf },
+  });
+
+  it('🔴 TABAN YETERSİZ: az sayıda v3 oturumunda qd=0 "temiz" DEMEK DEĞİLDİR', () => {
+    const k = karneyiHesapla([oturum('3', '0'), oturum('3', '0')], new Date(0));
+    expect(k.dusenVurus.v3Oturum).toBe(2);
+    expect(k.dusenVurus.qdToplam).toBe(0);
+    // VAKUM + asıl iddia: hüküm TEMİZ OLMAMALI.
+    expect(k.dusenVurus.hukum).toBe('TABAN YETERSİZ');
+    expect(k.uyarilar.join(' ')).toContain('TABAN YETERSİZ');
+  });
+
+  it('🔴 SESSİZ KAYIP: tek bir düşen vuruş bile hükmü çevirir ve UYARI basar', () => {
+    const k = karneyiHesapla([oturum('3', '0'), oturum('3', '4')], new Date(0));
+    expect(k.dusenVurus.qdToplam).toBe(4);
+    expect(k.dusenVurus.qdVarOturum).toBe(1);
+    expect(k.dusenVurus.hukum).toBe('SESSİZ KAYIP');
+    expect(k.uyarilar.join(' ')).toContain('SESSİZ KAYIP');
+  });
+
+  it('🔴 TEMİZ ancak taban dolduğunda: v3 >= K9_TABAN ve qd=0', () => {
+    const satirlar = Array.from({ length: K9_TABAN }, () => oturum('3', '0'));
+    const k = karneyiHesapla(satirlar, new Date(0));
+    expect(k.dusenVurus.v3Oturum).toBe(K9_TABAN);
+    expect(k.dusenVurus.hukum).toBe('TEMİZ');
+  });
+
+  it('🔴 v3 OLMAYAN satır tabana SAYILMAZ (eski zarf sayaç taşımaz)', () => {
+    const satirlar = [
+      ...Array.from({ length: K9_TABAN }, () => oturum(undefined, '0')), // eski zarf
+      oturum('3', '0'),
+    ];
+    const k = karneyiHesapla(satirlar, new Date(0));
+    // Eski satırlar sayılsaydı taban dolar ve "TEMİZ" YALANI basılırdı.
+    expect(k.dusenVurus.v3Oturum).toBe(1);
+    expect(k.dusenVurus.hukum).toBe('TABAN YETERSİZ');
   });
 });
