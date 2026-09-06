@@ -1,4 +1,5 @@
 import prisma from '../../core/config/db';
+import { Prisma } from '@prisma/client';
 import { prismaProblems } from '../../utils/problems';
 import { HttpError } from '../../core/types/error';
 import { validate } from '../../utils/validate';
@@ -48,6 +49,21 @@ export const createUiLog = async (data: unknown, requestUserId?: string, ip?: st
     logger.info('uiErrorLog.created', { id: log.id, userId: finalUserId ?? 'anonymous' });
     return log;
   } catch (error) {
+    // ═══ 20.34 — AYNI OLAY İKİ KEZ YAZILMAZ ═══════════════════════════════
+    // İstemci kuyruğu at-least-once: `error != nil`/5xx gördüğünde satırı
+    // kuyrukta bırakır, ama sunucu onu ZATEN yazmış olabilir (ölçüldü: 84
+    // birebir özdeş satır; 48'i 0 sn arayla). `eid` üzerindeki KISMİ UNIQUE
+    // index ikinciyi reddeder; burada onu SESSİZ DÜŞÜRMEYİP mevcut satırı
+    // döndürüyoruz ki istemci 200 alsın ve kuyruktan DÜŞÜRSÜN — yoksa aynı
+    // satır sonsuza dek yeniden denenirdi.
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2002' &&
+      String((error.meta as { target?: unknown } | undefined)?.target ?? '').includes('eid')
+    ) {
+      logger.info('uiErrorLog.tekrar', { sebep: 'eid zaten var' });
+      return { id: 'tekrar', duplicate: true } as unknown as Awaited<ReturnType<typeof prisma.uiErrorLog.create>>;
+    }
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'UiErrorLog');
   }
