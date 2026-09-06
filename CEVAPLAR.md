@@ -4,6 +4,40 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## ㉔ — 2026-09-06 · "ilerle" → öğretici tur açıkken oyunun takılması (20.43)
+
+**Ne vardı.** Bir ekranın öğretici turu (spotlight) açıkken, ışığın hangi tuşun üstünde duracağı
+bilgisi ekrandan sürekli toplanıyor. Bu bilgi değiştiğinde oyun "haber" salıyordu — ama haberi
+**14 dinleyicinin hepsine** salıyordu, oysa o haberi gerçekten kullanan **tek bir yer** var:
+spotlight'ın kendisi. Kalan 13'ü yalnız "hangi adımdayız" bilgisini okuyor ve o adım başına
+değişiyor, kare başına değil.
+
+**Ölçtüm, tahmin etmedim.** Simülatörde turu açık tutup 5 saniye boyunca gerçek bir parmak
+kaydırması gibi kaydırdım ve aynı koşuyu iki kez yaptım — tek fark o haber satırıydı:
+
+| | eski hâl | yeni hâl |
+|---|---|---|
+| ışık bilgisi kaç kez değişti | 321 | 321 |
+| **Terminal ekranı kaç kez baştan çizildi** | **656** | **336** |
+| spotlight kaç kez tazelendi | 396 | 393 |
+
+Yani Terminal ekranı **iki kat** çalışıyordu; fazlalık tam olarak haber sayısı kadardı (656−336=320).
+Spotlight aynı tazelikte kaldı — yani hiçbir şey yavaşlamadı, yalnız gereksiz iş kalktı.
+
+**Üç dürüst not (manşet tam çıkmadı).**
+1. "Her karede" sözü **kaydırırken** doğru (saniyede ~64 haber); tur durup dururken 30 saniyede
+   14 haber var — yani turun sessiz kısmında bir sorun yoktu.
+2. Manşet "Terminal + PRO + ODA ekranları birlikte yeniden çiziliyor" diyordu; ölçüm bunu
+   **doğrulamadı**: oyuncu o sekmeye hiç girmediyse o ekran kurulmuyor bile (Terminal turunda
+   PRO ekranı sıfır kez çizildi). Girilmiş sekmeler için bedel geçerli ama bunu bu turda ölçmedim.
+3. "1–3 saniyelik tek donma" iddiasına kanıt **yine yok**. Bu bir donma kalemi değil, bir
+   takılma (hitch) kalemiydi ve öyle kapandı.
+
+**Ne değişmedi.** Turun adımları, yazıları, akışı, ışığın çizimi — hiçbiri. Yalnız haberin kime
+gittiği daraldı.
+
+**Telefonda:** build **300**.
+
 ## 2026-09-06 · "ilerle" (㉓) — ortam sesi artık her sekme geçişinde sıfırdan kurulmuyor; 1,9 MB'lık ölü görsel silindi — 299 TestFlight'ta
 
 **Ne istedin:** sıradaki hat — ses yükünün kalanı (her geçişte yeniden kurulan player'lar + gereksiz 5.1 dosyalar) ve kullanılmayan görsel.

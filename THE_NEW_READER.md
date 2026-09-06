@@ -802,3 +802,31 @@ Kalan yol kanalları elle karıştırıp sesi yeniden üretmekti — ve orada du
   hâlde "2292 KB kazanç" bastı — boş `stat` çıktısını sıfır sayıp çıkardı.
   Sayı basan her satır, ürettiği şeyin VARLIĞINI önce doğrulamalı (vakum
   başarı, kaçıncı kez).
+
+### §3.28 — "Her karede" bir ÖLÇÜM değil bir OKUMA'dır (㉔ · 20.43)
+
+İndeks satırı bir yorum cümlesinden doğmuştu: *"tur aktifken her karede `objectWillChange.send()`"*.
+Kod okuması doğruydu ama **sıklık** kod okumasından çıkmaz — o bir ölçümdür. Ölçtüm:
+
+* kaydırırken 321 haber / 5 sn (≈64/sn) → "her karede" DOĞRU,
+* tur durağanken 14 haber / 30 sn → "her karede" YANLIŞ.
+
+Aynı cümle, aynı kod, iki farklı gerçek. Bir kusurun **mekanizması** koddan, **büyüklüğü**
+senaryodan okunur; senaryosu yazılmamış bir büyüklük iddiası bir tahmindir.
+
+**İkinci ders — fanout sayısı abone sayısı değildir.** "14 abone" doğru; ama ölçümde CryptoView
+gövdesi **0 kez** koştu: SwiftUI TabView sayfaları TEMBEL kurulur, ziyaret edilmemiş sayfanın
+bedeli yoktur. "N abone × M yayın" çarpımı, abonelerin KAÇININ ayakta olduğu ölçülmeden yazılamaz
+([[feedback_ham_sayi_yaniltir]] ile aynı sınıf: N'i önce sınıflandır).
+
+**Üçüncü ders — A/B'de tek değişken, düzeltmenin KENDİSİ olmalı.** "Eski hâl"i git'ten geri
+almadım; yeni koda kaldırdığım tek satırı geri koydum (`if isActive { objectWillChange.send() }`).
+Böylece iki koşu arasındaki fark ölçülen mekanizmanın ta kendisiydi — izler, harness, seed, rota,
+süre hepsi aynı kaldı. Aynı düzenek mutasyon kapısının da MB1'i oldu: **ölçümün karşı kutbu ile
+nöbetin mutasyonu aynı satır olabiliyorsa, ölçüm ile kapı birbirini doğrular.**
+
+**Dördüncü ders — kapının koruduğu şeyi de ölç.** `frames` alanını `@Published` yapmak kodu
+sadeleştirirdi ama tur KAPALIYKEN de her kaydırma karesinde overlay'i uyandırırdı. Ölçtüm:
+tur kapalı + aynı fırtına → 322 güncelleme, 0 yayın, iki hâl aynı. Sadeleştirme bir regresyon
+olurdu ve yalnız ölçüm bunu gösterdi.
+
