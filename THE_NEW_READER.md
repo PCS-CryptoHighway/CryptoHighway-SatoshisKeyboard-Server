@@ -757,3 +757,29 @@ verilecekti.
   Reader'ın kendi hesabı, 51 milyar üzerinde ihmal; 240'lık patlama bilerek
   üretilmedi (tahtayı şişirirdi). Ne yazıldığı, kime yazıldığı, neden yeterli
   olduğu deftere geçti.
+
+## 3.26 · "Kim?" sorusu üçüncü kez manşeti devirdi (20.27, 2026-09-06)
+
+Hat "gerçek oyuncuda 21 ilk-oturum donması" diye açıldı. İlk iş kodu okumak
+değil, paydayı saymaktı: uygulamayı ikinci kez açan 13 kurulumda 129 açılış ve
+sıfır donma; 21 donmanın tamamı bir daha dönmeyen 120 kurulumda — yani ⑮'te
+ölçtüğümüz Apple beta-inceleme otomasyonunda.
+- **Aynı ders üçüncü kez:** ⑮'te "81 yeni oyuncu" Apple'dı, ⑭'te "%84 temiz
+  kapanış" iki geliştirme telefonuydu, bugün "21 oyuncu donması" inceleme
+  cihazıydı. Ortak kusur aletteydi: karne "gerçek" kovasını bir kez tanımlayıp
+  bıraktı. Bu yüzden ayrım artık koda girdi (K1‴) — damga geçmişe
+  uygulanamıyorsa DAVRANIŞ ayırır: dönmek insanın işaretidir.
+- **Manşetin devrilmesi kalemi küçültmedi, YERİNİ değiştirdi.** Donmalar
+  oyuncunun değil inceleyicinin ekranında; gelir kapısı orası. "Gerçek oyuncu
+  yok" cümlesi bir rahatlama değil, bir hedef değişikliğidir.
+- **İki ağır yük kanıtlıydı, nedensellik değil.** 16 MiB'lık bir görselin çizim
+  anında ana thread'de çözülmesi ve ses kurulumunun ana thread'de yapılması
+  ölçülmüş gerçekler; bunların 21 donmayı ürettiği ise çerçeve olmadan
+  kanıtlanamaz. Düzeltme yine de doğru — çünkü kendi başına performans bütçesi
+  ihlali ve kalite kaybı sıfır. Deftere "düzeldi" değil "yük kaldırıldı,
+  ölçüm sürüyor" yazılır.
+- **Nöbet üç kez yanıltabilir:** kural yanlış bloğu eşleştirebilir (dosya
+  genelinde arama), imza bulunamayınca hepsi aynı sahte sebeple kırmızı olur,
+  ve mutasyon koşusunu `| head` ile kesmek SIGPIPE ile betiği öldürüp mutasyonu
+  geri almadan bırakır. Üçünü de M0 yakaladı — M0 yeşil olmadan mutasyon
+  okunmaz.

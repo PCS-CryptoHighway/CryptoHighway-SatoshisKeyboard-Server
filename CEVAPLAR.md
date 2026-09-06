@@ -4,6 +4,30 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-06 · "ilerle" (㉒) — "oyuncular donuyor" dediğim şey oyuncu değildi: donmaların hepsi Apple'ın inceleme cihazında; iki ağır yük ana thread'den alındı — 298 TestFlight'ta
+
+**Ne istedin:** sıradaki hat — yeni gelen oyuncunun ilk dakikalarında ekranın 1-3 saniye donması (21 vaka).
+
+**Ne buldum (sunucu verisi salt-okur + iki bağımsız kod okuması):**
+- **Donmalar gerçek oyuncuda değil.** Uygulamayı ikinci kez açan 13 kurulumda 129 açılış var ve **sıfır donma**. 21 donmanın 21'i, uygulamayı bir kez açıp bir daha dönmeyen 120 kurulumda. O kurulumların imzası ⑮'te ölçtüğümüz Apple beta-inceleme robotunun kendisi: tek oturum, 2-4 dakika, her biri ayrı bir build, aynı oturumda hem Apple hem Google hem parola girişi deneniyor (bir insan üçünü birden denemez).
+- **Ama bu "önemsiz" demek değil.** Bu, App Store incelemesinin gördüğü cihaz. İnceleyicinin ilk deneyiminde 1-3 saniyelik donmalar var; Apple'ın 2.1 kuralı "gözle görülür teknik sorun" diyor. Gelir kapısı orası.
+- **Donmanın anı ölçüldü** (21/21): 11'i giriş duvarında, 7'si coachmark/tören sırasında, 3'ü odak oyunu civarında.
+- **İki ağır yük bulundu, ikisi de ana thread'de:**
+  1. Giriş ekranlarının arka plan görseli 2048×2048 ve tek çözünürlükte kayıtlı — ekranda çizilirken **16 MB**'lık bir görüntüye açılıyor, hem de çizim anında, ana thread'de. Giriş zincirinin 12 ekranı bu görseli çiziyor ve o dal **yalnız ilk oturumda** çalışıyor (kimlik kuşanmış oyuncuda başka bir arka plan var). Kusurun "ilk oturuma özel" olmasının sebebi tam olarak bu.
+  2. Ortam sesi her sekme değişiminde ana thread'de kuruluyordu (dosya açma + hazırlama); coachmark turu 10 sekmeyi geziyor.
+
+**Ne indi:**
+- **iOS (298 TestFlight'ta):** arka plan görseli artık uygulama açılırken, arka planda bir kez hazırlanıyor; giriş ekranları hazır olanı çiziyor. Görselin kendisi küçültülmedi — piksel çıktısı birebir aynı. Bellek uyarısı gelirse bırakılıyor ve yeniden hazırlanıyor. Ortam sesi kurulumu da arka plana alındı; geçiş süresi ve ses seviyeleri değişmedi, kulakla fark yok.
+- **Sunucu:** karne artık iki kohortu ayırıyor. Manşet **dönen oyuncudan** okunuyor; tek-açılış kovası ayrı satırda. Ve donmanın hangi sahnede olduğu artık karnenin kendi çıktısı — bugün elle ölçtüğüm tabloyu bir daha elle ölçmeyeceğim.
+
+**Para kapısına bağı:** doğrudan. İnceleme cihazının gördüğü ilk üç dakikada donma varsa inceleme riski var; iki ağır yük o üç dakikadan çıkarıldı.
+
+**Sende ne var (tek cümle):** değişmedi — Firebase'e Apple anahtarı (RUNBOOK §5) ve kalan 13 çökme kaydı için telefon ekranı.
+
+**Dürüst boşluklar:** Donmanın tam YERİ hâlâ ölçülmedi — 288 sonrası build'leri hiçbir dış cihaz açmadığı için çerçeve verisi gelmedi. Bu yüzden "donmalar düzeldi" demiyorum; "iki ana-thread yükü kaldırıldı, ölçüm sürüyor" diyorum. Bir sonraki inceleme oturumu 297/298'i açtığında ya donma hiç gelmeyecek ya da çerçeve yeri söyleyecek. Yolda üç yan bulgu doğdu ve dokunulmadı: ses dosyaları her geçişte yeniden kuruluyor ve üçü gereksiz yere 5.1 kanal (20.42), coachmark turu açıkken üç büyük ekran her karede yeniden değerlendiriliyor (20.43), 1,7 MB'lık kullanılmayan bir görsel binary'de duruyor (20.44).
+
+**Sıradaki:** ㉓ 20.42 (ses yükünün kalanı: player önbelleği + 5.1→stereo, indirme boyutu da düşer) ya da 20.33 (rekor anahtarının hesaba bağlanması — SKILL kararı). Yeni iş kolu; "ilerle" dersen 20.42 ile başlar.
+
 ## 2026-09-06 · "ilerle" (㉑) — sunucunun vuruş başına süresi ölçüldü; vuruşları sıraya sokan kuyruk GEREKMİYOR — sunucu canlı
 
 **Ne istedin:** sıradaki hat — "vuruşları sıraya sok" kararı için sunucunun bir vuruşu kaç milisaniyede işlediği ve dört parmakta kaç kez "tekrar dene" döndüğü.
