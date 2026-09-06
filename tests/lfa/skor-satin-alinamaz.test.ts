@@ -141,3 +141,74 @@ describe('20.11 — SKOR SATIN ALINAMAZ (sıralama çiğ vuruş sayar)', () => {
     expect(artislar).toEqual(['scoreBN += 1n;']);
   });
 });
+
+/**
+ * 🔴 SIRALAMA ANAHTARININ TAMAMI — EŞİTLİK BOZUCU DA SATIN ALINAMAZ (20.50).
+ *
+ * ═══ NİYE AYRI BİR BLOK ══════════════════════════════════════════════════
+ * Yukarıdaki blok skoru çiviliyor. Ama sıralamadaki YER yalnız skorla
+ * belirlenmiyor: `LFALeaderboardService.updateRank` anahtarı
+ *     {50 hane skor}:{10 hane peakAps}:{16 hane ters zaman}:{userId}
+ * biçiminde kuruyor. Yani skorlar EŞİTKEN sırayı **`peak_aps`** belirliyor.
+ * "Skor satın alınamaz" demek, eşitlik bozucusu satın alınabiliyorsa
+ * YARIM bir güvencedir — para yine sıralamayı değiştirir.
+ *
+ * ═══ ÖLÇÜM (2026-09-06) ══════════════════════════════════════════════════
+ * `peak_aps`, `aps_history` dizisinden türüyor: her çağrıda BİR zaman damgası
+ * eklenir, son 1000 ms'lik pencere sayılır ve faz içinde maksimumu tutulur.
+ * Item/pasif/streak değerleri (`addedAps`) bu diziye DEĞİL, FIRE yığın
+ * biriktiricisine gidiyor. Yani eşitlik bozucusu da fiziksel bir PARMAK
+ * ölçümüdür.
+ *
+ * Buradaki çivi bunu matematiksel bir sınırla sabitler: **`peak_aps` atılan
+ * vuruş sayısını AŞAMAZ.** Bir satın alma hayalet vuruş ekleseydi bu sınır
+ * kırılırdı. Zamanlamaya bağlı bir eşitlik iddiası KULLANILMADI — kararsız
+ * test sinyal üretir, güvence üretmez ([[feedback_flaky_test_is_signal]]).
+ */
+describe('20.50 — EŞİTLİK BOZUCU da satın alınamaz (sıralama anahtarının tamamı)', () => {
+  beforeEach(async () => {
+    await purgeLfaState(ZENGIN);
+    await initLFAState(ZENGIN);
+  });
+
+  it('🔴 peak_aps ATILAN VURUŞ SAYISINI AŞAMAZ — en zengin oyuncuda bile', async () => {
+    let son = null;
+    for (let i = 0; i < VURUS; i += 1) son = await zenginTap(ZENGIN);
+    // Hayalet vuruş eklenseydi bu sınır kırılırdı.
+    expect(Number(son!.peak_aps)).toBeLessThanOrEqual(VURUS);
+    // VAKUM: sayaç ölü değil — gerçekten bir şey ölçtü.
+    expect(Number(son!.peak_aps)).toBeGreaterThan(0);
+  }, 30000);
+
+  it('🔴 APS penceresine damga SATIN ALINAMAZ: çağrı başına TEK push, koşulsuz', () => {
+    const kaynak = readFileSync(
+      resolve(__dirname, '../../src/features/lfa/lfa.redis.ts'),
+      'utf8',
+    )
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .split('\n')
+      .filter(l => !l.trim().startsWith('//'))
+      .join('\n');
+    const pushlar = kaynak.match(/apsHistory\.push\([^)]*\)/g) ?? [];
+    // Tek ekleme noktası ve eklenen şey ZAMAN — item değeri değil.
+    expect(pushlar).toEqual(['apsHistory.push(nowMs)']);
+    // Ve item/pasif değeri (`addedAps`) bu diziye HİÇ girmiyor.
+    expect(/apsHistory[^\n]*addedAps/.test(kaynak)).toBe(false);
+  });
+
+  it('🔴 SIRALAMA ANAHTARI üç bileşenden oluşur ve üçü de SATIN ALINAMAZ', () => {
+    const kaynak = readFileSync(
+      resolve(__dirname, '../../src/features/lfa/lfa.leaderboard.ts'),
+      'utf8',
+    )
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .split('\n')
+      .filter(l => !l.trim().startsWith('//'))
+      .join('\n');
+    // skor (fazdaki çiğ vuruş) : peakAps (saniyedeki vuruş) : ters zaman : kimlik
+    expect(kaynak).toContain('`${padScore}:${padAps}:${invertedTs}:${userId}`');
+    // Dördüncü bir bileşen (ör. item seviyesi/harcama) eklenirse çivi kırılır.
+    expect(kaynak).toContain('const padScore = rawScore.padStart(50');
+    expect(kaynak).toContain('const padAps = rawPeakAps.padStart(10');
+  });
+});

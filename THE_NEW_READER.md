@@ -1250,3 +1250,41 @@ yazmak, kalemi zayıflatmadı — tersine kapsamı büyüttü (faz dışında en
 yalnız nöbet ekledi. Canlıya aynı `dist`i yeniden yollamak gereksiz bir yeniden başlatmadır; nöbet
 bir sonraki gerçek deploy'un kapısında koşar. Her turun sonunda refleksle deploy etmek, "değişiklik
 yok" bilgisini de siler.
+
+### §3.43 — Bir güvence, en zayıf BİLEŞENİ kadar güçlüdür (㊵ · 20.50)
+
+㊴'de "skor satın alınamaz"ı çiviledim ve tur bitti sandım. Ama sıralamadaki YER skorla değil,
+`updateRank`in kurduğu anahtarla belirleniyor:
+
+    {50 hane skor} : {10 hane peakAps} : {16 hane ters zaman} : {userId}
+
+Yani skorlar eşitken sırayı **`peak_aps`** belirliyor. Bir yasayı yalnız görünür bileşeninde
+çivilemek, yasayı **yarım** korumaktır: para skoru değiştiremezse eşitlik bozucusunu değiştirir.
+
+**Kural:** bir güvence bileşik bir değer üzerinden veriliyorsa (sıralama anahtarı, fiyat, skor,
+kimlik), çivi TÜM bileşenlere konur. "Hangi alanı koruyorum" sorusunun yanına hep şu gelmeli:
+**"o alan tek başına mı karar veriyor?"** Burada cevabı `updateRank`in tek satırı verdi.
+
+**İkinci — ve bu turun asıl dersi: yorum sanıp kodu kaçırmak.** ㊴'de `clash/motor.test.ts`teki
+isabete bakıp *"bu bir YORUM"* dedim ve pay-to-win yasasını "kısmi korunuyor" diye yazdım.
+Bu tur dosyayı açtım: **55. satırda gerçek bir `it(...)` var** — *"SIRALAMA SATIN ALINAMAZ — güç
+sahiplikten/ödemeden ETKİLENMEZ"*. Hit dosyanın BAŞLIĞINDA geçtiği için "anlatı" sandım; gövdeye
+bakmadım.
+
+Bu, [[feedback_yorum_kodu_taklit_eder]]'in TERSİ ve daha sinsi hâli: o kural "yorum kodu taklit
+eder, aldanma" der; buradaki hata ise **kodu yorum sanıp yok saymak** oldu. İkisinin ortak
+panzehiri aynı: *bir eşleşmeyi sınıflandırırken satırın kendisine değil, BULUNDUĞU YAPIYA bak —
+`it(`/`expect(` mi, yoksa metin mi.* Ve yanlış sınıflandırma bir kalemi olduğundan **kötü**
+gösterdi; abartma da eksiltme kadar bir ölçüm hatasıdır.
+
+**Üçüncü — kararsız test yazmamak bir tasarım kararıdır ve gerekçesi yazılır.** "Zengin ile sade
+oyuncunun `peak_aps`i EŞİT olmalı" diye bir iddia yazabilirdim; zamanlama gürültüsüyle ara sıra
+kırmızı yanardı ve bir gün susturulurdu. Onun yerine **matematiksel bir sınır** çiviledim:
+*`peak_aps` atılan vuruş sayısını AŞAMAZ.* Hayalet damga ekleyen bir satın alma bunu kırar, ama
+gürültü kıramaz ([[feedback_flaky_test_is_signal]]).
+
+**Dördüncü — kalemi daraltmak da bir sonuçtur.** 20.50 "katalogdaki her SKU'yu tara" diye
+doğmuştu. Ölçüm gösterdi ki her iki CANLI rekabet yüzeyi de **girdi tarafından kapalı**: SKU ne
+verirse versin sıralama onu okumuyor. SKU listesi taramak derinlemesine savunma olurdu — ve
+listenin kendisi zamanla çürürdü. *Girdi-kapalılığını çivilemek, çıktı listesini saymaktan
+dayanıklıdır.*

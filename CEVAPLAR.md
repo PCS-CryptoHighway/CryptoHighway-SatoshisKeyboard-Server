@@ -4,6 +4,61 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## SKORLAR EŞİTKEN KİM KAZANIYOR? — SIRALAMANIN İKİNCİ YARISI (2026-09-06, ㊵)
+
+Geçen tur "skor satın alınamaz"ı çivilemiştim. Bu tur şunu fark ettim: **sıralamadaki yerin
+yalnız skorla belirlenmiyor.**
+
+Sunucu sıralama anahtarını şöyle kuruyor:
+
+```
+{skor} : {saniyedeki en yüksek vuruş} : {zaman} : {kimlik}
+```
+
+Yani **iki oyuncunun skoru eşitse, sırayı "saniyede kaç vuruş yaptığın" belirliyor.** Eğer o
+ikinci sayı satın alınabilseydi, "skor satın alınamaz" güvencesi **yarım** kalırdı — para yine
+sıralamayı değiştirirdi.
+
+**Ölçtüm: o da satın alınamıyor.** Saniyedeki vuruş, gerçekten atılan vuruşların zaman
+damgalarından sayılıyor; item/streak/pasif değerleri o pencereye **hiç girmiyor** (başka bir
+sayaca gidiyorlar).
+
+**Ne indi:** üç yeni çivi. En keskini şu — *saniyedeki en yüksek vuruş, attığın vuruş sayısını
+**aşamaz***. Bir satın alma hayalet vuruş ekleseydi bu sınır kırılırdı. Zamanlamaya dayalı bir
+"ikisi eşit olmalı" testi **bilerek yazmadım**: kararsız bir test güvence değil gürültü üretir.
+
+Kapılar: 9 iddia · **3 mutasyonun 3'ü kırmızı** · deploy yok (kaynak kodu değişmedi).
+
+---
+
+⚠ **Ve bir hatamı düzeltiyorum.** Geçen tur sana *"pay-to-win yasasının nöbeti kısmi, bulduğum
+şeylerden biri sadece bir yorum satırıydı"* demiştim. **Yanlıştı.** O dosyaya bu tur girdim:
+55. satırda gerçek bir test var — *"sıralama satın alınamaz: güç sahiplikten/ödemeden
+etkilenmez"*. Dosyanın başlığındaki yazıya bakıp gövdesine bakmamışım.
+
+Üstelik ilgili mod (**Clash**) **canlıda açık** ve bir maç oynanmış — yani teorik değil, gerçek
+bir rekabet yüzeyi, ve zaten çivili.
+
+**Rekabet yüzeylerinin tam tablosu artık şu:**
+
+| Yüzey | Durum |
+|---|---|
+| LFA sıralaması (skor + eşitlik bozucu) | ✅ anahtar tamamen kapalı |
+| Clash (canlı) | ✅ güç ödemeden etkilenmiyor + sunucu otoriter + determinist |
+| VIP | ✅ pay-to-win guardrail |
+| TME tavanları | ✅ balina ile yeni oyuncunun tavanı aynı |
+
+**Ve kalemi dürüstçe daralttım:** "katalogdaki her ürünü tara" diye açmıştım; ölçüm gösterdi ki
+her iki canlı yüzey de **girdi tarafından kapalı** — bir ürün ne verirse versin, sıralama onu
+okumuyor. Ürün listesini ayrıca taramak *derinlemesine savunma* olurdu, açık bir delik değil —
+ve zamanla çürüyen bir liste üretirdi.
+
+Ölçmediklerimi de yazdım: faza girişin istemciden gelmesi (bu bir **hile** sorusu, satın alma
+sorusu değil) ve "item'lar faza daha sık girdiriyorsa daha çok deneme hakkı doğar mı" —
+ikisi de ayrı kalem.
+
+---
+
 ## YEDİ YASADAN BİRİ ÇIPLAKMIŞ: "SKOR SATIN ALINAMAZ" (2026-09-06, ㊴)
 
 **Kalem dördüncü kez bayat çıktı.** Defterdeki üç iş (Forge %100 · maliyet ölçeği · Paragon
