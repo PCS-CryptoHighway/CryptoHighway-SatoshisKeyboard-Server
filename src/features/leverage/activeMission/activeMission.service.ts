@@ -46,6 +46,7 @@ import { BulkJobOptions } from 'bullmq';
 import { getPoolByDeploymentSource } from '../../memoryCore/memoryCore.pool-map';
 import { remapSideForClient } from '../sanitize-side';
 import { isMovementCloseReason, tickTme } from '../../tme/tme.service';
+import { yuksekSuIsaretiYaz } from '../../user/user-record.service';
 
 const feeCurrencyForMode = (_mode: MissionMode) => 'GOLD' as const;
 const calculateFee = (powerMultiplier: number) => 0;
@@ -405,6 +406,22 @@ export const closeActiveMission = async (data: unknown) => {
       let finalPnl = payablePnl(currentPos, calculatePnL(currentPos, currentPrice!));
       if (closeReason === ActiveMissionCloseReason.LIQUIDATION) {
         finalPnl = Decimal.max(finalPnl, currentPos.baseEnergy.negated());
+        // ═══ 20.48 — "İLK DÜŞÜŞ" ÇAPASI SUNUCUDA ═══════════════════════════
+        // iOS'ta `THE FIRST FALL` töreninin çapası CİHAZ YERELİYDİ: sil/yeniden
+        // kur ya da ikinci cihaz → oyuncuya "İLK DÜŞÜŞÜN" İKİNCİ KEZ deniyordu.
+        // Geçiş anını SUNUCU üretir (likidasyon burada olur, eşik yok), defter
+        // monotoniktir (`GREATEST`) ⇒ geri dönemez. iOS bunu girişte yerel
+        // aynasına TOHUMLAR; tören yereli okumaya devam eder (çevrimdışı susmaz).
+        // Non-fatal: kapanışın kendisi bundan ETKİLENMEZ.
+        try {
+          await yuksekSuIsaretiYaz(userId, 'ceremony.firstFall', '1', 'server');
+        } catch (e) {
+          logger.warn('toren.capasi.yazilamadi', {
+            userId,
+            anahtar: 'ceremony.firstFall',
+            sebep: e instanceof Error ? e.message : String(e),
+          });
+        }
       }
 
       const refund = Decimal.max(new Decimal(0), currentPos.baseEnergy.plus(finalPnl));

@@ -3672,40 +3672,53 @@ model ContentTranslation {
   @@index([entityType, locale])
 }
 
-// ═══ MÜHÜR — HALKA (RING) KURULMADI, BİLEREK (2026-08-22) ═══════════════════
-// Bu şemada `UserRingState` YOKTUR; `deepestIndex` · `crossedNow` alanları da
-// yoktur. Bu bir EKSİK DEĞİL, tartılmış bir KARARDIR ve burada yazılıdır ki
-// bir sonraki denetim şemayı `UserRingState` diye taradığında SESSİZLİK değil
-// HÜKÜM bulsun — "hiç düşünülmemiş" ile "tartılıp ertelenmiş" aynı şekle
-// (0 isabet) sahiptir.
+// ═══ MÜHÜR — HALKA (RING) KURULDU: GENEL DEFTERLE (2026-09-06) ══════════════
+// ⚠ Bu mühür 2026-08-22'de "HALKA KURULMADI, BİLEREK" diyordu ve üç kaldırma
+// koşulu sayıyordu. Koşullar bugün karşılandı; mühür SİLİNMEDİ, DAMGALANDI —
+// çünkü karar da gerekçesi de bir sonraki elin okuması gereken şeydir.
 //
-// ÖLÇÜM (2026-08-22): `UserRingState|deepestIndex|crossedNow|getRingState`
-// → src/ + prisma/ + tests/ üzerinde 0 isabet; iOS deposunda da 0.
-// VAKUM KONTROLÜ: `grep -c '^model ' prisma/schema.prisma` = 129 → tarama
-// gerçekten koştu, "0" aracın kör olmasından değil.
+// ═══ 08-22'DEKİ KARAR VE NİYE DEĞİŞTİ ══════════════════════════════════════
+// O gün halka kurulmadı çünkü *"sunucuda kullanıcı-başına monotonik bir
+// karşılık YOK"* idi (ölçüm: `UserRingState|deepestIndex|crossedNow` → 0
+// isabet). 2026-09-06'da (20.46) o karşılık indi: `model UserRecord` —
+// kullanıcı-başına, kapalı anahtar kümeli, `ON CONFLICT … GREATEST` ile
+// YALNIZ YÜKSELEN bir defter. Mührün kendi ön koşulu değişti.
 //
-// NİYE ŞİMDİ KURULMUYOR: halka tek başına bir tablo değil, bir ZİNCİRDİR —
-// monotonik yazım (`GREATEST`), yalnız-sunucu geçiş anı, kullanıcı-başına
-// idempotency ve iOS çapasının devri. Zincirin yarısı (şemada duran ama
-// hiçbir servisin yazmadığı bir tablo) hiç yoktan KÖTÜDÜR: sonraki denetim
-// onu "kurulmuş" sayar ve tören yanlış yerden beslenir.
+// ═══ NİYE AYRI BİR `UserRingState` TABLOSU YOK ═════════════════════════════
+// 08-22 metni halkayı `model UserRingState` + `deepestIndex` diye ADLANDIRDI;
+// o, o günün hayal ettiği BİÇİMDİ. Bugün aynı garantiyi (kullanıcı-başına
+// teklik · monotonik yazım · sunucu-üretimi geçiş anı) genel defter veriyor.
+// İkinci bir monotonik tablo açmak "aynı gerçeğin iki kopyası" olurdu ve bu
+// depo o kusuru üç ayrı yerde ödedi (Gold tier-2 · cüzdanın iki defteri ·
+// tasarım-belgesi ↔ kod; ayrıca `0_baseline` başlığındaki M-2 notu).
+// ⇒ Halka = `UserRecord` üzerindeki KAPALI iki anahtar:
+//      `ceremony.firstFall`  · `ceremony.firstEdge`   (değer 0→1, geri dönmez)
 //
-// 🔴 BUGÜN CANLI OLAN KUSUR — halkanın YOKLUĞU sessiz değildir. iOS'ta iki
-// tören oyuncuya açık bir "İLK" beyanı yapar (`pnl.first.fall` = "THE FIRST
-// FALL", `pnl.first.edge` = "THE FIRST EDGE") ve çapaları CİHAZ YERELİDİR
-// (`hasSeenFirstLiquidation` · `hasSeenFirstTriumph`). Sonuç iki yönde de
-// yanlış: (A) yeniden kurulum / ikinci cihaz, aynı hesap → oyuncuya "İLK
-// DÜŞÜŞ" İKİNCİ KEZ denir; (B) aynı cihazda ikinci hesap → gerçekten ilk
-// düşüşünü yaşayan oyuncu töreni HİÇ görmez. Mührün tamamı:
-// `CryptoHighway/Components/Animations/PnLCelebrationOverlay.swift`,
-// `RealizeSpec.firstHurt` tanımı.
+// ═══ ÜÇ KOŞULUN BUGÜNKÜ HÂLİ ═══════════════════════════════════════════════
+//   1. ALAN + KULLANICI-BAŞINA TEKLİK ✅ — `UserRecord @@unique([userId, key])`.
+//   2. MONOTONİK YAZIM ✅ — `user-record.service.ts` tek SQL ifadesinde
+//      `ON CONFLICT … GREATEST(EXCLUDED, mevcut)`; geri gitmek İMKÂNSIZ.
+//   3. GEÇİŞ ANI:
+//      · `ceremony.firstFall` ✅ SUNUCUDA üretilir — `activeMission.service.ts`
+//        gerçek `LIQUIDATION` kapanışında yazar (eşik yok, olay tartışmasız).
+//      · `ceremony.firstEdge` ⚠ İSTEMCİDE üretilir. Eşiği (kâr ve |pnl%| >= 50)
+//        bir GÖRÜNTÜ ölçeğidir (`RealizeMagnitude`) ve iOS'ta TEK yerde yaşar;
+//        sunucuya kopyalamak yine "aynı gerçeğin iki kopyası" olurdu. Defter
+//        onu TAŞIR (cihazlar arası tekrar biter) ama "ilk kez şimdi" kararını
+//        istemci verir. AÇIK YAZILIYOR, gizlenmiyor.
 //
-// KALDIRMA KOŞULU (bu mühür ancak şu üçü BİRLİKTE indiğinde silinir):
-//   1. `model UserRingState` + kullanıcı-başına benzersiz `userId` + `deepestIndex`
-//   2. yazım YALNIZ monotonik (`GREATEST(...)`) — geri gitme imkânsız
-//   3. geçiş anı ("ilk kez şimdi") YALNIZ sunucuda üretilir; iOS onu yerel
-//      aynaya TOHUM olarak alır (çevrimdışı tören susmasın — sessiz kayıp).
-// Nöbet: `tests/user/ring-state.test.ts` bu mührü ve üç koşulu ölçer.
+// ═══ CANLI KUSURUN BUGÜNKÜ HÂLİ ════════════════════════════════════════════
+// iOS çapaları (`hasSeenFirstLiquidation` · `hasSeenFirstTriumph`,
+// `CryptoHighway/Components/Animations/PnLCelebrationOverlay.swift`) YERİNDE
+// KALIR — tören onları okumaya devam eder ki çevrimdışı ilk likidasyonda
+// SUSMASIN (mührün 08-22'deki kendi uyarısı: töreni ağa bağlama).
+//   A · yeniden kurulum / ikinci cihaz → KAPANDI: giriş anında defter yerel
+//       aynayı TOHUMLAR (`max(yerel, sunucu)`), "İLK" ikinci kez denmez.
+//   B · aynı cihazda ikinci hesap → 2026-09-06'da (20.33) KAPANMIŞTI: hesap
+//       değişince hesap-kapsamlı anahtarlar silinir.
+// Nöbet: `tests/user/ring-state.test.ts` bu mührü ve üç koşulun bugünkü
+// hâlini ölçer; `tools/numbers/ilk_iddia_capasi_guard.py` (iOS) çapaların
+// tek yüzeyde kalmasını ve HESAP kapsamında olmasını çiviler.
 
 /// PAZARLAMA RIZASI — KANITLI ONAY (2026-08-23, READER_RUNBOOK §10 · seçenek C)
 ///

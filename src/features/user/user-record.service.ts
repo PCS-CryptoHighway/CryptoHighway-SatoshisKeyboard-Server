@@ -34,6 +34,22 @@ export const REKOR_ANAHTARLARI = [
   'lfa.peakCombo',
   /** LFA tüm-zamanlar en yüksek skoru (çiğ tap sayısı). */
   'lfa.bestScore',
+  /**
+   * TÖREN ÇAPALARI (20.48 · `ilk_iddia_capasi` A şıkkı). Değer 0→1 ve GERİ
+   * DÖNMEZ: "olan oldu". Oyuncuya açık bir **"İLK"** beyanı yapan iki tören
+   * (`THE FIRST FALL` · `THE FIRST EDGE`) buraya çapalanır; çapa cihazda
+   * kalırsa sil/yeniden kur ya da ikinci cihaz aynı cümleyi İKİNCİ KEZ söyler
+   * ve bir "ilk" iki kez söylenirse yalan olur.
+   *
+   * `ceremony.firstFall` SUNUCU tarafından da yazılır (gerçek LIQUIDATION
+   * kapanışında) — geçiş anını sunucu üretir. `ceremony.firstEdge`in eşiği
+   * (kâr ve |pnl%| >= 50) bir GÖRÜNTÜ ölçeğidir ve iOS'ta TEK yerde yaşar;
+   * sunucuya kopyalamak aynı gerçeğin iki kopyası olurdu (bu deponun defalarca
+   * ödediği kusur sınıfı) ⇒ onun geçiş anı istemcide üretilir, defter yalnız
+   * TAŞIR.
+   */
+  'ceremony.firstFall',
+  'ceremony.firstEdge',
 ] as const;
 
 export type RekorAnahtari = (typeof REKOR_ANAHTARLARI)[number];
