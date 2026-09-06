@@ -48,6 +48,7 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { firstQuery } from '../../src/core/http/query';
 
 const REPO = path.resolve(__dirname, '../..');
 const APP_TS = path.join(REPO, 'src/app.ts');
@@ -256,5 +257,111 @@ describe('public sınır — `req.query … as string` nöbeti', () => {
         hala_var: true,
       });
     }
+  });
+});
+
+/**
+ * ═══════════════════════════════════════════════════════════════════════════
+ * TÜM `src/` KAPSAMI (20.12 · 2026-09-06) — kapının kendi vaadi kapatıldı.
+ * ═══════════════════════════════════════════════════════════════════════════
+ * Yukarıdaki nöbet 2026-08-22'de kapsamını BİLEREK public sınırla sınırlamıştı
+ * ve gerekçesini yazmıştı: *"Depoda bu desenin başka isabetleri de var — ama
+ * `authenticator`ın ARKASINDA … Onlar da temizlenmeli; ancak hepsini BU kapıya
+ * yıkmak kapıyı gürültüye boğar ve gürültülü kapı söndürülür."*
+ *
+ * O gürültü bugün ölçüldü ve YOK: ham tarama 7 isabet veriyordu ama
+ * sınıflandırınca ÜÇÜ YORUMDU (kusuru anlatan doküman metni — kendi
+ * `yorumlariSok`umuz onları zaten eliyor), İKİSİ taban borcu (Pub/Sub token),
+ * ve yalnız İKİSİ gerçek koddu:
+ *
+ *   · `market.trade.controller` `techNetworkId` — DİZİ gelince `where`e geçiyor,
+ *     Prisma skaler eşitliğe dizi kabul etmiyor ⇒ ValidationError ⇒ 500.
+ *     `/market/chart` ile AYNI SINIF; farkı yalnız auth ARKASINDA olması.
+ *   · `market.trade.controller` `interval` — bugün ÇÖKMÜYORDU (servis
+ *     `intervalMs[...] ?? intervalMs['1h']` ile kurtarıyor); kapatılan bir 500
+ *     değil SINIFIN KENDİSİ. Bu ayrım yazılıyor çünkü olmayan bir kaza
+ *     iddia etmek, olanı kaçırmak kadar zararlıdır.
+ *
+ * İkisi de `firstQuery` ile daraltıldı ⇒ gürültü sıfır ⇒ kapsam artık TÜM src.
+ * Taban AYNI iki kalemdir; ayrı bir taban listesi YAZILMADI (ikinci liste
+ * sessizce ayrışırdı).
+ */
+describe('TÜM src — `req.query … as string` iddiası (20.12)', () => {
+  const tumTsDosyalari = (kok: string): string[] => {
+    const out: string[] = [];
+    const gez = (dizin: string) => {
+      for (const ad of fs.readdirSync(dizin)) {
+        const tam = path.join(dizin, ad);
+        const st = fs.statSync(tam);
+        if (st.isDirectory()) gez(tam);
+        else if (ad.endsWith('.ts')) out.push(tam);
+      }
+    };
+    gez(kok);
+    return out.sort();
+  };
+
+  const hepsi = tumTsDosyalari(path.join(REPO, 'src'));
+  const darKapsam = publicDosyalariTopla();
+  const ihlaller = ihlalleriBul(hepsi);
+
+  it('🔴 VAKUM: gerçekten geniş bir küme tarandı ve public küme İÇİNDE', () => {
+    // Tarayıcının BAŞARISIZLIĞI başarısıyla aynı şekle sahiptir (0 dosya → 0 ihlal).
+    expect(hepsi.length).toBeGreaterThan(200);
+    // Ve bu kapsam, dar kapsamı KAPSAMALI — aksi hâlde "geniş" iddiası yalandır.
+    for (const d of darKapsam) expect(hepsi).toContain(d);
+    // Auth ARKASINDAKİ bilinen dosya da kümede OLMALI (dar kapsamda YOKTU).
+    expect(hepsi.map(goreli)).toContain(
+      'src/features/marketplace/trade/market.trade.controller.ts',
+    );
+  });
+
+  it('🔴 VAKUM: dedektör bu kapsamda da gerçekten eşleştiriyor', () => {
+    // Taban dosyaları ihlal ÜRETMEK ZORUNDA; üretmiyorsa desen ölmüştür.
+    expect(ihlaller.length).toBeGreaterThan(0);
+  });
+
+  it('TÜM src\'de taban DIŞINDA `as string` iddiası YOK', () => {
+    const tabanDosyalari = new Set(BILINEN_BORC.map(k => k.dosya));
+    const beklenmeyen = ihlaller.filter(y => !tabanDosyalari.has(y.split(':')[0]));
+    expect(beklenmeyen).toEqual([]);
+  });
+
+  it('daraltılan iki satır GERÇEKTEN `firstQuery` kullanıyor (cast geri gelmesin)', () => {
+    const dosya = path.join(REPO, 'src/features/marketplace/trade/market.trade.controller.ts');
+    const kod = yorumlariSok(fs.readFileSync(dosya, 'utf8'));
+    expect(kod).toContain('firstQuery(req.query.techNetworkId)');
+    expect(kod).toContain("firstQuery(req.query.interval) || '1h'");
+    // `?? '1h'` GERİ GELMEMELİ: `firstQuery` boş dizeyi yutmaz, `??` de
+    // yakalamaz ⇒ `?interval=` sessizce boş dizeyle devam ederdi.
+    expect(kod).not.toContain("?? '1h'");
+  });
+});
+
+/**
+ * DARALTICININ KENDİSİ (20.12 · 2026-09-06).
+ *
+ * `firstQuery`in davranışı bugüne dek YALNIZ `/market/chart` uçtan uca
+ * testleriyle dolaylı çivilenmişti. Yeni çağıranlar (marketplace, auth
+ * ARKASINDA) o rotadan geçmiyor ⇒ helper tek başına da çivilenir. Aksi hâlde
+ * "iki yeni çağıran güvende" iddiası, başka bir testin yan etkisine yaslanırdı.
+ */
+describe('firstQuery — çalışma zamanı daraltması', () => {
+  it('dizi → İLK eleman; ilk eleman string değilse undefined', () => {
+    expect(firstQuery(['BTC', 'ETH'])).toBe('BTC');
+    expect(firstQuery([['x'], 'ETH'])).toBeUndefined();
+    expect(firstQuery([])).toBeUndefined();
+  });
+
+  it('string aynen döner — BOŞ DİZE YUTULMAZ (`||` kararının dayanağı)', () => {
+    expect(firstQuery('ETH')).toBe('ETH');
+    expect(firstQuery('')).toBe('');
+  });
+
+  it('string olmayan her şey → undefined (nesne `?a[b]=c` dahil)', () => {
+    expect(firstQuery({ a: 'b' })).toBeUndefined();
+    expect(firstQuery(undefined)).toBeUndefined();
+    expect(firstQuery(null)).toBeUndefined();
+    expect(firstQuery(7)).toBeUndefined();
   });
 });

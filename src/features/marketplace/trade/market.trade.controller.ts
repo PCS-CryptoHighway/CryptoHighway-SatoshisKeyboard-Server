@@ -3,6 +3,7 @@ import { AuthRequest } from '../../../core/types/request';
 import { listMarketTrades, listUserTrades, getOHLCData } from './market.trade.service';
 import { HttpError } from '../../../core/types/error';
 import { listItemRequestSchema } from '../../../core/types/schema';
+import { firstQuery } from '../../../core/http/query';
 
 export const listMarketTradesHandler = async (
   req: AuthRequest,
@@ -11,7 +12,13 @@ export const listMarketTradesHandler = async (
 ) => {
   try {
     const query = listItemRequestSchema.parse({ query: req.query });
-    const techNetworkId = req.query.techNetworkId as string | undefined;
+    // 20.12 (2026-09-06) — `as string` bir DENETİM değil bir İDDİADIR.
+    // `?techNetworkId=a&techNetworkId=b` Express'te DİZİ gelir; dizi buradan
+    // `where: { techNetworkId }`e geçiyordu ve Prisma skaler eşitlik filtresine
+    // dizi kabul etmiyor ⇒ PrismaClientValidationError ⇒ `errorMiddleware`
+    // HttpError olmayan her hatayı 500'e yükseltir. `/market/chart` ile AYNI
+    // sınıf; farkı yalnız bunun `authenticator` ARKASINDA olması.
+    const techNetworkId = firstQuery(req.query.techNetworkId);
     const result = await listMarketTrades(query, techNetworkId);
     res.status(200).json(result);
   } catch (error) {
@@ -39,7 +46,12 @@ export const listUserTradesHandler = async (
 export const getOHLCDataHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
-    const interval = (req.query.interval as string) ?? '1h';
+    // 20.12 — aynı sınıf. ⚠ Bu satır bugün ÇÖKMÜYORDU: dizi `intervalMs[...]`
+    // aramasında ıskalıyor ve servis kendi `?? intervalMs['1h']` yedeğine
+    // düşüyor. Yani burada kapatılan bir 500 değil, SINIFIN KENDİSİ.
+    // `??` yerine `||`: `?interval=` boş dizeyi de varsayılana çevirir
+    // (`firstQuery` boş dizeyi YUTMAZ — sözleşmesi `core/http/query.ts`te).
+    const interval = firstQuery(req.query.interval) || '1h';
     const limit = Number(req.query.limit ?? 100);
 
     const result = await getOHLCData(
