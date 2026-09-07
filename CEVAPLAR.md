@@ -5,6 +5,46 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · "Ne kadarı bitti" sorusunun İKİ cevabı vardı — yani cevabı yoktu
+
+### Paydanın kendisi kendisiyle çelişiyordu
+
+Sen sürekli **"hepsini implement et"** diyorsun. Bu bir yüzde sorusu — ve
+bugün o yüzdenin **iki farklı paydası** olduğunu buldum: bir defter
+*"54 kuralın kapısı var"* diyor, öteki *"735"*. İkisi de aynı külliyatı
+sayıyor.
+
+İki cevap varsa cevap yoktur.
+
+Ölçtüm: ortak 468 kuralda **92'sinde iki defter zıt** şey söylüyor. Ve sebep
+tek değil, **üç ayrı sebep**:
+
+- **41 tanesinde plan defteri bayat** — kapı sonradan yazılmış, kayıt
+  güncellenmemiş
+- **36 tanesinde denetim haklı** — plan bir nöbetin *adını* veriyor, dosya
+  diskte var, ama denetim gövdesini **okumuş** ve "bu kuralı ölçmüyor" demiş.
+  Denetimin kendi notu: *"'kapıda anılıyor' bir kanıt değildir"*
+- **15 tanesinde ad belirsiz**, çözülemiyor
+
+**Hiçbir taraf topyekûn haklı değil** — ikisi de zıt yönlerde bayat. O yüzden
+bir tarafı "doğru" ilan etmedim: **ayrışmayı saydım ve büyümesini yasakladım.**
+Sayı düştükçe iki defter birbirine yakınsayacak.
+
+⚠ Bir de özet alan kendi satırlarıyla çelişiyordu: "28" diyor, satırlar
+sayılınca "54" çıkıyor. **Kaynağı düzeltmedim** — o tarihli bir ölçüm, üzerine
+yazmak bayatlığı görünmez kılardı. Onun yerine o alanı **okumayı yasakladım**.
+
+### Ve senin sorunun cevabı bugün bir sayı
+
+*"Oyunun bütününde authenticity"* bir his değil bir sayı: **3691 kuralın
+2508'i denetlenebilir, 468'i denetlendi — %12.** Bunların 54'ünün gerçek
+kapısı var, 272'si kapısız, 130'u kısmen.
+
+Bu rakam bugüne kadar **güvenilir değildi**, çünkü paydası tartışmalıydı.
+Artık tartışmalı değil.
+
+---
+
 ## 2026-09-07 · Motor aynı işi iki kez önüme koydu — sebebi kendi boşluğuymuş
 
 ### Bitmiş iş sıraya geri dönüyordu

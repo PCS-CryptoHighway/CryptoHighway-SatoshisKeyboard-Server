@@ -32,6 +32,58 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **'ne kadarı bitti'nin İKİ paydası vardı — 54 ↔ 735**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · **telefon/build 315 (`0c`)**
+
+### 🔴 motor:kapi-tanimi-ayrismasi — ÖLÇÜMÜN PAYDASI KENDİSİYLE ÇELİŞİYORDU
+
+`karne.py` bunu KENDİ ÇIKTISINDA açık borç olarak yazıyordu: *"iki 'kapı var'
+tanımı ayrışıyor (hüküm 54 ↔ anayasa kaydı 758)"*. Bu proje **tam o soruyla**
+yönetiliyor — iki cevap varsa cevap YOKTUR.
+
+**ÖLÇÜLDÜ: 468 ortak kuralda 92 ZIT damga — ve sebep ÜÇ:**
+· **41 · ANAYASA BAYAT** — `mevcutKapi` hâlâ "YOK", denetim kapıyı BULMUŞ
+· **36 · DENETİM HAKLI** — anayasa nöbet ADI veriyor, dosya diskte VAR, ama
+  denetim KISMEN/KAPISIZ demiş. Denetimin kendi notu: *"'Kapıda anılıyor' bir
+  kanıt DEĞİLDİR; bu damgalar kapının GÖVDESİ okunarak verildi"* ⇒ dosyanın
+  VARLIĞI kuralın ÖLÇÜLDÜĞÜ anlamına gelmez ([[feedback_arac_kapsami]])
+· **15 · ÇÖZÜLEMEZ** — ad jenerik (`test.ts`)
+
+⇒ **HİÇBİR KAYNAK TOPYEKÛN HAKLI DEĞİL**; ikisi de ZIT YÖNLERDE bayat. Kapı bir
+tarafı 'doğru' İLAN ETMİYOR — **ayrışmayı SAYIYOR ve büyümesini YASAKLIYOR**;
+sayı düştükçe iki defter yakınsar.
+
+⚠ **ÖZET ALAN KENDİ SATIRLARIYLA ÇELİŞİYOR:** `dagilim` KAPI-VAR **28** diyor,
+satırlar **54** (KAPISIZ 299↔272 · KISMEN 129↔130). **KAYNAK DÜZELTİLMEDİ** —
+o TARİHLİ bir ölçüm (2026-08-25), üzerine yazmak bayatlığı görünmez kılardı.
+Doğru davranış alanı **YOK SAYMAK**: kapı artık hiçbir plan aracının
+`dagilim`i okumasına izin vermiyor (muafiyet TEK DOSYA: `karne.py`, zaten
+satırdan sayıyor).
+**MT1-MT4 4/4 KIRMIZI.**
+
+### TALEP-40 · TALEP-59 — DAİMÎ, ama ölçülebilir yarıları bağlandı
+**TALEP-40** *"oyunun BÜTÜNÜNDE authenticity"* bir HİS değil bir SAYI:
+**3691 kuralın 2508'i denetlenebilir, 468'i denetlendi (%12)** · KAPI-VAR 54 ·
+KAPISIZ 272 · KISMEN 130. Bu rakam bugüne dek GÜVENİLİR DEĞİLDİ çünkü paydası
+tartışmalıydı; artık değil.
+**TALEP-59** *"bana sormayacaksın"* — bu turda Reader'a **0 soru** soruldu;
+onay gereken her kalem PARK'a düştü ve sıradakine geçildi. Bugünkü 116 hükmün
+**8'i PARK-READER** ve hepsi RUNBOOK'ta ADIM ADIM reçeteli (0 · 0b · 0c).
+
+### indeks:8.5 → PARK-READER
+`ZeroLaw` CANLI ve 10+ yüzeyde kullanılıyor — ama kalemin istediği ENVANTER
+NÖBETİ (`zero_law_envanter_guard.py`) **4/4 kökte YOK**: kural uygulanıyor ama
+ÖLÇÜLMÜYOR; yeni bir yüzey sıfırda boş dize basarsa kimse görmez. Nöbet iOS'a
+yazılır, iOS itilemiyor.
+
+### Kapılar
+`defter 10611 · 116 hüküm · YETİM 0` · `kapi_tanimi çelişki 92 (taban)` ·
+`miras_test 6/6`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **motor AYNI DEMETİ İKİ KEZ verdi — durum mirası bağlandı**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
