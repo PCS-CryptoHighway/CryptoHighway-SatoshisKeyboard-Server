@@ -1,0 +1,11 @@
+-- PK-ekonomi-05 · Ödeme başarısız olan abone oyunda "abonesi yok" görünüyordu.
+--
+-- NİYE BİR KOLON GEREKTİ: Apple grace'inde webhook DURUMU DEĞİŞTİRMİYOR
+-- (`status` ACTIVE kalır) ve `expiresAt`e DOKUNMUYOR — yani expiresAt geçmişte
+-- kalır. "expiresAt geçmiş + status ACTIVE" desenini grace SANMAK YASAK:
+-- `subscription.predicate.ts`in kendi başlığı, DÜŞEN BİR WEBHOOK'un satırı
+-- sonsuza dek ACTIVE bıraktığını prod ölçümüyle yazıyor. O oyuncuya "Apple
+-- yeniden deniyor" demek bir YALAN olurdu. Grace ÇIKARILMAZ, KANITLANIR.
+--
+-- IF NOT EXISTS: göç iki kez koşarsa düşmez (M-2 dersi).
+ALTER TABLE "UserSubscription" ADD COLUMN IF NOT EXISTS "graceStartedAt" TIMESTAMP(3);

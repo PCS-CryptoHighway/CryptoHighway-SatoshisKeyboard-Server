@@ -1599,6 +1599,21 @@ model UserSubscription {
   expiresAt             DateTime?
   cancelledAt           DateTime?
 
+  /// 🔴 BILLING GRACE'İN **KANITI** — çıkarımı değil (PK-ekonomi-05, 2026-09-07).
+  ///
+  /// Apple grace'inde webhook `status`u DEĞİŞTİRMEZ (ACTIVE kalır) ve
+  /// `expiresAt`e DOKUNMAZ — yani expiresAt geçmişte kalır. Bu yüzden
+  /// "expiresAt geçmiş + ACTIVE" desenini grace SANMAK bir yalan üretirdi:
+  /// bu dosyanın kendi yüklem başlığı (`subscription.predicate.ts`), DÜŞEN BİR
+  /// WEBHOOK'un satırı sonsuza dek ACTIVE bıraktığını PROD ÖLÇÜMÜYLE yazıyor.
+  /// Çoktan bitmiş bir oyuncuya *"Apple yeniden deniyor"* demek, sessiz kalmaktan
+  /// daha kötüdür.
+  ///
+  /// `DID_FAIL_TO_RENEW` + subtype `GRACE_PERIOD` geldiğinde YAZILIR;
+  /// yenileme başarılı olduğunda / `GRACE_PERIOD_EXPIRED` / `EXPIRED` /
+  /// iptal-iade geldiğinde TEMİZLENİR. NULL = grace yok.
+  graceStartedAt DateTime?
+
   /// Aylık grant sayacının çapası. NULL ise startsAt kullanılır (varsayılan).
   /// Yalnız LAPSE SONRASI YENİDEN ABONELİKTE yazılır: abonelik bitip oyuncu
   /// aynı takvim ayı içinde geri döndüğünde monthIndex eskisiyle çakışıyor,

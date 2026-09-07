@@ -4,7 +4,11 @@ import {
   SubscriptionGrantReason,
   NotificationTopic,
 } from '@prisma/client';
-import { kullanicininAktifAboneligiWhere } from './subscription.predicate';
+import {
+  type AbonelikGoruntusu,
+  graceGoruntusuWhere,
+  kullanicininAktifAboneligiWhere,
+} from './subscription.predicate';
 import { AutoRenewStatus, NotificationTypeV2, Subtype } from '@apple/app-store-server-library';
 import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
@@ -228,6 +232,33 @@ export const processAppleWebhook = async (body: { signedPayload: string }) => {
             originalTransactionId,
             subtype: decodedPayload.subtype,
           });
+          // 🔴 PK-ekonomi-05 — GRACE'İN KANITI YAZILIR (2026-09-07).
+          //
+          // `status` bilerek ACTIVE bırakılıyor (yukarıdaki karar) ve
+          // `expiresAt`e dokunulmuyor ⇒ dışarıdan bakan hiç kimse bu satırın
+          // grace'te olduğunu ANLAYAMIYORDU. Sonuç: `/subscriptions/active`
+          // yüklemi `expiresAt > now` istediği için NULL dönüyor ve ödeyen
+          // oyuncu uygulamada "aboneliğin yok" görüyordu — üstelik rol kapısı
+          // ona hakkını vermeye devam ederken. İki defter, iki gerçek.
+          //
+          // ⚠ Bu kolon olmadan grace ÇIKARILAMAZ: "expiresAt geçmiş + ACTIVE"
+          // deseni, DÜŞEN BİR WEBHOOK'un sonsuza dek ACTIVE bıraktığı satırla
+          // birebir aynı görünür (`subscription.predicate.ts` bunu prod
+          // ölçümüyle yazıyor). Çoktan bitmiş oyuncuya "Apple yeniden deniyor"
+          // demek sessiz kalmaktan KÖTÜDÜR. Grace çıkarılmaz, KANITLANIR.
+          await prisma.userSubscription
+            .update({
+              where: { originalTransactionId },
+              data: { graceStartedAt: new Date() },
+            })
+            .catch(e =>
+              // Satır yoksa haber yine gitsin; grace işareti bir yan defterdir,
+              // bildirimi düşürmemeli.
+              logger.warn('subscription.grace.mark_failed', {
+                originalTransactionId,
+                error: e instanceof Error ? e.message : String(e),
+              }),
+            );
           // 20.9 — oyuncunun DÜZELTEBİLECEĞİ pencere: haber verilir.
           await bildirBillingDurumu(originalTransactionId, 'subscription_billing_grace');
           break;
@@ -713,6 +744,17 @@ async function updateSubscriptionStatus(
         // oyuncunun hakkıdır: bilinmeyen bir tarih, var olan bitişi
         // kısaltamaz.
         ...(expiresAt ? { expiresAt } : {}),
+        // 🔴 GRACE BİTTİ Mİ — PK-ekonomi-05 (2026-09-07).
+        // ACTIVE  → ödeme KURTARILDI (DID_RENEW), grace bitti.
+        // EXPIRED/CANCELED → grace kurtarmadı ya da hak sona erdi.
+        // PAST_DUE → hâlâ borçlu; işaret KALIR (dokunulmaz, `undefined`).
+        // ⚠ Temizlemeyi unutmak, kurtulmuş bir oyuncuya sonsuza dek "ödemen
+        // alınamadı" demek olurdu — düzeltilen kusurun aynadaki hâli.
+        ...(status === SubscriptionStatus.ACTIVE ||
+        status === SubscriptionStatus.EXPIRED ||
+        status === SubscriptionStatus.CANCELED
+          ? { graceStartedAt: null }
+          : {}),
         isAutoRenewing: subscription.isAutoRenewing,
       },
     });
@@ -816,6 +858,34 @@ export async function getUserActiveSubscription(userId: string) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'UserSubscription');
   }
+}
+
+/**
+ * 🔴 OYUNCUYA GÖSTERİLECEK ABONELİK HÂLİ — üç değer (PK-ekonomi-05, 2026-09-07).
+ *
+ * `getUserActiveSubscription` bir YETKİ sorusudur ve grace'te NULL döner;
+ * uygulama bunu *"aboneliğin yok"* diye çizerdi. Oysa oyuncu ödemiş, hakkı
+ * sürüyor (rol kapısı veriyor) ve yalnız kartı düşmüş. Ona bunu SÖYLEMEK
+ * geri kazanılabilir gelirdir; söylememek sessiz kayıptır.
+ *
+ * ⚠ `data` alanı ESKİ İSTEMCİLER İÇİN BOZULMAZ: grace'te artık dolu döner,
+ * yani eski uygulama "aboneliği var" çizer — bu DOĞRUDUR (hakkı sürüyor).
+ * Yeni istemci `state`i okuyup grace şeridini gösterir. İki istemci de
+ * yanlış bir şey görmez.
+ */
+export async function getSubscriptionView(userId: string) {
+  const now = new Date();
+  const aktif = await getUserActiveSubscription(userId);
+  if (aktif) return { state: 'active' as AbonelikGoruntusu, subscription: aktif };
+
+  const grace = await prisma.userSubscription.findFirst({
+    where: graceGoruntusuWhere(userId, now),
+    include: { subscriptionPlan: { include: { roleToAssign: true } } },
+    orderBy: [{ subscriptionPlan: { tierLevel: 'desc' } }, { createdAt: 'desc' }],
+  });
+  if (grace) return { state: 'inGrace' as AbonelikGoruntusu, subscription: grace };
+
+  return { state: 'none' as AbonelikGoruntusu, subscription: null };
 }
 
 /**

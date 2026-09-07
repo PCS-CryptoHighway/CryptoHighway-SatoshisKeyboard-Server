@@ -3,7 +3,7 @@ import logger from '../../core/config/logger';
 import { AuthRequest } from '../../core/types/request';
 import { NextFunction, Response } from 'express';
 import {
-  getUserActiveSubscription,
+  getSubscriptionView,
   getUserSubscriptions,
   processAppleWebhook,
   processGoogleWebhook,
@@ -18,8 +18,15 @@ export const getActiveSubscriptionHandler = async (
   next: NextFunction,
 ) => {
   try {
-    const subscription = await getUserActiveSubscription(req.user!.uid);
-    res.status(200).json({ data: subscription });
+    // 🔴 PK-ekonomi-05 (2026-09-07): eskiden `getUserActiveSubscription`
+    // çağrılıyordu ve billing-grace penceresindeki ödeyen oyuncu için NULL
+    // dönüyordu ⇒ uygulama "aboneliğin yok" çiziyordu, oysa rol kapısı ona
+    // hakkını vermeye devam ediyordu. İki defter, iki gerçek.
+    // `data` ESKİ İSTEMCİLER İÇİN BOZULMADI (grace'te artık dolu — ve bu
+    // doğrudur, hakkı sürüyor); yeni istemci `state` okuyup grace şeridini
+    // gösterir: 'active' | 'inGrace' | 'none'.
+    const { state, subscription } = await getSubscriptionView(req.user!.uid);
+    res.status(200).json({ data: subscription, state });
   } catch (error) {
     next(error);
   }

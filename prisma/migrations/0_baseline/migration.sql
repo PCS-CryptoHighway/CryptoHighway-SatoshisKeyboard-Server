@@ -1165,6 +1165,7 @@ CREATE TABLE "UserSubscription" (
     "startsAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "expiresAt" TIMESTAMP(3),
     "cancelledAt" TIMESTAMP(3),
+    "graceStartedAt" TIMESTAMP(3),
     "grantAnchorAt" TIMESTAMP(3),
     "isAutoRenewing" BOOLEAN NOT NULL DEFAULT true,
     "isTest" BOOLEAN,

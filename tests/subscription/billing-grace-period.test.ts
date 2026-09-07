@@ -106,9 +106,14 @@ describe('Billing grace period — ödeyen abone erken düşürülmez', () => {
     const r = await processAppleWebhook({ signedPayload: 'x' });
 
     expect(r).toEqual({ success: true });
-    // Kritik iddia: hiçbir durum güncellemesi YOK. Eski kodda burada
+    // Kritik iddia: hiçbir DURUM güncellemesi YOK. Eski kodda burada
     // EXPIRED yazılıyordu ve grace'in tüm faydası siliniyordu.
-    expect(db.userSubscription.update).not.toHaveBeenCalled();
+    // (Alan bazlı sınama aşağıda — `status`/`expiresAt` hâlâ yasak.)
+    expect(
+      db.userSubscription.update.mock.calls.some(
+        ([a]: any[]) => 'status' in (a.data ?? {}) || 'expiresAt' in (a.data ?? {}),
+      ),
+    ).toBe(false);
     // `expiresAt`e de dokunulmamalı: Apple bu aşamada yeni bir bitiş tarihi
     // VAAT ETMEZ; yazmak, kurtarma olursa yanlış tarihi çivilemek olurdu.
     //
@@ -120,8 +125,69 @@ describe('Billing grace period — ödeyen abone erken düşürülmez', () => {
     // ihlal edilen bir yasa YOKTU: okuma `expiresAt`e dokunmaz.
     // Vekil, ANLAMINA çekildi — yasa GENİŞLETİLMEDİ, DARALTILMADI: yazma
     // yollarının HEPSİ (update + create) hâlâ yasak.
-    expect(db.userSubscription.update).not.toHaveBeenCalled();
+    //
+    // ═══ VEKİL İKİNCİ KEZ ANLAMINA ÇEKİLDİ (PK-ekonomi-05 · 2026-09-07) ═══
+    // Yasa şudur ve iki yerde de yazılıdır: **grace'te DURUM ve BİTİŞ
+    // yazılmaz** — çünkü ikisi de aboneyi düşürür ya da yanlış tarih çiviler.
+    // Vekil ise *"satıra hiç dokunulmaz"* diyordu; bu, yasanın kendisinden
+    // GENİŞ bir cümledir ve o genişlik bugün bir kusuru korur hâle geldi:
+    // grace'in HİÇBİR İZİ kalmadığı için `/subscriptions/active` ödeyen
+    // oyuncuya "aboneliğin yok" diyordu (rol kapısı hakkını verirken).
+    // ⇒ `graceStartedAt` — grace'in KANITI — yazılabilir. Yasağın koruduğu
+    //   iki alan (`status`, `expiresAt`) HÂLÂ yasak ve aşağıda ALAN ADIYLA
+    //   sınanıyor; `create` de hâlâ yasak.
+    // Bu bir istisna değil, vekilin düzeltilmesidir: yasa aynı kaldı.
     expect(db.userSubscription.create).not.toHaveBeenCalled();
+    for (const [arg] of db.userSubscription.update.mock.calls) {
+      expect(Object.keys(arg.data)).toEqual(['graceStartedAt']);
+      expect(arg.data.status).toBeUndefined();
+      expect(arg.data.expiresAt).toBeUndefined();
+    }
+  });
+
+  it('🔴 grace BAŞLARKEN kanıtı yazılır — yoksa oyuncu "abonesi yok" görür', async () => {
+    bildirim(NotificationTypeV2.DID_FAIL_TO_RENEW, Subtype.GRACE_PERIOD);
+
+    await processAppleWebhook({ signedPayload: 'x' });
+
+    // Grace ÇIKARILAMAZ, KANITLANIR: "expiresAt geçmiş + status ACTIVE"
+    // deseni, DÜŞEN BİR WEBHOOK'un sonsuza dek ACTIVE bıraktığı satırla
+    // birebir aynı görünür. Çoktan bitmiş oyuncuya "Apple yeniden deniyor"
+    // demek sessiz kalmaktan KÖTÜDÜR.
+    expect(db.userSubscription.update).toHaveBeenCalled();
+    const [arg] = db.userSubscription.update.mock.calls[0];
+    expect(arg.where).toEqual({ originalTransactionId: ORIG_TX });
+    expect(arg.data.graceStartedAt).toBeInstanceOf(Date);
+  });
+
+  // ⚠ `RENEWAL_EXTENDED` seçildi, `DID_RENEW` DEĞİL: ikisi de ACTIVE yazar ama
+  // `DID_RENEW` ayrıca aylık grant yolunu çağırıyor ve bu dosyanın mock kümesi
+  // onu taşımıyor (ilk denemem 500 verdi — KOD DEĞİL TESTİM yanlıştı).
+  // Sınanan şey "ACTIVE yazıldığında kanıt temizlenir mi", grant yolu değil.
+  it('grace KURTARILINCA (ACTIVE yazılınca) kanıt TEMİZLENİR', async () => {
+    bildirim(NotificationTypeV2.RENEWAL_EXTENDED);
+
+    await processAppleWebhook({ signedPayload: 'x' });
+
+    // Temizlemeyi unutmak, kurtulmuş oyuncuya sonsuza dek "ödemen alınamadı"
+    // demek olurdu — düzeltilen kusurun aynadaki hâli.
+    const yazim = db.userSubscription.update.mock.calls.find(
+      ([a]: any[]) => a.data?.status === 'ACTIVE',
+    );
+    expect(yazim).toBeDefined();
+    expect(yazim![0].data.graceStartedAt).toBeNull();
+  });
+
+  it('grace KURTARMAYINCA (GRACE_PERIOD_EXPIRED → EXPIRED) kanıt TEMİZLENİR', async () => {
+    bildirim(NotificationTypeV2.GRACE_PERIOD_EXPIRED);
+
+    await processAppleWebhook({ signedPayload: 'x' });
+
+    const yazim = db.userSubscription.update.mock.calls.find(
+      ([a]: any[]) => a.data?.status === 'EXPIRED',
+    );
+    expect(yazim).toBeDefined();
+    expect(yazim![0].data.graceStartedAt).toBeNull();
   });
 
   it('DID_FAIL_TO_RENEW (subtype YOK) → EXPIRED yazılır', async () => {
@@ -187,8 +253,13 @@ describe('20.9 — billing penceresi oyuncuya SÖYLENİR', () => {
 
     await processAppleWebhook({ signedPayload: 'x' });
 
-    // Davranış DEĞİŞMEDİ: durum hâlâ yazılmıyor.
-    expect(db.userSubscription.update).not.toHaveBeenCalled();
+    // Davranış DEĞİŞMEDİ: DURUM hâlâ yazılmıyor (yasanın koruduğu iki alan
+    // adıyla sınanır — vekil "satıra hiç dokunulmaz" değildir, PK-ekonomi-05).
+    expect(
+      db.userSubscription.update.mock.calls.some(
+        ([a]: any[]) => 'status' in (a.data ?? {}) || 'expiresAt' in (a.data ?? {}),
+      ),
+    ).toBe(false);
     // Ve artık SESSİZ DEĞİL.
     expect(bildirimCasusu).toHaveBeenCalledTimes(1);
     expect(bildirimCasusu.mock.calls[0][0]).toMatchObject({

@@ -80,3 +80,43 @@ export function kullanicininAktifAboneligiWhere(
 ): Prisma.UserSubscriptionWhereInput {
   return { userId, ...aktifAbonelikWhere(now) };
 }
+
+/**
+ * 🔴 GRACE'TEKİ ABONELİK — YETKİ DEĞİL, GÖRÜNTÜ (PK-ekonomi-05, 2026-09-07).
+ *
+ * KAPATILAN KUSUR: Apple'ın billing-retry penceresinde webhook `status`u
+ * ACTIVE bırakır ve `expiresAt`e DOKUNMAZ — yani expiresAt geçmişte kalır.
+ * `aktifAbonelikWhere` `expiresAt > now` istediği için `/subscriptions/active`
+ * **NULL** dönüyordu ve ödeyen oyuncu uygulamada *"aboneliğin yok"* görüyordu.
+ * Aynı anda `subscription-role.guard` (status ACTIVE/PAST_DUE, zaman şartı YOK)
+ * ona hakkını vermeye devam ediyordu. **İki defter, iki gerçek**
+ * ([[feedback_var_olmak_anlamli_degil]]) — ve kaybedilen şey geri
+ * KAZANILABİLİR gelirdi: oyuncuya kartını düzeltmesi hiç söylenmiyordu.
+ *
+ * ⚠ NİYE `aktifAbonelikWhere`E DOKUNMUYORUM: o yüklem VIP · görev · reklam
+ * ödülü · `/active` olmak üzere DÖRT yerde yetki kararı veriyor. Grace'i oraya
+ * eklemek dört özelliğin yetki semantiğini birden değiştirirdi ve grace'in
+ * BİTİŞ TARİHİ şemada yok — sınırsız bir hak doğardı. Bu yüklem yalnız
+ * "oyuncuya ne göstereceğiz" sorusunu cevaplar.
+ *
+ * ⚠ Ve grace **kanıtla** aranır (`graceStartedAt`), desenle DEĞİL:
+ * "expiresAt geçmiş + ACTIVE" deseni, düşen bir webhook'un sonsuza dek ACTIVE
+ * bıraktığı satırla birebir aynı görünür (yukarıdaki prod ölçümü). O oyuncuya
+ * *"Apple yeniden deniyor"* demek sessiz kalmaktan kötüdür.
+ */
+export function graceGoruntusuWhere(
+  userId: string,
+  now: Date,
+): Prisma.UserSubscriptionWhereInput {
+  return {
+    userId,
+    graceStartedAt: { not: null },
+    status: { in: [SubscriptionStatus.ACTIVE, SubscriptionStatus.PAST_DUE] },
+    // Grace, bitişi GEÇMİŞ bir aboneliğin devamıdır; süresi dolmamışsa zaten
+    // `aktifAbonelikWhere` yakalar ve orası kazanır.
+    expiresAt: { lte: now },
+  };
+}
+
+/** Oyuncuya gösterilecek üç hâl. `none` = gösterilecek bir şey yok. */
+export type AbonelikGoruntusu = 'active' | 'inGrace' | 'none';
