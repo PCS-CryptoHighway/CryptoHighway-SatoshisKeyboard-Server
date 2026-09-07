@@ -78,6 +78,36 @@ Nöbet kapsamı ELLE yazmıyor, DESENDEN türetiyor: dengeli parantezle gövde o
 NUMUNESİ** ile kendi körlüğünü sınar · ve **kapsamını İLAN EDER** (`src/` +
 `scripts/`, `_bayat` muaf). Kapsamını ilan etmeyen nöbet, uyardığı hataya düşer.
 
+### ✅ F20 GÜVENLİK HATTI — 9 kalem TEK TURDA (yeni bayat işaretiyle)
+Yeni `BAYAT :` satırı **ilk turunda işini yaptı**: dokuz açık `PK-guvenlik`
+kaleminin **sekizi** 🔴 BAYAT ŞÜPHESİ işaretlendi. Tek tek turlamak yerine
+**hattın tamamını bir kerede** ölçtüm (planın P6/HIZ maddesi):
+**7 süit / 95 test tek koşuda YEŞİL.** *"Kod var"* demedim — nöbetleri
+**koşturdum**.
+
+· **06** PII kapısı sunucuda VAR (`pii-gate.ts`, iki uçta bağlı) — 24 test
+· **07** `/logs` limitleyicisi — 12 test, ve kalemden GENİŞ: kota anahtarlı ·
+  installId döndürerek aşılamıyor · anahtar kırpılıyor · gövde tavanı YOLA bağlı
+· **08** log redaksiyonu · **09** doğrulama betikleri salt-okur ·
+  **10** yetim packKey artık olay kaydı doğuruyor · **27** doğum-anı kapısı ·
+  **28** kapı UÇTAN ÖNCE yazılmış (kalemin istediği sıra)
+· **32** ÖNERMESİ ÇÜRÜDÜ: tarif ettiği `FpsDebug` aleti **4/4 kökte YOK**;
+  bugünkü FPS HUD debug artığı değil, **ayarlardan açılan** bir özellik.
+
+### 🔴 pk:PK-guvenlik-12 — AÇIKTI, KAPATILDI (iOS · yerel)
+Silme onayı *"geri alınamaz"* diyor ama **ne'nin gideceğini saymıyordu.**
+Kazanım bu oyunda bir **mülkiyet kanıtıdır**; sayılmadan silinmesi sessiz
+kayıptır ve onay ekranı kaybın görüneceği **tek yerdir**. Artık sayıyor:
+**Gold** ve **sahip olunan eşya**.
+
+⚠ **Asıl tehlike sayımın kendisindeydi:** envanter henüz çekilmediyse
+`userItems` BOŞTUR ve *"0 eşya"* yazmak, oyuncuyu silmeye **cesaretlendiren**
+bir yalan olurdu. Kural: **sayım yoksa satır hiç basılmaz** — *"bilmiyorum"*
+ile *"sıfır"* aynı şey değil. Kural bir yorum değil bir **kapı**:
+`silme_sayimi_guard.py` onu **yapıda** arıyor (yardımcı var mı · **bağlı** mı ·
+boş kapısı var mı · kapı **sayımdan önce** mi · üç anahtar iki tabloda mı).
+**Öz-sınav 1 iyi + 5 kötü · MSL1-MSL4 4/4.**
+
 ### 🔴 motor:bayat-isareti-basilmiyordu — bugünün işinin %59'u HAYALETTİ
 **ÖLÇÜLDÜ:** bugün kapatılan **99 kalemin 58'i (%59) ZATEN BİTMİŞTİ.** Motor
 bana **üst üste dört** bayat kalem verdi (PK-guvenlik-01 · PK-gorsel-26 ·
