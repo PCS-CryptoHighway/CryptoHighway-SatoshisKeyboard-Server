@@ -14,6 +14,8 @@ import {
 import { prismaProblems } from '../../../utils/problems';
 import { ErrorCode, HttpError } from '../../../core/types/error';
 import prisma from '../../../core/config/db';
+import { ItemAcquisition } from './kazanim';
+import { kazanimIziniYukselt } from './kazanim.db';
 import { reserveItemCommandSchema, transferItemCommandSchema } from './user.item.schema';
 import { TxOnly, Tx } from '../../../core/config/db';
 import { syncBadgeOnEquipChange } from '../../v3-badge/badge.service';
@@ -527,7 +529,13 @@ export async function transferUserItem(tx: TxOnly, cmd: unknown) {
     // NİYETİ belgeler: transfer edilen kopya alıcı için kazanılmıştır (satın
     // aldı ya da hediye aldı, ikisi de OYUN İÇİ). Varsayılana güvenmek, bir
     // gün varsayılan değişirse rayı sessizce açardı.
-    create: { userId: toUserId, itemId, level: itemLevel, quantity, origin: 'EARNED' },
+    // KAZANIM İZİ: hediye edilen parça ALICI için kazanılmış DEĞİLDİR —
+    // rozet basmaz. Vereni kazanmış olması alıcıyı kazanmış yapmaz;
+    // aksi hâlde kazanım rozeti hediye rayıyla ÜRETİLEBİLİR olurdu.
+    create: {
+      userId: toUserId, itemId, level: itemLevel, quantity,
+      origin: 'EARNED', acquisition: 'UNKNOWN',
+    },
   });
 
   logger.info('userItem.transfer.success', {
@@ -701,10 +709,19 @@ export async function consumeUserItemByCode(
 }
 
 /**
- * GEREK-1353 — bir kopyanın KÖKENİ.
- * `PURCHASE` yalnız gerçek parayla gelen grant'larda geçilir; her şey
- * varsayılan `EARNED`dir. Bilinmeyen köken oyuncunun LEHİNE yorumlanır —
- * bir hakkı kısıtlamak kanıt ister.
+ * GEREK-1353 — bir kopyanın KÖKENİ (PARA GÜVENLİĞİ ekseni).
+ * `PURCHASE` yalnız gerçek parayla gelen grant'larda geçilir. Kafes EN
+ * KISITLAYICI olana kapanır: karışımda `PURCHASE` yapışır, aksi hâlde bir
+ * nakit kopya kazanılmış kopyanın arkasına saklanıp nakit→Gold aklama rayını
+ * yeniden açar.
+ *
+ * ⚠ VARSAYILAN YOKTUR (2026-09-07'de kaldırıldı) — çağrı yeri kökeni AÇIKÇA
+ *   yazar, derleyici kapıdır. Bu yorum eskiden "her şey varsayılan EARNED"
+ *   diyordu; kod değişti, cümle kalmıştı ([[feedback_yorum_kodu_taklit_eder]]).
+ *
+ * ⚠ `ItemAcquisition` İLE KARIŞTIRMA: o TERS YÖNLÜ ikinci bir kafestir
+ *   (mülkiyet kanıtı, karışımda EN GÜÇLÜ KAZANIM yapışır). Gerekçe:
+ *   `src/features/user/item/kazanim.ts`.
  */
 export type ItemOrigin = 'EARNED' | 'PURCHASE';
 
@@ -725,6 +742,19 @@ export async function addUserItemByCode(
    *   derlenmez. Kasıtlı `EARNED`lar da AÇIKÇA yazılır — niyet görünür olur.
    */
   origin: ItemOrigin,
+  /**
+   * 🔴 KAZANIM İZİ — PK-doktrin-09 / 1. madde (2026-09-07).
+   * `origin`in İKİZİ DEĞİL, TERS YÖNLÜ İKİNCİ BİR KAFES: `origin` "satılabilir
+   * mi" (para güvenliği, karışımda EN KISITLAYICI yapışır), bu ise "oyuncu
+   * KAZANDI mı" (mülkiyet kanıtı, karışımda EN GÜÇLÜ KAZANIM yapışır).
+   * ⇒ ZORUNLU, tıpkı `origin` gibi: para birimi satırlarında `'UNKNOWN'`
+   *   yazılır — ama YAZILIR. Örtük değer bir KARAR değil bir UNUTMADIR ve
+   *   yeni bir kazanım yolu eklendiğinde oyuncunun kanıtı sessizce kaybolur.
+   * Sözlük ve çökme kuralı: `./kazanim.ts`.
+   */
+  acquisition: ItemAcquisition,
+  /** Oyuncuya gösterilen köken etiketi ("Sezon 3 · Rütbe 12"); yoksa null. */
+  sourceLabel: string | null = null,
 ) {
   itemMiktariTamsayiOlmali(quantity, itemCode, 'add');
   try {
@@ -745,14 +775,36 @@ export async function addUserItemByCode(
     // (Bedeli yazılı: dürüst kazanılmış kopya da ilan edilemez hale gelir.
     // Köken başına ayrı satır şemayı ve tüm envanter okumalarını büyütür;
     // bugünkü veri onu gerektirmiyor — migration'da gerekçesi var.)
-    return await tx.userItem.upsert({
+    const satir = await tx.userItem.upsert({
       where: { user_item_unique_user_item: { userId, itemId: item.id, level } },
       update: {
         quantity: { increment: quantity },
         ...(origin === 'PURCHASE' ? { origin: 'PURCHASE' } : {}),
       },
-      create: { userId, itemId: item.id, level, quantity, origin },
+      create: {
+        userId,
+        itemId: item.id,
+        level,
+        quantity,
+        origin,
+        acquisition,
+        sourceLabel,
+      },
     });
+
+    // ── KAZANIM İZİ YALNIZ YUKARI ÇIKAR ─────────────────────────────────────
+    // ⚠ NİYE `upsert.update` İÇİNDE DEĞİL: yükseltme, MEVCUT değerle
+    // KARŞILAŞTIRMA gerektiriyor ve Prisma'nın `update`i bunu ifade edemiyor.
+    // Önce okuyup sonra yazmak ise bir YARIŞTIR: iki eşzamanlı grant aynı
+    // "UNKNOWN"u okur, biri EARNED_RANK biri PURCHASED_GOLD hesaplar ve SON
+    // YAZAN kazanır — yani kazanım izi sessizce DÜŞEBİLİR
+    // ([[feedback_koruma_zamanlamaya_birakilmaz]]). Bu yüzden karşılaştırma
+    // ve yazma TEK ATOMİK CÜMLEDE, veritabanının kendi satır kilidiyle olur.
+    //
+    // Yükseltme cümlesi TEK YERDE (`kazanim.db.ts`) — `UserItem` satırı üreten
+    // öteki yollar da AYNI cümleyi çağırır, kopyalamaz.
+    await kazanimIziniYukselt(tx, satir.id, acquisition, sourceLabel);
+    return satir;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'UserItem');

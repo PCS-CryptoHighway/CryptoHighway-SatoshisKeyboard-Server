@@ -248,29 +248,40 @@ async function applyGrantContent(
 
   // 3b. GOLD — UserItem{itemCode: GOLD, level: 0}. (origin: yukarıdaki not)
   if (content.gold > 0) {
-    await addUserItemByCode(tx, userId, 'GOLD', content.gold, 0, 'EARNED');
+    // Para birimi — rozet fikri anlamsız, `UNKNOWN` AÇIKÇA seçilir.
+    await addUserItemByCode(tx, userId, 'GOLD', content.gold, 0, 'EARNED', 'UNKNOWN');
   }
 
   // 3c. Scrolls — SATILABİLİR ⇒ nakit rayı damgası.
   if (content.boostScrolls > 0) {
     await addUserItemByCode(
       tx, userId, 'REFINEMENT_BOOST_SCROLL', content.boostScrolls, 0, 'PURCHASE',
+      'GRANT_SUB', 'Abonelik',
     );
   }
   if (content.copyScrolls > 0) {
     await addUserItemByCode(
       tx, userId, 'REFINEMENT_COPY_SCROLL', content.copyScrolls, 0, 'PURCHASE',
+      'GRANT_SUB', 'Abonelik',
     );
   }
 
   // 3d. Equipment — SATILABİLİR ⇒ nakit rayı damgası.
+  // KAZANIM İZİ: abonelik VERİR, oyuncu KAZANMAZ ⇒ `GRANT_SUB`. Rozet basmaz.
+  // Aynı parçayı sonradan rütbeyle kazanırsa iz YÜKSELİR (kafes tek yönlü).
   for (const line of content.equipment) {
-    await addUserItemByCode(tx, userId, line.itemCode, line.quantity, line.level, 'PURCHASE');
+    await addUserItemByCode(
+      tx, userId, line.itemCode, line.quantity, line.level, 'PURCHASE',
+      'GRANT_SUB', 'Abonelik',
+    );
   }
 
   // 3e. Master items — SATILABİLİR ⇒ nakit rayı damgası.
   for (const line of content.masters) {
-    await addUserItemByCode(tx, userId, line.itemCode, line.quantity, line.level, 'PURCHASE');
+    await addUserItemByCode(
+      tx, userId, line.itemCode, line.quantity, line.level, 'PURCHASE',
+      'GRANT_SUB', 'Abonelik',
+    );
   }
 }
 
@@ -348,7 +359,12 @@ async function clawbackItem(
     // Satır hiç yok: oyuncu bu item'ı hiç tutmamış (ya da silinmiş). Borç
     // yine de yazılır — aksi hâlde iade edilen ürün bedelsiz kalırdı.
     await tx.userItem.create({
-      data: { userId, itemId: item.id, level, quantity: -quantity },
+      // Geri alınan bir ABONELİK grant'ının borç satırı — köken ve iz
+      // grant'ın kendisiyle aynı yazılır.
+      data: {
+        userId, itemId: item.id, level, quantity: -quantity,
+        origin: 'PURCHASE', acquisition: 'GRANT_SUB',
+      },
     });
   }
 }

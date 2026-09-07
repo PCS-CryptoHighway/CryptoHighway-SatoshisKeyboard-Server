@@ -255,12 +255,20 @@ export async function applyMutationTx(
 
   // ── Gold + item grant'leri ───────────────────────────────────────────────
   if (deltaGold > 0) {
-    await addUserItemByCode(tx, cmd.userId, 'GOLD', deltaGold, 0, 'EARNED');
+    // Para birimi — rozet anlamsız; `UNKNOWN` AÇIKÇA seçilir.
+    await addUserItemByCode(tx, cmd.userId, 'GOLD', deltaGold, 0, 'EARNED', 'UNKNOWN');
   }
   for (const item of cmd.items ?? []) {
     if (item.quantity <= 0) continue;
+    // ⚠ BU KATMAN KAZANIMIN CİNSİNİ BİLMİYOR. `EconomyCommand` bir GEÇİT:
+    // IAP paketi de, etkinlik ödülü de buradan akıyor. Buraya
+    // `EARNED_EVENT` yazmak, sahip olmadığımız bir kesinliği UYDURMAK
+    // olurdu ([[user_zorluk_gece_bekcisi]] "sahte olamaz"). Doğru olan
+    // `UNKNOWN` yazmak ve izi ÇAĞIRANDAN taşımaktır — `cmd.source` alanı
+    // zaten mevcut, kazanım izine bağlanması ayrı bir kalemdir.
     await addUserItemByCode(
       tx, cmd.userId, item.itemCode, item.quantity, item.level ?? 0, 'EARNED',
+      'UNKNOWN',
     );
   }
 

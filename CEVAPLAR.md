@@ -5,6 +5,53 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · Sabah "kapattım" dediğim para kapısı — aslında dokuz kapıdan biriymiş
+
+### Önce dürüst kısım: bu sabahki cümlem fazla iddialıydı
+
+Sabah şunu yazmıştım: *"nakitle alınan bir nesne artık Gold rayında
+satılamaz — ray kapandı."* Bugün öğleden sonra o iddiayı **ölçtüm** ve
+çürüdü.
+
+Envantere satır yazan **24 yol** var. Ben bunlardan **birine** kapı koymuştum.
+Kalan 23'ü o kapıdan hiç geçmiyor — ve **üçü canlı para yoluydu**:
+
+| Kapı | Ne oluyordu |
+|---|---|
+| **Gerçek parayla nesne alımı** | Nakitle alınan parça "kazanılmış" damgasıyla doğuyordu → pazarda **satılabiliyordu** |
+| **Quantum Reforge** | Nakitle alınmış (satılamaz) parça yükseltilince **yeni** kopya "kazanılmış" doğuyordu → *satın al → yükselt → sat* |
+| **Pazar alıcısı** | Alıcıya geçen parçaya köken hiç yazılmıyordu |
+
+Üçü de kapandı. **24 yolun 24'ü** artık kökeni açıkça yazıyor, ve bir nöbet
+bu sayıyı **sayıyor** — yeni bir yol köken yazmadan eklenirse kırmızı yanar.
+
+### Ve asıl iş: kazanılmış parça artık satın alınmıştan AYRILIYOR
+
+13 gündür açık duran soru şuydu: *rütbeyle kazandığın bir parçanın üstüne
+Gold'la ikinci bir kopya alırsan, **kazandığın iz silinir mi?***
+
+**Cevap: hayır.** Ve tersi de: satın aldığın bir parçayı sonradan gerçekten
+kazanırsan iz **yükselir**. Gerekçe senin kendi öğretin — *"zorluk satılamaz,
+sahte olamaz, **gizlenemez**; kazanım bir mülkiyet kanıtıdır."*
+
+- Satın alma kazanımı **silseydi** → zorluk gizlenmiş olurdu (kanıtın çalınır)
+- Satın alma kazanım **sayılsaydı** → zorluk satılmış olurdu (kanıtın sahte)
+
+Tek tutarlı kural: **iz yalnız yukarı çıkar.**
+
+⚠ Ve göçte hiçbir şey uydurmadım: eski satırların nasıl geldiği hiçbir yerde
+kayıtlı değil. Hepsine "kazanıldı" yazmak **kanıt uydurmak** olurdu — onlar
+`bilinmiyor` doğar ve **rozet basmaz**. Tek istisna ölçülebilir olan: gerçek
+parayla geldiği kayıtlı olanlar.
+
+### Kanıt
+6 mutasyonun 6'sı kırmızı (kafesi ters çevir · fail-open · SQL karşılaştırmasını
+düşür · para kapısını yeniden aç · bir kapıdan kökeni sil · her izi "kazanılmış"
+say). Tüm süit: **3.409 geçti**, 11 kırmızı — ve o 11'in **belgeli taban borcu**
+olduğunu A/B ile ayrıca ölçtüm (değişikliğimi geri alınca da aynı 11).
+
+---
+
 ## 2026-09-07 · "Ne kadarı bitti" sorusunun İKİ cevabı vardı — yani cevabı yoktu
 
 ### Paydanın kendisi kendisiyle çelişiyordu

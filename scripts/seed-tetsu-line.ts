@@ -124,7 +124,7 @@ async function main() {
     for (const o of stale) await cancelMarketDeploymentBySystem(o.id);
 
     await prisma.$transaction(tx =>
-      addUserItemByCode(tx, VENDOR_ID, def.itemCode, STOCK_QTY, 0),
+      addUserItemByCode(tx, VENDOR_ID, def.itemCode, STOCK_QTY, 0, 'EARNED', 'UNKNOWN'),
     );
     await createMarketDeployment({
       userId: VENDOR_ID,

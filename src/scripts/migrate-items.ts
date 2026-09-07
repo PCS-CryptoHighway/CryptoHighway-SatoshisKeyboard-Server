@@ -130,7 +130,11 @@ async function main() {
       });
       if (!existing) {
         await prisma.userItem.create({
-          data: { userId: USER_ID, itemId: item.id, level: tier.level, quantity: tier.qty },
+          // Test verisi — köken AÇIKÇA yazılır, varsayılana bırakılmaz.
+          data: {
+            userId: USER_ID, itemId: item.id, level: tier.level, quantity: tier.qty,
+            origin: 'EARNED', acquisition: 'UNKNOWN',
+          },
         });
       }
     }
@@ -148,7 +152,10 @@ async function main() {
       await prisma.userItem.upsert({
         where: { user_item_unique_user_item: { userId: USER_ID, itemId: item.id, level: 0 } },
         update: { quantity: { increment: cData.qty } },
-        create: { userId: USER_ID, itemId: item.id, level: 0, quantity: cData.qty },
+        create: {
+          userId: USER_ID, itemId: item.id, level: 0, quantity: cData.qty,
+          origin: 'EARNED', acquisition: 'UNKNOWN',
+        },
       });
       console.log(`✅ ${item.name} x${cData.qty}`);
     }

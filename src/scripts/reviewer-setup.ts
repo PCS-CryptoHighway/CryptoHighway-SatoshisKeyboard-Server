@@ -143,7 +143,9 @@ async function main() {
     await prisma.userItem.upsert({
       where: { user_item_unique_user_item: { userId, itemId: gold.id, level: 0 } },
       update: { quantity: { increment: GOLD_GRANT } },
-      create: { userId, itemId: gold.id, level: 0, quantity: GOLD_GRANT },
+      // İNCELEME hesabı — Apple hakemine verilen içerik. Köken AÇIKÇA
+      // yazılır: bu satırlar gerçek bir hesapta yaşıyor.
+      create: { userId, itemId: gold.id, level: 0, quantity: GOLD_GRANT, origin: 'EARNED', acquisition: 'UNKNOWN' },
     });
     console.log(`🪙 GOLD +${GOLD_GRANT.toLocaleString()}`);
   } else {
@@ -160,7 +162,7 @@ async function main() {
     await prisma.userItem.upsert({
       where: { user_item_unique_user_item: { userId, itemId: scroll.id, level: 0 } },
       update: { quantity: { increment: SCROLL_GRANT } },
-      create: { userId, itemId: scroll.id, level: 0, quantity: SCROLL_GRANT },
+      create: { userId, itemId: scroll.id, level: 0, quantity: SCROLL_GRANT, origin: 'EARNED', acquisition: 'UNKNOWN' },
     });
     console.log(`📜 ${scroll.name} +${SCROLL_GRANT.toLocaleString()}`);
   }
@@ -176,7 +178,10 @@ async function main() {
       await prisma.userItem.upsert({
         where: { user_item_unique_user_item: { userId, itemId: item.id, level } },
         update: { quantity: { increment: EQUIPMENT_QTY_PER_TIER } },
-        create: { userId, itemId: item.id, level, quantity: EQUIPMENT_QTY_PER_TIER },
+        create: {
+          userId, itemId: item.id, level, quantity: EQUIPMENT_QTY_PER_TIER,
+          origin: 'EARNED', acquisition: 'UNKNOWN',
+        },
       });
     }
     console.log(`   ✓ ${item.itemCode.padEnd(26)} — +${EQUIPMENT_QTY_PER_TIER} ×3 tier`);

@@ -1,6 +1,7 @@
 import redisClient from "../core/config/redis";
 import prisma from "../core/config/db";
 import logger from "../core/config/logger";
+import { kazanimIziniYukselt } from "../features/user/item/kazanim.db";
 import cron from "node-cron";
 import { withoutBots } from "../features/bots/bot.identity";
 import { getExcludedRewardUserIds } from "../features/user/account-link.guard";
@@ -113,11 +114,21 @@ async function grantRewardItem(userId: string, tier: RewardTier): Promise<Verile
 
         const chosen = items[Math.floor(Math.random() * items.length)];
 
-        await prisma.userItem.upsert({
+        // KAZANIM İZİ: SIRALAMA ödülü — kanıtın EN GÜÇLÜ biçimi. Bu parça
+        // satın alınamaz; oyuncu onu bir dönem boyunca sıralamada durarak
+        // aldı ve bu iz başka hiçbir yolla üretilemez.
+        const odul = await prisma.userItem.upsert({
             where: { user_item_unique_user_item: { userId, itemId: chosen.id, level: tier.level } },
             update: { quantity: { increment: 1 } },
-            create: { userId, itemId: chosen.id, level: tier.level, quantity: 1 },
+            create: {
+                userId, itemId: chosen.id, level: tier.level, quantity: 1,
+                origin: 'EARNED', acquisition: 'EARNED_RANK',
+            },
         });
+        // Aynı parça daha önce satın alınmış olabilir — iz YUKARI çıkar.
+        await kazanimIziniYukselt(
+            prisma, odul.id, 'EARNED_RANK', `Sıralama · ${tier.tierName}`,
+        );
 
         logger.info(`🏆 [LFA Reward] ${tier.tierName} item "${chosen.name}" granted to ${userId} (level: ${tier.level})`);
         return { ad: chosen.name, tier: tier.tierName, level: tier.level };

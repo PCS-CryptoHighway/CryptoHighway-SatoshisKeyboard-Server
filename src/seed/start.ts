@@ -491,6 +491,8 @@ async function seedUserItems() {
         itemId,
         quantity: userItem.quantity ?? 1,
         level,
+        // Tohum verisi — köken AÇIKÇA yazılır (varsayılan bir karar değildir).
+        origin: 'EARNED', acquisition: 'UNKNOWN',
       },
     });
     userItemIdMap.set(userItem.id, created.id);

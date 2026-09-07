@@ -1,0 +1,8 @@
+{
+  "_neden": "UserItem satiri ureten yollardan KACININ kokeni (origin/acquisition) yazmadigi. YALNIZ DUSER.",
+  "_ders": "2026-09-07: sabah addUserItemByCode kapatildi ve 'nakit->Gold rayi kapandi' dendi; UserItem yazan 24 yoldan 23'u o fonksiyondan gecmiyordu. UCU CANLI para yoluydu: PurchaseType.ITEM -> addItemToUser, Quantum Reforge'un yeni stack'i, pazar alicisi. Kapsam olculmeden kapi kapanmaz — feedback_arac_kapsami.",
+  "_kapsam": "src/ + scripts/ (scripts/_bayat MUAF: emekli aletler, gerekce nobetin basliginda)",
+  "_olcum_2026_09_07": "17 eksik -> 0 (24 kapinin 24'u koken yaziyor)",
+  "eksik": 0,
+  "toplam_en_az": 22
+}

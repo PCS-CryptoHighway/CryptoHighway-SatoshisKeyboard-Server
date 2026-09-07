@@ -32,6 +32,74 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **PK-doktrin-09 KAPANDI — ve 3 CANLI para kapısı buldu**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · **telefon/build 315 (`0c`)**
+
+### 🔴 pk:PK-doktrin-09 — KAZANIM İZİ İNDİ, VE SABAHKİ İDDİAM ÇÜRÜDÜ
+
+**(A) DOKTRİN KARARI VERİLDİ** (SKILL yetkisi — kalemi 13 gün açık tutan tek şey):
+*"rütbeyle kazanılmış kostümün üstüne Gold'la ikinci kopya gelirse iz SİLİNİR Mİ?"*
+→ **HAYIR**, ve tersi de doğrudur (sonradan kazanılırsa iz **YÜKSELİR**).
+[[user_zorluk_gece_bekcisi]]: *"zorluk satılamaz · sahte olamaz · GİZLENEMEZ"*.
+Silseydi zorluk **gizlenmiş**, saysaydı **satılmış** olurdu. ⇒ iz YALNIZ YUKARI.
+
+**(B) VE ASIL BULGU — `origin` ile `acquisition` ZIT YÖNLÜ İKİ KAFES:**
+`origin` karışımda EN KISITLAYICI olana kapanır (para güvenliği), `acquisition`
+EN GÜÇLÜ KAZANIMA (mülkiyet kanıtı). Tek alan iki yönü taşıyamaz — "ad benzerliği"
+bir duplikasyon DEĞİL, iki eksendi.
+
+**(C) 🔴 SABAHKİ İDDİAM AŞIRIYDI.** *"nakit→Gold aklama rayı kapandı"* demiştim.
+`UserItem` yazan **24 yoldan 23'ü** `addUserItemByCode`den GEÇMİYOR ve **ÜÇÜ CANLI
+PARA YOLUYDU** (üçü de kökeni hiç yazmıyor, şema varsayılanı `EARNED`):
+1. `PurchaseType.ITEM` → `addItemToUser` — **gerçek parayla** alınan nesne `EARNED`
+   doğuyor ve Gold rayında **SATILABİLİYORDU**
+2. **QUANTUM REFORGE** — nakitle alınmış (ilan EDİLEMEZ) parça yükseltilince YENİ
+   stack `EARNED` doğuyordu: *satın al → yükselt → sat*
+3. **PAZAR ALICISI** — `matching.engine` alıcıya köken yazmıyordu
+⇒ [[feedback_arac_kapsami]]: aracın VARLIĞI kapsamı DEĞİLDİR. **24/24 kapandı.**
+
+**(D) GÖÇ DÜRÜST:** eski satırların kökeni kayıtlı değil; hepsine `EARNED_DROP`
+yazmak **kanıt uydurmak** olurdu → `UNKNOWN` doğar ve **ROZET BASMAZ**. Tek
+backfill ölçülebilir olandır (`origin='PURCHASE'` → `PURCHASED_CASH`).
+
+**(E) YÜKSELTME TEK ATOMİK SQL:** önce-oku-sonra-yaz bir YARIŞTIR; iki eşzamanlı
+grant'ta iz SESSİZCE DÜŞERDİ ([[feedback_koruma_zamanlamaya_birakilmaz]]).
+Sözlük dışı iz **FAIL-CLOSED** — tanımadığımız izin üstüne yazılmaz.
+
+**KANIT:** `kazanim-kafesi` 8/8 · `regalia-provenance` 8/8 (kalemin adıyla istediği
+dosya) · `useritem-koken-kapilari` 4/4 (24 kapı, eksik **0**) · **MK1-MK6 6/6 KIRMIZI**
+
+### motor:kapi-sayimi-nobeti — aynı ders aynı gün İKİNCİ kez ısırdı
+Kusur ikinci kez olduysa ilk çözüm bir YORUMDU ([[feedback_hatirlamak_mekanizma_degil]]).
+Nöbet kapsamı ELLE yazmıyor, DESENDEN türetiyor: dengeli parantezle gövde okur
+(sabit pencere gövdeyi kesip "origin yok" derdi) · yorumları ayıklar · **KONTROL
+NUMUNESİ** ile kendi körlüğünü sınar · ve **kapsamını İLAN EDER** (`src/` +
+`scripts/`, `_bayat` muaf). Kapsamını ilan etmeyen nöbet, uyardığı hataya düşer.
+
+### 🔴 motor:scripts-tsc-kapsam-disi → AÇIK
+Sabahki imza değişikliği `scripts/` altında **5 dosyayı derlenmez** yaptı ve
+**kimse görmedi** — `typecheck:scripts` varsayılan kapıda KOŞMUYOR. Beşi de bu
+turda elle bulunup düzeltildi ama **kapı otomatikleşmedi**; sonraki imza
+değişikliğinde aynı sessiz kırık tekrar olur.
+
+### motor:store-kirmizisi-a-b — kırmızı BENDEN DEĞİL (iddia etmeden ÖNCE ölçüldü)
+2 süit / 11 test kırmızı ve değiştirdiğim `matching.engine` tam o yolun üstünde.
+**A/B**: değişikliğim geri alındı → 11 kırmızı; geri kondu → **AYNI** 11 kırmızı.
+`tools/test-baseline.json` zaten `kirmiziTest: 11` + tam o iki süiti yazıyor.
+⚠ Ayrıca: `npm run test:full` 4 GB heap ile SONDA **OOM** veriyor; kanonik kapı
+8 GB kullanıyor, tepe **6.236 MB** — 4 GB'lık yol sahte bir "süit çöktü" üretir.
+⚠ Ve **77 dakikadır ASILI 4 jest artığı** bulundu; kapının ortam nöbeti onları
+YAKALADI ve koşmayı reddetti (*"bu koşu bir REGRESYON değil bir YARIŞ ölçer"*).
+
+### Kapılar
+`test-gate ✓ AÇIK` — geçen **3409** (taban 3100) · kırmızı **11** (taban 11) ·
+koşamayan süit **0** · heap 6236/8192
+`defter 10614 · 121 hüküm · YETİM 0` · `kapi_tanimi çelişki 92 (taban)`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **'ne kadarı bitti'nin İKİ paydası vardı — 54 ↔ 735**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

@@ -236,6 +236,11 @@ export const processRefund = async (cmd: ProcessRefundCommand): Promise<RefundRe
               userId: purchase.userId,
               itemId: refundItemId,
               quantity: newQuantity,
+              // Bu satır bir BORÇ işaretidir ve iade edilen şey bir NAKİT
+              // satın almadır. En kısıtlayıcı köken yazılır — borç satırı
+              // ileride pozitife dönerse Gold rayına açılmasın.
+              origin: 'PURCHASE',
+              acquisition: 'UNKNOWN',
             },
           });
 
@@ -873,7 +878,8 @@ async function itemMiktariniDegistir(
   const satir = await tx.userItem.upsert({
     where: { user_item_unique_user_item: { userId, itemId, level } },
     update: { quantity: { increment: delta } },
-    create: { userId, itemId, level, quantity: delta },
+    // İade yolu = nakit satın almanın geri sarımı ⇒ en kısıtlayıcı köken.
+    create: { userId, itemId, level, quantity: delta, origin: 'PURCHASE', acquisition: 'UNKNOWN' },
   });
   return satir.quantity;
 }

@@ -89,6 +89,9 @@ async function main() {
       itemId: item.id,
       level: PRIMAL_LEVEL,
       quantity: 1,
+      // Tohum verisi — köken AÇIKÇA yazılır, şema varsayılanına bırakılmaz.
+      origin: 'EARNED',
+      acquisition: 'UNKNOWN',
     },
   });
   console.log(`✅ UserItem created: ${userItem.id} (level ${PRIMAL_LEVEL})`);

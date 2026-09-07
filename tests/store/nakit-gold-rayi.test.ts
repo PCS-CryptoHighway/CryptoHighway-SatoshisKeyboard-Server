@@ -29,6 +29,7 @@ import prisma from '../../src/core/config/db';
 import { resetDatabase } from '../utils/resetDatabase';
 import { seed } from '../seed/seed.start';
 import { addUserItemByCode } from '../../src/features/user/item/user.item.service';
+import { addItemToUser } from '../../src/features/item/item.service';
 import fs from 'fs';
 import path from 'path';
 
@@ -65,7 +66,10 @@ beforeEach(async () => {
 /** Kopyayı verir ve satırı döndürür. */
 async function ver(origin: 'EARNED' | 'PURCHASE') {
   return prisma.$transaction(tx =>
-    addUserItemByCode(tx as any, userId, itemCode, 1, 0, origin),
+    addUserItemByCode(
+      tx as any, userId, itemCode, 1, 0, origin,
+      origin === 'PURCHASE' ? 'PURCHASED_CASH' : 'UNKNOWN',
+    ),
   );
 }
 
@@ -137,10 +141,36 @@ describe('nakit → Gold aklama rayı', () => {
     expect(govde).toMatch(/\borigin\s+String\s+@default\("EARNED"\)/);
   });
 
-  it('🔴 VARSAYILAN EARNED — bilinmeyen köken oyuncunun LEHİNE', async () => {
-    const ui = await prisma.$transaction(tx =>
-      addUserItemByCode(tx as any, userId, itemCode, 1, 0), // origin GEÇİLMEDİ
-    );
-    expect(ui.origin).toBe('EARNED');
+  // ⚠ BU TEST DEĞİŞTİ (2026-09-07) ve sebebi yazılıdır: eskiden
+  // "VARSAYILAN EARNED — bilinmeyen köken oyuncunun LEHİNE" diyor ve
+  // `origin` GEÇMEDEN çağırıyordu. O varsayılan aynı gün KALDIRILDI (örtük
+  // köken bir karar değil bir unutmadır) — yani test artık DERLENMİYORDU,
+  // ve derlenmeyen bir test `Tests: 0` olarak SESSİZCE kaybolurdu
+  // ([[feedback_vakum_basari]]). Yerine ŞEMA varsayılanının hâlâ ayakta
+  // olduğu sınanır: servis katmanında varsayılan YOK (derleyici kapıdır),
+  // veritabanı katmanında VAR (servisi atlayan yazımlar için ağ).
+  it('🔴 ŞEMA VARSAYILANI AYAKTA — servisi atlayan yazım da köken taşır', async () => {
+    const item = await prisma.item.findFirst({ where: { itemCode } });
+    const ham = await prisma.userItem.create({
+      data: { userId, itemId: item!.id, level: 7, quantity: 1 },
+    });
+    // Servis atlandı, `origin` HİÇ verilmedi → şema ağı yakalar.
+    expect(ham.origin).toBe('EARNED');
+    // Ve kazanım izi UYDURULMAZ: bilinmeyen satır rozet basmaz.
+    expect(ham.acquisition).toBe('UNKNOWN');
+    await prisma.userItem.delete({ where: { id: ham.id } });
+  });
+
+  it('🔴 CANLI RAY — `addItemToUser` nakit kopyayı `PURCHASE` damgalar', async () => {
+    // 2026-09-07: bu kapı AÇIKTI. `PurchaseType.ITEM` (gerçek para) bu
+    // fonksiyondan geçiyor ve fonksiyon kökeni HİÇ yazmıyordu → satır
+    // `EARNED` doğuyor, `createStoreItem`in `origin === 'PURCHASE'`
+    // kapısından serbestçe geçiyordu. Sabahki düzeltme yalnız
+    // `addUserItemByCode`i kapatmıştı — 16 yazma yolundan BİRİ.
+    const item = await prisma.item.findFirst({ where: { itemCode } });
+    const ui = await addItemToUser(prisma, userId, item!.id, 3, 'PURCHASE', 'PURCHASED_CASH');
+    expect(ui.origin).toBe('PURCHASE');
+    expect(ui.acquisition).toBe('PURCHASED_CASH');
+    await prisma.userItem.delete({ where: { id: ui.id } });
   });
 });

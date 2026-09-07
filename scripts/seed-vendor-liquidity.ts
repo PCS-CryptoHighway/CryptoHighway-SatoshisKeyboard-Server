@@ -115,7 +115,9 @@ async function main() {
     console.log(`${code}/${quote} — grant ${totalQty}, kademeler:`);
 
     if (!DRY_RUN) {
-      await prisma.$transaction(tx => addUserItemByCode(tx, VENDOR_ID, code, totalQty, 0));
+      await prisma.$transaction(tx =>
+        addUserItemByCode(tx, VENDOR_ID, code, totalQty, 0, 'EARNED', 'UNKNOWN'),
+      );
     }
 
     for (const { adet, fiyat } of kademeler) {

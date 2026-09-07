@@ -722,7 +722,10 @@ const _processPurchaseTransaction = async (
       });
 
       if (payload.type === PurchaseType.ITEM) {
-        await addItemToUser(tx, data.userId, payload.itemId);
+        // 🔴 GERÇEK PARA — köken AÇIKÇA `PURCHASE`. Bu satır kökeni hiç
+        // yazmıyordu ve şema varsayılanı `EARNED`di: nakitle alınan nesne
+        // Gold rayında SATILABİLİYORDU (2026-09-07 ölçümü).
+        await addItemToUser(tx, data.userId, payload.itemId, 0, 'PURCHASE', 'PURCHASED_CASH');
       } else if (payload.type === PurchaseType.PACK) {
         // FAZ-1 — çok-içerik grant tek kapıdan: EconomyService fasadı
         // (EconomyMutation idempotency + audit; kind/source KPI kırılımı).
@@ -749,11 +752,18 @@ const _processPurchaseTransaction = async (
       } else if (payload.type === PurchaseType.TOPUP) {
         // GOLD currency ise UserItem olarak ekle, değilse memoryCore'a deposit et
         if (payload.currency === 'GOLD' && payload.itemId) {
+          // GOLD topup — nakitle gelir AMA `store.item.service.ts` GOLD'un
+          // listelenmesini ZATEN mutlak yasaklıyor, yani ray oradan geçmiyor.
+          // Yine de köken DOĞRU yazılır: alan ileride başka bir kural
+          // tarafından okunacak ve o zaman yalan söylememeli.
           await addItemToUserWithQuantity(
             tx,
             data.userId,
             payload.itemId,
             payload.amount.toNumber(),
+            0,
+            'PURCHASE',
+            'UNKNOWN',
           );
           logger.info('purchase.gold.added', {
             userId: data.userId,

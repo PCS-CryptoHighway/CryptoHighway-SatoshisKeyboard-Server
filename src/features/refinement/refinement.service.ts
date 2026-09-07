@@ -505,8 +505,24 @@ export const refineItem = async (
         await tx.userItem.update({ where: { id: destStack.id }, data: { quantity: { increment: 1 } } });
         hedefStackId = destStack.id;
       } else {
+        // 🔴 AKLAMA KAPISI (2026-09-07 ölçümü): bu satır kökeni HİÇ
+        // yazmıyordu ve şema varsayılanı `EARNED`di. Yani nakitle alınmış
+        // (ilan EDİLEMEZ) bir parça Quantum Reforge'dan geçirilince YENİ
+        // stack `EARNED` doğuyor ve Gold rayında SATILABİLİYORDU:
+        // satın al → yükselt → sat. Köken YÜKSELTMEDE TAŞINIR.
+        //
+        // Kazanım izi de taşınır: yükseltmek bir kazanım DEĞİLDİR (bedeli
+        // kaynak parçadır), ama kazanılmış bir parçanın izini de SİLMEZ.
         const yeni = await tx.userItem.create({
-          data: { userId, itemId: targetItem.itemId, level: nextLevel, quantity: 1 },
+          data: {
+            userId,
+            itemId: targetItem.itemId,
+            level: nextLevel,
+            quantity: 1,
+            origin: targetItem.origin,
+            acquisition: targetItem.acquisition,
+            sourceLabel: targetItem.sourceLabel,
+          },
         });
         hedefStackId = yeni.id;
       }

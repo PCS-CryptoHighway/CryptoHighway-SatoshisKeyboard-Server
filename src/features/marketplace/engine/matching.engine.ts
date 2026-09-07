@@ -302,7 +302,11 @@ export async function matchOrder(
           userId: sellerId,
           itemId: tradePair.quoteItemId,
           quantity: quoteQty,
-          level: 0,
+          // Satıcıya ödenen KARŞI PARA BİRİMİ. Gold rayında doğar (nakitle
+          // gelen kopya zaten ilan edilemiyor) ⇒ `EARNED`. Rozet kavramı
+          // para biriminde yok ⇒ `UNKNOWN` AÇIKÇA yazılır.
+          origin: 'EARNED',
+          acquisition: 'UNKNOWN',
         },
       });
     }
@@ -336,6 +340,11 @@ export async function matchOrder(
         itemId: tradePair.baseItemId,
         quantity: matchQty,
         level: 0,
+        // Alıcı bunu OYUN İÇİ parayla aldı: `origin` Gold rayı (`EARNED`),
+        // ama KAZANIM İZİ satın almadır ⇒ rozet BASMAZ. Pazardan alınan
+        // parça, kazanılmış parçayla ekranda aynı görünemez.
+        origin: 'EARNED',
+        acquisition: 'PURCHASED_GOLD',
       },
     });
 

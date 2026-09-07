@@ -1,5 +1,6 @@
 import prisma from "../../core/config/db";
 import logger from "../../core/config/logger";
+import { kazanimIziniYukselt } from "../user/item/kazanim.db";
 
 /**
  * Tier → Internal Level mapping for item grants.
@@ -108,12 +109,19 @@ async function resolveBasicDrop(userId: string): Promise<DropResult | null> {
 
     const chosen = items[Math.floor(Math.random() * items.length)];
 
-    // Grant to user
-    await prisma.userItem.upsert({
+    // Grant to user — KAZANIM İZİ: bu bir DROP'tur, oyuncu oynayarak aldı.
+    // `origin: 'EARNED'` AÇIKÇA yazılır (şema varsayılanına GÜVENİLMEZ:
+    // varsayılan bir karar değil bir kazadır).
+    const dusen = await prisma.userItem.upsert({
         where: { user_item_unique_user_item: { userId, itemId: chosen.id, level: 0 } },
         update: { quantity: { increment: 1 } },
-        create: { userId, itemId: chosen.id, level: 0, quantity: 1 },
+        create: {
+            userId, itemId: chosen.id, level: 0, quantity: 1,
+            origin: 'EARNED', acquisition: 'EARNED_DROP',
+        },
     });
+    // Mevcut satır satın alınmış olabilir — iz YUKARI çıkar, aşağı inmez.
+    await kazanimIziniYukselt(prisma, dusen.id, 'EARNED_DROP', 'LFA düşüşü');
 
     await ensureTradePairForItem(chosen.id, chosen.itemCode);
 
@@ -149,12 +157,16 @@ async function resolveTieredDrop(userId: string, dropTier: string, level: number
 
     const chosen = items[Math.floor(Math.random() * items.length)];
 
-    // Grant to user at the tier's base level
-    await prisma.userItem.upsert({
+    // Grant to user at the tier's base level — KAZANIM İZİ: DROP.
+    const dusen = await prisma.userItem.upsert({
         where: { user_item_unique_user_item: { userId, itemId: chosen.id, level } },
         update: { quantity: { increment: 1 } },
-        create: { userId, itemId: chosen.id, level, quantity: 1 },
+        create: {
+            userId, itemId: chosen.id, level, quantity: 1,
+            origin: 'EARNED', acquisition: 'EARNED_DROP',
+        },
     });
+    await kazanimIziniYukselt(prisma, dusen.id, 'EARNED_DROP', `LFA düşüşü · ${dropTier}`);
 
     await ensureTradePairForItem(chosen.id, chosen.itemCode);
 

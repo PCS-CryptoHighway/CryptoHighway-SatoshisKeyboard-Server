@@ -121,7 +121,9 @@ async function main() {
 
     // KEYBOARD — Terminal ticaretinin ön koşulu. Yoksa createOrder 403 verir.
     try {
-      await prisma.$transaction(tx => addUserItemByCode(tx, id, 'KEYBOARD', 1, 0));
+      await prisma.$transaction(tx =>
+        addUserItemByCode(tx, id, 'KEYBOARD', 1, 0, 'EARNED', 'UNKNOWN'),
+      );
     } catch (error) {
       logger.warn('bot.seed.keyboard.skip', { id, error: String(error) });
     }

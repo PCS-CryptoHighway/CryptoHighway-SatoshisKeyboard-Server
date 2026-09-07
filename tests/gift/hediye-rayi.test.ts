@@ -70,7 +70,9 @@ beforeEach(async () => {
  * "hepsi geçti"nin şekli budur).
  */
 async function ver(origin: 'EARNED' | 'PURCHASE'): Promise<{ id: string; itemId: string }> {
-  const ui = await prisma.$transaction(tx => addUserItemByCode(tx as never, a, KOD, 1, 0, origin));
+  const ui = await prisma.$transaction(tx =>
+    addUserItemByCode(tx as never, a, KOD, 1, 0, origin, 'UNKNOWN'),
+  );
   return { id: ui.id, itemId: ui.itemId };
 }
 
@@ -194,9 +196,17 @@ describe('hediye — ray kapalı kalır', () => {
       require('path').join(__dirname, '../../src/features/user/item/user.item.service.ts'),
       'utf8',
     ) as string;
-    const createBloku = govde.match(/create: \{ userId: toUserId,[^}]*\}/);
+    // ⚠ DESEN BİÇİMDEN BAĞIMSIZ (2026-09-07): eski desen `create: { userId:
+    // toUserId,` diye TEK SATIR bekliyordu ve blok çok satıra açılınca
+    // NULL döndü — nöbet kuralı değil BİÇİMİ çivilemişti
+    // ([[feedback_satir_referansi_curur]]: bulgu SEMBOLLE çapalanır).
+    // Artık `toUserId` ile başlayan `create` bloğu, satır sonlarına
+    // bakmadan, ilk kapanışa kadar okunur.
+    const createBloku = govde.match(/create:\s*\{[^{}]*toUserId[^{}]*\}/s);
     expect(createBloku).not.toBeNull();
     expect(createBloku![0]).toContain("origin: 'EARNED'");
+    // Ve kazanım izi de AÇIKÇA yazılır: hediye alıcı için kazanım DEĞİLDİR.
+    expect(createBloku![0]).toContain("acquisition: 'UNKNOWN'");
   });
 
   it('🔴 SAHİP OLMADIĞIN ADET GÖNDERİLEMEZ — 1 taneden 5 hediye YOK', async () => {

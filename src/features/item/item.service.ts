@@ -11,6 +11,8 @@ import { ListResult, PageResult } from '../../core/rest/result';
 import { ensurePermission } from '../../core/services/permission.service';
 import { rulesService } from '../../core/services/rules.service';
 import { UserItemRemoveCtx } from './item.rule';
+import { ItemOrigin } from '../user/item/user.item.service';
+import { ItemAcquisition } from '../user/item/kazanim';
 import { hydrateRows } from '../../core/i18n/content-hydrate';
 
 /** Item oluşturma use-case'i. */
@@ -163,13 +165,31 @@ export const addItemToUser = async (
   userId: string,
   itemId: string,
   level: number = 0,
+  /**
+   * 🔴 CANLI PARA KAPISI (2026-09-07, PK-doktrin-09 ölçümünde bulundu).
+   * Bu satır ESKİDEN kökeni HİÇ YAZMIYORDU ve şema varsayılanı `EARNED`di —
+   * yani `PurchaseType.ITEM`, yani GERÇEK PARAYLA alınan bir nesne, `EARNED`
+   * doğuyordu ve `createStoreItem`in `origin === 'PURCHASE'` kapısından
+   * SERBESTÇE geçiyordu: nakit→Gold aklama rayı AÇIKTI.
+   *
+   * ⚠ Ve bu, aynı gün "kapandı" denen rayın İKİNCİ KAPISIDIR: sabah yalnız
+   *   `addUserItemByCode` zorunlu hâle getirilmişti. `UserItem` satırı üreten
+   *   16 yerin 15'i o fonksiyondan GEÇMİYOR ([[feedback_arac_kapsami]] —
+   *   kapsamı ölçülmemiş araç "denetleniyor" sandırır). Sayım ve nöbet:
+   *   `tools/kapi/useritem_koken_kapisi.py`.
+   */
+  origin: ItemOrigin,
+  acquisition: ItemAcquisition,
 ) => {
   try {
-    logger.debug('item.add.to.user.start', { userId, itemId, level });
+    logger.debug('item.add.to.user.start', { userId, itemId, level, origin });
     const userItem = await db.userItem.upsert({
       where: { user_item_unique_user_item: { userId, itemId, level } },
-      update: { quantity: { increment: 1 } },
-      create: { userId, itemId, level, quantity: 1 },
+      update: {
+        quantity: { increment: 1 },
+        ...(origin === 'PURCHASE' ? { origin: 'PURCHASE' } : {}),
+      },
+      create: { userId, itemId, level, quantity: 1, origin, acquisition },
     });
     logger.info('item.add.to.user.success', { userId, itemId, level });
     return userItem;
@@ -185,13 +205,21 @@ export const addItemToUserWithQuantity = async (
   itemId: string,
   quantity: number,
   level: number = 0,
+  /** Köken ZORUNLU — gerekçenin tamamı `addItemToUser`in başlığındadır. */
+  origin: ItemOrigin,
+  acquisition: ItemAcquisition,
 ) => {
   try {
-    logger.debug('item.add.to.user.with.quantity.start', { userId, itemId, quantity, level });
+    logger.debug('item.add.to.user.with.quantity.start', {
+      userId, itemId, quantity, level, origin,
+    });
     const userItem = await db.userItem.upsert({
       where: { user_item_unique_user_item: { userId, itemId, level } },
-      update: { quantity: { increment: quantity } },
-      create: { userId, itemId, level, quantity },
+      update: {
+        quantity: { increment: quantity },
+        ...(origin === 'PURCHASE' ? { origin: 'PURCHASE' } : {}),
+      },
+      create: { userId, itemId, level, quantity, origin, acquisition },
     });
     logger.info('item.add.to.user.with.quantity.success', { userId, itemId, quantity, level });
     return userItem;

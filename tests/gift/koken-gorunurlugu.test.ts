@@ -58,8 +58,12 @@ describe('köken görünürlüğü — oyuncu duvara çarpmadan görsün', () =>
     // İki kalem, iki farklı köken. Tek kalemle test etseydim, alan sabit
     // dönse bile geçerdi — tek değerli dağılım bir şey kanıtlamaz
     // ([[feedback_vakum_basari]]: donmuş sabit, doğru cevapla aynı şekle sahip).
-    await prisma.$transaction(tx => addUserItemByCode(tx as never, a, KOD, 1, 0, 'EARNED'));
-    await prisma.$transaction(tx => addUserItemByCode(tx as never, a, KOD, 1, 1, 'PURCHASE'));
+    await prisma.$transaction(tx =>
+      addUserItemByCode(tx as never, a, KOD, 1, 0, 'EARNED', 'UNKNOWN'),
+    );
+    await prisma.$transaction(tx =>
+      addUserItemByCode(tx as never, a, KOD, 1, 1, 'PURCHASE', 'PURCHASED_CASH'),
+    );
 
     const sayfa = await getUserItems({ query: { limit: 50 } } as never, a);
     const satirlar = (sayfa as { data: Array<{ level?: number; origin?: string }> }).data;

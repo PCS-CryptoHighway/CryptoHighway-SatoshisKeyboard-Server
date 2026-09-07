@@ -175,7 +175,11 @@ describe('processVendorRestock', () => {
     ]);
     // Serbest stok yok → tam 12 adet basıldı (ne fazla ne eksik).
     expect(mockAddUserItemByCode).toHaveBeenCalledTimes(1);
-    expect(mockAddUserItemByCode).toHaveBeenCalledWith({}, VENDOR_ID, 'FIRE_MASTER', 12, 0);
+    expect(mockAddUserItemByCode).toHaveBeenCalledWith(
+      // KÖKEN + KAZANIM İZİ ARTIK ZORUNLU (2026-09-07): satıcı deposu
+      // oyuncu değildir — rozet kavramı yok, `UNKNOWN` AÇIKÇA yazılır.
+      {}, VENDOR_ID, 'FIRE_MASTER', 12, 0, 'EARNED', 'UNKNOWN',
+    );
     expect(r.basilanAdet).toBe(12);
   });
 
@@ -197,7 +201,11 @@ describe('processVendorRestock', () => {
     ]);
     // 38'lik kademeye DOKUNULMADI — dolu rafa ikinci emir yığmak defteri şişirir.
     expect(r.konanIlan).toBe(2);
-    expect(mockAddUserItemByCode).toHaveBeenCalledWith({}, VENDOR_ID, 'FIRE_MASTER', 7, 0);
+    expect(mockAddUserItemByCode).toHaveBeenCalledWith(
+      // KÖKEN + KAZANIM İZİ ARTIK ZORUNLU (2026-09-07): satıcı deposu
+      // oyuncu değildir — rozet kavramı yok, `UNKNOWN` AÇIKÇA yazılır.
+      {}, VENDOR_ID, 'FIRE_MASTER', 7, 0, 'EARNED', 'UNKNOWN',
+    );
   });
 
   it('🔴 IDEMPOTENCY (PAIR başına): raf doluyken iş HİÇBİR ŞEY yapmaz, item BASMAZ', async () => {
@@ -244,7 +252,11 @@ describe('processVendorRestock', () => {
     const r = await processVendorRestock();
 
     expect(r.basilanAdet).toBe(7); // 12 hedef − 5 serbest
-    expect(mockAddUserItemByCode).toHaveBeenCalledWith({}, VENDOR_ID, 'FIRE_MASTER', 7, 0);
+    expect(mockAddUserItemByCode).toHaveBeenCalledWith(
+      // KÖKEN + KAZANIM İZİ ARTIK ZORUNLU (2026-09-07): satıcı deposu
+      // oyuncu değildir — rozet kavramı yok, `UNKNOWN` AÇIKÇA yazılır.
+      {}, VENDOR_ID, 'FIRE_MASTER', 7, 0, 'EARNED', 'UNKNOWN',
+    );
   });
 
   it("DOKTRİN HATTI (fiyat haritasında YOK) vendor'un KENDİ geçmişinden doldurulur", async () => {

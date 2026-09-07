@@ -72,11 +72,14 @@ async function main() {
           },
         },
         update: { quantity: { increment: tier.qty } },
+        // Test verisi — kazanım rozeti kavramı yok; köken AÇIKÇA yazılır
+        // (şema varsayılanına bırakılan alan bir karar değil bir kazadır).
         create: {
           userId: USER_ID,
           itemId: item.id,
           level: tier.level,
           quantity: tier.qty,
+          origin: 'EARNED', acquisition: 'UNKNOWN',
         },
       });
     }
@@ -89,7 +92,7 @@ async function main() {
     await prisma.userItem.upsert({
       where: { user_item_unique_user_item: { userId: USER_ID, itemId: gold.id, level: 0 } },
       update: { quantity: { increment: 100000 } },
-      create: { userId: USER_ID, itemId: gold.id, level: 0, quantity: 100000 },
+      create: { userId: USER_ID, itemId: gold.id, level: 0, quantity: 100000, origin: 'EARNED', acquisition: 'UNKNOWN' },
     });
     console.log('\n🪙 GOLD x100,000');
   }
@@ -101,7 +104,7 @@ async function main() {
       await prisma.userItem.upsert({
         where: { user_item_unique_user_item: { userId: USER_ID, itemId: scroll.id, level: 0 } },
         update: { quantity: { increment: 1000 } },
-        create: { userId: USER_ID, itemId: scroll.id, level: 0, quantity: 1000 },
+        create: { userId: USER_ID, itemId: scroll.id, level: 0, quantity: 1000, origin: 'EARNED', acquisition: 'UNKNOWN' },
       });
       console.log('📜', scroll.name, 'x1,000');
     }

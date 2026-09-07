@@ -33,6 +33,10 @@ async function main() {
         itemId: item.id,
         quantity: AMOUNT,
         level: 0,
+        // Geliştirici aleti — köken AÇIKÇA yazılır; şema varsayılanına
+        // bırakılan alan bir karar değil bir kazadır.
+        origin: 'EARNED',
+        acquisition: 'UNKNOWN',
       },
       update: {
         quantity: { increment: AMOUNT },

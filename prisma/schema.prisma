@@ -394,6 +394,17 @@ model UserItem {
   /// nakit→Gold aklama rayı doğar. Varsayılan EARNED: bilinmeyen köken
   /// oyuncunun LEHİNE yorumlanır (hak kısıtlaması kanıt ister).
   origin       String    @default("EARNED")
+  /// PK-doktrin-09 — bu kopyayı oyuncu KAZANDI mı (mülkiyet kanıtı).
+  /// ⚠ `origin` ile AYNI ŞEY DEĞİL, TERS YÖNLÜ İKİNCİ BİR KAFES: `origin`
+  /// karışımda EN KISITLAYICI olana kapanır (para güvenliği), `acquisition`
+  /// EN GÜÇLÜ KAZANIMA (mülkiyet kanıtı). Satın alınmış ikinci kopya bir
+  /// kazanım izini ASLA silmez; iz yalnız YUKARI doğru hareket eder.
+  /// `UNKNOWN` bir eksiklik değil bir dürüstlüktür — rozet BASMAZ.
+  /// Sözlük + çökme kuralı: src/features/user/item/kazanim.ts
+  acquisition  String    @default("UNKNOWN")
+  /// Oyuncuya gösterilen köken etiketi ("Sezon 3 · Rütbe 12"). `UNKNOWN`
+  /// izde GÖSTERİLMEZ — bilinmeyen kökeni etiketlemek uydurmanın kibar hâli.
+  sourceLabel  String?
   level        Int       @default(0)
   /// Veteran yaldızlama (Ryu Etkisi) — item TAKILIYKEN tamamlanan Omegatsu
   /// chain sayısı. Kozmetik-only; SATIN ALINAMAZ, yalnız kullanımla birikir.
@@ -413,6 +424,7 @@ model UserItem {
 
   @@unique([userId, itemId, level], name: "user_item_unique_user_item")
   @@index([userId, itemId], map: "idx_useritem_user_item")
+  @@index([userId, acquisition], map: "idx_useritem_acquisition_earned")
 }
 
 model UserItemEquipment {

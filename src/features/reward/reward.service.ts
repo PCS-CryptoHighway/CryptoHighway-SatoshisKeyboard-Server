@@ -39,8 +39,11 @@ export const grantReward = async (tx: Prisma.TransactionClient, userId: string, 
       );
     } else if (reward.type === 'GOLD' || reward.type === 'ITEM') {
       const code = reward.type === 'ITEM' ? reward.itemCode : reward.type;
+      // ⚠ Genel ödül geçidi — kazanımın CİNSİ burada bilinmiyor (para
+      // birimi de nesne de buradan akıyor). Uydurmak yerine `UNKNOWN`.
       await addUserItemByCode(
         tx, userId, code, reward.quantity ?? reward.amount ?? 1, 0, 'EARNED',
+        'UNKNOWN',
       );
     }
   }

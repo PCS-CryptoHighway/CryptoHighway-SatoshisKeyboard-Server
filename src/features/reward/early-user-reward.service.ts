@@ -251,10 +251,15 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
       //    minimum viable grant olarak durur.
       await addUserItemByCode(
         tx, user.id, 'GOLD', EARLY_USER_REWARD_GOLD.toNumber(), 0, 'EARNED',
+        'UNKNOWN',
       );
       let keyboardUserItemId: string | null = null;
       for (const itemCode of EARLY_USER_REWARD_ITEMS) {
-        const granted = await addUserItemByCode(tx, user.id, itemCode, 1, 0, 'EARNED');
+        // İLK 10.000 OYUNCU ödülü — bir ETKİNLİK kazanımıdır ve rozet
+        // HAK EDER: oyuncu erken geldi, bu geri alınamaz bir gerçektir.
+        const granted = await addUserItemByCode(
+          tx, user.id, itemCode, 1, 0, 'EARNED', 'EARNED_EVENT', 'İlk 10.000 oyuncu',
+        );
         if (itemCode === 'KEYBOARD') keyboardUserItemId = granted.id;
       }
 

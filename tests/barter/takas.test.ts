@@ -83,7 +83,7 @@ async function ver(
   origin: 'EARNED' | 'PURCHASE' = 'EARNED',
 ): Promise<string> {
   const ui = await prisma.$transaction(tx =>
-    addUserItemByCode(tx as never, userId, kod, adet, 0, origin),
+    addUserItemByCode(tx as never, userId, kod, adet, 0, origin, 'UNKNOWN'),
   );
   return ui.id;
 }
