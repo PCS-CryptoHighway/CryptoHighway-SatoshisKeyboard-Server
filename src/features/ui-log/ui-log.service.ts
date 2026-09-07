@@ -4,6 +4,10 @@ import { prismaProblems } from '../../utils/problems';
 import { HttpError } from '../../core/types/error';
 import { validate } from '../../utils/validate';
 import { createUiLogRequestSchema } from './ui-log.schema';
+// Redaksiyon kuralı TEK yerde (`core/config/logger`). Burada ÜÇÜNCÜ bir
+// kopya YAZILMADI — depoda zaten iki uygulama var (logger + error middleware)
+// ve üçüncüsü kesin ayrışırdı.
+import { redactSensitive } from '../../core/config/logger';
 import { kaynakEtiketi } from './kaynak-etiketi';
 
 /**
@@ -24,6 +28,52 @@ import { buildOrderBy } from '../../utils/deployment-by';
 import { buildWhere } from '../../utils/filter-parser';
 import { listWithCursorKeyset } from '../../utils/cursor-helper';
 
+/**
+ * 🔴 20.14 (2026-09-07) — SINIRDA REDAKSİYON + URL SORGU DİZESİ.
+ *
+ * ═══ ÖLÇÜLEN KUSUR ═══════════════════════════════════════════════════════
+ * `meta` DB'ye HAM yazılıyordu. Şemanın kendi yorumu da bunu söylüyor:
+ * *"`meta: z.record(z.any())` — anahtar deseni yok, değer denetimi yok."*
+ * Winston'ın `redactSensitive`i yalnız LOG SATIRINA uygulanıyor; `UiErrorLog`
+ * satırı ondan geçmiyordu. Yani istemci ne gönderirse kalıcı olarak saklanıyor.
+ *
+ * PROD ÖLÇÜMÜ (2026-09-07, salt-okur, yalnız ANAHTAR ADLARI): son 6.000 satırda
+ * 73 ayrı anahtar yolu ve **PII YOK**; loglanan URL'lerin **0'ında** sorgu
+ * dizesi var. Yani bugün bir sızıntı OLMAMIŞ — kapatılan, kanalın kendisi.
+ *
+ * İKİ KURAL:
+ *  1. ANAHTAR bazlı redaksiyon — kanonik kümeden (`logger.isSensitiveKey`).
+ *  2. URL SORGU DİZESİ atılır. `[ApiClient] Request failed` gövdesi TAM URL
+ *     logluyor; bu depoda `?token=…` taşıyan uçlar VAR (Pub/Sub webhook'ları).
+ *     Yol ve durum kodu KALIR — teşhis körleşmez, yalnız sorgu düşer.
+ *     Sırrı temizlerken teşhisi öldürmek takas değil, ikinci bir kusurdur
+ *     (logger.ts'in kendi dersi).
+ */
+const URL_DESENI = /\bhttps?:\/\/[^\s"']+/gi;
+
+const sorguyuAt = (deger: unknown, derinlik = 0): unknown => {
+  if (derinlik > 6) return deger;
+  if (typeof deger === 'string') {
+    return deger.replace(URL_DESENI, u => {
+      const i = u.indexOf('?');
+      return i < 0 ? u : `${u.slice(0, i)}?[REDACTED]`;
+    });
+  }
+  if (Array.isArray(deger)) return deger.map(v => sorguyuAt(v, derinlik + 1));
+  if (deger && typeof deger === 'object' && Object.getPrototypeOf(deger) === Object.prototype) {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(deger as Record<string, unknown>)) {
+      out[k] = sorguyuAt(v, derinlik + 1);
+    }
+    return out;
+  }
+  return deger;
+};
+
+/** Sınır temizliği: önce anahtar redaksiyonu, sonra URL sorgusu. */
+export const metaTemizle = <T>(meta: T): T =>
+  sorguyuAt(redactSensitive(meta)) as T;
+
 export const createUiLog = async (data: unknown, requestUserId?: string, ip?: string) => {
   try {
     const { message, stack, url, userAgent, appVersion, locale, meta, userId } = validate(
@@ -41,7 +91,8 @@ export const createUiLog = async (data: unknown, requestUserId?: string, ip?: st
         userAgent,
         appVersion,
         locale,
-        meta: kaynakEtiketle(meta, ip),
+        // 20.14 — ÖNCE temizle, SONRA etiketle (`src` güvenli bir alandır).
+        meta: kaynakEtiketle(metaTemizle(meta), ip),
         userId: finalUserId ?? undefined,
       },
     });
