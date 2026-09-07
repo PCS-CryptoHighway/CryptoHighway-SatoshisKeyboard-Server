@@ -28,6 +28,19 @@ export interface UserItemListView {
    * `include`u `select`e çeviren birinin alanı sessizce düşürmesidir.
    */
   origin?: string;
+  /**
+   * KAZANIM İZİ — `UNKNOWN` | `PURCHASED_CASH` | `GRANT_SUB` |
+   * `PURCHASED_GOLD` | `EARNED_EVENT` | `EARNED_DROP` | `EARNED_RANK`
+   * (PK-doktrin-09). Rozet YALNIZ `EARNED_*` izde basılır.
+   *
+   * ⚠ `origin`in İKİZİ DEĞİL, TERS YÖNLÜ ikinci bir kafes: `origin`
+   * "satılabilir mi" (para güvenliği, karışımda EN KISITLAYICI yapışır),
+   * bu "kazanıldı mı" (mülkiyet kanıtı, EN GÜÇLÜ KAZANIM yapışır).
+   * Sözlük ve çökme kuralı: `./kazanim.ts`.
+   */
+  acquisition?: string;
+  /** Rozetin altındaki satır ("Sezon 3 · Rütbe 12"). `UNKNOWN` izde YOK. */
+  sourceLabel?: string | null;
 }
 
 export interface UserItemDetailView extends UserItemListView {

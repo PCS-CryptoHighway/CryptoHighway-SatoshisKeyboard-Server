@@ -96,6 +96,25 @@ export async function getUserItems(req: ListItemRequest, userId: string, locale?
          * istemcinin bildiği şey bir iddiadır, kapı değil).
          */
         origin: userItem.origin,
+        /**
+         * 🔴 KAZANIM İZİ İSTEMCİYE GÖNDERİLİR (PK-doktrin-09, 2026-09-07).
+         *
+         * Kalemin şikâyeti şuydu: *"kazanılmış ile satın alınmış parça
+         * ekranda BİREBİR AYNI görünüyor"*. Satıra bir kolon eklemek o
+         * şikâyeti KAPATMAZ — kolon varsa ama API göndermiyorsa oyuncu için
+         * hiçbir şey değişmez ([[feedback_var_olmak_anlamli_degil]]: bir
+         * alanın VAR OLMASI anlamlı olması değildir).
+         *
+         * `acquisition` ROZETİ belirler: yalnız `EARNED_*` rozet basar,
+         * `UNKNOWN` BASMAZ (göçte kanıt uydurulmadı). `sourceLabel` rozetin
+         * ALTINDAKİ satırdır ("Sezon 3 · Rütbe 12").
+         *
+         * ⚠ `origin`in İKİZİ DEĞİL: o "satılabilir mi" (para güvenliği), bu
+         *   "kazanıldı mı" (mülkiyet kanıtı) — ZIT YÖNLÜ iki kafes.
+         *   Sözlük ve çökme kuralı: `./kazanim.ts`.
+         */
+        acquisition: userItem.acquisition,
+        sourceLabel: userItem.sourceLabel,
       }),
     });
 
@@ -190,6 +209,12 @@ export const getUserItemById = async (
         itemId: true,
         quantity: true,
         level: true,
+        // KÖKEN ALANLARI — `select` onları taşımazsa detay ucu KÖR kalır ve
+        // liste ile detay AYNI nesne için FARKLI şey söyler
+        // ([[feedback_ikiz_ekran]]). Dar `select` bu körlüğün TAM sebebiydi.
+        origin: true,
+        acquisition: true,
+        sourceLabel: true,
         item: {
           select: {
             id: true,
@@ -257,6 +282,17 @@ export const getUserItemById = async (
       game: userItem.item.game?.name,
       category: userItem.item.category?.name,
       metadata: userItem.item.metadata,
+      /**
+       * 🔴 İKİZ EKRAN — DETAY UCU KÖR KALMIŞTI (2026-09-07 ölçümü).
+       * `origin` LİSTE ucuna 2026-08-27'de eklendi ("oyuncu kuralı ancak
+       * ÇARPINCA öğreniyor") ama DETAY ucu onu hiç taşımadı: aynı nesneye
+       * listeden bakınca köken görünüyor, detayına girince KAYBOLUYORDU.
+       * Tek yerde kapatılan kusur İKİZİNDE yaşar
+       * ([[feedback_ikiz_ekran]]) — üç alan da her iki detay ucuna konuldu.
+       */
+      origin: userItem.origin,
+      acquisition: userItem.acquisition,
+      sourceLabel: userItem.sourceLabel,
     };
 
     // S-06 — içerik i18n (tek satır dizi; EN yolunda sıfır sorgu).
@@ -296,6 +332,12 @@ export const getUserItemByItemId = async (
         itemId: true,
         quantity: true,
         level: true,
+        // KÖKEN ALANLARI — `select` onları taşımazsa detay ucu KÖR kalır ve
+        // liste ile detay AYNI nesne için FARKLI şey söyler
+        // ([[feedback_ikiz_ekran]]). Dar `select` bu körlüğün TAM sebebiydi.
+        origin: true,
+        acquisition: true,
+        sourceLabel: true,
         item: {
           select: {
             id: true,
@@ -363,6 +405,10 @@ export const getUserItemByItemId = async (
       game: userItem.item.game?.name,
       category: userItem.item.category?.name,
       metadata: userItem.item.metadata,
+      // İKİZİN İKİZİ — gerekçe yukarıdaki `getUserItemById` başlığında.
+      origin: userItem.origin,
+      acquisition: userItem.acquisition,
+      sourceLabel: userItem.sourceLabel,
     };
 
     logger.info('userItem.getByItemId.success', { userId, itemId, userItemId: userItem.id });

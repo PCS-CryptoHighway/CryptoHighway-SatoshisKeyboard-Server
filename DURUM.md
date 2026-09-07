@@ -78,6 +78,25 @@ Nöbet kapsamı ELLE yazmıyor, DESENDEN türetiyor: dengeli parantezle gövde o
 NUMUNESİ** ile kendi körlüğünü sınar · ve **kapsamını İLAN EDER** (`src/` +
 `scripts/`, `_bayat` muaf). Kapsamını ilan etmeyen nöbet, uyardığı hataya düşer.
 
+### ✅ motor:koken-ikiz-ekran — kolon yazmak ŞİKÂYETİ KAPATMAZ
+Kalemin şikâyeti *"kazanılmış ile satın alınmış parça ekranda BİREBİR AYNI
+görünüyor"*. Satıra kolon eklemek bunu kapatmaz — **API göndermiyorsa oyuncu
+için hiçbir şey değişmez** ([[feedback_var_olmak_anlamli_degil]]).
+`acquisition` + `sourceLabel` envanter cevabına ve tip beyanına kondu.
+
+⚠ **VE ÖLÇÜM BEKLENMEDİK BİR ŞEY BULDU:** `origin` LİSTE ucuna 2026-08-27'de
+eklenmişti ama **DETAY uçları onu HİÇ taşımıyordu** — dar bir `select` alanı
+programa bile almıyordu. Aynı nesne **listede kökenini gösteriyor, detayına
+girince kaybediyordu**; kusur 11 gün ikizinde yaşamış ([[feedback_ikiz_ekran]]).
+Üç alan da **iki** detay ucuna + **iki** `select`e kondu.
+
+⚠ **MI1 DERSİ:** "dar select geri gelir" mutasyonu kırmızı verdi AMA
+`Test suite failed to run · Tests: 0 total` ile — **derleme** hatası, davranış
+değil. Derlenmeyen mutasyon kanıt DEĞİLDİR. Aynı körlük **derlenen** bir
+mutasyonla (MI1b) yeniden kuruldu ve test yakaladı. MI1'in öğrettiği ayrı ve
+gerçek: dar `select`i **derleyici** yakalıyor — tip sistemi birinci kapı.
+**MI1b/MI2/MI3 3/3, üçü de derlendi.**
+
 ### ✅ motor:scripts-tsc-kapsam-disi → KAPANDI (aynı turda, ertelenmeden)
 Sabahki imza değişikliği `scripts/` altında **5 dosyayı derlenmez** yaptı ve
 **kimse görmedi** — `typecheck:scripts` varsayılan kapıda koşmuyordu.

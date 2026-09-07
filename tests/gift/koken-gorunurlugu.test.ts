@@ -21,7 +21,12 @@
 import prisma from '../../src/core/config/db';
 import { resetDatabase } from '../utils/resetDatabase';
 import { seed } from '../seed/seed.start';
-import { addUserItemByCode, getUserItems } from '../../src/features/user/item/user.item.service';
+import {
+  addUserItemByCode,
+  getUserItemById,
+  getUserItemByItemId,
+  getUserItems,
+} from '../../src/features/user/item/user.item.service';
 
 let a = '';
 const KOD = 'TEST_KOKEN_ITEM';
@@ -92,5 +97,72 @@ describe('köken görünürlüğü — oyuncu duvara çarpmadan görsün', () =>
     const govde = tip.match(/interface UserItemListView \{[\s\S]*?\n\}/);
     expect(govde).not.toBeNull();
     expect(govde![0]).toMatch(/^\s*origin\?: string;/m);
+  });
+
+  /**
+   * 🔴 İKİZ EKRAN — 2026-09-07'de ölçüldü ve AÇIKTI.
+   *
+   * Yukarıdaki testler LİSTE ucunu çiviliyordu. Ama aynı nesnenin DETAY ucu
+   * (`getUserItemById` · `getUserItemByItemId`) `origin`i HİÇ taşımıyordu:
+   * dar bir `select` onu programa bile almıyordu. Yani listede görünen köken,
+   * detayına girince KAYBOLUYORDU — bir yerde kapatılan kusur ikizinde
+   * yaşamaya devam etmişti ([[feedback_ikiz_ekran]]).
+   *
+   * ⚠ Ve testin şekli önemli: TEK kalemle sınasaydım, alan sabit dönse bile
+   * geçerdi. İKİ kalem, İKİ farklı köken ve İKİ farklı kazanım izi ile
+   * sınanıyor — donmuş bir sabit, doğru cevapla aynı şekle sahiptir
+   * ([[feedback_vakum_basari]]).
+   */
+  describe('İKİZ EKRAN — detay ucu da köken taşır', () => {
+    it('🔴 `getUserItemById` üç alanı da döndürür', async () => {
+      const kazanilan = await prisma.$transaction(tx =>
+        addUserItemByCode(tx as never, a, KOD, 1, 0, 'EARNED', 'EARNED_RANK', 'Sezon 3'),
+      );
+      const satin = await prisma.$transaction(tx =>
+        addUserItemByCode(tx as never, a, KOD, 1, 1, 'PURCHASE', 'PURCHASED_CASH', 'Mağaza'),
+      );
+
+      const kd = await getUserItemById(prisma, kazanilan.id);
+      expect(kd.origin).toBe('EARNED');
+      expect(kd.acquisition).toBe('EARNED_RANK');
+      expect(kd.sourceLabel).toBe('Sezon 3');
+
+      const sd = await getUserItemById(prisma, satin.id);
+      expect(sd.origin).toBe('PURCHASE');
+      expect(sd.acquisition).toBe('PURCHASED_CASH');
+      // İki satır AYRIŞIYOR — donmuş sabit değil.
+      expect(kd.acquisition).not.toBe(sd.acquisition);
+    });
+
+    it('🔴 `getUserItemByItemId` (ikizin ikizi) de taşır', async () => {
+      const satir = await prisma.$transaction(tx =>
+        addUserItemByCode(tx as never, a, KOD, 1, 0, 'EARNED', 'EARNED_DROP', 'LFA düşüşü'),
+      );
+      const d = await getUserItemByItemId(prisma, a, satir.itemId, 0);
+      expect(d.origin).toBe('EARNED');
+      expect(d.acquisition).toBe('EARNED_DROP');
+      expect(d.sourceLabel).toBe('LFA düşüşü');
+    });
+
+    it('🔴 LİSTE ile DETAY aynı nesne için AYNI şeyi söyler', async () => {
+      // Ayrışma bu testin TEK konusu: iki uç aynı satırı farklı anlatırsa
+      // hangisinin doğru olduğunu oyuncu bilemez.
+      const satir = await prisma.$transaction(tx =>
+        addUserItemByCode(tx as never, a, KOD, 1, 0, 'PURCHASE', 'GRANT_SUB', 'Abonelik'),
+      );
+      const sayfa = await getUserItems({ query: { limit: 50 } } as never, a);
+      const listeSatiri = (sayfa as {
+        data: Array<{ id: string; origin?: string; acquisition?: string; sourceLabel?: string | null }>;
+      }).data.find(r => r.id === satir.id);
+      const detay = await getUserItemById(prisma, satir.id);
+
+      expect(listeSatiri).toBeDefined();
+      expect(listeSatiri!.origin).toBe(detay.origin);
+      expect(listeSatiri!.acquisition).toBe(detay.acquisition);
+      expect(listeSatiri!.sourceLabel).toBe(detay.sourceLabel);
+      // Ve gerçekten DOLU — iki `undefined` de birbirine eşittir
+      // (boş kümede her iddia doğrudur).
+      expect(detay.acquisition).toBe('GRANT_SUB');
+    });
   });
 });
