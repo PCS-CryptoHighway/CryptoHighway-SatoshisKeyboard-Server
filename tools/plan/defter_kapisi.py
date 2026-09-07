@@ -15,6 +15,9 @@ teknik olarak geri döner — yalnız bu kez suçlu bir script olur.
   K4 BAĞ CIRCIRI `indekse bağlı` oranı düşemez (`defter-circir.json` mandalı).
   K5 DENGE       oyuncu-görünür / atölye oranı — atölyeye kaçış ölçülür.
   K6 VAKUM       kural kümelerinin kendisi boşaltılmış mı; ve defter boş mu.
+  K8 KAPI ALANI   `kapi` taşıyan açık kalem sayısı DÜŞEMEZ — bu alan bugün
+                 İKİ KEZ sessizce düşmüş bulundu (piksel-plani ve
+                 kapi-dogrulama); düşerse hayalet süzgeci körleşir.
   K7 YETİM HÜKÜM her hüküm bir kaleme ÇARPMIŞ mı — çarpmayan karar
                  KAYBOLMUŞ karardır (eskiden `continue` ile sessizce
                  düşüyordu ve yorumu bunu meşru gösteriyordu).
@@ -35,6 +38,7 @@ MUTASYON KANITI (`defter_kapisi_mutasyon.py`):
   MD6 defter tamamen boşaltılır            → 🔴 K6
   MD7 hükme uydurma bir kimlik yazılır     → 🔴 K7
   MD7b hükme uydurma `motor:` kimlik        → ✅ (meşru: motor kendi işini yazar)
+  MD9 bir kaynağın `kapi` alanı ingest'ten düşürülür → 🔴 K8
   MD8 `MOTOR_ONEKI` boşaltılır (herkes muaf)→ 🔴 K4 MUAFİYET SIZDI + ŞİŞTİ
 """
 import argparse, json, os, subprocess, sys
@@ -162,9 +166,12 @@ def main():
     if CIRCIR.exists():
         taban = json.loads(CIRCIR.read_text(encoding="utf-8"))
     if a.mandalla:
+        kapili_simdi = sum(1 for k in isler
+                           if k["durum"] == "ACIK" and (k.get("kapi") or "").strip())
         yeni = {"bag": max(taban.get("bag", 0), round(oran_bag, 4)),
                 "denge": max(taban.get("denge", 0), round(oran_denge, 4)),
                 "satir": max(taban.get("satir", 0), len(kayitlar)),
+                "kapili": max(taban.get("kapili", 0), kapili_simdi),
                 "not": "MANDAL: yalnız yükselir. Düşürmek bir KUSURDUR, bir ayar değil."}
         CIRCIR.write_text(json.dumps(yeni, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"🔩 MANDAL → bağ {yeni['bag']:.4f} · denge {yeni['denge']:.4f} · "
@@ -180,6 +187,26 @@ def main():
         if oran_denge < taban.get("denge", 0) - 0.02:
             hata.append(f"K5 DENGE: oyuncu-görünür oranı {oran_denge:.4f} < "
                         f"taban {taban['denge']:.4f} — atölyeye kayış")
+
+    # ── K8 · KAPI ALANI CIRCIRI ───────────────────────────────────────────
+    # 🔴 BU KAPI İKİ KEZ ISIRDIKTAN SONRA DOĞDU (aynı gün):
+    #   · `piksel-plani` kolu `kapi`yi hiç almıyordu → süzgeç okuyacak veriyi
+    #     defterde BULAMIYORDU.
+    #   · `kapi-dogrulama` kolu `onerilenKapi` + `kanit` alanlarını atıyordu →
+    #     468 kaydın kapı tarifi çöpe gidiyordu.
+    # Ölçüm: alan bağlandığında yol adı taşıyan açık kalem 71 → 478 (%1.6 →
+    # %11.1) ve hayalet-şüphelisi 60 → 460 çıktı. Yani bu alan düştüğünde
+    # süzgeç ÖLMEZ, SESSİZCE KÖRLEŞİR — en pahalı arıza türü.
+    # ⇒ Sayı yalnız YÜKSELEBİLİR; düşerse bir ingest kolu sessizce kopmuştur.
+    kapili = sum(1 for k in isler
+                 if k["durum"] == "ACIK" and (k.get("kapi") or "").strip())
+    if taban:
+        kapili_taban = taban.get("kapili", 0)
+        if kapili < kapili_taban:
+            hata.append(
+                f"K8 KAPI ALANI: `kapi` taşıyan açık kalem {kapili} < taban "
+                f"{kapili_taban} — bir ingest kolu alanı DÜŞÜRMÜŞ; hayalet "
+                "süzgeci o kaynakta körleşir (ölü değil, KÖR)")
 
     # ── K7 · YETİM HÜKÜM (kaybolmuş karar) ────────────────────────────────
     # 🔴 Bu kapı BUGÜN doğdu ve ilk kurbanı BENİM hükmümdü: `surec:hayalet-suzgeci`
@@ -217,6 +244,9 @@ def main():
           f"denge {oran_denge:.3f} (oyun {oyun} / atölye {atolye})")
     print(f"   muaf `{MOTOR_ONEKI}` kalemi: {len(motor)}  "
           "(motorun kendi işi — indekse bağlanamaz, payda DIŞI)")
+    print(f"   `kapi` taşıyan açık kalem: {kapili}"
+          f"{' (taban ' + str(taban.get('kapili')) + ')' if taban.get('kapili') else ''}"
+          "  ← hayalet süzgecinin GÖREBİLDİĞİ küme")
     return 0
 
 

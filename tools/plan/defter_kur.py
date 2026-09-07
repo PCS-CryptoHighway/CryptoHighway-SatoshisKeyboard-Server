@@ -227,7 +227,13 @@ def topla():
         kayitlar.append(kayit(
             "gerek:" + k["id"], "piksel/anayasa.json#" + k["id"], k.get("kural"),
             sinif=k.get("sinif"), siddet=k.get("tekrar"),
-            # 🔴 AYRIM: denetlenebilir DEĞİLSE bu bir ilkedir, bir iş değil.
+            # 🔴 `mevcutKapi` DURUM için okunuyordu ama METİN olarak DÜŞÜYORDU.
+            # Ölçüldü: 3742 kaydın 816'sı uzun nesir, **120'si dosya YOLU**
+            # içeriyor ("tools/numbers/…_guard.py"). O yollar deftere hiç
+            # girmediği için hayalet süzgeci bu kaynakta KÖRDÜ.
+            # ⚠ `kapi_durumu()` aynı alanı DURUM olarak okumaya devam eder —
+            #   iki okuma AYNI kaynaktan, farklı sorulara cevap veriyor.
+            kapi=(k.get("mevcutKapi") or None),
             tur="is" if k.get("denetlenebilir") else "ilke",
             durum=kapi_durumu(k.get("mevcutKapi"))))
     rapor.append(("anayasa", len(an), 3691))
@@ -235,9 +241,22 @@ def topla():
     # ── 4 · KAPI DOĞRULAMA (468) — şiddet ekseni AYRI sütunda kalır ────────
     kd = (J("piksel/kapi-dogrulama.json") or {}).get("sonuclar", [])
     for s in kd:
+        # 🔴 `kapi` ALANI DÜŞÜYORDU VE BU ÖLÇÜLDÜ (2026-09-07).
+        # Bu kaynağın 468 kaydı, kapının NE OLMASI GEREKTİĞİNİ `onerilenKapi`
+        # alanında, NEYİN ÖLÇÜLDÜĞÜNÜ `kanit` alanında taşıyor — ikisi de
+        # DOSYA YOLU dolu. Defter ikisini de almıyordu, dolayısıyla hayalet
+        # süzgeci ve bloklu-depo basamağı bu 468 kalemde KÖRDÜ.
+        # Ölçüm: açık 4299 kalemin 4173'ünün (%97,1) `kapi` alanı boştu ve
+        # 451'i TAM BU KAYNAKTANDI — yani en büyük tek boşluk buydu.
+        # ⚠ İkisi BİRLEŞTİRİLİR: `onerilenKapi` gelecekteki kapıyı, `kanit`
+        #   bugünkü kapıyı adlandırır; süzgeç "dosya diskte mi" diye sorduğu
+        #   için ikisi de geçerli adrestir.
+        kapi_metni = " · ".join(
+            x for x in (s.get("onerilenKapi"), s.get("kanit")) if x)
         kayitlar.append(kayit(
             "kapi:" + s["id"], "piksel/kapi-dogrulama.json#" + s["id"], s.get("hukum"),
             siddet=s.get("agirlik"),         # kritik/yüksek/orta/düşük — BAŞKA ÖLÇEK
+            kapi=kapi_metni or None,
             durum="YAPILDI" if s.get("dogrulandi") else "ACIK"))
     rapor.append(("kapi-dogrulama", len(kd), 468))
 
@@ -283,8 +302,13 @@ def topla():
     # ── 7 · DERİNLİK (228) · YÜZEYLER (131) · RYU (22) · İÇERİK (16) ───────
     dh = J("piksel/derinlik-ham.json") or []
     for i, d in enumerate(dh):
+        # `dosya` zaten METİN olarak geçiyordu ama `kapi` boş kalıyordu;
+        # süzgeç `kapi`ye bakar, dolayısıyla 228 kaydın hepsi görünmezdi.
+        # Aynı değer İKİ alana yazılır çünkü iki AYRI soruya cevap veriyor:
+        # `metin` "bu kalem ne", `kapi` "hangi dosya".
         kayitlar.append(kayit(f"derinlik:{i}", f"piksel/derinlik-ham.json#[{i}]",
-                              d.get("dosya"), sinif="gorsel"))
+                              d.get("dosya"), sinif="gorsel",
+                              kapi=(d.get("dosya") or None)))
     rapor.append(("derinlik", len(dh), 228))
 
     yz = (J("piksel/yuzeyler.json") or {}).get("yuzeyler", [])

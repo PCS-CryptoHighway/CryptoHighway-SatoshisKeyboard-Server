@@ -32,6 +32,59 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **süzgeç DAR değildi, KÖRDÜ — %97,1'in kapı alanı boştu**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · **telefon/build 315
+(`0c`)** — RDL mandalı VE piksel farkı ölçümü buna bağlı · koç sesi · 25 ekran.
+
+### 🔴 motor:kapi-alani-ingest — AYNI SORUYU ÜÇÜNCÜ KEZ SORDUM
+
+Demetler üst üste 5/5 bayat gelince kalemlere değil **kendi aletime** baktım.
+Ölçüm: açık **4299** kalemin **4173'ünün (%97,1)** `kapi` alanı **BOŞTU**.
+Süzgeç DAR değildi — bakacağı veri **HİÇ YOKTU**.
+
+Boşluğun kaynak dağılımı: gerek 1924 · pnueli 626 · **kapi 451** · env 438 ·
+indeks 290 · derinlik 228. `kapi:` kaynağının KENDİ alanının boş olması
+ŞÜPHELİYDİ ve öyle çıktı: `kapi-dogrulama.json` her kayıtta **`onerilenKapi`**
+(kapı NE OLMALI) ve **`kanit`** (bugün NE ölçüldü) taşıyor — ikisi de dosya
+yolu dolu — ve `defter_kur.py` **İKİSİNİ DE ATIYORDU.**
+⚠ **Bu bugün İKİNCİ KEZ**: sabah `piksel-plani` kolunda aynı alan düşüyordu.
+
+⇒ ÜÇ KOL bağlandı: `kapi-dogrulama` (onerilenKapi + kanit) · `anayasa`
+(`mevcutKapi` — DURUM için okunuyordu, METİN olarak düşüyordu; 3742 kaydın
+816'sı uzun nesir, **120'si yol** içeriyor) · `derinlik` (`dosya` metinde vardı,
+`kapi`de yoktu).
+
+**ÖLÇÜLEN SONUÇ:** yol adı taşıyan açık kalem **71 → 478** (%1,6 → **%11,1**) ·
+hayalet-şüphelisi **60 → 460** · `kapi` taşıyan açık kalem **2729**.
+
+⇒ **DESEN KAPATILDI — K8:** `kapi` taşıyan açık kalem sayısı DÜŞEMEZ. Bu alan
+bugün İKİ KEZ sessizce düştü; düştüğünde süzgeç **ÖLMEZ, SESSİZCE KÖRLEŞİR** —
+en pahalı arıza türü, çünkü **yeşil kalır**.
+**MD9-MD11 3/3 KIRMIZI** (üç ingest kolu ayrı ayrı düşürüldü, K8 üçünü de
+yakaladı) · `sirada_test` 10/10 · defter taraması **0,02 sn**.
+
+### DÖRT KALEM BAYAT — kanıtları bu turda YAŞANDI
+**16.5** nöbet keşfi mekanik (168=168, kayıp iki nöbet listede) · strings_doctor
+koşucuda · `testflight.sh` KAPI 0/3 **build 315'te koştu** · `.git/hooks/pre-push`
+VERSİYONLU sembolik bağ ve **bugün beni İKİ KEZ REDDETTİ**.
+**19.3** taksonomi ZORLAYICI: `analytics.route.ts:147` zod `.refine` → listede
+olmayan ad **400**; `LEGACY_EVENTS` sahadaki eski build'i 202'de tutuyor.
+**19.9** = PK-guvenlik-02'nin indeks yüzü, **bu turda ben kapattım**.
+**20.6** `funnel-report.ts:144` komşu-adım düşüşünü basıyor; gerekçesi yazılı:
+*"en büyük sızıntı TOPLAM yüzdeden değil, KOMŞU iki adım arasındaki farktan"*.
+
+### 🔑 17.2 → PARK-READER: ARAÇ VAR, ÖLÇÜM KOŞULAMIYOR
+`piksel-diff.py` üç iOS kökünde de VAR — ama aracın VARLIĞI ölçümün YAPILDIĞI
+anlamına gelmez. Piksel farkı **simülatör karesi** ister; bugün ne taze kare var
+ne kareyi üretecek cihaz. **Kare çekmeden "fark sıfır" demek uydurmak olurdu.**
+
+### Kapılar
+`defter 10605 · 87 hüküm · YETİM 0 · kapi taşıyan 2729 (taban)` · `sirada_test 10/10`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **mağaza metninin NE DEDİĞİNE bakan nöbet YOKTU**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

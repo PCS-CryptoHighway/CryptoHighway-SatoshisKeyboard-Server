@@ -5,6 +5,47 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · Süzgeç dar değilmiş — veri deftere hiç girmiyormuş
+
+### Aynı soruyu üçüncü kez sordum
+
+Demetler üst üste "zaten yapılmış" çıkıyordu. Üçüncüsünde artık kalemlere
+değil **kendi aletime** baktım: *"neden görmüyor?"*
+
+Cevap acıydı ve sayıydı: açık 4299 kalemin **4173'ünün (%97,1)** kapı tarifi
+alanı **boştu**. Süzgecim dar değildi — bakacağı veri **hiç yoktu**.
+
+### Ve boşluğun en büyük parçası bir ingest hatasıydı
+
+Kapı doğrulama kaynağı 468 kaydın her birinde iki alan taşıyor: kapının **ne
+olması gerektiği** ve bugün **ne ölçüldüğü** — ikisi de dosya yolu dolu. Defteri
+kuran kod **ikisini de atıyordu.**
+
+Bu bugün **ikinci kez**: sabah da başka bir kaynakta aynı alan düşüyordu.
+
+Üç kolu birden bağladım. Sonuç ölçüldü:
+
+| | önce | sonra |
+|---|---:|---:|
+| Dosya adı taşıyan açık kalem | 71 | **478** |
+| Süzgecin yakaladığı "zaten yapılmış" | 60 | **460** |
+
+### Deseni kapattım
+
+Bu alan bugün iki kez sessizce düştü. Düştüğünde süzgeç **ölmüyor, körleşiyor**
+— ve yeşil kalıyor. En pahalı arıza türü bu. Artık sayı düşerse kapı kırmızı
+yanıyor, ve üç ingest kolunun her birini ayrı ayrı bozarak sınadım.
+
+### Bu turun beş kalemi
+CI/kanca (bugün beni **iki kez reddetti** — yaşanmış kanıt) · analytics
+taksonomisi (listede olmayan ad 400 alıyor) · zorla-güncelleme kolu (bugün ben
+kapattım) · huni adım düşüşü (komşu adımlar arası fark basılıyor) — dördü bayat.
+
+Beşincisi **sende**: piksel farkı ölçümü aracı var ama **kare çekmek için
+telefon gerekiyor**. Kare çekmeden "fark sıfır" demek uydurmak olurdu.
+
+---
+
 ## 2026-09-07 · Mağaza metnimizin NE DEDİĞİNE bakan hiçbir nöbet yoktu
 
 ### İnceleme açıkken kör bir nokta
