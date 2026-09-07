@@ -32,6 +32,56 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **dil ailesi 4/6 kapandı · TestFlight 314**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+→ **PK-dil-03 sıradaki turun İLK kalemi** (bu turda ölçülmedi, dürüstçe açık).
+🔑 READER'DA: (a) `READER_RUNBOOK.md` **0. madde** — Apple'a durum sorusu ·
+(b) **KOÇ SESİ ÇEVRİLSİN Mİ** — aşağıdaki karar, veto/onay senin.
+
+### 🚀 TestFlight 314 · sıra korundu
+`device-deploy.sh` → build 314 TELEFONDA (`cihaz-kurulum.txt`) → `altool`
+yükleme "No errors uploading archive". `build_borcu_guard` yeşil:
+*"sıra tamam — build 314 telefona da kurulmuş (TALEP-57)"*.
+
+### PK-dil-05 — ikiz ekran tek dile indi (iOS `acfe6e7b`)
+`HeaderView:76-77` üç HAM literal · ikizi `TopNavigatorBar` anahtar kullanıyordu
+⇒ Türk oyuncu üst barda **"ÇEVRİMDIŞI • BAĞLANIYOR"**, hemen altında
+**"RECONNECTING"** görüyordu. Üç anahtar eklendi.
+🔴 **COPY KARARI:** `LINKING` ile `RECONNECTING` TR'de **çökertilmedi** —
+kodun kendi C-02 yorumu ikisini AYRI durum sayıyor ve *"ikisi de yalan"* diyor.
+**linking → EŞLENİYOR · reconnecting → BAĞLANIYOR** (ikizle birebir).
+Genişlik ölçüldü: TR 12 kar. ≈ EN 12 kar., kayma riski ARTMADI.
+**MI1-MI4 4/4 KIRMIZI.**
+
+### PK-dil-04 — görünürlük kapandı, ÇEVİRİ KARARI READER'A
+`strings_doctor`ın 19 sınıfının HİÇBİRİ Swift `[String]` literallerine
+bakmıyordu; `koc_dili_guard` havuzları adıyla tanıyor ama yalnız BELİRLİ yasak
+cümleleri arıyor ⇒ **yeni bir havuz eklenirse hiçbir şey görmez.**
+`tools/i18n/dizi_nesri_sayimi.py` → taban **49 nesir / 10 dizi**, ARTAMAZ.
+**KÖRLÜK ÇAPASI:** altı koç havuzu HER KOŞUDA görünmeli; biri görünmezse
+*"0 kusur"* bir başarı değil bir KÖRLÜKTÜR → kırmızı. **MD1-MD4 4/4 KIRMIZI.**
+
+🔴 **ÇEVİRMEDİM — ve bu bir SKILL kararıdır, Reader'ın vetosuna açık:**
+koç havuzu USTANIN SESİDİR ve ÜÇ mühürlü karar taşıyor (K4 ikiz 8 dizeyi
+SİLDİ · V10 talimat cümlelerini çıkardı · V27 kural-kitabı biçimini çıkardı).
+Bu ses oyunun tezinin kendisiyle aynı sınıfta — anayasa *"It is going to hurt
+more"*u İNGİLİZCE alıntılıyor; aynı sınıfın öteki üyeleri (THE CONVERGENCE ·
+THE CHRONICLE · IT HURTS MORE.) `cevirisiz_kopya_guard`ta da MEŞRU sayıldı.
+Ustanın sesini Türkçeleştirmek yerelleştirme değil **karakter kararıdır**;
+tek başına verilmez. Sessizce yapılmadı, sessizce de atlanmadı.
+
+### PK-dil-06 — BAYAT (üç yolda da kapı var)
+*"strings_doctor hiçbir yerde koşmuyor"* (2026-08-19 ölçümü) çürüdü:
+`testflight.sh` KAPI 0/3 · `device-deploy.sh` (vakum korumalı) ·
+`.git/hooks/pre-push` → `nobetler.sh` (iki vakum kapısı). Üçü de kapalı.
+
+### Kapılar
+`iOS 167/167 nöbet` · `build borcu YOK + sıra tamam (314)` · `BUILD SUCCEEDED`
+· `çevirisiz_kopya 28 = taban` · `defter kapısı temiz — hüküm 38`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **PK-dil-05 KAPANDI — ikiz ekran tek dile indi**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

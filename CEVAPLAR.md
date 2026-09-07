@@ -5,6 +5,50 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · Ustanın sesini ÇEVİRMEDİM — ve sebebini yazıyorum
+
+### 🚀 TestFlight 314 gitti · telefonunda da var
+
+Sıra bu kez atlanmadı: önce telefon, sonra TestFlight. İçinde bağlantı
+durumunun Türkçesi var.
+
+### Kalemin dediği "TR yolu yok" — doğruydu ama düzeltmedim
+
+LFA'da koçun sana seslendiği ~45 cümle var: *"lock in."* · *"i do not quit."* ·
+*"IT WILL HURT MORE."* · *"QUITTERS BUILT YOUR PATH."* Hepsi İngilizce ve
+Türkçe karşılıkları yok.
+
+**Çevirmedim.** Sebep:
+
+Bu havuz **ustanın sesi** ve üç ayrı mühürlü karar taşıyor — biri 8 satırı
+silmiş ("havuz küçüldü, kalitesi arttı"), biri emir cümlelerini çıkarmış, biri
+kural-kitabı biçimini çıkarmış. Bu ses, oyunun tezinin kendisiyle aynı sınıfta:
+anayasan **"It is going to hurt more"** cümlesini İngilizce alıntılıyor.
+
+Ustanın sesini Türkçeleştirmek bir çeviri düzeltmesi değil, **oyunun
+karakterini değiştiren bir karar.** Onu tek başıma vermem.
+
+⇒ **Karar senin.** İstersen çeviririm; istemezsen bu hâliyle mühürlerim.
+Sessizce yapmadım, sessizce de atlamadım.
+
+### Ama ölçülebilir yarısını kapattım
+
+Asıl sorun şuydu: o 45 cümle **hiçbir denetçinin göremediği** bir yerde
+duruyordu — Swift kodunun içinde düz liste olarak. Yeni bir liste eklense
+kimse görmezdi.
+
+Artık bir sayaç var: **49 cümle, 10 liste** ve bu sayı **artamaz**. Üstelik
+sayaç kendi körlüğünü de kontrol ediyor: altı koç listesini her koşuda görmek
+zorunda; birini göremezse "sorun yok" demek yerine **kırmızı yanıyor**.
+
+### Bayat çıkan kalem
+
+*"Metin denetçisi hiçbir yerde koşmuyor"* deniyordu. Ölçtüm: **üç yolda da
+koşuyor** — telefona kurarken, TestFlight'a atarken ve push öncesi. Üçünün de
+kendi vakum koruması var. Kalem 19 Ağustos tarihliydi, o günden beri kapanmış.
+
+---
+
 ## 2026-09-07 · Aynı şey iki yerde iki dilde yazıyormuş
 
 Geçen tur bu kalemi *"ölçmedim, açık bırakıyorum"* demiştim. Ölçtüm, gerçekti.
