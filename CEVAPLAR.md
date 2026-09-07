@@ -5,6 +5,38 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-08 · Ödeme metnindeki "14 gün" bir gün sessizce yalan olabilirdi
+
+### Vaat neydi
+Premium açıklaması iki dilde şunu söylüyor: **"Streak'i satın alamazsın — o
+hâlâ direksiyonda 14 gün."** Bu bir süs değil, **para karşılığı verilen bir
+söz**: ödeyen oyuncuya "yine 14 gün çalışacaksın" deniyor.
+
+O sayı sunucuda **tek bir yerde** duruyor. Biri onu 10'a ya da 21'e çekse,
+**Türkçe ve İngilizce aynı anda yalana dönerdi** — ve hiçbir kapı bakmıyordu.
+Artık bakıyor: sayı ayrışırsa **gönderim kırılır**.
+
+⚠ Metni otomatik hâle getirmedim ve sebebini yazdım: o sayı oyuna hiçbir yerden
+gelmiyor, akıtmak yeni bir sunucu alanı demek. **Bugünkü kusur "otomatik değil"
+değil, "sessizce yalan olabilir"** — kapı o sessizliği kaldırıyor.
+
+### Ve aynı ölçüm hatasını bugün ikinci kez yaptım
+Bir kapıyı çalıştırıp **"geçti"** gördüm; oysa **kırmızıydı**. Sebep: çıktıyı
+kısaltmak için kullandığım boru, kapının kendi cevabını yutuyor. Aynı tuzağa
+sabah da düşmüştüm. İkisini de yazdım — çünkü bu, ölçtüğünü sanıp ölçmemenin
+en sinsi hâli.
+
+### Sıradan çıkan üç kalem daha ölçüldü
+· Giriş ekranındaki Apple/Google eşitliği **canlı yüzeyde** doğru; geriye kalan
+  tek "borç" işaretsiz bir ölü dosyaydı, **işaretlendi**.
+· LFA banner'ı **Türkçe basıyor** (kalan tek kelime `combo` ve onu Türkçe metin
+  de çevirmiyor).
+· *"Ucuz abonelik paketi eziyor"* kalemi: kapı zaten var, dört çifti **adıyla**
+  sayıyor. **Kararım:** aboneliğin daha iyi kur vermesi bir hile değil, aylık
+  taahhüdün karşılığı — ve ekran bunu gizlemiyor, bölümler ayrı etiketli.
+
+---
+
 ## 2026-09-08 · İki sayının tutması, doğrulama değilmiş
 
 ### Kendi hatam — ve nasıl yakaladığım

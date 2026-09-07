@@ -78,6 +78,38 @@ Nöbet kapsamı ELLE yazmıyor, DESENDEN türetiyor: dengeli parantezle gövde o
 NUMUNESİ** ile kendi körlüğünü sınar · ve **kapsamını İLAN EDER** (`src/` +
 `scripts/`, `_bayat` muaf). Kapsamını ilan etmeyen nöbet, uyardığı hataya düşer.
 
+### 🔴 pk:PK-ekonomi-09 — "14 gün" vaadi İKİ DİLDE sessizce yalana dönebilirdi
+Premium açıklaması **parayla ilgili bir olgu iddiası** taşıyor: *"streak'i satın
+alamazsın, yine 14 gün çalışacaksın."* Sayı sunucuda **tek sabitte**
+(`PAID_TIER_RECOVERY_STREAK = 14`). Sabit 10'a çekilse **EN ve TR aynı anda**
+yalana dönerdi ve **hiçbir kapı bakmıyordu**.
+
+⇒ **Çapraz-depo nöbeti**: sunucudaki sabiti **sembolle** okur (satır numarasıyla
+değil), iki tablodaki sayıyı okur, üçünü karşılaştırır.
+⚠ **Metni dinamikleştirmedim ve sebebi yazılı:** sayı istemciye hiçbir uçtan
+gelmiyor. Bugünkü kusur *"dinamik değil"* değil, ***"sessizce yalana dönebilir"***
+— kapı o sessizliği kaldırır. **MES1-MES4 4/4**, biri VAKUM (sunucu okunamazsa
+**kırmızı**, atlama yok).
+
+### ✅ pk:PK-compliance-13 — borç 1 → 0
+SIWA/Google eşitliği **canlı yüzeyde** ölçülüyor ve temiz. Ama nöbet her koşuda
+bir borç basıyordu: *"SquareButton — henüz mühürsüz."* Kardeşi 20 gün önce
+mühürlenmiş, o işaretsiz kalmış. Mührü **aynı biçimde** yazıldı (diriliş şartı
+dahil) ve **kütük satırı silindi** — mühürlü bir kalemi borç saymak sayıyı
+**sahte yükseltir**. Nöbetin kendisi bunu istedi: *"kütük satırı BAYAT, sil."*
+
+### ✅ Üç kalem daha ölçüldü
+· **PK-compliance-27** — banner **çevrili** (`DROP KİLİTLİ`); kalan tek dize
+  `combo` ve o **kanonik** (TR tablosu da çevirmiyor).
+· **PK-ekonomi-07** — kapı zaten var ve kalemin istediğinden fazlası: 4 ters
+  çift **adıyla** sayılı ve **mandallı** (7/7). **SKILL okuması:** aboneliğin
+  daha iyi kur vermesi kusur değil, yinelenen taahhüdün karşılığı — ve ekran
+  gizlemiyor (bölümler *"İLK ALIŞVERİŞ"* / *"HER AY"* ayrı etiketli).
+
+### ⚠ VE AYNI ÖLÇÜM HATASINI BUGÜN İKİNCİ KEZ YAPTIM
+Nöbeti `| tail` ile koşup **EXIT=0** gördüm — oysa kapı **kırmızıydı**. Boru
+çıkışı `tail`in kodudur. İlki `deploy-prod.sh`tı. Borusuz koştum: **EXIT=1**.
+
 ### 🔴 pk:PK-compliance-11 — oyunun EN BÜYÜK para rakamı işaretsizdi (iOS)
 Cüzdan hero'su en büyük para rakamını basıyor ve **hiçbir simüle işareti**
 taşımıyordu; otorite nöbeti onu "açık borç" listesinde **adıyla** sayıyordu.
