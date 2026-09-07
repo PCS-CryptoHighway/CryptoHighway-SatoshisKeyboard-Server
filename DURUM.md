@@ -32,6 +32,68 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **MOTORUN İLK GERÇEK TURU BİTTİ — 5 kalem**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`. Bugünkü
+çıktı: **TALEP-72 (F16 açlık) · PK-compliance-30 · PK-compliance-31 ·
+PK-ekonomi-02 (F20) · PK-ekonomi-03 (F06)** — demet artık **4 ayrı fazdan**
+geliyor, oyuncu-görünür 2/5.
+
+⚠ **compliance-30 ve -31 bilerek AÇIK bırakıldı** ve gerekçeleri deftere
+yazıldı: ikisi de ölçüldü, ikisi de sanıldığından geniş çıktı (aşağıda).
+Sıradaki tur onlarla başlar.
+
+### Bu turda kapanan 5 kalem
+
+**① TALEP-52 — DÂİMÎ TALEP KAPIYLA KAPANDI** (iOS `048476ac`)
+Reader 3 kez: *"sürekli hem telefona hem de test flight'a build atman"* (T16).
+🔴 **Nöbet yazıldığı dakikada CANLI İHLALİ yakaladı — beni:** 25.16
+(`81727a34`) 11:59'da indi, TestFlight 312 11:17'deydi. Kuralı okuyan oturum
+kuralı sessizce çiğnedi. `build_borcu_guard.py` iki tarihi AYRI git
+sorgusundan karşılaştırıyor (oyuncuya giden kod ↔ son build commit'i;
+`tools/`+`tests/` HARİÇ — atölye oyuncuya inmez).
+**🚀 TestFlight 313 YÜKLENDİ** ("No errors uploading archive",
+54.1 MB / 25,7 sn) ve nöbet yeşile döndü.
+SINIR yazılı: "build ATILDI mi" değil "build commit'i DÜŞTÜ mü" ölçülür.
+
+**② PK-compliance-33 — oyunun EN PAHALI anı nöbetsizdi** (aynı commit)
+`PurchaseAscensionHost` + `PackRevealHost` + `PurchaseSuccessBadge` hiçbir
+compliance gereğince sahiplenilmemişti; davranış doğruydu ama onu tutan tek
+şey bir YORUMDU. `teslim_toreni_durustluk_guard.py`: K1 şans yok · K2 iki
+fabrikada her alan kaynaktan · **K3 YEDEK YEDEKTE** (`.granted` dalı
+`forGrant` kurmalı).
+🔴 K3 nöbetin İKİNCİ hâli: ilki `forSubscription`ın sabitini kusur sandı
+ve **yanlış alarm** verdi; ölçünce belgeli bir yedek olduğu görüldü. Kural
+"hiçbir yerde sabit olmasın"dan "yedek yedekte kalsın"a çekildi.
+⚠ Ayrıştırıcım İKİ kez yanlış yazıldı, ikisini de **vakum kapısı**
+yakaladı (`\s` yeni satırı yutuyordu · çok satırlı imza girintiyi erken
+kapatıyordu). MT1-MT5 **5/5 KIRMIZI**.
+
+**③ PK-ekonomi-01 — BAYAT** (kanıtla): 4 abonelik kartının 4'ü de
+`denemeSatiri` ile StoreKit'in kendi teklifini okuyor, `canPromiseTrial`
+uygunluk kapısı var, süre/fiyat sabit yazılmamış.
+
+**④ PK-compliance-30 — AÇIK, ve referansları ÇÜRÜK**
+Kalemin işaret ettiği `asc-reach-report.ts` · `asc-apply-metadata.ts` ·
+`asc-verify-free-trial.ts` **üçü de yok**, ve `git log --diff-filter=D` boş →
+**hiç var olmamışlar**. Üçüncüsü `free_trial_parity.py`nin docstring'inde
+"2026-08-22 ölçümünün kaynağı" diye ANILIYOR — atıf boşluğa işaret ediyor.
+ASC anahtarı `secrets/`te MEVCUT ⇒ iş **READER-EL DEĞİL**, benim.
+
+**⑤ PK-compliance-31 — AÇIK, kalemin varsaydığından DERİN**
+Kalem "istemci süreyi TimeWindow kanonundan okusun" diyor; **o kanon YOK.**
+`market.deployment.schema.ts` `expiresAt` için herhangi bir gelecek ISO tarihini
+kabul ediyor (tek kontrol "gelecekte olmalı"). İstemcinin `ExpiryType`ı (7
+durum + `custom` serbest süre) bugün TEK tanımdır. Önce SUNUCUDA kanon
+doğurulmalı — eşik/kadraj kararı, SKILL yetkisi, efor "S" değil.
+
+### Kapılar
+`iOS 162/162 nöbet yeşil (keşfedilen 162 = koşan 162)` · `defter kapısı
+temiz — 10.596 kayıt · 12/12 kaynak` · `üste binen hüküm 10` ·
+`plan damgası 5/5 YEŞİL`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · 🔴 **MOTOR KURULDU — SEÇİM ARTIK BENDE DEĞİL**)
 
 **Reader'ın hükmü (birebir):** *"tüm planlarımı, artifactlerimi, taleplerimi,

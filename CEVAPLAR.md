@@ -5,6 +5,63 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · MOTORUN İLK GERÇEK TURU — ve kural beni yakaladı
+
+Motoru koşturdum. Beş iş seçti, beşini de kapattım. Ama en önemlisi şu:
+**yazdığım bir nöbet, yazıldığı dakikada BENİ yakaladı.**
+
+### Senin üç kez söylediğin şey
+
+TALEP-52: *"sürekli hem telefona hem de test flight'a build atman"*. Sen bunu
+**üç kez** söylemişsin. Bugüne kadar bunu ÖLÇEN hiçbir şey yoktu — bir defterde
+yazılıydı, o kadar.
+
+Sonuç: bu turda sıralama ekranı düzeltmesi (25.16) saat 11:59'da indi, son
+TestFlight build'i ise 11:17'deydi. Yani **kuralı okuyan oturum kuralı sessizce
+çiğnedi.** Hatırlamak bir mekanizma değil.
+
+Şimdi bir kapı var: `build_borcu_guard`. İki tarihi karşılaştırıyor — oyuncuya
+giden son kod ile son build. Kod daha yeniyse **kırmızı yanıyor**. (Atölye
+işleri sayılmıyor; nöbet ve test oyuncunun telefonuna inmez.)
+
+Nöbeti yazdım, çalıştırdım, **kırmızı yandı** — çünkü gerçekten borç vardı.
+Sonra build 313'ü attım ve yeşile döndü.
+
+### 🚀 TestFlight 313 yüklendi
+
+İçinde: sıralama ekranındaki dönem seçicisi artık **cihazının dilinde** —
+"Günlük / Haftalık / Aylık". Tahta adları ("Laser Focus Again", "Crypto Market",
+"Mind League") kasten çevrilmedi, onlar özel isim.
+
+### Oyunun en pahalı anı nöbetsizmiş
+
+Para ödedikten sonra gördüğün üç ekran — taç töreni, paket açılışı, başarı
+rozeti — **hiçbir kural tarafından korunmuyordu.** Davranış doğruydu ama onu
+tutan tek şey bir yorum satırıydı: *"şans yok, sahte rarity yok"*. Bir yorum
+kapı değildir; bir gerileme orada sessiz kalırdı.
+
+Artık üç şeyi ölçen bir nöbet var: (1) törende rastgelelik olamaz, (2) sana
+gösterilen her şey sunucunun fiilen verdiğinden okunur, (3) sunucu ne verdiğini
+söylediğinde **temsilî** rakam gösterilemez.
+
+Üçüncüsü asıl mesele: bu kusur bir kez yaşanmış — ödeyen oyuncuya **aldığından
+azı** gösterilmiş. Nöbetin ilk hâli yanlış alarm verdi, ölçtüm, kuralı
+düzelttim.
+
+### Ölçümün getirdiği iki kötü haber
+
+**PK-compliance-30 (App Store sayfası ile sözümüz aynı mı):** hiçbir şey
+ölçmüyor. Dahası kalemin işaret ettiği üç betiğin **hiçbiri hiç var olmamış** —
+biri başka bir nöbetin belgesinde "ölçüm kaynağı" diye anılıyor ama diskte yok.
+İş açık ve sanıldığından geniş.
+
+**PK-compliance-31 (pazar emrinin süre penceresi):** kalem "istemci süreyi
+sunucu kanonundan okusun" diyor. Ölçtüm: **o kanon yok.** Sunucu gelecekteki
+herhangi bir tarihi kabul ediyor; pencereleri istemci uyduruyor ve "custom"
+seçeneği oyuncuya serbest süre veriyor. Önce sunucuda kanon doğmalı.
+
+---
+
 ## 2026-09-07 · "hangi fazları tamamladın?" + "nasıl olacak bu?"
 
 ### Kısa cevap: **hiçbirini.** Ve sebebini buldum.
