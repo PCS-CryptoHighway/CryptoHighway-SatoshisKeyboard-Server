@@ -1450,3 +1450,45 @@ ilan edilen kanal e-postadır ve artık karşılanabilir; Apple uygulama içi **
 dışa aktarma istemez; ve tuş gelir yolunda değil. Kalem uydurulmuş bir aciliyetle açılmadı —
 ölçülmüş hâliyle kuyruğa (18.15) yazıldı. *Yapmamaya karar vermek de bir karardır ve gerekçesiz
 bırakılırsa yarın "unutulmuş" sanılır.*
+
+---
+
+### §3.48 — Kod kapılıydı, VERİ kapısızdı (㊼ · 0.14)
+
+Kalem *"3-coin kapsam nöbeti"* diyordu ve ben kodun dört yerinde elle yazılmış coin listelerini
+aramaya gittim. Onlar gerçekten oradaydı ve uyumlarını ölçen hiçbir şey yoktu — ama asıl bulgu
+başka bir eksende çıktı: **kapsamı genişletmek için kodu değiştirmeye gerek yoktu.**
+
+`DailyMarketOffer.coin` bir yönetim ucundan yazılıyordu ve o uç yalnız `typeof coin === 'string'`
+soruyordu. Şemanın kendi yorumu bunu **itiraf ediyordu**: *"admin picks; backend doesn't validate
+enum"*. Yani bir satır ("DOGE") oyunun günlük teklifi olur, `/daily-challenge/today` ile her
+oyuncuya gider ve o an feragat + açılış sayfası + site + App Store açıklamasının hepsi yalan olur.
+
+**Ders: bir kapsamın kod tarafını kilitlemek, veri tarafını kilitlemez.** "Bu değer nereden
+gelebilir?" sorusunun cevabı her zaman *kaynak dosyaları* değildir — yönetim uçları, seed'ler,
+göçler ve elle atılmış satırlar aynı alanı doldurur ve hiçbiri derlemeden geçmez. **Bir yorumun
+kusuru itiraf etmesi onu kapatmaz** ([[feedback_yorum_kodu_taklit_eder]]); burada yorum aylardır
+doğruyu söylüyordu ve kimse bir kapı yazmamıştı.
+
+**İkinci — hangi eksenin korunduğunu ölç, varsayma.** Ticaret yolu ZATEN kapılıydı
+(`getQuotedPrice` bilinmeyen sembolde `throw`) ⇒ oyuncu dördüncü bir coinde pozisyon açamıyordu.
+Para yolu yapısal olarak sağlamdı; delik **beyan** yolundaydı. İki ekseni ayırmadan yazsaydım
+manşet "oyuncular 4. coinde işlem yapabilir" olurdu ve bu YANLIŞ olurdu.
+
+**Üçüncü — olmamış bir şeyi olmuş gibi yazmamak.** Prod'da o tabloda iki satır var ve ikisi de
+geçerli. Ölçülmüş bir kayıp YOK; kapı önleyici. Ağırlık 1 değil 2+3 olarak yazıldı
+([[feedback_ham_sayi_yaniltir]]).
+
+**Dördüncü — ve üst üste ÜÇÜNCÜ hat: bir kuralım yine süs çıktı.** İlk batarya 7/8'di. Uyum
+metinlerini denetleyen kural *"dosyada SOL geçiyor mu"* diye soruyordu; bir cümleden SOL'u silen
+mutasyon YEŞİL geçti çünkü **SOL aynı dosyanın TR cümlesinde duruyordu**. ㊺'nin üçüncü dersiyle
+birebir aynı sınıf — *bir jeton, iki geçiş*. Kural cümleye çekildi: **kapsamı SAYAN bir satır,
+kapsamın TAMAMINI saymak zorundadır**, artı "sayan satır bulundu mu" vakum kapısı. Sonra 8/8.
+
+Bunun bir deseni var ve artık adını koyuyorum: **"X dosyada var mı?" biçimindeki her kural
+süstür.** Doğru soru üç şeyi birden sorar — *kaç kez, nerede, ve hangi rolle*.
+
+**Beşinci — dürüstlük sınırı yazılır.** Kapsam kapısının CANLI sınavı yönetim sırrını gerektirir;
+sırra dokunmadım ve prod'a yazma denemedim. Canlıda doğrulanan yalnız yetki kapısıdır (401);
+kapsam kapısının kanıtı davranışsal testtir. Bu ayrım kanıt dosyasına yazıldı ki yarın "canlıda
+kanıtlandı" diye okunmasın ([[feedback_canlida_kurulu_calisti_degil]]).

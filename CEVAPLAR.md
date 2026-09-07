@@ -4,6 +4,63 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## OYUNA DÖRDÜNCÜ BİR COIN GİREBİLİYORDU — KOD DEĞİŞMEDEN (2026-09-07, ㊼)
+
+**Kalem:** 0.14 — *"BTC/ETH/SOL sabit kalsın; dördüncü coin kapıda kırmızı yansın."*
+
+Oyunun her uyum metni (feragatname, açılış sayfası, site, App Store
+açıklaması) şunu **sayarak** söylüyor: *"canlı BTC, ETH ve SOL fiyatları."*
+Bu bir slogan değil — inceleme açıkken Apple'a verilmiş bir söz: oyunun
+hangi varlıkları gösterdiğini beyan ediyor.
+
+**Ölçüm:** bu liste kodda **dört ayrı yerde elle yazılıydı** ve birbirleriyle
+ya da o sözle uyumlu olup olmadıklarına kimse bakmıyordu.
+
+**Ama asıl bulgu daha kötüydü.** Günlük "piyasa teklifi" — oyunculara
+gösterilen o günkü hedef — bir yönetim ucundan giriliyor. Ve o uç **hiçbir
+şey denetlemiyordu**: gönderilen şey "yazı" ise kabul ediyordu. Veritabanı
+şemasının kendi notu bunu itiraf ediyormuş bile: *"admin seçer; sunucu
+denetlemez."*
+
+Yani biri oraya "DOGE" yazsaydı:
+- hiçbir kod değişmezdi,
+- satır kaydedilirdi,
+- ve o gün **her oyuncuya** dördüncü bir coin gösterilirdi,
+- o an dört uyum metnimiz birden yalan olurdu.
+
+Aynı delik "yön" alanında da vardı (şema "ATTACK ya da REINFORCE" diyor, kod
+yalnız "yazı olsun" diyordu) — bir kusuru tek yerde kapatırsan ikizinde
+yaşamaya devam eder, onu da kapattım.
+
+**İyi haber:** ticaret yolu zaten korunuyordu. Bir oyuncu dördüncü bir coinde
+pozisyon **açamıyordu** — fiyat sağlayıcı bilinmeyen sembolde duruyor. Yani
+para yolu sağlamdı; delik **beyan** yolundaydı.
+
+**Ve dürüst olayım: bu henüz olmadı.** Canlıda o tablodaki iki satırın ikisi
+de geçerli (BTC ve ETH). Yani bir kayıp ölçmedim; **kapıyı olay olmadan
+kapattım.** Manşeti öyle yazmıyorum.
+
+**İnen:** kapsamın tek bir kaynağı (bir dosya, üç coin), yönetim ucunun o
+kaynağa sorması, ve dışarıdan geleni "öyledir" diye kabul etmek yerine
+gerçekten denetlemesi.
+
+**Kanıt:** 10/10 yeşil. Sonra sekiz ayrı yoldan dördüncü coini sokmaya
+çalıştım — canlı fiyat akışına, iki farklı listeye, yedek fiyatlara, yönetim
+ucuna — **sekizinde de kırmızı yandı.**
+
+**Yine bir kuralım süs çıktı** (üst üste üçüncü hat): uyum metinlerini
+denetleyen kuralım *"dosyada SOL geçiyor mu"* diye soruyordu. Bir cümleden
+SOL'u sildim — kural sustu, çünkü SOL aynı dosyanın Türkçe cümlesinde
+duruyordu. Kuralı **cümleye** çektim: kapsamı sayan bir cümle, kapsamın
+tamamını saymak zorunda. Şimdi yakalıyor.
+
+Canlıya indi (kapı 3273 test geçti, sağlık yeşil). Yetkisiz istek 401
+veriyor. ⚠ Kapsam kapısının canlıdaki sınavını **yapmadım**: o yönetim
+şifresini kullanmayı gerektirirdi, ona dokunmuyorum.
+
+**Sende bekleyen değişmedi:** grace metinlerini canlıya yazayım mı? · 18.9'un
+son kanıtı · SIWA anahtar tazeleme · 20.15 araç kapısı.
+
 ## HAKKI İLAN ETMİŞTİK, KARŞILAYAMIYORDUK (2026-09-07, ㊻)
 
 **Kalem:** 18.4 — *"verini indirme hakkı üç platformda da YOK."*
