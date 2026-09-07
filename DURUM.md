@@ -32,6 +32,95 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **misafir duvarı ölçülemiyordu — VERİ VARDI, SORU YOKTU**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · **telefon/build 315
+(`0c`, iOS ahead 2)** · koç sesi · 25 ekran · grant satırları.
+
+### 🔴 PK-surec-09 — VERİ VARDI, SORU YOKTU
+
+iOS köprüyü ÖLÇÜYORDU (`guest_wall_shown` → `account_link_start` →
+`account_link_done`, install_id ile) ve olaylar diske DÜŞÜYORDU. Ama sunucuda
+**hiçbir şey o sayıları OKUMUYORDU** — oran hiçbir yerde doğmuyordu, yani
+*"0/14 dönüşümü düzeltti"* iddiası ölçülemez kalıyordu.
+
+⚠ **ARA TEŞHİSİM YANLIŞTI VE ÖLÇÜM ÇÜRÜTTÜ.** `ALLOWED_EVENTS` beyaz listesinde
+bu adlar YOK → *"demek ki ingest 400 atıyor"* dedim. **Değil:** kanal
+`/analytics/events` değil **`/logs/error`** (misafir ilkinde 401 alırdı; seçim
+iOS'ta gerekçesiyle yazılı), beyaz liste bu olaylara UYGULANMIYOR.
+
+⇒ **İKİ AYRI ORAN** eklendi — `guestWallIkna` (start/shown) ve
+`guestWallDonusum` (done/shown). Tek sayıya sıkıştırmak hangisinin kırık
+olduğunu SAKLAR: *"duvar ilgi çekmiyor"* ile *"ilgi çekiyor ama adım zor"*
+apayrı düzeltmelerdir.
+
+⇒ **PAY YALNIZ DUVAR YOLUNDAN.** `LinkAccountSheet` Profil'den de açılıyor ve
+o yol `source` etiketi taşımıyor. Süzülmezse oran duvarı OLDUĞUNDAN İKNA EDİCİ
+gösterir ve `start/shown` **1.0'ı bile aşabilir** — sonra "veri bozuk" sanılıp
+YANLIŞ YER düzeltilir. Kural iOS `FunnelTelemetry`nin kendi okuma uyarısında
+YAZILIYDI; sunucuda UYGULANDI. Süzgeç SESSİZ DEĞİL (kaç satır düştüğü basılır).
+Payda yoksa **"%0" değil "PAYDA YOK"** — ölçülemeyen şey adıyla söylenir.
+
+**5/5 · MG1-MG6 6/6 KIRMIZI** · `tests/analytics` 20 süit / **178 test** yeşil.
+
+### Kapılar
+`tests/analytics 178/178` · `tsc temiz` · `sirada_test 8/8 · MS7-MS9 3/3 KIRMIZI` ·
+`defter 10603 · 68 hüküm · YETİM 0`
+
+---
+
+## ⟶ SONRAKİ ADIM (2026-09-07 · **bildirim izni İKİZİ çıplak · motor kendi kuyruğunu tıkıyordu**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durum sorusu (`0`) · test DB sıfırlama izni (`0b`) ·
+**telefon — build 315 (`0c`, iOS ahead 2)** · koç sesi · 25 ekran · grant satırları.
+
+### 🔴 PK-surec-11 — CANLI, VE TAM BİR İKİZ EKRAN VAKASI
+
+`StartView.swift` SEMBOL `requestNotificationPermissionThenRegisterDevice`
+hesap DOĞUŞUNDA doğrudan `requestAuthorization` çağırıyor — **primer YOK,
+gerekçe YOK**; iki çağrı yeri (:125, :156, kayıt akışı).
+
+Bedelini KARDEŞ DOSYA zaten yazmış (`NotificationsSettingsView`):
+> *"iOS bu diyaloğu kurulum başına BİR KEZ gösterir. Bağlamsız patlayan bir
+> istek reddedilirse kanal KALICI olarak kapanır… sonra sorarız diye bir şey
+> yok; ilk soru tek sorudur."*
+
+⇒ Ayarlar ekranı (PK-surec-12) DÜZELTİLMİŞ, hesap doğuşundaki **İKİZİ
+DÜZELTİLMEMİŞ** ([[feedback_ikiz_ekran]]). Zamanlama en kötüsü: oyuncu HENÜZ
+HİÇBİR DEĞER GÖRMEDEN soruluyor. Ve bu gelir denkleminin **TEKRAR** terimi —
+kapanan kanal o kurulumun geri kazanımını kalıcı öldürür.
+**PARK-READER** (T20): düzeltme iOS'ta, iOS itilemiyor. Reçete `RUNBOOK 0c`.
+
+### İki kalem BAYAT
+**PK-surec-06** — `IAPManager` SEMBOL `IntroOffer` VAR **ve tüketiliyor**:
+`PurchaseScreen.swift:1109` `iap.introOffers[...]` + `canPromiseTrial` kapısı.
+Var olmak tüketilmek değildir, o yüzden çağrı yeri ARANDI. Üç ayrım kodda:
+TEKLİF≠DENEME · TEKLİF≠HAK · DENEME≠BEDAVA (3.1.1 yenileme fiyatı aynı nesnede).
+**PK-surec-12** — okuma/isteme AYRILMIŞ; istek tek çıkıştan (`…AfterPrimer`).
+
+### 🔴 motor:bloklu-depo-basamagi — MOTOR KENDİ KUYRUĞUNU TIKIYORDU
+iOS itilemez oldu, sıralayıcı BİLMİYORDU: **arka arkaya İKİ demetin TAMAMI
+iOS kalemi** geldi, hiçbiri kapatılamazdı. Kural vardı, motor uygulayamıyordu.
+⇒ `depo_bloklu()` o deponun `build_borcu_guard`ını KOŞARAK ölçer (varsaymaz);
+bloklu kalem ARKAYA düşer — **gizlenmez**, blok kalkınca kendiliğinden döner.
+
+**İKİ KÖR DENEME, İKİSİ DE ÖLÇÜMLE DÜZELDİ:**
+(1) İlk hâl yalnız `diskte(yol)` soruyordu — ama açık kalemlerin çoğu HENÜZ
+YAZILMAMIŞ bir nöbeti anıyor, yani tam da bloklu depoda çalışılacak olanlar.
+Dosya yoksa **EN DERİN VAR OLAN ATA dizini** ölçülür oldu.
+(2) "Tek kök" kuralı da kördü: `tools/numbers` **ÜÇ iOS aynasında** var,
+dedektör "ayırt edilemez" deyip `None` dönüyordu ve basamak **SÜS** kalıyordu.
+Doğru soru: *eşleşen kökler AYNI DEPO AİLESİNDEN mi?*
+
+⚠ **DÜRÜST SINIR KODA YAZILDI:** açık **4315** kalemin yalnız **60'ı (%1.4)**
+yol adı taşıyor; basamak **39 kaleme (%0.9)** erişiyor. Dar bir sinyali geniş
+sanmak, sinyalin kendisinden pahalıdır.
+**sirada_test 8/8** (S7 bloklu depo · S8 kapsam dürüstlüğü).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **ÖDEYEN% paydası TEK yüzeyden okunuyordu · build 315 ASC'de VALID**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

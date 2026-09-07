@@ -48,7 +48,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from indeks_kapisi import oku_indeks
 # 🔴 HAYALET İŞ SÜZGECİ — `bayat_avi`nin yol çözücüsü İÇE AKTARILIR, kopyalanmaz.
-from bayat_avi import diskte, yorumsuz_yollar
+from bayat_avi import diskte, yorumsuz_yollar, KOKLER
 
 PLANS = Path(os.environ.get("PLANS_DIR", Path.home() / ".claude/plans"))
 DEFTER = PLANS / "is-defteri.jsonl"
@@ -108,6 +108,83 @@ def bayat_supheli(k) -> bool:
     return all(diskte(y) for y in yollar)
 
 
+# 🔴 BLOKLU DEPO — motor kendi kuyruğunu tıkıyordu (2026-09-07, ölçüldü).
+# iOS deposu bugün İTİLEMEZ hâle geldi: `build_borcu_guard` SIRA İHLALİ veriyor
+# (build TestFlight'a gitti, TELEFONA kurulmadı) ve pre-push kancası push'u
+# reddediyor. Sıralayıcı bunu BİLMİYORDU ve arka arkaya iki demetin TAMAMI iOS
+# kalemi geldi — hiçbiri kapatılamazdı. "Park et, sıradakine geç" bir KURALDI
+# ama motor onu UYGULAYAMIYORDU, çünkü sıradakini de aynı depodan seçiyordu.
+#
+# ⚠ GİZLEME DEĞİL GECİKTİRME — hayalet süzgeciyle aynı sınır: kalem KAYBOLMAZ,
+#   yalnız çalışılabilir kalemlerin ARKASINA düşer ve blok kalkınca kendiliğinden
+#   öne gelir. Ağırlık merdiveni bu basamağın ÜSTÜNDE kalır.
+# ⚠ ÖLÇÜLEMEZSE BLOKLU SAYILMAZ: `kapi` nesrinde yol adı yoksa kalem hangi
+#   depoya ait bilinemez ve dokunulmaz (S2 ile aynı kural).
+_BLOK_ONBELLEK = {}
+
+
+def depo_bloklu(kok_adi: str) -> bool:
+    """`kok_adi` deposu ŞU AN itilebilir mi — ölçülür, varsayılmaz."""
+    if kok_adi in _BLOK_ONBELLEK:
+        return _BLOK_ONBELLEK[kok_adi]
+    import subprocess
+    kok = Path.home() / "Documents" / kok_adi
+    nobet = kok / "tools/numbers/build_borcu_guard.py"
+    if not nobet.exists():
+        _BLOK_ONBELLEK[kok_adi] = False       # ölçemiyorsak bloklu SAYMA
+        return False
+    try:
+        r = subprocess.run([sys.executable, str(nobet)], cwd=str(kok),
+                           capture_output=True, text=True, timeout=120)
+        _BLOK_ONBELLEK[kok_adi] = r.returncode != 0
+    except Exception:
+        _BLOK_ONBELLEK[kok_adi] = False       # araç düştüyse kalem cezalanmaz
+    return _BLOK_ONBELLEK[kok_adi]
+
+
+def hangi_depo(yol: str):
+    """Bu yol HANGİ depoya ait — dosya henüz YOKSA bile.
+
+    🔴 İLK HÂLİM KÖRDÜ: yalnız `diskte(yol)` soruyordu, yani dosya VARSA depo
+    biliniyordu. Ama açık kalemlerin çoğu HENÜZ YAZILMAMIŞ bir nöbeti adıyla
+    anıyor (`tools/numbers/zero_law_envanter_guard.py`) — tam da bloklu depoda
+    çalışılacak kalemler. Sonuç: dedektör hiçbir kalemi bloklu bulamadı ve
+    basamak SÜS oldu.
+    ⇒ Dosya yoksa EN DERİN VAR OLAN ATASI ölçülür. `tools/numbers/` yalnız
+      iOS'ta, `tools/plan/` yalnız sunucuda vardır — bu bir tahmin değil,
+      diskten okunan bir ayrımdır.
+    """
+    from pathlib import PurePosixPath
+    kok_adi = diskte(yol)
+    if kok_adi:
+        return kok_adi.split("~")[0]
+    parcalar = PurePosixPath(yol).parts
+    for kesme in range(len(parcalar) - 1, 0, -1):
+        ata = "/".join(parcalar[:kesme])
+        bulunanlar = [k.name for k in KOKLER if (k / ata).is_dir()]
+        if not bulunanlar:
+            continue
+        # 🔴 "TEK KÖK" KURALI ELENDİ VE SEBEBİ ÖLÇÜLDÜ: `tools/numbers` ÜÇ
+        # kökte birden var (CryptoHighwayIOS · -gorsel · -anatomi) — ama üçü de
+        # AYNI PROJENİN aynalarıdır. "Birden fazla kök → ayırt edilemez" demek
+        # dedektörü SÜSE çeviriyordu (hiçbir kalem bloklu bulunamadı).
+        # Doğru soru: eşleşen köklerin hepsi AYNI DEPO AİLESİNDEN mi?
+        aileler = {k.split("-")[0] for k in bulunanlar}
+        if len(aileler) == 1:
+            return sorted(bulunanlar)[0]
+        return None                        # gerçekten iki AYRI depo → ayırt edilemez
+    return None
+
+
+def bloklu_depoda(k) -> bool:
+    """Kalemin adıyla andığı dosyalar BLOKLU bir depoda mı?"""
+    for y in yorumsuz_yollar(k.get("kapi") or ""):
+        depo = hangi_depo(y)
+        if depo and depo.startswith("CryptoHighwayIOS"):
+            return depo_bloklu(depo)
+    return False
+
+
 def maliyet_sinifi(k):
     """Her kalem tam RİTİM'i hak etmiyor — bir dize çevirisi ile bir para
     yolu aynı bedeli ödememeli. Sınıf AĞIRLIKTAN türetilir, elle yazılmaz.
@@ -151,10 +228,11 @@ def anahtar(k):
         0 if k.get("sinif") in PARA_SINIFLARI else 1,       # 2 · paraya yakınlık
         kanit_borcu,                                        # 3 · kanıt borcu
         1 if bayat_supheli(k) else 0,                       # 4 · hayalet iş arkaya
-        hukumlu,                                            # 5 · ölçülmemiş önce
-        siddet_sira(k.get("siddet")),                       # 6 · şiddet
-        KAYNAK_SIRA.get(on, 20),                            # 7 · kaynak
-        k["id"],                                            # 8 · determinizm
+        1 if bloklu_depoda(k) else 0,                       # 5 · bloklu depo arkaya
+        hukumlu,                                            # 6 · ölçülmemiş önce
+        siddet_sira(k.get("siddet")),                       # 7 · şiddet
+        KAYNAK_SIRA.get(on, 20),                            # 8 · kaynak
+        k["id"],                                            # 9 · determinizm
     )
 
 
@@ -171,6 +249,8 @@ def neden_metni(k, altfaz_faz):
     f = faz_no(k, altfaz_faz)
     if f is not None:
         p.append(f"F{f:02d}")
+    if bloklu_depoda(k):
+        p.append("DEPO BLOKLU (arkaya alındı, gizlenmedi)")
     p.append(f"maliyet={maliyet_sinifi(k)}")
     return " · ".join(p)
 

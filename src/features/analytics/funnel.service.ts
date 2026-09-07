@@ -230,6 +230,15 @@ export interface FunnelReport {
   numbers: {
     activation: Ratio;
     payerRate: Ratio;
+    /**
+     * MİSAFİR ÖDEME DUVARI — İKİ AYRI SORU, TEK SAYIYA SIKIŞTIRILMAZ.
+     * `ikna` = start/shown (duvar ilgi uyandırdı mı) ·
+     * `donusum` = done/shown (bağ gerçekten kuruldu mu).
+     * İkisi ayrı sorudur; birleştirilmiş tek bir oran hangisinin kırık
+     * olduğunu SAKLAR ve düzeltme yanlış yere gider.
+     */
+    guestWallIkna: Ratio;
+    guestWallDonusum: Ratio;
     arppu: {
       /**
        * 🔴 KAPSAM (2026-08-20): yalnız TEK SEFERLİK satın alma. Abonelik
@@ -466,6 +475,8 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
   const bayrakSonrasiYazan = new Set<string>();
 
   const sets = new Map<string, Set<string>>();
+  /** Yalnız `source` etiketi TAŞIYAN ve `unknown` OLMAYAN satırlar. */
+  const kaynakli = new Map<string, Set<string>>();
   const add = (event: string, id: string | null | undefined) => {
     if (!id) return;
     let s = sets.get(event);
@@ -497,6 +508,15 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
     // "Tarih artığı" ile "hâlâ bayraksız yazan" ayrımı buna dayanır.
     if (id && row.createdAt >= SIM_FLAG_SINCE) bayrakSonrasiYazan.add(id);
     if (event) add(event, id);
+    // 🔴 KAYNAK ETİKETLİ KÜME — `source` props'u `meta`ya DÜZ iner
+    // (`FunnelTelemetry.enqueueSynchronously` props'u meta'ya merge eder).
+    // Neden ayrı tutuluyor: aşağıdaki misafir duvarı oranının PAYI yalnız
+    // DUVAR yolundan gelmelidir; sebep `FunnelTelemetry`nin kendi okuma
+    // uyarısında yazılı ve bu bir OKUMA KURALIDIR, tercih değil.
+    if (event && typeof meta.source === 'string' && meta.source !== 'unknown') {
+      if (!kaynakli.has(event)) kaynakli.set(event, new Set());
+      if (id) kaynakli.get(event)!.add(id);
+    }
   }
   // ⚠ `installId` yoksa `u:<userId>`e düşülür — aynı kişinin İKİ kimlikle
   // sayılma riski var ama ALTERNATİFİ SIFIR SAYMAKTIR. Düşülen satır
@@ -505,7 +525,7 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
   for (const row of aeRows) add(row.name, row.installId ?? (row.userId ? `u:${row.userId}` : null));
 
   // Kanıtlı simülatörler HER adımdan düşülür.
-  for (const s of sets.values()) {
+  for (const s of [...sets.values(), ...kaynakli.values()]) {
     for (const id of simulatorIds) s.delete(id);
     for (const id of debugIds) s.delete(id);
     for (const id of appleIds) s.delete(id); // K1''
@@ -656,6 +676,44 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
               `Tavan %${PAYDA_KIRLILIK_TAVANI}. Sayı gerçektir ama ORAN olarak okunmaz.`
             : undefined,
       ),
+      ...(() => {
+        // ═══ MİSAFİR ÖDEME DUVARI (PK-surec-09, 2026-09-07) ═══════════════
+        // iOS köprüyü ÖLÇÜYORDU (`guest_wall_shown` → `account_link_start` →
+        // `account_link_done`, hepsi `/logs/error` kanalından install_id ile)
+        // ama SUNUCUDA HİÇBİR ŞEY O SAYILARI OKUMUYORDU. Olaylar diske
+        // düşüyor, oran hiçbir yerde doğmuyordu — yani "0/14 dönüşümü
+        // düzeltti" iddiası ölçülemez kalıyordu. Veri VARDI, SORU YOKTU.
+        //
+        // 🔴 OKUMA KURALI iOS TARAFINDA YAZILI VE BURADA UYGULANIR:
+        // `LinkAccountSheet` İKİ yerden sunuluyor — duvar yolu (`source`
+        // etiketli) ve Profil'den oyuncunun KENDİ isteğiyle (`source`
+        // "unknown"). Payı süzmezsek oran duvarı OLDUĞUNDAN İKNA EDİCİ
+        // gösterir; `start/shown` 1.0'ı bile aşabilir ve bu bir "hata"
+        // sanılıp yanlış yer düzeltilir.
+        const gosterim = sets.get('guest_wall_shown') ?? new Set<string>();
+        const duvardanBaslayan = kaynakli.get('account_link_start') ?? new Set<string>();
+        const duvardanBiten = kaynakli.get('account_link_done') ?? new Set<string>();
+        const tumBaslayan = sets.get('account_link_start') ?? new Set<string>();
+        // Süzgecin KAÇ satırı düşürdüğü SÖYLENİR — sessiz süzgeç, sonucu
+        // açıklanamaz bir sayıya çevirir.
+        const suzulen = tumBaslayan.size - duvardanBaslayan.size;
+        const suzgecNotu =
+          suzulen > 0
+            ? `${suzulen} bağ girişimi DUVAR yolundan gelmedi (Profil'den açıldı, ` +
+              '`source` etiketsiz) ve PAYDAN düşüldü — süzgeçsiz oran duvarı ' +
+              'olduğundan ikna edici gösterirdi.'
+            : undefined;
+        const okunabilir = gosterim.size > 0;
+        const yokNotu = okunabilir
+          ? undefined
+          : 'PAYDA YOK: hiç `guest_wall_shown` yazılmamış — duvar ya hiç ' +
+            'görünmedi ya da ölçüm hattı kırık. İkisi AYRI eylemdir.';
+        const not = [yokNotu, suzgecNotu].filter(Boolean).join(' ') || undefined;
+        return {
+          guestWallIkna: ratio(duvardanBaslayan.size, gosterim.size, okunabilir, not),
+          guestWallDonusum: ratio(duvardanBiten.size, gosterim.size, okunabilir, not),
+        };
+      })(),
       payerRate: (() => {
         const gorenler = birlesim(...PAYWALL_EVENTS);
         const odeyenler = sets.get('purchase_success') ?? new Set<string>();

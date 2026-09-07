@@ -5,6 +5,88 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · Misafir duvarının işe yarayıp yaramadığı ölçülemiyordu
+
+### Veri vardı, soru yoktu
+
+Misafir oyuncuyu hesaba bağlayan duvar — *"0/14 dönüşümü düzeltti"* denen
+köprü — telefon tarafında **ölçülüyordu**. Üç olay da yazılıyor, diske de
+düşüyor. Ama sunucuda **hiç kimse o sayıları okumuyordu.** Yani iddia ne
+doğrulanabiliyordu ne çürütülebiliyordu.
+
+Kusur telemetride değil, **sorunun yokluğundaydı.**
+
+### Bir ara yanlış teşhis koydum, ölçüm çürüttü
+
+Sunucunun izinli-olay listesinde bu üç ad yok — "demek ki kapıda
+reddediliyorlar" dedim. **Yanlıştı.** Bu olaylar başka bir kapıdan giriyor
+(misafirin kimliği olmadığı için bilerek seçilmiş bir kanal), o liste onlara
+uygulanmıyor. Olaylar zaten içeri giriyordu.
+
+### Şimdi iki ayrı soru soruluyor
+
+- **İkna:** duvarı gören kaç kişi bağlamaya *başladı*
+- **Dönüşüm:** kaç kişi *bitirdi*
+
+Tek sayıya sıkıştırmak hangisinin kırık olduğunu saklardı — "duvar ilgi
+çekmiyor" ile "ilgi çekiyor ama adım zor" apayrı düzeltmeler ister.
+
+Ve bir tuzağı da kapattım: bağlama ekranı **Profil'den de** açılabiliyor,
+duvar hiç görünmeden. Onları saymasaydık duvar olduğundan **ikna edici**
+görünürdü — hatta oran %100'ü aşabilirdi ve biz "veri bozuk" deyip yanlış
+yeri düzeltirdik. Kuralı telefon tarafı zaten yazmış, sunucuda uyguladım.
+Kaç satırın süzüldüğü de yazılıyor; sessiz süzgeç sonucu açıklanamaz kılar.
+
+Duvar hiç görünmediyse **"%0" değil "PAYDA YOK"** yazıyor — ikisi apayrı
+eylem gerektirir.
+
+---
+
+## 2026-09-07 · Bildirim izni, oyuncu daha hiçbir şey görmeden isteniyor
+
+### Bir kapı iki yerde — biri düzeltilmiş, ikizi unutulmuş
+
+Ayarlar > Bildirimler ekranı eskiden açılır açılmaz sistem izin kutusunu
+patlatıyordu. Düzeltilmiş: artık önce **neyin gönderileceği anlatılıyor**,
+oyuncu "sor" derse soruluyor.
+
+Ama **hesap açılışında aynı istek hâlâ çıplak patlıyor.** Hiç gerekçe yok,
+oyuncu henüz oyunu görmedi bile.
+
+Bunun neden pahalı olduğunu kodun kendisi yazmış:
+
+> *"iOS bu kutuyu kurulum başına **bir kez** gösterir. Bağlamsız patlayan
+> bir istek reddedilirse kanal **kalıcı** kapanır ve tek dönüş yolu iOS
+> Ayarlar'dır. Yani 'sonra sorarız' diye bir şey yok."*
+
+Yani en kötü anda soruyoruz: en yüksek ret ihtimali, en düşük bağlam. Ve
+kapanan kanal, o oyuncuyu geri çağırma imkânını kalıcı olarak öldürür —
+gelir denkleminin **tekrar** terimi.
+
+Düzeltmesi iOS'ta ve iOS şu an itilemiyor (telefon bekliyor), o yüzden
+ölçüldü, yazıldı, **parklandı** — kaybolmadı.
+
+### İki kalem bayat çıktı
+7 günlük ücretsiz deneme: paywall'da **okunuyor ve gösteriliyor**, üstelik
+"bu hesap hak ediyor mu" kapısıyla — çünkü hak etmeyene "7 gün ücretsiz"
+demek kırık vaattir. Ayarlar ekranının izin kutusu da düzeltilmiş.
+
+### Motor kendi kuyruğunu tıkıyordu
+
+iOS itilemez hâle gelince sıralayıcı bunu bilmiyordu ve **arka arkaya iki
+demetin tamamı iOS kalemi geldi** — hiçbiri kapatılamazdı. "Park et,
+sıradakine geç" bir kuraldı ama motor onu uygulayamıyordu, çünkü sıradakini
+de aynı yerden seçiyordu.
+
+Artık ölçüyor: bloklu depodaki kalem **arkaya düşüyor** (gizlenmiyor) ve
+blok kalkınca kendiliğinden öne geliyor.
+
+⚠ Ve sınırını da ölçtüm, çünkü dar bir sinyali geniş sanmak sinyalin
+kendisinden pahalı: açık 4315 kalemin yalnız **60'ı** (%1,4) hangi depoya
+ait olduğunu söyleyecek bir dosya adı taşıyor.
+
+---
+
 ## 2026-09-07 · "Kaç kişi ödüyor" sorusunun cevabı olduğundan İYİ görünüyordu
 
 ### Para denkleminin bir terimi yanlış okunuyordu
