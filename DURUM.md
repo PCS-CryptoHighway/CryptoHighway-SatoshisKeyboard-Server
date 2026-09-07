@@ -78,6 +78,38 @@ Nöbet kapsamı ELLE yazmıyor, DESENDEN türetiyor: dengeli parantezle gövde o
 NUMUNESİ** ile kendi körlüğünü sınar · ve **kapsamını İLAN EDER** (`src/` +
 `scripts/`, `_bayat` muaf). Kapsamını ilan etmeyen nöbet, uyardığı hataya düşer.
 
+### ✅ 9 KALEM DAHA — bayat işareti hattı hızlandırdı
+Yeni `BAYAT :` satırıyla artık **önce ölçüyorum, sonra okuyorum**. Bu turda
+dokuz kalem daha kapandı ve **hepsi nöbet koşturularak** doğrulandı:
+
+· **PK-teknik-07** query dizi → 500: `core/http/query.ts` var ve `as` yerine
+  **çalışma-zamanı daraltması** kullanıyor (*"cast'ı cast'la çözmek kusuru adres
+  değiştirtmekten ibaret olurdu"*) — **17 test**
+· **PK-teknik-08** `deploy-prod.sh` **mühürlü** (exit 1). ⚠ İlk ölçümüm YANLIŞTI:
+  `| head` ile koşup EXIT=0 gördüm — **tam da o dosyanın uyardığı tuzak**.
+  Borusuz koştum: **EXIT=1**. Nöbet 15/15.
+· **PK-gorsel-09/10/25** yükleme dili · boş durum · cover çıkışı — üç nöbet de
+  yeşil, ve ilki **kendi sınırını yazıyor**: *"benimseme 4/83 — ratchet bunu
+  kötüleştirmemeyi çiviler, iyi olduğunu İDDİA ETMEZ."*
+· **PK-surec-01** `testflight.sh` artık **0/4 nöbet kapısı** taşıyor, ve iki
+  vakum koruması var: koşucu yoksa **kırmızı**, ve kapı koşucunun kendi
+  raporuna **güvenmiyor** — nöbet sayısını diskten **kendi** sayıyor.
+
+### ✅ pk:PK-teknik-14 + indeks:26.13 — sözleşme YORUMDAN KAPIYA
+Kalem `monospacedDigit()` arıyordu; **fontun tamamı** zaten `.monospaced` —
+yani daha **geniş** bir mekanizma vardı. Ama **sözleşme yalnız bir yorumda**
+duruyordu. `indeks:26.13`in aradığı "4 madde" de oradaymış: **mono font · sabit
+asgari genişlik · numericText · ZeroLaw**. Dördü de artık **ölçülüyor**.
+
+⚠ **Ve mutlak taban yetmedi — mutasyon öğretti:** "en az 3 mono" ölçütü,
+dosyada 7 mono varken **birini düşürmeyi yakalamadı**. Mutlak taban bir
+**çöküşü** görür, bir **regresyonu** görmez. Ölçütler **mandala** çevrildi
+(mono 7 · minWidth 3 · numericText 3) → **MUB1-MUB4 4/4**.
+
+### ✅ talep:TALEP-65 → DAİMÎ
+*"külliyat ne diyorsa onu yap"* bir iş değil bir **kural**. Üç demet üst üste
+bir slot yiyordu; artık **banner**da, kuyruğun üstünde. DAİMÎ yasa sayısı: **5**.
+
 ### ✅ F20 GÜVENLİK HATTI — 9 kalem TEK TURDA (yeni bayat işaretiyle)
 Yeni `BAYAT :` satırı **ilk turunda işini yaptı**: dokuz açık `PK-guvenlik`
 kaleminin **sekizi** 🔴 BAYAT ŞÜPHESİ işaretlendi. Tek tek turlamak yerine
