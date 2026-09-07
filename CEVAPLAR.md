@@ -5,6 +5,59 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · ÜÇ TUR ERTELEDİĞİM İŞİ YAPTIM — ve bir test beni kurtardı
+
+### Sana günlük sorum (TALEP-32 — dâimî)
+
+Bugün **kendi sınavını nasıl çektin?** Tembel sormamak için tek tek:
+oturuşu **kaç kez** yaptın, hangi saatte, ve **en zorlandığın an** hangisiydi —
+başlamadan önce mi, ortasında mı, bırakmak istediğinde mi? O anda seni tutan
+şey neydi?
+
+(Bu soru 2026-08-24'te bir kez sorulmuş ve cevabın oyuna çekirdeklenmiş —
+*"Movement breeds certainty"*, 30 günlük dönüş streak'i. Ama talep **her gün
+yeniden sorulur** diyor ve ben soruyordum sanıyordum; ölçtüm, sormuyordum.
+Bundan sonra her motor turunun raporunda burada.)
+
+### Pazar emrinin süre penceresi — üç turdur erteliyordum
+
+Bu kalem üst üste **üç kez** sıraya düştü, ikisinde "ölçtüm, açık" deyip
+geçtim. Bu tam olarak bir önceki turda mandalını kurduğum ertelemeydi. Yaptım.
+
+**Kusur:** sunucu, bir emri **3000 yılına** kadar açık bırakmayı kabul
+ediyordu. Süre pencerelerini tanımlayan tek yer uygulamaydı; sunucuda karşılığı
+yoktu. Yani defterde sonsuza dek duran bir emir doğabilirdi ve kimse bir hata
+görmezdi.
+
+Sınırları **uydurmadım** — uygulamanın kendi tamburlarından ölçtüm: en uzun
+seçilebilir pencere 30 gün 23 saat 59 dakika, en kısası 1 dakika. Kanon buna
+oturtuldu ve **hiçbir seçenek kaldırılmadı**.
+
+### 🔴 Ve bir test beni canlı bir hatadan kurtardı
+
+Sınırı koyduğum anda **2026-08'de yazılmış bir test kırmızı yandı** ve sebebini
+adıyla söyledi: uygulamanın *"süresiz"* seçeneği aslında `never` kelimesini
+göndermiyor — sabit bir uzak tarih gönderiyor (2099). Yani benim 31 günlük
+sınırım, **oyuncunun süresiz emrini canlıda reddedecekti.** Kapatmaya
+çalıştığım kusurun aynısını üretecektim.
+
+O testi ben aramadım; kendiliğinden yakaladı. Geçen turda benzer bir dosyayı
+**yok sanıp üzerine yazmıştım** — bu turda aynı aracı koşmayı yine unuttum, ama
+bu kez test ayaktaydı ve iş gördü. Ders aynı: ölçmeden yazma.
+
+### Motorun kendi iki kusuru
+
+**Kuyruk kendini tıkıyormuş.** "Ölçtüm ama iş bitmedi" dediğim kalem her turda
+başa dönüyordu — hep aynı şeyi gösteren bir sıra, sırayı kaldırmış olur. Artık
+ölçülmemiş kalem önce geliyor. Sonuç: demet artık **hiç dokunulmamış bir
+fazdan** (46 kalemli tasarım ekleri) zorunlu iş alıyor.
+
+**Ve durum okuyucum ikinci kez yanlış okudu.** Bu kez ilk *kelimeye* bakıyordu;
+"KÖK NEDEN KAPANDI" diyen iki kalemi açık sanıyordum. Düzelttim — ve kuralın
+dar olduğunu **sayıyla** gösterdim: 75 talebin tam 2'sini değiştiriyor.
+
+---
+
 ## 2026-09-07 · MOTOR KENDİ KENDİNE DÖNDÜ — ve para kaybını buldu
 
 Bu tur **sen yazmadan** başladı: yarım saatte bir dönen sürücüyü kurmuştum,

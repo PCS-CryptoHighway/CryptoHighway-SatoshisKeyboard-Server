@@ -32,6 +32,57 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **PK-compliance-31 KAPANDI — 3 turluk erteleme bitti**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+→ bugünkü çıktı: TALEP-42 (**F26 açlık — 46 kalemli SIFIR faz**) · TALEP-65 ·
+TALEP-41 · TALEP-53 · TALEP-57.
+⚠ Kalem açmadan önce **`python3 tools/plan/var_mi.py <dosya>` KOŞ.**
+
+### 🔴 PK-compliance-31 — emir penceresi kanonu (`25cf82d` + iOS `46a1fd6c`)
+
+Sunucunun TEK expiry kontrolü *"gelecekte mi"* idi ⇒ bir LIMIT emri **3000
+yılına** kadar açık kalabiliyordu; pencereleri tanımlayan tek yer İSTEMCİYDİ.
+Sınırlar UYDURULMADI, `PriceSheet` tamburlarından ÖLÇÜLDÜ (1 dk – 30g23s59d) ⇒
+kanon **[1 dakika, 31 gün]**; hiçbir seçenek kaldırılmadı.
+iOS nöbeti (`emir_penceresi_guard`) **iki depoyu birden** okuyup tambur ↔ tavan
+↔ `ExpiryType` eşleşmesini ölçüyor. **MP1-MP6 6/6 · MO1-MO4 4/4 KIRMIZI.**
+
+🔴 **MEVCUT BİR TEST BENİ CANLI REGRESYONDAN KURTARDI:** üst sınırı koyduğum
+anda `order-expiry-window.test.ts` kırmızı yandı — istemcinin `never` dalı
+literal `'never'` göndermiyor, **sabit uzak tarih** gönderiyor
+(`2099-12-31T23:59:59Z`). O test olmasaydı sınır, oyuncunun SÜRESİZ EMRİNİ
+canlıda reddedecekti. `NEVER_TELI` kondu; muafiyet bir ARALIK değil **TAM BİR
+TEL** (telin bir saniye öncesi hâlâ reddediliyor).
+⚠ Bu kusuru BEN aramadım: `var_mi.py`yi bu kez KOŞMADIM. Aynı hata sınıfı
+bir günde ikinci kez.
+
+### Motorun KENDİ iki kusuru düzeltildi (`09e399b`)
+
+**① Kuyruk kendini tıkıyordu.** Hüküm verilmiş ama AÇIK kalan kalem her turda
+BAŞA dönüyordu (TALEP-40 ×2, PK-compliance-31 ×3). Hep aynı kalemi gösteren
+bir sıra, sırayı kaldırmış olur. `sirada.py` 4. basamak: **ölçülmemiş önce**.
+Ölçüldü: demet artık **F26'dan** (46 kalemli sıfır faz) zorunlu kalem alıyor.
+
+**② Normalleştirici İKİNCİ kez yanlış okudu** — bu kez ilk KELİMEye bakıyordu:
+`"✅ KÖK NEDEN KAPANDI…"` (TALEP-51) ve `"✅ SORULDU VE CEVAPLANDI…"`
+(TALEP-32) açık sanılıyordu. Artık **ilk YARGI** taranıyor (gerekçeden
+öncesi — her gerekçe "kapandı" kelimesini anar). **Kuralın dar olduğu SAYIYLA
+gösterildi: 75 talebin TAM 2'sini değiştiriyor**, ikisi de elle doğrulandı.
+
+### Bu turda kapanan · açık kalan
+
+KAPANDI: PK-compliance-31 · TALEP-51 (bayat — LFA boss fazı kök nedeni
+2026-08-24'te kapanmış) · TALEP-32 (bayat + **soru bu turun raporunda soruldu**)
+AÇIK: **TALEP-59** — oturum davranışı, bir nöbet ölçemez; sahte kapı yazıp
+"kapandı" demek kalemi kaybetmenin bir yolu olurdu (TALEP-40 ile aynı sınıf).
+
+### Kapılar
+`süit 3321/11/3332 (taban geri geldi)` · `tsc temiz` · `iOS 164/164` ·
+`defter kapısı temiz — hüküm 23` · `erteleme 22 = taban` · `build borcu yok`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **MOTOR CRON'LA DÖNDÜ — 5 kalem**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`.
