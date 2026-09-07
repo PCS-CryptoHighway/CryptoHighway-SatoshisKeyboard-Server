@@ -150,7 +150,7 @@ async function main(): Promise<void> {
       : `\n🔴 ${eksik} EKSİK — yukarıdakiler gönderimden ÖNCE doldurulmalı.`,
   );
   console.log('⚠ SINIR: alanların DOLU olduğu ölçüldü, DOĞRU olduğu değil.');
-  console.log('  Demo hesabın gerçekten giriş yaptığı ancak o hesapla denenerek bilinir.\n');
+  console.log('  Demo hesabın gerçekten giriş yaptığı ancak o hesapla denenerek bilinir.\n  ⇒ O deneme artık BİR ARAÇ: npx tsx scripts/asc-demo-hesap-dogrula.ts\n');
   process.exitCode = eksik === 0 ? 0 : 1;
 }
 
