@@ -4,6 +4,40 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## MİSAFİR KAPISI: AÇIK OLAN TEK BİR GÜNDEYMİŞ (2026-09-07, ㊹)
+
+Geçen turlardan kalan bir soru vardı: **Firebase'de misafir hesabı açılmış ama oyunda karşılığı
+doğmamış** birkaç kayıt. O turda "sebebini ölçemedim, uydurmuyorum" diye bırakmıştım. Bu tur ölçtüm.
+
+**Önce sıra:** oyun önce Firebase'de anonim bir oturum açıyor, **sonra** sunucuda misafir satırını
+yaratıyor. Yani "yetim misafir" demek — ilk adım oldu, ikincisi tamamlanmadı.
+
+**Ve oyuncu kilitlenmiyor:** bir sonraki açılışta oyun "bunun kaydı yok" görüp onu kapıya geri
+döndürüyor. Yani kaybolmuş bir oyuncu değil, yarım kalmış bir giriş.
+
+**Sayılar** (misafir kapısına gelen / içeri giren, güne göre):
+
+```
+70 giriş  ·  65 tamamlanma
+ve BÜTÜN açık TEK GÜNDE:  3 Eylül → 7 geldi, 2'si girdi  (5 açık)
+diğer 15 günün HEPSİ tam.
+```
+
+3 Eylül, Apple'ın inceleme robotlarının uygulamayı dövdüğü gündü (bunu daha önce ölçmüştük: 81
+kurulumun 77'si Apple otomasyonu). O gün kapıda takılan 5 giriş, ertesi günlerde **hiç
+tekrarlamadı**.
+
+**Ve o günün sebebi geriye dönük ölçülemez** — çünkü misafir kapısındaki hataların telemetrisi
+**5 Eylül'de** indi (bir önceki turda). Yani o gün "neden düştü" sorusunun cevabı hiç kaydedilmemiş.
+Uydurmuyorum. Ama 5 Eylül'den beri: **16 giriş, 16 tamamlanma, sıfır hata.**
+
+**Bu turda kod değiştirmedim** — değiştirilecek bir kusur ölçülmedi. Olmayan bir kusura düzeltme
+yazmak, bu defterin en pahalı hatası olurdu. Bunun yerine **kalemin ne zaman dirileceğini** yazdım:
+misafir kapısında bir hata satırı görülürse ya da herhangi bir günde "gelen" ile "giren" sayısı
+ayrışırsa.
+
+---
+
 ## LOGLARA NE YAZILDIĞINI ÖLÇTÜM — TEMİZ ÇIKTI, AMA KAPI AÇIKTI (2026-09-07, ㊸)
 
 Bu turun kalemi **gizlilik**ti: uygulamadan sunucuya gönderilen kayıtların (çökme, hata, huni
