@@ -78,6 +78,35 @@ Nöbet kapsamı ELLE yazmıyor, DESENDEN türetiyor: dengeli parantezle gövde o
 NUMUNESİ** ile kendi körlüğünü sınar · ve **kapsamını İLAN EDER** (`src/` +
 `scripts/`, `_bayat` muaf). Kapsamını ilan etmeyen nöbet, uyardığı hataya düşer.
 
+### ✅ pk:PK-surec-04 — KALEMİN ÖNERMESİ ÇÜRÜDÜ (iOS · yerel)
+Kalem: *"Onboarding 8 ham İngilizce cümle taşıyor — TR oyuncu oyunun kalbini
+anlatan sayfaları İNGİLİZCE okuyor."* **ÖLÇÜLDÜ: doğru değil.** Sekiz cümlenin
+**sekizinin de** Türkçesi var (*"Oyunun kalbi."* · *"Streak'ini Bas"* · *"Günde
+bir Omegatsu."* · *"MERDİVEN"* · *"Ekipmanını yükselt."* · doktrin cümlesi);
+ikisi **kanonik ad** ve çevrilmemeleri DOĞRU.
+⚠ Önceki turda ben de bu önermeyi doğru varsayıp kalemi *"E-15 ayrımı bekliyor"*
+diye açık bırakmıştım — o gerekçe de düşer: ayrım YAPILMIŞ, yapılmayan ÖLÇÜMDÜ.
+
+**Gerçek borç daha küçük ve başka:** bunlar CÜMLE-ANAHTAR — copy'de tek kelime
+değişirse anahtar da değişir ve **çeviri kimseye haber vermeden düşer**. Ve bu
+ekran oyunun **ilk 60 saniyesi**. Altısı dot-key'e çevrildi, **Türkçe değerler
+olduğu gibi taşındı**. MANDAL: C4 749→743 · C8 119→113.
+
+### 🔴 motor:c5-circirsizdi — bir ÇEVİRİ sessizce düşebiliyormuş
+MO2 mutasyonu bir TR satırını sildi. Rapor doğru şeyi yazdı (`⚠ C5 KÜME FARKI:
+1`) ama **`--strict` ÇIKIŞ 0 verdi** — yani tablodan bir çeviri silinir ve
+hiçbir kapı durdurmaz. Ağırlık 1 (sessiz kayıp). C5 bugün **0**; mandallamak
+bedava.
+
+⚠ **Ve asıl kusur daha derindi:** C5'i listeye eklemek YETMEDİ — kırmızıyı her
+sınıfın **kendi rapor bloğu** yakıyordu ve C5'in bloğu yoktu. Düzeltme *"C5 için
+de blok yaz"* DEĞİL; o, kuralı ikinci kez hatırlamaya bırakırdı
+([[feedback_hatirlamak_mekanizma_degil]]). Hüküm **MANDAL'ın kendisine** taşındı:
+**listeye giren her sınıf, bloğu olsun olmasın, artışta kırmızı yakar.**
+**MO1-MO3 3/3** · 6 dil nöbeti yeşil.
+
+🔑 **iOS ahead 4** — push hâlâ bloklu (`build_borcu_guard` → RUNBOOK **0c**).
+
 ### ✅ pk:PK-dil-03 — 16 ANAHTARIN KENDİSİ EMEKLİ ADDI (iOS · yerel)
 SwiftUI'da `Text("X")` bir **anahtardır**: arama tutarsa DEĞER, **ıskalarsa
 ANAHTARIN KENDİSİ** ekrana gider. Ölçüldü: 16 cümle-anahtarın **metni** "Forge",
