@@ -61,9 +61,13 @@ ticaret. Gelir o tezin doğal sonucudur — sahtelik churn'dür.
 - **Sunucuda `tsc` YASAK** — build daima Mac'te (911MB kutu, OOM geçmişi).
 - **LFA mekaniği DONUK** (combo/drop/tier/sıralama/quantum/pasif). Tap
   zone'a **yeni gesture ASLA** — iki revert geçmişi var.
-- **Para etiği ihlal edilemez:** P1X satılmaz · loot box/gacha yok · Forge
-  %100 garantili · sahte kıtlık yok · whale-avı yok · pay-to-win yapısal
-  imkânsız · skor satın alınamaz.
+- **Para etiği ihlal edilemez:** P1X satılmaz · loot box/gacha yok ·
+  **Quantum Reforge** %100 garantili · sahte kıtlık yok · whale-avı yok ·
+  pay-to-win yapısal imkânsız · skor satın alınamaz.
+  <!-- T18 (2026-09-07, Reader: "Onun ismi Quantum Reforge") — KURAL
+       DEĞİŞMEDİ, yalnız mekaniğin ADI tekilleşti. Eski varyantlar:
+       "Forge" · "Quantum Forge" · "Refine". Nöbet:
+       CryptoHighwayIOS/tools/numbers/quantum_reforge_adi_guard.py -->
 - **Mühürlü kararlara dokunma.** Bir "kusur"u düzeltmeden önce
   `HUKUM-DEFTERI.md` → DOKUNULMAZLAR ve ilgili `Doctrine/` dosyası okunur;
   o klasör mühür ile açık-bug defterini KARIŞIK tutar.

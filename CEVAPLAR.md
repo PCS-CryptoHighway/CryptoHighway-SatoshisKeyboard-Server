@@ -4,6 +4,48 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+
+**Hükmün deftere birebir geçti (T18).** Sorduğum soruya dördüncü bir cevap
+verdin — üç adın hiçbiri değil, yenisi.
+
+**Ne yaptım:** oyuncunun **gördüğü** her yerde ad tekilleşti —
+**153 metin** (İngilizce 87 + Türkçe 66). Fiil hâli **reforge**.
+
+**Ne yapmadım — ve bunlar bilinçli:**
+
+- **Eşya adlarına dokunmadım.** `RefineMaster` bir **eşya**, mekanik değil.
+  (Her dilde 17 yerde geçiyor, hepsi duruyor.)
+- **Kod içi anahtarlara dokunmadım.** `forge.*` diye 133 iç kimlik var;
+  oyuncu bunları görmez. Toplu yeniden adlandırmak oyunda **hiçbir şey
+  değiştirmez**, sadece risk üretir.
+- **Uygulamanın kodundaki iki yazıya da dokunmadım** — çünkü ölçtüm: onlar
+  aslında birer **anahtar** ve tablo onları zaten yeni ada çeviriyor. Yani
+  ekranda **şimdiden "Quantum Reforge"** yazıyor. Kodu değiştirseydim
+  çeviriyi kırardım.
+
+**Anayasadaki satır damgalandı:** artık *"**Quantum Reforge** %100 garantili"*
+diyor. ⚠ **Kural değişmedi** — sadece adı.
+
+**Kanıt:** eski adı beş ayrı yoldan geri sokmayı denedim, **beşinde de
+kırmızı**. 160 nöbet yeşil, **build 312 TestFlight'ta**.
+
+⚠ **İki şeyi de yazıyorum, biri benim hatam:**
+1. Toplu değişimde **büyük harfli bir yeri kaçırmışım** (*"IT CAN ONLY BE
+   FORGED"*). Nöbetçi yakaladı.
+2. Nöbetçinin **kendi yanlış alarmı** vardı: *"REFINE MASTER"*ı ihlal saydı —
+   oysa o **eşyanın** büyük harfli adı. Düzelttim. Yanlış alarm veren bir
+   nöbetçi bir hafta içinde kapatılır; o zaman geriye sıfır koruma kalır.
+
+---
+
+**Sende bekleyen — beş kalem** (Forge/Quantum sorusu **kapandı**):
+1. 🔴 Grace metinlerini canlıya yazayım mı?
+2. 🔴 Abonelik manşeti "Kademe ne verir" — veto?
+3. 18.9'un son kanıtı (gerçek bir silmede bağ koptu mu)
+4. SIWA anahtar tazeleme
+5. 20.15 araç kapısı
+
 ## SATIN ALMA BUTONU "HAK ET" DİYORDU (2026-09-07, build 311)
 
 **Kalem:** 3.14 — dün ayırdığım iki madde. Kendi notum *"önce ölçüm"* diyordu;

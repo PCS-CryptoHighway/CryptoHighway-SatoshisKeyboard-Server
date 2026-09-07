@@ -1844,3 +1844,43 @@ adreste bulur* ([[feedback_karar_kaydi_once]]).
 anayasası **Forge** diyor, shipped gerçek 133:10 Forge lehine. Toplu ad değişimi Reader'ın gördüğü
 her ekrana dokunur. 3.12'deki `Vault` kararının aynısını verdim: **değiştirmedim, ölçtüm,
 sayılarla kalem açtım.** İki mühür çelişiyorsa hakem ben değilim — ölçümü getiren benim.
+
+---
+
+### §3.58 — Ölçümü getiren ben, hakem Reader (57 · T18 · 3.15)
+
+Bir tur önce 3.14'te ölçtüm ve **karar vermedim**: aynı mekanik üç adla anılıyordu, iki mühürlü
+kaynak çelişiyordu (`glossary_naming` "Quantum" ↔ anayasa "Forge", shipped gerçek 133:10). Kalemi
+sayılarla açtım ve yazdım: *"iki mühür çelişiyorsa hakem ben değilim — ölçümü getiren benim."*
+
+Reader **üçünü de reddetti** ve dördüncüsünü koydu: **"Onun ismi Quantum Reforge"**.
+
+**Ders bir: bir soruyu doğru sormak, doğru cevabı üretmekten farklıdır.** Ben en iyi ihtimalle üç
+seçenekten birini seçecektim (ve muhtemelen Forge'u — 133:10 çoğunluk). Reader dördüncü bir cevap
+verdi. **Ölçümün işi seçenekleri daraltmak değil, kararı MÜMKÜN kılmaktır.** Sayıları getirdiğim
+için karar bir dakikada verilebildi; ben karar verseydim yanlış olurdu ve geri alınması pahalı
+olurdu.
+
+**Ders iki: bir hükmü uygularken KAPSAMI sınıflandır.** "Adı değiştir" demek üç ayrı şeye
+dokunmak anlamına gelebilirdi:
+- mekaniğin adı (oyuncunun okuduğu cümle) → **değişti**, 153 satır
+- eşya adları (`RefineMaster`) → [K] mühürlü, **dokunulmadı** — bunlar eşyadır, mekanik değil
+- anahtar adları / sunucu klasörü (`forge.*`, `refinement/`) → **iç kimlik**, dokunulmadı
+Sınıflandırmadan yapılan bir "toplu değiştir", hükmü uygularken üç mührü birden kırardı.
+Ayrım hükmün kendi metnine (T18/4) yazıldı ki yarın tartışma çıkmasın.
+
+**Ders üç: Swift'e dokunmamak da bir ölçüm sonucuydu.** İki hardcoded metin ("Quantum Forge",
+"deterministic Forge path") ilk bakışta "kaçmış" görünüyordu. Ölçtüm: ikisi de **cümle-anahtar**
+ve tablo onları yeni ada çeviriyor — yani oyuncu zaten yeni adı görüyor. Literali "düzeltseydim"
+anahtarı bozar, **çeviriyi düşürürdüm**. *Görünen kusur, ölçülmeden düzeltilmez.*
+
+**Ders dört: dönüştürücünün kendi tuzağı.** Cümle-anahtarlar `=` içerebiliyor
+(`"… + 5 Boost Scrolls = 100% guaranteed."`). İlk `=`de bölmek anahtarı bozardı. Ölçtüm: bugün
+riskli satır **0** — ve yine de kuralı **yapıya** bağladım (son `" = "` ayırıcısı). *Bir
+dönüştürücünün bugünkü veride güvenli olması, yarın güvenli olacağı anlamına gelmez.*
+
+**Ders beş: nöbet hem beni hem kendini yakaladı.** İlk koşuda iki bulgu verdi: (a) benim
+kaçırdığım büyük harfli `BE FORGED` — **gerçek kaçırma**; (b) `REFINE MASTER` — **kendi yanlış
+alarmı** (eşya adının büyük harflisi). İkincisi birincisi kadar önemli: *yanlış alarm veren bir
+nöbet bir hafta içinde kapatılır ve geriye sıfır koruma kalır.* Bu yüzden mutasyon bataryasına
+**korumanın kendisini sınayan** bir mutasyon (MQ5) kondu.

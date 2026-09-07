@@ -377,3 +377,38 @@ cevabı oraya oyuncu diliyle yazılır (en yeni üstte) ve bekleyen sorular
 test → mutasyon → (kaynak değiştiyse) deploy → kanıt → indeks/DURUM/PLAN →
 damga → push. Bir kalem bu zinciri tamamlayamıyorsa AÇIK bırakılır ve sebebi
 yazılır; uyuyan birine "bitti" demek en pahalı yalandır.
+
+---
+
+## T18 — MEKANİĞİN ADI **QUANTUM REFORGE** (2026-09-07)
+
+> **"Onun ismi Quantum Reforge"**
+
+**Bağlam.** 3.14'te ölçtüm ve Reader'a getirdim: aynı mekanik **üç adla**
+anılıyordu ve **iki mühürlü kaynak çelişiyordu** —
+  · sunucu   : `src/features/refinement/` · `POST /refine` · `refinable-items`
+  · oyuncu EN: **"Forge"** (`forge.*` 133 anahtar) · *"Quantum Forge"* (10 satır)
+               · *"Refine / refineable"* (49 satır)
+  · `glossary_naming` (hafıza): **Quantum**
+  · proje anayasası (CLAUDE.md): *"**Forge** %100 garantili"*
+Kalemi 3.15 olarak açtım ve **karar vermedim**: *"iki mühür çelişiyorsa hakem
+ben değilim — ölçümü getiren benim."*
+
+**Hüküm.** Reader üçünü de reddetti ve **dördüncüsünü** koydu:
+**mekaniğin adı `Quantum Reforge`.**
+
+**Ne demek.**
+1. Oyuncunun GÖRDÜĞÜ her yerde mekaniğin adı **Quantum Reforge**'dur.
+   "Forge" · "Quantum Forge" · "Refine" artık o adın **eski varyantlarıdır**.
+2. Fiil hâli **reforge**tir ("select an item to reforge").
+3. `glossary_naming` bu hükme göre güncellenir — sözlük artık **Quantum
+   Reforge** der; anayasadaki *"Forge %100 garantili"* cümlesi de bu adla
+   damgalanır (kural DEĞİŞMEZ, ADI değişir).
+4. **Anahtar adları ve sunucu klasörü (`forge.*`, `refinement/`) İÇ
+   KİMLİKTİR** — oyuncu görmez. Hüküm oyuncunun gördüğü ADI bağlar; iç
+   kimlikleri toplu yeniden adlandırmak oynanan bir şey değiştirmez, yalnız
+   risk üretir. Bu ayrım BİLİNÇLİDİR ve burada yazılıdır.
+
+**Yapılan.** 3.15 hükme göre uygulandı: EN+TR oyuncu metinlerinde ad
+tekilleşti, `quantum_reforge_adi_guard` nöbeti eski varyantların geri
+dönmesini engelliyor, mutasyon-kanıtlı.
