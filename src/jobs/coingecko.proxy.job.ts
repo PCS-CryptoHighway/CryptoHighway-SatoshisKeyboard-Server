@@ -5,15 +5,17 @@ import redisClient from '../core/config/redis';
 // CoinGecko IDs to track
 const AIMED_TECHNOLOGIES = ['bitcoin', 'ethereum', 'solana'];
 const COINGECKO_TO_SYMBOL: Record<string, string> = {
-  bitcoin: 'BTC', ethereum: 'ETH', solana: 'SOL',
+  bitcoin: 'BTC',
+  ethereum: 'ETH',
+  solana: 'SOL',
 };
 const API_URL = 'https://api.coingecko.com/api/v3/simple/price';
 
 // Tick retention süreleri (saniye)
 const TICK_RETENTION = {
-  '1s': 10 * 60,       // 10 dakika (30s aralık × 20 tick = 10 dk)
-  '1m': 2 * 60 * 60,   // 2 saat
-  '1h': 7 * 24 * 3600,  // 7 gün
+  '1s': 10 * 60, // 10 dakika (30s aralık × 20 tick = 10 dk)
+  '1m': 2 * 60 * 60, // 2 saat
+  '1h': 7 * 24 * 3600, // 7 gün
 };
 
 export const processCoinGeckoProxy = async () => {
@@ -24,8 +26,6 @@ export const processCoinGeckoProxy = async () => {
       headers: { 'User-Agent': 'CryptoHighway-Server/Proxy' },
       timeout: 5000,
     });
-
-    if (!data) return;
 
     const now = Date.now();
     const currentMinuteSlot = Math.floor(now / 60_000);
@@ -46,9 +46,12 @@ export const processCoinGeckoProxy = async () => {
     }
 
     const pipeline = redisClient.multi();
+    // 🔴 NE YAZDIĞIMIZI SAYIYORUZ — sebebi aşağıdaki alarm bloğunda.
+    const yazilan: string[] = [];
 
     for (const coin of AIMED_TECHNOLOGIES) {
-      if (!data[coin]?.usd) continue;
+      if (!data?.[coin]?.usd) continue;
+      yazilan.push(COINGECKO_TO_SYMBOL[coin]);
       const price = data[coin].usd;
       const symbol = COINGECKO_TO_SYMBOL[coin];
       const tickValue = `${now}:${price}`;
@@ -80,6 +83,36 @@ export const processCoinGeckoProxy = async () => {
     }
 
     await pipeline.exec();
+
+    // 🔴 SESSİZ KAYIP KAPANDI (2026-09-07) — "sıfır yazan koşu" ile "sağlıklı
+    // koşu" LOGDA AYNI GÖRÜNÜYORDU. Sarmalayıcı (`scheduler.olcumlu`) yalnız
+    // SÜRE ve KOŞUM sayar: `cron:coingecko.proxy.duration {durationMs, kosum}`.
+    // Yani CoinGecko 200 döndürüp BOŞ gövde verse (`{}`), ya da üç coinden
+    // ikisini atlasa, iş "başarıyla" biter, hiçbir satır düşmez ve operatör
+    // yeşil bir kalp atışı görür. Oysa bedel `catch` bloğunun kendi yazdığı
+    // bedelin AYNISIDIR: `proxy:price:*` 60 sn TTL ile boşalır, fiyat künyesi
+    // FALLBACK'e düşer, MARKET emirleri 503 alır ve LIMIT emirleri dolmaz.
+    //
+    // ⚠ SEVİYE: kısmi düşüş de `error`. Bir coinin künyesi donduğunda O COİNİN
+    //   ticareti durur; dosyanın kendi geçmişinde warn→error yükseltmesi
+    //   ("ticaretin durduğu bir olay warn seviyesinde saklanamaz") aynı
+    //   gerekçeyle alınmıştı. Kısmi düşüş sessiz bir tam düşüştür.
+    if (yazilan.length === 0) {
+      logger.error('cron:coingecko.proxy.bos — 200 alındı ama HİÇBİR fiyat yazılmadı', {
+        beklenen: AIMED_TECHNOLOGIES.length,
+        yazilan: 0,
+        consequence: 'MARKET orders rejected (503), LIMIT fills paused while cache is empty',
+      });
+    } else if (yazilan.length < AIMED_TECHNOLOGIES.length) {
+      logger.error('cron:coingecko.proxy.eksik — bazı coinlerin fiyatı GELMEDİ', {
+        beklenen: AIMED_TECHNOLOGIES.length,
+        yazilan,
+        eksik: AIMED_TECHNOLOGIES.map(c => COINGECKO_TO_SYMBOL[c]).filter(
+          sym => !yazilan.includes(sym),
+        ),
+        consequence: 'MARKET orders rejected (503), LIMIT fills paused while cache is empty',
+      });
+    }
   } catch (error: any) {
     // SEVİYE YÜKSELTİLDİ: warn → error (2026-08-12).
     //
@@ -90,7 +123,7 @@ export const processCoinGeckoProxy = async () => {
     //
     // Ticaretin durduğu bir olay `warn` seviyesinde saklanamaz; ERROR tabanlı
     // takip bunu GÖRMELİ. Hangi kaynağın düştüğü de yazılır.
-    logger.error('cron:coingecko.proxy.failed — fiyat künyesi FALLBACK\'e düşecek', {
+    logger.error("cron:coingecko.proxy.failed — fiyat künyesi FALLBACK'e düşecek", {
       message: error.message,
       consequence: 'MARKET orders rejected (503), LIMIT fills paused while cache is empty',
     });

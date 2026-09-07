@@ -5,6 +5,62 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · Yeşil yanan ama ölü olan kalp atışı
+
+### Fiyatlar durursa oyun durur
+
+Bir kalem "gözetimsiz işlerden biri kör" diyordu ve adres olarak abonelik
+işini gösteriyordu. Baktım: **o adres yanlıştı** — abonelik işinin üç ayrı
+test dosyası var, hepsi yeşil. Ama iddianın kendisi doğruydu. Saydım:
+**11 zamanlı işten tam 1'i hiç sınanmamış** — ve o iş **canlı fiyatları
+getiren iş.**
+
+Sonra içine baktım ve daha kötüsünü buldum. O iş her koştuğunda tek satır
+log basıyor: *"koştu, 12 milisaniye sürdü."* Bu satır **üç ayrı olay için
+aynı**:
+
+- üç coinin de fiyatı geldi → sağlıklı
+- fiyat sunucusu boş cevap verdi → **hiçbir fiyat yazılmadı**
+- üçten biri geldi → **iki coinin grafiği dondu**
+
+Son ikisinin bedeli, kodun kendi yazdığı bedelin aynısı: fiyat künyesi
+60 saniyede boşalır, **piyasa emirleri reddedilir, limitler dolmaz.**
+Yani ticaret durur ve ben yeşil bir kalp atışı görürüm.
+
+Artık ne yazıldığı sayılıyor. Hiç yazılmazsa alarm; eksik yazılırsa
+**hangi coinin düştüğü adıyla** alarm. İkisi de "hata var" demiyor,
+**"ticaret durdu"** diyor.
+
+Ve deseni kapattım: bundan sonra zamanlanan hiçbir iş testsiz doğamaz.
+
+### Senin iki daimî talebin artık bir kapı
+
+*"Bende bekleyen bir şeyi nasıl yapacağımı da anlatır mısın, nerden
+bilicem"* demiştin. RUNBOOK ondan doğmuştu ve beş parça sözü vermişti.
+Ama söz bir mekanizma değil: parçasız yazsam hiçbir şey kırılmıyordu,
+yalnız sen yeniden soruyordun.
+
+Şimdi kırılıyor. Ve *"neden bana soruyorsun"* dediğin şeyin ölçülebilir
+yarısı da aynı kapıda: bir kalemi sana devredeceksem **niye sende**
+bölümünü yazmak zorundayım — gerekçesiz devir artık kırmızı yanıyor.
+
+### Kendi aletim iki kez kör çıktı, ikisini de mutasyon buldu
+
+Birincisi: açık kalemleri başlıktaki "AÇIK" kelimesinden ayırıyordum —
+üç **kapalı** kalemi açık sandım, çünkü onların başlığında "açık" *etkin*
+anlamındaydı.
+
+İkincisi daha ince: başlığı "içeriyor mu" diye arıyordum. Mutasyon başlığı
+`NİYE SENDEX` yapınca sınav **yeşil kaldı** — bozuk başlık doğrusunu
+içinde barındırıyordu.
+
+### Sende bekleyen
+
+Apple durum sorusu · **test kutusunu sıfırlama izni (yeni)** · koç sesi ·
+25 ekran çevirisi · geçmiş satın alma satırlarının damgalanması.
+
+---
+
 ## 2026-09-07 · Kurulu görünen ama ölü olan kol
 
 ### Oyundaki en son fren

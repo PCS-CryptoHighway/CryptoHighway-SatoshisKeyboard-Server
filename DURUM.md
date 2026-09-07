@@ -32,6 +32,82 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **tek kör cron KAPANDI · iki DAİMÎ talep KAPI oldu**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(ucuz tur: `--bayat` → 49 hayalet-şüphelisi TOPLU doğrulanır)
+🔑 READER'DA: Apple durum sorusu (`RUNBOOK` 0) · **test DB sıfırlama izni
+(`RUNBOOK` 0b — YENİ)** · koç sesi · 25 ekran çevirisi · geçmiş grant satırları.
+
+### 🔴 PK-guvenlik-03 — ADRES ÇÜRÜK, İDDİA DOĞRU, KÖR BAŞKA YERDE
+
+Kalem *"aylık grant cron'unun SIFIR testi var"* diyordu. Ölçüm adresi ÇÜRÜTTÜ:
+`subscription-monthly-grant-kismi.test.ts` **4/4 yeşil** ve kalemin istediği üç
+şeyi de çiviliyor (ikinci koşu 0 grant · patlayan satır TAMAMEN geri alınır ·
+pre-check silinirse süit kırılır) + servis katmanında 3 dosya daha.
+
+**AMA genel iddia sayıya çevrildi:** 12 job dosyası · scheduler **11'ini**
+kuruyor · tam **1'i** test dosyasına HİÇ dokunulmamış → **`coingecko.proxy`**,
+yani FİYAT PROXY'Sİ.
+
+### 🔴 SESSİZ KAYIP: YEŞİL YANAN ÖLÜ KALP ATIŞI
+
+`scheduler.olcumlu` yalnız SÜRE + KOŞUM sayar. Tek satır, ÜÇ olay:
+
+    cron:coingecko.proxy.duration { durationMs: 12, kosum: 480 }
+      (1) üç coin de yazıldı                    → sağlıklı
+      (2) CoinGecko 200 + BOŞ gövde `{}`        → HİÇBİR fiyat yazılmadı
+      (3) üçten biri geldi                      → iki coin DONDU
+
+(2)/(3)'ün bedeli `catch`in KENDİ yazdığı bedelin aynısı: `proxy:price:*` 60 sn
+TTL ile boşalır → **MARKET 503, LIMIT dolmaz.** Ticaret durur, operatör YEŞİL
+görür. Ayrıca `if (!data) return` sessiz erken çıkıştı ve `{}`de zaten
+tetiklenmiyordu.
+⇒ yazılan SAYILIYOR: `cron:coingecko.proxy.bos` / `.eksik` (eksik olan **ADIYLA**),
+ikisi de `consequence` taşır, seviye **error** — dosyanın kendi warn→error
+gerekçesiyle aynı: **kısmi düşüş, o coin için SESSİZ BİR TAM DÜŞÜŞTÜR.**
+**8/8 · MC1-MC7 7/7 KIRMIZI.**
+
+**DESEN KAPANDI:** `gozetimsiz-is-kapsami.test.ts` — scheduler'ın kurduğu her
+işin en az bir testi olmalı (*"adı geçiyor"* değil **IMPORT edilmiş**), zamanlı
+iş sayısı mandallı (11), ve **§1b KONTROL ÖRNEĞİ** dedektörün kör olmadığını
+kanıtlar. **5/5 · MK1-MK4 4/4 KIRMIZI** (MK3: dedektör boşaltılınca §1b yakaladı).
+
+### 🔴 TALEP-67 + TALEP-70 — DAİMÎ TALEP artık MEKANİZMA
+
+*"nerden bilicem"* → RUNBOOK doğmuştu ve BEŞ PARÇA sözü vermişti. Söz bir
+mekanizma DEĞİLDİR: parçasız kalem hiçbir şeyi kırmıyordu. `reader-runbook-
+recetesi.test.ts` kuruldu — **NİYE SENDE zorunlu**, yani TALEP-67'nin
+(*"niye bana soruyorsun"*) ölçülebilir yarısı da aynı kapıda: gerekçesiz devir
+KIRMIZI. **5/5 · MR1-MR4 4/4 KIRMIZI.** İkisi de **AÇIK kalır — DAİMÎ**.
+
+**İKİ KÖR DEDEKTÖR, ikisini de mutasyon buldu:**
+(a) Açık kalemi başlıktaki *"AÇIK"* KELİMESİNDEN ayırıyordum → ÜÇ KAPALI kalemi
+açık saydım (*"BILLING GRACE PERIOD AÇIK"* — orada "açık" **etkin** demek).
+Doğru işaret BAŞLIK SİMGESİ: 🔴/✅.
+(b) Başlık `includes` ile aranıyordu; mutasyon `### NİYE SENDEX` yapınca sınav
+YEŞİL KALDI — bozuk başlık doğrusunu ALT DİZE olarak içeriyordu. Satıra
+çapalandı; ek izni KASTEN dar (boşluk + `(`/`—`/`:`), yoksa
+`### NE OLDUĞUNU 30 SANİYEDE` bir **NE** bölümü sayılırdı.
+
+### PK-gorsel-11 BAYAT (üç kanıt)
+RewardsView `emptyState` yorumu kalemi ADIYLA anıyor (2026-08-22) · kapı
+KOŞULLU yapılmış (sezon kapalıysa LFA — *boş ekran → başka boş ekran* emsali) ·
+nöbetin **109. satırı** *"ÖDENDİ · 2026-08-22 · PK-gorsel-11"* diye kayıt tutuyor
+ve koşuldu: TEMİZ (13 aday · 2814/2814 anahtar · 15 çağrı yeri).
+
+### Tam süit — 11 kırmızı BELGELİ TABAN
+`3337 geçti / 11 taban` (`store.buy` 6 + `store.item.bid` 5). Bu 11, **48be882**
+(2026-08-21) ile tek tek denetlenmiş: 9'u kapsayıcı süitlerde yeşil ya da ürün
+kararı, 2 gerçek DELİK yeni süitlerle kapatılmış. Kasıtlı borç.
+⚠ `npm test`in DB sıfırlama adımı Prisma'nın yeni AI-rıza kapısına takılıyor →
+`RUNBOOK 0b` (tek cümlelik izin).
+
+### Kapılar
+`tests/app + tests/jobs 275/275` · `tsc temiz` · `defter 10599 · 55 hüküm · YETİM 0`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **zorla-güncelleme kolu ÖLÜ DOĞUYORDU · motorun İKİ hafıza kaybı**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
