@@ -1729,3 +1729,39 @@ YERDE ve DOĞRU ROLDE olduğunu söylemez.*
 dizin doğarsa listeye eklenmelidir. Bunu kanıt dosyasına ve nöbetin başlığına yazdım. Sözlük
 tabanlı her korumanın böyle bir sınırı vardır ve **yazılmamış sınır, olmayan sınır gibi
 davranılmasına yol açar** — yarın biri "nöbet var, kapsıyordur" der.
+
+---
+
+### §3.55 — Bir ön koşulu SAYARKEN eksik saymak, hiç saymamak kadar tehlikelidir (54 · 10.4)
+
+`chat.service.ts`in başlığı şunu yazıyordu ve haklıydı: *"App Store 1.2 (UGC): filtre + rapor +
+engelleme üçünü BİRDEN taşımak zorundadır — 'sonra ekleriz', chat'i açık bırakıp red riskini
+taşımak demektir."* Üçü de vardı ve **iyi** kurulmuştu: filtre gönderimin tek çekirdeğinde (WS
+yolu atlayamıyor), engelleme çift yönlü ve **geçmişte de** uygulanıyor.
+
+**Ama kılavuz DÖRT şey ister.** Dördüncüsü: *"act on reports within 24 hours by removing the
+content and ejecting the user."* Ve o yarı hiç doğmamıştı — üstelik yarısı şemada duruyordu:
+`hiddenAt` vardı, her okumada filtreleniyordu, amacı yorumda yazılıydı, ve **onu yazan tek satır
+yoktu.**
+
+**Ders: bir ön koşul listesi yazmak, onu doğru saydığını kanıtlamaz.** Doğru sayı yazılmadığında,
+eksik olan kalem *"zaten hallettik"* çatısı altında görünmez olur. Başlık üç diyordu, herkes üçe
+baktı, dördüncüsü kimsenin gündemine girmedi. Bu yüzden başlığı **damgaladım** — düzeltmeyi
+yapmak yetmez, yanlış sayının kendisi kaldırılmalı.
+
+**İkinci — bu 18.4'ün birebir aynı sınıfı ve artık bir DESEN.** İki turda iki kez: *yetenek ilan
+edilmiş, karşılama yolu kurulmamış.*
+- 18.4: politika *"verini isteyebilirsin"* diyor, üretecek tek şey oyuncunun kendi jetonuydu.
+- 10.4: kılavuz *"24 saatte işlem yap"* diyor, işlem yapacak hiçbir yol yoktu.
+Her ikisinde de **şema yarısı vardı** (`GET /me/export` · `hiddenAt`) ve **operatör yarısı yoktu**.
+Bir yeteneği ölçerken sorulacak soru: *"bunu KİM, hangi kapıdan yapacak?"* — mekanizmanın varlığı
+cevabın yarısıdır.
+
+**Üçüncü — `Tests: 0` yine bir körlük olarak geldi.** MM1 mutasyonum (`if (false)`) TypeScript'in
+daraltmasını bozdu ve süit derlenmedi. **Derlenmeyen mutasyon kanıt değildir**; derlenen bir
+biçimde (`> new Date()` → `< new Date(0)`) yinelendi ve kırmızı yandı.
+
+**Dördüncü — bir önceki turun dersi ÖNLEM oldu.** 10.5'te bir mutasyonum hiç uygulanmamıştı
+(çapa yanlıştı) ve "sahte aklama" üretmişti. Bu turda mutasyon koşucusuna **çapa doğrulaması**
+kondu: çapa bulunamazsa ya da metin değişmezse sonuç *"kanıt DEĞİL"* diye basılır. İki tur üst
+üste aynı disiplin: *bir ders, ancak sonraki turda bir alete dönüştüğünde öğrenilmiş sayılır.*

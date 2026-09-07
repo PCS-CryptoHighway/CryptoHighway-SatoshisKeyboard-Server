@@ -4,6 +4,71 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## ŞİKÂYET TUŞU VARDI — AMA ŞİKÂYETİN GİDECEĞİ YER YOKTU (2026-09-07)
+
+**Kalem:** 10.4 — sohbet ve moderasyon. Bunu seçtim çünkü Apple'ın **adı
+konmuş bir red sebebi** ve incelemen şu an açık.
+
+**Üç şey zaten vardı ve iyi yapılmış:**
+- **Küfür filtresi** — ve önemlisi: gönderimin **tek kapısında**. Sohbet iki
+  ayrı yoldan (normal istek + canlı bağlantı) gidiyor ama ikisi de aynı
+  kapıdan geçiyor, yani filtre atlanamıyor. En muhtemel açık buydu, yoktu.
+- **Şikâyet et** tuşu.
+- **Engelle** — ve çift yönlü: engellediğin sana yazamıyor, sen de onun eski
+  mesajlarını **geçmişte bile** görmüyorsun. Yani engelleme bir tercih değil,
+  gerçek bir koruma.
+
+**Ama Apple dört şey istiyor.** Dördüncüsü şu: *"şikâyetler üzerine **24 saat
+içinde** işlem yap: içeriği kaldır ve kullanıcıyı uzaklaştır."*
+
+**Ve o dördüncüsü hiç yapılmamış.**
+
+Veritabanında "bu mesajı gizle" diye bir alan var, her okumada da dikkate
+alınıyor — **ama onu dolduran tek bir satır kod yok.** "Kullanıcıyı
+uzaklaştır" diye bir şey ise hiç yok.
+
+Yani bugün bir oyuncu bir mesajı şikâyet etse:
+- şikâyet kaydediliyor ✓
+- ve orada duruyor. **Yapabileceğin hiçbir şey yok.**
+
+Elle veritabanına girmekten başka yol yoktu — ve Apple *"nasıl 24 saatte
+işlem yapıyorsunuz?"* diye sorsa verilecek cevabımız yoktu.
+
+**Bugün indi:**
+- **Mesajı gizleme** — silme değil **gizleme**: satır duruyor ki tekrar eden
+  birinin geçmişi ve şikâyetin kanıtı kaybolmasın.
+- **Sohbet susturma** — ve üç şeye dikkat ettim: ① **tarihli**, süre dolunca
+  **kendiliğinden açılıyor** (unutulmuş bir ceza, verilmemiş ceza kadar
+  kötüdür) ② oyuncuya **ne zaman biteceği söyleniyor**, ceza gizli değil
+  ③ yalnız **sohbeti** susturuyor — oyunu, ekonomiyi, sıralamayı değil. Ceza
+  suçun alanıyla sınırlı.
+- **Operatör komutu** — bekleyen şikâyetleri en çok şikâyet alan önce
+  listeliyor. Ve **varsayılanı salt-okur**: yanlışlıkla çalıştırılırsa kimseyi
+  susturmuyor.
+
+**Canlıya indi** (veritabanı göçü uygulandı, sağlık yeşil, yeni alan sunucuda
+okunuyor).
+
+⚠ **Dürüst olayım:** canlıda **3 mesaj, 0 şikâyet, 0 engelleme** var. Yani
+yaşanmış bir kötüye kullanım yok — **kapıyı olay olmadan kapattım.** Manşeti
+öyle yazmıyorum.
+
+⚠ Ve operatör komutunu canlıda **çalıştırmadım**: o bir prod yazımı, senin
+onayını ister. Zaten bekleyen şikâyet yok.
+
+⚠ Bir eksik daha not ettim: susturulan oyuncuya iPhone'da **özel bir cümle
+gösterilmiyor** (sunucu doğru cevabı veriyor, ekran henüz jenerik). Kuyruğa
+yazdım.
+
+**Bir de kendi hatam:** bozma denemelerimden biri **derlenmedi** ve sonuç
+"0 test" çıktı. Bu bir başarı değil **körlük** — kanıt saymadım, derlenen
+biçimde tekrar ettim. Ayrıca artık her bozma denemesi, gerçekten uygulanıp
+uygulanmadığını **kendi kendine doğruluyor**.
+
+**Sende bekleyen (beş kalem, değişmedi):** 🔴 grace metinlerini canlıya
+yazayım mı? · 🔴 abonelik manşeti "Kademe ne verir" — veto? · 18.9'un son
+kanıtı · SIWA anahtar tazeleme · 20.15 araç kapısı.
+
 ## LİG SATIN ALINAMIYOR — AMA BUNU KİMSE GARANTİ ETMİYORDU (2026-09-07)
 
 **Kalem:** 10.5 — *"lig kademesi: kazanılmış, satın alınamaz."*

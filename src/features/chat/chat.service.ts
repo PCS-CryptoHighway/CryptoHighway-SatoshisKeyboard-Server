@@ -9,6 +9,15 @@
  * migration'da doğdu — "sonra ekleriz", chat'i açık bırakıp red riskini
  * taşımak demektir.
  *
+ * ⚠ VE BU CÜMLE EKSİKTİ (düzeltildi 2026-09-07, 10.4): kılavuz **DÖRT** şey
+ * ister; dördüncüsü *"şikâyetler üzerine 24 saat içinde EYLEM — içeriği
+ * kaldır ve kullanıcıyı dışarı at"*tır. O yarı hiç doğmamıştı: `hiddenAt`
+ * şemada vardı ve her okumada filtreleniyordu ama tüm `src/`te onu YAZAN
+ * satır YOKTU, "dışarı atma" ise hiç yoktu. Şikâyetler birikiyor, üzerine
+ * yapılabilecek bir şey bulunmuyordu. Bugün: `hideMessage` · `muteUser` ·
+ * `pendingReports` (+ `scripts/sohbet-moderasyon.ts` operatör yolu).
+ * ⇒ Bir ön koşulu SAYARKEN eksik saymak, onu hiç saymamak kadar tehlikelidir.
+ *
  * ═══ ÜÇ KARAR, ÜÇÜ DE GEREKÇELİ ═════════════════════════════════════════
  *
  * 1. FİLTRE REDDEDER, MASKELEMEZ.
