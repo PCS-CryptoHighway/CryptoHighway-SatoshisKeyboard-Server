@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { idParamSchema } from '../../../core/types/schema';
+import { emirPenceresiGecerli } from './emir-penceresi';
 
 const marketOrderExpiryInputSchema = z.union([
   z.literal('never'),
@@ -141,12 +142,19 @@ export const createMarketOrderCommandSchema = z.object({
     .optional()
     .transform(val => (val && val !== 'never' ? new Date(val) : null)),
 }).superRefine((data, ctx) => {
-  if (data.type === 'LIMIT' && data.expiresAt && data.expiresAt.getTime() <= Date.now()) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ['expiresAt'],
-      message: 'expiresAt must be in the future',
-    });
+  // 🔴 PK-compliance-31 (2026-09-07) — TEK KONTROL "gelecekte mi" İDİ.
+  // Yani sunucu bir emri **3000 yılına** kadar açık bırakmayı kabul ediyordu;
+  // pencereleri tanımlayan tek şey İSTEMCİYDİ ve ayrışmayı ölçen hiçbir kapı
+  // yoktu. Kanon artık `emir-penceresi.ts`te ve İKİ depo onu okuyor.
+  if (data.type === 'LIMIT') {
+    const sonuc = emirPenceresiGecerli(data.expiresAt ?? null, new Date());
+    if (!sonuc.ok) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['expiresAt'],
+        message: sonuc.message,
+      });
+    }
   }
 });
 
