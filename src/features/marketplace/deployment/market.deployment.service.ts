@@ -36,6 +36,7 @@ import { reserveFunds, releaseFunds } from '../../memoryCore/memoryCore.service'
 import { ListItemRequest } from '../../../core/types/schema';
 import { buildOrderBy } from '../../../utils/deployment-by';
 import { buildWhere } from '../../../utils/filter-parser';
+import { VENDOR_ID } from '../vendor/vendor-liquidity.config';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { MARKET_ORDER_CURSOR_DEFAULTS, MARKET_ORDER_SORT_CFG } from './market.deployment.config';
 import { marketOrderQueue } from './market.deployment.queue';
@@ -850,6 +851,8 @@ function mapOrderToView(order: MarketDeployment): MarketDeploymentView {
   return {
     id: order.id,
     userId: order.userId,
+    // Ev mi oyuncu mu — TEK sabitten türetilir, ikinci liste YOK.
+    sellerKind: order.userId === VENDOR_ID ? 'VENDOR' : 'PLAYER',
     techNetworkId: order.techNetworkId,
     side: order.side,
     type: order.type,
@@ -864,3 +867,12 @@ function mapOrderToView(order: MarketDeployment): MarketDeploymentView {
     cancelledAt: order.cancelledAt,
   };
 }
+
+/**
+ * 🔬 YALNIZ NÖBET İÇİN — `mapOrderToView` dosya-yereldir ve `sellerKind`
+ * türetmesi onun içinde yaşar. Nöbetin kuralı YENİDEN KURMASI yerine
+ * ÇAĞIRMASI için dışa açılıyor ([[feedback_nobet_sadakati]]: test kendi
+ * kopyasını sınarsa servisi bozan mutasyon YEŞİL kalır — bugün bir kez oldu).
+ * Üretim yolu bu adı KULLANMAZ.
+ */
+export const __test_mapOrderToView = mapOrderToView;

@@ -78,6 +78,40 @@ Nöbet kapsamı ELLE yazmıyor, DESENDEN türetiyor: dengeli parantezle gövde o
 NUMUNESİ** ile kendi körlüğünü sınar · ve **kapsamını İLAN EDER** (`src/` +
 `scripts/`, `_bayat` muaf). Kapsamını ilan etmeyen nöbet, uyardığı hataya düşer.
 
+### 🔴 pk:PK-ekonomi-11 — EV, oyuncu kılığındaydı
+Kervan yüzeyi sistem tüccarının ilanını oyuncu ilanından **ayırmıyordu**:
+`sellerKind` tüm depoda **0 isabet**, DTO yalnız `userId` taşıyordu. Oyuncu
+karşısında **bir insan olduğunu sanarak** pazarlık ediyordu.
+
+Yalan söylenmiyordu — **ama gerçek de söylenmiyordu.** *"Sahte kıtlık yok"* ve
+*"authenticity"* yasalarının aynı ailesinden bir **sessiz yanılsama**.
+⇒ `sellerKind: 'PLAYER' | 'VENDOR'`, **tek sabitten** türetiliyor. Nöbet
+servisin **kendi eşleyicisini çağırıyor**, kopyasını değil — testin kuralı
+yeniden kurması bugün başka bir nöbette mutasyonun **kaçmasına** yol açmıştı.
+**MSK1-MSK4 4/4** (biri: `startsWith` gevşemesi — oyuncu **evin rozetini
+çalabilirdi**). iOS rozeti açık (push bloklu).
+
+### ⛔ pk:PK-ekonomi-10 → YAPILMAYACAK — öncülü kayıtlı bir kararla çelişiyor
+Kalem *"abonelikler tırmanışı hızlandırır"* cümlesinin **yasaklanmasını**
+istiyor, gerekçe olarak *"satın alınanın hız taşıyamayacağı kuralı"*nı gösteriyor.
+🔴 **O kural yok; kayıtlı olan bunun tersi:** *"sıralama SATILAMAZ (kanun) ·
+P1X kazanma hızı ve forge SATIN ALINABİLİR"* — Reader'ın **kendi düzeltmesi**.
+
+⚠ **Ve aynı yanlış öncülle bir kez hareket edildi:** *"VIP'in DOĞRU olan cümlesi
+zayıflatıldı, sonra geri alındı (iOS 7a12b61). The Reader itiraz etti ve
+haklıydı."* Bu kalemi uygulamak o geri alınmış hatayı **tekrarlamak** olurdu.
+
+Ayrım zaten çivili: `hiz_skor_satilmaz_guard` 576 dizeyi tarıyor ve yasak olan
+**emir kipi** ("İlerlemeni hızlandır"); `carousel.tempo.body` bir **olgu
+cümlesi** ve hemen kayıtlanıyor (*"İsteğe bağlı, daima. Antrenman sonsuza dek
+ücretsiz."*). **Karar nöbete yazıldı** ve her koşuda **basılıyor** — muafiyet
+sessiz kalamaz; bir dahaki tur yeniden denemesin diye.
+
+### ✅ TALEP-19 · TALEP-30 → DAİMÎ (banner 5 → 7)
+*"Her yeri işle"* ve *"her pikselde authenticity"* birer **iş** değil **yasa**.
+Ölçülebilir yarıları zaten sayı: `C4 743 · C8 113 · C20 356 · para yüzeyi 19 ·
+simulated borç 14` — hepsi **mandallı**, hiçbiri büyüyemiyor.
+
 ### 🔴 pk:PK-ekonomi-09 — "14 gün" vaadi İKİ DİLDE sessizce yalana dönebilirdi
 Premium açıklaması **parayla ilgili bir olgu iddiası** taşıyor: *"streak'i satın
 alamazsın, yine 14 gün çalışacaksın."* Sayı sunucuda **tek sabitte**

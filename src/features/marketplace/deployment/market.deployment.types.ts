@@ -24,6 +24,20 @@ export type MarketSellRequest = z.infer<typeof marketSellRequestSchema>;
 export type MarketOrderView = {
   id: string;
   userId: string;
+  /**
+   * 🔴 İLANIN SAHİBİ BİR OYUNCU MU, EV Mİ? (PK-ekonomi-11)
+   *
+   * KUSUR NEYDİ: kervan yüzeyi sistem tüccarının ilanını oyuncu ilanından
+   * AYIRMIYORDU. Oyuncu, karşısında bir insan olduğunu sanarak pazarlık
+   * ediyordu; oysa `system_caravan_trader` EVİN KENDİSİDİR. Bu, "sahte
+   * kıtlık yok" ve "authenticity" yasalarının aynı ailesinden bir sessiz
+   * yanılsamadır: yalan söylenmiyor ama gerçek de söylenmiyor.
+   *
+   * ⚠ TEK KAYNAK: `VENDOR_ID` sabiti (`vendor-liquidity.config.ts`). İkinci
+   *   bir kimlik listesi yazılmaz — kural iki yerde dururken biri sessizce
+   *   ayrışır ([[feedback_mutasyon_yesil_kalirsa]]).
+   */
+  sellerKind: 'PLAYER' | 'VENDOR';
   techNetworkId: string;
   side: MarketDeploymentSide;
   type: MarketDeploymentType;
