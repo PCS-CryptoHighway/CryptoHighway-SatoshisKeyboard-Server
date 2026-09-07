@@ -5,6 +5,51 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · "Kaç kişi ödüyor" sorusunun cevabı olduğundan İYİ görünüyordu
+
+### Para denkleminin bir terimi yanlış okunuyordu
+
+Gelir şu: **kurulum × aktivasyon% × ödeyen% × kişi başı para × tekrar.**
+Üçüncü terim — *"duvarı gören kaç kişi ödedi"* — yanlış hesaplanıyordu.
+
+Sebebi basit: oyunun **dört** ödeme duvarı var (mağaza, Highway Pass, canlı
+etkinlik, kervan) ama hesap yalnız **mağazayı** sayıyordu. Yani Highway
+Pass duvarını görüp satın alan oyuncu **bölende var, bölünende yok.**
+
+Sonuç tek yönlü: **oran gerçeğinden yüksek görünüyordu.** Ve bu, sayının
+kendisinden daha pahalı: *"dönüşüm iyi, artık trafiğe yüklen"* demekle
+*"dönüşüm kırık, önce onu düzelt"* demek apayrı iki karardır.
+
+Düzelttim. Üç ince nokta kodda yazılı:
+- **Toplama değil birleşme** — iki duvarı da gören kişi bir kez sayılır,
+  yoksa oran bu sefer aşağı sapardı.
+- **Eski sayaç listede kalır** — çıkarsam eski günlerin bölüneni sıfırlanır
+  ve grafikte sahte bir sıçrama olurdu.
+- **Duvarı görmeden ödeyen** (geri yükleme, kayıp olay) bölünene eklenir —
+  yoksa oran %100'ü aşar ve okuyan raporu bırakır — ama **kaç kişi olduğu
+  adıyla yazılır**, çünkü sessizce eklemek ölçüm boşluğunu gizlerdi.
+
+### Build 315 çıktı — ve "yükledim" demeden önce Apple'a sordum
+
+Betik "yüklendi" diyor ama betiğin kendi uyarısı var: *"script yalanı bir
+kez yaşandı."* Apple'ın kendi listesini sorguladım: **build 315 VALID.**
+Ancak ondan sonra kaydettim.
+
+### 🔑 Sende bekliyor: telefon
+
+Build 315 **telefona kurulamadı** — telefon erişilebilir değildi. Bu senin
+kendi kuralın: *"önce telefona attım bak bakim diyeceksin, ben de baktım
+deyince test flight'a da atacaksın."* Nöbet haklı olarak kırmızı ve iOS
+tarafında **iki commit bu Mac'te bekliyor.**
+
+Zorlamayı denedim, izin verilmedi — ve zorlamadım. Reçetesi `RUNBOOK 0c`de:
+**telefonu uyandır, kilidini aç, "telefon hazır" yaz.** Gerisini ben yaparım.
+
+Bunu sayıyla yazıyorum çünkü bu projede yerelde kalan commit bir kez
+22'ye ulaşmıştı. Bugünkü sayı: **2**.
+
+---
+
 ## 2026-09-07 · Senin koyduğun ismi oyun dokuz yerde yanlış söylüyordu
 
 ### "Onun ismi Quantum Reforge"

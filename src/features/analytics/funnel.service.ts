@@ -367,6 +367,31 @@ export const PURCHASE_EVENTS = [
 
 export type PurchaseEvent = (typeof PURCHASE_EVENTS)[number];
 
+/**
+ * ÖDEYEN%'İN PAYDASI — DÖRT YÜZEY, TEK SAYAÇ DEĞİL (PK-surec-10, 2026-09-07)
+ *
+ * 🔴 KUSUR NEYDİ: `payerRate = purchase_success / store_view`. Ama `store_view`
+ * TEK yüzeydir (Mağaza sekmesi) ve oyunun DÖRT gelir yüzeyi var — iOS
+ * `paywall_view{surface}` olayını `store · highway_pass · live_event ·
+ * caravan_wall` için yazıyor. Sonuç sessiz ve TEK YÖNLÜYDÜ:
+ *
+ *   Highway Pass duvarını görüp satın alan oyuncu PAYDA'da YOK, PAY'da VAR
+ *   ⇒ Ödeyen% GERÇEĞİNDEN YÜKSEK okunuyordu.
+ *
+ * Ve bu, anayasanın gelir denklemindeki (`Kurulum × Aktivasyon% × Ödeyen% ×
+ * ARPPU × Tekrar`) tek bir terimi değil, ondan çıkarılan HER kararı
+ * bozar: "dönüşüm iyi, trafiğe yüklen" demek ile "dönüşüm kırık" demek
+ * apayrı eylemlerdir.
+ *
+ * ⚠ TOPLAMA DEĞİL BİRLEŞİM: `size(a) + size(b)` aynı kişiyi İKİ KEZ sayar ve
+ * paydayı şişirerek oranı bu kez AŞAĞI saptırırdı. Payda bir KÜME BİRLEŞİMİDİR.
+ *
+ * ⚠ `store_view` LİSTEDE KALIR: `paywall_view` 2026-08-22'de doğdu; onu
+ * çıkarmak eski günlerin paydasını sıfırlar ve zaman serisinde sahte bir
+ * sıçrama üretirdi.
+ */
+export const PAYWALL_EVENTS = ['paywall_view', 'store_view'] as const;
+
 /** Plan: *"Ödeyen% ≥150 kurulum birikmeden okunmaz."* */
 export const PAYER_RATE_MIN_INSTALLS = 150;
 /** Aktivasyon için taban okuması daha erken anlamlıdır ama tek haneli
@@ -383,12 +408,7 @@ export const ACTIVATION_MIN_INSTALLS = 30;
  */
 export const PAYDA_KIRLILIK_TAVANI = 33;
 
-function ratio(
-  numerator: number,
-  denominator: number,
-  readable: boolean,
-  note?: string,
-): Ratio {
+function ratio(numerator: number, denominator: number, readable: boolean, note?: string): Ratio {
   return {
     numerator,
     denominator,
@@ -404,9 +424,7 @@ function ratio(
  */
 export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
   const since =
-    sinceDays && sinceDays > 0
-      ? new Date(Date.now() - sinceDays * 24 * 60 * 60 * 1000)
-      : undefined;
+    sinceDays && sinceDays > 0 ? new Date(Date.now() - sinceDays * 24 * 60 * 60 * 1000) : undefined;
   const when = since ? { createdAt: { gte: since } } : {};
 
   const [uiRows, aeRows] = await Promise.all([
@@ -499,6 +517,12 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
   for (const id of tumKimlikler) if (!flaggedIds.has(id)) siniflanamayan++;
 
   const size = (e: string) => sets.get(e)?.size ?? 0;
+  /** Olayların KÜME BİRLEŞİMİ — aynı kimlik iki olayda da varsa BİR sayılır. */
+  const birlesim = (...events: readonly string[]) => {
+    const u = new Set<string>();
+    for (const e of events) for (const id of sets.get(e) ?? []) u.add(id);
+    return u;
+  };
   const base = size('app_launch');
 
   // ── PAYDA KİRLİLİĞİ: `base` içinde sınıflandırılamayan kaç kurulum var?
@@ -507,8 +531,7 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
   const baseKimlikleri = [...(sets.get('app_launch') ?? [])];
   const baseBayraksiz = baseKimlikleri.filter(id => !flaggedIds.has(id));
   const baseBayraksizAktif = baseBayraksiz.filter(id => bayrakSonrasiYazan.has(id));
-  const paydaKirliligi =
-    base > 0 ? Number(((100 * baseBayraksiz.length) / base).toFixed(1)) : null;
+  const paydaKirliligi = base > 0 ? Number(((100 * baseBayraksiz.length) / base).toFixed(1)) : null;
 
   /**
    * Aktivasyon oranı OKUNABİLİR mi — İKİ koşul birden.
@@ -633,14 +656,34 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
               `Tavan %${PAYDA_KIRLILIK_TAVANI}. Sayı gerçektir ama ORAN olarak okunmaz.`
             : undefined,
       ),
-      payerRate: ratio(
-        size('purchase_success'),
-        size('store_view'),
-        base >= PAYER_RATE_MIN_INSTALLS,
-        base >= PAYER_RATE_MIN_INSTALLS
-          ? undefined
-          : `Plan hükmü: ≥${PAYER_RATE_MIN_INSTALLS} kurulum birikmeden OKUNMAZ (bugün ${base}).`,
-      ),
+      payerRate: (() => {
+        const gorenler = birlesim(...PAYWALL_EVENTS);
+        const odeyenler = sets.get('purchase_success') ?? new Set<string>();
+        // 🔴 PAYDA DIŞI ÖDEYEN: hiçbir ödeme duvarı olayı yazmadan satın almış
+        // kimlik. Bugün mümkün (geri yükleme · sunucu tarafı hak · olay kaybı).
+        // Onu paydaya EKLEMEK zorundayız, yoksa oran %100'ü AŞAR ve okuyan
+        // "veri saçma" deyip tüm raporu bırakır. Ama sessizce eklemek de
+        // ölçüm boşluğunu GİZLER — o yüzden SAYISI ADIYLA söylenir.
+        const paydaDisiOdeyen = [...odeyenler].filter(id => !gorenler.has(id));
+        const payda = new Set(gorenler);
+        for (const id of odeyenler) payda.add(id);
+        const eksikNot =
+          paydaDisiOdeyen.length > 0
+            ? `${paydaDisiOdeyen.length} ödeyen hiçbir \`paywall_view\`/\`store_view\` ` +
+              'yazmadan satın almış — payda o kadar EKSİK ölçülüyor (geri yükleme, ' +
+              'sunucu tarafı hak ya da kayıp olay).'
+            : undefined;
+        const esikNotu =
+          base >= PAYER_RATE_MIN_INSTALLS
+            ? undefined
+            : `Plan hükmü: ≥${PAYER_RATE_MIN_INSTALLS} kurulum birikmeden OKUNMAZ (bugün ${base}).`;
+        return ratio(
+          odeyenler.size,
+          payda.size,
+          base >= PAYER_RATE_MIN_INSTALLS,
+          [esikNotu, eksikNot].filter(Boolean).join(' ') || undefined,
+        );
+      })(),
       arppu: {
         // 🔴 KAPSAM ADI DEĞİŞTİ ve bilerek: `ONE_TIME_ONLY` → `ONE_TIME_LIVE_ONLY`.
         // `revenueUsd`in ANLAMI değişti (artık sandbox'ı içermiyor); adı aynı
@@ -649,9 +692,8 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
         scope: 'ONE_TIME_LIVE_ONLY' as const,
         revenueUsd,
         payers,
-        value: canlilik.canli.length > 0 && payers > 0
-          ? Number((revenueUsd / payers).toFixed(2))
-          : null,
+        value:
+          canlilik.canli.length > 0 && payers > 0 ? Number((revenueUsd / payers).toFixed(2)) : null,
         purchasesCounted: canlilik.canli.length,
         purchasesMissingPrice: missingPrice,
         unpricedAfterColumn,
@@ -676,7 +718,8 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
         note:
           // Sıra ÖNEMLİ: en tehlikeli cümle önce gelir. Canlı gelir sıfırken
           // "$N gelir" okumak, fiyat körlüğünden daha pahalı bir yanılgıdır.
-          canlilik.canli.length === 0 && (canlilik.sandbox.length > 0 || canlilik.bilinmiyor.length > 0)
+          canlilik.canli.length === 0 &&
+          (canlilik.sandbox.length > 0 || canlilik.bilinmiyor.length > 0)
             ? `🔴 CANLI GELİR YOK. Fiyatı bilinen ${priced.length} satırın ` +
               `${canlilik.sandbox.length}'i SANDBOX (${sandboxUsd.toFixed(2)} USD, gelir DEĞİL), ` +
               `${canlilik.bilinmiyor.length}'inin canlılığı BİLİNMİYOR (isTest kolonu ` +
@@ -684,15 +727,15 @@ export async function computeFunnel(sinceDays?: number): Promise<FunnelReport> {
               `Plan hükmü: F6 kapanışı 'isTest:false' taşıyan İLK kayda dayanır — henüz yok.`
             : canlilik.bilinmiyorKolondanSonra.length > 0
               ? `🔴 ${canlilik.bilinmiyorKolondanSonra.length} satın alma isTest kolonu GELDİKTEN SONRA canlılıksız kaydedildi — tarih artığı DEĞİL, sağlayıcı adaptörü susmuş.`
-            : unpricedAfterColumn > 0
-            ? `🔴 ${unpricedAfterColumn} satın alma priceUsd kolonu GELDİKTEN SONRA fiyatsız kaydedildi — bu tarih artığı DEĞİL, yazma yolu kırık. ` +
-              `purchase.priceUsd.unresolved uyarılarına bakılır.` +
-              (missingPrice > unpricedAfterColumn
-                ? ` (Kalan ${missingPrice - unpricedAfterColumn} satır kolondan öncedir.)`
-                : '')
-            : missingPrice > 0
-              ? `${missingPrice} satın almada priceUsd NULL — hepsi kolondan ÖNCE (${PRICE_COLUMN_SINCE.toISOString().slice(0, 10)}) doğdu; toplama GİRMEDİ, 0 sayılmadı.`
-              : undefined,
+              : unpricedAfterColumn > 0
+                ? `🔴 ${unpricedAfterColumn} satın alma priceUsd kolonu GELDİKTEN SONRA fiyatsız kaydedildi — bu tarih artığı DEĞİL, yazma yolu kırık. ` +
+                  `purchase.priceUsd.unresolved uyarılarına bakılır.` +
+                  (missingPrice > unpricedAfterColumn
+                    ? ` (Kalan ${missingPrice - unpricedAfterColumn} satır kolondan öncedir.)`
+                    : '')
+                : missingPrice > 0
+                  ? `${missingPrice} satın almada priceUsd NULL — hepsi kolondan ÖNCE (${PRICE_COLUMN_SINCE.toISOString().slice(0, 10)}) doğdu; toplama GİRMEDİ, 0 sayılmadı.`
+                  : undefined,
       },
       monthTwoRetention: {
         realAppleSubs: realSubs,

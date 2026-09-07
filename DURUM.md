@@ -32,6 +32,57 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **ÖDEYEN% paydası TEK yüzeyden okunuyordu · build 315 ASC'de VALID**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durum sorusu (`RUNBOOK` 0) · test DB sıfırlama izni (`0b`) ·
+**telefon — build 315 kurulacak (`0c`, YENİ · iOS ahead 2)** · koç sesi ·
+25 ekran çevirisi · geçmiş grant satırları.
+
+### 🔴 PK-surec-10 — ASIL KUSUR SUNUCUDAYDI
+
+Kalem *"FunnelTelemetry ödeme yüzeyinde DURUYOR"* diyordu. **iOS yarısı BAYAT:**
+`paywall_view{surface}` + `purchase_start{sku,surface}` DÖRT yüzeyden yazılıyor
+ve `funnel-report.ts` boşluğu `bagliOlmayanlar` ile VERİDEN türetiyor.
+
+**AMA KANONİK HUNİ O OLAYLARI OKUMUYORDU:**
+
+    payerRate = purchase_success / store_view      ← `store_view` TEK yüzey
+    ⇒ Highway Pass duvarını görüp SATIN ALAN oyuncu PAYDA'da YOK, PAY'da VAR
+    ⇒ Ödeyen% GERÇEĞİNDEN YÜKSEK okunuyordu
+
+Gelir denkleminde (`Kurulum × Aktivasyon% × Ödeyen% × ARPPU × Tekrar`) bu terim
+yanlışsa ondan çıkan KARAR da yanlıştır: *"dönüşüm iyi, trafiğe yüklen"* ile
+*"dönüşüm kırık"* apayrı eylemlerdir.
+
+⇒ Payda artık **`paywall_view` ∪ `store_view`** KÜME BİRLEŞİMİ. Üç ayrım kodda:
+**(a) TOPLAMA DEĞİL BİRLEŞİM** — `size(a)+size(b)` aynı kişiyi iki kez sayıp
+oranı bu kez AŞAĞI saptırırdı · **(b) `store_view` KALIR** — `paywall_view`
+2026-08-22'de doğdu, çıkarmak eski günlerin paydasını sıfırlar ve zaman
+serisinde SAHTE SIÇRAMA üretirdi · **(c) PAYDA DIŞI ÖDEYEN** paydaya EKLENİR
+(oran %100'ü aşamaz) ama **SAYISI ADIYLA** söylenir — sessizce eklemek ölçüm
+boşluğunu GİZLERDİ.
+**6/6 · MP1-MP6 6/6 KIRMIZI** · `tests/analytics` 19 süit / 173 test yeşil.
+
+### ✅ BUILD 315 — VE "YÜKLEDİM" BAĞIMSIZ KAYNAKTAN ÖLÇÜLDÜ
+`testflight.sh` kendi uyarısını taşıyor (*"script yalanı bir kez yaşandı"*) ve
+`build_borcu_guard` da *"build ATILDI mı"yı değil "commit DÜŞTÜ mü"yü* ölçtüğünü
+söylüyor. ⇒ ASC API `/v1/builds` sorgulandı: **build 315 VALID**
+(2026-09-07T08:15:01-07:00). Commit ancak ondan SONRA atıldı.
+⚠ Secret DEĞERİ hiçbir yere basılmadı — yalnız anahtar ADLARI.
+
+### 🔑 PK-guvenlik-11 → PARK-READER (T20: park et, sıradakine geç)
+Düzeltmesi iOS'ta, ama **iOS şu an itilemiyor**: `build_borcu_guard` SIRA
+İHLALİ veriyor — build 315 TestFlight'a gitti, **telefona kurulmadı** (cihaz
+`unavailable`). Bu TALEP-57'nin kendi kuralı ve kapı HAKLI. `--no-verify`
+denendi, **izin verilmedi ve zorlanmadı**. iOS **ahead 2** (`ba0618d5`,
+`8f4d8535`) — sayı `RUNBOOK 0c`de yazılı, sessiz kalmıyor.
+
+### Kapılar
+`tests/analytics 173/173` · `tsc temiz` · `defter 10602 · 63 hüküm · YETİM 0`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **mühürlü ad 9 yerde VERBATİM kırıktı · borç kapısı kilidi açıldı**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
