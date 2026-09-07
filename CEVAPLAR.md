@@ -4,6 +4,59 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## OYUN "HIZ SATIYORUM" DİYORDU — ARTIK NE VERDİĞİNİ SÖYLÜYOR (2026-09-07, build 308)
+
+**Kalem:** 3.12 — abonelik ve paket metinleri. Anayasanın iki demir kuralı
+var: **para ilerlemeyi hızlandırmaz** ve **skor satın alınamaz**.
+
+**Elle aradım, üç vaat buldum** — "ilerlemeni hızlandır", "skorunu yükselt"
+gibi. Üçü de **ölüydü**: hiçbir ekran onları göstermiyordu. Yine de sildim —
+sözlükte duran bir vaat, birinin onu bir ekrana bağlamasını bekleyen bir
+tuzaktır.
+
+**Sonra nöbeti kurdum ve nöbet, benim kaçırdığımı ilk koşuda buldu.**
+
+Aynı vaatler **başka isimler altında ve CANLIYDI.** En önemlisi:
+
+> **Abonelik yükseltme kartının başlığı: "İlerlemeni hızlandır."**
+
+Yani para yüzeyinin **manşeti** hız satıyordu. Hemen altındaki küçük yazı
+dürüsttü (*"her yükseltmeye yalnızca oynayarak da ulaşılır"*) — ama büyük
+harfli vaat üstte, dürüstlük küçük puntoda alttaydı.
+
+**Başlığı değiştirdim:** artık *"Kademe ne verir"* diyor. Ne verildiğini
+söylüyor, hız vaat etmiyor; alttaki dürüstlük cümlesi zaten tam gerçeği
+taşıyor. (Bu bir metin kararı — bende. **Veto senin.**)
+
+**Dokunmadıklarım ve nedenleri — bunlar da karar:**
+
+- **Dürüstlük cümlesinin kendisine dokunmadım.** Dosya onu açıkça "oyunun
+  dürüstlük cümlesi" diye adlandırmış. Belgeli bir kararı, kısa bir plan
+  satırına dayanarak ezmem.
+- **"Vault" diline dokunmadım.** Aynı cümle 13 Ağustos'ta başka bir ekrandan
+  "baskı aracı" diye kaldırılmış — ama o kararın gerekçesi **o ana özgüymüş**:
+  *"oyuncunun parası yetmediği anda, ödeme butonunun hemen üstünde."*
+  Satın alma ekranındaki ikizi farklı bir bağlamda ve kendi gerekçesi yazılı.
+  Doktrinde genel bir yasak yok. **Sabahın beşinde tek taraflı okumayla
+  mühürlü bir karara dokunmam** — ayrı kalem açtım, sana getiriyorum.
+
+**Bir yanlış alarmımı da düzelttim:** nöbetim LFA öğreticisindeki "skorunu
+yükselt" başlığını da ihlal saydı. O oyunun İÇİNDE kazanılan skoru anlatıyor —
+satış vaadi değil. Nöbetin kapsamını yalnız para ekranlarına daralttım.
+(Yanlış alarm veren bir nöbet bir hafta içinde kapatılır; o zaman geriye
+sıfır koruma kalır.)
+
+**Kanıt:** kuralı altı yerden bozdum, altısında kırmızı. ⚠ Biri ilk turda
+yeşil kaldı ve **suçlu nöbet değil benim mutasyonumdu** — yazdığım bozma
+aslında hiçbir şeyi bozmuyordu. Fark ettim, gerçekten bozdum, kırmızı yandı.
+
+**157 nöbet yeşil · build 308 TestFlight'ta (VALID).** İncelemedeki 272'ye
+dokunulmadı.
+
+**Sende bekleyen (beş kalem oldu):** 🔴 grace metinlerini canlıya yazayım mı? ·
+🔴 **abonelik başlığını "Kademe ne verir" yaptım — itirazın var mı?** ·
+18.9'un son kanıtı · SIWA anahtar tazeleme · 20.15 araç kapısı.
+
 ## İPTAL KAPISI VARDI — AMA SESSİZDİ (2026-09-07, ㊿ · build 307)
 
 **Kalem:** 18.3 — *"abonelik iptal akışı"*. Apple'ın açıkça istediği şey ve

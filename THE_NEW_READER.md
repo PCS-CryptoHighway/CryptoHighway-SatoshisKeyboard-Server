@@ -1618,3 +1618,45 @@ aynı şekle sahipti). Bir özelliğin ÇALIŞMASI, onun GÖZLENEBİLİR olduğu
 okunabilir. Bu yüzden nöbetin başlığına açıkça yazıldı: *kapının VARLIĞI şart, ZORLAŞTIRILMASI
 yasak; ölçüm dokunuşun ARDINDAN gelir.* Bir yasağı yazmak, onu ihlal edecek kişinin niyetli
 olmasını gerektirir — yazmamak ise iyi niyetli birinin ihlal etmesine izin verir.
+
+---
+
+### §3.52 — Nöbet, kendisini yazan tarayıcıyı düzeltti (51 · 3.12)
+
+Bu turun sırası öğreticiydi ve tam tersinden okunmalı: **önce elle aradım, sonra nöbeti yazdım, ve
+nöbet elle aramamın kaçırdığını ilk koşuda buldu.**
+
+Elle taramada üç vaat buldum ve üçünün de ÖLÜ olduğunu ölçtüm — doğruydu, ama eksikti. Çünkü
+aradığım şey **kendi-anahtarlı** kopyalardı (`"Speed up your progression" = "Speed up your
+progression";`). Aynı cümleler **semantik anahtarlar** altında canlı duruyordu:
+`subs.upgrade.title` — yani **abonelik yükseltme kartının manşeti**, bir PARA yüzeyi.
+
+Ders: [[feedback_varlik_sorgusu_kordur]]'ün ikinci yüzü. Bir taramanın bulguları yalnız sözlüğü
+kadar değil, **sorduğu SORUNUN ŞEKLİ** kadar geniştir. Ben "bu cümle bir anahtar mı" diye
+sormuşum; sorulması gereken "bu cümle bir DEĞER olarak nerede geçiyor" idi. Nöbeti değerler
+üzerinden yazınca ortaya çıktı.
+
+**İkinci ders — bir nöbetin ilk yanlış alarmı bir kusur değil bir AYAR fırsatıdır.** Aynı koşu
+`lfa.tut.moves.sub` = "Boost your score"u da işaretledi. O bir ÖĞRETİCİ başlığıdır ve oyunun
+içinde kazanılan skoru anlatır — anayasa oyun içi kazanımı yasaklamaz, yasakladığı **parayla**
+vaattir. Kapsamı para yüzeyi anahtar uzayına daralttım. **Kapsamı daraltmak nöbeti zayıflatmaz,
+doğrultur:** yanlış alarm veren bir nöbet bir hafta içinde kapatılır ve o zaman geriye sıfır koruma
+kalır ([[feedback_nobet_sadakati]]).
+
+**Üçüncü — ve bu turun asıl disiplini: DOKUNMADIKLARIM.**
+- `subs.upgrade.body`, dosyanın kendi notuyla *"oyunun DÜRÜSTLÜK cümlesi"*. Plan satırı
+  *"dürüstlük cümlesi hızlanma satmaz"* diyordu ve ben onu silmeye gidebilirdim. Gitmedim: **plan
+  bir hipotez, karar kaydı bir hükümdür** ([[feedback_karar_kaydi_once]]). Manşeti gövdeye
+  uydurmak, gövdeyi manşete kurban etmekten iyidir.
+- `Vault` provizyon satırı: aynı cümle 08-13'te bir başka ekrandan *baskı aracı* diye
+  kaldırılmıştı — ama o hükmün gerekçesi **bağlama özgüydü** (*"parası YETMEDİĞİ anda, ödeme
+  butonunun 40pt üstünde"*). `PurchaseScreen`deki ikizi farklı bir bağlamda ve kendi gerekçesi
+  yazılı. Doctrine'de ve HUKUM'da genel bir yasak yok. İki belgeli karar arasında gerçek bir
+  gerilim var ⇒ **kalem açıldı, karar verilmedi.** *İkiz ekran kuralı bir kusuru İKİ YERDE
+  aramayı söyler; iki yerdeki kararın AYNI olmasını değil.*
+
+**Dördüncü — mutasyonun sıfırıncı sorusu yine kurtardı.** Bir mutasyonum yeşil geçti ve suçlu
+nöbet değil **mutasyonun kendisiydi**: `YASAK_KALIPLAR = [] or [ … ]` yazmıştım; Python'da bu
+listeyi boşaltmaz, ikinciyi döndürür. Uygulanmış GÖRÜNEN ama ihlal ÜRETMEYEN bir mutasyon, bir
+nöbeti haksız yere aklar. *Yeşil kalan her mutasyonda ilk soru hep aynı: gerçekten uygulandı mı
+ve gerçekten bir ihlal yaratıyor mu?*
