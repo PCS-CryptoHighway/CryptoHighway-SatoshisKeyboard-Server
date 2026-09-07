@@ -1364,3 +1364,48 @@ seed koşmuyor — ölçtüm (deploy öncesi ve sonrası). Şablonları yazmak b
 çiti açık onay ister; kendi başıma yazmadım. Kalem bu yüzden `KANITLI` değil `KOD İNMİŞ`:
 *"kod canlıda ≠ canlıda çalıştı"* ([[feedback_canlida_kurulu_calisti_degil]]) — ve bu tur o farkı
 kendi kalemine yazdı.
+
+---
+
+### §3.46 — Nöbet, mutasyon ısırana kadar bir SÜSTÜR (㊺ · 0.13)
+
+Bu turda nöbetimin ilk bataryası **0/3** verdi: kuralı korumak için yazdığım üç iddianın üçü de,
+korudukları şey **tamamen sökülmüşken** yeşil kaldı. Ve önemli olan şu: üç tur, üç **AYRI** sebep
+gösterdi — yani "bir kez düzelttim, artık sağlam" diyemeyeceğim bir sınıf.
+
+**① VARLIK ≠ KULLANIM.** Kural *"dosyada `--apply` geçiyor mu"* diye bakıyordu. Kapıyı `if (false)`
+yapan mutasyon yeşil geçti, çünkü bayrak **sabit tanımında** hâlâ duruyordu. Bir korumanın adını
+görmek, o korumanın devrede olduğunu göstermez; kural KARAR NOKTASINA (`if`) çekilmelidir. İkinci
+tur aynı kuralı yine gevşetti: bir LOG dizesindeki `APPLY ? … : …` üçlüsü de "kullanım" sayılıyordu.
+*Bir bayrağın okunması ile bir DALIN varlığı ayrı şeylerdir.*
+
+**② YORUM KÖRLÜĞÜ.** Mühür mutasyonum dosyadaki ilk `exit 1`i değiştirdi — o bir **yorum**
+satırındaydı. Yani mutasyon hiçbir şeyi bozmamıştı; nöbet haklı olarak sustu, ben yanlış sonuç
+çıkaracaktım. Bu [[feedback_yorum_kodu_taklit_eder]]'in tersi ve daha sinsi hâli: yorum yalnız
+tarayıcıyı değil **mutasyonu** da kandırır. Ayıklayıcının ilk hâli de kusurluydu — heredoc
+sonlandırıcısını VARSAYIYORDU ("büyük harfli satır") ve tüm dosyayı yuttu; jeton artık `<<TOKEN`den
+OKUNUR. *Ayıklayıcı da bir iddiadır ve o da sınanır.*
+
+**③ BİR JETON, İKİ ÇAĞRI.** Doğrulayıcı iki yerde çağrılıyordu (`dist` ve `dist.new`); birini söken
+mutasyon yeşil geçti çünkü öteki jetonu ayakta tutuyordu. "Bu sembol dosyada var mı" biçimindeki her
+kural, sembolün **kaç kez** ve **hangi rolle** geçtiğine kördür. İki çağrı iki farklı deliği
+kapatıyordu: biri eksik artefaktlı build'i, öteki eksik bir `dist.new`in canlıya takas edilmesini.
+
+**Ve bir kez de nöbetim KODA HAKSIZLIK ETTİ.** Literal `dist/server.js` / `start:api` arıyordum;
+oysa `deploy.sh` bunları bilerek `package.json`dan türetiyor ve gerekçesini yazıyor: *"buraya elle
+yazılsaydı kapı kendi kurulumunu ölçerdi"*. Yani nöbetim, kodun bilinçle kaçındığı kötü tasarımı
+dayatıyordu. Kırmızı yanan nöbet kadar, **yeşil kalsın diye kodu bozmaya çalışan** nöbet de yanlış
+olabilir ([[feedback_mutasyon_yesil_kalirsa]]).
+
+**İkinci ders — MÜHÜR SİLİNMEZ, DAMGALANIR.** Kalem *"`deploy-prod.sh` sökülsün"* diyordu ve dosya
+gerçekten oradaydı. Ama dosya **kodla** kapalı: mührü basıp `exit 1` veriyor, özgün gövde tarihçede.
+O dosya bir **mezar taşı** — üç prod kesintisinin dersini taşıyor ve yanlış komutu yazan kişiyi
+doğru komuta yönlendiriyor. Silmek "temizlik" gibi görünürdü ve bir kaydı yok ederdi. Kalemi
+daralttım: *"sökülür"* → *"kodla kapalı ve öyle KALIR"*
+([[feedback_karar_kaydi_once]] · [[feedback_muhur_kapsami_tiptir]]).
+
+**Üçüncü ders — kendi tarayıcımın YANLIŞ ALARMI.** 104 betik taradım, dördünü "kapısız" bildirdim;
+**dördü de yanlıştı** — yalnız `dry-run` sözcüğünü biliyordum, gerçek kapılar dört ayrı sözlükle
+yazılmıştı. Bir taramanın bulguları, tarayıcının SÖZLÜĞÜ kadar geniştir
+([[feedback_ham_sayi_yaniltir]] · [[feedback_yokluk_iddiasi]]). Manşetimi de düzeltmek zorunda
+kaldım: "gerçek tuzak" diyeceğim betiğin kapısı zaten vardı.

@@ -4,6 +4,65 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## NÖBETÇİM SÜS ÇIKTI — ÜÇ KEZ (2026-09-07, ㊺)
+
+**Kalem:** 0.13 "teslim hattı hijyeni" — üç şikâyet: (1) eski deploy komutu
+sökülsün, (2) yapı kapısı gerçek dosyalara baksın, (3) canlıya yazabilen
+"bir bakayım" betikleri kilitli olsun.
+
+**Üçü de eskimiş çıktı** (arka arkaya sekizinci kez — defter koddan geride).
+
+**1 · Eski deploy komutu zaten mühürlü.** Dosya duruyor ama çalıştırılınca
+mührü basıp duruyor. Silmeyi düşündüm, sonra vazgeçtim: o dosya bir **mezar
+taşı**. Üzerinde üç canlı kesintinin (07-20 · 07-25 · 08-09) dersi yazılı ve
+yanlış komutu yazan kişiyi doğru komuta yönlendiriyor. **Silmek dersi silmek
+olurdu.** Kalemi daralttım: "sökülsün" değil, "kodla kapalı ve öyle KALIR".
+
+**2 · Yapı kapısı doğru bakıyor** — hangi dosyaların çıkması gerektiğini
+ayar dosyasından kendisi türetiyor. Zaten öyle olmalı: elle yazsaydı kapı
+kendi kurduğu şeyi ölçerdi, yani hiçbir şey ölçmezdi.
+
+**3 · Dört betiğin dördü de kilitli.** Ama burada **kendi tarayıcım bana
+yalan söyledi**: dördünü de "kilitsiz" diye bildirdi. Sebep bendeydi — tek
+bir kilit sözcüğü biliyordum, gerçek kilitler dört ayrı dille yazılmıştı.
+Dosyaları AÇIP OKUYUNCA ihlal olmadığı görüldü.
+
+**Gerçek açık şuydu:** dördü de kendi kilidini ayrı ayrı icat etmiş ve
+**beşincisinin kilit taşıyacağının hiçbir garantisi yoktu.** Yarın canlıya
+yazan, adı "denetim" olan kilitsiz bir betik eklense hiçbir şey kırılmazdı —
+ta ki biri onu canlıda çalıştırana kadar. O nöbetçiyi kurdum.
+
+---
+
+**Ve asıl anlatılacak şey bu:** kurduğum nöbetçi **üç kez süs çıktı.**
+
+Nöbetçiyi sınamanın yolu onu kasten bozmaktır: kilidi söküyorum, nöbetçi
+bağırmalı. İlk turda **üç bozmanın üçünde de sustu.** Yani hiçbir şey
+korumuyordu; ben ise "kural yazdım" diyecektim.
+
+- **Birinci zayıflık:** "kilit sözcüğü dosyada geçiyor mu" diye bakıyordum.
+  Kilidi tamamen etkisizleştirdim, sözcük tanım satırında hâlâ duruyordu →
+  nöbetçi "kilit var" dedi. **Var olmak ≠ çalışıyor olmak.** Kural "kilit bir
+  KARAR noktasında okunmalı" hâline getirildi.
+- **İkinci zayıflık:** mührü bozan denemem dosyadaki ilk `exit 1`i değiştirdi
+  — o bir **yorum satırıydı**. Yani hiçbir şeyi bozmamıştım ve nöbetçi haklı
+  olarak sustu; ben yanlış sonuç çıkaracaktım. Artık yorumlar ve metin
+  blokları ayıklanıyor.
+- **Üçüncü zayıflık:** doğrulayıcı **iki yerde** çağrılıyor; birini söktüm,
+  öteki ayakta kaldığı için nöbetçi susmaya devam etti. İkisi de şart oldu.
+
+Bir de nöbetçim **koda haksızlık ediyordu**: dosya adlarının elle yazılmasını
+şart koşuyordum, oysa kod onları bilerek türetiyor — yani kodun kaçındığı kötü
+tasarımı dayatıyordum. Düzeltildi.
+
+Sertleştirmeden sonra: **normalde 5/5 yeşil, üç bozmanın üçünde de kırmızı.**
+
+**Kod değişmedi** (yalnız nöbetçi eklendi) ⇒ **canlıya bir şey inmedi**, deploy
+yok.
+
+**Sende bekleyen değişmedi:** grace metinlerini canlıya yazayım mı? · 18.9'un
+son kanıtı (gerçek silme) · SIWA anahtar tazeleme · 20.15 araç kapısı.
+
 ## MİSAFİR KAPISI: AÇIK OLAN TEK BİR GÜNDEYMİŞ (2026-09-07, ㊹)
 
 Geçen turlardan kalan bir soru vardı: **Firebase'de misafir hesabı açılmış ama oyunda karşılığı
