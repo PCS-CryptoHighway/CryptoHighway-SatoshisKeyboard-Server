@@ -5,6 +5,38 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · Beş kalem birden bayat çıktı — ve motor neden görmediğini söyledi
+
+### Bu turun beş kaleminin beşi de zaten yapılmıştı
+
+Titreme ölçümü, ana ekranın gereksiz abonelikleri, saniyede bir uyanan sekiz
+yüzey, 131 ekranın sınıf turu, dokuzuncu kural sınıfı — hepsi kapatılmış,
+hepsinin nöbeti var, hepsini **koşarak** doğruladım.
+
+Ama asıl soru şu: **motor bunları neden yine sıraya koydu?**
+
+### Sebep tekmiş, ve ölçülebilirmiş
+
+Kalemler dosyayı **dizinsiz** anıyor: *"`FPSCounterHUD.swift`'e şunu ekle"*.
+Süzgecim ise dizin öneki şart koşuyordu — o yüzden 300 karakterlik bir
+tarifden **sıfır** dosya adı çıkarıyordu.
+
+Düzelttim, ama dar tuttum: sadece ters tırnak içindeki adlar, ve bir ad **iki
+farklı dosyaya** çözülüyorsa **atlanıyor** — ölçememek, yanlış ölçmekten iyi.
+
+### Ve bir yavaşlık buldum, çoğu benden önceymiş
+
+Ölçtüm: sıradaki işi seçen komut **6 dakika 24 saniye** sürüyordu. Sebep benim
+eklediğim indeks değil, eski bir arama dalıydı — bulunamayan her dosya için
+dört depoyu baştan sona tarıyordu. Defterde 4300 kalem var.
+
+Bu projenin kendi dersi: *"yavaş kapı, atlanan kapıya dönüşür."*
+
+**6 dk 24 sn → 0,27 saniye.** Ve sınav artık hızı da ölçüyor, çünkü
+ölçülmeyen hız sessizce geri gelir.
+
+---
+
 ## 2026-09-07 · 23 ekranın ne yapması gerektiğini hiçbir kural söylemiyor
 
 ### Kapının olmadığı yerde kusur da yoktur, yalnız sürpriz vardır

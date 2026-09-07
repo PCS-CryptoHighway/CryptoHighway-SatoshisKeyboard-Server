@@ -32,6 +32,52 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **5/5 BAYAT demet · süzgecin kör noktası + 1400× hız**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · **telefon/build 315
+(`0c`, iOS ahead 2)** · koç sesi · 25 ekran · grant satırları.
+
+### BEŞ KALEMİN BEŞİ DE BAYAT — hepsi KOŞULARAK doğrulandı
+**PK-teknik-01** `FPSCounterHUD` SEMBOL `hitchMsPerSec` VAR ve dosyanın yorumu
+kalemin ikinci yarısını da cevaplıyor: *"ayrı-pencere mimarisi o tuzağın
+YOKLUĞUDUR"* — alet artık kökte değil.
+**PK-teknik-02** kök yorumu kalemi ADIYLA anıyor; en sinsisi `updateAnchorFrames`
+her scroll karesinde `objectWillChange` yolluyordu. `kok_gozlem_guard` → TEMİZ
+(2 bağ, ikisi de property okuyor · kökten sökülen yayın yüzeyi 23 @Published).
+**PK-teknik-21** `countdown_kadans_guard` → **literal `.periodic` sitesi: 0**
+(617 dosya tarandı); kalan tek site `AmbientBreath` ve kadansı literal DEĞİL.
+**indeks:0.12** dört yarısı AYRI ölçüldü: sahipsiz 23 (dün kapı kuruldu) ·
+**rota 47 birebir** · dil 54 → **25 mandallı** · cover/dialog **İKİZİN İKİSİ DE
+YASALI** (`cover_cikis_guard` ✅ + `karar_yuku_guard` ✅) · `an` boş: **0/131**.
+**indeks:0.9** külliyatta 9. sınıf var: `skill-hukmu` **115** (3691 içinde).
+
+### 🔴 motor:ciplak-ad-ve-hiz — SIFIRINCI SORU İKİ ŞEY BULDU
+
+**(1) SÜZGECİN KÖR NOKTASI.** Beşi de bayattı ve süzgeç hiçbirini arkaya
+atmamıştı. Sebep tek: kalemler dosyayı **DİZİNSİZ** anıyor
+(*"`FPSCounterHUD.swift`'e `hitchMsPerSec` ekle"*) ama `YOL` deseni dizin öneki
+ŞART koşuyordu — 300+ karakterlik tariften **SIFIR** yol çıkıyordu.
+⇒ `CIPLAK_AD` çözücüsü, **KASTEN DAR**: yalnız ters tırnak içi, uzantılı, tek
+parçalı adlar · ad **İKİ FARKLI** dosyaya çözülüyorsa **ATLANIR** (ölçememek,
+yanlış ölçmekten iyidir). Kapsam: yol taşıyan **60 → 71** · hayalet-şüphelisi
+**49 → 60** · bloklu-depo erişimi **39 → 50**.
+
+**(2) HIZ REGRESYONU — VE ÇOĞU BENDEN ÖNCEYDİ.** Tek `sirada.py` koşusu
+**6 dk 24 sn** sürüyordu. Sebep benim indeksim DEĞİL: `diskte()`nin eski dalı
+bulunamayan HER yol için 4 kökte `rglob` koşuyordu — 4309 kalem × rglob.
+Projenin kendi dersi: *"yavaş kapı, ATLANAN kapıya dönüşür"* (`nobetler.sh`
+33 sn → 7 sn). ⇒ Tek seferlik ad indeksi (diskte 1 saat TTL) hem çıplak adı hem
+`diskte()`yi besliyor: **6:24 → 0,27 sn (~1400×)**.
+**Sınav artık HIZI DA ölçüyor** (S9b, 10 sn eşiği) — ölçülmeyen hız sessizce
+geri gelir.
+**sirada_test 10/10 · MS9-MS12 4/4 KIRMIZI.**
+
+### Kapılar
+`sirada_test 10/10` · `defter 10604 · 76 hüküm · YETİM 0`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **23 SAHİPSİZ YÜZEY — ve kendi ölçümüm kalemi haksız çıkaracaktı**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

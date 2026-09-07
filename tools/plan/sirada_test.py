@@ -24,6 +24,10 @@ Süzgeç kuruldu. Ama bir süzgeç SINANMIYORSA "süzgeç var" bir iddiadır
                          ve aynı dosya BİRDEN ÇOK aynada varsa AİLE tek sayılır
   S8 · KAPSAM DÜRÜSTLÜĞÜ basamağın eriştiği kalem oranı BASILIR — dar bir
                          sinyali geniş sanmak, sinyalin kendisinden pahalıdır
+  S9 · DİZİNSİZ AD       `\u0060FPSCounterHUD.swift\u0060` gibi dizinsiz ad ÇÖZÜLÜR;
+                         iki farklı dosyaya çözülüyorsa ATLANIR (belirsizlik
+                         yanlış ölçümden iyidir). VE KOŞU HIZLI olmalı —
+                         yavaş kapı, atlanan kapıya dönüşür
 
 Mutasyon reçetesi (kanıt için, elle — her biri KENDİ sınavını kırmalı):
   MS1  `anahtar`tan 4. basamak (`bayat_supheli`) silinir          ⇒ S1 🔴
@@ -34,6 +38,8 @@ Mutasyon reçetesi (kanıt için, elle — her biri KENDİ sınavını kırmalı
   MS6  4. basamak 1. sıraya alınır (ağırlığın ÜSTÜNE)             ⇒ S6 🔴
   MS7  `hangi_depo` 'tek kök' kuralına döner (üç ayna → None)     ⇒ S7 🔴
   MS8  bloklu basamağı merdivenden sökülür                       ⇒ S7 🔴
+  MS9  `CIPLAK_AD` deseni sökülür (dizinsiz ad görünmez olur)    ⇒ S9 🔴
+  MS10 belirsiz ad da kabul edilir (ilk eşleşme döner)           ⇒ S9 🔴
 
 Kullanım: python3 tools/plan/sirada_test.py   (çıkış 0 = altı sınav da geçti)
 """
@@ -143,6 +149,32 @@ def main():
     hata += bekle(not sirada.bloklu_depoda(b), "blok kalkınca kalem serbest")
     sirada._BLOK_ONBELLEK.clear()
 
+    # ── S9 · DİZİNSİZ AD ────────────────────────────────────────────────────
+    # 🔴 Bu sınav bir ÖLÇÜMDEN doğdu: bir demetin BEŞ kalemi de BAYAT çıktı ve
+    # süzgeç hiçbirini arkaya atmamıştı. Sebep tek — kalemler dosyayı DİZİNSİZ
+    # anıyordu (`FPSCounterHUD.swift`), çözücü ise dizin öneki ŞART koşuyordu.
+    print("S9 · dizinsiz ad çözülür; BELİRSİZ olan atlanır")
+    import bayat_avi
+    gercek_ix = bayat_avi._AD_INDEKSI
+    bayat_avi._AD_INDEKSI = {
+        "TekDosya.swift": {"CryptoHighway/View/TekDosya.swift"},
+        "Ikili.swift": {"A/Ikili.swift", "B/Ikili.swift"},   # BELİRSİZ
+    }
+    try:
+        cozulen = bayat_avi.yorumsuz_yollar("`TekDosya.swift`'e alan ekle")
+        hata += bekle(cozulen == ["CryptoHighway/View/TekDosya.swift"],
+                      "dizinsiz ad TEK dosyaya çözüldü", f"gelen: {cozulen}")
+        belirsiz = bayat_avi.yorumsuz_yollar("`Ikili.swift` düzeltilecek")
+        hata += bekle(belirsiz == [], "BELİRSİZ ad ATLANDI (yanlış ölçüm yok)",
+                      f"gelen: {belirsiz}")
+        # Ters tırnaksız serbest metinden ad AVLANMAZ — yanlış alarm yasağı.
+        serbest = bayat_avi.yorumsuz_yollar("TekDosya.swift diye bir şey")
+        hata += bekle(serbest == [], "ters tırnaksız ad avlanmaz",
+                      f"gelen: {serbest}")
+    finally:
+        bayat_avi._AD_INDEKSI = gercek_ix
+
+
     # ── S8 · KAPSAM DÜRÜSTLÜĞÜ ──────────────────────────────────────────────
     # Bu basamak DAR: açık kalemlerin yalnız küçük bir kısmı `kapi` nesrinde
     # yol adı taşır. Dar bir sinyali geniş sanmak, sinyalin kendisinden
@@ -170,11 +202,25 @@ def main():
     hata += bekle(len(sup) < len(acik), "sinyal AYRIM yapıyor (hepsi değil)",
                   "tüm kalemler şüpheli — basamak hiçbir şeyi ayırmıyor")
 
+    # ── S9b · HIZ — yavaş kapı, ATLANAN kapıya dönüşür ──────────────────────
+    # 🔴 ÖLÇÜLDÜ: ad indeksi kurulmadan önce tek `sirada.py` koşusu
+    # **6 dk 24 sn** sürüyordu (`diskte()` her yol için 4 kökte `rglob`).
+    # Bu kapı her MOTOR TURU'nda koşuyor; o hızda atlanmaya başlardı ve
+    # atlanan bir kapı ARTIK YOKTUR (`nobetler.sh` 33 sn → 7 sn dersi).
+    import time as _t
+    t0 = _t.time()
+    for k in acik:
+        sirada.bayat_supheli(k)
+    gecen = _t.time() - t0
+    print(f"     {len(acik)} kalem tarandı: {gecen:.2f} sn")
+    hata += bekle(gecen < 10.0, "defter taraması 10 sn altında",
+                  f"{gecen:.1f} sn — kapı atlanır hâle geliyor, indeks kırık olabilir")
+
     print()
     if hata:
         print(f"🔴 SIRADA SINAVI: {hata} kırık")
         return 1
-    print("✅ SIRADA SINAVI: 8 sınav da geçti (hayalet + bloklu depo, ikisi de SINIRLI)")
+    print("✅ SIRADA SINAVI: 10 sınav da geçti (hayalet · bloklu depo · dizinsiz ad · HIZ)")
     return 0
 
 

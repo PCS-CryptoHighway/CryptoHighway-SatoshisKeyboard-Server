@@ -57,6 +57,19 @@ YOL = re.compile(
     r"/[A-Za-z0-9_./\-]+\.(?:py|ts|tsx|swift|prisma|json|strings|sh|md))")
 
 
+# 🔴 DİZİNSİZ DOSYA ADI (2026-09-07) — süzgecin en büyük kör noktası.
+# Ölçüldü: bir demetin BEŞ kalemi de BAYAT çıktı ve süzgeç hiçbirini arkaya
+# atmamıştı. Sebep tek: kalemler dosyayı DİZİNSİZ anıyordu —
+#   "`FPSCounterHUD.swift`'e `hitchMsPerSec` ekle, `FpsCounterOverlay.swift` SİL"
+# Yukarıdaki `YOL` deseni dizin öneki ŞART koşuyor, dolayısıyla bu üç kalemin
+# 300+ karakterlik tarifinden SIFIR yol çıkıyordu.
+#
+# ⚠ KASTEN DAR: yalnız TERS TIRNAK içindeki, uzantılı, tek parçalı adlar.
+#   Serbest metinden dosya adı avlamak yanlış alarm üretir; ters tırnak bu
+#   projede "bu bir semboldür" işaretidir ve kalemlerin tamamı onu kullanıyor.
+CIPLAK_AD = re.compile(r"`([A-Za-z0-9_\-]+\.(?:py|ts|tsx|swift|prisma|json|strings|sh|md))`")
+
+
 def yorumsuz_yollar(kapi: str):
     """`kapi` nesrinden dosya yollarını çıkarır (yinelemesiz, sırayı korur)."""
     gor, out = set(), []
@@ -65,7 +78,88 @@ def yorumsuz_yollar(kapi: str):
         if t not in gor:
             gor.add(t)
             out.append(t)
+    # Dizinsiz adlar: yalnız TEK bir dosyaya çözülüyorsa eklenir. İki dosya
+    # aynı adı taşıyorsa hangisinin kastedildiği BİLİNEMEZ ve atlanır —
+    # ölçememek, yanlış ölçmekten iyidir.
+    for ad in CIPLAK_AD.findall(kapi or ""):
+        if ad in gor:
+            continue
+        cozum = ciplak_ad_coz(ad)
+        if cozum:
+            gor.add(ad)
+            out.append(cozum)
     return out
+
+
+# 🔴 TEK SEFERLİK AD İNDEKSİ — "yavaş kapı, atlanan kapıya dönüşür".
+# İlk hâlim her çıplak ad için 4 kökte `rglob` koşuyordu; 4315 kalemlik
+# defterde ölçüm DAKİKALARA çıktı ve `sirada.py` her MOTOR TURU'nda koşuyor.
+# Bu projenin kendi dersi (`nobetler.sh` 73 nöbet 33 sn → 7 sn): bir kapı
+# yavaşlığı yüzünden atlanmaya başlarsa o kapı ARTIK YOKTUR.
+# ⇒ Kökler BİR KEZ yürünür, `dosya adı → göreli yollar` haritası kurulur.
+_AD_INDEKSI = None
+# İndeks DİSKTE de tutulur: `sirada.py` her MOTOR TURU'nda koşuyor ve dört
+# kökü yürümek ölçüldü — **5 dk 31 sn**. Bu, kapıyı atlanır hâle getirirdi.
+# TTL kısa tutulur (1 saat): bayat bir indeks "dosya yok" derse kalem
+# yanlışlıkla TEMİZ sayılır ve süzgeç sessizce ters yöne çalışır.
+_INDEKS_DOSYASI = PLANS / ".ad-indeksi.json"
+_INDEKS_TTL_SN = 3600
+# Yalnız ilgilendiğimiz uzantılar — ağacın tamamını yürümek gereksiz.
+_ILGILI_UZANTI = {".py", ".ts", ".tsx", ".swift", ".prisma", ".json",
+                  ".strings", ".sh", ".md"}
+
+
+def _ad_indeksi():
+    global _AD_INDEKSI
+    if _AD_INDEKSI is not None:
+        return _AD_INDEKSI
+
+    import json as _json
+    import time as _time
+    if _INDEKS_DOSYASI.exists():
+        yas = _time.time() - _INDEKS_DOSYASI.stat().st_mtime
+        if yas < _INDEKS_TTL_SN:
+            try:
+                ham = _json.loads(_INDEKS_DOSYASI.read_text(encoding="utf-8"))
+                _AD_INDEKSI = {k: set(v) for k, v in ham.items()}
+                return _AD_INDEKSI
+            except Exception:
+                pass                       # bozuk önbellek → yeniden kur
+
+    ix = {}
+    for k in KOKLER:
+        if not k.is_dir():
+            continue
+        for aday in k.rglob("*"):
+            if aday.suffix not in _ILGILI_UZANTI:
+                continue
+            p = str(aday)
+            if "node_modules" in p or "/build/" in p or "/.git/" in p:
+                continue
+            if not aday.is_file():
+                continue
+            ix.setdefault(aday.name, set()).add(str(aday.relative_to(k)))
+    _AD_INDEKSI = ix
+    try:
+        _INDEKS_DOSYASI.write_text(
+            _json.dumps({k: sorted(v) for k, v in ix.items()}, ensure_ascii=False),
+            encoding="utf-8")
+    except Exception:
+        pass                               # yazamazsak bellekte kalır, koşu sürer
+    return ix
+
+
+def ciplak_ad_coz(ad: str):
+    """`FPSCounterHUD.swift` → depoya göreli TEK yol; belirsizse None.
+
+    Aynı dosya birden çok AYNADA olabilir; GÖRELİ YOL aynıysa belirsizlik
+    yoktur. İki FARKLI göreli yol varsa hangisinin kastedildiği BİLİNEMEZ
+    ve atlanır — ölçememek, yanlış ölçmekten iyidir.
+    """
+    yollar = _ad_indeksi().get(ad)
+    if not yollar or len(yollar) != 1:
+        return None
+    return next(iter(yollar))
 
 
 def diskte(yol: str):
@@ -75,10 +169,21 @@ def diskte(yol: str):
             return str(k.name)
     # `tools/numbers/x.py` iOS'ta, sunucuda `tools/plan/x.py` olabilir:
     # yalnız DOSYA ADIYLA da ara, ama bunu AYRI işaretle.
+    #
+    # 🔴 BURASI DARBOĞAZDI VE ÖLÇÜLDÜ. Eskiden her çağrıda 4 kökte `rglob`
+    # koşuyordu; `sirada.py` bunu defterdeki HER kalem için çağırıyor ve tek
+    # koşu **6 dk 24 sn** sürüyordu. Bu projenin kendi dersi: "yavaş kapı,
+    # atlanan kapıya dönüşür" (`nobetler.sh` 33 sn → 7 sn). Aynı ad indeksi
+    # bu yolu da besler — tarama BİR KEZ yapılır, sonuç diskte önbelleklenir.
     ad = Path(yol).name
+    yollar = _ad_indeksi().get(ad)
+    if not yollar:
+        return None
+    # Hangi kökte olduğunu söylemek için ilk eşleşen kökü bul (göreli yol
+    # elimizde; `exists` kontrolü tek dosyadır, ucuzdur).
     for k in KOKLER:
-        for aday in k.rglob(ad):
-            if "node_modules" not in str(aday) and "/build/" not in str(aday):
+        for goreli in yollar:
+            if (k / goreli).exists():
                 return f"{k.name}~ad"
     return None
 
