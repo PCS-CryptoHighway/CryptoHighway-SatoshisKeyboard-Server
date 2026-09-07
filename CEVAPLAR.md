@@ -5,6 +5,54 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · Senin koyduğun ismi oyun dokuz yerde yanlış söylüyordu
+
+### "Onun ismi Quantum Reforge"
+
+Bunu bugün söyledin ve nöbet kuruldu. Nöbet yeşil koşuyordu — ama yalnız
+**çeviri tablosuna** bakıyordu. Kodun içine yazılmış düz metinlere hiç
+bakmamış.
+
+Baktım: **dokuz yerde oyuncu hâlâ eski ismi görüyordu.** İkisi öğretici
+ekranların başlığı, biri koçun tanıtım kartı — ve **dördü uyum metni**.
+Sonuncusu en ağırıydı: oyunun *"%100 garantili yükseltme"* sözünü anlatan
+metin, mekaniği emekli bir isimle anıyordu. Hem İngilizcesinde hem
+Türkçesinde.
+
+Dokuzu da düzeltildi.
+
+### Ve bir kez yanlış düzelttim — nöbet yakaladı, geri aldım
+
+İlk denemede on yeri birden değiştirdim ve **dil kapısını kırdım.** Sebebi
+öğretici: SwiftUI'da `Text("Quantum Forge")` bir *anahtardır*, tabloda
+karşılığı `"Quantum Reforge"`dur — yani o ekran zaten **doğru** ismi
+gösteriyordu. "Düzeltmem" anahtarı kırdı ve dört yüzeyi çevirisiz bıraktı.
+
+Geri aldım ve doğru ölçütü buldum: soru "metinde geçiyor mu" değil,
+**"oyuncuya olduğu gibi mi ulaşıyor"**. Nöbete de o kuralı öğrettim, üstelik
+bugünkü hatamı bir sınav olarak içine çaktım — bir daha aynı yanlış düzeltme
+yapılırsa nöbet kırmızı yanacak.
+
+### Bir kapı kendi çaresini engelliyordu
+
+"Kod indi ama build atılmadı" diyen nöbet, her commit'ten sonra kırmızı
+yanıyor — doğru davranış. Ama build atan betik de **arşivden önce** o nöbeti
+koşuyordu. Sonuç: commit → kapı kırmızı → build yok → borç sürüyor → sonsuza
+kadar. Bugün tam olarak böyle kilitlendi.
+
+Tek isimli bir muafiyetle açtım: yalnız o nöbet, yalnız o betikte, ve
+**uygulandığında ekrana basılıyor**. Başka bir kırmızı varsa arşiv yine durur.
+
+### Üç kalem daha bayat çıktı
+Nöbet koşucusunun "iki nöbeti hiç koşturmuyor" kusuru · dil kapısının
+"donmuş taban" kusuru · ödüller ekranının çıkışsız boş durumu — üçü de
+kapatılmış, üçünü de koşarak doğruladım.
+
+⚠ Bir ölçümümü düzelttim: bir ara "dil kapısı kırmızı" dedim. Değildi —
+komutum çalışmamış, `tail` **16 gün eski** bir çıktı dosyasını basmıştı.
+
+---
+
 ## 2026-09-07 · Yeşil yanan ama ölü olan kalp atışı
 
 ### Fiyatlar durursa oyun durur

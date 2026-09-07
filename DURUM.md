@@ -32,6 +32,79 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **mühürlü ad 9 yerde VERBATİM kırıktı · borç kapısı kilidi açıldı**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durum sorusu (`RUNBOOK` 0) · test DB sıfırlama izni
+(`RUNBOOK` 0b) · koç sesi · 25 ekran çevirisi · geçmiş grant satırları.
+
+### 🔴 motor:muhurlu-ad-verbatim — NÖBET ORAYA HİÇ BAKMIYORDU
+
+`quantum_reforge_adi_guard` YEŞİLDİ (*"5637 değer tarandı"*) ama yalnız iki
+`.strings` dosyasını okuyordu; **ham Swift dizeleri kapsamın DIŞINDAYDI.**
+Yeşil, "orada bakmadım"ın da rengidir.
+
+**ÖLÇÜM İKİ KEZ DÜZELTİLDİ:**
+(1) 22 geçiş sınıflandırıldı → **10 dize · 12 yorum · 0 sembol**; yoruma ve
+sembole dokunulmadı (mühür oyuncunun GÖRDÜĞÜ addır, dosya adı değil).
+(2) 🔴 **İLK DÜZELTMEM YANLIŞTI VE `strings_doctor`u KIRDI (C9 +1 · C10 +3).**
+SwiftUI'da `Text("Quantum Forge")` bir `LocalizedStringKey`tir ve tabloda
+`"Quantum Forge" = "Quantum Reforge";` VARDIR — o site ZATEN doğru adı
+gösteriyordu; "düzeltmem" çözülen anahtarı kırıp dört yüzeyi çevirisiz
+bıraktı. **GERİ ALINDI.**
+
+**DOĞRU ÖLÇÜT: VERBATİM ULAŞILABİLİRLİK** ("geçiyor mu" değil)
+`Text(anahtar)` çözülür (T18/4 iç kimlik) · düz `String` ÇÖZÜLMEZ —
+`TutorialHubView` `let title: String` (:203) + `Text(entry.title)` (:145) ile
+ÖLÇÜLDÜ; kardeş satırların `AppLocale.t(...)` çağırması TESADÜF DEĞİL, DESEN.
+⇒ **verbatim ihlal 9 → 0**: 5 başlık mevcut kanonik anahtara bağlandı
+(`page.quantumForge`, iki tabloda da VAR — yeni anahtar İCAT EDİLMEDİ) ·
+**4'ü `DisclaimerViewModel` uyum metni (EN+TR)** — %100 garanti etiğini
+ANLATAN metin mekaniği emekli adla anıyordu, **en ağırı buydu**.
+**MQ1-MQ8 7/7**, iki KONTROL ÖRNEĞİ dahil: MQ5 (eşya adı) ve **MQ8 (çözülen
+anahtar) YEŞİL KALDI** — MQ8 bugünkü hatamın nöbete çakılmış hâlidir.
+
+### 🔴 motor:borc-kapisi-kilidi — KAPI KENDİ ÇARESİNİ ENGELLİYORDU
+
+`build_borcu_guard` oyuncu koduna dokunan her commit'ten SONRA kırmızıdır
+(doğru). Ama `testflight.sh` arşivden ÖNCE tüm süiti koşuyor ve kırmızıda
+duruyordu ⇒ **commit → kapı kırmızı → arşiv yok → borç sürer → sonsuza kadar.**
+iOS `ba0618d5`ten sonra tam böyle kilitlendi.
+⇒ **TEK ADLI MUAFİYET** (bir AF değil): yalnız `build_borcu_guard`, yalnız o
+betikte · başka kırmızı varsa arşiv DURUR · muafiyet uygulandıysa **BASILIR** ·
+pre-push ve elle koşuda BAĞLAYICI kalır · koşan/keşfedilen vakum kontrolü
+kırmızı özet biçiminde de okunuyor.
+
+### Üç kalem BAYAT — üçü de KOŞULARAK
+**PK-surec-02** `nobetler.sh` keşfi artık MEKANİK (`sys.exit(main())` deseni);
+kayıp iki nöbet listede: `three_senses` (satır 7) · `catalog_parity` (163).
+Çıktı kendi vakumunu basıyor: *"keşfedilen 168 = koşan 168"*.
+**PK-surec-03** `strings_doctor --strict --tam` **EXIT 0**, C8 **119** (taban
+eşit) ve "donmuş taban" şikâyeti SON KULLANMA ile cevaplanmış (*119 → 74 ·
+son 2026-10-31*).
+**PK-gorsel-11** üç kanıtla kapalı (kod yorumu kalemi adıyla anıyor · kapı
+KOŞULLU · nöbetin 109. satırı *"ÖDENDİ · 2026-08-22"*).
+
+### ⚠ BİR ÖLÇÜMÜMÜ DÜZELTTİM — VAKUM DERSİ
+Bir ara *"dil kapısı KIRMIZI"* dedim. **Değildi.** `ls YANLIŞ_YOL && python3 …`
+yazmıştım; `ls` düştü, `&&` kısa devre yaptı, python3 **HİÇ KOŞMADI** — ama
+`tail` aynı addaki **16 GÜN ESKİ** çıktıyı bastı (son kullanma "70 gün"
+diyordu, bugünkü "54 gün"). Aracın başarısızlığı başarısıyla aynı şekildeydi
+ve boşluğu BAYAT BİR DOSYA doldurdu.
+**DERS: ölçüm çıktısı `&&` ardına yazılmaz; komut tek başına koşar.**
+
+### PK-surec-04 AÇIK — ve sebebi bir KURAL
+Onboarding'de **8 ham İngilizce cümle** (kalemin sayısıyla birebir). Çevrilecek
+ile KALACAK olanı **E-15 doktrini** ayırır (*"kazanılmış ses TEK DİLDEDİR,
+yalnız nötr davet çevrilir"*) ve bu bir COPY kararıdır — SKILL verir, Reader
+VETO eder. Ayrıca ekran 25-ekran çeviri kuyruğunun parçası.
+
+### Kapılar
+`iOS 168/168` · `strings_doctor exit 0 (C9 0 · C10 0)` ·
+`defter 10601 · 60 hüküm · YETİM 0`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **tek kör cron KAPANDI · iki DAİMÎ talep KAPI oldu**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
