@@ -5,6 +5,39 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · Ödemesi yeniden denenen oyuncuya bunu kimse söylemiyor
+
+### Sunucu biliyor, telefon sormuyor
+
+Apple bir aboneliğin ödemesini alamadığında hemen kesmiyor — bir **yeniden
+deneme penceresi** açıyor. O pencerede oyuncu hâlâ senin oyuncun ve kartını
+düzeltirse hiçbir şey kaybetmiyor.
+
+Sunucu tarafını bu oturumda kurmuştum: artık "aktif / pencerede / yok" diye
+üç hâli ayırt ediyor ve istemciye söylüyor.
+
+Bugün telefon tarafına baktım: **o alanı hiç okumuyor.** Abonelik yanıtında
+sadece "aktif mi" sorusu var. Yani ödemesi yeniden denenen oyuncu, ekranda
+**sessizce düşmüş** görünüyor — oysa penceresi açık ve düzeltebilir.
+
+Bu doğrudan gelirin **tekrar** terimi: kaybedilmesi gerekmeyen bir abone.
+
+Düzeltmesi telefonda ve telefon kurulumu bekliyor — ölçtüm, yazdım, parkladım.
+
+### Üç kalem bayat, biri dürüstçe açık
+
+Aylık çift ödeme koruması yerinde (kullanıcı başına tek satır, eşitlikte
+deterministik seçim — "iki koşu farklı satır seçerse aynı ay ikinci kez ödeme
+yapılırdı" diyor kodun kendisi) · nav metinlerinin TR karşılığı sıfır eksikle
+kilitli · ambient nefes tek sürücüde toplanmış.
+
+**Dördüncüsünü açık bıraktım ve sebebini yazdım:** "okunabilirlik sözleşmesi
+4 madde" diyor ama maddelerin ne olduğu hiçbir yerde yazılı değil. Dört maddeyi
+ben uydursam kalem "kapandı" görünürdü ama senin kastettiğin sözleşme hiç
+yazılmamış olurdu. Bu, bir borcu ölçmek yerine **silmek** olurdu.
+
+---
+
 ## 2026-09-07 · Süzgeç dar değilmiş — veri deftere hiç girmiyormuş
 
 ### Aynı soruyu üçüncü kez sordum

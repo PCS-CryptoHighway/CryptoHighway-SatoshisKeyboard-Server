@@ -32,6 +32,57 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **grace penceresi oyuncuya SÖYLENMİYOR — iOS `state`i hiç okumuyor**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · **telefon/build 315
+(`0c`)** — RDL mandalı · piksel farkı · **grace penceresi** üçü de buna bağlı.
+
+### 🔑 indeks:20.9 → PARK-READER — SUNUCU BİLİYOR, TELEFON SORMUYOR
+
+**SUNUCU (bu oturumda indi):** `graceStartedAt` kanıt kolonu +
+`graceGoruntusuWhere()` + `getSubscriptionView()` → `{state: 'active' |
+'inGrace' | 'none'}`; `/subscriptions/active` yanıtı `{data, state}` taşıyor
+(eski istemciler kırılmadan).
+
+**iOS:** `SubscriptionStatusService.swift` ucu çağırıyor AMA
+`ActiveSubscriptionResponse` modeli **`state` alanını HİÇ ÇÖZMÜYOR**;
+`isActive` yalnız `status == "ACTIVE"`ten türüyor. Depoda 'grace' geçen
+satırların hepsi **BAŞKA anlamda** (gezinme perdesinin 120 ms gecikmesi).
+⇒ Ödeme yeniden-denemesindeki oyuncu ekranda **SESSİZCE DÜŞMÜŞ** görünüyor;
+oysa penceresi açık ve kartını düzeltirse hiçbir şey kaybetmiyor.
+**Bu gelir denkleminin TEKRAR terimidir** — kaybedilmesi gerekmeyen abone.
+Düzeltme iOS'ta, iOS itilemiyor → **T20 park**, reçete `RUNBOOK 0c`.
+
+### ÜÇ KALEM BAYAT
+**20.8** `subscription-monthly-grant.job.ts` SEMBOL `GrantAdayi`: *"kullanıcı
+başına TEK grant satırı. TEK YER."* — eşitlikte deterministik `id`, gerekçesi
+kalemin kendi korkusu: *"iki koşu farklı satır seçerse idempotency anahtarı
+DEĞİŞİR ve aynı ay İKİNCİ kez ödeme yapılırdı"*. Test var ve koştu
+(`cift-satir-tek-grant` + `-kismi`); `tests/subscription` 26 süit / **209 test**.
+Bu kalem [[feedback_idempotency_kapsami]]'nin ta kendisi.
+**26.18** `strings_doctor`: **C9 = 0 · C10 = 0**, ikisi de MANDALLI — TR
+karşılığı olmayan görünür metin sıfır. (Bu turda kapıyı bir kez kendim
+tetikledim: yanlış 'Quantum Reforge' düzeltmem C9'u +1 yapmıştı, kapı YAKALADI.)
+**26.19** `AmbientBreath.swift` — *"ambient nefesin TEK sürücüsü"*, 20fps taban,
+dört kapı, **ekran başına bir DEBUG assert** (*"dağınıklığın geri sızma kapısı
+budur"*). Terminal/Pro/Settings'te bilerek YOK: *"canlılıkları GERÇEK VERİDEN
+gelir; dekoratif nefes orada DÜRÜST ihlalidir."*
+
+### indeks:26.13 AÇIK — ve sebebi yazılı
+`*okunabilir*` **4/4 kökte YOK** (kanıtlı yokluk). Ama kalem *"okunabilirlik
+sözleşmesi 4 madde"* diyor ve **maddelerin NE OLDUĞU hiçbir yerde yazmıyor**;
+`kapi` alanı boş. **Dört maddeyi UYDURSAM kalem 'kapandı' görünür, Reader'ın
+kastettiği sözleşme hiç yazılmamış olurdu** — bu, bir borcu ölçmek yerine
+SİLMEK olurdu. Yakın akrabaları canlı ve mandallı (RDL nöbetleri ·
+strings_doctor C8/C9/C10), yani boşluk *"hiçbir şey yok"* değil
+*"bu dört madde tanımsız"*.
+
+### Kapılar
+`tests/subscription 209/209` · `defter 92 hüküm · YETİM 0 · kapi 2729 (taban)`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **süzgeç DAR değildi, KÖRDÜ — %97,1'in kapı alanı boştu**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
