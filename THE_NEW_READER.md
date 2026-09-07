@@ -1536,3 +1536,47 @@ yazılmadı: `lfa.redis.ts` meşru sebeplerle değişiyor (gözlem alanları, te
 düzenlemede kırmızı yanan bir nöbet bir hafta içinde kapatılır — yani hiç olmamış gibi olur.
 **Doğru birim DOSYA değil MEKANİK DEĞERDİR.** Bir korumanın "sıkı" olması yetmez, *yaşayabilir*
 olması gerekir; yaşamayan koruma en sonunda sıfır korumadır.
+
+---
+
+### §3.50 — Bir yorumun tarif ettiği kayıp, yorumun kendisiyle kapanmaz (㊾ · 6.34)
+
+Bu turun bulgusu bir kod arkeolojisiydi. `subscription-restore.service.ts`in başında 2026-08-21
+tarihli bir not vardı ve kusuru **eksiksiz** tarif ediyordu: geri yükleme aboneliği ve rolü verir,
+`grantTierRewards`ı hiç çağırmaz, dolayısıyla ilk satın alma sunucuya düşmediyse oyuncu ödediği
+paketi asla almaz. Not düzeltmenin **reçetesini** bile yazmıştı (`FIRST_PURCHASE#0`, çünkü satın
+alma yoluyla aynı idempotency anahtarını paylaşır). Ve ertelemenin gerekçesini:
+
+> *"iOS istemcisi `/subscriptions/restore` ADRESİNİ HİÇ ÇAĞIRMIYOR (ölçüm: 0 isabet) …
+> bugün hiçbir oyuncu bu yoldan geçemez."*
+
+**O gerekçe çürüktü ve çürüklüğü ölçülebilirdi:** ölçüm yalnız **iOS**a bakmıştı. RN (Android)
+istemcisi o ucu çağırıyor. Yani "ulaşılamaz" bir **garanti** değil bir **kablolama kazası**ydı —
+ve kaza, kimse dokunmadan da tersine dönebilir.
+
+**Ders bir: bir güvenlik iddiası, ölçüldüğü KAPSAM kadar geçerlidir.** *"Hiçbir istemci
+çağırmıyor"* cümlesinin altında *"hangi istemcilere baktım?"* sorusu yatar ve o soru yazılmadıysa
+iddia yarın sessizce yanlış olur ([[feedback_yokluk_iddiasi]] — yokluk iddiası KAPSAM + YÖNTEM
+kanıtı ister; burada yöntem doğruydu, kapsam eksikti).
+
+**Ders iki: ertelemenin yeniden-açma koşulu bir MEKANİZMA değilse tutmaz.** Not kendi koşulunu da
+yazmıştı: *"Apple restore hattı yazıldığı gün bu paragraf ilk okunacak yerdir."* O hat 08-17'de
+yazıldı — paragraf okunmadı. Koşul bir dosyanın içinde bir cümle olarak yaşıyordu; kimseyi
+uyandıran bir şey yoktu. [[feedback_hatirlamak_mekanizma_degil]]'in en saf örneği: **kusuru
+bilmek onu kapatmaz.** Bugün yerine bir test kondu; sökülürse kırmızı yanar.
+
+**Ders üç: mutasyonun üçüncü sebebi — test o yola ULAŞMIYOR.** İlk batarya 4/5'ti. "Mevcut
+abonelik dalındaki kendini-onaran teslimi sök" mutasyonu yeşil geçti; kural iki yerde değildi,
+iddia yanlış bloğu da eşleştirmiyordu — testlerim o dalı ziyaret ediyordu ama paket **zaten**
+verilmişti, yani eksik hâl (*"satır VAR, paket YOK"*) hiç kurulmamıştı. Bir dalı çalıştırmak, o
+dalın **kararını** ölçmek değildir.
+
+**Ders dört: sahte veri de bir iddiadır.** Mock'um her çağrıda aynı `originalTransactionId`
+döndürüyordu. Sadıklaştırınca ortaya çıktı ki *"ikinci geri yükleme"* ancak **aynı** satın alma
+için anlamlıdır; farklı jeton farklı bir satın almadır ve kendi paketi onun hakkıdır. İlk yazımdaki
+test **doğru sonucu yanlış sebeple** veriyordu — ve o, yeşil bir testin en tehlikeli hâlidir
+([[feedback_nobet_sadakati]]).
+
+**Ve sınır yazıldı:** bu yol bugün yalnız Google/RN içindir, RN yayında değildir ⇒ canlıda bir
+oyuncunun bu düzeltmeden geçtiği ölçülemez. Kalem "canlıda çalıştı" diye yazılmadı
+([[feedback_canlida_kurulu_calisti_degil]]).

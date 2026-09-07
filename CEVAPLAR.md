@@ -4,6 +4,68 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## BİR YIL ÖNCE YAZDIĞIMIZ KAYBI BUGÜN KAPATTIM (2026-09-07, ㊾)
+
+**Kalem:** 6.34 — *"Restore Purchases"* (ödediğini geri yükleme).
+
+Açık kalemler arasından bunu seçtim çünkü tek **ağırlık 1** olan buydu:
+oyuncu para ödüyor ve aldığını kaybediyor.
+
+**iPhone tarafı zaten sağlammış.** 08-17'de yapılmış ve iyi yapılmış: hem
+"parası alınmış ama teslim edilmemiş" işlemleri hem de sahip olunan hakları
+tarıyor, ve oyuncuya dürüst konuşuyor — *"tarayamadım"* ile *"taradım, yok"*
+ayrı cümleler.
+
+**Ama Google/Android tarafında bir kayıp vardı — ve biz onu BİR YIL ÖNCE
+yazmışız.** Kodun içinde şu not duruyordu:
+
+> *"Bu yol aboneliği ve rolü geri veriyor, ama hoş geldin paketini ASLA
+> vermiyor."*
+
+Ve neden düzeltilmediği de yazılıydı:
+
+> *"Bu ucu hiçbir istemci çağırmıyor — bugün hiçbir oyuncu bu yoldan
+> geçemez."*
+
+**O gerekçe çürümüş.** O gün yalnız **iPhone**'a bakılmış. Android
+uygulaması o ucu **çağırıyor** — kodu bugün açıp gördüm. Yani "kimse
+geçemez" bir garanti değil, bir **kablolama kazası**ydı. Android yayına
+çıktığı gün, parasını ödeyip telefonunu değiştiren oyuncu aboneliğini geri
+alacak ama **paketini asla görmeyecekti.** Sessizce.
+
+Notun kendi içinde bir de uyarı varmış: *"Apple restore hattı yazıldığı gün
+bu paragraf ilk okunacak yerdir."* O hat 08-17'de yazıldı. Paragraf
+okunmadı. **Hatırlamak bir mekanizma değildir** — bu yüzden artık bir test
+var.
+
+**Düzelttim, hem de notun kendi tarif ettiği şekilde:**
+- Paket iki durumda da teslim ediliyor.
+- **Aynı anahtarla** — satın alma yolunun kullandığı anahtarın aynısı. Böylece
+  aynı paketi iki kez vermek **matematiksel olarak imkânsız**. Ayrı bir
+  "restore" anahtarı kullansaydım oyuncu paketi çift alırdı.
+- Ve **kendini onarıyor**: aboneliğin kayıtlı ama paketin verilmemişse geri
+  yükleme onu tamamlıyor.
+- Tutarı **uydurmuyorum**: Google fiyat bilgisi döndürmüyor, ben de katalog
+  fiyatını yazmıyorum — defterde "tutarı bilinmiyor" olarak kalıyor.
+
+**Kanıt:** 5/5 yeşil, tüm abonelik testleri 192/192. Sonra düzeltmeyi beş ayrı
+yerden bozdum — **beşinde de kırmızı**.
+
+**Ve iki kez kendi kurulumum beni yanılttı** (bunu yazıyorum çünkü önemli):
+- Bir bozmam yeşil geçti; sebep testin o yola hiç **uğramamasıydı** — eksik
+  olan hâli ("kayıt var, paket yok") hiç kurmamışım. Kurdum.
+- Sahte veri her seferinde aynı işlem kimliğini dönüyordu; gerçekçi hâle
+  getirince ortaya çıktı ki "ikinci geri yükleme" ancak **aynı** satın alma
+  için anlamlı. Testim doğru sonucu yanlış sebeple veriyormuş.
+
+Canlıya indi (kapı 3285 test geçti, sağlık yeşil). ⚠ Dürüst sınır: bu yol
+bugün yalnız Android'in ve Android yayında değil — yani **canlıda bir
+oyuncunun bundan geçtiğini ölçemem.** Kanıt test; canlı kanıt Android
+çıktığında ilk gerçek geri yüklemede okunur.
+
+**Sende bekleyen değişmedi:** grace metinlerini canlıya yazayım mı? · 18.9'un
+son kanıtı · SIWA anahtar tazeleme · 20.15 araç kapısı.
+
 ## DÜŞÜŞ ORANLARININ MOTORU HİÇ ÇALIŞTIRILMAMIŞ (2026-09-07, ㊽)
 
 **Kalem:** 0.11 — *"LFA'nın donuk üç dosyasına imza nöbeti."*
