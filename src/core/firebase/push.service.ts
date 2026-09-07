@@ -23,7 +23,11 @@ export type FcmResponse = {
   error?: { code: string; message: string };
 };
 
-// TODO: Implement real Firebase Admin SDK sendEach method
+// ⚠ Buradaki `// TODO: Implement real Firebase Admin SDK sendEach method`
+// satırı 2026-09-07'de SİLİNDİ: BAYATTI. Gövde zaten
+// `admin.messaging().sendEach(fcmMessages)` çağırıyor — yorum, kodun
+// yapmadığını söylüyordu. Kodun yapmadığını söyleyen bir yorum bir yalandır
+// ve okuyanı yanlış yere gönderir ([[feedback_yorum_kodu_taklit_eder]]).
 export const sendPushNotificationBatch = async (messages: FcmMessage[]): Promise<FcmResponse[]> => {
   if (messages.length === 0) {
     return [];

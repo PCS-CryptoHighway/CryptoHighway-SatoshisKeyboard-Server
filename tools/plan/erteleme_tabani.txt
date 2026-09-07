@@ -1,0 +1,4 @@
+22
+# ERTELEME TABANI — TALEP-04. Bu sayı ARTAMAZ.
+# Düşürmek serbest ve teşvik edilir; düşünce `--mandalla` ile çekilir.
+# Ölçüm: yorum açıcısından HEMEN SONRA gelen TODO/FIXME/HACK/XXX.
