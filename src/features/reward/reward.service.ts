@@ -39,7 +39,9 @@ export const grantReward = async (tx: Prisma.TransactionClient, userId: string, 
       );
     } else if (reward.type === 'GOLD' || reward.type === 'ITEM') {
       const code = reward.type === 'ITEM' ? reward.itemCode : reward.type;
-      await addUserItemByCode(tx, userId, code, reward.quantity ?? reward.amount ?? 1);
+      await addUserItemByCode(
+        tx, userId, code, reward.quantity ?? reward.amount ?? 1, 0, 'EARNED',
+      );
     }
   }
 };

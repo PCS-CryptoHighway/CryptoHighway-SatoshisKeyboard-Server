@@ -32,6 +32,60 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **KÖKEN 10 yolda ÖRTÜKTÜ — varsayılan kaldırıldı, derleyici kapı oldu**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · **telefon/build 315 (`0c`)**
+
+### 🔴 motor:koken-acik-yazilir — ÖRTÜK KÖKEN BİR KARAR DEĞİL, UNUTMADIR
+
+PK-doktrin-09'un 2. maddesi: *"`addUserItemByCode` çağıran HER yol köken
+YAZMADAN satır üretemez"*. **ÖLÇÜLDÜ: 13 çağrı yerinin 10'u** örtük `EARNED`
+varsayılanına güveniyordu. Teorik değil — **BU SABAH** tam o kapıdan bir
+**nakit→Gold aklama rayı** kapatıldı (grant scroll/equipment/master'ı
+`PURCHASE` damgalamıyordu; gerçek parayla gelen kopya Gold rayında
+satılabiliyordu).
+
+⇒ **VARSAYILAN KALDIRILDI. Asıl kapı artık DERLEYİCİ**: köken yazmayan çağrı
+derlenmez. 10 çağrı açık hâle getirildi; **kasıtlı `EARNED`lar da AÇIKÇA
+yazıldı** ki niyet görünür olsun (GOLD kasten `EARNED` — tek GOLD satırını
+kalıcı `PURCHASE` damgalamak hiçbir rayı kapatmadan ileride okunacak bir alanı
+kirletirdi; gerekçe kodda).
+
+🔴 **ARAÇ KAPSAMI DERSİ:** `tsc --noEmit` **TEMİZ** dedi ama `tests/` altındaki
+**iki çağrı** 4 argümanla kalmıştı — kök tsconfig testleri kapsamıyor. Süit
+koşunca **TS2554** ile düştüler ([[feedback_arac_kapsami]]). İkisi de düzeltildi.
+**5/5 · MK1-MK4 4/4 KIRMIZI** · `tests/user`+`tests/subscription` 52 süit /
+**415 test**.
+
+### 🔴 PK-doktrin-09 → ACIK (defter 'YAPILDI' diyordu)
+İstenen `acquisition` enum'u · `sourceLabel` · `regalia-provenance` testi —
+**ÜÇÜ DE YOK** (şemada 0 isabet).
+⚠ **AMA 'defter yalan söylüyor' DEMEDİM ve sebebi ölçüm:** `UserItem` ZATEN
+`origin` taşıyor (GEREK-1353). **İKİ AYRI EKSEN var, ad benzerliği karıştırıyor:**
+`origin` → *"Gold rayında SATILABİLİR mi"* (para güvenliği) ·
+`acquisition` → *"oyuncu bunu KAZANDI mı"* (doktrin/görünürlük).
+⇒ **1. madde AÇIK ve sebebi bir MODELLEME GERİLİMİ:** `UserItem`
+kullanıcı+item+level başına **TEK SATIR** (mevcut yorum bunu yazıyor: *"köken
+başına ayrı satır şemayı ve tüm envanter okumalarını büyütür"*). Tek satırda
+beş değerli bir `acquisition` KARIŞIK durumda bir **çökme kuralı** ister — ve o
+bir **DOKTRİN KARARI**: *rütbeyle kazanılmış kostümün üstüne Gold'la ikinci
+kopya gelirse kazanım İZİ SİLİNİR Mİ?* [[user_zorluk_gece_bekcisi]] *"kazanım
+bir MÜLKİYET KANITIDIR"* diyor; yanlış çökme kuralı o kanıtı sessizce yok eder.
+**Yarım kapatmak burada sessiz kayıp üretir.**
+
+### İki kalem daha
+**PK-ekonomi-03 BAYAT** — `rail_product_guard` ✅ (*"sordukları↔dönenler farkı
+ÖLÇÜLÜYOR, catch'te yok denmiyor · SKU'suz navigasyon kartı korunuyor · ikiz
+aynı kuralda"* — yanlış alarmı ve ikizi ayrıca ele alıyor).
+**PK-doktrin-13 PARK-READER** — çözümü iOS coachmark ve İKİ MÜHRÜ korumak
+zorunda (GEREK-0466 navigasyon yapmaz · GEREK-0668 gesture eklemez); iOS itilemiyor.
+
+### Kapılar
+`tests/user+subscription 415/415` · `tsc temiz` · `defter 10609 · 111 hüküm · YETİM 0`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **/privacy · /terms kapısı YOKTU — inceleme açıkken**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

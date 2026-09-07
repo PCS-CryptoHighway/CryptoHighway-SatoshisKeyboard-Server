@@ -248,7 +248,7 @@ async function applyGrantContent(
 
   // 3b. GOLD — UserItem{itemCode: GOLD, level: 0}. (origin: yukarıdaki not)
   if (content.gold > 0) {
-    await addUserItemByCode(tx, userId, 'GOLD', content.gold, 0);
+    await addUserItemByCode(tx, userId, 'GOLD', content.gold, 0, 'EARNED');
   }
 
   // 3c. Scrolls — SATILABİLİR ⇒ nakit rayı damgası.

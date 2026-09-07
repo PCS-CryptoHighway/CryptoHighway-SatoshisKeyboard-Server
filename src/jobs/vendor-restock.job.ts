@@ -225,7 +225,7 @@ export async function processVendorRestock(): Promise<VendorRestockSonuc> {
       const serbest = await serbestStok(pair.baseItemId);
       const basilacak = Math.max(0, toplamEksik - serbest);
       if (basilacak > 0) {
-        await prisma.$transaction(tx => addUserItemByCode(tx, VENDOR_ID, code, basilacak, 0));
+        await prisma.$transaction(tx => addUserItemByCode(tx, VENDOR_ID, code, basilacak, 0, 'EARNED'));
         sonuc.basilanAdet += basilacak;
       }
 

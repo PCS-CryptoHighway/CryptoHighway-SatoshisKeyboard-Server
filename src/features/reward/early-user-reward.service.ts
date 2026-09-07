@@ -249,10 +249,12 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
       // 3. Welcome content (korunan davranış): 3.000 GOLD + 3 master item.
       //    Bu içerik, spec §19.7 Basic first-grant satırı doldurulana kadar
       //    minimum viable grant olarak durur.
-      await addUserItemByCode(tx, user.id, 'GOLD', EARLY_USER_REWARD_GOLD.toNumber());
+      await addUserItemByCode(
+        tx, user.id, 'GOLD', EARLY_USER_REWARD_GOLD.toNumber(), 0, 'EARNED',
+      );
       let keyboardUserItemId: string | null = null;
       for (const itemCode of EARLY_USER_REWARD_ITEMS) {
-        const granted = await addUserItemByCode(tx, user.id, itemCode, 1);
+        const granted = await addUserItemByCode(tx, user.id, itemCode, 1, 0, 'EARNED');
         if (itemCode === 'KEYBOARD') keyboardUserItemId = granted.id;
       }
 

@@ -95,7 +95,7 @@ describe('UserItem.quantity — tamsayı sözleşmesi', () => {
 
   it('🔴 KESİRLİ EKLEME REDDEDİLİR — ödül sessizce kısalamaz', async () => {
     await expect(
-      prisma.$transaction(tx => addUserItemByCode(tx, USER, ITEM_CODE, 2.7)),
+      prisma.$transaction(tx => addUserItemByCode(tx, USER, ITEM_CODE, 2.7, 0, 'EARNED')),
     ).rejects.toMatchObject({ statusCode: 400, code: 'ITEM_QUANTITY_NOT_INTEGER' });
     expect(await miktar()).toBe(100);
   });
@@ -123,7 +123,7 @@ describe('UserItem.quantity — tamsayı sözleşmesi', () => {
     });
     await prisma.$transaction(tx => consumeUserItemByCode(tx, USER, ITEM_CODE, 3));
     expect(await miktar()).toBe(97);
-    await prisma.$transaction(tx => addUserItemByCode(tx, USER, ITEM_CODE, 5));
+    await prisma.$transaction(tx => addUserItemByCode(tx, USER, ITEM_CODE, 5, 0, 'EARNED'));
     expect(await miktar()).toBe(102);
     // fixture'ı geri al (sonraki testler için deterministik)
     await prisma.userItem.updateMany({

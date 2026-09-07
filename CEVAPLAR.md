@@ -5,6 +5,46 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · "Nereden geldi" sorusu on yerde cevapsız bırakılabiliyordu
+
+### Unutmak bir karar gibi davranıyordu
+
+Bir eşya oyuncunun envanterine girerken "bu nereden geldi" bilgisi
+yazılıyor: **kazanıldı** mı, **gerçek parayla mı alındı**. Bu ayrım
+oyuncaklık değil — gerçek parayla gelen bir kopya Gold rayında satılamaz,
+yoksa nakit→Gold aklama kapısı açılır.
+
+Ama o bilgi **varsayılanı olan bir alan**dı. Saydım: **13 giriş yolundan
+10'u** hiçbir şey yazmıyor, varsayılana güveniyordu — yani "kazanıldı"
+diyordu. Ve bu sabah tam o kapıdan bir aklama rayı kapatmıştım.
+
+Varsayılanı kaldırdım. Artık **derleyici kapı**: köken yazmayan bir kod
+derlenmiyor. Kasıtlı "kazanıldı"lar da açıkça yazıldı — niyet görünür olsun
+diye.
+
+⚠ Ve bir alet dersi: `tsc` "temiz" dedi ama test dosyalarındaki iki çağrıyı
+kapsamıyormuş; süit koşunca ikisi de düştü. Aracın kapsamı, varlığından ayrı.
+
+### Bir kalemi açık bıraktım ve sebebini yazdım
+
+Aynı kalemin ilk maddesi daha derin bir şey istiyor: kazanımın **türünü**
+(düşüşten mi, rütbeden mi, etkinlikten mi, Gold'la mı alındı). Bunu bugünkü
+şemaya sığdırmak bir **doktrin kararı** gerektiriyor:
+
+> Rütbeyle kazandığın kostümün üstüne Gold'la ikinci kopya gelirse,
+> **kazanım izin silinir mi?**
+
+Senin kendi öğretin *"kazanım bir mülkiyet kanıtıdır"* diyor. Yanlış bir
+kural o kanıtı sessizce yok eder. Yarım kapatmak burada tam da kaçındığımız
+şeyi üretirdi — ölçtüm, yazdım, açık bıraktım.
+
+⚠ Ayrıca "defter yalan söylüyor" diyecektim, **demedim**: kalem "yapıldı"
+görünüyordu ve kodda gerçekten bir köken alanı var — ama o başka bir eksen
+(satılabilir mi), istenen ise başka (kazanıldı mı). Ad benzerliği ikisini
+karıştırıyordu.
+
+---
+
 ## 2026-09-07 · İncelemenin durduğu iki adresin bekçisi yokmuş
 
 ### Reviewer 404 görürse başvuru otomatik reddediliyor

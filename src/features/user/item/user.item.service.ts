@@ -154,9 +154,15 @@ export async function getUserItems(req: ListItemRequest, userId: string, locale?
     }
 
     // S-06 — içerik i18n: tek toplu sorgu, EN yolunda sıfır maliyet.
-    await hydrateRows('ITEM', locale, page.data,
+    await hydrateRows(
+      'ITEM',
+      locale,
+      page.data,
       row => row.itemId,
-      (row, tr) => { if (tr.description) row.description = tr.description; });
+      (row, tr) => {
+        if (tr.description) row.description = tr.description;
+      },
+    );
 
     logger.info('user.items.list.success.cursor', { count: page.data.length });
     return page;
@@ -252,9 +258,15 @@ export const getUserItemById = async (
     };
 
     // S-06 — içerik i18n (tek satır dizi; EN yolunda sıfır sorgu).
-    await hydrateRows('ITEM', locale, [view],
+    await hydrateRows(
+      'ITEM',
+      locale,
+      [view],
       v => v.itemId,
-      (v, tr) => { if (tr.description) v.description = tr.description; });
+      (v, tr) => {
+        if (tr.description) v.description = tr.description;
+      },
+    );
 
     logger.info('userItem.get.success', { userItemId });
     return view;
@@ -584,9 +596,15 @@ export async function getUserGameItems(
 
     // S-06 dalga-2 — LFA/oyun teçhizat listesi içerik i18n (map öncesi:
     // view'da item id taşınmıyor, kaynak satırda erişilebilir).
-    await hydrateRows('ITEM', locale, availableItems,
+    await hydrateRows(
+      'ITEM',
+      locale,
+      availableItems,
       it => it.item.id,
-      (it, tr) => { if (tr.description) it.item.description = tr.description; });
+      (it, tr) => {
+        if (tr.description) it.item.description = tr.description;
+      },
+    );
 
     return availableItems.map(item => ({
       id: item.id,
@@ -696,7 +714,17 @@ export async function addUserItemByCode(
   itemCode: string,
   quantity: number,
   level: number = 0,
-  origin: ItemOrigin = 'EARNED',
+  /**
+   * 🔴 VARSAYILAN KALDIRILDI (2026-09-07, PK-doktrin-09/2).
+   * Eskiden `= 'EARNED'` idi ve 13 çağrı yerinin 10'u onu örtük kullanıyordu.
+   * Örtük bir köken, bir KARAR DEĞİL bir UNUTMADIR: yeni bir yol eklendiğinde
+   * satır sessizce `EARNED` doğuyor ve nakit rayında satılabilir hâle
+   * geliyordu — bu sabah tam o kapıdan bir nakit→Gold aklama rayı kapatıldı
+   * (abonelik grant'ı scroll/equipment/master'ı `PURCHASE` damgalamıyordu).
+   * ⇒ Parametre ZORUNLU. Artık DERLEYİCİ kapıdır: köken yazmayan çağrı
+   *   derlenmez. Kasıtlı `EARNED`lar da AÇIKÇA yazılır — niyet görünür olur.
+   */
+  origin: ItemOrigin,
 ) {
   itemMiktariTamsayiOlmali(quantity, itemCode, 'add');
   try {
@@ -861,7 +889,14 @@ export async function equipUserItem(
         include: { userItem: { include: { item: true } } },
       });
       logger.info('user.item.equip.slot.updated', { userId, userItemId, gameSlug, slot });
-      return { ...updated, name: updated.userItem.item.name, itemCode: updated.userItem.item.itemCode, imageUrl: updated.userItem.item.imageUrl, availableQuantity: updated.userItem.quantity, equippedCount: 1 };
+      return {
+        ...updated,
+        name: updated.userItem.item.name,
+        itemCode: updated.userItem.item.itemCode,
+        imageUrl: updated.userItem.item.imageUrl,
+        availableQuantity: updated.userItem.quantity,
+        equippedCount: 1,
+      };
     }
 
     // Aynı slot'ta başka item var mı? Varsa kaldır (swap)
@@ -880,10 +915,18 @@ export async function equipUserItem(
       include: { userItem: { include: { item: true } } },
     });
 
-    logger.info('user.item.equip.success', { userId, userItemId, gameSlug, slot, equippedCount: 1 });
+    logger.info('user.item.equip.success', {
+      userId,
+      userItemId,
+      gameSlug,
+      slot,
+      equippedCount: 1,
+    });
 
     // Badge paragon otomatik senkronizasyonu
-    syncBadgeOnEquipChange(userId, gameSlug).catch(e => logger.warn('[Badge] sync failed after equip', e));
+    syncBadgeOnEquipChange(userId, gameSlug).catch(e =>
+      logger.warn('[Badge] sync failed after equip', e),
+    );
 
     // 2026-05-05 — Faz 2.1: LFA equipment effects cache 30s TTL ile çalışıyordu;
     // user item taktığında 0-30s bonus invisible kalıyordu. Equip sonrası cache
@@ -892,7 +935,14 @@ export async function equipUserItem(
       invalidateEquippedEffectsCache(userId);
     }
 
-    return { ...equipment, name: equipment.userItem.item.name, itemCode: equipment.userItem.item.itemCode, imageUrl: equipment.userItem.item.imageUrl, availableQuantity: equipment.userItem.quantity, equippedCount: 1 };
+    return {
+      ...equipment,
+      name: equipment.userItem.item.name,
+      itemCode: equipment.userItem.item.itemCode,
+      imageUrl: equipment.userItem.item.imageUrl,
+      availableQuantity: equipment.userItem.quantity,
+      equippedCount: 1,
+    };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'UserItemEquipment');
@@ -918,7 +968,9 @@ export async function unequipUserItem(userId: string, gameSlug: string, slot: nu
     logger.info('user.item.unequip.success', { userId, gameSlug, slot });
 
     // Badge paragon otomatik senkronizasyonu — set kırıldıysa badge deaktif
-    syncBadgeOnEquipChange(userId, gameSlug).catch(e => logger.warn('[Badge] sync failed after unequip', e));
+    syncBadgeOnEquipChange(userId, gameSlug).catch(e =>
+      logger.warn('[Badge] sync failed after unequip', e),
+    );
 
     // 2026-05-05 — Faz 2.1: equip ile aynı mantık, çıkarınca da cache temizle
     // ki kalan slot effects taze hesaplansın.

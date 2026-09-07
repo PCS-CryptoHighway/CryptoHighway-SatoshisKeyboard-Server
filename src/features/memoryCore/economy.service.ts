@@ -255,11 +255,13 @@ export async function applyMutationTx(
 
   // ── Gold + item grant'leri ───────────────────────────────────────────────
   if (deltaGold > 0) {
-    await addUserItemByCode(tx, cmd.userId, 'GOLD', deltaGold, 0);
+    await addUserItemByCode(tx, cmd.userId, 'GOLD', deltaGold, 0, 'EARNED');
   }
   for (const item of cmd.items ?? []) {
     if (item.quantity <= 0) continue;
-    await addUserItemByCode(tx, cmd.userId, item.itemCode, item.quantity, item.level ?? 0);
+    await addUserItemByCode(
+      tx, cmd.userId, item.itemCode, item.quantity, item.level ?? 0, 'EARNED',
+    );
   }
 
   // ── Audit kaydı ──────────────────────────────────────────────────────────

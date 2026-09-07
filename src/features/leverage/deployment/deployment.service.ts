@@ -387,7 +387,7 @@ export const closeOrder = async (orderId: string, userId: string) => {
       const order = updatedOrder[0];
       if (order.fee > 0) {
         const feeCurrency = feeCurrencyForMode(order.mode);
-        await addUserItemByCode(tx, userId, feeCurrency, order.fee);
+        await addUserItemByCode(tx, userId, feeCurrency, order.fee, 0, 'EARNED');
       }
       await releaseFunds(
         tx,
