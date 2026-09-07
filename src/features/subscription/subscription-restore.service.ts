@@ -4,8 +4,13 @@ import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import logger from '../../core/config/logger';
 import storeProviderService from '../store-provider';
-import { PaymentProvider, SubscriptionStatus } from '@prisma/client';
+import { PaymentProvider, Prisma, SubscriptionStatus } from '@prisma/client';
 import { getSecureContext } from '../../core/config/context';
+import {
+  grantTierRewards,
+  type TierLevel,
+} from './grant/subscription-grant.service';
+import { SubscriptionGrantReason } from '@prisma/client';
 import { ensurePermission } from '../../core/services/permission.service';
 
 /**
@@ -13,6 +18,55 @@ import { ensurePermission } from '../../core/services/permission.service';
  * Called when user reinstalls app or changes device
  * Validates purchase with Google Play API and creates/updates UserSubscription
  */
+/**
+ * 🔴 GERİ YÜKLEMEDE HOŞ GELDİN PAKETİ (6.34 · 2026-09-07).
+ *
+ * ═══ BU BİR YORUMUN MEKANİZMAYA DÖNÜŞMESİDİR ═════════════════════════════
+ * 2026-08-21'de bu dosyaya şu düşülmüştü: geri yükleme aboneliği ve ROLÜ
+ * veriyor ama `grantTierRewards`ı HİÇ çağırmıyor ⇒ ilk satın alma sunucuya
+ * hiç düşmediyse (istemci çöktü / yeniden kurulum) oyuncu **ödediği paketi
+ * ASLA ALMAZ**. Düzeltme ertelendi ve gerekçesi yazıldı:
+ *   *"bu uç YALNIZ Google … ve iOS istemcisi `/subscriptions/restore`
+ *     ADRESİNİ HİÇ ÇAĞIRMIYOR (ölçüm: 0 isabet) … bugün hiçbir oyuncu bu
+ *     yoldan geçemez."*
+ *
+ * ⚠ O GEREKÇE ÇÜRÜDÜ (2026-09-07 ölçümü). Ölçüm yalnız **iOS**a bakmıştı;
+ * RN (Android) istemcisi bu ucu ÇAĞIRIYOR:
+ *   `CryptoHighwayRN/src/services/subscription/subscription.service.ts`
+ * Yani "ulaşılamaz" güvencesi bir kablolama kazasıydı, bir garanti değil —
+ * ve RN yayına çıktığı gün ödeyen oyuncu sessizce paketini kaybederdi
+ * ([[feedback_hatirlamak_mekanizma_degil]]: kusur ikinci kez olduysa ilk
+ * çözüm YORUMDU).
+ *
+ * ⚠ ANAHTAR NEDEN `FIRST_PURCHASE#0`: satın alma yolu da aynı anahtarı
+ * kullanır (`subscriptionId, FIRST_PURCHASE, monthIndex 0` unique) ⇒ çifte
+ * teslim **yapısal olarak imkânsızdır**. `RESTORE` diye ayrı bir sebep
+ * kullanmak iki ayrı anahtar üretir ve aynı paketi İKİ KEZ verirdi
+ * ([[feedback_idempotency_kapsami]]). Bu, 08-21 notunun kendi reçetesidir.
+ *
+ * ⚠ FİYAT UYDURULMAZ: Google adaptörü `validate()` içinde tutar döndürmüyor.
+ * Katalog fiyatıyla doldurmak tahmini ölçüm gibi sunmak olurdu; alan NULL
+ * kalır ve okuyucular onu "tutarı bilinmeyen" diye SAYAR.
+ */
+const geriYuklemedePaketiVer = async (
+  userId: string,
+  tierLevel: number,
+  subscriptionId: string,
+  tx: Prisma.TransactionClient,
+): Promise<void> => {
+  if (!(tierLevel >= 1 && tierLevel <= 4)) return;
+  await grantTierRewards(
+    userId,
+    tierLevel as TierLevel,
+    {
+      reason: SubscriptionGrantReason.FIRST_PURCHASE,
+      subscriptionId,
+      monthIndex: 0,
+    },
+    tx,
+  );
+};
+
 export const restoreSubscription = async (data: { purchaseToken: string; productId: string }) => {
   try {
     ensurePermission('subscription/PURCHASE', { allowRoles: ['USER'] });
@@ -25,7 +79,15 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
     // MİSAFİR B1: restore TESLİM yoludur — parası alınmış ürün kimin adına
     // geldiyse ona teslim edilir; burada kapı ASLA olmaz (para kaybı sınıfı).
     //
-    // ⚠ ÖLÇÜLDÜ VE KAYDA GEÇTİ (2026-08-21) — AÇIK AMA BUGÜN ULAŞILAMAZ:
+    // ✅ KAPANDI (2026-09-07, 6.34). Aşağıdaki 08-21 notu TARİHÇE olarak
+  // duruyor; tarif ettiği açık `geriYuklemedePaketiVer` ile kapatıldı ve
+  // notun kendi reçetesi (FIRST_PURCHASE#0) birebir uygulandı.
+  // 🔴 VE NOTUN GÜVENLİK GEREKÇESİ ÇÜRÜKTÜ: "hiçbir oyuncu bu yoldan
+  // geçemez" ölçümü yalnız iOS'a bakmıştı; RN (Android) istemcisi bu ucu
+  // ÇAĞIRIYOR (`CryptoHighwayRN/src/services/subscription/subscription.service.ts`).
+  // Yani ulaşılamazlık bir kablolama kazasıydı, bir garanti değil.
+  //
+  // ⚠ ÖLÇÜLDÜ VE KAYDA GEÇTİ (2026-08-21) — O GÜNÜN NOTU (bugün KAPALI):
     // Bu yol aboneliği ve ROLÜ geri veriyor, ama `grantTierRewards`ı HİÇ
     // çağırmıyor (import bile edilmiyor). Yani ilk satın alma sunucuya hiç
     // düşmemişse (istemci çöktü / yeniden kurulum) oyuncu restore eder,
@@ -33,7 +95,7 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
     // kuralın kendi ihlali. `SubscriptionGrantReason.RESTORE` enum'u da tüm
     // kod tabanında 0 çağrıya sahip (ölü).
     //
-    // NEDEN ŞİMDİ DÜZELTİLMEDİ: bu uç YALNIZ Google (`PaymentProvider.GOOGLE`
+    // (O GÜN) NEDEN ERTELENDİ: bu uç YALNIZ Google (`PaymentProvider.GOOGLE`
     // sabit, arama `googleProductId` ile) ve iOS istemcisi `/subscriptions/restore`
     // ADRESİNİ HİÇ ÇAĞIRMIYOR (ölçüm: 0 isabet). Android yapılmıyor → bugün
     // hiçbir oyuncu bu yoldan geçemez. Ulaşılamayan koda müdahale, kazanç
@@ -170,6 +232,16 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
           });
         }
 
+        // Kendini onaran çağrı: paket zaten verildiyse aynı idempotency
+        // anahtarı onu no-op yapar; verilmediyse (satın alma yarıda kaldıysa)
+        // oyuncu ödediğini BURADA alır.
+        await geriYuklemedePaketiVer(
+          existingSubscription.userId,
+          updated.subscriptionPlan.tierLevel,
+          updated.id,
+          tx,
+        );
+
         logger.info('subscription.restore.updated', {
           subscriptionId: updated.id,
           userId: existingSubscription.userId,
@@ -227,6 +299,15 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
           subscriptionId: newSubscription.id,
         });
       }
+
+      // 08-21 notunun tarif ettiği TAM VAKA: ilk satın alma sunucuya hiç
+      // düşmemiş, oyuncu yeniden kurup geri yüklüyor. Paket burada teslim edilir.
+      await geriYuklemedePaketiVer(
+        userId,
+        subscriptionPlan.tierLevel,
+        newSubscription.id,
+        tx,
+      );
 
       logger.info('subscription.restore.created', {
         subscriptionId: newSubscription.id,
