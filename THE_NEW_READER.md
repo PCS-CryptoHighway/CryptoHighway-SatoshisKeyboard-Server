@@ -1492,3 +1492,47 @@ süstür.** Doğru soru üç şeyi birden sorar — *kaç kez, nerede, ve hangi 
 sırra dokunmadım ve prod'a yazma denemedim. Canlıda doğrulanan yalnız yetki kapısıdır (401);
 kapsam kapısının kanıtı davranışsal testtir. Bu ayrım kanıt dosyasına yazıldı ki yarın "canlıda
 kanıtlandı" diye okunmasın ([[feedback_canlida_kurulu_calisti_degil]]).
+
+---
+
+### §3.49 — Sabitler donuktu, ALGORİTMA değildi (㊽ · 0.11)
+
+Kalem üç dosyaya "imza nöbeti" istiyordu. İkisi zaten çiviliydi — ama üçüncüsünde şunu buldum:
+`LFAWaterfallService.calculateDrop` tüm depoda **tek bir yerde** geçiyordu ve orası
+`jest.fn().mockReturnValue('Common')` idi. Yani gerçek gövde **hiç çalıştırılmamıştı.**
+
+Bu, "LFA DONUK" kuralının en sinsi boşluğu: **sabitleri dondurmak algoritmayı dondurmaz.**
+`BASE_DROP_RATES`in beş değeri 08-22'den beri çiviliydi, ama o değerleri KULLANAN formül
+(`base × combo × 0.0001 + base`), %100 tavanı, 10^12 combo tavanı ve **kümülatif şelale sırası**
+serbestti. Sıranın bozulması en tehlikelisiydi: spec *"Basic %100 olsa bile Primal engel değil"*
+diyor; sıra değişse Primal fiilen erişilemez olurdu ve hiçbir test kırmızı yanmazdı. Ve bu bir
+mekanik meselesi değil bir **para etiği** meselesidir — drop oranları *sahte kıtlık yok / loot box
+yok* sözünün dayandığı sayılardır.
+
+**Ders: bir kuralın girdilerini dondurmak, kuralı dondurmak değildir.** "Bu değer çivili mi?"
+sorusunun yanına hep şu gelmeli: *"o değeri kullanan KARAR çivili mi?"* — sabit tablo + hiç
+koşmayan fonksiyon = donmuş görünen, aslında serbest bir mekanik.
+
+**İkinci — AD SINAMAK yine DEĞER SINAMAK değildi.** `JITTER_ESIGI_MS` mevcut testlerde ADIYLA
+eşleşiyordu; **değeri (8) hiçbir testte geçmiyordu**. 8 sessizce 80 olsaydı "insan-dışı düzenlilik"
+kapısı pratikte kapanırdı ve nöbetler yeşil kalırdı. Bu, `lfa-freeze`in kendi başlığında yazdığı
+dersin aynısıdır — ve o ders bu sefer *o dosyanın kapsamı dışında* tekrarlandı.
+
+**Üçüncü — yeşil kalan mutasyonun sıfırıncı sorusu.** ML7 (taban oranı kaydır) benim dosyamda
+yeşil kaldı, çünkü beklentiyi de aynı sabitten okuyordum. *Kural hiç yok mu, başka yerde mi?* diye
+sordum ve ÖLÇTÜM: iki nöbet birlikte koşunca kırmızı. ⇒ Kural yok değil, **doğru yerde**. Sayıları
+kendi dosyama kopyalamak kuralı iki yere yazmak olurdu ve ikizlerden biri er geç kayardı — bunun
+yerine **iş bölümünü dosyaya yazdım** (sabitleri `lfa-freeze`, algoritmayı bu nöbet dondurur).
+[[feedback_mutasyon_yesil_kalirsa]]'nın üç sebebinden ikincisi ("kural İKİ YERDE") burada
+teşhis değil TASARIM oldu.
+
+**Dördüncü — ve nöbet sadakati beni yakaladı.** "%100 tavanı" testimin ilk hâli `roll = 100.0001`
+çekip "None" bekliyordu; kod "Ancient" döndü. Kod haklıydı: `Math.random() * 100` **hiçbir zaman
+100e ulaşmaz** — gerçek oyuncunun karşılaşmadığı bir hâli ölçüyordum ([[feedback_nobet_sadakati]]).
+Bir nöbetin kırmızı yanması, nöbetin haklı olduğu anlamına gelmez; önce iddianın KENDİSİ okunur.
+
+**Beşinci — yazmadığım nöbetin gerekçesi.** Tam-dosya hash'i (gerçek bir "imza") BİLEREK
+yazılmadı: `lfa.redis.ts` meşru sebeplerle değişiyor (gözlem alanları, temizlik) ve her ilgisiz
+düzenlemede kırmızı yanan bir nöbet bir hafta içinde kapatılır — yani hiç olmamış gibi olur.
+**Doğru birim DOSYA değil MEKANİK DEĞERDİR.** Bir korumanın "sıkı" olması yetmez, *yaşayabilir*
+olması gerekir; yaşamayan koruma en sonunda sıfır korumadır.

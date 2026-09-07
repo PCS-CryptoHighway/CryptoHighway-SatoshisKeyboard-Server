@@ -4,6 +4,59 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## DÜŞÜŞ ORANLARININ MOTORU HİÇ ÇALIŞTIRILMAMIŞ (2026-09-07, ㊽)
+
+**Kalem:** 0.11 — *"LFA'nın donuk üç dosyasına imza nöbeti."*
+
+**İkisi zaten korunuyormuş.** Ayarlar dosyasının yedi sabit grubu 08-22'de
+çivilenmiş; anti-hile kapılarının şekli ve iki değeri (35 vuruş × 4 parmak)
+de tutuluyor.
+
+**Ama üçüncüsünde şunu buldum:** düşüş (drop) motorunun **kendisi hiç
+çalıştırılmamış.** `calculateDrop` fonksiyonu tüm depoda tek bir yerde
+geçiyor — orada da sahtesi (mock) kullanılmış. Yani:
+
+> Sabitler donuktu, **algoritma değildi.**
+
+Şu dördü sessizce değişebilirdi ve hiç kimse kırmızı görmezdi:
+- **formül** — combo bonusu çarpan mı, toplama mı (aradaki fark yüz kat),
+- **%100 tavanı** — kalksa oran uzayı taşardı,
+- **combo tavanı** (1 trilyon),
+- ve en sinsisi: **şelalenin sırası.** Primal en başta taranıyor; spec bunu
+  açıkça söylüyor (*"Basic %100 olsa bile Primal engel değil"*). Sıra bozulsa
+  Primal fiilen erişilemez olurdu ve kimse fark etmezdi.
+
+Bu yalnız bir mekanik değil — **para etiği**. Düşüş oranları, "sahte kıtlık
+yok / loot box yok" sözümüzün dayandığı sayılar.
+
+**Bir de:** anti-hile kapısındaki "8 milisaniye" eşiği hiçbir testte
+**değeriyle** geçmiyordu; yalnız adı aranıyordu. 8 sessizce 80 olsa "insan
+gibi vurmayan"ı yakalayan kapı pratikte kapanırdı.
+
+**İnen:** motoru gerçekten çalıştıran bir nöbet. Rastgeleliği tek bir
+noktadan sabitleyip eşiklerin tam yerini ölçüyor.
+
+**Kanıt:** 7/7 yeşil, LFA'nın tüm testleri 101/101. Sonra motoru dokuz ayrı
+yerden bozdum — formülü, katsayıyı, sırayı, iki tavanı, iki anti-hile
+eşiğini — **sekizinde kırmızı yandı.**
+
+Dokuzuncusu (taban oranı kaydırmak) benim dosyamda yeşil kaldı. Uydurmak
+yerine ölçtüm: kardeş nöbetle birlikte koşunca **kırmızı**. Yani kural yok
+değil, **doğru yerde**. İş bölümünü dosyaya yazdım: sabitleri o nöbet
+dondurur, algoritmayı bu nöbet. Sayıları buraya kopyalasaydım aynı kural iki
+yerde olurdu ve er geç biri sessizce kayardı.
+
+**Bir kez de ben yanıldım, kod haklıydı:** imkânsız bir girdiyle test
+yazmıştım (rastgele sayı hiçbir zaman 100'e ulaşmıyor). Testi gerçek
+davranışa çektim.
+
+**Oyunun mekaniğine tek satır dokunmadım** — LFA donuk. Sadece bugünkü
+davranışı ölçüp çiviledim. Bundan sonra biri bunu değiştirmek isterse kırmızı
+yanacak; karar sessizce değil, açıkça verilecek. Canlıya bir şey inmedi.
+
+**Sende bekleyen değişmedi:** grace metinlerini canlıya yazayım mı? · 18.9'un
+son kanıtı · SIWA anahtar tazeleme · 20.15 araç kapısı.
+
 ## OYUNA DÖRDÜNCÜ BİR COIN GİREBİLİYORDU — KOD DEĞİŞMEDEN (2026-09-07, ㊼)
 
 **Kalem:** 0.14 — *"BTC/ETH/SOL sabit kalsın; dördüncü coin kapıda kırmızı yansın."*
