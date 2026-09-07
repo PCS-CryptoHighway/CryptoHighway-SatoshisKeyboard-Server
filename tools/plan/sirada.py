@@ -106,13 +106,24 @@ def faz_no(k, altfaz_faz):
 def anahtar(k):
     on = k["id"].split(":")[0]
     kanit_borcu = 0 if k["durum"] != "YAPILDI" else 1
+    # 🔴 ÖLÇÜLMEMİŞ ÖNCE (2026-09-07 — motorun kendi kusuru):
+    # Hüküm verilmiş ama AÇIK kalan kalem (ölçüldü, gerekçesi yazıldı, ama iş
+    # bitmedi) her turda başa dönüyordu ve kuyruğu tıkıyordu — TALEP-40 iki
+    # tur üst üste geldi, PK-compliance-31 ÜÇ tur. Bu, motorun kendi ürettiği
+    # bir erteleme baskısıdır: hep aynı kalemi gösteren bir sıra, sırayı
+    # kaldırmış olur.
+    # ⇒ Hüküm TAŞIYAN açık kalem, hiç ölçülmemiş kalemin ARKASINA düşer.
+    #   Gizlenmez, ertelenmez, sırasını KAYBETMEZ — yalnız ölçülmemiş olan
+    #   önce görülür. Ağırlık merdiveni bu basamağın ÜSTÜNDE kalır.
+    hukumlu = 1 if k.get("_hukum") else 0
     return (
         k["agirlik"] if k["agirlik"] is not None else 99,   # 1 · merdiven
         0 if k.get("sinif") in PARA_SINIFLARI else 1,       # 2 · paraya yakınlık
         kanit_borcu,                                        # 3 · kanıt borcu
-        siddet_sira(k.get("siddet")),                       # 4 · şiddet
-        KAYNAK_SIRA.get(on, 20),                            # 5 · kaynak
-        k["id"],                                            # 6 · determinizm
+        hukumlu,                                            # 4 · ölçülmemiş önce
+        siddet_sira(k.get("siddet")),                       # 5 · şiddet
+        KAYNAK_SIRA.get(on, 20),                            # 6 · kaynak
+        k["id"],                                            # 7 · determinizm
     )
 
 

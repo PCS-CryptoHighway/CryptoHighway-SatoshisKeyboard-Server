@@ -158,6 +158,20 @@ def norm_durum(ham, kaynak_turu):
         return "PARK-ARAC"
     if s.startswith(("PARK", "ERTELEND")):
         return "PARK-ARAC"     # `⏸ PARK` — önek ayıklandıktan sonra görünür
+    # 🔴 İLK YARGI OKUNUR, İLK KELİME DEĞİL (2026-09-07, ikinci normalleştirici
+    # kusuru). `startswith` şunları kaçırıyordu:
+    #   "✅ KÖK NEDEN KAPANDI (2026-08-24)…"  → TALEP-51, kök neden + fix + nöbet
+    #   "✅ SORULDU VE CEVAPLANDI (2026-08-24)…" → TALEP-32
+    # Kapanış kelimesi cümlenin BAŞINDA olmak zorunda değil; ama GEREKÇEDE
+    # geçmesi de kapanış SAYILMAZ (her gerekçe "kapandı" kelimesini anar).
+    # ⇒ Yalnız İLK YARGI taranır: parantez/tire ile başlayan gerekçeden ÖNCESİ.
+    # Ölçüldü: bu kural 75 talebin TAM 2'sini değiştiriyor, ikisi de elle
+    # doğrulandı. Geniş bir kural olsaydı sayı büyük olurdu — dar olduğu
+    # SAYIYLA gösterildi ([[feedback_ham_sayi_yaniltir]]).
+    ilk_yargi = re.split(r"[(—–-]", s)[0].strip()
+    if any(k in ilk_yargi for k in
+           ("KAPANDI", "CEVAPLANDI", "İNMİŞ", "INMIS", "TAMAMLANDI", "UYGULANDI")):
+        return "YAPILDI"
     # ⚠ `YÜRÜYOR` (41 talep) ve `STALE` (10 envanter kaydı) bilerek AÇIK:
     # yürüyen iş bitmiş iş değildir, bayat kayıt da kapanmış sayılmaz.
     return "ACIK"              # DAİMÎ dâhil: bitmeyen talep kapanmaz ama İŞTİR
