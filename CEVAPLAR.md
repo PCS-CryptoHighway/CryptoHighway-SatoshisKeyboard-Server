@@ -5,6 +5,41 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · 23 ekranın ne yapması gerektiğini hiçbir kural söylemiyor
+
+### Kapının olmadığı yerde kusur da yoktur, yalnız sürpriz vardır
+
+Oyunun 131 ekranından **23'ü**, 3691 kurallık külliyatın hiçbir satırında
+anılmıyor. Yani o ekranlar değişebilir, bozulabilir, sürüme girebilir — ve
+kimse bir ihlal *göremez*, çünkü ne yapmaları gerektiği hiçbir yerde yazılı
+değil.
+
+Aralarında para yüzeyleri de var: `PriceSheet`, `TpSlSheet`,
+`StoreItemMarketBuyModal`, `SelectPairSheet`.
+
+### Kendi ölçümüm kalemi haksız çıkaracaktı
+
+İlk saydığımda **86** çıktı ve "kalem abartmış" diyecektim. Kusur bendeydi:
+ekran kimlikleri `AccountInfo#alert` gibi yazılıyor, kurallarda ise sade adı
+geçiyor. Ham hâliyle arayınca ekranların üçte ikisi yanlışlıkla "sahipsiz"
+görünüyordu.
+
+Düzeltince **tam 23** çıktı — kalemin sayısı birebir. Eğer düzeltmeseydim
+gerçek bir borcu "abartı" diye sessizce silmiş olacaktım.
+
+### 23 kuralı bugün yazmadım — ve sebebi
+
+O bir **içerik** işi ve senin veto hakkının olduğu bir karar. Onun yerine
+daha ucuz ve daha kalıcı olanı yaptım: **sayının büyümesini imkânsız
+kıldım.** 132. ekran sahipsiz doğamaz; kapı kırmızı yanar. Sayı düşerse de
+uyarıyor, çünkü kilitlenmemiş kazanç geri kaybedilir.
+
+### Bir kalem daha bayat
+TestFlight betiğinin izin-dosyası denetimi: var, sert, ve **bugün build 315
+tam o kapıdan geçerek çıktı** — çıktıda satır satır duruyor.
+
+---
+
 ## 2026-09-07 · Misafir duvarının işe yarayıp yaramadığı ölçülemiyordu
 
 ### Veri vardı, soru yoktu

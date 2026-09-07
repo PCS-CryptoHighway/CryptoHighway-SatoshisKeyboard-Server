@@ -32,6 +32,49 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **23 SAHİPSİZ YÜZEY — ve kendi ölçümüm kalemi haksız çıkaracaktı**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · **telefon/build 315
+(`0c`, iOS ahead 2)** · koç sesi · 25 ekran · grant satırları.
+
+### 🔴 PK-surec-16 — SAYI BİREBİR DOĞRULANDI, AMA ÖNCE BEN YANILDIM
+
+131 yüzeyin **23'ü** 3691 kurallık külliyatın HİÇBİR satırında anılmıyor.
+Aralarında PARA yüzeyleri de var: `PriceSheet` · `TpSlSheet` ·
+`StoreItemMarketBuyModal` · `SelectPairSheet`.
+Sahipsiz yüzey = sürüme girebilir, bozulabilir, ve **hiç kimse bir ihlal
+GÖREMEZ** — kapının olmadığı yerde kusur yoktur, yalnız sürpriz vardır.
+
+⚠ **İLK ÖLÇÜMÜM 86 BULDU VE KALEMİ HAKSIZ ÇIKARACAKTI.** Kusur BENDEYDİ:
+`ad` alanı `AccountInfo#alert` gibi bir YÜZEY KİMLİĞİDİR (dosya + sunum türü);
+kuralların gövdesinde `#alert` eki GEÇMEZ. Ham jetonla arama yüzeylerin ÜÇTE
+İKİSİNİ yanlışlıkla sahipsiz gösteriyordu. Normalleştirince **TAM 23**
+([[feedback_ham_sayi_yaniltir]]). Düzeltmeseydim gerçek bir borcu "abartı"
+diye sessizce silecektim.
+
+⇒ **23 kural YAZILMADI ve sebebi yazılı:** İÇERİK işidir, SKILL kararıdır,
+Reader VETO eder. Bu turda DESEN kapatıldı:
+`tools/plan/sahipsiz_yuzey_kapisi.py` sayının BÜYÜMESİNİ imkânsız kılar —
+yüzey #132 sahipsiz doğamaz. Kapı ÜÇ yönden kendini sınar: **VAKUM**
+(yüzey <120 · kural <3500 → kırmızı) · **KONTROL ÖRNEĞİ** (uydurma yüzeyi
+sahipsiz BULAMAZSA kör sayılır) · **YANLIŞ ALARM** (anılan yüzeyi sahipsiz
+sayarsa eşleştirme kırıktır). Taban gevşerse de kırmızı — kazanç AYNI
+COMMIT'te mandallanır.
+**MY1-MY5 5/5 KIRMIZI.**
+
+### PK-surec-22 BAYAT — ve KOŞTUĞU KANITLI
+`testflight.sh` KAPI 0/3 (2026-08-22): `plutil -extract aps-environment` sert
+kapı + `ENT_GOLD` parmak izi. Araç VARLIĞI değil KOŞMASI ölçüldü: bugünkü
+gerçek koşunun çıktısında *"entitlements: 2/2 anahtar altin degerde"* ve
+*"🔐 kimlik: bundle=com.pcs.cryptohighway · aps-environment=production"* —
+**build 315 bu kapıdan GEÇEREK çıktı.**
+
+### Kapılar
+`sahipsiz_yuzey_kapisi 23/131 SABİT` · `defter 10603 · 70 hüküm · YETİM 0`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **misafir duvarı ölçülemiyordu — VERİ VARDI, SORU YOKTU**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
