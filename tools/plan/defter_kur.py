@@ -386,6 +386,49 @@ def bagla(kayitlar, tablolar):
     return n
 
 
+def damga_sinifi(kayitlar, tablolar):
+    """İNDEKSİN KENDİ DAİMÎ SINIFLANDIRMASI DEFTERE İNER.
+
+    🔴 NEDEN VAR — ELLE YAPTIĞIM İŞİN 44'TE 7'SİYDİ (2026-09-08, ölçüldü):
+    `00-INDEKS.md`in TALEP tablosu her satıra bir `damga` yazıyor ve **44
+    satır `DAİMÎ→<alt-faz>`** diyor — yani "bu bir İŞ değil bir KURAL, ve
+    ihlalini şu alt-fazın kapısı ölçer". `indeks_kapisi` bunu ZATEN okuyor
+    ve raporunda basıyor ("TALEP 75/75 · DAİMÎ 43"). Ama `defter_kur` o
+    sütunu HİÇ okumuyordu: 44 daimî kural `ACIK` doğuyor, merdivenin
+    tepesinde duruyor ve HER DEMETTE slot yiyordu.
+    Ben onları TEK TEK, TURDA BİR TANE elle sınıflandırıyordum — yedisini
+    öyle yaptım. Kusur ikinci kez olduysa ilk çözüm bir YORUMDU
+    ([[feedback_hatirlamak_mekanizma_degil]]); burada üçüncü kez oldu ve
+    çözüm artık DESENDEN türetiliyor.
+
+    ⚠ KURAL DAR VE TEK YÖNLÜ (miras kuralının birebir kardeşi):
+      · YALNIZ `talep:` kalemlerine bakar — `damga` sözlüğü o tabloya aittir.
+      · YALNIZ `ACIK` satırı sınıflandırır; kapanmış bir kalemi geri açmaz.
+      · ÜSTÜNE HÜKÜM YAZILMIŞ satıra DOKUNMAZ (`_hukum`): açık bir karar
+        türetilmiş bir sınıfı EZER. Bu fonksiyon `hukumleri_uygula`dan SONRA
+        koşar; sıra ölçülerek çivilendi (aynı kusur mirasta yaşandı).
+      · Damga `DAİMÎ` ile BAŞLAMIYORSA dokunmaz — "içinde geçiyor" YETMEZ
+        ([[feedback_varlik_sorgusu_kordur]]: X geçiyor mu bir süstür).
+    """
+    _, _, _, talep_t = tablolar
+    daimi_idler = {
+        "talep:" + r["id"]
+        for r in talep_t
+        if str(r.get("damga") or "").strip().upper().startswith(("DAİMÎ", "DAIMI"))
+    }
+    n = 0
+    for k in kayitlar:
+        if k["id"] not in daimi_idler or k["durum"] != "ACIK" or k.get("_hukum"):
+            continue
+        k["durum"] = "DAIMI"
+        k["_damga_sinifi"] = True
+        k["gerekce"] = ((k.get("gerekce") or "")
+                        + " [DAİMÎ: indeks damgası bu talebi bir KURAL sayıyor —"
+                          " iş kuyruğuna girmez, sirada.py banner'ında durur]").strip()
+        n += 1
+    return n
+
+
 def durum_mirasi(kayitlar):
     """İndeks satırı, kendisine BAĞLI kalemlerin hepsi kapandıysa KAPANIR.
 
@@ -543,6 +586,8 @@ def main():
     # yayılmıyordu. Ölçüm: `pk:PK-ekonomi-03` miras anında KAYNAK durumuyla
     # ACIK'tı; onu YAPILDI yapan şey HÜKÜMDÜ. Miras artık hükümden SONRA.
     n_durum = durum_mirasi(kayitlar)
+    # İndeksin DAİMÎ damgası — hükümden SONRA (açık karar türetilmişi EZER).
+    n_damga = damga_sinifi(kayitlar, tablolar)
 
     kirik = [ad for ad, n, _ in rapor if n == 0]
     print("═══ KAYNAK KAPSAMI (alınan / beklenen) ═══")
@@ -550,6 +595,9 @@ def main():
         im = "✅" if n == bek else ("🔴" if n == 0 else "⚠")
         print(f"  {im} {ad:<18} {n:>5} / {bek}")
     print(f"  {'─'*34}\n     TOPLAM DEFTER      {len(kayitlar):>5} kayıt")
+    if n_damga:
+        print(f"  ⚖ İNDEKS DAMGASI: {n_damga} talep DAİMÎ sınıfına alındı "
+              "(iş kuyruğundan çıktı, banner'a girdi)")
 
     isler = [k for k in kayitlar if k["tur"] == "is" and k["durum"] != "YINELENEN"]
     bagli = [k for k in isler if k["indeks"]]

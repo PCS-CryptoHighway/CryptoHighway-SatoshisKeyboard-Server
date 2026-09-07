@@ -39,6 +39,7 @@ HIZLI=(
   tools/plan/sahipsiz_yuzey_kapisi.py
   tools/plan/kapi_tanimi_kapisi.py
   tools/plan/miras_test.py
+  tools/plan/damga_test.py
   tools/plan/sirada_test.py
 )
 # YAVAŞ — yalnız `--tam` ile. Muafiyet ADIYLA yazılı, sessiz değil.

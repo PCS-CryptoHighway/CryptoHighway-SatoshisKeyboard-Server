@@ -78,6 +78,31 @@ Nöbet kapsamı ELLE yazmıyor, DESENDEN türetiyor: dengeli parantezle gövde o
 NUMUNESİ** ile kendi körlüğünü sınar · ve **kapsamını İLAN EDER** (`src/` +
 `scripts/`, `_bayat` muaf). Kapsamını ilan etmeyen nöbet, uyardığı hataya düşer.
 
+### 🔴 motor:indeks-damgasi-okunmuyordu — elle yaptığım işin 44'te 7'siydi
+`00-INDEKS.md`in TALEP tablosu her satıra bir **damga** yazıyor ve **44 satır**
+`DAİMÎ→<alt-faz>` diyor: *"bu bir İŞ değil bir KURAL, ihlalini şu kapı ölçer."*
+`indeks_kapisi` bunu **zaten okuyor** ve raporunda basıyor. Ama `defter_kur`
+o sütunu **hiç okumuyordu**: 44 daimî kural `ACIK` doğuyor, merdivenin
+tepesinde duruyor, **her demette slot yiyordu**.
+
+Üç demet üst üste talep ağırlıklı geldi ve ben onları **turda bir tane** elle
+sınıflandırdım — yedisini öyle yaptım. Üçüncü kez aynı deseni elle işlemek
+[[feedback_hatirlamak_mekanizma_degil]]'in ta kendisiydi.
+
+⇒ `damga_sinifi()`: indeksin **kendi** sınıflandırması deftere iniyor.
+**Sonuç ölçüldü:** 28 talep tek koşuda kuyruktan çıktı, banner **7 → 35**, ve
+demet **anında gerçek işle doldu** (PK-dil-09/10/11).
+
+⚠ Kural **dar ve tek yönlü** (miras kuralının kardeşi): yalnız `talep:` · yalnız
+`ACIK` · **hüküm taşıyan satıra dokunmaz** · damga `DAİMÎ` ile **başlamalı**,
+içermesi yetmez — damga sözlüğünde `KAPANDI(<kanıt>)` biçimi var ve kanıt
+metninde "DAİMÎ" geçebilir; `in` ile yazılmış bir kural o satırı **kuyruktan
+çıkarırdı**. **D1-D7 7/7 · MDG1-MDG4 4/4.**
+
+⚠ **Ve bir tur önce yazdığım kapsam sınavı kendi yeni kapımı yakaladı:**
+*"damga_test.py hiçbir listede YOK — yeni kapı sessizce koşmuyor."*
+Mekanizma **yazarına da** uyguladı.
+
 ### 🔴 pk:PK-ekonomi-11 — EV, oyuncu kılığındaydı
 Kervan yüzeyi sistem tüccarının ilanını oyuncu ilanından **ayırmıyordu**:
 `sellerKind` tüm depoda **0 isabet**, DTO yalnız `userId` taşıyordu. Oyuncu

@@ -5,6 +5,30 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-08 · Aynı işi 44 kez elle yapacaktım — 7'sinde fark ettim
+
+### Kuyruğun başını neyin tıkadığını buldum
+Senin **kalıcı kuralların** ("her yerde authenticity", "bana sorma", "külliyat
+ne diyorsa onu yap") plan defterinde **"yapılacak iş"** olarak duruyordu. Yani
+her turda listenin tepesine çıkıp **bir sıra kapıyorlardı** — oysa onlar bir iş
+değil, **her turda uyulacak yasa**.
+
+Plan indeksi bunu **zaten biliyormuş**: 44 satırda "bu daimîdir" damgası var.
+Ama motor o sütunu **hiç okumuyordu**. Ben de üç tur boyunca **turda bir tane**
+elle düzelttim — yedisini öyle yaptım.
+
+Şimdi otomatik: **28 tanesi tek seferde** kuyruktan çıktı, ve liste **anında
+gerçek işle doldu**. Yasalar kaybolmadı — **listenin üstünde**, her turun
+başında okunuyorlar (7 → 35).
+
+### Ve kendi kurduğum kapı beni yakaladı
+Bir tur önce şöyle bir kural yazmıştım: *"yeni bir kapı yazılıp listeye
+eklenmezse kırmızı yan."* Bugün yeni bir kapı yazdım, listeye eklemeyi unuttum
+— **kapı beni yakaladı**. Mekanizma yazarına da uyguluyor; hatırlamaya
+bırakılmayan kural budur.
+
+---
+
 ## 2026-09-08 · Ödeme metnindeki "14 gün" bir gün sessizce yalan olabilirdi
 
 ### Vaat neydi
