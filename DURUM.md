@@ -32,6 +32,67 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · 🔴 **NAKİT→GOLD RAYI KAPANDI**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+→ **PK-doktrin-13** sıradaki turun ilk kalemi (ölçüldü, açık — iki mühür
+okunmadan dokunulmaz).
+🔑 READER'DA: Apple durum sorusu (`RUNBOOK` 0) · koç sesi çevrilsin mi ·
+25 ekrandaki İngilizce metin · **geçmiş grant satırlarının damgalanması**
+(prod veri yazımı).
+
+### 🔴 PK-doktrin-09 — CANLI AKLAMA RAYI (sunucu `e9d7aae`)
+
+`grantTierRewards` beş kalem veriyor ve **BEŞİ DE `origin` geçmiyordu** ⇒
+hepsi varsayılan `'EARNED'` ile doğuyordu. Oysa abonelik **GERÇEK PARAYLA**
+alınır. Satış kapısı kuralı KENDİ yorumunda yazıyor:
+*"Gold'a çevrilebilseydi… herkes paketten alıp pazarda bozdurur"* ·
+*"⚠ AYRIM SINIFTA DEĞİL, O KOPYANIN GELİŞİNDE."*
+⇒ Ray AÇIKTI: **Ultimate al → Tier-4 teçhizat + master + parşömen → pazarda
+Gold'a bozdur = NAKİT → GOLD.** Kapı VARDI ve bu yol onu HİÇ tetiklemiyordu —
+*bir kapının VARLIĞI kapsamı değildir.*
+
+**KALEMİN PREMİSİ KISMEN BAYATTI, KUSUR DAHA DERİNDİ:** kalem *"köken hiçbir
+yerde tutulmuyor"* diyordu; `UserItem.origin` ZATEN VAR (GEREK-1353, monoton:
+bir kez PURCHASE olduysa EARNED'a DÖNMEZ). Kusur **şemada değil ÇAĞRIDA**.
+
+⚠ **GOLD BİLEREK DIŞARIDA:** `store.item.service:37` GOLD'un listelenmesini
+zaten mutlak yasaklıyor — ray oradan geçmiyor; damgalamak hiçbir rayı
+kapatmadan tek GOLD satırını kalıcı kirletirdi. **Kapsamı gereğinden geniş
+tutmak da bir kusurdur** ve test bu SINIRI da çiviliyor (MR3 kırmızı).
+
+⚠ **BEDELİ ZATEN KABUL EDİLMİŞ:** `addUserItemByCode`in kendi yorumu
+*"karışımda EN KISITLAYICI köken kazanır"* diyor ve *"dürüst kazanılmış kopya
+da ilan edilemez"* bedelini üstleniyor.
+
+**MR1-MR5 5/5 KIRMIZI** — teçhizat damgası düşer · parşömen damgası düşer ·
+GOLD'a damga konur (aşırı kapsam) · SATIŞ kapısı kalkar (damga süse döner) ·
+TRANSFER kapısı kalkar (hediye aklaması). Test damganın yanı sıra **İKİ
+KAPININ DA ayakta** olduğunu çiviliyor: damga ancak onu okuyan kapı varsa
+işe yarar.
+Süit **3327 geçti / 11 kırmızı** (taban 3321 → +6, kırmızı SABİT) · tsc temiz.
+
+⚠ **PARK-PROD:** mevcut satırlar DEĞİŞMEDİ; kural bundan sonraki grant'lara
+işler. Geçmişe dönük damgalama bir prod veri yazımıdır (T20).
+
+### PK-gorsel-02 — BAYAT (`var_mi.py` ile bulundu)
+`AuthOptions.makeRotationTimer()` VAR ve nöbeti yeşil: *"sarma
+gateLines.count'tan · onDisappear'da cancel() · kaydırma zamanlayıcıyı
+sıfırlıyor (niyet kazanır) · EN+TR lock-step tam."*
+
+### PK-doktrin-13 — ÖLÇÜLDÜ, AÇIK
+`MainTabView:224 showLfaTab = false` · `:230 showActivityTab = false` ·
+`:273 isDoubleTap` — yol VAR ama öğretilmiyor, bir ekran fiilen görünmez.
+Kalemin istediği Coachmark adımı **İKİ MÜHÜRLÜ KISIT** taşıyor: GEREK-0466
+(isimlendirir, NAVİGASYON YAPMAZ) + GEREK-0668 (`coachmarkAnchor` yalnız frame
+okur, gesture EKLEMEZ). Okunmadan dokunulursa iki mühür birden kırılır.
+
+### Kapılar
+`süit 3327/11/3338` · `tsc temiz` · `defter temiz — hüküm 44` ·
+`iOS 168/168` · `build borcu YOK + sıra tamam (314)`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · 🔴 **KIRPMA TUZAĞI — mandal %2 veri üstüne kurulacaktı**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

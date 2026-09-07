@@ -5,6 +5,54 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · 🔴 Nakit → Gold rayı AÇIKMIŞ
+
+Bugünün en pahalı bulgusu bu.
+
+### Ne oluyordu
+
+Oyunda bir kural var ve kodun kendi yorumu onu şöyle yazıyor:
+
+> *"Gold'a çevrilebilseydi, oyun içi para gerçek paraya BAĞLANIRDI: kimse Gold
+> satın almak zorunda kalmaz, herkes paketten alıp pazarda bozdurur."*
+
+Bu yüzden **gerçek parayla alınan bir eşya pazarda satılamıyor.** Kapı var,
+çalışıyor.
+
+Ama **abonelik grant'ı o kapıyı hiç tetiklemiyordu.** Abonelik her ay Tier-4
+teçhizat, master eşya ve parşömen veriyor — ve bunlar *"oyun içinde
+kazanılmış"* diye damgalanıyordu. Oysa oyuncu onları **gerçek parayla** aldı.
+
+⇒ Yol açıktı: **Ultimate al → eşyalar gelsin → pazarda Gold'a bozdur.**
+Nakit, oyun parasına dönüyordu.
+
+### Kalemin dediği doğru değildi — asıl kusur daha derindi
+
+Kalem *"eşyanın kökeni hiçbir yerde tutulmuyor"* diyordu. Ölçtüm: **köken
+alanı zaten var** ve iyi tasarlanmış (bir kez "satın alınmış" olduysa bir daha
+"kazanılmış"a dönmüyor).
+
+Sorun şemada değil **çağrıda**ydı: ödemeli yol o alanı hiç yazmıyordu. Kapı
+vardı, o yol kapıya hiç uğramıyordu.
+
+### Kapsamı bilerek dar tuttum
+
+**GOLD'a damga koymadım.** Gold'un pazarda listelenmesi zaten mutlak yasak,
+yani ray oradan geçmiyor. Damgalamak hiçbir şeyi kapatmadan oyuncunun tek Gold
+satırını kalıcı kirletirdi. Testim bu sınırı da koruyor: **Gold'a damga
+konursa kırmızı yanıyor.**
+
+### Bedeli açık söylüyorum
+
+Artık aboneliğin verdiği eşyalar pazarda satılamayacak. Bu bir kayıp ve kodun
+kendi notu bu bedeli zaten üstlenmiş. Alternatif, nakit→Gold rayını açık
+bırakmaktı.
+
+⚠ **Geçmiş kayıtlara dokunmadım** — kural bundan sonraki grant'lara işliyor.
+Geçmişi damgalamak canlı veriye yazmak demek, o senin onayın.
+
+---
+
 ## 2026-09-07 · Bir araç bana YALAN söylüyordu — ve neredeyse inanacaktım
 
 ### Ne oldu
