@@ -5,6 +5,44 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · Mağaza metnimizin NE DEDİĞİNE bakan hiçbir nöbet yoktu
+
+### İnceleme açıkken kör bir nokta
+
+Mağaza metnini denetleyen tek nöbet, **sapma** ölçüyordu: depodaki metin ile
+canlı App Store sayfası aynı mı? Hiçbiri metnin **ne dediğine** bakmıyordu.
+
+Bu bir ticaret **simülatörü**. Mağaza metninde "garantili getiri" ya da
+çerçevesiz "yatırım" iki şeyi birden kırar: Apple'ın yanıltıcı-metadata kuralı
+ve senin kendi para etiğin. İkisi aynı cümlede buluşur — **sahtelik churn'dür.**
+
+Kapıyı kurdum ve **canlı metni de denetledi: temiz.**
+
+İki sınıf ayırdım, çünkü tek liste ikisini de bozardı:
+- **Mutlak** — hiçbir bağlamda meşru olmayanlar ("garantili kazanç", "kumar")
+- **Bağlamlı** — tek başına masum ama *simülasyon çerçevesi* yoksa yanıltıcı
+  ("yatırım", "invest"). "Trade Sim Game" başlığının altında sorun değil,
+  çıplak bir alt başlıkta sorun.
+
+Türkçe'nin İ/I tuzağını da kapattım — "YATIRIM" büyük harfle yazılınca
+kaçıyordu.
+
+⚠ Ve sınırını yazdım: bu bir **sözlük** nöbeti, anlam çözümlemesi değil.
+"Her ihlali yakalar" demiyor; dediği tek şey **bilinen ifadelerin sessizce
+geçemeyeceği.**
+
+### Üç kalem daha bayat, biri sende
+
+Butonların stilsizliği 223'ten **76**'ya inmiş ve kilitli · alert/dialog
+sözleşmesi iki ayrı nöbetle çivili · 7 günlük deneme okunuyor *ve* gösteriliyor.
+
+**Ama bir tanesi sende bekliyor:** RDL nöbeti *"düştü, tabanı aynı commit'te
+güncelle"* diyor ama **yeşil geçiyor** — yani kazanç kilitlenmemiş, o dosyalar
+sessizce geri dönebilir. Bu, sabah buton nöbetinde kapattığım kusurun birebir
+aynısı. Düzeltmesi iOS'ta ve **iOS telefon kurulumunu bekliyor.**
+
+---
+
 ## 2026-09-07 · Beş kalem birden bayat çıktı — ve motor neden görmediğini söyledi
 
 ### Bu turun beş kaleminin beşi de zaten yapılmıştı

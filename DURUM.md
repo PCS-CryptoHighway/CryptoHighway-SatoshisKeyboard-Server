@@ -32,6 +32,57 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **mağaza metninin NE DEDİĞİNE bakan nöbet YOKTU**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · **telefon/build 315
+(`0c`, iOS ahead 2 — RDL mandalı da buna bağlı)** · koç sesi · 25 ekran.
+
+### 🔴 indeks:11.11 — YOKLUK DOĞRULANDI VE KAPATILDI
+
+`var_mi.py` 4 kökte: `*yasakli*` **HİÇBİR KÖKTE YOK**; `YASAKLI_KELIME|
+BANNED_WORDS` da sıfır. Mağaza metnini denetleyen tek nöbet (`asc-metadata-drift`)
+**SAPMA** ölçüyordu (depo ↔ canlı aynı mı) — metnin **NE DEDİĞİNE** hiç bakan
+yoktu. Uygulama İNCELEMEDE ve bu bir ticaret SİMÜLATÖRÜ: 'garantili getiri' ya
+da çerçevesiz 'yatırım' hem Apple 2.3.1 kapısı hem anayasanın *"para etiği
+ihlal edilemez"* satırıdır.
+
+⇒ `src/features/app/magaza-dili.ts` — **İKİ SINIF, ve ayrımın sebebi yazılı:**
+**MUTLAK** hiçbir bağlamda meşru değil (`guaranteed return` · `kumar`) ·
+**BAĞLAMLI** tek başına masum ama SİMÜLASYON ÇERÇEVESİ yoksa yanıltıcı
+(`invest` · `yatırım`). Tek listeye sıkıştırmak mutlağı GEVŞETİR, bağlamlıyı
+YANLIŞ ALARMA çevirirdi — ve yanlış alarm veren nöbet bir hafta içinde kapatılır.
+Türkçe **İ/I tuzağı** için çift küçültme (tr-TR + varsayılan).
+
+⚠ **DÜRÜST SINIR KODA YAZILDI:** bu bir SÖZLÜK nöbetidir, anlam çözümlemesi
+değil; *"her ihlali yakalar"* İDDİA ETMEZ — iddiası bilinen ifadelerin SESSİZCE
+geçemeyeceğidir.
+Ve **BUGÜNÜ de ölçüyor**: §5 CANLI SPEC'i okuyup denetliyor (spec okunamazsa
+sınav sessizce geçmiyor, KÖRLÜK diye patlıyor) — **canlı metin TEMİZ çıktı.**
+**8/8 · MD1-MD6 6/6 KIRMIZI** · `tests/app` 20 süit / **228 test** yeşil.
+
+### Üç kalem BAYAT
+**indeks:12.1** buton stilsizliği **223 → 76**, mandallı (`buton_merdiveni_guard`).
+**indeks:12.6** alert 17 → **15** (serbest 13 = taban) + `karar_yuku_guard`
+7 dialog / en ağır 3/3; İKİZ sorusu soruldu — `.alert(` ve `confirmationDialog`
+AYRI nöbetlere sahip ve ayrım KASITLI.
+**indeks:11.14** = PK-surec-06'nın indeks yüzü; teklif okunuyor VE
+`canPromiseTrial` kapısıyla gösteriliyor.
+
+### 🔑 indeks:13.0 → PARK-READER — CANLI GEVŞEK MANDAL
+`rdl_benimseme_guard` YEŞİL koşuyor ama alt satırında *"DÜŞTÜ (hex 223→220),
+tabanı AYNI COMMIT'te güncelle"* diyor. Üç dosya düzelmiş, **kazanç
+KİLİTLENMEMİŞ**, o dosyalar sessizce geri dönebilir. Bu, bu turun sabahında
+`buton_merdiveni_guard`ta kapattığım kusurun **BİREBİR AYNISI** — uyaran ama
+zorlamayan bir mandal, mandal değildir.
+Düzeltme iOS'ta, iOS itilemiyor (build 315 telefona kurulmadı) → **T20 park.**
+Telefon açılınca ilk iş: taban 220'ye mandallanır + gevşeme KIRMIZI yapılır.
+
+### Kapılar
+`tests/app 228/228` · `tsc temiz` · `defter 10604 · 81 hüküm · YETİM 0`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **5/5 BAYAT demet · süzgecin kör noktası + 1400× hız**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
