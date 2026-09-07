@@ -32,6 +32,53 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **FİTİL KURULU: kilit ekranına geri sayım basacak kapı**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · **telefon/build 315
+(`0c`)** — RDL mandalı · piksel farkı · grace penceresi buna bağlı.
+
+### 4.12 — KUSUR METİNDE DEĞİL AÇIK DURAN KAPIDAYDI
+`sablon-sayi-yasagi.test.ts` **3/3** (vakum: *"hatırlatma sınıfı BOŞ DEĞİL,
+üyeler ADIYLA sayılır"* · kural: sayı-alanı/çıplak sayaç yok · kapsam:
+gerçekleşmiş-olay bildirimleri yasağın DIŞINDA).
+🔴 Nöbetin kendi belgesi **neden** var olduğunu ölçmüş: gövdeler bugün temiz
+AMA `processDailyRewardReminders` `data` içinde `dayIndex` + `remainingDays`i
+**ZATEN yolluyor** ⇒ **FİTİL KURULU**: gövdeye `{{remainingDays}}` yazan tek
+satır, ek hiçbir sunucu işi gerektirmeden kilit ekranına **GERİ SAYIM** basar.
+Doktrin karşılığı: erteleme baskısı satılamaz, sahte aciliyet üretilemez.
+İkinci bağı PK-surec-12 de bu turda BAYAT çıktı (okuma/isteme ayrılmış).
+
+### 3.1 — EN PAHALI AN: RASTGELELİK YOK, SUNUCUDAN SABİT
+İddiaya güvenmedim: `PurchaseAscensionHost` + `PackRevealHost`ta
+`random|shuffle` **0 isabet**. `toren_sabitligi_guard` ✅ — payload alanları
+çıpalı · 8 Gold karşılaştırması (4 kademe × EN/TR) ayrışmadı · 4 item şeridi
+kart ile birebir · **VE SUNUCU ÇAPASI KOŞTU** (`tier-grant.config.ts` →
+[1500, 4000, 22500, 225000]). Kural İKİ DEPODA birden ölçülüyor.
+⚠ Kalemin saydığı üçüncü host (`PurchaseSuccessOverlay.swift`) diskte YOK.
+
+### 3.2 — BAYAT, VE BİR ŞEY BİLEREK YAPILMADI
+PK-compliance-07 kapalı. ⚠ İndeks satırı hâlâ eski adı taşıyor ('Quantum
+Forge') — **DEĞİŞTİRİLMEDİ ve sebebi T18/3'te yazılı**: mühür OYUNCUNUN
+OKUDUĞU adı tekilleştirir; iç kimlikler (anahtar, klasör, plan satırı)
+dokunulmaz — *"oyuncu görmez; toplu yeniden adlandırma oynanan bir şey
+değiştirmez, yalnız risk üretir."* Over-reach yapılmadı.
+
+### 3.10 AÇIK · 3.13 PARK-READER
+**3.10** Onboarding 8 cümle — sayı bu turda birebir doğrulandı; çevrilecek ile
+KALACAĞI **E-15 doktrini** ayırır (*"kazanılmış ses TEK DİLDEDİR"*) ve bu bir
+COPY kararıdır. Ayrıca 25-ekran kuyruğunun parçası.
+**3.13** İKİ MÜHÜRLÜ KARAR ARASINDA GERİLİM: aynı cümle bir bağlamda 'baskı
+aracı' diye kaldırıldı, ikizi FARKLI bağlamda ve kendi gerekçesi yazılı;
+Doctrine/HUKUM'da GENEL yasak YOK ⇒ tek taraflı okumayla dokunulmaz.
+⚠ Bu kalem bugünkü **mükerrer kimlik tuzağının** içindeydi; ayrıştırıldı, hüküm
+artık YALNIZ Vault satırına biniyor.
+
+### Kapılar
+`defter 10606 · 103 hüküm · YETİM 0 · mükerrer kimlik 0`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **MÜKERRER ALT-FAZ KİMLİĞİ — kurulu ama patlamamış tuzak**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

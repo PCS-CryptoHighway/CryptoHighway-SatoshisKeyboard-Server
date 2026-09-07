@@ -5,6 +5,38 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · Kilit ekranına geri sayım basacak fitil kuruluymuş
+
+### Yazılmamış bir kusur, açık duran bir kapı
+
+Hatırlatma bildirimlerinde sayı yasağını denetleyen nöbet var ve yeşil. Ama
+asıl öğretici olan, nöbetin **neden yazıldığı**:
+
+Bugün şablonlar temiz — tek bir rakam yok. Ama günlük ödül hatırlatmasını
+gönderen iş, mesajın yanında **"kaç gün kaldı"yı zaten hesaplayıp yolluyor**.
+Yani şablona tek bir satır eklemek, hiçbir sunucu işi gerektirmeden kilit
+ekranına **geri sayım** bastırır: *"2 gün kaldı!"*
+
+Kusur yazılmış bir metinde değil, **açık duran kapıdaydı** — ve o kapı
+kapatılmış. Bu tam senin doktrinin: erteleme baskısı satılamaz, sahte aciliyet
+üretilemez.
+
+### Oyunun en pahalı anı — rastgelelik yok, sunucudan sabit
+
+Satın alma töreninde rastgele sonuç üretilip üretilmediğini iddiaya güvenmeden
+ölçtüm: iki host dosyasında **sıfır** rastgelelik. Ve nöbet sadece telefona
+bakmıyor — **sunucudaki kademe rakamlarını da çapa olarak koşuyor**
+(1500 · 4000 · 22500 · 225000). Yani kart ne gösteriyorsa paket onu veriyor.
+
+### Bir şeyi bilerek yapmadım
+
+Plan listesinde mekaniğin adı hâlâ eski hâliyle yazılı. Değiştirmedim —
+senin T18 kararın "oyuncunun **okuduğu** ad" diyor; iç kayıtlar bilerek
+dokunulmaz kalıyor. Toplu yeniden adlandırma oynanan hiçbir şeyi değiştirmez,
+yalnız risk üretir.
+
+---
+
 ## 2026-09-07 · Planda iki iş aynı numarayı taşıyordu — biri ötekini kapatacaktı
 
 ### Kurulu ama patlamamış bir tuzak
