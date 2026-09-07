@@ -5,6 +5,58 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · Türk oyuncu bazı yerlerde İngilizce görüyormuş
+
+### Günlük sorum (dâimî)
+
+Bugün oturuşu kaç kez yaptın, hangi saatte? Ve şunu ayrı ayrı sor kendine:
+**başlamadan önceki dakika** mı zordu, **ortadaki düşüş** mü, **bitirdikten
+sonra bırakmama** mı? En zor olanda seni tutan cümle neydi?
+
+### Bulunan kusur
+
+Metin denetçimiz yasanın **bir yönünü** ölçüyormuş: bir kanonik adın yanlışlıkla
+Türkçeleştirilmesini yakalıyor, ama **Türkçe karşılığı hiç yazılmamış** bir
+cümleyi yakalamıyor. Sebebi basit ve sinsi: kapı *"Türkçe tabloda bu anahtar
+var mı"* diye soruyordu, *"değeri gerçekten Türkçe mi"* diye değil.
+
+Yani Türkçe tabloda satır duruyor, içi İngilizce, kapı yeşil yanıyor.
+
+Örnekler: *"still hand. tap to begin"* · *"be the storm. tap to begin"* ·
+*"it will hurt more. attack"* — LFA'nın oyuncuya seslendiği yerler.
+
+### Sayı üç kez yanılttı
+
+Kalem "62 satır" diyordu. Kaba ölçüm **201** verdi. Kanonik adları (Quantum
+Reforge, Laser Focus Again gibi çevrilmemesi gereken isimler) ayıklayınca
+**166**. Sonra "bu bir isim mi yoksa cümle mi" ayrımını yapınca gerçek borç:
+**28 cümle**, geri kalan 138 meşru isim/etiket.
+
+O ayrımı elle liste yazarak değil **dilbilgisiyle** yaptım: içinde İngilizce
+işlev kelimesi (the, to, your…) olan ya da 4+ kelimelik değer bir cümledir.
+`Boost Scroll` isim, `still hand. tap to begin` cümle.
+
+**Bugün çevirmedim** ve bu bilinçli: var olanı toplu çevirmek senin bugün
+gördüğün ekranı değiştirir, o bir metin kararı. Kurduğum şey bir **mandal**:
+sayı 28 ve **artamaz**. Yeni bir İngilizce cümle giremez.
+
+### 🔴 Ve bu turda bir dosyayı bozdum — kapı yakaladı
+
+Mutasyon koşucum yedekleri **dosya adına** göre tutuyordu. İngilizce ve Türkçe
+metin dosyalarının adı aynı (`Localizable.strings`) — iki yedek tek dosyaya
+yazıldı ve geri alma **Türkçe içeriği İngilizce dosyanın üstüne kopyaladı.**
+2.820 satır değişti.
+
+Koşucu bunu "her şey yerinde" diye raporladı, çünkü ağaç (bozuk) yedekle
+gerçekten birebirdi. Yıkımı yakalayan şey yeni kurduğum kapı oldu: sayı
+28'den **1573'e** fırladı. Sayı bağırmasaydı bozuk dosya commit edilecekti.
+
+Geri aldım, koşucuyu düzelttim, mutasyonları temiz tekrarladım. Ders hafızaya
+işlendi: *"ağaç yedekle birebir" bir bütünlük kanıtı değildir — yedeğin kendisi
+yanlışsa ikisi de yanlıştır.*
+
+---
+
 ## 2026-09-07 · 🔴 KARNE BENİ YARGILADI: 38 iş yaptım, HİÇBİRİ TRAFİK DEĞİL
 
 "Authenticity - MONEY IN" komutunu duyunca karne basılır. Bastım, ve skill

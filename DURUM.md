@@ -32,6 +32,55 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **PK-dil-02 KAPANDI — eksik çeviri artık ölçülüyor**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+→ **PK-dil-05 sıradaki turun İLK kalemi** (bu turda ölçülmedi, dürüstçe açık).
+🔑 READER'DA: ASC → sürüm 1.2 → App Review'da Apple'dan mesaj var mı?
+
+### 🔴 PK-dil-02 — "çevrildi" ile "anahtar var" aynı sanılıyordu (iOS `f7eed739`)
+
+`strings_doctor` yasanın BİR yönünü ölçüyordu: FAZLA çeviri
+(`kanonik_ad_guard`, taban 16) yakalanıyor, **EKSİK çeviri HİÇ**
+ölçülmüyordu. `C5` (küme farkı) ve `C9` (çevirisiz nesir) ikisi de anahtarın
+**VARLIĞINA** bakıyor; TR'de anahtar VAR ve değeri EN'in BAYT KOPYASI ise ikisi
+de **0** diyor. Türk oyuncu İngilizce görüyor, kapı yeşil yanıyor.
+
+**HAM SAYI ÜÇ KEZ YANILTTI, her seferinde daraldı:**
+kalem "62" → kaba ölçüm **201** → kanonik süzgeç **166** → NESİR/AD ayrımı
+**28 borç + 138 meşru ad**.
+
+**İKİ ŞEY ELLE YAZILMADI:** muafiyet listesi `kanonik_ad_guard.KANONIK`ten
+İÇE AKTARILDI (kopyalanmadı — iki liste ayrışırsa hangisinin doğru olduğu
+bilinemez, ad eklemek SÖZLÜK kararıdır) · NESİR/AD ayrımı elle liste değil
+**DİLBİLGİSİ** (İngilizce işlev kelimesi ya da 4+ kelime = nesir).
+
+**MANDAL 28, ARTAMAZ.** Var olanı toplu çevirmek CANLI Türk ekranını değiştirir
+ve copy kararı SKILL'indir — `kanonik_ad_taban.txt`in kendi notu da öyle diyor.
+**MK1-MK4 4/4 KIRMIZI** · 165/165 nöbet yeşil · build borcu yok.
+
+### 🔴 VE MUTASYON KOŞUCUM BİR DOSYAYI BOZDU — kapı yakaladı
+
+Yedek anahtarı `os.path.basename(p)` ile kuruluyordu. `en.lproj/Localizable
+.strings` ile `tr.lproj/Localizable.strings` **AYNI basename** ⇒ iki yedek TEK
+dosyaya yazıldı, geri alma **TR içeriğini EN'in ÜSTÜNE** kopyaladı (2.820 satır).
+Koşucu *"ağaç yedekle birebir: True"* diye YEŞİL raporladı — ağaç gerçekten
+(bozuk) yedekle birebirdi.
+**Yıkımı kapının kendisi yakaladı: sayı 28 → 1573.** `git restore` ile geri
+alındı, koşucu TAM YOL anahtarına çevrildi, mutasyonlar temiz tekrarlandı.
+⇒ Hafızaya işlendi (`feedback_mutasyon_yesil_kalirsa`): yedek anahtarı dosya
+adından değil **TAM YOLDAN** türetilir · *"ağaç yedekle birebir"* bir bütünlük
+kanıtı DEĞİLDİR, gerçek kanıt `git status`tır.
+
+### Açık bırakılan iki kardeş
+**PK-dil-01** (C3'ün cümle-anahtar muafiyeti) — C4'ün tabanıyla kesişiyor,
+ölçmeden dokunmak C4'ü sahte düşürür; ayrı tur.
+**PK-dil-05** (bağlantı durumu iki dilde) — **ÖLÇÜLMEDİ.** Yeni mandal onu
+kısmen koruyor olabilir ama bu iddia ölçülmedi; ölçmeden "korunuyor" demek
+kapatmadan kapattı demek olurdu.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · 🔴 **KARNE: 38 İŞ, TRAFİK 0 — YÖN DEĞİŞTİ**)
 
 **SONRAKİ ADIM:** trafik halkası. `sirada.py` demeti dönüşüm/alet ağırlıklı
