@@ -32,6 +32,53 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **TALEP-57 SIRASI KAPIYA BAĞLANDI**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+⚠ Kalem açmadan önce **`python3 tools/plan/var_mi.py <dosya>` KOŞ** — bugün
+üç kez atlandı, üçünde de zaten var olan bir şey yeniden yazıldı ya da yok sayıldı.
+
+### 🔴 TALEP-57 — SENİN SIRANI ÇİĞNEDİM, KAPIYI YAZARKEN BULDUM (iOS `4d5853f9`)
+
+Reader: *"önce telefona attım bak bakim diyeceksin, ben de baktım deyince test
+flight'a da atacaksın."* **Üç kat ihlal:**
+1. Build 313 telefona **hiç kurulmadan** TestFlight'a gitti.
+2. `scripts/device-deploy.sh` ve `scripts/testflight.sh` **diskte duruyordu**;
+   ikisi de yok sayılıp `xcodebuild`+`altool` elle kuruldu. Günün ÜÇÜNCÜ
+   "ölçmeden yazma"sı.
+3. Sıranın hiçbir **izi** yoktu ⇒ ölçülemiyordu. **İz olmadan kural yoktur.**
+
+**Yapılan:** `device-deploy.sh` başarılı kurulumu `tools/numbers/cihaz-kurulum.txt`e
+yazıyor · eksik adım GERÇEKTEN koşuldu (**build 313 telefonda çalışıyor**) ·
+`build_borcu_guard` artık İKİ şeyi ölçüyor: kod↔build borcu (TALEP-52) VE
+telefon↔TestFlight sırası (TALEP-57).
+⚠ SINIR: kapı "kuruldu mu"yu ölçer, Reader'ın **"baktım"** dediğini DEĞİL.
+
+**MS1-MS4 4/4 KIRMIZI — ama MS4 ÜÇ KEZ yeşil kaldı ve üçü de aynı tuzağın bir katı:**
+(a) tek satırlık karar silinince sessiz kalıyordu → öz-sınama eklendi;
+(b) ilk öz-sınama jetonu **kendi hata mesajında** buldu (yorum kodu taklit eder);
+(c) ikincisi satır şekline çekildi ama **dedektör satırının kendisi** o şekle
+uyuyordu — dedektör kendini buldu. Çapa `if b_no` ile karara ÖZGÜ yapıldı.
+⇒ Sıfırıncı soruyu ("mutasyon gerçekten uygulandı mı") sorup grep'lemeseydim
+dördüncü kez de tahmin edecektim.
+
+### Kapanan diğer dört kalem
+
+TALEP-42 (görüntüleri asistan üretir — `karne/` 33 dizin) · TALEP-41 (yapılanlar
+listesi — her tur dosya-dosya + defter) · TALEP-53 (ilerle protokolü + artık
+`sirada.py` seçiyor, erteleme mandallı, cron sürüyor) — üçü de BAYAT, kanıtla.
+
+**AÇIK: TALEP-65** *"külliyat ne diyorsa onu yap"* — kapanış ölçütü bir SAYI:
+külliyatın **%10,7'si** (608/5671) indekse bağlı. Külliyatın söylediğini yapmak
+için önce tamamının okunabilir olması gerekiyor; bağ cırcırı anlamlı bir eşiğe
+çıkana kadar AÇIK kalır. Sahte kapanış "kaybolmadan" iddiasını yalanlardı.
+
+### Kapılar
+`iOS 164/164` · `build borcu YOK + sıra tamam (313 telefonda)` ·
+`defter kapısı temiz — hüküm 28` · `erteleme 22 = taban` · `süit 3321/11`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **PK-compliance-31 KAPANDI — 3 turluk erteleme bitti**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
