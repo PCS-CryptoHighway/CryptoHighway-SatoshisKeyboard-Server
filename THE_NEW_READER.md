@@ -1580,3 +1580,41 @@ test **doğru sonucu yanlış sebeple** veriyordu — ve o, yeşil bir testin en
 **Ve sınır yazıldı:** bu yol bugün yalnız Google/RN içindir, RN yayında değildir ⇒ canlıda bir
 oyuncunun bu düzeltmeden geçtiği ölçülemez. Kalem "canlıda çalıştı" diye yazılmadı
 ([[feedback_canlida_kurulu_calisti_degil]]).
+
+---
+
+### §3.51 — "Bu yazı dosyada var mı?" — dört turda dört kez aynı tuzak (㊿ · 18.3)
+
+Bu artık tek bir hattın dersi değil, adı konmuş bir **sınıf**. Dört ardışık turda, dört ayrı
+nöbette, aynı biçim beni yanılttı:
+
+| tur | kural ne soruyordu | mutasyon niye ısırmadı |
+|---|---|---|
+| ㊺ | `--apply` dosyada geçiyor mu | bayrak TANIMDA duruyordu, kapı `if (false)` olmuştu |
+| ㊺ | `deploy_artefakt_dogrula` geçiyor mu | İKİ çağrı vardı, biri sökülünce öteki ayakta kaldı |
+| ㊼ | `SOL` dosyada geçiyor mu | TR cümlesinde duruyordu, EN cümlesinden silinmişti |
+| ㊿ | `openSubscriptionManagement()` geçiyor mu | FONKSİYON TANIMI çağrıyı taklit etti |
+| ㊿ | `.manageSubscriptionTap` geçiyor mu | olay İKİ dalda yazılıyor, biri ayakta kaldı |
+
+Hepsinin kökü tek: **varlık sorgusu, KAÇ KEZ ve HANGİ ROLLE sorularına kördür.** Bir jeton bir
+dosyada birden fazla rolde bulunabilir — tanım, çağrı, yorum, log dizesi, ikinci bir dal, öteki
+dilin cümlesi — ve nöbet bunların hepsini "var" diye okur.
+
+**Kural: bir metin nöbeti yazarken üç soruyu birden sor.**
+1. **Kaç kez?** — beklenen sayı kaçsa o yazılır (`count() < 2` → kırmızı), "en az bir" değil.
+2. **Nerede?** — çalışan satırda mı, yorumda mı, hangi blokta (yorum ve heredoc ayıklanır).
+3. **Hangi rolle?** — tanım mı çağrı mı, koşul mu log mu (`func` içeren satır ÇAĞRI değildir).
+
+Ve bunun tek sınavı mutasyondur. Beş turda beş kez **kuralı ben yazdım, mutasyon çürüttü**;
+hiçbirini okuyarak bulamadım. *Bir nöbetin doğru olduğunu düşünmek, onu sınamak değildir.*
+
+**İkinci ders — sessizlik iki yerde birden olur.** 18.3'te kapı VARDI ve doğru yere gidiyordu; kusur
+kapının kendisinde değil **etrafındaydı**: açılış sonucu okunmuyordu (oyuncu iptal yolunda sessiz
+bir duvara çarpabilirdi) ve dokunuş ölçülmüyordu (*"kimse iptale kalkmadı"* ile *"herkes kalktı"*
+aynı şekle sahipti). Bir özelliğin ÇALIŞMASI, onun GÖZLENEBİLİR olduğu anlamına gelmez
+([[feedback_nonfatal_sayilmali]] · [[feedback_siklik_olcumdur]]).
+
+**Üçüncü — ölçüm eklerken yasağı da yaz.** İptal yolunu ölçmek, iptali zorlaştırmaya davetiye gibi
+okunabilir. Bu yüzden nöbetin başlığına açıkça yazıldı: *kapının VARLIĞI şart, ZORLAŞTIRILMASI
+yasak; ölçüm dokunuşun ARDINDAN gelir.* Bir yasağı yazmak, onu ihlal edecek kişinin niyetli
+olmasını gerektirir — yazmamak ise iyi niyetli birinin ihlal etmesine izin verir.

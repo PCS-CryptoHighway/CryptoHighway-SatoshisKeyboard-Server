@@ -4,6 +4,56 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## İPTAL KAPISI VARDI — AMA SESSİZDİ (2026-09-07, ㊿ · build 307)
+
+**Kalem:** 18.3 — *"abonelik iptal akışı"*. Apple'ın açıkça istediği şey ve
+inceleme şu an açık, o yüzden seçtim.
+
+**Kapı zaten varmış:** Profil → abonelik kartı → **"Aboneliği Yönet"** →
+Apple'ın kendi abonelik sayfası. İki dilde. Yani *"iptal akışı yok"* iddiası
+eskimiş (on ikinci kez).
+
+**Ama iki şey sessizdi.**
+
+**Bir:** oyuncu o düğmeye bastığında sayfanın **açılıp açılmadığına
+bakmıyorduk.** Açılış düşerse (ağ yok, sistem engelledi) oyuncu dokunur ve
+**hiçbir şey olmaz** — üstelik tam da iptal etmeye çalışırken. "Sessizce
+hiçbir şey olmadı" bir davranış değil, bir arızadır.
+
+**İki:** o dokunuş **hiçbir yere yazılmıyordu.** Yani bugün elimizde
+*"kimse iptale kalkışmadı"* ile *"herkes kalkıştı ve gitti"* aynı görünüyordu.
+Bu bir **churn sinyali** — geliri en çok etkileyen sorulardan biri.
+
+⚠ Ve şunu açıkça yazıyorum: **iptali zorlaştırmadım.** Onay penceresi yok,
+"emin misin" adımı yok, geciktirme yok. Ölçüm dokunuşun **ardından** gelir,
+önüne geçmez. Bunu nöbetin içine de yazdım ki ileride biri "iyi niyetle"
+araya bir engel koymasın.
+
+**Ve bir şey daha eksikti: kapının bekçisi yoktu.** Düğme silinse, yazı
+değişse ya da adres bozulsa hiçbir şey kırmızı yanmazdı — kusuru ancak Apple
+incelemede görürdü. Artık bir nöbet var.
+
+**Kanıt:** kapıyı altı ayrı yerden bozdum, **altısında da kırmızı**.
+
+**Yine iki kuralım süs çıktı** (üst üste dördüncü hat, ve aynı sınıftan):
+- Düğmenin **çağrısını** sildim, nöbet sustu — çünkü aynı yazı fonksiyonun
+  **tanımında** duruyordu.
+- Ölçümü sildim, nöbet yine sustu — çünkü ölçüm **iki dalda** yazılıyor ve
+  biri ayakta kaldı.
+
+Aynı hata: *"bu yazı dosyada var mı?"* diye sormak. Doğru soru **kaç kez,
+nerede, hangi rolle**. Kuralları öyle düzelttim.
+
+**156 nöbet yeşil · build 307 TestFlight'ta (VALID).** İncelemedeki 272'ye
+dokunulmadı.
+
+⚠ Dürüst sınır: bu tur **ölçümü** indirdi, ölçümün **sonucunu** değil. İlk
+gerçek dokunuşta ilk satır doğacak. Ve Android'de bu kapının karşılığı henüz
+yok — kuyruğa yazdım.
+
+**Sende bekleyen değişmedi:** grace metinlerini canlıya yazayım mı? · 18.9'un
+son kanıtı · SIWA anahtar tazeleme · 20.15 araç kapısı.
+
 ## BİR YIL ÖNCE YAZDIĞIMIZ KAYBI BUGÜN KAPATTIM (2026-09-07, ㊾)
 
 **Kalem:** 6.34 — *"Restore Purchases"* (ödediğini geri yükleme).
