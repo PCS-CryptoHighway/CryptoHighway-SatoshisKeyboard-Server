@@ -5,6 +5,40 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · 🔴 DÜZELTME — BUGÜN BİR NÖBETİ YOK ETTİM, GERİ ALDIM
+
+Bunu en başa yazıyorum çünkü acımasız dürüstlük istiyorsun.
+
+**Ne oldu.** "App Store sayfamız sözümüzle aynı mı" işini açtım. Üç ayrı komut
+koşturdum, üçü de "böyle bir araç yok" dedi. Buna güvenip aracı sıfırdan
+yazdım — ve **zaten var olan iki dosyanın üzerine yazdım.**
+
+**Neden oldu.** Üç komutu da **yanlış klasörde** koşturdum: iOS deposundayken
+sunucu deposunda olduğumu sanıyordum. iOS'un da bir `scripts/` klasörü var ve
+içinde tek bir benzer dosya var — yani çıktı **makul göründü**. Sunucuda 26 tane
+vardı.
+
+**Ne kaybettim, ne geri geldi.** Sildiğim nöbet 2026-08-22'de inmişti ve **36
+test** taşıyordu; benim yazdığım 11'di. Ve asıl olan daha iyiydi: benimki eksik
+veriyle "sorun yok" diyebilirdi, asıl olan aynı durumda **hata fırlatıyor**.
+`git restore` ile aslı geri getirdim, doğruladım: 36/36 test yeşil, canlı koşu
+*"SAPMA YOK — spec ile canlı vitrin dört alanda da BİREBİR aynı"*.
+
+**En can sıkıcı kısmı.** Yıkımın izi bir SAYIDAYDI ve okuyamadım: test sayısı
+3306'dan 3281'e düştü — tam **−25 = 36 − 11**. Sayıyı gördüm, "testler kararsız"
+sandım, üç koşu daha yaptım, kararsızlık aradım. Sayı bana gerçeği söylüyordu.
+**Beklenmedik bir sayı önce kendi değişikliğine sorulur.**
+
+**Ne değişti ki tekrar olmasın.** Hatırlamakla değil, aletle: artık bir dosyanın
+var olup olmadığı `var_mi.py` ile soruluyor — dört depoyu da **mutlak yoldan**
+tarıyor, hangi klasörde olduğumdan bağımsız. "Yok" demeden önce o koşuyor.
+Test ettim: yanlış klasörden koştururken bile dosyayı buluyor.
+
+**İşin özü:** o kalem zaten kapalıymış. Bugün ona harcadığım emek bir kazanç
+değil, bir **onarım**. Bunu kazanç diye sunmuyorum.
+
+---
+
 ## 2026-09-07 · MOTORUN İLK GERÇEK TURU — ve kural beni yakaladı
 
 Motoru koşturdum. Beş iş seçti, beşini de kapattım. Ama en önemlisi şu:

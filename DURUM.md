@@ -32,6 +32,67 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · 🔴 **YIKIM GERİ ALINDI — taban 3306 doğrulandı**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`.
+⚠ **Bir kalem açmadan önce `python3 tools/plan/var_mi.py <dosya>` koş.**
+
+### 🔴 BU TURUN EN ÖNEMLİ KAYDI — kendi yıkımım
+
+PK-compliance-30'u "açık" sanıp aracı sıfırdan yazdım ve **zaten var olan
+`scripts/asc-metadata-drift.ts` + `tests/app/asc-metadata-drift.test.ts`
+dosyalarının ÜZERİNE YAZDIM.**
+
+**Kök sebep:** `ls scripts/` · `find . -name "asc-*"` · `git log
+--diff-filter=D` — üçünü de **iOS deposundayken** koşturdum, sunucu
+worktree'sinde olduğumu sanarak (`cd` bir önceki çağrıdan kalmıştı). iOS'un da
+bir `scripts/` klasörü ve içinde TEK bir `asc-*` dosyası var → çıktı **makul
+göründü**. Sunucuda **26** ASC betiği var, "yok" dediğim üçü dâhil.
+
+**Kayıp ve onarım:** asıl nöbet 2026-08-22'de inmişti (`338081c`), **36 test**
+taşıyordu (benimki 11) ve daha iyiydi — `parseSpec` yarım nesne yerine THROW
+eder, *"spec okunamadı"* ile *"spec boş"* KASTEN ayrı iki hatadır, `fetchLive`
+ölçemeyince `{ok:false}` döner. `git restore` ile geri getirildi ve doğrulandı:
+**36/36 test** + canlı `"SAPMA YOK … BİREBİR aynı"` (sürüm 1.2 IN_REVIEW).
+
+**İzi sayıdaydı ve okuyamadım:** süit **3306 → 3281** düştü, tam **−25 = 36−11**.
+Sayıyı "kararsızlık" sandım ve üç koşu daha yaptım. Geri alma sonrası süit
+**3295 geçti / 11 kırmızı / 3306 toplam** — taban BİREBİR.
+⇒ **Beklenmedik bir sayı önce KENDİ değişikliğine sorulur.**
+
+**Mekanizma kuruldu:** `tools/plan/var_mi.py <ad>` dört depo kökünü MUTLAK
+yoldan tarar, `cd` durumundan bağımsızdır. Yanlış dizinden koşturarak sınandı —
+dosyayı yine buldu. `feedback_yokluk_iddiasi` hafızasına 8. şekil olarak işlendi.
+
+### Bu turda gerçekten kapanan
+
+**① Motorun kendi ayrıştırıcısı** — `talepler.json`ın `durum`u süslü yazılmış
+(`"✅ İNMİŞ — build 250 arşivlendi"`); `startswith("İNMİŞ")` emoji öneki yüzünden
+**34/75 kaydı** kaçırıyordu. TALEP-72 bu yüzden hayalet iş olarak sıraya girdi.
+Önek ayıklama eklendi; envanterde de kova adı yerine kaydın kendi `verdict`i
+esas alındı (966 kayıt: OPEN 425 · CLOSED 200 · READER 172 · BLOCKED 154 ·
+STALE 10). YAPILDI 1069→1091.
+
+**② Dört kalem BAYAT çıktı, kanıtla kapandı:** TALEP-72 · PK-ekonomi-01
+(4/4 kart `denemeSatiri` ile StoreKit'ten okuyor) · PK-ekonomi-02 (çift grant
+kapısı 2026-08-22'de prod kaydıyla kapanmış + `cift-satir-tek-grant.test.ts`
+var) · PK-ekonomi-03 (`HighwayPassView:62` SKU'yu yüklüyor, `cta_sku_yukleme_guard`
+yeşil ve kapsamı doğrulandı).
+
+**③ PK-compliance-30 BAYAT** (yukarıdaki düzeltme).
+
+### Açık kalan + yeni bulgu
+
+· **PK-compliance-31** — TimeWindow kanonu SUNUCUDA YOK; `expiresAt` herhangi
+  bir gelecek ISO tarihini kabul ediyor. Önce kanon doğmalı (SKILL kararı).
+· 🆕 **BACKLOG — `tests/purchase/purchase.test.ts` KARARSIZ:** izole koşuda
+  3/3 yeşil, tam süit altında bazen 5 kırmızı (404 + `getUserItems` null →
+  `caravan-item-001` fikstürü başka bir süit tarafından siliniyor). Ürün hatası
+  değil, **süitler arası fikstür çakışması** — ama "taban 11 kırmızı" iddiası
+  yük altında 16 olabiliyor, bu yüzden kaydediliyor.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **MOTORUN İLK GERÇEK TURU BİTTİ — 5 kalem**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`. Bugünkü

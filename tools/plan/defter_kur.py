@@ -126,8 +126,21 @@ def kapi_durumu(ham):
 
 
 def norm_durum(ham, kaynak_turu):
-    """Her kaynağın kendi lehçesini KAPALI sözlüğe indirger."""
-    s = (ham or "").strip().upper()
+    """Her kaynağın kendi lehçesini KAPALI sözlüğe indirger.
+
+    🔴 ÖNEK AYIKLAMA — KENDİ KUSURUM (2026-09-07, motorun ikinci turu):
+    `talepler.json`ın `durum`u SÜSLÜ yazılmış: `"✅ İNMİŞ — build 250
+    arşivlendi"` · `"⏸ PARK"` · `"🔴 …"` · `"▸ …"`. `startswith("İNMİŞ")`
+    bunların HİÇBİRİNİ yakalamıyordu ve **34/75 kayıt** yanlış okunuyordu —
+    TALEP-72 bu yüzden "açık" görünüp sıraya girdi, oysa build 250 ile
+    kapanmıştı. Motor hayalet iş seçiyordu ve sebebi kaynağın verisi değil
+    BENİM AYRIŞTIRICIMDI.
+
+    ⇒ Harf/rakam gelene kadar baştaki her şey atılır. Emoji bir durum
+    değildir, bir süstür ([[feedback_dolu_alan_dogru_deger_degil]] — alanın
+    dolu olması doğru okunduğu anlamına gelmez).
+    """
+    s = re.sub(r"^[^0-9A-Za-zÇĞİÖŞÜçğıöşü]+", "", (ham or "").strip()).upper()
     if kaynak_turu == "indeks":
         b = re.split(r"[(\s]", s)[0]
         if "İNMİŞ" in b or "KANITLI" in b or b.startswith("KAPANDI"):
@@ -143,6 +156,10 @@ def norm_durum(ham, kaynak_turu):
         return "PARK-READER"
     if s.startswith(("BLOCKED", "BLOKLU")):
         return "PARK-ARAC"
+    if s.startswith(("PARK", "ERTELEND")):
+        return "PARK-ARAC"     # `⏸ PARK` — önek ayıklandıktan sonra görünür
+    # ⚠ `YÜRÜYOR` (41 talep) ve `STALE` (10 envanter kaydı) bilerek AÇIK:
+    # yürüyen iş bitmiş iş değildir, bayat kayıt da kapanmış sayılmaz.
     return "ACIK"              # DAİMÎ dâhil: bitmeyen talep kapanmaz ama İŞTİR
 
 
@@ -207,8 +224,21 @@ def topla():
         for i, e in enumerate(env.get(kova, [])):
             # ⚠ Kovanın ADI değil KAYDIN verdict'i esastır: ACIK kovasında
             # CLOSED kayıtlar duruyor ([[feedback_dolu_alan_dogru_deger_degil]]).
-            v = (e.get("verdict") or "").upper()
-            d = "YAPILDI" if v.startswith(("CLOSED", "KAPANDI", "DONE")) else drm
+            # Ölçüldü (966 kayıt): OPEN 425 · CLOSED 200 · READER 172 ·
+            # BLOCKED 154 · STALE 10 · KISMEN 2 · DARALTILDI 2 · AÇIK 1 —
+            # yani verdict kovadan BAĞIMSIZ bir eksen. Kovaya düşmek yalnız
+            # verdict tanınmadığında olur.
+            v = re.sub(r"^[^0-9A-Za-z]+", "", (e.get("verdict") or "")).upper()
+            if v.startswith(("CLOSED", "KAPANDI", "DONE")):
+                d = "YAPILDI"
+            elif v.startswith("READER"):
+                d = "PARK-READER"
+            elif v.startswith(("BLOCKED", "BLOKLU")):
+                d = "PARK-ARAC"
+            elif v.startswith(("OPEN", "AÇIK", "ACIK", "STALE", "KISMEN")):
+                d = "ACIK"     # STALE ve KISMEN kapanmış SAYILMAZ
+            else:
+                d = drm        # verdict tanınmadı → kovanın adı
             kayitlar.append(kayit(
                 f"env:{kova}:{i}", f"autenticity-envanter-2026-08-16.json#{kova}[{i}]",
                 e.get("claim"), durum=d))
