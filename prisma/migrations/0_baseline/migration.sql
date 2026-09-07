@@ -260,6 +260,8 @@ CREATE TABLE "User" (
     "identityNamedAt" TIMESTAMP(3),
     "renameCount" INTEGER NOT NULL DEFAULT 0,
 
+    "chatBannedUntil" TIMESTAMP(3),
+
     CONSTRAINT "User_pkey" PRIMARY KEY ("id")
 );
 

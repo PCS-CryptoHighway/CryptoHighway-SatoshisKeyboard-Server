@@ -143,6 +143,30 @@ export async function sendMessage(input: {
     throw new HttpError(400, `Message exceeds ${MAX_UZUNLUK} characters`, undefined, 'CHAT_TOO_LONG');
   }
 
+  // 0. SUSTURMA KAPISI — Apple 1.2'nin EYLEM yarısı (10.4, 2026-09-07).
+  //
+  // 🔴 NEDEN BURADA: gönderimin TEK çekirdeği burasıdır. HTTP yolu da
+  // (`chat.controller`) WS yolu da (`chat.socket.ts:147`) aynı
+  // `sendMessage`i çağırır ⇒ kapı bir kez yazılır ve yarın eklenecek üçüncü
+  // bir yol onu MİRAS ALIR. Controller'a konsaydı soket yolu denetimsiz
+  // kalırdı — bu dosyanın `listMessages` başlığında aynı ders yazılı.
+  //
+  // ⚠ SÜRE DOLUNCA KENDİLİĞİNDEN AÇILIR (tarih karşılaştırması): unutulmuş
+  // bir ceza, verilmemiş bir ceza kadar kötüdür.
+  const gonderen = await prisma.user.findUnique({
+    where: { id: input.senderId },
+    select: { chatBannedUntil: true },
+  });
+  if (gonderen?.chatBannedUntil && gonderen.chatBannedUntil > new Date()) {
+    // Bitiş ANI söylenir: ceza gizli değildir, oyuncu ne zaman biteceğini bilir.
+    throw new HttpError(
+      403,
+      'Chat is temporarily unavailable for this account',
+      { until: gonderen.chatBannedUntil.toISOString() },
+      'CHAT_MUTED',
+    );
+  }
+
   // 1. FİLTRE — reddeder, maskelemez.
   if (isProfane(govde)) {
     throw new HttpError(400, 'Message contains blocked language', undefined, 'CHAT_PROFANE');
@@ -300,6 +324,69 @@ export async function reportMessage(input: {
       reason: input.reason.slice(0, 200),
     },
   });
+}
+
+/**
+ * MODERASYON EYLEMLERİ — Apple 1.2: *"şikâyetler üzerine 24 saat içinde
+ * içeriği KALDIR ve kullanıcıyı DIŞARI AT"* (10.4, 2026-09-07).
+ *
+ * 🔴 BU YARI HİÇ DOĞMAMIŞTI. `hiddenAt` şemada vardı, her okumada
+ * filtreleniyordu ve amacı yorumda yazılıydı — ama tüm `src/`te onu YAZAN
+ * tek satır yoktu. Şikâyetler `ChatReport`ta birikiyor, üzerine
+ * yapılabilecek hiçbir şey bulunmuyordu. Operatörün tek yolu elle SQL'di.
+ *
+ * ⚠ MESAJ SİLİNMEZ, GİZLENİR ([[feedback_transform_dont_delete]]): satır
+ * kalır ki tekrar eden bir kullanıcının geçmişi ve raporun kanıtı durabilsin.
+ */
+export async function hideMessage(messageId: string, now: Date = new Date()): Promise<boolean> {
+  const m = await prisma.chatMessage.findUnique({
+    where: { id: messageId },
+    select: { id: true, hiddenAt: true },
+  });
+  if (!m) throw new HttpError(404, 'Message not found', undefined, 'CHAT_MSG_NOT_FOUND');
+  // Zaten gizliyse İKİNCİ KEZ damgalanmaz: ilk gizleme ANI kanıttır.
+  if (m.hiddenAt) return false;
+  await prisma.chatMessage.update({ where: { id: messageId }, data: { hiddenAt: now } });
+  return true;
+}
+
+/** Sohbet susturma — GERİ ALINABİLİR (tarih). `null` = ceza kaldırılır. */
+export async function muteUser(userId: string, until: Date | null): Promise<void> {
+  await prisma.user.update({ where: { id: userId }, data: { chatBannedUntil: until } });
+}
+
+/**
+ * BEKLEYEN ŞİKÂYETLER — operatörün 24 saatlik penceresi buradan okunur.
+ * Mesajı ZATEN gizlenmiş şikâyetler "işlenmiş" sayılır ve listede çıkmaz.
+ */
+export async function pendingReports(limit = 100): Promise<
+  Array<{ messageId: string; senderId: string; body: string; reasons: string[]; count: number }>
+> {
+  const satirlar = await prisma.chatReport.findMany({
+    where: { message: { hiddenAt: null } },
+    orderBy: { createdAt: 'asc' },
+    take: Math.min(Math.max(1, limit), 500),
+    select: {
+      reason: true,
+      message: { select: { id: true, senderId: true, body: true } },
+    },
+  });
+  const harita = new Map<string, { messageId: string; senderId: string; body: string; reasons: string[]; count: number }>();
+  for (const r of satirlar) {
+    const k = r.message.id;
+    const v = harita.get(k) ?? {
+      messageId: k,
+      senderId: r.message.senderId,
+      body: r.message.body,
+      reasons: [],
+      count: 0,
+    };
+    v.reasons.push(r.reason);
+    v.count += 1;
+    harita.set(k, v);
+  }
+  // Çok şikâyet alan önce: operatörün penceresi sınırlıdır.
+  return [...harita.values()].sort((a, b) => b.count - a.count);
 }
 
 /**

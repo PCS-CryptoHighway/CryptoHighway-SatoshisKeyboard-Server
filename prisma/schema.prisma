@@ -144,6 +144,23 @@ model User {
   lfaLeaderboards         LfaLeaderboard[]
   userRewardCampaigns     UserRewardCampaign[]
   chatMessages            ChatMessage[]
+  /// SOHBET SUSTURMA — Apple 1.2'nin İKİNCİ yarısı (10.4, 2026-09-07).
+  ///
+  /// 🔴 NEDEN VAR: kılavuz UGC için DÖRT şey ister — filtre · şikâyet ·
+  /// ENGELLEME · ve *"şikâyetler üzerine 24 saat içinde EYLEM: içeriği
+  /// kaldır ve kullanıcıyı DIŞARI AT"*. İlk üçü 08-27'de aynı migration'da
+  /// doğdu; **eylem yarısı hiç doğmadı**: `ChatMessage.hiddenAt` şemada var
+  /// ve HER OKUMADA filtreleniyor ama tüm `src/`te onu YAZAN tek satır yoktu,
+  /// ve "dışarı atma" diye bir mekanizma hiç yoktu. Yani şikâyetler bir
+  /// tabloda birikiyor, üzerine yapılabilecek hiçbir şey bulunmuyordu.
+  ///
+  /// ⚠ CEZA GERİ ALINABİLİR OLMALI: tarih (kalıcı bayrak değil). Süre dolunca
+  /// oyuncu kendiliğinden konuşur; operatör el ile açmak zorunda kalmaz —
+  /// unutulmuş bir ceza, verilmemiş bir ceza kadar kötüdür.
+  /// ⚠ YALNIZ SOHBETİ susturur: oyun, ekonomi, sıralama etkilenmez. Ceza
+  /// ihlalin ALANIYLA sınırlıdır.
+  chatBannedUntil         DateTime?
+
   chatReports             ChatReport[]
   blocksMade              UserBlock[]                 @relation("BlocksMade")
   blocksTaken             UserBlock[]                 @relation("BlocksTaken")
