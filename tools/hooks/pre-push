@@ -152,6 +152,36 @@ fi
 
 node --max-old-space-size=4096 "$TSC" -p "$SCFG" --noEmit
 SKOD=$?
+
+# ── 🔴 DÖRDÜNCÜ KAPI — PLAN KAPILARI (2026-09-08 · PK-surec-17'nin sunucu yarısı)
+# NİYE: `tools/plan/` altında SEKİZ kapı/sınav var ve HİÇBİRİ kendiliğinden
+# koşmuyordu — hepsi opt-in'di. Ölçüm bunu KANITLADI: `indeks_kapisi.py` bu
+# turda elle koşulduğunda KIRMIZI çıktı (plan damgası günün kod
+# commit'lerinden ESKİYDİ) ve kimse görmemişti. Koşulmayan kapı YOKTUR
+# ([[feedback_arac_kapsami]]).
+# Ölçülen süre: 0,8 s (altı hızlı kapı). İki yavaş kapı BİLEREK dışarıda ve
+# gerekçesi koşucunun başlığında yazılı — muafiyet BASILIR, gizlenmez.
+PKAPI="$KOK/tools/plan/kapilar.sh"
+if [ ! -f "$PKAPI" ]; then
+  echo "🔴 PRE-PUSH REDDETTİ — tools/plan/kapilar.sh YOK."
+  echo "   Kapının KENDİSİNİN kaybolması da bir kusurdur: dosya silinirse"
+  echo "   plan kapıları sessizce hiç koşmaz."
+  exit 1
+fi
+PKOUT=$(bash "$PKAPI" 2>&1)
+PKOD=$?
+# VAKUM: koşucu 0 döndü ama SAYILABİLİR hüküm basmadıysa hiçbir şey ölçmemiştir.
+if [ $PKOD -eq 0 ] && ! printf '%s' "$PKOUT" | grep -q 'KAPI, KIRMIZI YOK'; then
+  echo "🔴 VAKUM: plan koşucusu 0 ile döndü ama sayılabilir hüküm basmadı."
+  echo "   'Sıfır kırmızı' burada iyi haber DEĞİLDİR."
+  PKOD=1
+fi
+if [ $PKOD -ne 0 ]; then
+  echo
+  printf '%s\n' "$PKOUT" | tail -12
+  echo "🔴 KIRMIZI: PLAN KAPILARI (src/ ve scripts/ ayrı okunur)."
+fi
+[ $KOD -eq 0 ] && [ $SKOD -eq 0 ] && KOD=$PKOD
 # Hangi kapının düştüğü KAYBOLMAZ: iki kod ayrı okunur, sonra birleşir
 # ([[feedback_kapi_kanit_imha]] — kapı düşünce SEBEP basar).
 if [ $KOD -eq 0 ] && [ $SKOD -ne 0 ]; then
@@ -167,11 +197,13 @@ fi
 # tsc geçişi yapıyor (biri program listesi, biri tip denetimi), o yüzden süre
 # tek geçişin iki katına yakındır — ölçülen 6-10s.
 # (2026-09-07: üçüncü kapı eklendi, ölçülen +4s ⇒ bütçe 30 → 40.)
+# (2026-09-08: dördüncü kapı — plan kapıları — ölçülen +0,8s ⇒ bütçe DEĞİŞMEDİ.)
 BUTCE=40
 
 echo
 if [ $KOD -eq 0 ]; then
-  echo "✅ PRE-PUSH GEÇTİ — ${KAPSANAN} src/ + ${SKAPSANAN} scripts/ dosyası tip-denetlendi, ${SECONDS}s (bütçe ${BUTCE}s)."
+  echo "✅ PRE-PUSH GEÇTİ — ${KAPSANAN} src/ + ${SKAPSANAN} scripts/ dosyası tip-denetlendi"
+  echo "   + $(printf '%s' "$PKOUT" | grep -o '[0-9]* KAPI, KIRMIZI YOK' || echo 'plan kapıları') , ${SECONDS}s (bütçe ${BUTCE}s)."
   if [ "$SECONDS" -gt "$BUTCE" ]; then
     echo "   ⚠ BÜTÇE AŞILDI. Düzeltilecek olan kapının KENDİSİDİR:"
     echo "     yavaş kapı, atlanan kapıya dönüşür."

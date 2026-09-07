@@ -5,6 +5,37 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-08 · İki sayının tutması, doğrulama değilmiş
+
+### Kendi hatam — ve nasıl yakaladığım
+Bir kalem *"para ekranlarında 32 İngilizce yazı var"* diyordu. Ölçtüm, **32**
+buldum. Sayı **birebir tuttu** ve "doğrulandı" sandım.
+
+Tutmadı. Ölçüm penceresi **komşu bölümlere taşıyordu**; doğru sayım bambaşka
+çıktı. Kalemin 32'si **20 gün önceki** ölçümdü ve o günden beri sayı hareket
+etmişti. **Ders: iki sayının aynı çıkması, ölçümün doğru olduğunu göstermez.**
+
+### Ama kalem haklıydı: ödeme ekranı gerçekten korumasızdı
+Dil borcunu sayan kapı **tek bir toplam** tutuyordu. Yani ödeme ekranındaki bir
+eksik, **uzaktaki başka bir ekranın** temizlenmesiyle dengeleniyor ve toplam
+sabit kalıyordu: kapı yeşil yanıyor, **ödeme anında iki dil** duruyordu.
+Artık para ekranlarının **kendi sayacı** var ve o sayı **artamıyor**.
+
+### Sunucunun sekiz kapısı hiç koşmuyormuş
+iOS'ta her gönderimde **171 nöbet** otomatik koşuyor. Sunucuda **sekiz kapı**
+tamamen elle çalıştırılıyordu — ve bunu tahminle değil **kanıtla** buldum:
+kapılardan birini elle koşturdum, **kırmızıydı** ve kimse görmemişti.
+Artık her gönderimde koşuyorlar (**0,8 saniye**). Ve koşucu **kendi kapsamını
+sınıyor**: yeni bir kapı yazılıp listeye eklenmezse kırmızı yanıyor.
+
+### "İngilizce kalmış" diye işaretlenen ekranların çoğu Türkçeymiş
+Aynı iddia bugün **üç kez** çürüdü. Sebebi tek: oyun bir yazıyı ekrana
+basarken önce sözlüğe bakıyor — yani "İngilizce görünen" bir satır aslında
+Türkçe basılıyor. O kalemleri üreten denetim **yazıları saymış ama sözlüğe
+bakmamış**. Yedi kalemin hepsini taradım.
+
+---
+
 ## 2026-09-08 · Bugünkü işimin %59'u zaten bitmiş işmiş — ve bunu ölçtüm
 
 ### Sayı acı

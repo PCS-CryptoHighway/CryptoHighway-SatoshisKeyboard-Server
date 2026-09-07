@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+#
+# ═══════════════════════════════════════════════════════════════════════════
+# SUNUCU PLAN KAPILARI — TEK KOŞUCU (2026-09-08 · PK-surec-17'nin sunucu yarısı)
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# KUSUR NEYDİ: `tools/plan/` altında SEKİZ kapı/sınav var ve HİÇBİRİ
+# kendiliğinden koşmuyordu. Hepsi opt-in'di: koşan tek yol bir insanın elle
+# `python3 tools/plan/defter_kapisi.py` yazmasıydı. Ölçüm bunu kanıtladı —
+# `indeks_kapisi.py` bu turda ELLE koşulduğunda KIRMIZI çıktı (KAPI-5
+# bayatlık: plan damgası günün kod commit'lerinden ESKİYDİ) ve kimse
+# görmemişti. Bir kapı koşulmuyorsa YOKTUR ([[feedback_arac_kapsami]]).
+#
+# ⚠ KAPSAM KENDİ KENDİNE GENİŞLER — ELLE LİSTE TUTULMAZ.
+# Aşağıdaki liste ELLE yazılmıştır AMA `--kapsam-sinavi` her `*_kapisi.py` ve
+# `*_test.py` dosyasının listede olduğunu DOĞRULAR. Yani yarın yeni bir kapı
+# eklenir ve buraya yazılmazsa koşucu KIRMIZI yanar. Elle tutulan bir liste,
+# ölçülmeyen bir kapsamdır; bu satır o boşluğu kapatır.
+#
+# ⚠ HIZ BİR KAPI ÖZELLİĞİDİR: yavaş kapı, ATLANAN kapıya dönüşür. Ölçüldü —
+#   defter_kapisi 0.5s · erteleme_kapisi 0.4s · sahipsiz_yuzey 0.1s ·
+#   kapi_tanimi 0.6s · miras_test 0.5s · sirada_test 1.5s  → TOPLAM ~4 s.
+#   İKİSİ BİLEREK DIŞARIDA ve sebebi yazılı:
+#     · indeks_kapisi.py  26 s — ve KAPI-5 doğası gereği HER kod commit'inden
+#       sonra kırmızıdır (plan damgası bayatlar). `damgala.py` ile tazelenir;
+#       push kapısına konsaydı her push'u kırar ve İLK GÜN devre dışı
+#       bırakılırdı ("gürültülü bir kapı, kapı olmamaktan kötüdür").
+#     · kapi_test.py     101 s — kendi içinde git ağacı klonlayıp mutasyon
+#       koşuyor; push bütçesini tek başına 2.5 katına çıkarır.
+#   İkisi de `--tam` ile koşar ve kapsam sınavında MUAF olarak SAYILIR
+#   (gizlenmez: muafiyet BASILIR).
+#
+set -uo pipefail
+cd "$(dirname "$0")/../.."
+
+HIZLI=(
+  tools/plan/defter_kapisi.py
+  tools/plan/erteleme_kapisi.py
+  tools/plan/sahipsiz_yuzey_kapisi.py
+  tools/plan/kapi_tanimi_kapisi.py
+  tools/plan/miras_test.py
+  tools/plan/sirada_test.py
+)
+# YAVAŞ — yalnız `--tam` ile. Muafiyet ADIYLA yazılı, sessiz değil.
+YAVAS=(
+  tools/plan/indeks_kapisi.py
+  tools/plan/kapi_test.py
+)
+
+# ── KAPSAM SINAVI — yeni bir kapı sessizce dışarıda kalamaz ────────────────
+kapsam_sinavi() {
+  local eksik=0
+  for f in tools/plan/*_kapisi.py tools/plan/*_test.py; do
+    [ -e "$f" ] || continue
+    local bulundu=0
+    for k in "${HIZLI[@]}" "${YAVAS[@]}"; do
+      [ "$k" = "$f" ] && bulundu=1 && break
+    done
+    if [ "$bulundu" -eq 0 ]; then
+      echo "🔴 KAPSAM: $f hiçbir listede YOK — yeni kapı sessizce koşmuyor"
+      eksik=1
+    fi
+  done
+  return $eksik
+}
+
+TAM=0
+[ "${1:-}" = "--tam" ] && TAM=1
+[ "${1:-}" = "--kapsam-sinavi" ] && { kapsam_sinavi && echo "✅ KAPSAM: her kapı bir listede"; exit $?; }
+
+kapsam_sinavi || exit 1
+
+KOSULACAK=("${HIZLI[@]}")
+[ "$TAM" -eq 1 ] && KOSULACAK+=("${YAVAS[@]}")
+
+# ── VAKUM: hiç kapı koşmadıysa "0 kırmızı" İYİ HABER DEĞİLDİR ─────────────
+if [ "${#KOSULACAK[@]}" -lt 5 ]; then
+  echo "🔴 VAKUM: yalnız ${#KOSULACAK[@]} kapı koşacak — liste budanmış"
+  exit 1
+fi
+
+echo "== SUNUCU PLAN KAPILARI (${#KOSULACAK[@]} kapı$([ "$TAM" -eq 1 ] && echo ", --tam"))"
+KIRMIZI=0
+KOSAN=0
+for k in "${KOSULACAK[@]}"; do
+  if [ ! -f "$k" ]; then
+    echo "🔴 $k YOK — kapı KOŞULAMADI (eksik dosya da KIRMIZI'dır)"
+    KIRMIZI=$((KIRMIZI + 1))
+    continue
+  fi
+  OUT=$(python3 "$k" 2>&1)
+  RC=$?
+  KOSAN=$((KOSAN + 1))
+  if [ "$RC" -ne 0 ]; then
+    echo "🔴 $(basename "$k") (çıkış $RC)"
+    echo "$OUT" | tail -6 | sed 's/^/     /'
+    KIRMIZI=$((KIRMIZI + 1))
+  else
+    echo "✅ $(basename "$k")"
+  fi
+done
+
+if [ "$TAM" -eq 0 ]; then
+  echo "   ⓘ MUAF (yalnız --tam): ${YAVAS[*]} — gerekçe dosyanın başlığında"
+fi
+
+if [ "$KIRMIZI" -gt 0 ]; then
+  echo "🔴 $KOSAN kapıdan $KIRMIZI KIRMIZI"
+  exit 1
+fi
+echo "✅ $KOSAN KAPI, KIRMIZI YOK"

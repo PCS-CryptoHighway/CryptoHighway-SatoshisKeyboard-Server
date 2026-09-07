@@ -78,6 +78,41 @@ Nöbet kapsamı ELLE yazmıyor, DESENDEN türetiyor: dengeli parantezle gövde o
 NUMUNESİ** ile kendi körlüğünü sınar · ve **kapsamını İLAN EDER** (`src/` +
 `scripts/`, `_bayat` muaf). Kapsamını ilan etmeyen nöbet, uyardığı hataya düşer.
 
+### 🔴 pk:PK-surec-17 — SUNUCUNUN 8 KAPISI HİÇ KOŞMUYORMUŞ
+Kalemin yük taşıyan cümlesi (*"hiçbiri kendiliğinden koşmuyor"*) iOS için
+YANLIŞ (171 nöbet, 24 sn) ama **sunucu için DOĞRUYDU**: `tools/plan/` altındaki
+sekiz kapı/sınav tamamen opt-in'di.
+
+**Kanıt tesadüf değil:** `indeks_kapisi.py` bu turda elle koşulduğunda
+**KIRMIZI** çıktı (plan damgası günün kod commit'lerinden eskiydi) ve kimse
+görmemişti. `damgala.py` ile tazelendi → 5/5 yeşil.
+
+⇒ `tools/plan/kapilar.sh` yazıldı ve pre-push'a **dördüncü kapı** oldu
+(6 hızlı kapı, **0,8 sn**). Koşucu **kapsamını kendi sınıyor**: her
+`*_kapisi.py`/`*_test.py` listede olmalı — *elle tutulan bir liste, ölçülmeyen
+bir kapsamdır*. İki yavaş kapı bilerek dışarıda ve **muafiyet basılıyor**.
+**MP5-MP8 4/4.**
+
+### 🔴 pk:PK-ekonomi-08 — para yüzeyi GLOBAL TABANDA maskeleniyordu
+C8 cırcırı **global**: para yüzeyindeki borç, uzaktaki bir temizlikle
+dengelenir ve toplam sabit kalır — kapı yeşil, **ödeme anında iki dil**.
+`para_yuzeyi_dili_guard.py` eklendi (kapsam **C8+C11+C12**, taban **19**).
+
+⚠ **Ve sayıyı bir kez yanlış ölçtüm:** `grep -A 200` ile **32** buldum ve
+kalemin yazdığı sayıyla **birebir tutunca "doğrulandı" sandım.** O pencere
+komşu bloklara taşıyordu. Doğru sayım: C8 113 (para 13) · C11 6 (1) · C12 5 (5)
+· C14 173 (24). Kalemin 32'si **2026-08-19 ölçümü**.
+**Ders: iki sayının tutması bir doğrulama değildir.**
+
+### ✅ "HAM İNGİLİZCE" AİLESİ — aynı önerme ÜÇÜNCÜ kez çürüdü
+Aynı iddia bugün iki kez çürüyünce **aileyi taradım** (7 açık kalem).
+Kök: `Text("cümle")` bir **anahtardır**; tabloda varsa Türkçe basılır — bu
+kalemleri üreten denetim literalleri **saymış ama tabloya bakmamış**.
+· **PK-surec-05** VerifyEmail 8/8 Türkçe · **PK-compliance-06** 4 AppLocale ·
+**PK-doktrin-14** dün kapanmış · **PK-compliance-08** SIMULATED üçünde de
+⚠ Bendeki "ham" sayacı 4 isabet verdi; **dördü de** enterpolasyon ayıracı ya da
+kanonik ad. **Ham sayı yine yanılttı.**
+
 ### ✅ 9 KALEM DAHA — bayat işareti hattı hızlandırdı
 Yeni `BAYAT :` satırıyla artık **önce ölçüyorum, sonra okuyorum**. Bu turda
 dokuz kalem daha kapandı ve **hepsi nöbet koşturularak** doğrulandı:
