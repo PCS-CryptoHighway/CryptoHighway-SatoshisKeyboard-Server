@@ -32,6 +32,60 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **/privacy · /terms kapısı YOKTU — inceleme açıkken**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · **telefon/build 315 (`0c`)**
+
+### 🔴 GEREK-0123 + GEREK-0030 — SUBMISSION KAPISI, KAPISIZ
+
+"Hepsini implement et" bir SINIF sorusu: açık 4282 kalemin en büyük kovası
+`gerek` (1924) ve ölçüldü — **1894 denetlenebilir kuralın kapısı YOK**, kümeler
+hâlinde (teknik 484 · doktrin 266 · dil 253 · süreç 227 · ekonomi 198…).
+İnceleme açıkken en yakın küme **"submission kapısı" (15 kapısız kural)**;
+ikisi doğrudan para kapısını tutuyor.
+
+`asc-metadata-drift` SAPMA ölçüyordu, `site-pages.test.ts` derin sayfaları
+200'e karşı sınıyordu — ama **`/privacy` ve `/terms` O LİSTEDE DEĞİLDİ** ve
+anayasada ikisinin `mevcutKapi` alanı düpedüz **"YOK"**. Üstelik bu iki uç
+daha önce **CANLI 500 ÜRETTİ**, tam da inceleme açıkken.
+
+⇒ `tests/app/hukuki-sayfa-kapisi.test.ts` — **404 ile 500 AYRI** (biri 'rota
+yok' öteki 'kod patladı') · **"200 ama BOŞ sayfa" da red** (>2000 karakter +
+HTML content-type) · `?lang=tr` istenip EN gövdesi dönerse **KUSUR** · ASC
+çapaları (sürüm + son güncelleme) · **bozuk dil kodu sunucuyu DÜŞÜRMEMELİ**
+(500'ü üreten tam o yol: `?lang=` dış girdi).
+⚠ **DÜRÜST SINIR:** süit ağa ÇIKMAZ — 'sayfa sağlam' ile 'ağ cevap vermedi'
+aynı şekle sahiptir. Express kendi içinde ayağa kalkıyor; canlı DNS/deploy
+AYRI bir ölçümdür ve **iddia edilmiyor**.
+**8/8 · MH1-MH5 5/5 KIRMIZI** · `tests/app` 21 süit / **236 test**.
+
+### 🔴 motor:derlenmeyen-mutasyon — AYNI MUTASYONU ÜÇ KEZ YANLIŞ KURDUM
+Amaç: 'TR dalı sessizce EN'e düşerse yakala'.
+(1) `PRIVACY_TR` → `PRIVACY_EN`: **ÇİFT EXPORT**, derleme patladı, jest 600 sn
+**ASILDI** ve dosya MUTASYONLU KALDI (koşucu `finally`ye ulaşamadı → elle
+`git checkout`).
+(2) `const lang = 'en'`: literal tip `lang === 'tr'`i TS hatasına çevirdi.
+(3) `if (req) return 'en'`: `req`i **`never`e daralttı** → TS2339.
+Üçünde de sonuç aynı: derleme patlıyor, süit asılıyor, "kırmızı" görünüyor —
+**ama bu KANIT DEĞİL**: mutasyon DAVRANIŞI değil DERLEMEYİ bozuyor.
+⇒ Doğrusu ternary'yi söndürmekti (`false && lang === 'tr'`), ve üçüncüde
+**önce `tsc` koşturdum**. Koşucuya **180 sn sınır** kondu; asılma artık
+**"ASILDI — kanıt değil"** diye AYRI raporlanıyor.
+
+### 🔴 motor:mandal-ilerlemeyi-cezalandirmaz — KENDİ KAPIM
+Bu sabah kurduğum K8 *"AÇIK ve `kapi` taşıyan kalem sayısı düşemez"* diyordu.
+İki kalemi **KAPATINCA** sayı 2729 → 2727 düştü ve kapı **KIRMIZI** yandı —
+hiçbir ingest kolu kopmamıştı, sadece **İŞ BİTMİŞTİ**.
+⇒ Bir mandal **KORUDUĞU ŞEYİ** ölçmelidir: burada korunan **ingest kapsamı**,
+açık kalem sayısı değil. Ölçüt durumdan BAĞIMSIZ oldu (yeni taban **3460**).
+**MD9-MD11 3/3 KIRMIZI** (ölçüt değişikliğinden SONRA yeniden koşuldu).
+
+### Kapılar
+`tests/app 236/236` · `tsc temiz` · `defter 10608 · 107 hüküm · YETİM 0`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **FİTİL KURULU: kilit ekranına geri sayım basacak kapı**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

@@ -5,6 +5,51 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · İncelemenin durduğu iki adresin bekçisi yokmuş
+
+### Reviewer 404 görürse başvuru otomatik reddediliyor
+
+App Store formuna girdiğimiz **gizlilik** ve **şartlar** adresleri — inceleme
+bu ikisine bakıyor. Kuralın ihlal cümlesi kısa: *"Reviewer 404 görür →
+başvuru otomatik reddedilir."*
+
+Baktım: derin sayfaların (`/how`, `/honest`, `/founders`) 200 sınavı var ama
+**bu iki adres o listede yok**. Anayasada ikisinin de kapı alanı düpedüz "YOK"
+yazıyor.
+
+Ve bu teorik bir risk değil: bu iki adres daha önce **canlı 500 üretmişti** —
+tam da inceleme açıkken.
+
+Kapıyı kurdum. Beş şeyi ayrı ayrı tutuyor: 404 ile 500'ü **ayrı** yakalıyor
+(biri "adres yok", öteki "kod patladı"), "200 ama boş sayfa"yı da reddediyor,
+Türkçe istenip İngilizce dönerse kusur sayıyor, formun istediği tarih/sürüm
+çapalarını arıyor, ve **bozuk dil kodu sunucuyu düşürmemeli** — 500'ü üreten
+tam o yoldu.
+
+### Aynı mutasyonu üç kez yanlış kurdum
+
+Bunu yazıyorum çünkü ders alet tarafında: "Türkçe sessizce İngilizceye düşerse
+yakala" sınavını bozmak için üç deneme yaptım ve **üçü de derlemeyi bozdu** —
+program derlenmeyince test asıldı ve "kırmızı" göründü. Ama derlenmeyen bir
+bozma **kanıt değildir**: davranışı değil, derleyiciyi kırıyor.
+
+Üçüncüde tahmini bıraktım ve derleyiciye sordum. Ayrıca koşucuya süre sınırı
+koydum: artık "asıldı" ile "yakalandı" ayrı yazılıyor.
+
+⚠ İlk denemede dosya bozuk hâlde kaldı (program kilitlendiği için kendini
+toparlayamadı) — elle geri aldım.
+
+### Kendi kurduğum kapı ilerlemeyi kusur saydı
+
+Bu sabah koyduğum bir mandal, iki işi **bitirdiğim için** kırmızı yandı: "açık
+ve tarifli kalem sayısı düşemez" diyordu, ben iki kalemi kapatınca sayı düştü.
+
+Mandal, **koruduğu şeyi** ölçmeliymiş — burada korunan şey verinin deftere
+girip girmediği, açık iş sayısı değil. Düzelttim; her ilerlemede kırmızı yanan
+bir kapı önce güvenilirliğini, sonra varlığını kaybederdi.
+
+---
+
 ## 2026-09-07 · Kilit ekranına geri sayım basacak fitil kuruluymuş
 
 ### Yazılmamış bir kusur, açık duran bir kapı

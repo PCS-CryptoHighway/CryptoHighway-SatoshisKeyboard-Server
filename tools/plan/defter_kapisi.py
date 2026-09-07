@@ -15,7 +15,8 @@ teknik olarak geri döner — yalnız bu kez suçlu bir script olur.
   K4 BAĞ CIRCIRI `indekse bağlı` oranı düşemez (`defter-circir.json` mandalı).
   K5 DENGE       oyuncu-görünür / atölye oranı — atölyeye kaçış ölçülür.
   K6 VAKUM       kural kümelerinin kendisi boşaltılmış mı; ve defter boş mu.
-  K8 KAPI ALANI   `kapi` taşıyan açık kalem sayısı DÜŞEMEZ — bu alan bugün
+  K8 KAPI ALANI   `kapi` taşıyan iş kalemi sayısı DÜŞEMEZ (durumdan BAĞIMSIZ:
+                 kapanmak alanı silmez, kopan ingest kolu siler) — bu alan bugün
                  İKİ KEZ sessizce düşmüş bulundu (piksel-plani ve
                  kapi-dogrulama); düşerse hayalet süzgeci körleşir.
   K9 MÜKERRER ID  indekste aynı alt-faz kimliği İKİ satırda yaşayamaz —
@@ -169,8 +170,7 @@ def main():
     if CIRCIR.exists():
         taban = json.loads(CIRCIR.read_text(encoding="utf-8"))
     if a.mandalla:
-        kapili_simdi = sum(1 for k in isler
-                           if k["durum"] == "ACIK" and (k.get("kapi") or "").strip())
+        kapili_simdi = sum(1 for k in isler if (k.get("kapi") or "").strip())
         yeni = {"bag": max(taban.get("bag", 0), round(oran_bag, 4)),
                 "denge": max(taban.get("denge", 0), round(oran_denge, 4)),
                 "satir": max(taban.get("satir", 0), len(kayitlar)),
@@ -234,8 +234,14 @@ def main():
     # %11.1) ve hayalet-şüphelisi 60 → 460 çıktı. Yani bu alan düştüğünde
     # süzgeç ÖLMEZ, SESSİZCE KÖRLEŞİR — en pahalı arıza türü.
     # ⇒ Sayı yalnız YÜKSELEBİLİR; düşerse bir ingest kolu sessizce kopmuştur.
-    kapili = sum(1 for k in isler
-                 if k["durum"] == "ACIK" and (k.get("kapi") or "").strip())
+    # 🔴 ÖLÇÜT DÜZELTİLDİ (ilk hâl İLERLEMEYİ kusur sayıyordu).
+    # Önce "AÇIK ve `kapi` taşıyan" sayılıyordu; iki kalem KAPANINCA sayı
+    # 2729 → 2727 düştü ve kapı KIRMIZI yandı — oysa hiçbir ingest kolu
+    # kopmamıştı, sadece İŞ BİTMİŞTİ. Bir mandal, koruduğu şeyi ölçmelidir:
+    # burada korunan şey INGEST KAPSAMIDIR, açık kalem sayısı değil.
+    # ⇒ Durum FARK ETMEKSİZİN `kapi` taşıyan iş kalemi sayılır. Kapanmak bir
+    #   kaydın `kapi` alanını silmez; ingest kolu kopmak siler.
+    kapili = sum(1 for k in isler if (k.get("kapi") or "").strip())
     if taban:
         kapili_taban = taban.get("kapili", 0)
         if kapili < kapili_taban:
@@ -280,7 +286,7 @@ def main():
           f"denge {oran_denge:.3f} (oyun {oyun} / atölye {atolye})")
     print(f"   muaf `{MOTOR_ONEKI}` kalemi: {len(motor)}  "
           "(motorun kendi işi — indekse bağlanamaz, payda DIŞI)")
-    print(f"   `kapi` taşıyan açık kalem: {kapili}"
+    print(f"   `kapi` taşıyan iş kalemi: {kapili}"
           f"{' (taban ' + str(taban.get('kapili')) + ')' if taban.get('kapili') else ''}"
           "  ← hayalet süzgecinin GÖREBİLDİĞİ küme")
     return 0
