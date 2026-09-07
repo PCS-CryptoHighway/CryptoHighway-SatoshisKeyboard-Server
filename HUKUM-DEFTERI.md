@@ -412,3 +412,55 @@ ben değilim — ölçümü getiren benim."*
 **Yapılan.** 3.15 hükme göre uygulandı: EN+TR oyuncu metinlerinde ad
 tekilleşti, `quantum_reforge_adi_guard` nöbeti eski varyantların geri
 dönmesini engelliyor, mutasyon-kanıtlı.
+
+---
+
+## T19 — T14 KİLİDİ AÇILDI: onaylı plan artık **İŞ KAYNAĞI** (2026-09-07)
+
+> **"Aç — iş kaynağı olsun"**
+
+**Bağlam.** T14'ü (2026-09-04) **ben** koymuştum: `continue-nifty-pnueli.md`
+Reader'ın onayladığı plandır → dokunulmaz. Ama kilidi öyle geniş yazmışım ki
+dosyadan **iş çekmeyi de** yasaklıyordu. Sonuç: 10.324 satır · **626 başlık**
+· 329 madde Reader onaylı iş, benim kendi kuralım yüzünden **erişilemez**
+duruyordu. Reader *"tüm planlarımı kaybolmadan implement et"* dediğinde bu
+çelişki ortaya çıktı ve karar Reader'a gitti.
+
+**Hüküm.** Kilit AÇILDI — ama **yalnız okuma yönünde**.
+
+**Ne demek.**
+1. `continue-nifty-pnueli.md`in **626 başlığı** iş defterine girer
+   (`pnueli:<satır>` kimliğiyle) ve sıraya katılır.
+2. **Dosyanın KENDİSİ hâlâ dokunulmaz**: salt-okur · yeniden adlandırılmaz ·
+   üzerine yazılmaz · başka plana kopyalanmaz. T14'ün *"planları karıştırma"*
+   yasağı **aynen yürürlükte**.
+3. Değişen tek şey: **içinden iş ÇIKARILABİLİR.** Okumak dokunmak değildir.
+
+**Ders (bana).** Bir kilidi ben koyduysam, o kilit Reader'ın işini
+engellediğinde **kilidi savunmak değil ölçüp getirmek** benim işimdir. T14 iyi
+niyetliydi ve **fazla genişti**: koruma "üzerine yazma"yı hedefliyordu,
+"okuma"yı da kapattı. Koruma kapsamı hedefinden geniş olduğunda korumaz,
+**engeller**.
+
+---
+
+## T20 — PROD YAZIMI: **PARK ET, SIRADAKİNE GEÇ** (2026-09-07)
+
+> **"Park et, sıradakine geç"**
+
+**Bağlam.** Canlı veriye yazma açık onay ister (güvenlik çiti). Ama ben o
+kalemlere gelince **duruyordum** ve Reader'ın *"duruyorsun sürekli kafana
+göre"* şikâyetinin üçte biri buydu: onay bekleyen bir kalem bütün motoru
+durduruyordu.
+
+**Hüküm.** Onay gereken kalem **kuyruğu durdurmaz**; `PARK-PROD`a düşer ve
+motor **sıradakine geçer**.
+
+**Ne demek.**
+1. Üç park sınıfı vardır: `PARK-READER` (Apple/Play/hesap/onay) ·
+   `PARK-PROD` (canlı veriye yazma) · `PARK-ARAC` (izin kapısı).
+2. Park kuyruğu **her raporun sonunda tek blok** hâlinde basılır — Reader
+   tek seferde bakar, ben her seferinde durmam.
+3. Geri alınabilir olsa bile prod'a **otomatik yazılmaz**. Değişen şey onay
+   kuralı değil, **onay beklerken durmam**.
+   **Onay senin, akış benim.**
