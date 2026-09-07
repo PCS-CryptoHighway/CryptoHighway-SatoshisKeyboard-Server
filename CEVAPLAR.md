@@ -4,6 +4,42 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## LOGLARA NE YAZILDIĞINI ÖLÇTÜM — TEMİZ ÇIKTI, AMA KAPI AÇIKTI (2026-09-07, ㊸)
+
+Bu turun kalemi **gizlilik**ti: uygulamadan sunucuya gönderilen kayıtların (çökme, hata, huni
+olayları) içine oyuncuya ait bir şey sızıyor mu?
+
+Kalemin yazdığı dört korumanın **dördü de zaten vardı** (altıncı kez bayat manşet). O yüzden
+başka bir soru sordum: *bu korumalar bildiğimiz kalıpları sınıyor — ya canlıda gerçekten akan
+alanlar?*
+
+**Ölçtüm** (yalnız **alan adlarını** okudum, hiçbir değeri değil):
+- Son **6.000 kayıt**, **73 ayrı alan adı**
+- İçlerinde **hiçbir kişisel bilgi yok** — e-posta, ad, telefon, jeton yok
+- Loglanan adreslerin **hiçbirinde** soru işaretli parametre yok
+
+**Yani bugüne kadar bir sızıntı olmamış.** Denetim temiz çıktı ve bunu böyle yazıyorum.
+
+**Ama kapı açıktı.** Uygulamadan gelen kayıt, **hiçbir temizlikten geçmeden** veritabanına
+yazılıyordu. Sunucunun kendi log satırlarında bir temizleyici var — ama veritabanına yazılan
+satır o yoldan geçmiyordu. Üstüne, bir istek başarısız olduğunda **adresin tamamı** loglanıyor;
+ve bu projede içinde gizli anahtar taşıyan adresler var. Yani bir gün öyle bir adres loglansa,
+anahtar kalıcı olarak saklanacaktı.
+
+**Ne indi:** artık kayıt veritabanına yazılmadan önce temizleniyor —
+- hassas alan adları maskeleniyor (kuralı **kopyalamadım**, var olan tek kaynağı kullandım),
+- adreslerin soru işaretinden sonrası siliniyor **ama yol ve hata kodu duruyor** — çünkü sırrı
+  temizlerken teşhisi köreltmek, çözdüğünden büyük bir kusur olurdu.
+
+Kapılar: 8 test · **4 mutasyonun 4'ü kırmızı** · deploy 3252 test geçti · sunucu `5bcb3d7`.
+
+⚠ **Bir mutasyon yeşil kaldı ve bana yeni bir çivi öğretti.** "Gelen veriyi bozmuyoruz" iddiasını
+kırmaya çalıştım, kırılmadı — çünkü o aşamaya gelen nesne zaten bir kopyaydı. Yani o güvence,
+kodun o katmanının erdemi değil, **sıranın** sonucuymuş. Sıra bir gün ters çevrilse iddia sessizce
+yalan olurdu; **sırayı da çiviledim** ve ters-sıra denemesi artık kırmızı yanıyor.
+
+---
+
 ## KARTIN ÇEKİLEMEDİĞİNDE 16 GÜN SESSİZLİK VARDI (2026-09-07, ㊷)
 
 **Durum şuydu:** bir abonenin kartından para çekilemezse Apple 16 güne kadar tekrar deniyor ve o
