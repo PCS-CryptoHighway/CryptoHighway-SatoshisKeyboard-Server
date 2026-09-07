@@ -32,6 +32,53 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **PK-dil-05 KAPANDI — ikiz ekran tek dile indi**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: `READER_RUNBOOK.md` **0. madde** — Apple'a durum sorusu
+(metin hazır). Ve **build 314 telefonda**, bakılabilir.
+
+### 🔴 PK-dil-05 — aynı durum iki kardeş yüzeyde İKİ DİLDE
+
+Geçen tur *"ölçülmedi, dürüstçe açık"* diye bırakılmıştı. Ölçüldü, GERÇEKTİ:
+`HeaderView.swift:76-77` üç HAM literal taşıyordu (`\(online) ONLINE` ·
+`LINKING` · `RECONNECTING`); ikizi `TopNavigatorBar` ise
+`AppLocale.t("nav.offline.reconnecting")` kullanıyordu ⇒ Türk oyuncu üst barda
+**"ÇEVRİMDIŞI • BAĞLANIYOR — OYUN SÜRÜYOR"**, hemen altında **"RECONNECTING"**
+görüyordu ([[feedback_ikiz_ekran]]).
+
+**ÜÇ ANAHTAR** eklendi (`activity.live.online/linking/reconnecting`).
+
+🔴 **COPY KARARI (SKILL, veto Reader'ın):** `LINKING` ile `RECONNECTING` TR'de
+**AYNI KELİMEYE ÇÖKERTİLMEDİ.** `HeaderView`in kendi C-02 yorumu ikisini AYRI
+durum olarak tanımlıyor (bağlı-ama-veri-oturmadı ≠ kopuk) ve *"ikisi de yalan"*
+diyor; TR'de ikisine de "BAĞLANIYOR" demek o ayrımı silip kapatılan yalanı geri
+getirirdi. **linking → EŞLENİYOR** · **reconnecting → BAĞLANIYOR** (ikincisi
+ikizin kaydıyla BİREBİR).
+⚠ Genişlik ÖLÇÜLDÜ: en uzun TR 12 kar., en uzun EN de 12 — yuva `minWidth 92`,
+kayma riski ARTMADI.
+
+**MI1-MI4 4/4 KIRMIZI** (ham literal geri konur · ikiz anahtarı bırakır ·
+TR'de iki durum çöker · dedektör körleşir=vakum) · **166/166 nöbet yeşil** ·
+BUILD SUCCEEDED · `çevirisiz_kopya 28 = taban` (yeni TR değerleri gerçekten
+Türkçe, mandalı yükseltmedi).
+
+### ⚠ VE BİR NÖBET BAŞKA BİR NÖBETİ KIRMIZI YAKTI — doğru davranış
+
+Yeni kapı GEREK-2276/2364/2462'yi kapsıyordu ama `anayasa.json` üçü için de
+`mevcutKapi: "YOK"` diyordu ⇒ `anayasa_kapi_kaydi_guard` KIRMIZI.
+*"Bayat kayıt, bir sonraki turu ZATEN YAPILMIŞ işe gönderir."* Üç kayıt
+güncellendi.
+⚠ Bu, *"kaynak JSON'a yazma"* yasağının istisnası DEĞİL kapsamı dışıdır:
+`durum` alanları TARİHLİ ölçümdür (hüküm katmanı onun için var), `mevcutKapi`
+ise CANLI BİR SİCİLDİR ve nöbet onu zorla günceller.
+
+### SIRA KORUNDU (TALEP-57)
+`device-deploy.sh` → **build 314 telefonda** (`cihaz-kurulum.txt`e yazıldı) →
+sonra TestFlight. Bu turda sıra ATLANMADI.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **TRAFİK KAPISI ÖLÇÜLDÜ — SEBEP BİZDE DEĞİL**)
 
 🔑 **READER'DA TEK İŞ, REÇETESİ HAZIR:** `READER_RUNBOOK.md` **0. madde** —

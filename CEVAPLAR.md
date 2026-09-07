@@ -5,6 +5,47 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · Aynı şey iki yerde iki dilde yazıyormuş
+
+Geçen tur bu kalemi *"ölçmedim, açık bırakıyorum"* demiştim. Ölçtüm, gerçekti.
+
+### Kusur
+
+Üst barda bağlantı kopunca **"ÇEVRİMDIŞI • BAĞLANIYOR — OYUN SÜRÜYOR"**
+yazıyordu. Hemen altındaki kompakt barda ise aynı durum için **"RECONNECTING"**.
+
+Aynı ekranda, aynı anda, iki dil. Üstteki çevrilmişti çünkü anahtar
+kullanıyordu; alttaki doğrudan İngilizce yazılmıştı.
+
+Üç hâl de öyleydi: `12 ONLINE` · `LINKING` · `RECONNECTING`.
+
+### Bir çeviri kararı verdim ve gerekçesini yazıyorum
+
+Kompakt barda **LINKING** ile **RECONNECTING** ayrı iki durum: birincisi
+"bağlantı var ama veri henüz oturmadı", ikincisi "bağlantı kopuk". Kodun kendi
+notu bunu açıkça yazmış ve *"ikisine de aynı şeyi demek yalan olur"* demiş.
+
+Türkçede ikisine birden "BAĞLANIYOR" demek o ayrımı siler ve kapatılmış bir
+yalanı geri getirirdi. O yüzden:
+
+| Durum | Türkçe |
+|---|---|
+| bağlı, veri oturuyor | **EŞLENİYOR** |
+| kopuk | **BAĞLANIYOR** (üst barla birebir aynı kelime) |
+
+Genişliği de ölçtüm: en uzun Türkçe değer 12 karakter, en uzun İngilizce de 12
+— yani yazı kayması riski **artmadı**.
+
+### Nöbet yazarken bir şey daha çıktı
+
+Yeni nöbeti kurunca **başka bir nöbet kırmızı yandı**: anayasa defterinde bu üç
+kuralın karşısında hâlâ *"kapı YOK"* yazıyormuş. Bayat bir kayıt, bir sonraki
+turu **zaten yapılmış işe** gönderir — düzelttim.
+
+**Build 314 telefonunda**, bakabilirsin.
+
+---
+
 ## 2026-09-07 · Ekran görüntün cevabı verdi — SEBEP BİZDE DEĞİL
 
 Gönderdiğin kare üç şeyi birden söyledi ve ikisini ben göremiyordum.
