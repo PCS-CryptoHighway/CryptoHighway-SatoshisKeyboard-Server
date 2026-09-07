@@ -1660,3 +1660,41 @@ nöbet değil **mutasyonun kendisiydi**: `YASAK_KALIPLAR = [] or [ … ]` yazmı
 listeyi boşaltmaz, ikinciyi döndürür. Uygulanmış GÖRÜNEN ama ihlal ÜRETMEYEN bir mutasyon, bir
 nöbeti haksız yere aklar. *Yeşil kalan her mutasyonda ilk soru hep aynı: gerçekten uygulandı mı
 ve gerçekten bir ihlal yaratıyor mu?*
+
+---
+
+### §3.53 — Hesap dürüsttü, ADI yalan söylüyordu (52 · 3.9)
+
+Kalem *"DEX jargonu çıkar"* diyordu ve ben jargon aramaya gittim. Bulduğum daha keskindi.
+
+`PriceInfoSheet`in üç sayısı `calculatePriceInfo`ten geliyor ve **hesapların hepsi dürüst** — tek
+satırına dokunmadım. Kusur **adlardaydı**, ve iki ad iki farklı biçimde yanlıştı:
+
+- **"Price Impact" mekanizmayı yanlış tarif ediyordu.** DEX/AMM'de bu terim, senin işleminin
+  havuzda yarattığı kaymadır. Kodun yaptığı `(effectivePrice − lastPrice) / lastPrice` — emir
+  defteri farkı. Oyunda havuz yok. Ad, **var olmayan bir mekanizmayı** ima ediyordu.
+- **"Minimum Received" TUTULMAYAN BİR SÖZ veriyordu.** DEX'te bu bir **garanti alt sınırdır**
+  ("en az bu kadar alacaksın"). Ekranda gösterilen `estimatedTotal` — bir **tahmin**. Oyuncu bir
+  taban okuyor, oysa taban yok.
+
+**Ders: bir sayının doğru olması, ona verilen ADIN doğru olduğu anlamına gelmez.** İddia doğruluğu
+(ağırlık 2) yalnız hesabın değil **etiketin** de sorusudur. Ve para yüzeyinde yanlış etiket, tutulmayan
+bir söze dönüşür — o da ağırlık 1'e komşudur. *"Bu sayı doğru mu?"* sorusunun yanına hep şu gelmeli:
+*"oyuncu bu adı okuyunca ne anlıyor, ve biz onu yapıyor muyuz?"*
+
+**İkinci — nöbet KENDİ gerekçesini ihlal saydı.** Yasak terimleri, niye yasak olduklarını anlatmak
+için `.strings` yorumunda alıntılamıştım; ilk koşuda nöbet onları bulgu diye bildirdi.
+[[feedback_yorum_kodu_taklit_eder]]'in **tersi**: orada yorum kusuru taklit ediyordu, burada
+**yasağı** taklit etti. İki yönde de aynı önlem: kural ÇALIŞAN satıra bakar, açıklamaya değil.
+
+**Üçüncü — ve dünkü dersin yeni bir yüzü: "bir jeton, iki geçiş" DÜZELTİRKEN de vurur.**
+`PriceSheet`te `Text("Expiry")` iki kez geçiyordu; düzeltme betiğim `replace(…, 1)` ile yalnız
+ilkini aldı ve ben "yerelleştirdim" diyecektim. Nöbet ikincisini bildirdi.
+[[feedback_varlik_sorgusu_kordur]] şimdiye kadar hep **okuma** tarafında ısırmıştı; bu tur
+**yazma** tarafında ısırdı. *Aynı körlük, kural yazarken yanlış "var" der, düzeltme yazarken yarım
+bırakır.* Toplu bir değişiklikten sonra sorulacak soru: **kaç tane vardı ve kaç tanesine dokundum?**
+
+**Dördüncü — bir önceki turun dersi önlem olarak uygulandı.** 3.12'de bir mutasyonum listeyi
+boşaltmamıştı (`[] or [ … ]`) ve yeşil kalmıştı. Bu turda vakum mutasyonunun **çapasını
+doğruladım** (liste gerçekten boş mu diye ölçtüm) ve sonra koştum. Bir ders, ancak bir sonraki
+turda önlem hâline geldiğinde öğrenilmiş sayılır.

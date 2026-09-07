@@ -4,6 +4,63 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## EKRAN DOĞRU HESAPLIYOR, YANLIŞ İSİM VERİYORDU (2026-09-07, build 309)
+
+**Kalem:** 3.9 — terminalin para/fiyat ekranlarındaki metinler. Kalem
+*"borsa jargonu çıksın"* diyordu. **Asıl bulgu jargon değildi.**
+
+Emir detayı ekranında üç sayı var. **Sayılar doğru** — hesabı okudum, tek
+satırına dokunmadım. Ama **iki tanesinin adı yalan söylüyordu:**
+
+**Bir: "Price Impact" (Fiyat Etkisi).** Gerçek borsalarda bu, *senin*
+işleminin havuzda yarattığı kaymadır. Bizde öyle bir havuz **yok**. Kodun
+hesapladığı şey, gerçekleşen fiyat ile son fiyat arasındaki **fark**. Ad,
+olmayan bir mekanizmayı ima ediyordu.
+
+**İki — ve bu daha ağır: "Minimum Received" (Minimum Alınan).** Gerçek
+borsalarda bu bir **garanti taban**dır: "en az bu kadar alacaksın." Bizim
+ekranda gösterilen ise **tahmini toplam**. Yani oyuncu bir **taban** okuyor,
+oysa öyle bir taban yok. Bu bir jargon meselesi değil — **kodun tutmadığı bir
+söz.** Para ekranında.
+
+**Yaptığım:** isimleri, kodun **gerçekten yaptığı** şeye çektim:
+
+| eskiden | şimdi |
+|---|---|
+| Price Impact | Son Fiyata Fark |
+| Minimum Received | **Tahmini Toplam** |
+| Rate | Birim Fiyat |
+| Price Info | Emir Detayı |
+
+**Hesaplar değişmedi.** Değişen yalnız onlara verilen ad. Artık ekran ne
+yaptığını söylüyor.
+
+Ayrıca altı etiket daha Türkçeleştirildi (Tetik Fiyatı, Geçerlilik, Emir
+Özeti, Kabul Et, Vazgeç…) — bunların anlamı zaten doğruydu, sadece
+İngilizce kalmışlardı.
+
+**Ve kalem de kısmen eskimiş çıktı:** listedeki `BuyItemModal` diye bir dosya
+**yok**, `StoreItemMarketBuyModal` ise hiç metin taşımıyor.
+
+**Nöbet bana iki şey öğretti:**
+
+1. Kuralı yazdım, ilk koşuda **kendi açıklamamı** ihlal saydı — yasak
+   terimleri "bunlar niye yasak" diye anlatırken alıntılamışım. Düzelttim:
+   bir kuralın **gerekçesi**, kuralın ihlali değildir.
+2. **Benim kaçırdığımı buldu.** Bir etiket (`Expiry`) o dosyada **iki kez**
+   geçiyormuş; düzeltme betiğim yalnız ilkini almış ve ben "yerelleştirdim"
+   diyecektim. Bu, dün adını koyduğum tuzağın (*"bir kelime, iki geçiş"*)
+   **düzeltme tarafındaki** hâli: aynı körlük okurken yanıltıyor, yazarken
+   yarım bıraktırıyor.
+
+**Kanıt:** kuralı yedi yerden bozdum, **yedisinde de kırmızı.**
+**158 nöbet yeşil · build 309 TestFlight'a yüklendi.** İncelemedeki 272'ye
+dokunulmadı.
+
+**Sende bekleyen (beş kalem, değişmedi):** 🔴 grace metinlerini canlıya
+yazayım mı? · 🔴 abonelik manşeti "Kademe ne verir" — veto? · 18.9'un son
+kanıtı · SIWA anahtar tazeleme · 20.15 araç kapısı.
+
 ## OYUN "HIZ SATIYORUM" DİYORDU — ARTIK NE VERDİĞİNİ SÖYLÜYOR (2026-09-07, build 308)
 
 **Kalem:** 3.12 — abonelik ve paket metinleri. Anayasanın iki demir kuralı
