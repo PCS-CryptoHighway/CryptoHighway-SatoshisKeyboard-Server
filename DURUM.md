@@ -78,11 +78,21 @@ Nöbet kapsamı ELLE yazmıyor, DESENDEN türetiyor: dengeli parantezle gövde o
 NUMUNESİ** ile kendi körlüğünü sınar · ve **kapsamını İLAN EDER** (`src/` +
 `scripts/`, `_bayat` muaf). Kapsamını ilan etmeyen nöbet, uyardığı hataya düşer.
 
-### 🔴 motor:scripts-tsc-kapsam-disi → AÇIK
+### ✅ motor:scripts-tsc-kapsam-disi → KAPANDI (aynı turda, ertelenmeden)
 Sabahki imza değişikliği `scripts/` altında **5 dosyayı derlenmez** yaptı ve
-**kimse görmedi** — `typecheck:scripts` varsayılan kapıda KOŞMUYOR. Beşi de bu
-turda elle bulunup düzeltildi ama **kapı otomatikleşmedi**; sonraki imza
-değişikliğinde aynı sessiz kırık tekrar olur.
+**kimse görmedi** — `typecheck:scripts` varsayılan kapıda koşmuyordu.
+⚠ **EN ACI AYRINTI:** `tsconfig.scripts.json` 2026-08-24'te yazılmış ve KENDİ
+BAŞLIĞINDA şunu söylüyor — *"Kapı yoktu değil; kapı VARDI (tsc) ve bu dizinde
+KOŞTURULMUYORDU."* Bugün TAM AYNI ŞEY oldu. Ders bir **yorumda** duruyordu
+([[feedback_hatirlamak_mekanizma_degil]]).
+⇒ `pre-push`e **ÜÇÜNCÜ KAPI**: yapılandırma yoksa RED · **VAKUM** sayacı
+(`include` daralırsa tsc sıfır dosya yükler ve çıkış 0 verir) · hangi AĞACIN
+kırmızı olduğu AYRI basılır. Ölçüm **566 src/ + 97 scripts/, 14 s** (bütçe
+30→40, +4 s ölçüldü). **MP1-MP4 4/4.**
+⚠ **CANLILIK SINIRI:** `.git/hooks/pre-push` bir symlink ve **ana klasörün**
+kopyasına işaret ediyor — bu worktree'den atılan push'lar hâlâ eski kancayı
+koşturur; üçüncü kapı commit ana klasöre indiğinde canlı olur
+([[feedback_canlida_kurulu_calisti_degil]]: "kurulu" ile "koştu" ayrı yazılır).
 
 ### motor:store-kirmizisi-a-b — kırmızı BENDEN DEĞİL (iddia etmeden ÖNCE ölçüldü)
 2 süit / 11 test kırmızı ve değiştirdiğim `matching.engine` tam o yolun üstünde.

@@ -105,15 +105,73 @@ fi
 node --max-old-space-size=4096 "$TSC" --noEmit
 KOD=$?
 
+# ── 🔴 ÜÇÜNCÜ KAPI — `scripts/` AĞACI (2026-09-07'de eklendi) ──────────────
+# NİYE: `tsconfig.scripts.json` 2026-08-24'te YAZILDI ve kendi başlığında şunu
+# söylüyor: *"Kapı yoktu değil — kapı VARDI (tsc) ve bu dizinde
+# KOŞTURULMUYORDU."* Bugün AYNI ŞEY TEKRAR OLDU: yapılandırma vardı ama onu
+# koşturan bir kanca yoktu. Sabah `addUserItemByCode`in imzası değişti ve
+# `scripts/` altındaki BEŞ dosya derlenmez hâle geldi — kimse görmedi, çünkü
+# `npm run typecheck:scripts`i elle yazan olmadı.
+#
+# ⇒ Ders ikinci kez ısırdıysa ilk çözüm bir YORUMDU
+#   ([[feedback_hatirlamak_mekanizma_degil]]). Yorum artık bir KAPI.
+# Ölçülen süre: 4s (kök geçişin üstüne; bütçe aşağıda buna göre).
+SCFG="$KOK/tsconfig.scripts.json"
+if [ ! -f "$SCFG" ]; then
+  echo "🔴 PRE-PUSH REDDETTİ — tsconfig.scripts.json YOK."
+  echo "   Bu bir tip hatası değil, kapının KENDİSİNİN kaybolmasıdır:"
+  echo "   dosya silinirse üçüncü kapı sessizce hiçbir şey denetlemez."
+  exit 1
+fi
+
+# VAKUM: `scripts/` ağacı gerçekten programa girdi mi. `include` bir gün
+# daralırsa tsc SIFIR script yükler ve çıkış 0 verir — o yeşil "hata yok"
+# değil "hiç bakılmadı" demektir ([[feedback_vakum_basari]]).
+# NOT: 40 bir KAPSAM hedefi değil VAKUM tabanıdır (bugün 85+).
+SPROGRAM="$(mktemp "${TMPDIR:-/tmp}/chw-prepush-scripts.XXXXXX")" || {
+  echo "🔴 PRE-PUSH VAKUM: geçici dosya açılamadı (scripts kapısı)."
+  exit 1
+}
+node --max-old-space-size=4096 "$TSC" -p "$SCFG" --noEmit --listFilesOnly \
+  > "$SPROGRAM" 2>&1
+SLISTE_KOD=$?
+if [ $SLISTE_KOD -ne 0 ]; then
+  cat "$SPROGRAM"
+  rm -f "$SPROGRAM"
+  echo
+  echo "🔴 PRE-PUSH REDDETTİ — scripts tsc programı KURULAMADI (çıkış $SLISTE_KOD)."
+  exit $SLISTE_KOD
+fi
+SKAPSANAN=$(grep -cF -- "$KOK/scripts/" "$SPROGRAM")
+rm -f "$SPROGRAM"
+if [ "${SKAPSANAN:-0}" -lt 40 ]; then
+  echo "🔴 PRE-PUSH VAKUM: scripts programı yalnız ${SKAPSANAN:-0} dosya"
+  echo "   yükledi (taban 40). Denetim BOŞA koşuyor; tsconfig.scripts.json'a bak."
+  exit 1
+fi
+
+node --max-old-space-size=4096 "$TSC" -p "$SCFG" --noEmit
+SKOD=$?
+# Hangi kapının düştüğü KAYBOLMAZ: iki kod ayrı okunur, sonra birleşir
+# ([[feedback_kapi_kanit_imha]] — kapı düşünce SEBEP basar).
+if [ $KOD -eq 0 ] && [ $SKOD -ne 0 ]; then
+  echo
+  echo "🔴 KIRMIZI: scripts/ AĞACINDA (src/ temiz)."
+  echo "   Tam bu sınıf bugün sessizce kaçtı: imza değişti, 5 script derlenmez"
+  echo "   oldu ve hiçbir kapı bakmıyordu."
+fi
+[ $KOD -eq 0 ] && KOD=$SKOD
+
 # ── SÜRE BÜTÇESİ, İDDİA DEĞİL ÖLÇÜM olarak basılır.
 # Bütçe bir sayı olarak durur; geçilirse kancanın KENDİSİ söyler. Bu kapı iki
 # tsc geçişi yapıyor (biri program listesi, biri tip denetimi), o yüzden süre
 # tek geçişin iki katına yakındır — ölçülen 6-10s.
-BUTCE=30
+# (2026-09-07: üçüncü kapı eklendi, ölçülen +4s ⇒ bütçe 30 → 40.)
+BUTCE=40
 
 echo
 if [ $KOD -eq 0 ]; then
-  echo "✅ PRE-PUSH GEÇTİ — ${KAPSANAN} src/ dosyası tip-denetlendi, ${SECONDS}s (bütçe ${BUTCE}s)."
+  echo "✅ PRE-PUSH GEÇTİ — ${KAPSANAN} src/ + ${SKAPSANAN} scripts/ dosyası tip-denetlendi, ${SECONDS}s (bütçe ${BUTCE}s)."
   if [ "$SECONDS" -gt "$BUTCE" ]; then
     echo "   ⚠ BÜTÇE AŞILDI. Düzeltilecek olan kapının KENDİSİDİR:"
     echo "     yavaş kapı, atlanan kapıya dönüşür."
