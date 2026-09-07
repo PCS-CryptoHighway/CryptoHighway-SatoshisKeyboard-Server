@@ -32,6 +32,61 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **mandal zorlar oldu · bir KARAR AYRIŞMASI bulundu**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+→ **PK-doktrin-19**'un BAŞLANGIÇ NOKTASI aşağıdaki ayrışmadır (hükümde yazılı).
+🔑 READER'DA: Apple durum sorusu (`RUNBOOK` 0) · koç sesi · 25 ekran çevirisi ·
+geçmiş grant satırlarının damgalanması (prod veri yazımı).
+
+### 🔴 Uyaran ama zorlamayan bir mandal, mandal değildir (iOS `93c1b0a5`)
+
+`buton_merdiveni_guard` YEŞİL koşuyor ama alt satırda
+*"⚠ TABAN GEVŞEDİ — düzelmiş 4 dosya listeden çıkarılmalı"* basıyordu — ve bu
+bir UYARIYDI, çıkış 0'dı. Dört dosya düzelmişti, taban 80'de duruyordu,
+**kazanç kilitlenmemişti**; gerileme o dört dosyaya sessizce dönebilirdi.
+⇒ İki parça: taban **80 → 76** (kazanç kilitli) + **gevşeme artık KIRMIZI**.
+Kural zaten yazılıydı (`kanonik_ad_taban.txt`): *"düşerse AYNI COMMIT'te
+güncellenir — kirli ağaçta alınan kilit sahte olur."* Kural vardı, bu nöbet
+onu uygulamıyordu.
+
+**MB1-MB4 4/4 KIRMIZI** — ve MB4 **ÜÇ KEZ** yeşil kaldı, üçü de aynı dersin
+bir katı: (a) mutasyon o dala hiç ulaşmıyordu · (b) ikinci hâli de ulaşmıyordu
+· (c) üçüncüsü ulaştı ama dosyadaki İKİ `.buttonStyle(`tan yalnız birini
+söküyordu ("bir jeton, iki geçiş"). Sıfırıncı soruyu sorup SAYMASAYDIM
+dördüncü kez de tahmin edecektim. Koşucuya "hepsini değiştir" kipi eklendi.
+
+### 🔴 PK-doktrin-19 — ÖLÇÜM BİR KARAR AYRIŞMASI BULDU
+
+Kalemin zımni şikâyeti (*kimlik parçaları düşebiliyor/satılabiliyor*)
+**KASITLIDIR**: `project_doktrin_karakterleri` (Reader direktifi 2026-08-11)
+*"MEVCUT DOKTRİNLER (BUSHIDO/TEMPEST/TETSU) → KOSTÜM, satılabilir"* diyor.
+`resolveTieredDrop`un tüm aktif non-consumable'dan seçmesi ve `:158`in
+`ensureTradePairForItem` ile otomatik çift açması bu kararla UYUMLU.
+
+**GERÇEK AYRIŞMA:** `leaderboard.service.ts:33 IDENTITY_SETS` hâlâ o KOSTÜM
+setlerine sahip olana `identityTitle` veriyor — yani sıralamada gösterilen bir
+**KİMLİK UNVANI satın alınabilir bir kostüm setinden doğuyor.** Aynı karar
+*"doktrin karakteri KAZANILIR, asla satılmaz, AYRI SLOTTA"* diyor ve **o slot
+HENÜZ YOK**. Kod, kararın ÖNCESİNDEN kalma.
+
+⇒ **YARIM KAPATILMADI ve sebebi yazılı:** unvanı şimdi kostümden almak, o
+setleri toplamış oyuncuyu karakter slotu inene kadar UNVANSIZ bırakırdı —
+düzeltme diye sessiz kayıp üretmek. Doğru sıra: önce ayrı slot (efor L,
+mimari + migration), sonra unvanın oraya taşınması.
+
+### İki kalem BAYAT (ikisi de `var_mi.py` ile)
+**PK-gorsel-07** — `CustomButton:79 .buttonStyle(LFAPressStyle())` VAR; nöbet
+merdiveni de ölçüyor (birincil 0.92 < ikincil 0.95).
+**PK-gorsel-05** — `rdl_alert_guard` VAR ve mandallı: kalem 17 diyordu, bugün
+**15** (muaf 2 · serbest 13 = taban 13); `confirmationDialog`un 7 isabeti
+mandal DIŞI ve bu kasıtlı.
+
+### Kapılar
+`iOS 168/168` · `build borcu YOK + sıra tamam (314)` · `defter temiz — hüküm 47`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · 🔴 **NAKİT→GOLD RAYI KAPANDI**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

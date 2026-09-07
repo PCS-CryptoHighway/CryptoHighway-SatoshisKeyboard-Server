@@ -5,6 +5,55 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · Uyaran ama zorlamayan bir kapı, kapı değildir
+
+### Küçük ama sinsi
+
+Buton nöbeti yeşil koşuyordu — ama alt satırda şunu yazıyordu:
+*"TABAN GEVŞEDİ — düzelmiş 4 dosya listeden çıkarılmalı."*
+
+Yani dört ekran düzelmişti, sayaç hâlâ eski sayıda duruyordu ve **kazanç
+kilitlenmemişti.** Üstelik bu bir *uyarı*ydı — kapı yine "temiz" diyordu. O
+dört dosya sessizce eski hâline dönebilirdi ve kimse fark etmezdi.
+
+İkisini birden düzelttim: dördü listeden çıktı (**80 → 76**) ve **gevşeme
+artık kırmızı yanıyor**. Kuralın kendisi zaten bir başka dosyada yazılıymış:
+*"düşerse aynı commit'te güncellenir — kirli ağaçta alınan kilit sahte olur."*
+
+### Ve bir mutasyon ÜÇ KEZ yeşil kaldı
+
+Bunu yazıyorum çünkü aynı dersin üç ayrı katıydı:
+1. Kuralı sınadığımı sandığım şey **o yola hiç uğramıyordu**.
+2. İkinci denemem de uğramıyordu.
+3. Üçüncüsü uğradı ama dosyadaki **iki işaretten yalnız birini** siliyordu;
+   öteki jetonu ayakta tutuyordu.
+
+Dördüncüde sordum: *"bu mutasyon gerçekten bir ihlal üretiyor mu?"* — ve
+dosyayı saydım. İki tane varmış.
+
+### Bir kararınızla kodun ayrıştığını buldum
+
+Şunu ölçtüm: sıralamada gösterilen **kimlik unvanı**, satın alınabilir bir
+kostüm setine sahip olmaktan doğuyor.
+
+Ama senin 11 Ağustos direktifin şöyle diyor: *"mevcut doktrinler (BUSHIDO /
+TEMPEST / TETSU) → KOSTÜM, satılabilir"* ve *"doktrin karakteri KAZANILIR,
+asla satılmaz, AYRI SLOTTA."*
+
+Yani kostümlerin satılması **doğru** — ama o kostümlerden **unvan** çıkması,
+kararın öncesinden kalma. Ayrı slot henüz yok.
+
+**Yarım kapatmadım** ve sebebi şu: unvanı şimdi kostümden alsam, o setleri
+toplamış oyuncu karakter slotu inene kadar **unvansız kalırdı**. Sessiz kayıp
+üretmek düzeltme değildir. Doğru sıra: önce slot, sonra unvanın taşınması.
+
+### İki kalem daha bayat
+
+Butonun basılı hâli ve markasız uyarı kutuları — ikisinin de düzeltmesi ve
+mandalı zaten var (uyarı sayısı 17'den 15'e inmiş ve azalmaya kilitli).
+
+---
+
 ## 2026-09-07 · 🔴 Nakit → Gold rayı AÇIKMIŞ
 
 Bugünün en pahalı bulgusu bu.
