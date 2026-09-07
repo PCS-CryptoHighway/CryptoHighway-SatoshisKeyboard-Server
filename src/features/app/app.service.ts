@@ -4,6 +4,7 @@ import { ErrorCode, HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import { validate } from '../../utils/validate';
 import { createAppInfoCommandSchema, updateAppInfoCommandSchema } from './app.schema';
+import { surumAyristirilabilir } from './semver';
 import { Platform } from '@prisma/client';
 import { ensurePermission } from '../../core/services/permission.service';
 
@@ -106,6 +107,23 @@ export const getAppInfoByPlatform = async (platform: Platform) => {
         undefined,
         ErrorCode.ENTITY_NOT_FOUND,
       );
+    }
+
+    // 🔴 OKUMA YOLU ALARMI — yazma kapısı GEÇMİŞ satırı düzeltmez.
+    // Doğrulama bugün kuruldu; DB'de dünden kalmış ayrıştırılamaz bir
+    // `minVersion` hâlâ olabilir ve o satır zorla-güncelleme kolunu ÖLDÜRÜR
+    // (istemci FAIL-OPEN'dır: anlamadığı değerde kapıyı açık bırakır).
+    // Böyle bir satır yalnız İHTİYAÇ DUYULDUĞU GÜN fark edilirdi — bozuk
+    // build zaten sahadayken. Bu satır onu BUGÜN görünür yapar.
+    // ⚠ FIRLATMAZ: her istemci açılışta bu ucu çağırıyor; burada atılan bir
+    //   hata kolu kurtarmaz, oyunu kapatır. Alarm operatörün gözü içindir.
+    if (!surumAyristirilabilir(result.minVersion)) {
+      logger.error('appInfo.minVersion.olu', {
+        platform: result.platform,
+        // Sürüm dizesi gizli değil ve tam olarak SORUNUN KENDİSİ — kesilmez.
+        minVersion: result.minVersion,
+        etki: 'zorla-guncelleme kolu OLU: istemci bu degeri ayristiramaz (fail-open)',
+      });
     }
 
     logger.info('appInfo.getByPlatform.success', { id: result.id, platform: result.platform });

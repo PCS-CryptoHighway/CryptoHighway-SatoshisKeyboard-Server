@@ -15,6 +15,9 @@ teknik olarak geri döner — yalnız bu kez suçlu bir script olur.
   K4 BAĞ CIRCIRI `indekse bağlı` oranı düşemez (`defter-circir.json` mandalı).
   K5 DENGE       oyuncu-görünür / atölye oranı — atölyeye kaçış ölçülür.
   K6 VAKUM       kural kümelerinin kendisi boşaltılmış mı; ve defter boş mu.
+  K7 YETİM HÜKÜM her hüküm bir kaleme ÇARPMIŞ mı — çarpmayan karar
+                 KAYBOLMUŞ karardır (eskiden `continue` ile sessizce
+                 düşüyordu ve yorumu bunu meşru gösteriyordu).
                  **Boş kümede her iddia doğrudur** ([[feedback_vakum_basari]]).
 
 ═══ NİYE K6 VAR ════════════════════════════════════════════════════════════
@@ -30,6 +33,9 @@ MUTASYON KANITI (`defter_kapisi_mutasyon.py`):
   MD4 bağ cırcırı düşürülür                → 🔴 K4
   MD5 kural kümesi boşaltılır (dedektör)   → 🔴 K6  ← vakum
   MD6 defter tamamen boşaltılır            → 🔴 K6
+  MD7 hükme uydurma bir kimlik yazılır     → 🔴 K7
+  MD7b hükme uydurma `motor:` kimlik        → ✅ (meşru: motor kendi işini yazar)
+  MD8 `MOTOR_ONEKI` boşaltılır (herkes muaf)→ 🔴 K4 MUAFİYET SIZDI + ŞİŞTİ
 """
 import argparse, json, os, subprocess, sys
 from collections import Counter
@@ -40,6 +46,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 PLANS = Path(os.environ.get("PLANS_DIR", Path.home() / ".claude/plans"))
 DEFTER = PLANS / "is-defteri.jsonl"
 CIRCIR = PLANS / "defter-circir.json"
+HUKUMLER = PLANS / "defter-hukumleri.jsonl"
+# Motorun KENDİ kaleminin tek meşru öneki (bkz. defter_kur.MOTOR_ONEKI).
+MOTOR_ONEKI = "motor:"
 
 DURUMLAR = {"ACIK", "YAPILDI", "PARK-READER", "PARK-PROD", "PARK-ARAC",
             "YAPILMAYACAK", "YINELENEN"}
@@ -114,8 +123,36 @@ def main():
 
     # ── K4/K5 · CIRCIRLAR ─────────────────────────────────────────────────
     isler = [k for k in kayitlar if k["tur"] == "is" and k["durum"] != "YINELENEN"]
-    bagli = sum(1 for k in isler if k.get("indeks"))
-    oran_bag = bagli / max(1, len(isler))
+    # 🔴 MUAFİYET, VE KAPSAMI TEK BİR ÖNEKTİR — dosyaya, dizine, TİPE değil.
+    # `motor:` kalemleri motorun KENDİ işidir; kaynakları bu defterin kendisidir
+    # ve indekste karşılıkları YOKTUR (olamaz da). Bağ oranının paydasında
+    # durmaları cırcırı motoru KENDİ kaydını tuttuğu için cezalandırır hâle
+    # getirirdi — ilk `motor:` satırı yazıldığı an kapı kırmızı yandı.
+    # ⚠ Muafiyet SAYILIR ve BASILIR: sessizce büyüyemez
+    # ([[feedback_muhur_kapsami_tiptir]] — kimsenin vermediği af).
+    motor = [k for k in isler if k["id"].startswith(MOTOR_ONEKI)]
+    olculen = [k for k in isler if not k["id"].startswith(MOTOR_ONEKI)]
+    bagli = sum(1 for k in olculen if k.get("indeks"))
+    oran_bag = bagli / max(1, len(olculen))
+    # Muaf kalem indekse bağlıysa muafiyet YANLIŞ kuruldu — sessiz geçmez.
+    kacak = [k["id"] for k in motor if k.get("indeks")]
+    if kacak:
+        hata.append(f"K4 MUAFİYET: {len(kacak)} `motor:` kalemi indekse BAĞLI "
+                    f"→ {kacak[:3]}; muafiyet gereksiz ve payda yanlış daralıyor")
+    # 🔴 MUAFİYET KENDİNİ SINAR — bir muafiyetin en tehlikeli hâli SESSİZCE
+    # BÜYÜMESİDİR. İki kilit: (a) muaf kalemin kaynağı hüküm defteri OLMALI,
+    # (b) muafiyet iş kaleminin %1'ini geçemez. Öneki "" yapan bir düzenleme
+    # her kalemi affederdi ve cırcır anlamsızlaşırdı — o düzenleme artık
+    # ikisine birden çarpar ([[feedback_muhur_kapsami_tiptir]]).
+    yabanci = [k["id"] for k in motor if not (k.get("kaynak") or "").startswith(HUKUMLER.name)]
+    if yabanci:
+        hata.append(f"K4 MUAFİYET SIZDI: {len(yabanci)} muaf kalemin kaynağı "
+                    f"{HUKUMLER.name} DEĞİL → {yabanci[:3]} "
+                    "(önek genişletilmiş olabilir — muafiyet af değildir)")
+    if len(motor) > max(5, len(isler) // 100):
+        hata.append(f"K4 MUAFİYET ŞİŞTİ: {len(motor)} muaf kalem, "
+                    f"{len(isler)} iş kaleminin %1'ini aşıyor — bu bir muafiyet "
+                    "değil bir AF")
     oyun = sum(1 for k in isler
                if k.get("sinif") in {"gorsel", "dil", "doktrin", "ekonomi"})
     atolye = sum(1 for k in isler if k.get("sinif") in {"surec", "teknik"})
@@ -144,16 +181,42 @@ def main():
             hata.append(f"K5 DENGE: oyuncu-görünür oranı {oran_denge:.4f} < "
                         f"taban {taban['denge']:.4f} — atölyeye kayış")
 
+    # ── K7 · YETİM HÜKÜM (kaybolmuş karar) ────────────────────────────────
+    # 🔴 Bu kapı BUGÜN doğdu ve ilk kurbanı BENİM hükmümdü: `surec:hayalet-suzgeci`
+    # diye yazdım, defterde hiçbir şeye çarpmadı, `hukumleri_uygula` onu
+    # `continue` ile attı ve yorumu "bayat hüküm … sessiz geçilir" diyordu.
+    # Yani ölçüm yapılmış, gerekçe yazılmış, kalem AÇIK kalmıştı — ve bir
+    # sonraki tur onu yeniden getirecekti. Motor kendi hayalet işini üretiyordu.
+    kimlikler = {k["id"] for k in kayitlar}
+    yetim = []
+    if HUKUMLER.exists():
+        for l in HUKUMLER.read_text(encoding="utf-8").splitlines():
+            if not l.strip():
+                continue
+            hid = json.loads(l).get("id") or ""
+            if hid not in kimlikler:
+                yetim.append(hid)
+    if yetim:
+        hata.append(f"K7 YETİM HÜKÜM: {len(set(yetim))} karar hiçbir kaleme "
+                    f"çarpmıyor → {sorted(set(yetim))[:5]} "
+                    "(yazım hatası mı, yoksa `motor:` öneki mi eksik?)")
+    # VAKUM: hüküm dosyası hiç okunmadıysa K7 boş kümede "temiz" der.
+    elif not HUKUMLER.exists():
+        hata.append(f"K7 VAKUM: hüküm dosyası YOK ({HUKUMLER}) — bu kapı KÖR koştu")
+
     if hata:
         print(f"🔴 DEFTER KAPISI — {len(hata)} KUSUR")
         for h in hata:
             print(f"   · {h}")
         return 1
 
+    n_h = sum(1 for l in HUKUMLER.read_text(encoding="utf-8").splitlines() if l.strip())
     print(f"✅ DEFTER KAPISI TEMİZ — {len(kayitlar)} kayıt · 12/12 kaynak · "
-          f"sözlük kapalı (7 durum)")
-    print(f"   bağ {oran_bag:.3f} ({bagli}/{len(isler)}) · "
+          f"sözlük kapalı (7 durum) · {n_h} hüküm, YETİM 0")
+    print(f"   bağ {oran_bag:.3f} ({bagli}/{len(olculen)}) · "
           f"denge {oran_denge:.3f} (oyun {oyun} / atölye {atolye})")
+    print(f"   muaf `{MOTOR_ONEKI}` kalemi: {len(motor)}  "
+          "(motorun kendi işi — indekse bağlanamaz, payda DIŞI)")
     return 0
 
 

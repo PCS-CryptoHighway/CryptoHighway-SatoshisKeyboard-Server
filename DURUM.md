@@ -32,6 +32,68 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **zorla-güncelleme kolu ÖLÜ DOĞUYORDU · motorun İKİ hafıza kaybı**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(ucuz tur için `--bayat`: 49 hayalet-şüphelisi TOPLU doğrulanır)
+🔑 READER'DA: Apple durum sorusu (`RUNBOOK` 0) · koç sesi · 25 ekran çevirisi ·
+geçmiş grant satırlarının damgalanması (prod veri yazımı).
+
+### 🔴 PK-guvenlik-02 — İKİ YARI: iOS BAYAT, SUNUCU BUGÜN KAPANDI
+
+iOS zinciri VAR ve nöbetli (`min_version_zinciri_guard.py` → *"✅ ZİNCİRİ BAĞLI
+· 3 dosya · SemanticVersion swiftc ile DERLENDİ, 12 vaka koştu · kontrol örneği
+KIRMIZI verdi"*). **Ama ölçüm sunucuda AÇIK bir sessiz kayıp buldu:**
+
+    iOS  SemanticVersion → KASTEN FAIL-OPEN (ayrıştıramadığı değerde kapı AÇIK;
+         yanlış tetiklenen zorla-güncelleme hiç tetiklenmeyenden pahalıdır)
+    sunucu  z.string().min(1) → HER ŞEYİ kabul ediyordu
+    ⇒ PUT /app-info/IOS {minVersion:'1.2.3-beta'} → 200 OK · iOS → nil
+      KOL KURULU GÖRÜNÜR, ÖLÜDÜR — ve yalnız İHTİYAÇ DUYULDUĞU GÜN, bozuk
+      build zaten sahadayken fark edilirdi.
+
+⇒ `semver.ts` **sunucu iOS'un ALT KÜMESİDİR** (kabul ettiğimiz her dizeyi iOS
+ayrıştırır; tersi DEĞİL — ters yön kolu sessizce öldürür). Üç yazma yolu
+(4 şema · seed literalleri) + **BİR OKUMA YOLU**: `appInfo.minVersion.olu`
+alarmı, çünkü yazma kapısı DÜNDEN KALMIŞ ölü satırı düzeltmez
+([[feedback_canlida_kurulu_calisti_degil]]). Alarm **FIRLATMAZ** — her istemci
+açılışta bu ucu çağırıyor; burada atılan hata kolu kurtarmaz, oyunu kapatır.
+
+**10/10 yeşil · MV1-MV8 8/8 KIRMIZI** (MV3/MV4 4'er isabet). §5 ikiz nöbeti
+Swift KAYNAĞINI okuyor (`parcalar.count <= 3` · `n >= 0` · `!raw.isEmpty` ·
+`omittingEmptySubsequences: false`) — iOS kuralı değişirse süit kırılır.
+§2b bir mutasyon YEŞİL geçirince genişletildi: yalnız `*CommandSchema`ları
+ölçüyordu, **HTTP gövdesi — asıl saldırı yüzeyi — sınavsızdı.**
+
+### 🔴 MOTORUN İKİ SESSİZ KAYBI (ikisi de bugün ölçüldü)
+
+**(1) HAYALET İŞ %62.** 47 hükmün dağılımı: **21 BAYAT** · 13 gerçek iş · 11
+ölçülüp açık. Sinyal ELİMDEYDİ (`bayat_avi.py`), `sirada.py` onu HİÇ
+OKUMUYORDU. ⇒ çözücü İÇE AKTARILDI (kopya yok), merdivene 4. basamak girdi
+(hayalet ARKAYA), `--bayat` kipi 49 şüpheliyi toplu getiriyor. Sınırı KODDA:
+hüküm değil SIRALAMA sinyali · kalem gizlenmez · ağırlık merdiveni ÜSTTE (S6) ·
+**yol adı yoksa şüpheli sayılmaz (S2)** çünkü ÖLÇEMEMEK ≠ BİTMİŞ.
+Ek: `defter_kur.py` `kapi` alanını düşürüyordu — süzgecin okuyacağı veri
+deftere HİÇ girmemişti. **6/6 sınav · MS1-MS6 6/6 KIRMIZI.**
+
+**(2) YETİM HÜKÜM — ve kapı ilk BENİ yakaladı.** `hukumleri_uygula`
+eşleşmeyen hükmü `continue` ile atıyordu ve **yorumu bunu meşru gösteriyordu**
+(*"bayat hüküm … sessiz geçilir"*). Aynı `continue` İKİ olayı yutuyordu:
+kaynağı düşmüş kalem (zararsız) ve **HİÇ eşleşmemiş kimlik = KAYBOLMUŞ KARAR**.
+İkincisinde ölçüm yapılır, gerekçe yazılır, kapı "temiz" der, kalem AÇIK kalır
+ve bir sonraki tur onu YENİDEN getirir — motor kendi hayalet işini üretir.
+⇒ `motor:` öneki (ağırlık **5 = ALET SABİT**, atölye kalemi oyuncunun kaleminin
+önüne geçemez) + rapor satırı + **K7 kapısı**. Muafiyet kendini de sınar:
+muaf kalemin kaynağı hüküm defteri olmalı ve %1'i aşamaz.
+**MD7 🔴 yakaladı · MD7b ✅ kontrol örneği meşru geçti (kör alarm değil) ·
+MD8 🔴 (önek boşaltılınca MUAFİYET SIZDI+ŞİŞTİ).**
+
+### Kapılar
+`min-version 10/10` · `tsc temiz` · `defter 10598 kayıt · 50 hüküm · YETİM 0` ·
+`sirada_test 6/6` · `min_version_zinciri_guard ✅`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **mandal zorlar oldu · bir KARAR AYRIŞMASI bulundu**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

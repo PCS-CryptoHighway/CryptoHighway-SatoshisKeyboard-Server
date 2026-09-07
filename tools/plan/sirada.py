@@ -47,6 +47,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from indeks_kapisi import oku_indeks
+# 🔴 HAYALET İŞ SÜZGECİ — `bayat_avi`nin yol çözücüsü İÇE AKTARILIR, kopyalanmaz.
+from bayat_avi import diskte, yorumsuz_yollar
 
 PLANS = Path(os.environ.get("PLANS_DIR", Path.home() / ".claude/plans"))
 DEFTER = PLANS / "is-defteri.jsonl"
@@ -83,6 +85,29 @@ def siddet_sira(v):
     return 8
 
 
+def bayat_supheli(k) -> bool:
+    """Kalemin ADIYLA andığı dosyaların HEPSİ diskte mi — yani iş ZATEN inmiş mi?
+
+    🔴 NİYE VAR — ÖLÇÜLDÜ (2026-09-07): `defter-hukumleri.jsonl`deki 34
+    kapanışın **21'i BAYATTI** — yani **%62'si hayalet işti.** Motor her tur
+    ölçüm yapıp "bu zaten yapılmış" diye kapatıyordu; gerçek iş turların
+    üçte birinden azını alıyordu.
+
+    `bayat_avi.py` bunu ZATEN ölçüyordu (165 açık PK'nın %34'ü bayat-şüphesi)
+    ama `sirada.py` onu HİÇ okumuyordu — iki alet aynı defteri paylaşmıyordu.
+    Bu fonksiyon o boşluğu kapatır ve çözücüyü İÇE AKTARIR (ikinci kopya YOK).
+
+    ⚠ Bu bir HÜKÜM DEĞİL bir SIRALAMA SİNYALİDİR. "Adı geçen nöbet diskte var"
+    o nöbetin kuralı ölçtüğü anlamına gelmez ([[feedback_arac_kapsami]]);
+    kalem GİZLENMEZ, yalnız temiz kalemlerin ARKASINA düşer ve `--bayat` kipiyle
+    toplu doğrulanır. Bugün 21 kez elle yaptığım şey artık toplu yapılabilir.
+    """
+    yollar = yorumsuz_yollar(k.get("kapi") or "")
+    if not yollar:
+        return False           # yol adı yoksa ölçülemez — şüpheli SAYILMAZ
+    return all(diskte(y) for y in yollar)
+
+
 def maliyet_sinifi(k):
     """Her kalem tam RİTİM'i hak etmiyor — bir dize çevirisi ile bir para
     yolu aynı bedeli ödememeli. Sınıf AĞIRLIKTAN türetilir, elle yazılmaz.
@@ -116,14 +141,20 @@ def anahtar(k):
     #   Gizlenmez, ertelenmez, sırasını KAYBETMEZ — yalnız ölçülmemiş olan
     #   önce görülür. Ağırlık merdiveni bu basamağın ÜSTÜNDE kalır.
     hukumlu = 1 if k.get("_hukum") else 0
+    # 🔴 HAYALET İŞ ARKAYA (2026-09-07). Ölçüldü: 34 kapanışın 21'i BAYATTI —
+    # kapatılanların **%62'si** zaten yapılmış işti ve her biri bir TUR yedi.
+    # Adıyla andığı dosyaların HEPSİ diskteyse kalem büyük olasılıkla inmiştir;
+    # GİZLENMEZ, yalnız temiz kalemlerin arkasına düşer (`--bayat` ile toplu
+    # doğrulanır). Ağırlık merdiveni bu basamağın ÜSTÜNDE kalır.
     return (
         k["agirlik"] if k["agirlik"] is not None else 99,   # 1 · merdiven
         0 if k.get("sinif") in PARA_SINIFLARI else 1,       # 2 · paraya yakınlık
         kanit_borcu,                                        # 3 · kanıt borcu
-        hukumlu,                                            # 4 · ölçülmemiş önce
-        siddet_sira(k.get("siddet")),                       # 5 · şiddet
-        KAYNAK_SIRA.get(on, 20),                            # 6 · kaynak
-        k["id"],                                            # 7 · determinizm
+        1 if bayat_supheli(k) else 0,                       # 4 · hayalet iş arkaya
+        hukumlu,                                            # 5 · ölçülmemiş önce
+        siddet_sira(k.get("siddet")),                       # 6 · şiddet
+        KAYNAK_SIRA.get(on, 20),                            # 7 · kaynak
+        k["id"],                                            # 8 · determinizm
     )
 
 
@@ -177,6 +208,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--demet", type=int, default=1, help="kaç kalem (P6 hız)")
     ap.add_argument("--neden", action="store_true", help="gerekçeyi bas")
+    ap.add_argument("--bayat", action="store_true",
+                    help="YALNIZ hayalet-şüphelileri getir (ucuz toplu doğrulama turu)")
     a = ap.parse_args()
 
     kayitlar = oku()
@@ -192,6 +225,26 @@ def main():
             faz_bitti[r["faz"]] += 1
     for f in faz_toplam:
         faz_bitti.setdefault(f, 0)
+
+    if a.bayat:
+        # 🔴 UCUZ TUR — bu kalemler büyük olasılıkla ZATEN inmiş.
+        # Ölçüldü (2026-09-07, 47 hüküm): kapanan kalemlerin %62'si HAYALET İŞTİ.
+        # Tek tek sıraya sokup tam RİTİM koşmak yerine TOPLU doğrulanır.
+        # ⚠ "Adı geçen dosya diskte VAR" bir HÜKÜM DEĞİLDİR: o dosyanın
+        #   kuralı kalemin ölçtüğü şeyi ölçtüğü ayrıca doğrulanır
+        #   ([[feedback_arac_kapsami]] — aracın kapsamı varlığından ayrıdır).
+        acik = [k for k in kayitlar
+                if k["tur"] == "is" and k["durum"] == "ACIK" and bayat_supheli(k)]
+        acik.sort(key=anahtar)
+        secim = acik[: a.demet]
+        print(f"═══ HAYALET ŞÜPHELİSİ — {len(acik)} kalem, ilk {len(secim)} ═══")
+        for i, k in enumerate(secim, 1):
+            print(f"\n{i}. [{k['id']}]  {maliyet_sinifi(k)}")
+            print(f"   {k['metin'][:150]}")
+            for y in yorumsuz_yollar(k.get("kapi") or "")[:4]:
+                print(f"     ✅ diskte: {y}")
+        print("\n⚠ 'Dosya var' hüküm değil — her biri ELLE doğrulanır.")
+        return 0
 
     secim, gerekce = sec(kayitlar, a.demet, altfaz_faz, faz_bitti)
     if not secim:

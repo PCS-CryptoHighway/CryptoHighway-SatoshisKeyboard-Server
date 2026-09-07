@@ -76,6 +76,44 @@ gelmezse ya da bir engel bildirilirse hızlandırma o zaman gündeme gelir.
 
 ---
 
+## 0b · 🔴 **AÇIK — TEST SUNUCUSUNU SIFIRLAMA İZNİ** (2026-09-07)
+
+### NE
+Testleri baştan sona koşan komut (`npm test`) ilk iş **test sunucusunu
+sıfırlıyor** — yani deneme veritabanını boşaltıp yeniden kuruyor. Bugün o
+adım **çalışmadı**: Prisma (veritabanı aracı) yeni bir kural koymuş ve
+"bunu bir yapay zekâ tek başına yapamaz, kullanıcı **açıkça** izin versin"
+diyor. Komut durdu, testler hiç başlamadı.
+
+### NİYE SENDE
+İzni **ben veremem** — aracın kendisi bunu yasaklıyor ve senin cümleni
+istiyor. Üç soruluk yetki testinin birincisi (*üçüncü kişinin rızası mı*)
+EVET veriyor: aracın koyduğu rıza kapısı.
+
+### NE SİLİNİYOR, NE SİLİNMİYOR — ölçtüm
+| | |
+|---|---|
+| Silinen | **yalnız `localhost:5432/chw-test-tmp`** — bu makinedeki test kutusu |
+| Ne işe yarıyor | testler her koşuda temiz bir kutu ister; içinde oyuncu verisi YOK |
+| CANLI sunucu | **DOKUNULMUYOR** — adres `localhost`, canlı `api.cryptohighway.app` |
+| Şimdi ne oluyor | testleri sıfırlamadan koşuyorum; bazı testler önceki koşudan kalan çöp yüzünden yanlış kırmızı verebiliyor |
+
+### ADIM ADIM
+Tek bir cümle yaz, o kadar:
+
+> **"Evet, test veritabanını sıfırlamana izin veriyorum."**
+
+### DOĞRULAMA
+İzin gelince `npm test` uçtan uca koşar ve sonunda tek satır basar:
+`Tests: N passed, N total`. O satırı sana getiririm.
+
+### BANA NE SÖYLE
+Ya izin cümlesini, ya da **"verme, sıfırlamadan koş"** — ikincisinde
+sıfırlamayan koşuyu kullanmaya devam eder ve kirli-kutu kaynaklı
+kırmızıları ayrıca işaretlerim.
+
+---
+
 ## 1 · `ASC_ISSUER_ID` — ✅ **2026-08-17'de YAPILDI**
 
 > The Reader ASC ekranının karesini gönderdi; anahtar `secrets/asc-auth.env`e

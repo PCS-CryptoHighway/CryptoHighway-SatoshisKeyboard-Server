@@ -177,9 +177,15 @@ def norm_durum(ham, kaynak_turu):
     return "ACIK"              # DAİMÎ dâhil: bitmeyen talep kapanmaz ama İŞTİR
 
 
+# Motorun KENDİ kalemlerinin tek meşru öneki. Bunun dışındaki her eşleşmeyen
+# hüküm kimliği bir YAZIM HATASIDIR ve kapı onu kırmızı yakar (K7).
+MOTOR_ONEKI = "motor:"
+
+
 def kayit(id_, kaynak, metin, **kw):
     r = {"id": id_, "kaynak": kaynak, "metin": (metin or "")[:400],
          "agirlik": None, "siddet": None, "sinif": None, "efor": None,
+         "kapi": None,
          "tur": "is", "durum": "ACIK", "indeks": None, "gerekce": None}
     r.update(kw)
     return r
@@ -197,6 +203,11 @@ def topla():
             "pk:" + k["id"], "piksel-plani-2026-08-19.json#" + k["id"],
             k.get("ne"), agirlik=agirlik_sayi(k.get("agirlik")),
             sinif=k.get("sinif"), efor=k.get("efor"),
+            # 🔴 `kapi` DEFTERE ALINIR (2026-09-07): kalemin ADIYLA andığı
+            # nöbet/test yolları burada yaşar ve `sirada.py` onlardan HAYALET
+            # İŞ süzgecini kurar. Ölçüldü: 34 kapanışın 21'i BAYATTI (%62) —
+            # motor her tur "bu zaten yapılmış" demek için tur harcıyordu.
+            kapi=k.get("kapi"),
             durum=norm_durum(k.get("durum"), "pk")))
     rapor.append(("piksel-plani", len(kalemler), 256))
 
@@ -391,16 +402,36 @@ def hukumleri_uygula(kayitlar):
     ⚠ `YAPILMAYACAK` gerekçesiz kabul edilmez — `defter_kapisi.py` K2 yakalar.
     """
     if not HUKUMLER.exists():
-        return 0
+        return 0, []
     ind = {k["id"]: k for k in kayitlar}
-    n = 0
+    n, yetim = 0, []
     for l in HUKUMLER.read_text(encoding="utf-8").splitlines():
         if not l.strip():
             continue
         h = json.loads(l)
-        k = ind.get(h.get("id"))
+        hid = h.get("id") or ""
+        k = ind.get(hid)
+        if not k and hid.startswith(MOTOR_ONEKI):
+            # 🔧 MOTORUN KENDİ İŞİ — kaynağı yoktur, çünkü kaynağı BU DEFTERDİR.
+            # Ağırlığı 5 (ALET) SABİTTİR ve elle verilemez: anayasanın merdiveni
+            # aleti cilanın hemen üstüne koyar. Böylece motorun kendi kalemi
+            # oyuncunun gördüğü hiçbir kalemin ÖNÜNE geçemez — atölyeyi kurup
+            # oyunu kurmama kusuru (F26 46→0) MEKANİK olarak tekrarlanamaz.
+            k = kayit(hid, HUKUMLER.name + "#" + hid, h.get("gerekce") or hid,
+                      agirlik=5, sinif="surec")
+            kayitlar.append(k)
+            ind[hid] = k
         if not k:
-            continue           # bayat hüküm: kaynağı düşmüş kalem — sessiz geçilir
+            # 🔴 YETİM HÜKÜM — eskiden burada `continue` vardı ve yorumu
+            # "bayat hüküm … sessiz geçilir" diyordu. O yorum kusuru MEŞRU
+            # gösteriyordu: aynı `continue` İKİ ayrı olayı yutuyor —
+            #   (a) kaynağı gerçekten düşmüş kalem  → bayat, zararsız
+            #   (b) HİÇBİR ZAMAN eşleşmemiş kimlik  → KAYBOLMUŞ KARAR
+            # (b) olduğunda ölçüm yazılır, "temiz" basılır, kalem AÇIK kalır ve
+            # bir sonraki tur onu yeniden getirir. Motorun kendisi hayalet iş
+            # üretir. Artık SAYILIR ve `defter_kapisi.py` K7 ile KIRMIZIDIR.
+            yetim.append(hid)
+            continue
         if h.get("durum"):
             k["durum"] = h["durum"]
         if h.get("gerekce"):
@@ -409,7 +440,7 @@ def hukumleri_uygula(kayitlar):
             k["kanit"] = h["kanit"]
         k["_hukum"] = h.get("tarih") or True
         n += 1
-    return n
+    return n, yetim
 
 
 def main():
@@ -421,7 +452,7 @@ def main():
     kayitlar, rapor, olcum, tablolar = topla()
     bagla(kayitlar, tablolar)
     n_miras = agirlik_mirasi(kayitlar, tablolar)
-    n_hukum = hukumleri_uygula(kayitlar)   # kaynaklardan SONRA — hüküm kazanır
+    n_hukum, yetim = hukumleri_uygula(kayitlar)  # kaynaklardan SONRA — hüküm kazanır
 
     kirik = [ad for ad, n, _ in rapor if n == 0]
     print("═══ KAYNAK KAPSAMI (alınan / beklenen) ═══")
@@ -442,6 +473,9 @@ def main():
         f"{d}={sum(1 for k in kayitlar if k['durum']==d)}" for d in DURUMLAR))
     print(f"  ÜSTE BİNEN HÜKÜM                    : {n_hukum}  "
           f"({HUKUMLER.name} — kaynak TARİHTİR, hüküm BUGÜNDÜR)")
+    im = "🔴" if yetim else "✅"
+    print(f"  {im} YETİM HÜKÜM (hedefi YOK)          : {len(yetim)}"
+          + ("   ← KAYBOLMUŞ KARAR: " + ", ".join(sorted(set(yetim))[:5]) if yetim else ""))
 
     dagilim, kor, en_iyi = olcum
     print("\n═══ AĞIRLIK — NEREDEN GELİYOR ═══")

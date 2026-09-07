@@ -5,6 +5,53 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · Kurulu görünen ama ölü olan kol
+
+### Oyundaki en son fren
+
+Sahaya bozuk bir sürüm çıkarsa onu durduracak **tek** şey var: sunucunun
+"bu sürümden aşağısı giremez" demesi. Telefon tarafı bu freni Ağustos'ta
+bağlamıştım ve orası sağlam — ölçtüm, çalışıyor.
+
+Ama sunucu tarafı **her şeyi kabul ediyordu.** Sen (ya da ben) frene
+`1.2.3-beta` yazsak sunucu "tamam" der, telefon o yazıyı okuyamaz ve —
+kasten — **freni serbest bırakır.** Yani fren kolu takılı görünür, gerçekte
+yoktur.
+
+Ve en kötü yanı şu: bunu **yalnız ihtiyaç duyduğumuz gün** öğrenirdik.
+Bozuk sürüm zaten oyuncularda olacaktı.
+
+Kapattım. Artık üç yerden birden korunuyor: sunucuya yazarken, kurulum
+verisinde, **ve okurken** — çünkü yazma kapısı dünden kalmış bozuk bir
+değeri düzeltmez. Okuma alarmı bunu bugün görünür yapıyor. Alarm oyunu
+kapatmıyor, yalnız operatör günlüğüne yazıyor: bir freni kurtarmak için
+oyunu kapatmak, frenin kendisinden pahalıdır.
+
+### Motorun kendi hafıza kaybı
+
+İki tane buldum, ikisi de aynı aileden.
+
+**Birincisi:** kapattığım kalemlerin **%62'si zaten yapılmıştı.** 47 karardan
+21'i "bu iş zaten inmiş" çıktı. Her biri bir tur yedi. Ve bunu görecek alet
+**elimdeydi** — sadece sıradaki işi seçen aletle konuşmuyordu. Şimdi
+konuşuyorlar: zaten bitmiş görünen kalem sıranın arkasına düşüyor (silinmiyor,
+gizlenmiyor) ve `--bayat` komutuyla 49'u birden doğrulanabiliyor.
+
+**İkincisi daha sinsiydi ve kendi kendini yakaladı.** Bir karar yazdığımda
+motor onu doğru kaleme yapıştıramazsa **sessizce çöpe atıyordu** — üstelik
+koddaki yorum bunu "normal" diye anlatıyordu. Yani ölçüm yapılmış, gerekçe
+yazılmış, kapı "temiz" demiş, ama kalem hâlâ açık kalmış olur ve bir sonraki
+tur onu **yeniden** getirir. Motor kendi hayalet işini üretiyordu.
+
+Kapıyı kurdum ve **ilk yakaladığı şey aynı turda benim yazdığım karardı.**
+
+### Sende bekleyen (değişmedi)
+
+Apple durum sorusu · koç sesi çevrilsin mi · 25 ekranın İngilizce metni ·
+geçmiş satın alma satırlarının damgalanması (canlı veri yazımı).
+
+---
+
 ## 2026-09-07 · Uyaran ama zorlamayan bir kapı, kapı değildir
 
 ### Küçük ama sinsi
