@@ -32,6 +32,65 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · 🔴 **MOTOR KURULDU — SEÇİM ARTIK BENDE DEĞİL**)
+
+**Reader'ın hükmü (birebir):** *"tüm planlarımı, artifactlerimi, taleplerimi,
+isteklerimi, talimatlarımı, kaybolmadan laser focus ile oyuna implement etmeni
+ve asla tamamlamadan durmamanı istiyorum nasıl olacak bu? duruyorsun sürekli
+kafana göre"* — üç şikâyetin de MEKANİK kökü ölçüldü, üçü de kapatıldı.
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden` — çıkan
+demeti RİTİM'le kapat, her kalem için `~/.claude/plans/defter-hukumleri.jsonl`'e
+bir hüküm satırı yaz (gerekçe + kanıt ZORUNLU), sonra
+`python3 tools/plan/defter_kur.py --yaz && python3 tools/plan/defter_kapisi.py`.
+**Sıradaki işi artık ben seçmiyorum.**
+
+### Bu turda inen üç şey
+
+**① 25.16 — sıralama dönem seçicisi YERELDEN** (iOS `81727a34`)
+`LBPeriod.rawValue` bir İÇ KİMLİK ("Daily"/"Weekly"/"Monthly") ve doğrudan
+filtre çubuğuna basılıyordu ⇒ Türk oyuncu sıralama ekranında İNGİLİZCE
+görüyordu. 25.13'ün EKRAN İKİZİ: sunucu yarısı 09-04'te inmişti. Dönem
+YERELLEŞTİRİLDİ, tahta adı ([K] "Laser Focus Again"/"Crypto Market"/"Mind
+League") ÇEVRİLMEDİ — nöbet ikisini de kırmızı yakar, fazla çeviri de kusurdur.
+MS1-MS5 5/5 · 161 nöbet yeşil · BUILD SUCCEEDED · C8 tabanı 125→119.
+
+**② LASER FOCUS MOTORU** (sunucu `64ce48c`)
+· `defter_kur.py` → **10.596 kayıt, 12/12 kaynak tam** (piksel-plani 256 ·
+  talepler 75 · anayasa 3691 · kapı-doğrulama 468 · envanter 966 · gerek-ham
+  3742 · derinlik 228 · yüzeyler 131 · ryu 22 · içerik 16 · **pnueli 626** ·
+  indeks 375). "Kaybolmadan" artık bir söz değil bir SAYI.
+· `sirada.py` → merdiven KODA ÇİVİLİ; `--demet N` · **AÇLIK KURALI** (bitti=0
+  faz varken demetin ≥1 kalemi oradan gelir) · maliyet sınıfı; PARK-* atlanır.
+· `defter_kapisi.py` → 6 kural, **MD1-MD6 6/6 KIRMIZI**, M0 yeşil.
+· T19 + T20 `HUKUM-DEFTERI`ye birebir işlendi.
+
+**③ HÜKÜM KATMANI + BAYAT AVI** (sunucu `d2b2914`)
+Motorun ilk turu 5 kalem seçti ve **beşi de BAYAT çıktı** — kod zaten inmişti.
+n=5 bir oran değildir, o yüzden 165 açık PK'nın hepsi tarandı:
+**56 bayat-şüphesi (%34) · 15 gerçekten açık (%9) · 94 ölçülemedi (%57).**
+
+### Ölçüm KENDİ KODUMDA iki kusur yakaladı
+
+· `mevcutKapi` bir BOOLEAN DEĞİL bir METİN ve **2937'si "YOK" diyor**.
+  `if k.get("mevcutKapi")` yazmıştım → alan 3691/3691 DOLU olduğu için
+  anayasanın TAMAMI "YAPILDI" sayıldı (4052 → düzeltince 1061).
+· `sinif`ten ağırlık türetmek bir **SAHTE KESİNLİK**mış: en iyi sınıf %41,
+  kör tahmin %28, ve 8 sınıfın ÜÇÜ berabere. Berabereyi `Counter`ın insertion
+  order'ı bozuyordu — "ölçüm" diye yazdığım şey sözlük sırasıydı. Harita
+  KURULMADI; ağırlıksız kalem `null` kalıp ağırlıklıların arkasına düşüyor.
+
+### 🔴 ÖLÇÜLEN GERÇEK — motorun asıl sebebi
+
+**27 fazın 0'ı %100.** 375 alt-fazın 88'i bitti (%23), **264'ü (%70) hiç
+dokunulmadı**. Biten 88 kalemin **57'si YALNIZ İKİ fazdan** (F20 + F25) —
+kendi seçtiğim iki fazı kazdım. **17 faz TAM SIFIR**, aralarında F26 tasarım
+ekleri (46) · F04 merdiven/streak (19) · F24 görsel (11) — hepsi oyuncunun
+GÖRDÜĞÜ fazlar. Son 26 iOS commit'inde en çok dokunulan dizin `tools/numbers`
+(15) ve `View/` altında TEK dosya yok: **atölyeyi inşa ettim, oyunu değil.**
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · ㊺ **TESLİM HATTI HİJYENİ KANITLI·KOD İNMİŞ (0.13)** — üç alt-iddia da bayat: mühürlü `deploy-prod.sh` bir MEZAR TAŞI (silmek üç kesintinin dersini silerdi), BUILD kapısı artefaktları `package.json`dan türetiyor, yazan 4 betiğin 4'ü de kapılı. Kendi tarayıcım 4 yanlış alarm verdi (yalnız `dry-run` sözcüğünü biliyordu). Gerçek açık — beşincisinin kapı taşıma garantisi — `tests/ops/betik-yazma-kapisi.test.ts` ile kapandı; 🔴 nöbet ÜÇ KEZ SÜS ÇIKTI (0/3 → 3/3: varlık≠kullanım · yorum körlüğü · tek jeton iki çağrı). Kod değişmedi ⇒ deploy yok. · ㊹ anonim yarım doğum KAPANDI-ÖLÇÜMLE (18.13) · ㊸ /logs sınır redaksiyonu (20.14) · ㊷ billing grace haberi (20.9 — 🔴 **şablon prod'da yok, Reader onayı bekliyor**) · ㊶ VIP ödemesi (20.13) · ㊵ sıralama anahtarı (20.50) · ㊴ skor (20.11) · ㊳ yetim packKey (20.10) · ㊲ tip daraltma (20.12) · ㊱ bildirim kelimesi (20.16) · ㉟ sahte kıtlık (18.14) · ㉞ abonelik canlılığı (0.18) · ㉝ yetim hesap (18.11)+(20.49) · 18.10 Apple bağ koparma KURULU · 🔴 **20.15 araç kapısı** · ㉜ · ㉛ · ㉚ (306) · ㉙ · ㉘ · ㉗ · ㉖ · ㉕ · ㉔ · ㉓ · ㉒ · ㉑ · ⑳ (297) · ⑲ · ⑱ · ⑰ · ⑯ · ⑮ · ⑭ · ⑬ · ⑫ · ⑪ · ⑩ · ⑨ · ⑧ · T16 · ⑦ · ⑥ · 7.20 · ③ · ② · F25)
 
 > **Tek imleç `~/.claude/plans/PLAN.md`de** (`⟶ İLERLE` satırı); bu blok onun aynasıdır.

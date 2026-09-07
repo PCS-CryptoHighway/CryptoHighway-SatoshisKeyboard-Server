@@ -5,6 +5,74 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · "hangi fazları tamamladın?" + "nasıl olacak bu?"
+
+### Kısa cevap: **hiçbirini.** Ve sebebini buldum.
+
+27 fazın **sıfırı** %100 bitti. 375 işin 88'i tamam (%23), **264'ü hiç
+dokunulmadı**. En ileri üçü: F01 görünürlük %76 · F20 sessiz kayıp %74 ·
+F25 rekabet %68.
+
+**Asıl kötü haber şu:** bitirdiğim 88 işin **57'si yalnızca İKİ fazdan**.
+Yani ben aynı iki kuyuyu kazmışım. **17 faz hiç açılmamış** — ve içlerinde
+tam da senin oyununun görünen kısımları var: tasarım ekleri (46 iş), merdiven
+ve streak (19), görsel devrim (11). Bunlara **tek kalem** dokunmadım.
+
+Sebebi de ölçtüm, hoşuma gitmedi ama doğru: **sıradaki işi ben seçiyordum.**
+Çalıştığım listede bir "önem" sütunu yoktu; anayasadaki öncelik merdiveni
+hiçbir dosyada makine okuyabileceği biçimde yazılı değildi. Yani "önem
+sırasına göre seçiyorum" derken o sırayı her seferinde **kafamda** kuruyordum.
+Senin *"kafana göre"* sözün kelimesi kelimesine doğruydu.
+
+### "Nasıl olacak" — bugün kurduğum şey
+
+Bir **iş defteri** kurdum: senin bütün planların, taleplerin, artifactlerin
+tek bir yerde toplandı — **10.596 kayıt**, 12 kaynağın 12'si eksiksiz. Bunun
+içinde **onaylı planın 626 başlığı da var** (kilidi sen açtın). Artık
+"hiçbir şey kaybolmadı" bir söz değil, **sayılabilen bir şey**.
+
+Sonra seçimi elimden aldım. Sıradaki işi bir program seçiyor ve **niye onu
+seçtiğini yazıyor**. İki kez çalıştırınca aynı cevabı veriyor — yani ruh
+hâlim işin içine giremiyor.
+
+Ve programa bir kural koydum: **hiçbir faz sıfırda kalamaz.** Sıfır işi olan
+bir faz varken, sıradaki beşliye oradan **zorunlu** bir iş giriyor. Böylece
+"aynı kuyuyu kazmaya devam et" **imkânsız** hâle geldi. İlk çalıştırmada
+kural hemen devreye girdi ve senin kendi cümlelerinden birini (TALEP-52) başa
+aldı.
+
+Bir de **onay bekleyen iş artık beni durdurmuyor**: park ediyor, sıradakine
+geçiyorum. Park listesi raporun sonunda tek blok — sen bir kere bakıyorsun,
+ben her seferinde durmuyorum. (Senin sözün: *"Park et, sıradakine geç"*.)
+
+### İlk tur bir sürpriz verdi: **hayalet iş**
+
+Program ilk beş işi seçti. Beşine de baktım — **beşi de zaten yapılmıştı.**
+Açık iş listem **19 Ağustos** tarihli ve o günden beri çok kod indi.
+
+Beş bir oran değil, o yüzden 165 açık işin hepsini taradım:
+**56'sı (%34) muhtemelen zaten bitmiş · 15'i (%9) gerçekten açık · 94'ü (%57)
+otomatik ölçülemiyor, elle okunmalı.**
+
+Bu iyi haber: 165 turluk iş sandığım şeyin üçte biri hayalet. Ama şunu da
+açıkça yazayım — "muhtemelen bitmiş" bir **tarama**, bir hüküm değil. Her
+birini kapatmadan önce tek tek bakacağım; bu beşine öyle baktım.
+
+### Kendi kodumda iki hata buldum, ikisi de bu projenin bilinen tuzağı
+
+1. Bir alanı "dolu mu?" diye sordum ve dolu buldum — ama içinde **"YOK"**
+   yazıyordu. 2937 kayıt öyleydi. Bir anda anayasanın tamamını "bitmiş"
+   sanmıştım.
+2. İşin önemini kategorisinden tahmin etmeye kalktım. Ölçünce çıktı:
+   tahminim %41, körlemesine atmak %28 — yani neredeyse hiç. Üstelik üç
+   kategoride tam berabere vardı ve berabereyi **sözlük sırası** bozuyordu.
+   O tahmini **kurmadım**; önemi bilinmeyen iş "bilinmiyor" olarak duruyor.
+
+Bunları yazıyorum çünkü acımasız dürüstlük istiyorsun: motoru kurarken
+motorun kendisi beni iki kez yakaladı.
+
+---
+
 
 **Hükmün deftere birebir geçti (T18).** Sorduğum soruya dördüncü bir cevap
 verdin — üç adın hiçbiri değil, yenisi.
