@@ -52,8 +52,18 @@ IDX = PLANS / "fazlar/00-INDEKS.md"
 # İndeksin `durum` sütununda bugün aynı hâl 18 ayrı yazımla geçiyor
 # (`KANITLI·KOD İNMİŞ` · sondaki boşluklu · `KANITLI · KOD İNMİŞ`) ve hiçbir
 # kapı sözlük dayatmıyor. Bir seçici script böyle bir veriyle YAZILAMAZ.
+# 🔴 SEKİZİNCİ DURUM: `DAIMI` (2026-09-07 — motorun KENDİ hızını yiyordu).
+# Bazı talepler bir İŞ değil bir KURALDIR ("skill'i açık tut" · "bana
+# sormayacaksın"): her turda yeniden uygulanırlar ve ASLA bitmezler. Hükümleri
+# `ACIK` yazılınca sıraya SONSUZA DEK geri dönüyorlardı — ölçüldü: 5'lik
+# demetin 2 SLOTU her turda aynı iki talebe gidiyordu (%40 kayıp) ve motor üç
+# tur üst üste AYNI demeti verdi.
+# ⇒ `DAIMI` bir kapanış DEĞİL, bir SINIFLANDIRMADIR: kalem kuyruktan çıkar ama
+#   `sirada.py` onu HER ÇIKTININ TEPESİNDE banner olarak basar. Yani kural
+#   gizlenmez — kuyruğun bir maddesi olmaktan çıkıp kuyruğun ÜSTÜNDEKİ yasa
+#   olur. Gömülmesi değil, YÜKSELTİLMESİDİR.
 DURUMLAR = ["ACIK", "YAPILDI", "PARK-READER", "PARK-PROD", "PARK-ARAC",
-            "YAPILMAYACAK", "YINELENEN"]
+            "YAPILMAYACAK", "YINELENEN", "DAIMI"]
 # `ilke` iş kuyruğuna GİRMEZ ama defterden DÜŞMEZ — kaybolmama şartı budur.
 TURLER = ["is", "ilke"]
 

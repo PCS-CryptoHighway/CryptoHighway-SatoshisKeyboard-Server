@@ -78,6 +78,22 @@ Nöbet kapsamı ELLE yazmıyor, DESENDEN türetiyor: dengeli parantezle gövde o
 NUMUNESİ** ile kendi körlüğünü sınar · ve **kapsamını İLAN EDER** (`src/` +
 `scripts/`, `_bayat` muaf). Kapsamını ilan etmeyen nöbet, uyardığı hataya düşer.
 
+### ✅ motor:daimi-slot-yiyor — motor ÜÇ TUR aynı demeti verdi, sebebi ÖLÇÜLDÜ
+111 hüküm verilmiş kalemin 12'si ACIK; **4'ünün gerekçesi "DAİMÎ"** diyor —
+her turda yeniden uygulanan bir **KURAL**, biten bir İŞ değil. İkisi merdivenin
+tepesinde olduğu için **5'lik demetin 2 SLOTUNU her turda yiyordu (%40)**.
+Motorun kendi hızını yiyen bir döngü (planın P6 "HIZ" maddesi tam bunu hedefliyor).
+
+⇒ Sözlüğe **sekizinci durum**: `DAIMI`. Kalem kuyruktan çıkar ama **GİZLENMEZ** —
+`sirada.py` onu **her çıktının TEPESİNDE** banner olarak basar. Bu bir gömme
+DEĞİL bir **YÜKSELTMEDİR**: daimî bir talep, kuyruğun bir maddesi olmaktan çıkıp
+kuyruğun **üstündeki yasa** olur ve her demetten ÖNCE okunur.
+
+**SONUÇ ÖLÇÜLDÜ:** demet tazelendi — `PK-dil-01` ve `PK-dil-03` (11 gündür
+sıraya hiç gelmemiş iki dil kapısı) ilk kez yüzeye çıktı.
+**MD-A…MD-D 4/4** · sözlük KAPALI kaldı (kapı kendi boyunu sınıyor) ·
+`sirada_test` 10/10 · `miras_test` 6/6 · `kapi_test` 4/4
+
 ### ✅ motor:koken-ikiz-ekran — kolon yazmak ŞİKÂYETİ KAPATMAZ
 Kalemin şikâyeti *"kazanılmış ile satın alınmış parça ekranda BİREBİR AYNI
 görünüyor"*. Satıra kolon eklemek bunu kapatmaz — **API göndermiyorsa oyuncu

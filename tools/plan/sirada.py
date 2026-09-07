@@ -40,6 +40,9 @@ fazda toplanabilir. O yüzden iki çivi daha var:
     6. id                   (determinizm — aynı girdi aynı çıktı)
 
 `PARK-*` olan hiçbir kalem seçilmez: motor DURMAZ, GEÇER.
+`DAIMI` olan da seçilmez — ama GİZLENMEZ: her çıktının TEPESİNDE
+banner olarak basılır. Daimî bir talep bir iş değil bir YASADIR;
+kuyruğun maddesi olmaktan çıkıp kuyruğun üstündeki kural olur.
 """
 import argparse, json, os, re, sys
 from collections import Counter, defaultdict
@@ -332,6 +335,21 @@ def main():
         return 1
 
     sifir = sorted(f for f, b in faz_bitti.items() if b == 0)
+
+    # 🔴 DAİMÎ YASALAR — KUYRUĞUN MADDESİ DEĞİL, KUYRUĞUN ÜSTÜNDEKİ YASA.
+    # Bunlar bir İŞ değil bir KURAL ("skill'i açık tut" · "bana sormayacaksın"):
+    # her turda yeniden uygulanırlar ve ASLA bitmezler. `ACIK` yazıldıkları
+    # sürece sıraya sonsuza dek geri dönüyorlardı ve 5'lik demetin 2 SLOTUNU
+    # her turda yiyorlardı (%40) — motor üç tur üst üste AYNI demeti verdi.
+    # Buraya taşınmaları bir GÖMME değil bir YÜKSELTMEDİR: artık HER demetin
+    # tepesinde, seçilen kalemlerden ÖNCE okunuyorlar.
+    daimi = [k for k in kayitlar if k["durum"] == "DAIMI"]
+    if daimi:
+        print(f"═══ DAİMÎ YASALAR ({len(daimi)}) — her demet bunlara UYARAK koşar ═══")
+        for k in sorted(daimi, key=lambda x: x["id"]):
+            print(f"  ⚖ [{k['id']}] {k['metin'][:110]}")
+        print()
+
     print(f"═══ SIRADAKİ {len(secim)} KALEM ═══")
     for i, (k, g) in enumerate(zip(secim, gerekce), 1):
         print(f"\n{i}. [{k['id']}]  {maliyet_sinifi(k)}")

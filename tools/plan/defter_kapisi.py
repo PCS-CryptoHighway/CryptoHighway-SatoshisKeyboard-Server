@@ -7,8 +7,10 @@ Bir seçici script ancak beslendiği veri kadar iyidir. Bu kapı olmadan
 teknik olarak geri döner — yalnız bu kez suçlu bir script olur.
 
 ═══ ALTI KURAL ══════════════════════════════════════════════════════════════
-  K1 SÖZLÜK      `durum` KAPALI kümede mi (7 değer). İndeksin bugünkü 18
-                 yazımlı serbest metni bir daha oluşamaz.
+  K1 SÖZLÜK      `durum` KAPALI kümede mi (8 değer). İndeksin bugünkü 18
+                 yazımlı serbest metni bir daha oluşamaz. 8. değer `DAIMI`:
+                 biten bir İŞ değil her tur uygulanan bir KURAL; kuyruktan
+                 çıkar ama `sirada.py`nin TEPESİNDE banner olarak durur.
   K2 GEREKÇE     `YAPILMAYACAK` GEREKÇESİZ yazılamaz — sessizce düşürme yok.
   K3 KAPSAM      Her kaynak ≥ beklenen sayıda kayıt vermiş mi. **CIRCIR:**
                  sayı DÜŞEMEZ; düşerse bir kaynak sessizce kırılmıştır.
@@ -59,7 +61,7 @@ HUKUMLER = PLANS / "defter-hukumleri.jsonl"
 MOTOR_ONEKI = "motor:"
 
 DURUMLAR = {"ACIK", "YAPILDI", "PARK-READER", "PARK-PROD", "PARK-ARAC",
-            "YAPILMAYACAK", "YINELENEN"}
+            "YAPILMAYACAK", "YINELENEN", "DAIMI"}
 TURLER = {"is", "ilke"}
 # Her kaynağın beklenen kayıt sayısı — ÖLÇÜLDÜ (2026-09-07), tahmin değil.
 BEKLENEN = {"pk": 256, "talep": 75, "gerek": 3691, "kapi": 468, "env": 966,
@@ -84,9 +86,9 @@ def main():
     # ── K6a · VAKUM: kural kümelerinin KENDİSİ sağlam mı ──────────────────
     # Bu blok EN BAŞTA durur çünkü aşağıdaki her döngü boş kümede sessizce
     # "kusur yok" der. Nöbet önce KENDİNİ sınar.
-    if len(DURUMLAR) != 7 or len(TURLER) != 2 or len(BEKLENEN) != 12:
+    if len(DURUMLAR) != 8 or len(TURLER) != 2 or len(BEKLENEN) != 12:
         print(f"🔴 K6 VAKUM: kural kümeleri bozulmuş "
-              f"(durum {len(DURUMLAR)}/7 · tür {len(TURLER)}/2 · kaynak {len(BEKLENEN)}/12)"
+              f"(durum {len(DURUMLAR)}/8 · tür {len(TURLER)}/2 · kaynak {len(BEKLENEN)}/12)"
               f"\n   Boş/eksik kümede her iddia doğrudur — bu kapı ÖLÇMÜYOR.")
         return 1
     if sum(BEKLENEN.values()) < 10000:
@@ -281,7 +283,9 @@ def main():
 
     n_h = sum(1 for l in HUKUMLER.read_text(encoding="utf-8").splitlines() if l.strip())
     print(f"✅ DEFTER KAPISI TEMİZ — {len(kayitlar)} kayıt · 12/12 kaynak · "
-          f"sözlük kapalı (7 durum) · {n_h} hüküm, YETİM 0")
+          # Sayı SABİT YAZILMAZ: sözlük büyüdüğünde metin sessizce yalan
+          # söylerdi (bugün 7→8 oldu ve tam bunu yaptı).
+          f"sözlük kapalı ({len(DURUMLAR)} durum) · {n_h} hüküm, YETİM 0")
     print(f"   bağ {oran_bag:.3f} ({bagli}/{len(olculen)}) · "
           f"denge {oran_denge:.3f} (oyun {oyun} / atölye {atolye})")
     print(f"   muaf `{MOTOR_ONEKI}` kalemi: {len(motor)}  "
