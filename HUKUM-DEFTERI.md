@@ -348,3 +348,32 @@ build'i atılır** ve DURUM/CEVAPLAR'a "N TestFlight'ta" yazılır. "Sonraki bui
 YASAKTIR (YASAK-16). Tek istisna: aynı hat içinde ikinci bir iOS değişikliği hemen yoldaysa ikisi tek
 build'de gider — bekleme en fazla o hattın sonuna kadardır, bir sonraki hatta sarkmaz.
 
+
+## T17 — "BEN UYURKEN HİÇ DURMADAN İLERLEMEYE ÇALIŞ" (2026-09-07)
+
+> **Reader'ın kendi cümleleri (parafraz yok):**
+> *"Ben uyurken hiç durmadan ilerlemeye çalış,"*
+> *"ilerle."*
+> *"uyuyorum."*
+
+**Teşhis.** Bu, tek seferlik bir "ilerle" değil, SÜREKLİ bir yetkidir: Reader
+uykudayken hat sonlarında durup yeni kelime beklemem. `PLAN.md` imlecindeki
+sıradaki kalem bitince BİR SONRAKİNE geçilir; kuyruk bitene ya da gerçek bir
+engel çıkana kadar yürünür.
+
+**Sınırlar DEĞİŞMEDİ — uyku, çiti gevşetmez:**
+· **Prod veriye yazma yalnız açık onayla.** Uykuda onay alınamaz ⇒ prod yazımı
+  gereken her kalem (bugün: 20.9 şablon seed'i · 20.15) BEKLER, kendi başıma
+  yazmam. "İlerle" demek "çiti aş" demek değildir.
+· `main`e push yok · force-push yok · mühürlü kararlar okunmadan açılmaz ·
+  LFA mekaniği ve tap-zone DONUK · gizli değerler hiçbir yere yazılmaz.
+· READER-EL kalemleri (Apple/Play/GitHub hesabı) beklemeye alınır, açılmaz.
+
+**Cevap kanalı.** Uyanınca ekranı değil `CEVAPLAR.md`yi okuyacak; her hattın
+cevabı oraya oyuncu diliyle yazılır (en yeni üstte) ve bekleyen sorular
+"READER'DA" başlığı altında toplanır.
+
+**Bitiş tanımı değişmez.** Hız, kapıyı gevşetmez: her kalem ölçüm → kod →
+test → mutasyon → (kaynak değiştiyse) deploy → kanıt → indeks/DURUM/PLAN →
+damga → push. Bir kalem bu zinciri tamamlayamıyorsa AÇIK bırakılır ve sebebi
+yazılır; uyuyan birine "bitti" demek en pahalı yalandır.
