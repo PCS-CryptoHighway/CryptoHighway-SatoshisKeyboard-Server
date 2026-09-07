@@ -32,6 +32,58 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **MÜKERRER ALT-FAZ KİMLİĞİ — kurulu ama patlamamış tuzak**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · **telefon/build 315
+(`0c`)** — RDL mandalı · piksel farkı · grace penceresi üçü de buna bağlı.
+
+### 🔴 motor:mukerrer-altfaz-kimligi — HÜKÜM KİMLİĞE BİNER
+
+375 alt-fazda **İKİ mükerrer kimlik**: `3.13` ×2, `3.14` ×2.
+**Niye tehlikeli:** `defter-hukumleri.jsonl` kalemi **KİMLİĞE** göre kapatır —
+aynı kimlik iki satırdaysa birine yazılan hüküm **ÖTEKİNİ DE** kapatır ve
+ikinci kalem **HİÇ ÖLÇÜLMEDEN "YAPILDI"** görünür. Daha kötüsü `3.14`ün biri
+**"KANITLI·KOD İNMİŞ"**, öteki **"ÖLÇÜLMEDİ"** idi: tek kimlik İKİ FARKLI
+gerçeği taşıyordu ve defter birini seçmek zorundaydı.
+Bugün hiçbir hüküm o kimliklere binmiyordu (**ölçüldü: 0**) — tuzak KURULU,
+patlamamış.
+
+⇒ Kimlikler ayrıştırıldı (**3.16 · 3.17**) ve TAŞINAN taraf **KANITI OLMAYAN**
+(ÖLÇÜLMEDİ) satırlardı; TABLO'daki PK bağları (PK-dil-04/17/18 · PK-dil-10/11)
+onlarla taşındı — **hiçbir kanıt bağı kopmadı.**
+⇒ **K9** kapısı: mükerrer alt-faz kimliği KIRMIZI.
+
+**🔴 VE MUTASYON İKİNCİ BİR KUSUR ÖĞRETTİ:** `oku_indeks` dosya yoksa
+`sys.exit` çağırıyor → `SystemExit`, ve o **`Exception`ın ALTINDA DEĞİL**.
+`except Exception` onu KAÇIRIYORDU: süreç K9'da **ÖLÜR** ve ardından gelen
+**K7/K8 HİÇ KOŞMAZDI** — yani "her şey temiz" ile "kontroller yarıda kaldı"
+aynı görünüyordu. Süreç ölümü 'süit koştu' sayılamaz
+([[feedback_kapi_kanit_imha]]) ⇒ `except BaseException`, kapılar devam ediyor.
+**MD12-MD14 3/3** (MD13 kontrol örneği: dedektör boşaltılınca mükerrer VARKEN
+yeşil kalıyor — yani MD12 gerçekten dedektörü ölçüyor).
+
+### DÖRT KALEM BAYAT
+**26.2** `FPSCounterHUD` SEMBOL `hitchMsPerSec`; kafes sorusunun cevabı yazılı:
+*"ayrı-pencere mimarisi o tuzağın YOKLUĞUDUR"*.
+**26.25** `sim_cercevesi_guard` ✅ — kendi sayımını ÇAPRAZ doğruluyor (rota 50 ↔
+`yuzeyler.json` 46) ve **yorumları gövdeden söküyor**.
+**26.35** `bos_durum_altin_standart_guard` ✅ 13 aday · 15 çağrı yeri · 2814/2814.
+**26.46** `Image("startBG")` gerçek çağrı yeri **TEK** (`ThresholdBackdrop:51`).
+⚠ Ham grep **2** demişti; ikincisi bir **YORUM** — yorum kodu taklit etti
+([[feedback_yorum_kodu_taklit_eder]]).
+
+### indeks:3.0 AÇIK — 26.13 ile AYNI GEREKÇE
+`*on_kosul*` **4/4 kökte YOK**; "ön koşul katı"nın NE İÇERDİĞİ hiçbir yerde
+yazılı değil, `kapi` boş. İçeriği uydursam borcu **ölçmek yerine SİLMİŞ**
+olurdum. ⚠ F03'ün ALTINDAKİ kalemler canlı ve inmiş (3.9 · 3.12 · 3.14 · 3.15)
+— yani ön koşul pratikte işliyor; tanımsız olan YAZILI SÖZLEŞMESİ.
+
+### Kapılar
+`defter 10605 · 98 hüküm · YETİM 0 · mükerrer kimlik 0` · `kapi 2729 (taban)`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **grace penceresi oyuncuya SÖYLENMİYOR — iOS `state`i hiç okumuyor**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

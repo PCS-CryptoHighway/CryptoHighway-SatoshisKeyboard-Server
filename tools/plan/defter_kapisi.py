@@ -18,6 +18,8 @@ teknik olarak geri döner — yalnız bu kez suçlu bir script olur.
   K8 KAPI ALANI   `kapi` taşıyan açık kalem sayısı DÜŞEMEZ — bu alan bugün
                  İKİ KEZ sessizce düşmüş bulundu (piksel-plani ve
                  kapi-dogrulama); düşerse hayalet süzgeci körleşir.
+  K9 MÜKERRER ID  indekste aynı alt-faz kimliği İKİ satırda yaşayamaz —
+                 hüküm KİMLİĞE bindiği için biri ötekini SESSİZCE kapatır.
   K7 YETİM HÜKÜM her hüküm bir kaleme ÇARPMIŞ mı — çarpmayan karar
                  KAYBOLMUŞ karardır (eskiden `continue` ile sessizce
                  düşüyordu ve yorumu bunu meşru gösteriyordu).
@@ -39,6 +41,7 @@ MUTASYON KANITI (`defter_kapisi_mutasyon.py`):
   MD7 hükme uydurma bir kimlik yazılır     → 🔴 K7
   MD7b hükme uydurma `motor:` kimlik        → ✅ (meşru: motor kendi işini yazar)
   MD9 bir kaynağın `kapi` alanı ingest'ten düşürülür → 🔴 K8
+  MD12 indekse mükerrer bir alt-faz kimliği eklenir  → 🔴 K9
   MD8 `MOTOR_ONEKI` boşaltılır (herkes muaf)→ 🔴 K4 MUAFİYET SIZDI + ŞİŞTİ
 """
 import argparse, json, os, subprocess, sys
@@ -187,6 +190,39 @@ def main():
         if oran_denge < taban.get("denge", 0) - 0.02:
             hata.append(f"K5 DENGE: oyuncu-görünür oranı {oran_denge:.4f} < "
                         f"taban {taban['denge']:.4f} — atölyeye kayış")
+
+    # ── K9 · MÜKERRER ALT-FAZ KİMLİĞİ ─────────────────────────────────────
+    # 🔴 CANLI BULUNDU (2026-09-07): `3.13` ve `3.14` İKİŞER satırda yaşıyordu.
+    # `3.14`ün biri "KANITLI·KOD İNMİŞ", öteki "ÖLÇÜLMEDİ" idi — yani tek bir
+    # kimlik iki FARKLI gerçeği taşıyordu ve defter ikisinden birini seçmek
+    # zorundaydı. Daha kötüsü: `defter-hukumleri.jsonl` kalemi KİMLİĞE göre
+    # kapatır; birine yazılan hüküm ÖTEKİNİ DE kapatırdı ve ikinci kalem HİÇ
+    # ÖLÇÜLMEDEN "YAPILDI" görünürdü. O gün hiçbir hüküm o kimliklere binmiyordu
+    # (ölçüldü: 0) — tuzak KURULU ama patlamamıştı. Bu kapı onu kurulmaz yapar.
+    # ⚠ Kimlikler ayrıştırıldı (3.16 · 3.17) ve TAŞINAN taraf KANITI OLMAYAN
+    #   satırlardı: hiçbir kanıt bağı kopmadı.
+    try:
+        from indeks_kapisi import oku_indeks
+        _f, _altfaz, _a, _b = oku_indeks(PLANS / "fazlar/00-INDEKS.md")
+        _say = Counter(r["id"] for r in _altfaz)
+        _mukerrer = sorted(k for k, v in _say.items() if v > 1)
+        if len(_altfaz) < 300:          # VAKUM: indeks okunamadıysa kapı kör
+            hata.append(f"K9 VAKUM: indeksten yalnız {len(_altfaz)} alt-faz "
+                        "okundu (≥300 bekleniyordu) — kapı KÖR koştu")
+        elif _mukerrer:
+            hata.append(f"K9 MÜKERRER ID: {len(_mukerrer)} alt-faz kimliği İKİ "
+                        f"satırda → {_mukerrer[:5]}; hüküm kimliğe bindiği için "
+                        "biri ötekini SESSİZCE kapatır")
+    except BaseException as e:            # ölçemiyorsak SUSMA — söyle
+        # 🔴 `BaseException` ve sebebi ÖLÇÜLDÜ: `oku_indeks` dosya yoksa
+        # `sys.exit(...)` çağırıyor, yani `SystemExit` fırlatıyor — ve
+        # `SystemExit` `Exception`ın ALTINDA DEĞİL. `except Exception` onu
+        # KAÇIRIR, süreç K9'da ÖLÜR ve ARDINDAN GELEN K7/K8 HİÇ KOŞMAZ.
+        # Kapı düşünce sebep basılmalı ve SÜREÇ ÖLÜMÜ 'süit koştu' sayılmamalı
+        # ([[feedback_kapi_kanit_imha]]). Artık yakalanır, ADIYLA yazılır ve
+        # kalan kapılar koşmaya DEVAM eder.
+        hata.append(f"K9 OKUNAMADI: indeks ayrıştırılamadı ({type(e).__name__}: "
+                    f"{e}) — bu bir körlüktür, başarı değil")
 
     # ── K8 · KAPI ALANI CIRCIRI ───────────────────────────────────────────
     # 🔴 BU KAPI İKİ KEZ ISIRDIKTAN SONRA DOĞDU (aynı gün):

@@ -5,6 +5,45 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · Planda iki iş aynı numarayı taşıyordu — biri ötekini kapatacaktı
+
+### Kurulu ama patlamamış bir tuzak
+
+Plan listesinde `3.13` ve `3.14` numaraları **ikişer kez** kullanılmıştı.
+Zararsız bir yazım hatası gibi görünüyor — değil.
+
+Ben işleri **numarayla** kapatıyorum. Aynı numara iki işte yaşıyorsa, birine
+yazdığım "bitti" **ötekini de kapatır** ve ikinci iş hiç ölçülmeden bitmiş
+görünür. Daha kötüsü: `3.14`ün biri "kod indi", öteki "hiç ölçülmedi" diyordu —
+tek numara iki farklı gerçeği taşıyordu ve defter birini seçmek zorundaydı.
+
+Bugün hiçbir kararım o numaralara binmiyordu. Yani tuzak **kuruluydu ama
+patlamamıştı.**
+
+Numaraları ayırdım (`3.16`, `3.17`) ve taşınan taraf **kanıtı olmayan**
+satırlar oldu — böylece hiçbir kanıt bağı kopmadı. Ve bir daha olmasın diye
+kapı koydum.
+
+### Mutasyon ikinci bir kusur öğretti
+
+Kapıyı sınarken şunu buldum: plan dosyası okunamazsa program **oracıkta
+ölüyor** ve arkasından gelen iki kapı **hiç koşmuyor**. Yani "her şey temiz"
+ile "kontroller yarıda kaldı" aynı görünüyordu. Düzelttim — artık sebebini
+yazıp devam ediyor.
+
+### Dört kalem bayat, biri dürüstçe açık
+
+Titreme ölçüm kafesi · simülatör çerçevesi (kendi sayımını çapraz doğruluyor) ·
+10 boş durum · giriş zincirinin tek gökyüzü.
+
+⚠ Sonuncusunda ham sayım beni bir kez yanılttı: arka plan görselinin **iki**
+çağrı yeri var sandım — ikincisi bir **yorum**du. Yorum kodu taklit etti.
+
+Beşincisi ("ön koşul katı") **açık kaldı**: ne içerdiği hiçbir yerde yazılı
+değil, uydursam borcu silmiş olurdum.
+
+---
+
 ## 2026-09-07 · Ödemesi yeniden denenen oyuncuya bunu kimse söylemiyor
 
 ### Sunucu biliyor, telefon sormuyor
