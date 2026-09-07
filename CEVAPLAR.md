@@ -4,6 +4,66 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## KENDİ NÖBETÇİM YEŞİL YANIYORDU VE EKSİKTİ (2026-09-07, build 310)
+
+**Kalem:** 10.6 — dün susturmayı indirdim ama **oyuncuya söylemiyordu**.
+Susturulan kişi sadece "gönderilemedi" görüyordu. Bu deponun kendi yasası:
+*doğru davranış + söylenmemiş gerçek = yine sessiz kayıp.* Kendi açtığım
+boşluğu ertesi hatta kapattım.
+
+**Ama işe başlarken bir kontrol yaptım ve daha büyüğünü buldum.**
+
+Geçen hafta "sunucunun her hata kodu telefonda anlaşılır bir cümleye
+çevrilir" diye bir nöbetçi kurmuştum. Yeni kod ekledim, nöbetçiye sordum:
+**yeşil** dedi, *"her şey güncel"* dedi.
+
+Şüphelendim ve **neye baktığını** ölçtüm:
+
+> Nöbetçi sunucunun **resmî listesindeki 17 koda** bakıyor. Oysa sunucu
+> kodların çoğunu o listeye koymadan, doğrudan yazı olarak gönderiyor —
+> **liste dışında ~168 kod var.**
+
+Yani nöbetçi **185 kodun 17'sini** kontrol ediyor ve ekrana *"hepsi cümleye
+çevriliyor"* yazıyordu. Kim okusa "tamam, her hata anlaşılır" diye anlardı.
+
+**Aracın var olması, doğru yere baktığı anlamına gelmiyor** — ve bu sefer
+yanıltan araç **benim kendi kurduğum nöbetçiydi.**
+
+⚠ Ve bir şeye daha dikkat ettim: bu sayıyı ilk ölçtüğümde **273** çıktı —
+ama içinde `ACTIVE`, `ANDROID` gibi **hata olmayan** şeyler vardı. Tarayıcıyı
+daralttım ve sayıyı artık **"~168"** diye, yaklaşık işaretiyle basıyorum.
+Sınıflandırmadığım bir sayıyı kesinmiş gibi sunmam.
+
+**İkinci bulgu:** susturmanın **bitiş zamanı** sunucudan çıkıyordu ama
+bağlantı katmanında **düşüyordu**. Yani oyuncuya "ne zaman bitecek"
+söylenemiyordu. Taşıyıcıyı ekledim.
+
+**Şimdi:**
+- Susturulan oyuncu **ne zaman biteceğini görüyor**. Bilinmiyorsa **uydurmuyorum**
+  ("yakında biter" demek bilmediğimizi söylemek olurdu).
+- 13 hata kodu daha anlaşılır cümleye çevrildi (engelle, şikâyet, kanal...).
+- **Engelleme cümlesi kimin engellediğini söylemiyor** — sunucu bunu bilerek
+  gizliyor, cümle o sınırı koruyor.
+- Nöbetçinin kapsamı genişledi **ve** kapsam dışında kaç kod kaldığını artık
+  **ekrana yazıyor** — yazılmamış bir sınır, olmayan bir sınır gibi davranılır.
+
+**Kanıt:** kuralı altı yerden bozdum, altısında kırmızı.
+
+⚠ **İlk turda sadece 2/6 idi** ve nöbetçim üç yerden zayıftı:
+- Bir kodun **çevirisini** sildim, nöbetçi susmadı — çünkü kodun **adı** başka
+  bir dosyada duruyordu. (Aynı tuzağın **beşinci** kez karşıma çıkışı. Ve
+  buradaki anlamı çok net: **kodu listeye eklemek oyuncuya hiçbir şey
+  söylemez; söyleyen şey çeviridir.**)
+- Nöbetçinin **kendisini** devre dışı bıraktım — yine susmadı. Boş listede
+  "eksik yok" her zaman doğrudur. İki güvenlik kapısı ekledim; artık kendi
+  kapatılmasını da yakalıyor.
+
+**build 310 TestFlight'ta · sunucu canlıda.** İncelemedeki 272'ye dokunulmadı.
+
+**Sende bekleyen (beş kalem, değişmedi):** 🔴 grace metinlerini canlıya
+yazayım mı? · 🔴 abonelik manşeti "Kademe ne verir" — veto? · 18.9'un son
+kanıtı · SIWA anahtar tazeleme · 20.15 araç kapısı.
+
 ## ŞİKÂYET TUŞU VARDI — AMA ŞİKÂYETİN GİDECEĞİ YER YOKTU (2026-09-07)
 
 **Kalem:** 10.4 — sohbet ve moderasyon. Bunu seçtim çünkü Apple'ın **adı

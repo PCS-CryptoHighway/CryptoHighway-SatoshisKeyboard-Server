@@ -1765,3 +1765,46 @@ biçimde (`> new Date()` → `< new Date(0)`) yinelendi ve kırmızı yandı.
 (çapa yanlıştı) ve "sahte aklama" üretmişti. Bu turda mutasyon koşucusuna **çapa doğrulaması**
 kondu: çapa bulunamazsa ya da metin değişmezse sonuç *"kanıt DEĞİL"* diye basılır. İki tur üst
 üste aynı disiplin: *bir ders, ancak sonraki turda bir alete dönüştüğünde öğrenilmiş sayılır.*
+
+---
+
+### §3.56 — Nöbetim yeşildi ve EKSİKTİ; araç bu kez benim kendi kurduğumdu (55 · 10.6)
+
+Hattın ilk hareketi bir kontroldü: dün eklediğim `CHAT_MUTED` kodu, ㊵'de indirdiğim **hata
+sözleşmesi nöbetini** kırar mı? Nöbet **yeşil** dedi ve üstüne *"anlık görüntü GÜNCEL"* diye
+ekledi. Kırmaması gerekiyordu — ama "güncel" iddiası fazla emindi, ve şüphelendim.
+
+Kapsamı ölçtüm: nöbet yalnız sunucunun **`ErrorCode` enum'una** bakıyor (17 kod). Sunucu ise
+kodların çoğunu enum'a koymadan `HttpError`a **ham dize** olarak geçiriyor — enum dışında **~168
+kod**. Yani nöbet ~185 kodun 17'sini kapsıyor ve çıktısı *"17 kod tanınıyor ve cümleye
+çevriliyor"* diyordu. O cümleyi okuyan (ben dahil) **"tüm hata kodları oyuncuya cümle olarak
+ulaşıyor"** diye anlar.
+
+**Ders: [[feedback_arac_kapsami]] bu kez BENİM kendi indirdiğim araçta ısırdı.** Bir nöbeti
+kurarken kapsamını da yazmak zorundayım; yazmazsam, gelecekteki ben onun çıktısını olduğundan
+geniş okur. Nöbetin başarı satırı artık kapsamı **söylüyor** — *yazılmamış sınır, olmayan
+sınırdır.*
+
+**İkinci — sayıyı basmadan önce SINIFLANDIR.** İlk tarayıcım **273** "kod" saydı; içinde `ACTIVE`,
+`ANDROID`, `APS_MASTER` gibi durum ve eşya sabitleri vardı. O sayıyı bassaydım yarın biri
+*"273 hata kodu kapsam dışı"* diye alıntılardı. Tarayıcı iki gerçek konuma daraltıldı ve sayı
+`~` ile basılıyor; nöbetin çıktısında *"sınıflandırılmamış sayı hüküm sayılmaz"* yazılı
+([[feedback_ham_sayi_yaniltir]]).
+
+**Üçüncü — ve mutasyonun bu turdaki iki dersi:**
+
+(a) **Enum'a eklemek, cümleye çevirmek değildir.** `ErrorMapper` girdisini silen mutasyon yeşil
+geçti çünkü kuralım kodu tüm kaynakta arıyordu ve `AppError.swift`teki enum ham değeri
+(`case reportSelf = "REPORT_SELF"`) jetonu ayakta tutuyordu. *Bir jeton, iki geçiş* —
+[[feedback_varlik_sorgusu_kordur]]'ün **beşinci** görünüşü, ve buradaki anlamı en keskin hâli:
+bir kodu tanımak oyuncuya hiçbir şey söylemez, **söyleyen şey EŞLEMEDİR.**
+
+(b) **Bir nöbet, kendi devre dışı kalmasını göremez — ta ki vakum kapısı koyana kadar.** Zorunlu
+listeyi boşaltan ve tarayıcıyı körleştiren iki mutasyon da yeşil geçti; çünkü **boş kümede "eksik
+yok" her zaman doğrudur** ([[feedback_vakum_basari]]). İki kapı kondu: tarayıcı ölçemezse kırmızı,
+zorunlu küme beklenenin altına düşerse kırmızı. **Her nöbet, kendisinin susturulmasını da bir
+ihlal saymalıdır.**
+
+**Dördüncü — kendi açtığın boşluğu bir sonraki hatta kapat.** 10.4'te cezayı indirdim ve
+"oyuncuya nasıl söylenecek" yarısını kalem olarak yazdım. Ertesi hat onu kapattı. *Erteleme yok*
+kuralının uygulanabilir hâli budur: boşluğu **adlandır**, sıradaki turda **kapat**.
