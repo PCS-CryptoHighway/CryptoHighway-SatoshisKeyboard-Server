@@ -1808,3 +1808,39 @@ ihlal saymalıdır.**
 **Dördüncü — kendi açtığın boşluğu bir sonraki hatta kapat.** 10.4'te cezayı indirdim ve
 "oyuncuya nasıl söylenecek" yarısını kalem olarak yazdım. Ertesi hat onu kapattı. *Erteleme yok*
 kuralının uygulanabilir hâli budur: boşluğu **adlandır**, sıradaki turda **kapat**.
+
+---
+
+### §3.57 — Bir dilde doğru, ötekinde yanlış: çeviri hatası değil, İDDİA AYRIŞMASI (56 · 3.14)
+
+Genesis paketinin satın alma butonu İngilizce **"CLAIM GENESIS — {fiyat}"** diyordu; Türkçesi
+**"GENESIS'İ AL"**. Aynı buton, iki dilde iki farklı şey: biri *parayla alıyorsun* diyor, öteki
+*hak ediyorsun*.
+
+Bunu bir çeviri kusuru saymak yanlış olurdu. Oyun "claim" fiilini **tutarlı biçimde KAZANILMIŞ**
+şeyler için kullanıyor — ve bunun en açık kanıtı yine kendi metinlerinde: `identity.claim.freeNote`
+= *"Your first name is **EARNED** — it costs nothing."* Aynı fiili bir satın almaya vermek,
+oyunun merkezî ayrımını (kazanılan ↔ satın alınan) bulanıklaştırır
+([[user_zorluk_gece_bekcisi]]: kazanım bir MÜLKİYET KANITIDIR).
+
+**Ders: iki dil aynı yüzeyde farklı şey söylüyorsa, hangisinin DOĞRU olduğu sorulur — hangisinin
+"asıl" olduğu değil.** Burada asıl dil İngilizceydi ve **yanlış olan oydu**; Türkçe zaten
+dürüsttü. Kaynağa değil GERÇEĞE bakmak gerekti ([[feedback_ikiz_ekran]]'ın ters yüzü: ikizlerden
+biri kusurluysa, kusurlu olan "ana" olabilir).
+
+**İkinci — over-reach etmemek de bir ölçümdür.** Aynı ailede `pass.claim.*` var ve ilk bakışta o
+da "ücretli rayda claim" gibi görünüyor. Ama oyuncu o kademeye **oynayarak** ulaşıyor: ücretli ray
+erişimi verir, ödülü **kazanım** verir. Kuralı fiyata değil **satın alma EYLEMİNE** bağladım
+(`*.cta`/`*.buy`), böylece meşru kullanım serbest kaldı. *Bir yasağı geniş tutmak, onu haklı
+kılmaz — sadece yakında kapatılmasını sağlar.*
+
+**Üçüncü — plan satırının kendisi yanlış yönü gösterebilir.** Kalem *"MASTER↔Forge çift sözlük"*
+diyordu. Ölçüm: "Master" bir eşya TİPİ, "Forge" bir MEKANİK — birleştirilecek bir şey yok. Ama
+**gerçek bir çift sözlük vardı, başka yerde**: aynı mekanik üç adla anılıyor (Forge 133 · Quantum
+10 · Refine 49). *Plan bir hipotezdir; ölçüm hipotezi çürütürken bazen aradığın kusuru başka bir
+adreste bulur* ([[feedback_karar_kaydi_once]]).
+
+**Dördüncü — ve iki mühürlü kaynak yine çelişti.** `glossary_naming` **Quantum** diyor, proje
+anayasası **Forge** diyor, shipped gerçek 133:10 Forge lehine. Toplu ad değişimi Reader'ın gördüğü
+her ekrana dokunur. 3.12'deki `Vault` kararının aynısını verdim: **değiştirmedim, ölçtüm,
+sayılarla kalem açtım.** İki mühür çelişiyorsa hakem ben değilim — ölçümü getiren benim.

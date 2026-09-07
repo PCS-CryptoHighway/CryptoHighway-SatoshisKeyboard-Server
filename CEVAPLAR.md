@@ -4,6 +4,63 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## SATIN ALMA BUTONU "HAK ET" DİYORDU (2026-09-07, build 311)
+
+**Kalem:** 3.14 — dün ayırdığım iki madde. Kendi notum *"önce ölçüm"* diyordu;
+ölçtüm ve **ikisi ayrı yerde bitti.**
+
+### ① Gerçek ihlal — ve iki dil aynı butonda farklı şey söylüyordu
+
+Genesis paketinin satın alma butonu İngilizce şöyleydi:
+
+> **"CLAIM GENESIS — {fiyat}"**
+
+Yani **parayla aldığın** bir şeye *"hak et / topla"* deniyordu. Türkçesi ise
+zaten dürüsttü: **"GENESIS'İ AL"**. Aynı buton, iki dilde iki farklı şey.
+
+**Bu bir üslup meselesi değil.** Oyun "claim" fiilini **tutarlı biçimde
+kazanılmış** şeyler için kullanıyor: görev ödülü, kademe ödülü, kilometre
+taşı — ve en açığı, isim ekranı şunu diyor: *"İlk ismin **kazanılır** — hiçbir
+şeye mal olmaz."* Aynı fiili satın almaya verirsen, oyunun en merkezî ayrımı
+(**kazanılan ≠ satın alınan**) bulanır.
+
+İngilizce **"GET GENESIS"** oldu. Türkçeye dokunmadım — doğruydu.
+
+⚠ **Fazla ileri gitmedim:** Highway Pass'teki "ödülü topla" **ihlal değil** —
+oyuncu o kademeye **oynayarak** ulaşıyor, ücretli rayda bile. Yasak olan
+satın almanın **kendisine** "hak et" demek. Nöbetçi de bu ayrımı biliyor.
+
+### ② İkinci madde: iddia yanlış yöndeymiş
+
+Kalem *"MASTER ile Forge sözlüğü birleşsin"* diyordu. Ölçtüm: **"Master" bir
+eşya türü, "Forge" bir mekanik** — ayrı şeyler, birleştirilecek bir şey yok.
+
+🔴 **Ama gerçek bir karışıklık var, başka yerde:** aynı mekanik **üç adla**
+anılıyor —
+- sunucuda `refinement` / `refine`
+- oyuncu dilinde **"Forge"** (133 metin)
+- ayrıca **"Quantum Forge"** (10) ve **"Refine"** (49)
+
+Ve **iki kayıtlı kaynak birbiriyle çelişiyor**: isim sözlüğü *"Quantum"* diyor,
+projenin anayasası *"Forge"* diyor, gerçek ise 133'e 10 Forge lehine.
+
+**Değiştirmedim.** Toplu ad değişimi yüzlerce metne ve senin gördüğün her
+ekrana dokunur; iki kayıtlı karar çelişirken bunu tek başıma yapmam
+(geçen turda `Vault` satırında da böyle davranmıştım). **Sayılarla birlikte
+sana getiriyorum** — 3.15 numaralı kalem.
+
+**Kanıt:** kuralı beş yerden bozdum, beşinde kırmızı. **159 nöbet yeşil ·
+build 311 TestFlight'a yüklendi.** İncelemedeki 272'ye dokunulmadı.
+
+**Sende bekleyen — altı kalem oldu:**
+1. 🔴 grace metinlerini canlıya yazayım mı?
+2. 🔴 abonelik manşeti "Kademe ne verir" — veto?
+3. 🔴 **YENİ: Forge mu, Quantum mu?** (bir mekanik üç adla anılıyor; sözlük
+   ile anayasa çelişiyor — hangisi kalsın?)
+4. 18.9'un son kanıtı
+5. SIWA anahtar tazeleme
+6. 20.15 araç kapısı
+
 ## KENDİ NÖBETÇİM YEŞİL YANIYORDU VE EKSİKTİ (2026-09-07, build 310)
 
 **Kalem:** 10.6 — dün susturmayı indirdim ama **oyuncuya söylemiyordu**.
