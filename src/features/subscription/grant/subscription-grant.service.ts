@@ -220,27 +220,57 @@ async function applyGrantContent(
   // davranış: P1X'i REDDET, kalanı TESLİM ET, ve sessiz kalMA.
   refuseP1xGrant(userId, content.p1x as string);
 
-  // 3b. GOLD — UserItem{itemCode: GOLD, level: 0}.
+  // 🔴 NAKİT RAYI ↔ GOLD RAYI (GEREK-1353) — ABONELİK GRANT'I NAKİT RAYIDIR.
+  //
+  // KUSUR NEYDİ (2026-09-07, PK-doktrin-09 turunda ölçüldü): bu beş çağrının
+  // HİÇBİRİ `origin` geçmiyordu ⇒ hepsi varsayılan `'EARNED'` ile doğuyordu.
+  // Oysa abonelik GERÇEK PARAYLA alınır. Satış kapısının kendi yorumu kuralı
+  // yazıyor (`store.item.service.ts`):
+  //
+  //   "Gold'a çevrilebilseydi, oyun içi para gerçek paraya BAĞLANIRDI: kimse
+  //    Gold satın almak zorunda kalmaz, herkes paketten alıp pazarda bozdurur."
+  //   "⚠ AYRIM SINIFTA DEĞİL, O KOPYANIN GELİŞİNDE."
+  //
+  // Yani ray açıktı: Ultimate al → Tier-4 teçhizat + master + parşömen gelir →
+  // pazarda Gold'a bozdur. NAKİT → GOLD. Kapı (`origin === 'PURCHASE'`) vardı
+  // ve bu yol onu HİÇ tetiklemiyordu — kapının varlığı kapsamı değildir.
+  //
+  // ⚠ BEDELİ YAZILI ve ZATEN KABUL EDİLMİŞ: `addUserItemByCode`in kendi yorumu
+  // "karışımda EN KISITLAYICI köken kazanır" diyor ve "dürüst kazanılmış kopya
+  // da ilan edilemez hale gelir" bedelini açıkça üstleniyor. Abone bu bedeli
+  // ödüyor; alternatif nakit→Gold rayını AÇIK bırakmaktı.
+  //
+  // ⚠ GOLD BİLEREK DIŞARIDA: `store.item.service.ts:37` GOLD'un listelenmesini
+  // ZATEN mutlak yasaklıyor ("GOLD cannot be listed on the market"), yani ray
+  // oradan geçmiyor. Kullanıcının TEK GOLD satırını kalıcı olarak `PURCHASE`
+  // damgalamak, hiçbir rayı kapatmadan ileride okunacak bir alanı kirletirdi.
+  // Kapsamı gereğinden geniş tutmak da bir kusurdur.
+
+  // 3b. GOLD — UserItem{itemCode: GOLD, level: 0}. (origin: yukarıdaki not)
   if (content.gold > 0) {
     await addUserItemByCode(tx, userId, 'GOLD', content.gold, 0);
   }
 
-  // 3c. Scrolls.
+  // 3c. Scrolls — SATILABİLİR ⇒ nakit rayı damgası.
   if (content.boostScrolls > 0) {
-    await addUserItemByCode(tx, userId, 'REFINEMENT_BOOST_SCROLL', content.boostScrolls, 0);
+    await addUserItemByCode(
+      tx, userId, 'REFINEMENT_BOOST_SCROLL', content.boostScrolls, 0, 'PURCHASE',
+    );
   }
   if (content.copyScrolls > 0) {
-    await addUserItemByCode(tx, userId, 'REFINEMENT_COPY_SCROLL', content.copyScrolls, 0);
+    await addUserItemByCode(
+      tx, userId, 'REFINEMENT_COPY_SCROLL', content.copyScrolls, 0, 'PURCHASE',
+    );
   }
 
-  // 3d. Equipment.
+  // 3d. Equipment — SATILABİLİR ⇒ nakit rayı damgası.
   for (const line of content.equipment) {
-    await addUserItemByCode(tx, userId, line.itemCode, line.quantity, line.level);
+    await addUserItemByCode(tx, userId, line.itemCode, line.quantity, line.level, 'PURCHASE');
   }
 
-  // 3e. Master items.
+  // 3e. Master items — SATILABİLİR ⇒ nakit rayı damgası.
   for (const line of content.masters) {
-    await addUserItemByCode(tx, userId, line.itemCode, line.quantity, line.level);
+    await addUserItemByCode(tx, userId, line.itemCode, line.quantity, line.level, 'PURCHASE');
   }
 }
 
