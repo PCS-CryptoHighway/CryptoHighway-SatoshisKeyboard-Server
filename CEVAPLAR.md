@@ -5,6 +5,46 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-08 · Kazandığın rozet artık satın alınmışla aynı görünmüyor
+
+### Sıralamadaki unvan satın alınabiliyordu
+Kodun kendi başlığı *"Unvan KAZANILIR, satılamaz"* diyordu. **Kod bunu
+söylemiyordu:** yalnız beş parçaya sahip olup olmadığına bakıyordu — nasıl
+geldiğine değil. Ve senin kendi kararın o setleri **kostüm (satılabilir)** ilan
+ediyor. Yani sıralamada gördüğün kimlik unvanı **mağazadan** doğabiliyordu.
+
+**Unvanı kaldırmadım** — kaldırsaydım setleri toplamış herkes bir gecede
+unvansız kalırdı. Onun yerine unvan artık **kökenini taşıyor**: yalnız **beşin
+beşi de kazanılmışsa** "kazanılmış" sayılıyor. *Dördünü satın alıp birini
+kazanan, hepsini kazanana eşit görünmemeli.*
+
+⚠ Ve kapatmadım: "yalnız kazanılmışa ver" deseydim **bugün herkes** unvansız
+kalırdı — çünkü göçte hiçbir şey uydurmadım, eski satırların kökeni
+*bilinmiyor* olarak doğdu.
+
+### Kendi nöbetimi iki kez yetersiz buldum
+1. Testlerim hesabı **kendileri** kuruyordu — yani servisi bozan iki değişikliği
+   yakalayamıyorlardı, kendi kopyalarını sınıyorlardı. Kuralı tek yere çektim.
+2. Sonra bir değişiklik **hâlâ** yakalanmadı: kural doğru çalışıyor ama
+   **beslemesi** boşaltılmıştı — ve metin kontrolüm de kandı, çünkü değişiklik
+   o metni koruyordu. Beslemeyi de tek yere çektim. **Beş sınavın beşi de**
+   artık davranıştan yakalıyor.
+
+### Sıradan çıkan iki kalem zaten bitmişti
+- **Hesap silme** (Apple'ın istediği kalem): Firebase hesabı ve sıralama izi
+  **19 gün önce** kapatılmış — ama "kod var" demedim, **7 testi koşturdum**,
+  hepsi yeşil.
+- **LFA ekranındaki boş sıfır**: kasıtlıymış (ilk dokunuşta ekran zıplamasın
+  diye) ve **kelime bir satır aşağıda duruyor**: *"◇ ÇALIŞMAYA BAŞLA ◇"*.
+
+### Bir kararsız kırmızı buldum — ertelemedim, ölçtüm, kökü açık
+Bir test **üç tam koşunun birinde** düştü. Tek başına 7/7; komşusuyla eşledim,
+22/22. Yani sebebi komşuluk değil. Kökünü bulamadım — ama bir sonraki
+düşüşünde **sebebini basacak** hâle getirdim. *"Bazen düşer"* ile *"hiç
+çalışmaz"* aynı görünmemeli.
+
+---
+
 ## 2026-09-07 · Oyunun içindeki 16 yazının "yedek metni" eski isimdi
 
 ### Kısa hâli
