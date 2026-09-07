@@ -2,6 +2,12 @@ import { NextFunction, Response } from 'express';
 import { AuthRequest } from '../../core/types/request';
 import { HttpError } from '../../core/types/error';
 import {
+  coinKapsamda,
+  teklifYonuGecerli,
+  ILAN_EDILEN_COINLER,
+  GECERLI_TEKLIF_YONLERI,
+} from '../market/coin-kapsami';
+import {
   getTodayChallenge,
   getUserChallengeStatus,
   claimDailyReward,
@@ -53,11 +59,27 @@ export const setDailyMarketOfferHandler = async (
     }
 
     const { coin, side, sizeP1x, leverage, note } = req.body ?? {};
-    if (!coin || typeof coin !== 'string') {
-      throw new HttpError(400, 'coin is required (string)');
+    // 🔴 2026-09-07 (0.14) — KAPSAM KAPISI. Buradaki denetim eskiden yalnız
+    // `typeof === 'string'` idi ve şemanın kendi yorumu bunu itiraf ediyordu:
+    // *"admin picks; backend doesn't validate enum"*. Yani tek bir satırla
+    // ("DOGE") kapsam KOD DEĞİŞMEDEN genişleyebilir ve o satır
+    // `/daily-challenge/today` ile HER oyuncuya giderdi — o an feragat,
+    // açılış sayfası, site ve App Store açıklamasının hepsi yalan olurdu.
+    // Kapsamın tek kaynağı: `features/market/coin-kapsami.ts`.
+    if (!coinKapsamda(coin)) {
+      throw new HttpError(
+        400,
+        `coin must be one of: ${ILAN_EDILEN_COINLER.join(', ')}`,
+      );
     }
-    if (!side || typeof side !== 'string') {
-      throw new HttpError(400, 'side is required (string)');
+    // İKİZ: `side` de aynı deliği taşıyordu (şema "ATTACK|REINFORCE" diyor,
+    // kod yalnız "string" diyordu). Tek yerde kapatılan kusur ikizinde
+    // yaşar ([[feedback_ikiz_ekran]]).
+    if (!teklifYonuGecerli(side)) {
+      throw new HttpError(
+        400,
+        `side must be one of: ${GECERLI_TEKLIF_YONLERI.join(', ')}`,
+      );
     }
     const numSize = Number(sizeP1x);
     if (!Number.isFinite(numSize) || numSize <= 0) {
@@ -69,8 +91,10 @@ export const setDailyMarketOfferHandler = async (
     }
 
     const result = await setDailyMarketOffer({
-      coin,
-      side,
+      // Kapı geçildi: kanonik BÜYÜK HARF biçimde saklanır ki okuma tarafı
+      // 'btc' ile 'BTC'yi iki ayrı şey sanmasın.
+      coin: coin.trim().toUpperCase(),
+      side: side.trim().toUpperCase(),
       sizeP1x: numSize,
       leverage: numLev,
       note: note != null ? String(note) : undefined,

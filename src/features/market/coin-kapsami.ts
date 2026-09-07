@@ -1,0 +1,62 @@
+/**
+ * İLAN EDİLEN COIN KAPSAMI — TEK KAYNAK (0.14 · TALEP-10 · 2026-09-07)
+ *
+ * ═══ NEDEN VAR ═══════════════════════════════════════════════════════════
+ * Oyunun uyum metinleri (feragat, açılış sayfası, site, App Store açıklaması)
+ * kapsamı SAYIYLA ilan ediyor:
+ *   *"Cryptocurrency names and price data (such as BTC, ETH, SOL) …"*
+ * Bu bir pazarlama cümlesi değil, bir UYUM İDDİASIDIR: inceleme açıkken
+ * oyunun hangi varlıkları gösterdiğini söyler.
+ *
+ * ⚠ ÖLÇÜLDÜ (2026-09-07): kapsam kodda DÖRT ayrı yerde ELLE yazılıydı
+ *   1. `binance.service.ts` WS adresi (btcusdt/ethusdt/solusdt — düz string)
+ *   2. `binance.service.ts` SYMBOL_MAP
+ *   3. `grid-feed.service.ts` SYMBOL_MAP (3 coin × 3 sonek)
+ *   4. `grid-feed.service.ts` FALLBACK_PRICES
+ * ...ve bunların birbiriyle ya da yukarıdaki İDDİA ile uyumunu ölçen hiçbir
+ * şey yoktu. Elle yazılan liste sessizce genişler ya da daralır
+ * ([[feedback_hatirlamak_mekanizma_degil]]).
+ *
+ * 🔴 VE BİR VERİ YOLU KAPISIZDI: `DailyMarketOffer.coin` — şemanın kendi
+ * yorumu itiraf ediyordu: *"admin picks; backend doesn't validate enum"*.
+ * Yönetim ucu HERHANGİ bir dizeyi kabul ediyordu ("DOGE" dahil) ve o satır
+ * `/daily-challenge/today` ile HER OYUNCUYA gidiyordu. Yani kapsam bir KOD
+ * değişikliği olmadan, tek bir satırla genişleyebilirdi — ve o an uyum
+ * metinlerinin hepsi YALAN olurdu.
+ *
+ * (Ticaret yolu zaten kapılıydı: `getQuotedPrice` bilinmeyen sembolde
+ * `throw` eder. Para yolu yapısal olarak korunuyordu; delik ilan yolundaydı.)
+ *
+ * ═══ BU DOSYA NE YAPAR ═══════════════════════════════════════════════════
+ * Kapsamı bir kez söyler. Çalışma zamanında yönetim ucu buradan sorar;
+ * nöbet (`tests/market/coin-kapsami.test.ts`) yukarıdaki dört listenin ve
+ * uyum metinlerinin bununla AYNI şeyi söylediğini ölçer.
+ *
+ * ⚠ Buradaki listeyi büyütmek bir KOD değişikliği değil bir UYUM kararıdır:
+ * dördüncü bir coin eklenirse feragat, açılış sayfası, site ve App Store
+ * açıklaması AYNI turda güncellenmelidir — nöbet aksi hâlde kırmızı yanar.
+ */
+
+/** İlan edilen coin kümesi. Sıra ANLAMLIDIR (metinlerde bu sırayla geçer). */
+export const ILAN_EDILEN_COINLER = ['BTC', 'ETH', 'SOL'] as const;
+
+export type IlanEdilenCoin = (typeof ILAN_EDILEN_COINLER)[number];
+
+/** Günlük piyasa teklifinin yönü — şema yorumundaki küme, artık zorlanıyor. */
+export const GECERLI_TEKLIF_YONLERI = ['ATTACK', 'REINFORCE'] as const;
+
+export type TeklifYonu = (typeof GECERLI_TEKLIF_YONLERI)[number];
+
+/**
+ * Kapsam sorusu. Büyük/küçük harf duyarsız; boşluk kırpılır.
+ *
+ * ⚠ `as` ile SUSTURULMAZ, gerçekten DENETLENİR ([[feedback_cast_iddiadir]]):
+ * dış girdi burada daraltılır, çağıran tarafta değil.
+ */
+export const coinKapsamda = (deger: unknown): deger is IlanEdilenCoin =>
+  typeof deger === 'string' &&
+  (ILAN_EDILEN_COINLER as readonly string[]).includes(deger.trim().toUpperCase());
+
+export const teklifYonuGecerli = (deger: unknown): deger is TeklifYonu =>
+  typeof deger === 'string' &&
+  (GECERLI_TEKLIF_YONLERI as readonly string[]).includes(deger.trim().toUpperCase());
