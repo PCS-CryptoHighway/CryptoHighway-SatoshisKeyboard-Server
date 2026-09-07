@@ -45,6 +45,7 @@ from indeks_kapisi import oku_indeks, altfaz_idleri  # tek ayrıştırıcı — 
 
 PLANS = Path(os.environ.get("PLANS_DIR", Path.home() / ".claude/plans"))
 DEFTER = PLANS / "is-defteri.jsonl"
+HUKUMLER = PLANS / "defter-hukumleri.jsonl"
 IDX = PLANS / "fazlar/00-INDEKS.md"
 
 # ── KAPALI SÖZLÜK — serbest metin BİTER ────────────────────────────────────
@@ -325,6 +326,48 @@ def agirlik_mirasi(kayitlar, tablolar):
     return n
 
 
+def hukumleri_uygula(kayitlar):
+    """KARARLAR KAYNAĞA YAZILMAZ, ÜSTÜNE BİNER (`defter-hukumleri.jsonl`).
+
+    🔴 Bu katman olmadan motor **hafızasızdır**: `defter_kur.py` her koşuda
+    defteri kaynaklardan YENİDEN üretir, dolayısıyla deftere yazılan bir
+    "YAPILDI" bir sonraki koşuda silinirdi. Aynı kalem sonsuza dek yeniden
+    seçilir ve *"asla tamamlamadan durmama"* bir DÖNGÜYE dönüşürdü.
+
+    Neden kaynağa yazmıyorum: `piksel-plani-2026-08-19.json` **tarihli bir
+    ölçümdür** — 19 Ağustos'ta neyin açık olduğunun kaydı. Üzerine yazmak o
+    tarihi yalanlar ve bayatlığı görünmez kılar. Kaynak TARİHTİR, hüküm
+    BUGÜNDÜR; ikisi ayrı dosyada durur.
+
+    Satır biçimi (en son satır kazanır — append-only günlük):
+      {"id":"pk:PK-compliance-02","durum":"YAPILDI",
+       "gerekce":"…ölçüldü: .storekit'te 4/4 introductoryOffer DOLU…",
+       "kanit":"…", "tarih":"2026-09-07"}
+
+    ⚠ `YAPILMAYACAK` gerekçesiz kabul edilmez — `defter_kapisi.py` K2 yakalar.
+    """
+    if not HUKUMLER.exists():
+        return 0
+    ind = {k["id"]: k for k in kayitlar}
+    n = 0
+    for l in HUKUMLER.read_text(encoding="utf-8").splitlines():
+        if not l.strip():
+            continue
+        h = json.loads(l)
+        k = ind.get(h.get("id"))
+        if not k:
+            continue           # bayat hüküm: kaynağı düşmüş kalem — sessiz geçilir
+        if h.get("durum"):
+            k["durum"] = h["durum"]
+        if h.get("gerekce"):
+            k["gerekce"] = h["gerekce"]
+        if h.get("kanit"):
+            k["kanit"] = h["kanit"]
+        k["_hukum"] = h.get("tarih") or True
+        n += 1
+    return n
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rapor", action="store_true")
@@ -334,6 +377,7 @@ def main():
     kayitlar, rapor, olcum, tablolar = topla()
     bagla(kayitlar, tablolar)
     n_miras = agirlik_mirasi(kayitlar, tablolar)
+    n_hukum = hukumleri_uygula(kayitlar)   # kaynaklardan SONRA — hüküm kazanır
 
     kirik = [ad for ad, n, _ in rapor if n == 0]
     print("═══ KAYNAK KAPSAMI (alınan / beklenen) ═══")
@@ -352,6 +396,8 @@ def main():
           f"{sum(1 for k in kayitlar if k['tur']=='ilke')}")
     print("  durum: " + " · ".join(
         f"{d}={sum(1 for k in kayitlar if k['durum']==d)}" for d in DURUMLAR))
+    print(f"  ÜSTE BİNEN HÜKÜM                    : {n_hukum}  "
+          f"({HUKUMLER.name} — kaynak TARİHTİR, hüküm BUGÜNDÜR)")
 
     dagilim, kor, en_iyi = olcum
     print("\n═══ AĞIRLIK — NEREDEN GELİYOR ═══")
