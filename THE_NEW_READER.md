@@ -1698,3 +1698,34 @@ bırakır.* Toplu bir değişiklikten sonra sorulacak soru: **kaç tane vardı v
 boşaltmamıştı (`[] or [ … ]`) ve yeşil kalmıştı. Bu turda vakum mutasyonunun **çapasını
 doğruladım** (liste gerçekten boş mu diye ölçtüm) ve sonra koştum. Bir ders, ancak bir sonraki
 turda önlem hâline geldiğinde öğrenilmiş sayılır.
+
+---
+
+### §3.54 — Uygulanmamış bir mutasyon, aklanmış bir nöbet demektir (53 · 10.5)
+
+10.5 de bayat çıktı (on üçüncü) — lig sistemi canlı — ve etik iddia (*kazanılır, satın alınamaz*)
+bugün **gerçekten doğru**: lig tek yerde yazılıyor, `GREATEST` ile monotonik, `resolveLeague(score)`
+ile kazanılan puandan türüyor, yedi para dizininin hiçbiri dokunmuyor, tahtasının ödülü yok.
+Kapatılan şey iddia değil, **iddianın korumasızlığı** — ㊼'nin sınıfı: *kod bugün temiz, kural
+yarın için yok.*
+
+Asıl ders mutasyon turundan çıktı ve ikisi de benim hatamdı:
+
+**① ÇAPASIZ MUTASYON = SAHTE AKLAMA.** `MLG1` mutasyonum `export const grantMonthlyStipend`
+arıyordu; gerçek imza `export async function …`. Yani **hiçbir şey değişmedi** ve nöbet doğal
+olarak yeşil kaldı. Koşucum "ÇAPA BULUNAMADI" diye bağırdığı için yakalandı — bağırmasaydı o
+yeşili "kural sağlam" diye okuyacaktım. **Uygulanmamış bir mutasyon bir kanıt değil, bir sahte
+aklamadır.** Bu yüzden her mutasyon koşucusunun çapa doğrulaması olmalı; çıktı sessizce
+"geçti" diyemez ([[feedback_vakum_basari]] — aracın başarısızlığı başarısıyla aynı şekle sahip).
+
+**② "BİR JETON, ÜÇ GEÇİŞ".** `MLG4` (`const lg = resolveLeague(score)` → `const lg = 3`) yeşil
+geçti: kuralım *"dosyada `resolveLeague(score)` geçiyor mu"* diye soruyordu ve o çağrı dosyada
+**üç** yerde var. Kural BAĞA çekildi — UPDATE'e giren değişkenin **tanımı** türetmeli.
+[[feedback_varlik_sorgusu_kordur]] bu turda **üçüncü** biçimini gösterdi: ㊺'de iki çağrı, ㊼'de
+iki dil, burada üç ayrı kullanım. Sayı değişiyor, kusur aynı: *bir sembolün varlığı, onun DOĞRU
+YERDE ve DOĞRU ROLDE olduğunu söylemez.*
+
+**Üçüncü — bir nöbetin sınırını gizleme.** Bu nöbet YEDİ para dizinini tarıyor; sekizinci bir
+dizin doğarsa listeye eklenmelidir. Bunu kanıt dosyasına ve nöbetin başlığına yazdım. Sözlük
+tabanlı her korumanın böyle bir sınırı vardır ve **yazılmamış sınır, olmayan sınır gibi
+davranılmasına yol açar** — yarın biri "nöbet var, kapsıyordur" der.

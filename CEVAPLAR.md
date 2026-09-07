@@ -4,6 +4,49 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## LİG SATIN ALINAMIYOR — AMA BUNU KİMSE GARANTİ ETMİYORDU (2026-09-07)
+
+**Kalem:** 10.5 — *"lig kademesi: kazanılmış, satın alınamaz."*
+
+**Sistem zaten var** (on üçüncü kez böyle çıktı): Mind League, kademeler,
+zirve kademe, düşüş göstergesi, kendi sıralama tahtası — hepsi canlı.
+
+**Ve iddia bugün doğru.** Ölçtüm:
+
+- Lig **tek bir yerde** yazılıyor: zihin antrenmanı hattı.
+- Yazılan değer **kazanılan puandan türetiliyor** — dışarıdan verilemiyor.
+- **Geri alınamıyor**: kazandığın kademe düşmüyor (kayma göstergesi ayrı bir
+  şey, kademeyi indirmiyor).
+- **Hiçbir para yolu ona dokunmuyor** — satın alma, abonelik, mağaza, VIP,
+  sezon, ödül, pazar: yedisinde de sıfır.
+- Ve lig tahtasının **ödülü yok** — yani lig bir para kanalı değil.
+
+**Ama bunu hiçbir şey garanti etmiyordu.** Yarın biri "VIP'ye bir kademe
+hediye edelim" dese hiçbir uyarı çıkmazdı ve oyunun en sert sözü —
+**zorluk satılamaz, kazanılan kazanılmıştır** — sessizce çürürdü.
+
+Artık bir nöbet var: para yollarının hiçbiri lige yazamaz. Yedi klasörü
+tarıyor, birine tek satır sızsa kırmızı yanar.
+
+**Kanıt:** kuralı beş yerden bozdum, beşinde kırmızı.
+
+⚠ **İki kez kendi kurulumum yanılttı ve ikisini de yazıyorum:**
+1. Bir bozmam **hiç uygulanmamıştı** (aradığım metin dosyada yoktu). Yeşil
+   sonucu "kural sağlam" diye okuyacaktım — oysa hiçbir şey olmamıştı.
+   **Uygulanmamış bir bozma kanıt değildir.**
+2. Bir bozmam yeşil geçti: kuralım *"şu çağrı dosyada var mı"* diye
+   soruyordu, o çağrı **üç yerde** varmış. Kuralı bağa çektim: yazıma giden
+   değerin **tanımı** puandan türemeli.
+
+Bu, üç gündür peşinde olduğum aynı tuzağın üçüncü yüzü. Artık refleks oldu.
+
+**Oyunun koduna dokunmadım** — sadece söz artık korunuyor. Canlıya bir şey
+inmedi.
+
+**Sende bekleyen (beş kalem, değişmedi):** 🔴 grace metinlerini canlıya
+yazayım mı? · 🔴 abonelik manşeti "Kademe ne verir" — veto? · 18.9'un son
+kanıtı · SIWA anahtar tazeleme · 20.15 araç kapısı.
+
 ## EKRAN DOĞRU HESAPLIYOR, YANLIŞ İSİM VERİYORDU (2026-09-07, build 309)
 
 **Kalem:** 3.9 — terminalin para/fiyat ekranlarındaki metinler. Kalem
