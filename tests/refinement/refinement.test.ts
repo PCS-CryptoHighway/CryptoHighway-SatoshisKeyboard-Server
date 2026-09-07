@@ -202,7 +202,14 @@ describe('POST /refinement/refine - Economy & Material Verification', () => {
         sacrificeUserItemId: sacrificeAt10!.id,
       });
 
-    expect(res.status).toBe(200);
+    // ⚠ KARARSIZ KIRMIZI TEŞHİS EDİLEBİLİR OLSUN (2026-09-07): bu satır
+    // tam-süit koşusunda BİR KEZ 403 verdi (3 koşunun 1'i) ve tek başına ya
+    // da `takas`la eşleştirildiğinde TEKRARLAMADI. 403 `ensurePermission`ten
+    // gelir ve gövdesinde `reason` taşır — ama iddia yalnız STATUS'a bakıyordu,
+    // yani bir sonraki oluşta da SEBEP KAYBOLACAKTI
+    // ([[feedback_kapi_kanit_imha]]: düşen kapı sebebini BASMALI).
+    // Beklenti DEĞİŞMEDİ; yalnız kırmızı artık kendini anlatıyor.
+    expect({ status: res.status, govde: res.body }).toMatchObject({ status: 200 });
     expect(res.body.data.success).toBe(false);
     expect(res.body.data.newLevel).toBe(11); // düşme YOK
     expect(res.body.data.message).toContain('Materials burned');

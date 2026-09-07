@@ -23,14 +23,33 @@ import {
   TME_LEADERBOARD_SORT_CFG,
 } from './leaderboard.config';
 import { listWithCursorKeyset } from '../../utils/cursor-helper';
+import { kazanilmisMi } from '../user/item/kazanim';
 
 /**
  * Dalga 5 — kimlik hattı set tanımları (iOS IdentitySet aynası; seed
- * script'leriyle aynı kod listeleri). Unvan KAZANILIR, satılamaz;
- * sıralama/skora sıfır etki — yalnız satır kozmetiği. Kanonik öncelik:
- * bushido > tempest > tetsu.
+ * script'leriyle aynı kod listeleri). Sıralama/skora SIFIR etki — yalnız
+ * satır kozmetiği. Kanonik öncelik: bushido > tempest > tetsu.
+ *
+ * 🔴 BU BAŞLIK "Unvan KAZANILIR, satılamaz" DİYORDU — KOD ONU SÖYLEMİYORDU.
+ * Kod yalnız 5 parçanın SAHİPLİĞİNE bakıyor; parçaların NASIL geldiğine
+ * değil. Ve Reader'ın 2026-08-11 direktifi (memory project_doktrin_karakterleri)
+ * şunu diyor: MEVCUT doktrinler (BUSHIDO/TEMPEST/TETSU) artık KOSTÜMDÜR ve
+ * SATILABİLİR; KAZANILAN şey ayrı slottaki DOKTRİN KARAKTERİDİR. Yani bugün
+ * unvan, satın alınabilir bir kostüm setinden doğuyordu ve yorum bunu
+ * "kazanılır" diye anlatıyordu ([[feedback_yorum_kodu_taklit_eder]] —
+ * kusuru ANLATAN cümle kusurun metnini alıntılar).
+ *
+ * ⇒ BU TURDA YAPILAN: unvan KALDIRILMADI (kaldırmak, setleri toplamış her
+ *   oyuncuyu bir gecede unvansız bırakırdı — sessiz kayıp). Bunun yerine
+ *   unvan artık KÖKENİNİ TAŞIYOR: `identityTitleEarned` yalnız BEŞ parçanın
+ *   BEŞİ DE kazanılmışsa (`acquisition` = `EARNED_*`) true döner.
+ *   Ekran artık kazanılmışı satın alınmıştan AYIRABİLİR.
+ * ⇒ YAPILMAYAN VE NİYE: unvanı "yalnız kazanılmışa ver" diye KAPATMAK bugün
+ *   HERKESİ unvansız bırakırdı — göç dürüst davrandı ve eski satırların
+ *   kökeni `UNKNOWN` doğdu (uydurmadık). Kapı, gerçek köken birikince
+ *   kapatılabilir; ayrı karakter slotu ise ayrı bir mimari kalemdir.
  */
-const IDENTITY_SETS: ReadonlyArray<{ title: string; codes: string[] }> = [
+export const IDENTITY_SETS: ReadonlyArray<{ title: string; codes: string[] }> = [
   {
     title: 'STILL HAND',
     codes: [
@@ -392,6 +411,13 @@ export interface DecoratableRow {
   _userId?: string;
   identityBadges?: string[];
   identityTitle?: string;
+  /**
+   * Unvanın KÖKENİ — beş parçanın BEŞİ DE kazanılmışsa `true`.
+   * ⚠ Unvanın KENDİSİ bu alandan bağımsız verilir (satın alan da unvanı
+   * alır); bu alan yalnız kazanılmışı satın alınmıştan AYIRIR. Ekranda
+   * ikisinin aynı görünmesi kalemin ta kendisiydi (PK-doktrin-19).
+   */
+  identityTitleEarned?: boolean;
   vipTier?: number;
   vipFrameMotif?: string | null;
   vipColor?: string | null;
@@ -419,21 +445,16 @@ export async function decorateLeaderboardRows(rows: DecoratableRow[]): Promise<v
           ],
         },
       },
-      select: { userId: true, item: { select: { itemCode: true } } },
+      // `acquisition` — unvanın KÖKENİ (PK-doktrin-09 kafesi). Sayfa-boyutlu
+      // aynı sorguya biner: ek sorgu YOK.
+      select: {
+        userId: true,
+        acquisition: true,
+        item: { select: { itemCode: true } },
+      },
     });
-    const badgesByUser = new Map<string, Set<string>>();
-    const codesByUser = new Map<string, Set<string>>();
-    for (const ui of identityItems) {
-      const line = ui.item.itemCode.startsWith('BUSHIDO_')
-        ? 'bushido'
-        : ui.item.itemCode.startsWith('TEMPEST_')
-          ? 'tempest'
-          : 'tetsu';
-      if (!badgesByUser.has(ui.userId)) badgesByUser.set(ui.userId, new Set());
-      badgesByUser.get(ui.userId)!.add(line);
-      if (!codesByUser.has(ui.userId)) codesByUser.set(ui.userId, new Set());
-      codesByUser.get(ui.userId)!.add(ui.item.itemCode);
-    }
+    const { badgesByUser, codesByUser, kazanilanKodlar } =
+      kimlikSatirlariniTopla(identityItems);
     // FAZ-5 VIP satır kozmetiği — AYNI sayfa-boyutlu desen (kimlik rozetleriyle
     // aynı). GLOBAL VIP_ENABLED gate (rollout değil — kozmetik herkese aynı
     // görünür). SKORA/SIRALAMAYA SIFIR ETKİ (ayrı sorgu). tier 0 → kozmetik yok.
@@ -485,6 +506,7 @@ export async function decorateLeaderboardRows(rows: DecoratableRow[]): Promise<v
       _userId?: string;
       identityBadges?: string[];
       identityTitle?: string;
+      identityTitleEarned?: boolean;
       vipTier?: number;
       vipFrameMotif?: string | null;
       vipColor?: string | null;
@@ -497,11 +519,10 @@ export async function decorateLeaderboardRows(rows: DecoratableRow[]): Promise<v
         // aynası): 5 parçanın TAMAMI varsa unvan döner. Kanonik sıra.
         const owned = codesByUser.get(r._userId);
         if (owned) {
-          for (const set of IDENTITY_SETS) {
-            if (set.codes.every(c => owned.has(c))) {
-              r.identityTitle = set.title;
-              break;
-            }
+          const hesap = unvanHesapla(owned, kazanilanKodlar.get(r._userId));
+          if (hesap) {
+            r.identityTitle = hesap.title;
+            r.identityTitleEarned = hesap.earned;
           }
         }
         const vip = vipByUser.get(r._userId);
@@ -516,6 +537,75 @@ export async function decorateLeaderboardRows(rows: DecoratableRow[]): Promise<v
       delete r._userId; // iç alan cevaba sızmasın
     }
   }
+}
+
+/**
+ * KİMLİK SATIRLARINI TOPLA — kuralın BESLEMESİ, ve o da TEK YERDE.
+ *
+ * ⚠ NİYE DIŞA AÇIK: `unvanHesapla` dışa açıldıktan sonra bir mutasyon
+ * (`if (false && kazanilmisMi(...))`) hâlâ YEŞİL KALDI — kural doğru koşuyor
+ * ama BESLEMESİ boşaltılmıştı ve hiçbir davranış testi oraya ulaşmıyordu.
+ * Metin çivisi de kandı: mutasyon `kazanilmisMi(ui.acquisition)` metnini
+ * KORUYORDU ([[feedback_varlik_sorgusu_kordur]] — "X geçiyor mu" bir süstür;
+ * doğru soru KAÇ KEZ · NEREDE · HANGİ ROLLE, ve tek sınav mutasyondur).
+ * ⇒ Besleme de saf ve çağrılabilir oldu; artık boşaltılırsa test kırılır.
+ */
+export function kimlikSatirlariniTopla(
+  satirlar: ReadonlyArray<{ userId: string; acquisition: string; item: { itemCode: string } }>,
+): {
+  badgesByUser: Map<string, Set<string>>;
+  codesByUser: Map<string, Set<string>>;
+  kazanilanKodlar: Map<string, Set<string>>;
+} {
+  const badgesByUser = new Map<string, Set<string>>();
+  const codesByUser = new Map<string, Set<string>>();
+  // Kazanılmış parça kodları — `identityTitleEarned` bunun üstünden çıkar.
+  const kazanilanKodlar = new Map<string, Set<string>>();
+  for (const ui of satirlar) {
+    const line = ui.item.itemCode.startsWith('BUSHIDO_')
+      ? 'bushido'
+      : ui.item.itemCode.startsWith('TEMPEST_')
+        ? 'tempest'
+        : 'tetsu';
+    if (!badgesByUser.has(ui.userId)) badgesByUser.set(ui.userId, new Set());
+    badgesByUser.get(ui.userId)!.add(line);
+    if (!codesByUser.has(ui.userId)) codesByUser.set(ui.userId, new Set());
+    codesByUser.get(ui.userId)!.add(ui.item.itemCode);
+    if (kazanilmisMi(ui.acquisition)) {
+      if (!kazanilanKodlar.has(ui.userId)) kazanilanKodlar.set(ui.userId, new Set());
+      kazanilanKodlar.get(ui.userId)!.add(ui.item.itemCode);
+    }
+  }
+  return { badgesByUser, codesByUser, kazanilanKodlar };
+}
+
+/**
+ * UNVAN + KÖKENİ — TEK KURAL, TEK YER.
+ *
+ * ⚠ NİYE DIŞA AÇIK: nöbetin ilk yazımında testler bu hesabı KENDİLERİ
+ * kuruyordu; sonuç, servisin hesabını değiştiren iki mutasyonun yalnız
+ * KAYNAK ÇİVİSİYLE yakalanmasıydı — davranış testleri kendi kopyalarını
+ * sınadığı için yeşil kalıyordu ([[feedback_nobet_sadakati]]: kanıt nöbeti
+ * gerçek oyuncunun gördüğü hâli üretmiyorsa kanıt değildir; ve
+ * [[feedback_mutasyon_yesil_kalirsa]]: kural İKİ YERDE durursa mutasyon
+ * yeşil kalır). Kural artık TEK YERDE ve test onu ÇAĞIRIYOR.
+ *
+ * @param sahip     oyuncunun sahip olduğu kimlik parçası kodları
+ * @param kazanilan bunlardan KAZANILMIŞ olanlar (`acquisition` = EARNED_*)
+ */
+export function unvanHesapla(
+  sahip: ReadonlySet<string>,
+  kazanilan?: ReadonlySet<string>,
+): { title: string; earned: boolean } | null {
+  for (const set of IDENTITY_SETS) {
+    if (!set.codes.every(c => sahip.has(c))) continue;
+    // 🔴 BEŞİN BEŞİ DE kazanılmışsa `earned`.
+    // ⚠ "En az biri kazanılmış" YETMEZ: dört parçayı satın alıp birini
+    // kazanan oyuncu, hepsini kazanana EŞİT görünürdü — kazanım kanıtı
+    // ancak TAM olduğunda kanıttır ([[user_zorluk_gece_bekcisi]]).
+    return { title: set.title, earned: set.codes.every(c => kazanilan?.has(c) ?? false) };
+  }
+  return null;
 }
 
 /**
@@ -571,6 +661,9 @@ export async function ustundekiInsan(
       score: hemenUst.bestScore,
       gap: hemenUst.bestScore - ben.bestScore,
       ...(satir.identityTitle ? { identityTitle: satir.identityTitle } : {}),
+      ...(satir.identityTitle
+        ? { identityTitleEarned: satir.identityTitleEarned === true }
+        : {}),
       rivalDays: await rakipGunSayisi(userId, hemenUst.userId),
     };
   }

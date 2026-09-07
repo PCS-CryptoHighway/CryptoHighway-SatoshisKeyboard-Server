@@ -78,6 +78,34 @@ Nöbet kapsamı ELLE yazmıyor, DESENDEN türetiyor: dengeli parantezle gövde o
 NUMUNESİ** ile kendi körlüğünü sınar · ve **kapsamını İLAN EDER** (`src/` +
 `scripts/`, `_bayat` muaf). Kapsamını ilan etmeyen nöbet, uyardığı hataya düşer.
 
+### ✅ pk:PK-doktrin-19 — UNVAN artık KÖKENİNİ taşıyor
+`IDENTITY_SETS` başlığı *"Unvan KAZANILIR, satılamaz"* diyordu; **kod yalnız
+sahipliğe bakıyordu** ve Reader'ın direktifi o setleri **KOSTÜM (satılabilir)**
+ilan ediyor. Yani sıralamadaki kimlik unvanı **satın alınabilir bir setten**
+doğuyordu ([[feedback_yorum_kodu_taklit_eder]]).
+
+⇒ Unvan **kaldırılmadı** (kaldırmak setleri toplamış herkesi bir gecede
+unvansız bırakırdı). `identityTitleEarned` yalnız **beşin beşi de** kazanılmışsa
+true. *"En az biri"* yetmez — dört parçayı satın alıp birini kazanan, hepsini
+kazanana **eşit** görünürdü. Bu, bu sabah inen `acquisition` kafesinin **ilk
+tüketicisi**.
+
+⚠ **Nöbet iki kez yetersiz çıktı:** (1) testler hesabı **kendileri** kuruyordu —
+iki mutasyon yalnız kaynak çivisiyle yakalandı; kural `unvanHesapla` olarak tek
+yere çekildi. (2) Sonra bir mutasyon **hâlâ yeşil kaldı**: kural doğru koşuyor
+ama **beslemesi** boşaltılmıştı ve **metin çivisi de kandı** (mutasyon o metni
+koruyordu — [[feedback_varlik_sorgusu_kordur]]). Besleme de saf fonksiyona
+çekildi. **MU1-MU5 5/5, hepsi DAVRANIŞTAN.**
+
+### 🔴 motor:refinement-kararsiz-kirmizi → AÇIK
+`refinement.test.ts` tam-süitte **bir kez** 403 verdi (3 koşunun 1'i). Solo 7/7;
+komşuluk hipotezi (takas → refinement) kuruldu ve **çürütüldü** (22/22).
+403 `ensurePermission`ten gelir ve gövdesinde `reason` taşır — ama iddia yalnız
+**status**'a bakıyordu, yani sebep bir sonraki oluşta da kaybolacaktı. Bu turda
+yapılan tek şey: iddia artık **gövdeyi de basıyor**
+([[feedback_kapi_kanit_imha]]). *"Bazen düşer"* ile *"hiç çalışmaz"* aynı
+görünmemeli ([[feedback_flaky_test_is_signal]]).
+
 ### ✅ pk:PK-surec-04 — KALEMİN ÖNERMESİ ÇÜRÜDÜ (iOS · yerel)
 Kalem: *"Onboarding 8 ham İngilizce cümle taşıyor — TR oyuncu oyunun kalbini
 anlatan sayfaları İNGİLİZCE okuyor."* **ÖLÇÜLDÜ: doğru değil.** Sekiz cümlenin
