@@ -5,6 +5,43 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · Motor aynı işi iki kez önüme koydu — sebebi kendi boşluğuymuş
+
+### Bitmiş iş sıraya geri dönüyordu
+
+Bir demet arka arkaya **iki kez aynı** geldi. Kalemlere değil kendi defterime
+baktım: alt işleri kapatıyordum ama **üstteki satır kendi numarasıyla açık
+kalıyordu**. Yani ölçülmüş, gerekçesi yazılmış bir iş sıraya geri dönüyordu.
+
+Bağladım: bir plan satırının bağlı işlerinin **hepsi** bittiyse satır da
+biter. Ama kuralı **kasten dar** tuttum, çünkü bu kuralın en tehlikeli hâli
+hiç ölçülmemiş bir işi "bitti" yapmaktır — bu, borcu ölçmek değil **silmek**
+olurdu:
+
+- Bağlı işi **olmayan** satıra dokunulmuyor (miras uydurulmuyor)
+- Biri bile açıksa satır açık kalıyor
+- İçlerinde **park** varsa satır *park* devralıyor, "bitti" değil — park bir
+  kapanış değil bir **bekleyiş**
+- Ve elle *"ölçtüm, açık bırakıyorum, sebebi şu"* yazdığım satırı miras
+  **kapatamıyor**: türetilmiş bir durumun kararı ezmesi kararı siler
+
+Etki: **7 satır** yerine oturdu ve kuyruk ilerledi.
+
+### Sıra yanlıştı — ölçünce çıktı
+
+İlk hâlde miras, kararlardan **önce** koşuyordu; yani bugün verdiğim kararlar
+yayılmıyordu. Tahmin etmek yerine ara değeri bastırdım: iş, miras anında hâlâ
+eski hâliyle "açık" görünüyordu. Sırayı çevirdim.
+
+### Ve sınavım iki kez yoruma kandı
+
+Sıra kontrolünü kaynakta ararken, mutasyon çağrıyı **yoruma** çevirince sınav
+onu kod sandı ve yeşil kaldı. Önce satır başındaki yorumları ayıkladım —
+**satır sonundakini** kaçırdım, ikinci kez kandı. Aynı ders bir turda iki kez:
+**yorum kodu taklit eder.**
+
+---
+
 ## 2026-09-07 · "Nereden geldi" sorusu on yerde cevapsız bırakılabiliyordu
 
 ### Unutmak bir karar gibi davranıyordu

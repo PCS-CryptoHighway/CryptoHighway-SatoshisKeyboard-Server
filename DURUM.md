@@ -32,6 +32,47 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **motor AYNI DEMETİ İKİ KEZ verdi — durum mirası bağlandı**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · **telefon/build 315 (`0c`)**
+
+### 🔴 motor:durum-mirasi — BİTMİŞ İŞ SIRAYA GERİ DÖNÜYORDU
+
+Bir demet ARKA ARKAYA İKİ KEZ AYNI geldi. Sebep motorun kendi boşluğu: bağlı
+PK'lara hüküm yazıyordum ama **indeks satırı kendi kimliğiyle AÇIK kalıyordu**.
+`_hukum` basamağı bunu çözemez — **hüküm PK'da, kimlik indekste**.
+
+⇒ `durum_mirasi`: bağlı kalemlerin HEPSİ terminal ise satır da terminal.
+**KURAL KASTEN DAR** (dördü de sınanıyor), çünkü bu kuralın en tehlikeli hâli
+**hiç ölçülmemiş bir satırı 'YAPILDI' yapmaktır** — borcu ölçmek değil SİLMEK:
+· bağlı kalemi OLMAYAN satıra **DOKUNULMAZ** (miras uydurulmaz)
+· biri bile ACIK'sa satır **AÇIK kalır**
+· içlerinde PARK varsa satır **PARK devralır, YAPILDI DEĞİL** — park bir
+  kapanış değil bir BEKLEYİŞ; en **BLOKLAYICI** park kazanır
+· satıra ELLE hüküm yazılmışsa miras onu **KAPATAMAZ** — türetilmiş durumun
+  kararı ezmesi, kararı SİLMEKTİR
+· kapanan satırın gerekçesine **SEBEP yazılır** (sessiz kapanış yok)
+
+**ETKİ: 7 satır durum devraldı, demet İLERLEDİ** (6.1 · 7.7 · 5.9 düştü).
+
+🔴 **SIRA ÖLÇÜLEREK DÜZELTİLDİ:** ilk hâlde miras hükümlerden **ÖNCE**
+koşuyordu ⇒ bugünkü hükümler yayılmıyordu. Tahmin yerine ara değer basıldı:
+`pk:PK-ekonomi-03` miras anında **KAYNAK durumuyla ACIK**tı; onu YAPILDI yapan
+HÜKÜMDÜ. Miras artık hükümden SONRA, ve bu sıra sınavda (M6) çivili.
+
+🔴 **VE SINAVIN KENDİSİ İKİ KEZ YORUMA KANDI:** M6 kaynakta sırayı ararken önce
+`#` ile BAŞLAYAN satırları atmıyordu; düzeltince **satır-sonu** yorumunu atladı
+(`pass  # n_durum = durum_mirasi(...)`) ve mutasyon çağrıyı yoruma çevirince
+sınav onu **KOD sandı**. [[feedback_yorum_kodu_taklit_eder]] **bir turda iki kez**.
+
+**miras_test 6/6 · MI1-MI4 4/4 KIRMIZI**
+
+### Kapılar
+`defter 10610 · 112 hüküm · YETİM 0 · durum mirası 7` · `miras_test 6/6`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **KÖKEN 10 yolda ÖRTÜKTÜ — varsayılan kaldırıldı, derleyici kapı oldu**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

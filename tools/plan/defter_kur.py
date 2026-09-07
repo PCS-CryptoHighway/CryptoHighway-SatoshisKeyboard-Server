@@ -376,6 +376,58 @@ def bagla(kayitlar, tablolar):
     return n
 
 
+def durum_mirasi(kayitlar):
+    """İndeks satırı, kendisine BAĞLI kalemlerin hepsi kapandıysa KAPANIR.
+
+    🔴 NEDEN VAR — MOTORUN KENDİ TEKRARI (2026-09-07, ölçüldü):
+    Bir demet ARKA ARKAYA İKİ KEZ AYNI geldi. Sebep: bağlı PK'lara hüküm
+    yazıyordum ama İNDEKS SATIRI kendi kimliğiyle AÇIK kalıyordu — yani
+    ölçülmüş, gerekçesi yazılmış bir iş sıraya geri dönüyordu. Bu, motorun
+    kendi ürettiği bir erteleme baskısıdır ve `_hukum` basamağının çözemediği
+    bir sınıftır (hüküm PK'da, kimlik indekste).
+
+    ⚠ KURAL DAR VE TEK YÖNLÜ:
+      · Bağlı kalemi OLMAYAN satıra DOKUNULMAZ (miras uydurulmaz).
+      · Yalnız HEPSİ terminal ise devralır; biri bile ACIK'sa satır AÇIK kalır.
+      · Hepsi YAPILDI → YAPILDI. İçlerinde PARK varsa → EN BLOKLAYICI PARK
+        devralınır: park bir kapanış DEĞİLDİR, bir bekleyiştir ve bunu
+        'YAPILDI' diye yazmak sessiz kayıp olurdu.
+      · ÜSTÜNE HÜKÜM YAZILMIŞ satıra dokunulmaz — açık hüküm mirası EZER
+        (`hukumleri_uygula` bu fonksiyondan SONRA koşar zaten).
+    """
+    TERMINAL = {"YAPILDI", "PARK-READER", "PARK-PROD", "PARK-ARAC"}
+    # Park'ın önceliği: en bloklayıcı olan devralınır (Reader > Prod > Araç).
+    ONCELIK = ["PARK-READER", "PARK-PROD", "PARK-ARAC"]
+    ind = {k["id"]: k for k in kayitlar if k["id"].startswith("indeks:")}
+    havuz = defaultdict(list)
+    for k in kayitlar:
+        if k["indeks"] and not k["id"].startswith("indeks:"):
+            for a in str(k["indeks"]).split(";"):
+                havuz[a].append(k["durum"])
+    n = 0
+    for aid, durumlar in havuz.items():
+        hedef = ind.get("indeks:" + aid)
+        # AÇIK HÜKÜM MİRASI EZER: indeks satırına ELLE hüküm yazılmışsa
+        # (ör. "ölçüldü, açık bırakıldı ve sebebi şu") miras onu KAPATAMAZ.
+        # Bir kararın üstüne türetilmiş bir durum yazmak, kararı silmektir.
+        if not hedef or hedef["durum"] != "ACIK" or not durumlar:
+            continue
+        if hedef.get("_hukum"):
+            continue
+        if not all(d in TERMINAL for d in durumlar):
+            continue
+        park = next((p for p in ONCELIK if p in durumlar), None)
+        hedef["durum"] = park or "YAPILDI"
+        hedef["_durum_mirasi"] = True
+        hedef["gerekce"] = (
+            (hedef.get("gerekce") or "")
+            + " [DURUM MİRASI: bağlı kalemlerin hepsi terminal — "
+            + ", ".join(sorted(set(durumlar))) + "]"
+        ).strip()
+        n += 1
+    return n
+
+
 def agirlik_mirasi(kayitlar, tablolar):
     """İndeks satırı, kendisine bağlı PK/TALEP'in EN AĞIRINI devralır.
 
@@ -477,6 +529,10 @@ def main():
     bagla(kayitlar, tablolar)
     n_miras = agirlik_mirasi(kayitlar, tablolar)
     n_hukum, yetim = hukumleri_uygula(kayitlar)  # kaynaklardan SONRA — hüküm kazanır
+    # 🔴 SIRA ÖLÇÜLEREK DÜZELTİLDİ: miras önce koşuyordu ve BUGÜNKÜ hükümler
+    # yayılmıyordu. Ölçüm: `pk:PK-ekonomi-03` miras anında KAYNAK durumuyla
+    # ACIK'tı; onu YAPILDI yapan şey HÜKÜMDÜ. Miras artık hükümden SONRA.
+    n_durum = durum_mirasi(kayitlar)
 
     kirik = [ad for ad, n, _ in rapor if n == 0]
     print("═══ KAYNAK KAPSAMI (alınan / beklenen) ═══")
@@ -495,6 +551,8 @@ def main():
           f"{sum(1 for k in kayitlar if k['tur']=='ilke')}")
     print("  durum: " + " · ".join(
         f"{d}={sum(1 for k in kayitlar if k['durum']==d)}" for d in DURUMLAR))
+    print(f"  DURUM MİRASI (bağlı kalemler terminal): {n_durum}  "
+          "(indeks satırı kendi kimliğiyle açık kalmaz)")
     print(f"  ÜSTE BİNEN HÜKÜM                    : {n_hukum}  "
           f"({HUKUMLER.name} — kaynak TARİHTİR, hüküm BUGÜNDÜR)")
     im = "🔴" if yetim else "✅"
