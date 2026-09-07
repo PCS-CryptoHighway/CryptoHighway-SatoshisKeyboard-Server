@@ -5,6 +5,52 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · Bir araç bana YALAN söylüyordu — ve neredeyse inanacaktım
+
+### Ne oldu
+
+"Hangi ekranda hâlâ İngilizce yazıyor" sorusunu soran bir sayaç kurdum.
+İlk ölçüm **4 ekran** dedi. Mandalı oraya kuracaktım.
+
+Sonra bir şey dikkatimi çekti: metin denetçisinin çıktısında
+*"… +739 daha"* yazıyordu. **Araç bana listenin tamamını değil, bir örneğini
+gösteriyormuş.**
+
+Gizli bir bayrak (`--tam`) buldum. Gerçek sayı:
+
+| | |
+|---|---:|
+| Kırpılmış çıktıyla saydığım | **4 ekran** |
+| Gerçek | **25 ekran** |
+
+Yani mandalı verinin **%2'si** üstüne kuracaktım — ve o mandal *yeşil*
+görünecekti. Yeşil görünen sahte bir kapı, hiç kapı olmamasından kötüdür.
+
+⇒ Sayaca bir kural ekledim: çıktıda kırpma işareti görürse **ölçüm yapmadan
+kırmızı yanıyor.**
+
+### Şimdi ne biliyoruz
+
+**25 ekran** hâlâ İngilizce metin taşıyor. En çok olanlar: şifre güncelleme
+uyarısı (5) · bildirim ayarları (5) · LFA Omegatsu sonuç ekranı (4) ·
+Quantum Reforge (4) · sinyal uygulama sayfası (3).
+
+Bu sayı **artamaz** — borç daha çok ekrana yayılamaz. Var olanı çevirmek ayrı
+bir dalga ve senin metin kararın.
+
+### İki kalem daha bayat çıktı
+
+**Para hücreleri** (üst bardaki GOLD + P1X) — "hiçbir ekranda çizilmiyor"
+deniyordu; nöbeti zaten var ve yeşil: *"iki dalda da canlı, 6 çağrı yeri
+ölçüldü."*
+
+**LFA-LOCKED** — "en çok tekrarlanan doktrin kuralının hiçbir kapısı yok"
+deniyordu; testi zaten var, 10/10 yeşil ve **istenilenden fazlasını**
+çiviliyor: decay penceresi, faz süresi, altı aksiyonun üçlüsü, beş drop oranı,
+tier haritası, tap skoru… Üstelik kendi dedektörünü de sınıyor.
+
+---
+
 ## 2026-09-07 · Ustanın sesini ÇEVİRMEDİM — ve sebebini yazıyorum
 
 ### 🚀 TestFlight 314 gitti · telefonunda da var

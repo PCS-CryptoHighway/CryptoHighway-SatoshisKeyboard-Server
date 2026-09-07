@@ -32,6 +32,57 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · 🔴 **KIRPMA TUZAĞI — mandal %2 veri üstüne kurulacaktı**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: (a) `READER_RUNBOOK.md` **0. madde** (Apple'a durum sorusu) ·
+(b) **koç sesi çevrilsin mi** · (c) **25 ekrandaki İngilizce metin** — çeviri
+ayrı bir dalga, copy kararı senin.
+
+### 🔴 PK-dil-25 — VE KAPI İKİ KEZ KENDİ ÖLÇÜMÜMÜ YAKALADI (iOS `0748e440`)
+
+`strings_doctor` ham nesri ZATEN ölçüyor (C8/C10/C11/C12/C13/C14/C19) ama
+çıktısı DÜZ SATIR LİSTESİ: *"kaç ham dize var"* var, *"hangi EKRANDA oyuncu
+İngilizce görüyor"* YOK. Bir yüzey kimsenin sorumluluğunda olmadan İngilizce
+taşıyabiliyordu (GEREK-2266 tam bunu yasaklıyor).
+`tools/i18n/sahipsiz_yuzey_dili.py` bulguları `yuzeyler.json`un `dosya`
+alanına EŞLİYOR → liste bir envanterden **ADRESE** dönüyor.
+
+**KENDİ İKİ KUSURUM:**
+① **HAM SAYI:** eşiği `len(harita) < 100` yazmıştım — 131 yüzeyden 131 dosya
+bekleyen varsayım. Ölçüm: 131 yüzey yalnız **77 DOSYADA** yaşıyor.
+② 🔴 **ASIL TUZAK — KIRPILMIŞ ÇIKTI:** `strings_doctor` bayraksız çağrılınca
+çıktısını KIRPIYOR (*"… +739 daha"*). İlk sayım **21 bulgu / 4 yüzey** verdi
+ve mandalı ORAYA kuracaktım — **verinin ~%2'si.** `--tam` ile gerçek sayı:
+**130 bulgu / 25 YÜZEY.** Kırpma 21 yüzeyi gizliyormuş.
+⇒ Kapıya **KIRPMA NÖBETİ** kondu: çıktıda `… +N daha` görünürse ölçüm
+YAPILMADAN kırmızı. *Örnek üstüne kurulan mandal, yeşil görünen SAHTE bir
+kapıdır.*
+
+**MANDAL: 25 yüzey, ARTAMAZ.** `strings_doctor` toplam DİZE sayısını
+mandallıyor; bu kapı **YAYILMAYI** durdurur.
+**MS1-MS5 5/5 KIRMIZI** (kırpma tuzağı dâhil) · 168/168 nöbet yeşil ·
+kalemin kabul ölçütü *"en az 5 yüzey"* → **25** basıldı.
+
+⚠ `dilSahibi` alanı EKLENMEDİ, bilinçli: 131 yüzeye elle sahip atamak bir SPEC
+kararıdır ve ölçülebilir zararı kapatmaz; adres `dosya` alanından ZATEN
+türetiliyor. Var olan veriden türetilebilen şeyi elle yazmak, iki kaynağın bir
+gün ayrışması demektir.
+
+### İKİ KALEM BAYAT — ve ikisi de `var_mi.py` ile bulundu
+**PK-gorsel-01** — `chrome_para_hucresi_guard` VAR ve yeşil: *"GOLD + P1X iki
+dalda da canlı (compact 1/1 · tam bar 1/1), çapa yerinde — 6 çağrı yeri."*
+**PK-doktrin-04** — `tests/lfa/lfa-freeze.test.ts` VAR, **10/10** ve kalemin
+istediğinden FAZLASINI çiviliyor: beş istenen sabit + altı action üçlüsü +
+beş drop oranı + `DROP_BONUS_SCALAR` STRING + ENVANTER testi + **DEDEKTÖR
+SAĞLAMLIK** testi (yorum ayıklayıcı gerçekten ayıklıyor mu).
+
+### Kapılar
+`iOS 168/168` · `build borcu YOK + sıra tamam (314)` · `defter temiz — hüküm 41`
+· `GEREK-2266 sicili güncellendi`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **dil ailesi 4/6 kapandı · TestFlight 314**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
