@@ -5,6 +5,41 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · Oyunun içindeki 16 yazının "yedek metni" eski isimdi
+
+### Kısa hâli
+Oyun bir yazıyı ekrana basarken önce sözlüğe bakıyor. Sözlükte bulursa doğru
+metni basıyor; **bulamazsa aradığı ismin kendisini** basıyor. Bugün ölçtüm:
+**16 yerde aranan isim "Forge"du** — yani senin emekli ettiğin eski ad. Bugün
+ekranda doğru ad görünüyordu, ama tek bir arama ıskası (eksik satır, yanlış dil,
+bir kaçış farkı) **eski adı ekrana çıkarırdı**.
+
+Altısı gerçekten kullanılıyordu: açılış turu, üst bar, Quantum Reforge ekranı,
+yan menü, şifre oluşturma, hesap bilgisi. Hepsi düzeltildi — artık ıskada da
+**"Quantum Reforge"** basıyor.
+
+### Ve sözlükte kimsenin bakmadığı bir bölge varmış
+Sözlük denetçisi "kullanılmayan kayıt" ararken **cümle biçimindeki anahtarların
+tamamını atlıyordu**. 749 tane var; ölçtüm: **362'si (%48) oyunun hiçbir yerinde
+kullanılmıyor.** Ve o ölü bölgede **10 tanesi eski adı taşıyordu**. Üç ayrı
+denetçi de oraya bakmıyordu.
+
+Silmedim — **saydım**. 356 satırı topluca silmek tehlikeli (bazıları çalışırken
+kuruluyor). Artık bir sayaç var: **sayı artamaz**, ve 2026 sonuna kadar 250'ye
+inmesi hedef.
+
+### Kendi hatamı iki kez yakaladım, ikisini de yazdım
+1. Yeni sayacı ilk yazdığımda **yanlış listeye baktı** ve eski sayaçla birebir
+   aynı sonucu verdi — yani hiçbir şey ölçmüyordu ama ölçüyormuş gibi duruyordu.
+2. Düzeltirken koyduğum uyarı satırı **750. sıraya düşüyordu** ve rapor ilk 10'u
+   basıyor: uyarı görünmüyordu. Test kırmızı yanıyordu ama **yanlış sebeple**.
+
+### Sende bekliyor
+Bu iş **telefonda duruyor**: build 315'i telefona kurmadığın için iOS deposuna
+gönderim kapalı. Üç commit yerelde bekliyor. Reçetesi `READER_RUNBOOK` **0c**.
+
+---
+
 ## 2026-09-07 · Sabah "kapattım" dediğim para kapısı — aslında dokuz kapıdan biriymiş
 
 ### Önce dürüst kısım: bu sabahki cümlem fazla iddialıydı

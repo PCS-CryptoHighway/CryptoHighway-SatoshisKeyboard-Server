@@ -78,6 +78,42 @@ Nöbet kapsamı ELLE yazmıyor, DESENDEN türetiyor: dengeli parantezle gövde o
 NUMUNESİ** ile kendi körlüğünü sınar · ve **kapsamını İLAN EDER** (`src/` +
 `scripts/`, `_bayat` muaf). Kapsamını ilan etmeyen nöbet, uyardığı hataya düşer.
 
+### ✅ pk:PK-dil-03 — 16 ANAHTARIN KENDİSİ EMEKLİ ADDI (iOS · yerel)
+SwiftUI'da `Text("X")` bir **anahtardır**: arama tutarsa DEĞER, **ıskalarsa
+ANAHTARIN KENDİSİ** ekrana gider. Ölçüldü: 16 cümle-anahtarın **metni** "Forge",
+değeri "Reforge". Ekran bugün doğruydu ama **tek bir ıska mühürlü adı çiğnerdi**
+(T18). Altısı canlı çağrılıyordu (Onboarding · HeaderView · QuantumForgeView ×2 ·
+SideMenuView · CreatePassword · AccountInfo). **Anahtar = değer** yapıldı.
+
+⚠ Bu turun başındaki hatam uygulandı: Swift'te `Text("Quantum Forge")`i
+körlemesine değiştirmek strings_doctor'u KIRMIŞTI (C9 +1, C10 +3) — o site
+ZATEN çözülüyordu. Bu sefer anahtar **tabloda da** yenilendi.
+
+⚠ **Ad nöbetinin KONTROL NUMUNESİ çürüdü:** numune `"Quantum Forge"`in tabloda
+anahtar olmasına dayanıyordu; anahtar **meşru** bir sebeple yenilenince kapı,
+hiçbir şey bozulmadığı hâlde kendi öz-sınavında düştü. Numune artık **sentetik**
+bir kümeyle koşuyor. ⇒ **Bir nöbetin öz-sınavı, denetlediği verinin meşru
+değişimiyle kırılmamalıdır.**
+
+### ✅ pk:PK-dil-01 — C3'ün KÖR NOKTASI artık bir SAYI (C20)
+C3 `DOT_KEY` eşleşmeyen her anahtarı ATLAR ⇒ **749 cümle-anahtarın hiçbirine
+"ölü mü" diye sorulmuyordu**. Ölçüm: **362'si (%48) Swift'te hiç geçmiyor** ve o
+kümede **10 anahtar emekli ad taşıyordu**. Üç kapının da dışındaydı (C3 bakmıyor ·
+C4 yalnız sayıyı mandallıyor · ad nöbetleri değere bakıyor).
+⇒ **Yeni sınıf C20**, cırcır, taban **356**, hedef 250 · 2026-12-31.
+Silinmedi **sayıldı**: 356 satırı topluca silmek tehlikelidir — C3'ün kendi
+tarihçesi düz aramanın bir kez **23 CANLI** anahtarı "ölü" ilan ettiğini yazıyor.
+
+⚠ **İki kez kendi nöbetime yakalandım:** (1) C20'yi ilk yazdığımda `used`
+kümesini kullandım ve C4 ile **birebir aynı sayıyı** verdi — sınıf hiçbir şey
+ölçmüyordu ama ölçüyormuş gibi duruyordu. (2) Vakum satırlarını `findings`e
+ekledim, 750. sıraya düştü ve rapor ilk 10'u basıyor: **uyarı görünmüyordu**;
+mutasyon kırmızı yanıyordu ama **yanlış sebeple**.
+**MC1-MC4 4/4** · `kanonik_ad_guard` 16 → 14 aynı commit'te mandallandı.
+
+🔑 **iOS ahead 3, PUSH BLOKLU** — `build_borcu_guard` (build 315 telefona
+kurulmadı). Reçete: `READER_RUNBOOK` **0c**.
+
 ### ✅ motor:daimi-slot-yiyor — motor ÜÇ TUR aynı demeti verdi, sebebi ÖLÇÜLDÜ
 111 hüküm verilmiş kalemin 12'si ACIK; **4'ünün gerekçesi "DAİMÎ"** diyor —
 her turda yeniden uygulanan bir **KURAL**, biten bir İŞ değil. İkisi merdivenin
