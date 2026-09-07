@@ -1409,3 +1409,44 @@ daralttım: *"sökülür"* → *"kodla kapalı ve öyle KALIR"*
 yazılmıştı. Bir taramanın bulguları, tarayıcının SÖZLÜĞÜ kadar geniştir
 ([[feedback_ham_sayi_yaniltir]] · [[feedback_yokluk_iddiasi]]). Manşetimi de düzeltmek zorunda
 kaldım: "gerçek tuzak" diyeceğim betiğin kapısı zaten vardı.
+
+---
+
+### §3.47 — Bir hakkı İLAN etmek, onu KARŞILAYABİLMEK değildir (㊻ · 18.4)
+
+İndeks satırı *"veri dışa aktarma — üç platformda da YOK"* diyordu. Sunucu yarısı 08-29'da inmişti
+ve iyi inmişti: kapsam elle yazılmıyor, **her çağrıda Prisma DMMF'den türetiliyor** (elle yazılan
+liste sessizce küçülür — `FKLESS_USER_TABLES` dersi), sır maskeleniyor, kesme görünür kılınıyor.
+İddia yarısıyla bayattı. **Ama gerçek açık hiçbirinin baktığı yerde değildi.**
+
+Gizlilik Politikası §10 hakkı ilan ediyor **ve kanalını da söylüyor**: *"To exercise any of these
+rights, contact us at <destek>."* Yani ilan edilen kanal uygulama içi bir tuş değil, **e-posta**.
+Oysa `exportUserData`ın tek çağıranı `GET /users/me/export` — yani **oyuncunun kendi jetonu**.
+E-postayla gelen bir talebi karşılayacak alet yoktu; cevap elle yazılmış SQL olurdu — servisin
+kendi başlığının önlemek için var olduğu şey.
+
+**Ders: bir yeteneğin var olması, ilan edilen kanaldan ERİŞİLEBİLİR olması demek değildir.**
+"Bu özellik var mı?" sorusunun yanına hep şu gelmeli: *hangi kapıdan, kimin eliyle?* Kapı ile
+mekanizma ayrı ayrı ölçülür; ikisinden biri eksikse vaat yarımdır ([[feedback_var_olmak_anlamli_degil]]).
+
+**İkinci — kapsam tuzağı yine yakaladı.** Yeni betiği yazdım, `npx tsc --noEmit` tertemiz döndü ve
+"tip denetimi geçti" diyecektim. Kök `tsconfig.json` `include: ["src"]` taşıyor: betiği **hiç
+görmemişti**. Ayrı kapı var (`typecheck:scripts`, `include: ["scripts","src"]`) ve asıl denetim
+oradan geçti. [[feedback_arac_kapsami]] bu depoda ikinci kez aynı yerden ısırdı: *aracın VARLIĞI
+kapsamı değildir* — bir aracın "yeşil" demesi, bakması gereken yere baktığı anlamına gelmez.
+
+**Üçüncü — `EXIT=0` yine yalan söyledi.** Bulunamayan hesap yolunu ölçerken `… | tail -2; echo
+$?` yazdım ve `EXIT=0` gördüm: o **`tail`in** çıkış kodudur, betiğin değil. Yönlendirmeyle yeniden
+ölçtüm: gerçek kod **1**. [[feedback_vakum_basari]]'nın en ucuz hâli budur ve boru hattının son
+komutu her seferinde kodu yutar.
+
+**Dördüncü — "canlıda kurulu" ile yetinilmedi.** Betikler sunucuya `dist` ile değil, deploy'un
+sunucu adımındaki `git pull` ile gider; yani deploy olmadan alet prod'da YOKTUR. Deploy'dan sonra
+sunucuda iki kapı da salt-okur koşturuldu (`exit 2` argümansız · `exit 1` olmayan hesapta, dosya
+yazılmadan). [[feedback_canlida_kurulu_calisti_degil]] — bu tur ikisini de ayrı ayrı yazdı.
+
+**Beşinci — yapılmayanın gerekçesi de kayda geçer.** Uygulama içi "verimi indir" tuşu YAPILMADI:
+ilan edilen kanal e-postadır ve artık karşılanabilir; Apple uygulama içi **silme** ister (var),
+dışa aktarma istemez; ve tuş gelir yolunda değil. Kalem uydurulmuş bir aciliyetle açılmadı —
+ölçülmüş hâliyle kuyruğa (18.15) yazıldı. *Yapmamaya karar vermek de bir karardır ve gerekçesiz
+bırakılırsa yarın "unutulmuş" sanılır.*

@@ -4,6 +4,59 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## HAKKI İLAN ETMİŞTİK, KARŞILAYAMIYORDUK (2026-09-07, ㊻)
+
+**Kalem:** 18.4 — *"verini indirme hakkı üç platformda da YOK."*
+
+**Yarısı eskimiş çıktı** (arka arkaya onuncu kez). Sunucuda bu 08-29'da
+yapılmış — ve iyi yapılmış: bir oyuncunun verisini toplarken **hangi
+tabloların ona ait olduğunu elle yazmıyor**, her seferinde veritabanının
+kendi şemasından çıkarıyor. Yani yarın yeni bir tablo eklenirse kimse
+dokunmadan kapsama giriyor. Parola/jeton gibi alanlar maskeleniyor,
+başkasının verisi hiç girmiyor, çok kalabalıksa "kesildi" diye söylüyor.
+
+**Ama gerçek açık bambaşka bir yerdeydi.**
+
+Gizlilik Politikamız §10'da şöyle diyor: *"Bu haklardan birini kullanmak için
+bize e-posta gönderin."* Yani ilan ettiğimiz kanal **e-posta**. Oysa veriyi
+üretebilen tek şey **oyuncunun kendi telefonundaki oturumu** idi.
+
+Bir oyuncu bize *"verimi istiyorum"* diye yazsaydı, karşılığında elimizde
+hiçbir alet olmayacaktı: ya elle SQL yazacaktık ya da o kişinin adına bir
+oturum anahtarı üretecektik. **Hakkı ilan etmiştik ama karşılayamıyorduk.**
+
+**İnen:** operatörün elindeki tek komut. Hesabı kimlikle ya da e-postayla
+buluyor, dosyayı istediğin yere yazıyor ve şu dört şeyi garanti ediyor:
+
+- **Hiçbir şeyi değiştirmiyor** — bir hak talebini karşılamak veri bozmaz.
+- **Kuralı yeniden yazmıyor** — aynı çekirdeği çağırıyor; ikinci bir kopya
+  yazsaydım biri sessizce daralırdı ve kimse fark etmezdi.
+- **Sessiz varsayılan yok** — nereye yazacağını sen söylersin; kişisel veri
+  rastgele bir yere düşmez, ekrana da basılmaz (ekran geçmişi ikinci kopyadır).
+- **Yalan söyleyemez** — veri çok kalabalık olup kesildiyse "TAM DEĞİL" diye
+  bağırır; operatör talep sahibine "hepsi bu" diyemez.
+
+**Kanıt:** normalde 6/6 yeşil; kuralları teker teker bozdum, **beşinin
+beşinde de kırmızı** yandı ve her biri yalnız kendi kuralını kırdı.
+Sonra sahte değil **gerçek** çalıştırdım: lokal veritabanında 87 tablo
+tarandı, e-posta yolu hesabı buldu, olmayan hesapta dosya YAZILMADI.
+
+**Ve bu kez "canlıya kuruldu" ile yetinmedim:** sunucuya çıktım ve orada da
+koşturdum — alet prod'da var, veritabanına bağlanıyor, kapıları yanıyor.
+(Gerçek bir oyuncunun verisini ÇEKMEDİM: o yalnız gerçek bir talep gelince
+yapılır.)
+
+**Bir tuzağı da not ediyorum:** tip denetleyicimiz yalnız `src` klasörünü
+görüyor — yani yeni betiği hiç denetlemiyordu. Ayrı kapıdan geçirdim.
+
+**Yapmadığım şey:** uygulamanın içine "verimi indir" tuşu koymadım. Çünkü
+politikamızın ilan ettiği kanal e-posta ve o kanal artık çalışıyor; Apple
+uygulama içi **silme** istiyor (o zaten var), dışa aktarma istemiyor; ve bu
+tuş para yolunda değil. İstersen açarım — kuyruğa yazdım.
+
+**Sende bekleyen değişmedi:** grace metinlerini canlıya yazayım mı? · 18.9'un
+son kanıtı · SIWA anahtar tazeleme · 20.15 araç kapısı.
+
 ## NÖBETÇİM SÜS ÇIKTI — ÜÇ KEZ (2026-09-07, ㊺)
 
 **Kalem:** 0.13 "teslim hattı hijyeni" — üç şikâyet: (1) eski deploy komutu
