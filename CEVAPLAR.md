@@ -5,6 +5,63 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · 🔴 KARNE BENİ YARGILADI: 38 iş yaptım, HİÇBİRİ TRAFİK DEĞİL
+
+"Authenticity - MONEY IN" komutunu duyunca karne basılır. Bastım, ve skill
+yürüyen işi yargıladı — hoşuma gitmedi ama doğru.
+
+### Skill'in hükmü
+
+Pazarlama motorunun §9f'i şunu diyor: **MONEY IN = TRAFİK ve DÖNÜŞÜM, İKİSİ
+BİRDEN.** Ve tek cümleyle: *"kimse görmüyorsa dönüşüm de yok."*
+
+Bugünkü 38 sunucu işini saydım:
+
+| | |
+|---|---:|
+| **DÖNÜŞÜM** halkası (abonelik, satın alma, emir) | **4** |
+| **TRAFİK** halkası (mağaza sayfası, bulunurluk, erişim) | **0** |
+
+Senin kendi formülün: `Gelir = Kurulum × Aktivasyon% × Ödeyen% × ARPPU ×
+Tekrar`. Anayasa **"ilk terim ≈ 0"** diyor. Ben bugün 2.–5. terimleri
+cilaladım. Birinci terime **hiç dokunmadım.**
+
+### Trafik kapısını ölçtüm — ve bir şey görünüyor
+
+Uygulama **9 GÜNDÜR incelemede.** Apple normalde 24-48 saatte bakar.
+
+Ve önemli bir ayrım: incelemedeki sürüm **build 272**. Bugün attığım 313
+dâhil, son kırk build'in **hiçbiri o incelemede yok.** Yani bugünkü işin
+mağazaya çıkma tarihine etkisi **sıfır**.
+
+### En olası sebebi eledim, ve elemeyi kalıcı bir alete çevirdim
+
+9 günlük beklemenin en ucuz açıklaması şuydu: **inceleyici uygulamaya
+giremiyor olabilir.** Mevcut araç "demo hesap alanları dolu" diyordu ama kendi
+sınırını da yazmıştı: *"dolu olduğu ölçüldü, doğru olduğu değil."*
+
+Denedim — Apple'ın inceleyicisinin yaptığının aynısını yaptım: ASC'deki demo
+hesabıyla canlı sunucuya giriş. **Çalışıyor.** Sebep bu değil.
+
+Bugün bir kusur bulmadı; ama parola değiştiği ya da hesap kilitlendiği gün
+bulacak — ve o gün kusuru Apple'ın reddiyle öğrenmek 1-2 hafta demektir.
+
+(Parola hiçbir yere basılmadı; yalnız uzunluğu ve HTTP kodu.)
+
+### 🔑 Sana tek soru — göremediğim tek yer
+
+Apple'ın **Resolution Center**'ını API açmıyor. 9 günlük beklemenin okunmamış
+bir mesajdan doğması mümkün ve ölçebildiğim her şey yeşil.
+
+**App Store Connect → CryptoHighway → sürüm 1.2 → sayfanın üstünde ya da
+"App Review" bölümünde Apple'dan gelmiş bir mesaj var mı?** Varsa metnini bana
+ver, cevabını ben yazarım.
+
+Bir de üç kutu var, üçünü de API açmıyor: **Export Compliance · EU Trader
+Status · App Privacy**. Bunlar doldurulmamışsa inceleme orada durur.
+
+---
+
 ## 2026-09-07 · SENİN SIRANI ÇİĞNEMİŞİM — telefon önce gelecekti
 
 ### Günlük sorum (TALEP-32 — dâimî)

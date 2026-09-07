@@ -32,6 +32,58 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · 🔴 **KARNE: 38 İŞ, TRAFİK 0 — YÖN DEĞİŞTİ**)
+
+**SONRAKİ ADIM:** trafik halkası. `sirada.py` demeti dönüşüm/alet ağırlıklı
+geliyor; skill §9f hükmü uyarınca **TRAFİK kalemi öne alınır.**
+🔑 **READER'A TEK SORU:** ASC → sürüm 1.2 → App Review bölümünde Apple'dan
+gelmiş mesaj var mı? (Resolution Center'ı API AÇMIYOR — göremediğim tek yer.)
+
+### 🔴 AÇILIŞ KARNESİ YÜRÜYEN İŞİ YARGILADI
+
+Skill §9f: **MONEY IN = TRAFİK ve DÖNÜŞÜM, ikisi birden** — *"kimse
+görmüyorsa dönüşüm de yok."* Bugünkü **38 sunucu commit'i** sayıldı:
+**DÖNÜŞÜM 4 · TRAFİK 0.** 2026-08-22'deki hükmün BİREBİR aynısı.
+Anayasanın formülü `Kurulum × Aktivasyon% × Ödeyen% × ARPPU × Tekrar` ve
+"ilk terim ≈ 0" diyor; bugün 2.–5. terimler cilalandı.
+
+### TRAFİK KAPISI — ÖLÇÜLDÜ
+
+```
+sürüm 1.2   IN_REVIEW — 229 gün önce oluşturulmuş
+incelemede  build 272 — 10,5 gün önce
+gönderim    8,9 GÜNDÜR IN_REVIEW      ← Apple normalde 24-48 saat
+```
+⚠ Bugün atılan **build 313 incelemedeki build DEĞİL** — bugünkü hiçbir iş o
+incelemeye girmiyor, yani mağazaya çıkış tarihine etkisi SIFIR.
+
+**PARK-READER (3 kalem, ASC API üçünü de açmıyor):** Export Compliance ·
+EU Trader Status · App Privacy. *"Yok"* değil *"bu yoldan sorulamadı"* hükmü.
+
+### EN OLASI SEBEP ELENDİ — VE ELEME BİR ARACA DÖNDÜ (`1b2c96e`)
+
+`asc-review-hazirlik.ts` kendi sınırını yazıyordu: *"alanların DOLU olduğu
+ölçüldü, DOĞRU olduğu değil."* İnceleyicinin içeri girememesi 9 günlük
+bekleyişin en ucuz açıklamasıydı.
+⇒ `scripts/asc-demo-hesap-dogrula.ts` — ASC'den demo kimliğini okuyup CANLI
+`/auth/login`e Apple inceleyicisinin yaptığının aynısını yapıyor.
+**SONUÇ: HTTP 200 — demo hesap giriş yapıyor. Sebep BU DEĞİL.**
+Bugün kusur bulmadı; parola döndüğü gün bulacak — ve o gün kusuru Apple'ın
+reddiyle öğrenmek 1-2 hafta gecikme demektir.
+⚠ Gizlilik: parola/hesap adı BASILMIYOR (yalnız uzunluk + HTTP kodu).
+⚠ Ne ölçmüyor: giriş SONRASI akış (onboarding/disclaimer kapısı).
+`asc-review-hazirlik`in sınır satırı artık bu araca işaret ediyor — bir aracın
+*"bunu ölçemem"* dediği yerde ikinci bir araç durmalı.
+
+### Karnenin diğer satırları
+① skiller **OKUNDU** (strategic-marketing 440 satır §9f dâhil · ai-automation-core
+200 satır — byte SAYILMADI) · ② imleç damga 🟢 5/5 · ③ yasa KURALLAR 1-8 +
+RİTİM (bugün ihlal edilen telefon→TestFlight sırası artık kapıda) ·
+④ envanter 966 gövde, verdict ekseni OPEN 425/CLOSED 200/READER 172/BLOCKED
+154/STALE 10 · ⑤ hüküm T1-T20 · ⑥ günlük sorgu CEVAPLAR'da soruldu.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **TALEP-57 SIRASI KAPIYA BAĞLANDI**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
