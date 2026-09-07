@@ -78,6 +78,37 @@ Nöbet kapsamı ELLE yazmıyor, DESENDEN türetiyor: dengeli parantezle gövde o
 NUMUNESİ** ile kendi körlüğünü sınar · ve **kapsamını İLAN EDER** (`src/` +
 `scripts/`, `_bayat` muaf). Kapsamını ilan etmeyen nöbet, uyardığı hataya düşer.
 
+### 🔴 pk:PK-compliance-11 — oyunun EN BÜYÜK para rakamı işaretsizdi (iOS)
+Cüzdan hero'su en büyük para rakamını basıyor ve **hiçbir simüle işareti**
+taşımıyordu; otorite nöbeti onu "açık borç" listesinde **adıyla** sayıyordu.
+
+⚠ **Tuzak:** Wallet'ta zaten *"Asla satılmaz — oyunda kazanılır"* var. O bir
+**para etiği** cümlesidir; *"bu bakiye gerçek para değildir"* demez. Birini
+ötekinin yerine saymak kapıyı yanıltmak olurdu.
+⇒ `Text("SIMULATED")` bakiyenin altına — ibare EN, kapsül biçimi `CoinValue`dan
+**birebir** (yeniden tasarım değil, aynı reçete). **Mandal aynı commit'te
+sıkıldı: 15 → 14.** `MW1-MW3 3/3`.
+
+### 🔴 KENDİ TARAYICIM İKİ KEZ YANLIŞ "AÇIK" DEDİ
+Aynı aileyi topluca tararken **iki yanlış negatif** ürettim:
+· **PK-compliance-09** — kodda 0 işaret **doğru hâldi**: `LivePriceText`in dört
+  yaprağı da **ölü** bir köke iniyor ve dosya 2026-08-22'de **mühürlenmiş**,
+  diriliş şartı yazılmış. Tarayıcım **yorumları ayıklıyordu** — yani *mührün
+  kendisini* de sildi.
+· **PK-compliance-10** — işaret **vardı**: `trade.tpsl.simNote`. Tarayıcım
+  yalnız `SIMULATED` yazımını arıyordu, **yerelleştirilmiş anahtarı görmedi**.
+
+⇒ *"X geçiyor mu"* metin araması bir **süstür** ([[feedback_varlik_sorgusu_kordur]])
+— bugün **üçüncü** kez ısırdı. Otorite benim grep'im değil, alanın **kendi
+nöbetiydi** (`simulated_kapsam_guard`) ve o zaten doğru sayıyordu.
+
+### ✅ pk:PK-ekonomi-06 — kapı kalemin yazdığından DİKKATLİ
+Kalem `price.isEmpty || price == "—"` öneriyordu. Kod `isPriceUnready` +
+`.disabled(...)` + sebep satırı taşıyor, **ve yorumu kalemin gözden kaçırdığını
+yazıyor**: *"placeholder'ı BOŞ DEĞİL, literal `—`"* — abonelik kartından
+kopyalanan düz `isEmpty` yüklemi bu satırı **kaçırırdı**. `cta_fiyat_bosluk_guard`
+beş CTA'yı ad ad sayıyor **ve kapsamını ilan ediyor**.
+
 ### 🔴 pk:PK-surec-17 — SUNUCUNUN 8 KAPISI HİÇ KOŞMUYORMUŞ
 Kalemin yük taşıyan cümlesi (*"hiçbiri kendiliğinden koşmuyor"*) iOS için
 YANLIŞ (171 nöbet, 24 sn) ama **sunucu için DOĞRUYDU**: `tools/plan/` altındaki
