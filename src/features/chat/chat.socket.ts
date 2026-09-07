@@ -99,7 +99,7 @@ async function engelKumesi(userId: string): Promise<Set<string>> {
 
 export type ChatGonderimSonucu =
   | { ok: true; messageId: string; channel: string; aliciSayisi: number }
-  | { ok: false; kod: string; mesaj: string };
+  | { ok: false; kod: string; mesaj: string; bitis?: string };
 
 /**
  * `chat:send` işleyicisi.
@@ -146,8 +146,25 @@ export async function handleChatSend(
   try {
     kayit = await sendMessage({ senderId: userId, channel: kanal, body: govde });
   } catch (e) {
-    const err = e as { statusCode?: number; code?: string; message?: string };
-    return { ok: false, kod: err.code ?? 'CHAT_REJECTED', mesaj: err.message ?? 'Rejected' };
+    // 🔴 SÜRELİ CEZANIN BİTİŞİ TAŞINIR (10.6, 2026-09-07).
+    //
+    // `sendMessage` susturmada `details.until` gönderiyordu ama bu catch
+    // yalnız `code` ve `message`ı geçiriyordu ⇒ bitiş anı SOKETTE DÜŞÜYORDU
+    // ve oyuncu "ne zaman bitecek" sorusunun cevabını göremiyordu. Ceza
+    // gizli olamaz: susturmanın kendisi kadar SÜRESİ de söylenir.
+    const err = e as {
+      statusCode?: number;
+      code?: string;
+      message?: string;
+      details?: { until?: string };
+    };
+    const bitis = typeof err.details?.until === 'string' ? err.details.until : undefined;
+    return {
+      ok: false,
+      kod: err.code ?? 'CHAT_REJECTED',
+      mesaj: err.message ?? 'Rejected',
+      ...(bitis ? { bitis } : {}),
+    };
   }
 
   // Yayın — engellenenlere GÖNDERİLMEZ.
