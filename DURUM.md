@@ -32,6 +32,58 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **TRAFİK KAPISI ÖLÇÜLDÜ — SEBEP BİZDE DEĞİL**)
+
+🔑 **READER'DA TEK İŞ, REÇETESİ HAZIR:** `READER_RUNBOOK.md` **0. madde** —
+Apple'a durum sorusu (adım adım + gönderilecek metnin TAMAMI + doğrulama).
+**SONRAKİ KOD ADIMI:** `python3 tools/plan/sirada.py --demet 5 --neden`
+→ **PK-dil-05** sıradaki turun ilk kalemi (bu turda ölçülmedi).
+
+### 🔴 READER'IN EKRAN GÖRÜNTÜSÜ İKİ ŞEYİ AÇTI
+
+**① Resolution Center'da MESAJ YOK** — reddedilmemiş, soru sorulmamış.
+Cevaplanmayı bekleyen bir şey yok.
+
+**② "Other Items (14)" — ve ürün sorgum 13 buluyordu.** Tutmayan sayıya
+"temiz" DENMEZ ([[feedback_dolu_alan_dogru_deger_degil]]). Apple'a gönderimin
+KENDİ kalem listesi soruldu:
+
+```
+15 kalem = 1 uygulama sürümü + 14 diğer   ← ekranla BİREBİR
+hepsi READY_FOR_REVIEW                    ← hiçbiri geliştirici eylemi beklemiyor
+gönderildi 2026-08-29T14:25:48Z           ← 9 gün
+```
+
+Bu sorgu bir boşluğu kapattı: `asc-app-status` gönderimin DURUMUNU,
+`asc-urun-engelleri` ÜRÜNLERİ söylüyordu; *"Apple bu gönderimde tam olarak
+neyi görüyor"* sorusunu hiçbiri sormuyordu.
+⇒ `scripts/asc-gonderim-kalemleri.ts` (kalıcı, `ASC_GONDERIM_ID` ile
+parametreli). ⚠ Ne ölçmüyor: kalemlerin ADLARI (`include` istenmiyor) ve
+Apple'ın İÇ kuyruğu.
+
+### BİZDEN BEKLEYEN HİÇBİR ŞEY YOK — tablo
+
+| Ölçüm | Sonuç |
+|---|---|
+| 15 gönderim kalemi | hepsi `READY_FOR_REVIEW` |
+| 13 ürün | hepsi `IN_REVIEW` · yerel + fiyat + inceleme görseli TAM |
+| Demo hesap | canlı `/auth/login` **HTTP 200** |
+| Mağaza metni | spec ↔ canlı **BİREBİR** (4 alan × 2 yerel) |
+| Resolution Center | **mesaj YOK** (Reader ekran görüntüsü) |
+
+⇒ Bekleyiş **Apple'ın kuyruğunda**. 9 gün, Apple'ın kendi ortalamasının
+(24 saat / %90'ı 48 saat) çok üstünde.
+
+### READER_RUNBOOK 0. MADDE AÇILDI
+NE · NİYE SENDE · ADIM ADIM · DOĞRULAMA · BANA NE SÖYLE + **gönderilecek
+metnin tamamı**. Liste vermek iş devretmek değildir.
+⚠ **Expedited review BİLEREK istenmedi:** Apple onu nadir ve gerçek
+aciliyetler için ayırıyor, kötüye kullanımı gelecekteki talepleri yakar.
+Önce durum sorusu; yanıt gelmezse ya da engel bildirilirse o zaman gündeme
+gelir.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **PK-dil-02 KAPANDI — eksik çeviri artık ölçülüyor**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

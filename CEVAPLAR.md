@@ -5,6 +5,55 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · Ekran görüntün cevabı verdi — SEBEP BİZDE DEĞİL
+
+Gönderdiğin kare üç şeyi birden söyledi ve ikisini ben göremiyordum.
+
+### Resolution Center'da mesaj YOK
+
+Yani Apple **reddetmemiş**, **soru sormamış**. Cevaplanmayı bekleyen bir şey
+yok. Bu iyi haber — ama beklemenin sebebini de açıklamıyor.
+
+### "Other Items (14)" — ve benim sorgum 13 buluyordu
+
+Kareyi görünce sayının tutmadığını fark ettim. Tutmayan sayıya "temiz" denmez,
+o yüzden Apple'a **gönderimin kendi kalem listesini** sordum:
+
+**15 kalem = 1 uygulama sürümü + 14 diğer.** Karenin söylediğiyle birebir.
+Ve hepsi **`READY_FOR_REVIEW`** — yani **hiçbiri bizden bir şey beklemiyor.**
+
+Bu sorgu bir boşluğu kapattı: elimdeki araçlar gönderimin *durumunu* ve
+*ürünleri* ayrı ayrı söylüyordu, ama *"Apple bu gönderimde tam olarak neyi
+görüyor"* sorusunu hiçbiri sormuyordu. Artık soruyor.
+
+### Tablo — bizden bekleyen hiçbir şey yok
+
+| Ölçtüğüm | Sonuç |
+|---|---|
+| 15 gönderim kalemi | hepsi `READY_FOR_REVIEW` |
+| 13 ürün (abonelik/paket/gold) | hepsi `IN_REVIEW`, yerel + fiyat + görsel TAM |
+| Demo hesap | canlı girişte **çalışıyor** |
+| Mağaza metni | söz ↔ canlı **birebir** |
+| Resolution Center | **mesaj yok** |
+
+**Bekleyiş Apple'ın kuyruğunda.** 29 Ağustos'tan beri **9 gün** — Apple'ın
+kendi ortalaması 24 saat, %90'ı 48 saatte biter. Bu olağan değil.
+
+### 🔑 Sende bekleyen tek iş — ve reçetesi hazır
+
+Apple'a **durum sorusu** yazılacak. Bunu API'den yapamıyorum, senin hesabında
+el gerekiyor.
+
+**`READER_RUNBOOK.md` → 0. madde**'yi aç: nereye tıklayacağın adım adım yazılı
+ve **göndereceğin metnin tamamı** hazır — kopyala yapıştır. Yanıt gelince
+metnini bana ver, cevabını ben yazarım.
+
+⚠ **Hızlandırma (expedited review) istemedim** ve bu bilinçli: Apple onu
+gerçek aciliyetler için ayırıyor, kötüye kullanımı gelecekteki taleplerini
+yakıyor. Önce durum sorulur.
+
+---
+
 ## 2026-09-07 · Türk oyuncu bazı yerlerde İngilizce görüyormuş
 
 ### Günlük sorum (dâimî)

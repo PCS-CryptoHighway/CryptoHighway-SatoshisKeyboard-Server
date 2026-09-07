@@ -11,6 +11,71 @@
 
 ---
 
+## 0 · 🔴 **AÇIK — İNCELEME 9 GÜNDÜR BEKLİYOR, APPLE'A YAZILACAK** (2026-09-07)
+
+### NE
+App Store incelemesi **29 Ağustos 17:25**'te başladı ve hâlâ `In Review`.
+Bugün **9. gün**. Apple'ın kendi yayımladığı ortalama **24 saat**, %90'ı
+48 saat içinde biter. 9 gün olağan değildir.
+
+### NİYE SENDE
+Apple'a mesaj atmak (**Contact Us** / **expedited review**) **Apple hesabında
+el** ister — API'de böyle bir uç nokta yok. Üç soruluk yetki testinin
+birincisi: *"Apple hesabında el mi gerekiyor?"* → EVET → READER-EL.
+
+### BENDEN NE GEÇTİ — hepsi yeşil, sebep bizde değil
+| Ölçüm | Sonuç |
+|---|---|
+| Gönderim kalemleri | **15 kalem = 1 uygulama + 14 diğer**, ekranla birebir · **hepsi `READY_FOR_REVIEW`** — hiçbiri geliştirici eylemi beklemiyor |
+| 13 ürün (abonelik/paket/gold) | hepsi `IN_REVIEW`, yerel + fiyat + inceleme görseli TAM |
+| Demo hesap | canlı `/auth/login`e **HTTP 200** — inceleyici içeri girebiliyor |
+| Mağaza metni | spec ↔ canlı **BİREBİR** (4 alan × 2 yerel) |
+| Resolution Center | ekran görüntünde **mesaj YOK** — reddedilmemiş, soru sorulmamış |
+
+⇒ **Bizden bekleyen hiçbir şey yok.** Bekleyiş Apple'ın kuyruğunda.
+
+### ADIM ADIM
+1. **appstoreconnect.apple.com** → sağ üst **?** → **Contact Us**
+2. **App Review** → **App Review Status / Inquiry**
+3. Uygulama: **CryptoHighway: Trade Sim Game** · Sürüm **1.2**
+   Submission ID: **e9276e76-05f4-41f1-9497-8872e03e5250**
+4. Mesaj kutusuna **aşağıdaki metni olduğu gibi** yapıştır.
+
+```
+Hello App Review Team,
+
+Our submission (App: CryptoHighway: Trade Sim Game, Version 1.2,
+Submission ID e9276e76-05f4-41f1-9497-8872e03e5250) has been In Review
+since August 29. All 15 submitted items are in READY_FOR_REVIEW state and
+we have not received any message in Resolution Center.
+
+We have verified on our side that the demo account credentials provided in
+App Review Information sign in successfully, and all 13 in-app purchases
+included in this submission have complete localizations, price points and
+review screenshots.
+
+Could you please let us know whether anything is required from us, or
+share the current status of the review?
+
+Thank you,
+Pcs Yazılım
+```
+
+### DOĞRULAMA
+Gönderdikten sonra ASC'de **Contact Us → sent** kaydı görünür; Apple genelde
+1-2 iş gününde yanıtlar ve yanıt **Resolution Center**'a düşer.
+
+### BANA NE SÖYLE
+Tek cümle yeter: **"Apple'a yazdım"** — ya da yanıt geldiyse **metnini yapıştır**,
+cevabını ben yazarım.
+
+### ⚠ EXPEDITED REVIEW'İ ŞİMDİ İSTEME
+Apple hızlandırmayı **nadir ve gerçek** aciliyetler için ayırıyor ve kötüye
+kullanımı gelecekteki taleplerini yakar. Önce **durum sorusu** sorulur; yanıt
+gelmezse ya da bir engel bildirilirse hızlandırma o zaman gündeme gelir.
+
+---
+
 ## 1 · `ASC_ISSUER_ID` — ✅ **2026-08-17'de YAPILDI**
 
 > The Reader ASC ekranının karesini gönderdi; anahtar `secrets/asc-auth.env`e
