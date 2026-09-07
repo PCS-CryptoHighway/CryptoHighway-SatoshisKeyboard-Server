@@ -32,6 +32,67 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-07 · **MOTOR CRON'LA DÖNDÜ — 5 kalem**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`.
+⚠ Kalem açmadan önce `python3 tools/plan/var_mi.py <dosya>` koş.
+🔁 Sürücü kurulu: cron `096154b9` (11,37 * * * *) — oturum ömürlü, 7 günde biter.
+
+### 🔴 PK-ekonomi-05 — CANLI SESSİZ KAYIP KAPANDI (`3c064ed`)
+
+Apple billing-retry penceresinde webhook `status`u ACTIVE bırakır ve
+`expiresAt`e DOKUNMAZ ⇒ expiresAt geçmişte kalır. `/subscriptions/active`
+`expiresAt > now` istediği için **NULL** dönüyordu: ödeyen oyuncu
+*"aboneliğin yok"* görüyordu. **Aynı anda** `subscription-role.guard`
+(status ACTIVE/PAST_DUE, ZAMAN ŞARTI YOK) ona hakkını veriyordu — iki defter,
+iki gerçek. Kaybedilen: geri KAZANILABİLİR gelir (kart düzeltme hiç
+söylenmiyordu). iOS'ta grace yüzeyi SIFIR (iki dil × iki yazım).
+
+**Çözüm:** `UserSubscription.graceStartedAt` — grace ÇIKARILMAZ, KANITLANIR.
+Desenle çıkarım YASAK: "expiresAt geçmiş + ACTIVE", DÜŞEN BİR WEBHOOK'un
+sonsuza dek ACTIVE bıraktığı satırla birebir aynı görünür (predicate başlığı
+bunu prod ölçümüyle yazıyor). Yetki yüklemine DOKUNULMADI (4 özellik + grace
+bitiş tarihi şemada yok ⇒ sınırsız hak doğardı); ayrı GÖRÜNTÜ yüklemi kuruldu.
+`/active` artık `{data, state}` (active|inGrace|none), `data` eski istemcileri
+bozmuyor.
+
+⚠ **MÜHÜRLÜ YASA — vekil İKİNCİ kez anlamına çekildi:** "grace'te durum
+YAZILMAZ" doğru; ama vekili *"satıra HİÇ dokunulmaz"* diyordu ve o genişlik
+bugün kusuru KORUR hâle gelmişti. `status`+`expiresAt` hâlâ ADIYLA yasak,
+`create` de yasak; yalnız kanıt kolonu yazılabilir. Yasa genişletilmedi.
+
+**MG1-MG5 5/5 KIRMIZI.** ⚠ MG5 ilk koşuda YEŞİL kaldı — dosya yalnız WEBHOOK
+yolunu sınıyordu, OKUMA yolu hiç test edilmiyordu. Mutasyon zayıflatılmadı,
+test yazıldı (`grace-goruntusu.test.ts`, mock `where`i GERÇEKTEN uyguluyor;
+"findFirst çağrıldı mı" bir süs olurdu).
+Süit **3306 geçti / 11 kırmızı** (taban 3295 → +11, kırmızı SABİT) · tsc temiz.
+⚠ **PARK-PROD:** göç indi, CANLIYA UYGULANMADI (T20).
+
+### TALEP-04 — "erteleme yok" artık MANDAL (`2f42177`)
+
+Kaba tarama 24 işaret; sınıflandırınca **2 yanlış pozitif · 1 BAYAT · 21
+gerçek**. Bayat olan: `push.service.ts` *"TODO: Implement real sendEach"*
+diyordu, gövde ZATEN `admin.messaging().sendEach()` çağırıyordu — silindi.
+`erteleme_kapisi.py` bir yasak değil mandal: taban **22**, artamaz.
+Dedektör işareti YORUM AÇICISINDAN HEMEN SONRA arıyor (cümle ortasındaki
+"TODO" bir anmadır). Tek muafiyet kapının KENDİ DOSYASI — dizine değil.
+**ME1-ME4 4/4 KIRMIZI.** ⚠ ME4'ün ilk kurgum yanlıştı: tabanı 999 yapıp
+mandallamak 999→22 demektir, MEŞRU bir düşüş — kuralı sınamıyordu.
+
+### Dört kalem BAYAT, biri dürüstçe AÇIK
+
+TALEP-72 · PK-ekonomi-01/02/03 · PK-compliance-30 → kanıtla kapandı.
+**TALEP-40 ("skill'i açık tut") AÇIK bırakıldı:** oturum davranışıdır, bir
+nöbet "skill açık mıydı" diye soramaz. Sahte kapı yazıp "kapandı" demek kalemi
+kaybetmenin bir yolu olurdu.
+**TALEP-43 ("çalışmaya devam et") kapandı** — sürücü cron'u o mekanizmadır.
+
+### Kapılar
+`süit 3306/11/3317` · `tsc temiz` · `defter kapısı temiz (üste binen hüküm 19)`
+· `erteleme 22 = taban` · `plan damgası 5/5`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · 🔴 **YIKIM GERİ ALINDI — taban 3306 doğrulandı**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`.

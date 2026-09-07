@@ -5,6 +5,55 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-07 · MOTOR KENDİ KENDİNE DÖNDÜ — ve para kaybını buldu
+
+Bu tur **sen yazmadan** başladı: yarım saatte bir dönen sürücüyü kurmuştum,
+o tetikledi. "Neden duruyorsun" sorunun mekanik cevabı buydu ve kapandı.
+
+### 🔴 Ödeyen abone oyunda "aboneliğin yok" görüyormuş
+
+En önemli bulgu bu. Kartı düşen bir abonede Apple bir **ödeme yeniden deneme
+penceresi** açıyor — bu sürede oyuncunun hakkı devam etmeli, Apple bunu şart
+koşuyor. Bizim sunucu hakkı **veriyordu** ama uygulama ona *"aboneliğin yok"*
+diyordu.
+
+İki ayrı yer aynı soruya iki farklı cevap veriyordu: hak dağıtan kapı
+"abonesin" diyor, ekrana bakan sorgu "değilsin" diyordu. Sonuç: oyuncuya
+**kartını düzeltmesi hiç söylenmiyordu.** Bu, geri kazanılabilir bir gelirin
+sessizce gitmesi demek.
+
+**Çözüm:** grace artık **tahmin edilmiyor, kaydediliyor.** Bunu özellikle
+seçtim: "süresi geçmiş ama aktif görünüyor" durumu, bir bildirimin kaybolduğu
+ölü kayıtla **birebir aynı** görünüyor. Çoktan bitmiş bir oyuncuya *"Apple
+yeniden deniyor"* demek, susmaktan daha kötü — bir yalan olurdu. Artık
+pencerenin açıldığı ana bir işaret konuyor, kapandığında siliniyor.
+
+⚠ Kod ve veritabanı göçü hazır ama **canlıya uygulanmadı** — o senin onayın.
+Motor durmadı, sıradakine geçti.
+
+### "Bir daha bir şey erteleme" artık bir mandal
+
+Senin dâimî talebin. Bugüne kadar sadece bir not olarak duruyordu; hatırlamak
+bir mekanizma değil. Şimdi bir kapı sayıyor: kodda kaç "sonra yaparım" işareti
+var. Bugünkü sayı 22 ve **artamaz**. Düşürmek serbest.
+
+Sayarken önce sınıflandırdım: kaba tarama 24 buldu, ikisi yanlış alarmdı, biri
+de **bayattı** — kod "bunu sonra yapacağım" diyordu ama iş çoktan yapılmıştı.
+O yorumu sildim: kodun yapmadığını söyleyen bir yorum bir yalandır.
+
+### Dürüstçe açık bıraktığım
+
+**"Skill'i açık tut"** — bu bir oturum davranışı, koda yazılamaz; bir nöbet
+"skill açık mıydı" diye soramaz. Sahte bir kapı yazıp "kapandı" demek, kalemi
+kaybetmenin bir yolu olurdu. Açık kalıyor, gerekçesi yazıldı.
+
+### Ve dört kalem zaten yapılmıştı
+
+Deneme satırı · çift ödeme kapısı · Highway Pass satın alma · App Store metin
+denetimi — dördü de inmiş, nöbetleri yeşil. Ölçüp kanıtla kapattım.
+
+---
+
 ## 2026-09-07 · 🔴 DÜZELTME — BUGÜN BİR NÖBETİ YOK ETTİM, GERİ ALDIM
 
 Bunu en başa yazıyorum çünkü acımasız dürüstlük istiyorsun.
