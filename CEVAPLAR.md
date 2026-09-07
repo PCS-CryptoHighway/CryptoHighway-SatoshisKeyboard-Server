@@ -5,6 +5,38 @@
 > **ekran yedek kanal, defter asıl kanal.**
 
 ## ADI KOYDUN: QUANTUM REFORGE (2026-09-07, build 312)
+## 2026-09-08 · Bugünkü işimin %59'u zaten bitmiş işmiş — ve bunu ölçtüm
+
+### Sayı acı
+Bugün **99 kalem kapattım. 58'i (%59) zaten bitmişti.** Yani turların yarıdan
+fazlası "bunu bir bakayım… zaten yapılmış" ile geçti.
+
+Ve sebebi tembellik değil, bir **alet körlüğü**: motorun "bu zaten yapılmış
+olabilir" diye bir sinyali **vardı**, sıralamada da kullanıyordu — ama kalemi
+bana verirken **o uyarıyı hiç basmıyordu**. Ben kodu soğuk okuyup on dakika
+sonra keşfediyordum. Üst üste **dört** kalem böyle geldi.
+
+### Daha kötüsü: yarısını hiç göremiyormuş
+O 58 hayaletin **28'inde** motorun bakacağı dosya adı bile yok — yani sinyal
+onları **görmüyor**. Ve bugüne kadar *"baktım, temiz"* ile *"bakamadım"* ekranda
+**aynı görünüyordu**. Artık ayrı yazıyor, ve üçüncü hâl açıkça diyor:
+**"ÖLÇÜLEMEDİ — önce elle ölç."**
+
+### Bir fikir denedim, ölçtüm, çöpe attım
+İkinci bir ipucu denedim: *"kalemin numarası kodda geçiyor mu"*. Ölçtüm:
+**%46 isabet — yazı-turadan kötü.** Sebep şu: numaranın kodda geçmesi
+*"iş bitti"* demek değil, *"bu kaleme dokunulmuş"* demek. Hatta **bitmemiş**
+kalemlerde oran daha yüksek. **Göndermedim** ve neden göndermediğimi koda
+yazdım ki bir dahaki sefere aynı fikri yeniden denemeyeyim.
+
+### Sıradan çıkan iki kalem yine bitmişti — ama "kod var" demedim
+Convergence ödülü ve analytics sınırları: ikisi de 19 gün önce kapanmış.
+**19 testi koşturdum**, hepsi yeşil. Biri şunu da sınıyor: konan sınır
+**gerçek trafiği kesmiyor mu** — çünkü doğru isteği reddeden bir kapı,
+kapatılan bir kapıdır.
+
+---
+
 ## 2026-09-08 · Kazandığın rozet artık satın alınmışla aynı görünmüyor
 
 ### Sıralamadaki unvan satın alınabiliyordu

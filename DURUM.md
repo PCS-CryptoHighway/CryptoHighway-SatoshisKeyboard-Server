@@ -78,6 +78,34 @@ Nöbet kapsamı ELLE yazmıyor, DESENDEN türetiyor: dengeli parantezle gövde o
 NUMUNESİ** ile kendi körlüğünü sınar · ve **kapsamını İLAN EDER** (`src/` +
 `scripts/`, `_bayat` muaf). Kapsamını ilan etmeyen nöbet, uyardığı hataya düşer.
 
+### 🔴 motor:bayat-isareti-basilmiyordu — bugünün işinin %59'u HAYALETTİ
+**ÖLÇÜLDÜ:** bugün kapatılan **99 kalemin 58'i (%59) ZATEN BİTMİŞTİ.** Motor
+bana **üst üste dört** bayat kalem verdi (PK-guvenlik-01 · PK-gorsel-26 ·
+PK-guvenlik-04 · PK-guvenlik-05) ve her birinde kodu **soğuk okuyup** on dakika
+sonra keşfettim. Oysa sinyal `bayat_supheli` **vardı** ve sıralamada
+kullanılıyordu — yalnız **demet çıktısında hiç basılmıyordu**.
+
+🔴 **Asıl yapısal boşluk:** o 58 hayaletin **28'inin `kapi` alanı BOŞ** — sinyal
+onları **yapısal olarak göremiyor**, ve bugüne dek o hâl *"şüphe yok"* ile **aynı
+görünüyordu** ([[feedback_vakum_basari]]). Artık **üç hâl ayrı**:
+`🔴 BAYAT ŞÜPHESİ` · `· bayat değil (n/m)` · `⚠ ÖLÇÜLEMEDİ (ÖNCE ELLE ÖLÇ)`,
+ve demet özeti `ÖLÇÜLEMEYEN: k/5` basıyor.
+
+⚠ **İkinci bir sinyal denendi, ölçümle REDDEDİLDİ, gönderilmedi:** *"kalemin
+kimliği kodda damgalı mı"*. Kesinlik **%55 → %46** (motor araçlarının kirliliği
+çıkarılınca) — **yazı-turadan kötü**. Sebep: kimliğin kodda geçmesi *"iş bitti"*
+değil *"kaleme dokunuldu"* demek; temiz kalemlerde damga **%79**, hayaletlerde
+**%36** — sinyal **ters yönde**. Reddin gerekçesi koda yazıldı ki tekrar
+denenmesin. **MB1-MB4 4/4 · sirada_test 14/14.**
+
+### ✅ pk:PK-guvenlik-04 · pk:PK-guvenlik-05 — ikisi de BAYAT, ikisi de KOŞTURULDU
+**04** (Convergence ödülü): üç şikâyetin üçü de 2026-08-22'de kapanmış — 4-hafta
+penceresi kaldırılmış (`asc`, sınırsız), her hafta **kendi** try/catch'inde,
+`{attempted, settled, failed}` özeti basılıyor. **8 test koşturuldu, 8/8.**
+**05** (Analytics props): üç tavan da var — ve nöbet yalnız tavanı değil,
+**tavanın gerçek trafiği kesmediğini** de sınıyor (*"tam tavanda → 202"*,
+*"canlıda gönderilen props → 202"*). **11/11.**
+
 ### ✅ pk:PK-doktrin-19 — UNVAN artık KÖKENİNİ taşıyor
 `IDENTITY_SETS` başlığı *"Unvan KAZANILIR, satılamaz"* diyordu; **kod yalnız
 sahipliğe bakıyordu** ve Reader'ın direktifi o setleri **KOSTÜM (satılabilir)**

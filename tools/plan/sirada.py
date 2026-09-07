@@ -111,6 +111,38 @@ def bayat_supheli(k) -> bool:
     return all(diskte(y) for y in yollar)
 
 
+def bayat_isareti(k) -> str:
+    """Kalemin bayatlık DURUMU — ve 'ölçemedim' ile 'şüphe yok' AYRI yazılır.
+
+    🔴 NİYE VAR — ÖLÇÜLDÜ (2026-09-08): bugün kapatılan 99 kalemin **58'i
+    (%59) ZATEN BİTMİŞTİ.** Sinyal (`bayat_supheli`) VARDI ve SIRALAMADA
+    kullanılıyordu — ama DEMET ÇIKTISINDA HİÇ BASILMIYORDU. Yani kalem elime
+    geldiğinde bayat olup olmadığını bilmiyordum; kodu soğuk okuyup on dakika
+    sonra keşfediyordum. Üst üste DÖRT kalem böyle geldi (PK-guvenlik-01 ·
+    PK-gorsel-26 · PK-guvenlik-04 · PK-guvenlik-05).
+
+    🔴 VE ASIL YAPISAL BOŞLUK: o 58 hayaletin **28'inin `kapi` alanı BOŞ**,
+    yani mevcut sinyal onları YAPISAL OLARAK göremiyor. Bugüne dek o hâl
+    "şüphe yok" ile AYNI görünüyordu — aracın ölçememesi, ölçüp temiz bulması
+    ile aynı şekle sahipti ([[feedback_vakum_basari]]). Artık AYRI yazılır.
+
+    ⚠ ÖLÇÜLDÜ VE REDDEDİLDİ — İKİNCİ BİR SİNYAL DENENDİ, ÇÜRÜDÜ: "kalemin
+    KİMLİĞİ kodda damgalı mı" (bu depoda kapanış gerekçeleri koda kimlikle
+    yazılır). Kesinliği ölçüldü: motor araçları dahilken %55, çıkarıldığında
+    **%46** — yazı-turadan kötü. Sebep: kimlik kodda GEÇMESİ 'iş yapılmış'
+    değil 'kaleme DOKUNULMUŞ' demek; temiz kalemlerde bile %79 damga var.
+    Sinyal GÖNDERİLMEDİ ve gerekçesi buraya yazıldı ki bir dahaki sefere
+    yeniden denenmesin.
+    """
+    yollar = yorumsuz_yollar(k.get("kapi") or "")
+    if not yollar:
+        return "⚠ BAYAT ÖLÇÜLEMEDİ (kapı yolu yok — ÖNCE ELLE ÖLÇ)"
+    var = sum(1 for y in yollar if diskte(y))
+    if var == len(yollar):
+        return f"🔴 BAYAT ŞÜPHESİ ({var}/{len(yollar)} yol diskte — ÖNCE ÖLÇ)"
+    return f"· bayat değil ({var}/{len(yollar)} yol diskte)"
+
+
 # 🔴 BLOKLU DEPO — motor kendi kuyruğunu tıkıyordu (2026-09-07, ölçüldü).
 # iOS deposu bugün İTİLEMEZ hâle geldi: `build_borcu_guard` SIRA İHLALİ veriyor
 # (build TestFlight'a gitti, TELEFONA kurulmadı) ve pre-push kancası push'u
@@ -355,6 +387,9 @@ def main():
         print(f"\n{i}. [{k['id']}]  {maliyet_sinifi(k)}")
         print(f"   {k['metin'][:150]}")
         print(f"   kaynak: {k['kaynak']}")
+        # 🔴 BAYATLIK İŞARETİ HER KALEMDE BASILIR — sinyal vardı ama
+        # görünmüyordu; bugün kapananların %59'u zaten bitmişti.
+        print(f"   BAYAT : {bayat_isareti(k)}")
         if a.neden:
             print(f"   NEDEN : {neden_metni(k, altfaz_faz)}  ← {g}")
 
@@ -366,6 +401,12 @@ def main():
         print(f"  demetin dokunduğu faz: {sorted(fs) if fs else 'İNDEKSE BAĞLI DEĞİL'}")
         oy = sum(1 for k in secim if k.get("sinif") in OYUN_SINIFLARI)
         print(f"  oyuncu-görünür sınıflı kalem: {oy}/{len(secim)}")
+        # Demetin kaçı BAYATLIK açısından KÖR — sessiz kalmasın.
+        olcusuz = sum(1 for k in secim if not yorumsuz_yollar(k.get("kapi") or ""))
+        supheli = sum(1 for k in secim if bayat_supheli(k))
+        print(f"  bayat şüphelisi: {supheli}/{len(secim)} · "
+              f"ÖLÇÜLEMEYEN: {olcusuz}/{len(secim)}"
+              + ("  ⚠ kör kalemler ÖNCE ELLE ölçülür" if olcusuz else ""))
 
     park = Counter(k["durum"] for k in kayitlar
                    if k["durum"].startswith("PARK"))

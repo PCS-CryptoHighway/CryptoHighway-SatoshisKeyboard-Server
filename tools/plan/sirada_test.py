@@ -216,11 +216,43 @@ def main():
     hata += bekle(gecen < 10.0, "defter taraması 10 sn altında",
                   f"{gecen:.1f} sn — kapı atlanır hâle geliyor, indeks kırık olabilir")
 
+    # ── S10 · BAYAT İŞARETİ ÜÇ HÂLİ AYIRIR ────────────────────────────────
+    # 🔴 NİYE VAR — ÖLÇÜLDÜ (2026-09-08): bugün kapatılan 99 kalemin 58'i
+    # (%59) ZATEN BİTMİŞTİ. Sinyal VARDI ve sıralamada kullanılıyordu ama
+    # DEMET ÇIKTISINDA BASILMIYORDU; üst üste dört kalem böyle geldi.
+    # Ve o 58 hayaletin 28'inin `kapi` alanı BOŞ — yani sinyal onları
+    # YAPISAL OLARAK göremiyor. Bugüne dek "göremedim" ile "temiz buldum"
+    # AYNI görünüyordu ([[feedback_vakum_basari]]).
+    # Bu sınav ÜÇ HÂLİN DE AYRI yazıldığını çiviler.
+    supheli_k = kayit("s10:supheli", kapi="`tools/plan/sirada.py`")
+    # ⚠ İKİNCİ YOL GERÇEK BİR ŞEKİLDE olmalı: ilk yazımda `yok/olmayan.ts`
+    # yazdım ve çözücü onu YOL SAYMADI (1/1 çıktı) — yani sınav kendi
+    # fixture'ıyla yanıldı. Şekil tanınmayan bir yol, YOK sayılan bir yol
+    # değildir ([[feedback_vakum_basari]]).
+    temiz_k = kayit("s10:temiz",
+                    kapi="`tools/plan/sirada.py` · `tools/plan/olmayan_xyz.py`")
+    korr_k = kayit("s10:olculemez", kapi="")
+
+    i_s = sirada.bayat_isareti(supheli_k)
+    i_t = sirada.bayat_isareti(temiz_k)
+    i_k = sirada.bayat_isareti(korr_k)
+
+    hata += bekle("BAYAT ŞÜPHESİ" in i_s, "S10a: tüm yolları diskte olan kalem ŞÜPHELİ", i_s)
+    hata += bekle("ÖLÇÜLEMEDİ" in i_k, "S10b: `kapi` BOŞ olan kalem ÖLÇÜLEMEDİ der", i_k)
+    hata += bekle("ÖLÇÜLEMEDİ" not in i_t and "BAYAT ŞÜPHESİ" not in i_t,
+                  "S10c: kısmen diskte olan kalem ŞÜPHELİ DE ÖLÇÜLEMEZ DE değil", i_t)
+    # 🔴 ASIL İDDİA: üç hâl BİRBİRİNDEN AYRI. İkisi aynı dizeye düşerse
+    # kapı "bir şey ölçüyor" gibi görünür ama körlüğü gizler.
+    hata += bekle(len({i_s, i_t, i_k}) == 3,
+                  "S10d: üç hâl de FARKLI metin üretir (körlük gizlenmez)",
+                  f"{i_s!r} · {i_t!r} · {i_k!r}")
+
     print()
     if hata:
         print(f"🔴 SIRADA SINAVI: {hata} kırık")
         return 1
-    print("✅ SIRADA SINAVI: 10 sınav da geçti (hayalet · bloklu depo · dizinsiz ad · HIZ)")
+    print("✅ SIRADA SINAVI: 14 sınav da geçti "
+          "(hayalet · bloklu depo · dizinsiz ad · HIZ · BAYAT İŞARETİ)")
     return 0
 
 
