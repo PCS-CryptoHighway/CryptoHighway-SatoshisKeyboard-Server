@@ -4,6 +4,62 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (15) · Misafir oyuncu, misafir olduğunu hiçbir yerde göremiyordu
+
+### Bulduğum şey
+Oyuna hesap açmadan girilebiliyor — "misafir" olarak. O oyuncunun tüm
+ilerlemesi **yalnız o telefonda** yaşıyor: telefon değişirse, uygulama
+silinirse, hepsi gider.
+
+**Oyun bunu ona hiçbir yerde söylemiyordu.** Ne üst barda, ne çekmecede, ne
+tab barda. Kodun on bir yerinde "bu misafir mi" diye soruluyor ama hiçbiri
+oyuncunun *gördüğü* yerde değil — hepsi bir işlem yarıda kesildiğinde çıkan
+uyarılar.
+
+Yani oyuncu misafir olduğunu ancak **bir şey yapmaya kalkıştığında** ya da
+daha kötüsü, **kaybettikten sonra** öğreniyordu. Prod rakamı da bunu
+söylüyor: misafirden kalıcı hesaba geçiş **0/14**.
+
+### Ne yaptım
+Çekmecedeki kimlik satırına — adının hemen altına, unvanının üstüne — iki
+şey koydum:
+> **MİSAFİR**
+> *İlerlemen yalnız bu cihazda yaşıyor.*
+
+Bu kadar. **Baskı yok:** geri sayım yok, "son 3 gün" yok, "hemen bağla!" yok,
+"kaybedeceksin" tehdidi yok. Sadece olgu. Hesap bağlama yolu zaten sağdaki
+okta duruyor; ikinci bir düğme koymak baskı olurdu.
+
+**Ve rozet altın değil** — bilerek. Altın bu oyunda **kazanılmış** olana ait.
+Misafirlik bir kazanım değil, bir durum.
+
+### Listedeki kalemin önerdiği bekçi yetersizdi
+Kalem *"kodun misafir hâlini okuduğu görülsün"* diyordu. Ama biri okumayı
+bırakıp **çizimi** silse, bekçi yine yeşil yanardı — kod soruyor, ekran
+göstermiyor. Bekçiyi üç şeyi birden arayacak şekilde yazdım ve bozmayla
+sınadım: beş bozmanın beşinde de kırmızı yandı.
+
+### Ve bekçi ilk koşuda kendi hatamı buldu
+Metinleri eklerken bir satırı yanlışlıkla **ortadan böldüm**. Fark eden ben
+değildim — yeni yazdığım bekçi ilk çalıştığında "bu cümle tabloda yok" dedi.
+Düzelttim.
+
+### Üç kalem daha "zaten yapılmış" çıktı
+Hesap sayfasındaki beş üst üste pencere (biri **hesap silme** — Apple bunu
+zorunlu tutuyor), satın alma iptalinin sayılması, ve deneme aboneliğinin
+simülatörde test edilebilmesi. Üçünü de yazmadım, **sınadım**.
+
+### Telefonunda
+**Build 325** kurulu ve TestFlight'ta (Apple: VALID). İlk kurma denemesi
+telefonun ekranı kilitli olduğu için düştü, ikincide geçti.
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+* taban FPS okuması (`0d`)
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 248 kayıt*
+
 ## 2026-09-08 (14) · Kendi kararım beni adımla bekliyordu
 
 ### Bugün bir şeyi ikinci kez değiştirmeye kalkıştım

@@ -32,6 +32,62 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **OYUNCU MİSAFİR OLDUĞUNU HİÇBİR YERDE GÖRMÜYORDU**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · taban FPS okuması (`0d`)
+
+Kapanan: `PK-gorsel-24` · `PK-teknik-04` · `PK-teknik-05` · `PK-surec-07`
+**build 325** telefonda + TestFlight (ASC **VALID**)
+
+### ① 🔴 PK-gorsel-24 · misafirlik görünmezdi
+`isGuest`/`isAnonymous` ağaçta **11 dosyada** okunuyordu ve **hiçbiri chrome
+değildi** — ne üst bar, ne çekmece, ne tab bar. Okuyanlar ViewModel'ler ve
+satın alma uyarılarıydı; yani oyuncu misafir olduğunu ancak **bir işlem
+yarıda kesildiğinde** öğreniyordu.
+
+Bedeli doğrudan MONEY IN: misafir ilerlemesi **cihaza** bağlıdır; oyuncu
+bunu bilmiyorsa kaybı ancak **kaybettikten sonra** görür. Prod'da
+misafir→kalıcı dönüşüm **0/14**.
+
+⇒ Çekmecenin kimlik satırına, unvanın **üstüne**: nötr `MİSAFİR` rozeti +
+tek olgu cümlesi (*"İlerlemen yalnız bu cihazda yaşıyor."*).
+
+**İki şey bilerek yapılmadı ve nöbete çivilendi:**
+* **Rozet altın değil** — `brandGold` kazanılmışa ayrılmıştır; misafirlik bir
+  kazanım değil bir **hâldir**.
+* **Baskı dili yok** — geri sayım, sahte kıtlık, emir kipi, kayıp tehdidi
+  hiçbiri yok. Yol zaten chevron'da; ikinci CTA baskı olurdu.
+
+### ② Kalemin ÖNERDİĞİ kapı zayıf olurdu — ve bu ayrıca sınandı
+Kalem yalnız *"okumanın üçlüden birinde bulunması"*nı istiyordu. Bildirimi
+bırakıp koşulu silmek okumayı **ayakta**, işareti **yok** bırakırdı. Nöbet
+bu yüzden üçünü birlikte arıyor: bildirim · **koşul** · koşulun içinde
+çizilen **metin**. `MG2` tam olarak bunu sınıyor.
+
+**Sınandı:** MG1-MG5 → 🔴×5 · kontrol 🟢
+
+### ③ Üç kalem daha bayat — üçü de sınandı
+* **PK-teknik-04** — AccountInfo 5 sheet → **1**. Düşenler Apple 5.1.1(v)
+  hesap silme ve misafir→kalıcı bağlama sheet'iydi.
+* **PK-teknik-05** — `.userCancelled` artık `purchase_cancel` basıyor,
+  `return nil` korunuyor; `@unknown default` **ayrı** ad taşıyor.
+* **PK-surec-07** — 2 katalog × 4 ürün = **8/8** kayıtta intro offer dolu
+  (`0.00` · free · P1W).
+
+### ④ 🔴 KENDİ ARACIM DİZE TABLOSUNU BOZDU — VE NÖBET YAKALADI
+Dize ekleyicimin çapası **tam satır değil anahtardı** ve mevcut bir satırı
+ortadan böldü. Bunu benim gözüm değil **yeni yazdığım nöbetin ilk koşusu**
+buldu. Onarıldı.
+
+### ⑤ SAYILAR
+* iOS nöbeti **183 · KIRMIZI 0** · plan kapıları **8/8**
+* defter **10.753 kayıt · 248 hüküm · YETİM 0**
+* **build 325** telefonda + ASC **VALID** (ilk kurulum ekran kilitli diye
+  düştü, ikinci denemede geçti)
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **MÜHÜRLÜ KARAR BENİ ADIYLA BEKLİYORDU**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
