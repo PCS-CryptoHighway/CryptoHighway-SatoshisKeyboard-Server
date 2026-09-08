@@ -4,6 +4,62 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (23) · Kırmızı nokta seni yanlış kapıya gönderebilirdi
+
+### Bulduğum şey
+Oyundaki kırmızı noktalar (*"burada toplanacak bir şey var"*) tek bir
+defterden besleniyor. O defterde **aynı şey üç yerde üç farklı yere ait**
+görünüyordu:
+
+- Kod yorumu: *"Daily Challenge, Activity bölümüne ait"*
+- Kodun kendisi: *"hayır, Daily bölümüne ait"*
+- Sekme rozeti: *"ben yine de sayıyorum"*
+
+Sonuç: sadece Daily Challenge toplanabilirken **sekmede 1 yazıyor, ama
+çekmeceyi açtığında Activity bölümünde hiçbir şey yok** — şey Daily'de.
+
+### Ama düzeltirken bir şey fark ettim
+İlk tepkim "sayılardan biri yanlış, eşitleyeyim" olacaktı. **Ölçtüm — ikisi
+de doğruymuş.** Biri *"Activity'ye gidersem ne toplarım"* sorusunu, öteki
+*"çekmecede hangi başlık nokta taşır"* sorusunu cevaplıyor. Ve Daily
+Challenge'ın Activity ekranında **kendi kartı var** — yani noktaya basan
+oyuncu onu orada gerçekten buluyor.
+
+⇒ **Fark kusur değildi; farkın sebepsiz olması kusurdu.** Sayıları
+değiştirmedim. Değiştirdiğim tek şey: artık ikisinin de **niye o sayı
+olduğu yazılı**. Yazmasaydım bir sonraki tur birini "yanlış" sanıp
+eşitleyecek ve nokta gerçekten yanlış kapıyı göstermeye başlayacaktı.
+
+### Ve yazdığım bekçi kendi hatasını gösterdi
+İlk çalıştırdığımda **benim düzeltme notumu** ihlal saydı — çünkü not eski
+hatayı **alıntılıyordu** ve bekçi alıntıyı canlı bir iddia sandı. Deponun
+kuralını uyguladım: 🔴 işaretinden sonrası "geçmiş kaydı"dır.
+
+İkincisi: `break` yazılı bir dal hâlâ "yolu var" sayılıyordu. Bir düğmenin
+**yolu tanımlı ama hiçbir şey yapmıyorsa** o yolsuzdur.
+
+### Çözemediğim bir kalemi çözemedim diye yazdım
+Listede *"kendini-bastırma TERSİNE"* diye tek satırlık bir madde vardı —
+kanıtı, kaynağı yok. Dört farklı okumasını tek tek ölçtüm, **dördü de doğru
+çalışıyor**. Uydurma bir "terslik" düzeltmek, çalışan bir şeyi bozmak
+olurdu. Açık bıraktım ve **neye baktığımı** yazdım.
+
+### İki kalemi de rolüm gereği park ettim
+Görsel devrim fazının kendi başlığında şu yazılı: *"Kod STÜDYONUN; bu
+plandaki rolüm koordinasyon + canlıya iniş"* ve *"yama atlamak YASAK"*.
+Kendiliğinden kod yazmak hem rolü hem sırayı çiğnerdi.
+
+### Telefonunda
+**Build 329** kurulu ve TestFlight'ta (Apple: VALID).
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+* taban FPS okuması (`0d`)
+* kozmetik varyant şema göçü onayı (`0e`)
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 285 kayıt*
+
 ## 2026-09-08 (22) · "65 sessiz dokunuş" dedim, 13'ü hayaletmiş
 
 ### Listede bir borç vardı: 65 tuş, hiçbiri hissettirmiyor

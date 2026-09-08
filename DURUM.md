@@ -32,6 +32,74 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **KIRMIZI NOKTA YANLIŞ KAPIYI GÖSTEREBİLİRDİ**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · taban FPS (`0d`) ·
+şema göçü onayı (`0e`)
+
+Kapanan: `indeks:26.38` · `indeks:26.29` — park: `24.1` · `24.2` (ARAÇ/ROL)
+Açık bırakılan: `indeks:26.39`
+**build 329** telefonda + TestFlight (ASC **VALID**)
+
+### ① 🔴 indeks:26.38 · aynı yaprak, üç yerde üç farklı üyelik
+| kaynak | ne diyor |
+|---|---|
+| `activityHub` **yorumu** | Daily Return + Quest board + **Daily Challenge** |
+| `PulseKey.category` **haritası** | Daily Challenge ⇒ **`.daily`** |
+| `activityFoldCount` **(sekme rozeti)** | üçünü birden sayıyor |
+
+**Yorum haritayı yalanlıyordu.** Oyuncu tarafındaki karşılığı: yalnız Daily
+Challenge toplanabilirken **sekme rozeti 1**, çekmecedeki Activity-Hub
+akordiyonu **0** — şey Daily'de duruyor.
+
+🔵 **Ama ölçüm ikisinin de doğru olduğunu gösterdi:** biri *"Activity'ye
+giderek ne toplayabilirim"*, öteki *"hangi akordiyon rozet taşır"* sorusunu
+cevaplıyor. Daily Challenge'ın `ActivityView`de **kendi kartı var**, yani
+noktaya basan onu orada **buluyor**.
+
+⇒ **Fark kusur değil; sebepsizlik kusurdu.** Sayılar değişmedi; değişen tek
+şey ikisinin de **niye o sayı olduğunun yazılı olması**.
+
+**Sınandı:** MP2a-MP2f → 🔴×6
+
+### ② 🔴 VE NÖBET İKİ KEZ KENDİ ZAAFINI GÖSTERDİ
+* İlk koşuda **kendi düzeltme notumu** ihlal saydı — not kusuru
+  **alıntılıyor** ve regex alıntıyı canlı iddia sandı. Deponun kanonu
+  uygulandı: `🔴` işaretinden sonrası **düzeltme kaydıdır**.
+* `case .unreadNotices: break` hâlâ **"rotalı"** sayılıyordu. `case`
+  varlığı yetmez, **gövdesi iş yapmalı** — basılınca hiçbir şey olmayan bir
+  nokta rotasızdır.
+
+### ③ indeks:26.39 · etiket satırından çözülemedi, uydurma yapılmadı
+*"kendini-bastırma TERSİNE"* — tek satır, kanıt ve kaynak boş. **Dört aday
+okuma ölçüldü, dördü de doğru davranıyor**: sekme rozeti (rozet *"toplanacak
+şey var"* der, *"bakmadın"* demez) · çekmece kategorileri · `markSeen`
+(`@StateObject` her sunumda taze) · rota haritası (hiçbir anahtar kendi
+yüzeyine rotalamıyor).
+
+Uydurma bir tersliği "düzeltmek", **çalışan bir mantığı bozmak** olurdu.
+
+### ④ 26.29 · üç primitifin üçü de var, biri başka adla
+`RDLInfoButton` ✅ · `EmptyListView` ✅ · `NamingCapsule` **bu adla yok** —
+ama işlevi taşıyan ortak primitif **`BrandChip`** ve kazanılmış unvanlar
+onunla çiziliyor. İkinci bir ad üretmek `glossary_naming`i çiğnerdi ve
+kalemin **kendi amacıyla** (ortak primitif) çelişirdi.
+
+### ⑤ 24.1 / 24.2 park — sebebi fazın kendi başlığında
+> *"GÖRSEL DEVRİM — **Kod STÜDYONUN**; bu plandaki rolüm KOORDİNASYON +
+> CANLIYA İNİŞ. ⚠ Sıra ihlal edilemez: YAMA 1 vay testi geçmeden YAMA 2
+> kapanmaz (YASAK: yama atlamak)."*
+
+Kendiliğinden kod yazmak hem **rolü** hem **sırayı** çiğnerdi.
+
+### ⑥ SAYILAR
+* iOS nöbeti **188 · KIRMIZI 0** · plan kapıları **8/8**
+* defter **10.753 kayıt · 285 hüküm · YETİM 0**
+* **build 329** telefonda + ASC **VALID**
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **"65 SESSİZ DOKUNUŞ"UN 13'Ü HAYALETMİŞ**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
