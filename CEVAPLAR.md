@@ -4,6 +4,57 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (22) · "65 sessiz dokunuş" dedim, 13'ü hayaletmiş
+
+### Listede bir borç vardı: 65 tuş, hiçbiri hissettirmiyor
+Oyunda dokunduğun her tuşun bir karşılığı olmalı — bir ses, bir titreşim.
+Listede *"65 tuş sessiz"* diye bir borç duruyordu ve ben onu kapatmaya
+gittim.
+
+**Kapatmadan önce saydım.** İyi ki saymışım: **13'ü zaten hissediliyordu.**
+
+Bekçi tuşun **hemen altındaki** satırlara bakıyordu; ama his çoğu zaman
+tuşun **çağırdığı** fonksiyonun içinde duruyor. Yani bekçi "sessiz" diyordu,
+oyuncu aslında hissediyordu.
+
+Körü körüne his ekleseydim o 13 yerde **çift geri bildirim** olacaktı — iki
+ses, iki titreşim üst üste. İyileştirme değil, **yeni bir kusur**.
+
+### Ve bu sayıyı bir kez yanlış kilitledim
+Düzelttim, **49** yazdım, kilitledim. Sonra bozarak sınadım ve yakaladım:
+bekçi hâlâ **komşu tuşun** hissini görüp bunu "bu tuş da hissediliyor" diye
+sayıyordu. Bir tuş komşusunun hissiyle hissedilmiş sayılamaz.
+
+Kapsamı daralttım, gerçek sayı **52** çıktı. Ve **hatamı da deftere yazdım**
+— çünkü o defter bir sayı değil, sayının **niye o sayı olduğunun** kaydı.
+Yoksa yarın biri "13 tuşa his eklenmiş" sanacaktı; eklenmedi, **yanlış
+sayılmışlardı**.
+
+### Envanterindeki eşyalar boş görünebilirdi
+Eşya ikonları için üç kademeli bir düzen var: tanınan eşya → çizilmiş ikon;
+tanınmayan ama sunucuda görseli olan → genel ikon **arkada**, gerçek görsel
+üstüne biner; hiçbiri yoksa → genel ikon. Yani **hiçbir eşya boş görünmüyor**.
+
+**Ama bunu hiçbir bekçi korumuyordu.** Üç satırlık bir düzenleme eşyaları
+görünmez yapardı ve **kod yine derlenirdi**.
+
+Bu bir güzellik meselesi değil: envanterinde bir şeyi olan oyuncu onun
+**yerinde olmadığını** görürse, kaybetmeden önce **sahipliğinden şüphe eder**.
+Bekçisini yazdım, beş bozmayla sınadım.
+
+### Ve listedeki "87 ↔ 41" bir eksik değilmiş
+Kalemin kendi talimatı *"önce sınıflandır"* diyordu — haklıymış. 41 sayısı
+"87'nin 41'i yapıldı" demek değil: **41'i elle çizilmiş yerel ikon**, gerisi
+sunucudaki gerçek görsel. Eksik yok.
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+* taban FPS okuması (`0d`)
+* kozmetik varyant şema göçü onayı (`0e`)
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 280 kayıt*
+
 ## 2026-09-08 (21) · Uyarı kutusunun düğmeleri Türkçe, başlığı İngilizceydi
 
 ### Bugünün en net kusuru

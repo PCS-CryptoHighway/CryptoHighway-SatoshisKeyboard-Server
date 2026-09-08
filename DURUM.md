@@ -32,6 +32,74 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **"65 SESSİZ DOKUNUŞ"UN 13'Ü HAYALETMİŞ**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · taban FPS (`0d`) ·
+şema göçü onayı (`0e`)
+
+Kapanan: `indeks:21.1` — açık (sayısı düzelen): `indeks:12.0` 65→**52**
+Ölçülüp açık bırakılan: `indeks:12.3` · `indeks:21.0` · `indeks:21.6`
+
+### ① 🔴 indeks:12.0 · borcun beşte biri hayaletmiş
+Kalem 65 sessiz dokunuşu bir borç olarak sayıyordu. **Körü körüne "his ekle"
+demeden önce N'i sınıflandırdım** — ve 13'ü gerçek değildi.
+
+**Kör nokta:** nöbet tetiğin 20 satırlık **penceresinde** his arıyordu; his
+ise çoğu zaman tetiğin **çağırdığı** fonksiyonun gövdesinde:
+
+```
+Button { explore(line) } label: { … }   ← pencerede his YOK
+private func explore(_ l: IdentitySet) { hapticFeedback() }   ← his BURADA
+```
+
+⇒ O 13 yüzeye his eklemek **çift geri bildirim** üretirdi — iki ses, iki
+titreşim. İyileştirme değil **kusur** olurdu.
+
+### ② 🔴 VE BU SAYIYI BİR KEZ YANLIŞ KİLİTLEDİM
+Önce **49** yazdım. Sebep: dolaylı-his araması yine 20 satırlık pencereyi
+kullanıyordu ve pencere **komşu tetiğe taşıyordu** —
+
+```
+Button { explore(line) } …           ← ölçülen tetik
+Button { dismiss(method:"later") }   ← 20 satır İÇİNDE
+```
+
+`explore`un hissini söktüğümde nöbet **yeşil kaldı**, çünkü muafiyet
+**komşunun** hissinden geliyordu. Bir tetik komşusunun hissiyle
+"hissedilmiş" sayılamaz.
+
+Mutasyon **MH2** yakaladı; arama tetiğin **kendi closure'ına** bağlandı ve
+gerçek sayı **52** çıktı. Hatam **taban dosyasına** yazıldı — taban bir sayı
+değil bir **defterdir**.
+
+### ③ indeks:21.1 · "87 ↔ 41" bir eksik değildi
+Kalemin kendi talimatı doğruydu: **önce sınıflandır**. 41, *"87'nin 41'i
+yapıldı"* değil — **41'i yerel vektör**, gerisi sunucu görseli.
+
+🔴 **Asıl korumasız olan merdivendi:** bilinen kod → SVG · bilinmeyen + URL →
+`item-default` **arkada**, uzak görsel üstüne biner (spinner yok) · URL yok →
+jenerik ikon. Yani eşya **hiçbir yolda boş çizilemiyor** — ve bunu **hiçbir
+nöbet korumuyordu**. Üç satırlık bir düzenleme eşyaları görünmez yapardı ve
+derleme geçerdi.
+
+**Sınandı:** MI2a-MI2e → 🔴×5
+
+### ④ Üç kalem ölçülüp açık bırakıldı
+* **12.3** — merdiven **var** (görsel 3 kademe/200 kullanım · haptik 6
+  kademe). Eksik olan **önem↔kademe** kapısı, ve o bugün yazılamaz:
+  "bir tetiğin önemi" mekanik olarak cevaplanamaz.
+* **21.0** — 228×131 çaprazı; bir sayım değil bir **karar dizisi**.
+* **21.6** — "yeni sistem" tanımsız; girdisi 21.0. Sırayı atlamak, kanalı
+  olmayan içerik üretmenin başka adı olurdu.
+
+### ⑤ SAYILAR
+* iOS nöbeti **187 · KIRMIZI 0** · plan kapıları **8/8**
+* defter **10.753 kayıt · 280 hüküm · YETİM 0**
+* his mandalı **65 → 52** (sebebiyle) · oyuncu koduna dokunulmadı
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **ALERT'İN DÜĞMELERİ TÜRKÇE, BAŞLIĞI İNGİLİZCEYDİ**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
