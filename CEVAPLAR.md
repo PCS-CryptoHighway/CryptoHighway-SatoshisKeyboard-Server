@@ -4,6 +4,48 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (5) · Bir sayıyı dört kez ölçtüm; üçünde yanıldım
+
+### Ne arıyordum
+Listede eski bir kalem vardı: *"30 yetim + 28 kırık atıf."* Yani: planlarımızın
+içinde, **var olmayan belgelere yol tarif eden** satırlar. Bunlar zararsız
+görünür ama değildir — bir sonraki oturum o satırı okur, olmayan dosyayı
+arar, bulamaz ve **iş varmış gibi** davranır.
+
+### Üç kez yanlış saydım ve üçü de aynı hatadandı
+1. **300** buldum — yanlış listeye baktım.
+2. **255** buldum — planın **kendi çizimini** atıf sandım. Planın içinde bir
+   kutucuk var ve *"şöyle bir dosya düzeni kuracağız"* diye **çiziyor**.
+   O düzen hiç kurulmadı. Ben o çizimdeki isimleri **gerçek atıf** saydım.
+3. **124** buldum — `CLAUDE.md`, `DURUM.md` gibi dosyaları *"yok"* saydım.
+   **Varlar**; sadece baktığım klasörde değiller.
+4. **99** — çizimleri ayıkladım, altı ayrı yere birden baktım. Bu sayı sağlam.
+
+Üçünün ortak kökü şu: **kapsamı dar tutmak.** Bir şeyin "yok" olduğunu
+söylemek, nereye ve nasıl baktığını da söylemeyi gerektiriyor.
+
+### Ve sonra kalem kendi cevabını verdi
+O 99'un **28'i** tek bir aileye gidiyor: planın *"şu faz dosyalarını
+yazacağız"* dediği ve **hiç yazılmayan** dosyalar. İş onların yerine tek bir
+büyük indekste toplanmış.
+
+Kalemin yazdığı sayı da **28**'di. Yani o eski ölçüm tam olarak bunu saymış.
+**28 ayrı sorun değil — tek bir kararın izi.** Artık nöbet bunu her koşuda
+yazıyor ki kimse 28 hayalet dosya aramasın.
+
+*"30 yetim"* kısmını **kovalamadım** ve sebebini yazdım: o ölçüm 222 belgelik
+bir küme üzerinde koşmuş, bugün 30 belge var. Üretilemeyen bir sayıya
+*"kapandı"* demek, bu defterin yasakladığı şey.
+
+### Build
+**320 telefonunda** ve TestFlight'ta.
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 205 kayıt*
+
 ## 2026-09-08 (4) · Omegatsu töreninin üstüne bir bildirim biniyordu
 
 ### Oyunda ne oluyordu

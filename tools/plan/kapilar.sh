@@ -33,6 +33,10 @@
 #       BAYAT bir indekse bağlardı ve "gösterdiği dosya silindi" ihlalini
 #       tam da yakalaması gereken anda kaçırırdı. Doğruluk hızdan önce
 #       gelir ⇒ `--tam` listesinde.
+#     · atif_kapisi.py        21 s — ALTI kökte `.md` adı indeksi kuruyor
+#       (651 ad). Aynı gerekçe: çözünürlük tabanı önbelleğe alınırsa "atıf
+#       ettiğim belge SİLİNDİ" ihlali tam da yakalanması gereken anda
+#       kaçar.
 #   İkisi de `--tam` ile koşar ve kapsam sınavında MUAF olarak SAYILIR
 #   (gizlenmez: muafiyet BASILIR).
 #
@@ -53,6 +57,7 @@ YAVAS=(
   tools/plan/indeks_kapisi.py
   tools/plan/kapi_test.py
   tools/plan/kapi_iddiasi_kapisi.py
+  tools/plan/atif_kapisi.py
 )
 
 # ── KAPSAM SINAVI — yeni bir kapı sessizce dışarıda kalamaz ────────────────

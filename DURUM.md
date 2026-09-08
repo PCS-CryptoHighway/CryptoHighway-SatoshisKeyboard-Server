@@ -32,6 +32,70 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **BİR SAYIYI DÖRT KEZ ÖLÇTÜM — ÜÇÜ YANLIŞTI**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`)
+
+Demet: `indeks:13.4` · `indeks:3.0` · **`indeks:0.7`** · `indeks:15.3` · `indeks:16.3`
+
+### ① indeks:0.7 · "30 yetim + 28 kırık atıf" — tanım planın kendi §Ü0'ında
+
+> *"Kökten başla, her dosyanın İÇİNDEKİ atıfları izle … **yetim** dosyalar
+> (kimse atıf yapmıyor) · **kırık atıf** (atıf var, dosya yok)."*
+
+### ② 🔴 SAYIYI ÜÇ KEZ YANLIŞ BULDUM — ÜÇÜ DE AYNI SINIFTAN: KAPSAM DARLIĞI
+
+| # | ne yaptım | sonuç |
+|---|---|---:|
+| 1 | `00-INDEKS.md`in **bağlama tablosunu** külliyat sandım | 300 |
+| 2 | ``` çitli blokta **çizilmiş dizin taslağını** atıf saydım | 255 |
+| 3 | `CLAUDE.md`/`DURUM.md`/`MEMORY.md`'yi "yok" saydım (**varlar**, başka kökte) | 124 |
+| **4** | **çitler ayıklandı + 6 köke karşı çözüldü** | **99** |
+
+İkincisi özellikle öğretici: `continue-nifty-pnueli.md:1705` planlanan ama
+**hiç kurulmayan** `F00/00-FAZ.md + 0-1…0-10.md` yapısını bir kod bloğunda
+**çiziyor** — yani **planın kendi çizimi bir atıfı taklit etti.** Bu,
+*yorum kodu taklit eder* dersinin **belge kılığı.**
+
+⇒ İki kural buradan doğdu ve koda çivilendi:
+* atıf sayımı **önce çitli blokları söker**
+* bir atıf, **çözülebildiği her köke** karşı denenmeden "kırık" denemez
+
+### ③ 🔴 VE KALEMİN SAYISI ÖRTÜŞTÜ — 28
+99'un **28'i** `faz-0-karne-ve-kapsam.md` … `faz-17-android.md` ailesine
+gidiyor: **onaylı planın vaat edip hiç yaratmadığı faz dosyaları.** İş
+`fazlar/00-INDEKS.md` içinde **tek dosyada** yaşıyor.
+
+Kalemin *"28 kırık atıf"* kaydı **tam olarak bu aileymiş.** Yani 28 ayrı
+kusur değil, **tek bir yapısal kararın kaydı** — ve kapı bunu her koşumda
+adıyla basıyor ki bir sonraki tur **28 hayalet dosya aramasın.**
+
+*"30 yetim"* yarısı bugün **9**; külliyat 222 belgeden 30'a indiği için
+birebir tutmuyor ve o fark **ölçülemez** olduğu için **kovalanmadı** —
+üretilemeyen bir sayıya "kapandı" demek bu defterin yasakladığı şey.
+
+### ④ NÖBET · `tools/plan/atif_kapisi.py` (5/5)
+```
+MA1 plana OLMAYAN belgeye atıf                → 🔴
+MA3 çit ayıklaması sökülür (taslak atıf olur) → 🔴
+MA4 çözünürlük kökleri boşalır → VAKUM        → 🔴
+KN11 BAŞKA kökteki var olan belgeye atıf      → ⚪
+KN12 çit İÇİNDE hayalet ad (taslak ≠ atıf)    → ⚪
+```
+21 s → `--tam` listesinde; `--kapsam-sinavi` yeşil. Mandal düşüşte
+**otomatik yazmaz** (aynı gün öğrenilen "sahte kilit" dersi taşındı).
+
+### ⑤ BUILD 320 — üçüncü kez doğru sırayla
+`pbxproj 319→320` → **telefon** → TestFlight. ASC: `build 320 VALID
+2026-09-07T19:08:00-07:00`. iOS dalı push'landı.
+
+### ⑥ SAYILAR
+* plan kapıları **7/7** + `--kapsam-sinavi` yeşil (9 kapı, 4'ü `--tam`)
+* defter **10.620 kayıt · 205 hüküm · YETİM 0**
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **TÖREN ÜSTÜNE TOAST BİNİYORDU — ve nöbet KENDİ tabanını sahte kilitledi**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
