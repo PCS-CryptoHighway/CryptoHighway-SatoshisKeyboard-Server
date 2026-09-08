@@ -4,6 +4,39 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (32) · Beş kalem açtım, beşi de zaten yapılmıştı
+
+**F20 "sessiz kayıp avı" %81'den %89'a çıktı.** Ama ilginç olan şu: bu turda
+açtığım beş kalemin **hiçbiri gerçek bir iş değildi** — hepsi **ölçüm
+borcuydu.** Yapılmıştı, kimse bakıp "bitti" dememişti.
+
+- Forge'un para formülleri *"kapısız"* yazıyordu — testi vardı, 16 test.
+  Ve kalemin kendisi bir sınav yazmıştı: *"şu sayıyı değiştir, test
+  kırılmalı."* Denedim: **üç testi birden kırdı.** Yani kapı sadece
+  duruyor değil, ısırıyor.
+- *"Sunucuda hiçbir ölçüm/alarm katmanı yok"* — var, hem de istediğinden
+  dikkatli: tanımadığı bir değer gelirse sessizce yeşil geçmiyor, ve
+  ölçemediği tek şeyi (istek gecikmesi) **uydurmuyor**, "ölçülmüyor" diye
+  yazıyor.
+- Misafir kanalı, zaman ekseni: ikisi de yerinde ve nöbetli.
+
+### Bir hatamı yakaladım ve tekrarladım
+Ölçüm katmanını sınarken test gövdelerini kısayolla üretmiştim ve kısayol
+veriyi **bozdu**. İki sınav "başarısız" göründü — ama **yanlış sebeple.**
+Sayı doğruydu, hikâye yanlıştı. Gövdeleri elle yazıp tekrarladım: beşi de
+doğru sebeple çalıştı.
+
+*Yanlış sebeple düşen bir sınav, kanıt değildir.*
+
+### Bir kalemi "beklemede" diye işaretledim
+Çin'den gelen tuhaf 59 kurulumluk grup — kim oldukları belirsizdi. Onları
+ayırt edecek damga **inmiş durumda**; ama kimin kim olduğunu görmek için
+yeni verinin birikmesi lazım, yaklaşık bir ay. Bunu "açık iş" olarak
+bırakmadım, çünkü yapılacak şey **beklemek**. Her turda kuyruğa girip
+"yapılmadı" gibi görünmesin diye ayrı işaretledim.
+
+*— hüküm defteri 321 kayıt · karne: 27 faz, %61 kapalı, 2 faz %100*
+
 ## 2026-09-08 (31) · İkinci faz da bitti — ve dördünün ikisi zaten yapılmıştı
 
 **F18 UYUM %100.** Karne: **%100 olan: 2.**

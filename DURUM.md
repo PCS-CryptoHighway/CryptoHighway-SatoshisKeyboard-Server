@@ -32,6 +32,43 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **F20 %81 → %89 · BEŞİN BEŞİ DE BAYATTI**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F20**'de kalıyor — 63 kalemin 56'sı kapalı, **kalan 7**)
+
+**Karne: 27 faz · 608 kalem · 368 kapalı (%61) · %100 olan: 2**
+
+### F20 demeti — hiçbiri "yapılacak iş" değildi, hepsi ÖLÇÜM borcuydu
+| kalem | hüküm | kanıt |
+|---|---|---|
+| `PK-ekonomi-20` forge formülleri | ✅ | test VAR (16/16) · **kalemin kendi mutasyonu** `0.0748→0.748` **3 testi kırdı** |
+| `PK-teknik-18` metrik/alarm | ✅ | `/health` metrics bloğu + `metrics-rollup.ts` + `metrik_hukmu` beyaz-liste |
+| `20.7` zaman ekseni | ✅ | indeksin kendi eşlemesi: `20.7 → PK-teknik-18` |
+| `20.2` anonim kanal | ✅ | `POST /users/me/link` + **4 misafir nöbeti** yeşil |
+| `20.28` en_CN kohortu | ⏳ **DAIMI** | `src=apple` damgası İNMİŞ; kalan iş kod değil **SÜRE** (~10-05) |
+
+### ① 🔴 VE BİR MUTASYON YANLIŞ SEBEPLE DÜŞTÜ — TEKRARLANDI
+`metrik_hukmu`u sınarken gövdeleri bash ikamesiyle (`${VAR/a/b}`) ürettim;
+ikame JSON'u **bozdu** ve iki mutasyon "tanınmayan değer" dalına düştü.
+Sayı doğruydu ama **sebep yanlıştı**.
+
+> Yanlış sebeple düşen bir mutasyon kanıt değildir.
+
+Gövdeler birebir yazılıp tekrarlandı: **5/5, hepsi doğru dalda.**
+
+### ② `20.28` NİYE `ACIK` DEĞİL `DAIMI`
+Kalemin aksiyon yarısı inmiş (`src=apple` damgası ingest'te), gözlem yarısı
+**takvime bağlı** — 30 gün sonra yeniden okunacak. Açık bırakmak onu her
+turda kuyruğa sokar ve "yapılmadı" gibi gösterirdi; oysa **yapılacak şey
+beklemektir.**
+
+### ③ SAYILAR
+* plan kapıları **11/11** · defter **321 hüküm · YETİM 0**
+* **build 335** telefonda · TestFlight'ta 334 (T21)
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · 🟢🟢 **İKİNCİ FAZ BİTTİ — F18 UYUM %100**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
