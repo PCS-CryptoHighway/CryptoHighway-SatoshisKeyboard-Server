@@ -32,6 +32,95 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **CANLILIK GEÇİŞLİ DEĞİLDİR — ölü ekranın 4 sheet'i denetimden geçiyordu**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`)
+
+Demet: `indeks:12.5` · `indeks:3.0` · `PK-dil-29` · `PK-surec-14` · `PK-surec-15`
+(+ 12.5'in altından `PK-doktrin-30`)
+
+### ① Üç kalemin öncülü BAYAT çıktı — ve biri bir KAPI KUSURU açtı
+
+| kalem | öncül | gerçek |
+|---|---|---|
+| PK-surec-14 | *"mühür notu da yok"* | mühür VAR (2026-08-22) ve **kapı da inmiş** — `muhur_envanter_guard` docstring'i kalemi ADIYLA anıyor |
+| PK-surec-15 | *"mühür notu yok"* | iki dosya da mühürlü… **ama "içindeki 4 sahipsiz yüzey" cümlesi gerçek bir kusur açtı** |
+| PK-doktrin-30 | *"kapı yok"* | kapı 08-22'de inmiş; **tek açık BORÇ** kaldı ve bu turda kapandı |
+
+### ② 🔴 ASIL BULGU: nöbet, hizmet ettiği doktrini kendi sayımında ihlal ediyordu
+
+`muhur_envanter_guard` bir yüzeyi **"bir dış dosyada geçiyorsa CANLI"** sayıyordu
+ve o dış dosyanın **kendisinin ölü olup olmadığına bakmıyordu.** Ayrıca
+`#Preview` bloğundaki çağrıyı da *kullanım* sayıyordu — oysa `Market.swift`i
+ölü ilan eden **ölçüt tam olarak buydu** (*"yalnız kendi #Preview'larından
+doğuyor"*).
+
+İki kural eklendi (`preview_disi` · `olu_ilan_edilenler`) ve **gizli dört
+yüzey** ortaya çıktı — hepsi ölü `Market.swift`in sheet'leri:
+`InfoCloseSheet` · `IntervalsSheet` · `SearchAndFavoritesSheet` ·
+`LeverageWarningSheet`. Dördü de **silinmedi**; tarihli mühürle ve **dirilme
+şartıyla** kayda geçti (`MainFlowRouter`a `case market` eklenmesi).
+
+**Mutasyon 5/5 — ve iki kuralın YÜKÜ A/B ile AYRI AYRI ölçüldü:**
+
+```
+MM1  mühür yok, kural açık                      → 🔴
+MM2  `preview_disi` KAPALI + mühür yok          → ⚪  (yük onda)
+MM3  ölü-ilan süzgeci KAPALI + mühür yok        → ⚪  (yük onda)
+MM4  ölü-ilan süzgeci AÇIK + mühür yok          → 🔴
+KN9  Market DİRİLİR + mühür kalkar → yine CANLI → ⚪  (ters yön de doğru)
+```
+
+### ③ 🔴 BU TURUN EN PAHALI DERSİ — kendi ölçüm betiğim yalan söyledi
+
+Değişikliği yapmadan önce *"kaç yüzey kayar"* diye **ayrı bir ölçüm betiği**
+yazdım. **0/131** dedi. İnandım ve nöbetin içine öyle yazdım.
+
+Betik yalan söylüyordu: `yuzeyler.json`daki `dosya` alanı `CryptoHighway/`e
+**göreli**, ben depo köküne ekliyordum → her yüzey `own not in dosyalar` ile
+**sessizce atlandı**, döngü hiç dönmedi ve sıfır bastı. Gerçek sayı **4**'tü
+ve onu **nöbetin kendisi** buldu.
+
+> *Aracın BAŞARISIZLIĞI başarısıyla aynı şekle sahipti* — ve bu kez tuzağı
+> kuran benim ölçüm betiğimdi. Nöbetteki yanlış yorum düzeltildi.
+
+### ④ 🔴 VE BİR KAPI KÖRLÜĞÜ: `strings_doctor` mandal kırığında **exit 0** veriyordu
+
+İki mutasyon (MS2/MS3) ilk turda kaçtı. Sebep şuydu: araç doğru şeyi
+**yazıyor** — `🔴 C5 CIRCIR KIRILDI — taban 0, şimdi 1` — ama **çıkış 0**
+veriyordu, çünkü tek çıkış dalı `strict and failed` idi.
+
+Kapsam ölçüldü: `testflight.sh` ve `device-deploy.sh` `--strict` **geçiyor**
+(teslim yolu korunuyordu). Ama `tools/nobetler.sh` her nöbeti **çıplak**
+koşuyor — ve onun *"175 nöbet, kırmızı yok"* satırı **arşiv kapısının
+kendisi.** Yani düşmüş bir çeviri *"hepsi geçti"* diye raporlanabilirdi.
+
+⇒ `mandal_kirdi` artık `--strict` **beklemiyor**. Ayrım yazıya geçti:
+`failed` bir **rapor eşiği**; `mandal_kirdi` bir **sözün bozulması** —
+kilitlenmiş bir sayı yükseldi. *Söz, bayrak beklemez.*
+
+### ⑤ PK-dil-29 · üç iddianın ikisi doğru, biri çürük
+*"Yasaklı kelime"* iddiası ölçümle düştü (A kovası — Reader'ın kendi
+adlandırdığı **kutlama**). *"Anahtarsız cümle-anahtar"* iddiası doğruydu:
+`Text("DROP LOCKED")` → `lfa.drop.locked.banner`. **Kelimeler aynen kaldı.**
+
+### ⑥ PK-doktrin-30 · vitrindeki son sessiz ölü tap
+Üç yuva dolunca **dördüncü item'a dokunuş sessizce yutuluyordu**; `isFull`
+dosyada yalnız `.disabled` ve `.opacity`te geçiyor, *"3 sınırı"* hiçbir yerde
+yazmıyordu. Kütüğün **kendi reçetesi** uygulandı: `showcase.limit.count`
+sayacı + dolunca `showcase.limit.full` rota cümlesi (EN+TR lock-step).
+Sebep **satırın kendisine** de kondu — ekran okuyucu kullanan oyuncu soluk
+satıra dokunduğunda bugüne kadar **hiçbir şey duymuyordu.**
+
+### ⑦ SAYILAR
+* iOS nöbeti **164 koştu · KIRMIZI 0**; `olu_tap` **0 BORÇ** (önce 1)
+* mühür envanteri: canlı 123 · **mühürlü 6** (önce 2) · borç 2 / 131
+* build **319** doğru sırayla: önce telefon, sonra TestFlight
+* defter **10.620 kayıt · 200 hüküm · YETİM 0** · plan kapıları **7/7**
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **İKİNCİ DİL DEMETİ + build kuyruğu AÇILDI**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

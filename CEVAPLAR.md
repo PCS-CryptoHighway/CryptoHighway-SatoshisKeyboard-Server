@@ -4,6 +4,60 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (2) · Kendi ölçüm aletim bana yalan söyledi, nöbet yakaladı
+
+### Kısa hâli
+Ölü bir ekranın **dört alt penceresi** yıllardır denetimden geçiyordu —
+çünkü nöbet "başka bir dosyada geçiyorsa yaşıyordur" diyordu ve **o başka
+dosyanın kendisinin ölü olduğuna bakmıyordu.** Düzelttim. Ama asıl anlatmak
+istediğim, düzeltirken kendi başıma açtığım tuzak.
+
+### Kendi aletim sıfır dedi, gerçek dörttü
+Değişikliği yapmadan önce *"bu düzeltme kaç yüzeyi etkiler?"* diye **ayrı
+bir ölçüm betiği** yazdım. **"0"** dedi. İnandım, ve nöbetin içine
+*"sıfır etkiliyor"* diye not düştüm.
+
+Betik yalan söylüyordu. Dosya yollarını yanlış kuruyordum; **hiçbir yüzeyi
+okuyamadı**, hepsini sessizce atladı ve boş bir listeye bakıp "sıfır" bastı.
+Aracın **çalışmaması**, çalışıp temiz çıkmasıyla **aynı görünüyordu.**
+
+Gerçek sayıyı **nöbetin kendisi** buldu: dört. Yanlış notu düzelttim ve
+sebebini oraya yazdım — bir sonraki oturum aynı çukura düşmesin diye.
+
+### İkinci yakalayış: bir kapı "kırmızı" yazıp "geçti" diyordu
+Dil aracımız (`strings_doctor`) bir çeviri düştüğünde ekrana **kırmızı satır
+basıyordu** — ama programın **çıkış kodu 0**'dı, yani "her şey yolunda"
+diyordu. Teslim betiklerimiz özel bir bayrakla çağırdığı için oralar
+korunuyordu; fakat **toplu nöbet koşucusu** o bayrağı geçmiyor, ve
+*"175 nöbet, kırmızı yok"* diyen satır **arşiv kapısının kendisi.**
+
+Yani düşmüş bir çeviri, "hepsi geçti" raporunun altında saklanabilirdi.
+Artık saklanamıyor: **kilitlenmiş bir sayı yükseldiyse program durur** —
+bayrak beklemez. *Mandal bir rapor değil, bir sözdür.*
+
+### Oyunda ne değişti (görebileceklerin)
+1. **Vitrin seçicisinde sessiz ölü tap kapandı.** Üç yuvan doluyken dördüncü
+   eşyaya dokunuyordun ve **hiçbir şey olmuyordu** — sınırın var olduğunu
+   söyleyen tek bir kelime yoktu. Artık listenin başında **"2 / 3 YUVA"**
+   yazıyor, dolduğunda **"Dolu — takas için bir yuvayı boşalt."** ekleniyor.
+   Ekran okuyucu kullanan oyuncu da artık soluk satıra dokunduğunda sebebi
+   **duyuyor** (önce hiçbir şey duymuyordu).
+2. **"DROP LOCKED" bandı olduğu gibi kaldı.** Liste onu "yasaklı kelime"
+   diye işaretlemişti; ölçtüm ve **senin kendi cümlenle** adlandırdığın bir
+   **kutlama** olduğunu gördüm (*"drop locked pop-up"*, 2026-05-05). Onu
+   "HENÜZ DEĞİL"e çevirmek bir kutlamayı bir redde çevirirdi — **dokunmadım.**
+   Yalnız arkasındaki teknik bağlantıyı sağlamlaştırdım.
+
+### Build
+**319 telefonunda** — ve bu kez **senin kuralınla**: önce telefon, sonra
+TestFlight.
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 200 kayıt*
+
 ## 2026-09-08 · Oyunun kendi kuralını düzeltmeye kalktım, kural HAKLI çıktı
 
 ### Ne oldu
