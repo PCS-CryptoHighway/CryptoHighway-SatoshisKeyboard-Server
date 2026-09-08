@@ -4,6 +4,54 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (4) · Omegatsu töreninin üstüne bir bildirim biniyordu
+
+### Oyunda ne oluyordu
+Omegatsu tamamlanıyor, ekranı kaplayan tören başlıyor — ve tam o sırada
+ekranın altından *"ORDER +3"* toast'ı çıkıp **törenin üstüne biniyordu.**
+Senin kuralın açık: *"omegatsu animasyonu sırasında diğer animasyonlar
+şeffaflaşacak."* Bu host o protokolün **tamamen dışındaydı.**
+
+### Düzeltirken az kalsın özelliği öldürüyordum
+İlk refleks: *"sessizlik yoksa gösterme."* Ama bu toast'ı **Omegatsu'nun
+kendisi** tetikliyor — yani o anda ekran zaten "meşgul". Düz bir engel
+koysaydım toast **hiçbir zaman** görünmezdi. Kapıyı kurarken özelliği
+öldürmüş olurdum.
+
+Doğrusu oyunun kendi kuralında yazılıydı: **"tören kaybolmaz, sıraya girer."**
+Artık puan **anında** birikiyor (hiçbir şey kaybolmuyor), toast ise tören
+bitene kadar **bekliyor** ve sonra çıkıyor.
+
+### Sonra kendi nöbetim beni yakaladı
+Yeni bir nöbet yazdım: *"her tören penceresi bu protokolün içinde mi?"*
+Test ederken bir şey oldu — nöbet, geçici bir iyileşmeyi görüp **kendi
+hedefini kalıcı sandı** ve kilitledi. Test geri alınınca hedef ulaşılamaz
+kaldı; nöbet kendi ölçtüğü koda kızdı.
+
+İlginç olan şu: **aynı hatayı dil aracımız daha önce yaşamış** ve çözümü
+oraya yazmışız. Yeni araca aktarmayı unutmuşuz. Artık orada da düzeltildi:
+**kazanç ancak bir kararla kilitlenir**, kendiliğinden değil.
+
+### Ve bir sayıyı kurtardım
+Nöbet ilk koşuda *"8 ihlal"* dedi. Tek tek baktım:
+* **3'ü tören bile değildi** (arka planda çalışan teknik sarmalayıcılar)
+* **1'i** bu turda düzeltilendi
+* **5'i** gerçek animasyon ama **hangi sınıfta** oldukları ölçülmedi
+
+O 5'e "ihlal" deseydim, aralarında **`PnLCelebrationOverlay`** vardı — yani
+bütün oyunun kutlama dilinin **altın standardı**. Kendi standardımızı bug
+ilan edecektim. Onları **borç** olarak işaretledim; sayı artamaz, ve bir
+sonraki tur sınıflandırılacak.
+
+### Build
+**320 telefonunda** — yine önce telefon.
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 204 kayıt*
+
 ## 2026-09-08 (3) · "Hepsini denetledik" dedik; üçte birini denetlemişiz
 
 ### Ne buldum

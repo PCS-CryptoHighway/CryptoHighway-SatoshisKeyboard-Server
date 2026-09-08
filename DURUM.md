@@ -32,6 +32,68 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **TÖREN ÜSTÜNE TOAST BİNİYORDU — ve nöbet KENDİ tabanını sahte kilitledi**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`)
+
+Demet: `indeks:13.4` · `indeks:3.0` · **`PK-gorsel-15`** · `indeks:0.7` · `indeks:15.3`
+
+### ① PK-gorsel-15 · sipariş toast'ı protokolün TAMAMEN dışındaydı
+`OrderContributionToastHost.swift`ta `CelebrationExclusion` ·
+`quietForAutoPresent` · `omegatsuResult` sembollerinin **üçü de sıfırdı.**
+Host, Omegatsu sonucunu dinleyip ekranın altına toast basıyordu — yani
+**Omegatsu töreni tam ekrandayken toast üstüne binebiliyordu.** TALEP-11'in
+(*"omegatsu animasyonu sırasında diğer animasyonlar şeffaflaşacak"*) tam tersi.
+
+### ② Düzeltmenin inceliği — düz bir guard ÖZELLİĞİ ÖLDÜRÜRDÜ
+Bu host'un **tetikleyicisi Omegatsu sonucunun kendisi**, yani o anda
+`omegatsuActive == true`. Düz `guard quietForAutoPresent` toast'ı **hiç**
+göstermezdi. Doğru desen `CelebrationExclusion`ın kendi satırında yazılı:
+
+> *"tören kaybolmaz … SIRAYA giriyor."*
+
+⇒ Puan **anında** birikir (kayıp yok), sunum **sessizliği bekler** ve 0.4 s'de
+yeniden dener. Emsal `DailyReturnViewModel`.
+
+### ③ 8 "ihlal" ölçünce 5 BORÇ çıktı
+Ad kalıbıyla 22 tören adayı: 14 protokolün içinde, 8 dışında. 8'i kusur
+saymak ham sayıya kanmak olurdu:
+
+| kova | n | ne |
+|---|---:|---|
+| TÖREN DEĞİL | 3 | scoped observer / yönlendirici — muaf, gerekçesi her koşumda basılıyor |
+| bu turda düzeltildi | 1 | `OrderContributionToastHost` |
+| **BORÇ** | 5 | gerçek animasyon örtüsü, **sınıflandırılmadı** (oto-sunum mu, ebeveyn durumundan mı?) |
+
+Sınıflandırmadan "ihlal" demek **`PnLCelebrationOverlay` gibi ALTIN STANDART
+bir yüzeyi bug ilan etmek** olurdu. 5 borç mandallandı — sayı artamaz.
+
+### ④ 🔴 KARDEŞLER ÖNCE OKUNDU — kör nokta İKİSİNİN ARASINDAYDI
+İki `toren_` nöbeti zaten vardı ve eksenleri ayrı: biri *"tören ŞANS
+ÜRETMEZ"*, öteki *"bayrak YAZAN bir OKUMA da yapmalı"*. **Ne yazan ne okuyan
+bir host ikisine de görünmez** — `OrderContributionToastHost` tam olarak
+buydu. Yeni nöbetin sorusu üçüncü: **protokolün içinde mi?**
+
+### ⑤ 🔴 VE KONTROL NUMUNESİ KENDİ NÖBETİMDE BİR KUSUR AÇTI — SAHTE KİLİT
+KN10 (*borçlu bir host'a gerçek gating ekle → mandal düşmeli*) koştuğunda
+nöbet tabanı **kendiliğinden** 5→4'e kilitledi. Mutasyon geri alındı, taban
+4'te kaldı: gerçek 5 iken **ulaşılamaz bir söz**. Nöbet kendi ölçtüğü koda
+karşı kırmızı yandı.
+
+`strings_doctor` bu dersi ULAŞILABİLİR sayacında **zaten yaşamış**
+(*"SAHTE KİLİT GERİ ALINDI"*) — tek yerde kapatılan kusur **ikizinde yaşar**.
+
+⇒ Otomatik yazım **kaldırıldı**: düşüş **rapor edilir**, kazanç bir
+**kararla** kilitlenir. Onarım sonrası mutasyon 6/6 ve taban koşudan sağ çıktı.
+
+### ⑥ SAYILAR
+* iOS nöbeti **165 koştu · KIRMIZI 0** (yeni nöbetle 164 → 165)
+* derleme kanıtı: **build 320 telefonda** (device-deploy BAŞARILI)
+* defter **10.620 kayıt · 204 hüküm · YETİM 0** · plan kapıları **7/7**
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **"468 DENETLENDİ" DOĞRUYDU, KAPSAMI YANILTICIYDI**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
