@@ -4,6 +4,56 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (27) · Giriş ekranındaki tuş, basınca hiçbir şey hissettirmiyordu
+
+### Bulduğum şey
+Google/Apple ile giriş yaptığın o yuvarlak tuşlar — oyunla **ilk temasın** —
+basıldığında **hiç tepki vermiyordu**. Ne küçülme, ne bir işaret. Oyuncu
+"bastım mı, basmadım mı?" diye ikinci kez basıyor.
+
+Düzelttim: artık basınca hafifçe içeri çöküyor. Ve bunun bir kuralı var —
+oyunun **en önemli** tuşu en çok çöker (0.92), ikincil tuşlar daha az
+(0.95). Bu tuş bir seçim olduğu için ikincil basamağı aldı.
+
+### Ama asıl bulduğum şey bir sayının yalanıydı
+Planda *"~223 buton stilsiz"* yazıyordu ve bu, korkutucu büyüklükte bir iş
+gibi duruyordu. Nöbetin kendi notunda ise şu yazılıydı: *"bu dosyalar
+kusur DEĞİLDİR; sınıflandırma yapılmadan hiçbiri ihlal sayılmaz."*
+**O sınıflandırma hiç yapılmamıştı.**
+
+Yaptım:
+- **5 dosya** zaten stilini taşıyan bir sarmalayıcı kullanıyor → kusur değil
+- **2 dosya** sistemin kendi uyarı kutuları → oraya stil zaten uygulanmaz
+- **69 dosya / 122 buton** gerçek borç
+
+Yani iş üç kat abartılmıştı. Şimdi 120 kaldı ve her biri **adıyla** sayılı.
+
+### Ve sayacı ikiye katladım
+Eskiden sayaç yalnız "yeni dosya eklendi mi" diye bakıyordu. Yani mevcut
+bir dosyanın **içine** sessizce yeni tepkisiz tuş eklenebiliyordu. Artık
+derinliği de sayıyor. Düzeltmeyi geri aldığımda **ikisi birden** kırmızı
+yanıyor — kazanç kilitli.
+
+### "Planın en büyük boşluğu" diye bir madde vardı — hesaplanamıyor
+Listede *"228 kalem × 131 yüzey çaprazı"* diye, planın en büyük eksiği
+sayılan bir madde vardı. Hesaplamayı koştum: **228'in sıfırı eşleşti.**
+
+Sebep basit ve önemli: o iki liste **farklı şeyler**. Biri senin verdiğin
+emsal oyunun ekran görüntüleri, öteki bizim ekranlarımız. Aralarında ortak
+bir kimlik yok — kimse "bu emsal ekran bizim şu ekranımıza karşılık gelir"
+demedi. Yani eksik olan **çapraz değil, anahtar**.
+
+Uydurma bir eşleştirme yapmadım; bugün tam olarak o yöntem (kelime
+tahmini) beni bir kez yanılttı. Onun yerine hesaplanabilen şeyi ölçtüm:
+emsal oyunun derinliğinin **%49'u ücretsiz, %40'ı kısmen kilitli, %10'u
+ödeme arkasında**. Ve 228 kalemden 7'si hiçbir kazanım yolu tarif etmiyor
+— bizim kuralımıza göre onlar zaten üretilmez.
+
+### Telefonunda
+**Build 333** kurulu ve açılıyor.
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 300 kayıt*
+
 ## 2026-09-08 (26) · En önemli sözümüz, kararın verildiği ekranda yazmıyordu
 
 ### Ne buldum

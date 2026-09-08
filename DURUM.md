@@ -32,6 +32,63 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **76 "KUSUR"UN 7'Sİ KUSUR DEĞİLMİŞ**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · taban FPS (`0d`) ·
+şema göçü onayı (`0e`)
+
+Kapanan: `indeks:12.3` — açık ama ölçülü: `12.1` · `21.0` · `TALEP-44`
+**build 333** telefonda (`baslatildi`)
+
+### ① 🔴 KAPININ KENDİ BAŞLIĞINDA ÖDENMEMİŞ BİR BORÇ VARDI
+`buton_merdiveni_guard` şunu yazmıştı: *"bu dosyalar '80 kusur' DEĞİLDİR…
+Sınıflandırma yapılmadan hiçbiri ihlal sayılmaz."* **Sınıflandırma hiç
+yapılmamıştı** — ve kalem planda *"~223 Button stilsiz"* diye okunuyordu.
+
+| sınıf | ne | sayı |
+|---|---|---|
+| **A** | sarmalayıcı — stilini KENDİ taşıyor | 5 |
+| **C** | sistem — `Button` yalnız `.alert`/`.dialog` içinde | 2 |
+| **B** | **ÇIPLAK — gerçek borç** | **69 dosya / 122 buton** |
+
+Manşet üç kat abartıyordu; 7 dosya hiç kusur değildi.
+
+### ② VE MANDAL GERÇEKTEN DÜŞTÜ — 122 → 120
+`SignInWithCircleButton` giriş kapısının **gerçek sağlayıcı tuşu**
+(`CreateAccount` + `SignIn`, dört mount) ve dokunulduğunda **hiçbir şey
+hissettirmiyordu**. Huninin en başında, oyuncunun oyunla ilk temasında
+sessiz bir dokunuş. İkincil basamak (0.95) verildi; birincil 0.92 sırası
+korundu. Aynı dosyadaki **mühürlü** kardeş tipe dokunulmadı — mührün
+kapsamı TİPTİR.
+
+Mandal artık **iki katmanlı**: dosya listesi BÜYÜMEYİ, `TABAN_CIPLAK_BUTON`
+borcun DERİNLİĞİNİ kilitler. **MB1** düzeltmeyi geri alıyor ve İKİ mandal
+birden ötüyor — kazanç kilitli.
+
+### ③ indeks:21.0 · "PLANIN EN BÜYÜK BOŞLUĞU" HESAPLANAMIYOR — SEBEBİ BULUNDU
+İki küme **ortak anahtar taşımıyor**: `derinlik-ham.json` (228) EMSAL
+oyunun ekran görüntüleri (`IMG_3227.PNG`, *"Top Picks paket vitrini"*),
+`yuzeyler.json` (131) BİZİM yüzeylerimiz (rota 47 · sheet 29 · host 19…).
+Çaprazı koştum: **228'in 0'ı eşleşti, 131'in 0'ı derinlik aldı.**
+
+⇒ Eksik olan ÇAPRAZ değil **ANAHTAR**: 228 emsal kaleme bizim
+yüzeylerimizden biri hiç ATANMAMIŞ. Uydurma bir kelime-eşleştirmesi
+reddedildi — aynı yöntem bugün TALEP-44'te yanlış-negatif verdi.
+
+🔵 İyi haber ölçüldü: korpus **eksiksiz okunmuş** (228/228 `okundu`, 11
+alan %96-100 dolu). Hesaplanabilen tek eksen `mod`: **ücretsiz 112 (%49) ·
+kısmen-kilitli 91 (%40) · ödeme-arkası 23 (%10)**. Ve 228'in 7'si ilerleme
+kanalı olmadığını açıkça söylüyor — bizim kuralımıza göre o yedisi
+**üretilmez**.
+
+### ④ SAYILAR
+* iOS nöbeti **192** · plan kapıları **9/9** — KIRMIZI 0
+* defter **10.757 kayıt · 300 hüküm · YETİM 0**
+* **build 333** telefonda `baslatildi` · 332 ASC **VALID**
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **SÖZLEŞME BİR DOKUNUŞ ARKASINDAYDI**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
