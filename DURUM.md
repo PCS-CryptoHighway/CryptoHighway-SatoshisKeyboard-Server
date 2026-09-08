@@ -32,6 +32,73 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **KORUNAN DOSYA, KENDİ KAPISI HAKKINDA YALAN SÖYLÜYORDU**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`)
+
+Kapanan: `PK-gorsel-16` (YAPILMAYACAK) · `PK-gorsel-29` · `indeks:7.17` ·
+`indeks:3.3` · `indeks:8.1`
+
+### ① PK-gorsel-16 · öncül kayıtlı bir kararla çelişti — bugün YEDİNCİ kez
+`PurchaseAscensionHost` bayrağı **yazıp okumuyor** ve bu asimetri bilinçli:
+taç töreni oyuncunun **kendi tetiklediği** sonuç ekranıdır, tek yönlü kafesin
+**tepesi** orasıdır (altı dış okuyucu ona yol veriyor).
+
+Dosyanın kendi yorumu okuma eklemenin bedelini **ölçerek** yazmış:
+
+```
+1. moneySurfaceActive ekran açıkken yanıyor, .purchaseAscension o sırada
+   post ediliyor        → tören KENDİ ÖDEMESİ yüzünden ertelenirdi
+                          EN PAHALI IAP TÖRENİ HİÇ İNMEZDİ
+2. paket satın alma SHEET'ten geliyor (modalSheetActive) → dar kapı da düşer
+3. achievementActive/packRevealActive okumak KARŞILIKLI BEKLEME kurardı
+   → sıralı kafes ÇEVRİME dönerdi
+```
+
+⇒ Okuma **eklenmedi.** *"Ertelenir, kaybolmaz"* burada geçerli değil.
+
+### ② 🔴 AMA ASIL BULGU BAŞKAYDI — KARARIN KENDİSİ YALAN SÖYLÜYORDU
+Dosyanın yorumu şunu **iddia ediyordu**:
+
+> *"KAPI: `toren_yaz_oku_guard.py` bu gerekçenin silinmesini VE bize yol veren
+> okuyucuların yok olmasını kırmızıya çevirir."*
+
+**Mutasyonla ölçüldü — çevirmiyordu (0/3):**
+
+| bozma | beklenen | gerçek |
+|---|---|---|
+| gerekçe silindi | 🔴 | ⚪ **yeşil** |
+| yol veren okuyucu 6 → 5 | 🔴 | ⚪ **yeşil** |
+| yazma tamamen kalktı | 🔴 | ⚪ **yeşil** |
+
+**Alan dolu, değer bozuk** — ve bu kez yalan, korunan dosyanın *içinde*
+yazılıydı. ⇒ `toren_yaz_oku_guard` **YASA 4** kazandı: gerekçe çapası mevcut
+olmalı · tepe bayrağı hâlâ ilan etmeli · yol veren okuyucu sayısı **mandallı**
+(6, azalamaz). Yeniden koşuldu: **3/3 🔴**. Kodun kendi iddiası artık **doğru**.
+
+### ③ PK-gorsel-29 · üç şart da ölçülüyor
+(1) gating kapsamı → bu turda kuruldu · (2) `repeatForever ⇒ onDisappear` →
+`three_senses.py` var, yeşil · (3) ekran başına ≤1 `.ceremony` → ölçüldü,
+`.ceremonyShown` 2 dosyada 1'er (kalanlar `tme.ceremony.*` **anahtarları**).
+
+⚠ *"Üçünü birlikte ölçen tek alet"* talebi **bilerek** karşılanmadı: üç kapıyı
+tek dosyaya birleştirmek bu deponun yasakladığı **ikiz nöbet**i üretir ve her
+birinin kendi mutasyon kanıtını bulanıklaştırırdı. *"Birlikte"* şartını
+`nobetler.sh` zaten karşılıyor — tek komut, tek hüküm, 167 nöbet.
+
+### ④ indeks:8.1 · "%40" ölçülmedi ve UYDURULMADI
+Bağlı tek kalem (TALEP-31) YAPILDI. Ama alt-fazın *"%40"*ını tanımlayan bir
+ölçüt külliyatta **yok**. Tanımsız bir yüzdeyi *"ölçtüm"* demek uydurmak
+olurdu — bağlaması esas alındı, **sayı yazılmadı**.
+
+### ⑤ SAYILAR
+* iOS nöbeti **167 · KIRMIZI 0** · plan kapıları **8/8**
+* defter **10.620 kayıt · 227 hüküm · YETİM 0**
+* oyuncu koduna dokunulmadı (yalnız `tools/`) → build borcu YOK
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **BEŞ YASA ÇÜRÜTÜLEBİLİR OLDU · ve bir AD bir denetimi yanlış yere gönderdi**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

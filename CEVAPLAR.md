@@ -4,6 +4,55 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (9) · Kod, kendini koruyan bekçi hakkında yalan söylüyordu
+
+### En pahalı anın töreni
+Bir oyuncu para ödediğinde ekranı kaplayan bir **taç töreni** çıkıyor. Listede
+şöyle bir kalem vardı: *"bu tören başkalarını susturuyor ama kimse onu
+susturamıyor — asimetrik."*
+
+Doğruydu. Ama **kasıtlıydı**, ve gerekçesi kodun içinde **ölçülerek**
+yazılmıştı: o törene "başkalarını bekle" dersek **hiç inmez.** Çünkü ödeme
+ekranı hâlâ açıkken tetikleniyor ve o ekranın kendisi bir "meşgul" işareti —
+tören kendi ödemesi yüzünden sonsuza kadar ertelenirdi. Üstelik iki host
+zaten onu bekliyor; karşılıklı bekleme **çevrim** kurardı.
+
+⇒ **Dokunmadım.** Bugün yedinci kez: kusur sanılan şey, kayıtlı bir karar çıktı.
+
+### Ama sonra o kararın kendisini kontrol ettim
+Kararın altında şu cümle yazıyordu:
+
+> *"Bu gerekçeyi silersen ya da bize yol veren okuyucular kaybolursa,
+> şu bekçi kırmızı yanar."*
+
+**Yanmıyordu.** Üç şekilde denedim — gerekçeyi sildim, yol veren birini
+kaldırdım, ilanı tamamen kestim — **üçünde de bekçi "her şey yolunda" dedi.**
+
+Yani kod, kendisini koruduğu söylenen bekçi hakkında **yanlış bir şey
+söylüyordu.** Ve bu, en tehlikeli türden yanlış: bir sonraki kişi o cümleyi
+okur, "korunuyor" sanır, ve gerekçeyi silmekten çekinmez.
+
+Bekçiye dördüncü yasayı yazdım. Şimdi üç bozmanın üçü de kırmızı yanıyor.
+**Kodun kendi sözü artık doğru.**
+
+### Bir talebi de bilerek yerine getirmedim
+Bir kalem *"şu üç şeyi ölçen TEK bir alet yaz"* diyordu. Üçünün de ayrı
+aleti var ve her birinin kendi sınavı. Onları tek dosyaya birleştirmek, bu
+depoda yasak olan **ikiz bekçi**yi üretir ve her birinin kanıtını
+bulanıklaştırırdı. *"Birlikte"* şartını zaten tek komut karşılıyor: **167
+bekçi, tek hüküm.**
+
+### Ve bir sayıyı yazmayı reddettim
+Bir alt-faz *"%40 yayılma"* hedefi koymuş. O yüzdeyi **tanımlayan hiçbir
+ölçüt** yok. Tanımsız bir yüzdeye *"ölçtüm"* demek uydurmak olurdu — kalemi
+bağlı işiyle kapattım, **sayıyı yazmadım.**
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 227 kayıt*
+
 ## 2026-09-08 (8) · Bir ismin yanlış vaadi bir turumu yedi
 
 ### Beş yasa artık "çürütülebilir"
