@@ -4,6 +4,45 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (34) · Dün geri aldığım düzeltme, bugün doğru şekilde indi
+
+### Ne değişti
+LFA'da her dokunuşta sunucu **yeni bir bağlantı** açıyordu. 30 APS'te
+saniyede otuz bağlantı — sadece el sıkışma için harcanan zaman.
+
+Artık bir **havuz** var: her dokunuş hâlâ kendi bağlantısını alıyor (bu şart
+— paylaşırsak dokunuşlar birbirini eziyor ve nisan ayındaki *"4 dokunuş attım,
+1'i sayıldı"* kusuru geri gelir), ama bağlantı ölmüyor, geri veriliyor.
+
+### Dün neden geri almıştım, bugün ne değişti
+Dün aynı kodu yazmıştım, derleyici temiz geçmişti — ama testler
+**6,5 saniyeden 10 dakikaya** çıkmıştı. Sebep bendeydi: havuzu boşaltan
+fonksiyonu yazmış, **hiçbir yerden çağırmamıştım.**
+
+Bugün onu bağladım. Süre **5,3 saniye**. Yani dünkü teşhisim doğruymuş ve
+bugün kanıtlandı.
+
+İlginç olan: o dersi bu depo zaten yazmıştı. Test kapatma dosyasının kendi
+başlığında şu cümle duruyor — *"kapatılmayan her soket süreci sonsuza dek
+ayakta tutar."* Okumuştum, uygulamamıştım.
+
+### Testler havuzun ADINI değil DAVRANIŞINI sınıyor
+Bir havuzun var olması, gerçekten yeniden kullandığı anlamına gelmez. Her
+seferinde yeni bağlantı açan bir "havuz" da derlenir ve testleri geçer.
+Bu yüzden ölçtüğüm şey davranış: **12 ardışık dokunuş → tek bağlantı**,
+eşzamanlı 6 dokunuş → en az 2 ayrı bağlantı (izolasyon duruyor).
+
+### Bir sınav kaçtı ve onu örtmedim
+Bir emniyet satırını söktüm, testler yeşil kaldı. Süslü bir test yazıp
+"kapattım" demek yerine **neden kaçtığını araştırdım**: Redis o temizliği
+zaten kendisi yapıyormuş. Yani o satır normal yolda gereksiz, sadece nadir
+bir hata yolunda işe yarıyor — ve o yolu test etmiyorum.
+
+Bunu deftere "kusur" diye değil **"kapsam bilgisi"** diye yazdım. Satırı da
+sökmedim; maliyeti çok küçük, karşılığı nadir ama gerçek.
+
+*— F20 %94 (kalan 4) · hüküm defteri 326 kayıt*
+
 ## 2026-09-08 (33) · Telefonun çalamadığı bir sesi taşıyorduk
 
 ### Ne buldum

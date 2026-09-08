@@ -32,6 +32,50 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **HAVUZ İKİNCİ DENEMEDE İNDİ — F20 %94**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F20** — 63 kalemin 59'u kapalı, **kalan 4**)
+
+### ① 20.41 · TAP BAŞINA TCP EL SIKIŞMASI BİTTİ
+`processBiologicalInput` her dokunuşta yeni bağlantı açıyordu — **30 APS'te
+saniyede 30**. Artık izole bağlantı **havuzu** var.
+
+⚠ İzolasyon kaldırılmadı, **amorti edildi**: paylaşılan tek bağlantı,
+eşzamanlı tap'lerin WATCH'unu ezip 2026-04-11'in *"4 tap → 1 kaydedildi"*
+kusurunu geri getirirdi.
+
+### ② 🔴 BU İKİNCİ DENEMEYDİ — VE TEŞHİS KANITLANDI
+Birincisi geri alınmıştı: `tsc` temizdi ama test koşumu **6,5 s → 600 s+**
+oldu. Sebep bendeydi — boşaltmayı **yazmış ama çağırmamıştım**. Teardown'a
+bağlandı, süre **5,3 s**'ye döndü.
+
+`test-teardown.ts`in kendi başlığı dersi zaten yazıyordu:
+> *"kapatılmayan her soket jest sürecini sonsuza dek ayakta tutar."*
+
+### ③ TEST HAVUZUN ADINI DEĞİL DAVRANIŞINI ÇİVİLİYOR
+| sınav | ne kanıtlıyor |
+|---|---|
+| 12 ardışık tap → havuz boyu **1** | gerçekten yeniden kullanıyor |
+| eşzamanlı 6 tap → **≥2** bağlantı | izolasyon korunuyor |
+| kirli WATCH senaryosu | başkasının anahtarı B'nin tap'ini düşürmüyor |
+| boşaltma gerçekten boşaltıyor | süreci ayakta tutan şey buydu |
+| VAKUM: havuz sıfırdan başlıyor | ölçüm gerçekten sıfırdan |
+
+**MH2a** (iade sökülür) → 4/5 kırmızı · **MH2c/MH2d** (boşaltma ve teardown
+bağı koparılır) → **süreç asılıyor**, yani kusurun kendisi.
+
+### ④ VE BİR MUTASYON KAÇTI — SEBEBİ ARAŞTIRILDI, MEŞRU ÇIKTI
+**MH2b** (`unwatch()` sökülür) yeşil kaldı. Süslü bir test yazıp örtmek
+yerine sebebini araştırdım: **Redis'te `EXEC` zaten WATCH'u temizler** ve
+`!data` dalı açıkça unwatch ediyor. O satır yalnız **istisna yolu** için bir
+emniyet kemeri ve o yol testle sürülmüyor.
+
+> Kaçış burada kusur değil **kapsam bilgisi** — "test o yola ulaşmıyor".
+> Kemer sökülmedi: bedeli iade başına tek round-trip.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **7 SES DOSYASI 5.1'Dİ — TELEFON ÇALAMIYOR**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
