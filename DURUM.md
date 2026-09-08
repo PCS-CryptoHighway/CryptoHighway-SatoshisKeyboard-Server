@@ -32,6 +32,60 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **GARANTİ, KORUDUĞU ŞEYDEN ÖNCE İNER**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · taban FPS okuması (`0d`)
+
+Kapanan: `PK-teknik-17` · `indeks:11.13` — reddedilen: `PK-doktrin-07`
+Kısmî: `indeks:22.1` (garanti indi, altyapı kuyrukta)
+
+### ① indeks:22.1 · kozmetik yol GÜÇ taşıyamaz, **mimari olarak**
+Kalem iki parça; **yalnız ikincisi kapandı** ve bu açıkça yazıldı:
+* ① overlay **altyapısı** (görsel katman) — henüz yok, kuyrukta
+* ② **stat yolunun kapalılığı** — bugün ölçüldü, kapalı, ve artık kapalı **tutuluyor**
+
+Ölçüm: `IdentitySet` yalnız kozmetik üye taşıyor · iOS sözleşmesi yalnız
+slot + isim rengi · sunucu yolu iki Gold sink ve kendi kararı *"USD SKU
+YOKTUR"* diyor. Slot tavanı 6'nın gerekçesi bile doktrinal:
+
+> *"tavansız bir sink 'ne kadar Gold'un varsa o kadar görünürsün' demek
+> olurdu — bu, sıralamanın satın alınamaz olduğu yasasının kozmetik ikizidir."*
+
+🔵 **Niye garanti altyapıdan önce indi:** overlay geldiğinde *"stat de
+taşısın"* bir **satır ekleme** meselesidir. O satırı yasaklayan kapı bugün
+yoksa, yasak overlay'in ineceği gün bir **hatırlama işine** döner — ve
+hatırlanan şey bir dokunulmaz: *pay-to-win yapısal imkânsız.*
+
+**Sınandı:** MZ1-MZ6 → 🔴×6 · **kontrol 🟢** (gerçekten kozmetik bir üye
+eklendiğinde yeşil kalıyor — nöbet, alarm değil)
+
+### ② PK-doktrin-07 · aynı hattın ÜÇÜNCÜ kimliği
+Bu kez şikâyet `subs.upgrade.body`de. **Cümlenin tamamı okununca iddia
+çürüyor:**
+
+> *"Her yükseltmeye **YALNIZCA OYNAYARAK DA ULAŞILIR** — abonelik tırmanışı
+> sadece hızlandırır."*
+
+Ana yargı bir **dürüstlük beyanı**; şikâyet edilen kuyruk onu **sınırlayan**
+yan cümle. *"Sadece"* faydayı büyütmüyor, **küçültüyor**. indeks 3.12 bu
+dizeye bilerek dokunmamış — *"oyunun DÜRÜSTLÜK cümlesi"*.
+
+### ③ İki kalem bayat
+* **PK-teknik-17** — üç ayrı başarı adı → tek `purchase_success`, 6 ray,
+  hepsi `trackPurchase(kind:)`. Mutasyonda nöbet **iki** ihlali birden bastı:
+  parçalanmış ad **ve** kopan sayım.
+* **indeks:11.13** — `/admin/kpi` kurulu, secret'lı, 5/5 test; biri ölçüm
+  dürüstlüğünü çiviliyor: *"tutarı bilinmeyen satış '0 gelir' diye
+  SUNULAMAZ"* + ikizi *"yanlış alarm yok"*.
+
+### ④ SAYILAR
+* iOS nöbeti **184 · KIRMIZI 0** · plan kapıları **8/8**
+* defter **10.753 kayıt · 252 hüküm · YETİM 0**
+* oyuncu koduna dokunulmadı → build borcu YOK (**325** ayakta)
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **OYUNCU MİSAFİR OLDUĞUNU HİÇBİR YERDE GÖRMÜYORDU**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

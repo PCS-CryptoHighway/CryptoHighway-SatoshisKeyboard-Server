@@ -4,6 +4,54 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (16) · Kilidi, kilitleyeceği kapıdan önce taktım
+
+### Bugünün en soyut ama en önemli işi
+Oyunda bir kural var ve senin en sert kurallarından biri: **parayla güç
+satın alınamaz.** Kozmetik şeyler (isim rengi, vitrin slotu, doktrin
+görünümü) satılabilir; ama hiçbiri oyuncuyu **güçlendiremez**.
+
+Bugün ölçtüm: bu kural şu an **gerçekten** tutuyor. Doktrin kimliği yalnız
+renk, unvan ve bir cümle taşıyor. Kozmetik sözleşmesi yalnız slot ve renk
+taşıyor. Sunucu tarafı yalnız Gold alıyor, gerçek para SKU'su yok.
+
+**Ama hiçbir bekçi bunu korumuyordu.**
+
+### Niye şimdi, o özellik daha yokken
+BUSHIDŌ görünüm katmanı henüz yapılmadı. Yapıldığı gün, birinin oraya *"biraz
+da bonus versin"* diye **tek satır** eklemesi yeterli. O satırı yasaklayan
+kapı bugün yoksa, yasak o gün bir **"hatırlarsak"** meselesine döner.
+
+Kilidi kapıdan önce taktım. Altı bozma denedim — altısında da kırmızı yandı.
+Ve bir **kontrol** yaptım: gerçekten kozmetik bir şey (yeni bir renk) eklersem
+yeşil kalıyor mu? Kalıyor. Yani bu bir bekçi, gereksiz alarm çalan bir zil
+değil.
+
+⚠ Ve dürüst olayım: kalemin istediği **iki şeydi**, ben **birini** yaptım.
+Görünüm katmanı hâlâ yok ve kalem bu yüzden **açık** kaldı. "Bitti" demedim.
+
+### Aynı cümle üçüncü kez karşıma çıktı
+Abonelik ekranındaki şu cümle: *"Her yükseltmeye yalnızca oynayarak da
+ulaşılır — abonelik tırmanışı sadece hızlandırır."*
+
+Üç ayrı kalem bunu *"hız satıyor"* diye şikâyet etti. Ama cümlenin **ana
+sözü** tam tersi: *her şeye bedava ulaşılır*. Şikâyet edilen kuyruk ise o sözü
+**sınırlayan** kısım — "sadece", aboneliğin verdiğini **büyütmüyor,
+küçültüyor**. Silsem cümle daha dürüst değil, daha bulanık olurdu.
+
+### İki kalem daha "zaten yapılmış"
+Satın alma başarısının tek isimle sayılması (üç ayrı isim varmış, gelir
+sayılamıyormuş) ve yönetim panosunun KPI ucu. İkincisinde hoşuma giden bir
+test var: **"tutarı bilinmeyen bir satış '0 gelir' diye gösterilemez."**
+Yani pano bilmediği şeyi sıfır sanmıyor.
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+* taban FPS okuması (`0d`)
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 252 kayıt*
+
 ## 2026-09-08 (15) · Misafir oyuncu, misafir olduğunu hiçbir yerde göremiyordu
 
 ### Bulduğum şey
