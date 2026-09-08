@@ -567,6 +567,78 @@ describe('ROLL ETKİSİ (§2.6) — süreklilik her gün ödeme ister', () => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────
+// ═══ T1 (R6 teknik RET'i) — MANŞET VAKASI GERÇEK YOLDAN ══════════════
+//
+// 🔴 YUKARIDAKİ İKİ SENARYO GÜNÜ `seedDay` İLE ELLE KURUYOR ve `standProofs`u
+// DOĞRUDAN yazıyor. Yani `closeWindowInto`'nun ARİTMETİĞİNİ kanıtlıyorlar,
+// mekaniğin GERÇEK YOLDAN ulaşılabilirliğini DEĞİL. Ve tam orada bir kusur
+// saklıydı: hareketsiz bir günde `TmeDay` satırı HİÇ DOĞMUYORDU
+// (`ensureTmeDay` yalnız `tickTme` ve `getTmeHome`'dan çağrılıyor), bu yüzden
+// `creditStandProof` `day === null` dalına düşüp kanıtı kredilemiyordu.
+//
+// Bu blok gün satırını TOHUMLAMAZ — hareketsiz günü olduğu gibi bırakır ve
+// kanıtı EMİR YOLUNDAN üretir. Aynı dosyanın kendi disiplini:
+// *"davranış doğru ama kablo yoksa özellik ölüdür."*
+describe('🔴 T1 · HAREKETSİZ GÜN — gün satırı TOHUMLANMADAN', () => {
+  it('kanıt kredilenir ve gün satırı BURADA doğar', async () => {
+    const u = await mkUser('t1a');
+    const p = await mkPair('t1a');
+    await seedState(u); // ← seedDay YOK: hareketsiz gün, satır yok
+
+    expect(await prisma.tmeDay.findUnique({
+      where: { userId_dayKeyUtc: { userId: u, dayKeyUtc: D0 } },
+    })).toBeNull();
+
+    const kapanis = new Date(T0.getTime() + STAND_MIN_HELD_MS + 5_000);
+    await openStandAttempt(u, await barrenOrder(u, p, T0, kapanis), T0);
+    const t2 = new Date(kapanis.getTime() + 60_000);
+    await openStandAttempt(u, await mkOrder(u, p, { createdAt: t2 }), t2);
+
+    const rows = await attempts(u);
+    expect(rows[0].outcome).toBe('BARREN');
+    expect(rows[0].creditedAt).not.toBeNull(); // ← eskiden NULL kalıyordu
+    expect((await day(u)).standProofs).toBe(1);
+    expect((await state(u)).standRun).toBe(1);
+  });
+
+  it('ve roll o günü İSTEK sayar — willDays ARTAR (§2.6 manşeti)', async () => {
+    const u = await mkUser('t1b');
+    const p = await mkPair('t1b');
+    await seedState(u, { willDays: 2 });
+
+    const kapanis = new Date(T0.getTime() + STAND_MIN_HELD_MS + 5_000);
+    await openStandAttempt(u, await barrenOrder(u, p, T0, kapanis), T0);
+    const t2 = new Date(kapanis.getTime() + 60_000);
+    await openStandAttempt(u, await mkOrder(u, p, { createdAt: t2 }), t2);
+
+    await rollUserIfDue(u, new Date(D0.getTime() + DAY_MS + 60_000));
+
+    const s = await state(u);
+    expect(s.willDays).toBe(3); // hareket 0, kanıt 1 → İSTEK sayıldı
+    expect(s.standRun).toBe(1); // kanıtlı gün derinliği KORUR
+  });
+
+  it('gün satırı EKONOMİK OLARAK NÖTR doğar (plan formülü aynı)', async () => {
+    // Satırın doğması borcu/planı DEĞİŞTİRMEZ: `closeWindowInto`'nun
+    // `day == null` dalıyla BİREBİR aynı iki formül kullanılır.
+    const u = await mkUser('t1c');
+    const p = await mkPair('t1c');
+    await seedState(u); // sessionTarget varsayılanı
+
+    const kapanis = new Date(T0.getTime() + STAND_MIN_HELD_MS + 5_000);
+    await openStandAttempt(u, await barrenOrder(u, p, T0, kapanis), T0);
+    const t2 = new Date(kapanis.getTime() + 60_000);
+    await openStandAttempt(u, await mkOrder(u, p, { createdAt: t2 }), t2);
+
+    const d = await day(u);
+    const st = await state(u);
+    expect(d.sessionsToday).toBe(2); // D0 = Pazar 21:00 → 2 oturuş
+    expect(d.planVolume).toBe(d.sessionsToday * d.sessionTargetSnap);
+    expect(d.movements).toBe(0); // kanıt HAREKET DEĞİLDİR
+    expect(st.debt).toBe(0); // roll'dan önce borç yazılmaz
+  });
+});
+
 describe('FAZ 2a · GÖRÜNÜRLÜK — defter tutuluyor ama oyuncu göremiyorsa yarımdır', () => {
   /**
    * Planın kendi yasası: *"flag = borç saatinin başlaması; yüzey yoksa oyuncu

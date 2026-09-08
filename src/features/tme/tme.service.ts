@@ -1668,8 +1668,16 @@ export async function creditStandProof(
   now: Date,
 ): Promise<boolean> {
   return prisma.$transaction(async tx => {
-    const locked = await tx.$queryRaw<Array<{ lastStandAt: Date | null; currentDayKeyUtc: Date | null }>>`
-      SELECT "lastStandAt", "currentDayKeyUtc"
+    // 🔴 T1 (R6 teknik RET'i) — `sessionTarget`/`extraTarget` de KİLİT
+    // ALTINDA okunur. Gerekçesi aşağıdaki gün-doğumu bloğunda; T6'nın dersi
+    // burada da geçerlidir: kilitten ÖNCE okunan bir alan bayat olabilir.
+    const locked = await tx.$queryRaw<Array<{
+      lastStandAt: Date | null;
+      currentDayKeyUtc: Date | null;
+      sessionTarget: number;
+      extraTarget: number;
+    }>>`
+      SELECT "lastStandAt", "currentDayKeyUtc", "sessionTarget", "extraTarget"
       FROM "TmeState" WHERE "userId" = ${userId} FOR UPDATE`;
     if (!locked.length) return false;
     const st = locked[0];
@@ -1682,10 +1690,67 @@ export async function creditStandProof(
     if (!st.currentDayKeyUtc) return false;
     const dayKey = st.currentDayKeyUtc;
 
-    const day = await tx.tmeDay.findUnique({
+    // ═══ T1 · GÜN SATIRI YOKSA BURADA DOĞAR ═════════════════════════════
+    //
+    // 🔴 MEKANİĞİN MANŞET VAKASI BUNA BAĞLIYDI VE ÖLÜYDÜ (R6 teknik RET'i,
+    // T1; 2026-09-08'de ölçüldü ve kapatıldı).
+    //
+    // `TmeDay` satırını yalnız `tickTme` (hareket) ve `getTmeHome` (oyuncu
+    // ekranı açtı) doğuruyordu. HAREKETSİZ bir günde satır YOKTU ⇒ burada
+    // `day === null` ⇒ kanıt kredilenmiyor, yalnız `chainedAt` yazılıp
+    // çıkılıyordu ⇒ `standProofs` 0 kalıyor ⇒ `closeWindowInto`'nun
+    //     `if (movements >= 1 || standProofs >= 1) s.willDays += 1;`
+    // satırı ASLA ikinci koşuluyla çalışmıyordu. Yani v5 §2.6'nın bütün
+    // varlık sebebi — *"hareketsiz gün + kanıt → willDays+1"*, "başaramazken
+    // denemeye DEVAM ettin" — ulaşılamaz bir daldı.
+    //
+    // ⚠ TEST YEŞİLDİ VE BU YÜZDEN KUSURU SAKLIYORDU: `the-standing.test.ts`in
+    // ilgili senaryosu gün satırını `seedDay` ile ELLE kuruyor ve
+    // `standProofs`u DOĞRUDAN yazıyordu — yani `closeWindowInto`'nun
+    // ARİTMETİĞİNİ kanıtlıyordu, mekaniğin GERÇEK YOLDAN ulaşılabilirliğini
+    // değil ([[feedback_var_olmak_anlamli_degil]]). Aynı dosyanın kendi
+    // başlığı bu disiplini `openStandAttempt` kablosu için yazıyor: *"davranış
+    // doğru ama kablo yoksa özellik ölüdür."*
+    //
+    // KAPALI FORM (RET'in şartı): satır `creditStandProof` İÇİNDE, KİLİDİN
+    // ALTINDA doğar — `openStandAttempt`ta DEĞİL. İki sebep:
+    //   (1) SICAK YOL: `openStandAttempt` emir yolundan fire-and-forget
+    //       çağrılır; oraya bir upsert koymak HER emre bedel bindirirdi.
+    //       Burası yalnız gerçekten kanıt kredilenirken koşar (nadir).
+    //   (2) KİLİT SIRASI KORUNUR: `TmeState FOR UPDATE` zaten alınmış;
+    //       satır aynı tx'te doğar (TmeState → TmeDay), yeni kilit yolu yok.
+    //
+    // EKONOMİK OLARAK NÖTRDÜR ve bu ÖLÇÜLDÜ, devralınmadı: `closeWindowInto`
+    // `day == null` dalında `sessionsToday = sessionsForDayKey(dayKey)` ve
+    // `planVolume = sessionsToday * s.sessionTarget` hesaplıyor — satır
+    // doğduğunda `ensureTmeDay` ile BİREBİR aynı iki formül. Hareket 0,
+    // `sittingsReached` 0, `gathered` false. Değişen TEK şey `standProofs`ın
+    // artık okunabilir olması — ki mekaniğin amacı tam olarak budur.
+    let day = await tx.tmeDay.findUnique({
       where: { userId_dayKeyUtc: { userId, dayKeyUtc: dayKey } },
       select: { standProofs: true, sessionsToday: true },
     });
+
+    if (!day) {
+      const sessionsToday = sessionsForDayKey(dayKey);
+      await tx.tmeDay.createMany({
+        data: [
+          {
+            userId,
+            dayKeyUtc: dayKey,
+            planVolume: sessionsToday * st.sessionTarget,
+            sessionsToday,
+            sessionTargetSnap: st.sessionTarget,
+            extraTargetSnap: st.extraTarget,
+          },
+        ],
+        skipDuplicates: true,
+      });
+      day = await tx.tmeDay.findUnique({
+        where: { userId_dayKeyUtc: { userId, dayKeyUtc: dayKey } },
+        select: { standProofs: true, sessionsToday: true },
+      });
+    }
 
     // GÜN TAVANI — `standProofs <= sessionsToday`: balina ile yeni oyuncunun
     // tavanı AYNI. Tavan üstünde süreklilik olgusu yine de yazılır.
