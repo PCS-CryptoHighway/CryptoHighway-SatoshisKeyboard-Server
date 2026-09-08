@@ -290,6 +290,56 @@ def neden_metni(k, altfaz_faz):
     return " · ".join(p)
 
 
+KILIT_FAZ = []
+
+
+def faz_karnesi(kayitlar, altfaz_faz):
+    """Her fazın DEFTERDEKİ hâli: (toplam, kapalı, açık kalem listesi).
+
+    🔴 İNDEKSİN `durum` SÜTUNU DEĞİL, DEFTER OKUNUR. İndeks bir EKRAN;
+    kalemlerin çoğu orada hâlâ 'ÖLÇÜLMEDİ' yazıyor oysa hüküm defterinde
+    kapalı. Ekranı ölçüt saymak fazları olduğundan boş gösterirdi.
+    """
+    from collections import defaultdict
+    toplam = defaultdict(int)
+    kapali = defaultdict(int)
+    aciklar = defaultdict(list)
+    for k in kayitlar:
+        if k["tur"] != "is":
+            continue
+        f = faz_no(k, altfaz_faz)
+        if f is None:
+            continue
+        toplam[f] += 1
+        if k["durum"] == "ACIK":
+            aciklar[f].append(k)
+        else:
+            kapali[f] += 1
+    return toplam, kapali, aciklar
+
+
+def faz_sirasi(toplam, kapali, aciklar):
+    """Hangi faz KİLİTLENİR — ve niye.
+
+    🔴 READER'IN ŞİKÂYETİ (2026-09-08): *"fazlar n'oldu onu bile bilmiyorsun
+    kayboldun… nasil nizami tamamlicaz?"* Ölçüm onu doğruladı: 450 alt-fazın
+    79'u kapalıydı (%18) ve **hiçbir faz %100 DEĞİLDİ** — 27 fazın hepsi
+    biraz açık, 10'u sıfırda. Sebep motorun kendisiydi: ağırlık merdiveni
+    her tur GLOBAL en ağır kalemi seçiyordu, yani işi 27 faza SERPİYORDU.
+
+    Serpiştirme tamamlama değildir. Sıra artık FAZ seçer:
+      1) BİTMEYE EN YAKIN olan (kapalı oranı yüksek) — açık faz sayısı düşer
+      2) eşitlikte KALANI AZ olan — kapanış hızlanır
+      3) eşitlikte faz numarası — determinizm
+    Sıfırdaki fazlar gizlenmez: kuyruk TAMAMEN basılır, sıraları gelir.
+    """
+    adaylar = [f for f in toplam if aciklar.get(f)]
+    return sorted(
+        adaylar,
+        key=lambda f: (-(kapali[f] / toplam[f]), len(aciklar[f]), f),
+    )
+
+
 def sec(kayitlar, n, altfaz_faz, faz_bitti):
     """Demet seçer. AÇLIK KURALI burada uygulanır ve ihlali GÖRÜLÜR."""
     acik = [k for k in kayitlar
@@ -299,23 +349,36 @@ def sec(kayitlar, n, altfaz_faz, faz_bitti):
         return [], []
 
     secim, gerekce = [], []
-    # 🔴 AÇLIK — bitti=0 fazlardan EN AZ BİR kalem, ve o kalem sıranın
-    # başına değil demetin İÇİNE girer (merdiveni ezmez, açlığı kırar).
-    ac_fazlar = sorted(f for f, b in faz_bitti.items() if b == 0)
-    if n > 1 and ac_fazlar:
-        for k in acik:
-            f = faz_no(k, altfaz_faz)
-            if f in ac_fazlar:
-                secim.append(k)
-                gerekce.append(f"AÇLIK: F{f:02d} sıfırda — bu fazdan zorunlu kalem")
-                break
+
+    # 🔴 FAZ KİLİDİ (2026-09-08) — AÇLIK KURALININ YERİNE GEÇTİ.
+    #
+    # Açlık kuralı "hiçbir faz sıfırda kalmasın" diye demete zorla bir kalem
+    # sokuyordu. Doğru bir sezgiydi ama YANLIŞ ÇÖZÜMDÜ: işi daha da SERPTİ.
+    # Ölçüm (2026-09-08): 27 fazın hiçbiri %100 değil, 10'u sıfırda.
+    # Artık motor bir FAZ kilitler ve o faz BİTENE KADAR ondan çıkmaz.
+    # Sıfırdaki fazlar starve olmaz: kuyruk basılır, sıraları gelir ve
+    # bitmeye yakın fazlar kapandıkça kuyruk HIZLA onlara iner.
+    toplam, kapali, aciklar = faz_karnesi(kayitlar, altfaz_faz)
+    kuyruk = faz_sirasi(toplam, kapali, aciklar)
+    kilit = KILIT_FAZ[0] if KILIT_FAZ else (kuyruk[0] if kuyruk else None)
+
+    if kilit is not None and aciklar.get(kilit):
+        havuz = sorted(aciklar[kilit], key=anahtar)
+        for k in havuz[:n]:
+            secim.append(k)
+            gerekce.append(
+                "FAZ KİLİDİ F%02d — %d kalemin %d'i kapalı, kalan %d"
+                % (kilit, toplam[kilit], kapali[kilit], len(aciklar[kilit])))
+        # ⚠ FAZ TAŞMASI YOK: faz demeti dolduramıyorsa demet KÜÇÜK kalır.
+        #   Boşluğu başka fazdan doldurmak kilidi anlamsız kılardı.
+        return secim, gerekce
+
+    # Kilitlenecek faz yoksa (fazsız kalemler) eski merdiven yürür.
     for k in acik:
         if len(secim) >= n:
             break
-        if k in secim:
-            continue
         secim.append(k)
-        gerekce.append("merdiven")
+        gerekce.append("merdiven (fazsız kalem)")
     return secim, gerekce
 
 
@@ -323,6 +386,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--demet", type=int, default=1, help="kaç kalem (P6 hız)")
     ap.add_argument("--neden", action="store_true", help="gerekçeyi bas")
+    ap.add_argument("--faz", type=int, default=None,
+                    help="belirli bir fazı KİLİTLE (ör. --faz 12)")
+    ap.add_argument("--karne", action="store_true",
+                    help="YALNIZ faz karnesini bas, kalem seçme")
     ap.add_argument("--bayat", action="store_true",
                     help="YALNIZ hayalet-şüphelileri getir (ucuz toplu doğrulama turu)")
     a = ap.parse_args()
@@ -340,6 +407,39 @@ def main():
             faz_bitti[r["faz"]] += 1
     for f in faz_toplam:
         faz_bitti.setdefault(f, 0)
+
+    # ═══ FAZ KARNESİ — her turun İLK satırı (2026-09-08) ══════════════
+    #
+    # 🔴 READER: *"fazlar n'oldu onu bile bilmiyorsun kayboldun"* — ve
+    # haklıydı: rapor her tur "şu kalem kapandı" diyordu ama HİÇBİR YERDE
+    # "F06 kimlik %5" yazmıyordu. Ölçülmeyen şey yönetilmiyor; görülmeyen
+    # şey ölçülmüş sayılmaz. Karne artık seçimden ÖNCE basılır.
+    _top, _kap, _acik = faz_karnesi(kayitlar, altfaz_faz)
+    _kuyruk = faz_sirasi(_top, _kap, _acik)
+    if a.faz is not None:
+        KILIT_FAZ.append(a.faz)
+
+    print("═══ FAZ KARNESİ ═══")
+    _tk = sum(_top.values())
+    _kk = sum(_kap.values())
+    print("  %d faz · %d kalem · %d kapalı (%%%d) · %%100 olan: %d"
+          % (len(_top), _tk, _kk, round(100 * _kk / _tk) if _tk else 0,
+             sum(1 for f in _top if not _acik.get(f))))
+    for f in _kuyruk[:8]:
+        isaret = "🔒" if (KILIT_FAZ and f == KILIT_FAZ[0]) or (
+            not KILIT_FAZ and f == _kuyruk[0]) else "  "
+        print("  %s F%02d · %2d/%2d kapalı (%%%d) · kalan %d"
+              % (isaret, f, _kap[f], _top[f],
+                 round(100 * _kap[f] / _top[f]), len(_acik[f])))
+    if len(_kuyruk) > 8:
+        print("     … +%d faz kuyrukta (gizlenmedi)" % (len(_kuyruk) - 8))
+    _sifir = sorted(f for f in _top if _kap[f] == 0)
+    if _sifir:
+        print("  ⬜ SIFIRDA: " + " ".join("F%02d" % f for f in _sifir))
+    print()
+
+    if a.karne:
+        return 0
 
     if a.bayat:
         # 🔴 UCUZ TUR — bu kalemler büyük olasılıkla ZATEN inmiş.

@@ -336,6 +336,11 @@ defterleri `CryptoHighwayIOS-anatomi/HUKUM-DEFTERI.md`.
 
 ## T16 — iOS KODU İNİNCE TESTFLIGHT BUILD'İ ATILIR, BEKLETİLMEZ (2026-09-04)
 
+> ⚠ **T21 (2026-09-08) BU HÜKMÜ DEĞİŞTİRDİ.** TestFlight yarısı artık
+> geçerli DEĞİL: build **spam gibi** atılmaz, Reader'ın kararıyla atılır.
+> **Telefon yarısı aynen yürürlükte** — kod inince cihaza kurulur.
+> Aşağısı tarihçe olarak durur.
+
 > **Reader:** *"Testflighta build atmiyorsun neden?"*
 
 **Teşhis:** iOS'a inen düzeltmeleri ("F20.4 crash build ezmesi" gibi) "sonraki düz build'le gider" diyerek
@@ -464,3 +469,53 @@ motor **sıradakine geçer**.
 3. Geri alınabilir olsa bile prod'a **otomatik yazılmaz**. Değişen şey onay
    kuralı değil, **onay beklerken durmam**.
    **Onay senin, akış benim.**
+
+
+## T21 — TESTFLIGHT SPAM'İ BİTER; TELEFON DEVAM EDER (2026-09-08)
+
+> **Reader'ın kendi cümlesi (parafraz yok):**
+> *"tamam spam yapma artik manuel olarak build isini biz limite takilmamak
+> icin disiplinli olalim spam yapar gibi build basmayalim ama telefona
+> atabilirsin ayni wifiden yeni buildleri."*
+
+**Bağlam — ölçüldü.** 2026-09-08'de tek günde **330 · 331 · 332 · 333 · 334**
+TestFlight'a yüklendi ve **335 Apple tarafından reddedildi**:
+
+```
+error: exportArchive Upload limit reached. … Please wait 1 day and try again.
+    code = 90382;
+```
+
+Sebep bir arıza değil, **benim tempom**: T16 *"kod inince build atılır,
+bekletilmez"* diyordu ve ben bunu **her turda bir build** diye uyguladım.
+Kota bir engel değil bir **SINIR**; onu doldurmak teslim hattını
+kendi elimle kapatmak oldu — bugün iki gerçek commit push edilemez hâlde
+kaldı.
+
+**Hüküm — iki yarı AYRILIR.**
+
+| yarı | kural |
+|---|---|
+| **TELEFON** | Kod inince cihaza **kurulur** — her turda, aynı Wi-Fi'dan. Değişmedi. |
+| **TESTFLIGHT** | **Spam gibi basılmaz.** Yükleme **manuel/kararla** olur; kendiliğinden her turda atılmaz. |
+
+**Ne demek.**
+1. `scripts/device-deploy.sh` **turun parçasıdır** — kod inince koşar,
+   `cihaz-kurulum.txt`e `<build> baslatildi` düşer.
+2. `scripts/testflight.sh` **turun parçası DEĞİLDİR.** Ayrı bir karardır:
+   ya Reader ister, ya biriken iş bir yüklemeyi hak eder.
+3. **YASAK-21:** kod indi diye refleksle TestFlight'a yüklemek. *"Sonraki
+   build'le gider"* cümlesi T16'da yasaktı — o yasak **telefon** için
+   sürer, TestFlight için **kalkar**.
+4. `build_borcu_guard`ın zorunluluğu **TELEFONA** bağlanır. TestFlight
+   borcu **raporlanır, bloklamaz** — yoksa kapı beni tam da Reader'ın
+   yasakladığı davranışa zorlar.
+5. Kota durumu yüklemeden ÖNCE ölçülür ve basılır; eşiğe yakınsa arşive
+   girilmeden park edilir (boş 3-5 dakika harcanmaz).
+
+**Ve bir alet kusuru bu turda görüldü:** betik her export düşüşüne AYNI
+tanıyı basıyordu (*"Failed to Use Accounts → .asc-auth.env kur"*). Bugünkü
+düşüş kimlikle ilgisizdi — kimlik satırı aynı koşuda **çalıştı**. Yanlış
+sebep basan bir kapı, operatörü yanlış tamire gönderir; sebep artık Apple'ın
+kendi hata kodundan sınıflandırılır ve ham çıktı tarihli dosyada saklanır.
+
