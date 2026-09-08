@@ -32,6 +32,81 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **ATTACK YANLIŞ KAPIYI GÖSTERİYORDU**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · taban FPS (`0d`) ·
+şema göçü onayı (`0e`)
+
+Kapanan: `indeks:4.11` · `indeks:7.2` · `indeks:7.4` — açık kalan (ölçüldü):
+`indeks:5.1` (T1 bloker) · `indeks:7.5` (mandal kuruldu, 7 kapı)
+**build 330** telefonda + TestFlight (ASC **VALID**)
+
+### ① 🔴 indeks:5.1 · KODUN KENDİ YORUMU KEHANETİNİ GERÇEKLEŞTİRDİ
+
+`tme.service.ts` `ctaRoute` satırının yanında şu yazıyordu:
+
+> *"`tickTme` YALNIZ iki yerden çağrılıyor … Çağrı noktaları artarsa bu
+> satır ONLARA GÖRE dallanır — **sabit kalırsa sessizce yanlışa döner**."*
+
+| | dün | bugün |
+|---|---|---|
+| `tickTme` çağrı noktası | 2 | **4** |
+| `TME_MOVEMENT_METRICS`in İLK üyesi | — | **`OMEGATSU_COMPLETE`** (LFA) |
+| `ctaRoute` | `'terminal'` | `'terminal'` (dallanmadı) |
+
+⇒ TrueMind kartı *"hareket üret"* derken oyuncuya **sermaye · karşı taraf ·
+açık piyasa** isteyen tek kapıyı gösteriyordu. LFA zinciri hareketi
+SAYIYOR (`lfa.socket.ts:237`) ve doktrinin ilk halkası odaktır.
+
+**Kural artık hatırlanmıyor, HESAPLANIYOR:** `TME_METRIC_ROUTE:
+Record<TmeMetric, TmeCtaRoute>` — metrik eklenirse tablo **DERLENMEZ**.
+`tmeCtaRoute()` sayılan İLK metriğin kapısını döndürür.
+
+**Sınandı:** MT1-MT6 6/6 · MS1-MS3 3/3 · **KONTROL örneği yeşil kaldı**
+
+### ② VE VARIŞ `.lfa` DEĞİL `.streak` — ÖLÇÜM BENİ ÖLÜ BUTONDAN KURTARDI
+`BottomTab.lfa` **C-15 mührüyle** (2026-08-14) sekme olmaktan çıkmış
+(`showLfaTab = false`). Oraya rotalamak ATTACK'i **ölü buton** yapardı.
+Canlı LFAPlayView evi `.streak` — DojoReturnCardHost'un kanıtlanmış yolu.
+*Enum'da case olması onu canlı yapmaz* ([[feedback_var_olmak_anlamli_degil]]).
+
+### ③ R6 TEKNİK RET KARNESİ — belge bayat, tek bloker kaldı
+| madde | bugün | çapa |
+|---|---|---|
+| T2 lost-update | ✅ KAPANDI | `rollUserIfDue` tx İÇİNDE taze okuma |
+| T3 kablo derlenmez | ✅ KAPANDI | import :19 + çağrı :423, tsc temiz |
+| T6 bayat snapshot | ✅ KAPANDI | `SELECT … FOR UPDATE` kilit altında |
+| T9 prisma patlar | ✅ KAPANDI | süit koşuyor |
+| T4 self-trade | ✅ BAYAT | `matching.engine.ts` `notIn` (2026-08-05) |
+| **T1 manşet vakası** | 🔴 **AÇIK** | `creditStandProof` `if (!day…) return false` |
+
+T1: hareketsiz günde `TmeDay` satırı doğmuyor ⇒ kanıt **asla** credit
+edilemiyor. Düzeltme belgeye kapalı formda pinlenmeden inmez (RET'in şartı).
+
+### ④ indeks:7.5 · MATRUŞKA KENDİ CÜMLESİNİ YALANLIYOR
+SPEC §1: *"MARKET'e YALNIZ Terminal'den girilir."* Ölçüm: meşru kapının
+dışında **YEDİ** doğrudan giriş — **çekmece dahil** — ve hiçbiri ara
+katmanları yığına itmiyor. Oyuncu geri bastığında TERMINAL'e çıkmıyor.
+
+Kural bugün 0'da tutulamaz (kısayol yığın-itme deseni 7.16/7.18'in işi) ⇒
+**MANDAL**: 7 sayılır, 8. engellenir, her düşüş sebebiyle deftere yazılır.
+
+### ⑤ NÖBETLERİM ÜÇ KEZ KENDİ KUSURUNU GÖSTERDİ
+* `ANAHTAR not in kod` **alt-dize** sorgusuydu — `trackKeptX` testi
+  GEÇİYORDU, yani kart kaybolsa nöbet yeşil kalırdı.
+* `case "..."` taraması TÜM dosyadaydı; `debtAccent`in renk kolları da
+  sayılıyordu ("4 rota" diyordu, gerçek 2).
+* Matruşka sayımı **7 kapıyı 13** gösterdi — kanonik iki-alan desenini iki
+  giriş sandı. Birim artık KAPI ([[feedback_ham_sayi_yaniltir]]).
+
+### ⑥ SAYILAR
+* iOS nöbeti **190** · anatomi **132** · plan kapıları **8/8** — KIRMIZI 0
+* defter **10.754 kayıt · 286 hüküm · YETİM 0**
+* **build 330** telefonda + ASC **VALID**
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **KIRMIZI NOKTA YANLIŞ KAPIYI GÖSTEREBİLİRDİ**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

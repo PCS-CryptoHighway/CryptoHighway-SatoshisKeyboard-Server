@@ -4,6 +4,68 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (24) · Oyun sana "hareket üret" deyip yanlış kapıyı gösteriyordu
+
+### Bulduğum şey
+Zihin eğitimi kartında tek bir düğme var: **ATTACK**. Sana *"hareket
+üret"* der ve bir ekrana gönderir. O ekran **Terminal**di — yani
+al-sat. Ama üç ayrı yol hareket üretiyor ve **birincisi LFA**: bir zincir
+tamamladığında sunucu onu hareket olarak sayıyor.
+
+Yani kart, oyuncuya **sermaye · karşı taraf · açık piyasa** isteyen tek
+kapıyı gösteriyordu. Oysa **her an açık olan ve doktrinin ilk halkası
+olan** kapı LFA'ydı — odak.
+
+### Ve bunu kodun kendi notu önceden söylemiş
+O satırın yanında şu yazıyordu: *"çağrı noktaları artarsa bu satır onlara
+göre dallanır — **sabit kalırsa sessizce yanlışa döner**."* Noktalar 2'den
+4'e çıkmış, satır sabit kalmış. **Not doğruyu biliyordu ama hiçbir şey onu
+tutmuyordu.**
+
+Bu yüzden düzeltme "satırı değiştirmek" değil: rota artık **hesaplanıyor**.
+Yeni bir hareket yolu eklenirse kod **derlenmiyor** ve karar vermek
+zorunlu oluyor. Kural hatırlanmaktan çıktı, mekanizma oldu.
+
+### Ölçüm beni ölü bir butondan kurtardı
+Kartı LFA sekmesine bağlayacaktım. Ölçtüm: o sekme **kapalıymış**
+(2026-08-14'te mühürlenmiş). Oraya göndersem ATTACK'e basınca **hiçbir şey
+olmayacaktı**. Canlı LFA evi başka bir yerde; oraya bağladım.
+
+### İkinci bulgu — matruşkada yedi arka kapı
+Yeni anatomide kural şu: *"Market'e yalnız Terminal'den girilir."* Ölçtüm:
+**yedi ayrı yol** doğrudan Market'e giriyor (çekmece dahil) ve geri
+bastığında Terminal'e çıkmıyorsun. Yani ekranların iç içe olduğu sözü,
+o yollarda tutulmuyor.
+
+Yedisini bugün kapatmadım — kapatmak ayrı bir işin (kısayol yığın deseni)
+konusu. Onun yerine **sayacı çaktım**: bugünkü yedi sayılı duruyor,
+**sekizincisi otomatik kırmızı yanıyor**, ve her kapanış sebebiyle
+deftere yazılıyor.
+
+### Kapanan işler
+* **Kırılma kartı** (streak sıfırlandığında ne kaybettiğini söyleyen kart)
+  — kusuru yoktu, **nöbeti yoktu**. Artık o kartın altına "Streak'i geri
+  al — 500 Gold" koyan bir değişiklik kırmızı yanıyor.
+* **EV kökü** ve **Terminal'in Oda'dan doğması** — ikisi de inmiş, ölçüm
+  borcuydu; artık nöbetle tutuluyorlar.
+
+### Açık bıraktığım — ve niye
+Zihin eğitiminin **manşet vakası** hâlâ ölü: *hareketsiz bir günde duruş
+kanıtı* kredilenmiyor, çünkü o gün için satır hiç doğmuyor. Düzeltmesi
+tasarım belgesine kapalı formda yazılmadan koda inmez — belgenin kendi
+şartı bu. Uydurma bir kapatma yapmadım.
+
+### Telefonunda
+**Build 330** kurulu ve TestFlight'ta (Apple: **VALID**).
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+* taban FPS okuması (`0d`)
+* kozmetik varyant şema göçü onayı (`0e`)
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 286 kayıt*
+
 ## 2026-09-08 (23) · Kırmızı nokta seni yanlış kapıya gönderebilirdi
 
 ### Bulduğum şey
