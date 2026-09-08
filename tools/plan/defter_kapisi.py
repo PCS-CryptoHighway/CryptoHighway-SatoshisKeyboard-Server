@@ -142,7 +142,24 @@ def main():
     # ([[feedback_muhur_kapsami_tiptir]] — kimsenin vermediği af).
     motor = [k for k in isler if k["id"].startswith(MOTOR_ONEKI)]
     olculen = [k for k in isler if not k["id"].startswith(MOTOR_ONEKI)]
-    bagli = sum(1 for k in olculen if k.get("indeks"))
+
+    # 🔴 MANDAL KÜMESİ `isler`DEN AYRIDIR — VE K8'İN KENDİ YASASI BUNU
+    #    ZATEN SÖYLÜYORDU (2026-09-08'de fark edildi):
+    #      "K8 KAPI ALANI: `kapi` taşıyan iş kalemi sayısı DÜŞEMEZ
+    #       (durumdan BAĞIMSIZ: kapanmak alanı silmez, kopan ingest kolu siler)"
+    #    Ama `isler` satırı `YINELENEN`i DIŞLIYORDU, dolayısıyla bir kalemi
+    #    "yinelenen" diye kapatmak K4 ve K8 mandallarının İKİSİNİ birden
+    #    düşürüyor ve bir RUPTUR gibi görünüyordu. Ölçüldü: tek bir
+    #    `YINELENEN` hükmü bağlı sayıyı 608→607, kapı alanını 3593→3592
+    #    yaptı. Hiçbir kaynak kopmamıştı — bir kalem KAPANMIŞTI.
+    #
+    #    ⇒ Mandallar TÜM iş kalemleri üzerinden sayılır (durum ne olursa
+    #      olsun): `kapi` alanı kapanmakla SİLİNMEZ, yalnız ingest kolu
+    #      koparsa silinir. `isler` denge/muafiyet ölçümlerinde AYNEN kalır —
+    #      orada yinelenen bir kalemi saymak gerçekten yanlış olurdu.
+    mandal_kumesi = [k for k in kayitlar if k["tur"] == "is"
+                     and not k["id"].startswith(MOTOR_ONEKI)]
+    bagli = sum(1 for k in mandal_kumesi if k.get("indeks"))
     oran_bag = bagli / max(1, len(olculen))
     # Muaf kalem indekse bağlıysa muafiyet YANLIŞ kuruldu — sessiz geçmez.
     kacak = [k["id"] for k in motor if k.get("indeks")]
@@ -172,7 +189,7 @@ def main():
     if CIRCIR.exists():
         taban = json.loads(CIRCIR.read_text(encoding="utf-8"))
     if a.mandalla:
-        kapili_simdi = sum(1 for k in isler if (k.get("kapi") or "").strip())
+        kapili_simdi = sum(1 for k in mandal_kumesi if (k.get("kapi") or "").strip())
         yeni = {"bagliSayi": max(taban.get("bagliSayi", 0), bagli),
                 "bag": max(taban.get("bag", 0), round(oran_bag, 4)),
                 "denge": max(taban.get("denge", 0), round(oran_denge, 4)),
@@ -259,12 +276,12 @@ def main():
     # burada korunan şey INGEST KAPSAMIDIR, açık kalem sayısı değil.
     # ⇒ Durum FARK ETMEKSİZİN `kapi` taşıyan iş kalemi sayılır. Kapanmak bir
     #   kaydın `kapi` alanını silmez; ingest kolu kopmak siler.
-    kapili = sum(1 for k in isler if (k.get("kapi") or "").strip())
+    kapili = sum(1 for k in mandal_kumesi if (k.get("kapi") or "").strip())
     if taban:
         kapili_taban = taban.get("kapili", 0)
         if kapili < kapili_taban:
             hata.append(
-                f"K8 KAPI ALANI: `kapi` taşıyan açık kalem {kapili} < taban "
+                f"K8 KAPI ALANI: `kapi` taşıyan iş kalemi {kapili} < taban "
                 f"{kapili_taban} — bir ingest kolu alanı DÜŞÜRMÜŞ; hayalet "
                 "süzgeci o kaynakta körleşir (ölü değil, KÖR)")
 
