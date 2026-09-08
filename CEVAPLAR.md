@@ -4,6 +4,46 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (33) · Telefonun çalamadığı bir sesi taşıyorduk
+
+### Ne buldum
+Oyunun yedi ses dosyası **5.1 surround** olarak paketleniyordu. iPhone 5.1
+çalamaz — her çalışta stereo'ya indiriyor. Yani o altı kanalı **hiç kimse
+duymadı**; sadece bedelini ödedik: uygulama boyutu ve her seste harcanan
+işlemci.
+
+Yedisini de stereo'ya indirdim. **Süreler saniyesi saniyesine aynı**, paket
+**~2 MB** hafifledi.
+
+Ve şunu açıkça söylüyorum: bu "ses daha iyi oldu" demek **değil**. Aynı sesi
+daha ucuza veriyoruz — indirgeme zaten oluyordu, artık bir kez oluyor.
+Kulakla dinleyip doğrulamadım, doğruladım da demiyorum.
+
+### Plan üçünü biliyordu, dördünü bilmiyordu
+Listede "üç ambiyans dosyası" yazıyordu. Nöbeti yazıp bütün ses klasörünü
+taratınca **dört dosya daha** çıktı — davullar ve bushido sesleri. Yani
+sayının kendisi eksikti. Artık bir kapı var: 2 kanaldan fazlası pakete
+giremiyor.
+
+### Ve bir düzeltmeyi yazdıktan sonra geri aldım
+LFA'da her dokunuşta sunucu yeni bir bağlantı açıyor — saniyede otuz.
+Bunu havuzlamak için kod yazdım, derleyici temiz geçti.
+
+Sonra testleri koştum: **6,5 saniyelik test 10 dakikaya çıktı.** Sebep
+bendeydi — havuzdaki bağlantıları kapatan fonksiyonu yazmıştım ama hiçbir
+yerden çağırmamıştım.
+
+Geri aldım. Çünkü burası oyunun **en sıcak yolu** ve geçmişinde "attığın
+dokunuşlar sessizce kayboluyordu" kusuru var. Doğrulanmamış bir değişikliği
+oraya bırakmak, kazandıracağı milisaniyelerden çok daha pahalıya patlar.
+
+Tasarım duruyor, eksik parçası da yazılı. Sonraki turda tamamlanacak.
+
+### Telefonunda
+**Build 336** kurulu ve açılıyor. TestFlight'a yükleme yok — senin hükmün.
+
+*— hüküm defteri 325 kayıt · F20 %92 (kalan 5)*
+
 ## 2026-09-08 (32) · Beş kalem açtım, beşi de zaten yapılmıştı
 
 **F20 "sessiz kayıp avı" %81'den %89'a çıktı.** Ama ilginç olan şu: bu turda

@@ -32,6 +32,53 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **7 SES DOSYASI 5.1'Dİ — TELEFON ÇALAMIYOR**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F20** — 63 kalemin 58'i kapalı, **kalan 5**)
+
+**Karne: 608 kalem · 370 kapalı (%61) · %100 olan: 2 · build 336 telefonda**
+
+### ① 🔴 20.45 · KALEM ÜÇ DİYORDU, GERÇEK YEDİYDİ
+Yedi ses dosyası **6 kanallı (5.1)** paketleniyordu. **iPhone 5.1 çalamaz** —
+iOS her çalışta downmix ediyor. Oyuncu 5.1'i hiç duymuyordu, yalnız bedelini
+ödüyordu: paket + her çalışta CPU.
+
+Kalem üç ambiyans dosyası diyordu. **Nöbeti yazınca dört SFX daha çıktı.**
+
+| dosya | süre | boyut |
+|---|---|---|
+| `amb_pro` | 92.043354 → **aynı** | 2.2M → 1.1M |
+| `amb_menu` | 21.665208 → aynı | 516K → 218K |
+| `amb_lfa` | 15.433958 → aynı | 404K → 173K |
+| `sfx_bushido_enso` · `taiko` · `tempest_drum` · `tetsu_core` | hepsi aynı | 660K → 261K |
+
+**Toplam ≈ 1,96 MB.** ⚠ Ses kalitesi iddiası YOK: downmix zaten oluyordu,
+artık build zamanında **bir kez** oluyor. Kulakla doğrulama yapılmadı.
+
+### ② 🔴 20.41 · DÜZELTMEYİ YAZDIM, ÖLÇTÜM, GERİ ALDIM
+`processBiologicalInput` her tap'te yeni TCP bağlantısı açıyor — 30 APS'te
+saniyede 30. İzole bağlantı **havuzu** yazdım (WATCH izolasyonu korunuyor,
+el sıkışma amorti ediliyor). `tsc` temiz geçti.
+
+**Ama test koşumu 6,5 saniyeden 600+ saniyeye çıktı.** Sebep: havuzdaki
+bağlantılar açık kalıyor ve süreç bitmiyor — `izoleHavuzuBosalt()` yazmıştım
+ama **hiçbir yerden çağrılmıyordu**. Geri aldım; süit 5,2 s'de yeşile döndü.
+
+> Bu yol sessiz tap kaybı geçmişi olan EN SICAK yol. Doğrulanmamış bir
+> değişikliği orada bırakmak, kazandırmaya çalıştığı milisaniyelerden
+> pahalıya patlar.
+
+Sonraki tur için tasarım hazır: havuz + SIGTERM boşaltma + Jest teardown +
+havuz boyu nöbeti.
+
+### ③ 20.36 BAYAT · 20.40 AÇIK (reçeteli)
+`.connected` artık soket gerçekten açıldıktan sonra gidiyor (delegate +
+bayat-soket kapısı). Buna karşılık **düşen kuyruk vuruşu** hâlâ yalnız
+telemetriye gidiyor — oyuncuya söylenmiyor; F20'nin tam tanımı.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **F20 %81 → %89 · BEŞİN BEŞİ DE BAYATTI**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
