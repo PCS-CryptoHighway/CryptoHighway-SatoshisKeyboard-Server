@@ -27,6 +27,12 @@
 #       bırakılırdı ("gürültülü bir kapı, kapı olmamaktan kötüdür").
 #     · kapi_test.py     101 s — kendi içinde git ağacı klonlayıp mutasyon
 #       koşuyor; push bütçesini tek başına 2.5 katına çıkarır.
+#     · kapi_iddiasi_kapisi.py 28 s — İKİ DEPONUN tüm kaynak ağacını gezip
+#       dosya adı indeksi kuruyor (2.527 dosya). Ucuzlatılabilir mi diye
+#       ölçüldü: maliyetin tamamı ağaç gezme + okuma. Önbellek koymak kapıyı
+#       BAYAT bir indekse bağlardı ve "gösterdiği dosya silindi" ihlalini
+#       tam da yakalaması gereken anda kaçırırdı. Doğruluk hızdan önce
+#       gelir ⇒ `--tam` listesinde.
 #   İkisi de `--tam` ile koşar ve kapsam sınavında MUAF olarak SAYILIR
 #   (gizlenmez: muafiyet BASILIR).
 #
@@ -46,6 +52,7 @@ HIZLI=(
 YAVAS=(
   tools/plan/indeks_kapisi.py
   tools/plan/kapi_test.py
+  tools/plan/kapi_iddiasi_kapisi.py
 )
 
 # ── KAPSAM SINAVI — yeni bir kapı sessizce dışarıda kalamaz ────────────────

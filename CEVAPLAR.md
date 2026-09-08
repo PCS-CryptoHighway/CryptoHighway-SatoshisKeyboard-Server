@@ -4,6 +4,56 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (3) · "Hepsini denetledik" dedik; üçte birini denetlemişiz
+
+### Ne buldum
+Elimizde bir denetim dosyası var: *"468 kural kapı-denetiminden geçti."*
+Cümle **doğru**. Ama neyi kapsadığını söylemiyordu.
+
+Baktım: denetim, kuralları **numara sırasına göre** örneklemiş — 3'ten
+1378'e kadar. Oysa kuralların bir kısmı 2932'den sonra başlıyor. Sonuç:
+
+* denetlenen: **ekonomi, uyum, güvenlik**
+* hiç dokunulmayan: **dil, doktrin, görsel, süreç, teknik, skill** — yani
+  **dokuz sınıfın altısı**
+
+Yani rapor yalan söylemiyordu, ama **okuyanı yanıltıyordu**: bir sonraki
+tur o satırı görüp *"bu iş bitmiş"* diyebilirdi.
+
+### Ne yaptım — sayıyı büyütmedim, sınırı yazdım
+Altı sınıfı bugün denetlemek bu turun işi değildi. Bunun yerine dosyanın
+kendisine **"benim kapsamım şu, şunlar dışarıda"** diye yazdırdım — ve bir
+nöbet o beyanın gerçekle tuttuğunu her koşuda kontrol ediyor. Eksik sınıf
+sayısı **mandallı: altıdan yukarı çıkamaz.**
+
+### Ve bir kez daha ham sayıya kanıyordum
+İkinci bir ölçüm yaptım: *"kaç kural 'denetleniyor' diyor ama arkasında bir
+şey yok?"* İlk hesabım **766 iddia, %90'ı desteksiz** dedi. Neredeyse öyle
+yazacaktım.
+
+Sonra tek tek baktım. O 766'nın **585'i bir iddia değildi** — çoğu tam
+tersini söyleyen bir nottu: *"şu araç var ama **bu kuralı denetlemez**"*.
+Yani doğru yazılmış, dürüst notları "ihlal" diye sayacaktım.
+
+Gerçek iddia **181**'di ve gerçek kusur **dokuz** kayıttı. Dokuzu da tek tek
+düzelttim:
+* biri kendi içinde çelişiyordu — *"VAR … otomatik kapı YOK"* → **YOK**
+* altısı adres vermiyordu (*"sunucu doğrulaması"* gibi) → gerçek dosya/sembol
+  adları yazıldı
+* ikisi dürüstçe **YOK**'a düştü: biri hafıza kaydını kapı sanıyordu, öteki
+  *"bağlanacak"* diyordu — **gelecek zaman bir kapı değildir**
+
+**Hiçbirine uydurma adres yazmadım.**
+
+### Build
+**319 telefonunda** ve TestFlight'ta — yine senin sıranla: önce telefon.
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 203 kayıt*
+
 ## 2026-09-08 (2) · Kendi ölçüm aletim bana yalan söyledi, nöbet yakaladı
 
 ### Kısa hâli

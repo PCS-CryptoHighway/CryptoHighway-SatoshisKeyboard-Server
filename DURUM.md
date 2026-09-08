@@ -32,6 +32,98 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **"468 DENETLENDİ" DOĞRUYDU, KAPSAMI YANILTICIYDI**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`)
+
+Demet: `indeks:13.4` · `indeks:3.0` · `PK-surec-18` · `indeks:0.3` · `indeks:0.5`
+
+### ① PK-surec-18 · örneklem SINIFA göre değil ID SIRASINA göre alınmış
+
+`kapi-dogrulama.json` 468 gereği hükme bağlıyor. Cümle doğru; **kapsam
+yanıltıcı.** Denetlenen bant **GEREK-0003 … GEREK-1378** ve dağılım:
+
+```
+ekonomi 203 · compliance 194 · guvenlik 71 · ötekiler SIFIR
+```
+
+9 sınıfın **6'sı** (dil · doktrin · gorsel · skill-hukmu · surec · teknik)
+denetimin hiç uğramadığı bir bantta yaşıyor — `surec` gerekleri GEREK-2932+
+bandında olduğu için **tamamı atlanmış.**
+
+Bu "eksik iş" değil **ölçülmemiş kapsam**: dosya sınırını söylemediği sürece
+bir sonraki tur *"468 denetlendi"* satırını okuyup işi bitmiş sanar.
+
+⇒ **Düzeltme sayıyı büyütmek değil, sınırı yazmaktı.** Dosyaya
+`kapsamSiniri` alanı yazıldı (ölçülen dağılım + neden + hüküm) ve bir kapı
+o beyanın gerçekle **birebir** tuttuğunu doğruluyor. Eksik sınıf sayısı
+**mandallı: 6'da kilitli, artamaz.**
+
+### ② indeks:0.5 · ve HAM SAYI BENİ BİR KEZ YANILTTI
+
+*"Her KAPI-VAR mutasyon-kanıtlı"* hükmünün ölçülebilir ilk yarısı:
+**bir «VAR» iddiası, VAR OLAN bir şeyi göstermelidir.**
+
+İlk turda *"YOK demeyen her kayıt = iddia"* saydım → **766** buldum,
+**%90.6 desteksizlik** ilan edecektim. Değerleri sınıflandırınca sayı çürüdü:
+
+| kova | sayı | ne demek |
+|---|---:|---|
+| **VAR** | 181 | gerçek kapı iddiası |
+| YOK | 2925 | açıkça kapı yok |
+| **NOT** | 585 | iddia DEĞİL — çoğu tam tersini söyleyen bir not |
+
+`GEREK-0005`in değeri şuydu: *"strings_doctor.py (dil hattı denetçisi;
+**bu ifade kuralını denetlemez**)"*. Onları ihlal saymak **doğru yazılmış
+bir notu bug ilan etmek** olurdu.
+
+Gerçek ihlal **dokuz** kayıttı, hepsi elle ölçülüp kapatıldı:
+* 1 **kendini çürüten** — `GEREK-0697` *"VAR — … otomatik kapı YOK"* → YOK
+* 6 **adressiz** iddia adreslendi (sezon nöbeti · refinement sembolleri ·
+  CelebrationExclusion ×2 · faz süitleri)
+* 2 dürüstçe **YOK**'a düşürüldü — `GEREK-2938` (MEMORY.md bir **kayıt**,
+  kapı değil) ve `GEREK-3455` (*"bağlanacak"* — **gelecek zaman bir kapı
+  değildir**)
+
+**Uydurma adres yazılmadı.**
+
+⚠ SINIR: kapı *"iddia bir şeyi gösteriyor"* der, *"gösterdiği şey kuralı
+gerçekten denetliyor"* **demez** — onun tek kanıtı mutasyondur ve o
+`anayasa_kapi_kaydi_guard`ın işi. Burada kapatılan yalan **adressiz
+iddiadır**.
+
+### ③ indeks:0.3 · AÇIK bırakıldı ve sebebi yazıldı
+`surec`+`doktrin` (1.329 kural) alt-fazı, bu turda **sınırı yazıldı** ama
+sınıflar hâlâ örneklenmedi (`kapi-dogrulama.json`da surec 0 · doktrin 0).
+Kalem *"ölçüldü"* değil *"sınırı yazıldı"* durumunda — kapanması için o iki
+sınıftan **≥%10 örneklem** denetimden geçmeli. Mandal artık bunu ölçüyor.
+
+### ④ NÖBET · `tools/plan/kapi_iddiasi_kapisi.py` (mutasyon 6/6)
+```
+MK1 olmayan dosya gösteren «VAR»          → 🔴
+MK2 ne dosya ne sembol anan «VAR»         → 🔴
+MK3 içinde "kapı YOK" yazan «VAR»         → 🔴
+MK4 kapsam beyanı BAYATLAR                → 🔴
+MK5 kapsam beyanı SİLİNİR                 → 🔴
+MK6 bir sınıf denetimden düşer → MANDAL   → 🔴
+```
+28 s sürdüğü için `--tam` listesinde; gerekçe dosyanın başlığında
+(**önbellek koymak kapıyı BAYAT bir indekse bağlardı** ve tam da yakalaması
+gereken "dosya silindi" ihlalini kaçırırdı).
+
+### ⑤ BUILD 319 — ikinci kez DOĞRU sırayla
+`pbxproj 318→319` → **telefon** → TestFlight. ASC doğrulaması:
+`build 319 VALID 2026-09-07T18:41:58-07:00`. iOS dalı push'landı.
+
+### ⑥ SAYILAR
+* plan kapıları **7/7** + `--kapsam-sinavi` yeşil (yeni kapı listede)
+* anayasa: **178 «VAR» iddiasının hepsi adresli** (önce 9'u adressizdi)
+* denetim kapsamı **beyan edildi** — temsil edilmeyen 6 sınıf, mandallı
+* defter **10.620 kayıt · 203 hüküm · YETİM 0**
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **CANLILIK GEÇİŞLİ DEĞİLDİR — ölü ekranın 4 sheet'i denetimden geçiyordu**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
