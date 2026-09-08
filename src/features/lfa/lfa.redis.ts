@@ -68,6 +68,69 @@ export const initLFAState = async (userId: string): Promise<void> => {
  * Uses a duplicated Redis client with WATCH/MULTI for optimistic locking,
  * since node-redis v5 createClient() does not support executeIsolated().
  */
+// ═══ İZOLE BAĞLANTI HAVUZU (20.41, 2026-09-08 · İKİNCİ DENEME) ═══════════
+//
+// 🔴 KUSUR: `processBiologicalInput` HER TAP'te `redisClient.duplicate()` +
+// `connect()` çağırıyordu — her dokunuşta yeni TCP + el sıkışması. LFA 30+
+// APS'te koşuyor; saniyede ~30 bağlantı. Prod ölçümünde tek tap tabanı 9 ms.
+//
+// ⚠ İZOLASYON KALDIRILAMAZ, AMORTİ EDİLİR. Paylaşılan TEK bağlantı OLMAZ:
+// `WATCH` bağlantı başınadır; eşzamanlı iki tap aynı bağlantıda birbirinin
+// WATCH'unu ezer ve 2026-04-11'deki "4 tap → 1 kaydedildi" kusuru geri gelir.
+//
+// 🔴 İLK DENEME GERİ ALINDI (aynı gün) — SEBEBİ BURAYA YAZILIYOR:
+// havuz kuruldu, `tsc` temiz geçti, ama test koşumu **6,5 s → 600 s+** oldu.
+// Sebep: boşaltma fonksiyonunu yazmıştım ama HİÇBİR YERDEN ÇAĞIRMIYORDUM.
+// `tests/setup/test-teardown.ts`in kendi başlığı bu dersi zaten yazıyordu:
+// *"kapatılmayan her soket jest sürecini sonsuza dek ayakta tutar."*
+// Bu turda boşaltma İKİ yere bağlandı: jest teardown + süreç kapanışı.
+//
+// 🔴 İADE ŞARTI — KİRLİ BAĞLANTI HAVUZA GİRMEZ. Bir tap `WATCH` bırakıp
+// çıkarsa sonraki kiracı BAYAT bir WATCH devralır ve `exec()` sebepsiz düşer.
+// İade önce `unwatch()` dener; başarısızsa bağlantı havuza DEĞİL çöpe gider.
+const IZOLE_HAVUZ_TAVANI = 8;
+const izoleHavuz: Array<ReturnType<typeof redisClient.duplicate>> = [];
+
+async function izoleKirala() {
+  while (izoleHavuz.length > 0) {
+    const c = izoleHavuz.pop()!;
+    if (c.isOpen) return c;
+  }
+  const yeni = redisClient.duplicate();
+  await yeni.connect();
+  return yeni;
+}
+
+async function izoleIade(c: ReturnType<typeof redisClient.duplicate>) {
+  if (!c.isOpen) return;
+  try {
+    await c.unwatch();
+  } catch {
+    try { await c.disconnect(); } catch { /* yut */ }
+    return;
+  }
+  if (izoleHavuz.length >= IZOLE_HAVUZ_TAVANI) {
+    try { await c.disconnect(); } catch { /* yut */ }
+    return;
+  }
+  izoleHavuz.push(c);
+}
+
+/** Ölçüm/nöbet için: havuzdaki boşta bağlantı sayısı. */
+export const izoleHavuzBoyu = () => izoleHavuz.length;
+
+/**
+ * HAVUZU BOŞALT — kapanışta ve test teardown'unda ÇAĞRILIR.
+ * ⚠ Çağrılmadığı sürece havuz süreci ayakta tutar; ilk deneme tam olarak
+ * bundan geri alındı.
+ */
+export const izoleHavuzuBosalt = async () => {
+  while (izoleHavuz.length > 0) {
+    const c = izoleHavuz.pop()!;
+    try { await c.disconnect(); } catch { /* yut */ }
+  }
+};
+
 export const processBiologicalInput = async (
   userId: string,
   addedCombo: string,
@@ -108,9 +171,10 @@ export const processBiologicalInput = async (
   // Previously a new TCP connection was opened on EVERY retry attempt (up to 20×),
   // causing concurrent taps to constantly invalidate each other's WATCH keys
   // → most retries failed → inputs silently dropped ("4 taps → 1 registered" bug).
-  const isolatedClient = redisClient.duplicate();
+  // Havuzdan kirala — boşta bağlantı varsa TCP el sıkışması YOK.
+  let isolatedClient: ReturnType<typeof redisClient.duplicate>;
   try {
-    await isolatedClient.connect();
+    isolatedClient = await izoleKirala();
   } catch (connErr) {
     logger.error(`LFA Redis isolated connect failed for ${userId}:`, connErr);
     throw connErr;
@@ -476,6 +540,7 @@ export const processBiologicalInput = async (
     // Disconnect isolated client once — after all retries succeed or exhaust.
     // Previously this was inside the retry loop, disconnecting after the first
     // attempt and leaving subsequent retries without a connection.
-    try { await isolatedClient.disconnect(); } catch {}
+    // Kapatma DEĞİL İADE: temizse havuza döner, değilse ölür.
+    try { await izoleIade(isolatedClient); } catch { /* yut */ }
   }
 };

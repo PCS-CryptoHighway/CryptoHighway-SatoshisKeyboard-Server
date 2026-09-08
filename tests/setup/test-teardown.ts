@@ -112,6 +112,20 @@ afterAll(async () => {
     // best-effort cleanup
   }
 
+  // LFA İZOLE BAĞLANTI HAVUZU (20.41) — redis istemcilerinden ÖNCE boşalır.
+  // ⚠ Bu satır olmadan havuz jest sürecini ayakta tutar: ilk denemede test
+  // koşumu 6,5 s'den 600 s+'ye çıktı ve değişiklik geri alındı. Bu dosyanın
+  // kendi başlığı zaten yazıyordu: "kapatılmayan her soket jest sürecini
+  // sonsuza dek ayakta tutar."
+  try {
+    const lfaRedis = require('../../src/features/lfa/lfa.redis');
+    if (typeof lfaRedis?.izoleHavuzuBosalt === 'function') {
+      await lfaRedis.izoleHavuzuBosalt();
+    }
+  } catch {
+    // modül bu koşumda yüklenmediyse sorun değil
+  }
+
   // Close Redis clients when opened in tests.
   try {
     const redisModule = require('../../src/core/config/redis');
