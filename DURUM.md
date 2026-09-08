@@ -32,6 +32,220 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **İKİNCİ DİL DEMETİ + build kuyruğu AÇILDI**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) — **`0c` KAPANDI**
+
+Demet: `PK-dil-28` · `indeks:3.0` · `PK-dil-13` · `PK-dil-14` · `PK-dil-16`
+(+ `indeks:3.0`un altından `PK-dil-21` ve `PK-dil-30`)
+
+### ① PK-dil-13 · "VAULT / KASA" — olmayan bir odaya yol tarifi
+Gold envanterde yaşar; kasa diye bir ekran YOK. Mağaza başlığı silinmedi,
+**kanonik ada** çevrildi — ve o ad zaten katalogdaydı (`currency.rule.strip`):
+**"GOLD VAULT" → "GOLD — BOUGHT" / "GOLD — SATIN ALINIR".** Yeni metin
+yazılmadı, VAR OLAN seçildi; başlık artık para kuralının kendisini öğretiyor.
+Kalemin listesinde olmayan bir isabet daha çıktı: TR `fight.bout.trainingYield`
+*"İLERLEME KASADA"* (EN'i "PROGRESS BANKED" — idiomatik; TR karşılığı olmayan
+odayı andı).
+
+⚠ **Kapsam dışı ve sebebi TİP:** `MantraVault` bir Swift tanımlayıcısı;
+`LORD OF THE VAULT` beşli kimlik epithet setinin üyesi (chain/flame/forge/
+vault/relic — **dördü de olmayan yerleri anıyor**). Kural Gold'un YERİ
+hakkındaki iddiayı yasaklar, mitolojik unvanı değil.
+
+### ② PK-dil-14 · tek yer, ÜÇ ad
+iOS EN *"Apple ID"* · iOS TR *"Apple Kimliği"* · sunucu *"Apple Account"*.
+Sunucu güncel olandı; oyuncu **ağ durumuna göre** iki farklı menü adı
+okuyordu — `disclaimer.config.ts`in kendi yorumunda kayıtlı hata sınıfının
+**üçüncü** örneği. iOS hizalandı; eski terimi anahtarında da taşıyan ölü
+cümle-anahtar (0 çağrı) düzeltilmedi, **silindi**.
+
+### ③ PK-dil-16 · "LOCKED"ın ÜÇ anlamı — ve kalemin sayısı ikisini karıştırıyordu
+`SEALED`in üç kovası `ZeroLaw.swift`e yazılmıştı; `LOCKED`ınki **hiç
+yazılmamıştı.** Ölçüm aynı üç kovayı buldu:
+
+| kova | anlam | hüküm |
+|---|---|---|
+| **A** | kilitlendi = KAZANILDI / güvenceye alındı | İHLAL DEĞİL |
+| **B** | kilit = henüz açılmadı (KAPI) | GEREK-2144'ün yasağı |
+| **C** | teknik ("locked to the panel ceiling") | İHLAL DEĞİL |
+
+🔴 A kovasının en pahalı örneği `Text("DROP LOCKED")`: dosyanın kendi yorumu
+*"kilidin GERÇEKLEŞTİĞİ olgu"* diyor ve **Reader'ın kendi cümlesi**
+(2026-05-05) o bannera adıyla *"drop locked pop-up"* diyor. "NOT YET"e
+çevirmek bir **kutlamayı bir redde** çevirirdi. Yalnız B kovası çevrildi;
+sözlük GEREK-2144'ün kendi verdiği sözlük (OPEN/READY/**NOT YET**) ve
+"NOT YET" zaten `ZeroLaw.notYet` olarak canlıydı.
+
+### ④ PK-dil-28 · kapı ZATEN inmiş — bu tur onu SINADI
+Kalem *"kural var, kapı yok"* diyor; kapı var ve istediğinden geniş
+(`tests/notification/sablon-sayi-yasagi.test.ts`). Kalem 08-19'da yazıldı,
+kapı sonradan indi. **"Var" bir kanıt değildir** — dört mutasyon koşuldu,
+dördü de kırmızı: `{{remainingDays}}` sızması · çıplak "Only 2 days left" ·
+sınıf anahtarı yeniden adlandırılması (VAKUM) · sınıf süzgecinin her şeye
+uyması (KAPSAM). Kapının doktrin notu canlı fitili adıyla yazıyor:
+`processDailyRewardReminders` `remainingDays`i **zaten yolluyor** — gövdeye
+yazmak sıfır sunucu işi gerektirir ve kilit ekranına geri sayım basar.
+
+### ⑤ PK-dil-21 · öncül bayat
+*"`c4_baseline.txt` YOK"* deniyordu; dosya var, mandal doktrini içinde yazılı
+ve 08-22'den beri işliyor: **760 → 724** (son üçü bu turda).
+
+### ⑥ PK-dil-30 · yasal alt bilgide yaşayan bir yazım hatası
+Kalem *"düşük tekil zarar"* diyordu; ölçüm dördün **ikisinin canlı raw
+`Text()`** olduğunu buldu — `Settings.swift:300` `Text("All Right Reserved")`
+(**yasal alt bilgi**) ve `EmptyPositionsView`. SwiftUI ıskada **anahtarı**
+basar, yani hata doğrudan ekranda görünür.
+
+Ve sınıfın tamamı ölçülünce dört değil **dokuz** ayrışma çıktı; **beşi
+emekliye ayrılmış terimi anahtarda saklıyordu** — en tehlikelisi
+🔴 **"Leveraged Trading Warning"** (ban-proof turunun kaldırdığı terim,
+`LeverageWarningSheet`te **canlı**). Tek ıska, bir uyum turunun geri aldığı
+cümleyi ekrana geri getiriyordu. İki canlı nokta-anahtara taşındı, yedi
+yetim silindi. **Sınıf artık 0 ve mandallı.**
+
+### ⑦ BUILD KUYRUĞU AÇILDI — ve bir SIRA hatası itiraf edildi
+| build | telefon | TestFlight | ASC doğrulaması |
+|---|---|---|---|
+| 316 | — | ✅ | **VALID** (ilk sorguda YOKTU; görünene kadar beklendi) |
+| 317 | ✅ | ✅ | **VALID** |
+| 318 | ✅ **önce** | ✅ **sonra** | (koşuldu) |
+
+🔴 **316 ve 317'de TALEP-57'yi ters koştum.** Reader'ın sözü: *"önce telefona
+attım bak bakim diyeceksin, ben de baktım deyince test flight'a da
+atacaksın."* İkisini önce TestFlight'a attım; **nöbet yakaladı** ve 318
+doğru sırayla yapıldı. Cihaz kurulum defteri 313/314'ten sonra boştu —
+o boşluk kapandı.
+
+⚠ *"Upload succeeded"* YEREL bir iddiadır: `testflight.sh` kendi çıktısında
+*"script yalanı bir kez yaşandı"* diye uyarıyor. Üç build de ASC API
+`/v1/builds` ile ayrıca doğrulandı.
+
+### ⑧ NÖBET — `doktrin_sesi_guard.py` 3 → **7 sınıf**, mutasyon 15/15
+D1 vaat · D2 konum · D3 kuyruk · **D4 kasa · D5 kilit · D6 Apple hesabı ·
+D7 anahtar yalanı**. Muafiyetler artık **önek ailesi** olabiliyor
+(`barter.sheet.lock*`, `streak.tut.drop.*`) ve **ölü muafiyet kırmızı yanıyor**.
+
+🔴 İki kez kendi kusurumu buldum: (a) ilk kilit desenim **iki dilde farklı
+kapsam** tutuyordu (`locked|kilitli` yazdım; EN'deki `"LOCK MY SIDE"` hiç
+görünmedi, TR ikizi görünürken) — aile TAM alındı, ayıklama muafiyetle
+yapıldı; (b) `refinement.service.ts`in **kendi yorumu** `Math.max(chance, 25)`
+metnini alıntılıyordu ve regex gerçek `return`dan önce **yorumu** buldu.
+*Ayıklanmadan okunan sabit, sabit değil ALINTIDIR.*
+
+### ⑨ SAYILAR
+* iOS nöbeti **164 koştu** · plan kapıları **7/7**
+* mandal: C4 **760→724** · C20 356→342 · C8 111→110 (hepsi commit'te kilitli)
+* `anayasa.json` kapı sicili: **63 → 71**/3691 (bugün 8 kural kapılandı)
+* defter **10.620 kayıt · 195 hüküm · YETİM 0**
+
+---
+
+## ⟶ SONRAKİ ADIM (2026-09-08 · **DİL DEMETİ: 3 indi, 1 ÖLÇÜMLE reddedildi — ve teselli DOĞRU çıktı**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`)  ·  ~~telefon/build (`0c`)~~ **KAPANDI — 318 telefonda + TestFlight'ta**
+
+### ① PK-dil-09 · "COMING SOON" → MÜHÜR — ve yetim de yetmedi
+
+GEREK-2412'nin cümlesi şu: *"tarih verilemeyen vaat bir BORÇTUR."* Üç borç
+ölçüldü: biri **canlı** (`orders.comingSoon`, Orders boş durumu), ikisi
+**yetim** cümle-anahtar (0 çağrı).
+
+🔴 **Yetim olmak yetmedi** ve sebebi bu oyunun kendi tuzağı: yasaklı ifade
+**anahtarın kendisindeydi**, ve SwiftUI bir arama ıskasında **anahtarı ekrana
+basar** (PK-dil-03 sınıfı). Yani "çağrılmıyor" bir güvence değil.
+→ `orders.comingSoon` → **`orders.sealed.title`** = `Sealed.` / `Mühürlü.`
+  (kardeşleri `caravan.sealed.body` · `vip.sealed.body` zaten canlıydı)
+→ dört ölü cümle-anahtar iki tablodan da silindi
+
+### ② PK-dil-10 · AYNI ANAHTAR, İKİ DİLDE İKİ FARKLI İDDİA
+
+`wallet.barbell.positioning` EN'de *"Simulated money"*, TR'de *"Sahte para"*
+diyordu. Kanon **kayıtlı ve Reader onaylı**: onaylı plan sekiz yerde
+*"Gerçek fiyatlar. Sahte para. Gerçek disiplin."*, mağaza paketi *"Real prices.
+Fake money. Real discipline."*
+⇒ Hizalama TR'ye **değil EN'e** uygulandı — **kayıtlı kararın üzerine
+yazılmadı.** Grafikteki `SIMULATED` çipi ayrı ve mühürlü, dokunulmadı.
+
+"Sekiz yüzeye yay" yarımı **yapılmayacak**: istediği ifşa o yüzeylerde zaten
+var ve yüzeye özgü dille — **19 ayrı `sim*` dizesi**. Pazarlama cümlesini
+üstlerine yığmak ifşayı çiftlerdi, güçlendirmezdi.
+
+### ③ PK-dil-11 · ÖNCÜLÜ BİR KEZ YANLIŞ OKUDUM
+
+Kalem *"P1X altı formda"* diyor; ben bunu **yazım** sayımı sandım ve
+`P1X`i saydım: 232 kez, **tek yazım**. Öncül çürüdü sandım. Kalemin tam
+gövdesini okuyunca saydığı şeyin **kuyruk cümlesi** olduğu çıktı
+(*"earned in play"*), ve o gerçekten 7+ farklı cümle.
+
+Ama 7'sini tek mantraya indirmek nesri düzleştirirdi. Ölçüm bunun yerine
+gerçek kusuru buldu: **SIRA**. Baskın kanon dört yerde yasağı **önce**
+söylüyor; iki **para** yüzeyi ters çevirmişti. Para harcanan ekranda cümle
+**ödülle** başlarsa *"oyunda kazanılır"* satın alınanın bir **özelliği** gibi
+okunur. Dördü (EN+TR) yasak-önce sırasına çevrildi.
+`vip.guardrail` ters ama **mühürlü** — katalog yorumu onu *"oyunun ADALET
+cümlesi"* ilan ediyor; muaf, gerekçesi her koşumda basılıyor.
+
+### ④ PK-dil-12 · TESELLİ SANILAN CÜMLE **DOĞRU** ÇIKTI — düşürülmedi
+
+Kalem *"düşürülmesi kararı alınmış ama inmemiş"* diyordu. Kaynak karar
+GEREK-2273 ve **iki yarımdı**:
+
+* *"`forge.tut.fail.spent.*` satırını **EKLE**"* → **zaten inmiş.**
+  `ForgeTutorialView` *"If it misses / Everything you lose, in one list"*
+  bölümü üç kalemle canlı: P1X+Gold harcandı · kurban ve parşömen yandı ·
+  **eşya düşmez.**
+* *"tesellisini **DÜŞÜR**"* → **ölçüm reddetti.** Sunucuda aritmetik **tam**
+  oturuyor:
+
+```
+zemin  Math.max(chance, 25)                    =  25
+eşit-seviye kurban  EQUAL_LEVEL_BONUS          =  50
+5 parşömen  MAX_BOOST × BOOST_PER_SCROLL 5×5   =  25
+────────────────────────────────────────────────────
+                                        TOPLAM = 100   ← payı SIFIR
+```
+
+ve kod bunu `isGuaranteed: effectiveChance >= 100` diye **yayınlıyor.**
+Kuralın korktuğu zarar koşulu — *kayıp anında avutucu cümle* — **kodda yok**:
+ıska bölümünde `100%` geçmiyor, cümle yalnız iki öğretici alt başlığında.
+
+⇒ Düşürmek, para etiğinin **dokunulmaz** maddesini (**Quantum Reforge %100
+garantili**, gacha yok) oyuncudan gizlemek olurdu — Apple incelemesinin
+gacha-karşıtı **kanıt** olarak okuduğu ifşanın ta kendisi. Kayıtlı kararı
+okumadan "kusur" düzeltmek bu oturumda **üçüncü kez** denendi ve ölçüm durdurdu.
+
+### ⑤ NÖBETLER — 14/14, iki kontrol numunesiyle
+
+| Nöbet | Ne tutar | Mutasyon |
+|---|---|---|
+| `tools/i18n/doktrin_sesi_guard.py` | D1 vaat · D2 konum · D3 kuyruk | 6/6 🔴 |
+| `tools/numbers/yuzde_yuz_yol_dogrulugu_guard.py` | iddiayı **desteğine** bağlar (çapraz-depo) | 6/6 🔴 |
+| **kontrol numuneleri** | KN1 tarihli kapanış · KN2 kapsam dışı ters kuyruk | 2/2 ⚪ yeşil |
+
+Kontrol numuneleri niye var: bir kural **her şeye** kırmızı yanıyorsa o bir
+alarmdır, nöbet değil. KN1 TR'deki *"yakında kapanıyor"*u (arkasında gerçek
+sezon bitişi var) **serbest** bırakıyor; KN2 para yüzeyi olmayan bir anahtarda
+ters kuyruğu **görmezden** geliyor. İkisi de yeşil kaldı — kapsam bilinçli.
+
+🔴 **BİR MUTASYON İLK TURDA KAÇTI ve bedeli ders oldu.** Zemini 25→24 yaptım,
+nöbet yeşil kaldı. Sebep: `refinement.service.ts`in **kendi yorumu**
+`Math.max(chance, 25)` metnini **alıntılıyor**; regex gerçek `return`dan önce
+yorumu buldu ve **donmuş bir 25** okudu. Nöbete yorum ayıklayıcı eklendi.
+*Ayıklanmadan okunan sabit, sabit değil **alıntıdır**.*
+
+### ⑥ SAYILAR
+
+* iOS nöbeti **164 koştu** · build 316 ASC'de **VALID** doğrulandı
+  (ayrıntı: ikinci demet bloğu ⑦)
+* mandal: `strings_doctor` C4 743→**739** · C20 356→**353** (aynı commit'te kilitli)
+* `anayasa.json` kapı sicili: GEREK-2268/2273/2286/2412 **YOK→VAR** (63→**67**/3691)
+* defter **10.620 kayıt · 189 hüküm · YETİM 0** · plan kapıları **7/7**
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-07 · **PK-doktrin-09 KAPANDI — ve 3 CANLI para kapısı buldu**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
