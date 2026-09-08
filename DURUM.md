@@ -32,6 +32,57 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **KALEMİ YAZILDIĞI GİBİ UYGULASAM EKONOMİYİ BOZACAKTIM**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · taban FPS okuması (`0d`)
+
+Kapanan: `PK-ekonomi-18` — reddedilen: `TALEP-50` (Reader geri almış)
+
+### ① 🔴 PK-ekonomi-18 · kalemin ikinci yarısı KARARLA çürük
+**Birinci yarı inmiş:** `EFFORT_METRICS` üç skor rayının ortak sözlüğü.
+Kusur da dosyada yazılı — etkinlik rayında **kod tablosu hiç yokmuş**,
+`scoreMetric` serbest string: *"hangi eylem skor sayılır sorusunun cevabı
+kısmen VERİTABANINDA duruyordu."*
+
+**İkinci yarı ise ölçümle ters:** kalem *"LFA_DROP'un rayların hiçbirine
+sızmadığını çivileyen"* bir kapı istiyor. Dosyanın kendi notu:
+
+> ***"LFA_DROP ÜÇ RAYIN DA İÇİNDEDİR ve İÇİNDE KALIYOR"*** — *"LFA_DROP efor
+> sayılmasın" AYRI BİR İŞTİR ve bir ekonomi kararıdır.*
+
+⇒ Kalemi **yazıldığı gibi uygulamak, yanlış öncüyle ekonomiyi değiştirmek**
+olurdu. Bugün **üçüncü kez** aynı sınıf.
+
+**İki savunma katmanı AYRI kanıtlandı:** MN3' sözlüğe isim ekleyince
+`TS2741` — üç rayın ödemesini tanımlamaya **zorluyor**. MN4' çalışma zamanı
+kapısı sökülünce **3 test düştü / 8 geçti / 11 total** (temiz kırmızı).
+
+⚠ İlk denemem `Tests: 0 total` verdi — bu **kanıt değil körlüktür**;
+kırmızının sebebini ayırt edene kadar saymadım.
+
+### ② 🔴 TALEP-50 · önce YANLIŞ ölçtüm, nöbet düzeltti
+Talep: *"main navigator 3 değil 5 buton olacak."* `enum BottomTab` **beş**
+case taşıyor — buna bakıp "yapılmış" sandım.
+
+**Nöbet düzeltti:** görünür küme + bayraksız Terminal = **3 BUTON**. İki
+sekme `= false` ile gizli, çünkü 5-buton denemesi **yapılmış ve Reader
+tarafından geri alınmış** (`0d55508`).
+
+> **Tip beş, bar üç.** [[feedback_var_olmak_anlamli_degil]] tam olarak bu.
+
+Bugün uygulamak, Reader'ın **devirdiği** kararı geri getirmek olurdu.
+
+**Sınandı:** MN1/MN2 → 🔴🔴 (nöbet hem sabitin altın değerini hem görünür
+küme değişimini ayrı ayrı basıyor)
+
+### ③ SAYILAR
+* iOS nöbeti **184 · KIRMIZI 0** · plan kapıları **8/8**
+* defter **10.753 kayıt · 256 hüküm · YETİM 0**
+* **build 326** telefonda + ASC **VALID**
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **120.000 GOLD ÖDEYEN OYUNCUYA NE ALMADIĞI SÖYLENMİYORDU**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

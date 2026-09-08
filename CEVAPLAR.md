@@ -4,6 +4,49 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (18) · Listedeki kalemi aynen yapsaydım ekonomiyi bozacaktım
+
+### Bugünkü en önemli "yapmama" kararı
+Listede şöyle bir madde vardı: *"LFA_DROP'un skor raylarına sızmadığını
+kanıtlayan bir bekçi yaz."*
+
+Baktım — ve **tam tersi doğruymuş**. LFA drop'u üç rayın da içinde ve
+**bilerek** orada: sezonda günde 30 HXP, Order'da 2 puan, etkinlikte skor.
+Kodun kendi notu şunu yazıyor: *"LFA_DROP efor sayılmasın AYRI BİR İŞTİR ve
+bir ekonomi kararıdır."*
+
+Yani maddeyi yazıldığı gibi uygulasam, **yanlış bir varsayıma dayanarak
+ekonomiyi değiştirmiş** olacaktım. Bugün bu **üçüncü kez** oldu — liste bir
+hipotez, karar kaydı bir hüküm.
+
+Maddenin **asıl işi** ise yapılmış: üç ray artık tek bir listeden okuyor.
+Öncesi fenaymış — etkinlik rayında **hiç liste yokmuş**, "hangi eylem skor
+sayılır" sorusunun cevabı kısmen veritabanında duruyormuş. Yani biri
+veritabanına elle bir satır yazsa, o eylem **sessizce** bir skor kaynağına
+dönüşürmüş.
+
+### Ve bugün kendi ölçümüm beni yanılttı
+Senin eski bir talebin vardı: *"main navigator 3 değil 5 buton olsun."*
+Koda baktım, beş sekme tanımlı gördüm, "yapılmış" dedim.
+
+**Bekçi beni düzeltti:** beş tanımlı ama **ikisi gizli** — barda üç buton
+var. Çünkü 5 buton **denenmiş ve sen geri aldırmışsın**. Bekçi tam olarak o
+kararı çivilemek için yazılmış; ben sadece tanımlı olanı görüp gerçeği
+kaçırdım.
+
+**Tip beşti, bar üçtü.** İkisini karıştırmak bu projede kendi adı olan bir
+hata: *"var olmak, anlamlı olmak değildir."*
+
+⇒ Talebi bugün uygulamak, senin devirdiğin kararı geri getirmek olurdu.
+Yapmadım, sebebini yazdım.
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+* taban FPS okuması (`0d`)
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 256 kayıt*
+
 ## 2026-09-08 (17) · 120.000 Gold ödeyen oyuncuya ne ALMADIĞI söylenmiyordu
 
 ### Dün kilidi taktım, bugün tabelayı astım
