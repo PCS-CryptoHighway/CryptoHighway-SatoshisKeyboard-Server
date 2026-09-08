@@ -4,6 +4,31 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (31) · İkinci faz da bitti — ve dördünün ikisi zaten yapılmıştı
+
+**F18 UYUM %100.** Karne: **%100 olan: 2.**
+
+Kalan dört kalemi tek tek ölçtüm ve ikisi **eskimişti**:
+
+- *"Apple hesabı silinirken izin iptali gerçekten olmuyor"* — kapanmış.
+  Eskiden giriş anında saklanan kod kullanılıyordu ve o kod dakikalar içinde
+  ölüyordu; artık **silme anında taze kod** üretiliyor ve bir nöbet beş
+  ayağını birden tutuyor.
+- *"Android'de abonelik yönetim kapısı yok"* — var, hem de bir düğmeye
+  bağlı. (Ama dürüst olayım: **kod inmiş, Android yayında değil.**)
+
+Birini **yapmayacağımı** yazdım: uygulama içi "verini indir" ekranı. Apple
+uygulama içi **silme** istiyor — o var; dışa aktarma istemiyor. Politikamızın
+ilan ettiği kanal e-posta ve o kanalı besleyen alet geçen hafta indi. Yani
+bu bir atlama değil, gerekçesi ölçülmüş bir ret.
+
+Biri **sende**: Play Data Safety formu. Bu bir kod işi değil, Google Play
+hesabında doldurulacak bir form — ve Android henüz yayında değil. Park
+ettim, motor durmadı. Sırası geldiğinde cevapları sunucunun kendi veri
+envanterinden üretebiliriz; o hazırlık zaten yapılmış.
+
+*— hüküm defteri 316 kayıt*
+
 ## 2026-09-08 (30) · Haklıydın — ve sebebi benim kurduğum motordu
 
 ### Sorun neydi

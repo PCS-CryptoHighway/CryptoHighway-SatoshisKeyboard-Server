@@ -32,6 +32,26 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · 🟢🟢 **İKİNCİ FAZ BİTTİ — F18 UYUM %100**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F20 SESSİZ KAYIP AVI**'na geçti — 63 kalemin 51'i kapalı, kalan 12)
+
+**Karne: 27 faz · 608 kalem · 363 kapalı (%60) · %100 olan: 2**
+
+### F18 UYUM'un son dördü — ÜÇÜ ÖLÇÜMLE ÇÖZÜLDÜ, BİRİ PARK
+| kalem | hüküm | niye |
+|---|---|---|
+| `18.9` SIWA iptali | ✅ **BAYAT** | kusur kapanmış: silme anında **TAZE** authCode; `siwa_iptal_guard` beş ayağı basıyor |
+| `18.16` Play abonelik kapısı | ✅ **BAYAT** | RN'de VAR (`useSubscriptionController:180`) ve **çağrılıyor** (`SubscriptionBody:285`) |
+| `18.15` "verimi indir" yüzeyi | ⛔ **YAPILMAYACAK** | kanal e-posta ve 18.4 indi · Apple 5.1.1(v) SİLME ister, dışa aktarma istemez |
+| `18.6` Play Data Safety | 🅿️ **PARK-READER** | Play Console **formu** — hesapta el gerekir; Android yayında değil |
+
+⚠ `18.16` için dürüst sınır yazıldı: **kod inmiş, Android yayında değil** —
+bu bir "canlıda çalıştı" kanıtı değil.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · 🟢 **İLK FAZ BİTTİ — F00 ZEMİN %100**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
