@@ -32,6 +32,65 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **YARIM OKUNAN ÇAĞRI ZİNCİRİ OLMAYAN BİR KUSUR UYDURMUŞTU**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · taban FPS okuması (`0d`)
+
+Kapanan: `indeks:3.0` (TAM) · `TALEP-07` — **DAİMİ'ye alınan:** `TALEP-21` · `TALEP-34`
+
+### ① indeks:3.0 · ADIM-0 ön koşul katı TAM kapandı (5/5)
+Dün üçü kapalıydı; bugün kalan ikisi de ölçüldü.
+
+🔴 **0.2'de dünkü ölçümüm EKSİKTİ.** *"Fail dalında envanter tazelenmiyor"*
+demiştim — çünkü çağrıları yalnız `selectItem` içinde görmüştüm. Bugün yolu
+**sonuna kadar** okudum: fail dalı `resetForgeState()` → `selectItem()`
+üzerinden ikisini de çağırıyor. Kodun kendi notu kalemi adıyla anıyor:
+
+> *"ISKA DA BİR HARCAMADIR… ıskada da P1X + Gold alınır, feda item'ı TÜKETİLİR,
+> Boost Parşömenleri YANAR — oyuncu onları ikinci kez seçebiliyor, sunucu
+> reddediyordu."*
+
+**Yarım okunan bir çağrı zinciri, olmayan bir kusur uydurmuştu.**
+
+### ② 0.5 · sözleşmenin KARARI vardı, ÇİTİ yoktu
+`M1-M13` diye enumere bir liste bu depoda **yok** (arandı: `docs/` · `PLAN.md`
+· tasarım anlatımı; oradaki `M1`/`M13` **başka işlerin mutasyon etiketleri**).
+
+Ama kalemin amacı listeye bağlı değil ve o amaç **zaten karara bağlanmış** —
+karar `PnLInfoCard.swift`in içinde: *"yeni renk icat edilmez"* · *"kart
+verilen string'i AYNEN basar"* · *"renk kaynağı `trend` DEĞİL"*.
+
+⇒ **Eksik olan karar değil çitti.** Yeni nöbet 5 yasa; **ikiz ayrı ölçülüyor**
+çünkü kusurun doğduğu şekil tam oydu (aynı PnL iki ekranda farklı konuşuyordu).
+
+**Sınandı:** MK5a-MK5f → 🔴×6. 🔴 MK5d kaçtı, **suçlu nöbetti**: 6 satırlık
+pencereye bakıyordu, `trend` koşulun **üstünde** de renk üretebilir. Yasa
+*"şu satırda geçmesin"* değil *"renk hesabı okumasın"* — tüm gövdeye alındı.
+
+### ③ TALEP-07 · iki kelimelik talep çözüldü
+Metin: *"bu degil"*. Kaynak *"BAĞLAMSIZ"* demiş — **ama bağlam kaydın kendi
+içindeydi**: *"streak ödül modeli OmegatsuMaster item pasifinin TAMAMEN AYNISI
+olmalı; başka tasarımlar REDDEDİLDİ."*
+
+⇒ *"bu degil"* bir **veto**; sorulacak soru "neyi reddetti" değil **"kabul
+edilen ne, indi mi"**. İndi: `SignalProgress.omegatsuComboMultiplier` —
+*"streak günü = Omegatsu fazı per-tap combo çarpanı."*
+
+### ④ İki talep DAİMİ'ye alındı (kapanmaz, her tur uygulanır)
+* **TALEP-21** (*"her detayda feeling"*) — bir kalem değil bir **standart**;
+  ve söz olarak durmuyor, **mandallı sayı** olarak yaşıyor: 243 → 130 → 115 →
+  88 → **65 hissiz**, yalnız düşebilir.
+* **TALEP-34** (zincir formülü) — projenin **tezi**, `CLAUDE.md`de yazılı.
+  Bir tezin "tamamlandı" hâli yoktur.
+
+### ⑤ SAYILAR
+* iOS nöbeti **185 · KIRMIZI 0** · plan kapıları **8/8**
+* defter **10.753 kayıt · 260 hüküm · YETİM 0**
+* oyuncu koduna dokunulmadı → build borcu YOK (**326** ayakta)
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **KALEMİ YAZILDIĞI GİBİ UYGULASAM EKONOMİYİ BOZACAKTIM**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

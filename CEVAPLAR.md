@@ -4,6 +4,61 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (19) · Yarım okuduğum bir kod, olmayan bir kusur uydurdu
+
+### Dün "eksik" dediğim şey eksik değilmiş
+Dün Forge ekranında bir kusur bildirdim: *"ıska attığında envanter
+tazelenmiyor, oyuncu az önce yanan parşömenleri hâlâ seçilebilir görüyor."*
+
+Bugün aynı kodu **sonuna kadar** okudum — tazeleniyormuş. Sadece doğrudan
+değil, iki adım ötede bir fonksiyon üzerinden. Ben zinciri yarıda bırakıp
+"yok" demiştim.
+
+Üstelik kodun kendi notu olayı zaten anlatıyormuş: *"ISKA DA BİR HARCAMADIR —
+ıskada da P1X ve Gold alınır, feda item'ı tükenir, parşömenler yanar."* Yani
+kusur gerçekti ama **Ağustos'ta kapatılmıştı**; ben yarım okuyup diriltmiştim.
+
+Düzelttim, hükme yazdım. **Yarım okunan bir çağrı zinciri, olmayan bir kusur
+uydurabiliyor.**
+
+### Kayıp bir liste, ve neden onsuz da karar verilebildi
+Planda şöyle bir madde vardı: *"PnL kartının sözleşmesi M1-M13 karara
+bağlanacak."* O M1-M13 listesini aradım — **bu bilgisayarda yok.** Başka bir
+belgede yaşıyor ve o belge burada değil.
+
+Ama maddenin **niye** var olduğu yazılıydı: *"her adım mikro-kart yazacak;
+sözleşme yoksa yedinci kart dili doğar."* Yani amaç listeyi bulmak değil,
+**kartların hepsinin aynı dili konuşmasını garantilemek**.
+
+Ve o karar **zaten verilmişti** — kartın kendi içinde yazılı: renkler
+ikiziyle birebir aynı olacak, kart sayıyı **yeniden biçimlendirmeyecek**,
+doğrulanmamış bir alandan renk üretmeyecek.
+
+⇒ Eksik olan karar değil **çitti**. Çiti kurdum, altı bozmayla sınadım.
+
+### İki kelimelik talebini çözdüm
+Listede senin şu talebin duruyordu: **"bu degil"**. Kayıt *"bağlamsız,
+yürütülemez"* diye işaretlemiş.
+
+Ama kaydın kendi içinde bağlam varmış: streak ödülü **OmegatsuMaster
+eşyasının pasifinin tamamen aynısı** olacak, başka tasarımlar reddedilmiş.
+Yani "bu degil" bir **veto** ve vetonun olumlu ikizi kayıtlı.
+
+Doğru soru "neyi reddetti" değil, **"kabul ettiğin şey indi mi"**. İndi.
+
+### İki talebini "daimî" yaptım — çünkü onların bitişi yok
+*"Her detayda feeling"* ve *"zincir formülü"*. Bunlar görev değil **standart**.
+Kapanmış saymak yanlış olurdu; ama unutulmalarına da izin vermiyorum:
+birincisi mandallı bir sayı olarak yaşıyor (hissiz yüzey 243'ten **65**'e
+inmiş, ve yalnız düşebilir), ikincisi anayasanda yazılı.
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+* taban FPS okuması (`0d`)
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 260 kayıt*
+
 ## 2026-09-08 (18) · Listedeki kalemi aynen yapsaydım ekonomiyi bozacaktım
 
 ### Bugünkü en önemli "yapmama" kararı
