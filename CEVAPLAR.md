@@ -4,6 +4,65 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (26) · En önemli sözümüz, kararın verildiği ekranda yazmıyordu
+
+### Ne buldum
+Mağaza ekranında bir söz veriyoruz: **P1X gerçek parayla satın alınamaz;
+her yükseltme oynayarak ulaşılabilir.** Bu bizim pay-to-win'e karşı en
+sert taahhüdümüz.
+
+O cümle **vardı** — ama *"Subscriptions Guide"* diye bir modalın içinde,
+yani oyuncunun bir düğmeye basıp AÇMASI gereken yerde. Ödeme kararını
+verdiği ekranda ise **hiçbir yerde yazmıyordu.**
+
+Bir sözleşme, kararın alındığı yerde okunmuyorsa sözleşme değildir.
+Artık sekmelerin hemen üstünde, kaydırmadan görünüyor.
+
+### Ve dikkat ettiğim şey
+Bu satır bir **satış aracı değil**. Ne SATMADIĞIMIZI söylüyor. Oyuncuyu
+acele ettiren, kıtlık ima eden hiçbir kelime yok — nöbet zaten öyle bir
+kelime girerse kırmızı yanıyor. Ve satırı tekrar bir modalın içine
+taşımaya kalkarsam da kırmızı yanıyor, çünkü kusurun kendisi buydu.
+
+### Emsal listesinin çoğu ESKİMİŞ ÇIKTI
+Bir ay önce verdiğin 43 ekrandan çıkardığım "bizde eksik" listesinin altı
+kritik maddesini tek tek koda karşı ölçtüm: **beşi çoktan yapılmış.**
+En güzeli şu: "gün ne zaman bitiyor, oyuncu göremiyor" dediğim madde
+zaten kapanmış — ve kapatan dosyanın kendi başlığında **bu analizi gerekçe
+olarak anıyor.** Yani liste, kendi sonucunu unutmuş.
+
+Altıncı maddeyi ise **kendi kuralımızla reddettim**: emsal, fiyatı bir
+ilerleme çubuğu gibi gösteriyor ("6.821 / 10.000"). Bu ödeme ekranında bir
+baskı aracıdır ve bizim kuralımız *"ödeme butonunun üstünde baskı aracı
+olmaz"* diyor. İlkeyi aldım (oyuncu "neden alamıyorum"u tek bakışta
+görsün), taktiği almadım — o soruyu kese satırı zaten baskısız cevaplıyor.
+
+### Kendi hatamı yakaladım
+Kalan 20 maddeyi kelime taramasıyla süzdüm; 13'ü "yok" göründü. Birini
+kontrol ettim — **vardı**, benim aradığım kelime tutmamıştı. Bu yüzden
+hiçbirini "yok" diye yazmadım. "Yok" demek, ne aradığımı ve nerede
+aradığımı kanıtlamayı gerektirir.
+
+### Bir kalemi de yapmayacağımı yazdım
+Listede "ışık sütununa kapı koy" diye bir madde vardı. Ölçtüm: aletin
+kendisi zaten şunu **basıyor** — *"bir sesin görsel eşliği olup olmadığı
+makineyle kesin cevaplanamaz; ölçemediğim şeye kapı koymak kapıyı
+değersizleştirir."* Sahte bir kesinlik üretmektense sınırı yazılı
+bırakmak doğru. Kardeş sütun (dokunuş hissi) ölçülebildiği için orada
+gerçek bir mandal var ve düşmeye devam ediyor.
+
+### Telefonun
+**Build 332** kuruldu ve **açıldı** — dün istediğim "profile güven" adımı
+artık gerekmiyor, o kalemi kapattım.
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+* taban FPS okuması (`0d`)
+* kozmetik varyant şema göçü onayı (`0e`)
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 296 kayıt*
+
 ## 2026-09-08 (25) · Zihin eğitiminin en önemli sözü hiç çalışmıyordu
 
 ### Söz neydi

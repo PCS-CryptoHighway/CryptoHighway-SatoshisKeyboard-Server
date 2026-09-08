@@ -114,7 +114,14 @@ kırmızıları ayrıca işaretlerim.
 
 ---
 
-## 0f · 🔴 **AÇIK — TELEFON UYGULAMAYI AÇMIYOR: PROFİL GÜVENİ** (2026-09-08)
+## 0f · ✅ **KAPANDI — telefon açıldı** (2026-09-08)
+
+> Bir sonraki kurulumda (build **332**) uygulama **açıldı**; kurulum
+> defterine `332 … baslatildi` düştü. Senden bir şey gerekmedi —
+> ya profile güvendin ya da yeniden kurulum durumu temizledi.
+> Aşağısı kayıt olarak duruyor; aynı hata tekrarlarsa reçete hazır.
+
+## 0f (kayıt) · telefon uygulamayı açmıyordu: profil güveni
 
 ### NE
 Build **331** telefonuna **kuruldu** (kurulum adımı başarılı, ölçtüm). Ama

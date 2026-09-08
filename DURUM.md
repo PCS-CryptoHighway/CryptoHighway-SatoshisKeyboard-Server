@@ -32,6 +32,72 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **SÖZLEŞME BİR DOKUNUŞ ARKASINDAYDI**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · taban FPS (`0d`) ·
+şema göçü onayı (`0e`) — **`0f` KAPANDI** (telefon açıldı)
+
+Kapanan: `PK-gorsel-06` · `PK-gorsel-21` (YAPILMAYACAK, gerekçeli)
+Açık, ama sayıları DÜZELTİLDİ: `TALEP-44` · `PK-surec-23` · `indeks:12.0`
+**build 332** telefonda (`baslatildi`) + TestFlight
+
+### ① 🔵 TALEP-44 #18 · EKONOMİNİN SÖZLEŞMESİ VİTRİNE TAŞINDI
+Sözleşme **vardı** — ama *"Subscriptions Guide"* modalında, yani bir
+**dokunuş arkasında**. Oyuncunun ödeme kararını verdiği ekranda en önemli
+sözümüz görünmüyordu. Bir sözleşme, kararın ALINDIĞI yerde okunmazsa
+sözleşme değildir.
+
+> EN *"P1X is earned in play and cannot be bought. Every upgrade stays
+> reachable through gameplay."* · TR *"P1X oyunla kazanılır, satın
+> alınamaz. Her yükseltme oynayarak ulaşılabilir kalır."*
+
+⚠ Bu bir satış aracı DEĞİL bir **SINIR**: ne satmadığımızı söyler.
+Nöbetin en önemli yasası — satır bir `.sheet` İÇİNE taşınırsa **KIRMIZI**,
+çünkü kusurun kendisi tam olarak buydu. **MV1-MV6 6/6 + KONTROL yeşil.**
+
+### ② TALEP-44'ün ALTI BULGUSUNDAN BEŞİ BAYAT ÇIKTI
+| bulgu | bugün |
+|---|---|
+| gün sınırı görünmüyor | ✅ `DayClock` 2026-08-11'de inmiş — **gerekçesinde bu analizi anıyor** |
+| CHRONICLE kodu yok | ✅ `RecordsLedger` + `CharacterHeroCard` + `FounderPeak` |
+| bakiye+kazanma yolu ayrı | ✅ `market.cta.earnP1x` + kese satırı (C-15) |
+| bildirim merkezi yok | ✅ rota + 15 toggle'lı ayar ekranı |
+| üç "alınamaz" hâli tek biçim | ✅ `Sealed.` sözlüğü + nöbeti |
+
+**Altıncısı KENDİ KURALIMIZLA REDDEDİLDİ:** bedeli ilerleme çubuğuna
+çevirmek (`6.821 / 10.000`) ödeme yüzeyinde bir **baskı aracıdır** — E-05
+ihlali. Kese satırı aynı soruyu baskısız cevaplıyor. *İlkeyi aldık,
+taktiği almadık.*
+
+### ③ VE BİR YANLIŞ-NEGATİF KENDİMİ YAKALADI
+20 kalemi desenle taradım; 13'ü "0 isabet" verdi. **#13 yanlış-negatifti** —
+`streakBadge` VE `streak_rozet_merdiveni_guard` var, benim desenim tutmadı.
+O yüzden hiçbir 0-isabet "yok" olarak yazılmadı: yokluk iddiası **kapsam +
+yöntem** kanıtı ister ([[feedback_yokluk_iddiasi]]).
+
+### ④ PK-gorsel-21 · KAPI KURULMAYACAK — ve gerekçe aletin kendi çıktısında
+Kalem IŞIK sütununa kapı istiyor. Sayıları bayat (208/90 → **269/143**), ve
+alet zaten şunu **basıyor**: *"görsel var mı mekanik olarak kesin
+cevaplanamaz; ölçemediğim şeye kapı koymak kapıyı DEĞERSİZLEŞTİRİR."*
+Kardeş sütun PARMAK ölçülebildiği için mandallı (**52 ≤ taban 52**) — fark
+tam olarak budur.
+
+### ⑤ İKİ KALEMİN SAYISI DÜZELTİLDİ
+* `PK-surec-23`: "12 ham cümle CANLI" → gerçek **11**, ve **yalnız 1'i
+  oyuncuya ULAŞILABİLİR** (C11 1/6 · C12 0/5). Mandallı + son kullanma
+  tarihli (2026-10-31).
+* `indeks:12.0`: "65 / 377" → canlı **52 / 399** (mandal bir kez daha
+  düşmüş). Anatomi hattında aynı nöbet 65 — iki depoyu tek sayıyla anmak
+  yanlış olurdu.
+
+### ⑥ SAYILAR
+* iOS nöbeti **192** · plan kapıları **9/9** — KIRMIZI 0
+* defter **10.757 kayıt · 296 hüküm · YETİM 0**
+* **build 332** telefonda `baslatildi` — `0f` kalemi kapandı
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **MANŞET VAKASI ÖLÜYDÜ, YEŞİL TEST SAKLIYORDU**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
