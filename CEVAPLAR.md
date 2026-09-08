@@ -4,6 +4,49 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (29) · Pozisyon açtığın üç tuş hiçbir şey hissettirmiyordu
+
+### Bulduğum şey
+Market ekranında pozisyon açtığın üç tuş — **Short · Action · Long** —
+basıldığında ne titriyor ne de görsel olarak çöküyordu. Oyunun para
+yolundaki en önemli üç tuşu, tamamen tepkisizdi.
+
+Üçüne birden hem titreşim hem basılma hissi eklendi. Tek satırla, çünkü
+SwiftUI'da stili kapsayıcıya verdiğinde içindeki tüm tuşlara geçiyor.
+
+### Ve bir "iyileştirme" yaptım, ölçtüm, geri aldım
+Sayacın gerçek bir zaafını fark ettim: **dosya** başına sayıyor. Yani üç
+tuşlu bir dosyada tek tuşu düzeltirsem, sayaç üçünü birden "düzeldi"
+sanıyor. Fazla kredi.
+
+Buton başına saymayı yazdım. Sayı **120'den 351'e fırladı.**
+
+Sebep şuydu: SwiftUI'da bir stili *dış kutuya* verdiğinde içindeki bütün
+tuşlara miras kalıyor. Yani o 351'in çoğu aslında stilli tuşlardı — benim
+yeni ölçüm yanlış alarm veriyordu.
+
+Geri aldım. Ve şunu yazdım: **ölçemediğim bir şeye kapı koymak, kapıyı
+değersizleştirir.** Bunun yerine kuralı sıkılaştırdım: bir dosyanın sayacı
+ancak o dosyadaki **bütün** tuşlar düzeldiğinde iner.
+
+Bu, bugün ikinci kez oldu — sabah da bir sayacın yarısının kör olduğunu
+mutasyonla bulmuştum. İkisinin de dersi aynı: **sayının düşmesi değil,
+sayının doğru olması önemli.**
+
+### 14 dosya zaten ölüymüş
+Listeyi tararken bir tuşa stil eklemek üzereydim ki dosyanın başında şunu
+gördüm: *"bu dokunuş hiç yaşanmıyor — tip çağrısız."* Yani ölü kod.
+14 dosya böyle çıktı.
+
+Ama sayıdan **düşmedim**: bir mühür bir *tipe* verilir, dosyaya değil —
+aynı dosyada canlı bir kardeş olabilir. Rapor olarak yazdım, af olarak
+değil.
+
+### Telefonunda
+**Build 335** kurulu ve açılıyor.
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 305 kayıt*
+
 ## 2026-09-08 (28) · Hissi söktüm ve sayaç değişmedi — nöbetin yarısı körmüş
 
 ### Bugün dokuz tuş sessizlikten çıktı

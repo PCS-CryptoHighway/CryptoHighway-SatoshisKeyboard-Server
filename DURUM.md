@@ -32,6 +32,61 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **İYİLEŞTİRME DENEDİM, ÖLÇTÜM, GERİ ALDIM**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · taban FPS (`0d`) ·
+şema göçü onayı (`0e`)
+
+`indeks:12.1` mandalı **120 → 117** · **build 335** telefonda
+
+### ① PARA YOLUNDAKİ ÜÇLÜ SESSİZDİ
+`MarketBottomControls`ün çağırdığı `ActionButton` — oyuncunun **pozisyon
+açtığı** yer: **Short · Action · Long**. Üçünde de ne haptik ne görsel
+basılma vardı. Üç-duyu yasasının **iki sütunu birden** boştu, üstelik para
+yolunda. Görsel basılma **kapsayıcıya** uygulandı (SwiftUI environment
+kalıtımı) — üç ayrı satır yerine tek doğru yer.
+
+### ② 🔴 BİR "İYİLEŞTİRME" DENEDİM, ÖLÇTÜM, GERİ ALDIM
+Mandalın gerçek bir zaafı var: sayım **dosya** başına. Üç butonlu bir
+dosyada **bir** butonu stillendirmek dosyayı sayımdan tamamen düşürüyor —
+yani 3 birim **aşırı kredi**.
+
+Buton-başına saymayı yazdım. Sayı **120 → 351**'e fırladı.
+
+Sebep SwiftUI'ın kendisi: `.buttonStyle()` bir **kapsayıcıya** uygulanınca
+environment üzerinden içindeki tüm butonlara **miras** kalır —
+
+```swift
+VStack { Button {…}; Button {…} }.buttonStyle(ScaleButtonStyle())
+```
+
+İki butonun da kendi zincirinde stil YOK ama ikisi de **stilli**. Yani
+351'in çoğu yanlış pozitif. **Regex, environment kalıtımını modelleyemez.**
+
+⇒ Geri alındı, gerekçe koda yazıldı, ve aşırı-kredi riski bir KURALA
+çevrildi: **kısmi düzeltme tabanı İNDİRMEZ** — düşüş ancak dosyanın TÜM
+çıplak butonları kapandığında yazılır.
+
+### ③ D SINIFI — RAPOR, ÇIKARMA DEĞİL
+B'nin içindeki **14 dosya** ilk 40 satırında mühür/çağrısızlık işareti
+taşıyor (`ArrowHeader`: *"his:[YOK] — tip ÇAĞRISIZ, bu dokunuş hiç
+yaşanmıyor"*). Onlara stil eklemek ölü koda emektir.
+
+⚠ **Sayıdan düşülmedi:** mührün kapsamı TİPTİR, dosya değil — aynı dosyada
+canlı kardeş tip olabilir.
+
+Ve raporun **kendi sınavı** var: mutasyon deseni bozunca D satırı sessizce
+kayboldu ve kapı yeşil kaldı. Artık D adayı sıfırsa **VAKUM** basıp kırmızı
+yanıyor.
+
+### ④ SAYILAR
+* iOS nöbeti **192** · plan kapıları **9/9** — KIRMIZI 0
+* defter **10.760 kayıt · 305 hüküm · YETİM 0**
+* **build 335** telefonda · 334 TestFlight'ta
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **HİSSİ SÖKTÜM, SAYI DEĞİŞMEDİ**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
