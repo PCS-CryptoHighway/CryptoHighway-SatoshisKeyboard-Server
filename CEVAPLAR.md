@@ -4,6 +4,65 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (21) · Uyarı kutusunun düğmeleri Türkçe, başlığı İngilizceydi
+
+### Bugünün en net kusuru
+Ayarlar → Bildirimler ekranında çıkan uyarı kutusu şöyleydi:
+
+> **Notifications Disabled**
+> *Please enable notifications in iOS Settings to use this feature.*
+> [ İptal ]  [ Ayarlar ]
+
+Yani **düğmeler Türkçe, başlık ve metin İngilizce**. Aynı kutunun içinde.
+
+**Niye kimse görmedi:** iPhone, çevirisi olmayan bir metni **olduğu gibi**
+basar — hata vermez, uyarmaz. Yani "çevrildi" ile "çevrilmedi" kodda
+**tıpatıp aynı görünüyor**. Gözle ayırt edilecek bir iz yok.
+
+Düzelttim ve bir bekçi yazdım: bundan sonra her uyarı kutusunun başlığı ve
+metni **iki dilde de karşılığı olmak zorunda**.
+
+### Ve ölçümüm beni bir kez daha düzeltti
+Önce **dört** İngilizce metin saymıştım. Kontrol edince ikisi aslında
+çevriliymiş — sadece farklı bir kanaldan. Gerçekten çevrilmemiş olan **iki**
+taneydi. Sayıyı düzelttim; abartmadım.
+
+### Üst barda "BTC Detail" yazıyormuş
+Bir sayfanın üst başlığı hamdı. 45 başlığın 44'ü Türkçeydi, bu biri değildi —
+ve sayfa başlığı ekranın **en görünür** yazısı.
+
+Burada dürüst olmam gereken bir şey var: bir bekçinin sayısı düşmüştü ve
+"benim düzeltmem sayesinde" diyecektim. **Kontrol ettim, değilmiş** — düşüş
+aynı turdaki uyarı-kutusu düzeltmesinden geliyormuş. Sayfa başlıklarını
+gerçekten **hiçbir bekçi** izlemiyormuş. Şimdi izliyor.
+
+### Yazdığım bekçi iki kez kendi sebebini yakalayamadı
+Birincisi: metni **doğrudan** başlıkta arıyordum, ama kusurlu satırda metin
+bir **koşulun ardındaydı**. Yani bekçi, yazılma sebebini göremiyordu.
+
+İkincisi: düzeltince **on yanlış alarm** verdi — çeviri anahtarının adını
+"görünen metin" sandı. İkisini de düzelttim, sonra bozarak sınadım.
+
+### "SEALED" kelimesini çevirmedim — ve sebebi kayıtlı
+Yan menüde kilitli satırlar `SEALED` yazıyor. Listede "çevrilsin" diye
+duruyordu. Ama kayıtta şu var: bu kelime **bilinçli seçilmiş** — eskiden
+"SOON" (yakında) yazıyormuş ve o **zımni bir vaatti**. "Mühürlü" ise bugünün
+gerçeği: söz vermiyor, durumu söylüyor.
+
+Çevirmek o kararı devirmek olurdu. Dokunmadım.
+
+### Telefonunda
+**Build 328** kurulu ve TestFlight'ta (Apple: VALID). Bu turda iki build
+çıktı (327 ve 328).
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+* taban FPS okuması (`0d`)
+* kozmetik varyant şema göçü onayı (`0e`)
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 270 kayıt*
+
 ## 2026-09-08 (20) · Park etmek yapmamak değil — reçeteyi yazıp geçmek
 
 ### Bugün üç kalemi park ettim ve üçünün de sebebini yazdım

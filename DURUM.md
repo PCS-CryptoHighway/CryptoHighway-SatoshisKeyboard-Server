@@ -32,6 +32,67 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **ALERT'İN DÜĞMELERİ TÜRKÇE, BAŞLIĞI İNGİLİZCEYDİ**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · taban FPS (`0d`) ·
+şema göçü onayı (`0e`)
+
+Kapanan: `PK-surec-13` · `PK-dil-26` — reddedilen: `PK-surec-21`
+Açık bırakılan: `PK-gorsel-06` · `PK-gorsel-21`
+**build 327 + 328** telefonda + TestFlight (ASC **VALID**)
+
+### ① 🔴 PK-surec-13 · aynı kutunun içinde iki dil
+`NotificationsSettingsView`de alert'in **düğmeleri Türkçe**, **başlığı ve
+gövdesi İngilizce**ydi.
+
+**Niye gözden kaçtı:** SwiftUI ham bir dizeyi tablodan **çözmeye çalışır**;
+karşılığı varsa çevirir, yoksa dizenin **kendisini** basar — hata yok, log
+yok. Yani *"çevrildi"* ile *"çevrilmedi"* **kodda aynı görünür.**
+
+🔴 **Ve bu ayrım benim ölçümümü düzeltti:** ilk okumamda **dört** ham dize
+saydım; ikisi aslında cümle-anahtar olarak kayıtlıydı ve çevriliyordu.
+Gerçekten çevrilmemiş olan **iki** dizeydi.
+
+**Sınandı:** MA1-MA5 → 🔴×5 (MA1 bugün kapatılan kusuru geri açıyor; MA3
+Barbell'in **para cümlesini** TR'den düşürüyor) · kontrol 🟢
+
+### ② PK-dil-26 · üst barda "BTC Detail"
+Kalem *"47 rotanın hiçbiri"* diyor — bugün **44/45 yerelden**. Ama biri hamdı
+ve **iki dalı da** İngilizceydi. Sayfa başlığı chrome'un en görünür metni.
+
+🔴 **Ve hiçbir nöbet saymıyordu — mutasyonla ölçüldü.** `sahipsiz_yuzey_dili`
+25→24 düşmüştü; bunu bu düzeltmeye bağlamak isterdim, **değilmiş**: başlığı
+geri bozdum, o nöbet yeşil kaldı. Düşüş **alert** düzeltmesinden geliyordu.
+
+### ③ 🔴 NÖBET İKİ KEZ KENDİ SEBEBİNİ YAKALAYAMADI
+* İlk desenim tırnağı **hemen parantezden sonra** arıyordu; oysa kusur
+  `pageTitle(koşul ? "a" : "b")` biçimindeydi — literal **koşulun ardında**.
+  Artık çağrı **aralığı** parantez eşlenerek çıkarılıyor.
+* Genişletince **10 yanlış alarm** verdi: `AppLocale.t("page.x")` içindeki
+  **anahtar adını** görünen metin sandı. Ayıklandı.
+
+⚠ Çıkış kodları **borusuz** ölçüldü — `| head` maskeliyordu (bilinen tuzak).
+
+### ④ PK-surec-21 reddedildi · iki kalem açık bırakıldı
+* **`SEALED` çevrilmeyecek** — kayıtlı sözlük kararı: *"B kovasının etiketleri
+  KORUNUR"*, *"KOD DEĞİŞMEZ"*. Kelime bir çeviri eksiği değil bir **vaat
+  reddi**: *"SOON zımni vaatti — mühür bugünün gerçeği."*
+* **PK-gorsel-06 açık:** `confirmationDialog` RDL mandalının konusu **değil,
+  bilerek** (kayıtlı bir dal yenisini eklemek zorunda) ve karar yükü 3/3
+  sağlam. Ölçülmüş oyuncu zararı yok → cila, kuyrukta.
+* **PK-gorsel-21 açık:** ışık sütunu kapısız — ve bu **aracın kendi dürüst
+  sınırı**: *"ölçemediğim şeye kapı koymak kapıyı değersizleştirir."*
+  Gereken bir karar değil bir **alet** (piksel-diff), o da parkta.
+
+### ⑤ SAYILAR
+* iOS nöbeti **186 · KIRMIZI 0** · plan kapıları **8/8**
+* defter **10.753 kayıt · 270 hüküm · YETİM 0**
+* strings_doctor **C4 722→720** kilitli · `sahipsiz_yuzey` **25→24** kilitli
+* **build 328** telefonda + ASC **VALID**
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **PARK ETMEK, YAPMAMAK DEĞİL — REÇETEYİ YAZIP GEÇMEK**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
