@@ -32,6 +32,63 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · 🟢 **İLK FAZ BİTTİ — F00 ZEMİN %100**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit kendiliğinden **F18 UYUM**'a geçti — 27 kalemin 23'ü kapalı, kalan 4)
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · taban FPS (`0d`) ·
+şema göçü onayı (`0e`)
+
+### ① 🔴 READER HAKLIYDI — VE SEBEBİ MOTORUN KENDİSİYDİ
+> *"fazlar noldu onu bile bilmiyorsun kayboldun. nasil nizami tamamlicaz?"*
+
+Ölçtüm: **27 faz · 608 kalem · 353 kapalı (%58) · %100 olan: 0.**
+Hiçbir faz bitmemişti. Sebep motorun seçimiydi: ağırlık merdiveni her tur
+**global** en ağır kalemi alıyordu, yani işi 27 faza **serpiyordu**.
+Serpiştirme tamamlama değildir.
+
+**FAZ KİLİDİ** kuruldu: motor bir faz seçer, o faz **bitene kadar** ondan
+çıkmaz. Faz taşması YOK — demet dolmazsa küçük kalır. `--faz N` elle
+kilitler, `--karne` yalnız karneyi basar.
+
+**AÇLIK KURALI yerini bıraktı**: doğru sezgiydi ("hiçbir faz sıfırda
+kalmasın") ama demete zorla kalem sokarak işi **daha da serpiyordu**.
+
+**Kanıt (MF3):** kilidi söktüğümde demet **3 faza dağıldı** (F03·F12·F21).
+
+### ② 🟢 VE İLK FAZ BİTTİ — F00 ZEMİN 59/59
+Karne artık **"%100 olan: 1"** diyor. Bugüne dek 0'dı.
+
+| kalem | ne oldu |
+|---|---|
+| `0.2` teknik bandı | 705 kural ölçüldü · **123 gerçek kapı (%20)** · mandallı |
+| `0.4` dil+görsel+skill | 848 kural · **67 gerçek kapı (%12)** · mandallı |
+| `0.17` kova hijyeni | ACIK 471 ama **44'ü CLOSED** ⇒ gerçek açık iş 427 |
+| `0.6` route damgası | **471'in 471'i damgasız** — mandal kuruldu |
+| `PK-gorsel-32` | BAYAT — 9 görsel nöbetinin **9'u** diskte ve yeşil |
+| `PK-teknik-11` | 3 nöbetten 2'si dosya, 3.'sünün **kuralı** başka kapıda |
+
+### ③ ÜÇ ÖLÇÜM TUZAĞI YAKALANDI
+* **DOLU ALAN ≠ KAPI**: ilk sayım %26 dedi; değerlerin bir kısmı *"YOK
+  (planlı: strings_doctor)"* diyor. Gerçek **%20**.
+* **DENETLENEMEYEN KURAL BORÇ DEĞİL**: payda `denetlenebilir` kümedir.
+* **İDDİA DENETLENDİ**: dosya adı geçen **344 iddianın 344'ü diskte** —
+  sıfır yalan. (407'si dosya değil SEMBOL anıyor; "kapı var" sayılmadı.)
+
+### ④ VE MUTASYON PAYDANIN KAYABİLDİĞİNİ GÖSTERDİ
+**MA3d**: `denetlenebilir` süzgecini söktüm — payda 617→705, yüzde
+%20→%17 oldu, **ama pay değişmediği için kapı YEŞİL kaldı.** Yani ölçünün
+kendisi sessizce değişebiliyordu. Payda da çivilendi.
+
+> Bir sayı, paydası kayarken "aynı sayı" değildir.
+
+### ⑤ SAYILAR
+* plan kapıları **11/11** — KIRMIZI 0 (2 yeni kapı)
+* defter **10.761 kayıt · 312 hüküm · YETİM 0**
+* **build 335** telefonda · TestFlight'ta 334 (T21: yükleme KARARDIR)
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **İYİLEŞTİRME DENEDİM, ÖLÇTÜM, GERİ ALDIM**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

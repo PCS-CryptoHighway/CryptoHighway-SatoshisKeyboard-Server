@@ -4,6 +4,58 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (30) · Haklıydın — ve sebebi benim kurduğum motordu
+
+### Sorun neydi
+*"Fazlar n'oldu onu bile bilmiyorsun, kayboldun."*
+
+Ölçtüm ve haklıydın: **27 fazın hiçbiri bitmemişti.** 608 kalemin 353'ü
+kapalıydı (%58) ama **%100 olan tek bir faz yoktu.**
+
+Sebebi de buldum ve hoşuma gitmedi: **motoru ben yanlış kurmuşum.** Her tur
+"en ağır kalemi al" diyordu. Sonuç: iş 27 faza serpiliyordu. Her yerde biraz
+ilerleme, hiçbir yerde bitiş. Senin "kayboldun" dediğin şey tam olarak buydu.
+
+### Ne değişti
+Motor artık **bir faz kilitler ve o faz bitene kadar ondan çıkmaz.** Demet
+başka fazdan doldurulmuyor — faz 3 kalem verebiliyorsa demet 3 kalem olur.
+
+Kendimi sınadım: kilidi söktüğümde demet hemen **3 ayrı faza dağıldı**. Yani
+kilit gerçekten kilitliyor.
+
+Ve her turun **ilk satırı** artık faz karnesi. Bugüne kadar rapor "şu kalem
+kapandı" diyordu; hiçbir yerde "F06 kimlik %5" yazmıyordu. Sen sormasan ben
+de bakmamıştım — bu benim kusurumdu.
+
+### 🟢 Ve ilk faz bitti
+**F00 ZEMİN — 59/59.** Karne artık "%100 olan: 1" diyor. Dün 0'dı.
+
+Bitirirken üç şey çıktı:
+- Anayasanın 3.691 kuralının **kaç tanesinin gerçekten bir kapısı var**
+  hiç sayılmamıştı. Şimdi sayılı ve **düşemez**.
+- Açık iş listende **471 kalem** görünüyordu; **44'ü aslında kapalıymış.**
+  Gerçek açık iş 427.
+- O listedeki 471 kalemin **hiçbirinde** "bu kimin işi" damgası yoktu.
+  Şimdi sayısı tutuluyor ve yalnız artabilir.
+
+### Kendi ölçümümde üç tuzağa düştüm ve üçünü de yazdım
+1. Bir alanın **dolu olması** "kapı var" demek değilmiş — içinde *"YOK
+   (planlanıyor)"* yazan kayıtları kapı saymışım. %26 sandığım şey **%20**.
+2. Denetlenemeyen kuralları borç saymak borcu şişiriyordu.
+3. En kötüsü: kendi kapımı sınarken **paydanın sessizce kayabildiğini**
+   gördüm — yüzde %20'den %17'ye düşüyor ama kapı yeşil kalıyordu. Onu da
+   çiviledim. *Bir sayı, paydası kayarken aynı sayı değildir.*
+
+### Sıradaki
+Kilit kendiliğinden **F18 UYUM**'a geçti: 27 kalemin 23'ü kapalı, **4 kaldı**.
+Yani sıradaki hedef ikinci 🟢.
+
+### Telefonunda
+**Build 335** kurulu. TestFlight'a bugün yükleme yok — senin hükmün gereği
+(spam yok, yükleme karar).
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 312 kayıt*
+
 ## 2026-09-08 (29) · Pozisyon açtığın üç tuş hiçbir şey hissettirmiyordu
 
 ### Bulduğum şey
