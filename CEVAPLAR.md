@@ -4,6 +4,53 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (28) · Hissi söktüm ve sayaç değişmedi — nöbetin yarısı körmüş
+
+### Bugün dokuz tuş sessizlikten çıktı
+Hepsi **paylaşılan** parçalar; yani bir düzeltme onlarca ekranda birden
+karşılığını buluyor: her listenin "See All" tuşu · yüzen artı · **çekmece
+ve avatar tuşları (her ekranda)** · avatar kategori seçimi · **şifreyi
+gösteren göz** · pozisyon satırı (para yüzeyi) · profil başlığındaki avatar
+ve kullanıcı adı.
+
+Birini **bilerek** bıraktım: kod doğrulama alanına dokunduğunda tek olan
+şey klavyenin açılması. Cevabı zaten klavye veriyor; oraya bir titreşim
+koymak sayıyı düşürürdü ama oyuncuya gürültü olurdu.
+
+### Ama asıl olay şu
+Düzeltmeyi yaptıktan sonra kendi kendimi sınadım: bir tuşun hissini
+**geri söktüm** ve sayacın kırmızı yanmasını bekledim.
+
+**Yanmadı.**
+
+Sebebi şuydu: sayaç, bir tuşun "hissi var mı" sorusuna bakarken **yakın
+20 satıra** bakıyordu. Ve 14 satır aşağıdaki *komşu* tuşun hissi, sessiz
+tuşu **affediyordu**. Yani sessiz bir tuş, yanındaki tuşun titreşimiyle
+"hissediliyor" sayılıyordu.
+
+Düzelttim: artık her tuş **yalnız kendi içine** bakıyor. Af yanlış yerden
+gelemez.
+
+### Bunun bedeli: sayaç 45'ten 47'ye ÇIKTI
+İlk bakışta geriye gitmiş gibi görünüyor. Değil — **daha önce görünmeyen
+4 sessiz tuş ortaya çıktı.** Doğru ölçüyle bakınca hareket şu:
+
+**56 → 47.** Yani bugün gerçekten dokuz tuş kapandı; sadece başlangıç
+noktası sandığımdan yüksekmiş.
+
+Sayacı düşük tutmak için ölçüyü bozuk bırakmak, sayacın kendisini
+anlamsız yapardı. Deftere ikisini de yazdım.
+
+### Ve maskelenmiş dördün ikisi tanıdıktı
+`ProfileHeader` — profil sayfasının başlığı — `Header`ın **ikiziydi**.
+Birini düzeltirken öteki görünmüyordu bile. Bu, bu depoda üçüncü kez
+oluyor: bir yerde kapatılan kusur, ikizinde yaşamaya devam ediyor.
+
+### Telefonunda
+**Build 334** kurulu ve açılıyor.
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 302 kayıt*
+
 ## 2026-09-08 (27) · Giriş ekranındaki tuş, basınca hiçbir şey hissettirmiyordu
 
 ### Bulduğum şey

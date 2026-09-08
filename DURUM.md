@@ -32,6 +32,61 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **HİSSİ SÖKTÜM, SAYI DEĞİŞMEDİ**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · taban FPS (`0d`) ·
+şema göçü onayı (`0e`)
+
+Açık ama ilerledi: `indeks:12.0` (mandal 56 → **47**, doğru metrikle)
+**build 334** telefonda (`baslatildi`)
+
+### ① DOKUZ SESSİZ DOKUNUŞ — hepsi PAYLAŞILAN bileşen
+| bileşen | nerede yaşanıyor |
+|---|---|
+| `UnderlineButton` | "See All" — her listenin gezinme tuşu |
+| `FloatingPlusButton` | birincil yüzen eylem |
+| `Header` ×2 | çekmece açma + avatar — **her ekranda** |
+| `AvatarCategory` | seçim |
+| `CustomPasswordInput` | şifre gözü (bir DURUM toggle'ı) |
+| `PositionsListCore` | pozisyon satırı (**para yüzeyi**) |
+| `ProfileHeader` ×2 | avatar + kullanıcı adı — `Header`ın İKİZİ |
+
+⚠ **Biri bilerek bırakıldı:** `OTPInput:69` yalnız alana ODAKLANIYOR ve
+cevabı **klavyenin açılması**. Sayıyı bir düşürmek uğruna oraya haptik
+koymak geri bildirim değil **gürültü** üretirdi.
+
+### ② 🔴 VE MUTASYON NÖBETİN YARISININ KÖR OLDUĞUNU GÖSTERDİ
+**MH2 kaçtı:** `Header`in çekmece tetiğinden hissi SÖKTÜM, sayı
+**değişmedi**. Sebep: doğrudan his araması hâlâ **20 satırlık pencerede**
+ve 14 satır aşağıdaki avatar tetiğinin hissi, sessiz komşusunu
+**affediyordu**. `_tetik_kapsami` dolaylı his için yazılmış, doğrudan arama
+eski pencerede bırakılmıştı — *kapının yarısı düzeltilmiş, yarısı kör.*
+
+> **Muafiyet yanlış tetikten gelemez.** Bir mutasyonun KAÇMASI, iddianın
+> yanlış olduğunun en ucuz kanıtıdır.
+
+### ③ SAYI 45 → 47 ÇIKTI VE BU GERİLEME DEĞİL
+| metrik | değer |
+|---|---|
+| eski (pencere), düzeltmeden ÖNCE | 52 |
+| eski, 7 düzeltmeden sonra | 45 |
+| **YENİ (kapsam)**, aynı ağaç | **49** ← 4'ü maskeliymiş |
+| YENİ, ikiz düzeltmesinden sonra | **47** |
+
+⇒ Doğru metrikte hareket **56 → 47**. Mandal *"sayı düşsün"* için değil
+*"gerçek görünsün"* için var; taban defteri ikisini de yazıyor.
+
+Maskelenmiş dördün ikisi **`ProfileHeader`** çıktı — `Header`ın ikizi. Biri
+düzeltilirken öteki görünmüyordu.
+
+### ④ SAYILAR
+* iOS nöbeti **192** · plan kapıları **9/9** — KIRMIZI 0
+* defter **10.758 kayıt · 302 hüküm · YETİM 0**
+* **build 334** telefonda · 333 TestFlight'ta
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **76 "KUSUR"UN 7'Sİ KUSUR DEĞİLMİŞ**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
