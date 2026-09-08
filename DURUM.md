@@ -32,6 +32,68 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **TAVANI ÖLÇMEDİĞİM YUVALARA UYDURMUŞTUM**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`)
+
+Kapanan: `PK-gorsel-14` · `indeks:15.3` · `PK-doktrin-31` · `indeks:16.3`
+
+### ① Oran tek başına ölçüt değil — fiziksel kısıt MUTLAK GENİŞLİK
+Kalem *"TR, EN'in 1,6 katından uzun"* diyor. Bu bir **mekanizma** tarifi,
+bir **büyüklük** değil. Orana göre en kötü isabet:
+
+```
+'RETRY'(5) → 'TEKRAR DENE'(11)     oran 2,2   ← ama 11 karakter taşırmaz
+'Auto-renew Off'(14) → (24)        oran 1,7   ← ve BU taşırır
+```
+
+Kodu okuyarak doğruladım: `CaravanSection.statusChip` → `BrandChip` içinde
+**monospaced** (size 10 · weight .black · tracking 0.8) + ikon. Monospaced'de
+genişlik **karakter sayısıyla orantılı** ⇒ 24 karakter, 14'e göre **%71 daha
+geniş**; 375pt'de kırpılır.
+
+→ `'Otomatik yenileme Kapalı'`(24) → **`'Yenileme Kapalı'`**(15)
+→ `'Otomatik yenileme Açık'`(22) → **`'Yenileme Açık'`**(13)
+
+### ② 🔴 VE İLK YAZIMIM TAVANI TÜM AİLEYE UYGULADI — 22 isabet
+Çoğunda **EN de uzundu** (`activity.badge.equip3` EN 30 ·
+`carousel.trust.eyebrow` EN 31). **EN'i 30 karakter olan bir yuva 16
+karakterlik değildir**; oraya fiziksel bir tavan koymak, **okumadığım
+yuvalara kısıt icat etmekti.**
+
+⇒ Tavan yalnız genişliğini **gerçekten ölçtüğüm** `caravan.chip.*` ailesine
+uygulanır; gerisi orana bırakıldı. Türkçeyi zorla kısaltmak çözüm değil —
+aile dışındaki 32 isabet esnek yüzeylerde yaşıyor, dokunulmadı.
+
+### ③ 🔴 İKİ MUTASYON KAÇTI VE İKİSİNDE DE SUÇLU MUTASYONDU
+| # | ne yaptım | niye kaçtı |
+|---|---|---|
+| MU3 | TR'ye **tek taraflı** anahtar ekledim | oran kontrolü `set(en)&set(tr)` üzerinde koşar — mutasyon ölçülen kümeye **hiç girmedi** |
+| MR1 | mühür literalinin **bir** isabetini sildim | literal dosyada **iki** kez geçiyor; nöbet kalanı buluyordu |
+
+İkisinde de *"mutasyon gerçekten uygulandı mı"* sorulmasaydı, **nöbette
+olmayan boşluklar** rapor edecektim.
+
+### ④ PK-doktrin-31 · öncülü bayat, kapı zaten inmiş
+`muhur_sozlugu_guard`ın EK BÖLÜM'ü kalemi **adıyla** anıyor ve tam istediği
+iki şeyi ölçüyor: (a) `REJECTED-BY-DESIGN` literalinin **varlığı**,
+(b) **davranış** — tören sahiplikten tetiklenir, kuşanmadan değil.
+Bu tur kapıyı **yazmadı, sınadı**: MR1/MR2/MR3 **3/3 🔴**.
+
+### ⑤ NÖBETLER
+```
+kisa_yuva_tasma_guard   MU1-MU3 🔴 · KN14/KN15 ⚪  (dar yuva DIŞI · TAM sınır)
+muhur_sozlugu (REJECTED) MR1-MR3 🔴
+```
+
+### ⑥ SAYILAR
+* iOS nöbeti **166 · KIRMIZI 0** (yeni nöbetle 165 → 166)
+* build **322** doğru sırayla (telefon → TestFlight)
+* defter **10.620 kayıt · 215 hüküm · YETİM 0** · plan kapıları **7/7**
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **ALTIN: NESNE ≠ EYLEM · ve YETKİ MATRİSİNDE 156→0**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

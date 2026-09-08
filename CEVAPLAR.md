@@ -4,6 +4,56 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (7) · Kendi kuralımı okumadığım yerlere uyguluyordum
+
+### Oyunda ne değişti
+Abonelik kartındaki küçük rozet Türkçe'de **"Otomatik yenileme Kapalı"**
+yazıyordu — 24 karakter. O rozet **eşit genişlikli** bir yazı tipi kullanıyor,
+yani her harf aynı yeri kaplıyor: 24 harf, İngilizcesinin 14 harfine göre
+**%71 daha geniş**. Küçük ekranda kırpılır.
+
+Artık **"Yenileme Kapalı"** (15) ve **"Yenileme Açık"** (13).
+
+### Ama asıl anlatacağım şey benim hatam
+Bu kuralı bir nöbete çevirirken **tüm rozet/çip/etiket ailesine** bir üst
+sınır koydum. Nöbet 22 ihlal buldu. Baktım: **çoğunda İngilizcesi de
+uzundu.** Yani o yuvalar zaten geniş; ben genişliklerini **hiç ölçmediğim**
+yerlere bir kısıt **uyduruyordum**.
+
+Düzelttim: üst sınır artık **yalnızca kodunu okuyup genişliğini gerçekten
+doğruladığım** rozete uygulanıyor. Diğerleri için sadece "yeni bir uzun
+metin doğmasın" kuralı var — Türkçe doğal olarak uzundur, onu zorla
+kısaltmak dili bozar.
+
+### İki testim de ilk seferde boşa çalıştı — ve ikisinde de suçlu bendim
+Nöbetlerin gerçekten ısırdığını kanıtlamak için kasten bozup bakıyorum.
+Bu turda iki bozma **hiçbir şey yakalamadı**. İlk refleks *"nöbet eksik"*
+demek olurdu. Değildi:
+
+* Birinde bozmayı **yanlış tarafa** yaptım — kontrol iki dili birlikte
+  gerektiriyordu, ben tek dile dokunmuştum. Bozma ölçülen yere **hiç
+  girmemişti.**
+* Ötekinde bozduğum ifade dosyada **iki kez** geçiyormuş; birini
+  değiştirdim, nöbet öbürünü gördü.
+
+İkisinde de *"bozma gerçekten uygulandı mı?"* diye sormasaydım, **var
+olmayan iki boşluğu** sana rapor edecektim.
+
+### Bir kalem de "zaten yapılmış" çıktı
+Set töreninin *"kazanılır, satın alınmaz"* kuralı bir yorumla korunuyor
+sanıyordum. Meğer Ağustos'ta o da bir kapıya bağlanmış — hem yorumun
+varlığını hem davranışın kendisini ölçüyor. Yazmadım; **üç bozmayla
+sınadım**, üçünde de kırmızı yandı.
+
+### Build
+**322 telefonunda.**
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 215 kayıt*
+
 ## 2026-09-08 (6) · Altın kime ait — ve bir aletin bana soru sorması
 
 ### Oyunda ne değişti
