@@ -4,6 +4,70 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (25) · Zihin eğitiminin en önemli sözü hiç çalışmıyordu
+
+### Söz neydi
+TME'nin (zihin eğitimi) en insani kuralı şuydu: **hareketsiz bir gün bile,
+o gün denemeye devam ettiğini kanıtladıysan, "istek" olarak sayılır.**
+"Başaramazken denemeye DEVAM ettin." Sistemin bütün varlık sebebi bu cümle.
+
+### Gerçek neydi
+**Hiç çalışmıyordu.** Sebep tek satırlık ve sinsi: o gün hiç hareket
+yapmadıysan, sistem o gün için bir "gün kaydı" hiç açmıyordu. Kayıt yoksa
+kanıt yazılacak yer de yoktu; kanıt sessizce düşüyordu. Yani tam da en çok
+ihtiyaç duyulan günde — kalkamadığın günde — sistem seni saymıyordu.
+
+Düzelttim: kayıt artık kanıtın yazıldığı anda, kilidin altında doğuyor.
+Ölçtüm — bu ekonomiyi değiştirmiyor: plan ve borç formülleri birebir aynı.
+Değişen tek şey, kanıtın artık bir yere yazılabilmesi.
+
+### Ve bunu saklayan şey YEŞİL BİR TESTTİ
+Testin bu durumu kontrol ettiğini sanıyordum. Okudum: test o "gün kaydını"
+**kendi eliyle kuruyor** ve kanıtı **doğrudan** yazıyordu. Yani hesabın
+doğru olduğunu kanıtlıyordu, **oraya gerçekten ulaşılabildiğini değil.**
+İlginç olan şu: aynı test dosyasının kendi başlığında bu ilke yazılıydı —
+*"davranış doğru ama kablo yoksa özellik ölüdür"* — ama bu senaryoya
+uygulanmamıştı.
+
+Yeni test hiçbir şeyi elle kurmuyor. Ve düzeltmeyi söküp koştuğumda test
+kırmızı yanıyor: kusur birebir geri geliyor. Kanıt bu.
+
+### Üçüncü kez aynı yalan → artık bir kapı var
+Kodun içinde üç ayrı yerde *"burası hiçbir yerden çağrılmıyor"* yazıyordu.
+Üçü de yanlıştı. Ve bu süs değildi: dün bulduğum "ATTACK yanlış kapıyı
+gösteriyor" kusurunun sebebi tam olarak bu yalanlardan biriydi.
+
+Bir kusur ikinci kez olduysa ilk çözüm yorumdu. Üçüncüde mekanizma yazılır:
+artık *"çağrılmıyor"* diyen her yorum **ölçülüyor**; yalan söylüyorsa kapı
+kırmızı yanıyor. Kapı ilk koşuda **benim kendi düzeltme notumu** yakaladı —
+çünkü not eski yalanı alıntılıyor. Alıntıyı ayırdım; alıntı dışındaki aynı
+cümle hâlâ yakalanıyor.
+
+### İkinci iş — işlem açamayan oyuncunun çıkışı ölüydü
+Market'te *"Keyboard gerekli"* uyarısının düğmesi kapalı bir sekmeye
+gidiyordu. Basan hiçbir yere gitmiyordu. Aynı kusur kardeş ekranda iki ay
+önce düzeltilmiş, burada yaşamaya devam etmiş. Artık ikisi de aynı yere
+götürüyor. Uyarının adı da değişti: *"Keyboard Required"* yerine
+**"EL BOŞ"** — engel adı değil, hâl adı.
+
+### Telefonunda — SENDEN BİR ŞEY İSTİYOR
+**Build 331** telefonuna **kuruldu** ama telefon **açmayı reddediyor**:
+geliştirici profiline güvendiğini söylemeni istiyor. Bir dakikalık iş:
+
+**Ayarlar › Genel › VPN ve Cihaz Yönetimi › Pcs Yazılım › Güven**
+
+Sonra bana **"açıldı"** yaz. (Tam reçete: `READER_RUNBOOK.md` → **0f**.)
+TestFlight'tan kurarsan bu adım hiç gerekmez.
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+* taban FPS okuması (`0d`)
+* kozmetik varyant şema göçü onayı (`0e`)
+* **telefonda profil güveni (`0f`)** ← yeni
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 291 kayıt*
+
 ## 2026-09-08 (24) · Oyun sana "hareket üret" deyip yanlış kapıyı gösteriyordu
 
 ### Bulduğum şey

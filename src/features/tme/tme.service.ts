@@ -1,5 +1,6 @@
 /**
- * TRUE MIND (TME) — FAZ 1a-i servisi (şema + servis + testler; KABLO YOK).
+ * TRUE MIND (TME) servisi — şema + servis + testler + KABLO.
+ * (Başlık 2026-09-08'e dek 'KABLO YOK' diyordu; aşağıdaki ölçüm bunu çürüttü.)
  *
  * Tasarım kaynağı: `CryptoHighwayIOS/Doctrine/TME_STREAK_DESIGN_V3.md`.
  *
@@ -707,7 +708,16 @@ export function phaseOf(mask: number): number {
 
 /**
  * `tickTme` — MOVEMENT tick'i. `tickQuest` kardeşi: `void`, hata YUTULUR,
- * oyun yoluna sıfır etki. Şu an HİÇBİR yerden çağrılmaz (FAZ 1a-ii kablo).
+ * oyun yoluna sıfır etki.
+ *
+ * 🔴 ESKİ CÜMLE BAYATTI: *"Şu an HİÇBİR yerden çağrılmaz (FAZ 1a-ii
+ * kablo)."* Bugün DÖRT çağıranı var — `lfa.socket.ts:237`
+ * (OMEGATSU_COMPLETE) · `market.deployment.service.ts:423`
+ * (TRADE_COMPLETE) · `activeMission.service.ts:553` ve `:1008`
+ * (POSITION_CLOSE). Kablosuzluk artık davranış kapısı DEĞİL; kapı
+ * `TME_ENABLED` bayrağıdır. Bir fonksiyonun 'çağrılmıyorum' demesi,
+ * onu okuyanın ölçüm yapmadan karar vermesine yol açar
+ * ([[feedback_yorum_kodu_taklit_eder]]).
  *
  * Beş ifadeli TEK transaction, sabit kilit sırası TmeState → TmeDay:
  *  (1) TmeState FOR UPDATE      — eşzamanlı tick'ler serileşir

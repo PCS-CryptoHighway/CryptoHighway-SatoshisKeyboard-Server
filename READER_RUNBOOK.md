@@ -114,6 +114,56 @@ kırmızıları ayrıca işaretlerim.
 
 ---
 
+## 0f · 🔴 **AÇIK — TELEFON UYGULAMAYI AÇMIYOR: PROFİL GÜVENİ** (2026-09-08)
+
+### NE
+Build **331** telefonuna **kuruldu** (kurulum adımı başarılı, ölçtüm). Ama
+uygulamayı bilgisayardan **açtıramıyorum**: telefon açılışı reddediyor ve
+sebebi tek cümleyle söylüyor —
+
+> *"invalid code signature, inadequate entitlements or its profile has not
+> been explicitly trusted by the user"*
+
+Yani dosya telefonda duruyor; telefon *"bu geliştirici profiline güvendiğini
+söylemedin"* diyor. Bugün 329 ve 330'da böyle bir şey olmadı, bu yüzden bunu
+bir kod hatası değil bir **cihaz izni** olarak okuyorum.
+
+### NİYE SENDE
+Yetki testinin birinci sorusu EVET: **telefonda fiziksel el gerekiyor.**
+Profil güveni yalnız cihazın Ayarlar ekranından verilebilir; uzaktan
+verilemez, betikle geçilemez.
+
+### ADIM ADIM
+1. Telefonda **CryptoHighway** simgesine dokun. Açılırsa iş bitti — 3. adıma
+   geç. Bir uyarı çıkarsa 2. adıma geç.
+2. **Ayarlar › Genel › VPN ve Cihaz Yönetimi** → *"Geliştirici Uygulaması"*
+   altındaki **Pcs Yazılım** satırına dokun → **Güven** de.
+   *(İngilizce cihazda: Settings › General › VPN & Device Management →
+   Developer App → Trust.)*
+3. Uygulamayı aç, bir ekran gezin, kapanmadığını gör.
+
+### DOĞRULAMA
+Bana **"açıldı"** dediğinde `bash scripts/device-deploy.sh` koşarım; kurulum
+defterine `331 … baslatildi` satırı düşer ve nöbet bunu yeşil raporlar.
+Şu an defterde dürüst hâli yazıyor: `331 … baslatilamadi`.
+
+### BANA NE SÖYLE
+Tek kelime: **"açıldı"** — ya da açılmadıysa ekrandaki uyarının ilk satırı.
+
+### ⚠ BU ARADA İŞ DURMADI
+Build **331 TestFlight'a gitti**; istersen TestFlight uygulamasından da
+kurabilirsin (o yol geliştirici profili istemez). Sunucu tarafı ve nöbetler
+etkilenmedi.
+
+### BUGÜN BU BUILD'DE NE VAR
+* **İşlem açamayan oyuncunun çıkış kapısı ölüydü.** Market'te *"Keyboard
+  gerekli"* uyarısının düğmesi kapalı bir sekmeye gidiyordu — düğmeye basan
+  hiçbir yere gitmiyordu. Artık doğrudan kuşanma ekranına götürüyor.
+* **Zihin eğitimi kartının ATTACK düğmesi** artık odağa (LFA) yönlendiriyor;
+  LFA zinciri hareketi gerçekten sayıyor ve o kapı sermaye istemiyor.
+
+---
+
 ## 0c · 🔴 **AÇIK — BUILD 315 TELEFONA KURULACAK** (2026-09-07)
 
 ### NE

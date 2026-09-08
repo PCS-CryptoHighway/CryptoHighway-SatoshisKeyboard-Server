@@ -32,6 +32,77 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **MANŞET VAKASI ÖLÜYDÜ, YEŞİL TEST SAKLIYORDU**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · taban FPS (`0d`) ·
+şema göçü onayı (`0e`) · **YENİ:** telefonda profil güveni (`0f`)
+
+Kapanan: `indeks:8.2` · **`indeks:5.1` (R6 teknik RET'i)** + 3 motor kalemi
+**build 331** telefonda KURULU (açılış cihazda reddedildi) + ASC **VALID**
+
+### ① 🔴 R6 · T1 — MEKANİĞİN MANŞET VAKASI ULAŞILAMAZDI
+
+`TmeDay` satırını yalnız `tickTme` (hareket) ve `getTmeHome` (ekran açıldı)
+doğuruyordu. **Hareketsiz** bir günde satır YOKTU ⇒ `creditStandProof`
+`day === null` dalına düşüp yalnız `chainedAt` yazıyordu ⇒ `standProofs` 0
+kalıyordu ⇒ `closeWindowInto`'nun
+
+```ts
+if (movements >= 1 || standProofs >= 1) s.willDays += 1;
+```
+
+satırı **ASLA** ikinci koşuluyla çalışmıyordu. Yani v5 §2.6'nın bütün varlık
+sebebi — *"başaramazken denemeye DEVAM ettin"* — ölü bir daldı.
+
+### ② VE YEŞİL TEST KUSURU SAKLIYORDU
+`the-standing.test.ts` senaryosu günü `seedDay` ile **elle** kuruyor ve
+`standProofs`u **doğrudan** yazıyordu: `closeWindowInto`'nun **aritmetiğini**
+kanıtlıyordu, mekaniğin **gerçek yoldan ulaşılabilirliğini** değil. Dosyanın
+kendi başlığı bu disiplini `openStandAttempt` kablosu için yazmıştı
+(*"davranış doğru ama kablo yoksa özellik ölüdür"*) — bu senaryoya
+uygulanmamıştı. Dosyadaki **hiçbir** stand testi günü tohumlamadan koşmuyordu.
+
+Yeni blok tohumlamıyor. **MT1a** düzeltmeyi söküyor → `creditedAt: null`,
+`willDays` 2'de kalıyor: kusur birebir geri geliyor.
+
+### ③ R6 KARNESİ — RET'in kendi bloke kümesi T1-T6, altısı da kapalı
+| | durum | çapa |
+|---|---|---|
+| T1 | ✅ **bugün** | gün satırı kilit altında doğuyor |
+| T2 | ✅ | `const taze = await tx.tmeState.findUnique` |
+| T3 | ✅ | import :19 + çağrı :423, tsc temiz |
+| T4 | ✅ bayat | `matching.engine.ts` `notIn` (2026-08-05) |
+| T5 | ✅ | `phaseOf` **TS'te** hesaplanıyor, SQL'de `clz` yok |
+| T6 | ✅ | `SELECT … FOR UPDATE` kilit altında taze |
+
+⚠ T7-T13 bu turda yeniden ölçülmedi ve **kapatılmadı** — bloke eden küme
+T1-T6'ydı; uydurma kapatma yok.
+
+### ④ 🔴 AYNI YALAN ÜÇ KEZ → ARTIK KAPI VAR
+`tme.service.ts` üç yerde *"çağrılmıyor / mount edilmez / cron yok"* diyordu;
+üçü de yanlıştı. Ve bu süs değildi: üçüncü yalan yüzünden ATTACK rotası sabit
+kaldı. **`tools/plan/kablo_iddiasi_kapisi.py`** (9. kapı) artık her
+kablosuzluk iddiasını ÖLÇÜYOR. Kapı ilk koşuda kendi düzeltme notumu yakaladı
+(not eski yalanı alıntılıyor) — alıntı spanı düşüyor, **alıntı dışındaki aynı
+cümle hâlâ yakalanıyor** (kontrol örneği kanıtladı).
+
+### ⑤ indeks:8.2 · L2 EŞİK — asıl kusur adlandırma değil ÖLÜ CTA'ydı
+`Market.swift`in KEYBOARD_REQUIRED dalı oyuncuyu *"Go to Activity"* ile
+`.activity` sekmesine yolluyordu; o sekme **kayıtlı değil** (C-15 mührü).
+İşlem açamayan oyuncunun tek çıkışı hiçbir yere gitmiyordu — ve ikizi
+2026-07-05'te düzeltilmişti. Eşiğin adı da indi: `"Keyboard Required"` →
+**`"THE HAND IS EMPTY"`** / **`"EL BOŞ"`**, iki ikizde de (TR'de ikiz zaten
+ayrışmıştı). Kutlama yarısı FAZ 4'e park — doktrin §4.3 cihaz-yerel "ilk"
+iddiasını YASAKLIYOR.
+
+### ⑥ SAYILAR
+* iOS nöbeti **191** · anatomi **132** · plan kapıları **9/9** — KIRMIZI 0
+* defter **10.757 kayıt · 291 hüküm · YETİM 0**
+* TME süiti **163/163** · **build 331** ASC **VALID**
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **ATTACK YANLIŞ KAPIYI GÖSTERİYORDU**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
