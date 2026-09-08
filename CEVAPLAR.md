@@ -4,6 +4,47 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (11) · Sende yeni bir kalem var: telefonun elinde 3 dakika
+
+### Önce iki eski kusur — ikisi de zaten kapanmış
+**Deploy kapısı** yıllarca yanlış dosyaya bakıyormuş. `dist/app.js` var mı
+diye soruyordu; ama sunucuda çalışan şey `server.js` ve `run-worker.js`.
+Yani **worker hiç üretilmemiş olsa bile kapı yeşil yanardı.** Ağustos'ta
+kapatılmış; ben sınadım — iki bozmada da kırmızı yandı.
+
+**Boş ekranlar** — "hiç item yok", "bildirim yok" gibi ekranların tek bir
+reçeteden çizilmesi. O da Ağustos'ta bir bekçiye bağlanmış, üstelik kardeş
+bekçinin **göremediği** yeri tutuyor. Sınadım, ısırıyor.
+
+### Ve sende bekleyen YENİ bir kalem var — 3 dakikalık
+Oyunun teknik kabul ölçütü şu: **en düşük kare hızı 110'un üstünde, takılma
+saniyede 5 ms'nin altında.** Bu sayı bugüne kadar **hiç ölçülmemiş.**
+
+Aleti hazırladık: FPS sayacı artık hem takılmayı hem tabanı hesaplayıp
+ekrana basıyor. Ama **ekrandaki sayıyı okuyacak bir el gerekiyor** — bunu
+programla yapamam.
+
+**Yapman gereken:**
+1. Telefonundaki build **322** (zaten kurulu)
+2. **Ayarlar → Graphics → FPS sayacı → AÇ**
+3. Üç yerde **60'ar saniye** oyalan: **LFA oyun ekranı · Terminal · Activity**
+4. Her birinde sayacın gösterdiği **en düşük fps** ve **hitch ms/s** değerini not al
+5. Bana üç satır hâlinde söyle
+
+O üç satır gelince taban kaydedilir ve bundan sonraki her görsel iş o tabana
+karşı ölçülür. Şu an **hiçbir görsel değişikliğin bedelini bilmiyoruz.**
+
+### Bugün yedinci kez kendi testim boşa çalıştı
+Bir dosyanın **yorum satırını** bozup "bekçi neden görmedi?" diye şaşırdım.
+Bozduğum şey veri değildi. Sordum, gördüm, düzelttim.
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+* **YENİ: taban FPS okuması (`0d`) — yukarıdaki 5 adım**
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 233 kayıt*
+
 ## 2026-09-08 (10) · "Sattığın şeye kazanılır diyemezsin" — ama bugün demiyoruz
 
 ### Soru neydi

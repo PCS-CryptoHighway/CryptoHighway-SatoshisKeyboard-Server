@@ -32,6 +32,63 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **ÜÇ KALEM BAYAT · biri READER'IN ELİNDE, reçetesiyle**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · **YENİ: taban FPS okuması (`0d`)**
+
+Kapanan: `PK-teknik-09` · `PK-gorsel-12` — park: `PK-teknik-15` (READER-EL)
+
+### ① PK-teknik-09 · deploy kapısı DENETLEMEDİĞİ ŞEYİ denetliyor sanıyordu
+Kusur 2026-08-22'de kapatılmış; yazısı `deploy.sh`in içinde:
+
+> *"Yıllardır tek satır vardı: `test -f dist/app.js`. Ama `app.js` yalnız
+> Express uygulamasını export eder; pm2'nin koştuğu giriş noktaları
+> `dist/server.js` ve `dist/workers/run-worker.js`. **`run-worker.js` hiç
+> üretilmemiş olsa bile bu kapı YEŞİLDİ** — ve `/health`in worker OR mantığı
+> sessizliği tamamlıyordu."*
+
+Çözümün inceliği de yazılı: beyaz-liste `package.json`ın `start:*`
+satırlarından **türetilir** — *"buraya elle yazılsaydı kapı kendi kurulumunu
+ölçerdi"*.
+
+**Sınandı:** MD1 (artefakt doğrulayıcı bozulur) · MD2 (beyaz-liste kaynaktan
+türetilmez olur) → 🔴🔴
+
+### ② PK-gorsel-12 · boş-durum reçetesi — kardeşin KÖR NOKTASI
+Kapı 2026-08-22'de inmiş ve kardeşiyle farkını başlığında yazıyor:
+`bos_durum_altin_standart_guard` adayları **sembol adından** keşfediyor
+(`emptyState`); bu nöbet ise **`.isEmpty` dalının İÇİNE** çizilenleri
+yakalıyor. Bugün: 617 dosya · 242 dal · 31 çizen · 15 bilinen kaçış **adıyla
+ve sayıyla** tabanda.
+
+**Sınandı:** MB1 (gerçek bir kaçış kaydı silinir) · MB2 (tarama deseni
+kırılır → VAKUM) → 🔴🔴
+
+### ③ PK-teknik-15 · PARK-READER, ve reçetesi yazıldı
+Kalemin kabul ölçütü **fiziksel bir okuma** istiyor: FPS sayacı açık, üç
+sahnede 60'ar saniye, min fps + hitch ms/s. Ekrandaki HUD'u izleyip sayı
+okumak programatik olarak yapılamaz.
+
+**Alet tarafı hazır** — `hitch_olcum_guard` yeşil: *"HUD hitch+taban'ı
+hesaplıyor VE basıyor"*. Eksik olan **alet değil, EL**.
+
+> **REÇETE:** (1) telefonda build **322** kurulu · (2) Ayarlar → Graphics →
+> FPS sayacı **AÇ** · (3) üç sahnede 60'ar saniye tut: **LFA oyun · Terminal ·
+> Activity** · (4) her sahnede HUD'un bastığı **min fps** ve **hitch ms/s**
+> değerlerini not al · (5) bana üç satır olarak söyle.
+
+### ④ 🔴 MUTASYON KUSURU BUGÜN YEDİNCİ KEZ
+MB1'de tabanın **ilk satırını** değiştirdim — o bir **yorum başlığıydı**,
+kaçış listesi bozulmadı. Doğru mutasyon **gerçek bir kayıt** sildi.
+
+### ⑤ SAYILAR
+* iOS nöbeti **168 · KIRMIZI 0** · plan kapıları **8/8**
+* defter **10.620 kayıt · 233 hüküm · YETİM 0**
+* oyuncu koduna dokunulmadı → build borcu YOK
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **İKİ SÖZLÜK: sattığın şeye "yalnız kazanılır" diyemezsin**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
