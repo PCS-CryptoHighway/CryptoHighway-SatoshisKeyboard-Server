@@ -4,6 +4,52 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (14) · Kendi kararım beni adımla bekliyordu
+
+### Bugün bir şeyi ikinci kez değiştirmeye kalkıştım
+Oyunun açılış karuselinde şu cümle var: *"Abonelik tırmanışı hızlandırır —
+envanter ve LFA buff seviyeleri ilk günden. İsteğe bağlı, daima. Antrenman
+sonsuza dek ücretsiz."*
+
+Listedeki bir kalem bu cümleyi *"hız satılıyor"* diye şikâyet ediyordu. Ben de
+bakmaya gittim. **Ama aynı cümle bugün sabah zaten hükme bağlanmıştı** ve
+gerekçe bekçinin içine yazılmıştı:
+
+> *"O kural YOKTUR — kayıtlı olan bunun tersidir: sıralama satılamaz, ama P1X
+> kazanma hızı ve forge satın alınabilir."*
+> Ve altında: *"Bu bir unutma değil bir KARAR; burada yazılıdır ki bir dahaki
+> tur yeniden denemesin."*
+
+O "dahaki tur" bendim. Daha önce aynı yanlış varsayımla VIP'in **doğru olan**
+bir cümlesini zayıflatmışım, sen itiraz etmişsin, geri alınmış. Bugün not
+orada durduğu için ikinci kez yapmadım.
+
+### Ama kalemin ikinci itirazını ciddiye aldım
+Şunu diyordu: *"Bir önceki kart 'kolaylaşmayacak' diyor, sonraki kart
+hızlanma satıyor — çelişki."*
+
+Baktım, çelişki yok — ve sebebi cümlenin **kendi içinde**: iki kart farklı
+şeyden söz ediyor. Biri **antrenmandan** ("kolaylaşmayacak, sen
+keskinleşeceksin"), öteki **ekonomiden**. Ve ikinci kart kendi son cümlesinde
+zaten *"Antrenman sonsuza dek ücretsiz"* diyor. Yani satılan şey, tam olarak
+ilk kartın konusu **değil**.
+
+Cevabı da not ettim — üçüncü bir kalem aynı şeyi isterse gerekçe hazır.
+
+### Ve incelemeyi ilgilendiren eski bir tuzak
+Satın alma ekranında bir zamanlar üç ayrı pencere aynı yere bağlıymış. SwiftUI
+böyle durumda **ikincisini sessizce düşürüyor** — hata yok, log yok, ekran hiç
+açılmıyor. Düşenler de **Kullanım Şartları ve Gizlilik** ekranlarıymış; yani
+Apple incelemecisi paywall'da tam o iki düğmeye basacak ve hiçbir şey
+olmayacaktı. Ağustos'ta kapatılmış; ben sınadım, dört bozmada da yakaladı.
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+* taban FPS okuması (`0d`)
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 244 kayıt*
+
 ## 2026-09-08 (13) · Reklamı sonuna kadar izleyen oyuncu, taç görüp eli boş kalıyordu
 
 ### Bugünkü en pahalı bulgu bu

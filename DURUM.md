@@ -32,6 +32,62 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **MÜHÜRLÜ KARAR BENİ ADIYLA BEKLİYORDU**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · taban FPS okuması (`0d`)
+
+Kapanan: `PK-teknik-03` · `PK-dil-15` · `PK-gorsel-04` — **reddedilen:** `PK-doktrin-06`
+
+### ① 🔴 PK-doktrin-06 · aynı cümle, ikinci kalem kimliği
+Kalem karuseldeki *"Abonelik tırmanışı hızlandırır"* cümlesini değiştirmek
+istedi. **Aynı cümle bugün zaten hükme bağlanmıştı** (PK-ekonomi-10) ve
+gerekçe nöbetin içinde yazılıydı:
+
+> *"O KURAL YOKTUR — kayıtlı olan bunun TERSİDİR: sıralama SATILAMAZ (kanun) ·
+> P1X kazanma hızı ve forge SATIN ALINABİLİR."*
+> …ve: *"Bu bir unutma değil bir KARAR; burada yazılıdır ki bir dahaki tur
+> yeniden denemesin."*
+
+**Ben o dahaki turum.** Aynı yanlış öncüyle VIP'in doğru cümlesi bir kez
+zayıflatılmış, Reader itiraz etmiş, geri alınmıştı.
+
+**Ama kalemin İKİNCİ argümanı ayrıdır ve ayrıca cevaplandı:** *"ilk ekran
+hızlanma satıyor, önceki kart 'kolaylaşmayacak' diyor."* İki kart **aynı
+nesneden söz etmiyor** — kart 2 ANTRENMANI, kart 3 EKONOMİ TIRMANIŞINI
+anlatıyor. Uzlaşma kart 3'ün kendi son cümlesinde: *"Antrenman sonsuza dek
+ücretsiz."* Kalem fiilde durup üçüncü cümleyi okumuyor.
+
+Kayıt bu kimlikle **genişletildi** — üçüncü bir kalem gelirse gerekçe hazır.
+
+### ② PK-teknik-03 · üç sheet, tek yuva
+`PurchaseScreen`de üç `.sheet(isPresented:)` zincirlenmişti ve SwiftUI
+ikincisini **sessizce düşürüyordu** — düşenler Apple 3.1.2'nin zorunlu
+tuttuğu **Terms ve Privacy** yüzeyleriydi. Bugün tek `.sheet(item:)`.
+
+**Sınandı:** MS1 · MS2 (çok satırlı — nöbetin ilk taslağının kaçırdığı biçim)
+· MS3 (`.fullScreenCover` de bir yuvadır) 🔴🔴🔴 · MS4' analizör kırılınca
+**self-test 7 vakayla** "gerçek tarama SONUCU GEÇERSİZ" bastı.
+
+### ③ İki kalem daha bayat
+* **PK-dil-15** — `founder.claimCta` bugün "GET GENESIS" / "GENESIS'İ AL".
+  Bir satın alma butonu artık "claim" demiyor.
+* **PK-gorsel-04** — deneme satırı **dört kademenin dördünde de** çiziliyor;
+  süre StoreKit döneminden türetiliyor, elle "7" yazılmıyor.
+
+### ④ 🔴 BUGÜN 15. MUTASYON KUSURU — VE BİR TUR TAMAMEN BOŞA GİTTİ
+MS4'te `\.sheet` dizesini değiştirdim; o **yorumda** geçiyordu. Ve o turun
+tamamı geçersizdi: nöbetin yolunu `tools/i18n/` sandım, gerçeği
+`tools/numbers/` — dosya bulunamayınca dört mutasyon da "çıkış 2" verdi.
+**Hiçbiri kanıt değildi.**
+
+### ⑤ SAYILAR
+* iOS nöbeti **182 · KIRMIZI 0** · plan kapıları **8/8**
+* defter **10.753 kayıt · 244 hüküm · YETİM 0**
+* oyuncu koduna dokunulmadı → build borcu YOK (**324** ayakta)
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **REKLAM İZLEYEN OYUNCU TAÇ GÖRÜYOR, HİÇBİR ŞEY ALMIYORDU**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
