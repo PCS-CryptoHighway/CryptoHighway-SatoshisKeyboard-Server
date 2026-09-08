@@ -53,6 +53,8 @@ HIZLI=(
   tools/plan/sirada_test.py
   tools/plan/bes_yasa_matrisi.py
   tools/plan/kablo_iddiasi_kapisi.py
+  tools/plan/anayasa_bant_kapisi.py
+  tools/plan/envanter_hijyen_kapisi.py
 )
 # YAVAŞ — yalnız `--tam` ile. Muafiyet ADIYLA yazılı, sessiz değil.
 YAVAS=(

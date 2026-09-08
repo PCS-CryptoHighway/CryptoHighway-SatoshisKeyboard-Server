@@ -1,0 +1,15 @@
+{
+  "_": "ENVANTER HİJYEN MANDALI — indeks:0.17 (kova hijyeni) + 0.6 (route damgası)",
+  "_olcum": "2026-09-08 · ilk ölçüm · autenticity-envanter-2026-08-16.json",
+  "_kural": "yanlış-yerleşme yalnız DÜŞER · route damgası yalnız ARTAR · gövde sabit",
+  "_not": "Kaynak JSON'a YAZILMAZ (kaynak TARİHTİR). Bu taban ilerlemenin geri gitmediğini tutar.",
+
+  "govde_ACIK": 471,
+  "govde_READER": 206,
+  "govde_BLOKLU": 154,
+  "govde_kapaliKalemler": 135,
+
+  "_44": "Kalemin kendi metni '44 CLOSED verdict' diyordu; ÖLÇÜM onu DOĞRULADI. Benim ilk göz kararım 46'ydı (READER kovasındaki CLOSED'ları da saymıştım) — sayı gözle değil kapıyla kondu.",
+  "acik_yanlis_yerlesmis": 44,
+  "acik_route_damgali": 0
+}

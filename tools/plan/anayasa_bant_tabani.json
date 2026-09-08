@@ -1,0 +1,10 @@
+{
+  "_": "ANAYASA BANT MANDALI — GERÇEK kapı sayısı. Yalnız YÜKSELİR.",
+  "_olcum": "2026-09-08 · indeks:0.2 + 0.4 · ilk ölçüm",
+  "_uyari": "'YOK (planlı: X)' değeri kapı SAYILMAZ; denetlenemez kural paydada DEĞİL.",
+  "0.2-teknik": 123,
+  "0.4-dil-gorsel-skill": 67,
+  "_payda": "Payda = denetlenebilir kural sayısı. Kayarsa yüzde karşılaştırılamaz olur (mutasyon MA3d).",
+  "0.2-teknik__payda": 617,
+  "0.4-dil-gorsel-skill__payda": 553
+}
