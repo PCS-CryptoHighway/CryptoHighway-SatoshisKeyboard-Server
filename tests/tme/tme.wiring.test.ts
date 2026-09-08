@@ -608,3 +608,33 @@ describe('kablo — TME_ENABLED kapalıyken SIFIR SATIR', () => {
     expect(await prisma.tmeSealGrant.count({ where: { userId: { in: [u1, u2, u3] } } })).toBe(0);
   });
 });
+
+// ═══════════════════════════════════════════════════════════════════════
+// ATTACK ROTASI — TÜRETİLİR, ELLE YAZILMAZ (indeks:5.1 · R6 T-serisi)
+//
+// Eskiden `ctaRoute` sabit `'terminal'`di ve yanındaki yorum kendi kuralını
+// yazıyordu: *"çağrı noktaları artarsa bu satır ONLARA GÖRE dallanır — sabit
+// kalırsa sessizce yanlışa döner."* Noktalar 2 → 4 oldu, satır dallanmadı.
+// Kural artık HESAPLANIYOR; bu blok hesabın kendisini pinler.
+// ═══════════════════════════════════════════════════════════════════════
+describe('ATTACK rotası — hareket metriğinden türetilir', () => {
+  it('her MOVEMENT metriğinin bir kapısı vardır', () => {
+    for (const metrik of tmeService.TME_MOVEMENT_METRICS) {
+      expect(tmeService.TME_METRIC_ROUTE[metrik]).toBeDefined();
+      expect(tmeService.TME_CTA_ROUTES).toContain(tmeService.TME_METRIC_ROUTE[metrik]);
+    }
+  });
+
+  it('rota, DOKTRİN ZİNCİRİNİN ilk halkasının kapısıdır', () => {
+    // Zincir: LFA(ItemTerminal(CryptoMarket)) — ilk halka ODAK.
+    expect(tmeService.TME_MOVEMENT_METRICS[0]).toBe('OMEGATSU_COMPLETE');
+    expect(tmeService.tmeCtaRoute()).toBe(tmeService.TME_METRIC_ROUTE[tmeService.TME_MOVEMENT_METRICS[0]]);
+    expect(tmeService.tmeCtaRoute()).toBe('lfa');
+  });
+
+  it('LFA gerçekten hareket SAYIYOR — rota boş bir kapıya bakmıyor', () => {
+    // Var olmak anlamlı olmak değildir: rota ancak o metrik SAYILIYORSA
+    // dürüsttür ([[feedback_var_olmak_anlamli_degil]]).
+    expect(tmeService.TME_MOVEMENT_METRICS).toContain('OMEGATSU_COMPLETE');
+  });
+});

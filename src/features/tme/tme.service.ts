@@ -2,9 +2,18 @@
  * TRUE MIND (TME) — FAZ 1a-i servisi (şema + servis + testler; KABLO YOK).
  *
  * Tasarım kaynağı: `CryptoHighwayIOS/Doctrine/TME_STREAK_DESIGN_V3.md`.
- * Bu dosya HİÇBİR çağrı noktasına bağlı değildir: `tickTme` henüz hiçbir
- * yerden çağrılmaz, route mount edilmez, cron kayıtlı değildir (FAZ 1a-ii).
- * Canlı davranış değişimi: SIFIR.
+ *
+ * 🔴 BAŞLIK BİR COMMIT DEĞİL ÜÇ FAZ ESKİYDİ (2026-09-08 ölçümü). Eski metin
+ * *"`tickTme` hiçbir yerden çağrılmaz, route mount edilmez, cron kayıtlı
+ * değildir, canlı davranış değişimi SIFIR"* diyordu. Bugün ÜÇÜ DE YANLIŞ:
+ *  - `tickTme` DÖRT yerden çağrılıyor (`lfa.socket.ts:237` OMEGATSU_COMPLETE ·
+ *    `market.deployment.service.ts:423` TRADE_COMPLETE · `activeMission.
+ *    service.ts:553` ve `:1008` POSITION_CLOSE),
+ *  - route MOUNT EDİLMİŞ (`app.ts:247` → `/tme`),
+ *  - cron KAYITLI (`jobs/scheduler.ts:21` → `processTmeRoll`).
+ * Yalan söyleyen bir başlık, okuyanı ölçüm yapmadan karar vermeye çağırır
+ * ([[feedback_yorum_kodu_taklit_eder]]). Servis CANLIDIR; davranış kapısı
+ * artık dosyanın kablosuzluğu değil `TME_ENABLED` bayrağıdır.
  *
  * DEĞİŞMEZLER (belge §0.3 — hiçbiri sulandırılmadı):
  *  - Taban 1: streakDays / willDays / mindScore / league / peakLeague asla 0.
@@ -105,6 +114,43 @@ export const TME_MOVEMENT_METRICS = [
   'POSITION_CLOSE',
 ] as const;
 export type TmeMetric = (typeof TME_MOVEMENT_METRICS)[number];
+
+/**
+ * ATTACK butonunun tanınan varış noktaları. iOS `TrueMindCard.attackButonu`
+ * BU İKİSİNİ bilir; bilmediği bir değerde hiçbir şey yapmaz (dürüst sessizlik,
+ * uydurma varış değil). Buraya değer eklemek iOS'a da eklemeden CANLI BİR ÖLÜ
+ * BUTON üretir — nöbet `tme_cta_rotasi_guard.py` bunu iki depoda birden sınar.
+ */
+export const TME_CTA_ROUTES = ['lfa', 'terminal'] as const;
+export type TmeCtaRoute = (typeof TME_CTA_ROUTES)[number];
+
+/**
+ * HER hareket metriğinin KAPISI — oyuncunun o hareketi ÜRETTİĞİ ekran.
+ *
+ * `Record<TmeMetric, …>` olması kasıtlıdır: `TME_MOVEMENT_METRICS`e yeni bir
+ * metrik girerse bu tablo DERLENMEZ ve rota kararı vermek ZORUNLU olur. Eski
+ * hâlde karar bir YORUMDA duruyordu ve yorum sessizce bayatladı.
+ */
+export const TME_METRIC_ROUTE: Record<TmeMetric, TmeCtaRoute> = {
+  OMEGATSU_COMPLETE: 'lfa',
+  TRADE_COMPLETE: 'terminal',
+  POSITION_CLOSE: 'terminal',
+};
+
+/**
+ * ATTACK'in rotası — ELLE YAZILMAZ, sayılan İLK metriğin kapısından TÜRETİLİR.
+ *
+ * `TME_MOVEMENT_METRICS` DOKTRİN ZİNCİRİ SIRASINDADIR: `LFA(ItemTerminal(
+ * CryptoMarket))`. Zincirin ilk halkası odaktır, sonuncusu ticaret. Bu yüzden
+ * "hareket üret" diyen tek CTA, oyuncuyu önce ODAĞA gönderir — ve o kapı
+ * SERMAYESİZ, KARŞI TARAFSIZ, HER AN açıktır; ticaret üçünü de ister.
+ *
+ * Metrik listesinden LFA düşerse rota kendiliğinden `terminal`e iner. Kural
+ * artık hatırlanmıyor, HESAPLANIYOR ([[feedback_hatirlamak_mekanizma_degil]]).
+ */
+export function tmeCtaRoute(): TmeCtaRoute {
+  return TME_METRIC_ROUTE[TME_MOVEMENT_METRICS[0]];
+}
 
 /**
  * Pozisyon kapanışında rep guard'ı `source` üzerinden DEĞİL, ÜRETİLEN
@@ -1017,12 +1063,18 @@ export interface TmeHome {
   /**
    * ATTACK butonunun VARIŞ NOKTASI — belge §8: *"rotasını sunucu verir"*.
    *
-   * 🔴 VE ROTA `lfa` DEĞİL: TME hareketi `tickTme`'nin çağrıldığı yerden gelir
-   * ve o iki nokta TİCARETTİR (`TRADE_COMPLETE` · `POSITION_CLOSE`). Oyuncuyu
-   * LFA'ya göndermek, "hareket üret" derken hareket üretmeyen bir ekrana
-   * göndermek olurdu — soru cevaplanamaz hâle gelirdi.
+   * 🔴 ESKİ YORUM KENDİ KEHANETİNİ GERÇEKLEŞTİRDİ. Şöyle yazıyordu: *"rota
+   * `lfa` DEĞİL, çünkü `tickTme` YALNIZ iki yerden çağrılıyor ve o iki nokta
+   * TİCARETTİR… çağrı noktaları artarsa bu satır ONLARA GÖRE dallanır —
+   * sabit kalırsa sessizce yanlışa döner."* Çağrı noktaları arttı (2 → 4) ve
+   * `OMEGATSU_COMPLETE` `TME_MOVEMENT_METRICS`in İLK üyesi; satır sabit kaldı.
+   * Yani kart, hareketin ÜRETİLDİĞİ üç kapıdan yalnız sonuncusunu gösteriyor
+   * ve doktrinin İLK halkasını (odak) hiç anmıyordu.
+   *
+   * Rota artık `tmeCtaRoute()` ile TÜRETİLİR; bu yorum bir karar taşımaz,
+   * yalnız kararın nerede HESAPLANDIĞINI söyler.
    */
-  ctaRoute: 'terminal';
+  ctaRoute: TmeCtaRoute;
   ctaLabel: 'ATTACK';
   namingLine: string | null;
   evidence: { presenceDays: number; vigilDays: number; seasonTier: number };
@@ -1174,7 +1226,7 @@ function emptyHome(now: Date): TmeHome {
     debt: { amount: 0, tier: 'CLEAR', daysToClearAtPace: null },
     forecast: { days: 7, score: 1, league: 1, delta: 0 },
     askLine: ASK_LINES.plan({ debt: 0, remaining: 0 }),
-    ctaRoute: 'terminal' as const,
+    ctaRoute: tmeCtaRoute(),
     ctaLabel: 'ATTACK' as const,
     askKind: 'plan',
     namingLine: null,
@@ -1368,14 +1420,11 @@ export async function getTmeHome(userId: string, now: Date = new Date()): Promis
     forecast: forecastFrom(s, new Date(dayKey.getTime() + DAY_MS), 7),
     askLine: ASK_LINES[askKind]({ debt: s.debt, remaining }),
     askKind,
-    // 🔴 Rota SABİT `terminal` ve bu bir basitleştirme değil bir ÖLÇÜM sonucu:
-    // `tickTme` YALNIZ iki yerden çağrılıyor — `TRADE_COMPLETE` (marketplace)
-    // ve `POSITION_CLOSE` (leverage). Yani TME hareketi TİCARETTİR. Oyuncuyu
-    // LFA'ya göndermek, "hareket üret" derken hareket ÜRETMEYEN bir ekrana
-    // göndermek olurdu ve askLine'ın sorusu cevaplanamaz kalırdı.
-    // Çağrı noktaları artarsa bu satır ONLARA GÖRE dallanır — sabit kalırsa
-    // sessizce yanlışa döner.
-    ctaRoute: 'terminal' as const,
+    // Rota TÜRETİLİR: `tmeCtaRoute()` sayılan İLK metriğin kapısını verir.
+    // Eskiden burada sabit `'terminal'` vardı ve yanındaki yorum "çağrı
+    // noktaları artarsa bu satır ONLARA GÖRE dallanır" diyordu; noktalar arttı,
+    // satır dallanmadı. Bir kuralı yorumda tutmak onu korumaz.
+    ctaRoute: tmeCtaRoute(),
     ctaLabel: 'ATTACK' as const,
     namingLine,
     evidence,
