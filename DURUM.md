@@ -32,6 +32,82 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **İKİ CANLI KUSUR OYUNCUNUN GÖZÜNDE — biri kayıt anında, biri PARA anında**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · taban FPS okuması (`0d`)
+
+Kapanan: `PK-compliance-05` · `PK-compliance-34` · `PK-teknik-20`
+**build 323** telefonda + TestFlight (ASC durumu **VALID**, yerel iddia değil)
+
+### ① PK-compliance-05 · izin diyaloğu KAYIT AKIŞINDA patlıyordu
+`StartView`, `completeSignupFlow()`in **hemen ardından** — iki dalda da (OAuth ·
+e-posta) — sistem izin diyaloğunu açıyordu. Oyuncu oyunu **hiç görmeden**,
+primer yok, bağlam yok.
+
+🔴 **Yasa zaten yazılıydı, KAPSAM dardı.** Kardeş nöbetin kendi başlığı:
+
+> *"iOS bu diyaloğu kurulum başına BİR KEZ gösterir: bağlamsız patlayan istek
+> reddedilirse kanal KALICI kapanır ve tek dönüş yolu iOS Ayarlar'dır. 'Sonra
+> tekrar sorarız' diye bir şey yoktur."*
+
+Ama o nöbet **yalnız `NotificationsSettingsView`e** bakıyordu. ⇒ **YASA 8**:
+tüm ağaç (617 .swift), izin isteğine ulaşan her yol **gerekçesiyle**
+beyaz-listede; ölü muafiyet de ihlal.
+
+**Mimari zaten doğruymuş** — iki meşru yol (Ayarlar toggle→primer · streak
+ön-kartı) dokunulmadan kaldı; üçüncüsü çıplaktı, o söküldü.
+
+**Sınandı:** MI1 (bugün sökülen **gerçek kusur** geri konur) · MI2 · MI3 · MI4
+(vakum) → 🔴🔴🔴🔴 · **kontrol numunesi 🟢** (nöbet, alarm değil)
+
+### ② PK-compliance-34 · PARA ANINDA çevrilmemiş onay
+`Trade.swift` teklif **KABUL** sheet'ini **parantezsiz** trailing-closure ile
+çağırıyordu: `text:` **hiç yoktu** ⇒ varsayılan cümle. O cümle **iki tabloda
+da yoktu.** Türk oyuncu, geri dönüşü olmayan bir para anında, **ham İngilizce**
+görüyordu.
+
+Sunucu ölçüldü: `transferUserItem(→ bidder)` + `transferOneToOneFunds(bidder
+RESERVED → seller)` — **item gidiyor, P1X geliyor**; cümle ikisini de anmıyordu.
+İkizi (reddetme) de ham dizeydi, oysa iki kardeşi *"Tuttuğu P1X sana geri
+döner"* diyordu.
+
+⇒ **Varsayılan söküldü**: unutmak artık çalışma-zamanı sızıntısı değil
+**derleme hatası**. İki yeni anahtar para sonucunu **adıyla** söylüyor.
+
+### ③ 🔴 DÖRDÜNCÜ ÇAĞRI YERİNİ **DERLEYİCİ** BULDU, BEN DEĞİL
+`AcceptOrRejectSheet(` deseni **parantezsiz** çağrıyı kaçırır. Üç çağrı yeri
+buldum; dördüncüsü build kırmızısı olarak geldi. Nöbetin de aynı körlüğü
+vardı — kapatıldı (MT8 🔴).
+
+Ve **MT6 ilk turda kaçtı, suçlu NÖBETTİ**: `purseLine` sembolünün *varlığına*
+bakıyordu; bildirimi bırakıp **çizimi** silince yeşil kaldı. Artık kullanım
+sayılıyor.
+
+### ④ PK-teknik-20 bayat — ama bir kusur daha doğurdu
+`offscreen_census` zaten bu kalem için yazılmış (BUYUK 77 · KUCUK 126 ·
+BELIRSIZ 0). **Ama** ölçülemeyen kalem uyarısı cümlenin *sonundaydı* ve
+`nobetler.sh` satırı 46 karakterde kırpıyor — *"N kalem ÖLÇÜLEMEDİ"* 180
+nöbetlik listede yarıda kesiliyordu. Uyarı öne alındı.
+
+**Sınandı:** MP1 (mandal 77→78) · MP2 (zincir geriye yürüyüşü) · MP3 (hüküm
+boğazı) 🔴 · MP4 elle yükseltilen taban **kendiliğinden geri iniyor** ·
+kontrol (44pt ikona gölge) 🟢
+
+### ⑤ 🔴 MUTASYON KUSURU BUGÜN SEKİZİNCİ KEZ
+MP3'ün ilk hâli nöbetin **hiç iddia etmediği** bir kuralı sınadı. Nöbet
+BELIRSIZ=1'de *"TEMİZ"* demiyor, *"ÖLÇÜLEMEDİ"* diyor. **Yasa doğruydu,
+iddiam yanlıştı.**
+
+### ⑥ SAYILAR
+* iOS nöbeti **180 · KIRMIZI 0** (DURUM'daki 168 bayattı — diskte 180 var,
+  180'i de koşuyor) · plan kapıları **8/8**
+* defter **10.620 kayıt · 236 hüküm · YETİM 0**
+* strings_doctor **C4 taban 723→722** (yetim cümle-anahtar silindi)
+* **build 323** telefonda + ASC **VALID** · build borcu YOK
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **ÜÇ KALEM BAYAT · biri READER'IN ELİNDE, reçetesiyle**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

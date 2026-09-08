@@ -4,6 +4,64 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (12) · Oyuncu, parasını verirken İngilizce bir cümle okuyordu
+
+### Bugün iki gerçek kusur buldum. İkisi de oyuncunun gözünde.
+
+**① Bildirim izni, oyun daha başlamadan soruluyordu.**
+Hesap açılır açılmaz — daha oyunu görmeden — telefon o mavi kutuyu çıkarıyordu:
+*"CryptoHighway size bildirim göndermek istiyor."* Hiçbir açıklama yok, hiçbir
+bağlam yok.
+
+Bunun bedeli tek seferliktir: iPhone bu kutuyu **kurulum başına bir kez**
+gösterir. Oyuncu "İzin Verme" derse **kanal kalıcı kapanır** ve geri dönüşü
+yalnız iOS Ayarlar'dan geçer. Yani hiç oynamamış bir insana sorup "hayır"
+almak, o oyuncuyu geri çağırma hakkını **temelli** kaybetmek demek.
+
+Kuralı zaten yazmışız — ama bekçi **tek bir dosyaya** bakıyordu, kusur ise
+başka dosyadaydı. Şimdi bekçi **tüm oyuna** bakıyor: izin isteyen her yol
+gerekçesiyle listede olmak zorunda.
+
+İyi haber: sistem zaten doğru kurulmuş. Ayarlar'daki düğme ve "GUARD THE
+STREAK" kartı **önce açıklıyor, sonra soruyor**. Sadece kayıt anındaki çıplak
+soru vardı; o söküldü.
+
+**② Ve asıl olan bu: para anında yabancı dil.**
+Birinin senin item'ına verdiği teklifi **kabul** ederken çıkan onay ekranı
+Türkçe değildi. Ekranda şu yazıyordu: *"Do you want to accept this request?"*
+
+Üstelik bu cümle o kadar sahipsizdi ki **çeviri listelerinin hiçbirinde
+yoktu** — yani bir çeviri hatası bile değil, hiç yazılmamış bir cümle.
+
+Ve söylemediği şey daha kötü: **kabul ettiğin an item gidiyor, P1X geliyor,
+geri dönüşü yok.** Sunucuyu açıp baktım, aynen böyle. Cümle bunların hiçbirini
+söylemiyordu.
+
+Şimdi ikisi de Türkçe ve **ne olacağını söylüyor**:
+> *"Bu teklifi kabul etmek istiyor musun? Item teklif sahibine gider, P1X'i
+> sana gelir."*
+
+### Bu kusuru ben bulamadım — derleyici buldu
+Aramamı yaptım, üç yer buldum, düzelttim. Dördüncüsü **arama biçimimin kör
+noktasındaydı** (parantezsiz bir çağrı). Ama düzeltmeyi yaparken varsayılan
+metni **tamamen kaldırdım** — yani artık cümleyi yazmayı unutan kod **derlenmez
+bile**. Build kırmızı yandı ve kusur öyle ortaya çıktı.
+
+Bu, aklımda tutmakla çözülecek bir şey değildi; **derleyiciye çivilemek**
+çözdü.
+
+### Telefonunda ne var
+**Build 323** kurulu ve TestFlight'a çıktı. Apple'a sorup doğruladım —
+"yüklendi" demek yetmiyor, listede **VALID** görünüyor.
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+* taban FPS okuması (`0d`) — build 323'te de yapılabilir, 5 adım bir önceki
+  notta
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 236 kayıt*
+
 ## 2026-09-08 (11) · Sende yeni bir kalem var: telefonun elinde 3 dakika
 
 ### Önce iki eski kusur — ikisi de zaten kapanmış
