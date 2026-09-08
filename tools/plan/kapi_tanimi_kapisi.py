@@ -76,11 +76,83 @@ def kapili_anayasa(k) -> bool:
     return bool(m) and not m.upper().startswith("YOK") and "KAPI YOK" not in m.upper()
 
 
+#: Beyanın "KISMEN" dediği hâl — tam kapı DEĞİL, kapısız da değil.
+KISMI_BEYAN = re.compile(r"\bKISMEN\b", re.I)
+#: Ölçümün "kapı var ama kuralı tutmuyor / adres yok" dediği hâl.
+KISMI_HUKUM = {"KAPI-ZAYIF", "KAPI-BEYAN-ADRESSIZ"}
+
+
+def capalar(kural) -> set:
+    """Kuralın metninde sınanabilir çapa (backtick'li sembol) var mı.
+
+    `KAPI-OLCULEMEDI` muafiyetinin TEK ölçütü budur: çapası olmayan bir kural
+    metin yöntemiyle sınanamaz. Çapası olan bir kural sınanabilir — ve
+    "ölçülemedi" damgası orada bir mazeret değil bir AKLAMA olurdu.
+    """
+    out = set()
+    for alan in ("kural", "ihlalNasilGorunur", "kapsam"):
+        for m in re.finditer(r"`([^`]{3,60})`", kural.get(alan) or ""):
+            out.add(m.group(1))
+    return out
+
+
 def celiskiler(kurallar, sonuclar):
+    """İki defter aynı kural için ZIT şey mi söylüyor.
+
+    🔴 2026-09-08 — KISMİ↔KISMİ UZLAŞMASI EKLENDİ (indeks:0.3 örneklemi).
+    `surec`+`doktrin` sınıfları ilk kez örneklendiğinde 20 "çelişki" doğdu;
+    8'i GERÇEK değildi: beyan *"KISMEN — p1x-never-sold.test.ts YALNIZ
+    P1X'i kapıyor"* diyor, ölçüm *"dosya var ama kuralın çapasını
+    taşımıyor"* diyor. İkisi AYNI ŞEYİ söylüyor; çelişki, KISMEN'i tam kapı
+    sayan İKİLİ karşılaştırmanın artefaktıydı.
+
+    ⚠ SINIR AÇIKÇA YAZILIYOR — bu kural kaçak yolu DEĞİLDİR ve yalnız
+    'ikisi de KISMİ' çiftini uzlaştırır:
+      · beyan TAM kapı  ↔ ölçüm KAPI-YOK   → ÇELİŞKİ KALIR
+      · beyan YOK       ↔ ölçüm KAPI-VAR   → ÇELİŞKİ KALIR
+      · beyan KISMEN    ↔ ölçüm KAPI-VAR   → ÇELİŞKİ KALIR (kısmî kapı
+        tam kapı diye damgalanamaz)
+    """
     kid = {k.get("id"): k for k in kurallar}
-    return [s for s in sonuclar
-            if s.get("id") in kid
-            and (str(s.get("hukum")).upper() == "KAPI-VAR") != kapili_anayasa(kid[s["id"]])]
+    out, olculemeyen = [], []
+    for s in sonuclar:
+        if s.get("id") not in kid:
+            continue
+        k = kid[s["id"]]
+        hukum = str(s.get("hukum")).upper()
+        if hukum == "KAPI-OLCULEMEDI":
+            # Ölçülemeyen kayıt bir İDDİA taşımaz; iki defterin ZIT şey
+            # söylemesi için ikisinin de KONUŞMASI gerekir. Sessizlik çelişki
+            # değildir — ama görünmez de olamaz: sayısı aşağıda BASILIR.
+            #
+            # 🔴 VE BU BİR KAÇAK YOLU DEĞİLDİR: muafiyet ancak kuralın metninde
+            #    SINANABİLİR ÇAPA YOKSA geçerlidir. Çapası olan bir kuralı
+            #    "ölçülemedi" diye damgalamak, çelişkiyi aklamaktır — o kayıt
+            #    çelişki sayımına GERİ DÖNER.
+            if not capalar(k):
+                olculemeyen.append(s)
+                continue
+            out.append(s)
+            continue
+        if KISMI_BEYAN.search(k.get("mevcutKapi") or ""):
+            if hukum in KISMI_HUKUM:
+                continue  # ikisi de "kısmî" diyor — ZIT değil, AYNI
+            if hukum == "KAPI-VAR":
+                # 🔴 KISMÎ KAPI TAM DİYE DAMGALANAMAZ (2026-09-08 mutasyonu
+                #    MK2 ile bulundu). Bu delik benim eklediğim muafiyetten
+                #    ÖNCE de vardı: `kapili_anayasa()` "KISMEN"i tam kapı
+                #    sayıyordu, dolayısıyla KISMEN↔KAPI-VAR çifti hiç çelişki
+                #    üretmiyordu. Bugün böyle bir çift YOK (ölçüldü: 0) —
+                #    yani kapatmanın bedeli sıfır, açık bırakmanın bedeli
+                #    yarının SESSİZ TERFİSİ olurdu.
+                out.append(s)
+                continue
+        if (hukum == "KAPI-VAR") != kapili_anayasa(k):
+            out.append(s)
+    if olculemeyen:
+        print(f"   ⓘ ÇELİŞKİ SAYIMI DIŞI — ölçülemeyen kayıt: {len(olculemeyen)} "
+              "(kuralın metninde sınanabilir çapa yok; sessizlik çelişki değildir)")
+    return out
 
 
 def taban_oku() -> int:

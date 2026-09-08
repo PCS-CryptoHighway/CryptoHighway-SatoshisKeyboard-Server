@@ -173,7 +173,8 @@ def main():
         taban = json.loads(CIRCIR.read_text(encoding="utf-8"))
     if a.mandalla:
         kapili_simdi = sum(1 for k in isler if (k.get("kapi") or "").strip())
-        yeni = {"bag": max(taban.get("bag", 0), round(oran_bag, 4)),
+        yeni = {"bagliSayi": max(taban.get("bagliSayi", 0), bagli),
+                "bag": max(taban.get("bag", 0), round(oran_bag, 4)),
                 "denge": max(taban.get("denge", 0), round(oran_denge, 4)),
                 "satir": max(taban.get("satir", 0), len(kayitlar)),
                 "kapili": max(taban.get("kapili", 0), kapili_simdi),
@@ -183,9 +184,24 @@ def main():
               f"satır {yeni['satir']}")
         taban = yeni
     if taban:
-        if oran_bag < taban.get("bag", 0) - 1e-9:
-            hata.append(f"K4 BAĞ CIRCIRI: {oran_bag:.4f} < taban {taban['bag']:.4f} — "
-                        "kapsam DÜŞTÜ; bir kaynak indeksten koptu")
+        # 🔴 K4 KOPMAYI ÖLÇER, PAYDA BÜYÜMESİNİ DEĞİL (2026-09-08, indeks:0.3).
+        #    Kuralın kendi cümlesi "bir kaynak indeksten KOPTU" diyor — yani
+        #    bir RUPTUR dedektörü. Ama ölçtüğü şey ORANDI ve oran, indekse
+        #    bağlanması BEKLENMEYEN kayıtlar eklendiğinde de düşer.
+        #    Ölçüldü: `surec`+`doktrin` örneklemi (133 kayıt) girince bağlı
+        #    sayı 608'de SABİT kaldı, payda 5671 → 5801 büyüdü ve oran
+        #    0.1072 → 0.1048'e indi. Hiçbir kaynak kopmamıştı.
+        #    ⇒ MANDAL artık MUTLAK SAYIDA. Gerçek kopma (bağlı sayının
+        #      düşmesi) hâlâ kırmızı yanar; oran BASILIR ama tek başına
+        #      hüküm vermez — "nüfus büyüdü" ile "kaynak koptu" aynı şekle
+        #      sahip olamaz ([[feedback_vakum_basari]] tersinden).
+        if bagli < taban.get("bagliSayi", 0):
+            hata.append(f"K4 BAĞ CIRCIRI: indekse bağlı {bagli} < taban "
+                        f"{taban['bagliSayi']} — bir kaynak indeksten KOPTU")
+        elif oran_bag < taban.get("bag", 0) - 1e-9:
+            print(f"   ⓘ bağ ORANI düştü ({oran_bag:.4f} < {taban.get('bag', 0):.4f}) ama "
+                  f"bağlı SAYI korundu ({bagli} ≥ {taban.get('bagliSayi', 0)}) — "
+                  "payda büyüdü, kaynak kopmadı.")
         if len(kayitlar) < taban.get("satir", 0):
             hata.append(f"K3 SATIR CIRCIRI: {len(kayitlar)} < taban {taban['satir']} — "
                         "defterden kayıt DÜŞMÜŞ ('kaybolmadan' ihlali)")
