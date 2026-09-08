@@ -32,6 +32,82 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **ALTIN: NESNE ≠ EYLEM · ve YETKİ MATRİSİNDE 156→0**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`)
+
+Kapanan: `PK-gorsel-08` · `PK-gorsel-22` · `indeks:13.4` · `indeks:18.5` ·
+`indeks:18.7` — park: `indeks:17.1` (READER-EL)
+
+### ① 🔴 ASIL İŞ BİR KOD DEĞİŞİKLİĞİ DEĞİL, BİR YETKİ DÜZELTMESİYDİ
+`altin_yasasi_guard` 2026-08-22'de inmiş, 168 isabetin tamamını **elle**
+sınıflandırmış — ama 4 çapayı *"ŞÜPHELİ — HÜKÜM BEKLİYOR"* diye bırakıp
+**"Hüküm Reader'ındır"** yazmış.
+
+Yetki testi bunu **reddetti**: (1) Apple/Play hesabı mı? HAYIR (2) ekonomi/
+prod verisi mi? HAYIR (3) copy·ton·eşik·**KADRAJ**·adlandırma mı? **EVET**
+⇒ SKILL karar verir, Reader'ın **veto** hakkı vardır. Reader'a giden
+**dördüncü bir yol yoktur.**
+
+### ② HÜKÜM — NESNE ile EYLEM AYRILIR
+
+| ne | renk | neden |
+|---|---|---|
+| jeton · miktar · teslim onayı | **ALTIN kalır** | bir şeyin *resmi*, nasıl elde edildiği hakkında iddia değildir |
+| CTA dolgusu · "BEST RATE" · kart aksanı | **AMBER** | *"bu eylem ödüllendiricidir"* der — GEREK-2816'nın yasağı |
+
+`dailyWheel` **yeni bir karar bile değildi**: GEREK-2685 birebir *"amber'a
+inmeli"* diyordu — yazılı ama inmemiş bir kural.
+
+**Dokunulmayan:** Vault ambiyansı — dosyanın kendi satırı *"yapısal doktrin
+sızıntısı REVERT EDİLDİ"* diyor. Şüpheli çapa **4 → 1**.
+
+⚠ Ve bir **muafiyet sızması** düzeltildi: `GoldTierRow`un kendi kararı
+YOKTU; nöbetin gerekçesi **komşu bloğun** kararını ona da yaymıştı.
+
+### ③ indeks:18.5 · yetki matrisinde 156 → 0, ve sebebi ölçüm hatasıydı
+İlk ölçüm *"181 yazan ucun **156**'sı ne kimlik ne sınır taşıyor"* dedi.
+**Yanlış.** Koruma rota dosyalarında değil, `app.ts`te **global**:
+
+```
+app.use(networkShieldLimiter)      ← IP anahtarlı kaba kalkan
+app.use(authenticator)             ← BU SATIRDAN SONRASI kimlikli
+app.use(authenticatedUserLimiter)  ← ve kullanıcı-anahtarlı sınırlı
+```
+
+53 router zaten korunuyor; anlamlı soru yalnız **önce bağlanan 19** için var.
+İkinci ölçüm 8 "çıplak" uç saydı — tek tek bakınca **7'si korumalıydı**
+(satır içi `authenticator` · handler'da `401` · controller'da
+`X-Admin-Secret` · webhook'larda **FAIL-CLOSED** shared-secret).
+
+### ④ Ve tek gerçek istisna da BİR KARAR çıktı — bugün ALTINCI kez
+`/auth/check-username` sınırsız; altı kardeşinin hepsinde limiter var.
+Gerekçe **satırın hemen üstünde** yazılı:
+
+> *"gövdede e-posta YOK ⇒ e-posta anahtarlı sınır kimliği ayırt edemez;
+> IP'ye düşerdi ve 2026-08-05'te düzelttiğimiz NAT kilidini kayıt hunisine
+> geri koyardı. Ağ kalkanı bu ucu zaten kapsıyor."*
+
+⇒ **Kod değişmedi.** Süit o kararı **silmez, çiviler**: gerekçe kaybolursa
+ya da uç limiter kazanırsa (muafiyet ölür) test kırılır.
+
+### ⑤ NÖBETLER
+```
+altin_yasasi_guard  MG1-MG4 🔴 · KN13 ⚪   (jeton NESNE olarak altın kalır)
+yetki-oran-matrisi  MY1-MY5 🔴            (kimlik sökülür · SIRA bozulur ·
+                                           kalkan sökülür · gerekçe silinir ·
+                                           muafiyet ölür)
+```
+
+### ⑥ SAYILAR
+* iOS nöbeti **165 · KIRMIZI 0** · plan kapıları **7/7**
+* build **321** doğru sırayla (telefon → TestFlight)
+* defter **10.620 kayıt · 211 hüküm · YETİM 0**
+* anayasa kapı sicili **72**/3691
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **BİR SAYIYI DÖRT KEZ ÖLÇTÜM — ÜÇÜ YANLIŞTI**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

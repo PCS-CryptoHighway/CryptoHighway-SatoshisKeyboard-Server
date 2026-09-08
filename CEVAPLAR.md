@@ -4,6 +4,59 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (6) · Altın kime ait — ve bir aletin bana soru sorması
+
+### Oyunda ne değişti
+**Altın rengi artık yalnız kazanılanı işaretliyor.** Kural yazılıydı
+(*"kazanılan altın, satın alınan çeliktir"*) ama üç yerde çiğneniyordu:
+
+* günlük çark reklamının aksanı,
+* Gold paketi kartlarının aksanı,
+* **Gold satın alma butonunun dolgusu ve "BEST RATE" rozeti.**
+
+Bunlar artık **amber**. Ama **jetonun kendisi, miktar ve teslim onayı altın
+kaldı** — çünkü bir şeyin *resmi*, o şeyin **nasıl elde edildiği** hakkında
+bir iddia değildir. Ayrım şu: **nesne altın, eylem amber.**
+
+### Ve alet bana soru soruyordu — sormamalıydı
+Bu ayrımı ölçen nöbet Ağustos'ta yazılmış ve dört yeri *"karar bekliyor"*
+diye bırakıp **"hüküm Reader'ındır"** demiş. Yani sana soracaktı.
+
+Senin kendi kuralın bunu reddediyor: renk semantiği **kadraj** — SKILL karar
+verir, senin **veto** hakkın var. Sana giden dördüncü bir yol yok. Kararı
+verdim, gerekçesiyle yazdım; beğenmezsen tek kelimeyle geri alınır.
+
+**Dokunmadığım yer:** Gold satın alma ekranının altın ambiyansı. Orada senin
+verdiğin bir karar ve bir geri-alma geçmişi yazılı.
+
+### Sunucuda: "156 korumasız uç" diye bir şey yokmuş
+Bir kalem *"yetki + oran-sınırı matrisi"* diyordu. Ölçtüm, alet **"181 yazan
+ucun 156'sı korumasız"** dedi. Neredeyse öyle yazacaktım.
+
+Yanlıştı: koruma tek tek uçlarda değil, **girişte** duruyor — kimlik ve hız
+sınırı bütün trafiğe uygulanıyor. Geriye sadece girişten **önce** duran 19
+kapı kalıyor. Onları tek tek açtım: **8 şüpheliden 7'si korumalıydı**
+(kimisi satır içinde, kimisi denetleyicinin içinde, webhook'lar ise gizli
+anahtarla ve **anahtar yoksa hiç çalışmayacak** şekilde).
+
+### Kalan tek istisna da senin geçmişteki bir kararınmış
+`check-username` ucunda hız sınırı yok — ve **olmaması bilinçli**. Gerekçe
+kodun içinde yazılı: o uçta e-posta olmadığı için sınır **IP'ye** düşerdi ve
+Ağustos'ta düzelttiğimiz *"aynı Wi-Fi'dan bağlanan herkes birbirinin
+kotasını yiyor"* sorununu **kayıt ekranına geri koyardı**.
+
+**Bugün altıncı kez** böyle oldu: kusur sanılan şey, kayıtlı bir karar çıktı.
+Artık bir test o kararı **koruyor** — gerekçe silinirse kırılıyor.
+
+### Build
+**321 telefonunda** ve TestFlight'ta.
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 211 kayıt*
+
 ## 2026-09-08 (5) · Bir sayıyı dört kez ölçtüm; üçünde yanıldım
 
 ### Ne arıyordum
