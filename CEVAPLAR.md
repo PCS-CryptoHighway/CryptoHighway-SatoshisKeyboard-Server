@@ -4,6 +4,57 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (8) · Bir ismin yanlış vaadi bir turumu yedi
+
+### Beş yasa artık "çürütülebilir"
+Planın beş yasası var: **gerçek · kimlikli · canlı · dürüst · kusursuz.**
+Külliyatta onlarca yerde tekrarlanıyor. Ama hiçbir yerde şu yazmıyordu:
+**"bu yasayı ne yalanlar?"**
+
+Yalanlanamayan bir yasa, yasa değil **temennidir**. Artık her yasanın
+karşısında ① onu çürütecek gözlem ② o gözlemi üreten alet ③ o aletin
+sınandığı yer yazıyor. Beş yasaya **25 alet** bağlandı; hepsi diskte var ve
+çalışıyor.
+
+Sınırını da yazdım: bu **"korunuyor"** demek değil, **"korumasız değil"**
+demek. Ne kadar korunduğunu ancak her aletin kendi sınavı söyler.
+
+### Ve bir isim beni yanlış yere gönderdi
+Listede bir kalem vardı: *"LFA'nın bir ekranı hiçbir doktrin kuralında
+geçmiyor."* Ölçüm doğruydu — o ekranın **rota adı** hiçbir kuralda geçmiyor.
+
+Ama o rota, adının söylediği ekranı açmıyor. Adı *"LFACore ayarları"*, açtığı
+şey **LFA oyun ekranı** — ve o ekran kurallarda **geçiyor**.
+
+Yani ortada kapsam dışı bir ekran yoktu; **adı hedefini söylemeyen bir rota**
+vardı. Ve o isim, bu kalemi açan denetimi yanlış sonuca götürmüş.
+
+**Adı değiştirmedim** — "LFACore" senin sözlüğünde tanımlı bir terim, onu
+kırmak daha pahalı olurdu. Bunun yerine **eşlemeyi görünür yaptım**: hangi
+rota hangi ekranı açıyor, neden adı farklı — hepsi yazılı ve sayısı kilitli.
+Bir dahaki denetim rota adını aradığında, nereye gittiğini de orada bulacak.
+
+### İki kalem daha "zaten yapılmış" çıktı
+Biri silinmiş bir rota, biri mühürlenmiş bir ölü ekran — ikisi de Ağustos'ta
+kapatılmış. Yazmadım, **sınadım**.
+
+### Bir kalemi de park ettim ve sebebini yazdım
+*"Kostümsüz hâl gerçekten nötr mü?"* sorusunun cevabı bir **ekran görüntüsü
+karşılaştırması** gerektiriyor — kalemin kendi ölçütü öyle diyor. Görüntü
+olmadan vereceğim her cevap **tahmin** olurdu. Ölçülebilen yarısı zaten
+kapalıydı (çökme riski yok, nötr arka plan tasarlanmış).
+
+### Bugün beş kez kendi testim boşa çalıştı
+Ve beşinde de suçlu **test**ti, nöbet değil. Her seferinde *"bozma gerçekten
+uygulandı mı?"* diye sordum — sormasaydım **var olmayan beş boşluğu** sana
+rapor edecektim.
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 222 kayıt*
+
 ## 2026-09-08 (7) · Kendi kuralımı okumadığım yerlere uyguluyordum
 
 ### Oyunda ne değişti

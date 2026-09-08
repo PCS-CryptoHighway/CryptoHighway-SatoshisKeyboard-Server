@@ -32,6 +32,77 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **BEŞ YASA ÇÜRÜTÜLEBİLİR OLDU · ve bir AD bir denetimi yanlış yere gönderdi**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`)
+
+Kapanan: `indeks:26.24` · `PK-teknik-19` · `PK-ekonomi-21` · `PK-doktrin-32` ·
+`indeks:7.16` — park: `PK-gorsel-27` + `indeks:6.38` (ARAÇ)
+
+### ① indeks:26.24 · beş yasa artık çürütülebilir
+**GERÇEK · KİMLİKLİ · CANLI · DÜRÜST · KUSURSUZ** külliyatta onlarca yerde
+tekrarlanıyordu ama hiçbir yerde **onu yalanlayacak gözlem** yazılı değildi.
+
+> Bir yasa, çürüten gözlemini adlandırmadığı sürece yasa değil **temennidir**.
+
+Matris bir belge değil bir **kapı**: her yasa için ① çürüten gözlem ② o
+gözlemi üreten kapı (dosya adıyla) ③ mutasyon yeri. **5 yasa × 5 kapı = 25**,
+hepsi diskte var ve çalıştırılabilir. Sınırı da yazıldı: araç *"kapı VAR"* der,
+*"kapı YETERLİ"* **demez**.
+
+### ② 🔴 PK-doktrin-32 · bir AD bir denetimi yanlış yere gönderdi
+Kalem *"LFA ailesinin bir yüzeyi hiçbir doktrin gereğinin adını taşımıyor"*
+diyor. Yöntemi: `LFACoreSettings`i 569 doktrin gereğinde ara → **0**.
+
+**Ölçüm doğru, sonuç yanlış.** O rota bir ayarlar ekranı açmıyor:
+
+```
+case .lfaCoreSettings: LFAGame()      ← ve `LFAGame` doktrinde ANILIYOR (2×)
+```
+
+Yüzey kapsam dışı **değildi**; **rota adı hedefini söylemiyordu.** Kalem bir
+adın yanlış vaadi yüzünden *"kapsam dışı yüzey"* ilan etmiş ve bir tur harcamış.
+
+**Çözüm yeniden adlandırma değil:** 45 eşlemenin 5'i ayrışıyor ve beşi de
+**bilinçli kanonik ad** (`glossary_lfa` LFACore'u tanımlıyor — rotayı yeniden
+adlandırmak kanonik bir adı kırardı). ⇒ Ad korundu, **eşleme görünür kılındı**;
+her ayrışma gerekçesiyle kütükte, sayı mandallı.
+
+### ③ İki kalem daha bayat çıktı
+| kalem | öncül | gerçek |
+|---|---|---|
+| PK-teknik-19 | *"`pushMaintenance` ölü rota"* | rota **2026-08-22'de silinmiş**, yerinde tarihli not |
+| PK-ekonomi-21 | *"ölü satın alma modalı"* | 2026-08-22'de **mühürlü**, `muhur_envanter_guard` sayıyor |
+
+İkisi de yazılmadı, **mutasyonla sınandı**.
+
+### ④ PK-gorsel-27 · PARK-ARAÇ, gerekçesiyle
+Kalemin **kendi kabul ölçütü** simülatör karesi istiyor (`sim-probe.sh` ikili
+kare + piksel-diff). Piksel-diff'siz her cevap bir **tahmin** olur.
+Statik ölçülebilen yarım zaten kapalı: force-unwrap **0** · `StarfieldBackdrop`
+B0 dalı **tasarlanmış**. T20 gereği park, sıradakine geçildi.
+
+### ⑤ NÖBETLER
+```
+bes_yasa_matrisi         MB1-MB4 🔴   (diskte yok · kapı değil · yasa kapısız · mandal)
+rota_adi_hedefi_guard    MN1-MN4 🔴   (gerekçesiz ayrışma · mandal · ölü kayıt · vakum)
+olu_rota_guard           MO1-MO3 🔴   (ölü rota · iki vakum)
+```
+
+### ⑥ 🔴 MUTASYON KUSURU BUGÜN BEŞ KEZ OLDU
+MU3 · MR1 · MB3 · MO2 · MO3 — beşinde de **nöbet değil mutasyon** hatalıydı
+(tek taraflı anahtar · kısmi değişim · yeniden adlandırma · hedef 4 kez ·
+hedef 0 kez). *"Mutasyon gerçekten bir İHLAL üretti mi"* sorusu beş kez
+**nöbette olmayan boşluk** rapor etmemi engelledi.
+
+### ⑦ SAYILAR
+* iOS nöbeti **167 · KIRMIZI 0** · plan kapıları **8/8**
+* defter **10.620 kayıt · 222 hüküm · YETİM 0**
+* build **322** ASC'de VALID · iki depo da push'lu
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **TAVANI ÖLÇMEDİĞİM YUVALARA UYDURMUŞTUM**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
