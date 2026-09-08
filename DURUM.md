@@ -32,6 +32,66 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **REKLAM İZLEYEN OYUNCU TAÇ GÖRÜYOR, HİÇBİR ŞEY ALMIYORDU**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · taban FPS okuması (`0d`)
+
+Kapanan: `PK-ekonomi-16` · `PK-dil-08` · `indeks:0.3` · `indeks:3.0` (kısmî)
+**build 324** telefonda + TestFlight (ASC **VALID**)
+
+### ① 🔴 indeks:3.0 / ADIM-0 · reklam ödülü — İKİ DELİK, ikisi de canlı
+**Ray sunucunun hükmünü hiç sormuyordu.** Sunucu `GET /caravan/ad-reward/status`
+yayınlıyor ve **grant yolunun kapılarının aynısını** okuyup `remainingToday` ·
+`suppressed` · `available` döndürüyor. iOS'ta bu uca çağrı sayısı: **SIFIR.**
+
+⇒ Günlük hakkını doldurmuş oyuncu ve bastırılmış abone kartı görüyor, reklamı
+**sonuna kadar izliyor**, hiçbir şey almıyordu.
+
+**Ve taç ödülden ÖNCE atılıyordu.** `handle(.rewarded)` töreni **koşulsuz**
+post ediyordu; ödül ise sunucuda doğuyor ve üç kapıdan geçiyor (SSV · günlük
+hak · abone bastırma).
+
+> **Ç12'nin hükmü tek: kutlama = bakiye deltası.**
+
+⇒ Taç bakiyeyi **gören** tarafa taşındı; Gold izleme öncesi mühürleniyor,
+**gerçekten artarsa** tören atılıyor ve cümle **gelen miktarı** söylüyor.
+Artış yoksa 12 sn sonra **susulmuyor** — SSV gecikebilir; *"henüz düşmedi"*
+ile *"hiç düşmeyecek"* farklıdır.
+
+**Sınandı:** MR1-MR7 → 🔴×7 · kontrol 🟢
+
+### ② PK-ekonomi-16 · vitrin cron'u — KURULU **ve** ÇALIŞMIŞ
+İki katman ayrı ölçüldü. Kod tarafı: 20/20 test + 7 mutasyon 🔴. Canlı taraf:
+prod loglarında `cron:vendor.restock.duration` **×18**, `completed` **×1**
+(bir turda gerçekten raf doldurulmuş).
+
+🔴 **Üç ölçüm kusurum yazıldı:** `pm2 logs` uygulama stdout'unu okumuyor
+(kontrol numunesi de boştu — araç kördü, iş değil) · döndürülmemiş log yalnız
+dakikaları kapsıyor, *"5 saatte hiç koşmamış"* çıkarımım **yanlıştı**.
+
+### ③ PK-dil-08 · deneme vaadinin kapısı korumasızdı
+Teslim yolu zaten canlıydı. Ama `canPromiseTrial` — ücretsiz denemenin **tek**
+karar noktası — **sıfır nöbet** taşıyordu. `isEligible` düşerse geri dönen
+abone *"7 gün ücretsiz"* okur ve **anında ücretlendirilir**.
+
+### ④ indeks:0.3 · 1.329 kural İLK KEZ örneklendi
+133 kayıt, sınıf içinde deterministik aralıkla. 🔴 **Ve 9 hükmüm sahteydi:**
+çapası olmayan kuralda *"çapa bulunamadı"* bir bulgu değil **ölçüm
+yokluğudur** — aracımın başarısızlığı başarısıyla aynı şekle sahipti.
+`KAPI-OLCULEMEDI` doğdu; muafiyet **çapasızlık şartına** bağlandı.
+
+Ve `K4` mandalı **kopmayı değil oranı** ölçüyordu: 133 kayıt girince bağlı
+sayı 608'de sabit kaldı, payda büyüdü, oran düştü. **Mutlak sayıya** bağlandı.
+
+### ⑤ SAYILAR
+* iOS nöbeti **182 · KIRMIZI 0** · plan kapıları **8/8**
+* defter **10.753 kayıt · 240 hüküm · YETİM 0**
+* **build 324** telefonda + ASC **VALID** · build borcu YOK
+* Bugün **14 mutasyon/numune kusuru** — hepsi hükümlere yazıldı
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **İKİ CANLI KUSUR OYUNCUNUN GÖZÜNDE — biri kayıt anında, biri PARA anında**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

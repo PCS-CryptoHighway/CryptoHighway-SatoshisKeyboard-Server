@@ -4,6 +4,61 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (13) · Reklamı sonuna kadar izleyen oyuncu, taç görüp eli boş kalıyordu
+
+### Bugünkü en pahalı bulgu bu
+Oyunda "reklam izle, Gold kazan" kartları var. Sunucu tarafında bunun üç
+kuralı işliyor: günde kaç kez izlenebilir, abonelere gösterilir mi, ve
+reklamın gerçekten izlendiğini Google doğruladı mı.
+
+**Oyun bu üç kuralı hiç sormuyordu.**
+
+Sunucu bunları söyleyen bir kapı yapmış — hangi kart bugün hâlâ ödül veriyor,
+kaç hakkın kaldı. Kapı kurulu, **oyun onu bir kez bile çalmamış.** Ölçtüm:
+sıfır çağrı.
+
+Sonuç şu: günlük hakkını doldurmuş bir oyuncu kartı görüyor, **reklamı sonuna
+kadar izliyor** ve hiçbir şey almıyor. Üstelik oyun ona bir **taç töreni**
+atıyor — çünkü tören "reklam bitti" sinyaline bağlıydı, **Gold'un gerçekten
+gelip gelmediğine değil**.
+
+### Düzelttiğim şey basit ama önemli
+> **Kutlama artık bakiye artışıdır.**
+
+Oyun izlemeden önce Gold'unu mühürlüyor. Gold **gerçekten arttıysa** tören
+atılıyor ve ekranda **kaç Gold geldiği** yazıyor. Artmadıysa tören yok — ama
+sessizlik de yok: *"Ödül doğrulanıyor, ağ onayladığı anda düşer"* diyor. Bu
+doğru bir cümle, çünkü Google'ın onayı bazen gecikir.
+
+Ve kartlar artık sunucuya sorulmadan çizilmiyor. **Cevap gelmezse kart hiç
+görünmüyor** — karanlık kalmak, tutulmayacak söz vermekten ucuz.
+
+### Ücretsiz deneme vaadinin kapısı korumasızmış
+"7 gün ücretsiz" cümlesinin tek karar noktası var: bu hesap denemeye **hak
+kazanıyor mu** ve teklif **gerçekten ücretsiz mi**. O tek nokta hiçbir bekçi
+tarafından korunmuyordu. Biri onu yanlışlıkla gevşetse, **daha önce abone
+olmuş bir oyuncu "7 gün ücretsiz" okuyup anında ücretlendirilirdi.** Artık
+bekçisi var.
+
+### Vitrinin stok cron'u: sadece kurulu değil, ÇALIŞIYOR
+Sunucu loglarına baktım: son bir günde **18 kez koşmuş**, birinde gerçekten
+rafı doldurmuş. "Kod duruyor" ile "kod çalışıyor" farklı şeyler; ikisini
+ayrı ayrı ölçtüm.
+
+Bu arada **kendi ölçüm hatamı da iki kez yakaladım** — yanlış log dosyasına
+bakıp "hiç çalışmamış" demiştim. Kontrol için başka cron'lara baktım, onlar
+da görünmüyordu; yani kör olan araçtı, iş değil.
+
+### Telefonunda
+**Build 324** kurulu ve TestFlight'ta (Apple'a sorup doğruladım: VALID).
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+* taban FPS okuması (`0d`) — 5 adım, iki not önce yazdım
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 240 kayıt*
+
 ## 2026-09-08 (12) · Oyuncu, parasını verirken İngilizce bir cümle okuyordu
 
 ### Bugün iki gerçek kusur buldum. İkisi de oyuncunun gözünde.
