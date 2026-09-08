@@ -4,6 +4,67 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (20) · Park etmek yapmamak değil — reçeteyi yazıp geçmek
+
+### Bugün üç kalemi park ettim ve üçünün de sebebini yazdım
+Senin kuralın net: onay gereken kalem çıkarsa **park et, sıradakine geç**.
+Ama park, "boş bıraktım" demek değil. Üçünde de işi **onay anında tek hamleye
+indirecek kadar** ilerlettim.
+
+**① Kozmetik görünüm altyapısı — tasarım hazır, göç onay bekliyor.**
+BUSHIDŌ setinin görünüm katmanı için tek bir alan gerekiyor. Nereye
+gireceğine karar verdim: oyuncu başına bir seçim olduğu için **oyuncunun
+eşyasına** (kataloğa değil). Ve şeklini öyle seçtim ki *"eski görünüme dönüş
+serbest"* kuralı bir özellik değil **tipin kendisi** olsun — alan boşsa base
+görünüm, dönüş = alanı boşaltmak.
+
+Niye durdum: bu bir **veritabanı şema değişikliği**. Senin çitin "prod'a
+yazma yalnız açık onayla" diyor. Reçeteyi beş adım yazdım; "yap" dediğin an
+tek hamle.
+
+**② Zincir bağları — dördü inmiş, kalanı sen sıraya koymuşsun.**
+Envanter → equipment → forge → LFA arasındaki dört köprü çalışıyor; bozarak
+sınadım, üç bozmada da yakalandı. Kalan yarım kayıtta şöyle duruyor:
+*"köprüler zinciri **davet** ediyor, mimari **dayatmıyor**"* — ve altında
+**"F6 sonrası"** yazıyor.
+
+İki sebeple dokunmadım: sırayı atlamak olurdu, **ve** "mimari dayatsın" demek
+oyuncuyu bir yoldan geçmeye **zorlamak** demek — ki bu, aynı hattaki başka bir
+kararı kapatan gerekçenin tam tersi (oyuncuya karar yükü bindirme).
+
+**③ Navigator yeniden tasarımı — aynı yüzeyde senin geri aldırdığın bir iş var.**
+Bugün öğrendim ki 5 butonlu navigator **denenmiş ve sen geri aldırmışsın**.
+Yeniden tasarımı kendiliğinden uygulamak, o kararı **ikinci kez devirmek**
+olurdu. Ayrıca ölçütün (*"en bilmeyen bile anlasın"*) bir **gözlem** istiyor:
+insanlar nerede kayboluyor. O gözlem bende yok.
+
+### Ve bugün kendi mutasyonum yine boşa gitti
+Köprüleri sınarken bekçinin nasıl çalıştığını **varsaydım**, hedefleri
+uydurdum — sonuç 0/1 ve hiçbir şey kanıtlanmadı. Bekçinin kendi listesini
+okuyunca 3/3 oldu.
+
+Komik olan şu: o bekçinin kendi notunda aynı ders yazılıymış — *"çağrı aranır,
+tanım değil; ilk yazımım bunu kaçırdı."* Bekçi dersi yazmış, ben okumadan
+mutasyon yazmışım.
+
+### İçerik hattı: 228 görüntünün 43'ü işlenmiş
+İki talebin aynı işi tarif ediyor (250+ ekran görüntüsünden derinlik
+çıkarmak). Birini **yinelenen** diye kapattım, ötekini **açık** bıraktım —
+çünkü iş gerçekten duruyor: 185 görüntü daha var.
+
+Ama bir kısıtı korudum, senin kendi cümlen: **"kanalı olmayan içerik
+üretilmez."** Yani bulunan her özellik oyunda bir **kazanım kanalına**
+bağlanmadan üretilmeyecek. Ve **"gacha modeli kopyalanmaz."**
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+* taban FPS okuması (`0d`)
+* **YENİ:** kozmetik varyant alanı için şema göçü onayı (`0e`) — tek satır
+  "yap" yeter, reçete hazır
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 265 kayıt*
+
 ## 2026-09-08 (19) · Yarım okuduğum bir kod, olmayan bir kusur uydurdu
 
 ### Dün "eksik" dediğim şey eksik değilmiş

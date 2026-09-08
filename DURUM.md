@@ -32,6 +32,72 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **PARK ETMEK, YAPMAMAK DEĞİL — REÇETEYİ YAZIP GEÇMEK**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · taban FPS okuması (`0d`)
+
+Park edilen: `indeks:22.1` (PROD) · `TALEP-69` · `TALEP-56` (ARAÇ)
+Kapanan: `TALEP-74` (yinelenen) — açık bırakılan: `TALEP-44`
+
+### ① indeks:22.1 · tasarım HAZIR, göç ONAY bekliyor
+Kalan yarım (overlay altyapısı) ölçüldü ve B1'in tanımı birebir yazılı:
+*"AYNI ITM KODU, backend'de cosmetic-only varyant alanı… BASE GÖRÜNÜME DÖNÜŞ
+SERBEST… mevcut `baseItemCode` eşlemesi üzerine **TEK ALAN**."*
+
+**Tasarım kararı (ÖLÇÜM verdi, Reader'a sorulmadı):** alan `Item`a değil
+**`UserItem`**a girer — kozmetik varyant **oyuncu başına** bir seçimdir.
+Emsal aynı tabloda canlı: `masteryCount`/`gildedAt` (*"Kozmetik-only; SATIN
+ALINAMAZ"*).
+
+**Şekil:** `cosmeticVariant String?` — **nullable**, ve `null` = base görünüm.
+Böylece *"dönüşe serbest"* şartı bir özellik değil **tipin kendisi** olur.
+
+🔴 **Niye park:** bu bir Prisma göçü; commit edildiği an bir **prod şema
+değişikliği** planlanmış olur. Reçete beş adımda yazıldı — onay geldiğinde
+tek hamle.
+
+### ② TALEP-69 · dört köprü çivili, kalanı KAYITLA F6 sonrasına sıralı
+İnen köprüler mutasyonla sınandı: MZ6a (EN anahtarı silinir) · MZ6b
+(`pushInventory(` **varışı** sökülür — köprü davet ediyor ama **varmıyor**) ·
+MZ6c (vakum) → 🔴🔴🔴
+
+Kayıtlı kalan birebir: *"köprüler zinciri **DAVET** ediyor, mimari
+**DAYATMIYOR** — üç halka hâlâ yan yana sekmelerde. **F6 sonrası.**"*
+
+**İki sebeple bugün yapılmadı:** sıra (kayıtla F6'nın ardında) ve **yön** —
+*"mimari dayatsın"* demek oyuncuyu bir yoldan geçmeye zorlamaktır ve bu, B5'i
+kapatan gerekçenin (**karar yükü**) tam karşıtıdır.
+
+### ③ 🔴 İLK MUTASYON TURUM 0/1 VERDİ VE KANIT DEĞİLDİ
+Nöbetin yol listesi taşıdığını **varsaydım**, hedefleri uydurdum. Çapaları
+nöbetin **kendi** `KOPRULER` sözlüğünden okuyunca 3/3 oldu.
+
+Nöbetin kendi notu aynı dersi taşıyor: *"ÇAĞRI aranır, TANIM değil… M6
+mutasyonu (çağrıyı sil, tanımı bırak) KAÇTI. Bugünün ÜÇÜNCÜ tanım ≠ çağrı
+tuzağı."*
+
+### ④ TALEP-56 · aynı yüzeyde bir GERİ ALMA var
+Navigator yeniden tasarımı isteniyor. Ama **bugün aynı yüzeyde hüküm
+verildi**: TALEP-50 (3→5 buton) uygulanmış ve **Reader geri aldırmış**.
+Yeniden tasarımı kendiliğinden uygulamak o kararı **ikinci kez devirmek**
+olurdu. Ölçütü de (*"en bilmeyen bile anlasın"*) bir **gözlem** istiyor ve o
+gözlem bugün yok.
+
+### ⑤ TALEP-44 açık, TALEP-74 yinelenen
+İkisi de aynı 228 görüntülük içerik hattı. **44 açık bırakıldı** (43'ü
+işlenmiş, 185'i duruyor; kısıt: *"kanalı olmayan içerik ÜRETİLMEZ"*).
+74 aynı işin ikinci cümlesi — ama bir şey ekliyor ve o korundu: çıkarılacak
+büyüklüğün adı **"ücretsiz oynanabilir derinlik"** ve yasak **"gacha modeli
+kopyalanmaz"**.
+
+### ⑥ SAYILAR
+* iOS nöbeti **185 · KIRMIZI 0** · plan kapıları **8/8**
+* defter **10.753 kayıt · 265 hüküm · YETİM 0**
+* oyuncu koduna dokunulmadı → build borcu YOK (**326** ayakta)
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **YARIM OKUNAN ÇAĞRI ZİNCİRİ OLMAYAN BİR KUSUR UYDURMUŞTU**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
