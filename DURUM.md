@@ -32,6 +32,65 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **İKİ SÖZLÜK: sattığın şeye "yalnız kazanılır" diyemezsin**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`)
+
+Kapanan: `PK-doktrin-01` · `PK-gorsel-03` · `PK-doktrin-29`
+Üçü de **BAYAT ŞÜPHESİ** ile geldi — motor haklıydı: ikisi zaten kapanmıştı,
+biri gerçek bir kapı doğurdu.
+
+### ① PK-doktrin-01 · iki taraf da canlı, ama ortada YALAN YOK
+
+| taraf | ne diyor |
+|---|---|
+| SATIŞ | `SubscriptionCompareStrip` → *"Masters: — / 1 / 2 / 4"* |
+| SUNUCU | Tier 2 `APS_MASTER`; Tier 3/4 paketiyle **`REFINE_MASTER` +10** |
+| METİN | `forge.err.masterNone` → *"earn one from drops"* |
+
+🔴 **Hiçbir metin "YALNIZ" demiyor.** Sıkışmış oyuncuya **ücretsiz** yolu
+söylüyorlar. Oraya *"ya da abonelik verir"* eklemek, bir **hata durumunu satış
+konuşmasına** çevirirdi — doktrinin ayrıca yasakladığı şey. ⇒ **Metin
+değiştirilmedi.** Ekonomi de değiştirilmedi: tier paketleri kayıtlı tasarım,
+verilen eşyayı geri almak **canlı abonelerden değer sökmek** olurdu.
+
+Ayrıca ölçüldü: `APS_MASTER` *"bonus damage per APS"* yükseltiyor ama
+**sıralama çiğ APS** ⇒ master satmak **skor satmak değil**. *"Skor satın
+alınamaz"* ve *"P1X satılmaz"* dokunulmazları **sağlam** (`p1x: '0'`).
+
+**Gerçek risk yarın:** biri *"only from drops"* yazdığı an, ücretli tier'ın
+verdiği bir eşya hakkında **yalan doğar** ve hiçbir kapı bakmaz. O gün
+bugünden yakalandı.
+
+### ② 🔴 VE VAKUM KAPIM KISMİ KAYBI GÖREMİYORDU
+Nöbetin vakum eşiği iki kaynağı **birleştirip** *"toplam ≥3 kod"* diyordu.
+Sembol yeniden adlandırılınca `masters:` blokları hâlâ 4 kod veriyor, eşik
+aşılıyor ve **`REFINE_MASTER` + `KEYBOARD` kapsamdan sessizce düşüyordu.**
+
+> **Kısmi kayıp, tam kapsamla AYNI ŞEKLE sahipti.**
+
+⇒ Her kaynak artık **ayrı** çözülüyor; biri boşsa ölçüm yapılmamıştır.
+
+### ③ İki kalem bayat çıktı — yazılmadı, SINANDI
+* **PK-gorsel-03** — jest kabı 2026-08-22'de kök `ZStack`e taşınmış. Eski
+  hâlde oyuncu **noktaların üstünde** kaydırıyor, hiçbir şey olmuyordu
+  (*"oyunun İLK karesi; kimse ikinci kez denemez"*). MA1/MA2 🔴🔴
+* **PK-doktrin-29** — `kutlama_kanit_guard` var ve **SIRA** kuralını
+  çiviliyor: tören post'unu `finishTransaction`/`verifyPurchase`/
+  `grantOutcome` öncelemeli. MK1/MK2 🔴🔴
+
+### ④ 🔴 MUTASYON KUSURU BUGÜN ALTINCI KEZ
+MK1'de post'u **sildim** (24→23) — ama post'un azalması ihlal değil, kural
+**sıra** kuralı. Doğru mutasyon makbuz **çapasını** kaldırdı.
+
+### ⑤ SAYILAR
+* iOS nöbeti **168 · KIRMIZI 0** · plan kapıları **8/8**
+* defter **10.620 kayıt · 230 hüküm · YETİM 0**
+* oyuncu koduna dokunulmadı (yalnız `tools/`) → build borcu YOK
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **KORUNAN DOSYA, KENDİ KAPISI HAKKINDA YALAN SÖYLÜYORDU**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

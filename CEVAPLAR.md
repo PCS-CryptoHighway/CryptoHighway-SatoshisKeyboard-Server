@@ -4,6 +4,55 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (10) · "Sattığın şeye kazanılır diyemezsin" — ama bugün demiyoruz
+
+### Soru neydi
+Bir kalem şunu söylüyordu: *"Abonelik ekranı Master satıyor, ama Forge
+'drop'lardan kazan' diyor. İki sözlük, tek oyun."*
+
+Ölçtüm — **her iki taraf da canlı**. Abonelik gerçekten Master veriyor
+(üst paketlerde RefineMaster +10 dahil), Forge da gerçekten *"earn one from
+drops"* diyor.
+
+### Ama yalan yok — ve bu ayrım önemli
+Forge'un cümlesi **"yalnız"** demiyor. Elinde RefineMaster olmayan bir
+oyuncuya **ücretsiz** yolu söylüyor. Oraya *"ya da abonelik al"* eklemek, bir
+**hata mesajını satış konuşmasına** çevirmek olurdu — ki bu senin kurallarında
+ayrıca yasak.
+
+**Metni değiştirmedim.** Ekonomiyi de değiştirmedim: paketler kayıtlı tasarım
+ve verilen bir eşyayı geri almak, **para ödemiş oyunculardan değer sökmek**
+demek.
+
+Bir şeyi de ayrıca doğruladım: satılan Master **skoru** etkilemiyor. Sıralama
+çiğ dokunuş sayısı; *"skor satın alınamaz"* ve *"P1X satılmaz"* sözleri
+**sağlam** — hiçbir paket P1X vermiyor.
+
+### Asıl iş yarını korumak
+Bugün yalan yok. Ama biri yarın *"sadece drop'tan gelir"* yazarsa, sattığımız
+bir şey hakkında **yalan söylemiş oluruz** ve hiçbir şey uyarmaz.
+
+Artık bir bekçi var: sunucudan **ne sattığımızı** okuyor, oyundaki metinlerde
+o eşyalar için *"yalnız kazanılır / asla satılmaz"* kalıbı arıyor. Bugün sıfır,
+ve sıfırda kilitli.
+
+### Ve bekçimin kendi körlüğünü yakaladım
+İlk hâli, sunucudaki iki listeyi **toplayıp** "yeterince kod buldum" diyordu.
+Listelerden biri yeniden adlandırılsa öteki tek başına eşiği geçiyor ve
+**RefineMaster kapsamdan sessizce düşüyordu** — ama bekçi yine *"temiz"*
+diyordu. **Yarım görmek, tam görmekle aynı şekle sahipti.** Düzelttim.
+
+### İki kalem de "zaten yapılmış" çıktı
+Biri giriş ekranındaki kaydırma alanı (eskiden noktaların üstünde kaydırınca
+hiçbir şey olmuyordu — *oyunun ilk karesi*), biri kutlamanın ödemeden **sonra**
+gelmesi. İkisi de Ağustos'ta kapatılmış; yazmadım, **sınadım**.
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 230 kayıt*
+
 ## 2026-09-08 (9) · Kod, kendini koruyan bekçi hakkında yalan söylüyordu
 
 ### En pahalı anın töreni
