@@ -4,6 +4,58 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-08 (17) · 120.000 Gold ödeyen oyuncuya ne ALMADIĞI söylenmiyordu
+
+### Dün kilidi taktım, bugün tabelayı astım
+Dün şunu yazdım: kozmetik şeyler **güç veremez**, ve bunu bir bekçiye
+bağladım. Ama o gün eksik kalan bir şey vardı ve bugünkü kalem tam onu
+söylüyordu:
+
+**Oyuncuya bunu kimse söylemiyor.**
+
+Kimlik parçaları (BUSHIDŌ/TEMPEST/TETSU setlerinin 15 parçası) oyunun en
+pahalı Gold kalemleri arasında. Ve satın alma ekranında hiçbir yerde "bu
+sana stat vermez" yazmıyordu. Tüm oyunda o cümle **tek bir yerde** vardı —
+VIP kartında.
+
+Artık ödeme yaptığın ekranda, **fiyatın hemen altında** yazıyor:
+> **KOZMETİK — HİÇBİR STAT VERMEZ**
+
+Bu bir uyarı değil, bir **beyan**: satılan şey görünüştür, güç değil.
+
+### Bugün aynı hatayı iki kez yaptım
+Metin dosyasına yeni satır eklerken **var olan bir satırı ortadan böldüm** —
+hem de iki farklı seferde. İkisini de düzelttim, ama asıl mesele şu: ilkinde
+bekçi yakaladı, ikincisinde **bekçi de kaçırdı** çünkü sadece "bu kelime
+dosyada geçiyor mu" diye bakıyordu — bozuk satırın içinde de geçiyor.
+
+Bekçiyi düzelttim: artık satırın **düzgün yazılmış olduğunu** kontrol ediyor.
+Ve ölçtüm: aslında sistemde bunu yakalayan bir mekanizma **zaten vardı**;
+ben yanlış sırayla çalıştırdığım için görmedim.
+
+### Ve motorun kendi sayacı yanlış şeyi sayıyormuş
+Bir kalemi "bu zaten başka bir kalemin aynısı" diye kapattım ve motorun iki
+sayacı birden alarm verdi: *"bir kaynak koptu!"* Hiçbir şey kopmamıştı — bir
+iş **bitmişti**.
+
+Sayacın kendi açıklamasında şu yazıyor: *"kapanmak alanı silmez"*. Yani kural
+doğruydu, **koda yanlış geçirilmişti**. Düzelttim ve sonra asıl soruyu
+sordum: *"acaba sayacı gevşetmiş olabilir miyim?"* Bozup denedim — gerçek
+kopmalarda hâlâ alarm veriyor, sadece işi bitirmeyi alarm saymıyor artık.
+
+Bu bugün **ikinci kez** aynı sınıf hata: sayaç doğru şeyi korumak istiyor ama
+yanlış şeyi sayıyor.
+
+### Telefonunda
+**Build 326** kurulu ve TestFlight'ta (Apple: VALID).
+
+### Sende bekleyen
+* Apple inceleme durumu (`0`)
+* test veritabanı izni (`0b`)
+* taban FPS okuması (`0d`)
+
+*— defterler: `DURUM.md` (⟶ 2026-09-08) · hüküm defteri 254 kayıt*
+
 ## 2026-09-08 (16) · Kilidi, kilitleyeceği kapıdan önce taktım
 
 ### Bugünün en soyut ama en önemli işi

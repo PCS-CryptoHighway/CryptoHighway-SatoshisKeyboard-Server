@@ -32,6 +32,64 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-08 · **120.000 GOLD ÖDEYEN OYUNCUYA NE ALMADIĞI SÖYLENMİYORDU**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+🔑 READER'DA: Apple durumu (`0`) · test DB izni (`0b`) · taban FPS okuması (`0d`)
+
+Kapanan: `PK-doktrin-10` · `PK-teknik-06` (yinelenen)
+**build 326** telefonda + TestFlight (ASC **VALID**)
+
+### ① 🔴 PK-doktrin-10 · ödeme anında söylenmeyen cümle
+Dün garantiyi **kodda** çiviledim; bu tur onun **oyuncuya söylenen** yarısı.
+Ölçüldü: *"stat vermez"* cümlesi tüm oyunda yalnız `vip.guardrail`de vardı,
+o da VIP için. **15 kimlik parçasının hiçbirinde yoktu.**
+
+⇒ `BuyItemModal`da, **fiyatın hemen altında**:
+`COSMETIC — GRANTS NO STATS` / `KOZMETİK — HİÇBİR STAT VERMEZ`
+
+**İkinci bir kod listesi yazılmadı:** `kozmetikParcaMi` cevabı `allCases`in
+`codes`undan **türetir**. Elle yazılan kopya ilk yeni parçada sessizce
+ayrışır ve o parça ifşayı **görmeden** satılırdı.
+
+**Sınandı:** MD10a-MD10e → 🔴×5
+
+### ② 🔴 AYNI KUSURU BUGÜN İKİ KEZ YAPTIM — VE MEKANİZMA ZATEN VARDI
+Dize ekleyicimin çapası **tam satır değil anahtardı** ve satırı ortadan
+böldü (önce `menu.identity.tworoads`, sonra `merchant.buy.unavailable`).
+
+Nöbetin ilk hâli anahtarı **alt dize** olarak arıyordu ve bozuk satırı "var"
+sanıyordu. Artık **ayrıştırarak** okuyor — ve `MD10e` tam olarak bu hâli
+sınıyor.
+
+⚠ **Mekanizma zaten vardı, sırayı ben yanlış kurdum:** ölçüldü ki bölünmüş
+bir satır `strings_doctor`'da **C5 küme farkı +1** olarak mandalı kırıyor.
+Dar nöbeti önce koşup yeşiline güvendim.
+
+### ③ 🔴 VE MANDALLAR KAPANMAYI KOPMA SANIYORDU
+Tek bir `YINELENEN` hükmü yazdım, **iki mandal birden kırıldı** (608→607,
+3593→3592). Hiçbir kaynak kopmamıştı; bir kalem **kapanmıştı**.
+
+K8'in **kendi yasası** bunu zaten söylüyormuş:
+> *"durumdan BAĞIMSIZ: kapanmak alanı silmez, kopan ingest kolu siler"*
+
+Yasa doğruydu, **uygulama yasadan ayrılmıştı**. Mandallar artık ayrı bir
+kümeden sayıyor; `isler` denge ölçümünde aynen kalıyor.
+
+**Ve gevşetmedim:** MM1 (25 kopuk bağ) 🔴 · MM2 (25 silinmiş `kapi`) 🔴 ·
+kontrol (25 kalem YINELENEN) 🟢
+
+Bu **bugün ikinci kez aynı sınıf**: sabah K4 *oranı* ölçüyordu ve payda
+büyümesini kopma sanıyordu. İkisinde de mandal **doğru şeyi korumak
+istiyordu, yanlış şeyi sayıyordu**.
+
+### ④ SAYILAR
+* iOS nöbeti **184 · KIRMIZI 0** · plan kapıları **8/8**
+* defter **10.753 kayıt · 254 hüküm · YETİM 0**
+* **build 326** telefonda + ASC **VALID**
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **GARANTİ, KORUDUĞU ŞEYDEN ÖNCE İNER**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
