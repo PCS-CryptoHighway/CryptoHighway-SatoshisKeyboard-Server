@@ -32,6 +32,44 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · **F17 ölçüldü · 416 hüküm — 🔴 BİR SIZINTI KAPANDI**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F17** — 10 kalemin 10'u hükümlü; cihaz yarısı Reader'da)
+
+### ① 🔴 GÜVENLİK — prod tabanını okuyan script kimlik bilgisi basıyordu
+`perf-taban-oku.ts` her koşuda hedefi yazıyor ve fonksiyonun **kendi başlığı**
+*"kimlik bilgisi ASLA basılmaz"* diyordu. Deseni parolada `@` varsa **ilk
+`@`'te** eşleşiyor ve parolanın kalanını host sanıyordu.
+
+⚠ Sızıntı **yalnız gerçek prod URL'siyle** görünür — yerel `…@localhost` ile
+desen doğru çalışıyor. Yani kusur aylardır sessizdi.
+
+### ② Mutasyon, kendi düzeltmemde İKİNCİ bir sızıntı buldu
+`new URL()`in **başarılı olması yetmiyordu**: `new URL('kullanici:parola@sunucu/db')`
+fırlatmaz, `kullanici:` bir şema sanılır, `hostname` boş kalır ve `pathname`
+**tüm kimlik bilgisini** taşır. "Ayrıştırma başarılı" dalı sızıntının en kısa
+yoluydu.
+
+### ③ Ve testimin kendi iddiası BOŞTU
+`expect(h.host === '(bilinmiyor)' || h.host.length > 0)` — `A || B` ve B
+neredeyse her zaman doğru. Mutasyon yeşil kaldı ve kusuru **o** gösterdi.
+Yedek yola hiçbir vaka ulaşmıyordu.
+
+### ④ 🔴 F17'nin kilidi ölçüldü: 500 örnek, 0 hüküm
+Prod'da `perf_sample` **500 kayıt** taşıyor ve **hiçbiri** KAPI-1 hükmü
+veremiyor: 500'ü Debug derlemeden, 500'ü simülatörden. Debug'da optimizasyon
+kapalı — o sayılar oyunun değil **aletin** maliyeti.
+
+| kilit | kimde |
+|---|---|
+| Release'i cihaza kur | **bende** — `--release` bayrağı zaten vardı, koşuldu |
+| HUD açık 1-2 dk gezinti | **Reader'da** — kaynak belge onu adıyla yazıyor |
+
+Kilit alette değildi: kimse Release'i kurup HUD'la gezmemişti.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · 🟢×10 **ONUNCU FAZ BİTTİ — F07 %100 · KİLİT F17'ye**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

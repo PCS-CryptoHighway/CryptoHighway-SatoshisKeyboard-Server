@@ -4,6 +4,63 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (47) · Bir şifre parçası ekrana düştü — kapattım, ve sana söylüyorum
+
+### Olan şey
+Canlı sunucudan performans ölçümünü okurken kullandığım araç, hangi
+veritabanına baktığını her seferinde ekrana yazıyor. Bugün ilk kez **gerçek**
+sunucuya karşı çalıştırdım ve o satırda **şifrenin bir parçası** göründü.
+
+Aracın kendi açıklaması *"şifre asla yazılmaz"* diyordu. Kod başka şey
+yapıyordu: adresi ayrıştırma yöntemi, şifrenin içinde `@` işareti varsa
+yanlış yerden kesiyor ve şifrenin kalanını "sunucu adı" sanıyordu.
+
+⚠ Bu kusur **sadece gerçek sunucuda** görünür. Bizim test veritabanımızda
+adres farklı ve yöntem doğru çalışıyor. Yani hata aylardır sessizce oradaydı.
+
+**Ne yaptım:** ayrıştırmayı baştan yazdım, ayrı bir dosyaya taşıdım ve yedi
+testle çiviledim. Testlerde gerçek şifre yok, hepsi apaçık sahte.
+
+**Ne yapmadım:** o değeri hiçbir dosyaya, hiçbir kayda yazmadım. Sadece bu
+oturumun ekranında göründü. Şifreyi değiştirmek isteyip istemediğin **senin
+kararın**; zorunlu değil ama ucuz.
+
+⚠ Bir borç kaldı ve yazdım: sunucudaki kopyada **hâlâ eski araç** var.
+Düzeltme bir sonraki yüklemeyle iner; o güne kadar bu ölçümü tekrar
+çalıştırmıyorum.
+
+### Kendi düzeltmem de sızdırıyormuş
+Yeni yöntemi test ederken bir mutasyon sınavı yaptım ve **ikinci bir sızıntı**
+buldu: adres ayrıştırıcı bazı bozuk adresleri "başarılı" sayıyor, sunucu adını
+boş bırakıyor ve **şifrenin tamamını** başka bir alana koyuyordu. Aracın
+"başarılı" demesi ile doğru olması aynı şey değil.
+
+Ve testimin bir iddiası **boştu** — "şu ya da bu" diye yazmışım, ikinci şart
+neredeyse hep doğru olduğu için hiçbir şey iddia etmiyordu. Bunu da mutasyon
+gösterdi.
+
+### 🔴 "Kasmıyor" sorusunun cevabı: henüz ölçemedim, ve sebebi net
+Senin iki talebin de (*"kasmayacak hale ulaşmam gerekiyor"* ve iPhone Air'i
+120 fps'e taban alma) tek bir kapıya bağlı: saniyedeki en düşük kare sayısı ve
+takılma süresi.
+
+Sunucuda **500 ölçüm kaydı** var. Ve hiçbiri işe yaramıyor: hepsi
+**geliştirme derlemesinden** ve **simülatörden** geliyor. Geliştirme
+derlemesinde hız optimizasyonu kapalıdır — o sayılar oyunun değil **ölçüm
+aletinin** yavaşlığını gösterir.
+
+Yani bugün ne "kasıyor" diyebilirim ne "kasmıyor". Elimdeki 500 sayı yanlış
+şeyi ölçüyor.
+
+**Kilit alette değilmiş.** Hızlı sürümü telefona kuran komut zaten yazılıydı;
+kimse kurup bakmamış. Ben kurulumu başlattım.
+
+**Sende kalan tek şey:** telefonda **FPS sayacını aç** ve 1-2 dakika oyunun
+içinde gez. Ondan sonra ölçüm hükmü kendi verir — üstelik hangi ekranda
+düştüğünü de veriden okuyabiliyorum, senin not tutmana gerek yok.
+
+---
+
 ## 2026-09-09 (46) · Onuncu bölüm kapandı — ve bir kural ilk kez ölçüldü
 
 ### Kapanan bölüm
