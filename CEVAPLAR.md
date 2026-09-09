@@ -4,6 +4,56 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (57) · Sorduğun soru bir para deliği buldu
+
+### "Oyuncu ne yapar?" — çapraz o eksende yeniden kuruldu
+228 referans ekranının her birinde oyuncunun **ne yaptığı** yazılıymış; ben
+onu bizim tarafın **ne anladığıyla** karşılaştırıyordum. Sen düzelttin.
+
+Yeni çapraz **133 fiil ailesi** çıkardı. Bizde tam olan 45, yarım olan 79,
+hiç olmayan 6, ve bilerek yapmayacağımız 3.
+
+Ama sayıdan önemlisi şu: her *"bizde de var"* hükmü ikinci bir okumaya
+**çürütülmeye** verildi. 55 hükmün **7'si değişti** — yani yedi yerde kanıt
+diye gösterilen şey aslında o işi yapmıyordu. O tur olmasaydı defter yedi
+yerde yalan söyleyecekti.
+
+**Manşetin kendisi:** oyunun fiilleri var, oyuncunun sözü yok. Referansın
+yaptığı işlerin neredeyse hepsini yapıyoruz — ama çoğunu oyuncuya
+**söylemeden** yapıyoruz. Motor çalışıyor, gösterge paneli boş.
+
+### 🔴 Ve o çapraz bir para deliği buldu
+Fiillerden biri *"kazandığını takas eder"*. Onu doğrularken şu çıktı.
+
+Oyunda "parayla aldığın malı pazarda satamazsın" diye bir kural var. Gerekçesi
+kodun içinde yazılı: bu kural olmasa kimse Gold satın almak zorunda kalmaz,
+herkes paketten alıp pazarda bozdururdu. Kural **üç** yerde duruyordu.
+Terminal'in SET tuşunun bastığı **dördüncü** yolda yoktu.
+
+Zincirin tamamı açıktı: parayla alınan Gold envantere "satın alınmış"
+damgasıyla normal bir satır olarak yazılıyor, kuruluşta Gold'un P1X karşılığı
+işlem çifti zaten tanımlı, ve ilan yolu "nereden geldi" diye sormuyordu.
+
+Yani **nakit, emekle kazanılan paraya çevrilebiliyordu.** İki kural birden
+deliniyordu: P1X satılmaz, ve pay-to-win yapısal olarak imkânsız olmalı.
+
+Kapıyı ikizine de koydum. Dördü de kanıtlı: satın alınmış mal ilan edilemez ·
+aynı malın dürüstçe düşmüş kopyası edilebilir · iki yol aynı hükmü kurar ·
+ret geriye hiçbir iz bırakmaz.
+
+### 📱 Telefon ve TestFlight: ikisi de build 345
+Aynı wifi'ye geçtiğini söyleyince kuruldu ve yüklendi. Bir önceki turda
+"telefon erişilemez" demiştim; **o ölçüm yanlıştı** — cihazı sorduğum araç bu
+bilgisayarda kurulu değilmiş ve hata satırını kendi süzgecim elemiş. Aracın
+yokluğu, telefonun yokluğu gibi göründü.
+
+### Şu an ne koşuyor
+Çaprazın bulduğu **beş büyük boşluk** ve **iki dürüstlük borcu** için yedi
+paralel hat açtım: her biri önce iddiayı kendi ölçümüyle doğruluyor, sonra
+kodluyor, sonra bağımsız bir okuma o kapanışı çürütmeye çalışıyor.
+
+---
+
 ## 2026-09-09 (56) · "Oyuncu ne yapar?" — ve bugün yaptığı bir şeyin karşılığı yoktu
 
 ### Sorduğun şey işin eksenini değiştirdi

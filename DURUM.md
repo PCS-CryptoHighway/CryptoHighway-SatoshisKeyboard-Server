@@ -38,8 +38,40 @@
 (kilit **F21** — kalan kalemler `21.0` · `21.6` · `21.1` · `21.3` · `21.4` · `21.5`;
 `21.0` İ1 çaprazı ayrı bir çok-ajanlı koşuda, **fiil ekseninde** yürüyor)
 
-Defter **457 hüküm** · 27 fazın **11'i %100** · 214 nöbet · 15 sunucu kapısı
+Defter **464 hüküm** · 27 fazın **11'i %100** · 215 nöbet · **16** sunucu kapısı
 · sunucu testine **1 yeni nöbet** (6 kural).
+
+### ⓿ 🔴🔴 ANAYASA İHLALİ KAPANDI — NAKİT, EMEK PARASINA ÇEVRİLEBİLİYORDU
+İ1 çaprazı *"kazandığını takas eder"* fiilini doğrularken çıktı.
+
+| adım | ölçüm |
+|---|---|
+| IAP TOPUP | GOLD'u `UserItem` **satırı** olarak yazıyor, damga `PURCHASE` |
+| tohum | `tradepair-gold-usd` var — baseItem GOLD, quoteAsset **P1X** |
+| ilan yolu | `createMarketDeployment` SELL dalı **kökene bakmıyordu** |
+
+⇒ Oyuncu parayla aldığı GOLD'u **P1X karşılığı** satılığa çıkarabiliyordu.
+*"P1X satılmaz"* ve *"pay-to-win yapısal imkânsız"* aynı anda deliniyordu.
+
+Kapı ÜÇ yerde vardı; eksik olan yer vitrinin **fiilen kullandığı** ilan
+yoluydu. Ve kusuru en iyi anlatan şey kodun kendi yorumuydu: *"nakitle gelir
+AMA store.item.service listelenmesini ZATEN mutlak yasaklıyor, **yani ray
+oradan geçmiyor**"* — bir yolu denetleyip **tüm** yollar hakkında hüküm.
+
+### ⓿b `21.0` İ1 ÇAPRAZI — eksen `an`dan **fiile** taşındı
+Reader tek cümleyle düzeltti: *"oyuncu ne yapar?"* Çapraz yeniden kuruldu:
+**133 fiil ailesi** · VAR 45 · KISMEN 79 · YOK 6 · YAPILMAYACAK 3.
+Çürütme turu 55 hükmün **7'sini değiştirdi** — ilk okumanın "bizde de var"
+dediği yedi yerde kanıt fiili göstermiyordu.
+
+**Manşet:** *oyunun fiilleri var, oyuncunun sözü yok.* Motor çalışıyor,
+gösterge paneli boş.
+
+### ⓿c 🅿 TELEFON + TESTFLIGHT: build **345** ikisinde de
+Önceki turda "telefon erişilemez" demiştim ve **o ölçüm yanlıştı**: cihazı
+sorduğum araç bu kutuda kurulu değil, hata satırını kendi süzgecim eledi.
+Doğru yoldan sorunca telefon ilk denemede göründü. `build_borcu_guard` tam
+yeşil.
 
 ### ⓪ 🔴 OYUNCU YAPIYOR, SUNUCU SAYIYOR, KARŞILIĞI YOK — `21.2`
 Kalem *"`Mission` 1 → N"* **yanlış tabloyu adlandırıyordu.** `model Mission`
