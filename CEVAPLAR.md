@@ -4,6 +4,55 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (35) · Üçüncü faz bitti — ve iki kez KENDİ aletim yalan söylüyordu
+
+### Nerede duruyoruz
+27 fazın **üçü** bitti (F00 zemin · F18 uyum · **F20 sessiz kayıp avı**).
+Motor şimdi **F03 dil hattına** kilitli: 52 kalemin **44'ü** kapalı (%85).
+Bu turda **10 kalem** kapandı. Telefonda **build 338**.
+
+### Oyuncu ne kazandı
+| ne | önce | şimdi |
+|---|---|---|
+| Bağlantı kopunca düşen vuruşlar | sessizce yok oluyordu | *"N vuruş sayılmadı"* yazıyor |
+| Geri kaydırma jesti | Apple bir gün adı değiştirse **uygulama düşerdi** | jest kurulmaz, kenar kaydırma kalır |
+| Türkçe *"1 gün kaldı / 5 gün kaldı"* | İngilizce grameri **koda gömülüydü** | dilin kendi kuralı **veride** |
+| Terminal deneme rozeti | Türkçe oyuncuya **İngilizce** çıkıyordu | Türkçe |
+| Omegatsu penceresini açtığın an | ustanın sesi **rastgele bir cümleye yenilebiliyordu** | sırasını bekler, **düşmez** |
+
+### 🔴 İki kez kendi aletim yalan söyledi — ikisini de kayda geçiriyorum
+
+**(1) "Son kod telefonda" diyen kapı boş konuşuyordu.**
+Kapı, telefondaki build **numarasına** bakıyordu. Numara sırayı bilir, o
+build'in **hangi koddan** doğduğunu bilmez. Dün 336 saat 18:49'da kuruldu,
+23:01'de yeni kod yazıldı, kapı hâlâ ✅ dedi. Yani sana *"bak bakim"*
+dediğim build, bakmanı istediğim şeyi taşımıyor olabilirdi. Artık defter
+kurulumun **commit'ini** de yazıyor ve kapı soyu soruyor.
+
+**(2) Düşen kurulumun defterde hiç izi yoktu.**
+Bugün 338'in kurulumu **telefonun ekranı kilitli** olduğu için düştü —
+defterde bunun kaydı yoktu. "Hiç denenmedi" ile "denendi, telefon kilitliydi"
+aynı görünüyordu. Artık düşüş de sebebiyle yazılıyor. *(Sonra telefon
+açıldı, 338 kuruldu.)*
+
+### 🔴 Ve bir kez KENDİ İDDİAM çürüdü — kendi kontrol numunemle
+Çoğul işini yaparken *"bunu çalıştıran şey şu ayardır"* diye yazdım; aletin
+kendi notu da öyle diyordu. Sınamak için o ayarı **kapattım** ve **yine
+çalıştı** — yani iddiam yanlıştı. İkinci tahminim de aynı şekilde çürüdü.
+Doğrusu üçüncü denemede çıktı, ve **alette duran yanlış cümleyi de
+düzelttim**: bir alette duran yanlış iddia, onu okuyan herkesi yanlış
+tamire gönderir.
+
+### Sende bekleyen (değişmedi)
+`0` App Store inceleme durumu · `0b` test veritabanı sıfırlama onayı ·
+`0d` cihaz FPS tabanı · `0e` kozmetik varyant şema göçü · `18.6` Play Data
+Safety. Reçeteleri `READER_RUNBOOK.md`de.
+
+**TestFlight:** ASC'de hâlâ **334**. T21 gereği yükleme ayrı bir karar —
+sen "at" diyene kadar telefona kuruyorum, mağazaya göndermiyorum.
+
+---
+
 ## 2026-09-08 (34) · Dün geri aldığım düzeltme, bugün doğru şekilde indi
 
 ### Ne değişti

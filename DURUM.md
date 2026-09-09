@@ -32,6 +32,100 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · 🟢🟢🟢 **ÜÇÜNCÜ FAZ BİTTİ — F20 %100 · KİLİT F03'e GEÇTİ %85**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F03** — 52 kalemin 44'ü kapalı, **kalan 8**)
+
+Bu tur **9 kalem** kapandı: F20'nin son dördü + F03'ün beşi + motorun kendi
+kapısı. Defter **336 hüküm**. 27 fazın **3'ü %100** (F00 · F18 · F20).
+
+### ① F20 KAPANDI — son dört kalem
+| kalem | ne çıktı |
+|---|---|
+| **20.3** | BAYAT — `app_launch`/`reached_game` uçtan uca kurulu VE canlıda çalışmış (huni: ham 40 → gerçek 24; `reached_game` ham 23 → gerçek **8**) |
+| **20.5** | Kural TUTUYORDU ama hiçbir kapı TUTMUYORDU — `tap_yolu_guard` kuruldu |
+| **20.32** | İddia doğru, **mekanizma başka**: yarış değil KORUMASIZ PRIVATE API |
+| **20.40** | Düşen vuruş artık oyuncuya SÖYLENİYOR |
+
+### ② 20.32 — "bad-access adayı" bir yarış değilmiş
+`FullSwipeBack` tam-ekran geri kaydırmayı UIKit'in kendi pop makinesine
+private API ile bağlıyor ve **üçünü de sınamadan** kullanıyordu:
+
+- `value(forKey: "_targets")` — anahtar yoksa KVC **nil DÖNMEZ**,
+  `NSUnknownKeyException` **FIRLATIR**. Swift onu yakalayamaz; `guard let`
+  bu istisnayı **görmez bile**, çünkü istisna `let`e ulaşmadan atılır.
+- `NSSelectorFromString` selector'ı **her zaman** üretir, uygulandığını
+  göstermez → çöküş kurulumda değil, oyuncu **jesti çektiğinde** gelir.
+- Jest delegesi **ZAYIF** ve jest `nav.view` ömrünü, koordinatör SwiftUI
+  ömrünü paylaşıyor → delegesiz kalan jest **her yöne** pop sürer.
+
+Düzeltme yalnız **başarısızlık dalına** dokunur: eskiden çöküş olan yer
+artık "jest kurulmaz" (sistem kenar kaydırması kalır, oyuncu mahsur kalmaz).
+
+### ③ 🔴 KENDİ KAPIM BOŞ İDDİA BASIYORDU — telefon borcu
+`build_borcu_guard` "son kod telefonda" hükmünü **numara sırasından**
+çıkarıyordu: defterin en büyük numarası > son TestFlight numarası. O
+karşılaştırma **numaraların sırasını** bilir, o build'in **hangi ağaçtan**
+doğduğunu bilmez.
+
+Dün tam şu oldu: build 336 **18:49**'da kuruldu, **23:01**'de yeni
+oyuncu-kodu commit'i düştü, kapı hâlâ ✅ dedi. T21'den sonra kapının **tek**
+zorunluluğu telefon olduğu için bu doğrudan sessiz bir kayıp: Reader'ın
+"bak bakim" dediği build, bakılması istenen kodu taşımayabilirdi.
+
+⇒ Defter artık **dördüncü alanı** taşıyor (kurulumun doğduğu HEAD) ve kapı
+**soy** soruyor (`git merge-base --is-ancestor`). Düzeltmeden hemen sonra
+kapı **dürüstçe kırmızı** yandı; build 337 kurulunca **kanıtla** yeşile
+döndü.
+
+### ④ F03 DİL HATTI — beş kalem, üçü kod
+| kalem | hüküm |
+|---|---|
+| **PK-dil-22** | Çoğul kuralı **koddan veriye** — `.stringsdict` (en+tr) |
+| **PK-surec-23** | "12 ham cümle" → gerçek **11**, ulaşılabilir **1** (terminal deneme rozeti, para yolu) |
+| **PK-dil-17** | İddia yarım doğru; asıl kusur **eşik anının sessizce düşmesi** |
+| PK-dil-18 | BAYAT — `RULE 1:` öneki zaten sökülmüş, nöbeti var |
+| PK-dil-23 | YAPILMAYACAK — `.swiftlint.yml` yolu 08-22'de **dört ölçümle** reddedilmiş |
+
+### ⑤ 🔴 İKİ HİPOTEZİMİ DE KENDİ KONTROL NUMUNEM ÇÜRÜTTÜ
+Çoğul için önce şunu yazdım (ve `strings_doctor`ın notu da öyle diyordu):
+*"`%#@…@` jetonunu genişleten şey **locale**'dir; locale'siz çağrı jetonu
+HAM basar."* Derlenmiş `.app`in kendi `.lproj`unda ölçüldü:
+**locale'siz çağrı da doğru çözdü.** İkinci hipotez ("locale kural kümesini
+seçer") de çürüdü: EN tablosu `kural=tr` ve `kural=ru` ile de "1 day left"
+verdi.
+
+⇒ **Taşıyıcı şart LOCALE değil BUNDLE.** `plural` `bundle(for: code)`ten
+okur — `Bundle.main` olsaydı cihazı İngilizce/uygulaması Türkçe olan oyuncu
+İngilizce çoğul görürdü; `AppLocale.swift` tam o hatadan doğmuş. `locale:`
+argümanı **emniyet kemeri** diye etiketlendi, garanti diye değil. Ve
+`strings_doctor`ın yanlış iddiası düzeltildi: **bir alette duran yanlış
+iddia, onu okuyan herkesi yanlış tamire gönderir.**
+
+### ⑥ PK-dil-17 — eşiğin sesi ortama yeniliyordu
+Koçun **tek** slotu var ve `showCoachPrompt` doluyken gelen **her** cümleyi
+sessizce düşürüyordu. Düşenler eşit değildi: ortam cümlesi (saniyede bir
+dönen %18'lik zar) her an tekrar gelir; **eşik** cümlesi (ultimate/omegatsu
+açıldı · pencere kapandı · rekor geçildi) **tek atışlıktır**. Zar bir saniye
+önce tuttuysa oyunun **en anlamlı anı sessiz kalıyordu** — ve düşenin izi
+yoktu.
+
+⇒ Tek kişilik **eşik kuyruğu**. **Önceleme YOK** — görünen cümleyi
+ortasından kesmek o anı da bozar ve LFA yüzeyinde **iki revert geçmişi olan
+tam bu sınıf**. Gecikme ≤ hold süresi, kayıp **sıfır**.
+⚠ LFA mekaniği DONUK: değişen yalnız bir metnin **zamanlaması**.
+
+### ⑦ Sayılar
+- iOS **198 nöbet, kırmızı 0** · sunucu **11 kapı, kırmızı 0**
+- Mutasyon: 6/6 (20.40+20.5) · 6/6 (20.32) · 4/4 (telefon borcu) ·
+  6/6 (çoğul) · 6/6 (eşik sesi) — **dördünde KONTROL NUMUNESİ** yeşil kaldı
+- Mandallar aynı commit'te gerekçesiyle kilitlendi: C19 **3→0** ·
+  C11 **6→5** · para yüzeyi dil borcu **19→18**
+- Telefonda **build 338** (T21: TestFlight ayrı bir karar; ASC'de hâlâ 334)
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-08 · **HAVUZ İKİNCİ DENEMEDE İNDİ — F20 %94**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
