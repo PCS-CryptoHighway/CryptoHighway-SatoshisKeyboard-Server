@@ -4,6 +4,43 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (53) · Sabah kapattığım deliğin yedincisi vardı ve bekçim onu göremiyordu
+
+### Olan şey
+Sabah "Hareketi Azalt" ayarını yok sayan **altı** yeri düzelttim ve bir bekçi
+koydum. Bu turda bir kalem **yedincisini** gösterdi: yan menünün açılıp
+kapanması.
+
+Ve bekçim onu **göremezdi**. Çünkü bekçi, hareket sözlüğünü kullanan
+çağrıları denetliyor — yan menü ise sözlüğü hiç kullanmıyordu, süreyi **elle
+yazmıştı**. Sözlük yoksa kapı da yok.
+
+Yani sabah "kapattım" dediğim şeyin bir kılığı daha varmış. Şimdi o da
+kapandı: yan menü artık kanonik süreyi kullanıyor ve Hareketi Azalt açan
+oyuncu için kısalıyor.
+
+### Bir sayaç kendi düşüşünü saklıyormuş
+Bu projede sayılar "yalnız düşer" kuralıyla kilitleniyor. İki sayaç var:
+**elle yazılmış animasyon** ve **palet dışı renk**.
+
+Animasyon sayısını ben 482'den 480'e indirdim. Ama renk sayacına baktığımda
+**zaten düşmüş** olduğunu gördüm: 223 yazıyordu, gerçek 220'ydi. Düşüş daha
+önceki bir turda olmuş ve kimse kilidi indirmemiş — çünkü kural "220, 223'ten
+küçük" diyor ve **yeşil yanıyor**.
+
+Yani bir kilit, gevşek kaldığı sürece kendi ilerlemesini de saklıyor. İkisini
+de gerçek değere çektim ve **hangisinin nereden geldiğini ayrı ayrı yazdım**
+— birini ötekinin sebebiyle açıklamak uydurma olurdu.
+
+### Sende bekleyen: telefon yine ağdan düştü
+Bu turda yazdığım kod telefona kurulamadı, cihaz erişilemez durumda. **Ama
+senin FPS görevin etkilenmedi** — telefonda saat 15:58'de kurulan çalışır bir
+hızlı sürüm var, ölçümü onunla alabilirsin.
+
+Kod gönderimi telefon dönene kadar bekliyor; kapıyı gevşetmedim.
+
+---
+
 ## 2026-09-09 (52) · "Turu atlayan oyuncu ömür boyu bilmiyordu"
 
 ### Bugünün deseni

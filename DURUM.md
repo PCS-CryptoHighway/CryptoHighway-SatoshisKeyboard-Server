@@ -32,6 +32,45 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · **445 hüküm — 🔴 iOS PUSH TELEFON KAPISINDA**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F26** — 72 kalemin 64'ü kapalı)
+
+### ① 🔴 iOS commit'i YERELDE — telefon ağdan düştü
+`26.4` kod düzeltmesi commit'lendi (`b8810405`) ama Release kurulumu
+`unavailable` ile düştü; `build_borcu_guard` haklı olarak kırmızı ve push
+kapıda. **Kapı gevşetilmedi.**
+
+⚠ Reader'ın FPS görevi ETKİLENMEDİ: telefonda hâlâ çalışan bir Release var
+(`15166029`, 15:58). Ölçüm o build'le alınabilir.
+
+### ② `26.4` bugünkü düzeltmemin KÖR NOKTASIYDI
+Sabah Reduce Motion kapısını 6 çağrıda kapattım. Bu kalem yedincisini
+gösterdi ve **yeni nöbetim onu göremezdi**: yan menünün iki geçişi
+`RDLMotion` token'ı bile kullanmıyordu, elle yazılmış `0.3` idi.
+
+> Nöbet yalnız `RDLMotion.` taşıyan çağrıları tarar. **Token yoksa kapı da
+> yok** — aynı kusurun başka kılığı.
+
+İkisi de `RDLMotion.honest(RDLMotion.panel)`e bağlandı.
+
+### ③ 🔴 Mandal bir ders verdi: "≤" ile yeşil kalan düşüş GÖRÜNMEZ
+Taban `482 223` idi. Ham animasyon benim iki değişikliğimle 480'e indi.
+**Ama palet dışı hex zaten 220'ydi** — düşüş daha önceki bir turdan gelmiş ve
+mandal `220 ≤ 223` olduğu için sessiz kalmıştı.
+
+Bir mandal "≤" ile yeşil kaldığı sürece **kendi düşüşünü saklar**. İkisi de
+ölçülen değere kilitlendi ve **sebepleri ayrı ayrı** yazıldı — birini
+ötekinin sebebiyle açıklamak uydurma olurdu.
+
+### ④ Çapraz kontrol iki kapının sınırını belgeledi
+`honest()`siz hâli RDL mandalı **yakalamıyor** (rc=0). İki kapı ayrı şeyleri
+ölçüyor: RDL **süreyi** sayar, kapıyı denetlemez. Birini ötekinin yerine
+koymak, ölçülmeyen yarıyı ölçülmüş sanmaktır.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · **440 hüküm · 214 nöbet — anlatım katmanı ölçüldü**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
