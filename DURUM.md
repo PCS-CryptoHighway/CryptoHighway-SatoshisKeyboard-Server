@@ -32,6 +32,45 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · 🟢×7 **YEDİNCİ FAZ BİTTİ — F01 %100 · KİLİT F16'ya**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F16** — 20 kalemin 13'ü kapalı, **kalan 7**)
+
+Defter **371 hüküm** · 27 fazın **7'si %100** · toplam **%66**.
+
+### ① İki kalem de KARAR KAYDIYLA kapandı — kod yazılmadı
+| kalem | ne çıktı |
+|---|---|
+| `PK-doktrin-05` | 🔴 bulgu **önceden ve açıkça reddedilmiş** |
+| `1.3` | kalan yarısı **1.11**'miş — indeksin kendi satırı yazıyor |
+
+### ② 🔴 PK-doktrin-05 — kayıt bu denetimi ÖNCEDEN cevaplamış
+`LFAOmegatsuResultHost.swift:1539` tarihli ve kategorik:
+
+> *"TÖREN DAMGA SETİ, BİLEREK ÇEVRİLMEZ (2026-08-16). … Alt basamakları
+> çevirip tepesini bırakmak merdiveni ortadan böler — `ComboTier.label`
+> (SPARK…ABSOLUTE, F3.1'de açıkça [K]) ile aynı sınıf. **Bir denetim
+> bunları 'çevrilmemiş' diye raporlarsa: REDDEDİLİR.**"*
+
+Üç bağımsız sebep aynı yöne bakıyor: `tier` anayasanın **donuk listesinde**;
+`PRIMAL` bu merdivene ait değil, **eşya tier sistemiyle paylaşılan** bir
+kelime (enum · sabitler · sesler · renkler · başarımlar) ve yeniden
+adlandırmak onu **çatallar**; ve bu merdivene yapılan tek değişiklik
+(`idle`) açık bir **Reader kararıydı** (K6).
+
+### ③ 🔴 1.3 — kayıt riski BENDEN keskin adlandırmış
+Ben 1.11'i parklarken *"eski istemci riski"* yazmıştım. İndeksin kendi
+satırı somut adını veriyor: *"**272 inceleme kuyruğundaki istemci 400 alır**
+(Guideline 2.1)"* — yani **Apple'ın incelediği** bir build.
+Tahmin, kayıt okununca yerini olguya bıraktı.
+
+### ④ Telefon parkı sürüyor
+Dört tur iOS işi yerelde. `build_borcu_guard` haklı olarak kırmızı; kapı
+**gevşetilmedi**.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · **F01 %71 → %86 · 369 hüküm**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
