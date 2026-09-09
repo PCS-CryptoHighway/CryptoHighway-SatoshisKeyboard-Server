@@ -4,6 +4,58 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (56) · "Oyuncu ne yapar?" — ve bugün yaptığı bir şeyin karşılığı yoktu
+
+### Sorduğun şey işin eksenini değiştirdi
+Bizim envanterimiz her yüzeyin **anını** tutuyordu: oyuncu orada ne *anlıyor*.
+Referansın kaydı ise oyuncunun ne *yaptığı*. Anlamak bir eksen değil bir
+sonuç. Çaprazı fiil ekseninde yeniden kurdum ve o koşu şu an sürüyor.
+
+### Ve o soru bir kusuru ortaya çıkardı
+Sıradaki kalem *"görev tanımı 1 → N"* diyordu. Ölçtüm: kalem **yanlış
+tabloyu** adlandırıyordu. Adı "Mission" olan tablo bir görev değil bir
+**piyasa sinyali** (yön, olasılık, işlem kuralı). Oyunun görev sistemi
+bambaşka bir yerde duruyor. Yani "1 tane var" cümlesi baştan yanlış sayıyı
+sayıyordu; doğrusu 6'ydı.
+
+Asıl mesele adın altındaydı. Sunucu, oyuncunun **beş** ayrı işini sayıyor:
+
+| oyuncu ne yapar | sayılıyor mu | karşılığı var mıydı |
+|---|---|---|
+| Omegatsu zincirini tamamlar | evet | ✅ |
+| Omegatsu düşüşü kazanır | evet | ✅ |
+| Terminal'de işlem kapatır | evet | ✅ |
+| Arena'da dövüşür | evet | 🔴 **hiçbir şey** |
+| Reforge denemesiyle pozisyon açar | evet | 🔴 **hiçbir şey** |
+
+Son iki satır şu demek: oyuncu işi **yapıyor**, sunucu **sayıyor**, sayaç
+artıyor — ve karşılığında hiçbir şey olmuyor. Hata yok, uyarı yok, iz yok.
+Görünmeyen bir kayıp. Kodun kendi notu bunu zaten yazmıştı; bir not boşluğu
+**anlatır, kapatmaz.**
+
+### Ama o iki işe görev yazmadım — ve sebebi önemli
+Günün üç görevi **herkese aynı** düşüyor; "sen bunu yapabiliyor musun"
+kontrolü yok. Arena şu an kapalı (o kapıyı sen açacaksın), Reforge denemesi
+ise kişiye verilen bir hak. İkisine görev yazsaydım, o hakkı olmayan oyuncuya
+**doğduğu an tamamlanamaz** bir günlük görev düşerdi: üç görevin biri ölü.
+
+Bunun yerine ikisini de **gerekçesiyle** deftere yazdım. Artık gerekçesiz
+bırakmak mümkün değil: kapı geçirmiyor. Arena açıldığı gün o satır silinip
+yerine görev yazılacak, ve bunu hatırlaması gereken kimse yok — kapı
+söyleyecek.
+
+Ulaşılabilir üç işte içeriği **6 → 9 göreve** çıkardım. Ödül yalnız Gold ve
+scroll; **P1X asla** — o para oyunun içinden kazanılır. Hepsi kapalı doğuyor,
+yani hiçbiri kendiliğinden oyuncuya ulaşmaz.
+
+### Bir de kendi aletim yalan söyledi
+Mutasyon koşucusu bir dosyayı iki kez yedekleyip yanlış sırayla geri yazıyordu
+ve yarım kalmış bir mutasyonu ağaçta bıraktı. Sonraki iki sınav o kirle koştu:
+biri "çöktü", kontrol örneği "kırmızı" göründü. İkisi de gerçek değildi.
+Düzelttim, baştan koştum. Bir sınav da **derlenmediği** için kanıt sayılmadı.
+
+---
+
 ## 2026-09-09 (55) · Bugün üç kez "yapmadım" dedim, üçü de aynı sebeple
 
 ### Onbirinci bölüm kapandı

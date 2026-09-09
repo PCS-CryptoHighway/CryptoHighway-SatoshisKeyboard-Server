@@ -22,12 +22,11 @@ import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 import { applyMutationTx, EconomyItemGrant } from '../memoryCore/economy.service';
 import { toUtcMidnight, DAY_MS } from '../../utils/time';
 
-export type QuestMetric =
-  | 'OMEGATSU_COMPLETE'
-  | 'LFA_DROP'
-  | 'TRADE_COMPLETE'
-  | 'FIGHTARENA_BOUT'
-  | 'REFORGE_TRIAL_USE';
+// Liste artık ÇALIŞMA ZAMANINDA yaşıyor (`quest.metrics.ts`): bir tip
+// birleşimi derlemede silinir ve hiçbir nöbet onu sayamaz. Ölçüm bu körlüğün
+// bedelini gösterdi — beş sayaç tetikleniyor, üçünün karşılığı vardı.
+import type { QuestMetric } from './quest.metrics';
+export type { QuestMetric };
 
 const DAILY_SET_SIZE = 3;
 

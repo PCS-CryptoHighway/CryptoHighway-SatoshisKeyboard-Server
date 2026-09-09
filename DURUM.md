@@ -32,12 +32,51 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-09 · 🟢×11 **ONBİRİNCİ FAZ BİTTİ — F26 %100 · KİLİT F21'e**)
+## ⟶ SONRAKİ ADIM (2026-09-09 · 🔴 **SESSİZ SAYAÇ KAPANDI — F21 sürüyor**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
-(kilit **F21** — 11 kalemin 5'i kapalı, **kalan 6**)
+(kilit **F21** — kalan kalemler `21.0` · `21.6` · `21.1` · `21.3` · `21.4` · `21.5`;
+`21.0` İ1 çaprazı ayrı bir çok-ajanlı koşuda, **fiil ekseninde** yürüyor)
 
-Defter **453 hüküm** · 27 fazın **11'i %100** · 214 nöbet · 15 sunucu kapısı.
+Defter **455 hüküm** · 27 fazın **11'i %100** · 214 nöbet · 15 sunucu kapısı
+· sunucu testine **1 yeni nöbet** (6 kural).
+
+### ⓪ 🔴 OYUNCU YAPIYOR, SUNUCU SAYIYOR, KARŞILIĞI YOK — `21.2`
+Kalem *"`Mission` 1 → N"* **yanlış tabloyu adlandırıyordu.** `model Mission`
+bir görev değil bir **sinyaldir** (market yönü, olasılık, execute kuralı);
+oyunun görev sistemi ayrı bir tablodur (`QuestDefinition`). Doğru sayı 1
+değil **6**'ydı.
+
+Asıl bulgu adın altındaydı: `tickQuest` kodun **beş** yerinden **beş** ayrı
+sayaçla çağrılıyor, seed ise yalnız **üçüne** görev tanımlıyordu.
+
+| sayaç | nerede tetikleniyor | görev var mıydı |
+|---|---|---|
+| `OMEGATSU_COMPLETE` | LFA soketi | ✅ |
+| `LFA_DROP` | LFA soketi | ✅ |
+| `TRADE_COMPLETE` | Terminal işlemi | ✅ |
+| `FIGHTARENA_BOUT` | Fight Arena | 🔴 **yok** |
+| `REFORGE_TRIAL_USE` | iki ayrı deployment yolu | 🔴 **yok** |
+
+Oyuncu işi yapıyor, sunucu sayıyor, karşılığında hiçbir şey olmuyordu —
+ağırlık merdiveninin **1. basamağı**. Kodun kendi yorumu durumu zaten
+yazıyordu (*"tanımlı quest yoksa … no-op"*); **bir yorum boşluğu anlatır,
+kapatmaz.**
+
+### ⓪b VE İKİ SAHİPSİZ SAYACA GÖREV YAZILAMAZ — bu da ölçüldü
+Günün üç görevi **havuzdan global** seçiliyor; kişiye özel uygunluk yok.
+Fight Arena prod'da karanlık, Reforge trial ise kişiye verilmiş bir hak.
+İkisine de görev yazsaydım, o hakkı olmayan oyuncuya **doğduğu an ölü** bir
+günlük görev düşerdi. İkisi de **gerekçesiyle** görevsiz bırakıldı; gerekçesiz
+kayıt kapıdan geçmiyor. Ulaşılabilir üç sayaçta içerik **6 → 9** görev
+(gold eğrisi ölçümden sürdürüldü; ödül yalnız Gold + scroll, **P1X asla**;
+hepsi `active:false` doğuyor).
+
+### ⓪c ALET KENDİ KANITINI KİRLETTİ
+Mutasyon koşucusu aynı dosyayı iki kez yedekleyip **sırayla** geri yazıyordu:
+ikinci yedek yarı-mutasyonlu hâldi ve ağaçta **kaldı**. Sonraki iki mutasyon
+o kirle koştu — biri "çöktü", kontrol örneği "kırmızı" göründü. Düzeltildi.
+Ayrıca bir mutasyon **derlenmedi** (`Tests: 0 total`) ve kanıt sayılmadı.
 
 ### ① 🔴 AYNI KARARI ÜÇ KEZ VERDİM — ve bu tesadüf değil kuralın kendisi
 Bugün üç ayrı kalemde aynı gerekçeyle DURDUM:
