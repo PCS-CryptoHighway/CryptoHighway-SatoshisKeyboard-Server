@@ -4,6 +4,51 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (38) · Dokunuş hissi sıfıra indi — ama "sıfır" ne demek, onu da yazdım
+
+### Oyuncu ne kazandı
+Artık **karar veren her tuş dokunuşu onaylıyor**: arkadaş kabul/red/silme,
+eşya kuşanma, forge sonrası kuşanma, cüzdana iniş, emir iptali, yön seçimi.
+Titreşimin **şiddeti kararın ağırlığına göre** — geri alınamaz olanlar daha
+güçlü. Ve **kapanış tuşları bilerek sessiz** kaldı: bir sheet kapanırken
+zaten kapanış hareketi cevap veriyor, üstüne titreşim koymak gürültü olur.
+
+Ayrıca: emir iptal tuşunun dokunulabilir alanı **24pt'den 44pt'ye** çıktı
+(görünen ikon aynı boyutta). Iskalanan bir iptal, emri açık bırakıyordu.
+
+### 🔴 En pahalı bulgu: nöbetim yanlış kodu suçluyordu
+Üç "hissiz" tuş aslında **hisliydi** — LFA'nın üç ana tuşu. Nöbetim onları
+tanımıyordu çünkü kod titreşimi **doğru şekilde** kurmuştu (30 dokunuş/sn'de
+her seferinde yeniden kurmak yerine bir kez kurup çağırıyor), nöbet ise
+yalnız "kurma" satırını arıyordu.
+
+**Bedeli:** o üçünü "düzeltseydim" **her LFA vuruşuna ikinci bir titreşim**
+eklemiş olacaktım — hem de iki kez geri aldığımız yüzeye. Nöbet, daha iyi
+yazılmış kodu cezalandırıyordu.
+
+### 🔒 Ve "sıfır"ın kendisini korudum
+Sayıyı sıfıra indirmenin iki yolu vardı: **titreşim eklemek** ya da
+**"burada titreşim olmasın" notu yazmak**. İkincisi bedavaydı — yani sayaç
+bir **aklama kanalına** dönebilirdi: bulgu, kapatılmadan kaybolur. Artık o
+notların sayısı da ayrı bir tavan taşıyor.
+
+**Yani "0 sessiz dokunuş" ≠ "her dokunuş titriyor".** Dökümü:
+3 nöbet körlüğü · 12 gerçek titreşim · 21 gerekçeli sessizlik · 3 ölü ekran.
+
+### Bir de ölü ekran bulundu
+`CryptoHighwayHome` diye bir ekran var: 2025 Eylül'ünde yazılmış, **hiçbir
+yerden açılmıyor**, iki butonunun içi **boş** ve listesi 15 sahte satır
+basıyor. Ölü bir tuşa titreşim eklemek onu **canlı hissettirir** — mühürledim.
+
+### Nerede duruyoruz
+27 fazın **5'i bitti**, toplam **%65**. F12 dokunuş hattı **%89**; kalan iki
+kalem (102 stilsiz buton · 65 tap jesti) gerçek iş ve ikisi de artık
+**mandallı** — sessizce büyüyemezler. Telefonda **build 343**.
+
+**TestFlight:** hâlâ **334**, senin kararını bekliyor.
+
+---
+
 ## 2026-09-09 (37) · Beşinci faz bitti — ve bir FİYAT eksik görünüyordu
 
 ### Telefon geri geldi
