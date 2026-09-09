@@ -32,6 +32,51 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · **421 hüküm · 212 nöbet — 🟢 RELEASE TELEFONDA**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F26** — 72 kalemin 40'ı kapalı)
+
+### ① 🟢 F17'nin cihaz yarısı AÇILDI
+`scripts/device-deploy.sh --release` koştu ve **Release derlemesi telefonda
+çalışıyor** (`344 · 15:30 · baslatildi · 57b6f0f0`). Kilit alette değilmiş:
+bayrak zaten vardı, kimse kurmamıştı.
+
+**Reader'ın yarısı tek eylem:** telefonda FPS sayacını aç, 1-2 dakika gez.
+Ondan sonra `npm run perf:taban` hükmü kendi verir.
+
+### ② 🔴 "149" bir HAYALET SAYI çıktı
+`26.23` *"149 `repeatForever` üç kova"* diyordu. Ölçüm:
+
+| | |
+|---|---|
+| ham grep | **166** |
+| bunun yorumu | **153** |
+| gerçek çağrı | **10** (6 dosya) |
+
+Sayının **%92'si yorum**. Ve bu tesadüf değil: bu depo yasaklarını yorumda
+yazar, dolayısıyla sözcük kodda 10, açıklamada 153 kez geçiyor. Gerçek küme
+tek kova ve **10/10 çağrı kapılı**.
+
+### ③ Bir kalem, kapının kendisini suçluyordu — ve haklıydı, ama bayat
+`PK-teknik-16` *"kapı dosya seviyesinde, alakasız tek bir `onDisappear` üç
+sonsuz animasyonu birden geçiriyor"* diyordu. Kapı **2026-08-22'de çağrı
+seviyesine taşınmış** ve dosyanın kendi kaydı kalemin saydığı üç vakayı
+birebir sayıyor. Yoruma güvenmedim, koşturdum: *"ÇAĞRI seviyesi (dosya
+DEĞİL) · 10/10"*.
+
+### ④ Gerçek boşluk kapatılmadı — çünkü maliyeti ölçülemiyor
+Giriş duvarında **12 ekran** doktrin atmosferi taşıyor, **2 ekran** düz levha
+(`AuthOptions` = oyuncunun gördüğü ilk ekran, `GuestEntryView`). Muafiyet
+kaydı yok.
+
+⚠ Ama `ThresholdBackdrop` bellekte **16 MiB** çözüyor ve zaten prod'da 21
+donmanın 9'unu giriş duvarında bulduğu için doğdu. Performans tabanı
+alınmadan iki ekrana daha eklemek **ölçülmemiş maliyet**tir. Kapsam 12'de
+çivilendi, boşluk deftere ADIYLA yazıldı.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · **F17 ölçüldü · 416 hüküm — 🔴 BİR SIZINTI KAPANDI**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

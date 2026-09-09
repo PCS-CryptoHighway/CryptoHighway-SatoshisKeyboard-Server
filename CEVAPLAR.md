@@ -4,6 +4,51 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (48) · Hızlı sürüm telefonda — sıra sende, iki dakika
+
+### 🟢 Kilit açıldı
+Performans ölçümü için gereken **hızlı sürüm (Release) telefona kuruldu ve
+açıldı**. Kilit alette değilmiş: o komut zaten yazılıydı ve tam bu iş için
+yorumlanmıştı, kimse çalıştırmamış.
+
+**Sende kalan tek şey:** telefonda **FPS sayacını aç** ve 1-2 dakika oyunun
+içinde gez. Ondan sonra ölçüm hükmünü kendi veriyor — hangi ekranda düştüğünü
+de veriden okuyabiliyorum, not tutmana gerek yok.
+
+### "149 sonsuz animasyon" diye bir şey yokmuş
+Bir kalem oyunda **149 sonsuz animasyon** olduğunu söylüyordu — pil yiyen,
+ekrandan çıkınca durmayan döngüler. Saydım:
+
+- ham arama: **166** sonuç
+- bunun **153'ü yorum satırı**
+- gerçek animasyon: **10**
+
+Yani sayının %92'si açıklama metniymiş. Ve bu tesadüf değil: bu projede
+kurallar ve dersler yorumlara yazılıyor, o yüzden kelime kodda 10, anlatımda
+153 kez geçiyor. Gerçek 10 animasyonun **onunda da** ekrandan çıkınca durma
+güvencesi var, tek tek doğrulanmış.
+
+### Bir kalem bekçinin kendisini suçluyordu
+*"Bekçi çok kaba: bir dosyada alakasız tek bir temizlik satırı varsa, üç ayrı
+animasyonu birden geçiriyor."* Haklı bir şikâyetti — ama **üç hafta önce
+düzeltilmiş**. Bekçi artık her animasyonu **tek tek** denetliyor. Yoruma
+güvenmedim, çalıştırdım.
+
+### Giriş ekranlarında bir doku kopukluğu var — ve neden kapatmadığımı yazıyorum
+Giriş duvarında **12 ekran** doktrin atmosferini taşıyor. **İki ekran**
+taşımıyor: uygulamayı açtığında gördüğün **ilk ekran** ve misafir girişi. İkisi
+de düz renk.
+
+Kapatmadım, çünkü o atmosferi taşıyan arka plan **hafızada 16 MB** yer tutan
+bir görsel çözüyor — ve o dosya zaten canlıda **21 donmanın 9'unu giriş
+duvarında** bulduğu için yazılmıştı. Performans ölçümü elimde yokken iki
+ekrana daha bu maliyeti eklemek, körlemesine yavaşlatmak olurdu.
+
+Bunun yerine **kapsamı kilitledim**: 12 ekran bu atmosferi bırakamaz, ve iki
+boşluk adıyla deftere yazıldı. FPS ölçümü geldiğinde kapanacak.
+
+---
+
 ## 2026-09-09 (47) · Bir şifre parçası ekrana düştü — kapattım, ve sana söylüyorum
 
 ### Olan şey
