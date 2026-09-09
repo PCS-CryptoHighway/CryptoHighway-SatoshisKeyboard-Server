@@ -32,6 +32,46 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · **403 hüküm · 15 sunucu kapısı — DÜNKÜ BİR SAYIM DÜZELTİLDİ**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F07** — 39 kalemin 33'ü kapalı/parklı, **kalan 6**)
+
+### ① 🔴 DÜZELTME — "905 commit" YANLIŞTI, gerçek sayı kararı tersine çeviriyor
+Anatomi hattının canlıdan uzaklığını `main`e karşı ölçmüştüm. **Bu depoda
+`main` bir üretim dalı değil ve üç ay bayat** — bugün ölçüldü: canlı hattan
+**1070 commit geride**. Bayat tabana karşı ölçülen mesafe maliyet değil
+yanılsamadır.
+
+| doğru tabanla | değer |
+|---|---|
+| ortak ata | **2026-08-29** (11 gün) |
+| inmemiş iş | **18 commit** · 29 dosya |
+| ÇAKIŞMA | **14** → **9 kod** + 5 defter |
+| temiz taşınır | 15 dosya |
+
+⇒ İniş, 905 commit'lik bir uzlaştırma değil **dokuz kod dosyalık bir
+birleşme**. Bugün ucuz, her gün pahalanıyor.
+
+### ② Ölçüm alete çevrildi — saat işliyor
+`inis_maliyeti_kapisi.py` bu sayıyı bir daha elle ölçtürmüyor ve **tabanını
+kendi sınıyor**. Mandal DEĞİL (çakışma doğal büyür, büyümeyi ihlal saymak
+gürültüdür); tek kural **yaş**: inmemiş iş varken ortak ata 30 günü geçemez.
+
+### ③ 🔴 Mutasyon sınavım beni kandırdı — kırmızı yol ÇÖKÜYORDU
+Üç mutasyon `rc=1` verdi, "geçti" saydım. Oysa kapının kırmızı yolu
+`TypeError` fırlatıyordu (`%d` bir satırda, `% len(kod)` diğerinde) —
+**hüküm hiç basılmamıştı.** Çıkış kodu *"kural kırıldı"* ile *"kapı çöktü"*yü
+aynı gösterir. Sınav artık traceback'i ayrı sınıflandırıyor.
+
+### ④ Ters manşeti yazmaktan iki satırla döndüm
+`7.21` düşen-dokunuş kalemini kovalarken ana uygulamada `.id(tier.rawValue)`
+buldum — *"oyunun kalbinde tier değişiminde vuruş kayboluyor"* yazacaktım.
+Okudum: o `.id` yalnız **iki `Text`li bir etiket çipini** sarıyor, dokunuş
+yüzeyini değil. 34 `.id` isabetinin hepsi sınıflandırıldı: **0 kusur**.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · **F07 ölçüldü · 397 hüküm · 210 nöbet**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

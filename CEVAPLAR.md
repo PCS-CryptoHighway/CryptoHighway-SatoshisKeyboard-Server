@@ -4,6 +4,47 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (45) · Dün sana yanlış bir sayı verdim — düzeltiyorum
+
+### Düzeltme
+Dün *"yeni iskelet ana hattan **905 değişiklik** ileride"* dedim. **Yanlıştı.**
+
+O sayıyı yanlış bir yere karşı ölçmüşüm: `main` dalına. Ama bu projede `main`
+kullanılmıyor — **üç aydır dokunulmamış** ve gerçek çalışma hattından 1070
+değişiklik geride. Bayat bir yere karşı ölçülen mesafe, maliyet değil.
+
+**Doğru sayı çok daha küçük ve kararı değiştiriyor:**
+
+| | |
+|---|---|
+| iki hat ne zaman ayrıldı | **11 gün önce** |
+| yeni iskelette biriken iş | **18 değişiklik**, 29 dosya |
+| gerçekten çakışan | **9 kod dosyası** |
+| sorunsuz taşınacak | 15 dosya |
+
+Yani yeni iskeleti canlıya indirmek **dokuz dosyalık bir birleştirme**. Bugün
+ucuz. Ve her gün pahalanıyor, çünkü canlı hat 11 günde 335 dosyaya dokundu.
+
+Bu ölçümü artık bir alet yapıyor ve **saat işliyor**: iki hat 30 günden fazla
+ayrı kalırsa uyarı veriyor.
+
+### Kendi hatam, ikinci kez bugün
+Yeni aleti sınarken üç sınavın "geçtiğini" gördüm ve sevindim. Sonra çıktıya
+baktım: alet **hata verip çöküyordu**, kuralı çalıştırdığı için değil.
+Bilgisayar açısından ikisi aynı görünür. Sınavı düzelttim; artık çökme ile
+kural ihlalini ayırıyor.
+
+### Az kalsın oyunun kalbi hakkında yanlış alarm veriyordum
+Bir kalem *"ekrana varır varmaz yapılan dokunuşlar kayboluyor"* diyor. Sebebini
+ararken oyun ekranında şüpheli bir satır buldum ve *"tier değişince vuruş
+kayboluyor"* diye yazacaktım.
+
+Okudum: o satır **sadece bir yazı etiketini** kapsıyor, oyuncunun bastığı yeri
+değil. Ana uygulamadaki 34 benzer satırın hepsini tek tek ayırdım: **kusur
+yok.** Kayıp dokunuş sorunu yalnız yeni iskeletin kopyasında var.
+
+---
+
 ## 2026-09-09 (44) · Oyunun yeni iskeleti başka bir kopyada büyüyor
 
 ### Ne buldum

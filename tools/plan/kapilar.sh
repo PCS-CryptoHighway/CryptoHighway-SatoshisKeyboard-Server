@@ -58,6 +58,7 @@ HIZLI=(
   tools/plan/tek_sayac_kapisi.py
   tools/plan/yayin_rafi_kapisi.py
   tools/plan/kaynak_haritasi_kapisi.py
+  tools/plan/inis_maliyeti_kapisi.py
 )
 # YAVAŞ — yalnız `--tam` ile. Muafiyet ADIYLA yazılı, sessiz değil.
 YAVAS=(
