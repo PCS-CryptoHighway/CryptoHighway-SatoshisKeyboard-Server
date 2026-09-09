@@ -32,6 +32,48 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · **CANLI YÜZEYDE ÇIPLAK BUTON KALMADI — F12 %94**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F12** — kalan **1**: `12.2` 65 kumanda adayı)
+
+Defter **361 hüküm** · toplam **%65**.
+
+### ① 12.1 KAPANDI — 102 → 21, kalan 21'in **21'i mühürlü ölü**
+| adım | ne |
+|---|---|
+| toplu geçiş | 44 dosyada **66 buton** merdivene |
+| 🔴 denetim | ikincil atanmış 6 "dolu zeminli"nin **üçü** gerçekten birincildi |
+| elle | kalan **7** canlı buton (kısa biçimler dahil) |
+| 🔴 kendi hatam | betiğim `his:[YOK]`u ölüm mührü sanıp **canlı dosyaları atlamıştı** |
+
+⚠ Ders: bir **şekil kuralı** basılı-durumu her yere getirir, ama
+**merdiveni tek başına kuramaz** — `OpenMerchant`ın dolu zeminli
+**"Cancel"**ı ikincildir, "List for Sale" birincil. Zemin aynı, rol farklı.
+
+### ② 🔴 Nöbetin kendi kusuru: `.alert(` sonrası YANLIŞ BLOK
+`_sistem_araliklari` `.alert(` sonrası **ilk `{`**'i alıyordu. Çok satırlı
+argüman listesinde o `{` bir `Binding` kapanışıdır — gerçek aksiyon
+closure'ı kapsam **dışında** kalıyordu ve `IdentityClaimSheet`in iki alert
+butonu, **stillenemez oldukları hâlde** borç sayılıyordu.
+
+**Kapatılamayan bir borç, cırcırı dürüstçe sıfırlanamaz kılar.** Artık önce
+çağrının parantezi eşleşiyor, `{` ondan sonra aranıyor.
+
+⚠ Aynı turda `Menu`/`Picker`/`toolbar` de eklendi — ama **büyüklüğü önce
+ölçtüm**: etkilenen buton **1**. *"Menu'ler sayıyı şişiriyor olmalı"* bir
+tahmindi ve tahmin 1 çıktı.
+
+### ③ 🔴 PARK — telefon üç denemede de erişilemedi
+`b1ce2a81` yerelde. `build_borcu_guard` **haklı olarak kırmızı**; kapıyı
+**gevşetmedim**. Kilidi açan tek şey fiziksel: telefonu uyandır → `bash
+scripts/device-deploy.sh` → push kendiliğinden açılır.
+
+⚠ Düşüş defteri **üçüncü kez sahada çalıştı**:
+`344 … kurulamadi-agdan-dustu cb9f5aed`.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · **HİS CIRCIRI SIFIRA İNDİ — F12 %89 · 356 hüküm**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
