@@ -32,6 +32,58 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · **F12 DOKUNUŞ HATTI %72 → %83 · 353 hüküm**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F12** — 18 kalemin 15'i kapalı, **kalan 3**: 12.0 · 12.1 · 12.2)
+
+Telefonda **build 341**; iki depo da itildi (kalan 0). Toplam **%65**.
+
+### ① 🔴 Para yolunda 8 sessiz dokunuş (12.0 · 47 → 39)
+Sıra ağırlık merdiveninden geldi. Kapananların hepsi oyuncunun **ödeme /
+pozisyon / iptal** kararı verdiği kumanda:
+
+| kumanda | neden ağır |
+|---|---|
+| **LONG/SHORT** yön seçici | sheet'in en sonuçlu tuşu — ve sessizdi |
+| **uPnL çubuğu** | REALIZE-ALL sheet'inin kapısı |
+| **emir iptali** | geri alınamaz bir karar başlatıyor |
+| parite seçici | 🔴 **İKİZ**: aynı kartta altındaki BUY/SELL zaten titriyordu |
+
+⚠ Şiddet **kararın ağırlığına** göre seçildi, tek tip değil — tek şiddet
+bir tuşun ağır olduğunu söyleyemez. Yeni ses/asset **yok**.
+
+### ② Hedef alanı mandalı doğdu (12.4 → DAIMI)
+Apple HIG ≥44pt bir GÖREV değil bir STANDART; artık bir kapı tutuyor.
+🔴 **Ham sayı üç kez sınıflandırıldı çünkü yanıltıyordu:**
+`40 ham → −6 süs şekli (1×30 bir AYRAÇ ÇİZGİSİYDİ) → −14 padding/ezen frame
+ile 44'e ulaşan → 21 gerçek şüpheli.`
+Ve dedektörün ilk hâli **kendi düzeltmemi göremedi** — zincirin ilk
+`.frame`ine bakıyordu, oysa SwiftUI'da **son frame kazanır**.
+
+⚠ Sıfırlanmadı, üç **ölçülmüş** sebeple: bir kısmı mühürlü-ölü tip
+(`ArrowLeft` başlığı *"tip ÇAĞRISIZ"* diyor) · `LFAGame.swift`
+**dokunulmadı** (LFA donuk, iki revert) · kalanlar paylaşılan chrome ve her
+biri bir layout kararı.
+
+### ③ Kuşanma kararının yüzeyi karışık dilliydi (PK-gorsel-30)
+Slot değiştirme diyaloğunun başlığı ve **üç slot satırı** ham İngilizce,
+ama aynı diyaloğun **İPTAL tuşu zaten Türkçeydi**. Oyuncu hangi eşyasını
+feda edeceğine üç İngilizce satıra bakarak karar veriyordu.
+
+### ④ 🔴 ÜÇ KALEM BİLEREK AÇIK BIRAKILDI
+`12.0` (39 hissiz kaldı) · `12.1` (117 çıplak buton) · `12.2` (93
+`onTapGesture`). Üçü de gerçek iş; **YAPILDI yazmak yalan olurdu.**
+Bugünkü katkı sayıları **düzeltmek**: kalem "223 buton" diyordu, gerçek
+**117**; kalem "65 hissiz" diyordu, gerçek **39**. 223 rakamıyla çalışan
+bir sonraki tur yanlış yerden başlardı.
+
+⚠ Ve `12.1`in bir **karar kaydı** var: buton-başına sayım bir kez denenip
+geri alınmış (120→351, çünkü `.buttonStyle()` kapsayıcıdan **environment
+ile miras** geçiyor ve çoğu "stilsiz" yanlış pozitifti).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · 🟢×5 **BEŞİNCİ FAZ BİTTİ — F08 %100 · KİLİT F12'ye GEÇTİ**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
