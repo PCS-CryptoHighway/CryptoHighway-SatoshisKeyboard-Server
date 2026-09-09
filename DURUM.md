@@ -32,6 +32,43 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · **F11 %61 → %79 · 385 hüküm · 14 sunucu kapısı**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F11** — 28 kalemin 22'si kapalı, **kalan 6**)
+
+### ① 🔴 NEREDEYSE "186 ALT-FAZ SAHİPSİZ" DİYE YAZIYORDUM
+İndeks her fazın kaynağını **çıplak dosya adıyla** anıyor ve nerede
+yaşadığını hiçbir yer yazmıyor. Aradım — ve **kapsamım yüzünden üç kez**
+yanıldım:
+
+| tur | kapsam | "yok" çıkan |
+|---|---|---|
+| 1 | yalnız `~/.claude/plans` | **12** |
+| 2 | + iki depo | 4 |
+| 3 | + gorsel · anatomi · raporlar kökü | **0** |
+
+22 kaynağın 22'si de diskteydi. Birinci turda dursaydım F11+F12+F24+F07'nin
+tüm kalemlerini "kaynaksız" ilan edecektim. **Yanlış alarm kapıyı öldürür.**
+
+⇒ `kaynak_haritasi_kapisi.py` + `fazlar/KAYNAK-HARITASI.md`: bir sonraki
+oturum üç tur arama yapmaz, haritayı okur; belge taşınırsa kapı kırmızı.
+
+### ② Mutasyon bana daha iyi bir kural öğretti
+Kökü sökünce kapı *"8 belge çözülemedi"* dedi — **yanlış cümle**. Belgeler
+yerinde, **kapsam koptu**; o mesajla operatör belge aramaya çıkar, oysa
+arıza köktedir. Kök kaybı artık ayrı bir sınıf (`KAPSAM KOPTU`, rc=2).
+
+### ③ Dört kalem, dört farklı hüküm — hiçbiri "açık" kalmadı
+| kalem | hüküm | neden |
+|---|---|---|
+| `11.12` teklif rayı | **YAPILDI** | `offers_rail_view/tap` iki tarafta canlı, prod'da **499 olay** |
+| `11.10` paper-trading | **DAIMI** | bütçe kuralı — reklam harcaması yok; unutulursa ilk kampanya günü ihlal edilir |
+| `11.2` dönüşüm delikleri | **PARK-ARAC** | 5 delik web sitesinde (depo bu makinede yok), 2'si zaten `11.15`te |
+| `PK-ekonomi-22` · `PK-surec-08` | **YAPILDI** (bayat) | ölü vaat dizesi silinmiş; süre artık StoreKit'ten türüyor |
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · 🟢×8 **SEKİZİNCİ FAZ BİTTİ — F16 %100 · KİLİT F11'e**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

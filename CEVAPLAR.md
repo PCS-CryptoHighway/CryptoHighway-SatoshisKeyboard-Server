@@ -4,6 +4,45 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (42) · Az kalsın sana kocaman bir yalan söylüyordum
+
+### Olan şey
+Planın her bölümü bir kaynak belgeye dayanıyor. O belgelerin **nerede
+durduğunu** hiçbir yer yazmıyor — sadece adları var. Bir kalemi ölçmek için
+belgeyi aradım ve **bulamadım**. Sonra bir daha aradım, yine eksik. Üçüncü
+kez, daha geniş baktım.
+
+**Hepsi oradaydı.** 22 belgenin 22'si de diskte, sadece benim baktığım
+yerlerde değil.
+
+İlk aramada dursaydım sana şunu yazacaktım: *"planın dört bölümü, artık
+var olmayan belgelere dayanıyor — 186 kalem sahipsiz."* Tamamen yanlış
+olurdu. Ve bu tür bir yanlış alarm en kötüsüdür: bir daha hiçbir uyarıya
+inanılmaz.
+
+Artık bir **harita** var: hangi belge nerede duruyor, yazılı. Bir belge
+taşınırsa alarm çalıyor. Bir sonraki oturum üç kez aramayacak.
+
+### Bir bekçi yazarken bekçinin bana öğrettiği şey
+Haritayı test ederken bir arama kökünü bilerek bozdum. Bekçi *"8 belge
+kayıp"* dedi. **Yanlış cümle.** Belgeler yerinde duruyordu; kayıp olan
+**arama yeteneğiydi**. O cümleyle biri belge aramaya çıkar, oysa tamir
+edilecek şey bambaşka. Şimdi ikisini ayrı ayrı söylüyor.
+
+### Bugün kapanan dört kalem
+- **Teklif rayı ölçümü** — zaten çalışıyormuş: canlıda 499 kayıtlı olay var.
+- **"Paper trading" tuzağı** — reklam bütçesi kuralı. Harcama yapmadığımız
+  için bugün uygulanacak bir şey yok; **kural olarak** deftere yazıldı ki
+  ilk reklam günü unutulmasın. Özeti: o kelimeyi **mağazada bedava tutmak**
+  doğru, **reklamda satın almak** yanlış — çünkü o kelimeyle gelen kişi
+  oyun değil *alet* arıyor, indirir ve ilk gün siler.
+- **Site dönüşüm delikleri** — beşi web sitesinde ve o proje bu bilgisayarda
+  yok; park edildi. İkisi (e-posta izni + GDPR) zaten ayrı bir kalemde açık.
+- **Ölü deneme cümlesi** — silinmiş; "7 gün" artık Apple'dan geliyor, elle
+  yazılmıyor.
+
+---
+
 ## 2026-09-09 (41) · Telefon geri geldi · yayın günü rafa bakmıyordu · nöbetlerin sınavı
 
 ### Önce sende bekleyen: **ARTIK BEKLEMİYOR**
