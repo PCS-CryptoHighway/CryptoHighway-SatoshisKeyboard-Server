@@ -37,6 +37,7 @@
  *   PROD_OK=1 DATABASE_URL=<prod> npx tsx ...            (prod okuması)
  */
 import { PrismaClient } from '@prisma/client';
+import { dbHedefi } from '../src/features/app/db-hedefi';
 
 const prisma = new PrismaClient();
 
@@ -72,13 +73,10 @@ type Props = {
   hitchOrt?: string;
 };
 
-/** Hedef veritabanının HOST + DB adı — kimlik bilgisi ASLA basılmaz. */
-function hedef(): { host: string; db: string; yerel: boolean } {
-  const u = process.env.DATABASE_URL ?? '';
-  const m = /@([^/:]+)(?::\d+)?\/([^?\s]+)/.exec(u);
-  const host = m?.[1] ?? '(bilinmiyor)';
-  return { host, db: m?.[2] ?? '(bilinmiyor)', yerel: host === 'localhost' || host === '127.0.0.1' };
-}
+// Hedef host/db çözümü TEK KAYNAKTA: `src/features/app/db-hedefi.ts`.
+// Buraya ikinci bir kopya yazmak, bir gün ayrışacak iki gerçek üretmek
+// olurdu — ve ayrışan yarı bir SIZINTI olurdu.
+const hedef = () => dbHedefi(process.env.DATABASE_URL ?? '');
 
 async function main(): Promise<number> {
   // 🔴 KAYNAĞI ÖNCE BAS. Bir ölçümün sayısı doğru olsa bile YANLIŞ
