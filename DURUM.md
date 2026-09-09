@@ -32,6 +32,42 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · 🟢×10 **ONUNCU FAZ BİTTİ — F07 %100 · KİLİT F17'ye**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F17** — 10 kalemin 5'i kapalı, **kalan 5**)
+
+Defter **410 hüküm** · 27 fazın **10'u %100** · **211 nöbet** · 15 sunucu kapısı.
+
+### ① F07 kapandı — ama çoğu PARK, ve bu dürüst
+39 kalemin 36'sı bugün hükme bağlandı. Büyük kısmı **PARK-ARAC**: matruşka
+omurgası ana depoda **yok**, ayrı bir çalışma kopyasında büyüyor. Park etmek
+iş yapmamak değil, **körlüğü kapatmak**: her kalem artık "ÖLÇÜLMEDİ" yerine
+nerede olduğunu, neyin eksik olduğunu ve neye bağlı olduğunu yazıyor.
+
+### ② 🔴 `7.23` benim işimdi ve indi
+Kalem kendisi *"AÇIK — alet"* diyordu: kök kabuk gövdesinde `normalize*`
+çağrısı yasak, çünkü **UIKit pencere okuması SwiftUI'ın göremediği bir
+bağımlılık** yaratıyor ve pencere değişince güncelleme sessizce düşüyor.
+
+⚠ İki şey karıştırılmadı: **maliyet yarısı zaten kapalıydı** (anahtarlı
+önbellek + kare başına sahne taraması, 7.461 çağrı pahalı değil). Bu nöbet
+**hız değil doğruluk** ölçüyor. Ölçüm: kök kabukta 8 çağrı, 7'si koşullu bir
+toast'ın içinde. Mandal 8'de; sıfır, güvenli alternatif indiği gün.
+
+### ③ Aynı değiştirici, zıt bağlam — yanlış alarm verecektim
+`7.22` anatomi hattında *"`.toolbar(.visible)` madalyonun dokunuşunu
+çalıyordu"* diyor. Ana depoda **aynı değiştirici, aynı sayıda (×4)** var.
+Sınıflandırdım: burada **gerçek bir sekme çubuğu** var ve dört isabet dört
+sekme yığını; dosyanın kendi yorumu kararı yazıyor. **Orada kusur, burada
+karar.**
+
+### ④ F07'nin en pahalı kalemi artık fiyatlı
+`7.18` *"canlıya iniş"* hiçbir planda yazılı değildi. Bugün ölçüldü, alete
+çevrildi ve **saat işliyor**: ortak ata 30 günü geçerse kapı kırmızı yanar.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · **403 hüküm · 15 sunucu kapısı — DÜNKÜ BİR SAYIM DÜZELTİLDİ**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

@@ -4,6 +4,44 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (46) · Onuncu bölüm kapandı — ve bir kural ilk kez ölçüldü
+
+### Kapanan bölüm
+Oyunun yeni iskeletiyle ilgili 39 kalemin hepsi hükme bağlandı. Çoğu
+**park edildi** çünkü o iş ayrı bir kopyada büyüyor. Park etmek işi bırakmak
+değil: her kalem artık *"ölçülmedi"* yerine **nerede olduğunu ve neye bağlı
+olduğunu** yazıyor. Kör kalem kalmadı.
+
+### Sessizce kaybolan ekran güncellemeleri
+Bir kalem şunu söylüyordu: uygulamanın en dış kabuğunda ekran ölçüsünü
+okumak yasak olmalı. Sebebi ince ama gerçek: ölçü **iOS'tan** okunuyor,
+SwiftUI ise bu okumayı **göremiyor**. Ekran boyutu değişirse (döndürme,
+bölünmüş ekran) arayüzün kendini yenilemesi gerektiğini bilmiyor ve
+güncelleme **sessizce düşüyor**.
+
+Karıştırılabilecek bir nokta vardı ve karıştırmadım: bunun **hız**la ilgisi
+yok. Hız tarafı aylar önce çözülmüş. Bu tamamen **doğruluk** meselesi.
+
+Ölçtüm: en dış kabukta 8 böyle okuma var, 7'si sadece bir uyarı balonu
+göründüğünde çalışıyor. Yani bugünkü risk dar. Bekçi şimdi **yayılmayı**
+durduruyor: sayı sadece düşebilir.
+
+### Az kalsın yanlış alarm veriyordum
+Yeni iskelette bulunan bir kusur şuydu: görünür bir sistem çubuğu, oyuncunun
+bastığı düğmenin **dokunuşunu çalıyordu**. Aynı ayarı ana uygulamada da
+buldum, hem de aynı sayıda.
+
+Ama bağlam ters: ana uygulamada o çubuk **gerçekten var ve gerekli** — beş
+sekmenin barındığı yer orası. Yeni iskelette ise çubuk kaldırılıyor ve tek
+düğme geliyor, o yüzden orada bir kalıntı. **Orada hata, burada karar.**
+
+### En pahalı kalemin artık fiyatı var
+Yeni iskeletin canlıya nasıl ineceği hiçbir planda yazılı değildi. Artık
+ölçülü ve bir alet onu izliyor: iki hat 30 günden fazla ayrı kalırsa uyarı
+veriyor. Bugün 11 gün.
+
+---
+
 ## 2026-09-09 (45) · Dün sana yanlış bir sayı verdim — düzeltiyorum
 
 ### Düzeltme
