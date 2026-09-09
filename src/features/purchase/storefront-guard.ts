@@ -62,7 +62,16 @@ export const TESLIM_SABIT_ITEM_KODLARI = [
 // kapısıydı: liste kaynağın İLERİSİNDEYDİ.
 
 export interface StorefrontViolation {
-  kind: 'ÖLÜ_BUTON' | 'YANLIŞ_SATIŞ' | 'TESLİM_EDİLEMEZ' | 'AYRICALIK_YÜKSELTME' | 'SEED_SAPMASI';
+  kind:
+    | 'ÖLÜ_BUTON'
+    | 'YANLIŞ_SATIŞ'
+    | 'TESLİM_EDİLEMEZ'
+    | 'AYRICALIK_YÜKSELTME'
+    | 'SEED_SAPMASI'
+    // C1.1b — yüzeyde HİÇ kalem yok ve yolda da yok. Öteki tipler "bu kart
+    // bozuk" der; bu tip "ortada kart YOK" der. İkisi aynı şey değildir:
+    // birincisi bir kaydın kusuru, ikincisi kayıt YOKLUĞUNUN kendisi.
+    | 'BOŞ_VİTRİN';
   surface:
     | 'caravanItem'
     | 'packDefinition'
@@ -245,6 +254,46 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
       });
       blockedCaravanItemIds.add(c.id);
     }
+  }
+
+  // ── C1.1b caravanItem — BOŞ VİTRİN (2026-09-09, indeks:21.3)
+  //
+  // 🔴 KALKANIN BAŞARISI İLE KÖRLÜĞÜ AYNI ŞEKLE SAHİPTİ. Yukarıdaki döngü her
+  // caravan kaydını TEK TEK sınıyor; hiç kayıt yoksa hiç ihlal doğmuyor ve
+  // kalkan "temiz" diyor. `all([])` doğrudur — ve bu, boş bir rafın önünde
+  // "her şey yolunda" demektir ([[feedback_vakum_basari]]).
+  //
+  // ⚠ AMA "ŞU AN BOŞ" BİR KUSUR DEĞİLDİR: caravan dönen bir vitrindir, iki
+  // tur arasında boş kalabilir. Yanlış alarm veren nöbet bir hafta içinde
+  // kapatılır. O yüzden yasa DAHA DAR: raf şu an boş **VE** yolda hiçbir şey
+  // yok. Yani bir daha dolacağına dair kayıt bulunmuyor.
+  //
+  // CANCELED sayılmaz (bilerek iptal edilmiş), süresi geçmiş de sayılmaz —
+  // sayılan tek şey GELECEĞE bakan bir pencere.
+  const caravanCanli = caravan.filter(
+    c =>
+      c.status !== 'CANCELED' &&
+      (!c.startsAt || c.startsAt <= now) &&
+      (!c.endsAt || c.endsAt > now),
+  );
+  const caravanPlanli = caravan.filter(
+    c => c.status !== 'CANCELED' && c.startsAt && c.startsAt > now,
+  );
+  // ⚠ VE HİÇ KAYIT YOKKEN SUSAR. İlk yazımda bu koşul yoktu ve ölçüm anında
+  // gösterdi: sıfırlanmış bir veritabanında (her testin başlangıcı) kalkan
+  // "boş vitrin" diye bağırıyordu. Ama sıfır kayıt "raf boşaldı" değil
+  // "bu yüzey hiç kurulmadı" demektir — başka bir durum, ve onu burada
+  // bağırmak yanlış alarmdır. Yasa yalnız RAF VARDI VE BOŞALDI hâlini sınar.
+  if (caravan.length > 0 && caravanCanli.length === 0 && caravanPlanli.length === 0) {
+    violations.push({
+      kind: 'BOŞ_VİTRİN',
+      surface: 'caravanItem',
+      id: 'caravan',
+      detail:
+        `caravan rafında şu an 0 kalem var ve GELECEĞE planlanmış 0 kalem — ` +
+        `oyuncu vitrine bakıyor, hiçbir şey görmüyor ve bir daha dolacağına ` +
+        `dair kayıt yok (toplam ${caravan.length} kayıt, hepsi bitmiş/iptal).`,
+    });
   }
 
   // ── C1.2 packDefinition — ürünü VE içeriği bulunmalı (C2 ile birleşik)

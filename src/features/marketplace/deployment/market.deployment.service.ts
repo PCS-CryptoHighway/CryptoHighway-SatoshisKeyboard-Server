@@ -148,6 +148,42 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
           throw new HttpError(409, 'Insufficient item quantity', undefined, 'INSUFFICIENT_ITEMS');
         }
 
+        // 🔴 NAKİT RAYI — KAPI ÜÇ YERDE VARDI, DÖRDÜNCÜSÜNDE YOKTU (2026-09-09).
+        //
+        // `store.item.service.ts:53` bu kapıyı gerekçesiyle taşıyor: *"Gold'a
+        // çevrilebilseydi, oyun içi para gerçek paraya BAĞLANIRDI: kimse Gold
+        // satın almak zorunda kalmaz, herkes paketten alıp pazarda bozdurur."*
+        // Aynı kapı `user.item.service.ts:548` ve `v3-exchange/exchange.service.ts:89`
+        // içinde de var. BURADA YOKTU — ve burası vitrinin fiilen kullandığı
+        // ilan yolu (`POST /marketplace/deployments`).
+        //
+        // Zincir ölçüldü ve kapalıydı: IAP TOPUP `addItemToUserWithQuantity(...,
+        // level 0, 'PURCHASE', ...)` ile GOLD'u bir `UserItem` SATIRI olarak
+        // yazıyor · tohumda `tradepair-gold-usd` çifti var (baseItem GOLD,
+        // quoteAsset **P1X**) · yukarıdaki sorgu yalnız `{userId, itemId,
+        // level: 0, quantity}` soruyor. Yani gerçek parayla alınan GOLD, P1X
+        // karşılığı satılığa çıkabiliyordu: NAKİT → P1X.
+        //
+        // ⚠ VE KUSURU EN İYİ ANLATAN ŞEY KODUN KENDİ YORUMUYDU. `purchase.service.ts`
+        // tam bu satırda şöyle diyor: *"nakitle gelir AMA store.item.service GOLD'un
+        // listelenmesini ZATEN mutlak yasaklıyor, **yani ray oradan geçmiyor**"* —
+        // cümle bir yolu denetleyip TÜM yollar hakkında hüküm veriyor. Bir kapının
+        // bir yerde durması, ikizinde durduğu anlamına gelmez
+        // ([[feedback_ikiz_ekran]], [[feedback_muhur_kapsami_tiptir]]).
+        //
+        // Kapsam AYNI ve dar tutulur: yasaklanan sınıf değil KÖKEN. Dürüstçe
+        // düşmüş (drop) bir kopyanın ilanı serbest kalır — `lfa.drop.ts` havuzu
+        // tüm aktif Item tablosundan seçtiği için sınıfı yasaklamak, kuralın
+        // korumadığı bir hakkı alırdı.
+        if (userItem.origin === 'PURCHASE') {
+          throw new HttpError(
+            400,
+            'Purchased items cannot be listed on the market',
+            undefined,
+            'PURCHASED_ITEM_NOT_TRADABLE',
+          );
+        }
+
         // 🔴 SATIR KİLİDİ — ÖLÇÜLDÜ (2026-08-17). Aşağıdaki "oku-hesapla-yaz"
         // dizisi bir transaction İÇİNDE olmakla korunmuş DEĞİLDİ: PostgreSQL'in
         // varsayılan READ COMMITTED izolasyonunda iki eşzamanlı istek de
