@@ -4,6 +4,56 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (39) · Kör bir oyuncu bu oyunda gezinemiyordu
+
+### Bulgu
+Ekranda **dokunulabilir 60 yer** var ki bunlar bir `Button` değil, elle
+yazılmış dokunma alanları — kart, satır, rozet, başlık. VoiceOver (kör
+oyuncuların ekran okuyucusu) bunların **60'ını da** "düğme" diye
+duyurmuyordu; düz **metin** sanıyordu.
+
+Yani kör bir oyuncu ekranda gezinirken o şeye **dokunabileceğini
+anlamıyordu.** Sıfır kapsama.
+
+**Şimdi 58'i düğme olarak duyuruluyor.** Kalan ikisi bilerek dışarıda ve
+sebebi yazılı:
+- **LFA'nın vuruş yüzeyi** — o bir düğme değil, oyunun kendisi (ve mekaniği
+  donuk)
+- **kaydırıcı** — ona "düğme" demek yanlış kullanım öğretir; doğrusu
+  "ayarlanabilir"
+
+⚠ Dürüst sınır: bu, işin **erişilebilirlik** yarısı. Basılı-durum
+(dokununca kımıldama) yarısı hâlâ açık ve her biri ayrı bir yüzey kararı.
+Yarısını kapatıp tamamını iddia etmemek için ayrımı kapının adına yazdım.
+
+### Bir de: ekrandaki bütün butonlar artık dokunuşa cevap veriyor
+102 buton "basılınca hiçbir şey olmuyor" hâlindeydi. Şimdi **canlı yüzeyde
+tek bir tane bile kalmadı** — kalan 21'in **21'i** ölü/çağrısız dosyalarda.
+Ana eylemler daha derin basılıyor (0.92), yardımcılar daha hafif (0.95).
+
+### 🔴 Bu turda kendi aletim üç kez kırıldı — üçü de kayıtta
+1. **Yorum kodu taklit etti.** Bir açıklama satırı *"…avatarın etiketsiz
+   `.onTapGesture`ıydı"* diyor; betiğim onu **kod sandı** ve düzeltmeyi bir
+   yorumun ortasına yazdı — derleme kırıldı. Bu dersi bu oturumda **beş
+   ayrı nöbete** yazmıştım, kendi yamacıma yazmamışım.
+2. **Sabit pencere üçüncü kez kör çıktı.** "Bu yerde düzeltme var mı?"
+   sorusu 9 satıra bakıyordu, düzeltme 10. satırdaydı → aynı yere **iki
+   kez** eklendi.
+3. **Ölçüm betiğim de aynı körlüğü taşıyordu:** "65 yer" dedi, gerçek
+   **60** (5'i yorumdaki söz).
+
+Üçü de aynı aile: **bir sayıya bakmadan önce, sayan şeyin neyi göremediğini
+bil.**
+
+### Sende bekleyen — TEK ŞEY
+**Telefonu uyandır.** Dört denemede de erişilemedi; iki turluk iş (`b1ce2a81`
++ `6e6f9285`) yerelde bekliyor ve kural gereği telefona kurmadan push
+edemiyorum. Kapıyı **gevşetmedim**. Telefon açılınca gerisi otomatik.
+
+**TestFlight:** hâlâ **334**, senin kararın.
+
+---
+
 ## 2026-09-09 (38) · Dokunuş hissi sıfıra indi — ama "sıfır" ne demek, onu da yazdım
 
 ### Oyuncu ne kazandı
