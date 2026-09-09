@@ -32,6 +32,67 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · 🟢×5 **BEŞİNCİ FAZ BİTTİ — F08 %100 · KİLİT F12'ye GEÇTİ**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F12** — 18 kalemin 13'ü kapalı, **kalan 5**)
+
+Defter **348 hüküm** · 27 fazın **5'i %100** (F00 · F03 · F08 · F18 · F20).
+Telefonda **build 340**; iki depo da itildi (kalan 0).
+
+### ① 🔴 8.6 — FİYAT GERÇEĞİNDEN KÜÇÜK GÖRÜNÜYORDU
+`MarketProvenanceLine` bir basamağın P1X bedelini paylaşılan **`floor`**
+kısaltmasıyla basıyordu. `SymbolFormatting`in kendi §7b.5 kuralı şöyle:
+*"hiçbir yuvarlama oyuncunun lehine olamaz — ZARAR asla olduğundan küçük
+görünmez."* O kural **kayıp** için doğru; **bedel** için aynı ilke tersini
+söyler.
+
+| seviye | gerçek | ekranda | eksik |
+|---|---|---|---|
+| 1011 | 1,011T | **"1T"** | 11 milyar |
+| 11010 | 11,01T | **"11T"** | 10 milyar |
+| 1234 | 1,234T | **"1.2T"** | 34 milyar |
+
+🔴 **VE İLK DÜZELTME YETMEDİ — clamp `ceil`i yiyordu.** `999.902.601.522`
+yukarı yuvarlanınca 1000.0 oluyor, clamp onu 999.9'a **geri çekiyor** ve
+kusuru yeniden üretiyordu. 126 milyon değerlik tarama bunu **12.644 kez**
+yakaladı. Doğru davranış geri çekmek değil **basamak atlamak**.
+
+**Davranış kanıtı (derlenmiş kodla, 126.289.315 değer):** varsayılan yön
+sapması **0** (200+ kayıp/bakiye çağrı yeri etkilenmedi) · bedel yönünde
+eksik gösterme **0**.
+
+### ② 8.3 — dördün üçü zaten inmişti, tablo bayattı
+Breadcrumb (`ChainNesting`) ✅ · derinlik sigili ✅ · **renk** ✅ (doktrin
+tablosu hâlâ "ERTELENDİ" diyordu ama `currentTabTint` kuşanılan aksanı
+okuyor). Gerçekten eksik olan tek parça **yön haptiğiydi**: `tabBinding`
+koşulsuz `hapticFeedback()` çağırıyordu. Artık zincir sırasından türüyor —
+içeri `.medium`, dışarı `.light`.
+
+### ③ 8.4 — kural tutuyordu, hiçbir kapı tutmuyordu (20.5'in aynısı)
+Üç eğitim de tek deftere yazıyor (`lfa.socket.ts` · `market.deployment` ·
+`activeMission`), ama biri sessizce kaldırılsa TME karnesi eksik bir hayat
+gösterir ve **hiçbir şey kırmızı yanmazdı**. `tek_sayac_kapisi.py` kuruldu;
+kural listeden değil `TME_MOVEMENT_METRICS` **dizisinden** türüyor.
+
+### ④ 🔴 Bu turda kendi aletlerim ÜÇ kez ısırıldı
+1. **Taban uydurdum** — `MainTabView` reaktif kaynak tabanına `1` yazdım,
+   gerçek 4 çıktı. Sınıflandırınca: 2'si kökte, 2'si kuralı **uygulayan**
+   ayrılmış modifier'larda. Sayım köke daraltıldı, taban **ölçüldü** (2).
+2. **Testimin epsilonu yanılttı** — mutlak `1e-6`, 1e12 mertebesinde ikili
+   kayan nokta gürültüsünü kusur sayıyordu; göreceliye çevrildi.
+3. **Koşucunun kapsam kapısı beni yakaladı** — yeni kapı hiçbir listede
+   yoktu: *"sessizce koşmuyor"*. Kaydedildi → 12 kapı.
+
+### ⑤ Sayılar
+- iOS **202 nöbet**, sunucu **12 kapı**, kırmızı **0**
+- Mutasyon: 7/7 (bedel) · 5/5 (yön) · 5/5 (tek sayaç) — üçünde de
+  KONTROL NUMUNESİ yeşil
+- Telefon defteri sahada kanıtlandı: `339 … kurulamadi-agdan-dustu` yazıldı,
+  telefon dönünce 340 kuruldu ve bloke iki commit itildi
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · 🟢🟢🟢🟢 **DÖRDÜNCÜ FAZ BİTTİ — F03 %100 · KİLİT F08'e GEÇTİ**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

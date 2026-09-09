@@ -4,6 +4,57 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (37) · Beşinci faz bitti — ve bir FİYAT eksik görünüyordu
+
+### Telefon geri geldi
+Bekleyen iki iş kuruldu, **build 340 telefonda**, iki depo da itildi. Senden
+bir şey beklemiyorum.
+
+### 🔴 Bu turun en ağır bulgusu: fiyat gerçeğinden KÜÇÜK görünüyordu
+Terminalde bir klavye basamağının bedeli yazıyor. O bedel kısaltılırken
+**aşağı** yuvarlanıyordu:
+
+| basamak | gerçek bedel | ekranda yazan | eksik |
+|---|---|---|---|
+| 1011 | 1,011 trilyon | **"1T"** | 11 milyar |
+| 11010 | 11,01 trilyon | **"11T"** | 10 milyar |
+| 1234 | 1,234 trilyon | **"1.2T"** | 34 milyar |
+
+Yani oyuncu "1T" okuyup 1,011T ödüyordu. Kodun kendi kuralı zaten şunu
+diyordu: *"hiçbir yuvarlama oyuncunun lehine olamaz."* O kural **zarar**
+için yazılmıştı; **bedel** için tam tersi gerekiyor.
+
+⚠ Ve ilk düzeltmem yetmedi: bir sınır kontrolü yukarı yuvarlamayı geri
+çekiyor ve kusuru yeniden üretiyordu. 126 milyon değer taradım, **12.644
+vakada** hâlâ eksik gösteriyordu. İkinci düzeltmeden sonra: **0**.
+
+### Oyunda başka ne değişti
+- **Sekme geçişi artık yönü söylüyor.** İçeri gitmek (LFA → Terminal →
+  Market) daha güçlü bir titreşim veriyor, dışarı çıkmak daha hafif.
+  Zincirin nerede olduğunu parmağın da bilsin. *Yeni ses/asset yok.*
+- **Antrenman defteri çivilendi.** Üç eğitim (odak · ticaret · pozisyon)
+  tek deftere yazıyordu ama bunu koruyan hiçbir şey yoktu — biri sessizce
+  kaldırılsa karnende eksik bir hayat görünürdü. Artık nöbeti var.
+
+### 🔴 Kendi aletlerim bu turda üç kez ısırıldı — üçünü de kayda geçiriyorum
+1. Bir sayının tabanını **uydurdum** (1 yazdım, gerçek 4'tü). Sınıflandırınca
+   4'ün yarısı kuralın **ihlali değil uygulaması** çıktı.
+2. Testimin hassasiyet ayarı, ondalık gürültüsünü **kusur sanıyordu**.
+3. Yeni kurduğum kapı hiçbir listeye kayıtlı değildi — koşucu *"sessizce
+   koşmuyor"* diye beni yakaladı.
+
+Üçü de aynı aileden: **bir sayı, ne olduğu sınıflandırılmadan karara
+çevrilemez.**
+
+### Nerede duruyoruz
+27 fazın **5'i bitti** (%100): zemin · dil · zincir kapsaması · uyum ·
+sessiz kayıp avı. Toplam **%64**. Sıradaki kilit **F12**.
+
+**TestFlight:** ASC'de hâlâ **334** — T21 gereği yükleme ayrı bir karar.
+Sen "at" diyene kadar telefona kuruyorum, mağazaya göndermiyorum.
+
+---
+
 ## 2026-09-09 (36) · 🔴 SENDEN TEK ŞEY: TELEFONU UYANDIR
 
 ### Ne oldu
