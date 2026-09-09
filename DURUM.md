@@ -32,6 +32,45 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · 🟢×6 **ALTINCI FAZ BİTTİ — F12 %100 · KİLİT F01'e**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F01** — 14 kalemin 10'u kapalı, **kalan 4**)
+
+Defter **366 hüküm** · 27 fazın **6'sı %100** · toplam **%65**.
+
+### ① 12.2 — üç yarının ikisi kapandı, üçüncüsü PARK
+| yarı | durum |
+|---|---|
+| ① his (haptik) | **kapalı** — 0 sessiz dokunuş |
+| ② erişilebilirlik | **kapalı** — 58 `.isButton` + 2 gerekçeli mühür (önce **0/60**) |
+| ③ basılı-durum | **PARK** — fiziksel önkoşul |
+
+🔴 ③'ün yapılmaması bir erteleme değil **ölçülmüş bir risk**: basılı-durum
+bu depoda bir `ButtonStyle` ve `ButtonStyle` **yalnız `Button`da** çalışır.
+Yani dönüşüm **görünüm ağacını** değiştirir — SwiftUI `Button` etiketine
+varsayılan accent tint uygular, kendi `foregroundStyle`ını set etmeyen her
+metin **renk değiştirebilir**. **Derleme bunu yakalamaz**, yalnız cihazda
+görülür. Etkilenecek 28 kart jestinin **5'i para/huni yolunda** ve telefon
+**dört denemede de** erişilemedi.
+⇒ T20 uygulandı: **park et, sıradakine geç.**
+
+### ② 🔴 İki nöbet, iki gerçek — kapatıldı
+`tap_a11y_guard` yorumları soyup **60** kumanda adayı sayıyordu;
+`tap_jesti_guard` soymayıp **65**. Farkın tamamı bir **açıklama satırındaki**
+`.onTapGesture` sözü. Aynı gerçeği iki nöbetin farklı ölçmesi **ikisini de
+değersizleştirir** — ikisi de soyuyor artık (93 → 85, kumanda 65 → 60).
+
+⚠ Bu bir **ilerleme değil ölçüm düzeltmesi** ve taban öyle yazıldı. Nöbetin
+**kendi başlığındaki** bayat sayılar da düzeltildi: bir kapı kendi metninde
+yanlış sayı taşıyamaz.
+
+### ③ Telefon parkı sürüyor
+`b1ce2a81` · `6e6f9285` · `04e62901` yerelde. `build_borcu_guard` haklı
+olarak kırmızı, kapı **gevşetilmedi**. Tek fiziksel eylem açıyor.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · **CANLI YÜZEYDE ÇIPLAK BUTON KALMADI — F12 %94**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
