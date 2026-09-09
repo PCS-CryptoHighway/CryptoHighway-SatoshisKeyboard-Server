@@ -39,13 +39,32 @@ import sys
 from pathlib import Path
 
 EV = Path.home()
-# Dört depo — MUTLAK. Bu liste boşalırsa aşağıdaki döngü hiç dönmez ve araç
+# Altı kök — MUTLAK. Bu liste boşalırsa aşağıdaki döngü hiç dönmez ve araç
 # "yok" der; vakum kapısı onu yakalar.
+# ⚠ Kapsam sayısı MESAJLARDA elle yazılmaz, `len(KOKLER)`ten türer:
+# liste 4'ten 6'ya çıkınca üç mesaj hâlâ "4 kök" diyordu — altı
+# tararken dört iddia etmek, bu aracın düzelttiği kusurun aynısıdır.
+#
+# 🔴 LİSTE DÖRTTÜ VE ARACIN KENDİSİ YANLIŞ BİR YOKLUK ÜRETTİ (2026-09-09):
+# `var_mi.py 10-pazarlama-oyuncu-bulma-plani.md` → *"HİÇBİR KÖKTE YOK — bu
+# bir YOKLUK İDDİASIDIR ve artık KAPSAM kanıtı taşıyor (4 kök…)"*. Belge
+# VARDI: `~/Documents/CryptoHighwayRaporlari/2026-08-27/` altında. Yani
+# yanlış cevap, KANIT ROZETİYLE birlikte veriliyordu — sessiz bir "yok"tan
+# daha tehlikelidir, çünkü sorgulanmaz.
+#
+# Eksik iki kök, bu motorun EN ÇOK okuduğu iki yerdi:
+#   · `~/.claude/plans`                 — planların ve indeksin evi
+#   · `~/Documents/CryptoHighwayRaporlari` — numaralı kaynak raporları
+#     (indeksin 22 faz kaynağının 3'ü burada yaşıyor)
+# Bir kapsam listesi, kapsamını KENDİ ölçmez; genişlemesi ancak yanılınca
+# fark edilir ([[feedback_yokluk_iddiasi]] 3. şekil: yanlış KÖK).
 KOKLER = [
     EV / "Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0",
     EV / "Documents/CryptoHighwayIOS",
     EV / "Documents/CryptoHighwayIOS-gorsel",
     EV / "Documents/CryptoHighwayIOS-anatomi",
+    EV / ".claude/plans",
+    EV / "Documents/CryptoHighwayRaporlari",
 ]
 ATLA = {"node_modules", ".git", "build", "DerivedData", "dist", ".next",
         "Pods", "reports", "coverage"}
@@ -72,17 +91,17 @@ def main() -> int:
 
     # 🔴 VAKUM — kök listesi boşalırsa araç HER ŞEYE "yok" der ve o cevap
     # tam olarak bugünkü kusurun kendisidir.
-    if len(KOKLER) != 4:
-        print(f"🔴 VAKUM: kök listesi {len(KOKLER)}/4 — bu araç ÖLÇMÜYOR")
+    if len(KOKLER) != 6:
+        print(f"🔴 VAKUM: kök listesi {len(KOKLER)}/6 — bu araç ÖLÇMÜYOR")
         return 1
     var_kok = [k for k in KOKLER if k.exists()]
     if not var_kok:
-        print("🔴 VAKUM: dört kökün HİÇBİRİ diskte yok — yol haritası bozuk")
+        print(f"🔴 VAKUM: {len(KOKLER)} kökün HİÇBİRİ diskte yok — yol haritası bozuk")
         return 1
 
     desen = a.ad if a.desen else a.ad
     toplam = 0
-    print(f"═══ '{desen}' — {len(var_kok)}/4 kökte MUTLAK yoldan arandı ═══")
+    print(f"═══ '{desen}' — {len(var_kok)}/{len(KOKLER)} kökte MUTLAK yoldan arandı ═══")
     for kok in KOKLER:
         bulundu, erisildi = tara(kok, desen)
         if not erisildi:
@@ -100,7 +119,7 @@ def main() -> int:
 
     if toplam == 0:
         print(f"\n🔴 HİÇBİR KÖKTE YOK — bu bir YOKLUK İDDİASIDIR ve artık")
-        print("   KAPSAM kanıtı taşıyor (4 kök, mutlak yol, cd durumundan bağımsız).")
+        print(f"   KAPSAM kanıtı taşıyor ({len(KOKLER)} kök, mutlak yol, cd'den bağımsız).")
         return 1
     print(f"\n✅ VAR — {toplam} eşleşme. 'Yok' demeden önce bu araç koşulur.")
     return 0
