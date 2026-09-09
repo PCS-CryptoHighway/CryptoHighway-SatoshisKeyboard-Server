@@ -4,6 +4,50 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (43) · En büyük kapı zaten açıkmış — ama kimse oraya yönlendirilmiyor
+
+### Bulgu
+Plan, "kaçırdığımız en büyük hamle" diye bir şey yazmış: **TestFlight halka
+açık linki**. Onay beklerken oyuncuya ürünü ulaştırmanın ücretsiz yolu, ve
+sınırı **10.000 kişi** — sitenin zaten vaat ettiği sayıyla birebir aynı.
+
+Baktım: **link zaten açık.** Canlı, tavansız, ve içinde **10 geçerli sürüm**
+var. Yani kapı açık ve içeri girilebiliyor.
+
+Eksik olan hamle değil, **kaydı**ydı: hiçbir defterde yazmıyordu, dolayısıyla
+kimse oraya yönlendirilmiyor. Artık tek komutla sorulabiliyor.
+
+### Bir tuzak: açık kapı, girilebilir kapı demek değil
+TestFlight sürümleri **90 günde geçersizleşir**. Hepsi geçersizleşirse link
+ayakta kalır ama kapı kapanır — ve Apple bunu **hiç haber vermez**. O gün
+linkin reklamı yapılıyorsa gelen oyuncu boş bir kapıya gelir. Artık iki şey
+birden ölçülüyor.
+
+### Para yolunda sessiz bir kayıp: kapalı
+TestFlight'ta yapılan alışverişlerde **gerçek para geçmez**. Ama sunucu onu
+"bu oyuncu ödedi" diye sayarsa, ürünü en çok kullanmış ve lansman günü en
+istekli kitle, kendisine ayrılmış **ilk-alım indirimini hiç göremez.**
+Ölçtüm: sunucu bunu doğru yapıyor — sandbox alışverişi de, "bilinmiyor"
+kayıtları da sayılmıyor, ve beş test bunu çiviliyor.
+
+### Dilimiz üstüne bir kural
+Hedef oyuncu, "sakinleştirme" tarzı uygulamaları **denemiş ve yumuşak
+bulmuş** biri. Yani "mindfulness / kişisel gelişim" dili onu çekmez,
+**kaçırır**. Oyunda bu kelimelerin hiçbiri yok — ama bunu tutan bir şey de
+yoktu, sadece dikkat. Artık bir bekçi tutuyor.
+
+### Sende bekleyen tek KARAR — ve artık bir sayısı var
+Plan şunu açıkça sana bırakıyor: *"TR'de kazanmak ciddiyse, Android
+paritesi en yüksek getirili iştir; karar pazarlama masasında alınmalı."*
+
+Ben karar vermiyorum. Ama tahmini kaldırdım: eski Android sürümü
+**2026-04-03'te donmuş**, LFA ekranlarını **taşıyor** (yani sıfırdan değil),
+ve o günden bu yana iPhone tarafı **1.189**, sunucu **964** değişiklik aldı.
+Yani iş "Android yapmak" değil, **2.153 değişiklik kadar geride kalmış bir
+sürümü yetiştirmek**.
+
+---
+
 ## 2026-09-09 (42) · Az kalsın sana kocaman bir yalan söylüyordum
 
 ### Olan şey

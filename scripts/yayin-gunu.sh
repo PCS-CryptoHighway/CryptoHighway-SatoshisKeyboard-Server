@@ -47,7 +47,7 @@ set -a; . "$ASC_ENV"; set +a
 
 # ── 1. SÜRÜM DURUMU — kapının kendisi
 echo ""
-echo "▸ 1/5 · SÜRÜM DURUMU"
+echo "▸ 1/6 · SÜRÜM DURUMU"
 DURUM=$(npx tsx scripts/asc-app-status.ts 2>/dev/null | grep -oE '(READY_FOR_SALE|WAITING_FOR_REVIEW|IN_REVIEW|PENDING_DEVELOPER_RELEASE|REJECTED|DEVELOPER_REJECTED|PREPARE_FOR_SUBMISSION)' | head -1)
 if [ -z "$DURUM" ]; then
   echo "   🔴 ÖLÇÜLEMEDİ: sürüm durumu okunamadı (ASC erişimi?)"
@@ -86,7 +86,7 @@ fi
 # eder ve bugün ölçülerek çalıştığı görüldü. Dosya yoksa script yine koşar
 # ve "ASC_KEY_ID yok" deyip exit 1 verir: BAKAMADIM ≠ TEMİZ.
 echo ""
-echo "▸ 2/5 · ÜRÜN RAFI (Apple)"
+echo "▸ 2/6 · ÜRÜN RAFI (Apple)"
 RAF_CIKTI=$(npm run --silent kapi:asc 2>&1)
 RAF_KOD=$?
 echo "$RAF_CIKTI" | grep -E "MUTABAKAT|🔴|ÖLÇÜLEMEDİ|SATILAMAZ|HAYALET" | head -12
@@ -98,9 +98,35 @@ if [ "$RAF_KOD" != "0" ]; then
 fi
 echo "   ✅ raf açık — her ürün üç tarafta da var ve Apple satabilir durumda"
 
-# ── 3. APPLE_IAP → production
+# ── 3. ÇIKIŞ PENCERESİ — ÖN-SİPARİŞ KARARI (indeks:11.6 · kaynak §1.7)
+#
+# Kaynak plan ön-siparişi *"L0 yığılmasının BEDAVA kaynağı"* diye
+# adlandırıyor: onaydan sonra çıkış 2-180 gün ileri konabilir, mağaza sayfası
+# o gün CANLI olur (ASO indekslenmeye başlar, paylaşılabilir bir App Store
+# linki doğar) ve pencere boyunca biriken TÜM ön-siparişler çıkış gününe
+# düşer. Maliyeti $0.
+#
+# ⚠ BU SATIR BLOKLAMAZ — ve bu bilinçli. "Hemen yayınla" (MANUAL) meşru bir
+# karardır; onu kapıyla yasaklamak, iş kararını kapının vermesi olurdu. Ama
+# karar SESSİZCE alınmamalı: yayın günü telaşında hatırlanmayan bir kaldıraç,
+# var olmayan bir kaldıraçtır ([[feedback_hatirlamak_mekanizma_degil]]).
 echo ""
-echo "▸ 3/5 · APPLE_IAP (prod .env)"
+echo "▸ 3/6 · ÇIKIŞ PENCERESİ (ön-sipariş)"
+CIKIS=$(npm run --silent kapi:dagitim 2>&1 | grep -oE "çıkış: [A-Z_]+" | head -1 | cut -d" " -f2)
+echo "   sürümün çıkış tipi: ${CIKIS:-ÖLÇÜLEMEDİ}"
+if [ "$CIKIS" = "MANUAL" ]; then
+  echo "   ⚠ MANUAL — ön-sipariş penceresi AÇILMAYACAK."
+  echo "     Kaynak plan §1.7: pencere \$0 maliyetle mağaza sayfasını bugün"
+  echo "     canlı yapar ve biriken talebi çıkış gününe yığar. SCHEDULED"
+  echo "     istiyorsan App Store Connect'te çıkış tarihini ileri al."
+  echo "     (Bu bir hata değil bir KARAR uyarısıdır; kapı durmuyor.)"
+elif [ -z "$CIKIS" ]; then
+  echo "   🔴 ÖLÇÜLEMEDİ — 'MANUAL değil' DEMEK DEĞİLDİR; kimlik/uç bakılır."
+fi
+
+# ── 4. APPLE_IAP → production
+echo ""
+echo "▸ 4/6 · APPLE_IAP (prod .env)"
 MEVCUT=$(ssh -o BatchMode=yes -o ConnectTimeout=10 -i "$HOME/.ssh/cryptohighway-server.pem" \
   ubuntu@api.cryptohighway.app \
   'grep -m1 "^APPLE_IAP=" /home/ubuntu/CryptoHighwayServer/.env | cut -d= -f2-' 2>/dev/null | tr -d '\r')
@@ -116,9 +142,9 @@ else
   echo "   ✅ APPLE_IAP=production yazıldı ve süreç yeniden başlatıldı"
 fi
 
-# ── 4. MAĞAZA METNİ — 6 alan
+# ── 5. MAĞAZA METNİ — 6 alan
 echo ""
-echo "▸ 4/5 · MAĞAZA METNİ"
+echo "▸ 5/6 · MAĞAZA METNİ"
 if [ "$YAZ" != "1" ]; then
   # ⚠ `2>&1`: drift nöbeti bulguyu STDERR'e yazıyor; `2>/dev/null` onu YUTUYORDU
   # ve ölçüm sessizce "?" basıyordu (aracın körlüğü, arızanın yokluğu değil).
@@ -128,9 +154,9 @@ else
   ALLOW_WRITE=1 npx tsx scripts/asc-apply-metadata.ts 2>&1 | tail -12
 fi
 
-# ── 5. DOĞRULAMA — iddiayı kendi kapısıyla sına
+# ── 6. DOĞRULAMA — iddiayı kendi kapısıyla sına
 echo ""
-echo "▸ 5/5 · DOĞRULAMA"
+echo "▸ 6/6 · DOĞRULAMA"
 SAPMA=$(npx tsx scripts/asc-metadata-drift.ts 2>&1 | grep -oE 'SAPMA: [0-9]+' | grep -oE '[0-9]+' | head -1)
 if [ -z "$SAPMA" ]; then
   # "Ölçemedim" ile "sapma yok" AYNI ŞEY DEĞİL — ayrı basılır.

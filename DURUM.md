@@ -32,6 +32,52 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · 🟢×9 **DOKUZUNCU FAZ BİTTİ — F11 %100 · KİLİT F07'ye**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F07** — 39 kalemin 22'si kapalı, **kalan 17**)
+
+Defter **391 hüküm** · 27 fazın **9'u %100** · **209 nöbet** · 14 sunucu kapısı.
+
+### ① 🔴 "KAÇIRDIĞIMIZ EN BÜYÜK HAMLE" ZATEN YAPILMIŞTI — ama hiçbir deftere yazılmamıştı
+Plan TestFlight halka açık linkini böyle adlandırıyor. Ölçtüm:
+
+| ne | değer |
+|---|---|
+| halka açık link | **CANLI** · `testflight.apple.com/join/Yj7hDxe5` |
+| tavan | **yok** (Apple'ın 10.000'i) |
+| atanmış build | 10 · **geçerli 10** |
+
+Boşluk ASC'de değil **alette**ydi: 26 ASC betiği 12 uç ailesi kullanıyordu ve
+`betaGroups` sözcüğü **0 isabet** — planın en yüksek getirili kaleminin durumu
+**koddan sorulamıyordu.**
+
+### ② Açık kapı ≠ girilebilir kapı
+TestFlight build'leri **90 günde dolar**. Hepsi dolarsa link ayakta kalır,
+kapı kapanır ve bu **sessizdir** — ASC hiçbir uyarı vermez. Linkin reklamı
+yapılıyorsa oyuncu **boş kapıya** gelir. Hüküm artık iki terimden okunuyor
+ve saf bir fonksiyonda yaşıyor (7 test · 4 mutasyon).
+
+### ③ Sandbox kapısı: en sıcak kohortu penceresinden atacak kusur — kapalı
+TestFlight'ta satın alma sandbox'tır; o satır `requiresNoPurchase` bayrağını
+yakarsa **en yüksek niyetli kohort** `starter_099`'u canlıda hiç görmez.
+Ölçüm: filtre `{ status: COMPLETED, isTest: false }` — sandbox **ve
+bilinmeyen** sayılmıyor, sınır dosyada yazılı, 5 test çiviliyor.
+
+### ④ Ton bir zevk değil bir KİTLE meselesi
+Kaynak §2.2: hedef oyuncu *"Forest/Headspace denemiş, sakinleştirme
+yaklaşımını YUMUŞAK bulmuş"*. 13 yasaklı kelimenin hepsi **0** — ama tutan
+mekanizma **yoktu**. Nöbet iki yönlü: yasağı 0'da tutar **ve** antrenman
+dilinin gerçekten var olduğunu sınar.
+
+### ⑤ Reader'ın kararı artık bir sayıya bakıyor
+Belge Android paritesini açıkça Reader'a bırakıyor. Karar vermedim; **ölçtüm**:
+RN istemcisi `2026-04-03`te donmuş, LFA ekranlarını taşıyor, ve o günden beri
+iOS **1.189** + sunucu **964** commit aldı. *"Ürünü taşımıyor"* doğru ama
+eksikti — doğru cümle **2.153 commit'lik ayrışma**.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · **F11 %61 → %79 · 385 hüküm · 14 sunucu kapısı**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
