@@ -32,6 +32,59 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · 🟢×8 **SEKİZİNCİ FAZ BİTTİ — F16 %100 · KİLİT F11'e**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F11** — 28 kalemin 17'si kapalı, **kalan 11**)
+
+Defter **379 hüküm** · 27 fazın **8'i %100** · **208 nöbet** (207'den).
+
+### ① 🔴 TELEFON PARKI ÇÖZÜLDÜ — 7 commit beş turdur yerelde bekliyordu
+Telefon 11:32'de ağdan düşmüştü (`344 kurulamadi-agdan-dustu`). Bugün geri
+geldi: build 344 kuruldu (`8f0b3118`), kapı yeşile döndü, **7 commit
+gönderildi** ve `push-verify.sh` inişi ÖLÇTÜ (`ileri: 0`).
+
+### ② 🔴 YAYIN GÜNÜ RESMİN YARISIYLA YAYINA ÇIKIYORDU
+`yayin-gunu.sh` dört soru soruyordu — sürüm durumu · APPLE_IAP · mağaza
+metni · /health — ve **dördü de sunucu tarafına** bakıyordu.
+
+| olabilecek hâl | kapı ne derdi |
+|---|---|
+| sürüm READY_FOR_SALE | ✅ |
+| metin 0 sapma | ✅ |
+| `apple.env=production` | ✅ |
+| **raf BOŞ** | *hiç sorulmuyordu* |
+
+Boşluğu **mutabakat script'inin kendi başlığı** adlandırmış: *"bu script
+onun GÖREMEDİĞİ tarafı (Apple) görür. **İkisi birlikte tam resmi verir.**"*
+Artık koşucuda, **her yazmadan önce**, bloklayıcı.
+
+### ③ 🔴 208 NÖBET YEŞİLDİ — "yeşil"in iki anlamı ayrılmamıştı
+*Baktım kusur yok* ile *bakacak bir şey bulamadım* ekranda **aynı**
+görünüyor. Yeni kapı 207 nöbeti **boş bir ağaca** karşı koşuyor:
+
+```
+VAKUM 201  ·  ÇÖKTÜ 1  ·  KÖR 5        (9 saniye)
+```
+
+Bu, mutasyon disiplininin **evrensel** hâli — nöbet başına mutasyon
+unutulabilir, VAKUM mutasyonu hepsine aynı anda uygulanır.
+
+### ④ Üç kez kendi tuzağıma düştüm, üçü de aynı turda kapandı
+| ne | ders |
+|---|---|
+| kapı **kendi hata mesajına** çapalandı (96 ≠ 115) | dize kodu taklit eder |
+| süpürge nöbetleri `--strict`**siz** koşturdu → sahte körlük | nöbet sadakati |
+| sınav **kendini** denek yaptı (60 sn zaman aşımı) | öz-sınav özyineleme değildir |
+
+### ⑤ Kayıt beni İKİ kez durdurdu
+Paketlerin `active=false` görüntüsü **tohumun** değeri (prod'da farklı olması
+normal) ve ASC mutabakatının "12=12" sayımı **bilerek reddedilmiş** — ikisi
+de script'in kendi başlığında yazılı. Ölçmeden önce **kaydı okumak** iki
+yanlış manşeti önledi.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · 🟢×7 **YEDİNCİ FAZ BİTTİ — F01 %100 · KİLİT F16'ya**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

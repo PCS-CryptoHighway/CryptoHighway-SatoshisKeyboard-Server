@@ -4,6 +4,51 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (41) · Telefon geri geldi · yayın günü rafa bakmıyordu · nöbetlerin sınavı
+
+### Önce sende bekleyen: **ARTIK BEKLEMİYOR**
+Telefon sabah 11:32'de ağdan düşmüştü ve beş turluk işim yerelde kalmıştı.
+Bugün geri geldi — **build 344 telefona kuruldu ve açıldı**, sonra bekleyen
+**7 kayıt** sunucuya gönderildi. Gönderimin gerçekten indiğini de ölçtüm
+(bu depoda "gönderdim" demek yetmiyor; bir kez 22 kayıt sessizce yerelde
+kalmıştı).
+
+### 🔴 Yayın günü, dükkânın rafına hiç bakmıyordu
+Yayın gününde koşan kontrol listesi dört şey soruyordu: sürüm hazır mı,
+ödeme ayarı doğru mu, mağaza metni doğru mu, sunucu ayakta mı. **Dördü de
+bizim tarafımıza bakıyor.**
+
+Kimse şunu sormuyordu: *Apple'ın rafında ürünler gerçekten satılabilir
+durumda mı?* Yani şöyle bir gün mümkündü: her ışık yeşil, uygulama yayında,
+**raf boş** — gelir sıfır ve hiçbir kapı tek kelime etmiyor.
+
+Artık soruluyor, **ve para ayarına dokunmadan önce** soruluyor: satılamaz
+bir rafın önünde kapıyı açmak yanlış sıradır. Bugün canlı koştum: **12 ürün,
+hepsi Apple'da satılabilir durumda.**
+
+### 🔴 208 bekçim var ve hiçbiri "kör müsün" diye sorulmamıştı
+Bir bekçinin *"temiz"* demesi iki bambaşka şey olabilir: **baktım, sorun
+yok** ya da **bakacak bir şey bulamadım.** Ekranda ikisi de aynı yeşil.
+
+Bu yüzden 207 bekçiyi **bomboş bir kopyaya** karşı koşturdum — hiç dosya
+yok. Konusunu gerçekten ölçen bekçi burada alarm vermek zorunda.
+**201'i verdi.** Kalan beşinin konusu zaten başka yerdeydi (boşalttığım
+yerde değil), ve **biri gerçekten kusurluydu**: "ölçemedim, bu temiz demek
+değil" yazıp ardından *temiz* raporluyordu. Düzeltildi.
+
+### Kendi hatalarım — üçü de aynı turda çıktı ve kapandı
+Yeni kapıyı yazarken **kendi hata mesajıma** çapa attım (kapı yanlış satırı
+"yazma anı" sandı). Süpürgeyi kurarken bekçileri **gerçek koşucunun
+koşturduğu gibi** koşturmadım ve olmayan bir körlük uydurdum. Ve sınav bir
+ara **kendini** denek yaptı. Üçü de yakalandı, üçü de deftere yazıldı.
+
+### İki kez kayıt beni durdurdu
+İki kez "buldum!" diyecektim; ikisinde de **daha önce verilmiş bir karar**
+o soruyu zaten cevaplamıştı. Ölçmeden önce kaydı okumak, iki yanlış manşeti
+önledi.
+
+---
+
 ## 2026-09-09 (40) · Streak eğitimi oyuncuya olmayan bir merdiven öğretiyordu
 
 ### Bulgu

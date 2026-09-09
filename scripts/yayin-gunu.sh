@@ -47,7 +47,7 @@ set -a; . "$ASC_ENV"; set +a
 
 # ── 1. SÜRÜM DURUMU — kapının kendisi
 echo ""
-echo "▸ 1/4 · SÜRÜM DURUMU"
+echo "▸ 1/5 · SÜRÜM DURUMU"
 DURUM=$(npx tsx scripts/asc-app-status.ts 2>/dev/null | grep -oE '(READY_FOR_SALE|WAITING_FOR_REVIEW|IN_REVIEW|PENDING_DEVELOPER_RELEASE|REJECTED|DEVELOPER_REJECTED|PREPARE_FOR_SUBMISSION)' | head -1)
 if [ -z "$DURUM" ]; then
   echo "   🔴 ÖLÇÜLEMEDİ: sürüm durumu okunamadı (ASC erişimi?)"
@@ -62,9 +62,45 @@ if [ "$DURUM" != "READY_FOR_SALE" ]; then
   exit 0
 fi
 
-# ── 2. APPLE_IAP → production
+# ── 2. ÜRÜN RAFI — APPLE TARAFI (PK-ekonomi-13)
+#
+# 🔴 KUSUR NEYDİ: bu koşucu yayın gününü DÖRT soruyla kapatıyordu — sürüm
+# durumu · APPLE_IAP · mağaza metni · /health. Dördü de SUNUCU tarafına
+# bakar. Apple'ın rafında ürünlerin GERÇEKTEN satılabilir olup olmadığını
+# HİÇBİRİ sormuyordu. Yani sürüm READY_FOR_SALE, metin 0 sapma ve
+# `apple.env=production` olabilir — ve raf BOŞ olabilir. Gelir 0 çıkar,
+# her kapı yeşil yanar. Bu, ağırlık merdiveninin 1. basamağıdır: para
+# SÖYLENMEDEN kaybedilir.
+#
+# ⚠ BU BOŞLUĞU MUTABAKAT SCRIPT'İNİN KENDİ BAŞLIĞI ADLANDIRMIŞ:
+#   *"Canlı durum `storefront-guard` + `/health` işidir; bu script onun
+#     GÖREMEDİĞİ tarafı (Apple) görür. İkisi birlikte tam resmi verir."*
+#   Koşucu ikinci yarıyı koşuyordu, birincisini değil — resmin YARISIYLA
+#   yayına çıkıyorduk.
+#
+# NİYE BURADA: her YAZMADAN ÖNCE. `APPLE_IAP=production` yazmak, satılamaz
+# bir rafın önünde kapıyı açmaktır. Sıra bir üslup tercihi değil bir kural.
+#
+# NİYE `npm run kapi:asc`: script'i doğrudan çağırmak kimlik dosyasını
+# değiştirir — `kapi:asc` kendi env'ini (`secrets/asc-auth.env`) source
+# eder ve bugün ölçülerek çalıştığı görüldü. Dosya yoksa script yine koşar
+# ve "ASC_KEY_ID yok" deyip exit 1 verir: BAKAMADIM ≠ TEMİZ.
 echo ""
-echo "▸ 2/4 · APPLE_IAP (prod .env)"
+echo "▸ 2/5 · ÜRÜN RAFI (Apple)"
+RAF_CIKTI=$(npm run --silent kapi:asc 2>&1)
+RAF_KOD=$?
+echo "$RAF_CIKTI" | grep -E "MUTABAKAT|🔴|ÖLÇÜLEMEDİ|SATILAMAZ|HAYALET" | head -12
+if [ "$RAF_KOD" != "0" ]; then
+  echo ""
+  echo "   🔴 RAF KAPALI — yayın günü BURADA durur (mutabakat çıkışı $RAF_KOD)."
+  echo "      Satılamaz bir rafın önünde APPLE_IAP=production yazılmaz."
+  exit 1
+fi
+echo "   ✅ raf açık — her ürün üç tarafta da var ve Apple satabilir durumda"
+
+# ── 3. APPLE_IAP → production
+echo ""
+echo "▸ 3/5 · APPLE_IAP (prod .env)"
 MEVCUT=$(ssh -o BatchMode=yes -o ConnectTimeout=10 -i "$HOME/.ssh/cryptohighway-server.pem" \
   ubuntu@api.cryptohighway.app \
   'grep -m1 "^APPLE_IAP=" /home/ubuntu/CryptoHighwayServer/.env | cut -d= -f2-' 2>/dev/null | tr -d '\r')
@@ -80,9 +116,9 @@ else
   echo "   ✅ APPLE_IAP=production yazıldı ve süreç yeniden başlatıldı"
 fi
 
-# ── 3. MAĞAZA METNİ — 6 alan
+# ── 4. MAĞAZA METNİ — 6 alan
 echo ""
-echo "▸ 3/4 · MAĞAZA METNİ"
+echo "▸ 4/5 · MAĞAZA METNİ"
 if [ "$YAZ" != "1" ]; then
   # ⚠ `2>&1`: drift nöbeti bulguyu STDERR'e yazıyor; `2>/dev/null` onu YUTUYORDU
   # ve ölçüm sessizce "?" basıyordu (aracın körlüğü, arızanın yokluğu değil).
@@ -92,9 +128,9 @@ else
   ALLOW_WRITE=1 npx tsx scripts/asc-apply-metadata.ts 2>&1 | tail -12
 fi
 
-# ── 4. DOĞRULAMA — iddiayı kendi kapısıyla sına
+# ── 5. DOĞRULAMA — iddiayı kendi kapısıyla sına
 echo ""
-echo "▸ 4/4 · DOĞRULAMA"
+echo "▸ 5/5 · DOĞRULAMA"
 SAPMA=$(npx tsx scripts/asc-metadata-drift.ts 2>&1 | grep -oE 'SAPMA: [0-9]+' | grep -oE '[0-9]+' | head -1)
 if [ -z "$SAPMA" ]; then
   # "Ölçemedim" ile "sapma yok" AYNI ŞEY DEĞİL — ayrı basılır.
