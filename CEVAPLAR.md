@@ -4,6 +4,50 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (49) · Hareket azaltma ayarını açan oyuncu yine animasyon görüyordu
+
+### Bulgu
+iOS'ta bir erişilebilirlik ayarı var: **Hareketi Azalt**. Baş dönmesi,
+mide bulantısı ya da dikkat dağınıklığı yaşayan oyuncular açar. Oyunda bu
+ayarı okuyan bir kapı **zaten yazılıydı** ve doğru çalışıyordu.
+
+**Ama kapı kullanılmıyordu.** Hareket sözlüğünün 12 kullanımından yalnız
+beşi o kapıdan geçiyordu. Yani ayarı açan oyuncu altı yerde yine tam
+animasyon görüyordu.
+
+En kötü ikisi **otomatik kaydırma**ydı: sohbet ekranlarında yeni mesaj
+geldiğinde ekran kendiliğinden kayıyor. Hareketi Azalt tam olarak bunun
+için vardır.
+
+Altısını da tek tek inceledim — hepsi "yol alan" hareket çıktı (bir şey
+ekranda hareket ediyor, sadece renk değişmiyor). Altısı da kapıya bağlandı,
+ve bir bekçi artık yenisinin eklenmesini engelliyor.
+
+Bu, ayarı hiç sunmamaktan **kötü** bir durumdu: oyuncu ayarı açıyor, oyun
+okuyor, ve yine de yok sayıyordu.
+
+### Bugün sana verdiğim talimatın son milini doğruladım
+Sabah *"FPS sayacını aç"* dedim. Bir kalem şunu söylüyordu: o sayacın
+anahtarı **derleme zamanında kapalı** olabilir, yani hızlı sürümde hiç
+açılamaz.
+
+Kontrol ettim: **anahtar tümüyle kalkmış**, sayaç normal bir ayara taşınmış
+(Ayarlar → Graphics & Performance) ve hızlı sürümde çalışıyor. Düğmeden
+koda kadar izledim.
+
+Yani talimat geçerli. Eğer o anahtar hâlâ orada olsaydı sana yapılamayacak
+bir şey söylemiş olacaktım.
+
+### Dört kalem daha "eksik" değil "kayıtlı karar" çıktı
+- Bildirim rozetinin hafızası: **aynı etkinlik bir daha yakmaz, yeni etkinlik
+  yakar**. Bakıp katılmayan oyuncu kalıcı kırmızı taşımıyor.
+- Menüde katlanmış başlığın rozeti **yalnız kapalıyken** görünüyor; açılınca
+  nokta alt satırlara iniyor. Aynı sayı iki kez basılmıyor.
+- Kullanılmayan bir başlık bileşeni **silinmemiş, mühürlenmiş**: *"korunan
+  şey render yolu değil bilgi."*
+
+---
+
 ## 2026-09-09 (48) · Hızlı sürüm telefonda — sıra sende, iki dakika
 
 ### 🟢 Kilit açıldı

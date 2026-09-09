@@ -32,6 +32,43 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · **426 hüküm · 213 nöbet — 🔴 ERİŞİLEBİLİRLİK KUSURU KAPANDI**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F26** — 72 kalemin 45'i kapalı)
+
+### ① 🔴 Reduce Motion kapısı VARDI ve KULLANILMIYORDU
+`RDLMotion.honest()` `UIAccessibility.isReduceMotionEnabled` okuyor ve yol
+alan animasyonu 0,12 s'e indiriyor. **Ama sözlüğün 12 kullanımından yalnız
+5'i o kapıdan geçiyordu.**
+
+| kaçak çağrı | ne yapıyor |
+|---|---|
+| DirectMessage · WorldChat | **otomatik kaydırma** — Reduce Motion tam bunun için var |
+| NotificationsSettings ×2 | izin ön-kartı açılır/kapanır |
+| LeaderBoard ×2 | sıralama geçilme kartı doğar/söner |
+
+Altısı da sınıflandırıldı, hepsi **yol alan** çıktı, altısı da kapıya bağlandı.
+
+### ② `akici()` kullanmadım — ve bu aynı turdaki kararla tutarlı
+O sarmalayıcı `FrameRatePump.iste(0.45)` de çağırıyor. Performans tabanı
+henüz ölçülemedi; ölçüm yokken kare-hızı talebi eklemek, **aynı turda
+backdrop için reddettiğim kör maliyetin** ta kendisi olurdu.
+
+### ③ Bugünkü açılışın son mili doğrulandı
+`PK-teknik-22` (`FpsDebug.on` derleme-zamanı ölü anahtar) **bayat**: anahtar
+tümüyle kalkmış, HUD kullanıcı ayarına taşınmış ve `#if DEBUG` kapısı YOK.
+Toggle uçtan uca izlendi (`GraphicsSettingsView:167` → `FPSCounterWindow.sync()`).
+Anahtar hâlâ sabit `false` olsaydı Reader'a verdiğim *"FPS sayacını aç"*
+talimatı **boşa çıkardı**.
+
+### ④ Dört kalem daha bayat çıktı — hepsi kayıtlı kararlar
+`26.10` sinyal hafızası (aynı etkinlik yakmaz, yenisi yakar) · `26.11` rollup
+yalnız kapalıyken (rozet enflasyonuna mekanik önlem) · `26.12`
+`MenuSectionHeader` mührü (*"korunan şey render yolu değil BİLGİ"*).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · **421 hüküm · 212 nöbet — 🟢 RELEASE TELEFONDA**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
