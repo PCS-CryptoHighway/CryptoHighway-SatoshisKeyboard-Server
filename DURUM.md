@@ -32,6 +32,43 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · 🟢×11 **ONBİRİNCİ FAZ BİTTİ — F26 %100 · KİLİT F21'e**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F21** — 11 kalemin 5'i kapalı, **kalan 6**)
+
+Defter **453 hüküm** · 27 fazın **11'i %100** · 214 nöbet · 15 sunucu kapısı.
+
+### ① 🔴 AYNI KARARI ÜÇ KEZ VERDİM — ve bu tesadüf değil kuralın kendisi
+Bugün üç ayrı kalemde aynı gerekçeyle DURDUM:
+
+| kalem | eklenmek istenen | niye eklenmedi |
+|---|---|---|
+| `PK-gorsel-18` | iki ekrana backdrop | 16 MiB görsel · taban yok |
+| `26.4` | `akici()` (kare-hızı talebi) | taban yok — yalnız `honest()` |
+| `26.6` | iOS 18 zoom geçişi | taban yok |
+
+**ÖLÇÜLMEDEN MALİYET EKLENMEZ.** Üçünün de kilidi aynı: KAPI-1'in cihaz
+yarısı. Bu, "kör optimizasyon" yasağının ters yönü — kör YAVAŞLATMA da yasak.
+
+### ② `26.8` üç mercek, üç ayrı teknik
+Layout zıplaması üç farklı yerde üç farklı yolla kapatılmış: **kutuyu koru**
+(değer gizlenirken kutu kalır) · **boşluğu ayır** (görünmez 1pt alt çizgi) ·
+**genişliği sabitle** (`9→10` ve `0d→DAY ONE` komşuyu kaydırmaz).
+
+⚠ Üçüncüsü ZeroLaw'la kesişiyor: rakamdan kelimeye geçiş, genişlik sabit
+olmasaydı **ZeroLaw'ın kendisi bir zıplama kaynağı** olurdu.
+
+### ③ `26.6` gerçekten yapılmamış — ve sınıflandırma bunu gösterdi
+`grep zoom` isabet veriyor ama hepsi **grafik pan/zoom'u**. Aranan geçiş
+(`navigationTransition` · `matchedTransitionSource`) → **0 isabet**.
+Sınıflandırmasaydım "zoom var" derdim.
+
+### ④ iOS commit'i hâlâ yerelde
+Telefon `unavailable`. `b8810405` bekliyor. Reader'ın FPS görevi etkilenmedi.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · **450 hüküm · F26 %96 — iOS hâlâ telefon kapısında**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

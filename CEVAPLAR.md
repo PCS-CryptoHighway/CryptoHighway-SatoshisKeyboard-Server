@@ -4,6 +4,48 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (55) · Bugün üç kez "yapmadım" dedim, üçü de aynı sebeple
+
+### Onbirinci bölüm kapandı
+Tasarım eklerinin 72 kalemi de hükme bağlandı. Ama bugünün asıl dersi kaç
+kalem kapandığı değil, **üç kalemde neden durduğum**.
+
+### Üç kez aynı karar
+Üç ayrı yerde bir şey **eklemem** istendi ve üçünde de eklemedim, aynı
+gerekçeyle:
+
+- İki giriş ekranına doktrin atmosferi (arka planı 16 MB'lik bir görsel çözer)
+- Yan menü animasyonuna kare-hızı talebi
+- Ekran geçişlerine iOS 18'in zoom efekti
+
+Üçü de görsel iyileştirme. Üçünün de **maliyeti ölçülemiyor**, çünkü
+performans tabanı henüz elimde yok.
+
+Bu proje "kör optimizasyon" yasağını yazmış: hangi ekranda düştüğünü bilmeden
+hız için değişiklik yapılmaz. Ben aynı yasağın **ters yönünü** uyguladım:
+**ölçmeden maliyet de eklenmez.** Üçünü de park ettim ve gerekçeyi yazdım.
+
+Bu bir erteleme değil bir sıra: FPS ölçümü geldiği gün üçü de ölçülebilir
+hâle geliyor.
+
+### "Ekran zıplaması" avının üç merceği
+Bir sayı değişince yanındaki şeylerin kaymasına "zıplama" deniyor ve okumayı
+bozuyor. Üç ayrı yerde üç ayrı çözüm bulunmuş:
+
+- **Kutuyu koru:** değer gizlenirken kutusu ve başlığı kalıyor
+- **Boşluğu ayır:** seçilmemiş sekmelerin altında görünmez bir çizgi yeri var
+- **Genişliği sabitle:** "9 online" → "10 online" ya da "0 gün" → "DAY ONE"
+  geçişi komşusunu itmiyor
+
+Üçüncüsü ince: bu oyunda sıfır yerine kelime yazılıyor ("DAY ONE"). Genişlik
+sabit olmasaydı **o dürüstlük kuralının kendisi** ekranı zıplatırdı.
+
+### Telefon hâlâ ağda değil
+Sabahki kod gönderimi bekliyor. Ölçüm görevin etkilenmedi — telefonda çalışan
+hızlı sürüm duruyor.
+
+---
+
 ## 2026-09-09 (54) · Kazandığın ödüle ulaşmak üç adımmış
 
 ### Bugünün en somut bulgusu
