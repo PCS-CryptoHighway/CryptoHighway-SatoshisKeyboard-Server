@@ -32,6 +32,54 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · **HİS CIRCIRI SIFIRA İNDİ — F12 %89 · 356 hüküm**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F12** — kalan 2: `12.1` 110 çıplak buton · `12.2` 65 kumanda adayı)
+
+Telefonda **build 342**; iki depo da itildi. Toplam **%65**.
+
+### ① 12.0 KAPANDI — cırcır 39 → 0
+🔴 **Ama "0" *"her dokunuş titriyor"* demek DEĞİL.** Döküm tabana yazıldı:
+
+| kaç | ne |
+|---|---|
+| **3** | 🔴 **NÖBET KÖRLÜĞÜ** — ilerleme değil, ölçüm düzeltmesi |
+| **12** | gerçek his (COMMİT eden tuşlar) |
+| **21** | kapanış/iptal sınıfı — **mevcut** mühürlü karar |
+| **3** | ölü dosya |
+
+### ② 🔴 O üç körlük az kalsın LFA'ya ikinci titreşim ekletiyordu
+`LFAButton` jeneratörü **bir kez** kuruyor (`:65-66`, `prepare()` `:101`) ve
+tetikte `.impactOccurred()` çağırıyor — 30 APS'te **doğru** olan desen.
+Nöbet yalnız **kurucuyu** tanıyordu; kurucu çağrıdan 140 satır uzakta
+olduğu için penceresine hiç girmiyordu.
+
+⚠ Yani nöbet, **tap başına jeneratör kurmayan daha iyi kodu
+cezalandırıyordu** — ve "düzeltmek" her LFA vuruşuna ikinci bir titreşim
+eklerdi, hem de iki revert geçmişi olan yüzeye. Depoda bu desende **38
+çağrı** var. *(Bu ders bu dosyada beşinci kez: bir yokluk iddiası,
+yönteminin kapsamı kadar geçerlidir.)*
+
+### ③ 🔒 Sıfırın kendisi korundu — MUAFİYET MANDALI
+Nöbetin başlığı *"muafiyet ucuz değildir, kayda geçer"* diyordu ama
+**hiçbir şey onu ölçmüyordu** — bir yorum, bir mekanizma değil. Bedeli
+somut: `his:[YOK]` mührü sayıyı **düşürür**, yani cırcırı sıfırda tutmanın
+ucuz yolu *"his ekle"* değil *"mühür yaz"* olurdu ve cırcır bir **aklama
+kanalına** dönerdi. Mühür sayısı artık ayrı bir tavan taşıyor (**74**).
+
+### ④ 12.1 → 117'den 110'a · 12.2 → sınıflandırıldı
+`LongShortSheet` merdivene bağlandı (yön seçici 0.95, iki CTA 0.92).
+⚠ Aynı dosyanın öteki dördüne stil **konmadı**: `alert` ve `Menu` içinde
+SwiftUI `.buttonStyle`ı **yok sayar** — koymak bir etki değil bir **yalan**
+olurdu.
+
+`12.2`'nin 93'ü: **3** ölü · **25** arka plan/klavye (*bir `Button`
+tam-ekran zemin olamaz; olsaydı VoiceOver ekranın tamamını düğme sanardı*)
+· **65** kumanda adayı. Taban doğdu.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · **F12 DOKUNUŞ HATTI %72 → %83 · 353 hüküm**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
