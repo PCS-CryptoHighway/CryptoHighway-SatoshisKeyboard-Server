@@ -4,6 +4,43 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (44) · Oyunun yeni iskeleti başka bir kopyada büyüyor
+
+### Ne buldum
+Planın bu bölümü oyunun **gezinme iskeletini** baştan kuruyor: tek bir EV
+ekranı kök oluyor, diğer her şey onun içinden açılıyor (oda → terminal →
+market → pro), matruşka gibi. Sekme yok, tek tuş var.
+
+Ana uygulamada bunun **hiçbiri yok** — hâlâ beş sekmeli eski iskelet. Yeni
+iskelet ayrı bir kopyada büyüyor ve orası ana daldan **905 değişiklik**
+ileride. Oraya yazmıyorum: aynı klasörde iki elin çalışması, bu projede daha
+önce iş kaybettirdi.
+
+### 🔴 Ama bir kusur var ve oyuncu onu hissediyor
+Kural şu: **markete yalnız terminalden girilir.** Ölçüm (dün yapılmış, ben
+buldum ve deftere geçirdim): meşru kapının dışında **yedi ayrı giriş** var,
+yan menü dahil. Sonucu tek cümle: *o yollardan markete inip geri bastığında
+terminale çıkmıyorsun.* Yani uygulama kendi söylediği düzeni yalanlıyor.
+
+Bu kalem artık "ölçülmedi" değil: kaç kaçak giriş olduğu, hangisinin meşru
+olduğu ve oyuncunun ne hissettiği yazılı.
+
+### Bir "eksik" çıkmadı — bir karar çıktı
+Bir kalem *"halka sistemi hiç kurulmadı"* diyordu. Kurulmuş — ama ayrı bir
+tablo açılarak değil, mevcut genel deftere iki kilit anahtar eklenerek. Sebep
+kayıtlı: ayrı tablo açmak **aynı gerçeğin iki kopyası** olurdu ve bu proje o
+hatayı üç ayrı yerde ödemiş.
+
+### İki kez geri aldığımız bir hata, ilk kez ölçülüyor
+Kural: oyunun dokunma alanına **yeni jest eklenmez** (basılı tut, çift tık
+gibi). Bu kural yazılıydı ve iki kez ihlal edilip geri alınmıştı — ama hiçbir
+bekçi onu ölçmüyordu, sadece hatırlıyorduk. Şimdi ölçülüyor ve sayı **sıfır**.
+
+Sebebi de yazılı: çift tık, tek tıka **çeyrek saniye bekleme** dayatır — ve
+bu oyun saniyedeki dokunuşla oynanıyor.
+
+---
+
 ## 2026-09-09 (43) · En büyük kapı zaten açıkmış — ama kimse oraya yönlendirilmiyor
 
 ### Bulgu

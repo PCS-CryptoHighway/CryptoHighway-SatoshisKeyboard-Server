@@ -32,6 +32,42 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · **F07 ölçüldü · 397 hüküm · 210 nöbet**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F07** — 39 kalemin 28'i kapalı/parklı, **kalan 11**)
+
+### ① 🔴 F07 BİR GELECEK MİMARİSİ — ve ayrı bir çalışma kopyasında yaşıyor
+Anatomi tuvali omurgayı **matruşka**ya çeviriyor: EV kökü → ODA → TERMINAL →
+MARKET → PRO. Ana iOS deposunda bunun **hiçbiri yok** (ölçüldü: `View/Main/EV/`
+klasörü yok, `BottomTab` hâlâ beş sekme). Hepsi
+`CryptoHighwayIOS-anatomi @ feat/ev-ekrani` hattında — **905 commit ileride**,
+dün commit almış, ve bu oturumun yazamayacağı bir kopya.
+
+### ② 🔴 7.5 gerçek ve oyuncuya görünür bir kusur — kör değil artık
+İndeks *"ÖLÇÜLMEDİ"* diyordu. Ölçüm bir gün önce yapılmış ve anatomi hattının
+kendi commit'inde yazılı:
+
+> *"MARKET 'TEK KAPI' ise BUGÜN İHLAL EDİLİYOR … meşru kapının dışında **YEDİ**
+> doğrudan giriş var — çekmece dahil … bu yollardan MARKET'e inip geri
+> bastığında **TERMINAL'e ÇIKMIYOR**; matruşkanın kendi cümlesi yalanlanıyor."*
+
+Ölçüm borcu kapandı, iş borcu anatomi hattında duruyor.
+
+### ③ Halka kurulmuş — ama kalemin hayal ettiği biçimde değil
+`PK-doktrin-18` *"`UserRingState` iki depoda da yok"* diyordu. Doğru — ve
+**bilerek**: aynı garantiyi `UserRecord` veriyor (kullanıcı-başına teklik ·
+monotonik yazım · `ON CONFLICT … GREATEST`). İkinci bir monotonik tablo
+*"aynı gerçeğin iki kopyası"* olurdu ve bu depo o kusuru **üç yerde** ödemiş.
+
+### ④ İki revertle öğrenilmiş bir yasak, ilk kez ÖLÇÜLÜYOR
+SPEC §2.5: *"Gizli jest bütçesi: 1, ve DOLU."* Yasak anayasada yazılıydı ama
+hiçbir kapı ölçmüyordu. Ölçüm: basılı-tut **0** · çift-tık **0** → bütçe
+**0/1**. Taban 0'da çivilendi; 1'e ancak dōjō kilidi bu depoya **indiği
+commit'te** çıkar.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · 🟢×9 **DOKUZUNCU FAZ BİTTİ — F11 %100 · KİLİT F07'ye**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
