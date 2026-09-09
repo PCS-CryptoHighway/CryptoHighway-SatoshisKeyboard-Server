@@ -4,6 +4,46 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (54) · Kazandığın ödüle ulaşmak üç adımmış
+
+### Bugünün en somut bulgusu
+Günlük dönüş, görevler ve günlük meydan okuma — hepsi **kazanılmış** ödüller.
+Ama kartları yalnız Activity ekranında yaşıyordu ve Activity bir sekme değil.
+Yani **topla düğmesine ulaşmak üç adımdı.**
+
+Bunun için bir şerit yazılmış: iniş ekranında tek satır, *"3 HAZIR — GÜNLÜK
+DÖNÜŞ, GÜNLÜK GÖREVLER ×2 ›"*. Ve dört kuralı var:
+
+- Toplanacak şey yoksa **hiç çizilmiyor** — "0 HAZIR" asla yazmıyor
+- Tıklayınca nereye gideceği **defterden** geliyor, yeni bir yol yazılmamış
+- Renk türü söylüyor: altın = ganimet, kırmızı = haber
+- Sürekli dönen animasyon **yok**
+
+Ve nereye konmadığı da yazılı: **LFA ekranına bilerek konmamış** çünkü tam
+ekran dokunma alanının üstünde tıklanabilir bir şerit kaza riski. Activity'ye
+de konmamış çünkü kartlar zaten orada.
+
+### İki yönlü ölçüm neden önemli
+Reklam metinlerinin anahtarlarını denetledim: koddaki 16, İngilizce tabloda
+16, Türkçe tabloda 16 — **iki yönde de sapma yok**.
+
+Sadece *"eksik çeviri var mı"* diye sormak yarım ölçüm olurdu. Ters yön —
+tabloda var ama kod hiç okumuyor — **ölü metin** üretir, ve ölü metin bir gün
+yanlış yerde geri gelir. Bugün kapattığım bir kalem tam olarak buydu:
+kullanılmayan bir "ücretsiz deneme" vaadi tabloda duruyordu.
+
+### Bir ekran açılırken 450 ms boşuna bekliyormuş
+Her ekranın varışında iki iş yapan tek bir satır var: başlığı kur, ve
+**yükleme perdesini iptal et**. O tek satır 45 ekranın tamamını yarım
+saniyelik sahte bir bekleyişten kurtarıyor. Gerçekten yükleme yapanlar perdeyi
+kendileri geri çağırıyor.
+
+### Telefon hâlâ ağda değil
+Bu sabahki kod gönderimi bekliyor. **Senin ölçüm görevin etkilenmedi** —
+telefonda çalışan bir hızlı sürüm var.
+
+---
+
 ## 2026-09-09 (53) · Sabah kapattığım deliğin yedincisi vardı ve bekçim onu göremiyordu
 
 ### Olan şey

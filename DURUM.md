@@ -32,6 +32,46 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · **450 hüküm · F26 %96 — iOS hâlâ telefon kapısında**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F26** — 72 kalemin 69'u kapalı, **kalan 3**)
+
+### ① `26.42` bir süs değil bir ULAŞILABİLİRLİK kusuruymuş
+> *"Toplama kartları yalnız ActivityView'da yaşıyor ve Activity bir tab
+> DEĞİL. Claimable'a ulaşmak **3 ADIMDI**."*
+
+Oyuncunun **kazanmış olduğu** ödüle ulaşması üç adım sürüyordu. Şerit o kapıyı
+iniş ekranına koyuyor — ve yerleştirme kısıtı ölçüldü: `PulseCollectStrip()`
+depoda **tek çağrı**. LFA'ya bilerek konmamış (*"tam-ekran tap-catcher
+üstünde tıklanabilir şerit = kaza riski"*), Activity'ye de (*"çifte sayım"*).
+
+### ② `26.45` iki yönlü ölçüldü — ve bu fark yaratır
+`ads.*` anahtarları: Swift **16** · EN **16** · TR **16**, iki yönde de sapma
+**0**.
+
+⚠ Yalnız *"eksik çeviri var mı"* diye sormak **yarım ölçümdür**. Ters yön
+(tabloda var, kod okumuyor) **ölü anahtar** üretir ve ölü anahtar bir gün geri
+çağrılır — bugün kapanan `PK-ekonomi-22` tam olarak buydu.
+
+### ③ `26.5` bir üslup değil ÖLÇÜLEBİLİR bir kazanç
+Varış grameri tek satır: *"Bu TEK SATIR 46 rotanın tamamını **450 ms sahte
+perdeden** kurtarır; gerçekten bekleyenler `extendLoading` ile geri çağırır."*
+
+Benimseme ölçüldü: **45** çağrı yeri. Yorum "46 rota" diyor; sayıyı yorumdan
+değil ölçümden yazdım.
+
+### ④ İki kalem YİNELENEN çıktı
+`26.44` (event seen-token) = `26.10` · `26.40` (akordiyon rollup) = `26.11`.
+Aynı mekanizmanın iki adı; indeks ikisini ayrı satır sanmış. Depolama yüzü ve
+davranış yüzü.
+
+### ⑤ iOS commit'i hâlâ yerelde
+Telefon `unavailable`. `b8810405` bekliyor, kapı gevşetilmedi. **Reader'ın FPS
+görevi etkilenmedi** — telefonda 15:58'de kurulan çalışır Release var.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · **445 hüküm — 🔴 iOS PUSH TELEFON KAPISINDA**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
