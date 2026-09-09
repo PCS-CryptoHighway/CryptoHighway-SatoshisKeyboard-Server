@@ -48,6 +48,32 @@ Ulaşılabilir üç işte içeriği **6 → 9 göreve** çıkardım. Ödül yaln
 scroll; **P1X asla** — o para oyunun içinden kazanılır. Hepsi kapalı doğuyor,
 yani hiçbiri kendiliğinden oyuncuya ulaşmaz.
 
+### Sonra bir alarma baktım ve alarm yanlış çıktı
+Sıradaki kalem *"87 ikon var, 41 eşya var"* diyordu — ilk bakışta 46 ikonun
+sahibi yok gibi. Ölçtüm: 87'nin **45'i elle çizilmiş değil, üretilmiş**.
+Onbeş kimlik ikonunun her biri üç kademeye (paragon/ancient/primal)
+çoğaltılıyor. Geriye 42 gerçek ikon kalıyor ve 41'inin sahibi var; sahipsiz
+tek ikon zaten "eşya bilinmiyorsa göster" diye konulmuş jenerik kutu.
+Yani boşluk yoktu.
+
+Aynı turda ikinci bir yanlış alarm daha: numaralı eşya serisinde iki delik
+var ve biri sunucunun günlüğünde **138 kez** geçiyor. Canlı bir eşyanın ikonu
+yok sanmıştım. Satırların hepsi kendi bilgisayarımdan gelen test isteğiydi.
+
+Buna rağmen bir nöbet yazdım, çünkü mutabakat bugün tamdı ama onu **tam
+tutan** hiçbir şey yoktu. Sunucuya yeni bir eşya girdiğinde uygulama sessizce
+jenerik kutu gösteriyor: hata yok, uyarı yok, oyuncu o eşyanın kim olduğunu
+göremiyor. Kaybedilen para değil **bağ**. Nöbet ayrıca forge merdiveninin üç
+kademesinin de çizilmiş olmasını şart koşuyor — biri eksik olsa oyuncu
+yükseldiğini görmezdi, ve o zirve görseli satılmıyor, yalnız kazanılıyor.
+
+### 🅿 Telefon bekliyor — iki iş sende değil, cihazda
+iOS tarafında iki commit bilgisayarda duruyor ve gönderilemiyor. Sebep doğru:
+telefondaki sürüm son kodu taşımıyor ve telefon şu an bu bilgisayarda
+görünmüyor. Kapıyı zorlamadım, "kontrolü atla" demedim — o kapı tam da
+"kurulu" ile "çalıştı"yı ayırmak için var. Telefonu bağladığında tek komutla
+ikisi birden gidiyor.
+
 ### Bir de kendi aletim yalan söyledi
 Mutasyon koşucusu bir dosyayı iki kez yedekleyip yanlış sırayla geri yazıyordu
 ve yarım kalmış bir mutasyonu ağaçta bıraktı. Sonraki iki sınav o kirle koştu:

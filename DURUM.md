@@ -38,7 +38,7 @@
 (kilit **F21** — kalan kalemler `21.0` · `21.6` · `21.1` · `21.3` · `21.4` · `21.5`;
 `21.0` İ1 çaprazı ayrı bir çok-ajanlı koşuda, **fiil ekseninde** yürüyor)
 
-Defter **455 hüküm** · 27 fazın **11'i %100** · 214 nöbet · 15 sunucu kapısı
+Defter **457 hüküm** · 27 fazın **11'i %100** · 214 nöbet · 15 sunucu kapısı
 · sunucu testine **1 yeni nöbet** (6 kural).
 
 ### ⓪ 🔴 OYUNCU YAPIYOR, SUNUCU SAYIYOR, KARŞILIĞI YOK — `21.2`
@@ -77,6 +77,22 @@ Mutasyon koşucusu aynı dosyayı iki kez yedekleyip **sırayla** geri yazıyord
 ikinci yedek yarı-mutasyonlu hâldi ve ağaçta **kaldı**. Sonraki iki mutasyon
 o kirle koştu — biri "çöktü", kontrol örneği "kırmızı" göründü. Düzeltildi.
 Ayrıca bir mutasyon **derlenmedi** (`Tests: 0 total`) ve kanıt sayılmadı.
+
+### ⓪d `21.1` — "87 ↔ 41" bir boşluk değil bir SINIFLANDIRMA hatasıydı
+87 ikon = **42 taban + 45 tier türevi** (15 kimlik ikonu × 3, jeneratör
+üretiyor). Gerçek mutabakat: **41 eşleme ↔ 41 taban ikon** + `item-default`
+bilinçli yedek. Boşluk yoktu. Aynı turda ikinci yanlış alarm: `ITM_012` prod
+logunda **138 kez** geçiyor ama 138'in 138'i `127.0.0.1` yerel test trafiği.
+
+Yine de nöbet yazıldı: mutabakat tamdı, onu **tam tutan** hiçbir şey yoktu.
+Bilinmeyen kod sessizce jenerik kutuya düşüyor — para değil **bağ** kaybı.
+
+### ⓪e 🅿 iOS PUSH PARK — telefon erişilemez
+İki commit yerel (`b8810405` oyuncu kodu · `87257040` atölye nöbeti).
+`build_borcu_guard` haklı olarak kırmızı: telefondaki build 344 son kodu
+taşımıyor, ve telefon bu kutuda görünmüyor. **Kapı gevşetilmedi,
+`--no-verify` kullanılmadı.** Telefon bağlanıp `scripts/device-deploy.sh`
+koşunca iki commit tek hamlede gider.
 
 ### ① 🔴 AYNI KARARI ÜÇ KEZ VERDİM — ve bu tesadüf değil kuralın kendisi
 Bugün üç ayrı kalemde aynı gerekçeyle DURDUM:
