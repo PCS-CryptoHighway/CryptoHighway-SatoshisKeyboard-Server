@@ -4,6 +4,40 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (50) · Ekran doğruyu söylüyordu, ses yalan söylüyordu
+
+### Bulgu
+Bir kalem *"üst bardaki 'N ONLINE' sayısı uyduruyor"* diyordu. Kontrol ettim:
+**sayı uydurma değil** — canlı bağlantıdan geliyor ve üç ayrı hâl var:
+bağlıysa sayı, bağlı ama kimse yoksa "LINKING", bağlantı yoksa
+"RECONNECTING". Kısaltma da dürüst (1000 → 1K).
+
+**Ama kusur gerçekti — sadece başka duyudaydı.** Kodda tarihiyle yazılı:
+ekran "RECONNECTING" gösterirken, **VoiceOver kullanan oyuncu "0 online"
+duyuyordu**. Aynı ekranın gözü doğru, kulağı yanlış söylüyordu.
+
+Bu ağustosta düzeltilmiş; bugün ses de aynı üç hâli taşıyor. İndeks sadece
+kaydı tutmamış.
+
+### Üst barın üç parçası da kısıtıyla birlikte yazılmış
+- **Streak rozeti:** üst barda **sürekli dönen animasyon ASLA** yok; canlılık
+  tek bir "arttı" vuruşundan ibaret. Günde en fazla bir kez.
+- **Bildirim noktası:** tüm defter tek işarete katlanıyor, **9'da doyuyor**, ve
+  bara **yeni bir dokunuş jesti eklenmemiş**.
+- **Doktrin rengi:** kuşandığın hattın rengi üst barda taşınıyor ama **statik**
+  okunuyor — bar her karede kendini yeniden çizmiyor.
+
+Üçü de aynı kuralın parçası: **uygulamanın en dış kabuğu sessiz kalır.** Bu
+kural iki kez ihlal edilip navigasyonu kırmış; bugün kurduğum iki bekçi aynı
+ailenin başka yüzlerini ölçüyor.
+
+### Telefon güncellendi
+Hızlı sürüm yeniden kuruldu ve çalışıyor — bu sabahki hareket düzeltmesi
+derlendi. **FPS ölçümü için hâlâ hazır**: Ayarlar → Graphics & Performance →
+FPS sayacını aç, 1-2 dakika gez.
+
+---
+
 ## 2026-09-09 (49) · Hareket azaltma ayarını açan oyuncu yine animasyon görüyordu
 
 ### Bulgu

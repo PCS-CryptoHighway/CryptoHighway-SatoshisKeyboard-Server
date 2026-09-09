@@ -32,6 +32,41 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · **430 hüküm · 213 nöbet · Release telefonda (15166029)**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F26** — 72 kalemin 49'u kapalı)
+
+### ① 🔴 "N ONLINE uyduruyor" — kusur GERÇEKTİ ama gören gözde değil DUYAN KULAKTA
+Sayı uydurma değil: canlı soketten geliyor, biçimlendirici yalnız kısaltıyor.
+Üç ayrı hâl var — bağlıysa `N ONLINE`, sayı 0 ise `LINKING`, bağlı değilse
+`RECONNECTING`.
+
+Asıl kusur kodda adıyla kayıtlı ve **2026-08-11'de** kapanmış:
+
+> *"N-08: etiket KOŞULSUZ '(online) online' diyordu — göz **RECONNECTING**
+> görürken kulak **'0 online'** duyuyordu."*
+
+Yani gören oyuncu için düzeltilmiş bir ekran, **duyan** oyuncu için hâlâ
+yalandı. Bugün a11y etiketi de aynı üç hâli taşıyor.
+
+### ② Üst barın üç kalemi de kısıtıyla birlikte inmiş
+| kalem | taşıdığı kısıt |
+|---|---|
+| `26.14` STREAK rozeti | **"Üst barda ambient loop ASLA"** — canlılık tek atış |
+| `26.15` `NavPulseSlot` | yaprak-izole (kök reaktif değil) · 9'da doyar · **yeni gesture YOK** |
+| `26.16` doktrin aksanı | **statik** UserDefaults okuması — reaktif bağ değil |
+
+Üçü de aynı kuralın parçası: **kök kabuk sessiz kalır.** Bugün kurduğum iki
+nöbet (`gizli_jest_butcesi_guard`, `kok_kabuk_normalize_guard`) aynı ailenin
+başka yüzlerini ölçüyor.
+
+### ③ Release yeniden kuruldu — düzeltme derlendi
+`15166029` telefonda. Altı Swift düzenlemesi (Reduce Motion) **derlendi ve
+çalışıyor**; kapı yeşil, iOS gönderildi.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · **426 hüküm · 213 nöbet — 🔴 ERİŞİLEBİLİRLİK KUSURU KAPANDI**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
