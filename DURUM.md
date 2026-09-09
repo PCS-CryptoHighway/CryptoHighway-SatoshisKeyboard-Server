@@ -32,6 +32,43 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · **435 hüküm · 214 nöbet — nefes doktrini MEKANİZMA oldu**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F26** — 72 kalemin 54'ü kapalı)
+
+### ① Üç kalem tek doktrindi — ve doktrin bir YORUMDA yaşıyordu
+`26.20` nerede VAR · `26.21` nerede YASAK · `26.22` nerede **bilerek yok**.
+Üçünün cevabı `AmbientBreath.swift` başlığında yazılıydı ve uygulanmıştı.
+Ölçüm doğruladı: 2 sürücü, ikisi de izinli yüzeyde, yasak yüzeylerde **0**.
+
+🔴 **Ama hiçbiri ölçülmüyordu.** Sürücünün kendi DEBUG assert'i yalnız *"aynı
+ekranda İKİ sürücü"* hâlini yakalar — **yasak bir yüzeye TEK sürücü koymayı
+yakalamaz**. Doktrinin en sert yarısı ölçüsüzdü.
+
+### ② `26.22` bu üçlünün en değerli cümlesi
+> *"Terminal/Pro/Settings/Leaderboard — canlılıkları GERÇEK VERİDEN gelir;
+> dekoratif nefes orada **DÜRÜST ihlalidir**."*
+
+O ekranlarda hareket **bir şeyin olduğu** anlamına gelir. Dekoratif nefes
+koymak, hareketi anlamsızlaştırır ve "bir şey oluyor" yanılsaması satar —
+sahte kıtlıkla aynı sınıf. Nöbet izinli kümeyi **kapalı** tutuyor: Terminal'e
+bir gün nefes eklenirse *"eksik tamamlandı"* diye sessizce geçmez, kırmızı yanar.
+
+### ③ Bir an ihlal sandım — yorumdu
+`MainTabView`'da `AmbientBreath` isabeti çıktı ve tab bar yasak listesinde.
+Okuyunca **yorum** olduğu görüldü (DEBUG assert'ini anlatan cümle). Nöbet bu
+yüzden yorumları soyarak tarıyor ve kontrol numunesi tam bu vakayı sınıyor.
+
+### ④ `26.27` bir öncelik doktrini taşıyor
+> *"VERİ RENGİ KİMLİĞİ YENER."*
+
+Kuşandığın hattın rengi, sekme rengini boyar — **ama** Pro'da seçili coin ve
+Terminal'de BUY/SELL modu onun önündedir. Kişiselleştirme bir veri sinyalini
+asla ezmiyor.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · **430 hüküm · 213 nöbet · Release telefonda (15166029)**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

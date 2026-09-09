@@ -4,6 +4,47 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (51) · "Nefes" kuralı doğruydu ama kimse tutmuyordu
+
+### Ne buldum
+Oyunda çok küçük bir "nefes alma" hareketi var — bir halka yavaşça büyüyüp
+küçülüyor. Amacı tek: **dünyanın açık olduğunu en ucuz şekilde göstermek.**
+
+Kuralı üç parçalıydı ve üçü de yazılıydı:
+- **Nerede var:** yalnız üç yüzey (dōjō, çekmece avatarı, Activity kartı)
+- **Nerede yasak:** üst bar, sekme çubuğu, açılır kartlar, kaydırma satırı,
+  LFA dokunma alanı
+- **Nerede bilerek yok:** Terminal, Pro, Ayarlar, Sıralama
+
+Kontrol ettim: **üçü de uygulanmış.** Ama hiçbiri ölçülmüyordu. Kodun kendi
+iç denetimi sadece "aynı ekranda iki nefes" hâlini yakalıyordu; **yasak bir
+ekrana tek nefes koymayı yakalamıyordu.** Yani kuralın en sert yarısı
+korumasızdı. Artık bir bekçi tutuyor.
+
+### En sağlam cümle üçüncü maddede
+*"Terminal, Pro, Ayarlar ve Sıralama'da nefes bilerek YOK — çünkü oraların
+canlılığı gerçek veriden gelir; dekoratif nefes orada dürüstlük ihlalidir."*
+
+Terminal'de fiyat akar, Pro'da grafik oynar, Sıralama'da sıra değişir. O
+ekranlarda hareket **bir şeyin olduğu** anlamına gelir. Süs olsun diye hareket
+eklemek, oyuncuya "bir şey oluyor" yanılsaması satmaktır — sahte kıtlıkla
+aynı sınıf.
+
+Bekçi bunu da koruyor: birileri bir gün Terminal'e nefes eklerse "eksik
+tamamlandı" diye geçmiyor, **alarm veriyor**.
+
+### Bir an yanlış alarm veriyordum
+Sekme çubuğunda nefes bulduğumu sandım — dosyada eşleşme vardı ve orası yasak
+listesinde. Okudum: **yorum satırıydı**, kuralı anlatıyordu. Bekçiyi bu
+yüzden yorumları ayıklayarak yazdım ve bu vakayı özellikle test ettim.
+
+### Bir renk kuralı daha
+Kuşandığın hattın rengi sekme rengini boyuyor — **ama** Pro ekranında seçili
+paranın rengi ve Terminal'de al/sat modunun rengi onun önünde geliyor.
+Kişiselleştirme bir **veri sinyalini** asla ezmiyor.
+
+---
+
 ## 2026-09-09 (50) · Ekran doğruyu söylüyordu, ses yalan söylüyordu
 
 ### Bulgu
