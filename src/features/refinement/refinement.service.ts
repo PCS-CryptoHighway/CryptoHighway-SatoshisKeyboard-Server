@@ -18,9 +18,36 @@ const ANCIENT_MAX = 11010;     // 1010-11009 = Ancient, 11010 = Primal +0
 const REFINE_FIRE_ITEM_CODE = 'REFINE_MASTER';
 const COPY_SCROLL_ITEM_CODE = 'REFINEMENT_COPY_SCROLL';
 const BOOST_SCROLL_ITEM_CODE = 'REFINEMENT_BOOST_SCROLL';
-const BOOST_CHANCE_PER_SCROLL = 5;
-const MAX_BOOST_SCROLLS = 5;
-const EQUAL_LEVEL_BONUS = 50;
+/* GÖRÜNÜRLÜK AÇILDI (2026-09-09) — DEĞERLERE DOKUNULMADI, `git diff` yalnız
+ * üç `export` gösterir. Emsal: STANDARD_MAX/PARAGON_MAX (2026-08-22), aynı
+ * gerekçe.
+ *
+ * KUSUR NEYDİ: bu üç sayı bir UYUM TAAHHÜDÜNÜ taşıyor —
+ * "%100 garantili yükseltme yolu" cümlesi gizlilik politikasında, Apple
+ * inceleme notunda ve dört oyuncu metninde YAZILI (`tier.tut.ancient.desc`
+ * onu aritmetikle söylüyor: "25 + 50 + 25 = 100"). Üçü de modül-özeldi ve
+ * `tests/` ağacının TAMAMINDA sıfır kez geçiyordu
+ * (`grep -rln "isGuaranteed|effectiveChance|BOOST_CHANCE|EQUAL_LEVEL_BONUS"
+ *   tests/` → 0 dosya, 2026-09-09 ölçümü).
+ *
+ * NASIL GÖRÜNÜYORDU: yeşil bir süit. `5` → `4` tek karakterlik bir değişiklik
+ * oyun sonunda tavanı 95'te bırakır (25 + 50 + 5×4 = 95 — beş scroll'un
+ * TAMAMI yakılsa bile), yani YAYINLANMIŞ BEYAN yalana döner ve o gün
+ * HİÇBİR test kırmızıya dönmezdi.
+ *
+ * ÖLÇÜLDÜ (bu commit, `calcBaseChance` gerçek fonksiyonuyla, 0..11009 =
+ * refine edilebilir 11.010 iç seviye): eşit-seviye kurbanla scroll'suz
+ * garanti 667 seviyede geliyor; 1/2/3/4 scroll sırasıyla 66/67/67/67; ve
+ * **10.076 seviye (%91,5) — TÜM Ancient + TÜM Primal dahil — 5 scroll
+ * OLMADAN %100'e ulaşamıyor**. Ulaşılamaz seviye sayısı 0: eşit-seviye
+ * kurban + 5 scroll HER seviyede 100 veriyor. Yani bu üç sabit garantinin
+ * kendisidir.
+ *
+ * ⚠ RAKAMLAR DONUK — LFA/Forge mekaniği DEĞİŞTİRİLMEZ. Kapı sayıyı
+ * düzeltmez, DONDURUR. Kapı: tests/refinement/garanti-yolu.test.ts */
+export const BOOST_CHANCE_PER_SCROLL = 5;
+export const MAX_BOOST_SCROLLS = 5;
+export const EQUAL_LEVEL_BONUS = 50;
 
 // ─── Tier Helpers ────────────────────────────────────────────────────────────
 function getTier(level: number): ItemTier {
@@ -94,6 +121,29 @@ export const calcGoldCost = (targetLevel: number): number => targetLevel;
  * ölçülerek çivilenir; taban ancak eğimin 25'in altına indiği seviyelerde
  * görünür. İkisi de HTTP üzerinden ölçülemez — 1000+ seviyeli item
  * seed'lemek pahalı ve kırılgan. Bu yüzden fonksiyon dışarı açıldı. */
+/**
+ * ZAR — Quantum Reforge'un %100 GARANTİSİNİN İCRA YARISI.
+ *
+ * 🔴 NİYE DIŞARI ALINDI (2026-09-10, çürütme turu buldu).
+ * `garanti-yolu.test.ts` ORANI çiviliyordu: önizlemenin gösterdiği yüzde
+ * gerçekten 100'e ulaşıyor mu. Ama zar satırı ölçüm DIŞINDAYDI ve testin
+ * kendi kapsam notu bunu *"tohumlanabilir rastgelelik ayrı bir kalemdir"*
+ * diye gerekçelendiriyordu. Gerekçe genel olarak doğru, GARANTİ DALI için
+ * YANLIŞ: `Math.random()` her zaman < 1 olduğundan bu dal tohum GEREKTİRMEZ.
+ *
+ * VE ASIL RİSK `<` ile `<=` DEĞİLDİ — ikisi de 100'de garanti verir.
+ * Asıl risk zarın BAŞKA BİR SAYIYA karşı atılmasıydı: sağ taraf sessizce
+ * `baseChance`e kayarsa önizleme "%100" yazmaya devam eder, oyuncu 5 scroll
+ * yakar ve %25'e karşı zar atar. Vitrin ile banka ayrışır ve hiçbir şey
+ * bunu söylemez — ağırlık merdiveninin 1. basamağı.
+ *
+ * ⚠ SAYI DEĞİŞMEDİ, davranış birebir aynı. Değişen tek şey ölçülebilirlik:
+ * artık `rng` enjekte edilebiliyor ve garanti dalı deterministik sınanıyor.
+ */
+export function zarTutar(effectiveChance: number, rng: () => number = Math.random): boolean {
+  return rng() * 100 <= effectiveChance;
+}
+
 export function calcBaseChance(level: number): number {
   if (level < STANDARD_MAX) return 100;
   const distFromParagon = level - STANDARD_MAX; // 0 = first non-standard level
@@ -450,7 +500,7 @@ export const refineItem = async (
     const effectiveChance = Math.min(baseChance + equalBonus + totalBoostChance, 100);
 
     // 9. Roll
-    const success = Math.random() * 100 <= effectiveChance;
+    const success = zarTutar(effectiveChance);
 
     if (success) {
       // ═══ SLOT ITEM'LA BİRLİKTE YÜKSELİR (2026-08-18, [203] veri yarısı) ═══
