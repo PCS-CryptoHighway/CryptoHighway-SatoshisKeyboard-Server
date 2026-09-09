@@ -32,6 +32,44 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · **440 hüküm · 214 nöbet — anlatım katmanı ölçüldü**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F26** — 72 kalemin 59'u kapalı)
+
+### ① Beş kalem de inmiş — ve hepsi AYNI kusurun farklı yüzü
+K3'ün kaydı sınıfı adlandırıyor:
+
+> *"Tek anlatım tek-seferlik coachmark'tı; **tur atlanırsa harfler ömür boyu
+> isimsiz kalıyordu**."*
+
+K4 aynı kusurun para tarafındaki ikizi: para kuralı yalnız açılış karuselinde
+anlatılıyordu, karuseli atlayan **hiç öğrenmiyordu**. İkisinin de çözümü aynı:
+bilgiyi tek-seferlik bir akıştan çıkarıp **kalıcı bir kapıya** bağlamak.
+
+### ② K3 üç sözleşmeyi birden gözetmiş
+Bir metin eklemesi için kayıt şunu yazıyor: eski 16pt + 2×14pt = **44pt**,
+yeni 14pt + 1 + 9pt + 2×10pt = **44pt**. Ve *"yeni state/gesture/animasyon
+YOK; hit bölgeleri ve coachmark anchor'ları aynen."*
+
+Yani etiket eklenirken dokunma alanı **birebir** korunmuş, jest yasağı
+çiğnenmemiş, çapalar kaymamış.
+
+### ③ `26.28` terfi indi, benimseme BİLEREK kapıda
+`TabBarItem` kanonik segment öğesi ilan edilmiş. Ama benimseme şartı yazılı:
+*"YALNIZ cihazda önce/sonra HUD okumasıyla land edilir."*
+
+⚠ O şart bugün **aynı kilide** bağlı: HUD okuması KAPI-1'in cihaz yarısıdır ve
+prod'daki 500 perf örneğinin 500'ü Debug/simülatör. Release telefonda; okuma
+geldiğinde bu kalemin ikinci yarısı da ölçülebilir olur.
+
+### ④ K2 tek başına üç katmanı doldurmuş
+`K<n> L<m>` deseni depoda 7 isabet veriyor ve **hepsi K2**: L1 ilk iz · L2
+kalıcı çip · L3 el kitabı. Çipin kısıtı da değerli: *"tamamen statik,
+türetilmiş, SIFIR yeni state"* — isim eklenebilir, **mekanik eklenemez**.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · **435 hüküm · 214 nöbet — nefes doktrini MEKANİZMA oldu**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

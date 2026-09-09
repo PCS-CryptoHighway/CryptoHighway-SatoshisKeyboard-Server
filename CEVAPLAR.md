@@ -4,6 +4,42 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (52) · "Turu atlayan oyuncu ömür boyu bilmiyordu"
+
+### Bugünün deseni
+Beş kalem ölçtüm, beşi de inmiş — ve dördü **aynı kusurun** farklı yüzüymüş.
+Kusur şu: bir şeyi oyuncuya **yalnız bir kez** anlatmak.
+
+- Pro ekranındaki **"A"** ve **"R"** harfleri: ne anlama geldikleri tek
+  seferlik bir tanıtım turunda söyleniyordu. **Turu atlayan oyuncu için o
+  harfler ömür boyu isimsiz kalıyordu.** Şimdi harfin altında kalıcı olarak
+  "SHORT" ve "LONG" yazıyor — her oyuncuya, her ziyarette.
+- **İki para kuralı** (Gold ve P1X) yalnız açılış karuselinde anlatılıyordu.
+  Karuseli atlayan hiç öğrenmiyordu. Şimdi kural satırından tek dokunuşla
+  açılan kalıcı bir kart var.
+
+İkisinin de çözümü aynı: bilgiyi **tek seferlik bir akıştan çıkarıp kalıcı bir
+kapıya bağlamak.**
+
+### Küçük bir ekleme, üç ayrı sözleşme
+Harflerin altına yazı eklemek basit görünür. Kayıt şunu gösteriyor: dokunma
+alanı **önce 44 nokta, sonra da tam 44 nokta** kalmış (hesap yazılı), yeni
+hiçbir dokunuş jesti eklenmemiş, ve tanıtım balonlarının bağlandığı noktalar
+kaymamış.
+
+Yani metin eklenirken parmağının bastığı yer, bu projenin iki kez geri aldığı
+jest yasağı ve tanıtım sistemi — üçü birden korunmuş.
+
+### Bir kalem hâlâ senin ölçümüne bağlı
+Sekme çubuğunun bir parçası "kanonik" ilan edilmiş, yani uygulamadaki dört
+farklı el yapımı segment onun yerine geçecek. Ama şartı yazılı: **yalnız
+cihazda, önce/sonra performans okumasıyla** yapılır.
+
+O okuma senin iki dakikanla geliyor. Yani FPS ölçümü sadece "kasıyor mu"
+sorusunu değil, **bu görsel birleştirmenin de kapısını** açıyor.
+
+---
+
 ## 2026-09-09 (51) · "Nefes" kuralı doğruydu ama kimse tutmuyordu
 
 ### Ne buldum
