@@ -32,6 +32,55 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · **F01 %71 → %86 · 369 hüküm**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F01** — kalan **2**: `1.3` üç ölü sıralama hattı · `PK-doktrin-05`)
+
+### ① 🔴 1.12 — eğitim, oyunda OLMAYAN bir merdiven öğretiyordu
+Streak eğitimi **dört metal basamak** sayıyordu (Bronze/Silver/Gold/
+Diamond). Oyunda öyle bir ad **yok** — merdiven `StreakTier` T1…T7 ve tek
+kaynak `milestones = [7, 30, 90, 365, 730, 1280]`.
+
+| kusur | sonuç |
+|---|---|
+| dört uydurma ad | oyuncu hiçbir yerde geçmeyen kelimeler öğreniyordu |
+| **altı eşiğin üçü** (7 · 90 · 730) hiç geçmiyordu | ilk hafta, ilk çeyrek ve ikinci yıl **görünmezdi** |
+| "Bronze — Day 1+" | bir eşik **bile değil** (giriş 0-6, ilk adım 7) |
+
+Eğitim artık listeyi **kanondan türetiyor**.
+
+### ② 🔴 Neredeyse yanlış bir manşet yazıyordum
+`StreakTier` enum'unun **tepesindeki** yorumlar `// 76+ days` diyor. Onlara
+bakıp *"eğitim 1280 diyor ama gerçek 76 — cesaret kıran bir yalan"* diye
+yazacaktım. **Aynı dosyanın kanon bölümü o yorumları zaten bayat ilan
+etmiş** ve canlı kod gerçekten 7/30/90/365/730/1280 kullanıyor.
+İki satır daha okumasam **beşinci kez kanan ben olacaktım.**
+
+### ③ Değişikliğim bir kapıyı büyüttü — aynı turda kapatıldı
+Anahtar artık enterpolasyonla kuruluyor; `strings_doctor`ın statik taraması
+onu göremeyip **C3 ölü anahtar 18 → 24** çıkardı. Doktorun dinamik-önek
+mekanizması **var** ama öneğin noktayla bitmesini şart koşuyor.
+**Kapıyı gevşetmek yerine anahtarı konvansiyona uydurdum** → C3 tekrar 18.
+*Bir kapıyı kendi değişikliğin için esnetmek, onu bir daha kimsenin ciddiye
+almaması demektir.*
+
+### ④ 1.11 → PARK-PROD, ve bir ALET BOŞLUĞU bulundu
+Ölü tahta stub'ının silinmesi **eski istemci** riskine bağlı; onu temizleyecek
+kanıt "sahadaki istemciler o slug'ları artık göndermiyor"du.
+🔴 **O kanıt alınamıyor:** prod pm2 logları **istek yolu kaydetmiyor**
+(6000 satırda `GET `/`POST ` = **0**).
+
+⚠ Ve bu beni bir kez yanılttı: `grep` boş döndü, bir an *"trafik yok"* diye
+okudum. SSH ve pm2'yi **ayrı ayrı** doğrulamasam (SSH_OK · 2 süreç online ·
+541 satır) o boşluğu **kanıt sanacaktım**.
+
+### ⑤ Telefon parkı sürüyor
+Dört tur iOS işi yerelde (`b1ce2a81` · `6e6f9285` · `04e62901` · `8f0b3118`).
+`build_borcu_guard` haklı olarak kırmızı; kapı **gevşetilmedi**.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · 🟢×6 **ALTINCI FAZ BİTTİ — F12 %100 · KİLİT F01'e**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

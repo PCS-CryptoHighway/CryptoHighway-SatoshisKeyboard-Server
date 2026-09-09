@@ -4,6 +4,45 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (40) · Streak eğitimi oyuncuya olmayan bir merdiven öğretiyordu
+
+### Bulgu
+Streak eğitimi **dört basamak** anlatıyordu: *Bronze · Silver · Gold ·
+Diamond*. Oyunda böyle bir şey **yok** — gerçek merdivenin **altı** kilometre
+taşı var: **7 · 30 · 90 · 365 · 730 · 1280** gün.
+
+Sonuç: oyuncu (a) oyunda hiç geçmeyen dört ad öğreniyordu, (b) altı taşın
+**üçünü** (7. gün, 90. gün, 730. gün) **hiç görmüyordu** — yani ilk
+haftasını, ilk çeyreğini ve ikinci yılını bilmiyordu, (c) ve "Bronze —
+1. gün" diye bir eşik **hiç yoktu**.
+
+Artık eğitim listeyi **gerçek merdivenden okuyor**; bir gün eşikler
+değişirse eğitim kendiliğinden değişir.
+
+### 🔴 Ama neredeyse bundan çok daha büyük ve YANLIŞ bir şey yazıyordum
+Kodun bir yerinde eski bir not *"en üst basamak 76 gün"* diyor. Onu görüp
+sana *"eğitim 1280 gün diyor ama gerçek 76 — oyuncunun cesaretini kıran bir
+yalan"* diye rapor edecektim.
+
+**Yanlış olurdu.** Aynı dosyanın birkaç satır aşağısı o notu **zaten "bayat"
+ilan etmiş** ve çalışan kod gerçekten 1280 kullanıyor. İki satır daha
+okumasam, o eski nota kanan **beşinci kişi ben olacaktım.**
+
+### Bir de: sunucu loglarında bir boşluk
+Bir temizlik kalemini kapatmak için *"sahadaki telefonlar hâlâ eski bir
+adresi çağırıyor mu?"* diye bakmam gerekti. **Loglar bunu hiç kaydetmiyor** —
+6000 satırda tek bir istek kaydı yok.
+
+⚠ Ve bu beni bir an yanılttı: arama boş döndü, "demek çağırmıyorlar" diye
+okuyacaktım. Bağlantıyı ve sunucuyu ayrı ayrı doğrulamasam, **boşluğu kanıt
+sanacaktım**. Kalem park edildi; açılış koşulu yazılı.
+
+### Sende bekleyen — hâlâ TEK ŞEY
+**Telefonu uyandır.** Artık **dört turluk** iş yerelde bekliyor. Kural gereği
+telefona kurmadan push edemiyorum ve kapıyı **gevşetmedim**.
+
+---
+
 ## 2026-09-09 (39) · Kör bir oyuncu bu oyunda gezinemiyordu
 
 ### Bulgu
