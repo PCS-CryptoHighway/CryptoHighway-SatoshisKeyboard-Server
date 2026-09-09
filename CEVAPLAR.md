@@ -4,6 +4,37 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (36) · 🔴 SENDEN TEK ŞEY: TELEFONU UYANDIR
+
+### Ne oldu
+Dördüncü faz da bitti (**F03 dil hattı %100**). Ama son iki iş **telefona
+kurulamadı**: bir kez telefon ağdan düştü, ikinci denemede cihaz hiç
+görünmedi (uyku).
+
+Kural şu: oyuncu kodunu telefona kurmadan **push edemiyorum** — bu senin
+koyduğun sıraydı ("önce telefona attım bak bakim diyeceksin"). Kapı haklı
+olarak kırmızı ve ben onu **gevşetmedim**: beni engelleyen bir kapıyı
+engellediği anda yumuşatmak, kapının var oluş sebebini yok eder.
+
+**Sen ne yapacaksın:** telefonu uyandır, kilidini aç, Mac ile aynı Wi-Fi'da
+olduğuna bak. Gerisi bende — ben tekrar deneyeceğim, iş açılır.
+
+### Bu turda ayrıca ne düzeldi (oyuncu tarafı)
+**Reklam kartı sana ne izleyeceğini söylemiyordu.** Kartta "FREE GOLD"
+yazıyor, bir hediye ikonu duruyor ve düğmede sadece "WATCH" yazıyordu.
+Dokununca karşına **video reklam** çıkıyordu. Bedel para değil ama **yine
+de bedel** — dikkatin. Artık düğme "REKLAM İZLE" diyor.
+
+Ve aynı kartta beş başlık İngilizceydi (DAILY SPIN, DOUBLE UP…) ama hemen
+altındaki açıklama Türkçeydi — tek kartta iki dil. Hepsi Türkçeleşti.
+
+### Bir ölçüm dersi
+İki ekranı "temiz" ilan etmeden önce **iki ayrı tarama** yaptım. Gerekliydi:
+reklam kartında birinci tarama "temiz" diyordu, kusur ikinci taramanın
+baktığı yerdeydi. Tek ölçü tek başına yalan söyleyebiliyor.
+
+---
+
 ## 2026-09-09 (35) · Üçüncü faz bitti — ve iki kez KENDİ aletim yalan söylüyordu
 
 ### Nerede duruyoruz

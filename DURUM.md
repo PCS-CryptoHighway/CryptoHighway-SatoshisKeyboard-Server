@@ -32,6 +32,69 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · 🟢🟢🟢🟢 **DÖRDÜNCÜ FAZ BİTTİ — F03 %100 · KİLİT F08'e GEÇTİ**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(kilit **F08** — 11 kalemin 8'i kapalı, **kalan 3**)
+
+Defter **345 hüküm** · 27 fazın **4'ü %100** (F00 · F18 · F20 · **F03**).
+
+### ① F03 dil hattı kapandı — son üç kalem
+| kalem | ne çıktı |
+|---|---|
+| **3.8** RewardedAds | 🔴 **Reklam rayı fiyatı SÖYLEMİYORDU** |
+| 3.5 StreakHub (41) | BAYAT — iki katmanlı tarama, ikisi de temiz |
+| 3.7 PnlInfoCard (9) | BAYAT — ham literal 0 |
+
+### ② 3.8 — "WATCH" neyi izleyeceğini söylemiyordu
+Kart şunları gösteriyordu: **"FREE GOLD"** başlığı · bir **hediye ikonu** ·
+**"WATCH"** çipi. Hiçbir yerde **reklam** geçmiyordu; oyuncu dokunuyor ve
+karşısına video çıkıyordu.
+
+Ödüllü reklamın bedeli para değil **dikkat** — ama yine de bir bedeldir ve
+söylenmeden alınamaz. Bu deponun para etiği *"sahte kıtlık yok · zorluk
+gizlenemez"* diyor; bedeli gizlemek aynı sınıftır.
+⇒ CTA artık **"WATCH AD" / "REKLAM İZLE"**.
+
+İkinci kusur: beş yerleşim başlığı ham İngilizceydi ve **hemen
+altlarındaki açıklama zaten çeviriliydi** — Türkçe oyuncu tek kartta
+İngilizce başlık + Türkçe açıklama görüyordu. (`FORGE BOOST` →
+`REFORGE BOOST`: T18 mekaniğin adını tekilleştirmişti.)
+
+### ③ Ölçüm dersi — TEK KATMAN YANILTIR
+3.5/3.7'yi "temiz" ilan etmeden önce **iki** tarama yapıldı: ham
+`Text("…")` VE `BrandChip`/`navigationTitle`/`Label`/`Button`/alert/
+`accessibilityLabel`. Gerekliydi: reklam rayında `Text` sayımı temiz
+görünüyordu, kusur **`BrandChip("WATCH")`** içindeydi.
+
+### ④ 🔴 PARK — TELEFON ERİŞİLEMEZ (tek fiziksel eylem)
+`3d6a4b2a` + `956dbf65` (build 339) **yerelde bekliyor.** Kurulum iki kez
+denendi: birincisi `kurulamadi-agdan-dustu`, ikincisinde cihaz
+`unavailable`. `build_borcu_guard` **haklı olarak kırmızı** ve pre-push'ta
+bağlayıcı.
+
+⚠ **Kapıyı GEVŞETMEDİM.** Beni engelleyen bir kapıyı, engellediği anda
+yumuşatmak tam olarak kapının var oluş sebebini yok eder. Kilidi açan tek
+şey fiziksel: **telefonu uyandır, aynı Wi-Fi'da tut** → `bash
+scripts/device-deploy.sh` → push açılır.
+
+⚠ Ve bugünkü düzeltme **sahada kanıtlandı**: defter artık
+`339 … kurulamadi-agdan-dustu 956dbf65` yazıyor. Dünkü hâlde bu düşüşün
+**hiç izi olmayacaktı.**
+
+### ⑤ Sayılar
+- iOS **200 nöbet** (1 kırmızı: `build_borcu_guard`, ④ yüzünden) ·
+  sunucu **11 kapı, kırmızı 0**
+- Mutasyon: 8/8 (sıralama ekseni) · 7/7 (reklam rayı) — ikisinde de
+  KONTROL NUMUNESİ yeşil; sıralamada ayrıca bir **YEM** numunesi
+  (yoruma alıntı → yeşil kalmalı, kaldı)
+- 🔴 Kendi nöbetim iki kez ısırıldı ve ikisi de kapatıldı: **substring
+  körlüğü** (`"…body"` sorgusu `"…bodyy"`de de bulunuyordu — bu oturumda
+  ÜÇÜNCÜ tekrar) ve **kendi yorumunu ihlal sayma** (mührün gerekçesi
+  yasaklı biçimi alıntılıyor)
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · 🟢🟢🟢 **ÜÇÜNCÜ FAZ BİTTİ — F20 %100 · KİLİT F03'e GEÇTİ %85**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
