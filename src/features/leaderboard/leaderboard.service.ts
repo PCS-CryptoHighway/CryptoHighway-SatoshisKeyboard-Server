@@ -24,6 +24,7 @@ import {
 } from './leaderboard.config';
 import { listWithCursorKeyset } from '../../utils/cursor-helper';
 import { kazanilmisMi } from '../user/item/kazanim';
+import { oluSlugOlc } from './olu-slug';
 
 /**
  * Dalga 5 — kimlik hattı set tanımları (iOS IdentitySet aynası; seed
@@ -84,7 +85,13 @@ import { getBotUserIds } from '../bots/bot.identity';
 import { resolveCurrentPeriod } from '../../utils/time';
 import { getUsdMemoryCoreLeaderboard } from '../memoryCore/memoryCore.service';
 
-export const getLeaderboard = async (title: string, req: ListItemRequest) => {
+export const getLeaderboard = async (
+  title: string,
+  req: ListItemRequest,
+  // 1.11 — ölü slug ölçümü için istemci build'i (kontrolör User-Agent'tan
+  // ayrıştırır; yoksa null). Yalnız ölü slug dalında loglanır.
+  istek: { appBuild?: string | null } = {},
+) => {
   try {
     switch (title) {
       case 'minerift':
@@ -113,10 +120,17 @@ export const getLeaderboard = async (title: string, req: ListItemRequest) => {
       // (dailychallenge / achievements / wallet) iOS dropdown'da görünür.
       // Backend infra post-launch eklenecek. Şimdilik boş leaderboard döndür
       // (empty state "No rankings yet" tetiklenir, 400 hatası YOK).
+      //
+      // 1.11 (2026-09-10) — ÖLÇÜM ALETİ: üç slug iOS'tan 2026-09-04'te söküldü;
+      // stub'ın silinmesi "saha artık istemiyor" kanıtına bağlı ve prod logu
+      // istek yolu taşımıyor. Ölü slug istendiğinde `getEmptyLeaderboard`
+      // TEK yapısal satır atar (`leaderboard.olu_slug` — bkz. olu-slug.ts).
+      // `case … : return getEmptyLeaderboard` ŞEKLİ KORUNUR: iOS nöbeti
+      // (muhurlu_tahta_guard.py) stub kümesini bu desenle okur.
       case 'dailychallenge':
       case 'achievements':
       case 'wallet':
-        return getEmptyLeaderboard(req);
+        return getEmptyLeaderboard(req, { slug: title, appBuild: istek.appBuild ?? null });
       default:
         throw new HttpError(400, 'Invalid leaderboard title');
     }
@@ -1150,7 +1164,12 @@ function extractPeriodFromQuery(queryParam: string | string[] | undefined): {
 // reject sebebi; boş liste OK (empty state "No rankings yet"). Prisma
 // model + handler + queue eklendiğinde her case kendi gerçek service
 // fonksiyonuna geçirilir.
-const getEmptyLeaderboard = async (req: ListItemRequest) => {
+const getEmptyLeaderboard = async (
+  req: ListItemRequest,
+  // 1.11 — ölü slug ölçümü: verilirse TEK yapısal satır (PII yok).
+  olcum?: { slug: string; appBuild: string | null },
+) => {
+  if (olcum) oluSlugOlc(olcum.slug, olcum.appBuild);
   const limit = Math.max(1, Math.min(Number(req.query.limit ?? 20), 100));
   return {
     data: [] as LeaderboardListView[],

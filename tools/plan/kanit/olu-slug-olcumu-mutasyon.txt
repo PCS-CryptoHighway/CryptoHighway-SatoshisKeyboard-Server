@@ -1,0 +1,18 @@
+ÖLÜ SLUG ÖLÇÜMÜ · MUTASYON KARNESİ (indeks:1.11 · 2026-09-10 · dal asc-gonderim-kapisi)
+komut: python3 tools/plan/kanit/mutasyon_olu_slug.py
+test : npm run test:izole -- tests/leaderboard/olu-slug-olcumu.test.ts --silent  (her adım taze izole yerel DB)
+hedef: src/features/leaderboard/olu-slug.ts · leaderboard.service.ts · leaderboard.controller.ts
+
+M0 (temiz)                                       exit=0  fail=0 pass=19 total=19
+✅ MO1 · log çağrısı sökülür                          exit=1 (beklenen ≠0) fail=6 pass=13 total=19
+✅ MO2 · ölü case'ler ölçümsüz döner                  exit=1 (beklenen ≠0) fail=6 pass=13 total=19
+✅ MO3 · ölü slug listesi boşaltılır (VAKUM)          exit=1 (beklenen ≠0) fail=6 pass=11 total=17
+✅ MO4 · yüke PII kokulu anahtar (ip) eklenir         exit=1 (beklenen ≠0) fail=6 pass=13 total=19
+✅ MO5 · kontrolör UA ayrıştırmasını geçirmez         exit=1 (beklenen ≠0) fail=1 pass=18 total=19
+✅ MO6 · ölçüm switch üstüne (canlı slug da loglanır) exit=1 (beklenen ≠0) fail=9 pass=10 total=19
+✅ KONTROL · olu-slug.ts yorumu değişir               exit=0 (beklenen 0) fail=0 pass=19 total=19
+
+GERİ → M0 exit=0 · üç dosya bire bir: True
+
+SONUÇ: 6/6 mutasyon KIRMIZI · KONTROL YEŞİL · geri dönüş SHA bire bir.
+(MO3'te total 17: liste boşalınca `it.each` üç ölü slug satırını üretemez — vakum testi + parite bunu kırmızıya çevirir.)
