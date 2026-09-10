@@ -1,4 +1,4 @@
-# DURUM.md — save point (son güncelleme: 2026-09-04)
+# DURUM.md — save point (son güncelleme: 2026-09-10)
 
 > **Yeni oturum buradan devam eder.** Bu dosyayı oku, `AKTİF GÖREV`in
 > altındaki `SONRAKİ ADIM`ı al ve yürüt — soru sorma, plan yapma, başla.
@@ -29,6 +29,95 @@
 
 ---
 ---
+
+---
+
+## ⟶ SONRAKİ ADIM (2026-09-10 · **495 hüküm · 235 nöbet — 🟢 iOS PUSH AÇILDI (347) · dört hattın hesabı · nöbet keşfi YASA oldu**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(motor turu; Reader'ın tek hareketi FPS sayacı — bkz. ③)
+
+### ⓿ 🔴 SÜRÜM KAPISI HAKLI YERE KIRMIZI YANDI — nöbet keşfi İKİNCİ kez ısırdı
+TestFlight 347'nin ilk kapısı `streak_merdiveni_guard`ı kırmızı buldu: *"en
+tablosu 0 anahtar"*. EN sözlüğü boş değildi — o an **mutasyondaydı**. F21
+hattının aynı gün doğurduğu üç mutasyon betiği (`kazanim_sicili` ·
+`koken_muhru` · `set_merdiveni`) keşif desenini (`sys.exit(main())`)
+taşıyordu; `nobetler.sh` onları nöbet sayıp PARALEL koşuyor, `set_merdiveni`
+EN sözlüğünü değiştirirken komşu nöbet boş tablo okuyordu. **238 diye
+saydığım nöbetin 3'ü nöbet değildi.** Aynı kusur bir kez daha olmuştu; ilk
+çözüm `odul_seridi_mutasyon.py` kuyruğunda bir YORUMDU. Bugün kural:
+`nobetler.sh` keşiften hemen sonra `*_mutasyon.py` deseni taşıyorsa suit
+KIRMIZI. Kanıt sırası: yasa tek başına → 3 yakalandı → üç kuyruk
+`_kod = main(); sys.exit(_kod)` → **235 nöbet, tek kırmızı `build_borcu`**
+(tek muafiyet) → 347 Apple'da (`export-347-20260910T105207Z.txt`).
+Ham çıktılar tarihli: iOS `reports/nobet-kesfi-2026-09-10/`.
+
+### ⓪b 🔴 SUNUCU KAPILARI İKİ GERÇEK KIRMIZI VERDİ — ikisi de kapandı, 17/17
+- **Üç plan belgesi diskten KAYBOLMUŞTU** (`continue-nifty-pnueli-tasarim-{anlatim,chrome,sinyal}.md`,
+  2,4 MB — F26'nın 45 alt-fazının kaynağı). `kaynak_haritasi_kapisi` yakaladı.
+  Ölçüldü: dün 16:20'de harita üçünü çözmüştü, 15:46'da okunmuştu; 16:26 →
+  bugün arası silindi. **3.767 transkript tarandı: silme/taşıma komutu YOK**,
+  Çöp Kutusu boş, Time Machine yok — sebep bilinmiyor, öyle yazıldı.
+  **Kurtarıldı:** belgeler 08-08'de üç ajanın ham çıktısından kopyalanmıştı;
+  o ajanların transkriptleri duruyor, satır sayıları özgünle BİREBİR
+  (178 · 158 · 143 = 2.383.614 bayt). Üçü geri yazıldı, kapı 22/22.
+- **Sahipsiz yüzey 23 → 33:** F21'in 10 yüzeyini hiçbir kural anmıyordu — kapı
+  ilk kez haklı yere kırmızı. `anayasa.json` 08-20 tarihli ÇIKARIM, yazılmadı;
+  `piksel/anayasa-ek.json` (tarihli, 10 kural, her biri bir NÖBETE bağlı) +
+  kapı ek'i üç yasayla sınar (tarihsiz · kapısız · eksilince artar). Mutasyon
+  karnesi TAM → `reports/sahipsiz-ek-mutasyon-2026-09-10.txt`. Eski 23 duruyor.
+
+### ① DÖRT HATTIN HESABI (tam metin: `~/.claude/plans/selam-vast-kay.md` §2)
+| hat | durum | kalan |
+|---|---|---|
+| İ1 beş boşluk | **TAMAM** — 5 kapandı · 1 park · 1 çürüdü; çürütme 5/5 gerçek kusur buldu, beşi kapalı | yok |
+| 40 kırmızı test | **ürün tamam** — 29'u paylaşık DB (`test:izole` ile 7/7 · 22/22 yeşil); bid 5→0 gerçek kusur kapalı; buy-6 MÜHÜRLÜ | `cancelAllOpenBidsForItem` ölü tablo · F09 PARK-PROD · F14 ÖLÇÜLDÜ (aşağıda) |
+| F21 içerik (228 ekran) | **yarım** — 36 aday · 20 üretildi (6 ekranlı, 14 kâğıt) · 10 bütçede; çürütme 0/60 → KAPANDI yazılmadı | `resumeFromRunId wf_95213b5b-0c5`, ÖNCE `test:izole` |
+| Defter denetimi | **TAMAM** — 465 açıldı · 74 kusurlu; karne `DEFTER-DURUSTLUK-KARNESI.md` | 2 üretim + 3 çürütme (`wf_30d73781-aad`) |
+
+🔴 **F14 (haptik): hat-2 "0/3 → 3/3" dedi, ağaçta commit YOK.** Kendim
+ölçtüm: ÜÇ paralel API (`hapticFeedback()` · `SFXManager.haptic` ·
+`HapticManager` 58 çağıran), 9 dosyada 24 doğrudan jeneratör, ölçülen ikisinde
+ayar kapısı YOK (`TerminalNumpad` · `NewActionButton`). Üç kalem AÇIK yazıldı.
+
+### ② İKİ ANAYASA İHLALİ, İKİSİ DE KAPANDI
+- **Sır kopyaları:** ajanlar `.env.test`'i /tmp'ye 7 kez birebir kopyaladı
+  (5'i herkese okunur). Yedisi silindi; `sir_kopyasi_guard` (anahtar ADI
+  arar, değer basmaz; MS1 kırmızı / temiz yeşil) suite girdi.
+- **Kök:** paylaşık test DB → `scripts/test-izole.sh` (`npm run test:izole`):
+  `chw-test-izole-<pid>`, yalnız `chw-test-` + localhost, env kopyası DİSKE
+  YAZILMAZ, bitince `dropdb`. Ölçülen ders: dotenv-cli önceden kurulu
+  değişkeni EZMEZ.
+
+### ③ UI/UX KATMANI — görsel · animasyon · efekt · duruş/nizam/anatomi
+F21'in 20 üretiminin 20'si *"taban ölçümü yok, yeni efekt eklenmez"* dedi;
+`karne/perf-taban-2026-08-22/OLCUM.md` 9/9 OLCULEMEDI. Hat iki tarafta canlı
+(`FPSCounterHUD` → `perf_sample` → `npm run perf:taban`); denetim
+`PK-teknik-15`in *"programatik yapılamaz"* diye YANLIŞ park edildiğini buldu →
+**PARK-READER, tek hareket:** FPS sayacı aç, 1-2 dk gez. Sonra 6 park efekt
+önce/sonra HUD kanıtıyla. Bugün inen iki kural bekçisi (mutasyon-kanıtlı):
+`anatomi_omurga_guard` (halkasız yüzey mandalı 105 · kapalı halka sözlüğü ·
+ULAŞILAMAZ↔an · dosya diskte; `AnteroomGate` hiçbir yerden çağrılmıyor →
+tarihli mühür) ve `uc_duyu_guard` (kanıt rengi çizen Host'ta ses+haptik;
+teşhis düzeltildi: mühür DURUMDUR, olay duyuları taşır). 8 F21 yüzeyi
+`yuzeyler.json`a `halka` ile girdi (141). Ödül şeridi nöbetinin Y3'ü VAKUMDU
+(anahtar kurulumu silinse de yeşil) → düzeltildi, MX1 kırmızı.
+
+### ④ DEFTER — 22 hüküm, motor: tavanı DOLU
+`motor:` benzersiz kimlik 58 = K4 tavanı (isler//100). Yeni motor kimliği
+AÇILMADI; altı motor satırı üstüne yazıldı (dünkü üç park hükmü BAYAT'tı —
+park açılan gün hüküm kapanır), on altı bulgu indeks/pk kalemlerine bağlandı
+(16.4 · 16.5 · 20.23 · 11.12 · 9.2 · 9.3 · 14.1-3 · 25.3 · 21.5 · 21.6 ·
+PK-doktrin-09 · PK-teknik-15 · 0.7 · PK-surec-16). Defter kapısı TEMİZ:
+10.797 kayıt · 495 hüküm · YETİM 0. Karne dersi: en tehlikeli satır yanlış
+olan değil, **doğruyken bayatlayıp kapanmayan** satır.
+
+### Devralınan (ayrı kalemler)
+K2 PARK jetonu (`build_borcu_guard`) · K3 arşiv öncesi kota (`testflight.sh`) ·
+`mutasyon_zar.py` (`test:izole` ile) · GDPR/e-posta borcu (`motor:eposta-riza-ve-gdpr-borcu`,
+önce ÖLÇÜM) · 14 kâğıt üretimi ekrana (plan C, ajanla) · cuzdan-havuz KISMEN ·
+sezon-otobani çürütme 0/3 · karnedeki kalan 7 KANIT_TUTMUYOR (26.30 · compliance-08
+· 8.1 · 3.6 · guvenlik-11 · 6.19 · mukerrer-altfaz).
 
 ---
 

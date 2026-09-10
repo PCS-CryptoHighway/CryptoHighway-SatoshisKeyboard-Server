@@ -4,6 +4,71 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-10 (59) · "Planlar ne? Ne yaptın? 4 hat ne oldu? UI/UX'te ne yapacaksın?" — dört soru, tek cevap
+
+### Kısa cevap
+Bugün **dört iş hattı** açıldı; ikisi bitti, ikisi **aylık ajan bütçesi
+sınırına** çarpıp yarım kaldı (yenileme yarın 05:00). Sınır yalnız ajanları
+durdurdu; tek başıma yapılabilen her şey yapıldı ve **iOS push'u açıldı**
+(347 numaralı sürüm Apple'da ve telefonda). Planın tamamı tek dosyada:
+`~/.claude/plans/selam-vast-kay.md` — önceki planın hiçbir kalemi düşmedi,
+ikisi birleştirildi (senin *"bu planda bir önceki plan yok"* itirazın haklıydı).
+
+### Dört hat, oyuncu diliyle
+1. **İ1'in beş boşluğu** — BİTTİ. 7 hedeften 5'i kapandı, 1 park, 1 çürüdü.
+   Çürütme turu 5/5 koştu ve **beşinde de gerçek kusur buldu** (para yolunda
+   çökme, ölçülmeyen %100 garantisi dahil); beşi kapatıldı.
+2. **40 kırmızı test** — ürün tarafı BİTTİ. 29'u ürün kusuru değildi: bütün
+   ajanlar aynı test veritabanını paylaşıp birbirinin kurulumunu siliyordu.
+   Artık herkesin kendi geçici veritabanını açıp kapatan bir betik var. Gerçek
+   kusur bir tane çıktı (teklif listesi P1X yerine "GOLD" diyordu) ve kapandı.
+3. **228 ekrandan içerik üretimi** — hasat ve kanal TAM, üretim YARIM: 36 aday,
+   20'si üretildi (6'sının ekranı var, 14'ü kâğıtta), 10'u bütçede kaldı.
+   **Hiçbiri "bitti" yazılmadı** çünkü çürütme 0/60 koşmadı.
+4. **Defter dürüstlük denetimi** — BİTTİ; karne yazıldı
+   (`DEFTER-DURUSTLUK-KARNESI.md`). 465 hüküm açıldı, 74 kusurlu; en ağırı
+   GDPR/e-posta rıza borcunun VAR OLMAYAN bir kaleme park edilmesiydi — gerçek
+   adrese taşındı.
+
+### UI/UX — görsel · animasyon · efekt · duruş/nizam/anatomi
+Elimizde bir tasarım dili var (altı hareket süresi, iki kapı; sayı icat
+edilmez) ve bir omurga var (EV → ODA → TERMİNAL → MARKET → PRO; tek tuş ESC
+dokunulmaz; gizli jest bütçesi dolu). İçerik hattı 20 üretimin 20'sinde aynı
+cümleyi kurdu: **"cihaz taban ölçümü yok, yeni efekt eklenmez."** Kural doğru;
+sonucu bugün oyunda sıfır yeni efekt. Parkı açan şey **senin iki dakikan:**
+Ayarlar → Grafik & Performans → **FPS sayacını aç**, 1-2 dakika gez (LFA'da
+bir zincir, Terminal, Profil), kapat. Sayı yazma, ekran görüntüsü alma. Ben
+ölçümü alır, altı park efekti önce/sonra kanıtıyla açarım.
+Bugün inşa edilen iki kural bekçisi: **anatomi omurgası** (her yeni ekran
+omurgada yerini söylemeden doğamaz; ajanın ODA'nın önüne koyduğu "hazırlık
+odası"nın hiçbir yerden çağrılmadığı ölçüldü, mühürlendi) ve **üç duyu**
+(kazanım kanıtı çizen ekranda göz + kulak + dokunuş aynı koşuldan).
+
+### Bugün ayrıca ne çıktı (yol üstünde)
+- Sürüm kapısı bir kez KIRMIZI yandı ve haklıydı: içerik hattının yazdığı üç
+  "mutasyon sınavı" betiği nöbet sanılıp paralel koşuyor, biri sözlüğü
+  değiştirirken başka bir nöbet boş sözlük okuyordu. Artık bu sınıf kural
+  olarak yakalanıyor (ikinci ısırıştı; ilk çözüm yorumdu).
+- Ajanlar test için gizli anahtar dosyasını /tmp'ye 7 kez kopyalamıştı;
+  hepsi silindi, bunu yakalayan nöbet yazıldı (yalnız anahtar ADI basar).
+- Titreşim (haptik) kaleminde bir ajan "3/3 bitti" demişti; ağaçta karşılığı
+  yoktu. Kendim ölçtüm: üç ayrı titreşim API'si var, iki tuş takımında ayar
+  kapısı yok. Kalem AÇIK kaldı, yalan "bitti" yazılmadı.
+- **Üç plan belgesi diskten kaybolmuştu** (F26 tasarım ekleri, 2,4 MB) — bir
+  kapı yakaladı. Kim sildi bilinmiyor (3.767 kayıt tarandı, silme komutu yok;
+  Çöp Kutusu boş; yedekleme yok). Belgeler onları yazan ajanların
+  kayıtlarından **birebir** geri kuruldu (satır sayıları tutuyor). Not: bu
+  makinede Time Machine yok — plan klasörünün yedeği yalnız bu kayıtlar.
+- İçerik hattının doğurduğu 10 ekranı hiçbir kural anmıyordu; bir kapı bunu
+  da yakaladı. 10 kural yazıldı (her biri bir nöbete bağlı), tarihli ayrı
+  dosyada — eski kural külliyatına dokunulmadı.
+
+### Ne bekliyor
+- **Sende:** FPS sayacı, 2 dakika. Başka hiçbir şey.
+- **Bende (yarın 05:00 sonrası, ajanla):** 10 üretim + 60 çürütme + sentez;
+  denetimin 2 üretim + 3 çürütmesi.
+- **Bende (şimdi):** motor turu devam — `sirada.py` sıradaki demeti verir.
+
 ## 2026-09-09 (58) · "Kesinlik satılıyor mu?" — cevap: EVET, ama oyunla da kazanılıyor
 
 ### Kısa cevap

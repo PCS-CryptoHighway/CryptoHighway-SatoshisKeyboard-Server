@@ -31,6 +31,19 @@ MUTASYON KANITI:
   MY4 kural gövdesi boşaltılır                 → 🔴 vakum
   MY5 KONTROL: uydurma yüzey sahipsiz BULUNUR  → 🟢 (dedektör kör değil)
 
+═══ EK KÜLLİYAT (2026-09-10) — kapı İLK KEZ haklı yere kırmızı yandı ═════
+F21 içerik hattı 8 yüzey + 2 dialog doğurdu; hiçbir kural anmıyordu: 23 → 33.
+`anayasa.json` 2026-08-20 tarihli bir ÇIKARIMDIR, sonradan doğan yüzeyi
+anamaz ve kaynak JSON'a YAZILMAZ (kaynak TARİHTİR). Yeni kurallar
+`piksel/anayasa-ek*.json` dosyalarında durur: tarihli (`uretildi`), her kuralı
+bir nöbete bağlı (`mevcutKapi` boş/YOK olamaz). Ek bir AF değildir — kural
+yüzeyi külliyata BAĞLAR, yasa icat etmez. Mutasyon karnesi
+(`tools/plan/kanit/sahipsiz-ek-mutasyon-2026-09-10.txt`):
+  ME1 ek kuralın `mevcutKapi`si YOK            → 🔴 KAPISIZ
+  ME2 ek dosya `uretildi`siz                   → 🔴 TARİHSİZ
+  ME3 ek'ten AnteroomGate kuralı çıkarılır     → 🔴 24 > 23
+  KONTROL ek'e ilgisiz kural eklenir           → 🟢 (sayı değişmez)
+
 Kullanım: python3 tools/plan/sahipsiz_yuzey_kapisi.py [--mandalla]
 """
 import argparse
@@ -103,7 +116,29 @@ def main() -> int:
     kalemler = ham if isinstance(ham, list) else (
         ham.get("yuzeyler") or ham.get("kalemler") or [])
     kurallar = json.loads(ANAYASA.read_text(encoding="utf-8")).get("kurallar", [])
-    govde = json.dumps(kurallar, ensure_ascii=False)
+    # ── EK KÜLLİYAT (2026-09-10) ─────────────────────────────────────────────
+    # `anayasa.json` 2026-08-20 tarihli bir ÇIKARIMDIR ve o tarihten sonra
+    # doğan yüzeyi anamaz; F21 hattı 10 yüzey doğurdu, kapı 23→33 ile haklı
+    # yere kırmızı yandı. Kaynak JSON'a YAZILMAZ (kaynak TARİHTİR); yeni
+    # kurallar `anayasa-ek*.json` dosyalarında, tarihli ve `mevcutKapi`li
+    # durur. Ek bir AF değildir: `mevcutKapi`si boş ya da "YOK" olan bir ek
+    # kuralı sayılmaz — kural burada yüzeyi külliyata BAĞLAR, yasa icat etmez.
+    ek_kural, ek_dosya = [], []
+    for ek in sorted(PLANS.glob("anayasa-ek*.json")):
+        d = json.loads(ek.read_text(encoding="utf-8"))
+        if not d.get("uretildi"):
+            print(f"🔴 EK KÜLLİYAT TARİHSİZ: {ek.name} — `uretildi` yok, ek sayılmaz")
+            return 1
+        gecerli = [k for k in d.get("kurallar", [])
+                   if str(k.get("mevcutKapi") or "").strip() not in ("", "YOK")]
+        if len(gecerli) != len(d.get("kurallar", [])):
+            print(f"🔴 EK KÜLLİYAT KAPISIZ: {ek.name} — "
+                  f"{len(d.get('kurallar', [])) - len(gecerli)} kuralın `mevcutKapi`si yok; "
+                  "ek kural bir nöbete bağlanmadan yüzeye sahip çıkamaz")
+            return 1
+        ek_kural += gecerli
+        ek_dosya.append(f"{ek.name}:{len(gecerli)}")
+    govde = json.dumps(kurallar + ek_kural, ensure_ascii=False)
 
     # ── VAKUM: boş kümede her iddia doğrudur ────────────────────────────────
     if len(kalemler) < EN_AZ_YUZEY:
@@ -143,7 +178,8 @@ def main() -> int:
 
     print(f"═══ SAHİPSİZ YÜZEY — {len(bulunanlar)} / {len(kalemler)} "
           f"(taban {taban}) ═══")
-    print(f"   külliyat: {len(kurallar)} kural · {len(govde)} karakter")
+    print(f"   külliyat: {len(kurallar)} kural · {len(govde)} karakter"
+          + (f" · ek: {' '.join(ek_dosya)}" if ek_dosya else " · ek: yok"))
     for b in bulunanlar:
         print(f"   · {b}")
 
