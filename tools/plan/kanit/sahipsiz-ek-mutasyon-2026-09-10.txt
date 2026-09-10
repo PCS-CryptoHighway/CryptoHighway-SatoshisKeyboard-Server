@@ -1,7 +1,7 @@
-M0      exit=0  ═══ SAHİPSİZ YÜZEY — 23 / 141 (taban 23) ═══ | ✅ SAHİPSİZ YÜZEY SABİT — yayılmadı (kapı: sayı yalnız düşebilir)
+M0      exit=0  ═══ SAHİPSİZ YÜZEY — 0 / 141 (taban 0) ═══ | ✅ SAHİPSİZ YÜZEY SABİT — yayılmadı (kapı: sayı yalnız düşebilir)
 ME1     exit=1 (beklenen 1)  🔴 EK KÜLLİYAT KAPISIZ: anayasa-ek-zz-test.json — 1 kuralın `mevcutKapi`si yok; ek kural bir nöbete bağlanmadan yüzeye sahip çıkamaz
 ME2     exit=1 (beklenen 1)  🔴 EK KÜLLİYAT TARİHSİZ: anayasa-ek-zz-test.json — `uretildi` yok, ek sayılmaz
-ME3     exit=1 (beklenen 1)  ═══ SAHİPSİZ YÜZEY — 24 / 141 (taban 23) ═══ | 🔴 SAHİPSİZ YÜZEY ARTTI: 24 > taban 23 — yeni bir ekran hiçbir kuralın anmadığı hâlde doğdu
-KONTROL exit=0 (beklenen 0)  ═══ SAHİPSİZ YÜZEY — 23 / 141 (taban 23) ═══ | ✅ SAHİPSİZ YÜZEY SABİT — yayılmadı (kapı: sayı yalnız düşebilir)
+ME3     exit=1 (beklenen 1)  ═══ SAHİPSİZ YÜZEY — 1 / 141 (taban 0) ═══ | 🔴 SAHİPSİZ YÜZEY ARTTI: 1 > taban 0 — yeni bir ekran hiçbir kuralın anmadığı hâlde doğdu
+KONTROL exit=0 (beklenen 0)  ═══ SAHİPSİZ YÜZEY — 0 / 141 (taban 0) ═══ | ✅ SAHİPSİZ YÜZEY SABİT — yayılmadı (kapı: sayı yalnız düşebilir)
 GERİ    exit=0  ek bire bir=True  zz-test var=False
 KARNE: ✅ TAM [True, True, True, True, True]

@@ -32,7 +32,7 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **496 hüküm · 235 nöbet — 🟢 iOS PUSH AÇILDI (347) · dört hattın hesabı · nöbet keşfi YASA oldu**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **497 hüküm · 235 nöbet — 🟢 iOS PUSH AÇILDI (347) · dört hattın hesabı · nöbet keşfi YASA oldu**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
 (motor turu; Reader'ın tek hareketi FPS sayacı — bkz. ③)
@@ -70,8 +70,12 @@ Ham çıktılar tarihli: iOS `reports/nobet-kesfi-2026-09-10/`.
   döngü). Sebep basınca +6'nın 5'i SAHTE çıktı: kardeş kapının doğru çözdüğü
   yollar — kökler eşitlendi. Yetim +3 bugün doğan üç belge — indeksin F21
   KAYNAK satırına bağlandı. Kırık 105→86 · yetim 12→8, taban elle kilitlendi.
-  Motor demetinin iki F00 kalemi: 0.7 YAPILDI · PK-surec-16 AÇIK (eski 23
-  yüzeye kural yazmak İÇERİK işi, SKILL kararı — sıradaki tur).
+  Motor demetinin iki F00 kalemi: **0.7 YAPILDI · PK-surec-16 YAPILDI** —
+  eski 23 yüzeye de kural yazıldı (SKILL kararı, Reader vetosu saklı), her
+  biri kapsamı ÖLÇÜLMÜŞ bir nöbete bağlı (ölçümler
+  `tools/plan/kanit/ek_23_kural.py` başlığında; iddia edilmeyenler de yazılı:
+  bos_durum 23'ün hiçbirini görmüyor · PriceSheet/PriceInfoSheet SIMULATED
+  çerçevesi nöbetsiz → PK-compliance-31/10 açık). **Sahipsiz 23 → 0, mandal 0.**
 
 ### ① DÖRT HATTIN HESABI (tam metin: `~/.claude/plans/selam-vast-kay.md` §2)
 | hat | durum | kalan |
@@ -115,7 +119,7 @@ AÇILMADI; altı motor satırı üstüne yazıldı (dünkü üç park hükmü BA
 park açılan gün hüküm kapanır), on altı bulgu indeks/pk kalemlerine bağlandı
 (16.4 · 16.5 · 20.23 · 11.12 · 9.2 · 9.3 · 14.1-3 · 25.3 · 21.5 · 21.6 ·
 PK-doktrin-09 · PK-teknik-15 · 0.7 · PK-surec-16). Defter kapısı TEMİZ:
-10.797 kayıt · 496 hüküm · YETİM 0. Karne dersi: en tehlikeli satır yanlış
+10.797 kayıt · 497 hüküm · YETİM 0. Karne dersi: en tehlikeli satır yanlış
 olan değil, **doğruyken bayatlayıp kapanmayan** satır.
 
 ### Devralınan (ayrı kalemler)
