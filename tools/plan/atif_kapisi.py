@@ -59,6 +59,15 @@ KOKLER = [
     Path("/Users/ustareader/Documents/CryptoHighwayIOS"),
     Path(__file__).resolve().parents[2],
     Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"),
+    # 2026-09-10: kapının KENDİ kuralı — "bir atıf, ÇÖZÜLEBİLDİĞİ HER KÖKE karşı
+    # denenmeden 'kırık' denemez" — üç kökü eksik uyguluyordu. `kaynak_haritasi_
+    # kapisi` altı kökte çözerken bu kapı üçte çözüyor, aynı belgeyi (anatomi
+    # SPEC · YERLESIM-TABLOSU · VIZYON-GORSEL · 2026-08-27 raporları) biri
+    # "diskte" öteki "kırık" sayıyordu. Mandal +6 bu yüzden kırıldı: 5'i
+    # KAYNAK-HARITASI.md'nin DOĞRU çözdüğü yollardı. Kökler eşitlendi.
+    Path("/Users/ustareader/Documents/CryptoHighwayRaporlari"),
+    Path("/Users/ustareader/Documents/CryptoHighwayIOS-gorsel"),
+    Path("/Users/ustareader/Documents/CryptoHighwayIOS-anatomi"),
 ]
 TABAN = Path(__file__).with_name("atif_taban.json")
 CIT = re.compile(r"^\s*```")
@@ -135,11 +144,19 @@ def main() -> int:
             kirmizi = 1
             print(f"🔴 ATIF MANDALI KIRILDI — taban {t}, şimdi {n} (+{n - t}). "
                   "Plan, olmayan bir belgeye YENİ bir yol tarif etti.")
-            for m in sorted(set(kirik) - set()):
-                pass
+            # 🔴 KAPI SEBEP BASAR (2026-09-10): eski sürüm burada ÖLÜ bir döngü
+            # taşıyordu (`for m in …: pass`) — kırmızı yanıyor ama HANGİ atıf
+            # olduğunu söylemiyordu; operatör 105 atıfı elle tarardı
+            # ([[feedback_kapi_kanit_imha]]). Yapısal `faz-N-*.md` ailesi
+            # (tek karar, 28 atıf) ayrı sayılır; kalanı ATIF + ATAN belge ile basılır.
+            kalan = sorted(m for m in kirik if not SUPERSEDE.match(m.split("/")[-1]))
+            print(f"   kırık atıf (faz-N ailesi dışı, {len(kalan)}):")
+            for m in kalan:
+                print(f"   ✕ `{m}` ← {' · '.join(sorted(kirik[m]))}")
         if len(yetim) > ty:
             kirmizi = 1
             print(f"🔴 YETİM MANDALI KIRILDI — taban {ty}, şimdi {len(yetim)}")
+            print("   yetim (hiçbir plan belgesi atıf yapmıyor): " + " · ".join(yetim))
         if n < t or len(yetim) < ty:
             # Otomatik yazım YOK: geçici bir düzelme ULAŞILAMAZ bir taban bırakır
             # (toren_gating nöbetinin 2026-09-08'de öğrendiği ders).

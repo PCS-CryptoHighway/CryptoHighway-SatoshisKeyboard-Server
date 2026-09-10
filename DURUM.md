@@ -32,7 +32,7 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **495 hüküm · 235 nöbet — 🟢 iOS PUSH AÇILDI (347) · dört hattın hesabı · nöbet keşfi YASA oldu**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **496 hüküm · 235 nöbet — 🟢 iOS PUSH AÇILDI (347) · dört hattın hesabı · nöbet keşfi YASA oldu**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
 (motor turu; Reader'ın tek hareketi FPS sayacı — bkz. ③)
@@ -65,7 +65,13 @@ Ham çıktılar tarihli: iOS `reports/nobet-kesfi-2026-09-10/`.
   ilk kez haklı yere kırmızı. `anayasa.json` 08-20 tarihli ÇIKARIM, yazılmadı;
   `piksel/anayasa-ek.json` (tarihli, 10 kural, her biri bir NÖBETE bağlı) +
   kapı ek'i üç yasayla sınar (tarihsiz · kapısız · eksilince artar). Mutasyon
-  karnesi TAM → `reports/sahipsiz-ek-mutasyon-2026-09-10.txt`. Eski 23 duruyor.
+  karnesi TAM → `tools/plan/kanit/sahipsiz-ek-mutasyon-2026-09-10.txt`. Eski 23 duruyor.
+- **Atıf kapısı (0.7, yalnız `--tam`) da kırmızıydı ve SEBEP basmıyordu** (ölü
+  döngü). Sebep basınca +6'nın 5'i SAHTE çıktı: kardeş kapının doğru çözdüğü
+  yollar — kökler eşitlendi. Yetim +3 bugün doğan üç belge — indeksin F21
+  KAYNAK satırına bağlandı. Kırık 105→86 · yetim 12→8, taban elle kilitlendi.
+  Motor demetinin iki F00 kalemi: 0.7 YAPILDI · PK-surec-16 AÇIK (eski 23
+  yüzeye kural yazmak İÇERİK işi, SKILL kararı — sıradaki tur).
 
 ### ① DÖRT HATTIN HESABI (tam metin: `~/.claude/plans/selam-vast-kay.md` §2)
 | hat | durum | kalan |
@@ -109,7 +115,7 @@ AÇILMADI; altı motor satırı üstüne yazıldı (dünkü üç park hükmü BA
 park açılan gün hüküm kapanır), on altı bulgu indeks/pk kalemlerine bağlandı
 (16.4 · 16.5 · 20.23 · 11.12 · 9.2 · 9.3 · 14.1-3 · 25.3 · 21.5 · 21.6 ·
 PK-doktrin-09 · PK-teknik-15 · 0.7 · PK-surec-16). Defter kapısı TEMİZ:
-10.797 kayıt · 495 hüküm · YETİM 0. Karne dersi: en tehlikeli satır yanlış
+10.797 kayıt · 496 hüküm · YETİM 0. Karne dersi: en tehlikeli satır yanlış
 olan değil, **doğruyken bayatlayıp kapanmayan** satır.
 
 ### Devralınan (ayrı kalemler)
