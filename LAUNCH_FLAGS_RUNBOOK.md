@@ -224,3 +224,25 @@ konuşmaz (eb34e8e dersi):
    vitrin karşılaştırma şeridi 1M.
 1.2 döneminde satılan her Ultimate 10M sözleşmesiyle ONURLANDIRILIR —
 flip yalnız YENİ first-grant'ları etkiler (monthly zaten 1M, değişmiyor).
+
+
+---
+
+## 🔒 KARAKTER HATTI KORKULUKLARI — şema düzeyinde yapısal (F06 FAZ 0.3 · 2026-09-10)
+
+> Kaynak `docs/skill-doktrin-karakterleri-2026-08-11.md §6`. Kural: bir korkuluk
+> **kod incelemesiyle değil, derlenemez/çalışamaz olmakla** uygulanır. Bu blok
+> FAZ 2 migration'ı yazılırken okunur; hiçbiri bugün kodda değildir (Regalia şeması yok).
+> Uygulama planı + durum: `docs/implementation_doctrine_characters.md`.
+
+| # | Korkuluk | Nasıl yapısal olur | Neyi imkânsız kılar |
+|---|---|---|---|
+| K-1 | `Regalia` / `UserRegalia` / `UserLoadout` **sıfır sayısal kolon** | `tests/schema/regalia-no-numeric.test.ts` migration SQL'ini tarar; `INTEGER\|BIGINT\|DECIMAL\|DOUBLE\|REAL` bulursa CI kırılır | Karakterin bir gün "stat" taşıması |
+| K-2 | `kind='CHARACTER' → acquisition='EARNED'` | migration SQL **CHECK** kısıtı | Karakterin USD'ye bağlanması — kod hatasıyla bile |
+| K-3 | Regalia **`Item` DEĞİLDİR** | ayrı tablo; `lfa.drop.ts` ve ödül worker'ı `prisma.item.findMany` çeker, `equipUserItem` `item.game.slug` ister | Drop havuzuna girme · pazarda listelenme · yaldız |
+| K-4 | `applyItemEffect` 5-kod listesi **BÜYÜMEZ** | mutasyon testi: 6. kod eklenince test kırılır | Karakterin LFA mekaniğine sızması |
+| K-5 | Grant tekilliği | `UserRegalia @@unique([userId, regaliaId])` + grant `upsert` | Çift grant — dağıtım işi yeniden koşsa bile |
+
+**Bayrak notu:** karakter yüzeyi `CH_CHARACTERS_ENABLED` compile-flag'i arkasında **karanlık doğar** (FAZ 1.4);
+sunucu bayrağı FAZ 2'de doğar ve iOS yüzeyi onu `RemoteConfigManager` üzerinden OKUR (Rift/Clash emsali,
+`uzak_bayrak_guard`). Açılış sırası: sunucu ÖNCE, istemci SONRA — ters sıra 404 alan bir menü üretir.

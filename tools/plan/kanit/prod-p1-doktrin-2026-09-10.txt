@@ -1,0 +1,10 @@
+# P1 (6.2) PROD GERÇEĞİ — salt-okur sayaçlar · 2026-09-10 · yazma YOK
+# drop havuzu = Item(status=ACTIVE, consumable=false) — lfa.drop.ts resolveTieredDrop bu kümeden rastgele seçer
+# doktrin = itemCode BUSHIDO_/TEMPEST_/TETSU_ önekli (seed-*-line.ts)
+drop_havuzu_aktif_nonconsumable=39
+havuzda_doktrin_relik=15
+doktrin_gameId_null=0
+kullanici_toplam=119
+misafir=88
+doktrin_relik_sahibi_kullanici=11
+ssh_rc=0

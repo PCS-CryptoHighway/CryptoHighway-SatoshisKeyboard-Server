@@ -4,6 +4,47 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-10 (62) · Gerçek-kripto kapısı canlıdan ölçülüyor · telemetri zehiri kapandı · SENDE: sunucuyu canlıya al (0i)
+
+### Ne değişti (oyuncu diliyle)
+- **Gerçek-kripto kapısı:** para yolunun gerçek-kripto uçları (takas/teklif) canlıda
+  KAPALI olmalı — ban riski. Kod bunu doğru yapıyordu ama canlıda hiç ÖLÇÜLMÜYORDU.
+  Planın önerdiği ölçüm (dışarıdan sorup "yok" cevabı beklemek) yanlıştı: sunucu
+  kimliksiz herkese aynı "yetkin yok" cevabını veriyor, var olmayan yola bile. Şimdi
+  ölçüm kutunun içinden, salt-okur: **kapalı** (ve haftada bir yenilenmezse kapı
+  kendisi kırmızı yanıyor).
+- **Telemetri zehiri:** telefon, sunucunun reddettiği bir olay paketini sonsuza dek
+  yeniden deniyordu — tek kaçak olay adı, oyuncunun TÜM ölçümünü (satın alma dahil)
+  sessizce öldürüyordu. Kapandı: kalıcı ret düşürülüyor, sayılıyor; kuyruk yaşıyor.
+
+### SENDE bekleyen — tek cümle (READER_RUNBOOK 0i)
+Ayarlar'da hangi satırın ölü olduğunu ölçmek için sunucunun olay defteri canlıya
+çıkmalı; canlı sunucu 7 Eylül sürümünde, benim dalım hazır ve testli. **"asc-gonderim-
+kapisi'ni main'e al ve canlıya çıkar"** dersen gerisi bende. Bu bir kontrol listesi
+değil, tek kapı — kural senin ("main'e push yok"), o yüzden sende.
+
+### 🔴 İkinci soru (tek satır): doktrin relikleri LFA'dan düşmeye devam etsin mi? (runbook 0j)
+Karakter hattı için 23 Ağustos'ta onayladığın sıra R2'de sana bakıyor. Ölçtüm: LFA'da düşen
+rastgele eşya havuzu **39 eşya, 15'i doktrin reliği**. Yani "yaldız asla satın alınmaz"
+cümlesinin yanında kimlik nesneleri drop'la geliyor ve düştüğü an Gold'a satılabiliyor.
+`[R2] = çıkar` (önerim) ya da `[R2] = kalsın`.
+
+### 🔴 Bir soru sana (tek cümle yeter): Rift'i sen mi kapattın?
+Canlıda `PHOTON_ENABLED` bayrağı **kapalı** bulundu (28 Ağustos'ta açıktı, "aç — sonra
+ölçüp düzelt" demiştin). Telefon o bayrağı bilmiyordu: iki haftadır Oyun Modülleri'nde
+tıklayınca hata alan bir MineRift kartı duruyordu. Düzelttim — kart artık sunucunun
+bayrağını dinliyor (kapalıysa "dövülüyor" der, açarsan yeni sürüm beklemeden canlanır;
+360). Bayrağı açmak senin kararın; "aç" dersen açarım, "kapalı kalsın" dersen kart
+dürüst hâlinde kalır.
+
+### Ödül bildirimi artık ödülün yanına iniyor (359)
+Sıralama ödülü bildirimine dokununca uygulama açılıyor ama hiçbir yere gitmiyordu
+(sunucu "envantere git" diyordu, telefon o yolu tanımıyordu). Kapandı.
+
+### Karar (benim, ÖLÇÜM yetkisiyle)
+Rol/izin yönetim uçları HTTP'ye açılmayacak: tek isteyen eski Android sürümüydü
+(kaynak değil); tüketicisi olmayan bir yetki yüzeyi açılmaz. Dosyalar duruyor.
+
 ## 2026-09-10 (61) · Sönük buton artık OKUNUYOR · kör oyuncunun kaçışı var (357)
 
 ### Ne değişti (oyuncu diliyle)

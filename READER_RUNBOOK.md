@@ -202,6 +202,42 @@ sonra iOS `ayar_satiri_olay_guard` 14/14 parite.
 "canlıya çıktı" ya da "bekle" — ikisi de yeter.
 
 
+## 0j · 🔴 **AÇIK — DOKTRİN RELİKLERİ LFA DROP HAVUZUNDAN ÇIKSIN MI? (karakter hattı §8-1)** (2026-09-10)
+
+### NE
+Karakter hattının senin onayladığın sırası (23 Ağustos: `P0 → P1 → R1,R3,R4 →
+R2 → FAZ 0 → FAZ 1 → [onay] → portreler`) **R2'de sana bakıyor.** Bugün LFA'da
+düşen rastgele eşya "tüm aktif, tüketilmeyen eşyalar" havuzundan seçiliyor ve
+ölçtüm: **39 eşyanın 15'i doktrin reliği** (%38). Yani onboarding'deki
+*"yaldız oyunda kazanılır — asla satın alınmaz"* cümlesinin yanında, kimlik
+nesneleri drop olarak düşüyor ve düştüğü an Gold'a satılabiliyor; abonelik
+combo'yu, combo drop'u büyüttüğü için kimlik dolaylı olarak satın alınıyor.
+Sırayı sen koydun; bu adım senin kararın.
+
+### NİYE SENDE
+Ürün kararı: havuzdan çıkarmak drop dağılımını değiştirir (kalan 24 eşyanın
+düşme olasılığı göreli artar) — bir oran tablosu değişikliği değil ama
+oyuncunun hissettiği bir şey. "Kalsın" dersen canon cümlesi yalan kalır.
+
+### ÖLÇTÜM
+| | |
+|---|---|
+| Drop havuzu (ACTIVE, consumable=false) | **39** eşya |
+| İçinde doktrin reliği (BUSHIDO_/TEMPEST_/TETSU_) | **15** |
+| Doktrin reliği olan oyuncu | 11 / 119 (88'i misafir) |
+| Kod | `lfa.drop.ts resolveTieredDrop` — `itemCode notIn BASIC_CONSUMABLE_CODES` tek süzgeç |
+
+### ADIM ADIM
+Tek satır yaz:
+> `[R2] = çıkar` **(önerilen — kimlik nesnesi drop olmaz, canon doğru kalır)** **veya** `[R2] = kalsın`
+
+### DOĞRULAMA (BENİM)
+"çıkar" → süzgeç + test (havuzda doktrin 0) + prod'da aynı sayım 0 → sonra FAZ 0'a geçilir.
+
+### BANA NE SÖYLE
+`[R2] = çıkar` ya da `[R2] = kalsın`.
+
+
 ## 0b · 🔴 **AÇIK — TEST SUNUCUSUNU SIFIRLAMA İZNİ** (2026-09-07)
 
 ### NE

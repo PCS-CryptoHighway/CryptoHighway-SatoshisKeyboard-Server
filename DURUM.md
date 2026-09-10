@@ -32,10 +32,10 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **528 hüküm · 245 nöbet · 17/17 kapı — 🟢 F15 5/5: kör oyuncunun kaçışı + sönük buton okunur (357 Apple + telefonda) · F10 7/7 (356) · F13 16/16**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **549 hüküm · 249 nöbet · 18/18 kapı — 🟢 F19 14/15 (360 Apple + telefonda) · F06 karakter hattı: öncüller ÖLÇÜLDÜ, sıra R2'de = Reader (0j) · F15 5/5 · F10 7/7**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
-(motor turu; F15 kapandı → kilit F19'a geçer (6/15); F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın üç tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h)
+(motor turu; kilit F06 — karakter hattı, sıra R2'de (Reader 0j); FAZ 1 numune ondan sonra; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
 
 İki depo da itildi ve ölçüldü: iOS `1348ca6e` (348 Apple'da `export-348-20260910T122505Z` + telefonda
 `cihaz-kurulum 348`, `build_borcu_guard` yeşil, rev-list 0) · sunucu `65ba289` + bu save point (rev-list 0).
@@ -137,6 +137,59 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **Dürüst sınır:** VoiceOver cihazda ELLE gezilmedi; kaçış eyleminin konteyner-ata semantiği SwiftUI belgesine
   dayanıyor. Gerçek kanıt cihazda bir VoiceOver turudur (Reader'a KONTROL LİSTESİ DEĞİL — istenirse ölçüm turudur).
 - Build **357** Apple'da `export-357-20260910T152034Z` + telefonda (`cihaz-kurulum 357 d0a7a5e9`); `build_borcu_guard` yeşil; iOS `e024b470` itildi, rev-list 0.
+
+### ①f F19 DEMETİ — PK-compliance-12 · 19.5 · 19.1 · 19.2 · PK-surec-19 (4 kapandı, 1 PARK-READER)
+- **PK-compliance-12 (gerçek-kripto kapısı):** kod 08-19'da inmişti, PROD hiç ölçülmüyordu. Kalemin "dışarıdan GET →
+  404" probu ÖLÇÜLDÜ ve **geçersiz**: `authenticator` mount'tan önce, var olmayan yol bile 401 (`/this-route-does-not-
+  exist-xyz` → 401) — dışarıdan 401 kapalı demek değil. Doğru ölçüm kutunun İÇİNDEN salt-okur: `.env` false=0 · pm2
+  false=0 → /offers · /trades · /v3/exchange · /v3/prompts **canlıda KAPALI**. Kapı `lfa_only_launch_kapisi` (18/18):
+  kod şekli + 4 router blok içinde + prod kanıtı ≤7 gün (bayat/ölçülemedi = KIRMIZI, `--prod` yeniler); MK1-MK4 TAM.
+- **19.5 (mount edilmemiş roles/permissions):** YAPILMAYACAK — tek çağıran RN admin (kaynak değil, T9); mount etmek
+  tüketicisiz bir YETKİ yüzeyini açmak. Dosyalar silinmez; izin değişikliği seed/migration ile (sınır yazıldı).
+- **19.1 WS sözlüğü:** iOS 5 konu ⊆ sunucu 6 (RN'nin `pnl` sapması kaynak dışı). Anlık tutarlılık nöbet oldu:
+  `ws_sozlugu_guard` (çapraz depo) — sunucu bir konuyu yeniden adlandırsa PnL akışı sağır kalmaz. MW1-MW2 TAM.
+- **19.2 gün sınırı:** BAYAT — hatırlatıcı sunucunun gerçek UTC reset'ini kullanıyor, `DayClock` kesim anını oyuncunun
+  saatinde gösteriyor (K1 08-12). DayClock başlığındaki kural (sunucu puanlıyorsa UTC · yaşanan süre yerel) nöbet oldu:
+  `gun_siniri_guard` (gerekçeli istisna: HistoryView gruplama). MG1-MG2 TAM.
+- 🔴 **PK-surec-19 (ayar satırı ölçümü) → PARK-READER, ama kökü kapandı:** `ayar_satiri_olay_guard` (08-22) zehirli
+  hapı teşhis etmişti — defterde olmayan olay adı 50'lik gövdeyi 400'e düşürür, iOS o batch'i SONSUZA DEK yeniden
+  denerdi → oyuncunun TÜM telemetrisi (purchase dahil) ölürdü. Bugün: (1) mekanizma kapandı — kalıcı ret (4xx − 408/429)
+  düşürülür ve sayılır (`analytics_zehir_guard`, MZ1-MZ2 TAM, **358**); (2) sunucu defterine `settings_row_tap` + test
+  11/11; (3) iOS 14 satır BİLEREK yazılmadı: canlı sunucu `main@d3a557d` (7 Eylül, salt-okur ölçüm) — defter canlıda yok.
+  Canlıya alma = main + deploy → bugünkü kuralda Reader'ın kapısı → **READER_RUNBOOK 0i** (tek cümle).
+- 🔴 **Yokluk dersi (ikinci kez bugün):** "a11y nöbeti yok" ve "settings_row_tap 0" demeden önce `tools/` TAMAMI
+  taranmalı — `tools/feel/tap_a11y_guard.py` ve `tools/numbers/ayar_satiri_olay_guard.py` VARDI; ikisi de işi
+  değiştirdi (biri kaydırıcı trait'ini, diğeri SIRAYI dayattı).
+- **19.4 push deeplink:** C37 "iOS uçtan uca çalışır" bir şablonda yanlıştı — sunucu `leaderboard_reward` `/inventory`ye
+  götürüyor (prod'da 1 satır), iOS sözlüğünde `/inventory` YOKTU: ödül bildirimi açılıyor, hiçbir yere gitmiyordu.
+  Nöbet (`deeplink_sahipligi_guard` R5) seed'in DATA dosyasını okumadığı için "deepLink bulunamadı" notuyla YEŞİLDİ
+  (vakum başarı). İkisi kapandı (359). 🅿 PARK-PROD: prod şablon tablosu seed'in gerisinde (deepLink NULL 10 ·
+  `/friends`·`/dm-inbox` 0 satır) — seed koşusu prod'a satır yazımı, 0i deploy'la birlikte.
+- **19.6:** RN'de 12 retention sistemi 0 → YAPILMAYACAK (kayıt; Kuşak 3, T9).
+- 🔴 **19.7 mini oyun kararı — ve ölçüm bir KIRIK çıkardı:** prod `PHOTON_ENABLED` **FALSE** (08-28'de true ölçülüp
+  `riftSurfaceEnabled = true` SABİTLENMİŞTİ); bayrak kapanınca sabit kaldı → GamesHub iki haftadır 404 alan bir Rift
+  kartı çiziyordu. Mekanizma: Clash/Rift kapıları derleme sabiti değil **sunucu bayrağını okur** (`RemoteConfigManager`,
+  varsayılan REDDET); tüketiciler gözler; sunucu kapatınca kart "dövülüyor"a döner. `uzak_bayrak_guard` + MU1-MU4 TAM.
+  Karar: MergeFall taşınmaz (mühürlü stub, Unity Android-only); Clash·DŌJŌ·Rift bayrakla yaşar. Rift'i açmak Reader'ın.
+- **19.8:** `askKind` + `evidence` iOS'ta okunuyor (V5 §7: rakam basılmaz); sunucu sözleşme kapısı AFSIZ (BILINEN_BORC
+  boş, 6/6) — bir sonraki yeni alan sessizce düşemez.
+- Build **358** ara (zehir) · **359** Apple + telefonda (`/inventory`) · **360** Apple'da `export-360-20260910T160409Z` + telefonda (`cihaz-kurulum 360 e745d759`) — ilk arşiv aktör izolasyonunda düştü (`isEnabled` main-actor; `swiftc -parse` göremez), `@MainActor` ile ikinci arşiv geçti; `build_borcu_guard` yeşil; iOS itildi, rev-list 0.
+
+### ①g F06 KARAKTER HATTI — öncüller ölçüldü, sıra Reader'ın R2 kararında (0j)
+- Motor F06'ya geldi (TALEP-48/49 · 6.11 · 6.13 · 6.26). Kaynak `docs/skill-doktrin-karakterleri-2026-08-11.md`;
+  Reader'ın onayladığı sıra ([65], 08-23): `P0 → P1 → R1,R3,R4 → R2 → FAZ 0 → FAZ 1 → [onay] → portreler`.
+  Demet bu sırayı atlıyordu (FAZ 1/FAZ 3 kalemleri); sıra ATLANMADI — önce öncüller ÖLÇÜLDÜ:
+  **P0 ✓** (sezon arşiv claim'i inmiş) · **P1 ✓ KOŞTU** (prod salt-okur: drop havuzu 39 eşya, **15'i doktrin reliği %38** ·
+  doktrin gameId null 0 · 119 kullanıcı/88 misafir · 11 relik sahibi) · **R1 ✓** (çift-grant onarımı + 3 test) ·
+  **R3 ✓** (null 0) · **R4 ✓** (canon cümlesi EN/TR) · **0.2 ✓** (skor-satin-alinamaz 20.11 sınıfça kapsıyor).
+- 🅿 **R2 = Reader (0j):** doktrin relikleri LFA drop havuzundan çıksın mı? Sayı artık elinde (39/15). `[R2] = çıkar|kalsın`.
+- TALEP-48/49 → **DAİMÎ yasa** (kostüm ≠ doktrin; karakter yalnız rank/etkinlikle kazanılır, asla drop/USD/Gold/pass).
+  6.11 · 6.13 · 6.26 **ACIK, sıra gereği** (FAZ 1 numune ve FAZ 3 rayı R2 ve FAZ 0'dan sonra). Regalia şeması prisma'da YOK
+  (6.19/6.21 kökeni başka kalemlerle kapanmıştı — sınır yazıldı).
+- **FAZ 0 KAPANDI (kâğıt, R2 beklenmeden):** 0.1 `docs/implementation_doctrine_characters.md` (sıra + ölçülmüş durum + FAZ 1
+  dosya/sınır tablosu, uygulamadan ÖNCE commit) · 0.3 korkuluk bloğu `LAUNCH_FLAGS_RUNBOOK.md` · 0.4 sözlük mührü
+  (`glossary_naming.md`: CHARACTER · COSTUME · RELIC · LOADOUT · DOCTRINE · ORDER; 'hacker' EN/TR/seed'de 0).
+  6.11 · 6.13 · 6.26 · 6.27 → **PARK-READER (R2, 0j)**: cevap gelince FAZ 1 numune doğrudan başlar.
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple
