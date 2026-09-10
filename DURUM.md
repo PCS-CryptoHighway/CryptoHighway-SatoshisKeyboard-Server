@@ -32,14 +32,14 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **518 hüküm · 241 nöbet · 17/17 kapı — 🟢 BORU BAĞLANDI (348 telefonda) · ölü temizleyici söküldü · zar karnesi TAM · sahipsiz 23→0**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **521 hüküm · 242 nöbet · 17/17 kapı — 🟢 BORU BAĞLANDI (348 telefonda) · ölü temizleyici söküldü · zar karnesi TAM · sahipsiz 23→0**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
 (motor turu; kilit F21 — kalan üçü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın tek hareketi FPS sayacı)
 
 İki depo da itildi ve ölçüldü: iOS `1348ca6e` (348 Apple'da `export-348-20260910T122505Z` + telefonda
 `cihaz-kurulum 348`, `build_borcu_guard` yeşil, rev-list 0) · sunucu `65ba289` + bu save point (rev-list 0).
-Defter kapısı: 10.797 kayıt · 518 hüküm · YETİM 0 · motor 58 (tavan, yeni kimlik açılmadı).
+Defter kapısı: 10.797 kayıt · 521 hüküm · YETİM 0 · motor 58 (tavan, yeni kimlik açılmadı).
 
 ### ⓪ PLANIN "ŞİMDİ SOLO" KALEMLERİ — hepsi indi
 | kalem | sonuç | kanıt |
@@ -82,8 +82,15 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **13.2:** palet hex'i 115 ham kopya → 8 (3 `Color(hex:)` + 104 veri dizesi → `Color.<token>/<token>Hex`, 13 sabit);
   `kanon_hex_guard` mandal 8. Yan bulgu: ham "FFD700" altın yasasından kaçıyordu — 10 gizli çapa göründü, sınıflandı
   (5 KAZANILDI · 3 NOTR-KROM · 2 rol kayması). Build 352. Açık: `.brand` colorset ↔ `.brandCyan` token (tasarım
-  kararı) · 13.1/13.3 (dört yeşil/beş kırmızı — ölçüm: brandGreen 10B981 · statusOk 34D399 · brandRed EF4444 ·
-  statusAlarm F87171 · tierUltimate FF0033 + ham FB2C36/FF0000/FF4500; birleştirme tasarım kararı).
+  kararı).
+- **13.1/13.3 KAPANDI (353):** kâr/zarar üç paralel sistemden çiziliyordu (sistem `.red/.green` 16 · market/PnL
+  `.colorError/.colorPrimary1` işaret çifti 16 site · RDL token'ları). Kanon RDL sözlüğü: brandGreen/brandRed;
+  hata = colorError; tier = tier token'ı; sistem rengi 0. `renk_rolu_guard` + MR1-MR3 TAM; `mikro_kart` sabitleri
+  kanona taşındı. İlk arşiv `ShapeStyle has no member brandRed` ile düştü → token'lar `Color.` ile nitelendi (RDL
+  sözlüğüne yazıldı). **Görünür değişiklik:** PnL sayılarının kırmızı/yeşili FF3B30/32D77E → EF4444/10B981 (Reader vetosu).
+- **13.2 KAPANDI (354):** ham palet kopyası 0 (son 8 tier token'ına). Karar: `.brand` asset colorset UI'da kanon
+  (seçilebilir görünüm şeması var, colorset varyant taşıyabilir), `brandCyan` token yalnız Color.swift türetmeleri.
+  F13 16/16.
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple

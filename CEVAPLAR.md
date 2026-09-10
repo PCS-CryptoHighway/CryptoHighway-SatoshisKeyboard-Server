@@ -102,6 +102,14 @@ odası"nın hiçbir yerden çağrılmadığı ölçüldü, mühürlendi) ve **ü
 - Pakette hiç kullanılmayan 7 yazı tipi dosyası (392 KB) ve 2 ölü renk vardı;
   kod tek yazı dilinde (Inter) toplandı, ölü olanlar çıktı, geri gelmelerini
   engelleyen iki nöbet yazıldı. 350 numaralı sürüm bunun için.
+- **Kâr/zarar renkleri tek dile indi (353).** Aynı anlam üç ayrı sistemden
+  çiziliyordu: iOS'un kendi kırmızısı, pazarın "hata rengi" ve tasarım
+  dilinin kırmızı/yeşili. Artık kâr = tasarım dilinin yeşili, zarar = kırmızısı,
+  hata = hata rengi. **Gözle görülür fark:** PnL sayılarının kırmızı/yeşil tonu
+  bir tık değişti (daha derin kırmızı, daha koyu yeşil). Beğenmezsen tek
+  cümleyle geri alırım; nöbeti var.
+- Bozuk bir renk kodu artık sessizce siyah olmuyor (351); paletin ham
+  kopyaları 115'ten 0'a indi (352/354). F13 fazı 16/16.
 
 ### Ne bekliyor
 - **Sende:** FPS sayacı, 2 dakika. Başka hiçbir şey.
