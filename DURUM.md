@@ -32,7 +32,7 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **634 hüküm · 251 nöbet · 18/18 kapı — 🟢 F25 demeti: dört 'kanıt bekliyor' kalemi PROD'DAN KAPANDI (25.11/12/13/15) · 25.1 cihaz kuyruğunda · F02 KAPANDI 8/8 (2.1 mühre çarptı, 2.2/2.3 bayat, 2.6 nöbet, PK-compliance-14 bayat + bugünkü hatam geri alındı) · F04 THE ROAD KAPANDI 16/16 + PK-doktrin-12 (1 PARK-PROD: backfill) (sunucu 59950f2+fb4c06d · iOS 5c5e62fe · TestFlight 361 · 🔴 telefon erişilemez → push telefon kapısında) · F24 iniş stratejisi · F06 kapılandı · F19 14/15**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **639 hüküm · 251 nöbet · 18/18 kapı — 🟢 F25 13/16 (dokuz kalem bugün prod'dan/koddan kapandı; 25.1 cihaz kuyruğunda) · F02 KAPANDI 8/8 (2.1 mühre çarptı, 2.2/2.3 bayat, 2.6 nöbet, PK-compliance-14 bayat + bugünkü hatam geri alındı) · F04 THE ROAD KAPANDI 16/16 + PK-doktrin-12 (1 PARK-PROD: backfill) (sunucu 59950f2+fb4c06d · iOS 5c5e62fe · TestFlight 361 · 🔴 telefon erişilemez → push telefon kapısında) · F24 iniş stratejisi · F06 kapılandı · F19 14/15**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
 (motor turu; F05 TME V5 11/11 ÖLÇÜLDÜ-BAYAT (T11 adlandırma satırı: ilk-hareket damgası yok, uydurulmadı) → kilit F04/F02/F25'e geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
@@ -303,7 +303,12 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **25.15 deepLink:** altısında da `deepLink=/inventory` (iOS `/inventory` → `pushInventory`, F19'da doğrulandı).
 - **25.1 kare kanıtı:** PARK-READER — sim'de "dokun → ikinci kare" üretilemiyor (`ProbeGestures` 09-04: `-probeTap` SwiftUI'da
   BULUNAMADI); cihaz videosu/iki kare 0c (telefon) sonrası, 25.3/25.10 ile aynı 'ilerle' kuyruğu.
-- F25 kalan: 25.2-25.10 (çoğu KOD İNMİŞ · cihaz karesi bekliyor) · 25.14 · 25.16 — sıradaki demet.
+- **İkinci demet (prod salt-okur + kod):** 25.2 teslim ÖLÇÜLDÜ — LFA 30g: 21 koşu 39 ödül 0 hata; market her gün 1 teslim
+  (`distributedCount`; ⚠ LFA `rewarded` / market `distributedCount` — tek anahtarla sayınca market "0" göründü, ham sayı yanılttı) ·
+  25.4 gövde AD taşıyor ("Primal · Ensō Brush envanterine geçti.") · 25.5 seçicide 4 tahta, dördü doluyor ("beş" ödül konfigü
+  sayısıydı; üç oyun tahtası bayrak arkasında, boş tahta gösterilmez — İÇ-A3) · 25.6 iki depoda kod+test+mutasyon (şerit karesi
+  telefon ister) · 25.16 BAYAT (09-07 `LBPeriod.baslik` yerelden).
+- F25 kalan: 25.3 · 25.7 · 25.8 · 25.9 · 25.10 · 25.14 (çoğu KOD İNMİŞ · cihaz karesi bekliyor) — sıradaki demet.
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple

@@ -28,8 +28,10 @@
 ### Sıralama tahtası (F25) — dört "kanıt bekliyor" kalemi canlıdan doğrulandı
 Canlı defteri salt-okur okudum: asılı satır kalmadı (6 → 0, elle yazmadan); günlük LFA dağıtımı her gece kapanıyor ve
 artık "kaç kişi sıralandı, kaçı elendi"yi de yazıyor; Türkçe telefona giden ödül bildirimi "🏆 GÜNLÜK · 1. SIRA" diyor
-ve dokununca envantere götürüyor (/inventory). Tek kalan şey tahtanın "kımıldadığını" gösteren cihaz videosu — telefon
-uyanınca (0c) 25.3/25.10 ile aynı sırada.
+ve dokununca envantere götürüyor (/inventory). Ödül teslimi de ölçüldü: son 30 günde LFA tahtası 39 ödül dağıttı, hata 0;
+Market tahtası her gün teslim ediyor. Seçicide dört tahta var ve dördü doluyor; üç oyun tahtası oyunlar kapalıyken gösterilmiyor
+(boş tahta, gidilemeyen yere davettir). Tek kalan şey tahtanın "kımıldadığını" ve "üstündeki insan" şeridini gösteren cihaz
+karesi/videosu — telefon uyanınca (0c) 25.3/25.10 ile aynı sırada.
 
 ### SENDE bekleyen — değişmedi
 0c telefonu uyandır (361 kurulacak, push bekliyor) · 0m YOL'u aç · 0i sunucuyu canlıya al.
