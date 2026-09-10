@@ -32,7 +32,7 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **623 hüküm · 250 nöbet · 18/18 kapı — 🟢 F04 THE ROAD KAPANDI 16/16 + PK-doktrin-12 (1 PARK-PROD: backfill) (sunucu 59950f2+fb4c06d · iOS 5c5e62fe · TestFlight 361 · 🔴 telefon erişilemez → push telefon kapısında) · F24 iniş stratejisi · F06 kapılandı · F19 14/15**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **628 hüküm · 251 nöbet · 18/18 kapı — 🟢 F02 demeti 5/5 ölçüldü (2.1 mühre çarptı, 2.2/2.3 bayat, 2.6 nöbet, PK-compliance-14 bayat + bugünkü hatam geri alındı) · F04 THE ROAD KAPANDI 16/16 + PK-doktrin-12 (1 PARK-PROD: backfill) (sunucu 59950f2+fb4c06d · iOS 5c5e62fe · TestFlight 361 · 🔴 telefon erişilemez → push telefon kapısında) · F24 iniş stratejisi · F06 kapılandı · F19 14/15**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
 (motor turu; F05 TME V5 11/11 ÖLÇÜLDÜ-BAYAT (T11 adlandırma satırı: ilk-hareket damgası yok, uydurulmadı) → kilit F04/F02/F25'e geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
@@ -269,6 +269,28 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **F04 BACKLOG (kimlik açılmadı):** M7 StreakRoadCard (§6.1/6.2 + "Earned/Recognized {date}" + "{n} days to go";
   sunucu `getProgress` mühür listesi tarih+retro ile) — vitrin `streakFramesShowcase` onunla YER DEĞİŞTİRİR, iki merdiven
   yan yana durmaz.
+
+### ①n F02 YAZILACAK DİL — beş kalem ÖLÇÜLDÜ; biri mühre çarptı, ikisi bayat, biri nöbet oldu, biri BENİ yakaladı
+- **PK-compliance-14 (şirket unvanı):** 2026-08-22'de KAPANMIŞ ve MÜHÜRLÜ — `tools/i18n/hukuk_unvan_paritesi_guard.py` (biçim dayatmaz,
+  PARİTE dayatır: okunur/tescilli ayrımı standarttır, uygulama-içi kopya SERVİS EDİLENE uyar; ASC html taslakları Reader sözüyle
+  dondurulmuş). 🔴 **Bugün mührü görmeden** kalemin ilk reçetesini ("hepsi büyük harf") iki depoya uyguladım ve iki yeni kapı yazdım;
+  süit yakaladı (parite: "SUNUCU=DISPLAY ama iOS=LEGAL") → sunucu 808e4e1 **geri alındı** (e6381a5), iOS `git checkout`, kapılar
+  silindi. Sebep: `ls tools/numbers | grep unvan` → 0 dedim; kapı `tools/i18n/`deydi ([[feedback_yokluk_iddiasi]] — kapsam yanlış
+  dizindi). Kalıcı tek değişiklik: `docs/privacy-policy.md`deki KAÇAK 'Pcs' biçimi okunur biçime; anayasa GEREK-0060 `mevcutKapi`
+  artık parite nöbetini gösteriyor (YOK diyordu). **BACKLOG (kimlik yok):** iOS PrivacyPolicySheet metni (18 bölüm, Ocak) ≠ canlı
+  /privacy (sürüm 3, Eylül) — aynı oyuncu iki gizlilik METNİ görüyor; parite nöbeti yalnız unvan biçimini ölçer.
+- **2.1 (41 relic lore TR ikizi):** YAPILMAYACAK — `RelicLore.swift` başlığı 2026-08-12 [K] mührü: yapısal (aynı çağrı yerinden
+  bilinen kodda TR / bilinmeyen kodda doktrin cümlesi EN → karışık dil) + içerik (yazıt imzalar, anlatmaz). 08-19 planı mührü
+  görmemiş; mühür öncekidir. Reader vetosu açık.
+- **2.2 (26 görünmez item edinme cümlesi):** BAYAT — `lfa.drop.ts` düşen relik'i TÜM aktif kataloğdan düzgün rastgele seçer ve trade
+  pair açar → kanal her item için AYNI gerçek; iOS `inventory.origin.line` ("WON IN LFA · OR TRADED AT TERMINAL") + LockedRelicTile
+  iki gerçek yol (İÇ-A1). 52 anahtar aynı cümlenin 26 kopyası olurdu.
+- **2.3 (Sezon 2 ödül rayı):** BAYAT — scriptler var (seed/enrich/open/bind-season-2) ve **prod salt-okur ölçüm:** season_2 ACTIVE,
+  100 kademe, 32'sinde item (S1'de 9), gold>0 100; season_3 SCHEDULED 37 itemli kademe hazır.
+- **2.6 ("Chain" çift-yazım):** nöbet + sözlük. `zincir_yazim_guard.py` (TR'de İngilizce chain 0 · tanım 2 anahtar iki dilde ·
+  tap-chain 0 · VAKUM EN<20) MZ1-MZ4 kırmızı; `glossary_lfa.md` "Chain / Zincir" maddesi (birim · `TETSU_CHAIN` · pazarlama
+  "tap-chain"). iOS b556e444 (atölye — build borcu doğurmaz).
+- F02 kalanı: 2.4 (Daily Challenge metni) · 2.5 (HXP tablosu sunucudan) — sıradaki demet.
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple

@@ -4,6 +4,29 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-10 (64) · Şirket unvanı: 22 Ağustos'taki kararı bugün çiğnedim, süit yakaladı, geri aldım · relic yazıtları çevrilmiyor (mühür) · Sezon 2 canlıda dolu
+
+### Ne oldu (oyuncu diliyle)
+- **Şirket unvanı (hukuk metinleri):** 22 Ağustos'ta bir karar verilmişti: sözleşmede şirketin "okunur" adı ile "tescilli" adı
+  yan yana durabilir (giriş cümlesi okunur, iletişim satırı tescilli — standart), asıl kural şu: **uygulamanın içindeki kopya,
+  sunucunun yayımladığı metinle aynı biçimi seçer.** Bugün o kararı GÖRMEDEN "her yerde büyük harf" diye değiştirdim, iki depoya
+  kapı bile yazdım. Nöbet süiti yakaladı ("sunucu okunur diyor, telefon tescilli diyor"). Hepsini geri aldım; oyuncuya giden
+  hiçbir şey değişmedi. Kalan tek düzeltme: bir belgede "Pcs" diye üçüncü bir yazım vardı, o okunur biçime çekildi.
+  **Bir bulgu ayrı kaldı:** uygulamanın içindeki Gizlilik metni (Ocak tarihli, 18 bölüm) ile sunucunun yayımladığı Gizlilik
+  metni (Eylül) aynı belge değil — oyuncu iki farklı metin görebilir. Kimliği olmayan bir kalem olarak DURUM'a yazdım.
+- **Relic yazıtları (41 tek cümle):** çevrilmeyecek — 12 Ağustos kararı: bunlar açıklama değil imza ("It is going to hurt more.
+  Swing anyway."), ustanın sesi tek dilde konuşur; üstelik teknik olarak çevrilse aynı yerde yarısı Türkçe yarısı İngilizce
+  çıkardı. Vetonu var.
+- **Kilitli nesnelerin "nereden gelir" cümlesi:** zaten var ve doğru — her kilitli nesne LFA'da düşebilir, Terminal'de alınabilir
+  (sunucu düşüşü tüm katalogdan rastgele seçiyor). Nesne başına 26 kopya yazmak gürültü olurdu.
+- **Sezon 2 ödül rayı:** canlıda dolu — 100 kademenin 32'sinde eşya var (Sezon 1'de 9'du); Sezon 3 hazır (37).
+- **"Chain" kelimesi:** üç anlamda dolaşıyordu (mekanik zincir · Tetsu'nun zincir reliki · pazarlama "tap-chain"). Oyun-içi
+  tanım zaten iki dilde vardı; artık bir nöbet Türkçe metne İngilizce "chain" sızmasını ve pazarlama biçiminin oyuna girmesini
+  engelliyor; sözlüğe madde yazıldı.
+
+### SENDE bekleyen — değişmedi
+0c telefonu uyandır (361 kurulacak, push bekliyor) · 0m YOL'u aç · 0i sunucuyu canlıya al.
+
 ## 2026-09-10 (63) · YOL (THE ROAD) merdiveni iki depoda hazır, karanlık · seri kopunca oyun artık SÖYLÜYOR · SENDE: telefonu uyandır (0c) · YOL'u aç (0m)
 
 ### Ne değişti (oyuncu diliyle)
