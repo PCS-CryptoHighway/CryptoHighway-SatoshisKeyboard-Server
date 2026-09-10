@@ -32,10 +32,10 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **549 hüküm · 249 nöbet · 18/18 kapı — 🟢 F19 14/15 (360 Apple + telefonda) · F06 karakter hattı: öncüller ÖLÇÜLDÜ, sıra R2'de = Reader (0j) · F15 5/5 · F10 7/7**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **577 hüküm · 249 nöbet · 18/18 kapı — 🟢 F06 kapılandı: öncüller ✓ · FAZ 0 ✓ · kalan 16 Reader/sonrası · 🔴 LFA_DROP 'emek' ölçümü mühre çarptı → 0k · F19 14/15 (360)**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
-(motor turu; kilit F06 — karakter hattı, sıra R2'de (Reader 0j); FAZ 1 numune ondan sonra; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
+(motor turu; F06 tamamen kapılandı (R2 0j · [onay] · S3 · 0k) → kilit sonraki faza geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
 
 İki depo da itildi ve ölçüldü: iOS `1348ca6e` (348 Apple'da `export-348-20260910T122505Z` + telefonda
 `cihaz-kurulum 348`, `build_borcu_guard` yeşil, rev-list 0) · sunucu `65ba289` + bu save point (rev-list 0).
@@ -190,6 +190,20 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
   dosya/sınır tablosu, uygulamadan ÖNCE commit) · 0.3 korkuluk bloğu `LAUNCH_FLAGS_RUNBOOK.md` · 0.4 sözlük mührü
   (`glossary_naming.md`: CHARACTER · COSTUME · RELIC · LOADOUT · DOCTRINE · ORDER; 'hacker' EN/TR/seed'de 0).
   6.11 · 6.13 · 6.26 · 6.27 → **PARK-READER (R2, 0j)**: cevap gelince FAZ 1 numune doğrudan başlar.
+
+### ①h 6.28 — LFA DROP "EMEK" Mİ? ÖLÇÜLDÜ, DENENDİ, MÜHRE ÇARPTI, GERİ ALINDI → 0k
+- Drop oranı `calculateDrop(consumedCombo)` ile combo'dan türer; combo abonelik/eşya ile hızlanır → LFA_DROP sezon HXP
+  (30/gün) ve Order (2 puan) "emeği" olarak paralı hızlanan bir ray. **Prod salt-okur:** tüm HXP'nin **%29'u** LFA_DROP
+  (26.100/91.030); drop HXP'sinin **%49'u TEK premium oyuncuda** (12.720 vs 5 ücretsiz 13.380); etkinlik rayında 0.
+- Yetki testi "ekonomi → ÖLÇÜM" dedi; uygulandı (XP 0/0 · Order dışı · kota süzgeci · testler). **8 kırmızı:**
+  `effort-metrics.test.ts` başlığı *"EKONOMİ ÇİVİSİ (Reader kararı olmadan değişmez) — testi düzeltip geçmek YASAK."*
+  Yazılı mühür ÖLÇÜM'ün üstündedir → değişiklik GERİ ALINDI (ağaç temiz), karar **runbook 0k** (tek satır).
+- 🔴 **Yan bulgu — bugünün regresyonu:** iOS'ta elle yazılı HXP tablosu bugün söküldü (canlı sayaç), sunucudaki parite
+  testi hâlâ o tabloyu arıyordu → 0 satırla KIRMIZI ve pre-push'ta koşmadığı için SESSİZ. Yeniden yazıldı: (A) kural TEK
+  yerde — iOS'ta sayı yok, `dailyQuota` okunur; (B) sunucunun her metriğinin iOS'ta `case` sunumu var. Mutasyon MP1-MP3 +
+  KONTROL sahte iOS kökünde (`CHW_IOS_DIR`) TAM.
+- F06 kalan 16 kalem kapılandı: FAZ 1-4 → PARK-READER (R2 0j · [onay] · §8-4 · S3); 6.35 attach ≥%8 ve 6.37 W ekseni →
+  YAPILMAYACAK (yeniden açılma koşulu yazılı). F06 %100 değil — %100 olması Reader'ın R2/onay adımlarına bağlı.
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple

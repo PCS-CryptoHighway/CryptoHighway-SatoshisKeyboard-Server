@@ -194,46 +194,38 @@ describe('HXP oranı — iOS ekranı ↔ sunucu XP_CONFIG', () => {
     );
   });
 
-  it('🔴 EKRANDAKİ ORANLAR SUNUCUYLA AYNI — ayrışırsa oyuncuya yalan söylenir', () => {
+  // ═══ 2026-09-10 — TABLO SÖKÜLDÜ, İDDİA DEĞİŞTİ ═══════════════════════════
+  // iOS `hxpSources` artık elle yazılı bir tablo DEĞİL: satırlar sunucunun
+  // `dailyQuota` alanından gelir (HighwayPassView "ELLE YAZILI TABLO SÖKÜLDÜ —
+  // CANLI SAYAÇ GELDİ"). Eski parite iddiası ("ekrandaki sayılar sunucuyla aynı")
+  // artık 0 satırla KIRMIZI kalıyordu — ve sunucu süiti pre-push'ta koşmadığı
+  // için bu sessizdi. İki yeni iddia aynı kusuru (iki gerçek · gizli satır)
+  // yeni mimaride yakalar:
+  it('🔴 KURAL TEK YERDE — iOS ekranda SAYI yazmaz, sunucunun `dailyQuota`sını OKUR', () => {
     if (!iosVar) {
-      // Sessiz atlama YASAK — atladığını SÖYLER.
-      console.warn(
-        `[hxp-parity] ATLANDI — iOS deposu bulunamadı: ${HXP_VIEW}\n` +
-          `  Bu bir "0 sorun" DEĞİLDİR. CHW_IOS_DIR ile yolu ver.`,
-      );
+      console.warn(`[hxp-parity] ATLANDI — iOS deposu bulunamadı: ${HXP_VIEW}\n  Bu bir "0 sorun" DEĞİLDİR.`);
       return;
     }
     const src = fs.readFileSync(HXP_VIEW, 'utf-8');
     const ios = iosOranlari(src);
-    const be = sunucuOranlari();
-
-    // Ekran FIGHTARENA satırını flag'e bağlı ekliyor olabilir → alt küme kabul,
-    // ama gösterilen HER satır sunucuda BİREBİR karşılık bulmalı.
-    expect(ios.length).toBeGreaterThanOrEqual(4);
-
-    const beCiftleri = new Set(be.map(r => `${r.xp}/${r.cap}`));
-    const eslesmeyen = ios.filter(r => !beCiftleri.has(`${r.xp}/${r.cap}`));
-
-    expect({
-      ekranda: ios.map(r => `${r.xp}/${r.cap}`),
-      sunucuda: be.map(r => `${r.metric}=${r.xp}/${r.cap}`),
-      eslesmeyen: eslesmeyen.map(r => `${r.xp}/${r.cap}`),
-    }).toMatchObject({ eslesmeyen: [] });
+    // Elle yazılı `xp: N, dailyCap: M` çifti GERİ DÖNERSE iki gerçek yeniden doğar.
+    expect({ elleYaziliCift: ios.map(r => `${r.xp}/${r.cap}`) }).toEqual({ elleYaziliCift: [] });
+    // Ve satırlar gerçekten sunucudan okunuyor (vakum: tablo silinip yerine hiçbir şey konmamış olabilirdi).
+    expect(yorumsuz(src)).toMatch(/dailyQuota/);
+    expect(yorumsuz(src)).toMatch(/private var hxpSources/);
   });
 
-  it('sunucudaki HER metriğin ekranda bir satırı var (eksik satır = gizli kazanım yolu)', () => {
+  it('sunucudaki HER metriğin ekranda bir SUNUM satırı var (eksik case = çizilmeyen satır = gizli kazanım yolu)', () => {
     if (!iosVar) {
       console.warn('[hxp-parity] ATLANDI — iOS deposu yok. Bu bir "0 sorun" DEĞİLDİR.');
       return;
     }
-    const ios = iosOranlari(fs.readFileSync(HXP_VIEW, 'utf-8'));
+    const src = yorumsuz(fs.readFileSync(HXP_VIEW, 'utf-8'));
     const be = sunucuOranlari();
-    const iosCiftleri = new Set(ios.map(r => `${r.xp}/${r.cap}`));
-    // Oyuncunun HXP kazandığı bir yol ekranda hiç yazmıyorsa, ekran eksik
-    // konuşuyor demektir — "nereden kazanılır" tablosunun tek işi bu.
-    const ekranaYazilmayan = be.filter(r => !iosCiftleri.has(`${r.xp}/${r.cap}`));
-    expect({ ekranaYazilmayan: ekranaYazilmayan.map(r => r.metric) }).toMatchObject({
-      ekranaYazilmayan: [],
-    });
+    expect(be.length).toBeGreaterThanOrEqual(5);
+    // iOS: "Bilinmeyen bir metrik adı gelirse satır ÇİZİLMEZ" — yani case'i olmayan
+    // metrik sessizce kaybolur. Sunucunun ödediği her metriğin bir case'i OLMALI.
+    const ekranaYazilmayan = be.filter(r => !new RegExp(`case\\s+"${r.metric}"\\s*:`).test(src));
+    expect({ ekranaYazilmayan: ekranaYazilmayan.map(r => r.metric) }).toEqual({ ekranaYazilmayan: [] });
   });
 });

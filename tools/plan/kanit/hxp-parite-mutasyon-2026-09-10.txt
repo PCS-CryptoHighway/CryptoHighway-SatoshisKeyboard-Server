@@ -1,0 +1,5 @@
+M0 (temiz kopya)                              exit=0  fail=0 pass=8 total=8
+✅ MP1 · elle yazılı çift geri döner        exit=1 (beklenen ≠0) fail=1 pass=7 total=8
+✅ MP2 · LFA_DROP case'i silinir            exit=1 (beklenen ≠0) fail=1 pass=7 total=8
+✅ MP3 · dailyQuota okuması silinir         exit=1 (beklenen ≠0) fail=1 pass=7 total=8
+✅ KONTROL · yorum değişir                  exit=0 (beklenen 0) fail=0 pass=8 total=8

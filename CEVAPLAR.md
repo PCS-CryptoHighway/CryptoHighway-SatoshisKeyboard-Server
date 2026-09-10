@@ -23,6 +23,13 @@ Ayarlar'da hangi satırın ölü olduğunu ölçmek için sunucunun olay defteri
 kapisi'ni main'e al ve canlıya çıkar"** dersen gerisi bende. Bu bir kontrol listesi
 değil, tek kapı — kural senin ("main'e push yok"), o yüzden sende.
 
+### 🔴 Üçüncü soru (tek satır): LFA drop'u "emek" saymaya devam edelim mi? (runbook 0k)
+Highway Pass ve Order puanı beş oyun eylemine ödüyor; biri drop. Drop rastgele değil —
+combo'dan türüyor, combo abonelik/eşyayla hızlanıyor. Canlıda ölçtüm: **sezon HXP'sinin
+%29'u drop'tan, drop HXP'sinin %49'u tek bir premium oyuncuda.** Bunu kapatmayı denedim;
+önceki bir oturum bu ödemeyi *"Reader kararı olmadan değişmez"* diye mühürlemiş — mühre uydum,
+geri aldım. `[0k] = drop emek değil` (önerim; Sezon 3'ten geçerli) ya da `[0k] = kalsın`.
+
 ### 🔴 İkinci soru (tek satır): doktrin relikleri LFA'dan düşmeye devam etsin mi? (runbook 0j)
 Karakter hattı için 23 Ağustos'ta onayladığın sıra R2'de sana bakıyor. Ölçtüm: LFA'da düşen
 rastgele eşya havuzu **39 eşya, 15'i doktrin reliği**. Yani "yaldız asla satın alınmaz"

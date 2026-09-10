@@ -238,6 +238,44 @@ Tek satır yaz:
 `[R2] = çıkar` ya da `[R2] = kalsın`.
 
 
+## 0k · 🔴 **AÇIK — LFA DROP'U "EMEK" SAYMAYA DEVAM EDELİM Mİ? (sezon HXP + Order puanı)** (2026-09-10)
+
+### NE
+Highway Pass (sezon) ve Order (aidiyet) rayları "gerçek oyun eylemi"ne ödeme yapıyor;
+beş eylemden biri **LFA drop** (30 HXP/gün · Order 2 puan). Ama drop rastgele değil:
+oranı **combo'dan** türüyor ve combo abonelik/eşya ile hızlanıyor (LFA mekaniği
+donuk — onu değiştirmiyorum). Yani paralı hızlanan bir ray "emek" olarak ilerleme
+satıyor. Karakter hattı belgesi (§4 FAZ 3.4) bunu *"LFA_DROP dışarıda"* diye yazmıştı.
+Kod tarafında bunu deneyip **geri aldım**: `effort-metrics.test.ts` bu ödemeyi
+*"EKONOMİ ÇİVİSİ — Reader kararı olmadan değişmez"* diye mühürlemiş. Mühre uydum;
+karar senin.
+
+### NİYE SENDE
+Önceki bir oturum bu ödemeyi açıkça senin kararına bağlamış (testin başlığı bunu
+söylüyor; "testi düzeltip geçmek YASAK"). Ekonomi normalde ÖLÇÜM'ün işi ama
+yazılı bir mühür ÖLÇÜM'ün üstündedir.
+
+### ÖLÇTÜM (canlı, salt-okur)
+| | |
+|---|---|
+| Tüm sezon HXP'si | 91.030 — LFA_DROP payı **%29** (26.100 HXP, 803 drop) |
+| Drop HXP'sinin dağılımı | **%49'u TEK premium oyuncuda** (12.720) · 5 ücretsiz oyuncu toplam 13.380 |
+| Etkinlik rayı | LFA_DROP hiç kullanılmamış (0 etkinlik) |
+| Sezon 2 | CANLI, 18 Eylül'de bitiyor; Sezon 3 18 Eylül'de başlıyor |
+
+### ADIM ADIM
+Tek satır yaz:
+> `[0k] = drop emek değil` **(önerim — drop eşyayı verir, HXP/Order puanı VERMEZ; Sezon 3'ten geçerli)**
+> **veya** `[0k] = kalsın` (bugünkü ödeme sürer, mühür yerinde kalır)
+
+### DOĞRULAMA (BENİM)
+"emek değil" → XP_CONFIG LFA_DROP 0/0 + Order'dan çıkar + kota satırı çizilmez + çivi testleri
+güncellenir + mutasyon kanıtı; deploy 0i ile birlikte (Sezon 3 öncesi/sonrası senin zamanlaman).
+
+### BANA NE SÖYLE
+`[0k] = drop emek değil` ya da `[0k] = kalsın`.
+
+
 ## 0b · 🔴 **AÇIK — TEST SUNUCUSUNU SIFIRLAMA İZNİ** (2026-09-07)
 
 ### NE

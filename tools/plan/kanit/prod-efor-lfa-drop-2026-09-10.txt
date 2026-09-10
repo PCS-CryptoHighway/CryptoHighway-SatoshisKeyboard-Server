@@ -1,0 +1,19 @@
+# 6.28 EFOR RAYI ÖLÇÜMÜ — prod salt-okur sayaçlar · 2026-09-10 · yazma YOK
+# Soru: LFA_DROP (drop = calculateDrop(consumedCombo) → combo abonelik/item ile hızlanır) üç raya ne ödüyor?
+sezon=season_launch_1 status=ENDED active=true 2026-07-20..2026-08-19
+sezon=season_2 status=ACTIVE active=true 2026-08-19..2026-09-18
+sezon=season_3 status=SCHEDULED active=true 2026-09-18..2026-10-18
+xp_metric=TRADE_COMPLETE olay=175 xp=7640
+xp_metric=LOGIN olay=257 xp=27600
+xp_metric=FIGHTARENA_BOUT olay=6 xp=150
+xp_metric=OMEGATSU_COMPLETE olay=1372 xp=29540
+xp_metric=LFA_DROP olay=803 xp=26100
+lfa_drop_xp_premium=12720 kullanici=1
+lfa_drop_xp_free=13380 kullanici=5
+etkinlik_metric=null status=ENDED n=1
+etkinlik_metric=OMEGATSU_COMPLETE status=ENDED n=1
+etkinlik_metric=TRADE_COMPLETE status=ENDED n=1
+ssh_rc=0
+# Okuma: toplam HXP 91.030 · LFA_DROP payı %28,7 · drop HXP'sinin %48,7'si TEK premium oyuncuda (n=1 premium / 5 ücretsiz)
+# Etkinlik rayında LFA_DROP scoreMetric olarak hiç kullanılmadı (0). Order rayı: LFA_DROP 2 puan (kod), prod sayımı yok (per-metrik defter yok).
+# KARAR KAPISI: tests/season/effort-metrics.test.ts "EKONOMİ ÇİVİSİ (Reader kararı olmadan değişmez)" → READER_RUNBOOK 0k
