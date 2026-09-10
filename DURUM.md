@@ -32,7 +32,7 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **606 hüküm · 249 nöbet · 18/18 kapı — 🟢 F24: canlıya iniş stratejisi YAZILDI (PBE 72 ↔ canlı 230 commit) · K59 reddi bayattı · F06 kapılandı · F19 14/15 (360)**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **623 hüküm · 250 nöbet · 18/18 kapı — 🟢 F04 THE ROAD KAPANDI 16/16 + PK-doktrin-12 (1 PARK-PROD: backfill) (sunucu 59950f2+fb4c06d · iOS 5c5e62fe · TestFlight 361 · 🔴 telefon erişilemez → push telefon kapısında) · F24 iniş stratejisi · F06 kapılandı · F19 14/15**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
 (motor turu; F05 TME V5 11/11 ÖLÇÜLDÜ-BAYAT (T11 adlandırma satırı: ilk-hareket damgası yok, uydurulmadı) → kilit F04/F02/F25'e geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
@@ -244,6 +244,31 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **5.9:** T10 satırları var (:1367, :1373); T11 MEKANİZMA olarak var (pencere ilk hareketin saatine çapalı; 'Momentum resets.
   Wanting does not.'). T11'e ÖZEL adlandırma satırı EKLENMEDİ: `TmeDay`de ilk-hareket damgası yok, adlandırma yasası yalnız
   gerçek söyler — uydurma koşulla satır yazılmaz (ileride `firstMovementAt` ile; şema işi, kimlik açılmadı).
+
+### ①m F04 THE ROAD — FAZ KİLİDİ AÇILDI: 16/16 + PK-doktrin-12 (kırılmanın bedelini anlatan yüzey — bugün var); 4.16 PARK-PROD; iOS push TELEFON KAPISINDA
+- **Sunucu (59950f2 + fb4c06d):** şema (StreakMilestoneDef · UserStreakMilestone · lastBrokenAt/lastBrokenFrom/
+  brokenNoticeSeenAt; migration `20260910170000_streak_road`, para kolonu YOK — Y6) · mühür recordActivity tx'inde,
+  anahtar max(longest) (retro kaskadı ücretsiz), misafir/bayrak kapıları · kırılma TEK ATIŞ (`brokenNoticeSeenAt`) ·
+  `pendingCeremony` + `POST /intel/streak/ceremony-ack` · `sealedMilestoneCount` · seed 6 basamak (active:false) ·
+  backfill KURU · bayrak `STREAK_MILESTONES_ENABLED` karanlık. `streak-road.test.ts` 8/8 · MR1-MR5 TAM ·
+  **parite nöbeti** `streak-merdiveni-parite.test.ts` (seed ↔ StreakTier · forStreak · imageset · road.* lock-step)
+  5/5 · MP1-MP5 TAM (sahte iOS kökü) · tsc 0 · 18/18 kapı.
+- **iOS (5c5e62fe):** SignalProgress beş alan · `ackStreakCeremony` · `SignalViewModel.handleRoad` (tören = en yüksek
+  bekleyen basamak, icon = `markAsset`, hepsi ack; kırılma oturum boyunca `roadBreak`) · `AchievementUnlockPayload.assetIcon` ·
+  StreakHubView: `@AppStorage` seremoni çıkarımı SÖKÜLDÜ, `roadBreakCard` (§6.4; düğme/para/geri sayım YOK, KALICI YASAK
+  başlığı) · EN/TR `road.*` 9 anahtar lock-step · 2 ÖLÜ yanlış vaat silindi (C4 718→716 · C20 341→339). Nöbet
+  `the_road_guard.py` Y1-Y6 · `the_road_mutasyon.py` MR1-MR7 kırmızı + KONTROL · **250 nöbet yeşil**.
+- **Kararlar:** 4.1 materyal ödül YOK (SKILL; Reader vetosu CEVAPLAR 63'te açık) · 4.10 ayrı alttan-kayan kart YAPILMADI —
+  4.11 (09-08) DailyReturn satırını mühürlemişti, ikinci otomatik kart aynı sabah iki kez "bitti" derdi; gerçek serinin
+  kendi sayfasında · 4.19 §6.1/6.2 copy YAZILMADI (yüzeyi M7 StreakRoadCard, indekste kalem değil; sunucu mühür listesi
+  döndürmüyor → tarihsiz "Earned" uydurma olurdu; BACKLOG) · 4.16 PARK-PROD (canlıya satır yazımı; runbook **0m**).
+- **Build 361:** `export-361-20260910T174732Z` Upload succeeded · build commit 0718e208 · **telefon `unavailable`** →
+  `cihaz-kurulum` 361 satırı yok → `build_borcu_guard` kırmızı → push bekliyor (rev-list origin..HEAD = 3). Cihaz
+  monitörü dakikada bir yokluyor; erişilir olunca kurulum + kayıt + push otomatik. Runbook **0c** 361'e güncellendi.
+- **Reader'a giden:** 0m (YOL'u aç: 0i → bayrak+basamak → backfill) · 0c (telefonu uyandır). LAUNCH_FLAGS_RUNBOOK FAZ-6.
+- **F04 BACKLOG (kimlik açılmadı):** M7 StreakRoadCard (§6.1/6.2 + "Earned/Recognized {date}" + "{n} days to go";
+  sunucu `getProgress` mühür listesi tarih+retro ile) — vitrin `streakFramesShowcase` onunla YER DEĞİŞTİRİR, iki merdiven
+  yan yana durmaz.
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple

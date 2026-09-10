@@ -142,6 +142,21 @@ mevcut harcayanlar **retroaktif** tier'larını görür.
 **Doğrula:** VIP Hub tier + lifetime ladder; aktif abonelikte stipend/kozmetik;
 sub-expire sonrası lifetime rank korunur; leaderboard puanı VIP'ten ETKİLENMEZ.
 
+### FAZ-6 — THE ROAD (`STREAK_MILESTONES_ENABLED`) · BAĞ (para YOK — yapısal)
+**Ön-koşullar:** iOS ≥ 361 canlıda (tören `pendingCeremony` + `ceremony-ack` okur; eski
+build sessizce hiçbir şey göstermez — alanlar nil). Migration `20260910170000_streak_road`
+deploy'la inmiş (`prisma migrate deploy`).
+**İçerik (B):** basamaklar `active:false` doğar (seed `active`ı ELLEMEZ):
+`UPDATE "StreakMilestoneDef" SET active=true WHERE day IN (7,30,90,365,730,1280);`
+**Aç:** `STREAK_MILESTONES_ENABLED enabled=true rolloutPercent=100` (çifte karanlık:
+bayrak + satır ikisi de açık olmadan mühür düşmez).
+**Backfill (AYRI ONAY — canlıya satır yazar):** `npx tsx scripts/backfill-streak-milestones.ts`
+önce KURU (sayar), sonra `--yaz` (retro:true · ceremonyShownAt=now → eski oyuncu tören yemez,
+kart "Tanındı" der). Idempotent.
+**Doğrula:** 7. gün mührü `UserStreakMilestone`a düşer; iOS töreni basar ve ack'ler;
+`streak-road.test.ts` Y1-Y6 canlı davranışın aynası. **Para kolonu YOK** — `deltaGold/deltaP1x`
+eklemek migration ister (K-1 korkuluğu, `streak-road.test.ts` Y6).
+
 ---
 
 ## 2. Önerilen açılış SIRASI (risk-artan, MONEY IN)

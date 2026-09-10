@@ -4,6 +4,40 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-10 (63) · YOL (THE ROAD) merdiveni iki depoda hazır, karanlık · seri kopunca oyun artık SÖYLÜYOR · SENDE: telefonu uyandır (0c) · YOL'u aç (0m)
+
+### Ne değişti (oyuncu diliyle)
+- **Seri kopunca oyun susmuyordu; şimdi söylüyor.** 214 günlük serin kopsa oyun sadece sayıyı 1 yapıyordu.
+  Şimdi seri sayfasında bir satır: *"Yürüyüş bitti. 214 gün. 8 Eylül'de bitti. En uzun yürüyüşün hâlâ 214 gün.
+  Bugün birinci gün. Yeniden."* Sunucu bunu **bir kez** söyler, sonra susar — dırdır yok. Satırda düğme yok,
+  fiyat yok, "kurtar" yok, geri sayım yok; dosyanın başına bunların ASLA eklenmeyeceği yazıldı (bir denetim
+  "iyileştirelim" derse cevap: tasarım gereği RED).
+- **Basamak merdiveni: 7 · 30 · 90 · 365 · 730 · 1280.** Her basamak ömürde bir kez mühürlenir (seri kırılsa da
+  senin kalır), geçince kısa bir tören (basamağın kendi rozetiyle). Tören artık **sunucudan** gelir: eskiden
+  telefon kendi kendine tahmin ediyordu ve üç yerde yanılıyordu (ilk açılışta ateşlenmiyor, yeniden kurulumda
+  ikinci kez kutluyor, 40 günlük oyuncunun geçmiş basamaklarını yutuyordu).
+- **Para yok — ve bu bir eksik değil, karar.** Merdiven hiçbir para birimi vermez; bunu ben karar verdim (para
+  etiği: skor satın alınamaz, zorluk gece bekçisi — bir güne para bağlamak günü satılabilir yapar) ve veritabanı
+  şemasına gömdüm: para kolonu yok, eklemek migration (insan kararı) ister. **Vetonu var:** "basamak bir şey
+  ödesin" dersen yeniden açarım.
+- **İki depo birbirine bakıyor:** telefonun merdiveni ile sunucunun merdiveni ayrışırsa test kırmızı yanar
+  (sahte bir kopya üstünde beş mutasyonla kanıtlandı).
+- **İki ölü yanlış vaat silindi:** "+%5 drop oranı" ve "tier drop oranını çarpar" satırları hiçbir ekranda
+  kullanılmıyordu ama sözlükte duruyordu; bir gün biri ekrana yazardı. Gitti.
+
+### SENDE bekleyen — iki şey, ikisi de tek hareket
+1. **Telefonu uyandır (0c):** build 361 TestFlight'ta; telefona kurmak istedim, cihaz *erişilemez* (uyuyor/kilitli/
+   ağda değil). Senin kuralın gereği (önce telefon) push telefon kapısında bekliyor. Dakikada bir yokluyorum;
+   uyanınca gerisi bende.
+2. **YOL'u aç (0m):** sunucu canlıya çıkınca (0i) tek cümle `[0m] = aç` → bayrak + basamaklar açılır. Eski
+   oyuncuların geçmişini tanıma (`[0m-b]`) ayrı cümle — canlı veriye satır yazar.
+
+### Yapılmayan ve neden
+- Ayrı bir "seri bitti" alt kartı yapmadım: 8 Eylül'de günlük dönüş ekranının kendi "sıfırlandı" satırı
+  mühürlenmişti; ikinci otomatik kart aynı sabah iki kez "bitti" derdi. Gerçek, serinin kendi sayfasında.
+- Merdivenin tam kartı (basamak satırları, "Kazanıldı {tarih}" / "Tanındı {tarih}", "{n} gün kaldı") bu turda
+  yazılmadı: sunucu henüz mühür LİSTESİNİ (tarihiyle) döndürmüyor, tarihsiz "kazanıldı" uydurma olurdu. Sırada.
+
 ## 2026-09-10 (62) · Gerçek-kripto kapısı canlıdan ölçülüyor · telemetri zehiri kapandı · SENDE: sunucuyu canlıya al (0i)
 
 ### Ne değişti (oyuncu diliyle)
