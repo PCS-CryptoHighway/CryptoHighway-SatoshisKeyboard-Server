@@ -56,6 +56,10 @@ ticaret. Gelir o tezin doğal sonucudur — sahtelik churn'dür.
   `DATABASE_URL` (bugün Homebrew Postgres 16 `localhost:5432/chw-test-tmp`;
   docker konteyneri `cryptohighwayserver-postgres-1` host portu YAYINLAMIYOR,
   yani testler ona gitmiyor — 2026-09-05 ölçümü, 20.23). Prod'a ASLA.
+  **Ajan/paralel koşumda test YALNIZ `npm run test:izole -- <test yolu>`** ile
+  koşar: betik kendi geçici kutusunu (`chw-test-izole-<pid>`, yalnız localhost)
+  açar, bitince siler. **`.env*` dosyası HİÇBİR YERE kopyalanmaz** (/tmp dahil),
+  `DATABASE_URL` basılmaz — 2026-09-10'da yedi sır kopyası tam bu yoldan doğdu.
 - **`main`/`master`'a push YOK · force-push YOK · merge YOK.** Kendi dalın.
 - **Secret DEĞERİ** hiçbir yere yazılmaz/basılmaz — yalnız anahtar ADLARI.
 - **Sunucuda `tsc` YASAK** — build daima Mac'te (911MB kutu, OOM geçmişi).
