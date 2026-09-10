@@ -20,7 +20,9 @@
 import prisma from '../config/db';
 import logger from '../config/logger';
 
-export type ContentEntityType = 'ITEM' | 'GAME';
+// MISSION (2026-09-11): sinyal korpusu üreteci TR satırlarını `ContentTranslation`a
+// yazıyordu ama hiçbir uç giydirmiyordu — "yazılır ama sunulmaz" (ajan bulgusu).
+export type ContentEntityType = 'ITEM' | 'GAME' | 'MISSION';
 
 /** entityId → { field: value } haritası (tek toplu sorgu). */
 export async function loadTranslations(

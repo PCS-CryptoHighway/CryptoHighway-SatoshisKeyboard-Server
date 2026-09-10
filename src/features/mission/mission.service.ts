@@ -4,6 +4,7 @@ import { HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import { validate } from '../../utils/validate';
 import logger from '../../core/config/logger';
+import { hydrateRows } from '../../core/i18n/content-hydrate';
 import { ensurePermission } from '../../core/services/permission.service';
 import {
   createSignalCommandSchema,
@@ -474,7 +475,7 @@ export const updateCurrentSignal = async (data: unknown) => {
   }
 };
 
-export const getCurrentSignal = async () => {
+export const getCurrentSignal = async (locale?: string) => {
   try {
     ensurePermission('signal/READ', { allowRoles: ['ADMIN', 'USER'] });
     logger.debug('signal.get.current.start');
@@ -487,6 +488,14 @@ export const getCurrentSignal = async () => {
       },
     });
     if (!result) throw new HttpError(404, 'Signal not found');
+    // TR giydirme (2026-09-11): `ContentTranslation(MISSION, tr, description|reasoning)`
+    // satırları üreteç tarafından yazılıyordu ama hiçbir uç okumuyordu.
+    // Yalnız var olan alan giydirilir; çeviri yoksa EN kaynak metin akar
+    // (`hydrateRows` sözleşmesi — içerik teslimi asla düşmez).
+    await hydrateRows('MISSION', locale, [result], r => r.id, (r, tr) => {
+      if (tr.description) r.description = tr.description;
+      if (tr.reasoning) r.reasoning = tr.reasoning;
+    });
     logger.info('signal.get.current.success', { signalId: result.id });
     return result;
   } catch (error) {

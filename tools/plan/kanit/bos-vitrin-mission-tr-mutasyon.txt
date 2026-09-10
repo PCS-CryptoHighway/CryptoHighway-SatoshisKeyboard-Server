@@ -1,0 +1,6 @@
+M0 (temiz)                                     exit=0  fail=0 pass=42 total=42
+✅ MB1 · engelli satır yine canlı sayılır         exit=1 fail=1 pass=41 total=42
+✅ MB2 · MISSION giydirme sökülür                 exit=1 fail=1 pass=41 total=42
+✅ KONTROL · storefront-guard yorumu              exit=0 fail=0 pass=42 total=42
+
+GERİ → sunucu dosyaları bire bir: True

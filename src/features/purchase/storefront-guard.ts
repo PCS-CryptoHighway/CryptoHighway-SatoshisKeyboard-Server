@@ -270,14 +270,27 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
   //
   // CANCELED sayılmaz (bilerek iptal edilmiş), süresi geçmiş de sayılmaz —
   // sayılan tek şey GELECEĞE bakan bir pencere.
+  // 🔴 ENGELLİ SATIR "CANLI" DEĞİLDİR (2026-09-11, kervan rafı seed ölçümü).
+  // Bu yasa ilk yazımında yalnız takvime bakıyordu: yukarıda C1.1 ile
+  // ENGELLENMİŞ (`blockedCaravanItemIds`) bir satır — abonelik ürününe bağlı
+  // ITM_004/005 gibi — burada "canlı" sayılıyordu. Oyuncunun gördüğü liste ise
+  // `caravan.item.service` süzgecinden geçer ve o satırları HİÇ göstermez.
+  // Sonuç: raf fiilen boşken kalkan susuyordu — başarısı ile körlüğü aynı
+  // şekle sahipti, ikinci kez ([[feedback_vakum_basari]]). Sayılan tek şey
+  // oyuncunun GÖREBİLECEĞİ satırdır: takvimde VE teslim edilebilir.
   const caravanCanli = caravan.filter(
     c =>
       c.status !== 'CANCELED' &&
+      !blockedCaravanItemIds.has(c.id) &&
       (!c.startsAt || c.startsAt <= now) &&
       (!c.endsAt || c.endsAt > now),
   );
   const caravanPlanli = caravan.filter(
-    c => c.status !== 'CANCELED' && c.startsAt && c.startsAt > now,
+    c =>
+      c.status !== 'CANCELED' &&
+      !blockedCaravanItemIds.has(c.id) &&
+      c.startsAt &&
+      c.startsAt > now,
   );
   // ⚠ VE HİÇ KAYIT YOKKEN SUSAR. İlk yazımda bu koşul yoktu ve ölçüm anında
   // gösterdi: sıfırlanmış bir veritabanında (her testin başlangıcı) kalkan

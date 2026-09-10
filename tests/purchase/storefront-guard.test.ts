@@ -231,6 +231,65 @@ describe('runStorefrontAudit — C1/C2', () => {
     await prisma.caravanItem.delete({ where: { id: ci.id } });
     await prisma.storeProduct.delete({ where: { id: subProduct.id } });
   }, 30000);
+
+  /**
+   * C1.1b KÖR NOKTASI (2026-09-11, kervan rafı seed ölçümünde bulundu):
+   * raf yalnız ENGELLİ satırlardan oluşuyorsa oyuncu HİÇBİR ŞEY görmez
+   * (`caravan.item.service` süzgeci onları göstermez) ama eski yasa takvime
+   * bakıp "canlı 2" sayıyor, BOŞ_VİTRİN susuyordu. Canlıdaki hâl tam buydu:
+   * iki satır, ikisi abonelik ürününe bağlı, raf fiilen boş, kalkan sessiz.
+   */
+  it('C1.1b: yalnız ENGELLİ satırlardan oluşan raf BOŞ_VİTRİN sayılır (engelli = canlı DEĞİL)', async () => {
+    // Kanonik seed'in kendi caravan satırları varsa test boyunca iptal edilir,
+    // sonunda birebir geri konur — yasa "raf vardı ve boşaldı" hâlini sınar.
+    const digerleri = await prisma.caravanItem.findMany({
+      where: { status: { not: 'CANCELED' } },
+      select: { id: true, status: true },
+    });
+    const subProduct = await prisma.storeProduct.create({
+      data: {
+        appleProductId: 'com.cryptohighway.sub.ghost_bos_vitrin',
+        googleProductId: 'ghost.sub.google.bos_vitrin',
+        priceTier: 'tier1',
+        productType: 'SUBSCRIPTION',
+        status: 'ACTIVE',
+      },
+      select: { id: true },
+    });
+    const anyItem = await prisma.item.findFirst({ where: { status: 'ACTIVE' }, select: { id: true } });
+    const yeni: string[] = [];
+    try {
+      for (const d of digerleri) {
+        await prisma.caravanItem.update({ where: { id: d.id }, data: { status: 'CANCELED' } });
+      }
+      for (let i = 0; i < 2; i++) {
+        // (itemId, startsAt, endsAt) benzersizdir — iki satır pencereyi 1 sn kaydırır.
+        const ci = await prisma.caravanItem.create({
+          data: {
+            itemId: anyItem!.id,
+            storeProductId: subProduct.id,
+            status: 'ACTIVE',
+            startsAt: new Date(Date.now() - 1000 * (i + 1)),
+            endsAt: new Date(Date.now() + 60 * 60 * 1000 + 1000 * i),
+          },
+          select: { id: true },
+        });
+        yeni.push(ci.id);
+      }
+      const res = await runStorefrontAudit();
+      // İki satır da YANLIŞ_SATIŞ ile engelli…
+      expect(yeni.every(id => res.blockedCaravanItemIds.has(id))).toBe(true);
+      // …ve raf bu yüzden BOŞTUR — kalkan bunu SÖYLEMELİ.
+      const bos = res.violations.find(v => v.kind === 'BOŞ_VİTRİN' && v.surface === 'caravanItem');
+      expect(bos).toBeTruthy();
+    } finally {
+      for (const id of yeni) await prisma.caravanItem.delete({ where: { id } });
+      for (const d of digerleri) {
+        await prisma.caravanItem.update({ where: { id: d.id }, data: { status: d.status } });
+      }
+      await prisma.storeProduct.delete({ where: { id: subProduct.id } });
+    }
+  }, 30000);
 });
 
 describe('D1 bellek kümeleri', () => {

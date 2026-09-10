@@ -35,7 +35,8 @@ export const getCurrentSignalHandler = async (
   next: NextFunction,
 ) => {
   try {
-    const result = await getCurrentSignal();
+    // Dil: item uçlarıyla aynı sözleşme (`req.locale`; ?lang / Accept-Language).
+    const result = await getCurrentSignal(req.locale);
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);
