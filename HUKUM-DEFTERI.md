@@ -568,3 +568,35 @@ düşüş kimlikle ilgisizdi — kimlik satırı aynı koşuda **çalıştı**. 
 sebep basan bir kapı, operatörü yanlış tamire gönderir; sebep artık Apple'ın
 kendi hata kodundan sınıflandırılır ve ham çıktı tarihli dosyada saklanır.
 
+## T22 — TABAN ALINDI; PARK KUYRUĞU AÇILIR (2026-09-10)
+
+> **Reader'ın kendi cümleleri (parafraz yok), aynı akşam, üç mesaj:**
+> *"telefonda fps testi yaptim iyi."*
+> *"park halindeki her seyi implement et"*
+> *"github.com/nftechie/stonkfly bunu bizim oyuna koyabilir misin?"*
+
+**Bağlam — ölçüldü (prod salt-okur, HUD `perf_sample`, iPhone Air, iOS 26.6.1).**
+Bugün 257 Release örneği (build 346-360) + 3 Debug örneği (362, 19:25). Build
+360 uzun oturum (69 örnek): **min fps 107 · p10 109 · medyan 111**; hitch en
+kötü 0,5 sn penceresi medyan 52,7 ms; **hitch ortalaması medyan 14,5 ms/s,
+en kötü 19,8**. Açılış ilk 60 sn: min 48-103, hitch 135-450 (ısınma).
+KAPI-1 (`min ≥ 110` VE `hitch ≤ 5 ms/s`) **iki yarısıyla KIRMIZI** — Reader'ın
+"iyi" hissi ile sayacın ölçtüğü ayrı iki gerçektir; ikisi de deftere yazılır.
+
+**Hüküm.**
+1. **Taban artık ALINMIŞTIR** (`karne/perf-taban-2026-08-22/OLCUM.md`
+   sayılarla dolar; `OLCULEMEDI` yalnız etiketi olmayan sahneye kalır).
+   "Taban alınmadan chrome/hareket dokunuşu land edilemez" kilidi (GEREK-1878)
+   AÇILIR; "önce/sonra HUD" (GEREK-1900) **otomatik örneklerle** ölçülür —
+   Reader'a yeniden okuma yaptırılmaz, sonraki oyun oturumu 'sonra'dır.
+2. **PARK kuyruğu iş listesidir.** PARK-ARAC (29) benim; PARK-READER içinde
+   sebebi 'cihaz/taban' olan 13 kalem yeniden ölçülür ve ya kapanır ya işe
+   döner; PARK-PROD (5) hazırlanır, canlıya yazım T20 gereği tek kelimeyle
+   ("yaz") açılır; Apple/ASC/hesap elini isteyen PARK-READER kalemleri
+   runbook'ta kalır — onları ben yapamam ve yapamadığımı yazarım.
+3. **TALEP-57 sırası yerine geldi:** telefon (362, 21:24) → Reader baktı →
+   TestFlight 362 yüklemesi başlatıldı (T21: karar, spam değil).
+4. **stonkfly** bir SORUDUR, hüküm değil: önce ölçülür (ne, lisans, para
+   etiği, LFA donukluğu, Apple kuralı), cevap CEVAPLAR'a yazılır; oyuna
+   giriş kararı SKILL/ÖLÇÜM'ün, veto Reader'ın.
+

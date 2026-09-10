@@ -4,6 +4,46 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-10 (66) · Üç mesajına cevap: FPS ölçüldü (sayaç "iyi" demiyor) · park kuyruğu açıldı · stonkfly oyuna neden giremez
+
+**1. "telefonda fps testi yaptım iyi."** Sağ ol — sayaç açıkken her 30 saniyede sunucuya düşen örnekleri okudum (bugün 257 tane,
+hepsi senin telefonundan, Release sürüm). Senin hissin "iyi"; sayacın ölçtüğü şu:
+
+| | ölçülen | kapı |
+|---|---|---|
+| en düşük kare hızı (uzun oturum) | 107 | 110 |
+| takılma (saniyede kaybolan ms, ortalama) | 14,5 | 5 |
+
+Göz fark etmiyor ama sayaç saniyede 15 ms'lik sürekli küçük takılma görüyor; Apple'ın "iyi" çizgisi 5. Bu bir arıza değil,
+oyunun bugünkü tabanı — 354'ten 360'a her sürüm aynı şekli veriyor. Ne yapacağım: önce görünen hiçbir pikseli değiştirmeden
+takılmayı azaltan işler (ana ekranın kökü dört veri kaynağını birden dinliyor, gereksiz yeniden çiziliyor), sonra efektler.
+Sayacı bir daha açman gerekmiyor — oynadıkça örnekler kendiliğinden düşüyor, "sonra"yı oradan okuyacağım.
+
+**2. TestFlight:** 362'ye telefonda baktığın için kuralımız gereği (önce telefon, sen bakınca TestFlight) 22:55'te yükledim;
+birkaç dakikaya TestFlight'ta görünür.
+
+**3. "park halindeki her şeyi implement et."** Defterde 91 park kaydı var; hepsini tek tek açtım, üç küme:
+- **Benim yapabildiklerim — başladım:** taban ölçümü (bitti) · takılma azaltma · giriş duvarındaki iki düz ekrana atmosfer ·
+  iOS 18 yakınlaşma geçişleri (3 yer) · simülatör ikili-kare aracı · sitenin ana sayfası (oyun görseli, form ana sayfada,
+  başlık/açıklama, kurucu sayacı, Türkçe adres — site bu sunucuda yaşıyor, "kaynağı yok" notu yanlıştı) · içerik hattının
+  kalan 10 üretimi + 60 çürütme (ajan bütçesi geri geldi) · 14 kâğıt üretimini ekrana taşıma.
+- **Canlı sunucuya yazı isteyen 5 kalem:** kozmetik görünüm sütunu · streak basamak geçmişi · sinyal korpusu · kervan içeriği ·
+  sıralama kalıntısı. Hepsini hazırlıyorum; canlıya yazmak için kuralımız tek kelimen: **"yaz"** (kural senin: canlı veriye
+  yazım yalnız açık onayla).
+- **Senin elin / senin kararın:** Apple-ASC işleri (runbook, değişmedi) · yeni ekran omurgasının (EV/matruşka, 13 kalem) canlıya
+  inişi — "canlıya al" cümlenle ve kendi kapılarıyla iner, kendiliğinden birleştirmem (bugün perf kapısı da kırmızı) · stüdyo
+  işleri (Pulse, uyanış varyantları, sıralama görseli) — planında "kod stüdyonun" yazıyor; "sen yap" dersen yaparım.
+
+**4. stonkfly:** Baktım. Bir meyve sineğinin beyin haritasını (166 bin nöron) bilgisayarda çalıştırıp Bitcoin fiyatına bakarak
+"al/sat/bekle" diyen bir deney; gerçek Coinbase hesabına emir verebiliyor. Oyuna olduğu gibi giremez, üç duvar var:
+(1) gerçek para ve gerçek borsa emri — bizde her şey simülasyon, hem Apple kuralı hem bizim yasamız; (2) birkaç GB beyin verisi +
+Python/C++ — telefonda çalışmaz, 1 GB'lık sunucumuzda da çalışmaz; (3) yazarları kendileri "kâr öğrenmesi gösterilmedi" diyor.
+Girebileceği tek şekil: ayrı bir makinede kâğıt modunda koşup sinyalini oyuna "sinek beyni" adlı bir misafir tüccar olarak
+göstermek — eğlenceli ve otantik, ama para kapısına uzak; şimdilik harcama. Sıraya (BACKLOG) yazdım; MONEY IN'den sonra istersen açarız.
+
+### SENDE bekleyen
+0m YOL'u aç · 0i sunucuyu canlıya al · canlıya yazım için "yaz" (madde 3) · omurga inişi için "canlıya al" (madde 3).
+
 ## 2026-09-10 (65) · Kurucu e-posta listesi: rıza artık YAZILI (politika §2.G + form satırı) · sunucu logları "kör" değildi, gürültülüydü · sende: 0c/0m/0i değişmedi
 
 ### Ne oldu (oyuncu diliyle)
