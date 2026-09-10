@@ -276,6 +276,30 @@ güncellenir + mutasyon kanıtı; deploy 0i ile birlikte (Sezon 3 öncesi/sonras
 `[0k] = drop emek değil` ya da `[0k] = kalsın`.
 
 
+## 0l · 🟡 **AÇIK (bugün bloklamıyor) — "SOUNDS OF THE READER" SES PAKETİNİN TİCARİ LİSANSI** (2026-09-10)
+
+### NE
+Görsel devrim (stüdyo/PBE) ses kaynağı olarak `~/Movies/The Reader/SOUNDS OF THE READER` paketini
+anayasasına yazdı (14 kategori). O sesler App Store sürümüne indiği gün paketin **ticari kullanım
+lisansı** elimizde olmalı. Ölçtüm: bugün canlı uygulamada da PBE'de de paketten kopyalanmış **0 dosya**
+(iki depoda 43'er `.caf`, birebir aynı küme) — yani bugün hiçbir şeyi bloklamıyor; ilk ses kademesi
+canlıya alınmadan önce şart.
+
+### NİYE SENDE
+Üçüncü kişinin hakkı: paketi sen edindin; lisans belgesi/faturası sende.
+
+### ADIM ADIM
+Tek satır yaz:
+> `[0l] = lisans var` (nereden: satın alma/lisans metni — dosyayı `AppStoreSubmission/` altına koy, ben okurum)
+> **veya** `[0l] = yok / bakacağım`
+
+### DOĞRULAMA (BENİM)
+Lisans belgesi depoda; ses kademesi inmeden `canliya-inis-stratejisi` §3-5 kapısı yeşil.
+
+### BANA NE SÖYLE
+`[0l] = lisans var` ya da `[0l] = yok`.
+
+
 ## 0b · 🔴 **AÇIK — TEST SUNUCUSUNU SIFIRLAMA İZNİ** (2026-09-07)
 
 ### NE

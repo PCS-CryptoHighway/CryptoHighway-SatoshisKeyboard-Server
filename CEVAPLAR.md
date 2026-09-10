@@ -23,6 +23,13 @@ Ayarlar'da hangi satırın ölü olduğunu ölçmek için sunucunun olay defteri
 kapisi'ni main'e al ve canlıya çıkar"** dersen gerisi bende. Bu bir kontrol listesi
 değil, tek kapı — kural senin ("main'e push yok"), o yüzden sende.
 
+### Görsel devrim: iniş planı hazır, senin "canlıya al"ını bekliyor
+Stüdyonun test sürümü (31 Ağustos'ta durdu) ile canlı arasında 230'a 72 commit fark var; tek
+seferde birleştirmek ikisini de kırar. Plan: parça parça, her parçada "vay" testi + 249 nöbet +
+telefonda ölçülmüş kare hızı (senin FPS sayacı turun — hâlâ bekliyor) + gerekiyorsa ses paketi
+lisansı (0l — bugün bloklamıyor). Belge: `docs/canliya-inis-stratejisi-gorsel-2026-09-10.md`.
+Sen "canlıya al: <parça>" dediğinde başlar; demediğin sürece canlıya dokunmam.
+
 ### 🔴 Üçüncü soru (tek satır): LFA drop'u "emek" saymaya devam edelim mi? (runbook 0k)
 Highway Pass ve Order puanı beş oyun eylemine ödüyor; biri drop. Drop rastgele değil —
 combo'dan türüyor, combo abonelik/eşyayla hızlanıyor. Canlıda ölçtüm: **sezon HXP'sinin

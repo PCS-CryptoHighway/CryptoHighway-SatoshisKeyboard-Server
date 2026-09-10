@@ -32,10 +32,10 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **577 hüküm · 249 nöbet · 18/18 kapı — 🟢 F06 kapılandı: öncüller ✓ · FAZ 0 ✓ · kalan 16 Reader/sonrası · 🔴 LFA_DROP 'emek' ölçümü mühre çarptı → 0k · F19 14/15 (360)**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **582 hüküm · 249 nöbet · 18/18 kapı — 🟢 F24: canlıya iniş stratejisi YAZILDI (PBE 72 ↔ canlı 230 commit) · K59 reddi bayattı · F06 kapılandı · F19 14/15 (360)**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
-(motor turu; F06 tamamen kapılandı (R2 0j · [onay] · S3 · 0k) → kilit sonraki faza geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
+(motor turu; F24'te kalan (24.6-24.9) stüdyo/yönetmen kademelerine bağlı → kilit sonraki faza geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
 
 İki depo da itildi ve ölçüldü: iOS `1348ca6e` (348 Apple'da `export-348-20260910T122505Z` + telefonda
 `cihaz-kurulum 348`, `build_borcu_guard` yeşil, rev-list 0) · sunucu `65ba289` + bu save point (rev-list 0).
@@ -204,6 +204,19 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
   KONTROL sahte iOS kökünde (`CHW_IOS_DIR`) TAM.
 - F06 kalan 16 kalem kapılandı: FAZ 1-4 → PARK-READER (R2 0j · [onay] · §8-4 · S3); 6.35 attach ≥%8 ve 6.37 W ekseni →
   YAPILMAYACAK (yeniden açılma koşulu yazılı). F06 %100 değil — %100 olması Reader'ın R2/onay adımlarına bağlı.
+
+### ①i F24 GÖRSEL DEVRİM — koordinasyon: iniş stratejisi yazıldı, hükümler ölçüldü (stüdyo klasörüne DOKUNULMADI)
+- **Mesafe ölçüldü:** PBE `feat/gorsel-deneyim` son commit 31 Ağustos (K68); ortak ata `e35f1711` (build 272). Canlı
+  **230 commit ileride**, PBE **72 commit ileride** → dal merge YOK, parça parça cherry-pick ("kademe"). Ses: iki depoda
+  43=43 `.caf`, paketten kopyalanmış 0 dosya.
+- **24.11 YAPILDI:** `docs/canliya-inis-stratejisi-gorsel-2026-09-10.md` — yönetmen sözlüğü (K26/K27: "canlıya al" =
+  PBE parçasını canlı görünüme dahil et; canlıya Claude dokunmaz), kademe kapıları (vay testi · 249 nöbet · perf tabanı
+  9/9 · K27 dışlamaları · ses lisansı · LFA donuk · build+telefon), sıra önerisi (perf tabanı → Yama 1 → ONE LANGUAGE →
+  GATE/Island → Yama 2). İcra yönetmenin "canlıya al" çağrısına bağlı.
+- **24.4 K59 → YAPILMAYACAK:** yönetmen K61'de reddetti, K63'te orijinal düzen geri geldi — indeks bayattı.
+- **24.5 K60 dalga-2 → YAPILDI (PBE'de, K67);** canlıda karşılığı büyük ölçüde zaten var (F13).
+- **24.3 120-stabilite avı → PARK-READER:** perf tabanı 9/9 ÖLÇÜLEMEDİ — Reader'ın FPS sayacı turu (plan A) olmadan av yok.
+- **24.10 ses paketi lisansı → PARK-READER (0l):** bugün 0 paket dosyası canlıda/PBE'de → bloklamıyor; ilk ses kademesinden önce şart.
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple
