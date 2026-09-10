@@ -4,6 +4,35 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-10 (67) · "error yazanları aktifleştir" → hat yeniden koşuyor · park dalgası: ekranda ve sitede ne değişti
+
+**Üretim hattı.** Ayın harcama sınırı hattı yarı yolda durdurmuştu (12 üretim "Error"). Sen kredi açıp "aktifleştir" deyince
+koşuyu durdurup aynı kimlikten devam ettirdim: bitenler hazır sonuçtan geliyor, hata alanlar ve yarım kalanlar yeniden koşuyor;
+diskteki hiçbir dosyaya dokunmadım (76 dosya ağaçta). Şu an: 65 sonuç (hasat+kanal+üretim) üretim bitti · 18 yeniden koşuyor. Bitince çürütme (60) ve
+sentez kendiliğinden geliyor; sonra hepsini tek seferde kaydedip telefona atacağım — o yüzden 363 telefona biraz sonra iner
+(ajanların yarım dosyaları şu an derlemeyi kırıyor, normal).
+
+**Bu arada inenler (senin "park" sözünle):**
+- Giriş duvarındaki iki düz ekran (ilk ekran + misafir girişi) artık zincirin gökyüzünde — doktrin kuşanan oyuncu atmosferi
+  kaybetmiyor. Ölçüsü: bir sonraki oyun oturumunun otomatik kare örnekleri.
+- iOS 18 telefonlarda üç kart artık büyüyerek açılıyor (Terminal'deki çift kartı → grafik · Profil'deki envanter kartı ·
+  skor başlığı → sıralama). Eski iOS'ta hiçbir şey değişmez.
+- "Ana menüyü en bilmeyen de anlasın" isteğin için önce ölçü kurdum: hangi sekmeye/satıra kaç kez basılıyor, kaç saniye
+  sonra kaçılıyor. Birkaç gün oynanınca tasarımı sayıyla yapacağım; senin son "daha az buton" kararının üstüne değil.
+- Para yazan yedi yerde kısaltma vardı ("+1.5K Gold", "1M P1X", "4.3q"): hepsi tam rakam oldu; bir nöbet artık yenisini
+  doğmadan yakalıyor.
+- Site ana sayfası: üç oda görseli (LFA · Terminal · kural kartı) ve "sunucuda sayılan koltuk: N / 10.000" satırı geldi;
+  sayı gerçek, yoksa satır hiç basılmıyor. Canlıya sen sunucuyu yayınlayınca (0i) çıkar.
+- Küfür filtresi Türkçe'yi ayraç ardında da yakalıyor (deneme: bir sargı kelimesi İngilizce sözlükte küfür sayıldığı için
+  ilk sınav yalan söylüyordu — düzeltildi). Apple'ın "teslim ettin mi" sorusunun cevaplandığı satır çivilendi.
+
+**Canlıya yazı isteyen üç kalem hazır (tek kelimen "yaz"):** kozmetik görünüm sütunu (boş sütun, veri yok) · streak basamak
+geçmişi (kuru koşu kanıtlı, yalnız 7+ gün streak'i olanlara) · sıralama kalıntısı için önce ölçüm logu (deploy'la açılır, 7 gün
+sayar). Hepsi sunucuyu yayınlamanla (0i) birlikte iner.
+
+### SENDE bekleyen
+0m YOL'u aç · 0i sunucuyu canlıya al · "yaz" (üç kalem) · omurga inişi için "canlıya al".
+
 ## 2026-09-10 (66) · Üç mesajına cevap: FPS ölçüldü (sayaç "iyi" demiyor) · park kuyruğu açıldı · stonkfly oyuna neden giremez
 
 **1. "telefonda fps testi yaptım iyi."** Sağ ol — sayaç açıkken her 30 saniyede sunucuya düşen örnekleri okudum (bugün 257 tane,
