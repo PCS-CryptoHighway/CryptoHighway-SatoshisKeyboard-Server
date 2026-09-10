@@ -29,6 +29,7 @@ seferde birleştirmek ikisini de kırar. Plan: parça parça, her parçada "vay"
 telefonda ölçülmüş kare hızı (senin FPS sayacı turun — hâlâ bekliyor) + gerekiyorsa ses paketi
 lisansı (0l — bugün bloklamıyor). Belge: `docs/canliya-inis-stratejisi-gorsel-2026-09-10.md`.
 Sen "canlıya al: <parça>" dediğinde başlar; demediğin sürece canlıya dokunmam.
+Stüdyo tarafında senden bekleyen iki küçük şey: **ses-kısma sorusu** (K56, stüdyonun CEVAPLAR'ında, cevapsız) ve **Island nişanı için Apple hesabı** (K47'de inşa edildi, telefona inmesi senin hesabından).
 
 ### 🔴 Üçüncü soru (tek satır): LFA drop'u "emek" saymaya devam edelim mi? (runbook 0k)
 Highway Pass ve Order puanı beş oyun eylemine ödüyor; biri drop. Drop rastgele değil —

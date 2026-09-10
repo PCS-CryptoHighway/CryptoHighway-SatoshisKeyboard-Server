@@ -32,7 +32,7 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **582 hüküm · 249 nöbet · 18/18 kapı — 🟢 F24: canlıya iniş stratejisi YAZILDI (PBE 72 ↔ canlı 230 commit) · K59 reddi bayattı · F06 kapılandı · F19 14/15 (360)**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **586 hüküm · 249 nöbet · 18/18 kapı — 🟢 F24: canlıya iniş stratejisi YAZILDI (PBE 72 ↔ canlı 230 commit) · K59 reddi bayattı · F06 kapılandı · F19 14/15 (360)**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
 (motor turu; F24'te kalan (24.6-24.9) stüdyo/yönetmen kademelerine bağlı → kilit sonraki faza geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
@@ -217,6 +217,9 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **24.5 K60 dalga-2 → YAPILDI (PBE'de, K67);** canlıda karşılığı büyük ölçüde zaten var (F13).
 - **24.3 120-stabilite avı → PARK-READER:** perf tabanı 9/9 ÖLÇÜLEMEDİ — Reader'ın FPS sayacı turu (plan A) olmadan av yok.
 - **24.10 ses paketi lisansı → PARK-READER (0l):** bugün 0 paket dosyası canlıda/PBE'de → bloklamıyor; ilk ses kademesinden önce şart.
+- **Kalan dört (24.6-24.9):** K56 ses-kısma sorusu yönetmence CEVAPSIZ (stüdyo yasası: hükümsüz iş yok) · Island nişanı PBE'de
+  inşa edildi, telefona inişi Apple hesabı (READER-EL) · THE GATE yüzü PBE'de indi, tam kapı kademe 3 · leaderboard görsel
+  katmanı stüdyoda başlamamış (rol sınırı → PARK-ARAC). **F24 bu oturumun elinden çıkanı bitirdi: 10/14 → 12 hüküm.**
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple
