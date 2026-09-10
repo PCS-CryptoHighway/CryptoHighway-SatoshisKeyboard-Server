@@ -32,14 +32,14 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **501 hüküm · 236 nöbet · 17/17 kapı — 🟢 BORU BAĞLANDI (348 telefonda) · ölü temizleyici söküldü · zar karnesi TAM · sahipsiz 23→0**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **503 hüküm · 237 nöbet · 17/17 kapı — 🟢 BORU BAĞLANDI (348 telefonda) · ölü temizleyici söküldü · zar karnesi TAM · sahipsiz 23→0**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
 (motor turu; kilit F21 — kalan üçü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın tek hareketi FPS sayacı)
 
 İki depo da itildi ve ölçüldü: iOS `1348ca6e` (348 Apple'da `export-348-20260910T122505Z` + telefonda
 `cihaz-kurulum 348`, `build_borcu_guard` yeşil, rev-list 0) · sunucu `65ba289` + bu save point (rev-list 0).
-Defter kapısı: 10.797 kayıt · 501 hüküm · YETİM 0 · motor 58 (tavan, yeni kimlik açılmadı).
+Defter kapısı: 10.797 kayıt · 503 hüküm · YETİM 0 · motor 58 (tavan, yeni kimlik açılmadı).
 
 ### ⓪ PLANIN "ŞİMDİ SOLO" KALEMLERİ — hepsi indi
 | kalem | sonuç | kanıt |
@@ -58,6 +58,12 @@ Defter kapısı: 10.797 kayıt · 501 hüküm · YETİM 0 · motor 58 (tavan, ye
 - Dağıtım tablosu: 118 çekirdek, 118 BARBELL, 118'i TOHUM (MAIN=100). İstemci tabloyu okur (YASA-2), sunucu sabit 10/90 —
   ayrışma GİZİL; **hangisi gerçek → ÜRÜN KARARI, defterde AÇIK** (çürütücü haklı: YASA-2 kurgu koruyor olabilir).
 - Execute kuralları: 1 sinyal, OVERRIDE_ASSETS 0 → `computeTargetForUser` override'ı taşımıyor, gizil; ayrı kalem.
+
+### ①b 14.1 KAPANDI — F14 sıfırdan çıktı (AÇLIK KURALI)
+Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 14'ü LFA tap bölgesinde). Kapı ÇAĞRI SATIRINDA
+(`if hapticEnabled { … }`): stil/şiddet/zamanlama birebir, LFA'ya jest/animasyon yok, `impactOccurred` jetonu yerinde
+(237/237 nöbet). `haptik_ayari_guard` (mandal 0 · yardımcı dedektör sınavı · vakum) + MH1-MH3 + KONTROL TAM.
+349 Apple'da (`export-349-20260910T124352Z`) ve telefonda (`cbcc86ee`). 14.2 (üç paralel API) AÇIK — cihaz his ölçümü ister.
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple

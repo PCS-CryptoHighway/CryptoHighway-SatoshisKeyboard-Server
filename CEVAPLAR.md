@@ -79,6 +79,10 @@ odası"nın hiçbir yerden çağrılmadığı ölçüldü, mühürlendi) ve **ü
   17 iptal); açık tek teklif 10 P1X, 28 gündür rezerve — tekliflere süre
   koymak ayrı bir karar, defterde açık.
 - Zar karnesi (Quantum Reforge %100 garantisi) izole veritabanıyla tam.
+- **Titreşimi kapatınca oyunun kalbi yine titriyordu.** Ayarlar'daki anahtar
+  21 yerde okunmuyordu, 14'ü LFA'nın vuruş bölgesinde. Hepsi kapıya alındı;
+  vuruş hissine, zamanlamaya, jestlere dokunulmadı — yalnız senin kapattığın
+  titreşim susuyor. Nöbeti ve mutasyon kanıtı tam; 349 numaralı sürüm bunun için.
 
 ### Ne bekliyor
 - **Sende:** FPS sayacı, 2 dakika. Başka hiçbir şey.
