@@ -1,0 +1,2143 @@
+{
+  "uretildi": "2026-09-10T20:47:57.060Z",
+  "kaynak": "coingecko:/coins/markets",
+  "girdi": {
+    "BTC": {
+      "fiyat": 77265,
+      "yuzde1s": 0,
+      "yuzde24s": -1.26029,
+      "yuzde7g": -5
+    },
+    "ETH": {
+      "fiyat": 2464.05,
+      "yuzde1s": -0.1,
+      "yuzde24s": -0.16796,
+      "yuzde7g": -2
+    },
+    "SOL": {
+      "fiyat": 100.04,
+      "yuzde1s": 0,
+      "yuzde24s": -2.29226,
+      "yuzde7g": -5.2
+    }
+  },
+  "kurallar": {
+    "ESIK": 0.15,
+    "GUCLU": 0.5,
+    "OLCEK": {
+      "s1": 1,
+      "s24": 5,
+      "g7": 15
+    },
+    "mercekler": [
+      {
+        "anahtar": "INTRADAY",
+        "kural": "R1",
+        "formul": "k = clamp(1h% / 1)"
+      },
+      {
+        "anahtar": "MOMENTUM",
+        "kural": "R2",
+        "formul": "o = clamp(24h% / 5)"
+      },
+      {
+        "anahtar": "WEEKLY",
+        "kural": "R3",
+        "formul": "u = clamp(7d% / 15)"
+      },
+      {
+        "anahtar": "CONFIRMATION",
+        "kural": "R4",
+        "formul": "o and u agree beyond ±0.15 ? (o+u)/2 : 0"
+      },
+      {
+        "anahtar": "STRUCTURE",
+        "kural": "R5",
+        "formul": "(2u + o) / 3"
+      },
+      {
+        "anahtar": "BLEND",
+        "kural": "R6",
+        "formul": "(k + o + u) / 3"
+      }
+    ],
+    "sepetler": [
+      {
+        "anahtar": "BTC",
+        "pay": {
+          "BTC": 100
+        }
+      },
+      {
+        "anahtar": "ETH",
+        "pay": {
+          "ETH": 100
+        }
+      },
+      {
+        "anahtar": "SOL",
+        "pay": {
+          "SOL": 100
+        }
+      },
+      {
+        "anahtar": "BTC-ETH",
+        "pay": {
+          "BTC": 50,
+          "ETH": 50
+        }
+      },
+      {
+        "anahtar": "BTC-SOL",
+        "pay": {
+          "BTC": 50,
+          "SOL": 50
+        }
+      },
+      {
+        "anahtar": "ETH-SOL",
+        "pay": {
+          "ETH": 50,
+          "SOL": 50
+        }
+      },
+      {
+        "anahtar": "BTC-ETH-SOL",
+        "pay": {
+          "BTC": 50,
+          "ETH": 30,
+          "SOL": 20
+        }
+      }
+    ],
+    "guncelSinyal": "253e9b5b-08d3-562e-80e1-64f81f0412e3"
+  },
+  "satirSayisi": 42,
+  "satirlar": [
+    {
+      "id": "4c0ae577-7eab-5df4-b986-9e54ecd35340",
+      "sira": 0,
+      "createdAt": "2026-09-10T20:47:57.060Z",
+      "mercek": "INTRADAY",
+      "sepet": "BTC",
+      "girdi": {
+        "yuzde1s": 0,
+        "yuzde24s": -1.26,
+        "yuzde7g": -5,
+        "k": 0,
+        "o": -0.25,
+        "u": -0.33
+      },
+      "komut": {
+        "warningLabel": "NO DIRECTION",
+        "reasoning": "Rule R1: k = clamp(1h% / 1); k=0, o=-0.25, u=-0.33; score 0 → no direction (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": 0,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.25,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.33,
+        "description": "INTRADAY lens on BTC. Basket-weighted change: 1h +0.00%, 24h -1.26%, 7d -5.00%. Direction: none, hold. The last hour sets the reading. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "No direction",
+            "cohort": "ALL",
+            "action": "BLOCK",
+            "blockMessage": "No direction under this lens today. Hold."
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 100
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC üzerinde GÜN İÇİ merceği. Sepet ağırlıklı değişim: 1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%. Yön: yok, bekle. Son bir saat okumayı belirler. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R1: k = clamp(1h% / 1); k=0, o=-0.25, u=-0.33; puan 0 → yön yok (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "c127ec84-0a82-5e62-9ea9-721f33015e4c",
+      "sira": 1,
+      "createdAt": "2026-09-10T20:47:58.060Z",
+      "mercek": "MOMENTUM",
+      "sepet": "BTC",
+      "girdi": {
+        "yuzde1s": 0,
+        "yuzde24s": -1.26,
+        "yuzde7g": -5,
+        "k": 0,
+        "o": -0.25,
+        "u": -0.33
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R2: o = clamp(24h% / 5); k=0, o=-0.25, u=-0.33; score -0.25 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.25,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.25,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.33,
+        "description": "MOMENTUM lens on BTC. Basket-weighted change: 1h +0.00%, 24h -1.26%, 7d -5.00%. Direction: SHORT. The last 24 hours set the reading. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 100
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC üzerinde İVME merceği. Sepet ağırlıklı değişim: 1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%. Yön: SHORT. Son 24 saat okumayı belirler. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R2: o = clamp(24h% / 5); k=0, o=-0.25, u=-0.33; puan -0.25 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "ea3b085f-96a7-5d08-b236-a78f739679e8",
+      "sira": 2,
+      "createdAt": "2026-09-10T20:47:59.060Z",
+      "mercek": "WEEKLY",
+      "sepet": "BTC",
+      "girdi": {
+        "yuzde1s": 0,
+        "yuzde24s": -1.26,
+        "yuzde7g": -5,
+        "k": 0,
+        "o": -0.25,
+        "u": -0.33
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R3: u = clamp(7d% / 15); k=0, o=-0.25, u=-0.33; score -0.33 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.33,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.25,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.33,
+        "description": "WEEKLY TREND lens on BTC. Basket-weighted change: 1h +0.00%, 24h -1.26%, 7d -5.00%. Direction: SHORT. The last 7 days set the reading. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 100
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC üzerinde HAFTALIK EĞİLİM merceği. Sepet ağırlıklı değişim: 1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%. Yön: SHORT. Son 7 gün okumayı belirler. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R3: u = clamp(7d% / 15); k=0, o=-0.25, u=-0.33; puan -0.33 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "cab95f60-bbc8-5669-bf14-7f3f919655da",
+      "sira": 3,
+      "createdAt": "2026-09-10T20:48:00.060Z",
+      "mercek": "CONFIRMATION",
+      "sepet": "BTC",
+      "girdi": {
+        "yuzde1s": 0,
+        "yuzde24s": -1.26,
+        "yuzde7g": -5,
+        "k": 0,
+        "o": -0.25,
+        "u": -0.33
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R4: o and u agree beyond ±0.15 ? (o+u)/2 : 0; k=0, o=-0.25, u=-0.33; score -0.29 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.29,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.25,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.33,
+        "description": "CONFIRMATION lens on BTC. Basket-weighted change: 1h +0.00%, 24h -1.26%, 7d -5.00%. Direction: SHORT. 24h and 7d must agree; if they do not, there is no direction. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 100
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC üzerinde TEYİT merceği. Sepet ağırlıklı değişim: 1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%. Yön: SHORT. 24 saat ile 7 gün aynı yönü göstermeli; göstermiyorsa yön yoktur. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R4: o and u agree beyond ±0.15 ? (o+u)/2 : 0; k=0, o=-0.25, u=-0.33; puan -0.29 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "2f0fe258-8c73-5484-9467-b323b599d137",
+      "sira": 4,
+      "createdAt": "2026-09-10T20:48:01.060Z",
+      "mercek": "STRUCTURE",
+      "sepet": "BTC",
+      "girdi": {
+        "yuzde1s": 0,
+        "yuzde24s": -1.26,
+        "yuzde7g": -5,
+        "k": 0,
+        "o": -0.25,
+        "u": -0.33
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R5: (2u + o) / 3; k=0, o=-0.25, u=-0.33; score -0.3 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.3,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.25,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.33,
+        "description": "STRUCTURE lens on BTC. Basket-weighted change: 1h +0.00%, 24h -1.26%, 7d -5.00%. Direction: SHORT. 7 days weigh two thirds, 24 hours one third. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 100
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC üzerinde YAPI merceği. Sepet ağırlıklı değişim: 1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%. Yön: SHORT. 7 gün üçte iki, 24 saat üçte bir ağırlıkta. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R5: (2u + o) / 3; k=0, o=-0.25, u=-0.33; puan -0.3 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "6f5dcc55-d00d-584f-98c0-de4e3840165f",
+      "sira": 5,
+      "createdAt": "2026-09-10T20:48:02.060Z",
+      "mercek": "BLEND",
+      "sepet": "BTC",
+      "girdi": {
+        "yuzde1s": 0,
+        "yuzde24s": -1.26,
+        "yuzde7g": -5,
+        "k": 0,
+        "o": -0.25,
+        "u": -0.33
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R6: (k + o + u) / 3; k=0, o=-0.25, u=-0.33; score -0.19 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.19,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.25,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.33,
+        "description": "BLEND lens on BTC. Basket-weighted change: 1h +0.00%, 24h -1.26%, 7d -5.00%. Direction: SHORT. 1h, 24h and 7d weigh equally. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 100
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC üzerinde HARMAN merceği. Sepet ağırlıklı değişim: 1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%. Yön: SHORT. 1 saat, 24 saat ve 7 gün eşit ağırlıkta. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R6: (k + o + u) / 3; k=0, o=-0.25, u=-0.33; puan -0.19 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "4182fd30-5289-59d0-a928-7197b9f7723e",
+      "sira": 6,
+      "createdAt": "2026-09-10T20:48:03.060Z",
+      "mercek": "INTRADAY",
+      "sepet": "ETH",
+      "girdi": {
+        "yuzde1s": -0.1,
+        "yuzde24s": -0.17,
+        "yuzde7g": -2,
+        "k": -0.1,
+        "o": -0.03,
+        "u": -0.13
+      },
+      "komut": {
+        "warningLabel": "NO DIRECTION",
+        "reasoning": "Rule R1: k = clamp(1h% / 1); k=-0.1, o=-0.03, u=-0.13; score -0.1 → no direction (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "NEUTRAL",
+        "marketTrend": "SIDEWAYS",
+        "trendValue": -0.1,
+        "mediumTermProbability": "LOW",
+        "mtpiValue": -0.03,
+        "longTermProbability": "LOW",
+        "ltpiValue": -0.13,
+        "description": "INTRADAY lens on ETH. Basket-weighted change: 1h -0.10%, 24h -0.17%, 7d -2.00%. Direction: none, hold. The last hour sets the reading. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "No direction",
+            "cohort": "ALL",
+            "action": "BLOCK",
+            "blockMessage": "No direction under this lens today. Hold."
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "ETHUSD",
+            "percentage": 100
+          }
+        ]
+      },
+      "tr": {
+        "description": "ETH üzerinde GÜN İÇİ merceği. Sepet ağırlıklı değişim: 1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%. Yön: yok, bekle. Son bir saat okumayı belirler. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R1: k = clamp(1h% / 1); k=-0.1, o=-0.03, u=-0.13; puan -0.1 → yön yok (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "f258a9ff-874b-5252-85d7-ccecf91f6023",
+      "sira": 7,
+      "createdAt": "2026-09-10T20:48:04.060Z",
+      "mercek": "MOMENTUM",
+      "sepet": "ETH",
+      "girdi": {
+        "yuzde1s": -0.1,
+        "yuzde24s": -0.17,
+        "yuzde7g": -2,
+        "k": -0.1,
+        "o": -0.03,
+        "u": -0.13
+      },
+      "komut": {
+        "warningLabel": "NO DIRECTION",
+        "reasoning": "Rule R2: o = clamp(24h% / 5); k=-0.1, o=-0.03, u=-0.13; score -0.03 → no direction (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "NEUTRAL",
+        "marketTrend": "SIDEWAYS",
+        "trendValue": -0.03,
+        "mediumTermProbability": "LOW",
+        "mtpiValue": -0.03,
+        "longTermProbability": "LOW",
+        "ltpiValue": -0.13,
+        "description": "MOMENTUM lens on ETH. Basket-weighted change: 1h -0.10%, 24h -0.17%, 7d -2.00%. Direction: none, hold. The last 24 hours set the reading. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "No direction",
+            "cohort": "ALL",
+            "action": "BLOCK",
+            "blockMessage": "No direction under this lens today. Hold."
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "ETHUSD",
+            "percentage": 100
+          }
+        ]
+      },
+      "tr": {
+        "description": "ETH üzerinde İVME merceği. Sepet ağırlıklı değişim: 1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%. Yön: yok, bekle. Son 24 saat okumayı belirler. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R2: o = clamp(24h% / 5); k=-0.1, o=-0.03, u=-0.13; puan -0.03 → yön yok (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "5017aee7-ecd9-537c-a8b3-6cd3e9e12864",
+      "sira": 8,
+      "createdAt": "2026-09-10T20:48:05.060Z",
+      "mercek": "WEEKLY",
+      "sepet": "ETH",
+      "girdi": {
+        "yuzde1s": -0.1,
+        "yuzde24s": -0.17,
+        "yuzde7g": -2,
+        "k": -0.1,
+        "o": -0.03,
+        "u": -0.13
+      },
+      "komut": {
+        "warningLabel": "NO DIRECTION",
+        "reasoning": "Rule R3: u = clamp(7d% / 15); k=-0.1, o=-0.03, u=-0.13; score -0.13 → no direction (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "NEUTRAL",
+        "marketTrend": "SIDEWAYS",
+        "trendValue": -0.13,
+        "mediumTermProbability": "LOW",
+        "mtpiValue": -0.03,
+        "longTermProbability": "LOW",
+        "ltpiValue": -0.13,
+        "description": "WEEKLY TREND lens on ETH. Basket-weighted change: 1h -0.10%, 24h -0.17%, 7d -2.00%. Direction: none, hold. The last 7 days set the reading. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "No direction",
+            "cohort": "ALL",
+            "action": "BLOCK",
+            "blockMessage": "No direction under this lens today. Hold."
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "ETHUSD",
+            "percentage": 100
+          }
+        ]
+      },
+      "tr": {
+        "description": "ETH üzerinde HAFTALIK EĞİLİM merceği. Sepet ağırlıklı değişim: 1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%. Yön: yok, bekle. Son 7 gün okumayı belirler. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R3: u = clamp(7d% / 15); k=-0.1, o=-0.03, u=-0.13; puan -0.13 → yön yok (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "c59e111a-bf7c-51d6-b6bf-bc073e8a8433",
+      "sira": 9,
+      "createdAt": "2026-09-10T20:48:06.060Z",
+      "mercek": "CONFIRMATION",
+      "sepet": "ETH",
+      "girdi": {
+        "yuzde1s": -0.1,
+        "yuzde24s": -0.17,
+        "yuzde7g": -2,
+        "k": -0.1,
+        "o": -0.03,
+        "u": -0.13
+      },
+      "komut": {
+        "warningLabel": "NO DIRECTION",
+        "reasoning": "Rule R4: o and u agree beyond ±0.15 ? (o+u)/2 : 0; k=-0.1, o=-0.03, u=-0.13; score 0 → no direction (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "NEUTRAL",
+        "marketTrend": "SIDEWAYS",
+        "trendValue": 0,
+        "mediumTermProbability": "LOW",
+        "mtpiValue": -0.03,
+        "longTermProbability": "LOW",
+        "ltpiValue": -0.13,
+        "description": "CONFIRMATION lens on ETH. Basket-weighted change: 1h -0.10%, 24h -0.17%, 7d -2.00%. Direction: none, hold. 24h and 7d must agree; if they do not, there is no direction. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "No direction",
+            "cohort": "ALL",
+            "action": "BLOCK",
+            "blockMessage": "No direction under this lens today. Hold."
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "ETHUSD",
+            "percentage": 100
+          }
+        ]
+      },
+      "tr": {
+        "description": "ETH üzerinde TEYİT merceği. Sepet ağırlıklı değişim: 1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%. Yön: yok, bekle. 24 saat ile 7 gün aynı yönü göstermeli; göstermiyorsa yön yoktur. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R4: o and u agree beyond ±0.15 ? (o+u)/2 : 0; k=-0.1, o=-0.03, u=-0.13; puan 0 → yön yok (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "5f5c0ade-f149-5d7b-a41a-e72a43049cd2",
+      "sira": 10,
+      "createdAt": "2026-09-10T20:48:07.060Z",
+      "mercek": "STRUCTURE",
+      "sepet": "ETH",
+      "girdi": {
+        "yuzde1s": -0.1,
+        "yuzde24s": -0.17,
+        "yuzde7g": -2,
+        "k": -0.1,
+        "o": -0.03,
+        "u": -0.13
+      },
+      "komut": {
+        "warningLabel": "NO DIRECTION",
+        "reasoning": "Rule R5: (2u + o) / 3; k=-0.1, o=-0.03, u=-0.13; score -0.1 → no direction (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "NEUTRAL",
+        "marketTrend": "SIDEWAYS",
+        "trendValue": -0.1,
+        "mediumTermProbability": "LOW",
+        "mtpiValue": -0.03,
+        "longTermProbability": "LOW",
+        "ltpiValue": -0.13,
+        "description": "STRUCTURE lens on ETH. Basket-weighted change: 1h -0.10%, 24h -0.17%, 7d -2.00%. Direction: none, hold. 7 days weigh two thirds, 24 hours one third. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "No direction",
+            "cohort": "ALL",
+            "action": "BLOCK",
+            "blockMessage": "No direction under this lens today. Hold."
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "ETHUSD",
+            "percentage": 100
+          }
+        ]
+      },
+      "tr": {
+        "description": "ETH üzerinde YAPI merceği. Sepet ağırlıklı değişim: 1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%. Yön: yok, bekle. 7 gün üçte iki, 24 saat üçte bir ağırlıkta. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R5: (2u + o) / 3; k=-0.1, o=-0.03, u=-0.13; puan -0.1 → yön yok (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "34aa67c2-a85a-59dd-bb01-f358d4dfe69b",
+      "sira": 11,
+      "createdAt": "2026-09-10T20:48:08.060Z",
+      "mercek": "BLEND",
+      "sepet": "ETH",
+      "girdi": {
+        "yuzde1s": -0.1,
+        "yuzde24s": -0.17,
+        "yuzde7g": -2,
+        "k": -0.1,
+        "o": -0.03,
+        "u": -0.13
+      },
+      "komut": {
+        "warningLabel": "NO DIRECTION",
+        "reasoning": "Rule R6: (k + o + u) / 3; k=-0.1, o=-0.03, u=-0.13; score -0.09 → no direction (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "NEUTRAL",
+        "marketTrend": "SIDEWAYS",
+        "trendValue": -0.09,
+        "mediumTermProbability": "LOW",
+        "mtpiValue": -0.03,
+        "longTermProbability": "LOW",
+        "ltpiValue": -0.13,
+        "description": "BLEND lens on ETH. Basket-weighted change: 1h -0.10%, 24h -0.17%, 7d -2.00%. Direction: none, hold. 1h, 24h and 7d weigh equally. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "No direction",
+            "cohort": "ALL",
+            "action": "BLOCK",
+            "blockMessage": "No direction under this lens today. Hold."
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "ETHUSD",
+            "percentage": 100
+          }
+        ]
+      },
+      "tr": {
+        "description": "ETH üzerinde HARMAN merceği. Sepet ağırlıklı değişim: 1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%. Yön: yok, bekle. 1 saat, 24 saat ve 7 gün eşit ağırlıkta. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R6: (k + o + u) / 3; k=-0.1, o=-0.03, u=-0.13; puan -0.09 → yön yok (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "b6d7b312-2777-5fd1-a10b-4f0c9b6cd82b",
+      "sira": 12,
+      "createdAt": "2026-09-10T20:48:09.060Z",
+      "mercek": "INTRADAY",
+      "sepet": "SOL",
+      "girdi": {
+        "yuzde1s": 0,
+        "yuzde24s": -2.29,
+        "yuzde7g": -5.2,
+        "k": 0,
+        "o": -0.46,
+        "u": -0.35
+      },
+      "komut": {
+        "warningLabel": "NO DIRECTION",
+        "reasoning": "Rule R1: k = clamp(1h% / 1); k=0, o=-0.46, u=-0.35; score 0 → no direction (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": 0,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.46,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.35,
+        "description": "INTRADAY lens on SOL. Basket-weighted change: 1h +0.00%, 24h -2.29%, 7d -5.20%. Direction: none, hold. The last hour sets the reading. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "No direction",
+            "cohort": "ALL",
+            "action": "BLOCK",
+            "blockMessage": "No direction under this lens today. Hold."
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "SOLUSD",
+            "percentage": 100
+          }
+        ]
+      },
+      "tr": {
+        "description": "SOL üzerinde GÜN İÇİ merceği. Sepet ağırlıklı değişim: 1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%. Yön: yok, bekle. Son bir saat okumayı belirler. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R1: k = clamp(1h% / 1); k=0, o=-0.46, u=-0.35; puan 0 → yön yok (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "0be0bd64-4838-587a-acab-f94a8e21b231",
+      "sira": 13,
+      "createdAt": "2026-09-10T20:48:10.060Z",
+      "mercek": "MOMENTUM",
+      "sepet": "SOL",
+      "girdi": {
+        "yuzde1s": 0,
+        "yuzde24s": -2.29,
+        "yuzde7g": -5.2,
+        "k": 0,
+        "o": -0.46,
+        "u": -0.35
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R2: o = clamp(24h% / 5); k=0, o=-0.46, u=-0.35; score -0.46 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.46,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.46,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.35,
+        "description": "MOMENTUM lens on SOL. Basket-weighted change: 1h +0.00%, 24h -2.29%, 7d -5.20%. Direction: SHORT. The last 24 hours set the reading. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "SOLUSD",
+            "percentage": 100
+          }
+        ]
+      },
+      "tr": {
+        "description": "SOL üzerinde İVME merceği. Sepet ağırlıklı değişim: 1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%. Yön: SHORT. Son 24 saat okumayı belirler. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R2: o = clamp(24h% / 5); k=0, o=-0.46, u=-0.35; puan -0.46 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "5e5397a1-289b-5beb-a0cd-d77597dd89fa",
+      "sira": 14,
+      "createdAt": "2026-09-10T20:48:11.060Z",
+      "mercek": "WEEKLY",
+      "sepet": "SOL",
+      "girdi": {
+        "yuzde1s": 0,
+        "yuzde24s": -2.29,
+        "yuzde7g": -5.2,
+        "k": 0,
+        "o": -0.46,
+        "u": -0.35
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R3: u = clamp(7d% / 15); k=0, o=-0.46, u=-0.35; score -0.35 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.35,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.46,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.35,
+        "description": "WEEKLY TREND lens on SOL. Basket-weighted change: 1h +0.00%, 24h -2.29%, 7d -5.20%. Direction: SHORT. The last 7 days set the reading. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "SOLUSD",
+            "percentage": 100
+          }
+        ]
+      },
+      "tr": {
+        "description": "SOL üzerinde HAFTALIK EĞİLİM merceği. Sepet ağırlıklı değişim: 1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%. Yön: SHORT. Son 7 gün okumayı belirler. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R3: u = clamp(7d% / 15); k=0, o=-0.46, u=-0.35; puan -0.35 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "775ab694-afff-5c54-89e7-78a1a9711c2c",
+      "sira": 15,
+      "createdAt": "2026-09-10T20:48:12.060Z",
+      "mercek": "CONFIRMATION",
+      "sepet": "SOL",
+      "girdi": {
+        "yuzde1s": 0,
+        "yuzde24s": -2.29,
+        "yuzde7g": -5.2,
+        "k": 0,
+        "o": -0.46,
+        "u": -0.35
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R4: o and u agree beyond ±0.15 ? (o+u)/2 : 0; k=0, o=-0.46, u=-0.35; score -0.4 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.4,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.46,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.35,
+        "description": "CONFIRMATION lens on SOL. Basket-weighted change: 1h +0.00%, 24h -2.29%, 7d -5.20%. Direction: SHORT. 24h and 7d must agree; if they do not, there is no direction. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "SOLUSD",
+            "percentage": 100
+          }
+        ]
+      },
+      "tr": {
+        "description": "SOL üzerinde TEYİT merceği. Sepet ağırlıklı değişim: 1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%. Yön: SHORT. 24 saat ile 7 gün aynı yönü göstermeli; göstermiyorsa yön yoktur. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R4: o and u agree beyond ±0.15 ? (o+u)/2 : 0; k=0, o=-0.46, u=-0.35; puan -0.4 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "7e2aa8a5-b83c-59ed-81ac-a554d887c8d3",
+      "sira": 16,
+      "createdAt": "2026-09-10T20:48:13.060Z",
+      "mercek": "STRUCTURE",
+      "sepet": "SOL",
+      "girdi": {
+        "yuzde1s": 0,
+        "yuzde24s": -2.29,
+        "yuzde7g": -5.2,
+        "k": 0,
+        "o": -0.46,
+        "u": -0.35
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R5: (2u + o) / 3; k=0, o=-0.46, u=-0.35; score -0.39 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.39,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.46,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.35,
+        "description": "STRUCTURE lens on SOL. Basket-weighted change: 1h +0.00%, 24h -2.29%, 7d -5.20%. Direction: SHORT. 7 days weigh two thirds, 24 hours one third. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "SOLUSD",
+            "percentage": 100
+          }
+        ]
+      },
+      "tr": {
+        "description": "SOL üzerinde YAPI merceği. Sepet ağırlıklı değişim: 1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%. Yön: SHORT. 7 gün üçte iki, 24 saat üçte bir ağırlıkta. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R5: (2u + o) / 3; k=0, o=-0.46, u=-0.35; puan -0.39 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "6490005e-981f-5527-8dd8-37e81480dc45",
+      "sira": 17,
+      "createdAt": "2026-09-10T20:48:14.060Z",
+      "mercek": "BLEND",
+      "sepet": "SOL",
+      "girdi": {
+        "yuzde1s": 0,
+        "yuzde24s": -2.29,
+        "yuzde7g": -5.2,
+        "k": 0,
+        "o": -0.46,
+        "u": -0.35
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R6: (k + o + u) / 3; k=0, o=-0.46, u=-0.35; score -0.27 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.27,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.46,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.35,
+        "description": "BLEND lens on SOL. Basket-weighted change: 1h +0.00%, 24h -2.29%, 7d -5.20%. Direction: SHORT. 1h, 24h and 7d weigh equally. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "SOLUSD",
+            "percentage": 100
+          }
+        ]
+      },
+      "tr": {
+        "description": "SOL üzerinde HARMAN merceği. Sepet ağırlıklı değişim: 1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%. Yön: SHORT. 1 saat, 24 saat ve 7 gün eşit ağırlıkta. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R6: (k + o + u) / 3; k=0, o=-0.46, u=-0.35; puan -0.27 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "aed866a1-ab2e-5664-ab64-6282ddd2a044",
+      "sira": 18,
+      "createdAt": "2026-09-10T20:48:15.060Z",
+      "mercek": "INTRADAY",
+      "sepet": "BTC-ETH",
+      "girdi": {
+        "yuzde1s": -0.05,
+        "yuzde24s": -0.71,
+        "yuzde7g": -3.5,
+        "k": -0.05,
+        "o": -0.14,
+        "u": -0.23
+      },
+      "komut": {
+        "warningLabel": "NO DIRECTION",
+        "reasoning": "Rule R1: k = clamp(1h% / 1); k=-0.05, o=-0.14, u=-0.23; score -0.05 → no direction (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "NEUTRAL",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.05,
+        "mediumTermProbability": "LOW",
+        "mtpiValue": -0.14,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.23,
+        "description": "INTRADAY lens on BTC/ETH 50/50. Basket-weighted change: 1h -0.05%, 24h -0.71%, 7d -3.50%. Direction: none, hold. The last hour sets the reading. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "No direction",
+            "cohort": "ALL",
+            "action": "BLOCK",
+            "blockMessage": "No direction under this lens today. Hold."
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "ETHUSD",
+            "percentage": 50
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC/ETH 50/50 üzerinde GÜN İÇİ merceği. Sepet ağırlıklı değişim: 1 saat -0.05%, 24 saat -0.71%, 7 gün -3.50%. Yön: yok, bekle. Son bir saat okumayı belirler. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R1: k = clamp(1h% / 1); k=-0.05, o=-0.14, u=-0.23; puan -0.05 → yön yok (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "033ac782-8570-53cb-9933-3c7f13b7c39a",
+      "sira": 19,
+      "createdAt": "2026-09-10T20:48:16.060Z",
+      "mercek": "MOMENTUM",
+      "sepet": "BTC-ETH",
+      "girdi": {
+        "yuzde1s": -0.05,
+        "yuzde24s": -0.71,
+        "yuzde7g": -3.5,
+        "k": -0.05,
+        "o": -0.14,
+        "u": -0.23
+      },
+      "komut": {
+        "warningLabel": "NO DIRECTION",
+        "reasoning": "Rule R2: o = clamp(24h% / 5); k=-0.05, o=-0.14, u=-0.23; score -0.14 → no direction (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "NEUTRAL",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.14,
+        "mediumTermProbability": "LOW",
+        "mtpiValue": -0.14,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.23,
+        "description": "MOMENTUM lens on BTC/ETH 50/50. Basket-weighted change: 1h -0.05%, 24h -0.71%, 7d -3.50%. Direction: none, hold. The last 24 hours set the reading. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "No direction",
+            "cohort": "ALL",
+            "action": "BLOCK",
+            "blockMessage": "No direction under this lens today. Hold."
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "ETHUSD",
+            "percentage": 50
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC/ETH 50/50 üzerinde İVME merceği. Sepet ağırlıklı değişim: 1 saat -0.05%, 24 saat -0.71%, 7 gün -3.50%. Yön: yok, bekle. Son 24 saat okumayı belirler. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R2: o = clamp(24h% / 5); k=-0.05, o=-0.14, u=-0.23; puan -0.14 → yön yok (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "4b774cf1-1617-58d0-b5e1-6c23fb6d9570",
+      "sira": 20,
+      "createdAt": "2026-09-10T20:48:17.060Z",
+      "mercek": "WEEKLY",
+      "sepet": "BTC-ETH",
+      "girdi": {
+        "yuzde1s": -0.05,
+        "yuzde24s": -0.71,
+        "yuzde7g": -3.5,
+        "k": -0.05,
+        "o": -0.14,
+        "u": -0.23
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R3: u = clamp(7d% / 15); k=-0.05, o=-0.14, u=-0.23; score -0.23 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "NEUTRAL",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.23,
+        "mediumTermProbability": "LOW",
+        "mtpiValue": -0.14,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.23,
+        "description": "WEEKLY TREND lens on BTC/ETH 50/50. Basket-weighted change: 1h -0.05%, 24h -0.71%, 7d -3.50%. Direction: SHORT. The last 7 days set the reading. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "ETHUSD",
+            "percentage": 50
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC/ETH 50/50 üzerinde HAFTALIK EĞİLİM merceği. Sepet ağırlıklı değişim: 1 saat -0.05%, 24 saat -0.71%, 7 gün -3.50%. Yön: SHORT. Son 7 gün okumayı belirler. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R3: u = clamp(7d% / 15); k=-0.05, o=-0.14, u=-0.23; puan -0.23 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "bdf3ce80-d80a-5e15-aff5-47b8e88a98a1",
+      "sira": 21,
+      "createdAt": "2026-09-10T20:48:18.060Z",
+      "mercek": "CONFIRMATION",
+      "sepet": "BTC-ETH",
+      "girdi": {
+        "yuzde1s": -0.05,
+        "yuzde24s": -0.71,
+        "yuzde7g": -3.5,
+        "k": -0.05,
+        "o": -0.14,
+        "u": -0.23
+      },
+      "komut": {
+        "warningLabel": "NO DIRECTION",
+        "reasoning": "Rule R4: o and u agree beyond ±0.15 ? (o+u)/2 : 0; k=-0.05, o=-0.14, u=-0.23; score 0 → no direction (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "NEUTRAL",
+        "marketTrend": "DOWNTREND",
+        "trendValue": 0,
+        "mediumTermProbability": "LOW",
+        "mtpiValue": -0.14,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.23,
+        "description": "CONFIRMATION lens on BTC/ETH 50/50. Basket-weighted change: 1h -0.05%, 24h -0.71%, 7d -3.50%. Direction: none, hold. 24h and 7d must agree; if they do not, there is no direction. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "No direction",
+            "cohort": "ALL",
+            "action": "BLOCK",
+            "blockMessage": "No direction under this lens today. Hold."
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "ETHUSD",
+            "percentage": 50
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC/ETH 50/50 üzerinde TEYİT merceği. Sepet ağırlıklı değişim: 1 saat -0.05%, 24 saat -0.71%, 7 gün -3.50%. Yön: yok, bekle. 24 saat ile 7 gün aynı yönü göstermeli; göstermiyorsa yön yoktur. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R4: o and u agree beyond ±0.15 ? (o+u)/2 : 0; k=-0.05, o=-0.14, u=-0.23; puan 0 → yön yok (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "f0f590d9-ac1a-5f0f-9aeb-73dc9771fcba",
+      "sira": 22,
+      "createdAt": "2026-09-10T20:48:19.060Z",
+      "mercek": "STRUCTURE",
+      "sepet": "BTC-ETH",
+      "girdi": {
+        "yuzde1s": -0.05,
+        "yuzde24s": -0.71,
+        "yuzde7g": -3.5,
+        "k": -0.05,
+        "o": -0.14,
+        "u": -0.23
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R5: (2u + o) / 3; k=-0.05, o=-0.14, u=-0.23; score -0.2 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "NEUTRAL",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.2,
+        "mediumTermProbability": "LOW",
+        "mtpiValue": -0.14,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.23,
+        "description": "STRUCTURE lens on BTC/ETH 50/50. Basket-weighted change: 1h -0.05%, 24h -0.71%, 7d -3.50%. Direction: SHORT. 7 days weigh two thirds, 24 hours one third. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "ETHUSD",
+            "percentage": 50
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC/ETH 50/50 üzerinde YAPI merceği. Sepet ağırlıklı değişim: 1 saat -0.05%, 24 saat -0.71%, 7 gün -3.50%. Yön: SHORT. 7 gün üçte iki, 24 saat üçte bir ağırlıkta. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R5: (2u + o) / 3; k=-0.05, o=-0.14, u=-0.23; puan -0.2 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "ac4ab19a-2a81-580f-8438-0b3d7df4184c",
+      "sira": 23,
+      "createdAt": "2026-09-10T20:48:20.060Z",
+      "mercek": "BLEND",
+      "sepet": "BTC-ETH",
+      "girdi": {
+        "yuzde1s": -0.05,
+        "yuzde24s": -0.71,
+        "yuzde7g": -3.5,
+        "k": -0.05,
+        "o": -0.14,
+        "u": -0.23
+      },
+      "komut": {
+        "warningLabel": "NO DIRECTION",
+        "reasoning": "Rule R6: (k + o + u) / 3; k=-0.05, o=-0.14, u=-0.23; score -0.14 → no direction (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "NEUTRAL",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.14,
+        "mediumTermProbability": "LOW",
+        "mtpiValue": -0.14,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.23,
+        "description": "BLEND lens on BTC/ETH 50/50. Basket-weighted change: 1h -0.05%, 24h -0.71%, 7d -3.50%. Direction: none, hold. 1h, 24h and 7d weigh equally. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "No direction",
+            "cohort": "ALL",
+            "action": "BLOCK",
+            "blockMessage": "No direction under this lens today. Hold."
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "ETHUSD",
+            "percentage": 50
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC/ETH 50/50 üzerinde HARMAN merceği. Sepet ağırlıklı değişim: 1 saat -0.05%, 24 saat -0.71%, 7 gün -3.50%. Yön: yok, bekle. 1 saat, 24 saat ve 7 gün eşit ağırlıkta. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R6: (k + o + u) / 3; k=-0.05, o=-0.14, u=-0.23; puan -0.14 → yön yok (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "94437ac1-edb2-514f-9eae-256aefd82f43",
+      "sira": 24,
+      "createdAt": "2026-09-10T20:48:21.060Z",
+      "mercek": "INTRADAY",
+      "sepet": "BTC-SOL",
+      "girdi": {
+        "yuzde1s": 0,
+        "yuzde24s": -1.78,
+        "yuzde7g": -5.1,
+        "k": 0,
+        "o": -0.36,
+        "u": -0.34
+      },
+      "komut": {
+        "warningLabel": "NO DIRECTION",
+        "reasoning": "Rule R1: k = clamp(1h% / 1); k=0, o=-0.36, u=-0.34; score 0 → no direction (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": 0,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.36,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.34,
+        "description": "INTRADAY lens on BTC/SOL 50/50. Basket-weighted change: 1h +0.00%, 24h -1.78%, 7d -5.10%. Direction: none, hold. The last hour sets the reading. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "No direction",
+            "cohort": "ALL",
+            "action": "BLOCK",
+            "blockMessage": "No direction under this lens today. Hold."
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "SOLUSD",
+            "percentage": 50
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC/SOL 50/50 üzerinde GÜN İÇİ merceği. Sepet ağırlıklı değişim: 1 saat +0.00%, 24 saat -1.78%, 7 gün -5.10%. Yön: yok, bekle. Son bir saat okumayı belirler. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R1: k = clamp(1h% / 1); k=0, o=-0.36, u=-0.34; puan 0 → yön yok (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "e8777827-4ad3-5378-a30e-dbe593fa6c27",
+      "sira": 25,
+      "createdAt": "2026-09-10T20:48:22.060Z",
+      "mercek": "MOMENTUM",
+      "sepet": "BTC-SOL",
+      "girdi": {
+        "yuzde1s": 0,
+        "yuzde24s": -1.78,
+        "yuzde7g": -5.1,
+        "k": 0,
+        "o": -0.36,
+        "u": -0.34
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R2: o = clamp(24h% / 5); k=0, o=-0.36, u=-0.34; score -0.36 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.36,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.36,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.34,
+        "description": "MOMENTUM lens on BTC/SOL 50/50. Basket-weighted change: 1h +0.00%, 24h -1.78%, 7d -5.10%. Direction: SHORT. The last 24 hours set the reading. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "SOLUSD",
+            "percentage": 50
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC/SOL 50/50 üzerinde İVME merceği. Sepet ağırlıklı değişim: 1 saat +0.00%, 24 saat -1.78%, 7 gün -5.10%. Yön: SHORT. Son 24 saat okumayı belirler. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R2: o = clamp(24h% / 5); k=0, o=-0.36, u=-0.34; puan -0.36 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "3d5403ec-8dad-5458-971b-cc3b6cd39c72",
+      "sira": 26,
+      "createdAt": "2026-09-10T20:48:23.060Z",
+      "mercek": "WEEKLY",
+      "sepet": "BTC-SOL",
+      "girdi": {
+        "yuzde1s": 0,
+        "yuzde24s": -1.78,
+        "yuzde7g": -5.1,
+        "k": 0,
+        "o": -0.36,
+        "u": -0.34
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R3: u = clamp(7d% / 15); k=0, o=-0.36, u=-0.34; score -0.34 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.34,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.36,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.34,
+        "description": "WEEKLY TREND lens on BTC/SOL 50/50. Basket-weighted change: 1h +0.00%, 24h -1.78%, 7d -5.10%. Direction: SHORT. The last 7 days set the reading. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "SOLUSD",
+            "percentage": 50
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC/SOL 50/50 üzerinde HAFTALIK EĞİLİM merceği. Sepet ağırlıklı değişim: 1 saat +0.00%, 24 saat -1.78%, 7 gün -5.10%. Yön: SHORT. Son 7 gün okumayı belirler. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R3: u = clamp(7d% / 15); k=0, o=-0.36, u=-0.34; puan -0.34 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "c4ed4804-5ede-5acf-8813-d3da32ba109d",
+      "sira": 27,
+      "createdAt": "2026-09-10T20:48:24.060Z",
+      "mercek": "CONFIRMATION",
+      "sepet": "BTC-SOL",
+      "girdi": {
+        "yuzde1s": 0,
+        "yuzde24s": -1.78,
+        "yuzde7g": -5.1,
+        "k": 0,
+        "o": -0.36,
+        "u": -0.34
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R4: o and u agree beyond ±0.15 ? (o+u)/2 : 0; k=0, o=-0.36, u=-0.34; score -0.35 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.35,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.36,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.34,
+        "description": "CONFIRMATION lens on BTC/SOL 50/50. Basket-weighted change: 1h +0.00%, 24h -1.78%, 7d -5.10%. Direction: SHORT. 24h and 7d must agree; if they do not, there is no direction. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "SOLUSD",
+            "percentage": 50
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC/SOL 50/50 üzerinde TEYİT merceği. Sepet ağırlıklı değişim: 1 saat +0.00%, 24 saat -1.78%, 7 gün -5.10%. Yön: SHORT. 24 saat ile 7 gün aynı yönü göstermeli; göstermiyorsa yön yoktur. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R4: o and u agree beyond ±0.15 ? (o+u)/2 : 0; k=0, o=-0.36, u=-0.34; puan -0.35 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "a05dd7d3-16bf-5e70-bfa2-a22c52d43dee",
+      "sira": 28,
+      "createdAt": "2026-09-10T20:48:25.060Z",
+      "mercek": "STRUCTURE",
+      "sepet": "BTC-SOL",
+      "girdi": {
+        "yuzde1s": 0,
+        "yuzde24s": -1.78,
+        "yuzde7g": -5.1,
+        "k": 0,
+        "o": -0.36,
+        "u": -0.34
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R5: (2u + o) / 3; k=0, o=-0.36, u=-0.34; score -0.35 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.35,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.36,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.34,
+        "description": "STRUCTURE lens on BTC/SOL 50/50. Basket-weighted change: 1h +0.00%, 24h -1.78%, 7d -5.10%. Direction: SHORT. 7 days weigh two thirds, 24 hours one third. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "SOLUSD",
+            "percentage": 50
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC/SOL 50/50 üzerinde YAPI merceği. Sepet ağırlıklı değişim: 1 saat +0.00%, 24 saat -1.78%, 7 gün -5.10%. Yön: SHORT. 7 gün üçte iki, 24 saat üçte bir ağırlıkta. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R5: (2u + o) / 3; k=0, o=-0.36, u=-0.34; puan -0.35 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "b729055e-357b-5851-907a-882412e9aa0b",
+      "sira": 29,
+      "createdAt": "2026-09-10T20:48:26.060Z",
+      "mercek": "BLEND",
+      "sepet": "BTC-SOL",
+      "girdi": {
+        "yuzde1s": 0,
+        "yuzde24s": -1.78,
+        "yuzde7g": -5.1,
+        "k": 0,
+        "o": -0.36,
+        "u": -0.34
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R6: (k + o + u) / 3; k=0, o=-0.36, u=-0.34; score -0.23 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.23,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.36,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.34,
+        "description": "BLEND lens on BTC/SOL 50/50. Basket-weighted change: 1h +0.00%, 24h -1.78%, 7d -5.10%. Direction: SHORT. 1h, 24h and 7d weigh equally. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "SOLUSD",
+            "percentage": 50
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC/SOL 50/50 üzerinde HARMAN merceği. Sepet ağırlıklı değişim: 1 saat +0.00%, 24 saat -1.78%, 7 gün -5.10%. Yön: SHORT. 1 saat, 24 saat ve 7 gün eşit ağırlıkta. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R6: (k + o + u) / 3; k=0, o=-0.36, u=-0.34; puan -0.23 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "6b16bf58-d6c3-5ae3-9daf-b4c828c20025",
+      "sira": 30,
+      "createdAt": "2026-09-10T20:48:27.060Z",
+      "mercek": "INTRADAY",
+      "sepet": "ETH-SOL",
+      "girdi": {
+        "yuzde1s": -0.05,
+        "yuzde24s": -1.23,
+        "yuzde7g": -3.6,
+        "k": -0.05,
+        "o": -0.25,
+        "u": -0.24
+      },
+      "komut": {
+        "warningLabel": "NO DIRECTION",
+        "reasoning": "Rule R1: k = clamp(1h% / 1); k=-0.05, o=-0.25, u=-0.24; score -0.05 → no direction (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.05,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.25,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.24,
+        "description": "INTRADAY lens on ETH/SOL 50/50. Basket-weighted change: 1h -0.05%, 24h -1.23%, 7d -3.60%. Direction: none, hold. The last hour sets the reading. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "No direction",
+            "cohort": "ALL",
+            "action": "BLOCK",
+            "blockMessage": "No direction under this lens today. Hold."
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "ETHUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "SOLUSD",
+            "percentage": 50
+          }
+        ]
+      },
+      "tr": {
+        "description": "ETH/SOL 50/50 üzerinde GÜN İÇİ merceği. Sepet ağırlıklı değişim: 1 saat -0.05%, 24 saat -1.23%, 7 gün -3.60%. Yön: yok, bekle. Son bir saat okumayı belirler. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R1: k = clamp(1h% / 1); k=-0.05, o=-0.25, u=-0.24; puan -0.05 → yön yok (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "bb3905a4-f023-5ecc-ae84-f796d8b12ef6",
+      "sira": 31,
+      "createdAt": "2026-09-10T20:48:28.060Z",
+      "mercek": "MOMENTUM",
+      "sepet": "ETH-SOL",
+      "girdi": {
+        "yuzde1s": -0.05,
+        "yuzde24s": -1.23,
+        "yuzde7g": -3.6,
+        "k": -0.05,
+        "o": -0.25,
+        "u": -0.24
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R2: o = clamp(24h% / 5); k=-0.05, o=-0.25, u=-0.24; score -0.25 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.25,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.25,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.24,
+        "description": "MOMENTUM lens on ETH/SOL 50/50. Basket-weighted change: 1h -0.05%, 24h -1.23%, 7d -3.60%. Direction: SHORT. The last 24 hours set the reading. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "ETHUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "SOLUSD",
+            "percentage": 50
+          }
+        ]
+      },
+      "tr": {
+        "description": "ETH/SOL 50/50 üzerinde İVME merceği. Sepet ağırlıklı değişim: 1 saat -0.05%, 24 saat -1.23%, 7 gün -3.60%. Yön: SHORT. Son 24 saat okumayı belirler. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R2: o = clamp(24h% / 5); k=-0.05, o=-0.25, u=-0.24; puan -0.25 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "65e88638-564e-5546-8e87-4560bd5cdaa5",
+      "sira": 32,
+      "createdAt": "2026-09-10T20:48:29.060Z",
+      "mercek": "WEEKLY",
+      "sepet": "ETH-SOL",
+      "girdi": {
+        "yuzde1s": -0.05,
+        "yuzde24s": -1.23,
+        "yuzde7g": -3.6,
+        "k": -0.05,
+        "o": -0.25,
+        "u": -0.24
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R3: u = clamp(7d% / 15); k=-0.05, o=-0.25, u=-0.24; score -0.24 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.24,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.25,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.24,
+        "description": "WEEKLY TREND lens on ETH/SOL 50/50. Basket-weighted change: 1h -0.05%, 24h -1.23%, 7d -3.60%. Direction: SHORT. The last 7 days set the reading. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "ETHUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "SOLUSD",
+            "percentage": 50
+          }
+        ]
+      },
+      "tr": {
+        "description": "ETH/SOL 50/50 üzerinde HAFTALIK EĞİLİM merceği. Sepet ağırlıklı değişim: 1 saat -0.05%, 24 saat -1.23%, 7 gün -3.60%. Yön: SHORT. Son 7 gün okumayı belirler. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R3: u = clamp(7d% / 15); k=-0.05, o=-0.25, u=-0.24; puan -0.24 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "fb04863f-35be-58e6-9dad-4a2cded86c39",
+      "sira": 33,
+      "createdAt": "2026-09-10T20:48:30.060Z",
+      "mercek": "CONFIRMATION",
+      "sepet": "ETH-SOL",
+      "girdi": {
+        "yuzde1s": -0.05,
+        "yuzde24s": -1.23,
+        "yuzde7g": -3.6,
+        "k": -0.05,
+        "o": -0.25,
+        "u": -0.24
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R4: o and u agree beyond ±0.15 ? (o+u)/2 : 0; k=-0.05, o=-0.25, u=-0.24; score -0.24 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.24,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.25,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.24,
+        "description": "CONFIRMATION lens on ETH/SOL 50/50. Basket-weighted change: 1h -0.05%, 24h -1.23%, 7d -3.60%. Direction: SHORT. 24h and 7d must agree; if they do not, there is no direction. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "ETHUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "SOLUSD",
+            "percentage": 50
+          }
+        ]
+      },
+      "tr": {
+        "description": "ETH/SOL 50/50 üzerinde TEYİT merceği. Sepet ağırlıklı değişim: 1 saat -0.05%, 24 saat -1.23%, 7 gün -3.60%. Yön: SHORT. 24 saat ile 7 gün aynı yönü göstermeli; göstermiyorsa yön yoktur. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R4: o and u agree beyond ±0.15 ? (o+u)/2 : 0; k=-0.05, o=-0.25, u=-0.24; puan -0.24 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "d75cebb5-a449-5d9f-ace4-5cad400e365e",
+      "sira": 34,
+      "createdAt": "2026-09-10T20:48:31.060Z",
+      "mercek": "STRUCTURE",
+      "sepet": "ETH-SOL",
+      "girdi": {
+        "yuzde1s": -0.05,
+        "yuzde24s": -1.23,
+        "yuzde7g": -3.6,
+        "k": -0.05,
+        "o": -0.25,
+        "u": -0.24
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R5: (2u + o) / 3; k=-0.05, o=-0.25, u=-0.24; score -0.24 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.24,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.25,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.24,
+        "description": "STRUCTURE lens on ETH/SOL 50/50. Basket-weighted change: 1h -0.05%, 24h -1.23%, 7d -3.60%. Direction: SHORT. 7 days weigh two thirds, 24 hours one third. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "ETHUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "SOLUSD",
+            "percentage": 50
+          }
+        ]
+      },
+      "tr": {
+        "description": "ETH/SOL 50/50 üzerinde YAPI merceği. Sepet ağırlıklı değişim: 1 saat -0.05%, 24 saat -1.23%, 7 gün -3.60%. Yön: SHORT. 7 gün üçte iki, 24 saat üçte bir ağırlıkta. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R5: (2u + o) / 3; k=-0.05, o=-0.25, u=-0.24; puan -0.24 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "68cb9460-d3eb-51c1-b03b-71bba6b633ff",
+      "sira": 35,
+      "createdAt": "2026-09-10T20:48:32.060Z",
+      "mercek": "BLEND",
+      "sepet": "ETH-SOL",
+      "girdi": {
+        "yuzde1s": -0.05,
+        "yuzde24s": -1.23,
+        "yuzde7g": -3.6,
+        "k": -0.05,
+        "o": -0.25,
+        "u": -0.24
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R6: (k + o + u) / 3; k=-0.05, o=-0.25, u=-0.24; score -0.18 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.18,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.25,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.24,
+        "description": "BLEND lens on ETH/SOL 50/50. Basket-weighted change: 1h -0.05%, 24h -1.23%, 7d -3.60%. Direction: SHORT. 1h, 24h and 7d weigh equally. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "ETHUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "SOLUSD",
+            "percentage": 50
+          }
+        ]
+      },
+      "tr": {
+        "description": "ETH/SOL 50/50 üzerinde HARMAN merceği. Sepet ağırlıklı değişim: 1 saat -0.05%, 24 saat -1.23%, 7 gün -3.60%. Yön: SHORT. 1 saat, 24 saat ve 7 gün eşit ağırlıkta. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R6: (k + o + u) / 3; k=-0.05, o=-0.25, u=-0.24; puan -0.18 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "3cc39100-fa7b-59da-8043-f61663755635",
+      "sira": 36,
+      "createdAt": "2026-09-10T20:48:33.060Z",
+      "mercek": "INTRADAY",
+      "sepet": "BTC-ETH-SOL",
+      "girdi": {
+        "yuzde1s": -0.03,
+        "yuzde24s": -1.14,
+        "yuzde7g": -4.14,
+        "k": -0.03,
+        "o": -0.23,
+        "u": -0.28
+      },
+      "komut": {
+        "warningLabel": "NO DIRECTION",
+        "reasoning": "Rule R1: k = clamp(1h% / 1); k=-0.03, o=-0.23, u=-0.28; score -0.03 → no direction (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.03,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.23,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.28,
+        "description": "INTRADAY lens on BTC/ETH/SOL 50/30/20. Basket-weighted change: 1h -0.03%, 24h -1.14%, 7d -4.14%. Direction: none, hold. The last hour sets the reading. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "No direction",
+            "cohort": "ALL",
+            "action": "BLOCK",
+            "blockMessage": "No direction under this lens today. Hold."
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "ETHUSD",
+            "percentage": 30
+          },
+          {
+            "symbol": "SOLUSD",
+            "percentage": 20
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC/ETH/SOL 50/30/20 üzerinde GÜN İÇİ merceği. Sepet ağırlıklı değişim: 1 saat -0.03%, 24 saat -1.14%, 7 gün -4.14%. Yön: yok, bekle. Son bir saat okumayı belirler. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R1: k = clamp(1h% / 1); k=-0.03, o=-0.23, u=-0.28; puan -0.03 → yön yok (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "7ed08497-7f3c-5a71-b91d-5881635d82cf",
+      "sira": 37,
+      "createdAt": "2026-09-10T20:48:34.060Z",
+      "mercek": "MOMENTUM",
+      "sepet": "BTC-ETH-SOL",
+      "girdi": {
+        "yuzde1s": -0.03,
+        "yuzde24s": -1.14,
+        "yuzde7g": -4.14,
+        "k": -0.03,
+        "o": -0.23,
+        "u": -0.28
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R2: o = clamp(24h% / 5); k=-0.03, o=-0.23, u=-0.28; score -0.23 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.23,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.23,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.28,
+        "description": "MOMENTUM lens on BTC/ETH/SOL 50/30/20. Basket-weighted change: 1h -0.03%, 24h -1.14%, 7d -4.14%. Direction: SHORT. The last 24 hours set the reading. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "ETHUSD",
+            "percentage": 30
+          },
+          {
+            "symbol": "SOLUSD",
+            "percentage": 20
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC/ETH/SOL 50/30/20 üzerinde İVME merceği. Sepet ağırlıklı değişim: 1 saat -0.03%, 24 saat -1.14%, 7 gün -4.14%. Yön: SHORT. Son 24 saat okumayı belirler. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R2: o = clamp(24h% / 5); k=-0.03, o=-0.23, u=-0.28; puan -0.23 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "8ae0e160-d1ab-5ecc-b979-53a027dfe470",
+      "sira": 38,
+      "createdAt": "2026-09-10T20:48:35.060Z",
+      "mercek": "WEEKLY",
+      "sepet": "BTC-ETH-SOL",
+      "girdi": {
+        "yuzde1s": -0.03,
+        "yuzde24s": -1.14,
+        "yuzde7g": -4.14,
+        "k": -0.03,
+        "o": -0.23,
+        "u": -0.28
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R3: u = clamp(7d% / 15); k=-0.03, o=-0.23, u=-0.28; score -0.28 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.28,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.23,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.28,
+        "description": "WEEKLY TREND lens on BTC/ETH/SOL 50/30/20. Basket-weighted change: 1h -0.03%, 24h -1.14%, 7d -4.14%. Direction: SHORT. The last 7 days set the reading. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "ETHUSD",
+            "percentage": 30
+          },
+          {
+            "symbol": "SOLUSD",
+            "percentage": 20
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC/ETH/SOL 50/30/20 üzerinde HAFTALIK EĞİLİM merceği. Sepet ağırlıklı değişim: 1 saat -0.03%, 24 saat -1.14%, 7 gün -4.14%. Yön: SHORT. Son 7 gün okumayı belirler. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R3: u = clamp(7d% / 15); k=-0.03, o=-0.23, u=-0.28; puan -0.28 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "2fc60195-245c-5d0a-96d2-1191fff663df",
+      "sira": 39,
+      "createdAt": "2026-09-10T20:48:36.060Z",
+      "mercek": "CONFIRMATION",
+      "sepet": "BTC-ETH-SOL",
+      "girdi": {
+        "yuzde1s": -0.03,
+        "yuzde24s": -1.14,
+        "yuzde7g": -4.14,
+        "k": -0.03,
+        "o": -0.23,
+        "u": -0.28
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R4: o and u agree beyond ±0.15 ? (o+u)/2 : 0; k=-0.03, o=-0.23, u=-0.28; score -0.25 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.25,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.23,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.28,
+        "description": "CONFIRMATION lens on BTC/ETH/SOL 50/30/20. Basket-weighted change: 1h -0.03%, 24h -1.14%, 7d -4.14%. Direction: SHORT. 24h and 7d must agree; if they do not, there is no direction. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "ETHUSD",
+            "percentage": 30
+          },
+          {
+            "symbol": "SOLUSD",
+            "percentage": 20
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC/ETH/SOL 50/30/20 üzerinde TEYİT merceği. Sepet ağırlıklı değişim: 1 saat -0.03%, 24 saat -1.14%, 7 gün -4.14%. Yön: SHORT. 24 saat ile 7 gün aynı yönü göstermeli; göstermiyorsa yön yoktur. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R4: o and u agree beyond ±0.15 ? (o+u)/2 : 0; k=-0.03, o=-0.23, u=-0.28; puan -0.25 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "d0e095d5-94f8-5c35-b4b2-75f642723574",
+      "sira": 40,
+      "createdAt": "2026-09-10T20:48:37.060Z",
+      "mercek": "STRUCTURE",
+      "sepet": "BTC-ETH-SOL",
+      "girdi": {
+        "yuzde1s": -0.03,
+        "yuzde24s": -1.14,
+        "yuzde7g": -4.14,
+        "k": -0.03,
+        "o": -0.23,
+        "u": -0.28
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R5: (2u + o) / 3; k=-0.03, o=-0.23, u=-0.28; score -0.26 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.26,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.23,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.28,
+        "description": "STRUCTURE lens on BTC/ETH/SOL 50/30/20. Basket-weighted change: 1h -0.03%, 24h -1.14%, 7d -4.14%. Direction: SHORT. 7 days weigh two thirds, 24 hours one third. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "ETHUSD",
+            "percentage": 30
+          },
+          {
+            "symbol": "SOLUSD",
+            "percentage": 20
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC/ETH/SOL 50/30/20 üzerinde YAPI merceği. Sepet ağırlıklı değişim: 1 saat -0.03%, 24 saat -1.14%, 7 gün -4.14%. Yön: SHORT. 7 gün üçte iki, 24 saat üçte bir ağırlıkta. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R5: (2u + o) / 3; k=-0.03, o=-0.23, u=-0.28; puan -0.26 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    },
+    {
+      "id": "253e9b5b-08d3-562e-80e1-64f81f0412e3",
+      "sira": 41,
+      "createdAt": "2026-09-10T20:48:38.060Z",
+      "mercek": "BLEND",
+      "sepet": "BTC-ETH-SOL",
+      "girdi": {
+        "yuzde1s": -0.03,
+        "yuzde24s": -1.14,
+        "yuzde7g": -4.14,
+        "k": -0.03,
+        "o": -0.23,
+        "u": -0.28
+      },
+      "komut": {
+        "truePositionLabel": "SHORT",
+        "reasoning": "Rule R6: (k + o + u) / 3; k=-0.03, o=-0.23, u=-0.28; score -0.18 → SHORT (threshold ±0.15). Read at 2026-09-10T20:47:57.060Z from coingecko:/coins/markets: BTC 77265.00 USD (1h +0.00%, 24h -1.26%, 7d -5.00%); ETH 2464.05 USD (1h -0.10%, 24h -0.17%, 7d -2.00%); SOL 100.04 USD (1h +0.00%, 24h -2.29%, 7d -5.20%).",
+        "currentMarket": "BEARISH",
+        "marketTrend": "DOWNTREND",
+        "trendValue": -0.18,
+        "mediumTermProbability": "MEDIUM",
+        "mtpiValue": -0.23,
+        "longTermProbability": "MEDIUM",
+        "ltpiValue": -0.28,
+        "description": "BLEND lens on BTC/ETH/SOL 50/30/20. Basket-weighted change: 1h -0.03%, 24h -1.14%, 7d -4.14%. Direction: SHORT. 1h, 24h and 7d weigh equally. Simulated market on public price data.",
+        "executeAllowed": true,
+        "executeRules": [
+          {
+            "label": "Displayed allocation",
+            "cohort": "ALL",
+            "action": "APPLY_DISPLAYED"
+          }
+        ],
+        "assets": [
+          {
+            "symbol": "BTCUSD",
+            "percentage": 50
+          },
+          {
+            "symbol": "ETHUSD",
+            "percentage": 30
+          },
+          {
+            "symbol": "SOLUSD",
+            "percentage": 20
+          }
+        ]
+      },
+      "tr": {
+        "description": "BTC/ETH/SOL 50/30/20 üzerinde HARMAN merceği. Sepet ağırlıklı değişim: 1 saat -0.03%, 24 saat -1.14%, 7 gün -4.14%. Yön: SHORT. 1 saat, 24 saat ve 7 gün eşit ağırlıkta. Halka açık fiyat verisi üzerinde simüle piyasa.",
+        "reasoning": "Kural R6: (k + o + u) / 3; k=-0.03, o=-0.23, u=-0.28; puan -0.18 → SHORT (eşik ±0.15). 2026-09-10T20:47:57.060Z anında coingecko:/coins/markets kaynağından okundu: BTC 77265.00 USD (1 saat +0.00%, 24 saat -1.26%, 7 gün -5.00%); ETH 2464.05 USD (1 saat -0.10%, 24 saat -0.17%, 7 gün -2.00%); SOL 100.04 USD (1 saat +0.00%, 24 saat -2.29%, 7 gün -5.20%)."
+      }
+    }
+  ]
+}
