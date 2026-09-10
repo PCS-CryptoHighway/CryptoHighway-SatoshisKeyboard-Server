@@ -4,6 +4,17 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-11 (75) · TELEFONDA 363 · iOS GÖNDERİMİ AÇILDI (sıralı planın 6. kalemi)
+
+**Ne oldu:** Ajanların yarım bıraktığı 209 dosyayı güvenli bir rafa kaldırdım (silinmedi, tek komutla geri gelir;
+10. kalemde üretim üretim geri alınıp sınanacak). Temiz ağaçta 259 nöbet yeşil, 363 telefonuna kuruldu (park dalgası 1 +
+para yüzeylerinde tam rakam), üç bekleyen commit gönderildi (yerelde kalan 0). TestFlight'a 363 yükleme arka planda.
+
+**Bir düzeltme:** bir ajan "çetele şeridi" yüzeyini haritaya kaydetmiş ama dosyası rafta kalmıştı; kaydı beklemeye
+aldım (üretimi geri koymayı denedim: 7 nöbet kırdı, henüz hazır değil). Haritada 141 yüzey, hepsi kodla tutarlı.
+
+**Şimdi:** 7. kalem — omurga inişi (ana ekran anatomisi, 18 commit'in canlıya taşınması; yeniden tasarım yok).
+
 ## 2026-09-11 (74) · ETKİNLİK DEVRİ — kod canlıda, açan tek satır SENDE (izin duvarı, ikinci kez)
 
 **Ne oldu:** Hafta sonu etkinliklerini yeniden açan iş canlıda her saat :50'de koşuyor ve "kapalıyım" diye

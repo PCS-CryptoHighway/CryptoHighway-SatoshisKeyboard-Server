@@ -109,7 +109,10 @@ Bitmiş kalem = DURUM başlığında 🟢 + defterde YAPILDI hükmü. Kuşkuda h
   → `git stash list --format='%H %gs' | head -n 1` → SHA'yı DURUM'a yaz (bare pop YOK; geri alış
   `git stash apply <sha>`). Temiz ağaç: `bash tools/nobetler.sh` (259 yeşil) → `bash scripts/device-deploy.sh`
   → commit `chore(cihaz): 363 telefonda` → `git push origin HEAD` → rev-list 0. TestFlight: T21 karar.
-- **Kayıt:** hüküm `motor:ios-363` YAPILDI.
+- **Kayıt:** hüküm MEVCUT `motor:ios-push-telefon-borcu-2026-09-09` güncellenir (yeni motor kalemi AÇILMAZ — K4 tavanı 58).
+- **🟢 2026-09-11 02:20 — YAPILDI:** stash `1161b12e` (f21-wip-2026-09-11, 209 dosya; geri alış `git stash apply`, kalem 10) ·
+  `yuzeyler.json` TallySeridi kaydı beklemeye alındı (dosyası stash'te; üretim geri konunca 7 nöbet kırdı → hazır değil) ·
+  363 telefonda (895e0276) · 259 nöbet yeşil · push b3853c61, rev-list 0 · TestFlight 363 arka planda.
 
 ## 7 · OMURGA İNİŞİ (anatomi 13 kalem)
 - **Üretilen:** SPEC'teki omurga canlıda: EV kökü (doktrin atmosferi · 3 halka amblemi · kimlik
