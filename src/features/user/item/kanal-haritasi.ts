@@ -65,6 +65,7 @@
  * ve nöbet (YASA-7) bunu metin metin sınar.
  */
 
+import { doktrinReligiMi } from '../../lfa/relik-onekleri';
 import { ItemAcquisition, kazanilmisMi } from './kazanim';
 import { GOLD_PRICES } from '../../marketplace/vendor/vendor-liquidity.config';
 import { TIER_GRANTS } from '../../subscription/grant/tier-grant.config';
@@ -103,6 +104,14 @@ export const TEMEL_HAVUZ_FILTRE_IMZASI =
   "where: { itemCode: { in: BASIC_CONSUMABLE_CODES }, status: 'ACTIVE' }";
 export const KADEMELI_HAVUZ_FILTRE_IMZASI =
   "where: { status: 'ACTIVE', consumable: false, itemCode: { notIn: BASIC_CONSUMABLE_CODES } }";
+/**
+ * LFA DÜŞÜŞ havuzunun imzası — kademeli havuz EKSİ doktrin relikleri (R2 "çıkar", T23 2026-09-11).
+ * `RELIK_DISLAMA` = `DOKTRIN_RELIK_ONEKLERI.map(onek => ({ itemCode: { startsWith: onek } }))`
+ * (`relik-onekleri.ts`, saf). Sıralama ödülü işçisi ESKİ imzayı taşımaya devam eder: relik
+ * KAZANILIR (rank) ama düşmez — iki havuz bilerek farklıdır ve harita ikisini ayrı okur.
+ */
+export const LFA_DROP_HAVUZ_FILTRE_IMZASI =
+  "where: { status: 'ACTIVE', consumable: false, itemCode: { notIn: BASIC_CONSUMABLE_CODES }, NOT: RELIK_DISLAMA }";
 
 /** Haritanın karar verebilmesi için gereken ÖLÇÜLEN item gerçekleri. */
 export interface ItemGercegi {
@@ -129,6 +138,19 @@ export function havuzUyeligi(item: ItemGercegi): HavuzUyeligi {
   if (TEMEL_HAVUZ_KODLARI.includes(item.itemCode)) return 'TEMEL';
   if (item.consumable) return 'YOK';
   return 'KADEMELI';
+}
+
+export type LfaDropUyeligi = HavuzUyeligi | 'RELIK';
+
+/**
+ * LFA DÜŞÜŞ havuzu üyeliği — `LFA_DROP_HAVUZ_FILTRE_IMZASI`nın Türkçesi.
+ * Kademeli havuzun üyesi olup doktrin reliği olan kalem `RELIK` döner: LFA'da DÜŞMEZ
+ * (kart "LFA düşüşü" yazmaz) ama sıralama dilimi havuzunda kalır (`havuzUyeligi` → KADEMELI).
+ */
+export function lfaDropUyeligi(item: ItemGercegi): LfaDropUyeligi {
+  const uyelik = havuzUyeligi(item);
+  if (uyelik === 'KADEMELI' && doktrinReligiMi(item.itemCode)) return 'RELIK';
+  return uyelik;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -159,8 +181,10 @@ export type KanalTalebi = 'ACIK' | 'BAYRAK' | 'KAPALI_KOHORT';
 
 /** Üyelik nereden türetilir. */
 export type UyelikKaynagi =
-  /** İki LFA havuzundan biri (`havuzUyeligi`). */
+  /** İki LFA havuzundan biri (`havuzUyeligi`) — sıralama ödülü işçisinin havuzu. */
   | 'HAVUZ'
+  /** LFA DÜŞÜŞ havuzu (`lfaDropUyeligi`) — kademeli havuz EKSİ doktrin relikleri (R2 "çıkar"). */
+  | 'LFA_HAVUZ'
   /** `vendor-liquidity.config.ts` · `GOLD_PRICES` anahtarları. */
   | 'VENDOR_FIYAT'
   /** `tier-grant.config.ts` · `TIER_GRANTS` gövdesi. */
@@ -236,7 +260,7 @@ export const KANAL_DEFTERI: Readonly<Record<KanalId, KanalTanimi>> = {
     izYazar: 'EARNED_DROP',
     kazanimYolu: true,
     talep: 'ACIK',
-    uyelik: 'HAVUZ',
+    uyelik: 'LFA_HAVUZ',
     bayrak: null,
     uretici: 'lfa.drop.ts · resolveBasicDrop / resolveTieredDrop',
     yuzey: 'LFA',
@@ -442,6 +466,10 @@ function uyeMi(tanim: KanalTanimi, item: ItemGercegi, ctx: HaritaBaglami): boole
   switch (tanim.uyelik) {
     case 'HAVUZ':
       return havuzUyeligi(item) !== 'YOK';
+    case 'LFA_HAVUZ': {
+      const uyelik = lfaDropUyeligi(item);
+      return uyelik === 'TEMEL' || uyelik === 'KADEMELI';
+    }
     case 'VENDOR_FIYAT':
       return Object.prototype.hasOwnProperty.call(GOLD_PRICES, item.itemCode);
     case 'TIER_GRANT':

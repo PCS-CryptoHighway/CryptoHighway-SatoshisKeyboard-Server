@@ -3,9 +3,10 @@
 RELİK DROP HAVUZUNDA DEĞİLDİR — mutasyon koşusu (2026-09-11, indeks:6.4 · R2 "çıkar")
   tests/lfa/relik-drop-havuzu.test.ts
 
-  MR1 · `NOT:` süzgeci havuz koşulundan SÖKÜLÜR                    → havuz/uçtan-uca kırmızı
-  MR2 · önek listesinden `TETSU_` düşer                             → TETSU eşyası havuza sızar, kırmızı
+  MR1 · `NOT: RELIK_DISLAMA` süzgeci havuz koşulundan SÖKÜLÜR        → havuz/uçtan-uca + harita imzası kırmızı
+  MR2 · önek listesinden `TETSU_` düşer (relik-onekleri.ts)          → TETSU eşyası havuza sızar, kırmızı
   MR3 · `resolveTieredDrop` havuzu ATLAR, ham findMany kullanır      → uçtan-uca kırmızı (tek kaynak)
+  MR4 · harita `lfaDropUyeligi` reliği KADEMELI sayar (kart yalan)   → envanter-kanal nöbeti kırmızı
   KONTROL · lfa.drop.ts'ye relik önekini anan YORUM eklenir          → yeşil (yorum kod değildir)
 Yedek DİSKTE (`.orijinal`, tools/plan/kanit/.mutasyon-relik-drop/ — gitignore'da); SHA karşılaştırması.
 Testler YALNIZ `npm run test:izole -- <yol>` ile koşar (yalnız localhost, geçici kutu).
@@ -19,10 +20,12 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[3]
 DROP = KOK / "src/features/lfa/lfa.drop.ts"
-TESTS = ["tests/lfa/relik-drop-havuzu.test.ts"]
+ONEK = KOK / "src/features/lfa/relik-onekleri.ts"
+HARITA = KOK / "src/features/user/item/kanal-haritasi.ts"
+TESTS = ["tests/lfa/relik-drop-havuzu.test.ts", "tests/item/envanter-kanal-nobeti.test.ts"]
 YEDEK = KOK / "tools/plan/kanit/.mutasyon-relik-drop"
 YEDEK.mkdir(parents=True, exist_ok=True)
-HEDEF = {DROP: YEDEK / (DROP.name + ".orijinal")}
+HEDEF = {p: YEDEK / (p.name + ".orijinal") for p in (DROP, ONEK, HARITA)}
 
 
 def sha(p):
@@ -72,20 +75,22 @@ def main():
             print("    " + hata[-300:].replace("\n", " | "))
         sonuc.append(ok)
 
-    adim("MR1 · NOT süzgeci sökülür", lambda: degis(
-        DROP, "        NOT: DOKTRIN_RELIK_ONEKLERI.map(onek => ({ itemCode: { startsWith: onek } })),\n", ""))
+    adim("MR1 · NOT: RELIK_DISLAMA süzgeci sökülür", lambda: degis(
+        DROP, ", NOT: RELIK_DISLAMA }", " }"))
     adim("MR2 · önek listesinden TETSU_ düşer", lambda: degis(
-        DROP, "['BUSHIDO_', 'TEMPEST_', 'TETSU_'] as const", "['BUSHIDO_', 'TEMPEST_'] as const"))
+        ONEK, "['BUSHIDO_', 'TEMPEST_', 'TETSU_'] as const", "['BUSHIDO_', 'TEMPEST_'] as const"))
     adim("MR3 · resolveTieredDrop havuzu atlar (ham findMany)", lambda: degis(
         DROP, "    const items = await kademeliDropHavuzu();\n",
         "    const items = await prisma.item.findMany({ where: { status: 'ACTIVE', consumable: false, itemCode: { notIn: BASIC_CONSUMABLE_CODES } } });\n"))
+    adim("MR4 · harita reliği KADEMELI sayar (kart yalan)", lambda: degis(
+        HARITA, "  if (uyelik === 'KADEMELI' && doktrinReligiMi(item.itemCode)) return 'RELIK';\n", ""))
     adim("KONTROL · relik önekini anan YORUM eklenir", lambda: ekle(
         DROP, "\n// BUSHIDO_ TEMPEST_ TETSU_ — bu satır bir yorumdur, havuz koşulu değil (kontrol)\n"), bekle_kirmizi=False)
 
     geri()
     rc, _, _ = kos()
     ayni = all(sha(c) == ilk[c] for c in HEDEF)
-    print("\nGERİ → M0 exit=%s · dosya bire bir: %s" % (rc, ayni))
+    print("\nGERİ → M0 exit=%s · üç dosya bire bir: %s" % (rc, ayni))
     return 0 if all(sonuc) and rc == 0 and ayni else 1
 
 

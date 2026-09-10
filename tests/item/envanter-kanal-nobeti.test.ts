@@ -7,6 +7,7 @@ import {
   HaritaBaglami,
   ItemGercegi,
   KADEMELI_HAVUZ_FILTRE_IMZASI,
+  LFA_DROP_HAVUZ_FILTRE_IMZASI,
   KANAL_DEFTERI,
   KanalTanimi,
   TEMEL_HAVUZ_FILTRE_IMZASI,
@@ -14,6 +15,7 @@ import {
   TIER_GRANT_KODLARI,
   VENDOR_KODLARI,
   havuzUyeligi,
+  lfaDropUyeligi,
   izTutarliMi,
   kanallariCoz,
   renkRolu,
@@ -295,12 +297,24 @@ describe('YASA-6 — HAVUZ TEK DEFTERDİR (üç kopya, tek değer)', () => {
   });
 
   it('havuz SORGULARININ yüklemi donuktur — `consumable: false` sessizce düşemez', () => {
-    for (const kaynak of [dropKaynak, workerKaynak]) {
-      const filtreler = havuzFiltreleri(kaynak);
-      expect(filtreler).toHaveLength(2);
-      expect(filtreler).toContain(TEMEL_HAVUZ_FILTRE_IMZASI);
-      expect(filtreler).toContain(KADEMELI_HAVUZ_FILTRE_IMZASI);
-    }
+    // 2026-09-11 (R2 "çıkar", T23): iki havuz BİLEREK farklı — LFA düşüşü relik DIŞLAR,
+    // sıralama ödülü işçisi dışlamaz (relik KAZANILIR, düşmez). Harita ikisini ayrı okur.
+    const dropFiltreleri = havuzFiltreleri(dropKaynak);
+    expect(dropFiltreleri).toHaveLength(2);
+    expect(dropFiltreleri).toContain(TEMEL_HAVUZ_FILTRE_IMZASI);
+    expect(dropFiltreleri).toContain(LFA_DROP_HAVUZ_FILTRE_IMZASI);
+    const workerFiltreleri = havuzFiltreleri(workerKaynak);
+    expect(workerFiltreleri).toHaveLength(2);
+    expect(workerFiltreleri).toContain(TEMEL_HAVUZ_FILTRE_IMZASI);
+    expect(workerFiltreleri).toContain(KADEMELI_HAVUZ_FILTRE_IMZASI);
+    // LFA imzası kademeli imzanın ÜSTÜNE yalnız relik dışlaması ekler — başka hiçbir yüklem düşmez.
+    expect(LFA_DROP_HAVUZ_FILTRE_IMZASI).toBe(
+      KADEMELI_HAVUZ_FILTRE_IMZASI.replace(/ \}$/, ', NOT: RELIK_DISLAMA }'),
+    );
+    // Ve `RELIK_DISLAMA` seçicide gerçekten önek listesinden türer (harita sabiti boşluğa bakmaz).
+    expect(normalize(dropKaynak)).toContain(
+      'const RELIK_DISLAMA = DOKTRIN_RELIK_ONEKLERI.map(onek => ({ itemCode: { startsWith: onek } }))',
+    );
   });
 
   it('haritanın havuz kararı imzaların TÜRKÇESİDİR', () => {
@@ -308,6 +322,24 @@ describe('YASA-6 — HAVUZ TEK DEFTERDİR (üç kopya, tek değer)', () => {
     expect(havuzUyeligi(KADEMELI_ITEM)).toBe('KADEMELI');
     // status ACTIVE değilse iki havuz da onu görmez.
     expect(havuzUyeligi({ ...KADEMELI_ITEM, status: 'PASSIVE' })).toBe('YOK');
+  });
+
+  it('🔴 RELİK: LFA düşüşü havuzunda DEĞİL, sıralama dilimi havuzunda VAR — kart yalan söylemez', () => {
+    for (const onek of ['BUSHIDO_', 'TEMPEST_', 'TETSU_']) {
+      const relik: ItemGercegi = { itemCode: `${onek}TEST_RELIK`, consumable: false, status: 'ACTIVE' };
+      expect(havuzUyeligi(relik)).toBe('KADEMELI'); // rank havuzu: kazanılır
+      expect(lfaDropUyeligi(relik)).toBe('RELIK'); // LFA havuzu: düşmez
+      const kanallar = kanallariCoz(relik, baglam()).map(k => k.id);
+      expect(kanallar).not.toContain('LFA_DROP');
+      expect(kanallar).toContain('RANK_SLICE');
+    }
+    // Relik olmayan kademeli kalem her iki satırı da taşır — dışlama yalnız reliğe dokunur.
+    expect(lfaDropUyeligi(KADEMELI_ITEM)).toBe('KADEMELI');
+    const normal = kanallariCoz(KADEMELI_ITEM, baglam()).map(k => k.id);
+    expect(normal).toContain('LFA_DROP');
+    expect(normal).toContain('RANK_SLICE');
+    // Pasif relik hiçbir havuzda değil (RELIK dalı yalnız KADEMELI üyeye uygulanır).
+    expect(lfaDropUyeligi({ itemCode: 'BUSHIDO_PASIF', consumable: false, status: 'PASSIVE' })).toBe('YOK');
   });
 });
 

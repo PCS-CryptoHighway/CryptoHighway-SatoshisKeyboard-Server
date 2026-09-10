@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import { DOKTRIN_RELIK_ONEKLERI } from "./relik-onekleri";
 import prisma from "../../core/config/db";
 import logger from "../../core/config/logger";
 import { kazanimIziniYukselt } from "../user/item/kazanim.db";
@@ -29,21 +29,22 @@ const BASIC_CONSUMABLE_CODES = ['GOLD', 'REFINEMENT_BOOST_SCROLL', 'REFINEMENT_C
  * ⚠ SAHİPLİK KORUNUR: bu süzgeç bir sorgu koşuludur; sahip olunan hiçbir eşyaya dokunmaz.
  * Önekler Order sözlüğüyle birebir (BUSHIDO · TEMPEST · TETSU — bkz. OrderSalute.order).
  */
-export const DOKTRIN_RELIK_ONEKLERI = ['BUSHIDO_', 'TEMPEST_', 'TETSU_'] as const;
+export { DOKTRIN_RELIK_ONEKLERI } from "./relik-onekleri";
 
-/** Kademeli (Primal/Ancient/Paragon/Normal) drop havuzunun koşulu — TEK KAYNAK (test + canlı sayım). */
-export function kademeliDropHavuzuKosulu(): Prisma.ItemWhereInput {
-    return {
-        status: 'ACTIVE',
-        consumable: false,
-        itemCode: { notIn: BASIC_CONSUMABLE_CODES },
-        NOT: DOKTRIN_RELIK_ONEKLERI.map(onek => ({ itemCode: { startsWith: onek } })),
-    };
-}
+/** Relik dışlama yüklemi — önek listesi saf modülde (`relik-onekleri.ts`), harita da oradan okur. */
+const RELIK_DISLAMA = DOKTRIN_RELIK_ONEKLERI.map(onek => ({ itemCode: { startsWith: onek } }));
 
-/** Havuzun kendisi — `resolveTieredDrop` de buradan seçer, başka sorgu yok. */
+/**
+ * Kademeli (Primal/Ancient/Paragon/Normal) LFA drop havuzu — TEK KAYNAK (seçici + test + canlı sayım).
+ * Yüklem DONUK: envanter haritası aynı imzayı `LFA_DROP_HAVUZ_FILTRE_IMZASI` olarak taşır
+ * (envanter-kanal nöbeti YASA-6) — buradaki `where` değişirse harita da birlikte taşınır.
+ * ⚠ Sıralama ödülü işçisinin havuzu (`lfa-leaderboard-reward.worker.ts`) relik DIŞLAMAZ:
+ *   relik KAZANILIR (rank) ama düşmez — iki havuz bilerek farklıdır.
+ */
 export async function kademeliDropHavuzu() {
-    return prisma.item.findMany({ where: kademeliDropHavuzuKosulu() });
+    return prisma.item.findMany({
+        where: { status: 'ACTIVE', consumable: false, itemCode: { notIn: BASIC_CONSUMABLE_CODES }, NOT: RELIK_DISLAMA },
+    });
 }
 
 /**
