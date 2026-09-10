@@ -32,7 +32,7 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **647 hüküm · 251 nöbet · 18/18 kapı — 🟢 GDPR/rıza borcu KAPANDI (Gizlilik §2.G + form rıza satırı, v4) · prod log 'teşhis' yanlıştı (WS gürültüsü %97 → debug) · F25 KAPANDI 16/16 (on iki kalem bugün prod'dan/koddan; 25.1 PARK-READER cihaz) · F02 KAPANDI 8/8 (2.1 mühre çarptı, 2.2/2.3 bayat, 2.6 nöbet, PK-compliance-14 bayat + bugünkü hatam geri alındı) · F04 THE ROAD KAPANDI 16/16 + PK-doktrin-12 (1 PARK-PROD: backfill) (sunucu 59950f2+fb4c06d · iOS 5c5e62fe · TestFlight 361 · 🔴 telefon erişilemez → push telefon kapısında) · F24 iniş stratejisi · F06 kapılandı · F19 14/15**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **652 hüküm · 254 nöbet · 18/18 kapı — 🟢 GEREK dörtlüsü: VoiceOver 'LINKING' yalanı kapandı (0021) · sözleşme cümleleri nöbeti (0020/0022) · Dinamik Tip mandalı 2484 (0024 AÇIK-donuk) · GDPR/rıza borcu KAPANDI (Gizlilik §2.G + form rıza satırı, v4) · prod log 'teşhis' yanlıştı (WS gürültüsü %97 → debug) · F25 KAPANDI 16/16 (on iki kalem bugün prod'dan/koddan; 25.1 PARK-READER cihaz) · F02 KAPANDI 8/8 (2.1 mühre çarptı, 2.2/2.3 bayat, 2.6 nöbet, PK-compliance-14 bayat + bugünkü hatam geri alındı) · F04 THE ROAD KAPANDI 16/16 + PK-doktrin-12 (1 PARK-PROD: backfill) (sunucu 59950f2+fb4c06d · iOS 5c5e62fe · TestFlight 361 · 🔴 telefon erişilemez → push telefon kapısında) · F24 iniş stratejisi · F06 kapılandı · F19 14/15**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
 (motor turu; F05 TME V5 11/11 ÖLÇÜLDÜ-BAYAT (T11 adlandırma satırı: ilk-hareket damgası yok, uydurulmadı) → kilit F04/F02/F25'e geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
@@ -328,6 +328,22 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **GEREK-0007:** YAPILMAYACAK (harfi) — ad 'Trade Sim Game' + promo '100% simulated' + kapatılamaz ilk perde 'focus-training game…
   no real-world monetary value' amacı taşıyor; alt başlık 08-09 skill karşı-konumlaması (mühürlü). Reader vetosu açık.
 - Anayasa GEREK-0060 `mevcutKapi` → "YOK — kural 08-22 mührüyle tersine" (kapi_tanimi çelişki 92'de sabit).
+
+### ①q ANAYASA DÖRTLÜSÜ (GEREK-0020 · 0021 · 0022 · 0024) — biri canlı kusurdu, ikisi bayat+kapı, biri donduruldu
+- **0021 (a11y ≠ görünen metin):** CANLI KUSUR — HeaderView göz üç hâl (LINKING · N ONLINE · RECONNECTING), kulak iki dal;
+  bağlıyken sayaç 0 iken VoiceOver "0 online" diyordu. Üçüncü dal eklendi (`a11y.header.linking` = linking/eşleniyor). Nöbet
+  `baslik_a11y_uyumu_guard.py` (göz hâl sayısı == kulak dal sayısı) MA1-MA3 kırmızı. Kapsam dürüst: yalnız başlığın canlılık dilimi.
+- **0020 (sıralama satılmaz):** BAYAT — sunucu `skor-satin-alinamaz.test.ts` (09-06) + iOS cümleler (VIPStatusView · LeaderBoardListView)
+  EN/TR; **0022 (kaldıraç/klavye sözleşmesi TR + coachmark dışı):** BAYAT — LongShortSheet'te basılıyor, TR var. İkisine
+  `sozlesme_cumleleri_guard.py`: 4 anahtar iki dilde + coachmark dışı çağrı (MS1-MS4 kırmızı).
+- **0024 (renk tek sinyal değil · Dynamic Type):** renk yarısı `renk_rolu_guard` + işaret/ok ile tutuyor; **Dynamic Type
+  DESTEKLENMİYOR** (2484 sabit punto sitesi, `dynamicTypeSize` 5). Büyük borç → MANDAL `dinamik_tip_guard.py` + `dinamik_tip_taban.txt`
+  (artamaz, düşerse kilitler; MD1 kırmızı · MD2 vakum). Kalem AÇIK-donuk; erime BACKLOG (kimlik yok).
+- **Araç sınırı (kayda geçer):** iki kapı yeni bir kapıyı aynı anda kabul etmiyor — `anayasa_kapi_kaydi_guard` (iOS) kayıt YOK
+  derken kapı id'yi anıyorsa kırmızı; `kapi_tanimi_kapisi` (sunucu) 08-25 denetimi KAPISIZ/KISMEN dediği kurala VAR/KISMEN beyanını
+  çelişki sayıyor (92→95 ölçüldü). Çözüm denetimin yeniden koşması (ajan). Bu turda kayıt "YOK (denetim 08-25) — kapı yazıldı,
+  terfi yeniden denetimle" yazıldı ve nöbet metinlerinden kural id literalleri söküldü; çelişki 92'de, iOS kaydı yeşil.
+- iOS commit (bu tur): HeaderView + 2 tablo + 3 nöbet + 3 mutasyon + taban — telefon kapısında (0c), 361'e binmedi.
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple

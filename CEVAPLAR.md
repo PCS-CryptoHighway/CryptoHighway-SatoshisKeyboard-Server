@@ -20,8 +20,14 @@
   bilerek karşı-konumlama seçilmişti. Ad, tanıtım metni ve kapatılamaz ilk perde zaten "oyun · simülasyon · odak eğitimi" diyor.
   Harfi değil amacı uyguladım; alt başlığı değiştirmek istersen vetonu kullan, tek cümle yeter.
 
+- **Görme engelli oyuncuya yalan (düzeldi):** üst barda bağlantı kurulurken göz "LINKING" görüyor, VoiceOver "0 online"
+  diyordu. Artık kulak da "eşleniyor" duyar. Sıralama-satılmaz ve kaldıraç/klavye sözleşme cümlelerinin iki dilde ve
+  kapatılamaz yerlerde durduğu artık bir nöbetle çivili.
+- **Büyük metin ayarı (Dynamic Type):** ölçtüm — oyun iOS'un "Daha Büyük Metin" ayarına neredeyse hiç uymuyor (2484 sabit punto).
+  Tek turda dönmez; borç donduruldu (artamaz), eritmesi sıradaki işlerden.
+
 ### SENDE bekleyen — değişmedi
-0c telefonu uyandır (361) · 0m YOL'u aç · 0i sunucuyu canlıya al (bu turun politika v4 + log düzeltmesi de o deploy'la iner).
+0c telefonu uyandır (361 kurulacak, push bekliyor; üstüne bugünkü VoiceOver düzeltmesi de bindi) · 0m YOL'u aç · 0i sunucuyu canlıya al (politika v4 + log düzeltmesi o deploy'la iner).
 
 ## 2026-09-10 (64) · Şirket unvanı: 22 Ağustos'taki kararı bugün çiğnedim, süit yakaladı, geri aldım · relic yazıtları çevrilmiyor (mühür) · Sezon 2 canlıda dolu
 
