@@ -32,7 +32,7 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **652 hüküm · 254 nöbet · 18/18 kapı — 🟢 GEREK dörtlüsü: VoiceOver 'LINKING' yalanı kapandı (0021) · sözleşme cümleleri nöbeti (0020/0022) · Dinamik Tip mandalı 2484 (0024 AÇIK-donuk) · GDPR/rıza borcu KAPANDI (Gizlilik §2.G + form rıza satırı, v4) · prod log 'teşhis' yanlıştı (WS gürültüsü %97 → debug) · F25 KAPANDI 16/16 (on iki kalem bugün prod'dan/koddan; 25.1 PARK-READER cihaz) · F02 KAPANDI 8/8 (2.1 mühre çarptı, 2.2/2.3 bayat, 2.6 nöbet, PK-compliance-14 bayat + bugünkü hatam geri alındı) · F04 THE ROAD KAPANDI 16/16 + PK-doktrin-12 (1 PARK-PROD: backfill) (sunucu 59950f2+fb4c06d · iOS 5c5e62fe · TestFlight 361 · 🔴 telefon erişilemez → push telefon kapısında) · F24 iniş stratejisi · F06 kapılandı · F19 14/15**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **657 hüküm · 255 nöbet · 18/18 kapı — 🟢 GEREK beşlisi: TME hero VoiceOver tek cümle (0025) · gerçek-para kalıntısı 0 + side çağrı yeri çivili (0037/0045) · 0026/0027 bayat · GEREK dörtlüsü: VoiceOver 'LINKING' yalanı kapandı (0021) · sözleşme cümleleri nöbeti (0020/0022) · Dinamik Tip mandalı 2484 (0024 AÇIK-donuk) · GDPR/rıza borcu KAPANDI (Gizlilik §2.G + form rıza satırı, v4) · prod log 'teşhis' yanlıştı (WS gürültüsü %97 → debug) · F25 KAPANDI 16/16 (on iki kalem bugün prod'dan/koddan; 25.1 PARK-READER cihaz) · F02 KAPANDI 8/8 (2.1 mühre çarptı, 2.2/2.3 bayat, 2.6 nöbet, PK-compliance-14 bayat + bugünkü hatam geri alındı) · F04 THE ROAD KAPANDI 16/16 + PK-doktrin-12 (1 PARK-PROD: backfill) (sunucu 59950f2+fb4c06d · iOS 5c5e62fe · TestFlight 361 · 🔴 telefon erişilemez → push telefon kapısında) · F24 iniş stratejisi · F06 kapılandı · F19 14/15**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
 (motor turu; F05 TME V5 11/11 ÖLÇÜLDÜ-BAYAT (T11 adlandırma satırı: ilk-hareket damgası yok, uydurulmadı) → kilit F04/F02/F25'e geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
@@ -344,6 +344,18 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
   çelişki sayıyor (92→95 ölçüldü). Çözüm denetimin yeniden koşması (ajan). Bu turda kayıt "YOK (denetim 08-25) — kapı yazıldı,
   terfi yeniden denetimle" yazıldı ve nöbet metinlerinden kural id literalleri söküldü; çelişki 92'de, iOS kaydı yeşil.
 - iOS commit (bu tur): HeaderView + 2 tablo + 3 nöbet + 3 mutasyon + taban — telefon kapısında (0c), 361'e binmedi.
+
+### ①r ANAYASA BEŞLİSİ (GEREK-0025 · 0026 · 0027 · 0037 · 0045) — biri canlı eksik, ikisi bayat, ikisi KISMEN→TAM
+- **0025 TME hero VoiceOver:** hero'da HİÇ a11y etiketi yoktu (F05 indikten sonra kimse bakmamış); dört satır tek öğe, tek cümle
+  (`TrueMind.voiceLine`: lig+kayıyor · zihin puanı · kalan/gün açık · borç/borç yok · kapanış saati); ATTACK ayrı öğe. `tme.voice.*`
+  8+8. Nöbet `tme_hero_sesi_guard.py` MT1-MT4. iOS 70c1b50e (telefon kapısında).
+- **0026 risk yanıp sönmez:** BAYAT — TME bileşenlerinde `repeatForever` 0, borç aksanı statik. **0027 Reduce Motion:** BAYAT — kapı
+  `tools/feel/reduce_motion_kapisi_guard.py` (09-09, 12/12 çağrı `honest/akici`).
+- **0037 gerçek-para sıfır:** KISMEN→TAM — topup seed 3× GOLD (USD kalıntısı gitmiş), rota yolu withdraw/cashout/payout 0, store seed
+  para birimi 0; yeni test `gercek-para-kalintisi` K1-K3 (MP1/MP2 kırmızı).
+- **0045 WS ham side:** KISMEN→TAM — 11 order/position yayınının 11'i sanitizer'dan geçiyor; çağrı yeri artık statik testle çivili
+  (`side.publish-call-sites` S1-S3; MP3/MP4 kırmızı). Ders: payload çağrıdan ÖNCE kurulabiliyor — pencere iki yönlü.
+- Anayasa kayıtları: 0025/0037/0045 için "YOK (denetim 08-25) — kapı yazıldı, terfi yeniden denetimle" (kapi_tanimi 92 sabit).
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple

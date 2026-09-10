@@ -26,8 +26,13 @@
 - **Büyük metin ayarı (Dynamic Type):** ölçtüm — oyun iOS'un "Daha Büyük Metin" ayarına neredeyse hiç uymuyor (2484 sabit punto).
   Tek turda dönmez; borç donduruldu (artamaz), eritmesi sıradaki işlerden.
 
+- **Zihin eğitimi kartı, görme engelli oyuncu için:** kart dört satırı ayrı ayrı okutuyordu ("18", "TO GO", "DEBT"…); artık tek
+  cümle: "True Mind, The Wanting ligi. zihin puanı 12. bugün 18 kaldı. borç yok. gün 03:00 saatinde kapanır." ATTACK düğmesi ayrı.
+- **Gerçek para izi:** tekrar tarandı — sıfır (eşya paketleri GOLD, çekim/nakit-çıkış diye bir yol yok); artık bir test bunu
+  her koşuda arıyor. Canlı fiyat akışında iç "side" kelimesinin sızmadığı da artık çağrı yerinde çivili.
+
 ### SENDE bekleyen — değişmedi
-0c telefonu uyandır (361 kurulacak, push bekliyor; üstüne bugünkü VoiceOver düzeltmesi de bindi) · 0m YOL'u aç · 0i sunucuyu canlıya al (politika v4 + log düzeltmesi o deploy'la iner).
+0c telefonu uyandır (361 kurulacak, push bekliyor; üstüne bugünkü iki VoiceOver düzeltmesi de bindi) · 0m YOL'u aç · 0i sunucuyu canlıya al (politika v4 + log düzeltmesi o deploy'la iner).
 
 ## 2026-09-10 (64) · Şirket unvanı: 22 Ağustos'taki kararı bugün çiğnedim, süit yakaladı, geri aldım · relic yazıtları çevrilmiyor (mühür) · Sezon 2 canlıda dolu
 
