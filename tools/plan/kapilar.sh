@@ -61,6 +61,7 @@ HIZLI=(
   tools/plan/inis_maliyeti_kapisi.py
   tools/plan/i1_capraz.py
   tools/plan/android_park_kapisi.py
+  tools/plan/lfa_only_launch_kapisi.py   # kod statik + prod kanıtı ≤7 gün (--prod ile SSH salt-okur yeniler)
 )
 # YAVAŞ — yalnız `--tam` ile. Muafiyet ADIYLA yazılı, sessiz değil.
 YAVAS=(

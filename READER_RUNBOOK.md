@@ -164,6 +164,44 @@ soru olduğu gibi durur.
 
 ---
 
+## 0i · 🔴 **AÇIK — SUNUCUYU CANLIYA ALMA (Ayarlar satırı ölçümü buna bağlı)** (2026-09-10)
+
+### NE
+Ayarlar ekranındaki 14 satırın hangisine kimsenin dokunmadığını bilmiyoruz;
+ölçmek için telefonun her dokunuşta küçük bir "ayar satırı" olayı yazması
+gerekiyor. Ama sunucunun olay defterinde bu ad yoksa sunucu **50 olaylık
+paketin tamamını** reddediyor — ve telefon o paketi sonsuza dek yeniden
+deniyordu (bugün bunu da kapattım: kalıcı ret artık paketi düşürüyor, kuyruğu
+zehirlemiyor — 358). Sıra bu yüzden ZORUNLU: **önce sunucu defteri canlıda,
+sonra telefon yazar.** Defter kaydı benim dalımda hazır ve testli
+(`settings_row_tap`, 11/11); canlı sunucu ise hâlâ **main dalının 7 Eylül
+sürümünde** (ölçtüm, salt-okur). Canlıya alma senin kapın: main'e alma ve
+deploy bugünkü kuralda benim elimde değil.
+
+### NİYE SENDE
+"main'e push YOK" kuralı senin; canlı sunucuyu değiştirmek dışa dönük bir
+hareket. Ben dalı hazırlıyorum, sen canlıya alıyorsun.
+
+### ÖLÇTÜM
+| | |
+|---|---|
+| Canlı sunucu | `main` @ `d3a557d` (2026-09-07) — `settings_row_tap` kaynakta 0 |
+| Benim dalım | `asc-gonderim-kapisi` — defter kaydı + test 11/11 + 18/18 kapı |
+| Telefon | zehir kapandı (`analytics_zehir_guard`), satır olayı YAZILMADI (sıra) |
+
+### ADIM ADIM
+Tek cümle yaz: **"asc-gonderim-kapisi'ni main'e al ve canlıya çıkar"** — ya da
+kendin yap (deploy reçetesi `~/.claude/…/project_deploy_access.md`). Sonrası
+benim: telefon 14 satırı yazar, 30 gün sonra ölü satır okunur.
+
+### DOĞRULAMA (BENİM)
+Canlıda `GET /health` + `analytics.events.ts`'de `settings_row_tap` sayımı 1;
+sonra iOS `ayar_satiri_olay_guard` 14/14 parite.
+
+### BANA NE SÖYLE
+"canlıya çıktı" ya da "bekle" — ikisi de yeter.
+
+
 ## 0b · 🔴 **AÇIK — TEST SUNUCUSUNU SIFIRLAMA İZNİ** (2026-09-07)
 
 ### NE

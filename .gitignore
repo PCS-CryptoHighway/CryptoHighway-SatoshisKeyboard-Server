@@ -46,3 +46,6 @@ prisma/migrations/*/README.md
 /src/generated/prisma
 .claude/settings.local.json
 dist/
+
+# mutasyon koşusu yedekleri (nöbet DEĞİL, geçici)
+tools/plan/kanit/.mutasyon-*/

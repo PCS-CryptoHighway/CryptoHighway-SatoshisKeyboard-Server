@@ -94,6 +94,15 @@ describe('PK-teknik-17 — olay adı beyaz listesi', () => {
     expect(res.body.accepted).toBe(1);
   });
 
+  // PK-surec-19 (2026-09-10): ayar satırı olayı DEFTERDE — iOS ancak bundan
+  // SONRA yazabilir (defterde olmayan ad 50'lik gövdeyi 400'e düşürüp
+  // istemci kuyruğunu zehirler; `ayar_satiri_olay_guard` sırayı çiviler).
+  it('settings_row_tap defterde → 202 (ayar satırı ölçülebilir)', async () => {
+    const res = await gonder({ name: 'settings_row_tap' });
+    expect(res.status).toBe(202);
+    expect(res.body.accepted).toBe(1);
+  });
+
   // ── KAPININ KENDİSİ ─────────────────────────────────────────────────────
   it('taksonomide OLMAYAN ad → 400 (biçimi kusursuz snake_case olsa bile)', async () => {
     const res = await gonder({ name: 'totally_invented_event' });

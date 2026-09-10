@@ -1,0 +1,12 @@
+M0 (temiz)                                   exit=0  ✅ LFA_ONLY_LAUNCH — kod: 4 router kapı içinde, şekil `!== 'false'` · prod: env false=0 · p
+✅ MK1 · kapı şekli `=== 'true'` olur               exit=1 (beklenen 1)
+    ✕ Y1 kapı ŞEKLİ bozuk — `process.env.LFA_ONLY_LAUNCH !== 'false'` (güvenli varsayılan) yok
+✅ MK2 · /offers mount'u bloktan çıkar              exit=1 (beklenen 1)
+    ✕ Y1 `offerRouter` mount'u (app.ts:253) `if (!LFA_ONLY_LAUNCH)` bloğunun DIŞINDA — gerçek-kripto yolu koşulsuz
+✅ MK3 · sahte kanıt: prod'da false=1               exit=1 (beklenen 1)
+    ✕ Y2 🔴 PROD'DA LFA_ONLY_LAUNCH=false — gerçek-kripto uçları CANLI (env 1 · pm2 0)
+✅ MK4 · sahte kanıt: ssh_rc=255 (ölçülemedi)       exit=1 (beklenen 1)
+    ✕ Y2 prod ÖLÇÜLEMEDİ (ssh_rc=255) — kapı yeşil sayılamaz
+✅ KONTROL · yorum değişir                          exit=0 (beklenen 0)
+
+GERİ → M0 exit=0 · app.ts bire bir: True

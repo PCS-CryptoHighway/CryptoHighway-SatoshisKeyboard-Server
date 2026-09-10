@@ -52,6 +52,12 @@
 const CEKIRDEK = [
   'app_open',
   'screen_view',
+  // AYAR SATIRI (PK-surec-19, 2026-09-10) — Ayarlar'daki 14 satırın hangisinin
+  // ölü olduğu ölçülemiyordu; olay defterde OLMADAN iOS yazamaz (beyaz liste
+  // 50'lik toplu gövdeyi 400'e düşürür ve istemci kuyruğu zehirlenir —
+  // `ayar_satiri_olay_guard` SIRAYI çiviler: ÖNCE defter + deploy, SONRA iOS).
+  // props: { row: <snake_case satır adı> }.
+  'settings_row_tap',
   'login',
   'signup',
   'guest_link_self_repaired',
