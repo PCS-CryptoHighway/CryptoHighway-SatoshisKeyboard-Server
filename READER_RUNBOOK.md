@@ -119,7 +119,15 @@ Ya "aç" cümlesini, ya **"kapalı kalsın"** — ikincisinde iş karanlık kal�
 
 ---
 
-## 0h · 🔴 **AÇIK — GEÇİCİ TEST KUTUSU İÇİN RIZA (0b'nin devamı)** (2026-09-10)
+## 0h · 🟢 **KAPANDI — T22 (2026-09-10 22:40): "park halindeki her şeyi implement et"**
+
+> Reader'ın cümlesi bu kalemi de kapsıyor: geçici test kutusu (`chw-test-izole-<pid>`,
+> yalnız localhost, boş doğar ve silinir) artık rızayla koşuyor; betik cümleyi
+> Reader adına taşır, kapsam DEĞİŞMEZ (canlı adres yapısal olarak reddedilir).
+> Kanıt: `HUKUM-DEFTERI.md` T22 · ilk rızalı koşu `chw-test-izole-3744` (13/13).
+> Aşağısı tarihçe.
+
+## 0h · (tarihçe) 🔴 AÇIK — GEÇİCİ TEST KUTUSU İÇİN RIZA (0b'nin devamı) (2026-09-10)
 
 ### NE
 Bugün testler için yeni bir yol kuruldu: her koşu **kendi geçici test
