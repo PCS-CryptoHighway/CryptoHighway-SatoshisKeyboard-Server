@@ -32,14 +32,14 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **516 hüküm · 239 nöbet · 17/17 kapı — 🟢 BORU BAĞLANDI (348 telefonda) · ölü temizleyici söküldü · zar karnesi TAM · sahipsiz 23→0**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **518 hüküm · 241 nöbet · 17/17 kapı — 🟢 BORU BAĞLANDI (348 telefonda) · ölü temizleyici söküldü · zar karnesi TAM · sahipsiz 23→0**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
 (motor turu; kilit F21 — kalan üçü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın tek hareketi FPS sayacı)
 
 İki depo da itildi ve ölçüldü: iOS `1348ca6e` (348 Apple'da `export-348-20260910T122505Z` + telefonda
 `cihaz-kurulum 348`, `build_borcu_guard` yeşil, rev-list 0) · sunucu `65ba289` + bu save point (rev-list 0).
-Defter kapısı: 10.797 kayıt · 516 hüküm · YETİM 0 · motor 58 (tavan, yeni kimlik açılmadı).
+Defter kapısı: 10.797 kayıt · 518 hüküm · YETİM 0 · motor 58 (tavan, yeni kimlik açılmadı).
 
 ### ⓪ PLANIN "ŞİMDİ SOLO" KALEMLERİ — hepsi indi
 | kalem | sonuç | kanıt |
@@ -75,7 +75,15 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
   431 çağrı `.inter(`e (13.7/PK-gorsel-31); 27 colorset'in 2'si ölüydü → silindi, `olu_colorset_guard` (13.5);
   palet dışı hex mandalı 220 zaten var (PK-gorsel-13); reaksiyon barı SF Symbol çiziyor, tutorial'da ham emoji 0
   (PK-gorsel-20 bayat). Nöbetler `olu_font_guard` · `olu_colorset_guard` + mutasyonları TAM; 239 nöbet.
-  Build 350 Apple'da + telefonda. Kalan F13: 13.1 · 13.2 · 13.3 (renk göçü, CİLA) · 13.6 (`Color(hex:)` sessiz siyah).
+  Build 350 Apple'da + telefonda.
+- **13.6:** `Color(hex:)` bozuk girdide sessizce siyah oluyordu → 6/8 hane kapısı + DEBUG assert (Release'de bilerek
+  log yok — `ciplak_print_guard` ilk yazımı ısırdı). `hex_gecerli_guard` (Y2 jeton değil KOŞULUN ŞEKLİ — MX3 ilk
+  anchor'dan geçmişti) + MX1-MX3/KONTROL TAM. Build 351 Apple'da + telefonda.
+- **13.2:** palet hex'i 115 ham kopya → 8 (3 `Color(hex:)` + 104 veri dizesi → `Color.<token>/<token>Hex`, 13 sabit);
+  `kanon_hex_guard` mandal 8. Yan bulgu: ham "FFD700" altın yasasından kaçıyordu — 10 gizli çapa göründü, sınıflandı
+  (5 KAZANILDI · 3 NOTR-KROM · 2 rol kayması). Build 352. Açık: `.brand` colorset ↔ `.brandCyan` token (tasarım
+  kararı) · 13.1/13.3 (dört yeşil/beş kırmızı — ölçüm: brandGreen 10B981 · statusOk 34D399 · brandRed EF4444 ·
+  statusAlarm F87171 · tierUltimate FF0033 + ham FB2C36/FF0000/FF4500; birleştirme tasarım kararı).
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple
