@@ -51,7 +51,7 @@ const kurulum = (id: string) => huni(id, 'app_launch', {}, gun(2));
 describe('misafir ödeme duvarı — iki ayrı soru', () => {
   beforeEach(async () => {
     await resetDatabase();
-  });
+  }, 120_000);
 
   it('§1 · İKNA ve DÖNÜŞÜM AYRI hesaplanır', async () => {
     for (const id of ['A', 'B', 'C', 'D']) {

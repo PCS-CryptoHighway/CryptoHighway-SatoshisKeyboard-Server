@@ -25,8 +25,8 @@
  * sonra bu sabit, en son seed.
  *
  * ═══ ÇİVİLENEN SÖZLEŞME ══════════════════════════════════════════════════
- * 1. 🔴 `scripts/seed-quests.ts#QUESTS` metric kümesi ⊆ IOS_VARISI_OLAN_METRIKLER.
- * 2. 🔴 VAKUM: seed gerçekten okundu (`const QUESTS`, ≥6 görev) ve dedektör
+ * 1. 🔴 `quest.katalogu.ts#QUEST_KATALOGU` metric kümesi ⊆ IOS_VARISI_OLAN_METRIKLER.
+ * 2. 🔴 VAKUM: katalog gerçekten okundu (`QUEST_KATALOGU`, ≥6 görev) ve dedektör
  *    bilinen-kötü satırı YAKALIYOR, upsert'teki `metric: q.metric`i SAYMIYOR.
  *
  * Seed dosyası IMPORT EDİLMEZ: modül yüklenince `main()` koşar (prisma upsert
@@ -39,6 +39,12 @@ import path from 'path';
 /** iOS `QuestStripView.swift#hedef` case listesiyle AYNI sabit. */
 const IOS_VARISI_OLAN_METRIKLER = ['OMEGATSU_COMPLETE', 'LFA_DROP', 'TRADE_COMPLETE'];
 
+/**
+ * 21.2 (43c5382): görev İÇERİĞİ `scripts/seed-quests.ts`ten
+ * `src/features/quest/quest.katalogu.ts`e taşındı; seed yalnız YAZAR. Nöbet
+ * kataloğu okur ve seed'in kataloğu kullandığını ayrıca çiviler (zincir kopmaz).
+ */
+const KATALOG = path.join(process.cwd(), 'src/features/quest/quest.katalogu.ts');
 const SEED = path.join(process.cwd(), 'scripts/seed-quests.ts');
 
 function koduAyikla(src: string): string {
@@ -68,14 +74,16 @@ function seedMetrikleri(kod: string): string[] {
   return bulunan;
 }
 
-const ham = fs.readFileSync(SEED, 'utf-8');
+const ham = fs.readFileSync(KATALOG, 'utf-8');
 const kod = koduAyikla(ham);
 const metrikler = seedMetrikleri(kod);
 
 describe('Görev rota kapsamı — seed metric ⊆ iOS varış sabiti', () => {
   it('🔴 VAKUM KORUMASI: seed gerçekten okundu, dedektör kör değil', () => {
-    expect(kod).toContain('const QUESTS');
-    expect(metrikler.length).toBeGreaterThanOrEqual(6); // seed'de 6 görev
+    expect(kod).toContain('export const QUEST_KATALOGU');
+    expect(metrikler.length).toBeGreaterThanOrEqual(6); // katalogda ≥6 görev (2026-09-11: 9)
+    // Seed kataloğu YAZAR — içerik iki yerde yaşamaz.
+    expect(koduAyikla(fs.readFileSync(SEED, 'utf-8'))).toContain('QUEST_KATALOGU');
     // Dedektör bilinen-kötü satırı YAKALAMALI:
     expect(seedMetrikleri("    metric: 'FIGHTARENA_BOUT',")).toEqual(['FIGHTARENA_BOUT']);
     // Upsert gövdesindeki tırnaksız satırı literal SAYMAMALI:

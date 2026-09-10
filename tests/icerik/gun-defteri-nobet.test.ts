@@ -87,6 +87,41 @@ function importsuz(kaynak: string): string {
   return kaynak.replace(/import\s+[\s\S]*?from\s*['"][^'"]*['"];?/g, ' ');
 }
 
+/**
+ * TANIM GÖVDESİ: `const X = … => {…}` ya da `function X(…) {…}` — süslü parantez
+ * dengesiyle kesilir. Bulunamazsa BOŞ döner; çağıran bunu vakum sayar.
+ * (2026-09-11: THE ROAD komşu bayrağı `mission.progress.service.ts`e girince
+ * dosya-düzeyi tarama yanlış sebeple kırmızı yandı — kapı, sayacı YAZAN
+ * fonksiyonun gövdesinde aranır; dosyanın başka köşesindeki bayrak kanalı
+ * gizleyemez.)
+ */
+function tanimGovdesi(kaynak: string, sembol: string): string {
+  const kacis = sembol.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const tanim = new RegExp(`(?:function|const|let)\\s+${kacis}\\b`).exec(kaynak);
+  if (!tanim) return '';
+  let i = tanim.index + tanim[0].length;
+  if (tanim[0].startsWith('function')) {
+    // parametre listesini geç: ilk '(' → dengeli ')'
+    let d = 0;
+    for (; i < kaynak.length; i++) {
+      if (kaynak[i] === '(') d++;
+      else if (kaynak[i] === ')') { d--; if (d === 0) { i++; break; } }
+    }
+  } else {
+    const ok = kaynak.indexOf('=>', i);
+    if (ok < 0) return '';
+    i = ok + 2;
+  }
+  const ac = kaynak.indexOf('{', i);
+  if (ac < 0) return '';
+  let derinlik = 0;
+  for (let j = ac; j < kaynak.length; j++) {
+    if (kaynak[j] === '{') derinlik++;
+    else if (kaynak[j] === '}') { derinlik--; if (derinlik === 0) return kaynak.slice(ac, j + 1); }
+  }
+  return '';
+}
+
 /** TANIM rolü: `function X` · `const X =` · `class X` · `let X =`. */
 function tanimVarMi(kaynak: string, sembol: string): boolean {
   const kacis = sembol.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -203,16 +238,34 @@ describe('GÜN DEFTERİ NÖBETİ', () => {
       expect(cagrisiz).toEqual([]);
     });
 
-    it('bayraksız iddia edilen kanalın TANIM dosyasında hiçbir bayrak kapısı yok', () => {
+    it('bayraksız iddia edilen kanalın TANIM GÖVDESİNDE hiçbir bayrak kapısı yok', () => {
       const yakalanan: string[] = [];
       for (const k of KANAL_KANITLARI) {
         if (k.bayraklar.length > 0) continue;
-        const kaynak = yorumsuz(oku(k.tanimDosyasi));
-        if (/_ENABLED|evaluateFlagsForUser/.test(kaynak)) {
-          yakalanan.push(`${k.kanal} → ${k.tanimDosyasi}`);
+        const govde = tanimGovdesi(yorumsuz(oku(k.tanimDosyasi)), k.tanimSembolu);
+        // VAKUM: gövde kesilemediyse "kapı yok" iddiası boşluğa bakar.
+        expect(`${k.kanal}:${govde.length > 40}`).toBe(`${k.kanal}:true`);
+        if (/_ENABLED|evaluateFlagsForUser/.test(govde)) {
+          yakalanan.push(`${k.kanal} → ${k.tanimDosyasi}#${k.tanimSembolu}`);
         }
       }
       expect(yakalanan).toEqual([]);
+    });
+
+    it('KALİBRASYON — komşu bayrak (THE ROAD) tanım DOSYASINDA var, gövdede sayaç yazımından SONRA', () => {
+      const kaynak = yorumsuz(oku('src/features/mission/mission.progress.service.ts'));
+      expect(kaynak).toMatch(/STREAK_MILESTONES_ENABLED/); // dosya-düzeyi tarama kör değil
+      const govde = tanimGovdesi(kaynak, 'recordActivity');
+      expect(govde.length).toBeGreaterThan(1000);
+      expect(govde).not.toMatch(/_ENABLED|evaluateFlagsForUser/);
+      const yazim = govde.indexOf('currentStreak: newStreak,');
+      const kapi = govde.indexOf('streakMilestonesEnabled(userId)');
+      expect(yazim).toBeGreaterThan(-1);
+      expect(kapi).toBeGreaterThan(yazim); // mühür kapısı sayacın ARKASINDA
+      // ve kesici gerçekten keser: `function X(` biçimi de, tek satırlık sahte gövde de.
+      expect(tanimGovdesi('export function a(x: number) { return x; }', 'a')).toBe('{ return x; }');
+      expect(tanimGovdesi('const b = async (u: string) => {\n  if (u) { x(); }\n};', 'b')).toContain('x();');
+      expect(tanimGovdesi('const c = 1;', 'c')).toBe('');
     });
 
     it('bayraksız kanalın mount satırı app.ts’te SÜTUN 0’da (hiçbir koşulun içinde değil)', () => {

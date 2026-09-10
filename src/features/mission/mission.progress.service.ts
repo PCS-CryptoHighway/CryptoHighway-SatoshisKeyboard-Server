@@ -669,6 +669,10 @@ const bekleyenSeremoni = async (userId: string) => {
     markAsset: r.def.markAsset,
     titleEn: r.def.titleEn,
     titleTr: r.def.titleTr,
+    // DEFTER B (regalia): basamağın regalia KODU — defter doğmadı, bugün null.
+    // Zarf kodu bugünden taşır: iOS onu tanıdığı gün sunucu değişmez
+    // (kolon yazılıp okunmayan bir niyet beyanı olarak kalmaz — okunmayan-alan cırcırı).
+    regaliaCode: r.def.regaliaCode,
     retro: r.retro,
   }));
 };

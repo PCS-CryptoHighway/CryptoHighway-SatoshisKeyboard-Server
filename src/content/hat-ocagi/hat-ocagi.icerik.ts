@@ -538,8 +538,19 @@ export const HAREKETLER: readonly Hareket[] = [
       'Düğüm sayısı değiştiğinde BİR kez koşar (220 ms, RDLMotion.reveal), ' +
       'biter ve durur. Zamanlayıcı yok, tekrar yok, onAppear döngüsü yok.',
     msOlcumu: null,
-    durum: 'AKTIF',
-    parkSebebi: null,
+    // 🔴 2026-09-10 akşamı PARK'a ÇEKİLDİ: iOS taban ölçümü artık VAR ve
+    //    KIRMIZI (`karne/perf-taban-2026-08-22/OLCUM.md` build 360 · iPhone
+    //    Air · min 107 fps, kapı ≥110 ✗ · hitch 14,5 ms/s, kapı ≤5 ✗). Belge
+    //    park efektlerini BLOK B'ye bağlıyor: yalnız önce/sonra cihaz
+    //    örnekleriyle iner. "0 yeni katman" bir maliyetin YOKLUĞU değil,
+    //    ÖLÇÜLMEMİŞ bir maliyettir; sevk edilen iOS hâli Reduce Motion
+    //    hâlinin ta kendisi (snap). iOS nöbeti (`hat_ocagi_guard.py` Y4)
+    //    bu kayıt AKTİF derse kırmızı yanar — iki depo tek karar taşır.
+    durum: 'PARK-OLCUM',
+    parkSebebi:
+      'iOS taban ölçümü KIRMIZI (build 360: min 107 fps · hitch 14,5 ms/s); ' +
+      'ölçülmemiş maliyet eklenmez. BLOK B önce/sonra örneğiyle açılır; ' +
+      'sevk edilen hâl Reduce Motion hâlidir (snap).',
   },
   {
     kimlik: 'hareket.derinlik-supurmesi',
@@ -556,8 +567,9 @@ export const HAREKETLER: readonly Hareket[] = [
     msOlcumu: null,
     durum: 'PARK-OLCUM',
     parkSebebi:
-      'İKİ yeni çizim katmanı ekliyor ve ana iş parçacığı taban ölçümü YOK ' +
-      '(8.33 ms bütçesine göre konumu bilinmiyor). Ölçülmemiş maliyet eklenmez.',
+      'İKİ yeni çizim katmanı ekliyor; taban ölçümü VAR ve KIRMIZI ' +
+      '(build 360: min 107 fps · hitch 14,5 ms/s, kapı ≤5 ✗). BLOK B önce/sonra ' +
+      'cihaz örneğiyle açılır; ölçülmemiş maliyet eklenmez.',
   },
   {
     kimlik: 'hareket.kademe-kutlamasi',
@@ -576,9 +588,9 @@ export const HAREKETLER: readonly Hareket[] = [
     msOlcumu: null,
     durum: 'PARK-OLCUM',
     parkSebebi:
-      'Ölçüm yok + ÇAKIŞMA: ödül/kutlama overlay TETİKLERİ bu turda başka bir ' +
-      'hatta açık. Kutlama grameri (PnLCelebrationOverlay DNA) yazıldı, ' +
-      'tetik BAĞLANMADI.',
+      'Taban KIRMIZI (build 360: min 107 fps · hitch 14,5 ms/s) + ÇAKIŞMA: ' +
+      'ödül/kutlama overlay TETİKLERİ bu turda başka bir hatta açık. Kutlama ' +
+      'grameri (PnLCelebrationOverlay DNA) yazıldı, tetik BAĞLANMADI.',
   },
 ] as const;
 
@@ -615,7 +627,7 @@ export const UX_YUZEYLERI: readonly UXYuzeyi[] = [
   },
   {
     kimlik: 'ux.derinlik-sayfasi',
-    yuzey: 'LINE DEPTH sayfası (CODEX satırına tek dokunuş)',
+    yuzey: 'LINE DEPTH ayrıntısı — CODEX satırının İÇİNDE açılır (tek dokunuş; yeni ekran AÇILMAZ, rota yok)',
     dokunusSayisi: 1,
     dokunulabilir: true,
     dokunmaHedefiPt: 44,
@@ -626,7 +638,7 @@ export const UX_YUZEYLERI: readonly UXYuzeyi[] = [
   },
   {
     kimlik: 'ux.katki-listesi',
-    yuzey: 'LINE DEPTH sayfası · katkı listesi (hangi parça kaç zincir getirdi)',
+    yuzey: 'LINE DEPTH ayrıntısı · katkı listesi (hangi parça kaç zincir getirdi) — CODEX satırında, yerinde',
     dokunusSayisi: 1,
     dokunulabilir: false,
     dokunmaHedefiPt: 44,

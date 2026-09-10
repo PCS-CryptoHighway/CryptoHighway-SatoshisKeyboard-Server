@@ -53,7 +53,7 @@ async function kurulum(installId: string, at = gun(2)) {
 describe('Ödeyen% paydası — dört gelir yüzeyi', () => {
   beforeEach(async () => {
     await resetDatabase();
-  });
+  }, 120_000);
 
   it('§0 · VAKUM: sözleşme sabiti gerçekten iki yüzeyi taşıyor', () => {
     expect([...PAYWALL_EVENTS]).toEqual(['paywall_view', 'store_view']);

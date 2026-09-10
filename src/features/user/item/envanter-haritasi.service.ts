@@ -47,7 +47,9 @@ export async function envanterHaritasi(
     }),
     prisma.userItem.findMany({
       where: { userId, quantity: { gt: 0 } },
-      select: { itemId: true, quantity: true, acquisition: true, sourceLabel: true },
+      // `cosmeticVariant` (22.1): oyuncunun seçtiği KOZMETİK varyant — harita kartı
+      // taşır, hiçbir güç hesabına girmez (kozmetik-varyant-stat-kapisi nöbeti).
+      select: { itemId: true, quantity: true, acquisition: true, sourceLabel: true, cosmeticVariant: true },
     }),
     evaluateFlagsForUser(userId),
     prisma.caravanItem.findMany({

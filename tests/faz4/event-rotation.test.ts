@@ -31,7 +31,6 @@ import {
   haftaSonuPenceresi,
   occurrenceKodu,
   aileKodu,
-  DEVIR_ENV,
 } from '../../src/jobs/event-rotation.job';
 import { reconcileEvents, boslukAlarminiSifirla } from '../../src/features/events/events.service';
 
@@ -74,8 +73,8 @@ async function etkinlikKur(code: string, yama: EtkinlikYama = {}) {
 
 /** Devri AÇAN tek anahtar; her test kendi kapısını açıp kapatır. */
 function devriAc(acik: boolean) {
-  if (acik) process.env[DEVIR_ENV] = 'true';
-  else delete process.env[DEVIR_ENV];
+  if (acik) process.env.EVENT_ROTATION_ENABLED = 'true';
+  else delete process.env.EVENT_ROTATION_ENABLED;
 }
 
 /** `logger` çağrılarının TAM metni — mesaj ilk argümanda mı detayda mı VARSAYILMAZ. */

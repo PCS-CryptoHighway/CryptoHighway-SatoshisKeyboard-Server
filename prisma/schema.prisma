@@ -203,6 +203,8 @@ model User {
   chatReads               ChatRead[]
   clashQueue              ClashQueue?
   standAttempts           TmeStandAttempt[]
+  salutesGiven            OrderSalute[]               @relation("SaluteFrom")
+  salutesReceived         OrderSalute[]               @relation("SaluteTo")
 
   // MİSAFİR S1 — kapı + budama sorguları bu bayrağı tarar.
   @@index([isGuest])
@@ -3561,6 +3563,10 @@ model OrderSalute {
   /// 0..cap-1 — günlük kotanın kaçıncı hakkı harcandı (yarış kapısı)
   slot        Int
   createdAt   DateTime @default(now())
+
+  /// Hesap silinince tanıklık satırı da silinir — geride kimlik KALMAZ (fksiz-tablo-kapsami).
+  fromUser User @relation("SaluteFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUser   User @relation("SaluteTo", fields: [toUserId], references: [id], onDelete: Cascade)
 
   @@unique([feedEventId, fromUserId])
   @@unique([fromUserId, dayKeyUtc, slot])

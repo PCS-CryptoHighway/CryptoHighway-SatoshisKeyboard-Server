@@ -59,7 +59,10 @@ const SIFIRLAYICI = new Set(['resetDatabase', 'resetTestDatabase', 'prepareTestD
 const KANCA = new Set(['beforeAll', 'beforeEach']);
 
 /** Ölçülen taban: bugün tavansız kalan sıfırlama kancası sayısı. Yalnız DÜŞEBİLİR. */
-const CIRCIR_TABANI = 18;
+// 2026-09-11: 18 → 16. Dal 4 yeni sıfırlayıcı kanca doğurmuştu (misafir-duvarı ·
+// ödeyen-paydası · dojo-merdiven · ölü-slug), dördü de tavanını ilan etti; cırcır
+// yalnız düşer, düşünce aynı commit'te tabana işlenir.
+const CIRCIR_TABANI = 16;
 /** Deponun ölçülen tavan tabanı: ilan eden 173 kancanın hepsi ≥ 60_000 (45·60k, 29·90k, 74·120k, 25·180k). */
 const EN_DUSUK_TAVAN = 60_000;
 /** Cırcırın vakuma düşmediğini kanıtlayan alt sınır (bugün ölçülen nüfus 191 kanca). */

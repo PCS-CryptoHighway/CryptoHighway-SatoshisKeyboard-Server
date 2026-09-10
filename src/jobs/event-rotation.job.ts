@@ -69,8 +69,10 @@ import { Prisma } from '@prisma/client';
 import prisma from '../core/config/db';
 import logger from '../core/config/logger';
 
-/** Devri açan tek anahtar. Yokken iş salt-okurdur. */
-export const DEVIR_ENV = 'EVENT_ROTATION_ENABLED';
+// Devri açan tek anahtar: ortam değişkeni `process.env.EVENT_ROTATION_ENABLED`
+// (bayrak tablosu DEĞİL). Yokken iş salt-okurdur. Adı bir sabitte taşınmaz:
+// bayrak-seed nöbeti env'i ERİŞİM YOLUNDAN ayırır (`process.env.X`), tırnaklı
+// bir sabit onu bayrak sanırdı (2026-09-11).
 
 /**
  * Occurrence ayıracı. `code` @unique olduğu için her tur yeni bir kod ister;
@@ -144,10 +146,10 @@ export async function processEventRotation(now: Date = new Date()): Promise<Etki
   // Takvim BOŞ ve devir KAPALI: bu bilinerek seçilmiş bir durum olabilir, ama
   // sessiz kalamaz — `cron:...duration` satırı işin koştuğunu söyler, neden
   // hiçbir şey yapmadığını söylemez ([[feedback_vakum_basari]]).
-  if (process.env[DEVIR_ENV] !== 'true') {
+  if (process.env.EVENT_ROTATION_ENABLED !== 'true') {
     logger.info('events.rotation.dark', {
       acikHat: 0,
-      neden: `${DEVIR_ENV} !== 'true' — takvim boş ama devir KAPALI (açılış ayrı bir karardır)`,
+      neden: 'ortam anahtarı EVENT_ROTATION_ENABLED true değil — takvim boş ama devir KAPALI (açılış ayrı bir karardır)',
     });
     return bos('karanlik');
   }

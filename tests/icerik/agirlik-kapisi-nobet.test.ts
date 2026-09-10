@@ -155,10 +155,20 @@ function srcDosyalari(): string[] {
  *   döndürmekle yetinmez: kapsamı (kaç dosya tarandı) çağıran taraf ölçer ve
  *   tarayıcının kendisi POZİTİF KONTROLLE sınanır (bkz. YASA-K4).
  */
+/**
+ * Dize sabitlerini boşaltır — bir sembolün TIRNAK İÇİNDE anılması ÇAĞRI değildir.
+ * (2026-09-11: bu bildirimin kendi dosyası `DECAY_WINDOW_MS`i çapa/mekanizma
+ * DİZELERİNDE anıyor; "çağrısı YOK" iddiası KOD hakkındadır, belge hakkında
+ * değil — belge kodu taklit eder.)
+ */
+function dizesiz(kaynak: string): string {
+  return kaynak.replace(/`(?:\\.|[^`\\])*`|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"/g, '""');
+}
+
 function srcGecenDosyalar(sembol: string): string[] {
   const kalip = new RegExp(`\\b${sembol}\\b`);
   return srcDosyalari()
-    .filter(tam => kalip.test(yorumsuz(fs.readFileSync(tam, 'utf8'))))
+    .filter(tam => kalip.test(dizesiz(yorumsuz(fs.readFileSync(tam, 'utf8')))))
     .map(tam => path.relative(KOK, tam));
 }
 
@@ -314,6 +324,14 @@ describe('AĞIRLIK KAPISI NÖBETİ', () => {
     it('POZİTİF KONTROL — canlı bir sabit BİRDEN FAZLA dosyada bulunur', () => {
       const canli = srcGecenDosyalar('OMEGATSU_PHASE_MS');
       expect(canli.length).toBeGreaterThan(1);
+    });
+
+    it('KALİBRASYON — tırnak içindeki anma ÇAĞRI sayılmaz, koddaki geçiş sayılır', () => {
+      expect(/\bDECAY_WINDOW_MS\b/.test(dizesiz("const capa = 'DECAY_WINDOW_MS';"))).toBe(false);
+      expect(/\bDECAY_WINDOW_MS\b/.test(dizesiz('const x = LFA_CONFIG.DECAY_WINDOW_MS;'))).toBe(true);
+      // bildirim dosyası sembolü gerçekten (yalnız dizede) anıyor — dışlama vakum değil
+      const bildirim = fs.readFileSync(path.join(KOK, 'src/content/agirlik-kapisi/agirlik-kapisi.icerik.ts'), 'utf8');
+      expect(bildirim).toMatch(/'DECAY_WINDOW_MS'/);
     });
 
     it('DECAY_WINDOW_MS src/ içinde YALNIZ kendi tanımında geçer — çağrısı YOK', () => {

@@ -360,7 +360,12 @@ describe('KAYIT SALONU NÖBETİ', () => {
           const goreli = `${dizin}/${ad.name}`;
           if (ad.isDirectory()) { gez(goreli); continue; }
           if (!/\.(ts|prisma|sql)$/.test(ad.name)) continue;
-          const govde = oku(goreli);
+          // YORUM AYIKLANIR (2026-09-10 gece, ölçüldü): kardeş bildirim
+          // `src/content/paralel-kulvar/paralel-kulvar.icerik.ts` tabloyu bir
+          // /** */ bloğunda ADIYLA anıyordu ve bu sayım onu "kullanan" saydı —
+          // suit commit'li ağaçta 49/50 kırmızıydı. Yorum kodu taklit eder
+          // ([[feedback_yorum_kodu_taklit_eder]]); KULLANAN = kod, anan değil.
+          const govde = yorumsuz(oku(goreli));
           if (!/lfascoreentry|lfa_score_entry/i.test(govde)) continue;
           // şema tanımı ve migration SQL'i BEKLENEN iki yer
           if (goreli === 'prisma/schema.prisma' || goreli.includes('migrations')) continue;

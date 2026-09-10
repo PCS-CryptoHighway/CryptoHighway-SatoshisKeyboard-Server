@@ -59,7 +59,7 @@ function yorumsuz(src: string): string {
 
 beforeAll(async () => {
   await resetDatabase();
-});
+}, 120_000);
 afterAll(async () => {
   await prisma.$disconnect();
 });

@@ -62,7 +62,15 @@ const CAPALAR = [
  * serializer/kozmetik servisi BURAYA yazılarak açılır; bir stat dosyası
  * yazılamaz (aşağıdaki disjointlik testi).
  */
-const IZINLI_OKUYUCULAR: Readonly<Record<string, string>> = {};
+const IZINLI_OKUYUCULAR: Readonly<Record<string, string>> = {
+  // 2026-09-11 — ilk okuyucu: ENVANTER HARİTASI. Kart oyuncunun kozmetik
+  // seçimini taşır (acquisition/sourceLabel ile aynı sahiplik satırından);
+  // iki dosya da güç sözlüğünden HİÇBİR kök taşımaz (disjointlik testi ölçer).
+  'src/features/user/item/envanter-haritasi.service.ts':
+    'sahiplik satırı select\'i — kozmetik varyant kartla istemciye gider, hesaba girmez',
+  'src/features/user/item/envanter-haritasi.kurulum.ts':
+    'HaritaKarti.cosmeticVariant — salt taşıma; kanal/rozet/adet mantığına dokunmaz',
+};
 
 /** Yorumları boşlukla doldurur; satır yapısı korunur, string içleri dokunulmaz. */
 export function yorumsuz(kod: string): string {
@@ -169,7 +177,7 @@ describe('(b) stat yolu — güç hesaplayan hiçbir dosya alanı okumaz', () =>
     expect(okuyanlar.filter(p => statKumesi.includes(p))).toEqual([]);
   });
 
-  it('(b2) alanı okuyan her dosya IZINLI_OKUYUCULAR’da gerekçesiyle yazılı (bugün: kimse)', () => {
+  it('(b2) alanı okuyan her dosya IZINLI_OKUYUCULAR’da gerekçesiyle yazılı (2026-09-11: envanter haritası)', () => {
     expect(okuyanlar.filter(p => !(p in IZINLI_OKUYUCULAR))).toEqual([]);
   });
 

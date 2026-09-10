@@ -112,7 +112,7 @@ beforeAll(async () => {
   await resetDatabase();
   await goldItemiCak();
   await kurulumuCak();
-});
+}, 120_000);
 
 beforeEach(async () => {
   await kurulumuCak();

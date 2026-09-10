@@ -61,6 +61,15 @@ const cagriYerleri = kaynaklar
     const out: Array<{ dosya: string; metin: string }> = [];
     let i = kod.indexOf('addUserItemByCode(');
     while (i !== -1) {
+      // DİZE İÇİNDEKİ ANMA ÇAĞRI DEĞİLDİR (2026-09-11): `kazanim-muhru.ts` çapasını
+      // "addUserItemByCode(… 'EARNED_EVENT' …)" diye bir dizede anıyor — tırnakla
+      // başlayan bir "çağrı" kod değil BELGEDİR (belge kodu taklit eder). Gerçek
+      // çağrı yerleri tırnakla başlamaz; §0 bunu kalibre eder.
+      const onceki = i > 0 ? kod[i - 1] : '';
+      if (onceki === '"' || onceki === "'" || onceki === '`') {
+        i = kod.indexOf('addUserItemByCode(', i + 1);
+        continue;
+      }
       let derinlik = 0;
       let j = kod.indexOf('(', i);
       const bas = j;
@@ -84,6 +93,11 @@ describe('köken açıkça yazılır — addUserItemByCode', () => {
     // düşerse ya bir yol silinmiştir ya tarama kırılmıştır — ikisi de
     // sessizce "temiz" görünür.
     expect(cagriYerleri.length).toBeGreaterThanOrEqual(12);
+    // KALİBRASYON: içerik çapası metni TAŞIR ama çağrı yeri SAYILMAZ — dışlama
+    // gerçekten çalışıyor (dosya metni içermeseydi bu bir vakum olurdu).
+    const capa = fs.readFileSync(path.join(KOK, 'src/features/user/item/kazanim-muhru.ts'), 'utf8');
+    expect(capa).toContain("addUserItemByCode(");
+    expect(cagriYerleri.some(c => c.dosya.endsWith('kazanim-muhru.ts'))).toBe(false);
   });
 
   it('§1 · `origin` parametresinin VARSAYILANI YOK (derleyici kapı kalır)', () => {

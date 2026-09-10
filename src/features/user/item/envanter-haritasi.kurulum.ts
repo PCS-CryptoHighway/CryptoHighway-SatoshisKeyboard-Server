@@ -36,6 +36,8 @@ export interface SahipSatiri {
   quantity: number;
   acquisition: string;
   sourceLabel: string | null;
+  /** 22.1 — oyuncunun kozmetik varyant seçimi; `null`/yok = base görünüm. */
+  cosmeticVariant?: string | null;
 }
 
 /** Kartın boş/eksik hâli — hangi dürüst cümle basılacak. */
@@ -52,6 +54,8 @@ export interface HaritaKarti {
   acquisition: string | null;
   /** Rozetin altındaki satır — sunucunun ürettiği köken etiketi. */
   sourceLabel: string | null;
+  /** Sahip olunan kopyanın kozmetik varyantı — sahip değilse ya da base görünümse `null`. */
+  cosmeticVariant: string | null;
   /** brandGold kanıt rozeti basılır mı (YALNIZ `EARNED_*`). */
   kanitRozeti: boolean;
   /** Bugün açık kanallar — kazanım önce (brandGold), ödeme sonda (nötr). */
@@ -117,6 +121,7 @@ export function haritaKur(
       adet: sahip && sahiplikSatiri ? sahiplikSatiri.quantity : 0,
       acquisition,
       sourceLabel,
+      cosmeticVariant: sahip && sahiplikSatiri ? (sahiplikSatiri.cosmeticVariant ?? null) : null,
       kanitRozeti,
       kanallar,
       bosDurum,

@@ -3905,3 +3905,83 @@ ALTER TABLE "UserRecord" ADD CONSTRAINT "UserRecord_userId_fkey"
 CREATE UNIQUE INDEX "UiErrorLog_eid_tekil"
   ON "UiErrorLog" ((meta->>'eid'))
   WHERE meta->>'eid' IS NOT NULL;
+
+-- ═══ OrderSalute (Tanıklık · 2026-09-10) ══════════════════════════════════
+-- M-2 SÖZLEŞMESİ: şemaya giren her model TABANA da girer; artımlı göç
+-- (`20260910090000_order_salute`) MEVCUT veritabanları içindir ve IF NOT
+-- EXISTS ile yazılmıştır — taze zincirde burada doğar, orada no-op olur.
+-- FK'lar (`20260911003000_order_salute_user_fk`): hesap silinince tanıklık
+-- satırı da silinir — geride kimlik KALMAZ (fksiz-tablo-kapsami nöbeti).
+CREATE TABLE "OrderSalute" (
+    "id" TEXT NOT NULL,
+    "feedEventId" TEXT NOT NULL,
+    "fromUserId" TEXT NOT NULL,
+    "toUserId" TEXT NOT NULL,
+    "order" TEXT NOT NULL,
+    "dayKeyUtc" TIMESTAMP(3) NOT NULL,
+    "slot" INTEGER NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "OrderSalute_pkey" PRIMARY KEY ("id")
+);
+
+CREATE UNIQUE INDEX "OrderSalute_feedEventId_fromUserId_key" ON "OrderSalute"("feedEventId", "fromUserId");
+CREATE UNIQUE INDEX "OrderSalute_fromUserId_dayKeyUtc_slot_key" ON "OrderSalute"("fromUserId", "dayKeyUtc", "slot");
+CREATE INDEX "OrderSalute_feedEventId_idx" ON "OrderSalute"("feedEventId");
+CREATE INDEX "OrderSalute_toUserId_createdAt_idx" ON "OrderSalute"("toUserId", "createdAt");
+
+ALTER TABLE "OrderSalute" ADD CONSTRAINT "OrderSalute_fromUserId_fkey"
+  FOREIGN KEY ("fromUserId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "OrderSalute" ADD CONSTRAINT "OrderSalute_toUserId_fkey"
+  FOREIGN KEY ("toUserId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- ═══ THE ROAD (F04 §5 · 2026-09-10) ═══════════════════════════════════════
+-- Artımlı göç: `20260910170000_streak_road` (idempotent). Para kolonu YOK.
+ALTER TABLE "UserMissionProgress"
+  ADD COLUMN "lastBrokenAt" TIMESTAMP(3),
+  ADD COLUMN "lastBrokenFrom" INTEGER,
+  ADD COLUMN "brokenNoticeSeenAt" TIMESTAMP(3);
+
+CREATE TABLE "StreakMilestoneDef" (
+    "id" TEXT NOT NULL,
+    "day" INTEGER NOT NULL,
+    "code" TEXT NOT NULL,
+    "markAsset" TEXT NOT NULL,
+    "titleEn" TEXT NOT NULL,
+    "titleTr" TEXT NOT NULL,
+    "rewardClass" TEXT NOT NULL DEFAULT 'MARK',
+    "regaliaCode" TEXT,
+    "active" BOOLEAN NOT NULL DEFAULT false,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "StreakMilestoneDef_pkey" PRIMARY KEY ("id")
+);
+
+CREATE UNIQUE INDEX "StreakMilestoneDef_day_key" ON "StreakMilestoneDef"("day");
+CREATE UNIQUE INDEX "StreakMilestoneDef_code_key" ON "StreakMilestoneDef"("code");
+
+CREATE TABLE "UserStreakMilestone" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "day" INTEGER NOT NULL,
+    "retro" BOOLEAN NOT NULL DEFAULT false,
+    "sealedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "mutationId" TEXT,
+    "ceremonyShownAt" TIMESTAMP(3),
+
+    CONSTRAINT "UserStreakMilestone_pkey" PRIMARY KEY ("id")
+);
+
+CREATE UNIQUE INDEX "UserStreakMilestone_userId_day_key" ON "UserStreakMilestone"("userId", "day");
+CREATE INDEX "UserStreakMilestone_userId_ceremonyShownAt_idx" ON "UserStreakMilestone"("userId", "ceremonyShownAt");
+
+ALTER TABLE "UserStreakMilestone" ADD CONSTRAINT "UserStreakMilestone_userId_fkey"
+  FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "UserStreakMilestone" ADD CONSTRAINT "UserStreakMilestone_day_fkey"
+  FOREIGN KEY ("day") REFERENCES "StreakMilestoneDef"("day") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- ═══ UserItem.cosmeticVariant (22.1 · 2026-09-10) ═════════════════════════
+-- Artımlı göç `20260910202309_useritem_cosmetic_variant` IF NOT EXISTS'li; taze
+-- zincirde burada doğar. Stat yolu KAPALI (kozmetik-varyant-stat-kapisi nöbeti).
+ALTER TABLE "UserItem" ADD COLUMN "cosmeticVariant" TEXT;

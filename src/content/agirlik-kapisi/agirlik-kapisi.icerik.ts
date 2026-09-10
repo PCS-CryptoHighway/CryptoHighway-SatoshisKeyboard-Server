@@ -170,11 +170,14 @@ export const KAPI_YASALARI: readonly KapiYasasi[] = [
         kanit: 'İstemciden gelen yükün TAM yüzeyi — iki alan.',
       },
       {
+        // 2026-09-11: çapa `tme.route.ts` başlığındaki YORUMA bakıyordu; yorum
+        // kanıt değildir (belge kodu taklit eder) ve nöbet onu haklı olarak
+        // düşürüyordu. Mühür CANLI bir testte yaşar: `POST /tme/hold` 404.
         depo: 'sunucu',
-        dosya: 'src/features/tme/tme.route.ts',
-        sembol: 'attestation',
+        dosya: 'tests/tme/tme.route.test.ts',
+        sembol: 'YAZMA UCU YOK',
         rol: 'metin',
-        kanit: 'Attestation ucu kalıcı olarak yasak — mühür yazılı.',
+        kanit: 'Attestation ucu kalıcı olarak yasak — mühür canlı testte: POST /tme/hold 404.',
       },
     ],
   },
@@ -199,8 +202,11 @@ export const KAPI_YASALARI: readonly KapiYasasi[] = [
         depo: 'sunucu',
         dosya: 'src/features/lfa/lfa.config.ts',
         sembol: 'DECAY_WINDOW_MS',
-        rol: 'tanim',
-        kanit: 'Tanım burada; ÇAĞRISI hiçbir yerde yok (nöbet tarar).',
+        // 2026-09-11: `tanim` DEĞİL — sembol `LFA_CONFIG` nesnesinin bir ANAHTARI
+        // (`DECAY_WINDOW_MS: 1900`), bağımsız bir bildirim değil; nöbetin tanım
+        // deseni (function/const/let…) onu haklı olarak bulamıyordu.
+        rol: 'metin',
+        kanit: 'LFA_CONFIG anahtarı burada; ÇAĞRISI hiçbir yerde yok (YASA-K4 tarar).',
       },
       {
         depo: 'sunucu',

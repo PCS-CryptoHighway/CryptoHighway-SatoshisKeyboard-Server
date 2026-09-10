@@ -187,9 +187,31 @@ describe('HAT DERİNLİĞİ NÖBETİ', () => {
       const anahtarlar = [...bayraklar.matchAll(/key:\s*'([A-Z_0-9]+)'/g)].map((m) => m[1]);
       expect(anahtarlar.length).toBeGreaterThan(5); // kapsam kanıtı
 
+      // ⚠ 2. TUR (2026-09-10 akşamı): ilk yazım `/STREAK/` ALT DİZESİNE bakıyordu
+      //   ve komşu hattın `STREAK_MILESTONES_ENABLED` bayrağında (F04 THE ROAD,
+      //   59950f2) YANLIŞ sebeple kırmızı yandı — o bayrak basamak törenini
+      //   kapatır (`mission.progress.service.ts` §612), `currentStreak + 1`
+      //   satırını (§159) DEĞİL. Alt-dize bir varlık sorgusudur ve kördür.
+      //   Kapı ADIYLA ölçülür: kanalın kendisini gizleyebilecek anahtarlar.
       for (const k of KANAL_KANITLARI) {
         if (k.bayrak !== null) continue;
-        expect(anahtarlar.filter((a) => /MASTERY|STREAK|LINE_DEPTH/.test(a))).toEqual([]);
+        expect(
+          anahtarlar.filter((a) =>
+            /IDENTITY_MASTERY|MASTERY_TICK|LINE_DEPTH|HAT_OCAGI|RECORD_ACTIVITY|CURRENT_STREAK|STREAK_TAVAN/.test(a),
+          ),
+        ).toEqual([]);
+      }
+
+      // Ve ÇAĞRI YERİ bayrak sarmalında değil: çağrıdan önceki üç kod satırında
+      // `isEnabled(`/`_ENABLED` geçmez (rol sorgusu — bayrak listede olmasa da
+      // çağrı bir `if (flag)` içine alınmış olabilirdi).
+      for (const k of KANAL_KANITLARI) {
+        if (k.bayrak !== null) continue;
+        const satirlar = yorumsuz(oku(k.cagriDosyasi)).split('\n');
+        const i = satirlar.findIndex((l) => new RegExp(`${k.cagriSembolu}\\s*\\(\\s*userId`).test(l));
+        expect(`${k.kanal}:${i >= 0}`).toBe(`${k.kanal}:true`);
+        const oncesi = satirlar.slice(Math.max(0, i - 3), i).join('\n');
+        expect(`${k.kanal}:${/isEnabled\(|_ENABLED/.test(oncesi)}`).toBe(`${k.kanal}:false`);
       }
     });
 
@@ -439,8 +461,16 @@ describe('HAT DERİNLİĞİ NÖBETİ', () => {
         (h) => h.durum === 'PARK-OLCUM' && (!h.parkSebebi || h.parkSebebi.trim().length < 20),
       );
       expect(sebepsiz.map((h) => h.kimlik)).toEqual([]);
-      // En az bir hareket ÜRETİLDİ — "hepsini park et" bir üretim değildir.
-      expect(HAREKETLER.some((h) => h.durum === 'AKTIF')).toBe(true);
+      // En az bir hareket ÜRETİLDİ — "hepsini park et" bir üretim değildir…
+      // …TEK istisnayla (2. tur, 2026-09-10 akşamı): iOS tabanı ÖLÇÜLDÜ ve
+      // KIRMIZI (build 360 · min 107 fps · hitch 14,5 ms/s). O hâlde hepsi
+      // park MEŞRUDUR — ama yalnız her park sebebi ÖLÇÜLMÜŞ bir sayı
+      // (fps / ms/s) taşıyorsa. "ölçmedim" ile "ölçtüm, kırmızı" aynı şekle
+      // sahip olamaz; ikincisi sayısını yazar.
+      const hepsiOlculmusParkta = HAREKETLER.every(
+        (h) => h.durum === 'PARK-OLCUM' && /\d+\s*fps|ms\/s/i.test(h.parkSebebi ?? ''),
+      );
+      expect(HAREKETLER.some((h) => h.durum === 'AKTIF') || hepsiOlculmusParkta).toBe(true);
     });
 
     it('her hareket Reduce Motion hâlini ve yaşam döngüsünü YAZILI taşır', () => {

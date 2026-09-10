@@ -173,7 +173,23 @@ describe('PARALEL KULVAR NÖBETİ', () => {
       expect(anahtarlar.length).toBeGreaterThan(5); // kapsam kanıtı (vakum kapısı)
       const bayraksiz = KANAL_KANITLARI.filter((k) => k.bayrak === null);
       expect(bayraksiz.length).toBeGreaterThanOrEqual(3);
-      expect(anahtarlar.filter((a) => /LEADERBOARD|RECORD|STREAK|^LFA_/.test(a))).toEqual([]);
+      // ⚠ 2026-09-11: ilk yazım `/STREAK/` ALT DİZESİNE bakıyordu ve komşu hattın
+      // `STREAK_MILESTONES_ENABLED` bayrağında (F04 THE ROAD) YANLIŞ sebeple kırmızı
+      // yandı — o bayrak basamak MÜHRÜNÜ kapatır, `currentStreak` yazımını değil.
+      // Alt-dize bir varlık sorgusudur ve kördür; kapı ADIYLA ölçülür.
+      expect(
+        anahtarlar.filter((a) => /LEADERBOARD|RECORD|MISSION_PROGRESS|^STREAK_ENABLED$|^LFA_/.test(a)),
+      ).toEqual([]);
+    });
+
+    it('KALİBRASYON — komşu bayrak (THE ROAD) listede VAR ama STREAK sayacının yazımından SONRA gelir', () => {
+      const bayraklar = oku(KARANLIK_KANITI.dosya);
+      expect(bayraklar).toMatch(/key:\s*'STREAK_MILESTONES_ENABLED'/); // tarama kör değil
+      const kaynak = yorumsuz(oku('src/features/mission/mission.progress.service.ts'));
+      const yazim = kaynak.indexOf('currentStreak: newStreak,');
+      const kapi = kaynak.indexOf('streakMilestonesEnabled(userId)');
+      expect(yazim).toBeGreaterThan(-1);
+      expect(kapi).toBeGreaterThan(yazim); // kapı sayacın ARKASINDA: sayaç bayraksız yazılır
     });
   });
 
