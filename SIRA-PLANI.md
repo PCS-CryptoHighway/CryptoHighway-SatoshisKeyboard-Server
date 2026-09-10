@@ -138,10 +138,15 @@ Bitmiş kalem = DURUM başlığında 🟢 + defterde YAPILDI hükmü. Kuşkuda h
 - Kademe başına `inis/gorsel-<n>` dalı, cherry-pick, kapılar strateji §3 (K27: JuiceEngine YOK ·
   120fps anahtarı canlının · ses lisansı: `docs/` altında dosya başına lisans kaydı ARANIR, yoksa ses
   kademesi park). Üretilen: tabloda #8. Her kademe → nöbet → telefon → hüküm.
+- **🟡 2026-09-11 02:55 — ÖLÇÜLDÜ, PARK-ARAC:** perf tabanı KIRMIZI (107 fps · 14,5 ms/s) → strateji §3.3 hiçbir efekti geçirmez;
+  kademe 2 PulseKit dosyalarına bağlı, kademe 3 GPU süzgeci, kademe 4 K18-c. Açan alet 17.3 (kare atfı / kablo izi). Hükümler
+  24.1 · 24.5 · 24.8 · 24.2. İniş yapılmadı; strateji değişmedi.
 
 ## 9 · F24 STÜDYO KALEMLERİ (24.1 · 24.2 · 24.9)
 - T23 ile rol sınırı kalktı. Üretilen: tabloda #9; kaynak VIZYON-GORSEL.md + K1-K68; yeni mekanik
   YOK, yalnız görsel katman. Her kalem aynı bitiş tanımı.
+- **🟡 2026-09-11 02:55 — ÖLÇÜLDÜ, PARK-ARAC:** 24.1 = kademe 1 (PulseKit), 24.2 = Yama 2 (K18-c), 24.9 kaynağı yok — üçü de kalem 8'in
+  perf kapısında; sebep rol sınırı değil ölçülmüş taban. Alet 17.3.
 
 ## 10 · F21 KALANI — TEK TEK, ajanlı (en son)
 - Önce WIP geri: `git stash apply <sha>` (kalem 6); çakışmada CANLI lehine (ajan yeniden yazar).

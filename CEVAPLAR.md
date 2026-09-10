@@ -4,6 +4,24 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-11 (77) · GÖRSEL KADEMELER — ölçtüm, inmiyor: telefon zaten takılıyor (8. ve 9. kalem)
+
+**Ne oldu:** Stüdyo dalını (72 commit) canlıya indirmek için parçalara ayırmaya çalıştım. Ayrılmıyor: PULSE his kutusu,
+Living Glass (grafik kartında çalışan bir katman), THE GATE'in "dünya soluklaşır" efekti ve ONE LANGUAGE'ın ikinci
+dalgası hepsi aynı dosyalara yaslanıyor; Yama 2 de kural gereği Yama 1 telefonda "vay" demeden inemez.
+
+**Asıl duvar:** senin telefonda aldığın ölçüm (107 fps, saniyede 14,5 ms takılma) iniş kuralının kapısının ALTINDA
+(kapı: en az 110 fps ve en çok 5 ms/s). Taban kapının altındayken hiçbir efekt "sonra" ölçümünde kapıyı geçemez; efekt
+eklemek takılmayı artırır. Bu yüzden dört kademe ve F24'ün üç kalemi bekliyor — rol sınırı yüzünden değil, ölçülmüş sayı
+yüzünden.
+
+**Ne açar:** takılmanın kaynağını bulmak. Fiyat akışı suçlu değil (ölçtüm). İki yol: (1) ben uygulamanın içine "hangi
+karede hangi ekran takıldı" etiketi koyarım (alet, benim işim — sıradaki motor kalemi), (2) telefonu bir kez kabloyla
+bağlarsan Instruments ile doğrudan bakarım (kablosuz bağlanmıyor). İkisi de beklemez; (1) ile başlarım.
+
+**Şimdi:** 10. kalem — içerik üretim hattının kalan 12 üretimi, tek tek ajanla (önce rafa kaldırdığım ajan dosyalarını
+geri alıyorum; omurga inişi aynı dosyalara dokundu, çakışma çıkabilir).
+
 ## 2026-09-11 (76) · OMURGA İNDİ — ana ekran anatomisi telefonda (364) (sıralı planın 7. kalemi)
 
 **Ne oldu:** Anatomi dalındaki 18 commit'i canlı dala tek tek taşıdım (yeniden tasarım yok). Çakışan yerlerde canlı
