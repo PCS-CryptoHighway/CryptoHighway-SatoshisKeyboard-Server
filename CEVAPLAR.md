@@ -39,8 +39,15 @@
   ekranlarında SIMULATED filigranı ve alt uyarı duruyor, giriş kapısında borsa logosu/finansal ürün vaadi yok, durdurulan mağaza
   cümlesi geri gelmedi, Terminal vitrini gün-sayısıyla seçiyor (rastgele/kıtlık yok). Hepsi ölçüldü, hepsi tek nöbette çivili.
 
-### SENDE bekleyen — değişmedi
-0c telefonu uyandır (361 kurulacak, push bekliyor; üstüne bugünkü iki VoiceOver düzeltmesi de bindi) · 0m YOL'u aç · 0i sunucuyu canlıya al (politika v4 + log düzeltmesi o deploy'la iner).
+- **Telefon uyandı, 0c kapandı (21:24):** build 362 telefonunda çalışıyor — THE ROAD (kırılma gerçeği + basamak seremonisi) ve iki
+  VoiceOver düzeltmesi içinde. Biriken 8 iOS kaydı de yerine kondu. TestFlight'a 362'yi "baktım" deyince atacağım (bugün 16 yükleme
+  oldu; sen "spam yapma" demiştin — telefon zorunlu, TestFlight karar).
+- **Gizlilik sözü kapıya bağlandı:** politikada "üçüncü-taraf analitik/reklam/izleme SDK'sı yok" yazıyor; artık bir nöbet bunu her
+  koşuda ölçüyor (hangi paketlerin bağlı olduğu, Firebase'in yalnız giriş/depo/bildirim parçaları, gizlilik manifesti, cihaz modeli ve
+  seri numarasının hiç okunmadığı). Teklif rayının vaat ettiği paketle mağazada açılan paketin aynı olması da sunucuda test altında.
+
+### SENDE bekleyen — 0c düştü
+0m YOL'u aç · 0i sunucuyu canlıya al (politika v4 + log düzeltmesi o deploy'la iner) · 362'ye "baktım" de → TestFlight'a da yüklerim.
 
 ## 2026-09-10 (64) · Şirket unvanı: 22 Ağustos'taki kararı bugün çiğnedim, süit yakaladı, geri aldım · relic yazıtları çevrilmiyor (mühür) · Sezon 2 canlıda dolu
 

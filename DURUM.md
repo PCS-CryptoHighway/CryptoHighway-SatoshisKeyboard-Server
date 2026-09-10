@@ -32,7 +32,7 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **667 hüküm · 259 nöbet · 18/18 kapı — 🟢 GEREK uyum beşlisi (0056-0062: Binance atfı · grafik uyarısı · giriş kapısı · mağaza cümlesi · vitrin) tek nöbette çivili · GEREK paywall beşlisi: karanlık desen sözlüğü · onboarding yemini · dolar işareti nöbetleri (0050-0055, kural tutuyordu, kapı yoktu) · GEREK beşlisi: TME hero VoiceOver tek cümle (0025) · gerçek-para kalıntısı 0 + side çağrı yeri çivili (0037/0045) · 0026/0027 bayat · GEREK dörtlüsü: VoiceOver 'LINKING' yalanı kapandı (0021) · sözleşme cümleleri nöbeti (0020/0022) · Dinamik Tip mandalı 2484 (0024 AÇIK-donuk) · GDPR/rıza borcu KAPANDI (Gizlilik §2.G + form rıza satırı, v4) · prod log 'teşhis' yanlıştı (WS gürültüsü %97 → debug) · F25 KAPANDI 16/16 (on iki kalem bugün prod'dan/koddan; 25.1 PARK-READER cihaz) · F02 KAPANDI 8/8 (2.1 mühre çarptı, 2.2/2.3 bayat, 2.6 nöbet, PK-compliance-14 bayat + bugünkü hatam geri alındı) · F04 THE ROAD KAPANDI 16/16 + PK-doktrin-12 (1 PARK-PROD: backfill) (sunucu 59950f2+fb4c06d · iOS 5c5e62fe · TestFlight 361 · 🔴 telefon erişilemez → push telefon kapısında) · F24 iniş stratejisi · F06 kapılandı · F19 14/15**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **672 hüküm · 259 nöbet · 18/18 kapı — 🟢 0c KAPANDI (telefon uyandı → 362 kuruldu → iOS push açık, rev-list 0) · 🟢 GEREK gizlilik/SDK beşlisi (0067-0073: SDK beyaz listesi · FirebaseAnalytics linksiz · manifest+cihaz modeli · seri no · ray↔iniş paritesi) 1 iOS nöbeti + 1 sunucu testi · GEREK uyum beşlisi (0056-0062: Binance atfı · grafik uyarısı · giriş kapısı · mağaza cümlesi · vitrin) tek nöbette çivili · GEREK paywall beşlisi: karanlık desen sözlüğü · onboarding yemini · dolar işareti nöbetleri (0050-0055, kural tutuyordu, kapı yoktu) · GEREK beşlisi: TME hero VoiceOver tek cümle (0025) · gerçek-para kalıntısı 0 + side çağrı yeri çivili (0037/0045) · 0026/0027 bayat · GEREK dörtlüsü: VoiceOver 'LINKING' yalanı kapandı (0021) · sözleşme cümleleri nöbeti (0020/0022) · Dinamik Tip mandalı 2484 (0024 AÇIK-donuk) · GDPR/rıza borcu KAPANDI (Gizlilik §2.G + form rıza satırı, v4) · prod log 'teşhis' yanlıştı (WS gürültüsü %97 → debug) · F25 KAPANDI 16/16 (on iki kalem bugün prod'dan/koddan; 25.1 PARK-READER cihaz) · F02 KAPANDI 8/8 (2.1 mühre çarptı, 2.2/2.3 bayat, 2.6 nöbet, PK-compliance-14 bayat + bugünkü hatam geri alındı) · F04 THE ROAD KAPANDI 16/16 + PK-doktrin-12 (1 PARK-PROD: backfill) (sunucu 59950f2+fb4c06d · iOS 5c5e62fe · TestFlight 361 · 🔴 telefon erişilemez → push telefon kapısında) · F24 iniş stratejisi · F06 kapılandı · F19 14/15**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
 (motor turu; F05 TME V5 11/11 ÖLÇÜLDÜ-BAYAT (T11 adlandırma satırı: ilk-hareket damgası yok, uydurulmadı) → kilit F04/F02/F25'e geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
@@ -265,6 +265,7 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **Build 361:** `export-361-20260910T174732Z` Upload succeeded · build commit 0718e208 · **telefon `unavailable`** →
   `cihaz-kurulum` 361 satırı yok → `build_borcu_guard` kırmızı → push bekliyor (rev-list origin..HEAD = 3). Cihaz
   monitörü dakikada bir yokluyor; erişilir olunca kurulum + kayıt + push otomatik. Runbook **0c** 361'e güncellendi.
+- **0c KAPANDI (21:24):** monitör telefonu `available` gördü → `CURRENT_PROJECT_VERSION` 362 (4e11ce34) → `device-deploy.sh` Debug kurulum + zorla yeniden başlatma → `cihaz-kurulum` 362 satırı → `build_borcu_guard` ✅ → push (origin 776e64ad, rev-list 0). TestFlight'ta 361 duruyor; **362 yüklemesi T21/TALEP-57 gereği Reader 'baktım' deyince** (bugün 16 yükleme — spam değil disiplin). Sonraki iOS commit (ccdfb60c) da push'ta.
 - **Reader'a giden:** 0m (YOL'u aç: 0i → bayrak+basamak → backfill) · 0c (telefonu uyandır). LAUNCH_FLAGS_RUNBOOK FAZ-6.
 - **F04 BACKLOG (kimlik açılmadı):** M7 StreakRoadCard (§6.1/6.2 + "Earned/Recognized {date}" + "{n} days to go";
   sunucu `getProgress` mühür listesi tarih+retro ile) — vitrin `streakFramesShowcase` onunla YER DEĞİŞTİRİR, iki merdiven
@@ -373,6 +374,16 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
   vaat 0 · Y4 'Nothing is bought / isn't earned' üç yüzeyde 0 (hata mesajı anahtarı adıyla muaf) · Y5 vitrin `ordinality(.day)`,
   random 0. MU1-MU5 kırmızı. Oyuncu koduna dokunulmadı; iOS commit atölye.
 - Anayasa kayıtları "YOK (denetim 08-25) — kapı yazıldı, terfi yeniden denetimle" (kapi_tanimi 92 sabit).
+
+### ①u ANAYASA GİZLİLİK/SDK BEŞLİSİ (GEREK-0067 · 0068 · 0071 · 0072 · 0073) — beşi tutuyordu, "pbxproj elle okunuyor"du
+- iOS `uyum_bagimlilik_guard.py` (ccdfb60c): Y1 SwiftPM ürün beyaz listesi (9: Firebase Auth/Core/Storage/Messaging · GoogleSignIn(+Swift) ·
+  Lottie · LightweightCharts · Kingfisher) + repo beyaz listesi + analitik/reklam/izleme kalıbı 0 + Podfile/Cartfile yok · Y2 Firebase ⊆ dörtlü,
+  `import FirebaseAnalytics` 0, IS_ANALYTICS_ENABLED=false · Y3 PrivacyInfo tracking=false, 8 beyanlı tip, API UserDefaults+SystemBootTime ·
+  Y4 cihaz modeli okuma 0 (açılırsa dört yüzey aynı commit'te — tripwire) · Y5 seri no/IOKit/UDID 0. MB1-MB5 kırmızı, KONTROL yeşil.
+  Ölçüm notu: Package.resolved'daki googleappmeasurement/ads-on-device-conversion firebase-ios-sdk'nın GEÇİŞLİ çözümü, linkli ürün DEĞİL.
+- Sunucu `tests/offers/teklif-rayi-inis-paritesi.test.ts` (89d4758): şablon→StoreKit→sekme→fiyat kaynağı→motor zinciri R1-R6; prod salt-okur:
+  starter_099 aktif, SKU iki .storekit'te, OFFERS_ENABLED %100 — "$0.99 vaat / $4.99 iniş" senaryosu bugün oluşmaz. MT1-MT5 kırmızı.
+- Anayasa kayıtları "YOK (denetim 08-25) — kapı yazıldı, terfi yeniden denetimle"; nöbet metninde kural-id yok (kayıt kapısı deseni).
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple
