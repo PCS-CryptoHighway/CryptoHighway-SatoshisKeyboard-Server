@@ -1,0 +1,8 @@
+M0 (temiz)                                     exit=0  fail=0 pass=6 total=6
+✅ MP1 · topup-001 currency USD                         exit=1 (beklenen ≠0) fail=1 pass=5 total=6
+✅ MP2 · purchase.route /withdraw                       exit=1 (beklenen ≠0) fail=1 pass=5 total=6
+✅ MP3 · CANCELED yayını ham                            exit=1 (beklenen ≠0) fail=1 pass=5 total=6
+✅ MP4 · CLOSED yayını ham                              exit=1 (beklenen ≠0) fail=1 pass=5 total=6
+✅ KONTROL · yorum değişir                              exit=0 (beklenen 0) fail=0 pass=6 total=6
+
+GERİ → M0 exit=0 · dört dosya bire bir: True
