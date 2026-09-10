@@ -25,6 +25,12 @@
   tanım zaten iki dilde vardı; artık bir nöbet Türkçe metne İngilizce "chain" sızmasını ve pazarlama biçiminin oyuna girmesini
   engelliyor; sözlüğe madde yazıldı.
 
+### Sıralama tahtası (F25) — dört "kanıt bekliyor" kalemi canlıdan doğrulandı
+Canlı defteri salt-okur okudum: asılı satır kalmadı (6 → 0, elle yazmadan); günlük LFA dağıtımı her gece kapanıyor ve
+artık "kaç kişi sıralandı, kaçı elendi"yi de yazıyor; Türkçe telefona giden ödül bildirimi "🏆 GÜNLÜK · 1. SIRA" diyor
+ve dokununca envantere götürüyor (/inventory). Tek kalan şey tahtanın "kımıldadığını" gösteren cihaz videosu — telefon
+uyanınca (0c) 25.3/25.10 ile aynı sırada.
+
 ### SENDE bekleyen — değişmedi
 0c telefonu uyandır (361 kurulacak, push bekliyor) · 0m YOL'u aç · 0i sunucuyu canlıya al.
 

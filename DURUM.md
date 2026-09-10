@@ -32,7 +32,7 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **629 hüküm · 251 nöbet · 18/18 kapı — 🟢 F02 KAPANDI 8/8 (2.1 mühre çarptı, 2.2/2.3 bayat, 2.6 nöbet, PK-compliance-14 bayat + bugünkü hatam geri alındı) · F04 THE ROAD KAPANDI 16/16 + PK-doktrin-12 (1 PARK-PROD: backfill) (sunucu 59950f2+fb4c06d · iOS 5c5e62fe · TestFlight 361 · 🔴 telefon erişilemez → push telefon kapısında) · F24 iniş stratejisi · F06 kapılandı · F19 14/15**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **634 hüküm · 251 nöbet · 18/18 kapı — 🟢 F25 demeti: dört 'kanıt bekliyor' kalemi PROD'DAN KAPANDI (25.11/12/13/15) · 25.1 cihaz kuyruğunda · F02 KAPANDI 8/8 (2.1 mühre çarptı, 2.2/2.3 bayat, 2.6 nöbet, PK-compliance-14 bayat + bugünkü hatam geri alındı) · F04 THE ROAD KAPANDI 16/16 + PK-doktrin-12 (1 PARK-PROD: backfill) (sunucu 59950f2+fb4c06d · iOS 5c5e62fe · TestFlight 361 · 🔴 telefon erişilemez → push telefon kapısında) · F24 iniş stratejisi · F06 kapılandı · F19 14/15**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
 (motor turu; F05 TME V5 11/11 ÖLÇÜLDÜ-BAYAT (T11 adlandırma satırı: ilk-hareket damgası yok, uydurulmadı) → kilit F04/F02/F25'e geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
@@ -292,6 +292,18 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
   "tap-chain"). iOS b556e444 (atölye — build borcu doğurmaz).
 - **2.4 (Daily Challenge metni):** BAYAT — iki depoda gerçeğe çekilmiş ve KAPILI (sunucu `modifier-durustlugu.test.ts` 08-21 · iOS
   `daily_metin_durustlugu_guard.py` İÇ-B4 09-04); EN 18 = TR 18, ikisi de yeşil. **F02 FAZ KİLİDİ AÇILDI (8/8).**
+
+### ①o F25 GERÇEK REKABET — dört kalemin kanıtı canlıdan geldi (salt-okur), biri cihaz kuyruğunda
+- Prod HEAD d3a557d (09-07) 4 Eylül commit'lerini (6ef444f · 8f0cd28) içeriyor — `merge-base` ile doğrulandı.
+- **25.11 defter hijyeni:** IN_PROGRESS **0** (6 asılı satır gitti, el yazımı gerekmedi); defter 223 = COMPLETED 180 + SKIPPED_NO_DATA 43;
+  boş tahtalar her gece 00:05Z SKIPPED_NO_DATA alıyor.
+- **25.12 rewarded:0:** geçmiş (08-28/29) ÖLÇÜLEMEZ kalır (Redis anahtarı silinmişti — hipotez yazılmadı); 09-04'ten beri LFA DAILY
+  meta `{rewarded, totalUsers, excluded, failedUserIds}` taşıyor (totalUsers 1-2 · excluded 0-1) — bir sonraki sıfır günü defterden okunur.
+- **25.13 `{{period}}`:** son altı '🏆' bildirimi tr-TR: "🏆 GÜNLÜK · 1. SIRA" (09-09/10), "🏆 HAFTALIK · 1./2. SIRA" (09-07).
+- **25.15 deepLink:** altısında da `deepLink=/inventory` (iOS `/inventory` → `pushInventory`, F19'da doğrulandı).
+- **25.1 kare kanıtı:** PARK-READER — sim'de "dokun → ikinci kare" üretilemiyor (`ProbeGestures` 09-04: `-probeTap` SwiftUI'da
+  BULUNAMADI); cihaz videosu/iki kare 0c (telefon) sonrası, 25.3/25.10 ile aynı 'ilerle' kuyruğu.
+- F25 kalan: 25.2-25.10 (çoğu KOD İNMİŞ · cihaz karesi bekliyor) · 25.14 · 25.16 — sıradaki demet.
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple
