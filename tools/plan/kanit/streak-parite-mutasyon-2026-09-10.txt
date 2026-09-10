@@ -1,0 +1,9 @@
+M0 (sahte kök = gerçeğin kopyası)                exit=0  fail=0 pass=5 total=5
+✅ MP1 · sahte iOS milestones 30 → 31                   exit=1 (beklenen ≠0) fail=1 pass=4 total=5
+✅ MP2 · sahte forStreak 30..<90 → 30..<100             exit=1 (beklenen ≠0) fail=1 pass=4 total=5
+✅ MP3 · sahte katalogdan StreakBadgeT6 silinir         exit=1 (beklenen ≠0) fail=1 pass=4 total=5
+✅ MP4 · sahte TR road.break.dayOne silinir             exit=1 (beklenen ≠0) fail=1 pass=4 total=5
+✅ MP5 · sunucu seed'e day 3 basamağı                   exit=1 (beklenen ≠0) fail=3 pass=2 total=5
+✅ KONTROL · sahte iOS yorum değişir                    exit=0 (beklenen 0) fail=0 pass=5 total=5
+
+GERİ → M0 (GERÇEK iOS deposu) exit=0 · seed bire bir: True

@@ -99,6 +99,7 @@ describe('Y1 — SUNUCU KIRILMAYI SÖYLER, TEK ATIŞ', () => {
     expect(ilk.brokenFrom).toBe(5);
     expect(ilk.brokenAt?.getTime()).toBe(gunOnce(2).getTime());
     expect(ilk.longestStreak).toBe(5); // rekor dokunulmaz
+    expect(ilk.sealedMilestoneCount).toBe(0); // mühür yok → kart "işaretlerin mühürlü kalır" DEMEZ
     const ikinci = await getProgress(u);
     expect(ikinci.streakBroken).toBe(false);
     expect(ikinci.brokenFrom).toBeNull();
@@ -147,6 +148,7 @@ describe('Y2 — MÜHÜR ÖMÜRDE BİR KEZ · bekleyen seremoni · ack', () => {
     const p = await getProgress(u);
     expect(p.pendingCeremony.map(c => c.day)).toEqual([7]);
     expect(p.pendingCeremony[0]).toMatchObject({ code: 'ROAD_WEEK', markAsset: 'StreakBadgeT6', titleEn: 'THE WEEK', titleTr: 'HAFTA', retro: false });
+    expect(p.sealedMilestoneCount).toBe(1);
     expect(await ackStreakCeremony(u, [7])).toBe(1);
     expect((await getProgress(u)).pendingCeremony).toEqual([]);
     expect(await ackStreakCeremony(u, [7])).toBe(0);

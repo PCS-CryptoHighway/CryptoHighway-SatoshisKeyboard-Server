@@ -690,6 +690,9 @@ export const getProgress = async (userId: string) => {
   });
   const kirilma = await kirilmaGercegi(userId, progress);
   const pendingCeremony = await bekleyenSeremoni(userId);
+  // Kırılma kartı "işaretlerin mühürlü kalır" der — bu cümle yalnız GERÇEKTEN mühür
+  // varsa basılır; istemci merdiveni bilmediği için (§8.8) sayıyı sunucu verir.
+  const sealedMilestoneCount = await prisma.userStreakMilestone.count({ where: { userId } });
   return {
     // F04 §3.2 — sunucu kırılmayı SÖYLER (tek atış). İstemci `old != nil` çıkarımı yapmaz.
     streakBroken: kirilma.streakBroken,
@@ -697,6 +700,7 @@ export const getProgress = async (userId: string) => {
     brokenAt: kirilma.brokenAt,
     // THE ROAD §5.5 — gösterilmemiş basamak seremonileri (sunucu-otoriter).
     pendingCeremony,
+    sealedMilestoneCount,
     currentStreak: progress.currentStreak,
     longestStreak: progress.longestStreak,
     totalExecutions: progress.totalExecutions,
