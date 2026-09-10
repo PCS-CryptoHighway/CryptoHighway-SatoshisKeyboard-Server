@@ -1,8 +1,0 @@
-M0 (temiz)                                     exit=0  fail=0 pass=4 total=4
-✅ MU1 · PRIVACY_EN §1 başlık-harfli              exit=1 (beklenen ≠0) fail=1 pass=3 total=4
-✅ MU2 · COMPANY_DISPLAY_NAME sabiti geri         exit=1 (beklenen ≠0) fail=1 pass=3 total=4
-✅ MU3 · md'ye okunur biçim                       exit=1 (beklenen ≠0) fail=1 pass=3 total=4
-✅ MU4 · TERMS_TR §1 küçük harf                   exit=1 (beklenen ≠0) fail=1 pass=3 total=4
-✅ KONTROL · yorum değişir                        exit=0 (beklenen 0) fail=0 pass=4 total=4
-
-GERİ → M0 exit=0 · iki dosya bire bir: True
