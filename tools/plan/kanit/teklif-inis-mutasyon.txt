@@ -1,0 +1,9 @@
+M0 (sahte kök = gerçeğin kopyası)                exit=0  fail=0 pass=6 total=6
+✅ MT1 · sahte storekit'ten starter099 silinir      exit=1 fail=1 pass=5 total=6
+✅ MT2 · şablon purchaseTab 'subs'                  exit=1 fail=1 pass=5 total=6
+✅ MT3 · şablon packKey starter_099 silinir         exit=1 fail=1 pass=5 total=6
+✅ MT4 · ray fiyatı "$0.99" sabiti                  exit=1 fail=1 pass=5 total=6
+✅ MT5 · motor pasif paketi raya sokar              exit=1 fail=1 pass=5 total=6
+✅ KONTROL · sahte ray dosyasında yorum             exit=0 fail=0 pass=6 total=6
+
+GERİ → sunucu dosyaları bire bir: True
