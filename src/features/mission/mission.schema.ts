@@ -103,6 +103,36 @@ export const updateSignalCommandSchema = z.object({
   ),
 });
 
+/**
+ * OYUNCU DAĞITIMI — `POST /intel/execute` gövdesi (2026-09-10, cuzdan-havuz ① "boruyu bağla").
+ *
+ * iOS `ApplySignalSheet` oyuncuya varlık başına yüzde kaydırıcısı veriyor ve
+ * "Total must be 100%" diye kapı koyuyordu; kaydırılan yüzdeler cihazda
+ * ÖLÜYORDU — istek gövdesiz atılıyor, sunucu sinyalin varsayılan yüzdeleriyle
+ * pozisyon açıyordu ([[feedback_ios_once_gelir]]: SwiftUI eksiltilmez, backend
+ * geliştirilir). Gövde İSTEĞE BAĞLIDIR: gövdesiz istek = eski davranış
+ * (sinyal varsayılanı); gövdeli istek = oyuncunun dağıtımı. Sembol kümesi ve
+ * toplam kontrolü serviste (`uygulaOyuncuDagitimi`), döngünün gerçek varlık
+ * listesine karşı yapılır — şema yalnız biçimi sınar.
+ */
+export const executeSignalRequestSchema = z.object({
+  body: z
+    .object({
+      allocations: z
+        .array(
+          z.object({
+            symbol: z.string().trim().min(1).max(20),
+            percentage: z.number().finite().min(0).max(100),
+          }),
+        )
+        .min(1)
+        .max(20)
+        .optional(),
+    })
+    .optional(),
+});
+export type ExecuteSignalBody = z.infer<typeof executeSignalRequestSchema>['body'];
+
 export const getSignalHistoryRequestSchema = z.object({
   query: z.object({
     cursor: z.string().optional(),

@@ -1,0 +1,18 @@
+PROD READ-ONLY ÖLÇÜM — açık teklifler (BUY LIMIT emirleri) · 2026-09-10 ~14:30 UTC
+Komut: uygulamanın kendi Prisma istemcisiyle $queryRawUnsafe (ssh ubuntu@api.cryptohighway.app,
+/home/ubuntu/CryptoHighwayServer, dotenv .env) — secret değeri hiçbir yere basılmadı.
+Not: ilk deneme psql ile yapıldı ve URL'deki parola özel karakteri yüzünden psql
+hata metnine parolanın bir parçasını sızdırdı; o yol TERK EDİLDİ (bu dosyada yok).
+
+ACIK_BUY     [{"adet":1,"suresiz":1,"rezerve_toplam":"10.00","en_genc":"28 days 13:18:56","en_yasli":"28 days 13:18:56","medyan_gun":28.55,"oyuncu":1}]
+BUY_DURUM    [{"status":"FILLED","adet":189,"suresiz":189},{"status":"CANCELLED","adet":17,"suresiz":17},{"status":"OPEN","adet":1,"suresiz":1}]
+STOREITEMBID [{"adet":0}]
+
+Okuma:
+· StoreItemBid tablosu 0 satır — ölü tablo DOĞRULANDI (2026-08-17 ölçümüyle aynı).
+· 207 BUY emrinin 207'si `expiresAt: null` — teklif hiç süresi dolmadan yaşıyor.
+· Bugün açık 1 teklif: 10 P1X, 28,5 gündür rezerve, tek oyuncu (2026-08-17'deki "1 açık emir, 10 P1X").
+· 189 FILLED / 17 CANCELLED: teklif yolu ÇALIŞIYOR; sorun sessiz süre değil, süresizlik.
+Karar (ÖLÇÜM): bugünkü zarar 10 P1X/1 oyuncu — küçük, ama mekanizma trafikle büyür.
+Teklife varsayılan süre (`bidStoreItem` → `expiresAt`) bir EKONOMİ kuralıdır; bu turun
+kapsamı ölü temizleyiciydi. Süre kararı deftere AÇIK kalem olarak yazıldı.

@@ -1,9 +1,4 @@
-import { GameCurrency, StoreItemBidStatus, MemoryCoreTransactionType } from '@prisma/client';
 import logger from '../../../core/config/logger';
-import prisma from '../../../core/config/db';
-import { onPurchaseCompleted } from '../item/store.item.event';
-import { releaseFunds } from '../../memoryCore/memoryCore.service';
-import { Decimal } from '@prisma/client/runtime/library';
 
 const sleep = (ms: number) => new Promise(res => setTimeout(res, ms));
 function isPrismaUniqueErr(e: any) {
@@ -40,93 +35,23 @@ export async function withBackoff(run: () => Promise<void>, attempts = 7, base =
   }
 }
 
-async function cancelAllOpenBidsForItem(storeItemId: string) {
-  // Açık sayılan statüler
-  const OPEN_STATUSES: StoreItemBidStatus[] = [
-    StoreItemBidStatus.PLACED,
-    StoreItemBidStatus.PENDING,
-  ];
-
-  // Eğer şemanda SOLDOUT yoksa CANCELLED kullan:
-  const TARGET_STATUS = StoreItemBidStatus.SOLDOUT;
-
-  await prisma.$transaction(async tx => {
-    // 1) Hedeflenecek açık bid’leri çek
-    const bids = await tx.storeItemBid.findMany({
-      where: { storeItemId, status: { in: OPEN_STATUSES } },
-      select: {
-        id: true,
-        bidderId: true,
-        bid: true, // Decimal
-        currency: true, // örn: 'P1X' | 'GOLD'
-      },
-    });
-
-    if (bids.length === 0) {
-      logger.info('storeBid.cleanup.skip', { storeItemId, reason: 'no_open_bids' });
-      return;
-    }
-
-    // 2) İlgili bid’leri kapat
-    const ids = bids.map(b => b.id);
-    const res = await tx.storeItemBid.updateMany({
-      where: { id: { in: ids }, status: { in: OPEN_STATUSES } },
-      data: { status: TARGET_STATUS },
-    });
-
-    // 3) (bidderId, currency) bazında grupla ve rezervleri serbest bırak
-    const grouped = new Map<string, { userId: string; currency: GameCurrency; amount: Decimal }>();
-
-    for (const b of bids) {
-      const key = `${b.bidderId}::${b.currency}`;
-      const prev = grouped.get(key);
-      if (prev) {
-        prev.amount = prev.amount.plus(b.bid);
-      } else {
-        grouped.set(key, { userId: b.bidderId, currency: b.currency, amount: new Decimal(b.bid) });
-      }
-    }
-
-    for (const g of grouped.values()) {
-      await releaseFunds(
-        tx,
-        {
-          userId: g.userId,
-          amount: g.amount,
-        },
-        {
-          type: MemoryCoreTransactionType.RELEASE,
-          referenceType: 'STORE_BID_CLEANUP',
-          referenceId: storeItemId,
-          description: 'Store item closed — losing bid reservation released',
-        },
-      );
-    }
-
-    logger.info('storeBid.cleanup.updated', {
-      storeItemId,
-      affected: res.count,
-      toStatus: TARGET_STATUS,
-      groups: grouped.size,
-    });
-  });
-}
-
 /**
- * Purchase event’ini dinleyip cleanup yapan consumer
+ * ── ÖLÜ TEMİZLEYİCİ SÖKÜLDÜ (2026-09-10) ─────────────────────────────────
+ *
+ * Burada `cancelAllOpenBidsForItem` + `initStoreBidsCleanupConsumer` vardı:
+ * purchase-completed olayında `StoreItemBid` tablosundaki açık teklifleri
+ * SOLDOUT'a çekip rezervleri serbest bırakıyordu. Ölçüldü: o tabloya src/
+ * altında yazan TEK üretici yok (split-brain düzeltmesinden beri teklif =
+ * order-book BUY LIMIT emri, `bidStoreItem` → `createMarketDeployment`).
+ * Consumer her satışta ölü tabloyu okuyup `no_open_bids` basıyordu — kod
+ * "var"dı, koruma YOKTU. Order-book modelinde bir BUY emri belirli bir
+ * ilana bağlı değildir (aynı `techNetworkId` için sonraki ilanla eşleşir);
+ * dolayısıyla "satışta kaybeden teklifleri kapat" diye bir semantik de yok.
+ *
+ * KALAN ÜRÜN KARARI (bu dosyanın değil): `bidStoreItem` emre `expiresAt`
+ * koymuyor → BUY emri ve rezerve P1X oyuncu iptal edene kadar açık kalır.
+ * Ölçümü ve kararı hüküm defterinde (`motor:store-buy-bid-miras-kirmizi`).
+ *
+ * `withBackoff` KALDI — `tests/store/with-backoff-terminal.test.ts` ve
+ * `tests/purchase/loot-box-yasagi.test.ts` onu kullanıyor.
  */
-export function initStoreBidsCleanupConsumer() {
-  const g = globalThis as any;
-  if (g.__bidsCleanupConsumerInited) return;
-  g.__bidsCleanupConsumerInited = true;
-
-  logger.info('bidsCleanupConsumer.init');
-
-  onPurchaseCompleted(({ storeItemId }) => {
-    logger.debug('bidsCleanupConsumer.received', { storeItemId });
-    void withBackoff(async () => {
-      await cancelAllOpenBidsForItem(storeItemId);
-      logger.info('bidsCleanupConsumer.done', { storeItemId });
-    });
-  });
-}

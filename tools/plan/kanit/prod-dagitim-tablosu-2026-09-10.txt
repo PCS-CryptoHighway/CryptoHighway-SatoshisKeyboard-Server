@@ -1,0 +1,20 @@
+PROD READ-ONLY ÖLÇÜM — dağıtım tablosu ve execute kuralları · 2026-09-10 ~15:00 UTC
+Komut: uygulamanın kendi Prisma istemcisiyle $queryRawUnsafe (ssh, dotenv .env) — secret basılmadı.
+
+DAGITIM       [{"pool":"ACTIVITY","percentage":0,"adet":118},{"pool":"MAIN","percentage":100,"adet":118},
+               {"pool":"MARKET","percentage":0,"adet":118},{"pool":"TERMINAL","percentage":0,"adet":118}]
+CEKIRDEK      [{"memory_core":118,"barbell":118}]
+TOHUM_DISI    [{"tohum_disi_cekirdek":0}]
+EXECUTE_RULES [{"sinyal":1,"override_kurali":0,"block_kurali":0}]
+
+Okuma:
+· 118 çekirdeğin 118'i BARBELL ve 118'inin dağıtım tablosu TOHUM (MAIN=100, diğerleri 0).
+  iOS'ta tabloyu değiştiren yüzey yok (`PUT /memory-cores/distribution` 0 çağrı). Yani
+  çürütücünün gösterdiği ayrışma (istemci tabloyu okur: MARKET=%30 → 300/700; sunucu
+  sabit 10/90 → 100/900) bugün HİÇBİR oyuncuya değmiyor — GİZİL.
+· Karar (ÖLÇÜM): bugün davranış değişmez. Tablonun anlamı (istemci mi sunucu mu gerçek)
+  bir ÜRÜN KARARIDIR; defterde AÇIK. Sunucu tabloyu okumaya başlarsa varsayılan 10/90
+  korunduğu için 118 oyuncunun hiçbirinde sayı değişmez — bu ölçüm o kararın tabanıdır.
+· Tek sinyal var, OVERRIDE_ASSETS/BLOCK kuralı yok: `computeTargetForUser`ın override
+  kurallarını hedefe taşımaması da GİZİL bir kusur (Reader kuralı yazarsa sessizce
+  yok sayılır) — ayrı kalem, bugün kimseye değmiyor.

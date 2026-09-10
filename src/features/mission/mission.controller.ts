@@ -16,6 +16,7 @@ import {
 } from './mission.service';
 import { getStreakLeaderboard, getExecutionLeaderboard } from './mission.leaderboard.service';
 import { HttpError } from '../../core/types/error';
+import { executeSignalRequestSchema } from './mission.schema';
 import { withSideFields } from '../leverage/sanitize-side';
 
 export const createSignalHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -84,7 +85,10 @@ export const getSignalCardsHandler = async (
 export const executeSignalHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     if (!req.user) throw new HttpError(401, 'Unauthorized');
-    const result = await executeSignal(req.user.uid);
+    // OYUNCU DAĞITIMI (2026-09-10): gövde isteğe bağlı; route'taki validator biçimi
+    // sınar, burada tipli alınır. Gövdesiz istek = sinyal varsayılanı (eski davranış).
+    const { body } = executeSignalRequestSchema.parse({ body: req.body ?? {} });
+    const result = await executeSignal(req.user.uid, body?.allocations ?? null);
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);

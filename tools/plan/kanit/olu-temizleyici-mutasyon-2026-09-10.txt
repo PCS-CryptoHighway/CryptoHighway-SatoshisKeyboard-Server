@@ -1,0 +1,13 @@
+═══ M0 ═══
+  rc=0 · kırmızı=0 geçen=3
+   ♻ KURTARILDI: store.item.consumer.ts
+  MU1 consumer ölü tabloyu yeniden okur        Y1 kırdı ✅ (1 kırmızı)
+   ♻ KURTARILDI: eventBus.ts
+  MU2 eventBus temizleyiciyi yeniden kurar     Y2 kırdı ✅ (1 kırmızı)
+   ♻ KURTARILDI: store.item.service.ts
+  MU3 dördüncü ölü-tablo yazıcısı doğar        Y3 kırdı ✅ (1 kırmızı)
+   ♻ KURTARILDI: store.item.consumer.ts
+  KONTROL yerel değişken `wait` → `bekle`      YEŞİL ✅
+
+GERİ: rc=0 · geçen=3
+KARNE: ✅ TAM

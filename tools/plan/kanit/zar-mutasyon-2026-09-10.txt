@@ -1,0 +1,16 @@
+═══ AÇILIŞ KURTARMASI ═══
+═══ M0 ═══
+  rc=0 · kırmızı=0 geçen=24
+  MZ1 çağrı yeri baseChance'e kaydı (KATMAN BOŞLUĞU) YASA-5 kırdı ✅ (kırılan: YASA-5 · 1 kırmızı)
+  MZ2 zar hep tutuyor (return true)                YASA-4 kırdı ✅ (kırılan: YASA-4 · 2 kırmızı)
+  MZ3 zar tavanı 100'ün altına düştü               YASA-4 kırdı ✅ (kırılan: YASA-4 · 2 kırmızı)
+  KONTROL parametre yeniden adlandırıldı           YEŞİL ✅ (beklenen)
+
+═══ KARNE ═══
+  MZ1 çağrı yeri baseChance'e kaydı (KATMAN BOŞLUĞU) YASA-5  YASA-5 kırdı ✅ (kırılan: YASA-5 · 1 kırmızı)
+  MZ2 zar hep tutuyor (return true)                YASA-4  YASA-4 kırdı ✅ (kırılan: YASA-4 · 2 kırmızı)
+  MZ3 zar tavanı 100'ün altına düştü               YASA-4  YASA-4 kırdı ✅ (kırılan: YASA-4 · 2 kırmızı)
+  KONTROL parametre yeniden adlandırıldı           —       YEŞİL ✅ (beklenen)
+
+ağaç geri alındı mı: rc=0 · geçen=24 · yedek=yok
+zar rc=0

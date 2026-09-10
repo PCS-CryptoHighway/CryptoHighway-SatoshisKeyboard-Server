@@ -32,6 +32,7 @@ import {
   finalizeSession,
   createSession,
   computeTargetForUser,
+  OyuncuDagitimi,
   getPriceSafe,
   addSnapshot,
   closeCycle,
@@ -704,9 +705,14 @@ export const canExecute = async (userId: string) => {
   }
 };
 
-export const executeSignal = async (userId: string) => {
+/**
+ * @param allocations OYUNCU DAĞITIMI (2026-09-10) — `ApplySignalSheet`in kaydırıcıları.
+ *   Yokken sinyalin kendi yüzdeleri (eski davranış birebir); varken döngü yüzdelerini
+ *   ezer (`uygulaOyuncuDagitimi`: sembol kümesi + toplam 100 sınanır).
+ */
+export const executeSignal = async (userId: string, allocations?: OyuncuDagitimi | null) => {
   try {
-    logger.info('signal.execute.start', { userId });
+    logger.info('signal.execute.start', { userId, oyuncuDagitimi: Boolean(allocations && allocations.length) });
 
     const signal = await getCurrentSignal();
 
@@ -783,7 +789,7 @@ export const executeSignal = async (userId: string) => {
           signalId: signal.id,
         });
 
-    const computed = await computeTargetForUser(userId, cycle);
+    const computed = await computeTargetForUser(userId, cycle, allocations);
 
     if (computed.targetMargins.size === 0 && computed.openMissionPositions.length === 0) {
       throw new HttpError(400, 'Insufficient funds to apply signal');

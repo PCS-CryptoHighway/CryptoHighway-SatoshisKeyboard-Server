@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
+import { HttpError } from '../../core/types/error';
 import { getCurrentPrice } from '../leverage/data-provider/grid-feed.service';
 import { getMemoryCoreByUserId } from '../memoryCore/memoryCore.service';
 import {
@@ -296,7 +297,54 @@ export const createSession = async (params: {
  */
 const BARBELL_SIGNAL_RATIO = new Decimal(0.90);
 
-export const computeTargetForUser = async (userId: string, cycle: SignalCycleWithAssets) => {
+/**
+ * OYUNCU DAĞITIMI (2026-09-10) — cuzdan-havuz ① "boruyu bağla".
+ *
+ * Döngünün varlık listesini oyuncunun kaydırdığı yüzdelerle DEĞİŞTİRİR; sembol
+ * kümesi ve toplam burada sınanır (şema yalnız biçime bakar):
+ *   · sinyalde olmayan sembol      → 400 ALLOCATION_SYMBOL_UNKNOWN
+ *   · aynı sembol iki kez          → 400 ALLOCATION_DUPLICATE
+ *   · toplam 100 değil (±0.5)      → 400 ALLOCATION_TOTAL_NOT_100
+ *   · dağıtımda anılmayan sembol   → %0 (oyuncu o varlığı BİLEREK dışarıda bıraktı)
+ * Boş/undefined dağıtım = döngünün kendi yüzdeleri (eski davranış birebir).
+ */
+export type OyuncuDagitimi = { symbol: string; percentage: number }[];
+
+export const uygulaOyuncuDagitimi = (
+  cycleAssets: NormalizedAsset[],
+  allocations: OyuncuDagitimi | undefined | null,
+): NormalizedAsset[] => {
+  if (!allocations || allocations.length === 0) return cycleAssets;
+  // Sembol ölçeği: döngü `BTCUSD` saklar, istemci sinyalin ham `BTC`sini görür
+  // (`getCurrentSignal` normalize etmez). İki taraf da aynı ölçeğe çekilir;
+  // aksi hâlde her gerçek istek ALLOCATION_SYMBOL_UNKNOWN ile düşerdi.
+  const olcek = (s: string) => normalizeTradingSymbol(s);
+  const bilinen = new Set(cycleAssets.map(a => olcek(a.symbol)));
+  const gorulen = new Set<string>();
+  let toplam = 0;
+  for (const a of allocations) {
+    const sym = olcek(a.symbol);
+    if (!bilinen.has(sym)) {
+      throw new HttpError(400, `Allocation symbol is not in this signal: ${sym}`, undefined, 'ALLOCATION_SYMBOL_UNKNOWN');
+    }
+    if (gorulen.has(sym)) {
+      throw new HttpError(400, `Allocation symbol repeated: ${sym}`, undefined, 'ALLOCATION_DUPLICATE');
+    }
+    gorulen.add(sym);
+    toplam += a.percentage;
+  }
+  if (Math.abs(toplam - 100) > 0.5) {
+    throw new HttpError(400, `Allocations must total 100% (got ${toplam})`, undefined, 'ALLOCATION_TOTAL_NOT_100');
+  }
+  const pay = new Map(allocations.map(a => [olcek(a.symbol), a.percentage] as const));
+  return cycleAssets.map(a => ({ ...a, percentage: pay.get(olcek(a.symbol)) ?? 0 }));
+};
+
+export const computeTargetForUser = async (
+  userId: string,
+  cycle: SignalCycleWithAssets,
+  allocations?: OyuncuDagitimi | null,
+) => {
   const memoryCore = await getMemoryCoreByUserId(userId);
   const openMissionPositions = await prisma.activeMission.findMany({
     where: {
@@ -315,10 +363,14 @@ export const computeTargetForUser = async (userId: string, cycle: SignalCycleWit
     : totalCapital;
 
   const usableBalance = toInteger(Number(signalCapital));
-  const cycleAssets = cycle.assets.map(asset => ({
-    symbol: asset.symbol,
-    percentage: asset.percentage,
-  }));
+  // Oyuncu dağıtımı varsa döngü yüzdelerini EZER; yoksa eski davranış birebir.
+  const cycleAssets = uygulaOyuncuDagitimi(
+    cycle.assets.map(asset => ({
+      symbol: asset.symbol,
+      percentage: asset.percentage,
+    })),
+    allocations,
+  );
 
   const targetMargins = buildTargetMargins(usableBalance, cycleAssets);
   const targetTotal = Array.from(targetMargins.values()).reduce((sum, val) => sum + val, 0);

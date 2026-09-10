@@ -18,6 +18,7 @@ import {
 import { validator } from '../../core/middlewares/validator';
 import {
   createSignalRequestSchema,
+  executeSignalRequestSchema,
   getSignalHistoryRequestSchema,
   getSignalReactionsRequestSchema,
   reactToSignalRequestSchema,
@@ -109,7 +110,7 @@ router.get('/cards', validator(getSignalHistoryRequestSchema), getSignalCardsHan
  *       403:
  *         description: Execute gate tarafından engellendi
  */
-router.post('/execute', executeSignalHandler);
+router.post('/execute', validator(executeSignalRequestSchema), executeSignalHandler);
 
 /**
  * @openapi

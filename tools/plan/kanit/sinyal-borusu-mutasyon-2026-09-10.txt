@@ -1,0 +1,16 @@
+═══ M0 ═══
+  rc=0 · kırmızı=0 geçen=12
+   ♻ KURTARILDI: mission.cycle.service.ts
+  MS1 dağıtım yok sayılır (computeTarget)      YASA-2 kırdı ✅ (kırılan: YASA-2 · 1 kırmızı)
+   ♻ KURTARILDI: mission.cycle.service.ts
+  MS2 toplam kapısı gevşer (±500)              YASA-1 kırdı ✅ (kırılan: YASA-1 · 1 kırmızı)
+   ♻ KURTARILDI: mission.controller.ts
+  MS3 handler gövdeyi vermez                   YASA-3 kırdı ✅ (kırılan: YASA-3 · 1 kırmızı)
+   ♻ KURTARILDI: mission.schema.ts
+  MS4 şema yüzde tavanı 1000                   YASA-3 kırdı ✅ (kırılan: YASA-3 · 1 kırmızı)
+   ♻ KURTARILDI: mission.cycle.service.ts
+  KONTROL yerel `bilinen` → `taninan`          YEŞİL ✅
+
+GERİ: rc=0 · geçen=12
+KARNE: ✅ TAM
+karne rc=0
